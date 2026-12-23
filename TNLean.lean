@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.Algebra.ComplexOfInt
+import TNLean.Algebra.CyclicSuccessor
 import TNLean.Algebra.FiniteHankelRank
 import TNLean.Algebra.GInjective
 import TNLean.Algebra.IsingCrossingCoefficients
@@ -277,7 +278,6 @@ import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.RegionalMiddleFacto
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.RegionalSlices
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.SelectedMiddleData
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.ThreeRegionSupport
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.SoftTruncation.PhysicalScaledSoftTruncationResidual
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.SoftTruncation.SoftClusterPrecision
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.SoftTruncation.SoftFamilyResiduals
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.SoftTruncation.SoftTruncationReverseResidual
@@ -286,6 +286,7 @@ import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.HardTruncationResidual
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentFiveRegionResidual
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentTruncationParameters
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.PhysicalLowEnergyCloseness
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.PhysicalScaledSoftTruncationResidual
 import TNLean.MPS.AreaLaw.ProjectorFactorization.AreaLaw
 import TNLean.MPS.AreaLaw.ProjectorFactorization.ChainLocalizedParts
 import TNLean.MPS.AreaLaw.ProjectorFactorization.CutProductExpectation
@@ -308,6 +309,7 @@ import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.SchmidtTailMPS
 import TNLean.MPS.AreaLaw.ProjectorFactorization.SourceConsequences
 import TNLean.MPS.AreaLaw.ProjectorFactorization.SourceLength
 import TNLean.MPS.AreaLaw.ProjectorFactorization.Window
+import TNLean.MPS.AreaLaw.QueryProgram.ForallQueries
 import TNLean.MPS.AreaLaw.Spectral.TwoWindowPolynomialCutRank
 import TNLean.MPS.AreaLaw.Spectral.TwoWindowPolynomialRank
 import TNLean.MPS.AreaLaw.SweepPreparation.BandDissolution
@@ -341,7 +343,6 @@ import TNLean.MPS.CanonicalForm.BNT.Basic
 import TNLean.MPS.CanonicalForm.BNT.Construction
 import TNLean.MPS.CanonicalForm.BNT.PhaseClassSectorData
 import TNLean.MPS.CanonicalForm.BNT.PhaseCover
-import TNLean.MPS.CanonicalForm.BNT.SectorOverlap
 import TNLean.MPS.CanonicalForm.BNT.Separation
 import TNLean.MPS.CanonicalForm.BNT.Transport
 import TNLean.MPS.CanonicalForm.BNTPresentation.Characterization
@@ -353,6 +354,7 @@ import TNLean.MPS.CanonicalForm.BNTPresentation.PreparedReconstruction
 import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
 import TNLean.MPS.CanonicalForm.BNTPresentation.RepresentativeAfterBlocking
 import TNLean.MPS.CanonicalForm.BNTPresentation.SectorBlocking
+import TNLean.MPS.CanonicalForm.BNTPresentation.SectorOverlap
 import TNLean.MPS.CanonicalForm.BNTPresentation.SingleSector
 import TNLean.MPS.CanonicalForm.BlockPermutation
 import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSumGroundSpace
@@ -572,7 +574,7 @@ import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsCharge
 import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsConversePath
 import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsEndpoints
 import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsInvariance
-import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsLSymbolBridge
+import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsLSymbol
 import TNLean.MPS.Examples.ControlledZ.ControlledZSymmetricCircuit
 import TNLean.MPS.Examples.ControlledZ.ControlledZToffoliDisentangling
 import TNLean.MPS.Examples.CorrelatedFlip
@@ -856,7 +858,7 @@ import TNLean.MPS.Examples.Z2Z2.KleinSymmetryAnomaly
 import TNLean.MPS.Examples.Z2Z2.Z2Z2AnomalyClass
 import TNLean.MPS.Examples.Z2Z2.Z2Z2BlockedAnomaly
 import TNLean.MPS.Examples.Z3
-import TNLean.MPS.Examples.Z3.Z3AnomalousCocycleBridge
+import TNLean.MPS.Examples.Z3.Z3AnomalousCocycleConjugation
 import TNLean.MPS.Examples.Z3.Z3AnomalousDefect
 import TNLean.MPS.Examples.Z3.Z3AnomalousDefectCompression
 import TNLean.MPS.Examples.Z3.Z3AnomalousDefectProjector
@@ -1091,6 +1093,7 @@ import TNLean.MPS.MPDO.Fusion.BlockedBNTFusionIsometries
 import TNLean.MPS.MPDO.Fusion.BlockedCompleteZipper
 import TNLean.MPS.MPDO.Fusion.DualRepresentationFusion
 import TNLean.MPS.MPDO.Fusion.RFPPositiveFusionDecomposition
+import TNLean.MPS.MPDO.Fusion.VerticalBlockedOperatorRepresentations
 import TNLean.MPS.MPDO.Fusion.VerticalCopyBlocks
 import TNLean.MPS.MPDO.Fusion.VerticalProductCornerComparison
 import TNLean.MPS.MPDO.Fusion.VerticalProductCornerPositivity
@@ -1103,17 +1106,6 @@ import TNLean.MPS.MPDO.GaussProjectorCommutation
 import TNLean.MPS.MPDO.GaussProjectorCommutationTwo
 import TNLean.MPS.MPDO.GaussProjectorCommutationTwoCounterexamples
 import TNLean.MPS.MPDO.GaussProjectorPlacement
-import TNLean.MPS.MPDO.MPOAction.BoundaryActionLMatrixGauge
-import TNLean.MPS.MPDO.MPOAction.BoundaryActionLMatrixPath
-import TNLean.MPS.MPDO.MPOAction.BoundaryGroupSpecialization
-import TNLean.MPS.MPDO.MPOAction.BoundarySingleBlockObstruction
-import TNLean.MPS.MPDO.MPOAction.BoundaryZipperBlocked
-import TNLean.MPS.MPDO.MPOAction.MixedPentagon
-import TNLean.MPS.MPDO.MPOAction.RingTreeData
-import TNLean.MPS.MPDO.MPOAction.TriangularBoundaryBlocked
-import TNLean.MPS.MPDO.MPOAction.TriangularBoundaryDecomposition
-import TNLean.MPS.MPDO.MPOAction.TriangularPaddingGauge
-import TNLean.MPS.MPDO.MPOAction.TriangularPhysicalPadding
 import TNLean.MPS.MPDO.PhysicalSector.ActiveSectorTraceMatrixZCL
 import TNLean.MPS.MPDO.PhysicalSector.BondOnePhysicalSectorFactorization
 import TNLean.MPS.MPDO.PhysicalSector.InverseMapActiveSectorPrimitivity
@@ -1143,7 +1135,6 @@ import TNLean.MPS.MPDO.RFP.RFPViaTSGlobal
 import TNLean.MPS.MPDO.RFP.RFPViaTSSAL
 import TNLean.MPS.MPDO.RFP.StrongRFP
 import TNLean.MPS.MPDO.RFP.StrongRFPRankGrowth
-import TNLean.MPS.MPDO.SectorMaps.VerticalBlockedOperatorRepresentations
 import TNLean.MPS.MPDO.SectorMaps.VerticalBoundaryContraction
 import TNLean.MPS.MPDO.SectorMaps.VerticalMapTransport
 import TNLean.MPS.MPDO.SectorMaps.VerticalSectorAmbientMaps
@@ -1174,8 +1165,8 @@ import TNLean.MPS.MPDO.Vertical.RepresentativeGroupedMarkedLemmaL
 import TNLean.MPS.MPDO.Vertical.VerticalBNT
 import TNLean.MPS.MPDO.Vertical.VerticalCanonicalForm
 import TNLean.MPS.MPDO.Vertical.VerticalReduction
+import TNLean.MPS.MPU.CanonicalForm.BondPadding
 import TNLean.MPS.MPU.CanonicalForm.CanonicalFormAncillaBlocking
-import TNLean.MPS.MPU.CanonicalForm.ConjugateTransposeCanonicalForm
 import TNLean.MPS.MPU.CanonicalForm.MPUCanonicalForm
 import TNLean.MPS.MPU.CanonicalForm.PhysicalAdjointCanonicalForm
 import TNLean.MPS.MPU.CanonicalForm.PhysicalAncilla
@@ -1183,7 +1174,6 @@ import TNLean.MPS.MPU.CanonicalForm.PhysicalAncillaLeftMul
 import TNLean.MPS.MPU.CanonicalForm.ReducedCanonicalRepresentative
 import TNLean.MPS.MPU.CanonicalForm.ReducedRepresentative
 import TNLean.MPS.MPU.CanonicalForm.StandardFormParityCounterexample
-import TNLean.MPS.MPU.CanonicalForm.StandardFormParityLocalEquations
 import TNLean.MPS.MPU.CanonicalForm.TensorProduct
 import TNLean.MPS.MPU.CanonicalForm.TensorProductCanonicalForm
 import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
@@ -1311,6 +1301,7 @@ import TNLean.MPS.MPU.DomainWall.FiniteGroupDetectorPhase
 import TNLean.MPS.MPU.DomainWall.FiniteGroupDetectorSpatial
 import TNLean.MPS.MPU.DomainWall.FiniteGroupDetectorTensor
 import TNLean.MPS.MPU.DomainWall.FiniteGroupDetectorTransport
+import TNLean.MPS.MPU.DomainWall.TruncatedSymmetryPhysical
 import TNLean.MPS.MPU.DomainWall.TruncatedWallCreation
 import TNLean.MPS.MPU.Equivalence.Equivalence
 import TNLean.MPS.MPU.Equivalence.EquivalenceIndex
@@ -1321,7 +1312,6 @@ import TNLean.MPS.MPU.Equivalence.PhysicalMatrixSymmetry
 import TNLean.MPS.MPU.Equivalence.PhysicalMatrixSymmetryTransport
 import TNLean.MPS.MPU.Equivalence.SymmetryPathTransport
 import TNLean.MPS.MPU.Index.BlockingRanks
-import TNLean.MPS.MPU.Index.BondPadding
 import TNLean.MPS.MPU.Index.CompositionIndex
 import TNLean.MPS.MPU.Index.FactorFreeSandwich
 import TNLean.MPS.MPU.Index.GeneralIndexContinuity
@@ -1405,7 +1395,6 @@ import TNLean.MPS.MPU.Simple.StaircaseUnitarity
 import TNLean.MPS.MPU.Simple.SuppliedFixedWitnesses
 import TNLean.MPS.MPU.Simple.ThreeLeggedDecomposition
 import TNLean.MPS.MPU.Simple.TruncatedSymmetryGrowth
-import TNLean.MPS.MPU.Simple.TruncatedSymmetryPhysical
 import TNLean.MPS.MPU.Simple.VirtualSandwichBlocking
 import TNLean.MPS.MPU.StandardForm.ConjugationSourceFactors
 import TNLean.MPS.MPU.StandardForm.ConjugationSymmetry
@@ -1425,6 +1414,7 @@ import TNLean.MPS.MPU.StandardForm.StandardFormCanonicalRepresentative
 import TNLean.MPS.MPU.StandardForm.StandardFormDoubling
 import TNLean.MPS.MPU.StandardForm.StandardFormFromGates
 import TNLean.MPS.MPU.StandardForm.StandardFormInterpolation
+import TNLean.MPS.MPU.StandardForm.StandardFormParityLocalEquations
 import TNLean.MPS.MPU.StandardForm.SuppliedFourSpinSourceComparison
 import TNLean.MPS.MPU.StandardForm.SuppliedHalfFactorMinimality
 import TNLean.MPS.MPU.StandardForm.SuppliedTwoBlockStandardForm
@@ -1480,6 +1470,7 @@ import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalMPSClass
 import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalSignIntrinsic
 import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalSignTensorProduct
 import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalTwistedTransfer
+import TNLean.MPS.MPU.Symmetry.Transposition.ConjugateTransposeCanonicalForm
 import TNLean.MPS.MPU.Symmetry.Transposition.PhysicalTransposeSourceFactors
 import TNLean.MPS.MPU.Symmetry.Transposition.SuppliedTranspositionCriterion
 import TNLean.MPS.MPU.Symmetry.Transposition.TranspositionGateCertificate
@@ -1503,14 +1494,6 @@ import TNLean.MPS.Operator.Boundary.BoundaryTransport
 import TNLean.MPS.Operator.Boundary.DualRepresentationAdjointBoundary
 import TNLean.MPS.Operator.Boundary.NonunitalWeakHopfRepresentation
 import TNLean.MPS.Operator.Boundary.NormalAdjointBoundary
-import TNLean.MPS.Operator.Boundary.PreBialgebraDualAntipode
-import TNLean.MPS.Operator.Boundary.PreBialgebraDualAntipodeModels
-import TNLean.MPS.Operator.Boundary.PreBialgebraDualHaar
-import TNLean.MPS.Operator.Boundary.PreBialgebraDualPairGroupoid
-import TNLean.MPS.Operator.Boundary.PreBialgebraDualPairGroupoidFamily
-import TNLean.MPS.Operator.Boundary.PreBialgebraDualWeakHopf
-import TNLean.MPS.Operator.Boundary.PreBialgebraDualWeakHopfAxioms
-import TNLean.MPS.Operator.Boundary.PreBialgebraDualWordSpan
 import TNLean.MPS.Operator.Boundary.WeakHopfRepresentation
 import TNLean.MPS.Operator.BoundaryActionComparison
 import TNLean.MPS.Operator.BoundaryActionTreeEntries
@@ -1588,6 +1571,14 @@ import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorVirtualSpanning
 import TNLean.MPS.Operator.PhysicalSector.RecurrentSectorRephasing
 import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
 import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalRecovery
+import TNLean.MPS.Operator.PreBialgebraDual.PreBialgebraDualAntipode
+import TNLean.MPS.Operator.PreBialgebraDual.PreBialgebraDualAntipodeModels
+import TNLean.MPS.Operator.PreBialgebraDual.PreBialgebraDualHaar
+import TNLean.MPS.Operator.PreBialgebraDual.PreBialgebraDualPairGroupoid
+import TNLean.MPS.Operator.PreBialgebraDual.PreBialgebraDualPairGroupoidFamily
+import TNLean.MPS.Operator.PreBialgebraDual.PreBialgebraDualWeakHopf
+import TNLean.MPS.Operator.PreBialgebraDual.PreBialgebraDualWeakHopfAxioms
+import TNLean.MPS.Operator.PreBialgebraDual.PreBialgebraDualWordSpan
 import TNLean.MPS.Operator.Product.ActionTensor
 import TNLean.MPS.Operator.Product.BlockOp
 import TNLean.MPS.Operator.Product.DiagonalDressing
@@ -1648,6 +1639,7 @@ import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicBlockSeparat
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicBlockedGroundSpace
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicCyclicWordSpan
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicGroundSpaceIndependence
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicOpenIntersection
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGroundSpace
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicResidualGroundSpace
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicSectorRepresentatives
@@ -1661,7 +1653,6 @@ import TNLean.MPS.ParentHamiltonian.Blocking.BlockedInteractionKernel
 import TNLean.MPS.ParentHamiltonian.Blocking.BlockedInteractionWindow
 import TNLean.MPS.ParentHamiltonian.Blocking.BlockedQuasiLocalFace
 import TNLean.MPS.ParentHamiltonian.Blocking.BlockedQuasiLocalGap
-import TNLean.MPS.ParentHamiltonian.Blocking.BlockedQuasiLocalSupport
 import TNLean.MPS.ParentHamiltonian.Blocking.ResidueCoverGapCriterion
 import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockGroundSpaceOverlap
 import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockedGroundSpaceTransport
@@ -1823,6 +1814,7 @@ import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowMixed
 import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowOverlapFactors
 import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowRightGroundSpace
 import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowRightSectorSum
+import TNLean.MPS.ParentHamiltonian.QuasiLocalState.BlockedQuasiLocalSupport
 import TNLean.MPS.ParentHamiltonian.QuasiLocalState.IntervalStateProjection
 import TNLean.MPS.ParentHamiltonian.QuasiLocalState.MultiblockQuasiLocalGroundStates
 import TNLean.MPS.ParentHamiltonian.QuasiLocalState.MultiblockQuasiLocalSupport
@@ -2050,6 +2042,17 @@ import TNLean.MPS.Symmetry.GroundPath.ExactGroundPathTransferClass
 import TNLean.MPS.Symmetry.GroundPath.ExactGroundPathWindowClustering
 import TNLean.MPS.Symmetry.GroundPath.HermitianGroundLineLimit
 import TNLean.MPS.Symmetry.GroundPath.InjectiveTracePreservingGauge
+import TNLean.MPS.Symmetry.MPOSymmetry.Action.BoundaryActionLMatrixGauge
+import TNLean.MPS.Symmetry.MPOSymmetry.Action.BoundaryActionLMatrixPath
+import TNLean.MPS.Symmetry.MPOSymmetry.Action.BoundaryGroupSpecialization
+import TNLean.MPS.Symmetry.MPOSymmetry.Action.BoundarySingleBlockObstruction
+import TNLean.MPS.Symmetry.MPOSymmetry.Action.BoundaryZipperBlocked
+import TNLean.MPS.Symmetry.MPOSymmetry.Action.MixedPentagon
+import TNLean.MPS.Symmetry.MPOSymmetry.Action.RingTreeData
+import TNLean.MPS.Symmetry.MPOSymmetry.Action.TriangularBoundaryBlocked
+import TNLean.MPS.Symmetry.MPOSymmetry.Action.TriangularBoundaryDecomposition
+import TNLean.MPS.Symmetry.MPOSymmetry.Action.TriangularPaddingGauge
+import TNLean.MPS.Symmetry.MPOSymmetry.Action.TriangularPhysicalPadding
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.DiagonalTwist
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolBlocking
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolComputation
@@ -2119,10 +2122,8 @@ import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointPeriodicStateC
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointRightOpenTransport
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointZeroSectorGap
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointActiveSingleBlockWeakHopf
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointAutomaticPeriodicAdjoint
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointBlockActionGram
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointBlockSliceAdjoint
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointEndpointUnitaryGaugeTransport
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointFusionGramWhitening
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointInsertedBoundary
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointInsertedIntersection
@@ -2155,7 +2156,6 @@ import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedParentCommutati
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedPathGap
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedPathGroundSpace
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfAxioms
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfEndpointObstructions
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfInvertible
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfObstruction
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfOneSite
@@ -2163,7 +2163,6 @@ import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfRealiza
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfRepS3
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfWeightedAxioms
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfWeightedDerivation
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointNonisometricWeakHopfRealization
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointNonunitalEnlargedWeakHopf
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointPolarEnlargedWeakHopf
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointPolarSupport
@@ -2241,6 +2240,10 @@ import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionWeightedWeakHop
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.GroupMPOEndpointEmbedding
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.GroupMPOPointwisePhaseClassification
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.InjectivePhaseCapstone
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.JointAutomaticPeriodicAdjoint
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.JointEndpointUnitaryGaugeTransport
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.JointMixedWeakHopfEndpointObstructions
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.JointNonisometricWeakHopfRealization
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MPOSymmetricGappedPath
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockActionBasisConvergence
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockBlockPermutation
@@ -2416,6 +2419,7 @@ import TNLean.MPS.Tensor.VaryingBond.VaryingBondChain
 import TNLean.MPS.Tensor.VaryingBond.VaryingBondOBC
 import TNLean.MPS.Tensor.Words.AlternatingNetwork
 import TNLean.MPS.Tensor.Words.Basic
+import TNLean.MPS.Tensor.Words.CyclicRotation
 import TNLean.MPS.Tensor.Words.CyclicTrace
 import TNLean.MPS.Tensor.Words.CyclicTraceForcedBond
 import TNLean.MPS.Tensor.Words.LetterScaledNormality
@@ -2515,7 +2519,6 @@ import TNLean.PEPS.Approximation.EncodedFrame
 import TNLean.PEPS.Approximation.Exact.ExactFiniteException
 import TNLean.PEPS.Approximation.Exact.ExactSquareRepresentation
 import TNLean.PEPS.Approximation.Exact.ExactTreeRepresentation
-import TNLean.PEPS.Approximation.Exact.SquareLatticeConnectivity
 import TNLean.PEPS.Approximation.FrameChanges.DyadicBulkStepFloors
 import TNLean.PEPS.Approximation.FrameChanges.DyadicBulkSteps
 import TNLean.PEPS.Approximation.FrameChanges.DyadicDirectRepaintingRewrite
@@ -2549,7 +2552,7 @@ import TNLean.PEPS.Approximation.Frames.TagRegisters
 import TNLean.PEPS.Approximation.Frames.TwoSheetExchange
 import TNLean.PEPS.Approximation.Frames.TwoSheetRegisters
 import TNLean.PEPS.Approximation.GroundState.SquareInteractionTerms
-import TNLean.PEPS.Approximation.Guides.AngularSeparationBridges
+import TNLean.PEPS.Approximation.Guides.AngularSeparationPremise
 import TNLean.PEPS.Approximation.Guides.DyadicActiveLabelParties
 import TNLean.PEPS.Approximation.Guides.DyadicBlockFootprints
 import TNLean.PEPS.Approximation.Guides.DyadicBulkSeparation
@@ -3030,8 +3033,8 @@ import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ThreeBlockTransfer
 import TNLean.PEPS.FundamentalTheorem.Normal.RegionTransferCovariance
 import TNLean.PEPS.FundamentalTheorem.Normal.RegionTransportData
 import TNLean.PEPS.FundamentalTheorem.Normal.RegionTransportInsertion
-import TNLean.PEPS.FundamentalTheorem.Normal.SquareBlockingRoute
 import TNLean.PEPS.FundamentalTheorem.Normal.SquareLatticeCoordinateSwap
+import TNLean.PEPS.FundamentalTheorem.Torus.SquareBlockingRoute
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusAbsorbedCovariance
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusArcWindowFundamentalTheorem
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusCommonTensor
@@ -3092,6 +3095,16 @@ import TNLean.PEPS.Graph.Cell.TorusRegionPeriodicLift
 import TNLean.PEPS.Graph.Cell.TorusRegionRealization
 import TNLean.PEPS.Graph.Cell.TorusRegionWalkWinding
 import TNLean.PEPS.Graph.Cell.TorusSimplyConnectedComplement
+import TNLean.PEPS.Graph.DualHomotopy.SquareDualHomotopy
+import TNLean.PEPS.Graph.DualHomotopy.SquareDualHomotopyAvoidance
+import TNLean.PEPS.Graph.DualHomotopy.TorusDualHomotopy
+import TNLean.PEPS.Graph.DualHomotopy.TorusDualHomotopyAvoidance
+import TNLean.PEPS.Graph.DualHomotopy.TorusDualHomotopyDecision
+import TNLean.PEPS.Graph.DualHomotopy.TorusDualPath
+import TNLean.PEPS.Graph.DualHomotopy.TorusDualPresentation
+import TNLean.PEPS.Graph.DualHomotopy.TorusDualRectangle
+import TNLean.PEPS.Graph.DualHomotopy.TorusDualWinding
+import TNLean.PEPS.Graph.DualHomotopy.TorusRestrictedHomotopyObstruction
 import TNLean.PEPS.Graph.Holonomy.RegularBondCounting
 import TNLean.PEPS.Graph.Holonomy.RegularBoundaryRoute
 import TNLean.PEPS.Graph.Holonomy.RegularConnectorHolonomy
@@ -3120,6 +3133,7 @@ import TNLean.PEPS.Graph.Region.EdgeMapSubgraph
 import TNLean.PEPS.Graph.Region.EdgeScalarSolve
 import TNLean.PEPS.Graph.Region.InjectiveRegion
 import TNLean.PEPS.Graph.Region.OnSiteOperator
+import TNLean.PEPS.Graph.Region.SquareLatticeConnectivity
 import TNLean.PEPS.Graph.Region.SquareLatticeEdgeCount
 import TNLean.PEPS.Graph.Torus.KitaevPeriodicTiling
 import TNLean.PEPS.Graph.Torus.TorusEdgeBlockingRegion
@@ -3130,18 +3144,8 @@ import TNLean.PEPS.Graph.Torus.TorusRectangleConnectivity
 import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
 import TNLean.PEPS.Graph.Torus.TorusSingletonRegion
 import TNLean.PEPS.Graph.Torus.TorusTranslation
-import TNLean.PEPS.Graph.Walk.SquareDualHomotopy
-import TNLean.PEPS.Graph.Walk.SquareDualHomotopyAvoidance
 import TNLean.PEPS.Graph.Walk.TorusComplementCycleWords
-import TNLean.PEPS.Graph.Walk.TorusDualHomotopy
-import TNLean.PEPS.Graph.Walk.TorusDualHomotopyAvoidance
-import TNLean.PEPS.Graph.Walk.TorusDualHomotopyDecision
-import TNLean.PEPS.Graph.Walk.TorusDualPath
-import TNLean.PEPS.Graph.Walk.TorusDualPresentation
-import TNLean.PEPS.Graph.Walk.TorusDualRectangle
-import TNLean.PEPS.Graph.Walk.TorusDualWinding
 import TNLean.PEPS.Graph.Walk.TorusIntegerStepWinding
-import TNLean.PEPS.Graph.Walk.TorusRestrictedHomotopyObstruction
 import TNLean.PEPS.Graph.Walk.TorusWalkWinding
 import TNLean.PEPS.Injectivity.Boundary.BoundaryIsometry
 import TNLean.PEPS.Injectivity.Boundary.BoundaryNormalization
@@ -3154,7 +3158,6 @@ import TNLean.PEPS.Injectivity.Boundary.RegularBoundaryGibbsSupport
 import TNLean.PEPS.Injectivity.Boundary.RegularBoundarySupportedGram
 import TNLean.PEPS.Injectivity.Boundary.RegularBoundaryUntwisting
 import TNLean.PEPS.Injectivity.Boundary.RegularClosureSuperposition
-import TNLean.PEPS.Injectivity.Boundary.RegularTwistedRegionEntropy
 import TNLean.PEPS.Injectivity.Charge.RegularChargeBondContraction
 import TNLean.PEPS.Injectivity.Charge.RegularChargeCompleteMeasurement
 import TNLean.PEPS.Injectivity.Charge.RegularChargeCoordinates
@@ -3232,6 +3235,7 @@ import TNLean.PEPS.Injectivity.Flux.TorusThreePlaquetteOutputMeasurement
 import TNLean.PEPS.Injectivity.Flux.TorusTranslatedFluxCreation
 import TNLean.PEPS.Injectivity.Flux.TorusTranslatedFluxMove
 import TNLean.PEPS.Injectivity.Flux.TorusVerticalFluxMove
+import TNLean.PEPS.Injectivity.FluxString.RegularFluxTwistDensity
 import TNLean.PEPS.Injectivity.FluxString.SquareOpenBoundaryDensity
 import TNLean.PEPS.Injectivity.FluxString.SquareOpenFluxDeformation
 import TNLean.PEPS.Injectivity.FluxString.SquareOpenFluxDetection
@@ -3254,7 +3258,6 @@ import TNLean.PEPS.Injectivity.GInjective.GInjectiveVirtualComparison
 import TNLean.PEPS.Injectivity.GInjective.GIsometric
 import TNLean.PEPS.Injectivity.GInjective.GIsometricConcatenation
 import TNLean.PEPS.Injectivity.GInjective.GIsometricSupportCoordinates
-import TNLean.PEPS.Injectivity.GInjective.TorusIncidentGInjectivity
 import TNLean.PEPS.Injectivity.Multiplicity.BondCoordinateTransport
 import TNLean.PEPS.Injectivity.Multiplicity.CoherentMultiplicityTransport
 import TNLean.PEPS.Injectivity.Multiplicity.GraphAveragingBondState
@@ -3305,7 +3308,6 @@ import TNLean.PEPS.Injectivity.Regular.RegularCoherentGlobalTransport
 import TNLean.PEPS.Injectivity.Regular.RegularControlledBoundaryFactor
 import TNLean.PEPS.Injectivity.Regular.RegularCycleControlledBoundary
 import TNLean.PEPS.Injectivity.Regular.RegularCycleControlledSupport
-import TNLean.PEPS.Injectivity.Regular.RegularFluxTwistDensity
 import TNLean.PEPS.Injectivity.Regular.RegularOpenBoundaryDimension
 import TNLean.PEPS.Injectivity.Regular.RegularPhysicalCutTransfer
 import TNLean.PEPS.Injectivity.Regular.RegularPhysicalDensity
@@ -3319,6 +3321,7 @@ import TNLean.PEPS.Injectivity.Regular.RegularSiteGram
 import TNLean.PEPS.Injectivity.Regular.RegularSiteSymmetryRecovery
 import TNLean.PEPS.Injectivity.Regular.RegularSweptPatchDeformation
 import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
+import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionEntropy
 import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionProjectorCoordinates
 import TNLean.PEPS.Injectivity.Regular.TorusTwoByTwoTwistedGeometry
 import TNLean.PEPS.Injectivity.Regular.TwoByTwoTensorIsometry
@@ -3358,6 +3361,7 @@ import TNLean.PEPS.Injectivity.TorusSector.TorusDualFluxString
 import TNLean.PEPS.Injectivity.TorusSector.TorusDualOpenDeformation
 import TNLean.PEPS.Injectivity.TorusSector.TorusFlatConnectionGauge
 import TNLean.PEPS.Injectivity.TorusSector.TorusGroupGaugeContraction
+import TNLean.PEPS.Injectivity.TorusSector.TorusIncidentGInjectivity
 import TNLean.PEPS.Injectivity.TorusSector.TorusProjectorExpansion
 import TNLean.PEPS.Injectivity.TorusSector.TorusProjectorExtraction
 import TNLean.PEPS.ParentHamiltonian.Cycle.CycleGroundSpace
@@ -3399,7 +3403,6 @@ import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoNonzero
 import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoPlaquetteNoGo
 import TNLean.PEPS.ParentHamiltonian.Reblocking.SemiRegularTwoByTwoGroundSpace
 import TNLean.PEPS.ParentHamiltonian.Reblocking.SemiRegularTwoByTwoRenormalization
-import TNLean.PEPS.ParentHamiltonian.Reblocking.TorusInsertedGraphNetwork
 import TNLean.PEPS.ParentHamiltonian.Reblocking.TwoByTwoTilingGeometry
 import TNLean.PEPS.ParentHamiltonian.Region.PaddedPhysicalParent
 import TNLean.PEPS.ParentHamiltonian.Region.RegionFullGroundSpace
@@ -3455,6 +3458,7 @@ import TNLean.PEPS.ParentHamiltonian.Torus.TorusAnnularFluxObstruction
 import TNLean.PEPS.ParentHamiltonian.Torus.TorusEntanglementBound
 import TNLean.PEPS.ParentHamiltonian.Torus.TorusFluxCollarAvoidance
 import TNLean.PEPS.ParentHamiltonian.Torus.TorusFluxVacuumDensity
+import TNLean.PEPS.ParentHamiltonian.Torus.TorusInsertedGraphNetwork
 import TNLean.PEPS.ParentHamiltonian.Torus.TorusNativeFluxHolonomy
 import TNLean.PEPS.ParentHamiltonian.Torus.TorusNativeGInjectiveSupport
 import TNLean.PEPS.ParentHamiltonian.Torus.TorusParentGroundStateObservables

@@ -394,7 +394,7 @@ For the MPU symmetry-defect gauging paper:
 - `fbc25_controlled_z_split_index_class_scope.tex` (scope restriction, open)
   records that for the controlled-`Z` combined `ℤ₂ × ℤ₂` MPO symmetry the
   formal development proves the general Stephen (`arXiv:2404.15883`, §6.3)
-  split-index-MPS-to-MPO `L`-symbol bridge (`ControlledZSimpsLSymbolBridge.lean`),
+  split-index-MPS-to-MPO `L`-symbol bridge (`ControlledZSimpsLSymbol.lean`),
   the representation-independent non-onsite and closed-fusion obstructions at
   every positive blocking length (`ControlledZNotOnSiteObstruction.lean`),
   and the matching converse construction and full two-way and binary
@@ -411,7 +411,7 @@ For the MPU symmetry-defect gauging paper:
 - `fbc25_truncated_symmetry_endpoint_unitarity_scope.tex` (resolved) records
   the initial endpoint-space scope of the all-length truncated-symmetry
   theorem and its resolution in
-  `TNLean/MPS/MPU/Simple/TruncatedSymmetryPhysical.lean`, which establishes
+  `TNLean/MPS/MPU/DomainWall/TruncatedSymmetryPhysical.lean`, which establishes
   the finite-order / zero-index rank identification \(d_l=d_r=d\),
   physical-space unitarity on \(N+2\) sites, interior local-operator
   conjugation agreement, and the shared-endpoint complementary finite-chain
@@ -470,10 +470,10 @@ For the MPU symmetry-defect gauging paper:
 For GNVW support algebras, the source corrections and the remaining scope
 restriction are recorded separately.
 
-- `gnvw12_support_algebra_star_closure.tex` records the necessary
+- [gnvw12_support_algebra_star_closure.tex](https://sirui-lu.com/QICLean/paper-gaps/gnvw12_support_algebra_star_closure.pdf) records the necessary
   star-closed-input correction to the printed support-algebra lemma, the
   non-star-closed counterexample, and why the QCA and MPU applications supply
-  the corrected hypothesis. This local correction is resolved.
+  the corrected hypothesis. This false-source gap is resolved.
 - `gnvw12_support_algebra_outer_factor_basis.tex` records the resolved
   correction that the printed coefficient basis element $e'_\nu$ belongs to
   the third factor, as forced by both the typed expansion and the outer-factor
@@ -570,7 +570,7 @@ For the normal-PEPS Fundamental Theorem of arXiv:1804.04964:
   of arXiv:1804.04964: Lemma `injective_union` for positive bond dimensions,
   the periodic `n, m ≥ 7` square-lattice Theorem 3 with translation-covariant
   gauge absorption and `λ^(nm) = 1`, the varying-dimension site-dependent
-  `n ≥ 2L + 1` Lemma 5 capstone, and the `n ≥ 2L + 1`, `m ≥ 2K + 1`
+  `n ≥ 2L + 1` Lemma 5 theorem, and the `n ≥ 2L + 1`, `m ≥ 2K + 1`
   two-dimensional overlapping-window corollary (`peps_normal_ft_2d_overlap.tex`,
   resolved), with the arbitrary-graph connectivity correction proved necessary
   in `peps_gaugeConsistency_connectivity_gap.tex` (resolved) and non-periodic
@@ -1182,10 +1182,10 @@ For the matrix product operator symmetries of arXiv:2203.12563:
 - `glm23_mpo_symmetric_mps_scope.tex` (scope restriction, open) records the
   formal scope of MPO-symmetric MPS phases: arbitrary-boundary reconstruction,
   multiplicity `F`/`L` matrices, joint gauge-equivalence upgrades of the
-  injective phase capstone (`InjectivePhaseCapstone.lean`), multi-block
+  injective phase theorem (`InjectivePhaseCapstone.lean`), multi-block
   differentiable necessity (`ActionLMatrixGaugeEquiv.lean`), joint block
   slice-adjoint duality (`JointBlockSliceAdjoint.lean`), the scoped
-  block-injective phase classification capstone
+  block-injective phase classification theorem
   (`BlockInjectivePhaseCapstone.lean`), general fusion-category pointwise
   exact-MPS phase invariance (`FusionPointwise*.lean`), and explicit local
   Ocneanu rigidity of the single-block coupled pentagon locus for every
@@ -1329,7 +1329,7 @@ For the MPU action on injective MPS blocks in arXiv:2502.20257:
   the printed residual expansion, fixes the left-action and scalar-gauge
   conventions (including the swapped-order prose typo preceding Equation (20)),
   explains the stabilizer/coset and $H^2(H,\mathbb C^\times)$-torsor meanings
-  of $(H,\psi)$, and is resolved by the unifying simple-MPU capstone in
+  of $(H,\psi)$, and is resolved by the unifying simple-MPU theorem in
   `TNLean/MPS/MPU/Representation/ActionStabilizerClassification.lean`
   (simultaneous common blocking of fusion and action reductions with preserved
   anomaly and L-symbol action-gauge classes, basepoint-conjugacy transport, and
@@ -2075,7 +2075,7 @@ positive, satisfies the bound of Lemma 1 for every `ξ' > 6ξ`, not at the print
 
 ### One-dimensional area law after Hastings: the Schmidt tail constant
 
-[hastings07_schmidt_tail_constant.tex](hastings07_schmidt_tail_constant.tex)
+[hastings07_schmidt_tail_constant.tex](https://sirui-lu.com/QICLean/paper-gaps/hastings07_schmidt_tail_constant.pdf)
 (local correction, resolved) records that the polynomial decay of the Schmidt
 tail in Hastings' section on matrix product states (arXiv:0705.2024v4,
 eq. `est`) holds with the constant `e^{2/ξ'}` rather than the printed `e^{1/ξ'}`,
@@ -2355,7 +2355,7 @@ proves positive semidefiniteness, which is what the even power is used for.
 
 ### Local solution of gapped Hamiltonians: the right side of the single-cluster bound
 
-[hastings05_cluster_part_trace_pairing.tex](hastings05_cluster_part_trace_pairing.tex)
+[hastings05_cluster_part_trace_pairing.tex](https://sirui-lu.com/QICLean/paper-gaps/hastings05_cluster_part_trace_pairing.pdf)
 (local correction, resolved) records the bound stated before equation `percb2` in
 Hastings, *Solving gapped Hamiltonians locally* (arXiv:cond-mat/0508554v3, source
 lines 1174–1184). It is printed with `Tr(O e^{−βH})` on the right; applied to `±O`

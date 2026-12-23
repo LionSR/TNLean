@@ -14,6 +14,11 @@ chosen Hayashi quantum-Markov decomposition. It formalizes the comparison
 immediately preceding the sector factorization in Appendix C.2 of
 arXiv:1606.00608 (Cirac–Pérez-García–Schuch–Verstraete).
 
+**Local fix (tail index):** the entry of the fourth-site tail is $R_{\beta_3,\alpha_1}$, as in
+`inverseMapThreeSiteContraction_eq`, rather than the entry printed in the source display. This
+applies to every tail entry in this file. The correction is recorded in
+`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`.
+
 ## Main declarations
 
 - `MPOTensor.IsThreeSiteClosure`: closure of three local tensors against a
@@ -194,11 +199,6 @@ entry of the middle physical slice and one entry of the virtual tail:
   = {\cal K}^{i_2j_2}_{\beta_1,\alpha_3}\,R_{\beta_3,\alpha_1}.
 \]
 
-**Local fix (tail index):** the tail entry is
-$R_{\beta_3,\alpha_1}$, as in `inverseMapThreeSiteContraction_eq`, rather than
-the entry printed in the source display.  The correction is recorded in
-`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`.
-
 Source: arXiv:1606.00608, Appendix C.2, lines 1422--1434. -/
 theorem inverseMap_threeSite_closure_collapse {d D : ℕ}
     (K : MPOTensor d D) (hK : Kraus.IsInjective K)
@@ -240,11 +240,6 @@ conjugated by $U$ on the middle site. The finite-sum reordering needed for
 both the diagonal and off-diagonal sector computations reduces to this
 identity.
 
-**Local fix (tail index):** the tail entry is
-$R_{\beta_3,\alpha_1}$, as in `inverseMapThreeSiteContraction_eq`, rather than
-the entry printed in the source display.  The correction is recorded in
-`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`.
-
 Source: arXiv:1606.00608, Appendix C.2, lines 1422--1434. -/
 theorem inverseMap_conj_physicalSlice_expansion {d D : ℕ}
     (K : MPOTensor d D) (hK : Kraus.IsInjective K)
@@ -281,11 +276,6 @@ the simple tensor in Appendix C.2. The proof uses only injectivity, the
 three-site closure identity, and the state equality in the chosen Hayashi
 decomposition. In particular, it does not use the positivity hypotheses of that
 decomposition, the saturated area law, or zero correlation length.
-
-**Local fix (tail index):** the tail entry is
-$R_{\beta_3,\alpha_1}$, as in `inverseMapThreeSiteContraction_eq`, rather than
-the entry printed in the source display.  The correction is recorded in
-`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`.
 
 Source: arXiv:1606.00608, Appendix C.2, equation `Qketc` and lines 1415--1438. -/
 theorem inverseMap_hayashi_sector_comparison {d D : ℕ}

@@ -192,11 +192,6 @@ abbrev RightTripleMultiplicity (a b c d : Λ) : Type u :=
 
 /-- The fusion tensor $X^c_{ab,\mu}$ extracted from the total synthesis matrix.
 
-**Local fix (arXiv:1511.08090, line 161):** The displayed arrow for $X$ in
-the prose is reversed.  Equations `inversegaugeone`, `zippercondition`, and
-`Fmove` fix the orientation used here.  This is documented in
-`docs/paper-gaps/cpgsv17_blocked_chi_uniformity.tex`.
-
 Source: arXiv:1511.08090, `AnyonsPEPS.tex`, lines 161--163 and 248--251. -/
 def fusionTensor (a b c : Λ) (μ : Fin (Fus.fusionMultiplicity a b c)) :
     Matrix (Fin (Fus.bondDim a) × Fin (Fus.bondDim b))

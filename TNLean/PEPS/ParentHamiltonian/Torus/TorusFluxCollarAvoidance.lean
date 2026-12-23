@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.PEPS.Graph.Cell.IntegerCellExteriorCollar
 import TNLean.PEPS.Graph.Cell.TorusSimplyConnectedComplement
-import TNLean.PEPS.Graph.Walk.TorusDualHomotopyAvoidance
+import TNLean.PEPS.Graph.DualHomotopy.TorusDualHomotopyAvoidance
 import TNLean.PEPS.Injectivity.TorusSector.TorusDualFluxString
 import TNLean.PEPS.ParentHamiltonian.Torus.TorusNativeFluxHolonomy
 import Mathlib.Tactic.Tauto

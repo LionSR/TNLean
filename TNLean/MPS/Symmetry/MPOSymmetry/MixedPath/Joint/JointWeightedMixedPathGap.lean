@@ -671,7 +671,7 @@ theorem ker_hamiltonian_translationInvariant_weightedJointMixedEndpointParentInt
     · rw [h1, weightedJointMixedEndpointParentInteraction_one A₀ A₁ hw]
       exact jointMixedEndpoint_periodic_groundSpace_endpoints_eq_actual A₀ A₁ h₀ h₁ hD₀ hD₁
         1 (.inr rfl) hN
-  · have hIoo := jointMixed_mem_Ioo_of_not_endpoint hend
+  · have hIoo := mem_Ioo_of_not_endpoint hend
     rw [weightedJointMixedEndpointParentInteraction_eq_toMatrix'_parentInteraction A₀ A₁ w hIoo]
     by_cases hd : jointMixedPhysicalDim d₀ d₁ D₀ D₁ = 0
     · ext v; have hv0 : v = 0 := PiLp.ext fun σ ↦ Fin.elim0 (hd ▸ σ ⟨0, by omega⟩)
@@ -718,7 +718,7 @@ private theorem exists_strict_weightedJointMixedEndpoint_open_window (hw : ∀ x
     have hnum : 1 < (m : ℝ) * η := lt_of_lt_of_le (by simpa [nsmul_eq_mul] using hn)
       (mul_le_mul_of_nonneg_right (by exact_mod_cast (by omega : n ≤ m)) hη.le)
     exact ⟨m, by omega, η, hnum, hgap γ hend (m + 1) (by omega)⟩
-  · have hIoo := jointMixed_mem_Ioo_of_not_endpoint hend
+  · have hIoo := mem_Ioo_of_not_endpoint hend
     have : ∀ x, NeZero (D₀ x + D₁ x) := fun x ↦ ⟨by have := hD₀ x; omega⟩
     let x₀ : Fin s := ⟨0, hs⟩
     let q : JointMixedPhysical d₀ d₁ D₀ D₁ := .inr (.inl ⟨x₀, ⟨0, hD₀ x₀⟩, ⟨0, hD₁ x₀⟩⟩)
@@ -777,7 +777,7 @@ private theorem eventually_weightedJointMixedEndpoint_periodic_long_gap (hw : �
   filter_upwards [hnear] with γ hOpen; intro N _ hN
   by_cases hend : (γ : ℝ) = 0 ∨ (γ : ℝ) = 1
   · exact ManyBody.forall_hasEigenvalue_mono (min_le_right δK δE) (hEndpoint γ hend N (by omega))
-  · have hIoo := jointMixed_mem_Ioo_of_not_endpoint hend
+  · have hIoo := mem_Ioo_of_not_endpoint hend
     have hKnabe :=
       (hamiltonian_parentRingInteraction_gap_of_hamiltonian_parentChainInteraction_gap
         (toTensorFromBlocks (μ := fun _ ↦ 1)

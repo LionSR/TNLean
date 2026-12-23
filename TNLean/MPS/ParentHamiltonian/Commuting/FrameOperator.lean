@@ -231,20 +231,6 @@ omit [DecidableEq α] [Fintype α] in
   fin_cases k <;> rfl
 
 omit [DecidableEq α] [Fintype α] in
-/-- The first pair of sites of \((s_0, s_1, s_2)\). -/
-@[simp] theorem axPairCfg_vecCons (s₀ s₁ s₂ : α) :
-    axPairCfg ![s₀, s₁, s₂] = ![s₀, s₁] := by
-  funext k
-  fin_cases k <;> rfl
-
-omit [DecidableEq α] [Fintype α] in
-/-- The second pair of sites of \((s_0, s_1, s_2)\). -/
-@[simp] theorem xbPairCfg_vecCons (s₀ s₁ s₂ : α) :
-    xbPairCfg ![s₀, s₁, s₂] = ![s₁, s₂] := by
-  funext k
-  fin_cases k <;> rfl
-
-omit [DecidableEq α] [Fintype α] in
 /-- The word of a two-letter configuration. -/
 theorem evalWord_ofFn_two (A : MPTensor α (Fin D)) (a b : α) :
     Kraus.evalWord A (List.ofFn ![a, b]) = A a * A b := by

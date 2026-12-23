@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import QICLean.Circuit.Model.Measurement
 import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
 
 /-!
@@ -152,5 +153,17 @@ theorem exists_isPreparedInDepth_normalizedMPVState (d D : ℕ) :
   have hω := sum_star_normalizedTracePair_mul A N hinj h0
   rw [← hid]
   exact hC A _ hω (fun _ : Fin 1 => N) hN N (fun _ => hN3) (fun _ => le_rfl) fun _ => hinj
+
+/-- **Preparation with measurements contains preparation by circuits.** A nonzero vector
+prepared from a product state by a local circuit of depth `T` is converted from that product
+vector with one round of measurements and a circuit in depth `T`: the measurement stage measures
+no site, and the circuit after it has depth `0`. -/
+theorem exists_isOneRoundConversion_of_isPreparedInDepth {N : ℕ}
+    {T : ℕ} {ψ : Cfg d N → ℂ} (hψ : IsPreparedInDepth (Geometry.ring N) T ψ) (hψ0 : ψ ≠ 0) :
+    ∃ T₁ T₂, T₁ + T₂ ≤ T ∧ ∃ v : Fin N → Fin d → ℂ,
+      IsOneRoundConversion (Geometry.ring N) T₁ T₂ (fun σ ↦ ∏ s, v s (σ s)) ψ := by
+  obtain ⟨U, hU, v, rfl⟩ := hψ
+  exact ⟨T, 0, (add_zero T).le, v,
+    hU.isOneRoundConversion fun h0 => hψ0 (by rw [h0, mulVec_zero])⟩
 
 end MPSPreparation

@@ -19,7 +19,7 @@ import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsCharge
 import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsConversePath
 import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsEndpoints
 import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsInvariance
-import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsLSymbolBridge
+import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsLSymbol
 import TNLean.MPS.Examples.ControlledZ.ControlledZSymmetricCircuit
 import TNLean.MPS.Examples.ControlledZ.ControlledZToffoliDisentangling
 

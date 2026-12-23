@@ -65,10 +65,6 @@ state is at least `(1 − 2ε)²`, its expectation in `σ` is positive and at mo
 eq. `LU` on the chain, the monotonicity of the binary relative entropy, and
 `le_of_lindbladUhlmann` give the bound.
 
-**Local fix (explicit constants):** the conclusion holds with `C₁` replaced by `2 C₁` and with
-`C₂ = relentConst`; only the values of the constants move. Documented in
-`docs/paper-gaps/hastings07_relent_constants.tex`.
-
 ### Main results
 
 * `relent_of_projectorFactorization`: eq. `relent` for one pair of adjacent intervals, from
@@ -91,10 +87,6 @@ so the bootstrap lemma (Lemma 2) with Schmidt rank one gives
 holds with `l` in place of `l₀ ≥ l` and the entropy `S_c ≥ S_cut` of the first `c` sites in
 place of `S_cut`, this forces `P ≤ 2 C₁ e^{-l/ξ'}`, as used at line 488, and
 eq. `relent` follows from `relent_of_projectorFactorization`.
-
-**Local fix (explicit constants):** the conclusion holds with `C₁` replaced by `2 C₁` and with
-`C₂ = relentConst`; only the values of the constants move. Documented in
-`docs/paper-gaps/hastings07_relent_constants.tex`.
 
 ### Main results
 
@@ -123,10 +115,6 @@ rather than being expressed as a fixed multiple of `J`. The common order-`J` sou
 version is proved in `TNLean/MPS/AreaLaw/ProjectorFactorization/SourceConsequences.lean`. See
 `docs/paper-gaps/hastings07_lemma1_decay_length.tex` for this distinction
 and the reciprocal-length convention.
-
-**Local fix (explicit constants):** the bound uses `2 C₁` and
-`C₂ = relentConst`. These changes affect only numerical constants and
-are recorded in `docs/paper-gaps/hastings07_relent_constants.tex`.
 -/
 
 section

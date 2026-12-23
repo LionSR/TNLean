@@ -298,7 +298,7 @@ range of $X\mapsto\bigoplus_k\sigma_k^L\otimes X_k$.  Both parameter spaces
 therefore have the same dimension bound.
 
 Source: Wolf, *Quantum Channels & Operations: Guided Tour*, Theorem 6.14 and
-Equation (6.63); local source
+Equation (6.63); in QICLean,
 `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 1469--1494.
 This is the dimension implication used in arXiv:1606.00608, Appendix C.4,
 lines 1980--1995.

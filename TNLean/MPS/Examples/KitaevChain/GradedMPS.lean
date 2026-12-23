@@ -771,9 +771,6 @@ def kitaevDoubleReducedTensor : MPTensor (Fin 2 × Fin 2) (Fin 2)
   | (0, 0) => 1 | (1, 1) => (-Complex.I) • pauliZ
   | (0, 1) => (-Complex.I) • pauliX | (1, 0) => kitaevTwist
 
-private lemma pauliX_eq_of : pauliX = !![(0 : ℂ), 1; 1, 0] := by
-  ext a b; fin_cases a <;> fin_cases b <;> simp [pauliX, Matrix.of_apply]
-
 /-- Source: arXiv:1610.07849, lines 393–397. The reduced two-Kitaev tensor
 `{1, -iσz, -iσx, Y}` is an even-type graded-injective fermionic MPS tensor. -/
 theorem kitaevDoubleReducedTensor_isEvenGradedInjective :
@@ -782,7 +779,7 @@ theorem kitaevDoubleReducedTensor_isEvenGradedInjective :
   refine ⟨fun ⟨i, j⟩ => ?_, ?_⟩
   · rw [parityMatrix_kitaevParity]; ext a b
     fin_cases i <;> fin_cases j <;> fin_cases a <;> fin_cases b <;>
-      simp [kitaevDoubleReducedTensor, prodParity, kitaevParity, pauliZ, pauliX_eq_of,
+      simp [kitaevDoubleReducedTensor, prodParity, kitaevParity, pauliZ, pauliX_literal,
         kitaevTwist, Matrix.mul_apply, Fin.sum_univ_two, ZMod.zmod2_one_add_one]
   · rw [Kraus.IsInjective, eq_top_iff]; intro M _
     rw [show M = ((M 0 0 + M 1 1) / 2) • kitaevDoubleReducedTensor (0, 0) +
@@ -790,7 +787,7 @@ theorem kitaevDoubleReducedTensor_isEvenGradedInjective :
         (Complex.I * (M 0 1 + M 1 0) / 2) • kitaevDoubleReducedTensor (0, 1) +
         ((M 0 1 - M 1 0) / 2) • kitaevDoubleReducedTensor (1, 0) by
       ext a b; fin_cases a <;> fin_cases b <;>
-        simp [kitaevDoubleReducedTensor, pauliZ, pauliX_eq_of, kitaevTwist] <;>
+        simp [kitaevDoubleReducedTensor, pauliZ, pauliX_literal, kitaevTwist] <;>
         ring_nf <;> simp [Complex.I_sq] <;> ring]
     exact Submodule.add_mem _ (Submodule.add_mem _ (Submodule.add_mem _
       (Submodule.smul_mem _ _ (Submodule.subset_span ⟨(0, 0), rfl⟩))
@@ -899,7 +896,7 @@ theorem kitaevDouble_gauge_blockDiagonal :
       fin_cases i <;> fin_cases j <;> fin_cases u <;> fin_cases v <;>
         fin_cases u' <;> fin_cases v' <;>
         simp [B, kitaevDoublePerm, gradedTensorProd, koszulSign, kitaevParity, kitaevTwist,
-          pauliZ, pauliX_eq_of, Matrix.kroneckerMap_apply]
+          pauliZ, pauliX_literal, Matrix.kroneckerMap_apply]
     rintro ⟨i, j⟩; rw [kitaevDoubleGauge_conj_submatrix, hsub ⟨i, j⟩, hkron]
     fin_cases i <;> fin_cases j <;>
       simp only [Fin.zero_eta, Fin.mk_one, Fin.isValue, ↓reduceIte, one_ne_zero, B,
@@ -926,7 +923,7 @@ private lemma kitaevTwist_mul_evalWord_doubleReduced (w : List (Fin 2 × Fin 2))
   have hstep : ∀ p : Fin 2 × Fin 2, kitaevTwist * kitaevDoubleReducedTensor p =
       paritySign (kitaevParity p.2) • (kitaevDoubleReducedTensor p * kitaevTwist) := by
     rintro ⟨i, j⟩; ext a b; fin_cases i <;> fin_cases j <;> fin_cases a <;> fin_cases b <;>
-      simp [kitaevDoubleReducedTensor, kitaevParity, kitaevTwist, pauliZ, pauliX_eq_of,
+      simp [kitaevDoubleReducedTensor, kitaevParity, kitaevTwist, pauliZ, pauliX_literal,
         Matrix.mul_apply, Fin.sum_univ_two]
   induction w with
   | nil => simp

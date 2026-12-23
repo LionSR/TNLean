@@ -18,7 +18,7 @@ This file collects the facts about admissible blocks used by the fundamental the
 tensors. That a matrix commuting with every letter is a
 scalar is Schur's lemma `exists_eq_smul_one_of_intertwines`; the normal case of the
 irreducibility and nonzero-letter facts is `isIrreducibleAction_of_isNormal` together with
-`exists_ne_zero_of_isNormal`.
+`MPSTensor.exists_apply_ne_zero_of_isNormal`.
 
 ## Main results
 

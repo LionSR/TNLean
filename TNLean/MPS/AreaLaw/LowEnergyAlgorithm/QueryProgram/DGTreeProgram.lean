@@ -236,7 +236,7 @@ private theorem forallQueries_isBondBounded_dgMacroLoopProgram_of_valid {L q : �
     (m : ℕ) (hm : m ≤ c + 1) :
     let prog := dgMacroLoopProgram p r hpr hrL width D Bop c s xi fam W₀ u m hm
     let out := FreeM.eval o prog
-    ALVVQuery.ForallQueries o ALVVQuery.IsBondBounded prog ∧
+    ForallQueries o ALVVQuery.IsBondBounded prog ∧
       (m ≤ c → Module.finrank ℂ out ≤ dgMacroInputDim D c s m ∧
         ∀ v ∈ out, IsIntervalOpenMPS hpr hrL (dgTreeLoopBond q width D c s xi) v) ∧
       (m = c + 1 → Module.finrank ℂ out ≤ D * s ∧
@@ -284,7 +284,7 @@ private theorem forallQueries_isBondBounded_dgMacroLoopProgram_of_valid {L q : �
         IsIntervalOpenMPS hpr hrL ((D * sm) * ⌈((D * sm : ℕ) : ℝ) / xi ^ 2⌉₊) v :=
       fun _ hv ↦ isIntervalOpenMPS_of_isIntervalSpanWithRankBound hxi hpr hrL hspan (heval ▸ hv)
     refine ⟨?_, ?_, ?_⟩
-    · simp only [dgMacroLoopProgram, ALVVQuery.forallQueries_bind, ALVVQuery.forallQueries_lift,
+    · simp only [dgMacroLoopProgram, forallQueries_bind, forallQueries_lift,
         FreeM.eval_lift, ho.sampleSubspace, ho.applyWordFamily]
       exact ⟨hQm, ⟨hdimm, hBm⟩, ⟨hfamN, hfamB, hdimS, hBS⟩, ⟨hxi, hdimV, hBV⟩⟩
     · intro hsucc
@@ -315,7 +315,7 @@ theorem forallQueries_isBondBounded_dgMergeTreeProgram_of_valid {L q : ℕ}
     (U : MultiRoundIntervalSamplingChoices L q (c + 1)) (p r : ℕ) (hpr : p ≤ r) (hrL : r ≤ L) :
     let prog := dgMergeTreeProgram hq Φ h0 w etaLD width hwidth D Bop c s xi U p r hpr hrL
     let out := FreeM.eval o prog
-    ALVVQuery.ForallQueries o ALVVQuery.IsBondBounded prog ∧
+    ForallQueries o ALVVQuery.IsBondBounded prog ∧
       Module.finrank ℂ out ≤ D * s ∧
       ∀ v ∈ out, IsIntervalOpenMPS hpr hrL (dgTreeNodeBond q width D s xi) v := by
   refine forallQueries_isBondBounded_genericMergeTreeProgram_of_valid ho (by omega) width hwidth _
@@ -347,7 +347,7 @@ theorem forallQueries_isBondBounded_dgMergeTreeProgram_of_valid {L q : ℕ}
       (U (⟨p, by omega⟩, ⟨r, by omega⟩)) (c + 1) le_rfl) := by
     simp only [dgNodeStep, FreeM.eval_bind, FreeM.eval_lift, ho.mergeSubspaces]; rfl
   refine ⟨?_, heval ▸ hdimOut, heval ▸ hBOut⟩
-  simp only [dgNodeStep, ALVVQuery.forallQueries_bind, ALVVQuery.forallQueries_lift,
+  simp only [dgNodeStep, forallQueries_bind, forallQueries_lift,
     FreeM.eval_lift, ho.mergeSubspaces]
   exact ⟨⟨hdim1, hdim2, hB1, hB2⟩, trivial, hQloop⟩
 
@@ -364,7 +364,7 @@ theorem forallQueries_isBondBounded_dgAlgorithmProgram_of_valid {L q : ℕ}
     (A : ℝ) {τ Bout kOut : ℕ} {xiR : ℝ} (hτ : 1 ≤ τ) (hxiR : 0 < xiR)
     (hBout_eq : Bout = (D * s) * ⌈((D * s : ℕ) : ℝ) / xiR ^ 2⌉₊)
     (U : MultiRoundIntervalSamplingChoices L q (c + 1)) :
-    ALVVQuery.ForallQueries o ALVVQuery.IsBondBounded
+    ForallQueries o ALVVQuery.IsBondBounded
       (dgAlgorithmProgram hq Φ h0 w etaLD width hwidth D Bop c s xi A τ Bout kOut xiR U) :=
   forallQueries_isBondBounded_treeFilterRitz_of_valid ho (by omega) Φ h0 A hτ hxiR hBout_eq
     (forallQueries_isBondBounded_dgMergeTreeProgram_of_valid ho hq Φ h0 h1 hw heta hwidth_eq

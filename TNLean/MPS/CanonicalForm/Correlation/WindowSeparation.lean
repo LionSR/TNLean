@@ -44,6 +44,24 @@ variable {d N : ℕ}
 def window (N a w : ℕ) : Finset (Fin N) := Finset.univ.filter fun k : Fin N ↦
     a ≤ k.val ∧ k.val < a + w
 
+/-- A window of length `L` has at most `L` sites. -/
+theorem card_window_le (N a L : ℕ) : (window N a L).card ≤ L := by
+  have hMaps : Set.MapsTo (fun k : Fin N ↦ k.val - a)
+      (window N a L) (Finset.range L) := by
+    intro k hk
+    simp only [window, Finset.mem_coe, Finset.mem_filter, Finset.mem_univ,
+      true_and] at hk
+    simp only [Finset.mem_coe, Finset.mem_range]
+    omega
+  have hInj : Set.InjOn (fun k : Fin N ↦ k.val - a) (window N a L) := by
+    intro i hi j hj heq
+    simp only [window, Finset.mem_coe, Finset.mem_filter,
+      Finset.mem_univ, true_and] at hi hj
+    have heq' : (i : ℕ) - a = (j : ℕ) - a := heq
+    exact Fin.ext (by omega)
+  simpa only [Finset.card_range] using
+    Finset.card_le_card_of_injOn (fun k : Fin N ↦ k.val - a) hMaps hInj
+
 /-- An operator placed on the window `a, …, a + L - 1` acts on the sites `window N a L`. -/
 theorem placeAlong_chainWindow_mem_supportedOperators_window {L a : ℕ}
     (haL : a + L ≤ N) (X : Matrix (Fin L → Fin d) (Fin L → Fin d) ℂ) :

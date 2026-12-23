@@ -10,6 +10,7 @@ import TNLean.MPS.Examples.GHZ.GHZParentHamiltonian
 import TNLean.MPS.Examples.Spin.SpinOperator
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.ShiftedParentHamiltonian
+import TNLean.Algebra.CyclicSuccessor
 
 /-!
 # GHZ state: the ferromagnetic Ising parent Hamiltonian and spectral gap
@@ -540,11 +541,7 @@ the periodic ferromagnetic Ising Hamiltonian. -/
 theorem isingHamiltonian_hasEigenvalue_firstExcited {N : ℕ} [NeZero N] (hN : 2 ≤ N) :
     Module.End.HasEigenvalue (Matrix.toEuclideanLin (isingHamiltonian N)) (-(N : ℂ) + 4) := by
   let σ₁ : Fin N → Fin 2 := Function.update (fun _ => 0) 0 1
-  have h1ne0 : (1 : Fin N) ≠ 0 := by
-    intro h
-    have hv := congrArg Fin.val h
-    rw [Fin.val_one', Fin.val_zero, Nat.mod_eq_of_lt (by omega : 1 < N)] at hv
-    exact one_ne_zero hv
+  have h1ne0 : (1 : Fin N) ≠ 0 := Fin.one_ne_zero_of_two_le hN
   have hneg1ne0 : (-1 : Fin N) ≠ 0 := by
     intro h
     exact h1ne0 (neg_eq_zero.mp h)

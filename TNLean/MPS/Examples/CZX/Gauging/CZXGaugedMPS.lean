@@ -177,8 +177,8 @@ theorem gaugedMPS_replaceWindow {N : ℕ} [NeZero N] (hN : 2 ≤ N) (j : Fin N) 
         GaussianInt.toComplex (gaugedBondFactorZ (gaugedSite (s j)) (gaugedSite (s (j + 1))) *
           gaugedBondWeightZ (gaugedSite (s (j + 1)))
             (gaugedLeftBond (gaugedSite (s (j + 1 + 1))))) * R := by
-  have hj1 : j + 1 ≠ j := succ_ne_self hN j
-  have hj21 : j + 1 + 1 ≠ j + 1 := succ_ne_self hN (j + 1)
+  have hj1 : j + 1 ≠ j := Fin.add_one_ne_self hN j
+  have hj21 : j + 1 + 1 ≠ j + 1 := Fin.add_one_ne_self hN (j + 1)
   set t := MPSTensor.replaceWindow 2 hN j s u with htdef
   have ht : ∀ k, t k = if k = j then u 0 else if k = j + 1 then u 1 else s k :=
     fun k ↦ replaceWindow_two_apply hN j s u k
@@ -438,9 +438,9 @@ theorem not_commute_placedGaussOperator (N : ℕ) [NeZero N] (hN : 3 ≤ N) (j :
     ¬ Commute (placedGaussOperator N (Nat.le_of_succ_le hN) j)
       (placedGaussOperator N (Nat.le_of_succ_le hN) (j + 1)) := by
   set hN2 : 2 ≤ N := Nat.le_of_succ_le hN
-  have hj1 : j + 1 ≠ j := succ_ne_self hN2 j
-  have hj2 : j + 1 + 1 ≠ j := succ_succ_ne_self hN j
-  have hj21 : j + 1 + 1 ≠ j + 1 := succ_ne_self hN2 (j + 1)
+  have hj1 : j + 1 ≠ j := Fin.add_one_ne_self hN2 j
+  have hj2 : j + 1 + 1 ≠ j := Fin.add_one_add_one_ne_self hN j
+  have hj21 : j + 1 + 1 ≠ j + 1 := Fin.add_one_ne_self hN2 (j + 1)
   intro hc
   have h := hc.eq
   rw [placedGaussOperator_eq_monomial, placedGaussOperator_eq_monomial, monomial_mul_monomial,

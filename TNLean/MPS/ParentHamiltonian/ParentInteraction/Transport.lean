@@ -538,6 +538,13 @@ theorem posSemidef_hamiltonian_parentRingInteraction (A : MPTensor α (Fin D)) (
     (parentRingInteraction A L N).hamiltonian.PosSemidef :=
   ManyBody.Interaction.posSemidef_hamiltonian fun i ↦ posSemidef_parentRingInteraction_term A L i
 
+/-- Two tensors with the same local MPS space at length \(L\) have the same
+Hamiltonian of the parent interaction on every ring. -/
+theorem hamiltonian_parentRingInteraction_eq_of_groundSpace_eq {A B : MPTensor α (Fin D)} {L : ℕ}
+    (h : groundSpace A L = groundSpace B L) (N : ℕ) [NeZero N] :
+    (parentRingInteraction A L N).hamiltonian = (parentRingInteraction B L N).hamiltonian := by
+  simp only [parentRingInteraction, parentInteraction_eq_of_groundSpace_eq h]
+
 /-- **Disjoint windows.** Terms of the parent interaction on the ring whose cyclic windows have
 no common site commute. This is the non-overlap commutation input for the finite-overlap
 martingale reduction. -/

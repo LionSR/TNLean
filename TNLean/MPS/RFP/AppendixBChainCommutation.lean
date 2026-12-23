@@ -29,6 +29,13 @@ For a single normal renormalization fixed-point tensor, the kernel of the
 nearest-neighbor parent Hamiltonian on every periodic chain of length greater
 than two is the line spanned by the corresponding matrix product vector.
 
+**Scope restriction (single normal tensor):** The source theorem is stated for
+canonical-form tensors, which may contain several normal sectors and repeated
+copies. `rfp_implies_nncph` and the ground-space results below it treat one
+CPSV normal tensor.
+The extension to the full canonical-form scope is documented in
+`docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`.
+
 ### References
 
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1606.00608, Theorem 3.10,
@@ -293,13 +300,7 @@ reduces the result to `rfp_implies_nncph_of_leftCanonical`.
 
 This proves the commutation part of arXiv:1606.00608, Theorem 3.10(i) implies
 (iii), source lines 534--540 and proof line 1307.  The all-chain ground-space
-spanning equation remains separate.
-
-**Scope restriction (single normal tensor):** The source theorem is stated for
-canonical-form tensors, which may contain several normal sectors and repeated
-copies. This theorem treats one CPSV normal tensor. The extension to the full
-canonical-form scope is documented in
-`docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`. -/
+spanning equation remains separate. -/
 theorem rfp_implies_nncph (A : MPSTensor d D)
     (hRFP : IsTransferIdempotent A) (hNT : IsNormalTensor A)
     (N : ℕ) (hN : 2 < N) :
@@ -329,12 +330,7 @@ the nearest-neighbor parent Hamiltonian is spanned, on every periodic chain of
 length greater than two, by its matrix product vector.
 
 Source: arXiv:1606.00608, Definition 3.9, lines 517--524, and Theorem 3.10,
-lines 534--541.
-
-**Scope restriction (single normal tensor):** The source theorem allows a
-canonical-form tensor with several normal sectors and repeated copies. This
-result treats the singleton family consisting of one normal tensor. See
-`docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`. -/
+lines 534--541. -/
 theorem rfp_hasParentHamiltonianGroundSpaceSpanning_single
     (A : MPSTensor d D)
     (hRFP : IsTransferIdempotent A) (hNT : IsNormalTensor A) :
@@ -350,12 +346,7 @@ theorem rfp_hasParentHamiltonianGroundSpaceSpanning_single
 /-- A single CPSV normal renormalization fixed-point tensor satisfies the
 all-chain nearest-neighbor commuting parent-Hamiltonian ground-space condition.
 
-Source: arXiv:1606.00608, Theorem 3.10, lines 534--541.
-
-**Scope restriction (single normal tensor):** The source theorem allows a
-canonical-form tensor with several normal sectors and repeated copies. This
-result treats the singleton family consisting of one normal tensor. See
-`docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`. -/
+Source: arXiv:1606.00608, Theorem 3.10, lines 534--541. -/
 theorem rfp_implies_hasNNCPHGroundSpaces_single
     (A : MPSTensor d D)
     (hRFP : IsTransferIdempotent A) (hNT : IsNormalTensor A) :

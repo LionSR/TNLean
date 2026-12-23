@@ -111,15 +111,6 @@ noncomputable def compressedNeighboringOperator
   ∑ a : Fin D,
     F.compressedRightTensor A k a ⊗ₖ F.compressedLeftTensor A h a
 
-/-- The ambient neighboring operator is the sum of the corresponding
-right-left Kronecker products. -/
-theorem neighboringOperator_eq_sum_kronecker
-    (F : PhysicalSectorFactorization K) (k h : Fin F.sectorCount) :
-    F.neighboringOperator k h =
-      ∑ a : Fin D, F.rightTensor k a ⊗ₖ F.leftTensor h a := by
-  ext x y
-  simp [neighboringOperator, Matrix.sum_apply]
-
 /-- The diagonal neighboring operator $\eta_{k,k}$ of an inactive sector
 vanishes.
 

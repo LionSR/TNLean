@@ -15,8 +15,8 @@ are actually summed into the exterior operators, and the uniform polynomial esti
 is applied to this unchanged Hamiltonian. The numerical constant is universal.
 Zero degree and odd window lengths are included.
 
-**Local fix (count):** The commuting-gap coefficient uses the correction documented at
-https://sirui-lu.com/QICLean/paper-gaps/aklv13_interpolation_and_word_count.pdf.
+**Local fix (count):** The commuting-gap coefficient and the rank proof use the corrected count
+documented at https://sirui-lu.com/QICLean/paper-gaps/aklv13_interpolation_and_word_count.pdf.
 
 Source: AKLV, arXiv:1301.1162v1, Lemma 4.2 (`l:agsp`), lines 586--663.
 This module proves an explicit constant bound with base `q * (ell + 1)`;
@@ -29,9 +29,6 @@ vector, positive global gap and spectral ceiling. Its ground action and squared
 shrinking bound are combined with the spatial rank estimate for that same polynomial
 of that same Hamiltonian. No approximate ground-space projector or rank estimate is
 supplied as an input.
-
-**Local fix (count):** The rank proof uses the corrected commuting-gap count recorded at
-https://sirui-lu.com/QICLean/paper-gaps/aklv13_interpolation_and_word_count.pdf.
 
 Source: AKLV, arXiv:1301.1162v1, Section 4, Lemmas 4.1 and 4.2, lines 530--663.
 The hard-truncation robustness theorem and subsequent entropy arguments are separate.

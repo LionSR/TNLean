@@ -54,8 +54,8 @@ The same region cut also produces a nonvanishing closed state coefficient
 region-injective form of the per-vertex scalar condition of the Fundamental
 Theorem (arXiv:1804.04964, Section 3, Theorem 3, the passage after
 `eq:inj_equal_edge`, lines 1453--1471 of `Papers/1804.04964/paper_normal.tex`),
-which is that existence lemma fed into the scalar-product argument stated once in
-`TNLean/PEPS/FundamentalTheorem.lean`.
+which is that existence lemma fed into the scalar-product argument stated once as
+`prod_perVertexScalar_eq_one_of_exists_stateCoeff_ne_zero`.
 
 ## References
 

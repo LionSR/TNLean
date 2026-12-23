@@ -32,23 +32,6 @@ open scoped Matrix.Norms.L2Operator InnerProductSpace
 
 namespace MPSTensor
 
-private theorem card_window_le (N a L : ℕ) : (window N a L).card ≤ L := by
-  have hMaps : Set.MapsTo (fun k : Fin N ↦ k.val - a)
-      (window N a L) (Finset.range L) := by
-    intro k hk
-    simp only [window, Finset.mem_coe, Finset.mem_filter, Finset.mem_univ,
-      true_and] at hk
-    simp only [Finset.mem_coe, Finset.mem_range]
-    omega
-  have hInj : Set.InjOn (fun k : Fin N ↦ k.val - a) (window N a L) := by
-    intro i hi j hj heq
-    simp only [window, Finset.mem_coe, Finset.mem_filter,
-      Finset.mem_univ, true_and] at hi hj
-    have heq' : (i : ℕ) - a = (j : ℕ) - a := heq
-    exact Fin.ext (by omega)
-  simpa only [Finset.card_range] using
-    Finset.card_le_card_of_injOn (fun k : Fin N ↦ k.val - a) hMaps hInj
-
 variable {G : Type} [Group G] {d : ℕ}
   {U : G →* Matrix.unitaryGroup (Fin d) ℂ}
   {h₀ h₁ : MPOTensor.ChainOperator d 2}
@@ -112,7 +95,7 @@ theorem GappedMPSGroundLinePath.exists_uniform_window_correlation_bound
   have hNormX := ManyBody.norm_placeAlong_le (X := fun _ ↦ Fin d) (ManyBody.chainWindow 0 h0) X
   have hNormY := ManyBody.norm_placeAlong_le (X := fun _ ↦ Fin d)
     (ManyBody.chainWindow (L + t) hLt) Y
-  have hCard : (F.card : ℝ) ≤ L := by exact_mod_cast card_window_le N 0 L
+  have hCard : (F.card : ℝ) ≤ L := by exact_mod_cast MPSPreparation.card_window_le N 0 L
   change ‖mpvConnectedCorrelator (Q.tensor γ) N 0 (L + t) X Y‖ ≤ _
   simp only [mpvConnectedCorrelator, mpvExpectation_eq_inner_div_norm_sq]
   exact h.trans (by gcongr)

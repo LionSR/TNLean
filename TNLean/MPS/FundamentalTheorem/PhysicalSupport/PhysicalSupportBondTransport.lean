@@ -67,25 +67,6 @@ theorem piKronecker_two_mul_conjTranspose
   rw [Matrix.piKronecker_const_mul_conjTranspose,
     piKronecker_two_eq_twoSiteSectorProjection]
 
-/-- A product identity between one-site matrices is preserved on the
-corresponding two-site spaces.
-
-This is an elementary support consequence used between equation `PjKiPj` and
-the construction `generateMPDO` in arXiv:1606.00608, Appendix C.2, lines
-1688--1750. -/
-theorem twoSiteSectorProjection_mul_eq_of_mul_eq
-    (P Q R : Matrix (Fin d) (Fin d) ℂ) (hPQR : P * Q = R) :
-    twoSiteSectorProjection P * twoSiteSectorProjection Q =
-      twoSiteSectorProjection R := by
-  change
-    (Matrix.reindexAlgEquiv ℂ ℂ (finTwoArrowEquiv (Fin d)).symm)
-          (Matrix.kroneckerMap (· * ·) P P) *
-        (Matrix.reindexAlgEquiv ℂ ℂ (finTwoArrowEquiv (Fin d)).symm)
-          (Matrix.kroneckerMap (· * ·) Q Q) =
-      (Matrix.reindexAlgEquiv ℂ ℂ (finTwoArrowEquiv (Fin d)).symm)
-        (Matrix.kroneckerMap (· * ·) R R)
-  rw [← map_mul, ← Matrix.mul_kronecker_mul, hPQR]
-
 namespace PhysicalSupportRestrictionData
 
 variable {P : Matrix (Fin d) (Fin d) ℂ} {K : MPOTensor d D}

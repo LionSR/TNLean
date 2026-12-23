@@ -23,11 +23,9 @@ variable {bondDim : Bond → Type*} [∀ b, Fintype (bondDim b)]
 
 /-! ### General bilinear separation and reindexing
 
-These are general finite-dimensional linear-algebra lemmas rather than PEPS
-contraction facts. The coefficient-separation lemma belongs in a future
-`TNLean/Algebra/OperatorSchmidt.lean`; the finite Pi-type reindexing lemma
-belongs in a future `TNLean/Algebra/FinitePi.lean`. They remain here only as
-local support for the two-injective comparison. -/
+Two general finite-dimensional lemmas, one on the coefficients of a bilinear
+form and one on sums over a finite product type, stated here because only the
+two-injective comparison uses them. -/
 
 omit [Fintype Bond] [(b : Bond) → Fintype (bondDim b)] in
 /-- Coefficient matching for a bilinear form over two linearly independent

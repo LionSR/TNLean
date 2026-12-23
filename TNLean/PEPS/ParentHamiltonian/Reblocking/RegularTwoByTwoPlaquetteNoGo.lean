@@ -302,10 +302,6 @@ private theorem zmod_ne_sub_one {n : ℕ} [NeZero n] [Fact (1 < n)] (x : ZMod n)
   have h2 := Nat.le_of_dvd one_pos ((ZMod.natCast_eq_zero_iff 1 n).mp (by simp [h1]))
   have := Fact.out (p := 1 < n); omega
 
-private theorem zmod_natCast_ne_zero {n k : ℕ} [NeZero n] (hk0 : 0 < k) (hkn : k < n) :
-    (k : ZMod n) ≠ 0 := fun h ↦ by
-  have := Nat.le_of_dvd hk0 ((ZMod.natCast_eq_zero_iff k n).mp h); omega
-
 private theorem card_plaquettesOf {w h : ℕ} [NeZero w] [NeZero h] [Fact (1 < w)] [Fact (1 < h)]
     (v : TorusVertex w h) : (plaquettesOf v).card = 4 := by
   rw [plaquettesOf_eq, Finset.card_product,
@@ -359,7 +355,7 @@ private theorem plaquetteEnergy_ge_five_of_two_ne_zero {w h d : ℕ} [NeZero w] 
       · rfl
       · exfalso
         have h2 : ((2 : ℕ) : ZMod n) = 0 := by push_cast; linear_combination hx + hy
-        exact zmod_natCast_ne_zero (n := n) (k := 2) (by decide) (Fact.out (p := 2 < n)) h2
+        exact zmod_natCast_ne_zero_of_lt (N := n) (k := 2) (by decide) (Fact.out (p := 2 < n)) h2
   have hneP : plaquettesOf p₁ ≠ plaquettesOf p₂ := by
     intro heq; rw [plaquettesOf_eq, plaquettesOf_eq] at heq
     have hx : ({p₁.1, p₁.1 - 1} : Finset (ZMod w)) = {p₂.1, p₂.1 - 1} := by
@@ -427,10 +423,10 @@ private theorem plaquetteEnergy_two_adj_horiz {w h d : ℕ} [NeZero w] [NeZero h
   · intro hw3; rw [hcard_eq]
     have h12 : u.1 - 1 ≠ u.1 := (zmod_ne_sub_one u.1).symm
     have h23 : u.1 ≠ u.1 + 1 := fun h ↦
-      zmod_natCast_ne_zero (n := w) (k := 1) one_pos (by omega)
+      zmod_natCast_ne_zero_of_lt (N := w) (k := 1) one_pos (by omega)
         (by push_cast; linear_combination -h)
     have h13 : u.1 - 1 ≠ u.1 + 1 := fun h ↦
-      zmod_natCast_ne_zero (n := w) (k := 2) (by decide) (by omega)
+      zmod_natCast_ne_zero_of_lt (N := w) (k := 2) (by decide) (by omega)
         (by push_cast; linear_combination -h)
     rw [Finset.card_insert_of_notMem (by simp [h12, h13]), Finset.card_pair h23]
 
@@ -477,7 +473,7 @@ private theorem disjoint_plaquettesOf_tiled_horiz {w h : ℕ} [NeZero w] [NeZero
   have h1 := (Finset.mem_product.mp hq₁).1; have h2 := (Finset.mem_product.mp hq₂).1
   simp only [Finset.mem_insert, Finset.mem_singleton] at h1 h2
   have hne (k : ℕ) (hk0 : 0 < k) (hk4 : k ≤ 4) : (k : ZMod (w * 2)) ≠ 0 :=
-    zmod_natCast_ne_zero hk0 (by omega)
+    zmod_natCast_ne_zero_of_lt hk0 (by omega)
   rcases hxrel with hx | hx <;> rw [hx] at h2 <;> rcases h1 with h1 | h1 <;>
     rcases h2 with h2 | h2
   all_goals first

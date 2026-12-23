@@ -6,7 +6,7 @@ Authors: TNLean contributors
 import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledFluxDetection
 import TNLean.PEPS.ParentHamiltonian.Torus.TorusFluxCollarAvoidance
 import TNLean.PEPS.Injectivity.Entropy.TorusSimplyConnectedPhysicalDensity
-import TNLean.PEPS.Injectivity.Regular.RegularFluxTwistDensity
+import TNLean.PEPS.Injectivity.FluxString.RegularFluxTwistDensity
 
 /-!
 # Vacuum reduced densities of native torus flux strings

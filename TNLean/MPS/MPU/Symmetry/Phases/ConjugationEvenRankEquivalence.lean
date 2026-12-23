@@ -280,6 +280,28 @@ theorem det_submatrix_eq_one_or_neg_one_of_map_star_eq_mul_right {m n : Type*} [
   rw [hs] at h1
   exact mul_self_eq_one_iff.mp h1
 
+/-- Relabelling the physical basis by the identity changes nothing. -/
+theorem reindexPhysical_refl {β : Type*} {D : ℕ} (W : MPTensor (β × β) (Fin D)) :
+    reindexPhysical (Equiv.refl β) W = W := funext fun _ ↦ rfl
+
+/-- The swap matrix is real. -/
+theorem map_star_swapMatrix (d : ℕ) :
+    (Matrix.swapMatrix d).map (starRingEnd ℂ) = Matrix.swapMatrix d := by
+  ext ⟨a, b⟩ ⟨c, e⟩
+  simp only [Matrix.map_apply, Matrix.swapMatrix_apply]
+  split_ifs <;> simp
+
+/-- The Kronecker product of the adjoints of two source skew forms is their Kronecker product:
+both signs cancel. -/
+theorem conjTranspose_sourceSkewForm_kronecker (hℓ : Even ℓ) (hr : Even r) :
+    (Matrix.sourceSkewForm hr)ᴴ ⊗ₖ (Matrix.sourceSkewForm hℓ)ᴴ =
+      Matrix.sourceSkewForm hr ⊗ₖ Matrix.sourceSkewForm hℓ := by
+  have hH {n : ℕ} (hn : Even n) :
+      (Matrix.sourceSkewForm hn)ᴴ = -Matrix.sourceSkewForm hn := by
+    rw [Matrix.conjTranspose_eq_transpose_of_map_star_eq (Matrix.map_star_sourceSkewForm hn),
+      Matrix.transpose_sourceSkewForm]
+  rw [hH hr, hH hℓ]; ext i j; simp [Matrix.kroneckerMap_apply]
+
 theorem det_sourceSkewForm {n : ℕ} (h : Even n) : (Matrix.sourceSkewForm h).det = 1 := by
   rw [Matrix.sourceSkewForm, Matrix.det_reindex_self, Matrix.det_kronecker]
   simp [Matrix.symplecticY, Matrix.det_fin_two]

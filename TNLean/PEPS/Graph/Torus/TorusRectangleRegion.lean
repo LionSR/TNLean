@@ -39,6 +39,14 @@ through the cyclic distance from a base vertex.
 namespace TNLean
 namespace PEPS
 
+/-- A positive natural number strictly below `N` has nonzero image in `ZMod N`. -/
+theorem zmod_natCast_ne_zero_of_lt {N k : ℕ} [NeZero N] (hk0 : 0 < k) (hkl : k < N) :
+    (k : ZMod N) ≠ 0 := by
+  intro h
+  have hdvd := (ZMod.natCast_eq_zero_iff k N).mp h
+  have hle := Nat.le_of_dvd hk0 hdvd
+  omega
+
 variable {width height : ℕ} [NeZero width] [NeZero height]
 
 /-! ### The torus contiguous rectangle -/

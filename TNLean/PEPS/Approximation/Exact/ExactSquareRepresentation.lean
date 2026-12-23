@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.PEPS.Approximation.Exact.ExactTreeRepresentation
-import TNLean.PEPS.Approximation.Exact.SquareLatticeConnectivity
+import TNLean.PEPS.Graph.Region.SquareLatticeConnectivity
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import TNLean.PEPS.Tensor.SquareLattice.Basic

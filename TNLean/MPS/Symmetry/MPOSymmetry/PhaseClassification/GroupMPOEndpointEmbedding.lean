@@ -337,13 +337,6 @@ theorem EndpointFusionEmbedding.exists_actionData_lSymbol_eq {G : Type} [Group G
 
 /-! ### Left and right endpoint embeddings into `arbitraryPhysicalMixedMPO` -/
 
-private lemma kronId_coordIncl_mul {χ₀ χ D n : ℕ} (e : Fin χ₀ ↪ Fin χ)
-    (M : Matrix (Fin (χ₀ * D)) (Fin n) ℂ) (α : Fin χ) (i : Fin D) (k : Fin n) :
-    (kronId (Matrix.coordinateInclusion e) D * M) (finProdFinEquiv (α, i)) k =
-      ∑ α', if α = e α' then M (finProdFinEquiv (α', i)) k else 0 := by
-  rw [Matrix.mul_apply, ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type];
-  simp [kronId, Matrix.coordinateInclusion, Matrix.one_apply]
-
 /-- Physical basis change along an isometry `J` transports a block-restricted action decomposition
 of `M` on `B₀` to `actTensor (changePhysicalBasis J M) (rotatePhysical E A₀)`.
 Source: GLM23, `arXiv:2203.12563v3`, §5, lines 1600–1685. -/
@@ -386,7 +379,7 @@ theorem mixedEndpointMPO_act_left {B₀ : MPSTensor (D₀ * D₀) D₀}
   rw [actTensor_apply_finProdFinEquiv, ← (mixedEndpointPhysicalEquiv D₀ D₁).sum_comp,
     Fintype.sum_prod_type]
   simp only [mixedEndpointMPO_physicalEquiv, Matrix.submatrix_apply, Equiv.symm_apply_apply, hL,
-    Matrix.sum_apply, mul3_apply, kronId_coordIncl_mul, mul_kronId_coordIncl_adj,
+    Matrix.sum_apply, mul3_apply, MPOTensor.kronId_coordIncl_mul, mul_kronId_coordIncl_adj,
     Fin.castAddEmb_apply, Fintype.sum_sum_type, Matrix.zero_apply, mul_zero,
     Finset.sum_const_zero, add_zero]
   rcases r with r | r <;> rcases s with s | s <;> rcases α with α | α <;> rcases β with β | β
@@ -420,7 +413,7 @@ theorem mixedEndpointMPO_act_right {B₁ : MPSTensor (D₁ * D₁) D₁}
   rw [actTensor_apply_finProdFinEquiv, ← (mixedEndpointPhysicalEquiv D₀ D₁).sum_comp,
     Fintype.sum_prod_type]
   simp only [mixedEndpointMPO_physicalEquiv, Matrix.submatrix_apply, Equiv.symm_apply_apply, hR,
-    Matrix.sum_apply, mul3_apply, kronId_coordIncl_mul, mul_kronId_coordIncl_adj,
+    Matrix.sum_apply, mul3_apply, MPOTensor.kronId_coordIncl_mul, mul_kronId_coordIncl_adj,
     Fin.natAddEmb_apply, Fintype.sum_sum_type, Matrix.zero_apply, mul_zero,
     Finset.sum_const_zero, zero_add]
   rcases r with r | r <;> rcases s with s | s <;> rcases α with α | α <;> rcases β with β | β

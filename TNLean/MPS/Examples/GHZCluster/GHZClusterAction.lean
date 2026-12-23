@@ -100,11 +100,6 @@ private theorem block_table (x : Fin 2) (i : Fin 8) :
     ((finProdFinEquiv (m := 2) (n := 4)).symm i).1
     ((finProdFinEquiv (m := 2) (n := 4)).symm i).2
 
-/-- The Pauli \(X\) matrix, written out. -/
-theorem pauliX_literal : pauliX = !![0, 1; 1, 0] := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [pauliX]
-
 private theorem I_mul_mul_I (c : ℂ) : Complex.I * (c * Complex.I) = -c := by
   rw [mul_left_comm, Complex.I_mul_I, mul_neg_one]
 

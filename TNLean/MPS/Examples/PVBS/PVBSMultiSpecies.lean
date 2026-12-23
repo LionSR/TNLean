@@ -83,6 +83,22 @@ local notation "Hopen" => pvbsMultiOpenInteraction
 local notation "MSpace" => fun n N => EuclideanSpace ℂ (Cfg (n + 1) N)
 local notation "extP" => pvbsMultiExtParam
 local notation "extE" => pvbsMultiExtPhase
+/-- When the right-site label has zero extended parameter (`extP q b = 0`), the local PVBS bond
+projector acts as the identity (`pvbsLocalStep q η a b x y = x`), with zero hopping amplitude. -/
+theorem pvbsLocalStep_of_right_zero (q : Fin n → ℂ) (η : Fin n → Fin n → ℂ)
+    {a b : Fin (n + 1)} (hb : extP q b = 0) (x y : ℂ) :
+    pvbsLocalStep q η a b x y = x := by
+  have hb0 : b ≠ 0 := fun h => by simp [h, pvbsMultiExtParam] at hb
+  unfold pvbsLocalStep
+  by_cases hab : a = b
+  · rw [ite_eq_left hab, ite_eq_right (hab ▸ hb0)]
+  · rw [ite_eq_right hab]
+    by_cases hd : ‖extP q a‖ ^ 2 + ‖extP q b‖ ^ 2 = 0
+    · exact ite_eq_left hd
+    · rw [ite_eq_right hd]; simp only [hb, norm_zero, sq, mul_zero, add_zero, zero_mul, sub_zero]
+      have hne : ((‖extP q a‖ * ‖extP q a‖ : ℝ) : ℂ) ≠ 0 := by
+        simp only [hb, norm_zero, sq, mul_zero, add_zero] at hd; exact_mod_cast hd
+      rw [mul_div_cancel_left₀ x hne]
 section LocalAndConservation
 variable (q : Fin n → ℂ) {η : Fin n → Fin n → ℂ}
 theorem norm_pvbsMultiExtPhase_eq_one (hη : IsPVBSExchangePhase η) (a b : Fin (n + 1)) :

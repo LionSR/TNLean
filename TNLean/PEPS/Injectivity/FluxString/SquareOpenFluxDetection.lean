@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.PEPS.Injectivity.FluxString.SquareOpenFluxDeformation
 import TNLean.PEPS.Injectivity.Flux.RegularCycleFluxMeasurement
-import TNLean.PEPS.Injectivity.Regular.RegularFluxTwistDensity
+import TNLean.PEPS.Injectivity.FluxString.RegularFluxTwistDensity
 import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
 import TNLean.PEPS.Injectivity.Charge.RegularTwistedStateNonzero
 import Mathlib.Logic.Equiv.Option
@@ -49,7 +49,7 @@ Lemma 6.14, and Theorem 6.15, local source lines 2166–2267.
 `squareAvoidingFlux_normalized_density_eq_vacuum` in this module act on the closed
 simple open-square graph with an already-avoiding dual path. Geometric
 avoiding-detour existence and uncrossed complement connectivity are proved in
-`TNLean.PEPS.Graph.Walk.SquareDualHomotopyAvoidance`, and the unconditional
+`TNLean.PEPS.Graph.DualHomotopy.SquareDualHomotopyAvoidance`, and the unconditional
 closed-graph theorem (`squareFlux_normalized_density_eq_vacuum_of_isSimplyConnected`),
 exact open-boundary vacuum nonvanishing (`squareOpenBoundaryState_vacuum_ne_zero_iff`),
 and arbitrary-perimeter-boundary reduced-density equality and boundary independence

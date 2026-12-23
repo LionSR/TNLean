@@ -39,11 +39,7 @@ Appendix D, equation `RFP-gauge`, of arXiv:1606.00608, lines 2091--2110.
 
 For a one-dimensional physical space, every unitary-conjugation channel on the original
 or blocked physical algebra is the identity. The virtual `GaugeEquiv` equation gives one
-direction of the printed diagram, and its symmetry gives the other.
-
-**Scope restriction (one-letter MPS lift):** This predicate specializes the physical
-alphabet to one letter. See
-`docs/paper-gaps/cpsv16_rfp_gauge_pure_equivalence_false.tex`. -/
+direction of the printed diagram, and its symmetry gives the other. -/
 def IsOneLetterRFPViaTSUpToVirtualGauge {D : ℕ} (M : MPOTensor 1 D) : Prop :=
   MPTensor.GaugeEquiv (Kraus.reindexPhysical (fun ij _ ↦ ij) (Kraus.block M 2)) M
 
@@ -52,10 +48,7 @@ end MPOTensor
 namespace MPSTensor
 
 /-- The exact one-letter pure-state specialization of the doubled-MPDO condition
-`RFP-gauge` in arXiv:1606.00608, Appendix D, lines 2091--2110.
-
-**Scope restriction (one-letter MPS lift):** The physical alphabet has one letter. See
-`docs/paper-gaps/cpsv16_rfp_gauge_pure_equivalence_false.tex`. -/
+`RFP-gauge` in arXiv:1606.00608, Appendix D, lines 2091--2110. -/
 def IsPureOneLetterRFPViaTSUpToVirtualGauge {D : ℕ} (A : MPSTensor 1 D) : Prop :=
   MPOTensor.IsOneLetterRFPViaTSUpToVirtualGauge (doubledTensor A)
 
@@ -334,9 +327,7 @@ The scalar is an MPS amplitude phase. It is not a physical channel in the source
 after doubling it appears as $\zeta\overline{\zeta}=1$. The theorem below proves that
 this witness implies the exact doubled-MPDO predicate.
 
-**Scope restriction (one-letter MPS lift):** This stronger MPS-level definition is
-sufficient but is not itself the source predicate. See
-`docs/paper-gaps/cpsv16_rfp_gauge_pure_equivalence_false.tex`. -/
+This stronger MPS-level definition is sufficient but is not itself the source predicate. -/
 def IsBlockedGaugePhaseFixedPoint {D : ℕ} (A : MPSTensor 1 D) : Prop :=
   UnitGaugePhaseEquiv (Kraus.reindexPhysical (fun a _ ↦ a) (Kraus.block A 2)) A
 

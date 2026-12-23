@@ -7,7 +7,7 @@ import TNLean.MPS.CanonicalForm.NormalBlocks.NormalityChain
 import TNLean.MPS.Examples.ControlledZ.ControlledZEdgeHamiltonianConjugation
 import TNLean.MPS.Examples.ControlledZ.ControlledZExtendedFamily
 import TNLean.MPS.Examples.ControlledZ.ControlledZPhaseSeparation
-import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsLSymbolBridge
+import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsLSymbol
 import TNLean.MPS.Examples.ControlledZ.ControlledZToffoliDisentangling
 import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalExactPhase
 
@@ -17,8 +17,8 @@ import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalExactPhase
 Completes the pointwise-normal exact-MPS phase classification of normal `ℤ₂ × ℤ₂`
 split-index matrix product states (SIMPS) under the combined non-on-site symmetry
 `combinedFamily` (`∏ Z` and `∏ CZ`):
-* `isNormal_rotatePhysical_isometry`, `IsMPOIntertwiningEmbedding.exists_actionData_lSymbol_eq`:
-  normality preservation and exact `L`-symbol transport along isometric MPO-intertwining embeddings.
+* `IsMPOIntertwiningEmbedding.exists_actionData_lSymbol_eq`: exact `L`-symbol transport along
+  isometric MPO-intertwining embeddings.
 * `IsSameCombinedSymmetryPointwiseMPSPhase` and
   `isSameCombinedSymmetryPointwiseMPSPhase_of_direct_blockFin_path`: pointwise-normal exact-MPS
   phase equivalence under `combinedFamily`.
@@ -145,16 +145,6 @@ private lemma evalWord_rotatePhysical {d₀ d D : ℕ} (E : Matrix (Fin d) (Fin 
   exact h.trans (Finset.sum_congr rfl fun s _ ↦ by
     rw [List.prod_ofFn_smul, evalWord_ofFn_eq_prod])
 
-/-- An isometric `rotatePhysical` preserves `Kraus.IsNormal`. -/
-theorem isNormal_rotatePhysical_isometry {d₀ d D : ℕ} {A : MPSTensor d₀ D}
-    {E : Matrix (Fin d) (Fin d₀) ℂ} (hE : Eᴴ * E = 1) (hA : Kraus.IsNormal A) :
-    Kraus.IsNormal (rotatePhysical E A) := by
-  obtain ⟨L, hL, hInj⟩ := hA; refine ⟨L, hL, ?_⟩
-  rw [Kraus.isNBlkInjective_iff_isInjective_block] at hInj ⊢
-  rw [MPSTensor.block_rotatePhysical]
-  exact isInjective_kraus_isometry _ (Matrix.piKronecker fun _ : Fin L ↦ E)
-    (Matrix.piKronecker_const_isometry E hE L) hInj
-
 /-- Transport of `FixesMPV`, `ActionData`, and exact `L`-symbols along an
 `IsMPOIntertwiningEmbedding` for any normal MPS tensor (`arXiv:2203.12563v3`, §5;
 `arXiv:2404.15883`, §6.3). -/
@@ -225,7 +215,7 @@ theorem IsMPOIntertwiningEmbedding.exists_actionData_lSymbol_eq {G : Type} [Grou
     simp_rw [hg, Finset.sum_mul, mul_assoc]; rw [Finset.sum_comm]
     exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
   symm; refine ActionData.eq_lSymbol_of_isDressedProportional fd ad'
-    (isNormal_rotatePhysical_isometry hE hA₀) hD₀ hinv' g h ?_
+    (MPSTensor.isNormal_rotatePhysical_isometry hE hA₀) hD₀ hinv' g h ?_
   obtain ⟨N₀, hN₀⟩ := ad₀.isDressedProportional_lSymbol (fd := fd₀) hA₀ hinv₀ () g h
   refine ⟨N₀, fun w hw ↦ ?_⟩
   have hfuse : ad'.fuseV fd g h = ad₀.fuseV fd₀ g h := by
@@ -313,8 +303,8 @@ theorem IsSameCombinedSymmetryPointwiseMPSPhase.H2π_eq
   obtain ⟨_, ad₂', hl₂'⟩ :=
     emb₂.exists_actionData_lSymbol_eq hA₂L hDA₂ hinv₂L (actionDataBlockFin ad₂ L)
   have hcob := Q.relative_lSymbol_endpoints_isMulCoboundary₂ hF fd
-    (isNormal_rotatePhysical_isometry emb₁.1 hA₁L)
-    (isNormal_rotatePhysical_isometry emb₂.1 hA₂L) hEnd₀ hEnd₁ hinv₁' ad₁' ad₂'
+    (MPSTensor.isNormal_rotatePhysical_isometry emb₁.1 hA₁L)
+    (MPSTensor.isNormal_rotatePhysical_isometry emb₂.1 hA₂L) hEnd₀ hEnd₁ hinv₁' ad₁' ad₂'
   have hzeroL : groupCohomology.H2π _ (groupCohomology.cocyclesOfIsMulCocycle₂
       (ActionData.relative_lSymbol_isMulCocycle₂
         (isNormalRepresentation_blockFin combinedFamily_isNormalRepresentation hL)
@@ -737,10 +727,10 @@ theorem IsSameCombinedSymmetryPointwiseMPSPhase.of_simps_H2π_eq
     IsSameCombinedSymmetryPointwiseMPSPhase A₁ A₂ := by
   obtain ⟨D_B₁, hDB₁, _, B₁, hB₁_norm, hB₁_mpv⟩ :=
     exists_normal_actTensor_edgeMPU hDA₁
-      (isNormal_rotatePhysical_isometry ancEmbed_isometry hA₁) toffoliEdgeData
+      (MPSTensor.isNormal_rotatePhysical_isometry ancEmbed_isometry hA₁) toffoliEdgeData
   obtain ⟨D_B₂, hDB₂, _, B₂, hB₂_norm, hB₂_mpv⟩ :=
     exists_normal_actTensor_edgeMPU hDA₂
-      (isNormal_rotatePhysical_isometry ancEmbed_isometry hA₂) toffoliEdgeData
+      (MPSTensor.isNormal_rotatePhysical_isometry ancEmbed_isometry hA₂) toffoliEdgeData
   have : NeZero D_B₁ := ⟨hDB₁.ne'⟩; have : NeZero D_B₂ := ⟨hDB₂.ne'⟩
   obtain ⟨L₀, hL₀, hInj₁_blk, hInj₂_blk⟩ :=
     MPSTensor.exists_common_block_isInjective_two_of_isNormal

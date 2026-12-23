@@ -243,17 +243,6 @@ theorem det_regroupedR (hℓ : Even ℓ) (hr : Even r) :
     det_symplecticOrthogonalR]
   simp
 
-private theorem conjTranspose_kronecker_sourceSkewForm (hℓ : Even ℓ) (hr : Even r) :
-    (sourceSkewForm hr)ᴴ ⊗ₖ (sourceSkewForm hℓ)ᴴ = sourceSkewForm hr ⊗ₖ sourceSkewForm hℓ := by
-  have h : ∀ {n : ℕ} (hn : Even n), (sourceSkewForm hn)ᴴ = -sourceSkewForm hn := fun hn ↦ by
-    rw [conjTranspose, transpose_sourceSkewForm]
-    ext i j
-    have := congrFun (congrFun (map_star_sourceSkewForm hn) i) j
-    simpa using this
-  rw [h hr, h hℓ]
-  ext i j
-  simp [kroneckerMap_apply]
-
 /-! ### The example gates -/
 
 /-- The sign `1` or `-1` of a Boolean choice. -/
@@ -322,7 +311,7 @@ theorem conjugation_caseII_gates (hℓ : Even ℓ) (hr : Even r) (s₁ s₂ : Bo
       (gateV e (signGate s₂) * regroupedR hr hℓ) *
         ((sourceSkewForm hr)ᴴ ⊗ₖ (sourceSkewForm hℓ)ᴴ) := by
     rw [Matrix.map_mul, (map_star_regroupedR hr hℓ).2, hv, Matrix.mul_assoc,
-      conjTranspose_kronecker_sourceSkewForm hℓ hr]
+      conjTranspose_sourceSkewForm_kronecker hℓ hr]
   refine ⟨?_, ⟨sourceSkewForm hℓ, sourceSkewForm hr, sourceSkewForm_mem_unitaryGroup hℓ,
     sourceSkewForm_mem_unitaryGroup hr, transpose_sourceSkewForm hℓ, transpose_sourceSkewForm hr,
     hcu, hcv⟩, ?_, ?_⟩

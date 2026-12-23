@@ -246,18 +246,6 @@ theorem exists_isOneRoundConversion_blockIsometryState_of_isInjectiveOn
 
 end Preparation
 
-/-- **Preparation with measurements contains preparation by circuits.** A nonzero vector
-prepared from a product state by a local circuit of depth `T` is converted from that product
-vector with one round of measurements and a circuit in depth `T`: the measurement stage measures
-no site, and the circuit after it has depth `0`. -/
-theorem exists_isOneRoundConversion_of_isPreparedInDepth {N : ℕ}
-    {T : ℕ} {ψ : Cfg d N → ℂ} (hψ : IsPreparedInDepth (Geometry.ring N) T ψ) (hψ0 : ψ ≠ 0) :
-    ∃ T₁ T₂, T₁ + T₂ ≤ T ∧ ∃ v : Fin N → Fin d → ℂ,
-      IsOneRoundConversion (Geometry.ring N) T₁ T₂ (fun σ ↦ ∏ s, v s (σ s)) ψ := by
-  obtain ⟨U, hU, v, rfl⟩ := hψ
-  exact ⟨T, 0, (add_zero T).le, v,
-    hU.isOneRoundConversion fun h0 => hψ0 (by rw [h0, mulVec_zero])⟩
-
 /-! ### A chain of one block -/
 
 /-- The isometries on the blocks act linearly on the vector of bond pairs. -/

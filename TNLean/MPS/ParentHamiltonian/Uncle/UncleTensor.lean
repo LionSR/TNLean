@@ -37,6 +37,31 @@ private theorem uncleBlockMatrix_mul {a b : ℕ}
   rw [← map_mul, Matrix.fromBlocks_multiply]
   rfl
 
+/-- The identity has both diagonal identities and vanishing off-diagonal blocks. -/
+theorem uncleBlockMatrix_one {a b : ℕ} :
+    uncleBlockMatrix (1 : Matrix (Fin a) (Fin a) ℂ) 0 0
+      (1 : Matrix (Fin b) (Fin b) ℂ) = 1 := by
+  change Matrix.reindexAlgEquiv ℂ ℂ finSumFinEquiv (Matrix.fromBlocks 1 0 0 1) = 1
+  rw [Matrix.fromBlocks_one, map_one]
+
+/-- The ordinary trace pairing reads the four uncle boundary blocks in the
+opposite order. Source: arXiv:1210.6613, Appendix closure proof, lines 1943–1984. -/
+theorem trace_uncleBlockMatrix_mul {a b : ℕ}
+    (A C : Matrix (Fin a) (Fin a) ℂ) (R S : Matrix (Fin a) (Fin b) ℂ)
+    (L T : Matrix (Fin b) (Fin a) ℂ) (B E : Matrix (Fin b) (Fin b) ℂ) :
+    Matrix.trace (uncleBlockMatrix A R L B * uncleBlockMatrix C S T E) =
+      Matrix.trace (A * C + R * T) + Matrix.trace (L * S + B * E) := by
+  change Matrix.trace
+    (Matrix.reindexAlgEquiv ℂ ℂ finSumFinEquiv (Matrix.fromBlocks A R L B) *
+      Matrix.reindexAlgEquiv ℂ ℂ finSumFinEquiv (Matrix.fromBlocks C S T E)) = _
+  rw [← map_mul, Matrix.fromBlocks_multiply]
+  change Matrix.trace (Matrix.reindex finSumFinEquiv finSumFinEquiv
+    (Matrix.fromBlocks (A * C + R * T) (A * S + R * E)
+      (L * C + B * T) (L * S + B * E))) = _
+  rw [Matrix.trace_reindex]
+  simp only [Matrix.trace, Matrix.diag_apply, Fintype.sum_sum_type,
+    Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₂₂]
+
 private theorem twoBlockVirtualScale_uncleBlockMatrix {a b : ℕ} (z : ℂ)
     (A : Matrix (Fin a) (Fin a) ℂ) (R : Matrix (Fin a) (Fin b) ℂ)
     (L : Matrix (Fin b) (Fin a) ℂ) (B : Matrix (Fin b) (Fin b) ℂ) :

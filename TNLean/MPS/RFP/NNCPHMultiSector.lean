@@ -21,6 +21,11 @@ This file proves the forward nearest-neighbor commuting parent-Hamiltonian
 ground-space condition for the multiplicity-one direct sum of the distinct
 basis sectors of a BNT canonical form.
 
+**Scope restriction (multiplicity-one distinct sectors):** the ground-space theorems treat
+the direct sum of the BNT basis tensors, with one copy of each distinct sector.
+Repeated copies and arbitrary raw sector weights remain outside these
+statements; see `docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`.
+
 ### References
 
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1606.00608, Definition 3.9
@@ -40,12 +45,7 @@ point has its nearest-neighbor parent-Hamiltonian ground space spanned by the
 periodic matrix product vectors of its distinct basis sectors.
 
 Source: arXiv:1606.00608, Definition 3.9, lines 517--524, and Theorem 3.10,
-lines 534--541.
-
-**Scope restriction (multiplicity-one distinct sectors):** the theorem treats
-the direct sum of the BNT basis tensors, with one copy of each distinct sector.
-Repeated copies and arbitrary raw sector weights remain outside this statement;
-see docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex. -/
+lines 534--541. -/
 theorem rfp_hasParentHamiltonianGroundSpaceSpanning_basisDirectSum
     (hCF : IsLeftCanonicalBNTPresentation P)
     (hRFP : IsTransferIdempotent (directSumTensor P.basis)) :
@@ -122,12 +122,7 @@ parent-Hamiltonian ground-space condition.
 
 Source: arXiv:1606.00608, Definition 3.9 and Theorem 3.10, lines 517--541.
 The ground-space spanning argument follows arXiv:quant-ph/0608197, Theorem 12,
-proof lines 1430--1456.
-
-**Scope restriction (multiplicity-one distinct sectors):** the theorem treats
-the direct sum of the BNT basis tensors, with one copy of each distinct sector.
-Repeated copies and arbitrary raw sector weights remain outside this statement;
-see `docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`. -/
+proof lines 1430--1456. -/
 theorem rfp_implies_hasNNCPHGroundSpaces_basisDirectSum
     (hCF : IsLeftCanonicalBNTPresentation P)
     (hRFP : IsTransferIdempotent (directSumTensor P.basis)) :

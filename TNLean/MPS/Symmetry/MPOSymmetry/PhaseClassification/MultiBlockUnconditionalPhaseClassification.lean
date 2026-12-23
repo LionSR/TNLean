@@ -133,34 +133,6 @@ private theorem mb_rotatePhysical_leftInv {d₀ d D : ℕ} {E : Matrix (Fin d) (
   simp only [← Finset.sum_smul, hcol, ite_smul, one_smul, zero_smul,
     Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
 
-private theorem mb_isNormal_rotatePhysical_isometry {d₀ d D : ℕ} {A : MPSTensor d₀ D}
-    {E : Matrix (Fin d) (Fin d₀) ℂ} (hIso : Eᴴ * E = 1) (hA : Kraus.IsNormal A) :
-    Kraus.IsNormal (rotatePhysical E A) := by
-  obtain ⟨L, hL, hInj⟩ := hA; refine ⟨L, hL, ?_⟩
-  have hGen : ∀ (k : ℕ) (σ : Fin k → Fin d₀),
-      Kraus.evalWord A (List.ofFn σ) ∈ Kraus.wordSpan (rotatePhysical E A) k := fun k ↦ by
-    induction k with
-    | zero => intro _; exact Submodule.subset_span ⟨Fin.elim0, by simp⟩
-    | succ k ih =>
-      intro σ; rw [List.ofFn_succ, Kraus.evalWord_cons, mb_rotatePhysical_leftInv hIso A (σ 0),
-        Matrix.sum_mul]
-      refine Submodule.sum_mem _ fun i _ ↦ ?_
-      rw [Matrix.smul_mul]; refine Submodule.smul_mem _ _ ?_
-      have hMul : ∀ Z ∈ Kraus.wordSpan (rotatePhysical E A) k,
-          rotatePhysical E A i * Z ∈ Kraus.wordSpan (rotatePhysical E A) (k + 1) := by
-        intro Z hZ; induction hZ using Submodule.span_induction with
-        | mem _ hY =>
-          obtain ⟨τ, rfl⟩ := hY
-          exact Submodule.subset_span
-            ⟨Fin.cons i τ, by simp [List.ofFn_succ, Kraus.evalWord_cons]⟩
-        | zero => simp
-        | add _ _ _ _ h₁ h₂ => rw [Matrix.mul_add]; exact Submodule.add_mem _ h₁ h₂
-        | smul _ _ _ h₁ => rw [Matrix.mul_smul]; exact Submodule.smul_mem _ _ h₁
-      exact hMul _ (ih (fun j ↦ σ j.succ))
-  rw [Kraus.IsNBlkInjective] at hInj ⊢
-  exact eq_top_iff.mpr
-    (hInj.symm.le.trans (Submodule.span_le.mpr (by rintro _ ⟨σ, rfl⟩; exact hGen L σ)))
-
 private theorem mb_blocksNotGaugePhaseEquiv_isometry {s d₀ d : ℕ} {D : Fin s → ℕ}
     {A : ∀ x : Fin s, MPSTensor d₀ (D x)} {E : Matrix (Fin d) (Fin d₀) ℂ}
     (hIso : Eᴴ * E = 1) (hSep : BlocksNotGaugePhaseEquiv A) :
@@ -230,8 +202,8 @@ theorem actionLMatrixPermGaugeEquiv_embedded_endpoints_of_hasMultiBlockHaarCoint
   obtain ⟨VA₀', WA₀', hAct₀', hL₀'⟩ := emb₀.exists_exact_action_lMatrix_eq hAct₀
   obtain ⟨VA₁', WA₁', hAct₁', hL₁'⟩ := emb₁.exists_exact_action_lMatrix_eq hAct₁
   have hEq := Q.actionLMatrixPermGaugeEquiv_endpoints_of_hasMultiBlockHaarCointegral hχ hD₀ hD₁
-    VF WF hF (fun x ↦ mb_isNormal_rotatePhysical_isometry emb₀.isometry (hA₀Norm x))
-    (fun x ↦ mb_isNormal_rotatePhysical_isometry emb₁.isometry (hA₁Norm x))
+    VF WF hF (fun x ↦ isNormal_rotatePhysical_isometry emb₀.isometry (hA₀Norm x))
+    (fun x ↦ isNormal_rotatePhysical_isometry emb₁.isometry (hA₁Norm x))
     (mb_blocksNotGaugePhaseEquiv_isometry emb₀.isometry hA₀Sep)
     (mb_blocksNotGaugePhaseEquiv_isometry emb₁.isometry hA₁Sep)
     hEnd₀ hEnd₁ hAct₀' hAct₁' hFmove (hL₀'.symm ▸ hHaar₀)
@@ -250,8 +222,8 @@ theorem actionLMatrixPermGaugeEquiv_embedded_endpoints_of_isFusionRing_unitariza
   obtain ⟨VA₀', WA₀', hAct₀', hL₀'⟩ := emb₀.exists_exact_action_lMatrix_eq hAct₀
   obtain ⟨VA₁', WA₁', hAct₁', hL₁'⟩ := emb₁.exists_exact_action_lMatrix_eq hAct₁
   have hEq := Q.actionLMatrixPermGaugeEquiv_endpoints_of_isFusionRing_unitarizable hχ hD₀ hD₁
-    VF WF hF (fun x ↦ mb_isNormal_rotatePhysical_isometry emb₀.isometry (hA₀Norm x))
-    (fun x ↦ mb_isNormal_rotatePhysical_isometry emb₁.isometry (hA₁Norm x))
+    VF WF hF (fun x ↦ isNormal_rotatePhysical_isometry emb₀.isometry (hA₀Norm x))
+    (fun x ↦ isNormal_rotatePhysical_isometry emb₁.isometry (hA₁Norm x))
     (mb_blocksNotGaugePhaseEquiv_isometry emb₀.isometry hA₀Sep)
     (mb_blocksNotGaugePhaseEquiv_isometry emb₁.isometry hA₁Sep)
     hEnd₀ hEnd₁ hAct₀' hAct₁' hN hMe₀ hFmove (hL₀'.symm ▸ hUnit₀)
@@ -271,8 +243,8 @@ theorem unitaryActionLMatrixPermGaugeEquiv_embedded_endpoints_of_isFusionRing_is
   obtain ⟨VA₀', WA₀', hAct₀', hL₀'⟩ := emb₀.exists_exact_action_lMatrix_eq hAct₀
   obtain ⟨VA₁', WA₁', hAct₁', hL₁'⟩ := emb₁.exists_exact_action_lMatrix_eq hAct₁
   have hEq := Q.unitaryActionLMatrixPermGaugeEquiv_endpoints_of_isFusionRing_isUnitary hχ hD₀ hD₁
-    VF WF hF (fun x ↦ mb_isNormal_rotatePhysical_isometry emb₀.isometry (hA₀Norm x))
-    (fun x ↦ mb_isNormal_rotatePhysical_isometry emb₁.isometry (hA₁Norm x))
+    VF WF hF (fun x ↦ isNormal_rotatePhysical_isometry emb₀.isometry (hA₀Norm x))
+    (fun x ↦ isNormal_rotatePhysical_isometry emb₁.isometry (hA₁Norm x))
     (mb_blocksNotGaugePhaseEquiv_isometry emb₀.isometry hA₀Sep)
     (mb_blocksNotGaugePhaseEquiv_isometry emb₁.isometry hA₁Sep)
     hEnd₀ hEnd₁ hAct₀' hAct₁' hN hMe₀ hFmove (hL₀'.symm ▸ hU₀) (hL₁'.symm ▸ hU₁)

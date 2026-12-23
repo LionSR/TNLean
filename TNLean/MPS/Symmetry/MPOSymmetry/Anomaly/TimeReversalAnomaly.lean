@@ -367,22 +367,6 @@ private theorem pequiv_toMatrix_map_starRingEnd {α β : Type*} [DecidableEq β]
   simp only [Matrix.map_apply, PEquiv.toMatrix_apply]
   split_ifs <;> simp
 
-/-- Entrywise conjugation commutes with `X ↦ X ⊗ 1`. -/
-theorem kronId_map_starRingEnd (X : Matrix (Fin m) (Fin n) ℂ) (D : ℕ) :
-    (kronId X D).map (starRingEnd ℂ) = kronId (X.map (starRingEnd ℂ)) D := by
-  ext p q
-  simp only [kronId, Matrix.map_apply, Matrix.submatrix_apply, Matrix.kroneckerMap_apply,
-    map_mul, Matrix.one_apply]
-  split_ifs <;> simp
-
-/-- Entrywise conjugation commutes with `X ↦ 1 ⊗ X`. -/
-theorem idKron_map_starRingEnd (D : ℕ) (X : Matrix (Fin m) (Fin n) ℂ) :
-    (idKron D X).map (starRingEnd ℂ) = idKron D (X.map (starRingEnd ℂ)) := by
-  ext p q
-  simp only [idKron, Matrix.map_apply, Matrix.submatrix_apply, Matrix.kroneckerMap_apply,
-    map_mul, Matrix.one_apply]
-  split_ifs <;> simp
-
 /-- The inverse bond associator is a real permutation matrix. -/
 theorem mulTensorAssocInvMatrix_map_starRingEnd (a b c : ℕ) :
     (mulTensorAssocInvMatrix a b c).map (starRingEnd ℂ) = mulTensorAssocInvMatrix a b c :=
@@ -551,13 +535,13 @@ variable (fd : FusionData F) (hv : star v * v = 1)
 fusion tree. -/
 theorem timeReversal_leftV (g h k : G) :
     (fd.timeReversal hv).leftV g h k = (fd.leftV g h k).map (starRingEnd ℂ) := by
-  simp only [leftV, timeReversal, Matrix.map_mul, kronId_map_starRingEnd]
+  simp only [leftV, timeReversal, Matrix.map_mul, kronId_map_star]
 
 /-- The second fusion tree of the conjugated fusion tensors is the conjugate of the second
 fusion tree. -/
 theorem timeReversal_rightV (g h k : G) :
     (fd.timeReversal hv).rightV g h k = (fd.rightV g h k).map (starRingEnd ℂ) := by
-  simp only [rightV, timeReversal, Matrix.map_mul, idKron_map_starRingEnd,
+  simp only [rightV, timeReversal, Matrix.map_mul, idKron_map_star,
     castMat_map_starRingEnd, mulTensorAssocInvMatrix_map_starRingEnd]
   rfl
 

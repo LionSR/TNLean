@@ -69,11 +69,6 @@ invariance of the classified state, sector inequivalence, invariant matrix,
 primitive presentation, finite gap, or lower interaction-range bound is
 supplied. The finite family may be empty.
 
-**Scope restriction (tensor presentation):** These statements concern finite
-weighted families of normalized periodic tensors. The passage from general
-GVBS data to such tensor presentations remains separate; see
-docs/paper-gaps/nachtergaele96_infinite_volume_ground_projection.tex.
-
 Source: Nachtergaele, arXiv:cond-mat/9410110, Theorems 1.1--1.2,
 lines 933--947, condition C1, and Section 6, lines 2593--2675.
 

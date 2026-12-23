@@ -157,10 +157,6 @@ theorem ν_lt_one (h : IsProtocolConstants K₀ ε₀ ν a D B₀) : ν < 1 := b
 
 end IsProtocolConstants
 
-/-- A hole radius is at most `ε₀ n`. -/
-theorem holeRadius_le_mul {ε₀ n t : ℝ} (hε : 0 ≤ ε₀) : holeRadius ε₀ n t ≤ ε₀ * n :=
-  mul_le_mul_of_nonneg_left (min_le_left n t) hε
-
 /-- A hole radius is at most `ε₀ t`. -/
 theorem holeRadius_le_mul_right {ε₀ n t : ℝ} (hε : 0 ≤ ε₀) : holeRadius ε₀ n t ≤ ε₀ * t :=
   mul_le_mul_of_nonneg_left (min_le_right n t) hε

@@ -52,17 +52,6 @@ private theorem blockOp_eq_of_eq {d χ L₁ L₂ : ℕ} (h : L₁ = L₂) (T : M
     T.blockOp L₁ (u ∘ finCongr h, v ∘ finCongr h) = T.blockOp L₂ (u, v) := by
   subst h; rfl
 
-private theorem pos_of_wordTupleSpanTop_one {d : ℕ} {D' : Fin s → ℕ}
-    {A : ∀ x : Fin s, MPSTensor d (D' x)} (hSpan : MPSTensor.WordTupleSpanTop A 1)
-    (x : Fin s) (hDx : 0 < D' x) : 0 < d := by
-  by_contra hd; have hd0 : d = 0 := Nat.eq_zero_of_not_pos hd; subst hd0
-  have htop := (MPSTensor.wordTupleSpanTop_one_iff A).mp hSpan
-  have hempty : Set.range (fun i : Fin 0 ↦ fun z ↦ A z i) = ∅ := Set.range_eq_empty _
-  rw [hempty, Submodule.span_empty] at htop
-  have hmem : Pi.single x (1 : Matrix (Fin (D' x)) (Fin (D' x)) ℂ) = 0 :=
-    (Submodule.mem_bot ℂ).mp (htop.symm ▸ Submodule.mem_top)
-  simpa using congrFun (congrFun (congrFun hmem x) ⟨0, hDx⟩) ⟨0, hDx⟩
-
 private theorem mixedSectorProj_trace (b : Bool) (a : Fin r) :
     (mixedSectorProj D.χ₀ D.χ₁ b a).trace = if b then (D.χ₁ a : ℂ) else (D.χ₀ a : ℂ) := by
   rw [Matrix.trace, ← finSumFinEquiv.sum_comp, Fintype.sum_sum_type]

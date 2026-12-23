@@ -6,6 +6,7 @@ Authors: TNLean contributors
 import QICLean.Algebra.Combinatorics.TupleEquiv
 import TNLean.MPS.Operator.PhysicalSector.CommutingBondEtaDecomposition
 import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
+import TNLean.Algebra.CyclicSuccessor
 
 /-!
 # Cyclic transport of neighboring operators
@@ -256,18 +257,6 @@ private theorem etaEdgePartialProduct_singletons_comm {K N : ℕ} [NeZero N]
             simp only [Finset.mem_singleton]
             exact fun hji ↦ hij hji.symm)).symm
 
-private theorem add_one_ne_self_of_two_le {N : ℕ} [NeZero N]
-    (hN : 2 ≤ N) (i : Fin N) :
-    i + 1 ≠ i := by
-  have h1 : ((1 : Fin N) : ℕ) = 1 := by
-    change 1 % N = 1
-    rw [Nat.mod_eq_of_lt (by omega)]
-  intro h
-  have hval := congrArg Fin.val h
-  rw [Fin.val_add_eq_ite, h1] at hval
-  have := i.isLt
-  split_ifs at hval <;> omega
-
 private theorem mem_cyclicWindowSupport_two {N : ℕ} (i q : Fin N) :
     q ∈ MPSTensor.cyclicWindowSupport N 2 i ↔
       q = i ∨ q = MPSTensor.cyclicForwardSite i 1 := by
@@ -441,7 +430,7 @@ theorem reindex_placeAlong_ringWindow_etaPairBond {K N : ℕ} [NeZero N]
     have hj : MPSTensor.cyclicForwardSite i 1 = i + 1 := by
       ext
       simp [MPSTensor.cyclicForwardSite, Fin.add_def]
-    have hij : i + 1 ≠ i := add_one_ne_self_of_two_le hN i
+    have hij : i + 1 ≠ i := Fin.add_one_ne_self hN i
     have hcondition :
         ((∀ v, (∀ u, ringWindow hN i u ≠ v) → e ⟨k v, sx v⟩ = e ⟨k v, sy v⟩) ∧
           ((sx i).2, (sx (i + 1)).1) = ((sy i).2, (sy (i + 1)).1)) ↔

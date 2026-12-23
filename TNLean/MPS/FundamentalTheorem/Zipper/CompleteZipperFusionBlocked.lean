@@ -311,9 +311,7 @@ compressions of `exists_pairCompression_remainder_eq_zero_of_star` give, after b
 `jointBlockLength` sites, a complete zipper fusion family with no simultaneous left inverse
 among the inputs.
 
-**Scope restriction (arXiv:1511.08090, line 269):** as for `ofCompressionBlocked`, the family is
-built for the blocked tensors.  Documented in
-`docs/paper-gaps/bmwshv17_joint_block_left_inverse.tex`.
+As for `ofCompressionBlocked`, the family is built for the blocked tensors.
 
 Source: arXiv:1511.08090, `AnyonsPEPS.tex`, lines 156--200 and 269--277; arXiv:2203.12563,
 `REsubmission.tex`, lines 361--362 (the fusion rules). -/

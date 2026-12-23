@@ -19,6 +19,20 @@ the definition below.
 
 universe u v₁ v₂
 
+/-- A positive power of an element of a nonunital subalgebra lies in it. -/
+theorem NonUnitalSubalgebra.pow_mem_of_pos
+    {R A : Type*} [CommSemiring R] [Semiring A] [Module R A]
+    [IsScalarTower R A A] [SMulCommClass R A A]
+    (S : NonUnitalSubalgebra R A) {x : A} (hx : x ∈ S)
+    {N : ℕ} (hN : 0 < N) : x ^ N ∈ S := by
+  cases N with
+  | zero => omega
+  | succ N =>
+      clear hN
+      induction N with
+      | zero => simpa using hx
+      | succ N ih => simpa [pow_succ] using S.mul_mem ih hx
+
 namespace MPTensor
 
 variable {α : Type u} {β₁ : Type v₁} {β₂ : Type v₂}

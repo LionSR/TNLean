@@ -56,16 +56,6 @@ variable {n : ℕ}
 
 /-! ### Section 1: Duplicate-species orthogonality and spatial reversal duality -/
 
-private theorem pvbsLocalStep_right_zero (q : Fin n → ℂ) (η : Fin n → Fin n → ℂ)
-    {a b : Fin (n + 1)} (hb : extP q b = 0) (x y : ℂ) : pvbsLocalStep q η a b x y = x := by
-  have hb0 : b ≠ 0 := fun h => by simp [h, pvbsMultiExtParam] at hb
-  unfold pvbsLocalStep; by_cases hab : a = b
-  · rw [ite_eq_left hab, ite_eq_right (hab ▸ hb0)]
-  · rw [ite_eq_right hab]; by_cases hd : ‖extP q a‖ ^ 2 + ‖extP q b‖ ^ 2 = 0
-    · exact ite_eq_left hd
-    · rw [ite_eq_right hd]; simp only [hb, norm_zero, sq, mul_zero, add_zero, zero_mul, sub_zero]
-      exact mul_div_cancel_left₀ x (by simp only [hb, norm_zero, sq, mul_zero, add_zero] at hd
-                                       exact_mod_cast hd)
 private theorem pvbsLocalStep_rel_zero {q : Fin n → ℂ} {η : Fin n → Fin n → ℂ}
     {a b : Fin (n + 1)} (hab : a ≠ b) (hqa : extP q a ≠ 0) {x y : ℂ}
     (h0 : pvbsLocalStep q η a b x y = 0) : extP q a * x = extE η b a * extP q b * y := by
@@ -95,7 +85,7 @@ theorem pvbsMultiOpen_ker_apply_eq_zero_of_not_noDuplicateSpecies {q : Fin n →
     have hk0 := congrArg (fun w : MSpace n N => w σ) (hker ⟨z.val - 1, by omega⟩)
     rw [toEuclideanLin_pvbsMultiOpenInteraction_term_apply q hη hN, PiLp.zero_apply,
       show (⟨z.val - 1 + 1, by omega⟩ : Fin N) = z from Fin.ext (by dsimp; omega),
-      pvbsLocalStep_right_zero q η hz0] at hk0
+      pvbsLocalStep_of_right_zero q η hz0] at hk0
     exact hk0
   · push Not at hzero
     have hstep : ∀ d : ℕ, ∀ (ρ : Cfg (n + 1) N) (x y : Fin N),

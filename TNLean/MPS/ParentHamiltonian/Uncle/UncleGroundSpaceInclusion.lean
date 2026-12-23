@@ -43,17 +43,6 @@ private theorem trace_uncleBlockMatrix
   simp only [Matrix.trace, Matrix.diag, Fintype.sum_sum_type,
     Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₂₂]
 
-private theorem trace_mul_uncleBlockMatrix
-    (A X : Matrix (Fin a) (Fin a) ℂ) (R Y : Matrix (Fin a) (Fin b) ℂ)
-    (L Z : Matrix (Fin b) (Fin a) ℂ) (B W : Matrix (Fin b) (Fin b) ℂ) :
-    Matrix.trace (uncleBlockMatrix A R L B * uncleBlockMatrix X Y Z W) =
-      Matrix.trace (A * X + R * Z) + Matrix.trace (L * Y + B * W) := by
-  change Matrix.trace
-    ((Matrix.reindexAlgEquiv ℂ ℂ finSumFinEquiv (Matrix.fromBlocks A R L B)) *
-      (Matrix.reindexAlgEquiv ℂ ℂ finSumFinEquiv (Matrix.fromBlocks X Y Z W))) = _
-  rw [← map_mul, Matrix.fromBlocks_multiply]
-  exact trace_uncleBlockMatrix _ _ _ _
-
 /-- A boundary matrix supported on the first diagonal block recovers the
 first tensor's two-site boundary map. Source: arXiv:1210.6613,
 eq:uncletensor-2site and proof of thm:gs-subspace-uncle, lines 1050–1065. -/
@@ -67,7 +56,7 @@ theorem groundSpaceMap_uncleTensor_left
   ext σ
   simp only [groundSpaceMap_apply, List.ofFn_succ, List.ofFn_zero,
     Kraus.evalWord_cons, Kraus.evalWord_nil, Matrix.mul_one]
-  rw [uncleTensor, trace_mul_uncleBlockMatrix]
+  rw [uncleTensor, trace_uncleBlockMatrix_mul]
   simp [Kraus.block, List.ofFn_succ, Kraus.evalWord]
 
 /-- A boundary matrix supported on the second diagonal block recovers the
@@ -83,7 +72,7 @@ theorem groundSpaceMap_uncleTensor_right
   ext σ
   simp only [groundSpaceMap_apply, List.ofFn_succ, List.ofFn_zero,
     Kraus.evalWord_cons, Kraus.evalWord_nil, Matrix.mul_one]
-  rw [uncleTensor, trace_mul_uncleBlockMatrix]
+  rw [uncleTensor, trace_uncleBlockMatrix_mul]
   simp [Kraus.block, List.ofFn_succ, Kraus.evalWord]
 
 /-- The first blocked local parent space lies in the uncle boundary space.

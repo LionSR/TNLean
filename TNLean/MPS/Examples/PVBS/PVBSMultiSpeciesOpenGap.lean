@@ -23,9 +23,10 @@ theorem and complete open-chain phase-diagram dichotomy for the general `n`-spec
    all chain lengths `N ≥ 2`, all `n : ℕ`, all admissible exchange phases `η`, and all
    `q : Fin n → ℂ` satisfying `∀ i, q i ≠ 0 ∧ ‖q i‖ ≠ 1`.
 2. **Arbitrary noncritical parameters including zeros** (`exists_pos_isGapped_pvbsMultiOpen`):
-   zero-parameter species never hop (`pvbsLocalStep_of_right_zero`, `pvbsLocalStep_of_left_zero`),
-   decomposing any nonzero eigenvector into immobile right-bulk zero-species blocks (with energy
-   `≥ 1`) and nonzero-parameter subchains on `N` or `N - 1` sites.
+   zero-parameter species never hop (`MPSTensor.pvbsLocalStep_of_right_zero`,
+   `pvbsLocalStep_of_left_zero`), decomposing any nonzero eigenvector into immobile right-bulk
+   zero-species blocks (with energy `≥ 1`) and nonzero-parameter subchains on `N` or `N - 1`
+   sites.
 3. **Complete open-chain phase-diagram dichotomy** (`exists_pos_isGapped_pvbsMultiOpen_iff`,
    `exists_pos_eventual_isGapped_pvbsMultiOpen_iff`): combining (2) with the single-species
    critical gaplessness theorem (`not_exists_pos_uniform_gap_pvbsMultiOpen_of_exists_norm_eq_one`)

@@ -46,7 +46,6 @@ idempotence of Definition 4.2 only up to the scale $2$ (`M_isSourceZCL`) and is
 not an RFP via trace-preserving maps (`M_not_isRFPViaTS`); the source's RFP
 claim is proved for $\tfrac12 M$ (`CPSVExample412NormalizedRFP.Mhat_isRFPViaTS`).
 Documented in
-`docs/paper-gaps/cpsv16_example_4_12_normalization.tex`, whose complete text is
 <https://sirui-lu.com/QICLean/paper-gaps/cpsv16_example_4_12_normalization.pdf>.
 
 ## Main definitions

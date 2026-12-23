@@ -40,6 +40,18 @@ theorem wordTupleSpanTop_one_iff
       simp [wordTuple, List.ofFn_succ, Kraus.evalWord]
   simp only [WordTupleSpanTop, h]
 
+/-- A family spanning simultaneously at one site has a letter as soon as one of its bond
+dimensions is positive. -/
+theorem pos_of_wordTupleSpanTop_one {A : ∀ x, MPSTensor d (dim x)}
+    (hSpan : WordTupleSpanTop A 1) (x : Fin r) (hDx : 0 < dim x) : 0 < d := by
+  by_contra hd
+  obtain rfl : d = 0 := Nat.eq_zero_of_not_pos hd
+  have htop := (wordTupleSpanTop_one_iff A).mp hSpan
+  rw [Set.range_eq_empty _, Submodule.span_empty] at htop
+  have hmem : Pi.single x (1 : Matrix (Fin (dim x)) (Fin (dim x)) ℂ) = 0 :=
+    (Submodule.mem_bot ℂ).mp (htop.symm ▸ Submodule.mem_top)
+  simpa using congrFun (congrFun (congrFun hmem x) ⟨0, hDx⟩) ⟨0, hDx⟩
+
 /-- Compression by a rectangular inverse pair preserves simultaneous
 one-site spanning. Source: arXiv:2203.12563, Section 5, lines 1695–1777. -/
 theorem wordTupleSpanTop_one_of_rectangular_compression

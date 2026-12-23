@@ -183,13 +183,6 @@ theorem MultiBlockFusionEndpointEmbedding.exists_exact_action_lMatrix_eq
 
 section JointMixedEmbeddings
 
-private lemma mb_kronId_coordIncl_mul {χ₀ χ D n : ℕ} (e : Fin χ₀ ↪ Fin χ)
-    (M : Matrix (Fin (χ₀ * D)) (Fin n) ℂ) (α : Fin χ) (i : Fin D) (k : Fin n) :
-    (kronId (Matrix.coordinateInclusion e) D * M) (finProdFinEquiv (α, i)) k =
-      ∑ α', if α = e α' then M (finProdFinEquiv (α', i)) k else 0 := by
-  rw [Matrix.mul_apply, ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type]
-  simp [kronId, Matrix.coordinateInclusion, Matrix.one_apply]
-
 private def jointMixedLeftPhysicalEmb {s : ℕ} (d₀ d₁ : ℕ) (D₀ D₁ : Fin s → ℕ) :
     Fin d₀ ↪ Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁) :=
   (Function.Embedding.inl).trans (Fintype.equivFin (JointMixedPhysical d₀ d₁ D₀ D₁)).toEmbedding
@@ -329,7 +322,7 @@ def multiBlockFusionEndpointEmbedding_jointMixedMPO_left {r s d₀ d₁ : ℕ} {
       ← (Fintype.equivFin (JointMixedPhysical d₀ d₁ D₀ D₁)).sum_comp]
     simp only [rotatePhysical_jointMixedPhysicalEmbeddingLeft_eq, jointMixedMPO_equivFin,
       Matrix.submatrix_apply, Equiv.symm_apply_apply, mul_kronId_coordIncl_adj,
-      mb_kronId_coordIncl_mul, Fin.castAddEmb_apply]
+      MPOTensor.kronId_coordIncl_mul, Fin.castAddEmb_apply]
     rw [Fintype.sum_sum_type, Fintype.sum_sum_type, Fintype.sum_sum_type]
     simp only [jointMixedEndpointLeftTensor, Equiv.symm_apply_apply, Matrix.zero_apply, mul_zero,
       Finset.sum_const_zero, add_zero]
@@ -382,7 +375,7 @@ def multiBlockFusionEndpointEmbedding_jointMixedMPO_right {r s d₀ d₁ : ℕ} 
       ← (Fintype.equivFin (JointMixedPhysical d₀ d₁ D₀ D₁)).sum_comp]
     simp only [rotatePhysical_jointMixedPhysicalEmbeddingRight_eq_swap, jointMixedMPO_equivFin,
       Matrix.submatrix_apply, Equiv.symm_apply_apply, mul_kronId_coordIncl_adj,
-      mb_kronId_coordIncl_mul, Fin.natAddEmb_apply]
+      MPOTensor.kronId_coordIncl_mul, Fin.natAddEmb_apply]
     rw [Fintype.sum_sum_type, Fintype.sum_sum_type, Fintype.sum_sum_type]
     simp only [jointMixedEndpointLeftTensor, jointMixedEndpointPhysicalSwap,
       jointMixedPhysicalSwap, Equiv.trans_apply, Equiv.symm_apply_apply]

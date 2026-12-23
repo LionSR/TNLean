@@ -39,6 +39,20 @@ def xbPairCfg (σ : (Fin 3 → α)) : (Fin 2 → α) :=
     have hj : j.val < 2 := j.isLt
     omega⟩
 
+omit [DecidableEq α] [Fintype α] in
+/-- The first pair of sites of \((s_0, s_1, s_2)\). -/
+@[simp] theorem axPairCfg_vecCons (s₀ s₁ s₂ : α) :
+    axPairCfg ![s₀, s₁, s₂] = ![s₀, s₁] := by
+  funext k
+  fin_cases k <;> rfl
+
+omit [DecidableEq α] [Fintype α] in
+/-- The second pair of sites of \((s_0, s_1, s_2)\). -/
+@[simp] theorem xbPairCfg_vecCons (s₀ s₁ s₂ : α) :
+    xbPairCfg ![s₀, s₁, s₂] = ![s₁, s₂] := by
+  funext k
+  fin_cases k <;> rfl
+
 /-- Replace the \(AX\) face of a three-site configuration and leave \(B\) fixed. -/
 def replaceAXCfg (σ : (Fin 3 → α)) (ω : (Fin 2 → α)) : (Fin 3 → α) :=
   fun k => if h : k.val < 2 then ω ⟨k.val, h⟩ else σ k

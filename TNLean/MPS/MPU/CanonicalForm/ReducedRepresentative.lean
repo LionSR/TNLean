@@ -27,10 +27,7 @@ not the unnormalized MPO transfer map. Virtual sandwiching commutes with this
 normalization. Consequently, compressing a supplied positive fixed pair does
 not introduce a factor of the physical dimension.
 
-**Scope restriction (supplied fixed pair):**
-`transferMap_normalizedFlattening_reducedProjection` assumes the fixed pair.
-Its construction after blocking an arbitrary MPU is a separate step; see
-`docs/paper-gaps/mpu_reduced_representative_supplied_fixed_pair.tex`.
+The fixed pair in `transferMap_normalizedFlattening_reducedProjection` is a hypothesis.
 
 ### Main results
 

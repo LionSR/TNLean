@@ -48,9 +48,34 @@ specialization of Theorem 5.9, lines 1582–1621.
 section
 
 open Module LinearMap Representation Matrix
-open scoped Matrix
+open scoped Matrix Kronecker
 
 namespace TNLean.PEPS
+
+/-- An endomorphism that acts by `D k` on the row index of each block, independently of the
+multiplicity index, has the block-diagonal matrix with blocks `D k ⊗ 1`. -/
+theorem toMatrix_eq_repeatedBlocks {n : Type*} [Fintype n]
+    {K : ℕ} {d m : Fin K → ℕ}
+    (b : OrthonormalBasis ((k : Fin K) × (Fin (d k) × Fin (m k))) ℂ
+      (EuclideanSpace ℂ n))
+    (D : ∀ k, Matrix (Fin (d k)) (Fin (d k)) ℂ)
+    (f : Module.End ℂ (EuclideanSpace ℂ n))
+    (hact : ∀ k i j, f (b ⟨k, (i, j)⟩) = ∑ i', D k i' i • b ⟨k, (i', j)⟩) :
+    LinearMap.toMatrix b.toBasis b.toBasis f =
+      Matrix.blockDiagonal' (fun k => D k ⊗ₖ (1 : Matrix (Fin (m k)) (Fin (m k)) ℂ)) := by
+  classical
+  ext ⟨k, i, j⟩ ⟨k', i', j'⟩
+  rw [LinearMap.toMatrix_apply]
+  simp only [OrthonormalBasis.coe_toBasis, hact, map_sum, map_smul]
+  by_cases hk : k = k'
+  · subst k'
+    rw [Matrix.blockDiagonal'_apply_eq, Matrix.kronecker_apply, Matrix.one_apply]
+    by_cases hj : j = j'
+    · subst j'
+      simp
+    · simp [hj]
+  · rw [Matrix.blockDiagonal'_apply_ne _ _ _ hk]
+    simp [hk]
 
 variable (G : Type*) [Group G] [Fintype G] [DecidableEq G]
 attribute [local instance] Representation.invertibleFintypeCardComplex

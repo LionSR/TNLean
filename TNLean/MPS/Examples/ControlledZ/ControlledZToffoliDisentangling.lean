@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.Examples.ControlledZ.ControlledZEdgeMPU
-import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsLSymbolBridge
+import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsLSymbol
 import TNLean.MPS.Symmetry.OnSite.VirtualRepresentation
 import QICLean.Algebra.Kronecker.PiKroneckerProducts
 

@@ -311,13 +311,6 @@ namespace MPOTensor.PhysicalSectorFactorization
 
 variable {d D : ℕ} {K : MPOTensor d D}
 
-/-- Moving one site clockwise is the same cyclic rotation used in the MPO
-formulation. -/
-private theorem cyclicForwardSite_one_eq_finRotate {N : ℕ} (i : Fin N) :
-    MPSTensor.cyclicForwardSite i 1 = finRotate N i := by
-  apply Fin.ext
-  simp [MPSTensor.cyclicForwardSite, finRotate_apply, Fin.add_def]
-
 /-- All translates of the physical bond commute pairwise on every periodic
 chain of length at least two.
 
@@ -346,10 +339,10 @@ theorem physicalBond_pairwise_comm (F : PhysicalSectorFactorization K)
       · subst j
         rfl
       · subst j
-        rw [cyclicForwardSite_one_eq_finRotate]
+        rw [MPSTensor.cyclicForwardSite_one_eq_finRotate]
         exact F.physicalBond_adjacent_comm hthree i
       · subst i
-        rw [cyclicForwardSite_one_eq_finRotate]
+        rw [MPSTensor.cyclicForwardSite_one_eq_finRotate]
         exact (F.physicalBond_adjacent_comm hthree j).symm
     · exact F.physicalBond_disjoint_comm hN hoverlap
 

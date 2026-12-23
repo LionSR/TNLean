@@ -52,6 +52,11 @@ namespace MPSTensor
 def pauliX : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of fun i j => if i.val + j.val = 1 then 1 else 0
 
+/-- The Pauli \(X\) matrix, written out. -/
+theorem pauliX_literal : pauliX = !![0, 1; 1, 0] := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [pauliX]
+
 lemma pauliX_sq : pauliX * pauliX = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [pauliX, Matrix.of_apply, Matrix.mul_apply, Fin.sum_univ_two]

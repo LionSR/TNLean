@@ -599,7 +599,7 @@ theorem exists_caseIICommutatorPath [NeZero ℓ] [NeZero r] (hℓ : Even ℓ) (h
       simpa using congrArg star (caseIIWeight_props (cOf (σ x)) (e (σ x)).2.1 (e (σ x)).2.2
         (e (σ (x + 1))).2.1 (e (swapBit0 hℓ hr (σ (x + 1)))).2.1).2.1)
   obtain ⟨γM, hγM⟩ := Matrix.IsUnitaryBetween.joinedIn_real_of_det_eq (Equiv.refl _)
-    ((Matrix.isUnitaryBetween_iff_mem_unitaryGroup _).mpr (one_mem _)) hM₁u
+    Matrix.isUnitaryBetween_one hM₁u
     (Matrix.map_one _ (map_zero _) (map_one _)) hM₁r (by simpa using hM₁det.symm)
   let C : unitInterval → MPTensor ((Fin ℓ × Fin r) × (Fin ℓ × Fin r)) (Fin (4 * 4)) := fun t ↦
     mulTensor (braRightMul Acomp (γM t)) (braRightMul Abar (γM t)ᴴ)

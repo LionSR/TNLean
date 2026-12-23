@@ -31,6 +31,28 @@ open scoped BigOperators ComplexOrder InnerProductSpace Matrix
 
 namespace MPSTensor
 
+namespace MPOSymmetry
+
+/-- Two symmetric projections on a finite-dimensional complex inner-product space with equal
+kernels are equal. -/
+theorem symmetricProjections_eq_of_ker_eq
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [FiniteDimensional ℂ E]
+    {P Q : E →ₗ[ℂ] E} (hP : P.IsSymmetricProjection) (hQ : Q.IsSymmetricProjection)
+    (hker : LinearMap.ker P = LinearMap.ker Q) : P = Q := by
+  apply hP.ext hQ
+  have hrange (R : E →ₗ[ℂ] E) (hR : R.IsSymmetricProjection) :
+      LinearMap.range R = (LinearMap.ker R)ᗮ := by
+    rw [← hR.isSymmetric.orthogonal_range, Submodule.orthogonal_orthogonal]
+  rw [hrange P hP, hrange Q hQ, hker]
+
+/-- Any parameter `γ ∈ [0, 1]` distinct from the endpoints `0` and `1` lies in `(0, 1)`. -/
+theorem mem_Ioo_of_not_endpoint {γ : unitInterval}
+    (hend : ¬((γ : ℝ) = 0 ∨ (γ : ℝ) = 1)) : (γ : ℝ) ∈ Set.Ioo (0 : ℝ) 1 :=
+  ⟨lt_of_le_of_ne γ.property.1 (fun h ↦ hend (Or.inl h.symm)),
+    lt_of_le_of_ne γ.property.2 (fun h ↦ hend (Or.inr h))⟩
+
+end MPOSymmetry
+
 variable {d R N : ℕ}
 
 /-- Join a cyclic window with the complementary coordinates of a full

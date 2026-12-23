@@ -292,6 +292,12 @@ theorem contiguous_mem_of_restriction_intersection_submodules [Finite α]
 def cyclicForwardSite {N : ℕ} (i : Fin N) (r : ℕ) : Fin N :=
   ⟨(i.val + r) % N, Nat.mod_lt _ (Fin.pos i)⟩
 
+/-- Moving one site clockwise is the cyclic rotation of the sites. -/
+theorem cyclicForwardSite_one_eq_finRotate {N : ℕ} (i : Fin N) :
+    cyclicForwardSite i 1 = finRotate N i := by
+  apply Fin.ext
+  simp [cyclicForwardSite, finRotate_apply, Fin.add_def]
+
 /-- The site obtained by moving \(r\) steps counterclockwise from \(i\) on the cyclic chain. -/
 def cyclicBackwardSite {N : ℕ} (i : Fin N) (r : ℕ) : Fin N :=
   ⟨(i.val + N - r % N) % N, Nat.mod_lt _ (Fin.pos i)⟩

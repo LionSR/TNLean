@@ -301,10 +301,6 @@ private theorem net_count_eq {n c ν : ℝ} (hn : 0 < n) (hν : 0 < ν) :
   congr 2
   field_simp
 
-/-- A hole radius at scale `n` is at most `ε₀ n`. -/
-private theorem holeRadius_le {ε₀ n t : ℝ} (hε : 0 ≤ ε₀) : holeRadius ε₀ n t ≤ ε₀ * n :=
-  mul_le_mul_of_nonneg_left (min_le_left _ _) hε
-
 /-- **The rewrite of a junction resize.** For `0 < ν` and `2 ε₀ + 3 ν < 1`, the resize of the hole
 at the grid corner `c = (2 ^ j u, 2 ^ j v)` of the guide uniform on `2 ^ j`-blocks, from the outer
 radius `2 ε₀ min(2 ^ j, t)` to `2 ε₀ min(2 ^ j / 2, t)`, has patch data whose patches form a
@@ -332,7 +328,7 @@ theorem exists_junctionResize (party : ℕ × ℕ × ℕ → ι) (ph : ι) (M : 
   set o := blockCorner m ((u : ℤ), (v : ℤ))
   set r := holeRadius ε₀ m t
   have hr0 : 0 < r := holeRadius_pos hε hm0 ht
-  have hrm : r ≤ ε₀ * m := holeRadius_le hε.le
+  have hrm : r ≤ ε₀ * m := holeRadius_le_mul hε.le
   have hum : 0 < ν * m := mul_pos hν hm0
   have hK : closedBall o (2 * r) ⊆ closedBall o ((2 * ε₀) * m) :=
     closedBall_subset_closedBall (by linarith)
@@ -400,7 +396,7 @@ theorem exists_directRepainting (party : ℕ × ℕ × ℕ → ι) (ph : ι) (M 
   set S : ℤ × ℤ := ((r : ℤ), (s : ℤ))
   set R := holeRadius ε₀ n t
   have hR0 : 0 < R := holeRadius_pos hε hn0 ht
-  have hRn : R ≤ ε₀ * n := holeRadius_le hε.le
+  have hRn : R ≤ ε₀ * n := holeRadius_le_mul hε.le
   have hun : 0 < ν * n := mul_pos hν hn0
   set B : Set (ℝ × ℝ) := {p | p - blockCorner n S ∈ closedSquare n}
   set corners : Finset (ℝ × ℝ) :=

@@ -1093,7 +1093,7 @@ out.
 - **Sanctioned bridges:** `isTorusLabelledPlaquetteParent_projector` (canonical orthogonal
   projector onto `(torusLabelledPlaquetteGroundSpace a q)ᗮ`),
   `place_torusLabelledPlaquetteProjector_eq_canonicalRegionParent` (exact agreement with
-  simple-graph `canonicalRegionParent` for `w, h ≥ 3`),
+  simple-graph `canonicalRegionParentInteraction` for `w, h ≥ 3`),
   `torusLabelledPlaquetteParent_annihilates_of_holonomy_eq_one`,
   `TNLean.PEPS.IsGIsometric.torusLabelledDualFlux_plaquetteParent_detects_endpoint`,
   `TNLean.PEPS.IsGIsometric.torusLabelledPlaquetteHamiltonian_commutingClosure_iff`,
@@ -2284,10 +2284,9 @@ in `MPS/Preparation/` uses it.
 - **Declarations:**
   `QuantumCircuit.IsUnitaryCircuit (Γ : Geometry S) (T : ℕ) (U : Matrix (Config X) (Config X) ℂ) : Prop`
   and `QuantumCircuit.IsGateProduct (Γ : Geometry S) (K : ℕ) (U : Matrix (Config X) (Config X) ℂ) : Prop`.
-- **Defined in:** QICLean, `QICLean/Circuit/Model/Unitary.lean`. They replace
-  TNLean's `IsLocalCircuitOfDepth` (`Γ = Geometry.ring N`), `IsBondCircuitOfDepth`,
-  `IsPairProduct` (`Γ = Geometry.graph (SimpleGraph.pathGraph n)`) and
-  `IsWindowProduct` (`Γ = Geometry.window n m`).
+- **Defined in:** QICLean, `QICLean/Circuit/Model/Unitary.lean`. Common geometries: the ring
+  `Geometry.ring N`, the open chain `Geometry.graph (SimpleGraph.pathGraph n)`, and windows of `m`
+  consecutive sites `Geometry.window n m`.
 - **Meaning:** `U` is the operator of a unitary circuit of depth at most `T`,
   respectively of gate count at most `K`; one-site unitaries form layers of
   depth `0` and cost nothing.
@@ -2323,8 +2322,7 @@ in `MPS/Preparation/` uses it.
 
 - **Declaration:**
   `QuantumCircuit.IsUnitaryCircuitOn (Γ : Geometry S) (R : Finset S) (T : ℕ) (U : Matrix (Config X) (Config X) ℂ) : Prop`.
-- **Defined in:** QICLean, `QICLean/Circuit/Model/UnitaryRegion.lean`; it
-  replaces TNLean's `IsBondCircuitOn` and `IsCircuitOn`.
+- **Defined in:** QICLean, `QICLean/Circuit/Model/UnitaryRegion.lean`.
 - **Meaning:** `U` is the operator of a unitary circuit of depth at most `T`
   all of whose layers act inside `R`.
 - **Source:** arXiv:2307.01696, paragraph "The sequential-RG circuit" (block
@@ -3692,7 +3690,7 @@ involve no boundary.
     `TNLean.MPS.MPOPointwiseGroundPathClass.MPOPointwiseNormalMPSGroundPath.relative_lSymbol_endpoints_H2π_eq_zero`,
     the pointwise controlled-`Z` obstructions in
     `ControlledZCombinedPhaseObstruction.lean`, and the arbitrary split-index
-    MPS obstructions in `ControlledZSimpsLSymbolBridge.lean`.
+    MPS obstructions in `ControlledZSimpsLSymbol.lean`.
   - `MPOTensor.GroupFamily.ActionData.exists_lSymbol_eq_coboundary_mul_of_sameMPV₂Pos`
     transports dressed action-tree scalars from any (possibly non-normal)
     invariant lifting to any normal positive-dimensional MPS realization up to
@@ -4184,7 +4182,7 @@ involve no boundary.
 - **Meaning:**
   - `MultiBlockFusionPointwiseNormalMPSGroundPath s P` is a pointwise-normal,
     unital, pairwise gauge-phase-inequivalent `s`-block MPS realization of a
-    `FusionMPOSymmetricGappedPath` `P` with a uniform bond-dimension ceiling
+    `MPOSymmetricGappedPath` `P` with a uniform bond-dimension ceiling
     `D_max ≥ 1` and exact biorthogonal MPO action decompositions at each point
     of `[0, 1]`.
   - `MultiBlockFusionEndpointEmbedding` packages an isometric physical embedding
@@ -4452,7 +4450,7 @@ recorded in [the finite-domain and PEPS statement audit](formalization/openai-ar
 | `ManyBody.LowEnergyExample.IsGround` | Example-specific: a configuration of the `m + 3`-site spin-1/2 chain of Hastings' Appendix B example with spin `1` up, every spin `i ≥ 2` down and spin `0` free; `energy_eq_groundEnergy_iff` and `hamiltonian_mulVec_eq_iff` identify these with the ground space of `H = −S^z_1 + ∑_{i≥2} S^z_i` | Hastings, arXiv:cond-mat/0508554v3, lines 1655–1676, with the corrected sum (<https://sirui-lu.com/QICLean/paper-gaps/hastings05_low_energy_example.pdf>); not a general lattice predicate, and no bridge to `ManyBody.IsGapped` is stated. |
 | `ManyBody.relabelVector` | The same physical vector in configuration coordinates transported by a site bijection | Area-law Section 2; Euclidean norm is preserved, reductions are covariant and regional entropy is invariant when the bijection preserves the cut. |
 | `TNLean.PEPS.AreaLaw.UniformAreaLaw` | A uniform boundary entropy bound over every finite induced domain and cut | Area-law Theorem 1.1; proved, with the source's hypotheses, as `TNLean.PEPS.AreaLaw.uniformAreaLaw`. |
-| `ManyBody.IsFrustrationFreeGapped` | The frustration-free model on a planar domain: every term of a `ManyBody.PlaneInteraction` satisfies `0 ≤ h_X ≤ J`, `Ω` is a unit vector, `H` is gapped at energy zero (`IsGapped H 0 Δ`), and the zero space `ManyBody.Interaction.zeroSpace` (the common kernel of the terms) is `span {Ω}`. The ground space at energy zero is `span {Ω}` (`groundSpace_eq`) and each `h_X Ω = 0` follows (`mulVec_eq_zero`), so the interaction is `ManyBody.Interaction.IsFrustrationFree` (`isFrustrationFree`); for `0 < Δ` the model is equivalent to `0 ≤ h_X ≤ J`, `h_X Ω = 0`, `‖Ω‖ = 1`, `Δ (1 − \|Ω⟩⟨Ω\|) ≤ H` (`iff_model`). The terms are Hermitian and `H Ω = 0` (`isHermitian`, `hamiltonian_mulVec_eq_zero`); with `0 ≤ J`, `‖h_X‖ ≤ J` (`norm_term_le`); so with `0 < J, Δ` it is a special case of the hypotheses of `UniformAreaLaw`; the converse fails, since a gapped instance need not have positive terms annihilating `Ω` | Frustration-free area-law note (`docs/audits/2026-11-18_finite_range_frustration_free_area_law.tex`), `eq:model`; the positivity `0 ≤ h_X` and the annihilation are what the gap and the sweep consequences use. |
+| `ManyBody.IsFrustrationFreeGapped` | The frustration-free model on a planar domain: every term of a `ManyBody.PlaneInteraction` satisfies `0 ≤ h_X ≤ J`, `Ω` is a unit vector, `H` is gapped at energy zero (`IsGapped H 0 Δ`), and the zero space `ManyBody.Interaction.zeroSpace` (the common kernel of the terms) is `span {Ω}`. The ground space at energy zero is `span {Ω}` (`groundSpace_eq`) and each `h_X Ω = 0` follows (`mulVec_eq_zero`), so the interaction is `ManyBody.Interaction.IsFrustrationFree` (`isFrustrationFree`); for `0 < Δ` the model is equivalent to `0 ≤ h_X ≤ J`, `h_X Ω = 0`, `‖Ω‖ = 1`, `Δ (1 − \|Ω⟩⟨Ω\|) ≤ H` (`iff_model`). The ground space at energy zero is the line through `Ω` (`groundSpace_eq`); with `0 ≤ J`, `‖h_X‖ ≤ J` (`norm_term_le`); so with `0 < J, Δ` it is a special case of the hypotheses of `UniformAreaLaw`; the converse fails, since a gapped instance need not have positive terms annihilating `Ω` | Frustration-free area-law note (`docs/audits/2026-11-18_finite_range_frustration_free_area_law.tex`), `eq:model`; the positivity `0 ≤ h_X` and the annihilation are what the gap and the sweep consequences use. |
 | `TNLean.PEPS.AreaLaw.FrustrationFree.FrustrationFreeAreaLaw` | The uniform boundary entropy bound of `UniformAreaLaw` restricted to instances of `IsFrustrationFreeGapped`, with the constant chosen before the domain, the Hamiltonian and the cut | Frustration-free note, `eq:goal`. `TNLean.PEPS.AreaLaw.UniformAreaLaw.frustrationFreeAreaLaw` derives it from `UniformAreaLaw`; it is proved by that route (`frustrationFreeAreaLaw_of_uniformAreaLaw`). It is also proved by the note's sweep route, which does not use the general amplification (`frustrationFreeAreaLaw`). |
 | `ManyBody.innerBoundary` | Sites of a region adjacent to its complement, for any graph; the induced domain uses `innerBoundary (planeDomainGraph Λ) A` | Area-law Corollary 1.2; defined in `QICLean/ManyBody/Sites/GraphBoundary.lean` (QICLean dependency); in a graph of degree at most four every cut has at most four crossing edges per inner-boundary site. |
 | `ManyBody.endpointBoundary` | Both endpoints of every edge of the edge boundary, with repetitions removed | Area-law Corollary 1.2; defined in `QICLean/ManyBody/Sites/GraphBoundary.lean` (QICLean dependency); `two_mul_card_edgeBoundary_le_mul_card_endpointBoundary` gives `2 |∂A| ≤ 4 |Z_A|` on the induced domain. |
@@ -4468,7 +4466,7 @@ recorded in [the finite-domain and PEPS statement audit](formalization/openai-ar
 | `ManyBody.IsSafe` | The sup-norm distance from the rectangle `Q` to every endpoint of an edge crossing `A` exceeds `D₀ · size Q` | Area-law `02-initial.tex`, lines 220–228; vacuous when no edge crosses `A`, matching the source's infinite distance to the empty set. The source's standing condition `D₀ > 2R + 10` is a hypothesis of the theorems, not of the predicate. |
 | `ManyBody.rectRegion` | The physical region `A ∩ Q` of an ambient rectangle | Area-law `02-initial.tex`, lines 232–233; sites of `Q` missing from the domain or from `A` are absent. |
 | `TNLean.PEPS.AreaLaw.boxEntropy` | The supremum `F_box(r)` of `S_Ω(A ∩ Q)` over all domains, admissible Hamiltonians with gapped ground vectors, cuts, and safe rectangles of size at most `r`, at fixed `q, R, J, Δ, D₀` | Area-law Proposition 3.3 (`prop:initial-box`), `02-initial.tex`, lines 590–594; a real supremum, bounded above by `r² log q` for `q ≥ 1` and estimated in `exists_boxEntropy_le_rpow`. |
-| `TensorPower.markedScalarSymbol` | The scalar `f(t) = ⟨θ, ρ_P^{[t]} ρ_Y^{[-t]} h ρ_P^{[-t]} ρ_Y^{[t]} θ⟩` for regions `P, Y` of a finite domain, with `ρ^{[s]}` the real power of a regional state taken as zero on its kernel | Area-law Lemma 5.3 (`lem:skew`), `04-conditional.tex`, lines 495–500; equal to QICLean's marked scalar symbol by `skewSymbol_eq_markedScalarSymbol`, with the lemma itself in `skewSymbol_skew_le`. |
+| `TensorPower.markedScalarSymbol` | The scalar `f(t) = ⟨θ, ρ_P^{[t]} ρ_Y^{[-t]} h ρ_P^{[-t]} ρ_Y^{[t]} θ⟩` for regions `P, Y` of a finite domain, with `ρ^{[s]}` the real power of a regional state taken as zero on its kernel | Area-law Lemma 5.3 (`lem:skew`), `04-conditional.tex`, lines 495–500; the lemma is QICLean's `markedScalarSymbol_skew_le`. |
 | `TNLean.PEPS.AreaLaw.Scan.CollarScan.ScannerHypotheses` | The scale-`n` source hypotheses of Proposition 9.2 (gapped local Hamiltonian, collar scan, target, entropy bounds) | Area-law Proposition 9.2 (`prop:scanner`), `08-scanner.tex`, lines 349–397; proved unconditionally as `TNLean.PEPS.AreaLaw.Scan.CollarScan.scannerStatement`, with output-coefficient convention recorded in `docs/paper-gaps/arealaw2d_scanner_inputs.tex`. |
 | `TNLean.PEPS.AreaLaw.Scan.CollarScan.HistoryProperties`, `TNLean.PEPS.AreaLaw.Scan.eventually_historyProperties` | The four assertions of Lemma 9.1 for an actual collar scan, with explicit constants: splitting designated supports are graph `r₀`-balls inside `A` that terminally split one band on one side, distinct-band metrics commute on the symmetric replica space, assigned leads are at most `j + D + r₀`, prefix comparisons differ by `3nD` sites, status cuts have at most `40nD` edges, at most `10bKnD` terms split, split probabilities are at most `10D/m`, bad histories have probability at most `n^(-p)`, and good-history sampling has probability at least `1/(2(C₁+1)nD)`. The theorem proves them at the source scales for all sufficiently large `n`. | Area-law Lemma 9.1 (`scanner:histories`), `08-scanner.tex`, lines 195–347; hypotheses are `scanner:scales`, `scanner:test-geometry`, a bound `b` on labels per anchor and the padding condition `3b ≤ C₁`. The threshold is chosen before the domain, cut, target, labels and scanner; all probabilities are classical history weights. |
 | `TNLean.PEPS.Approximation.IsSquareGroundState` | Unit gapped ground vector of an interaction `ManyBody.SquareInteraction L q` (one supported term per site and edge) with Hermitian total and terms of norm at most `J` | Polynomial-PEPS `eq:model`; individual Hermiticity is not assumed. |
@@ -4947,8 +4945,7 @@ source's Proposition 4.1.
 
 The cluster expansion of Hastings, *Solving gapped Hamiltonians locally*
 (arXiv:cond-mat/0508554v3, `References/cond-mat_0508554/proj3new.tex`, Section IV), is
-formalized in QICLean's `Analysis/ClusterExpansion`, `ManyBody/Hamiltonian/ClusterExpansion` and
-`Entropy/ClusterExpansion` (QICLean dependency). The terms `h k` of `H = ∑_k h_k` are indexed by
+formalized in QICLean's `Analysis/ClusterExpansion` and `ManyBody/Hamiltonian/ClusterExpansion`. The terms `h k` of `H = ∑_k h_k` are indexed by
 a finite type `κ`, and a graph `G` on `κ` says which terms overlap. For terms acting on sets of
 sites `acts k`, it is `overlapGraph acts` (adjacent when the supports meet). The truncation,
 the bounds take a predicate `large` on sets of terms. The product form is defined on an
@@ -4959,7 +4956,7 @@ predicate used in the analytic estimates. No planar embedding is assumed.
 | Declaration | Mathematical meaning | Source and status |
 |---|---|---|
 | `ManyBody.IsLocalCoefficient near i f` | `f` depends only on the indices at sites `j` satisfying `near i j` | Lines 1037–1039. For a metric lattice of range `l`, use `dist i j ≤ l`; walk locality on a finite graph is another instance. Enlargement of the coefficient neighborhoods is `ManyBody.IsLocalCoefficient.mono`. |
-| `ManyBody.HasProductForm d near ρ` | `ρ = ∑_α (∏_i F_i(α)) ⊗_j ρ_j(α_j)` with each `F_i` local for `near i` | Eq. `mpf`, lines 1024–1039, on arbitrary finite sites. The finite index type and the physical dimension `d j` may vary with the site; a common dimension `q` is `fun _ ↦ q`. Products and powers preserve the neighborhoods. `exists_productForm_lie_card_index_eq` gives, for sweeps with one factor per centre, an index set at `j` with exactly `(d_j²)^(n c_j)` values, where `n c_j` factors act at `j`; on a planar domain `card_filter_mem_support_le` bounds `c_j` by the radius ball about `j`. The Trotter product is QICLean's `ProductFormula.lie` at `z = -β`. `exists_productForm_lie_card_index_of_dist_le` proves the source's metric-lattice Trotter form with at most `(d_j²)^(nS)` index values at each site. `exists_productForm_truncatedExp_card_index` gives at most `q²(1+2^M_i)` values, where `M_i` counts interaction centres within `l+R` of site `i`; powers raise this bound to the number of factors. Polynomial ball growth yields the source's exponential dimensional bounds, and `IntegerLatticeBallCount` derives this growth for distinct centres in the coordinate maximum metric on the integer lattice. |
+| `ManyBody.HasProductForm d near ρ` | `ρ = ∑_α (∏_i F_i(α)) ⊗_j ρ_j(α_j)` with each `F_i` local for `near i` | Eq. `mpf`, lines 1024–1039, on arbitrary finite sites. The finite index type and the physical dimension `d j` may vary with the site; a common dimension `q` is `fun _ ↦ q`. Products and powers preserve the neighborhoods. `exists_productForm_lie_card_index_eq` gives, for sweeps with one factor per centre, an index set at `j` with exactly `(d_j²)^(n c_j)` values, where `n c_j` factors act at `j`. The Trotter product is QICLean's `ProductFormula.lie` at `z = -β`. `exists_productForm_truncatedExp_card_index` gives at most `q²(1+2^M_i)` values, where `M_i` counts interaction centres within `l+R` of site `i`; powers raise this bound to the number of factors. Polynomial ball growth yields the source's exponential dimensional bounds, and `IntegerLatticeBallCount` derives this growth for distinct centres in the coordinate maximum metric on the integer lattice. |
 | `ClusterExpansion.IsCluster G A C` | `C ⊆ A` is connected in `G` and no other term of `A` is adjacent to it: a connected component of `A`, a cluster of the words with letter set `A` | Lines 1096–1102 (active bonds and clusters). The boundary is the set of overlap neighbours, not the source's `B(C)` (lines 1131–1134); see <https://sirui-lu.com/QICLean/paper-gaps/hastings05_cluster_boundary.pdf>. `exists_isCluster_mem`, `biUnion_clusters` and `pairwise_clusters` show the clusters of `A` partition it and are pairwise non-adjacent. |
 | `ClusterExpansion.IsAdmissible G U` | The union of a family `U` of sets of terms avoids the union of their boundaries, so all members can be clusters of one set | Lines 1197–1225 (inclusion and exclusion). For connected members, `pairwiseDisjoint_of_admissible` gives disjointness; the admissible families index `truncatedExp_eq_sum`. |
 | `ClusterExpansion.NoLargeCluster G large A` | No cluster of `A` satisfies `large` | Lines 1103–1107 (the terms kept in `ρ(β, l_proj)`); it defines `truncatedExp`. `noLargeCluster_iff_filter` shows that terms acting on no site do not affect it. |
@@ -5086,8 +5083,8 @@ Dual flux-string deformation, endpoint immobility, avoiding-detour existence,
 and vacuum reduced-density identities on finite open-boundary
 `(W + 1) × (H + 1)` square lattices (arXiv:1001.3807, Section 6.6: Definition
 6.13, Lemma 6.14, Theorem 6.15) are formalized in
-`TNLean/PEPS/Graph/Walk/SquareDualHomotopy.lean`,
-`TNLean/PEPS/Graph/Walk/SquareDualHomotopyAvoidance.lean`,
+`TNLean/PEPS/Graph/DualHomotopy/SquareDualHomotopy.lean`,
+`TNLean/PEPS/Graph/DualHomotopy/SquareDualHomotopyAvoidance.lean`,
 `TNLean/PEPS/Injectivity/FluxString/SquareOpenFluxDeformation.lean`,
 `TNLean/PEPS/Injectivity/FluxString/SquareOpenFluxDetection.lean`,
 `TNLean/PEPS/Injectivity/FluxString/SquareOpenBoundaryDensity.lean`, and

@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionPointwisePhaseClassification
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.SingleBlockCoupledPentagon
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionHaarCointegral
 
 /-!
 # Local Ocneanu rigidity and varying-bond phase invariance for `m ≤ 1` fusion actions
@@ -106,26 +107,6 @@ end SupportCancellativity
 
 section LocalRigidityLeOne
 
-private theorem card_fusionAction_eq_mul_of_invertible {r : ℕ}
-    {Nf : Fin r → Fin r → Fin r → ℕ} {m : Fin r → ℕ}
-    {L : SingleBlockLSymbols Nf m} (hInv : IsInvertibleSingleBlockLSymbol L) (a b : Fin r) :
-    (∑ c : Fin r, m c * Nf a b c) = m a * m b := by
-  obtain ⟨M, hLM, hML⟩ := hInv a b
-  let e : (FusionActionMultiplicity Nf (fun c (_ _ : Fin 1) ↦ m c) a b 0 0 → ℂ) ≃ₗ[ℂ]
-      (SequentialActionMultiplicity (fun c (_ _ : Fin 1) ↦ m c) a b 0 0 → ℂ) :=
-    LinearEquiv.ofLinearMap (Matrix.toLin' (L a b)) (Matrix.toLin' M)
-      (by rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hLM,
-        Matrix.mulVecLin_one])
-      (by rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hML,
-        Matrix.mulVecLin_one])
-  have hcard :
-      Fintype.card (FusionActionMultiplicity Nf (fun c (_ _ : Fin 1) ↦ m c) a b 0 0) =
-        Fintype.card (SequentialActionMultiplicity (fun c (_ _ : Fin 1) ↦ m c) a b 0 0) := by
-    simpa only [Module.finrank_fintype_fun_eq_card] using e.finrank_eq
-  simpa only [FusionActionMultiplicity, SequentialActionMultiplicity, Fintype.card_sigma,
-    Fintype.card_prod, Fintype.card_fin, Finset.sum_const, Finset.card_univ, smul_eq_mul,
-    one_mul] using hcard
-
 private theorem exists_unique_one_of_sum_eq_one {r : ℕ} (f : Fin r → ℕ)
     (hsum : (∑ c : Fin r, f c) = 1) :
     ∃ c : Fin r, f c = 1 ∧ ∀ c' : Fin r, c' ≠ c → f c' = 0 := by
@@ -168,7 +149,7 @@ private theorem exists_supportMul_of_invertible {r : ℕ}
   have huniq : ∀ a b : {x : Fin r // m x = 1}, ∃ c : Fin r, m c * Nf a.val b.val c = 1 ∧
       ∀ c' : Fin r, c' ≠ c → m c' * Nf a.val b.val c' = 0 := fun a b ↦
     exists_unique_one_of_sum_eq_one (fun c ↦ m c * Nf a.val b.val c)
-      (by rw [card_fusionAction_eq_mul_of_invertible hInv, a.property, b.property, mul_one])
+      (by rw [card_fusionAction_eq_mul_of_isInvertible hInv, a.property, b.property, mul_one])
   choose c hc hzero using huniq
   exact ⟨fun a b ↦ ⟨c a b, (mul_eq_one.mp (hc a b)).1⟩, fun a b ↦ (mul_eq_one.mp (hc a b)).2,
     hzero⟩

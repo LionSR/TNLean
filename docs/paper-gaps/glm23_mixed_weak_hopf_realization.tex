@@ -164,7 +164,7 @@ $\sum\Omega_{(1)}S^*(\Omega_{(2)})=1_H$ and hence implies the normalized
 integral identity~(\ref{eq:mixed_wha_normalization}) for
 $T_\Omega=S^*$.\footnote{
     The dual pre-bialgebra construction and unit-block weak-Hopf bridge are
-    formalized in \doclink{TNLean/MPS/Operator/Boundary/PreBialgebraDualWeakHopf},
+    formalized in \doclink{TNLean/MPS/Operator/PreBialgebraDual/PreBialgebraDualWeakHopf},
     centered on \leanid{MPOTensor.PreBialgebraDual} and
     \leanid{MPOTensor.CompleteZipperFusionFamily.toWeakHopfRepresentationOfUnitBlock}.}
 
@@ -266,7 +266,7 @@ questions on the active space:
           all six completed parent-path results for arbitrary $r\ge 1$ with
           no one-site spanning or action-slice spanning hypotheses.\footnote{
               Formalized in
-              \doclink{TNLean/MPS/Operator/Boundary/PreBialgebraDualWordSpan},
+              \doclink{TNLean/MPS/Operator/PreBialgebraDual/PreBialgebraDualWordSpan},
               \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/MixedEndpointMPONormality},
               and
               \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointActiveSingleBlockWeakHopf}:
@@ -308,13 +308,13 @@ questions on the active space:
           Haar invariance on $c\neq e_0$, and a row-orthonormal tensor failing
           column-orthonormality.\footnote{
               Formalized in
-              \doclink{TNLean/MPS/Operator/Boundary/PreBialgebraDualAntipode},
-              \doclink{TNLean/MPS/Operator/Boundary/PreBialgebraDualHaar},
-              \doclink{TNLean/MPS/Operator/Boundary/PreBialgebraDualWeakHopfAxioms},
-              \doclink{TNLean/MPS/Operator/Boundary/PreBialgebraDualPairGroupoid},
-              \doclink{TNLean/MPS/Operator/Boundary/PreBialgebraDualPairGroupoidFamily},
+              \doclink{TNLean/MPS/Operator/PreBialgebraDual/PreBialgebraDualAntipode},
+              \doclink{TNLean/MPS/Operator/PreBialgebraDual/PreBialgebraDualHaar},
+              \doclink{TNLean/MPS/Operator/PreBialgebraDual/PreBialgebraDualWeakHopfAxioms},
+              \doclink{TNLean/MPS/Operator/PreBialgebraDual/PreBialgebraDualPairGroupoid},
+              \doclink{TNLean/MPS/Operator/PreBialgebraDual/PreBialgebraDualPairGroupoidFamily},
               and
-              \doclink{TNLean/MPS/Operator/Boundary/PreBialgebraDualAntipodeModels}:
+              \doclink{TNLean/MPS/Operator/PreBialgebraDual/PreBialgebraDualAntipodeModels}:
               \leanid{MPOTensor.CompleteZipperFusionFamily.dualAntipode_comul},
               \leanid{MPOTensor.CompleteZipperFusionFamily.dualAntipode_counit},
               \leanid{MPOTensor.CompleteZipperFusionFamily.dualAntipode_involutive_iff},
@@ -849,23 +849,23 @@ and the direct enlarged-space realization on $\mathbb C^{a+d_0+d_1}$:
                                   \leanid{MPSTensor.MPOSymmetry.orthonormalizeFusionVF},
                                   \leanid{MPSTensor.MPOSymmetry.orthonormalizeFusionWF},
                                   \leanid{MPSTensor.MPOSymmetry.orthonormalizeFusion}),
-                                  \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointAutomaticPeriodicAdjoint}
+                                  \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/JointAutomaticPeriodicAdjoint}
                                   (\leanid{MPSTensor.MPOSymmetry.exists_unitaryBondGauge_of_fusionRing_unitary},
                                   \leanid{MPSTensor.MPOSymmetry.isUnitaryMultiBlockLSymbol_actionLMatrix_of_nonisometric},
                                   \leanid{MPSTensor.MPOSymmetry.fusionGramMatrix_eq_actionLMatrix_gram},
                                   \leanid{MPSTensor.MPOSymmetry.supportWhitening_smul_sq}),
-                                  \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointNonisometricWeakHopfRealization}
+                                  \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/JointNonisometricWeakHopfRealization}
                                   (\leanid{MPSTensor.MPOSymmetry.exists_weightedBNSWeakHopf_of_whitened_actionLMatrixGaugeEquiv},
                                   \leanid{MPSTensor.MPOSymmetry.exists_weightedBNSWeakHopf_of_nonisometric_fusion_and_action},
                                   \leanid{MPSTensor.MPOSymmetry.exists_weightedBNSWeakHopf_of_nonisometric_fusion}),
-                                  \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointEndpointUnitaryGaugeTransport}
+                                  \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/JointEndpointUnitaryGaugeTransport}
                                   (\leanid{MPSTensor.MPOSymmetry.virtualBondGaugeMPO},
                                   \leanid{MPSTensor.MPOSymmetry.mpo_virtualBondGaugeMPO},
                                   \leanid{MPSTensor.MPOSymmetry.actionLMatrix_virtualBondGauge},
                                   \leanid{MPSTensor.MPOSymmetry.exists_isPeriodicAdjointFamily_of_virtualGauge_unitary},
                                   \leanid{MPSTensor.MPOSymmetry.exists_weightedBNSWeakHopf_of_virtualGauge_unitary}),
                                   and
-                                  \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfEndpointObstructions}
+                                  \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/JointMixedWeakHopfEndpointObstructions}
                                   (\leanid{MPSTensor.MPOSymmetry.projectorMPO},
                                   \leanid{MPSTensor.MPOSymmetry.projectorMPO_not_virtualGauge_colUnitary},
                                   \leanid{MPSTensor.MPOSymmetry.not_isBNSWeakHopfData_of_projector_mpo},
@@ -1135,7 +1135,7 @@ boundaries remain beyond them:
           $\{I_2,\mathrm{diag}(1,i)\}$) are provably obstructed against
           B\"ohm--Nill--Szlach\'anyi $C^*$-weak-Hopf realization or periodic
           adjoint duality.\footnote{Formalized in
-              \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfEndpointObstructions}:
+              \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/JointMixedWeakHopfEndpointObstructions}:
               \leanid{MPSTensor.MPOSymmetry.projectorMPO},
               \leanid{MPSTensor.MPOSymmetry.not_isBNSWeakHopfData_of_projector_mpo},
               \leanid{MPSTensor.MPOSymmetry.nonunitaryZ2FamilyMPO},

@@ -6,6 +6,7 @@ Authors: TNLean contributors
 import QICLean.ManyBody.Hamiltonian.Models
 import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolBlocking
+import TNLean.Algebra.CyclicSuccessor
 
 /-!
 # Bond-2 commuting-gate matrix product unitaries
@@ -124,10 +125,6 @@ private def edgeSite {d M : ℕ} [NeZero M] (Q₀ Q₁ Φ : Matrix (Fin d) (Fin 
   (if k = a + 1 then (if c = 0 then 1 else Φ) else 1) *
     (if k = a then (if c = 0 then Q₀ else Q₁) else 1)
 
-private lemma fin_one_ne_zero {M : ℕ} [NeZero M] (h2M : 2 ≤ M) :
-    (1 : Fin M) ≠ 0 := fun h ↦ by
-  have hv := congrArg Fin.val h; simp [Nat.mod_eq_of_lt (by omega : 1 < M)] at hv
-
 private lemma placeAlong_edgeGate2 {d M : ℕ} [NeZero M] (h2M : 2 ≤ M)
     (Q₀ Q₁ Φ : Matrix (Fin d) (Fin d) ℂ) (a : Fin M) :
     placeAlong (X := fun _ : Fin M ↦ Fin d) (ringWindow h2M a) (edgeGate2 Q₀ Q₁ Φ) =
@@ -136,7 +133,7 @@ private lemma placeAlong_edgeGate2 {d M : ℕ} [NeZero M] (h2M : 2 ≤ M)
   have hcast : Fin.castLE h2M (1 : Fin 2) = (1 : Fin M) :=
     Fin.ext (by simp [Nat.mod_eq_of_lt (by omega : 1 < M)])
   have ha1 : a ≠ a + 1 := fun h ↦
-    fin_one_ne_zero h2M (add_left_cancel (a := a) (by simpa using h.symm))
+    Fin.one_ne_zero_of_two_le h2M (add_left_cancel (a := a) (by simpa using h.symm))
   rw [edgeGate2, placeAlong_sum]; refine Finset.sum_congr rfl fun c _ ↦
     placeAlong_piKronecker (X := fun _ : Fin M ↦ Fin d) (w := ringWindow h2M a)
       (fun i : Fin 2 ↦
@@ -214,7 +211,7 @@ theorem mpo_edgeMPU_eq_prod_edgeGate2 {d M : ℕ} [NeZero M] (h2M : 2 ≤ M) (ed
           edgeSite ed.Q₀ ed.Q₁ ed.Φ a (l a)).map Matrix.piKronecker by
         rw [List.map_ofFn]; rfl, list_prod_piKronecker]; congr 1; funext k
     have ha_ne : k ≠ k - 1 := fun h ↦
-      fin_one_ne_zero h2M (by simpa using congrArg (fun x ↦ k - x) h.symm)
+      Fin.one_ne_zero_of_two_le h2M (by simpa using congrArg (fun x ↦ k - x) h.symm)
     have hsub : ∀ (L : List (Fin M)), L.Nodup →
         (L.map fun a ↦ edgeSite ed.Q₀ ed.Q₁ ed.Φ a (l a) k).prod =
           (if k - 1 ∈ L then (if l (k - 1) = 0 then 1 else ed.Φ) else 1) *
@@ -411,7 +408,7 @@ theorem mpo_edgeMPU_conj_piKronecker {d M : ℕ} [NeZero M] (h2M : 2 ≤ M) (ed 
         edgeSite ed.Q₀ ed.Q₁ Z a c₁ k * U * edgeSite ed.Q₀ ed.Q₁ ed.Φ a c₂ k) = 0 := by
       ext σ τ; rw [Matrix.piKronecker_apply]; refine Finset.prod_eq_zero (Finset.mem_univ a) ?_
       have ha1 : a ≠ a + 1 := fun h ↦
-        fin_one_ne_zero h2M (add_left_cancel (a := a) (by simpa using h.symm))
+        Fin.one_ne_zero_of_two_le h2M (add_left_cancel (a := a) (by simpa using h.symm))
       have hU : U * (if c₂ = 0 then ed.Q₀ else ed.Q₁) =
           (if c₂ = 0 then ed.Q₀ else ed.Q₁) * U := by
         match c₂ with | 0 => exact hUQ0 | 1 => exact hUQ1
@@ -424,7 +421,7 @@ theorem mpo_edgeMPU_conj_piKronecker {d M : ℕ} [NeZero M] (h2M : 2 ≤ M) (ed 
     have hdiag (c : Fin 2) : (fun k ↦ edgeSite ed.Q₀ ed.Q₁ ed.Φ a c k * U) =
         fun k ↦ edgeSite ed.Q₀ ed.Q₁ Z a c k * U * edgeSite ed.Q₀ ed.Q₁ ed.Φ a c k := by
       funext k; have ha1 : a ≠ a + 1 := fun h ↦
-        fin_one_ne_zero h2M (add_left_cancel (a := a) (by simpa using h.symm))
+        Fin.one_ne_zero_of_two_le h2M (add_left_cancel (a := a) (by simpa using h.symm))
       by_cases hka : k = a
       · subst hka; match c with
         | 0 => simp only [edgeSite, ha1, ite_false, ite_true, Matrix.one_mul]; rw [Matrix.mul_assoc,

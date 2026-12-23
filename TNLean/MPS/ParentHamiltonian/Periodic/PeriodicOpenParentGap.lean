@@ -38,11 +38,6 @@ all pure zero-energy states. The latter conclusion uses the literal interval
 commutators along any exhaustion with both margins diverging. The finite and
 infinite-volume constants are allowed to differ.
 
-**Scope restriction (periodic tensor presentation):** The result concerns an
-explicit normalized periodic tensor. The passage from a general GVBS
-presentation to this tensor presentation remains separate; see
-docs/paper-gaps/nachtergaele96_infinite_volume_ground_projection.tex.
-
 Source: Nachtergaele, arXiv:cond-mat/9410110, Theorems 1.1--1.2,
 lines 933--947, Lemma existenceinteraction, and Section 6.
 
@@ -60,11 +55,9 @@ matrices are derived when proving the gap. Periodicity also forces a nonzero
 physical dimension, so that no dimension, interaction, kernel, or density
 witness is supplied separately.
 
-**Scope restriction (periodic tensor presentation):** The result concerns an
-explicit normalized periodic tensor. Identifying the support spaces of a
-general GVBS presentation with these MPS spaces remains separate. See
-docs/paper-gaps/nachtergaele96_infinite_volume_ground_projection.tex.
-This theorem makes no assertion of a finite-chain gap for every residue.
+Identifying the support spaces of a general GVBS presentation with these MPS
+spaces remains separate. This theorem makes no assertion of a finite-chain gap
+for every residue.
 
 Source: Nachtergaele, arXiv:cond-mat/9410110, Theorems 1.1--1.2,
 Lemma existenceinteraction, and Section 6.

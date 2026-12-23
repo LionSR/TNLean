@@ -361,17 +361,6 @@ theorem isUniqueGroundLine_parent_of_isInjective {d D : ℕ} [NeZero D]
       obtain ⟨σ, hσ⟩ := exists_mpv_ne_zero_of_isInjective hB (by omega : 0 < N)
       exact hσ (congrFun (congrArg WithLp.ofLp hz) σ))
 
-/-- Isometric physical-space rotation preserves `Kraus.IsNormal`.
-Source: GLM23, `arXiv:2203.12563v3`, §5; SPC11, `arXiv:1010.3732`, §II.F.2. -/
-theorem isNormal_rotatePhysical_isometry {d₀ d D : ℕ} {A : MPSTensor d₀ D}
-    {E : Matrix (Fin d) (Fin d₀) ℂ} (hIso : Eᴴ * E = 1) (hA : Kraus.IsNormal A) :
-    Kraus.IsNormal (rotatePhysical E A) := by
-  obtain ⟨L, hL, hInj⟩ := hA; refine ⟨L, hL, ?_⟩
-  rw [Kraus.isNBlkInjective_iff_isInjective_block] at hInj ⊢
-  rw [MPSTensor.block_rotatePhysical]
-  exact isInjective_kraus_isometry _ (Matrix.piKronecker fun _ : Fin L ↦ E)
-    (Matrix.piKronecker_const_isometry E hIso L) hInj
-
 section FusionEndpointNecessity
 
 variable {r d₀ d₁ D₀ D₁ : ℕ} [NeZero D₀] [NeZero D₁] {χ₀ χ₁ : Fin r → ℕ}

@@ -107,13 +107,13 @@ deliberately deferred.
 
 ## Survey slices
 
-- `MPS/Core`, `MPS/Chain`, `MPS/Overlap`: definitional API — duplicated
+- `MPS/Tensor`, `MPS/Transfer`, `MPS/Operator`: definitional API — duplicated
   `evalWord`/transfer lemmas, parallel canonical-form predicates.
-- `MPS/FundamentalTheorem`, `MPS/CanonicalForm`, `MPS/BNT`, `MPS/Structure`:
+- `MPS/FundamentalTheorem`, `MPS/CanonicalForm`:
   forked general/special pairs and superseded routes.
 - `PEPS/`: the largest mirror and sequel concentration (RegionBlock,
   CoarseThreeSite, vertical/horizontal pairs).
-- `Wielandt/`, `Spectral/`, `Algebra/`: Mathlib and QICLean shadows.
+- `MPS/Transfer/Primitivity`, `MPS/Transfer/Spectrum`, `Algebra/`: Mathlib and QICLean shadows.
 - `MPS/MPDO`, `MPS/RFP`, `MPS/ParentHamiltonian`, `QCA/`: staged developments
   where the capstone landed and the staging did not leave.
 - `blueprint/src/chapter/`: `\lean{}` tags pointing at a wrapper rather than

@@ -184,7 +184,7 @@ theorem isSAL_of_quantumMarkovDecomposition_tripartite_m
   apply isSAL_of_isSSAEquality_tripartite_m M hMpdo htrace
   intro N m hm1 hmN
   dsimp only
-  apply Entropy.isSSAEquality_of_quantumMarkovDecomposition
+  apply hayashi_ssa_equality_characterization_reverse
   · constructor
     · exact (reducedBlockState_posSemidef M N
         ((m - 1) + 1 + (N - m - 1)) (by omega) (hMpdo N (by omega))).submatrix _

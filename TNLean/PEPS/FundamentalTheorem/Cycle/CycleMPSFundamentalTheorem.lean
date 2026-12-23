@@ -6,6 +6,7 @@ Authors: TNLean contributors
 import TNLean.PEPS.Injectivity.Region.CycleMPSInjectivity
 import TNLean.PEPS.FundamentalTheorem.Cycle.CycleFundamentalTheorem
 import TNLean.PEPS.FundamentalTheorem.Cycle.CycleMPSOverlapCapstone
+import TNLean.Algebra.CyclicSuccessor
 
 /-!
 # The Fundamental Theorem for translation-invariant normal MPS on a closed chain
@@ -275,24 +276,6 @@ private theorem pred_val_lt (hn : 3 ≤ n) {v : Fin n} (hv0 : ¬ v = 0) :
   simp only [h1]
   split_ifs <;> omega
 
-/-- No site is its own cyclic predecessor. -/
-private theorem sub_one_ne_self (hn : 3 ≤ n) (v : Fin n) : ¬ v - 1 = v := by
-  have h1 : ((1 : Fin n) : ℕ) = 1 := val_one_of_two_le (by omega)
-  intro h
-  have hval := congrArg Fin.val h
-  rw [val_sub_eq_ite, h1] at hval
-  have := v.isLt
-  split_ifs at hval <;> omega
-
-/-- No site is its own cyclic successor. -/
-private theorem add_one_ne_self (hn : 3 ≤ n) (v : Fin n) : ¬ v + 1 = v := by
-  have h1 : ((1 : Fin n) : ℕ) = 1 := val_one_of_two_le (by omega)
-  intro h
-  have hval := congrArg Fin.val h
-  rw [Fin.val_add_eq_ite, h1] at hval
-  have := v.isLt
-  split_ifs at hval <;> omega
-
 /-- The oriented gauge matrix of the bond entering a site is the inverse of
 the per-bond gauge of that bond. -/
 theorem cycleLeftGauge_eq (hn : 3 ≤ n) (A : MPSTensor d D)
@@ -312,7 +295,7 @@ theorem cycleLeftGauge_eq (hn : 3 ≤ n) (A : MPSTensor d D)
   · -- Away from the seam the bond is stored with the predecessor first.
     have hfst : ¬ (cycleSuccEdge hn (v - 1)).val.1 = v := by
       rw [cycleSuccEdge_val_of_lt hn (pred_val_lt hn hv0)]
-      exact sub_one_ne_self hn v
+      exact Fin.sub_one_ne_self (by omega) v
     have hM : cycleLeftGauge hn A X v =
         (((X (cycleSuccEdge hn (v - 1)))⁻¹ : GL (Fin D) ℂ) :
           Matrix (Fin D) (Fin D) ℂ)ᵀ :=
@@ -336,7 +319,7 @@ theorem cycleRightGauge_transpose_eq (hn : 3 ≤ n) (A : MPSTensor d D)
       split_ifs <;> omega
     have hfst : ¬ (cycleSuccEdge hn v).val.1 = v := by
       rw [cycleSuccEdge_val_of_eq hn hvlast]
-      exact add_one_ne_self hn v
+      exact Fin.add_one_ne_self (by omega) v
     have hM : cycleRightGauge hn A X v =
         (((X (cycleSuccEdge hn v))⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)ᵀ :=
       edgeGaugeAt_of_snd _ _ _ _ hfst

@@ -51,6 +51,10 @@ Source: Polynomial-PEPS manuscript (Sept 24 2026), equation `eq:geometry-scales`
 `06-geometry.tex:102–108`. -/
 noncomputable def holeRadius (ε₀ n t : ℝ) : ℝ := ε₀ * min n t
 
+/-- A hole radius is at most `ε₀ n`. -/
+theorem holeRadius_le_mul {ε₀ n t : ℝ} (hε : 0 ≤ ε₀) : holeRadius ε₀ n t ≤ ε₀ * n :=
+  mul_le_mul_of_nonneg_left (min_le_left n t) hε
+
 /-- In the large-scale case `t ≤ n`, the hole radius is `ε₀ t`.
 
 Source: Polynomial-PEPS manuscript (Sept 24 2026), `06-geometry.tex:371`. -/

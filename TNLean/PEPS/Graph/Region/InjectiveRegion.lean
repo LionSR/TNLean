@@ -838,5 +838,29 @@ def inducedRegionEdgeEquiv (R : Finset V) :
 
 end InducedEdges
 
+/-! ### First crossing of a walk into a region -/
+
+/-- A walk from outside a region into it reaches, inside the complement, a vertex adjacent to the
+region. -/
+theorem walk_reaches_crossing {V : Type*} [Fintype V] [DecidableEq V]
+    (Γ : SimpleGraph V) (R : Finset V) {u v : V} (p : Γ.Walk u v)
+    (hu : u ∉ R) (hv : v ∈ R) :
+    ∃ w : {v // v ∈ Finset.univ \ R},
+      (Γ.induce ((Finset.univ \ R : Finset V) : Set V)).Reachable
+        ⟨u, Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, hu⟩⟩ w ∧
+      ∃ r : {v // v ∈ R}, Γ.Adj r.val w.val := by
+  induction p with
+  | nil => exact (hu hv).elim
+  | @cons u z v h p ih =>
+    by_cases hz : z ∈ R
+    · exact ⟨⟨u, Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, hu⟩⟩,
+        .rfl, ⟨⟨z, hz⟩, h.symm⟩⟩
+    · obtain ⟨w, hw, r, hr⟩ := ih hz hv
+      exact ⟨w, (SimpleGraph.Adj.reachable (G := Γ.induce
+        ((Finset.univ \ R : Finset V) : Set V))
+          (u := ⟨u, Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, hu⟩⟩)
+          (v := ⟨z, Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, hz⟩⟩) h).trans hw,
+        r, hr⟩
+
 end PEPS
 end TNLean

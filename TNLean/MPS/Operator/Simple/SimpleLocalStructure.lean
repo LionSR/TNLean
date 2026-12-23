@@ -255,7 +255,7 @@ theorem sal_implies_eta_structure
     (hρ_dm : ρ_ABC.PosSemidef ∧ ρ_ABC.trace = 1)
     (hSAL : IsSSAEquality ρ_ABC hρ_dm.1.isHermitian) :
     Nonempty (EtaStructure ρ_ABC) :=
-  Entropy.exists_quantumMarkovDecomposition_of_ssaEquality ρ_ABC hρ_dm hSAL
+  Matrix.hayashi_ssa_equality_characterization_forward ρ_ABC hρ_dm hSAL
 
 /-- **Lemma Lsigma3.** If `K` satisfies saturation of the area law, then the first-three-site
 marginal of every periodic chain of length at least four admits a quantum Markov

@@ -39,6 +39,23 @@ local instance translatedTwoPlaquetteHeightOne : Fact (1 < height) :=
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 
+omit [Fact (3 < width)] [Fact (2 < height)] in
+/-- A site precedes its upper neighbour exactly when its vertical coordinate does. -/
+theorem up_lt_iff (x : ZMod width) (y : ZMod height) :
+    ((x, y) : X) < (x, y + 1) ↔ y.val < (y + 1).val := by
+  change toLex (x.val, y.val) < toLex (x.val, (y + 1).val) ↔ _
+  simp [Prod.Lex.toLex_lt_toLex]
+
+/-- A horizontal edge of the torus is never a vertical one. -/
+theorem horizontal_ne_vertical (x a : ZMod width) (y b : ZMod height) :
+    ManyBody.Edge.ofAdj (torusGraph_adj_right x y) ≠
+        ManyBody.Edge.ofAdj (torusGraph_adj_up a b) := by
+  apply ManyBody.Edge.ofAdj_ne_of_endpoint_coordinates (torusGraph_adj_right x y)
+    (torusGraph_adj_up a b) Prod.fst rfl
+  by_cases hx : x = a
+  · exact Or.inr (by rw [← hx]; simp)
+  · exact Or.inl hx
+
 /-- The six-site numbering translated to the given torus position.
 Source: SCP10, Theorem 6.16, lines 2271–2305. -/
 def translatedTwoPlaquetteVertex (v : X) (i : Fin 6) : X :=

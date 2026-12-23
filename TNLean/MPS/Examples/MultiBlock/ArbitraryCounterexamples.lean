@@ -333,7 +333,7 @@ theorem hypotheses_slotC2 :
   refine ⟨fun s hs => isIrreducibleAction_of_isNormal _ (isNormal_blocks s hs) (dims_pos s hs),
     fun s hs => ?_, fun t _ h => ?_, fun b => ?_⟩
   · have : NeZero (dims s) := ⟨(dims_pos s hs).ne'⟩
-    exact exists_ne_zero_of_isNormal (isNormal_blocks s hs)
+    exact MPSTensor.exists_apply_ne_zero_of_isNormal (isNormal_blocks s hs)
   · fin_cases t
     · exact absurd h.dim_eq (by decide)
     · rfl

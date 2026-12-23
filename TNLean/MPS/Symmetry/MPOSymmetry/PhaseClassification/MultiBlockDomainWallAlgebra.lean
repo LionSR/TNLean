@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockSpectralContinuity
+import TNLean.MPS.Tensor.Words.CyclicRotation
 
 /-!
 # Anti-translation-invariant domain-wall states and half-ring energy limits
@@ -242,32 +243,11 @@ theorem sitePermOp_finRotate_mulVec_mpvState {d D N : ℕ}
     (A : MPSTensor d D) (r : ℕ) :
     Matrix.toEuclideanLin (sitePermOp (α := Fin d) ((finRotate N) ^ r)) (mpvState A N) =
       mpvState A N := by
-  have hone : Matrix.toEuclideanLin (sitePermOp (α := Fin d) (finRotate N)) (mpvState A N) =
-      mpvState A N := by
-    apply PiLp.ext; intro σ
-    simp only [Matrix.toEuclideanLin, Matrix.toLpLin_apply, sitePermOp_mulVec, mpvState_apply]
-    cases N with
-    | zero => simp
-    | succ N =>
-      have hlist : List.ofFn (σ ∘ finRotate (N + 1)) = (List.ofFn σ).rotate 1 := by
-        apply List.ext_getElem (by simp)
-        intro i hi _
-        simp only [List.getElem_ofFn, Function.comp_apply, List.getElem_rotate, List.length_ofFn]
-        congr 1; apply Fin.ext; simp [Fin.val_add]
-      simp only [mpv_eq, coeff_eq, hlist]
-      cases h : List.ofFn σ with
-      | nil => simp
-      | cons a tl =>
-        rw [List.rotate_cons_succ, List.rotate_zero, Kraus.evalWord_append, Kraus.evalWord_cons,
-          Kraus.evalWord_cons, Kraus.evalWord_nil, Matrix.mul_one, Matrix.trace_mul_comm]
-  induction r with
-  | zero => simp [pow_zero, sitePermOp_one]
-  | succ r ih =>
-    rw [pow_succ, ← sitePermOp_mul, Matrix.toEuclideanLin, Matrix.toLpLin_mul_same,
-      LinearMap.comp_apply]
-    change Matrix.toEuclideanLin (sitePermOp (finRotate N ^ r))
-      (Matrix.toEuclideanLin (sitePermOp (finRotate N)) (mpvState A N)) = mpvState A N
-    rw [hone, ih]
+  apply PiLp.ext
+  intro σ
+  simp only [Matrix.toEuclideanLin, Matrix.toLpLin_apply, sitePermOp_mulVec, mpvState_apply,
+    Equiv.Perm.coe_pow]
+  exact mpv_comp_finRotate_pow A r σ
 
 private theorem sitePermOp_halfRotate_invol (d m : ℕ) :
     let T := sitePermOp (α := Fin d) ((finRotate (m + m)) ^ m)

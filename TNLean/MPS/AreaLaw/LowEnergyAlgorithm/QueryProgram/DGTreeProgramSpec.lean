@@ -448,7 +448,7 @@ theorem exists_dgAlgorithmProgram_valid_oracle_spec :
           ∀ (o : {ι : Type} → ALVVQuery L q ι → ι), ALVVQuery.IsValidOracle o →
             let prog := fun U : MultiRoundIntervalSamplingChoices L q (c + 1) ↦
               dgAlgorithmProgram hq Φ h0 w etaLD width hwidth D Bop c s xi A τ Bout rG xiR U
-            (∀ U, ALVVQuery.ForallQueries o ALVVQuery.IsBondBounded (prog U)) ∧
+            (∀ U, ForallQueries o ALVVQuery.IsBondBounded (prog U)) ∧
             (∀ U, FreeM.countQueries o (prog U) ≤ FreeM.cost o ALVVQuery.queryCost (prog U)) ∧
             (∀ U, FreeM.cost o ALVVQuery.queryCost (prog U) ≤
               dgAlgorithmCostBound L q width D Bop c s τ xi Bout) ∧
@@ -519,7 +519,7 @@ theorem exists_dgAlgorithmProgram_valid_oracle_spec :
     exact forallQueries_isBondBounded_dgAlgorithmProgram_of_valid ho hq Φ h0 h1 hw heta0 rfl hwidth
       le_rfl hD1 le_rfl hleafDs hs_le_Dc hxi A hτ1 hxiR0 rfl U
   · intro U
-    exact ALVVQuery.countQueries_le_cost o ALVVQuery.queryCost (fun op ↦ op.one_le_queryCost)
+    exact countQueries_le_cost o ALVVQuery.queryCost (fun op ↦ op.one_le_queryCost)
       (prog U)
   · intro U
     exact cost_dgAlgorithmProgram_le o hq Φ h0 w etaLD width hwidth D Bop c s hD1 xi A τ Bout rG
@@ -596,7 +596,7 @@ theorem exists_dgAlgorithmProgram_honest_oracle_spec :
           let o : {ι : Type} → ALVVQuery L q ι → ι := ALVVQuery.honestOracle (L := L) (q := q)
           let prog := fun U : MultiRoundIntervalSamplingChoices L q (c + 1) ↦
             dgAlgorithmProgram hq Φ h0 w etaLD width hwidth D Bop c s xi A τ Bout rG xiR U
-          (∀ U, ALVVQuery.ForallQueries o ALVVQuery.IsBondBounded (prog U)) ∧
+          (∀ U, ForallQueries o ALVVQuery.IsBondBounded (prog U)) ∧
           (∀ U, FreeM.countQueries o (prog U) ≤ FreeM.cost o ALVVQuery.queryCost (prog U)) ∧
           (∀ U, FreeM.cost o ALVVQuery.queryCost (prog U) ≤
             dgAlgorithmCostBound L q width D Bop c s τ xi Bout) ∧

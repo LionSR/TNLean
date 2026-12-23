@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import QICLean.Spectral.Jordan.BlockPower
 import QICLean.Analysis.Real.ComplexSqrt
-import TNLean.MPS.CanonicalForm.BNT.SectorOverlap
+import TNLean.MPS.CanonicalForm.BNTPresentation.SectorOverlap
 import TNLean.MPS.Preparation.BlockSum.OneDimensionalBlocks
 
 /-!

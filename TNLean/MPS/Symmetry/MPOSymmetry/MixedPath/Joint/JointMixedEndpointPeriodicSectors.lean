@@ -61,11 +61,6 @@ theorem toEuclideanLin_translationInvariant_term_jointMixedColumnWeight {R : ℕ
   simp only [hs]
   rfl
 
-private theorem cyclicForwardSite_one_eq_finRotate (i : Fin N) :
-    cyclicForwardSite i 1 = finRotate N i := by
-  apply Fin.ext
-  simp [cyclicForwardSite, finRotate_apply, Fin.add_def]
-
 /-- Summing a fixed local row-phase selector around the ring counts each
 chain row once, also for the second site of a two-site window. -/
 theorem sum_toEuclideanLin_translationInvariant_term_jointMixedRowWeight

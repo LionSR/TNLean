@@ -14,7 +14,7 @@ import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.SingleBlockLSymbolGauge
 Simultaneously blocking a normal MPO group family `F` and invariant normal state tensors `A`, `B`
 by any positive block length `L` preserves:
 
-* `GroupFamily.IsNormalRepresentation` (`isNormalRepresentation_block`,
+* `GroupFamily.IsNormalRepresentation` (`GroupFamily.IsNormalRepresentation.block`,
   `isNormalRepresentation_blockFin`),
 * periodic-vector invariance `FixesMPV` (`fixesMPV_blockOp_block`, `fixesMPV_blockFin`),
 * `FusionData` and `ActionData` with unchanged virtual boundary matrices, and
@@ -52,41 +52,6 @@ theorem mulTensor_blockOp {α : Type*} [Fintype α] {D₁ D₂ : ℕ}
   congr 1
   refine Finset.sum_congr rfl fun y _ ↦ ?_
   rw [MPOTensor.blockOp_apply_eq_evalWord, MPOTensor.blockOp_apply_eq_evalWord]
-
-private theorem isInjective_block_reindexPhysical {α β : Type*} {D : ℕ}
-    (e : α ≃ β) (A : MPTensor β (Fin D)) (m : ℕ) (hA : Kraus.IsInjective (Kraus.block A m)) :
-    Kraus.IsInjective (Kraus.block (Kraus.reindexPhysical e A) m) := by
-  unfold Kraus.IsInjective at hA ⊢
-  have hfn : Kraus.block (Kraus.reindexPhysical e A) m =
-      Kraus.block A m ∘ (Equiv.arrowCongr (Equiv.refl (Fin m)) e) := by
-    funext s
-    simp only [Function.comp_def, Kraus.block_apply, Kraus.evalWord_reindexPhysical, List.map_ofFn]
-    rfl
-  rw [hfn, (Equiv.arrowCongr (Equiv.refl (Fin m)) e).surjective.range_comp]
-  exact hA
-
-/-- Positive physical blocking preserves `GroupFamily.IsNormalRepresentation`. -/
-theorem isNormalRepresentation_block {G : Type} [Group G] {α : Type*} [Fintype α]
-    {F : GroupFamily G α} (hF : F.IsNormalRepresentation) {L : ℕ} (hL : 0 < L) :
-    (F.block L).IsNormalRepresentation where
-  isNormal g := by
-    obtain ⟨m, hm, hinj⟩ := (hF.isNormal g).block hL
-    refine ⟨m, hm, ?_⟩
-    rw [Kraus.isNBlkInjective_iff_isInjective_block] at hinj ⊢
-    dsimp only [GroupFamily.block]
-    rw [MPTensor.blockOp_eq_reindexPhysical_block]
-    exact isInjective_block_reindexPhysical _ _ m hinj
-  operator_mul g h N hN := by
-    classical
-    simp only [GroupFamily.block]
-    rw [mpo_blockOp, mpo_blockOp, mpo_blockOp]
-    change
-      (Matrix.reindexAlgEquiv ℂ ℂ (Kraus.blockConfigEquiv α N L).symm) (mpo (F.tensor g) (N * L)) *
-        (Matrix.reindexAlgEquiv ℂ ℂ (Kraus.blockConfigEquiv α N L).symm)
-          (mpo (F.tensor h) (N * L)) =
-        (Matrix.reindexAlgEquiv ℂ ℂ (Kraus.blockConfigEquiv α N L).symm)
-          (mpo (F.tensor (g * h)) (N * L))
-    rw [← map_mul, hF.operator_mul g h (N * L) (Nat.mul_pos hN hL)]
 
 /-- Positive physical blocking preserves `FixesMPV`. -/
 theorem fixesMPV_blockOp_block {α : Type*} [Fintype α] {D₁ D : ℕ}
@@ -163,13 +128,13 @@ theorem isNormalRepresentation_blockFin {G : Type} [Group G] {d : ℕ}
     {F : GroupFamily G (Fin d)} (hF : F.IsNormalRepresentation) {L : ℕ} (hL : 0 < L) :
     (groupFamilyBlockFin F L).IsNormalRepresentation where
   isNormal g := by
-    obtain ⟨m, hm, hinj⟩ := (isNormalRepresentation_block hF hL).isNormal g
+    obtain ⟨m, hm, hinj⟩ := (hF.block hL).isNormal g
     refine ⟨m, hm, ?_⟩
     rw [Kraus.isNBlkInjective_iff_isInjective_block] at hinj ⊢
     dsimp only [groupFamilyBlockFin, GroupFamily.block] at hinj ⊢
-    exact isInjective_block_reindexPhysical _ _ m hinj
+    exact hinj.block_reindexPhysical _
   operator_mul g h N hN := by
-    have hblk := (isNormalRepresentation_block hF hL).operator_mul g h N hN
+    have hblk := (hF.block hL).operator_mul g h N hN
     simp only [groupFamilyBlockFin, GroupFamily.block] at hblk ⊢
     rw [mpo_reindexPhysical_prodCongr, mpo_reindexPhysical_prodCongr, mpo_reindexPhysical_prodCongr]
     let eN := (Equiv.arrowCongr (Equiv.refl (Fin N)) (blockFinEquiv d L).symm).symm
@@ -185,7 +150,7 @@ theorem isNormal_tensorBlockFin {d D : ℕ} {A : MPSTensor d D}
   obtain ⟨m, hm, hinj⟩ := hA.block hL
   refine ⟨m, hm, ?_⟩
   rw [Kraus.isNBlkInjective_iff_isInjective_block] at hinj ⊢
-  exact isInjective_block_reindexPhysical _ _ m hinj
+  exact hinj.block_reindexPhysical _
 
 /-- `FixesMPV` transfers to `groupFamilyBlockFin` and `tensorBlockFin`. -/
 theorem fixesMPV_blockFin {G : Type} [Group G] {d D : ℕ}

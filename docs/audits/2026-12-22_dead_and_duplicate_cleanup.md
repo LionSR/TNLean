@@ -19,7 +19,7 @@
   references.
 - A second pass removed 102 more declarations, 91 further copies and 11 deprecated names, and
   381 option lines.
-- Net change in Lean sources: 1,147 files, +16,395/−18,346 lines, a reduction of 1,951.
+- Net change in Lean sources: 1,311 files, +17,691/−20,249 lines, a reduction of 2,558.
 
 ## Weakened hypotheses
 
@@ -177,6 +177,47 @@ Passages whose content was out of date were rewritten or removed:
   or `linter.mathlibStandardSet true`, which the package configuration already does. 57 overrides
   of heartbeats, recursion depth, synthesis depth, transparency or the line-length linter in 48
   files were no longer needed. Each file was compiled without them.
+
+## Third pass
+
+- **Copies.** 60 further declarations restated another one and are gone; nine shared statements
+  replace them. The lemmas on neighbours in a cycle are in `Algebra/CyclicSuccessor.lean`, and
+  the predicate that every query of a program satisfies a property, with its rules, is in
+  `MPS/AreaLaw/QueryProgram/ForallQueries.lean`.
+- **Cyclic invariance.** That the trace of a word product does not change when the word is rotated
+  was proved five times, for tensors, operator tensors and one example. It is now
+  `trace_evalWord_rotate` in `MPS/Tensor/Words/CyclicRotation.lean`, with the invariance of the
+  matrix product vector; the statements on operator tensors follow from it.
+- **Repeated markers.** 40 `**Scope restriction**` and `**Local fix**` paragraphs in 26 modules
+  repeated the marker of their module docstring. One marker per restriction and module remains.
+- **Placement.** `SquareLatticeConnectivity` moved from `PEPS/Approximation/Exact` to
+  `PEPS/Graph/Region`: it states facts on the square lattice only.
+- **Second names in QICLean.** Seven uses of a QICLean theorem under a second name now use the
+  name that QICLean keeps, so that its next release can be taken without changing them. Both
+  names exist in the pinned release.
+- **Notes.** Four paper-gap notes repeated a note of QICLean in full:
+  `gnvw12_support_algebra_star_closure`, `hastings05_cluster_part_trace_pairing`,
+  `hastings07_schmidt_tail_constant` and `polypeps_nonempty_parties`. They are now pointers to it,
+  and docstrings cite the published note.
+- **Import cycles between directories.** The import check kept a list of directories whose
+  subdirectories imported each other in a cycle. The list is gone, and a cycle is now an error in
+  every directory. 48 modules moved to the directory whose notions they use, among them the
+  homotopy of walks on the dual lattice to `PEPS/Graph/DualHomotopy`, the dual of a pre-bialgebra
+  to `MPS/Operator/PreBialgebraDual`, and actions of matrix product operators to
+  `MPS/Symmetry/MPOSymmetry/Action`. Some statements moved next to the notion they are about:
+  `hamiltonian_parentRingInteraction_eq_of_groundSpace_eq` to `ParentInteraction/Transport.lean`
+  and `exists_isOneRoundConversion_of_isPreparedInDepth` to `ShortChainPreparation.lean`.
+- **Bibliographies.** Entries of the blueprint and of the paper-gap notes that no text cites are
+  gone.
+- **Files deleted.** `blueprint/src/print.pdf` was a build product. `blueprint/
+  qiclean_split_residual.json` listed the cross-references left open by the extraction of QICLean,
+  and nothing read it. `docs/one_definition_per_notion.md` was a plan whose steps are done; its
+  outcome is part F4 of `docs/many_body_circuit_architecture.md`.
+- **Layer documents.** `docs/library_layers.md` carried module counts that no longer held and the
+  history of the reorganization. It now describes the present directories and lists the
+  declarations that still sit away from their layer. `docs/import_structure.md` was shortened in
+  the same way. Names of declarations and modules that no longer exist were corrected in the
+  glossary, the formalization notes and the contributor documents.
 
 ## Kept although unused
 

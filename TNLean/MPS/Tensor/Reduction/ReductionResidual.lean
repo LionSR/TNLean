@@ -7,6 +7,7 @@ import QICLean.Spectral.Eigenvalue.ShiftedZeroTraceNilpotent
 import QICLean.Algebra.Word.OrderedProduct
 import TNLean.MPS.Tensor.Reduction.ReductionResidualData
 import TNLean.MPS.Tensor.Words.TracePairing
+import TNLean.MPS.Tensor.Reduction.Reduction
 
 /-!
 # Residual words of a rectangular MPS reduction
@@ -569,19 +570,6 @@ private theorem exists_reductionResiduals_eq_list_of_mem_generatorSet
       funext k
       exact hletters k
 
-private theorem pow_mem_nonUnitalSubalgebra_of_pos_reductionResidual
-    {R M : Type*} [CommSemiring R] [Semiring M] [Module R M]
-    [IsScalarTower R M M] [SMulCommClass R M M]
-    (S : NonUnitalSubalgebra R M) {x : M} (hx : x ∈ S)
-    {N : ℕ} (hN : 0 < N) : x ^ N ∈ S := by
-  cases N with
-  | zero => omega
-  | succ N =>
-      clear hN
-      induction N with
-      | zero => simpa using hx
-      | succ N ih => simpa [pow_succ] using S.mul_mem ih hx
-
 namespace IsReduction
 
 variable {B : MPTensor α (Fin D_B)} {A : MPTensor α (Fin D_A)}
@@ -630,7 +618,7 @@ theorem isNilpotent_of_mem_reductionResidualAlgebra
   apply Matrix.isNilpotent_of_forall_trace_pow_eq_zero_of_one_lt
   intro N hN
   apply h.trace_eq_zero_of_mem_reductionResidualAlgebra hSame
-  exact pow_mem_nonUnitalSubalgebra_of_pos_reductionResidual
+  exact NonUnitalSubalgebra.pow_mem_of_pos
     (reductionResidualAlgebra B A V W) X.property (by omega)
 
 /-- Every mixed product of exactly the bond dimension `D_B` elements of the

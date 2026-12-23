@@ -6,6 +6,7 @@ Authors: TNLean contributors
 import QICLean.Circuit.Model.Unitary
 import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
 import Mathlib.Order.Interval.Finset.Fin
+import TNLean.Algebra.CyclicSuccessor
 
 /-!
 # A fixed depth-two circuit with dressed interval truncations
@@ -353,11 +354,7 @@ theorem cellSuccessor_Icc_single_entry {M : ℕ} [NeZero M] (a b : Fin M)
     have hN : 1 < M := by omega
     have hval : (1 : Fin M).val = 1 := by
       rw [Fin.val_one', Nat.mod_eq_of_lt hN]
-    have hne : (1 : Fin M) ≠ 0 := by
-      intro h
-      have h' := congrArg Fin.val h
-      rw [hval, Fin.val_zero] at h'
-      omega
+    have hne : (1 : Fin M) ≠ 0 := Fin.one_ne_zero_of_two_le hN
     have hpred : ((0 : Fin M) - 1).val = M - 1 := by
       rw [zero_sub, Fin.val_neg, ite_eq_right hne, hval]
     change (0 : Fin M) - 1 ∈ Finset.Icc 0 b ↔ (0 : Fin M) ≠ 0

@@ -7,7 +7,7 @@ import TNLean.MPS.CanonicalForm.BNTPresentation.Characterization
 import TNLean.MPS.MPDO.Coefficients.BNTMultiplicityNormalization
 import TNLean.MPS.MPDO.Vertical.VerticalCanonicalForm
 import TNLean.MPS.MPDO.Fusion.RFPPositiveFusionDecomposition
-import TNLean.MPS.MPDO.SectorMaps.VerticalBlockedOperatorRepresentations
+import TNLean.MPS.MPDO.Fusion.VerticalBlockedOperatorRepresentations
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 import QICLean.Algebra.Unitary.MatrixGramUnitary
 

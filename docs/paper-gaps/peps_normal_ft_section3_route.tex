@@ -2790,7 +2790,7 @@ equality through the two spanning windows leaves $C^i = \lambda A^i$; both
 window lengths fit inside $n$ exactly when $n \ge 2L + 1$, which is where
 the source's bound enters.
 
-The capstones combine the layers: the translationally invariant corollary
+The theorems combine the layers: the translationally invariant corollary
 at $n \ge 2L+1$ in single-gauge form, $B^i = \lambda Z^{-1} A^i Z$ with
 $\lambda^n = 1$
 (\leanid{TNLean.PEPS.fundamentalTheorem_normalMPS_translationInvariant_of_overlap},
@@ -2867,7 +2867,7 @@ The uniform-dimension closed-chain corollary at the source's bound
 (\leanid{TNLean.PEPS.fundamentalTheorem_normalMPSChain_of_overlap} with
 \leanid{MPSChainTensor.GaugeEquiv}, blueprint
 \path{cor:fundamentalTheorem_normalMPSChain_of_overlap}) specializes the
-varying-dimension capstone
+varying-dimension theorem
 \leanid{TNLean.PEPS.fundamentalTheorem_varyingNormalMPSChain_of_overlap} below
 to uniform $d$ and $D$, and the
 $2L+1$ strengthening for two-dimensional tensor networks (the corollary at
@@ -2898,7 +2898,7 @@ second tensor, adjoining corner regions recovers the unique cross-tensor
 virtual operation and algebra isomorphism, bond-dimension equality eliminates
 all non-boundary multiplicities, and the back-half assembly establishes
 existence, scalar normalization $\lambda^{nm}=1$, and gauge uniqueness up to
-scalars for all positive window lengths $L,K>0$.\footnote{Formal capstone:
+scalars for all positive window lengths $L,K>0$.\footnote{Formal theorem:
     \leanid{TNLean.PEPS.fundamentalTheorem_normalTorusArcWindowPEPS}
     (see \path{docs/paper-gaps/peps_normal_ft_2d_overlap.tex}, status
     \path{resolved}).}
@@ -2920,7 +2920,7 @@ convention ($D_f>0$, recorded in
           PEPS tensor maps for $R_1\cup R_2$ under positive bond dimensions
           alone.
     \item \path{thm:peps_normalEdgeBlockingToInjectiveChain}
-          (\path{TNLean/PEPS/FundamentalTheorem/Normal/SquareBlockingRoute.lean}):
+          (\path{TNLean/PEPS/FundamentalTheorem/Torus/SquareBlockingRoute.lean}):
           \leanid{TNLean.PEPS.normalTorusEdgeBlockingHypotheses} transports the
           seam-anchored $(n-5,m-5)$ reference frames to every edge of the
           periodic $n\times m$ torus ($n,m\ge 7$), deriving $d>0$
@@ -2931,7 +2931,7 @@ convention ($D_f>0$, recorded in
           chains, coarse state equality, and the insertion-algebra isomorphism
           on the distinguished coarse bond.
     \item \path{thm:peps_tiNormalGaugeAbsorption}
-          (\path{TNLean/PEPS/FundamentalTheorem/Normal/SquareBlockingRoute.lean}):
+          (\path{TNLean/PEPS/FundamentalTheorem/Torus/SquareBlockingRoute.lean}):
           \leanid{TNLean.PEPS.torusEdgeGaugeOfHV} constructs the
           translation-covariant per-edge gauge family from one horizontal matrix
           $X$ and one vertical matrix $Y$ so that the wraparound seam endpoint
@@ -2944,7 +2944,7 @@ convention ($D_f>0$, recorded in
           four-leg local relation with $\lambda^{nm}=1$, and uniqueness of
           $(X,Y)$ up to multiplicative scalars.
     \item \path{thm:fundamentalTheorem_normalSquarePEPS}
-          (\path{TNLean/PEPS/FundamentalTheorem/Normal/SquareBlockingRoute.lean}):
+          (\path{TNLean/PEPS/FundamentalTheorem/Torus/SquareBlockingRoute.lean}):
           \leanid{TNLean.PEPS.fundamentalTheorem_normalSquarePEPS},
           \leanid{TNLean.PEPS.fundamentalTheorem_normalSquarePEPS_fourLeg}, and
           \leanid{TNLean.PEPS.fundamentalTheorem_normalSquarePEPS_unique}
@@ -3004,7 +3004,7 @@ unconditionally:
           (\leanid{Matrix.isScalar_of_commute_span_eq_top}), stripping single
           sites to $B_k^i = \mu_k Z_k A_k^i Z_{k+1}^{-1}$, proving
           $\prod_k \mu_k = 1$, and absorbing all $\mu_k$ proves the
-          varying-dimension capstone
+          varying-dimension theorem
           \leanid{TNLean.PEPS.fundamentalTheorem_varyingNormalMPSChain_of_overlap},
           together with its uniform-dimension specialization
           \leanid{TNLean.PEPS.fundamentalTheorem_normalMPSChain_of_overlap}.

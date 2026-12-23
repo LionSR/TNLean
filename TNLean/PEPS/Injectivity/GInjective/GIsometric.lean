@@ -65,10 +65,10 @@ two square-lattice tensors along one regular virtual bond. The more general
 `IsGIsometric.linkContraction_basis` allows unitary actions on the remaining legs. The Gram
 identity for an arbitrary connected untwisted regular-bond region, including its internal
 cycles and normalization factor, is proved in
-`TNLean.PEPS.Injectivity.Boundary.RegularTwistedRegionEntropy`. The physical entropy of an untwisted
+`TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionEntropy`. The physical entropy of an untwisted
 finite cut with both sides connected is proved in
-`TNLean.PEPS.Injectivity.Boundary.RegularTwistedRegionEntropy`.
-`TNLean.PEPS.Injectivity.Boundary.RegularTwistedRegionEntropy` derives the block's `G`-isometry from
+`TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionEntropy`.
+`TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionEntropy` derives the block's `G`-isometry from
 this Gram identity and the translation invariance of the actual contraction. The actual open tensor
 and the contraction of canonical averaging-projector sites are related in both directions by
 physical product maps in `TNLean.PEPS.Injectivity.Regular.RegularProjectorTwistedRegion`.
@@ -81,7 +81,7 @@ coordinates, and `TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionProjectorC
 the canonical tensor in these coordinates: its boundary factor is the regular
 projector, its internal reference and normalized vertex coordinates are uniform,
 and its residual cycle coordinates are fixed to the identity.
-`TNLean.PEPS.Injectivity.Boundary.RegularTwistedRegionEntropy` uses one row of this coordinate
+`TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionEntropy` uses one row of this coordinate
 formula to prove that an actual connected regular block is `G`-injective from local
 `G`-injectivity alone, allowing internal cycles and empty boundaries.
 For inserted bond operators, `TNLean.PEPS.Injectivity.Regular.RegularProjectorTwistedRegion`
@@ -190,7 +190,7 @@ weighted trace contraction in `TNLean.PEPS.Injectivity.TorusSector.TorusProjecto
 the actual vectors to independent simultaneous-conjugacy operator sums. Parent-Hamiltonian
 identification remains a separate step. The projected mixed Gram operators of actual complementary
 twists are computed in `TNLean.PEPS.Tensor.GraphState.RegularTwistedRegionGram`;
-`TNLean.PEPS.Injectivity.Boundary.RegularTwistedRegionEntropy` proves a common reduced density for
+`TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionEntropy` proves a common reduced density for
 their nonzero superpositions. `TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy` derives the same
 density and entropy for actual torus closure superpositions on strictly interior rectangles, from
 local isometry and coordinate bounds alone. Through the complementary disentangling above,

@@ -197,7 +197,7 @@ zipper family after a derived common positive physical blocking, with the
 original exact virtual maps and multiplicities unchanged. A simultaneous
 one-letter inverse at the unblocked alphabet is not imposed.\footnote{
     \leanid{MPOTensor.IsBoundaryClosed.exists_completeZipperFusionFamily}, in
-    \doclink{TNLean/MPS/MPDO/MPOAction/BoundaryZipperBlocked}.}
+    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/Action/BoundaryZipperBlocked}.}
 Star closure is not a standing hypothesis of the source's Sections 2--3.
 
 \paragraph{Multiplicity L matrices and the coupled pentagon.}
@@ -229,7 +229,7 @@ Triangular physical padding and a common positive blocking leave the
 original virtual maps, and hence their coefficients, unchanged.\footnote{
     \leanid{MPOTensor.actionLMatrix_mixed_pentagon} and
     \leanid{MPOTensor.IsBoundaryCompatible.exists_exact_mixed_pentagon}, in
-    \doclink{TNLean/MPS/MPDO/MPOAction/MixedPentagon}.}
+    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/Action/MixedPentagon}.}
 The fusion coefficient uses left analysis followed by right synthesis,
 so it is the inverse printed F-matrix of the complete-zipper convention.
 The coupled F factor has row $(d,\eta,\chi)$ and column $(f,\mu,\nu)$,
@@ -253,7 +253,7 @@ source's joint gauge transformation.\footnote{
     \leanid{MPSTensor.IsBiorthogonalDecomposition.exists_multiplicityGauge_eq_of_isInjective},
     and
     \leanid{MPOTensor.exists_actionLMatrix_fusionFMatrix_regauge_of_isInjective}, in
-    \doclink{TNLean/MPS/MPDO/MPOAction/BoundaryActionLMatrixGauge}.}
+    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/Action/BoundaryActionLMatrixGauge}.}
 
 \paragraph{First-order invariance of the L-symbols along a path.}
 Along a path with the operator blocks, the exact fusion maps, and the bond
@@ -274,7 +274,7 @@ differentiability of the new L-symbols, asserted at line 1440, is
 derived.\footnote{
     \leanid{MPOTensor.hasDerivAt_actionLMatrix} and
     \leanid{MPOTensor.hasDerivAt_actionLMatrix_gaugeCurve}, in
-    \doclink{TNLean/MPS/MPDO/MPOAction/BoundaryActionLMatrixPath}.}
+    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/Action/BoundaryActionLMatrixPath}.}
 
 \emph{Gap in the source's proof.} The source concludes at line 1551 that
 ``the $L'$-symbol is in the same class as the $L$-symbol since they are
@@ -301,7 +301,7 @@ assumed.\footnote{
     \leanid{Matrix.exists_eq_sum_smul_of_hasDerivAt}, in
     \path{QICLean/Analysis/Calculus/MatrixFrameDeriv.lean}, and
     \leanid{MPOTensor.exists_actionLMatrix_regauge_of_hasDerivAt}, in
-    \doclink{TNLean/MPS/MPDO/MPOAction/BoundaryActionLMatrixPath}.}
+    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/Action/BoundaryActionLMatrixPath}.}
 Not formalized are the source's extensions to action tensors that are only
 continuous and to a bond dimension growing along the path (line 1551), the
 step from a gapped path of parent Hamiltonians to a continuous path of
@@ -315,9 +315,9 @@ existence theorem. These extra assumptions belong only to this explicit
 ODE construction; the connected-open-set theorem above does not require
 them.\footnote{
     \leanid{MPOTensor.actionLMatrix_gaugeEquiv_of_continuous}, in
-    \doclink{TNLean/MPS/MPDO/MPOAction/BoundaryActionLMatrixPath}, and
+    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/Action/BoundaryActionLMatrixPath}, and
     \leanid{MPOTensor.exists_actionLMatrix_gaugeEquiv_of_contDiff}, in
-    \doclink{TNLean/MPS/MPDO/MPOAction/BoundaryActionLMatrixPath}.}
+    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/Action/BoundaryActionLMatrixPath}.}
 
 \paragraph{The single-block obstruction for exact maps.}
 For a single injective state block acted on without multiplicity, the L
@@ -331,14 +331,14 @@ hypotheses are those of the coupled pentagon.\footnote{
     \leanid{MPOTensor.sum_fusionMultiplicity_eq_one_of_singleBlock},
     \leanid{MPOTensor.fusionFMatrix_eq_singleBlockLambda}, and
     \leanid{MPOTensor.exists_fusionFMatrix_eq_one_of_singleBlock}, in
-    \doclink{TNLean/MPS/MPDO/MPOAction/BoundarySingleBlockObstruction}.}
+    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/Action/BoundarySingleBlockObstruction}.}
 For group fusion and action multiplicities, every multiplicity space has
 one element; the scalar L and F entries form a permutation two-cochain
 whose second differential equals the constant scalar three-cochain, and a
 block fixed by the whole group makes that cochain a coboundary.\footnote{
     \leanid{MPOTensor.exists_d₂₃_eq_constCochain_of_group} and
     \leanid{MPOTensor.isMulCoboundary₃_of_group_of_forall_smul_eq}, in
-    \doclink{TNLean/MPS/MPDO/MPOAction/BoundaryGroupSpecialization}.}
+    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/Action/BoundaryGroupSpecialization}.}
 This scalar cochain is built from the exact maps; its verbatim
 identification with the boundary-dressed associator and permuted-block
 $L$-symbols of the periodic group reductions is established by the exact
@@ -1250,7 +1250,7 @@ dimension-preserving non-empty transitions, proportional-to-adjoint action
 maps, and unit-channel fusion-cap alignment, multi-block slice-adjoint gauge
 data are derived constructively from unitary $L$-matrix gauge equivalence and
 combined with multi-block fixed-bond differentiable necessity into a scoped
-block-injective phase-classification capstone; see
+block-injective phase-classification theorem; see
 \path{docs/paper-gaps/glm23_block_injective_mixed_path.tex}.\footnote{
     \leanid{MPSTensor.MPOSymmetry.jointPolar_mixedPath_action_fusion_groundSpace_and_uniform_gap},
     in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedPathGap};

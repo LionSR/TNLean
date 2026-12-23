@@ -49,16 +49,6 @@ namespace MPSTensor.MPOSymmetry
 namespace JointMixedFusionData
 variable {r s d₀ d₁ : ℕ} {D₀ D₁ : Fin s → ℕ} (D : JointMixedFusionData r s d₀ d₁ D₀ D₁)
 
-private theorem pos_of_wordTupleSpanTop_one {d : ℕ} {D' : Fin s → ℕ}
-    {A : ∀ x : Fin s, MPSTensor d (D' x)} (hSpan : MPSTensor.WordTupleSpanTop A 1)
-    (x : Fin s) (hDx : 0 < D' x) : 0 < d := by
-  by_contra hd; have hd0 : d = 0 := Nat.eq_zero_of_not_pos hd; subst hd0
-  have htop := (MPSTensor.wordTupleSpanTop_one_iff A).mp hSpan
-  rw [Set.range_eq_empty _, Submodule.span_empty] at htop
-  have hmem : Pi.single x (1 : Matrix (Fin (D' x)) (Fin (D' x)) ℂ) = 0 :=
-    (Submodule.mem_bot ℂ).mp (htop.symm ▸ Submodule.mem_top)
-  simpa using congrFun (congrFun (congrFun hmem x) ⟨0, hDx⟩) ⟨0, hDx⟩
-
 private theorem isNormal_of_wordTupleSpanTop_one {d : ℕ} {D' : Fin s → ℕ}
     {A : ∀ x : Fin s, MPSTensor d (D' x)} (hSpan : MPSTensor.WordTupleSpanTop A 1) (x : Fin s) :
     Kraus.IsNormal (A x) := by

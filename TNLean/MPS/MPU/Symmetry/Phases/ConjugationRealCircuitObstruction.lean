@@ -9,6 +9,7 @@ import QICLean.Algebra.Unitary.SymplecticOrthogonalFour
 import TNLean.MPS.MPU.Symmetry.Phases.PointwiseStandardFormPath
 import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
 import TNLean.MPS.Operator.Product.OperatorProduct
+import QICLean.Algebra.Matrix.MatrixReindex
 
 /-!
 # Conjugation obstructions: multiplicative extensions, real three-layer circuits, and examples
@@ -40,28 +41,8 @@ namespace MPOTensor
 
 /-! ### Auxiliary lemmas on layers, `czGate`, and tensor composition -/
 
-private theorem czGate_props :
-    czGate.IsUnitaryBetween ∧ czGate.map (starRingEnd ℂ) = czGate ∧ czGate.det = -1 := by
-  refine ⟨(isUnitaryBetween_iff_mem_unitaryGroup _).mpr <| mem_unitaryGroup_iff'.mpr <| by
-      rw [star_eq_conjTranspose, czGate, diagonal_conjTranspose, diagonal_mul_diagonal,
-        ← diagonal_one]; congr; funext p; split_ifs with h <;> simp [h],
-    by ext p q; simp only [map_apply, czGate, diagonal_apply]; split_ifs <;> simp,
-    by rw [czGate, det_diagonal, Fintype.prod_prod_type, Fin.prod_univ_two, Fin.prod_univ_two]
-       norm_num⟩
-
 private theorem map_star_one_mat {ι : Type*} [DecidableEq ι] :
     (1 : Matrix ι ι ℂ).map (starRingEnd ℂ) = 1 := Matrix.map_one _ (map_zero _) (map_one _)
-private theorem map_star_swapMatrix {d : ℕ} :
-    (Matrix.swapMatrix d).map (starRingEnd ℂ) = Matrix.swapMatrix d := by
-  ext ⟨_, _⟩ ⟨_, _⟩; simp only [Matrix.map_apply, Matrix.swapMatrix_apply]; split_ifs <;> simp
-private theorem isUnitaryBetween_one_mat {ι : Type*} [Fintype ι] [DecidableEq ι] :
-    (1 : Matrix ι ι ℂ).IsUnitaryBetween := (isUnitaryBetween_iff_mem_unitaryGroup _).mpr (one_mem _)
-private theorem reindex_mul_eq {ι κ : Type*} [Fintype ι] [Fintype κ] (e : ι ≃ κ)
-    (A B : Matrix ι ι ℂ) :
-    Matrix.reindex e e (A * B) = Matrix.reindex e e A * Matrix.reindex e e B := by
-  simp only [Matrix.reindex_apply, Matrix.submatrix_mul_equiv]
-private theorem reindexPhysical_refl {α : Type*} {D : ℕ} (W : MPTensor (α × α) (Fin D)) :
-    reindexPhysical (Equiv.refl α) W = W := by funext ⟨_, _⟩; rfl
 
 private theorem twoSiteUnshiftedLayer_one {d N : ℕ} :
     twoSiteUnshiftedLayer (N := N) (1 : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) = 1 := by
@@ -168,9 +149,9 @@ theorem mpo_firstQubitRightShift_conj_onSiteCZ (N : ℕ) (hN : 0 < N) :
     ⟨fun σ x ↦ ((σ (x + 1)).1, (σ x).2), fun τ x ↦ ((τ (x - 1)).1, (τ x).2),
       fun _ ↦ by funext x; simp, fun _ ↦ by funext x; simp⟩
   apply (Matrix.reindex e e).injective
-  rw [reindex_mul_eq, reindex_mul_eq,
-    mpo_standardFormTensorOfGates czGate 1 czGate_props.1 isUnitaryBetween_one_mat N,
-    mpo_standardFormTensorOfGates 1 czGate isUnitaryBetween_one_mat czGate_props.1 N,
+  rw [Matrix.reindex_mul, Matrix.reindex_mul,
+    mpo_standardFormTensorOfGates czGate 1 czGate_props.1 Matrix.isUnitaryBetween_one N,
+    mpo_standardFormTensorOfGates 1 czGate Matrix.isUnitaryBetween_one czGate_props.1 N,
     twoSiteShiftedLayer_one, Matrix.one_mul, twoSiteUnshiftedLayer_one, Matrix.mul_one]
   have hP (i j : Fin N → Fin 2 × Fin 2) :
       Matrix.reindex e e (Equiv.Perm.permMatrix ℂ (firstQubitShiftPerm N)) i j =
@@ -227,12 +208,12 @@ Source context: `docs/paper-gaps/mpu_symmetry_path_criterion_blocking.tex`, "The
 theorem multiplicative_realMPU_invariant_eq_onSiteCZ_interSiteCZ {G : Type*} [CommMonoid G]
     (χ : RealPairedQubitMPUHom G) :
     χ.toFun (standardFormTensorOfGates czGate 1)
-        (isMPU_standardFormTensorOfGates czGate 1 czGate_props.1 isUnitaryBetween_one_mat)
-        (isInv_realStandardForm czGate_props.1 isUnitaryBetween_one_mat
+        (isMPU_standardFormTensorOfGates czGate 1 czGate_props.1 Matrix.isUnitaryBetween_one)
+        (isInv_realStandardForm czGate_props.1 Matrix.isUnitaryBetween_one
           czGate_props.2.1 map_star_one_mat) =
       χ.toFun (standardFormTensorOfGates 1 czGate)
-        (isMPU_standardFormTensorOfGates 1 czGate isUnitaryBetween_one_mat czGate_props.1)
-        (isInv_realStandardForm isUnitaryBetween_one_mat czGate_props.1
+        (isMPU_standardFormTensorOfGates 1 czGate Matrix.isUnitaryBetween_one czGate_props.1)
+        (isInv_realStandardForm Matrix.isUnitaryBetween_one czGate_props.1
           map_star_one_mat czGate_props.2.1) := by
   set S := firstQubitRightShiftTensor; have hS := isMPU_firstQubitRightShiftTensor
   have hiS := isInvariantUnderSymmetry_conjugation_firstQubitRightShiftTensor
@@ -244,11 +225,11 @@ theorem multiplicative_realMPU_invariant_eq_onSiteCZ_interSiteCZ {G : Type*} [Co
     rw [mpo_physicalAdjointTensor_eq_conjTranspose]; ext σ τ
     simpa [Matrix.conjTranspose_apply] using congrArg (starRingEnd ℂ)
       (congrFun (congrFun (show (mpo S N).map (starRingEnd ℂ) = mpo S N from hiS hN) τ) σ)
-  have hon := isMPU_standardFormTensorOfGates czGate 1 czGate_props.1 isUnitaryBetween_one_mat
-  have hion := isInv_realStandardForm czGate_props.1 isUnitaryBetween_one_mat czGate_props.2.1
+  have hon := isMPU_standardFormTensorOfGates czGate 1 czGate_props.1 Matrix.isUnitaryBetween_one
+  have hion := isInv_realStandardForm czGate_props.1 Matrix.isUnitaryBetween_one czGate_props.2.1
     map_star_one_mat
-  have hin := isMPU_standardFormTensorOfGates 1 czGate isUnitaryBetween_one_mat czGate_props.1
-  have hiin := isInv_realStandardForm isUnitaryBetween_one_mat czGate_props.1 map_star_one_mat
+  have hin := isMPU_standardFormTensorOfGates 1 czGate Matrix.isUnitaryBetween_one czGate_props.1
+  have hiin := isInv_realStandardForm Matrix.isUnitaryBetween_one czGate_props.1 map_star_one_mat
     czGate_props.2.1
   have h1 := χ.map_eq_of_mpo_eq (IsMPU.mulTensor (IsMPU.mulTensor hS hS') hon)
     (isInv_mulTensor (isInv_mulTensor hiS hiS') hion) hon hion fun N hN ↦ by
@@ -280,8 +261,8 @@ theorem not_exists_multiplicative_realMPU_extension_detU_or_detV :
             (isInv_realStandardForm hu hv hur hvr) : ℂ) = v.det)) := by
   rintro ⟨χ, h | h⟩ <;>
   · have hEq := congrArg Units.val (multiplicative_realMPU_invariant_eq_onSiteCZ_interSiteCZ χ)
-    rw [h czGate 1 czGate_props.1 isUnitaryBetween_one_mat czGate_props.2.1 map_star_one_mat,
-      h 1 czGate isUnitaryBetween_one_mat czGate_props.1 map_star_one_mat czGate_props.2.1,
+    rw [h czGate 1 czGate_props.1 Matrix.isUnitaryBetween_one czGate_props.2.1 map_star_one_mat,
+      h 1 czGate Matrix.isUnitaryBetween_one czGate_props.1 map_star_one_mat czGate_props.2.1,
       czGate_props.2.2, Matrix.det_one] at hEq; norm_num at hEq
 
 /-! ### Section 2: Real three-layer `on-site · inter-site · on-site` circuit obstruction -/
@@ -339,7 +320,7 @@ theorem mpo_threeLayerCircuitTensor (U₁ V U₂ : Matrix (Fin 2 × Fin 2) (Fin 
       twoSiteUnshiftedLayer (N := N) U₂ * twoSiteShiftedLayer (N := N) V *
         twoSiteUnshiftedLayer (N := N) U₁ := by
   let e := (twoSitePairConfigEquiv (Fin 2) N).symm
-  rw [threeLayerCircuitTensor, mpo_ketLeftMul, reindex_mul_eq e,
+  rw [threeLayerCircuitTensor, mpo_ketLeftMul, Matrix.reindex_mul e,
     show Matrix.reindex e e (Matrix.piKronecker fun _ : Fin N ↦
         Matrix.reindex (finTwoArrowEquiv (Fin 2)).symm (finTwoArrowEquiv (Fin 2)).symm U₂) =
       twoSiteUnshiftedLayer (N := N) U₂ by
@@ -427,7 +408,7 @@ theorem not_exists_real_threeLayer_circuit_path_id_cz
     Matrix.det_eq_one_or_neg_one_of_map_star_eq ((isUnitaryBetween_iff_mem_unitaryGroup _).mp hu) hr
   have hdet0 : (V 0).det = 1 := by
     simpa using (det_eq_of_real_twoSite_mpo_eq ((hU₁u 0).mul _ _ (hU₂u 0)) (hVu 0)
-      isUnitaryBetween_one_mat isUnitaryBetween_one_mat
+      Matrix.isUnitaryBetween_one Matrix.isUnitaryBetween_one
       (by rw [Matrix.map_mul, hU₁r 0, hU₂r 0]) (hVr 0) map_star_one_mat map_star_one_mat
       fun N _ ↦ by
         have h := congrArg (fun M ↦ twoSiteUnshiftedLayer (N := N) (U₂ 0)ᴴ * M *
@@ -478,7 +459,7 @@ theorem not_exists_real_singleSpin_threeLayer_path_id_cz
   not_exists_real_threeLayer_circuit_path_id_cz hVc hU₁u hVu
     (fun p ↦ (hAu p).kronecker _ _ (hBu p)) hU₁r hVr
     (fun p ↦ by rw [Matrix.map_star_kronecker, hAr p, hBr p])
-    ((hAu 1).conjTranspose _) ((hBu 1).conjTranspose _) isUnitaryBetween_one_mat
+    ((hAu 1).conjTranspose _) ((hBu 1).conjTranspose _) Matrix.isUnitaryBetween_one
     (hArH (hAr 1)) (hArH (hBr 1)) map_star_one_mat (fun _ _ h ↦ by simp [h])
     (by rw [Matrix.conjTranspose_kronecker, Matrix.mul_one]) h0 h1
 
@@ -559,7 +540,7 @@ private theorem sympRegroupR_props {ℓ r : ℕ} (hℓ : Even ℓ) (hr : Even r)
         Matrix.reindex e e ((1 : Matrix (Fin (ℓ / 2) × Fin (r / 2)) _ ℂ) ⊗ₖ M₂) := by
     rw [sympRegroupR]; change Matrix.reindex e e
       (((1 : Matrix _ _ ℂ) ⊗ₖ Matrix.symplecticOrthogonalR).map (starRingEnd ℂ)) = _
-    rw [Matrix.map_star_kronecker, map_star_one_mat, hM, ← reindex_mul_eq,
+    rw [Matrix.map_star_kronecker, map_star_one_mat, hM, ← Matrix.reindex_mul,
       ← Matrix.mul_kronecker_mul, one_mul]
   have hYY : Matrix.reindex e e ((1 : Matrix (Fin (ℓ / 2) × Fin (r / 2)) _ ℂ) ⊗ₖ
         (Matrix.symplecticY ⊗ₖ Matrix.symplecticY)) =
@@ -818,15 +799,15 @@ theorem swapStandardForm_strictlyEquivalentUnderSymmetryPointwiseStandardForm_if
         (conjugationSymmetry (Fin 2 → Fin d)) W₁ W₂ ↔ d % 4 ≠ 2 := by
   rcases Nat.even_or_odd d with heven | hodd
   · rw [strictlyEquivalentUnderSymmetryPointwiseStandardForm_conjugation_iff_of_even heven heven
-      hcf₁ hcf₂ S₁ S₂ (Or.inl ⟨map_star_swapMatrix, map_star_one_mat⟩)
-      (Or.inl ⟨map_star_one_mat, map_star_swapMatrix⟩) (Equiv.refl _)]
+      hcf₁ hcf₂ S₁ S₂ (Or.inl ⟨(map_star_swapMatrix _), map_star_one_mat⟩)
+      (Or.inl ⟨map_star_one_mat, (map_star_swapMatrix _)⟩) (Equiv.refl _)]
     have hcases : d % 4 = 0 ∨ d % 4 = 2 := by obtain ⟨k, rfl⟩ := heven; omega
     refine ⟨fun ⟨_, hdu, _⟩ h2 ↦ ?_, fun hne ↦ ?_⟩
     · change (Matrix.swapMatrix d).det = (1 : Matrix (Fin d × Fin d) _ ℂ).det at hdu
       rw [det_swapMatrix_of_mod_four.2 h2, Matrix.det_one] at hdu; norm_num at hdu
     · have hdet := det_swapMatrix_of_mod_four.1 (hcases.resolve_right hne)
-      refine ⟨Or.inl ⟨⟨map_star_swapMatrix, map_star_one_mat⟩,
-        ⟨map_star_one_mat, map_star_swapMatrix⟩⟩, by
+      refine ⟨Or.inl ⟨⟨(map_star_swapMatrix _), map_star_one_mat⟩,
+        ⟨map_star_one_mat, (map_star_swapMatrix _)⟩⟩, by
           change (Matrix.swapMatrix d).det = (1 : Matrix (Fin d × Fin d) _ ℂ).det
           rw [hdet, Matrix.det_one], ?_⟩
       rw [show ((1 : Matrix (Fin d × Fin d) _ ℂ).submatrix id ((Equiv.refl _).symm.trans
@@ -845,8 +826,8 @@ theorem swapStandardForm_strictlyEquivalentUnderSymmetryPointwiseStandardForm_if
       rw [S.mpo_eq_of_same_gates (standardFormTensorOfGatesData u v S.u_unitary S.v_unitary) N hN]
       exact (isInv_realStandardForm S.u_unitary S.v_unitary hur hvr (N := N) hN).symm
     obtain ⟨u, v, hu, hv, hu', hv', hur, hvr, hT₁, hT₂⟩ :=
-      exists_real_gate_path_of_det_mul_eq (hconj S₁ map_star_swapMatrix map_star_one_mat)
-        (hconj S₂ map_star_one_mat map_star_swapMatrix) S₁ S₂ (Or.inl hodd) (by simp)
+      exists_real_gate_path_of_det_mul_eq (hconj S₁ (map_star_swapMatrix _) map_star_one_mat)
+        (hconj S₂ map_star_one_mat (map_star_swapMatrix _)) S₁ S₂ (Or.inl hodd) (by simp)
     exact ⟨u, v, hu, hv, hu', hv', hT₁, hT₂, fun p ↦
       isInv_realStandardForm (hu' p) (hv' p) (hur p) (hvr p)⟩
 
@@ -869,14 +850,14 @@ theorem not_exists_conjugation_swapPointwiseStandardForm_path_u1_u2
   let S : Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ := Matrix.reindex
     (finTwoArrowEquiv (Fin d)).symm (finTwoArrowEquiv (Fin d)).symm (Matrix.swapMatrix d)
   have hSr : S.map (starRingEnd ℂ) = S := by
-    ext i j; exact congrFun (congrFun map_star_swapMatrix (finTwoArrowEquiv (Fin d) i)) _
+    ext i j; exact congrFun (congrFun (map_star_swapMatrix _) (finTwoArrowEquiv (Fin d) i)) _
   exact not_exists_conjugation_pointwiseStandardForm_path_of_ne_det ⟨d / 2, by omega⟩
     ⟨d / 2, by omega⟩ (standardFormTensorOfGatesData (Matrix.swapMatrix d) 1
-      (Matrix.swapMatrix_isUnitaryBetween d) isUnitaryBetween_one_mat)
-    (standardFormTensorOfGatesData 1 (Matrix.swapMatrix d) isUnitaryBetween_one_mat
+      (Matrix.swapMatrix_isUnitaryBetween d) Matrix.isUnitaryBetween_one)
+    (standardFormTensorOfGatesData 1 (Matrix.swapMatrix d) Matrix.isUnitaryBetween_one
       (Matrix.swapMatrix_isUnitaryBetween d))
-    (Or.inl ⟨map_star_swapMatrix, map_star_one_mat⟩)
-    (Or.inl ⟨map_star_one_mat, map_star_swapMatrix⟩) (Equiv.refl _) (Or.inl <| by
+    (Or.inl ⟨(map_star_swapMatrix _), map_star_one_mat⟩)
+    (Or.inl ⟨map_star_one_mat, (map_star_swapMatrix _)⟩) (Equiv.refl _) (Or.inl <| by
       change (Matrix.swapMatrix d).det ≠ (1 : Matrix (Fin d × Fin d) _ ℂ).det
       rw [det_swapMatrix_of_mod_four.2 hd, Matrix.det_one]; norm_num)
     (by unfold ketLeftMul; fun_prop)
@@ -889,7 +870,7 @@ theorem not_exists_conjugation_swapPointwiseStandardForm_path_u1_u2
     (fun N hN ↦ by
       have : NeZero N := ⟨hN.ne'⟩; rw [mpo_ketLeftMul, hγ₀ N hN, Matrix.mul_one]
       have hsf := mpo_standardFormTensorOfGates (Matrix.swapMatrix d) 1
-        (Matrix.swapMatrix_isUnitaryBetween d) isUnitaryBetween_one_mat N
+        (Matrix.swapMatrix_isUnitaryBetween d) Matrix.isUnitaryBetween_one N
       rw [twoSiteShiftedLayer_one, Matrix.one_mul] at hsf
       apply (Matrix.reindex (twoSitePairConfigEquiv (Fin d) N).symm _).injective
       rw [hsf]; ext i j

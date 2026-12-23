@@ -65,12 +65,9 @@ The bond-dimension theorem accepts all positive window lengths at the source's m
 torus sizes. The complete derivation is recorded in
 `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`.
 
-**Local fix (nonzero virtual spaces):** the source treats the virtual bond spaces as nonzero
-(arXiv:1804.04964, lines 582 and 1037 of `Papers/1804.04964/paper_normal.tex`) without listing
-this among the hypotheses of its corollaries. The bond-dimension theorem takes the tensor
-hypothesis `IsNormalTorusArcWindowPEPS`, whose field `bondDim_pos` carries it; the private
-horizontal step receives the positivity from that theorem. Documented in
-`docs/paper-gaps/peps_injective_ft_section3_route.tex`.
+The tensor hypothesis `IsNormalTorusArcWindowPEPS` contains the positivity of the bond
+dimensions in its field `bondDim_pos`; the private horizontal step receives it from the
+bond-dimension theorem.
 
 Source: arXiv:1804.04964, lines 582--586 and 2368--2444 of
 `Papers/1804.04964/paper_normal.tex`.

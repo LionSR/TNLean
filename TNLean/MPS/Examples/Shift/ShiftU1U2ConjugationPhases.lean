@@ -283,12 +283,6 @@ namespace MPOTensor
 
 /-! ### Case I and real standard-form gates of `U1Tilde` and `U2Tilde` -/
 
-private theorem map_star_swapMatrix (d : ℕ) :
-    (Matrix.swapMatrix d).map (starRingEnd ℂ) = Matrix.swapMatrix d := by
-  ext ⟨a, b⟩ ⟨c, e⟩
-  simp only [Matrix.map_apply, Matrix.swapMatrix_apply]
-  split_ifs <;> simp
-
 private theorem map_star_one_pair (d : ℕ) :
     (1 : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ).map (starRingEnd ℂ) = 1 := by
   ext i j

@@ -239,7 +239,6 @@ mathematical obstruction.
 
 ### Same assembled MPVs determine gauge phases, not exact block MPVs
 
-- Location: `TNLean/MPS/FundamentalTheorem/Full/BlocksMatch.lean`
 - Statement refuted: assembled `SameMPV₂` forces exact per-block `SameMPV₂`.
 - Witness: replace one block by `zeta * (X * A * X^-1)` with `|zeta| = 1` and
   `zeta != 1`, and compensate the assembly weight by `muB = muA / zeta`.
@@ -296,7 +295,6 @@ mathematical obstruction.
 
 ### Irreducible channels need not be primitive
 
-- Location: `QICLean/Kraus/PrimitiveFixedPoint/Assembly.lean`
 - Statement refuted: irreducibility of a channel implies primitivity.
 - Witness: an irreducible channel can have period greater than `1`; primitivity
   is a stronger peripheral-spectrum condition.

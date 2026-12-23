@@ -10,7 +10,7 @@ import TNLean.PEPS.Injectivity.SemiRegular.SemiRegularMatrixBlocks
 import TNLean.PEPS.Injectivity.SemiRegular.SemiRegularRegularComparison
 import TNLean.PEPS.Injectivity.Multiplicity.GraphInsertedBondState
 import TNLean.PEPS.Injectivity.Multiplicity.TorusThetaBondState
-import TNLean.PEPS.Injectivity.GInjective.TorusIncidentGInjectivity
+import TNLean.PEPS.Injectivity.TorusSector.TorusIncidentGInjectivity
 import TNLean.PEPS.Injectivity.GInjective.GIsometricSupportCoordinates
 
 /-!

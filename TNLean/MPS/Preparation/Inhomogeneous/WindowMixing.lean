@@ -20,7 +20,8 @@ not be stationary, common, or faithful. Only nonwrapping windows in the selected
 **Scope restriction (local minorization):** this is an additional quantitative sufficient
 condition for arXiv:2307.01696, paragraph "Inhomogeneous short-range correlated MPS", not a
 consequence of its qualitative finite-correlation definition. See
-`docs/paper-gaps/mswc24_inhomogeneous_scope.tex`. Rectangular bonds are not covered here.
+`docs/paper-gaps/mswc24_inhomogeneous_scope.tex`. Bond spaces are
+square with a fixed dimension; rectangular bonds are not covered here.
 
 ## References
 
@@ -33,11 +34,6 @@ Trace-preserving actual site tensors and a uniform Choi minorization on every fi
 nonwrapping window imply eventual physical logarithmic-depth preparation. The reference
 densities and global mixing rate are derived rather than supplied. The window minorizers
 may vary with the ring and position and may be singular.
-
-**Scope restriction (local minorization):** this is an explicit local quantitative sufficient
-condition for arXiv:2307.01696, paragraph "Inhomogeneous short-range correlated MPS". It does
-not derive a rate from that paragraph's qualitative convergence definition. Bond spaces
-remain square with a fixed dimension; see `docs/paper-gaps/mswc24_inhomogeneous_scope.tex`.
 
 ### References
 

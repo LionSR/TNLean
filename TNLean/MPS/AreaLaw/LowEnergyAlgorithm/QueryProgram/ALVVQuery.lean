@@ -8,6 +8,7 @@ import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.IntervalMPSBounds
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeFamily
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FFHalfScaleParameters
 import QICLean.Spectral.Eigenvalue.RitzCompression
+import TNLean.MPS.AreaLaw.QueryProgram.ForallQueries
 
 /-!
 # Linear-algebra query model and valid oracles for the ALVV algorithms
@@ -35,7 +36,7 @@ This module fixes the CSLib `FreeM` query model for those algorithms:
 - `ALVVQuery.IsValidOracle`: allows any valid soft-`Generate` MPO family, any valid half-scale
   frustration-free improving MPO family, and any orthonormal Ritz eigensolver while keeping
   deterministic operations exact; `honestOracle` is valid.
-- `ALVVQuery.ForallQueries`, `countQueries_le_cost`, and `cost_le_countQueries_mul_max`.
+- `ForallQueries`, `countQueries_le_cost`, and `cost_le_countQueries_mul_max`.
 
 **Scope restriction (cost model):** The costs are declared, not derived. Arithmetic is exact, each
 query is charged the textbook polynomial cost of the corresponding MPS/MPO linear-algebra
@@ -535,69 +536,5 @@ theorem ALVVQuery.isValidOracle_honestOracle (L q : ℕ) :
         have := congrArg Fin.val h; simpa using this)))
 
 end BondBoundedAndValidOracles
-
-section ForallQueries
-
-variable {Q : Type → Type} {α β : Type}
-
-/-- Every query issued along the execution of `p` with `oracle` satisfies `P`. -/
-def ALVVQuery.ForallQueries (oracle : {ι : Type} → Q ι → ι) (P : {ι : Type} → Q ι → Prop) :
-    FreeM Q α → Prop
-  | .pure _ => True
-  | .liftBind op cont => P op ∧ ForallQueries oracle P (cont (oracle op))
-
-@[simp]
-theorem ALVVQuery.forallQueries_pure (oracle : {ι : Type} → Q ι → ι)
-    (P : {ι : Type} → Q ι → Prop) (a : α) :
-    ForallQueries oracle P (pure a : FreeM Q α) ↔ True := Iff.rfl
-
-@[simp]
-theorem ALVVQuery.forallQueries_liftBind (oracle : {ι : Type} → Q ι → ι)
-    (P : {ι : Type} → Q ι → Prop) {ι : Type} (op : Q ι) (cont : ι → FreeM Q α) :
-    ForallQueries oracle P (FreeM.lift op >>= cont) ↔
-      P op ∧ ForallQueries oracle P (cont (oracle op)) := Iff.rfl
-
-@[simp]
-theorem ALVVQuery.forallQueries_lift (oracle : {ι : Type} → Q ι → ι)
-    (P : {ι : Type} → Q ι → Prop) {ι : Type} (op : Q ι) :
-    ForallQueries oracle P (FreeM.lift op) ↔ P op := by
-  change P op ∧ True ↔ P op; simp
-
-@[simp]
-theorem ALVVQuery.forallQueries_bind (oracle : {ι : Type} → Q ι → ι)
-    (P : {ι : Type} → Q ι → Prop) (t : FreeM Q α) (f : α → FreeM Q β) :
-    ForallQueries oracle P (t >>= f) ↔
-      ForallQueries oracle P t ∧ ForallQueries oracle P (f (FreeM.eval oracle t)) := by
-  induction t with
-  | pure a =>
-    change ForallQueries oracle P (f a) ↔ True ∧ ForallQueries oracle P (f a); simp
-  | lift_bind op cont ih =>
-    rw [FreeM.bind_eq_bind, bind_assoc, forallQueries_liftBind, forallQueries_liftBind,
-      FreeM.eval_liftBind, ih, and_assoc]
-
-/-- The query count is at most the weighted cost when every query costs at least one unit. -/
-theorem ALVVQuery.countQueries_le_cost (oracle : {ι : Type} → Q ι → ι)
-    (weight : {ι : Type} → Q ι → ℕ) (hw : ∀ {ι : Type} (op : Q ι), 1 ≤ weight op)
-    (p : FreeM Q α) :
-    FreeM.countQueries oracle p ≤ FreeM.cost oracle weight p := by
-  induction p with
-  | pure a => simp
-  | lift_bind op cont ih =>
-    rw [FreeM.bind_eq_bind, FreeM.countQueries_liftBind, FreeM.cost_liftBind]
-    exact Nat.add_le_add (hw op) (ih _)
-
-/-- If every executed query has weight at most `M`, total cost is at most `countQueries * M`. -/
-theorem ALVVQuery.cost_le_countQueries_mul_max (oracle : {ι : Type} → Q ι → ι)
-    (weight : {ι : Type} → Q ι → ℕ) (M : ℕ) (p : FreeM Q α)
-    (hM : ForallQueries oracle (fun op ↦ weight op ≤ M) p) :
-    FreeM.cost oracle weight p ≤ FreeM.countQueries oracle p * M := by
-  induction p with
-  | pure a => simp
-  | lift_bind op cont ih =>
-    rw [FreeM.bind_eq_bind, FreeM.cost_liftBind, FreeM.countQueries_liftBind, Nat.add_mul, one_mul]
-    rw [FreeM.bind_eq_bind, forallQueries_liftBind] at hM
-    exact Nat.add_le_add hM.1 (ih _ hM.2)
-
-end ForallQueries
 
 end TNLean.MPS.AreaLaw.ALVV

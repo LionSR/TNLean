@@ -3,7 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Walk.SquareDualHomotopyAvoidance
+import TNLean.PEPS.Graph.DualHomotopy.SquareDualHomotopyAvoidance
 import TNLean.PEPS.Injectivity.FluxString.SquareOpenFluxDetection
 import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
 import TNLean.PEPS.Tensor.GraphState.GraphOpenRegionGluing
@@ -452,7 +452,7 @@ theorem squareOpenBoundaryState_vacuum_ne_zero_iff
       (funext fun f => by simp [eΘ, eB, Equiv.arrowCongr]))
   obtain ⟨c, hc, hlocal⟩ := squareExtendedSite_exists_localGram A hA
   have hgram := regularOpenRegionMatrix_gram_of_connected (squareExtendedSite A)
-    (fun v => (c v : ℂ)) P ((connected_squareLatticeGraph (m := W + 1) (n := H + 1)
+    (fun v => (c v : ℂ)) P ((squareLatticeGraph_connected (width := W + 1) (height := H + 1)
       (Nat.succ_pos W) (Nat.succ_pos H)).map ⟨fun x => (squareExtendedPhysVertexEquiv W H).symm x,
         fun h => h⟩ (squareExtendedPhysVertexEquiv W H).symm.surjective) eB hlocal
   have hproj (x) : (regularBoundaryProjector (G := G) (b - 1 + 1) *ᵥ Bfin) x =
@@ -986,7 +986,7 @@ theorem squareFlux_normalized_density_eq_vacuum_of_isSimplyConnected
       (assembleRegionσ R σ τ)]
   exact squareAvoidingFlux_normalized_density_eq_vacuum a ha g q R hR hS
     (nonempty_regionBoundaryEdge_of_connected
-      (connected_squareLatticeGraph (Nat.succ_pos W) (Nat.succ_pos H)) ⟨r.val, r.property⟩
+      (squareLatticeGraph_connected (Nat.succ_pos W) (Nat.succ_pos H)) ⟨r.val, r.property⟩
       fun heq => (Finset.mem_sdiff.mp s.property).2 (heq.symm ▸ Finset.mem_univ s.val))
     ((squareDualUncrossedGraph q).induce ((Finset.univ \ R : Finset (SqVert W H)) : Set _))
     (fun _ _ h => squareDualUncrossedGraph_le q h) o (fun {v w} h => by

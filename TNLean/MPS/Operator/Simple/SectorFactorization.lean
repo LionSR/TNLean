@@ -19,6 +19,11 @@ the off-diagonal sectors vanish, and once outer indices with a nonzero tail entr
 are selected, the transformed physical slice splits as a direct sum over
 sectors of tensor products $l_k \otimes r_k$.
 
+**Local fix (tail index):** the entry of the fourth-site tail is $R_{\beta_3,\alpha_1}$, as in
+`inverseMapThreeSiteContraction_eq`, rather than the entry printed in the source display. This
+applies to every tail entry in this file. The correction is recorded in
+`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`.
+
 ## Main declarations
 
 - `MPOTensor.isThreeSiteClosure_reducedBlockState`: the three-site marginal of
@@ -90,11 +95,6 @@ Together with the diagonal identity
 structure of the sector factorization: the direct sum is inherited from the
 splitting of the middle site.
 
-**Local fix (tail index):** the tail entry is
-$R_{\beta_3,\alpha_1}$, as in `inverseMapThreeSiteContraction_eq`, rather than
-the entry printed in the source display.  The correction is recorded in
-`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`.
-
 Source: arXiv:1606.00608, Appendix C.2, lines 1422--1448. -/
 theorem inverseMap_hayashi_sector_offdiagonal
     (K : MPOTensor d D) (hK : Kraus.IsInjective K)
@@ -130,11 +130,6 @@ by the
 sector weight and the inverse of the selected tail entry. The tail entry and
 its inverse are attached to $l_k$; the source leaves this distribution between
 $l_k$ and $r_k$ unspecified.
-
-**Local fix (tail index):** the selected tail entry is
-$R_{\beta_3,\alpha_1}$, as in `inverseMapThreeSiteContraction_eq`, rather than
-the entry printed in the source display.  The correction is recorded in
-`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`.
 
 Source: arXiv:1606.00608, Appendix C.2, lines 1435--1448. -/
 noncomputable def sectorTensorL
@@ -172,11 +167,6 @@ splitting of the middle site. The diagonal sectors are supplied by
 `MPOTensor.inverseMap_hayashi_sector_comparison` and the off-diagonal sectors
 vanish by `MPOTensor.inverseMap_hayashi_sector_offdiagonal`; dividing by the
 selected tail entry yields the factorization.
-
-**Local fix (tail index):** the nonzero entry is selected at the pair
-$(\beta_3,\alpha_1)$, as in `inverseMapThreeSiteContraction_eq`, rather than
-at the pair printed in the source display.  The correction is recorded in
-`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`.
 
 Source: arXiv:1606.00608, Appendix C.2, lines 1429--1448. -/
 theorem physicalSlice_sector_factorization
@@ -233,11 +223,6 @@ This is the statement of Lemma C.4 up to the factorization at lines
 1435--1448 for the four-site normalized chain; the neighboring operators
 $\eta_{k,h}$ and their all-length identity are the subsequent steps.
 
-**Local fix (tail index):** the selected nonzero entry of the normalized tail
-is $(R_4)_{\beta_3,\alpha_1}$, rather than the entry printed in the source
-display. The correction is recorded in
-`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`.
-
 Source: arXiv:1606.00608, Appendix C.2, lines 1407--1448. -/
 theorem exists_physicalSlice_sector_factorization
     (K : MPOTensor d D) (hK : Kraus.IsInjective K)
@@ -276,12 +261,6 @@ column index type of `MPOTensor.etaOperators`. The scalar
 $R_{\beta_3,\alpha_1}^{-1}\,p_h$ attached to the left sector tensor in
 `MPOTensor.sectorTensorL` rides along, so the convention matches the
 factorization `MPOTensor.physicalSlice_sector_factorization`.
-
-**Local fix (tail index):** the selected tail entry carried by the left
-sector tensor is $R_{\beta_3,\alpha_1}$, as in
-`inverseMapThreeSiteContraction_eq`, rather than the entry printed in the
-source display.  The correction is recorded in
-`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`.
 
 Source: arXiv:1606.00608, Appendix C.2, equation `etarl`, lines 1441--1445. -/
 noncomputable def sectorEta

@@ -326,9 +326,9 @@ theorem bondExponentStar_holonomy (hN : 3 ≤ N) (j : Fin N) (s : Fin N → Site
       bondExponentStar (j + 1) s + bondExponentStar j (chainFlip (j + 1) s) +
         2 * ((starHolonomyLabel j s).val : ZMod 4) := by
   have h2 : 2 ≤ N := by omega
-  have hj1 : j + 1 ≠ j := succ_ne_self h2 j
-  have hj2 : j + 1 + 1 ≠ j := succ_succ_ne_self hN j
-  have hj2' : j + 1 + 1 ≠ j + 1 := succ_ne_self h2 (j + 1)
+  have hj1 : j + 1 ≠ j := Fin.add_one_ne_self h2 j
+  have hj2 : j + 1 + 1 ≠ j := Fin.add_one_add_one_ne_self hN j
+  have hj2' : j + 1 + 1 ≠ j + 1 := Fin.add_one_ne_self h2 (j + 1)
   have hsub : j + 1 - 1 = j := add_sub_cancel_right j 1
   have hsub2 : j + 1 + 1 - 1 = j + 1 := add_sub_cancel_right (j + 1) 1
   simp only [bondExponentStar, starHolonomyLabel, bLabel, pLabel, chainFlip_apply, Pi.add_apply,

@@ -186,7 +186,7 @@ theorem eq_zero_or_exists_inverse_of_intertwines {D D' : ℕ} {C : MPSTensor d D
 theorem exists_ne_zero_of_isNormal_of_pos {D : ℕ} {C : MPSTensor d D} (hC : Kraus.IsNormal C)
     (hD : 0 < D) : ∃ i, C i ≠ 0 := by
   have : NeZero D := ⟨hD.ne'⟩
-  exact exists_ne_zero_of_isNormal hC
+  exact exists_apply_ne_zero_of_isNormal hC
 
 /-- **Schur's lemma, second assertion** (*The asymmetric fundamental theorem of matrix product
 states*, Lemma 3.1): a self-intertwiner of an irreducible tensor is a scalar. For `D ≥ 1`, `X` has

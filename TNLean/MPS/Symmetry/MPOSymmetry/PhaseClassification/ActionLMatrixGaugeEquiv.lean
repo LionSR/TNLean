@@ -97,16 +97,17 @@ def unitaryToGL {n : ℕ} (U : Matrix.unitaryGroup (Fin n) ℂ) : GL (Fin n) ℂ
 theorem unitaryToGL_val {n : ℕ} (U : Matrix.unitaryGroup (Fin n) ℂ) :
     ((unitaryToGL U : GL (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ) = U.val := rfl
 
+/-- Entries of `(E ⊗ 1) M`, where `E` includes the bond coordinates along an embedding `e`. -/
+lemma kronId_coordIncl_mul {χ₀ χ D n : ℕ} (e : Fin χ₀ ↪ Fin χ)
+    (M : Matrix (Fin (χ₀ * D)) (Fin n) ℂ) (α : Fin χ) (i : Fin D) (k : Fin n) :
+    (kronId (Matrix.coordinateInclusion e) D * M) (finProdFinEquiv (α, i)) k =
+      ∑ α', if α = e α' then M (finProdFinEquiv (α', i)) k else 0 := by
+  rw [Matrix.mul_apply, ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type]
+  simp [kronId, Matrix.coordinateInclusion, Matrix.one_apply]
+
 /-- Underlying matrix of `(unitaryToGL U)⁻¹`. -/
 theorem unitaryToGL_inv_val {n : ℕ} (U : Matrix.unitaryGroup (Fin n) ℂ) :
     (((unitaryToGL U)⁻¹ : GL (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ) = U.valᴴ := rfl
-
-private theorem gl_inv_mul_apply {n : ℕ} (U : GL (Fin n) ℂ) (p q : Fin n) :
-    (∑ t : Fin n, (((U⁻¹ : GL _ ℂ) : Matrix _ _ ℂ) p t * (U : Matrix _ _ ℂ) t q)) =
-      if p = q then 1 else 0 := by
-  have h1 : (U⁻¹.val * U.val : Matrix (Fin n) (Fin n) ℂ) = 1 := by
-    simp
-  simpa [Matrix.mul_apply, Matrix.one_apply] using congrFun (congrFun h1 p) q
 
 /-- Unitary action L-matrix gauge equivalence implies general invertible gauge equivalence. -/
 theorem UnitaryActionLMatrixGaugeEquiv.toActionLMatrixGaugeEquiv
@@ -254,12 +255,6 @@ theorem ActionLMatrixGaugeEquiv.trans
 
 /-! ### Self-contained action-multiplicity regauging of `actionLMatrix` -/
 
-private theorem idKron_sum_smul' {ι : Type*} [Fintype ι] {m n : ℕ} (D : ℕ) (c : ι → ℂ)
-    (V : ι → Matrix (Fin m) (Fin n) ℂ) :
-    idKron D (∑ i, c i • V i) = ∑ i, c i • idKron D (V i) := by
-  ext p q
-  simp [idKron, Matrix.sum_apply, Finset.mul_sum, mul_left_comm]
-
 /-- Self-contained action-multiplicity gauge law for `actionLMatrix` (with fixed fusion tensors
 `WF`), requiring no `MPS/MPDO` import. Source: GLM23, arXiv:2203.12563v3, lines 593--605. -/
 theorem actionLMatrix_actionRegauge
@@ -283,7 +278,7 @@ theorem actionLMatrix_actionRegauge
       ∑ i' : Fin (M a z y), ∑ j' : Fin (M b x z),
         ((G a z y : Matrix _ _ ℂ) i i' * (G b x z : Matrix _ _ ℂ) j j') •
         sequentialActionAnalysis VA a b x ⟨⟨z, j'⟩, ⟨y, i'⟩⟩ := by
-    simp only [sequentialActionAnalysis, idKron_sum_smul', Matrix.sum_mul, Matrix.mul_sum,
+    simp only [sequentialActionAnalysis, idKron_sum_smul, Matrix.sum_mul, Matrix.mul_sum,
       Matrix.smul_mul, Matrix.mul_smul, Finset.smul_sum, smul_smul]
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun i' _ ↦ Finset.sum_congr rfl fun j' _ ↦ ?_

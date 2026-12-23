@@ -41,7 +41,7 @@ valid. See `docs/paper-gaps/hastings07_lemma1_decay_length.tex`,
 unnormalized truncation, and `exp(2/ξ')` replaces the printed `exp(1/ξ')`
 because the constraint is available only at even exponents. See
 `docs/paper-gaps/hastings07_mps_error_measure.tex` and
-`docs/paper-gaps/hastings07_schmidt_tail_constant.tex`.
+<https://sirui-lu.com/QICLean/paper-gaps/hastings07_schmidt_tail_constant.pdf>.
 
 It also contains the following results.
 
@@ -88,7 +88,7 @@ documented in `docs/paper-gaps/hastings07_mps_error_measure.tex`.
 
 **Local fix (constant):** the constant `e^{2/ξ'}` replaces the printed `e^{1/ξ'}`, because the
 constraint is available only at even exponents. Documented in
-`docs/paper-gaps/hastings07_schmidt_tail_constant.tex`.
+<https://sirui-lu.com/QICLean/paper-gaps/hastings07_schmidt_tail_constant.pdf>.
 -/
 
 open Matrix Real

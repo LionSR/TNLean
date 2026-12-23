@@ -48,10 +48,8 @@ image before the terminal collective trim. It has no spectral target or
 energy-center parameter. Supporting ALVV, arXiv:1602.08828v2,
 lines 749–755 and 1801–1813.
 
-**Local fix (repeated sampling and terminal amplification):** The image
-belongs to the corrected repeated-sampling operation, including a terminal
-full-family image even when the initial rank is below the threshold. See
-https://sirui-lu.com/QICLean/paper-gaps/alvv16_bootstrap_constants.pdf.
+The terminal full-family image is taken even when the initial rank is below
+the threshold.
 
 ## Weighted reference bounds for interval trimming
 

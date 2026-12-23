@@ -92,7 +92,7 @@ private theorem exists_dgAlgorithmProgram_success_poly_cost_aux
               EuclideanSpace ℂ (Fin L → Fin q))),
           (Bout : ℝ) ≤ C_out * ((L : ℝ) + 2) ^ (6 * p_r + 2 * p_δ + 12) ∧
           ∀ (o : {ι : Type} → ALVVQuery L q ι → ι), ALVVQuery.IsValidOracle o →
-            (∀ U, ALVVQuery.ForallQueries o ALVVQuery.IsBondBounded (prog U)) ∧
+            (∀ U, ForallQueries o ALVVQuery.IsBondBounded (prog U)) ∧
             (∀ U, FreeM.countQueries o (prog U) ≤ FreeM.cost o ALVVQuery.queryCost (prog U)) ∧
             (∀ U, ((FreeM.cost o ALVVQuery.queryCost (prog U) : ℕ) : ℝ) ≤
               C_cost * ((L : ℝ) + 2) ^ P_cost) ∧
@@ -197,7 +197,7 @@ theorem exists_dgAlgorithmProgram_success_poly_cost
               EuclideanSpace ℂ (Fin L → Fin q))),
           (Bout : ℝ) ≤ C_out * ((L : ℝ) + 2) ^ (6 * p_r + 2 * p_δ + 12) ∧
           ∀ (o : {ι : Type} → ALVVQuery L q ι → ι), ALVVQuery.IsValidOracle o →
-            (∀ U, ALVVQuery.ForallQueries o ALVVQuery.IsBondBounded (prog U)) ∧
+            (∀ U, ForallQueries o ALVVQuery.IsBondBounded (prog U)) ∧
             (∀ U, FreeM.countQueries o (prog U) ≤ FreeM.cost o ALVVQuery.queryCost (prog U)) ∧
             (∀ U, ((FreeM.cost o ALVVQuery.queryCost (prog U) : ℕ) : ℝ) ≤
               C_cost * ((L : ℝ) + 2) ^ P_cost) ∧
@@ -245,7 +245,7 @@ theorem exists_dgAlgorithmProgram_honest_success_poly_cost
               EuclideanSpace ℂ (Fin L → Fin q))),
           let o : {ι : Type} → ALVVQuery L q ι → ι := ALVVQuery.honestOracle (L := L) (q := q)
           (Bout : ℝ) ≤ C_out * ((L : ℝ) + 2) ^ (6 * p_r + 2 * p_δ + 12) ∧
-          (∀ U, ALVVQuery.ForallQueries o ALVVQuery.IsBondBounded (prog U)) ∧
+          (∀ U, ForallQueries o ALVVQuery.IsBondBounded (prog U)) ∧
           (∀ U, FreeM.countQueries o (prog U) ≤ FreeM.cost o ALVVQuery.queryCost (prog U)) ∧
           (∀ U, ((FreeM.cost o ALVVQuery.queryCost (prog U) : ℕ) : ℝ) ≤
             C_cost * ((L : ℝ) + 2) ^ P_cost) ∧

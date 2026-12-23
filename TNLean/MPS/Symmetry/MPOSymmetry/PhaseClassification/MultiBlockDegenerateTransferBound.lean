@@ -513,17 +513,6 @@ private theorem tendsto_matrix_inv_of_tendsto_one {s : ℕ} {G : ℕ → Matrix 
   simpa only [Matrix.inv_def, Ring.inverse_eq_inv', Function.comp_def, id_eq, inv_one,
     Matrix.adjugate_one, one_smul] using hinv
 
-private theorem card_window_le_mb (N a L : ℕ) : (window N a L).card ≤ L := by
-  have hMaps : Set.MapsTo (fun k : Fin N ↦ k.val - a) (window N a L) (Finset.range L) := by
-    intro k hk; simp only [window, Finset.mem_coe, Finset.mem_filter, Finset.mem_univ,
-      true_and] at hk; simp only [Finset.mem_coe, Finset.mem_range]; omega
-  have hInj : Set.InjOn (fun k : Fin N ↦ k.val - a) (window N a L) := by
-    intro i hi j hj heq
-    simp only [window, Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at hi hj
-    have heq' : (i : ℕ) - a = (j : ℕ) - a := heq; exact Fin.ext (by omega)
-  simpa only [Finset.card_range] using
-    Finset.card_le_card_of_injOn (fun k : Fin N ↦ k.val - a) hMaps hInj
-
 /-- The trace of `F ∘ P`, for the fixed-point projection `P` of a unit-trace density `ρ`, is the
 trace of `F ρ`. -/
 private theorem trace_mul_fixedPointProj_of_trace_eq_one {D : ℕ}
@@ -870,7 +859,7 @@ theorem exists_uniform_unital_transfer_bound_of_multiBlock_gapped_path {d : ℕ}
     rw [hRange₀] at hEst
     have hNormX := norm_placeAlong_le (X := fun _ ↦ Fin d) wX X
     have hNormY := norm_placeAlong_le (X := fun _ ↦ Fin d) wY Y
-    have hCard : (F.card : ℝ) ≤ L x := by exact_mod_cast card_window_le_mb N 0 (L x)
+    have hCard : (F.card : ℝ) ≤ L x := by exact_mod_cast MPSPreparation.card_window_le N 0 (L x)
     exact hEst.trans (by gcongr)
   simpa only [← Real.exp_natCast_mul, mul_comm (t : ℝ) (-κ)] using hle
 

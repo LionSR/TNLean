@@ -31,10 +31,8 @@ count therefore gives the same recorded dimension and rank bounds on all
 histories, regardless of viability. Source: ALVV, arXiv:1602.08828v2,
 Figure `fig:merge-prime`, lines 1668–1670.
 
-**Local fix (assignment and integer rounds):** The literal current-space
-iteration and larger integer count are those documented in
-`docs/paper-gaps/alvv16_approximation_parameters.tex`. These are recorded
-spanning-vector bounds, not an all-span Schmidt-rank or runtime assertion.
+These are recorded spanning-vector bounds, not an all-span Schmidt-rank or
+runtime assertion.
 -/
 
 section
