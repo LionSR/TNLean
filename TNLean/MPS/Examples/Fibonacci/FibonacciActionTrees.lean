@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.Examples.Fibonacci.FibonacciFSymbol
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 import TNLean.MPS.MPDO.MPOAction.RingTreeData
 
 /-!
@@ -257,7 +258,7 @@ theorem isBiorthogonalDecomposition_fibFusion (a b : Fin 2) :
   refine isBiorthogonalDecomposition_complexOfRing goldenToComplex _ _
     (fun q : (c : Fin 2) × Fin (fibMult a b c) ↦ fibFusionAnalysisGolden a b q.1)
     (fun q : (c : Fin 2) × Fin (fibMult a b c) ↦ fibFusionSynthesisGolden a b q.1)
-    ?_ ?_ ?_ <;> fin_cases a <;> fin_cases b <;> decide +kernel
+    ?_ ?_ ?_ <;> fin_cases a <;> fin_cases b <;> decide_sparse
 
 set_option maxRecDepth 8000 in
 /-- **Exact action trees.** For every label `a` and every block `x`, the action `O_a · A_x`
@@ -282,6 +283,6 @@ theorem isBiorthogonalDecomposition_fibAct (a x : Fin 2) :
   refine isBiorthogonalDecomposition_complexOfRing goldenToComplex _ _
     (fun q : (y : Fin 2) × Fin (fibMult a x y) ↦ fibActAnalysisGolden a x q.1)
     (fun q : (y : Fin 2) × Fin (fibMult a x y) ↦ fibActSynthesisGolden a x q.1)
-    ?_ ?_ ?_ <;> fin_cases a <;> fin_cases x <;> decide +kernel
+    ?_ ?_ ?_ <;> fin_cases a <;> fin_cases x <;> decide_sparse
 
 end FibonacciCompression

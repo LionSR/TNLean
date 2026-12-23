@@ -88,14 +88,21 @@ noncomputable def tensorB : MPSTensor 2 4 :=
   ![!![0, 1, 0, 0; 1, 0, 0, 0; 0, 0, 0, 1; 0, 0, 1, 0],
     !![1, 0, 0, 0; 0, 0, 0, 0; 0, 0, 1, 0; 0, 0, 0, 0]]
 
+private theorem tensorB_apply (i a b c d : Fin 2) :
+    tensorB i (finProdFinEquiv (a, b)) (finProdFinEquiv (c, d)) =
+      if a = c then tensorC i b d else 0 := by
+  fin_cases i <;> fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases d <;> rfl
+
 /-- `B = 1₂ ⊗ C`, read on `ℂ⁴` through the bond index `2a + b` (*The asymmetric fundamental theorem
 of matrix product states*, Example 6.13). -/
 theorem tensorB_eq_kronecker (i : Fin 2) :
     tensorB i = Matrix.reindex finProdFinEquiv finProdFinEquiv
       ((1 : Matrix (Fin 2) (Fin 2) ℂ) ⊗ₖ tensorC i) := by
   ext x y
-  fin_cases i <;> fin_cases x <;> fin_cases y <;>
-    simp [tensorB, tensorC, Matrix.kroneckerMap_apply, finProdFinEquiv, Fin.divNat, Fin.modNat]
+  obtain ⟨⟨a, b⟩, rfl⟩ := (finProdFinEquiv : Fin 2 × Fin 2 ≃ Fin 4).surjective x
+  obtain ⟨⟨c, d⟩, rfl⟩ := (finProdFinEquiv : Fin 2 × Fin 2 ≃ Fin 4).surjective y
+  rw [tensorB_apply, Matrix.reindex_apply, Matrix.submatrix_apply, Equiv.symm_apply_apply,
+    Equiv.symm_apply_apply, Matrix.kronecker_apply, Matrix.one_apply, ite_mul, one_mul, zero_mul]
 
 /-- The vector `u ⊗ v` of `ℂ⁴`. -/
 def kron (u v : Fin 2 → ℂ) : Fin 4 → ℂ := ![u 0 * v 0, u 0 * v 1, u 1 * v 0, u 1 * v 1]
@@ -159,22 +166,44 @@ def kronRowMat (a : Fin 2 → ℂ) (M : Matrix (Fin 2) (Fin 2) ℂ) : Matrix (Fi
 def oneKron (M : Matrix (Fin 2) (Fin 2) ℂ) : Matrix (Fin 4) (Fin 4) ℂ :=
   !![M 0 0, M 0 1, 0, 0; M 1 0, M 1 1, 0, 0; 0, 0, M 0 0, M 0 1; 0, 0, M 1 0, M 1 1]
 
-theorem tensorB_eq_oneKron (i : Fin 2) : tensorB i = oneKron (tensorC i) := by
+private theorem oneKron_eq_reindex (M : Matrix (Fin 2) (Fin 2) ℂ) :
+    oneKron M = Matrix.reindex finProdFinEquiv finProdFinEquiv
+      ((1 : Matrix (Fin 2) (Fin 2) ℂ) ⊗ₖ M) := by
+  have h (a b c d : Fin 2) : oneKron M (finProdFinEquiv (a, b)) (finProdFinEquiv (c, d)) =
+      if a = c then M b d else 0 := by
+    fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases d <;> rfl
   ext x y
-  fin_cases i <;> fin_cases x <;> fin_cases y <;> simp [tensorB, tensorC, oneKron]
+  obtain ⟨⟨a, b⟩, rfl⟩ := (finProdFinEquiv : Fin 2 × Fin 2 ≃ Fin 4).surjective x
+  obtain ⟨⟨c, d⟩, rfl⟩ := (finProdFinEquiv : Fin 2 × Fin 2 ≃ Fin 4).surjective y
+  rw [h, Matrix.reindex_apply, Matrix.submatrix_apply, Equiv.symm_apply_apply,
+    Equiv.symm_apply_apply, Matrix.kronecker_apply, Matrix.one_apply, ite_mul, one_mul, zero_mul]
+
+private theorem kronMat_eq_reindex (A : Matrix (Fin 2) (Fin 2) ℂ) :
+    kronMat A = Matrix.reindex finProdFinEquiv finProdFinEquiv
+      (A ⊗ₖ (1 : Matrix (Fin 2) (Fin 2) ℂ)) := by
+  have h (a b c d : Fin 2) : kronMat A (finProdFinEquiv (a, b)) (finProdFinEquiv (c, d)) =
+      if b = d then A a c else 0 := by
+    fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases d <;> rfl
+  ext x y
+  obtain ⟨⟨a, b⟩, rfl⟩ := (finProdFinEquiv : Fin 2 × Fin 2 ≃ Fin 4).surjective x
+  obtain ⟨⟨c, d⟩, rfl⟩ := (finProdFinEquiv : Fin 2 × Fin 2 ≃ Fin 4).surjective y
+  rw [h, Matrix.reindex_apply, Matrix.submatrix_apply, Equiv.symm_apply_apply,
+    Equiv.symm_apply_apply, Matrix.kronecker_apply, Matrix.one_apply, mul_ite, mul_one, mul_zero]
+
+theorem tensorB_eq_oneKron (i : Fin 2) : tensorB i = oneKron (tensorC i) := by
+  rw [tensorB_eq_kronecker, oneKron_eq_reindex]
 
 theorem oneKron_mul (M N : Matrix (Fin 2) (Fin 2) ℂ) :
     oneKron (M * N) = oneKron M * oneKron N := by
-  ext x y
-  fin_cases x <;> fin_cases y <;>
-    simp [oneKron, Matrix.mul_apply, Fin.sum_univ_four, Fin.sum_univ_two]
+  simp only [oneKron_eq_reindex, Matrix.reindex_apply, Matrix.submatrix_mul_equiv,
+    ← Matrix.mul_kronecker_mul, one_mul]
 
 theorem evalWord_tensorB (w : List (Fin 2)) :
     Kraus.evalWord tensorB w = oneKron (Kraus.evalWord tensorC w) := by
   induction w with
   | nil =>
-    ext x y
-    fin_cases x <;> fin_cases y <;> simp [oneKron]
+    simp only [Kraus.evalWord_nil, oneKron_eq_reindex, Matrix.reindex_apply,
+      Matrix.one_kronecker_one, Matrix.submatrix_one_equiv]
   | cons i w ih =>
     rw [Kraus.evalWord_cons, Kraus.evalWord_cons, ih, tensorB_eq_oneKron, oneKron_mul]
 
@@ -191,18 +220,20 @@ theorem commute_tensorB_iff_eq_kronMat (X : Matrix (Fin 4) (Fin 4) ℂ) :
   constructor
   · intro h
     have e0 : ∀ a b, (X * tensorB 0) a b = (tensorB 0 * X) a b := fun a b => by rw [h 0]
+    have hB : tensorB 1 = Matrix.diagonal fun c : Fin 4 => if c.val % 2 = 0 then 1 else 0 := by
+      ext x y
+      fin_cases x <;> fin_cases y <;> rfl
     have e1 : ∀ a b, (X * tensorB 1) a b = (tensorB 1 * X) a b := fun a b => by rw [h 1]
     have z : ∀ a b : Fin 4, a.val % 2 ≠ b.val % 2 → X a b = 0 := by
       intro a b hab
       have := e1 a b
-      fin_cases a <;> fin_cases b <;>
-        simp only [tensorB, Fin.isValue, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
-          Matrix.cons_val_one, Matrix.cons_val_fin_one, Matrix.cons_val_zero, Matrix.cons_val',
-          Matrix.cons_val, Matrix.mul_apply, Matrix.of_apply, Fin.sum_univ_four, mul_zero,
-          zero_mul, mul_one, one_mul, add_zero, zero_add, Nat.zero_mod, Nat.mod_succ, Nat.mod_self,
-          Nat.reduceMod, ne_eq, zero_ne_one, one_ne_zero, not_false_eq_true, not_true_eq_false]
-          at this hab ⊢ <;>
-        first | exact this | exact this.symm
+      rw [hB, Matrix.mul_diagonal, Matrix.diagonal_mul] at this
+      rcases Nat.mod_two_eq_zero_or_one a.val with ha | ha <;>
+        rcases Nat.mod_two_eq_zero_or_one b.val with hb | hb
+      · exact absurd (ha.trans hb.symm) hab
+      · simpa [ha, hb] using this.symm
+      · simpa [ha, hb] using this
+      · exact absurd (ha.trans hb.symm) hab
     have s11 := e0 0 1
     have s13 := e0 0 3
     have s31 := e0 2 1
@@ -214,16 +245,13 @@ theorem commute_tensorB_iff_eq_kronMat (X : Matrix (Fin 4) (Fin 4) ℂ) :
     refine ⟨!![X 0 0, X 0 2; X 2 0, X 2 2], ?_⟩
     ext a b
     fin_cases a <;> fin_cases b <;>
-      simp only [kronMat, Fin.zero_eta, Fin.isValue, Fin.mk_one, Fin.reduceFinMk, Matrix.of_apply,
-        Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_fin_one, Matrix.cons_val_one,
-        Matrix.cons_val] <;>
       first
+        | rfl
         | exact z _ _ (by decide)
         | exact s11.symm | exact s13.symm | exact s31.symm | exact s33.symm
   · rintro ⟨A, rfl⟩ i
-    ext a b
-    fin_cases i <;> fin_cases a <;> fin_cases b <;>
-      simp [kronMat, tensorB, Matrix.mul_apply, Fin.sum_univ_four]
+    simp only [tensorB_eq_kronecker, kronMat_eq_reindex, Matrix.reindex_apply,
+      Matrix.submatrix_mul_equiv, ← Matrix.mul_kronecker_mul, one_mul, mul_one]
 
 /-- A `2 × 4` matrix with `W Bⁱ = Cⁱ W` is `a ⊗ 1₂`. -/
 theorem eq_kronRow_of_intertwines (W : Matrix (Fin 2) (Fin 4) ℂ)
@@ -243,10 +271,8 @@ theorem eq_kronRow_of_intertwines (W : Matrix (Fin 2) (Fin 4) ℂ)
     and_false, false_and, not_false_eq_true] at h01 h03 h10 h12 h11 h13
   ext a b
   fin_cases a <;> fin_cases b <;>
-    simp only [kronRow, Fin.zero_eta, Fin.isValue, Fin.mk_one, Fin.reduceFinMk, Matrix.of_apply,
-      Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_fin_one, Matrix.cons_val_one,
-      Matrix.cons_val] <;>
     first
+      | rfl
       | exact h01.symm | exact h03.symm | exact h10 | exact h12 | exact h11.symm
       | exact h13.symm
 
@@ -268,10 +294,8 @@ theorem eq_kronCol_of_intertwines (V : Matrix (Fin 4) (Fin 2) ℂ)
     and_false, and_true, not_false_eq_true] at h01 h21 h10 h30 h11 h31
   ext a b
   fin_cases a <;> fin_cases b <;>
-    simp only [kronCol, Fin.zero_eta, Fin.isValue, Fin.mk_one, Fin.reduceFinMk, Matrix.of_apply,
-      Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_fin_one, Matrix.cons_val_one,
-      Matrix.cons_val] <;>
     first
+      | rfl
       | exact h11.symm
       | exact h31.symm | exact h01 | exact h21 | exact h10.symm | exact h30.symm
 
@@ -291,9 +315,15 @@ def tensorBInt : Fin 2 → Matrix (Fin 4) (Fin 4) ℤ :=
 
 theorem tensorB_eq_complexOfRing (i : Fin 2) :
     tensorB i = Matrix.complexOfRing (Int.castRingHom ℂ) (tensorBInt i) := by
-  ext a b
-  fin_cases i <;> fin_cases a <;> fin_cases b <;> simp [tensorB, tensorBInt,
-      Matrix.complexOfRing_apply]
+  have h : ∀ i a b c d : Fin 2,
+      tensorBInt i (finProdFinEquiv (a, b)) (finProdFinEquiv (c, d)) =
+        if a = c then tensorCInt i b d else 0 := by
+    decide +kernel
+  ext x y
+  obtain ⟨⟨a, b⟩, rfl⟩ := (finProdFinEquiv : Fin 2 × Fin 2 ≃ Fin 4).surjective x
+  obtain ⟨⟨c, d⟩, rfl⟩ := (finProdFinEquiv : Fin 2 × Fin 2 ≃ Fin 4).surjective y
+  rw [tensorB_apply, tensorC_eq_complexOfRing, Matrix.complexOfRing_apply,
+    Matrix.complexOfRing_apply, h, apply_ite (Int.castRingHom ℂ), map_zero]
 
 /-- The order of the two copies: copy `j` at position `j`. -/
 def ordM : BlockIndex labels 0 ≃ Fin 2 where
@@ -319,17 +349,16 @@ def tauM : BlockSpace dims labels 0 ≃ Fin 4 where
 
 theorem kronMat_mul (A A' : Matrix (Fin 2) (Fin 2) ℂ) :
     kronMat (A * A') = kronMat A * kronMat A' := by
-  ext x y
-  fin_cases x <;> fin_cases y <;>
-    simp [kronMat, Matrix.mul_apply, Fin.sum_univ_four, Fin.sum_univ_two]
+  simp only [kronMat_eq_reindex, Matrix.reindex_apply, Matrix.submatrix_mul_equiv,
+    ← Matrix.mul_kronecker_mul, one_mul]
 
 theorem kronMat_one : kronMat 1 = 1 := by
-  ext x y
-  fin_cases x <;> fin_cases y <;> simp [kronMat]
+  rw [kronMat_eq_reindex, Matrix.reindex_apply, Matrix.one_kronecker_one,
+    Matrix.submatrix_one_equiv]
 
 theorem tensorBInt_offDiag (i : Fin 2) (x y : BlockSpace dims labels 0) (h : x.1 ≠ y.1) :
     tensorBInt i (tauM x) (tauM y) = 0 := by
-  revert i x y; decide
+  revert i x y; decide +kernel
 
 theorem kronMat_inv {A Ainv : Matrix (Fin 2) (Fin 2) ℂ} (h1 : A * Ainv = 1) :
     kronMat A * kronMat Ainv = 1 := by
@@ -352,9 +381,7 @@ noncomputable def splitRed (A Ainv : Matrix (Fin 2) (Fin 2) ℂ) (h1 : A * Ainv 
     rw [conjMatrix_gaugeOfMatrix, kronMat_conj h1, tensorB_eq_complexOfRing]
     refine MultiBlockCompression.triangular_of_offDiag fun x y hxy => ?_
     rw [Matrix.submatrix_apply, Matrix.complexOfRing_apply]
-    have : tensorBInt i (tauM x) (tauM y) = 0 := by
-      revert i x y; decide
-    rw [this, map_zero]
+    rw [tensorBInt_offDiag i x y hxy, map_zero]
   matched i s := by
     ext p q
     rw [Matrix.blockDiag'_apply, conjMatrix_gaugeOfMatrix, kronMat_conj h1,

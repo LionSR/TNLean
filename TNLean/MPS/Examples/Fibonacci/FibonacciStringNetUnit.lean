@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
 import TNLean.MPS.Examples.Fibonacci.FibonacciGSymbol
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 
 /-!
 # Fibonacci string-net: the unit compressions on both edge labels
@@ -71,6 +72,26 @@ theorem fibConjFull_mul_eq {n : ℕ}
   · exact h₁ _
   · rw [Matrix.zero_mul, Matrix.mul_zero]
 
+/-- **The stacked product of two graded tensors is graded.** The middle letter carries the edge
+label of the two outer letters, so the stacked letters at one edge label are those of the
+product of the parts at that edge label. -/
+theorem mulTensorR_fibEdgeGraded {m n : ℕ}
+    (T U : Fin 2 × Fin 2 → Matrix (Fin m) (Fin m) GoldenInt)
+    (T' U' : Fin 2 × Fin 2 → Matrix (Fin n) (Fin n) GoldenInt) (a : Fin 4 × Fin 4) :
+    mulTensorR (fibEdgeGraded T U) (fibEdgeGraded T' U') a =
+      fibConjFull (mulTensorR T T') (mulTensorR U U') a := by
+  have hsum : ∀ f : Fin 4 → Matrix (Fin m × Fin n) (Fin m × Fin n) GoldenInt,
+      ∑ j, f j = ∑ x, f (fibEdgeOneLetter x) + ∑ x, f (fibEdgeTauLetter x) := fun f => by
+    rw [Fin.sum_univ_four, Fin.sum_univ_two, Fin.sum_univ_two, add_add_add_comm, ← add_assoc]
+    rfl
+  obtain ⟨i, k⟩ := a
+  rcases exists_fibEdgeOneLetter_or_fibEdgeTauLetter i with ⟨x', rfl⟩ | ⟨x', rfl⟩ <;>
+    rcases exists_fibEdgeOneLetter_or_fibEdgeTauLetter k with ⟨x, rfl⟩ | ⟨x, rfl⟩ <;>
+    simp only [mulTensorR, fibConjFull, hsum, fibEdgeGraded_edgeTau, fibEdgeGraded_edgeOne,
+      fibEdgeGraded_edgeOne_edgeTau, fibEdgeGraded_edgeTau_edgeOne, Matrix.zero_kronecker,
+      Matrix.kronecker_zero, Finset.sum_const_zero, add_zero, zero_add, Matrix.submatrix_zero,
+      Pi.zero_apply]
+
 /-- The conjugated letters of `1 ⊗ 1` at edge label `1`. -/
 def fibOneOneEdgeOneConjGolden : Fin 2 × Fin 2 → Matrix (Fin 4) (Fin 4) GoldenInt
   | (0, 0) => Matrix.single 0 0 1 + Matrix.single 0 2 1 + Matrix.single 0 3 1
@@ -122,33 +143,34 @@ def fibOneOneEdgeOneStackGolden : Fin 2 × Fin 2 → Matrix (Fin 4) (Fin 4) Gold
 theorem fibOneOneFullStack_eq (a : Fin 4 × Fin 4) :
     fibOneOneFullStackGolden a =
       fibConjFull fibOneOneStackGolden fibOneOneEdgeOneStackGolden a := by
-  revert a
-  decide +kernel
+  refine (mulTensorR_fibEdgeGraded _ _ _ _ a).trans (congrArg₂ (fibConjFull · · a)
+    (funext mulGoldenTensor_eq_fibOneOneStackGolden) (funext ?_))
+  decide_sparse
 
 theorem fibOneOneFullStack_mul_gaugeInv (a : Fin 4 × Fin 4) :
     fibOneOneFullStackGolden a * fibOneOneGaugeInvGolden =
       fibOneOneGaugeInvGolden * fibOneOneFullConjGolden a := by
   rw [fibOneOneFullStack_eq]
-  exact fibConjFull_mul_eq fibOneOneStack_mul_gaugeInv (by decide +kernel) _
+  exact fibConjFull_mul_eq fibOneOneStack_mul_gaugeInv (by decide_sparse) _
 
 private theorem fibOneOneFull_triangular (a : Fin 4 × Fin 4)
     (x y : BlockSpace (fun _ : Unit => 2) oneSlot 2) (h : unitOrd 2 y.1 < unitOrd 2 x.1) :
     fibOneOneFullConjGolden a (unitCoord 2 2 x) (unitCoord 2 2 y) = 0 := by
   revert a x y
-  decide +kernel
+  decide_sparse
 
 private theorem fibOneOneFull_matched (a : Fin 4 × Fin 4) (p q : Fin 2) :
     fibOneOneFullConjGolden a (unitCoord 2 2 ⟨Sum.inl oneSlotMem, p⟩)
       (unitCoord 2 2 ⟨Sum.inl oneSlotMem, q⟩) = fibOneFullGolden a p q := by
   revert a
   revert p q
-  decide +kernel
+  decide_sparse
 
 private theorem fibOneOneFull_unmatched (a : Fin 4 × Fin 4) (t : Fin 2) (p q : Fin 1) :
     fibOneOneFullConjGolden a (unitCoord 2 2 ⟨Sum.inr t, p⟩)
       (unitCoord 2 2 ⟨Sum.inr t, q⟩) = 0 := by
   revert a t p q
-  decide +kernel
+  decide_sparse
 
 /-- The compression datum of `1 ⊗ 1` on the four physical letters: the gauge of the compression
 on edge label `τ`, with a nonzero nilpotent remainder at edge label `1`. -/
@@ -183,33 +205,34 @@ def fibOneTauEdgeOneStackGolden : Fin 2 × Fin 2 → Matrix (Fin 6) (Fin 6) Gold
 theorem fibOneTauFullStack_eq (a : Fin 4 × Fin 4) :
     fibOneTauFullStackGolden a =
       fibConjFull fibOneTauStackGolden fibOneTauEdgeOneStackGolden a := by
-  revert a
-  decide +kernel
+  refine (mulTensorR_fibEdgeGraded _ _ _ _ a).trans (congrArg₂ (fibConjFull · · a)
+    (funext mulGoldenTensor_eq_fibOneTauStackGolden) (funext ?_))
+  decide_sparse
 
 theorem fibOneTauFullStack_mul_gaugeInv (a : Fin 4 × Fin 4) :
     fibOneTauFullStackGolden a * fibOneTauGaugeInvGolden =
       fibOneTauGaugeInvGolden * fibOneTauFullConjGolden a := by
   rw [fibOneTauFullStack_eq]
-  exact fibConjFull_mul_eq fibOneTauStack_mul_gaugeInv (by decide +kernel) _
+  exact fibConjFull_mul_eq fibOneTauStack_mul_gaugeInv (by decide_sparse) _
 
 private theorem fibOneTauFull_triangular (a : Fin 4 × Fin 4)
     (x y : BlockSpace (fun _ : Unit => 3) oneSlot 3) (h : unitOrd 3 y.1 < unitOrd 3 x.1) :
     fibOneTauFullConjGolden a (unitCoord 3 3 x) (unitCoord 3 3 y) = 0 := by
   revert a x y
-  decide +kernel
+  decide_sparse
 
 private theorem fibOneTauFull_matched (a : Fin 4 × Fin 4) (p q : Fin 3) :
     fibOneTauFullConjGolden a (unitCoord 3 3 ⟨Sum.inl oneSlotMem, p⟩)
       (unitCoord 3 3 ⟨Sum.inl oneSlotMem, q⟩) = fibTauFullGolden a p q := by
   revert a
   revert p q
-  decide +kernel
+  decide_sparse
 
 private theorem fibOneTauFull_unmatched (a : Fin 4 × Fin 4) (t : Fin 3) (p q : Fin 1) :
     fibOneTauFullConjGolden a (unitCoord 3 3 ⟨Sum.inr t, p⟩)
       (unitCoord 3 3 ⟨Sum.inr t, q⟩) = 0 := by
   revert a t p q
-  decide +kernel
+  decide_sparse
 
 /-- The compression datum of `1 ⊗ τ` on the four physical letters: the gauge of the compression
 on edge label `τ`, with a nonzero nilpotent remainder at edge label `1`. -/
@@ -244,33 +267,34 @@ def fibTauOneEdgeOneStackGolden : Fin 2 × Fin 2 → Matrix (Fin 6) (Fin 6) Gold
 theorem fibTauOneFullStack_eq (a : Fin 4 × Fin 4) :
     fibTauOneFullStackGolden a =
       fibConjFull fibTauOneStackGolden fibTauOneEdgeOneStackGolden a := by
-  revert a
-  decide +kernel
+  refine (mulTensorR_fibEdgeGraded _ _ _ _ a).trans (congrArg₂ (fibConjFull · · a)
+    (funext mulGoldenTensor_eq_fibTauOneStackGolden) (funext ?_))
+  decide_sparse
 
 theorem fibTauOneFullStack_mul_gaugeInv (a : Fin 4 × Fin 4) :
     fibTauOneFullStackGolden a * fibTauOneGaugeInvGolden =
       fibTauOneGaugeInvGolden * fibTauOneFullConjGolden a := by
   rw [fibTauOneFullStack_eq]
-  exact fibConjFull_mul_eq fibTauOneStack_mul_gaugeInv (by decide +kernel) _
+  exact fibConjFull_mul_eq fibTauOneStack_mul_gaugeInv (by decide_sparse) _
 
 private theorem fibTauOneFull_triangular (a : Fin 4 × Fin 4)
     (x y : BlockSpace (fun _ : Unit => 3) oneSlot 3) (h : unitOrd 3 y.1 < unitOrd 3 x.1) :
     fibTauOneFullConjGolden a (unitCoord 3 3 x) (unitCoord 3 3 y) = 0 := by
   revert a x y
-  decide +kernel
+  decide_sparse
 
 private theorem fibTauOneFull_matched (a : Fin 4 × Fin 4) (p q : Fin 3) :
     fibTauOneFullConjGolden a (unitCoord 3 3 ⟨Sum.inl oneSlotMem, p⟩)
       (unitCoord 3 3 ⟨Sum.inl oneSlotMem, q⟩) = fibTauFullGolden a p q := by
   revert a
   revert p q
-  decide +kernel
+  decide_sparse
 
 private theorem fibTauOneFull_unmatched (a : Fin 4 × Fin 4) (t : Fin 3) (p q : Fin 1) :
     fibTauOneFullConjGolden a (unitCoord 3 3 ⟨Sum.inr t, p⟩)
       (unitCoord 3 3 ⟨Sum.inr t, q⟩) = 0 := by
   revert a t p q
-  decide +kernel
+  decide_sparse
 
 /-- The compression datum of `τ ⊗ 1` on the four physical letters: the gauge of the compression
 on edge label `τ`, with a nonzero nilpotent remainder at edge label `1`. -/

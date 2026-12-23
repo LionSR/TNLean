@@ -127,7 +127,8 @@ private theorem rvbProjector_eq_four_terms (s : Fin 2) (u r d l : Fin 3) :
       (if u = s.castSucc ∧ r = 2 ∧ d = 2 ∧ l = 2 then 1 else 0) +
       (if r = s.castSucc ∧ u = 2 ∧ d = 2 ∧ l = 2 then 1 else 0) +
       (if d = s.castSucc ∧ u = 2 ∧ r = 2 ∧ l = 2 then 1 else 0) +
-      (if l = s.castSucc ∧ u = 2 ∧ r = 2 ∧ d = 2 then 1 else 0) := by revert s u r d l; decide
+      (if l = s.castSucc ∧ u = 2 ∧ r = 2 ∧ d = 2 then 1 else 0) := by
+  revert s u r d l; decide +kernel
 
 private theorem rvbProjectorMatrix_covariant (U : Matrix (Fin 2) (Fin 2) ℂ) :
     U * rvbProjectorMatrix = rvbProjectorMatrix *
@@ -145,7 +146,9 @@ private theorem rvbProjectorMatrix_covariant (U : Matrix (Fin 2) (Fin 2) ℂ) :
     · simp only [h.1, h.2.1, h.2.2, and_true, ↓reduceIte, mul_one]
       fin_cases s' <;> fin_cases a <;> simp [Fin.sum_univ_two, rvbVirtualAction]
     · simp only [show ∀ s : Fin 2, ¬(a = s.castSucc ∧ b = 2 ∧ c = 2 ∧ e = 2) from
-        fun _ hs => h hs.2, ↓reduceIte, mul_zero, Finset.sum_const_zero]; split_ifs <;> simp_all
+        fun _ hs => h hs.2, ↓reduceIte, mul_zero, Finset.sum_const_zero]
+      simp only [not_and_or] at h
+      rcases h with h | h | h <;> simp only [h, ↓reduceIte, mul_zero, zero_mul]
   ext s' ⟨u, r, d, l⟩
   simp only [Matrix.mul_apply, rvbProjectorMatrix, Matrix.of_apply, Fintype.sum_prod_type,
     Matrix.kroneckerMap_apply]
@@ -259,8 +262,12 @@ theorem rvbSiteTensor_parity (u r d l : Fin 3) (s : Fin 2) :
   · simp [rvbSiteTensor, h]
   · have hc := (rvbSiteTensorInt_ne_zero s u r d l h).1
     have hsign : rvbParitySign u * rvbParitySign r * rvbParitySign d * rvbParitySign l = -1 := by
-      revert hc; revert u r d l; intro a b c e h1
-      fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases e <;> simp [rvbParitySign] at h1 ⊢
+      have hint : ∀ u r d l : Fin 3,
+          [decide (u ≠ 2), decide (r ≠ 2), decide (d ≠ 2), decide (l ≠ 2)].count true = 1 →
+            (if u = 2 then 1 else -1 : ℤ) * (if r = 2 then 1 else -1) *
+              (if d = 2 then 1 else -1) * (if l = 2 then 1 else -1) = -1 := by decide +kernel
+      have h' := congrArg (Int.cast : ℤ → ℂ) (hint u r d l hc)
+      simpa only [rvbParitySign, Int.cast_mul, Int.cast_ite, Int.cast_one, Int.cast_neg] using h'
     rw [hsign, neg_one_mul]
 
 private theorem torusDress_rvbParityPow (a : ZMod 2) (s : Fin 2) :
@@ -273,8 +280,10 @@ private theorem torusDress_rvbParityPow (a : ZMod 2) (s : Fin 2) :
         rvbSiteTensor u r d l s * (w u * w r * w d * w l) := by
     simp only [torusDress, Matrix.vecMul, dotProduct, torusLegKernel_apply, Matrix.diagonal_apply]
     rw [Finset.sum_eq_single (u, r, d, l) (fun ⟨u', r', d', l'⟩ _ hne => by
-      by_cases hu : u' = u <;> by_cases hr : r = r' <;> by_cases hd : d = d' <;>
-        by_cases hl : l' = l <;> simp_all) (by simp)]; simp [mul_assoc]
+      have h : ¬(u' = u ∧ r = r' ∧ d = d' ∧ l' = l) := fun ⟨hu, hr, hd, hl⟩ => hne (by
+        rw [hu, hr, hd, hl])
+      simp only [not_and_or] at h
+      rcases h with h | h | h | h <;> simp [h]) (by simp)]; simp [mul_assoc]
   rcases zmod2_eq_zero_or_one a with rfl | rfl
   · ext ⟨u, r, d, l⟩; rw [rvbParityPow_zero, ← Matrix.diagonal_one, hdiag]; simp
   · ext ⟨u, r, d, l⟩; rw [rvbParityPow_one, rvbParityMatrix, hdiag]
@@ -334,7 +343,7 @@ theorem not_injective_siteMap_rvbSiteTensor : ¬Function.Injective (siteMap rvbS
     simp only [siteMap, Matrix.mulVecLin_apply, Matrix.mulVec, dotProduct, Matrix.of_apply,
       Pi.single_apply, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ,
       ↓reduceIte, rvbSiteTensor, Pi.zero_apply]
-    exact Int.cast_eq_zero.mpr (by revert s; decide)
+    exact Int.cast_eq_zero.mpr (by revert s; decide +kernel)
   have hxe := hinj (h0.trans (map_zero _).symm)
   exact one_ne_zero (show (1 : ℂ) = 0 by simpa using congrFun hxe (2, 2, 2, 2))
 
@@ -345,7 +354,7 @@ theorem not_isVertexInjective_rvbPEPS {width height : ℕ} [NeZero width] [NeZer
   intro hinj
   apply (hinj (0, 0)).ne_zero (fun _ => (2 : Fin 3))
   funext s; change (rvbSiteTensorInt s 2 2 2 2 : ℂ) = 0
-  have hz : rvbSiteTensorInt s 2 2 2 2 = 0 := by revert s; decide
+  have hz : rvbSiteTensorInt s 2 2 2 2 = 0 := by revert s; decide +kernel
   simp [hz]
 
 /-- Source: arXiv:2011.12127, Appendix A; arXiv:1203.4816.
@@ -624,7 +633,8 @@ theorem rvbSeamState_swap (x₀ : ZMod width) (y₀ : ZMod height) (a b : ZMod 2
     rvbSeamState x₀ y₀ a b σ =
       rvbSeamState y₀ x₀ b a (fun v : TorusVertex height width => σ v.swap) := by
   rw [rvbSeamState_eq_sum_dimer, rvbSeamState_eq_sum_dimer]
-  have hcount : ∀ p q r s : Bool, [p, q, r, s].count true = [q, p, s, r].count true := by decide
+  have hcount : ∀ p q r s : Bool, [p, q, r, s].count true = [q, p, s, r].count true := by
+    decide +kernel
   let eCov : {c : (TorusVertex width height → Bool) × (TorusVertex width height → Bool) //
         IsTorusDimerCovering c.1 c.2} ≃
       {c : (TorusVertex height width → Bool) × (TorusVertex height width → Bool) //
@@ -784,7 +794,9 @@ theorem rvbFluxSector_rvbHorizWitness [Fact (2 < width)] (hw : Even width) (a b 
       simp [Bool.eq_true_of_not_eq_false htrue, rvbHorizWitness, h12, rvbSingletY_diag]
     have halt (x : ZMod width) (y : ZMod height) : c.val.1 (x + 1, y) = !c.val.1 (x, y) := by
       have hcount := c.property (x + 1, y); simp only [hvert, add_sub_cancel_right] at hcount
-      cases p : c.val.1 (x + 1, y) <;> cases q : c.val.1 (x, y) <;> simp_all
+      generalize c.val.1 (x + 1, y) = p at hcount ⊢
+      generalize c.val.1 (x, y) = q at hcount ⊢
+      revert p q; decide
     apply hc; refine Subtype.ext (Prod.ext (funext fun ⟨x, y⟩ => ?_) (funext hvert))
     let f : ZMod width → Bool := fun z => c.val.1 (z, y) == (z.val % 2 == 0)
     have hf (z : ZMod width) : f (z + 1) = f z := by

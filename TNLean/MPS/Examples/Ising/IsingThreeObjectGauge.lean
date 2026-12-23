@@ -52,7 +52,6 @@ private theorem mulTensorR_fromBlocks {R : Type*} [CommRing R] {d m n k : ℕ}
   obtain ⟨y, rfl⟩ := (sumStackEquiv m n k).surjective y
   rcases x with x | x <;> rcases y with y | y
   all_goals simp [mulTensorR, sumStackEquiv]
-  all_goals simp [Matrix.sum_apply, Matrix.kroneckerMap_apply]
 
 private theorem thetaThreeZ_eq_fromBlocks (h h' : Fin 10) : thetaThreeZ (h, h') =
     (Matrix.fromBlocks (thetaTwoZ (h, h')) 0 0 ((sqrtd : ℤ√2) • isingSigmaZ (h, h'))).submatrix
@@ -158,8 +157,8 @@ private def threeBlockCoord : BlockSpace isingThreeBlockDim (Finset.univ : Finse
   | ⟨Sum.inr t, _⟩ => if ht : t.val < 16 then Sum.inl ⟨8 + t.val, by omega⟩
     else Sum.inr ⟨6 + (t.val - 16), by omega⟩
 
-private theorem threeBlockCoord_bijective : Function.Bijective threeBlockCoord := by
-  decide +kernel
+private theorem threeBlockCoord_bijective : Function.Bijective threeBlockCoord :=
+  (Fintype.bijective_iff_surjective_and_card _).mpr ⟨by decide +kernel, by decide +kernel⟩
 
 private noncomputable def threeBlockEquiv :
     BlockSpace isingThreeBlockDim (Finset.univ : Finset (Fin 4)) 26 ≃ Fin 40 :=
@@ -242,7 +241,7 @@ private theorem threeBlockIdentity (h h' : Fin 10) :
       Matrix.zero_apply, add_lt_iff_neg_left, not_lt_zero, hp8, Matrix.fromBlocks_apply₂₁,
       Matrix.fromBlocks_apply₂₂, Matrix.smul_apply, hp6, Fin.castLT_mk, ht6, Fin.subNat_mk,
       smul_eq_mul, mul_zero]
-    all_goals simp_all
+    simp_all
   · obtain ⟨s', hs'⟩ := s'
     fin_cases s'
     all_goals by_cases ht : t.val < 16
@@ -263,7 +262,7 @@ private theorem threeBlockIdentity (h h' : Fin 10) :
       Matrix.zero_apply, add_lt_iff_neg_left, not_lt_zero, hq8, Matrix.fromBlocks_apply₁₂,
       Matrix.fromBlocks_apply₂₂, Matrix.smul_apply, ht6, Fin.subNat_mk, hq6, Fin.castLT_mk,
       smul_eq_mul, mul_zero]
-    all_goals simp_all
+    simp_all
   · by_cases ht : t.val < 16 <;> by_cases ht' : t'.val < 16
     all_goals have ht4 : ¬ 8 + t.val < 4 := by omega
     all_goals have ht8 : ¬ 8 + t.val < 8 := by omega

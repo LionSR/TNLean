@@ -147,6 +147,21 @@ def sectorActionZ : Fin 10 → Matrix (Fin 10) (Fin 10) (ℤ√2)
 
 private theorem actZsqrt2Tensor_thetaThreeZ :
     ∀ h, actZsqrt2Tensor thetaThreeZ (productStateZ 6) h = sectorActionZ h := by
+  have hsingle : ∀ h, actZsqrt2Tensor thetaThreeZ (productStateZ 6) h =
+      Matrix.of fun x y : Fin (10 * 1) => thetaThreeZ (h, 6) x.divNat y.divNat := fun h => by
+    refine Matrix.ext fun x y => ?_
+    have hxy : x.modNat = y.modNat := Subsingleton.elim (α := Fin 1) _ _
+    have hsum : (∑ j, thetaThreeZ (h, j) ⊗ₖ productStateZ 6 j) =
+        thetaThreeZ (h, 6) ⊗ₖ (1 : Matrix (Fin 1) (Fin 1) (ℤ√2)) := by
+      rw [Finset.sum_eq_single 6 (fun j _ hj => by rw [productStateZ, ite_eq_right hj,
+        Matrix.kronecker_zero]) (by simp), productStateZ, ite_eq_left rfl]
+    change (∑ j, thetaThreeZ (h, j) ⊗ₖ productStateZ 6 j) (x.divNat, x.modNat)
+      (y.divNat, y.modNat) = _
+    rw [hsum, Matrix.kroneckerMap_apply, hxy, Matrix.one_apply_eq, mul_one]
+    rfl
+  intro h
+  rw [hsingle]
+  revert h
   decide +kernel
 
 theorem sectorAction_eq (h : Fin 10) : sectorAction h = complexOfZsqrt2 (sectorActionZ h) := by

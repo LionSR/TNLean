@@ -246,6 +246,62 @@ theorem isingFusion_of_signedPerm {DX DY k z : ℕ}
       exact mul_mulTensorR_mul_transpose_eq_list _ _ _ _ _ _ _ _ hX hY next hnext hzero G h h')
     hL
 
+private theorem list_sum_map_eq_sum_filter {ι : Type*} (L : List ι) (c g : ι → ℤ√2)
+    (hg : ∀ p, c p = 0 → g p = 0) :
+    (L.map g).sum = ((L.filter fun p => c p ≠ 0).map g).sum := by
+  induction L with
+  | nil => rfl
+  | cons p L ih =>
+    by_cases hp : c p = 0
+    · simp [hp, hg p hp, ih]
+    · simp [hp, ih]
+
+/-- **The sector identity from the positions of the matrix units.** If each column `u` of the
+gauge has one nonzero entry, `c u` in the row `σ u`, a conjugated stacked letter is a sum of
+matrix units with explicit positions and coefficients. The hypothesis `hdiag` of
+`isingFusion_of_signedPerm` holds when, for each pair of labels in one sector, the summands with
+a nonzero coefficient are exactly the target matrix unit, or none if the target vanishes. -/
+theorem signedPerm_stackedLetter_eq {DX DY k z : ℕ} {a b t : Fin 10 → Fin 10 → ℤ√2}
+    {l r : Fin 10 → Fin 10 → Fin DX} {l' r' : Fin 10 → Fin 10 → Fin DY}
+    {lt rt : Fin 10 → Fin 10 → Fin k} {next : Fin 10 → List (Fin 10)}
+    {G : Matrix (Fin (k + z)) (Fin (DX * DY)) (ℤ√2)} (σ : Fin (DX * DY) → Fin (k + z))
+    (c : Fin (DX * DY) → ℤ√2) (hG : G = Matrix.of fun x u => if σ u = x then c u else 0)
+    (hlist : ∀ h h', isingRho h' = isingRho h →
+      ((next h).map fun j =>
+        (a h j * b j h' * c (finProdFinEquiv (l h j, l' j h')) *
+            c (finProdFinEquiv (r h j, r' j h')),
+          σ (finProdFinEquiv (l h j, l' j h')), σ (finProdFinEquiv (r h j, r' j h')))).filter
+            (fun p => p.1 ≠ 0) =
+        if t h h' = 0 then []
+        else [(t h h', Fin.castAdd z (lt h h'), Fin.castAdd z (rt h h'))])
+    (h h' : Fin 10) (hρ : isingRho h' = isingRho h) :
+    (Matrix.of fun x y => ((next h).map fun j =>
+      a h j * b j h' * G x (finProdFinEquiv (l h j, l' j h')) *
+        G y (finProdFinEquiv (r h j, r' j h'))).sum) =
+      t h h' • Matrix.single (Fin.castAdd z (lt h h')) (Fin.castAdd z (rt h h')) 1 := by
+  refine Matrix.ext fun x y => ?_
+  let g : ℤ√2 × Fin (k + z) × Fin (k + z) → ℤ√2 :=
+    fun p => if p.2.1 = x ∧ p.2.2 = y then p.1 else 0
+  let f : Fin 10 → ℤ√2 × Fin (k + z) × Fin (k + z) := fun j =>
+    (a h j * b j h' * c (finProdFinEquiv (l h j, l' j h')) * c (finProdFinEquiv (r h j, r' j h')),
+      σ (finProdFinEquiv (l h j, l' j h')), σ (finProdFinEquiv (r h j, r' j h')))
+  have hf : ((next h).map fun j => a h j * b j h' * G x (finProdFinEquiv (l h j, l' j h')) *
+      G y (finProdFinEquiv (r h j, r' j h'))) = ((next h).map f).map g := by
+    rw [List.map_map]
+    refine List.map_congr_left fun j _ => ?_
+    simp only [hG, f, g, Matrix.of_apply, Function.comp_apply, mul_ite, ite_mul, mul_zero,
+      zero_mul, ite_and]
+    split_ifs <;> rfl
+  rw [Matrix.of_apply, hf, list_sum_map_eq_sum_filter _ (·.1) g
+    (fun p hp => by simp only [g, hp, ite_self]), hlist h h' hρ, Matrix.smul_apply,
+    Matrix.single_apply]
+  split_ifs with h0 h1 h1
+  · rw [h0, zero_smul]; rfl
+  · rw [h0, zero_smul]; rfl
+  · simp only [List.map_cons, List.map_nil, List.sum_singleton, g, h1, and_self, ite_true,
+      smul_eq_mul, mul_one]
+  · simp only [List.map_cons, List.map_nil, List.sum_singleton, g, h1, ite_false, smul_zero]
+
 private theorem isingPsiFlip_eq_iff : ∀ a b : Fin 3, isingPsiFlip a = isingPsiFlip b ↔ a = b := by
   decide
 

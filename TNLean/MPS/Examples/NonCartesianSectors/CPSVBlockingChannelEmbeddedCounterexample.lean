@@ -69,10 +69,15 @@ private def endpointPairing : Matrix (Fin 4) (Fin 4) ℝ :=
 private lemma endpointPairing_eq :
     (rightPairing * obstructionBoundary * leftPairing)ᵀ =
       Matrix.map endpointPairing Complex.ofReal := by
+  have hRX : rightPairing * obstructionBoundary =
+      !![-1 / 10, 1 / 10; -1 / 5, 1 / 10; -3 / 10, 1 / 10; -2 / 5, 1 / 10] := by
+    ext i j
+    rw [Matrix.mul_apply, Fin.sum_univ_two]
+    fin_cases i <;> fin_cases j <;> simp [rightPairing, obstructionBoundary] <;> norm_num
+  rw [hRX]
   ext i j
-  fin_cases i <;> fin_cases j <;>
-    norm_num [rightPairing, obstructionBoundary, leftPairing, endpointPairing,
-      Matrix.mul_apply, Fin.sum_univ_two]
+  rw [Matrix.transpose_apply, Matrix.mul_apply, Fin.sum_univ_two]
+  fin_cases i <;> fin_cases j <;> simp [leftPairing, endpointPairing] <;> norm_num
 
 /-- The rank-one matrix \(\lvert l_i)(r_k\rvert\) joining two sector labels. -/
 private def leftRightMatrix (i k : Fin 4) : Matrix (Fin 2) (Fin 2) ℂ :=

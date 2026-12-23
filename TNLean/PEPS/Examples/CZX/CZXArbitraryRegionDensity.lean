@@ -93,7 +93,8 @@ theorem czxInteriorPlaquettes_sdiff (R : Finset (TorusVertex width height)) :
 theorem czxBoundaryPlaquettes_sdiff (R : Finset (TorusVertex width height)) :
     czxBoundaryPlaquettes (Finset.univ \ R) = czxBoundaryPlaquettes R := by
   ext p; simp only [czxBoundaryPlaquettes, Finset.mem_filter, Finset.mem_univ, true_and,
-    Finset.mem_sdiff, not_not]; tauto
+    Finset.mem_sdiff, not_not]
+  exact and_comm
 theorem disjoint_czxInterior_czxBoundary (R : Finset (TorusVertex width height)) :
     Disjoint (czxInteriorPlaquettes R) (czxBoundaryPlaquettes R) :=
   Finset.disjoint_left.mpr fun p hI hB ↦
@@ -174,6 +175,11 @@ theorem czxRegionPlaquettePhysical_injective (R : Finset (TorusVertex width heig
 
 end PlaquettePartition
 
+/- Unification of spin configurations over these plaquette sets must not unfold the sets, and
+unification of open-region weights must not unfold their defining sums. -/
+attribute [local irreducible] czxInteriorPlaquettes czxExteriorPlaquettes czxBoundaryPlaquettes
+  czxTouchedPlaquettes openRegionWeight
+
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
 local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
@@ -246,8 +252,15 @@ theorem exists_boundaryEdge_tail_eq (R : Finset (TorusVertex width height))
   · exact ⟨torusUpEdge _, (isRegionBoundaryEdge_torusUpEdge_iff R _).mpr
       (Or.inr ⟨h4.2, by simpa using h4.1⟩), by simp [h4.2]⟩
   exfalso; obtain ⟨⟨u, hu, huR⟩, ⟨v, hv, hvR⟩⟩ := hp
-  simp only [czxPlaquetteCorners, Finset.mem_insert, Finset.mem_singleton] at hu hv
-  rcases hu with rfl | rfl | rfl | rfl <;> rcases hv with rfl | rfl | rfl | rfl <;> tauto
+  rw [not_and_not_right] at h1 h2 h3 h4
+  have hall : ∀ w ∈ czxPlaquetteCorners p, (w ∈ R ↔ p ∈ R) := fun w hw ↦ by
+    simp only [czxPlaquetteCorners, Finset.mem_insert, Finset.mem_singleton] at hw
+    rcases hw with rfl | rfl | rfl | rfl
+    · exact ⟨fun h ↦ h2 (h1 h), fun h ↦ h4 (h3 h)⟩
+    · exact ⟨h2, fun h ↦ h1 (h4 (h3 h))⟩
+    · exact ⟨fun h ↦ h2 (h1 (h4 h)), h3⟩
+    · exact Iff.rfl
+  exact hvR ((hall v hv).2 ((hall u hu).1 huR))
 
 /-! ### Closed-state plaquette characterization and arbitrary-region map `F_R` -/
 
@@ -736,7 +749,7 @@ theorem regionPhysicalProductMatrix_czxRegionBoundaryMatrix_intertwines
   rw [czxRegionBoundaryFlip_effective] at hphys
   simpa [regionPhysicalMap_apply, regionPhysicalProductMatrix, Matrix.mul_apply,
     czxRegionBoundaryMatrix, czxRegionEffectiveSymmetry, czxRegionEffectiveSymmetryPhase,
-    Matrix.monomial_apply, mul_ite, mul_comm] using hphys
+    Matrix.monomial_apply, mul_ite, mul_comm, -Finset.univ_eq_empty, -forall_const] using hphys
 
 /-- **Arbitrary-region symmetry intertwining on `V_R`:** `U_R * V_R = V_R * U_{∂R}^eff`. -/
 theorem regionPhysicalProductMatrix_czxRegionBoundaryIsometry_intertwines
@@ -794,7 +807,7 @@ theorem range_openRegionMap_eq_range_czxRegionBoundaryMatrix_of_noCheckerboard
     obtain ⟨η, hημ, hηw⟩ : ∃ η : RegionIncidentConfig (czxPEPS width height) R,
         regionIncidentBoundaryLabel (czxPEPS width height) R η = μ ∧
           regionIncidentWeight (czxPEPS width height) R η σ ≠ 0 := by
-      by_contra hc; simp [hc] at hσ
+      by_contra hc; exact hσ (ite_eq_right hc)
     let ζ : Edge (torusGraph width height) → Fin 4 :=
       fun e ↦ if he : ManyBody.IsRegionIncidentEdge R e then η ⟨e, he⟩ else 0
     let σext : TorusVertex width height → Fin 16 := fun v ↦ if hv : v ∈ R then σ ⟨v, hv⟩ else 0
@@ -879,7 +892,7 @@ theorem boundaryMatrix_conjTranspose_mul_self (B : SimpleDualBoundary R P) :
       show (⟨czxBoundaryHeadPlaquette R (B.edgeEquiv i).val,
         czxBoundaryHeadPlaquette_mem_czxBoundaryPlaquettes R (B.edgeEquiv i).property⟩ :
           {p // p ∈ czxBoundaryPlaquettes R}) = B.boundaryPlaquetteEquiv (i + 1) from
-        Subtype.ext (B.head_eq i)]; simp [e]
+        Subtype.ext (B.head_eq i)]; simp [e, -map_add]
   rw [hsub]; ext c₁ c₂
   simpa [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.submatrix_apply, Matrix.one_apply,
     e.injective.eq_iff] using congrFun (congrFun

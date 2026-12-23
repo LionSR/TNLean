@@ -398,28 +398,64 @@ theorem dimer_trace_evalWord_of_compression (f f' : Fin 2)
 
 /-! ### The letter identity of the fusion of the zero sector with itself -/
 
-private theorem dimer_letter_int_even : ∀ a : Fin 8 × Fin 8,
-    bitF a.1 = 0 →
-      bitF a.2 = 0 →
-        (2 : ℤ) • dimerStackEven 0 0 a.1
-            a.2 =
-          ∑ s, dimerCoefInt s • pairBlockInt (dimerBlockInt 0 0) s a := by
-  decide +kernel
+private theorem dimerMInt_eq_pairKron (f : Fin 2) {a b : Fin 8} (h : bitF a = bitF b) :
+    dimerMInt f a b = pairKron (dimerScalarInt f a • Matrix.single (bitL a) (bitR a) 1)
+      (Matrix.single (bitL b) (bitR b) 1) := by
+  have hs : ∀ (c : ℤ) (P Q : Matrix (Fin 2) (Fin 2) ℤ),
+      pairKron (c • P) Q = c • pairKron P Q := fun c P Q => by
+    ext x y
+    exact mul_assoc _ _ _
+  have hE : ∀ l r l' r' : Fin 2,
+      (Matrix.single (finProdFinEquiv (l, l')) (finProdFinEquiv (r, r')) 1 :
+        Matrix (Fin 4) (Fin 4) ℤ) =
+      pairKron (Matrix.single l r 1) (Matrix.single l' r' 1) := fun l r l' r' => by
+    rw [pairKron, Matrix.single_kronecker_single, mul_one, Matrix.submatrix_single_equiv,
+      Equiv.symm_symm]
+  rw [dimerMInt, ite_eq_left h, hs, hE]
 
-private theorem dimer_letter_int_odd : ∀ a : Fin 8 × Fin 8,
-    bitF a.1 = 1 →
-      bitF a.2 = 1 →
-        (2 : ℤ) • dimerStackOdd 0 0 a.1
-            a.2 =
-          ∑ s, dimerCoefInt s • pairBlockInt (dimerBlockInt 0 0) s a := by
-  decide +kernel
+/-- **The integer letter identity of the fusion of the zero sector with the sector `g`**, on the
+letters whose two bond indices carry the sector label `c`. -/
+theorem dimer_letter_int_of_flag_eq (g c : Fin 2) {i k : Fin 8} (hi : bitF i = c)
+    (hk : bitF k = c) (e : Fin 4 → Fin 8) (he : e = ![![0, 2, 4, 6], ![1, 3, 5, 7]] c) :
+    (2 : ℤ) • (∑ j, dimerMInt 0 i (e j) ⊗ₖ dimerMInt g (e j) k).submatrix
+        (finProdFinEquiv (m := 4) (n := 4)).symm (finProdFinEquiv (m := 4) (n := 4)).symm =
+      ∑ s, dimerCoefInt s • pairBlockInt (dimerBlockInt 0 g) s (i, k) := by
+  have hflag : ∀ j, bitF (e j) = c := by
+    subst he
+    clear hi hk
+    revert c
+    decide
+  let t : Fin 2 → ℤ := fun s => if c = 1 ∧ g + s = 1 then -1 else 1
+  have hin : (2 : ℤ) • ∑ j, pairKron (Matrix.single (bitL (e j)) (bitR (e j)) 1)
+        (dimerScalarInt g (e j) • Matrix.single (bitL (e j)) (bitR (e j)) 1) =
+      ∑ s, (dimerCoefInt s * t s) • pairProjInt s := by
+    subst he
+    clear hi hk hflag
+    revert c g
+    decide +kernel
+  have ht : ∀ s, dimerBlockInt 0 g s (i, k) = t s • dimerMInt 0 i k := fun s => by
+    rw [dimerBlockInt, dimerTargetInt, dimerMInt_eq_sign_smul, hi, zero_add]
+  simp only [pairBlockInt, ht, dimerMInt_eq_pairKron _ (hi.trans (hflag _).symm),
+    dimerMInt_eq_pairKron _ ((hflag _).trans hk.symm), dimerMInt_eq_pairKron _ (hi.trans hk.symm)]
+  exact stackedPair_int_identity _ _ _ _ _ _ hin
+
+/-- **The integer letter identity of the fusion of the zero sector with the sector `g`**
+(`p6_examples_compression_data.md`, §1.3). -/
+theorem dimer_letter_int_zero (g : Fin 2) (a : Fin 8 × Fin 8) :
+    (2 : ℤ) • dimerStackedInt 0 g a =
+      ∑ s, dimerCoefInt s • pairBlockInt (dimerBlockInt 0 g) s a := by
+  refine dimer_letter_int_of_halves 0 g (fun a h₁ h₂ => ?_) (fun a h₁ h₂ => ?_) a
+  · rw [← dimer_letter_int_of_flag_eq g 0 h₁ h₂ _ rfl, Fin.sum_univ_four]
+    rfl
+  · rw [← dimer_letter_int_of_flag_eq g 1 h₁ h₂ _ rfl, Fin.sum_univ_four]
+    rfl
 
 /-- **The integer letter identity of the fusion of the zero sector with itself**
 (`p6_examples_compression_data.md`, §1.3). -/
 theorem dimer_letter_int (a : Fin 8 × Fin 8) :
     (2 : ℤ) • dimerStackedInt 0 0 a =
       ∑ s, dimerCoefInt s • pairBlockInt (dimerBlockInt 0 0) s a :=
-  dimer_letter_int_of_halves 0 0 dimer_letter_int_even dimer_letter_int_odd a
+  dimer_letter_int_zero 0 a
 
 /-! ### Normality and inequivalence of the sectors -/
 

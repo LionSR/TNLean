@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
 import TNLean.MPS.Examples.CZX.CZXDecoratedTensor
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 
 /-!
 # The decorated CZX matrix product unitary: fusion tensors and the anomaly `ω = -1`
@@ -81,7 +82,7 @@ theorem czxDecoratedSquare_eq (a : Fin 2 × Fin 2) :
     mulTensor_complexOfRing _ czxDecoratedIntTensor czxDecoratedIntTensor a
   have hint : ∀ b, mulIntTensor czxDecoratedIntTensor czxDecoratedIntTensor b =
       czxDecoratedSquareInt b := by
-    decide
+    decide_sparse
   rw [h, hint]
 
 /-! ### The fusion tensors -/
@@ -112,12 +113,12 @@ private theorem czxDecoratedSquareInt_mul (a b : Fin 2 × Fin 2) :
     czxDecoratedSquareInt a * czxDecoratedSquareInt b =
       czxDecoratedSquareInt a * czxFusionVInt * czxFusionVHatInt * czxDecoratedSquareInt b := by
   revert a b
-  decide
+  decide_sparse
 
 private theorem czxFusionInt_contract_letter (a : Fin 2 × Fin 2) :
     czxFusionVHatInt * czxDecoratedSquareInt a * czxFusionVInt = pairDeltaInt a • 1 := by
   revert a
-  decide
+  decide_sparse
 
 /-- The case of no site of the second equation of `eq:Ured`: `V̂ V = 1`.
 
@@ -125,7 +126,7 @@ Source: arXiv:2405.00439, `Papers/2405.00439/MPU-DW.tex` lines 455–477 (`m = 0
 theorem czxFusionVHat_mul_czxFusionV : czxFusionVHat * czxFusionV = 1 := by
   rw [czxFusionVHat, czxFusionV, ← complexOfInt_mul, ← complexOfInt_one]
   congr 1
-  decide
+  decide_sparse
 
 /-- Project result: two neighboring double-layer sites already factor through the fusion
 tensors, `S^a S^b = S^a V V̂ S^b`. This is the first equation of `eq:Ured` with no intermediate
@@ -267,7 +268,7 @@ private theorem czxDecorated_associator_int : ∀ i₀ j₀ i₁ j₁ i₂ j₂ 
         czxDecoratedCubeInt i₂ j₂ * czxAssocRightInt =
       -(czxDecoratedIntTensor (i₀, j₀) * czxDecoratedIntTensor (i₁, j₁) *
         czxDecoratedIntTensor (i₂, j₂)) := by
-  decide
+  decide_sparse
 
 /-- **The anomaly of the decorated CZX operator is `ω = -1`** (`eq:Uanomal` on three sites):
 fusing the upper two of three stacked layers by `V̂` at the left end and the lower two by `V` at

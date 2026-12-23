@@ -144,10 +144,13 @@ bound `i ≤ 2` in arXiv:0909.5347, lines 496–499. -/
 theorem threePauliTensor_wordSpan_two : Kraus.wordSpan threePauliTensor 2 = ⊤ := by
   let W := Kraus.wordSpan threePauliTensor 2
   have hproduct (a b : Fin 3) : SpinCover.pauli a * SpinCover.pauli b ∈ W := by
+    have hword : Kraus.evalWord threePauliTensor [a, b] =
+        (pauliNormalization * pauliNormalization) • (SpinCover.pauli a * SpinCover.pauli b) := by
+      simp only [Kraus.evalWord_cons, Kraus.evalWord_nil, Matrix.mul_one, threePauliTensor,
+        Matrix.smul_mul, Matrix.mul_smul, smul_smul]
     apply (W.smul_mem_iff
       (mul_ne_zero pauliNormalization_ne_zero pauliNormalization_ne_zero)).mp
-    simpa [threePauliTensor, Kraus.evalWord, Matrix.smul_mul, Matrix.mul_smul,
-      smul_smul] using Kraus.evalWord_mem_wordSpan threePauliTensor [a, b]
+    exact hword ▸ Kraus.evalWord_mem_wordSpan threePauliTensor [a, b]
   have hone : (1 : Matrix (Fin 2) (Fin 2) ℂ) ∈ W := by
     simpa only [PauliDissipation.pauli_sq] using hproduct 0 0
   have hPauli (k : Fin 3) : SpinCover.pauli k ∈ W := by

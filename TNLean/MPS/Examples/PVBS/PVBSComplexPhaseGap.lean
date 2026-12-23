@@ -39,6 +39,14 @@ open scoped Matrix BigOperators InnerProductSpace ComplexOrder ComplexConjugate 
 
 namespace MPSTensor
 
+/-- A cached instance: `map_sum` and `map_zero` for a linear equivalence otherwise repeat a slow
+search for this instance at every use. -/
+private local instance (priority := high) addMonoidHomClass_linearEquiv {E F : Type*}
+    [AddCommMonoid E] [AddCommMonoid F] [Module ℂ E] [Module ℂ F] :
+    AddMonoidHomClass (E ≃ₗ[ℂ] F) E F where
+  map_add f := f.map_add
+  map_zero f := f.map_zero
+
 /-! ### Section 1: Complex-phase local projector, periodic decomposition, and uniform gap bound -/
 
 private theorem bulkGap_eq_one_sub (μ : ℝ) :
@@ -404,7 +412,7 @@ theorem pvbsPeriodicMinDispersion_bounds (μ : ℝ) (hμ : 0 ≤ μ) (θ : ℝ) 
   rw [pvbsPeriodicMinDispersion, dite_eq_left hN]
   constructor
   · rw [Finset.le_inf'_iff]; intro m _; rw [bulkGap_eq_one_sub, pvbsPeriodicDispersion]
-    nlinarith [Real.cos_le_one (2 * Real.pi * (m.val : ℝ) / (N : ℝ) + θ)]
+    nlinarith only [Real.cos_le_one (2 * Real.pi * (m.val : ℝ) / (N : ℝ) + θ), ha]
   · let k : ℤ := round (-(N : ℝ) * θ / (2 * Real.pi))
     let m : Fin N := ⟨(k : ZMod N).val, ZMod.val_lt _⟩
     refine (Finset.inf'_le (pvbsPeriodicDispersion μ θ N) (Finset.mem_univ m)).trans ?_
@@ -425,7 +433,7 @@ theorem pvbsPeriodicMinDispersion_bounds (μ : ℝ) (hμ : 0 ≤ μ) (θ : ℝ) 
       rw [hshift, Real.cos_add_int_mul_two_pi, ← Real.cos_abs (2 * Real.pi * (k : ℝ) / (N : ℝ) + θ)]
       exact Real.cos_le_cos_of_nonneg_of_le_pi (abs_nonneg _)
         (div_le_self Real.pi_pos.le (by exact_mod_cast (show 1 ≤ N by omega))) habs
-    rw [pvbsPeriodicDispersion]; nlinarith
+    rw [pvbsPeriodicDispersion]; nlinarith only [ha, hcos_ge]
 
 private theorem tendsto_one_sub_cos_pi_div (μ : ℝ) :
     Filter.Tendsto (fun N : ℕ => 1 - (2 * μ / (1 + μ ^ 2)) * Real.cos (Real.pi / (N : ℝ)))
@@ -463,7 +471,7 @@ theorem hamiltonian_parentRingInteraction_pvbs_complex_eventual_gap_le (q : ℂ)
       div_pos (sq_pos_of_ne_zero (sub_ne_zero.mpr hnorm)) (by positivity)
     rw [bulkGap_eq_one_sub] at hc; rw [pvbsPeriodicDispersion]
     have ha : 0 ≤ 2 * ‖q‖ / (1 + ‖q‖ ^ 2) := by positivity
-    nlinarith [Real.cos_le_one (2 * Real.pi * (m.val : ℝ) / (N : ℝ) + q.arg)]
+    nlinarith only [Real.cos_le_one (2 * Real.pi * (m.val : ℝ) / (N : ℝ) + q.arg), hc, ha]
   exact gap_le_pvbsPeriodicDispersion q hN2 m hpos (hN₀ N hN2 ((le_max_left N₀ 2).trans hN))
 
 /-! ### Section 3: Open-chain one-particle exact spectrum -/
@@ -686,7 +694,8 @@ private theorem pi_mul_succ_div_lt_pi {N : ℕ} (hN : 2 ≤ N) (m : Fin (N - 1))
     Real.pi * (m.val + 1 : ℝ) / N < Real.pi := by
   have hNpos : (0 : ℝ) < N := Nat.cast_pos.mpr (by omega)
   rw [div_lt_iff₀ hNpos]
-  nlinarith [Real.pi_pos, (by exact_mod_cast (show m.val + 1 < N by omega) : (m.val + 1 : ℝ) < N)]
+  nlinarith only [Real.pi_pos,
+    (by exact_mod_cast (show m.val + 1 < N by omega) : (m.val + 1 : ℝ) < N), hN]
 
 private theorem pvbsDirichletSine_ne_zero {N : ℕ} (hN : 2 ≤ N) (m : Fin (N - 1)) :
     WithLp.toLp 2 (pvbsDirichletSine N m) ≠ (0 : EuclideanSpace ℂ (Fin (N - 1))) := fun h => by
@@ -701,7 +710,7 @@ private theorem pvbsOpenDispersion_pos (μ : ℝ) (hμ : 0 ≤ μ) {N : ℕ} (hN
     simpa only [Real.cos_zero] using
       Real.cos_lt_cos_of_nonneg_of_le_pi le_rfl (pi_mul_succ_div_lt_pi hN m).le (by positivity)
   have ha1 : 2 * μ / (1 + μ ^ 2) ≤ 1 := by
-    rw [div_le_one (by positivity)]; nlinarith [sq_nonneg (μ - 1)]
+    rw [div_le_one (by positivity)]; nlinarith only [sq_nonneg (μ - 1)]
   rw [pvbsOpenDispersion]
   rcases eq_or_lt_of_le (show 0 ≤ 2 * μ / (1 + μ ^ 2) by positivity) with h0 | _
   · rw [← h0, zero_mul, sub_zero]; exact zero_lt_one
@@ -791,10 +800,10 @@ private theorem pvbsOpenU_props (q : ℂ) {N : ℕ} (hN : 2 ≤ N) :
         rw [pvbsOpenDispersion, pvbsOpenDispersion] at heq
         have harg := Real.strictAntiOn_cos.injOn
           ⟨by positivity, (pi_mul_succ_div_lt_pi hN m₁).le⟩
-          ⟨by positivity, (pi_mul_succ_div_lt_pi hN m₂).le⟩ (by linarith)
+          ⟨by positivity, (pi_mul_succ_div_lt_pi hN m₂).le⟩ (by linarith only [heq])
         have hval := mul_left_cancel₀ Real.pi_pos.ne'
           ((div_left_inj₀ (Nat.cast_ne_zero.mpr (by omega) : (N : ℝ) ≠ 0)).mp harg)
-        exact hne (Fin.ext (by exact_mod_cast (show (m₁.val : ℝ) = m₂.val by linarith)))
+        exact hne (Fin.ext (by exact_mod_cast (show (m₁.val : ℝ) = m₂.val by linarith only [hval])))
       exact (mul_eq_zero.mp (show ((pvbsOpenDispersion 1 N m₁ - pvbsOpenDispersion 1 N m₂ : ℝ) : ℂ)
           * _ = 0 by push_cast; linear_combination hsym)).resolve_left
         (Complex.ofReal_ne_zero.mpr (sub_ne_zero.mpr hdiff))⟩
@@ -939,10 +948,10 @@ theorem isGapped_pvbsOpenOneParticle_exact (q : ℂ) {N : ℕ} (hN : 2 ≤ N) :
     · right; rw [Complex.real_le_real, pvbsOpenDispersion]
       have ha : 0 ≤ 2 * ‖q‖ / (1 + ‖q‖ ^ 2) := by positivity
       have hle1 : Real.pi / (N : ℝ) ≤ Real.pi * (m.val + 1 : ℝ) / (N : ℝ) :=
-        div_le_div_of_nonneg_right (by nlinarith [Real.pi_pos, Nat.cast_nonneg (α := ℝ) m.val])
+        div_le_div_of_nonneg_right (by nlinarith only [Real.pi_pos, Nat.cast_nonneg (α := ℝ) m.val])
           hNpos.le
-      nlinarith [Real.cos_le_cos_of_nonneg_of_le_pi (by positivity)
-        (pi_mul_succ_div_lt_pi hN m).le hle1]
+      nlinarith only [Real.cos_le_cos_of_nonneg_of_le_pi (by positivity)
+        (pi_mul_succ_div_lt_pi hN m).le hle1, hN, ha, hle1]
   · rcases hgap.right _ ((hasEigenvalue_pvbsOpenOneParticle_iff q hN
       (pvbsOpenDispersion ‖q‖ N ⟨0, by omega⟩ : ℂ)).mpr (Or.inr ⟨⟨0, by omega⟩, rfl⟩)) with h0 | hle
     · exact absurd (Complex.ofReal_injective h0)
@@ -975,7 +984,7 @@ theorem pvbs_bulk_gap_lt_open_oneParticle_gap (q : ℂ) (hq : q ≠ 0) {N : ℕ}
       div_le_self Real.pi_pos.le (by exact_mod_cast (by omega : 1 ≤ N))
     simpa only [Real.cos_zero] using
       Real.cos_lt_cos_of_nonneg_of_le_pi le_rfl hle (div_pos Real.pi_pos hNpos)
-  rw [bulkGap_eq_one_sub]; nlinarith
+  rw [bulkGap_eq_one_sub]; nlinarith only [hapos, hcos]
 
 /-- As `N → ∞`, the exact open-chain one-particle gap converges to `(‖q‖ - 1)² / (1 + ‖q‖²)` for
 every complex parameter `q : ℂ`. -/

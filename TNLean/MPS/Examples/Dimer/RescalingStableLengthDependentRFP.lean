@@ -117,8 +117,8 @@ def A : Fin 4 → Matrix (Fin 2) (Fin 2) ℂ
   | 3 => (3/5 : ℂ) • Matrix.single (1 : Fin 2) (0 : Fin 2) 1
 
 lemma A_map_star (k : Fin 4) : (A k).map (starRingEnd ℂ) = A k := by
-  fin_cases k <;> ext i j <;> fin_cases i <;> fin_cases j <;>
-    simp [A, Matrix.map_apply, starRingEnd_apply]
+  ext i j
+  fin_cases k <;> simp [A, Matrix.single_apply, apply_ite (starRingEnd ℂ), Complex.conj_ofNat]
 
 lemma A_trace (k : Fin 4) : Matrix.trace (A k) = if k = 0 ∨ k = 1 then (4/5 : ℂ) else 0 := by
   fin_cases k <;> simp [A, Matrix.trace]
@@ -163,13 +163,11 @@ lemma R_apply (p q a b : Fin 4) : R (p, q) a b =
 
 lemma physTraceTransfer_R_entry (a b : Fin 4) : physTraceTransfer R a b =
     (25/32 : ℂ) * (Matrix.trace (A a)) * (Matrix.trace (A b)) := by
-  dsimp [physTraceTransfer]
-  -- sum over p of (25/32)*(A a ⊗ conj A b)(bondEquiv.symm p, bondEquiv.symm p)
-  -- The 4 values of bondEquiv.symm p are (0,0), (0,1), (1,0), (1,1)
-  -- Expand the Kronecker product: (A a)(i₁,j₁)*conj(A b)(i₂,j₂)
-  fin_cases a <;> fin_cases b <;>
-    simp [R_apply, Fin.sum_univ_four, Matrix.kroneckerMap_apply,
-      starRingEnd_apply, A, Matrix.trace, bondEquiv_symm_val] <;> norm_num
+  rw [physTraceTransfer, Matrix.sum_apply]
+  simp only [R_apply, A_map_star]
+  rw [← Finset.mul_sum, bondEquiv.symm.sum_comp fun x => (A a ⊗ₖ A b) x x, mul_assoc,
+    ← Matrix.trace_kronecker]
+  rfl
 
 /-- The physical-trace transfer of `R` is idempotent: it is the rank-one
 projector $(25/32)\,|t\rangle\langle t|$ with
@@ -408,8 +406,9 @@ def ChainOK (N : ℕ) (p : Fin N → Fin 4) : Prop :=
 
 /-- `ChainOK N p` is decidable: it is a `Fin N`-indexed universal
 quantification of equalities between `Fin 2` values. -/
-instance decidableChainOK (N : ℕ) (p : Fin N → Fin 4) : Decidable (ChainOK N p) :=
-  inferInstanceAs (Decidable (∀ n : Fin N, bondBit2 (p n) = bondBit1 (p (finRotate N n))))
+instance decidableChainOK (N : ℕ) (p : Fin N → Fin 4) : Decidable (ChainOK N p) := by
+  unfold ChainOK
+  infer_instance
 
 /-- The indicator matrix of the cyclic bond-matching condition:
 `(chainIndicator N) p q = 1` if both `p` and `q` satisfy `ChainOK N`, and
@@ -470,7 +469,7 @@ lemma wMat_posSemidef : wMat.PosSemidef := by
   have hI : ((1 : Matrix (Fin 2) (Fin 2) ℂ)).PosSemidef :=
     Matrix.PosSemidef.one
   have h_eq : wMat = ((7 : ℂ)/25) • (1 : Matrix (Fin 2) (Fin 2) ℂ) + ((9 : ℂ)/25) • J := by
-    ext i j; fin_cases i <;> fin_cases j <;> norm_num [wMat, J]
+    ext i j; fin_cases i <;> fin_cases j <;> simp [wMat, J] <;> norm_num
   rw [h_eq]
   refine Matrix.PosSemidef.add ?_ ?_
   · have h7 : (0 : ℂ) ≤ (7/25 : ℂ) := by positivity
@@ -519,33 +518,45 @@ theorem wMat_eigenvalue_eq_oneLabelChi_entry (k : Fin 2) :
   · refine ⟨![1, -1], by simp, ?_⟩
     simpa [oneLabelChi] using wMat_mulVec_alt
 
+/-- The per-site transfer map keeps the diagonal of its argument, mixed by the entries of
+`wMat`. -/
+private lemma transferMap_A_eq (Y : Matrix (Fin 2) (Fin 2) ℂ) :
+    Kraus.mapLM A Y = Matrix.diagonal fun i =>
+      if i = 0 then 16/25 * Y 0 0 + 9/25 * Y 1 1 else 9/25 * Y 0 0 + 16/25 * Y 1 1 := by
+  rw [Kraus.transferMap_apply, Fin.sum_univ_four]
+  simp only [A, Matrix.conjTranspose_single, smul_mul_assoc, Matrix.single_mul_mul_single,
+    one_mul, Matrix.smul_single]
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp <;> ring
+
 /-- **The per-site transfer map `φ(Y) = Σ_a A^a Y (A^a)^†` is unital.**
 `φ` is `Kraus.mapLM A`, viewing the letter family `A` as an
 `MPSTensor 4 2`. -/
 theorem transferMap_A_one : Kraus.mapLM A 1 = 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Fin.sum_univ_four, A] <;> norm_num
+  rw [transferMap_A_eq, ← Matrix.diagonal_one]
+  congr 1
+  ext i
+  fin_cases i <;> norm_num
 
 /-- `φ` scales the traceless diagonal `diag(1, -1)` by `lambda = 7/25`. -/
 theorem transferMap_A_diag_alt :
     Kraus.mapLM A !![(1 : ℂ), 0; 0, -1] =
       (lambda : ℂ) • !![(1 : ℂ), 0; 0, -1] := by
+  rw [transferMap_A_eq]
   ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Fin.sum_univ_four, A, lambda] <;> norm_num
+  fin_cases i <;> fin_cases j <;> norm_num [lambda]
 
 /-- `φ` annihilates the off-diagonal matrix unit `E₀₁`. -/
 theorem transferMap_A_single01 :
     Kraus.mapLM A (Matrix.single (0 : Fin 2) (1 : Fin 2) (1 : ℂ)) = 0 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Fin.sum_univ_four, A]
+  rw [transferMap_A_eq]
+  simp
 
 /-- `φ` annihilates the off-diagonal matrix unit `E₁₀`. -/
 theorem transferMap_A_single10 :
     Kraus.mapLM A (Matrix.single (1 : Fin 2) (0 : Fin 2) (1 : ℂ)) = 0 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Fin.sum_univ_four, A]
+  rw [transferMap_A_eq]
+  simp
 
 /-- **The explicit eigenvalues of `φ` (`Kraus.mapLM A`).** The
 identity is fixed (eigenvalue `1`), the traceless diagonal `diag(1, -1)` is
