@@ -19,7 +19,8 @@
   references.
 - A second pass removed 102 more declarations, 91 further copies and 11 deprecated names, and
   381 option lines.
-- Net change in Lean sources: 1,311 files, +17,691/−20,249 lines, a reduction of 2,558.
+- A fourth pass removed superseded and abandoned developments and about 140 unused hypotheses.
+- Net change in Lean sources: 1,559 files, +19,922/−38,733 lines, a reduction of 18,811.
 
 ## Weakened hypotheses
 
@@ -218,6 +219,39 @@ Passages whose content was out of date were rewritten or removed:
   declarations that still sit away from their layer. `docs/import_structure.md` was shortened in
   the same way. Names of declarations and modules that no longer exist were corrected in the
   glossary, the formalization notes and the contributor documents.
+
+## Fourth pass
+
+The dependency graph of the compiled declarations was searched for groups that no end result
+uses. Each group below is an earlier route to a theorem that now has another proof, or a
+conditional statement whose condition was never discharged and is no longer needed.
+
+- **Edge blockings by covers.** The construction of the blocked regions around an edge from
+  covers, margins and translated coordinates (`PEPS/Injectivity/Normal/NormalEdgeBlocking*`,
+  `NormalEdgeComplementCover`) is replaced by the direct one. About 3,650 lines.
+- **Endpoint vertices.** The first route to the PEPS Fundamental Theorem inverted the insertion
+  at an endpoint of each edge. It was abandoned for the comparison of blocked regions, and no
+  theorem uses it: `RegionInsertion/{BlockCoefficientTransfer, BlockEndpointInversion,
+  IncidentMatrixForm, IncidentMatrixRealization, OutRegionEndpoint, Realization,
+  RegionTransferMatrix, ResonateIdentity, ResonateReconcile, SpanningStep, ThreeBlockTransfer}`,
+  `Injective/LocalGauge`, and the obstructions met on that route
+  (`Injective/PhysicalToVirtualCounterexample`, `Torus/TorusRowColumnReductionObstruction`,
+  `Torus/Window/{BondTransport, SingleBondPeeling, SingleCrossingObstruction}`). None of the
+  obstructions refutes a claim of the source. Three notes on this route were condensed to its
+  conclusion. About 10,900 lines.
+- **Support algebras of blocked tensors.** The tower of support algebras under blocking and the
+  phase-flip counterexample to one of its steps served no result on renormalization fixed
+  points.
+- **Lemma C.5 of arXiv:1606.00608.** The derivation of the rank-one property from additional
+  assumptions, with the predicate `HasChiTracePowerForm`, is gone; the note
+  `cpgsv17_pf_rank_one` of QICLean records the state of the lemma.
+- **Unused hypotheses.** About 140 hypotheses that the proofs do not use were dropped. Where a
+  theorem with a source label keeps such a hypothesis to match the source, it stays.
+- **Window replacements in PEPS.** The replacement of the tensors in a window was defined twice;
+  one definition remains. The periodic ground space of a torus has a shorter construction.
+- **Cited names.** `scripts/blueprint_decls.py` looks for a cited name in the code only. A name
+  that survives in a docstring no longer counts as declared.
+- **Imports.** Modules that relied on an import of a deleted module now import what they use.
 
 ## Kept although unused
 

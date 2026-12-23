@@ -7,6 +7,7 @@ import Mathlib.Topology.MetricSpace.HausdorffDistance
 import TNLean.MPS.MPU.CanonicalForm.StandardFormParityCounterexample
 import TNLean.MPS.MPU.Symmetry.Phases.LevelTriangularReduction
 import TNLean.MPS.MPU.Symmetry.Phases.SymmetryPathCriterion
+import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
 # Range-three diagonal MPU path and path-fixing symmetry

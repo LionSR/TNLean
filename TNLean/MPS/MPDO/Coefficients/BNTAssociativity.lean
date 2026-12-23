@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.MPDO.Coefficients.BNTCoefficients
+import Mathlib.Algebra.Module.BigOperators
+import Mathlib.LinearAlgebra.LinearIndependent.Defs
 
 /-!
 # Associativity constraints on BNT-label structure coefficients

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockDomainWallAlgebra
+import Mathlib.Analysis.Normed.Group.Tannery
 
 /-!
 # Asymptotic bulk energy density, half-ring domain-wall energy, and cut-bond identity

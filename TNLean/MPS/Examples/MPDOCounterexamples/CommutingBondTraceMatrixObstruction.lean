@@ -11,6 +11,7 @@ import TNLean.MPS.Operator.DensityOperator.ZCL
 import TNLean.MPS.Operator.PairAlphabet
 import QICLean.Kraus.BlockingTransfer
 import TNLean.MPS.CanonicalForm.PhysicalReindex
+import Mathlib.LinearAlgebra.Matrix.Irreducible.Defs
 
 /-!
 # A nonminimal sector factorization with nonprimitive trace matrix

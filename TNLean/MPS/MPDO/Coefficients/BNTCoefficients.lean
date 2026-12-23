@@ -37,8 +37,8 @@ Here `Λ` is the type of BNT labels.  The coefficient `coeff L α β γ` is the
 scalar multiplying the length-`L` BNT operator with label `γ` in the product of
 the length-`L` operators with labels `α` and `β`.
 
-This structure only stores the coefficient system.  The same-length product formula is recorded separately by
-`BNTLabelOperatorFamily.HasSameLengthProductForm`:
+This structure only stores the coefficient system.  The same-length product formula is recorded
+separately by `BNTLabelOperatorFamily.HasSameLengthProductForm`:
 \[
   O_L(M_\alpha)O_L(M_\beta)
     = \sum_\gamma c^{(L)}_{\alpha,\beta,\gamma}O_L(M_\gamma).

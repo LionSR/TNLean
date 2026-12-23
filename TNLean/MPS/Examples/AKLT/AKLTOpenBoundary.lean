@@ -113,11 +113,11 @@ theorem aklt_ker_hamiltonian_parentChainInteraction_two_le_map_groundSpace {N : 
     · intro j
       rw [cyclicRestrictₗ_restrictLast]
       exact cyclicRestrictₗ_mem_groundSpace_of_mem_ker_hamiltonian_parentChainInteraction
-        akltTensor hN hv i (by change s + 2 ≤ N; omega) _
+        akltTensor hv i (by change s + 2 ≤ N; omega) _
     · intro j
       rw [cyclicRestrictₗ_restrictFirst hNpos (by omega)]
       refine cyclicRestrictₗ_mem_groundSpace_of_mem_ker_hamiltonian_parentChainInteraction
-        akltTensor hN hv _ ?_ _
+        akltTensor hv _ ?_ _
       change (s + 1) % N + 2 ≤ N
       rw [Nat.mod_eq_of_lt (by omega)]
       omega

@@ -223,7 +223,7 @@ theorem contiguousRestrictₗ_mem_groundSpace_of_mem_ker_hamiltonian_parentChain
 /-- The cyclic form of the frustration-free extraction: for a window that does not cross the
 right endpoint, the cyclic restriction is the contiguous one. -/
 theorem cyclicRestrictₗ_mem_groundSpace_of_mem_ker_hamiltonian_parentChainInteraction
-    (A : MPTensor α (Fin D)) {L N : ℕ} (hLN : L ≤ N) {v : EuclideanSpace ℂ (Fin N → α)}
+    (A : MPTensor α (Fin D)) {L N : ℕ} {v : EuclideanSpace ℂ (Fin N → α)}
     (hv : v ∈ LinearMap.ker (Matrix.toEuclideanLin (parentChainInteraction A L N).hamiltonian))
     (i : Fin N) (hi : i.val + L ≤ N) (τ : Fin N → α) :
     cyclicRestrictₗ L i τ (WithLp.linearEquiv 2 ℂ (NSiteSpace α N) v) ∈

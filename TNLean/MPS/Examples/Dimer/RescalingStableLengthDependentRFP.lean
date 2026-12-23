@@ -7,6 +7,7 @@ import QICLean.Algebra.Combinatorics.IndexInduction
 import TNLean.MPS.MPDO.Coefficients.LengthIndependentCoefficients
 import Mathlib.Analysis.Matrix.Order
 import Mathlib.RingTheory.Nilpotent.Basic
+import TNLean.MPS.Operator.DensityOperator.ZCL
 
 /-!
 # A rescaling-stable length-dependent coefficient family
