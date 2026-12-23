@@ -57,6 +57,9 @@ open scoped BigOperators Matrix
 
 namespace MPSTensor.MPOSymmetry
 
+-- `simp` would otherwise search for a nonemptiness instance of every index type it meets.
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero
+
 local macro:70 lhs:term:70 " *ₘ " rhs:term:71 : term =>
   `(@HMul.hMul _ _ _ Matrix.instHMulOfFintypeOfMulOfAddCommMonoid $lhs $rhs)
 
@@ -836,11 +839,11 @@ section RepS3RegularPhaseCorollary
 /-- The `Rep(S₃)` fusion table `repS3Mult` is a fusion ring with unit `0` and trivial duality
 `id`. Source: GLM23, `arXiv:2203.12563v3`, §5. -/
 theorem isFusionRing_repS3Mult : MPOTensor.IsFusionRing repS3Mult 0 id where
-  assoc a b c f := by fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases f <;> decide
-  isFusionUnit a b := by fin_cases a <;> fin_cases b <;> decide
+  assoc := by decide
+  isFusionUnit := by unfold IsFusionUnit; decide
   dual_dual _ := rfl
-  apply_unit a b := by fin_cases a <;> fin_cases b <;> decide
-  dual_anti a b c := by fin_cases a <;> fin_cases b <;> fin_cases c <;> decide
+  apply_unit := by decide
+  dual_anti := by decide
 
 /-- Canonical `F`-symbols of the `Rep(S₃)` regular-module MPO representation `(repS3MPO, repS3CG)`.
 Source: GLM23, `arXiv:2203.12563v3`, §§2 & 5. -/

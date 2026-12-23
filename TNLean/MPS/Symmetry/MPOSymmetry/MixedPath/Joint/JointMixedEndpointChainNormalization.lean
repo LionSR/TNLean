@@ -35,6 +35,9 @@ open scoped Matrix.Norms.L2Operator
 
 namespace MPSTensor.MPOSymmetry
 
+-- `simp` would otherwise search for a nonemptiness instance of every index type it meets.
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero
+
 noncomputable section
 
 variable {d₀ d₁ r : ℕ} {D₀ D₁ : Fin r → ℕ}

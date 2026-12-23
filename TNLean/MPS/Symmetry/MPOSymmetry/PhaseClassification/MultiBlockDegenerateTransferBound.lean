@@ -93,11 +93,11 @@ section DegenerateHastingsKoma
 
 open scoped Matrix.Norms.L2Operator
 
-private theorem exists_vector_limit_of_inner_limits' {n α : Type*} [Fintype n] {l : Filter α}
-    [l.NeBot] (b : OrthonormalBasis n ℂ (EuclideanSpace ℂ n))
-    (f : α → EuclideanSpace ℂ n) (c : n → ℂ)
+private theorem exists_vector_limit_of_inner_limits' {n α V : Type*} [Fintype n]
+    [NormedAddCommGroup V] [InnerProductSpace ℂ V] {l : Filter α}
+    [l.NeBot] (b : OrthonormalBasis n ℂ V) (f : α → V) (c : n → ℂ)
     (hc : ∀ i, Tendsto (fun t ↦ ⟪b i, f t⟫_ℂ) l (𝓝 (c i))) :
-    ∃ ξ : EuclideanSpace ℂ n, Tendsto f l (𝓝 ξ) ∧ ∀ i, ⟪b i, ξ⟫_ℂ = c i := by
+    ∃ ξ : V, Tendsto f l (𝓝 ξ) ∧ ∀ i, ⟪b i, ξ⟫_ℂ = c i := by
   let ξ := ∑ i, c i • b i
   have hf : Tendsto f l (𝓝 ξ) :=
     (tendsto_finsetSum Finset.univ fun i _ ↦ (hc i).smul_const (b i)).congr'
@@ -108,8 +108,10 @@ private theorem inner_move_adj {n : Type*} [Fintype n] [DecidableEq n] (A : Matr
     (x y : EuclideanSpace ℂ n) :
     ⟪Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ) Aᴴ x, y⟫_ℂ =
       ⟪x, Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ) A y⟫_ℂ := by
-  rw [← Matrix.star_eq_conjTranspose, map_star, ContinuousLinearMap.star_eq_adjoint,
-    ContinuousLinearMap.adjoint_inner_left]
+  have h : Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ) Aᴴ =
+      star (Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ) A) :=
+    (Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ)).map_star' A
+  rw [h, ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_left]
 
 private theorem inner_cutoff_limit_deg {n : Type*} [Fintype n] [DecidableEq n]
     {q Δ : ℝ} (hq : 0 < q) (hΔ : 0 < Δ) {H : Matrix n n ℂ} (hH : H.IsHermitian)
@@ -155,8 +157,8 @@ private theorem norm_degenerate_ground_commutator_le_gaussian
   have hadj : ∀ (M : Matrix n n ℂ) (x y : EuclideanSpace ℂ n),
       ⟪x, Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ) Mᴴ y⟫_ℂ =
         star ⟪y, Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ) M x⟫_ℂ := fun M x y ↦ by
-    rw [← Matrix.star_eq_conjTranspose, map_star, ContinuousLinearMap.star_eq_adjoint,
-      ContinuousLinearMap.adjoint_inner_right]; exact (inner_conj_symm _ y).symm
+    rw [← inner_move_adj, Matrix.conjTranspose_conjTranspose]
+    exact (inner_conj_symm _ y).symm
   have hminus (i : n) :
       Tendsto (fun ε : ℝ ↦ ⟪b i, L (F ε)ᴴ ψ⟫_ℂ) (nhdsWithin 0 (Set.Ioi 0))
         (𝓝 ((gaussianNegativeFrequencyCutoff q Δ (E₀ - hH.eigenvalues i) : ℂ) *
@@ -254,7 +256,8 @@ private theorem norm_degenerate_ground_commutator_le_gaussian
     calc ‖⟪ψ, L (F ε * B - B * F ε) ψ⟫_ℂ‖
         ≤ ‖ψ‖ * (‖F ε * B - B * F ε‖ * ‖ψ‖) :=
           (norm_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_left (hnorm _) (norm_nonneg ψ))
-      _ ≤ ‖ψ‖ * (K * ‖ψ‖) := by gcongr
+      _ ≤ ‖ψ‖ * (K * ‖ψ‖) := mul_le_mul_of_nonneg_left
+          (mul_le_mul_of_nonneg_right hcomm (norm_nonneg ψ)) (norm_nonneg ψ)
       _ = K * ‖ψ‖ ^ 2 := by ring
   rw [← hz₀_eq]
   have htri : ‖z₀‖ ≤ ‖z₀ - z‖ + ‖z‖ := by
@@ -335,7 +338,9 @@ theorem exists_degenerate_gaussianNegativeFrequency_ground_bound {Δ : ℝ} (hΔ
     refine add_le_add le_rfl (mul_le_mul_of_nonneg_left (add_le_add ?_ le_rfl) (Real.sqrt_nonneg _))
     have hDec : Real.exp (-1 * D_XY) ≤ Real.exp (-ℓ) := Real.exp_le_exp.mpr (by linarith)
     calc (2 * (X.card : ℝ) * Real.exp (-1 * D_XY)) * v * Real.exp (v * T)
-        ≤ (2 * (X.card : ℝ) * Real.exp (-ℓ)) * v * Real.exp (v * T) := by gcongr
+        ≤ (2 * (X.card : ℝ) * Real.exp (-ℓ)) * v * Real.exp (v * T) :=
+          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
+            (mul_le_mul_of_nonneg_left hDec (by positivity)) hv.le) (Real.exp_pos _).le
       _ = (2 * X.card * v) * (Real.exp (-ℓ) * Real.exp (ℓ / 2)) := by rw [htime]; ring
       _ = 2 * X.card * v * Real.exp (-ℓ / 2) := by
           rw [← Real.exp_add, show -ℓ + ℓ / 2 = -ℓ / 2 by ring]
@@ -345,7 +350,9 @@ theorem exists_degenerate_gaussianNegativeFrequency_ground_bound {Δ : ℝ} (hΔ
   calc _ = ‖A‖ * ‖B‖ * (2 * Real.exp (-q / 2) + kernel s⁻¹ 0 *
             ((2 * X.card * Real.exp (-1 * D_XY)) * v * Real.exp (v * T) +
               (2 / T) * Real.exp (-T ^ 2 / (2 * (s : ℝ))))) * ‖ψ‖ ^ 2 := by ring
-    _ ≤ ‖A‖ * ‖B‖ * (C * ((X.card : ℝ) + 1) * Real.exp (-κ * ℓ)) * ‖ψ‖ ^ 2 := by gcongr
+    _ ≤ ‖A‖ * ‖B‖ * (C * ((X.card : ℝ) + 1) * Real.exp (-κ * ℓ)) * ‖ψ‖ ^ 2 :=
+        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hBracket
+          (mul_nonneg (norm_nonneg A) (norm_nonneg B))) (sq_nonneg _)
     _ = _ := by ring
 
 end DegenerateHastingsKoma
@@ -466,6 +473,21 @@ private theorem mixedMapSpectralRadius_lt_one_of_blocksNotGaugePhaseEquiv_TP
         (isIrreducibleFamily_of_isNormal _ (hNorm y)))
       (hTP z) (hTP y) hdim
 
+private theorem tendsto_trace_mul_pow_zero_of_normedSpace {V : Type*} [NormedAddCommGroup V]
+    [NormedSpace ℂ V] [FiniteDimensional ℂ V] (F T : V →ₗ[ℂ] V) (k : ℕ)
+    (hpow : Tendsto (fun n : ℕ ↦ Module.End.toContinuousLinearMap (𝕜 := ℂ) V (T ^ n))
+      atTop (𝓝 0)) :
+    Tendsto (fun n : ℕ ↦ LinearMap.trace ℂ V (F * T ^ (k + n))) atTop (𝓝 0) := by
+  let Φ := Module.End.toContinuousLinearMap (𝕜 := ℂ) V
+  change Tendsto (fun n : ℕ ↦ Φ (T ^ n)) atTop (𝓝 0) at hpow
+  let tr := LinearMap.toContinuousLinearMap ((LinearMap.trace ℂ V).comp Φ.symm.toLinearMap)
+  have h1 := (tr.continuous.tendsto (Φ (F * T ^ k) * 0)).comp
+    ((tendsto_const_nhds (x := Φ (F * T ^ k))).mul hpow)
+  simpa only [Function.comp_def, mul_zero, map_zero, ← map_mul,
+    show ∀ G, tr (Φ G) = LinearMap.trace ℂ _ G from fun G ↦ by
+      change LinearMap.trace ℂ _ (Φ.symm (Φ G)) = _; rw [Φ.symm_apply_apply],
+    pow_add, mul_assoc] using h1
+
 private theorem tendsto_trace_mul_pow_zero {D₁ D₂ : ℕ}
     (F T : Matrix (Fin D₂) (Fin D₁) ℂ →ₗ[ℂ] Matrix (Fin D₂) (Fin D₁) ℂ) (k : ℕ)
     (hpow : Tendsto (fun n : ℕ ↦
@@ -473,18 +495,8 @@ private theorem tendsto_trace_mul_pow_zero {D₁ D₂ : ℕ}
       atTop (𝓝 0)) :
     Tendsto (fun n : ℕ ↦
         LinearMap.trace ℂ (Matrix (Fin D₂) (Fin D₁) ℂ) (F * T ^ (k + n)))
-      atTop (𝓝 0) := by
-  classical
-  let Φ := Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin D₂) (Fin D₁) ℂ)
-  change Tendsto (fun n : ℕ ↦ Φ (T ^ n)) atTop (𝓝 0) at hpow
-  let tr := LinearMap.toContinuousLinearMap
-    ((LinearMap.trace ℂ (Matrix (Fin D₂) (Fin D₁) ℂ)).comp Φ.symm.toLinearMap)
-  have h1 := (tr.continuous.tendsto (Φ (F * T ^ k) * 0)).comp
-    ((tendsto_const_nhds (x := Φ (F * T ^ k))).mul hpow)
-  simpa only [Function.comp_def, mul_zero, map_zero, ← map_mul,
-    show ∀ G, tr (Φ G) = LinearMap.trace ℂ _ G from fun G ↦ by
-      change LinearMap.trace ℂ _ (Φ.symm (Φ G)) = _; rw [Φ.symm_apply_apply],
-    pow_add, mul_assoc] using h1
+      atTop (𝓝 0) :=
+  tendsto_trace_mul_pow_zero_of_normedSpace F T k hpow
 
 private theorem tendsto_trace_compl_pow_zero {d D : ℕ} [NeZero D]
     {C : MPSTensor d D} (hNorm : Kraus.IsNormal C) (hTP : ∑ i, (C i)ᴴ * C i = 1)
@@ -875,7 +887,11 @@ theorem exists_uniform_unital_transfer_bound_of_multiBlock_gapped_path {d : ℕ}
     have hNormX := norm_placeAlong_le (X := fun _ ↦ Fin d) wX X
     have hNormY := norm_placeAlong_le (X := fun _ ↦ Fin d) wY Y
     have hCard : (F.card : ℝ) ≤ L x := by exact_mod_cast card_window_le_mb N 0 (L x)
-    exact hEst.trans (by gcongr)
+    refine hEst.trans (mul_le_mul_of_nonneg_right ?_ (Real.exp_pos _).le)
+    have h1 : K * ((F.card : ℝ) + 1) ≤ K * ((L x : ℝ) + 1) :=
+      mul_le_mul_of_nonneg_left (by linarith) hK.le
+    exact mul_le_mul (mul_le_mul h1 hNormX (norm_nonneg _) (by positivity)) hNormY
+      (norm_nonneg _) (by positivity)
   simpa only [← Real.exp_natCast_mul, mul_comm (t : ℝ) (-κ)] using hle
 
 end UniformTransferBound

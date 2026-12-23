@@ -38,6 +38,9 @@ open scoped Matrix.Norms.Operator
 
 namespace MPSTensor.MPOSymmetry
 
+-- `simp` would otherwise search for a nonemptiness instance of every index type it meets.
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero
+
 private theorem exists_faithful_adjoint_fixed_of_isNormal_unital {d D : ℕ} [NeZero D]
     {A : MPSTensor d D} (hNorm : Kraus.IsNormal A) (hU : Kraus.IsUnital A) :
     ∃ τ : Matrix (Fin D) (Fin D) ℂ,

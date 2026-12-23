@@ -42,6 +42,9 @@ section
 open scoped BigOperators ComplexOrder InnerProductSpace Matrix
 
 namespace MPSTensor
+
+-- `simp` would otherwise search for a nonemptiness instance of every index type it meets.
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero
 namespace MPOSymmetry
 
 noncomputable section

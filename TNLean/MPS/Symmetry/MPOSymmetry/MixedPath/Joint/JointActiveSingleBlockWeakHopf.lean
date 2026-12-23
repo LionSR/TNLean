@@ -136,7 +136,7 @@ theorem mixedEndpointMPO_eq_jointMixedMPO_reindex {D₀ D₁ χ₀ χ₁ m : ℕ
     Equiv.symm_apply_apply, Equiv.symm_symm, jointMixedMPO_equivFin, Matrix.submatrix_apply]
   rcases r with r | r <;> rcases s with s | s <;> rcases k with k | k <;> rcases l with l | l <;>
     rcases x with x | x <;> rcases y with y | y <;>
-    simp [singleBlockJointPhysRawEquiv, mixedEndpointMPOLetter, jointMixedMPOLetter]
+    rfl
 
 private theorem blocksNotGaugePhaseEquiv_of_reindex {α β : Type} {r : ℕ} {dim : Fin r → ℕ}
     {A : ∀ k : Fin r, MPTensor α (Fin (dim k))} {B : ∀ k : Fin r, MPTensor β (Fin (dim k))}

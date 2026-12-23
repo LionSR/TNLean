@@ -256,7 +256,7 @@ theorem rep_one_mulVec_mpvWithBoundary {A : MPSTensor d Dₐ}
       Z * Kraus.evalWord A w ∈ F := by
     intro w
     induction w with
-    | nil => intro Z hZ; simpa using hZ
+    | nil => intro Z hZ; rwa [Kraus.evalWord_nil, Matrix.mul_one]
     | cons i w ih =>
       intro Z hZ
       rw [Kraus.evalWord_cons, ← Matrix.mul_assoc]
@@ -265,7 +265,7 @@ theorem rep_one_mulVec_mpvWithBoundary {A : MPSTensor d Dₐ}
       Kraus.evalWord A w * Z ∈ F := by
     intro w
     induction w with
-    | nil => intro Z hZ; simpa using hZ
+    | nil => intro Z hZ; rwa [Kraus.evalWord_nil, Matrix.one_mul]
     | cons i w ih =>
       intro Z hZ
       rw [Kraus.evalWord_cons, Matrix.mul_assoc]
@@ -282,16 +282,16 @@ theorem rep_one_mulVec_mpvWithBoundary {A : MPSTensor d Dₐ}
       | mem x hx =>
         obtain ⟨σ, rfl⟩ := hx
         exact hwordL _ Z hZ
-      | zero => simp
-      | add x y _ _ hx hy => simpa [Matrix.add_mul] using F.add_mem hx hy
-      | smul c x _ hx => simpa [Matrix.smul_mul] using F.smul_mem c hx
+      | zero => rw [Matrix.zero_mul]; exact F.zero_mem
+      | add x y _ _ hx hy => rw [Matrix.add_mul]; exact F.add_mem hx hy
+      | smul c x _ hx => rw [Matrix.smul_mul]; exact F.smul_mem c hx
     induction hspan N using Submodule.span_induction with
     | mem x hx =>
       obtain ⟨σ, rfl⟩ := hx
       exact hwordR _ _ hMZ
-    | zero => simp
-    | add x y _ _ hx hy => simpa [Matrix.mul_add] using F.add_mem hx hy
-    | smul c x _ hx => simpa [Matrix.mul_smul] using F.smul_mem c hx
+    | zero => rw [Matrix.mul_zero]; exact F.zero_mem
+    | add x y _ _ hx hy => rw [Matrix.mul_add]; exact F.add_mem hx hy
+    | smul c x _ hx => rw [Matrix.mul_smul]; exact F.smul_mem c hx
   have hcompat : ∀ Y, ∃ Z ∈ F,
       MPSTensor.groundSpaceMap A 1 Z = MPSTensor.groundSpaceMap A 1 Y := by
     intro Y

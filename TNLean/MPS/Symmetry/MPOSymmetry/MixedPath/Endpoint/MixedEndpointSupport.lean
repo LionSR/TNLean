@@ -233,6 +233,20 @@ theorem toEuclideanLin_mixedEndpointParentInteraction
         (bondInterpolationMatrix D₀ D₁ γ)).range.starProjection).toLinearMap :=
   LinearEquiv.apply_symm_apply _ _
 
+/-- A family of matrices whose operators are the complements of a continuous family of
+operators is continuous. -/
+theorem continuous_of_toEuclideanLin_eq_one_sub {n : Type*} [Fintype n] [DecidableEq n]
+    {P : ℝ → EuclideanSpace ℂ n →L[ℂ] EuclideanSpace ℂ n} (hP : Continuous P)
+    {H : ℝ → Matrix n n ℂ}
+    (hH : ∀ γ, Matrix.toEuclideanLin (H γ) = ((1 - P γ : _ →L[ℂ] _) : _ →ₗ[ℂ] _)) :
+    Continuous H := by
+  let Φ : (EuclideanSpace ℂ n →L[ℂ] EuclideanSpace ℂ n) →ₗ[ℂ] Matrix n n ℂ :=
+    Matrix.toEuclideanLin.symm.toLinearMap.comp (ContinuousLinearMap.coeLM ℂ)
+  refine ((LinearMap.continuous_of_finiteDimensional Φ).comp
+    ((continuous_const (y := 1)).sub hP)).congr fun γ ↦ Matrix.toEuclideanLin.injective ?_
+  rw [hH]
+  exact Matrix.toEuclideanLin.apply_symm_apply _
+
 /-- The extended local parent interaction is continuous through the endpoints.
 Source: arXiv:2203.12563, Section 5, lines 1690–1692. -/
 theorem continuous_mixedEndpointParentInteraction
@@ -240,14 +254,9 @@ theorem continuous_mixedEndpointParentInteraction
     (h₀ : Kraus.IsInjective A₀) (h₁ : Kraus.IsInjective A₁)
     (hD₀ : 0 < D₀) (hD₁ : 0 < D₁) :
     Continuous (mixedEndpointParentInteraction A₀ A₁) := by
-  have hc : Continuous fun γ : ℝ => (1 : EuclideanSpace ℂ (Cfg ((D₀ + D₁) * (D₀ + D₁)) 2) →L[ℂ]
-      EuclideanSpace ℂ (Cfg ((D₀ + D₁) * (D₀ + D₁)) 2)) -
-        (insertedTwoSiteMap (mixedEndpointBase A₀ A₁)
-          (bondInterpolationMatrix D₀ D₁ γ)).range.starProjection :=
-    continuous_const.sub
-      (continuous_mixedEndpoint_extendedSupport_starProjection A₀ A₁ h₀ h₁ hD₀ hD₁)
-  exact (Matrix.toEuclideanLin.symm.toLinearMap.comp
-    (ContinuousLinearMap.coeLM ℂ)).continuous_of_finiteDimensional.comp hc
+  exact continuous_of_toEuclideanLin_eq_one_sub
+    (continuous_mixedEndpoint_extendedSupport_starProjection A₀ A₁ h₀ h₁ hD₀ hD₁)
+    fun _ ↦ LinearEquiv.apply_symm_apply _ _
 
 /-- In the interior the extended interaction is exactly the canonical
 parent interaction of the mixed MPS tensor.

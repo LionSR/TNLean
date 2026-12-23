@@ -27,6 +27,9 @@ open ManyBody.Interaction (translationInvariant)
 
 namespace MPSTensor.MPOSymmetry
 
+-- `simp` would otherwise search for a nonemptiness instance of every index type it meets.
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero
+
 variable {d₀ d₁ r N : ℕ} {D₀ D₁ : Fin r → ℕ}
 
 /-- A translated row-phase selector is the selector at its actual cyclic

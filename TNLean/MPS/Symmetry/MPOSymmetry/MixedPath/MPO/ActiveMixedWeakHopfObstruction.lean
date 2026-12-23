@@ -108,13 +108,16 @@ private theorem mpoWithBoundary_activeIdentityMPO_two_offdiag
 private theorem mixedMPO_boundary_entries_offdiag (Y : Matrix (Fin 2) (Fin 2) ℂ) :
     mpoWithBoundary mixedMPO Y 2 ![0, 2] ![0, 5] = 2 * Y 1 0 ∧
     mpoWithBoundary mixedMPO Y 2 ![0, 5] ![0, 2] = -4 * Y 1 0 := by
-  refine ⟨?_, ?_⟩ <;>
-  norm_num [mpoWithBoundary, List.ofFn_succ, evalWord,
-    mixedMPO, mixedEndpointMPO, mixedEndpointMPOLetter, mixedEndpointPhysicalEquiv,
-    endpointMPO, scalarMPO, physicalInvolution, virtualInvolution,
-    Matrix.trace, Matrix.mul_apply, Fin.sum_univ_succ, Matrix.diagonal_apply,
-    finSumFinEquiv, finProdFinEquiv, Fin.addCases, Fin.divNat, Fin.modNat, Matrix.one_apply]
-  <;> ring
+  have h00 : mixedMPO (0, 0) = Matrix.single 0 0 1 := mixedMPO_letters.1
+  have h25 : mixedMPO (2, 5) = Matrix.single 0 1 2 := mixedMPO_letters.2.2.1
+  have h52 : mixedMPO (5, 2) = Matrix.single 0 1 (-4) := mixedMPO_letters.2.2.2.1
+  constructor
+  · change Matrix.trace (Y * (mixedMPO (0, 0) * (mixedMPO (2, 5) * 1))) = _
+    rw [h00, h25, Matrix.mul_one, Matrix.single_mul_single_same, one_mul, Matrix.trace_mul_single]
+    exact mul_comm _ _
+  · change Matrix.trace (Y * (mixedMPO (0, 0) * (mixedMPO (5, 2) * 1))) = _
+    rw [h00, h52, Matrix.mul_one, Matrix.single_mul_single_same, one_mul, Matrix.trace_mul_single]
+    exact mul_comm _ _
 
 private theorem mpoWithBoundary_blockSum_eq_sum {d r : ℕ} {dim : Fin r → ℕ}
     (O : (a : Fin r) → MPOTensor d (dim a))
