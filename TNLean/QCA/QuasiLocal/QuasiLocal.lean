@@ -29,6 +29,25 @@ Source: arXiv:1703.09188, Appendix, lines 2292--2300. -/
 abbrev QuasiLocalAlgebra (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α] :=
   SpinSystem.QuasiLocalAlgebra (fun _ : ℤ ↦ α)
 
+section Instances
+
+/-! The search for these instances through the C⋆-algebra structure of the completion is long
+and is repeated at every linear map and product, so they are stated once. -/
+
+variable (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α]
+
+noncomputable instance (priority := high) : AddCommMonoid (QuasiLocalAlgebra α) := inferInstance
+
+noncomputable instance (priority := high) : Module ℂ (QuasiLocalAlgebra α) := inferInstance
+
+noncomputable instance (priority := high) : TopologicalSpace (QuasiLocalAlgebra α) := inferInstance
+
+noncomputable instance (priority := high) : Mul (QuasiLocalAlgebra α) := inferInstance
+
+noncomputable instance (priority := high) : Star (QuasiLocalAlgebra α) := inferInstance
+
+end Instances
+
 /-- Canonical dense embedding `AlgebraicLocalAlgebra α →⋆ₐ[ℂ] QuasiLocalAlgebra α`.
 Source: arXiv:1703.09188, Appendix, lines 2296--2300. -/
 noncomputable abbrev algebraicToQuasiLocal (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α] :
