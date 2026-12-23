@@ -3367,6 +3367,7 @@ import TNLean.PEPS.ParentHamiltonian.GInjective.GInjectiveStripParentGroundSpace
 import TNLean.PEPS.ParentHamiltonian.GInjective.GIsometricParentHamiltonian
 import TNLean.PEPS.ParentHamiltonian.GInjective.MixedPhysicalProductMap
 import TNLean.PEPS.ParentHamiltonian.GInjective.RegularRegionBoundaryHamiltonian
+import TNLean.PEPS.ParentHamiltonian.GibbsPurification
 import TNLean.PEPS.ParentHamiltonian.Injective.GInjectiveParentTransport
 import TNLean.PEPS.ParentHamiltonian.Injective.InjectiveCoveringParentGroundSpace
 import TNLean.PEPS.ParentHamiltonian.Injective.InjectiveNearestNeighborParent
