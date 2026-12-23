@@ -685,7 +685,6 @@ import TNLean.MPS.Examples.KramersWannier.KramersWannierSectors
 import TNLean.MPS.Examples.KramersWannier.KramersWannierSource
 import TNLean.MPS.Examples.KramersWannier.KramersWannierTensor
 import TNLean.MPS.Examples.MPDOCounterexamples
-import TNLean.MPS.Examples.MPDOCounterexamples.AlgebraFusionCounterexample
 import TNLean.MPS.Examples.MPDOCounterexamples.CaseIIAbsorptionCounterexample
 import TNLean.MPS.Examples.MPDOCounterexamples.CommutingBondTraceMatrixObstruction
 import TNLean.MPS.Examples.MPDOCounterexamples.KatoDeformedRFPObstruction
@@ -1057,6 +1056,7 @@ import TNLean.MPS.MPDO.Coefficients.BNTAssociativity
 import TNLean.MPS.MPDO.Coefficients.BNTCoefficientRescaling
 import TNLean.MPS.MPDO.Coefficients.BNTCoefficients
 import TNLean.MPS.MPDO.Coefficients.BNTMultiplicityNormalization
+import TNLean.MPS.MPDO.Coefficients.DiagonalChiFamily
 import TNLean.MPS.MPDO.Coefficients.LengthIndependentCoefficients
 import TNLean.MPS.MPDO.Coefficients.VerticalTransportCoefficientCovariance
 import TNLean.MPS.MPDO.CommutingForm.FixedBondPositivePhysicalSectorConstructor
@@ -1129,7 +1129,6 @@ import TNLean.MPS.MPDO.Purification.PRFP
 import TNLean.MPS.MPDO.Purification.PureRFPSAL
 import TNLean.MPS.MPDO.Purification.PureRecovery
 import TNLean.MPS.MPDO.Purification.Symmetry
-import TNLean.MPS.MPDO.RFP.AlgebraStructure
 import TNLean.MPS.MPDO.RFP.FusionIsometries
 import TNLean.MPS.MPDO.RFP.RFPViaTSGlobal
 import TNLean.MPS.MPDO.RFP.RFPViaTSSAL

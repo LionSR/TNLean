@@ -63,22 +63,16 @@ noncomputable def coherentFrameOfBlockingData {e : Edge G}
   coherentFrameOfRegions D.red_injective D.blue_injective D.complement_injective hd hpos
     D.red_disjoint_blue D.red_disjoint_complement D.blue_disjoint_complement D.cover_univ
 
--- restored: fired by the bare `simp` in
--- `exists_regionEdgeGauge_of_blockingData` below
 @[simp] theorem coherentFrameOfBlockingData_red {e : Edge G}
     (D : NormalEdgeBlockingData (regionInjectivityDataOf (G := G) A) G e)
     (hd : 0 < d) (hpos : ∀ e : Edge G, 0 < A.bondDim e) :
     (coherentFrameOfBlockingData D hd hpos).frame.red = D.red := rfl
 
--- restored: fired by the bare `simp` in
--- `exists_regionEdgeGauge_of_blockingData` below
 @[simp] theorem coherentFrameOfBlockingData_blue {e : Edge G}
     (D : NormalEdgeBlockingData (regionInjectivityDataOf (G := G) A) G e)
     (hd : 0 < d) (hpos : ∀ e : Edge G, 0 < A.bondDim e) :
     (coherentFrameOfBlockingData D hd hpos).frame.blue = D.blue := rfl
 
--- restored: fired by the bare `simp` in
--- `exists_regionEdgeGauge_of_blockingData` below
 @[simp] theorem coherentFrameOfBlockingData_complement {e : Edge G}
     (D : NormalEdgeBlockingData (regionInjectivityDataOf (G := G) A) G e)
     (hd : 0 < d) (hpos : ∀ e : Edge G, 0 < A.bondDim e) :

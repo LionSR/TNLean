@@ -27,8 +27,7 @@ $$
 $$
 The tensor is a project example motivated by the length-dependence question
 after Theorem 4.14 (lines 995--1010); it is not a tensor stated in that source.
-No comparison with a blocked basis, fusion isometry, or renormalization map is
-asserted here.
+No fusion isometry or renormalization map is constructed here.
 
 ## Main results
 

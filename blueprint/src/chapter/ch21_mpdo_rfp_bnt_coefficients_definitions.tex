@@ -10,8 +10,7 @@
     $\alpha,\beta,\gamma\in\Lambda$. In
     \cite[Theorem~4.14(ii)]{Cirac2016MPDO_arXiv}, these are the structure
     coefficients for the products $O_L(M_\alpha)O_L(M_\beta)$ at the same
-    length $L$, rather than for the blocked-basis multiplication
-    $\mathcal A_n\times\mathcal A_n\to\mathcal A_{2n}$.
+    length $L$.
     A family of diagonal matrices $\chi_{\alpha,\beta,\gamma}$ determines
     coefficients
     $c^{(L)}_{\alpha,\beta,\gamma}
@@ -28,8 +27,7 @@
     \leanok
     For each length $L$, let $O_L(M_\alpha)$ be operators indexed by
     the fixed BNT labels $\alpha$. Their ambient complex vector space,
-    equipped with multiplication, may depend on $L$ and is not identified
-    with a chosen blocked support algebra.
+    equipped with multiplication, may depend on $L$.
     Write $\widehat M_\alpha^{ab}=M_\alpha^{(a,b)}$ for the vertical reading.
     The vertical indices of the $L$ copies are contracted cyclically, while
     the horizontal legs remain open, as in
@@ -137,9 +135,7 @@
         \end{tenkz}
     \end{tenkzequation}
     This is the product identity appearing in
-    \cite[Theorem~4.14(ii)]{Cirac2016MPDO_arXiv}, stated independently of
-    the blocked-basis multiplication
-    $\mathcal A_n\times\mathcal A_n\to\mathcal A_{2n}$.
+    \cite[Theorem~4.14(ii)]{Cirac2016MPDO_arXiv}.
 \end{definition}
 
 \begin{definition}[Scalars indexed by a BNT]%
@@ -341,93 +337,6 @@
     Substituting the defining length-one trace formula into the idempotent
     coefficient identity gives the result.
 \end{proof}
-
-\begin{definition}[Diagonal matrices for blocked multiplication coefficients]%
-    \label{def:mpdo_blocked_structure_chi_family}
-    \lean{MPOTensor.AlgebraStructureData.BlockedStructureChiFamily}
-    \leanok
-    \uses{def:mpdo_blocked_structure_coefficients}
-    For each positive blocking length $n$, choose a family of diagonal
-    matrices indexed by triples in the disjoint union of the chosen basis
-    indices of $\mathcal A_n$ and $\mathcal A_{2n}$. For a multiplication
-    triple $(i,j,k)$, where $i,j$ label basis elements of $\mathcal A_n$ and
-    $k$ labels a basis element of $\mathcal A_{2n}$, write its size as
-    $r_{n,i,j,k}\in\N$ and its complex diagonal entries as
-    $\chi_{n,i,j,k,s}$, with $0\le s<r_{n,i,j,k}$. The corresponding matrix is
-    \begin{align}
-        \chi_{n,i,j,k}
-         & =
-        \diag(\chi_{n,i,j,k,s})_{s=0}^{r_{n,i,j,k}-1}.
-        \notag
-    \end{align}
-    Unlike the matrices indexed by fixed BNT labels in
-    \cite[Theorem~4.14(ii)]{Cirac2016MPDO_arXiv}, the size and diagonal
-    entries may depend on the blocking length and on the chosen basis indices.
-\end{definition}
-% The uniformity gap is documented in
-% docs/paper-gaps/cpgsv17_blocked_chi_uniformity.tex.
-
-\begin{lemma}[Trace of a power of a blocked diagonal matrix]%
-    \label{lem:mpdo_blocked_structure_chi_trace_matrix_pow}
-    \lean{MPOTensor.AlgebraStructureData.BlockedStructureChiFamily.trace_matrix_pow}
-    \leanok
-    \uses{def:mpdo_blocked_structure_chi_family}
-    For each positive blocking length $n$, each multiplication triple $(i,j,k)$,
-    and every exponent $L\in\N$,
-    $\tr(\chi_{n,i,j,k}^{\,L})
-        = \sum_{s=0}^{r_{n,i,j,k}-1} \chi_{n,i,j,k,s}^{\,L}$.
-\end{lemma}
-\begin{proof}\leanok
-    Diagonal matrices raise to powers entrywise and the trace of a diagonal
-    matrix is the sum of its entries.
-\end{proof}
-
-\begin{definition}[Trace-power form for blocked multiplication coefficients]%
-    \label{def:mpdo_has_blocked_structure_chi_trace_power_form}
-    \lean{MPOTensor.AlgebraStructureData.HasBlockedStructureChiTracePowerForm}
-    \leanok
-    \uses{def:mpdo_blocked_structure_coefficients,def:mpdo_blocked_structure_chi_family}
-    The blocked multiplication coefficients are in trace-power form when, for
-    every positive blocking length $n$ and every multiplication triple $(i,j,k)$,
-    the coefficient $c^{(n)}_{i,j,k}$ equals
-    $\sum_{s=0}^{r_{n,i,j,k}-1} \chi_{n,i,j,k,s}^{\,n}$.
-    Equivalently, by
-    Lemma~\ref{lem:mpdo_blocked_structure_chi_trace_matrix_pow}, it is the
-    trace of the $n$-th power of the corresponding diagonal matrix. The exponent
-    $n$ is the blocking length of the two factors in $\mathcal A_n$; the
-    product is expanded in the basis of $\mathcal A_{2n}$.
-\end{definition}
-
-\begin{lemma}[Blocked coefficient as a trace power]%
-    \label{lem:mpdo_blocked_structure_chi_eq_trace_matrix_pow}
-    \lean{MPOTensor.AlgebraStructureData.HasBlockedStructureChiTracePowerForm.eq_trace_matrix_pow}
-    \lean{MPOTensor.AlgebraStructureData.PositiveBlockedStructureChiTracePowerForm.eq_trace_pow}
-    \leanok
-    \uses{def:mpdo_has_blocked_structure_chi_trace_power_form,lem:mpdo_blocked_structure_chi_trace_matrix_pow}
-    Under trace-power form for the blocked multiplication coefficients,
-    for every positive blocking length $n$,
-    $c^{(n)}_{i,j,k}=\tr(\chi_{n,i,j,k}^{\,n})$.
-\end{lemma}
-\begin{proof}\leanok
-    Combining the defining trace-power identity with the trace formula for
-    powers of a diagonal matrix gives the equality.
-\end{proof}
-
-\begin{definition}[Positive diagonal matrices giving the blocked coefficients]%
-    \label{def:mpdo_positive_blocked_structure_chi_trace_power_form}
-    \lean{MPOTensor.AlgebraStructureData.PositiveBlockedStructureChiTracePowerForm}
-    \leanok
-    \uses{def:mpdo_has_blocked_structure_chi_trace_power_form,def:mpdo_blocked_structure_chi_family}
-    Consider a family of blocked diagonal matrices with strictly positive
-    diagonal entries satisfying
-    $c^{(n)}_{i,j,k}=\tr(\chi_{n,i,j,k}^{\,n})$ for every $n>0$ and every
-    multiplication triple $(i,j,k)$. This is a blocked-basis analogue of the
-    positive diagonal matrices in
-    \cite[Theorem~4.14(ii)]{Cirac2016MPDO_arXiv}, without requiring a single
-    family indexed only by the BNT labels.
-\end{definition}
-% The uniformity gap is documented in
-% docs/paper-gaps/cpgsv17_blocked_chi_uniformity.tex.
 
 \begin{lemma}[Constant power sums have entries zero or one]%
     \label{lem:constant_power_sum_dichotomy}

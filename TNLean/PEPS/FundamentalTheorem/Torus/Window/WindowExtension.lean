@@ -3,7 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Torus.Window.Chain
+import TNLean.PEPS.FundamentalTheorem.Torus.Window.DeformedWindow
 import TNLean.PEPS.Injectivity.Region.DisjointUnionSetup
 
 /-!
@@ -402,45 +402,6 @@ theorem deformedRegionStateAssembled_insert_eq_of_complementInjective (A : Tenso
     C₁ = C₂ :=
   deformedRegionState_insert_eq_of_complementInjective (G := G) A R hC C₁ C₂
     (deformedRegionState_eq_of_assembled_eq (G := G) A R C₁ C₂ h)
-
-/-! ### The consecutive-window union display on the torus
-
-On the discrete torus each single-window deformed state is, by the corner-extension
-identity, the union deformed state of the corner-extended insert.  Two consecutive
-windows whose deformed states agree therefore have equal union deformed states, and the
-consecutive-window comparison engine
-(`NormalTorusArcWindowInjectivityHypotheses.horizontalUnion_insert_eq_of_deformedState_eq`)
-strips that to the open-boundary equality of the corner-extended inserts on the union
-`U`: the note's Step 1 display restricted to the union. -/
-
-section Torus
-
-variable {width height : ℕ} [NeZero width] [NeZero height]
-variable [Fact (1 < width)] [Fact (1 < height)]
-variable {L K : ℕ} {B : Tensor (torusGraph width height) d}
-
-/-! ### The patch chaining and the staircase-pair stripping
-
-The corner-extension identity, applied with the larger region the staircase patch `P`,
-extends each single-window assembled state to a patch assembled state.  All the windows'
-states agreeing therefore makes the two end windows' patch-extended assembled states
-agree.  Completing the corner block to the injective `L × K` rectangle and inverting it
-strips the patch comparison to the open-boundary equality on the staircase end pair: the
-note's Step 3 display. -/
-
-omit [Fact (1 < width)] [Fact (1 < height)] in
-/-- The left/last end window is a subset of the staircase end pair. -/
-theorem horizontalStaircaseLeftWindow_subset_endPair (s : TorusVertex width height) :
-    horizontalStaircaseLeftWindow s L K ⊆ horizontalStaircaseEndPair s L K :=
-  Finset.subset_union_left
-
-omit [Fact (1 < width)] [Fact (1 < height)] in
-/-- The right/first end window is a subset of the staircase end pair. -/
-theorem horizontalStaircaseRightWindow_subset_endPair (s : TorusVertex width height) :
-    horizontalStaircaseRightWindow s L K ⊆ horizontalStaircaseEndPair s L K :=
-  Finset.subset_union_right
-
-end Torus
 
 end PEPS
 end TNLean

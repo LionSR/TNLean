@@ -4,10 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockRangeCoincidence
-import TNLean.PEPS.FundamentalTheorem.Torus.Window.WindowComplement
 
 /-!
-# Deformed-window states and the consecutive-window comparison
+# Deformed states of a region
 
 The two-dimensional strengthening of the normal PEPS Fundamental Theorem
 (arXiv:1804.04964, the corollary at lines 2297--2318 of
@@ -44,18 +43,6 @@ the complement map is injective, so equal deformed states force equal inserts.
 This is the two-dimensional analogue of the one-dimensional inversions producing
 the source's displays around Lemma 5 (the one-dimensional inversions are at
 `Papers/1804.04964/paper_normal.tex:2133--2179`).
-
-## The consecutive-window comparison
-
-On the torus the engine specializes to two consecutive windows of the chain.
-Their union `U` is a single cyclic `(L + 1) × K` (horizontal slide) or
-`L × (K + 1)` (vertical slide) rectangle, whose complement is injective at the
-minimal sizes `2L + 1 ≤ width`, `2K + 1 ≤ height` by the
-`regionBlockedTensorInjective_horizontalUnionComplement` /
-`...verticalUnionComplement`.  Reading each window's deformed state as a deformed
-state of the union, the engine strips an equality of the two closed-torus
-deformed states to an open-boundary equality of the two inserts on `U` --- the
-note's display restricted to the union.
 
 ## References
 
@@ -192,23 +179,6 @@ theorem deformedRegionState_insert_eq_of_complementInjective (A : Tensor G d)
   -- Reading `hσ` at `regionComplementBoundaryConfigEquiv μ` recovers `μ`.
   have hread := congrFun hσ (regionComplementBoundaryConfigEquiv (G := G) A R μ)
   simpa only [Equiv.symm_apply_apply] using hread
-
-/-! ### The consecutive-window comparison on the torus
-
-On the discrete torus the union of two consecutive windows of the
-overlapping-window chain is a single cyclic rectangle, whose complement is
-blocked-tensor injective at the minimal sizes (layer 1).  The engine then strips
-an equality of the two windows' deformed states, read on their union, to an
-open-boundary equality of the two inserts on the union --- the note's display
-restricted to the union. -/
-
-namespace NormalTorusArcWindowInjectivityHypotheses
-
-variable {width height : ℕ} [NeZero width] [NeZero height]
-variable [Fact (1 < width)] [Fact (1 < height)]
-variable {L K : ℕ} {B : Tensor (torusGraph width height) d}
-
-end NormalTorusArcWindowInjectivityHypotheses
 
 end PEPS
 end TNLean

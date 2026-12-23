@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.PEPS.FundamentalTheorem.Torus.Window.DeformedWindow
+import TNLean.PEPS.FundamentalTheorem.Torus.Window.WindowComplement
 
 /-!
 # The overlapping-window patch and the staircase corner geometry
@@ -89,6 +90,16 @@ end windows. -/
 def horizontalStaircaseEndPair (s : TorusVertex width height) (L K : ℕ) :
     Finset (TorusVertex width height) :=
   horizontalStaircaseLeftWindow s L K ∪ horizontalStaircaseRightWindow s L K
+
+/-- The left/last end window is a subset of the staircase end pair. -/
+theorem horizontalStaircaseLeftWindow_subset_endPair (s : TorusVertex width height) :
+    horizontalStaircaseLeftWindow s L K ⊆ horizontalStaircaseEndPair s L K :=
+  Finset.subset_union_left
+
+/-- The right/first end window is a subset of the staircase end pair. -/
+theorem horizontalStaircaseRightWindow_subset_endPair (s : TorusVertex width height) :
+    horizontalStaircaseRightWindow s L K ⊆ horizontalStaircaseEndPair s L K :=
+  Finset.subset_union_right
 
 /-- The corner block `P \ S = [a, a + L) × [b + K, b + 2K - 1)` of size
 `L × (K - 1)`: the upper-left block the staircase comparison strips. -/

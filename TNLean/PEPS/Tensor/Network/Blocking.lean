@@ -476,8 +476,6 @@ omit [Fintype V] in
       (β.rightEdgeIndex, β.rightResidual) ie
 
 omit [Fintype V] in
--- restored: fired by the bare `simp` in
--- `edgeInsertedCoeff_identity_diagonal_summand` below
 @[simp] theorem edgeInsertedLeftLocalConfig_edgeBoundaryToInsertedBoundaryConfig
     (A : Tensor G d) (e : Edge G) (β : EdgeBoundaryConfig (G := G) A e) :
     edgeInsertedLeftLocalConfig (G := G) A e
@@ -486,8 +484,6 @@ omit [Fintype V] in
   rfl
 
 omit [Fintype V] in
--- restored: fired by the bare `simp` in
--- `TNLean.PEPS.FundamentalTheorem.Injective.InsertionCoefficientRealization`
 @[simp] theorem edgeInsertedLeftLocalConfig_edgeBoundary_rightIndex
     (A : Tensor G d) (e : Edge G) (β : EdgeBoundaryConfig (G := G) A e)
     (y : Fin (A.bondDim e)) :
@@ -500,8 +496,6 @@ omit [Fintype V] in
   rfl
 
 omit [Fintype V] in
--- restored: fired by the bare `simp` in
--- `TNLean.PEPS.FundamentalTheorem.Injective.InsertionCoefficientRealization`
 @[simp] theorem edgeInsertedRightLocalConfig_edgeBoundary_leftIndex
     (A : Tensor G d) (e : Edge G) (β : EdgeBoundaryConfig (G := G) A e)
     (y : Fin (A.bondDim e)) :
@@ -514,8 +508,6 @@ omit [Fintype V] in
   rfl
 
 omit [Fintype V] in
--- restored: fired by the bare `simp` in
--- `edgeInsertedCoeff_identity_diagonal_summand` below
 @[simp] theorem edgeInsertedRightLocalConfig_edgeBoundaryToInsertedBoundaryConfig
     (A : Tensor G d) (e : Edge G) (β : EdgeBoundaryConfig (G := G) A e) :
     edgeInsertedRightLocalConfig (G := G) A e

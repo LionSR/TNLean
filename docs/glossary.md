@@ -1750,21 +1750,6 @@ The following notions use different transfer objects and are not interchangeable
   trace-preserving completely positive maps in CPSV16 Definition 4.1 and not
   the tensor-attached BNT data in Theorem 4.14(ii)--(iii).
 
-### `MPOTensor.HasBlockedAdjointFixedPointAlgebraTower`
-
-- **Declaration:**
-  `MPOTensor.HasBlockedAdjointFixedPointAlgebraTower (M : MPOTensor d D) : Prop`.
-- **Defined in:** `TNLean/MPS/MPDO/RFP/AlgebraStructure.lean`.
-- **Meaning:** there is a tower of support $*$-algebras $\mathcal A_n$ whose
-  carriers equal $\operatorname{Fix}(E_n^\dagger)$ at every positive blocked
-  size, with multiplication and inclusion induced by ambient matrices.
-- **Caveat:** this is weaker than CPSV16 Theorem 4.14(ii). It does not include
-  the BNT-label product law, the positive diagonal matrices
-  $\chi_{\alpha,\beta,\gamma}$, or the length-one idempotent trace identity.
-  The theorem
-  `MPOTensor.exists_hasBlockedAdjointFixedPointAlgebraTower_not_isTransferIdempotent`
-  shows that this tower does not imply doubled-index transfer idempotence.
-
 ## Commuting form of a matrix product density operator
 
 ### `MPOTensor.CommutingBond` and `MPOTensor.CommutingForm`

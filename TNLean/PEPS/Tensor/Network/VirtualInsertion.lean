@@ -97,7 +97,6 @@ noncomputable def localVirtualConfigSplitAt (A : Tensor G d) {v : V}
     (Equiv.piSplitAt ie fun je : IncidentEdge G v => Fin (A.bondDim je.val))
 
 omit [Fintype V] in
--- restored: fired by the bare `simp` in `localIncidentMatrixOp_single` below
 @[simp] theorem localVirtualConfigSplitAt_apply_fst (A : Tensor G d) {v : V}
     (ie : IncidentEdge G v) (η : LocalVirtualConfig A v) :
     (localVirtualConfigSplitAt (G := G) A ie η).1 = η ie := by
@@ -211,7 +210,6 @@ noncomputable def localLeftInverse (A : Tensor G d) (hA : IsVertexInjective A)
     (v : V) : (Fin d → ℂ) →ₗ[ℂ] (LocalVirtualConfig A v → ℂ) :=
   localLeftInverseAt A (hA v)
 
--- restored: fired by the bare `simp` in `TNLean.PEPS.FundamentalTheorem.Injective.LocalGauge`
 @[simp] theorem localLeftInverse_apply_localTensorMap (A : Tensor G d)
     (hA : IsVertexInjective A) (v : V) (c : LocalVirtualConfig A v → ℂ) :
     localLeftInverse A hA v (localTensorMap A v c) = c :=
@@ -550,7 +548,6 @@ noncomputable def localVirtualOpOfPhysicalOpAt (A : Tensor G d) {v : V}
   simpa [localProjectorAt] using
     (physRealizeLocalOpAt_spec A hv LinearMap.id c)
 
--- restored: fired by the bare `simp` in `TNLean.PEPS.FundamentalTheorem.Injective.LocalGauge`
 /-- The virtual pullback realizes the projected physical action on the image of
 the local tensor map. -/
 theorem localVirtualOpOfPhysicalOpAt_spec (A : Tensor G d) {v : V}

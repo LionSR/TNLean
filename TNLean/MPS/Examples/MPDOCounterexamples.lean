@@ -3,7 +3,6 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.MPDOCounterexamples.AlgebraFusionCounterexample
 import TNLean.MPS.Examples.MPDOCounterexamples.CaseIIAbsorptionCounterexample
 import TNLean.MPS.Examples.MPDOCounterexamples.CommutingBondTraceMatrixObstruction
 import TNLean.MPS.Examples.MPDOCounterexamples.KatoDeformedRFPObstruction
@@ -32,10 +31,6 @@ does not contradict.
 
 ## General statements whose hypotheses are shown necessary
 
-* `MPOTensor.HasBlockedAdjointFixedPointAlgebraTower` (the algebra tower of the converse of
-  Theorem 4.14(ii), Appendix C.4, lines 2046–2085): the qubit phase-flip channel has the tower
-  without being `MPSTensor.IsTransferIdempotent`, so the positive coefficient formula and the
-  idempotent trace identity of the converse cannot be dropped.
 * `MPOTensor.IsRFPViaTS` (Definition 4.1): the two-site blocking of the repeated-copy tensor,
   which meets the printed standing hypotheses and condition (iv) of Theorem 4.9, and Kato's
   tensor, which is in literal canonical form, are not fixed points.

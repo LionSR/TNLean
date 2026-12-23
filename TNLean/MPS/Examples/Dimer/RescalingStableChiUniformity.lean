@@ -20,11 +20,7 @@ The paper-general form of this statement,
 `MPOTensor.PositiveBNTLabelChiTracePowerForm` (`TNLean.MPS.MPDO.Coefficients.BNTCoefficients`),
 is a positive length-independent diagonal `χ`-family together with the
 positive-length trace-power identity for a BNT-label coefficient family.
-It is already same-length and BNT-label-uniform by construction; it is not
-the length-dependent blocked-basis analogue
-`MPOTensor.AlgebraStructureData.HasBlockedStructureChiTracePowerForm`
-(`TNLean.MPS.MPDO.RFP.AlgebraStructure`), whose diagonal matrix may depend on the
-blocked length. This file instantiates the general predicate for the
+This file instantiates the general predicate for the
 explicit family `oneLabelCoeffs`, with `χ = oneLabelChi`, and connects the
 resulting trace-power coefficient to the local factor `wMat`.
 

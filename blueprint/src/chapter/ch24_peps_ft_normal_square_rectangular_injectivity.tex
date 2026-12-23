@@ -116,24 +116,19 @@
     closure gives $\inj(A_3)$ (and transposed for $A_3^{\mathrm v}$).
 \end{proof}
 
-\begin{lemma}[Edge blocking at interior edges]%
-    \label{lem:peps_normalSquareInteriorEdgeBlocking}
+\begin{definition}[Edges with interior margins]%
+    \label{def:peps_normalSquareInteriorEdge}
     \lean{TNLean.PEPS.NormalSquareInteriorEdgeDatum}
     \leanok
-    \uses{lem:peps_normalSquareInteriorEdgeComplement_injective,lem:peps_normalSquareHorizontalTranslatedEdge_blockingData,def:peps_normalEdgeBlockingHypotheses}
-    For any horizontal or vertical edge $e$ with interior margins
-    \cite{gap:peps_normal_ft_section3_route},
-    Lemma~\ref{lem:peps_normalSquareInteriorEdgeComplement_injective} and
-    Lemma~\ref{lem:peps_normalSquareHorizontalTranslatedEdge_blockingData}
-    yield a one-edge blocking datum $(R_e,B_e,C_e)$ in the sense of
-    Definition~\ref{def:peps_normalEdgeBlockingHypotheses}.
-\end{lemma}
+    \uses{def:peps_squareLatticeCoordinateRegions}
+    An edge $e$ of the open $n\times m$ square lattice whose lower or left
+    endpoint is $(x,y)$ has interior margins if it is horizontal with
+    $3\le x$, $x+7\le n$, $4\le y$ and $y+6\le m$, or vertical with
+    $4\le x$, $x+6\le n$, $3\le y$ and $y+7\le m$. These are the edges that
+    occur as the distinguished edge of a translated blocking window with
+    interior margins.
+\end{definition}
 % Current source-comparison status: docs/paper-gaps/peps_normal_ft_section3_route.tex.
-\begin{proof}\leanok
-    Each interior edge $e$ is horizontal or vertical; its translated blocking
-    datum obtains $\inj(C_e)$ from
-    Lemma~\ref{lem:peps_normalSquareInteriorEdgeComplement_injective}.
-\end{proof}
 
 \begin{lemma}[Translated horizontal edge-blocking data]%
     \label{lem:peps_normalSquareHorizontalTranslatedEdge_blockingData}
@@ -206,15 +201,15 @@
     \label{thm:peps_bondDim_interiorEdge_eq_of_normalSquareRectangularInjectivity}
     \lean{TNLean.PEPS.bondDim_apply_eq_of_normalSquareInteriorEdge}
     \leanok
-    \uses{def:peps_normalRectangleInjectivityHypotheses,def:peps_regionInjectivityData,def:peps_regionInjectivityDataOf,def:peps_same_state,lem:peps_normalSquareInteriorEdgeBlocking}
+    \uses{def:peps_normalRectangleInjectivityHypotheses,def:peps_regionInjectivityData,def:peps_regionInjectivityDataOf,def:peps_same_state,def:peps_normalSquareInteriorEdge}
     Let $A$ and $B$ be PEPS tensors on the $n\times m$ square lattice with
     $d>0$ and $D_A,D_B>0$, generating the same state
     (Definition~\ref{def:peps_same_state}). Suppose $\inj_A$ and $\inj_B$
     (Definition~\ref{def:peps_regionInjectivityDataOf}) satisfy the coordinate
     rectangular injectivity hypotheses
     (Definition~\ref{def:peps_normalRectangleInjectivityHypotheses}). Then for
-    every edge $e$ with interior margins (at least $1$ row/column below and
-    left, and $3$ rows/columns above and right), $D_A(e)=D_B(e)$
+    every edge $e$ with interior margins
+    (Definition~\ref{def:peps_normalSquareInteriorEdge}), $D_A(e)=D_B(e)$
     \cite[Section~3, Lemma \emph{inj\_isomorph}, lines~560--583 and
         1407--1500]{Molnar2018NormalPEPS}.
     \begin{proof}

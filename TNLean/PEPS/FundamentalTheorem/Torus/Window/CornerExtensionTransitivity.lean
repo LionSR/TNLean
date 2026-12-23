@@ -6,6 +6,7 @@ Authors: TNLean contributors
 import QICLean.Algebra.Combinatorics.FinSum
 import TNLean.PEPS.Tensor.Region.ConfigurationCalculus
 import TNLean.PEPS.Injectivity.Region.DisjointUnionBlueFactorization
+import TNLean.PEPS.FundamentalTheorem.Torus.Window.Chain
 import TNLean.PEPS.FundamentalTheorem.Torus.Window.WindowExtension
 
 /-!

@@ -122,7 +122,6 @@ def _root_.ManyBody.Edge.equiv (φ : G ≃g G') : Edge G ≃ Edge G' where
   right_inv := ManyBody.Edge.map_map_symm φ
 
 omit [Fintype V] [Fintype W] in
--- restored: fired by the bare `simpa` in `IncidentEdge.equiv` below
 @[simp] theorem _root_.ManyBody.Edge.equiv_apply (φ : G ≃g G') (e : Edge G) :
     ManyBody.Edge.equiv φ e = ManyBody.Edge.map φ e :=
   rfl
