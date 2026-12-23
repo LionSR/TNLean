@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
 import Mathlib.LinearAlgebra.Projection
-import Mathlib.Tactic
 import QICLean.Kraus.Word
 import TNLean.MPS.Tensor
 import QICLean.Kraus.WordCompression

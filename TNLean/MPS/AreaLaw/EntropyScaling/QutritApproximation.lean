@@ -8,6 +8,7 @@ import TNLean.MPS.AreaLaw.Approximation.MPSApproximation
 import TNLean.MPS.AreaLaw.EntropyScaling.CopyErrorAmplification
 import TNLean.MPS.AreaLaw.EntropyScaling.QutritCopies
 import TNLean.MPS.AreaLaw.EntropyScaling.QutritMiddleTail
+import Mathlib.Tactic.NormNum.RealSqrt
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Analysis.Asymptotics.Ring
 

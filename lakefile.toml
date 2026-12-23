@@ -19,11 +19,6 @@ name = "checkdecls"
 git = "https://github.com/PatrickMassot/checkdecls.git"
 
 [[require]]
-name = "Gametheory"
-git = "https://github.com/LionSR/Brouwer.git"
-rev = "4e1855b570c86d410a93fba6a9cc3b90284041aa"
-
-[[require]]
 name = "mathlib"
 scope = "leanprover-community"
 rev = "v4.37.0-rc2"
@@ -38,7 +33,7 @@ rev = "132257dfc468b6799b1f5fd7613e2a268df7adb3"
 [[require]]
 name = "qiclean"
 git = "https://github.com/LionSR/QICLean.git"
-rev = "126599d8cadc4d6956d700011d321188772946dc"
+rev = "a3085f39dce97912047478dd0f215e6cb79c5ccf"
 
 [[lean_lib]]
 name = "TNLean"
