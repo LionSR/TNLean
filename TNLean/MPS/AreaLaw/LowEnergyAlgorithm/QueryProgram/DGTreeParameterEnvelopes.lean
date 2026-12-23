@@ -171,7 +171,8 @@ theorem dg_sampling_size_le_poly {q p_r : ℕ} {γ C_r : ℝ}
       have hlD0 : 0 ≤ Real.log (D : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ D))
       have hlC0 : 0 ≤ Real.log (C_r + 11) := Real.log_nonneg (by linarith only [hCr])
       dsimp only [Clog]
-      nlinarith only [hlogr, hlogb', hLL1, hlr0, hlD0, hlC0]
+      linarith only [hLL1, hlogr, hlogb', hlr0, hlD0, hlC0, mul_nonneg (sub_nonneg.2 hLL1) hlr0,
+        mul_nonneg (sub_nonneg.2 hLL1) hlD0, mul_nonneg (sub_nonneg.2 hLL1) hlC0]
     exact h1.trans (mul_le_mul_of_nonneg_left hLL_le hClog_nn)
   have hbr0 : 0 ≤ 1 + Real.log (rG : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta') := by
     have h1 : 0 ≤ Real.log (rG : ℝ) := Real.log_nonneg (by exact_mod_cast hrG1)
@@ -375,7 +376,7 @@ theorem dgTree_step3_bout_le_poly {K' γ C_r C_δ : ℝ} {q p_r p_δ : ℕ}
         linarith only [Real.log_le_sub_one_of_pos (by positivity : (0 : ℝ) < (L : ℝ) + 2)]
       have hl40 : 0 ≤ Real.log (4 * C_d) := Real.log_nonneg (by linarith only [hCd1])
       have h2 : Real.log (4 / delta') ≤ C_logd * Real.log ((L : ℝ) + 2) := by
-        dsimp only [C_logd]; nlinarith only [h1, hLL1, hl40]
+        dsimp only [C_logd]; linarith only [h1, hLL1, hl40, mul_nonneg (sub_nonneg.2 hLL1) hl40]
       exact h2.trans (mul_le_mul_of_nonneg_left hLL_le hClogd_nn)
     have harg_le : (affineFilterScale L γ / (2 * (γ / 2 - 0))) * Real.log (4 / delta') ≤
         ((2 * (γ + 1) / γ) * C_logd) * ((L : ℝ) + 2) ^ 2 := by
@@ -474,7 +475,8 @@ theorem dgTree_step3_bout_le_poly {K' γ C_r C_δ : ℝ} {q p_r p_δ : ℕ}
         ((D : ℝ) * C_s * ((D : ℝ) * C_s * C_xiR ^ 2 + 1)) *
           ((L : ℝ) + 2) ^ (6 * p_r + 2 * p_δ + 12) := by
       rwa [show p_r + 1 + (5 * p_r + 2 * p_δ + 11) = 6 * p_r + 2 * p_δ + 12 by omega] at hmul
-    exact hmul'.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity))
+    with_reducible_and_instances
+      exact hmul'.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity))
   exact ⟨hs_le, hτ_le, hBout_le⟩
 
 end DGParameterEnvelopes

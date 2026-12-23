@@ -171,16 +171,18 @@ theorem sourceTarget_selected_actualCharge_sharp_energy_explicit
     hKScale hCeq hsize hdepth hrows hmult hclear htargetEntropy hprefix hrD hDpos hDm
   simp only [sourceSelectedSharpEnergyThreshold, max_le_iff] at hn
   obtain ⟨hnB, hnD, hnE, hnT, hnI, hnLog⟩ := hn
-  obtain ⟨hm, hM, hK, hKL, hB, hcard, hX, e, Ωt, htrgs, he0, he, htrace, hBX, htail,
-    hwindow, hd, ell, hpre, hdim, hweights⟩ :=
-    sourceTarget_selected_actualCharge_sharp_comparison_explicit hq R hJ hΔ hC_T hC₁
-      multiplicity hmultiplicity P htransport hCtrEq Λ T hT h hh hhJ S E₀ Ω hΩ hgap hspan
-      hgraph hanchor hnB hr hmScale hDScale hKScale hCeq hsize hdepth hrows hmult hclear
-      Ce (Exponents.boxError : ℝ) hprefix hrD hDpos hDm
+  with_reducible_and_instances
+    obtain ⟨hm, hM, hK, hKL, hB, hcard, hX, e, Ωt, htrgs, he0, he, htrace, hBX, htail,
+      hwindow, hd, ell, hpre, hdim, hweights⟩ :=
+      sourceTarget_selected_actualCharge_sharp_comparison_explicit hq R hJ hΔ hC_T hC₁
+        multiplicity hmultiplicity P htransport hCtrEq Λ T hT h hh hhJ S E₀ Ω hΩ hgap hspan
+        hgraph hanchor hnB hr hmScale hDScale hKScale hCeq hsize hdepth hrows hmult hclear
+        Ce (Exponents.boxError : ℝ) hprefix hrD hDpos hDm
   refine ⟨hm, hM, hK, hKL, hB, hcard, hX, e, Ωt, htrgs, he0, he, htrace, hBX, htail,
     hwindow, hd, ell, hpre, hdim, fun W hW hWupper hasmall ↦ ?_⟩
-  obtain ⟨b, rem, Cb, cU, cL, Cf, cR, Ci, hCb, hcU, hcL, hCf, hcR, hCi, hb0, hb, hrem0, hrem,
-    hlimU, hlimL, hlimR, hpoints⟩ := hweights W (zero_lt_one.trans_le hW) hWupper hasmall
+  with_reducible_and_instances
+    obtain ⟨b, rem, Cb, cU, cL, Cf, cR, Ci, hCb, hcU, hcL, hCf, hcR, hCi, hb0, hb, hrem0, hrem,
+      hlimU, hlimL, hlimR, hpoints⟩ := hweights W (zero_lt_one.trans_le hW) hWupper hasmall
   refine ⟨b, rem, Cb, cU, cL, Cf, cR, Ci, hCb, hcU, hcL, hCf, hcR, hCi, hb0, hb, hrem0, hrem,
     hlimU, hlimL, hlimR, ?_⟩
   let L := finalSharpScannerExponents.L S.n
@@ -271,8 +273,9 @@ theorem sourceTarget_selected_actualCharge_sharp_energy_explicit
           (S.K * S.n * S.D : ℝ)) ^ (1 / 8 : ℝ) + (1 - p) * (S.n : ℝ) ^ (-P) + p) + rem k) /
       (g / 2) ≤ (S.n : ℝ) ^ (-(1 / 2000 : ℝ)) + rem k / (g / 2) := by
     rw [add_div]; exact _root_.add_le_add henergyN le_rfl
-  exact ⟨s, p, hp, hQ0, hQ, hδ0, hδcap, hδcap.trans hcaprem,
-    fun τ hτ hτhalf ↦ (hsharp τ hτ hτhalf).trans (by gcongr)⟩
+  with_reducible_and_instances
+    exact ⟨s, p, hp, hQ0, hQ, hδ0, hδcap, hδcap.trans hcaprem,
+      fun τ hτ hτhalf ↦ (hsharp τ hτ hτhalf).trans (by gcongr)⟩
 
 
 open Classical in

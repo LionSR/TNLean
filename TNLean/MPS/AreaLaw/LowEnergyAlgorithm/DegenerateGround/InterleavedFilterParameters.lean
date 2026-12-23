@@ -98,7 +98,7 @@ private theorem interleaved_filter_ceil_bounds (C g w v : ℝ)
   have hv36 : v ^ 3 ≤ v ^ 6 := pow_le_pow_right₀ hv (by decide : 3 ≤ 6)
   have hwroot : sqrt w ≤ w := sqrt_le_self_iff.mpr (Or.inr hw)
   have hgroot : g ≤ sqrt g := (le_sqrt hg.le hg.le).mpr (by nlinarith only [hg, hg1])
-  have hratio : 1 ≤ v ^ 6 / g := (le_div_iff₀ hg).mpr (by nlinarith only [hg1, hv6])
+  have hratio : 1 ≤ v ^ 6 / g := (le_div_iff₀ hg).mpr (by linarith only [hg1, hv6])
   let X := v ^ 6 / g + sqrt w * v ^ 3 / sqrt g
   have hother : 0 ≤ sqrt w * v ^ 3 / sqrt g := by positivity
   have hX : 1 ≤ X := by
@@ -124,10 +124,10 @@ private theorem interleaved_filter_ceil_bounds (C g w v : ℝ)
   have hell : 21 ≤ ell := by exact_mod_cast hC.trans hellC
   have hfirst' : C * v ^ 6 ≤ g * (ell : ℝ) := by
     have h := (div_le_iff₀ hg).mp hfirst
-    nlinarith only [h]
+    linarith only [h]
   have hsecond' : C * sqrt w * v ^ 3 ≤ sqrt g * (ell : ℝ) := by
     have h := (div_le_iff₀ hrootg).mp hsecond
-    nlinarith only [h]
+    linarith only [h]
   have hcoarseX : X ≤ (1 + w) * v ^ 6 / g := by
     have hterm : sqrt w * v ^ 3 / sqrt g ≤ w * v ^ 6 / g := by
       calc
@@ -138,7 +138,7 @@ private theorem interleaved_filter_ceil_bounds (C g w v : ℝ)
     calc
       _ ≤ v ^ 6 / g + w * v ^ 6 / g := by linarith only [hterm]
       _ = _ := by ring
-  have hrefined : (ell : ℝ) ≤ (C + 1) * X := by nlinarith only [hratio, hother, hupper]
+  have hrefined : (ell : ℝ) ≤ (C + 1) * X := by linarith only [hratio, hother, hupper]
   refine ⟨hell, hfirst', hsecond', hrefined, ?_⟩
   calc
     _ ≤ (C + 1) * X := hrefined
@@ -182,8 +182,8 @@ theorem interleaved_filter_scale_count_bounds (C : ℝ) (m : ℕ) (g w : ℝ)
     push_cast
     rw [log_pow]
     push_cast
-    nlinarith only [mul_le_mul_of_nonneg_left hbase
-      (show 0 ≤ 22 * (ell : ℝ) by positivity)]
+    linarith only [mul_le_mul_of_nonneg_left hbase
+      (show 0 ≤ 22 * (ell : ℝ) by positivity), hC, hg, hw, hv, hbase]
   have hAlgebra (x j : ℝ) :
       22 * ((C + 1) * (x ^ 6 / g + sqrt w * x ^ 3 / sqrt g)) * j * x =
         22 * (C + 1) * j * (x ^ 7 / g + sqrt w * x ^ 4 / sqrt g) := by ring
@@ -287,7 +287,7 @@ theorem interleaved_fourth_power_bound (T0 g e B w t P : ℝ)
   have hfirstMul := mul_le_mul_of_nonneg_right hfirst (pow_nonneg he 3)
   have hsecondMul := mul_le_mul_of_nonneg_right hsecond (sq_nonneg e)
   have hsum : 100000 * T0 * (e ^ 3 * B ^ 3 + w * e ^ 2 * B ^ 2) ≤ 2 * g * e ^ 4 := by
-    nlinarith only [hfirstMul, hsecondMul]
+    linarith only [hfirstMul, hsecondMul]
   nlinarith only [hbound, hsum, mul_nonneg hg (pow_nonneg he 4)]
 
 /-- Logarithmic suppression of the squared Chebyshev envelope controls

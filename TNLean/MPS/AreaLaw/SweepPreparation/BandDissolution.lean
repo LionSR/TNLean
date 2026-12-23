@@ -418,10 +418,11 @@ private theorem exchange_circuit (own : Fin L → Party) (A B C : Party) (a w : 
     simp only [Word.sourceCount, Word.sources_comp, List.length_append] at hcS ⊢
     rw [hcS, zero_add]
     rfl
-  refine ⟨_, Word.isBoundedChange_toOriginalCircuit_of_sourceCount_eq_zero hw h0 {C} 1 1
-      (herr.trans_eq (by rw [← Real.rpow_intCast]; norm_num)),
-    Word.isSourceBounded_toOriginalCircuit _ hw,
-    Word.nonprivateCount_toOriginalCircuit_of_sourceCount_eq_zero _ hw h0⟩
+  with_reducible_and_instances
+    refine ⟨_, Word.isBoundedChange_toOriginalCircuit_of_sourceCount_eq_zero hw h0 {C} 1 1
+        (herr.trans_eq (by rw [← Real.rpow_intCast]; norm_num)),
+      Word.isSourceBounded_toOriginalCircuit _ hw,
+      Word.nonprivateCount_toOriginalCircuit_of_sourceCount_eq_zero _ hw h0⟩
 
 /-- An INTERMEDIATE one-band construction from exactly the primitive information bounds.
 It constructs every map; no circuit, output vector or evolving-state information bound is supplied.

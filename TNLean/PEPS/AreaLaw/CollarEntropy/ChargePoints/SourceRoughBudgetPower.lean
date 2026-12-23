@@ -128,7 +128,7 @@ theorem roughBudget_le_source_power
   have hexc : 1 + 3 * (n : ℝ) * D * Real.log q ≤
       2 * (1 + 3 * Real.log q) * N := by
     have h := mul_le_mul_of_nonneg_right hnD (by linarith only [hlq] : 0 ≤ 1 + 3 * Real.log q)
-    nlinarith only [hnD1, h]
+    linarith only [hnD1, h]
   have hd : 2 * logd - Real.log z ≤ (2 * Ce + 7) * N := by
     have h := le_abs_self (logd - St)
     nlinarith only [hSt, hlogd, hn2, hlogz, hnN, hsmall, hwidth, h]

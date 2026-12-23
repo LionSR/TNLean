@@ -220,7 +220,7 @@ private theorem tail_coefficient_le {c d T U : ℝ} (hc : 0 ≤ c) (hd : 2 ≤ d
       (8 * c) * Real.exp (-(T - U) / 8) := by
   have hratio : (2 * c) / d ≤ c := by
     apply (div_le_iff₀ (by linarith only [hd] : 0 < d)).mpr
-    nlinarith only [hc, hd]
+    linarith only [hc, hd, mul_nonneg hc (sub_nonneg.2 hd)]
   calc
     _ ≤ (Real.exp (-(1 / 8) * (T - U) - 1) / (1 / 8)) * c :=
       mul_le_mul_of_nonneg_left hratio (by positivity)

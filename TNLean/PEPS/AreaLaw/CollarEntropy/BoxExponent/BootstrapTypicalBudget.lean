@@ -105,7 +105,7 @@ theorem bootstrap_restored_entropy_budget_of_threshold_le
       (Real.rpow_nonneg hnpos.le (3 / 5 : ℝ))
     have h4 := mul_nonneg (show 0 ≤ Cb - 6 by linarith only [hCe, hlq, hCbdef]) htau
     have h5 : 21 ≤ Cb := by linarith only [hCe, hlq, hCbdef]
-    nlinarith only [hpre, h1, h2, h3, h4, h5]
+    linarith only [hpre, h1, h2, h3, h4, h5]
   calc
     S ≤ Cb * ((n : ℝ) * (L : ℝ) ^ e + (n : ℝ) * D +
         (n : ℝ) ^ (3 / 5 : ℝ) + Real.binEntropy τ / a + 1) := hsum

@@ -544,9 +544,10 @@ theorem exists_physical_dg_filterTrimIterate_isCloseTo
   intro H hH hmu hnu hmunu hgap G M K c D hD U epsilon rho xi delta0
     hepsilon hrho hrho1 hxi hdelta0 hdelta0half hGU hUG hU hepsilonBudget hxiBudget S hS
   refine ⟨⌈4 / c * Real.log (1 / rho)⌉₊ + 1, ?_⟩
-  exact physical_dg_filterTrimIterate_ceil_log_isCloseTo Φ h0 mu nu gamma hgamma
-    hmu hnu hmunu hgap D hD U epsilon rho xi delta0 hepsilon hrho hrho1 hxi
-    hdelta0 hdelta0half hGU hUG hU hepsilonBudget hxiBudget S hS
+  with_reducible_and_instances
+    exact physical_dg_filterTrimIterate_ceil_log_isCloseTo Φ h0 mu nu gamma hgamma
+      hmu hnu hmunu hgap D hD U epsilon rho xi delta0 hepsilon hrho hrho1 hxi
+      hdelta0 hdelta0half hGU hUG hU hepsilonBudget hxiBudget S hS
 
 end TNLean.MPS.AreaLaw
 
@@ -623,8 +624,9 @@ theorem exists_physical_dg_automatic_same_candidate_refinement :
   refine ⟨Kref, hKref, ?_⟩
   intro L q Φ h0 h1 mu nu gamma hgamma H hH hmu hnu hmunu hgap
     G rG g u A c Kraw Dtree Dfilter hDtree hDfilter eta heta rho n epsilonRef bref
-  have hrG : 1 ≤ rG := Submodule.one_le_finrank_iff.mpr
-    (hH.spectralSpanLE_ne_bot_of_mem_spectrum hmu le_rfl)
+  with_reducible_and_instances
+    have hrG : 1 ≤ rG := Submodule.one_le_finrank_iff.mpr
+      (hH.spectralSpanLE_ne_bot_of_mem_spectrum hmu le_rfl)
   obtain ⟨_hM, hA, _hc, hc1, _hfix, _hKGo, _hhigh⟩ :=
     physical_dg_normalized_ground_filter_spec Φ h0 mu nu gamma hgamma hmu hnu hmunu hgap
   change 0 < A at hA
@@ -675,9 +677,10 @@ theorem exists_physical_dg_automatic_same_candidate_refinement :
     rw [henergy]
     field_simp
   rw [herror] at hGR hRG
-  exact ⟨hn, hcloseW, hdimS.trans hdimS0, by convert hRle using 0, by convert hdimR using 0,
-    by convert hGR using 0, by convert hRG using 0,
-    fun v hv ↦ hWmps v (hRle (by convert hv using 0))⟩
+  with_reducible_and_instances
+    exact ⟨hn, hcloseW, hdimS.trans hdimS0, by convert hRle using 0, by convert hdimR using 0,
+      by convert hGR using 0, by convert hRG using 0,
+      fun v hv ↦ hWmps v (hRle (by convert hv using 0))⟩
 
 end TNLean.MPS.AreaLaw
 

@@ -358,7 +358,7 @@ theorem truncatedExp_nearestNeighbor_eq_sum_noncommProd_segments {N q r : ℕ}
       clusters_biUnion_labels_of_disjoint F.2 ▸ (mem_clusters (pathGraph N)).mpr hC
     obtain ⟨I, _, rfl⟩ := Finset.mem_image.mp hCmem
     exact not_le.mpr I.card_labels_lt
-  · intro _ _; exact Finset.mem_univ _
+  · intro _ _; with_reducible_and_instances exact Finset.mem_univ _
   · intro F _
     apply Subtype.ext
     ext I

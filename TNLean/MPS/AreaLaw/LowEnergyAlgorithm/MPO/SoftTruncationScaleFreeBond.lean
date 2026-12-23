@@ -49,7 +49,8 @@ theorem softHeat_base_le_sqrt_two_mul_div {m t : ℝ} (hm : 0 ≤ m) (ht : 0 < t
     rw [← Real.exp_add]
     simp
   have hpos := Real.exp_pos x
-  have hmain : Real.exp x - 1 ≤ x * Real.exp x := by nlinarith only [h1, h2, hpos]
+  have hmain : Real.exp x - 1 ≤ x * Real.exp x := by
+      linarith only [h1, h2, hpos, mul_nonneg (sub_nonneg.2 h1) hpos.le]
   nlinarith only [hx0, he, hmain]
 
 /-- The scale-adapted cluster base `min {2 (√2 - 1), 2 √2 m / t}` lies strictly between zero
@@ -100,7 +101,8 @@ theorem softClusterOrder_le_scaleFree {N m : ℕ} {t xi : ℝ} (hm : 0 < m)
   have hpow : (0 : ℝ) < (2 : ℝ) ^ (m + 1) := by positivity
   have hxiW : xi ≤ W := by
     dsimp only [W]
-    nlinarith only [hxi, hxi2, ht, ht1]
+    linarith only [hxi, hxi2, ht, ht1, mul_nonneg hxi.le (sub_nonneg.2 ht1),
+      mul_nonneg (sub_nonneg.2 hxi2) ht.le]
   obtain ⟨-, hr⟩ := clusterOrder_le_one_add_log (N := N) hb0 hb1 hxi hxiW
   change (r : ℝ) ≤ 1 + Real.log (2 * max 1 ((N : ℝ) ^ 2) * W / xi) / (-Real.log b) at hr
   have hM : 1 ≤ max 1 ((N : ℝ) ^ 2) := le_max_left _ _

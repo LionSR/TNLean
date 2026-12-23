@@ -541,7 +541,7 @@ private theorem exists_interval_soft_low_energy_closeness_of_scale
   have hsmall : 2 * (eta + 2) * rho ≤ delta * w ^ 2 := by
     have hb := (le_div_iff₀ hden).mp ((min_le_right 1 _).trans
       (min_le_right (w / 2) (delta * w ^ 2 / (2 * (eta + 2)))))
-    nlinarith only [hb]
+    linarith only [hb]
   have ha0 : 0 ≤ t / 2 * (1 / 2 : ℝ) ^ m := by positivity
   intro L q p r hq hpr hrL Φ h0 h1 _inst k A
   obtain ⟨e, E0, x, hO, hxunit, hx, he, hEcan, hE0, hE2, hresiduals⟩ :=

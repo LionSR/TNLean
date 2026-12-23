@@ -54,8 +54,10 @@ theorem dgMergeNodeCost_le_mul_pow {L q width D Bop c s : ℕ} {xi E B : ℝ}
   have hB23 : B ^ 2 ≤ B ^ 3 := pow_le_pow_right₀ hB (by decide)
   have h1E38 : (1 : ℝ) ≤ E ^ 38 := one_le_pow₀ hE
   have h1E39 : (1 : ℝ) ≤ E ^ 39 := one_le_pow₀ hE
-  have hBE38 : (1 : ℝ) ≤ B ^ 3 * E ^ 38 := by nlinarith only [h1B3, h1E38]
-  have hBE39 : (1 : ℝ) ≤ B ^ 3 * E ^ 39 := by nlinarith only [h1B3, h1E39]
+  have hBE38 : (1 : ℝ) ≤ B ^ 3 * E ^ 38 := by
+      linarith only [h1B3, h1E38, mul_nonneg (sub_nonneg.2 h1B3) (sub_nonneg.2 h1E38)]
+  have hBE39 : (1 : ℝ) ≤ B ^ 3 * E ^ 39 := by
+      linarith only [h1B3, h1E39, mul_nonneg (sub_nonneg.2 h1B3) (sub_nonneg.2 h1E39)]
   have hDs' : (D : ℝ) * (s : ℝ) ≤ E := by simpa only [Nat.cast_mul] using hDs
   have hDs0' : (D : ℝ) * (dgMacroSampleSize D c s 0 : ℝ) ≤ E ^ 2 := by
     simpa only [Nat.cast_mul] using hDs0
@@ -171,8 +173,10 @@ theorem dgStep3Cost_le_mul_pow {L q d BrefIn Bout τ : ℕ} {E F : ℝ}
   have hF23 : F ^ 2 ≤ F ^ 3 := pow_le_pow_right₀ hF (by decide)
   have h1E8 : (1 : ℝ) ≤ E ^ 8 := one_le_pow₀ hE
   have h1E10 : (1 : ℝ) ≤ E ^ 10 := one_le_pow₀ hE
-  have hEF8 : (1 : ℝ) ≤ E ^ 8 * F ^ 3 := by nlinarith only [h1E8, h1F3]
-  have hEF10 : (1 : ℝ) ≤ E ^ 10 * F ^ 3 := by nlinarith only [h1E10, h1F3]
+  have hEF8 : (1 : ℝ) ≤ E ^ 8 * F ^ 3 := by
+      linarith only [h1F3, h1E8, mul_nonneg (sub_nonneg.2 h1E8) (sub_nonneg.2 h1F3)]
+  have hEF10 : (1 : ℝ) ≤ E ^ 10 * F ^ 3 := by
+      linarith only [h1F3, h1E10, mul_nonneg (sub_nonneg.2 h1E10) (sub_nonneg.2 h1F3)]
   have hq2' : (q : ℝ) ^ 2 + 2 ≤ E := by
     simpa only [Nat.cast_add, Nat.cast_pow, Nat.cast_ofNat] using hq2
   have hAff : (applyAffineFilterCost L q (q ^ 2 + 2) d BrefIn : ℝ) ≤ 2 * E ^ 8 * F ^ 3 := by
@@ -343,12 +347,14 @@ theorem dgAlgorithmCostBound_assemble_poly {L q width D Bop c s τ Bout P_B p_r 
   let B : ℝ := C_B * ((L : ℝ) + 2) ^ P_B
   let F : ℝ := C_F * ((L : ℝ) + 2) ^ (6 * p_r + 2 * p_δ + 12)
   have hE1 : 1 ≤ E := by
-    have := one_le_add_two_pow L (p_r + 1); dsimp only [E]; nlinarith only [hCE1, this]
+    have := one_le_add_two_pow L (p_r + 1); dsimp only [E]; linarith only [hCE1, this,
+        mul_nonneg (sub_nonneg.2 hCE1) (sub_nonneg.2 this)]
   have hB1 : 1 ≤ B := by
-    have := one_le_add_two_pow L P_B; dsimp only [B]; nlinarith only [hCB1, this]
+    have := one_le_add_two_pow L P_B; dsimp only [B]; linarith only [hCB1, this,
+        mul_nonneg (sub_nonneg.2 hCB1) (sub_nonneg.2 this)]
   have hF1 : 1 ≤ F := by
     have hpow := one_le_add_two_pow L (6 * p_r + 2 * p_δ + 12)
-    dsimp only [F]; nlinarith only [hCF1, hpow]
+    dsimp only [F]; linarith only [hCF1, hpow, mul_nonneg (sub_nonneg.2 hCF1) (sub_nonneg.2 hpow)]
   have hL_E : (L : ℝ) ≤ E :=
     (show (L : ℝ) ≤ 1 * ((L : ℝ) + 2) ^ 1 by rw [one_mul, pow_one]; linarith only []).trans
       (mul_le_mul hCE1 (pow_add_two_mono (Nat.le_add_left 1 p_r)) (pow_nonneg hL2nn 1) hCE0)

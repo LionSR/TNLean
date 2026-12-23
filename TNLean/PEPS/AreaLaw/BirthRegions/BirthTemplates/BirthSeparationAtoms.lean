@@ -88,7 +88,7 @@ theorem lt_of_mem_interior_intHalfPlane {a b n : ℤ} (hab : ((a : ℝ), (b : �
       positivity
     · positivity
   have htp : (0 : ℝ) < t := htpos
-  nlinarith [mul_pos htp hpos]
+  linarith only [mul_pos htp hpos, ht, hpos, htp]
 
 /-! ### Atoms -/
 
