@@ -29,24 +29,6 @@
     $(\iota_qu)_q=u$ and $(\iota_qu)_r=0$ for $r\ne q$.
 \end{definition}
 
-\begin{lemma}[Inner products and norms in a finite direct sum]
-    \label{thm:mpo_sigma_fiber_inner_norm}
-    \lean{ContinuousLinearMap.inner_eq_sum_inner_sigmaFiber,
-        ContinuousLinearMap.norm_sq_eq_sum_norm_sq_sigmaFiber}
-    \leanok
-    \uses{def:mpo_sigma_fiber_operator}
-    For finite $Q$, finite $J_q$, and $v,w\in E$,
-    \begin{align}
-        \langle v,w\rangle & =\sum_{q\in Q}\langle v_q,w_q\rangle,
-                           & \|v\|^2                               & =\sum_{q\in Q}\|v_q\|^2.
-    \end{align}
-\end{lemma}
-\begin{proof}
-    \leanok
-    Expanding each inner product as the sum of its scalar coordinates and
-    grouping the coordinates with the same label $q$ gives both identities.
-\end{proof}
-
 \begin{lemma}[Extension identities]
     \label{thm:mpo_single_sigma_fiber_identities}
     \lean{ContinuousLinearMap.norm_singleSigmaFiber,
@@ -64,7 +46,7 @@
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{def:mpo_single_sigma_fiber,thm:mpo_sigma_fiber_inner_norm}
+    \uses{def:mpo_single_sigma_fiber}
     All restrictions outside $q$ vanish.  The sums for the norm and inner
     product therefore have only the term indexed by $q$.  The operator
     identity follows from $F_r0=0$ at every $r\ne q$.
@@ -94,7 +76,7 @@
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:mpo_sigma_fiber_kernel,thm:mpo_sigma_fiber_inner_norm,thm:mpo_single_sigma_fiber_identities}
+    \uses{thm:mpo_sigma_fiber_kernel, thm:mpo_single_sigma_fiber_identities}
     If $v\perp\ker F_\Sigma$, testing against $\iota_qu$ for $u\in\ker F_q$
     gives $0=\langle\iota_qu,v\rangle=\langle u,v_q\rangle$.
     Conversely, for $w\in\ker F_\Sigma$, each summand in
@@ -114,34 +96,9 @@
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:mpo_sigma_fiber_orthogonal,thm:mpo_sigma_fiber_inner_norm}
+    \uses{thm:mpo_sigma_fiber_orthogonal}
     Summing the inequalities $\delta^2\|v_q\|^2\leq\|F_qv_q\|^2$ and
     taking nonnegative square roots gives the bound.
-\end{proof}
-
-\begin{lemma}[Norm gaps in a finite direct sum]
-    \label{thm:mpo_sigma_fiber_gap_iff}
-    \lean{ContinuousLinearMap.norm_gap_sigmaFiberwiseMap_iff}
-    \leanok
-    \uses{def:mpo_sigma_fiber_operator}
-    Let $Q$ and every $J_q$ be finite, let each $F_q$ be complex linear,
-    and let $\delta\geq0$.  Then
-    \begin{align}
-         & \bigl[\forall v\in(\ker F_\Sigma)^\perp,\quad
-        \delta\|v\|\leq\|F_\Sigma v\|\bigr]\notag        \\
-         & \qquad\Longleftrightarrow\quad
-        \bigl[\forall q\in Q\;\forall u\in(\ker F_q)^\perp,\quad
-            \delta\|u\|\leq\|F_qu\|\bigr].
-    \end{align}
-    No nonemptiness, positivity, or symmetry assumption is imposed.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:mpo_sigma_fiber_gap_forward,thm:mpo_sigma_fiber_orthogonal,thm:mpo_single_sigma_fiber_identities}
-    Lemma~\ref{thm:mpo_sigma_fiber_gap_forward} gives the reverse
-    implication, while applying the bound to $\iota_qu$ with
-    $\|\iota_qu\|=\|u\|$ and $\|F_\Sigma\iota_qu\|=\|F_qu\|$ gives the
-    forward implication.
 \end{proof}
 
 \begin{definition}[Operators with dependent spectator coordinates]

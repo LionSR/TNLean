@@ -2465,13 +2465,21 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{lem:mpo_joint_weighted_prebialgebra,lem:mpo_joint_mixed_path_gap,lem:mpo_joint_open_endpoint_gap,thm:mpo_joint_both_periodic_endpoints,thm:mpo_joint_one_site_span,thm:mpo_joint_mixed_span,thm:mpo_joint_mixed_interior_support,thm:mpo_joint_inserted_injective,thm:mpo_joint_inserted_open_kernel,thm:mpo_joint_periodic_gap,thm:mpo_joint_endpoint_swap_periodic,thm:continuous_injective_range_projector,thm:mpo_mixed_interior,thm:spt_normalized_bond_interpolation,thm:block_sum_local_ground_space,thm:block_ground_space_continuity,thm:mpo_mixed_open_gap_continuity,thm:parent_hamiltonian_gap_from_open_knabe_block,lem:compact_uniform_pos_nat_bounds}
+    \uses{lem:mpo_joint_weighted_prebialgebra, lem:mpo_joint_mixed_path_gap,
+        lem:mpo_joint_open_endpoint_gap, thm:mpo_joint_both_periodic_endpoints,
+        thm:mpo_joint_one_site_span, thm:mpo_joint_mixed_span,
+        thm:mpo_joint_mixed_interior_support, thm:mpo_joint_inserted_injective,
+        thm:mpo_joint_inserted_open_kernel, thm:mpo_joint_periodic_gap,
+        thm:mpo_joint_endpoint_swap_periodic, thm:mpo_mixed_interior,
+        thm:spt_normalized_bond_interpolation, thm:block_sum_local_ground_space,
+        thm:block_ground_space_continuity, thm:mpo_mixed_open_gap_continuity,
+        thm:parent_hamiltonian_gap_from_open_knabe_block}
     For~(1), scaling each letter $C_x^p$ by the nonzero scalar $s_w(p)$ pulls
     out $\prod_{t=0}^{L-1} s_w(\sigma_t)$ from both inserted and ordinary word
     products, giving the $S_w^{\otimes L}$ factorizations and preserving
     simultaneous one-site spanning of $C_w$ and of $A_w(\gamma)$ on $(0,1)$.
     Applying Lemmas~\ref{thm:mpo_joint_inserted_injective},
-    \ref{thm:continuous_injective_range_projector},
+    \cite[``Continuity of injective range projectors'']{QICLean2026Blueprint},
     and~\ref{thm:mpo_joint_mixed_interior_support} to $C_w$ yields constant
     boundary rank, continuity of $\gamma\mapsto h_w(\gamma)$ on $\R$, and
     agreement with the canonical two-site parent interaction on $(0,1)$.
@@ -2519,7 +2527,7 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
     the Knabe criterion
     (Lemma~\ref{thm:parent_hamiltonian_gap_from_open_knabe_block}), endpoint
     periodic gaps, and compactness of $[0,1]$
-    (Lemma~\ref{lem:compact_uniform_pos_nat_bounds}) to yield a single uniform
+    (Lemma~\cite[``Uniform bounds from local bounds on a compact set'']{QICLean2026Blueprint}) to yield a single uniform
     periodic gap $\delta>0$ for all $\gamma\in[0,1]$ and all $N\ge 2$.
 \end{proof}
 
@@ -2774,7 +2782,15 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{thm:mpo_nonunital_wha_isometric_lift,thm:glm_wha_integral_normalization,def:glm_wha_average,thm:mpo_enlarged_nonunital_wha,lem:mpo_joint_weighted_prebialgebra,lem:mpo_joint_weighted_mixed_path_gap,thm:mpo_joint_weighted_completed_parent,lem:mpo_joint_isometric_obstruction_and_transport,thm:spt_physical_embedding_boundary,lem:mpo_joint_block_sum_and_spanning,lem:mpo_mixed_block_sum_assembly,thm:mpo_physical_basis_action,thm:glm_boundary_periodic_expansions,thm:mpug_action_tensor_periodic,thm:block_ground_space_continuity,thm:mpo_isometry_inactive_bound,thm:mpo_isometry_positive_kernel,thm:mpo_isometry_positive_gap,thm:continuous_injective_range_projector}
+    \uses{thm:mpo_nonunital_wha_isometric_lift, thm:glm_wha_integral_normalization,
+        def:glm_wha_average, thm:mpo_enlarged_nonunital_wha, lem:mpo_joint_weighted_prebialgebra,
+        lem:mpo_joint_weighted_mixed_path_gap, thm:mpo_joint_weighted_completed_parent,
+        lem:mpo_joint_isometric_obstruction_and_transport, thm:spt_physical_embedding_boundary,
+        lem:mpo_joint_block_sum_and_spanning, lem:mpo_mixed_block_sum_assembly,
+        thm:mpo_physical_basis_action, thm:glm_boundary_periodic_expansions,
+        thm:mpug_action_tensor_periodic, thm:block_ground_space_continuity,
+        thm:mpo_isometry_inactive_bound, thm:mpo_isometry_positive_kernel,
+        thm:mpo_isometry_positive_gap}
     Part~(1) combines Theorem~\ref{thm:mpo_nonunital_wha_isometric_lift},
     Theorem~\ref{thm:mpo_joint_weighted_completed_parent}(1)--(2), and
     Lemma~\ref{lem:mpo_joint_isometric_obstruction_and_transport}(1)--(2), with
@@ -2809,7 +2825,7 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
     Lemma~\ref{lem:mpo_joint_weighted_mixed_path_gap}(3) yield injectivity of
     the lifted periodic block-state map for all $N\ge 1$, giving constant
     dimension $s$ and continuous ground-space projection via
-    Lemma~\ref{thm:continuous_injective_range_projector}. Applying
+    Lemma~\cite[``Continuity of injective range projectors'']{QICLean2026Blueprint}. Applying
     Lemma~\ref{thm:mpo_isometry_positive_gap} to the active uniform gap
     $\delta_{\mathrm{act}}>0$ of
     Lemma~\ref{lem:mpo_joint_weighted_mixed_path_gap}(3) gives the uniform gap

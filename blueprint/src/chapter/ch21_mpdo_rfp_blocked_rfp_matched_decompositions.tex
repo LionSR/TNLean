@@ -1,7 +1,5 @@
 \section{Physical closures of blocked tensors}
 
-
-
 \begin{definition}[Four-site physical closure]
     \label{def:mpdo_four_site_physical_closure}
     \lean{finFourArrowEquiv, MPOTensor.physClose4}
@@ -14,26 +12,6 @@
         \notag
     \end{align}
 \end{definition}
-
-\begin{lemma}[Coordinates of the four-site regrouping]
-    \label{lem:fin_four_arrow_equiv_coordinates}
-    \lean{finFourArrowEquiv_apply, finFourArrowEquiv_symm_apply}
-    \leanok
-    The canonical four-coordinate regrouping and its inverse satisfy
-    \begin{align}
-        R_4(\sigma)
-         & =(\sigma_0,(\sigma_1,(\sigma_2,\sigma_3))),
-        \notag                                         \\
-        R_4^{-1}(i_0,(i_1,(i_2,i_3)))
-         & =(i_0,i_1,i_2,i_3).
-        \notag
-    \end{align}
-\end{lemma}
-
-\begin{proof}\leanok
-    Both identities follow from the definition of the canonical
-    right-associated regrouping.
-\end{proof}
 
 \begin{lemma}[General and right-associated four-site closures]
     \label{thm:mpdo_phys_close_four}

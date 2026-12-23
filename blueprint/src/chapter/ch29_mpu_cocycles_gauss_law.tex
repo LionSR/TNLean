@@ -389,82 +389,6 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
 % It does not identify arbitrary separately supplied factors or modify
 % the scope of the earlier raw proportionality theorem.
 
-\begin{lemma}[Comparison of factorizations from one-sided inverses]
-    \label{thm:mpug_factorization_comparison}
-    \lean{Matrix.factorization_comparison_of_one_sided_inverses}
-    \leanok
-    Let $A,B,\widetilde B,C$ be finite index sets, possibly empty, and let
-    $\mathbb S$ be a semiring. Suppose that
-    \begin{align}
-        X            & \in\operatorname{Mat}_{A\times B}(\mathbb S),           \\
-        Y            & \in\operatorname{Mat}_{B\times C}(\mathbb S),           \\
-        \widetilde X & \in\operatorname{Mat}_{A\times\widetilde B}(\mathbb S), \\
-        \widetilde Y & \in\operatorname{Mat}_{\widetilde B\times C}(\mathbb S)
-    \end{align}
-    satisfy $XY=\widetilde X\widetilde Y$. If
-    $L\in\operatorname{Mat}_{\widetilde B\times A}(\mathbb S)$ and
-    $R\in\operatorname{Mat}_{C\times B}(\mathbb S)$ satisfy
-    $L\widetilde X=I_{\widetilde B}$ and $YR=I_B$, then the rectangular
-    comparison matrix $K=LX\in\operatorname{Mat}_{\widetilde B\times B}(\mathbb S)$
-    obeys
-    \begin{align}
-        K            & =\widetilde YR, \\
-        X            & =\widetilde XK, \\
-        \widetilde Y & =KY.
-    \end{align}
-    In these one-sided-inverse identities from the proof of
-    \cite[lines~1052--1066]{FrancoRubio2025MPUGauging}, the intermediate
-    index sets $B$ and $\widetilde B$ are independent, and no equality of
-    their cardinalities is assumed or concluded.
-\end{lemma}
-\begin{proof}\leanok
-    Associativity and the two inverse identities give
-    \begin{align}
-        LX & =(LX)(YR)=L(XY)R
-        =L(\widetilde X\widetilde Y)R=\widetilde YR.
-    \end{align}
-    Multiplying $XY=\widetilde X\widetilde Y$ on the right by $R$ gives
-    $X=\widetilde XK$. Multiplying it on the left by $L$ gives
-    $\widetilde Y=KY$.
-\end{proof}
-
-\begin{lemma}[Reciprocal unitary gauges from a Kronecker comparison]
-    \label{thm:mpug_reciprocal_unitary_gauges}
-    \lean{Matrix.exists_reciprocal_unitary_gauges_of_comparison}
-    \leanok
-    For $i=1,2$, suppose that two compatible matrix factorizations are related
-    by square comparison matrices $K_i$ through
-    \begin{align}
-        X_i & =\widetilde X_iK_i, & \widetilde Y_i & =K_iY_i.
-        \label{eq:mpug_comparison_matrices}
-    \end{align}
-    If $K_1\otimes K_2$ is unitary, then there are a positive real number
-    $\delta$ and unitary matrices $W_1,W_2$ such that
-    \begin{align}
-        \widetilde X_1 & =\delta^{-1}X_1W_1,          &
-        \widetilde Y_1 & =\delta W_1^\dagger Y_1,       \\
-        \widetilde X_2 & =\delta X_2W_2,              &
-        \widetilde Y_2 & =\delta^{-1}W_2^\dagger Y_2.
-        \label{eq:mpug_reciprocal_unitary_gauges}
-    \end{align}
-    Thus the positive scalar factors in the orientation of
-    \cite[Lemma at lines~1052--1066]{FrancoRubio2025MPUGauging} are
-    $\delta_1=\delta^{-1}$ and $\delta_2=\delta$, and hence
-    $\delta_1\delta_2=1$.
-    % Source anchor: arXiv:2502.20257, Lemma lem:deco, lines 1052--1066.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:mpug_unitary_kronecker_factors}
-    Applying Lemma~\ref{thm:mpug_unitary_kronecker_factors} to
-    $K_1\otimes K_2$ gives $\delta>0$ and unitary matrices $U_1,U_2$ with
-    $K_1=\delta U_1$ and $K_2=\delta^{-1}U_2$. Setting
-    $W_i=U_i^\dagger$ and substituting into
-    (\ref{eq:mpug_comparison_matrices}) gives
-    (\ref{eq:mpug_reciprocal_unitary_gauges}), while positivity of $\delta$
-    gives $\delta^{-1}\delta=1$.
-\end{proof}
-
 \subsection{Uniqueness of the source decompositions}
 
 \begin{lemma}[Transformation of the source contraction]
@@ -548,20 +472,20 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:mpug_factorization_comparison,thm:mpug_source_contraction_transport,thm:mpug_reciprocal_unitary_gauges}
+    \uses{thm:mpug_source_contraction_transport}
     If $d=0$, every factor equality has an empty physical row or column
     index. Thus $\delta=1$ and identity gauges satisfy all four
     equalities, and $\delta^{-1}\delta=1$.
     Suppose now that $d>0$. Since $u$ is an isometry,
     $\ell r\geq d^2>0$; hence both
-    source ranks are positive. Lemma~\ref{thm:mpug_factorization_comparison}
+    source ranks are positive. Lemma~\cite[``Comparison of factorizations from one-sided inverses'']{QICLean2026Blueprint}
     gives $K_i=L_iX_i=\widetilde Y_iR_i$ with
     $X_i=\widetilde X_iK_i$ and $\widetilde Y_i=K_iY_i$.
     Lemma~\ref{thm:mpug_source_contraction_transport} yields
     $\widetilde u=(K_2\otimes K_1)u$. Therefore
     $K_2\otimes K_1=\widetilde u u^\dagger$ is unitary.
     Interchanging the two tensor factors makes $K_1\otimes K_2$ unitary, and
-    Lemma~\ref{thm:mpug_reciprocal_unitary_gauges} then gives
+    Lemma~\cite[``Reciprocal unitary gauges from a Kronecker comparison'']{QICLean2026Blueprint} then gives
     (\ref{eq:mpug_source_decomposition_gauges}). In particular, if
     $K_1=\delta V_1$ and $K_2=\delta^{-1}V_2$ with $V_i$ unitary,
     the required orientation is $W_i=V_i^\dagger$.
@@ -625,56 +549,6 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
     This is~\cite[``Unitary factorization comparison'']{QICLean2026Blueprint}.
 \end{definition}
 
-\begin{lemma}[Identity, inverse, composition, and right-reference laws]
-    \label{thm:mpug_unitary_factorization_comparison_laws}
-    \lean{Matrix.unitaryFactorizationComparison_self,
-        Matrix.unitaryFactorizationComparison_inv,
-        Matrix.unitaryFactorizationComparison_trans,
-        Matrix.unitaryFactorizationComparison_of_reference_eq_one,
-        Matrix.unitaryFactorizationComparison_right_reference}
-    \leanok
-    \uses{def:mpug_unitary_factorization_comparison}
-    For all indices $a,b,c,d,f,g\in I$,
-    \begin{align}
-        \lambda_{a,b}^{a,b} & =\mathbf 1.
-    \end{align}
-    Reversing the comparison gives
-    \begin{align}
-        \left(\lambda_{a,b}^{c,d}\right)^{-1}
-         & =\lambda_{c,d}^{a,b}.
-    \end{align}
-    Comparisons compose as
-    \begin{align}
-        \lambda_{a,b}^{f,g}
-         & =\lambda_{c,d}^{f,g}\lambda_{a,b}^{c,d}.
-        \label{eq:mpug_unitary_factorization_comparison_laws}
-    \end{align}
-    If $R_{c,d}=\mathbf 1$, then
-    $\lambda_{a,b}^{c,d}=R_{a,b}$. In particular, if $I=G$ is a group, the
-    normalization $R_{e,x}=\mathbf 1$ gives the right-reference specialization
-    $\lambda^R_{g,h}=\lambda_{g,h}^{e,gh}$ in the cited corollary,
-    \begin{align}
-        R_{g,h} & =\lambda_{g,h}^{e,gh}.
-        \label{eq:mpug_unitary_factorization_right_reference}
-    \end{align}
-    % Source anchor: arXiv:2502.20257, Corollary after Proposition 3,
-    % line 2817 (right reference and composition).
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:mpug_unitary_factorization_comparison}
-    This is~\cite[``Identity, inverse, composition, and right-reference
-        laws'']{QICLean2026Blueprint}.
-    The identity, inverse, and right-reference formulas follow from
-    $R_{a,b}^{-1}R_{a,b}=\mathbf 1$, inversion of a product, and
-    $\mathbf 1^{-1}R_{a,b}=R_{a,b}$. For composition, inserting the identity at
-    the intermediate pair gives
-    \begin{align}
-        (R_{f,g})^{-1}R_{a,b}
-         & =(R_{f,g})^{-1}R_{c,d}(R_{c,d})^{-1}R_{a,b}.
-    \end{align}
-\end{proof}
-
 \subsection{Gauss operators and Gauss projectors}
 
 \begin{definition}[Gauss action on the gauge legs]
@@ -691,32 +565,6 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
         \label{eq:mpug_gauss_leg_action}
     \end{align}
 \end{definition}
-
-\begin{lemma}[Composition of the Gauss leg action]
-    \label{thm:mpug_gauss_leg_action_mul}
-    \lean{GaussLaw.gaussLegAction_one,
-        GaussLaw.gaussLegAction_mul}
-    \leanok
-    \discussion{7503}
-    \uses{def:mpug_gauss_leg_action}
-    For all $g,h\in G$,
-    \begin{align}
-        T_e          & =\id,    \\
-        T_g\circ T_h & =T_{gh}.
-        \label{eq:mpug_gauss_leg_action_mul}
-    \end{align}
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:mpug_gauss_leg_action}
-    This is~\cite[``Composition of the Gauss action'']{QICLean2026Blueprint}.
-    The two coordinates give
-    \begin{align}
-        T_g(T_h(a,b))
-         & =\left(ah^{-1}g^{-1},ghb\right)
-        =\left(a(gh)^{-1},(gh)b\right).
-    \end{align}
-\end{proof}
 
 \begin{definition}[Local Gauss operator]
     \label{def:mpug_gauss_operator}
@@ -743,60 +591,13 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
     This is~\cite[``Local Gauss operator'']{QICLean2026Blueprint}.
 \end{definition}
 
-\begin{lemma}[Gauss operators form a unitary representation]
-    \label{thm:mpug_gauss_representation}
-    \lean{GaussLaw.gaussOperator_one,
-        GaussLaw.gaussOperator_mul,
-        GaussLaw.star_gaussOperator,
-        GaussLaw.gaussOperator_mem_unitaryGroup,
-        GaussLaw.gaussRepresentation,
-        GaussLaw.gaussRepresentation_coe}
-    \leanok
-    \discussion{7503}
-    \uses{def:mpug_gauss_operator}
-    The local Gauss operators satisfy
-    \begin{align}
-        \mathcal G_e & =\id.
-    \end{align}
-    Their product law is
-    \begin{align}
-        \mathcal G_g\mathcal G_h & =\mathcal G_{gh}.
-        \label{eq:mpug_gauss_representation}
-    \end{align}
-    Finally,
-    \begin{align}
-        \mathcal G_g^\dagger & =\mathcal G_{g^{-1}}.
-    \end{align}
-    Hence $g\mapsto\mathcal G_g$ is a unitary representation, establishing the
-    representation part of the local Gauss-law proposition in
-    \cite[lines~3380--3387]{FrancoRubio2025MPUGauging}; invariance of the
-    gauged tensor is a separate assertion and is not included here.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:mpug_unitary_factorization_comparison_laws,thm:mpug_gauss_leg_action_mul,def:mpug_gauss_operator}
-    In a column labelled by $(a,b)$, multiplication has only the intermediate
-    gauge label $T_h(a,b)$. The surviving matter block is
-    \begin{align}
-        \lambda_{T_h(a,b)}^{T_g(T_h(a,b))}
-        \lambda_{a,b}^{T_h(a,b)}
-         & =\lambda_{a,b}^{T_{gh}(a,b)},
-    \end{align}
-    by the comparison composition law and
-    $T_gT_h=T_{gh}$. At $e$, every surviving comparison is the identity.
-    Reversing a comparison gives
-    $(\lambda_{a,b}^{c,d})^\dagger=\lambda_{c,d}^{a,b}$, so taking the adjoint
-    gives $\mathcal G_g^\dagger=\mathcal G_{g^{-1}}$. The product with this
-    adjoint is $\mathcal G_e=\id$, which proves unitarity.
-\end{proof}
-
 \begin{definition}[Unplaced local Gauss projector kernel]
     \label{def:mpug_gauss_projector}
     \lean{GaussLaw.gaussProjector,
         GaussLaw.gaussProjector_eq_average}
     \leanok
     \discussion{7578}
-    \uses{def:mpug_finite_group_unitary_average,thm:mpug_gauss_representation}
+    \uses{def:mpug_finite_group_unitary_average}
     Let $G$ be finite and let $\mathcal G_g$ act on
     $\mathcal H=\C^n\otimes\C[G]^{\otimes2}$. Define the unplaced local
     projector kernel
@@ -809,28 +610,6 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
     the chain is chosen. This definition neither places the kernel on
     $(j,j+1)$ nor asserts invariance of the gauged matrix product state.
 \end{definition}
-
-\begin{lemma}[The local Gauss average is a projection]
-    \label{thm:mpug_gauss_projector_projection}
-    \lean{GaussLaw.isStarProjection_gaussProjector}
-    \leanok
-    \discussion{7578}
-    \uses{def:mpug_gauss_projector}
-    The kernel in~(\ref{eq:mpug_gauss_projector}) satisfies
-    \begin{align}
-        P_G(R)^2       & =P_G(R), \\
-        P_G(R)^\dagger & =P_G(R).
-    \end{align}
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:mpug_finite_group_unitary_average_projection,thm:mpug_gauss_representation}
-    Identifying the matrix average with the averaging operator of the unitary
-    representation $g\mapsto\mathcal G_g$ makes this operator idempotent by
-    the invariant-space averaging theorem. For self-adjointness,
-    $\mathcal G_g^\dagger=\mathcal G_{g^{-1}}$ and reindexing the finite sum by
-    the bijection $g\mapsto g^{-1}$ yield $P_G(R)^\dagger=P_G(R)$.
-\end{proof}
 
 \begin{definition}[Gauss projector on a periodic chain]
     \label{def:mpug_placed_gauss_projector}
@@ -883,7 +662,7 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:mpug_gauss_projector_projection,thm:mpdo_cyclic_local_embedding_reindex}
+    \uses{thm:mpdo_cyclic_local_embedding_reindex}
     Let $U_\kappa$ be the permutation unitary determined by the coordinate
     bijection in Definition~\ref{def:mpug_placed_gauss_projector}, with the
     orientation
@@ -898,7 +677,7 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
          & =U_\kappa P_G(R)U_\kappa^{-1}.
         \label{eq:mpug_gauss_reindex_conjugation}
     \end{align}
-    Since $U_\kappa^{-1}=U_\kappa^\dagger$, Lemma~\ref{thm:mpug_gauss_projector_projection}
+    Since $U_\kappa^{-1}=U_\kappa^\dagger$, Lemma~\cite[``The local Gauss average is a projection'']{QICLean2026Blueprint}
     and~(\ref{eq:mpug_gauss_reindex_conjugation}) give
     \begin{align}
         \widetilde P_G(R)^2
@@ -955,39 +734,6 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
     % Source anchors: arXiv:2502.20257, lines 4327--4335 and line 5198.
 \end{definition}
 
-\begin{lemma}[Membership in the common fixed subspace]
-    \label{thm:mpug_mem_common_fixed_subspace}
-    \lean{LinearMap.mem_commonFixedSubmodule_iff}
-    \leanok
-    \uses{def:mpug_common_fixed_subspace}
-    A vector $\psi\in\mathcal H$ belongs to $\mathcal V(P)$ if and only if
-    $P_j\psi=\psi$ for every $j\in J$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:mpug_common_fixed_subspace}
-    This is~\cite[``Membership in the common fixed
-        subspace'']{QICLean2026Blueprint}.
-    Membership in an indexed intersection is equivalent to membership in
-    every factor, and membership in $\ker(P_j-\Id_{\mathcal H})$ is equivalent
-    to $P_j\psi=\psi$.
-\end{proof}
-
-\begin{lemma}[Nonzero-vector lower bound]
-    \label{thm:mpug_common_fixed_subspace_finrank}
-    \lean{LinearMap.one_le_finrank_commonFixedSubmodule}
-    \leanok
-    \uses{def:mpug_common_fixed_subspace}
-    If $\mathcal H$ is finite-dimensional, $\psi\in\mathcal V(P)$, and
-    $\psi\neq0$, then $1\leq\dim_{\C}\mathcal V(P)$.
-\end{lemma}
-
-\begin{proof}\leanok
-    This is~\cite[``Nonzero-vector lower bound'']{QICLean2026Blueprint}.
-    The common fixed subspace is nonzero because it contains $\psi$, so its
-    dimension is at least one.
-\end{proof}
-
 \subsection{Defect completions and gauge-invariant subspaces}
 
 \begin{definition}[Prescribed defect maps]
@@ -1038,47 +784,6 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
     This is~\cite[``Full unitary completion class'']{QICLean2026Blueprint}.
 \end{definition}
 
-\begin{lemma}[Existence of full unitary completions]
-    \label{thm:mpug_completion_class_nonempty}
-    \lean{GaussLaw.DefectMaps.completionClass_nonempty,
-        GaussLaw.DefectMaps.exists_completion}
-    \leanok
-    \discussion{7702}
-    \uses{def:mpug_defect_maps,def:mpug_completion_class}
-    Let $\mathcal H_{\mathrm m}$ be finite-dimensional. Every family of
-    prescribed defect maps satisfying (\ref{eq:mpug_defect_isometry}) admits a
-    simultaneous unitary extension:
-    \begin{align}
-        \mathfrak C(D) & \neq\varnothing.
-        \label{eq:mpug_completion_class_nonempty}
-    \end{align}
-    Equivalently, there is a family
-    $R=(U_{a,b})_{(a,b)\in G^2}$ of unitary operators such that, for every
-    $a,b\in G$ and every $\ket{\xi}\in\mathcal K_{a,b}$,
-    \begin{align}
-        U_{a,b}\ket{\xi}
-         & =D_{a,b}\ket{\xi}.
-        \label{eq:mpug_completion_exists}
-    \end{align}
-    This is the finite-dimensional extension step implicit in the freedom of
-    the modified fusion operators at
-    \cite[lines~4215--4326]{FrancoRubio2025MPUGauging}, where the subspaces
-    $\mathcal K_{a,b}$ and their prescribed isometries enter as hypotheses.
-    % Source anchor: arXiv:2502.20257, lemma:modif and its proof,
-    % lines 4215--4326. The theorem does not assert that the defect data arise
-    % from locally orthogonal MPS blocks or action tensors; their construction
-    % remains in issues #7349, #7350, and #7569.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:mpug_defect_maps,def:mpug_completion_class}
-    For each pair $(a,b)$, the restriction of $D_{a,b}$ to
-    $\mathcal K_{a,b}$ is a linear isometry and therefore extends to a unitary
-    operator on the whole finite-dimensional matter space. Choosing one such
-    extension for every pair gives a family $R$ satisfying
-    (\ref{eq:mpug_completion_exists}), hence a member of $\mathfrak C(D)$.
-\end{proof}
-
 \begin{lemma}[Comparison identity for a completion]
     \label{thm:mpug_completion_transport}
     \lean{GaussLaw.DefectMaps.IsCompletion.mulVec_eq_prescribed,
@@ -1108,7 +813,7 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{def:mpug_completion_class,thm:mpug_unitary_factorization_comparison_laws}
+    \uses{def:mpug_completion_class}
     This is~\cite[``Comparison identity for a
         completion'']{QICLean2026Blueprint}.
     Identity~(\ref{eq:mpug_completion_agrees}) is the defining property of a
@@ -1391,7 +1096,7 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:mpug_universal_invariant_vector,thm:mpug_mem_common_fixed_subspace,thm:mpug_common_fixed_subspace_finrank}
+    \uses{thm:mpug_universal_invariant_vector}
     Membership is the projector identity in
     Lemma~\ref{thm:mpug_universal_invariant_vector} at every window. A
     nonzero member of a subspace forces its dimension to be at least one.
@@ -1592,7 +1297,8 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{def:peps_coordinate_projector,lem:peps_coordinate_projector_laws,lem:mpug_sector_defect_orthogonality,thm:mpug_completion_class_nonempty,def:mpug_locally_orthogonal_defect_system}
+    \uses{def:peps_coordinate_projector, lem:peps_coordinate_projector_laws,
+        lem:mpug_sector_defect_orthogonality, def:mpug_locally_orthogonal_defect_system}
     By Lemma~\ref{lem:mpug_sector_defect_orthogonality},
     Definition~\ref{def:peps_coordinate_projector}, and
     Lemma~\ref{lem:peps_coordinate_projector_laws}, $P_{\mathcal K_{a,b,y}}$
@@ -1612,7 +1318,7 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
     $\mathcal K_{a,b}$ by linearity. Comparing $U_{a,b}$ with $D_{a,b}$ on the
     spanning set of $\mathcal K_{a,b}$ characterizes $\mathfrak C(D)$ by
     (\ref{eq:mpug_modified_fusion_without_l}), and
-    Lemma~\ref{thm:mpug_completion_class_nonempty} yields a unitary completion.
+    Lemma~\cite[``Existence of full unitary completions'']{QICLean2026Blueprint} yields a unitary completion.
 \end{proof}
 
 \begin{definition}[Concrete gauged tensor, matter defect states, and window environment]
@@ -2033,7 +1739,7 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
         MPOTensor.HasThreeDefectAssociator.phaseRegauge_of_normalized_right,
         MPOTensor.isMulCoboundary₃_circleToUnits_iff_normalized_circle}
     \leanok
-    \uses{def:mpug_three_defect_associator,def:mpug_fusion_gauge,def:mpug_trivial_gauge_class,thm:mpug_circle_complex_units_h2}
+    \uses{def:mpug_three_defect_associator, def:mpug_fusion_gauge, def:mpug_trivial_gauge_class}
     Let $G$ be a group.
     \begin{enumerate}
         \item For any $\beta\colon G\times G\to U(1)$, the phase-regauged
@@ -2060,7 +1766,7 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{def:mpug_three_defect_associator,def:mpug_fusion_gauge,thm:mpug_circle_complex_units_h2}
+    \uses{def:mpug_three_defect_associator, def:mpug_fusion_gauge}
     Since $|\beta(a,b)|=1$, scalar multiplication preserves unitarity; pulling
     the phase factors out of (\ref{eq:mpug_left_associated_fusion}) and
     (\ref{eq:mpug_right_associated_fusion}) gives

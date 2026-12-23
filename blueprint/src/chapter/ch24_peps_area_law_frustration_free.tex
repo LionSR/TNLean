@@ -9,57 +9,6 @@ any vector while a local perturbation of the ground vector spreads by an exactly
 bounded distance. This replaces the time-filtered constraints and the
 localization errors of the amplification stage.
 
-\section{Contraction of one sweep}
-\label{sec:frustration_free_area_law_sweep}
-
-\begin{lemma}[One sweep of projections]
-    \label{thm:frustration_free_area_law_sweep_contraction}
-    \lean{ContinuousLinearMap.complementProd_apply_of_forall_apply_eq_zero, ContinuousLinearMap.inner_complementProd_of_forall_apply_eq_zero, ContinuousLinearMap.norm_sq_complementProd_le_of_gap, ContinuousLinearMap.norm_pow_complementProd_le_of_gap}
-    \leanok
-    Let $\Pi_1,\dots,\Pi_m$ be orthogonal projections on a Hilbert space, each
-    failing to commute with at most $d$ of the others, and let $\Omega$ be a
-    vector with $\Pi_i\Omega=0$ for all $i$. Suppose that $\gamma\ge0$ and
-    $\langle v,\sum_i\Pi_iv\rangle\ge\gamma\|v\|^2$ for every $v\perp\Omega$.
-    Put $D=(I-\Pi_m)\cdots(I-\Pi_1)$. Then $D\Omega=\Omega$,
-    $\langle\Omega,Dv\rangle=\langle\Omega,v\rangle$ for every $v$, and for
-    $v\perp\Omega$
-    \[
-        \bigl((d+1)^2+\gamma\bigr)\|Dv\|^2\le(d+1)^2\|v\|^2,\qquad
-        \|D^tv\|\le\theta^t\|v\|,\qquad
-        \theta=\bigl(1+\gamma/(d+1)^2\bigr)^{-1/2}.
-    \]
-    This is the contraction \cite[eq.~(sweep)]{TNLean2026FrustrationFreeNote}
-    for filters that are projections; the note states it for positive
-    contractions $k_i$ with the factors $(I-k_i)^{1/2}$. The restriction is
-    recorded in \cite{gap:oai26_frustrationfree_sweep_range_projections}.
-\end{lemma}
-
-\begin{proof}\leanok
-    The detectability lemma \cite{AnshuAradVidick2016} gives
-    $\langle Dv,\sum_i\Pi_iDv\rangle\le d^2(\|v\|^2-\|Dv\|^2)$. Each factor
-    $I-\Pi_i$ is self-adjoint and fixes $\Omega$, so $Dv\perp\Omega$ and the
-    left side is at least $\gamma\|Dv\|^2$. Adding $(2d+1)\|Dv\|^2\le(2d+1)\|v\|^2$
-    gives the first bound. Since $D$ preserves the orthogonal complement of
-    $\Omega$, the second bound follows by induction on $t$.
-\end{proof}
-
-\begin{lemma}[Range projections of positive local terms]
-    \label{thm:frustration_free_area_law_range_projection}
-    \lean{Matrix.PosSemidef.le_smul_supportProj, ManyBody.supportProj_mem_supportedOperators}
-    \leanok
-    For a positive semidefinite matrix $A$, let $\Pi_A$ be the orthogonal
-    projection onto the range of $A$, so that $\Pi_Av=0$ whenever $Av=0$. If
-    $A\le J$, then $A\le J\Pi_A$. If $A$ acts on a set of sites $D$, so does
-    $\Pi_A$.
-\end{lemma}
-
-\begin{proof}\leanok
-    The projection $\Pi_A$ is $f(A)$ with $f(0)=0$ and $f(x)=1$ for $x\ne0$,
-    and $x\le Jf(x)$ on the spectrum of $A$, which lies in $[0,J]$. An operator
-    acts on $D$ exactly when it commutes with every operator acting on the
-    complement of $D$, and functions of $A$ inherit this commutation.
-\end{proof}
-
 \section{The model and the statement}
 \label{sec:frustration_free_area_law_model}
 
@@ -87,7 +36,7 @@ localization errors of the amplification stage.
     \label{thm:frustration_free_area_law_model_gapped}
     \lean{ManyBody.IsFrustrationFreeGapped.groundSpace_eq, ManyBody.IsFrustrationFreeGapped.isFrustrationFree, ManyBody.IsFrustrationFreeGapped.gap, ManyBody.IsFrustrationFreeGapped.iff_model, ManyBody.IsFrustrationFreeGapped.norm_term_le, ManyBody.IsFrustrationFreeGapped.smul_sub_le_sum_supportProj}
     \leanok
-    \uses{def:frustration_free_area_law_model,thm:frustration_free_area_law_range_projection}
+    \uses{def:frustration_free_area_law_model}
     In the model of Definition~\ref{def:frustration_free_area_law_model}, the
     ground space of $H$ at energy $0$ is $\mathbb C\Omega$, and the
     interaction is frustration free: $\Omega$ is a common ground vector of
@@ -107,7 +56,7 @@ localization errors of the amplification stage.
     $\Delta$ satisfies $H\ge\Delta(I-|\Omega\rangle\langle\Omega|)$, and
     conversely. A positive operator below $J$ has norm at most $J$. Finally
     $H\le J\sum_X\Pi_X$ termwise by
-    Lemma~\ref{thm:frustration_free_area_law_range_projection}.
+    Lemma~\cite[``Range projections of positive local terms'']{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{theorem}[The frustration-free area law]
@@ -133,25 +82,11 @@ localization errors of the amplification stage.
 \section{The exact light cone of the sweep}
 \label{sec:frustration_free_area_law_light_cone}
 
-\begin{lemma}[Greedy colouring]
-    \label{thm:frustration_free_area_law_greedy_colouring}
-    \lean{SimpleGraph.exists_coloring_list_of_forall_degree_le, SimpleGraph.colorable_succ_of_forall_degree_le}
-    \leanok
-    A finite graph in which every vertex has at most $d$ neighbours has a
-    proper colouring with $d+1$ colours.
-\end{lemma}
-
-\begin{proof}\leanok
-    This is~\cite[``Greedy colouring'']{QICLean2026Blueprint}.
-    Colour the vertices one at a time; at most $d$ colours are used by the
-    neighbours of the next vertex.
-\end{proof}
-
 \begin{lemma}[Colour layers of the supports]
     \label{thm:frustration_free_area_law_colour_layers}
     \lean{ManyBody.overlapDegreeBound, ManyBody.degree_overlapGraph_le, ManyBody.exists_overlapColoring, ManyBody.sweepWord, ManyBody.mem_sweepWord, ManyBody.nodup_sweepWord, ManyBody.pairwise_disjoint_colorLayer, ManyBody.supportOverlapGraph, ManyBody.colorLayer}
     \leanok
-    \uses{thm:frustration_free_area_law_greedy_colouring,def:area_law_hamiltonian}
+    \uses{def:area_law_hamiltonian}
     On a finite domain of the square lattice, a support of graph diameter at
     most $R$ meets at most $d_R=v_R\mu_R$ other supports, with
     $v_R=1+2R(R+1)$ and $\mu_R=2^{v_R-1}$. Hence the supports have a colouring
@@ -161,7 +96,7 @@ localization errors of the amplification stage.
 
 \begin{proof}\leanok
     A support has at most $v_R$ sites and every site lies in at most $\mu_R$
-    supports. Apply Lemma~\ref{thm:frustration_free_area_law_greedy_colouring}.
+    supports. Apply Lemma~\cite[``Greedy colouring'']{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{lemma}[The light cone of a word of local factors]
@@ -207,7 +142,8 @@ localization errors of the amplification stage.
     \label{thm:frustration_free_area_law_sweep}
     \lean{ContinuousLinearMap.complementProd_congr, ManyBody.wordProjections, ManyBody.sum_range_option_elim, ManyBody.toEuclideanCLM_sweepProd, ManyBody.sweepContraction, ManyBody.sweepContraction_nonneg, ManyBody.sweepContraction_lt_one, ManyBody.sweepContraction_pos, ManyBody.IsFrustrationFreeGapped.termProj, ManyBody.IsFrustrationFreeGapped.sweepOp, ManyBody.IsFrustrationFreeGapped.sweepOp_mulVec_self, ManyBody.IsFrustrationFreeGapped.sweepOp_pow_mulVec_self, ManyBody.IsFrustrationFreeGapped.mul_norm_sq_le_re_inner_sum_termProj, ManyBody.IsFrustrationFreeGapped.norm_sweepOp_pow_apply_le, ManyBody.sweepProd_append, ManyBody.sweepProd_flatten_replicate, ManyBody.IsFrustrationFreeGapped.exists_sweepOp_pow_lightCone, ManyBody.IsFrustrationFreeGapped.termProj_mem, ManyBody.IsFrustrationFreeGapped.termProj_mulVec, ManyBody.IsFrustrationFreeGapped.factor_mem, ManyBody.IsFrustrationFreeGapped.factor_mulVec, ManyBody.IsFrustrationFreeGapped.conjTranspose_factor_mulVec}
     \leanok
-    \uses{def:frustration_free_area_law_model,thm:frustration_free_area_law_model_gapped,thm:frustration_free_area_law_sweep_contraction,thm:frustration_free_area_law_range_projection,thm:frustration_free_area_law_light_cone,thm:frustration_free_area_law_sweep_light_cone}
+    \uses{def:frustration_free_area_law_model, thm:frustration_free_area_law_model_gapped,
+        thm:frustration_free_area_law_light_cone, thm:frustration_free_area_law_sweep_light_cone}
     In the model of Definition~\ref{def:frustration_free_area_law_model} with $J,\Delta>0$,
     let $D=\prod_X(I-\Pi_X)$ be the product over the supports, colour by
     colour, of the complements of the range projections of the terms. Then
@@ -229,7 +165,7 @@ localization errors of the amplification stage.
     them fails to commute only when their supports meet, and their sum is at
     least $(\Delta/J)(I-|\Omega\rangle\langle\Omega|)$
     (Lemma~\ref{thm:frustration_free_area_law_model_gapped}). Apply
-    Lemma~\ref{thm:frustration_free_area_law_sweep_contraction} with $d=d_R$ and
+    Theorem~\cite[``One sweep of projections contracts'']{QICLean2026Blueprint} with $d=d_R$ and
     Lemma~\ref{thm:frustration_free_area_law_sweep_light_cone}.
 \end{proof}
 

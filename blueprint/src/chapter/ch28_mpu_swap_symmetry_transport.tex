@@ -38,26 +38,6 @@
     invariance.
 \end{proof}
 
-\begin{lemma}[An involution converts a combined fixed equation]
-    \label{thm:mpu_involution_combined_fixed_equation}
-    \lean{Matrix.swapCombined_fixed_iff_leftMul}
-    \leanok
-    Let $Q,X$ be complex matrices indexed by the same finite set, and let
-    $F$ be a map on that matrix space. If $Q^2=I$ and
-    $F(QX)=F(X)Q$, then
-    \begin{align}
-        QF(X)Q=X
-         & \quad\Longleftrightarrow\quad F(QX)=QX.
-        \label{eq:mpu_involution_combined_fixed}
-    \end{align}
-\end{lemma}
-
-\begin{proof}\leanok
-    Replacing $F(QX)$ by $F(X)Q$ and multiplying on the left by the
-    involution $Q$ gives both implications in
-    (\ref{eq:mpu_involution_combined_fixed}).
-\end{proof}
-
 \begin{lemma}[Symmetry invariance under the one-sided swap]
     \label{thm:mpu_one_sided_swap_invariance}
     \lean{MPOTensor.shiftPhysicalSwap_mul_self,
@@ -84,7 +64,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:threeMPU2_chain_formulas,thm:mpu_pointwise_symmetry_invariance_comparison,thm:mpu_involution_combined_fixed_equation}
+    \uses{thm:threeMPU2_chain_formulas, thm:mpu_pointwise_symmetry_invariance_comparison}
     The swap satisfies
     $S_N^2=I$, $S_N^\dagger=S_N^{\mathsf T}=S_N$, and
     $\overline{S_N}=S_N$. Consequently, for every $N>0$,
@@ -260,7 +240,9 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:mpu_positive_block_symmetry_path_transport,thm:mpu_pointwise_symmetry_invariance_comparison,thm:mpu_involution_combined_fixed_equation,thm:mpu_one_sided_swap_invariance,thm:threeMPU2_chain_formulas}
+    \uses{thm:mpu_positive_block_symmetry_path_transport,
+        thm:mpu_pointwise_symmetry_invariance_comparison, thm:mpu_one_sided_swap_invariance,
+        thm:threeMPU2_chain_formulas}
     Blocking identifies the sitewise swap with
     $B_N=(\mathbb S^{\otimes k})^{\otimes N}$. Reindexing the original
     $Nk$ physical sites preserves adjunction, transposition, and

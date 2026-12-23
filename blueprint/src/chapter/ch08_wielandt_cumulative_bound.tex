@@ -185,24 +185,6 @@ matrices, and let $\E_K$ be its Kraus map.
     positive trace, this matrix is not positive semidefinite.
 \end{proof}
 
-\begin{lemma}[Uniqueness of power-fixed positive matrices]
-    \label{thm:mps-power-fixed-point-unique-from-spreading}
-    \lean{Kraus.posSemidef_pow_fixedPoint_unique}
-    \leanok
-    \uses{def:transfer_map}
-    Suppose there is a length $q\geq0$ such that
-    $H_q(A,\varphi)=\C^D$ for every nonzero $\varphi\in\C^D$. Let $p>0$.
-    If $\rho$ and $\sigma$ are nonzero positive-semidefinite fixed points of
-    $\E_A^p$, then $\sigma=c\rho$ for some $c\in\C$.
-\end{lemma}
-
-\begin{proof}\leanok
-    Applying
-    Theorem~\cite[``Uniqueness of power-fixed positive matrices for a Kraus map'']{QICLean2026Blueprint}
-    to the Kraus family formed by the matrices of $A$ yields $\sigma=c\rho$.
-\end{proof}
-
-
 \subsection{Different indices for the three-Pauli channel}
 
 \begin{definition}[Three-Pauli channel]

@@ -51,7 +51,7 @@ of a frustration-free chain.
     are separate assertions.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:chain_two_window_factors,thm:chain_fixed_frequency_uniform_bound,thm:chain_two_window_count_sum,thm:chain_two_window_count_power}
+    \uses{thm:chain_two_window_factors}
     If $q=0$, the fit conditions imply $L>0$, so the chain space is
     zero-dimensional and every operator is zero. The rank is therefore zero.
     If $q=1$, every cut configuration space is a singleton, so the operator
@@ -86,7 +86,7 @@ of a frustration-free chain.
     crossing factors for their tensor identities and their bounds $q^2$.
     Apply the weighted frequency-sum bound across the middle cut in
     \cite{QICLean2026Blueprint}, followed by
-    Lemma~\ref{thm:chain_fixed_frequency_uniform_bound}.
+    Lemma~\cite[``Uniform bound for frequency slices'']{QICLean2026Blueprint}.
     Changing from $E_{p,s}$ to $J_\delta$ costs at most
     $q^{2|E_{p,s}\triangle J_\delta|}$, by expanding the matrix units on
     the sites that change sides. The endpoint estimate gives
@@ -123,10 +123,10 @@ of a frustration-free chain.
     \end{align}
     Here all degrees $0,\ldots,k$ are included, and multiplying a power
     by its coefficient in $P$ introduces no further rank factor.
-    Lemma~\ref{thm:chain_two_window_count_sum} bounds the right-hand
+    Lemma~\cite[``Summing the two-window counting factors'']{QICLean2026Blueprint} bounds the right-hand
     side by the product in~(\ref{eq:chain_two_window_count_factor}), with
     $d=q$ and $b=B_k$. Since $B_k\le k$, $q\ge2$, $\ell\ge1$ and $k\ge1$,
-    Lemma~\ref{thm:chain_two_window_count_power} bounds that product by
+    Lemma~\cite[``An explicit bound for the counting product'']{QICLean2026Blueprint} bounds that product by
     $(qk)^{17(\ell+B_k)}$, proving
     (\ref{eq:chain_two_window_polynomial_rank}).
 \end{proof}
@@ -134,7 +134,6 @@ of a frustration-free chain.
 \input{chapter/ch35_core_word_coefficients}
 \input{chapter/ch35_three_region_support}
 \input{chapter/ch35_two_marker_middle_factors}
-\input{chapter/ch35_two_marker_middle_index_cardinality}
 
 \begin{lemma}[A square bound for the middle-family cardinality]
     \label{thm:chain_two_window_family_cardinality}

@@ -52,23 +52,6 @@ The product and scalar operations on $\mathcal D$ are componentwise.
     $M,N\in\mathcal D$. Length one gives the local-letter identity.
 \end{proof}
 
-\begin{lemma}[Splitting an arbitrary idempotent]
-    \label{thm:glm_boundary_idempotent}
-    \lean{Matrix.exists_rankFactorization_of_idempotent}
-    \leanok
-    Every idempotent $P\in M_D(K)$ over a field factors as $P=WV$,
-    $VW=I_m$, with $m=\operatorname{rank}P$. This includes $m=0$ and
-    imposes no self-adjointness condition.
-\end{lemma}
-\begin{proof}
-    \leanok
-    This is~\cite[``Splitting an arbitrary idempotent'']{QICLean2026Blueprint}.
-    Choose a basis of $\operatorname{ran}P$. Let $W$ include these
-    coordinates in $K^D$, and let $V$ take coordinates after applying $P$.
-    The identity $P^2=P$ says that $P$ is the identity on its range, hence
-    $VW=I_m$ and $WV=P$.
-\end{proof}
-
 \begin{lemma}[Biorthogonal matrix-algebra representations]
     \label{thm:glm_boundary_matrix_blocks}
     \lean{Matrix.exists_matrixUnitFactorization,
@@ -95,7 +78,6 @@ The product and scalar operations on $\mathcal D$ are componentwise.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:glm_boundary_idempotent}
     For a nonzero factor, put $E_{ij}=\rho(e_{c,ij})$ and choose
     $E_{00}=CH$ with $HC=I$. The identities
     $E_{ij}E_{kl}=\delta_{jk}E_{il}$ give

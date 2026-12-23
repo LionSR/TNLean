@@ -42,7 +42,7 @@ $[H,H_\bullet]$ and $\widetilde H_\bullet-H_\bullet$ unchanged.
         ManyBody.ChainInteraction.norm_heisenberg_commutator_le_hastings,
         TNLean.MPS.AreaLaw.chainLRVelocity_sub_one_pos}
     \leanok
-    \uses{def:chain_model,thm:qc_lr_finsets_numeric}
+    \uses{def:chain_model}
     Let $H$ be a range-$R$ chain Hamiltonian with term norms at most $J\ge0$.
     Put $c_R=2(R+1)2^{2R+1}e^{2R}$. Let $A$ and $B$ act on finite sets
     $X$ and $Y$, and let the integer $d\ge0$ be a lower bound for every
@@ -64,11 +64,10 @@ $[H,H_\bullet]$ and $\widetilde H_\bullet-H_\bullet$ unchanged.
     convention of~\cite{gap:hastings07_lemma1_decay_length}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:qc_lr_finsets_numeric}
     Each interaction support contains at most $R+1$ sites, has diameter at
     most $R$, and the sum of the interaction norms meeting a site is at most
     $2^{2R+1}J$. Substitute these bounds and $\mu=1$ into
-    Lemma~\ref{thm:qc_lr_finsets_numeric}. If $|t|\le d/v$, then
+    Theorem~\cite[``Lieb--Robinson bound in graph distance'']{QICLean2026Blueprint}. If $|t|\le d/v$, then
     $2c_RJ|t|\le d/4$, while $d/\xi_C\le d/8$; hence
     $2c_RJ|t|-d\le-d/\xi_C$.
 \end{proof}
@@ -357,12 +356,12 @@ $\|P_BX-P_0\|$ \cite[lines 877--905]{Hastings2007AreaLaw}.
     No positivity of $O_B$ is claimed \cite[note added]{Hastings2007AreaLaw}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:qc_supported_projected_relative_evolution}
+    \uses{def:qc_projected_relative_evolution}
     The relative evolution $V(t)=e^{iHt}e^{-iH_0t}$ has generator
     $e^{iHs}(H-H_0)e^{-iHs}$, which Lemma~\ref{thm:chain_lieb_robinson}
     approximates within distance $\ell$ of $Z$ up to
     $C'|Z|^2\|H-H_0\|e^{v|s|-\ell/2}$. By
-    Lemma~\ref{thm:qc_supported_projected_relative_evolution}, the projected
+    Definition~\ref{def:qc_projected_relative_evolution}, the projected
     generator integrates to a unitary $\widetilde V(t)$ supported there with
     $\|V(t)-\widetilde V(t)\|\le|t|C'|Z|^2\|H-H_0\|e^{vT-\ell/2}$ for
     $|t|\le T$, while $\|U(t)-V(t)\|\le|t|(\|A+B-H\|+\|A-H_0\|)$. Setting

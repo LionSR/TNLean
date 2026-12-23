@@ -340,7 +340,8 @@ corners.
         TNLean.PEPS.czxRegionBoundaryIsometry_conjTranspose_mul_onSite_mul,
         TNLean.PEPS.regionPhysicalProductMatrix_conj_czxNormalizedRegionReducedDensity}
     \leanok
-    \uses{def:czx_plaquette_partition,thm:peps_czx_plaquette_product,lem:czx_plaquette_witness,thm:peps_flat_density_entropy,thm:peps_flat_density_renyi_entropy,thm:czx_region_physical_pullthrough}
+    \uses{def:czx_plaquette_partition, thm:peps_czx_plaquette_product, lem:czx_plaquette_witness,
+        thm:czx_region_physical_pullthrough}
     For any subset $R$ of a $W\times H$ torus ($W,H\ge 3$) in the CZX PEPS
     \cite{ChenLiuWen2011CZX,Cirac2021Matrix}:
     \begin{enumerate}
@@ -397,7 +398,8 @@ corners.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{lem:czx_plaquette_witness, def:czx_plaquette_partition,thm:peps_czx_plaquette_product,thm:peps_flat_density_entropy,thm:peps_flat_density_renyi_entropy,thm:czx_region_physical_pullthrough}
+    \uses{lem:czx_plaquette_witness, def:czx_plaquette_partition, thm:peps_czx_plaquette_product,
+        thm:czx_region_physical_pullthrough}
     By Lemma~\ref{thm:peps_czx_plaquette_product}, the global state coefficient
     is the indicator of copied torus plaquette configurations. Fixing the
     complement configuration from a global extension of $c$ leaves precisely
@@ -412,8 +414,8 @@ corners.
     and $\tr(\rho_R)=2^{|I_R|+|\partial_{\mathrm{plaq}} R|+|E_R|}=2^{WH}$,
     yielding (\ref{eq:czx_arb_rho_norm}) and the quadratic identity
     $(\rho_R^{\mathrm{norm}})^2=2^{-|\partial_{\mathrm{plaq}} R|}\rho_R^{\mathrm{norm}}$.
-    Lemmas~\ref{thm:peps_flat_density_entropy} and
-    \ref{thm:peps_flat_density_renyi_entropy} give the flat spectrum, the
+    Lemmas~\cite[``Entropy of a flat density operator'']{QICLean2026Blueprint} and
+    \cite[``All finite R\'enyi orders of a flat density'']{QICLean2026Blueprint} give the flat spectrum, the
     multiplicity $2^{|\partial_{\mathrm{plaq}} R|}$, and (\ref{eq:czx_arb_entropy}).
     Applying regional pull-through (Lemma~\ref{thm:czx_region_physical_pullthrough})
     to each column $A_R(\cdot,\mu_R(c))$ cancels internal controlled phases and

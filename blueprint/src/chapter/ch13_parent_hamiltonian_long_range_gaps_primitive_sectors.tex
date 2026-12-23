@@ -300,7 +300,8 @@
     no spectral-gap assumption is made.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{def:finite_open_interaction_matrix,def:fixed_local_commutator_observable,lem:qc_placed_operators,thm:bulk_observable_algebra}
+    \uses{def:finite_open_interaction_matrix, def:fixed_local_commutator_observable,
+        thm:bulk_observable_algebra}
     Terms disjoint from the support of $X$ have zero commutator. The remaining
     terms are precisely the translates in the enlarged interval. Reindex
     their sum and use multiplicativity of the interval inclusion. Multiplying
@@ -587,7 +588,7 @@
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:ground_prefix_projection_identity,lem:qc_placed_operators}
+    \uses{thm:ground_prefix_projection_identity}
     The observable commutes with both prefix projections. The preceding
     identity therefore gives
     $P_AX_{\ell,r}P_B=P_AQ_AQ_BX_{\ell,r}P_B$.
@@ -776,7 +777,8 @@
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:multiblock_sector_excitation_projection_limit,thm:primitive_bulk_excitation_norm_limit,thm:commutator_gap_projection_limit}
+    \uses{thm:multiblock_sector_excitation_projection_limit,
+        thm:primitive_bulk_excitation_norm_limit}
     The distinguished sector lies in the full ground space. Primitive
     convergence gives $\|B_n\psi_n\|^2\to\operatorname{Re}\eta_\alpha(X^*X)$,
     and the preceding theorem removes its full ground component. Apply the
@@ -1291,29 +1293,6 @@
     final difference to the expectation of $pXp-Y$.
 \end{proof}
 
-\begin{lemma}[Compactness of finite convex weights]
-    \label{thm:finite_convex_weights_compactness}
-    \lean{exists_convex_weights_subsequence,
-        exists_convex_weights_of_approximate_evaluations}
-    \leanok
-    Let $J$ be finite, and let $w_j(n)$ be real weights that eventually lie
-    in $[0,1]$, with $\sum_jw_j(n)\to1$. There are a strictly increasing
-    subsequence $n_s$ and weights $p_j\geq0$, $\sum_jp_j=1$, such that
-    $w_j(n_s)\to p_j$ for every $j$.
-    For any family of tests $x$, if
-    $f(x)-\sum_jw_j(n)g_j(x)\longrightarrow0$ for every test $x$,
-    then one choice of normalized weights satisfies
-    $f(x)=\sum_jp_jg_j(x)$ for all tests. The test family need not be countable.
-\end{lemma}
-\begin{proof}\leanok
-    This is~\cite[``Compactness of finite convex
-        weights'']{QICLean2026Blueprint}.
-    Extract a convergent subsequence in the compact cube $[0,1]^J$.
-    Continuity of the finite sum shows that the limit has total mass one.
-    For each test, compare the assumed limit with the evaluation along
-    this same subsequence. Uniqueness of limits gives the asserted identity.
-\end{proof}
-
 \begin{lemma}[Ground-state support from the eventual kernel identity]
     \label{thm:quasi_local_zero_energy_support_eventual_kernel}
     \lean{MPSTensor.%
@@ -1423,7 +1402,10 @@
     \cite[Theorem~1.1]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:interval_state_projection_estimates,thm:finite_convex_weights_compactness,thm:multiblock_bulk_observable_sector_decomposition,thm:sector_projection_sum_error_decay,thm:inequivalent_block_ground_space_overlap_decay,thm:quasi_local_interval_observable,thm:mps_quasi_local_interval_expectation}
+    \uses{thm:interval_state_projection_estimates,
+        thm:multiblock_bulk_observable_sector_decomposition, thm:sector_projection_sum_error_decay,
+        thm:inequivalent_block_ground_space_overlap_decay, thm:quasi_local_interval_observable,
+        thm:mps_quasi_local_interval_expectation}
     On $I_n=[-n,n+1)$, put
     $w_j(n)=\varphi(j_{-n,2n+1}(p_{A_j}(2n+1)))$.
     Positivity gives real weights in $[0,1]$. The sum of the sector

@@ -46,27 +46,6 @@ $L_j$ of Lemma~\ref{thm:ldp_repeated_block_polar}.
     and the orthonormality of the states $L_j^{\otimes M}\ket{\Omega_j}$.
 \end{proof}
 
-\begin{lemma}[A Sylvester equation with positive coefficients]
-    \label{lem:ldp_sylvester_bound}
-    \lean{Matrix.norm_le_of_mul_add_mul_eq_mul}
-    \leanok
-    Let $P$ and $S$ be positive semidefinite $n\times n$ matrices, let $\lambda>0$ and $R$
-    satisfy $\lambda RR^\dagger\leq P^2$, and let $X=PW_1+W_2S$ satisfy $PX+XS=RZ$. Then
-    $\lVert X\rVert\leq n^2\lambda^{-1/2}\lVert Z\rVert$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    This is~\cite[``A Sylvester equation with positive
-        coefficients'']{QICLean2026Blueprint}.
-    In orthonormal eigenbases $P=\sum_ap_af_af_a^\dagger$ and $S=\sum_is_ie_ie_i^\dagger$ the
-    equation reads $(p_a+s_i)\braket{f_a}{Xe_i}=\braket{R^\dagger f_a}{Ze_i}$. From
-    $\lambda RR^\dagger\leq P^2$, $\lVert R^\dagger f_a\rVert\leq\lambda^{-1/2}p_a$, so
-    $\lvert\braket{f_a}{Xe_i}\rvert\leq\lambda^{-1/2}\lVert Z\rVert$ whenever
-    $p_a+s_i>0$, since $p_a/(p_a+s_i)\leq1$. When $p_a=s_i=0$ the entry vanishes, because
-    $f_a^\dagger P=0$ and $Se_i=0$. The operator norm is at most the sum of the moduli of
-    the $n^2$ entries.
-\end{proof}
-
 \begin{lemma}[Positive part relative to the block weights]
     \label{lem:ldp_relative_positive_part}
     \lean{MPSTensor.norm_polarPos_sub_mul_sum_le, MPSTensor.copyScaleInv,
@@ -75,7 +54,8 @@ $L_j$ of Lemma~\ref{thm:ldp_repeated_block_polar}.
         MPSTensor.relativeRowLimit_self, MPSTensor.relativeRowLimit_of_ne,
         MPSTensor.exists_norm_relativeRow_sub_le}
     \leanok
-    \uses{lem:ldp_sylvester_bound,lem:ldp_repeated_overlapping_overlaps,lem:ldp_shared_overlap_estimates,thm:ldp_repeated_block_polar}
+    \uses{lem:ldp_repeated_overlapping_overlaps, lem:ldp_shared_overlap_estimates,
+        thm:ldp_repeated_block_polar}
     \begin{enumerate}
         \item Let $L_j$ be isometries with orthogonal ranges in dimension $n$, $c_j>0$,
               $C=\sum_jc_jL_jL_j^\dagger$ and $C^{-1}=\sum_jc_j^{-1}L_jL_j^\dagger$, let
@@ -110,7 +90,7 @@ $L_j$ of Lemma~\ref{thm:ldp_repeated_block_polar}.
         -(\lambda/2)\Id$ and $g_j\geq\lambda\Id$. The matrix $X=(P-S)C^{-1}$ solves
     $PX+XS=C\Delta\Pi$ with $\Pi=CC^{-1}$, since $S^2=C\bigl(\sum_jL_jg_jL_j^\dagger\bigr)C$
     and $S$ commutes with $C^{-1}$. It has the form $PW_1+W_2S$ with $W_1=C^{-1}$ and
-    $W_2=-C^{-1}$, and $\lVert\Pi\rVert\leq1$; Lemma~\ref{lem:ldp_sylvester_bound}
+    $W_2=-C^{-1}$, and $\lVert\Pi\rVert\leq1$; Lemma~\cite[``A Sylvester equation with positive coefficients'']{QICLean2026Blueprint}
     applies with $R=C$ and $Z=\Delta\Pi$. (2) follows from the orthogonality of the ranges of the $L_j$ and
     the form of $P_\infty$ in Lemma~\ref{lem:ldp_repeated_overlapping_overlaps}. (3) By
     Lemma~\ref{thm:ldp_repeated_block_polar} the blocked map is
@@ -203,39 +183,12 @@ $L_j$ of Lemma~\ref{thm:ldp_repeated_block_polar}.
     Lemma~\ref{lem:ldp_relative_positive_part}(3) gives the exponential bound.
 \end{proof}
 
-\begin{lemma}[Powers of an element compressed by an idempotent]
-    \label{thm:ldp_idempotent_compressed_second_order}
-    \lean{IsIdempotentElem.exists_norm_trace_pow_sub_one_le_sq}
-    \leanok
-    \uses{thm:ldp_idempotent_second_order}
-    Let $e$ be an idempotent of a normed algebra over $\C$, and let $\Tr$ be linear with
-    $\Tr(xy)=\Tr(yx)$, $\lvert\Tr x\rvert\le K\lVert x\rVert$ and $\Tr e=1$. There is $C>0$
-    such that every $T$ with $eTe=\alpha e$ for a real $\alpha\le1$,
-    $\lVert T-e\rVert\le\delta$ and $1-\alpha\le\delta^2$ satisfies, for $M\ge2$ and
-    $CM\delta^2<1$,
-    \begin{align*}
-        \bigl\lvert\Tr T^M-1\bigr\rvert\le C(M\delta^2)\,e^{CM\delta^2}.
-    \end{align*}
-\end{lemma}
-\begin{proof}
-    \leanok
-    This is~\cite[``Powers of an element compressed by an
-        idempotent'']{QICLean2026Blueprint}.
-    From $CM\delta^2<1$ with $C\ge4$ one gets $\delta\le1$ and $\alpha\ge3/4$. For
-    $Z=\alpha^{-1}T-e$, one has $eZe=0$, $T=\alpha(e+Z)$, and
-    $\lVert Z\rVert\le\alpha^{-1}(\lVert T-e\rVert+(1-\alpha)\lVert e\rVert)
-        \le2(1+\lVert e\rVert)\delta$, so the blocks of $Z$ are bounded by a multiple $z$ of
-    $\delta$ with $z\le1/2$. Lemma~\ref{thm:ldp_idempotent_second_order} bounds
-    $\lvert\Tr(e+Z)^M-1\rvert$ by a multiple of $M\delta^2e^{cM\delta^2}$. Finally
-    $\Tr T^M-1=\alpha^M(\Tr(e+Z)^M-1)+(\alpha^M-1)$, with $0\le\alpha^M\le1$ and
-    $1-\alpha^M\le M(1-\alpha)\le M\delta^2$.
-\end{proof}
-
 \begin{lemma}[Second-order overlaps of the relative rows]
     \label{lem:ldp_relative_overlaps_second_order}
     \lean{MPSTensor.exists_norm_relative_row_overlap_sub_ite_le_sq}
     \leanok
-    \uses{lem:ldp_relative_diagonal_deficit,lem:ldp_relative_overlaps,lem:ldp_shared_overlap_estimates,thm:ldp_idempotent_compressed_second_order}
+    \uses{lem:ldp_relative_diagonal_deficit, lem:ldp_relative_overlaps,
+        lem:ldp_shared_overlap_estimates}
     With the notation of Lemma~\ref{lem:ldp_relative_diagonal_deficit}, let $\sigma_k$ be a
     positive semidefinite fixed point of $\E_{A_k}$ of trace one for every block $k$, and
     let $j,j'$ be blocks. There is $C>0$ such that for all nonzero weights, all $q\geq1$,
@@ -250,7 +203,7 @@ $L_j$ of Lemma~\ref{thm:ldp_repeated_block_polar}.
     idempotent $X\mapsto\Tr(X)\sigma_j$, and its trace against $\sigma_j$ is $\alpha_j$,
     which is $1$ up to $O(\delta^2)$ by
     Lemma~\ref{lem:ldp_relative_diagonal_deficit}(3);
-    Lemma~\ref{thm:ldp_idempotent_compressed_second_order} gives the bound. For $j\neq j'$ the
+    Lemma~\cite[``Powers of an element compressed by an idempotent'']{QICLean2026Blueprint} gives the bound. For $j\neq j'$ the
     limit of $H_{jj'}$ is zero, so the mixed transfer map has norm $O(\delta)$ and its
     $M$-th power has norm $O(\delta^M)$, which is $O(M\delta^2)$ for $M\geq2$ under the
     smallness condition.

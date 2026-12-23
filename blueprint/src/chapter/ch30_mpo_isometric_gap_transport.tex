@@ -141,50 +141,6 @@ Every $v\in\mathcal F$ has the orthogonal decomposition
     \label{eq:mpo_isometry_norm_split}
 \end{align}
 
-\begin{lemma}[Kernel preservation from a strict complementary bound]
-    \label{thm:mpo_isometry_abstract_kernel}
-    \lean{LinearIsometry.ker_eq_map_of_intertwines_of_inactive_bound}
-    \leanok
-    If $c>0$ and $c\|y\|^2\leq q_L(y)$ whenever $U^\dagger y=0$,
-    then $\ker L=U(\ker K)$. No symmetry or positivity assumption on
-    $L$ or $K$ is needed.
-\end{lemma}
-\begin{proof}\leanok
-    If $Lv=0$, the decomposition (\ref{eq:mpo_isometry_decomposition}) gives
-    $Ly=-UKx$, so orthogonality gives $q_L(y)=0$. The strict lower
-    bound forces $y=0$. Thus $v=Ux$, and $UKx=Lv=0$ implies $Kx=0$
-    by injectivity of $U$. Conversely, $Kx=0$ gives $LUx=UKx=0$.
-\end{proof}
-
-\begin{lemma}[Combining quadratic-form bounds]
-    \label{thm:mpo_isometry_abstract_quadratic}
-    \lean{LinearIsometry.re_inner_ge_of_intertwines}
-    \leanok
-    Suppose $L$ is self-adjoint, $\delta,c\in\R$, and
-    \begin{align}
-        \delta\|x\|^2 & \leq q_K(x)
-                      &             & (x\perp\ker K),\notag  \\
-        c\|y\|^2      & \leq q_L(y)
-                      &             & (U^\dagger y=0).\notag
-    \end{align}
-    Then $\min\{\delta,c\}\|v\|^2\leq q_L(v)$ for
-    $v\perp\ker L$. Neither constant is required to be nonnegative.
-\end{lemma}
-\begin{proof}\leanok
-    For $v\perp\ker L$, the vector $x=U^\dagger v$ lies in
-    $(\ker K)^\perp$, because $U(\ker K)\subseteq\ker L$.
-    Intertwining gives $\langle LUx,y\rangle=0$ in
-    (\ref{eq:mpo_isometry_decomposition}). Self-adjointness gives
-    $\langle Ly,Ux\rangle=0$ as well. Therefore
-    \begin{align}
-        q_L(v) & =q_K(x)+q_L(y)
-        \geq\delta\|x\|^2+c\|y\|^2\notag                         \\
-               & \geq\min\{\delta,c\}\bigl(\|x\|^2+\|y\|^2\bigr)
-        =\min\{\delta,c\}\|v\|^2.\notag
-    \end{align}
-    The last equality is (\ref{eq:mpo_isometry_norm_split}).
-\end{proof}
-
 \begin{lemma}[Combining an eigenvalue gap with a complementary energy bound]
     \label{thm:mpo_isometry_abstract_norm}
     \lean{LinearIsometry.forall_hasEigenvalue_of_intertwines}
@@ -197,12 +153,11 @@ Every $v\in\mathcal F$ has the orthogonal decomposition
     is required.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:mpo_isometry_abstract_quadratic}
     Since $U$ is an isometry and $LU=UK$,
     $\langle Kx,x'\rangle=\langle LUx,Ux'\rangle$ for all $x,x'$, so $K$
     is self-adjoint because $L$ is. For a self-adjoint operator, the
     eigenvalue bound gives $q_K(x)\geq\delta\|x\|^2$ on the kernel
-    complement. Lemma~\ref{thm:mpo_isometry_abstract_quadratic} then yields
+    complement. Lemma~\cite[``Combining quadratic-form bounds'']{QICLean2026Blueprint} then yields
     $\min\{\delta,c\}\|v\|^2\leq q_L(v)$ for $v\perp\ker L$.
     An eigenvector $v$ of $L$ with eigenvalue $\mu\neq0$ is orthogonal to
     $\ker L$ and satisfies $q_L(v)=\mu\|v\|^2$, hence
@@ -227,12 +182,12 @@ Every $v\in\mathcal F$ has the orthogonal decomposition
     $\psi=0$; a nonzero ground vector is not a hypothesis.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:spt_isometric_interaction_zero_modes,thm:mpo_isometry_inactive_bound,thm:mpo_isometry_abstract_kernel}
+    \uses{thm:spt_isometric_interaction_zero_modes, thm:mpo_isometry_inactive_bound}
     The tensor power $W_N$ is an isometry, and the periodic
     intertwining identity is $H'_NW_N=W_NH_N$.
     Lemma~\ref{thm:mpo_isometry_inactive_bound} gives the strict
     complementary bound with $c=1$, so
-    Lemma~\ref{thm:mpo_isometry_abstract_kernel} yields the kernel
+    Lemma~\cite[``The kernel under an isometric inclusion'']{QICLean2026Blueprint} yields the kernel
     equality. The image of a
     span is the span of the image, giving the final assertion.
 \end{proof}
@@ -249,7 +204,8 @@ Every $v\in\mathcal F$ has the orthogonal decomposition
     eigenvalue.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:spt_isometric_interaction_zero_modes,thm:spt_periodic_hamiltonian_order,thm:mpo_isometry_inactive_bound,thm:mpo_isometry_abstract_quadratic}
+    \uses{thm:spt_isometric_interaction_zero_modes, thm:spt_periodic_hamiltonian_order,
+        thm:mpo_isometry_inactive_bound}
     Positivity of $h$ and $h'$ makes both periodic sums positive. For a
     positive matrix, the eigenvalue condition with constant $\delta$ is
     equivalent to the quadratic-form bound

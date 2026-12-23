@@ -18,52 +18,6 @@ normal forms with several blocks; the scope of the compact-gap conclusions
 is recorded in
 \cite{gap:spc11_uniform_gap_injective_scope}.
 
-\begin{lemma}[Gap stability under perturbation of operator and kernel projection]
-    \label{thm:kernel_gap_perturbation}
-    \lean{ContinuousLinearMap.kernel_gap_perturbation,
-        ContinuousLinearMap.eventually_norm_gap_on_orthogonal}
-    \leanok
-    Let $H,H_0,P,P_0$ be bounded operators on a complex normed space, and
-    suppose $\delta\lVert v-P_0v\rVert\leq\lVert H_0v\rVert$ for all $v$, with
-    $\delta\geq0$, $\lVert H-H_0\rVert\leq\varepsilon$ and
-    $\lVert P-P_0\rVert\leq r$. Then
-    $(\delta(1-r)-\varepsilon)\lVert v\rVert\leq\lVert Hv\rVert$ for every $v$
-    with $Pv=0$. Consequently, if $x\mapsto H_x$ and the orthogonal projection
-    onto a subspace $K_x$ are continuous at $x_0$, $K_{x_0}\subseteq\ker H_{x_0}$,
-    and $\delta\lVert v\rVert\leq\lVert H_{x_0}v\rVert$ on $K_{x_0}^\perp$ with
-    $\delta>0$, then every $\delta'<\delta$ satisfies
-    $\delta'\lVert v\rVert\leq\lVert H_xv\rVert$ on $K_x^\perp$ for all $x$
-    near $x_0$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    This is~\cite[``Gap stability under perturbation of operator and kernel
-        projection'']{QICLean2026Blueprint}.
-    For $Pv=0$ one has $\lVert P_0v\rVert=\lVert(P-P_0)v\rVert\leq r\lVert v\rVert$
-    and $\lVert H_0v\rVert\leq\lVert Hv\rVert+\varepsilon\lVert v\rVert$;
-    combining these with the hypothesis gives the first claim. For the second,
-    the gap on $K_{x_0}^\perp$ and $K_{x_0}\subseteq\ker H_{x_0}$ give
-    $\delta\lVert v-P_{x_0}v\rVert\leq\lVert H_{x_0}v\rVert$ for all $v$, and
-    one chooses $\varepsilon=(\delta-\delta')/2$ and $r=\varepsilon/\delta$.
-\end{proof}
-
-\begin{lemma}[Continuity of injective range projectors]
-    \label{thm:continuous_injective_range_projector}
-    \lean{ContinuousLinearMap.continuous_injectiveRangeProjector}
-    \leanok
-    Let $E$ be a finite-dimensional Hilbert space, $F$ a Hilbert space, and
-    $T_x\colon E\to F$ a continuous family of injective bounded maps. Then the orthogonal projection
-    $T_x(T_x^\dagger T_x)^{-1}T_x^\dagger$ onto the range of $T_x$ depends
-    continuously on $x$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    The Gram operator $T_x^\dagger T_x$ is invertible and continuous in $x$,
-    and inversion is continuous at invertible elements of a Banach algebra.
-\end{proof}
-
 \begin{lemma}[Continuity of finite-window parent Hamiltonians]
     \label{thm:continuous_finite_window_parent_hamiltonian}
     \lean{MPSTensor.continuous_groundSpaceMapES_family,
@@ -71,7 +25,8 @@ is recorded in
         MPSTensor.continuous_hamiltonian_parentChainInteraction_family_of_groundProjection,
         MPSTensor.continuous_hamiltonian_parentRingInteraction_family_of_groundProjection}
     \leanok
-    \uses{def:ground_space_map_es,def:ground_space_es,def:open_parent_hamiltonian_es,def:parent_hamiltonian,thm:continuous_injective_range_projector}
+    \uses{def:ground_space_map_es, def:ground_space_es, def:open_parent_hamiltonian_es,
+        def:parent_hamiltonian}
     Let $x\mapsto A_x$ be a continuous family of tensors. For fixed $L$, the
     boundary map $X\mapsto\sum_\sigma\operatorname{tr}(A_{x,\sigma}X)\lvert\sigma\rangle$
     on $L$ sites is continuous in $x$. If every $A_x$ is $L$-block injective,
@@ -83,11 +38,12 @@ is recorded in
 
 \begin{proof}
     \leanok
-    \uses{thm:continuous_injective_range_projector,thm:ground_space_map_es_single,thm:ground_space_map_es_injective_block,thm:ground_space_map_es_injective_range_projector,lem:local_term_es_average}
+    \uses{thm:ground_space_map_es_single, thm:ground_space_map_es_injective_block,
+        thm:ground_space_map_es_injective_range_projector, lem:local_term_es_average}
     Each matrix entry of the boundary map is a trace of a fixed product of
     tensor letters. Block injectivity makes the boundary map injective, and its
     range is the local ground space, so
-    Lemma~\ref{thm:continuous_injective_range_projector} applies. The
+    Lemma~\cite[``Continuity of injective range projectors'']{QICLean2026Blueprint} applies. The
     Hamiltonians are finite sums of translates of one minus that projection.
 \end{proof}
 
@@ -161,31 +117,10 @@ is recorded in
     an orthonormal eigenbasis of the Hermitian matrix.
 \end{proof}
 
-\begin{lemma}[Uniform bounds from local bounds on a compact set]
-    \label{lem:compact_uniform_pos_nat_bounds}
-    \lean{IsCompact.exists_uniform_pos_nat_bounds}
-    \leanok
-    Let $S$ be a compact subset of a topological space and $P(\delta,N,x)$ a
-    property of a real $\delta$, a natural number $N$ and a point $x$ that is
-    preserved by decreasing $\delta$ and by increasing $N$. If every $x\in S$
-    has $\delta>0$ and $N$ such that $P(\delta,N,y)$ holds for all $y$ near $x$,
-    then one $\delta>0$ and one $N$ satisfy $P(\delta,N,x)$ for all $x\in S$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    This is~\cite[``Uniform bounds from local bounds on a compact
-        set'']{QICLean2026Blueprint}.
-    Choosing a finite subcover of the neighborhoods, taking the minimum of the
-    finitely many constants and the maximum of the finitely many thresholds
-    gives the uniform pair.
-\end{proof}
-
 \begin{lemma}[Uniform finite-dimensional kernel gap]
     \label{thm:compact_kernel_gap}
     \lean{ContinuousLinearMap.exists_uniform_norm_gap_of_compact}
     \leanok
-    \uses{thm:kernel_gap_perturbation,lem:compact_uniform_pos_nat_bounds}
     Let $E$ be a finite-dimensional complex Hilbert space, let
     $x\mapsto H_x\colon E\to E$ be continuous, and suppose the orthogonal
     projections onto $\ker H_x$ are continuous in $x$. For every compact
@@ -196,7 +131,6 @@ is recorded in
 
 \begin{proof}
     \leanok
-    \uses{thm:kernel_gap_perturbation,lem:compact_uniform_pos_nat_bounds}
     The restriction of $H_x$ to $(\ker H_x)^\perp$ is injective, so finite
     dimensionality gives a positive lower norm bound at each parameter.
     Half of that bound persists in a neighborhood by continuity of the
@@ -275,7 +209,8 @@ is recorded in
 
 \begin{proof}
     \leanok
-    \uses{def:block_ground_space_map,thm:block_ground_space_map_injective,thm:compact_kernel_gap,thm:continuous_injective_range_projector,thm:block_word_span_propagation}
+    \uses{def:block_ground_space_map, thm:block_ground_space_map_injective, thm:compact_kernel_gap,
+        thm:block_word_span_propagation}
     The joint boundary map has fixed domain, is injective, and has range
     equal to the sum of the local block spaces. Its range projection
     therefore depends continuously on the parameter. Restricting the

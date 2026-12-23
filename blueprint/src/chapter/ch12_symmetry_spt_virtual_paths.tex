@@ -1118,54 +1118,6 @@ continuous virtual path \cite[Section~II.F.2]{Schuch2011Phases}.
     range lies in the support of every positive semidefinite matrix.
 \end{proof}
 
-\begin{definition}[Individual matrix extension along an isometry]
-    \label{def:spt_supported_matrix_extension}
-    \lean{Matrix.isometryExtendByIdentity}
-    \leanok
-    For an isometry $K:\C^D\to\C^k$ and a matrix $X\in\MN{D}$, set
-    $\widetilde X=KXK^\dagger+(I-KK^\dagger)$.
-    This is~\cite[``Extension of a matrix along an
-        isometry'']{QICLean2026Blueprint}.
-\end{definition}
-
-\begin{lemma}[Comparison of supported bond frames]
-    \label{thm:spt_supported_frame_comparison}
-    \lean{Matrix.isometryExtendByIdentity_mul_isometry,
-        Matrix.isometry_conjTranspose_mul_isometryExtendByIdentity,
-        Matrix.isometry_reconstruct_of_supportProj,
-        Matrix.commute_isometryExtendByIdentity_of_commute_compression,
-        Matrix.isometry_absorption_of_projector_absorption,
-        Matrix.isIsometry_conjTranspose_mul_of_absorption,
-        Matrix.isometry_double_compression_eq_of_absorption,
-        Matrix.commute_compression_of_commute_isometryExtendByIdentity,
-        Matrix.supportFrame_dimension_pos_of_trace_one}
-    \leanok
-    \uses{def:spt_supported_matrix_extension}
-    Let $K:\C^D\to\C^k$ be isometric. Then
-    $\widetilde X K=KX$ and $K^\dagger\widetilde X=XK^\dagger$.
-    If $\sigma\geq0$ has support $KK^\dagger$, then
-    $\sigma=K(K^\dagger\sigma K)K^\dagger$; commutation of $X$ with
-    $K^\dagger\sigma K$ implies commutation of $\widetilde X$ with $\sigma$.
-    If $J:\C^r\to\C^k$ is isometric and $KK^\dagger J=J$, then
-    $K^\dagger J$ is isometric and
-    $(K^\dagger J)^\dagger(K^\dagger M K)(K^\dagger J)=J^\dagger M J$.
-    The absorption $KK^\dagger JJ^\dagger=JJ^\dagger$ already implies
-    $KK^\dagger J=J$.
-    An operator $P$ commuting with $\widetilde X$ has compression
-    $K^\dagger P K$ commuting with $X$.
-    Finally, $\tr\sigma=1$ forces $D>0$.
-\end{lemma}
-
-\begin{proof}\leanok
-    Multiply the defining matrix extension by $K$ and $K^\dagger$ and
-    use $K^\dagger K=I$. The support projection absorbs $\sigma$ on
-    both sides, giving the reconstruction identity. The same identities
-    prove the commutation and nested-compression assertions.
-    Multiplication of $KK^\dagger JJ^\dagger=JJ^\dagger$ by $J$ gives
-    frame absorption. If $D=0$, the support is zero and hence
-    $\sigma=0$, contradicting its trace.
-\end{proof}
-
 \begin{lemma}[Symmetry of a unique stationary matrix]
     \label{thm:spt_unique_stationary_symmetry}
     \lean{MPSTensor.adjointMap_rotatePhysical_eq_of_unitary,
@@ -1231,7 +1183,9 @@ continuous virtual path \cite[Section~II.F.2]{Schuch2011Phases}.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:spt_stationary_density_compression,thm:spt_unique_stationary_symmetry,thm:spt_local_stationary_density,thm:spt_local_spectral_support,thm:spt_supported_frame_comparison,thm:spt_invariant_bond_compression,thm:spc_aux_local_tensor_class}
+    \uses{thm:spt_stationary_density_compression, thm:spt_unique_stationary_symmetry,
+        thm:spt_local_stationary_density, thm:spt_local_spectral_support,
+        thm:spt_invariant_bond_compression, thm:spc_aux_local_tensor_class}
     Compression preserves stationary uniqueness. Exact physical covariance
     then forces each virtual action to commute with the compressed
     density. Retain the separated spectral corner of $\sigma(t)$ whose value

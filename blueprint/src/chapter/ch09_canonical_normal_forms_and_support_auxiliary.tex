@@ -233,10 +233,9 @@
 
 \begin{proof}
     \leanok
-    \uses{thm:transfer_psd_fp_pd_irred}
     The TP hypothesis makes $\E_A$ a channel with a nonzero PSD fixed point.
     Irreducibility makes $\E_A$ an irreducible CP map, and
-    Lemma~\ref{thm:transfer_psd_fp_pd_irred} upgrades the fixed point to positive
+    Theorem~\cite[``PSD eigenvectors are positive definite'']{QICLean2026Blueprint} upgrades the fixed point to positive
     definite. The spectral theorem diagonalizes it by a unitary conjugation,
     which preserves the TP normalization.
 \end{proof}
@@ -263,7 +262,7 @@ below.
 \begin{remark}[Normalization convention]\label{rem:tp_vs_unital}
     \cite[Theorem~4]{PerezGarcia2007Matrix} uses the unital gauge
     $\sum_iA_k^i(A_k^i)^\dagger=\Id$; here the blocks are in the dual TP gauge
-    $\sum_i(A_k^i)^\dagger A_k^i=\Id$. By Theorem~\ref{thm:left_canonical_gauge},
+    $\sum_i(A_k^i)^\dagger A_k^i=\Id$. By Theorem~\cite[``Left-canonical (trace-preserving) gauge'']{QICLean2026Blueprint},
     a positive-definite fixed point of the adjoint transfer map provides the
     change of gauge between the two.
 \end{remark}
@@ -349,7 +348,7 @@ then inferring primitivity of the sector maps.
     The conjugate-transposed Kraus family $K_i:=(A^i)^\dagger$
     is unital with irreducible Kraus map. The TP fixed-point theorem for
     $\E_A$ provides a positive definite fixed point for the adjoint of $K$, so
-    the corresponding theorem in the companion quantum-channel volume~\cite[``Roots of unity via adjoint fixed point'']{QICLean2026Blueprint} shows that every peripheral
+    the corresponding theorem in the companion quantum-channel volume~\cite[``Peripheral spectrum of irreducible Schwarz maps'']{QICLean2026Blueprint} shows that every peripheral
     eigenvalue is a root of unity. Since $\sigma_\partial(\E_A)$ is finite
     (the corresponding theorem in the companion quantum-channel volume~\cite[``Finiteness of peripheral eigenvalues'']{QICLean2026Blueprint}),
     the corresponding lemma in the companion quantum-channel volume~\cite[``Common exponent for a finite set of roots of unity'']{QICLean2026Blueprint} gives a common exponent $p$ with
@@ -464,7 +463,7 @@ canonical form.
     $\varphi_k(C_k^\alpha)=P_k(A^{[m]})^\alpha P_k$.
     \begin{proof}\leanok
         \uses{thm:adjoint_fixed_projection_block_decomp_isometry}
-        Theorem~\cite[``Cyclic decomposition for irreducible finite Kraus maps'']{QICLean2026Blueprint}, applied to
+        Theorem~\cite[``Cyclic decomposition for irreducible Schwarz maps'']{QICLean2026Blueprint}, applied to
         $\E_{A^\dagger}$, provides projections $P_k$ satisfying
         $\E_{A^\dagger}(P_{k+1})=P_k$. Iterating $m$ times gives
         $(\E_{A^\dagger})^m(P_k)=P_k$, and

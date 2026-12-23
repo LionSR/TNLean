@@ -2629,153 +2629,6 @@ left multiplication, right vector $b$ and left functional the trace.
     and taking the input Gram of the resulting scalar multiple gives the claim.
 \end{proof}
 
-\begin{definition}[Two-reflection subspace amplification]
-    \label{def:mpu_exact_subspace_amplification}
-    \lean{Matrix.subspaceReflection, Matrix.amplificationPlane, Matrix.subspaceAmplificationStep}
-    \leanok
-    For a projection $P$, put $R_P=I-2P$. For two maps $G,H$
-    with common input and output spaces, put
-    \begin{align}
-        V_\theta=\sin\theta\,G+\cos\theta\,H,
-        \qquad Q_\theta=-R_{V_\theta V_\theta^\dagger}R_P.
-    \end{align}
-\end{definition}
-
-\begin{lemma}[Unitary reflections and isometric planes]
-    \label{thm:mpu_amplification_reflections}
-    \lean{Matrix.subspaceReflection_mem_unitaryGroup, Matrix.amplificationPlane_conjTranspose_mul_self, Matrix.isStarProjection_mul_conjTranspose_of_isometry, Matrix.subspaceAmplificationStep_mem_unitaryGroup}
-    \leanok
-    \uses{def:mpu_exact_subspace_amplification}
-    An orthogonal projection gives a unitary reflection.
-    If $G^\dagger G=H^\dagger H=I$ and $G^\dagger H=0$, then
-    $V_\theta$ is an isometry for every real $\theta$ and
-    $V_\theta V_\theta^\dagger$ is an orthogonal projection.
-    If $P$ is also an orthogonal projection, $Q_\theta$ is unitary
-    on the entire output space.
-\end{lemma}
-\begin{proof}\leanok
-    Square $I-2P$, use the orthogonal Gram identities, and use
-    $V_\theta^\dagger V_\theta=I$ to square its image projection.
-    A product of the two reflections, with scalar phase minus one,
-    is unitary.
-\end{proof}
-
-\begin{lemma}[Exact rotation of an isometric subspace]
-    \label{thm:mpu_exact_subspace_amplification}
-    \lean{Matrix.subspaceAmplificationStep_mul_plane, Matrix.subspaceAmplificationStep_pow_mul_plane, Matrix.subspaceAmplificationStep_pow_eq_good}
-    \leanok
-    \uses{def:mpu_exact_subspace_amplification}
-    Suppose $G^\dagger G=H^\dagger H=I$, $G^\dagger H=0$,
-    $PG=G$ and $PH=0$. For all real $\theta,\phi$ and $k\geq0$,
-    \begin{align}
-        Q_\theta V_\phi=V_{\phi+2\theta},
-        \qquad Q_\theta^k V_\phi=V_{\phi+2k\theta}.
-    \end{align}
-    In particular, for $\ell\geq0$ and
-    $\theta=\pi/(4\ell+2)$,
-    $Q_\theta^\ell V_\theta=G$ exactly, with no residual phase.
-\end{lemma}
-\begin{proof}\leanok
-    Expanding the two reflections on the orthogonal images of $G,H$
-    and using the trigonometric addition identities gives the one-step rotation.
-    Iterating by induction produces the final angle
-    $(2\ell+1)\pi/(4\ell+2)=\pi/2$.
-\end{proof}
-
-\begin{definition}[Attenuation by one binary flag]
-    \label{def:mpu_uniform_success_attenuation}
-    \lean{Matrix.attenuationRotation, Matrix.attenuatedIsometry, Matrix.attenuatedSuccessProjection}
-    \leanok
-    For a real coefficient $t$, put $s=\sqrt{1-t^2}$ and define
-    \begin{align}
-        R_t=\begin{pmatrix}t&-s\\s&t\end{pmatrix},
-        \qquad V_t=\begin{pmatrix}tV\\sV\end{pmatrix},
-        \qquad P_t=\begin{pmatrix}P&0\\0&0\end{pmatrix}.
-    \end{align}
-    The two row blocks represent the two values of a new binary flag.
-\end{definition}
-
-\begin{lemma}[Exact attenuation of uniform success]
-    \label{thm:mpu_uniform_success_attenuation}
-    \lean{Matrix.attenuationRotation_mem_unitaryGroup, Matrix.attenuatedIsometry_conjTranspose_mul_self, Matrix.attenuatedSuccessProjection_isStarProjection, Matrix.attenuatedIsometry_success_gram}
-    \leanok
-    \uses{def:mpu_uniform_success_attenuation}
-    If $t^2\leq1$, then $R_t$ is unitary on both flag values.
-    If $t^2\leq1$ and $V^\dagger V=I$, also $V_t^\dagger V_t=I$.
-    An orthogonal projection $P$ gives an orthogonal projection $P_t$.
-    For any uniform probability identity
-    $V^\dagger PV=p^2I$,
-    \begin{align}
-        V_t^\dagger P_tV_t=(tp)^2I.
-    \end{align}
-    Thus a nonnegative attenuation coefficient multiplies the
-    original nonnegative success amplitude by $t$.
-\end{lemma}
-\begin{proof}\leanok
-    Since the two flag coefficients satisfy $t^2+s^2=1$, multiplying the
-    two-by-two rotation and the block matrices uses this identity
-    for normalization and the first row block for the success Gram.
-\end{proof}
-
-\begin{definition}[Uniform success and failure maps]
-    \label{def:mpu_uniform_postselection}
-    \lean{Matrix.postselectionSuccess, Matrix.postselectionFailure, Matrix.postselectionAmplificationStep}
-    \leanok
-    \uses{def:mpu_exact_subspace_amplification}
-    Given an isometry $V$, success projection $P$ and real
-    success amplitude $0<p<1$, put
-    \begin{align}
-        G=p^{-1}PV,\qquad H=(1-p^2)^{-1/2}(I-P)V,
-        \qquad Q=-R_{VV^\dagger}R_P.
-    \end{align}
-\end{definition}
-
-\begin{lemma}[Decomposition from uniform success probability]
-    \label{thm:mpu_uniform_postselection_decomposition}
-    \lean{Matrix.uniformPostselection_decomposition}
-    \leanok
-    \uses{def:mpu_uniform_postselection}
-    Suppose $V^\dagger V=I$, $P$ is an orthogonal projection,
-    $0<p<1$ and $V^\dagger PV=p^2I$. The maps $G,H$ above satisfy
-    \begin{align}
-        G^\dagger G=H^\dagger H=I,\qquad G^\dagger H=0,
-        \qquad PG=G,\quad PH=0,
-        \qquad pG+\sqrt{1-p^2}\,H=V.
-    \end{align}
-    Thus both isometric subspaces follow from the uniform probability
-    identity.
-\end{lemma}
-\begin{proof}\leanok
-    Projection identities give the two projected Grams $p^2I$ and
-    $(1-p^2)I$, and their mixed Gram is zero. Dividing by their
-    positive amplitudes and adding the projected parts recovers $V$.
-\end{proof}
-
-\begin{lemma}[Exact amplification from the initial isometry]
-    \label{thm:mpu_uniform_postselection_amplification}
-    \lean{Matrix.postselectionAmplificationStep_mem_unitaryGroup, Matrix.amplificationPlane_postselection_eq_self, Matrix.postselectionAmplificationStep_pow_mul, Matrix.postselectionAmplificationStep_pow_eq_success, Matrix.projection_mul_eq_self_of_uniform_probability_one}
-    \leanok
-    \uses{def:mpu_uniform_postselection,def:mpu_exact_subspace_amplification}
-    Suppose $V^\dagger V=I$ and $P$ is an orthogonal projection.
-    The operator $Q$ is unitary on the entire output space.
-    If $V^\dagger PV=\sin^2\theta\,I$ with $0<\theta<\pi/2$,
-    then the derived success and failure maps give
-    \begin{align}
-        V=V_\theta,\qquad Q^kV=V_{\theta+2k\theta}.
-    \end{align}
-    For $\theta=\pi/(4\ell+2)$ and $\ell\geq1$,
-    $Q^\ell V=(\sin\theta)^{-1}PV$ exactly.
-    If instead $V^\dagger PV=I$, then already $PV=V$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:mpu_amplification_reflections,thm:mpu_exact_subspace_amplification,thm:mpu_uniform_postselection_decomposition}
-    Derive the orthogonal isometric decomposition. In the first
-    quadrant, $\sqrt{1-\sin^2\theta}=\cos\theta$, so it is the
-    initial amplification plane, where the rotation identities apply.
-    At probability one the complementary projected Gram is zero,
-    forcing the complementary map to vanish.
-\end{proof}
-
 \begin{definition}[Amplification rounds from the bond dimension]
     \label{def:mpu_exact_amplification_budget}
     \lean{QuantumCircuit.amplificationRounds, QuantumCircuit.amplificationAngle}
@@ -2786,28 +2639,6 @@ left multiplication, right vector $b$ and left functional the trace.
         \qquad \theta(r)=\frac{\pi}{4\ell(r)+2}.
     \end{align}
 \end{definition}
-
-\begin{lemma}[A dimension bound for exact amplification]
-    \label{thm:mpu_exact_amplification_budget}
-    \lean{QuantumCircuit.amplificationRounds_pos, QuantumCircuit.amplificationRounds_le, QuantumCircuit.amplificationAngle_pos, QuantumCircuit.amplificationAngle_lt_pi_div_two, QuantumCircuit.amplificationAngle_le_inv, QuantumCircuit.amplificationAngle_sin_pos_le_inv}
-    \leanok
-    \uses{def:mpu_exact_amplification_budget}
-    For $r\geq1$,
-    \begin{align}
-        1\leq\ell(r)\leq r,\qquad
-        0<\theta(r)<\pi/2,\qquad
-        \theta(r)\leq r^{-1},\qquad
-        0<\sin\theta(r)\leq r^{-1}.
-    \end{align}
-    Thus the merger success amplitude $1/r$ can be attenuated to
-    the prescribed exact angle, with at most $r$ amplification rounds.
-\end{lemma}
-\begin{proof}\leanok
-    Positivity and the ceiling inequalities give the lower bound on
-    $\ell(r)$. Since $\pi\leq4$, its ceiling is at most $r$.
-    Also $4\ell(r)+2\geq\pi r+2$, which bounds the angle by $1/r$.
-    The angle is in $(0,\pi/2)$, and $\sin\theta\leq\theta$.
-\end{proof}
 
 \begin{definition}[Physical cut spaces]
     \label{def:mpu_minimal_physical_cut_spaces}
@@ -3032,27 +2863,6 @@ left multiplication, right vector $b$ and left functional the trace.
     \end{align}
 \end{definition}
 
-\begin{lemma}[Dilation of a partial isometry]
-    \label{thm:mpu_partial_isometry_dilation}
-    \lean{Matrix.partialIsometryDilation_mem_unitaryGroup, Matrix.partialIsometryDilation_mul_fromRows, Matrix.partialIsometryDilation_initial_gram, Matrix.partialIsometryDilation_success_gram}
-    \leanok
-    \uses{def:mpu_partial_isometry_dilation}
-    If $AA^\dagger A=A$, then $\mathcal D_A$ is unitary. For every
-    matrix of input columns $V$,
-    \begin{align}
-        \mathcal D_A\binom V0=
-        \binom{AV}{(I-A^\dagger A)V}.
-    \end{align}
-    The total output Gram is $V^\dagger V$, and projection onto
-    the first output copy has Gram $(AV)^\dagger AV$.
-    The first-copy identity holds for arbitrary $A$.
-\end{lemma}
-\begin{proof}\leanok
-    Both $A^\dagger A$ and $AA^\dagger$ are projections.
-    Block multiplication gives $\mathcal D_A^\dagger\mathcal D_A=I$,
-    the displayed action, and its projected Gram.
-\end{proof}
-
 \begin{lemma}[A normalized row followed by a reset]
     \label{thm:mpu_normalized_row_reset}
     \lean{Matrix.vecMulVec_single_mul_conjTranspose_mul}
@@ -3080,7 +2890,7 @@ left multiplication, right vector $b$ and left functional the trace.
     \label{thm:mpu_normalized_bond_dilation}
     \lean{MPUCircuit.normalizedBondDilation_mem_unitaryGroup, MPUCircuit.normalizedBondReset_mul_conjTranspose_mul, MPUCircuit.normalizedBondDilation_mul_fromRows, MPUCircuit.normalizedBondDilation_first_branch}
     \leanok
-    \uses{def:mpu_normalized_bond_dilation,thm:mpu_normalized_row_reset,thm:mpu_partial_isometry_dilation}
+    \uses{def:mpu_normalized_bond_dilation, thm:mpu_normalized_row_reset}
     A positive definite balanced metric gives a unitary bond dilation.
     On a clean flag input, its first output branch applies exactly
     the normalized contraction and resets the bond pair to the
@@ -3154,7 +2964,7 @@ left multiplication, right vector $b$ and left functional the trace.
     \label{thm:mpu_exact_uniform_merging}
     \lean{Matrix.postselectionAmplificationStep_pow_eq_first_branch, MPUCircuit.mergingAttenuation_pos_le_one, Matrix.postselectionSuccess_attenuatedIsometry_eq_first_branch, Matrix.exists_exact_uniform_merging}
     \leanok
-    \uses{def:mpu_exact_uniform_merging,thm:mpu_uniform_success_attenuation,thm:mpu_uniform_postselection_amplification}
+    \uses{def:mpu_exact_uniform_merging}
     Let $V^\dagger V=I$, let $P$ be an orthogonal projection,
     and suppose $V^\dagger PV=r^{-2}I$, with $r\geq1$.
     Attenuation by $0<t_r\leq1$ and $\ell(r)\leq r$
@@ -5000,7 +4810,22 @@ remain separate assertions.
     circuit implementations have polynomial resources at fixed $D$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:mpu_affine_gram_balancing,thm:mpu_balanced_interval_minimal_cut_ranks,thm:mpu_simultaneous_balanced_cut_metrics,thm:mpu_endpoint_gram_normalization,thm:mpu_balanced_merger_success_amplitude,thm:mpu_amplification_reflections,thm:mpu_exact_subspace_amplification,thm:mpu_uniform_postselection_amplification,thm:mpu_uniform_success_attenuation,thm:mpu_exact_amplification_budget,thm:mpu_constant_branching_cost,thm:mpu_metrics_for_all_minimal_intervals,thm:mpu_common_register_layout,thm:mpu_clean_leaf_circuit,thm:mpu_compatible_bond_dilation,thm:mpu_selected_flag_reflection,thm:mpu_clean_circuit_placement,thm:mpu_exact_clean_amplification_circuit,thm:mpu_explicit_amplified_recursion_bound,thm:mpu_actual_tree_gate_count,thm:mpu_minimal_leaf_placement,thm:mpu_encoded_merging,thm:mpu_interval_initialization,thm:mpu_joint_child_columns,thm:mpu_uniform_numeric_resources,thm:mpu_amplification_support,thm:mpu_interval_column_encoding,thm:mpu_actual_parent_isometry,thm:mpu_supported_child_columns,thm:mpu_quantitative_site_permutation,thm:mpu_actual_interval_child_columns,thm:mpu_actual_minimal_interval_merger,thm:mpu_explicit_exact_bounded_cut_circuit,thm:mpu_actual_root_columns,thm:mpu_single_site_complete,thm:mpu_complete_register,thm:mpu_periodic_operator_cut_rank}
+    \uses{thm:mpu_affine_gram_balancing, thm:mpu_balanced_interval_minimal_cut_ranks,
+        thm:mpu_simultaneous_balanced_cut_metrics, thm:mpu_endpoint_gram_normalization,
+        thm:mpu_balanced_merger_success_amplitude, thm:mpu_constant_branching_cost,
+        thm:mpu_metrics_for_all_minimal_intervals, thm:mpu_common_register_layout,
+        thm:mpu_clean_leaf_circuit, thm:mpu_compatible_bond_dilation,
+        thm:mpu_selected_flag_reflection, thm:mpu_clean_circuit_placement,
+        thm:mpu_exact_clean_amplification_circuit, thm:mpu_explicit_amplified_recursion_bound,
+        thm:mpu_actual_tree_gate_count, thm:mpu_minimal_leaf_placement, thm:mpu_encoded_merging,
+        thm:mpu_interval_initialization, thm:mpu_joint_child_columns,
+        thm:mpu_uniform_numeric_resources, thm:mpu_amplification_support,
+        thm:mpu_interval_column_encoding, thm:mpu_actual_parent_isometry,
+        thm:mpu_supported_child_columns, thm:mpu_quantitative_site_permutation,
+        thm:mpu_actual_interval_child_columns, thm:mpu_actual_minimal_interval_merger,
+        thm:mpu_explicit_exact_bounded_cut_circuit, thm:mpu_actual_root_columns,
+        thm:mpu_single_site_complete, thm:mpu_complete_register,
+        thm:mpu_periodic_operator_cut_rank}
     In a minimal open-boundary MPO representation with cut dimensions
     $r_j\leq D$ and $r_0=r_N=1$, let $f_{\mathbf a,\mathbf b}$ be
     its prefix rows at cut $j$. For each prefix density matrix $\rho$,

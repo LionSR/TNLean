@@ -23,7 +23,7 @@ $\mathcal{P}$ from the virtual to the physical system.
         TNLean.PEPS.linkPairing_linkVector,
         TNLean.PEPS.linkPairing_deltaOperator_map}
     \leanok
-    \uses{def:peps_delta_operator,def:peps_semiregular,thm:peps_semiregular_trace}
+    \uses{def:peps_delta_operator, def:peps_semiregular}
     The vector $\omega$ is invariant under $\tau^*(g)\otimes\tau(g)$ for every
     $g$. For an operator $M$ on $E$, the pairing $f\otimes e\mapsto f(Me)$
     sends $\omega$ to $\tr M$ and $(\tau^*(g)\otimes\tau(h))\,\omega$ to
@@ -41,7 +41,7 @@ $\mathcal{P}$ from the virtual to the physical system.
     $(\tau^*(g)\otimes\tau(h))\,\omega$ is
     $\sum_ie_i^*\big(\tau(g^{-1})M\tau(h)e_i\big)$. For $M=\Delta$ this is
     $\tr[U_hU_{g^{-1}}\Delta]=\delta_{g,h}$ by
-    Lemma~\ref{thm:peps_semiregular_trace}.
+    Lemma~\cite[``Trace duality for a semi-regular representation'']{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{lemma}[Stability of $G$-injectivity under concatenation]%
@@ -54,7 +54,8 @@ $\mathcal{P}$ from the virtual to the physical system.
         TNLean.PEPS.linkContractionLeftInverse_comp,
         TNLean.PEPS.IsGInjective.linkContraction}
     \leanok
-    \uses{def:peps_g_injective,def:peps_delta_operator,def:peps_semiregular,thm:peps_g_injective_left_inverse,lem:peps_link_contraction,thm:peps_semiregular_tensor_product}
+    \uses{def:peps_g_injective, def:peps_delta_operator, def:peps_semiregular,
+        thm:peps_g_injective_left_inverse, lem:peps_link_contraction}
     Let $A$ be a tensor with virtual system $W_A\otimes E^*$ and group action
     $\sigma_A\otimes\tau^*$, where $E^*$ is its right leg and $W_A$ collects
     its left, up and down legs, and let $B$ be a tensor with virtual system
@@ -98,7 +99,7 @@ $\mathcal{P}$ from the virtual to the physical system.
     \end{align*}
     by Lemma~\ref{lem:peps_link_contraction}. Lemma~\ref{thm:peps_g_injective_left_inverse}
     turns invariance and the left inverse into $G$-injectivity, and
-    Lemma~\ref{thm:peps_semiregular_tensor_product} gives the last claim.
+    Lemma~\cite[``Tensor products of semi-regular representations'']{QICLean2026Blueprint} gives the last claim.
 \end{proof}
 
 \begin{lemma}[Contracting legs of a connected block]%
@@ -127,7 +128,7 @@ $\mathcal{P}$ from the virtual to the physical system.
     $\omega$ is invariant under $\tau^*(g)\otimes\tau(g)$. Hence
     $\Pi_{\sigma\otimes\tau^*\otimes\tau}(x\otimes\omega)
         =\frac{1}{|G|}\sum_g\sigma(g)x\otimes\omega$, and pairing $\omega$
-    through $M$ gives $\tr M$. By Lemma~\ref{thm:peps_semiregular_trace}
+    through $M$ gives $\tr M$. By Lemma~\cite[``Trace duality for a semi-regular representation'']{QICLean2026Blueprint}
     with $g=h=1$, $\tr\Delta=1$ for semi-regular $\tau$.
 \end{proof}
 
@@ -181,7 +182,7 @@ $\mathcal{P}(A^\dagger)\ket{i}=(A^i)^\dagger$ under the identification above
         TNLean.PEPS.innerContraction_smul,
         TNLean.PEPS.linkContractionLeftInverse_leftRegular}
     \leanok
-    \uses{thm:peps_semiregular_trace,thm:peps_mps_g_injective_concatenation,thm:peps_g_injective_concatenation}
+    \uses{thm:peps_mps_g_injective_concatenation, thm:peps_g_injective_concatenation}
     For the left-regular representation $|G|\,\Delta=\mathbb{1}$. Hence the
     left inverse of a concatenation $C^{ij}=A^iB^j$ of matrix product tensors
     built from left inverses $L_A$ and $L_B$ is
@@ -192,7 +193,7 @@ $\mathcal{P}(A^\dagger)\ket{i}=(A^i)^\dagger$ under the identification above
 \end{lemma}
 
 \begin{proof}\leanok
-    By Lemma~\ref{thm:peps_semiregular_trace}, $\Delta=\frac{1}{|G|}\Id$ for
+    By Lemma~\cite[``Trace duality for a semi-regular representation'']{QICLean2026Blueprint}, $\Delta=\frac{1}{|G|}\Id$ for
     the left-regular representation, that is, $|G|\,\Delta=\mathbb{1}$.
     Substituting this identity into the two left inverses yields the claims.
 \end{proof}
@@ -236,7 +237,6 @@ $\mathcal{P}(A^\dagger)\ket{i}=(A^i)^\dagger$ under the identification above
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:peps_group_averaging}
     Unitarity gives $\langle\rho(g)x,y\rangle
         =\langle x,\rho(g^{-1})y\rangle$; averaging and replacing $g$ by
     $g^{-1}$ proves self-adjointness. Since $T\Pi_\rho=T$, the restricted
@@ -363,37 +363,3 @@ $C_{(k,l),(a,b)}=\sum_{g}A_{k,(a,g)}B_{l,(g,b)}$.
     $G$-injective tensors.
 \end{proof}
 
-\begin{lemma}[Regular representations in relative coordinates]%
-    \label{thm:peps_regular_blocking_coordinates}
-    \lean{Matrix.permMatrixHom_prodCongr,
-        RegularRepresentation.blockingEquiv, RegularRepresentation.blockingEquiv_apply,
-        RegularRepresentation.blockingEquiv_symm_apply,
-        RegularRepresentation.blockingEquiv_conjugates,
-        RegularRepresentation.blockingFamilyEquiv,
-        RegularRepresentation.blockingFamilyEquiv_apply,
-        RegularRepresentation.blockingFamilyEquiv_symm_apply,
-        RegularRepresentation.blockingFamilyEquiv_smul,
-        RegularRepresentation.blockingFamilyEquiv_conjugates,
-        RegularRepresentation.blockingMatrix,
-        RegularRepresentation.blockingMatrix_mem_unitaryGroup,
-        RegularRepresentation.blockingMatrix_conjugates,
-        RegularRepresentation.blockingFamilyMatrix,
-        RegularRepresentation.blockingFamilyMatrix_mem_unitaryGroup,
-        RegularRepresentation.blockingFamilyMatrix_conjugates}
-    \leanok
-    The basis permutation $T\ket{a,b}=\ket{a,ab}$ is unitary and satisfies
-    $T^\dagger(L_g\otimes L_g)T=L_g\otimes\mathbb 1$, where
-    $L_g\ket a=\ket{ga}$. For a finite family of additional labels, the
-    permutation $\ket{a,(b_i)_i}\mapsto\ket{a,(ab_i)_i}$ similarly transforms
-    simultaneous left multiplication into left multiplication of $a$
-    alone \cite[Section~6, ``Blocking and renormalization'']{Schuch2010PEPS}.
-\end{lemma}
-
-\begin{proof}\leanok
-    The inverse change of coordinates is $(a,(c_i)_i)\mapsto
-        (a,(a^{-1}c_i)_i)$. Thus simultaneous multiplication by $g$ sends
-    $(a,(ab_i)_i)$ to $(ga,(gab_i)_i)$, and in relative coordinates only
-    the first label changes. The permutation matrices are unitary, and
-    the matrix of a product permutation is the Kronecker product of the
-    factor matrices.
-\end{proof}

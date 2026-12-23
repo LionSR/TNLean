@@ -3,7 +3,7 @@
 TNLean no longer contains a channel-circuit layer: local channel protocols, their encodings
 into bounded registers, the physical-port compiler and its unitary dilations are QICLean's
 (`QICLean/Circuit/Model`, `QICLean/Circuit/Compile`). This document records the QICLean
-interfaces that TNLean consumers and the blueprint chapter `ch33_local_quantum_circuits_*`
+interfaces that TNLean consumers and the blueprint chapter `ch33_local_quantum_circuits.tex`
 use, and the boundaries that new circuit and preparation results should preserve.
 
 ## Three different semantics

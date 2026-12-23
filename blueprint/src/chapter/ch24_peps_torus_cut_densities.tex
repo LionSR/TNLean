@@ -6,25 +6,6 @@ spectrum. It then computes the reduced density of the physical cut from the
 common boundary factor, for a fixed boundary state and for the closures of the
 original tensor.
 
-\begin{lemma}[Entropy of a flat density operator]%
-    \label{thm:peps_flat_density_entropy}
-    \lean{Matrix.IsHermitian.eigenvalues_eq_zero_or_inv_of_mul_self_eq_inv_smul,
-        vonNeumannEntropy_of_mul_self_eq_inv_smul}
-    \leanok
-    Let $\rho$ be a finite-dimensional positive semidefinite matrix of
-    trace one. As in the spectral step of the proof of
-    \cite[Theorem~6.9]{Schuch2010PEPS}, if $\rho^2=r^{-1}\rho$ for a positive real number $r$, then
-    $S(\rho)=\log r$.
-\end{lemma}
-\begin{proof}\leanok
-    This is~\cite[``Entropy of a flat density operator'']{QICLean2026Blueprint}.
-    For each eigenvalue $\lambda$, the identity gives
-    $\lambda(\lambda-r^{-1})=0$. In either case
-    $-\lambda\log\lambda=\lambda\log r$, with the value at zero
-    interpreted continuously. Summing and using
-    $\sum\lambda=\operatorname{tr}\rho=1$ proves $S(\rho)=\log r$.
-\end{proof}
-
 \begin{definition}[Finite-order R\'enyi entropy]%
     \label{def:peps_renyi_entropy}
     \lean{renyiEntropy}\leanok
@@ -36,29 +17,6 @@ original tensor.
     where the real power is defined spectrally. Set $S_1(\rho)=S(\rho)$
     and $S_0(\rho)=\log\operatorname{rank}\rho$.
 \end{definition}
-
-\begin{lemma}[All finite R\'enyi orders of a flat density]%
-    \label{thm:peps_flat_density_renyi_entropy}
-    \lean{trace_cfc_rpow_of_mul_self_eq_inv_smul,
-        renyiEntropy_of_mul_self_eq_inv_smul,
-        renyiEntropy_of_mul_self_eq_inv_smul_of_rank}
-    \leanok
-    \uses{def:peps_renyi_entropy}
-    Let $\rho\geq0$ have trace one and satisfy $\rho^2=r^{-1}\rho$, with
-    $r>0$. For every $\alpha>0$,
-    $\operatorname{tr}(\rho^\alpha)=r^{1-\alpha}$ and
-    $S_\alpha(\rho)=\log r$. If $\operatorname{rank}\rho=r$, the same
-    entropy formula also holds at order zero.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:peps_flat_density_entropy}
-    This is~\cite[``All finite R\'enyi orders of a flat
-        density'']{QICLean2026Blueprint}.
-    Every eigenvalue is zero or $r^{-1}$. For positive order,
-    $\lambda^\alpha=\lambda r^{1-\alpha}$. Summing uses trace one;
-    taking logarithms proves the entropy formula away from order one.
-    The von Neumann and rank conventions give the remaining orders.
-\end{proof}
 
 \begin{definition}[Fixed boundary embedding and density]%
     \label{def:peps_fixed_boundary_factor_density}
@@ -102,7 +60,6 @@ original tensor.
     exactly $\rho_\phi$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:peps_flat_density_entropy}
     The Gram matrix is $J_\phi^\dagger J_\phi=\|\phi\|^2I$.
     Matrix multiplication gives the reduced identity. Cyclicity of trace,
     the isometry rank identity, and one further multiplication give the
@@ -141,7 +98,7 @@ original tensor.
     every nonnegative finite-order R\'enyi entropy are $n\log|G|$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:peps_fixed_boundary_factor_density,thm:peps_flat_density_renyi_entropy}
+    \uses{thm:peps_fixed_boundary_factor_density}
     Since the fixed ancillary vector has norm one, applying the fixed-factor density
     identities and pulling them back through the coordinate bijection yields the result.
 \end{proof}
@@ -379,7 +336,6 @@ original tensor.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:peps_flat_density_entropy}
     Hermitian conjugation gives $\rho T^\dagger T=c\rho$.
     Positivity follows by conjugation and positive scaling; cyclicity of
     trace gives trace one. In addition,
@@ -430,7 +386,7 @@ original tensor.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:peps_torus_controlled_boundary_density,thm:peps_flat_density_renyi_entropy}
+    \uses{thm:peps_torus_controlled_boundary_density}
     Deriving the incident-coordinate local isometries from the original
     four-leg isometry gives a physical product map with positive scalar
     Gram $T_R^\dagger T_R=c_RP_R$. The cut image shows that a

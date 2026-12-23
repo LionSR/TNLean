@@ -102,33 +102,19 @@
     $I_1=I_2=\cdots=I_{\lfloor N/2\rfloor}$.
 \end{definition}
 
-\begin{lemma}[Constancy on a finite interval]
-    \label{lem:finite_interval_constancy}
-    \lean{eq_of_forall_succ_eq_of_mem_Icc}
-    \leanok
-    Let $a,n\in\mathbb N$, and let $f$ be defined on the integer interval
-    $[0,n]$. If $f(m)=f(m+1)$ for every $a\le m<n$, then $f(i)=f(j)$ for all
-    $i,j\in[a,n]$.
-\end{lemma}
-\begin{proof}\leanok
-    This is~\cite[``Constancy on a finite interval'']{QICLean2026Blueprint}.
-    Composing the successive equalities from the smaller index to the larger
-    gives $f(i)=f(j)$.
-\end{proof}
-
 \begin{lemma}[Saturation telescopes to a constant mutual information]
     \label{lem:sal_const}
     \lean{MPOTensor.mutualInfoChain_eq_of_isSAL}
     \leanok
-    \uses{def:is_sal,lem:finite_interval_constancy}
+    \uses{def:is_sal}
     If an MPO tensor $M$ saturates the area law, then the mutual informations
     coincide, $I_L=I_{L'}$, for all
     $1\le L,L'\le\lfloor N/2\rfloor$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{def:is_sal,lem:finite_interval_constancy}
+    \uses{def:is_sal}
     Because the defining condition gives $I_m=I_{m+1}$ throughout the interval
-    $1\le m<\lfloor N/2\rfloor$, Lemma~\ref{lem:finite_interval_constancy}
+    $1\le m<\lfloor N/2\rfloor$, Lemma~\cite[``Constancy on a finite interval'']{QICLean2026Blueprint}
     yields $I_L=I_{L'}$.
 \end{proof}
 
@@ -339,21 +325,9 @@
     limit exists.
 \end{proof}
 
-The corresponding generic result is proved in the companion quantum-channel volume~\cite[``Map on the second tensor factor'']{QICLean2026Blueprint}.
-
-The corresponding generic result is proved in the companion quantum-channel volume~\cite[``Independent maps on both tensor factors'']{QICLean2026Blueprint}.
-
-The corresponding generic result is proved in the companion quantum-channel volume~\cite[``Positivity under a map on the first tensor factor'']{QICLean2026Blueprint}.
-
-The corresponding generic result is proved in the companion quantum-channel volume~\cite[``Positivity under a map on the second tensor factor'']{QICLean2026Blueprint}.
-
-The corresponding generic result is proved in the companion quantum-channel volume~\cite[``Positivity under independent maps'']{QICLean2026Blueprint}.
-
-The corresponding generic result is proved in the companion quantum-channel volume~\cite[``Data processing on the first tensor factor'']{QICLean2026Blueprint}.
-
-The corresponding generic result is proved in the companion quantum-channel volume~\cite[``Data processing on the second tensor factor'']{QICLean2026Blueprint}.
-
-The corresponding generic result is proved in the companion quantum-channel volume~\cite[``Data processing for bipartite mutual information'']{QICLean2026Blueprint}.
+The mutual information of a bipartite state does not increase under channels
+applied to its two factors
+(\cite[``Data processing for bipartite mutual information'']{QICLean2026Blueprint}).
 
 \begin{definition}[Local maps across a consecutive bipartition]
     \label{def:mpdo_split_normalized_mpo}

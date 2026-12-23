@@ -20,7 +20,7 @@ is fixed by the number of bonds that cross the cut.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:peps_regular_boundary_density,thm:peps_flat_density_entropy}
+    \uses{thm:peps_regular_boundary_density}
     The identity $\rho^2=r^{-1}\rho$ applied to each eigenvector gives
     eigenvalue $0$ or $r^{-1}$. With $0\log0=0$, each entropy summand
     is therefore its eigenvalue times $\log r$. Their sum is
@@ -65,7 +65,7 @@ is fixed by the number of bonds that cross the cut.
     \cite[Theorem~6.9]{Schuch2010PEPS}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:peps_regular_boundary_density,thm:peps_flat_density_entropy}
+    \uses{thm:peps_regular_boundary_density}
     The coefficient matrix transforms by $C\mapsto ACB^{\mathsf T}$.
     Since $P$ is real symmetric, $B^\dagger B=P$ gives
     $B^{\mathsf T}\overline B=P$, so the partial trace is
@@ -75,7 +75,7 @@ is fixed by the number of bonds that cross the cut.
     $\operatorname{ran}P$, and is therefore injective there; its image
     is $\operatorname{ran}Q$, of dimension $r$. The trace and spectrum
     follow from the projection property, and
-    Lemma~\ref{thm:peps_flat_density_entropy} gives the entropy.
+    Lemma~\cite[``Entropy of a flat density operator'']{QICLean2026Blueprint} gives the entropy.
 \end{proof}
 
 \begin{lemma}[Normalization of specified physical cut maps]%

@@ -223,10 +223,9 @@ sum of Hamiltonians on two factors is a product vector
     (\cite{OpenAI2026PolynomialPEPS}).
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:qc_permutation_layers}
     In paired coordinates $x_i=(a_i,b_i)$, $F_R$ is the permutation matrix of
     $\sigma(x)_i=(b_i,a_i)$ for $i\in R$ and $(a_i,b_i)$ for $i\notin R$, which
-    is supported on $R$ by Lemma~\ref{lem:qc_permutation_layers}.
+    is supported on $R$ by Lemma~\cite[``Permutations of configurations'']{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{lemma}[Support of a swapped tensor product]
@@ -247,7 +246,7 @@ sum of Hamiltonians on two factors is a product vector
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:peps_sheet_swap_interaction_restriction,thm:peps_sheet_swap_paired_site_support,thm:qc_site_pair_tensor_support}
+    \uses{thm:peps_sheet_swap_interaction_restriction, thm:peps_sheet_swap_paired_site_support}
     Put $K=R\cap S$. Restricting the swap gives
     $F_R(A\otimes B)F_R^\dagger=F_K^\dagger(A\otimes B)F_K$.
     In paired-site coordinates, $F_K$ is supported on $K\subseteq S$,
@@ -388,17 +387,6 @@ sum of Hamiltonians on two factors is a product vector
 \begin{proof}
     \leanok
     The sheet swap $F_R$ maps the first-replica core $R_0$ to the second replica while fixing $C_0\subseteq R^c$ in the first replica, and the two replicas in $\Omega\otimes\Omega$ are in a product state.
-\end{proof}
-
-\begin{lemma}[The entropy cost of the reset]
-    \label{thm:peps_reset_entropy_scalar}
-    \lean{Real.eight_mul_sqrt_mul_le_rpow_neg}
-    \leanok
-    If $C\ge0$, $p\in\mathbb R$, $L\ge\max(1,8\sqrt C(1+\lambda))$, $\delta\le CL^{-(2p+10)}$, and $0\le N\le1+L^2\lambda$, then $8\sqrt\delta\,N\le L^{-p}$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    Since $\sqrt\delta\le\sqrt CL^{-p-5}$ and $N\le L^2(1+\lambda)$, we have $8\sqrt\delta\,N\le8\sqrt C(1+\lambda)L^{-p-3}\le L^{-p}$.
 \end{proof}
 
 \section{Product ground states}

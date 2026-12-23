@@ -269,54 +269,6 @@
     in the reflexive transitive closure constructs a finite directed walk.
 \end{proof}
 
-\begin{lemma}[Finite cyclic form of a closed directed walk]%
-    \label{lem:directed_closed_walk_finite_cycle}
-    \lean{DirectedWalk.closedConsVertices}
-    \lean{DirectedWalk.closedConsVertices_edge}
-    \lean{DirectedWalk.weight_closedCons_eq_fin_prod}
-    \leanok
-    Every nonempty closed directed walk of length $N$ determines a cyclic
-    family of vertices $v_0,\ldots,v_{N-1}$. Each $v_n\to v_{n+1}$ is an
-    edge, where $v_N=v_0$, and for any edge weights in a commutative monoid,
-    $\operatorname{wt}(w)=\prod_{n=0}^{N-1}\kappa_{v_n,v_{n+1}}$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    This is~\cite[``Finite cyclic form of a closed directed
-        walk'']{QICLean2026Blueprint}.
-    Enumerating the sources of the successive edges gives the vertices, with
-    the last edge ending at the initial vertex because the walk is closed. The
-    product identity follows by induction on the number of edges.
-\end{proof}
-
-\begin{lemma}[Closed-walk criterion for vertex phases]%
-    \label{thm:directed_cycle_coboundary}
-    \lean{DirectedWalk.exists_vertex_of_closedWalk_weight_eq_one}
-    \leanok
-    Let $E$ be a directed relation on a set $V$, and suppose that every edge
-    $a\to b$ admits a directed return walk from $b$ to $a$. Let $G$ be a
-    group and assign a weight $\kappa_{a,b}\in G$ to each ordered
-    pair of vertices. As in the graph-theoretic coboundary step that makes the
-    phase choices in \cite[Appendix~C.2, lines~1446--1450]{Cirac2016MPDO_arXiv}
-    coherent across a recurrent support component, if the product of the edge
-    weights along every closed directed walk is one, then there are vertex
-    weights $z_a\in G$ such that $\kappa_{a,b}=z_a^{-1}z_b$ whenever $a\to b$
-    is an edge.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    Reachability is an equivalence relation because every edge has a return
-    walk. Choosing one representative vertex in each reachability class and a
-    walk from that representative to every vertex $a$ in its class defines
-    $z_a$ as the product of the edge weights along this walk. If two such walks
-    have the same endpoints, appending a common return walk produces two closed
-    walks of weight one, so the original walk weights agree. Comparing the
-    chosen walk to $b$ with the chosen walk to $a$ followed by the edge
-    $a\to b$ gives $z_b=z_a\kappa_{a,b}$.
-\end{proof}
-
 \begin{definition}[Horizontal bond fiber of a sector cycle]%
     \label{def:mpdo_eta_cycle_fiber}
     \lean{MPOTensor.CycleFiber}
@@ -488,7 +440,9 @@
     \lean{MPOTensor.exists_rephased_inverseMapPhysicalSectorFactorization}
     \lean{MPOTensor.nonempty_commutingForm_of_recurrentSupport}
     \leanok
-    \uses{def:mpdo_physical_sector_rephasing,def:mpdo_eta_recurrent_support,lem:mpdo_eta_reachability_equivalence,lem:directed_closed_walk_finite_cycle,thm:positive_rescaling_phase_unique,thm:mpdo_eta_cycle_positive_rescaling,thm:directed_cycle_coboundary}
+    \uses{def:mpdo_physical_sector_rephasing, def:mpdo_eta_recurrent_support,
+        lem:mpdo_eta_reachability_equivalence, thm:positive_rescaling_phase_unique,
+        thm:mpdo_eta_cycle_positive_rescaling}
     Let $(\eta_{k,h})$ be a neighboring-operator family for which every
     nonempty cyclic tensor product is positive semidefinite. Suppose, in
     addition, that every nonzero edge $k\to h$ admits a directed return path
@@ -513,7 +467,9 @@
 
 \begin{proof}
     \leanok
-    \uses{lem:mpdo_eta_reachability_equivalence,lem:directed_closed_walk_finite_cycle,thm:positive_rescaling_phase_unique,thm:mpdo_eta_cycle_positive_rescaling,thm:directed_cycle_coboundary,def:mpdo_physical_sector_rephasing,thm:mpdo_eta_local_structure_of_positive_physical_sector_factorization}
+    \uses{lem:mpdo_eta_reachability_equivalence, thm:positive_rescaling_phase_unique,
+        thm:mpdo_eta_cycle_positive_rescaling, def:mpdo_physical_sector_rephasing,
+        thm:mpdo_eta_local_structure_of_positive_physical_sector_factorization}
     For a nonzero edge, choosing a directed return path and closing it with the
     edge yields a cyclic tensor product whose positive rescaling gives a scalar
     making the edge operator positive; retaining its unit-modulus part defines
@@ -548,7 +504,12 @@
 
 \begin{proof}
     \leanok
-    \uses{def:mpdo_eta_recurrent_support,thm:mpdo_cyclic_eta_posSemidef,thm:mpdo_eta_cycle_positive_rescaling,def:mpdo_zero_weight_reparameterized_inverse_map_factorization,thm:mpdo_zero_weight_reparameterized_neighboring_operator,thm:mpdo_sector_virtual_matrix_spanning,thm:mpdo_sector_support_triangle_closure,thm:positive_rescaling_phase_unique,thm:directed_cycle_coboundary,thm:mpdo_eta_coherent_positive_choice_recurrent}
+    \uses{def:mpdo_eta_recurrent_support, thm:mpdo_cyclic_eta_posSemidef,
+        thm:mpdo_eta_cycle_positive_rescaling,
+        def:mpdo_zero_weight_reparameterized_inverse_map_factorization,
+        thm:mpdo_zero_weight_reparameterized_neighboring_operator,
+        thm:mpdo_sector_virtual_matrix_spanning, thm:mpdo_sector_support_triangle_closure,
+        thm:positive_rescaling_phase_unique, thm:mpdo_eta_coherent_positive_choice_recurrent}
     Setting the right tensor to zero in every zero-weight sector leaves the
     factorization unchanged because the left tensor already vanishes there,
     and removes every support edge incident to such a sector. Every remaining

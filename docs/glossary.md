@@ -2170,8 +2170,9 @@ products of gates and light cones are QICLean's (`QICLean/Circuit/Core`,
 `QuantumCircuit.Geometry.graph G`. TNLean keeps no copy of them.
 Measurement circuits, teleportation, GHZ-type states and the zero-register reflections are also
 QICLean's (`QICLean/Circuit/Model/Measurement.lean`, `QICLean/Circuit/Protocol/`); TNLean uses
-them on the ring. The blueprint chapter is
-`ch33_local_quantum_circuits.tex`; the preparation of matrix product states
+them on the ring. The blueprint chapter
+`ch33_local_quantum_circuits.tex` keeps the definitions used here and cites QICLean's
+blueprint for the results; the preparation of matrix product states
 in `MPS/Preparation/` uses it.
 
 ### Local circuits and two-site gates

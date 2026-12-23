@@ -707,7 +707,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     no local MPS-kernel condition is required.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:blocked_interaction_expansion,lem:positive-comparison-kernel-gap}
+    \uses{thm:blocked_interaction_expansion}
     For an original start $s$, choose
     $i=\min(\lfloor s/L\rfloor,N-K)$ and $j=s-iL$.
     The covering condition gives $0\leq j\leq KL-R$, and the pair
@@ -828,7 +828,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     \cite[Section~3, equations~(3.12)--(3.14)]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:blocked_interaction_comparison,thm:configuration_reindex_kernel_gap,lem:positive-comparison-kernel-gap}
+    \uses{thm:blocked_interaction_comparison, thm:configuration_reindex_kernel_gap}
     Carry the blocked estimate to original coordinates.
     The two positive order comparisons give coincident kernels and
     transfer the lower bound on the nonzero eigenvalues with the stated
@@ -1414,39 +1414,6 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     sum the resulting scalar inner products over both configurations.
 \end{proof}
 
-\begin{lemma}[Supported Gram inverses and range projections]
-    \label{thm:supported_gram_projector_cancellation}
-    \lean{ContinuousLinearMap.comp_supportedGramInverse_adjoint_eq_starProjection}
-    \lean{ContinuousLinearMap.starProjection_comp_sub_of_supportedGramFactorizations}
-    \leanok
-    Let $T:E\to\mathcal H$ be a continuous linear map from a finite-dimensional
-    Hilbert space to a complete Hilbert space. Suppose $Q=Q^*$, $TQ=T$, and
-    $(T^*T)H=Q$. Then $P_{\operatorname{ran}T}=THT^*$.
-
-    More generally, let $T:E\to\mathcal H$, $L:F\to\mathcal H$, and
-    $C:G\to\mathcal H$ have finite-dimensional domains and a common
-    factorization $C=TJ_1=LJ_2$. For $S\in\{T,L,C\}$, suppose
-    $Q_S=Q_S^*$, $SQ_S=S$, and $(S^*S)H_S=Q_S$. If also $H_T=H_T^*$, then
-    \begin{align}
-        P_{\operatorname{ran}T}P_{\operatorname{ran}L}-P_{\operatorname{ran}C}
-         & =TH_T\bigl[T^*L-(T^*T)J_1H_CJ_2^*(L^*L)\bigr]H_LL^*.
-        \label{eq:ph_supported_gram_residual}
-    \end{align}
-    This is the supported-boundary algebra for the interval projector
-    comparison in \cite[Lemma~6.1(ii)]{Nachtergaele1996Spectral}.
-\end{lemma}
-\begin{proof}\leanok
-    The vector $THT^*x$ lies in $\operatorname{ran}T$. Taking adjoints of
-    $TQ=T$ gives $QT^*=T^*$, so
-    $T^*(x-THT^*x)=T^*x-QT^*x=0$. Thus $THT^*$ is the orthogonal range
-    projection. For the three-map identity, self-adjointness of $H_T$ gives
-    $H_T(T^*T)=Q_T$. Consequently
-    $TH_T(T^*T)=T$ and $(L^*L)H_LL^*=L^*$.
-    Expanding the right-hand side of~(\ref{eq:ph_supported_gram_residual})
-    and using $TJ_1=C$ and $J_2^*L^*=C^*$ gives
-    $P_{\operatorname{ran}T}P_{\operatorname{ran}L}-CH_CC^*$.
-\end{proof}
-
 \begin{definition}[Opposite cyclic boundary degree]
     \label{def:cyclic_boundary_degree}
     \lean{MPSTensor.cyclicBoundarySpace,
@@ -1699,38 +1666,6 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     irreducibility of its Kraus family. The primitive Perron--Frobenius
     theorem gives an invariant matrix $\rho$; irreducibility makes it
     positive definite.
-\end{proof}
-
-\begin{lemma}[Norm control from supported projector cancellation]
-    \label{thm:supported_gram_projector_norm}
-    \lean{ContinuousLinearMap.norm_starProjection_comp_sub_le_of_supported_factorization,
-        ContinuousLinearMap.tendsto_norm_starProjection_comp_sub_zero_of_supported_factorizations}
-    \leanok
-    Let $T:E\to F$, $L:G\to F$, and $C:W\to F$ be bounded
-    maps, with finite-dimensional virtual spaces and a complete physical
-    Hilbert space. Suppose
-    \begin{align}
-        P_TP_L-P_C=T H_T R H_L L^*.
-        \notag
-    \end{align}
-    Then
-    \begin{align}
-        \|P_TP_L-P_C\|
-        \le \|T\|\|H_T\|\|H_L\|\|L\|\|R\|.
-        \notag
-    \end{align}
-    For a family along any filter, assume this factorization eventually
-    holds, the product $\|T\|\|H_T\|\|H_L\|\|L\|$ is eventually
-    bounded, and $\|R\|\to0$. Then $\|P_TP_L-P_C\|\to0$.
-    The spaces may vary with the index. This implication gives the
-    norm comparison in \cite[Lemma commutation (ii)]{Nachtergaele1996Spectral};
-    the factorization, inverse bounds, and residual decay are explicit
-    hypotheses here.
-\end{lemma}
-\begin{proof}\leanok
-    Apply submultiplicativity of the operator norm and $\|L^*\|=\|L\|$.
-    The eventual bound then gives a constant multiple of $\|R\|$;
-    squeeze the nonnegative projection norm between zero and this quantity.
 \end{proof}
 
 \begin{definition}[Correlated virtual tail and residual limiting metric]
@@ -2420,52 +2355,6 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     convergence along any filter with diverging middle length.
 \end{proof}
 
-\begin{lemma}[Finite sector projection estimate]
-    \label{thm:finite_sector_projection_estimate}
-    \lean{Submodule.norm_starProjection_comp_sub_le_sector_errors}
-    \leanok
-    Let $U,V,W$ and $S_i,T_i,C_i$ be subspaces of a finite-dimensional
-    real or complex Hilbert space, with $i$ ranging over a finite set $I$.
-    Write $P_Z$ for the orthogonal projection onto $Z$, and set
-    $e_U=\|P_U-\sum_iP_{S_i}\|$,
-    $e_V=\|P_V-\sum_iP_{T_i}\|$, and
-    $e_W=\|\sum_iP_{C_i}-P_W\|$. Then
-    \begin{align}
-        \|P_UP_V-P_W\|
-        \leq e_U+|I|e_V+
-        \sum_{i,j\in I}\|P_{S_i}P_{T_j}-\delta_{ij}P_{C_i}\|+e_W.
-    \end{align}
-    No orthogonality of the sector subspaces is required.
-    This finite-sum estimate assembles the projection comparisons in
-    \cite[Lemmas~commutation(ii) and disjoint]{Nachtergaele1996Spectral}.
-\end{lemma}
-\begin{proof}\leanok
-    Put $P=\sum_iP_{S_i}$, $Q=\sum_iP_{T_i}$, and $Z=\sum_iP_{C_i}$.
-    Expand
-    $P_UP_V-P_W=(P_U-P)P_V+P(P_V-Q)+(PQ-Z)+(Z-P_W)$.
-    Every orthogonal projection has norm at most one, so $\|P\|\leq|I|$.
-    Expand $PQ-Z$ as the stated double sum and apply the triangle inequality.
-\end{proof}
-
-\begin{lemma}[Vanishing sector defects give a vanishing joint projection defect]
-    \label{thm:sector_projection_defect_limit}
-    \lean{Submodule.tendsto_norm_starProjection_comp_sub_zero_of_sector_errors}
-    \leanok
-    Let the subspaces in the preceding theorem vary along an arbitrary
-    filter, allowing the finite-dimensional ambient Hilbert spaces to vary.
-    Suppose the three projection-sum errors tend to zero, and suppose
-    $\|P_{S_i}P_{T_i}-P_{C_i}\|\to0$ for each $i$, while
-    $\|P_{S_i}P_{T_j}\|\to0$ for each $i\ne j$.
-    Then $\|P_UP_V-P_W\|\to0$.
-    The finite index set is fixed and may be empty.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:finite_sector_projection_estimate}
-    The finite double sum of sector errors tends to zero.
-    Apply the finite sector projection estimate and squeeze the nonnegative
-    joint defect between zero and its vanishing upper bound.
-\end{proof}
-
 \begin{lemma}[Limiting residual mixed-Gram cancellation]
     \label{thm:residual_window_limiting_cancellation}
     \lean{MPSTensor.rectangularRightGramMetric_inverse_comp_correlatedTailMapES_adjoint,
@@ -2585,29 +2474,6 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     range projections and the joint range projection is at most the error
     of a single fiber. Hence adding the prefix spectator does not increase
     the operator-norm error.
-\end{proof}
-
-\begin{lemma}[Uniform upper bounds from all selections]
-    \label{thm:uniform_upper_bound_all_selections}
-    \lean{Filter.eventually_forall_le_of_tendsto_all_selections}
-    \leanok
-    Let $X$ be a nonempty set, let $\mathcal F$ be a filter on an index set
-    $I$, and let $e:I\times X\to\mathbb R$.
-    Suppose $e(i,x_i)\to0$ along $\mathcal F$ for every function
-    $i\mapsto x_i$ from $I$ to $X$. Then, for every $\varepsilon>0$,
-    eventually $e(i,x)\leq\varepsilon$ simultaneously for every $x\in X$.
-    No topology or countability assumption on $X$ is required, and $e$
-    need not be nonnegative. This elementary implication applies to the
-    uniform projection estimates in
-    \cite[Lemma~commutation(ii)]{Nachtergaele1996Spectral}.
-\end{lemma}
-\begin{proof}\leanok
-    This is~\cite[``Uniform upper bounds from all
-        selections'']{QICLean2026Blueprint}.
-    For each $i$, select a parameter violating the upper bound if one exists;
-    otherwise select any element of $X$.
-    Convergence along this selection gives $e(i,x_i)<\varepsilon$ eventually.
-    The choice of $x_i$ then implies $e(i,x)\leq\varepsilon$ for every $x$.
 \end{proof}
 
 \begin{lemma}[Orthogonal projections on finite Euclidean families]
@@ -2878,53 +2744,14 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     \uses{def:residual_window_mixed_gram_residual}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:residual_window_overlap_factors,thm:residual_supported_inverse_uniform_tail,thm:residual_window_gram_errors,thm:residual_window_virtual_norm,thm:three_operator_perturbation_limit}
+    \uses{thm:residual_window_overlap_factors, thm:residual_supported_inverse_uniform_tail,
+        thm:residual_window_gram_errors, thm:residual_window_virtual_norm}
     The centered limiting mixed Gram is bounded by the common-prefix Gram error
     and hence tends to zero. Replace successively the right-window Gram, the
     supported full-boundary inverse, and the left-window Gram by their limits.
     Their errors tend to zero, since $K+M\ge M$, and the remaining products have
     uniform bounds. Apply the three-operator perturbation estimate and then
     the triangle inequality.
-\end{proof}
-
-\begin{lemma}[Three-operator perturbation estimate]
-    \label{thm:three_operator_perturbation}
-    \lean{ContinuousLinearMap.norm_comp_three_sub_le}
-    \leanok
-    For bounded linear operators $A,a:G\to W$, $B,b:F\to G$, and
-    $C,c:E\to F$ between normed spaces,
-    \begin{align}
-        \|ABC-abc\|\le
-        \|A-a\|\|B\|\|C\|+
-        \|a\|\|B-b\|\|C\|+
-        \|a\|\|b\|\|C-c\|.
-    \end{align}
-    No finite-dimensional or completeness hypothesis is required.
-\end{lemma}
-\begin{proof}\leanok
-    This is~\cite[``Three-operator perturbation
-        estimate'']{QICLean2026Blueprint}.
-    Use $ABC-abc=(A-a)BC+a(B-b)C+ab(C-c)$, the triangle inequality,
-    and submultiplicativity of the operator norm.
-\end{proof}
-
-\begin{lemma}[Vanishing three-operator perturbations]
-    \label{thm:three_operator_perturbation_limit}
-    \lean{ContinuousLinearMap.tendsto_norm_comp_three_sub_zero_of_bounds}
-    \leanok
-    Let the normed spaces and operators in Lemma~\ref{thm:three_operator_perturbation}
-    vary along an arbitrary filter. Suppose the three individual differences
-    tend to zero in norm, and the products $\|B\|\|C\|$, $\|a\|\|C\|$,
-    and $\|a\|\|b\|$ have a common eventual upper bound.
-    Then $\|ABC-abc\|\to0$.
-
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:three_operator_perturbation}
-    This is~\cite[``Vanishing three-operator
-        perturbations'']{QICLean2026Blueprint}.
-    Bound the product difference by the common bound times the sum of the
-    three individual norm differences, and apply the squeeze theorem.
 \end{proof}
 
 \begin{definition}[Physical cover coordinates]
@@ -3040,24 +2867,6 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     full-window bijection followed by this arithmetic identification.
 \end{proof}
 
-\begin{lemma}[Isometric conjugation of a projection defect]
-    \label{thm:isometric_projection_defect_transport}
-    \lean{Submodule.norm_map_starProjection_comp_sub_eq}
-    \leanok
-    Let $U,V,W$ be closed subspaces of a Hilbert space and let $F$ be a
-    surjective linear isometry to another Hilbert space. Then
-    \begin{align}
-        \|P_{FU}P_{FV}-P_{FW}\|=\|P_W-P_VP_U\|.
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    This is~\cite[``Isometric conjugation of a projection
-        defect'']{QICLean2026Blueprint}.
-    Orthogonal projections are conjugated by $F$, and conjugation by a
-    surjective isometry preserves the operator norm. Taking the adjoint
-    reverses the order of the two projections and preserves the norm.
-\end{proof}
-
 \begin{lemma}[The joint left window in the original covering intervals]
     \label{thm:residual_window_left_joint_range_cover}
     \lean{MPSTensor.iSup_range_residualWindowLeftMapES_eq_reindex_cover_leftBoundaryMapES}
@@ -3105,7 +2914,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     \uses{def:residual_window_coordinates,def:residual_window_mixed_gram_residual}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:residual_full_window_gram,thm:supported_gram_projector_cancellation,thm:residual_window_grams}
+    \uses{thm:residual_full_window_gram, thm:residual_window_grams}
     The right Gram and its supported inverse act independently on prefix
     configurations. The left Gram and its inverse act independently on tail
     configurations. Both factorizations of the full boundary map have the exact
@@ -3130,7 +2939,8 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:residual_window_supported_projector_cancellation,thm:residual_window_mixed_gram_decay,thm:residual_supported_inverse_uniform_tail,thm:supported_gram_projector_norm}
+    \uses{thm:residual_window_supported_projector_cancellation,
+        thm:residual_window_mixed_gram_decay, thm:residual_supported_inverse_uniform_tail}
     The primitive supported-inverse estimates give the inverse identities
     and uniform bounds at lengths $M$ and $K+M$. The ordinary primitive Gram
     inverse is uniformly bounded at length $K+M$. The window maps are uniformly
@@ -3157,7 +2967,9 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:residual_window_primitive_projection_decay,thm:residual_window_cross_sector_decay,thm:residual_window_left_sector_sum,thm:residual_window_right_sector_sum,thm:residual_window_full_sector_sum,thm:sector_projection_defect_limit}
+    \uses{thm:residual_window_primitive_projection_decay, thm:residual_window_cross_sector_decay,
+        thm:residual_window_left_sector_sum, thm:residual_window_right_sector_sum,
+        thm:residual_window_full_sector_sum}
     Replace each joint projection by the sum of its sector projections.
     The three replacement errors vanish. The paired sector defects vanish
     by the supported same-sector cancellation, and the different-sector
@@ -3832,7 +3644,10 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     \cite[Lemma~6]{DeLasCuevas2017Irreducible}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:cyclic_primitive_sector_resolution,thm:blocked_residual_ground_space_resolution,thm:residual_supported_inverse_uniform_tail,thm:residual_sector_overlap_decay,thm:subspace_overlap_lower_gram,thm:sector_bounded_preimages,def:residual_boundary_embedding,thm:inverse_cyclic_word_gram,thm:supported_gram_projector_cancellation}
+    \uses{thm:cyclic_primitive_sector_resolution, thm:blocked_residual_ground_space_resolution,
+        thm:residual_supported_inverse_uniform_tail, thm:residual_sector_overlap_decay,
+        thm:subspace_overlap_lower_gram, thm:sector_bounded_preimages,
+        def:residual_boundary_embedding, thm:inverse_cyclic_word_gram}
     Write $n=Nm+r$ using the tensor's period $m$. Its primitive cyclic
     sectors give residual maps $S_j$ and supported inverses $H_j$ with
     $S_jH_jS_j^*=P_{\operatorname{ran}S_j}$ and uniformly bounded
@@ -3930,7 +3745,8 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     \cite[Section~6]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:open_residue_cover_gap_criterion,thm:uniform_upper_bound_all_selections,thm:finite_open_residue_gaps,lem:positive-kernel-projection-comparison}
+    \uses{thm:open_residue_cover_gap_criterion, thm:finite_open_residue_gaps,
+        lem:positive-kernel-projection-comparison}
     Convergence along every selection gives one overlap length at which
     every exterior choice has projection defect at most $1/2$.
     Increase that overlap length to lie beyond the aligned-gap threshold
@@ -4212,7 +4028,8 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     and tail-Gram hypotheses are given explicitly.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:residual_window_joint_projection_decay,thm:residual_window_right_joint_range,thm:residual_window_left_joint_range_cover,thm:residual_window_full_joint_range_cover,thm:isometric_projection_defect_transport}
+    \uses{thm:residual_window_joint_projection_decay, thm:residual_window_right_joint_range,
+        thm:residual_window_left_joint_range_cover, thm:residual_window_full_joint_range_cover}
     The three joint sector spaces equal the corresponding original
     interval spaces under one configuration isometry. Their joint
     projection defect converges to zero by primitive-sector decay and

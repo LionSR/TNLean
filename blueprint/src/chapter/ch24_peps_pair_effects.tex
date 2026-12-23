@@ -89,72 +89,6 @@ Hilbert space (typically $\mathcal W=\mathcal U\otimes\mathcal V$) and $m\ge1$.
     This is~\cite[``Cyclic insertion map'']{QICLean2026Blueprint}.
 \end{definition}
 
-\begin{lemma}[Insertions as register permutations]
-    \label{thm:peps_insertion_permutation}
-    \lean{CyclicInsertion.insertAt_perm}
-    \lean{CyclicInsertion.cyclicInsertion_eq_sum_addRight}
-    \lean{CyclicInsertion.registerPerm_pair_index}
-    \leanok
-    \uses{def:peps_cyclic_insertion}
-    For any permutation $\sigma$ of $\{0,\dots,m-1\}$ with induced factor
-    permutation $U_\sigma$ on $\mathcal W^{\otimes m}$, $I_{\sigma(k)}=U_\sigma I_k$,
-    so $T_m=m^{-1}\sum_{k=0}^{m-1}U_{(+k)}I_0$. On
-    $\mathcal W=\mathcal U\otimes\mathcal V$, $U_\sigma$ permutes the
-    $\mathcal U$ and $\mathcal V$ coordinates by $\sigma$.
-\end{lemma}
-
-\begin{proof}\leanok
-    This is~\cite[``Insertions as permutations of the
-        factors'']{QICLean2026Blueprint}.
-    Verify $I_{\sigma(k)}=U_\sigma I_k$ and the pair-coordinate action of
-    $U_\sigma$ on product basis vectors.
-\end{proof}
-
-\begin{lemma}[Contractivity and the fixed vector]
-    \label{thm:peps_cyclic_insertion_basic}
-    \lean{CyclicInsertion.norm_cyclicInsertion_le_one}
-    \lean{CyclicInsertion.cyclicInsertion_self}
-    \leanok
-    \uses{def:peps_cyclic_insertion}
-    The map $T_m$ satisfies $\|T_m\|\le 1$ and $T_m\eta=\eta^{\otimes m}$.
-\end{lemma}
-
-\begin{proof}\leanok
-    This is~\cite[``Contractivity and the fixed vector'']{QICLean2026Blueprint}.
-    Since $\|\eta\|=1$, each $I_k$ is an isometry with $I_k\eta=\eta^{\otimes m}$,
-    so (\ref{eq:peps_cyclic_insertion}) gives $\|T_m\|\le m^{-1}\sum_{k=0}^{m-1}\|I_k\|=1$
-    and $T_m\eta=\eta^{\otimes m}$.
-\end{proof}
-
-\begin{lemma}[One-effect estimate]
-    \label{thm:peps_one_effect_estimate}
-    \lean{CyclicInsertion.norm_cyclicInsertion_of_inner_eq_zero}
-    \lean{CyclicInsertion.norm_cyclicInsertion_sub_ideal_le}
-    \lean{CyclicInsertion.norm_cyclicInsertion_sub_ideal_eq}
-    \lean{CyclicInsertion.cyclicInsertion_sub_ideal_eq_zero}
-    \lean{CyclicInsertion.norm_rTensor_cyclicInsertion_sub_ideal_le}
-    \leanok
-    \uses{def:peps_cyclic_insertion}
-    For every $v\perp\eta$, $\|T_mv\|=\|v\|/\sqrt m$. Hence
-    $\|T_m-P_m\|\le m^{-1/2}$ (with equality if $\{\eta\}^\perp\neq\{0\}$ and
-    $T_m=P_m$ if $\{\eta\}^\perp=\{0\}$), and
-    $\|(T_m-P_m)\otimes\mathbf 1_{\mathcal S}\|\le m^{-1/2}$ for any spectator
-    space $\mathcal S$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:peps_cyclic_insertion_basic}
-    This is~\cite[``One-effect estimate'']{QICLean2026Blueprint}.
-    For $v\perp\eta$ and $j\neq k$, $\langle I_jv,I_kv\rangle=|\langle v,\eta\rangle|^2\|\eta\|^{2(m-2)}=0$
-    and $\|I_kv\|=\|v\|$, so $\|\sum_{k=0}^{m-1}I_kv\|^2=m\|v\|^2$ and
-    $\|T_mv\|=\|v\|/\sqrt m$. For any $v\in\mathcal W$, set
-    $v_\perp=v-\langle\eta,v\rangle\eta\perp\eta$; by
-    Lemma~\ref{thm:peps_cyclic_insertion_basic},
-    $\|(T_m-P_m)v\|=\|T_mv_\perp\|=\|v_\perp\|/\sqrt m\le\|v\|/\sqrt m$, with
-    equality on any nonzero $v\in\{\eta\}^\perp$. Tensoring with
-    $\mathbf 1_{\mathcal S}$ preserves the norm bound.
-\end{proof}
-
 \begin{definition}[Monomials with recorded pair effects]
     \label{def:peps_effect_chain}
     \lean{Matrix.effectMatrix}
@@ -214,7 +148,6 @@ Hilbert space (typically $\mathcal W=\mathcal U\otimes\mathcal V$) and $m\ge1$.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:peps_cyclic_insertion_basic,thm:peps_one_effect_estimate}
     By induction on $n$, write $M=M'\circ E_1\circ F_0$ and
     $I_{M'}=M'\otimes|\bigotimes_{i\ge2}\eta_i^{\otimes m}\rangle$. Up to stack
     rearrangement,
@@ -223,8 +156,8 @@ Hilbert space (typically $\mathcal W=\mathcal U\otimes\mathcal V$) and $m\ge1$.
         =\bigl(\mathbf 1\otimes(\widetilde{M'}_m-I_{M'})\bigr)\circ(T_m\otimes\mathbf 1)\circ F_0
         +(\mathbf 1\otimes I_{M'})\circ\bigl((T_m-P_m)\otimes\mathbf 1\bigr)\circ F_0.\notag
     \end{align}
-    By Lemmas~\ref{thm:peps_cyclic_insertion_basic}
-    and~\ref{thm:peps_one_effect_estimate} and the induction hypothesis, the
+    By Lemmas~\cite[``Contractivity and the fixed vector'']{QICLean2026Blueprint}
+    and~\cite[``One-effect estimate'']{QICLean2026Blueprint} and the induction hypothesis, the
     two terms have norms at most $(n-1)/\sqrt m$ and $1/\sqrt m$.
 \end{proof}
 
@@ -286,23 +219,6 @@ Hilbert space (typically $\mathcal W=\mathcal U\otimes\mathcal V$) and $m\ge1$.
     Lemma~\ref{thm:peps_replaced_monomial_expansion} expands each
     $c_\xi\widetilde M_{\xi,m}$ into $m^{n_\xi}\le m^r$ contractions with
     coefficients $c_\xi m^{-n_\xi}$ summing in modulus to $|c_\xi|$.
-\end{proof}
-
-\begin{lemma}[Combining pair sources]
-    \label{thm:peps_pair_combine}
-    \lean{EuclideanSpace.pairCombine}
-    \lean{EuclideanSpace.norm_pairCombine}
-    \leanok
-    For $\eta\in\mathcal U\otimes\mathcal V$ and
-    $\eta'\in\mathcal U'\otimes\mathcal V'$, the regrouped pair vector
-    $\eta\otimes\eta'\in(\mathcal U\otimes\mathcal U')\otimes(\mathcal V\otimes\mathcal V')$
-    satisfies $\|\eta\otimes\eta'\|=\|\eta\|\,\|\eta'\|$.
-\end{lemma}
-
-\begin{proof}\leanok
-    This is~\cite[``Combining pair vectors'']{QICLean2026Blueprint}.
-    Regrouping the product coordinates factors
-    $\|\eta\otimes\eta'\|^2=\|\eta\|^2\|\eta'\|^2$.
 \end{proof}
 
 \begin{definition}[Registers of parties and source-only compositions]
@@ -414,13 +330,13 @@ Hilbert space (typically $\mathcal W=\mathcal U\otimes\mathcal V$) and $m\ge1$.
     \lean{QuantumCircuit.Party.Word.isAllowed_combineSources}
     \lean{QuantumCircuit.Party.Word.combineSources}
     \leanok
-    \uses{def:peps_party_layout,thm:peps_pair_combine}
+    \uses{def:peps_party_layout}
     For pair vectors $\eta\in\mathcal U\otimes\mathcal V$ and
     $\eta'\in\mathcal U'\otimes\mathcal V'$ on $p\ne q$, preparing $\eta'$ and
     $\eta$ and merging the local registers into $\mathcal U\otimes\mathcal U'$
     at $p$ and $\mathcal V\otimes\mathcal V'$ at $q$ equals the preparation of
     $\eta\otimes\eta'$ with $\|\eta\otimes\eta'\|=\|\eta\|\,\|\eta'\|$
-    (Lemma~\ref{thm:peps_pair_combine}).
+    (Lemma~\cite[``Combining pair vectors'']{QICLean2026Blueprint}).
 \end{lemma}
 
 \begin{proof}\leanok

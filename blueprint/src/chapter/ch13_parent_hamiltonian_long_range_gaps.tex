@@ -781,29 +781,6 @@ tensors.
     leaves the quadratic form of $H$ unchanged.
 \end{proof}
 
-\begin{lemma}[Kernels and gaps under positive comparison]
-    \label{lem:positive-comparison-kernel-gap}
-    \lean{LinearMap.IsPositive.ker_le_of_le, LinearMap.IsPositive.ker_eq_of_smul_le_of_le_smul, LinearMap.IsPositive.forall_hasEigenvalue_of_smul_le_of_le_smul}
-    \leanok
-    If $0\leq P\leq Q$, then $\ker Q\subseteq\ker P$.
-    Consequently, if $P,Q$ are positive operators and $a,b,c>0$ satisfy
-    \begin{align}
-        aP\leq bQ\leq cP,
-        \notag
-    \end{align}
-    their kernels agree. In finite dimension, if every eigenvalue of $P$
-    other than $0$ is at least $\gamma>0$, then every eigenvalue of $Q$
-    other than $0$ is at least $a\gamma/b$.
-\end{lemma}
-\begin{proof}\leanok
-    A positive quadratic form vanishes only on the kernel of its operator.
-    Evaluating the order bounds on kernel vectors proves the inclusions.
-    On the common kernel complement, the eigenvalue bound for $P$ gives
-    $P\geq\gamma I$. Hence $bQ\geq a\gamma I$ there, so every
-    eigenvalue of $Q$ with an eigenvector in the kernel complement is at
-    least $a\gamma/b$; every other eigenvalue is $0$.
-\end{proof}
-
 \begin{lemma}[Nonzero eigenvalues of the transfer remainder]
     \label{thm:fnw-transfer-eigenvalue-from-remainder}
     \lean{Kraus.HasComplementaryFixedPointGap.fnwTransfer_hasEigenvalue_of_remainder}
@@ -1591,7 +1568,8 @@ tensors.
     $x_0$ (and the same assertion holds for one fixed $N\geq R$).
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:block_ground_space_continuity,thm:block_word_span_propagation,thm:ph_tp_block_open_ground_space,thm:kernel_gap_perturbation}
+    \uses{thm:block_ground_space_continuity, thm:block_word_span_propagation,
+        thm:ph_tp_block_open_ground_space}
     The ground projections at $R$ and $N$ are continuous. The open
     Hamiltonian is a finite sum of translates of $I-P_{G_R}$, hence
     continuous, and its kernel is $G_N$, so the projection onto its kernel
@@ -1786,7 +1764,7 @@ tensors.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:positive-parent-interaction-periodic-comparison,lem:positive-comparison-kernel-gap}
+    \uses{thm:positive-parent-interaction-periodic-comparison}
     Following the projector reduction of \cite[Section~IV.C]{Cirac2021Matrix},
     finite-dimensional positivity gives constants $\kappa,C>0$ such that
     $\kappa h_R\leq h\leq C h_R$, where $h_R=I-P_{G_R(A)}$ is the canonical
@@ -1860,39 +1838,6 @@ shorter interaction range.
     Thus the extended operator dominates $\kappa$ times its excitation
     projection. On the kernel complement, the quadratic-form bound and
     Cauchy--Schwarz give the asserted norm bound.
-\end{proof}
-
-\begin{lemma}[Sharp gap comparison from two ground spaces]
-    \label{thm:sharp_two_ground_projection_gap}
-    \lean{FrustrationFree.forall_hasEigenvalue_of_two_ground_projection_bounds}
-    \leanok
-    Let $H$ be a linear operator on a finite-dimensional complex Hilbert
-    space, let $W=\ker H$, and suppose $W\subseteq U\cap V$. Write
-    $P_W,P_U,P_V$ for the orthogonal projections onto these subspaces.
-    Suppose $\kappa\geq0$, $c<1$,
-    $\|P_W-P_UP_V\|\leq c$, and
-    $\kappa((I-P_U)+(I-P_V))\leq H$ in the order of self-adjoint
-    operators. Then every nonzero eigenvalue of $H$ is at least
-    $\kappa(1-c)$. This is a two-subspace consequence of the
-    ground-projection estimate
-    in \cite[Section~6, the three-interval commutation lemma,
-        part~(ii)]{Nachtergaele1996Spectral}.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:friedrichs_ground_space_excitation_anticommutator,lem:quadratic_form_to_norm_bound,lem:positive_gap_transfer_loewner}
-    If $z\in U\cap V$ and $z\perp W$, the projection defect gives
-    $\|z\|\leq c\|z\|$, hence $z=0$. Subtracting $P_Wv$ from an
-    arbitrary $v\in U\cap V$ proves $W=U\cap V$.
-    Put $L=(I-P_U)+(I-P_V)$. The projection defect bounds the
-    Friedrichs overlap by $c$. The complementary-projection
-    anticommutator inequality gives $L^2\geq(1-c)L$, and
-    $\ker L=U\cap V=W$. The finite-dimensional spectral theorem gives
-    $(1-c)\|v\|^2\leq\langle Lv,v\rangle$ for $v\perp W$.
-    Applying $\kappa L\leq H$ yields
-    $\kappa(1-c)\|v\|^2\leq\langle Hv,v\rangle$ for $v\perp W$.
-    Since $\kappa\geq0$ and $L\geq0$, $H$ is positive, so an eigenvector
-    $v$ for an eigenvalue $\mu\neq0$ lies in $W^\perp$ and gives
-    $\kappa(1-c)\|v\|^2\leq\mu\|v\|^2$.
 \end{proof}
 
 \begin{lemma}[Combining gaps on two open intervals]
@@ -2344,85 +2289,6 @@ shorter interaction range.
     adjoints between matrix algebras, so it is contractive.
 \end{proof}
 
-\begin{lemma}[Ground-space subtraction in the commutator gap estimate]
-    \label{thm:ground_projection_commutator_gap}
-    \lean{FrustrationFree.energy_gap_sub_ground_projection,
-        FrustrationFree.commutator_ground_expectation,
-        FrustrationFree.commutator_ground_gap,
-        FrustrationFree.commutator_ground_gap_of_ker_eq_span}
-    \leanok
-    Let $H\geq0$ act on a finite-dimensional complex Hilbert space,
-    let $K=\ker H$, and suppose $\gamma\geq0$ and that every eigenvalue
-    of $H$ other than $0$ is at least $\gamma$.
-    Then $\langle Hv,v\rangle\geq
-        \gamma(\|v\|^2-\|P_Kv\|^2)$ for every $v$.
-    For every $\psi\in K$ and linear operator $X$,
-    \begin{align}
-        \langle\psi,X^*[H,X]\psi\rangle
-         & =\langle HX\psi,X\psi\rangle
-        \geq\gamma\bigl(\|X\psi\|^2-\|P_KX\psi\|^2\bigr).
-        \label{eq:ph_ground_commutator}
-    \end{align}
-    If $K=\C\psi$ and $\|\psi\|=1$, the subtracted term is
-    $|\langle\psi,X\psi\rangle|^2$.
-    This is the finite-volume estimate for the limiting argument in
-    \cite[Section~6]{Nachtergaele1996Spectral}; the full ground-space
-    projection is retained as described in
-    \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{lem:positive-kernel-projection-comparison}
-    The gap gives $H\geq\gamma P_{K^\perp}$. Pythagoras yields
-    $\|P_{K^\perp}v\|^2=\|v\|^2-\|P_Kv\|^2$.
-    Since $H\psi=0$, the adjoint identity gives
-    $\langle\psi,X^*[H,X]\psi\rangle=\langle HX\psi,X\psi\rangle$.
-    Apply the first estimate to $v=X\psi$.
-    For a one-dimensional ground space, its projection is
-    $P_Kv=\langle\psi,v\rangle\psi$.
-\end{proof}
-
-\begin{lemma}[Limiting gap from decay of the ground projection]
-    \label{thm:commutator_gap_projection_limit}
-    \lean{FrustrationFree.commutator_gap_of_tendsto_ground_projection_zero}
-    \leanok
-    Let $H_n,X_n$ act on finite-dimensional complex Hilbert spaces which
-    may depend on $n$. Suppose that, for all sufficiently large $n$,
-    $H_n\geq0$, $\psi_n\in\ker H_n$, and every eigenvalue of $H_n$
-    other than $0$ is at least the same constant $\gamma\geq0$.
-    Let $a,e\in\R$. If $\|X_n\psi_n\|^2\to a$,
-    $\|P_{\ker H_n}X_n\psi_n\|^2\to0$, and
-    $\langle\psi_n,X_n^*[H_n,X_n]\psi_n\rangle\to e$, then
-    $\gamma a\leq e$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:ground_projection_commutator_gap}
-    For all sufficiently large $n$, (\ref{eq:ph_ground_commutator})
-    gives the required inequality before taking limits.
-    Its left side tends to $\gamma(a-0)=\gamma a$ and its right side
-    tends to $e$. The order relation on $\R$ is closed.
-\end{proof}
-
-\begin{corollary}[Limiting gap for one-dimensional finite-volume ground spaces]
-    \label{cor:commutator_gap_rank_one_limit}
-    \lean{FrustrationFree.commutator_gap_of_tendsto_mean_zero_of_ker_eq_span}
-    \leanok
-    Let $H_n,X_n$ act on finite-dimensional complex Hilbert spaces which
-    may depend on $n$. Suppose that, for all sufficiently large $n$,
-    $H_n\geq0$, $\|\psi_n\|=1$, $\ker H_n=\C\psi_n$, and every
-    eigenvalue of $H_n$ other than $0$ is at least the same constant
-    $\gamma\geq0$. If $\|X_n\psi_n\|^2\to a$,
-    $\langle\psi_n,X_n\psi_n\rangle\to0$, and
-    $\langle\psi_n,X_n^*[H_n,X_n]\psi_n\rangle\to e$, then
-    $\gamma a\leq e$.
-    Finite-volume uniqueness is a hypothesis of this corollary.
-\end{corollary}
-\begin{proof}\leanok
-    \uses{thm:ground_projection_commutator_gap}
-    The rank-one projection formula makes the subtracted term the squared
-    absolute value of the mean. This tends to zero, so the finite-volume
-    estimate passes to the limit.
-\end{proof}
-
 \begin{lemma}[Sparse grouped open-chain energy bound]
     \label{thm:sparse_grouped_open_energy_gap}
     \lean{MPSTensor.sum_range_hamiltonian_restrict_parentChainInteraction_grouped,
@@ -2477,7 +2343,8 @@ shorter interaction range.
     $(1-\sqrt2\epsilon)^2(1-\epsilon)$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:sparse_grouped_open_energy_gap,thm:sharp_two_ground_projection_gap,thm:ph_terminal_interval_kernel,thm:ph_prefix_kernel_free_right_sites}
+    \uses{thm:sparse_grouped_open_energy_gap, thm:ph_terminal_interval_kernel,
+        thm:ph_prefix_kernel_free_right_sites}
     Let $U$ be the prefix ground space at length $pM$, and let $V$ be
     the terminal ground space on $2p$ sites. Their overlap contains
     $2p-q\geq p$ sites. Put $\kappa=(1-\sqrt2\epsilon)^2\leq1$.

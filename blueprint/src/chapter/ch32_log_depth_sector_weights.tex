@@ -31,38 +31,6 @@ a definition of phase or exclude conversion of compatible coherent seeds.
     basis vectors, disjoint expectations factor.
 \end{proof}
 
-\begin{lemma}[Stability of connected correlations]
-    \label{thm:ldp_covariance_stability}
-    \lean{Matrix.star_dotProduct_mulVec_eq_inner,
-        Matrix.norm_star_dotProduct_mulVec_le_one,
-        Matrix.norm_star_dotProduct_mulVec_sub_le,
-        Matrix.star_smul_dotProduct_mulVec_smul,
-        Matrix.norm_covariance_sub_le}
-    \leanok
-    For unit vectors $\psi,\phi$ and unitary observables $A,B$, let
-    $\operatorname{Cov}_\psi(A,B)=
-        \langle\psi|AB|\psi\rangle-
-        \langle\psi|A|\psi\rangle\langle\psi|B|\psi\rangle$.
-    Then $|\langle\psi|A|\psi\rangle|\le1$, and
-    \begin{align}
-        |\langle\psi|A|\psi\rangle-
-        \langle\phi|A|\phi\rangle| & \le2\|\psi-\phi\|, \\
-        |\operatorname{Cov}_\psi(A,B)-\operatorname{Cov}_\phi(A,B)|
-                                   & \le6\|\psi-\phi\|.
-    \end{align}
-    Both expectations and covariances are unchanged by a unit scalar
-    multiplying the state.
-\end{lemma}
-\begin{proof}
-    \leanok
-    Expanding the expectation difference as
-    $\langle\psi-\phi|A\psi\rangle+
-        \langle\phi|A(\psi-\phi)\rangle$ and applying Cauchy--Schwarz
-    gives the first bound. Splitting the difference of the two products
-    of expectations into two terms then bounds the covariance difference
-    by three expectation differences, each at most $2\|\psi-\phi\|$.
-\end{proof}
-
 \begin{lemma}[Separated correlations in a weighted GHZ vector]
     \label{thm:ldp_weighted_ghz_covariance}
     \lean{QuantumCircuit.ghzState_eq_sum,
@@ -93,7 +61,7 @@ a definition of phase or exclude conversion of compatible coherent seeds.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:ldp_offsupport_matrix_elements,thm:ldp_covariance_stability}
+    \uses{thm:ldp_offsupport_matrix_elements}
     The unobserved site kills both cross terms. Within each product branch,
     $\langle XY\rangle_s=x_sy_s$; subtracting the product of the two weighted
     expectations and using $|a|^2+|b|^2=1$ gives the covariance formula, while
@@ -192,7 +160,7 @@ a definition of phase or exclude conversion of compatible coherent seeds.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:ldp_weighted_ghz_covariance,thm:ldp_covariance_stability,lem:ldp_error_triangle}
+    \uses{thm:ldp_weighted_ghz_covariance, lem:ldp_error_triangle}
     For the sites $i=0$, $j=2T+2$ and $k=T+1$, the radius-$T$ backward
     cones of $i,j$ are disjoint, and neither contains $k$, including around
     the periodic boundary. The Pauli observables $Z_i,Z_j$ therefore have

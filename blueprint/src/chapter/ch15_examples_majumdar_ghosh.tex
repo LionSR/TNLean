@@ -880,7 +880,6 @@ open chains and even periodic rings are then obtained by two-interval covers.
 
 \begin{proof}
     \leanok
-    \uses{thm:sharp_two_ground_projection_gap}
     For (1), given $\ket{x}\in\mathcal H$, set $\ket{e}=P_U\ket{x}\in U$ and
     write $\ket{e}=\ket{u}+\ket{w}$ with $\ket{u}\in W$ and $\ket{w}\in S_0$.
     Since $W\le V$, the vector $\ket{v}:=P_W\ket{x}-\ket{u}\in W$ is orthogonal
@@ -900,7 +899,7 @@ open chains and even periodic rings are then obtained by two-interval covers.
     $\kappa(I-P_{\ker H_i})\le H_i\le H$ and $\ker H\subseteq\ker H_i$ for
     $i=1,2$. Averaging the two operator inequalities gives
     $\tfrac{\kappa}{2}\bigl((I-P_{\ker H_1})+(I-P_{\ker H_2})\bigr)\le H$.
-    Applying Lemma~\ref{thm:sharp_two_ground_projection_gap} with gap
+    Applying Theorem~\cite[``A sharp gap from two ground spaces'']{QICLean2026Blueprint} with gap
     parameter $\tfrac{\kappa}{2}$ and the assumed projection-defect bound
     $\lVert P_{\ker H}-P_{\ker H_1}P_{\ker H_2}\rVert\le c<1$ yields that
     every nonzero eigenvalue of $H$ is at least $\tfrac{\kappa}{2}(1-c)$.

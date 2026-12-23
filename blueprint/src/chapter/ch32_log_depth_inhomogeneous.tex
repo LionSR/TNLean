@@ -408,7 +408,8 @@ genuinely required.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{thm:ldp_unitary_implementing_isometry,thm:ldp_sequential_factorization_on,thm:ldp_block_sum_unitary,thm:qc_bounded_unitary_two_site_gates}
+    \uses{thm:ldp_unitary_implementing_isometry, thm:ldp_sequential_factorization_on,
+        thm:ldp_block_sum_unitary}
     For $d\le1$ there is at most one configuration, and a product vector
     carries any amplitude on it. For $D=0$ there is no unit pair. Otherwise
     $d\ge2$, so $D\le d^D$, and each bond index is encoded in $D$ sites. The
@@ -451,7 +452,7 @@ genuinely required.
         MPSPreparation.extend_inputCfg,
         MPSPreparation.exists_blockUnitary_of_equiv_mul}
     \leanok
-    \uses{thm:ldp_block_sum_unitary,thm:qc_bounded_unitary_two_site_gates,thm:ldp_unitary_implementing_isometry}
+    \uses{thm:ldp_block_sum_unitary, thm:ldp_unitary_implementing_isometry}
     Let $D\ge1$, encode the bond indices injectively in $r_1\ge1$ sites, let $\pi$
     enumerate the bond pairs, and let $Q_1,\dots,Q_q$ be an isometric chain
     with $b_0=1$, as in Lemma~\ref{thm:ldp_block_sum_unitary}. There is $C$,
@@ -471,7 +472,7 @@ genuinely required.
     Lemma~\ref{thm:ldp_block_sum_unitary}, after the SWAP gates have brought
     the two inputs onto the last $2r_1$ sites, this unitary for $G$ acts on
     those sites as a product of a bounded number of gates by
-    Theorem~\ref{thm:qc_bounded_unitary_two_site_gates}, followed by the
+    Theorem~\cite[``Universality relative to the cost of two-site unitaries'']{QICLean2026Blueprint}, followed by the
     staircase; $Z(\sigma,y)$ is the amplitude of the staircase on the encoded
     input $y$.
 \end{proof}
@@ -754,7 +755,8 @@ genuinely required.
     \lean{MPSPreparation.exists_blockUnitary_of_equiv_mul_of_two_mul,
         MPSPreparation.exists_blockUnitary_isometricExtension_of_two_mul}
     \leanok
-    \uses{lem:ldp_slide_left_register,lem:ldp_projector_basis,lem:ldp_block_unitary_gate,thm:ldp_sequential_factorization_partial,lem:seqanc_staircase,thm:qc_bounded_unitary_two_site_gates}
+    \uses{lem:ldp_slide_left_register, lem:ldp_projector_basis, lem:ldp_block_unitary_gate,
+        thm:ldp_sequential_factorization_partial, lem:seqanc_staircase}
     Let $d\ge1$, $D\ge1$, and $r_1\ge1$, and encode the $D$ bond indices
     injectively in $r_1$ sites.
     \begin{enumerate}
@@ -784,7 +786,7 @@ genuinely required.
     to $\ket{0\cdots0,l,r}$ for every $q\ge 2r_1$ in $r_1(q-2r_1)\le r_1 q$
     adjacent SWAP gates. Applying the encoded unitary for $G$ on the last
     $2r_1$ sites (at most $K_g$ gates by
-    Theorem~\ref{thm:qc_bounded_unitary_two_site_gates}) and then the staircase
+    Theorem~\cite[``Universality relative to the cost of two-site unitaries'']{QICLean2026Blueprint}) and then the staircase
     of Lemma~\ref{lem:seqanc_staircase} (at most $K_0+(q-2r_1)K_1$ gates) gives
     total gate count
     \begin{align}
@@ -1071,11 +1073,12 @@ genuinely required.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{lem:ldp_skewed_ghz_pair_approx,thm:ldp_sector_weight_obstruction,lem:qc_light_cone_correlations,thm:ldp_weighted_ghz_covariance,thm:ldp_covariance_stability,lem:ldp_error_triangle}
+    \uses{lem:ldp_skewed_ghz_pair_approx, thm:ldp_sector_weight_obstruction,
+        thm:ldp_weighted_ghz_covariance, lem:ldp_error_triangle}
     Since $N>4T+4$, Lemma~\ref{thm:ldp_sector_weight_obstruction} supplies
     sites $i,j$ on the ring at cycle-graph distance greater than $2T$. Let
     $Z_i,Z_j$ be the single-site Pauli-$Z$ observables on those sites. By
-    Lemma~\ref{lem:qc_light_cone_correlations}, their connected correlation
+    Theorem~\cite[``No connected correlations beyond the light cone'']{QICLean2026Blueprint}, their connected correlation
     vanishes in $\ket\psi$. In the unit state~(\ref{eq:ldp_skewed_ghz_state})
     of Lemma~\ref{lem:ldp_skewed_ghz_pair_approx},
     Lemma~\ref{thm:ldp_weighted_ghz_covariance} gives
@@ -1086,7 +1089,7 @@ genuinely required.
     Choosing a unit scalar $u$ with
     $\eta^2=\lVert\psi-u\phi_N(s)\rVert^2=2(1-\lvert\braket{\psi}{\phi_N(s)}\rvert)$
     by Lemma~\ref{lem:ldp_error_triangle}, correlation stability
-    (Lemma~\ref{thm:ldp_covariance_stability}) yields
+    (Lemma~\cite[``Stability of connected correlations'']{QICLean2026Blueprint}) yields
     $4(1-s^2)s^2\le6\eta$. Squaring and dividing by $2$
     gives~(\ref{eq:ldp_skewed_ghz_infidelity}), and the depth lower bound
     follows by contraposition.

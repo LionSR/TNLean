@@ -297,50 +297,6 @@ volume~\cite[``Positive map'' and ``Quantum channel'']{QICLean2026Blueprint}.
     each summand.
 \end{proof}
 
-\begin{lemma}[Left-canonical transfer maps preserve trace]
-    \label{lem:trace_transfer_map_left_canonical}
-    \lean{Kraus.isTracePreservingMap_mapLM_of_isTP}
-    \leanok
-    \uses{def:transfer_map,def:left_canonical_tensor}
-    If $A$ is left canonical, then, for every bond matrix $X$,
-    \begin{align}
-        \tr(\E_A(X)) & =\tr(X).
-        \notag
-    \end{align}
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{lem:trace_mul_transfer_map_adjoint}
-    Cyclicity of trace gives
-    \begin{align}
-        \tr(\E_A(X))
-         & =\tr\!\left(\left(\sum_i(A^i)^\dagger A^i\right)X\right)
-        =\tr(X),
-        \notag
-    \end{align}
-    since left canonicity makes the sum in parentheses equal to the identity.
-\end{proof}
-
-\begin{theorem}[Transfer map is a channel]\label{thm:transfer_channel}
-    \lean{Kraus.isChannel_mapLM}
-    \leanok
-    \uses{def:transfer_map}
-    If $\sum_i(A^i)^\dagger A^i=\Id$, then the transfer map
-    $\E_A(X)=\sum_i A^iX(A^i)^\dagger$ is a quantum channel (CPTP).
-\end{theorem}
-
-\begin{proof}\leanok\uses{thm:transfer_cp}
-    Complete positivity is Lemma~\ref{thm:transfer_cp}. Trace preservation
-    follows by cyclicity and the normalization hypothesis:
-    \begin{align}
-        \tr(\E_A(X))
-         & =\sum_i\tr(A^iX(A^i)^\dagger)
-        =\tr\!\left(\left(\sum_i(A^i)^\dagger A^i\right)X\right)
-        =\tr(X).
-        \notag
-    \end{align}
-\end{proof}
-
 \begin{lemma}[Preservation of positive definiteness by a coisometry]
     \label{thm:matrix_posdef_coisometric_transport}
     \lean{Matrix.PosDef.mul_mul_conjTranspose_of_mul_conjTranspose_eq_one}
@@ -715,21 +671,6 @@ volume~\cite[``Positive map'' and ``Quantum channel'']{QICLean2026Blueprint}.
     full matrix algebra:
     $\spn_{\C}\{A^i : i = 0,\ldots,d{-}1\} = \MN{D}$.
 \end{definition}
-
-\begin{lemma}[Injectivity implies irreducibility]\label{thm:injective_irreducible}
-    \lean{Kraus.injective_implies_irreducibleCP}
-    \leanok
-    \uses{def:injective,def:transfer_map}
-    If $A$ is an injective MPS tensor, then its transfer map $\E_A$
-    is irreducible.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    If $P$ is an invariant projection for $\E_A$, then
-    $(\Id-P)A^iP=0$ for all~$i$. Since the $\{A^i\}$ span $\MN{D}$,
-    $(\Id-P)MP=0$ for all~$M$, so $P=0$ or $P=\Id$.
-\end{proof}
 
 The inverse-tensor characterization of injectivity says that $A$ is
 injective exactly when there is a tensor $A^{-1}$ such that

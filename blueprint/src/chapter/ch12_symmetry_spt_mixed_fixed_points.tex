@@ -85,80 +85,6 @@ transform with $\alpha=t+r$.
     the ordered-product identity and taking the trace gives the chain action.
 \end{proof}
 
-\begin{definition}[Twisted circle cocycles and virtual representations]
-    \label{def:spt_mixed_circle_cocycles}
-    \lean{ConjugateProjectiveRepresentation.parityUnitsAction,
-        ConjugateProjectiveRepresentation.parityUnitsAction_coe_smul,
-        ConjugateProjectiveRepresentation,
-        ConjugateProjectiveRepresentation.map_mul,
-        ConjugateProjectiveRepresentation.factor_unitary,
-        ConjugateProjectiveRepresentation.rephase_unitary,
-        ConjugateProjectiveRepresentation.cocycle_of_assoc,
-        ConjugateProjectiveRepresentation.isMulCocycle₂,
-        ConjugateProjectiveRepresentation.factorSystem_rephase,
-        ConjugateProjectiveRepresentation.parityUnitary,
-        ConjugateProjectiveRepresentation.parityUnitary_coe,
-        ConjugateProjectiveRepresentation.parityUnitaryAction,
-        ConjugateProjectiveRepresentation.parityUnitaryCoefficientRepresentation,
-        ConjugateProjectiveRepresentation.parityUnitaryH1Class,
-        ConjugateProjectiveRepresentation.parityUnitaryH2Class,
-        ConjugateProjectiveRepresentation.parityUnitary_toUnits,
-        ConjugateProjectiveRepresentation.isMulCocycle₂_toUnits,
-        ConjugateProjectiveRepresentation.unitaryScalar,
-        ConjugateProjectiveRepresentation.unitaryScalar_coe,
-        ConjugateProjectiveRepresentation.parityUnitaryH2Class_eq_of_isMulCoboundary₂,
-        ConjugateProjectiveRepresentation.parityUnitaryH1Class_eq_of_isMulCoboundary₁,
-        ConjugateProjectiveRepresentation.isMulCoboundary₂_unitary_of_rephase,
-        ConjugateProjectiveRepresentation.parityUnitaryH2Class_eq_of_rephase}
-    \leanok
-    \uses{lem:spt_mixed_parity_composition}
-    The coefficients are the unit circle $\mathrm U(1)$, with action $C_p$.
-    A twisted character and factor system satisfy
-    \begin{align}
-        \phi(gh) & =\phi(g)C_{t(g)}(\phi(h)),               \\
-        \omega(gh,k)\omega(g,h)
-                 & =C_{t(g)+r(g)}(\omega(h,k))\omega(g,hk).
-    \end{align}
-    A unitary conjugate-projective representation has
-    \begin{align}
-        X_gC_{t(g)+r(g)}(X_h) & =\omega(g,h)X_{gh}.
-        \label{eq:spt_mixed_virtual_law}
-    \end{align}
-    Associativity forces the displayed two-cocycle equation. Rephasing
-    $X_g$ by $\xi(g)\in\mathrm U(1)$ changes the factor system by
-    \begin{align}
-        \omega'(g,h) & =
-        \frac{\xi(g)C_{t(g)+r(g)}(\xi(h))}{\xi(gh)}\omega(g,h).
-    \end{align}
-    These are Mathlib's multiplicative cocycles and coboundaries for the
-    specified coefficient action. Their classes belong to
-    $H^1_t(G,\mathrm U(1))$ and $H^2_{t+r}(G,\mathrm U(1))$.
-\end{definition}
-
-\begin{lemma}[Regular realization of a twisted circle cocycle]
-    \label{thm:spt_mixed_regular_realization}
-    \lean{ConjugateProjectiveRepresentation.conjugateLeftRegular,
-        ConjugateProjectiveRepresentation.conjugateLeftRegular_apply,
-        ConjugateProjectiveRepresentation.conjugateLeftRegular_mul,
-        ConjugateProjectiveRepresentation.conjugateLeftRegular_mem_unitaryGroup,
-        ConjugateProjectiveRepresentation.conjugateLeftRegularGL,
-        ConjugateProjectiveRepresentation.conjugateLeftRegularGL_coe,
-        ConjugateProjectiveRepresentation.conjugateRegularRepresentation,
-        ConjugateProjectiveRepresentation.conjugateRegularUnitaryRepresentation}
-    \leanok
-    \uses{def:spt_mixed_circle_cocycles}
-    For every finite group $G$ and genuine circle-valued two-cocycle $\omega$,
-    there is a unitary conjugate-projective representation on $\mathbb C^G$
-    with factor system exactly $\omega$. No normalization of the chosen
-    representative is required.
-\end{lemma}
-\begin{proof}\leanok
-    The matrices $L_g$ with entries $L_g(x,y)=\omega(g,y)$ when $x=gy$ and
-    zero otherwise are permutation matrices with unit-modulus weights, hence
-    unitary, and the two-cocycle equation at $(g,h,y)$ gives
-    $L_gC_{t(g)+r(g)}(L_h)=\omega(g,h)L_{gh}$ entrywise.
-\end{proof}
-
 \begin{lemma}[Mixed-symmetry dimer fixed points]
     \label{thm:spt_mixed_fixed_point}
     \lean{MPSTensor.sptPairingEquiv,
@@ -177,7 +103,7 @@ transform with $\alpha=t+r$.
         MPSTensor.parityUnitaryH2Class_eq_of_mixedSptSymmetry,
         MPSTensor.exists_mixed_spt_fixedPoint}
     \leanok
-    \uses{def:spt_fixed_point_tensor,thm:spt_fixed_point_transfer,thm:spt_mixed_regular_realization,def:spt_mixed_tensor_symmetry}
+    \uses{def:spt_fixed_point_tensor, thm:spt_fixed_point_transfer, def:spt_mixed_tensor_symmetry}
     Let $G$ be finite and let $\phi,\omega$ be any pair of genuine twisted
     circle cocycles as above. With $D=|G|$, the corrected dimer tensor
     $A^{(a,b)}=D^{-1/2}\ket a\bra b$ is injective and has a rank-one

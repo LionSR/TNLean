@@ -612,7 +612,9 @@ Wave 3, two tracks that share no file:
   the named protocols.
 - **3C.4** (TNLean, pin move 3). The circuit names used by `MPS/Preparation`
   and `MPS/MPU` become abbreviations; the rest of `TNLean/Circuit` is deleted;
-  blueprint chapter 33 moves to the QICLean blueprint.
+  blueprint chapter 33 moves to the QICLean blueprint (done: TNLean's chapter
+  keeps only the definitions that its other chapters use, and cites QICLean's
+  blueprint for the results).
 
   State after pin move 5: no module of `TNLean/Circuit` is deleted yet. Pin
   move 5 replaces `initializedBasisMatrix`, `registerEncoding` and

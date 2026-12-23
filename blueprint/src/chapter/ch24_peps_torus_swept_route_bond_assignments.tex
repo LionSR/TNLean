@@ -69,7 +69,8 @@
         TNLean.PEPS.regularWalkHolonomy_torusSweptPhysicalRoute_BReunionLoop_conjClass,
         TNLean.PEPS.regularWalkHolonomy_torusSweptPhysicalRoute_BReunionLoop_eq_one_iff}
     \leanok
-    \uses{def:peps_torus_swept_route_partner_walks,thm:peps_torus_swept_route_vacancies,thm:peps_regular_connector_holonomy,thm:peps_conjugacy_class_invariance}
+    \uses{def:peps_torus_swept_route_partner_walks, thm:peps_torus_swept_route_vacancies,
+        thm:peps_regular_connector_holonomy}
     Under the final assignment $u_{12}$ of Definition~\ref{def:peps_torus_swept_route_bond_assignments}, the based endpoint fluxes at (\ref{eq:final_endpoint_bases}) are
     \begin{align}
         \bigl(H_{A_2},H_{A_1},H_{B'_1},H_{B_2}\bigr) = (g^{-1},\ g,\ hghg^{-1}h^{-1},\ h^{-1}). \label{eq:final_endpoint_fluxes}
@@ -83,5 +84,5 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Evaluating the four plaquette loops and both connectors on $u_{12}$ via Lemma~\ref{thm:peps_torus_swept_route_vacancies} and Lemma~\ref{thm:peps_regular_connector_holonomy} gives (\ref{eq:final_endpoint_fluxes}) and (\ref{eq:B_reunion_flux}); Lemma~\ref{thm:peps_conjugacy_class_invariance} gives the conjugacy-class and commutation equivalences.
+    Evaluating the four plaquette loops and both connectors on $u_{12}$ via Lemma~\ref{thm:peps_torus_swept_route_vacancies} and Lemma~\ref{thm:peps_regular_connector_holonomy} gives (\ref{eq:final_endpoint_fluxes}) and (\ref{eq:B_reunion_flux}); Lemma~\cite[``Conjugacy classes are unchanged by conjugation'']{QICLean2026Blueprint} gives the conjugacy-class and commutation equivalences.
 \end{proof}

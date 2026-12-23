@@ -48,37 +48,6 @@ is proved in Chapter~\ref{ch:one_dimensional_chain}.
     Lemma~\ref{thm:al_exact_cut_budget}.
 \end{definition}
 
-\begin{lemma}[A bond sum separated by two windows]
-    \label{thm:chain_two_window_sum}
-    \lean{Finset.sum_range_eq_five_parts_of_two_windows,
-        Fin.sum_univ_eq_five_parts_of_two_windows}
-    \leanok
-    Let $M$ be an abelian monoid written additively, and let
-    $a,b,\ell,N$ be natural numbers with $a+2\ell\le b$ and
-    $b+2\ell\le N$. For a sequence $f:\mathbb N\to M$,
-    \begin{align}
-        \sum_{t<N}f(t)
-         & =\sum_{t<a}f(t)+\sum_{r<2\ell}f(a+r)\notag   \\
-         & \quad+\sum_{r<b-(a+2\ell)}f(a+2\ell+r)\notag \\
-         & \quad+\sum_{r<2\ell}f(b+r)
-        +\sum_{r<N-(b+2\ell)}f(b+2\ell+r).
-        \label{eq:chain_two_window_sum}
-    \end{align}
-    The same identity holds when $f$ is given only on
-    $\{0,\ldots,N-1\}$: every shifted index in~(\ref{eq:chain_two_window_sum})
-    belongs to this set. Empty windows and empty complementary intervals
-    are permitted. Applied to a bond array, this is the additive grouping
-    used in~\cite[Section~4.1]{Arad2016RigorousRG}.
-\end{lemma}
-\begin{proof}\leanok
-    Split the sum successively at $b+2\ell$, $b$, $a+2\ell$ and $a$.
-    The inequalities on the endpoints give the complementary lengths
-    in~(\ref{eq:chain_two_window_sum}). For a finite array, extend $f$ by zero
-    outside its domain and reindex each interval by its finite length.
-    Each shifted index is less than $N$, so the extension agrees with $f$
-    in every summand.
-\end{proof}
-
 \begin{definition}[Two-window grouping of a bond family]
     \label{def:chain_two_window_family}
     \lean{Fin.twoWindowFamily}
@@ -122,7 +91,7 @@ is proved in Chapter~\ref{ch:one_dimensional_chain}.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{def:chain_two_window_family,thm:chain_two_window_sum}
+    \uses{def:chain_two_window_family}
     Put $S_L=\sum_{r\in W}h_{a+r}$, $S_R=\sum_{r\in W}h_{b+r}$ and
     $B_\nu=F_{\kappa(\nu)}$ for $\nu\in\{L,M,R\}$.
     Expanding~(\ref{eq:chain_two_window_family_values}) gives
@@ -132,7 +101,7 @@ is proved in Chapter~\ref{ch:one_dimensional_chain}.
          & =B_L+S_L+B_M+S_R+B_R.
         \label{eq:chain_two_window_regrouping}
     \end{align}
-    Lemma~\ref{thm:chain_two_window_sum} identifies the expression
+    Lemma~\cite[``A finite sum separated by two windows'']{QICLean2026Blueprint} identifies the expression
     in~(\ref{eq:chain_two_window_regrouping}) with the original sum,
     proving~(\ref{eq:chain_two_window_family_sum}). Empty intervals
     cause no exception.
@@ -540,57 +509,6 @@ comparison in~\cite[lines 291--293 and 509--515]{Landau2015Polynomial}.
     When $i+j\le r$, substituting $m=r-i-j$ gives~(\ref{eq:chain_fixed_frequency_count}).
 \end{proof}
 
-\begin{lemma}[Uniform bound for frequency slices]
-    \label{thm:chain_fixed_frequency_uniform_bound}
-    \lean{Nat.card_fun_sum_eq_and_two_eq_le}
-    \leanok
-    Let $I$ have cardinality $s+3$, and let $u,v\in I$ be distinct.
-    For natural numbers $r,i,j$, let $\mathcal F_{r,i,j}$ be the set
-    in~(\ref{eq:chain_fixed_frequency_set}). Then
-    \begin{align}
-        |\mathcal F_{r,i,j}| & \le (r+1)^s.
-        \label{eq:chain_fixed_frequency_uniform_bound}
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:chain_two_fixed_frequencies}
-    This is~\cite[``Uniform bound for frequency slices'']{QICLean2026Blueprint}.
-    If $r<i+j$, the set is empty. Otherwise put $m=r-i-j$.
-    The exact count in~(\ref{eq:chain_fixed_frequency_count}) and the
-    elementary binomial estimate give
-    \begin{align}
-        |\mathcal F_{r,i,j}|=\binom{m+s}{s}
-         & \le (m+1)^s\le(r+1)^s.
-        \label{eq:chain_frequency_binomial_bound}
-    \end{align}
-    Combining~(\ref{eq:chain_frequency_binomial_bound}) with the empty case
-    proves~(\ref{eq:chain_fixed_frequency_uniform_bound}).
-\end{proof}
-
-\begin{lemma}[Frequency slices through a prescribed degree]
-    \label{thm:chain_fixed_frequency_degree_sum}
-    \lean{Nat.sum_card_fun_sum_eq_and_two_eq_le}
-    \leanok
-    Let $I$ be a finite set of cardinality $s+3$, with $s\in\mathbb N$,
-    and let $u,v\in I$ be distinct. For natural numbers $k,i,j$, use
-    $\mathcal F_{r,i,j}$ from~(\ref{eq:chain_fixed_frequency_set}). Then
-    \begin{align}
-        \sum_{r=0}^{k}|\mathcal F_{r,i,j}|
-         & \le (k+1)^{s+1}.
-        \label{eq:chain_frequency_degree_sum}
-    \end{align}
-    All degrees from $0$ through $k$ are included. For an alphabet of
-    $4\ell+3$ labels, the exponent is $4\ell+1$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:chain_fixed_frequency_uniform_bound}
-    For each $0\le r\le k$,
-    Lemma~\ref{thm:chain_fixed_frequency_uniform_bound} gives
-    $|\mathcal F_{r,i,j}|\le(r+1)^s\le(k+1)^s$.
-    Summing over the $k+1$ degrees gives
-    $(k+1)(k+1)^s=(k+1)^{s+1}$.
-\end{proof}
-
 The following scalar estimates are auxiliaries for the two-window argument
 of \cite[Proposition~5.7]{Arad2016RigorousRG}. For natural
 $k,d,\ell,b$, write
@@ -602,74 +520,6 @@ $k,d,\ell,b$, write
 \end{align}
 The full alphabet of $4\ell+3$ labels is retained, consisting of the two
 windows and the three bulk labels.
-
-\begin{lemma}[Summing the two-window counting factors]
-    \label{thm:chain_two_window_count_sum}
-    \lean{Nat.two_window_rank_sum_le_factor}
-    \leanok
-    Let $k,d,\ell,b\in\mathbb N$ with $d\ge1$ and $b\le k$. Then
-    \begin{align}
-         & (2\ell)^2
-        \sum_{\substack{0\le r\le k  \\0\le i,j\le b}}
-        (r+1)^{4\ell}
-        \binom{r+i+1}{2i+1}\binom{r+j+1}{2j+1}
-        d^{2(i+j)+4\ell}\notag       \\
-         & \qquad\le C_{k,d,\ell,b}.
-        \label{eq:chain_two_window_count_sum}
-    \end{align}
-    The sum ranges over every natural triple in the indicated ranges,
-    including degree zero. The binomial factors retain the upper arguments
-    $r+i+1$ and $r+j+1$ printed in
-    \cite[Proposition~5.7]{Arad2016RigorousRG}; the count of commuting gaps
-    is recorded in~\cite{gap:aklv13_interpolation_and_word_count}.
-\end{lemma}
-\begin{proof}\leanok
-    For $r\le k$ and $i\le b\le k$, the elementary binomial estimate gives
-    \begin{align}
-        \binom{r+i+1}{2i+1}
-         & \le (r+i+1)^{2i+1}
-        \le\bigl(2(k+1)\bigr)^{2b+1}.
-        \label{eq:chain_two_window_gap_bound}
-    \end{align}
-    Apply~(\ref{eq:chain_two_window_gap_bound}) to both binomials.
-    Also $(r+1)^{4\ell}\le(k+1)^{4\ell}$ and
-    $d^{2(i+j)+4\ell}\le d^{4b+4\ell}$, since $d\ge1$.
-    Each summand is therefore at most
-    $(k+1)^{4\ell}\bigl(2(k+1)\bigr)^{4b+2}d^{4b+4\ell}$.
-    There are $(k+1)(b+1)^2$ triples. Multiplying by this number and by
-    $(2\ell)^2$ gives the product
-    (\ref{eq:chain_two_window_count_factor}).
-\end{proof}
-
-\begin{lemma}[An explicit bound for the counting product]
-    \label{thm:chain_two_window_count_power}
-    \lean{Nat.two_window_rank_factor_le_pow}
-    \leanok
-    Let $k,d,\ell,b\in\mathbb N$ with $k\ge1$, $d\ge2$,
-    $\ell\ge1$ and $b\le k$. For the product in
-    (\ref{eq:chain_two_window_count_factor}),
-    \begin{align}
-        C_{k,d,\ell,b}
-         & \le(dk)^{17(\ell+b)}.
-        \label{eq:chain_two_window_count_power}
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    This is~\cite[``An explicit bound for the counting
-        product'']{QICLean2026Blueprint}.
-    Put $X=dk\ge2$. The hypotheses give $d\le X$,
-    $b+1\le k+1\le X$, $2\ell\le2^\ell\le X^\ell$ and
-    $2(k+1)\le X^2$. Substituting these bounds into
-    (\ref{eq:chain_two_window_count_factor}) yields
-    \begin{align}
-        C_{k,d,\ell,b}
-         & \le X^{10\ell+12b+7}
-        \le X^{17(\ell+b)}.
-        \label{eq:chain_two_window_count_exponent}
-    \end{align}
-    The last step uses $\ell\ge1$, which implies
-    $10\ell+12b+7\le17(\ell+b)$.
-\end{proof}
 
 \begin{lemma}[Distance and spheres on a finite path]
     \label{lem:chain_path_metric_spheres}
@@ -845,57 +695,6 @@ windows and the three bulk labels.
 
 \section{Locality on a contiguous chain}
 
-\begin{lemma}[Lieb--Robinson estimates on a one-dimensional graph]
-    \label{thm:graph_lieb_robinson_two_spheres}
-    \lean{ManyBody.norm_heisenberg_commutator_le_graphDistance_inf,
-        ManyBody.norm_heisenberg_sub_regionExpectation_graphNeighborhood_le_of_sphere_le_two}
-    \leanok
-    \uses{def:qc_site_expectation}
-    Let $G$ be a finite graph on a set of sites $I$, each carrying
-    $\mathbb C^q$, and let $R\in\mathbb N$. Let $K$ be a finite set of
-    labels, and for each $k\in K$ let $X_k$ be a set of sites of
-    graph diameter at most $R$ and with at most $R+1$ sites. Let $h_k$ be
-    Hermitian operators supported on $X_k$ with
-    $\sum_{k:\,x\in X_k}\|h_k\|\le b_0$ for every site $x$, put
-    $H=\sum_kh_k$, and define $C_0$, $v$ and $C'$ as in
-    Lemma~\ref{thm:chain_lieb_robinson}. For $S\subseteq I$ and a site $y$
-    let $\delta=\inf_{x\in S}d_G(x,y)$, with $\inf\varnothing=\infty$ and
-    $e^{-\infty/2}=0$. For every operator $A$ supported on $S$, every $B$
-    supported on $\{y\}$, and every real $t$,
-    \begin{align}
-        \|[\tau_t(A),B]\|
-        \le C_0|S|\|A\|\|B\|e^{v|t|}e^{-\delta/2}.\notag
-    \end{align}
-    If moreover every distance sphere of $G$ has at most two sites, then for
-    every real $\ell\ge0$, with $N_\ell(S)$ the union of the closed graph
-    balls of radius $\lfloor\ell\rfloor$ about the sites of $S$,
-    \begin{align}
-        \|\tau_t(A)-E_{N_\ell(S)}(\tau_t(A))\|
-        \le C'|S|^2\|A\|e^{v|t|-\ell/2}.\notag
-    \end{align}
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:area_law_supported_identity,thm:qc_graph_lieb_robinson_finset,thm:qc_graph_lieb_robinson_zero_finset,thm:qc_graph_neighborhood_localization}
-    This is~\cite[``Lieb--Robinson estimates on a one-dimensional graph'']{QICLean2026Blueprint}.
-    For finite $\delta$, the arbitrary-support graph commutator estimate
-    with decay parameter one and support-size bound $R+1$ gives the
-    stronger decay $e^{-\delta}\le e^{-\delta/2}$. For infinite $\delta$,
-    every $x\in S$ has $d_G(x,y)=\infty$, so $[\tau_t(A),B]=0$ by
-    exact commutation across infinite graph distance.
-
-    For localization put $m=\lfloor\ell\rfloor$. The graph localization
-    estimate applies with sphere coefficient $2$ and growth exponent zero.
-    The tail constant and the rounding bound are
-    \begin{align}
-        T_0      & =\frac{e^{1/2}}{1-e^{-1/2}},\notag \\
-        e^{-m/2} & \le e^{1/2}e^{-\ell/2}.\notag
-    \end{align}
-    Thus the graph coefficient $2C_0T_0$, multiplied by the rounding factor
-    $e^{1/2}$, is $C'$. Empty unions and the zero factor $|S|^2$ cover
-    $S=\varnothing$.
-\end{proof}
-
 \begin{lemma}[Lieb--Robinson estimates on a contiguous chain]
     \label{thm:chain_lieb_robinson}
     \lean{ManyBody.norm_heisenberg_sub_regionExpectation_pathGraph_le}
@@ -937,7 +736,7 @@ windows and the three bulk labels.
     \end{align}
     Both estimates allow every natural local dimension $q$ and $S=\varnothing$.
     The first is the commutator estimate of
-    Lemma~\ref{thm:graph_lieb_robinson_two_spheres} for the path graph on $I$.
+    Lemma~\cite[``Lieb--Robinson estimates on a one-dimensional graph'']{QICLean2026Blueprint} for the path graph on $I$.
     This is the contiguous-chain case
     of the lemma ``Lieb--Robinson bound on a chain'' in Part~II
     of~\cite{TNLean2026OneDimensional}, as used for its Theorem~B;
@@ -946,8 +745,8 @@ windows and the three bulk labels.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{lem:chain_path_metric_spheres,thm:graph_lieb_robinson_two_spheres}
-    Apply Lemma~\ref{thm:graph_lieb_robinson_two_spheres} to the path graph
+    \uses{lem:chain_path_metric_spheres}
+    Apply Lemma~\cite[``Lieb--Robinson estimates on a one-dimensional graph'']{QICLean2026Blueprint} to the path graph
     on $I$. Its distance is $|x-y|$, so each $X_k$ has graph diameter at
     most $R$ and at most $R+1$ sites, and every distance sphere has at most
     two sites. The union of graph balls of radius $\lfloor\ell\rfloor$ about

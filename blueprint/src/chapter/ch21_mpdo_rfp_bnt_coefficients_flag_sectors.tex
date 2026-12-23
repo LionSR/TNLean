@@ -92,37 +92,6 @@
     \cite[lines~995--1010]{Cirac2016MPDO_arXiv}.
 \end{definition}
 
-\begin{lemma}[Cyclic path expansion of a trace]%
-    \label{lem:matrix_cyclic_path_sum}
-    \lean{Matrix.sum_fin_cons}
-    \lean{Matrix.ofFn_prod_mulVec_apply}
-    \lean{Matrix.trace_ofFn_prod_eq_sum_cyclic}
-    \leanok
-    Let $M_0,\ldots,M_{L-1}$ be square matrices of the same finite size over a
-    commutative semiring, with $L\ge1$. Applying the ordered product
-    $M_0\cdots M_{L-1}$ to a vector $v$ and reading the entry at $a$ sums,
-    over all paths $(t_0,\ldots,t_L)$ with $t_0=a$, the product of the
-    entries $(M_n)_{t_n t_{n+1}}$ along the path times $v_{t_L}$.
-    Consequently,
-    \begin{align}
-        \tr(M_0\cdots M_{L-1})
-         & =\sum_{t_0,\ldots,t_{L-1}}\prod_{n=0}^{L-1}(M_n)_{t_n t_{n+1}},
-        \notag
-    \end{align}
-    with the cyclic convention $t_L=t_0$.
-\end{lemma}
-\begin{proof}\leanok
-    The open expansion is an induction on $L$: splitting a path into its first
-    step and the remaining path gives
-    $(M_0(M_1\cdots M_{L-1})v)_a
-        =\sum_c(M_0)_{ac}((M_1\cdots M_{L-1})v)_c$.
-    For the trace, separating the last factor $M_{L-1}$ and applying the open
-    expansion to the vector $c\mapsto(M_{L-1})_{ca}$ (with the empty
-    product when $L=1$), then splitting each cyclic assignment into its first
-    entry $a$ and the remaining entries, identifies the two sides term by term
-    as the last factor closes the cycle back to $a$.
-\end{proof}
-
 \begin{lemma}[Closed operators of the flag sectors]%
     \label{lem:mpdo_twisted_dimer_flag_sector_operators}
     \lean{MPOTensor.TwistedDimer.unitTensor_mul_single}
@@ -267,7 +236,8 @@
     established below.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:mpdo_twisted_dimer_flag_sector_operators,lem:matrix_cyclic_path_sum,thm:mpdo_twisted_dimer_two_label_rescaling_stable}
+    \uses{lem:mpdo_twisted_dimer_flag_sector_operators,
+        thm:mpdo_twisted_dimer_two_label_rescaling_stable}
     Fix cyclically bond-matched words $\sigma$, $\tau$ with the common block
     labels $k_n$ and left bits $p_n$ of $\sigma$; all other entries of both
     sides vanish by Lemma~\ref{lem:mpdo_twisted_dimer_flag_sector_operators}.
@@ -276,7 +246,7 @@
     $\rho_n=(t_n,t_{n+1},k_n)$ for a bit string $t$. Its contribution factors
     as the weight of $\sigma$ in the sector $f$ times
     $(2\mu)^{-L}\prod_n(\tau_{k_n})_{f'f'}\prod_n C_{k_n}[t_n,t_{n+1}]$.
-    By Lemma~\ref{lem:matrix_cyclic_path_sum}, the sum over $t$ of the last
+    By Lemma~\cite[``Cyclic path expansion of a trace'']{QICLean2026Blueprint}, the sum over $t$ of the last
     product is $\tr(C_{k_0}\cdots C_{k_{L-1}})$. Since
     $C_k=xP_++(-1)^kyP_-$ with orthogonal rank-one idempotents $P_\pm$, the
     ordered product is $x^LP_++(-1)^{\sum_n k_n}y^LP_-$, with trace

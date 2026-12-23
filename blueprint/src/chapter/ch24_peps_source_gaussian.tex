@@ -137,30 +137,11 @@ With the notation of Definition~\ref{def:peps_source_substitution}, write $\math
     By Lemma~\ref{thm:peps_source_gaussian_selection}, the factors $(\delta_e(\omega))_{u_e,v_e}$ ($e\in S$) are independent with the single-source centered Gaussian law, so multiplying their mean-zero and diagonal covariance identities over $e\in S$ yields $\mathbb E_k Z_{u,v}=0$ for $S\ne\varnothing$ and (\ref{eq:peps_actual_gaussian_covariance}).
 \end{proof}
 
-\begin{lemma}[Expansion in selected multilinear arguments]
-    \label{thm:peps_selected_multilinear_expansion}
-    \lean{MultilinearMap.map_piecewise_sum_smul}
-    \leanok
-    Let $T$ be a complex multilinear map, let $S$ be a finite set of argument positions, and fix $x_i$ for $i\notin S$. Replacing each $x_i$ ($i\in S$) by $\sum_{j\in J_i} c_{ij}v_{ij}$ gives
-    \begin{align}
-        T\bigl(x[S\leftarrow\textstyle\sum_j c_{ij}v_{ij}]\bigr)
-         & =\sum_{a\in\prod_{i\in S}J_i}
-        \Bigl(\prod_{i\in S}c_{i,a_i}\Bigr)
-        T\bigl(x[S\leftarrow v_{i,a_i}]\bigr).
-    \end{align}
-\end{lemma}
-
-\begin{proof}\leanok
-    This is~\cite[``Expansion in selected multilinear
-        arguments'']{QICLean2026Blueprint}.
-    Restricting $T$ to the arguments in $S$ with $x_{S^c}$ fixed gives a multilinear map on $\prod_{i\in S}V_i$, and expanding the finite sums by multilinearity pulls out $\prod_{i\in S}c_{i,a_i}$.
-\end{proof}
-
 \begin{lemma}[Frame-mapped sources in prepared words]
     \label{thm:peps_prepared_source_frames}
     \lean{QuantumCircuit.Party.Word.sourceContraction_preparedDensityCoefficient_selected_frames}
     \leanok
-    \uses{thm:peps_selected_multilinear_expansion,thm:peps_prepared_source_contraction}
+    \uses{thm:peps_prepared_source_contraction}
     Let $V,V'$ be words acting after a common ordered pair-source layout with finite orthonormal bases on the input/output memories and source halfspaces. Fix source vectors $\eta_i,\zeta_i$ and a subset $S$ of slots. For $i\in S$, let $M_i\in\operatorname{Mat}_{K_i^2\times(K'_i)^2}(\C)$ be mapped by endpoint families $u_i,v_i$ on the ket side and $u'_i,v'_i$ on the bra side. Contracting these mapped matrices against the prepared density coefficient of $(V,V')$ on $S$, with $|\eta_i\rangle\langle\zeta_i|$ outside $S$, yields
     \begin{align}
         \sum_{a\in\prod_{i\in S}K_i^2}
@@ -172,7 +153,7 @@ With the notation of Definition~\ref{def:peps_source_substitution}, write $\math
 \end{lemma}
 
 \begin{proof}\leanok
-    Writing each frame-mapped matrix at $i\in S$ as $\sum_{a_i,b_i}(M_i)_{a_i,b_i}|\eta_i^{a_i}\rangle\langle\zeta_i^{b_i}|$, Lemma~\ref{thm:peps_selected_multilinear_expansion} expands the contraction over $(a,b)\in\prod_{i\in S}K_i^2\times\prod_{i\in S}(K'_i)^2$, and Lemma~\ref{thm:peps_prepared_source_contraction} identifies each rank-one summand with $K_V(\eta^a)\rho K_{V'}(\zeta^b)^{\dagger}$.
+    Writing each frame-mapped matrix at $i\in S$ as $\sum_{a_i,b_i}(M_i)_{a_i,b_i}|\eta_i^{a_i}\rangle\langle\zeta_i^{b_i}|$, Lemma~\cite[``Expansion in selected multilinear arguments'']{QICLean2026Blueprint} expands the contraction over $(a,b)\in\prod_{i\in S}K_i^2\times\prod_{i\in S}(K'_i)^2$, and Lemma~\ref{thm:peps_prepared_source_contraction} identifies each rank-one summand with $K_V(\eta^a)\rho K_{V'}(\zeta^b)^{\dagger}$.
 \end{proof}
 
 \begin{definition}[Schmidt assignments at retained original positions]

@@ -63,7 +63,8 @@
     \label{lem:left_canonical_irreducible_same_phase_unitary_gauge}
     \lean{MPSTensor.exists_unitaryConj_of_gaugePhase_data_of_leftCanonical_irreducible}
     \leanok
-    \uses{def:left_canonical_tensor,def:irreducible_tensor,lem:left_canonical_irreducible_phase_norm,thm:psd_fp_unique_irred}
+    \uses{def:left_canonical_tensor, def:irreducible_tensor,
+        lem:left_canonical_irreducible_phase_norm}
     Let $A$ and $B$ be left-canonical irreducible tensors of common positive
     bond dimension satisfying $B^i=\zeta XA^iX^{-1}$ for an invertible $X$ and
     a nonzero scalar $\zeta$. There is a unitary matrix $U$, with the same scalar
@@ -71,7 +72,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:left_canonical_irreducible_phase_norm,thm:psd_fp_unique_irred}
+    \uses{lem:left_canonical_irreducible_phase_norm}
     Lemma~\ref{lem:left_canonical_irreducible_phase_norm} gives
     $|\zeta|=1$. Substitution into the left-canonical identities gives
     \begin{align}

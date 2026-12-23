@@ -417,47 +417,6 @@
     cycle gives the assertion.
 \end{proof}
 
-\begin{lemma}[Finite-cycle coboundary]\label{lem:finite_cycle_coboundary}
-    \lean{Fin.exists_succ_coboundary_of_prod_eq_one}
-    \lean{Fin.exists_cyclic_coboundary_of_prod_eq_one}
-    \lean{Fin.exists_complex_unit_cyclic_coboundary_of_prod_eq_one}
-    \leanok
-
-    Let $G$ be a commutative group, and let
-    $\kappa_0,\ldots,\kappa_n\in G$. If
-    $\prod_{k=0}^{n}\kappa_k=1$, then there are
-    $\varphi_0,\ldots,\varphi_n\in G$ such that
-    $\kappa_k=\varphi_k\varphi_{k+1}^{-1}$ for every $k<n$, and
-    $\kappa_n=\varphi_n\varphi_0^{-1}$.
-    Equivalently, on a nonempty finite cyclic index set, a product-one family
-    satisfies $\kappa_k=\varphi_k\varphi_{k+1}^{-1}$ for every cyclic edge.
-    In particular, a product-one family of complex unit phases admits such a
-    choice with all $\varphi_k$ again of unit modulus.
-\end{lemma}
-
-\begin{proof}\leanok
-    This is~\cite[``Finite-cycle coboundary'']{QICLean2026Blueprint}.
-
-    Set $\varphi_k=(\kappa_0\cdots\kappa_{k-1})^{-1}$, with the empty product
-    equal to $1$. For $k<n$,
-    \begin{align}
-        \varphi_k\varphi_{k+1}^{-1}
-         & =
-        (\kappa_0\cdots\kappa_{k-1})^{-1}
-        (\kappa_0\cdots\kappa_k)
-        =\kappa_k. \notag
-    \end{align}
-    Separating the final factor in the product-one hypothesis gives
-    $(\kappa_0\cdots\kappa_{n-1})\kappa_n=1$, which gives
-    \begin{align}
-        \varphi_n\varphi_0^{-1}
-        =
-        (\kappa_0\cdots\kappa_{n-1})^{-1}
-        =
-        \kappa_n. \notag
-    \end{align}
-\end{proof}
-
 \begin{definition}[Global gauge]
     \label{def:periodic_global_gauge}
     \lean{MPSTensor.globalGauge}

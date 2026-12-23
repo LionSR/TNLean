@@ -95,7 +95,6 @@ bonds.
         TNLean.PEPS.regularBoundaryOrbitBasis_eq_sum,
         TNLean.PEPS.regularBoundaryOrbitBasis_dotProduct}
     \leanok
-    \uses{thm:peps_regular_blocking_coordinates}
     Let $b\geq1$ and let $G$ act on $G^b$ by simultaneous left
     multiplication. Its invariant functions have dimension $|G|^{b-1}$.
     In the invariant-boundary calculation used in the proof of
@@ -118,7 +117,7 @@ bonds.
         TNLean.PEPS.regularBoundaryDensity,
         TNLean.PEPS.regularBoundaryTranslationState}
     \leanok
-    \uses{thm:peps_regular_boundary_invariants,thm:peps_group_averaging}
+    \uses{thm:peps_regular_boundary_invariants}
     Set $b=n+1$ and $r=|G|^n$, and let $P$ be the averaging projector
     on $\mathbb C[G^b]$. The unnormalized bipartite boundary vector has
     coefficients
@@ -214,27 +213,6 @@ bonds.
     unchanged. Averaging this symmetry gives $AP=A$. The exact cut
     identity gives $K=AB^{\mathsf T}$, and inserting $P$ and then
     $C=P/\sqrt r$ yields the remaining formulas.
-\end{proof}
-
-\begin{lemma}[Independent finite choices]%
-    \label{thm:peps_finite_indicator_sum}
-    \lean{Fintype.prod_sum_boole}
-    \leanok
-    Let $I$ be a finite set, let $J_i$ be finite sets indexed by $i\in I$,
-    and let $P_i$ be a condition on $J_i$. In every commutative semiring,
-    \begin{align}
-        \prod_{i\in I}\sum_{j\in J_i}\mathbf1_{P_i(j)}
-        =\sum_{f\in\prod_{i\in I}J_i}
-        \mathbf1_{\{P_i(f_i)\text{ for every }i\in I\}}.
-    \end{align}
-    Thus multiplying the separate numbers of admissible choices counts
-    the admissible simultaneous choices.
-\end{lemma}
-
-\begin{proof}\leanok
-    This is~\cite[``Independent finite choices'']{QICLean2026Blueprint}.
-    Distributing the finite product over the finite sums reduces each summand to a product of
-    zero-one indicators, which is the indicator of the conjunction of their conditions.
 \end{proof}
 
 \begin{lemma}[Physical maps commute with the open-region contraction]%
@@ -399,7 +377,7 @@ bonds.
     \lean{TNLean.PEPS.regularProjectorTwistedRegionMatrix,
         TNLean.PEPS.regularProjectorTwistedRegionMatrix_apply}
     \leanok
-    \uses{def:peps_regular_twisted_region,def:peps_regular_projector_open_region,thm:peps_finite_indicator_sum}
+    \uses{def:peps_regular_twisted_region, def:peps_regular_projector_open_region}
     For arbitrary inserted group elements $u_e$, including those on
     crossing bonds, define
     \begin{align}
