@@ -246,6 +246,337 @@ private theorem sum_exists_at_site_le {N : ℕ} (S F : Finset (Fin n)) (x : Fin 
   · rw [ite_eq_right h]
     exact Finset.sum_nonneg fun _ _ => by split_ifs <;> linarith only [hw σ]
 
+open Classical in
+/-- If the total weight of the configurations of species set `S` with a fixed species of `F` at the
+site `x` is at most `c Z` for each species of `F`, then the total weight of those with any species
+of `F` at `x` is at most `κ Z` whenever `n c ≤ κ`. -/
+private theorem sum_exists_at_site_le_of_forall {N : ℕ} (S F : Finset (Fin n)) (x : Fin N)
+    (w : Cfg (n + 1) N → ℝ) (hw : ∀ σ, 0 ≤ w σ) {c κ Z : ℝ} (hc : 0 ≤ c) (hZ : 0 ≤ Z)
+    (hκ : (n : ℝ) * c ≤ κ)
+    (hterm : ∀ b ∈ F, (∑ σ : Cfg (n + 1) N,
+      if NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧ σ x = b.succ then w σ else 0) ≤ c * Z) :
+    (∑ σ : Cfg (n + 1) N,
+      if NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧ ∃ b ∈ F, σ x = b.succ then w σ else 0) ≤
+    κ * Z := by
+  have hsum := (sum_exists_at_site_le S F x w hw).trans (Finset.sum_le_sum hterm)
+  rw [Finset.sum_const, nsmul_eq_mul, ← mul_assoc] at hsum
+  have hF : (F.card : ℝ) ≤ n := by exact_mod_cast (by simpa using F.card_le_univ)
+  exact hsum.trans (mul_le_mul_of_nonneg_right ((mul_le_mul_of_nonneg_right hF hc).trans hκ) hZ)
+
+open Classical in
+/-- The configurations with a supercritical species at the first site carry at most the fraction
+`P_q r^(2(N-1))` of the partition function. -/
+private theorem sum_wtSq_first_site_supercritical_le {q : Fin n → ℂ} (hq1 : ∀ i, ‖q i‖ ≠ 1) {N : ℕ}
+    (hnN : n ≤ N) {S : Finset (Fin n)} {b : Fin n} (hbS : b ∈ S) (hqb1 : 1 < ‖q b‖) {e0 : Fin N}
+    (he0 : e0.val = 0) :
+    (∑ σ : Cfg (n + 1) N, if NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧ σ e0 = b.succ then
+        ∏ y : Fin N, (‖extP q (σ y)‖ ^ 2) ^ y.val else 0) ≤
+      pvbsBoundaryScale q * (pvbsMultiDecayRate q ^ 2) ^ (N - 1) * pvbsPartitionFn q N S := by
+  have hr0 := pvbsMultiDecayRate_nonneg q
+  have hr1 := pvbsMultiDecayRate_lt_one hq1
+  have hBpos := pvbsBoundaryScale_pos q
+  have hqb0 : 0 < ‖q b‖ := zero_lt_one.trans hqb1
+  have hsite := sum_wtSq_at_site_le q N S hbS e0
+  simp only [he0, pow_zero, one_mul] at hsite
+  have hZ := pvbsPartitionFn_insert_ge_right (Finset.notMem_erase b S) hqb1 hnN
+  rw [Finset.insert_erase hbS] at hZ
+  have hpow : (‖q b‖ ^ 2) ^ (N - n) * (‖q b‖ ^ (2 * n) * (‖q b‖⁻¹ ^ 2) ^ N) = 1 := by
+    rw [inv_pow, inv_pow, ← pow_mul, ← pow_mul, show 2 * N = 2 * (N - n) + 2 * n by omega,
+      pow_add, mul_inv_rev]
+    field_simp [hqb0.ne']
+  have hr_le : (‖q b‖⁻¹ ^ 2) ^ N ≤ (pvbsMultiDecayRate q ^ 2) ^ (N - 1) :=
+    (pow_le_pow_left₀ (sq_nonneg _) (pow_le_pow_left₀ (inv_nonneg.mpr (norm_nonneg _))
+      (norm_inv_le_pvbsMultiDecayRate q hqb1) 2) N).trans
+      (pow_le_pow_of_le_one (sq_nonneg _) (pow_le_one₀ hr0 hr1.le) (by omega))
+  calc _ ≤ pvbsPartitionFn q N (S.erase b) := hsite
+    _ = (‖q b‖ ^ (2 * n) * (‖q b‖⁻¹ ^ 2) ^ N) *
+          ((‖q b‖ ^ 2) ^ (N - n) * pvbsPartitionFn q N (S.erase b)) := by
+        linear_combination -pvbsPartitionFn q N (S.erase b) * hpow
+    _ ≤ (pvbsBoundaryScale q * (pvbsMultiDecayRate q ^ 2) ^ (N - 1)) * pvbsPartitionFn q N S :=
+        mul_le_mul (mul_le_mul (norm_pow_le_pvbsBoundaryScale q b) hr_le
+          (by positivity) hBpos.le)
+          hZ (mul_nonneg (by positivity) (pvbsPartitionFn_nonneg q N _)) (by positivity)
+
+open Classical in
+/-- The configurations with a subcritical species at the last site carry at most the fraction
+`P_q r^(2(N-1))` of the partition function. -/
+private theorem sum_wtSq_last_site_subcritical_le {q : Fin n → ℂ} (hq0 : ∀ i, q i ≠ 0) {N : ℕ}
+    (hnN : n ≤ N) {S : Finset (Fin n)} {b : Fin n} (hbS : b ∈ S) (hqb1 : ‖q b‖ < 1) {eL : Fin N}
+    (heL : eL.val = N - 1) :
+    (∑ σ : Cfg (n + 1) N, if NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧ σ eL = b.succ then
+        ∏ y : Fin N, (‖extP q (σ y)‖ ^ 2) ^ y.val else 0) ≤
+      pvbsBoundaryScale q * (pvbsMultiDecayRate q ^ 2) ^ (N - 1) * pvbsPartitionFn q N S := by
+  have hBpos := pvbsBoundaryScale_pos q
+  have hqb0 : 0 < ‖q b‖ := norm_pos_iff.mpr (hq0 b)
+  have hZ := pvbsPartitionFn_insert_ge_left (Finset.notMem_erase b S) hqb1 hnN
+  rw [Finset.insert_erase hbS] at hZ
+  have hpow : (‖q b‖ ^ 2) ^ n * ‖q b‖⁻¹ ^ (2 * n) = 1 := by
+    rw [inv_pow, ← pow_mul, mul_inv_cancel₀ (pow_ne_zero _ hqb0.ne')]
+  have hZle : pvbsPartitionFn q N (S.erase b) ≤ pvbsBoundaryScale q * pvbsPartitionFn q N S :=
+    calc pvbsPartitionFn q N (S.erase b)
+        = ‖q b‖⁻¹ ^ (2 * n) * ((‖q b‖ ^ 2) ^ n * pvbsPartitionFn q N (S.erase b)) := by
+          linear_combination -pvbsPartitionFn q N (S.erase b) * hpow
+      _ ≤ pvbsBoundaryScale q * pvbsPartitionFn q N S :=
+          mul_le_mul (norm_inv_pow_le_pvbsBoundaryScale q b) hZ
+            (mul_nonneg (by positivity) (pvbsPartitionFn_nonneg q N _)) hBpos.le
+  calc _ ≤ (‖q b‖ ^ 2) ^ (N - 1) * pvbsPartitionFn q N (S.erase b) :=
+        heL ▸ sum_wtSq_at_site_le q N S hbS eL
+    _ ≤ (pvbsMultiDecayRate q ^ 2) ^ (N - 1) * (pvbsBoundaryScale q * pvbsPartitionFn q N S) :=
+        mul_le_mul (pow_le_pow_left₀ (sq_nonneg _) (pow_le_pow_left₀ (norm_nonneg _)
+          (norm_le_pvbsMultiDecayRate q hqb1) 2) _) hZle (pvbsPartitionFn_nonneg q N _)
+          (by positivity)
+    _ = pvbsBoundaryScale q * (pvbsMultiDecayRate q ^ 2) ^ (N - 1) * pvbsPartitionFn q N S := by
+        ring
+
+open Classical in
+/-- For a supercritical species `a ∈ S`, the weight of the configurations with an empty last site is
+at most `1 + D_q` times the weight of those with `a` at the last site. -/
+private theorem sum_wtSq_last_site_zero_le {q : Fin n → ℂ} {N : ℕ} {S : Finset (Fin n)} {a : Fin n}
+    (haS : a ∈ S) (hqa1 : 1 < ‖q a‖) {eL : Fin N} (heL : eL.val = N - 1) :
+    (∑ σ : Cfg (n + 1) N, if NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧ σ eL = 0 then
+        ∏ y : Fin N, (‖extP q (σ y)‖ ^ 2) ^ y.val else 0) ≤
+      (1 + pvbsGapDenomSum q) * ∑ σ : Cfg (n + 1) N,
+        if NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧ σ eL = a.succ then
+          ∏ y : Fin N, (‖extP q (σ y)‖ ^ 2) ^ y.val else 0 := by
+  have hqa0 : 0 < ‖q a‖ := zero_lt_one.trans hqa1
+  have hsw := sum_wtSq_zero_le_of_swap S haS eL (fun x => (‖q a‖⁻¹ ^ 2) ^ (N - 1 - x.val))
+    (fun _ => by positivity) fun σ x h0 hx => by
+      have hpow : (‖q a‖ ^ 2) ^ (N - 1) * (‖q a‖⁻¹ ^ 2) ^ (N - 1 - x.val) =
+          (‖q a‖ ^ 2) ^ x.val := by
+        have := x.isLt
+        rw [inv_pow, inv_pow, ← pow_mul, ← pow_mul, ← pow_mul,
+          show 2 * (N - 1) = 2 * x.val + 2 * (N - 1 - x.val) by omega, pow_add,
+          mul_assoc, mul_inv_cancel₀ (pow_ne_zero _ hqa0.ne'), mul_one]
+      exact mul_left_cancel₀ (pow_ne_zero _ (pow_ne_zero _ hqa0.ne')) <|
+        (heL ▸ wtSq_comp_swap_zero (x₀ := eL) h0 hx).trans (by rw [← mul_assoc, hpow])
+  have hgeom : (∑ x : Fin N, (‖q a‖⁻¹ ^ 2) ^ (N - 1 - x.val)) ≤ 1 + pvbsGapDenomSum q := by
+    have hrev : (∑ x : Fin N, (‖q a‖⁻¹ ^ 2) ^ (N - 1 - x.val)) =
+        ∑ x : Fin N, (‖q a‖⁻¹ ^ 2) ^ x.val :=
+      (Finset.sum_congr rfl fun x _ => by
+        rw [show N - 1 - x.val = (Fin.revPerm x).val by simp [Fin.val_rev]; omega]).trans
+        (Equiv.sum_comp (Fin.revPerm (n := N)) (fun x : Fin N => (‖q a‖⁻¹ ^ 2) ^ x.val))
+    have hlt1 : ‖q a‖⁻¹ ^ 2 < 1 :=
+      pow_lt_one₀ (inv_nonneg.mpr hqa0.le) (inv_lt_one_of_one_lt₀ hqa1) two_ne_zero
+    have heq : (1 - ‖q a‖⁻¹ ^ 2)⁻¹ = 1 + (‖q a‖ ^ 2 - 1)⁻¹ := by
+      have hne1 : ‖q a‖ ^ 2 - 1 ≠ 0 :=
+        (sub_pos.mpr (one_lt_pow₀ hqa1 two_ne_zero)).ne'
+      have hne2 : ‖q a‖ ^ 2 ≠ 0 := by positivity
+      rw [inv_pow]; field_simp [hne1, hne2]; ring
+    rw [hrev]
+    exact (geom_sum_le_inv_one_sub (sq_nonneg _) hlt1 N).trans
+      (by rw [heq]; linarith [inv_sub_one_le_pvbsGapDenomSum q hqa1])
+  exact hsw.trans (mul_le_mul_of_nonneg_right hgeom (Finset.sum_nonneg fun σ _ => by
+    split_ifs
+    · exact Finset.prod_nonneg fun _ _ => by positivity
+    · exact le_rfl))
+
+open Classical in
+/-- **Good configurations with a subcritical species.** If `S` contains a subcritical species, the
+configurations with a subcritical species at the first site and none at the last site carry at least
+the fraction `1 / (2 C₀)` of the partition function, and the parameter at the first site is at most
+`r` times the parameter at the last site. -/
+private theorem exists_goodCfg_of_subcritical {q : Fin n → ℂ} (hq1 : ∀ i, ‖q i‖ ≠ 1) {N : ℕ}
+    {S : Finset (Fin n)} {a : Fin n} (haS : a ∈ S) (hqa1 : ‖q a‖ < 1) {e0 eL : Fin N}
+    (he0 : e0.val = 0) {C₀ : ℝ} (hC₀ : C₀ = 2 + pvbsGapDenomSum q)
+    (hbadGt_le : (∑ σ : Cfg (n + 1) N,
+      if NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧
+          ∃ b ∈ S.filter (fun i => 1 < ‖q i‖), σ e0 = b.succ then
+        ∏ y : Fin N, (‖extP q (σ y)‖ ^ 2) ^ y.val else 0) ≤ 1 / (4 * C₀) * pvbsPartitionFn q N S)
+    (hbadLt_le : (∑ σ : Cfg (n + 1) N,
+      if NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧
+          ∃ b ∈ S.filter (fun i => ‖q i‖ < 1), σ eL = b.succ then
+        ∏ y : Fin N, (‖extP q (σ y)‖ ^ 2) ^ y.val else 0) ≤ 1 / (4 * C₀) * pvbsPartitionFn q N S) :
+    ∃ good : Cfg (n + 1) N → Prop,
+      (1 / (2 * C₀)) * pvbsPartitionFn q N S ≤
+        (∑ σ : Cfg (n + 1) N, if good σ then ∏ y : Fin N, (‖extP q (σ y)‖ ^ 2) ^ y.val else 0) ∧
+      ∀ σ, good σ → NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧
+        0 < ‖extP q (σ eL)‖ ∧ ‖extP q (σ e0)‖ ≤ pvbsMultiDecayRate q * ‖extP q (σ eL)‖ := by
+  let r := pvbsMultiDecayRate q
+  let D := pvbsGapDenomSum q
+  have hr0 := pvbsMultiDecayRate_nonneg q
+  have hD0 := pvbsGapDenomSum_nonneg q
+  have hC₀_pos : 0 < C₀ := by rw [hC₀]; linarith
+  let wtSq (σ : Cfg (n + 1) N) : ℝ := ∏ x : Fin N, (‖extP q (σ x)‖ ^ 2) ^ x.val
+  have hwt_nn (σ : Cfg (n + 1) N) : 0 ≤ wtSq σ := Finset.prod_nonneg fun _ _ => by positivity
+  have hZnn := pvbsPartitionFn_nonneg q N S
+  let Slt := S.filter fun i : Fin n => ‖q i‖ < 1
+  let Sgt := S.filter fun i : Fin n => 1 < ‖q i‖
+  have ha_mem : a ∈ Slt := Finset.mem_filter.mpr ⟨haS, hqa1⟩
+  let badGt := ∑ σ : Cfg (n + 1) N,
+    if NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧ ∃ b ∈ Sgt, σ e0 = b.succ then wtSq σ else 0
+  let Mlt := ∑ σ : Cfg (n + 1) N,
+    if NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧ ∃ b ∈ Slt, σ e0 = b.succ then wtSq σ
+    else 0
+  let M0 := ∑ σ : Cfg (n + 1) N,
+    if NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧ σ e0 = 0 then wtSq σ else 0
+  let badLt := ∑ σ : Cfg (n + 1) N,
+    if NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧ ∃ b ∈ Slt, σ eL = b.succ then wtSq σ
+    else 0
+  have hpart : pvbsPartitionFn q N S ≤ Mlt + M0 + badGt := by
+    dsimp only [pvbsPartitionFn, Mlt, M0, badGt]
+    rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+    refine Finset.sum_le_sum fun σ _ => ?_
+    change (if NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S then wtSq σ else 0) ≤ _
+    by_cases h : NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S
+    · rw [ite_eq_left h]; cases h0 : σ e0 using Fin.cases with
+      | zero => simp only [h, and_self, ↓reduceIte]; split_ifs <;> linarith only [hwt_nn σ]
+      | succ b =>
+        have hbS : b ∈ S := h.2 ▸ Finset.mem_filter.mpr ⟨Finset.mem_univ _, e0, h0⟩
+        rcases lt_or_gt_of_ne (hq1 b) with hlt | hgt
+        · have hm : NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧
+              ∃ b' ∈ Slt, b.succ = b'.succ :=
+            ⟨h.1, h.2, b, Finset.mem_filter.mpr ⟨hbS, hlt⟩, rfl⟩
+          simp only [hm, and_self, ↓reduceIte]; split_ifs <;> linarith only [hwt_nn σ]
+        · have hm : NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧
+              ∃ b' ∈ Sgt, b.succ = b'.succ :=
+            ⟨h.1, h.2, b, Finset.mem_filter.mpr ⟨hbS, hgt⟩, rfl⟩
+          simp only [hm, and_self, ↓reduceIte]; split_ifs <;> linarith only [hwt_nn σ]
+    · rw [ite_eq_right h]; split_ifs <;> linarith only [hwt_nn σ]
+  have hM0_le : M0 ≤ D * Mlt :=
+    (sum_wtSq_zero_le_of_swap S haS e0 (fun x => (‖q a‖ ^ 2) ^ x.val) (fun _ => by positivity)
+      fun σ x h0 hx => by simpa [he0] using wtSq_comp_swap_zero h0 hx).trans
+    (mul_le_mul ((geom_sum_le_inv_one_sub (sq_nonneg _)
+        (pow_lt_one₀ (norm_nonneg _) hqa1 two_ne_zero) N).trans
+          (inv_one_sub_le_pvbsGapDenomSum q hqa1))
+      (Finset.sum_le_sum fun σ _ => by
+        by_cases h : NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧ σ e0 = a.succ
+        · rw [ite_eq_left h, ite_eq_left ⟨h.1, h.2.1, a, ha_mem, h.2.2⟩]
+        · rw [ite_eq_right h]; split_ifs <;> linarith only [hwt_nn σ])
+      (Finset.sum_nonneg fun σ _ => by split_ifs <;> linarith only [hwt_nn σ]) hD0)
+  let good (σ : Cfg (n + 1) N) : Prop := NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧
+    (∃ b ∈ Slt, σ e0 = b.succ) ∧ ∀ c ∈ Slt, σ eL ≠ c.succ
+  refine ⟨good, ?_, ?_⟩
+  · have hMlt_nn : 0 ≤ Mlt :=
+      Finset.sum_nonneg fun σ _ => by split_ifs <;> linarith only [hwt_nn σ]
+    have hMgt_le : badGt ≤ (1 / 4 : ℝ) * pvbsPartitionFn q N S := hbadGt_le.trans
+      (mul_le_mul_of_nonneg_right (by
+        rw [div_le_div_iff₀ (by positivity) (by positivity)]
+        rw [hC₀]; linarith) hZnn)
+    have hMlt_ge : (3 / (4 * C₀)) * pvbsPartitionFn q N S ≤ Mlt := by
+      have h1 : (3 / 4 : ℝ) * pvbsPartitionFn q N S ≤ C₀ * Mlt := by rw [hC₀]; linarith
+      rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]; linarith
+    calc (1 / (2 * C₀)) * pvbsPartitionFn q N S
+        = (3 / (4 * C₀)) * pvbsPartitionFn q N S - (1 / (4 * C₀)) * pvbsPartitionFn q N S := by
+            field_simp [hC₀_pos.ne']; ring
+      _ ≤ Mlt - badLt := sub_le_sub hMlt_ge hbadLt_le
+      _ ≤ _ := sub_le_iff_le_add.mpr (by
+            dsimp only [Mlt, badLt]
+            rw [← Finset.sum_add_distrib]
+            refine Finset.sum_le_sum fun σ _ => ?_
+            by_cases h1 :
+                NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧ ∃ b ∈ Slt, σ e0 = b.succ
+            · rw [ite_eq_left h1]; by_cases h2 : ∀ c ∈ Slt, σ eL ≠ c.succ
+              · rw [ite_eq_left ⟨h1.1, h1.2.1, h1.2.2, h2⟩]
+                split_ifs <;> linarith only [hwt_nn σ]
+              · have h2' : ∃ c ∈ Slt, σ eL = c.succ := by push Not at h2; exact h2
+                rw [ite_eq_right (fun hg => h2 hg.2.2.2), zero_add,
+                  ite_eq_left ⟨h1.1, h1.2.1, h2'⟩]
+            · rw [ite_eq_right h1]; split_ifs <;> linarith only [hwt_nn σ])
+  · rintro σ ⟨hnd, hset, ⟨b, hb_mem, h0⟩, hnot⟩
+    have hx1 : 1 ≤ ‖extP q (σ eL)‖ := by
+      cases hL : σ eL using Fin.cases with
+      | zero => simp [pvbsMultiExtParam]
+      | succ c =>
+        have hcS : c ∈ S := hset ▸ Finset.mem_filter.mpr ⟨Finset.mem_univ _, eL, hL⟩
+        have hnotlt : ¬ ‖q c‖ < 1 := fun hlt => hnot c (Finset.mem_filter.mpr ⟨hcS, hlt⟩) hL
+        simp only [pvbsMultiExtParam, Fin.cases_succ]; linarith
+    exact ⟨hnd, hset, lt_of_lt_of_le zero_lt_one hx1, by
+      rw [h0]; simp only [pvbsMultiExtParam, Fin.cases_succ]
+      exact (norm_le_pvbsMultiDecayRate q (Finset.mem_filter.mp hb_mem).2).trans
+        (le_mul_of_one_le_right hr0 hx1)⟩
+
+open Classical in
+/-- **Good configurations without subcritical species.** If all species of the nonempty set `S` are
+supercritical, the configurations with a species at the last site and an empty first site carry at
+least the fraction `1 / (2 C₀)` of the partition function, and the parameter at the first site is at
+most `r` times the parameter at the last site. -/
+private theorem exists_goodCfg_of_supercritical {q : Fin n → ℂ} {N : ℕ}
+    {S : Finset (Fin n)} (hS : S.Nonempty) (hSgt_mem : ∀ i ∈ S, 1 < ‖q i‖) {e0 eL : Fin N}
+    (heL : eL.val = N - 1) {C₀ : ℝ} (hC₀ : C₀ = 2 + pvbsGapDenomSum q)
+    (hbadGt_le : (∑ σ : Cfg (n + 1) N,
+      if NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧
+          ∃ b ∈ S.filter (fun i => 1 < ‖q i‖), σ e0 = b.succ then
+        ∏ y : Fin N, (‖extP q (σ y)‖ ^ 2) ^ y.val else 0) ≤ 1 / (4 * C₀) * pvbsPartitionFn q N S) :
+    ∃ good : Cfg (n + 1) N → Prop,
+      (1 / (2 * C₀)) * pvbsPartitionFn q N S ≤
+        (∑ σ : Cfg (n + 1) N, if good σ then ∏ y : Fin N, (‖extP q (σ y)‖ ^ 2) ^ y.val else 0) ∧
+      ∀ σ, good σ → NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧
+        0 < ‖extP q (σ eL)‖ ∧ ‖extP q (σ e0)‖ ≤ pvbsMultiDecayRate q * ‖extP q (σ eL)‖ := by
+  let r := pvbsMultiDecayRate q
+  let D := pvbsGapDenomSum q
+  have hr0 := pvbsMultiDecayRate_nonneg q
+  have hD0 := pvbsGapDenomSum_nonneg q
+  have hC₀_pos : 0 < C₀ := by rw [hC₀]; linarith
+  let wtSq (σ : Cfg (n + 1) N) : ℝ := ∏ x : Fin N, (‖extP q (σ x)‖ ^ 2) ^ x.val
+  have hwt_nn (σ : Cfg (n + 1) N) : 0 ≤ wtSq σ := Finset.prod_nonneg fun _ _ => by positivity
+  have hZnn := pvbsPartitionFn_nonneg q N S
+  let Sgt := S.filter fun i : Fin n => 1 < ‖q i‖
+  let badGt := ∑ σ : Cfg (n + 1) N,
+    if NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧ ∃ b ∈ Sgt, σ e0 = b.succ then wtSq σ else 0
+  obtain ⟨a, haS⟩ := hS
+  have hqa1 := hSgt_mem a haS
+  let MR := ∑ σ : Cfg (n + 1) N,
+    if NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧ ∃ b ∈ S, σ eL = b.succ then wtSq σ else 0
+  let M0 := ∑ σ : Cfg (n + 1) N,
+    if NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧ σ eL = 0 then wtSq σ else 0
+  have hpart : pvbsPartitionFn q N S ≤ MR + M0 := by
+    dsimp only [pvbsPartitionFn, MR, M0]
+    rw [← Finset.sum_add_distrib]
+    refine Finset.sum_le_sum fun σ _ => ?_
+    change (if NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S then wtSq σ else 0) ≤ _
+    by_cases h : NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S
+    · rw [ite_eq_left h]; cases hL : σ eL using Fin.cases with
+      | zero => simp only [h, and_self, ↓reduceIte]; split_ifs <;> linarith only [hwt_nn σ]
+      | succ b =>
+        have hbS : b ∈ S := h.2 ▸ Finset.mem_filter.mpr ⟨Finset.mem_univ _, eL, hL⟩
+        have hm : NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧
+            ∃ b' ∈ S, b.succ = b'.succ := ⟨h.1, h.2, b, hbS, rfl⟩
+        simp only [hm, and_self, ↓reduceIte]; split_ifs <;> linarith only [hwt_nn σ]
+    · rw [ite_eq_right h]; split_ifs <;> linarith only [hwt_nn σ]
+  have hM0_le : M0 ≤ (1 + D) * MR :=
+    (sum_wtSq_last_site_zero_le haS hqa1 heL).trans (mul_le_mul_of_nonneg_left
+      (Finset.sum_le_sum fun σ _ => by
+        by_cases h : NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧ σ eL = a.succ
+        · rw [ite_eq_left h, ite_eq_left ⟨h.1, h.2.1, a, haS, h.2.2⟩]
+        · rw [ite_eq_right h]; split_ifs <;> linarith only [hwt_nn σ]) (by positivity))
+  let good (σ : Cfg (n + 1) N) : Prop :=
+    NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧ (∃ b ∈ S, σ eL = b.succ) ∧ σ e0 = 0
+  refine ⟨good, ?_, ?_⟩
+  · have hMR_ge : (1 / C₀) * pvbsPartitionFn q N S ≤ MR := by
+      rw [one_div, inv_mul_le_iff₀ hC₀_pos]; rw [hC₀]; linarith
+    have hcoef : (1 / (2 * C₀) : ℝ) ≤ 1 / C₀ - 1 / (4 * C₀) := by
+      rw [show 1 / C₀ - 1 / (4 * C₀) = 3 / (4 * C₀) by field_simp [hC₀_pos.ne']; ring,
+        div_le_div_iff₀ (by positivity) (by positivity)]
+      linarith
+    calc (1 / (2 * C₀)) * pvbsPartitionFn q N S
+        ≤ (1 / C₀ - 1 / (4 * C₀)) * pvbsPartitionFn q N S :=
+            mul_le_mul_of_nonneg_right hcoef hZnn
+      _ = (1 / C₀) * pvbsPartitionFn q N S - (1 / (4 * C₀)) * pvbsPartitionFn q N S := by ring
+      _ ≤ MR - badGt := sub_le_sub hMR_ge hbadGt_le
+      _ ≤ _ := sub_le_iff_le_add.mpr (by
+            dsimp only [MR, badGt]
+            rw [← Finset.sum_add_distrib]
+            refine Finset.sum_le_sum fun σ _ => ?_
+            by_cases h1 :
+                NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧ ∃ b ∈ S, σ eL = b.succ
+            · rw [ite_eq_left h1]; by_cases h0 : σ e0 = 0
+              · rw [ite_eq_left ⟨h1.1, h1.2.1, h1.2.2, h0⟩]
+                split_ifs <;> linarith only [hwt_nn σ]
+              · obtain ⟨b₀, hb₀⟩ := Fin.exists_succ_eq.mpr h0
+                have hb₀S : b₀ ∈ S :=
+                  h1.2.1 ▸ Finset.mem_filter.mpr ⟨Finset.mem_univ _, e0, hb₀.symm⟩
+                rw [ite_eq_right (fun hg => h0 hg.2.2.2), zero_add,
+                  ite_eq_left ⟨h1.1, h1.2.1, b₀,
+                    Finset.mem_filter.mpr ⟨hb₀S, hSgt_mem b₀ hb₀S⟩, hb₀.symm⟩]
+            · rw [ite_eq_right h1]; split_ifs <;> linarith only [hwt_nn σ])
+  · rintro σ ⟨hnd, hset, ⟨b, hbS, hL⟩, h0⟩
+    have hqb1 := hSgt_mem b hbS
+    have hqb0 : 0 < ‖q b‖ := zero_lt_one.trans hqb1
+    refine ⟨hnd, hset, by rw [hL]; simpa [pvbsMultiExtParam] using hqb0, ?_⟩
+    rw [hL, h0]; simp only [pvbsMultiExtParam, Fin.cases_zero, Fin.cases_succ, norm_one]
+    rw [show (1 : ℝ) = ‖q b‖⁻¹ * ‖q b‖ from (inv_mul_cancel₀ hqb0.ne').symm]
+    exact mul_le_mul_of_nonneg_right (norm_inv_le_pvbsMultiDecayRate q hqb1) hqb0.le
+
 /-- **Uniform closing-bond energy lower bound on nonempty open-chain boundary states.**
 For every `n : ℕ`, every admissible exchange phase `η`, and every nonzero noncritical parameter
 vector `q : Fin n → ℂ` (`∀ i, q i ≠ 0 ∧ ‖q i‖ ≠ 1`), there exist `δ ∈ (0, 1]` and
@@ -302,44 +633,14 @@ theorem exists_closingBond_lower_bound_pvbsMultiOpenGroundState {q : Fin n → �
     (isStarProjection_pvbsMultiRingInteraction_term q η hN eL) _).1, PiLp.norm_sq_eq_of_L2]
   let Slt := S.filter fun i : Fin n => ‖q i‖ < 1
   let Sgt := S.filter fun i : Fin n => 1 < ‖q i‖
-  let badGt := ∑ σ : Cfg (n + 1) N,
-    if NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧ ∃ b ∈ Sgt, σ e0 = b.succ then wtSq σ else 0
-  have hbadGt_le : badGt ≤ (1 / (4 * C₀)) * pvbsPartitionFn q N S := by
-    have hterm (b : Fin n) (hb : b ∈ Sgt) :
-        (∑ σ : Cfg (n + 1) N,
-          if NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧ σ e0 = b.succ then wtSq σ else 0) ≤
-          B * (r ^ 2) ^ (N - 1) * pvbsPartitionFn q N S := by
-      have hbS := (Finset.mem_filter.mp hb).1
-      have hqb1 := (Finset.mem_filter.mp hb).2
-      have hqb0 : 0 < ‖q b‖ := zero_lt_one.trans hqb1
-      have hsite := sum_wtSq_at_site_le q N S hbS e0
-      simp only [e0, pow_zero, one_mul] at hsite
-      have hZ := pvbsPartitionFn_insert_ge_right (Finset.notMem_erase b S) hqb1 hnN
-      rw [Finset.insert_erase hbS] at hZ
-      have hpow : (‖q b‖ ^ 2) ^ (N - n) * (‖q b‖ ^ (2 * n) * (‖q b‖⁻¹ ^ 2) ^ N) = 1 := by
-        rw [inv_pow, inv_pow, ← pow_mul, ← pow_mul, show 2 * N = 2 * (N - n) + 2 * n by omega,
-          pow_add, mul_inv_rev]
-        field_simp [hqb0.ne']
-      have hr_le : (‖q b‖⁻¹ ^ 2) ^ N ≤ (r ^ 2) ^ (N - 1) :=
-        (pow_le_pow_left₀ (sq_nonneg _) (pow_le_pow_left₀ (inv_nonneg.mpr (norm_nonneg _))
-          (norm_inv_le_pvbsMultiDecayRate q hqb1) 2) N).trans
-          (pow_le_pow_of_le_one (sq_nonneg r) (pow_le_one₀ hr0 hr1.le) (by omega))
-      calc _ ≤ pvbsPartitionFn q N (S.erase b) := hsite
-        _ = (‖q b‖ ^ (2 * n) * (‖q b‖⁻¹ ^ 2) ^ N) *
-              ((‖q b‖ ^ 2) ^ (N - n) * pvbsPartitionFn q N (S.erase b)) := by
-            linear_combination -pvbsPartitionFn q N (S.erase b) * hpow
-        _ ≤ (B * (r ^ 2) ^ (N - 1)) * pvbsPartitionFn q N S :=
-            mul_le_mul (mul_le_mul (norm_pow_le_pvbsBoundaryScale q b) hr_le
-              (by positivity) hBpos.le)
-              hZ (mul_nonneg (by positivity) (pvbsPartitionFn_nonneg q N _)) (by positivity)
-    have hsum := (sum_exists_at_site_le S Sgt e0 wtSq hwt_nn).trans (Finset.sum_le_sum hterm)
-    rw [Finset.sum_const, nsmul_eq_mul] at hsum
-    have hc : (Sgt.card : ℝ) ≤ n := by exact_mod_cast (by simpa using Sgt.card_le_univ)
-    have hstep : (Sgt.card : ℝ) * (B * (r ^ 2) ^ (N - 1) * pvbsPartitionFn q N S) ≤
-        ((n : ℝ) * B * (r ^ 2) ^ (N - 1)) * pvbsPartitionFn q N S := by
-      rw [mul_assoc (n : ℝ), mul_assoc (n : ℝ)]
-      exact mul_le_mul_of_nonneg_right hc (mul_nonneg (mul_nonneg hBpos.le (by positivity)) hZnn)
-    exact hsum.trans (hstep.trans (mul_le_mul_of_nonneg_right htail hZnn))
+  have hbadGt_le := sum_exists_at_site_le_of_forall S Sgt e0 wtSq hwt_nn
+    (κ := 1 / (4 * C₀)) (c := B * (r ^ 2) ^ (N - 1)) (by positivity) hZnn
+    (by rwa [← mul_assoc]) fun b hb => sum_wtSq_first_site_supercritical_le hq1 hnN
+      (Finset.mem_filter.mp hb).1 (Finset.mem_filter.mp hb).2 rfl
+  have hbadLt_le := sum_exists_at_site_le_of_forall S Slt eL wtSq hwt_nn
+    (κ := 1 / (4 * C₀)) (c := B * (r ^ 2) ^ (N - 1)) (by positivity) hZnn
+    (by rwa [← mul_assoc]) fun b hb => sum_wtSq_last_site_subcritical_le hq0 hnN
+      (Finset.mem_filter.mp hb).1 (Finset.mem_filter.mp hb).2 rfl
   have hfinish (good : Cfg (n + 1) N → Prop)
       (hgood : (1 / (2 * C₀)) * pvbsPartitionFn q N S ≤
         ∑ σ : Cfg (n + 1) N, if good σ then wtSq σ else 0)
@@ -363,213 +664,13 @@ theorem exists_closingBond_lower_bound_pvbsMultiOpenGroundState {q : Fin n → �
     linarith only [hpt, hδ_eq, hgood]
   by_cases hSlt : Slt.Nonempty
   · obtain ⟨a, ha_mem⟩ := hSlt
-    have haS := (Finset.mem_filter.mp ha_mem).1
-    have hqa1 := (Finset.mem_filter.mp ha_mem).2
-    let Mlt := ∑ σ : Cfg (n + 1) N,
-      if NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧ ∃ b ∈ Slt, σ e0 = b.succ then wtSq σ
-      else 0
-    let M0 := ∑ σ : Cfg (n + 1) N,
-      if NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧ σ e0 = 0 then wtSq σ else 0
-    let badLt := ∑ σ : Cfg (n + 1) N,
-      if NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧ ∃ b ∈ Slt, σ eL = b.succ then wtSq σ
-      else 0
-    have hpart : pvbsPartitionFn q N S ≤ Mlt + M0 + badGt := by
-      dsimp only [pvbsPartitionFn, Mlt, M0, badGt]
-      rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
-      refine Finset.sum_le_sum fun σ _ => ?_
-      change (if NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S then wtSq σ else 0) ≤ _
-      by_cases h : NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S
-      · rw [ite_eq_left h]; cases h0 : σ e0 using Fin.cases with
-        | zero => simp only [h, and_self, ↓reduceIte]; split_ifs <;> linarith only [hwt_nn σ]
-        | succ b =>
-          have hbS : b ∈ S := h.2 ▸ Finset.mem_filter.mpr ⟨Finset.mem_univ _, e0, h0⟩
-          rcases lt_or_gt_of_ne (hq1 b) with hlt | hgt
-          · have hm : NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧
-                ∃ b' ∈ Slt, b.succ = b'.succ :=
-              ⟨h.1, h.2, b, Finset.mem_filter.mpr ⟨hbS, hlt⟩, rfl⟩
-            simp only [hm, and_self, ↓reduceIte]; split_ifs <;> linarith only [hwt_nn σ]
-          · have hm : NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧
-                ∃ b' ∈ Sgt, b.succ = b'.succ :=
-              ⟨h.1, h.2, b, Finset.mem_filter.mpr ⟨hbS, hgt⟩, rfl⟩
-            simp only [hm, and_self, ↓reduceIte]; split_ifs <;> linarith only [hwt_nn σ]
-      · rw [ite_eq_right h]; split_ifs <;> linarith only [hwt_nn σ]
-    have hM0_le : M0 ≤ D * Mlt :=
-      (sum_wtSq_zero_le_of_swap S haS e0 (fun x => (‖q a‖ ^ 2) ^ x.val) (fun _ => by positivity)
-        fun σ x h0 hx => by simpa [e0] using wtSq_comp_swap_zero h0 hx).trans
-      (mul_le_mul ((geom_sum_le_inv_one_sub (sq_nonneg _)
-          (pow_lt_one₀ (norm_nonneg _) hqa1 two_ne_zero) N).trans
-            (inv_one_sub_le_pvbsGapDenomSum q hqa1))
-        (Finset.sum_le_sum fun σ _ => by
-          by_cases h : NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧ σ e0 = a.succ
-          · rw [ite_eq_left h, ite_eq_left ⟨h.1, h.2.1, a, ha_mem, h.2.2⟩]
-          · rw [ite_eq_right h]; split_ifs <;> linarith only [hwt_nn σ])
-        (Finset.sum_nonneg fun σ _ => by split_ifs <;> linarith only [hwt_nn σ]) hD0)
-    have hbadLt_le : badLt ≤ (1 / (4 * C₀)) * pvbsPartitionFn q N S := by
-      have hterm (b : Fin n) (hb : b ∈ Slt) :
-          (∑ σ : Cfg (n + 1) N,
-            if NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧ σ eL = b.succ then wtSq σ else 0) ≤
-            B * (r ^ 2) ^ (N - 1) * pvbsPartitionFn q N S := by
-        have hbS := (Finset.mem_filter.mp hb).1
-        have hqb1 := (Finset.mem_filter.mp hb).2
-        have hqb0 : 0 < ‖q b‖ := norm_pos_iff.mpr (hq0 b)
-        have hZ := pvbsPartitionFn_insert_ge_left (Finset.notMem_erase b S) hqb1 hnN
-        rw [Finset.insert_erase hbS] at hZ
-        have hpow : (‖q b‖ ^ 2) ^ n * ‖q b‖⁻¹ ^ (2 * n) = 1 := by
-          rw [inv_pow, ← pow_mul, mul_inv_cancel₀ (pow_ne_zero _ hqb0.ne')]
-        have hZle : pvbsPartitionFn q N (S.erase b) ≤ B * pvbsPartitionFn q N S :=
-          calc pvbsPartitionFn q N (S.erase b)
-              = ‖q b‖⁻¹ ^ (2 * n) * ((‖q b‖ ^ 2) ^ n * pvbsPartitionFn q N (S.erase b)) := by
-                linear_combination -pvbsPartitionFn q N (S.erase b) * hpow
-            _ ≤ B * pvbsPartitionFn q N S := mul_le_mul (norm_inv_pow_le_pvbsBoundaryScale q b)
-                hZ (mul_nonneg (by positivity) (pvbsPartitionFn_nonneg q N _)) hBpos.le
-        calc _ ≤ (‖q b‖ ^ 2) ^ (N - 1) * pvbsPartitionFn q N (S.erase b) :=
-              sum_wtSq_at_site_le q N S hbS eL
-          _ ≤ (r ^ 2) ^ (N - 1) * (B * pvbsPartitionFn q N S) :=
-              mul_le_mul (pow_le_pow_left₀ (sq_nonneg _) (pow_le_pow_left₀ (norm_nonneg _)
-                (norm_le_pvbsMultiDecayRate q hqb1) 2) _) hZle (pvbsPartitionFn_nonneg q N _)
-                (by positivity)
-          _ = B * (r ^ 2) ^ (N - 1) * pvbsPartitionFn q N S := by ring
-      have hsum := (sum_exists_at_site_le S Slt eL wtSq hwt_nn).trans (Finset.sum_le_sum hterm)
-      rw [Finset.sum_const, nsmul_eq_mul] at hsum
-      have hc : (Slt.card : ℝ) ≤ n := by exact_mod_cast (by simpa using Slt.card_le_univ)
-      have hstep : (Slt.card : ℝ) * (B * (r ^ 2) ^ (N - 1) * pvbsPartitionFn q N S) ≤
-          ((n : ℝ) * B * (r ^ 2) ^ (N - 1)) * pvbsPartitionFn q N S := by
-        rw [mul_assoc (n : ℝ), mul_assoc (n : ℝ)]
-        exact mul_le_mul_of_nonneg_right hc (mul_nonneg (mul_nonneg hBpos.le (by positivity)) hZnn)
-      exact hsum.trans (hstep.trans (mul_le_mul_of_nonneg_right htail hZnn))
-    let good (σ : Cfg (n + 1) N) : Prop := NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧
-      (∃ b ∈ Slt, σ e0 = b.succ) ∧ ∀ c ∈ Slt, σ eL ≠ c.succ
-    refine hfinish good ?_ ?_
-    · have hMlt_nn : 0 ≤ Mlt :=
-        Finset.sum_nonneg fun σ _ => by split_ifs <;> linarith only [hwt_nn σ]
-      have hMgt_le : badGt ≤ (1 / 4 : ℝ) * pvbsPartitionFn q N S := hbadGt_le.trans
-        (mul_le_mul_of_nonneg_right (by
-          rw [div_le_div_iff₀ (by positivity) (by positivity)]
-          dsimp [C₀]; linarith) hZnn)
-      have hMlt_ge : (3 / (4 * C₀)) * pvbsPartitionFn q N S ≤ Mlt := by
-        have h1 : (3 / 4 : ℝ) * pvbsPartitionFn q N S ≤ C₀ * Mlt := by dsimp [C₀]; linarith
-        rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]; linarith
-      calc (1 / (2 * C₀)) * pvbsPartitionFn q N S
-          = (3 / (4 * C₀)) * pvbsPartitionFn q N S - (1 / (4 * C₀)) * pvbsPartitionFn q N S := by
-              field_simp [hC₀_pos.ne']; ring
-        _ ≤ Mlt - badLt := sub_le_sub hMlt_ge hbadLt_le
-        _ ≤ _ := sub_le_iff_le_add.mpr (by
-              dsimp only [Mlt, badLt]
-              rw [← Finset.sum_add_distrib]
-              refine Finset.sum_le_sum fun σ _ => ?_
-              by_cases h1 :
-                  NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧ ∃ b ∈ Slt, σ e0 = b.succ
-              · rw [ite_eq_left h1]; by_cases h2 : ∀ c ∈ Slt, σ eL ≠ c.succ
-                · rw [ite_eq_left ⟨h1.1, h1.2.1, h1.2.2, h2⟩]
-                  split_ifs <;> linarith only [hwt_nn σ]
-                · have h2' : ∃ c ∈ Slt, σ eL = c.succ := by push Not at h2; exact h2
-                  rw [ite_eq_right (fun hg => h2 hg.2.2.2), zero_add,
-                    ite_eq_left ⟨h1.1, h1.2.1, h2'⟩]
-              · rw [ite_eq_right h1]; split_ifs <;> linarith only [hwt_nn σ])
-    · rintro σ ⟨hnd, hset, ⟨b, hb_mem, h0⟩, hnot⟩
-      have hx1 : 1 ≤ ‖extP q (σ eL)‖ := by
-        cases hL : σ eL using Fin.cases with
-        | zero => simp [pvbsMultiExtParam]
-        | succ c =>
-          have hcS : c ∈ S := hset ▸ Finset.mem_filter.mpr ⟨Finset.mem_univ _, eL, hL⟩
-          have hnotlt : ¬ ‖q c‖ < 1 := fun hlt => hnot c (Finset.mem_filter.mpr ⟨hcS, hlt⟩) hL
-          simp only [pvbsMultiExtParam, Fin.cases_succ]; linarith
-      exact ⟨hnd, hset, lt_of_lt_of_le zero_lt_one hx1, by
-        rw [h0]; simp only [pvbsMultiExtParam, Fin.cases_succ]
-        exact (norm_le_pvbsMultiDecayRate q (Finset.mem_filter.mp hb_mem).2).trans
-          (le_mul_of_one_le_right hr0 hx1)⟩
-  · have hSgt_mem (i : Fin n) (hi : i ∈ S) : 1 < ‖q i‖ := (lt_or_gt_of_ne (hq1 i)).resolve_left
-      fun hlt => hSlt ⟨i, Finset.mem_filter.mpr ⟨hi, hlt⟩⟩
-    obtain ⟨a, haS⟩ := hS
-    have hqa1 := hSgt_mem a haS
-    have hqa0 : 0 < ‖q a‖ := zero_lt_one.trans hqa1
-    let MR := ∑ σ : Cfg (n + 1) N,
-      if NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧ ∃ b ∈ S, σ eL = b.succ then wtSq σ else 0
-    let M0' := ∑ σ : Cfg (n + 1) N,
-      if NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧ σ eL = 0 then wtSq σ else 0
-    have hpart : pvbsPartitionFn q N S ≤ MR + M0' := by
-      dsimp only [pvbsPartitionFn, MR, M0']
-      rw [← Finset.sum_add_distrib]
-      refine Finset.sum_le_sum fun σ _ => ?_
-      change (if NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S then wtSq σ else 0) ≤ _
-      by_cases h : NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S
-      · rw [ite_eq_left h]; cases hL : σ eL using Fin.cases with
-        | zero => simp only [h, and_self, ↓reduceIte]; split_ifs <;> linarith only [hwt_nn σ]
-        | succ b =>
-          have hbS : b ∈ S := h.2 ▸ Finset.mem_filter.mpr ⟨Finset.mem_univ _, eL, hL⟩
-          have hm : NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧
-              ∃ b' ∈ S, b.succ = b'.succ := ⟨h.1, h.2, b, hbS, rfl⟩
-          simp only [hm, and_self, ↓reduceIte]; split_ifs <;> linarith only [hwt_nn σ]
-      · rw [ite_eq_right h]; split_ifs <;> linarith only [hwt_nn σ]
-    have hM0'_le : M0' ≤ (1 + D) * MR := by
-      have hsw := sum_wtSq_zero_le_of_swap S haS eL (fun x => (‖q a‖⁻¹ ^ 2) ^ (N - 1 - x.val))
-        (fun _ => by positivity) fun σ x h0 hx => by
-          have hpow : (‖q a‖ ^ 2) ^ (N - 1) * (‖q a‖⁻¹ ^ 2) ^ (N - 1 - x.val) =
-              (‖q a‖ ^ 2) ^ x.val := by
-            have := x.isLt
-            rw [inv_pow, inv_pow, ← pow_mul, ← pow_mul, ← pow_mul,
-              show 2 * (N - 1) = 2 * x.val + 2 * (N - 1 - x.val) by omega, pow_add,
-              mul_assoc, mul_inv_cancel₀ (pow_ne_zero _ hqa0.ne'), mul_one]
-          exact mul_left_cancel₀ (pow_ne_zero _ (pow_ne_zero _ hqa0.ne')) <|
-            (wtSq_comp_swap_zero (x₀ := eL) h0 hx).trans (by rw [← mul_assoc, hpow])
-      have hgeom : (∑ x : Fin N, (‖q a‖⁻¹ ^ 2) ^ (N - 1 - x.val)) ≤ 1 + D := by
-        have hrev : (∑ x : Fin N, (‖q a‖⁻¹ ^ 2) ^ (N - 1 - x.val)) =
-            ∑ x : Fin N, (‖q a‖⁻¹ ^ 2) ^ x.val :=
-          (Finset.sum_congr rfl fun x _ => by
-            rw [show N - 1 - x.val = (Fin.revPerm x).val by simp [Fin.val_rev]; omega]).trans
-            (Equiv.sum_comp (Fin.revPerm (n := N)) (fun x : Fin N => (‖q a‖⁻¹ ^ 2) ^ x.val))
-        have hlt1 : ‖q a‖⁻¹ ^ 2 < 1 :=
-          pow_lt_one₀ (inv_nonneg.mpr hqa0.le) (inv_lt_one_of_one_lt₀ hqa1) two_ne_zero
-        have heq : (1 - ‖q a‖⁻¹ ^ 2)⁻¹ = 1 + (‖q a‖ ^ 2 - 1)⁻¹ := by
-          have hne1 : ‖q a‖ ^ 2 - 1 ≠ 0 :=
-            (sub_pos.mpr (one_lt_pow₀ hqa1 two_ne_zero)).ne'
-          have hne2 : ‖q a‖ ^ 2 ≠ 0 := by positivity
-          rw [inv_pow]; field_simp [hne1, hne2]; ring
-        rw [hrev]
-        exact (geom_sum_le_inv_one_sub (sq_nonneg _) hlt1 N).trans
-          (by rw [heq]; linarith [inv_sub_one_le_pvbsGapDenomSum q hqa1])
-      exact hsw.trans (mul_le_mul hgeom (Finset.sum_le_sum fun σ _ => by
-          by_cases h : NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧ σ eL = a.succ
-          · rw [ite_eq_left h, ite_eq_left ⟨h.1, h.2.1, a, haS, h.2.2⟩]
-          · rw [ite_eq_right h]; split_ifs <;> linarith only [hwt_nn σ])
-        (Finset.sum_nonneg fun σ _ => by split_ifs <;> linarith only [hwt_nn σ]) (by linarith))
-    let good' (σ : Cfg (n + 1) N) : Prop :=
-      NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧ (∃ b ∈ S, σ eL = b.succ) ∧ σ e0 = 0
-    refine hfinish good' ?_ ?_
-    · have hMR_ge : (1 / C₀) * pvbsPartitionFn q N S ≤ MR := by
-        rw [one_div, inv_mul_le_iff₀ hC₀_pos]; dsimp [C₀]; linarith
-      have hcoef : (1 / (2 * C₀) : ℝ) ≤ 1 / C₀ - 1 / (4 * C₀) := by
-        rw [show 1 / C₀ - 1 / (4 * C₀) = 3 / (4 * C₀) by field_simp [hC₀_pos.ne']; ring,
-          div_le_div_iff₀ (by positivity) (by positivity)]
-        linarith
-      calc (1 / (2 * C₀)) * pvbsPartitionFn q N S
-          ≤ (1 / C₀ - 1 / (4 * C₀)) * pvbsPartitionFn q N S :=
-              mul_le_mul_of_nonneg_right hcoef hZnn
-        _ = (1 / C₀) * pvbsPartitionFn q N S - (1 / (4 * C₀)) * pvbsPartitionFn q N S := by ring
-        _ ≤ MR - badGt := sub_le_sub hMR_ge hbadGt_le
-        _ ≤ _ := sub_le_iff_le_add.mpr (by
-              dsimp only [MR, badGt]
-              rw [← Finset.sum_add_distrib]
-              refine Finset.sum_le_sum fun σ _ => ?_
-              by_cases h1 :
-                  NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧ ∃ b ∈ S, σ eL = b.succ
-              · rw [ite_eq_left h1]; by_cases h0 : σ e0 = 0
-                · rw [ite_eq_left ⟨h1.1, h1.2.1, h1.2.2, h0⟩]
-                  split_ifs <;> linarith only [hwt_nn σ]
-                · obtain ⟨b₀, hb₀⟩ := Fin.exists_succ_eq.mpr h0
-                  have hb₀S : b₀ ∈ S :=
-                    h1.2.1 ▸ Finset.mem_filter.mpr ⟨Finset.mem_univ _, e0, hb₀.symm⟩
-                  rw [ite_eq_right (fun hg => h0 hg.2.2.2), zero_add,
-                    ite_eq_left ⟨h1.1, h1.2.1, b₀,
-                      Finset.mem_filter.mpr ⟨hb₀S, hSgt_mem b₀ hb₀S⟩, hb₀.symm⟩]
-              · rw [ite_eq_right h1]; split_ifs <;> linarith only [hwt_nn σ])
-    · rintro σ ⟨hnd, hset, ⟨b, hbS, hL⟩, h0⟩
-      have hqb1 := hSgt_mem b hbS
-      have hqb0 : 0 < ‖q b‖ := zero_lt_one.trans hqb1
-      refine ⟨hnd, hset, by rw [hL]; simpa [pvbsMultiExtParam] using hqb0, ?_⟩
-      rw [hL, h0]; simp only [pvbsMultiExtParam, Fin.cases_zero, Fin.cases_succ, norm_one]
-      rw [show (1 : ℝ) = ‖q b‖⁻¹ * ‖q b‖ from (inv_mul_cancel₀ hqb0.ne').symm]
-      exact mul_le_mul_of_nonneg_right (norm_inv_le_pvbsMultiDecayRate q hqb1) hqb0.le
+    obtain ⟨good, hgood, hrat⟩ := exists_goodCfg_of_subcritical hq1 (Finset.mem_filter.mp ha_mem).1
+      (Finset.mem_filter.mp ha_mem).2 (rfl : e0.val = 0) rfl hbadGt_le hbadLt_le
+    exact hfinish good hgood hrat
+  · obtain ⟨good, hgood, hrat⟩ := exists_goodCfg_of_supercritical hS (fun i hi =>
+      (lt_or_gt_of_ne (hq1 i)).resolve_left fun hlt => hSlt ⟨i, Finset.mem_filter.mpr ⟨hi, hlt⟩⟩)
+      (rfl : eL.val = N - 1) rfl hbadGt_le
+    exact hfinish good hgood hrat
 
 /-! ### Section 2: Uniform periodic spectral gap (`N ≥ 2`) and phase-diagram dichotomy -/
 
@@ -664,7 +765,7 @@ theorem exists_pos_isGapped_pvbsMultiRing_of_ne_zero {q : Fin n → ℂ} {η : F
       rw [hu_norm, hPu_norm, Finset.mul_sum]
       refine Finset.sum_le_sum fun S hS => ?_
       have hlb := hclose_lb N hN hNN₀ S
-        (Finset.nonempty_iff_ne_empty.mpr (Finset.mem_erase.mp hS).1)
+        (Finset.ne_empty_iff_nonempty.mp (Finset.mem_erase.mp hS).1)
       rw [(re_inner_and_norm_le_of_isStarProjection hPstar _).1] at hlb
       rw [mul_left_comm]; exact mul_le_mul_of_nonneg_left hlb (sq_nonneg _)
     have hHopen_psd := Interaction.posSemidef_hamiltonian_chainTranslates

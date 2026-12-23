@@ -371,6 +371,44 @@ private theorem norm_toContinuousLinearMap_comp_le_of_comp_eq_zero {E : Type*}
 
 /-! ### Section 2: Uniform open-chain spectral gap for nonzero noncritical parameters -/
 
+/-- The quadratic forms of the window Hamiltonians on the bonds `m - l ≤ i ≤ m - 1`, summed over
+`m < N`, are nonnegative and at most `l` times the quadratic form of the open-chain Hamiltonian,
+because every bond lies in at most `l` windows. -/
+private theorem sum_re_inner_window_hamiltonian_le (q : Fin n → ℂ) (η : Fin n → Fin n → ℂ)
+    (l N : ℕ) (x : MSpace n N) :
+    0 ≤ ∑ m ∈ Finset.range N, (⟪toEuclideanLin ((Hopen q η N).restrict fun i =>
+        m - l ≤ i.val ∧ i.val + 2 ≤ m + 1).hamiltonian x, x⟫_ℂ).re ∧
+    (∑ m ∈ Finset.range N, (⟪toEuclideanLin ((Hopen q η N).restrict fun i =>
+        m - l ≤ i.val ∧ i.val + 2 ≤ m + 1).hamiltonian x, x⟫_ℂ).re) ≤
+      (l : ℝ) * (⟪toEuclideanLin (Hopen q η N).hamiltonian x, x⟫_ℂ).re := by
+  have hterm_nn (i : Fin (N + 1 - 2)) :
+      0 ≤ (⟪toEuclideanLin ((Hopen q η N).term i) x, x⟫_ℂ).re :=
+    (Matrix.isPositive_toEuclideanLin_iff.mpr
+      (posSemidef_pvbsMultiOpenInteraction_term q η N i)).re_inner_nonneg_left x
+  have hloc_eq (m : ℕ) : (⟪toEuclideanLin ((Hopen q η N).restrict fun i =>
+      m - l ≤ i.val ∧ i.val + 2 ≤ m + 1).hamiltonian x, x⟫_ℂ).re =
+      ∑ i ∈ univ.filter (fun i : Fin (N + 1 - 2) => m - l ≤ i.val ∧ i.val + 2 ≤ m + 1),
+        (⟪toEuclideanLin ((Hopen q η N).term i) x, x⟫_ℂ).re := by
+    simp only [Interaction.hamiltonian_restrict, Interaction.partialHamiltonian, map_sum,
+      LinearMap.sum_apply, sum_inner, Complex.re_sum]
+  have hH_eq : (⟪toEuclideanLin (Hopen q η N).hamiltonian x, x⟫_ℂ).re =
+      ∑ i : Fin (N + 1 - 2), (⟪toEuclideanLin ((Hopen q η N).term i) x, x⟫_ℂ).re := by
+    simp only [Interaction.hamiltonian, map_sum, LinearMap.sum_apply, sum_inner, Complex.re_sum]
+  refine ⟨Finset.sum_nonneg fun m _ => by
+      rw [hloc_eq]; exact Finset.sum_nonneg fun i _ => hterm_nn i, ?_⟩
+  simp_rw [hloc_eq, Finset.sum_filter]
+  rw [Finset.sum_comm, hH_eq, Finset.mul_sum]
+  refine Finset.sum_le_sum fun i _ => ?_
+  rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
+  refine mul_le_mul_of_nonneg_right ?_ (hterm_nn i)
+  have hsub : (Finset.range N).filter (fun m => m - l ≤ i.val ∧ i.val + 2 ≤ m + 1) ⊆
+      Finset.Icc (i.val + 1) (i.val + l) := fun m hm => by
+    have hm' := (Finset.mem_filter.mp hm).2
+    exact Finset.mem_Icc.mpr ⟨by omega, by omega⟩
+  have hcard : ((Finset.range N).filter (fun m => m - l ≤ i.val ∧ i.val + 2 ≤ m + 1)).card ≤ l :=
+    (Finset.card_le_card hsub).trans (by simp)
+  exact_mod_cast hcard
+
 /-- **Uniform open-chain multi-particle spectral gap for nonzero noncritical parameters.**
 For every `n : ℕ`, every admissible exchange phase `η`, and every `q : Fin n → ℂ` with
 `∀ i, q i ≠ 0 ∧ ‖q i‖ ≠ 1`, there exists `γ > 0` such that `pvbsMultiOpenInteraction q η N` is
@@ -448,34 +486,8 @@ theorem exists_pos_isGapped_pvbsMultiOpen_of_ne_zero {q : Fin n → ℂ} {η : F
   have hC1 : ∀ x : MSpace n N,
       0 ≤ ∑ m ∈ Finset.range N, (⟪localH m x, x⟫_ℂ).re ∧
       (∑ m ∈ Finset.range N, (⟪localH m x, x⟫_ℂ).re) ≤
-        (l : ℝ) * (⟪toEuclideanLin (Hopen q η N).hamiltonian x, x⟫_ℂ).re := by
-    intro x
-    have hterm_nn (i : Fin (N + 1 - 2)) :
-        0 ≤ (⟪toEuclideanLin ((Hopen q η N).term i) x, x⟫_ℂ).re :=
-      (Matrix.isPositive_toEuclideanLin_iff.mpr
-        (posSemidef_pvbsMultiOpenInteraction_term q η N i)).re_inner_nonneg_left x
-    have hloc_eq (m : ℕ) : (⟪localH m x, x⟫_ℂ).re =
-        ∑ i ∈ univ.filter (fun i : Fin (N + 1 - 2) => m - l ≤ i.val ∧ i.val + 2 ≤ m + 1),
-          (⟪toEuclideanLin ((Hopen q η N).term i) x, x⟫_ℂ).re := by
-      simp only [localH, Interaction.hamiltonian_restrict, Interaction.partialHamiltonian, map_sum,
-        LinearMap.sum_apply, sum_inner, Complex.re_sum]
-    have hH_eq : (⟪toEuclideanLin (Hopen q η N).hamiltonian x, x⟫_ℂ).re =
-        ∑ i : Fin (N + 1 - 2), (⟪toEuclideanLin ((Hopen q η N).term i) x, x⟫_ℂ).re := by
-      simp only [Interaction.hamiltonian, map_sum, LinearMap.sum_apply, sum_inner, Complex.re_sum]
-    refine ⟨Finset.sum_nonneg fun m _ => by
-        rw [hloc_eq]; exact Finset.sum_nonneg fun i _ => hterm_nn i, ?_⟩
-    simp_rw [hloc_eq, Finset.sum_filter]
-    rw [Finset.sum_comm, hH_eq, Finset.mul_sum]
-    refine Finset.sum_le_sum fun i _ => ?_
-    rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
-    refine mul_le_mul_of_nonneg_right ?_ (hterm_nn i)
-    have hsub : (Finset.range N).filter (fun m => m - l ≤ i.val ∧ i.val + 2 ≤ m + 1) ⊆
-        Finset.Icc (i.val + 1) (i.val + l) := fun m hm => by
-      have hm' := (Finset.mem_filter.mp hm).2
-      exact Finset.mem_Icc.mpr ⟨by omega, by omega⟩
-    have hcard : ((Finset.range N).filter (fun m => m - l ≤ i.val ∧ i.val + 2 ≤ m + 1)).card ≤ l :=
-      (Finset.card_le_card hsub).trans (by simp)
-    exact_mod_cast hcard
+        (l : ℝ) * (⟪toEuclideanLin (Hopen q η N).hamiltonian x, x⟫_ℂ).re :=
+    sum_re_inner_window_hamiltonian_le q η l N
   have hC2 : ∀ m ∈ Finset.range N, ∀ x : MSpace n N,
       γ_loc * ‖((LinearMap.id : MSpace n N →ₗ[ℂ] MSpace n N) - Q m) x‖ ^ 2 ≤
         (⟪localH m x, x⟫_ℂ).re := by
@@ -706,12 +718,13 @@ theorem exists_pos_isGapped_pvbsMultiOpen {q : Fin n → ℂ} {η : Fin n → Fi
     ∃ γ : ℝ, 0 < γ ∧ ∀ {N : ℕ}, 2 ≤ N → ManyBody.IsGapped (Hopen q η N).hamiltonian 0 γ := by
   let NZ := {i : Fin n // q i ≠ 0}; let m := Fintype.card NZ
   let e : Fin m ≃ NZ := (Fintype.equivFin NZ).symm
-  let q' : Fin m → ℂ := fun j => q (e j).1
-  let η' : Fin m → Fin m → ℂ := fun j k => η (e j).1 (e k).1
+  let q' : Fin m → ℂ := fun j => q (e j).val
+  let η' : Fin m → Fin m → ℂ := fun j k => η (e j).val (e k).val
   have hη' : IsPVBSExchangePhase η' :=
     ⟨fun j k => hη.norm_eq_one _ _, fun j k => hη.conj_symm _ _, fun j => hη.diag_eq_one _⟩
   obtain ⟨γ', hγ'pos, hγ'gap⟩ :=
-    exists_pos_isGapped_pvbsMultiOpen_of_ne_zero (fun j => (e j).2) (fun j => hq1 (e j).1) hη'
+    exists_pos_isGapped_pvbsMultiOpen_of_ne_zero
+        (fun j => (e j).property) (fun j => hq1 (e j).val) hη'
   refine ⟨min 1 γ', lt_min zero_lt_one hγ'pos, fun {N} hN => ?_⟩
   obtain ⟨K, rfl⟩ := Nat.exists_eq_add_of_le' hN
   rw [ManyBody.isGapped_zero_iff]
@@ -777,7 +790,7 @@ theorem exists_pos_isGapped_pvbsMultiOpen {q : Fin n → ℂ} {η : Fin n → Fi
     rw [hμ_real, Complex.real_le_real]
     exact (min_le_left 1 γ').trans h1le
   · push Not at hRightZero
-    let lift : Fin (m + 1) → Fin (n + 1) := Fin.cases 0 fun j => (e j).1.succ
+    let lift : Fin (m + 1) → Fin (n + 1) := Fin.cases 0 fun j => (e j).val.succ
     have hlift_inj : Function.Injective lift := by
       intro a b; refine Fin.cases ?_ (fun i => ?_) a <;> refine Fin.cases ?_ (fun j => ?_) b <;>
         intro hab
@@ -868,7 +881,7 @@ theorem exists_pos_isGapped_pvbsMultiOpen {q : Fin n → ℂ} {η : Fin n → Fi
         refine (toEuclideanLin_pvbsMultiOpen_hamiltonian_cons hη hη' hlift_step (fun a => ?_) ha₀
           w ρ).symm.trans (congrArg (fun u : MSpace n (K + 2) => u _) hw_eig)
         rw [hlift_extP]
-        exact Fin.cases (by simp [pvbsMultiExtParam]) (fun j => (e j).2) a
+        exact Fin.cases (by simp [pvbsMultiExtParam]) (fun j => (e j).property) a
       have heig : Module.End.HasEigenvalue
           (toEuclideanLin (Hopen q' η' (K + 1)).hamiltonian) μ :=
         Module.End.hasEigenvalue_of_hasEigenvector
