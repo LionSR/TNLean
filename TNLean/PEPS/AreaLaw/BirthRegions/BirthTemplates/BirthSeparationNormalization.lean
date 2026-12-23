@@ -219,7 +219,7 @@ theorem exists_beltAtom_subset_cellFanPolygon (hℓ : ℓ ≤ ℓ' + 1) (split :
     ∃ c s, beltNormalize o ℓ z p ∈ beltAtom c s ∧
       beltAtom c s ⊆ beltNormalize o ℓ z '' (cellFanPolygon o ℓ' w split i).region := by
   refine exists_beltAtom_subset ((beltNormalize o ℓ z).isClosed_image.mpr
-    (fan_polygon_isClosed split i)) (convex_beltNormalize_image ?_) ?_ ?_
+    (fan_polygon_isClosed o ℓ' w split i)) (convex_beltNormalize_image ?_) ?_ ?_
     (Set.mem_image_of_mem _ hp)
   · rw [ManyBody.TemplatePolygon.region_eq_convexHull_vertices]; exact convex_convexHull ℝ _
   · rw [← Homeomorph.image_interior]
