@@ -3,6 +3,8 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import Mathlib.NumberTheory.Zsqrtd.GaussianInt
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 import QICLean.Algebra.Matrix.MonomialMatrix
 import TNLean.MPS.Examples.GHZCluster.GHZCluster
 
@@ -33,11 +35,13 @@ def z4z2GHZClusterBasisAction (g : ZMod 4 × ZMod 2) (i : Fin 8) : Fin 8 :=
       g.1 ((finProdFinEquiv (m := 4) (n := 2)).symm i).1 : Fin 4),
       ((finProdFinEquiv (m := 4) (n := 2)).symm i).2 + (⟨g.2.val, g.2.val_lt⟩ : Fin 2))
 
-private theorem basisAction_zero : ∀ i, z4z2GHZClusterBasisAction 0 i = i := by decide
+private theorem basisAction_zero : ∀ i, z4z2GHZClusterBasisAction 0 i = i := by
+  decide +kernel
 
 private theorem basisAction_add : ∀ g h i,
     z4z2GHZClusterBasisAction (g + h) i =
-      z4z2GHZClusterBasisAction g (z4z2GHZClusterBasisAction h i) := by decide
+      z4z2GHZClusterBasisAction g (z4z2GHZClusterBasisAction h i) := by
+  decide +kernel
 
 /-- The finite permutation representation underlying the onsite symmetry. -/
 def z4z2GHZClusterPerm : Multiplicative (ZMod 4 × ZMod 2) →* Equiv.Perm (Fin 8) where
@@ -86,11 +90,69 @@ noncomputable def z4z2GHZClusterVirtual (g : ZMod 4 × ZMod 2) (x : Fin 2) :
 def z4z2GHZClusterBlockAction (g : ZMod 4 × ZMod 2) (x : Fin 2) : Fin 2 :=
   x + ⟨g.1.val % 2, Nat.mod_lt _ (by decide)⟩
 
+/-! ### Gaussian integer coordinates -/
+/-- The inclusion of the Gaussian integers, applied to every entry of a matrix. -/
+noncomputable abbrev complexOfGaussian {m n : Type*} (X : Matrix m n GaussianInt) :
+    Matrix m n ℂ :=
+  Matrix.complexOfRing GaussianInt.toComplex X
+
+/-- The action tensors `z4z2GHZClusterVirtual` over the Gaussian integers. -/
+def z4z2GHZClusterVirtualGaussian (g : ZMod 4 × ZMod 2) (x : Fin 2) :
+    Matrix (Fin 2) (Fin 2) GaussianInt :=
+  let X : Matrix (Fin 2) (Fin 2) GaussianInt := !![0, 1; 1, 0]
+  let Y : Matrix (Fin 2) (Fin 2) GaussianInt := !![0, ⟨0, -1⟩; ⟨0, 1⟩, 0]
+  let Z : Matrix (Fin 2) (Fin 2) GaussianInt := !![1, 0; 0, -1]
+  (![![![1, Z], ![X, Y], ![X, Y], ![1, Z]], ![![1, Z], ![1, Z], ![X, Y], ![X, Y]]] x) g.1 g.2
+
+private theorem complexOfGaussian_fin_two (a b c d : GaussianInt) :
+    complexOfGaussian !![a, b; c, d] = !![(a : ℂ), b; c, d] := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> rfl
+
+/-- The Pauli `X` matrix over the Gaussian integers. -/
+theorem pauliX_eq_complexOfGaussian : pauliX = complexOfGaussian !![0, 1; 1, 0] := by
+  rw [complexOfGaussian_fin_two]
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [pauliX]
+
+/-- The Pauli `Z` matrix over the Gaussian integers. -/
+theorem pauliZ_eq_complexOfGaussian : pauliZ = complexOfGaussian !![1, 0; 0, -1] := by
+  rw [complexOfGaussian_fin_two]
+  simp [pauliZ]
+
+/-- The action tensors have Gaussian integer entries. -/
+theorem z4z2GHZClusterVirtual_eq_complexOfGaussian (g : ZMod 4 × ZMod 2) (x : Fin 2) :
+    z4z2GHZClusterVirtual g x = complexOfGaussian (z4z2GHZClusterVirtualGaussian g x) := by
+  have h1 : (1 : Matrix (Fin 2) (Fin 2) ℂ) = complexOfGaussian 1 :=
+    (Matrix.complexOfRing_one _).symm
+  have hY : z4z2GHZClusterPauliY = complexOfGaussian !![0, ⟨0, -1⟩; ⟨0, 1⟩, 0] := by
+    rw [complexOfGaussian_fin_two]
+    simp [z4z2GHZClusterPauliY, GaussianInt.toComplex_def]
+  obtain ⟨a, b⟩ := g
+  rw [z4z2GHZClusterVirtual, h1, pauliX_eq_complexOfGaussian, pauliZ_eq_complexOfGaussian, hY]
+  fin_cases x <;> fin_cases a <;> fin_cases b <;> rfl
+
 private theorem clusterBlocked_table (q : Fin 4) :
     clusterBlocked q =
       ![(1 / 2 : ℂ) • !![1, 0; 1, 0], (1 / 2 : ℂ) • !![1, 0; -1, 0],
         (1 / 2 : ℂ) • !![0, 1; 0, 1], (1 / 2 : ℂ) • !![0, -1; 0, 1]] q := by
   fin_cases q <;> simp
+
+/-- Twice the blocked cluster tensor over the Gaussian integers. -/
+private def clusterBlockedGaussian : Fin 4 → Matrix (Fin 2) (Fin 2) GaussianInt :=
+  ![!![1, 0; 1, 0], !![1, 0; -1, 0], !![0, 1; 0, 1], !![0, -1; 0, 1]]
+
+private theorem clusterBlocked_eq_complexOfGaussian (q : Fin 4) :
+    clusterBlocked q = (1 / 2 : ℂ) • complexOfGaussian (clusterBlockedGaussian q) := by
+  rw [clusterBlocked_table]
+  have h : ∀ (a b c d : GaussianInt),
+      (1 / 2 : ℂ) • !![(a : ℂ), b; c, d] = (1 / 2 : ℂ) • complexOfGaussian !![a, b; c, d] :=
+    fun a b c d => congrArg _ (complexOfGaussian_fin_two a b c d).symm
+  fin_cases q
+  · exact Eq.trans (by simp) (h 1 0 1 0)
+  · exact Eq.trans (by simp) (h 1 0 (-1) 0)
+  · exact Eq.trans (by simp) (h 0 1 0 1)
+  · exact Eq.trans (by simp) (h 0 (-1) 0 1)
 
 private theorem block_table (x : Fin 2) (i : Fin 8) :
     z4z2GHZClusterBlock x i =
@@ -100,17 +162,25 @@ private theorem block_table (x : Fin 2) (i : Fin 8) :
     ((finProdFinEquiv (m := 2) (n := 4)).symm i).1
     ((finProdFinEquiv (m := 2) (n := 4)).symm i).2
 
-private theorem I_mul_mul_I (c : ℂ) : Complex.I * (c * Complex.I) = -c := by
-  rw [mul_left_comm, Complex.I_mul_I, mul_neg_one]
+private theorem z4z2GHZClusterBlock_eq_complexOfGaussian (x : Fin 2) (i : Fin 8) :
+    z4z2GHZClusterBlock x i = (1 / 2 : ℂ) • complexOfGaussian
+      (if ((finProdFinEquiv (m := 2) (n := 4)).symm i).1 = x then
+        clusterBlockedGaussian ((finProdFinEquiv (m := 2) (n := 4)).symm i).2 else 0) := by
+  rw [block_table]
+  split_ifs
+  · exact clusterBlocked_eq_complexOfGaussian _
+  · exact ((congrArg _ (Matrix.complexOfRing_zero _)).trans (smul_zero _)).symm
 
 /-- Every literal action tensor is Hermitian. -/
 theorem z4z2GHZClusterVirtual_adjoint (g : ZMod 4 × ZMod 2) (x : Fin 2) :
     (z4z2GHZClusterVirtual g x)ᴴ = z4z2GHZClusterVirtual g x := by
-  rcases g with ⟨a, b⟩
-  fin_cases x <;> fin_cases a <;> fin_cases b <;>
-    (ext j k; fin_cases j <;> fin_cases k <;>
-      simp [z4z2GHZClusterVirtual, z4z2GHZClusterPauliY, pauliX, pauliZ,
-        Matrix.conjTranspose_apply])
+  have h : ∀ (g : ZMod 4 × ZMod 2) (x : Fin 2),
+      (z4z2GHZClusterVirtualGaussian g x)ᴴ = z4z2GHZClusterVirtualGaussian g x := by
+    decide +kernel
+  rw [z4z2GHZClusterVirtual_eq_complexOfGaussian]
+  ext i j
+  exact (GaussianInt.toComplex_star _).symm.trans
+    (congrArg GaussianInt.toComplex (congrFun (congrFun (h g x) i) j))
 
 /-- Exact covariance for all sixteen virtual matrices in the printed table.
 The physical index is transported forward by the onsite permutation.
@@ -120,14 +190,19 @@ theorem z4z2GHZClusterBlock_transport (g : ZMod 4 × ZMod 2) (x : Fin 2) (i : Fi
         (z4z2GHZClusterBasisAction g i) =
       z4z2GHZClusterVirtual g x * z4z2GHZClusterBlock x i *
         (z4z2GHZClusterVirtual g x)ᴴ := by
-  rcases g with ⟨a, b⟩
-  rw [z4z2GHZClusterVirtual_adjoint]
-  simp only [block_table, clusterBlocked_table]
-  fin_cases a <;> fin_cases b <;> fin_cases x <;> fin_cases i <;>
-    simp [z4z2GHZClusterBlockAction, z4z2GHZClusterBasisAction,
-      z4z2GHZClusterVirtual, z4z2GHZClusterPauliY, pauliX_literal, pauliZ,
-      finProdFinEquiv, Fin.divNat, Fin.modNat, Fin.add_def, ZMod.val,
-      mul_assoc, I_mul_mul_I]
+  have h : ∀ (g : ZMod 4 × ZMod 2) (x : Fin 2) (i : Fin 8),
+      (if ((finProdFinEquiv (m := 2) (n := 4)).symm (z4z2GHZClusterBasisAction g i)).1 =
+          z4z2GHZClusterBlockAction g x then
+        clusterBlockedGaussian
+          ((finProdFinEquiv (m := 2) (n := 4)).symm (z4z2GHZClusterBasisAction g i)).2 else 0) =
+      z4z2GHZClusterVirtualGaussian g x *
+        (if ((finProdFinEquiv (m := 2) (n := 4)).symm i).1 = x then
+          clusterBlockedGaussian ((finProdFinEquiv (m := 2) (n := 4)).symm i).2 else 0) *
+        z4z2GHZClusterVirtualGaussian g x := by
+    decide_sparse
+  rw [z4z2GHZClusterVirtual_adjoint, z4z2GHZClusterBlock_eq_complexOfGaussian,
+    z4z2GHZClusterBlock_eq_complexOfGaussian, z4z2GHZClusterVirtual_eq_complexOfGaussian, h,
+    Matrix.mul_smul, Matrix.smul_mul, ← Matrix.complexOfRing_mul, ← Matrix.complexOfRing_mul]
 
 /-- Three-qubit coordinates, with the source's qubit order. -/
 def z4z2GHZClusterIndex (p s r : Fin 2) : Fin 8 :=
@@ -171,10 +246,11 @@ theorem z4z2GHZClusterVirtual_table :
 /-- All virtual representatives in the literal table are involutions. -/
 theorem z4z2GHZClusterVirtual_sq (g : ZMod 4 × ZMod 2) (x : Fin 2) :
     z4z2GHZClusterVirtual g x * z4z2GHZClusterVirtual g x = 1 := by
-  rcases g with ⟨a, b⟩
-  fin_cases x <;> fin_cases a <;> fin_cases b <;>
-    simp [z4z2GHZClusterVirtual, z4z2GHZClusterPauliY, pauliX_literal, pauliZ,
-      Matrix.one_fin_two]
+  have h : ∀ (g : ZMod 4 × ZMod 2) (x : Fin 2),
+      z4z2GHZClusterVirtualGaussian g x * z4z2GHZClusterVirtualGaussian g x = 1 := by
+    decide_sparse
+  rw [z4z2GHZClusterVirtual_eq_complexOfGaussian, ← Matrix.complexOfRing_mul, h,
+    Matrix.complexOfRing_one]
 
 /-- The onsite matrix action on each block is given by the literal
 virtual representative, while its block label changes by parity of `a`.

@@ -718,7 +718,7 @@ mixed spectral projectors.
     \lean{TNLean.MPS.AreaLaw.exists_physical_dg_interval_mixed_entropy_bound,
         TNLean.MPS.AreaLaw.exists_physical_dg_interval_mixed_entropy_bound_of_isFrustrationFree}
     \leanok
-    \uses{lem:mixed_cut_spectral_probability,thm:physical_interval_all_accuracy_family,thm:dg_logarithmic_rank_tail_entropy,thm:dg_entropy_coefficient_bound,thm:physical_dg_ff_gap_le_two}
+    \uses{lem:mixed_cut_spectral_probability,lem:physical_dg_probability_entropy,thm:physical_dg_ff_gap_le_two}
     There are universal constants $C,C_{\mathrm{ff}}>0$ with the following
     property. Let $H=\sum_{i=0}^{L-2}h_i$ satisfy the physical hypotheses of
     Theorem~\ref{thm:physical_dg_interval_entropy_bound} with ground space $G$
@@ -739,16 +739,12 @@ mixed spectral projectors.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{lem:mixed_cut_spectral_probability,thm:physical_interval_all_accuracy_family,thm:dg_logarithmic_rank_tail_entropy,thm:dg_entropy_coefficient_bound,thm:physical_dg_ff_gap_le_two}
-    Theorem~\ref{thm:physical_interval_all_accuracy_family} supplies an
-    initial viable subspace $W_0$ of dimension at most $rD_0^{24}$ and
-    improving families at count bases $m_i=q2^i$ producing
-    $(1/(2m_i))$-viable subspaces of dimension at most $rD_0^{24}D_i^2$.
-    Applying Lemma~\ref{lem:mixed_cut_spectral_probability} to the actual
-    regional cut isometry bounds the spectral tail of $\rho_J$ beyond
-    $rD_0^{24}D_i^2$ by $1/(2m_i)\le 2^{-(i+1)}$. Applying
-    Lemma~\ref{thm:dg_logarithmic_rank_tail_entropy} and
-    Lemma~\ref{thm:dg_entropy_coefficient_bound} yields
+    \uses{lem:mixed_cut_spectral_probability,lem:physical_dg_probability_entropy,thm:physical_dg_ff_gap_le_two}
+    By Lemma~\ref{lem:mixed_cut_spectral_probability}, applied to the actual
+    regional cut isometry, the eigenvalues of $\rho_J$ in decreasing order have
+    tail mass at most $\delta$ beyond the dimension of every subspace which is
+    $\delta$-viable for $G$. Lemma~\ref{lem:physical_dg_probability_entropy}
+    therefore yields
     (\ref{eq:physical_dg_mixed_entropy}). When the interaction is frustration
     free, Theorem~\ref{thm:physical_dg_ff_gap_le_two} gives $\gamma\le2$,
     whence $1/g\le 2/\gamma$, establishing
@@ -800,7 +796,7 @@ mixed spectral projectors.
     \lean{TNLean.MPS.AreaLaw.exists_uniform_bandwidth_low_density_mixed_regional_entropy,
         TNLean.MPS.AreaLaw.exists_uniform_bandwidth_low_density_maximallyMixed_mutualInformation}
     \leanok
-    \uses{lem:mixed_cut_spectral_probability,lem:mixed_maximally_mixed_and_subadditivity,thm:ld_unif_regional_family,lem:ld_unif_min_dim_capped,lem:ld_unif_capped_width,thm:dg_logarithmic_rank_tail_entropy}
+    \uses{lem:mixed_cut_spectral_probability,lem:mixed_maximally_mixed_and_subadditivity,lem:ld_unif_probability_entropy}
     There exists a universal constant $K>0$ (chosen before $\eta>0$) such that
     for every $\eta>0$, every positive local dimension $q\ge1$, $L\in\N$,
     $v>0$, and every positive-contraction nearest-neighbour Hamiltonian $H$,
@@ -839,20 +835,14 @@ mixed spectral projectors.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{lem:mixed_cut_spectral_probability,lem:mixed_maximally_mixed_and_subadditivity,thm:ld_unif_regional_family,lem:ld_unif_min_dim_capped,lem:ld_unif_capped_width,thm:dg_logarithmic_rank_tail_entropy}
+    \uses{lem:mixed_cut_spectral_probability,lem:mixed_maximally_mixed_and_subadditivity,lem:ld_unif_probability_entropy}
     For $q=1$, every regional matrix has rank at most one, giving zero entropy
     and trivial validity of (\ref{eq:ld_unif_mixed_entropy}). For $q\ge2$ and
     $v>\eta$, $G(\eta-v)=\{0\}$ supports no trace-one operator. For $q\ge2$
-    and $0<v\le\eta$, set $b=\min\{v,\eta/2\}$, $g=\min\{b/6,1\}$, and
-    $m=q\lceil e^{100}\rceil$. Lemma~\ref{lem:ld_unif_min_dim_capped} gives a
-    $3/200$-viable space $W_0$ for $G(\eta-b/2)$, and
-    Theorem~\ref{thm:ld_unif_regional_family} at dyadic bases $m_i=m2^i$ maps
-    $W_0$ to $2^{-(i+1)}$-viable subspaces for
-    $G(\eta-b)\supseteq G(\eta-v)$ of dimension at most
-    $(\dim W_0)D_0^{24}D_i^2$. Lemma~\ref{lem:mixed_cut_spectral_probability}
-    converts these into mixed-state spectral tails for $\rho_J$, and summing
-    via Lemma~\ref{thm:dg_logarithmic_rank_tail_entropy} and
-    Lemma~\ref{lem:ld_unif_capped_width} yields
+    and $0<v\le\eta$, Lemma~\ref{lem:mixed_cut_spectral_probability} shows that
+    the eigenvalues of $\rho_J$ in decreasing order have tail mass at most
+    $\delta$ beyond the dimension of every subspace which is $\delta$-viable
+    for $G(\eta-v)$, and Lemma~\ref{lem:ld_unif_probability_entropy} yields
     (\ref{eq:ld_unif_mixed_entropy}). When $0<v\le\eta$, an eigenvector at the
     least eigenvalue lies in $G(\eta-v)\ne\{0\}$; applying part~(1) and
     Lemma~\ref{lem:mixed_maximally_mixed_and_subadditivity} to

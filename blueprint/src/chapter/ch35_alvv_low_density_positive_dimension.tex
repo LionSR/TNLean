@@ -279,6 +279,48 @@ $r_\eta=\dim G(\eta)$ for $\eta>0$.
     $0$-viable for every target.
 \end{proof}
 
+\begin{lemma}[Bandwidth-uniform entropy of a probability vector with viable tails]
+    \label{lem:ld_unif_probability_entropy}
+    \lean{TNLean.MPS.AreaLaw.exists_uniform_bandwidth_low_density_probability_entropy}
+    \leanok
+    There exists a universal constant $K>0$ such that for all $\eta>0$, every
+    local dimension $q\ge2$, $0\le p\le r\le L$, $0<v\le\eta$ and
+    positive-contraction $H$ with $G(\eta-v)\ne\{0\}$, setting
+    $V=1+\log q+\log(1+1/v)+\log(1+\eta)$, the following holds on $J=[p,r)$.
+    Let $x_0,\ldots,x_{M-1}\ge0$, $M=\dim\mathcal H_J$, have sum one, and
+    suppose that $\sum_{a\ge R}x_a\le\delta$ whenever $\delta<1$ and a
+    subspace of $\mathcal H_J$ of dimension at most $R$ is $\delta$-viable for
+    $G(\eta-v)$. Then
+    \begin{align}
+        -\sum_{a=0}^{M-1}x_a\log x_a\le\log r_\eta
+        +K\left(\left(1+\frac{1}{v}\right)V^3+\eta V\right).
+        \label{eq:ld_unif_probability_entropy}
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:ld_unif_min_dim_capped,thm:ld_unif_regional_family,lem:ld_unif_capped_width,thm:dg_logarithmic_rank_tail_entropy}
+    Let $b=\min\{v,\eta/2\}$, $g=\min\{b/6,1\}$ and
+    $u=1+\log q+\log(1/g)+\log(1+\eta)$. Apply
+    Lemma~\ref{lem:ld_unif_min_dim_capped} at deficit $b/2$; since
+    $g'=\min\{b/12,1\}\ge g/2$ gives $u'\le2u$, the resulting
+    $\frac{3}{200}$-viable space $W_0$ for $G(\eta-b/2)$ obeys
+    $\log\dim W_0\le\log r_\eta+16K_c(u^3/g+\eta u)$. At
+    $m=q\lceil e^{100}\rceil$ and dyadic index $i$, let
+    $u_i=1+\log(m2^i)+\log(1/g)$, $v_i=u_i+\log(1+\eta)$ and
+    $K_{\mathrm{eff}}=22(6+2\log(A+2))((A+1)v_0^3/g+\eta v_0)/u_0^3$.
+    Because $u_i\ge u_0\ge1$, one has $v_i/u_i\le v_0/u_0$, so
+    $v_i^3\le(v_0^3/u_0^3)u_i^3$ and $v_i\le(v_0/u_0^3)u_i^3$, hence
+    $\log D_i\le K_{\mathrm{eff}}u_i^3$. Refining $W_0$ by
+    Theorem~\ref{thm:ld_unif_regional_family} at width $b/6$ yields
+    $2^{-(i+1)}$-viable subspaces for $G(\eta-v)$, hence tail mass
+    at most $2^{-(i+1)}$ beyond index $(\dim W_0)D_0^{24}D_i^2$. The
+    logarithmic rank-tail entropy bound gives
+    $-\sum_ax_a\log x_a\le\log\dim W_0+676K_{\mathrm{eff}}u_0^3+54\log 2$, where
+    $u_0^3$ cancels in $K_{\mathrm{eff}}u_0^3$. Using $v_0\le102u$ and
+    Lemma~\ref{lem:ld_unif_capped_width} yields
+    (\ref{eq:ld_unif_probability_entropy}).
+\end{proof}
+
 \begin{theorem}[Bandwidth-uniform regional entropy area law]
     \label{thm:ld_unif_regional_entropy}
     \lean{TNLean.MPS.AreaLaw.exists_uniform_bandwidth_low_density_regional_entropy}
@@ -295,27 +337,13 @@ $r_\eta=\dim G(\eta)$ for $\eta>0$.
     \end{align}
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:ld_unif_min_dim_capped,thm:ld_unif_regional_family,lem:ld_unif_capped_width,thm:dg_logarithmic_rank_tail_entropy}
+    \uses{lem:ld_unif_probability_entropy}
     For $q=1$, $S(\psi_J)\le|J|\log 1=0$, and for $v>\eta$ no unit vector lies
-    in $G(\eta-v)=\{0\}$. For $q\ge2$ and $v\le\eta$, let
-    $b=\min\{v,\eta/2\}$, $g=\min\{b/6,1\}$ and
-    $u=1+\log q+\log(1/g)+\log(1+\eta)$. Apply
-    Lemma~\ref{lem:ld_unif_min_dim_capped} at deficit $b/2$; since
-    $g'=\min\{b/12,1\}\ge g/2$ gives $u'\le2u$, the resulting
-    $\frac{3}{200}$-viable space $W_0$ for $G(\eta-b/2)$ obeys
-    $\log\dim W_0\le\log r_\eta+16K_c(u^3/g+\eta u)$. At
-    $m=q\lceil e^{100}\rceil$ and dyadic index $i$, let
-    $u_i=1+\log(m2^i)+\log(1/g)$, $v_i=u_i+\log(1+\eta)$ and
-    $K_{\mathrm{eff}}=22(6+2\log(A+2))((A+1)v_0^3/g+\eta v_0)/u_0^3$.
-    Because $u_i\ge u_0\ge1$, one has $v_i/u_i\le v_0/u_0$, so
-    $v_i^3\le(v_0^3/u_0^3)u_i^3$ and $v_i\le(v_0/u_0^3)u_i^3$, hence
-    $\log D_i\le K_{\mathrm{eff}}u_i^3$. Refining $W_0$ by
-    Theorem~\ref{thm:ld_unif_regional_family} at width $b/6$ yields tail mass
-    at most $2^{-(i+1)}$ beyond rank $(\dim W_0)D_0^{24}D_i^2$. The
-    logarithmic rank-tail entropy bound gives
-    $S(\psi_J)\le\log\dim W_0+676K_{\mathrm{eff}}u_0^3+54\log 2$, where
-    $u_0^3$ cancels in $K_{\mathrm{eff}}u_0^3$. Using $v_0\le102u$ and
-    Lemma~\ref{lem:ld_unif_capped_width} yields
+    in $G(\eta-v)=\{0\}$. For $q\ge2$ and $v\le\eta$, the eigenvalues of
+    $\psi_J$ in decreasing order satisfy the tail hypothesis of
+    Lemma~\ref{lem:ld_unif_probability_entropy}, by
+    \cite[``One spectral distribution for all viable approximations'']{QICLean2026Blueprint},
+    and (\ref{eq:ld_unif_probability_entropy}) is
     (\ref{eq:ld_unif_regional_entropy}).
 \end{proof}
 

@@ -14,7 +14,6 @@ import QICLean.Kraus.Transfer
 import QICLean.Kraus.BlockingTransfer
 import QICLean.Kraus.Wielandt.Primitivity.EasyDirections
 import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
-import Mathlib.LinearAlgebra.Matrix.Bilinear
 
 /-!
 # Exponential transfer convergence for the normalized uncle blocks
