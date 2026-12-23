@@ -368,7 +368,7 @@ theorem exists_isOneRoundConversion_divisor_le_log {d D : ℕ} (hd2 : 2 ≤ d)
           normalizedMPVState A (M * g) :=
         (liftGroupState_inner_normalizedMPVState e A M _).2.2.2 heq
       refine ⟨normalizedMPVState A (M * g), C1 * M, hψ1, hc _ (Or.inr (Or.inl ?_)), ?_,
-        one_sub_norm_inner_self_le _ hε hψ1⟩
+        one_sub_norm_inner_self_le hε hψ1⟩
       · push_cast; have : (0 : ℝ) ≤ C1 := Nat.cast_nonneg _
         calc (C1 : ℝ) * M ≤ C1 * Q := by gcongr
           _ ≤ C1 * (c₀ * Real.log (M / ε)) := by gcongr
@@ -383,7 +383,7 @@ theorem exists_isOneRoundConversion_divisor_le_log {d D : ℕ} (hd2 : 2 ≤ d)
           (hKs (M * g) (hM2.trans (Nat.le_mul_of_pos_right M hg1))
             (Nat.mul_le_mul_right g (by omega)) _ hψ1)
           (normalizedMPVState_ne_zero_fun h0),
-        one_sub_norm_inner_self_le _ hε hψ1⟩
+        one_sub_norm_inner_self_le hε hψ1⟩
       rw [div_mul_eq_mul_div, le_div_iff₀ hl2]
       exact mul_le_mul_of_nonneg_left hlog (Nat.cast_nonneg _)
 
@@ -540,7 +540,7 @@ theorem exists_isMeasurementConversion_divisor_le_log_log {d D : ℕ} (hd2 : 2 �
           normalizedMPVState A (M * g) :=
         (liftGroupState_inner_normalizedMPVState e A M _).2.2.2 heq
       refine ⟨normalizedMPVState A (M * g), C * (h + 1), hψ1, hc _ (Or.inl ?_), ?_,
-        one_sub_norm_inner_self_le _ hε hψ1⟩
+        one_sub_norm_inner_self_le hε hψ1⟩
       · refine natCast_mul_succ_le_mul_log ha0 hb0 hlog ?_
         have h2h : (2 : ℝ) ^ h ≤ M := by
           have hnat : 2 ^ h ≤ M := (show 2 ^ h ≤ 2 ^ (h + 2) * s by
@@ -556,7 +556,7 @@ theorem exists_isMeasurementConversion_divisor_le_log_log {d D : ℕ} (hd2 : 2 �
         (hKs (M * g) (hM2.trans (Nat.le_mul_of_pos_right M hg1))
           (Nat.mul_le_mul_right g (by omega)) _ hψ1).exists_isMeasurementConversion
           (normalizedMPVState_ne_zero_fun h0),
-        one_sub_norm_inner_self_le _ hε hψ1⟩
+        one_sub_norm_inner_self_le hε hψ1⟩
 
 end PerDivisor
 
@@ -608,7 +608,7 @@ theorem exists_isOneRoundConversion_le_log_arbitrary {d D : ℕ} (A : MPSTensor 
   · refine ⟨0, fun ε hε _ N _ _ h0 ↦ ⟨_, 0, norm_normalizedMPVState h0, by simp,
       exists_isOneRoundConversion_of_isPreparedInDepth
         (isPreparedInDepth_zero_of_le_one (by omega) _) (normalizedMPVState_ne_zero_fun h0),
-      one_sub_norm_inner_self_le _ hε (norm_normalizedMPVState h0)⟩⟩
+      one_sub_norm_inner_self_le hε (norm_normalizedMPVState h0)⟩⟩
   have hdiv : ∀ g : ℕ, ∃ c : ℝ, 0 < g → ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∀ (M : ℕ) [NeZero M], 2 ≤ M →
       (M * g).gcd D.factorial = g → mpvState A (M * g) ≠ 0 →
       ∃ (ψ : MPVSpace (Fin d) (M * g)) (T : ℕ), ‖ψ‖ = 1 ∧ (T : ℝ) ≤ c * Real.log (M / ε) ∧
@@ -636,7 +636,7 @@ theorem exists_isOneRoundConversion_le_log_arbitrary {d D : ℕ} (A : MPSTensor 
     refine ⟨normalizedMPVState A N, K₀, hψ1, ?_,
       exists_isOneRoundConversion_of_isPreparedInDepth (hK₀ N hN2 hshort.le _ hψ1)
         (normalizedMPVState_ne_zero_fun h0),
-      one_sub_norm_inner_self_le _ hε hψ1⟩
+      one_sub_norm_inner_self_le hε hψ1⟩
     have h1 : 0 ≤ cmax * Real.log (N / ε) := by positivity
     have h2 : (K₀ : ℝ) ≤ K₀ / Real.log 2 * Real.log (N / ε) := by
       rw [div_mul_eq_mul_div, le_div_iff₀ hl2]
@@ -693,7 +693,7 @@ theorem exists_isMeasurementConversion_le_log_log_arbitrary {d D : ℕ} (A : MPS
   · refine ⟨0, fun ε hε _ N _ _ h0 ↦ ⟨_, 0, norm_normalizedMPVState h0, by simp,
       (isPreparedInDepth_zero_of_le_one (by omega) _).exists_isMeasurementConversion
         (normalizedMPVState_ne_zero_fun h0),
-      one_sub_norm_inner_self_le _ hε (norm_normalizedMPVState h0)⟩⟩
+      one_sub_norm_inner_self_le hε (norm_normalizedMPVState h0)⟩⟩
   have hdiv : ∀ g : ℕ, ∃ c : ℝ, 0 < g → ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∀ (M : ℕ) [NeZero M], 2 ≤ M →
       (M * g).gcd D.factorial = g → mpvState A (M * g) ≠ 0 →
       ∃ (ψ : MPVSpace (Fin d) (M * g)) (T : ℕ), ‖ψ‖ = 1 ∧
@@ -725,7 +725,7 @@ theorem exists_isMeasurementConversion_le_log_log_arbitrary {d D : ℕ} (A : MPS
     refine ⟨normalizedMPVState A N, K₀, hψ1, ?_,
       (hK₀ N hN2 hshort.le _ hψ1).exists_isMeasurementConversion
         (normalizedMPVState_ne_zero_fun h0),
-      one_sub_norm_inner_self_le _ hε hψ1⟩
+      one_sub_norm_inner_self_le hε hψ1⟩
     have h1 : 0 ≤ cmax * Real.log (Real.log (N / ε) + 1) := by positivity
     have h2 : (K₀ : ℝ) ≤ K₀ / Real.log (1 + Real.log 2) * Real.log (Real.log (N / ε) + 1) := by
       rw [div_mul_eq_mul_div, le_div_iff₀ hμ]

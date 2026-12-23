@@ -434,7 +434,7 @@ theorem norm_polarPos_inhomogeneousBlockSum_sub_le {d D n b : ℕ} {Dj : Fin b �
   let P_inf := blockSumPosLimit ι (fun j => (((‖c j‖ ^ 2 : ℝ) : ℂ) • σ j))
   have hσc : ∀ j, ((((‖c j‖ ^ 2 : ℝ) : ℂ) • σ j)).PosSemidef := fun j =>
     (hσ j).smul (Complex.zero_le_real.2 (sq_nonneg _))
-  have hP_psd : P_inf.PosSemidef := MPSTensor.posSemidef_blockSumPosLimit ι _
+  have hP_psd : P_inf.PosSemidef := MPSTensor.posSemidef_blockSumPosLimit
   have hP_sq : P_inf * P_inf = blockSumGramLimit ι (fun j => (((‖c j‖ ^ 2 : ℝ) : ℂ) • σ j)) :=
     MPSTensor.blockSumPosLimit_mul_self hι hdisj hσc
   have hgram_eq :

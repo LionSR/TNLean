@@ -383,7 +383,8 @@ private theorem ab_regauged_fixedBasis_pair_tendsto {α : Type*} [Fintype α] {p
       simp only [mixedAdjMapLM_apply, Matrix.sum_apply]
       exact tendsto_finsetSum _ fun r _ ↦
         tendsto_matrix_entry (tendsto_matrix_mul (tendsto_matrix_mul
-          (tendsto_matrix_conjTranspose (tendsto_pi_nhds.mp hS r)) tendsto_const_nhds) (tendsto_pi_nhds.mp hT r)) i j)
+          (tendsto_matrix_conjTranspose (tendsto_pi_nhds.mp hS r)) tendsto_const_nhds)
+          (tendsto_pi_nhds.mp hT r)) i j)
     (by rw [mixedAdjMapLM_charpoly_eq, hMult]) L hLfix ψ
     (fun ν ↦ LinearMap.ext fun Y ↦ by
       change Matrix.trace (mixedAdjMapLM _ _ Y * w₀ ν) = Matrix.trace (Y * w₀ ν)
