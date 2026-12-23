@@ -253,6 +253,27 @@ $r_\eta=\dim G(\eta)$ for $\eta>0$.
     with $K=66(6+2\log(A+2))(A+1)\cdot102^3$.
 \end{proof}
 
+\begin{lemma}[Halving the buffer in the capped-width bound]
+    \label{lem:ld_unif_halved_buffer}
+    \lean{TNLean.MPS.AreaLaw.uniform_bandwidth_initial_log_dim_le}
+    \leanok
+    Let $K,\eta,w,s>0$, $0<b\le\eta/2$ and let $q\ge1$ be an integer. Set
+    $g=\min\{b/6,1\}$, $u=1+\log q+\log(1/g)+\log(1+\eta)$,
+    $g'=\min\{\min\{b/2,\eta/2\}/6,1\}$ and
+    $u'=1+\log q+\log(1/g')+\log(1+\eta)$. If
+    $w\le s\exp\bigl(K(u'^3/g'+\eta u')\bigr)$, then
+    \begin{align}
+        \log w\le\log s+16K\left(\frac{u^3}{g}+\eta u\right).
+        \label{eq:ld_unif_halved_buffer}
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    Since $b\le\eta/2$, one has $g'=\min\{b/12,1\}\ge g/2$. Hence
+    $\log(1/g')\le\log2+\log(1/g)$, and $u\ge1$ gives $u'\le2u$. Therefore
+    $u'^3/g'\le16u^3/g$ and $\eta u'\le2\eta u\le16\eta u$, and taking logarithms in the
+    hypothesis gives (\ref{eq:ld_unif_halved_buffer}).
+\end{proof}
+
 \begin{theorem}[Bandwidth-uniform low-density viable-subspace dimension]
     \label{thm:ld_unif_min_dim}
     \lean{TNLean.MPS.AreaLaw.exists_uniform_bandwidth_low_density_minimum_dimension}
@@ -298,11 +319,11 @@ $r_\eta=\dim G(\eta)$ for $\eta>0$.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:ld_unif_min_dim_capped,thm:ld_unif_regional_family,lem:ld_unif_capped_width,thm:dg_logarithmic_rank_tail_entropy}
+    \uses{lem:ld_unif_min_dim_capped,lem:ld_unif_halved_buffer,thm:ld_unif_regional_family,lem:ld_unif_capped_width,thm:dg_logarithmic_rank_tail_entropy}
     Let $b=\min\{v,\eta/2\}$, $g=\min\{b/6,1\}$ and
     $u=1+\log q+\log(1/g)+\log(1+\eta)$. Apply
-    Lemma~\ref{lem:ld_unif_min_dim_capped} at deficit $b/2$; since
-    $g'=\min\{b/12,1\}\ge g/2$ gives $u'\le2u$, the resulting
+    Lemma~\ref{lem:ld_unif_min_dim_capped} at deficit $b/2$; by
+    Lemma~\ref{lem:ld_unif_halved_buffer}, the resulting
     $\frac{3}{200}$-viable space $W_0$ for $G(\eta-b/2)$ obeys
     $\log\dim W_0\le\log r_\eta+16K_c(u^3/g+\eta u)$. At
     $m=q\lceil e^{100}\rceil$ and dyadic index $i$, let
@@ -365,10 +386,11 @@ $r_\eta=\dim G(\eta)$ for $\eta>0$.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:ld_unif_min_dim_capped,lem:ld_unif_sharp_params,lem:ld_unif_sharp_log_count,thm:inward_effective_cuts}
+    \uses{lem:ld_unif_min_dim_capped,lem:ld_unif_halved_buffer,lem:ld_unif_sharp_params,lem:ld_unif_sharp_log_count,thm:inward_effective_cuts}
     For $q=1$, $\phi=\psi$ has Schmidt rank at most $1$. For $q\ge2$, fix
     $W_0$ from Lemma~\ref{lem:ld_unif_min_dim_capped} at deficit $b/2$ (with
-    $\log\dim W_0\le\log r_\eta+16K_c(u^3/g+\eta u)$) and select $(t,\ell)$
+    $\log\dim W_0\le\log r_\eta+16K_c(u^3/g+\eta u)$ by
+    Lemma~\ref{lem:ld_unif_halved_buffer}) and select $(t,\ell)$
     from Lemma~\ref{lem:ld_unif_sharp_params} at accuracy $\epsilon=\delta/2$.
     If $r-p\le4\ell$, take $\phi=\psi$, whose Schmidt rank is at most
     $q^{|J|}\le D_1^2\le(\dim W_0)D_1^2$ for $D_1=(q\ell^2)^{22\ell}$.
