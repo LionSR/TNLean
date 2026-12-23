@@ -347,36 +347,6 @@ theorem exists_approximationError_le_repeatedOverlappingBlockSum_sq_of_two_le
     _ = (S + Kt) * u * Real.exp (Cf * u) := by ring
     _ ≤ Cf * u * Real.exp (Cf * u) := by gcongr; linarith
 
-/-- The linear-in-`y` consequence of
-`exists_approximationError_le_repeatedOverlappingBlockSum_sq_of_two_le`, for the corrected
-state in arXiv:2307.01696, Supplemental Material, Lemma 1′(ii). The constant remains
-independent of the nonzero complex copy weights. -/
-theorem exists_approximationError_le_mul_repeatedOverlappingBlockSum_sq_of_two_le
-    (hι : ∀ j k, Function.Injective (ι j k))
-    (hdisj : ∀ p p' : (j : Fin b) × Fin (m j), p ≠ p' →
-      ∀ a a', ι p.1 p.2 a ≠ ι p'.1 p'.2 a')
-    (hN : ∀ j, Kraus.IsNormal (Aj j)) (hA : ∀ j, IsLeftCanonical (Aj j))
-    {σ : (j : Fin b) → Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ} (hσ : ∀ j, (σ j).PosDef)
-    (htr : ∀ j, (σ j).trace = 1) (hfix : ∀ j, Kraus.mapLM (Aj j) (σ j) = σ j)
-    {lam₂ : ℂ}
-    (hlam : ∀ j μ', Module.End.HasEigenvalue (Kraus.mapLM (Aj j)) μ' →
-      μ' ≠ 1 → ‖μ'‖ ≤ ‖lam₂‖)
-    (hmix : ∀ j j', j ≠ j' → ∀ μ',
-      Module.End.HasEigenvalue (Kraus.mixedMapLM (Aj j) (Aj j')) μ' → ‖μ'‖ ≤ ‖lam₂‖)
-    {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ < 1) :
-    ∃ C : ℝ, 0 < C ∧ ∀ μ : CopyWeights b m, ∀ (q M : ℕ) [NeZero M],
-      2 ≤ M → bntWeight μ (M * q) ≠ 0 →
-      1 - ‖copyApproxOverlap (repeatedBlockSum Aj ι μ) q M
-          (ghzAmplitude (bntWeight μ (M * q))) (copyIsometry ι μ q) σ‖ ≤
-        C * (M * Real.exp (-(2 * γ) * q / correlationLength lam₂)) := by
-  obtain ⟨C, hC, h⟩ := exists_approximationError_le_repeatedOverlappingBlockSum_sq_of_two_le
-    hι hdisj hN hA hσ htr hfix hlam hmix hγ0 hγ
-  refine ⟨C * Real.exp C + 1, by positivity, fun μ q M _ hM hβ => ?_⟩
-  refine le_mul_of_le_mul_exp_of_le hC.le zero_le_one (by positivity)
-    (h μ q M hM hβ) ?_
-  linarith [norm_nonneg (copyApproxOverlap (repeatedBlockSum Aj ι μ) q M
-    (ghzAmplitude (bntWeight μ (M * q))) (copyIsometry ι μ q) σ)]
-
 /-! ### One block of sites -/
 
 /-- The unnormalized maximally entangled vector `∑_a |a, a⟩` in pair coordinates. -/

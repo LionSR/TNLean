@@ -393,35 +393,12 @@ theorem isLeftCanonicalBNTPresentation_collapsedBntSectorDecomp_of_tp_primitive_
       eventually_li := hBNT
       basis_left_canonical := fun j => hTP (classes.repr j) }
 
-/-- Prepared TP, primitive, irreducible blocks determine a BNT canonical-form sector
-decomposition with the same positive-length matrix product vectors.
-
-Source: arXiv:1606.00608, lines 237--301 and 1135--1148; arXiv:2011.12127,
-lines 1831--1885. -/
-theorem exists_isLeftCanonicalBNTPresentation_of_tp_primitive_irr_blocks
-    {r : ℕ} {dim : Fin r → ℕ}
-    (μ : Fin r → ℂ)
-    (blocks : (k : Fin r) → MPTensor α (Fin (dim k)))
-    (hDim : ∀ k, 0 < dim k)
-    (hTP : ∀ k, IsLeftCanonical (blocks k))
-    (hPrim : ∀ k, _root_.IsPrimitive (Kraus.mapLM (blocks k)))
-    (hIrr : ∀ k, Kraus.IsIrreducibleFamily (blocks k))
-    (hμne : ∀ k, μ k ≠ 0)
-    (hr : 0 < r) :
-    ∃ P : SectorDecomposition (α),
-      SameMPV₂Pos P.toTensor (toTensorFromBlocks (α := α) (μ := μ) blocks) ∧
-      IsLeftCanonicalBNTPresentation P := by
-  let P := collapsedBntSectorDecomp (α := α) μ blocks hμne
-  refine ⟨P, collapsedBntSectorDecomp_sameMPV₂Pos (α := α) μ blocks hμne, ?_⟩
-  exact isLeftCanonicalBNTPresentation_collapsedBntSectorDecomp_of_tp_primitive_irr_blocks
-    μ blocks hDim hTP hPrim hIrr hμne hr
-
 /-- Prepared TP, primitive, irreducible blocks determine a dimension-preserving BNT
 canonical-form sector decomposition.
 
 Source: arXiv:1606.00608, lines 237--301 and 1135--1148; arXiv:2011.12127,
 lines 1831--1885. -/
-theorem exists_isLeftCanonicalBNTPresentation_of_tp_primitive_irr_blocks_and_totalDim
+theorem exists_isLeftCanonicalBNTPresentation_of_tp_primitive_irr_blocks
     {r : ℕ} {dim : Fin r → ℕ}
     (μ : Fin r → ℂ)
     (blocks : (k : Fin r) → MPTensor α (Fin (dim k)))

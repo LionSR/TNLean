@@ -824,42 +824,6 @@ into sectors produces a BNT canonical form.
     normal. Thus Definition~\ref{def:sector_bnt_cf} holds.
 \end{proof}
 
-\begin{lemma}[BNT from prepared normal blocks]%
-    \label{thm:paperbnt_supplier_prepared}
-    \lean{MPSTensor.exists_isLeftCanonicalBNTPresentation_of_tp_primitive_irr_blocks}
-    \leanok
-    Let $r \ge 1$, and for each $k = 1,\ldots,r$ let $D_k \in \N$,
-    $\mu_k \in \C$, and let $B_k$ be an MPS tensor of physical dimension $d$ and
-    bond dimension $D_k$. Assume:
-    \begin{enumerate}
-        \item \textbf{positive bond dimensions:} $D_k > 0$ for all $k$,
-        \item \textbf{TP normalization:} $\sum_i (B_k^i)^\dagger B_k^i = \Id$,
-        \item \textbf{primitivity:} $\E_{B_k}$ is primitive for each $k$,
-        \item \textbf{irreducibility:} each $B_k$ is irreducible,
-        \item \textbf{nonzero weights:} $\mu_k \neq 0$ for all $k$.
-    \end{enumerate}
-    Then there exists a sector decomposition $P$ such that $P$ and
-    $\bigoplus_{k=1}^{r} \mu_k B_k$ generate the same MPV family at every
-    positive length,
-    and $P$ is a BNT canonical form (Definition~\ref{def:sector_bnt_cf}).
-\end{lemma}
-
-\begin{proof}\leanok
-    The phase-class quotient groups gauge-phase-equivalent blocks into sectors
-    with unit-modulus per-copy scalars. Under the TP, primitive, and irreducible
-    hypotheses the phase-class construction applies, and for distinct
-    representatives $B_j$, $B_{j'}$ ($j \neq j'$) the cross-overlap decays,
-    \begin{align}
-        \lim_{N\to\infty} O_{B_j B_{j'}}(N) & =0,
-        \notag                                    \\
-        \lim_{N\to\infty} O_{B_j B_j}(N)    & =1,
-        \notag
-    \end{align}
-    which gives the eventual linear-independence condition with no injectivity
-    required. The resulting sector decomposition inherits the span and
-    multiplicity conditions.
-\end{proof}
-
 The BNT construction preserves total bond dimension because CF summands assigned
 to the same BNT representative have equal bond dimension. Indeed, suppose
 trace-preserving primitive irreducible NTs $X$ and $Y$ of positive bond dimension
@@ -937,8 +901,8 @@ give $O_{YX}(N)\to 0$, a contradiction.
 \end{proof}
 
 \begin{lemma}[Dimension-preserving BNT form of prepared blocks]%
-    \label{thm:paperbnt_supplier_prepared_total_dim}
-    \lean{MPSTensor.exists_isLeftCanonicalBNTPresentation_of_tp_primitive_irr_blocks_and_totalDim}
+    \label{thm:paperbnt_supplier_prepared}
+    \lean{MPSTensor.exists_isLeftCanonicalBNTPresentation_of_tp_primitive_irr_blocks}
     \leanok
     \uses{thm:paperbnt_collapsed_prepared,thm:prepared_phase_equiv_gauge,def:sector_weight_data}
     Under the hypotheses of

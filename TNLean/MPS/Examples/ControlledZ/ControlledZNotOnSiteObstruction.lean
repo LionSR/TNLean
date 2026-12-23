@@ -31,7 +31,7 @@ the physical periodic operators:
    `MPOTensor.GroupFamily.isOnSite_of_closed_fusion` (`arXiv:2203.12563`, lines 1211–1213) from
    one-site injectivity to normality for every finite group.
 4. **No closed-fusion or arbitrary-boundary-closed realization:** on `Fin 2`, and on `Fin (2 ^ L)`
-   for every `L > 0`, **no** one-site-injective — and indeed **no** normal — closed-fusion
+   for every `L > 0`, **no** normal closed-fusion
    `GroupFamily` of arbitrary bond dimensions, and **no** arbitrary-boundary closed
    (`IsBoundaryClosed`) unweighted block sum of individually one-site-injective positive-dimensional
    MPO blocks, can realize the periodic operators of `combinedFamily` (or its `L`-site blocking).
@@ -380,41 +380,7 @@ theorem bondDim_eq_one_and_isOnSite_of_normal_closed_fusion {G : Type} [Group G]
 
 /-! ### Representation-independent no-closed-fusion-embedding obstructions -/
 
-/-- **No one-site-injective closed-fusion realization on original qubits:** no one-site-injective
-closed-fusion `ℤ₂ × ℤ₂` MPO family on `Fin 2` (of arbitrary bond dimensions) realizes the periodic
-operators of `combinedFamily`.
-Source: `arXiv:2502.20257`, line 3970; `arXiv:2203.12563`, lines 1211–1213. -/
-theorem not_exists_injective_closed_fusion_realizing_combinedFamily
-    (F : GroupFamily (Multiplicative (ZMod 2 × ZMod 2)) (Fin 2))
-    (hinj : ∀ g, Kraus.IsInjective (F.tensor g))
-    (fd : FusionData F) (hfd : fd.IsClosed)
-    (hsame : ∀ g N, 0 < N → mpo (F.tensor g) N = mpo (combinedFamily.tensor g) N) :
-    False := by
-  have hone : ∀ N, 0 < N → mpo (F.tensor 1) N = 1 := fun N hN ↦ by
-    have : NeZero N := ⟨hN.ne'⟩; rw [hsame 1 N hN, mpo_combinedFamily_one]
-  obtain ⟨u, hu⟩ := isOnSite_of_closed_fusion hinj hone hfd
-  exact combinedFamily_not_isOnSite
-    ⟨u, fun g N hN σ τ ↦ by rw [← hsame g N hN]; exact hu g N hN σ τ⟩
-
-/-- **No one-site-injective closed-fusion realization at any blocking length `L > 0`:** for every
-`L > 0`, no one-site-injective closed-fusion `ℤ₂ × ℤ₂` MPO family on `Fin (2 ^ L)` (of arbitrary
-bond dimensions) realizes the periodic operators of `groupFamilyBlockFin combinedFamily L`.
-Source: `arXiv:2502.20257`, line 3970; `arXiv:2203.12563`, lines 1211–1213. -/
-theorem not_exists_injective_closed_fusion_realizing_combinedFamily_blockFin
-    {L : ℕ} (hL : 0 < L)
-    (F : GroupFamily (Multiplicative (ZMod 2 × ZMod 2)) (Fin (2 ^ L)))
-    (hinj : ∀ g, Kraus.IsInjective (F.tensor g))
-    (fd : FusionData F) (hfd : fd.IsClosed)
-    (hsame : ∀ g N, 0 < N →
-      mpo (F.tensor g) N = mpo ((groupFamilyBlockFin combinedFamily L).tensor g) N) :
-    False := by
-  have hone : ∀ N, 0 < N → mpo (F.tensor 1) N = 1 := fun N hN ↦ by
-    rw [hsame 1 N hN, mpo_blockFin_one hL hN]
-  obtain ⟨u, hu⟩ := isOnSite_of_closed_fusion hinj hone hfd
-  exact combinedFamily_blockFin_not_isOnSite hL
-    ⟨u, fun g N hN σ τ ↦ by rw [← hsame g N hN]; exact hu g N hN σ τ⟩
-
-/-- **No normal closed-fusion realization on original qubits:** dropping one-site injectivity, no
+/-- **No normal closed-fusion realization on original qubits:** no
 normal closed-fusion `ℤ₂ × ℤ₂` MPO family on `Fin 2` (of arbitrary bond dimensions and injectivity
 lengths) realizes the periodic operators of `combinedFamily`.
 Source: `arXiv:2502.20257`, line 3970; `arXiv:2203.12563`, lines 1211–1213. -/

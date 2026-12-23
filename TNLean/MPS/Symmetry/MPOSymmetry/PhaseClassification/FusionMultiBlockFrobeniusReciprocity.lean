@@ -24,7 +24,8 @@ Haar-cointegral assumption:
    NIM-rep eigenvector `d_a * v_w` forces full rank on every pairing block `C_{a,x,z}` and
    `B_{a,x,z}`, proving `M (dual b) x w = M b w x` and two-sided invertibility of both blocks.
 4. `canonicalMultiBlockGram_dual`, `canonicalMultiBlockGram_mul_cointegralWeight`,
-   `canonicalMultiBlockGram_det_ne_zero`, and `canonicalMultiBlockCointegralWeight_dual_transpose`: invertibility of the transposed pairing
+   `canonicalMultiBlockGram_det_ne_zero`, and
+   `canonicalMultiBlockCointegralWeight_dual_transpose`: invertibility of the transposed pairing
    Gram matrix `(B_{c*,x,t} * C_{c*,x,t})ᵀ` across the entire coupled-pentagon locus.
 
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §3 (`coupledpent`, lines 517–605);

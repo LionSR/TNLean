@@ -150,26 +150,6 @@ span used throughout Chapter~\ref{ch:wielandt}.
 \end{proof}
 
 
-\begin{lemma}[Cumulative span reaches $\MN{D}$ --- explicit bound]\label{thm:cumulative_eq_top_bound}
-    \lean{MPSTensor.cumulativeSpan_eq_top_of_isNormal_bound}
-    \leanok
-    \uses{def:cumulative_span,def:normal}
-    Let $D>0$. If $A$ is normal, then
-    $T_{D^2}(A)=\MN{D}$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:cumulative_strict_mono,lem:cumulative_finrank_le}
-    By Lemma~\ref{thm:cumulative_strict_mono}, if
-    $T_n\neq T_{n+1}$, then $\dim T_{n+1}>\dim T_n$.
-    Since $\dim T_n\le D^2$ by Lemma~\ref{lem:cumulative_finrank_le},
-    after at most $D^2$ steps either $T_n=\MN{D}$ or $T_n$ has stabilised.
-    Stabilisation before reaching $\MN{D}$ contradicts normality, which
-    requires $S_{L_0}=\MN{D}$ for some $L_0$ and hence
-    $T_{L_0}=\MN{D}$.
-\end{proof}
-
 \begin{lemma}[Nonzero trace product]\label{thm:nonzero_trace_word}
     \lean{Kraus.exists_nonzero_trace_word}
     \leanok
