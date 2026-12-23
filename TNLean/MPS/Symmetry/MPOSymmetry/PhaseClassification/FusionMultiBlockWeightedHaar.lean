@@ -539,10 +539,12 @@ private theorem kadisonSchwarz_diff_zero_wh {w : Fin r → Fin s → Fin s → �
       simp only [g, T1, weightedPairGlobalState, weightedGlobalState,
         weightedPairBlockTrace_coprod hC hKL]
     have h2 : weightedPairGlobalState w v T2 = g := by
-      rw [← weightedGlobalState_partialTraceRight]; congr 1; funext b t
+      rw [← weightedGlobalState_partialTraceRight]
+      refine congrArg (weightedGlobalState w v) (funext fun b ↦ funext fun t ↦ ?_)
       rw [weightedPartialTraceRight_mul_leftEmbed, congrFun (congrFun hPZh b) t]; rfl
     have h3 : weightedPairGlobalState w v T3 = g := by
-      rw [← weightedGlobalState_partialTraceRight]; congr 1; funext b t
+      rw [← weightedGlobalState_partialTraceRight]
+      refine congrArg (weightedGlobalState w v) (funext fun b ↦ funext fun t ↦ ?_)
       rw [weightedPartialTraceRight_leftEmbed_mul, congrFun (congrFun hPZ b) t]; rfl
     have h4 : weightedPairGlobalState w v T4 = g := by
       rw [← weightedGlobalState_partialTraceRight, weightedPartialTraceRight_leftEmbed htr1]
