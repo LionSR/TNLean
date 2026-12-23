@@ -301,18 +301,6 @@ theorem finrank_weightedJointMixedEndpoint_extendedBoundarySupport (hw : ∀ x, 
     (wordTupleSpanTop_weightedJointMixedEndpointBase A₀ A₁ hw h₀ h₁) _
     (fun x ↦ bondInterpolationMatrix_ne_zero (hD₀ x) (hD₁ x) γ) hL
 
-private theorem continuous_of_toEuclideanLin_eq_one_sub {n : Type*} [Fintype n] [DecidableEq n]
-    {P : ℝ → EuclideanSpace ℂ n →L[ℂ] EuclideanSpace ℂ n} (hP : Continuous P)
-    {H : ℝ → Matrix n n ℂ}
-    (hH : ∀ γ, Matrix.toEuclideanLin (H γ) = ((1 - P γ : _ →L[ℂ] _) : _ →ₗ[ℂ] _)) :
-    Continuous H := by
-  let Φ : (EuclideanSpace ℂ n →L[ℂ] EuclideanSpace ℂ n) →ₗ[ℂ] Matrix n n ℂ :=
-    Matrix.toEuclideanLin.symm.toLinearMap.comp (ContinuousLinearMap.coeLM ℂ)
-  refine ((LinearMap.continuous_of_finiteDimensional Φ).comp
-    ((continuous_const (y := 1)).sub hP)).congr fun γ ↦ Matrix.toEuclideanLin.injective ?_
-  rw [hH]
-  exact Matrix.toEuclideanLin.apply_symm_apply _
-
 /-- Continuity of `weightedJointMixedEndpointParentInteraction w A₀ A₁` on all of `ℝ`.
 Source: GLM23, arXiv:2203.12563v3, Section 5, lines 1690–1777. -/
 theorem continuous_weightedJointMixedEndpointParentInteraction (hw : ∀ x, 0 < w x)

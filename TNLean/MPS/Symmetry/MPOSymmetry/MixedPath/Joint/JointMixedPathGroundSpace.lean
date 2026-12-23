@@ -94,24 +94,10 @@ theorem continuous_jointMixedEndpointParentInteraction
     (h₀ : WordTupleSpanTop A₀ 1) (h₁ : WordTupleSpanTop A₁ 1)
     (hD₀ : ∀ x, 0 < D₀ x) (hD₁ : ∀ x, 0 < D₁ x) :
     Continuous fun γ : ℝ ↦ jointMixedEndpointParentInteraction A₀ A₁ γ := by
-  let Φ : (EuclideanSpace ℂ (Cfg (jointMixedPhysicalDim d₀ d₁ D₀ D₁) 2) →L[ℂ]
-      EuclideanSpace ℂ (Cfg (jointMixedPhysicalDim d₀ d₁ D₀ D₁) 2)) →ₗ[ℂ]
-      Matrix (Cfg (jointMixedPhysicalDim d₀ d₁ D₀ D₁) 2)
-        (Cfg (jointMixedPhysicalDim d₀ d₁ D₀ D₁) 2) ℂ :=
-    Matrix.toEuclideanLin.symm.toLinearMap.comp (ContinuousLinearMap.coeLM ℂ)
-  have hΦ : Continuous Φ := LinearMap.continuous_of_finiteDimensional Φ
-  have hP := continuous_jointMixedEndpoint_extendedBoundarySupport_starProjection A₀ A₁ h₀ h₁
-    hD₀ hD₁ (by decide : 0 < 2)
-  have hfun : (fun γ : ℝ ↦ jointMixedEndpointParentInteraction A₀ A₁ γ) =
-      fun γ ↦ Φ (1 - (blockInsertedBoundaryMap (jointMixedEndpointBase A₀ A₁)
-        (fun x ↦ bondInterpolationMatrix (D₀ x) (D₁ x) γ) 2).range.starProjection) := by
-    funext γ
-    apply Matrix.toEuclideanLin.injective
-    simp only [Φ, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
-      ContinuousLinearMap.coeLM_apply, LinearEquiv.apply_symm_apply,
-      toEuclideanLin_jointMixedEndpointParentInteraction]
-  rw [hfun]
-  exact hΦ.comp (continuous_const.sub hP)
+  exact continuous_of_toEuclideanLin_eq_one_sub
+    (continuous_jointMixedEndpoint_extendedBoundarySupport_starProjection A₀ A₁ h₀ h₁
+      hD₀ hD₁ (by decide : 0 < 2))
+    (toEuclideanLin_jointMixedEndpointParentInteraction A₀ A₁)
 
 /-- On the open interval `(0, 1)`, the continuous extended interaction
 `jointMixedEndpointParentInteraction A₀ A₁ γ` coincides with the canonical two-site parent
