@@ -8,7 +8,7 @@ import QICLean.ManyBody.Sites.Dyadic.DyadicClosure
 import Mathlib.Analysis.Convex.Between
 import Mathlib.Analysis.Normed.Affine.Convex
 import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellContacts
-import QICLean.ManyBody.Sites.Dyadic.DistanceLayers
+import QICLean.ManyBody.Sites.Template.DistanceLayers
 
 /-!
 # Side subdivisions determined by actual opposing corners

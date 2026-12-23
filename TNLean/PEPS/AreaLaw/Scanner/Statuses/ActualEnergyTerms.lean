@@ -6,7 +6,7 @@ Authors: TNLean contributors
 import QICLean.Algebra.Hermitian.HermitianPartSum
 import QICLean.ManyBody.Hamiltonian.Constraint.FiniteSetTruncationGap
 import QICLean.ManyBody.Replica.LowDefect.GlobalSchmidtBell
-import QICLean.ManyBody.Entropy.Typical.PlaneMarginalTails
+import QICLean.ManyBody.Entropy.Filter.PlaneMarginalTails
 import TNLean.PEPS.AreaLaw.Scanner.Histories.DesignatedSampling
 import QICLean.ManyBody.Replica.BandMetric.Setup
 import QICLean.ManyBody.Hamiltonian.PositiveTerm

@@ -10,7 +10,7 @@ import Mathlib.Topology.MetricSpace.Pseudo.Constructions
 import Mathlib.Analysis.Convex.Between
 import Mathlib.Analysis.Normed.Affine.Convex
 import TNLean.PEPS.AreaLaw.BirthRegions.Layers.LocalLayers
-import QICLean.ManyBody.Sites.Dyadic.DistanceLayers
+import QICLean.ManyBody.Sites.Template.DistanceLayers
 import TNLean.PEPS.AreaLaw.BirthRegions.Layers.AdjacentScales
 import QICLean.ManyBody.Sites.Dyadic.LayerPartition
 
