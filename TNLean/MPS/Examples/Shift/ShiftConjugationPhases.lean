@@ -44,7 +44,7 @@ private theorem mapStar_tensorProduct {d₁ d₂ D₁ D₂ : ℕ} (A : MPOTensor
   simp only [mapStar, tensorProduct]
   rw [show ∀ M : Matrix _ _ ℂ, (reindex finProdFinEquiv finProdFinEquiv M).map (starRingEnd ℂ) =
       reindex finProdFinEquiv finProdFinEquiv (M.map (starRingEnd ℂ)) from fun _ ↦ rfl,
-    map_star_kronecker]
+    Matrix.map_star_kronecker]
 
 private theorem mapStar_rightShiftTensor : mapStar (rightShiftTensor d) = rightShiftTensor d := by
   funext ⟨i, j⟩
@@ -213,7 +213,7 @@ private theorem map_star_swapTensorSwapMatrix :
     ext ⟨a, b⟩ ⟨i, j⟩
     simp only [map_apply, swapMatrix_apply]
     split_ifs <;> simp
-  rw [swapTensorSwapMatrix, map_star_kronecker, h]
+  rw [swapTensorSwapMatrix, Matrix.map_star_kronecker, h]
 
 private theorem map_star_reindex_shift {X : Matrix ((Fin d × Fin d) × (Fin d × Fin d))
     ((Fin d × Fin d) × (Fin d × Fin d)) ℂ} (hX : X.map (starRingEnd ℂ) = X) :

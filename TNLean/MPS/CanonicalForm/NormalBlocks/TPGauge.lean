@@ -11,7 +11,7 @@ import TNLean.MPS.Transfer.Scaling
 import TNLean.MPS.CanonicalForm.NormalBlocks.IrreducibleDecomposition
 import TNLean.MPS.CanonicalForm.BNT.Construction
 import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
-import TNLean.MPS.Transfer.Irreducible.BlockingInfrastructure
+import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
 import TNLean.MPS.Tensor.Physical.BlockingTransfer
 import TNLean.MPS.Transfer.Spectrum.PrimitiveOverlap
 import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
@@ -61,34 +61,6 @@ and have primitive transfer maps.
 
 * [Cirac–Pérez-García–Schuch–Verstraete, arXiv:1606.00608, Section 2.3 + Appendix A]
 * [Cirac–Pérez-García–Schuch–Verstraete, arXiv:2011.12127, Section IV]
-
-### External inputs
-
-This file is the main integration point for the Quantum Wielandt machinery in the
-canonical-form reduction.  It imports four Wielandt modules:
-
-1. **`Wielandt.SpanGrowth.VectorToMatrixSpan`** — the vector-to-matrix spanning step
-   (arXiv:0909.5347, Lemma 2(a)/Wolf Chapter 6): if a vector-valued linear image of the
-   Kraus word products spans the full vector space, then the matrix-valued word products
-   span the full matrix algebra.
-
-2. **`Wielandt.SpanGrowth.CumulativeSpan`** — the cumulative span growth machinery
-   (arXiv:0909.5347, Lemma 1): the cumulative span `S_n(A)` grows strictly until it
-   reaches the full matrix algebra, with an explicit bound on the stopping time.
-
-3. **`Wielandt.RectangularSpan.Basic`** — the rectangular span theory for Wielandt
-   Lemma 2(b): `Kraus.wielandt_lemma2b_conditional` reduces the full-rank conclusion
-   to finding a rank-one element in the word span.
-
-4. **`TNLean.MPS.Transfer.Primitivity.Definitions`** — the hardest direction
-   of the primitivity equivalence (Proposition 3(a)→(c) of arXiv:0909.5347): strong
-   irreducibility of the transfer map implies `krausRank A = D`.
-
-Together, these inputs supply the fact that a TP-primitive block (after the
-Perron-Frobenius gauge and periodicity blocking) is injective — its Kraus operators
-span the full matrix algebra at length 1, and therefore block-injective at every
-positive length.  This is the mathematical content that justifies the
-"primitive ⇒ injective" implication used in the blocked canonical-form decomposition.
 
 ### Tags
 
@@ -564,8 +536,7 @@ by itself give an unconditional arbitrary-input theorem under the current
 `SameMPV` relation. Concretely, every input block is assumed to have some
 nonzero Kraus operator, excluding the all-zero scalar counterexample and
 matching the hypotheses of the corresponding irreducible-to-TP result from
-`Existence.lean`. It remains separate from the later normal-canonical-form theorem
-in `NormalReduction/Main.lean`.
+`Existence.lean`. It remains separate from the later normal-canonical-form theorem.
 
 Source: arXiv:1606.00608, lines 1058--1077, applied independently to each nonzero irreducible
 block. The relation to the PGVWC07 unital orientation is recorded in

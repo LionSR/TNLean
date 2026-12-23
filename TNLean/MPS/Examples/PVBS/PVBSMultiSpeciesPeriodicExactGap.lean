@@ -266,15 +266,6 @@ theorem one_le_card_cyclic_false_true {N : ℕ} [NeZero N] (f : Fin N → Bool)
 
 /-! ### Section 3: Exact binary-partition lower bound on vacuum-containing configurations -/
 
-private theorem mul_star_norm_sq' (z : ℂ) : z * star z = (‖z‖ : ℂ) ^ 2 := by
-  rw [RCLike.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq]; push_cast; rfl
-private theorem extE_conj' {η : Fin n → Fin n → ℂ} (hη : IsPVBSExchangePhase η)
-    (a b : Fin (n + 1)) : extE η b a = star (extE η a b) :=
-  Fin.cases (Fin.cases (by simp [pvbsMultiExtPhase]) (fun _ => by simp [pvbsMultiExtPhase]) b)
-    (fun i => Fin.cases (by simp [pvbsMultiExtPhase]) (hη.conj_symm i) b) a
-private theorem extE_mul_swap'' {η : Fin n → Fin n → ℂ} (hη : IsPVBSExchangePhase η)
-    (a b : Fin (n + 1)) : extE η a b * extE η b a = 1 := by
-  rw [extE_conj' hη a b, mul_star_norm_sq', norm_pvbsMultiExtPhase_eq_one hη]; norm_num
 private theorem pvbsLocalStep_pair_norm_sq {q : Fin n → ℂ} {η : Fin n → Fin n → ℂ}
     (hη : IsPVBSExchangePhase η) {a b : Fin (n + 1)} (hab : a ≠ b)
     (hqa : 0 < ‖extP q a‖) (x y : ℂ) :
@@ -285,13 +276,13 @@ private theorem pvbsLocalStep_pair_norm_sq {q : Fin n → ℂ} {η : Fin n → F
   have h1 : pvbsLocalStep q η a b x y =
       star (extP q a) * w / ((‖extP q a‖ ^ 2 + ‖extP q b‖ ^ 2 : ℝ) : ℂ) := by
     simp only [pvbsLocalStep, hab, ↓reduceIte, hd.ne']
-    congr 1; dsimp only [w]; push_cast; linear_combination -x * mul_star_norm_sq' (extP q a)
+    congr 1; dsimp only [w]; push_cast; linear_combination -x * mul_star_eq_norm_sq (extP q a)
   have h2 : pvbsLocalStep q η b a y x =
       -(extE η a b * star (extP q b) * w) / ((‖extP q a‖ ^ 2 + ‖extP q b‖ ^ 2 : ℝ) : ℂ) := by
     simp only [pvbsLocalStep, hab.symm, ↓reduceIte, add_comm (‖extP q b‖ ^ 2), hd.ne']
     congr 1; dsimp only [w]; push_cast
-    linear_combination -y * mul_star_norm_sq' (extP q b) -
-      (extP q b * star (extP q b) * y) * extE_mul_swap'' hη a b
+    linear_combination -y * mul_star_eq_norm_sq (extP q b) -
+      (extP q b * star (extP q b) * y) * extE_mul_swap hη a b
   rw [h1, h2, norm_div, norm_div, norm_neg, norm_mul, norm_mul, norm_mul,
     norm_pvbsMultiExtPhase_eq_one hη, one_mul, norm_star, norm_star,
     Complex.norm_real, Real.norm_of_nonneg hd.le]

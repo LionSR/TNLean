@@ -155,7 +155,7 @@ open Std.Tactic.BVDecide.BVExpr.bitblast
 variable {α : Type} [Hashable α] [DecidableEq α]
 
 omit [Hashable α] [DecidableEq α] in
-private theorem prefix_trans {a b c : Array (AIG.Decl α)}
+theorem prefix_trans {a b c : Array (AIG.Decl α)}
     (hab : AIG.IsPrefix a b) (hbc : AIG.IsPrefix b c) : AIG.IsPrefix a c :=
   ⟨hab.size_le.trans hbc.size_le,
     fun j hj ↦ (hbc.idx_eq j (hj.trans_le hab.size_le)).trans (hab.idx_eq j hj)⟩

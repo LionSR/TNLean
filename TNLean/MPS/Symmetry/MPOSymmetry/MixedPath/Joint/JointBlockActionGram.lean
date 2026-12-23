@@ -32,10 +32,6 @@ multiplicity Gram matrix `blockActionGramMatrix` without assuming equal block bo
   lines 1600--1631 and 1708--1724).
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 open scoped Matrix BigOperators Kronecker ComplexOrder
 open MPTensor
 open MPOTensor (actTensor mulTensor)

@@ -36,14 +36,14 @@ Supporting calculation for arXiv:1804.04964, lines 1891–1894. -/
 theorem independentLegKernel_edge_eq_of_endpoints
     (A : Tensor Γ d)
     (K : (v : V) → (ie : IncidentEdge Γ v) →
-      Matrix (Fin (A.bondDim ie.1)) (Fin (A.bondDim ie.1)) ℂ)
+      Matrix (Fin (A.bondDim ie.val)) (Fin (A.bondDim ie.val)) ℂ)
     (ξ : OpenLocalConfig (G := Γ) A) (e : Edge Γ) {u v : V}
-    (hu : e.1.1 = u ∨ e.1.2 = u) (hv : e.1.1 = v ∨ e.1.2 = v)
+    (hu : e.val.1 = u ∨ e.val.2 = u) (hv : e.val.1 = v ∨ e.val.2 = v)
     (hne : u ≠ v) :
     ((show Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ from
-        K e.1.1 (edgeLeftIncident (G := Γ) e))ᵀ *
+        K e.val.1 (edgeLeftIncident (G := Γ) e))ᵀ *
       (show Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ from
-        K e.1.2 (edgeRightIncident (G := Γ) e)))
+        K e.val.2 (edgeRightIncident (G := Γ) e)))
         (leftIncidentValue A ξ e) (rightIncidentValue A ξ e) =
       ∑ j : Fin (A.bondDim e),
         K u ⟨e, hu⟩ j (ξ u ⟨e, hu⟩) * K v ⟨e, hv⟩ j (ξ v ⟨e, hv⟩) := by
@@ -55,16 +55,16 @@ theorem independentLegKernel_edge_eq_of_endpoints
   · subst u
     subst v
     change (∑ j : Fin (A.bondDim e),
-        K e.1.1 (edgeLeftIncident (G := Γ) e) j (leftIncidentValue A ξ e) *
-          K e.1.2 (edgeRightIncident (G := Γ) e) j (rightIncidentValue A ξ e)) =
+        K e.val.1 (edgeLeftIncident (G := Γ) e) j (leftIncidentValue A ξ e) *
+          K e.val.2 (edgeRightIncident (G := Γ) e) j (rightIncidentValue A ξ e)) =
       ∑ j : Fin (A.bondDim e),
-        K e.1.2 (edgeRightIncident (G := Γ) e) j (rightIncidentValue A ξ e) *
-          K e.1.1 (edgeLeftIncident (G := Γ) e) j (leftIncidentValue A ξ e)
+        K e.val.2 (edgeRightIncident (G := Γ) e) j (rightIncidentValue A ξ e) *
+          K e.val.1 (edgeLeftIncident (G := Γ) e) j (leftIncidentValue A ξ e)
     refine Finset.sum_congr rfl ?_
     intro j hj
     exact mul_comm
-      (K e.1.1 (edgeLeftIncident (G := Γ) e) j (leftIncidentValue A ξ e) : ℂ)
-      (K e.1.2 (edgeRightIncident (G := Γ) e) j (rightIncidentValue A ξ e) : ℂ)
+      (K e.val.1 (edgeLeftIncident (G := Γ) e) j (leftIncidentValue A ξ e) : ℂ)
+      (K e.val.2 (edgeRightIncident (G := Γ) e) j (rightIncidentValue A ξ e) : ℂ)
   · exact False.elim (hne (hu.symm.trans hv))
 
 end TNLean.PEPS
@@ -80,35 +80,35 @@ ordinary transpose and matrix multiplication. This is the edge calculation
 in the construction supporting arXiv:1804.04964, lines 1891–1894. -/
 private theorem sum_virtual_prod_independentLegKernel (A : Tensor G d)
     (K : (v : V) → (ie : IncidentEdge G v) →
-      Matrix (Fin (A.bondDim ie.1)) (Fin (A.bondDim ie.1)) ℂ)
+      Matrix (Fin (A.bondDim ie.val)) (Fin (A.bondDim ie.val)) ℂ)
     (ξ : OpenLocalConfig (G := G) A) :
     (∑ η : VirtualConfig A,
-      ∏ v : V, ∏ ie : IncidentEdge G v, K v ie (η ie.1) (ξ v ie)) =
+      ∏ v : V, ∏ ie : IncidentEdge G v, K v ie (η ie.val) (ξ v ie)) =
       ∏ e : Edge G,
         ((show Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ from
-          K e.1.1 (edgeLeftIncident (G := G) e))ᵀ *
+          K e.val.1 (edgeLeftIncident (G := G) e))ᵀ *
           (show Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ from
-            K e.1.2 (edgeRightIncident (G := G) e)))
+            K e.val.2 (edgeRightIncident (G := G) e)))
           (leftIncidentValue A ξ e) (rightIncidentValue A ξ e) := by
   classical
   calc
     _ = ∑ η : VirtualConfig A, ∏ e : Edge G,
-          K e.1.1 (edgeLeftIncident (G := G) e) (η e)
+          K e.val.1 (edgeLeftIncident (G := G) e) (η e)
               (leftIncidentValue A ξ e) *
-            K e.1.2 (edgeRightIncident (G := G) e) (η e)
+            K e.val.2 (edgeRightIncident (G := G) e) (η e)
               (rightIncidentValue A ξ e) := by
         refine Finset.sum_congr rfl ?_
         intro η hη
         exact prod_incident_eq_prod_edge
-          (fun v ie => K v ie (η ie.1) (ξ v ie))
+          (fun v ie => K v ie (η ie.val) (ξ v ie))
     _ = ∏ e : Edge G, ∑ j : Fin (A.bondDim e),
-          K e.1.1 (edgeLeftIncident (G := G) e) j
+          K e.val.1 (edgeLeftIncident (G := G) e) j
               (leftIncidentValue A ξ e) *
-            K e.1.2 (edgeRightIncident (G := G) e) j
+            K e.val.2 (edgeRightIncident (G := G) e) j
               (rightIncidentValue A ξ e) :=
         (Fintype.prod_sum (fun (e : Edge G) (j : Fin (A.bondDim e)) =>
-          K e.1.1 (edgeLeftIncident (G := G) e) j (leftIncidentValue A ξ e) *
-            K e.1.2 (edgeRightIncident (G := G) e) j
+          K e.val.1 (edgeLeftIncident (G := G) e) j (leftIncidentValue A ξ e) *
+            K e.val.2 (edgeRightIncident (G := G) e) j
               (rightIncidentValue A ξ e))).symm
     _ = _ := rfl
 
@@ -117,47 +117,47 @@ coefficient as a sum over all independent half-edge assignments. This is a
 supporting identity for arXiv:1804.04964, lines 1891–1894; its local expansion
 hypothesis must be derived before applying it to translation invariance. -/
 private theorem stateCoeff_eq_sum_independentLegKernel (A : Tensor G d)
-    (F : (v : V) → ((ie : IncidentEdge G v) → Fin (A.bondDim ie.1)) → Fin d → ℂ)
+    (F : (v : V) → ((ie : IncidentEdge G v) → Fin (A.bondDim ie.val)) → Fin d → ℂ)
     (K : (v : V) → (ie : IncidentEdge G v) →
-      Matrix (Fin (A.bondDim ie.1)) (Fin (A.bondDim ie.1)) ℂ)
-    (hlocal : ∀ (v : V) (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.1))
+      Matrix (Fin (A.bondDim ie.val)) (Fin (A.bondDim ie.val)) ℂ)
+    (hlocal : ∀ (v : V) (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val))
       (σ : Fin d), A.component v η σ =
-        ∑ ξ : (ie : IncidentEdge G v) → Fin (A.bondDim ie.1),
+        ∑ ξ : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val),
           (∏ ie : IncidentEdge G v, K v ie (η ie) (ξ ie)) * F v ξ σ)
     (σ : V → Fin d) :
     stateCoeff A σ =
       ∑ ξ : OpenLocalConfig (G := G) A,
         (∏ e : Edge G,
           ((show Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ from
-            K e.1.1 (edgeLeftIncident (G := G) e))ᵀ *
+            K e.val.1 (edgeLeftIncident (G := G) e))ᵀ *
             (show Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ from
-              K e.1.2 (edgeRightIncident (G := G) e)))
+              K e.val.2 (edgeRightIncident (G := G) e)))
             (leftIncidentValue A ξ e) (rightIncidentValue A ξ e)) *
           ∏ v : V, F v (ξ v) (σ v) := by
   classical
   have hprod (η : VirtualConfig A) :
-      (∏ v : V, A.component v (fun ie => η ie.1) (σ v)) =
+      (∏ v : V, A.component v (fun ie => η ie.val) (σ v)) =
         ∑ ξ : OpenLocalConfig (G := G) A,
-          ∏ v : V, (∏ ie : IncidentEdge G v, K v ie (η ie.1) (ξ v ie)) *
+          ∏ v : V, (∏ ie : IncidentEdge G v, K v ie (η ie.val) (ξ v ie)) *
             F v (ξ v) (σ v) := by
     simp_rw [hlocal]
     exact Fintype.prod_sum (fun (v : V)
-      (ξ : (ie : IncidentEdge G v) → Fin (A.bondDim ie.1)) =>
-        (∏ ie : IncidentEdge G v, K v ie (η ie.1) (ξ ie)) * F v ξ (σ v))
+      (ξ : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val)) =>
+        (∏ ie : IncidentEdge G v, K v ie (η ie.val) (ξ ie)) * F v ξ (σ v))
   unfold stateCoeff
   simp_rw [hprod]
   rw [Finset.sum_comm]
   calc
     _ = ∑ ξ : OpenLocalConfig (G := G) A,
           (∑ η : VirtualConfig A,
-            ∏ v : V, ∏ ie : IncidentEdge G v, K v ie (η ie.1) (ξ v ie)) *
+            ∏ v : V, ∏ ie : IncidentEdge G v, K v ie (η ie.val) (ξ v ie)) *
             ∏ v : V, F v (ξ v) (σ v) := by
         refine Finset.sum_congr rfl ?_
         intro ξ hξ
         calc
           _ = ∑ η : VirtualConfig A,
                 (∏ v : V, ∏ ie : IncidentEdge G v,
-                  K v ie (η ie.1) (ξ v ie)) * ∏ v : V, F v (ξ v) (σ v) := by
+                  K v ie (η ie.val) (ξ v ie)) * ∏ v : V, F v (ξ v) (σ v) := by
               refine Finset.sum_congr rfl ?_
               intro η hη
               rw [Finset.prod_mul_distrib]
@@ -176,13 +176,13 @@ function on every independent half-edge assignment.
 Supporting coefficient in arXiv:1804.04964, lines 1891–1894. -/
 noncomputable def independentLegEdgeCoefficient (A : Tensor Γ d)
     (K : (v : V) → (ie : IncidentEdge Γ v) →
-      Matrix (Fin (A.bondDim ie.1)) (Fin (A.bondDim ie.1)) ℂ)
+      Matrix (Fin (A.bondDim ie.val)) (Fin (A.bondDim ie.val)) ℂ)
     (ξ : OpenLocalConfig (G := Γ) A) : ℂ :=
   ∏ e : Edge Γ,
     ((show Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ from
-        K e.1.1 (edgeLeftIncident (G := Γ) e))ᵀ *
+        K e.val.1 (edgeLeftIncident (G := Γ) e))ᵀ *
       (show Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ from
-        K e.1.2 (edgeRightIncident (G := Γ) e)))
+        K e.val.2 (edgeRightIncident (G := Γ) e)))
       (leftIncidentValue A ξ e) (rightIncidentValue A ξ e)
 
 /-- The local orbit formula and actual local coordinate bijections put the
@@ -193,7 +193,7 @@ theorem stateCoeff_eq_piKronecker_mulVec
     (A : Tensor Γ d) (E : (v : V) → Xi ≃ LocalVirtualConfig A v)
     (F : Xi → Fin d → ℂ)
     (K : (v : V) → (ie : IncidentEdge Γ v) →
-      Matrix (Fin (A.bondDim ie.1)) (Fin (A.bondDim ie.1)) ℂ)
+      Matrix (Fin (A.bondDim ie.val)) (Fin (A.bondDim ie.val)) ℂ)
     (hlocal : ∀ (v : V) (η : LocalVirtualConfig A v) (σ : Fin d),
       A.component v η σ =
         ∑ ξ : LocalVirtualConfig A v,

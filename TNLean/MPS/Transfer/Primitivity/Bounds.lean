@@ -67,7 +67,7 @@ Within TNLean these results are standalone Wielandt inequality statements:
 the canonical-form, fundamental-theorem, and BNT development does not import
 them directly.
 
-This file is the preferred entry point for the currently formalized Theorem 1
+This file contains the formalized Theorem 1
 bounds. The positive-definite primitive-to-normal theorem lives in
 `TNLean.MPS.Transfer.Primitivity.Definitions`; it is not the
 Theorem 1 bound itself.
@@ -96,8 +96,7 @@ positive-length word with nonzero trace within that range.
 
 It also contains the following results.
 
-* `MPSTensor.exists_nonzero_trace_word_of_isNormal_sharp`,
-  `MPSTensor.exists_nonzero_trace_word_of_isNormal_sharp_pos`: Lemma 1 — nonzero-trace word
+* `MPSTensor.exists_nonzero_trace_word_of_isNormal_sharp_pos`: Lemma 1 — nonzero-trace word
   (arXiv:0909.5347).
 
 ## References
@@ -127,11 +126,6 @@ when it is normal, and the statements below need only normality.
 
 ### Main results
 
-* `exists_nonzero_trace_word_of_isNormal_sharp`:
-  (sharp) if `A` is normal, then there
-  exists a word product of length ≤ D² − krausRank(A) + 1 with nonzero trace.
-  This is the exact bound from Lemma 1 of arXiv:0909.5347.
-
 * `exists_nonzero_trace_word_of_isNormal_sharp_pos`:
   for positive `D`, there is a positive-length word of length
   ≤ D² − krausRank(A) + 1 with nonzero trace. The proof uses the
@@ -155,45 +149,24 @@ namespace MPSTensor
 
 variable {α : Type*} {D : ℕ}
 
-/-- **Lemma 1, sharp version**.
-
-If `A` is normal, then there exists a
-word `w` with `|w| ≤ D² − krausRank(A) + 1` such that `tr (Kraus.evalWord A w) ≠ 0`.
-
-This is the exact quantitative bound from Lemma 1 of arXiv:0909.5347:
-"If E_A is primitive, then there exists A^(n) ∈ S_n(A) with
-n ≤ D² − d + 1 such that tr(A^(n)) ≠ 0."
-
-The paper uses the explicit parameter `d` (number of Kraus operators), but
-dim(S₁(A)) ≤ d in general, and `krausRank A = dim(S₁(A))` is the
-tight quantity. When `{A₁,…,Aₐ}` is a minimal Kraus family (linearly
-independent), `krausRank A = d` and the bounds coincide.
-
-Paper: arXiv:0909.5347, Lemma 1; Wolf, Chapter 6.
--/
-theorem exists_nonzero_trace_word_of_isNormal_sharp [NeZero D]
-    (A : MPTensor α (Fin D))
-    (hN : Kraus.IsNormal A) :
-    ∃ w : List α,
-      w.length ≤ D ^ 2 - Kraus.krausRank A + 1 ∧
-      Matrix.trace (Kraus.evalWord A w) ≠ 0 := by
-  obtain ⟨N, _, hN⟩ := hN
-  exact Kraus.exists_nonzero_trace_word_sharp A hN
-
-/-- **Lemma 1, sharp positive-length version**.
+/-- **Lemma 1 of arXiv:0909.5347, with a word of positive length**.
 
 For positive `D`, if `A` is normal, then
 there exists a **positive-length** word `w` with `|w| ≤ D² − krausRank(A) + 1`
 such that `tr(Kraus.evalWord A w) ≠ 0`.
 
-This strengthens `exists_nonzero_trace_word_of_isNormal_sharp` by
-additionally requiring `1 ≤ w.length`, which is needed for the blocking
-argument in Theorem 1 case (1). Equivalently, the positive-level cumulative
+The source has the parameter `d`, the number of Kraus operators: "If E_A is
+primitive, then there exists A^(n) ∈ S_n(A) with n ≤ D² − d + 1 such that
+tr(A^(n)) ≠ 0." In general `krausRank A = dim(S₁(A)) ≤ d`, with equality for a
+linearly independent Kraus family.
+
+The bound `1 ≤ w.length` is needed for the blocking
+argument in Theorem 1 case (1). The positive-level cumulative
 span of positive-length words reaches `⊤` by this sharp bound, so `1` is a
 linear combination of positive-length word products; since `tr(1) = D ≠ 0`,
 one of those products has nonzero trace.
 
-Paper: arXiv:0909.5347, Lemma 1 (positive-length strengthening).
+Paper: arXiv:0909.5347, Lemma 1; Wolf, Chapter 6.
 -/
 theorem exists_nonzero_trace_word_of_isNormal_sharp_pos [NeZero D]
     (A : MPTensor α (Fin D))
@@ -254,7 +227,7 @@ theorem wordSpan_eq_top_of_isNormal_of_mem_wordSpan_one_of_noninvertible_eigenve
   have hNotInvB : ¬ IsUnit (toLin' (B (none : Option α))) := by
     simpa [B, Kraus.oneStepAugment_none] using hNotInv
   have hCum : Kraus.cumulativeVectorSpan B φ (D - 1) = ⊤ :=
-    eigenvector_spreading B φ hφ (none : Option α) μ hμ heigB hNB
+    eigenvector_spreading B φ hφ hNB
   have hVec : Kraus.vectorSpreadSpan B φ (D - 1) = ⊤ :=
     Kraus.vectorSpreadSpan_eq_top_of_cumulativeVectorSpan_eq_top_of_eigenvector
       B φ (D - 1) (none : Option α) μ hμ heigB hCum

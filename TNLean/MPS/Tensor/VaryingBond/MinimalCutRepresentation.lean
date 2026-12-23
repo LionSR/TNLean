@@ -365,8 +365,8 @@ private theorem cutChain_prefix {D n : ℕ} {ψ : (Fin (n + 1) → Fin d) → �
     have ih := cutChain_prefix hψ hD σ k (by omega)
     rw [List.ofFn_succ', List.prod_concat, Matrix.mul_apply]
     have hσ : (fun v : {v // v ∈ interval (n + 1) 0 (k + 1)} => σ v.val) =
-        extendCutPrefix k (fun v : {v // v ∈ interval (n + 1) 0 k} => σ v.val)
-          (σ ⟨k, by omega⟩) := by
+        extendCutPrefix k (fun v : {v // v ∈ interval (n + 1) 0 k} => σ v.val) (σ ⟨k, by omega⟩) :=
+          by
       funext v
       simp only [extendCutPrefix]
       split_ifs with h

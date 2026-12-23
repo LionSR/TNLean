@@ -9,7 +9,7 @@ import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 /-!
 # Assembly lemmas for worked compression examples
 
-**Source.** None: this is infrastructure of this development for the worked examples of the
+**Source.** None: this is auxiliary material of this development for the worked examples of the
 multi-block asymmetric compression theorem, and no paper states it.
 
 **Formalized here.** Three general facts to which the worked examples reduce their

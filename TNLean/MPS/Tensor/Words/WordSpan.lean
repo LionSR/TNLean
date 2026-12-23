@@ -65,7 +65,7 @@ This file gives tensor consequences of **Lemma 1** of arXiv:0909.5347
 length at most `D² − dim(S₁(A)) + 1` has nonzero trace. For a minimal Kraus family,
 `dim(S₁(A)) = d`, which recovers the paper's bound. The full span-growth argument is
 proved for finite matrix families in
-`TNLean.Kraus.Wielandt.SpanGrowth.NonzeroTraceProduct`; the results below state its
+`QICLean.Kraus.Wielandt.SpanGrowth.NonzeroTraceProduct`; the results below state its
 coarse and sharp consequences for normal matrix product tensors.
 -/
 
@@ -110,22 +110,17 @@ namespace MPSTensor
 
 variable {α : Type*} {D : ℕ}
 
-/-- **Lemma 2(a)**: If the channel is normal and `A` has an eigenvector
-with nonzero eigenvalue, then `K_{D-1}(A, φ) = ℂ^D`.
+/-- **Lemma 2(a)**, cumulative form: if the channel is normal and `φ ≠ 0`, then
+`K_{D-1}(A, φ) = ℂ^D`.
 
-Paper: `H_{D-1}(A, φ) = ℂ^D` (arXiv:0909.5347, Lemma 2(a)).
+Paper: `H_{D-1}(A, φ) = ℂ^D` for an eigenvector `φ` of one letter with nonzero eigenvalue
+(arXiv:0909.5347, Lemma 2(a)).
 
 Deviation: we prove the cumulative conclusion `K_{D-1} = ⊤` instead of the paper's
-single-level conclusion `H_{D-1} = ⊤`. This is enough for every downstream use in this
-formalization.
-
-The eigenvector data are kept in the statement to match the paper and downstream
-theorems. The current cumulative proof uses only `hφ` together with
-the normality witness. -/
+single-level conclusion `H_{D-1} = ⊤`. This is enough for every use in this
+formalization, and it needs no eigenvector relation. -/
 theorem eigenvector_spreading [NeZero D]
     (A : MPTensor α (Fin D)) (φ : Fin D → ℂ) (hφ : φ ≠ 0)
-    (_i₀ : α) (_μ : ℂ) (_hμ : _μ ≠ 0)
-    (_heig : A _i₀ *ᵥ φ = _μ • φ)
     (hNormal : Kraus.IsNormal A) :
     Kraus.cumulativeVectorSpan A φ (D - 1) = ⊤ := by
   obtain ⟨N, hN⟩ := cumulativeSpan_eq_top_of_isNormal A hNormal
@@ -179,15 +174,6 @@ open scoped Matrix
 namespace MPSTensor
 
 variable {α : Type*} {D : ℕ}
-
-/-- If `A` is normal, its cumulative word span equals the full matrix algebra by step `D²`.
-
-Paper: arXiv:0909.5347, Lemma 1, proof paragraphs 1–3. -/
-theorem cumulativeSpan_eq_top_of_isNormal_bound [NeZero D]
-    (A : MPTensor α (Fin D)) (hN : Kraus.IsNormal A) :
-    Kraus.cumulativeSpan A (D ^ 2) = ⊤ := by
-  obtain ⟨N, _, hN⟩ := hN
-  exact Kraus.cumulativeSpan_eq_top_of_wordSpan_eq_top_bound A hN
 
 /-- **Lemma 1, sharp span form** (arXiv:0909.5347): if `A` is normal, its cumulative
 word span is full by step `D² − dim(S₁(A)) + 1`. -/

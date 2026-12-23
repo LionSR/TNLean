@@ -548,7 +548,8 @@ private theorem cyclicTranslateCfg_cons_append (n : ℕ) (i : α)
     rw [hsite, Fin.cons_succ]
     exact (Fin.append_left τ (fun _ : Fin 1 ↦ i) j).symm
 
-private def uncleTracePair (X : Matrix (Fin (a + b)) (Fin (a + b)) ℂ) :
+/-- The trace pairing \(Y \mapsto \operatorname{tr}(Y X)\) on the doubled bond space. -/
+def uncleTracePair (X : Matrix (Fin (a + b)) (Fin (a + b)) ℂ) :
     Matrix (Fin (a + b)) (Fin (a + b)) ℂ →ₗ[ℂ] ℂ :=
   (Matrix.traceLinearMap (Fin (a + b)) ℂ ℂ).comp (LinearMap.mulRight ℂ X)
 

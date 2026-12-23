@@ -92,7 +92,7 @@ def torusOpenCoefficient (R : Set X) (A : R → (V × V × V × V) → ℂ)
     (O : E → Matrix V V ℂ)
     (θ : RegionBoundaryEndpoint torusLabelledBondTail torusLabelledBondHead R → V) : ℂ :=
   openCoefficient torusLabelledBondTail torusLabelledBondHead R
-    (fun v η ↦ A v (torusLocalTupleEquiv v.1 η)) O θ
+    (fun v η ↦ A v (torusLocalTupleEquiv v.val η)) O θ
 
 open Classical in
 /-- Delta completion in the native four-leg coordinates, after fixing all
@@ -101,7 +101,7 @@ def torusDeltaCompletedTensor (R : Set X) (A : R → (V × V × V × V) → ℂ)
     (v₀ : V) (θ : RegionBoundaryEndpoint torusLabelledBondTail torusLabelledBondHead R → V)
     (v : X) (c : V × V × V × V) : ℂ :=
   deltaCompletedTensor torusLabelledBondTail torusLabelledBondHead R
-    (fun w η ↦ A w (torusLocalTupleEquiv w.1 η)) v₀ θ v
+    (fun w η ↦ A w (torusLocalTupleEquiv w.val η)) v₀ θ v
     ((torusLocalTupleEquiv v).symm c) PUnit.unit.{1}
 
 open Classical in
@@ -116,6 +116,6 @@ theorem torusBondNetwork_deltaCompletedTensor
   rw [← labelledNetwork_eq_torusBondNetwork]
   simpa only [torusDeltaCompletedTensor, Equiv.symm_apply_apply, torusOpenCoefficient] using
     network_deltaCompletedTensor torusLabelledBondTail torusLabelledBondHead R
-      (fun v η ↦ A v (torusLocalTupleEquiv v.1 η)) O v₀ θ
+      (fun v η ↦ A v (torusLocalTupleEquiv v.val η)) O v₀ θ
 
 end TNLean.PEPS

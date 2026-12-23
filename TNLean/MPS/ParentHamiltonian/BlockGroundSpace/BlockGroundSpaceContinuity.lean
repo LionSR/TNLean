@@ -123,7 +123,7 @@ theorem range_blockGroundSpaceMapES
     apply PiLp.ext
     intro σ
     simp only [ContinuousLinearMap.coe_coe, blockGroundSpaceMapES_apply,
-      LinearEquiv.coe_coe, WithLp.linearEquiv_symm_apply,
+      LinearEquiv.coe_toLinearMap, WithLp.linearEquiv_symm_apply,
       groundSpaceMap_apply]
     change (∑ k, Matrix.trace (Kraus.evalWord (A k) (List.ofFn σ) * Y k)) =
       Matrix.trace (Kraus.evalWord (A j) (List.ofFn σ) * X)

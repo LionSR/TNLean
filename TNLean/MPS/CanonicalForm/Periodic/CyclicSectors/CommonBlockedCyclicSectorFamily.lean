@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
 import TNLean.MPS.Tensor.Physical.Blocking
-import TNLean.MPS.Transfer.Irreducible.BlockingInfrastructure
+import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
 import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
 
 /-!
@@ -47,7 +47,7 @@ unit-weight sum of reblocked cyclic sectors.
 This is an auxiliary construction: the flattened common-sector family is derived
 canonically from these data, and all attached theorems are properties of the
 record's fields.  There is no theorem in CPSV that this record directly
-instantiates; it is consumed by the normal canonical-form existence proof chain. -/
+instantiates; it is used by the normal canonical-form existence proof chain. -/
 structure CommonBlockedCyclicSectorFamily {r : ℕ} {dim : Fin r → ℕ}
     (blocks : (k : Fin r) → MPTensor α (Fin (dim k))) where
   /-- The common physical blocking length. -/

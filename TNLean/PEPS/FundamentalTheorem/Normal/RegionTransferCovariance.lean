@@ -24,9 +24,7 @@ This determinacy turns the geometric covariance of the region-inserted coefficie
 translation-invariant tensor satisfies `A.transport (translate a b) = A`, so the coefficient
 identity at a reference edge transports to the same identity at every translate of that edge,
 with the inserted matrix carried by the bond-dimension reindexing.  The transfer map at the
-translated edge therefore agrees with the reference transfer map carried across the translation,
-which is the per-edge class agreement the orientation-uniform reduction consumes (obligation 6 of
-`docs/paper-gaps/peps_normal_ft_section3_route.tex`).
+translated edge therefore agrees with the reference transfer map carried across the translation.
 
 ## References
 
@@ -53,12 +51,12 @@ trivial) bond-dimension equality.  This bridges the literal tensor of a translat
 PEPS with its transported copy `A.transport φ = A`. -/
 theorem regionInsertedCoeff_congrTensor {A₁ A₂ : Tensor G d} (h : A₁ = A₂) (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
-    (M : Matrix (Fin (A₁.bondDim f.1)) (Fin (A₁.bondDim f.1)) ℂ)
+    (M : Matrix (Fin (A₁.bondDim f.val)) (Fin (A₁.bondDim f.val)) ℂ)
     (σ : RegionPhysicalConfig (V := V) (d := d) R)
     (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)) :
     regionInsertedCoeff (G := G) A₁ R f M σ τ =
       regionInsertedCoeff (G := G) A₂ R f
-        (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congrFun (congrArg Tensor.bondDim h) f.1)) M)
+        (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congrFun (congrArg Tensor.bondDim h) f.val)) M)
         σ τ := by
   subst h
   simp
@@ -85,19 +83,19 @@ theorem regionInsertedCoeff_transferMap_unique (A B : Tensor G d) (R : Finset V)
     (hRB : RegionBlockedTensorInjective (G := G) B R)
     (hCB : RegionBlockedTensorInjective (G := G) B (Finset.univ \ R))
     (hposB : ∀ e : Edge G, 0 < B.bondDim e)
-    (g₁ g₂ : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ →
-      Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ)
-    (h₁ : ∀ (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    (g₁ g₂ : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ →
+      Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ)
+    (h₁ : ∀ (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
       (σ : RegionPhysicalConfig (V := V) (d := d) R)
       (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)),
       regionInsertedCoeff (G := G) A R f M σ τ =
         regionInsertedCoeff (G := G) B R f (g₁ M) σ τ)
-    (h₂ : ∀ (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    (h₂ : ∀ (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
       (σ : RegionPhysicalConfig (V := V) (d := d) R)
       (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)),
       regionInsertedCoeff (G := G) A R f M σ τ =
         regionInsertedCoeff (G := G) B R f (g₂ M) σ τ)
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ) :
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ) :
     g₁ M = g₂ M := by
   refine regionInsertedCoeff_injective (G := G) B R hRB hCB hposB f (g₁ M) (g₂ M)
     (fun σ τ => ?_)
@@ -119,7 +117,7 @@ theorem bondDim_boundaryEdgeMap_translate
     (a : ZMod width) (b : ZMod height) (R : Finset (TorusVertex width height))
     (f : {f : Edge (torusGraph width height) //
       ManyBody.IsRegionBoundaryEdge (G := torusGraph width height) R f}) :
-    A.bondDim (boundaryEdgeMap (translate a b) R f).1 = A.bondDim f.1 := by
+    A.bondDim (boundaryEdgeMap (translate a b) R f).val = A.bondDim f.val := by
   rw [← transport_bondDim_boundaryEdgeMap A (translate a b) R f, hA a b]
 
 /-- **Translation covariance of the coefficient identity on the torus.**
@@ -144,15 +142,15 @@ theorem regionInsertedCoeff_translate_coeffIdentity
     (a : ZMod width) (b : ZMod height) (R : Finset (TorusVertex width height))
     (f : {f : Edge (torusGraph width height) //
       ManyBody.IsRegionBoundaryEdge (G := torusGraph width height) R f})
-    (g : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ →
-      Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ)
-    (hg : ∀ (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    (g : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ →
+      Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ)
+    (hg : ∀ (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
       (σ : RegionPhysicalConfig (V := TorusVertex width height) (d := d) R)
       (τ : RegionPhysicalConfig (V := TorusVertex width height) (d := d) (Finset.univ \ R)),
       regionInsertedCoeff (G := torusGraph width height) A R f M σ τ =
         regionInsertedCoeff (G := torusGraph width height) B R f (g M) σ τ)
-    (M' : Matrix (Fin (A.bondDim (boundaryEdgeMap (translate a b) R f).1))
-      (Fin (A.bondDim (boundaryEdgeMap (translate a b) R f).1)) ℂ)
+    (M' : Matrix (Fin (A.bondDim (boundaryEdgeMap (translate a b) R f).val))
+      (Fin (A.bondDim (boundaryEdgeMap (translate a b) R f).val)) ℂ)
     (σ : RegionPhysicalConfig (V := TorusVertex width height) (d := d) R)
     (τ : RegionPhysicalConfig (V := TorusVertex width height) (d := d) (Finset.univ \ R)) :
     regionInsertedCoeff (G := torusGraph width height) A

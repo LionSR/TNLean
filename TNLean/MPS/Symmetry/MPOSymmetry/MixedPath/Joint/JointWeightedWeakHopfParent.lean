@@ -35,8 +35,6 @@ Source: Garre-Rubio–Lootens–Molnár, arXiv:2203.12563v3, Section 5 (lines 15
 Appendix B (lines 2463–2466); Böhm–Nill–Szlachányi, J. Algebra 221 (1999), Definitions 2.1 and 3.1.
 -/
 
-set_option maxSynthPendingDepth 3
-
 open scoped Matrix ComplexOrder
 open ManyBody MPTensor
 open MPOTensor (CompleteZipperFusionFamily PreBialgebraDual WeakHopfRepresentation ChainOperator

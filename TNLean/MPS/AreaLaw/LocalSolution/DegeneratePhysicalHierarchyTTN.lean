@@ -439,12 +439,12 @@ def dyadicBlockSplitEquiv (blk : ι → ℕ) (m k : ℕ) :
   toFun σ := (fun v ↦ σ ⟨v.val, Finset.dyadicBlock_two_mul_subset blk m k v.property⟩,
     fun v ↦ σ ⟨v.val, Finset.dyadicBlock_two_mul_add_one_subset blk m k v.property⟩)
   invFun p v := if h : v.val ∈ Finset.dyadicBlock blk m (2 * k) then p.1 ⟨v.val, h⟩ else
-    p.2 ⟨v.val,
-      (Finset.mem_union.mp ((Finset.dyadicBlock_succ blk m k) ▸ v.property)).resolve_left h⟩
+    p.2 ⟨v.val, (Finset.mem_union.mp ((Finset.dyadicBlock_succ blk m k) ▸ v.property)).resolve_left
+      h⟩
   left_inv σ := funext fun v ↦ by
     by_cases h : v.val ∈ Finset.dyadicBlock blk m (2 * k) <;> simp [h]
-  right_inv p := Prod.ext (funext fun v ↦ dite_eq_left v.property)
-    (funext fun v ↦ dite_eq_right fun hv ↦
+  right_inv p := Prod.ext (funext fun v ↦ dite_eq_left v.property) (funext fun v ↦
+    dite_eq_right fun hv ↦
     Finset.disjoint_left.mp (Finset.disjoint_dyadicBlock_two_mul blk m k) hv v.property)
 
 /-- Bijection between global configurations and root dyadic-block configurations. -/

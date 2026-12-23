@@ -29,7 +29,7 @@ The printed rate `ξ' = 6ξ` (lines 141–142) is reached for the length
 Lieb–Robinson pair `(v, ξ_C)` (lines 96–112), and raising `v` keeps a valid pair.
 The physical pair `(10ΔE v₀, 8)` satisfies the numerical finite-support
 commutator bound and gives exactly `ζ = max(2(10ΔE v₀)/ΔE, 8)`, as proved in
-`TNLean/MPS/AreaLaw/Hastings/LiebRobinson.lean`. At `ζ` the rate `6ζ = (15/2) ξ̂` is
+`TNLean/MPS/AreaLaw/ProjectorFactorization/LiebRobinson.lean`. At `ζ` the rate `6ζ = (15/2) ξ̂` is
 the case `κ = 15/2` of the bound above. The
 endpoint is reached by re-choosing the length, not at `ξ̂` itself: at a fixed length the argument
 needs `ξ' > 6ξ`, because the appendix's final bound carries a factor `√(l/ξ)` (lines 903–907).
@@ -39,7 +39,7 @@ positive version use `ξ' = κ ξ̂` with `κ > 6`, and `K` depends on `κ`. The
 statements instead use `ζ = (5/4) ξ̂`, with no strict inequality in the ratio
 `ξ'/ζ = 6`. The numerical prefactor, arbitrary second support and identification
 of both lengths with physical Lieb–Robinson pairs are proved in
-`TNLean/MPS/AreaLaw/Hastings/LiebRobinson.lean`. The reciprocal-length convention
+`TNLean/MPS/AreaLaw/ProjectorFactorization/LiebRobinson.lean`. The reciprocal-length convention
 and fixed-length Gaussian estimate are recorded in
 `docs/paper-gaps/hastings07_lemma1_decay_length.tex` and
 `docs/paper-gaps/hastings07_gaussian_average_exponent.tex`.
@@ -308,7 +308,7 @@ Lieb–Robinson pair `(v, ξ_C)` (Hastings, arXiv:0705.2024v4, `law16.tex`, line
 Raising the velocity is therefore a legitimate choice of the length; by
 `lemmaOneEndpointLength_eq` it is `(5/4) ξ̂` with `ξ̂ = lemmaOneLength R (J/ΔE) 1`. Here the
 physical velocity is `10ΔE v₀`; its numerical finite-support time-cone estimate is proved in
-`TNLean/MPS/AreaLaw/Hastings/LiebRobinson.lean`. -/
+`TNLean/MPS/AreaLaw/ProjectorFactorization/LiebRobinson.lean`. -/
 noncomputable def lemmaOneEndpointLength (R : ℕ) (J ΔE : ℝ) : ℝ :=
   8 * max (2 * (5 / 4 * chainLRVelocity R (J / ΔE))) 1
 

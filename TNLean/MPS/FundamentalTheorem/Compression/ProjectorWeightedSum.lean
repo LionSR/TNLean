@@ -256,7 +256,7 @@ theorem conjMatrix_projGauge (hU : U * Uinv = 1) (hU' : Uinv * U = 1)
     Matrix.kroneckerMap_apply, Matrix.single_apply, mul_assoc]
 
 variable (hU : U * Uinv = 1) (hU' : Uinv * U = 1) (ρ : {s // s ∈ S} ⊕ Fin zz ≃ Fin m)
-  (σ : Fin m × Fin DC ≃ Fin DB) (hj : ∀ s : {s // s ∈ S}, ρ (Sum.inl s) = j s.1)
+  (σ : Fin m × Fin DC ≃ Fin DB) (hj : ∀ s : {s // s ∈ S}, ρ (Sum.inl s) = j s.val)
 
 include hU hU' hj in
 /-- Off the diagonal of the inner-bond label the conjugated one-site matrices vanish. -/
@@ -294,14 +294,14 @@ noncomputable def MultiBlockCompression.ofProjectorSum
     ext p q
     rw [Matrix.blockDiag'_apply, conjMatrix_projGauge hU hU' ρ σ hB i]
     simp only [projBlockEquiv_inl]
-    rw [Finset.sum_eq_single s.1]
+    rw [Finset.sum_eq_single s.val]
     · simp [hj s]
     · intro b hb hbs
       have hcond : ¬(j b = ρ (Sum.inl s)) := fun hx =>
         hbs (congrArg Subtype.val (Sum.inl_injective (ρ.injective ((hj ⟨b, hb⟩).trans hx))))
       simp [hcond]
     · intro h
-      exact absurd s.2 h
+      exact absurd s.property h
   unmatched i t := by
     ext p q
     rw [Matrix.blockDiag'_apply, conjMatrix_projGauge hU hU' ρ σ hB i]
@@ -346,14 +346,14 @@ include P in
 /-- A compression with vanishing remainder reconstructs `B` from its blocks (P5 note,
 `eq:p5-main-reconstruction` with `R = 0`). -/
 theorem eq_sum_right_mul_mul_left (hP : P.remainder = 0) (i : α) :
-    B i = ∑ s : {s // s ∈ S}, P.right s * C s.1 i * P.left s := by
-  have h : B i - ∑ s : {s // s ∈ S}, P.right s * C s.1 i * P.left s = 0 := congrFun hP i
+    B i = ∑ s : {s // s ∈ S}, P.right s * C s.val i * P.left s := by
+  have h : B i - ∑ s : {s // s ∈ S}, P.right s * C s.val i * P.left s = 0 := congrFun hP i
   exact sub_eq_zero.mp h
 
 include P in
 /-- **The sitewise right intertwiner of a split compression**: `B^i V_s = V_s C_s^i`. -/
 theorem mul_right_eq_right_mul (hP : P.remainder = 0) (i : α) (t : {s // s ∈ S}) :
-    B i * P.right t = P.right t * C t.1 i := by
+    B i * P.right t = P.right t * C t.val i := by
   rw [P.eq_sum_right_mul_mul_left hP i, Matrix.sum_mul, Finset.sum_eq_single t]
   · rw [Matrix.mul_assoc, P.left_mul_right_self, Matrix.mul_one]
   · intro s _ hst
@@ -364,7 +364,7 @@ theorem mul_right_eq_right_mul (hP : P.remainder = 0) (i : α) (t : {s // s ∈ 
 include P in
 /-- **The sitewise left intertwiner of a split compression**: `W_s B^i = C_s^i W_s`. -/
 theorem left_mul_eq_mul_left (hP : P.remainder = 0) (i : α) (t : {s // s ∈ S}) :
-    P.left t * B i = C t.1 i * P.left t := by
+    P.left t * B i = C t.val i * P.left t := by
   rw [P.eq_sum_right_mul_mul_left hP i, Matrix.mul_sum, Finset.sum_eq_single t]
   · rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, P.left_mul_right_self, Matrix.one_mul]
   · intro s _ hst

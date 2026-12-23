@@ -105,13 +105,6 @@ noncomputable def constantMargolusGateRule
             (1 : Matrix (Fin (supportAlgebraMatrixSize hω 0))
               (Fin (supportAlgebraMatrixSize hω 0)) ℂ)) * Vᴴ)))
 
-private theorem single_prod_eq_smul_kronecker
-    {p q : Type*} [DecidableEq p] [DecidableEq q]
-    (i j : p × q) (z : ℂ) :
-    Matrix.single i j z = z •
-      (Matrix.single i.1 j.1 (1 : ℂ) ⊗ₖ Matrix.single i.2 j.2 (1 : ℂ)) := by
-  rw [Matrix.single_kronecker_single, one_mul, Matrix.smul_single, smul_eq_mul, mul_one]
-
 private theorem constantMargolusGateRule_eq
     (V : Matrix (α × α)
       (Fin (supportAlgebraMatrixSize hω 1) × Fin (supportAlgebraMatrixSize hω 0)) ℂ)
@@ -153,8 +146,8 @@ theorem exists_fixed_margolus_unitary_gates :
         ω (quasiLocalTranslation α t (matrixToQuasiLocalObservable α (evenPair 0)
           (Matrix.reindex (consecutivePairConfigEquiv α 0) (consecutivePairConfigEquiv α 0) A))) =
           quasiLocalTranslation α t (constantMargolusGateRule hω V (U * A * Uᴴ)) := by
-  let E := Matrix.matrixReindexStarAlgEquiv (consecutivePairConfigEquiv α 1)
-  let F := (Matrix.matrixReindexStarAlgEquiv (consecutivePairConfigEquiv α 0)).trans
+  let E := Matrix.reindexStarAlgEquiv ℂ ℂ (consecutivePairConfigEquiv α 1)
+  let F := (Matrix.reindexStarAlgEquiv ℂ ℂ (consecutivePairConfigEquiv α 0)).trans
     (margolusInputRule hω 0)
   let G := (coherentMargolusOutputRule hω hcov).trans E.symm
   obtain ⟨U, hU, hInput⟩ :=

@@ -75,22 +75,22 @@ def IsNormalSquareComparisonWindow (width height a b : ℕ) : Prop :=
 /-- Membership in the comparison region, in coordinate values. -/
 theorem mem_normalSquareComparisonRegion (a b : ℕ) (v : SquareLatticeVertex width height) :
     v ∈ (normalSquareComparisonRegion a b : Finset (SquareLatticeVertex width height)) ↔
-      (a + 1 ≤ v.1.1 ∧ v.1.1 < a + 3 ∧ b ≤ v.2.1 ∧ v.2.1 < b + 3) ∨
-        (a ≤ v.1.1 ∧ v.1.1 < a + 3 ∧ b + 1 ≤ v.2.1 ∧ v.2.1 < b + 3) := by
+      (a + 1 ≤ v.1.val ∧ v.1.val < a + 3 ∧ b ≤ v.2.val ∧ v.2.val < b + 3) ∨
+        (a ≤ v.1.val ∧ v.1.val < a + 3 ∧ b + 1 ≤ v.2.val ∧ v.2.val < b + 3) := by
   simp only [normalSquareComparisonRegion, Finset.mem_union,
     mem_squareLatticeContiguousRectangle]
 
 /-- A vertex lies outside the comparison region at its own coordinates. -/
 theorem notMem_normalSquareComparisonRegion (v : SquareLatticeVertex width height) :
-    v ∉ (normalSquareComparisonRegion v.1.1 v.2.1 :
+    v ∉ (normalSquareComparisonRegion v.1.val v.2.val :
       Finset (SquareLatticeVertex width height)) := by
   rw [mem_normalSquareComparisonRegion]
   omega
 
 /-- Inserting the corner vertex into the comparison region completes the comparison square. -/
 theorem insert_normalSquareComparisonRegion (v : SquareLatticeVertex width height) :
-    insert v (normalSquareComparisonRegion v.1.1 v.2.1) =
-      (normalSquareComparisonSquare v.1.1 v.2.1 :
+    insert v (normalSquareComparisonRegion v.1.val v.2.val) =
+      (normalSquareComparisonSquare v.1.val v.2.val :
         Finset (SquareLatticeVertex width height)) := by
   ext w
   rw [Finset.mem_insert, mem_normalSquareComparisonRegion, normalSquareComparisonSquare,
@@ -103,7 +103,7 @@ theorem insert_normalSquareComparisonRegion (v : SquareLatticeVertex width heigh
     by_cases hw : w = v
     · exact Or.inl hw
     · refine Or.inr ?_
-      have hne : w.1.1 ≠ v.1.1 ∨ w.2.1 ≠ v.2.1 := by
+      have hne : w.1.val ≠ v.1.val ∨ w.2.val ≠ v.2.val := by
         by_contra hcon
         push Not at hcon
         exact hw (Prod.ext (Fin.ext hcon.1) (Fin.ext hcon.2))
@@ -271,16 +271,16 @@ theorem normalSquareInteriorEdgeDatum_of_boundary_comparisonSquare {a b : ℕ}
   obtain ⟨ha4, haw, hb4, hbh⟩ := hwin
   rcases squareLatticeEdge_horizontal_or_vertical f with hH | hV
   · have hc := horizontalSquareLatticeEdge_coords f hH
-    have hy2 : f.1.2.2.1 = f.1.1.2.1 := (congrArg Fin.val hc.1).symm
-    have hx2 : f.1.2.1.1 = f.1.1.1.1 + 1 := hc.2.symm
+    have hy2 : f.val.2.2.val = f.val.1.2.val := (congrArg Fin.val hc.1).symm
+    have hx2 : f.val.2.1.val = f.val.1.1.val + 1 := hc.2.symm
     refine NormalSquareInteriorEdgeDatum.horizontal hH ⟨?_, ?_, ?_, ?_⟩ <;>
       (rcases hf with ⟨hin, hout⟩ | ⟨hout, hin⟩ <;>
         simp only [normalSquareComparisonSquare,
           mem_squareLatticeContiguousRectangle] at hin hout <;>
         omega)
   · have hc := verticalSquareLatticeEdge_coords f hV
-    have hx2 : f.1.2.1.1 = f.1.1.1.1 := (congrArg Fin.val hc.1).symm
-    have hy2 : f.1.2.2.1 = f.1.1.2.1 + 1 := hc.2.symm
+    have hx2 : f.val.2.1.val = f.val.1.1.val := (congrArg Fin.val hc.1).symm
+    have hy2 : f.val.2.2.val = f.val.1.2.val + 1 := hc.2.symm
     refine NormalSquareInteriorEdgeDatum.vertical hV ⟨?_, ?_, ?_, ?_⟩ <;>
       (rcases hf with ⟨hin, hout⟩ | ⟨hout, hin⟩ <;>
         simp only [normalSquareComparisonSquare,
@@ -300,15 +300,15 @@ theorem normalSquareInteriorEdgeDatum_of_boundary_comparisonRegion {a b : ℕ}
   obtain ⟨ha4, haw, hb4, hbh⟩ := hwin
   rcases squareLatticeEdge_horizontal_or_vertical f with hH | hV
   · have hc := horizontalSquareLatticeEdge_coords f hH
-    have hy2 : f.1.2.2.1 = f.1.1.2.1 := (congrArg Fin.val hc.1).symm
-    have hx2 : f.1.2.1.1 = f.1.1.1.1 + 1 := hc.2.symm
+    have hy2 : f.val.2.2.val = f.val.1.2.val := (congrArg Fin.val hc.1).symm
+    have hx2 : f.val.2.1.val = f.val.1.1.val + 1 := hc.2.symm
     refine NormalSquareInteriorEdgeDatum.horizontal hH ⟨?_, ?_, ?_, ?_⟩ <;>
       (rcases hf with ⟨hin, hout⟩ | ⟨hout, hin⟩ <;>
         rw [mem_normalSquareComparisonRegion] at hin hout <;>
         omega)
   · have hc := verticalSquareLatticeEdge_coords f hV
-    have hx2 : f.1.2.1.1 = f.1.1.1.1 := (congrArg Fin.val hc.1).symm
-    have hy2 : f.1.2.2.1 = f.1.1.2.1 + 1 := hc.2.symm
+    have hx2 : f.val.2.1.val = f.val.1.1.val := (congrArg Fin.val hc.1).symm
+    have hy2 : f.val.2.2.val = f.val.1.2.val + 1 := hc.2.symm
     refine NormalSquareInteriorEdgeDatum.vertical hV ⟨?_, ?_, ?_, ?_⟩ <;>
       (rcases hf with ⟨hin, hout⟩ | ⟨hout, hin⟩ <;>
         rw [mem_normalSquareComparisonRegion] at hin hout <;>

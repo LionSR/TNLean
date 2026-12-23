@@ -89,8 +89,8 @@ private theorem compatibleBoundaryVirtualConfig_host_label (R S : Finset V)
       regionComplementBoundaryConfig (G := G) A R μ := by
   funext f
   rw [regionBoundaryLabel_apply, regionComplementBoundaryConfig]
-  exact compatibleBoundaryVirtualConfig_apply_left R S μ ν hpos f.1
-    ((isRegionBoundaryEdge_compl_iff (G := G) R f.1).mp f.2)
+  exact compatibleBoundaryVirtualConfig_apply_left R S μ ν hpos f.val
+    ((isRegionBoundaryEdge_compl_iff (G := G) R f.val).mp f.property)
 
 private theorem compatibleBoundaryVirtualConfig_complement_label (R S : Finset V)
     (μ : RegionBoundaryConfig (G := G) A R)
@@ -103,8 +103,8 @@ private theorem compatibleBoundaryVirtualConfig_complement_label (R S : Finset V
       regionComplementBoundaryConfig (G := G) A S ν := by
   funext f
   rw [regionBoundaryLabel_apply, regionComplementBoundaryConfig]
-  exact compatibleBoundaryVirtualConfig_apply_right R S μ ν hpos hcompat f.1
-    ((isRegionBoundaryEdge_compl_iff (G := G) S f.1).mp f.2)
+  exact compatibleBoundaryVirtualConfig_apply_right R S μ ν hpos hcompat f.val
+    ((isRegionBoundaryEdge_compl_iff (G := G) S f.val).mp f.property)
 
 private theorem boundary_compatible_of_virtualConfig_labels (R S : Finset V)
     (μ : RegionBoundaryConfig (G := G) A R)
@@ -212,7 +212,7 @@ private theorem compatibleBoundaryVirtualConfig_rightWindow_label
       horizontalStaircaseEndPairBoundaryConfigEquiv_snd, regionBoundaryLabel_apply]
     exact compatibleBoundaryVirtualConfig_apply_right _ _ μ ν hpos
       (horizontalStaircaseLeft_endPair_boundary_compatible A hL hK ha0 haw hbh μ ν hcompat)
-      f.1.1 f.1.2
+      f.val.val f.val.property
 
 private theorem compatibleBoundaryVirtualConfig_leftWindow_label
     (A : Tensor (torusGraph width height) d) {L K a b : ℕ}
@@ -248,7 +248,7 @@ private theorem compatibleBoundaryVirtualConfig_leftWindow_label
       horizontalStaircaseEndPairBoundaryConfigEquiv_fst, regionBoundaryLabel_apply]
     exact compatibleBoundaryVirtualConfig_apply_right _ _ μ ν hpos
       (horizontalStaircaseRight_endPair_boundary_compatible A hL hK ha0 haw hbh μ ν hcompat)
-      f.1.1 f.1.2
+      f.val.val f.val.property
 
 /-! ### The common external-boundary normalization of the two end windows
 
@@ -555,7 +555,7 @@ theorem horizontalStaircaseLeftWindow_threeBlockBlueCoeff_eq_zero_of_external_ne
   have hcompat := boundary_compatible_of_virtualConfig_labels Wleft S μ ν q
     (by simpa [g, hWS, Wleft, S, nestedThreeBlockGeometry] using hqhost)
     (by simpa [g, hWS, Wleft, S, nestedThreeBlockGeometry] using hqcompl)
-    f.1.1 f.2 f.1.2
+    f.val.val f.property f.val.property
   simpa using hcompat
 
 /-- **Normalized left-end blue coupling.**
@@ -804,7 +804,7 @@ theorem horizontalStaircaseRightWindow_threeBlockBlueCoeff_eq_zero_of_external_n
   have hcompat := boundary_compatible_of_virtualConfig_labels Wright S μ ν q
     (by simpa [g, hWS, Wright, S, nestedThreeBlockGeometry] using hqhost)
     (by simpa [g, hWS, Wright, S, nestedThreeBlockGeometry] using hqcompl)
-    f.1.1 f.2 f.1.2
+    f.val.val f.property f.val.property
   simpa using hcompat
 
 /-- **Normalized right-end blue coupling.**

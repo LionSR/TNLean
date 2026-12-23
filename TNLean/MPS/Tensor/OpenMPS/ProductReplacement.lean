@@ -136,13 +136,13 @@ theorem rank_cutMatrix_le_of_product_mem_ranges
         Finset.disjoint_left.mpr fun i hi hj ↦ (Finset.mem_compl.mp hi)
           (mem_interval.mpr ⟨Nat.zero_le _, (mem_interval.mp hj).2.trans_le hjk⟩)
       simpa only [hXχ] using rank_cutMatrix_toEuclideanLin_le_of_isOneSided ψ j
-        (hX.isOneSided_of_disjoint hdis (fun i ↦ σ₀ i.1))
+        (hX.isOneSided_of_disjoint hdis (fun i ↦ σ₀ i.val))
     · obtain ⟨X, hX, hXχ⟩ := exists_left_supported_product ψ χ k
         (WithLp.ofLp u) (WithLp.ofLp z) (WithLp.ofLp v) (congrArg WithLp.ofLp hz) hχ
       have hsub : interval L 0 k ⊆ interval L 0 j := fun i hi ↦
         mem_interval.mpr ⟨Nat.zero_le _, (mem_interval.mp hi).2.trans (lt_of_not_ge hjk)⟩
       simpa only [hXχ] using rank_cutMatrix_toEuclideanLin_le_of_isOneSided ψ j
-        (hX.isOneSided_of_subset hsub (fun i ↦ σ₀ i.1))
+        (hX.isOneSided_of_subset hsub (fun i ↦ σ₀ i.val))
 
 /-- Product replacement within the two cut supports preserves the MPS bond bound.
 Source: arXiv:0705.0292v2, the footnote at lines 436–470. -/

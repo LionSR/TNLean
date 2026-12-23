@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import QICLean.Analysis.Topology.MatrixGroupJoined
 import TNLean.MPS.MPU.Simple.VirtualSandwichBlocking
-import TNLean.MPS.MPU.Index.BondPadding
+import TNLean.MPS.MPU.CanonicalForm.BondPadding
 
 /-!
 # Paths of matrix product unitaries through gauges and padding

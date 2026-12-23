@@ -10,7 +10,7 @@ import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 /-!
 # One-slot compression data and integer certificates
 
-**Source.** None: this is infrastructure of this development for the worked examples of the
+**Source.** None: this is auxiliary material of this development for the worked examples of the
 multi-block asymmetric compression theorem, and no paper states it.
 
 **Formalized here.** The pair blocks of a stacked matrix product operator tensor compress onto

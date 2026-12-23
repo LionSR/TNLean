@@ -136,7 +136,7 @@ abbrev SourceSelectedSharpEnergyAt (q R : ℕ) [NeZero q]
 
 open Classical in
 /-- The selected sharp density and energy bounds of
-`exists_sourceTarget_selected_actualCharge_sharp_energy_of_threshold_le` at the named truncation
+`exists_sourceTarget_selected_actualCharge_sharp_energy` at the named truncation
 constant `Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)`, which depends only on
 `R, J, Δ, C_T`, and at any transport constants satisfying the finite-family transport bound.
 Source: `08-scanner.tex`, lines 353–357, 399–533 and 839–911. -/

@@ -60,14 +60,14 @@ theorem canonical_trace_mul_transfer_pow_le_geometric
     ((LinearMap.trace ℂ Mat).comp
       ((LinearMap.mulLeft ℂ F).comp (ContinuousLinearMap.coeLM ℂ))).toContinuousLinearMap
   obtain ⟨M, hM, hℓ⟩ := ℓ.bound
-  let P := fnwLimitMap Λ (by simp [hΛtr])
+  let P := fnwLimitMap Λ
   have htrace : LinearMap.trace ℂ Mat (F * P) = Matrix.trace (Λ * F 1) := by
     let φ : Mat →ₗ[ℂ] ℂ := (Matrix.traceLinearMap (Fin D) ℂ ℂ).comp
       (LinearMap.mulLeft ℂ Λ)
     have hFP : F * P = φ.smulRight (F 1) := by
       apply LinearMap.ext
       intro X
-      simp only [Module.End.mul_apply, P, fnwLimitMap_apply_of_trace_eq_one Λ X hΛtr,
+      simp only [mul_apply_eq_comp, P, fnwLimitMap_apply_of_trace_eq_one Λ X hΛtr,
         map_smul, φ, LinearMap.smulRight_apply, LinearMap.comp_apply,
         Matrix.traceLinearMap_apply, LinearMap.mulLeft_apply]
     rw [hFP, LinearMap.trace_smulRight]
@@ -174,7 +174,7 @@ theorem pureCanonical_mpvState_inner_self_tendsto_one :
   have hlim : Tendsto
       (fun L : ℕ => LinearMap.trace ℂ Mat (Kraus.mapLM A ^ L))
       atTop (nhds (1 : ℂ)) := by
-    simpa only [one_mul, Module.End.one_apply, Matrix.mul_one, hΛtr] using
+    simpa only [one_mul, one_apply_eq_self, Matrix.mul_one, hΛtr] using
       canonical_trace_mul_transfer_pow_tendsto
         A hIrr hPrim Λ hΛpos hΛtr hΛfix hNorm (1 : Module.End ℂ Mat)
   convert hlim using 1
@@ -258,7 +258,7 @@ theorem pureCanonical_mpvExpectation_block_string_tendsto
     (appendObservable
       (appendObservable x (Matrix.piKronecker fun _ : Fin N => u)) y)
   simpa only [physicalObservableTransfer_appendObservable,
-    physicalObservableTransfer_piKronecker_const, Module.End.mul_apply] using h
+    physicalObservableTransfer_piKronecker_const, mul_apply_eq_comp] using h
 
 /-- The one-site physical string parameter is the thermodynamic limit of the
 literal normalized finite periodic expectations, at each fixed middle length.

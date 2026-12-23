@@ -16,8 +16,8 @@ label acts by the transpose, `M_{a*} = M_aᵀ`.
 
 This file states the duality condition and direct summands of a representation, used by the
 classifications of the dual representations of `Rep(S₃)` in
-`TNLean.MPS.Symmetry.MPOSymmetry.RepS3SU24NIMRepClassification.RepS3Classification` and of
-`su(2)₄` in `TNLean.MPS.Symmetry.MPOSymmetry.RepS3SU24NIMRepClassification.SU24Classification`.
+`TNLean.MPS.Symmetry.MPOSymmetry.Fusion.RepS3Classification` and of
+`su(2)₄` in `TNLean.MPS.Symmetry.MPOSymmetry.Fusion.SU24Classification`.
 It also collects the elementary counting facts about sums of squares of natural numbers that
 both classifications use.
 

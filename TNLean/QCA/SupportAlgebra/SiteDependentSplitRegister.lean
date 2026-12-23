@@ -399,7 +399,7 @@ private lemma splitRegisterQCA_entry (p q : ℕ) [NeZero p] [NeZero q]
     (A : LocalAlgebra (splitDim p q c) (SpinChain.evenPair 0))
     (aL aL' : SubConfig p q c splitActL) (sL sL' : SubConfig p q c splitSpecL)
     (aR aR' : SubConfig p q c splitActR) (sR sR' : SubConfig p q c splitSpecR) :
-    Matrix.matrixReindexStarAlgEquiv ((splitEquivL p q c).prodCongr (splitEquivR p q c))
+    Matrix.reindexStarAlgEquiv ℂ ℂ ((splitEquivL p q c).prodCongr (splitEquivR p q c))
         (bipartiteLocalAlgebraEquiv (SpinChain.disjoint_leftPair_rightPair 0)
           ((splitRegisterQCA_propagatesWithin p q c).localRestrictionTo
             (SpinChain.regionSumset_evenPair 0) A))
@@ -440,7 +440,7 @@ private lemma splitRegisterQCA_entry (p q : ℕ) [NeZero p] [NeZero q]
     ((ManyBody.regionUnionEquiv hLP).symm (eL.symm (aL, sL), eR.symm (aR, sR)))
   let v := regionSubcellEquiv p q c (SpinChain.leftPair 0 ∪ SpinChain.rightPair 0)
     ((ManyBody.regionUnionEquiv hLP).symm (eL.symm (aL', sL'), eR.symm (aR', sR')))
-  have hEval : Matrix.matrixReindexStarAlgEquiv (eL.prodCongr eR)
+  have hEval : Matrix.reindexStarAlgEquiv ℂ ℂ (eL.prodCongr eR)
       (bipartiteLocalAlgebraEquiv hLP
         (hω.localRestrictionTo (SpinChain.regionSumset_evenPair 0) A))
       ((aL, sL), (aR, sR)) ((aL', sL'), (aR', sR')) =
@@ -561,7 +561,7 @@ theorem gnvwIndex_splitRegisterQCA (p q : ℕ) [NeZero p] [NeZero q]
   let eR := splitEquivR p q c
   let hLP := SpinChain.disjoint_leftPair_rightPair 0
   have hSuppEq : (SpinSystem.PropagatesWithin.evenSupportAlgebra hω 0).map
-      (Matrix.matrixReindexStarAlgEquiv eL).toStarAlgHom =
+      (Matrix.reindexStarAlgEquiv ℂ ℂ eL).toStarAlgHom =
       (Matrix.leftKroneckerEmbed (m := SubConfig p q c splitActL)
         (n := SubConfig p q c splitSpecL)).range := by
     rw [SpinSystem.PropagatesWithin.evenSupportAlgebra,
@@ -576,7 +576,7 @@ theorem gnvwIndex_splitRegisterQCA (p q : ℕ) [NeZero p] [NeZero q]
           (if sR = sR' then Matrix.bipartiteSlice (splitEImg p q c A) aR aR' else 0)
           (aL, sL) (aL', sL') =
         Matrix.bipartiteSlice
-          (Matrix.matrixReindexStarAlgEquiv (eL.prodCongr eR)
+          (Matrix.reindexStarAlgEquiv ℂ ℂ (eL.prodCongr eR)
             (bipartiteLocalAlgebraEquiv hLP
               (hω.localRestrictionTo (SpinChain.regionSumset_evenPair 0) A)))
           (aR, sR) (aR', sR') (aL, sL) (aL', sL')
@@ -593,11 +593,11 @@ theorem gnvwIndex_splitRegisterQCA (p q : ℕ) [NeZero p] [NeZero q]
         (regionSubcellAlgEquiv p q c _).symm
           ((subcellPermAlgEquiv shiftSubcell (subDim_shiftSubcell p q c) _).symm
             (splitImgSet_eq.symm ▸ Msub))
-      let B := (Matrix.matrixReindexStarAlgEquiv (eL.prodCongr eR))
+      let B := (Matrix.reindexStarAlgEquiv ℂ ℂ (eL.prodCongr eR))
         (bipartiteLocalAlgebraEquiv hLP
           (hω.localRestrictionTo (SpinChain.regionSumset_evenPair 0) A))
       have hBmem : B ∈ (SpinSystem.PropagatesWithin.evenPairLocalImage hω 0).map
-          (Matrix.matrixReindexStarAlgEquiv (eL.prodCongr eR)).toStarAlgHom :=
+          (Matrix.reindexStarAlgEquiv ℂ ℂ (eL.prodCongr eR)).toStarAlgHom :=
         ⟨_, ⟨_, ⟨A, rfl⟩, rfl⟩, rfl⟩
       let aR0 : SubConfig p q c splitActR := Classical.arbitrary _
       let sR0 : SubConfig p q c splitSpecR := Classical.arbitrary _
@@ -639,13 +639,13 @@ theorem gnvwIndex_splitRegisterQCA (p q : ℕ) [NeZero p] [NeZero q]
     simpa [Matrix.leftKroneckerEmbed_apply, Matrix.kroneckerMap_apply] using
       congrFun (congrFun hXY (i, s0)) (j, s0)
   let e1 := (SpinSystem.PropagatesWithin.evenSupportAlgebra hω 0).equivMapOfInjective
-    (Matrix.matrixReindexStarAlgEquiv eL).toStarAlgHom
-    (Matrix.matrixReindexStarAlgEquiv eL).injective
+    (Matrix.reindexStarAlgEquiv ℂ ℂ eL).toStarAlgHom
+    (Matrix.reindexStarAlgEquiv ℂ ℂ eL).injective
   let e2 : ↥((Matrix.leftKroneckerEmbed (m := SubConfig p q c splitActL)
       (n := SubConfig p q c splitSpecL)).range) ≃⋆ₐ[ℂ]
       Matrix (Fin (p * p * c 0)) (Fin (p * p * c 0)) ℂ :=
     (StarAlgEquiv.ofInjective _ hInj).symm.trans
-      (Matrix.matrixReindexStarAlgEquiv
+      (Matrix.reindexStarAlgEquiv ℂ ℂ
         ((Fintype.equivFin (SubConfig p q c splitActL)).trans (finCongr hCard)))
   let eEven : ↥(SpinSystem.PropagatesWithin.evenSupportAlgebra hω 0) ≃⋆ₐ[ℂ]
       Matrix (Fin (p * p * c 0)) (Fin (p * p * c 0)) ℂ :=

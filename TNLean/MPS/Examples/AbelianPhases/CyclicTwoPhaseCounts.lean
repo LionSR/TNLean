@@ -40,10 +40,6 @@ Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §6.1.1
 (`Papers/2203.12563/REsubmission.tex`, lines 1819–1843).
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open CategoryTheory groupCohomology ScalarCohomology PermutationCochains
@@ -62,7 +58,7 @@ def AbelianMPOPhase (G : Type) [CommGroup G] (ω : G × G × G → ℂˣ) : Type
   Σ H : { H : Subgroup G //
       groupCohomology.IsMulCoboundary₃
         (ω ∘ Prod.map H.subtype (Prod.map H.subtype H.subtype)) },
-    groupCohomology.H2 (Rep.ofMulDistribMulAction H.1 ℂˣ)
+    groupCohomology.H2 (Rep.ofMulDistribMulAction H.val ℂˣ)
 
 private theorem isMulCoboundary₃_comap_iff_of_H3π_eq {G : Type} [Group G]
     {ω₁ ω₂ : G × G × G → ℂˣ} (h₁ : groupCohomology.IsMulCocycle₃ ω₁)
@@ -101,8 +97,10 @@ def abelianMPOPhase_equiv_of_H3π_eq {G : Type} [CommGroup G] {ω₁ ω₂ : G �
       groupCohomology.H3π (Rep.ofMulDistribMulAction G ℂˣ)
         (groupCohomology.cocyclesOfIsMulCocycle₃ h₂)) :
     AbelianMPOPhase G ω₁ ≃ AbelianMPOPhase G ω₂ where
-  toFun p := ⟨⟨p.1.1, (isMulCoboundary₃_comap_iff_of_H3π_eq h₁ h₂ heq p.1.1).mp p.1.2⟩, p.2⟩
-  invFun p := ⟨⟨p.1.1, (isMulCoboundary₃_comap_iff_of_H3π_eq h₁ h₂ heq p.1.1).mpr p.1.2⟩, p.2⟩
+  toFun p := ⟨⟨p.1.val, (isMulCoboundary₃_comap_iff_of_H3π_eq h₁ h₂ heq p.1.val).mp p.1.property⟩,
+    p.2⟩
+  invFun p := ⟨⟨p.1.val, (isMulCoboundary₃_comap_iff_of_H3π_eq h₁ h₂ heq p.1.val).mpr p.1.property⟩,
+    p.2⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -144,8 +142,8 @@ def abelianMPOPhase_fiber_equiv_solutionClasses {G : Type} [CommGroup G]
     rw [smul_eq_mul, ← QuotientGroup.mk_mul, mul_one, QuotientGroup.mk_one,
       QuotientGroup.eq_one_iff]
   let eStab : H ≃* MulAction.stabilizer G x₀ :=
-    { toFun := fun h ↦ ⟨h.1, (hstab h.1).mpr h.2⟩
-      invFun := fun h ↦ ⟨h.1, (hstab h.1).mp h.2⟩
+    { toFun := fun h ↦ ⟨h.val, (hstab h.val).mpr h.property⟩
+      invFun := fun h ↦ ⟨h.val, (hstab h.val).mp h.property⟩
       left_inv := fun _ ↦ rfl
       right_inv := fun _ ↦ rfl
       map_mul' := fun _ _ ↦ rfl }
@@ -213,7 +211,7 @@ theorem natCard_abelianMPOPhase_cyclicTwoCocycle (p : Fin 2) :
           (Prod.map (⊥ : Subgroup (Multiplicative (ZMod 2))).subtype
             (⊥ : Subgroup (Multiplicative (ZMod 2))).subtype) = 1 := by
       funext ⟨a, b, c⟩
-      have ha : (a : Multiplicative (ZMod 2)) = 1 := a.2
+      have ha : (a : Multiplicative (ZMod 2)) = 1 := a.property
       simp [ha, cyclicTwoCocycle, show (1 : Multiplicative (ZMod 2)) ≠ s₂ by decide]
     rw [he]; simpa only [div_self'] using
       isMulCoboundary₃_div_self (1 : (⊥ : Subgroup (Multiplicative (ZMod 2))) × _ × _ → ℂˣ)
@@ -235,7 +233,7 @@ theorem natCard_abelianMPOPhase_cyclicTwoCocycle (p : Fin 2) :
       have hmem : s₂ ∈ (⊥ : Subgroup (Multiplicative (ZMod 2))) := heq ▸ Subgroup.mem_top s₂
       exact absurd (Subgroup.mem_bot.mp hmem) (by decide)
     let e : AbelianMPOPhase (Multiplicative (ZMod 2)) (cyclicTwoCocycle 0) ≃ Fin 2 :=
-      { toFun := fun q ↦ if q.1.1 = ⊥ then 0 else 1
+      { toFun := fun q ↦ if q.1.val = ⊥ then 0 else 1
         invFun := fun i ↦ if i = 0 then ⟨⟨⊥, hbot⟩, 0⟩ else ⟨⟨⊤, htop⟩, 0⟩
         left_inv := fun ⟨⟨H, hH⟩, α⟩ ↦ by
           rcases subgroup_cyclicTwo_eq_bot_or_top H with rfl | rfl

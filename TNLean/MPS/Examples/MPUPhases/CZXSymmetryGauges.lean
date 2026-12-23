@@ -394,7 +394,7 @@ theorem czx_gates_real :
     ext i j
     fin_cases i <;> fin_cases j <;> simp [pauliX]
   refine ⟨?_, hV⟩
-  rw [czxGateU, Matrix.map_mul, map_star_kronecker, hX]
+  rw [czxGateU, Matrix.map_mul, Matrix.map_star_kronecker, hX]
   simpa [czxGateV] using congrArg (· * (pauliX ⊗ₖ pauliX)) hV
 
 /-- The determinant of `u = CZ (X ⊗ X)` is `-1`. -/

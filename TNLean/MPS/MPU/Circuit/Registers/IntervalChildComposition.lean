@@ -181,10 +181,10 @@ theorem agreeOffPair_iff_outside_eq {d a b n : ℕ}
     funext s
     apply hxy s.val
     · intro i hi
-      apply s.2
+      apply s.property
       exact ⟨Fin.castAdd b i, by simpa only [Fin.Embedding.coe_append, Fin.append_left] using hi⟩
     · intro i hi
-      apply s.2
+      apply s.property
       exact ⟨Fin.natAdd a i, by simpa only [Fin.Embedding.coe_append, Fin.append_right] using hi⟩
   · intro hxy s he hf
     have hs : s ∉ Set.range (Fin.Embedding.append h) := by

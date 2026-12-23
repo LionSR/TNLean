@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.Examples.ControlledZ.ControlledZEdgeMPU
-import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsLSymbolBridge
+import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsLSymbol
 import TNLean.MPS.Symmetry.OnSite.VirtualRepresentation
 import QICLean.Algebra.Kronecker.PiKroneckerProducts
 
@@ -28,14 +28,13 @@ qubit-plus-ancilla sites `Fin 4` that disentangles `ControlledZGauging.combinedF
 * Franco Rubio–Bochniak–Cirac, arXiv:2502.20257, line 3970.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
 noncomputable section
 open ManyBody MPOTensor MPOTensor.GroupFamily MPSTensor MPTensor ScalarCohomology
 open TNLean.MPS.LSymbolBlocking
 open scoped BigOperators Matrix Kronecker ScalarCohomology
 namespace ControlledZGauging
+
+open TNLean.MPS.LSymbolSpectralReduction (gl_inv_mul gl_mul_inv)
 /-! ### Physical Kronecker powers and basic helpers -/
 
 /-- `L`-fold Kronecker power of a physical matrix reindexed to `Fin (d ^ L) × Fin (d₀ ^ L)`. -/
@@ -397,14 +396,6 @@ private lemma mpv_actTensor_onsiteGroupFamily {G : Type} [Group G] {d D : ℕ}
       rw [Kraus.evalWord_cons, Kraus.evalWord_cons, actTensor_onsiteGroupFamily, ih,
         Matrix.submatrix_mul_equiv]
   rw [hsub, Matrix.trace_submatrix_equiv]
-private lemma gl_inv_mul {D : ℕ} (u : GL (Fin D) ℂ) :
-    (((u⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) *
-      (u : Matrix (Fin D) (Fin D) ℂ)) = 1 := by
-  rw [← Units.val_mul, inv_mul_cancel, Units.val_one]
-private lemma gl_mul_inv {D : ℕ} (u : GL (Fin D) ℂ) :
-    ((u : Matrix (Fin D) (Fin D) ℂ) *
-      ((u⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)) = 1 := by
-  rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
 private def onsiteActionData {G : Type} [Group G] {d D : ℕ}
     (U : G →* Matrix.unitaryGroup (Fin d) ℂ) {A : MPSTensor d D}
     {ω : ScalarCocycle G} (ρ : ProjectiveRepresentation (D := D) ω)

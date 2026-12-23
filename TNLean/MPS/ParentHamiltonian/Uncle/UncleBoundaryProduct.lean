@@ -67,13 +67,6 @@ theorem uncleBlockMatrix_smul (c : ℂ)
   rw [← map_smul, Matrix.fromBlocks_smul]
   rfl
 
-/-- The identity has both diagonal identities and vanishing off-diagonal blocks. -/
-theorem uncleBlockMatrix_one :
-    uncleBlockMatrix (1 : Matrix (Fin a) (Fin a) ℂ) 0 0
-      (1 : Matrix (Fin b) (Fin b) ℂ) = 1 := by
-  change uncleBlockEquiv (Matrix.fromBlocks 1 0 0 1) = 1
-  rw [Matrix.fromBlocks_one, map_one]
-
 /-- The source coefficient product retaining at most one domain wall;
 arXiv:1210.6613, equation (Sn-def) and Appendix intersection proof. -/
 noncomputable def uncleBoundaryMul

@@ -46,13 +46,13 @@ theorem range_torusGClosure_commuting_eq_range_torusGClosureClass
     (U : G →* Matrix V V ℂ) (a : V → V → V → V → Phys → ℂ)
     (ha : ∀ x, siteMap a ∘ₗ torusLegRep U x = siteMap a) :
     Set.range (fun p : {p : G × G // Commute p.1 p.2} ↦
-      torusGClosure (width := width) (height := height) U a p.1.1 p.1.2) =
+      torusGClosure (width := width) (height := height) U a p.val.1 p.val.2) =
       Set.range (fun C : CommutingPairConjugacyClass G ↦
-        torusGClosureClass (width := width) (height := height) U a ha C.1) := by
+        torusGClosureClass (width := width) (height := height) U a ha C.val) := by
   ext ψ
   constructor
   · rintro ⟨p, rfl⟩
-    exact ⟨⟨pairConjugacyClass G p.1, p.2⟩, rfl⟩
+    exact ⟨⟨pairConjugacyClass G p.val, p.property⟩, rfl⟩
   · rintro ⟨⟨C, hC⟩, rfl⟩
     revert hC
     refine Quotient.inductionOn C (fun p ↦ ?_)
@@ -68,7 +68,7 @@ theorem IsGInjective.finrank_span_torusGClosureClass_commuting_of_isSemiRegular
     (hU : Representation.IsSemiRegular (Matrix.toLinAlgEquiv'.toMonoidHom.comp U)) :
     Module.finrank ℂ (Submodule.span ℂ (Set.range
       (fun C : CommutingPairConjugacyClass G ↦
-        torusGClosureClass (width := width) (height := height) U a ha.invariant C.1))) =
+        torusGClosureClass (width := width) (height := height) U a ha.invariant C.val))) =
       Nat.card (CommutingPairConjugacyClass G) := by
   let _ := Fintype.ofFinite (CommutingPairConjugacyClass G)
   simpa only [Nat.card_eq_fintype_card] using
@@ -87,7 +87,7 @@ theorem IsGInjective.finrank_span_torusGClosureClass_commuting_eq_sum_card_centr
     (hU : Representation.IsSemiRegular (Matrix.toLinAlgEquiv'.toMonoidHom.comp U)) :
     Module.finrank ℂ (Submodule.span ℂ (Set.range
       (fun C : CommutingPairConjugacyClass G ↦
-        torusGClosureClass (width := width) (height := height) U a ha.invariant C.1))) =
+        torusGClosureClass (width := width) (height := height) U a ha.invariant C.val))) =
       ∑ C : ConjClasses G, Nat.card (ConjClasses (Subgroup.centralizer ({C.out} : Set G))) := by
   rw [ha.finrank_span_torusGClosureClass_commuting_of_isSemiRegular hU,
     card_commutingPairConjugacyClass_eq_sum_card_centralizer]
@@ -103,7 +103,7 @@ theorem IsGInjective.finrank_span_torusGClosure_commuting_eq_sum_card_centralize
     (hU : Representation.IsSemiRegular (Matrix.toLinAlgEquiv'.toMonoidHom.comp U)) :
     Module.finrank ℂ (Submodule.span ℂ (Set.range
       (fun p : {p : G × G // Commute p.1 p.2} ↦
-        torusGClosure (width := width) (height := height) U a p.1.1 p.1.2))) =
+        torusGClosure (width := width) (height := height) U a p.val.1 p.val.2))) =
       ∑ C : ConjClasses G, Nat.card (ConjClasses (Subgroup.centralizer ({C.out} : Set G))) := by
   rw [range_torusGClosure_commuting_eq_range_torusGClosureClass U a ha.invariant]
   exact ha.finrank_span_torusGClosureClass_commuting_eq_sum_card_centralizer hU

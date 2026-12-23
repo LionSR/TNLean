@@ -43,10 +43,6 @@ Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §5 (`defphase`, 
 `arXiv:2502.20257`, §`sec:CZ`, line 3970.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open ManyBody MPOTensor MPOTensor.GroupFamily MPTensor ScalarCohomology

@@ -40,8 +40,8 @@ leaving all internal, rooted-vertex, and cycle coordinates fixed.
 Source: SCP10, controlled disentangling, lines 1935–1990. -/
 def regularCycleControlledBoundary (R : Finset V)
     (T : SimpleGraph {v : V // v ∈ R}) (o : {v : V // v ∈ R})
-    (W : ({e : {e : Edge Γ // e.1.1 ∈ R ∧ e.1.2 ∈ R} //
-      ¬ T.Adj ⟨e.1.1.1, e.2.1⟩ ⟨e.1.1.2, e.2.2⟩} → G) →
+    (W : ({e : {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R} //
+      ¬ T.Adj ⟨e.val.val.1, e.property.1⟩ ⟨e.val.val.2, e.property.2⟩} → G) →
         {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → G) :
     Equiv.Perm (RegularRegionCoordinates (Γ := Γ) (G := G) R T o) where
   toFun c := (fun f => (W c.2.2.2 f)⁻¹ * c.1 f, c.2)
@@ -55,8 +55,8 @@ noncomputable def regularCycleControlledBoundaryMatrix [Fintype V]
     [DecidableRel Γ.Adj] [Fintype G] [DecidableEq G] (R : Finset V)
     (T : SimpleGraph {v : V // v ∈ R}) [DecidableRel T.Adj]
     (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : {v : V // v ∈ R})
-    (W : ({e : {e : Edge Γ // e.1.1 ∈ R ∧ e.1.2 ∈ R} //
-      ¬ T.Adj ⟨e.1.1.1, e.2.1⟩ ⟨e.1.1.2, e.2.2⟩} → G) →
+    (W : ({e : {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R} //
+      ¬ T.Adj ⟨e.val.val.1, e.property.1⟩ ⟨e.val.val.2, e.property.2⟩} → G) →
         {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → G) :
     Matrix (RegionHalfEdgeConfig (Γ := Γ) G R) (RegionHalfEdgeConfig (Γ := Γ) G R) ℂ :=
   Matrix.permMatrixHom (R := ℂ)
@@ -71,8 +71,8 @@ half-edge space. Source: SCP10, controlled disentangling, lines 1935–1990. -/
 theorem regularCycleControlledBoundaryMatrix_mem_unitaryGroup (R : Finset V)
     (T : SimpleGraph {v : V // v ∈ R}) [DecidableRel T.Adj]
     (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : {v : V // v ∈ R})
-    (W : ({e : {e : Edge Γ // e.1.1 ∈ R ∧ e.1.2 ∈ R} //
-      ¬ T.Adj ⟨e.1.1.1, e.2.1⟩ ⟨e.1.1.2, e.2.2⟩} → G) →
+    (W : ({e : {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R} //
+      ¬ T.Adj ⟨e.val.val.1, e.property.1⟩ ⟨e.val.val.2, e.property.2⟩} → G) →
         {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → G) :
     regularCycleControlledBoundaryMatrix R T hT htree o W ∈
       Matrix.unitaryGroup (RegionHalfEdgeConfig (Γ := Γ) G R) ℂ := by
@@ -88,8 +88,8 @@ translated. Source: SCP10, lines 1935–1990. No relative-word identity is assum
 theorem regularCycleControlledBoundaryMatrix_mul_coordinates (R : Finset V)
     (T : SimpleGraph {v : V // v ∈ R}) [DecidableRel T.Adj]
     (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : {v : V // v ∈ R})
-    (W : ({e : {e : Edge Γ // e.1.1 ∈ R ∧ e.1.2 ∈ R} //
-      ¬ T.Adj ⟨e.1.1.1, e.2.1⟩ ⟨e.1.1.2, e.2.2⟩} → G) →
+    (W : ({e : {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R} //
+      ¬ T.Adj ⟨e.val.val.1, e.property.1⟩ ⟨e.val.val.2, e.property.2⟩} → G) →
         {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → G)
     (u : Edge Γ → G) (c : RegularRegionCoordinates (Γ := Γ) (G := G) R T o)
     (θ : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → G) :
@@ -99,7 +99,7 @@ theorem regularCycleControlledBoundaryMatrix_mul_coordinates (R : Finset V)
       (Fintype.card G : ℂ)⁻¹ ^ R.card * ∑ x : G,
         if c.1 = (fun f => (W c.2.2.2 f)⁻¹ * x *
             regularRegionBoundaryTransport R
-              (regularRegionTreeGauge R T hT htree o u).1 u θ f) ∧
+              (regularRegionTreeGauge R T hT htree o u).val u θ f) ∧
           c.2.2.2 = (fun e => x * regularRegionTreeCycleResidual R T hT htree o u e * x⁻¹)
         then 1 else 0 := by
   classical
@@ -122,14 +122,14 @@ theorem regularCycleControlledBoundaryMatrix_mul_coordinates (R : Finset V)
   intro x _
   have hb : (fun f => W c.2.2.2 f * c.1 f) =
       x • regularRegionBoundaryTransport R
-        (regularRegionTreeGauge R T hT htree o u).1 u θ ↔
+        (regularRegionTreeGauge R T hT htree o u).val u θ ↔
     c.1 = (fun f => (W c.2.2.2 f)⁻¹ * x * regularRegionBoundaryTransport R
-      (regularRegionTreeGauge R T hT htree o u).1 u θ f) := by
+      (regularRegionTreeGauge R T hT htree o u).val u θ f) := by
     simp only [funext_iff, Pi.smul_apply, smul_eq_mul, mul_assoc,
       eq_inv_mul_iff_mul_eq]
   change (if (fun f => W c.2.2.2 f * c.1 f) =
       x • regularRegionBoundaryTransport R
-        (regularRegionTreeGauge R T hT htree o u).1 u θ ∧
+        (regularRegionTreeGauge R T hT htree o u).val u θ ∧
       c.2.2.2 = (fun e => x * regularRegionTreeCycleResidual R T hT htree o u e * x⁻¹)
     then (1 : ℂ) else 0) = _
   simp only [hb]
@@ -186,9 +186,9 @@ theorem regularCycleControlledBoundaryMatrix_mul_coordinates_of_combined_relativ
         (regularRegionTreeCycleResidual (Finset.univ \ R) T hT htree o u)
         (regularRegionCycleWord (Finset.univ \ R) T (p f)) =
       regularCombinedBoundaryTransport R kR
-          (regularRegionTreeGauge (Finset.univ \ R) T hT htree o u).1 u 1 f *
+          (regularRegionTreeGauge (Finset.univ \ R) T hT htree o u).val u 1 f *
         (regularCombinedBoundaryTransport R kR
-          (regularRegionTreeGauge (Finset.univ \ R) T hT htree o u).1 u 1 f₀)⁻¹)
+          (regularRegionTreeGauge (Finset.univ \ R) T hT htree o u).val u 1 f₀)⁻¹)
     (c : RegularRegionCoordinates (Γ := Γ) (G := G) (Finset.univ \ R) T o)
     (θ : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → G) :
     (regularComplementWalkControlMatrix (G := G) R T hT htree o v w p *
@@ -198,14 +198,14 @@ theorem regularCycleControlledBoundaryMatrix_mul_coordinates_of_combined_relativ
           ((regionBoundaryEdgeComplEquiv (G := Γ) R).symm f)) =
       (Fintype.card G : ℂ)⁻¹ ^ (Finset.univ \ R).card * ∑ x : G,
         if c.1 = (fun f => x * regularCombinedBoundaryTransport R kR
-            (regularRegionTreeGauge (Finset.univ \ R) T hT htree o u).1 u 1 f₀ *
+            (regularRegionTreeGauge (Finset.univ \ R) T hT htree o u).val u 1 f₀ *
               θ ((regionBoundaryEdgeComplEquiv (G := Γ) R).symm f)) ∧
           c.2.2.2 = (fun e => x *
             regularRegionTreeCycleResidual (Finset.univ \ R) T hT htree o u e * x⁻¹)
         then 1 else 0 := by
   classical
   let S := Finset.univ \ R
-  let kS := (regularRegionTreeGauge S T hT htree o u).1
+  let kS := (regularRegionTreeGauge S T hT htree o u).val
   let E := regionBoundaryEdgeComplEquiv (G := Γ) R
   let η := fun f => (regularRegionBoundaryTransport R kR u).symm θ (E.symm f)
   have hcomp (f : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge S e}) :

@@ -408,7 +408,7 @@ abbrev fibNimSlots : Finset (Fin 2) := Finset.univ
 
 /-- The block ordering of `τ · C`: `A`, then `C`, then the three zero slots. -/
 def fibNimOrd : BlockIndex fibNimSlots 3 ≃ Fin 5 where
-  toFun := Sum.elim (fun s => ![0, 1] s.1) ![2, 3, 4]
+  toFun := Sum.elim (fun s => ![0, 1] s.val) ![2, 3, 4]
   invFun
     | 0 => Sum.inl ⟨0, Finset.mem_univ 0⟩
     | 1 => Sum.inl ⟨1, Finset.mem_univ 1⟩
@@ -420,7 +420,7 @@ def fibNimOrd : BlockIndex fibNimSlots 3 ≃ Fin 5 where
 
 /-- The position of the first bond coordinate of each block of `τ · C`. -/
 def fibNimOffset : BlockIndex fibNimSlots 3 → ℕ :=
-  Sum.elim (fun s => ![0, 1] s.1) ![3, 4, 5]
+  Sum.elim (fun s => ![0, 1] s.val) ![3, 4, 5]
 
 /-- The bond coordinate attached to a graded coordinate of `τ · C`. -/
 def fibNimCoordNat (x : BlockSpace fibNimDim fibNimSlots 3) : ℕ := fibNimOffset x.1 + (x.2 : ℕ)

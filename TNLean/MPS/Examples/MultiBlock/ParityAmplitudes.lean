@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
 import TNLean.MPS.Tensor.Words.Basic
+import TNLean.MPS.Tensor.Words.CyclicRotation
 import TNLean.MPS.Examples.MultiBlock.ParityGraded
 import TNLean.MPS.Examples.GHZ.GHZ
 
@@ -133,19 +134,13 @@ theorem trace_evalWord_parA_replicate_one (n : ℕ) :
   split_ifs <;>
     norm_num [parA, parAInt, complexOfInt, Matrix.complexOfRing, Matrix.trace, Fin.sum_univ_two]
 
-private theorem trace_evalWord_parA_rotate (w : List (Fin 2)) (n : ℕ) :
-    Matrix.trace (Kraus.evalWord parA (w.rotate n)) =
-      Matrix.trace (Kraus.evalWord parA w) := by
-  rw [List.rotate_eq_drop_append_take_mod, Kraus.evalWord_append, Matrix.trace_mul_comm,
-    ← Kraus.evalWord_append, List.take_append_drop]
-
 /-- The run formula is independent of the site at which the cyclic word starts. -/
 theorem trace_evalWord_parA_cyclic_runs {w : List (Fin 2)} (r : ℕ) (rs : List ℕ)
     (hw : w.IsRotated ((r :: rs).flatMap fun n => 0 :: List.replicate n 1)) :
     Matrix.trace (Kraus.evalWord parA w) =
       ((r :: rs).map fun n => if Even n then (1 : ℂ) else 0).prod := by
   obtain ⟨n, hn⟩ := hw
-  rw [← trace_evalWord_parA_rotate w n, hn, trace_evalWord_parA_runs]
+  rw [← trace_evalWord_rotate parA w n, hn, trace_evalWord_parA_runs]
 
 private theorem exists_runs_cons_zero (w : List (Fin 2)) :
     ∃ r rs, 0 :: w = (r :: rs).flatMap (fun n => 0 :: List.replicate n 1) := by

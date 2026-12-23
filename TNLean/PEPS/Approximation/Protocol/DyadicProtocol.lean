@@ -40,7 +40,7 @@ changes, together with a dyadic attachment of its parties and a reference vector
   has dimension `q`, and that of every other party has dimension one;
 * the reference vector of the initial stage is the initial vector.
 
-`DyadicProtocol` holds these data. The bounds consumed by §8 are the predicate
+`DyadicProtocol` holds these data. The bounds used by §8 are the predicate
 `DyadicProtocol.IsDistributionProtocol`, and the existence of a protocol with these bounds, with
 its constants chosen before the size, the Hamiltonian, and the ground vector, is the statement
 `LargeSizeDyadicProtocolConsequences`. This module does not prove that statement.
@@ -49,8 +49,8 @@ Under the endpoint-coordinate convention above—where strict intermediate refer
 of encoded frames and the terminal reference is expressed in physical and private coordinates as
 `Ω ⊗ Ξ`, with the canonical regrouping of the same auxiliary stack proved for the constructed
 witness (`DyadicProtocol.exists_reference_changes_of_readoutCircuit` in
-`TNLean.PEPS.Approximation.DyadicProtocolFinalReadout`, resting on the readout of the sheets in
-`TNLean.PEPS.Approximation.SheetStackReadout`) rather
+`TNLean.PEPS.Approximation.Protocol.DyadicProtocolFinalReadout`, resting on the readout of the
+sheets in `TNLean.PEPS.Approximation.Protocol.SheetStackReadout`) rather
 than retained as a separate field of the public protocol predicate—`IsDistributionProtocol`
 carries every clause of Proposition 7.1 (`06-geometry.tex:12–53`); the former scope restriction
 to the consequences used in §8 is resolved in
@@ -74,7 +74,7 @@ Three consequences are proved for every protocol satisfying the bounds:
 * if the nonprivate gates are grouped into repaintings and junction resizes of the hierarchy,
   at most `G` to each, and a block party participates only in gates of events that use it, then
   its lifetime participation is at most `64 G` (`card_gates_le_of_uses`). This is how the
-  geometric data of `TNLean.PEPS.Approximation.DyadicActiveLabelParties` feed item 2.
+  geometric data of `TNLean.PEPS.Approximation.Guides.DyadicActiveLabelParties` feed item 2.
 
 ## Main definitions
 
@@ -84,7 +84,7 @@ Three consequences are proved for every protocol satisfying the bounds:
 * `TNLean.PEPS.Approximation.DyadicProtocol.readout`: the physical and private coordinates of
   the final memory, with the physical part indexed by configurations of the square.
 * `TNLean.PEPS.Approximation.DyadicProtocol.IsDistributionProtocol`: the bounds of
-  Proposition 7.1 consumed by §8, for given constants.
+  Proposition 7.1 used by §8, for given constants.
 * `TNLean.PEPS.Approximation.DyadicProtocolBoundsAt`: a protocol with these bounds for every
   state of a family on a large square, at given constants and threshold.
 * `TNLean.PEPS.Approximation.LargeSizeDyadicProtocolBounds`: the same existence statement with
@@ -113,7 +113,7 @@ Three consequences are proved for every protocol satisfying the bounds:
 
 Section 8.1 of the polynomial-PEPS manuscript stresses that the protocol "does not rely on
 renormalizing an exponentially small success amplitude" (`07-assembly.tex:50–51`). For a
-protocol with the bounds of Proposition 7.1 consumed by §8, the final reference vector is
+protocol with the bounds of Proposition 7.1 used by §8, the final reference vector is
 `Ω ⊗ Ξ` with `1 - C L⁻⁵⁷ ≤ ‖Ξ‖ ≤ 1` (`eq:reference-junk`), and the actual final vector `Ψ`
 lies within `C² L⁻¹⁷` of it. Hence
 
@@ -370,7 +370,7 @@ item 2, `04-compression.tex:140–142`. -/
 def participation (p : P) : ℕ :=
   ∑ t ∈ range D.changes, (D.step t).participation p
 
-/-- **The bounds of Proposition 7.1 consumed by §8.** With a count constant `C_N`, an
+/-- **The bounds of Proposition 7.1 used by §8.** With a count constant `C_N`, an
 expansion constant `C_K`, an error constant `C_E`, constants `b`, `k`, `r`, and the target
 vector `Ω`, the protocol satisfies:
 
@@ -611,7 +611,7 @@ only in gates of events that use `x`, then `p` participates in at most `64 G` no
 
 The hypothesis on `p` is the conclusion the source draws from the active-label invariant
 `eq:geometry-active-labels`; the events and their used parties are those of
-`TNLean.PEPS.Approximation.DyadicActiveLabelParties`.
+`TNLean.PEPS.Approximation.Guides.DyadicActiveLabelParties`.
 
 Source: Polynomial-PEPS manuscript (Sept 24 2026), Proposition 7.1, item 2,
 `06-geometry.tex:31–32`, and the lifetime argument, `06-geometry.tex:572–631`. -/

@@ -199,7 +199,7 @@ theorem _root_.TNLean.MPS.ParentHamiltonian.eq_quasiLocalExpectation_of_groundSp
   rw [← TNLean.MPS.ParentHamiltonian.quasiLocalState_interval_eq_insertion_of_groundSpace_support
     hP hρ φ hφ hSupport
     (-((Λ.sup Int.natAbs : ℕ) : ℤ))]
-  simp only [quasiLocalIntervalObservable_apply, LinearEquiv.coe_coe,
+  simp only [quasiLocalIntervalObservable_apply, LinearEquiv.coe_toLinearMap,
     AlgEquiv.coe_toLinearEquiv, StarAlgEquiv.coe_toAlgEquiv, AlgHom.toLinearMap_apply,
     StarAlgHom.coe_toAlgHom,
     StarAlgEquiv.symm_apply_apply, quasiLocalObservable_localInclusion]

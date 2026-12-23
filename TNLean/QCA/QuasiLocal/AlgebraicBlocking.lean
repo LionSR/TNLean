@@ -85,12 +85,12 @@ private lemma blocking_complement_eq_iff {α : Type*} {L : ℕ} [NeZero L] {Λ �
   · intro hxy
     funext z
     let q : Γ := ⟨(Int.divModEquiv L z).1,
-      (mem_expandedRegion L Γ z).mp (Finset.mem_sdiff.mp z.2).1⟩
+      (mem_expandedRegion L Γ z).mp (Finset.mem_sdiff.mp z.property).1⟩
     have hq : (q : ℤ) ∉ Λ := by
       intro hqΛ
-      exact (Finset.mem_sdiff.mp z.2).2 ((mem_expandedRegion L Λ z).mpr hqΛ)
-    have hz := congrFun hxy ⟨q, Finset.mem_sdiff.mpr ⟨q.2, hq⟩⟩
-    let zΓ : expandedRegion L Γ := ⟨z, (Finset.mem_sdiff.mp z.2).1⟩
+      exact (Finset.mem_sdiff.mp z.property).2 ((mem_expandedRegion L Λ z).mpr hqΛ)
+    have hz := congrFun hxy ⟨q, Finset.mem_sdiff.mpr ⟨q.property, hq⟩⟩
+    let zΓ : expandedRegion L Γ := ⟨z, (Finset.mem_sdiff.mp z.property).1⟩
     calc
       x zΓ = Config.blocking α L Γ ((Config.blocking α L Γ).symm x) zΓ := by
         rw [Equiv.apply_symm_apply]
@@ -101,7 +101,7 @@ private lemma blocking_complement_eq_iff {α : Type*} {L : ℕ} [NeZero L] {Λ �
       _ = y zΓ := by rw [Equiv.apply_symm_apply]
   · intro hxy
     funext q r
-    let qΓ : Γ := ⟨q, (Finset.mem_sdiff.mp q.2).1⟩
+    let qΓ : Γ := ⟨q, (Finset.mem_sdiff.mp q.property).1⟩
     let z : expandedRegion L Γ :=
       ⟨(Int.divModEquiv L).symm ((qΓ : ℤ), r),
         mem_expandedRegion_blockSite L Γ qΓ r⟩
@@ -110,8 +110,8 @@ private lemma blocking_complement_eq_iff {α : Type*} {L : ℕ} [NeZero L] {Λ �
       have hzq : (Int.divModEquiv L (z : ℤ)).1 = (qΓ : ℤ) := by
         exact congrArg Prod.fst ((Int.divModEquiv L).apply_symm_apply ((qΓ : ℤ), r))
       rw [hzq]
-      exact (Finset.mem_sdiff.mp q.2).2
-    have hz := congrFun hxy ⟨z, Finset.mem_sdiff.mpr ⟨z.2, hzΛ⟩⟩
+      exact (Finset.mem_sdiff.mp q.property).2
+    have hz := congrFun hxy ⟨z, Finset.mem_sdiff.mpr ⟨z.property, hzΛ⟩⟩
     exact hz
 
 /-- Finite-region blocking commutes with canonical local inclusions. -/

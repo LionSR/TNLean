@@ -50,9 +50,9 @@ theorem regionIncidentWeight_update (A : Tensor Γ d) (R : Finset V)
     (η : RegionIncidentConfig A R) (v : {v : V // v ∈ R})
     (τ : RegionPhysicalConfig (d := d) R) (s : Fin d) :
     regionIncidentWeight A R η (Function.update τ v s) =
-      A.component v.1 (regionIncidentVertexConfig A R η v) s *
+      A.component v.val (regionIncidentVertexConfig A R η v) s *
         ∏ w ∈ Finset.univ.erase v,
-          A.component w.1 (regionIncidentVertexConfig A R η w) (τ w) := by
+          A.component w.val (regionIncidentVertexConfig A R η w) (τ w) := by
   classical
   unfold regionIncidentWeight
   rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ v)]
@@ -69,7 +69,7 @@ CPGSV21, Section IV.C.1, lines 2003–2044. -/
 theorem regionVertexPhysicalSlice_mem_localTensorMap_range (A : Tensor Γ d)
     (R : Finset V) (v : {v : V // v ∈ R}) (τ : RegionPhysicalConfig (d := d) R)
     {ψ : RegionPhysicalConfig (d := d) R → ℂ} (hψ : ψ ∈ regionGroundSpace A R) :
-    regionVertexPhysicalSlice R v τ ψ ∈ (localTensorMap A v.1).range := by
+    regionVertexPhysicalSlice R v τ ψ ∈ (localTensorMap A v.val).range := by
   classical
   obtain ⟨x, rfl⟩ := hψ
   have hs : regionVertexPhysicalSlice R v τ (openRegionMap A R x) =
@@ -85,11 +85,11 @@ theorem regionVertexPhysicalSlice_mem_localTensorMap_range (A : Tensor Γ d)
   apply Submodule.sum_smul_mem
   intro η _
   let c : ℂ := ∏ w ∈ Finset.univ.erase v,
-    A.component w.1 (regionIncidentVertexConfig A R η w) (τ w)
+    A.component w.val (regionIncidentVertexConfig A R η w) (τ w)
   refine ⟨c • Pi.single (regionIncidentVertexConfig A R η v) 1, ?_⟩
   rw [map_smul, localTensorMap_apply_single]
   funext s
-  change c * A.component v.1 (regionIncidentVertexConfig A R η v) s =
+  change c * A.component v.val (regionIncidentVertexConfig A R η v) s =
     regionIncidentWeight A R η (Function.update τ v s)
   rw [regionIncidentWeight_update, mul_comm]
 
@@ -105,8 +105,8 @@ theorem regionParentGroundSpace_le_vertexImageGroundSpace (A : Tensor Γ d)
   rw [mem_vertexImageGroundSpace_iff]
   intro v τ
   obtain ⟨i, hv⟩ := hcover v
-  let α : RegionPhysicalConfig (d := d) (R i) := fun w => τ w.1
-  let β : RegionPhysicalConfig (d := d) (Finset.univ \ R i) := fun w => τ w.1
+  let α : RegionPhysicalConfig (d := d) (R i) := fun w => τ w.val
+  let β : RegionPhysicalConfig (d := d) (Finset.univ \ R i) := fun w => τ w.val
   have hm := regionVertexPhysicalSlice_mem_localTensorMap_range A (R i) ⟨v, hv⟩ α (hψ i β)
   convert hm using 1
   funext s

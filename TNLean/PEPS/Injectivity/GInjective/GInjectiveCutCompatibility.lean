@@ -32,9 +32,7 @@ namespace TNLean.PEPS
 variable {G Phys Out : Type*} [Group G] [Fintype G] [DecidableEq G]
 variable [Fintype Phys] [Fintype Out]
 
-noncomputable local instance instInvertibleCardCutCompatibility :
-    Invertible (Fintype.card G : ℂ) :=
-  invertibleOfNonzero (Nat.cast_ne_zero.mpr Fintype.card_ne_zero)
+attribute [local instance] Representation.invertibleFintypeCardComplex
 
 omit [Fintype Phys] [Fintype Out] in
 /-- Equal regular cut coefficients yield equal physical ranges on the

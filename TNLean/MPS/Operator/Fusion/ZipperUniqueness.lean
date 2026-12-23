@@ -6,6 +6,7 @@ Authors: TNLean contributors
 import QICLean.Kraus.NormalCommutant
 import TNLean.MPS.Operator.Boundary.BoundaryDecompositionIntertwining
 import TNLean.MPS.Operator.Product.ActionTensor
+import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
 
 /-!
 # Uniqueness of zipper fusion and action tensors up to the multiplicity gauge
@@ -174,21 +175,6 @@ theorem eq_zero_or_isGaugeRelated_of_intertwines {D₁ D₂ : ℕ} {A : MPTensor
       Matrix.mulVecLin_one, LinearMap.comp_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap]
     exact e.symm_apply_apply u
 
-/-- A normal tensor of positive bond dimension has a nonzero letter. -/
-theorem exists_ne_zero_of_isNormal {D : ℕ} [NeZero D] {A : MPTensor α (Fin D)}
-    (hA : Kraus.IsNormal A) : ∃ i, A i ≠ 0 := by
-  by_contra h
-  push Not at h
-  obtain ⟨N, hN0, hN⟩ := hA
-  have hle : Kraus.wordSpan A N ≤ ⊥ := by
-    refine Submodule.span_le.2 (Set.range_subset_iff.2 fun σ => ?_)
-    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero hN0.ne'
-    simp [List.ofFn_succ, h]
-  rw [hN] at hle
-  have h1 : (1 : Matrix (Fin D) (Fin D) ℂ) = 0 :=
-    (Submodule.mem_bot ℂ).1 (hle (Submodule.mem_top (x := 1)))
-  exact one_ne_zero h1
-
 /-! ### Zipper decompositions -/
 
 variable {DB : ℕ} {ι : Type*} [Fintype ι] {D N : ι → ℕ}
@@ -265,7 +251,7 @@ theorem multiplicityGauge_mul_multiplicityGauge (P Q : ZipperDecomposition B C N
     P.multiplicityGauge Q c * Q.multiplicityGauge P c = 1 := by
   classical
   have : NeZero (D c) := ⟨(hD c).ne'⟩
-  obtain ⟨i, hi⟩ := exists_ne_zero_of_isNormal (hC c)
+  obtain ⟨i, hi⟩ := exists_apply_ne_zero_of_isNormal (hC c)
   ext μ κ
   apply smul_left_injective ℂ hi
   have key : Q.V c μ * B i * Q.W c κ =
@@ -346,7 +332,7 @@ theorem eq_multiplicityGauge_of_V_mul_eq_sum (P Q : ZipperDecomposition B C N)
     (hZ : ∀ μ i, Q.V c μ * B i = ∑ ν, Z μ ν • (P.V c ν * B i)) :
     Z = P.multiplicityGauge Q c := by
   have : NeZero (D c) := ⟨(hD c).ne'⟩
-  obtain ⟨i, hi⟩ := exists_ne_zero_of_isNormal (hC c)
+  obtain ⟨i, hi⟩ := exists_apply_ne_zero_of_isNormal (hC c)
   have hsum : ∀ (Z' : Matrix (Fin (N c)) (Fin (N c)) ℂ) μ κ,
       (∑ ν, Z' μ ν • (P.V c ν * B i)) * P.W c κ = Z' μ κ • C c i := by
     intro Z' μ κ

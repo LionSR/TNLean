@@ -131,7 +131,7 @@ theorem exists_siteRange_leftInverse (A : Tensor Γ d)
   have h (v : V) : Function.Injective
       (Matrix.mulVecLin (F v) ∘ₗ (localTensorMap A v).range.subtype) := by
     intro x y hxy
-    exact Subtype.ext (hF v x.2 y.2 hxy)
+    exact Subtype.ext (hF v x.property y.property hxy)
   choose L hL using fun v => LinearMap.exists_leftInverse_of_injective _
     (LinearMap.ker_eq_bot.mpr (h v))
   refine ⟨fun v => LinearMap.toMatrix' ((localTensorMap A v).range.subtype ∘ₗ L v), ?_⟩

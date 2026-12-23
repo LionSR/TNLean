@@ -52,6 +52,11 @@ namespace MPSTensor
 def pauliX : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of fun i j => if i.val + j.val = 1 then 1 else 0
 
+/-- The Pauli \(X\) matrix, written out. -/
+theorem pauliX_literal : pauliX = !![0, 1; 1, 0] := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [pauliX]
+
 lemma pauliX_sq : pauliX * pauliX = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [pauliX, Matrix.of_apply, Matrix.mul_apply, Fin.sum_univ_two]
@@ -104,17 +109,17 @@ noncomputable def z2PhysicalAction :
       rcases Multiplicative.zmod2_cases b with rfl | rfl <;>
       simp [toAdd_ofAdd, ZMod.zmod2_one_add_one, pauliX_sq]
 
-/-- σx as an element of GL(2,ℂ). -/
-private noncomputable def swapGL : GL (Fin 2) ℂ :=
+/-- The virtual gauge `σx`. -/
+noncomputable def clusterGaugeX : GL (Fin 2) ℂ :=
   Matrix.GeneralLinearGroup.mkOfDetNeZero pauliX (by
     simp only [Matrix.det_fin_two, pauliX, Matrix.of_apply]; norm_num)
 
-@[simp] private lemma swapGL_val :
-    (swapGL : Matrix (Fin 2) (Fin 2) ℂ) = pauliX :=
+@[simp] lemma swapGL_val :
+    (clusterGaugeX : Matrix (Fin 2) (Fin 2) ℂ) = pauliX :=
   Matrix.GeneralLinearGroup.val_mkOfDetNeZero _ _
 
-private lemma swapGL_inv_val :
-    ((swapGL⁻¹ : GL (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ) = pauliX := by
+lemma swapGL_inv_val :
+    ((clusterGaugeX⁻¹ : GL (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ) = pauliX := by
   rw [Matrix.GeneralLinearGroup.coe_inv, swapGL_val]
   exact Matrix.inv_eq_right_inv pauliX_sq
 
@@ -132,7 +137,7 @@ private lemma ghz_twisted_generator_eq (i : Fin 2) :
 private lemma ghz_gaugeEquiv_twisted :
     GaugeEquiv ghzTensor
       (twistedTensor ghzTensor z2PhysicalAction (Multiplicative.ofAdd 1)) := by
-  refine ⟨swapGL, fun i => ?_⟩
+  refine ⟨clusterGaugeX, fun i => ?_⟩
   rw [ghz_twisted_generator_eq]
   rw [swapGL_inv_val, swapGL_val]
   ext a b

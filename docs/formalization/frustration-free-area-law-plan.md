@@ -7,6 +7,11 @@ specializes Theorem 1.1 of OpenAI, *A two-dimensional area law from a global spe
 frustration-free, finite-range, gapped Hamiltonians, and replaces the time-filtered
 constraints and Poisson clocks of Proposition 10.2 by an exact sweep of local filters.
 
+**Status:** the goal is proved, as `frustrationFreeAreaLaw` in
+`TNLean/PEPS/AreaLaw/FrustrationFreeAreaLaw.lean`; the module names below are the planned
+ones, and their statements now live in that file, in the other `TNLean/PEPS/AreaLaw/`
+modules and in QICLean.
+
 This file lists the Lean statements to prove, in order. Each step is one or two pull
 requests on a branch `claude/ff2d-*`. New modules live in
 `TNLean/PEPS/AreaLaw/Operators/FrustrationFree/`. Every new result gets a blueprint entry in a new

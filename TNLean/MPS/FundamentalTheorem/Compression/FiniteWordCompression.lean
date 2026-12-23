@@ -101,8 +101,9 @@ theorem _root_.TNLean.MPS.FundamentalTheorem.exists_allWordCompression_of_hasInv
   · apply Matrix.toLin'.injective
     change Matrix.toLin' (LinearMap.toMatrix' Wlin * LinearMap.toMatrix' Vlin) =
       Matrix.toLin' (1 : Matrix (Fin d) (Fin d) ℂ)
-    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_mul, LinearMap.mulVecLin_toMatrix',
-      Matrix.mulVecLin_one]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_mul, LinearMap.mulVecLin_toMatrix',
+      LinearMap.mulVecLin_toMatrix',
+      Matrix.toLin'_apply', Matrix.mulVecLin_one]
     apply LinearMap.ext
     intro x
     change Wlin (Vlin x) = x
@@ -113,12 +114,13 @@ theorem _root_.TNLean.MPS.FundamentalTheorem.exists_allWordCompression_of_hasInv
     change Matrix.toLin'
         ((LinearMap.toMatrix' Wlin * evalWord B w) * LinearMap.toMatrix' Vlin) =
       Matrix.toLin' (evalWord A w)
-    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_mul, LinearMap.mulVecLin_toMatrix']
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_mul, Matrix.mulVecLin_mul,
+      LinearMap.mulVecLin_toMatrix', LinearMap.mulVecLin_toMatrix']
     apply LinearMap.ext
     intro x
     change Wlin (evalWord B w *ᵥ Vlin x) = evalWord A w *ᵥ x
     have hmem : evalWord B w *ᵥ (Vlin x) ∈ Q.R := by
-      simpa [Vlin] using Q.evalWord_mem w (s x)
+      simpa [Vlin, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using Q.evalWord_mem w (s x)
     calc
       Wlin (evalWord B w *ᵥ Vlin x)
           = Q.q ⟨evalWord B w *ᵥ (s x), hmem⟩ := by
@@ -129,7 +131,8 @@ theorem _root_.TNLean.MPS.FundamentalTheorem.exists_allWordCompression_of_hasInv
       _ = evalWord A w *ᵥ Q.q (s x) := TNLean.MPS.FundamentalTheorem.q_evalWord Q w (s x)
       _ = evalWord A w *ᵥ x := by
               have hx := congrArg (fun f : (Fin d → ℂ) →ₗ[ℂ] (Fin d → ℂ) => f x) hs
-              simpa using congrArg (fun y => evalWord A w *ᵥ y) hx
+              simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
+                using congrArg (fun y => evalWord A w *ᵥ y) hx
 
 /-- An invariant subquotient gives the sharp finite word-compression certificate. -/
 theorem _root_.TNLean.MPS.FundamentalTheorem.hasWordCompressionUpTo_of_hasInvariantSubquotient

@@ -164,9 +164,6 @@ theorem exists_cyclic_sector_decomp_after_blocking_with_letter_and_isometry
     {α : Type*} [Fintype α] {D m : ℕ} [NeZero D] [NeZero m]
     (A : MPTensor α (Fin D))
     (hTP : ∑ i : α, (A i)ᴴ * A i = 1)
-    (_hIrr : Kraus.IsIrreducibleFamily A)
-    (ρ : MatrixAlg D) (_hρ : ρ.PosDef)
-    (_hρfix : Kraus.adjointMap (fun i : α => (A i)ᴴ) ρ = ρ)
     (hIrrMap : IsIrreducibleMap (Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)))
     {γ : ℂ} (hγprim : IsPrimitiveRoot γ m)
     (hperiph : peripheralEigenvalues

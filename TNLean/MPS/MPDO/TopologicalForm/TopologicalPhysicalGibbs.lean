@@ -30,11 +30,6 @@ at least two.  See `docs/paper-gaps/cpsv16_topological_gibbs_length_one.tex`.
 This file selects the BNT fusion tensor clause furnished by the literal CPSV
 canonical-form theorem and applies the physical-coordinate Gibbs construction.
 
-**Scope restriction (positive chains of length at least two):** Definition 4.8
-of the source fixes no length-one two-site convention, so the main result covers
-exactly the source-defined chains of length at least two.  See
-`docs/paper-gaps/cpsv16_topological_gibbs_length_one.tex`.
-
 ### Main definitions
 
 * `MPOTensor.cpsvRFPBNTFusionTensorClause`

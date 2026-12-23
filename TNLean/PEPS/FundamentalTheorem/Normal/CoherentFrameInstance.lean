@@ -8,13 +8,11 @@ import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.SingleEdgeTransfer
 /-!
 # The coherent coarse blocking frame of a one-edge blocking datum
 
-The coarse three-site route of `TNLean.PEPS.RegionBlock.CoarseThreeSite11` delivers
-the per-edge gauge through the interface
-`TNLean.PEPS.exists_regionEdgeGauge_of_coherentFrames`, whose input is a
+The coarse three-site route of
+`TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.SingleEdgeTransfer` delivers the per-edge
+gauge through the interface `TNLean.PEPS.exists_regionEdgeGauge_of_coherentFrames`, whose input is a
 `CoherentCoarseBlockingFrame` at each tensor sharing the three regions, the bond
-dimensions, and the single distinguished crossing edge.  Building that frame from
-the source's finite-lattice blocking is the geometry obligation recorded in
-`docs/paper-gaps/peps_normal_ft_section3_route.tex`.
+dimensions, and the single distinguished crossing edge.
 
 This file builds the frame from a one-edge blocking datum
 (`TNLean.PEPS.NormalEdgeBlockingData`) over the concrete region-injectivity
@@ -54,8 +52,8 @@ variable {A : Tensor G d}
 /-! ### Enumeration of the incident super-edges
 
 Each coarse super-site has exactly two incident super-edges
-(`TNLean.PEPS.RegionBlock.CoarseThreeSiteCoherentFrame`).  The case lemmas below name them and
-support the leg-pair equivalences that split a per-super-site leg assignment into
+(`TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.CoherentFrame`).  The case lemmas below name
+them and support the leg-pair equivalences that split a per-super-site leg assignment into
 its two incident super-bond values. -/
 
 /-- An incident super-edge of the red super-site is `r-b` or `r-c`. -/
@@ -173,87 +171,6 @@ namespace CoarseBlockingFrame
 
 variable (F : CoarseBlockingFrame (G := G) (d := d) A)
 
-/-- A red boundary edge crossing to blue does not cross to the complement. -/
-@[deprecated "Use the pairwise-disjoint fields of `IsPartition` directly."
-  (since := "2026-07-30")]
-theorem not_crossing_rb_and_rc (hP : F.IsPartition) {g : Edge G}
-    (hrb : IsCrossingEdge (G := G) A F.red F.blue g) :
-    ¬ IsCrossingEdge (G := G) A F.red F.complement g := by
-  intro hrc
-  rcases hrb.1 with ⟨h1r, _⟩ | ⟨_, h2r⟩
-  · have hb2 : g.val.2 ∈ F.blue := by
-      rcases hrb.2 with ⟨ha, _⟩ | ⟨_, hb⟩
-      · exact absurd ha (Finset.disjoint_left.mp hP.red_disjoint_blue h1r)
-      · exact hb
-    have hc2 : g.val.2 ∈ F.complement := by
-      rcases hrc.2 with ⟨ha, _⟩ | ⟨_, hb⟩
-      · exact absurd ha (Finset.disjoint_left.mp hP.red_disjoint_complement h1r)
-      · exact hb
-    exact Finset.disjoint_left.mp hP.blue_disjoint_complement hb2 hc2
-  · have hb1 : g.val.1 ∈ F.blue := by
-      rcases hrb.2 with ⟨ha, _⟩ | ⟨_, hb⟩
-      · exact ha
-      · exact absurd hb (Finset.disjoint_left.mp hP.red_disjoint_blue h2r)
-    have hc1 : g.val.1 ∈ F.complement := by
-      rcases hrc.2 with ⟨ha, _⟩ | ⟨_, hb⟩
-      · exact ha
-      · exact absurd hb (Finset.disjoint_left.mp hP.red_disjoint_complement h2r)
-    exact Finset.disjoint_left.mp hP.blue_disjoint_complement hb1 hc1
-
-/-- A blue boundary edge crossing to red does not cross to the complement. -/
-@[deprecated "Use the pairwise-disjoint fields of `IsPartition` directly."
-  (since := "2026-07-30")]
-theorem not_crossing_rb_and_bc (hP : F.IsPartition) {g : Edge G}
-    (hrb : IsCrossingEdge (G := G) A F.red F.blue g) :
-    ¬ IsCrossingEdge (G := G) A F.blue F.complement g := by
-  intro hbc
-  rcases hrb.1 with ⟨h1r, _⟩ | ⟨_, h2r⟩
-  · have hb2 : g.val.2 ∈ F.blue := by
-      rcases hrb.2 with ⟨ha, _⟩ | ⟨_, hb⟩
-      · exact absurd ha (Finset.disjoint_left.mp hP.red_disjoint_blue h1r)
-      · exact hb
-    have hc2 : g.val.2 ∈ F.complement := by
-      rcases hbc.2 with ⟨ha, _⟩ | ⟨_, hb⟩
-      · exact absurd ha (Finset.disjoint_left.mp hP.red_disjoint_complement h1r)
-      · exact hb
-    exact Finset.disjoint_left.mp hP.blue_disjoint_complement hb2 hc2
-  · have hb1 : g.val.1 ∈ F.blue := by
-      rcases hrb.2 with ⟨ha, _⟩ | ⟨_, hb⟩
-      · exact ha
-      · exact absurd hb (Finset.disjoint_left.mp hP.red_disjoint_blue h2r)
-    have hc1 : g.val.1 ∈ F.complement := by
-      rcases hbc.2 with ⟨ha, _⟩ | ⟨_, hb⟩
-      · exact ha
-      · exact absurd hb (Finset.disjoint_left.mp hP.red_disjoint_complement h2r)
-    exact Finset.disjoint_left.mp hP.blue_disjoint_complement hb1 hc1
-
-/-- A complement boundary edge crossing to red does not cross to blue. -/
-@[deprecated "Use the pairwise-disjoint fields of `IsPartition` directly."
-  (since := "2026-07-30")]
-theorem not_crossing_rc_and_bc (hP : F.IsPartition) {g : Edge G}
-    (hrc : IsCrossingEdge (G := G) A F.red F.complement g) :
-    ¬ IsCrossingEdge (G := G) A F.blue F.complement g := by
-  intro hbc
-  rcases hrc.1 with ⟨h1r, _⟩ | ⟨_, h2r⟩
-  · have hc2 : g.val.2 ∈ F.complement := by
-      rcases hrc.2 with ⟨ha, _⟩ | ⟨_, hb⟩
-      · exact absurd ha (Finset.disjoint_left.mp hP.red_disjoint_complement h1r)
-      · exact hb
-    have hb2 : g.val.2 ∈ F.blue := by
-      rcases hbc.1 with ⟨ha, _⟩ | ⟨_, hb⟩
-      · exact absurd ha (Finset.disjoint_left.mp hP.red_disjoint_blue h1r)
-      · exact hb
-    exact Finset.disjoint_left.mp hP.blue_disjoint_complement hb2 hc2
-  · have hc1 : g.val.1 ∈ F.complement := by
-      rcases hrc.2 with ⟨ha, _⟩ | ⟨_, hb⟩
-      · exact ha
-      · exact absurd hb (Finset.disjoint_left.mp hP.red_disjoint_complement h2r)
-    have hb1 : g.val.1 ∈ F.blue := by
-      rcases hbc.1 with ⟨ha, _⟩ | ⟨_, hb⟩
-      · exact ha
-      · exact absurd hb (Finset.disjoint_left.mp hP.red_disjoint_blue h2r)
-    exact Finset.disjoint_left.mp hP.blue_disjoint_complement hb1 hc1
-
 end CoarseBlockingFrame
 
 /-! ### Region-level crossing classification
@@ -262,8 +179,8 @@ The crossing classification of a region boundary edge depends only on the three
 regions' disjointness and coverage, not on the leg identifications of a frame.  The
 region-level statements below let the frame constructor build its boundary splits
 before the frame exists.  Their proofs are the partition geometry of
-`TNLean.PEPS.RegionBlock.CoarseThreeSiteCoherentFrame` read off a placeholder frame whose leg
-identifications are immaterial. -/
+`TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.CoherentFrame` read off a placeholder frame
+whose leg identifications are immaterial. -/
 
 variable {red blue complement : Finset V}
 
@@ -461,8 +378,8 @@ noncomputable def redBoundaryEquivOf
   toFun μ := (fun g => μ ⟨g.val, g.property.1⟩, fun g => μ ⟨g.val, g.property.1⟩)
   invFun p := fun b =>
     if hb : IsCrossingEdge (G := G) A red blue b.val then p.1 ⟨b.val, hb⟩
-    else p.2 ⟨b.val,
-      (crossing_red_blue_or_red_complement hrb hrc hcover b.property).resolve_left hb⟩
+    else p.2 ⟨b.val, (crossing_red_blue_or_red_complement hrb hrc hcover b.property).resolve_left
+      hb⟩
   left_inv μ := by
     funext b; dsimp only
     by_cases hb : IsCrossingEdge (G := G) A red blue b.val
@@ -486,8 +403,8 @@ noncomputable def blueBoundaryEquivOf
   toFun μ := (fun g => μ ⟨g.val, g.property.2⟩, fun g => μ ⟨g.val, g.property.1⟩)
   invFun p := fun b =>
     if hb : IsCrossingEdge (G := G) A red blue b.val then p.1 ⟨b.val, hb⟩
-    else p.2 ⟨b.val,
-      (crossing_red_blue_or_blue_complement hrb hbc hcover b.property).resolve_left hb⟩
+    else p.2 ⟨b.val, (crossing_red_blue_or_blue_complement hrb hbc hcover b.property).resolve_left
+      hb⟩
   left_inv μ := by
     funext b; dsimp only
     by_cases hb : IsCrossingEdge (G := G) A red blue b.val
@@ -511,8 +428,8 @@ noncomputable def complementBoundaryEquivOf
   toFun μ := (fun g => μ ⟨g.val, g.property.2⟩, fun g => μ ⟨g.val, g.property.2⟩)
   invFun p := fun b =>
     if hb : IsCrossingEdge (G := G) A red complement b.val then p.1 ⟨b.val, hb⟩
-    else p.2 ⟨b.val,
-      (crossing_red_complement_or_blue_complement hrc hbc hcover b.property).resolve_left hb⟩
+    else p.2 ⟨b.val, (crossing_red_complement_or_blue_complement hrc hbc hcover
+      b.property).resolve_left hb⟩
   left_inv μ := by
     funext b; dsimp only
     by_cases hb : IsCrossingEdge (G := G) A red complement b.val
@@ -523,8 +440,8 @@ noncomputable def complementBoundaryEquivOf
     refine Prod.ext ?_ ?_
     · funext g; dsimp only; rw [dite_eq_left g.property]
     · funext g; dsimp only
-      rw [dite_eq_right fun hc =>
-        not_crossing_red_complement_blue_complement hrb hrc hbc hc g.property]
+      rw [dite_eq_right
+        fun hc => not_crossing_red_complement_blue_complement hrb hrc hbc hc g.property]
 
 /-! ### The canonical coarse bond dimensions and bond models
 
@@ -849,7 +766,7 @@ the canonical per-super-edge enumerations `coherentBondModel`.  Each factoring f
 is the corresponding standalone lemma: the leg identification reads each boundary
 edge through the bond model on its incident super-edge.
 
-This is the frame consumed by the per-edge gauge interface
+This is the frame used by the per-edge gauge interface
 `exists_regionEdgeGauge_of_coherentFrames`.  No single-vertex injectivity of the
 original tensor is used: the only injectivity inputs are the three blocked-region
 injectivities `hRed`, `hBlue`, `hCompl`.
@@ -874,19 +791,6 @@ noncomputable def coherentFrameOfRegions
     coarseFrameOfRegions_factor_compl_rc hRed hBlue hCompl hd hpos hrb hrc hbc hcover
   factor_compl_bc :=
     coarseFrameOfRegions_factor_compl_bc hRed hBlue hCompl hd hpos hrb hrc hbc hcover
-
-/-- The coherent frame of three partitioned regions is partitioned. -/
-@[deprecated "Construct `CoarseBlockingFrame.IsPartition` directly from the supplied
-disjointness and covering hypotheses." (since := "2026-07-30")]
-theorem coherentFrameOfRegions_isPartition
-    (hRed : RegionBlockedTensorInjective (G := G) A red)
-    (hBlue : RegionBlockedTensorInjective (G := G) A blue)
-    (hCompl : RegionBlockedTensorInjective (G := G) A complement)
-    (hd : 0 < d) (hpos : ∀ e : Edge G, 0 < A.bondDim e)
-    (hrb : Disjoint red blue) (hrc : Disjoint red complement) (hbc : Disjoint blue complement)
-    (hcover : red ∪ blue ∪ complement = Finset.univ) :
-    (coherentFrameOfRegions hRed hBlue hCompl hd hpos hrb hrc hbc hcover).frame.IsPartition :=
-  ⟨hrb, hrc, hbc, hcover⟩
 
 end PEPS
 end TNLean

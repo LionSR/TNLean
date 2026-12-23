@@ -352,15 +352,15 @@ theorem load_vertical_le {B Δ c : ℕ} (hB : A.BlockBounded B)
   calc A.load src tgt (x, y) (x, y + 1) ≤ #{ℓ | Q (tgt ℓ)} := by
         refine card_le_card_of_injOn Sigma.fst (fun t ht => ?_) (fun t ht t' ht' htt => ?_)
         · simp only [coe_filter, Set.mem_ofPred_eq, mem_univ, true_and] at ht ⊢
-          obtain ⟨hx, hy, -⟩ := hvRoute_cross_vertical t.2.2 ht
+          obtain ⟨hx, hy, -⟩ := hvRoute_cross_vertical t.2.isLt ht
           exact ⟨hx, hy.trans ((hsep t.1 _ (Or.inr rfl)).2)⟩
         · simp only [coe_filter, Set.mem_ofPred_eq, mem_univ, true_and] at ht ht'
           obtain ⟨ℓ, i⟩ := t
           obtain ⟨ℓ', i'⟩ := t'
           dsimp only at htt
           subst htt
-          have e1 := (hvRoute_cross_vertical i.2 ht).2.2
-          have e2 := (hvRoute_cross_vertical i'.2 ht').2.2
+          have e1 := (hvRoute_cross_vertical i.isLt ht).2.2
+          have e2 := (hvRoute_cross_vertical i'.isLt ht').2.2
           exact Sigma.ext rfl (heq_of_eq (Fin.ext (e1.trans e2.symm)))
     _ ≤ Δ * #{p | Q p} := DyadicPlacement.card_link_le tgt hΔ.tgt_le Q
     _ ≤ Δ * (2 * ((2 * c + 1) * B)) :=
@@ -393,7 +393,7 @@ theorem degreeBounded_of_card_incidentDistributedLinks_le
   intro p
   have hmem (e : Link gates participants root) :
       (src gates participants root e = p ∨ tgt gates participants root e = p) ↔
-      p ∈ distributedLinkParties root e.1 := by
+      p ∈ distributedLinkParties root e.val := by
     simp only [← endpoints_eq gates participants root e,
       Finset.mem_insert, Finset.mem_singleton, eq_comm]
   simp_rw [hmem]

@@ -8,7 +8,7 @@ import TNLean.PEPS.Injectivity.Region.DisjointUnionBlueFactorization
 /-!
 # The general union-of-injective-regions lemma: the two-step inverse application
 
-This file completes `TNLean.PEPS.RegionBlock.UnionInjectivityGeneral`: from the blue
+This file completes `TNLean.PEPS.Injectivity.Region.DisjointUnionSetup`: from the blue
 and complement fiber-collapse factorizations over a bare `ThreeBlockGeometry`, it
 re-derives the source's two-step inverse application of Lemma `injective_union`
 (arXiv:1804.04964, Section 3, lines 1324--1400 of
@@ -46,8 +46,8 @@ block is a boundary edge of the blue block: the host-side endpoint is in blue, a
 red-side endpoint lies outside blue (the blocks are disjoint). -/
 theorem ThreeBlockGeometry.isBlueBoundaryEdge_of_hostBoundary_blue
     {f : Edge G} (hf : ManyBody.IsRegionBoundaryEdge (G := G) (Finset.univ \ g.red) f)
-    (hb : (f.1.1 ∈ Finset.univ \ g.red ∧ f.1.1 ∈ g.blue) ∨
-      (f.1.2 ∈ Finset.univ \ g.red ∧ f.1.2 ∈ g.blue)) :
+    (hb : (f.val.1 ∈ Finset.univ \ g.red ∧ f.val.1 ∈ g.blue) ∨
+      (f.val.2 ∈ Finset.univ \ g.red ∧ f.val.2 ∈ g.blue)) :
     ManyBody.IsRegionBoundaryEdge (G := G) g.blue f := by
   have := @Finset.disjoint_left.mp g.red_disjoint_blue
   simp only [ManyBody.IsRegionBoundaryEdge, Finset.mem_sdiff, Finset.mem_univ, true_and] at *
@@ -58,8 +58,8 @@ omit [DecidableRel G.Adj] in
 complement block is a boundary edge of the complement block. -/
 theorem ThreeBlockGeometry.isComplBoundaryEdge_of_hostBoundary_compl
     {f : Edge G} (hf : ManyBody.IsRegionBoundaryEdge (G := G) (Finset.univ \ g.red) f)
-    (hc : (f.1.1 ∈ Finset.univ \ g.red ∧ f.1.1 ∈ g.complement) ∨
-      (f.1.2 ∈ Finset.univ \ g.red ∧ f.1.2 ∈ g.complement)) :
+    (hc : (f.val.1 ∈ Finset.univ \ g.red ∧ f.val.1 ∈ g.complement) ∨
+      (f.val.2 ∈ Finset.univ \ g.red ∧ f.val.2 ∈ g.complement)) :
     ManyBody.IsRegionBoundaryEdge (G := G) g.complement f := by
   have := @Finset.disjoint_left.mp g.red_disjoint_complement
   simp only [ManyBody.IsRegionBoundaryEdge, Finset.mem_sdiff, Finset.mem_univ, true_and] at *
@@ -70,8 +70,8 @@ omit [DecidableRel G.Adj] in
 complement block, by the disjoint cover `univ \ red = blue ⊔ complement`. -/
 theorem ThreeBlockGeometry.hostBoundary_hostVertex_mem_blue_or_compl
     {f : Edge G} (hf : ManyBody.IsRegionBoundaryEdge (G := G) (Finset.univ \ g.red) f) :
-    (f.1.1 ∈ Finset.univ \ g.red ∧ (f.1.1 ∈ g.blue ∨ f.1.1 ∈ g.complement)) ∨
-      (f.1.2 ∈ Finset.univ \ g.red ∧ (f.1.2 ∈ g.blue ∨ f.1.2 ∈ g.complement)) := by
+    (f.val.1 ∈ Finset.univ \ g.red ∧ (f.val.1 ∈ g.blue ∨ f.val.1 ∈ g.complement)) ∨
+      (f.val.2 ∈ Finset.univ \ g.red ∧ (f.val.2 ∈ g.blue ∨ f.val.2 ∈ g.complement)) := by
   simp only [ManyBody.IsRegionBoundaryEdge, Finset.mem_sdiff, Finset.mem_univ, true_and] at *
   grind [g.mem_complement_iff]
 
@@ -89,12 +89,12 @@ noncomputable def ThreeBlockGeometry.hostLabelFrom
     (bc' : RegionBoundaryConfig (G := G) A g.complement) :
     RegionBoundaryConfig (G := G) A (Finset.univ \ g.red) :=
   fun f =>
-    if hb : (f.1.1.1 ∈ Finset.univ \ g.red ∧ f.1.1.1 ∈ g.blue) ∨
-        (f.1.1.2 ∈ Finset.univ \ g.red ∧ f.1.1.2 ∈ g.blue) then
-      bβ ⟨f.1, g.isBlueBoundaryEdge_of_hostBoundary_blue f.2 hb⟩
+    if hb : (f.val.val.1 ∈ Finset.univ \ g.red ∧ f.val.val.1 ∈ g.blue) ∨
+        (f.val.val.2 ∈ Finset.univ \ g.red ∧ f.val.val.2 ∈ g.blue) then
+      bβ ⟨f.val, g.isBlueBoundaryEdge_of_hostBoundary_blue f.property hb⟩
     else
-      bc' ⟨f.1, g.isComplBoundaryEdge_of_hostBoundary_compl f.2 (by
-        have := g.hostBoundary_hostVertex_mem_blue_or_compl f.2
+      bc' ⟨f.val, g.isComplBoundaryEdge_of_hostBoundary_compl f.property (by
+        have := g.hostBoundary_hostVertex_mem_blue_or_compl f.property
         tauto)⟩
 
 /-- The host boundary label of a global virtual configuration `q` is reconstructed
@@ -116,8 +116,8 @@ theorem ThreeBlockGeometry.regionBoundaryLabel_host_eq_hostLabelFrom
         (regionBoundaryLabel (G := G) A g.complement q) := by
   funext f
   rw [regionBoundaryLabel_apply, hostLabelFrom]
-  by_cases hb : (f.1.1.1 ∈ Finset.univ \ g.red ∧ f.1.1.1 ∈ g.blue) ∨
-      (f.1.1.2 ∈ Finset.univ \ g.red ∧ f.1.1.2 ∈ g.blue)
+  by_cases hb : (f.val.val.1 ∈ Finset.univ \ g.red ∧ f.val.val.1 ∈ g.blue) ∨
+      (f.val.val.2 ∈ Finset.univ \ g.red ∧ f.val.val.2 ∈ g.blue)
   · rw [dite_eq_left hb, regionBoundaryLabel_apply]
   · rw [dite_eq_right hb, regionBoundaryLabel_apply]
 
@@ -286,8 +286,8 @@ theorem ThreeBlockGeometry.complProd_overwrite_blueRedCrossing_eq
     (σcompl : RegionPhysicalConfig (V := V) (d := d) g.complement)
     (ζ ζ' : VirtualConfig A)
     (h : ∀ eg : Edge G, ¬ g.IsBlueRedCrossingEdge A eg → ζ eg = ζ' eg) :
-    (∏ w : {w : V // w ∈ g.complement}, A.component w.1 (fun ie => ζ ie.1) (σcompl w)) =
-      ∏ w : {w : V // w ∈ g.complement}, A.component w.1 (fun ie => ζ' ie.1) (σcompl w) := by
+    (∏ w : {w : V // w ∈ g.complement}, A.component w.val (fun ie => ζ ie.val) (σcompl w)) =
+      ∏ w : {w : V // w ∈ g.complement}, A.component w.val (fun ie => ζ' ie.val) (σcompl w) := by
   apply regionProd_subtype_congr
   intro ie hie
   by_cases hcross : g.IsBlueRedCrossingEdge A ie
@@ -315,9 +315,9 @@ theorem ThreeBlockGeometry.blueRedCrossing_fiber_card
   classical
   rw [show g.blueRedCrossingBondProd A =
       (Finset.univ : Finset ((eg : {eg : Edge G //
-          g.IsBlueRedCrossingEdge A eg}) → Fin (A.bondDim eg.1))).card from ?_]
+          g.IsBlueRedCrossingEdge A eg}) → Fin (A.bondDim eg.val))).card from ?_]
   · refine Finset.card_nbij'
-      (fun ζ eg => ζ eg.1)
+      (fun ζ eg => ζ eg.val)
       (fun h eg => if hg : g.IsBlueRedCrossingEdge A eg then h ⟨eg, hg⟩ else q eg)
       ?_ ?_ ?_ ?_
     · -- The crossing legs land in the full assignment set.
@@ -330,8 +330,8 @@ theorem ThreeBlockGeometry.blueRedCrossing_fiber_card
         -- boundary edges, so the reconstruction agrees with `q` there.
         funext f
         simp only [regionBoundaryLabel_apply]
-        by_cases hcross : g.IsBlueRedCrossingEdge A f.1
-        · exact absurd (incident_of_boundary (G := G) g.complement f.2)
+        by_cases hcross : g.IsBlueRedCrossingEdge A f.val
+        · exact absurd (ManyBody.isRegionBoundaryEdge_touches (G := G) g.complement f.property)
             (g.not_isRegionIncidentEdge_complement_of_blueRedCrossing hcross)
         · rw [dite_eq_right hcross]
           have := congrFun hq f
@@ -354,7 +354,7 @@ theorem ThreeBlockGeometry.blueRedCrossing_fiber_card
     · -- Reading the crossing legs of a reconstruction recovers them.
       intro h _
       funext eg
-      simp only [eg.2, dite_eq_left]
+      simp only [eg.property, dite_eq_left]
   · rw [Finset.card_univ, Fintype.card_pi]
     simp only [Fintype.card_fin]
     rw [blueRedCrossingBondProd,
@@ -400,7 +400,7 @@ theorem ThreeBlockGeometry.regionBlockedWeight_complement_eq_smul_constrained
                 regionBoundaryLabel (G := G) A g.blue q = bβ ∧
                   regionBoundaryLabel (G := G) A g.complement q = bc'),
           ∏ w : {w : V // w ∈ g.complement},
-            A.component w.1 (fun ie => q ie.1) (σcompl w) := by
+            A.component w.val (fun ie => q ie.val) (σcompl w) := by
   classical
   -- `ζ` agrees with `q₀` on every red boundary edge whose far endpoint avoids the blue
   -- block: those are complement boundary edges (`isComplBoundary`), pinned by `bc'`.
@@ -433,49 +433,50 @@ theorem ThreeBlockGeometry.regionBlockedWeight_complement_eq_smul_constrained
       funext f
       rw [regionBoundaryLabel_apply, hproj]
       simp only
-      by_cases hcross : g.IsBlueRedCrossingEdge A f.1
+      by_cases hcross : g.IsBlueRedCrossingEdge A f.val
       · rw [ite_eq_left hcross]; exact congrFun hq0host f
       · rw [ite_eq_right hcross]
         -- `f` is a host boundary edge, not crossing, so a complement boundary edge.
-        have hcompl := g.isComplBoundary_of_hostBoundary_not_crossing f.2 hcross
-        rw [hagree_compl ζ hζ.2 f.1 hcompl]
+        have hcompl := g.isComplBoundary_of_hostBoundary_not_crossing f.property hcross
+        rw [hagree_compl ζ hζ.2 f.val hcompl]
         exact congrFun hq0host f
     · -- Blue label.
       funext f
       rw [regionBoundaryLabel_apply, hproj]
       simp only
-      by_cases hcross : g.IsBlueRedCrossingEdge A f.1
+      by_cases hcross : g.IsBlueRedCrossingEdge A f.val
       · rw [ite_eq_left hcross]; exact congrFun hq0blue f
       · rw [ite_eq_right hcross]
         -- A blue boundary edge that is not a crossing edge is a complement boundary edge:
         -- its blue-side endpoint's neighbour lies in the complement, not red.
-        have hred : ¬ ManyBody.IsRegionBoundaryEdge (G := G) g.red f.1 := fun hr => hcross ⟨hr, f.2⟩
-        have hcompl : ManyBody.IsRegionBoundaryEdge (G := G) g.complement f.1 := by
-          have h2 := f.2
+        have hred : ¬ ManyBody.IsRegionBoundaryEdge (G := G) g.red f.val :=
+            fun hr => hcross ⟨hr, f.property⟩
+        have hcompl : ManyBody.IsRegionBoundaryEdge (G := G) g.complement f.val := by
+          have h2 := f.property
           have := @Finset.disjoint_left.mp g.red_disjoint_blue
           unfold ManyBody.IsRegionBoundaryEdge at h2 hred ⊢
           grind [g.mem_complement_iff]
-        rw [hagree_compl ζ hζ.2 f.1 hcompl]
+        rw [hagree_compl ζ hζ.2 f.val hcompl]
         exact congrFun hq0blue f
     · -- Complement label unchanged.
       funext f
       rw [regionBoundaryLabel_apply, hproj]
       simp only
-      by_cases hcross : g.IsBlueRedCrossingEdge A f.1
-      · exact absurd (incident_of_boundary (G := G) g.complement f.2)
+      by_cases hcross : g.IsBlueRedCrossingEdge A f.val
+      · exact absurd (ManyBody.isRegionBoundaryEdge_touches (G := G) g.complement f.property)
           (g.not_isRegionIncidentEdge_complement_of_blueRedCrossing hcross)
       · rw [ite_eq_right hcross]
         have := congrFun hζ.2 f; rwa [regionBoundaryLabel_apply] at this
   -- Group the complement-labelled sum fiberwise over the projection.
   rw [← Finset.sum_fiberwise_of_maps_to hmaps
     (fun ζ => ∏ w : {w : V // w ∈ g.complement},
-      A.component w.1 (fun ie => ζ ie.1) (σcompl w))]
+      A.component w.val (fun ie => ζ ie.val) (σcompl w))]
   rw [Finset.smul_sum]
   refine Finset.sum_congr rfl (fun q hq => ?_)
   rw [hSq, Finset.mem_filter] at hq
   -- On the fiber over `q`, the complement product is constant `∏compl(q)`.
   rw [Finset.sum_congr rfl (g := fun _ => ∏ w : {w : V // w ∈ g.complement},
-        A.component w.1 (fun ie => q ie.1) (σcompl w))
+        A.component w.val (fun ie => q ie.val) (σcompl w))
     (fun ζ hζ => by
       rw [Finset.mem_filter] at hζ
       rw [hSζ, Finset.mem_filter] at hζ
@@ -601,7 +602,7 @@ theorem ThreeBlockGeometry.exists_regionBoundaryLabel_host_eq
       bdry ⟨eg, hg⟩
     else ⟨0, hpos eg⟩, ?_⟩
   funext f
-  rw [regionBoundaryLabel_apply, dite_eq_left f.2]
+  rw [regionBoundaryLabel_apply, dite_eq_left f.property]
 
 /-! ### The union of the blue and complement blocks is injective
 

@@ -44,7 +44,13 @@ arXiv:1703.09188, Definition `SF`, lines 619--622. See
 open scoped Matrix BigOperators
 open Matrix
 
+/-- The identity matrix is unitary between its row and column spaces. -/
+theorem Matrix.isUnitaryBetween_one {m : Type*} [Fintype m] [DecidableEq m] :
+    (1 : Matrix m m ℂ).IsUnitaryBetween :=
+  (Matrix.isUnitaryBetween_iff_mem_unitaryGroup _).mpr (one_mem _)
+
 namespace MPOTensor
+
 
 /-- The open two-site standard form with specified gates
 `u : d² → ℓ × r` and `v : r × ℓ → d²`.

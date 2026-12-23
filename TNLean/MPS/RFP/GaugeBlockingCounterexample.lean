@@ -3,7 +3,8 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Sectors.FundamentalCoord
+import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+import TNLean.MPS.Tensor.Gauge.CoisometryGauge
 import TNLean.MPS.Operator.Product.BlockOp
 import TNLean.MPS.Operator.DensityOperator.PureAreaLaw
 import TNLean.MPS.RFP.PhaseOscillation
@@ -39,11 +40,7 @@ Appendix D, equation `RFP-gauge`, of arXiv:1606.00608, lines 2091--2110.
 
 For a one-dimensional physical space, every unitary-conjugation channel on the original
 or blocked physical algebra is the identity. The virtual `GaugeEquiv` equation gives one
-direction of the printed diagram, and its symmetry gives the other.
-
-**Scope restriction (one-letter MPS lift):** This predicate specializes the physical
-alphabet to one letter. See
-`docs/paper-gaps/cpsv16_rfp_gauge_pure_equivalence_false.tex`. -/
+direction of the printed diagram, and its symmetry gives the other. -/
 def IsOneLetterRFPViaTSUpToVirtualGauge {D : ℕ} (M : MPOTensor 1 D) : Prop :=
   MPTensor.GaugeEquiv (Kraus.reindexPhysical (fun ij _ ↦ ij) (Kraus.block M 2)) M
 
@@ -52,10 +49,7 @@ end MPOTensor
 namespace MPSTensor
 
 /-- The exact one-letter pure-state specialization of the doubled-MPDO condition
-`RFP-gauge` in arXiv:1606.00608, Appendix D, lines 2091--2110.
-
-**Scope restriction (one-letter MPS lift):** The physical alphabet has one letter. See
-`docs/paper-gaps/cpsv16_rfp_gauge_pure_equivalence_false.tex`. -/
+`RFP-gauge` in arXiv:1606.00608, Appendix D, lines 2091--2110. -/
 def IsPureOneLetterRFPViaTSUpToVirtualGauge {D : ℕ} (A : MPSTensor 1 D) : Prop :=
   MPOTensor.IsOneLetterRFPViaTSUpToVirtualGauge (doubledTensor A)
 
@@ -82,7 +76,7 @@ coordinates of `cubePhaseTensor`.
 Source: arXiv:1606.00608, Appendix D, equation `RFP-gauge`, lines 2091--2110. -/
 noncomputable def cubeSwapGauge :
     GL (Fin (∑ k : Fin 2, cubePhaseBondDim k)) ℂ :=
-  permGL cubeCoordinateSwap
+  unitaryGL ⟨cubeCoordinateSwap.permMatrix ℂ, cubeCoordinateSwap.permMatrix_mem_unitaryGroup⟩
 
 private lemma primitiveCubeRoot_pow_three : primitiveCubeRoot ^ 3 = 1 :=
   primitiveCubeRoot_isPrimitiveRoot.pow_eq_one
@@ -309,8 +303,7 @@ theorem cube_phase_blocked_gauge_identity (i : Fin 1) :
   subst i
   rw [block_cubePhaseTensor_two]
   ext a b
-  rw [cubeSwapGauge, permGL_val, permGL_inv_val]
-  rw [permMatrix_conj_eq_submatrix]
+  rw [cubeSwapGauge, unitaryGL_val, unitaryGL_inv_val, permMatrix_mul_mul_conjTranspose]
   simp only [Matrix.smul_apply, smul_eq_mul, Matrix.submatrix_apply]
   rcases ha : finSigmaFinEquiv.symm a with ⟨ka, aa⟩
   rcases hb : finSigmaFinEquiv.symm b with ⟨kb, bb⟩
@@ -334,9 +327,7 @@ The scalar is an MPS amplitude phase. It is not a physical channel in the source
 after doubling it appears as $\zeta\overline{\zeta}=1$. The theorem below proves that
 this witness implies the exact doubled-MPDO predicate.
 
-**Scope restriction (one-letter MPS lift):** This stronger MPS-level definition is
-sufficient but is not itself the source predicate. See
-`docs/paper-gaps/cpsv16_rfp_gauge_pure_equivalence_false.tex`. -/
+This stronger MPS-level definition is sufficient but is not itself the source predicate. -/
 def IsBlockedGaugePhaseFixedPoint {D : ℕ} (A : MPSTensor 1 D) : Prop :=
   UnitGaugePhaseEquiv (Kraus.reindexPhysical (fun a _ ↦ a) (Kraus.block A 2)) A
 

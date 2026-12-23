@@ -23,7 +23,7 @@ coefficients are collected in a joint closing matrix chosen independently of
 the interior tensors.
 
 The site-dependent operator product identity is imported from
-`TNLean.MPS.MPDO.SitewiseOperatorProduct`. No second product construction is
+`TNLean.MPS.Operator.Product.OperatorProduct`. No second product construction is
 introduced here. Empty chains and zero physical or virtual dimensions are
 included under the existing scalar-cap convention.
 

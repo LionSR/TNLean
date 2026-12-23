@@ -44,7 +44,7 @@ namespace MPOTensor
 
 variable {α : Type*} [Fintype α] {D : ℕ}
 
-private lemma sourceCutSVD_factorization_apply
+lemma sourceCutSVD_factorization_apply
     {ι κ : Type*} [Fintype ι] [Fintype κ] {M : Matrix ι κ ℂ} {r : ℕ}
     (S : SourceCutSVD M r) (row : ι) (col : κ) :
     ∑ q, Matrix.conjTranspose S.V row q * (S.diagonal * S.U) q col = M row col := by

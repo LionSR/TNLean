@@ -111,11 +111,11 @@ theorem isCloseTo_leftSupportSubmodule_iff {i : ℕ} {δ : ℝ}
 
 /-- The first `j + 1` sites, as a region of the first `i` sites. -/
 def blockCut (L i j : ℕ) : Finset {v : Fin L // v ∈ interval L 0 i} :=
-  Finset.univ.filter fun v ↦ v.1.val < j + 1
+  Finset.univ.filter fun v ↦ v.val.val < j + 1
 
 @[simp]
 theorem mem_blockCut {i j : ℕ} {v : {v : Fin L // v ∈ interval L 0 i}} :
-    v ∈ blockCut L i j ↔ v.1.val < j + 1 := by
+    v ∈ blockCut L i j ↔ v.val.val < j + 1 := by
   simp [blockCut]
 
 theorem blockCut_mono (L i : ℕ) : Monotone (blockCut L i) :=
@@ -126,9 +126,10 @@ chain. -/
 def blockCutSubtypeEquiv {i j : ℕ} (hj : j + 1 ≤ i) :
     {v : {v : Fin L // v ∈ interval L 0 i} // v ∈ blockCut L i j} ≃
       {v : Fin L // v ∈ interval L 0 (j + 1)} where
-  toFun v := ⟨v.1.1, mem_interval.mpr ⟨Nat.zero_le _, mem_blockCut.1 v.2⟩⟩
-  invFun w := ⟨⟨w.1, mem_interval.mpr ⟨Nat.zero_le _, lt_of_lt_of_le (mem_interval.mp w.2).2 hj⟩⟩,
-    mem_blockCut.2 (mem_interval.mp w.2).2⟩
+  toFun v := ⟨v.val.val, mem_interval.mpr ⟨Nat.zero_le _, mem_blockCut.1 v.property⟩⟩
+  invFun w := ⟨⟨w.val, mem_interval.mpr ⟨Nat.zero_le _,
+    lt_of_lt_of_le (mem_interval.mp w.property).2 hj⟩⟩,
+    mem_blockCut.2 (mem_interval.mp w.property).2⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -137,18 +138,19 @@ def blockRestSubtypeEquiv {i j : ℕ} (hj : j + 1 ≤ i) :
     {v : {v : Fin L // v ∈ interval L 0 i} // v ∉ blockCut L i j} ⊕
         {v : Fin L // v ∉ interval L 0 i} ≃
       {v : Fin L // v ∉ interval L 0 (j + 1)} where
-  toFun := Sum.elim (fun v ↦ ⟨v.1.1, fun h ↦ v.2 (mem_blockCut.2 (mem_interval.mp h).2)⟩)
-    fun v ↦ ⟨v.1, fun h ↦ v.2 (interval_mono (le_refl 0) hj h)⟩
+  toFun := Sum.elim (fun v ↦ ⟨v.val.val, fun h ↦ v.property (mem_blockCut.2 (mem_interval.mp h).2)⟩)
+    fun v ↦ ⟨v.val, fun h ↦ v.property (interval_mono (le_refl 0) hj h)⟩
   invFun w :=
-    if h : w.1 ∈ interval L 0 i then
-      Sum.inl ⟨⟨w.1, h⟩, fun h' ↦ w.2 (mem_interval.mpr ⟨Nat.zero_le _, mem_blockCut.1 h'⟩)⟩
-    else Sum.inr ⟨w.1, h⟩
+    if h : w.val ∈ interval L 0 i then
+      Sum.inl ⟨⟨w.val, h⟩, fun h' ↦ w.property
+        (mem_interval.mpr ⟨Nat.zero_le _, mem_blockCut.1 h'⟩)⟩
+    else Sum.inr ⟨w.val, h⟩
   left_inv v := by
     rcases v with v | v
-    · simp [v.1.2]
-    · simp [v.2]
+    · simp [v.val.property]
+    · simp [v.property]
   right_inv w := by
-    by_cases h : w.1 ∈ interval L 0 i <;> simp [h]
+    by_cases h : w.val ∈ interval L 0 i <;> simp [h]
 
 /-- **The Schmidt rank across a cut of the block is that across the chain cut.** For
 `j + 1 ≤ i`, the Schmidt rank of `ψ` across the first `j + 1` sites of the block, with the last

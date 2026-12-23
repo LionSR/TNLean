@@ -16,13 +16,11 @@ import TNLean.MPS.Tensor.Tactic
 import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 
 /-!
-# Shared direct-sum tensor infrastructure for MPS tensors
+# Direct sums of matrix product tensors
 
-This file factors out the lightweight block-diagonal tensor constructor
-`toTensorFromBlocks`, its word-evaluation and MPV expansions, and
-`sameMPV₂Pos_of_coisometry_reconstruction`. Shared infrastructure can therefore
-use direct-sum and coisometric-reconstruction formulas without importing
-gauge-equivalence theorems.
+This file defines the block-diagonal tensor `toTensorFromBlocks` and proves its
+word-evaluation and MPV expansions and `sameMPV₂Pos_of_coisometry_reconstruction`.
+It does not depend on the gauge-equivalence theorems.
 
 It also contains the following results.
 
@@ -138,8 +136,7 @@ noncomputable def blockIndexCoordinateEquiv {r : ℕ} {ι : Type*}
 /-- Exact letterwise reindexing of a heterogeneous block-diagonal tensor.
 
 The right side is assembled in the `ι` block order and then permuted into the flattened
-coordinates of the original `Fin r` family. Unlike `mpv_toTensorFromBlocks_reindex`, this is
-an equality of matrices at each letter. -/
+coordinates of the original `Fin r` family. -/
 theorem toTensorFromBlocks_eq_reindex_blockDiagonal_equiv {α : Type*}
     {r : ℕ} {ι : Type*} [DecidableEq ι]
     {dim : Fin r → ℕ} (μ : Fin r → ℂ)
@@ -177,64 +174,6 @@ theorem toTensorFromBlocks_eq_reindex_blockDiagonal_equiv {α : Type*}
   rw [hraw]
   ext a b
   rfl
-
-/-- Coordinate equivalence between heterogeneous direct sums whose block indices and
-block dimensions are matched. -/
-noncomputable def blockDimEquiv {r r' : ℕ} {dim : Fin r → ℕ} {dim' : Fin r' → ℕ}
-    (e : Fin r ≃ Fin r')
-    (hDim : ∀ k, dim k = dim' (e k)) :
-    Fin (∑ k, dim' k) ≃ Fin (∑ k, dim k) :=
-  (finSigmaFinEquiv (m := r') (n := dim')).symm |>.trans
-    ((Equiv.sigmaCongr e (fun k => finCongr (hDim k))).symm.trans
-      (finSigmaFinEquiv (m := r) (n := dim)))
-
-/-- Exact letterwise reindexing of heterogeneous weighted direct sums.
-
-If an equivalence matches the block indices, matched block dimensions agree, and every
-weighted block agrees after the induced matrix reindexing, then the assembled tensors agree
-after the corresponding total-coordinate reindexing. -/
-theorem toTensorFromBlocks_eq_reindex_of_equiv {α : Type*}
-    {r r' : ℕ} {dim : Fin r → ℕ} {dim' : Fin r' → ℕ}
-    (μ : Fin r → ℂ) (A : (k : Fin r) → MPTensor α (Fin (dim k)))
-    (μ' : Fin r' → ℂ) (B : (k : Fin r') → MPTensor α (Fin (dim' k)))
-    (e : Fin r ≃ Fin r') (hDim : ∀ k, dim k = dim' (e k))
-    (h : ∀ k i, μ k • A k i =
-      Matrix.reindex (finCongr (hDim k)).symm (finCongr (hDim k)).symm
-        (μ' (e k) • B (e k) i)) :
-    ∀ i, toTensorFromBlocks μ A i =
-      Matrix.reindex (blockDimEquiv e hDim) (blockDimEquiv e hDim)
-        (toTensorFromBlocks μ' B i) := by
-  classical
-  intro i
-  ext x y
-  simp only [toTensorFromBlocks, Matrix.reindex_apply, Matrix.submatrix_apply]
-  generalize hx : finSigmaFinEquiv.symm x = sx
-  generalize hy : finSigmaFinEquiv.symm y = sy
-  rcases sx with ⟨kx, mx⟩
-  rcases sy with ⟨ky, my⟩
-  have hx' : x = finSigmaFinEquiv ⟨kx, mx⟩ := by
-    rw [← finSigmaFinEquiv.apply_symm_apply x, hx]
-  have hy' : y = finSigmaFinEquiv ⟨ky, my⟩ := by
-    rw [← finSigmaFinEquiv.apply_symm_apply y, hy]
-  rw [hx', hy']
-  dsimp [blockDimEquiv, Equiv.sigmaCongr, Equiv.sigmaCongrLeft,
-    Equiv.sigmaCongrRight]
-  simp_rw [Equiv.symm_apply_apply]
-  have hfin (k : Fin r) (m : Fin (dim k)) :
-      finSigmaFinEquiv.symm (finSigmaFinEquiv ⟨k, m⟩) = ⟨k, m⟩ :=
-    finSigmaFinEquiv.symm_apply_apply ⟨k, m⟩
-  rw [hfin kx mx, hfin ky my]
-  change Matrix.blockDiagonal' (fun k : Fin r => μ k • A k i) ⟨kx, mx⟩ ⟨ky, my⟩ =
-    Matrix.blockDiagonal' (fun k : Fin r' => μ' k • B k i)
-      ⟨e kx, finCongr (hDim kx) mx⟩ ⟨e ky, finCongr (hDim ky) my⟩
-  by_cases hk : kx = ky
-  · subst ky
-    rw [Matrix.blockDiagonal'_apply_eq, Matrix.blockDiagonal'_apply_eq]
-    have hh := congrFun (congrFun (h kx i) mx) my
-    simpa [Matrix.reindex_apply] using hh
-  · rw [Matrix.blockDiagonal'_apply_ne _ _ _ hk]
-    rw [Matrix.blockDiagonal'_apply_ne]
-    exact fun hs => hk (e.injective hs)
 
 /-- Word evaluation of `toTensorFromBlocks` is the reindexed block diagonal of
 the component word evaluations, with the scalar weight `μ k` contributing the
@@ -310,16 +249,6 @@ theorem mpv_toTensorFromBlocks_eq_sum {α : Type*}
   rw [evalWord_toTensorFromBlocks_eq_reindex_blockDiagonal μ A w, Matrix.trace_reindex]
   rw [Matrix.trace_blockDiagonal']
   exact Finset.sum_congr rfl fun k _ => by simp [Matrix.trace_smul, hwlen]
-
-/-- The MPV of a block-diagonal assembly is invariant under reindexing the block family
-by an equivalence of the block index. -/
-theorem mpv_toTensorFromBlocks_reindex {α : Type*} {r r' : ℕ} {dim : Fin r → ℕ}
-    (μ : Fin r → ℂ) (A : (k : Fin r) → MPTensor α (Fin (dim k))) (e : Fin r' ≃ Fin r)
-    {N : ℕ} (σ : Fin N → α) :
-    mpv (toTensorFromBlocks (α := α) (μ := μ) A) σ
-      = mpv (toTensorFromBlocks (α := α) (μ := fun k => μ (e k)) (fun k => A (e k))) σ := by
-  rw [mpv_toTensorFromBlocks_eq_sum, mpv_toTensorFromBlocks_eq_sum]
-  exact (Equiv.sum_comp e (fun k => (μ k) ^ N • mpv (A k) σ)).symm
 
 /-- If a tensor has the same MPV family as a unit-weight block diagonal
 assembly, then each MPV coefficient is the sum of the block coefficients. -/

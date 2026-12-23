@@ -45,8 +45,8 @@ There is no supplied canonical form, period, transfer gap or injectivity assumpt
 
 **Scope restriction (grouped sites):** circuits act on sites of dimension `d ^ p`.
 The target is `Kraus.block A p` on `M` grouped sites, representing physical lengths `p * M`.
-Transport to circuits on the original sites and lengths not divisible by `p` remains open;
-these results do not close the unrestricted source theorem. See
+Preparation on the original sites at every length `N ≥ 2` is
+`MPSPreparation.exists_isMeasurementConversion_le_log_log_arbitrary`. See
 `docs/paper-gaps/mswc24_measurement_preparation_scope.tex`.
 
 ### References
@@ -183,7 +183,7 @@ theorem exists_isMeasurementConversion_repeatedBlockSum_le_log_log
     (repeatedBlockSum Aj ι μ) hN hA hσ htr hfix hmix (bntWeight μ)
     (fun N _ x => mpv_repeatedBlockSum hι hdisj μ (NeZero.ne N) x)
 
-/-- The canonical repeated-block capstone stated directly for inequivalent normal blocks.
+/-- The canonical repeated-block theorem stated directly for inequivalent normal blocks.
 No separate mixed spectral hypothesis is needed. This covers all admissible lengths and
 accuracies, finite-block overlaps, arbitrary complex phases, repetitions, and vanishing
 individual sector amplitudes. Classical communication, measurement and onsite corrections

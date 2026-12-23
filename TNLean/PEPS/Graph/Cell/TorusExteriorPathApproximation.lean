@@ -135,7 +135,7 @@ private theorem ExteriorCellBox.rounded_bounds {R : Finset (TorusVertex width he
 private theorem reachable_of_unit_step {R : Finset (TorusVertex width height)}
     (a b : {a : ℤ × ℤ // integerVertex a ∉ R}) (d : ℤ × ℤ)
     (hd : d ∈ ({(1, 0), (0, 1)} : Set (ℤ × ℤ)))
-    (hab : a.1 + d = b.1 ∨ a.1 = b.1 + d) : (integerExteriorGraph R).Reachable a b := by
+    (hab : a.val + d = b.val ∨ a.val = b.val + d) : (integerExteriorGraph R).Reachable a b := by
   by_cases heq : a = b
   · rw [heq]
   · apply SimpleGraph.Adj.reachable
@@ -144,30 +144,30 @@ private theorem reachable_of_unit_step {R : Finset (TorusVertex width height)}
 
 private theorem ExteriorCellBox.reachable {R : Finset (TorusVertex width height)}
     (B : ExteriorCellBox R) (a b : {a : ℤ × ℤ // integerVertex a ∉ R})
-    (ha : B.lower.1 ≤ a.1.1 ∧ a.1.1 ≤ B.upper.1 ∧
-      B.lower.2 ≤ a.1.2 ∧ a.1.2 ≤ B.upper.2)
-    (hb : B.lower.1 ≤ b.1.1 ∧ b.1.1 ≤ B.upper.1 ∧
-      B.lower.2 ≤ b.1.2 ∧ b.1.2 ≤ B.upper.2) :
+    (ha : B.lower.1 ≤ a.val.1 ∧ a.val.1 ≤ B.upper.1 ∧
+      B.lower.2 ≤ a.val.2 ∧ a.val.2 ≤ B.upper.2)
+    (hb : B.lower.1 ≤ b.val.1 ∧ b.val.1 ≤ B.upper.1 ∧
+      B.lower.2 ≤ b.val.2 ∧ b.val.2 ≤ B.upper.2) :
     (integerExteriorGraph R).Reachable a b := by
   let c : {a : ℤ × ℤ // integerVertex a ∉ R} :=
-    ⟨(b.1.1, a.1.2), B.exterior _ hb.1 hb.2.1 ha.2.2.1 ha.2.2.2⟩
+    ⟨(b.val.1, a.val.2), B.exterior _ hb.1 hb.2.1 ha.2.2.1 ha.2.2.2⟩
   have hac : (integerExteriorGraph R).Reachable a c := by
-    by_cases hx : a.1.1 = b.1.1
+    by_cases hx : a.val.1 = b.val.1
     · have h : a = c := Subtype.ext (Prod.ext hx rfl)
       rw [h]
     · apply reachable_of_unit_step a c (1, 0) (by simp)
       have hh := B.horizontal
-      have h : a.1.1 + 1 = b.1.1 ∨ a.1.1 = b.1.1 + 1 := by omega
+      have h : a.val.1 + 1 = b.val.1 ∨ a.val.1 = b.val.1 + 1 := by omega
       rcases h with h | h
       · exact Or.inl (Prod.ext h (by simp [c]))
       · exact Or.inr (Prod.ext h (by simp [c]))
   have hcb : (integerExteriorGraph R).Reachable c b := by
-    by_cases hy : a.1.2 = b.1.2
+    by_cases hy : a.val.2 = b.val.2
     · have h : c = b := Subtype.ext (Prod.ext rfl hy)
       rw [h]
     · apply reachable_of_unit_step c b (0, 1) (by simp)
       have hv := B.vertical
-      have h : a.1.2 + 1 = b.1.2 ∨ a.1.2 = b.1.2 + 1 := by omega
+      have h : a.val.2 + 1 = b.val.2 ∨ a.val.2 = b.val.2 + 1 := by omega
       rcases h with h | h
       · exact Or.inl (Prod.ext (by simp [c]) h)
       · exact Or.inr (Prod.ext (by simp [c]) h)
@@ -175,7 +175,7 @@ private theorem ExteriorCellBox.reachable {R : Finset (TorusVertex width height)
 
 private theorem exists_integerExteriorWalk (R : Finset (TorusVertex width height))
     (a b : {a : ℤ × ℤ // integerVertex a ∉ R})
-    (γ : Path ((a.1.1 : ℝ), (a.1.2 : ℝ)) ((b.1.1 : ℝ), (b.1.2 : ℝ)))
+    (γ : Path ((a.val.1 : ℝ), (a.val.2 : ℝ)) ((b.val.1 : ℝ), (b.val.2 : ℝ)))
     (hγ : ∀ t, torusRealProjection width height (γ t) ∉ torusRegionRealization R) :
     Nonempty ((integerExteriorGraph R).Walk a b) := by
   let q (t : unitInterval) : {a : ℤ × ℤ // integerVertex a ∉ R} :=
@@ -221,12 +221,12 @@ private theorem integerLatticeGraph_adj_cases {a b : ℤ × ℤ}
 private def integerExteriorProjection (R : Finset (TorusVertex width height)) :
     integerExteriorGraph R →g
       (torusGraph width height).induce ((Finset.univ \ R : Finset _) : Set _) where
-  toFun a := ⟨integerVertex (width := width) (height := height) a.1,
-    Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, a.2⟩⟩
+  toFun a := ⟨integerVertex (width := width) (height := height) a.val,
+    Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, a.property⟩⟩
   map_rel' := by
     intro a b hab
-    change (torusGraph width height).Adj (integerVertex a.1) (integerVertex b.1)
-    rcases integerLatticeGraph_adj_cases (a := a.1) (b := b.1) hab with h | h | h | h
+    change (torusGraph width height).Adj (integerVertex a.val) (integerVertex b.val)
+    rcases integerLatticeGraph_adj_cases (a := a.val) (b := b.val) hab with h | h | h | h
     · rw [← h]
       simp [integerVertex, torusHorizontalNeighbor, torusVerticalNeighbor]
     · rw [h]
@@ -248,23 +248,23 @@ private theorem projected_walk_winding (R : Finset (TorusVertex width height))
     torusWalkWinding (p.map ((SimpleGraph.Embedding.induce (G := torusGraph width height)
         ((Finset.univ \ R : Finset _) : Set (TorusVertex width height))).toHom.comp
           (integerExteriorProjection R))) =
-      torusIntegerDeckCoordinate width height b.1 -
-        torusIntegerDeckCoordinate width height a.1 := by
+      torusIntegerDeckCoordinate width height b.val -
+        torusIntegerDeckCoordinate width height a.val := by
   induction p with
   | nil => simp [torusWalkWinding]
   | @cons u v w h p ih =>
     rw [SimpleGraph.Walk.map_cons, torusWalkWinding, ih]
-    have hs := projected_step_winding u.1 v.1 h
+    have hs := projected_step_winding u.val v.val h
       (((SimpleGraph.Embedding.induce (G := torusGraph width height)
         ((Finset.univ \ R : Finset _) : Set (TorusVertex width height))).toHom.comp
           (integerExteriorProjection R)).map_adj h)
     calc
-      _ = torusIntegerDeckCoordinate width height w.1 -
-          torusIntegerDeckCoordinate width height v.1 +
-          (torusIntegerDeckCoordinate width height v.1 -
-            torusIntegerDeckCoordinate width height u.1) :=
-        congrArg (torusIntegerDeckCoordinate width height w.1 -
-          torusIntegerDeckCoordinate width height v.1 + ·) hs
+      _ = torusIntegerDeckCoordinate width height w.val -
+          torusIntegerDeckCoordinate width height v.val +
+          (torusIntegerDeckCoordinate width height v.val -
+            torusIntegerDeckCoordinate width height u.val) :=
+        congrArg (torusIntegerDeckCoordinate width height w.val -
+          torusIntegerDeckCoordinate width height v.val + ·) hs
       _ = _ := by abel
 
 private theorem winding_copy {u v u' v' : TorusVertex width height}
@@ -281,8 +281,8 @@ theorem exists_complementWalk_of_exterior_planePath
     (R : Finset (TorusVertex width height))
     (v w : {v : TorusVertex width height // v ∈ Finset.univ \ R})
     (a b : ℤ × ℤ)
-    (ha : ((a.1 : ZMod width), (a.2 : ZMod height)) = v.1)
-    (hb : ((b.1 : ZMod width), (b.2 : ZMod height)) = w.1)
+    (ha : ((a.1 : ZMod width), (a.2 : ZMod height)) = v.val)
+    (hb : ((b.1 : ZMod width), (b.2 : ZMod height)) = w.val)
     (γ : Path ((a.1 : ℝ), (a.2 : ℝ)) ((b.1 : ℝ), (b.2 : ℝ)))
     (hγ : ∀ t, torusRealProjection width height (γ t) ∉ torusRegionRealization R) :
     ∃ p : ((torusGraph width height).induce
@@ -294,11 +294,11 @@ theorem exists_complementWalk_of_exterior_planePath
   let a' : {a : ℤ × ℤ // integerVertex a ∉ R} := ⟨a, by
     change ((a.1 : ZMod width), (a.2 : ZMod height)) ∉ R
     rw [ha]
-    exact (Finset.mem_sdiff.mp v.2).2⟩
+    exact (Finset.mem_sdiff.mp v.property).2⟩
   let b' : {a : ℤ × ℤ // integerVertex a ∉ R} := ⟨b, by
     change ((b.1 : ZMod width), (b.2 : ZMod height)) ∉ R
     rw [hb]
-    exact (Finset.mem_sdiff.mp w.2).2⟩
+    exact (Finset.mem_sdiff.mp w.property).2⟩
   obtain ⟨p⟩ := exists_integerExteriorWalk R a' b' γ hγ
   have hav : integerExteriorProjection R a' = v := Subtype.ext ha
   have hbw : integerExteriorProjection R b' = w := Subtype.ext hb

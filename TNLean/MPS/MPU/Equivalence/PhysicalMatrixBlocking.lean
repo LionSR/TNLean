@@ -41,7 +41,7 @@ theorem reindex_piKronecker_blockKron
         Q (Kraus.blockConfigEquiv α N k σ v)
           (Kraus.blockConfigEquiv α N k τ v)))
 
-private theorem symmetry_eq {β : Type*} (S T : FiniteChainOperatorSymmetry β)
+theorem symmetry_eq {β : Type*} (S T : FiniteChainOperatorSymmetry β)
     (happlicable : S.applicable = T.applicable)
     (haction : ∀ N (X : Matrix (Fin N → β) (Fin N → β) ℂ),
       S.action X = T.action X) : S = T := by

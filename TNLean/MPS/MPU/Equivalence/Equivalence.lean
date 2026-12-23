@@ -6,7 +6,7 @@ Authors: TNLean contributors
 import Mathlib.Topology.Connected.PathConnected
 import TNLean.MPS.MPU.CanonicalForm.MPUCanonicalForm
 import TNLean.MPS.MPU.CanonicalForm.PhysicalAncilla
-import TNLean.MPS.MPU.Index.BondPadding
+import TNLean.MPS.MPU.CanonicalForm.BondPadding
 import TNLean.MPS.Operator.Product.BlockOp
 
 /-!

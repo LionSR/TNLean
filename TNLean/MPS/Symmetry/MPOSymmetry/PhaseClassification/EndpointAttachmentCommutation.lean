@@ -20,9 +20,8 @@ Garre-Rubio, Lootens, and Molnár (`arXiv:2203.12563v3`, Section 5):
    `rotatePhysical (commonPhysicalEmbeddingLeft d₁ D₁ A₀) A₀` and
    `rotatePhysical (commonPhysicalEmbeddingRight d₀ D₀ A₁) A₁`.
 2. **Commutation along canonical-parent attachments:** whenever the two-site boundary
-   ranges of the common MPO family are union-adjoint-closed (in particular under
-   `DualEndpointGaugeData`, scalar-Gram multiplicity-one periodic adjoint duality, or
-   the arbitrary-multiplicity unit-channel `actionLMatrix` criterion), both embedded
+   ranges of the common MPO family are union-adjoint-closed (in particular under scalar-Gram
+   multiplicity-one periodic adjoint duality), both embedded
    canonical endpoint parents and both affine attachments
    `arbitraryPhysicalEndpointAttachment A₀ A₁ right t` commute with every periodic
    common MPO on every ring of length `N ≥ 2`.
@@ -477,32 +476,6 @@ theorem hamiltonian_arbitraryPhysicalEndpointAttachment_commute_mpo_of_union
       A₀ A₁ T₀ T₁ V₀ V₁ W₀ W₁ hInj₀ hInj₁ h₀ h₁ hstar right t a)
     (Subalgebra.one_mem _)
 
-/-- Periodic ring Hamiltonian commutation along `arbitraryPhysicalEndpointAttachment` under
-`DualEndpointGaugeData` (general non-self-dual family with dependent bond dimensions).
-Source: GLM23, Section 5, lines 1328–1331 and 1600–1631. -/
-theorem hamiltonian_arbitraryPhysicalEndpointAttachment_commute_mpo_of_dual_gauge
-    [NeZero D₀] [NeZero D₁]
-    (hInj₀ : Kraus.IsInjective A₀) (hInj₁ : Kraus.IsInjective A₁)
-    (h₀ : ∀ a, IsBiorthogonalDecomposition (actTensor (T₀ a) A₀)
-      (fun _ : Fin (m a) => A₀) (V₀ a) (W₀ a))
-    (h₁ : ∀ a, IsBiorthogonalDecomposition (actTensor (T₁ a) A₁)
-      (fun _ : Fin (m a) => A₁) (V₁ a) (W₁ a))
-    {dual : ι → ι}
-    (hGauge : ∀ a, DualEndpointGaugeData (T₀ a) (T₀ (dual a)) (T₁ a) (T₁ (dual a))
-      (V₀ a) (V₀ (dual a)) (V₁ a) (V₁ (dual a))
-      (W₀ a) (W₀ (dual a)) (W₁ a) (W₁ (dual a)))
-    (right : Bool) (t : ℝ) (hN : 2 ≤ N) (a : ι) :
-    haveI : NeZero N := ⟨by omega⟩;
-    Commute (Interaction.translationInvariant N
-        (arbitraryPhysicalEndpointAttachment A₀ A₁ right t)).hamiltonian
-      (mpo (arbitraryPhysicalMixedMPO A₀ A₁ (T₀ a) (T₁ a) (V₀ a) (V₁ a) (W₀ a) (W₁ a)) N) :=
-  hamiltonian_arbitraryPhysicalEndpointAttachment_commute_mpo_of_union
-    A₀ A₁ T₀ T₁ V₀ V₁ W₀ W₁ hInj₀ hInj₁ h₀ h₁
-    (fun b X => ⟨dual b,
-      exists_conjTranspose_mpoWithBoundary_arbitraryPhysicalMixedMPO_of_dual_gauge
-        A₀ A₁ T₀ T₁ V₀ V₁ W₀ W₁ hGauge b X 2⟩)
-    right t hN a
-
 /-- Union adjoint closure of the two-site boundary ranges of the common MPO family for
 normal periodic-adjoint multiplicity-one families on scalar-Gram endpoints. -/
 theorem union_adjoint_arbitraryPhysicalMixedMPO_of_scalarGram
@@ -534,110 +507,6 @@ theorem union_adjoint_arbitraryPhysicalMixedMPO_of_scalarGram
   exact ⟨dual b, _, conjTranspose_mpoWithBoundary_arbitraryPhysicalMixedMPO_of_gauge A₀ A₁
     d.hc d.hGH₀ d.hHG₀ d.hGH₁ d.hHG₁ d.hT₀ d.hT₁ d.hW₀ d.hW₁ d.hV₀ d.hV₁
     d.hMN₀₁ d.hMN₁₀ X 2⟩
-
-/-- Automatic periodic ring Hamiltonian commutation along `arbitraryPhysicalEndpointAttachment`
-for normal periodic-adjoint multiplicity-one families on scalar-Gram endpoints (including
-arbitrary non-on-site group MPOs). Source: GLM23, Section 5, lines 1328–1331 and 1600–1692. -/
-theorem hamiltonian_arbitraryPhysicalEndpointAttachment_commute_mpo_of_scalarGram
-    [NeZero D₀] [NeZero D₁]
-    (hInj₀ : Kraus.IsInjective A₀) (hInj₁ : Kraus.IsInjective A₁)
-    {lam₀ lam₁ : ℂ} (hlam₀ : lam₀ ≠ 0) (hlam₁ : lam₁ ≠ 0)
-    (hGram₀ : (physicalMatrix A₀)ᴴ * physicalMatrix A₀ = lam₀ • 1)
-    (hGram₁ : (physicalMatrix A₁)ᴴ * physicalMatrix A₁ = lam₁ • 1)
-    (hm : ∀ a, m a = 1)
-    (h₀ : ∀ a, IsBiorthogonalDecomposition (actTensor (T₀ a) A₀)
-      (fun _ : Fin (m a) => A₀) (V₀ a) (W₀ a))
-    (h₁ : ∀ a, IsBiorthogonalDecomposition (actTensor (T₁ a) A₁)
-      (fun _ : Fin (m a) => A₁) (V₁ a) (W₁ a))
-    {dual : ι → ι} (hdual : Function.Involutive dual)
-    (hAdj₀ : IsPeriodicAdjointFamily T₀ dual) (hAdj₁ : IsPeriodicAdjointFamily T₁ dual)
-    (hNorm₀ : ∀ a, Kraus.IsNormal (T₀ a)) (hNorm₁ : ∀ a, Kraus.IsNormal (T₁ a))
-    (hDim₀ : ∀ a, 0 < χ₀ a) (hDim₁ : ∀ a, 0 < χ₁ a)
-    (right : Bool) (t : ℝ) (hN : 2 ≤ N) (a : ι) :
-    haveI : NeZero N := ⟨by omega⟩;
-    Commute (Interaction.translationInvariant N
-        (arbitraryPhysicalEndpointAttachment A₀ A₁ right t)).hamiltonian
-      (mpo (arbitraryPhysicalMixedMPO A₀ A₁ (T₀ a) (T₁ a) (V₀ a) (V₁ a) (W₀ a) (W₁ a)) N) :=
-  hamiltonian_arbitraryPhysicalEndpointAttachment_commute_mpo_of_union
-    A₀ A₁ T₀ T₁ V₀ V₁ W₀ W₁ hInj₀ hInj₁ h₀ h₁
-    (union_adjoint_arbitraryPhysicalMixedMPO_of_scalarGram A₀ A₁ T₀ T₁ V₀ V₁ W₀ W₁
-      hlam₀ hlam₁ hGram₀ hGram₁ hm h₀ h₁ hdual hAdj₀ hAdj₁ hNorm₀ hNorm₁ hDim₀ hDim₁)
-    right t hN a
-
-/-- Periodic ring Hamiltonian commutation along `arbitraryPhysicalEndpointAttachment` for
-arbitrary bond dimensions and arbitrary multiplicities from unit-channel `actionLMatrix`
-matching. Source: GLM23, Section 5, lines 517–552, 1328–1331, and 1600–1692. -/
-theorem hamiltonian_arbitraryPhysicalEndpointAttachment_commute_mpo_of_fusion_lMatrix
-    {r : ℕ} {χ₀ χ₁ : Fin r → ℕ} {Nf : Fin r → Fin r → Fin r → ℕ} {m : Fin r → ℕ}
-    (T₀ : ∀ a, MPOTensor d₀ (χ₀ a)) (T₁ : ∀ a, MPOTensor d₁ (χ₁ a))
-    (WF₀ : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ₀ a * χ₀ b)) (Fin (χ₀ c)) ℂ)
-    (WF₁ : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ₁ a * χ₁ b)) (Fin (χ₁ c)) ℂ)
-    (VA₀ : ∀ a, Fin (m a) → Matrix (Fin D₀) (Fin (χ₀ a * D₀)) ℂ)
-    (WA₀ : ∀ a, Fin (m a) → Matrix (Fin (χ₀ a * D₀)) (Fin D₀) ℂ)
-    (VA₁ : ∀ a, Fin (m a) → Matrix (Fin D₁) (Fin (χ₁ a * D₁)) ℂ)
-    (WA₁ : ∀ a, Fin (m a) → Matrix (Fin (χ₁ a * D₁)) (Fin D₁) ℂ)
-    [NeZero D₀] [NeZero D₁]
-    (hInj₀ : Kraus.IsInjective A₀) (hInj₁ : Kraus.IsInjective A₁)
-    {lam₀ lam₁ : ℂ} (hlam₀ : lam₀ ≠ 0) (hlam₁ : lam₁ ≠ 0)
-    (hGram₀ : (physicalMatrix A₀)ᴴ * physicalMatrix A₀ = lam₀ • 1)
-    (hGram₁ : (physicalMatrix A₁)ᴴ * physicalMatrix A₁ = lam₁ • 1)
-    (h₀ : ∀ a, IsBiorthogonalDecomposition (actTensor (T₀ a) A₀)
-      (fun _ : Fin (m a) => A₀) (VA₀ a) (WA₀ a))
-    (h₁ : ∀ a, IsBiorthogonalDecomposition (actTensor (T₁ a) A₁)
-      (fun _ : Fin (m a) => A₁) (VA₁ a) (WA₁ a))
-    {dual : Fin r → Fin r} (e : Fin r) (he₀ : χ₀ e = 1) (he₁ : χ₁ e = 1)
-    (m_e : Fin (m e)) (k_e : ∀ a, Fin (Nf a (dual a) e))
-    (G₀ : ∀ a, Matrix (Fin (χ₀ a)) (Fin (χ₀ (dual a))) ℂ)
-    (H₀ : ∀ a, Matrix (Fin (χ₀ (dual a))) (Fin (χ₀ a)) ℂ)
-    (G₁ : ∀ a, Matrix (Fin (χ₁ a)) (Fin (χ₁ (dual a))) ℂ)
-    (H₁ : ∀ a, Matrix (Fin (χ₁ (dual a))) (Fin (χ₁ a)) ℂ)
-    (hGH₀ : ∀ a, G₀ a * H₀ a = 1) (hHG₀ : ∀ a, H₀ a * G₀ a = 1)
-    (hGH₁ : ∀ a, G₁ a * H₁ a = 1) (hHG₁ : ∀ a, H₁ a * G₁ a = 1)
-    (hT₀ : ∀ a i j,
-      physicalAdjointTensor (T₀ a) (i, j) = G₀ a * T₀ (dual a) (i, j) * H₀ a)
-    (hT₁ : ∀ a i j,
-      physicalAdjointTensor (T₁ a) (i, j) = G₁ a * T₁ (dual a) (i, j) * H₁ a)
-    {ρ₀ κ₀ ρ₁ κ₁ : Fin r → ℂ}
-    (hρ₀ : ∀ a, ρ₀ a ≠ 0) (hκ₀ : ∀ a, κ₀ a ≠ 0)
-    (hρ₁ : ∀ a, ρ₁ a ≠ 0) (hκ₁ : ∀ a, κ₁ a ≠ 0)
-    (hIso₀ : ∀ a μ r' β l,
-      VA₀ a μ r' (finProdFinEquiv (β, l)) =
-        ρ₀ a * star (WA₀ a μ (finProdFinEquiv (β, l)) r'))
-    (hIso₁ : ∀ a μ r' β l,
-      VA₁ a μ r' (finProdFinEquiv (β, l)) =
-        ρ₁ a * star (WA₁ a μ (finProdFinEquiv (β, l)) r'))
-    (hUnit₀ : ∀ (u : Fin (χ₀ e)) (k r' : Fin D₀),
-      WA₀ e m_e (finProdFinEquiv (u, k)) r' = if k = r' then 1 else 0)
-    (hUnit₁ : ∀ (u : Fin (χ₁ e)) (k r' : Fin D₁),
-      WA₁ e m_e (finProdFinEquiv (u, k)) r' = if k = r' then 1 else 0)
-    (hCap₀ : ∀ a (β : Fin (χ₀ a)) (β' : Fin (χ₀ (dual a))) (u : Fin (χ₀ e)),
-      WF₀ a (dual a) e (k_e a) (finProdFinEquiv (β, β')) u = κ₀ a * H₀ a β' β)
-    (hCap₁ : ∀ a (β : Fin (χ₁ a)) (β' : Fin (χ₁ (dual a))) (u : Fin (χ₁ e)),
-      WF₁ a (dual a) e (k_e a) (finProdFinEquiv (β, β')) u = κ₁ a * H₁ a β' β)
-    (hLmatch : ∀ a (μ : Fin (m a)) (ν : Fin (m (dual a))),
-      actionLMatrix (D := fun _ : Fin 1 => D₁) (M := fun c _ _ => m c)
-          WF₁ (fun c _ _ => VA₁ c) (fun c _ _ => WA₁ c) a (dual a) 0 0
-          ⟨0, μ, ν⟩ ⟨e, m_e, k_e a⟩ =
-        actionLMatrix (D := fun _ : Fin 1 => D₀) (M := fun c _ _ => m c)
-          WF₀ (fun c _ _ => VA₀ c) (fun c _ _ => WA₀ c) a (dual a) 0 0
-          ⟨0, μ, ν⟩ ⟨e, m_e, k_e a⟩)
-    (right : Bool) (t : ℝ) (hN : 2 ≤ N) (a : Fin r) :
-    haveI : NeZero N := ⟨by omega⟩;
-    Commute (Interaction.translationInvariant N
-        (arbitraryPhysicalEndpointAttachment A₀ A₁ right t)).hamiltonian
-      (mpo (arbitraryPhysicalMixedMPO A₀ A₁ (T₀ a) (T₁ a)
-        (VA₀ a) (VA₁ a) (WA₀ a) (WA₁ a)) N) :=
-  hamiltonian_arbitraryPhysicalEndpointAttachment_commute_mpo_of_dual_gauge
-    A₀ A₁ T₀ T₁ VA₀ VA₁ WA₀ WA₁ hInj₀ hInj₁ h₀ h₁ (dual := dual)
-    (fun b => dualEndpointGaugeData_of_actionLMatrix
-      (Nat.pos_of_ne_zero (NeZero.ne D₀)) (Nat.pos_of_ne_zero (NeZero.ne D₁))
-      hlam₀ hlam₁ hGram₀ hGram₁ WF₀ WF₁ VA₀ WA₀ VA₁ WA₁ b (dual b) e he₀ he₁ m_e (k_e b)
-      (h₀ b) (h₀ (dual b)) (h₁ b) (h₁ (dual b))
-      (hGH₀ b) (hHG₀ b) (hGH₁ b) (hHG₁ b) (hT₀ b) (hT₁ b)
-      (hρ₀ b) (hκ₀ b) (hρ₁ b) (hκ₁ b) one_ne_zero
-      (hIso₀ b) (hIso₁ b) hUnit₀ hUnit₁ (hCap₀ b) (hCap₁ b)
-      (fun μ ν => by simpa only [one_mul] using hLmatch b μ ν))
-    right t hN a
 
 end EndpointAttachmentCommutation
 

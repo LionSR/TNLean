@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.PEPS.Injectivity.FluxString.SquareOpenFluxDeformation
 import TNLean.PEPS.Injectivity.Flux.RegularCycleFluxMeasurement
-import TNLean.PEPS.Injectivity.Regular.RegularFluxTwistDensity
+import TNLean.PEPS.Injectivity.FluxString.RegularFluxTwistDensity
 import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
 import TNLean.PEPS.Injectivity.Charge.RegularTwistedStateNonzero
 import Mathlib.Logic.Equiv.Option
@@ -49,7 +49,7 @@ Lemma 6.14, and Theorem 6.15, local source lines 2166–2267.
 `squareAvoidingFlux_normalized_density_eq_vacuum` in this module act on the closed
 simple open-square graph with an already-avoiding dual path. Geometric
 avoiding-detour existence and uncrossed complement connectivity are proved in
-`TNLean.PEPS.Graph.Walk.SquareDualHomotopyAvoidance`, and the unconditional
+`TNLean.PEPS.Graph.DualHomotopy.SquareDualHomotopyAvoidance`, and the unconditional
 closed-graph theorem (`squareFlux_normalized_density_eq_vacuum_of_isSimplyConnected`),
 exact open-boundary vacuum nonvanishing (`squareOpenBoundaryState_vacuum_ne_zero_iff`),
 and arbitrary-perimeter-boundary reduced-density equality and boundary independence
@@ -80,27 +80,27 @@ def squareGraphEdgeLabels (p : SquareBondLabels W H G)
     (e : Edge (squareLatticeGraph (W + 1) (H + 1))) : G := by
   classical
   exact if h : IsHorizontalSquareLatticeEdge e then
-    p.1 (⟨e.1.1.1.1, by
+    p.1 (⟨e.val.1.1.val, by
       have hc := horizontalSquareLatticeEdge_coords e h
-      have h2 := e.1.2.1.2
-      omega⟩, e.1.1.2)
+      have h2 := e.val.2.1.isLt
+      omega⟩, e.val.1.2)
   else
-    (p.2 (e.1.1.1, ⟨e.1.1.2.1, by
+    (p.2 (e.val.1.1, ⟨e.val.1.2.val, by
       have hv : IsVerticalSquareLatticeEdge e :=
         (squareLatticeEdge_horizontal_or_vertical e).resolve_left h
       have hc := verticalSquareLatticeEdge_coords e hv
-      have h2 := e.1.2.2.2
+      have h2 := e.val.2.2.isLt
       omega⟩))⁻¹
 
 @[simp]
 theorem squareGraphEdgeLabels_rightEdge (p : SquareBondLabels W H G)
     (x : Fin W) (y : Fin (H + 1)) :
     squareGraphEdgeLabels p
-      (squareLatticeRightEdge x.1 y.1 (by omega) y.2) = p.1 (x, y) := by
+      (squareLatticeRightEdge x.val y.val (by omega) y.isLt) = p.1 (x, y) := by
   classical
   have hh : IsHorizontalSquareLatticeEdge
-      (squareLatticeRightEdge (width := W + 1) (height := H + 1) x.1 y.1 (by omega) y.2) :=
-    ManyBody.squareLatticeRightEdge_isHorizontal (by omega) y.2
+      (squareLatticeRightEdge (width := W + 1) (height := H + 1) x.val y.val (by omega) y.isLt) :=
+    ManyBody.squareLatticeRightEdge_isHorizontal (by omega) y.isLt
   rw [squareGraphEdgeLabels, dite_eq_left hh]
   rfl
 
@@ -108,13 +108,13 @@ theorem squareGraphEdgeLabels_rightEdge (p : SquareBondLabels W H G)
 theorem squareGraphEdgeLabels_upEdge (p : SquareBondLabels W H G)
     (x : Fin (W + 1)) (y : Fin H) :
     squareGraphEdgeLabels p
-      (squareLatticeUpEdge x.1 y.1 x.2 (by omega)) = (p.2 (x, y))⁻¹ := by
+      (squareLatticeUpEdge x.val y.val x.isLt (by omega)) = (p.2 (x, y))⁻¹ := by
   classical
   have hv : IsVerticalSquareLatticeEdge
-      (squareLatticeUpEdge (width := W + 1) (height := H + 1) x.1 y.1 x.2 (by omega)) :=
-    ManyBody.squareLatticeUpEdge_isVertical x.2 (by omega)
+      (squareLatticeUpEdge (width := W + 1) (height := H + 1) x.val y.val x.isLt (by omega)) :=
+    ManyBody.squareLatticeUpEdge_isVertical x.isLt (by omega)
   have hnh : ¬ IsHorizontalSquareLatticeEdge
-      (squareLatticeUpEdge (width := W + 1) (height := H + 1) x.1 y.1 x.2 (by omega)) :=
+      (squareLatticeUpEdge (width := W + 1) (height := H + 1) x.val y.val x.isLt (by omega)) :=
     fun hh => squareLatticeEdge_not_horizontal_and_vertical _ ⟨hh, hv⟩
   rw [squareGraphEdgeLabels, dite_eq_right hnh]
   rfl
@@ -143,9 +143,9 @@ theorem squareGraphEdgeLabels_squareBondGauge
     regularVertexGaugeOperators (fun v => (k v)⁻¹) (squareGraphEdgeLabels p) e
   by_cases hh : IsHorizontalSquareLatticeEdge e
   · have hc := horizontalSquareLatticeEdge_coords e hh
-    have hltW : x₁.1 < W := by have := x₂.2; dsimp only [e] at hc; omega
-    have hv1 : (⟨x₁.1, hltW⟩ : Fin W).castSucc = x₁ := Fin.ext rfl
-    have hv2 : (⟨x₁.1, hltW⟩ : Fin W).succ = x₂ := Fin.ext hc.2
+    have hltW : x₁.val < W := by have := x₂.isLt; dsimp only [e] at hc; omega
+    have hv1 : (⟨x₁.val, hltW⟩ : Fin W).castSucc = x₁ := Fin.ext rfl
+    have hv2 : (⟨x₁.val, hltW⟩ : Fin W).succ = x₂ := Fin.ext hc.2
     have hy : y₁ = y₂ := hc.1
     subst hy
     rw [squareGraphEdgeLabels, dite_eq_left hh, regularVertexGaugeOperators, squareGraphEdgeLabels,
@@ -154,9 +154,9 @@ theorem squareGraphEdgeLabels_squareBondGauge
   · have hv : IsVerticalSquareLatticeEdge e :=
       (squareLatticeEdge_horizontal_or_vertical e).resolve_left hh
     have hc := verticalSquareLatticeEdge_coords e hv
-    have hltH : y₁.1 < H := by have := y₂.2; dsimp only [e] at hc; omega
-    have hw1 : (⟨y₁.1, hltH⟩ : Fin H).castSucc = y₁ := Fin.ext rfl
-    have hw2 : (⟨y₁.1, hltH⟩ : Fin H).succ = y₂ := Fin.ext hc.2
+    have hltH : y₁.val < H := by have := y₂.isLt; dsimp only [e] at hc; omega
+    have hw1 : (⟨y₁.val, hltH⟩ : Fin H).castSucc = y₁ := Fin.ext rfl
+    have hw2 : (⟨y₁.val, hltH⟩ : Fin H).succ = y₂ := Fin.ext hc.2
     have hx : x₁ = x₂ := hc.1
     subst hx
     rw [squareGraphEdgeLabels, dite_eq_right hh, regularVertexGaugeOperators, squareGraphEdgeLabels,
@@ -180,7 +180,7 @@ theorem sameState_regularVertexGauge_of_invariant_on
   let E : (Edge Γ → G) ≃ VirtualConfig (groupBondTensor a) :=
     Equiv.piCongrRight fun _ => Fintype.equivFin G
   let F : (Edge Γ → G) ≃ (Edge Γ → G) :=
-    Equiv.piCongrRight fun e => Equiv.mulLeft (k e.1.1)⁻¹
+    Equiv.piCongrRight fun e => Equiv.mulLeft (k e.val.1)⁻¹
   unfold stateCoeff
   rw [← Equiv.sum_comp E, ← Equiv.sum_comp E]
   simp only [groupBondTensor, E, Equiv.piCongrRight_apply, Pi.map_apply,
@@ -191,14 +191,14 @@ theorem sameState_regularVertexGauge_of_invariant_on
   apply Finset.prod_congr rfl
   intro v _
   have hlabels : regularTwistedLabels (regularVertexGaugeOperators k u) v
-      (fun e => F η e.1) = fun e => (k v)⁻¹ * regularTwistedLabels u v
-        (fun e => η e.1) e := by
+      (fun e => F η e.val) = fun e => (k v)⁻¹ * regularTwistedLabels u v
+        (fun e => η e.val) e := by
     funext e
     simp only [regularTwistedLabels, F, Equiv.piCongrRight_apply, Pi.map_apply,
       regularVertexGaugeOperators]
-    by_cases hh : v = e.1.1.2
+    by_cases hh : v = e.val.val.2
     · simp [hh, mul_assoc]
-    · have ht : e.1.1.1 = v := e.2.resolve_right (Ne.symm hh)
+    · have ht : e.val.val.1 = v := e.property.resolve_right (Ne.symm hh)
       simp [hh, ht]
   simp only [regularTwistedSite, hlabels]
   by_cases hv : v ∈ S
@@ -284,8 +284,8 @@ private theorem square_directed_right (p : SquareBondLabels W H G)
     (x : Fin W) (y : Fin (H + 1))
     (h : (squareLatticeGraph (W + 1) (H + 1)).Adj (x.castSucc, y) (x.succ, y)) :
     regularDirectedTransport (squareGraphEdgeLabels p) h = p.1 (x, y) := by
-  have hlt := (squareLatticeRightEdge (width := W + 1) (height := H + 1) x.1 y.1
-    (by omega) y.2).2.1
+  have hlt := (squareLatticeRightEdge (width := W + 1) (height := H + 1) x.val y.val
+    (by omega) y.isLt).property.1
   rw [regularDirectedTransport_of_lt _ h hlt]
   exact squareGraphEdgeLabels_rightEdge p x y
 
@@ -293,8 +293,8 @@ private theorem square_directed_up (p : SquareBondLabels W H G)
     (x : Fin (W + 1)) (y : Fin H)
     (h : (squareLatticeGraph (W + 1) (H + 1)).Adj (x, y.castSucc) (x, y.succ)) :
     regularDirectedTransport (squareGraphEdgeLabels p) h = (p.2 (x, y))⁻¹ := by
-  have hlt := (squareLatticeUpEdge (width := W + 1) (height := H + 1) x.1 y.1
-    x.2 (by omega)).2.1
+  have hlt := (squareLatticeUpEdge (width := W + 1) (height := H + 1) x.val y.val
+    x.isLt (by omega)).property.1
   rw [regularDirectedTransport_of_lt _ h hlt]
   exact squareGraphEdgeLabels_upEdge p x y
 
@@ -361,8 +361,8 @@ theorem squareDualFlux_cutMatrix_ne_zero
   apply stateCoeff_regularTwistedSite_ne_zero_of_isGInjective a
     (fun v => (ha v).toIsGInjective) (squareGraphEdgeLabels (squareDualFluxLabels g p))
   funext σ
-  have h := congrFun (congrFun hz (fun v => σ v.1)) (fun v => σ v.1)
-  have hres : assembleRegionσ R (fun v => σ v.1) (fun v => σ v.1) = σ :=
+  have h := congrFun (congrFun hz (fun v => σ v.val)) (fun v => σ v.val)
+  have hres : assembleRegionσ R (fun v => σ v.val) (fun v => σ v.val) = σ :=
     (regionConfigEquiv R).left_inv σ
   simpa only [regularPhysicalCutMatrix, hres, Matrix.zero_apply, Pi.zero_apply] using h
 
@@ -586,7 +586,7 @@ theorem squareAvoidingFlux_normalized_density_eq_vacuum
       (h : U.Adj v w),
       regularDirectedTransport (squareGraphEdgeLabels (squareDualFluxLabels g p)) (hU h) = 1)
     (hboundary : ∀ v : {v : SquareLatticeVertex (W + 1) (H + 1) // v ∈ Finset.univ \ R},
-      (∃ w ∈ R, (squareLatticeGraph (W + 1) (H + 1)).Adj v.1 w) → U.Reachable o v)
+      (∃ w ∈ R, (squareLatticeGraph (W + 1) (H + 1)).Adj v.val w) → U.Reachable o v)
     (hincident : ∀ e : Edge (squareLatticeGraph (W + 1) (H + 1)),
       IsRegionIncidentEdge R e → squareGraphEdgeLabels (squareDualFluxLabels g p) e = 1) :
     let M := regularPhysicalCutMatrix

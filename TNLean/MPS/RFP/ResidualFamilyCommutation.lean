@@ -320,7 +320,7 @@ theorem sectorSupportSum_range
       have hzero := LinearMap.congr_fun
         (h.sectorSupportProjection_mul_eq_zero hkj)
         v
-      simpa only [Module.End.mul_apply, LinearMap.zero_apply] using hzero
+      simpa only [mul_apply_eq_comp, LinearMap.zero_apply] using hzero
     · simp
 
 /-- The canonical support of the direct sum is the sum of the mutually
@@ -343,7 +343,7 @@ theorem sectorSupportSum_eq_twoSiteBondSupportProjection
     · apply Matrix.ext_iff_mulVec.2
       intro v
       have hidem := LinearMap.congr_fun h.sectorSupportSum_idempotent v
-      simpa [← hP, Module.End.mul_apply, Matrix.mulVec_mulVec] using hidem
+      simpa [← hP, mul_apply_eq_comp, Matrix.mulVec_mulVec] using hidem
     · rw [IsSelfAdjoint, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_sum]
       exact Finset.sum_congr rfl fun j _ ↦ Matrix.coordinateRangeProjector_conjTranspose _
   have hP_range : P.mulVecLin.range = groundSpace (directSumTensor B) 2 := by

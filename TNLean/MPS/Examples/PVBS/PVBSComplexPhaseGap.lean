@@ -54,7 +54,7 @@ private theorem bulkGap_eq_one_sub (μ : ℝ) :
   have hd : 1 + μ ^ 2 ≠ 0 := by positivity
   field_simp [hd]; ring
 
-private theorem mul_star_eq_norm_sq (q : ℂ) : q * star q = (‖q‖ : ℂ) ^ 2 := by
+theorem mul_star_eq_norm_sq (q : ℂ) : q * star q = (‖q‖ : ℂ) ^ 2 := by
   rw [RCLike.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq]; push_cast; rfl
 
 private theorem norm_sq_ofReal_mul_exp (μ θ : ℝ) :
@@ -128,9 +128,9 @@ theorem toEuclideanLin_parentRingInteraction_term_pvbs_complex_apply (q : ℂ) {
   rw [toEuclideanLin_parentRingInteraction_term_apply _ hN,
     toEuclideanLin_toMatrix'_parentInteraction]
   change parentInteraction (pvbsTensor q) 2
-    (fun τ => v (cyclicCfg (Fin.pos i) 2 i τ σ)) (extractWindow 2 i σ) = _
-  rw [parentInteraction_pvbs_complex_two_apply, cyclicCfg_extractWindow (Fin.pos i) hN,
-    cyclicCfg_extractWindow_comp_swap_of_le (Fin.pos i) hN]
+    (fun τ => v (replaceWindow 2 i σ τ)) (extractWindow 2 i σ) = _
+  rw [parentInteraction_pvbs_complex_two_apply, replaceWindow_extractWindow,
+    replaceWindow_extractWindow_comp_swap hN]
   simp [extractWindow, cyclicForwardSite, Nat.mod_eq_of_lt i.isLt]
 
 private theorem sum_cyclicForwardSite_val {N : ℕ} [NeZero N] (σ : Cfg 2 N) :

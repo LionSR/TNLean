@@ -29,8 +29,7 @@ namespace TNLean.MPS.AreaLaw
 polynomial in the chain length. This is the cardinality estimate used in LVV13,
 arXiv:1307.5143v1, Claim 2.7, `algo53.tex`, lines 519–527, with the corrected exponent
 documented in the module docstring. -/
-theorem boundaryNet_card_bound_le_polynomial {L q D : ℕ} (hL : 1 ≤ L) {c : ℝ}
-    (_hc : 0 < c) :
+theorem boundaryNet_card_bound_le_polynomial {L q D : ℕ} (hL : 1 ≤ L) {c : ℝ} :
     let p := 2 * (q * D) ^ 2
     let A := ⌈2 * ((q * D : ℕ) : ℝ) ^ 2 / c⌉₊
     (2 * ⌈((q * D : ℕ) : ℝ) ^ 2 / (c / (2 * L))⌉₊ + 1) ^ p ≤
@@ -67,7 +66,7 @@ theorem exists_finset_boundary_traceNorm_net_polynomial {L q k m D : ℕ}
       (Nat.cast_pos.mpr (lt_of_lt_of_le Nat.zero_lt_one hL)))
   obtain ⟨N, hN, hcover⟩ :=
     exists_finset_boundary_traceNorm_net (L := L) (k := k) hq hη hm
-  exact ⟨N, hN.trans (boundaryNet_card_bound_le_polynomial (q := q) (D := D) hL hc), hcover⟩
+  exact ⟨N, hN.trans (boundaryNet_card_bound_le_polynomial (q := q) (D := D) hL), hcover⟩
 
 /-- At radius `c / (2L)`, the boundary net may be chosen with Hermitian centers while
 retaining the same polynomial cardinality bound. This is the form suited to the
@@ -90,7 +89,7 @@ theorem exists_finset_hermitian_boundary_traceNorm_net_polynomial
   obtain ⟨N, hN, hNherm, hcover⟩ :=
     exists_finset_hermitian_boundary_traceNorm_net
       (L := L) (k := k) hq hη hm
-  exact ⟨N, hN.trans (boundaryNet_card_bound_le_polynomial (q := q) (D := D) hL hc),
+  exact ⟨N, hN.trans (boundaryNet_card_bound_le_polynomial (q := q) (D := D) hL),
     hNherm, hcover⟩
 
 /-- Boundary nets for all actual bond dimensions up to `D` can be chosen with

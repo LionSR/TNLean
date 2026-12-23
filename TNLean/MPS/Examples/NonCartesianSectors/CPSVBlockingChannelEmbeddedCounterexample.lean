@@ -261,7 +261,7 @@ private def twoSiteChainFinEquiv : (Fin 2 → Fin 4) ≃ Fin 16 :=
 
 /-- Canonical finite coordinates for three-site chain configurations. -/
 private def threeSiteChainFinEquiv : (Fin 3 → Fin 4) ≃ Fin 64 :=
-  (_root_.finThreeArrowEquiv (Fin 4)).trans threeSiteFinEquiv
+  (finThreeArrowEquiv (Fin 4)).trans threeSiteFinEquiv
 
 /-- Canonical finite coordinates for four-site chain configurations. -/
 private def fourSiteChainFinEquiv : (Fin 4 → Fin 4) ≃ Fin 256 :=

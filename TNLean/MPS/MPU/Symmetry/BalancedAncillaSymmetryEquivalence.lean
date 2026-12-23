@@ -36,12 +36,6 @@ variable {α β : Type*} {d da db dc D Da Db Dc : ℕ}
 
 /-! ### Private symmetry, ancilla, blocking, and strict-path helpers -/
 
-private theorem symmetry_eq {γ : Type*} (S T : FiniteChainOperatorSymmetry γ)
-    (hA : S.applicable = T.applicable) (hf : ∀ N (X : Matrix (Fin N → γ) (Fin N → γ) ℂ),
-      S.action X = T.action X) : S = T := by
-  rcases S with ⟨A, f⟩; rcases T with ⟨B, g⟩; cases hA
-  have : @f = @g := funext fun N ↦ funext (hf N); cases this; rfl
-
 private theorem matrix_reindex_comp {a b c : Type*} (e₁ : a ≃ b) (e₂ : b ≃ c)
     (X : Matrix a a ℂ) : Matrix.reindex e₂ e₂ (Matrix.reindex e₁ e₁ X) =
       Matrix.reindex (e₁.trans e₂) (e₁.trans e₂) X :=
@@ -139,13 +133,6 @@ private theorem tensorPhysicalId_congr_right (U : MPOTensor d D) {m₁ m₂ : �
     (h : m₁ = m₂) : tensorPhysicalId U m₁ =
       reindexPhysical (finCongr (congrArg (d * ·) h)) (tensorPhysicalId U m₂) := by
   subst h; funext ⟨i, j⟩; simp [reindexPhysical]
-
-private theorem reindexPhysical_blockOp {α' β' : Type*} {E : ℕ} (e : α' ≃ β')
-    (W : MPTensor (β' × β') (Fin E)) (k : ℕ) : (reindexPhysical e W).blockOp k =
-      reindexPhysical (Equiv.arrowCongr (Equiv.refl (Fin k)) e) (W.blockOp k) := by
-  funext ⟨σ, τ⟩
-  simp only [reindexPhysical, blockOp_apply_eq_evalWord, evalWord_reindexPhysical, List.map_ofFn]
-  rfl
 
 private theorem padBond_blockOp {E E' : ℕ} (W : MPTensor (α × α) (Fin E)) (h : E ≤ E')
     {k : ℕ} (hk : 0 < k) : (padBond W E' h).blockOp k = padBond (W.blockOp k) E' h := by
@@ -354,7 +341,7 @@ private theorem strictlyEquivalentUnderSymmetry_lift_ancilla_block
   change JoinedIn _ ((blockedTensorPhysicalId (reindexPhysical (Equiv.arrowCongr (Equiv.refl _)
     (finCongr hm)).symm _) q).blockOp k₂) _ at hJ
   rw [blockedTensorPhysicalId_reindex_finCongr hm, hpad, hpad, blockedTensorPhysicalId_blockOp,
-    blockedTensorPhysicalId_blockOp, reindexPhysical_blockOp, padBond_blockOp _ _ hk₂,
+    blockedTensorPhysicalId_blockOp, blockOp_reindexPhysical, padBond_blockOp _ _ hk₂,
     padBond_blockOp _ _ hk₂] at hJ
   have h2 : StrictlyEquivalentUnderSymmetry (((S.at (db * pb * q)).block k₁).block k₂)
       (((tensorPhysicalId (tensorPhysicalId U pa) q).blockOp k₁).blockOp k₂)
@@ -371,9 +358,9 @@ private theorem strictlyEquivalentUnderSymmetry_lift_ancilla_block
   let eR := Equiv.arrowCongr (Equiv.refl (Fin k)) (finCongr hM)
   refine strictlyEquivalentUnderSymmetry_eq_congr
     (symmetry_at_block_reindex_finCongr S hM k) ?_ ?_ ?_ (h3.reindexPhysical eL eR)
-  · rw [tensorPhysicalId_tensorPhysicalId, reindexPhysical_blockOp]; funext ⟨σ, τ⟩
+  · rw [tensorPhysicalId_tensorPhysicalId, blockOp_reindexPhysical]; funext ⟨σ, τ⟩
     simp [reindexPhysical, eL]
-  · rw [tensorPhysicalId_tensorPhysicalId, reindexPhysical_blockOp]; funext ⟨σ, τ⟩
+  · rw [tensorPhysicalId_tensorPhysicalId, blockOp_reindexPhysical]; funext ⟨σ, τ⟩
     simp [reindexPhysical, eR]
   · ext σ i; have hp : ∀ x : Fin (k₂ * k₁), finProdFinEquiv (x.divNat, x.modNat) = x :=
       finProdFinEquiv.apply_symm_apply
@@ -470,7 +457,7 @@ theorem BalancedAncillaEquivalentUnderSymmetry.trans {S : FiniteChainOperatorSym
       (finCongr (show M = db * (pb₁ * pb₂) by rw [hM₁, Nat.mul_assoc])))
       ((tensorPhysicalId V (pb₁ * pb₂)).blockOp (k₁ * k₂)))
     (V' := (tensorPhysicalId W (pc * pb₁)).blockOp (k₁ * k₂))
-    (by rw [tensorPhysicalId_congr_right V (Nat.mul_comm pb₂ pb₁), reindexPhysical_blockOp]
+    (by rw [tensorPhysicalId_congr_right V (Nat.mul_comm pb₂ pb₁), blockOp_reindexPhysical]
         funext ⟨σ, τ⟩; simp [reindexPhysical])
     (by funext ⟨σ, τ⟩; simp [reindexPhysical]) rfl
     (strictlyEquivalentUnderSymmetry_lift_ancilla_block hk₂ hk₁ hpb₂ hpc hpb₁
@@ -496,7 +483,7 @@ private theorem balancedAncilla_tensorPhysicalId_left_iff
       hpb, by rw [← hphys]; ring, strictlyEquivalentUnderSymmetry_eq_congr
         (symmetry_reindex_refl _) ?_ rfl (by ext σ i; simp [eL, blockedAncillaEquiv])
         (hstrict.reindexPhysical eL (Equiv.refl _))⟩
-    rw [tensorPhysicalId_tensorPhysicalId, reindexPhysical_blockOp]; funext ⟨σ, τ⟩
+    rw [tensorPhysicalId_tensorPhysicalId, blockOp_reindexPhysical]; funext ⟨σ, τ⟩
     simp [reindexPhysical, eL]
   · rintro ⟨hU, hV, k, pa, pb, hk, hpa, hpb, hphys, hstrict⟩
     have hphys' : pa * (da * m) = (pb * m) * db := by rw [← mul_assoc, hphys]; ring
@@ -510,7 +497,7 @@ private theorem balancedAncilla_tensorPhysicalId_left_iff
           (Nat.mul_one k).symm hphys rfl hU hV hstrict).reindexPhysical
           ((blockedAncillaEquiv k hphys').trans eR) eR)⟩
     rw [tensorPhysicalId_tensorPhysicalId, tensorPhysicalId_congr_right U (Nat.mul_comm m pa),
-      reindexPhysical_blockOp, reindexPhysical_blockOp]; funext ⟨σ, τ⟩
+      blockOp_reindexPhysical, blockOp_reindexPhysical]; funext ⟨σ, τ⟩
     simp [reindexPhysical, blockedAncillaEquiv, eR]
 
 /-- Attaching any positive identity ancilla yields `U ⊗ I_m ~ U`.
@@ -716,7 +703,7 @@ theorem same_case_of_balancedAncillaEquivalentUnderSymmetry_conjugation
     refine strictlyEquivalentUnderSymmetry_eq_congr (conjugationSymmetry_reindex _) ?_ rfl
       (Equiv.ext fun _ ↦ funext fun _ ↦ rfl)
       (H.reindexPhysical (blockedAncillaEquiv k hphys).symm (Equiv.refl _))
-    dsimp only [𝒰₁']; rw [reindexPhysical_blockOp]; funext ⟨σ, τ⟩
+    dsimp only [𝒰₁']; rw [blockOp_reindexPhysical]; funext ⟨σ, τ⟩
     simp [reindexPhysical, blockedAncillaEquiv]
   obtain ⟨k', hk', ℓ', r', u, v, hu, hv, hu', hv', ⟨T₁⟩, ⟨T₂⟩, hinv⟩ :=
     exists_gate_path_of_strictlyEquivalentUnderSymmetry (fun _ hN ↦ hN)

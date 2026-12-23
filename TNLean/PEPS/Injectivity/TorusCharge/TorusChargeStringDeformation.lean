@@ -54,7 +54,7 @@ def torusSweptStringChargeEdge (v : X) : Edge Γₜ :=
 sorting therefore does not alter its inverse-flux factor.
 Source: SCP10, lines 2569–2581. -/
 theorem torusSweptStringChargeEdge_tail_mem (v : X) (second : Bool) :
-    (torusSweptStringChargeEdge v).1.1 ∈ torusSweptStringVertices v second := by
+    (torusSweptStringChargeEdge v).val.1 ∈ torusSweptStringVertices v second := by
   rcases ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_right (v.1 + 1) (v.2 + 1)) with
     ⟨ht, _⟩ | ⟨ht, _⟩
   · rw [torusSweptStringChargeEdge, ht]

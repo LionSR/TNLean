@@ -115,7 +115,7 @@ theorem quantumChargeMove_eta (g r k : ℕ) (c : Bool × Fin S.M)
     · rw [S.chargeStep_moves_middle_part g r k c σ i hs hi]
       simp only [quantumChargeMove, hs, hi]
       congr 1
-      cases c.1 <;> simp [augmentedMove, Finset.inter_assoc]
+      cases c.1 <;> simp [augmentedMove]
     · have hstep : S.chargeStep g r k c σ = σ := by simp [chargeStep, hs, charge, hi]
       simp only [quantumChargeMove, hs, hi, ↓reduceIte, hstep, Finset.sdiff_self, moveEta]
       exact (augmentedMove_eta_empty n σ c.1 θ).symm

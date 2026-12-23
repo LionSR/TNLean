@@ -87,30 +87,6 @@ theorem hamiltonian_restrict_parentChainInteraction_conj_cyclicActiveBlock
         (LinearMap.toMatrix' (parentInteraction A R)) (by omega : W ≤ N) s
         ⟨q.val, by omega⟩ hq) x).symm
 
-/-- Summing all complete suffix windows of length \(W\) counts every range-\(W\)
-open-chain parent term exactly once. -/
-theorem sum_hamiltonian_restrict_parentChainInteraction_full_window
-    (A : MPTensor α (Fin D)) (W N : ℕ) :
-    ∑ n ∈ Finset.Icc W N, Matrix.toEuclideanLin
-        ((parentChainInteraction A W N).restrict fun i ↦ n - W ≤ i.val ∧ i.val + W ≤
-            n).hamiltonian =
-      Matrix.toEuclideanLin (parentChainInteraction A W N).hamiltonian := by
-  rw [ManyBody.Interaction.hamiltonian, map_sum]
-  refine Finset.sum_bij (fun n hn ↦ (⟨n - W, by
-      have := Finset.mem_Icc.mp hn
-      omega⟩ : Fin (N + 1 - W))) (fun n hn ↦ Finset.mem_univ _) (fun n₁ hn₁ n₂ hn₂ h ↦ ?_)
-    (fun i _ ↦ ⟨i.val + W, ?_, ?_⟩) (fun n hn ↦ ?_)
-  · have hval := congrArg Fin.val h
-    simp only at hval
-    have hn₁ := Finset.mem_Icc.mp hn₁
-    have hn₂ := Finset.mem_Icc.mp hn₂
-    omega
-  · simp only [Finset.mem_Icc]
-    omega
-  · exact Fin.ext (by simp)
-  · have hn := Finset.mem_Icc.mp hn
-    rw [hamiltonian_restrict_parentChainInteraction_eq_term A hn.1 hn.2]
-
 /-! ### The comparison for the Hamiltonians of the interactions
 
 The comparison and the gap transfer for a local matrix `h` and the Hamiltonians of its open-chain

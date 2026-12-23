@@ -46,9 +46,10 @@ Its admissible physical Lieb–Robinson pair has velocity
 contains a term proportional to the gap; it is not expressed as a fixed
 range-dependent multiple of `J`. The conclusion at `ζ` is a valid
 auxiliary estimate. The source's order-`J` choice, with all consequences
-at one common length, is proved in `Hastings/SourceConsequences.lean`.
-See `docs/paper-gaps/hastings07_lemma1_decay_length.tex` for the physical
-rescaling and the reciprocal-length convention of the printed bound.
+at one common length, is proved in
+`TNLean/MPS/AreaLaw/ProjectorFactorization/SourceConsequences.lean`. See
+`docs/paper-gaps/hastings07_lemma1_decay_length.tex` for the physical rescaling and the
+reciprocal-length convention of the printed bound.
 -/
 
 section

@@ -30,10 +30,6 @@ separate in `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 
 open ManyBody (Edge)
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 namespace TNLean.PEPS
 
@@ -80,11 +76,7 @@ def torusSweptPatchCoordinate (v : X) (p : Fin 6 × Fin 5) : X :=
 /-- The actual twenty-vertex witness. Source: SCP10, the four-endpoint
 completion of the fluxon-braiding patch, lines 2340–2415. -/
 def torusSweptPatchWitness (v : X) : Finset X :=
-  Finset.univ.image (fun p : SweptPatchCoordinate => torusSweptPatchCoordinate v p.1)
-
-private theorem cast_eq {n a b : ℕ} (ha : a < n) (hb : b < n) :
-    (a : ZMod n) = (b : ZMod n) ↔ a = b := by
-  rw [ZMod.natCast_eq_natCast_iff', Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb]
+  Finset.univ.image (fun p : SweptPatchCoordinate => torusSweptPatchCoordinate v p.val)
 
 /-- Coordinate labels remain distinct at every translated position.
 Source: SCP10, the finite patch in lines 2368–2395. -/
@@ -98,13 +90,14 @@ theorem torusSweptPatchCoordinate_injective (v : X) :
   have hq : q.1.val < width := by have := Fact.out (p := 6 < width); omega
   have hp' : p.2.val < height := by have := Fact.out (p := 5 < height); omega
   have hq' : q.2.val < height := by have := Fact.out (p := 5 < height); omega
-  exact Prod.ext (Fin.ext ((cast_eq hp hq).mp hx)) (Fin.ext ((cast_eq hp' hq').mp hy))
+  exact Prod.ext (Fin.ext ((small_natCast_eq_iff hp hq).mp hx))
+    (Fin.ext ((small_natCast_eq_iff hp' hq').mp hy))
 
 /-- The actual witness has twenty spins, independent of its position.
 Source: SCP10, the four-endpoint patch completion, lines 2340–2415. -/
 theorem torusSweptPatchWitness_card (v : X) : (torusSweptPatchWitness v).card = 20 := by
   have hi : Function.Injective
-      (fun p : SweptPatchCoordinate => torusSweptPatchCoordinate v p.1) := by
+      (fun p : SweptPatchCoordinate => torusSweptPatchCoordinate v p.val) := by
     intro p q h
     exact Subtype.ext ((torusSweptPatchCoordinate_injective v) h)
   rw [torusSweptPatchWitness, Finset.card_image_of_injective _ hi, Finset.card_univ]
@@ -135,12 +128,12 @@ theorem torusSweptPatchCoordinate_adj_iff (v : X) (p q : Fin 6 × Fin 5) :
     show (q.1.val : ZMod width) + 1 = ((q.1.val + 1 : ℕ) : ZMod width) by simp,
     show (p.2.val : ZMod height) + 1 = ((p.2.val + 1 : ℕ) : ZMod height) by simp,
     show (q.2.val : ZMod height) + 1 = ((q.2.val + 1 : ℕ) : ZMod height) by simp]
-  rw [cast_eq (by have := hy p; omega) (by have := hy q; omega),
-    cast_eq (hx p) (by have := hx q; omega),
-    cast_eq (hx q) (by have := hx p; omega),
-    cast_eq (by have := hx p; omega) (by have := hx q; omega),
-    cast_eq (hy p) (by have := hy q; omega),
-    cast_eq (hy q) (by have := hy p; omega)]
+  rw [small_natCast_eq_iff (by have := hy p; omega) (by have := hy q; omega),
+    small_natCast_eq_iff (hx p) (by have := hx q; omega),
+    small_natCast_eq_iff (hx q) (by have := hx p; omega),
+    small_natCast_eq_iff (by have := hx p; omega) (by have := hx q; omega),
+    small_natCast_eq_iff (hy p) (by have := hy q; omega),
+    small_natCast_eq_iff (hy q) (by have := hy p; omega)]
   simp only [Fin.ext_iff]
 
 private theorem coordinate_mem_witness (v : X) (p : Fin 6 × Fin 5)

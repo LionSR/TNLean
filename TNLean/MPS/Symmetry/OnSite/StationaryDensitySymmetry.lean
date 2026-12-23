@@ -26,10 +26,6 @@ matrix inherits the virtual symmetry by uniqueness. The normalization used
 here places the density matrix in the fixed space of the adjoint transfer map.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 open scoped Matrix
 
 namespace MPSTensor

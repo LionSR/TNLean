@@ -66,11 +66,11 @@ stays bounded. The variants ending in `_mul` state the `O`-bound itself for all 
 
 ## Main declarations
 
-* `norm_pow_sub_pow_le_of_isIdempotentElem` (in `TNLean.Algebra.NormedRingTelescoping`) — the
+* `norm_pow_sub_pow_le_of_isIdempotentElem` (in `QICLean.Analysis.Norm.NormedRingTelescoping`) — the
   telescoping bound of step 3.
 * Steps 1 and 2 are `MPSTensor.exists_norm_transferMap_pow_sub_le` and
   `MPSTensor.exists_norm_polarPos_block_sub_le` in
-  `TNLean.MPS.Preparation.PositivePartRate`.
+  `TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate`.
 * `MPSTensor.exists_norm_trace_prod_range_transferMatrix_sub_one_le` — the telescoping
   estimate for a product of mixed transfer matrices, each near the idempotent `τ_∞`.
 * `MPSTensor.exists_abs_one_sub_norm_mpvOverlap_polarPosTensor_le` and its `O`-form
@@ -82,7 +82,7 @@ stays bounded. The variants ending in `_mul` state the `O`-bound itself for all 
   proof of Lemma 1'(i), as a statement about vectors.
 * Step 5 is `MPSTensor.exists_one_sub_norm_mpvOverlap_polarPosTensor_le_sq` (the overlap to
   second order, for `M ≥ 2`) and `MPSTensor.exists_norm_mpvState_sq_sub_norm_mpvOverlap_sq_le`
-  (the case `M = 1`) in `TNLean.MPS.Preparation.SecondOrderOverlap`.
+  (the case `M = 1`) in `TNLean.MPS.CanonicalForm.FixedPointApproximation.SecondOrderOverlap`.
 * `MPSTensor.exists_approximationError_le` and its `O`-form
   `MPSTensor.exists_approximationError_le_mul` — the approximation error, Lemma 1'(i), at rate
   `2γ/ξ`.

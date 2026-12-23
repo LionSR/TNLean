@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.ParentHamiltonian.QuasiLocalState.MultiblockQuasiLocalSupport
 import TNLean.MPS.ParentHamiltonian.Blocking.BlockedGroundSpaceProjection
-import TNLean.MPS.ParentHamiltonian.Blocking.BlockedQuasiLocalSupport
+import TNLean.MPS.ParentHamiltonian.QuasiLocalState.BlockedQuasiLocalSupport
 
 /-!
 # Supported states from an exact blocked primitive representation

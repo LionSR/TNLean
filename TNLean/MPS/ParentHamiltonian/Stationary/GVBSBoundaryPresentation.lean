@@ -99,12 +99,6 @@ Source: Nachtergaele, arXiv:cond-mat/9410110, Section 3, lines 1441--1442. -/
 def bondStateDensity (φ : Fin k × Fin k → ℂ) : Matrix (Fin k) (Fin k) ℂ :=
   leftBondDensity φ 1
 
-/-- Left boundary contraction preserves positive semidefiniteness. -/
-theorem leftBondDensity_posSemidef (φ : Fin k × Fin k → ℂ)
-    {P : Matrix (Fin k) (Fin k) ℂ} (hP : P.PosSemidef) :
-    (leftBondDensity φ P).PosSemidef :=
-  (hP.conjTranspose_mul_mul_same (bondMatrix φ)).transpose
-
 /-- The bond functional on a Kronecker product is a trace against
 `leftBondDensity`. -/
 theorem bondFunctional_kronecker (φ : Fin k × Fin k → ℂ)

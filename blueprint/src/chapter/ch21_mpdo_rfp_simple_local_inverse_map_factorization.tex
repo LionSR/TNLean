@@ -1,36 +1,26 @@
 \begin{definition}[Injective inverse map for a simple MPO tensor]
     \label{def:mpdo_injective_inverse_layer}
     \lean{MPOTensor.inverseTensor}
-    \lean{MPSTensor.physRealizeLeft}
     \leanok
-    \uses{def:mpo_tensor,def:mpo_to_mps,def:injective,def:phys_realize}
+    \uses{def:mpo_tensor,def:mpo_to_mps,def:injective,def:decomposition_map}
     A simple MPO tensor $K$ is called injective if it is injective as a tensor
     on the pair alphabet of its physical index pairs. For such a tensor, the
-    chosen decomposition map of $K$ furnishes a concrete inverse tensor $K^{-1}$ together
-    with right- and left-physical realization maps that turn virtual bond
-    insertions back into local physical operators.
+    chosen decomposition map of $K$ furnishes a concrete inverse tensor $K^{-1}$.
 \end{definition}
 
-\begin{lemma}[Inverse-map identities for an injective simple MPO tensor]
+\begin{lemma}[Inverse-map identity for an injective simple MPO tensor]
     \label{thm:mpdo_injective_inverse_layer_spec}
     \lean{MPOTensor.inverseTensor_spec}
-    \lean{MPSTensor.physRealizeLeft_spec}
     \leanok
-    \uses{def:mpdo_injective_inverse_layer,lem:physRealize_spec,thm:physRealize_mul}
+    \uses{def:mpdo_injective_inverse_layer}
     For an injective simple MPO tensor, contracting $K^{-1}$ with $K$ recovers
-    the matrix units on the virtual bond space. Likewise, every right virtual
-    insertion admits a physical realization, this realization is multiplicative,
-    and the analogous left-insertion statement also holds.
+    the matrix units on the virtual bond space.
 \end{lemma}
 
 \begin{proof}
     \leanok
     The inverse coefficients express each matrix unit as a linear
-    combination of the physical letters. To realize a virtual insertion
-    on either side, multiply each letter by the insertion on that side and
-    expand the product in matrix units. For successive right insertions,
-    associativity of the virtual products gives the multiplicative
-    realization of Lemma~\ref{thm:physRealize_mul}.
+    combination of the physical letters.
 \end{proof}
 
 For an injective simple tensor, contracting $K^{-1}$ with $K$ through the
@@ -759,33 +749,4 @@ In the middle-site basis selected by $U_B$, the same factorization
     On an off-diagonal sector, the product with $R_{\beta_3,\alpha_1}$
     vanishes, and since $R_{\beta_3,\alpha_1}\ne0$ the sector itself
     vanishes.
-\end{proof}
-
-\begin{theorem}[Existence of the sector tensors]
-    \label{thm:mpdo_exists_sector_factorization}
-    \lean{MPOTensor.exists_physicalSlice_sector_factorization}
-    \leanok
-    \uses{def:mpdo_sector_tensors,def:mpdo_normalized_four_site_tail}
-    Let $\mathcal K$ be injective with nonzero four-site trace, let $\rho$ be a
-    three-site closure of $\mathcal K$ against the normalized fourth-site tail
-    $R_4$, and choose a Hayashi decomposition of $\rho$. Then there exist
-    sector tensors $l_k$ and $r_k$ such that, for all virtual indices
-    $\beta_1,\alpha_3$,
-    \begin{align}
-        U_B\,\kappa_{\beta_1,\alpha_3}\,U_B^\dagger
-         & =\bigoplus_k
-        (l_k)_{\beta_1}\otimes(r_k)_{\alpha_3}.
-        \notag
-    \end{align}
-    The neighboring operators $\eta_{k,h}$ are formed from these tensors
-    in Definition~\ref{def:mpdo_sector_eta}; the remaining steps of
-    \cite[Appendix~C.2, Lemma~C.4]{Cirac2016MPDO_arXiv} prove the
-    all-length identity and primitivity.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    \uses{thm:mpdo_sector_factorization,thm:mpdo_normalized_four_site_tail_entry_ne_zero}
-    A nonzero four-site trace yields outer indices with
-    $(R_4)_{\beta_3,\alpha_1}\ne0$, and the sector factorization applies.
 \end{proof}

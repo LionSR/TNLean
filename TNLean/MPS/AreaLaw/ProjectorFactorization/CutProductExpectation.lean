@@ -94,20 +94,6 @@ theorem trace_cutProductState_mul_of_isSupportedOn_left (c : ℕ)
   rw [h, Matrix.inner_toEuclideanLin_eq_trace 1 Ω, Matrix.mul_one, trace_vecMulVec_self_star,
     hΩ, Complex.ofReal_one, one_pow, mul_one]
 
-/-- **Expectation of a right operator.** For a unit vector `Ω` and an operator `O_R`
-supported on the sites to the right of the cut after `c` sites, the expectation of `O_R` in
-the product of the two marginals of `Ω` equals its expectation `⟨Ω, O_R Ω⟩` in `Ω`. -/
-theorem trace_cutProductState_mul_of_isSupportedOn_right (c : ℕ)
-    {Ω : EuclideanSpace ℂ (Fin L → Fin q)} (hΩ : ‖Ω‖ = 1)
-    {OR : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ}
-    (hR : ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) OR (interval L 0 c)ᶜ) :
-    (cutProductState L q c Ω * OR).trace = ⟪Ω, toEuclideanLin OR Ω⟫_ℂ := by
-  have h := trace_cutProductState_mul_mul c Ω
-      (one_mem (ManyBody.supportedOperators (fun _ : Fin L ↦ Fin q) _)) hR
-  rw [Matrix.one_mul] at h
-  rw [h, Matrix.inner_toEuclideanLin_eq_trace 1 Ω, Matrix.mul_one, trace_vecMulVec_self_star,
-    hΩ, Complex.ofReal_one, one_pow, one_mul]
-
 /-- **The expectation in the product of the marginals.** Let `O_L` and `O_R` be
 orthogonal projections, `O_L` supported on the sites to the left of the cut after `c` sites and
 `O_R` on the remaining sites, with `‖O_B O_L O_R - |Ω⟩⟨Ω|‖ ≤ ε`. Then the expectation `y` of

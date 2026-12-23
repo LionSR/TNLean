@@ -15,8 +15,8 @@ are actually summed into the exterior operators, and the uniform polynomial esti
 is applied to this unchanged Hamiltonian. The numerical constant is universal.
 Zero degree and odd window lengths are included.
 
-**Local fix (count):** The commuting-gap coefficient uses the correction documented at
-https://sirui-lu.com/QICLean/paper-gaps/aklv13_interpolation_and_word_count.pdf.
+**Local fix (count):** The commuting-gap coefficient and the rank proof use the corrected count
+documented at https://sirui-lu.com/QICLean/paper-gaps/aklv13_interpolation_and_word_count.pdf.
 
 Source: AKLV, arXiv:1301.1162v1, Lemma 4.2 (`l:agsp`), lines 586--663.
 This module proves an explicit constant bound with base `q * (ell + 1)`;
@@ -29,9 +29,6 @@ vector, positive global gap and spectral ceiling. Its ground action and squared
 shrinking bound are combined with the spatial rank estimate for that same polynomial
 of that same Hamiltonian. No approximate ground-space projector or rank estimate is
 supplied as an input.
-
-**Local fix (count):** The rank proof uses the corrected commuting-gap count recorded at
-https://sirui-lu.com/QICLean/paper-gaps/aklv13_interpolation_and_word_count.pdf.
 
 Source: AKLV, arXiv:1301.1162v1, Section 4, Lemmas 4.1 and 4.2, lines 530--663.
 The hard-truncation robustness theorem and subsequent entropy arguments are separate.
@@ -213,6 +210,19 @@ theorem exists_aklv_chebyshev_filter {L q a s : ℕ}
     (p.map (algebraMap ℝ ℂ)) hdegreeMap
   rw [← hmap] at hrank
   exact ⟨p, hdegree, hp0, hfix, herror, hrank, horth⟩
+
+/-- Shortening a window of length at least six by two sites at most doubles the number of windows
+that fit, up to one. -/
+theorem shorter_window_div_le {s ell : ℕ} (hs : 6 ≤ s) :
+    ell / (s - 2) ≤ 2 * (ell / s) + 1 := by
+  have hrem : ell < (ell / s + 1) * s :=
+    (Nat.div_lt_iff_lt_mul (by omega : 0 < s)).mp (Nat.lt_succ_self (ell / s))
+  have hs' : s ≤ 2 * (s - 2) := by omega
+  have hmul : (ell / s + 1) * s ≤ (2 * (ell / s) + 2) * (s - 2) := by
+    nlinarith [Nat.mul_le_mul_left (ell / s + 1) hs']
+  have hdiv : ell / (s - 2) < 2 * (ell / s) + 2 :=
+    (Nat.div_lt_iff_lt_mul (by omega : 0 < s - 2)).mpr (hrem.trans_le hmul)
+  omega
 
 end TNLean.MPS.AreaLaw
 

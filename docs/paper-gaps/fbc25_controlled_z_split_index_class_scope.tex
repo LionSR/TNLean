@@ -66,62 +66,17 @@ The family's anomaly class vanishes
 three-cocycle statement does not compare the two states' action
 two-cocycle classes.
 
-That relative comparison is now proved separately. Explicit rational
-matrices give actual action reductions for the two states and common fusion
-reductions for the combined family. With these reductions fixed, an
+That relative comparison is proved below for every split-index tensor. An
 L-symbol is the nonzero complex scalar comparing, on sufficiently long
 words, the boundary contractions for successive action of two group
-elements and for fusing them before acting. For $g=(p,q)$ and $h=(r,s)$
-their L-symbols are
-\begin{align}
-    L_A(g,h) & =(-1)^{ps}4^{qs},\notag \\
-    L_0(g,h) & =1.
-    \label{eq:fbc25_controlled_z_relative_l_values}
-\end{align}
-The ratio in~(\ref{eq:fbc25_controlled_z_relative_l_values}) is cohomologous to the split-index cluster factor
-$\omega(g,h)=(-1)^{qr}$, with one-cochain
-$\phi(p,q)=(-1)^{pq}2^q$. The common fusion gauge cancels in the relative
-factor, and changes of the two action reductions give a two-coboundary.
-Thus for every choice of actual action and common fusion reductions the
-relative L-symbol class equals the split-index class
-\leanid{ControlledZGauging.combinedRelativeLSymbol_H2π_eq_cluster}, which is nonzero
-\leanid{ControlledZGauging.combinedRelativeLSymbol_H2π_ne_zero}.
+elements and for fusing them before acting. The common fusion gauge cancels
+in the ratio of the L-symbols of two states, and changes of the two action
+reductions give a two-coboundary, so the relative class does not depend on
+the reductions.
 
-A further intermediate theorem proves continuity of the actual selected
-L-symbols from continuous state tensors and continuous left action caps.
-For a finite group, their relative class is consequently constant along
-such paths of fixed positive state bond dimensions
-\leanid{MPOTensor.GroupFamily.ActionData.relative_lSymbol_endpoints_H2π_eq}.
-Specialized to the controlled-$Z$ representative, any continuous bond-three
-path of normal invariant tensors with continuous left action caps starting
-at $A$ retains relative class $[\omega]\ne0$ against $\ket{0\cdots0}$
-\leanid{ControlledZGauging.controlledZ_fixedBond_continuousPath_relativeClass_eq_cluster}
-and cannot end at a tensor of vanishing relative class
-\leanid{ControlledZGauging.not_fixedBond_continuousPath_stateTensor_to_trivialRelativeClass}.
-Extending the combined family trivially to a spectator qubit on four-level
-sites \leanid{ControlledZGauging.combinedFamilyWithSpectator}, the states
-$\ket{\psi_N(A)}\otimes\ket{0\cdots0}$ and
-$\ket{0\cdots0}\otimes\ket{\psi_N(A)}$ share bond dimension three, yet no
-continuous bond-three path of normal invariant tensors with continuous left
-action caps connects them
-\leanid{ControlledZGauging.not_fixedBond_continuousPath_stabilized_stateTensor_to_zeroState}.
-The fixed bond dimension and continuous left action caps remain explicit
-premises, not conclusions derived from an independent physical Hamiltonian
-path.
-
-There is also a concrete obstruction to a direct arbitrary-boundary route.
-No fusion reductions of this combined family satisfy exact letterwise
-closed reconstruction, even after any positive physical blocking
-\leanid{ControlledZGauging.combinedFamily_not_isClosed}
-\leanid{ControlledZGauging.combinedFamily_block_not_isClosed}.
-The zero and one diagonal letters of the squared controlled-$Z$ generator
-are distinct idempotents, whereas reconstruction through the identity
-label would make them equal. Positive powers preserve this discrepancy.
-Thus changing the caps or merely blocking this fixed family cannot supply
-that closed-fusion premise.
-
-This obstruction is in fact representation-independent and holds across every
-positive physical blocking length $L>0$ (including unblocked qubits $L=1$).
+There is also an obstruction to a direct arbitrary-boundary route. It does
+not depend on the choice of tensors and holds at every positive physical
+blocking length $L>0$ (including unblocked qubits $L=1$).
 On a ring of $4L$ qubits, the two four-block computational basis words
 $w_1=(1^L,1^L,0^L,0^L)$ and $w_2=(1^L,0^L,1^L,0^L)$ carry identical
 block-letter multisets (two copies of $1^L$ and two of $0^L$), so every
@@ -164,8 +119,6 @@ exact closed fusion remain outside this obstruction.\footnote{Formal
     \leanid{ControlledZGauging.combinedFamily_blockFin_not_isOnSite},
     \leanid{ControlledZGauging.isClosed_fusionDataBlockFin},
     \leanid{ControlledZGauging.bondDim_eq_one_and_isOnSite_of_normal_closed_fusion},
-    \leanid{ControlledZGauging.not_exists_injective_closed_fusion_realizing_combinedFamily},
-    \leanid{ControlledZGauging.not_exists_injective_closed_fusion_realizing_combinedFamily_blockFin},
     \leanid{ControlledZGauging.not_exists_normal_closed_fusion_realizing_combinedFamily},
     \leanid{ControlledZGauging.not_exists_normal_closed_fusion_realizing_combinedFamily_blockFin},
     \leanid{ControlledZGauging.not_exists_isBoundaryClosed_realizing_combinedFamily_blockFin},
@@ -219,14 +172,12 @@ swapping $\ket{0,1,0,0}\leftrightarrow\ket{0,0,1,0}$
 \leanid{ControlledZGauging.exists_nonDiagonal_locallySymmetric_fourSite_gate}.
 
 On the Hamiltonian-path side, path invariance of the relative $L$-symbol
-cohomology class is now formalized beyond continuous ambient tensor families
-along any uniformly gapped MPO-symmetric nearest-neighbour Hamiltonian path
+cohomology class is formalized along any uniformly gapped MPO-symmetric nearest-neighbour Hamiltonian path
 whose unique ground lines ($N\ge 2$) are represented pointwise at every
 parameter $t\in[0,1]$ by a normal matrix product tensor of positive bond
 dimension $0<D_t\le M$ bounded by a single finite integer $M>0$ (with no
 continuous ambient tensor family, no continuous action caps, and no $N=1$
-nonvanishing or ray hypothesis; the earlier continuous-ambient-tensor class
-forgets into this pointwise class). Zero-padding into bond dimension $M$ feeds
+nonvanishing or ray hypothesis). Zero-padding into bond dimension $M$ feeds
 uniform exponential clustering along the gapped path to give a single strictly
 sub-unit spectral bound on the normal unital transfer operators; variational
 closedness of continuous Hermitian ground lines propagates MPO invariance from
@@ -235,13 +186,8 @@ lines along compact subsequences; mixed transfer spectrum comparison builds
 spectral action reductions directly from the simple peripheral eigenspaces
 without assuming one-site injectivity; support compression stabilizes the
 relative $L$-symbol class across sequences where the minimal bond dimension
-drops; and physical blocking preserves the relative cohomology class verbatim.
-Consequently, under the combined $\mathbb{Z}_2\times\mathbb{Z}_2$
-controlled-$Z$ and on-site $Z$-parity symmetry, no MPO-symmetric uniformly
-gapped Hamiltonian path admitting a pointwise normal bounded-bond MPS ground
-path connects the split-index tensor and the trivial product state
-$\ket{0\cdots0}$ in either direction, even after blocking any positive number
-$L>0$ of consecutive physical sites.\footnote{Formal declarations:
+drops; and physical blocking preserves the relative cohomology class
+verbatim.\footnote{Formal declarations:
     \leanid{MPSTensor.GappedMPSGroundLinePath},
     \leanid{TNLean.MPS.HermitianGroundLineLimit.span_eq_of_tendsto_groundSpace},
     \leanid{TNLean.MPS.HermitianGroundLineLimit.eigenvalue_constant_of_continuous_unique_groundLine},
@@ -249,33 +195,21 @@ $L>0$ of consecutive physical sites.\footnote{Formal declarations:
     \leanid{TNLean.MPS.LSymbolSpectralReduction.exists_spectral_actionData},
     \leanid{TNLean.MPS.LSymbolBlocking.relative_lSymbol_blockFin_H2π_eq},
     \leanid{TNLean.MPS.LSymbolSequenceStability.eventually_relative_lSymbol_isMulCoboundary₂_of_tendsto_unital},
-    \leanid{TNLean.MPS.MPOExactGroundPathClass.MPOExactMPSGroundPath},
-    \leanid{TNLean.MPS.MPOExactGroundPathClass.MPOExactMPSGroundPath.toPointwise},
-    \leanid{TNLean.MPS.MPOExactGroundPathClass.MPOExactMPSGroundPath.relative_lSymbol_endpoints_H2π_eq_zero},
     \leanid{TNLean.MPS.MPOPointwiseGroundPathClass.MPOPointwiseNormalMPSGroundPath},
-    \leanid{TNLean.MPS.MPOPointwiseGroundPathClass.MPOPointwiseNormalMPSGroundPath.relative_lSymbol_endpoints_H2π_eq_zero},
-    \leanid{ControlledZGauging.not_exists_mpoExactMPSGroundPath_stateTensor_zeroState},
-    \leanid{ControlledZGauging.not_exists_mpoExactMPSGroundPath_zeroState_stateTensor},
-    \leanid{ControlledZGauging.not_exists_mpoExactMPSGroundPath_blockFin_stateTensor_zeroState},
-    \leanid{ControlledZGauging.not_exists_mpoPointwiseNormalMPSGroundPath_stateTensor_zeroState},
-    \leanid{ControlledZGauging.not_exists_mpoPointwiseNormalMPSGroundPath_zeroState_stateTensor},
     and
-    \leanid{ControlledZGauging.not_exists_mpoPointwiseNormalMPSGroundPath_blockFin_stateTensor_zeroState},
+    \leanid{TNLean.MPS.MPOPointwiseGroundPathClass.MPOPointwiseNormalMPSGroundPath.relative_lSymbol_endpoints_H2π_eq_zero},
     in \doclink{TNLean/MPS/Symmetry/GroundPath/ExactGroundPathGaussianFilter},
     \doclink{TNLean/MPS/Symmetry/GroundPath/HermitianGroundLineLimit},
     \doclink{TNLean/MPS/Symmetry/MPOSymmetry/Anomaly/MixedTransferSpectrum},
     \doclink{TNLean/MPS/Symmetry/MPOSymmetry/Anomaly/LSymbolSpectralReduction},
     \doclink{TNLean/MPS/Symmetry/MPOSymmetry/Anomaly/LSymbolBlocking},
     \doclink{TNLean/MPS/Symmetry/MPOSymmetry/Anomaly/LSymbolSequenceStability},
-    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/Anomaly/MPOExactGroundPathClass},
-    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/Anomaly/MPOPointwiseGroundPathClass},
-    and \doclink{TNLean/MPS/Examples/ControlledZ/ControlledZCombinedPhaseObstruction}.}
+    and \doclink{TNLean/MPS/Symmetry/MPOSymmetry/Anomaly/MPOPointwiseGroundPathClass}.}
 
 The bridge from split-index symmetry to the relative $L$-symbol cohomology
-class of Ref.~\cite[Section~6.3]{Stephen2024SIMPS} is now formalized in full
+class of Ref.~\cite[Section~6.3]{Stephen2024SIMPS} is formalized in full
 generality for arbitrary split-index symmetric tensors and arbitrary normal
-matrix product state realizations, upgrading the single fixed bond-three
-computation above. Given any split-index tensor
+matrix product state realizations. Given any split-index tensor
 $S^{a,b}\in\MN{D_S}$ ($D_S>0$, $a,b\in\{0,1\}$) symmetric under a projective
 representation $\rho$ of $\mathbb{Z}_2\times\mathbb{Z}_2$ with factor system
 $\omega$---meaning
@@ -358,7 +292,7 @@ in either direction whenever $[\omega]\ne 0$).\footnote{Formal declarations:
     \leanid{ControlledZGauging.not_exists_mpoPointwiseNormalMPSGroundPath_blockFin_simps_zeroState_of_H2π_ne_zero},
     in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/Anomaly/LSymbolComputation},
     \doclink{TNLean/MPS/Symmetry/MPOSymmetry/Anomaly/MPOPointwiseGroundPathClass},
-    and \doclink{TNLean/MPS/Examples/ControlledZ/ControlledZSimpsLSymbolBridge}.}
+    and \doclink{TNLean/MPS/Examples/ControlledZ/ControlledZSimpsLSymbol}.}
 
 The matching converse construction and full two-way phase classification within
 the pointwise-normal exact-MPS class are now formalized as well, implementing
@@ -413,7 +347,8 @@ pointwise-normal exact-MPS phase if and only if $[\omega_1]=[\omega_2]$, and in
 particular every normal realization $A$ of a split-index symmetric tensor $S$
 lies in the trivial $\ket{0\cdots0}$ phase if and only if $[\omega]=0$, in the
 controlled-$Z$ representative phase if and only if $[\omega]\ne 0$, and in
-exactly one of the two.\footnote{Formal declarations:
+exactly one of the two. In particular the controlled-$Z$ state is not in the
+phase of the product state.\footnote{Formal declarations:
     \leanid{ControlledZGauging.EdgeMPUData},
     \leanid{ControlledZGauging.edgeMPU},
     \leanid{ControlledZGauging.mpo_edgeMPU_mem_unitaryGroup},
@@ -436,8 +371,9 @@ exactly one of the two.\footnote{Formal declarations:
     \leanid{ControlledZGauging.IsSameCombinedSymmetryPointwiseMPSPhase.H2π_eq},
     \leanid{ControlledZGauging.IsSameCombinedSymmetryPointwiseMPSPhase.of_simps_H2π_eq},
     \leanid{ControlledZGauging.simps_isSameCombinedSymmetryPointwiseMPSPhase_iff},
-    and
     \leanid{ControlledZGauging.simps_binary_phase_classification},
+    and
+    \leanid{ControlledZGauging.not_isSameCombinedSymmetryPointwiseMPSPhase_stateTensor_zeroState},
     in \doclink{TNLean/MPS/Examples/ControlledZ/ControlledZEdgeMPU},
     \doclink{TNLean/MPS/Examples/ControlledZ/ControlledZEdgeHamiltonianConjugation},
     \doclink{TNLean/MPS/Examples/ControlledZ/ControlledZToffoliDisentangling},
@@ -462,10 +398,8 @@ unrestricted non-MPS gapped paths remain open.
 
 \section{Elimination plan}
 
-The exact normal combined family, its explicit reduction data, its
-reduction-independent relative action class, the fixed-bond continuous-cap
-path obstructions (including a common-bond-dimension spectator stabilization),
-the non-onsite and closed-fusion embedding obstructions (independent of the
+The exact normal combined family, its explicit fusion reductions, the
+non-onsite and closed-fusion embedding obstructions (independent of the
 tensor realization) across all positive blocking lengths (ruling out any normal
 closed-fusion realization and any arbitrary-boundary closed injective block sum
 on the qubit chain or any $L$-site blocking),

@@ -4,10 +4,12 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import QICLean.Algebra.Unitary.MatrixIsometryEntries
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
 import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Channel.KrausMap.KrausRepresentation
 import QICLean.Kraus.Transfer
 import TNLean.MPS.Tensor.Defs
+import TNLean.MPS.Tensor.Physical.Blocking
 
 /-!
 # Physical-index mixing of MPS tensors
@@ -115,6 +117,19 @@ theorem isInjective_kraus_isometry
   apply hle
   rw [hB]
   exact Submodule.mem_top
+
+/-- An isometric change of the physical basis preserves normality.
+
+Source: arXiv:2203.12563v3, Section 5; arXiv:1010.3732, Section II.F.2. -/
+theorem isNormal_rotatePhysical_isometry {d₀ d D : ℕ} {A : MPSTensor d₀ D}
+    {E : Matrix (Fin d) (Fin d₀) ℂ} (hE : Eᴴ * E = 1) (hA : Kraus.IsNormal A) :
+    Kraus.IsNormal (rotatePhysical E A) := by
+  obtain ⟨L, hL, hInj⟩ := hA
+  refine ⟨L, hL, ?_⟩
+  rw [Kraus.isNBlkInjective_iff_isInjective_block] at hInj ⊢
+  rw [block_rotatePhysical]
+  exact isInjective_kraus_isometry _ (Matrix.piKronecker fun _ : Fin L ↦ E)
+    (Matrix.piKronecker_const_isometry E hE L) hInj
 
 omit [Fintype β] in
 /-- A linearly mixed family can be injective only if the original family is

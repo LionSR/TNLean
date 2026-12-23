@@ -3,9 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Walk.TorusDualHomotopy
+import TNLean.PEPS.Graph.DualHomotopy.TorusDualHomotopy
 import TNLean.PEPS.Injectivity.TorusSector.TorusGroupGaugeContraction
-import TNLean.PEPS.Graph.Walk.TorusDualRectangle
+import TNLean.PEPS.Graph.DualHomotopy.TorusDualRectangle
 
 /-!
 # Physical equality under genuine flux-string path deformations

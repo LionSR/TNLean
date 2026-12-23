@@ -171,7 +171,7 @@ theorem exists_largeRepainting_segment (hD : IsAngularScale q G a A₀ m₀ 60 D
   set done := repaintedBlocks k i S.1
   have hr : ∀ _ : ℝ × ℝ, 0 < ε₀ * t ∧ ε₀ * t ≤ B₀ * Real.log L :=
     fun _ => ⟨mul_pos hc.ε₀_pos ht, hB⟩
-  have hl : K₀ * t < (2 : ℝ) ^ (R.1.1 : ℕ) := by
+  have hl : K₀ * t < (2 : ℝ) ^ (R.val.1 : ℕ) := by
     simpa [large, largeSquare] using hlarge
   have hρ : ∀ _ : ℝ × ℝ, 0 < holeRadius ε₀ ((2 : ℝ) ^ (S.1 : ℕ)) t ∧
       holeRadius ε₀ ((2 : ℝ) ^ (S.1 : ℕ)) t ≤ B₀ * Real.log L :=

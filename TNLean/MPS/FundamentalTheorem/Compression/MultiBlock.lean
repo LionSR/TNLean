@@ -154,12 +154,12 @@ theorem conjMatrix_eq_gaugeMatrix_mul (A : Matrix (Fin DB) (Fin DB) ℂ) :
 theorem conjMatrix_mul (A A' : Matrix (Fin DB) (Fin DB) ℂ) :
     conjMatrix g (A * A') = conjMatrix g A * conjMatrix g A' := by
   rw [conjMatrix_apply, conjMatrix_apply, conjMatrix_apply, Matrix.toLin'_apply',
-    Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_mul,
-    LinearEquiv.conj_comp, LinearMap.toMatrix'_comp]
+    Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_mul, LinearEquiv.conj_comp,
+      LinearMap.toMatrix'_comp]
 
 @[simp] theorem conjMatrix_one : conjMatrix g 1 = 1 := by
   rw [conjMatrix_apply, Matrix.toLin'_apply', Matrix.mulVecLin_one, LinearEquiv.conj_id,
-      LinearMap.toMatrix'_id]
+    LinearMap.toMatrix'_id]
 
 @[simp] theorem conjMatrix_zero : conjMatrix g (0 : Matrix (Fin DB) (Fin DB) ℂ) = 0 :=
   map_zero (conjMatrixEquiv g)
@@ -760,8 +760,8 @@ theorem MultiBlockCompression.left_mul_evalWord_mul_right_smul {α : Type*} {B :
     {S : Finset ι} {μ : ι → ℂ} {A : ∀ s, MPTensor α (Fin (D s))}
     (P : MultiBlockCompression B S fun s => μ s • A s) (s : {s // s ∈ S})
     (w : List α) :
-    P.left s * Kraus.evalWord B w * P.right s =
-        μ s.val ^ w.length • Kraus.evalWord (A s.val) w := by
+    P.left s * Kraus.evalWord B w * P.right s = μ s.val ^ w.length • Kraus.evalWord (A s.val) w :=
+      by
   rw [P.left_mul_evalWord_mul_right s]
   exact Kraus.evalWord_smul (μ s.val) (A s.val) w
 

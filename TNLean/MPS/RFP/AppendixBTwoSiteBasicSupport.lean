@@ -237,18 +237,18 @@ theorem AppendixBStructuralData.transportedTwoSiteBondProjection_idempotent
       hStruct.transportedTwoSiteBondProjection := by
   apply LinearMap.ext
   intro v
-  simp only [Module.End.mul_apply,
+  simp only [mul_apply_eq_comp,
     AppendixBStructuralData.transportedTwoSiteBondProjection, LinearMap.comp_apply]
   have hleft := LinearMap.congr_fun
     (hStruct.physicalIsometryTensorPowerLeftInverse_comp 2)
     (hStruct.twoSiteVirtualBondProjection
       (hStruct.physicalIsometryTensorPowerLeftInverse 2 v))
-  simp only [LinearMap.comp_apply, Module.End.one_apply] at hleft
+  simp only [LinearMap.comp_apply, one_apply_eq_self] at hleft
   rw [hleft]
   have hV := LinearMap.congr_fun
     (hStruct.twoSiteVirtualBondProjection_idempotent hφ)
     (hStruct.physicalIsometryTensorPowerLeftInverse 2 v)
-  simp only [Module.End.mul_apply] at hV
+  simp only [mul_apply_eq_comp] at hV
   rw [hV]
 
 /-- The two-site basic-vector embedding
@@ -285,7 +285,7 @@ theorem AppendixBStructuralData.transportedTwoSiteBondProjection_range
     have hleft := LinearMap.congr_fun
       (hStruct.physicalIsometryTensorPowerLeftInverse_comp 2)
       (hStruct.twoSiteBondInsertion v)
-    simp only [LinearMap.comp_apply, Module.End.one_apply] at hleft
+    simp only [LinearMap.comp_apply, one_apply_eq_self] at hleft
     rw [hleft]
     rw [hStruct.twoSiteVirtualBondProjection_apply_insertion hφ]
 
@@ -474,31 +474,7 @@ theorem AppendixBStructuralData.twoSiteBasicSupportProjection_apply_embedding
     hStruct.twoSiteBasicSupportProjection (hStruct.twoSiteBasicEmbedding v) =
       hStruct.twoSiteBasicEmbedding v := by
   rw [hStruct.twoSiteBasicSupportProjection_eq_complement]
-  simp [LinearMap.sub_apply, Module.End.one_apply,
+  simp [LinearMap.sub_apply,
     hStruct.parentInteraction_apply_twoSiteBasicEmbedding v]
-
-/-- The range, complement, and pointwise characterization of the two-site
-basic support projector.
-
-Source: arXiv:1606.00608, equations (3.17)--(3.18), lines 564--578, and
-Definition D.2, lines 2205--2218. -/
-theorem AppendixBStructuralData.twoSiteBasicSupportProjection_spec
-    {A : MPSTensor d D} (hStruct : AppendixBStructuralData A) :
-    hStruct.twoSiteBasicSupportProjection * hStruct.twoSiteBasicSupportProjection =
-        hStruct.twoSiteBasicSupportProjection ∧
-      LinearMap.range hStruct.twoSiteBasicSupportProjection =
-        LinearMap.range hStruct.twoSiteBasicEmbedding ∧
-      hStruct.twoSiteBasicSupportProjection =
-        1 - parentInteraction hStruct.coreTensor 2 ∧
-      ∀ v : Fin D × Fin D → ℂ,
-        parentInteraction hStruct.coreTensor 2 (hStruct.twoSiteBasicEmbedding v) = 0 ∧
-        hStruct.twoSiteBasicSupportProjection (hStruct.twoSiteBasicEmbedding v) =
-          hStruct.twoSiteBasicEmbedding v := by
-  exact ⟨hStruct.twoSiteBasicSupportProjection_idempotent,
-    hStruct.twoSiteBasicSupportProjection_range_eq_embedding,
-    hStruct.twoSiteBasicSupportProjection_eq_complement,
-    fun v ↦ ⟨hStruct.parentInteraction_apply_twoSiteBasicEmbedding v,
-      hStruct.twoSiteBasicSupportProjection_apply_embedding v⟩⟩
-
 
 end MPSTensor

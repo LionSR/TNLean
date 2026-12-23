@@ -22,7 +22,7 @@ as an isometric virtual compression of its block-diagonal tensor.
 
 The construction is the blockwise virtual corner from arXiv:1606.00608,
 Section 2.3, equation `II_Aiplusk1`, lines 195--219. Appendix C.2, Case I,
-lines 1374--1450 and 1571--1619 is a downstream application context.
+lines 1374--1450 and 1571--1619 is an application.
 -/
 
 open scoped Matrix

@@ -178,69 +178,6 @@ theorem normalized_chain_truncation_bounds {L q : ℕ}
     positivity) hpos.nonneg).mpr
   simpa only [Algebra.algebraMap_eq_smul_one, Complex.coe_smul] using hbudget
 
-/-- For every degree and every cutoff above the explicit robustness
-threshold, the actual clipped normalized chain has a Chebyshev filter
-fixing its unit ground vector, with invariant orthogonal complement and
-squared shrinking. The ground vector is exponentially close, up to
-phase, to the original one. AKLV, Lemma 4.1 and Theorem 6.1.
-The operator-Schmidt estimate is a separate geometric assertion. -/
-theorem exists_normalized_chain_chebyshev_filter {L q : ℕ}
-    (Φ : ManyBody.BondInteraction L q)
-    (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1)
-    (a b : Fin (L - 1)) (hab : a.val < b.val) (x m y e g t : ℝ)
-    (hX : (leftCutBlock Φ a x).PosSemidef)
-    (hN : (middleCutBlock Φ a b m).PosSemidef)
-    (hY : (rightCutBlock Φ b y).PosSemidef)
-    (Ω : EuclideanSpace ℂ (Fin L → Fin q)) (hΩ : ‖Ω‖ = 1)
-    (he0 : 0 ≤ e) (he6 : e ≤ 6) (hg : 0 < g) (hg1 : g ≤ 1)
-    (ht : 32768 * (e + g) / g ^ 2 ≤ t) (k : ℕ) :
-    let H := Φ.hamiltonian - ((x + m + y : ℝ) : ℂ) • 1
-    let Ht := Matrix.twoSidedEnergyTruncation (leftCutBlock Φ a x)
-      (middleCutBlock Φ a b m + (Φ.term a + Φ.term b)) (rightCutBlock Φ b y) t
-    let u := 2 * t + middleCutBudget a b m
-    Matrix.toEuclideanLin H Ω = (e : ℂ) • Ω →
-    (H - (e : ℂ) • 1 - (g : ℂ) •
-      (1 - Matrix.vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω)))).PosSemidef →
-    ∃ (e' : ℝ) (φ : EuclideanSpace ℂ (Fin L → Fin q)) (p : Polynomial ℝ),
-      ‖φ‖ = 1 ∧ 0 ≤ e' ∧ e' ≤ e ∧
-      Matrix.toEuclideanLin Ht φ = (e' : ℂ) • φ ∧
-      (Ht - (e' : ℂ) • 1 - ((g / 2 : ℝ) : ℂ) •
-        (1 - Matrix.vecMulVec (WithLp.ofLp φ) (star (WithLp.ofLp φ)))).PosSemidef ∧
-      ‖Ht‖ ≤ u ∧ p.natDegree = k ∧ p.eval e' = 1 ∧
-      let K : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := Polynomial.aeval Ht p
-      let δ := (2 * Real.exp (-2 * (k : ℝ) * Real.sqrt ((g / 2) / (u - e')))) ^ 2
-      K.IsHermitian ∧ Matrix.toEuclideanLin K φ = φ ∧
-      (∀ ψ : EuclideanSpace ℂ (Fin L → Fin q), ‖ψ‖ = 1 → ⟪φ, ψ⟫_ℂ = 0 →
-        ⟪φ, Matrix.toEuclideanLin K ψ⟫_ℂ = 0 ∧
-          ‖Matrix.toEuclideanLin K ψ‖ ^ 2 ≤ δ) ∧
-      ∃ θ : ℝ, ‖Ω - Complex.exp (θ * Complex.I) • φ‖ ^ 2 ≤ Real.exp (-t / 16) := by
-  intro H Ht u heig hgap
-  have hcut : 32768 * (e + g) ≤ t * g ^ 2 :=
-    (div_le_iff₀ (sq_pos_of_pos hg)).mp ht
-  have ht0 : 0 < t := by nlinarith only [he0, hg, hcut]
-  have htg : 32768 ≤ t * g := by
-    have h : (32768 : ℝ) * g ≤ (t * g) * g := by linarith
-    exact le_of_mul_le_mul_right h hg
-  have htlarge : 32768 ≤ t := htg.trans (mul_le_of_le_one_right ht0.le hg1)
-  obtain ⟨e', φ, hφ, heig', he'0, he'e, hgap', hphase⟩ :=
-    normalized_chain_robustness Φ h0 h1 a b hab x m y e g t
-      hX hN hY Ω hΩ he0 he6 hg hg1 ht heig hgap
-  obtain ⟨hpos, hupper, hnorm⟩ :=
-    normalized_chain_truncation_bounds Φ h0 h1 a b x m y t hX hN hY ht0.le
-  have hendpoint : e' + g / 2 ≤ u := by
-    have hbudget : 2 ≤ middleCutBudget a b m := by
-      dsimp [middleCutBudget]
-      linarith [Nat.cast_nonneg (α := ℝ)
-        (Finset.univ.filter (fun i : Fin (L - 1) ↦ a.val < i.val ∧ i.val < b.val)).card,
-        abs_nonneg m]
-    dsimp [u]
-    linarith
-  obtain ⟨p, hdegree, hpe, hKHerm, hfix, _herr, hperp⟩ :=
-    exists_chebyshev_ground_filter Ht hpos.isHermitian φ hφ e' (g / 2) u
-      (by positivity) hendpoint heig' hgap' hupper k
-  exact ⟨e', φ, p, hφ, he'0, he'e, heig', hgap', hnorm, hdegree, hpe,
-    hKHerm, hfix, hperp, hphase⟩
-
 /-- In the frustration-free case the original zero-energy ground vector
 is retained exactly by exterior truncation. The gap is at least half
 the original one for the explicit cutoff `32768/g`.
@@ -292,14 +229,10 @@ theorem exists_frustrationFree_chain_chebyshev_filter {L q : ℕ}
       zero_smul, sub_zero] using
       Matrix.posSemidef_sum (Finset.univ.filter fun i : Fin (L - 1) ↦ b.val < i.val)
         (fun i _ ↦ Matrix.nonneg_iff_posSemidef.mp (h0 i))
-  have hcut : 32768 * ((0 : ℝ) + g) / g ^ 2 ≤ t := by
-    convert ht using 1
-    field_simp
-    ring
   have ht0 : 0 ≤ t := (by positivity : 0 < (32768 : ℝ) / g).le.trans ht
   obtain ⟨e', φ, hφ, heig', he'0, he'e, hgap', _hphase⟩ :=
-    normalized_chain_robustness Φ h0 h1 a b hab 0 0 0 0 g t
-      hX hN hY Ω hΩ (le_refl 0) (by norm_num) hg hg1 hcut
+    normalized_chain_robustness_of_inverse_gap_cutoff Φ h0 h1 a b hab 0 0 0 0 g t
+      hX hN hY Ω hΩ (le_refl 0) (by norm_num) hg hg1 ht
       (by
         simp only [zero_add, Complex.ofReal_zero, zero_smul, sub_zero]
         change Matrix.toEuclideanLin H Ω = 0
@@ -493,66 +426,15 @@ theorem normalized_chain_real_polynomial_rank {L q w : ℕ}
 
 /-- The physical Chebyshev approximate ground-state projector of a
 normalized truncated chain, for every positive degree and every cutoff
-above the explicit robustness threshold. The gap, norm, unit ground
-vector, invariant complement, squared shrinking and single-cut rank are
-all derived. AKLV, arXiv:1301.1162v1, Sections 4 and 6.1.
+`t ≥ 32768/g`. The gap, norm, unit ground vector, invariant complement,
+squared shrinking and single-cut rank are all derived. The source has the
+cutoff of order `(e/g+1)/g`; retaining the positive high-energy diagonal in the
+robustness comparison improves it. AKLV, arXiv:1301.1162v1, Sections 4 and 6.1.
 
 The stated rank is the explicit single-window consequence of the proved
 two-window polynomial estimate. No favorable parameter schedule or
 positivity of the unsquared filter is asserted. -/
 theorem exists_normalized_chain_chebyshev_agsp {L q w : ℕ}
-    (Φ : ManyBody.BondInteraction L q)
-    (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1)
-    (a b : Fin (L - 1)) (hab : a.val < b.val) (hw : 1 ≤ w)
-    (hwindow : b.val + 1 = a.val + 2 * w) (x m y e g t : ℝ)
-    (hX : (leftCutBlock Φ a x).PosSemidef)
-    (hN : (middleCutBlock Φ a b m).PosSemidef)
-    (hY : (rightCutBlock Φ b y).PosSemidef)
-    (Ω : EuclideanSpace ℂ (Fin L → Fin q)) (hΩ : ‖Ω‖ = 1)
-    (he0 : 0 ≤ e) (he6 : e ≤ 6) (hg : 0 < g) (hg1 : g ≤ 1)
-    (ht : 32768 * (e + g) / g ^ 2 ≤ t) (k : ℕ) (hk : 1 ≤ k) :
-    let H := Φ.hamiltonian - ((x + m + y : ℝ) : ℂ) • 1
-    let Ht := Matrix.twoSidedEnergyTruncation (leftCutBlock Φ a x)
-      (middleCutBlock Φ a b m + (Φ.term a + Φ.term b)) (rightCutBlock Φ b y) t
-    let u := 2 * t + middleCutBudget a b m
-    let A := interval L 0 (a.val + w + 1)
-    let D := (q * k) ^ (17 * (w + k / (2 * w)))
-    Matrix.toEuclideanLin H Ω = (e : ℂ) • Ω →
-    (H - (e : ℂ) • 1 - (g : ℂ) •
-      (1 - Matrix.vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω)))).PosSemidef →
-    ∃ (e' : ℝ) (φ : EuclideanSpace ℂ (Fin L → Fin q)) (p : Polynomial ℝ),
-      ‖φ‖ = 1 ∧ 0 ≤ e' ∧ e' ≤ e ∧
-      Matrix.toEuclideanLin Ht φ = (e' : ℂ) • φ ∧
-      (Ht - (e' : ℂ) • 1 - ((g / 2 : ℝ) : ℂ) •
-        (1 - Matrix.vecMulVec (WithLp.ofLp φ) (star (WithLp.ofLp φ)))).PosSemidef ∧
-      ‖Ht‖ ≤ u ∧ p.natDegree = k ∧ p.eval e' = 1 ∧
-      let K : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := Polynomial.aeval Ht p
-      let δ := (2 * Real.exp (-2 * (k : ℝ) * Real.sqrt ((g / 2) / (u - e')))) ^ 2
-      K.IsHermitian ∧ Matrix.toEuclideanLin K φ = φ ∧
-      (∀ ψ : EuclideanSpace ℂ (Fin L → Fin q), ‖ψ‖ = 1 → ⟪φ, ψ⟫_ℂ = 0 →
-        ⟪φ, Matrix.toEuclideanLin K ψ⟫_ℂ = 0 ∧
-          ‖Matrix.toEuclideanLin K ψ‖ ^ 2 ≤ δ) ∧
-      Matrix.operatorSchmidtRank (ManyBody.cutOperator (X := fun _ ↦ Fin q) A K) ≤ D ∧
-      ∃ θ : ℝ, ‖Ω - Complex.exp (θ * Complex.I) • φ‖ ^ 2 ≤ Real.exp (-t / 16) := by
-  intro H Ht u A D heig hgap
-  obtain ⟨σ₀, _⟩ := Function.ne_iff.mp
-    ((WithLp.ofLp_eq_zero (x := Ω)).not.mpr (norm_ne_zero_iff.mp (by simp [hΩ])))
-  let τ : Fin q := σ₀ ⟨0, by omega⟩
-  obtain ⟨e', φ, p, hφ, he'0, he'e, heig', hgap', hnorm, hdegree, hpe,
-      hKHerm, hfix, hperp, hphase⟩ :=
-    exists_normalized_chain_chebyshev_filter Φ h0 h1 a b hab x m y e g t
-      hX hN hY Ω hΩ he0 he6 hg hg1 ht k heig hgap
-  exact ⟨e', φ, p, hφ, he'0, he'e, heig', hgap', hnorm, hdegree, hpe,
-    hKHerm, hfix, hperp,
-    normalized_chain_real_polynomial_rank Φ a b hab hw hwindow x m y t τ k hk p hdegree.le,
-    hphase⟩
-
-/-- The same physical Chebyshev projector exists already at cutoff `32768/g`.
-The refined robustness comparison retains the positive high-energy diagonal;
-all spectral and single-cut rank conclusions refer to the unchanged actual
-clipping and polynomial. Refinement of AKLV, arXiv:1301.1162v1,
-Theorem 6.1 and Section 4. The original normalized energy may be positive. -/
-theorem exists_normalized_chain_chebyshev_agsp_of_inverse_gap_cutoff {L q w : ℕ}
     (Φ : ManyBody.BondInteraction L q)
     (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1)
     (a b : Fin (L - 1)) (hab : a.val < b.val) (hw : 1 ≤ w)

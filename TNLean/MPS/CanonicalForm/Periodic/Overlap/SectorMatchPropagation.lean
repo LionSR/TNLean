@@ -359,12 +359,6 @@ lemma sectorGaugePhaseEquiv_succ_of_cyclicTransport
     (hB_blocks_lc :
       ∀ k, ∑ i : (Fin m → α),
         (blocksB k i)ᴴ * blocksB k i = 1)
-    (hA_mpv :
-      SameMPV (Kraus.block A m)
-        (toTensorFromBlocks (μ := fun _ => 1) blocksA))
-    (hB_mpv :
-      SameMPV (Kraus.block B m)
-        (toTensorFromBlocks (μ := fun _ => 1) blocksB))
     (hA_cyclic : IsCyclicSectorDecomp A blocksA)
     (hB_cyclic : IsCyclicSectorDecomp B blocksB)
     {u : Fin m} {v : Fin m}
@@ -401,17 +395,13 @@ lemma sectorGaugePhaseEquiv_succ_of_cyclicTransport
   have : NeZero (dimB (v + 1)) := ⟨hNondegB_succ⟩
   -- Primitivity + irreducibility of each sector (Lemma bdcf, via periodicity).
   obtain ⟨hPrimA_u, hIrrA_u⟩ :=
-    primitive_and_irreducible_sectorBlocks_of_cyclicDecomp A hA blocksA hA_blocks_lc hA_mpv
-      hA_cyclic u hNondeg
+    primitive_and_irreducible_sectorBlocks_of_cyclicDecomp A hA blocksA hA_cyclic u
   obtain ⟨hPrimB_v, hIrrB_v⟩ :=
-    primitive_and_irreducible_sectorBlocks_of_cyclicDecomp B hB blocksB hB_blocks_lc hB_mpv
-      hB_cyclic v hNondegB_v
+    primitive_and_irreducible_sectorBlocks_of_cyclicDecomp B hB blocksB hB_cyclic v
   obtain ⟨_hPrimA_su, hIrrA_su⟩ :=
-    primitive_and_irreducible_sectorBlocks_of_cyclicDecomp A hA blocksA hA_blocks_lc hA_mpv
-      hA_cyclic (u + 1) hNondegA_succ
+    primitive_and_irreducible_sectorBlocks_of_cyclicDecomp A hA blocksA hA_cyclic (u + 1)
   obtain ⟨_hPrimB_sv, hIrrB_sv⟩ :=
-    primitive_and_irreducible_sectorBlocks_of_cyclicDecomp B hB blocksB hB_blocks_lc hB_mpv
-      hB_cyclic (v + 1) hNondegB_succ
+    primitive_and_irreducible_sectorBlocks_of_cyclicDecomp B hB blocksB hB_cyclic (v + 1)
   -- Step A: cross overlap norm at `(u, v)` tends to `1`.
   have hNorm_uv : Tendsto (fun N => ‖mpvOverlap (blocksA u) (blocksB v) N‖)
       atTop (nhds (1 : ℝ)) :=
@@ -486,12 +476,6 @@ private lemma sectorMatch_succ_of_cyclicSectorDecomp
     (hB_blocks_lc :
       ∀ k, ∑ i : (Fin m → α),
         (blocksB k i)ᴴ * blocksB k i = 1)
-    (hA_mpv :
-      SameMPV (Kraus.block A m)
-        (toTensorFromBlocks (μ := fun _ => 1) blocksA))
-    (hB_mpv :
-      SameMPV (Kraus.block B m)
-        (toTensorFromBlocks (μ := fun _ => 1) blocksB))
     (hA_cyclic : IsCyclicSectorDecomp A blocksA)
     (hB_cyclic : IsCyclicSectorDecomp B blocksB)
     {u : Fin m} {v : Fin m}
@@ -511,7 +495,7 @@ private lemma sectorMatch_succ_of_cyclicSectorDecomp
         (blocksB (v + 1)) := by
   obtain ⟨hdim', hMatch'⟩ :=
     sectorGaugePhaseEquiv_succ_of_cyclicTransport A B hA hB
-      blocksA blocksB hA_blocks_lc hB_blocks_lc hA_mpv hB_mpv
+      blocksA blocksB hA_blocks_lc hB_blocks_lc
       hA_cyclic hB_cyclic hdim hNondeg hMatch
   exact ⟨hdim',
     sectorDim_ne_zero_succ_of_cyclicSectorDecomp A blocksA hA_cyclic hNondeg,
@@ -575,12 +559,6 @@ lemma sectorMatch_propagation
     (hB_blocks_lc :
       ∀ k, ∑ i : (Fin m → α),
         (blocksB k i)ᴴ * blocksB k i = 1)
-    (hA_mpv :
-      SameMPV (Kraus.block A m)
-        (toTensorFromBlocks (μ := fun _ => 1) blocksA))
-    (hB_mpv :
-      SameMPV (Kraus.block B m)
-        (toTensorFromBlocks (μ := fun _ => 1) blocksB))
     (hA_cyclic : IsCyclicSectorDecomp A blocksA)
     (hB_cyclic : IsCyclicSectorDecomp B blocksB)
     {u₀ : Fin m} {v₀ : Fin m}
@@ -623,7 +601,7 @@ lemma sectorMatch_propagation
       obtain ⟨hdimj, hnzj, hgj⟩ := hj
       obtain ⟨hdim', hnz', hg'⟩ :=
         sectorMatch_succ_of_cyclicSectorDecomp A B hA hB blocksA blocksB
-          hA_blocks_lc hB_blocks_lc hA_mpv hB_mpv hA_cyclic hB_cyclic hdimj hnzj hgj
+          hA_blocks_lc hB_blocks_lc hA_cyclic hB_cyclic hdimj hnzj hgj
       have eA : (u₀ + j) + 1 = u₀ + (j + 1) := by abel
       have eB : (v₀ + j) + 1 = v₀ + (j + 1) := by abel
       exact ⟨eA ▸ eB ▸ hdim', eA ▸ hnz',
@@ -689,12 +667,6 @@ theorem periodicOverlap_gaugeEquiv_of_sector_match
     (hB_blocks_lc :
       ∀ k, ∑ i : (Fin m → α),
         (blocksB k i)ᴴ * blocksB k i = 1)
-    (hA_mpv :
-      SameMPV (Kraus.block A m)
-        (toTensorFromBlocks (μ := fun _ => 1) blocksA))
-    (hB_mpv :
-      SameMPV (Kraus.block B m)
-        (toTensorFromBlocks (μ := fun _ => 1) blocksB))
     {PA PB : Fin m → MatrixAlg D}
     {φA : (k : Fin m) →
       Matrix (Fin (dimA k)) (Fin (dimA k)) ℂ ≃ₗ[ℂ] cornerSubmodule (PA k)}
@@ -734,16 +706,16 @@ theorem periodicOverlap_gaugeEquiv_of_sector_match
     ⟨PB, φB, hB_cyclic⟩
   -- Stage 1: propagate the single match to every offset `l` around the cycle.
   have hprop := sectorMatch_propagation A B hA hB blocksA blocksB
-    hA_blocks_lc hB_blocks_lc hA_mpv hB_mpv hA_cyclic_exists hB_cyclic_exists
+    hA_blocks_lc hB_blocks_lc hA_cyclic_exists hB_cyclic_exists
     hdim₀ (hNondegA u₀) hMatch
   -- Stage 2: each sector of `A` is a normal tensor.
   have hNormal : ∀ u, Kraus.IsNormal (blocksA u) := fun u =>
-    sectorBlocked_isNormal_of_isPeriodic A hA blocksA hA_blocks_lc hA_mpv
+    sectorBlocked_isNormal_of_isPeriodic A hA blocksA hA_blocks_lc
       hA_cyclic_exists u (hNondegA u)
   -- Stage 3: contract the (reindexed) per-sector matches into a unitary global gauge.
   obtain ⟨ξ, Uglob, hξ, hUUstar, hUstarU, hconj⟩ :=
     sectorTensor_proportional_of_blockedMatch A B hA_lc hB_lc blocksA blocksB
-      hA_blocks_lc hB_blocks_lc hA_mpv hB_mpv hA_cyclic hB_cyclic hA_letter
+      hA_blocks_lc hB_blocks_lc hA_cyclic hB_cyclic hA_letter
       hB_letter (v₀ - u₀) (by
         -- Reindex `hprop` from `(u₀ + l, v₀ + l)` to
         -- `(u, u + (v₀ - u₀))` by taking `l = u - u₀`.

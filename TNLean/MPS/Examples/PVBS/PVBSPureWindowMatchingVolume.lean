@@ -78,8 +78,8 @@ theorem pvbsPureWindowHamiltonian_apply_pvbsEdge (q : ℂ) {R : ℕ} (hR : 0 < R
     (cyclicTranslateState_pvbsEdge_mem_span q hR hq (-i))
   apply (toEuclideanLin_pvbsPureWindowInteraction_apply_eq_zero_iff q R _).mpr
   refine ⟨c, fun σ ↦ ?_⟩
-  change pvbsEdge q R (cyclicCfg (Fin.pos i) R i σ τ) = c * pvbsEdge q R σ
-  rw [cyclicCfg_full_eq_cyclicTranslateCfg_neg (Fin.pos i)]
+  change pvbsEdge q R (replaceWindow R i τ σ) = c * pvbsEdge q R σ
+  rw [replaceWindow_full_eq_cyclicTranslateCfg_neg (Fin.pos i)]
   exact (congrFun hc σ).symm
 
 /-- At its matching periodic volume, the actual pure-window Hamiltonian has
@@ -104,13 +104,13 @@ theorem ker_pvbsPureWindowHamiltonian_matching_volume (q : ℂ) {R : ℕ} (hR : 
     apply Submodule.mem_span_singleton.mpr
     refine ⟨c, ?_⟩
     ext σ
-    have hcfg : cyclicCfg (Fin.pos i) R i σ (0 : Cfg 2 R) = σ := by
-      rw [cyclicCfg_full_eq_cyclicTranslateCfg_neg (Fin.pos i)]
+    have hcfg : replaceWindow R i (0 : Cfg 2 R) σ = σ := by
+      rw [replaceWindow_full_eq_cyclicTranslateCfg_neg (Fin.pos i)]
       ext k
       simp only [cyclicTranslateCfg, i]
       rw [neg_zero, add_zero]
     have h := hc σ
-    change ψ (cyclicCfg (Fin.pos i) R i σ 0) = c * pvbsEdge q R σ at h
+    change ψ (replaceWindow R i 0 σ) = c * pvbsEdge q R σ at h
     change c * pvbsEdge q R σ = ψ σ
     rw [hcfg] at h
     exact h.symm

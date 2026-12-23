@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.PEPS.ParentHamiltonian.Torus.TorusRegularRegionSupport
-import TNLean.PEPS.Injectivity.GInjective.TorusIncidentGInjectivity
+import TNLean.PEPS.Injectivity.TorusSector.TorusIncidentGInjectivity
 
 /-!
 # Local support rigidity for native regular G-injective tensors

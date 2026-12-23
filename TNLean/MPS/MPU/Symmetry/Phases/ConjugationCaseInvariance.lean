@@ -197,12 +197,12 @@ private theorem gauge_conjugation_relations {u : Matrix (Fin ℓ × Fin r) (α �
   have hstar' : ∀ {n : ℕ} (c : Matrix (Fin n) (Fin n) ℂ), (c.map (starRingEnd ℂ))ᴴ = cᵀ :=
     fun c ↦ by ext i j; simp
   refine ⟨?_, ?_⟩
-  · rw [Matrix.map_mul, map_star_kronecker, hu, Matrix.mul_kronecker_mul,
+  · rw [Matrix.map_mul, Matrix.map_star_kronecker, hu, Matrix.mul_kronecker_mul,
       Matrix.mul_kronecker_mul]
     simp only [Matrix.mul_assoc]
     rw [← Matrix.mul_assoc (aᴴ ⊗ₖ bᴴ), ← Matrix.mul_kronecker_mul, haa, hbb,
       Matrix.one_kronecker_one, Matrix.one_mul]
-  · rw [Matrix.map_mul, hv, map_star_kronecker, hstar, hstar, Matrix.conjTranspose_mul,
+  · rw [Matrix.map_mul, hv, Matrix.map_star_kronecker, hstar, hstar, Matrix.conjTranspose_mul,
       Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, hstar',
       Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
       hstar', Matrix.mul_assoc, Matrix.mul_assoc]

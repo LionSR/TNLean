@@ -25,8 +25,9 @@ This file records the linearity of the corner extension in its insert and that k
 reduction.  The corner extension `extendInsert hRS` and its bare companion `bareExtendInsert
 hRS` contract the insert against a fixed blue-coupling coefficient, so each is *additive* in
 the insert (on top of the homogeneity `extendInsert_const_smul` of
-`TNLean/PEPS/TorusWindowChain4.lean`); subtracting the two extensions of equal-extension
-inserts reduces the cancellation to the kernel of the corner extension.
+`TNLean/PEPS/FundamentalTheorem/Torus/Window/CornerExtensionTransitivity.lean`); subtracting the two
+extensions of equal-extension inserts reduces the cancellation to the kernel of the corner
+extension.
 
 The fiber-gluing engine the cancellation needs — that the corner extension's kernel is
 trivial when the added block `R \ S` is blocked-tensor injective, the *shared-corner
@@ -34,7 +35,7 @@ cancellation* proper — is the genuinely new content of this file.  Its `Q`-wei
 (the blue coupling, read on the `Q`-leg, lies in the range of the `Q` block) is combined with
 the `S ⊔ Q` assembly bridge (an insert on `R` reads its `S`- and `Q`-legs independently) and
 the host-boundary-edge embedding `regionBoundaryLabel_host_eq_hostLabelFrom` of
-`TNLean/PEPS/RegionBlock/UnionInjectivityGeneral2.lean` (a global configuration's host residual
+`TNLean/PEPS/Injectivity/Region/DisjointUnion.lean` (a global configuration's host residual
 is determined by its `Q` and `univ \ R` residuals).  The result is the kernel triviality
 `extendInsert_kernel_trivial_of_addedInjective` and the cancellation
 `extendInsert_cancel_addedInjective`, needing only injectivity of `Q = R \ S`.
@@ -170,7 +171,7 @@ The blue coupling `threeBlockBlueCoeff g bdry σblue bc'`, read as a function of
 physical leg `σblue`, lies in the range of the blocked-region tensor map of the blue block:
 it is a `regionBlockedWeight g.blue`-combination.  This is the *blue mirror* of the
 complement-coupling collapse `blueRedCrossingBondProd_smul_threeBlockComplCoeff_eq` of
-`TNLean/PEPS/RegionBlock/UnionInjectivityGeneral2.lean`, obtained by reading that lemma at
+`TNLean/PEPS/Injectivity/Region/DisjointUnion.lean`, obtained by reading that lemma at
 the geometry with the blue and complement blocks interchanged: the swapped geometry's
 *complement* coupling is the original geometry's *blue* coupling, and the swapped lemma reads
 it as a `regionBlockedWeight g.blue`-combination scaled by the red/blue crossing bond product.
@@ -215,10 +216,10 @@ theorem ThreeBlockGeometry.regionBoundaryLabel_blue_eq_of_host_eq_of_complement_
     regionBoundaryLabel (G := G) A g.blue q =
       regionBoundaryLabel (G := G) A g.blue q' := by
   funext f
-  have hblue : ManyBody.IsRegionIncidentEdge (G := G) g.blue f.1 :=
-    ManyBody.isRegionBoundaryEdge_touches g.blue f.2
-  have hother : ManyBody.IsRegionIncidentEdge (G := G) g.red f.1 ∨
-      ManyBody.IsRegionIncidentEdge (G := G) g.complement f.1 := by
+  have hblue : ManyBody.IsRegionIncidentEdge (G := G) g.blue f.val :=
+    ManyBody.isRegionBoundaryEdge_touches g.blue f.property
+  have hother : ManyBody.IsRegionIncidentEdge (G := G) g.red f.val ∨
+      ManyBody.IsRegionIncidentEdge (G := G) g.complement f.val := by
     have hmem : ∀ w : V, w ∉ g.blue → w ∈ g.red ∨ w ∈ g.complement := by
       intro w hnblue
       have hw : w ∈ g.red ∪ g.blue ∪ g.complement := by
@@ -229,26 +230,26 @@ theorem ThreeBlockGeometry.regionBoundaryLabel_blue_eq_of_host_eq_of_complement_
         · exact Or.inl hr
         · exact absurd hb hnblue
       · exact Or.inr hc
-    rcases f.2 with ⟨hb1, hb2⟩ | ⟨hb1, hb2⟩
-    · rcases hmem f.1.1.2 hb2 with hr | hc
+    rcases f.property with ⟨hb1, hb2⟩ | ⟨hb1, hb2⟩
+    · rcases hmem f.val.val.2 hb2 with hr | hc
       · exact Or.inl (Or.inr hr)
       · exact Or.inr (Or.inr hc)
-    · rcases hmem f.1.1.1 hb1 with hr | hc
+    · rcases hmem f.val.val.1 hb1 with hr | hc
       · exact Or.inl (Or.inl hr)
       · exact Or.inr (Or.inl hc)
   simp only [regionBoundaryLabel_apply]
   rcases hother with hred | hcomplInc
-  · have hredBoundary : ManyBody.IsRegionBoundaryEdge (G := G) g.red f.1 :=
+  · have hredBoundary : ManyBody.IsRegionBoundaryEdge (G := G) g.red f.val :=
       ManyBody.isRegionBoundaryEdge_of_disjoint_incident (G := G) g.blue g.red
         g.red_disjoint_blue.symm hblue hred
-    have hhostBoundary : ManyBody.IsRegionBoundaryEdge (G := G) (Finset.univ \ g.red) f.1 :=
-      (isRegionBoundaryEdge_compl_iff (G := G) g.red f.1).mpr hredBoundary
-    have h := congrFun hhost ⟨f.1, hhostBoundary⟩
+    have hhostBoundary : ManyBody.IsRegionBoundaryEdge (G := G) (Finset.univ \ g.red) f.val :=
+      (isRegionBoundaryEdge_compl_iff (G := G) g.red f.val).mpr hredBoundary
+    have h := congrFun hhost ⟨f.val, hhostBoundary⟩
     simpa only [regionBoundaryLabel_apply] using h
-  · have hcomplBoundary : ManyBody.IsRegionBoundaryEdge (G := G) g.complement f.1 :=
+  · have hcomplBoundary : ManyBody.IsRegionBoundaryEdge (G := G) g.complement f.val :=
       ManyBody.isRegionBoundaryEdge_of_disjoint_incident (G := G) g.blue g.complement
         g.blue_disjoint_complement hblue hcomplInc
-    have h := congrFun hcompl ⟨f.1, hcomplBoundary⟩
+    have h := congrFun hcompl ⟨f.val, hcomplBoundary⟩
     simpa only [regionBoundaryLabel_apply] using h
 
 open scoped Classical in
@@ -323,36 +324,6 @@ theorem ThreeBlockGeometry.crossingBondProd_smul_threeBlockBlueCoeff_eq_regionBl
   · intro hmem
     exact absurd (Finset.mem_univ _) hmem
 
-/-- With nonzero red/complement crossing-bond product, a realized blue coupling is the inverse
-crossing multiple of the corresponding genuine blue blocked-region weight.
-
-Source: arXiv:1804.04964, the single-bond comparison at lines 2213--2252 and 2415--2444 of
-`Papers/1804.04964/paper_normal.tex`. -/
-theorem ThreeBlockGeometry.threeBlockBlueCoeff_eq_inv_smul_regionBlockedWeight
-    (g : ThreeBlockGeometry V)
-    (bdry : RegionBoundaryConfig (G := G) A (Finset.univ \ g.red))
-    (bc' : RegionBoundaryConfig (G := G) A g.complement)
-    (σblue : RegionPhysicalConfig (V := V) (d := d) g.blue)
-    (q₀ : VirtualConfig A)
-    (hq0host : regionBoundaryLabel (G := G) A (Finset.univ \ g.red) q₀ = bdry)
-    (hq0compl : regionBoundaryLabel (G := G) A g.complement q₀ = bc')
-    (hcross : (g.swapBlueComplement.blueRedCrossingBondProd A : ℂ) ≠ 0) :
-    g.threeBlockBlueCoeff bdry σblue bc' =
-      (g.swapBlueComplement.blueRedCrossingBondProd A : ℂ)⁻¹ •
-        regionBlockedWeight (G := G) A g.blue
-          (regionBoundaryLabel (G := G) A g.blue q₀) σblue := by
-  calc
-    g.threeBlockBlueCoeff bdry σblue bc' =
-        (g.swapBlueComplement.blueRedCrossingBondProd A : ℂ)⁻¹ •
-          ((g.swapBlueComplement.blueRedCrossingBondProd A : ℂ) •
-            g.threeBlockBlueCoeff bdry σblue bc') :=
-      (inv_smul_smul₀ hcross _).symm
-    _ = (g.swapBlueComplement.blueRedCrossingBondProd A : ℂ)⁻¹ •
-        regionBlockedWeight (G := G) A g.blue
-          (regionBoundaryLabel (G := G) A g.blue q₀) σblue := by
-      rw [g.crossingBondProd_smul_threeBlockBlueCoeff_eq_regionBlockedWeight
-        bdry bc' σblue q₀ hq0host hq0compl]
-
 open scoped Classical in
 /-- The blue coupling vanishes when its prescribed host and complement boundary labels are
 incompatible, meaning that no global virtual configuration realizes both labels.
@@ -393,7 +364,8 @@ def assembleSubRegionσ {R S : Finset V}
     (σR : RegionPhysicalConfig (V := V) (d := d) R)
     (σQ : RegionPhysicalConfig (V := V) (d := d) (S \ R)) :
     RegionPhysicalConfig (V := V) (d := d) S :=
-  fun w => if hr : w.1 ∈ R then σR ⟨w.1, hr⟩ else σQ ⟨w.1, Finset.mem_sdiff.mpr ⟨w.2, hr⟩⟩
+  fun w => if hr : w.val ∈ R then σR ⟨w.val, hr⟩ else σQ ⟨w.val, Finset.mem_sdiff.mpr
+    ⟨w.property, hr⟩⟩
 
 omit [Fintype V] [DecidableRel G.Adj] in
 /-- Restricting the assembled configuration to the sub-region `R` recovers the `R`-leg. -/
@@ -402,21 +374,7 @@ omit [Fintype V] [DecidableRel G.Adj] in
     (σQ : RegionPhysicalConfig (V := V) (d := d) (S \ R)) :
     restrictSubRegionσ (V := V) (d := d) hRS (assembleSubRegionσ (V := V) σR σQ) = σR := by
   funext w
-  rw [restrictSubRegionσ, assembleSubRegionσ, dite_eq_left w.2]
-
-omit [Fintype V] [DecidableRel G.Adj] in
-/-- Restricting the assembled configuration to the added block `S \ R` recovers the
-added-block leg.  Stated for an arbitrary `S \ R ⊆ S` subset witness so it matches the witness
-the corner extension carries. -/
-@[simp] theorem restrictSubRegionσ_sdiff_assembleSubRegionσ {R S : Finset V}
-    (hQS : S \ R ⊆ S)
-    (σR : RegionPhysicalConfig (V := V) (d := d) R)
-    (σQ : RegionPhysicalConfig (V := V) (d := d) (S \ R)) :
-    restrictSubRegionσ (V := V) (d := d) hQS
-        (assembleSubRegionσ (V := V) σR σQ) = σQ := by
-  funext w
-  have hnotR : w.1 ∉ R := (Finset.mem_sdiff.mp w.2).2
-  rw [restrictSubRegionσ, assembleSubRegionσ, dite_eq_right hnotR]
+  rw [restrictSubRegionσ, assembleSubRegionσ, dite_eq_left w.property]
 
 /-! ### The kernel triviality of the corner extension from injectivity of the added block
 
@@ -486,7 +444,7 @@ theorem blueCoeff_combination_eq_zero_of_extendInsert_zero {R S : Finset V} (hRS
       restrictSubRegionσ (V := V) (d := d) hQS
         (assembleSubRegionσ (V := V) σR σblue) = σblue := by
     intro hQS; funext w
-    have hnotR : w.1 ∉ R := (Finset.mem_sdiff.mp w.2).2
+    have hnotR : w.val ∉ R := (Finset.mem_sdiff.mp w.property).2
     rw [restrictSubRegionσ, assembleSubRegionσ, dite_eq_right hnotR]
   rw [hlegR]
   congr 2

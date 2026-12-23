@@ -16,7 +16,7 @@ import QICLean.Kraus.BlockingTransfer
 # The literal CPSV canonical form of `R`
 
 This file proves `MPTensor.IsCanonicalForm R` for the rescaling-stable
-length-dependent example `R` of `TNLean.MPS.MPDO.RescalingStableLengthDependentRFP`
+length-dependent example `R` of `TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFP`
 (arXiv:1606.00608, Section 2.3, lines 214--245 and eq. `II_CF1`).
 
 The tensor `R` on the pair alphabet has bond dimension `4` and `16` letters
@@ -313,7 +313,8 @@ lemma retainedBlock_isTransferIdempotent :
   rw [MPSTensor.IsTransferIdempotent, IsIdempotentElem]
   apply LinearMap.ext
   intro X
-  rw [mul_apply_eq_comp, retainedBlock_transferMap, retainedBlock_transferMap, map_smul,
+  rw [mul_apply_eq_comp]
+  rw [retainedBlock_transferMap, retainedBlock_transferMap, map_smul,
     transferMap_R_idem, smul_smul, smul_smul]
   congr 1
   have hw : (weight : ℂ) ≠ 0 := by exact_mod_cast weight_ne

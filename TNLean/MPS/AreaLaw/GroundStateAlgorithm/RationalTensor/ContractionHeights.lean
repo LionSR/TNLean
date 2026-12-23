@@ -137,7 +137,7 @@ theorem RationalLeftOpenMPSRepresentationOfHeight.coordinate_height_common_denom
 /-- The coordinate bound used by rational viable families follows from clearing
 the selected tensor entries, independently of the number of virtual paths. -/
 theorem RationalLeftOpenMPSRepresentationOfHeight.coordinate_height_le
-    {L q k H b : ℕ} (_hH : 0 < H) {v : LeftBlockVector L q k}
+    {L q k H b : ℕ} {v : LeftBlockVector L q k}
     (R : RationalLeftOpenMPSRepresentationOfHeight H b v) (hk : k ≤ L)
     (x : (ManyBody.RegionConfig (fun _ ↦ Fin q) (interval L 0 k))) :
     HasRationalComplexCoordinatesOfHeight

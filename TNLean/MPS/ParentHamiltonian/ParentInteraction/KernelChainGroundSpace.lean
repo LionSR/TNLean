@@ -39,11 +39,11 @@ theorem ker_hamiltonian_parentRingInteraction_le_chainGroundSpace
       chainGroundSpace A L N := by
   have : NeZero N := ⟨by omega⟩
   intro ψ hψ
-  rw [chainGroundSpace, dite_eq_left ⟨hN, hLN⟩]
+  rw [chainGroundSpace, ite_eq_left hLN]
   simp only [Submodule.mem_iInf, Submodule.mem_comap]
   intro i τ
   have hH : (parentRingInteraction A L N).hamiltonian.mulVec ψ = 0 := by
-    rwa [LinearMap.mem_ker, Matrix.toLin'_apply] at hψ
+    rwa [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hψ
   have hlocal :
       Matrix.toEuclideanLin ((parentRingInteraction A L N).term i) (WithLp.toLp 2 ψ) = 0 := by
     rw [Matrix.toLpLin_apply, WithLp.ofLp_toLp,
@@ -66,7 +66,7 @@ theorem chainGroundSpace_le_ker_hamiltonian_parentRingInteraction
       LinearMap.ker (Matrix.toLin' (parentRingInteraction A L N).hamiltonian) := by
   have : NeZero N := ⟨by omega⟩
   intro ψ hψ
-  rw [LinearMap.mem_ker, Matrix.toLin'_apply]
+  rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   exact (ManyBody.Interaction.mem_zeroSpace_iff_hamiltonian_mulVec_eq_zero
     fun i ↦ posSemidef_parentRingInteraction_term A L i).mp
     (toLp_mem_zeroSpace_parentRingInteraction_of_mem_chainGroundSpace A hN hLN hψ)
@@ -127,7 +127,7 @@ theorem parentHamiltonian_unique_gs {A : MPTensor α (Fin D)} [NeZero D]
   have hNlarge : L₀ + 1 ≤ N := by omega
   refine ⟨?_, mpvState_ne_zero_of_isNBlkInjective hInj hL₀ hNlarge⟩
   rw [groundSpace_hamiltonian_parentRingInteraction_eq_map_chainGroundSpace A (by omega) hLN,
-    chainGroundSpace_eq_mpvSubmodule_normal hNormal hInj hL₀ (by omega) hL hLN hNlarge,
+    chainGroundSpace_eq_mpvSubmodule_normal hInj hL₀ (by omega) hL hLN hNlarge,
     mpvSubmodule, Submodule.map_span, Set.image_singleton]
   rfl
 
@@ -154,21 +154,5 @@ theorem parentHamiltonian_unique_gs_injective {A : MPTensor α (Fin D)} [NeZero 
         ℂ ∙ mpvState A N ∧
       mpvState A N ≠ 0 :=
   parentHamiltonian_unique_gs hA hL₀ (by omega) hN
-
-/-- Unique ground state for normal tensors at range \(L₀+1\) on every ring
-with \(L₀+1\le N\): the periodic MPS vector is nonzero and spans the ground space at energy
-\(0\) of the parent Hamiltonian on the ring. This is arXiv:2011.12127, Section IV.C, lines
-2086--2094.
-
-The normality hypothesis is redundant because positive-length block injectivity already
-implies normality; it is retained in this specialization. -/
-theorem parentHamiltonian_unique_gs_normal {A : MPTensor α (Fin D)} [NeZero D]
-    {L₀ : ℕ} (_hA : Kraus.IsNormal A) (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀)
-    {N : ℕ} (hN : L₀ + 1 ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
-    ManyBody.groundSpace (parentRingInteraction A (L₀ + 1) N).hamiltonian 0 =
-        ℂ ∙ mpvState A N ∧
-      mpvState A N ≠ 0 :=
-  parentHamiltonian_unique_gs hInj hL₀ (by omega) hN
 
 end MPSTensor

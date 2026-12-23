@@ -122,7 +122,7 @@ theorem fixedAmbient_martingaleDifference_conj_rightSpectatorConfigLinearIsometr
           (rightSpectatorConfigLinearIsometryEquiv
             (K + l + 1) r).symm.toLinearEquiv.toLinearMap) =
       (ContinuousLinearMap.rightFiberwiseMap (S := (Fin r → α))
-        (openChainMartingaleDifferenceES A K l hInj hl hK)).toLinearMap := by
+        (openChainMartingaleDifferenceES A K l)).toLinearMap := by
   have hleft :=
     openPrefixGroundProjectionES_conj_rightSpectatorConfigLinearIsometryEquiv
       (r := r) hInj hl (show l + 1 ≤ K + l by omega)
@@ -157,14 +157,14 @@ theorem openIntervalGroundProjectionES_comp_martingaleDifference_conj_rightSpect
             (K + (l + 1)) r).symm.toLinearEquiv.toLinearMap) =
       (ContinuousLinearMap.rightFiberwiseMap (S := (Fin r → α))
         (openChainTailGroundProjectionES A K (l + 1) ∘L
-          openChainMartingaleDifferenceES A K l hInj hl hK)).toLinearMap := by
+          openChainMartingaleDifferenceES A K l)).toLinearMap := by
   let U := rightSpectatorConfigLinearIsometryEquiv (α := α) (K + (l + 1)) r
   let Q := openIntervalGroundProjectionES A (l + 1) l
     ((K + (l + 1)) + r) (K + l)
   let E := (fixedAmbientNestedGroundProjectionsES A (l + 1)
     ((K + (l + 1)) + r)).martingaleDifference (K + l)
   let q := openChainTailGroundProjectionES A K (l + 1)
-  let e := openChainMartingaleDifferenceES A K l hInj hl hK
+  let e := openChainMartingaleDifferenceES A K l
   have hQ :=
     openIntervalGroundProjectionES_conj_rightSpectatorConfigLinearIsometryEquiv
       A (K := K) (l := l) (r := r)
@@ -197,7 +197,7 @@ theorem norm_openIntervalGroundProjectionES_comp_martingaleDifference_le_openCha
           ((fixedAmbientNestedGroundProjectionsES A (l + 1)
             ((K + (l + 1)) + r)).martingaleDifference (K + l)))‖ ≤
       ‖openChainTailGroundProjectionES A K (l + 1) ∘L
-        openChainMartingaleDifferenceES A K l hInj hl hK‖ := by
+        openChainMartingaleDifferenceES A K l‖ := by
   let U := rightSpectatorConfigLinearIsometryEquiv (α := α) (K + (l + 1)) r
   let T := LinearMap.toContinuousLinearMap
     ((openIntervalGroundProjectionES A (l + 1) l
@@ -205,7 +205,7 @@ theorem norm_openIntervalGroundProjectionES_comp_martingaleDifference_le_openCha
       ((fixedAmbientNestedGroundProjectionsES A (l + 1)
         ((K + (l + 1)) + r)).martingaleDifference (K + l)))
   let t := openChainTailGroundProjectionES A K (l + 1) ∘L
-    openChainMartingaleDifferenceES A K l hInj hl hK
+    openChainMartingaleDifferenceES A K l
   have hconj :=
     openIntervalGroundProjectionES_comp_martingaleDifference_conj_rightSpectator
       (r := r) hInj hl hK
@@ -230,9 +230,9 @@ products at the early indices vanish. -/
 theorem fixedAmbient_martingaleDifference_norm_le_of_openChain
     [NeZero D] {A : MPTensor α (Fin D)} {l : ℕ} (hl : 1 < l)
     (hInj : Kraus.IsNBlkInjective A l) {ε : ℝ} (hε : 0 ≤ ε)
-    (hOpen : ∀ (K : ℕ) (hK : 0 < K),
+    (hOpen : ∀ K : ℕ, 0 < K →
       ‖openChainTailGroundProjectionES A K (l + 1) ∘L
-        openChainMartingaleDifferenceES A K l hInj hl.le hK‖ ≤ ε)
+        openChainMartingaleDifferenceES A K l‖ ≤ ε)
     (N n : ℕ) (hnN : n < N) :
     ‖LinearMap.toContinuousLinearMap
       ((openIntervalGroundProjectionES A (l + 1) l N n).comp

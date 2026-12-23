@@ -126,8 +126,7 @@ theorem exists_hasClassWeights (A : MPSTensor d DA) (B : MPSTensor d DB) :
     ∃ (g : ℕ) (dim : Fin g → ℕ) (R : ∀ j, MPSTensor d (dim j)) (per : Fin g → ℕ)
       (a b : Fin g → Multiset ℂ),
       (∀ j, IsPeriodic (per j) (R j)) ∧
-      (∀ i j, i ≠ j → ∀ hdim : dim i = dim j,
-        ¬ UnitGaugePhaseEquiv (cast (congr_arg (MPSTensor d) hdim) (R i)) (R j)) ∧
+      (∀ i j, i ≠ j → ¬ HetRepeatedBlocks (R i) (R j)) ∧
       HasClassWeights R A a ∧ HasClassWeights R B b := by
   classical
   obtain ⟨r, dimA, blocksA, hIrrA, hletA, -, hsameA, -⟩ :=
@@ -162,8 +161,7 @@ variable {g : ℕ} {dim : Fin g → ℕ} {R : ∀ j, MPSTensor d (dim j)} {per :
 private theorem forall_sum_mul_mpv_eq_iff_classWeights {s t : Multiset ℂ}
     (hs : (0 : ℂ) ∉ s) (ht : (0 : ℂ) ∉ t)
     (hR : ∀ j, IsPeriodic (per j) (R j))
-    (hnr : ∀ i j, i ≠ j → ∀ hdim : dim i = dim j,
-      ¬ UnitGaugePhaseEquiv (cast (congr_arg (MPSTensor d) hdim) (R i)) (R j))
+    (hnr : ∀ i j, i ≠ j → ¬ HetRepeatedBlocks (R i) (R j))
     (ha : HasClassWeights R A a) (hb : HasClassWeights R B b) :
     (∀ N, 0 < N → ∀ σ : Fin N → Fin d,
         (s.map (· ^ N)).sum * mpv A σ = (t.map (· ^ N)).sum * mpv B σ) ↔
@@ -171,7 +169,8 @@ private theorem forall_sum_mul_mpv_eq_iff_classWeights {s t : Multiset ℂ}
         (weightProduct t (b j)).map (· ^ per j) := by
   constructor
   · intro h j
-    obtain ⟨N₁, hN₁⟩ := periodicBasis_nonzero_subfamily_eventuallyLinearlyIndependent R per hR hnr
+    obtain ⟨N₁, hN₁⟩ := exists_forall_coeff_eq_zero_of_isSpectrallyPeriodic R
+      (fun j => (hR j).isSpectrallyPeriodic) hnr
     refine Multiset.eq_of_notMem_zero_of_forall_sum_map_pow_eq
       (notMem_zero_map_pow (notMem_zero_weightProduct hs (ha.1 j)) _)
       (notMem_zero_map_pow (notMem_zero_weightProduct ht (hb.1 j)) _)
@@ -189,8 +188,7 @@ private theorem forall_sum_mul_mpv_eq_iff_classWeights {s t : Multiset ℂ}
       rw [ha.2 _ hNpos σ, hb.2 _ hNpos σ, Finset.mul_sum, Finset.mul_sum, ← sub_eq_zero,
         ← Finset.sum_sub_distrib] at h1
       exact (Finset.sum_congr rfl fun i _ => by ring).trans h1
-    exact sub_eq_zero.1 (coeff_eq_zero_of_forall_sum_mul_mpv_eq_zero R per hR (hN₁ _ hNge) _ hc j
-      (dvd_mul_right _ _))
+    exact sub_eq_zero.1 (hN₁ _ hNge _ hc j (dvd_mul_right _ _))
   · intro h N hN σ
     rw [ha.2 N hN σ, hb.2 N hN σ, Finset.mul_sum, Finset.mul_sum]
     refine Finset.sum_congr rfl fun j _ => ?_
@@ -207,8 +205,7 @@ private theorem forall_sum_mul_mpv_eq_iff_classWeights {s t : Multiset ℂ}
 theorem forall_trace_pow_mul_mpv_eq_iff_classWeights {m n : ℕ}
     {V : Matrix (Fin m) (Fin m) ℂ} {U : Matrix (Fin n) (Fin n) ℂ}
     (hR : ∀ j, IsPeriodic (per j) (R j))
-    (hnr : ∀ i j, i ≠ j → ∀ hdim : dim i = dim j,
-      ¬ UnitGaugePhaseEquiv (cast (congr_arg (MPSTensor d) hdim) (R i)) (R j))
+    (hnr : ∀ i j, i ≠ j → ¬ HetRepeatedBlocks (R i) (R j))
     (ha : HasClassWeights R A a) (hb : HasClassWeights R B b) :
     (∀ N, 0 < N → ∀ σ : Fin N → Fin d,
         Matrix.trace (V ^ N) * mpv A σ = Matrix.trace (U ^ N) * mpv B σ) ↔
@@ -224,8 +221,7 @@ theorem forall_trace_pow_mul_mpv_eq_iff_classWeights {m n : ℕ}
 `a_j^{m_j} = (λ b_j)^{m_j}` for every `j`. -/
 theorem eventually_mpv_eq_pow_mul_iff_classWeights {lam : ℂ} (hlam : lam ≠ 0)
     (hR : ∀ j, IsPeriodic (per j) (R j))
-    (hnr : ∀ i j, i ≠ j → ∀ hdim : dim i = dim j,
-      ¬ UnitGaugePhaseEquiv (cast (congr_arg (MPSTensor d) hdim) (R i)) (R j))
+    (hnr : ∀ i j, i ≠ j → ¬ HetRepeatedBlocks (R i) (R j))
     (ha : HasClassWeights R A a) (hb : HasClassWeights R B b) :
     (∀ᶠ N in atTop, ∀ σ : Fin N → Fin d, mpv A σ = lam ^ N * mpv B σ) ↔
       ∀ j, (a j).map (· ^ per j) = (b j).map (fun β => (lam * β) ^ per j) := by
@@ -247,8 +243,7 @@ theorem eventually_mpv_eq_pow_mul_iff_classWeights {lam : ℂ} (hlam : lam ≠ 0
 large lengths says `a_i^L b_j^L = a_j^L b_i^L` for all `i`, `j`, with `L = lcm(m_i, m_j)`. -/
 theorem eventually_statesDependentAt_iff_classWeights
     (hR : ∀ j, IsPeriodic (per j) (R j))
-    (hnr : ∀ i j, i ≠ j → ∀ hdim : dim i = dim j,
-      ¬ UnitGaugePhaseEquiv (cast (congr_arg (MPSTensor d) hdim) (R i)) (R j))
+    (hnr : ∀ i j, i ≠ j → ¬ HetRepeatedBlocks (R i) (R j))
     (ha : HasClassWeights R A a) (hb : HasClassWeights R B b) :
     (∀ᶠ N in atTop, StatesDependentAt A B N) ↔
       ∀ i j, weightProduct ((a i).map (· ^ Nat.lcm (per i) (per j)))
@@ -260,7 +255,8 @@ theorem eventually_statesDependentAt_iff_classWeights
     have hL : 0 < Nat.lcm (per i) (per j) :=
       Nat.lcm_pos (hR i).period_pos (hR j).period_pos
     obtain ⟨N₀, hN₀⟩ := eventually_atTop.mp h
-    obtain ⟨N₁, hN₁⟩ := periodicBasis_nonzero_subfamily_eventuallyLinearlyIndependent R per hR hnr
+    obtain ⟨N₁, hN₁⟩ := exists_forall_coeff_eq_zero_of_isSpectrallyPeriodic R
+      (fun j => (hR j).isSpectrallyPeriodic) hnr
     refine Multiset.eq_of_notMem_zero_of_forall_sum_map_pow_eq
       (notMem_zero_weightProduct (notMem_zero_map_pow (ha.1 i) _) (notMem_zero_map_pow (hb.1 j) _))
       (notMem_zero_weightProduct (notMem_zero_map_pow (ha.1 j) _) (notMem_zero_map_pow (hb.1 i) _))
@@ -280,8 +276,8 @@ theorem eventually_statesDependentAt_iff_classWeights
       rw [ha.2 N hNpos σ, hb.2 N hNpos σ, Finset.mul_sum, Finset.mul_sum, ← sub_eq_zero,
         ← Finset.sum_sub_distrib] at h1
       exact (Finset.sum_congr rfl fun r _ => by ring).trans h1
-    have hci := coeff_eq_zero_of_forall_sum_mul_mpv_eq_zero R per hR (hN₁ N (by omega)) _ hc i hdi
-    have hcj := coeff_eq_zero_of_forall_sum_mul_mpv_eq_zero R per hR (hN₁ N (by omega)) _ hc j hdj
+    have hci := hN₁ N (by omega) _ hc i hdi
+    have hcj := hN₁ N (by omega) _ hc j hdj
     rcases hαβ with hα | hβ
     · apply mul_left_cancel₀ hα
       linear_combination ((b j).map (· ^ N)).sum * hci - ((b i).map (· ^ N)).sum * hcj
@@ -442,8 +438,7 @@ states are dependent at all large lengths, there is one `λ ≠ 0` with `V_N(A) 
 every `N ≥ 1`. -/
 theorem exists_pow_of_card_classWeights_eq_one
     (hR : ∀ j, IsPeriodic (per j) (R j))
-    (hnr : ∀ i j, i ≠ j → ∀ hdim : dim i = dim j,
-      ¬ UnitGaugePhaseEquiv (cast (congr_arg (MPSTensor d) hdim) (R i)) (R j))
+    (hnr : ∀ i j, i ≠ j → ¬ HetRepeatedBlocks (R i) (R j))
     (ha : HasClassWeights R A a) (hb : HasClassWeights R B b)
     (ha1 : ∀ j, Multiset.card (a j) = 1) (hb1 : ∀ j, Multiset.card (b j) = 1)
     (h : ∀ᶠ N in atTop, StatesDependentAt A B N) :

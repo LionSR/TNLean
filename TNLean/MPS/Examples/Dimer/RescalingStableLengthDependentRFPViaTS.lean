@@ -9,12 +9,12 @@ import TNLean.MPS.Operator.DensityOperator.RFPViaTS
 /-!
 # The renormalization fixed-point maps for the rescaling-stable example
 
-This file continues `TNLean.MPS.MPDO.RescalingStableLengthDependentRFP`,
+This file continues `TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFP`,
 constructing the two trace-preserving completely positive maps of
 Definition 4.1 (`MPOTensor.IsRFPViaTS`) for the explicit MPO tensor `R` of
 that file, and concludes that `R` satisfies `IsRFPViaTS`.
 
-`IsRFPViaTS M` (`TNLean/MPS/MPDO/RFPViaTS.lean`) does not presuppose the
+`IsRFPViaTS M` (`TNLean/MPS/Operator/DensityOperator/RFPViaTS.lean`) does not presuppose the
 source's canonical-form hypothesis: it is the bare existence of
 trace-preserving completely positive maps `S`, `T` on the physical indices
 with `S[physClose2 M X] = physClose1 M X` and `T[physClose1 M X] = physClose2
@@ -129,14 +129,6 @@ def eigVecs : Fin 2 → Fin 2 → ℂ
 def eigVals : Fin 2 → ℝ
   | 0 => 1
   | 1 => lambda
-
-@[deprecated "Split the `Fin 2` index and use `wMat_mulVec_ones` or `wMat_mulVec_alt`."
-  (since := "2026-08-15")]
-lemma wMat_mulVec_eigVecs (s : Fin 2) :
-    wMat.mulVec (eigVecs s) = (eigVals s : ℂ) • eigVecs s := by
-  fin_cases s
-  · exact wMat_mulVec_ones
-  · exact wMat_mulVec_alt
 
 lemma eigVecs_sq_sum (s : Fin 2) : (eigVecs s 0) ^ 2 + (eigVecs s 1) ^ 2 = 2 := by
   fin_cases s <;> norm_num [eigVecs]

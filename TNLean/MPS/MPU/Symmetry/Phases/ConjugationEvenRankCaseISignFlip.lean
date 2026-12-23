@@ -108,7 +108,7 @@ theorem mpo_twoSiteSandwich [Fintype α] [DecidableEq α] [Nonempty α] {ℓ r :
   let re : (Fin 2 → α) ≃ Fin ℓ × Fin r := (finTwoArrowEquiv α).trans e.symm
   let eN : (Fin N → Fin ℓ × Fin r) ≃ (Fin N → α × α) := Equiv.arrowCongr (Equiv.refl (Fin N)) e
   have hpu : (Matrix.reindex (Equiv.refl _) e (1 : Matrix (Fin ℓ × Fin r) _ ℂ)).IsUnitaryBetween :=
-    ((Matrix.isUnitaryBetween_iff_mem_unitaryGroup _).mpr (one_mem _)).reindex _ (Equiv.refl _) e
+    Matrix.isUnitaryBetween_one.reindex _ (Equiv.refl _) e
   have hU0 : twoSiteUnshiftedLayer (N := N) (Matrix.reindex (Equiv.refl _) e 1) =
       Matrix.reindex (Equiv.refl _) eN (1 : Matrix (Fin N → Fin ℓ × Fin r) _ ℂ) := by
     ext x y; simp [twoSiteUnshiftedLayer, Matrix.reindex_apply, Matrix.one_apply, eN,
@@ -425,7 +425,7 @@ theorem exists_caseISignFlipPath [NeZero ℓ] [NeZero r] (hr : Even r) :
     obtain ⟨k, rfl⟩ := hr; simp only [Fintype.card_fin]; rw [show k + k = 2 * k by omega, pow_mul]
     rcases Int.units_eq_one_or (Equiv.Perm.sign π) with h | h <;> simp [h]
   obtain ⟨γM, hγM⟩ := Matrix.IsUnitaryBetween.joinedIn_real_of_det_eq (Equiv.refl _)
-    ((Matrix.isUnitaryBetween_iff_mem_unitaryGroup _).mpr (one_mem _)) hMu
+    Matrix.isUnitaryBetween_one hMu
     (Matrix.map_one _ (map_zero _) (map_one _)) hMr (by simpa using hMdet.symm)
   let X : unitInterval → MPTensor ((Fin ℓ × Fin r) × (Fin ℓ × Fin r)) (Fin (ℓ * ℓ)) := fun t ↦
     mulTensor (braRightMul caseISignFlipT (γM t)) (braRightMul caseISignFlipT (γM t)ᴴ)

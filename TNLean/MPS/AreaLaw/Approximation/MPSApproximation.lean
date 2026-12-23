@@ -236,7 +236,7 @@ theorem one_lt_tailPrefactorRoot : 1 < tailPrefactorRoot := by
 /-- Sequential truncation and normalization from uniform prefix entropy bounds and the
 two-sided surprisal tail at the chosen width. Source: the one-dimensional note,
 Section 7, proof of Theorem B, with abstract entropy and concentration constants. -/
-private theorem exists_isOpenMPS_norm_sub_le_of_prefix_bounds
+theorem exists_isOpenMPS_norm_sub_le_of_prefix_bounds
     {q : ℕ} {C s : ℝ} (hC : 0 ≤ C) (hs : 0 < s)
     {L : ℕ} (hL : 1 ≤ L)
     {Ω : EuclideanSpace ℂ (Fin L → Fin q)} (hΩ : ‖Ω‖ = 1)

@@ -64,6 +64,6 @@ nonrectangular regions, entropies and normalized spectra are not covered.
   both transports leave the anomaly three-cochain unchanged; arXiv:2502.20257, display preceding
   `eq:3-cocycle`.
 * `MPOTensor.GroupFamily.IsNormalRepresentation.anomalyClass` and
-  `MPOTensor.GroupFamily.FusionData.isTrivialGaugeClass_omega_iff` (anomaly class): the anomaly
+  `MPOTensor.GroupFamily.FusionData.isMulCoboundary₃_omega_iff` (anomaly class): the anomaly
   class of the boundary family is nonzero; arXiv:2502.20257, `eq:3-cocycle`.
 -/

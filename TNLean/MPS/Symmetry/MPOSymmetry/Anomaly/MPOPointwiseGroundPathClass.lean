@@ -13,9 +13,7 @@ import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 /-!
 # Relative `L`-symbol path invariance along pointwise normal MPO-symmetric ground paths
 
-This file removes the continuous ambient tensor realization and the length-one
-nonvanishing/ray hypotheses from `MPOExactMPSGroundPath`: along any uniformly
-gapped MPO-symmetric nearest-neighbour interaction path
+Along any uniformly gapped MPO-symmetric nearest-neighbour interaction path
 `P : MPOSymmetricGappedInteractionPath F h₀ h₁` whose unique least-energy
 eigenspace at every parameter `γ ∈ [0, 1]` and every ring length `N ≥ 2` is
 spanned by a pointwise normal MPS tensor of bounded positive bond dimension
@@ -23,7 +21,7 @@ spanned by a pointwise normal MPS tensor of bounded positive bond dimension
 relative action `L`-symbol cohomology class in `H²(G, ℂˣ)` of the normal
 endpoint tensors vanishes.
 
-Compared to `MPOExactGroundPathClass.lean`:
+The proof has three ingredients:
 1. Zero-padding the pointwise normal representatives into the bond bound gives
    a `GappedMPSGroundLinePath`, so Hastings–Koma exponential clustering yields a
    uniform spectral bound `r < 1` on the nonunit transfer spectrum of every
@@ -49,10 +47,6 @@ the interior MPS hypothesis altogether remains open; see
 * Garre-Rubio–Lootens–Molnár, arXiv:2203.12563, Section 4, lines 1361–1390.
 * Fechisin–Bultinck–Cirac, arXiv:2502.20257, Section `sec:CZ`, line 3970.
 -/
-
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
 
 noncomputable section
 
@@ -85,7 +79,7 @@ structure MPOPointwiseNormalMPSGroundPath {ι : Type*} {d : ℕ} {χ : ι → �
 
 /-! ### Private spectral and gauge lemmas -/
 
-private theorem normal_unital_simple_fixed {d D : ℕ} [NeZero D]
+theorem normal_unital_simple_fixed {d D : ℕ} [NeZero D]
     {A : MPSTensor d D} (hA : Kraus.IsNormal A) (hAU : Kraus.IsUnital A) :
     Module.finrank ℂ (Module.End.eigenspace (Kraus.mapLM A) 1) = 1 ∧
       (Kraus.mapLM A).charpoly.rootMultiplicity 1 = 1 := by

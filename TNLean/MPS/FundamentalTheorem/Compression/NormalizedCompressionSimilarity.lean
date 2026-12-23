@@ -46,7 +46,7 @@ theorem sum_right_mul_left_eq_one_of_leftCanonical
     calc
       B i * E = ∑ s : {s // s ∈ S}, (B i * P.right s) * P.left s := by
         simp only [E, Matrix.mul_sum, Matrix.mul_assoc]
-      _ = ∑ s : {s // s ∈ S}, P.right s * C s.1 i * P.left s := by
+      _ = ∑ s : {s // s ∈ S}, P.right s * C s.val i * P.left s := by
         simp only [P.mul_right_eq_right_mul hP]
       _ = B i := (P.eq_sum_right_mul_mul_left hP i).symm
   have hBZ (i : Fin d) : B i * (1 - E) = 0 := by
@@ -66,13 +66,13 @@ theorem sum_right_mul_left_eq_one_of_leftCanonical
 /-- The matched left compression maps, assembled on the direct-sum coordinates
 of P5, Theorem 7.7(iv). -/
 noncomputable def assembledLeft :
-    Matrix (Σ s : {s // s ∈ S}, Fin (D s.1)) (Fin DB) ℂ :=
+    Matrix (Σ s : {s // s ∈ S}, Fin (D s.val)) (Fin DB) ℂ :=
   fun x j => P.left x.1 x.2 j
 
 /-- The matched right compression maps, assembled on the direct-sum coordinates
 of P5, Theorem 7.7(iv). -/
 noncomputable def assembledRight :
-    Matrix (Fin DB) (Σ s : {s // s ∈ S}, Fin (D s.1)) ℂ :=
+    Matrix (Fin DB) (Σ s : {s // s ∈ S}, Fin (D s.val)) ℂ :=
   fun j x => P.right x.1 j x.2
 
 /-- The assembled maps are inverse on the matched space, by the
@@ -107,7 +107,7 @@ Corollary 2). -/
 theorem assembledLeft_mul_letter_mul_assembledRight
     (hP : P.remainder = 0) (i : Fin d) :
     P.assembledLeft * B i * P.assembledRight =
-      Matrix.blockDiagonal' (fun s : {s // s ∈ S} => C s.1 i) := by
+      Matrix.blockDiagonal' (fun s : {s // s ∈ S} => C s.val i) := by
   classical
   ext ⟨s, a⟩ ⟨t, b⟩
   change ((P.left s * B i) * P.right t) a b = _
@@ -123,11 +123,12 @@ theorem assembledLeft_mul_letter_mul_assembledRight
 compression (`stationary_semisimplicity.tex`, Corollary 2). -/
 noncomputable def assembledLinearEquiv_of_leftCanonical
     (hB : IsLeftCanonical B) (hP : P.remainder = 0) :
-    (Fin DB → ℂ) ≃ₗ[ℂ] ((Σ s : {s // s ∈ S}, Fin (D s.1)) → ℂ) :=
+    (Fin DB → ℂ) ≃ₗ[ℂ] ((Σ s : {s // s ∈ S}, Fin (D s.val)) → ℂ) :=
   LinearEquiv.ofLinearMap (Matrix.toLin' P.assembledLeft) (Matrix.toLin' P.assembledRight)
-    (by rw [← Matrix.toLin'_mul, P.assembledLeft_mul_assembledRight, Matrix.toLin'_one])
-    (by rw [← Matrix.toLin'_mul,
-      P.assembledRight_mul_assembledLeft_of_leftCanonical hB hP, Matrix.toLin'_one])
+    (by rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul,
+      P.assembledLeft_mul_assembledRight, Matrix.mulVecLin_one])
+    (by rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul,
+      P.assembledRight_mul_assembledLeft_of_leftCanonical hB hP, Matrix.mulVecLin_one])
 
 /-- A trace-preserving split compression has exactly the total bond dimension
 of its matched factors (`stationary_semisimplicity.tex`, Corollary 2). -/
@@ -152,11 +153,11 @@ This is the similarity conclusion of `stationary_semisimplicity.tex`,
 Corollary 2; no normalization of the target blocks is required. -/
 theorem exists_simultaneous_similarity_of_leftCanonical
     (hB : IsLeftCanonical B) (hP : P.remainder = 0) :
-    ∃ (L : Matrix (Σ s : {s // s ∈ S}, Fin (D s.1)) (Fin DB) ℂ)
-      (R : Matrix (Fin DB) (Σ s : {s // s ∈ S}, Fin (D s.1)) ℂ),
+    ∃ (L : Matrix (Σ s : {s // s ∈ S}, Fin (D s.val)) (Fin DB) ℂ)
+      (R : Matrix (Fin DB) (Σ s : {s // s ∈ S}, Fin (D s.val)) ℂ),
       L * R = 1 ∧ R * L = 1 ∧
         ∀ i : Fin d, L * B i * R =
-          Matrix.blockDiagonal' (fun s : {s // s ∈ S} => C s.1 i) :=
+          Matrix.blockDiagonal' (fun s : {s // s ∈ S} => C s.val i) :=
   ⟨P.assembledLeft, P.assembledRight, P.assembledLeft_mul_assembledRight,
     P.assembledRight_mul_assembledLeft_of_leftCanonical hB hP,
     P.assembledLeft_mul_letter_mul_assembledRight hP⟩
@@ -181,11 +182,11 @@ theorem exists_simultaneous_similarity_of_leftCanonical_of_posDef_fixedPoint
     (hB : IsLeftCanonical B) {ρ : Matrix (Fin DB) (Fin DB) ℂ} (hρ : ρ.PosDef)
     (hFix : Kraus.map B ρ = ρ) :
     DB = ∑ s ∈ S, D s ∧
-      ∃ (L : Matrix (Σ s : {s // s ∈ S}, Fin (D s.1)) (Fin DB) ℂ)
-        (R : Matrix (Fin DB) (Σ s : {s // s ∈ S}, Fin (D s.1)) ℂ),
+      ∃ (L : Matrix (Σ s : {s // s ∈ S}, Fin (D s.val)) (Fin DB) ℂ)
+        (R : Matrix (Fin DB) (Σ s : {s // s ∈ S}, Fin (D s.val)) ℂ),
         L * R = 1 ∧ R * L = 1 ∧
           ∀ i : Fin d, L * B i * R =
-            Matrix.blockDiagonal' (fun s : {s // s ∈ S} => C s.1 i) := by
+            Matrix.blockDiagonal' (fun s : {s // s ∈ S} => C s.val i) := by
   obtain ⟨P, hP⟩ :=
     exists_multiBlockCompression_remainder_eq_zero_of_leftCanonical_of_posDef_fixedPoint
       S C hC hD B htr hB hρ hFix

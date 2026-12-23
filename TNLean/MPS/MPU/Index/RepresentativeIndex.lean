@@ -53,10 +53,6 @@ blocking preserves this index, and physical adjunction reverses its sign.
 Both statements descend from the corresponding canonical-form-II identities
 through equality of the positive-length periodic operator families.
 
-**Scope restriction (representative index):** No equality of the unreduced
-tensor's own source-cut ranks with those of its reduced representative is
-asserted. See `docs/paper-gaps/mpu_canonical_form_full_support.tex`.
-
 ### References
 
 * CPSV17, arXiv:1703.09188, Proposition `index-well-defined`, lines 690–704.

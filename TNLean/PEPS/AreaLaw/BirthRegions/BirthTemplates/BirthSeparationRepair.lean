@@ -34,7 +34,7 @@ the uniform repair induction enter as the explicit premise
 
 The theorems here treat the births of replacements only; they are a step of
 `geometry:birth-separation`, not the full statement. The births of initial belt
-tiles are treated in `TNLean.PEPS.AreaLaw.Geometry.BirthSeparationInitial`, and
+tiles are treated in `TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationInitial`, and
 `exists_birthSeparation` there combines both into `geometry:birth-separation`
 (`docs/paper-gaps/arealaw2d_birth_separation_scope.tex`, resolved).
 

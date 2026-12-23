@@ -35,7 +35,7 @@ configuration by `σ` of it. -/
 theorem placeAlongPerm_ringWindow_apply (L : ℕ) {N : ℕ} (hLN : L ≤ N) (i : Fin N)
     (σ : Equiv.Perm (Fin L → Fin d)) (s : Fin N → Fin d) :
     ManyBody.placeAlongPerm (X := fun _ ↦ Fin d) (ManyBody.ringWindow hLN i) σ s =
-      MPSTensor.replaceWindow L hLN i s (σ (MPSTensor.extractWindow L i s)) := by
+      MPSTensor.replaceWindow L i s (σ (MPSTensor.extractWindow L i s)) := by
   symm
   rw [ManyBody.eq_placeAlongPerm_iff]
   refine ⟨fun v hv ↦ MPSTensor.replaceWindow_of_forall_ringWindow_ne hLN i s _ hv, ?_⟩
@@ -67,7 +67,7 @@ theorem extractWindow_two {α : Type*} (hN : 2 ≤ N) (j : Fin N) (t : Fin N →
 `j + 1`. -/
 theorem replaceWindow_two_apply {α : Type*} (hN : 2 ≤ N) (j : Fin N) (s : Fin N → α)
     (w : Fin 2 → α) (k : Fin N) :
-    MPSTensor.replaceWindow 2 hN j s w k =
+    MPSTensor.replaceWindow 2 j s w k =
       if k = j then w 0 else if k = j + 1 then w 1 else s k := by
   have h1 : (1 : Fin N).val = 1 := by
     rw [Fin.val_one', Nat.mod_eq_of_lt (by omega)]

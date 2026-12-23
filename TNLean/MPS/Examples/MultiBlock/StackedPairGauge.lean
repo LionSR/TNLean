@@ -10,7 +10,7 @@ import TNLean.MPS.FundamentalTheorem.Compression.ProjectorWeightedSum
 /-!
 # The adapted inner-bond basis shared by stacked pair products
 
-**Source.** None: this is infrastructure of this development for two worked examples of the
+**Source.** None: this is auxiliary material of this development for two worked examples of the
 multi-block asymmetric compression theorem, and no paper states it.
 
 **Formalized here.** Two length-dependent renormalization fixed points of this development are

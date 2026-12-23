@@ -422,30 +422,6 @@ correspondence in the proof sketch of the two-dimensional corollary
     $Y_{A\to B}(X_1X_2)=Y_1Y_2$.
 \end{proof}
 
-\begin{lemma}[End-window identity for one virtual operation]%
-    \label{thm:peps_end_window_identity_staircase_virtual_operation}
-    \lean{TNLean.PEPS.regionInsertedCoeff_endWindows_eq_staircaseVirtualOperation}
-    \leanok
-    \uses{lem:peps_assembleRegionSigma_restrict,lem:peps_reference_edge_left_endpoint_staircase_window,thm:peps_regionInsertedCoeff_eq_smul_edgeInsertedCoeff,thm:peps_regionInteriorBondProd_staircaseWindow_eq}
-    If $B$ is translation invariant and the staircase satisfies the size bounds,
-    then for every $X\in\MN{D_B(e)}$ and $\omega$,
-    \begin{align}
-        C_B(W_0,e,X^{\mathsf T};\omega|_{W_0},
-        \omega|_{V\setminus W_0})
-         & =
-        C_B(W_{L+K-1},e,X;\omega|_{W_{L+K-1}},
-        \omega|_{V\setminus W_{L+K-1}}).
-        \notag
-    \end{align}
-\end{lemma}
-\begin{proof}
-    \leanok
-    By Lemma~\ref{thm:peps_regionInsertedCoeff_eq_smul_edgeInsertedCoeff},
-    both sides equal $P_B(W_0)E_B(e,\omega,X)$ since
-    $\mathcal O_{W_0,e}(X^{\mathsf T})=X$, $\mathcal O_{W_{L+K-1},e}(X)=X$, and
-    $P_B(W_{L+K-1})=P_B(W_0)$.
-\end{proof}
-
 \paragraph{The algebra isomorphism on the displayed staircase edge.}
 
 \begin{definition}[Separating one boundary coordinate]%
@@ -534,22 +510,19 @@ correspondence in the proof sketch of the two-dimensional corollary
     where $O$ and $P$ agree by linearity.
 \end{proof}
 
-\begin{lemma}[Linearity and identity for boundary insertions]%
+\begin{lemma}[Linearity of boundary insertions]%
     \label{thm:peps_bond_insert_algebra}
     \lean{TNLean.PEPS.bondInsertedRegionInsert_add}
     \lean{TNLean.PEPS.bondInsertedRegionInsert_smul}
-    \lean{TNLean.PEPS.bondInsertedRegionInsert_one}
     \leanok
     For every $c\in\mathbb C$ and $\mu\in\partial R$,
-    $I_{A,R,f,M+N}=I_{A,R,f,M}+I_{A,R,f,N}$,
-    $I_{A,R,f,cM}=cI_{A,R,f,M}$, and
-    $I_{A,R,f,1}(\mu)=T_{A,R}(\mu)$.
+    $I_{A,R,f,M+N}=I_{A,R,f,M}+I_{A,R,f,N}$ and
+    $I_{A,R,f,cM}=cI_{A,R,f,M}$.
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{thm:peps_bond_insert_split}
-    Linearity in $M$ and the specialization $M_{ij}=\delta_{ij}$ in
-    (\ref{eq:peps_bond_insert_split}) give all three identities.
+    The right-hand side of (\ref{eq:peps_bond_insert_split}) is linear in $M$.
 \end{proof}
 
 \begin{lemma}[Boundary insertions determine the bond matrix]%
@@ -661,14 +634,13 @@ correspondence in the proof sketch of the two-dimensional corollary
     \label{thm:peps_cross_tensor_algebra_laws}
     \lean{TNLean.PEPS.staircaseCrossTensorVirtualOperation_add}
     \lean{TNLean.PEPS.staircaseCrossTensorVirtualOperation_smul}
-    \lean{TNLean.PEPS.staircaseCrossTensorVirtualOperation_one}
     \lean{TNLean.PEPS.staircaseCrossTensorVirtualOperation_reverse}
     \leanok
     Under the hypotheses of
     Lemma~\ref{thm:peps_cross_tensor_virtual_operation_of_staircase}, for all
     $X,X'\in\MN{D_A(e)}$ and $c\in\mathbb C$,
-    $F_{AB}(X+X')=F_{AB}(X)+F_{AB}(X')$, $F_{AB}(cX)=cF_{AB}(X)$,
-    $F_{AB}(1)=1$, and $F_{BA}(F_{AB}(X))=X$.
+    $F_{AB}(X+X')=F_{AB}(X)+F_{AB}(X')$, $F_{AB}(cX)=cF_{AB}(X)$, and
+    $F_{BA}(F_{AB}(X))=X$.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -677,11 +649,10 @@ correspondence in the proof sketch of the two-dimensional corollary
     \ref{thm:peps_cross_tensor_realization_coefficients},
     \ref{thm:peps_bond_insert_algebra}, and~\ref{thm:peps_bond_insert_injective}
     (using Lemma~\ref{thm:peps_torus_window_complement_injectivity} for
-    injectivity on $V\setminus W_{\mathrm L}$). Since $O_1^A(1)$ fixes
-    $T_{A,W_{\mathrm L}}(\mu)$, Lemma~\ref{thm:peps_physical_operations_common_image}
-    shows it fixes $T_{B,W_{\mathrm L}}(\nu)$, giving $F_{AB}(1)=1$. Similarly,
-    $O_1^B(F_{AB}(X))$ and $O_1^A(X)$ agree on $T_{B,W_{\mathrm L}}(\nu)$ and
-    hence on $T_{A,W_{\mathrm L}}(\mu)$, giving $F_{BA}(F_{AB}(X))=X$.
+    injectivity on $V\setminus W_{\mathrm L}$).
+    $O_1^B(F_{AB}(X))$ and $O_1^A(X)$ agree on $T_{B,W_{\mathrm L}}(\nu)$, and
+    hence by Lemma~\ref{thm:peps_physical_operations_common_image} on
+    $T_{A,W_{\mathrm L}}(\mu)$, giving $F_{BA}(F_{AB}(X))=X$.
 \end{proof}
 
 \begin{definition}[The staircase cross-tensor algebra isomorphism]%
@@ -710,28 +681,3 @@ correspondence in the proof sketch of the two-dimensional corollary
     so $D_A(e)=D_B(e)$.
 \end{proof}
 
-\begin{lemma}[The conjugating gauge on the displayed staircase bond]%
-    \label{thm:peps_staircase_cross_tensor_normalized_gauge}
-    \lean{TNLean.PEPS.exists_staircaseWindowConjCoeffIdentity_normalized}
-    \leanok
-    Under the hypotheses of
-    Lemma~\ref{thm:peps_cross_tensor_virtual_operation_of_staircase},
-    there exist $h:D_A(e)=D_B(e)$ and $Z\in\mathrm{GL}(D_B(e),\mathbb C)$ such
-    that for all $X\in\MN{D_A(e)}$ and $\sigma,\tau$,
-    \begin{align}
-        P_B(W_{\mathrm L})C_A(W_{\mathrm L},e,X;\sigma,\tau)
-         & =P_A(W_{\mathrm L})
-        C_B(W_{\mathrm L},e,Z\iota_h(X)Z^{-1};\sigma,\tau),
-        \notag
-    \end{align}
-    where $\iota_h:\MN{D_A(e)}\to\MN{D_B(e)}$ is the reindexing induced by $h$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{def:peps_staircase_cross_tensor_algebra_isomorphism,thm:matrixAlgEquiv_inner_of_fin,thm:peps_cross_tensor_realization_coefficients}
-    By the Skolem--Noether theorem
-    (Lemma~\ref{thm:matrixAlgEquiv_inner_of_fin}),
-    $F_{AB}(X)=Z\iota_h(X)Z^{-1}$ for some $Z\in\mathrm{GL}(D_B(e),\mathbb C)$;
-    substituting into (\ref{eq:peps_cross_tensor_normalized_coefficients}) gives
-    the claim.
-\end{proof}

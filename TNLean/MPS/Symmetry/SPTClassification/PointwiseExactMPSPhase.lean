@@ -66,10 +66,6 @@ tensor family):
   complete SPT classification matching arXiv:1010.3732, Section II.F.2.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open Filter ManyBody MPTensor TNLean.Algebra TNLean.MPS.HermitianGroundLineLimit

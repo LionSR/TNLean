@@ -17,9 +17,9 @@ import QICLean.Algebra.Kronecker.PiKroneckerProducts
 # The approximating state for blocks of prescribed lengths
 
 Cut a ring of `N` sites into `M` blocks of lengths `ℓ 0, …, ℓ (M - 1)`
-(`TNLean.MPS.Preparation.BlockSites`). Blocking a tensor `A` over block `k` gives a tensor
-`B_k` on the alphabet `Fin (ℓ k) → Fin d` with polar decomposition `B_k = V_k P_k`. For a vector
-`ω` on the pair space `ℂ^D ⊗ ℂ^D`, the state
+(`TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockSites`). Blocking a tensor `A` over block `k`
+gives a tensor `B_k` on the alphabet `Fin (ℓ k) → Fin d` with polar decomposition `B_k = V_k P_k`.
+For a vector `ω` on the pair space `ℂ^D ⊗ ℂ^D`, the state
 
 `|ψ⟩ = (⊗ₖ V_k) ⊗ₖ |ω⟩_{R_k L_{k+1}}`
 

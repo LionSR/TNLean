@@ -33,10 +33,9 @@ product form of Proposition C.8 (arXiv:1606.00608, Appendix C.2, lines
 one-sector form is the commuting product form in which Proposition C.8 states
 its conclusion for an injective tensor.
 
-This completes the first step of the elimination plan in
-`docs/paper-gaps/cpsv16_gsnnch_sector_decomposition.tex`. Constructing the
-outer sectors and natural multiplicities of a general simple tensor from its
-basis of normal tensors remains open; see the same note.
+For several outer sectors with natural multiplicities the form is
+`MPOTensor.hasGSNNCHForm_of_orthogonalCommutingSectorFamily`. See
+`docs/paper-gaps/cpsv16_gsnnch_sector_decomposition.tex`.
 
 ## Main declarations
 

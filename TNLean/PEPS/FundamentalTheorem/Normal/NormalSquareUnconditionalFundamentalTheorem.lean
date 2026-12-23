@@ -28,14 +28,12 @@ produces a per-edge gauge family `X` with
 
 The union closure of injective regions is derived from the nonzero bonds
 (`regionInjectivityUnionClosure_of_overlap`), not assumed, and no single-vertex injectivity is
-used anywhere.  This is the open-lattice analogue of the torus assembly
-(`fundamentalTheorem_normalTorusPEPS_unconditional`), in the scope the open blocking geometry
-faithfully supports.
+used anywhere.  This is the open-lattice analogue of the torus theorem
+(`fundamentalTheorem_normalSquarePEPS`), in the scope the open blocking geometry supports.
 
 **Scope restriction (interior window, per-vertex scalars):** the conclusion is restricted in
-two ways relative to the source's Theorem 3, both documented in
-`docs/paper-gaps/peps_normal_ft_section3_route.tex`, Section "Remaining mathematical
-obligations".
+two ways relative to the source's Theorem 3, which concerns the torus; see
+`docs/paper-gaps/peps_normal_ft_section3_route.tex`, Section "Blocking around an edge".
 
 1. *Interior window.*  The open lattice's translated blocking frames require interior margins,
    so the absorbed equality reaches only the interior edges and the comparison pair only the
@@ -433,9 +431,8 @@ extraction.
 
 **Scope restriction (interior window, per-vertex scalars):** the absorbed equality is asserted
 on interior edges only, the per-vertex relation on window vertices only, and the scalars of
-distinct vertices are not asserted equal (no `λ^{n·m} = 1`); see the module docstring and
-`docs/paper-gaps/peps_normal_ft_section3_route.tex`, Section "Remaining mathematical
-obligations".  The source's Theorem 3 obtains the single `λ` from translation invariance, which
+distinct vertices are not asserted equal (no `λ^{n·m} = 1`); see the module docstring.
+The source's Theorem 3 obtains the single `λ` from translation invariance, which
 the open coordinate lattice does not encode.
 
 Source: arXiv:1804.04964, Section 3, Theorem 3, lines 1449--1571 of

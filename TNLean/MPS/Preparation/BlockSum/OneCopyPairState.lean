@@ -21,8 +21,8 @@ blocks with the weights `1` and `μ ≠ 1` with `|μ| = 1`
 (`MPSTensor.nonNormalApproxOverlap_phaseBlockTensor`). This file
 shows that both failures concern only the coefficients. Write `cⱼ = (∑ₖ |μ_{j,k}|^{2q})^{1/2}` and
 `L_j = ∑ₖ (conj(μ_{j,k}^q) / cⱼ) K_{j,k}` for the copy isometry of
-`TNLean.MPS.Preparation.RepeatedBlockSum`, with `K_{j,k}` the isometry placing the bond pairs of
-copy `k` of block `j`. The blocked tensor is `B = ∑ⱼ cⱼ B_j L_jᴴ`, so
+`TNLean.MPS.Preparation.BlockSum.RepeatedBlockSum`, with `K_{j,k}` the isometry placing the bond
+pairs of copy `k` of block `j`. The blocked tensor is `B = ∑ⱼ cⱼ B_j L_jᴴ`, so
 `B K_{j,k} = μ_{j,k}^q B_j = (μ_{j,k}^q / cⱼ) B L_j`. The partial isometry `V` vanishes on the
 kernel of `B` (`Matrix.polarIso_mul_eq_zero`), hence
 

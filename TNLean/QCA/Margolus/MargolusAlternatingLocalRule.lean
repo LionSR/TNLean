@@ -80,7 +80,8 @@ noncomputable def margolusAlternatingPairRule
       matrixToQuasiLocalObservable α (rightPair (x + 1))
         (margolusOutputRule hω (x + 1) (Matrix.single i.2 j.2 (1 : ℂ) ⊗ₖ 1)))
 
-private theorem single_prod_eq_smul_kronecker
+/-- A matrix unit on a product basis is a scaled Kronecker product of matrix units. -/
+theorem single_prod_eq_smul_kronecker
     {p q : Type*} [DecidableEq p] [DecidableEq q]
     (i j : p × q) (z : ℂ) :
     Matrix.single i j z = z •

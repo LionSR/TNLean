@@ -20,7 +20,7 @@ the duality of lines 564–565 reads `M_a = M_aᵀ`.
 `𝓜_TY`, and an indecomposable representation is one of them.
 
 The integer labels `0, 1, 2` of `su(2)₄` represent `Rep(S₃)`, so the local configurations of
-`TNLean.MPS.Symmetry.MPOSymmetry.RepS3SU24NIMRepClassification.RepS3Classification` apply. The
+`TNLean.MPS.Symmetry.MPOSymmetry.Fusion.RepS3Classification` apply. The
 relations `1/2 × 1/2 = 0 + 1` and `1/2 × 2 = 3/2` then determine the action of `1/2` around each
 of these configurations: a `ℤ₁` or `ℤ₃` configuration closes into `𝓜_TY`, and an `S₃` or `ℤ₂`
 configuration into the regular phase.

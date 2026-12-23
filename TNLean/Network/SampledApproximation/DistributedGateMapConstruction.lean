@@ -33,7 +33,7 @@ dimensions or Schmidt ranks enters.
 
 The exterior scalar is absorbed at an existing party: the construction data carry the
 nonempty-party convention, a degenerate-case reading of the source recorded in
-`docs/paper-gaps/polypeps_nonempty_parties.tex` and marked on the QICLean structure
+<https://sirui-lu.com/QICLean/paper-gaps/polypeps_nonempty_parties.pdf> and marked on the QICLean structure
 `DistributedConstructionData`.
 
 ## Main results

@@ -235,21 +235,6 @@ theorem mpvOverlap_eq_zero {α : Type*} [Fintype α] {D₁ D₂ : ℕ} [NeZero D
   rw [← trace_mixedMapLM_rect_pow_eq_mpvOverlap,
     mixedMapLM_eq_zero_of_conjTranspose_physicalMatrix_mul_eq_zero h, zero_pow hM, map_zero]
 
-/-- The physical matrices of the approximating tensors `V_j P_{j,∞}` of blocks with orthogonal
-blocked tensors have orthogonal columns: `(V_j F_j)ᴴ (V_{j'} F_{j'}) = 0`. -/
-theorem conjTranspose_physicalMatrix_approximatingTensor_mul {α : Type*} [Fintype α] {D₁ D₂ : ℕ}
-    {B₁ : MPTensor α (Fin D₁)} {B₂ : MPTensor α (Fin D₂)}
-    (h : (physicalMatrix B₁)ᴴ * physicalMatrix B₂ = 0) (σ₁ : Matrix (Fin D₁) (Fin D₁) ℂ)
-    (σ₂ : Matrix (Fin D₂) (Fin D₂) ℂ) :
-    (physicalMatrix (approximatingTensor B₁ σ₁))ᴴ * physicalMatrix (approximatingTensor B₂ σ₂) =
-      0 := by
-  simp only [approximatingTensor, physicalMatrix_rotatePhysical, polarIsoMatrix,
-    conjTranspose_mul, conjTranspose_submatrix]
-  rw [Matrix.mul_assoc, ← Matrix.mul_assoc (Matrix.submatrix _ _ _) (Matrix.submatrix _ _ _),
-    ← Matrix.submatrix_mul _ _ _ _ _ Function.bijective_id,
-    conjTranspose_polarIso_mul_polarIso_eq_zero h]
-  simp
-
 end MPSTensor
 
 /-! ### Common decay rates for canonical sector families -/

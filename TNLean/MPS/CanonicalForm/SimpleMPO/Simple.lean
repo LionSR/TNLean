@@ -24,7 +24,7 @@ a defining clause.
 
 * `MPOTensor.IsSimple`: Definition 4.7 read over the canonical blocks.
 * `MPOTensor.IsSimpleCanonicalForm.isSimple`: the fixed-representative canonical
-  package implies source-facing simplicity.
+  package implies simplicity.
 * `MPOTensor.IsSimple.exists_mpo_ne_zero`: simplicity supplies a nonzero closed
   MPO at some positive chain length.
 
@@ -151,7 +151,7 @@ def IsSimple [DecidableEq α] (M : MPTensor (α × α) (Fin D)) : Prop :=
         MPSTensor.IsBNTSectorPresentation (M.blockOp L) P ∧
           ∀ j, ¬ IsNilpotent (physTraceTransfer (P.basis j))
 
-/-- A simple canonical-form tensor is simple in the source-facing sense of
+/-- A simple canonical-form tensor is simple in the sense of
 Definition 4.7.
 
 Take blocking length $L=1$ and relabel the displayed BNT by the canonical

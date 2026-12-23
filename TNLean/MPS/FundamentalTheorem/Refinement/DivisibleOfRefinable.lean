@@ -11,7 +11,7 @@ import TNLean.MPS.CanonicalForm.Periodic.Blocking.IrreducibleFormBlocking
 import TNLean.MPS.FundamentalTheorem.Periodic.PhaseClassGrouping
 import TNLean.MPS.FundamentalTheorem.Refinement.RefinableOfDivisible
 import TNLean.MPS.CanonicalForm.Definitions
-import TNLean.MPS.FundamentalTheorem.Periodic.EqualCaseGlobal
+import TNLean.MPS.FundamentalTheorem.Periodic.EqualCase
 import TNLean.MPS.CanonicalForm.Periodic.Blocking.SectorPhaseWord
 
 /-!
@@ -119,14 +119,11 @@ private theorem sum_dim_eq_of_sameMPV₂Pos {α : Type*} [Fintype α]
     (hSame : SameMPV₂Pos (toTensorFromBlocks μ A) Q.toTensor) :
     (∑ k, dim k) = Q.totalDim := by
   let classes := mpvPhaseClassData A
-  obtain ⟨ξ, hξ, hdim, hP, hNonRepP, _, hgroup, _⟩ :=
-    classes.exists_unitary_sectorDecomposition μ hμ period hper
-  let P := classes.toSectorDecomposition μ ξ hμ hξ
-  have hPQ : SameMPV₂Pos P.toTensor Q.toTensor := hgroup.symm.trans hSame
-  obtain ⟨_, _, _, _, _, _, _, _, _, Y, Y', hYY', hY'Y, _⟩ :=
-    fundamentalTheorem_periodic_equalCase_sectorDecomposition P Q
-      (fun j ↦ period (classes.repr j)) periodQ hP hPerQ hNonRepP hNonRepQ hPQ
-  exact hdim.symm.trans (by simpa using Matrix.square_of_invertible Y Y' hYY' hY'Y)
+  obtain ⟨ξ, hξ, hdim, hgroup, -⟩ := classes.exists_unitary_sectorDecomposition μ hμ hper
+  obtain ⟨_, _, _, Y, _, _, _, hY⟩ := fundamentalTheorem_periodic_equalCase_leftCanonical
+    (classes.toSectorDecomposition μ ξ hμ hξ) Q (fun j ↦ hper (classes.repr j)) hPerQ
+    classes.not_hetRepeatedBlocks hNonRepQ (hgroup.symm.trans hSame)
+  exact hdim.symm.trans (by simpa using Matrix.square_of_invertible Y Yᴴ hY.mul_inv hY.inv_mul)
 
 /-- A blocked comparison with unit-modulus multiplicities forces every original
 periodic-block weight to have modulus one and recovers the target bond dimension.
@@ -159,8 +156,7 @@ theorem weight_norm_and_dim_eq_of_blocked_sameMPV₂Pos (μ : Fin r → ℂ) (h�
     exact (hflat N σ).symm.trans ((hbase N σ).symm.trans (hSame N hN σ))
   have hw := weight_norm_eq_one_of_block_sum_sameMPV₂Pos
     (fun j ↦ μ (e j).1 ^ p) (fun j ↦ pow_ne_zero _ (hμ _))
-    (fun j ↦ period (e j).1 / n (e j).1) (fun j ↦ hperB (e j).1 (e j).2)
-    Q periodQ hPerQ hNonRepQ hPQ hQweight
+    (fun j ↦ hperB (e j).1 (e j).2) Q hPerQ hNonRepQ hPQ hQweight
   have hdimFlat := sum_dim_eq_of_sameMPV₂Pos (fun j ↦ μ (e j).1 ^ p)
     (fun j ↦ pow_ne_zero _ (hμ _)) (fun j ↦ B (e j).1 (e j).2)
     (fun j ↦ period (e j).1 / n (e j).1) (fun j ↦ hperB (e j).1 (e j).2)
@@ -246,11 +242,10 @@ variable {d D m : ℕ} [NeZero m]
 private theorem blockScalarMatrix_mul_blockInclusion {r : ℕ} {dim : Fin r → ℕ}
     (c : Fin r → ℂ) (a : Fin r) :
     blockScalarMatrix dim c * blockInclusion dim a = c a • blockInclusion dim a := by
-  have h := toTensorFromBlocks_mul_blockInclusion (α := Fin 1) (dim := dim) c
-    (fun _ _ ↦ 1) a 0
-  change blockScalarMatrix dim c * blockInclusion dim a =
-    blockInclusion dim a * (c a • 1) at h
-  simpa only [Matrix.mul_smul, Matrix.mul_one] using h
+  ext x y
+  obtain ⟨⟨b, x⟩, rfl⟩ := finSigmaFinEquiv.surjective x
+  by_cases h : b = a <;>
+    simp [blockScalarMatrix, Matrix.diagonal_mul, h]
 
 private theorem exists_root_of_orbit_phase (A : MPSTensor d D) (hA : IsLeftCanonical A)
     (P : Fin m → Matrix (Fin D) (Fin D) ℂ)
@@ -527,13 +522,13 @@ theorem exists_isLeftCanonical_block_eq_toTensorFromBlocks
   have hν0 (k : Fin s) : ν k ≠ 0 := Complex.ne_zero_of_norm_eq_one (hν k)
   -- group the target into a basis of periodic tensors with unit-modulus weights
   let classes := mpvPhaseClassData B
-  obtain ⟨ξ, hξ, hdimQ, hPerQ, hNonRepQ, hnormQ, hSameQ, _⟩ :=
-    classes.exists_unitary_sectorDecomposition ν hν0 period hPer
+  obtain ⟨ξ, hξ, hdimQ, hSameQ, -⟩ := classes.exists_unitary_sectorDecomposition ν hν0 hPer
   -- normalize the periodic blocks of `A`
   obtain ⟨r, dim, A₁, period₁, hPer₁, _, _, hSameA⟩ :=
     exists_unitWeight_periodic_presentation_of_blocked_sameMPV₂Pos A hp
       (classes.toSectorDecomposition ν ξ hν0 hξ) (fun j ↦ period (classes.repr j))
-      hPerQ hNonRepQ (hSame.trans hSameQ) fun j q ↦ (hnormQ j q).trans (hν _)
+      (fun j ↦ hPer (classes.repr j)) classes.not_hetRepeatedBlocks (hSame.trans hSameQ)
+      fun j q ↦ (classes.norm_weight_toSectorDecomposition ν hν0 hξ j q).trans (hν _)
   -- split the blocked normalized blocks into step orbits
   obtain ⟨fdim, C, Y, hPerC, hYY, hY'Y, hYconj, hlift⟩ :=
     exists_unitary_stepOrbit_decomposition_toTensorFromBlocks A₁ period₁ hPer₁ hp
@@ -548,7 +543,7 @@ theorem exists_isLeftCanonical_block_eq_toTensorFromBlocks
   -- match the orbit blocks with the target up to roots of unity
   obtain ⟨c, W, hc, hWW, hW'W, hMatch⟩ :=
     exists_unitary_matching_of_periodic_block_families C (fun _ ↦ 1) (fun _ ↦ one_ne_zero)
-      B ν hν0 _ period hPerC hPer hSameC
+      B ν hν0 hPerC hPer hSameC
   simp only [mul_one] at hMatch
   obtain ⟨A', hA', hA'block⟩ := hlift c hc
   -- conjugate back to the bond space of the target

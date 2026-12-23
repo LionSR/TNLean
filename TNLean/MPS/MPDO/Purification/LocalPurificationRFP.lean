@@ -16,7 +16,7 @@ import TNLean.MPS.Operator.DensityOperator.ZCL
 This file develops the one-site purification renormalization fixed-point
 condition of arXiv:1606.00608
 (Cirac--Perez-Garcia--Schuch--Verstraete), Definition 4.3. The definition in
-`TNLean.MPS.MPDO.PRFP` follows the ancillary-contraction presentation `Psipuri`
+`TNLean.MPS.MPDO.Purification.PRFP` follows the ancillary-contraction presentation `Psipuri`
 from lines 744--747:
 
 `M^{ij} = ∑_k A^{(i,k)} ⊗ conj(A^{(j,k)})`,

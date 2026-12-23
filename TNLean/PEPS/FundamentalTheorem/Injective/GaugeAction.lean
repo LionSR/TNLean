@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.PEPS.Tensor.Network.Blocking
 import TNLean.PEPS.FundamentalTheorem.Injective.InsertionAlgebra
-import TNLean.PEPS.FundamentalTheorem.Injective.LocalGauge
+import TNLean.PEPS.Tensor.Network.VirtualInsertion
 import Mathlib.LinearAlgebra.LinearIndependent.Basic
 import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
@@ -319,7 +319,8 @@ private lemma sum_local_with_edge_deltas (A : Tensor G d) (σ : V → Fin d) :
             rw [hprod]
             by_cases h : IsConsistent A ξ <;> simp [h]
       _ = ∑ ξ : {ξ : OpenLocalConfig (G := G) A // IsConsistent A ξ}, F ξ.val := by
-            rw [← Finset.sum_filter, ← Finset.sum_subtype_eq_sum_filter, Finset.subtype_univ]
+            rw [← Finset.sum_filter, ← Finset.sum_subtype_eq_sum_filter]
+            simp
   rw [hfilter, stateCoeff]
   symm
   calc
@@ -695,7 +696,8 @@ theorem sum_off_delta_eq_sum_consistentOff (A : Tensor G d) (e : Edge G)
             (f := fun ξ =>
               N (ξ e.val.1 (edgeLeftIncident (G := G) e))
                 (ξ e.val.2 (edgeRightIncident (G := G) e)) * H ξ)
-            (p := IsConsistentOff (G := G) A e), Finset.subtype_univ]
+            (p := IsConsistentOff (G := G) A e)]
+          simp
 
 omit [Fintype V] in
 /-- The left endpoint local configuration of a complement-built boundary datum is
@@ -745,8 +747,8 @@ configuration at any middle vertex. -/
 private theorem edgeComplementValue_eq_localOfDoubled (A : Tensor G d) (e : Edge G)
     (i k : Fin (A.bondDim e)) (ζ : EdgeComplementConfig (G := G) A e)
     (v : {v : V // v ∈ edgeMiddleVertices e}) (ie : IncidentEdge G v.val) :
-    edgeComplementValue (G := G) A e ζ v.property ie =
-        localOfDoubled (G := G) A e i k ζ v.val ie := by
+    edgeComplementValue (G := G) A e ζ v.property ie = localOfDoubled (G := G) A e i k ζ v.val ie :=
+      by
   unfold edgeComplementValue localOfDoubled
   have hvne : v.val ≠ e.val.1 ∧ v.val ≠ e.val.2 :=
       (mem_edgeMiddleVertices_iff e v.val).mp v.property
@@ -813,8 +815,8 @@ theorem edgeInsertedCoeff_eq_sum_local (A : Tensor G d) (e : Edge G)
       (∏ v ∈ edgeMiddleVertices e,
           A.component v (localOfDoubled (G := G) A e i k ζ v) (σ v)) =
       ∏ v : {v : V // v ∈ edgeMiddleVertices e},
-        A.component v.val (fun ie => edgeComplementValue (G := G) A e ζ v.property ie)
-          (σ v.val) := by
+        A.component v.val (fun ie => edgeComplementValue (G := G) A e ζ v.property ie) (σ v.val) :=
+          by
     rw [← Finset.prod_coe_sort (edgeMiddleVertices e)
       (fun v => A.component v (localOfDoubled (G := G) A e i k ζ v) (σ v))]
     refine Finset.prod_congr rfl ?_

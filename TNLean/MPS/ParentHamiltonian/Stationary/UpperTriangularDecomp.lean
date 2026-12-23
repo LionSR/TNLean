@@ -42,6 +42,76 @@ private structure UTBlock (d k : ℕ) where
   V : Matrix (Fin k) (Fin dim) ℂ
   B : MPSTensor d dim
 
+/-- A nontrivial invariant projection splits the bond space into two orthogonal isometric summands
+of positive dimension, with the lower off-diagonal corner of every matrix equal to zero. -/
+private theorem exists_isometry_pair_of_hasInvariantProj {T : MPSTensor d k}
+    (hT : Kraus.HasInvariantProj T) :
+    ∃ (k₁ k₂ : ℕ) (W₁ : Matrix (Fin k) (Fin k₁) ℂ) (W₂ : Matrix (Fin k) (Fin k₂) ℂ),
+      k₁ + k₂ = k ∧ 0 < k₁ ∧ 0 < k₂ ∧ W₁ᴴ * W₁ = 1 ∧ W₂ᴴ * W₂ = 1 ∧
+        W₁ * W₁ᴴ + W₂ * W₂ᴴ = 1 ∧ W₂ᴴ * W₁ = 0 ∧ W₁ᴴ * W₂ = 0 ∧
+        ∀ s, W₂ᴴ * T s * W₁ = 0 := by
+  obtain ⟨P, hProj, hP0, hP1, hLower⟩ := hT
+  obtain ⟨k₁, W₁, hW₁iso, hW₁proj⟩ := hProj.exists_range_isometry
+  obtain ⟨k₂, W₂, hW₂iso, hW₂proj⟩ := hProj.one_sub.exists_range_isometry
+  have hsum_k : k₁ + k₂ = k := by
+    have htr1 : Matrix.trace P = (k₁ : ℂ) := by
+      rw [← hW₁proj, Matrix.trace_mul_comm, hW₁iso, Matrix.trace_one, Fintype.card_fin]
+    have htr2 : Matrix.trace (1 - P) = (k₂ : ℂ) := by
+      rw [← hW₂proj, Matrix.trace_mul_comm, hW₂iso, Matrix.trace_one, Fintype.card_fin]
+    have hsumC : ((k₁ + k₂ : ℕ) : ℂ) = (k : ℂ) := by
+      push_cast
+      rw [← htr1, ← htr2, ← Matrix.trace_add, add_sub_cancel, Matrix.trace_one,
+        Fintype.card_fin]
+    exact Nat.cast_injective hsumC
+  have hk₁_pos : 0 < k₁ := by
+    by_contra h
+    have h0 : k₁ = 0 := Nat.eq_zero_of_not_pos h
+    subst h0
+    apply hP0
+    rw [← hW₁proj]
+    ext a b
+    simp [Matrix.mul_apply]
+  have hk₂_pos : 0 < k₂ := by
+    by_contra h
+    have h0 : k₂ = 0 := Nat.eq_zero_of_not_pos h
+    subst h0
+    apply hP1
+    have h1P : (1 : Matrix (Fin k) (Fin k) ℂ) - P = 0 := by
+      rw [← hW₂proj]
+      ext a b
+      simp [Matrix.mul_apply]
+    exact (sub_eq_zero.mp h1P).symm
+  have hPW₁ : P * W₁ = W₁ := by
+    rw [← hW₁proj, Matrix.mul_assoc, hW₁iso, Matrix.mul_one]
+  have hQW₂ : (1 - P) * W₂ = W₂ := by
+    rw [← hW₂proj, Matrix.mul_assoc, hW₂iso, Matrix.mul_one]
+  have hW₂Q : W₂ᴴ * (1 - P) = W₂ᴴ := by
+    have h := congrArg Matrix.conjTranspose hQW₂
+    rw [Matrix.conjTranspose_mul, hProj.one_sub.1.eq] at h
+    exact h
+  have hW₁P : W₁ᴴ * P = W₁ᴴ := by
+    have h := congrArg Matrix.conjTranspose hPW₁
+    rw [Matrix.conjTranspose_mul, hProj.1.eq] at h
+    exact h
+  have hQP : (1 - P) * P = 0 := by
+    rw [Matrix.sub_mul, Matrix.one_mul, hProj.2, sub_self]
+  have hPQ : P * (1 - P) = 0 := by
+    rw [Matrix.mul_sub, Matrix.mul_one, hProj.2, sub_self]
+  have hW₂W₁ : W₂ᴴ * W₁ = 0 := by
+    rw [← hW₂Q, ← hPW₁, Matrix.mul_assoc, ← Matrix.mul_assoc (1 - P), hQP,
+      Matrix.zero_mul, Matrix.mul_zero]
+  have hW₁W₂ : W₁ᴴ * W₂ = 0 := by
+    rw [← hW₁P, ← hQW₂, Matrix.mul_assoc, ← Matrix.mul_assoc P, hPQ,
+      Matrix.zero_mul, Matrix.mul_zero]
+  have hCross (s : Fin d) : W₂ᴴ * T s * W₁ = 0 := by
+    rw [← hW₂Q, ← hPW₁]
+    calc
+      W₂ᴴ * (1 - P) * T s * (P * W₁)
+          = W₂ᴴ * ((1 - P) * T s * P) * W₁ := by simp only [Matrix.mul_assoc]
+      _ = 0 := by rw [hLower s, Matrix.mul_zero, Matrix.zero_mul]
+  exact ⟨k₁, k₂, W₁, W₂, hsum_k, hk₁_pos, hk₂_pos, hW₁iso, hW₂iso,
+    by rw [hW₁proj, hW₂proj, add_sub_cancel], hW₂W₁, hW₁W₂, hCross⟩
+
 /-- Every finite MPS tensor admits a complete orthogonal isometric decomposition
 into block-upper-triangular form with irreducible diagonal blocks (some of which
 may be identically zero). -/
@@ -71,65 +141,8 @@ theorem exists_upperTriangular_irreducible_decomp (T : MPSTensor d k) :
       · have hHas : Kraus.HasInvariantProj T := by
           unfold Kraus.IsIrreducibleFamily at hIrr
           exact not_not.mp hIrr
-        obtain ⟨P, hProj, hP0, hP1, hLower⟩ := hHas
-        obtain ⟨k₁, W₁, hW₁iso, hW₁proj⟩ := hProj.exists_range_isometry
-        obtain ⟨k₂, W₂, hW₂iso, hW₂proj⟩ := hProj.one_sub.exists_range_isometry
-        have hsum_k : k₁ + k₂ = k := by
-          have htr1 : Matrix.trace P = (k₁ : ℂ) := by
-            rw [← hW₁proj, Matrix.trace_mul_comm, hW₁iso, Matrix.trace_one, Fintype.card_fin]
-          have htr2 : Matrix.trace (1 - P) = (k₂ : ℂ) := by
-            rw [← hW₂proj, Matrix.trace_mul_comm, hW₂iso, Matrix.trace_one, Fintype.card_fin]
-          have hsumC : ((k₁ + k₂ : ℕ) : ℂ) = (k : ℂ) := by
-            push_cast
-            rw [← htr1, ← htr2, ← Matrix.trace_add, add_sub_cancel, Matrix.trace_one,
-              Fintype.card_fin]
-          exact Nat.cast_injective hsumC
-        have hk₁_pos : 0 < k₁ := by
-          by_contra h
-          have h0 : k₁ = 0 := Nat.eq_zero_of_not_pos h
-          subst h0
-          apply hP0
-          rw [← hW₁proj]
-          ext a b
-          simp [Matrix.mul_apply]
-        have hk₂_pos : 0 < k₂ := by
-          by_contra h
-          have h0 : k₂ = 0 := Nat.eq_zero_of_not_pos h
-          subst h0
-          apply hP1
-          have h1P : (1 : Matrix (Fin k) (Fin k) ℂ) - P = 0 := by
-            rw [← hW₂proj]
-            ext a b
-            simp [Matrix.mul_apply]
-          exact (sub_eq_zero.mp h1P).symm
-        have hPW₁ : P * W₁ = W₁ := by
-          rw [← hW₁proj, Matrix.mul_assoc, hW₁iso, Matrix.mul_one]
-        have hQW₂ : (1 - P) * W₂ = W₂ := by
-          rw [← hW₂proj, Matrix.mul_assoc, hW₂iso, Matrix.mul_one]
-        have hW₂Q : W₂ᴴ * (1 - P) = W₂ᴴ := by
-          have h := congrArg Matrix.conjTranspose hQW₂
-          rw [Matrix.conjTranspose_mul, hProj.one_sub.1.eq] at h
-          exact h
-        have hW₁P : W₁ᴴ * P = W₁ᴴ := by
-          have h := congrArg Matrix.conjTranspose hPW₁
-          rw [Matrix.conjTranspose_mul, hProj.1.eq] at h
-          exact h
-        have hQP : (1 - P) * P = 0 := by
-          rw [Matrix.sub_mul, Matrix.one_mul, hProj.2, sub_self]
-        have hPQ : P * (1 - P) = 0 := by
-          rw [Matrix.mul_sub, Matrix.mul_one, hProj.2, sub_self]
-        have hW₂W₁ : W₂ᴴ * W₁ = 0 := by
-          rw [← hW₂Q, ← hPW₁, Matrix.mul_assoc, ← Matrix.mul_assoc (1 - P), hQP,
-            Matrix.zero_mul, Matrix.mul_zero]
-        have hW₁W₂ : W₁ᴴ * W₂ = 0 := by
-          rw [← hW₁P, ← hQW₂, Matrix.mul_assoc, ← Matrix.mul_assoc P, hPQ,
-            Matrix.zero_mul, Matrix.mul_zero]
-        have hCross (s : Fin d) : W₂ᴴ * T s * W₁ = 0 := by
-          rw [← hW₂Q, ← hPW₁]
-          calc
-            W₂ᴴ * (1 - P) * T s * (P * W₁)
-                = W₂ᴴ * ((1 - P) * T s * P) * W₁ := by simp only [Matrix.mul_assoc]
-            _ = 0 := by rw [hLower s, Matrix.mul_zero, Matrix.zero_mul]
+        obtain ⟨k₁, k₂, W₁, W₂, hsum_k, hk₁_pos, hk₂_pos, hW₁iso, hW₂iso, hWsum, hW₂W₁, hW₁W₂,
+          hCross⟩ := exists_isometry_pair_of_hasInvariantProj hHas
         let T₁ : MPSTensor d k₁ := fun s => W₁ᴴ * T s * W₁
         let T₂ : MPSTensor d k₂ := fun s => W₂ᴴ * T s * W₂
         obtain ⟨m₁, dim₁, hdim₁, hsum₁, V₁, B₁, hiso₁, hcompl₁, horth₁, hB₁, hut₁, hirr₁⟩ :=
@@ -164,24 +177,24 @@ theorem exists_upperTriangular_irreducible_decomp (T : MPSTensor d k) :
             rw [← Matrix.mul_assoc W₂ᴴ, hW₂iso, Matrix.one_mul, hiso₂ b]
         · rw [Fin.sum_univ_add]
           have hL : (∑ a : Fin m₁, (blocks (Fin.castAdd m₂ a)).V *
-              (blocks (Fin.castAdd m₂ a)).Vᴴ) = P := by
+              (blocks (Fin.castAdd m₂ a)).Vᴴ) = W₁ * W₁ᴴ := by
             have hterm (a : Fin m₁) : (blocks (Fin.castAdd m₂ a)).V *
                 (blocks (Fin.castAdd m₂ a)).Vᴴ = W₁ * (V₁ a * (V₁ a)ᴴ) * W₁ᴴ := by
               generalize h : blocks (Fin.castAdd m₂ a) = u
               rw [hblL] at h; subst h
               simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
             simp_rw [hterm]
-            rw [← Matrix.sum_mul, ← Matrix.mul_sum, hcompl₁, Matrix.mul_one, hW₁proj]
+            rw [← Matrix.sum_mul, ← Matrix.mul_sum, hcompl₁, Matrix.mul_one]
           have hR : (∑ b : Fin m₂, (blocks (Fin.natAdd m₁ b)).V *
-              (blocks (Fin.natAdd m₁ b)).Vᴴ) = 1 - P := by
+              (blocks (Fin.natAdd m₁ b)).Vᴴ) = W₂ * W₂ᴴ := by
             have hterm (b : Fin m₂) : (blocks (Fin.natAdd m₁ b)).V *
                 (blocks (Fin.natAdd m₁ b)).Vᴴ = W₂ * (V₂ b * (V₂ b)ᴴ) * W₂ᴴ := by
               generalize h : blocks (Fin.natAdd m₁ b) = u
               rw [hblR] at h; subst h
               simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
             simp_rw [hterm]
-            rw [← Matrix.sum_mul, ← Matrix.mul_sum, hcompl₂, Matrix.mul_one, hW₂proj]
-          rw [hL, hR, add_sub_cancel]
+            rw [← Matrix.sum_mul, ← Matrix.mul_sum, hcompl₂, Matrix.mul_one]
+          rw [hL, hR, hWsum]
         · intro i j
           refine Fin.addCases
             (motive := fun i => i ≠ j → (blocks i).Vᴴ * (blocks j).V = 0)

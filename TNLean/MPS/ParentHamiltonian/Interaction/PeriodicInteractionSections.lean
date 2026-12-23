@@ -45,19 +45,19 @@ section. Source: SPWC10, Theorem 5 proof, lines 869--880. -/
 theorem withLpMap_cyclicRestrictₗ_toEuclideanLin_translationInvariant_term (hRN : R ≤ N)
     (h : Matrix (Fin R → α) (Fin R → α) ℂ) (i : Fin N) (τ : (Fin N → α)) (ψ : MPVSpace α N) :
     haveI : NeZero N := NeZero.of_pos i.pos;
-    LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) R i τ)
+    LinearMap.withLpMap 2 (cyclicRestrictₗ R i τ)
         (Matrix.toEuclideanLin ((translationInvariant N h).term i) ψ) =
-      Matrix.toEuclideanLin h (LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) R i τ) ψ) := by
+      Matrix.toEuclideanLin h (LinearMap.withLpMap 2 (cyclicRestrictₗ R i τ) ψ) := by
   have : NeZero N := NeZero.of_pos i.pos
   ext ω
   change Matrix.toEuclideanLin ((translationInvariant N h).term i) ψ
-    (cyclicCfg (Fin.pos i) R i ω τ) = _
+    (replaceWindow R i τ ω) = _
   rw [toEuclideanLin_translationInvariant_term_apply hRN]
-  have hrestrict : LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) R i (cyclicCfg (Fin.pos i) R i
-      ω τ)) ψ = LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) R i τ) ψ := by
+  have hrestrict : LinearMap.withLpMap 2 (cyclicRestrictₗ R i (replaceWindow R i
+      τ ω)) ψ = LinearMap.withLpMap 2 (cyclicRestrictₗ R i τ) ψ := by
     ext ν
-    exact congrFun (cyclicRestrictₗ_cyclicCfg_outside (Fin.pos i) i ω τ ψ.ofLp) ν
-  have hextract : extractWindow R i (cyclicCfg (Fin.pos i) R i ω τ) = ω :=
+    exact congrFun (cyclicRestrictₗ_replaceWindow_outside i ω τ ψ.ofLp) ν
+  have hextract : extractWindow R i (replaceWindow R i τ ω) = ω :=
     extractWindow_replaceWindow R hRN i τ ω
   rw [hrestrict, hextract]
 
@@ -68,7 +68,7 @@ theorem toEuclideanLin_translationInvariant_term_eq_zero_iff_sections (hRN : R �
     haveI : NeZero N := NeZero.of_pos i.pos;
     Matrix.toEuclideanLin ((translationInvariant N h).term i) ψ = 0 ↔
       ∀ τ : (Fin N → α), Matrix.toEuclideanLin h
-          (LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) R i
+          (LinearMap.withLpMap 2 (cyclicRestrictₗ R i
           τ) ψ) = 0 := by
   have : NeZero N := NeZero.of_pos i.pos
   constructor
@@ -87,7 +87,7 @@ theorem toEuclideanLin_hamiltonian_translationInvariant_eq_zero_iff_sections [Ne
     (hRN : R ≤ N) (h : Matrix (Fin R → α) (Fin R → α) ℂ) (hh : h.PosSemidef) (ψ : MPVSpace α N) :
     Matrix.toEuclideanLin (translationInvariant N h).hamiltonian ψ = 0 ↔
       ∀ (i : Fin N) (τ : (Fin N → α)),
-        Matrix.toEuclideanLin h (LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) R i τ)
+        Matrix.toEuclideanLin h (LinearMap.withLpMap 2 (cyclicRestrictₗ R i τ)
             ψ) = 0 := by
   have hterm (i : Fin N) :
       (Matrix.toEuclideanLin ((translationInvariant N h).term i)).IsPositive :=
@@ -121,11 +121,12 @@ theorem toEuclideanLin_translationInvariant_term_rightFiber_eq_zero_of_eq_zero
   convert hzero ((cyclicActiveBlockConfigEquiv (α := α) W hWN s).symm (σ, τ)) using 2
   ext ω
   change cyclicActiveBlockConfigLinearIsometryEquiv (α := α) W hWN s ψ
-      (cyclicCfg (Fin.pos q) R q ω σ, τ) =
-    ψ (cyclicCfg (Fin.pos (cyclicForwardSite s q.val)) R (cyclicForwardSite s q.val) ω
-      ((cyclicActiveBlockConfigEquiv (α := α) W hWN s).symm (σ, τ)))
+      (replaceWindow R q σ ω, τ) =
+    ψ (replaceWindow R (cyclicForwardSite s q.val)
+      ((cyclicActiveBlockConfigEquiv (α := α) W hWN s).symm (σ, τ))
+      ω)
   rw [cyclicActiveBlockConfigLinearIsometryEquiv_apply_apply,
-    cyclicCfg_join_cyclicActiveBlock hWN s q hqR]
+    replaceWindow_join_cyclicActiveBlock hWN s q hqR]
 
 end TranslationInvariant
 

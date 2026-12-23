@@ -24,7 +24,7 @@ low-density merge-tree and Step 3 refinement algorithm (ALVV, arXiv:1602.08828v2
 - collective interval trimming (`isIntervalOpenMPS_of_isIntervalSpanWithRankBound`),
 - adjacent interval tensor merge (`isIntervalOpenMPS_adjacentIntervalMerge`),
 - canonical range sampling (`canonicalIntervalRangeSample_le`),
-- word-family MPO products and application (`isIntervalOpenMPO_mul`,
+- word-family MPO products and application (`IsIntervalOpenMPO.mul`,
   `isIntervalOpenMPS_iSup_wordFamily`), and
 - full-chain affine filter application (`isIntervalOpenMPS_fullInterval_iff`,
   `isIntervalOpenMPS_fullIntervalFilter`).
@@ -159,21 +159,22 @@ theorem isIntervalOpenMPS_of_isIntervalSpanWithRankBound {L q p r count : ℕ} {
     let eJ := intervalShiftOrderIso hpr hrL
     let A1 : Finset (Fin (r - p)) := interval (r - p) 0 k
     let A2 : Finset ↥(interval L p r) := intervalTrimCut L p r (k - 1)
-    have heJ (t : Fin (r - p)) : (eJ t).1.val = p + t.val := rfl
+    have heJ (t : Fin (r - p)) : (eJ t).val.val = p + t.val := rfl
     have hA_iff (t : Fin (r - p)) : t ∈ A1 ↔ eJ t ∈ A2 := by
       simp only [A1, A2, mem_interval, Nat.zero_le, true_and, intervalTrimCut,
         Entropy.mem_subregionCut, heJ]
       omega
     let eL : {t : Fin (r - p) // t ∈ A1} ≃ {u : ↥(interval L p r) // u ∈ A2} :=
-      { toFun := fun t ↦ ⟨eJ t.1, (hA_iff t.1).mp t.2⟩
-        invFun := fun u ↦ ⟨eJ.symm u.1, (hA_iff (eJ.symm u.1)).mpr (by simp [u.2])⟩
-        left_inv := fun t ↦ Subtype.ext (eJ.symm_apply_apply t.1)
-        right_inv := fun u ↦ Subtype.ext (eJ.apply_symm_apply u.1) }
+      { toFun := fun t ↦ ⟨eJ t.val, (hA_iff t.val).mp t.property⟩
+        invFun := fun u ↦ ⟨eJ.symm u.val, (hA_iff (eJ.symm u.val)).mpr (by simp [u.property])⟩
+        left_inv := fun t ↦ Subtype.ext (eJ.symm_apply_apply t.val)
+        right_inv := fun u ↦ Subtype.ext (eJ.apply_symm_apply u.val) }
     let eR : {t : Fin (r - p) // t ∉ A1} ≃ {u : ↥(interval L p r) // u ∉ A2} :=
-      { toFun := fun t ↦ ⟨eJ t.1, fun h ↦ t.2 ((hA_iff t.1).mpr h)⟩
-        invFun := fun u ↦ ⟨eJ.symm u.1, fun h ↦ u.2 (by simpa using (hA_iff (eJ.symm u.1)).mp h)⟩
-        left_inv := fun t ↦ Subtype.ext (eJ.symm_apply_apply t.1)
-        right_inv := fun u ↦ Subtype.ext (eJ.apply_symm_apply u.1) }
+      { toFun := fun t ↦ ⟨eJ t.val, fun h ↦ t.property ((hA_iff t.val).mpr h)⟩
+        invFun := fun u ↦ ⟨eJ.symm u.val, fun h ↦
+          u.property (by simpa using (hA_iff (eJ.symm u.val)).mp h)⟩
+        left_inv := fun t ↦ Subtype.ext (eJ.symm_apply_apply t.val)
+        right_inv := fun u ↦ Subtype.ext (eJ.apply_symm_apply u.val) }
     let fL := Equiv.piCongrLeft' (fun _ ↦ Fin q) eL
     let fR := Equiv.piCongrLeft' (fun _ ↦ Fin q) eR
     have hmat : cutMatrix A1 (intervalReadVec hpr hrL (vectors i)) =
@@ -225,11 +226,12 @@ private theorem isOpenMPS_concat {n1 n2 q b1 b2 : ℕ}
   rcases lt_trichotomy j n1 with hlt | hEq | hgt
   · let eA : ManyBody.RegionConfig (fun _ : Fin (n1 + n2) ↦ Fin q) (interval (n1 + n2) 0 j) →
         ManyBody.RegionConfig (fun _ : Fin n1 ↦ Fin q) (interval n1 0 j) :=
-      fun a t ↦ a ⟨⟨t.1.val, by omega⟩, mem_interval.mpr ⟨Nat.zero_le _, (mem_interval.mp t.2).2⟩⟩
+      fun a t ↦ a ⟨⟨t.val.val, by omega⟩, mem_interval.mpr ⟨Nat.zero_le _,
+        (mem_interval.mp t.property).2⟩⟩
     let eB1 : ({t : Fin (n1 + n2) // t ∉ interval (n1 + n2) 0 j} → Fin q) →
         ({t : Fin n1 // t ∉ interval n1 0 j} → Fin q) :=
-      fun b t ↦ b ⟨⟨t.1.val, by omega⟩, fun h ↦
-        t.2 (mem_interval.mpr ⟨Nat.zero_le _, (mem_interval.mp h).2⟩)⟩
+      fun b t ↦ b ⟨⟨t.val.val, by omega⟩, fun h ↦
+        t.property (mem_interval.mpr ⟨Nat.zero_le _, (mem_interval.mp h).2⟩)⟩
     let eB2 : ({t : Fin (n1 + n2) // t ∉ interval (n1 + n2) 0 j} → Fin q) → (Fin n2 → Fin q) :=
       fun b t ↦ b ⟨⟨n1 + t.val, by omega⟩, by simp [mem_interval]; omega⟩
     have hfac : cutMatrix (interval (n1 + n2) 0 j) ψ =
@@ -285,12 +287,12 @@ private theorem isOpenMPS_concat {n1 n2 q b1 b2 : ℕ}
       fun a i ↦ a ⟨⟨i.val, by omega⟩, mem_interval.mpr ⟨Nat.zero_le _, by dsimp; omega⟩⟩
     let eA2 : ManyBody.RegionConfig (fun _ : Fin (n1 + n2) ↦ Fin q) (interval (n1 + n2) 0 j) →
         ManyBody.RegionConfig (fun _ : Fin n2 ↦ Fin q) (interval n2 0 (j - n1)) :=
-      fun a t ↦ a ⟨⟨n1 + t.1.val, by omega⟩,
-        mem_interval.mpr ⟨Nat.zero_le _, by have := (mem_interval.mp t.2).2; dsimp; omega⟩⟩
+      fun a t ↦ a ⟨⟨n1 + t.val.val, by omega⟩,
+        mem_interval.mpr ⟨Nat.zero_le _, by have := (mem_interval.mp t.property).2; dsimp; omega⟩⟩
     let eB : ({t : Fin (n1 + n2) // t ∉ interval (n1 + n2) 0 j} → Fin q) →
         ({t : Fin n2 // t ∉ interval n2 0 (j - n1)} → Fin q) :=
-      fun b t ↦ b ⟨⟨n1 + t.1.val, by omega⟩, fun h ↦
-        t.2 (mem_interval.mpr ⟨Nat.zero_le _, by
+      fun b t ↦ b ⟨⟨n1 + t.val.val, by omega⟩, fun h ↦
+        t.property (mem_interval.mpr ⟨Nat.zero_le _, by
           have := (mem_interval.mp h).2; dsimp at this; omega⟩)⟩
     have hfac : cutMatrix (interval (n1 + n2) 0 j) ψ =
         Matrix.diagonal (fun a ↦ f1 (eA1 a)) *
@@ -377,10 +379,11 @@ theorem isIntervalOpenMPS_adjacentIntervalMerge {L q p k r d1 d2 b1 b2 : ℕ}
     let u := (e1 (finProdFinEquiv.symm idx).1 : EuclideanSpace ℂ (interval L p k → Fin q))
     let v := (e2 (finProdFinEquiv.symm idx).2 : EuclideanSpace ℂ (interval L k r → Fin q))
     have hcat := isOpenMPS_concat_eq (show (k - p) + (r - k) = r - p by omega)
-      (hb1 u (e1 _).2) (hb2 v (e2 _).2)
+      (hb1 u (e1 _).property) (hb2 v (e2 _).property)
     have hcongr_gen : ∀ {R T : Finset (Fin L)} (h : R = T)
         (c : ManyBody.RegionConfig (fun _ : Fin L ↦ Fin q) T) (t : ↥R),
-        (ManyBody.configurationCongr (fun _ : Fin L ↦ Fin q) h).symm c t = c ⟨t.1, h ▸ t.2⟩ := by
+        (ManyBody.configurationCongr (fun _ : Fin L ↦ Fin q) h).symm c t =
+          c ⟨t.val, h ▸ t.property⟩ := by
       intro R T h; subst h; intro c t; rfl
     have hEq : (fun x : Fin (r - p) → Fin q ↦ gen idx
         (fun t ↦ x ((intervalShiftOrderIso (hpk.trans hkr) hrL).symm t))) =
@@ -401,8 +404,8 @@ theorem isIntervalOpenMPS_adjacentIntervalMerge {L q p k r d1 d2 b1 b2 : ℕ}
         change (ManyBody.configurationCongr (fun _ : Fin L ↦ Fin q)
           (ManyBody.interval_union_interval hpk hkr)).symm _ _ = _
         rw [hcongr_gen]
-        have ht := mem_interval.mp t.2
-        change x ⟨t.1.val - p, _⟩ = x ⟨(k - p) + (t.1.val - k), _⟩
+        have ht := mem_interval.mp t.property
+        change x ⟨t.val.val - p, _⟩ = x ⟨(k - p) + (t.val.val - k), _⟩
         congr 1; apply Fin.ext; dsimp; omega
     dsimp only [IsIntervalOpenMPS]
     rw [hEq]
@@ -560,7 +563,7 @@ theorem isIntervalOpenMPS_iSup_wordFamily {L q p r n B power d b : ℕ}
       IsIntervalOpenMPS hpr hrL (B ^ power * b) (gen idx) := by
     dsimp only [gen]
     rw [hword_eq]
-    exact (hword_mpo _).apply_openMPS (hb _ (eS _).2)
+    exact (hword_mpo _).apply_openMPS (hb _ (eS _).property)
   exact IsOpenMPS.mono (isIntervalOpenMPS_of_mem_span_range gen hgen hw_span)
     (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ hd))
 
@@ -574,7 +577,7 @@ theorem isIntervalOpenMPS_fullInterval_iff {L q b : ℕ}
     (v : EuclideanSpace ℂ (interval L 0 L → Fin q)) :
     IsIntervalOpenMPS (Nat.zero_le L) le_rfl b v ↔ IsOpenMPS L q b (fullIntervalRead L q v) := by
   have hlen : L - 0 = L := Nat.sub_zero L
-  have hfun : (fun x : Fin L → Fin q ↦ v (fun u ↦ x ⟨u.1.val - 0, by omega⟩)) =
+  have hfun : (fun x : Fin L → Fin q ↦ v (fun u ↦ x ⟨u.val.val - 0, by omega⟩)) =
       fullIntervalRead L q v := by
     funext x; rfl
   unfold IsIntervalOpenMPS

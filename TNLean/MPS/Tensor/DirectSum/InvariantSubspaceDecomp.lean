@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import QICLean.Kraus.ProjectionTriangularTrace
 import TNLean.MPS.Tensor.Defs
-import TNLean.MPS.Tensor.DirectSum.GaugeEquiv
+import TNLean.MPS.Tensor.DirectSum.BlockGauge
 import Mathlib.Algebra.GroupWithZero.Idempotent
 import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.Data.Fintype.EquivFin
@@ -28,8 +28,6 @@ This file connects the generic projection-triangular word-trace theorem to
 
 This module provides the explicit two-block tensor constructor and the elementary
 matrix-evaluation lemmas used in the invariant-subspace decomposition theorem.
-
-The main decomposition theorem is in `TNLean.MPS.Structure.InvariantSubspaceDecomp`.
 
 ## Invariant subspace decomposition for MPS tensors
 

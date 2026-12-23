@@ -229,14 +229,14 @@ theorem sourceCutM₂_tensorProductProd {α β : Type*} {D E : ℕ}
   simp [sourceCutM₂, tensorProductProd, Matrix.reindex_apply]
 
 /-- The right source rank is multiplicative under `tensorProductProd`. -/
-theorem rightRank_tensorProductProd {α β : Type*} [Fintype α] [Fintype β] {D E : ℕ}
+theorem rightRank_tensorProductProd {α β : Type*} [Finite α] [Finite β] {D E : ℕ}
     (U : MPTensor (α × α) (Fin D)) (V : MPTensor (β × β) (Fin E)) :
     r[tensorProductProd U V] = r[U] * r[V] := by
   rw [rightRank, sourceCutM₁_tensorProductProd, Matrix.rank_reindex, Matrix.rank_kronecker]
   rfl
 
 /-- The left source rank is multiplicative under `tensorProductProd`. -/
-theorem leftRank_tensorProductProd {α β : Type*} [Fintype α] [Fintype β] {D E : ℕ}
+theorem leftRank_tensorProductProd {α β : Type*} [Finite α] [Finite β] {D E : ℕ}
     (U : MPTensor (α × α) (Fin D)) (V : MPTensor (β × β) (Fin E)) :
     ℓ[tensorProductProd U V] = ℓ[U] * ℓ[V] := by
   rw [leftRank, sourceCutM₂_tensorProductProd, Matrix.rank_reindex, Matrix.rank_kronecker]

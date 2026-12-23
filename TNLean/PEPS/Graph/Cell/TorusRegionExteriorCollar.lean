@@ -119,10 +119,10 @@ private theorem integerSquare_periodTranslate (width height : ℕ) (b j : ℤ ×
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable (R : Finset (TorusVertex width height))
 variable (F : C(torusRegionRealization R, ℝ × ℝ))
-variable (hF : ∀ p, torusRealProjection width height (F p) = p.1)
+variable (hF : ∀ p, torusRealProjection width height (F p) = p.val)
 variable (L : {v // v ∈ R} → ℤ × ℤ)
 variable (hL : ∀ v, (((L v).1 : ℝ), ((L v).2 : ℝ)) =
-  F ⟨torusVertexPoint v.1, torusVertexPoint_mem_torusRegionRealization R v.1 v.2⟩)
+  F ⟨torusVertexPoint v.val, torusVertexPoint_mem_torusRegionRealization R v.val v.property⟩)
 
 include F hF hL
 

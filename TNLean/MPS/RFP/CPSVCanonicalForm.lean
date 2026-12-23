@@ -25,7 +25,7 @@ square-root correction to the source display: the decomposition uses
 
 ## Blocks of a literal CPSV renormalization fixed point
 
-This file proves the first source-facing part of arXiv:1606.00608, Corollary 3.12
+This file proves the first part of arXiv:1606.00608, Corollary 3.12
 (lines 583--590), using the observation in its proof at line 1303 that every
 normal-tensor block of a renormalization fixed point is itself a
 renormalization fixed point.
@@ -367,7 +367,6 @@ private theorem mixedMapLM_copy_idempotent_iff {d D₁ D₂ D : ℕ}
   subst D₁
   subst D₂
   simp only [cast_eq, Kraus.mixedMapLM_smul, Kraus.mixedMapLM_self]
-  change IsIdempotentElem ((c * starRingEnd ℂ e) • Kraus.mapLM A) ↔ _
   have hcp : c * starRingEnd ℂ e ≠ 0 := mul_ne_zero (Complex.ne_zero_of_norm_eq_one hc)
     ((map_ne_zero (starRingEnd ℂ)).2 (Complex.ne_zero_of_norm_eq_one he))
   rw [isIdempotentElem_smul_transferMap_iff A hA hA_ne hcp]

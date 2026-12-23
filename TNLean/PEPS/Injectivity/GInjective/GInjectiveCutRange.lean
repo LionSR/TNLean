@@ -34,8 +34,7 @@ namespace TNLean.PEPS
 variable {G Phys Out : Type*} [Group G] [Fintype G] [DecidableEq G]
 variable [Fintype Phys] [DecidableEq Phys] [Fintype Out] [DecidableEq Out]
 
-noncomputable local instance instInvertibleCardCutRange : Invertible (Fintype.card G : ℂ) :=
-  invertibleOfNonzero (Nat.cast_ne_zero.mpr Fintype.card_ne_zero)
+attribute [local instance] Representation.invertibleFintypeCardComplex
 
 /-- Contract the common regular boundary of two open physical maps.
 Source: SCP10, proof of Theorem 6.9, lines 2043–2076. -/

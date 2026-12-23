@@ -8,6 +8,7 @@ import TNLean.MPS.Examples.CZX.Gauging.CZXGaussCircuitTuple
 import TNLean.MPS.Operator.Simple.PlaceAlongRingWindowMonomial
 import TNLean.MPS.MPDO.GaugeInvariantSubspace
 import TNLean.MPS.MPDO.GaussProjectorPlacement
+import TNLean.Algebra.CyclicSuccessor
 
 /-!
 # The gauge-invariant subspace of the displayed CZX circuit tuple
@@ -102,26 +103,12 @@ def chainFlip (j : Fin N) : Equiv.Perm (Fin N → Site) :=
 theorem chainFlip_apply (j : Fin N) (s : Fin N → Site) : chainFlip j s = s + flipPattern j :=
   rfl
 
-theorem succ_ne_self (hN : 2 ≤ N) (j : Fin N) : j + 1 ≠ j := by
-  intro h
-  have h1 := add_eq_left.mp h
-  rw [Fin.one_eq_zero_iff] at h1
-  omega
-
-theorem succ_succ_ne_self (hN : 3 ≤ N) (j : Fin N) : j + 1 + 1 ≠ j := by
-  intro h
-  rw [add_assoc] at h
-  have h1 := congrArg Fin.val (add_eq_left.mp h)
-  rw [Fin.val_add, Fin.val_one', Fin.val_zero, Nat.mod_eq_of_lt (by omega : 1 < N),
-    Nat.mod_eq_of_lt (by omega : 1 + 1 < N)] at h1
-  omega
-
 theorem flipPattern_apply_self (hN : 2 ≤ N) (j : Fin N) : flipPattern j j = ((1, 1), 1) := by
-  simp [flipPattern, (succ_ne_self hN j).symm]
+  simp [flipPattern, (Fin.add_one_ne_self hN j).symm]
 
 theorem flipPattern_apply_succ (hN : 2 ≤ N) (j : Fin N) :
     flipPattern j (j + 1) = ((0, 0), 1) := by
-  simp [flipPattern, succ_ne_self hN j]
+  simp [flipPattern, Fin.add_one_ne_self hN j]
 
 theorem flipPattern_apply_of_ne (j k : Fin N) (hk : k ≠ j) (hk1 : k ≠ j + 1) :
     flipPattern j k = 0 := by
@@ -160,9 +147,9 @@ theorem bondExponent_holonomy (hN : 3 ≤ N) (j : Fin N) (s : Fin N → Site) :
       bondExponent (j + 1) s + bondExponent j (chainFlip (j + 1) s) +
         2 * ((bLabel (j + 1) s).val : ZMod 4) := by
   have h2 : 2 ≤ N := by omega
-  have hj1 : j + 1 ≠ j := succ_ne_self h2 j
-  have hj2 : j + 1 + 1 ≠ j := succ_succ_ne_self hN j
-  have hj2' : j + 1 + 1 ≠ j + 1 := succ_ne_self h2 (j + 1)
+  have hj1 : j + 1 ≠ j := Fin.add_one_ne_self h2 j
+  have hj2 : j + 1 + 1 ≠ j := Fin.add_one_add_one_ne_self hN j
+  have hj2' : j + 1 + 1 ≠ j + 1 := Fin.add_one_ne_self h2 (j + 1)
   have hsub : j + 1 - 1 = j := add_sub_cancel_right j 1
   simp only [bondExponent, bLabel, chainFlip_apply, Pi.add_apply, flipPattern_apply_self h2,
     flipPattern_apply_succ h2, flipPattern_apply_of_ne j (j + 1 + 1) hj2 hj2',
@@ -237,7 +224,7 @@ theorem chainFlip_fiberEquiv (hN : 2 ≤ N) (j : Fin N)
     sub_eq_iff_eq_add]
   by_cases hkj : k = j
   · subst hkj
-    simp [(succ_ne_self hN k).symm]
+    simp [(Fin.add_one_ne_self hN k).symm]
     constructor <;> ring
   · by_cases hkj1 : k = j + 1
     · subst hkj1
@@ -372,7 +359,7 @@ theorem commonFixedSubmodule_placedGaussProjector_circuitTuple (N : ℕ) (hN : 2
         toLin' (placedGaussProjector 4 (Multiplicative (ZMod 2)) N hN j circuitTuple)) =
       LinearMap.commonFixedSubmodule fun j : Fin N ↦ toLin' (placedGaussOperator N hN j) := by
   ext v
-  simp only [LinearMap.mem_commonFixedSubmodule_iff, toLin'_apply,
+  simp only [LinearMap.mem_commonFixedSubmodule_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
     placedGaussProjector_circuitTuple, inv_two_smul_add_mulVec_eq_iff]
 
 /-- The placed Gauss operator in monomial form: its permutation acts on the two-site
@@ -548,7 +535,7 @@ theorem finrank_commonFixedSubmodule_placedGaussProjector_circuitTuple (N : ℕ)
         exact fiberPhase_mul_fiberPhase_flip h2 j pb γ)]
   let hequiv : {x : (Fin N → ZMod 2) × (Fin N → ZMod 2) //
       Hypercube.IsTrivialHolonomy fiberPhase x} ≃ (Fin N → ZMod 2) :=
-    { toFun := fun x ↦ x.1.1
+    { toFun := fun x ↦ x.val.1
       invFun := fun p ↦ ⟨(p, 0), (isTrivialHolonomy_fiberPhase_iff hN (p, 0)).mpr rfl⟩
       left_inv := fun x ↦ by
         obtain ⟨⟨p, b⟩, h⟩ := x

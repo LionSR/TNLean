@@ -52,31 +52,6 @@ open TNLean.MPS.AreaLaw Matrix
 
 section BufferScheduleBounds
 
-private theorem clog_add_one_le_four_log_add_two {L : ℕ} (hL : 2 ≤ L) :
-    (Nat.clog 2 L : ℝ) + 1 ≤ 4 * Real.log ((L : ℝ) + 2) := by
-  have hclog1 : 1 ≤ Nat.clog 2 L := by
-    have h0 : 0 < Nat.clog 2 L := Nat.clog_pos (by decide) (by omega)
-    omega
-  have hpow_lt : 2 ^ (Nat.clog 2 L - 1) < L :=
-    (Nat.lt_clog_iff_pow_lt (by decide : 1 < 2)).mp (by omega)
-  have hpow_le : ((2 : ℝ) ^ (Nat.clog 2 L - 1)) ≤ (L : ℝ) + 2 := by
-    have : (2 ^ (Nat.clog 2 L - 1) : ℕ) ≤ L + 2 := by omega
-    exact_mod_cast this
-  have hlog_pow : ((Nat.clog 2 L - 1 : ℕ) : ℝ) * Real.log 2 ≤ Real.log ((L : ℝ) + 2) := by
-    have hlog := Real.log_le_log (by positivity) hpow_le
-    rwa [Real.log_pow] at hlog
-  have hlog2 : (1 / 2 : ℝ) < Real.log 2 := by linarith only [Real.log_two_gt_d9]
-  have hpred : ((Nat.clog 2 L - 1 : ℕ) : ℝ) ≤ 2 * Real.log ((L : ℝ) + 2) := by
-    nlinarith only [hlog_pow, hlog2, Nat.cast_nonneg (α := ℝ) (Nat.clog 2 L - 1)]
-  have hLL1 : (1 : ℝ) ≤ Real.log ((L : ℝ) + 2) := by
-    have h4 : (4 : ℝ) ≤ (L : ℝ) + 2 := by exact_mod_cast (show 4 ≤ L + 2 by omega)
-    have he4 : Real.exp 1 ≤ 4 := by linarith only [Real.exp_one_lt_d9]
-    calc (1 : ℝ) = Real.log (Real.exp 1) := (Real.log_exp 1).symm
-      _ ≤ Real.log ((L : ℝ) + 2) := Real.log_le_log (Real.exp_pos 1) (he4.trans h4)
-  have hcast : (Nat.clog 2 L : ℝ) = ((Nat.clog 2 L - 1 : ℕ) : ℝ) + 1 := by
-    exact_mod_cast (Nat.sub_add_cancel hclog1).symm
-  linarith only [hcast, hpred, hLL1]
-
 private theorem log_le_clog_add_one {L : ℕ} (hL : 2 ≤ L) :
     Real.log (L : ℝ) ≤ (Nat.clog 2 L : ℝ) + 1 := by
   have hle : (L : ℝ) ≤ (2 : ℝ) ^ Nat.clog 2 L := by

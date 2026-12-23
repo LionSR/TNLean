@@ -62,11 +62,11 @@ private theorem pairConjugacyClass_centralizer_eq_iff (g : G)
 conjugacy class prescribed. Source: SCP10, following Theorem 5.9, lines 1613–1621. -/
 def centralizerConjClassToCommutingPair (g : G)
     (C : ConjClasses (Subgroup.centralizer ({g} : Set G))) :
-    {C : CommutingPairConjugacyClass G // C.1.firstConjClass = ConjClasses.mk g} :=
+    {C : CommutingPairConjugacyClass G // C.val.firstConjClass = ConjClasses.mk g} :=
   Quotient.lift (fun h : Subgroup.centralizer ({g} : Set G) ↦
     ⟨⟨pairConjugacyClass G (g, h), by
       rw [PairConjugacyClass.isCommuting_pairConjugacyClass]
-      exact (Subgroup.mem_centralizer_singleton_iff.mp h.2).symm⟩, rfl⟩) (by
+      exact (Subgroup.mem_centralizer_singleton_iff.mp h.property).symm⟩, rfl⟩) (by
       intro h k hhk
       apply Subtype.ext
       apply Subtype.ext
@@ -77,7 +77,7 @@ private theorem centralizerConjClassToCommutingPair_injective (g : G) :
   intro C D
   refine Quotient.inductionOn₂ C D (fun h k hhk ↦ ?_)
   apply (pairConjugacyClass_centralizer_eq_iff g h k).mp
-  exact congrArg (fun C ↦ C.1.1) hhk
+  exact congrArg (fun C ↦ C.val.val) hhk
 
 private theorem centralizerConjClassToCommutingPair_surjective (g : G) :
     Function.Surjective (centralizerConjClassToCommutingPair g) := by
@@ -106,7 +106,7 @@ pair classes whose first conjugacy class is `[g]`. Source: SCP10, following
 Theorem 5.9, lines 1613–1621. -/
 def centralizerConjClassEquivCommutingPairFiber (g : G) :
     ConjClasses (Subgroup.centralizer ({g} : Set G)) ≃
-      {C : CommutingPairConjugacyClass G // C.1.firstConjClass = ConjClasses.mk g} :=
+      {C : CommutingPairConjugacyClass G // C.val.firstConjClass = ConjClasses.mk g} :=
   Equiv.ofBijective (centralizerConjClassToCommutingPair g)
     ⟨centralizerConjClassToCommutingPair_injective g,
       centralizerConjClassToCommutingPair_surjective g⟩
@@ -119,7 +119,7 @@ def commutingPairConjugacyClassEquivSigmaCentralizerOfRepresentatives
     CommutingPairConjugacyClass G ≃
       (C : ConjClasses G) × ConjClasses (Subgroup.centralizer ({r C} : Set G)) :=
   (Equiv.sigmaFiberEquiv (fun C : CommutingPairConjugacyClass G ↦
-    C.1.firstConjClass)).symm.trans (Equiv.sigmaCongrRight fun C ↦ by
+    C.val.firstConjClass)).symm.trans (Equiv.sigmaCongrRight fun C ↦ by
       simpa only [hr C] using (centralizerConjClassEquivCommutingPairFiber (r C)).symm)
 
 /-- A commuting pair class is a conjugacy class `[g]` together with a conjugacy

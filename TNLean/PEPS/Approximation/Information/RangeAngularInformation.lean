@@ -21,7 +21,7 @@ The proof of Proposition 3.4 uses the Hamiltonian only through two estimates for
 the family: the cell bound of Lemma 3.2 on the square (`SquareCellInformationBound`) and the
 information reset of Lemma 3.3 (`SquareResetBound`). For any family with these two estimates the
 proposition is `isAngularScale_of_bounds`, in
-`TNLean.PEPS.Approximation.AngularInformationFromCollar`, which also gives the range-one
+`TNLean.PEPS.Approximation.Information.AngularInformationFromCollar`, which also gives the range-one
 statements. This file supplies the two estimates for the
 range-`R` family: the cell bound from the integer-domain bound at range `R`
 (`cell_conditionalMutualInformation_le_closed`), and the reset from Lemma 3.3 at range `R`
@@ -105,13 +105,13 @@ theorem IsRangeSquareGroundState.squareResetBound {q R : ℕ} (hq : 1 ≤ q) {J 
   intro L hL Ω hΩ Rg C R₀ C₀ hRC hR₀ hC₀ b hb hI hRw hCw
   obtain ⟨H, hH, hHJ, E₀, hgap⟩ := hΩ
   set σ := rectangleSiteEquiv L L
-  have hval (v : SquareLatticeVertex L L) : (σ v).1 = rectangleEmbedding v :=
+  have hval (v : SquareLatticeVertex L L) : (σ v).val = rectangleEmbedding v :=
     rectangleSiteEquiv_val L L v
   have hfar {T T₀ : Finset (SquareLatticeVertex L L)}
       (hT : ∀ x ∈ T₀, ∀ y, y ∉ T → rangeResetWidth R J Δ p * (1 + b + Real.log L) <
         (supDist (rectangleEmbedding x) (rectangleEmbedding y) : ℝ)) :
       ∀ x ∈ T₀.map σ.toEmbedding, ∀ y, y ∉ T.map σ.toEmbedding →
-        rangeResetWidth R J Δ p * (1 + b + Real.log L) < (supDist x.1 y.1 : ℝ) := by
+        rangeResetWidth R J Δ p * (1 + b + Real.log L) < (supDist x.val y.val : ℝ) := by
     intro x hx y hy
     obtain ⟨u, hu, rfl⟩ := Finset.mem_map.mp hx
     obtain ⟨v, rfl⟩ := σ.surjective y

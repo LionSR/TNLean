@@ -30,7 +30,7 @@ requires no injectivity or normality input:
   `P (u + w₁.length • 1)` is absorbed by idempotency.
 
 These are the `A_u^i`/`F_u` building blocks for the sector-match case. In
-`TNLean.MPS.Periodic.Overlap.SectorMatch.Contraction`, the theorem
+`TNLean.MPS.CanonicalForm.Periodic.Overlap.SectorMatchCyclicTransport`, the theorem
 `sectorTensor_proportional_of_blockedMatch` uses their right-inverse contraction
 to obtain the uniform product-tensor identity, applies
 `PiTensorProduct.exists_kappa_product_one_of_tprod_eq_root_smul`,

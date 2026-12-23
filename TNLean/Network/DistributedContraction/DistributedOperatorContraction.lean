@@ -385,43 +385,43 @@ abbrev Link := {e // e ∈ distributedLinks gates participants root}
 
 /-- Gates whose local branch label is visible at party `p`.
 Theorem 5.2, `04-compression.tex:565–579`. -/
-abbrev GateAt (p : Party) := {g : ActiveGate gates // p ∈ participants g.1}
+abbrev GateAt (p : Party) := {g : ActiveGate gates // p ∈ participants g.val}
 
 /-- A sample position for each unordered pair of distinct gate participants.
 Theorem 5.2, `04-compression.tex:568–571`. -/
 abbrev Sample := Σ g : ActiveGate gates,
-  {pair // pair ∈ pairSampleLabels (participants g.1)}
+  {pair // pair ∈ pairSampleLabels (participants g.val)}
 
 /-- Sample positions incident to a party, without selecting any gate branch.
 Theorem 5.2, `04-compression.tex:568–579`. -/
-abbrev SampleAt (p : Party) := {s : Sample gates participants // p ∈ s.2.1.toFinset}
+abbrev SampleAt (p : Party) := {s : Sample gates participants // p ∈ s.2.val.toFinset}
 
 /-- The star link from an active gate's root to one other participant.
 Theorem 5.2, `04-compression.tex:565–568`. -/
-def starLink (g : ActiveGate gates) (q : {p // p ∈ (participants g.1).erase (root g.1)}) :
+def starLink (g : ActiveGate gates) (q : {p // p ∈ (participants g.val).erase (root g.val)}) :
     Link gates participants root :=
-  ⟨(g.1, Sum.inl q.1), by
+  ⟨(g.val, Sum.inl q.val), by
     simp only [mem_distributedLinks, gateLinkLabels, Finset.inl_mem_disjSum]
-    exact ⟨g.2, q.2⟩⟩
+    exact ⟨g.property, q.property⟩⟩
 
 /-- The tagged sample link of one pair position.
 Theorem 5.2, `04-compression.tex:568–571`. -/
 def sampleLink (s : Sample gates participants) : Link gates participants root :=
-  ⟨(s.1.1, Sum.inr s.2.1), by
+  ⟨(s.1.val, Sum.inr s.2.val), by
     simp only [mem_distributedLinks, gateLinkLabels, Finset.inr_mem_disjSum]
-    exact ⟨s.1.2, s.2.2⟩⟩
+    exact ⟨s.1.property, s.2.property⟩⟩
 
 /-- The first endpoint, orienting unordered sample pairs by a quotient representative.
 Theorem 5.2, `04-compression.tex:565–579`; orientation is bookkeeping only. -/
 def src (e : Link gates participants root) : Party :=
-  match e.1.2 with
-  | Sum.inl _ => root e.1.1
+  match e.val.2 with
+  | Sum.inl _ => root e.val.1
   | Sum.inr pair => pair.out.1
 
 /-- The second endpoint of a star or sample link.
 Theorem 5.2, `04-compression.tex:565–579`. -/
 def tgt (e : Link gates participants root) : Party :=
-  match e.1.2 with
+  match e.val.2 with
   | Sum.inl q => q
   | Sum.inr pair => pair.out.2
 
@@ -429,7 +429,7 @@ def tgt (e : Link gates participants root) : Party :=
 Theorem 5.2, `04-compression.tex:581–588`. -/
 theorem endpoints_eq (e : Link gates participants root) :
     {src gates participants root e, tgt gates participants root e} =
-      distributedLinkParties root e.1 := by
+      distributedLinkParties root e.val := by
   rcases e with ⟨⟨g, label⟩, he⟩
   cases label with
   | inl q => rfl
@@ -441,13 +441,13 @@ theorem endpoints_eq (e : Link gates participants root) :
 /-- Local link incidences read each actual link once.
 Theorem 5.2, `04-compression.tex:565–579`. -/
 abbrev LinkAt (p : Party) :=
-  {e : Link gates participants root // p ∈ distributedLinkParties root e.1}
+  {e : Link gates participants root // p ∈ distributedLinkParties root e.val}
 
 /-- A star carries one complete gate label, a sample link one index in `Fin k`.
 Theorem 5.2, `04-compression.tex:565–571`. -/
 def alphabet (Label : Gate → Type) (k : ℕ) (e : Link gates participants root) : Type _ :=
-  match e.1.2 with
-  | Sum.inl _ => Label e.1.1
+  match e.val.2 with
+  | Sum.inl _ => Label e.val.1
   | Sum.inr _ => Fin k
 
 variable (hroot : ∀ g ∈ gates, root g ∈ participants g)
@@ -455,48 +455,48 @@ variable (hroot : ∀ g ∈ gates, root g ∈ participants g)
 /-- Either endpoint of a star is a participant of its owner gate.
 Theorem 5.2, `04-compression.tex:565–568`. -/
 def starGateAt (p : Party) (g : ActiveGate gates)
-    (q : {p // p ∈ (participants g.1).erase (root g.1)})
-    (hp : root g.1 = p ∨ q.1 = p) : GateAt gates participants p :=
-  ⟨g, hp.elim (fun h => h ▸ hroot g.1 g.2)
-    (fun h => h ▸ (Finset.mem_erase.mp q.2).2)⟩
+    (q : {p // p ∈ (participants g.val).erase (root g.val)})
+    (hp : root g.val = p ∨ q.val = p) : GateAt gates participants p :=
+  ⟨g, hp.elim (fun h => h ▸ hroot g.val g.property)
+    (fun h => h ▸ (Finset.mem_erase.mp q.property).2)⟩
 
 /-- The participating root's local occurrence of its gate label.
 Theorem 5.2, `04-compression.tex:565–573`. -/
-def rootGateAt (g : ActiveGate gates) : GateAt gates participants (root g.1) :=
-  ⟨g, hroot g.1 g.2⟩
+def rootGateAt (g : ActiveGate gates) : GateAt gates participants (root g.val) :=
+  ⟨g, hroot g.val g.property⟩
 
 /-- A star read at either endpoint as a local virtual incidence.
 Theorem 5.2, `04-compression.tex:565–568`. -/
 def starLinkAt (p : Party) (g : ActiveGate gates)
-    (q : {p // p ∈ (participants g.1).erase (root g.1)})
-    (hp : root g.1 = p ∨ q.1 = p) : LinkAt gates participants root p :=
+    (q : {p // p ∈ (participants g.val).erase (root g.val)})
+    (hp : root g.val = p ∨ q.val = p) : LinkAt gates participants root p :=
   ⟨starLink gates participants root g q, by
-    change p ∈ {root g.1, q.1}
+    change p ∈ {root g.val, q.val}
     simpa only [Finset.mem_insert, Finset.mem_singleton, eq_comm] using hp⟩
 
 /-- A sample position read through its actual local sample link.
 Theorem 5.2, `04-compression.tex:568–571`. -/
 def sampleLinkAt (p : Party) (s : SampleAt gates participants p) :
     LinkAt gates participants root p :=
-  ⟨sampleLink gates participants root s.1, s.2⟩
+  ⟨sampleLink gates participants root s.val, s.property⟩
 
 variable (Label : Gate → Type) (k : ℕ)
 
 /-- The local gate-label assignment, including the full ket/bra pair in density applications.
 Theorem 5.2, `04-compression.tex:565–579`. -/
-abbrev GateLabelsAt (p : Party) := (g : GateAt gates participants p) → Label g.1.1
+abbrev GateLabelsAt (p : Party) := (g : GateAt gates participants p) → Label g.val.val
 
 /-- A local virtual assignment with no private-memory or garbage indices.
 Theorem 5.2, `04-compression.tex:571–579`. -/
 abbrev LinkLabelsAt (p : Party) :=
-  (e : LinkAt gates participants root p) → alphabet gates participants root Label k e.1
+  (e : LinkAt gates participants root p) → alphabet gates participants root Label k e.val
 
 /-- Gate-label equality at every incident star edge. No sample or physical condition is imposed.
 Theorem 5.2, `04-compression.tex:565–568`. -/
 def StarConsistent (p : Party) (η : LinkLabelsAt gates participants root Label k p)
     (ξ : GateLabelsAt gates participants Label p) : Prop :=
-  ∀ (g : ActiveGate gates) (q : {p // p ∈ (participants g.1).erase (root g.1)})
-    (hp : root g.1 = p ∨ q.1 = p),
+  ∀ (g : ActiveGate gates) (q : {p // p ∈ (participants g.val).erase (root g.val)})
+    (hp : root g.val = p ∨ q.val = p),
     η (starLinkAt gates participants root p g q hp) =
       ξ (starGateAt gates participants root hroot p g q hp)
 
@@ -511,8 +511,8 @@ A singleton gate has no star but its label is still summed at this root.
 Theorem 5.2, `04-compression.tex:572–573`. -/
 def rootCoefficient (c : (g : Gate) → Label g → ℂ) (p : Party)
     (ξ : GateLabelsAt gates participants Label p) : ℂ :=
-  ∏ g : {g : ActiveGate gates // root g.1 = p},
-    c g.1.1 (ξ ⟨g.1, by simpa only [g.2] using hroot g.1.1 g.1.2⟩)
+  ∏ g : {g : ActiveGate gates // root g.val = p},
+    c g.val.val (ξ ⟨g.val, by simpa only [g.property] using hroot g.val.val g.val.property⟩)
 
 variable {Out In : Party → Type*}
 
@@ -546,7 +546,7 @@ instance alphabetFintype [∀ g, Fintype (Label g)] (e : Link gates participants
 
 /-- One global branch label per active gate occurrence.
 Theorem 5.2, `04-compression.tex:565–568`. -/
-abbrev GateLabels := (g : ActiveGate gates) → Label g.1
+abbrev GateLabels := (g : ActiveGate gates) → Label g.val
 
 /-- One global virtual label per actual star/sample link.
 Theorem 5.2, `04-compression.tex:565–571`. -/
@@ -556,17 +556,17 @@ abbrev LinkLabels := (e : Link gates participants root) →
 /-- Restrict global gate labels to the occurrences involving party `p`.
 Theorem 5.2, `04-compression.tex:565–579`. -/
 def restrictGates (ξ : GateLabels gates Label) (p : Party) :
-    GateLabelsAt gates participants Label p := fun g => ξ g.1
+    GateLabelsAt gates participants Label p := fun g => ξ g.val
 
 /-- Restrict global link labels to those incident to a party.
 Theorem 5.2, `04-compression.tex:565–579`. -/
 def restrictLinks (η : LinkLabels gates participants root Label k) (p : Party) :
-    LinkLabelsAt gates participants root Label k p := fun e => η e.1
+    LinkLabelsAt gates participants root Label k p := fun e => η e.val
 
 /-- Restrict a global sample assignment to the sample positions at a party.
 Theorem 5.2, `04-compression.tex:568–579`. -/
 def restrictSamples (j : Sample gates participants → Fin k) (p : Party) :
-    SampleAt gates participants p → Fin k := fun s => j s.1
+    SampleAt gates participants p → Fin k := fun s => j s.val
 
 /-- Replicate each gate's common label on its star and each sample on its tagged pair link.
 Theorem 5.2, `04-compression.tex:565–571`. -/
@@ -602,40 +602,40 @@ abbrev ConsistentConfig :=
 Theorem 5.2, `04-compression.tex:565–568`. -/
 def gateLabelsOfConfig (x : ConsistentConfig gates participants root hroot Label k) :
     GateLabels gates Label :=
-  fun g => x.1.2 (root g.1) (rootGateAt gates participants root hroot g)
+  fun g => x.val.2 (root g.val) (rootGateAt gates participants root hroot g)
 
 /-- Recover one sample value from each actual pair link.
 Theorem 5.2, `04-compression.tex:568–571`. -/
 def samplesOfConfig (x : ConsistentConfig gates participants root hroot Label k) :
     Sample gates participants → Fin k :=
-  fun s => x.1.1 (sampleLink gates participants root s)
+  fun s => x.val.1 (sampleLink gates participants root s)
 
 /-- A star forces each participant's gate label to equal the participating root's label.
 Theorem 5.2, `04-compression.tex:565–568`. -/
 theorem gateLabel_eq_root (x : ConsistentConfig gates participants root hroot Label k)
     (p : Party) (g : GateAt gates participants p) :
-    x.1.2 p g = gateLabelsOfConfig gates participants root hroot Label k x g.1 := by
+    x.val.2 p g = gateLabelsOfConfig gates participants root hroot Label k x g.val := by
   rcases g with ⟨g, hg⟩
-  by_cases hp : root g.1 = p
+  by_cases hp : root g.val = p
   · subst p
     rfl
-  · let q : {p // p ∈ (participants g.1).erase (root g.1)} :=
+  · let q : {p // p ∈ (participants g.val).erase (root g.val)} :=
       ⟨p, Finset.mem_erase.mpr ⟨Ne.symm hp, hg⟩⟩
-    exact (x.2 p g q (Or.inr rfl)).symm.trans
-      (x.2 (root g.1) g q (Or.inl rfl))
+    exact (x.property p g q (Or.inr rfl)).symm.trans
+      (x.property (root g.val) g q (Or.inl rfl))
 
 /-- The recovered global labels reconstruct every actual virtual label.
 Theorem 5.2, `04-compression.tex:565–571`. -/
 theorem sharedLinkLabels_recover (x : ConsistentConfig gates participants root hroot Label k) :
     sharedLinkLabels gates participants root Label k
       (gateLabelsOfConfig gates participants root hroot Label k x)
-      (samplesOfConfig gates participants root hroot Label k x) = x.1.1 := by
+      (samplesOfConfig gates participants root hroot Label k x) = x.val.1 := by
   funext e
   rcases e with ⟨⟨g, label⟩, he⟩
   have h := (mem_distributedLinks gates participants root _).mp he
   cases label with
   | inl q =>
-    exact (x.2 (root g) ⟨g, h.1⟩
+    exact (x.property (root g) ⟨g, h.1⟩
       ⟨q, Finset.inl_mem_disjSum.mp h.2⟩ (Or.inl rfl)).symm
   | inr pair => rfl
 
@@ -664,12 +664,12 @@ def endpointLabels (p : Party)
     (η : LocalConfig (src gates participants root) (tgt gates participants root)
       (alphabet gates participants root Label k) p) :
     LinkLabelsAt gates participants root Label k p :=
-  fun e => if h : src gates participants root e.1 = p then
-    η ⟨(e.1, false), by simp [endpointVertex, h]⟩
+  fun e => if h : src gates participants root e.val = p then
+    η ⟨(e.val, false), by simp [endpointVertex, h]⟩
   else
-    η ⟨(e.1, true), by
-      have hp := e.2
-      rw [← endpoints_eq gates participants root e.1] at hp
+    η ⟨(e.val, true), by
+      have hp := e.property
+      rw [← endpoints_eq gates participants root e.val] at hp
       simp only [Finset.mem_insert, Finset.mem_singleton] at hp
       exact (hp.resolve_left (Ne.symm h)).symm⟩
 
@@ -704,9 +704,9 @@ Theorem 5.2, `04-compression.tex:572–573`. -/
 theorem prod_rootCoefficient (c : (g : Gate) → Label g → ℂ) (ξ : GateLabels gates Label) :
     (∏ p, rootCoefficient gates participants root hroot Label c p
       (restrictGates gates participants Label ξ p)) =
-      ∏ g : ActiveGate gates, c g.1 (ξ g) := by
-  exact Fintype.prod_fiberwise (fun g : ActiveGate gates => root g.1)
-    (fun g => c g.1 (ξ g))
+      ∏ g : ActiveGate gates, c g.val (ξ g) := by
+  exact Fintype.prod_fiberwise (fun g : ActiveGate gates => root g.val)
+    (fun g => c g.val (ξ g))
 
 /-- The local operator tensor read on the two endpoint incidences of the existing network.
 All sums over private coordinates have already been supplied in the local matrices.
@@ -757,7 +757,7 @@ theorem contractedOperator_eq_branchSampleSum (c : (g : Gate) → Label g → �
       (SampleAt gates participants p → Fin k) → Matrix (Out p) (In p) ℂ)
     (x : (p : Party) → Out p) (y : (p : Party) → In p) :
     contractedOperator gates participants root hroot Label k c T x y =
-      ∑ ξ : GateLabels gates Label, (∏ g : ActiveGate gates, c g.1 (ξ g)) *
+      ∑ ξ : GateLabels gates Label, (∏ g : ActiveGate gates, c g.val (ξ g)) *
         ∑ j : Sample gates participants → Fin k,
           ∏ p, T p (restrictGates gates participants Label ξ p)
             (restrictSamples gates participants k j p) (x p) (y p) := by
@@ -790,7 +790,7 @@ theorem contractedOperator_eq_sum_productMatrix (c : (g : Gate) → Label g → 
     (T : (p : Party) → GateLabelsAt gates participants Label p →
       (SampleAt gates participants p → Fin k) → Matrix (Out p) (In p) ℂ) :
     contractedOperator gates participants root hroot Label k c T =
-      ∑ ξ : GateLabels gates Label, (∏ g : ActiveGate gates, c g.1 (ξ g)) •
+      ∑ ξ : GateLabels gates Label, (∏ g : ActiveGate gates, c g.val (ξ g)) •
         ∑ j : Sample gates participants → Fin k,
           Matrix.piKronecker (fun p =>
             T p (restrictGates gates participants Label ξ p)
@@ -810,8 +810,8 @@ Private-memory and source-support dimensions do not occur in this formula.
 Theorem 5.2, `04-compression.tex:565–579`. -/
 theorem card_alphabet (e : Link gates participants root) :
     Fintype.card (alphabet gates participants root Label k e) =
-      match e.1.2 with
-      | Sum.inl _ => Fintype.card (Label e.1.1)
+      match e.val.2 with
+      | Sum.inl _ => Fintype.card (Label e.val.1)
       | Sum.inr _ => k := by
   rcases e with ⟨⟨g, label⟩, he⟩
   cases label with
@@ -857,7 +857,7 @@ theorem contractedOperator_densityPair_eq (a : (g : Gate) → Ket g → ℂ)
     contractedOperator gates participants root hroot (fun g => Ket g × Bra g) k
       (densityPairCoefficient Ket Bra a b w) T =
       ∑ ξζ : GateLabels gates (fun g => Ket g × Bra g),
-        (∏ g : ActiveGate gates, w g.1 * a g.1 (ξζ g).1 * star (b g.1 (ξζ g).2)) •
+        (∏ g : ActiveGate gates, w g.val * a g.val (ξζ g).1 * star (b g.val (ξζ g).2)) •
           ∑ j : Sample gates participants → Fin k,
             Matrix.piKronecker (fun p =>
               T p (restrictGates gates participants (fun g => Ket g × Bra g) ξζ p)

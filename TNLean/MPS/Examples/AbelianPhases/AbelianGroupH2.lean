@@ -32,10 +32,6 @@ Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §§6.1.1–6.1.2
 (`Papers/2203.12563/REsubmission.tex`, lines 1819–1889).
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open CategoryTheory groupCohomology ScalarCohomology ScalarCocycle
@@ -51,7 +47,7 @@ private theorem exists_unit_sq_eq (z : ℂˣ) : ∃ r : ℂˣ, r * r = z := by
   have hw : w ≠ 0 := Complex.exp_ne_zero _
   refine ⟨Units.mk0 w hw, Units.ext ?_⟩
   change w * w = (z : ℂ)
-  rw [← sq, show w = Complex.exp (Complex.log (z : ℂ) / 2) from rfl, ← Complex.exp_nat_mul]
+  rw [← sq, show w = Complex.exp (Complex.log (z : ℂ) / 2) from rfl, ← Complex.exp_natCast_mul]
   push_cast
   rw [mul_div_cancel₀ _ (by norm_num : (2 : ℂ) ≠ 0), Complex.exp_log z.ne_zero]
 
@@ -123,7 +119,7 @@ local notation "kc" => (Multiplicative.ofAdd (1, 1) : Multiplicative (ZMod 2 × 
 private theorem zmod2_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
   revert a; decide
 
-private theorem klein_cases (g : Multiplicative (ZMod 2 × ZMod 2)) :
+theorem klein_cases (g : Multiplicative (ZMod 2 × ZMod 2)) :
     g = 1 ∨ g = ka ∨ g = kb ∨ g = kc := by
   revert g; decide
 

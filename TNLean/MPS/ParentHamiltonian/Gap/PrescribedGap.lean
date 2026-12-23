@@ -91,9 +91,9 @@ theorem _root_.Kraus.HasComplementaryFixedPointGap.eventually_parentRingInteract
     linarith [sq_nonneg (ε * Real.sqrt ((l + 1 : ℕ) : ℝ))]
   have hC3 : ∀ (K : ℕ) (hK : 0 < K),
       ‖openChainTailGroundProjectionES A K (l + 1) ∘L
-        openChainMartingaleDifferenceES A K l hInj hl.le hK‖ ≤ ε := by
+        openChainMartingaleDifferenceES A K l‖ ≤ ε := by
     intro K hK
-    rw [openChainTailGroundProjection_comp_martingaleDifference hInj hl.le hK]
+    rw [openChainTailGroundProjection_comp_martingaleDifference]
     exact hDefect K
   intro m hm hmη N hN
   refine hamiltonian_parentRingInteraction_gap_ge_one_sub_of_open_gap A (by omega) hm hη hηone

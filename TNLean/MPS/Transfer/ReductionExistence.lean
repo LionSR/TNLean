@@ -6,7 +6,7 @@ Authors: TNLean contributors
 import Mathlib.LinearAlgebra.JordanChevalley
 import QICLean.Algebra.Matrix.RankOneFactorization
 import QICLean.Spectral.Eigenvalue.SemisimpleTracePowers
-import TNLean.MPS.Transfer.Irreducible.BlockingInfrastructure
+import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
 import TNLean.MPS.Tensor.Reduction.Reduction
 import TNLean.MPS.Tensor.Reduction.ReductionCrossMatrix
 
@@ -74,7 +74,8 @@ private theorem exists_isReduction_of_block_isInjective_of_sameMPV₂Pos [Finite
           hNnil S hNS k).symm
       _ = LinearMap.trace ℂ _ (f ^ k) := by rw [hf]
       _ = Matrix.trace (K ^ k) := by
-        rw [← Matrix.trace_toLin'_eq, Matrix.toLin'_pow]
+        rw [← Matrix.trace_mulVecLin_eq, Matrix.mulVecLin_pow]
+        rfl
       _ = (D_A : ℂ) ^ k := by
         exact trace_reductionCrossMatrix_pow_of_sameMPV₂Pos Aₚ Bₚ hA hSameBlock k hk
   have hDA : (D_A : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne D_A)
@@ -110,13 +111,13 @@ private theorem exists_isReduction_of_block_isInjective_of_sameMPV₂Pos [Finite
         exact (LinearMap.toMatrix' S).rank_eq_finrank_range_toLin
           (Pi.basisFun ℂ (Fin D_B × Fin D_A))
           (Pi.basisFun ℂ (Fin D_B × Fin D_A))
-      _ = Module.finrank ℂ S.range := by rw [Matrix.toLin'_toMatrix']
+      _ = Module.finrank ℂ S.range := by rw [Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix']
       _ = 1 := hSrank
   obtain ⟨W, V, _hW, _hV, hSMouter, hSMentry⟩ :=
     Matrix.exists_rectangular_factors_of_rank_eq_one SM hSMrank
   have hTraceSM : Matrix.trace SM = (D_A : ℂ) := by
     change Matrix.trace (LinearMap.toMatrix' S) = (D_A : ℂ)
-    rw [← Matrix.trace_toLin'_eq, Matrix.toLin'_toMatrix']
+    rw [← Matrix.trace_mulVecLin_eq, LinearMap.mulVecLin_toMatrix']
     simpa using hTraceS 1 (by omega)
   have hdot :
       (fun q : Fin D_B × Fin D_A => V q.2 q.1) ⬝ᵥ
@@ -138,9 +139,9 @@ private theorem exists_isReduction_of_block_isInjective_of_sameMPV₂Pos [Finite
   have hKpow : K ^ J = SM ^ J := by
     calc
       K ^ J = LinearMap.toMatrix' ((K ^ J).toLin') :=
-        (LinearMap.toMatrix'_toLin' (K ^ J)).symm
+        (Matrix.toMatrix'_mulVecLin (K ^ J)).symm
       _ = LinearMap.toMatrix' (f ^ J) := by
-        simp only [f, Matrix.toLin'_pow]
+        simp only [f, Matrix.toLin'_apply', Matrix.mulVecLin_pow]
       _ = LinearMap.toMatrix' (S ^ J) := by rw [hfPow]
       _ = SM ^ J := by
         change LinearMap.toMatrix' (S ^ J) = (LinearMap.toMatrix' S) ^ J

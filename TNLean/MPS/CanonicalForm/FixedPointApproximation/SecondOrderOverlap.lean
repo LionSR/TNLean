@@ -19,7 +19,7 @@ Let `A` be a normal tensor in the gauge `∑ᵢ (Aⁱ)† Aⁱ = 1`, `E_A(σ) = 
 than `1`, with correlation length `ξ = -1/log|λ₂|`. Let `P_q` be the positive part of the
 `q`-site blocked tensor and `P_∞` the fixed-point tensor. This file proves that the overlap
 `⟨φ_M(P_∞)|φ_M(P_q)⟩` is `1` up to second order in `‖P_q - P_∞‖`, which gives the rate
-`e^{-2γ q/ξ}` of `TNLean.MPS.Preparation.ApproximationError`.
+`e^{-2γ q/ξ}` of `TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError`.
 
 The overlap is `Tr τ_q^M` for the mixed transfer matrix `τ_q` of `P_q` against `P_∞`. Since `τ_∞`
 is the rank-one idempotent `X ↦ Tr(X) σ`, `τ_∞ τ_q τ_∞ = α τ_∞` with `1 - |α| = O(‖P_q - P_∞‖²)`,

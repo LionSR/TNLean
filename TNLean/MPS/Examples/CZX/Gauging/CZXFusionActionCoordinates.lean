@@ -59,8 +59,6 @@ private theorem fusionActionLetter_coordinates (x : Fin 2) :
     else !![0, 0, 0, 0; 0, 0, 0, 0; -1, -1, 1, 1; 0, 0, 0, 0] :=
   mulTensor_diagonal_letter_coordinates x
 
-set_option maxHeartbeats 800000 in
--- The sparse letters reduce all four assertions to small complex coordinate calculations.
 private theorem fusionAction_finite_calculation (x : Fin 2) :
     fusionActionCoefficient x = (if x = 0 then 1 else -1) ∧
     (sequentialActionBra x * fusionActionLetter x * sequentialActionKet x) 0 0 = 1 ∧
@@ -70,15 +68,13 @@ private theorem fusionAction_finite_calculation (x : Fin 2) :
   unfold fusionActionCoefficient
   rw [fusionActionLetter_coordinates]
   fin_cases x <;> refine ⟨?_, ?_, ?_, ?_⟩
-  all_goals
-    try (apply Matrix.ext; intro i j; fin_cases i <;> fin_cases j)
-    all_goals
-      norm_num +decide [sequentialActionBra, sequentialActionKet,
-        printedActionBra, printedActionKet, fusionW, Matrix.mul_apply,
-        Fin.sum_univ_four, finProdFinEquiv, Fin.divNat, Fin.modNat, Complex.I_sq,
-        Fin.reduceEq, Matrix.cons_val_two, Matrix.cons_val_three, Matrix.vecMul, dotProduct]
-      try ring_nf
-      try norm_num [Complex.I_sq]
+  all_goals try (apply Matrix.ext; intro i j; fin_cases i <;> fin_cases j)
+  all_goals norm_num +decide [sequentialActionBra, sequentialActionKet,
+    printedActionBra, printedActionKet, fusionW, Matrix.mul_apply,
+    Fin.sum_univ_four, finProdFinEquiv, Fin.divNat, Fin.modNat, Complex.I_sq,
+    Fin.reduceEq, Matrix.cons_val_two, Matrix.cons_val_three, Matrix.vecMul, dotProduct]
+  all_goals ring_nf
+  all_goals norm_num [Complex.I_sq]
 
 /-- The two values of the explicit fusion/action contraction. Source:
 arXiv:2502.20257, literal caps/actions in lines 4671–4694. -/

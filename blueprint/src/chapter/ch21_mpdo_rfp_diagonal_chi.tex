@@ -1,0 +1,57 @@
+% Source-numbering note: arXiv:1606.00608 uses one theorem counter for
+% definitions, propositions, theorems, examples, and observations in Section 4.
+% The three examples after Theorem 4.9 are numbered 4.10--4.12; hence
+% `thm:IV.13` is Theorem 4.14 in the arXiv source.
+
+\subsection{Diagonal \texorpdfstring{$\chi$}{chi}-matrices and the trace-power formula}
+
+In \cite[Theorem~4.14(ii)]{Cirac2016MPDO_arXiv}, the structure coefficients
+of the length-$L$ operator algebra are traces of powers of positive diagonal
+matrices $\chi_{\alpha,\beta,\gamma}$. In
+Definition~\ref{def:mpdo_diagonal_chi_family}, arbitrary complex diagonal
+entries are permitted to separate the scalar trace-power identity from
+positivity and operator multiplication.
+
+\begin{definition}[Diagonal \texorpdfstring{$\chi$}{chi} matrices]%
+    \label{def:mpdo_diagonal_chi_family}
+    \lean{MPOTensor.DiagonalChiFamily}
+    \leanok
+    Let $I$ be an index set. A family of diagonal complex matrices indexed
+    by $(\alpha,\beta,\gamma)\in I^3$ consists of a size
+    $r_{\alpha,\beta,\gamma}\in\N$ and entries
+    $\chi_{\alpha,\beta,\gamma,k}\in\C$ for
+    $0\le k<r_{\alpha,\beta,\gamma}$, defining
+    \begin{align}
+        \chi_{\alpha,\beta,\gamma}
+         & =
+        \diag\bigl(    (\chi_{\alpha,\beta,\gamma,k})_{0\le k<r_{\alpha,\beta,\gamma}}
+        \bigr).
+        \notag
+    \end{align}
+    A size of zero gives the empty diagonal matrix.
+    The matrices $\chi_{\alpha,\beta,\gamma}$ in
+    \cite[Theorem~4.14(ii)]{Cirac2016MPDO_arXiv} additionally have positive
+    diagonal entries.
+\end{definition}
+
+\begin{lemma}[Trace of a power of a diagonal matrix]%
+    \label{thm:mpdo_trace_matrix_pow}
+    \lean{MPOTensor.DiagonalChiFamily.trace_matrix_pow}
+    \leanok
+    \uses{def:mpdo_diagonal_chi_family}
+    For every triple $(\alpha, \beta, \gamma)$ and every $L \ge 0$,
+    \begin{align}
+        \tr(\chi_{\alpha,\beta,\gamma}^{L})
+         & =
+        \sum_{0\le k<r_{\alpha,\beta,\gamma}}
+        \chi_{\alpha,\beta,\gamma,k}^{L},
+        \notag
+    \end{align}
+    where $r_{\alpha,\beta,\gamma}$ is the size of
+    $\chi_{\alpha,\beta,\gamma}$ and $\chi_{\alpha,\beta,\gamma,k}$ are its
+    diagonal entries.
+\end{lemma}
+\begin{proof}\leanok
+    Diagonal matrices raise to powers entrywise and the trace of a diagonal matrix
+    is the sum of its entries.
+\end{proof}

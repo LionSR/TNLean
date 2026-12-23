@@ -239,37 +239,38 @@ def dualNimRepEquivStarAlgHom (F : FusionRing ι) (κ : Type*) [Fintype κ] [Dec
         IsTransposeDual M F.dual } ≃
     { ρ : F.Carrier →⋆ₐ[ℤ] Matrix κ κ ℤ // ∀ a x y, 0 ≤ ρ (F.basis a) y x } where
   toFun M :=
-    ⟨{ F.nimRepHom M.1 M.2.1 M.2.2.1 with
+    ⟨{ F.nimRepHom M.val M.property.1 M.property.2.1 with
         commutes' := fun n ↦ by
-          change F.nimRepHom M.1 M.2.1 M.2.2.1 (n : F.Carrier) = (n : Matrix κ κ ℤ)
+          change F.nimRepHom M.val M.property.1 M.property.2.1 (n : F.Carrier) = (n : Matrix κ κ ℤ)
           exact map_intCast _ n
-        map_star' := (F.nimRepHom_map_star_iff M.1 M.2.1 M.2.2.1).mpr M.2.2.2 },
-      F.nimRepHom_basis_nonneg M.1 M.2.1 M.2.2.1⟩
+        map_star' := (F.nimRepHom_map_star_iff M.val M.property.1 M.property.2.1).mpr
+          M.property.2.2 },
+      F.nimRepHom_basis_nonneg M.val M.property.1 M.property.2.1⟩
   invFun ρ :=
-    ⟨F.nimRepOfRingHom ρ.1.toRingHom,
-      F.isNIMRep_nimRepOfRingHom ρ.1.toRingHom ρ.2,
-      F.nimRepOfRingHom_unit ρ.1.toRingHom ρ.2,
+    ⟨F.nimRepOfRingHom ρ.val.toRingHom,
+      F.isNIMRep_nimRepOfRingHom ρ.val.toRingHom ρ.property,
+      F.nimRepOfRingHom_unit ρ.val.toRingHom ρ.property,
       fun a x y ↦ by
-        have h := congrArg (fun A : Matrix κ κ ℤ ↦ A y x) (map_star ρ.1 (F.basis a))
+        have h := congrArg (fun A : Matrix κ κ ℤ ↦ A y x) (map_star ρ.val (F.basis a))
         rw [F.star_basis] at h
-        have h1 : (F.nimRepOfRingHom ρ.1.toRingHom (F.dual a) x y : ℤ) =
-            ρ.1 (F.basis (F.dual a)) y x := Int.toNat_of_nonneg (ρ.2 (F.dual a) x y)
-        have h2 : (F.nimRepOfRingHom ρ.1.toRingHom a y x : ℤ) =
-            ρ.1 (F.basis a) x y := Int.toNat_of_nonneg (ρ.2 a y x)
-        have hcast : (F.nimRepOfRingHom ρ.1.toRingHom (F.dual a) x y : ℤ) =
-            (F.nimRepOfRingHom ρ.1.toRingHom a y x : ℤ) := by
+        have h1 : (F.nimRepOfRingHom ρ.val.toRingHom (F.dual a) x y : ℤ) =
+            ρ.val (F.basis (F.dual a)) y x := Int.toNat_of_nonneg (ρ.property (F.dual a) x y)
+        have h2 : (F.nimRepOfRingHom ρ.val.toRingHom a y x : ℤ) =
+            ρ.val (F.basis a) x y := Int.toNat_of_nonneg (ρ.property a y x)
+        have hcast : (F.nimRepOfRingHom ρ.val.toRingHom (F.dual a) x y : ℤ) =
+            (F.nimRepOfRingHom ρ.val.toRingHom a y x : ℤ) := by
           rw [h1, h2, h]
           simp [Matrix.star_apply]
         exact_mod_cast hcast⟩
   left_inv M := Subtype.ext (funext fun a ↦ funext fun x ↦ funext fun y ↦ by
     simp [nimRepOfRingHom, integerNIMRepMatrix])
   right_inv ρ := Subtype.ext (by
-    have hring : F.nimRepHom (F.nimRepOfRingHom ρ.1.toRingHom)
-        (F.isNIMRep_nimRepOfRingHom ρ.1.toRingHom ρ.2)
-        (F.nimRepOfRingHom_unit ρ.1.toRingHom ρ.2) = ρ.1.toRingHom :=
+    have hring : F.nimRepHom (F.nimRepOfRingHom ρ.val.toRingHom)
+        (F.isNIMRep_nimRepOfRingHom ρ.val.toRingHom ρ.property)
+        (F.nimRepOfRingHom_unit ρ.val.toRingHom ρ.property) = ρ.val.toRingHom :=
       ringHom_ext_basis fun a ↦ by
         rw [F.nimRepHom_basis]
-        exact (F.nimRepOfRingHom_spec ρ.1.toRingHom ρ.2 a).symm
+        exact (F.nimRepOfRingHom_spec ρ.val.toRingHom ρ.property a).symm
     exact StarAlgHom.ext fun u ↦ congrArg (fun f : F.Carrier →+* Matrix κ κ ℤ ↦ f u) hring)
 
 @[simp]
@@ -278,8 +279,8 @@ theorem dualNimRepEquivStarAlgHom_apply_basis (F : FusionRing ι) (κ : Type*)
     (M : { M : ι → κ → κ → ℕ //
       IsNIMRep F.constants M ∧ (∀ x y, M F.unit x y = if x = y then 1 else 0) ∧
         IsTransposeDual M F.dual }) (a : ι) :
-    (F.dualNimRepEquivStarAlgHom κ M).1 (F.basis a) = integerNIMRepMatrix M.1 a :=
-  F.nimRepHom_basis M.1 M.2.1 M.2.2.1 a
+    (F.dualNimRepEquivStarAlgHom κ M).val (F.basis a) = integerNIMRepMatrix M.val a :=
+  F.nimRepHom_basis M.val M.property.1 M.property.2.1 a
 
 /-! ### The Perron–Frobenius dimension ring homomorphism -/
 

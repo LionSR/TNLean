@@ -33,7 +33,9 @@ choice and the repeated iteration are separate.
 
 **Local fix (normalized gain):** The normalized error estimate replaces
 the printed raw multiplicative overlap gain. The actual image and trim
-spaces equal those obtained from the printed unnormalized filter; see
+spaces equal those obtained from the printed unnormalized filter, and the
+iterates use the corrected error recurrence. The printed iteration count is
+not identified with this accuracy choice. See
 `docs/paper-gaps/alvv16_final_filter_gain.tex`.
 
 ## Finite refinement of the same physical root
@@ -50,10 +52,6 @@ selection and Ritz extraction are separate applications; the printed
 iteration count `⌊10 * ‖H‖ / gamma * log (1 / delta)⌋₊` is verified for
 target closeness `delta ∈ (0, 1 / 2]` (`printed_final_refinement_steps_ge`),
 and no algorithmic running time is asserted here.
-
-**Local fix (normalized gain):** The raw operation is compared with its
-nonzero normalized multiple as in `docs/paper-gaps/alvv16_final_filter_gain.tex`.
-The proof uses the corrected error recurrence.
 
 ## Automatic common-reference refinement of the same candidate
 
@@ -74,10 +72,6 @@ actual common-radius tree in the subsequent composition.
 uses `min gamma 1`; see `docs/paper-gaps/alvv16_approximation_parameters.tex`.
 No adaptive sampling probability or running time is asserted.
 
-**Local fix (normalized gain):** The literal raw-filter iterates use the
-corrected recurrence recorded in `docs/paper-gaps/alvv16_final_filter_gain.tex`.
-The printed iteration count is not identified with this accuracy choice.
-
 ## Polynomial refinement of any actual viable root
 
 One positive refinement radius and number of literal rounds precede every
@@ -90,11 +84,7 @@ This is a conditional final-refinement auxiliary for ALVV,
 arXiv:1602.08828v2, lines 1801–1817. It does not construct an initial tree
 or identify its trimming radius with the final refinement radius.
 
-**Scope restriction (reference gap dependence):** The reference estimate
-uses the capped gap; see `docs/paper-gaps/alvv16_approximation_parameters.tex`.
-**Local fix (normalized gain):** The iterate is the corrected literal raw
-filter from `docs/paper-gaps/alvv16_final_filter_gain.tex`. In the flat
-spectral branch zero rounds retain the given root exactly.
+In the flat spectral branch zero rounds retain the given root exactly.
 
 It also contains the following results.
 

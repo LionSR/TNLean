@@ -824,42 +824,6 @@ into sectors produces a BNT canonical form.
     normal. Thus Definition~\ref{def:sector_bnt_cf} holds.
 \end{proof}
 
-\begin{lemma}[BNT from prepared normal blocks]%
-    \label{thm:paperbnt_supplier_prepared}
-    \lean{MPSTensor.exists_isLeftCanonicalBNTPresentation_of_tp_primitive_irr_blocks}
-    \leanok
-    Let $r \ge 1$, and for each $k = 1,\ldots,r$ let $D_k \in \N$,
-    $\mu_k \in \C$, and let $B_k$ be an MPS tensor of physical dimension $d$ and
-    bond dimension $D_k$. Assume:
-    \begin{enumerate}
-        \item \textbf{positive bond dimensions:} $D_k > 0$ for all $k$,
-        \item \textbf{TP normalization:} $\sum_i (B_k^i)^\dagger B_k^i = \Id$,
-        \item \textbf{primitivity:} $\E_{B_k}$ is primitive for each $k$,
-        \item \textbf{irreducibility:} each $B_k$ is irreducible,
-        \item \textbf{nonzero weights:} $\mu_k \neq 0$ for all $k$.
-    \end{enumerate}
-    Then there exists a sector decomposition $P$ such that $P$ and
-    $\bigoplus_{k=1}^{r} \mu_k B_k$ generate the same MPV family at every
-    positive length,
-    and $P$ is a BNT canonical form (Definition~\ref{def:sector_bnt_cf}).
-\end{lemma}
-
-\begin{proof}\leanok
-    The phase-class quotient groups gauge-phase-equivalent blocks into sectors
-    with unit-modulus per-copy scalars. Under the TP, primitive, and irreducible
-    hypotheses the phase-class construction applies, and for distinct
-    representatives $B_j$, $B_{j'}$ ($j \neq j'$) the cross-overlap decays,
-    \begin{align}
-        \lim_{N\to\infty} O_{B_j B_{j'}}(N) & =0,
-        \notag                                    \\
-        \lim_{N\to\infty} O_{B_j B_j}(N)    & =1,
-        \notag
-    \end{align}
-    which gives the eventual linear-independence condition with no injectivity
-    required. The resulting sector decomposition inherits the span and
-    multiplicity conditions.
-\end{proof}
-
 The BNT construction preserves total bond dimension because CF summands assigned
 to the same BNT representative have equal bond dimension. Indeed, suppose
 trace-preserving primitive irreducible NTs $X$ and $Y$ of positive bond dimension
@@ -937,8 +901,8 @@ give $O_{YX}(N)\to 0$, a contradiction.
 \end{proof}
 
 \begin{lemma}[Dimension-preserving BNT form of prepared blocks]%
-    \label{thm:paperbnt_supplier_prepared_total_dim}
-    \lean{MPSTensor.exists_isLeftCanonicalBNTPresentation_of_tp_primitive_irr_blocks_and_totalDim}
+    \label{thm:paperbnt_supplier_prepared}
+    \lean{MPSTensor.exists_isLeftCanonicalBNTPresentation_of_tp_primitive_irr_blocks}
     \leanok
     \uses{thm:paperbnt_collapsed_prepared,thm:prepared_phase_equiv_gauge,def:sector_weight_data}
     Under the hypotheses of
@@ -964,40 +928,6 @@ give $O_{YX}(N)\to 0$, a contradiction.
     (\ref{eq:paperbnt_prepared_total_dim}).
 \end{proof}
 
-\begin{lemma}[Exact reindexing of heterogeneous weighted block sums]%
-    \label{thm:heterogeneous_block_sum_reindex}
-    \lean{MPSTensor.blockDimEquiv,
-        MPSTensor.toTensorFromBlocks_eq_reindex_of_equiv}
-    \leanok
-    \uses{def:block_diagonal_tensor}
-    Let $e:\{1,\ldots,r\}\simeq\{1,\ldots,r'\}$ satisfy
-    $D_k=D'_{e(k)}$. Let $Q_k$ be the coordinate permutation whose rows are
-    indexed by the primed block and whose columns are indexed by the unprimed
-    block. Suppose that, for every block and physical index,
-    \begin{align}
-        \mu_kA_k^i
-         & =Q_k^\dagger\left(\mu'_{e(k)}B_{e(k)}^i\right)Q_k.
-        \label{eq:heterogeneous_block_local}
-    \end{align}
-    The induced equivalence $E$ of flattened dependent block coordinates has a
-    permutation matrix $Q_E$, with rows indexed by the primed coordinates and
-    columns indexed by the unprimed coordinates. For every physical index $i$,
-    \begin{align}
-        \bigoplus_{k=1}^{r}\mu_kA_k^i
-         & =Q_E^\dagger\left(\bigoplus_{\ell=1}^{r'}
-        \mu'_{\ell}B_{\ell}^i\right)Q_E.
-        \label{eq:heterogeneous_block_global}
-    \end{align}
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:block_diagonal_tensor}
-    Evaluating both sides on two flattened block coordinates, when their block
-    labels agree (\ref{eq:heterogeneous_block_local}) gives the matrix entry,
-    and when the labels differ both block-diagonal entries vanish, which proves
-    (\ref{eq:heterogeneous_block_global}).
-\end{proof}
-
 \begin{lemma}[Exact BNT reconstruction of prepared normal blocks]%
     \label{thm:paperbnt_supplier_prepared_exact}
     \lean{MPSTensor.exists_isLeftCanonicalBNTPresentation_exact_of_tp_primitive_irr_blocks}
@@ -1005,38 +935,32 @@ give $O_{YX}(N)\to 0$, a contradiction.
     \uses{thm:paperbnt_collapsed_prepared,def:block_diagonal_tensor,def:sector_weight_data}
     Under the hypotheses of
     Lemma~\ref{thm:paperbnt_collapsed_prepared}, there are a BNT
-    canonical-form sector decomposition $P$, an equivalence $E$ of flattened
-    bond coordinates, and $X\in\GL_{D_{\mathrm{tot}}(P)}(\C)$. With $Q_E$
-    denoting the permutation matrix whose rows are indexed by the coordinates
-    of $P$ and whose columns are indexed by the original block coordinates, the
-    first identity below holds, and the second holds for every physical
-    index $i$:
+    canonical-form sector decomposition $P$ with
+    $D_{\mathrm{tot}}(P)=\sum_{k=1}^{r}D_k$ and an invertible matrix $Y$ of this
+    size such that, for every physical index $i$,
     \begin{align}
-        D_{\mathrm{tot}}(P) & =\sum_{k=1}^{r}D_k,
-        \label{eq:prepared_exact_total_dim}                           \\
         \bigoplus_{k=1}^{r}\mu_kB_k^i
-                            & =Q_E^\dagger\left(XP^iX^{-1}\right)Q_E.
+         & =YP_{\mathrm{tot}}^iY^{-1}.
         \label{eq:prepared_exact_reconstruction}
     \end{align}
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{def:mpv_phase_class_data,thm:paperbnt_collapsed_prepared,lem:prepared_collapsed_bnt_sector_decomp_total_dim,lem:prepared_phase_equiv_fixed_scalar_gauge,lem:tensor_from_blocks_globalGauge_conj,thm:heterogeneous_block_sum_reindex,def:global_gauge_of_blocks}
-    Partitioning the prepared blocks into matrix-product-vector phase classes
-    and retaining for the copy $q$ in class $j$ the precise class scalar
-    $\zeta_{j,q}$ chosen in the weight $\zeta_{j,q}\mu_{j,q}$, the
-    normal-tensor phase theorem gives an invertible $G_{j,q}$ with
+    \uses{def:mpv_phase_class_data,thm:paperbnt_collapsed_prepared,lem:prepared_phase_equiv_fixed_scalar_gauge,thm:periodic_matched_blocks_global_similarity}
+    Let $P$ be the grouping of the blocks into matrix-product-vector phase
+    classes, with representatives $C_j$. The copy $B_{j,q}$ of $C_j$ has the
+    sector weight $\zeta_{j,q}\mu_{j,q}$, where $\zeta_{j,q}$ is the scalar with
+    $V^{(N)}(B_{j,q})=\zeta_{j,q}^NV^{(N)}(C_j)$. By
+    Lemma~\ref{lem:prepared_phase_equiv_fixed_scalar_gauge} there is an
+    invertible $G_{j,q}$ with
     \begin{align}
         B_{j,q}^i & =\zeta_{j,q}G_{j,q}C_j^iG_{j,q}^{-1}.
-        \label{eq:prepared_exact_copy_gauge}
+        \notag
     \end{align}
-    Thus the original weighted block equals the corresponding sector copy after
-    conjugation, since its sector weight is
-    $\zeta_{j,q}\mu_{j,q}$. Combining the $G_{j,q}$ into a block-diagonal
-    matrix $X$ and applying
-    Lemma~\ref{thm:heterogeneous_block_sum_reindex} gives
-    (\ref{eq:prepared_exact_reconstruction}); summing the matched copy
-    dimensions gives (\ref{eq:prepared_exact_total_dim}).
+    Thus each weighted block $\mu_{j,q}B_{j,q}$ is conjugate to the matching
+    weighted copy of $C_j$ in $P$, and
+    Lemma~\ref{thm:periodic_matched_blocks_global_similarity} combines these
+    relations into (\ref{eq:prepared_exact_reconstruction}).
 \end{proof}
 
 \begin{lemma}[Gauge equivalence of direct sums from per-block gauge equivalence]%
@@ -1134,29 +1058,13 @@ give $O_{YX}(N)\to 0$, a contradiction.
         VV^\dagger & =\Id.
         \label{eq:cpsv_active_exact_bnt_start_coisometry}
     \end{align}
-    Putting every normal block into a trace-preserving primitive irreducible
-    gauge $Y$ and applying
-    Lemma~\ref{thm:paperbnt_supplier_prepared_exact}, let $Q$ be the
-    permutation matrix of its flattened coordinate equivalence, so
-    $QQ^\dagger=\Id$. Reindexing $Y$ by the same equivalence gives an
-    invertible matrix $W$ on the bond space of $P$ and the identities
-    \begin{align}
-        QY              & =WQ,
-        \label{eq:cpsv_active_exact_bnt_intertwining} \\
-        Y^{-1}Q^\dagger & =Q^\dagger W^{-1}.
-        \label{eq:cpsv_active_exact_bnt_intertwining_inv}
-    \end{align}
-    If $X_0$ is the prepared-block gauge, setting
-    $X=W^{-1}X_0$ and $U=QV$ and substituting into
-    (\ref{eq:cpsv_active_exact_bnt_start}) gives
-    (\ref{eq:cpsv_active_exact_bnt_reconstruction}), while
-    \begin{align}
-        UU^\dagger
-         & =Q(VV^\dagger)Q^\dagger=\Id.
-        \notag
-    \end{align}
-    This proves (\ref{eq:cpsv_active_exact_bnt_coisometry}). The block
-    enumeration gives (\ref{eq:cpsv_active_exact_bnt_dim}).
+    Put every normal block into a trace-preserving primitive irreducible gauge.
+    By Lemma~\ref{lem:gauge_equiv_from_block_gauge} the direct sum in
+    (\ref{eq:cpsv_active_exact_bnt_start}) is conjugate to the direct sum of the
+    new blocks, and by Lemma~\ref{thm:paperbnt_supplier_prepared_exact} the
+    latter is conjugate to $P_{\mathrm{tot}}$, with
+    $D_{\mathrm{tot}}(P)=\sum_kD_k$. The composite conjugation $X$ and $U=V$ give
+    (\ref{eq:cpsv_active_exact_bnt_reconstruction}).
 \end{proof}
 
 % Source anchors: RMP arXiv:2011.12127v2, lines 1831--1906;
@@ -1183,7 +1091,7 @@ from the retained tensors to the ambient tensors is the coisometric lifting of
 Lemma~\ref{thm:coisometry_reconstruction_gauge_equiv}.
 
 \begin{proof}\leanok
-    \uses{thm:cpsv_sector_bnt_exact,thm:coisometry_reconstruction_same_mpv_pos,thm:cpgsv_equal_case_left_canonical,thm:coisometry_reconstruction_gauge_equiv,thm:gauge_invariance}
+    \uses{thm:cpsv_sector_bnt_exact,thm:coisometry_reconstruction_same_mpv_pos,thm:ft_sector_bnt_equal_sector_data_different_dims,thm:sector_bnt_global_gauge_of_matched_weights,thm:coisometry_reconstruction_gauge_equiv,thm:gauge_invariance}
     Lemma~\ref{thm:cpsv_sector_bnt_exact} provides
     BNT canonical forms $P,Q$, coisometries $U_A,U_B$, and retained-space
     gauges $X_A,X_B$ with
@@ -1200,8 +1108,9 @@ Lemma~\ref{thm:coisometry_reconstruction_gauge_equiv}.
          & =\mc{V}^+(A)=\mc{V}^+(B)=\mc{V}^+(Q).
         \label{eq:cpsv_equal_ambient_active_mpv}
     \end{align}
-    Theorem~\ref{thm:cpgsv_equal_case_left_canonical} therefore identifies the retained
-    dimensions and gives $Y$ such that $Q^i=YP^iY^{-1}$. After identifying the
+    Theorem~\ref{thm:ft_sector_bnt_equal_sector_data_different_dims} and
+    Lemma~\ref{thm:sector_bnt_global_gauge_of_matched_weights} therefore identify
+    the retained dimensions and give $Y$ such that $Q^i=YP^iY^{-1}$. After identifying the
     retained spaces, the two middle tensors in
     (\ref{eq:cpsv_equal_ambient_reconstructions}) are conjugate by
     $X_BYX_A^{-1}$. Lemma~\ref{thm:coisometry_reconstruction_gauge_equiv}
@@ -1274,65 +1183,41 @@ statement.
     normalized weight has modulus one has a weight of modulus one.
 \end{proof}
 
-\subsection{Single-witness and normalized BNT comparisons}%
+\subsection{Coefficients at one length and normalized weights}%
 \label{subsec:normalized_power_sum_comparison}
 
-% Resolution of docs/paper-gaps/cpsv16_cf_normalization_and_proportional_comparison.tex:
-% single-witness strict-weight specialization, line-246 scale rigidity, and
-% two-sided normalized BNT comparisons after common blocking (reusing
-% Lemma~\ref{lem:sector_bnt_matched_sector_weight_equiv} for copy-weight recovery).
+The first lemma compares the sector coefficients at a single length. The others
+concern the normalization of \cite[Section~2.3]{Cirac2016MPDO_arXiv}, in which
+every copy weight has modulus at most $1$ and at least one has modulus $1$.
 
-This subsection records the single-witness coefficient comparison, weight-modulus
-rigidity under the normalization of \cite[Section~2.3]{Cirac2016MPDO_arXiv}, and
-the resulting two-sided proportional and equal-MPV comparisons after common
-blocking; matched-sector copy-weight recovery along a tail uses
-Lemma~\ref{lem:sector_bnt_matched_sector_weight_equiv}.
-
-\begin{lemma}[Single-witness coefficient and one-copy weight comparison]%
+\begin{lemma}[Coefficients of matched sectors at one length]%
     \label{lem:sector_bnt_single_witness_comparison}
-    \lean{MPSTensor.single_length_coeff_identity_of_linearIndependent,
-        MPSTensor.single_witness_weight_pow_eq_of_copies_eq_one}
+    \lean{MPSTensor.single_length_coeff_identity_of_linearIndependent}
     \leanok
     \uses{def:sector_weight_data,def:mpv,def:mpv_state}
     Let $P$ and $Q$ be sector decompositions over a finite alphabet, let
-    $\beta:J(Q)\simeq J(P)$ and $\zeta:J(Q)\to\C$, and let $N_0\in\N$ be a
-    single witness length at which the basis vectors
-    $\{\ket{V^{(N_0)}(P_j)}\}_{j\in J(P)}$ are linearly independent. Assume
-    that for every configuration $\sigma$ of length $N_0$ and every $k\in J(Q)$,
+    $\beta:J(Q)\simeq J(P)$ and $\zeta:J(Q)\to\C$, and let $N$ be a length at
+    which the vectors $\{\ket{V^{(N)}(P_j)}\}_{j\in J(P)}$ are linearly
+    independent. Assume that, for every configuration $\sigma$ of length $N$ and
+    every $k\in J(Q)$,
     \begin{align}
-        V^{(N_0)}(P_{\mathrm{tot}})_\sigma
-         & = c_0\,V^{(N_0)}(Q_{\mathrm{tot}})_\sigma,
-        \notag                                              \\
-        V^{(N_0)}(Q_k)_\sigma
-         & = \zeta_k^{N_0}\,V^{(N_0)}(P_{\beta(k)})_\sigma.
+        V^{(N)}(P_{\mathrm{tot}})_\sigma
+         & = c\,V^{(N)}(Q_{\mathrm{tot}})_\sigma,
+        \notag                                      \\
+        V^{(N)}(Q_k)_\sigma
+         & = \zeta_k^{N}\,V^{(N)}(P_{\beta(k)})_\sigma.
         \notag
     \end{align}
-    Then $c_{N_0}^{(\beta(k))}(P)=c_0\zeta_k^{N_0}c_{N_0}^{(k)}(Q)$ for every
-    $k\in J(Q)$. Moreover, when every sector of $P$ and $Q$ has multiplicity
-    one ($r_j(P)=r_k(Q)=1$) and $c_0=c^{N_0}$, the single copy weights satisfy
-    \begin{align}
-        \mu_{\beta(k),0}^{N_0}
-         & = (c\,\zeta_k\,\nu_{k,0})^{N_0}.
-        \label{eq:bnt_single_witness_weight_pow}
-    \end{align}
-    Whenever $c\neq0$ and $\zeta_k\neq0$, there exists an $N_0$-th root of
-    unity $\omega\in\C$ ($\omega^{N_0}=1$) such that
-    $\mu_{\beta(k),0}=\omega c\zeta_k\nu_{k,0}$.
+    Then $c_{N}^{(\beta(k))}(P)=c\,\zeta_k^{N}c_{N}^{(k)}(Q)$ for every
+    $k\in J(Q)$.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{lem:paper_decomp_formula}
-    Expanding $\ket{V^{(N_0)}(P_{\mathrm{tot}})}$ and
-    $\ket{V^{(N_0)}(Q_{\mathrm{tot}})}$ by Lemma~\ref{lem:paper_decomp_formula},
-    substituting $\ket{V^{(N_0)}(Q_k)}=\zeta_k^{N_0}\ket{V^{(N_0)}(P_{\beta(k)})}$,
+    Expanding both total vectors by Lemma~\ref{lem:paper_decomp_formula},
+    substituting $\ket{V^{(N)}(Q_k)}=\zeta_k^{N}\ket{V^{(N)}(P_{\beta(k)})}$,
     and reindexing by $\beta$ equates two linear combinations of the linearly
-    independent family $\{\ket{V^{(N_0)}(P_j)}\}$, yielding
-    $c_{N_0}^{(\beta(k))}(P)=c_0\zeta_k^{N_0}c_{N_0}^{(k)}(Q)$. Under
-    multiplicity one, $c_{N_0}^{(\beta(k))}(P)=\mu_{\beta(k),0}^{N_0}$ and
-    $c_{N_0}^{(k)}(Q)=\nu_{k,0}^{N_0}$, giving
-    (\ref{eq:bnt_single_witness_weight_pow}). When $c\neq0$ and $\zeta_k\neq0$,
-    setting $\omega=\mu_{\beta(k),0}/(c\zeta_k\nu_{k,0})$ satisfies
-    $\omega^{N_0}=1$ and $\mu_{\beta(k),0}=\omega c\zeta_k\nu_{k,0}$.
+    independent family $\{\ket{V^{(N)}(P_j)}\}$, so their coefficients agree.
 \end{proof}
 
 \begin{lemma}[Scale rigidity for normalized matched weights]%
@@ -1393,131 +1278,39 @@ Lemma~\ref{lem:sector_bnt_matched_sector_weight_equiv}.
     $m_B^{p_A}$ by Lemma~\ref{lem:mpv_block}.
 \end{proof}
 
-\begin{lemma}[Proportional comparison of normalized BNT forms after blocking]%
-    \label{lem:normalized_bnt_proportional_comparison_after_blocking}
-    \lean{MPSTensor.normalized_bnt_proportional_comparison_afterBlocking}
-    \leanok
-    \uses{def:sector_bnt_cf,def:blocked_tensor,def:eventually_nonzero_proportional_mpv}
-    Let $A$ and $B$ be MPS tensors with nonzero positive-length MPV families
-    that are eventually nonzero proportional. Then there exist a common
-    blocking length $p\ge1$, positive reals $m_A,m_B$, and normalized BNT
-    canonical forms $P$ and $Q$ satisfying
-    (\ref{eq:bnt_common_blocking_normalized_pair}), together with a bijection
-    $\beta:J(Q)\simeq J(P)$, bond-dimension equalities
-    $\dim P_{\beta(k)}=\dim Q_k$, unit phases $|\zeta_k|=1$, unitary matrices
-    $U_k\in\mathrm{U}(\dim Q_k)$ with
-    $Q_k^i=\zeta_k U_k P_{\beta(k)}^i U_k^\dagger$ for every blocked index $i$,
-    and an eventually nonzero sequence $(c_N)$ such that
-    $c_N^{(\beta(k))}(P)=c_N\zeta_k^N c_N^{(k)}(Q)$ for every $k$ and all
-    sufficiently large $N$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{lem:paperbnt_common_blocking_normalized_pair,lem:mpv_block,thm:sector_bnt_cf_reindex_physical,cor:sector_bnt_proportional_unitary_sector_match}
-    Lemma~\ref{lem:paperbnt_common_blocking_normalized_pair} supplies $p$,
-    $m_A,m_B>0$, and normalized $P,Q$. By Lemma~\ref{lem:mpv_block}, eventual
-    proportionality of $A$ and $B$ passes to $A^{[p]}$ and $B^{[p]}$, and
-    dividing out $m_A^N$ and $m_B^N$ yields eventual nonzero proportionality of
-    $P_{\mathrm{tot}}$ and $Q_{\mathrm{tot}}$. Relabeling the blocked
-    alphabet onto a standard finite index set
-    (Lemma~\ref{thm:sector_bnt_cf_reindex_physical}), applying
-    Corollary~\ref{cor:sector_bnt_proportional_unitary_sector_match} together
-    with the proportional coefficient identity, and transporting back yields
-    the unitary sector matching and scalar-threaded coefficient relation.
-\end{proof}
-
 \begin{lemma}[Geometric-proportional comparison of normalized BNT forms]%
     \label{lem:normalized_bnt_geometric_proportional_comparison}
-    \lean{MPSTensor.normalized_bnt_geometric_proportional_comparison,
-        MPSTensor.normalized_bnt_geometric_proportional_comparison_afterBlocking}
+    \lean{MPSTensor.normalized_bnt_geometric_proportional_comparison}
     \leanok
-    \uses{def:sector_bnt_cf,def:blocked_tensor,def:mpv}
-    Let $P$ and $Q$ be normalized BNT canonical forms over a finite alphabet,
-    let $m_A,m_B>0$, and let $c\in\C\setminus\{0\}$ satisfy
-    $m_A^N V^{(N)}(P)=c^N m_B^N V^{(N)}(Q)$ for all sufficiently large $N$.
-    Then $m_A=|c|m_B$, the normal basis tensors match bijectively by unit
-    phases $|\zeta_k|=1$ and unitary gauges
-    $Q_k^i=\zeta_k U_k P_{\beta(k)}^i U_k^\dagger$, the copy multiplicities
-    coincide, and copy bijections $\tau_k$ satisfy
+    \uses{def:sector_bnt_cf,def:mpv}
+    Let $P$ and $Q$ be normalized BNT canonical forms over a finite alphabet, and
+    let $\gamma\ne0$ satisfy $V^{(N)}(P)=\gamma^NV^{(N)}(Q)$ for all sufficiently
+    large $N$. Then $|\gamma|=1$, and there are a bijection
+    $\beta:J(Q)\simeq J(P)$ with $\dim P_{\beta(k)}=\dim Q_k$, phases $\zeta_k$
+    with $|\zeta_k|=1$, unitary matrices $U_k$, and bijections $\tau_k$ of the
+    copies of the matched sectors with
     \begin{align}
-        \nu_{k,q}
-         & = \left(\frac{c\,m_B}{m_A}\,\zeta_k\right)^{-1}
-        \mu_{\beta(k),\tau_k(q)}.
+        Q_k^i     & =\zeta_k U_k P_{\beta(k)}^i U_k^\dagger,
+        \notag                                                    \\
+        \nu_{k,q} & = (\gamma\zeta_k)^{-1}\mu_{\beta(k),\tau_k(q)}.
         \label{eq:bnt_geometric_weight_ratio}
     \end{align}
-    Consequently, for any two nonzero-MPV tensors $A$ and $B$ satisfying
-    $V^{(N)}(A)=c^N V^{(N)}(B)$ eventually, after a common blocking $p\ge1$
-    there exist normalized BNT canonical forms $P,Q$ satisfying
-    (\ref{eq:bnt_common_blocking_normalized_pair}) with $m_A=|c|^p m_B$,
-    unitary sector matching, equal copy multiplicities, and
-    (\ref{eq:bnt_geometric_weight_ratio}) with $c^p$ in place of $c$.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:paperbnt_common_blocking_normalized_pair,lem:mpv_block,thm:sector_bnt_cf_reindex_physical,cor:sector_bnt_proportional_unitary_sector_match,lem:sector_bnt_single_witness_comparison,lem:sector_bnt_matched_sector_weight_equiv,lem:sector_bnt_normalized_scale_rigidity}
-    Setting $\gamma=cm_B/m_A\neq0$ gives $V^{(N)}(P)=\gamma^N V^{(N)}(Q)$ for
-    all sufficiently large $N$. Unitary proportional sector matching
-    (Corollary~\ref{cor:sector_bnt_proportional_unitary_sector_match} after
-    physical relabeling via Lemma~\ref{thm:sector_bnt_cf_reindex_physical})
-    gives $\beta$, $|\zeta_k|=1$, and unitary block gauges $U_k$ with
-    $V^{(N)}(Q_k)=\zeta_k^N V^{(N)}(P_{\beta(k)})$. Choosing $N_0$ past both
-    the proportionality and linear-independence thresholds,
-    Lemma~\ref{lem:sector_bnt_single_witness_comparison} gives
-    $c_N^{(\beta(k))}(P)=(\gamma\zeta_k)^N c_N^{(k)}(Q)$ for every $N>N_0$.
-    Lemma~\ref{lem:sector_bnt_matched_sector_weight_equiv} then matches
-    the copy multiplicities and weights via
-    (\ref{eq:bnt_geometric_weight_ratio}). Applying
-    Lemma~\ref{lem:sector_bnt_normalized_scale_rigidity} forces $|\gamma|=1$,
-    so $m_A=|c|m_B$. The after-blocking statement follows from
-    Lemma~\ref{lem:paperbnt_common_blocking_normalized_pair} and
-    Lemma~\ref{lem:mpv_block} with $c$ replaced by $c^p$.
+    \uses{cor:sector_bnt_proportional_unitary_sector_match,lem:sector_bnt_single_witness_comparison,lem:sector_bnt_copy_matching_of_coeff_identity,lem:sector_bnt_normalized_scale_rigidity}
+    Corollary~\ref{cor:sector_bnt_proportional_unitary_sector_match} gives
+    $\beta$, $\zeta_k$ and $U_k$, with
+    $V^{(N)}(Q_k)=\zeta_k^N V^{(N)}(P_{\beta(k)})$ for every $N$. By
+    Lemma~\ref{lem:sector_bnt_single_witness_comparison},
+    $c_N^{(\beta(k))}(P)=(\gamma\zeta_k)^N c_N^{(k)}(Q)$ for every $k$ and all
+    sufficiently large $N$.
+    Lemma~\ref{lem:sector_bnt_copy_matching_of_coeff_identity}, applied with the
+    scalars $\gamma\zeta_k$, gives the bijections $\tau_k$ and
+    (\ref{eq:bnt_geometric_weight_ratio}), and
+    Lemma~\ref{lem:sector_bnt_normalized_scale_rigidity} gives $|\gamma|=1$.
 \end{proof}
 
-\begin{theorem}[Equal-MPV comparison of normalized BNT forms after blocking]%
-    \label{thm:normalized_bnt_equal_comparison_after_blocking}
-    \lean{MPSTensor.normalized_bnt_equal_comparison_afterBlocking}
-    \leanok
-    \uses{def:sector_bnt_cf,def:blocked_tensor,def:same_mpv2_pos}
-    Let $A$ and $B$ be MPS tensors over a finite alphabet such that $A$ has a
-    nonzero positive-length MPV coefficient and $\mc{V}^+(A)=\mc{V}^+(B)$. Then
-    there exist a common blocking length $p\ge1$, equal positive reals
-    $m_A=m_B$, and normalized BNT canonical forms $P$ and $Q$ over the
-    $p$-blocked alphabet satisfying
-    (\ref{eq:bnt_common_blocking_normalized_pair}) such that:
-    \begin{enumerate}
-        \item there are a bijection $\beta:J(Q)\simeq J(P)$, bond-dimension
-              equalities $\dim P_{\beta(k)}=\dim Q_k$, copy-count equalities
-              $r_{\beta(k)}(P)=r_k(Q)$, copy bijections $\tau_k$, unit phases
-              $|\zeta_k|=1$, and unitary matrices $U_k\in\mathrm{U}(\dim Q_k)$
-              with $Q_k^i=\zeta_k U_k P_{\beta(k)}^i U_k^\dagger$ and
-              $\nu_{k,q}=\zeta_k^{-1}\mu_{\beta(k),\tau_k(q)}$;
-        \item the total bond dimensions agree, $D_{\mathrm{tot}}(P)=
-                  D_{\mathrm{tot}}(Q)$, and there exists a global unitary matrix
-              $U\in\mathrm{U}(D_{\mathrm{tot}}(Q))$ such that, for every
-              blocked physical index $i$,
-              \begin{align}
-                  U\,P_{\mathrm{tot}}^i\,U^\dagger
-                   & = Q_{\mathrm{tot}}^i.
-                  \label{eq:bnt_normalized_equal_global_unitary}
-              \end{align}
-    \end{enumerate}
-\end{theorem}
-
-\begin{proof}\leanok
-    \uses{lem:normalized_bnt_geometric_proportional_comparison,thm:blocking_same_mpv,thm:sector_bnt_cf_reindex_physical,cor:sector_bnt_equal_unitary_global_gauge}
-    Since $\mc{V}^+(A)=\mc{V}^+(B)$, the tensor $B$ also has a nonzero
-    positive-length MPV coefficient, and $V^{(N)}(A)=1^N V^{(N)}(B)$ holds for
-    every $N\ge1$. Applying
-    Lemma~\ref{lem:normalized_bnt_geometric_proportional_comparison} with $c=1$
-    gives a common blocking $p\ge1$, positive scales $m_A=|1|^p m_B=m_B$,
-    normalized BNT canonical forms $P$ and $Q$, unitary sector matching, and
-    matched copy weights $\nu_{k,q}=\zeta_k^{-1}\mu_{\beta(k),\tau_k(q)}$.
-    By Lemma~\ref{thm:blocking_same_mpv}, $V^{(N)}(A^{[p]})=V^{(N)}(B^{[p]})$
-    for every $N\ge1$; cancelling the common positive factor $m_A^N=m_B^N$
-    yields $\mc{V}^+(P_{\mathrm{tot}})=\mc{V}^+(Q_{\mathrm{tot}})$. Relabeling
-    to a standard finite alphabet
-    (Lemma~\ref{thm:sector_bnt_cf_reindex_physical}) and applying
-    Corollary~\ref{cor:sector_bnt_equal_unitary_global_gauge} produces the
-    global unitary $U$ satisfying
-    (\ref{eq:bnt_normalized_equal_global_unitary}).
-\end{proof}
+If two tensors $A$ and $B$ generate the same vectors, the forms $P$ and $Q$ of
+Lemma~\ref{lem:paperbnt_common_blocking_normalized_pair} satisfy the hypothesis
+with $\gamma=m_B/m_A$, so the two scales agree.

@@ -44,7 +44,7 @@ nearest-neighbour gates. None of these is proved here.
 
 **Scope restriction (specified tensors):** This module computes source-index
 values of the displayed tensors. The public, blocking-independent index values
-are proved in `TNLean.MPS.MPU.Examples.ShiftPublicIndex`, resolving
+are proved in `TNLean.MPS.Examples.Shift.ShiftPublicIndex`, resolving
 `docs/paper-gaps/mpu_shift_specified_tensor_index_scope.tex`.
 
 ## Main results
@@ -264,8 +264,7 @@ Source: arXiv:1703.09188, Definition IV.1 and Proposition IV.2, lines 681--704,
 and the value of $T^{(N)}$ at lines 2037--2041. -/
 theorem sourceIndexValue_blockOp_rightShiftTensor [NeZero d] (k : ℕ) :
     sourceIndexValue ((rightShiftTensor d).blockOp (k + 1))
-        (sourceRanks_pos_blockOp_rightShiftTensor k).1
-        (sourceRanks_pos_blockOp_rightShiftTensor k).2 =
+        =
       Real.logb 2 d := by
   rw [sourceIndexValue, rightRank_blockOp_rightShiftTensor,
     leftRank_blockOp_rightShiftTensor, Nat.cast_pow, Nat.cast_pow, Real.logb_pow,
@@ -315,8 +314,7 @@ Source: arXiv:1703.09188, Definition IV.1 and Proposition IV.2, lines 681--704,
 and the value of $T^{(N)\dagger}$ at lines 2037--2041. -/
 theorem sourceIndexValue_blockOp_leftShiftTensor [NeZero d] (k : ℕ) :
     sourceIndexValue ((leftShiftTensor d).blockOp (k + 1))
-        (sourceRanks_pos_blockOp_leftShiftTensor k).1
-        (sourceRanks_pos_blockOp_leftShiftTensor k).2 =
+        =
       -Real.logb 2 d := by
   rw [sourceIndexValue, rightRank_blockOp_leftShiftTensor,
     leftRank_blockOp_leftShiftTensor, Nat.cast_pow, Nat.cast_pow, Real.logb_pow,
@@ -366,9 +364,8 @@ lemma sourceRanks_pos_blockOp_shiftExampleU₂ [NeZero d] (k : ℕ) :
 Source: arXiv:1703.09188, lines 2037--2041. -/
 theorem sourceIndexValue_blockOp_shiftExampleU₂ [NeZero d] (k : ℕ) :
     sourceIndexValue ((shiftExampleU₂ d).blockOp (k + 1))
-        (sourceRanks_pos_blockOp_shiftExampleU₂ k).1
-        (sourceRanks_pos_blockOp_shiftExampleU₂ k).2 = 0 :=
-  sourceIndexValue_eq_zero_of_rightRank_eq_leftRank _ _ _
+        = 0 :=
+  sourceIndexValue_eq_zero_of_rightRank_eq_leftRank _
     ((sourceRanks_blockOp_shiftExampleU₂ k).1.trans
       (sourceRanks_blockOp_shiftExampleU₂ k).2.symm)
 
@@ -384,9 +381,8 @@ lemma sourceRanks_pos_blockOp_shiftExampleU₃ [NeZero d] (k : ℕ) :
 Source: arXiv:1703.09188, lines 2037--2041. -/
 theorem sourceIndexValue_blockOp_shiftExampleU₃ [NeZero d] (k : ℕ) :
     sourceIndexValue ((shiftExampleU₃ d).blockOp (k + 1))
-        (sourceRanks_pos_blockOp_shiftExampleU₃ k).1
-        (sourceRanks_pos_blockOp_shiftExampleU₃ k).2 = 0 :=
-  sourceIndexValue_eq_zero_of_rightRank_eq_leftRank _ _ _
+        = 0 :=
+  sourceIndexValue_eq_zero_of_rightRank_eq_leftRank _
     ((sourceRanks_blockOp_shiftExampleU₃ k).1.trans
       (sourceRanks_blockOp_shiftExampleU₃ k).2.symm)
 
@@ -557,8 +553,7 @@ Source: arXiv:1703.09188, lines 2037--2041. -/
 theorem sourceIndexValue_blockOp_rightShiftTensor_ne_zero [NeZero d] (hd : 1 < d)
     (k : ℕ) :
     sourceIndexValue ((rightShiftTensor d).blockOp (k + 1))
-        (sourceRanks_pos_blockOp_rightShiftTensor k).1
-        (sourceRanks_pos_blockOp_rightShiftTensor k).2 ≠ 0 := by
+        ≠ 0 := by
   rw [sourceIndexValue_blockOp_rightShiftTensor]
   exact (Real.logb_pos (by norm_num) (by exact_mod_cast hd)).ne'
 

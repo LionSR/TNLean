@@ -138,7 +138,7 @@ theorem forallQueries_isBondBounded_ffMergeTreeProgram_of_valid {L q : ℕ}
     (U : IntervalSamplingChoices L q) (p r : ℕ) (hpr : p ≤ r) (hrL : r ≤ L) :
     let prog := ffMergeTreeProgram hq Φ h0 γ width hwidth Dmax Bop power s count xi U p r hpr hrL
     let out := FreeM.eval o prog
-    ALVVQuery.ForallQueries o ALVVQuery.IsBondBounded prog ∧
+    ForallQueries o ALVVQuery.IsBondBounded prog ∧
       Module.finrank ℂ out ≤ count ∧
       ∀ v ∈ out, IsIntervalOpenMPS hpr hrL (ldTreeNodeBond q width count xi) v :=
   forallQueries_isBondBounded_wordTrimMergeTreeProgram_of_valid ho (by omega) width hwidth
@@ -168,7 +168,7 @@ theorem forallQueries_isBondBounded_ffAlgorithmProgram_of_valid {L q : ℕ}
     (A : ℝ) {τ Bout : ℕ} {xiR : ℝ} (hτ : 1 ≤ τ) (hxiR : 0 < xiR)
     (hBout_eq : Bout = count * ⌈(count : ℝ) / xiR ^ 2⌉₊)
     (U : IntervalSamplingChoices L q) :
-    ALVVQuery.ForallQueries o ALVVQuery.IsBondBounded
+    ForallQueries o ALVVQuery.IsBondBounded
       (ffAlgorithmProgram hq Φ h0 γ width hwidth Dmax Bop power s count xi A τ Bout xiR U) :=
   forallQueries_isBondBounded_treeFilterRitz_of_valid ho (by omega) Φ h0 A hτ hxiR hBout_eq
     (forallQueries_isBondBounded_ffMergeTreeProgram_of_valid ho hq Φ h0 h1 hγ hff hwidth_eq

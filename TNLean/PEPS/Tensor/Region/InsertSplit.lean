@@ -58,12 +58,12 @@ noncomputable def insertVertexComplEquiv (R : Finset V) {v : V} (hv : v ∉ R) :
       · intro hw
         simp only [Finset.mem_compl, Finset.mem_singleton]
         intro hsingle
-        have hval : w.1 = v := congrArg Subtype.val hsingle
+        have hval : w.val = v := congrArg Subtype.val hsingle
         exact hv (hval ▸ hw)
       · intro hcomp
         have hne : w ≠ ⟨v, Finset.mem_insert_self v R⟩ := by
           simpa only [Finset.mem_compl, Finset.mem_singleton] using hcomp
-        rcases Finset.mem_insert.mp w.2 with h | h
+        rcases Finset.mem_insert.mp w.property with h | h
         · exfalso
           exact hne (Subtype.ext h)
         · exact h))
@@ -73,7 +73,7 @@ configuration on the inserted region `insert v R`. -/
 noncomputable def restrictInsertPhysical (R : Finset V) {v : V}
     (σ : RegionPhysicalConfig (V := V) (d := d) (insert v R)) :
     RegionPhysicalConfig (V := V) (d := d) R :=
-  fun w => σ ⟨w.1, Finset.mem_insert_of_mem w.2⟩
+  fun w => σ ⟨w.val, Finset.mem_insert_of_mem w.property⟩
 
 omit [Fintype V] in
 /-- **The region vertex product splits across the inserted site.**
@@ -94,23 +94,23 @@ Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1544 of
 theorem prod_region_insert_split (A : Tensor G d) (R : Finset V) {v : V} (hv : v ∉ R)
     (ζ : VirtualConfig A)
     (σ : RegionPhysicalConfig (V := V) (d := d) (insert v R)) :
-    (∏ w : {w : V // w ∈ insert v R}, A.component w.1 (fun ie => ζ ie.1) (σ w)) =
-      A.component v (fun ie => ζ ie.1) (σ ⟨v, Finset.mem_insert_self v R⟩) *
-        ∏ w : {w : V // w ∈ R}, A.component w.1 (fun ie => ζ ie.1)
+    (∏ w : {w : V // w ∈ insert v R}, A.component w.val (fun ie => ζ ie.val) (σ w)) =
+      A.component v (fun ie => ζ ie.val) (σ ⟨v, Finset.mem_insert_self v R⟩) *
+        ∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => ζ ie.val)
           (restrictInsertPhysical (V := V) (d := d) R σ w) := by
   classical
   -- Factor the inserted site `v` out of the product over `insert v R`.
   rw [Fintype.prod_eq_mul_prod_compl
       (⟨v, Finset.mem_insert_self v R⟩ : {w : V // w ∈ insert v R})
-      (fun w : {w : V // w ∈ insert v R} => A.component w.1 (fun ie => ζ ie.1) (σ w))]
+      (fun w : {w : V // w ∈ insert v R} => A.component w.val (fun ie => ζ ie.val) (σ w))]
   congr 1
   -- Read the residual product over the complement finset as a product over its coe-sort,
   -- then reindex it through the vertices of `R`.
   rw [← Finset.prod_coe_sort
       (({⟨v, Finset.mem_insert_self v R⟩} : Finset {x : V // x ∈ insert v R})ᶜ)
-      (fun w : {x : V // x ∈ insert v R} => A.component w.1 (fun ie => ζ ie.1) (σ w))]
+      (fun w : {x : V // x ∈ insert v R} => A.component w.val (fun ie => ζ ie.val) (σ w))]
   rw [← Equiv.prod_comp (insertVertexComplEquiv (V := V) R hv)
-      (fun w => A.component w.1.1 (fun ie => ζ ie.1) (σ w.1))]
+      (fun w => A.component w.val.val (fun ie => ζ ie.val) (σ w.val))]
   rfl
 
 /-- **The blocked-region weight of an inserted region splits at the inserted
@@ -138,8 +138,8 @@ theorem regionBlockedWeight_insert_eq_sum_split (A : Tensor G d) (R : Finset V)
       ∑ ζ ∈ Finset.univ.filter
           (fun ζ : VirtualConfig A =>
             regionBoundaryLabel (G := G) A (insert v R) ζ = μ),
-        A.component v (fun ie => ζ ie.1) (σ ⟨v, Finset.mem_insert_self v R⟩) *
-          ∏ w : {w : V // w ∈ R}, A.component w.1 (fun ie => ζ ie.1)
+        A.component v (fun ie => ζ ie.val) (σ ⟨v, Finset.mem_insert_self v R⟩) *
+          ∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => ζ ie.val)
             (restrictInsertPhysical (V := V) (d := d) R σ w) := by
   classical
   rw [regionBlockedWeight]
@@ -160,7 +160,7 @@ omit [Fintype V] [DecidableRel G.Adj] in
 `insert v R`-boundary edge. -/
 theorem isRegionBoundaryEdge_insert_of_not_incident (R : Finset V) {v : V} (hv : v ∉ R)
     {g : Edge G} (hg : ManyBody.IsRegionBoundaryEdge (G := G) R g)
-    (hgv : g.1.1 ≠ v ∧ g.1.2 ≠ v) :
+    (hgv : g.val.1 ≠ v ∧ g.val.2 ≠ v) :
     ManyBody.IsRegionBoundaryEdge (G := G) (insert v R) g := by
   obtain ⟨hgv1, hgv2⟩ := hgv
   rcases hg with ⟨h1, h2⟩ | ⟨h1, h2⟩
@@ -189,10 +189,10 @@ noncomputable def boundaryLabelOfInsert (A : Tensor G d) (R : Finset V) {v : V} 
     (η : LocalVirtualConfig A v) :
     RegionBoundaryConfig (G := G) A R :=
   fun g =>
-    if hgv : g.1.1.1 = v ∨ g.1.1.2 = v then
-      η ⟨g.1, hgv⟩
+    if hgv : g.val.val.1 = v ∨ g.val.val.2 = v then
+      η ⟨g.val, hgv⟩
     else
-      μ ⟨g.1, isRegionBoundaryEdge_insert_of_not_incident (G := G) R hv g.2
+      μ ⟨g.val, isRegionBoundaryEdge_insert_of_not_incident (G := G) R hv g.property
         ⟨fun h => hgv (Or.inl h), fun h => hgv (Or.inr h)⟩⟩
 
 omit [Fintype V] in
@@ -213,16 +213,16 @@ theorem regionBoundaryLabel_eq_boundaryLabelOfInsert (A : Tensor G d) (R : Finse
     (μ : RegionBoundaryConfig (G := G) A (insert v R))
     (η : LocalVirtualConfig A v)
     (hμ : regionBoundaryLabel (G := G) A (insert v R) ζ = μ)
-    (hη : (fun ie : IncidentEdge G v => ζ ie.1) = η) :
+    (hη : (fun ie : IncidentEdge G v => ζ ie.val) = η) :
     regionBoundaryLabel (G := G) A R ζ =
       boundaryLabelOfInsert (G := G) A R hv μ η := by
   funext g
   rw [regionBoundaryLabel_apply, boundaryLabelOfInsert]
-  by_cases hgv : g.1.1.1 = v ∨ g.1.1.2 = v
+  by_cases hgv : g.val.val.1 = v ∨ g.val.val.2 = v
   · rw [dite_eq_left hgv]
-    exact congrFun hη ⟨g.1, hgv⟩
+    exact congrFun hη ⟨g.val, hgv⟩
   · rw [dite_eq_right hgv]
-    have := congrFun hμ ⟨g.1, isRegionBoundaryEdge_insert_of_not_incident (G := G) R hv g.2
+    have := congrFun hμ ⟨g.val, isRegionBoundaryEdge_insert_of_not_incident (G := G) R hv g.property
       ⟨fun h => hgv (Or.inl h), fun h => hgv (Or.inr h)⟩⟩
     rw [regionBoundaryLabel_apply] at this
     exact this

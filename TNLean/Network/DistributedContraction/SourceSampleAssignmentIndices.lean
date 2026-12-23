@@ -41,7 +41,7 @@ shared gate-pair samples. Source: polynomial-PEPS Theorem 5.2,
 def allSourceSampleAssignmentEquiv {X Y : P → Type} (w : SourceCircuit X Y) (k : ℕ) :
     (Fin (partialSlots (fun _ : P ↦ true) w).length → Fin k) ≃
       (DistributedOperatorContraction.Sample
-        (Finset.univ : Finset w.nonemptyGateLocations) (fun g ↦ w.participants g.1) → Fin k) :=
+        (Finset.univ : Finset w.nonemptyGateLocations) (fun g ↦ w.participants g.val) → Fin k) :=
   Equiv.piCongrLeft (fun _ ↦ Fin k)
     ((allSourceSlotEquiv w).trans (sourceSampleEquiv w))
 
@@ -53,7 +53,7 @@ and 568–579. -/
 theorem allSourceSampleAssignmentEquiv_symm_apply {X Y : P → Type}
     (w : SourceCircuit X Y) (k : ℕ)
     (j : DistributedOperatorContraction.Sample
-      (Finset.univ : Finset w.nonemptyGateLocations) (fun g ↦ w.participants g.1) → Fin k)
+      (Finset.univ : Finset w.nonemptyGateLocations) (fun g ↦ w.participants g.val) → Fin k)
     (e : w.sourceLocations) :
     (allSourceSampleAssignmentEquiv w k).symm j ((allSourceSlotEquiv w).symm e) =
       j (sourceSampleEquiv w e) := by
@@ -69,7 +69,7 @@ theorem sum_sourceSampleAssignments_eq {X Y : P → Type}
     (F : (Fin (partialSlots (fun _ : P ↦ true) w).length → Fin k) → Matrix m n ℂ) :
     (∑ j, F j) =
       ∑ j : DistributedOperatorContraction.Sample
-          (Finset.univ : Finset w.nonemptyGateLocations) (fun g ↦ w.participants g.1) → Fin k,
+          (Finset.univ : Finset w.nonemptyGateLocations) (fun g ↦ w.participants g.val) → Fin k,
         F ((allSourceSampleAssignmentEquiv w k).symm j) := by
   exact ((allSourceSampleAssignmentEquiv w k).symm.sum_comp F).symm
 
@@ -110,13 +110,13 @@ theorem sum_choiceSamples_eq_sum_originalGateSamples {X Y : P → Type}
       (Fin (partialSlots (fun _ : P ↦ true) w).length → Fin k) → Matrix m n ℂ) :
     (∑ ξ, ∑ ζ, (coefficient (fun _ : P ↦ true) w ξ *
         conj (coefficient (fun _ : P ↦ true) w ζ)) • ∑ j, K ξ ζ j) =
-      ∑ η : (g : w.nonemptyGateLocations) → w.branchLabels g.1,
-        ∑ θ : (g : w.nonemptyGateLocations) → w.branchLabels g.1,
+      ∑ η : (g : w.nonemptyGateLocations) → w.branchLabels g.val,
+        ∑ θ : (g : w.nonemptyGateLocations) → w.branchLabels g.val,
           (∏ g : w.nonemptyGateLocations,
-            w.branchCoefficient g.1 (η g) * conj (w.branchCoefficient g.1 (θ g))) •
+            w.branchCoefficient g.val (η g) * conj (w.branchCoefficient g.val (θ g))) •
               ∑ j : DistributedOperatorContraction.Sample
                   (Finset.univ : Finset w.nonemptyGateLocations)
-                  (fun g ↦ w.participants g.1) → Fin k,
+                  (fun g ↦ w.participants g.val) → Fin k,
                 K ((allChoicesNonemptyLabelsEquiv w).symm η)
                   ((allChoicesNonemptyLabelsEquiv w).symm θ)
                   ((allSourceSampleAssignmentEquiv w k).symm j) := by
@@ -155,14 +155,14 @@ and 568–579. -/
 theorem restrict_reindexedSourceSampleAssignment_eq {X Y : P → Type}
     (w : SourceCircuit X Y) (p : P) (k : ℕ)
     (j : DistributedOperatorContraction.Sample
-      (Finset.univ : Finset w.nonemptyGateLocations) (fun g ↦ w.participants g.1) → Fin k) :
+      (Finset.univ : Finset w.nonemptyGateLocations) (fun g ↦ w.participants g.val) → Fin k) :
     let A : P → Bool := fun t ↦ partySelector (some ⟨p, rfl⟩)
       (affectedOwner (fun _ : P ↦ true) t)
     (fun i : Fin (partialSlots A w).length ↦
       (allSourceSampleAssignmentEquiv w k).symm j
-        ((allSourceSlotEquiv w).symm (partialSlotEquiv A w i).1)) =
+        ((allSourceSlotEquiv w).symm (partialSlotEquiv A w i).val)) =
       (DistributedOperatorContraction.restrictSamples
-        (Finset.univ : Finset w.nonemptyGateLocations) (fun g ↦ w.participants g.1)
+        (Finset.univ : Finset w.nonemptyGateLocations) (fun g ↦ w.participants g.val)
         k j p) ∘ partialSlotSampleEquiv w p := by
   intro A
   funext i

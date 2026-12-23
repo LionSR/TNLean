@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockSpectralContinuity
+import TNLean.MPS.Tensor.Words.CyclicRotation
 
 /-!
 # Anti-translation-invariant domain-wall states and half-ring energy limits
@@ -31,10 +32,6 @@ half-ring energy `halfRingEnergy`.
 Source: Schuch–Pérez-García–Cirac, `arXiv:1010.3732`, §II.F & Appendix C;
 Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §5.
 -/
-
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
 
 noncomputable section
 
@@ -114,17 +111,6 @@ def bondTransfer {d k₁ k₂ : ℕ} (A : MPSTensor d k₁) (B : MPSTensor d k�
   ∑ σ : Fin 2 → Fin d, ∑ τ : Fin 2 → Fin d,
     h σ τ • conjLM (A (τ 0) * M * B (τ 1)) (A (σ 0) * M * B (σ 1))
 
-/-- Dressing a single-block bond transfer by `1` recovers `physicalObservableTransfer`. -/
-theorem bondTransfer_one_eq_physicalObservableTransfer {d k : ℕ}
-    (A : MPSTensor d k) (h : MPOTensor.ChainOperator d 2) :
-    bondTransfer A A 1 h = physicalObservableTransfer A 2 h := by
-  ext Z i j
-  simp only [bondTransfer, physicalObservableTransfer_apply, LinearMap.sum_apply,
-    LinearMap.smul_apply, conjLM, LinearMap.coe_mk, AddHom.coe_mk, Matrix.mul_one,
-    List.ofFn_succ, List.ofFn_zero, Kraus.evalWord_cons, Kraus.evalWord_nil, Fin.succ_zero_eq_one,
-    Matrix.sum_apply, Matrix.smul_apply]
-  rw [Finset.sum_comm]
-
 /-- Domain-wall MPS vector on an even ring of length `2m` interpolating between `A₁` on the first
 `m` sites and `A₂` on the second `m` sites via boundary matrices `X` and `Y`. -/
 def domainWallState {d k₁ k₂ : ℕ} (A₁ : MPSTensor d k₁) (A₂ : MPSTensor d k₂)
@@ -190,7 +176,8 @@ private theorem finRotate_pow_apply {N : ℕ} [NeZero N] (k : ℕ) (i : Fin N) :
       rw [pow_succ', Equiv.Perm.mul_apply, finRotate_apply, ih, add_assoc]
       congr 1; apply Fin.ext; simp [Fin.val_add, Nat.add_mod]
 
-private theorem inner_toEuclideanLin_conjTranspose {α : Type*} [Fintype α] [DecidableEq α]
+/-- The conjugate transpose of a matrix acts as the adjoint operator. -/
+theorem inner_toEuclideanLin_conjTranspose {α : Type*} [Fintype α] [DecidableEq α]
     (M : Matrix α α ℂ) (u v : EuclideanSpace ℂ α) :
     ⟪Matrix.toEuclideanLin Mᴴ u, v⟫_ℂ = ⟪u, Matrix.toEuclideanLin M v⟫_ℂ := by
   change ⟪Matrix.toEuclideanCLM (𝕜 := ℂ) Mᴴ u, v⟫_ℂ = ⟪u, Matrix.toEuclideanCLM (𝕜 := ℂ) M v⟫_ℂ
@@ -249,32 +236,11 @@ theorem sitePermOp_finRotate_mulVec_mpvState {d D N : ℕ}
     (A : MPSTensor d D) (r : ℕ) :
     Matrix.toEuclideanLin (sitePermOp (α := Fin d) ((finRotate N) ^ r)) (mpvState A N) =
       mpvState A N := by
-  have hone : Matrix.toEuclideanLin (sitePermOp (α := Fin d) (finRotate N)) (mpvState A N) =
-      mpvState A N := by
-    apply PiLp.ext; intro σ
-    simp only [Matrix.toEuclideanLin, Matrix.toLpLin_apply, sitePermOp_mulVec, mpvState_apply]
-    cases N with
-    | zero => simp
-    | succ N =>
-      have hlist : List.ofFn (σ ∘ finRotate (N + 1)) = (List.ofFn σ).rotate 1 := by
-        apply List.ext_getElem (by simp)
-        intro i hi _
-        simp only [List.getElem_ofFn, Function.comp_apply, List.getElem_rotate, List.length_ofFn]
-        congr 1; apply Fin.ext; simp [Fin.val_add]
-      simp only [mpv_eq, coeff_eq, hlist]
-      cases h : List.ofFn σ with
-      | nil => simp
-      | cons a tl =>
-        rw [List.rotate_cons_succ, List.rotate_zero, Kraus.evalWord_append, Kraus.evalWord_cons,
-          Kraus.evalWord_cons, Kraus.evalWord_nil, Matrix.mul_one, Matrix.trace_mul_comm]
-  induction r with
-  | zero => simp [pow_zero, sitePermOp_one]
-  | succ r ih =>
-    rw [pow_succ, ← sitePermOp_mul, Matrix.toEuclideanLin, Matrix.toLpLin_mul_same,
-      LinearMap.comp_apply]
-    change Matrix.toEuclideanLin (sitePermOp (finRotate N ^ r))
-      (Matrix.toEuclideanLin (sitePermOp (finRotate N)) (mpvState A N)) = mpvState A N
-    rw [hone, ih]
+  apply PiLp.ext
+  intro σ
+  simp only [Matrix.toEuclideanLin, Matrix.toLpLin_apply, sitePermOp_mulVec, mpvState_apply,
+    Equiv.Perm.coe_pow]
+  exact mpv_comp_finRotate_pow A r σ
 
 private theorem sitePermOp_halfRotate_invol (d m : ℕ) :
     let T := sitePermOp (α := Fin d) ((finRotate (m + m)) ^ m)

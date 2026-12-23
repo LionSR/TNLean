@@ -338,7 +338,8 @@ theorem jointWeightScale_ne_zero {w : Fin s → ℝ} (hw : ∀ x, 0 < w x)
   Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr
     (div_pos (jointPhysWeight_pos hw _) (jointPhysWeight_pos hw _))).ne'
 
-private theorem sqrt_div_mul_self {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
+/-- The square of the complex number \(\sqrt{a / b}\) is \(a / b\) for positive \(a\) and \(b\). -/
+theorem sqrt_div_mul_self {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     ((Real.sqrt (a / b) : ℝ) : ℂ) * ((Real.sqrt (a / b) : ℝ) : ℂ) = ((a / b : ℝ) : ℂ) := by
   rw [← Complex.ofReal_mul, Real.mul_self_sqrt (div_nonneg ha.le hb.le)]
 

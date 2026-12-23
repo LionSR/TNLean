@@ -23,7 +23,7 @@ The examples in arXiv:1703.09188, lines 1980--2001.
 * `rightShiftTensor` and `leftShiftTensor`: bond-$d$ tensors for the right and
   left cyclic shifts.
 * `identityMPUTensor`: the bond-one identity tensor, imported from
-  `TNLean.MPS.MPU.Identity`.
+  `TNLean.MPS.Operator.Unitary.Identity`.
 * `shiftExampleU₁`, `shiftExampleU₂`, and `shiftExampleU₃`: the three operator
   families $U_1$, $U_2$, and $U_3$ from the source.
 

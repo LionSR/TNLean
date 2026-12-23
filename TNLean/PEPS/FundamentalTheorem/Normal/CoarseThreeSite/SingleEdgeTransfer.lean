@@ -4,19 +4,21 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.RelaxedTripleMergeAssembly
-import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ThreeBlockTransfer
+import TNLean.PEPS.Injectivity.Region.UnionInjectivity
+import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockRangeCoincidence
+import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.CoefficientTransfer
 
 /-!
 # The single-edge inserted-coefficient transfer and the per-edge gauge
 
 This file is the final assembly of the normal-PEPS edge comparison. It chains the
 inserted-coefficient descent `TNLean.PEPS.edgeInsertedCoeff_coarseTensor_descent` of
-`TNLean.PEPS.RegionBlock.CoarseThreeSite10`, the single-crossing specialization
-`TNLean.PEPS.redBundleInsertedCoeff_singleton` of
-`TNLean.PEPS.RegionBlock.CoarseThreeSite8`, and the coarse coefficient transfer
-`TNLean.PEPS.coarse_exists_edgeInsertedCoeff_eq` of
-`TNLean.PEPS.RegionBlock.CoarseThreeSite` into the single-edge coefficient transfer that
-`TNLean.PEPS.bondLocal_iff_coeffTransfer` consumes.
+`TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.RelaxedTripleMergeAssembly`, the
+single-crossing specialization `TNLean.PEPS.redBundleInsertedCoeff_singleton` of
+`TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.SingleCrossingDescent`, and the coarse
+coefficient transfer `TNLean.PEPS.coarse_exists_edgeInsertedCoeff_eq` of
+`TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.CoarseThreeSite` into the single-edge
+coefficient transfer.
 
 The geometric input is the singleton hypothesis: the red region crosses to the blue
 region across the single distinguished edge `e`. It is the source's coordinate blocking
@@ -217,11 +219,11 @@ equality. -/
 the boundary edge, and the physical configurations, along a region equality. -/
 theorem regionInsertedCoeff_congr {R R' : Finset V} (h : R = R')
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
     (σ : RegionPhysicalConfig (V := V) (d := d) R)
     (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)) :
     regionInsertedCoeff (G := G) A R f M σ τ =
-      regionInsertedCoeff (G := G) A R' ⟨f.1, h ▸ f.2⟩ M
+      regionInsertedCoeff (G := G) A R' ⟨f.val, h ▸ f.property⟩ M
         (regionPhysicalConfigCongr (d := d) h σ)
         (regionPhysicalConfigCongr (d := d) (by rw [h]) τ) := by
   subst h
@@ -323,12 +325,12 @@ theorem regionInsertedCoeff_eq_of_coarse_eq
     -- Both fused host legs read `coarseDecode` on the same branch (blue/complement shared).
     dsimp only [host, host', σb, σb', σc, σc']
     simp only [ThreeBlockGeometry.complPhysical, coarseProj]
-    by_cases hb : w.1 ∈ F'.frame.blue
-    · rw [dite_eq_left (show w.1 ∈ (F'.frame.toThreeBlockGeometry hP').blue from hb),
-        dite_eq_left (show w.1 ∈ (F.frame.toThreeBlockGeometry hP).blue by rw [show
+    by_cases hb : w.val ∈ F'.frame.blue
+    · rw [dite_eq_left (show w.val ∈ (F'.frame.toThreeBlockGeometry hP').blue from hb),
+        dite_eq_left (show w.val ∈ (F.frame.toThreeBlockGeometry hP).blue by rw [show
           (F.frame.toThreeBlockGeometry hP).blue = F.frame.blue from rfl, hblue]; exact hb)]
-    · rw [dite_eq_right (show w.1 ∉ (F'.frame.toThreeBlockGeometry hP').blue from hb),
-        dite_eq_right (show w.1 ∉ (F.frame.toThreeBlockGeometry hP).blue by rw [show
+    · rw [dite_eq_right (show w.val ∉ (F'.frame.toThreeBlockGeometry hP').blue from hb),
+        dite_eq_right (show w.val ∉ (F.frame.toThreeBlockGeometry hP).blue by rw [show
           (F.frame.toThreeBlockGeometry hP).blue = F.frame.blue from rfl, hblue]; exact hb)]
   -- The host-merge fiber products of the two frames coincide and are positive.
   have hfiber : hostMergeFiberProd (G := G) F = hostMergeFiberProd (G := G) F' :=
@@ -417,8 +419,7 @@ transfer over the shared red region `R := F.frame.red`: for two coherent frames 
 and `B` sharing the three regions, the bond dimensions, and the single-crossing edge `e`,
 with `A` and `B` generating the same state, every matrix inserted on `e` of `A` is matched
 by a matrix on `B` whose single-edge region-inserted coefficient over `R` agrees at every
-red and host physical configuration. This is the shape `bondLocal_iff_coeffTransfer`
-consumes.
+red and host physical configuration.
 
 Source: arXiv:1804.04964, Section 3, Lemma `inj_isomorph`, lines 254--583 of
 `Papers/1804.04964/paper_normal.tex`. -/
@@ -683,12 +684,12 @@ theorem coeffTransferMap_eq_regionEdgeTransfer
     (hsingle : ∀ g : Edge G,
       IsCrossingEdge (G := G) A F.frame.red F.frame.blue g ↔ g = e)
     (htransferAB : ∀ M : Matrix (Fin (A.bondDim
-        (singleBoundaryEdge (G := G) A F.frame.red F.frame.blue e hsingle).1))
-        (Fin (A.bondDim (singleBoundaryEdge (G := G) A F.frame.red F.frame.blue e hsingle).1)) ℂ,
+        (singleBoundaryEdge (G := G) A F.frame.red F.frame.blue e hsingle).val))
+        (Fin (A.bondDim (singleBoundaryEdge (G := G) A F.frame.red F.frame.blue e hsingle).val)) ℂ,
       ∃ N : Matrix (Fin (B.bondDim
-          (singleBoundaryEdge (G := G) A F.frame.red F.frame.blue e hsingle).1))
+          (singleBoundaryEdge (G := G) A F.frame.red F.frame.blue e hsingle).val))
           (Fin (B.bondDim
-            (singleBoundaryEdge (G := G) A F.frame.red F.frame.blue e hsingle).1)) ℂ,
+            (singleBoundaryEdge (G := G) A F.frame.red F.frame.blue e hsingle).val)) ℂ,
         ∀ (σ : RegionPhysicalConfig (V := V) (d := d) F.frame.red)
           (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ F.frame.red)),
           regionInsertedCoeff (G := G) A F.frame.red
@@ -738,13 +739,13 @@ theorem exists_regionEdgeGauge_of_coherentFrames
       (hCB : RegionBlockedTensorInjective (G := G) B (Finset.univ \ F.frame.red)),
     ∃ htransferAB :
         ∀ M : Matrix (Fin (A.bondDim
-            (singleBoundaryEdge (G := G) A F.frame.red F.frame.blue e hsingle).1))
+            (singleBoundaryEdge (G := G) A F.frame.red F.frame.blue e hsingle).val))
             (Fin (A.bondDim
-              (singleBoundaryEdge (G := G) A F.frame.red F.frame.blue e hsingle).1)) ℂ,
+              (singleBoundaryEdge (G := G) A F.frame.red F.frame.blue e hsingle).val)) ℂ,
           ∃ N : Matrix (Fin (B.bondDim
-              (singleBoundaryEdge (G := G) A F.frame.red F.frame.blue e hsingle).1))
+              (singleBoundaryEdge (G := G) A F.frame.red F.frame.blue e hsingle).val))
               (Fin (B.bondDim
-                (singleBoundaryEdge (G := G) A F.frame.red F.frame.blue e hsingle).1)) ℂ,
+                (singleBoundaryEdge (G := G) A F.frame.red F.frame.blue e hsingle).val)) ℂ,
             ∀ (σ : RegionPhysicalConfig (V := V) (d := d) F.frame.red)
               (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ F.frame.red)),
               regionInsertedCoeff (G := G) A F.frame.red
@@ -753,13 +754,13 @@ theorem exists_regionEdgeGauge_of_coherentFrames
                   (singleBoundaryEdge (G := G) A F.frame.red F.frame.blue e hsingle) N σ τ,
       ∃ htransferBA :
         ∀ N : Matrix (Fin (B.bondDim
-            (singleBoundaryEdge (G := G) A F.frame.red F.frame.blue e hsingle).1))
+            (singleBoundaryEdge (G := G) A F.frame.red F.frame.blue e hsingle).val))
             (Fin (B.bondDim
-              (singleBoundaryEdge (G := G) A F.frame.red F.frame.blue e hsingle).1)) ℂ,
+              (singleBoundaryEdge (G := G) A F.frame.red F.frame.blue e hsingle).val)) ℂ,
           ∃ M : Matrix (Fin (A.bondDim
-              (singleBoundaryEdge (G := G) A F.frame.red F.frame.blue e hsingle).1))
+              (singleBoundaryEdge (G := G) A F.frame.red F.frame.blue e hsingle).val))
               (Fin (A.bondDim
-                (singleBoundaryEdge (G := G) A F.frame.red F.frame.blue e hsingle).1)) ℂ,
+                (singleBoundaryEdge (G := G) A F.frame.red F.frame.blue e hsingle).val)) ℂ,
             ∀ (σ : RegionPhysicalConfig (V := V) (d := d) F.frame.red)
               (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ F.frame.red)),
               regionInsertedCoeff (G := G) B F.frame.red
@@ -767,9 +768,9 @@ theorem exists_regionEdgeGauge_of_coherentFrames
                 regionInsertedCoeff (G := G) A F.frame.red
                   (singleBoundaryEdge (G := G) A F.frame.red F.frame.blue e hsingle) M σ τ,
       ∃ hmul : ∀ M M' : Matrix (Fin (A.bondDim
-            (singleBoundaryEdge (G := G) A F.frame.red F.frame.blue e hsingle).1))
+            (singleBoundaryEdge (G := G) A F.frame.red F.frame.blue e hsingle).val))
             (Fin (A.bondDim
-              (singleBoundaryEdge (G := G) A F.frame.red F.frame.blue e hsingle).1)) ℂ,
+              (singleBoundaryEdge (G := G) A F.frame.red F.frame.blue e hsingle).val)) ℂ,
           coeffTransferMap (G := G) A B F.frame.red
               (singleBoundaryEdge (G := G) A F.frame.red F.frame.blue e hsingle)
               htransferAB (M * M') =
@@ -778,35 +779,35 @@ theorem exists_regionEdgeGauge_of_coherentFrames
               coeffTransferMap (G := G) A B F.frame.red
                 (singleBoundaryEdge (G := G) A F.frame.red F.frame.blue e hsingle) htransferAB M',
       ∃ hEdge : A.bondDim
-          (singleBoundaryEdge (G := G) A F.frame.red F.frame.blue e hsingle).1 =
-        B.bondDim (singleBoundaryEdge (G := G) A F.frame.red F.frame.blue e hsingle).1,
+          (singleBoundaryEdge (G := G) A F.frame.red F.frame.blue e hsingle).val =
+        B.bondDim (singleBoundaryEdge (G := G) A F.frame.red F.frame.blue e hsingle).val,
         ∃ Z : GL (Fin (B.bondDim
-          (singleBoundaryEdge (G := G) A F.frame.red F.frame.blue e hsingle).1)) ℂ,
+          (singleBoundaryEdge (G := G) A F.frame.red F.frame.blue e hsingle).val)) ℂ,
           ∀ M : Matrix (Fin (A.bondDim
-              (singleBoundaryEdge (G := G) A F.frame.red F.frame.blue e hsingle).1))
+              (singleBoundaryEdge (G := G) A F.frame.red F.frame.blue e hsingle).val))
               (Fin (A.bondDim
-                (singleBoundaryEdge (G := G) A F.frame.red F.frame.blue e hsingle).1)) ℂ,
+                (singleBoundaryEdge (G := G) A F.frame.red F.frame.blue e hsingle).val)) ℂ,
             (regionInsertionTransfer_of_coeffTransfer A B F.frame.red
                 (singleBoundaryEdge (G := G) A F.frame.red F.frame.blue e hsingle) hRB hCB hAB
                 hposB hbond htransferAB htransferBA hmul).fwd M =
               (Z : Matrix (Fin (B.bondDim
-                  (singleBoundaryEdge (G := G) A F.frame.red F.frame.blue e hsingle).1))
+                  (singleBoundaryEdge (G := G) A F.frame.red F.frame.blue e hsingle).val))
                   (Fin (B.bondDim
-                    (singleBoundaryEdge (G := G) A F.frame.red F.frame.blue e hsingle).1)) ℂ) *
+                    (singleBoundaryEdge (G := G) A F.frame.red F.frame.blue e hsingle).val)) ℂ) *
                 Matrix.reindexAlgEquiv ℂ ℂ (finCongr hEdge) M *
                 ((Z⁻¹ : GL (Fin (B.bondDim
-                  (singleBoundaryEdge (G := G) A F.frame.red F.frame.blue e hsingle).1)) ℂ) :
+                  (singleBoundaryEdge (G := G) A F.frame.red F.frame.blue e hsingle).val)) ℂ) :
                   Matrix (Fin (B.bondDim
-                    (singleBoundaryEdge (G := G) A F.frame.red F.frame.blue e hsingle).1))
+                    (singleBoundaryEdge (G := G) A F.frame.red F.frame.blue e hsingle).val))
                     (Fin (B.bondDim
-                      (singleBoundaryEdge (G := G) A F.frame.red F.frame.blue e hsingle).1))
+                      (singleBoundaryEdge (G := G) A F.frame.red F.frame.blue e hsingle).val))
                     ℂ) := by
   intro hRB hCB
   set f := singleBoundaryEdge (G := G) A F.frame.red F.frame.blue e hsingle with hf
   -- The forward coefficient transfer is the concrete transfer's coefficient identity.
   have htransferAB :
-      ∀ M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ,
-        ∃ N : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ,
+      ∀ M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ,
+        ∃ N : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ,
           ∀ (σ : RegionPhysicalConfig (V := V) (d := d) F.frame.red)
             (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ F.frame.red)),
             regionInsertedCoeff (G := G) A F.frame.red f M σ τ =
@@ -814,8 +815,8 @@ theorem exists_regionEdgeGauge_of_coherentFrames
     fun M => exists_regionInsertedCoeff_eq_sharedRegion F F' hP hP' hred hblue hcompl hbond hAB
       hposA e hsingle M
   have htransferBA :
-      ∀ N : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ,
-        ∃ M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ,
+      ∀ N : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ,
+        ∃ M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ,
           ∀ (σ : RegionPhysicalConfig (V := V) (d := d) F.frame.red)
             (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ F.frame.red)),
             regionInsertedCoeff (G := G) B F.frame.red f N σ τ =
@@ -823,7 +824,7 @@ theorem exists_regionEdgeGauge_of_coherentFrames
     fun N => exists_regionInsertedCoeff_eq_sharedRegion_symm F F' hP hP' hred hblue hcompl hbond
       hAB hposB e hsingle N
   -- The forward multiplicativity, via the concrete transfer's multiplicativity.
-  have hmul : ∀ M M' : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ,
+  have hmul : ∀ M M' : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ,
       coeffTransferMap (G := G) A B F.frame.red f htransferAB (M * M') =
         coeffTransferMap (G := G) A B F.frame.red f htransferAB M *
           coeffTransferMap (G := G) A B F.frame.red f htransferAB M' := by

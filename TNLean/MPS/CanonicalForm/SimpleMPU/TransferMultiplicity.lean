@@ -275,7 +275,7 @@ private theorem
         ((M ^ 2).toLin').charpoly.rootMultiplicity 1 :=
       LinearMap.finrank_eigenspace_le _ _
     _ = 1 := by
-      rw [Matrix.charpoly_toLin', hchar]
+      rw [Matrix.toLin'_apply', Matrix.charpoly_mulVecLin, hchar]
       rw [Polynomial.rootMultiplicity_mul]
       · rw [Polynomial.rootMultiplicity_eq_zero]
         · simpa using
@@ -334,7 +334,7 @@ theorem _root_.MPTensor.CanonicalFormData.r_eq_one_of_shifted_transfer_trace
       rw [Module.End.mem_eigenspace_iff]
       change (M ^ 2).toLin' (data.ambientFixedVector k).vec =
         (1 : ℂ) • (data.ambientFixedVector k).vec
-      rw [Matrix.toLin'_apply]
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       change transferMatrix (Kraus.mapLM A) ^ 2 *ᵥ (data.ambientFixedVector k).vec = _
       rw [← transferMatrix_pow, transferMatrix_mulVec_eq]
       have hfix := data.transferMap_ambientFixedVector_eq_self htrace k

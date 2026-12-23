@@ -224,6 +224,20 @@ def GaugePhaseEquiv (A B : MPTensor α β) : Prop :=
   ∃ (X : GL β ℂ) (ζ : ℂ), ζ ≠ 0 ∧ ∀ i : α,
     B i = ζ • ((X : Matrix β β ℂ) * A i * ((X⁻¹ : GL β ℂ) : Matrix β β ℂ))
 
+/-- `GaugePhaseEquiv` is symmetric. -/
+theorem GaugePhaseEquiv.symm {A B : MPTensor α β} (h : GaugePhaseEquiv A B) :
+    GaugePhaseEquiv B A := by
+  obtain ⟨X, ζ, hζ, h⟩ := h
+  exact ⟨X⁻¹, ζ⁻¹, inv_ne_zero hζ, fun i => by simp [h i, Matrix.mul_assoc, hζ]⟩
+
+/-- `GaugePhaseEquiv` is transitive. -/
+theorem GaugePhaseEquiv.trans {A B C : MPTensor α β}
+    (hAB : GaugePhaseEquiv A B) (hBC : GaugePhaseEquiv B C) : GaugePhaseEquiv A C := by
+  obtain ⟨X, ζ, hζ, hX⟩ := hAB
+  obtain ⟨Y, η, hη, hY⟩ := hBC
+  exact ⟨Y * X, η * ζ, mul_ne_zero hη hζ, fun i => by
+    rw [hY i, hX i]; simp [mul_smul, Matrix.mul_assoc, mul_inv_rev]⟩
+
 /-- Gauge-phase equivalence whose global scalar has unit modulus. -/
 def UnitGaugePhaseEquiv (A B : MPTensor α β) : Prop :=
   ∃ (X : GL β ℂ) (ζ : ℂ), ζ * star ζ = 1 ∧ ∀ i : α,

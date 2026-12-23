@@ -1,7 +1,7 @@
 # One-dimensional area-law Comparator challenge
 
 `Challenge.lean` states the qualitative one-dimensional area law. It imports only Mathlib.
-This single file can be copied into a project using Mathlib `v4.35.0-rc3`;
+This single file can be copied into a project using Mathlib `v4.37.0-rc2`;
 neither TNLean nor QICLean is needed to read or elaborate the challenge.
 
 For fixed local dimension `q ≥ 1`, range `R`, interaction bound `J ≥ 0`, and gap
@@ -53,7 +53,7 @@ eq. (entbd). The quantitative changes in TNLean's Hastings proof are documented
 in the four paper-gap notes cited in `Solution.lean`; this challenge asks only
 for the length-independent conclusion.
 
-Local validation on 2026-10-29 with Lean `v4.35.0-rc3`: both modules built, and
-the macOS command above completed with `Lean default kernel accepts the solution`
-and `Your solution is okay!`. This checked statement agreement, the permitted
-axioms, and kernel acceptance, with sandboxing disabled.
+Validation on 2026-12-22 with Lean `v4.37.0-rc2` on Linux: both modules built, and
+the sandboxed Linux command above completed with `Lean default kernel accepts the
+solution` and `Your solution is okay!`. This checked statement agreement, the permitted
+axioms, and kernel acceptance.

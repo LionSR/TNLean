@@ -27,7 +27,7 @@ The module also proves the scalar threshold `geometry:fine-clearance`: for fixed
 `c₁ u ^ ρ₀ > 2 ⌈C_B u⌉ ^ β`, because `ρ₀ > β`.
 
 The depth and descendant counts are the repair-branch instances of the
-power-contracting recursion bounds of `TNLean.PEPS.AreaLaw.Geometry.PowerScaleDepth`.
+power-contracting recursion bounds of `QICLean.Analysis.Real.IteratedPowerDepth`.
 These are scalar estimates about the iterated removal half-side. They do not
 construct the repairs or verify the isolated-star induction.
 

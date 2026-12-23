@@ -77,7 +77,7 @@ private theorem cut_ne_zero
   apply stateCoeff_regularTwistedSite_ne_zero_of_isGInjective a
     (fun v => (ha v).toIsGInjective) u
   funext σ
-  have h := congrFun (congrFun hz (fun v => σ v.1)) (fun v => σ v.1)
+  have h := congrFun (congrFun hz (fun v => σ v.val)) (fun v => σ v.val)
   simpa only [regularPhysicalCutMatrix, assembleRegionσ_restrict,
     Matrix.zero_apply, Pi.zero_apply] using h
 

@@ -397,7 +397,7 @@ noncomputable def splitRed (A Ainv : Matrix (Fin 2) (Fin 2) ℂ) (h1 : A * Ainv 
 
 theorem kronMat_tauM_row (A : Matrix (Fin 2) (Fin 2) ℂ) (s : {s // s ∈ labels})
     (p : Fin (dims s.val)) (k : Fin 4) : kronMat A (tauM ⟨Sum.inl s, p⟩) k =
-        kronRow (A s.val) p k := by
+      kronRow (A s.val) p k := by
   obtain ⟨s, hs⟩ := s
   fin_cases s <;> fin_cases p <;> fin_cases k <;> rfl
 

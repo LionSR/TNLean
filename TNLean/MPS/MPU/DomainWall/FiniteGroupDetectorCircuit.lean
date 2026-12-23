@@ -6,6 +6,7 @@ Authors: TNLean contributors
 import QICLean.Circuit.Model.Unitary
 import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
 import Mathlib.Order.Interval.Finset.Fin
+import TNLean.Algebra.CyclicSuccessor
 
 /-!
 # A fixed depth-two circuit with dressed interval truncations
@@ -99,7 +100,7 @@ private theorem place_piKronecker_pairedFactor (σ : Bool → Bool → Equiv.Per
     (A : Bool → Matrix (Fin d) (Fin d) ℂ) (p : κ × Bool) :
     ManyBody.place ((pairCircuitGeometry σ).cell p)
         (Matrix.piKronecker (ι := fun _ : {s // s ∈ (pairCircuitGeometry σ).cell p} ↦ Fin d)
-          fun s ↦ pairedFactor σ A p s.1) =
+          fun s ↦ pairedFactor σ A p s.val) =
       pairedGate (σ p.2) A p.1 := by
   rw [← ManyBody.placeAlong_subtype]
   refine ManyBody.placeAlong_piKronecker _ _ (pairedFactor σ A p) (fun _ ↦ rfl) fun s hs ↦ ?_
@@ -119,8 +120,8 @@ noncomputable def pairCircuitLayer (σ : Bool → Bool → Equiv.Perm κ) (color
       obtain ⟨l, _, rfl⟩ := Finset.mem_image.mp hq
       exact pairedBond_disjoint (σ color) fun h ↦ hpq (Prod.ext h rfl))
     fun p ↦ KrausFamily.single
-      (Matrix.piKronecker (ι := fun _ : {s // s ∈ (pairCircuitGeometry σ).cell p.1} ↦ Fin d)
-        fun s ↦ pairedFactor σ A p.1 s.1)
+      (Matrix.piKronecker (ι := fun _ : {s // s ∈ (pairCircuitGeometry σ).cell p.val} ↦ Fin d)
+        fun s ↦ pairedFactor σ A p.val s.val)
 
 omit [Fintype κ] in
 /-- With unitary one-site factors, every gate of the layer is unitary. -/
@@ -145,41 +146,41 @@ theorem pairCircuitLayer_kraus (σ : Bool → Bool → Equiv.Perm κ) (color : B
     (pairCircuitLayer σ color A S).kraus KrausGate.ev i =
       Matrix.piKronecker fun s ↦ if (σ color s.2).symm s.1 ∈ S then A s.2 else 1 := by
   classical
-  have hinj : Function.Injective fun c : (S.image fun k ↦ (k, color)) ↦ c.1.1 := by
+  have hinj : Function.Injective fun c : (S.image fun k ↦ (k, color)) ↦ c.val.1 := by
     intro c c' h
-    obtain ⟨k, -, hk⟩ := Finset.mem_image.mp c.2
-    obtain ⟨k', -, hk'⟩ := Finset.mem_image.mp c'.2
+    obtain ⟨k, -, hk⟩ := Finset.mem_image.mp c.property
+    obtain ⟨k', -, hk'⟩ := Finset.mem_image.mp c'.property
     apply Subtype.ext
     have h' : (c : κ × Bool).1 = (c' : κ × Bool).1 := h
     rw [← hk, ← hk'] at h' ⊢
     simp only at h'
     rw [h']
   have hmem : ∀ k, k ∈ ((Finset.univ : Finset (S.image fun k ↦ (k, color))).toList.map
-      fun c ↦ c.1.1) ↔ k ∈ S := by
+      fun c ↦ c.val.1) ↔ k ∈ S := by
     intro k
     simp only [List.mem_map, Finset.mem_toList, Finset.mem_univ, true_and]
     constructor
     · rintro ⟨c, hc⟩
-      obtain ⟨k', hk', hk⟩ := Finset.mem_image.mp c.2
+      obtain ⟨k', hk', hk⟩ := Finset.mem_image.mp c.property
       rw [← hc, ← hk]
       exact hk'
     · intro hk
       exact ⟨⟨(k, color), Finset.mem_image_of_mem _ hk⟩, rfl⟩
   have hcolor : ((Finset.univ : Finset (S.image fun k ↦ (k, color))).toList.map
-      fun c ↦ pairedGate (σ c.1.2) A c.1.1) =
-      ((Finset.univ : Finset (S.image fun k ↦ (k, color))).toList.map fun c ↦ c.1.1).map
+      fun c ↦ pairedGate (σ c.val.2) A c.val.1) =
+      ((Finset.univ : Finset (S.image fun k ↦ (k, color))).toList.map fun c ↦ c.val.1).map
         (pairedGate (σ color) A) := by
     rw [List.map_map]
     refine List.map_congr_left fun c _ ↦ ?_
-    obtain ⟨k, -, hk⟩ := Finset.mem_image.mp c.2
+    obtain ⟨k, -, hk⟩ := Finset.mem_image.mp c.property
     simp only [Function.comp_apply, ← hk]
   refine (Layer.kraus_ofCells (Γ := pairCircuitGeometry σ) KrausGate.ev
     (S.image fun k ↦ (k, color)) _ _
     (Finset.univ : Finset (S.image fun k ↦ (k, color))).toList (Finset.nodup_toList _)
     (fun c ↦ Finset.mem_toList.mpr (Finset.mem_univ c)) i).trans ?_
   refine (congrArg List.prod (List.map_congr_left
-    (g := fun c : (S.image fun k ↦ (k, color)) ↦ pairedGate (σ c.1.2) A c.1.1)
-    fun c _ ↦ place_piKronecker_pairedFactor σ A c.1)).trans ?_
+    (g := fun c : (S.image fun k ↦ (k, color)) ↦ pairedGate (σ c.val.2) A c.val.1)
+    fun c _ ↦ place_piKronecker_pairedFactor σ A c.val)).trans ?_
   rw [hcolor, pairedGate_list_prod (σ color) A _ ((Finset.nodup_toList _).map hinj)]
   simp only [hmem]
 
@@ -353,11 +354,7 @@ theorem cellSuccessor_Icc_single_entry {M : ℕ} [NeZero M] (a b : Fin M)
     have hN : 1 < M := by omega
     have hval : (1 : Fin M).val = 1 := by
       rw [Fin.val_one', Nat.mod_eq_of_lt hN]
-    have hne : (1 : Fin M) ≠ 0 := by
-      intro h
-      have h' := congrArg Fin.val h
-      rw [hval, Fin.val_zero] at h'
-      omega
+    have hne : (1 : Fin M) ≠ 0 := Fin.one_ne_zero_of_two_le hN
     have hpred : ((0 : Fin M) - 1).val = M - 1 := by
       rw [zero_sub, Fin.val_neg, ite_eq_right hne, hval]
     change (0 : Fin M) - 1 ∈ Finset.Icc 0 b ↔ (0 : Fin M) ≠ 0

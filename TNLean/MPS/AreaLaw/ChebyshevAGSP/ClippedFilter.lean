@@ -86,17 +86,6 @@ open scoped BigOperators InnerProductSpace Matrix ComplexOrder MatrixOrder Matri
 
 namespace TNLean.MPS.AreaLaw
 
-private theorem shorter_window_div_le {s ell : ℕ} (hs : 6 ≤ s) :
-    ell / (s - 2) ≤ 2 * (ell / s) + 1 := by
-  have hrem : ell < (ell / s + 1) * s :=
-    (Nat.div_lt_iff_lt_mul (by omega : 0 < s)).mp (Nat.lt_succ_self (ell / s))
-  have hs' : s ≤ 2 * (s - 2) := by omega
-  have hmul : (ell / s + 1) * s ≤ (2 * (ell / s) + 2) * (s - 2) := by
-    linarith [Nat.mul_le_mul_left (ell / s + 1) hs']
-  have hdiv : ell / (s - 2) < 2 * (ell / s) + 2 :=
-    (Nat.div_lt_iff_lt_mul (by omega : 0 < s - 2)).mpr (hrem.trans_le hmul)
-  omega
-
 open Classical in
 /-- The actual clipped AKLV filter is available above the logarithmic
 threshold `1024 + 16*log(1/g)`, with its spectral ceiling, projector gap and

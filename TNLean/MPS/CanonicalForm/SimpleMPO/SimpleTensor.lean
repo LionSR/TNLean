@@ -99,7 +99,7 @@ theorem isNilpotent_physTraceTransfer_iff_of_gaugePhaseEquiv
     isNilpotent_physTraceTransfer_of_gaugePhaseEquiv (by
       let e := (Fintype.equivFin (α × α)).symm
       exact (MPSTensor.gaugePhaseEquiv_reindexPhysical_equiv e B A).1
-        (MPSTensor.gaugePhaseEquiv_symm_same_dim
+        (MPTensor.GaugePhaseEquiv.symm
           ((MPSTensor.gaugePhaseEquiv_reindexPhysical_equiv e A B).2 h)))⟩
 
 /-- Identifying equal bond dimensions does not change nilpotency of the

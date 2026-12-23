@@ -3,7 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Walk.SquareDualHomotopyAvoidance
+import TNLean.PEPS.Graph.DualHomotopy.SquareDualHomotopyAvoidance
 import TNLean.PEPS.Injectivity.FluxString.SquareOpenFluxDetection
 import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
 import TNLean.PEPS.Tensor.GraphState.GraphOpenRegionGluing
@@ -57,10 +57,10 @@ open scoped Classical in
 /-- Bijection between `SquareOpenBond W H` and edges of `squareExtendedGraph W H`. -/
 def squareOpenBondEquiv (W H : ℕ) : SquareOpenBond W H ≃ Edge (squareExtendedGraph W H) where
   toFun
-    | .horiz b => squareExtendedInternalEdge
-        (squareLatticeRightEdge b.1.val b.2.val (by omega) b.2.isLt)
-    | .vert b => squareExtendedInternalEdge
-        (squareLatticeUpEdge b.1.val b.2.val b.1.isLt (by omega))
+    | .horiz b => squareExtendedInternalEdge (squareLatticeRightEdge b.1.val b.2.val (by omega)
+        b.2.isLt)
+    | .vert b => squareExtendedInternalEdge (squareLatticeUpEdge b.1.val b.2.val b.1.isLt
+        (by omega))
     | .leftBdy y => squareExtendedPerimeterEdge (.left y)
     | .rightBdy y => squareExtendedPerimeterEdge (.right y)
     | .topBdy x => squareExtendedPerimeterEdge (.top x)
@@ -316,8 +316,7 @@ private theorem openBond_prod_eq_ite (t : SquareBondLabels W H G)
     cases e <;> simp only [openBondFactor, openBondPick, openPhysSite, squareOpenTail, θL,
       squareOpenHead, squareOpenSiteSet, squareOpenBondMatrices, leftRegularMatrix_apply,
       squareOpenBoundaryEndpointEquiv, perimOpenEndpoint, Set.mem_range, exists_apply_eq_apply,
-      reduceCtorEq, exists_false, ↓reduceDIte, eq_inv_mul_iff_mul_eq] <;>
-      congr 1
+      reduceCtorEq, exists_false, ↓reduceDIte, eq_inv_mul_iff_mul_eq] <;> congr 1
     exact propext eq_comm
   simp_rw [hfac, Fintype.prod_boole]; congr 1; apply propext; constructor
   · intro hall; refine ⟨funext fun ⟨v, hv⟩ => funext fun ⟨⟨e, dir⟩, hp⟩ => ?_, funext fun f => ?_⟩
@@ -453,7 +452,7 @@ theorem squareOpenBoundaryState_vacuum_ne_zero_iff
       (funext fun f => by simp [eΘ, eB, Equiv.arrowCongr]))
   obtain ⟨c, hc, hlocal⟩ := squareExtendedSite_exists_localGram A hA
   have hgram := regularOpenRegionMatrix_gram_of_connected (squareExtendedSite A)
-    (fun v => (c v : ℂ)) P ((connected_squareLatticeGraph (m := W + 1) (n := H + 1)
+    (fun v => (c v : ℂ)) P ((squareLatticeGraph_connected (width := W + 1) (height := H + 1)
       (Nat.succ_pos W) (Nat.succ_pos H)).map ⟨fun x => (squareExtendedPhysVertexEquiv W H).symm x,
         fun h => h⟩ (squareExtendedPhysVertexEquiv W H).symm.surjective) eB hlocal
   have hproj (x) : (regularBoundaryProjector (G := G) (b - 1 + 1) *ᵥ Bfin) x =
@@ -509,7 +508,7 @@ private theorem subgroup_average_sum_ne_zero {ι : Type*} [Fintype ι] [Decidabl
       Finset.sum_bij (fun x hx => ⟨x, (Finset.mem_filter.mp hx).2⟩) (fun _ _ => Finset.mem_univ _)
         (fun _ _ _ _ h => congrArg Subtype.val h)
         (fun x _ => ⟨x.val, Finset.mem_filter.mpr ⟨Finset.mem_univ _, x.property⟩, rfl⟩)
-        (fun _ _ => rfl)]
+          (fun _ _ => rfl)]
     calc _ = ∑ _ : H, ∑ x : H, ∑ θ : ι → G, star (B (x.val • θ)) * B θ := by simp
       _ = ∑ y : H, ∑ x : H, ∑ θ : ι → G, star (B ((x.val * y.val⁻¹) • θ)) * B θ :=
           Finset.sum_congr rfl fun y _ => (Equiv.sum_comp (Equiv.mulRight y⁻¹) fun z : H =>
@@ -757,8 +756,8 @@ private theorem openBoundary_cut_reduced_eq_smul (t : SquareBondLabels W H G)
   let eΘ := (squareOpenBoundaryEndpointEquiv W H).arrowCongr (Equiv.refl G)
   let Bleg : (SquarePerimeterLeg W H → G) → ℂ := fun θ => B (eΘ.symm θ)
   let Hu : Subgroup G :=
-    { carrier := {x : G | ∀ f : ExtEdge W H, f.val.1 ∈ sExt R → f.val.2 ∈ sExt R →
-        u f * x = x * u f}
+    { carrier := {x : G | ∀ f : ExtEdge W H, f.val.1 ∈ sExt R → f.val.2 ∈ sExt R → u f * x =
+      x * u f}
       one_mem' := fun _ _ _ => by simp
       mul_mem' := fun hx hy f h1 h2 => by
         rw [← mul_assoc, hx f h1 h2, mul_assoc, hy f h1 h2, mul_assoc]
@@ -985,7 +984,7 @@ theorem squareFlux_normalized_density_eq_vacuum_of_isSimplyConnected
       (assembleRegionσ R σ τ)]
   exact squareAvoidingFlux_normalized_density_eq_vacuum a ha g q R hR hS
     (nonempty_regionBoundaryEdge_of_connected
-      (connected_squareLatticeGraph (Nat.succ_pos W) (Nat.succ_pos H)) ⟨r.val, r.property⟩
+      (squareLatticeGraph_connected (Nat.succ_pos W) (Nat.succ_pos H)) ⟨r.val, r.property⟩
       fun heq => (Finset.mem_sdiff.mp s.property).2 (heq.symm ▸ Finset.mem_univ s.val))
     ((squareDualUncrossedGraph q).induce ((Finset.univ \ R : Finset (SqVert W H)) : Set _))
     (fun _ _ h => squareDualUncrossedGraph_le q h) o (fun {v w} h => by

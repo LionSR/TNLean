@@ -19,7 +19,7 @@ generic displacement:
 * the templates are conical about the mark in units of `t`, with walls on lines whose normals
   lie in `wallNormals`; such a guide is locally constant off the lines through the mark with
   these normals (`eventually_eq_of_not_isWallDirection`, in
-  `TNLean.PEPS.Approximation.DyadicConicalGuides`);
+  `TNLean.PEPS.Approximation.Guides.DyadicConicalGuides`);
 * in the cone `|w.2| ≤ w.1` the guide is a function of the slope `w.2 / w.1`, and the slopes of
   the wall directions there are multiples of `1/1000` (`le_abs_sub_of_mem_wallSlopes`); four
   isometric charts carry every point into this cone (`exists_isWallChart`);

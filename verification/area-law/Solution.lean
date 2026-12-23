@@ -65,7 +65,7 @@ def Statement : Prop :=
   ∀ (q R : ℕ) (J Δ : ℝ), 1 ≤ q → 0 ≤ J → 0 < Δ →
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (L : ℕ)
       (term : Support L R → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ),
-      (∀ X, IsSupportedOn (term X) X.1) →
+      (∀ X, IsSupportedOn (term X) X.val) →
       (∀ X, (term X).IsHermitian) →
       (∀ X, ‖term X‖ ≤ J) →
       let H := ∑ X, term X
@@ -91,13 +91,13 @@ quantitative constant, so the changes of constants recorded in
 The challenge module is deliberately not imported here.
 -/
 
-open ManyBody TNLean.MPS.AreaLaw
+open TNLean.MPS.AreaLaw ManyBody
 
 private theorem entropy_eq {L q : ℕ} (A : Finset (Fin L))
     (Ω : EuclideanSpace ℂ (Fin L → Fin q)) :
     AreaLawComparator.entropy A Ω = regionEntropy (X := fun _ ↦ Fin q) Ω A :=
   (vonNeumannEntropy_eq_charpoly_roots (regionState (X := fun _ ↦ Fin q) Ω A)
-    (regionState_isHermitian (X := fun _ ↦ Fin q) A Ω)).symm
+    (regionState_isHermitian A Ω)).symm
 
 /-- The qualitative area law of Hastings, arXiv:0705.2024v4, eq. (entbd). -/
 theorem hastings_area_law : AreaLawComparator.Statement := by
@@ -107,8 +107,8 @@ theorem hastings_area_law : AreaLawComparator.Statement := by
     (max (K * lemmaOneEndpointLength R J Δ ^ 3) 1) q) 0, le_max_right _ _,
     fun L term hs hh hn E₀ Ω hΩ heig hgap i ↦ ?_⟩
   have : NeZero q := ⟨Nat.ne_of_gt (lt_of_lt_of_le Nat.zero_lt_one hq)⟩
-  let h : ChainInteraction L q R := ⟨term, hs⟩
   obtain ⟨_, _, hgapped, hspan⟩ :=
-    (isGapped_and_groundSpace_eq_span_iff (H := h.hamiltonian) hΔ Ω).mp ⟨hΩ, heig, hgap⟩
+    (isGapped_and_groundSpace_eq_span_iff hΔ Ω).mp ⟨hΩ, heig, hgap⟩
+  let h : ChainInteraction L q R := ⟨term, hs⟩
   simpa only [entropy_eq, interval, Nat.zero_le, true_and] using
     (hK hJ hΔ h hh hn hΩ hgapped hspan i).trans (le_max_left _ 0)

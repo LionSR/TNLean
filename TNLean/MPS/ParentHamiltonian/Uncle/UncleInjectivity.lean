@@ -48,14 +48,6 @@ private theorem sum_smul_uncleBlockMatrix {ι : Type*} [Fintype ι] {a b : ℕ}
     simp [uncleBlockMatrix, Matrix.reindex_apply, Matrix.submatrix_apply,
       Matrix.sum_apply, Matrix.smul_apply]
 
-private theorem uncleBlockMatrix_one {a b : ℕ} :
-    uncleBlockMatrix (1 : Matrix (Fin a) (Fin a) ℂ) 0 0
-      (1 : Matrix (Fin b) (Fin b) ℂ) = 1 := by
-  change Matrix.reindexAlgEquiv ℂ ℂ finSumFinEquiv
-    (Matrix.fromBlocks (1 : Matrix (Fin a) (Fin a) ℂ) 0 0
-      (1 : Matrix (Fin b) (Fin b) ℂ)) = 1
-  rw [Matrix.fromBlocks_one, map_one]
-
 /-- An injective perturbation gives an injective uncle tensor, as in
 arXiv:1210.6613, Lemma "lemma:inj-perturbation", lines 973–1016.
 The full one-site perturbation span supplies identity coefficients; their

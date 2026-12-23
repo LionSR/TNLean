@@ -58,6 +58,14 @@ open MPOTensor
 
 section MultiplicityOneDerivation
 
+/-- The entries of `U⁻¹ U = 1`, as sums over the bond coordinate. -/
+theorem _root_.MPOTensor.gl_inv_mul_apply {n : ℕ} (U : GL (Fin n) ℂ) (p q : Fin n) :
+    (∑ t : Fin n, (((U⁻¹ : GL _ ℂ) : Matrix _ _ ℂ) p t * (U : Matrix _ _ ℂ) t q)) =
+      if p = q then 1 else 0 := by
+  have h1 : (U⁻¹.val * U.val : Matrix (Fin n) (Fin n) ℂ) = 1 := by
+    simp
+  simpa [Matrix.mul_apply, Matrix.one_apply] using congrFun (congrFun h1 p) q
+
 variable {d₀ d₁ D₀ D₁ χ₀ χ₀' χ₁ χ₁' m m' : ℕ}
 
 /-- **Proportionality criterion for `DualEndpointGaugeData`.**

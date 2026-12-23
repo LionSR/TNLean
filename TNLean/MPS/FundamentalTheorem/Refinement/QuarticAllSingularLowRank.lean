@@ -30,7 +30,7 @@ de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1, lin
 5. The master rank-3 invertible-square lemma (`exists_isUnit_mem_sq_of_rank_three_mul`).
 
 **Scope restriction (algebraic `M_4(ℂ)` foundation):** Provides the polynomial, low-rank,
-normal-form, and rank-3 invertible-square machinery used to resolve `D = 4` and multi-4-block
+normal-form, and rank-3 invertible-square results used to resolve `D = 4` and multi-4-block
 roots for arXiv:1708.00029, Theorem 4.1; see `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
 
@@ -359,8 +359,8 @@ private theorem exists_units_mul_eq_diag_of_rank_fin_four {A : Mat4} {r s : ℕ}
   let w : Fin s → Vec4 := fun j => (bW j : Vec4)
   have hwLi : LinearIndependent ℂ w := bW.linearIndependent.map' W.subtype (Submodule.ker_subtype W)
   obtain ⟨⟨P₀, P₀i, hP₀P₀i, hP₀iP₀⟩, hP₀eq⟩ := isUnit_of_isCompl_cols hrs hRW.inf_eq_bot
-    (fun i => (⟨u i, rfl⟩ : A *ᵥ u i ∈ LinearMap.range A.mulVecLin))
-    (fun j => (bW j).property) hAuLi hwLi
+    (fun i => (⟨u i, rfl⟩ : A *ᵥ u i ∈ LinearMap.range A.mulVecLin)) (fun j => (bW j).property)
+      hAuLi hwLi
   change P₀ = Matrix.of (fun i j => Sum.elim (fun i => A *ᵥ u i) w (e.symm j) i) at hP₀eq
   refine ⟨P₀i, Q, ⟨⟨P₀i, P₀, hP₀iP₀, hP₀P₀i⟩, rfl⟩, hQ, ?_⟩
   rw [Matrix.mul_assoc, show A * Q =

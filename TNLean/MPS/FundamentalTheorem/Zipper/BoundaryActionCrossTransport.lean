@@ -261,7 +261,8 @@ theorem crossEndpoint_actionTree_contraction_of_actionLMatrix_eq
       rw [Finset.sum_comm]
     _ = _ := by simp_rw [hS]
 
-private theorem sum_rectangular_sandwich_apply
+/-- Entries of a sum of sandwiches \(\sum_i S_i X H_i\). -/
+theorem sum_rectangular_sandwich_apply
     {ι α β γ δ : Type*} [Fintype ι] [Fintype β] [Fintype γ]
     (S : ι → Matrix α β ℂ) (X : Matrix β γ ℂ) (H : ι → Matrix γ δ ℂ)
     (x : α) (y : δ) :

@@ -226,7 +226,7 @@ private lemma trace_mul_transferMap_sq_eq_of_isVirtualCID
       Matrix.trace (N * Kraus.mapLM A (X * ρR)) := by
   have h := hCID ρR hρ_pd hρ_fix X N 2 1 (by omega) (by omega)
   simp only [connectedCorrelator_def, twoPointExpectation_transfer] at h
-  simp only [pow_succ, pow_zero, one_mul, Module.End.mul_apply] at h
+  simp only [pow_succ, pow_zero, one_mul, mul_apply_eq_comp] at h
   exact sub_left_injective h
 
 /-- **Virtual-insertion distance independence implies RFP.**

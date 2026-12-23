@@ -107,7 +107,7 @@ noncomputable def inverseActionLMatrix (a b : Fin r) (x y : Fin s) :
     (fusionThenActionAnalysis VF VA a b x (fusionActionPathEquiv a b x ⟨y, p⟩) *
       sequentialActionSynthesis WA a b x (sequentialActionPathEquiv a b x ⟨y, q⟩))
 
-private theorem eq_inv_dim_trace_smul_one_of_commute
+theorem eq_inv_dim_trace_smul_one_of_commute
     {d D : ℕ} {A : MPSTensor d D} (hA : Kraus.IsNormal A) (hD : 0 < D)
     (S : Matrix (Fin D) (Fin D) ℂ) (hS : ∀ i, S * A i = A i * S) :
     S = ((D : ℂ)⁻¹ * Matrix.trace S) • 1 := by

@@ -35,17 +35,17 @@ theorem cyclicRestrictₗ_first_products_eq_of_restriction_eq [Finite α]
     (hN : 0 < N) (hLN : L + 1 ≤ N)
     (i : Fin N) (τ₁ τ₂ : Fin N → α) (ψ : NSiteSpace α N)
     {Y₁ Y₂ : Matrix (Fin D) (Fin D) ℂ}
-    (hY₁ : cyclicRestrictₗ hN (L + 1) i τ₁ ψ = groundSpaceMap A (L + 1) Y₁)
-    (hY₂ : cyclicRestrictₗ hN (L + 1) i τ₂ ψ = groundSpaceMap A (L + 1) Y₂)
-    (heq : cyclicRestrictₗ hN (L + 1) i τ₁ ψ =
-      cyclicRestrictₗ hN (L + 1) i τ₂ ψ) :
+    (hY₁ : cyclicRestrictₗ (L + 1) i τ₁ ψ = groundSpaceMap A (L + 1) Y₁)
+    (hY₂ : cyclicRestrictₗ (L + 1) i τ₂ ψ = groundSpaceMap A (L + 1) Y₂)
+    (heq : cyclicRestrictₗ (L + 1) i τ₁ ψ =
+      cyclicRestrictₗ (L + 1) i τ₂ ψ) :
     ∀ j : α, Y₁ * A j = Y₂ * A j := by
   have : Fintype α := Fintype.ofFinite α
   intro j
   apply groundSpaceMap_injective_of_isNBlkInjective hInj
   have hfirst :
-      restrictFirst (cyclicRestrictₗ hN (L + 1) i τ₁ ψ) j =
-        restrictFirst (cyclicRestrictₗ hN (L + 1) i τ₂ ψ) j := by
+      restrictFirst (cyclicRestrictₗ (L + 1) i τ₁ ψ) j =
+        restrictFirst (cyclicRestrictₗ (L + 1) i τ₂ ψ) j := by
     rw [heq]
   rw [cyclicRestrictₗ_restrictFirst hN hLN i τ₁ ψ j,
     cyclicRestrictₗ_restrictFirst hN hLN i τ₂ ψ j] at hfirst
@@ -67,9 +67,9 @@ theorem cyclicRestrictₗ_wrappedMiddleBackground_eq_of_complement_eq
     (μ : Fin (M + 1 - (L₀ + 1)) → α) (ρ : Fin (M + 1) → α)
     (hρ : ∀ k : Fin (M + 1 - (L₀ + 1)),
       ρ ⟨k.val + L₀, by omega⟩ = μ k) :
-    cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1)
+    cyclicRestrictₗ (L₀ + 1)
         (⟨M, by omega⟩ : Fin (M + 1)) ρ ψ =
-      cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1)
+      cyclicRestrictₗ (L₀ + 1)
         (⟨M, by omega⟩ : Fin (M + 1))
         (wrappedMiddleBackground L₀ (M + 1) η μ) ψ := by
   apply cyclicRestrictₗ_congr_outside
@@ -115,10 +115,10 @@ theorem wrappedMiddleBackground_first_products_eq_of_complement_eq [Finite α]
     {Yρ Yτ : Matrix (Fin D) (Fin D) ℂ}
     (hρ : ∀ k : Fin (M + 1 - (L₀ + 1)),
       ρ ⟨k.val + L₀, by omega⟩ = μ k)
-    (hYρ : cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1)
+    (hYρ : cyclicRestrictₗ (L₀ + 1)
         (⟨M, by omega⟩ : Fin (M + 1)) ρ ψ =
       groundSpaceMap A (L₀ + 1) Yρ)
-    (hYτ : cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1)
+    (hYτ : cyclicRestrictₗ (L₀ + 1)
         (⟨M, by omega⟩ : Fin (M + 1))
         (wrappedMiddleBackground L₀ (M + 1) η μ) ψ =
       groundSpaceMap A (L₀ + 1) Yτ) :
@@ -147,10 +147,10 @@ theorem wrappedMiddleBackground_witness_eq_of_complement_eq [Finite α]
     {Yρ Yτ : Matrix (Fin D) (Fin D) ℂ}
     (hρ : ∀ k : Fin (M + 1 - (L₀ + 1)),
       ρ ⟨k.val + L₀, by omega⟩ = μ k)
-    (hYρ : cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1)
+    (hYρ : cyclicRestrictₗ (L₀ + 1)
         (⟨M, by omega⟩ : Fin (M + 1)) ρ ψ =
       groundSpaceMap A (L₀ + 1) Yρ)
-    (hYτ : cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1)
+    (hYτ : cyclicRestrictₗ (L₀ + 1)
         (⟨M, by omega⟩ : Fin (M + 1))
         (wrappedMiddleBackground L₀ (M + 1) η μ) ψ =
       groundSpaceMap A (L₀ + 1) Yτ) :
@@ -171,9 +171,9 @@ theorem cyclicRestrictₗ_mirrorMiddleBackground_eq_of_complement_eq
     (μ : Fin (M + 1 - (L₀ + 1)) → α) (ρ : Fin (M + 1) → α)
     (hρ : ∀ k : Fin (M + 1 - (L₀ + 1)),
       ρ ⟨k.val + 1, by omega⟩ = μ k) :
-    cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1)
+    cyclicRestrictₗ (L₀ + 1)
         (⟨M + 1 - L₀, by omega⟩ : Fin (M + 1)) ρ ψ =
-      cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1)
+      cyclicRestrictₗ (L₀ + 1)
         (⟨M + 1 - L₀, by omega⟩ : Fin (M + 1))
         (mirrorMiddleBackground L₀ (M + 1) η μ) ψ := by
   apply cyclicRestrictₗ_congr_outside
@@ -223,10 +223,10 @@ theorem mirrorMiddleBackground_first_products_eq_of_complement_eq [Finite α]
     {Yρ Yτ : Matrix (Fin D) (Fin D) ℂ}
     (hρ : ∀ k : Fin (M + 1 - (L₀ + 1)),
       ρ ⟨k.val + 1, by omega⟩ = μ k)
-    (hYρ : cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1)
+    (hYρ : cyclicRestrictₗ (L₀ + 1)
         (⟨M + 1 - L₀, by omega⟩ : Fin (M + 1)) ρ ψ =
       groundSpaceMap A (L₀ + 1) Yρ)
-    (hYτ : cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1)
+    (hYτ : cyclicRestrictₗ (L₀ + 1)
         (⟨M + 1 - L₀, by omega⟩ : Fin (M + 1))
         (mirrorMiddleBackground L₀ (M + 1) η μ) ψ =
       groundSpaceMap A (L₀ + 1) Yτ) :
@@ -255,10 +255,10 @@ theorem mirrorMiddleBackground_witness_eq_of_complement_eq [Finite α]
     {Yρ Yτ : Matrix (Fin D) (Fin D) ℂ}
     (hρ : ∀ k : Fin (M + 1 - (L₀ + 1)),
       ρ ⟨k.val + 1, by omega⟩ = μ k)
-    (hYρ : cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1)
+    (hYρ : cyclicRestrictₗ (L₀ + 1)
         (⟨M + 1 - L₀, by omega⟩ : Fin (M + 1)) ρ ψ =
       groundSpaceMap A (L₀ + 1) Yρ)
-    (hYτ : cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1)
+    (hYτ : cyclicRestrictₗ (L₀ + 1)
         (⟨M + 1 - L₀, by omega⟩ : Fin (M + 1))
         (mirrorMiddleBackground L₀ (M + 1) η μ) ψ =
       groundSpaceMap A (L₀ + 1) Yτ) :

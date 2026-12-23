@@ -438,16 +438,16 @@ theorem physicalBond_zero_one_comm (F : PhysicalSectorFactorization K) :
           F.physicalBond *
         placeAlong (X := fun _ ↦ Fin d) (ringWindow (by decide : 2 ≤ 3) (0 : Fin 3))
           F.physicalBond := by
-  apply (Matrix.reindex (_root_.finThreeArrowEquiv (Fin d))
-    (_root_.finThreeArrowEquiv (Fin d))).injective
-  change (Matrix.reindexLinearEquiv ℂ ℂ (_root_.finThreeArrowEquiv (Fin d))
-      (_root_.finThreeArrowEquiv (Fin d))) (_ * _) =
-    (Matrix.reindexLinearEquiv ℂ ℂ (_root_.finThreeArrowEquiv (Fin d))
-      (_root_.finThreeArrowEquiv (Fin d))) (_ * _)
-  rw [← Matrix.reindexLinearEquiv_mul ℂ ℂ (_root_.finThreeArrowEquiv (Fin d))
-      (_root_.finThreeArrowEquiv (Fin d)) (_root_.finThreeArrowEquiv (Fin d)),
-    ← Matrix.reindexLinearEquiv_mul ℂ ℂ (_root_.finThreeArrowEquiv (Fin d))
-      (_root_.finThreeArrowEquiv (Fin d)) (_root_.finThreeArrowEquiv (Fin d)),
+  apply (Matrix.reindex (finThreeArrowEquiv (Fin d))
+    (finThreeArrowEquiv (Fin d))).injective
+  change (Matrix.reindexLinearEquiv ℂ ℂ (finThreeArrowEquiv (Fin d))
+      (finThreeArrowEquiv (Fin d))) (_ * _) =
+    (Matrix.reindexLinearEquiv ℂ ℂ (finThreeArrowEquiv (Fin d))
+      (finThreeArrowEquiv (Fin d))) (_ * _)
+  rw [← Matrix.reindexLinearEquiv_mul ℂ ℂ (finThreeArrowEquiv (Fin d))
+      (finThreeArrowEquiv (Fin d)) (finThreeArrowEquiv (Fin d)),
+    ← Matrix.reindexLinearEquiv_mul ℂ ℂ (finThreeArrowEquiv (Fin d))
+      (finThreeArrowEquiv (Fin d)) (finThreeArrowEquiv (Fin d)),
     Matrix.coe_reindexLinearEquiv, F.reindex_placeAlong_ringWindow_zero,
     F.reindex_placeAlong_ringWindow_one, F.physicalPairBonds_comm]
 

@@ -27,7 +27,7 @@ by the three-lines estimate of Remark 6.3 of the note (`rem:sharper`). The shell
 whichever of the two energy thresholds is smaller. This module supplies its hypotheses on the
 chain: the nested shells `X_j = X^{+(j+1)R}`, which are intervals, the single-split
 property of shells `R` apart, the constant crossing count `N_R` and cut budget `B_R` of
-`TNLean.MPS.AreaLaw.Counting`, and the uniform weights `a_j = 2/m` of total mass two.
+`TNLean.MPS.AreaLaw.Entropy.AreaLaw`, and the uniform weights `a_j = 2/m` of total mass two.
 
 **Local fix (discount constants):** Lemma 4.2 of the note (`lem:buffer`, with the
 constants of `eq:CE`) bounds the energy of the filtered vector by `C_E/m ≤ Δ/4` with
@@ -39,7 +39,7 @@ threshold `4 C_E/Δ`) or by the estimate `32 e N_R ℓ_R² J/m` of Remark 6.3, w
 two thresholds. The overlap losses are kept as `m log 2` in place of the note's `2 C_E/Δ`,
 and the tail term `4096 e ϑ B_R / m` is kept explicit instead of being absorbed into `1` by
 the fourth entry, which is therefore omitted from `m`. The deviations are changes of absolute
-constants and propagate to `C_int` and `C₀` in `TNLean.MPS.AreaLaw.AreaLaw`. Documented in
+constants and propagate to `C_int` and `C₀` in `TNLean.MPS.AreaLaw.Entropy.AreaLaw`. Documented in
 `docs/paper-gaps/tnlean_one_dimensional_discount_constants.tex`.
 
 ## Main results
@@ -438,17 +438,6 @@ theorem two_mul_condEntropy_interval_le (hq : 1 ≤ q) (hJ : 0 ≤ J) (hΔ : 0 <
     (chainEnergyThreshold_le_chainShellCount q R J Δ)
     (chainTailThreshold_le_chainShellCount q R J Δ) hΩ hgap hspan l r
 
-/-- The scalar logarithmic loss in the first norm comparison.
-Source: the note, `part1_arealaw.tex`, lines 565–576. -/
-private theorem neg_log_one_sub_le_two_mul {v : ℝ} (hv : 0 ≤ v) (hvhalf : v ≤ 1 / 2) :
-    -Real.log (1 - v) ≤ 2 * v := by
-  have hpos : 0 < 1 - v := by linarith
-  have hlog := Real.one_sub_inv_le_log_of_pos hpos
-  have hinv : (1 - v)⁻¹ ≤ 1 + 2 * v :=
-    (inv_le_iff_one_le_mul₀ hpos).mpr (by
-      linarith [mul_nonneg hv (show 0 ≤ 1 - 2 * v by linarith)])
-  linarith
-
 /-- Uniform coordinate shells with the four-entry shell count of `eq:CE` and the
 squared-dimension interaction-energy estimate.
 Source: one-dimensional note, part1_arealaw.tex, lines 355–645. -/
@@ -568,7 +557,7 @@ private theorem two_mul_condEntropy_interval_le_of_energy_estimate
   have hv0 : 0 ≤ C_E / (m : ℝ) / Δ :=
     div_nonneg (div_nonneg hCE hmpos.le) hΔ.le
   have hlog : -(m : ℝ) * Real.log (1 - C_E / (m : ℝ) / Δ) ≤ 2 * C_E / Δ := by
-    have hscalar := neg_log_one_sub_le_two_mul hv0
+    have hscalar := Entropy.neg_log_one_sub_le hv0
       (hquarter.trans (by norm_num : (1 : ℝ) / 4 ≤ 1 / 2))
     calc -(m : ℝ) * Real.log (1 - C_E / (m : ℝ) / Δ)
         = (m : ℝ) * (-Real.log (1 - C_E / (m : ℝ) / Δ)) := by ring

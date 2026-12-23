@@ -46,7 +46,7 @@ theorem isOpenMPS_leftChain_of_mem_span {L q i b : ℕ}
       rfl
     rw [hzero, Matrix.rank_zero]
     exact Nat.zero_le _
-  · have hcard : 1 ≤ S.card := Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hEmpty)
+  · have hcard : 1 ≤ S.card := Finset.card_pos.mpr (Finset.ne_empty_iff_nonempty.mp hEmpty)
     have hprod : 1 ≤ S.card * max 1 b := by
       simpa only [one_mul] using Nat.mul_le_mul hcard (le_max_left 1 b)
     simpa only [IsLeftOpenMPS, max_eq_right hprod] using

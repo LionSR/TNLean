@@ -16,7 +16,7 @@ of each repainting every `n`-square carries a single label, its old `2n`-square 
 `n`-square label, and the exterior of the root square carries the placeholder. This file:
 
 * describes these guides by labels of the `n`-blocks, `p ↦ lab (⌊p₁ / n⌋, ⌊p₂ / n⌋)`, and places
-  the schedule of `TNLean.PEPS.Approximation.DyadicRepaintingSchedule` on the block
+  the schedule of `TNLean.PEPS.Approximation.Guides.DyadicRepaintingSchedule` on the block
   `S = (n r, n s) + [0, n] ^ 2` by translation;
 * proves Lemma 7.2 (`lem:geometry-angular`) for every elementary birth, death and lens exchange
   of the repainting of every block, with `a₀ = 1/5000`, in the source's form: the changed region

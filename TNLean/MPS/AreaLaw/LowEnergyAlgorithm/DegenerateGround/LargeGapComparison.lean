@@ -23,8 +23,9 @@ and entropy remainder `γ⁻¹ log³ d` with the uncapped gap. Since
 `QICLean.ManyBody.Hamiltonian.Chain.GapUpperBound` gives
 `max γ 1 ≤ 1 + log r / log q`, so the two expressions differ by at most this
 factor; it equals one when `r < q`, in particular for a unique ground state.
-For frustration-free chains, `TNLean.MPS.AreaLaw.ALVV.FrustrationFreeLargeGap`
-improves this factor to the rank-independent sharp bound `γ ≤ 2`.
+For frustration-free chains,
+`TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.FrustrationFreeLargeGap` improves this
+factor to the rank-independent sharp bound `γ ≤ 2`.
 
 **Scope restriction (gap dependence):** For general (possibly frustrated)
 chains with `γ > 1` and `r ≥ q`, the printed expression is reached only up to

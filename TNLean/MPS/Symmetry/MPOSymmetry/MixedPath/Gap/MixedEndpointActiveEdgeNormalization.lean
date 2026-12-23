@@ -504,17 +504,6 @@ theorem mixedEndpointActiveNormalizedLocalInteraction_isSymmetricProjection
   | last => exact endpointLastEdgeCoreConstraintES_isSymmetricProjection A₀ _
   | interior _ => exact isSymmetricProjection_toEuclideanLin_toMatrix'_parentInteraction A₀ 2
 
-private theorem symmetricProjections_eq_of_ker_eq
-    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [FiniteDimensional ℂ E]
-    {P Q : E →ₗ[ℂ] E} (hP : P.IsSymmetricProjection) (hQ : Q.IsSymmetricProjection)
-    (hker : LinearMap.ker P = LinearMap.ker Q) : P = Q := by
-  apply hP.ext hQ
-  have hrangeP : LinearMap.range P = (LinearMap.ker P)ᗮ := by
-    rw [← hP.isSymmetric.orthogonal_range, Submodule.orthogonal_orthogonal]
-  have hrangeQ : LinearMap.range Q = (LinearMap.ker Q)ᗮ := by
-    rw [← hQ.isSymmetric.orthogonal_range, Submodule.orthogonal_orthogonal]
-  rw [hrangeP, hrangeQ, hker]
-
 /-- The full boundary normalization pulls the placed core kernel back to
 the actual local kernel. This is the termwise input for bounded deformation. -/
 theorem ker_mixedEndpointActiveLocalInteraction_eq_comap_normalized

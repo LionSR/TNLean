@@ -39,8 +39,8 @@ proves this argument in the following form:
   one labelled by the slots of a square window of blocks.
 
 The guides of the protocol are identified with relabelled similar images of finitely many
-templates in `TNLean.PEPS.Approximation.DyadicFootprintTemplates` (near a mark) and
-`TNLean.PEPS.Approximation.DyadicBlockFootprints` (direct repaintings and resizings).
+templates in `TNLean.PEPS.Approximation.Guides.DyadicFootprintTemplates` (near a mark) and
+`TNLean.PEPS.Approximation.Guides.DyadicBlockFootprints` (direct repaintings and resizings).
 
 Distances are ambient sup distances: `ℝ × ℝ` carries the maximum metric.
 
@@ -188,14 +188,14 @@ theorem exists_hasTwoOwnerFootprints_Icc {ι : Type*} {f : ℝ × ℝ → ι} (h
     ∃ δ > 0, ∀ r ∈ Icc r₀ r₁, HasTwoOwnerFootprints f W H r δ := by
   have : Finite (range f) := hfin.to_subtype
   let F : range f → Set (ℝ × (ℝ × ℝ)) := fun c =>
-    {q | q.1 ∈ Icc r₀ r₁ ∧ q.2 ∈ closure (f ⁻¹' {c.1}) ∩ W ∧ ∀ h ∈ H, q.1 ≤ dist q.2 h}
-  have hF : ∀ c, IsCompact (F c) := fun c => isCompact_footprintJointSet f hW H r₀ r₁ c.1
+    {q | q.1 ∈ Icc r₀ r₁ ∧ q.2 ∈ closure (f ⁻¹' {c.val}) ∩ W ∧ ∀ h ∈ H, q.1 ≤ dist q.2 h}
+  have hF : ∀ c, IsCompact (F c) := fun c => isCompact_footprintJointSet f hW H r₀ r₁ c.val
   have h3 : ∀ c₁ c₂ c₃ : range f, c₁ ≠ c₂ → c₁ ≠ c₃ → c₂ ≠ c₃ →
       F c₁ ∩ F c₂ ∩ F c₃ = ∅ := by
     intro c₁ c₂ c₃ h12 h13 h23
     refine eq_empty_of_forall_notMem ?_
     rintro ⟨r, y⟩ ⟨⟨⟨hr, ⟨hy₁, hyW⟩, hyH⟩, ⟨-, ⟨hy₂, -⟩, -⟩⟩, ⟨-, ⟨hy₃, -⟩, -⟩⟩
-    obtain ⟨h, hh, hyh⟩ := hH y hyW ⟨c₁.1, c₂.1, c₃.1, Subtype.coe_ne_coe.2 h12,
+    obtain ⟨h, hh, hyh⟩ := hH y hyW ⟨c₁.val, c₂.val, c₃.val, Subtype.coe_ne_coe.2 h12,
       Subtype.coe_ne_coe.2 h13, Subtype.coe_ne_coe.2 h23, hy₁, hy₂, hy₃⟩
     exact absurd ((hr.1.trans (hyH h hh)).trans_lt (mem_ball.1 hyh)) (lt_irrefl _)
   obtain ⟨δ, hδ, Hδ⟩ := exists_footprint_two_owners_param hF h3

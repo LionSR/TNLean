@@ -46,12 +46,12 @@ variable {P : Type} [DecidableEq P]
 private def cellPairEquiv (D : Finset P) :
     {z : Sym2 ↥D // ¬z.IsDiag} ≃ {z : Sym2 P // z ∈ pairSampleLabels D} := by
   let f : {z : Sym2 ↥D // ¬z.IsDiag} → {z : Sym2 P // z ∈ pairSampleLabels D} :=
-    fun z ↦ ⟨Sym2.map Subtype.val z.1, by
+    fun z ↦ ⟨Sym2.map Subtype.val z.val, by
       apply (mem_pairSampleLabels _ _).mpr
-      refine ⟨?_, fun h ↦ z.2 ((Sym2.isDiag_map Subtype.val_injective).mp h)⟩
+      refine ⟨?_, fun h ↦ z.property ((Sym2.isDiag_map Subtype.val_injective).mp h)⟩
       intro p hp
       obtain ⟨c, _, rfl⟩ := Sym2.mem_map.mp hp
-      exact c.2⟩
+      exact c.property⟩
   refine Equiv.ofBijective f ⟨?_, ?_⟩
   · intro x y h
     exact Subtype.ext (Sym2.map.injective Subtype.val_injective (congrArg Subtype.val h))
@@ -64,7 +64,7 @@ private def cellPairEquiv (D : Finset P) :
     exact fun h ↦ hpq (congrArg Subtype.val h)
 
 private theorem cellPairEquiv_apply (D : Finset P) (z : {z : Sym2 ↥D // ¬z.IsDiag}) :
-    (cellPairEquiv D z).1 = Sym2.map Subtype.val z.1 := rfl
+    (cellPairEquiv D z).val = Sym2.map Subtype.val z.val := rfl
 
 /-- Each original gate slot is exactly one sample pair of its actual
 participants. No monomial labels or source vectors are chosen.
@@ -89,13 +89,13 @@ Source: polynomial-PEPS Theorem 5.2, `04-compression.tex`, lines 342–364
 and 568–571. -/
 theorem sourcePairEquiv_apply : {X Y : P → Type} → (w : SourceCircuit X Y) →
     (e : w.sourceLocations) →
-      (sourcePairEquiv w e.1 e.2).1 = Sym2.mk (w.endpoints e).1 (w.endpoints e).2
+      (sourcePairEquiv w e.1 e.2).val = Sym2.mk (w.endpoints e).1 (w.endpoints e).2
   | _, _, PartyCircuit.done _, e => Empty.elim e.1
   | _, _, PartyCircuit.gate D _ g, e => by
     obtain ⟨o, i⟩ := e
     change (cellPairEquiv D (SourceInventory.pairIndexEquiv g.gate.slots g.gate.pair_nodup
-      g.gate.pair_complete i)).1 =
-        Sym2.mk (g.gate.slots.get i).left.1 (g.gate.slots.get i).right.1
+      g.gate.pair_complete i)).val =
+        Sym2.mk (g.gate.slots.get i).left.val (g.gate.slots.get i).right.val
     rw [cellPairEquiv_apply]
     erw [SourceInventory.pairIndexEquiv_apply]
     simp only [PairSource.partyPair, Sym2.map_mk]
@@ -112,11 +112,11 @@ Source: polynomial-PEPS Theorem 5.2, `04-compression.tex`, lines 568–571
 and 581–588. -/
 def sourceSampleEquiv {X Y : P → Type} (w : SourceCircuit X Y) :
     w.sourceLocations ≃ DistributedOperatorContraction.Sample
-      (Finset.univ : Finset w.nonemptyGateLocations) (fun g ↦ w.participants g.1) where
+      (Finset.univ : Finset w.nonemptyGateLocations) (fun g ↦ w.participants g.val) where
   toFun e :=
     ⟨⟨⟨e.1, ⟨(w.endpoints e).1, (w.endpoints_mem_participants e).1⟩⟩,
         Finset.mem_univ _⟩, sourcePairEquiv w e.1 e.2⟩
-  invFun s := ⟨s.1.1.1, (sourcePairEquiv w s.1.1.1).symm s.2⟩
+  invFun s := ⟨s.1.val.val, (sourcePairEquiv w s.1.val.val).symm s.2⟩
   left_inv e := by
     rcases e with ⟨g, i⟩
     exact Sigma.ext rfl (heq_of_eq (Equiv.symm_apply_apply (sourcePairEquiv w g) i))
@@ -156,9 +156,9 @@ source endpoints. Source: polynomial-PEPS Theorem 5.2, `04-compression.tex`,
 lines 342–364 and 568–579. -/
 theorem mem_sourceSampleEquiv_iff {X Y : P → Type} (w : SourceCircuit X Y)
     (p : P) (e : w.sourceLocations) :
-    p ∈ (sourceSampleEquiv w e).2.1.toFinset ↔
+    p ∈ (sourceSampleEquiv w e).2.val.toFinset ↔
       (w.endpoints e).1 = p ∨ (w.endpoints e).2 = p := by
-  change p ∈ (sourcePairEquiv w e.1 e.2).1.toFinset ↔
+  change p ∈ (sourcePairEquiv w e.1 e.2).val.toFinset ↔
     (w.endpoints e).1 = p ∨ (w.endpoints e).2 = p
   rw [sourcePairEquiv_apply]
   simp only [Sym2.toFinset_mk_eq, Finset.mem_insert, Finset.mem_singleton, eq_comm]
@@ -172,7 +172,7 @@ def partialSlotSampleEquiv {X Y : P → Type} (w : SourceCircuit X Y) (p : P) :
     let A : P → Bool := fun t ↦ partySelector (some ⟨p, rfl⟩)
       (affectedOwner (fun _ : P ↦ true) t)
     Fin (partialSlots A w).length ≃ DistributedOperatorContraction.SampleAt
-      (Finset.univ : Finset w.nonemptyGateLocations) (fun g ↦ w.participants g.1) p := by
+      (Finset.univ : Finset w.nonemptyGateLocations) (fun g ↦ w.participants g.val) p := by
   intro A
   refine (partialSlotEquiv A w).trans ((sourceSampleEquiv w).subtypeEquiv ?_)
   intro e
@@ -231,11 +231,11 @@ original nonempty gate occurrence. Source: polynomial-PEPS Theorem 5.2,
 theorem length_allSourceSlots_eq_sum_pairSampleLabels {X Y : P → Type}
     (w : SourceCircuit X Y) :
     (partialSlots (fun _ : P ↦ true) w).length =
-      ∑ g : w.nonemptyGateLocations, (pairSampleLabels (w.participants g.1)).card := by
+      ∑ g : w.nonemptyGateLocations, (pairSampleLabels (w.participants g.val)).card := by
   have hCard := Fintype.card_congr ((allSourceSlotEquiv w).trans (sourceSampleEquiv w))
   rw [Fintype.card_fin] at hCard
   exact hCard.trans (card_sample_univ_eq_sum_pairSampleLabels
-    (G := w.nonemptyGateLocations) (fun g ↦ w.participants g.1))
+    (G := w.nonemptyGateLocations) (fun g ↦ w.participants g.val))
 
 open Classical in
 /-- The common sample averaging factor is the product of the averaging factors
@@ -245,10 +245,10 @@ theorem inv_sampleSize_pow_allSourceSlots_eq_prod {X Y : P → Type}
     (w : SourceCircuit X Y) (k : ℕ) :
     (k : ℂ)⁻¹ ^ (partialSlots (fun _ : P ↦ true) w).length =
       ∏ g : w.nonemptyGateLocations,
-        (k : ℂ)⁻¹ ^ (pairSampleLabels (w.participants g.1)).card := by
+        (k : ℂ)⁻¹ ^ (pairSampleLabels (w.participants g.val)).card := by
   rw [length_allSourceSlots_eq_sum_pairSampleLabels]
   exact (Finset.prod_pow_eq_pow_sum Finset.univ
-    (fun g : w.nonemptyGateLocations ↦ (pairSampleLabels (w.participants g.1)).card)
+    (fun g : w.nonemptyGateLocations ↦ (pairSampleLabels (w.participants g.val)).card)
     (k : ℂ)⁻¹).symm
 
 end QuantumCircuit.Party.SourceCircuit

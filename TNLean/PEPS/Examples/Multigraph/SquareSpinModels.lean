@@ -508,7 +508,7 @@ private def rvbTwoThreeSwapRow (y₀ : ZMod 3) (c : TorusLabelledBond 2 3 → Bo
     TorusLabelledBond 2 3 → Bool :=
   fun e => if !e.2 && e.1.2 = y₀ then c ((e.1.1 + 1, y₀), false) else c e
 
-private theorem zmod2_eq_zero_or_one (x : ZMod 2) : x = 0 ∨ x = 1 := by
+theorem zmod2_eq_zero_or_one (x : ZMod 2) : x = 0 ∨ x = 1 := by
   revert x; decide
 
 private theorem zmod2_sub_one (x : ZMod 2) : x - 1 = x + 1 := by

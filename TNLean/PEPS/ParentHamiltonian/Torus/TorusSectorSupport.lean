@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.PEPS.ParentHamiltonian.Torus.TorusSectorLocalGroundSpace
 import TNLean.PEPS.ParentHamiltonian.Torus.RegularTorusRectangleEntropyBound
-import TNLean.PEPS.Injectivity.GInjective.TorusIncidentGInjectivity
+import TNLean.PEPS.Injectivity.TorusSector.TorusIncidentGInjectivity
 import TNLean.PEPS.Injectivity.Entropy.RegularGInjectiveSimplyConnectedEntropy
 import TNLean.PEPS.Graph.Cell.TorusRegionRealization
 

@@ -70,12 +70,6 @@ variable {d D : ℕ}
 
 /-! ### Auxiliary Frobenius-trace, sum, and spectral identities -/
 
-private theorem trace_mul_conjTranspose_eq_sum_normSq {n : Type*} [Fintype n]
-    (M : Matrix n n ℂ) :
-    (M * Mᴴ).trace = ((∑ i : n, ∑ j : n, Complex.normSq (M i j) : ℝ) : ℂ) := by
-  simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.conjTranspose_apply,
-    Complex.star_def, Complex.mul_conj, Complex.ofReal_sum]
-
 private theorem eq_zero_of_trace_mul_conjTranspose_re_eq_zero {n : Type*} [Fintype n]
     {M : Matrix n n ℂ} (hM : (M * Mᴴ).trace.re = 0) : M = 0 := by
   rw [trace_mul_conjTranspose_eq_sum_normSq, Complex.ofReal_re] at hM
@@ -111,17 +105,9 @@ private theorem trace_pow_conj_unitary {n : Type*} [Fintype n] [DecidableEq n]
     ((U * M * Uᴴ) ^ N).trace = (M ^ N).trace := by
   rw [matrix_pow_conj_unitary U M hU N, Matrix.trace_mul_cycle, hU, Matrix.one_mul]
 
-private theorem sum_kronecker_right {ι m n : Type*} [Fintype ι]
-    (P : ι → Matrix m m ℂ) (Q : Matrix n n ℂ) : (∑ i, P i) ⊗ₖ Q = ∑ i, P i ⊗ₖ Q := by
-  ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩; simp [Matrix.sum_apply, Matrix.kroneckerMap_apply, Finset.sum_mul]
-
 private theorem sum_kronecker_left {ι m n : Type*} [Fintype ι]
     (P : Matrix m m ℂ) (Q : ι → Matrix n n ℂ) : P ⊗ₖ (∑ i, Q i) = ∑ i, P ⊗ₖ Q i := by
   ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩; simp [Matrix.sum_apply, Matrix.kroneckerMap_apply, Finset.mul_sum]
-
-private theorem list_ofFn_prod_const_local {n : Type*} [Fintype n] [DecidableEq n]
-    (N : ℕ) (M : Matrix n n ℂ) : (List.ofFn fun _ : Fin N ↦ M).prod = M ^ N := by
-  rw [List.ofFn_const, List.prod_replicate]
 
 private theorem sum_perm_blocking {α : Type*} [Fintype α] [DecidableEq α]
     (p q : α × α) (g : α → α → α → α → α → ℂ) :
@@ -492,7 +478,7 @@ theorem IsUnitaryAxisSwapPEPS.radialBlocking_of_isPEPSBoundaryRFP
                 ((Q ⊗ₖ Q) * (vertMatrix A p.1.1 p.2.1 s₁ ⊗ₖ vertMatrix A p.2.2 p.1.2 s₂) *
                   (Qᴴ ⊗ₖ Qᴴ)) := by
         rw [hM_eq u m s₁, hM_eq m b s₂]
-        simp_rw [sum_kronecker_right, sum_kronecker_left, Matrix.smul_kronecker,
+        simp_rw [sum_kronecker, sum_kronecker_left, Matrix.smul_kronecker,
           Matrix.kronecker_smul, smul_smul, Matrix.mul_kronecker_mul]
         rw [Fintype.sum_prod_type]; simp_rw [Fintype.sum_prod_type]
         refine Finset.sum_congr rfl fun u' _ ↦ ?_
@@ -535,15 +521,15 @@ theorem IsUnitaryAxisSwapPEPS.radialBlocking_of_isPEPSBoundaryRFP
         (Q ⊗ₖ Q) * (((∑ s, V (s₁, s₂) s • vertMatrix A u' b' s) ⊗ₖ B) * (Qᴴ ⊗ₖ Qᴴ)) =
           ∑ s, V (s₁, s₂) s • ((Q * vertMatrix A u' b' s * Qᴴ) ⊗ₖ C) := by
       rw [← Matrix.mul_assoc, ← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul,
-        Matrix.mul_sum, Matrix.sum_mul, sum_kronecker_right]
+        Matrix.mul_sum, Matrix.sum_mul, sum_kronecker]
       exact Finset.sum_congr rfl fun s _ ↦ by
         rw [Matrix.mul_smul, Matrix.smul_mul, Matrix.smul_kronecker]
     rw [hmid]
     simp only [Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_smul, Matrix.smul_mul, hterm2,
       Finset.smul_sum, smul_smul]
     conv_rhs =>
-      rw [sum_kronecker_right]; arg 2; ext s; rw [hM_eq u b s, Finset.smul_sum, sum_kronecker_right]
-    simp_rw [Finset.smul_sum, sum_kronecker_right, Matrix.smul_kronecker, smul_smul]
+      rw [sum_kronecker]; arg 2; ext s; rw [hM_eq u b s, Finset.smul_sum, sum_kronecker]
+    simp_rw [Finset.smul_sum, sum_kronecker, Matrix.smul_kronecker, smul_smul]
     trans ∑ u', ∑ s, ∑ b',
         ((Qᴴ u u' * Q b' b) * V (s₁, s₂) s) • ((Q * vertMatrix A u' b' s * Qᴴ) ⊗ₖ C)
     · exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm
@@ -807,7 +793,7 @@ theorem exists_isotropic_isPEPSBoundaryRFP_isRowTransferFixedPoint :
     obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.pos_iff_ne_zero.mp hN)
     have hdiag := congrFun (congrFun h0 (fun _ ↦ 0)) (fun _ ↦ 0)
     rw [MPOTensor.mpo_apply, MPOTensor.mpoMatrixEntry, MPOTensor.evalWord_ofFn,
-      list_ofFn_prod_const_local, hE0_pow, Matrix.trace_smul, smul_eq_mul, hE0_tr, mul_one] at hdiag
+      list_ofFn_prod_const, hE0_pow, Matrix.trace_smul, smul_eq_mul, hE0_tr, mul_one] at hdiag
     exact pow_ne_zero k (by norm_num : (1 / 2 : ℂ) ≠ 0) hdiag
   exact ⟨A, U, V, B, hswap, hRFP, hB_idem, fun N hN ↦ ⟨hfix.1 N hN, hmpo_ne N hN⟩, hfix.2⟩
 
@@ -899,7 +885,7 @@ theorem exists_isotropic_isPEPSBoundaryRFP_not_isRowTransferFixedPoint :
     intro h0
     have hdiag := congrFun (congrFun h0 (fun _ ↦ 0)) (fun _ ↦ 0)
     rw [MPOTensor.mpo_apply, MPOTensor.mpoMatrixEntry, MPOTensor.evalWord_ofFn,
-      list_ofFn_prod_const_local, hE0, smul_pow, one_pow, Matrix.trace_smul, Matrix.trace_one,
+      list_ofFn_prod_const, hE0, smul_pow, one_pow, Matrix.trace_smul, Matrix.trace_one,
       Fintype.card_fin, smul_eq_mul] at hdiag
     exact mul_ne_zero (pow_ne_zero N (by norm_num : (1 / 2 : ℂ) ≠ 0))
       (by norm_num : ((4 : ℕ) : ℂ) ≠ 0) hdiag

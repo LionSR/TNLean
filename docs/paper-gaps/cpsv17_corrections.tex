@@ -457,7 +457,7 @@ source Lemma~\ref{cpsv-SALZCL}:
 SAL and literal ZCL, the rank-one neighboring-trace factorization is
 established because the normal self-overlap limit isolates a single active
 sector. This corrected Case-I statement is formalized in Lean under
-injectivity, normality, SAL, and the stated ZCL identity.\footnote{\href{https://sirui-lu.com/TNLean/docs/TNLean/MPS/MPDO/InverseMapLemmaC5CaseI.html\#MPOTensor.exists_activeSectorTraceMatrix_rank_one_coefficients_of_isSAL_of_literal_ZCL}{Lean construction of the active-sector rank-one factorization}.}
+injectivity, normality, SAL, and the stated ZCL identity.\footnote{\href{https://sirui-lu.com/TNLean/docs/TNLean/MPS/MPDO/CyclicActiveSector/InverseMapLemmaC5CaseI.html\#MPOTensor.exists_activeSectorTraceMatrix_rank_one_coefficients_of_isSAL_of_literal_ZCL}{Lean construction of the active-sector rank-one factorization}.}
 
 In Case~II, the argument absorbs the canonical copy weights $\mu_j$ into the
 normal representatives $\mc K_j$:
@@ -574,7 +574,7 @@ $\tr\eta_{kh}=a_kb_h$ and $\sum_k a_kb_k=1$. Specializing all copy weights to $\
 biCF, layer orthogonality, and the physical-sector factorizations of condition~(iv)
 suffices to prove that the blocked tensor is an RFP.
 The counterexample and the sufficient theorem with the stated
-factorization hypotheses have Lean proofs.\footnote{\href{https://sirui-lu.com/TNLean/docs/TNLean/MPS/MPDO/Theorem49RepeatedCopyCounterexample.html\#MPOTensor.CaseIIAbsorptionCounterexample.printed_theorem49_iv_to_v_is_false}{Counterexample to Theorem 4.9(iv) to (v)}; \href{https://sirui-lu.com/TNLean/docs/TNLean/MPS/MPDO/BNTFactorizationChannels.html\#MPOTensor.blockTwo_isRFPViaTS_of_bntLayerOrthogonal_of_physicalSectorFactorization_of_commonWeight}{sufficient theorem for coefficient-absorbed factorizations}.}
+factorization hypotheses have Lean proofs.\footnote{\href{https://sirui-lu.com/TNLean/docs/TNLean/MPS/Examples/MPDOCounterexamples/Theorem49RepeatedCopyCounterexample.html\#MPOTensor.CaseIIAbsorptionCounterexample.printed_theorem49_iv_to_v_is_false}{Counterexample to Theorem 4.9(iv) to (v)}; \href{https://sirui-lu.com/TNLean/docs/TNLean/MPS/MPDO/BNTSectors/BNTFactorizationChannels.html\#MPOTensor.blockTwo_isRFPViaTS_of_bntLayerOrthogonal_of_physicalSectorFactorization_of_commonWeight}{sufficient theorem for coefficient-absorbed factorizations}.}
 
 \subsection{Peripheral phases and similarity under squaring}
 
@@ -800,7 +800,7 @@ The non-ZCL claim remains correct:
 Literal physical-trace idempotence would identify these reduced
 closures and their normalizations. Lean proofs establish both the
 failure of SAL and non-idempotence of the physical-trace matrix for the
-original two-qubit-site tensor.\footnote{\href{https://sirui-lu.com/TNLean/docs/TNLean/MPS/MPDO/CPSVExample411Entropy.html\#MPOTensor.CPSVExample411Entropy.ambientM_not_isSAL}{Failure of SAL for the ambient Example 4.11 tensor}; \href{https://sirui-lu.com/TNLean/docs/TNLean/MPS/MPDO/CPSVExample411SourceZCL.html\#MPOTensor.CPSVExample411Ambient.physTraceTransfer_ambientM_not_idempotent}{non-idempotence of its physical-trace matrix}.}
+original two-qubit-site tensor.\footnote{\href{https://sirui-lu.com/TNLean/docs/TNLean/MPS/Examples/BinaryCycle/Entropy.html\#MPOTensor.CPSVExample411Entropy.ambientM_not_isSAL}{Failure of SAL for the ambient Example 4.11 tensor}; \href{https://sirui-lu.com/TNLean/docs/TNLean/MPS/Examples/BinaryCycle/SourceZCL.html\#MPOTensor.CPSVExample411Ambient.physTraceTransfer_ambientM_not_idempotent}{non-idempotence of its physical-trace matrix}.}
 A replacement for the failed SAL example is an MPDO
 with diagonal physical slices $K^{00}=\diag(1,0)$ and $K^{11}=\diag(0,c)$
 for a fixed constant $0<c<1$, with all off-diagonal slices zero.
@@ -906,7 +906,7 @@ gives the global similarity in Corollary~\ref{cpsv-II_cor2}.
 For proportional families, the conclusion establishes sector matching.
 The proportional sector-matching theorem and the equal-family
 global-similarity theorem are formalized in Lean, including the passage
-from eventual coefficient identities to equality of coefficient multisets.\footnote{\href{https://sirui-lu.com/TNLean/docs/TNLean/MPS/FundamentalTheorem/SectorBNT/FundamentalCoord.html\#MPSTensor.fundamentalTheorem_equal_canonicalForm}{Equal-family global similarity}; \href{https://sirui-lu.com/TNLean/docs/TNLean/MPS/FundamentalTheorem/SectorBNT/FundamentalCoord.html\#MPSTensor.fundamentalTheorem_proportional_canonicalForm}{proportional sector matching}; \href{https://sirui-lu.com/TNLean/docs/TNLean/MPS/FundamentalTheorem/SectorBNT/WeightEquiv.html\#MPSTensor.matched_sector_weight_multiset_eq}{coefficient-multiset recovery from eventual identities}.}
+from eventual coefficient identities to equality of coefficient multisets.\footnote{\href{https://sirui-lu.com/TNLean/docs/TNLean/MPS/FundamentalTheorem/Sectors/Presentation.html\#MPSTensor.fundamentalTheorem_equal_of_isBNTSectorPresentation}{Equal-family global similarity}; \href{https://sirui-lu.com/TNLean/docs/TNLean/MPS/FundamentalTheorem/Sectors/Presentation.html\#MPSTensor.fundamentalTheorem_proportional_of_isBNTSectorPresentation}{proportional sector matching}; \href{https://sirui-lu.com/TNLean/docs/TNLean/MPS/FundamentalTheorem/Sectors/WeightEquiv.html\#MPSTensor.matched_sector_weight_equiv}{recovery of the copies and their weights from eventual identities}.}
 
 \section{Local corrections}\label{sec:local}
 
@@ -957,7 +957,7 @@ requires
 \end{align}
 At adjacency, $\mathbb E^0=\Id$ instead. The resulting statement
 is an adjacency correction for spatial correlators. The Bell-pair
-counterexample and the positive-gap implication are both formalized in Lean.\footnote{\href{https://sirui-lu.com/TNLean/docs/TNLean/MPS/RFP/BellPairCIDObstruction.html\#MPSTensor.bellPairChain_isNormalTensor_isTransferIdempotent_and_not_isPhysicalCID}{Bell-pair adjacency counterexample}; \href{https://sirui-lu.com/TNLean/docs/TNLean/MPS/RFP/ZeroCorrelationLength.html\#MPSTensor.isPositiveGapPhysicalCID_of_isTransferIdempotent}{positive-gap CID from transfer idempotence}.}
+counterexample and the positive-gap implication are both formalized in Lean.\footnote{\href{https://sirui-lu.com/TNLean/docs/TNLean/MPS/RFP/BellPairCIDObstruction.html\#MPSTensor.bellPairChain_isNormalTensor_isTransferIdempotent_and_not_isPhysicalCID}{Bell-pair adjacency counterexample}; \href{https://sirui-lu.com/TNLean/docs/TNLean/MPS/CanonicalForm/Correlation/ZeroCorrelationLength.html\#MPSTensor.isPositiveGapPhysicalCID_of_isTransferIdempotent}{positive-gap CID from transfer idempotence}.}
 
 \subsection{Square-root normalization}
 

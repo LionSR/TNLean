@@ -25,8 +25,8 @@ bound: the basic one-sided rectangular span and the blocked fixed-length matrix
 spanning theorem for Lemma 2(b).
 
 The later growth, stabilization, universality, and sharp quantitative theorems
-live in `TNLean.Wielandt.RectangularSpan.Growth` and
-`TNLean.Wielandt.RectangularSpan.Universality`.
+live in `QICLean.Kraus.Wielandt.RectangularSpan.Growth` and
+`QICLean.Kraus.Wielandt.RectangularSpan.Universality`.
 
 ## Main results
 
@@ -37,7 +37,7 @@ live in `TNLean.Wielandt.RectangularSpan.Growth` and
 
 This file preserves the paper-facing MPS rank-one extraction theorem and proves
 Wielandt Lemma 2(b). The finite-family construction is in
-`TNLean.Kraus.Wielandt.RankOne.ExtractionFull`.
+`QICLean.Kraus.Wielandt.RankOne.Construction`.
 
 ### References
 
@@ -48,10 +48,10 @@ Wielandt Lemma 2(b). The finite-family construction is in
 The rectangular-span growth and stabilization results hold for arbitrary finite
 matrix families. This module restates them for matrix product tensors.
 
-## Rectangular span universality compatibility names
+## Rectangular span universality
 
 Transfer-free results are proved for arbitrary finite matrix families in the corresponding
-`Kraus` module. The three normality capstones remain specific to matrix product tensors.
+`Kraus` module. The three normality theorems are specific to matrix product tensors.
 -/
 
 section
@@ -136,15 +136,6 @@ namespace MPSTensor
 open Module
 
 variable {α : Type*} {D : ℕ}
-
-/-- Under normality, some rectangular span equals the full range of left
-multiplication. -/
-theorem exists_rectSpan_eq_range_of_isNormal
-    (P : Matrix (Fin D) (Fin D) ℂ) (A : MPTensor α (Fin D))
-    (hN : Kraus.IsNormal A) :
-    ∃ n, Kraus.rectSpan P A n = LinearMap.range (LinearMap.mulLeft ℂ P) := by
-  obtain ⟨N₀, _hN₀pos, hN₀⟩ := hN
-  exact ⟨N₀, Kraus.rectSpan_eq_range_of_wordSpan_eq_top P A hN₀⟩
 
 end MPSTensor
 

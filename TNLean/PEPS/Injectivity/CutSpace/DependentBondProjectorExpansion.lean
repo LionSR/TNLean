@@ -41,7 +41,7 @@ def incidentMatrix (U : (e : Edge) → G →* Matrix (D e) (D e) ℂ)
     (v : Vertex) (g : G) :
     Matrix (LocalConfig tail head D v) (LocalConfig tail head D v) ℂ :=
   fun σ η => ∏ p : IncidentEndpoint tail head v,
-    if p.1.2 then U p.1.1 g (σ p) (η p) else U p.1.1 g⁻¹ (η p) (σ p)
+    if p.val.2 then U p.val.1 g (σ p) (η p) else U p.val.1 g⁻¹ (η p) (σ p)
 
 omit [DecidableEq Edge] in
 /-- The incident action of the identity is the identity matrix. -/
@@ -52,9 +52,9 @@ theorem incidentMatrix_one (U : (e : Edge) → G →* Matrix (D e) (D e) ℂ)
   ext σ η
   simp only [incidentMatrix, inv_one, map_one, Matrix.one_apply]
   have h (p : IncidentEndpoint tail head v) :
-      (if p.1.2 then (if σ p = η p then (1 : ℂ) else 0)
+      (if p.val.2 then (if σ p = η p then (1 : ℂ) else 0)
         else (if η p = σ p then 1 else 0)) = (if σ p = η p then 1 else 0) := by
-    cases p.1.2 <;> simp [eq_comm]
+    cases p.val.2 <;> simp [eq_comm]
   simp only [h, Fintype.prod_boole, ← funext_iff]
 
 /-- Inverse transpose reverses the reversed product at each tail, so the
@@ -66,15 +66,15 @@ theorem incidentMatrix_mul (U : (e : Edge) → G →* Matrix (D e) (D e) ℂ)
   classical
   ext σ η
   simp only [incidentMatrix, Matrix.mul_apply, ← Finset.prod_mul_distrib]
-  let F : (p : IncidentEndpoint tail head v) → D p.1.1 → ℂ := fun p j =>
-    (if p.1.2 then U p.1.1 g (σ p) j else U p.1.1 g⁻¹ j (σ p)) *
-      (if p.1.2 then U p.1.1 h j (η p) else U p.1.1 h⁻¹ (η p) j)
+  let F : (p : IncidentEndpoint tail head v) → D p.val.1 → ℂ := fun p j =>
+    (if p.val.2 then U p.val.1 g (σ p) j else U p.val.1 g⁻¹ j (σ p)) *
+      (if p.val.2 then U p.val.1 h j (η p) else U p.val.1 h⁻¹ (η p) j)
   change _ = ∑ j : LocalConfig tail head D v, ∏ p, F p (j p)
   rw [← Fintype.prod_sum]
   dsimp only [F]
   apply Finset.prod_congr rfl
   intro p _
-  cases p.1.2
+  cases p.val.2
   · simp only [Bool.false_eq_true, ↓reduceIte, mul_inv_rev, map_mul, Matrix.mul_apply]
     exact Finset.sum_congr rfl fun _ _ => mul_comm _ _
   · simp only [↓reduceIte, map_mul, Matrix.mul_apply]
@@ -138,7 +138,7 @@ theorem localSiteMap_representationAveragingSite
     localSiteMap tail head D (representationAveragingSite tail head D ρ) v =
       (ρ v).averageMap := by
   change Matrix.toLin' (LinearMap.toMatrix' (ρ v).averageMap) = _
-  exact Matrix.toLin'_toMatrix' _
+  exact LinearMap.mulVecLin_toMatrix' _
 
 /-- The canonical tensor is invariant and injective on invariant vectors.
 Source: SCP10, Definition 5.1, lines 1278–1296. -/
@@ -232,7 +232,7 @@ theorem network_incidentMatrix
       if p.2 then U p.1 (q (endpointVertex tail head p)) (σ p) (β p)
       else U p.1 ((q (endpointVertex tail head p))⁻¹) (β p) (σ p)
     calc
-      _ = ∏ v, ∏ p : IncidentEndpoint tail head v, f p.1 := by
+      _ = ∏ v, ∏ p : IncidentEndpoint tail head v, f p.val := by
         apply Finset.prod_congr rfl
         intro v _
         apply Finset.prod_congr rfl

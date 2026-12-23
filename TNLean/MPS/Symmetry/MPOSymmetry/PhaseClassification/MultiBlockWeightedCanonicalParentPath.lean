@@ -3,7 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointEndpointUnitaryGaugeTransport
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.JointEndpointUnitaryGaugeTransport
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointWeightedWeakHopfParent
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockUnconditionalPhaseClassification
 
@@ -57,10 +57,6 @@ require pre-packaged weighted dual-gauge data). Documented in
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §§2–3, §5 (`defphase`, lines 1240–1331,
 1690–1777) and Appendix B (lines 2463–2466).
 -/
-
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
 
 noncomputable section
 
@@ -781,7 +777,7 @@ theorem exists_unitNormalized_blockAction {d r s : ℕ} {D : Fin s → ℕ} {χ 
         ((hSpan.isInjective_one x) ▸ Submodule.mem_top))
     simpa using congrFun (congrFun h10 ⟨0, hD x⟩) ⟨0, hD x⟩
   have hM_unit : ∀ x y : Fin s, M e x y = if x = y then 1 else 0 := fun x y ↦ by
-    have h := multiBlock_unit_mult_eq_one_and_offdiag_zero hD hχ_unit (fun z ↦ ⟨0, hDiagPos z⟩)
+    have h := block_unit_mult_eq_one_and_offdiag_zero hD hχ_unit (fun z ↦ ⟨0, hDiagPos z⟩)
       (hA e) x
     by_cases hxy : x = y
     · subst hxy; simpa using h.1

@@ -76,20 +76,23 @@ theorem torusThreePlaquetteFluxAssignment_eq_treeCycleAssignment (v : X) (t : Fi
     (fun e => if e = c 0 then k (t 0) else if e = c 1 then k (t 1)
       else if e = c 2 then k (t 2) else 1) = torusThreePlaquetteFluxAssignment v t
   calc
-    _ = (fun e => if e = (c 0).1.1 then k (t 0)
-        else if e = (c 1).1.1 then k (t 1)
-        else if e = (c 2).1.1 then k (t 2) else 1) := by
+    _ = (fun e => if e = (c 0).val.val then k (t 0)
+        else if e = (c 1).val.val then k (t 1)
+        else if e = (c 2).val.val then k (t 2) else 1) := by
       funext e
-      by_cases h₀ : e = (c 0).1.1
+      by_cases h₀ : e = (c 0).val.val
       · subst e
-        simp [regularTreeCycleAssignment, (c 0).1.2.1, (c 0).1.2.2, (c 0).2]
-      · by_cases h₁ : e = (c 1).1.1
+        simp [regularTreeCycleAssignment, (c 0).val.property.1, (c 0).val.property.2,
+          (c 0).property]
+      · by_cases h₁ : e = (c 1).val.val
         · subst e
-          simp [regularTreeCycleAssignment, (c 1).1.2.1, (c 1).1.2.2, (c 1).2,
+          simp [regularTreeCycleAssignment, (c 1).val.property.1, (c 1).val.property.2,
+            (c 1).property,
             Subtype.ext_iff, h₀]
-        · by_cases h₂ : e = (c 2).1.1
+        · by_cases h₂ : e = (c 2).val.val
           · subst e
-            simp [regularTreeCycleAssignment, (c 2).1.2.1, (c 2).1.2.2, (c 2).2,
+            simp [regularTreeCycleAssignment, (c 2).val.property.1, (c 2).val.property.2,
+              (c 2).property,
               Subtype.ext_iff, h₀, h₁]
           · simp only [regularTreeCycleAssignment]
             split_ifs <;> simp_all [Subtype.ext_iff]

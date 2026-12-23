@@ -10,7 +10,7 @@ import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportSALTransport
 # Ambient two-qubit-site model for CPSV16 Example 4.11
 
 This module embeds the effective binary-support tensor for CPSV16 Example 4.11
-into the source-facing four-dimensional one-site space. The supported binary
+into the four-dimensional one-site space. The supported binary
 label $k$ is sent to the two-qubit basis vector $|k,k\rangle$, indexed by
 `finProdFinEquiv (k, k)`. The resulting periodic MPO is the sitewise isometric
 congruence of the binary model, so its supported entries and trace are
@@ -108,7 +108,7 @@ theorem inclusion_isometry : inclusionᴴ * inclusion = 1 := by
     · rw [ite_eq_right hik]
       simp
 
-/-- The source-facing ambient tensor, obtained by isometrically including the
+/-- The ambient tensor, obtained by isometrically including the
 binary support model in the two-qubit one-site space.
 
 Source for the local $\eta_{k,h}$ family: arXiv:1606.00608, Example 4.11,

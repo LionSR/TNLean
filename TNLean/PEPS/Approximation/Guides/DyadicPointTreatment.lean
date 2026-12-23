@@ -51,6 +51,10 @@ Source: Polynomial-PEPS manuscript (Sept 24 2026), equation `eq:geometry-scales`
 `06-geometry.tex:102–108`. -/
 noncomputable def holeRadius (ε₀ n t : ℝ) : ℝ := ε₀ * min n t
 
+/-- A hole radius is at most `ε₀ n`. -/
+theorem holeRadius_le_mul {ε₀ n t : ℝ} (hε : 0 ≤ ε₀) : holeRadius ε₀ n t ≤ ε₀ * n :=
+  mul_le_mul_of_nonneg_left (min_le_left n t) hε
+
 /-- In the large-scale case `t ≤ n`, the hole radius is `ε₀ t`.
 
 Source: Polynomial-PEPS manuscript (Sept 24 2026), `06-geometry.tex:371`. -/
@@ -437,5 +441,10 @@ theorem le_dist_of_frontier {Y : Set (ℝ × ℝ)} {x z : ℝ × ℝ} {b : ℝ}
   · obtain ⟨w, hw, hd⟩ := exists_mem_frontier_dist_le (Y := Yᶜ) hx (not_not.2 hz)
     rw [frontier_compl] at hw
     exact (h w hw).trans hd
+
+/-- A hole radius is positive for positive `ε₀`, `n` and `t`. -/
+theorem holeRadius_pos {ε₀ n t : ℝ} (hε : 0 < ε₀) (hn : 0 < n) (ht : 0 < t) :
+    0 < holeRadius ε₀ n t :=
+  mul_pos hε (lt_min hn ht)
 
 end TNLean.PEPS.Approximation

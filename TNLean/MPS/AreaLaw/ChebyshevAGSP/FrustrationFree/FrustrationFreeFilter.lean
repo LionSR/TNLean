@@ -249,17 +249,6 @@ private theorem ff_clipped_hamiltonian_eq {L q a s : ℕ}
   unfold energyTruncation
   abel
 
-private theorem ff_shorter_window_div_le {s ell : ℕ} (hs : 6 ≤ s) :
-    ell / (s - 2) ≤ 2 * (ell / s) + 1 := by
-  have hrem : ell < (ell / s + 1) * s :=
-    (Nat.div_lt_iff_lt_mul (by omega : 0 < s)).mp (Nat.lt_succ_self (ell / s))
-  have hs' : s ≤ 2 * (s - 2) := by omega
-  have hmul : (ell / s + 1) * s ≤ (2 * (ell / s) + 2) * (s - 2) := by
-    linarith [Nat.mul_le_mul_left (ell / s + 1) hs']
-  have hdiv : ell / (s - 2) < 2 * (ell / s) + 2 :=
-    (Nat.div_lt_iff_lt_mul (by omega : 0 < s - 2)).mpr (hrem.trans_le hmul)
-  omega
-
 open Classical in
 /-- The original frustration-free unit vector is fixed by one actual physical
 Chebyshev filter with both its shrinking and same-cut operator Schmidt rank
@@ -343,7 +332,7 @@ theorem exists_aklv_frustrationFree_chebyshev_filter {L q a s : ℕ}
   rw [hcenter] at hrank
   have hexponent : 16 * (ell / (s - 2) + Nat.sqrt ell + 1) ≤
       32 * (ell / s + Nat.sqrt ell + 1) := by
-    have := ff_shorter_window_div_le (ell := ell) hs
+    have := shorter_window_div_le (ell := ell) hs
     omega
   refine ⟨p, hdegree, hp0, hfix, ?_, hrank,
     hrank.trans (Nat.pow_le_pow_right (by nlinarith only [hq] : 1 ≤ q * (ell + 1)) hexponent), ?_⟩

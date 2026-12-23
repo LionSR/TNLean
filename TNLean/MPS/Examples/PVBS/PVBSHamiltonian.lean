@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import TNLean.MPS.ParentHamiltonian.Commuting.FrameOperator
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.CyclicWindowPermutation
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 import QICLean.Algebra.Combinatorics.TupleEquiv
@@ -49,13 +50,6 @@ orthogonal projections, with the second divided by `1 + μ²`.
  Bachmann–Nachtergaele, arXiv:1112.4097, Section II, equations (4)–(7),
 with one species, zero phase, and left-to-right matrix products.
 -/
-
-private theorem sum_cfg_two (f : Cfg 2 2 → ℂ) : ∑ σ, f σ = ∑ a, ∑ b, f ![a, b] := by
-  rw [← Fintype.sum_prod_type']
-  refine Fintype.sum_equiv (piFinTwoEquiv fun _ => Fin 2) _ _ fun σ => ?_
-  simp only [piFinTwoEquiv_apply]
-  congr 1
-  exact Matrix.eq_vecCons_fin_two σ
 
 /-- The canonical parent projector has the normalized PVBS occupation/hopping formula.
 No independently defined Hamiltonian is used. -/
@@ -121,10 +115,10 @@ theorem toEuclideanLin_parentRingInteraction_term_pvbs_two_apply (μ : ℝ) {N :
   rw [toEuclideanLin_parentRingInteraction_term_apply _ hN,
     toEuclideanLin_toMatrix'_parentInteraction]
   change parentInteraction (pvbsTensor (μ : ℂ)) 2
-    (fun τ => v (cyclicCfg (Fin.pos i) 2 i τ σ)) (extractWindow 2 i σ) = _
+    (fun τ => v (replaceWindow 2 i σ τ)) (extractWindow 2 i σ) = _
   rw [parentInteraction_pvbs_two_apply,
-    cyclicCfg_extractWindow (Fin.pos i) hN,
-    cyclicCfg_extractWindow_comp_swap_of_le (Fin.pos i) hN]
+    replaceWindow_extractWindow,
+    replaceWindow_extractWindow_comp_swap hN]
   simp [extractWindow, cyclicForwardSite, Nat.mod_eq_of_lt i.isLt, mul_ite]
   split_ifs <;> simp_all
 

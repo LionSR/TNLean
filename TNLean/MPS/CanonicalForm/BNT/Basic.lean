@@ -185,73 +185,31 @@ family to the other family.  This auxiliary lemma records the symmetric
 two-family strengthening of that Gram-matrix input; it is not the equal-MPV
 coefficient comparison of lines 1184--1192. -/
 lemma eventually_linearIndependent_of_two_family_overlap_tendsto_orthonormal
-    {d : ℕ} {gA gB : ℕ} {dimA : Fin gA → ℕ} {dimB : Fin gB → ℕ}
-    (A : (j : Fin gA) → MPSTensor d (dimA j))
-    (B : (k : Fin gB) → MPSTensor d (dimB k))
-    (hA_self : ∀ j,
-      Tendsto (fun N => mpvOverlap (α := Fin d) (A j) (A j) N) atTop (nhds (1 : ℂ)))
-    (hA_off : ∀ i j, i ≠ j →
-      Tendsto (fun N => mpvOverlap (α := Fin d) (A i) (A j) N) atTop (nhds 0))
-    (hB_self : ∀ k,
-      Tendsto (fun N => mpvOverlap (α := Fin d) (B k) (B k) N) atTop (nhds (1 : ℂ)))
+    {α : Type*} [Fintype α] {ι κ : Type*} [Finite ι] [Finite κ] {dimA : ι → ℕ} {dimB : κ → ℕ}
+    (A : (j : ι) → MPTensor α (Fin (dimA j)))
+    (B : (k : κ) → MPTensor α (Fin (dimB k)))
+    (hA_self : ∀ j, Tendsto (fun N => mpvOverlap (A j) (A j) N) atTop (nhds 1))
+    (hA_off : ∀ i j, i ≠ j → Tendsto (fun N => mpvOverlap (A i) (A j) N) atTop (nhds 0))
+    (hB_self : ∀ k, Tendsto (fun N => mpvOverlap (B k) (B k) N) atTop (nhds 1))
     (hB_off : ∀ k₁ k₂, k₁ ≠ k₂ →
-      Tendsto (fun N => mpvOverlap (α := Fin d) (B k₁) (B k₂) N) atTop (nhds 0))
-    (hAB : ∀ j k,
-      Tendsto (fun N => mpvOverlap (α := Fin d) (A j) (B k) N) atTop (nhds 0)) :
+      Tendsto (fun N => mpvOverlap (B k₁) (B k₂) N) atTop (nhds 0))
+    (hAB : ∀ j k, Tendsto (fun N => mpvOverlap (A j) (B k) N) atTop (nhds 0)) :
     ∀ᶠ N in atTop,
       LinearIndependent ℂ
-        (Sum.elim
-          (fun j : Fin gA => mpvState (α := Fin d) (A j) N)
-          (fun k : Fin gB => mpvState (α := Fin d) (B k) N)) := by
-  classical
-  let C : (x : Sum (Fin gA) (Fin gB)) → MPSTensor d (Sum.elim dimA dimB x) :=
-    Sum.rec (motive := fun x => MPSTensor d (Sum.elim dimA dimB x)) A B
-  have h_self : ∀ x,
-      Tendsto (fun N => mpvOverlap (α := Fin d) (C x) (C x) N) atTop
-        (nhds (1 : ℂ)) := by
-    intro x
-    cases x with
-    | inl j => simpa [C] using hA_self j
-    | inr k => simpa [C] using hB_self k
-  have h_cross : ∀ x y, x ≠ y →
-      Tendsto (fun N => mpvOverlap (α := Fin d) (C x) (C y) N) atTop
-        (nhds (0 : ℂ)) := by
-    intro x y hxy
-    cases x with
-    | inl i =>
-        cases y with
-        | inl j =>
-            have hij : i ≠ j := by
-              intro hij
-              apply hxy
-              simp [hij]
-            simpa [C] using hA_off i j hij
-        | inr k =>
-            simpa [C] using hAB i k
-    | inr k =>
-        cases y with
-        | inl i =>
-            simpa [C] using tendsto_mpvOverlap_zero_swap (A i) (B k) (hAB i k)
-        | inr l =>
-            have hkl : k ≠ l := by
-              intro hkl
-              apply hxy
-              simp [hkl]
-            simpa [C] using hB_off k l hkl
-  have hLI :=
-    MPSTensor.eventually_linearIndependent_of_finite_overlap_tendsto_orthonormal C
-      h_self h_cross
-  refine hLI.mono ?_
-  intro N hN
-  have key :
-      (fun x : Sum (Fin gA) (Fin gB) => mpvState (α := Fin d) (C x) N) =
-        Sum.elim
-          (fun j : Fin gA => mpvState (α := Fin d) (A j) N)
-          (fun k : Fin gB => mpvState (α := Fin d) (B k) N) := by
+        (Sum.elim (fun j => mpvState (A j) N) (fun k => mpvState (B k) N)) := by
+  let C : (x : ι ⊕ κ) → MPTensor α (Fin (Sum.elim dimA dimB x)) :=
+    Sum.rec (motive := fun x => MPTensor α (Fin (Sum.elim dimA dimB x))) A B
+  refine (eventually_linearIndependent_of_finite_overlap_tendsto_orthonormal C ?_ ?_).mono
+    fun N hN => ?_
+  · rintro (j | k)
+    exacts [hA_self j, hB_self k]
+  · rintro (i | k) (j | l) h
+    exacts [hA_off i j fun hij => h (congrArg Sum.inl hij), hAB i l,
+      tendsto_mpvOverlap_zero_swap (A j) (B k) (hAB j k),
+      hB_off k l fun hkl => h (congrArg Sum.inr hkl)]
+  · convert hN using 1
     funext x
     cases x <;> rfl
-  rw [← key]
-  exact hN
 
 end MPSTensor
 
@@ -480,13 +438,12 @@ private theorem injective_of_gaugePhaseEquiv_ortho
   obtain ⟨X1, ζ1, _, hX1⟩ := hf_gauge j1
   obtain ⟨X2, ζ2, _, hX2⟩ := hf_gauge j2
   have hmpv1 : ∀ (N : ℕ) (σ : Fin N → Fin d),
-      mpv (B j1) σ = ζ1 ^ N * mpv (A (f j1)) σ := by
-    intro N σ
-    rw [mpv_eq_pow_mul_of_gaugePhase _ _ X1 ζ1 hX1 N σ, mpv_cast_dim (hf_dim j1)]
+      mpv (B j1) σ = ζ1 ^ N * mpv (A (f j1)) σ := fun _ =>
+    mpv_eq_pow_mul_of_cast_gaugePhase (hf_dim j1) hX1
   have hmpv2 : ∀ (N : ℕ) (σ : Fin N → Fin d),
       mpv (B j2) σ = ζ2 ^ N * mpv (A (f j1)) σ := by
     intro N σ
-    rw [mpv_eq_pow_mul_of_gaugePhase _ _ X2 ζ2 hX2 N σ, mpv_cast_dim (hf_dim j2), hfj]
+    rw [mpv_eq_pow_mul_of_cast_gaugePhase (hf_dim j2) hX2, hfj]
   have hAA_norm_tendsto :
       Tendsto (fun N => ‖mpvOverlap (α := Fin d) (A (f j1)) (A (f j1)) N‖)
         atTop (nhds 1) := by

@@ -37,12 +37,6 @@ noncomputable section
 
 variable {d₀ d₁ r : ℕ} {D₀ D₁ : Fin r → ℕ}
 
-private theorem toEuclideanLin_mul_rect_frame {m k n : Type*} [Fintype k] [Fintype n]
-    [DecidableEq k] [DecidableEq n] (A : Matrix m k ℂ) (B : Matrix k n ℂ) :
-    Matrix.toEuclideanLin (A * B) = (Matrix.toEuclideanLin A).comp (Matrix.toEuclideanLin B) := by
-  ext x i
-  simp [Matrix.ofLp_toLpLin, Matrix.mulVec_mulVec]
-
 private theorem submatrix_mul_submatrix_id {l m n o p : Type*} [Fintype m]
     (A : Matrix l m ℂ) (B : Matrix m n ℂ) (f : o → l) (g : p → n) :
     A.submatrix f id * B.submatrix id g = (A * B).submatrix f g := by
@@ -536,7 +530,7 @@ def jointChainIsometry
       EuclideanSpace ℂ (Cfg (jointMixedPhysicalDim d₀ d₁ D₀ D₁) (n + 3)) :=
   (Matrix.toEuclideanLin (jointChainIsometryMatrix A₀ A₁ n)).isometryOfInner fun v w ↦ by
     rw [← LinearMap.adjoint_inner_right, ← LinearMap.comp_apply,
-      ← Matrix.toEuclideanLin_conjTranspose_eq_adjoint, ← toEuclideanLin_mul_rect_frame,
+      ← Matrix.toEuclideanLin_conjTranspose_eq_adjoint, ← toEuclideanLin_mul_rect,
       jointChainIsometryMatrix_isIsometry A₀ A₁ h₀ h₁ n, toEuclideanLin_one,
       LinearMap.id_apply]
 
@@ -619,7 +613,7 @@ theorem jointChainIsometry_intertwines_openHamiltonian
   change Matrix.toEuclideanLin _ (Matrix.toEuclideanLin (jointChainIsometryMatrix A₀ A₁ n) v) =
     Matrix.toEuclideanLin (jointChainIsometryMatrix A₀ A₁ n)
       (jointChainCompressedHamiltonian A₀ A₁ n v)
-  simpa only [jointChainCompressedHamiltonian, toEuclideanLin_mul_rect_frame,
+  simpa only [jointChainCompressedHamiltonian, toEuclideanLin_mul_rect,
     LinearMap.comp_apply, map_sum, LinearMap.sum_apply] using hv
 
 /-- The row-sector defect at the bulk site `k + 1` is dominated by the local term on the edge
@@ -887,7 +881,7 @@ theorem jointChainIsometry_inactive_energy_lower_bound
   have hQy : Matrix.toEuclideanLin Qmat y = 0 := by
     change Matrix.toEuclideanLin (jointChainIsometryMatrix A₀ A₁ n *
       (jointChainIsometryMatrix A₀ A₁ n)ᴴ) y = 0
-    rw [toEuclideanLin_mul_rect_frame, LinearMap.comp_apply,
+    rw [toEuclideanLin_mul_rect, LinearMap.comp_apply,
       Matrix.toEuclideanLin_conjTranspose_eq_adjoint]
     change (jointChainIsometry A₀ A₁ h₀ h₁ n)
       ((jointChainIsometry A₀ A₁ h₀ h₁ n).toLinearMap.adjoint y) = 0

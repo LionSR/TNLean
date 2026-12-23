@@ -29,7 +29,7 @@ provide one.
 The remaining steps towards the full sufficient condition for canonical form —
 rescaling each block to spectral radius one and converting the absence of
 nontrivial periodic vectors into primitivity of every rescaled block — are
-carried out in `TNLean.MPS.CanonicalForm.ProjectorClosureSpectral`; the
+carried out in `TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral`; the
 positive-length treatment of zero blocks is recorded in
 `docs/paper-gaps/cpsv16_projector_closure_canonical_form.tex`.
 -/
@@ -489,7 +489,7 @@ equality of matrix product vectors, and no left-canonical normalization is
 assumed.  The spectral steps — rescaling every block to spectral radius one
 and deducing blockwise primitivity from the absence of nontrivial periodic
 vectors — are carried out in
-`TNLean.MPS.CanonicalForm.ProjectorClosureSpectral`. -/
+`TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral`. -/
 theorem exists_irreducible_blockDecomp_with_isometry_of_hasInvariantProjectorClosure [Finite α]
     (A : MPTensor α (Fin D)) (hClosure : HasInvariantProjectorClosure A) :
     ∃ (r : ℕ) (dim : Fin r → ℕ) (blocks : (k : Fin r) → MPTensor α (Fin (dim k)))

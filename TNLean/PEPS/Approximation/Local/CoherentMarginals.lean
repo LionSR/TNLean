@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.PEPS.Tensor.Network.CoherentSum
-import TNLean.PEPS.Approximation.Exact.SquareLatticeConnectivity
+import TNLean.PEPS.Graph.Region.SquareLatticeConnectivity
 import TNLean.PEPS.Tensor.SquareLattice.Basic
 import QICLean.ManyBody.Sites.CutMatrix
 import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra

@@ -1,166 +1,98 @@
-\section{Coefficient comparison and copy-weight recovery}
-\label{sec:sector_bnt_coeff_comparison}
+\section{Matching of the basis sectors}
+\label{sec:sector_bnt_strong_match}
 
-% Source: copy-weight recovery, Cirac2016MPDO_arXiv Appendix MPV proof,
-% lines 1184--1188.
-The exact matching of Section~\ref{sec:sector_bnt_strong_match} produces a
-coefficient identity on each matched pair. As in
-\cite[Appendix~A]{Cirac2016MPDO_arXiv}, Newton--Girard power-sum recovery
-determines the per-copy weight multisets with multiplicity from this identity.
+% Source: Cirac2016MPDO_arXiv Appendix MPV proof, line 1182.
+As in \cite[Appendix~A]{Cirac2016MPDO_arXiv}, proportional total matrix product
+vectors force every basis sector of one canonical form to have a partner in the
+other. The bijection of the sectors follows in
+Theorem~\ref{thm:cpgsv_multiblock_ft_left_canonical}.
 
-\subsection{Matched-sector weight multiset equality}
-
-As in \cite[Appendix~A]{Cirac2016MPDO_arXiv}, for a matched pair of sectors with
-$c_N^{(j_0)}(P) = \zeta^N c_N^{(\tilde k_0)}(Q)$ for all $N > N_0$ and
-$\zeta\ne0$, power-sum recovery yields multiset equality of the per-copy
-weights, inducing an explicit copy permutation that realizes
-$\mu_{j,q} = \nu_{j,q}\, e^{i\varphi_j}$.
-% Source: matched normal sectors at Cirac2016MPDO_arXiv line 1182; equal-MPV
-% coefficient comparison at lines 1184--1188; global-gauge construction at
-% lines 1189--1192.
-In the equal-MPV case, Chapter~\ref{ch:ft_proof} obtains this coefficient
-identity by expanding both total MPVs in the matched BNT basis and applying
-eventual linear independence
-(Lemma~\ref{lem:sector_bnt_coeff_identity_via_matched_mpv_phase}). For merely
-proportional total MPVs, a common length-dependent scalar remains in every
-matched coefficient identity and the scalar-free comparison need not hold; see
-Remark~\ref{rem:proportional_length_scalar_gap}.
-
-\begin{lemma}[Matched-sector weight multiset equality]%
-    \label{lem:sector_bnt_matched_sector_weight_multiset_eq}
-    \lean{MPSTensor.matched_sector_weight_multiset_eq}
+\begin{lemma}[Sectors with non-decaying overlap]
+    \label{lem:sector_bnt_nondecaying_gauge_phase}
+    \lean{MPSTensor.dim_and_gaugePhase_of_nondecaying_overlap}
     \leanok
-    \uses{def:sector_weight_data,thm:power_sum_multiset}
-    % Source: Cirac2016MPDO_arXiv Appendix MPV proof, lines 1184--1188
-    % (\mu_{j,q} = \nu_{j,q} e^{i\varphi_j}, matching multiplicities r_{a,j} = r_{b,j}).
-    As in \cite[Appendix~A]{Cirac2016MPDO_arXiv} read on a single matched
-    sector, let $P, Q$ be sector decompositions with weights $\mu_{j,q}$ and
-    $\nu_{k,q'}$, and fix indices $j_0$, $\tilde k_0$, and a nonzero scalar
-    $\zeta \in \C \setminus \{0\}$. Suppose that for every $N > N_0$,
-    \begin{align}
-        c_N^{(j_0)}(P)
-         & = \zeta^N \cdot c_N^{(\tilde k_0)}(Q).
-        \label{eq:bnt_matched_sector_coeff_identity}
-    \end{align}
-    Then the per-sector multiplicities agree, $r_{j_0}(P) = r_{\tilde k_0}(Q)$,
-    and the rescaled per-copy weight multisets coincide.
+    \uses{def:sector_bnt_cf,def:mpv_overlap,def:gauge_phase_equiv}
+    Let $P$ and $Q$ be BNT canonical forms. If the overlap $O_{P_jQ_k}(N)$ does
+    not tend to $0$, then $P_j$ and $Q_k$ have the same bond dimension and are
+    gauge-phase equivalent.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:bounded_power_sum_multiset}
-    Expanding both sides of the coefficient identity
-    (\ref{eq:bnt_matched_sector_coeff_identity}) into per-copy power sums
-    $\sum_q \mu_{j_0, q}^N$ and $\sum_{q'} \nu_{\tilde k_0, q'}^N$ and
-    distributing $\zeta^N$ through the right-hand sum gives, for every
-    $N > N_0$,
-    \begin{align}
-        \sum_q \mu_{j_0, q}^N
-         & = \sum_{q'} (\zeta \cdot \nu_{\tilde k_0, q'})^N.
-        \notag
-    \end{align}
-    Extending to all positive exponents and applying the unequal-cardinality
-    multiset-recovery lemma (Lemma~\ref{thm:bounded_power_sum_multiset})
-    with $\zeta \neq 0$ and the weight non-vanishing assumption yields the
-    multiplicity match and the multiset equality.
+    \uses{thm:overlap_decay_rect_irr_tp,thm:overlap_decay_irr_tp}
+    Both tensors are irreducible and left-canonical. If their bond dimensions
+    differ, the overlap decays by Lemma~\ref{thm:overlap_decay_rect_irr_tp};
+    if the dimensions agree but the tensors are not gauge-phase equivalent, it
+    decays by Lemma~\ref{thm:overlap_decay_irr_tp}.
 \end{proof}
 
-\begin{lemma}[Matched-sector weight-permutation extractor]%
+\begin{lemma}[Every sector has a partner]
+    \label{thm:sector_bnt_proportional_exact_match}
+    \lean{MPSTensor.exists_nondecaying_overlap_of_eventuallyProportional,
+        MPSTensor.SectorDecomposition.exists_rel_of_mpvState_eq_sum}
+    \leanok
+    \uses{def:sector_bnt_cf,def:mpv_overlap,def:eventually_nonzero_proportional_mpv}
+    Let $P$ and $Q$ be BNT canonical forms whose total MPV families are
+    eventually nonzero and proportional. For every sector $j$ of $P$ there is a
+    sector $k$ of $Q$ whose overlap $O_{P_jQ_k}(N)$ does not tend to $0$.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:sector_bnt_nondecaying_gauge_phase,thm:gauge_phase_mpv_scaling,lem:sector_bnt_combined_family_eventually_li,lem:paper_decomp_formula,lem:sector_decomposition_coeff_not_eventually_zero}
+    Let $T$ be the set of sectors of $P$ whose overlap with every sector of $Q$
+    tends to $0$. For $j\notin T$ choose $k(j)$ with a non-decaying overlap. By
+    Lemma~\ref{lem:sector_bnt_nondecaying_gauge_phase} and
+    Lemma~\ref{thm:gauge_phase_mpv_scaling}, $\ket{V^{(N)}(P_j)}$ is a multiple
+    of $\ket{V^{(N)}(Q_{k(j)})}$ at every length.
+
+    By Lemma~\ref{lem:sector_bnt_combined_family_eventually_li}, the vectors of
+    the $P_j$ with $j\in T$ and of all the $Q_k$ are linearly independent at
+    every large length. Expanding both total vectors in their sectors
+    (Lemma~\ref{lem:paper_decomp_formula}) and replacing each term with
+    $j\notin T$ by its multiple of the $Q_{k(j)}$ term, the proportionality
+    relation gives $c_N^{(j)}(P)=0$ for every $j\in T$ and every large $N$. This
+    contradicts Lemma~\ref{lem:sector_decomposition_coeff_not_eventually_zero}.
+    Hence $T$ is empty.
+\end{proof}
+
+\section{Copy weights of matched sectors}
+\label{sec:sector_bnt_coeff_comparison}
+
+% Source: Cirac2016MPDO_arXiv Appendix MPV proof, lines 1184--1188
+% (\mu_{j,q} = \nu_{j,q} e^{i\varphi_j}, with r_{a,j} = r_{b,j}).
+For equal total vectors, the coefficients of matched sectors agree up to the
+powers of the phase of the pair
+(Lemma~\ref{lem:sector_bnt_coeff_identity_via_matched_mpv_phase}). These
+coefficients are power sums of the copy weights, which determine the weights.
+For proportional total vectors a scalar depending on the length remains in
+every coefficient identity, and the weights need not agree; see
+Remark~\ref{rem:proportional_length_scalar_gap}.
+
+\begin{lemma}[Copies and weights of a matched sector]%
     \label{lem:sector_bnt_matched_sector_weight_equiv}
     \lean{MPSTensor.matched_sector_weight_equiv}
     \leanok
-    \uses{lem:sector_bnt_matched_sector_weight_multiset_eq}
-    % Source: Cirac2016MPDO_arXiv Appendix MPV proof, line 1188
-    % (\mu_{j,q} = \nu_{j,q} e^{i\varphi_j}).
-    In the per-copy realisation of \cite[Appendix~A]{Cirac2016MPDO_arXiv},
-    which upgrades the multiset equality from
-    Lemma~\ref{lem:sector_bnt_matched_sector_weight_multiset_eq} to a concrete
-    indexing between the matched $P$- and $Q$-copies, under the hypotheses of
-    Lemma~\ref{lem:sector_bnt_matched_sector_weight_multiset_eq} the
-    per-sector multiplicities agree and there is a permutation $\tau$ of
-    the per-copy index set identifying the individual weights up to the
-    gauge phase: for every $q$,
-    $\nu_{\tilde k_0, \tau(q)} = \zeta^{-1} \cdot \mu_{j_0, q}$.
+    \uses{def:sector_weight_data}
+    As in \cite[Appendix~A, line~1188]{Cirac2016MPDO_arXiv}, let $P$ and $Q$ be
+    sector decompositions with weights $\mu_{j,q}$ and $\nu_{k,q}$. Fix a sector
+    $j$ of $P$, a sector $k$ of $Q$ and a scalar $\zeta\ne0$ such that
+    \begin{align}
+        c_N^{(j)}(P)
+         & = \zeta^N c_N^{(k)}(Q)
+        \label{eq:bnt_matched_sector_coeff_identity}
+    \end{align}
+    for all sufficiently large $N$. Then the two sectors have the same number of
+    copies, and a bijection $\tau$ of the copies satisfies
+    $\nu_{k,q}=\zeta^{-1}\mu_{j,\tau(q)}$ for every $q$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Lemma~\ref{lem:sector_bnt_matched_sector_weight_multiset_eq} gives
-    the cardinality match and the multiset equality, and induction on the
-    cardinality extracts a permutation matching the elements pointwise from
-    this multiset-map equality. Composing with the cardinality identification
-    and cancelling $\zeta$ via $\zeta \neq 0$ converts the gauge factor on the
-    right of the pointwise identity to $\zeta^{-1}$ on the left.
-\end{proof}
-
-\section{Strong existential matching by exact linear independence}
-\label{sec:sector_bnt_strong_match}
-
-As in \cite[Appendix~A]{Cirac2016MPDO_arXiv}, the exact matching shows that
-equal MPV families force each basis sector of one canonical form to pair with
-a unique basis sector of the other.
-
-\begin{lemma}[Exact single-sector matching]
-    \label{thm:sector_bnt_exact_block_match}
-    \lean{MPSTensor.exists_block_match_exact}
-    \leanok
-    \uses{def:sector_bnt_cf,def:same_mpv2_pos,thm:sector_bnt_proportional_exact_match}
-    Let $P, Q$ be two BNT canonical forms with the same MPV family at all
-    positive lengths. For every sector $j$ of $P$ there exist a sector $k$ of
-    $Q$ with matched bond dimension $\dim_P(j) = \dim_Q(k)$, a gauge-phase
-    equivalence after identifying the matched bond dimensions, and a
-    non-decaying cross-overlap.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:sector_bnt_proportional_exact_match}
-    Equality at every positive length gives eventual nonzero proportionality
-    with scalar $1$, so
-    Lemma~\ref{thm:sector_bnt_proportional_exact_match} applies to the chosen
-    sector.
-\end{proof}
-
-\begin{lemma}[Strong existential matching, full-basis form]
-    \label{thm:sector_bnt_forall_unit_k_exists_j_nondecaying_overlap_of_sameMPV}
-    \lean{MPSTensor.forall_k_exists_j_nondecaying_overlap_of_sameMPV}
-    \leanok
-    \uses{def:sector_bnt_cf,def:same_mpv2_pos,thm:sector_bnt_proportional_full_basis_match}
-    Let $P, Q$ be two BNT canonical forms with the same MPV family at every
-    positive length. Then for every sector $k$ of $Q$ there exist a sector $j$
-    of $P$ with matched bond dimension $\dim_P(j) = \dim_Q(k)$, a gauge-phase
-    equivalence after identifying the matched bond dimensions, and a
-    non-decaying cross-overlap.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:sector_bnt_proportional_full_basis_match}
-    Converting equality to eventual nonzero proportionality with scalar $1$ and
-    applying Lemma~\ref{thm:sector_bnt_proportional_full_basis_match} yields
-    the conclusion.
-\end{proof}
-
-\subsection{Bijective matching by symmetry}
-\label{subsec:sector_bnt_strong_match_bijective_symmetry}
-
-As in \cite[Appendix~A]{Cirac2016MPDO_arXiv}, applying the matching in both
-directions yields a bijection between the basis sectors: the basis-distinctness
-clause ensures injectivity both ways, so $g_a = g_b$ and
-$B_k = e^{i\phi_k} X_k A_{j_k} X_k^{-1}$ on the full basis.
-
-\begin{theorem}[Bijective matching by symmetry]
-    \label{thm:sector_bnt_bijective_match_of_sameMPV}
-    \lean{MPSTensor.bijective_match_of_sameMPV}
-    \leanok
-    \uses{thm:sector_bnt_forall_unit_k_exists_j_nondecaying_overlap_of_sameMPV,lem:sector_bnt_bijection_from_matches,def:sector_bnt_cf,def:same_mpv2_pos}
-    Let $P, Q$ be two BNT canonical forms with the same MPV family at every
-    positive length. Then there is a bijection
-    $\beta : J(Q) \simeq J(P)$ such that for every $k \in J(Q)$ the bond
-    dimensions match, the basis tensors $P_{\beta(k)}$ and $Q_k$ are
-    gauge-phase equivalent after identifying the matched bond dimensions, and
-    the basis cross-overlap does not tend to zero.
-\end{theorem}
-
-\begin{proof}\leanok
-    \uses{thm:sector_bnt_forall_unit_k_exists_j_nondecaying_overlap_of_sameMPV,lem:sector_bnt_bijection_from_matches}
-    Applying the full-basis matcher in both directions by symmetry of the
-    same-MPV relation, Lemma~\ref{lem:sector_bnt_bijection_from_matches}
-    converts these two families of matches into the required bijection.
+    \uses{lem:eventual_power_sum_equality_all_exponents,thm:bounded_power_sum_multiset}
+    In terms of the copy weights, (\ref{eq:bnt_matched_sector_coeff_identity})
+    reads $\sum_q\mu_{j,q}^N=\sum_q(\zeta\nu_{k,q})^N$. By
+    Lemma~\ref{lem:eventual_power_sum_equality_all_exponents} the equality holds
+    at every exponent. All the summands are nonzero, so
+    Lemma~\ref{thm:bounded_power_sum_multiset} shows that $(\mu_{j,q})_q$ and
+    $(\zeta\nu_{k,q})_q$ have the same length and the same values with the same
+    multiplicities. A bijection $\tau$ of the copies therefore gives
+    $\mu_{j,\tau(q)}=\zeta\nu_{k,q}$.
 \end{proof}

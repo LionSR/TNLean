@@ -676,7 +676,7 @@ open Classical in
 /-- Pointwise upper bound on the partition-function contribution of configurations placing species
 `a` at site `x`. -/
 theorem sum_wtSq_at_site_le (q : Fin n → ℂ) (L : ℕ) (S : Finset (Fin n)) {a : Fin n}
-    (_ha : a ∈ S) (x : Fin L) :
+    (x : Fin L) :
     (∑ σ : Cfg (n + 1) L,
       if NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧ σ x = a.succ then
         ∏ y : Fin L, (‖extP q (σ y)‖ ^ 2) ^ y.val else 0) ≤
@@ -745,7 +745,7 @@ theorem pvbsPartitionFn_insert_le (q : Fin n → ℂ) (L : ℕ) {A : Finset (Fin
   rw [heq, Finset.sum_mul]
   exact Finset.sum_le_sum fun x _ => by
     simpa only [Finset.erase_insert ha] using
-      sum_wtSq_at_site_le q L (insert a A) (Finset.mem_insert_self a A) x
+      sum_wtSq_at_site_le q L (insert a A) (a := a) x
 
 private theorem card_nonzero_eq_speciesSet_card {L : ℕ} {τ : Cfg (n + 1) L}
     (hnd : NoDuplicateSpecies τ) :

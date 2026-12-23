@@ -420,6 +420,27 @@ theorem norm_starProjection_sub_trimProj_le {L q Dref : ℕ} (hDref : 1 ≤ Dref
         add_le_add htrim_pair hrem_pair
     _ = (xi * Real.sqrt (((L - 1 : ℕ) : ℝ) * (Dref ^ 2 : ℕ)) + Real.sqrt eps) * ‖v‖ := by ring
 
+/-- A vector is orthogonal to the span of the basis vectors with eigenvalue at most `c` exactly
+when its coordinates on these vectors vanish. -/
+private theorem mem_orthogonal_spectralSpanLE_iff {ι E : Type*} [Fintype ι]
+    [NormedAddCommGroup E] [InnerProductSpace ℂ E] [FiniteDimensional ℂ E]
+    (b : OrthonormalBasis ι ℂ E) (a : ι → ℝ) (c : ℝ) (x : E) :
+    x ∈ (Submodule.spectralSpanLE b a c)ᗮ ↔ ∀ j, a j ≤ c → inner ℂ (b j) x = 0 := by
+  constructor
+  · intro hx j hj
+    exact (Submodule.mem_orthogonal _ _).mp hx (b j)
+      (Submodule.subset_span ⟨j, hj, rfl⟩)
+  · intro hx
+    rw [Submodule.mem_orthogonal]
+    intro y hy
+    rw [← b.sum_repr' y, sum_inner]
+    refine Finset.sum_eq_zero fun j _ ↦ ?_
+    rw [inner_smul_left]
+    by_cases hj : a j ≤ c
+    · rw [hx j hj, mul_zero]
+    · rw [← b.repr_apply_apply y j,
+        (Submodule.mem_spectralSpanLE_iff b a c y).mp hy j (lt_of_not_ge hj), map_zero, zero_mul]
+
 /-- **Spectral properties and normalized reverse trajectory of `K = 1 - A⁻¹ • H`.** For
 `0 ≤ c₀ < c₁ < etaLD` and `A = affineFilterScale L etaLD`, `K` commutes with `G(c₁).starProjection`,
 obeys `‖K x‖ ≤ lamMax ‖x‖` globally and `‖K x‖ ≤ lam1 ‖x‖` on `G(c₁)ᗮ`, and for any unit vector
@@ -488,36 +509,11 @@ theorem affineFilter_spectral_properties {L q : ℕ} (hq : 0 < q)
   have hmem_coord (c : ℝ) (x : EuclideanSpace ℂ (Fin L → Fin q)) :
       x ∈ Submodule.spectralSpanLE hRaw.eigenvectorBasis hRaw.eigenvalues c ↔
         ∀ j, c < hRaw.eigenvalues j → inner ℂ (hRaw.eigenvectorBasis j) x = 0 := by
-    constructor
-    · intro hx j hj
-      refine Submodule.span_induction (p := fun y _ ↦ inner ℂ (hRaw.eigenvectorBasis j) y = 0)
-        ?_ (inner_zero_right _) (fun _ _ _ _ ha hb ↦ by rw [inner_add_right, ha, hb, add_zero])
-        (fun a _ _ ha ↦ by rw [inner_smul_right, ha, mul_zero]) hx
-      rintro _ ⟨i, hi, rfl⟩
-      have hile : hRaw.eigenvalues i ≤ c := hi
-      exact hRaw.eigenvectorBasis.orthonormal.2 (fun hij ↦ by subst hij; linarith)
-    · intro hx
-      rw [← hRaw.eigenvectorBasis.sum_repr' x]
-      refine Submodule.sum_mem _ fun j _ ↦ ?_
-      by_cases hj : hRaw.eigenvalues j ≤ c
-      · exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨j, hj, rfl⟩)
-      · rw [hx j (lt_of_not_ge hj), zero_smul]; exact zero_mem _
+    simp only [Submodule.mem_spectralSpanLE_iff, OrthonormalBasis.repr_apply_apply]
   have horth_coord (c : ℝ) (x : EuclideanSpace ℂ (Fin L → Fin q)) :
       x ∈ (Submodule.spectralSpanLE hRaw.eigenvectorBasis hRaw.eigenvalues c)ᗮ ↔
-        ∀ j, hRaw.eigenvalues j ≤ c → inner ℂ (hRaw.eigenvectorBasis j) x = 0 := by
-    constructor
-    · intro hx j hj
-      exact (Submodule.mem_orthogonal _ _).mp hx (hRaw.eigenvectorBasis j)
-        (Submodule.subset_span ⟨j, hj, rfl⟩)
-    · intro hx
-      rw [Submodule.mem_orthogonal]
-      intro y hy
-      rw [← hRaw.eigenvectorBasis.sum_repr' y, sum_inner]
-      refine Finset.sum_eq_zero fun j _ ↦ ?_
-      rw [inner_smul_left]
-      by_cases hj : hRaw.eigenvalues j ≤ c
-      · rw [hx j hj, mul_zero]
-      · rw [(hmem_coord c y).mp hy j (lt_of_not_ge hj), map_zero, zero_mul]
+        ∀ j, hRaw.eigenvalues j ≤ c → inner ℂ (hRaw.eigenvectorBasis j) x = 0 :=
+    mem_orthogonal_spectralSpanLE_iff _ _ c x
   have hKG1 : ∀ x ∈ G1, K x ∈ G1 := fun x hx ↦ (hmem_coord _ _).mpr fun j hj ↦ by
     rw [hKinner, (hmem_coord _ _).mp hx j hj, mul_zero]
   have hKG1o : ∀ x ∈ G1ᗮ, K x ∈ G1ᗮ := fun x hx ↦ (horth_coord _ _).mpr fun j hj ↦ by

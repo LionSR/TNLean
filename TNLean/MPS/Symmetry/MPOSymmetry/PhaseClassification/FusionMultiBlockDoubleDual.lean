@@ -184,15 +184,11 @@ private theorem L_dual_dual (hd : MultiBlockWeakHopfData Nf M e dual F L K)
       (multiBlockDualCast hd.hN a z x i) (multiBlockDualCast hd.hN b w z j)
       (multiBlockDualCast hd.hN c w x n) (tripleDualCast hd.hN a b c η)
 
-private theorem pivotal_L_intertwine (hd : MultiBlockWeakHopfData Nf M e dual F L K)
-    (a b c : Fin r) (w x z : Fin s)
-    (i₀ : Fin (M a z x)) (j₀ : Fin (M b w z)) (n₀ : Fin (M c w x)) (η₀ : Fin (Nf a b c)) :
-    L a b w x ⟨z, i₀, j₀⟩ ⟨c, n₀, η₀⟩ =
-      ∑ i : Fin (M a z x), ∑ j : Fin (M b w z), ∑ n : Fin (M c w x), ∑ η : Fin (Nf a b c),
-        hd.pivotalMatInv a z x i₀ i * hd.pivotalMatInv b w z j₀ j *
-          L a b w x ⟨z, i, j⟩ ⟨c, n, η⟩ * hd.pivotalMat c w x n n₀ *
-          doubleDualPhi hd.hN F a b c η η₀ := by
-  have hstep2 : ∀ (k : Fin (M (dual c) x w)) (m : Fin (M (dual b) z w))
+/-- Two successive cyclic rotations of the \(L\)-symbol, with the pairings at the block pair
+`(z, x)` collected into the inverse pivotal matrix. -/
+private theorem cyclic_L_step_step (hd : MultiBlockWeakHopfData Nf M e dual F L K)
+    (a b c : Fin r) (w x z : Fin s) (i₀ : Fin (M a z x)) :
+    ∀ (k : Fin (M (dual c) x w)) (m : Fin (M (dual b) z w))
       (ν : Fin (Nf (dual c) (dual (dual a)) (dual b))),
       L (dual c) (dual (dual a)) z w ⟨x, k, multiBlockDualCast hd.hN a z x i₀⟩ ⟨dual b, m, ν⟩ =
         hd.lam x * (hd.lam z)⁻¹ *
@@ -273,11 +269,20 @@ private theorem pivotal_L_intertwine (hd : MultiBlockWeakHopfData Nf M e dual F 
     rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun n _ ↦ ?_
     rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun η _ ↦ ?_
     rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun μ _ ↦ by ring
+
+private theorem pivotal_L_intertwine (hd : MultiBlockWeakHopfData Nf M e dual F L K)
+    (a b c : Fin r) (w x z : Fin s)
+    (i₀ : Fin (M a z x)) (j₀ : Fin (M b w z)) (n₀ : Fin (M c w x)) (η₀ : Fin (Nf a b c)) :
+    L a b w x ⟨z, i₀, j₀⟩ ⟨c, n₀, η₀⟩ =
+      ∑ i : Fin (M a z x), ∑ j : Fin (M b w z), ∑ n : Fin (M c w x), ∑ η : Fin (Nf a b c),
+        hd.pivotalMatInv a z x i₀ i * hd.pivotalMatInv b w z j₀ j *
+          L a b w x ⟨z, i, j⟩ ⟨c, n, η⟩ * hd.pivotalMat c w x n n₀ *
+          doubleDualPhi hd.hN F a b c η η₀ := by
   rw [← hd.L_dual_dual a b c w x z i₀ j₀ n₀ η₀,
     hd.cyclic_L_step (dual c) (dual (dual a)) (dual b) z w x
       (multiBlockDualCast hd.hN a z x i₀) (multiBlockDualCast hd.hN b w z j₀)
       (multiBlockDualCast hd.hN c w x n₀) (tripleDualCast hd.hN a b c η₀)]
-  simp_rw [hstep2]
+  simp_rw [hd.cyclic_L_step_step a b c w x z i₀]
   have hGc : ∀ n : Fin (M c w x), (∑ k : Fin (M (dual c) x w),
       hd.Ci (dual c) w x (multiBlockDualCast hd.hN c w x n₀) k *
         multiBlockPairC hd.hN hd.hMe L c x w n k) =
@@ -637,14 +642,6 @@ theorem doubleDualPhi_mul_inv (hd : MultiBlockWeakHopfData Nf M e dual F L K) (a
     doubleDualPhi hd.hN F a b c *ₘ hd.doubleDualPhiInv a b c = 1 := by
   dsimp only [doubleDualPhiInv]
   rw [Matrix.mul_smul, hd.doubleDualPhi_sq, smul_smul, inv_mul_cancel₀, one_smul]
-  exact mul_ne_zero (mul_ne_zero (mul_ne_zero (hd.hγ _) (inv_ne_zero (hd.hγ _)))
-    (mul_ne_zero (hd.hγ _) (inv_ne_zero (hd.hγ _))))
-    (inv_ne_zero (mul_ne_zero (hd.hγ _) (inv_ne_zero (hd.hγ _))))
-
-theorem doubleDualPhiInv_mul (hd : MultiBlockWeakHopfData Nf M e dual F L K) (a b c : Fin r) :
-    hd.doubleDualPhiInv a b c *ₘ doubleDualPhi hd.hN F a b c = 1 := by
-  dsimp only [doubleDualPhiInv]
-  rw [Matrix.smul_mul, hd.doubleDualPhi_sq, smul_smul, inv_mul_cancel₀, one_smul]
   exact mul_ne_zero (mul_ne_zero (mul_ne_zero (hd.hγ _) (inv_ne_zero (hd.hγ _)))
     (mul_ne_zero (hd.hγ _) (inv_ne_zero (hd.hγ _))))
     (inv_ne_zero (mul_ne_zero (hd.hγ _) (inv_ne_zero (hd.hγ _))))

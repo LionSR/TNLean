@@ -3,7 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Transfer.Irreducible.BlockingInfrastructure
+import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
 import QICLean.Kraus.BlockingTransfer
 
 /-!
@@ -47,9 +47,10 @@ theorem reindexPhysical_cast_dim {α₁ α₂ : Type*} {D₁ D₂ : ℕ} (e : α
 
 /-- Reindexing by a physical-index equivalence preserves transfer-map primitivity. -/
 theorem isPrimitive_transferMap_reindexPhysical_equiv {α₁ α₂ β : Type*} [Fintype α₁]
-    [Fintype α₂] [Fintype β] [DecidableEq β] (e : α₁ ≃ α₂) (A : MPTensor α₂ β) :
+    [Fintype α₂] [Fintype β] (e : α₁ ≃ α₂) (A : MPTensor α₂ β) :
     _root_.IsPrimitive (Kraus.mapLM (Kraus.reindexPhysical e A)) ↔
       _root_.IsPrimitive (Kraus.mapLM A) := by
+  classical
   rw [Kraus.transferMap_reindexPhysical_equiv e A]
 
 /-- Reindexing by a physical-index equivalence preserves algebraic injectivity. -/

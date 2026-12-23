@@ -46,7 +46,7 @@ abbrev EdgePairVirtualConfig (A : Tensor Γ d) :=
 omit [Fintype V] in
 private theorem vertexVirtualConfig_apply_eq_of_vertex_eq (A : Tensor Γ d)
     (α : VertexVirtualConfig A) {u v : V} (h : u = v) (e : Edge Γ)
-    (hu : e.1.1 = u ∨ e.1.2 = u) (hv : e.1.1 = v ∨ e.1.2 = v) :
+    (hu : e.val.1 = u ∨ e.val.2 = u) (hv : e.val.1 = v ∨ e.val.2 = v) :
     α u ⟨e, hu⟩ = α v ⟨e, hv⟩ := by
   subst v
   rfl
@@ -56,22 +56,22 @@ No positivity or injectivity assumption is required.
 Source: the virtual-pair product of CPGSV21, lines 2017–2028. -/
 def vertexVirtualConfigEquivEdgePair (A : Tensor Γ d) :
     VertexVirtualConfig A ≃ EdgePairVirtualConfig A where
-  toFun α e := (α e.1.1 ⟨e, Or.inl rfl⟩, α e.1.2 ⟨e, Or.inr rfl⟩)
-  invFun ζ v ie := if ie.1.1.1 = v then (ζ ie.1).1 else (ζ ie.1).2
+  toFun α e := (α e.val.1 ⟨e, Or.inl rfl⟩, α e.val.2 ⟨e, Or.inr rfl⟩)
+  invFun ζ v ie := if ie.val.val.1 = v then (ζ ie.val).1 else (ζ ie.val).2
   left_inv α := by
     funext v ie
-    rcases ie.2 with h | h
+    rcases ie.property with h | h
     · simp only [ite_eq_left h]
-      exact vertexVirtualConfig_apply_eq_of_vertex_eq A α h ie.1 (Or.inl rfl) ie.2
-    · have hn : ie.1.1.1 ≠ v := fun hv =>
-        (ne_of_lt ie.1.2.1) (hv.trans h.symm)
+      exact vertexVirtualConfig_apply_eq_of_vertex_eq A α h ie.val (Or.inl rfl) ie.property
+    · have hn : ie.val.val.1 ≠ v := fun hv =>
+        (ne_of_lt ie.val.property.1) (hv.trans h.symm)
       simp only [ite_eq_right hn]
-      exact vertexVirtualConfig_apply_eq_of_vertex_eq A α h ie.1 (Or.inr rfl) ie.2
+      exact vertexVirtualConfig_apply_eq_of_vertex_eq A α h ie.val (Or.inr rfl) ie.property
   right_inv ζ := by
     funext e
     apply Prod.ext
     · simp only [ite_true]
-    · simp only [ite_eq_right (ne_of_lt e.2.1)]
+    · simp only [ite_eq_right (ne_of_lt e.property.1)]
 
 /-- Full-region vertex coordinates differ from global vertex coordinates
 only by the redundant membership proof in the full region.
@@ -79,7 +79,7 @@ Source: CPGSV21, the global virtual-pair product, lines 2017–2028. -/
 def fullRegionVertexConfigEquiv (A : Tensor Γ d) :
     RegionVertexVirtualConfig A Finset.univ ≃ VertexVirtualConfig A where
   toFun α v := α ⟨v, Finset.mem_univ v⟩
-  invFun α w := α w.1
+  invFun α w := α w.val
   left_inv α := by funext w; rfl
   right_inv α := rfl
 
@@ -92,7 +92,7 @@ def fullRegionVertexConfigEquivEdgePair (A : Tensor Γ d) :
 /-- Every edge receives the same virtual label at its two endpoints.
 Source: the Bell-pair constraint in CPGSV21, lines 2017–2028. -/
 def IsVertexVirtualConsistent (A : Tensor Γ d) (α : VertexVirtualConfig A) : Prop :=
-  ∀ e : Edge Γ, α e.1.1 ⟨e, Or.inl rfl⟩ = α e.1.2 ⟨e, Or.inr rfl⟩
+  ∀ e : Edge Γ, α e.val.1 ⟨e, Or.inl rfl⟩ = α e.val.2 ⟨e, Or.inr rfl⟩
 
 omit [Fintype V] in
 /-- Endpoint consistency is exactly the diagonal condition on edge pairs.
@@ -106,7 +106,7 @@ theorem isVertexVirtualConsistent_iff_edgePair_diagonal (A : Tensor Γ d)
 /-- A consistent assignment of bond labels gives its endpoint labels at
 every vertex. Source: the contracted virtual pairs in CPGSV21, lines 2017–2028. -/
 def vertexVirtualConfigOfBonds (A : Tensor Γ d) (η : VirtualConfig A) :
-    VertexVirtualConfig A := fun _ e => η e.1
+    VertexVirtualConfig A := fun _ e => η e.val
 
 omit [Fintype V] in
 /-- A common bond assignment becomes diagonal in edge-pair coordinates.
@@ -136,8 +136,8 @@ theorem isVertexVirtualConsistent_iff_exists_bonds (A : Tensor Γ d)
 Source: the fully contracted virtual pairs in CPGSV21, lines 2017–2028. -/
 def fullRegionIncidentConfigEquivBonds (A : Tensor Γ d) :
     RegionIncidentConfig A Finset.univ ≃ VirtualConfig A where
-  toFun η e := η ⟨e, Or.inl (Finset.mem_univ e.1.1)⟩
-  invFun η e := η e.1
+  toFun η e := η ⟨e, Or.inl (Finset.mem_univ e.val.1)⟩
+  invFun η e := η e.val
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -189,7 +189,7 @@ theorem regionVirtualBondWeight_univ_apply (A : Tensor Γ d)
   have hBoundary (η : RegionIncidentConfig A Finset.univ) :
       regionIncidentBoundaryLabel A Finset.univ η = μ := by
     funext e
-    exact False.elim (by simpa [ManyBody.IsRegionBoundaryEdge] using e.2)
+    exact False.elim (by simpa [ManyBody.IsRegionBoundaryEdge] using e.property)
   simp only [regionVirtualBondWeight, hBoundary, ite_true, Finset.sum_apply, Pi.single_apply]
   rw [virtualBondProduct_eq_sum_diagonal]
   refine Fintype.sum_equiv (fullRegionIncidentConfigEquivBonds A) _ _ ?_

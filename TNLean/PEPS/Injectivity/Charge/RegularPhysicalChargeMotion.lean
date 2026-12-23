@@ -18,7 +18,7 @@ parameter changes by the derived tree transport between the two ordered tails.
 Source: SCP10, arXiv:1001.3807, `eq:anyons:chargeon-move-setting`, lines 2489–2507,
 and the accessible coordinates of lines 1765–1920.
 **Scope restriction (finite block):** The background-dependent auxiliary
-statement uses a chosen spanning tree; the untwisted consumer chooses this tree
+statement uses a chosen spanning tree; the untwisted statement chooses this tree
 from actual induced connectivity. Both use two internal bonds and supply a physical operation,
 without asserting that it is a product of the two column operations drawn in
 the source. Native four-site geometry is separate; see

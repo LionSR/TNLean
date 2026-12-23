@@ -105,8 +105,8 @@ coordinates. -/
 theorem coord_ofWord_smul (i : Fin d) (x : B.WordModule) :
     P.coord ((ofWord [i] : WordAlgebra (Fin d)) • x) = conjMatrix P.gauge (B i) *ᵥ P.coord x := by
   rw [coord_apply, coord_apply, asModuleEquiv_letter_smul, conjMatrix_apply,
-    LinearMap.toMatrix'_mulVec, LinearEquiv.conj_apply_apply, Matrix.toLin'_apply,
-    LinearEquiv.symm_apply_apply]
+    LinearMap.toMatrix'_mulVec, LinearEquiv.conj_apply_apply, Matrix.toLin'_apply',
+    Matrix.mulVecLin_apply, LinearEquiv.symm_apply_apply]
 
 /-- The diagonal block of every one-site matrix at a slot is the prescribed one. -/
 theorem blockDiag'_conjMatrix (i : Fin d) (b : BlockIndex S P.z) :
@@ -148,7 +148,7 @@ noncomputable def flag (k : Fin (S.card + P.z + 1)) : Submodule (WordAlgebra (Fi
   WordAlgebra.submoduleOfLetterInvariant
     ((P.leadingSpace k).comap (P.coord : B.WordModule →ₗ[ℂ] (BlockSpace D S P.z → ℂ)))
     fun i x hx => by
-      rw [Submodule.mem_comap, LinearEquiv.coe_coe] at hx ⊢
+      rw [Submodule.mem_comap, LinearEquiv.coe_toLinearMap] at hx ⊢
       rw [P.coord_ofWord_smul]
       exact P.mulVec_mem_leadingSpace i hx
 
@@ -205,12 +205,12 @@ theorem leftRow_mul_rightCol_of_ne {b b' : BlockIndex S P.z} (h : b ≠ b') :
 theorem leftRow_mulVec (b : BlockIndex S P.z) (v : Fin DB → ℂ) :
     P.leftRow b *ᵥ v = fun j => P.gauge v ⟨b, j⟩ := by
   rw [leftRow, ← Matrix.mulVec_mulVec, gaugeMatrix, LinearMap.toMatrix'_mulVec,
-    LinearEquiv.coe_coe, blockProj_mulVec]
+    LinearEquiv.coe_toLinearMap, blockProj_mulVec]
 
 theorem gauge_rightCol_mulVec (b : BlockIndex S P.z) (v : Fin (slotSize D b) → ℂ) :
     P.gauge (P.rightCol b *ᵥ v) = Matrix.blockEmbed (slotSize D) b *ᵥ v := by
   rw [rightCol, ← Matrix.mulVec_mulVec, gaugeMatrixInv, LinearMap.toMatrix'_mulVec,
-    LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply]
+    LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply]
 
 /-- **The reading map vanishes on the previous step** (blueprint `lem:asym_uniq_maps`, *The
 compression maps in terms of the flag*, the assertions on `W_b`): `W_b` vanishes on `M_{k-1}`, where
@@ -281,7 +281,7 @@ noncomputable def readStep (b : BlockIndex S P.z) :
       simp only [LinearMap.coe_mk, AddHom.coe_mk, Submodule.coe_smul_of_tower]
       rw [asModuleEquiv_letter_smul (slotTensor C b), LinearEquiv.apply_symm_apply,
         LinearEquiv.apply_symm_apply, asModuleEquiv_letter_smul B,
-        P.leftRow_mulVec_mulVec_of_mem i x.2]
+        P.leftRow_mulVec_mulVec_of_mem i x.property]
       rfl
 
 theorem toVec_readStep (b : BlockIndex S P.z) (x : P.flag (P.ord b).succ) :
@@ -312,7 +312,7 @@ theorem ker_readStep (b : BlockIndex S P.z) :
       exact congrFun (P.leftRow_mulVec b' _ ▸ h) j'
     · have hlt : P.ord b < P.ord b' :=
         lt_of_le_of_ne (Fin.castSucc_le_castSucc_iff.1 hy) fun h' => hb (P.ord.injective h').symm
-      exact P.mem_flag_iff.1 x.2 ⟨b', j'⟩ (Fin.succ_le_castSucc_iff.2 hlt)
+      exact P.mem_flag_iff.1 x.property ⟨b', j'⟩ (Fin.succ_le_castSucc_iff.2 hlt)
   · exact P.leftRow_mulVec_eq_zero_of_mem
 
 /-- **The step of the flag at the position of a slot** (blueprint `prop:asym_uniq_dictionary`, *A
@@ -395,8 +395,8 @@ theorem mem_H_iff (F : FlagData M S C) (k : Fin (F.r + 1)) (x : M) :
       rcases eq_or_lt_of_le (show (k : ℕ) ≤ l by simpa using hkl) with hkl' | hkl'
       · obtain rfl : l = k := Fin.ext hkl'.symm
         exact (hvk j).symm
-      · rw [h l j (by simpa using hkl'), hfwd k.succ v v.2 l j (by simpa using hkl')]
-    have := (F.H k.succ).add_mem (F.H_mono (Fin.castSucc_le_succ k) hsub) v.2
+      · rw [h l j (by simpa using hkl'), hfwd k.succ v v.property l j (by simpa using hkl')]
+    have := (F.H k.succ).add_mem (F.H_mono (Fin.castSucc_le_succ k) hsub) v.property
     rwa [sub_add_cancel] at this
 
 end FlagData

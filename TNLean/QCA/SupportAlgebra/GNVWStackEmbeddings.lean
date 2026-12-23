@@ -129,7 +129,7 @@ private def stackConfigEquiv (Λ : Finset ℤ) : Config (α × β) Λ ≃ Config
   ⟨fun c ↦ (fun i ↦ (c i).1, fun i ↦ (c i).2), fun p i ↦ (p.1 i, p.2 i), fun _ ↦ rfl, fun _ ↦ rfl⟩
 noncomputable def stackLocalEquiv (Λ : Finset ℤ) :
     LocalAlgebra (α × β) Λ ≃⋆ₐ[ℂ] Mat (Config α Λ × Config β Λ) :=
-  ofMatrixStarAlgEquiv.symm.trans (Matrix.matrixReindexStarAlgEquiv (stackConfigEquiv α β Λ))
+  ofMatrixStarAlgEquiv.symm.trans (Matrix.reindexStarAlgEquiv ℂ ℂ (stackConfigEquiv α β Λ))
 noncomputable def stackLeftLocalHom (Λ : Finset ℤ) :
     LocalAlgebra α Λ →⋆ₐ[ℂ] LocalAlgebra (α × β) Λ :=
   (stackLocalEquiv α β Λ).symm.toStarAlgHom.comp

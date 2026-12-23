@@ -42,12 +42,12 @@ private abbrev CellOffsets := Icc (-1 / 2 : ℝ) (1 / 2) ×ˢ Icc (-1 / 2 : ℝ)
 
 private def regionPoint (R : Finset (TorusVertex width height)) (v : {v // v ∈ R}) :
     torusRegionRealization R :=
-  ⟨torusVertexPoint v.1, torusVertexPoint_mem_torusRegionRealization R v.1 v.2⟩
+  ⟨torusVertexPoint v.val, torusVertexPoint_mem_torusRegionRealization R v.val v.property⟩
 
 private def cellPoint (R : Finset (TorusVertex width height)) (v : {v // v ∈ R})
     (d : ℝ × ℝ) (hd : d ∈ CellOffsets) : torusRegionRealization R :=
-  ⟨torusVertexPoint v.1 + torusRealProjection width height d,
-    mem_iUnion_of_mem v.1 (mem_iUnion_of_mem v.2 ⟨d, hd, rfl⟩)⟩
+  ⟨torusVertexPoint v.val + torusRealProjection width height d,
+    mem_iUnion_of_mem v.val (mem_iUnion_of_mem v.property ⟨d, hd, rfl⟩)⟩
 
 /-- A genuine covering lift translates every native closed cell to the unit
 square centered at the lifted site. Locally proved auxiliary geometric statement for the block
@@ -55,21 +55,22 @@ setting of SCP10, the realized block domains in §6.3, lines 1935–1957; the so
 lemma. -/
 theorem continuousLift_torusClosedUnitCell
     (R : Finset (TorusVertex width height)) (F : C(torusRegionRealization R, ℝ × ℝ))
-    (hF : ∀ p, torusRealProjection width height (F p) = p.1)
+    (hF : ∀ p, torusRealProjection width height (F p) = p.val)
     (v : {v // v ∈ R}) (d : ℝ × ℝ)
     (hd : d ∈ Icc (-1 / 2 : ℝ) (1 / 2) ×ˢ Icc (-1 / 2 : ℝ) (1 / 2)) :
-    F ⟨torusVertexPoint v.1 + torusRealProjection width height d,
-        mem_iUnion_of_mem v.1 (mem_iUnion_of_mem v.2 ⟨d, hd, rfl⟩)⟩ =
-      F ⟨torusVertexPoint v.1, torusVertexPoint_mem_torusRegionRealization R v.1 v.2⟩ + d := by
+    F ⟨torusVertexPoint v.val + torusRealProjection width height d,
+        mem_iUnion_of_mem v.val (mem_iUnion_of_mem v.property ⟨d, hd, rfl⟩)⟩ =
+      F ⟨torusVertexPoint v.val, torusVertexPoint_mem_torusRegionRealization R v.val v.property⟩ +
+        d := by
   have hc : Convex ℝ CellOffsets := (convex_Icc _ _).prod (convex_Icc _ _)
   have hz : (0 : ℝ × ℝ) ∈ CellOffsets := by constructor <;> constructor <;> norm_num
   let γ : unitInterval → torusRegionRealization R := fun t =>
-    cellPoint R v ((t : ℝ) • d) (hc.smul_mem_of_zero_mem hz hd t.2)
+    cellPoint R v ((t : ℝ) • d) (hc.smul_mem_of_zero_mem hz hd t.property)
   have hγ : Continuous γ := by
     apply Continuous.subtype_mk
     exact continuous_const.add (continuous_torusRealProjection.comp
-      (continuous_subtype_val.smul continuous_const))
-  have h0 : torusRealProjection width height (F (γ 0)) = torusVertexPoint v.1 := by
+      (continuous_subtypeVal.smul continuous_const))
+  have h0 : torusRealProjection width height (F (γ 0)) = torusVertexPoint v.val := by
     refine (hF (γ 0)).trans ?_
     simp [γ, cellPoint]
   have hx := eq_affine_of_addCircle_eq (width : ℝ) (fun t => (F (γ t)).1)
@@ -99,7 +100,7 @@ theorem continuousLift_torusClosedUnitCell
 /-- The plane lift is a closed embedding of the original compact cell union. -/
 theorem continuousLift_torusRegionRealization_isClosedEmbedding
     (R : Finset (TorusVertex width height)) (F : C(torusRegionRealization R, ℝ × ℝ))
-    (hF : ∀ p, torusRealProjection width height (F p) = p.1) :
+    (hF : ∀ p, torusRealProjection width height (F p) = p.val) :
     Topology.IsClosedEmbedding F := by
   let : CompactSpace (torusRegionRealization R) :=
     isCompact_iff_compactSpace.mp (isCompact_torusRegionRealization R)
@@ -119,15 +120,15 @@ def torusRegionPlanarRealization (R : Finset (TorusVertex width height))
 translated to their lifted integer centers. -/
 theorem range_continuousLift_torusRegionRealization
     (R : Finset (TorusVertex width height)) (F : C(torusRegionRealization R, ℝ × ℝ))
-    (hF : ∀ p, torusRealProjection width height (F p) = p.1)
+    (hF : ∀ p, torusRealProjection width height (F p) = p.val)
     (L : {v // v ∈ R} → ℤ × ℤ)
     (hL : ∀ v, (((L v).1 : ℝ), ((L v).2 : ℝ)) =
-      F ⟨torusVertexPoint v.1, torusVertexPoint_mem_torusRegionRealization R v.1 v.2⟩) :
+      F ⟨torusVertexPoint v.val, torusVertexPoint_mem_torusRegionRealization R v.val v.property⟩) :
     Set.range F = torusRegionPlanarRealization R L := by
   ext p
   constructor
   · rintro ⟨q, rfl⟩
-    obtain ⟨v, hq⟩ := mem_iUnion.mp q.2
+    obtain ⟨v, hq⟩ := mem_iUnion.mp q.property
     obtain ⟨hv, hq⟩ := mem_iUnion.mp hq
     obtain ⟨d, hd, hq⟩ := hq
     have heq : cellPoint R ⟨v, hv⟩ d hd = q := Subtype.ext hq
@@ -148,26 +149,26 @@ theorem range_continuousLift_torusRegionRealization
 The homeomorphism is induced by the genuine covering lift. -/
 noncomputable def torusRegionLiftHomeomorph
     (R : Finset (TorusVertex width height)) (F : C(torusRegionRealization R, ℝ × ℝ))
-    (hF : ∀ p, torusRealProjection width height (F p) = p.1)
+    (hF : ∀ p, torusRealProjection width height (F p) = p.val)
     (L : {v // v ∈ R} → ℤ × ℤ)
     (hL : ∀ v, (((L v).1 : ℝ), ((L v).2 : ℝ)) =
-      F ⟨torusVertexPoint v.1, torusVertexPoint_mem_torusRegionRealization R v.1 v.2⟩) :
+      F ⟨torusVertexPoint v.val, torusVertexPoint_mem_torusRegionRealization R v.val v.property⟩) :
     torusRegionRealization R ≃ₜ torusRegionPlanarRealization R L :=
   (continuousLift_torusRegionRealization_isClosedEmbedding R F hF).isEmbedding.toHomeomorph.trans
     (Homeomorph.setCongr (range_continuousLift_torusRegionRealization R F hF L hL))
 
 private theorem continuousLift_unitStep
     (R : Finset (TorusVertex width height)) (F : C(torusRegionRealization R, ℝ × ℝ))
-    (hF : ∀ p, torusRealProjection width height (F p) = p.1)
+    (hF : ∀ p, torusRealProjection width height (F p) = p.val)
     (v w : {v // v ∈ R}) (d : ℝ × ℝ)
-    (hw : torusVertexPoint w.1 = torusVertexPoint v.1 + torusRealProjection width height d)
+    (hw : torusVertexPoint w.val = torusVertexPoint v.val + torusRealProjection width height d)
     (hp : (1 / 2 : ℝ) • d ∈ CellOffsets) (hn : (-1 / 2 : ℝ) • d ∈ CellOffsets) :
     F (regionPoint R w) = F (regionPoint R v) + d := by
   have hd : d + (-1 / 2 : ℝ) • d = (1 / 2 : ℝ) • d := by module
   have hm : cellPoint R w ((-1 / 2 : ℝ) • d) hn =
       cellPoint R v ((1 / 2 : ℝ) • d) hp := by
     apply Subtype.ext
-    change torusVertexPoint w.1 + torusRealProjection width height ((-1 / 2 : ℝ) • d) = _
+    change torusVertexPoint w.val + torusRealProjection width height ((-1 / 2 : ℝ) • d) = _
     rw [hw, add_assoc, ← map_add, hd]
     rfl
   have hminus := continuousLift_torusClosedUnitCell R F hF w ((-1 / 2 : ℝ) • d) hn
@@ -192,27 +193,28 @@ private theorem integerPairStep (a b d : ℤ × ℤ)
 closed squares are exactly its image. No exterior collar path is assumed. -/
 theorem exists_integerLift_torusRegionPlanarRealization [NeZero width] [NeZero height]
     (R : Finset (TorusVertex width height)) (F : C(torusRegionRealization R, ℝ × ℝ))
-    (hF : ∀ p, torusRealProjection width height (F p) = p.1) :
+    (hF : ∀ p, torusRealProjection width height (F p) = p.val) :
     ∃ L : {v // v ∈ R} → ℤ × ℤ, IsTorusRegionIntegerLift R L ∧
       (∀ v, (((L v).1 : ℝ), ((L v).2 : ℝ)) =
-        F ⟨torusVertexPoint v.1, torusVertexPoint_mem_torusRegionRealization R v.1 v.2⟩) ∧
+        F ⟨torusVertexPoint v.val, torusVertexPoint_mem_torusRegionRealization R v.val
+          v.property⟩) ∧
       Set.range F = torusRegionPlanarRealization R L := by
   classical
   have hj (v : {v // v ∈ R}) : ∃ j : ℤ × ℤ,
       ((j.1 : ℝ), (j.2 : ℝ)) = F (regionPoint R v) ∧
-        ((j.1 : ZMod width), (j.2 : ZMod height)) = v.1 := by
-    have hc := (hF (regionPoint R v)).trans (torusVertexPoint_eq_projection v.1)
+        ((j.1 : ZMod width), (j.2 : ZMod height)) = v.val := by
+    have hc := (hF (regionPoint R v)).trans (torusVertexPoint_eq_projection v.val)
     obtain ⟨x, hx, hxv⟩ := exists_intCast_eq_of_addCircle_eq_zmod_val width
-      (F (regionPoint R v)).1 v.1.1 (congrArg Prod.fst hc)
+      (F (regionPoint R v)).1 v.val.1 (congrArg Prod.fst hc)
     obtain ⟨y, hy, hyv⟩ := exists_intCast_eq_of_addCircle_eq_zmod_val height
-      (F (regionPoint R v)).2 v.1.2 (congrArg Prod.snd hc)
+      (F (regionPoint R v)).2 v.val.2 (congrArg Prod.snd hc)
     exact ⟨(x, y), Prod.ext hx hy, Prod.ext hxv hyv⟩
   choose L hreal hproj using hj
   refine ⟨L, ?_, hreal, range_continuousLift_torusRegionRealization R F hF L hreal⟩
   refine ⟨hproj, ?_, ?_⟩
   · intro v he
-    let w : {v // v ∈ R} := ⟨(v.1.1 + 1, v.1.2), he⟩
-    have hstep := continuousLift_unitStep R F hF v w (1, 0) (torusVertexPoint_right v.1)
+    let w : {v // v ∈ R} := ⟨(v.val.1 + 1, v.val.2), he⟩
+    have hstep := continuousLift_unitStep R F hF v w (1, 0) (torusVertexPoint_right v.val)
       (by constructor <;> constructor <;> norm_num)
       (by constructor <;> constructor <;> norm_num)
     have h := (hreal w).trans
@@ -222,8 +224,8 @@ theorem exists_integerLift_torusRegionPlanarRealization [NeZero width] [NeZero h
     · simpa [w] using congrArg Prod.fst hs
     · simpa [w] using congrArg Prod.snd hs
   · intro v hn
-    let w : {v // v ∈ R} := ⟨(v.1.1, v.1.2 + 1), hn⟩
-    have hstep := continuousLift_unitStep R F hF v w (0, 1) (torusVertexPoint_up v.1)
+    let w : {v // v ∈ R} := ⟨(v.val.1, v.val.2 + 1), hn⟩
+    have hstep := continuousLift_unitStep R F hF v w (0, 1) (torusVertexPoint_up v.val)
       (by constructor <;> constructor <;> norm_num)
       (by constructor <;> constructor <;> norm_num)
     have h := (hreal w).trans

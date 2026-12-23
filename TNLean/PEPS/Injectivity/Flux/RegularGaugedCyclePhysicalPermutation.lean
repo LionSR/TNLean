@@ -31,17 +31,17 @@ variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
 variable {G : Type*} [Group G] [Fintype G]
 private abbrev RV (R : Finset V) := {v : V // v ∈ R}
-private abbrev RI (R : Finset V) := {e : Edge Γ // e.1.1 ∈ R ∧ e.1.2 ∈ R}
+private abbrev RI (R : Finset V) := {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R}
 private abbrev RC (R : Finset V) (T : SimpleGraph (RV R)) :=
-  {e : RI (Γ := Γ) R // ¬ T.Adj ⟨e.1.1.1, e.2.1⟩ ⟨e.1.1.2, e.2.2⟩}
+  {e : RI (Γ := Γ) R // ¬ T.Adj ⟨e.val.val.1, e.property.1⟩ ⟨e.val.val.2, e.property.2⟩}
 variable (R : Finset V) (T : SimpleGraph (RV R)) [DecidableRel T.Adj]
 
 /-- Reconstruct the internal operators from one vertex gauge and cycle labels.
 Source: SCP10, reversible accessible coordinates, lines 1765–1920. -/
 def regularGaugedTreeCycleAssignment (k : RV R → G) (ω : RC (Γ := Γ) R T → G) :
     Edge Γ → G := fun e =>
-  if h : e.1.1 ∈ R ∧ e.1.2 ∈ R then
-    k ⟨e.1.2, h.2⟩ * regularTreeCycleAssignment R T ω e * (k ⟨e.1.1, h.1⟩)⁻¹
+  if h : e.val.1 ∈ R ∧ e.val.2 ∈ R then
+    k ⟨e.val.2, h.2⟩ * regularTreeCycleAssignment R T ω e * (k ⟨e.val.1, h.1⟩)⁻¹
   else 1
 
 /-- A shared gauge normalizes every internal operator while retaining the
@@ -62,14 +62,14 @@ theorem openRegionWeight_regularGaugedTreeCycleBondExtension {d : ℕ}
       (regularRegionBondExtension R (regularGaugedTreeCycleAssignment R T k ω) u) =
       regularTreeCycleAssignment R T ω := by
     funext e
-    by_cases h : e.1.1 ∈ R ∧ e.1.2 ∈ R
+    by_cases h : e.val.1 ∈ R ∧ e.val.2 ∈ R
     · simp only [regularRegionGaugeEdgeOperators,
         regularRegionGaugeResidual, regularRegionBondExtension, ite_eq_left h,
         regularGaugedTreeCycleAssignment, dite_eq_left h]
       group
     · simp only [regularRegionGaugeEdgeOperators, dite_eq_right h]
-      by_cases ht : e.1.1 ∈ R
-      · have hh : e.1.2 ∉ R := fun hh => h ⟨ht, hh⟩
+      by_cases ht : e.val.1 ∈ R
+      · have hh : e.val.2 ∉ R := fun hh => h ⟨ht, hh⟩
         simp only [regularTreeCycleAssignment, dite_eq_left ht, dite_eq_right hh]
       · simp only [regularTreeCycleAssignment, dite_eq_right ht]
   have hb : regularRegionBoundaryTransport R k
@@ -78,8 +78,8 @@ theorem openRegionWeight_regularGaugedTreeCycleBondExtension {d : ℕ}
     apply Equiv.ext
     intro η
     funext e
-    have hn : ¬ (e.1.1.1 ∈ R ∧ e.1.1.2 ∈ R) := by
-      rcases e.2 with h | h
+    have hn : ¬ (e.val.val.1 ∈ R ∧ e.val.val.2 ∈ R) := by
+      rcases e.property with h | h
       · exact fun he => h.2 he.2
       · exact fun he => h.1 he.1
     simp only [regularRegionBoundaryTransport, Equiv.piCongrRight_apply, Pi.map_apply,

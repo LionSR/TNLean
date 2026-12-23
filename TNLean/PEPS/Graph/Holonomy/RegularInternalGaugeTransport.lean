@@ -26,14 +26,14 @@ variable {G : Type*} [Group G]
 /-- Prescribe operators on internal region bonds and retain the common assignment
 on all other bonds, including crossings. Source: SCP10, Theorem 6.16, lines 2270–2301. -/
 def regularRegionBondExtension (R : Finset V) (inside outside : Edge Γ → G) : Edge Γ → G :=
-  fun e => if e.1.1 ∈ R ∧ e.1.2 ∈ R then inside e else outside e
+  fun e => if e.val.1 ∈ R ∧ e.val.2 ∈ R then inside e else outside e
 
 /-- An internal reconstruction determines transport in either traversal
 orientation. This is an auxiliary algebraic identity for SCP10, lines 1765–1920. -/
 theorem regularDirectedTransport_eq_of_internal_reconstruction (R : Finset V)
     (k : {v : V // v ∈ R} → G) (u w : Edge Γ → G)
-    (hw : ∀ (e : Edge Γ) (he : e.1.1 ∈ R ∧ e.1.2 ∈ R),
-      w e = k ⟨e.1.2, he.2⟩ * u e * (k ⟨e.1.1, he.1⟩)⁻¹)
+    (hw : ∀ (e : Edge Γ) (he : e.val.1 ∈ R ∧ e.val.2 ∈ R),
+      w e = k ⟨e.val.2, he.2⟩ * u e * (k ⟨e.val.1, he.1⟩)⁻¹)
     {x y : V} (hadj : Γ.Adj x y) (hx : x ∈ R) (hy : y ∈ R) :
     regularDirectedTransport w hadj =
       k ⟨y, hy⟩ * regularDirectedTransport u hadj * (k ⟨x, hx⟩)⁻¹ := by
@@ -66,7 +66,7 @@ omit [Group G] in
 /-- Equality of internal ordered coefficients preserves a common ambient extension. -/
 theorem regularRegionBondExtension_congr_of_internal (R : Finset V)
     (a b u : Edge Γ → G)
-    (h : ∀ (e : Edge Γ) (_he : e.1.1 ∈ R ∧ e.1.2 ∈ R), a e = b e) :
+    (h : ∀ (e : Edge Γ) (_he : e.val.1 ∈ R ∧ e.val.2 ∈ R), a e = b e) :
     regularRegionBondExtension R a u = regularRegionBondExtension R b u := by
   classical
   funext e
@@ -79,7 +79,7 @@ omit [Group G] in
 /-- An internal assignment equal to the ambient one leaves its region extension unchanged. -/
 theorem regularRegionBondExtension_eq_of_internal (R : Finset V)
     (u w : Edge Γ → G)
-    (h : ∀ (e : Edge Γ) (_he : e.1.1 ∈ R ∧ e.1.2 ∈ R), u e = w e) :
+    (h : ∀ (e : Edge Γ) (_he : e.val.1 ∈ R ∧ e.val.2 ∈ R), u e = w e) :
     regularRegionBondExtension R u w = w := by
   rw [regularRegionBondExtension_congr_of_internal R u w w h]
   classical

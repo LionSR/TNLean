@@ -371,7 +371,7 @@ local space \(\mathcal G_N\). -/
 theorem majumdarGhosh_chainGroundSpace_le_groundSpace {N : ℕ} (hN3 : 3 ≤ N) :
     chainGroundSpace majumdarGhoshTensor 3 N ≤ groundSpace majumdarGhoshTensor N :=
   chainGroundSpace_le_of_local_le_restriction_intersection_submodules _
-    (groundSpace majumdarGhoshTensor) (by omega) (by norm_num) hN3 le_rfl
+    (groundSpace majumdarGhoshTensor) (by norm_num) hN3 le_rfl
     fun _ hM => majumdarGhosh_groundSpace_intersection hM
 
 /-! ### Closing the ring -/
@@ -388,7 +388,7 @@ private lemma majumdarGhosh_exists_intertwine {n : ℕ} (hn : 3 ≤ n)
       groundSpaceMap majumdarGhoshTensor (n + 1) Y =
         cyclicTranslateState (⟨n, by omega⟩ : Fin (n + 1)) ψ ∧
       ∀ a : Fin 2, X * majumdarGhoshTensor a = majumdarGhoshTensor a * Y := by
-  have hT := cyclicTranslateState_mem_chainGroundSpace majumdarGhoshTensor (by omega)
+  have hT := cyclicTranslateState_mem_chainGroundSpace majumdarGhoshTensor
     (by omega) (⟨n, by omega⟩ : Fin (n + 1)) hψ
   obtain ⟨Y, hYpar, hY⟩ :=
     majumdarGhosh_exists_parity_rep (majumdarGhosh_chainGroundSpace_le_groundSpace (by omega) hT)
@@ -548,7 +548,7 @@ theorem majumdarGhosh_chainGroundSpace_eq_bot_of_odd {N : ℕ} (hN : Odd N) (hN5
   obtain ⟨X, hXpar, hX⟩ :=
     majumdarGhosh_exists_parity_rep (majumdarGhosh_chainGroundSpace_le_groundSpace (by omega) hψ)
   obtain ⟨Y, hYpar, hY, hXY⟩ := majumdarGhosh_exists_intertwine (by omega) hψ hXpar hX
-  have hT := cyclicTranslateState_mem_chainGroundSpace majumdarGhoshTensor (by omega)
+  have hT := cyclicTranslateState_mem_chainGroundSpace majumdarGhoshTensor
     (by omega) (⟨n, by omega⟩ : Fin (n + 1)) hψ
   obtain ⟨Z, -, -, hYZ⟩ := majumdarGhosh_exists_intertwine (by omega) hT hYpar hY
   rw [hN.neg_one_pow] at hXpar hYpar

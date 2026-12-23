@@ -9,9 +9,8 @@ import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ProportionalityFrom
 /-!
 # The per-edge coefficient identity and absorbing gauge at interior square-lattice edges
 
-This file upgrades the per-edge gauge of the open square lattice
-(`exists_regionEdgeGauge_normalSquareHorizontalTranslatedEdge` and its vertical counterpart) to
-the two stronger per-edge outputs the torus assembly consumes:
+This file constructs the per-edge gauge of the open square lattice in the two forms used by the
+gauge family of the lattice:
 
 * the **coefficient-identity form** (the analogue of `exists_regionEdgeGauge_torus_coeff`): on
   the distinguished edge of a translated interior blocking frame, the bond dimensions of the two
@@ -60,8 +59,7 @@ open scoped Classical in
 /-- **The per-edge gauge at a translated horizontal interior edge, with its coefficient
 identity.**
 
-The same inputs as `exists_regionEdgeGauge_normalSquareHorizontalTranslatedEdge`, but exposing
-the region-insertion coefficient identity the gauge conjugation realizes: on the single boundary
+On the single boundary
 edge of the red block of the translated horizontal interior frame, inserting `M` into `A` and
 contracting matches inserting the gauge conjugation `Z · (reindex M) · Z⁻¹` into `B`.  This is
 the square-lattice analogue of `exists_regionEdgeGauge_torus_coeff`.
@@ -394,7 +392,7 @@ theorem exists_absorbingGauge_of_normalSquareInteriorEdgeDatum
   · -- Horizontal interior edge: the translated frame at `(x-1, y-2)`.
     obtain ⟨hx3, hx7, hy4, hy6⟩ := hMargins
     have heq : e = normalSquareHorizontalTranslatedEdge
-        (e.1.1.1.1 - 1) (e.1.1.2.1 - 2) (by omega) (by omega) := by
+        (e.val.1.1.val - 1) (e.val.1.2.val - 2) (by omega) (by omega) := by
       rw [normalSquareHorizontalTranslatedEdge_sub_eq_rightEdge
         (by omega) (by omega) (by omega) (by omega)]
       exact horizontalSquareLatticeEdge_eq_rightEdge e hEdge
@@ -404,7 +402,7 @@ theorem exists_absorbingGauge_of_normalSquareInteriorEdgeDatum
   · -- Vertical interior edge: the translated frame at `(x-2, y-1)`.
     obtain ⟨hx4, hx6, hy3, hy7⟩ := hMargins
     have heq : e = normalSquareVerticalTranslatedEdge
-        (e.1.1.1.1 - 2) (e.1.1.2.1 - 1) (by omega) (by omega) := by
+        (e.val.1.1.val - 2) (e.val.1.2.val - 1) (by omega) (by omega) := by
       rw [normalSquareVerticalTranslatedEdge_sub_eq_upEdge
         (by omega) (by omega) (by omega) (by omega)]
       exact verticalSquareLatticeEdge_eq_upEdge e hEdge

@@ -27,8 +27,9 @@ or their information estimates. Source: the one-dimensional note, Part II,
 `part2b_mps_protocol.tex`, Construction `con:sweep`, lines 330–343, and the
 proof of Proposition `prop:sweep`, lines 365–378.
 
-**Local fix (half-open lattice bands):** Integer-ended bands are half-open;
-the unchanged open exchange window belongs to the separate band construction.
+**Local fix (half-open lattice bands):** Integer-ended bands and the targets
+of the births are half-open; the unchanged open exchange window belongs to the
+separate band construction.
 The correction is recorded in
 `docs/paper-gaps/tnlean_one_dimensional_band_sweep_corrections.tex`.
 
@@ -44,10 +45,6 @@ Hamiltonian, vector, stage and width. No information estimate is assumed.
 **Scope restriction (contiguous chains):** The sites are `Fin L`. The
 finite-domain distinction is recorded in
 `docs/paper-gaps/tnlean_one_dimensional_connected_domain_scope.tex`.
-
-**Local fix (half-open lattice bands):** The targets use the existing
-half-open convention, recorded in
-`docs/paper-gaps/tnlean_one_dimensional_band_sweep_corrections.tex`.
 
 Sources: the one-dimensional note, Part II, `con:sweep`, lines 330–343,
 and `prop:sweep`, proof, lines 365–374; Part II, `lem:logsep`, lines

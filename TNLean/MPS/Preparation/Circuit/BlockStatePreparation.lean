@@ -32,8 +32,7 @@ The circuit is that of arXiv:2307.01696, eqs. (10)–(12) and Fig. 1:
   staircase of the isometries of the sequential factorization together with SWAP gates, of depth
   `O(ℓ k)` (`MPSPreparation.exists_blockUnitary`).
 
-For blocks of equal length `q` and the pair of the fixed point,
-`TNLean.MPS.Preparation.DepthUpperBound` identifies this construction with the uniform
+For blocks of equal length `q` and the pair of the fixed point, this construction is the uniform
 approximating state `|φ'_N⟩` on `N = M q` sites.
 The Supplemental Material, proof of Theorem 1, lets the last block be larger; the lengths here
 are arbitrary. This is the construction behind eq. (1) of the source; the choice of the block
@@ -47,8 +46,8 @@ isometric factor is then a partial isometry, and the block unitary implements it
 with "bond dimension at most `D`" varying along the ring, padded with zeros. The state of the
 two layers is computed for any matrices on the blocks
 (`MPSPreparation.blockMatVector_pairFamilyVector_eq_mulVec`), which
-`TNLean.MPS.Preparation.PartialIsometryPreparation` uses for blocked tensors that are not
-injective.
+`TNLean.MPS.Preparation.Inhomogeneous.PartialIsometryPreparation` uses for blocked tensors that are
+not injective.
 
 **Scope restriction (injective blocks of length at least `3D`):** the site-dependent depth bounds
 `MPSPreparation.exists_isPreparedInDepth_chainBlockIsometryState_of_isInjectiveOn` and
@@ -716,8 +715,8 @@ section ConfigurationLayers
 /-!
 ## The layers of the depth count act by configuration maps
 
-The block layer and the layer on the pair windows of `TNLean.MPS.Preparation.BlockStatePreparation`,
-built from gates acting by configuration maps, act by the configuration map changing each block
+The block layer and the layer on the pair windows, built from gates acting by configuration
+maps, act by the configuration map changing each block
 (`MPSPreparation.blockLayerOp_mulVec_eq_comp`) or each pair window
 (`MPSPreparation.pairLayerOp_mulVec_eq_comp`) by its gate. Both are cases of
 `QuantumCircuit.noncommProd_placeAlong_mulVec_eq_comp`.

@@ -87,14 +87,14 @@ theorem pvbsBoundaryScale_pos (q : Fin n → ℂ) : 0 < pvbsBoundaryScale q := b
 
 theorem inv_sub_one_le_pvbsGapDenomSum (q : Fin n → ℂ) {i : Fin n} (hi : 1 < ‖q i‖) :
     (‖q i‖ ^ 2 - 1)⁻¹ ≤ pvbsGapDenomSum q := by
-  rw [← abs_of_pos (sub_pos.mpr (one_lt_pow₀ hi two_ne_zero))]
+  rw [← abs_of_pos (show 0 < ‖q i‖ ^ 2 - 1 by nlinarith)]
   exact Finset.single_le_sum (f := fun j : Fin n => |‖q j‖ ^ 2 - 1|⁻¹)
     (fun _ _ => inv_nonneg.mpr (abs_nonneg _)) (Finset.mem_univ i)
 
 theorem inv_one_sub_le_pvbsGapDenomSum (q : Fin n → ℂ) {i : Fin n} (hi : ‖q i‖ < 1) :
     (1 - ‖q i‖ ^ 2)⁻¹ ≤ pvbsGapDenomSum q := by
   have habs : |‖q i‖ ^ 2 - 1| = 1 - ‖q i‖ ^ 2 := by
-    rw [abs_sub_comm, abs_of_pos (sub_pos.mpr (pow_lt_one₀ (norm_nonneg _) hi two_ne_zero))]
+    rw [abs_sub_comm, abs_of_pos (by nlinarith [norm_nonneg (q i)])]
   rw [← habs]
   exact Finset.single_le_sum (f := fun j : Fin n => |‖q j‖ ^ 2 - 1|⁻¹)
     (fun _ _ => inv_nonneg.mpr (abs_nonneg _)) (Finset.mem_univ i)
@@ -120,7 +120,7 @@ theorem geom_sum_le_of_one_lt {a : ℝ} (ha : 1 < a) (L : ℕ) :
   rw [Fin.sum_univ_eq_sum_range (fun k => a ^ k), geom_sum_eq ha.ne',
     div_le_div_iff_of_pos_right (sub_pos.mpr ha)]; linarith
 
-private theorem geom_sum_le_of_lt_one {a : ℝ} (ha0 : 0 ≤ a) (ha1 : a < 1) (L : ℕ) :
+theorem geom_sum_le_of_lt_one {a : ℝ} (ha0 : 0 ≤ a) (ha1 : a < 1) (L : ℕ) :
     (∑ x : Fin L, a ^ x.val) ≤ (1 - a)⁻¹ := by
   rw [Fin.sum_univ_eq_sum_range (fun k => a ^ k), geom_sum_eq ha1.ne,
     show (a ^ L - 1) / (a - 1) = (1 - a ^ L) / (1 - a) by
@@ -129,17 +129,18 @@ private theorem geom_sum_le_of_lt_one {a : ℝ} (ha0 : 0 ≤ a) (ha1 : a < 1) (L
   linarith [pow_nonneg ha0 L]
 
 open Classical in
-/-- For disjoint species sets `A` and `C`, the partition function `Z_l(A ∪ C)` is the sum of the
-product weights over the pairs of an `A`-configuration and a `C`-configuration whose occupied sites
-are disjoint. -/
-private theorem pvbsPartitionFn_union_eq_sum_compatible (q : Fin n → ℂ) (l : ℕ)
+/-- For disjoint species sets, `Z_l(A ∪ C)` is the sum over pairs of configurations with species
+sets `A` and `C` whose supports are disjoint. -/
+private theorem pvbsPartitionFn_union_eq_sum_disjoint_supports (q : Fin n → ℂ) (l : ℕ)
     {A C : Finset (Fin n)} (hdisj : Disjoint A C) :
-    pvbsPartitionFn q l (A ∪ C) =
-      ∑ p ∈ ((univ.filter fun u : Cfg (n + 1) l => NoDuplicateSpecies u ∧ pvbsSpeciesSet u = A) ×ˢ
-          (univ.filter fun w : Cfg (n + 1) l => NoDuplicateSpecies w ∧ pvbsSpeciesSet w = C)).filter
-            fun p => ∀ x : Fin l, p.1 x = 0 ∨ p.2 x = 0,
-        (∏ x : Fin l, (‖extP q (p.1 x)‖ ^ 2) ^ x.val) *
-          ∏ x : Fin l, (‖extP q (p.2 x)‖ ^ 2) ^ x.val := by
+    let wtSq (σ : Cfg (n + 1) l) : ℝ := ∏ x : Fin l, (‖extP q (σ x)‖ ^ 2) ^ x.val
+    let sA : Finset (Cfg (n + 1) l) :=
+      univ.filter fun u => NoDuplicateSpecies u ∧ pvbsSpeciesSet u = A
+    let sC : Finset (Cfg (n + 1) l) :=
+      univ.filter fun w => NoDuplicateSpecies w ∧ pvbsSpeciesSet w = C
+    let sGood := (sA ×ˢ sC).filter fun p => ∀ x : Fin l, p.1 x = 0 ∨ p.2 x = 0
+    pvbsPartitionFn q l (A ∪ C) = ∑ p ∈ sGood, wtSq p.1 * wtSq p.2 := by
+  intro wtSq sA sC sGood
   rw [pvbsPartitionFn, ← Finset.sum_filter]
   refine Finset.sum_nbij'
     (fun σ => (fun x => if ∃ i ∈ A, σ x = i.succ then σ x else 0,
@@ -248,7 +249,7 @@ private theorem pvbsPartitionFn_union_eq_sum_compatible (q : Fin n → ℂ) (l :
         exact ite_eq_right fun ⟨j, hjC, hj⟩ => Finset.disjoint_left.mp hdisj
           (by rw [← hsetu]; exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, x, hj⟩) hjC
   · intro σ hσ; obtain ⟨_, hset⟩ := (Finset.mem_filter.mp hσ).2
-    dsimp only; rw [← Finset.prod_mul_distrib]
+    change wtSq σ = wtSq _ * wtSq _; dsimp only [wtSq]; rw [← Finset.prod_mul_distrib]
     refine Finset.prod_congr rfl fun x _ => ?_
     by_cases hA' : ∃ i ∈ A, σ x = i.succ
     · have hnotC : ¬ ∃ j ∈ C, σ x = j.succ := fun ⟨j, hjC, hjx⟩ => by
@@ -266,16 +267,18 @@ private theorem pvbsPartitionFn_union_eq_sum_compatible (q : Fin n → ℂ) (l :
           · exact hC' ⟨i, hiC, hi.symm⟩
         simp [hx0, pvbsMultiExtParam]
 
-/-- Pair estimate for the decoupling bound: the diagonal site sum of a supercritical species `i ∈ A`
-and a subcritical species `j ∈ C`, weighted by the partition functions without them, is at most
-`2 D_q P_q² r^l Z_l(A) Z_l(C)`. -/
-private theorem pvbsPartitionFn_erase_pair_le {q : Fin n → ℂ} (hq0 : ∀ i, q i ≠ 0) {k l : ℕ}
-    (hlk : l = 2 * k) (hk : n ≤ l) {A C : Finset (Fin n)} {i j : Fin n} (hi : i ∈ A) (hj : j ∈ C)
-    (hqi1 : 1 < ‖q i‖) (hqj1 : ‖q j‖ < 1) :
+/-- The pairs of configurations in which species `i` and `j` meet at some site contribute at most
+`(2 D_q P_q²) r^{2k} Z_{2k}(A) Z_{2k}(C)`. -/
+private theorem sum_mul_pvbsPartitionFn_erase_le {q : Fin n → ℂ} (hq0 : ∀ i, q i ≠ 0) {k : ℕ}
+    (hk : n ≤ 2 * k) {A C : Finset (Fin n)} (hA : ∀ i ∈ A, 1 < ‖q i‖)
+    (hC : ∀ j ∈ C, ‖q j‖ < 1) (i : Fin n) (hi : i ∈ A) (j : Fin n) (hj : j ∈ C) :
+    let l := 2 * k
     (∑ x : Fin l, (‖q i‖ ^ 2) ^ x.val * (‖q j‖ ^ 2) ^ x.val) *
         (pvbsPartitionFn q l (A.erase i) * pvbsPartitionFn q l (C.erase j)) ≤
       (2 * pvbsGapDenomSum q * pvbsBoundaryScale q ^ 2) * pvbsMultiDecayRate q ^ l *
         (pvbsPartitionFn q l A * pvbsPartitionFn q l C) := by
+  intro l
+  have hqi1 : 1 < ‖q i‖ := hA i hi; have hqj1 : ‖q j‖ < 1 := hC j hj
   have hqi0 : 0 < ‖q i‖ := zero_lt_one.trans hqi1
   have hqj0 : 0 < ‖q j‖ := norm_pos_iff.mpr (hq0 j)
   have hZA : (‖q i‖ ^ 2) ^ (l - n) * pvbsPartitionFn q l (A.erase i) ≤ pvbsPartitionFn q l A := by
@@ -316,7 +319,7 @@ private theorem pvbsPartitionFn_erase_pair_le {q : Fin n → ℂ} (hq0 : ∀ i, 
             (‖q i‖ ^ 2) ^ x.val * (‖q j‖ ^ 2) ^ x.val
           ≤ ∑ x ∈ univ.filter (fun x : Fin l => x.val < k),
               (‖q i‖ ^ 2) ^ k * (‖q j‖ ^ 2) ^ x.val := Finset.sum_le_sum fun x hx =>
-            mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (one_le_pow₀ hqi1.le)
+            mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (by nlinarith)
               (Finset.mem_filter.mp hx).2.le) (by positivity)
         _ = (‖q i‖ ^ 2) ^ k * ∑ x ∈ univ.filter (fun x : Fin l => x.val < k),
               (‖q j‖ ^ 2) ^ x.val := (Finset.mul_sum _ _ _).symm
@@ -324,15 +327,14 @@ private theorem pvbsPartitionFn_erase_pair_le {q : Fin n → ℂ} (hq0 : ∀ i, 
             mul_le_mul_of_nonneg_left (Finset.sum_le_sum_of_subset_of_nonneg
               (Finset.filter_subset _ _) fun _ _ _ => by positivity) (by positivity)
         _ ≤ (‖q i‖ ^ 2) ^ k * (1 - ‖q j‖ ^ 2)⁻¹ :=
-            mul_le_mul_of_nonneg_left (geom_sum_le_of_lt_one (sq_nonneg _)
-              (pow_lt_one₀ hqj0.le hqj1 two_ne_zero) l) (by positivity)
+            mul_le_mul_of_nonneg_left (geom_sum_le_of_lt_one (sq_nonneg _) (by nlinarith) l)
+              (by positivity)
     · calc ∑ x ∈ univ.filter (fun x : Fin l => ¬ x.val < k),
             (‖q i‖ ^ 2) ^ x.val * (‖q j‖ ^ 2) ^ x.val
           ≤ ∑ x ∈ univ.filter (fun x : Fin l => ¬ x.val < k),
               (‖q i‖ ^ 2) ^ x.val * (‖q j‖ ^ 2) ^ k := Finset.sum_le_sum fun x hx =>
-            mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one (sq_nonneg _)
-              (pow_le_one₀ hqj0.le hqj1.le) (not_lt.mp (Finset.mem_filter.mp hx).2))
-              (by positivity)
+            mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one (sq_nonneg _) (by nlinarith)
+              (not_lt.mp (Finset.mem_filter.mp hx).2)) (by positivity)
         _ = (‖q j‖ ^ 2) ^ k * ∑ x ∈ univ.filter (fun x : Fin l => ¬ x.val < k),
               (‖q i‖ ^ 2) ^ x.val := by
             rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ => mul_comm _ _
@@ -340,12 +342,11 @@ private theorem pvbsPartitionFn_erase_pair_le {q : Fin n → ℂ} (hq0 : ∀ i, 
             mul_le_mul_of_nonneg_left (Finset.sum_le_sum_of_subset_of_nonneg
               (Finset.filter_subset _ _) fun _ _ _ => by positivity) (by positivity)
         _ ≤ (‖q j‖ ^ 2) ^ k * ((‖q i‖ ^ 2) ^ l / (‖q i‖ ^ 2 - 1)) :=
-            mul_le_mul_of_nonneg_left
-              (geom_sum_le_of_one_lt (one_lt_pow₀ hqi1 two_ne_zero) l) (by positivity)
+            mul_le_mul_of_nonneg_left (geom_sum_le_of_one_lt (by nlinarith) l) (by positivity)
   have ht1 : (‖q i‖ ^ 2) ^ k * (1 - ‖q j‖ ^ 2)⁻¹ * (‖q i‖⁻¹ ^ 2) ^ l ≤
       pvbsGapDenomSum q * pvbsMultiDecayRate q ^ l := by
     have hc : (‖q i‖ ^ 2) ^ k * (‖q i‖⁻¹ ^ 2) ^ l = ‖q i‖⁻¹ ^ l := by
-      rw [inv_pow, inv_pow, ← pow_mul, ← pow_mul, hlk,
+      rw [inv_pow, inv_pow, ← pow_mul, ← pow_mul, show l = 2 * k from rfl,
         show 2 * (2 * k) = 2 * k + 2 * k by ring, pow_add, mul_inv, ← mul_assoc,
         mul_inv_cancel₀ (pow_ne_zero _ hqi0.ne'), one_mul, inv_pow]
     calc _ = (1 - ‖q j‖ ^ 2)⁻¹ * ((‖q i‖ ^ 2) ^ k * (‖q i‖⁻¹ ^ 2) ^ l) := by ring
@@ -359,7 +360,7 @@ private theorem pvbsPartitionFn_erase_pair_le {q : Fin n → ℂ} (hq0 : ∀ i, 
     have hc : (‖q i‖ ^ 2) ^ l * (‖q i‖⁻¹ ^ 2) ^ l = 1 := by
       rw [← mul_pow, ← mul_pow, mul_inv_cancel₀ hqi0.ne', one_pow, one_pow]
     calc _ = (‖q i‖ ^ 2 - 1)⁻¹ * (((‖q i‖ ^ 2) ^ l * (‖q i‖⁻¹ ^ 2) ^ l) * ‖q j‖ ^ l) := by
-          rw [div_eq_mul_inv, ← pow_mul, hlk]; ring
+          rw [div_eq_mul_inv, ← pow_mul, show l = 2 * k from rfl]; ring
       _ = (‖q i‖ ^ 2 - 1)⁻¹ * ‖q j‖ ^ l := by rw [hc, one_mul]
       _ ≤ pvbsGapDenomSum q * pvbsMultiDecayRate q ^ l :=
           mul_le_mul (inv_sub_one_le_pvbsGapDenomSum q hqi1)
@@ -371,9 +372,8 @@ private theorem pvbsPartitionFn_erase_pair_le {q : Fin n → ℂ} (hq0 : ∀ i, 
       (by positivity) (pvbsBoundaryScale_pos q).le
   have hZAnn := pvbsPartitionFn_nonneg q l A
   have hZCnn := pvbsPartitionFn_nonneg q l C
-  have h1j : 0 < 1 - ‖q j‖ ^ 2 :=
-    sub_pos.mpr (pow_lt_one₀ hqj0.le hqj1 two_ne_zero)
-  have h1i : 0 < ‖q i‖ ^ 2 - 1 := sub_pos.mpr (one_lt_pow₀ hqi1 two_ne_zero)
+  have h1j : 0 < 1 - ‖q j‖ ^ 2 := by nlinarith [norm_nonneg (q j)]
+  have h1i : 0 < ‖q i‖ ^ 2 - 1 := by nlinarith
   have hZmul : pvbsPartitionFn q l (A.erase i) * pvbsPartitionFn q l (C.erase j) ≤
       ‖q i‖ ^ (2 * n) * ‖q j‖⁻¹ ^ (2 * n) * (‖q i‖⁻¹ ^ 2) ^ l *
         (pvbsPartitionFn q l A * pvbsPartitionFn q l C) := by
@@ -424,7 +424,7 @@ theorem pvbsPartitionFn_union_decouple {q : Fin n → ℂ} (hq0 : ∀ i, q i ≠
   let sGood := (sA ×ˢ sC).filter fun p => ∀ x : Fin l, p.1 x = 0 ∨ p.2 x = 0
   let sBad := (sA ×ˢ sC).filter fun p => ¬ ∀ x : Fin l, p.1 x = 0 ∨ p.2 x = 0
   have hgood_eq : pvbsPartitionFn q l (A ∪ C) = ∑ p ∈ sGood, wtSq p.1 * wtSq p.2 :=
-    pvbsPartitionFn_union_eq_sum_compatible q l hdisj
+    pvbsPartitionFn_union_eq_sum_disjoint_supports q l hdisj
   have hprod_eq : pvbsPartitionFn q l A * pvbsPartitionFn q l C =
       ∑ p ∈ sA ×ˢ sC, wtSq p.1 * wtSq p.2 := by
     rw [pvbsPartitionFn, pvbsPartitionFn, ← Finset.sum_filter, ← Finset.sum_filter,
@@ -436,10 +436,9 @@ theorem pvbsPartitionFn_union_decouple {q : Fin n → ℂ} (hq0 : ∀ i, q i ≠
   have hbad_nn : 0 ≤ ∑ p ∈ sBad, wtSq p.1 * wtSq p.2 :=
     Finset.sum_nonneg fun _ _ => mul_nonneg (Finset.prod_nonneg fun _ _ => by positivity)
       (Finset.prod_nonneg fun _ _ => by positivity)
-  refine ⟨by linarith only [hgood_eq, hprod_eq, hsplit, hbad_nn], ?_⟩
+  refine ⟨by linarith [hgood_eq, hprod_eq, hsplit, hbad_nn], ?_⟩
   rw [hprod_eq, hgood_eq, show (∑ p ∈ sA ×ˢ sC, wtSq p.1 * wtSq p.2) -
-      (∑ p ∈ sGood, wtSq p.1 * wtSq p.2) = ∑ p ∈ sBad, wtSq p.1 * wtSq p.2 by
-        linarith only [hsplit]]
+      (∑ p ∈ sGood, wtSq p.1 * wtSq p.2) = ∑ p ∈ sBad, wtSq p.1 * wtSq p.2 by linarith]
   have hunion : (∑ p ∈ sBad, wtSq p.1 * wtSq p.2) ≤
       ∑ i ∈ A, ∑ j ∈ C, ∑ x : Fin l,
         (∑ u : Cfg (n + 1) l, if NoDuplicateSpecies u ∧ pvbsSpeciesSet u = A ∧ u x = i.succ
@@ -529,6 +528,7 @@ theorem pvbsPartitionFn_union_decouple {q : Fin n → ℂ} (hq0 : ∀ i, q i ≠
     have hnn : 0 ≤ wtSq p.1 * wtSq p.2 := mul_nonneg (Finset.prod_nonneg fun _ _ => by positivity)
       (Finset.prod_nonneg fun _ _ => by positivity)
     simpa using mul_le_mul_of_nonneg_left (h1.trans (h2.trans h3)) hnn
+  have hpair := sum_mul_pvbsPartitionFn_erase_le hq0 hk hA hC
   rw [← hprod_eq]
   calc ∑ p ∈ sBad, wtSq p.1 * wtSq p.2
       ≤ ∑ i ∈ A, ∑ j ∈ C, (∑ x : Fin l, (‖q i‖ ^ 2) ^ x.val * (‖q j‖ ^ 2) ^ x.val) *
@@ -539,7 +539,7 @@ theorem pvbsPartitionFn_union_decouple {q : Fin n → ℂ} (hq0 : ∀ i, q i ≠
           mul_nonneg (by positivity) (pvbsPartitionFn_nonneg q l _)
         calc _ ≤ ((‖q i‖ ^ 2) ^ x.val * pvbsPartitionFn q l (A.erase i)) *
               ((‖q j‖ ^ 2) ^ x.val * pvbsPartitionFn q l (C.erase j)) :=
-            mul_le_mul (sum_wtSq_at_site_le q l A hi x) (sum_wtSq_at_site_le q l C hj x)
+            mul_le_mul (sum_wtSq_at_site_le q l A x) (sum_wtSq_at_site_le q l C x)
               (Finset.sum_nonneg fun _ _ => by
                 split_ifs
                 · exact Finset.prod_nonneg fun _ _ => by positivity
@@ -547,8 +547,7 @@ theorem pvbsPartitionFn_union_decouple {q : Fin n → ℂ} (hq0 : ∀ i, q i ≠
           _ = _ := by ring
     _ ≤ ∑ _i ∈ A, ∑ _j ∈ C, (2 * pvbsGapDenomSum q * pvbsBoundaryScale q ^ 2) *
           pvbsMultiDecayRate q ^ l * (pvbsPartitionFn q l A * pvbsPartitionFn q l C) :=
-        Finset.sum_le_sum fun i hi => Finset.sum_le_sum fun j hj =>
-          pvbsPartitionFn_erase_pair_le hq0 rfl hk hi hj (hA i hi) (hC j hj)
+        Finset.sum_le_sum fun i hi => Finset.sum_le_sum fun j hj => hpair i hi j hj
     _ = ((A.card : ℝ) * (C.card : ℝ)) *
           ((2 * pvbsGapDenomSum q * pvbsBoundaryScale q ^ 2) * pvbsMultiDecayRate q ^ l *
             (pvbsPartitionFn q l A * pvbsPartitionFn q l C)) := by
@@ -558,8 +557,7 @@ theorem pvbsPartitionFn_union_decouple {q : Fin n → ℂ} (hq0 : ∀ i, q i ≠
             (pvbsPartitionFn q l A * pvbsPartitionFn q l C)) := by
         have hAn : (A.card : ℝ) ≤ n := by exact_mod_cast (by simpa using A.card_le_univ)
         have hCn : (C.card : ℝ) ≤ n := by exact_mod_cast (by simpa using C.card_le_univ)
-        have hAC : (A.card : ℝ) * (C.card : ℝ) ≤ (n : ℝ) ^ 2 := by
-          rw [sq]; exact mul_le_mul hAn hCn (Nat.cast_nonneg _) (Nat.cast_nonneg _)
+        have hAC : (A.card : ℝ) * (C.card : ℝ) ≤ (n : ℝ) ^ 2 := by rw [sq]; nlinarith
         refine mul_le_mul_of_nonneg_right hAC ?_
         have := pvbsGapDenomSum_nonneg q; have := pvbsMultiDecayRate_nonneg q
         have := pvbsPartitionFn_nonneg q l A; have := pvbsPartitionFn_nonneg q l C; positivity

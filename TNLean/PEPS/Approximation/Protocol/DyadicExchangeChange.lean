@@ -468,8 +468,7 @@ theorem edgeExchange_hasPairChange (hD : IsAngularScale q G a A₀ m₀ 60 D L�
   rw [hFm, hFa, hFm', hFa']
   exact edgeExchange_hasPairChange_of hD hLL hΩ hΩ₁ hm₀ hA₀ hc.a_le Bl E e
     (blockCorner ((2 : ℝ) ^ (R.val.1 : ℕ)) R.val.index) ht
-    (by change D * Real.log L ≤ (2 : ℝ) ^ (R.val.1 : ℕ);
-        nlinarith only [hc.twenty_le_K₀, hlarge, ht])
+    (by change D * Real.log L ≤ (2 : ℝ) ^ (R.val.1 : ℕ); nlinarith [hc.twenty_le_K₀, hlarge, ht])
     (le_mul_of_one_le_left (by positivity) hA₀ |>.trans' (R.side_le hk2))
     hc.ε₀_small hfm hfa hgm hga hmm hma hmm' hma' P hr hdm hda hdm' hda' _ rank
 

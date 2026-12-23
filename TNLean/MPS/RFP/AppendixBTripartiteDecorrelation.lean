@@ -67,9 +67,10 @@ theorem placeAlong_ringWindow_three_zero_toMatrix'
         (ManyBody.ringWindow (by decide : 2 ≤ 3) (0 : Fin 3)) (LinearMap.toMatrix' Q) =
       LinearMap.toMatrix' (leftPairLift Q) := by
   apply Matrix.toLin'.injective
-  rw [Matrix.toLin'_toMatrix']
+  rw [Matrix.toLin'_apply' (LinearMap.toMatrix' _), LinearMap.mulVecLin_toMatrix']
   apply LinearMap.ext; intro ψ; funext σ
-  rw [Matrix.toLin'_apply, ManyBody.placeAlong_mulVec_apply_of (X := fun _ : Fin 3 ↦ α) _ _ ψ σ
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply,
+    ManyBody.placeAlong_mulVec_apply_of (X := fun _ : Fin 3 ↦ α) _ _ ψ σ
     (replaceAXCfg σ) (fun a u ↦ by fin_cases u <;> rfl) (fun a v hv ↦ by
       fin_cases v
       · exact absurd rfl (hv 0)
@@ -79,7 +80,8 @@ theorem placeAlong_ringWindow_three_zero_toMatrix'
       axPairCfg σ := by
     funext u; fin_cases u <;> rfl
   rw [hextract]
-  exact congrFun (LinearMap.congr_fun (Matrix.toLin'_toMatrix' Q) (fun ω ↦ ψ (replaceAXCfg σ ω)))
+  exact congrFun (LinearMap.congr_fun (LinearMap.mulVecLin_toMatrix' Q) (fun ω ↦
+    ψ (replaceAXCfg σ ω)))
     (axPairCfg σ)
 
 /-- Placing a two-site operator along the `XB` window `{1, 2}` yields the
@@ -92,9 +94,10 @@ theorem placeAlong_ringWindow_three_one_toMatrix'
         (ManyBody.ringWindow (by decide : 2 ≤ 3) (1 : Fin 3)) (LinearMap.toMatrix' Q) =
       LinearMap.toMatrix' (rightPairLift Q) := by
   apply Matrix.toLin'.injective
-  rw [Matrix.toLin'_toMatrix']
+  rw [Matrix.toLin'_apply' (LinearMap.toMatrix' _), LinearMap.mulVecLin_toMatrix']
   apply LinearMap.ext; intro ψ; funext σ
-  rw [Matrix.toLin'_apply, ManyBody.placeAlong_mulVec_apply_of (X := fun _ : Fin 3 ↦ α) _ _ ψ σ
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply,
+    ManyBody.placeAlong_mulVec_apply_of (X := fun _ : Fin 3 ↦ α) _ _ ψ σ
     (replaceXBCfg σ) (fun a u ↦ by fin_cases u <;> rfl) (fun a v hv ↦ by
       fin_cases v
       · rfl
@@ -104,7 +107,8 @@ theorem placeAlong_ringWindow_three_one_toMatrix'
       xbPairCfg σ := by
     funext u; fin_cases u <;> rfl
   rw [hextract]
-  exact congrFun (LinearMap.congr_fun (Matrix.toLin'_toMatrix' Q) (fun β ↦ ψ (replaceXBCfg σ β)))
+  exact congrFun (LinearMap.congr_fun (LinearMap.mulVecLin_toMatrix' Q) (fun β ↦
+    ψ (replaceXBCfg σ β)))
     (xbPairCfg σ)
 
 /-- The orthogonal projection matrix onto the three-site MPS ground space
@@ -366,7 +370,7 @@ theorem hasCommutingParentHamiltonian_threeSiteGroundSpaceProjection_of_isNNCPH
   rw [Commute, SemiconjBy, threeSiteParentInteraction_term_zero_eq_ring,
     threeSiteParentInteraction_term_one_eq_ring]
   apply Matrix.toLin'.injective
-  rw [Matrix.toLin'_mul, Matrix.toLin'_mul]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul]
   exact hNNCPH 0 1
 
 /-- The three-site ground-space projection is the product of the two

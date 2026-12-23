@@ -193,7 +193,7 @@ theorem regionMutualInformation_le_add_of_traceDistance_le_rpow
   have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
   have hcard : (1 : ℝ) ≤ Fintype.card (ManyBody.RegionConfig β X) :=
     Nat.one_le_cast.mpr (Fintype.card_pos_iff.mpr
-      (Entropy.Matrix.PosSemidef.nonempty_of_trace_eq_one
+      (Matrix.nonempty_of_trace_eq_one _
           (ManyBody.trace_regionState_eq_one hΩ (D := X))))
   have hlog : Real.log (Real.exp 1 * Fintype.card (ManyBody.RegionConfig β X)) =
       1 + Real.log (Fintype.card (ManyBody.RegionConfig β X)) := by

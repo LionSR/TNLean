@@ -24,7 +24,7 @@ and `exists_mixed_sequential_polarIsoMatrix` assume the blocked tensor is inject
 For non-injective input, arXiv:2307.01696, footnote 3 to equations (13)–(15),
 requires a support-domain correction: the pseudoinverse polar map is only a partial
 isometry. The corrected support-input theorem is proved in
-`TNLean.MPS.Preparation.MixedSequentialSupport`; see
+`TNLean.MPS.Preparation.Polar.MixedSequentialSupport`; see
 `docs/paper-gaps/mswc24_mixed_polar_injectivity_scope.tex`.
 
 ## References

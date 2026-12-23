@@ -378,8 +378,8 @@ theorem physicalLeftRightConnectedCorrelator_exists_binomial_expansion_of_simple
           (le_iSup (fun μ : {μ : ℂ // μ ≠ 1} => E.maxGenEigenspace μ.val) ν (hv ν))).1
     rw [hTpow, transfer_pairing_pow_binomial E F (by
         have h := hv ν; rwa [E.maxGenEigenspace_eq, Module.End.mem_genEigenspace_nat] at h)]
-    exact Finset.sum_congr rfl fun j _ => by
-      simp only [dite_eq_left_of_eq_true (eq_true ν.property)]
+    exact Finset.sum_congr rfl fun j _ => by simp only [dite_eq_left_of_eq_true
+      (eq_true ν.property)]
 
 /-- Under a unique algebraically simple dominant eigenvalue `1`, every finite-support
 physical connected correlator is an exact finite sum of polynomial-weighted nonzero

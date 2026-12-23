@@ -405,8 +405,8 @@ equations (3.16)--(3.18), lines 543--578, and Definition D.2, lines
 2205--2218. -/
 theorem AppendixBStructuralData.hasOverlappingTwoSiteCommutation
     {A : MPSTensor d D} (hStruct : AppendixBStructuralData A) :
-    HasOverlappingTwoSiteCommutation (α := Fin d) hStruct.appendixBQAXOnCoeffSpace
-      hStruct.appendixBQAXOnCoeffSpace := by
+    HasOverlappingTwoSiteCommutation (α := Fin d) (parentInteraction A 2)
+      (parentInteraction A 2) := by
   let hSupport : HasOverlappingTwoSiteCommutation (α := Fin d)
       hStruct.twoSiteBasicSupportProjection hStruct.twoSiteBasicSupportProjection :=
     { left_idempotent := hStruct.twoSiteBasicSupportProjection_idempotent
@@ -414,7 +414,7 @@ theorem AppendixBStructuralData.hasOverlappingTwoSiteCommutation
       commute_lifts := hStruct.twoSiteBasicSupportProjection_commute_lifts }
   have hComplement := hSupport.complement
   simpa [hStruct.twoSiteBasicSupportProjection_eq_complement,
-    AppendixBStructuralData.appendixBQAXOnCoeffSpace] using hComplement
+    hStruct.parentInteraction_eq_coreTensor 2] using hComplement
 
 
 end MPSTensor

@@ -683,7 +683,7 @@ lemma uniform_bandwidth_initial_log_dim_le
   linarith only [hKc, h, hterm1, hterm2, mul_nonneg (sub_nonneg.2 hterm1) hKc.le,
     mul_nonneg (sub_nonneg.2 hterm2) hKc.le]
 
-private lemma uniform_bandwidth_log_count_le_Keff_cube
+lemma uniform_bandwidth_log_count_le_Keff_cube
     {A cA etaLD g D : ℝ} {m i : ℕ}
     (hA100 : 100 ≤ A) (hcA : 0 < cA) (hLD : 0 < etaLD) (hg : 0 < g) (hg1 : g ≤ 1)
     (hm : 2 ≤ m) (hlogm : 100 ≤ Real.log (m : ℝ)) :

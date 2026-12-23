@@ -163,6 +163,41 @@ theorem idKron_mul {m n p : ℕ} (D : ℕ) (V : Matrix (Fin m) (Fin n) ℂ)
     idKron D (1 : Matrix (Fin m) (Fin m) ℂ) = 1 := by
   rw [idKron, Matrix.one_kronecker_one, Matrix.submatrix_one_equiv]
 
+/-- `X ⊗ 1` is linear in `X`. -/
+theorem kronId_smul {m n : ℕ} (c : ℂ) (X : Matrix (Fin m) (Fin n) ℂ) (D : ℕ) :
+    kronId (c • X) D = c • kronId X D := by
+  ext x y
+  simp [kronId, Matrix.smul_kronecker]
+
+/-- `1 ⊗ X` is linear in `X`. -/
+theorem idKron_smul {m n : ℕ} (c : ℂ) (D : ℕ) (X : Matrix (Fin m) (Fin n) ℂ) :
+    idKron D (c • X) = c • idKron D X := by
+  ext x y
+  simp [idKron, Matrix.kronecker_smul]
+
+/-- Entrywise conjugation commutes with `X ⊗ 1`. -/
+theorem kronId_map_star {m n : ℕ} (X : Matrix (Fin m) (Fin n) ℂ) (D : ℕ) :
+    (kronId X D).map (starRingEnd ℂ) = kronId (X.map (starRingEnd ℂ)) D := by
+  ext x y
+  simp only [kronId, Matrix.map_apply, Matrix.submatrix_apply, Matrix.kroneckerMap_apply,
+    Matrix.one_apply, map_mul]
+  split_ifs <;> simp
+
+/-- Entrywise conjugation commutes with `1 ⊗ X`. -/
+theorem idKron_map_star {m n : ℕ} (D : ℕ) (X : Matrix (Fin m) (Fin n) ℂ) :
+    (idKron D X).map (starRingEnd ℂ) = idKron D (X.map (starRingEnd ℂ)) := by
+  ext x y
+  simp only [idKron, Matrix.map_apply, Matrix.submatrix_apply, Matrix.kroneckerMap_apply,
+    Matrix.one_apply, map_mul]
+  split_ifs <;> simp
+
+/-- `idKron` is linear in its matrix argument. -/
+theorem idKron_sum_smul {ι : Type*} [Fintype ι] {m n : ℕ} (D : ℕ) (c : ι → ℂ)
+    (V : ι → Matrix (Fin m) (Fin n) ℂ) :
+    idKron D (∑ i, c i • V i) = ∑ i, c i • idKron D (V i) := by
+  ext p q
+  simp [idKron, Matrix.sum_apply, Finset.mul_sum, mul_left_comm]
+
 /-! ### Boundaries on one Kronecker factor of a letter sum
 
 Letters of `mulTensor` and `actTensor`, and their word evaluations, are sums `∑ j, A j ⊗ B j`

@@ -46,7 +46,7 @@ multiple of `m`).
   corner data, contracting the concatenation
   `∏_k (A_k^{σ_k} · F_{k+1}^{ρ_k})` to the chain `∏_k (A_k^{σ_k} · X_k)`.
 
-The downstream theorem `sectorTensor_proportional_of_blockedMatch` recombines
+The theorem `sectorTensor_proportional_of_blockedMatch` recombines
 these mechanisms with the per-sector scalar bookkeeping into the uniform
 product-tensor identity `eq:resultprop`, then applies
 `PiTensorProduct.exists_kappa_product_one_of_tprod_eq_root_smul`

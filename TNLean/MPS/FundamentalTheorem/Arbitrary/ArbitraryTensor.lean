@@ -200,8 +200,8 @@ theorem z_sub_z_eq_and_exists_equiv_isGaugeRelated_of_sameMPV₂Pos
     (P.z : ℤ) - Q.z = (DB : ℤ) - DB' ∧
       ∃ τ : {s // s ∈ S} ≃ {t // t ∈ S'}, ∀ s, IsGaugeRelated (C s.val) (C' (τ s).val) := by
   obtain ⟨τ, hτ⟩ := exists_equiv_isGaugeRelated_of_sum_trace_eq (fun s : {s // s ∈ S} => C s.val)
-    (fun t : {t // t ∈ S'} => C' t.val)
-    (fun s => hirr s.val s.property) (fun s => hlet s.val s.property)
+    (fun t : {t // t ∈ S'} => C' t.val) (fun s => hirr s.val s.property)
+      (fun s => hlet s.val s.property)
     (fun t => hirr' t.val t.property) (fun t => hlet' t.val t.property) (fun w hw => by
       rw [Finset.sum_coe_sort S (fun s => Matrix.trace (Kraus.evalWord (C s) w)),
         Finset.sum_coe_sort S' (fun t => Matrix.trace (Kraus.evalWord (C' t) w)),
@@ -489,7 +489,7 @@ theorem tfae_sameMPV₂Pos_compositionSeries {B : MPSTensor d DB} {B' : MPSTenso
               {k : Fin s'.length // ∃ (i : Fin d) (x : Submodule.subquot (s' k.castSucc)
                 (s' k.succ)), (ofWord [i] : WordAlgebra (Fin d)) • x ≠ 0},
             ∀ k, Nonempty (Submodule.subquot (s k.val.castSucc) (s k.val.succ)
-                ≃ₗ[WordAlgebra (Fin d)]
+              ≃ₗ[WordAlgebra (Fin d)]
               Submodule.subquot (s' (e k).val.castSucc) (s' (e k).val.succ)),
         ∃ (s : CompositionSeries (Submodule (WordAlgebra (Fin d)) B.WordModule))
           (s' : CompositionSeries (Submodule (WordAlgebra (Fin d)) B'.WordModule)),
@@ -499,7 +499,7 @@ theorem tfae_sameMPV₂Pos_compositionSeries {B : MPSTensor d DB} {B' : MPSTenso
               {k : Fin s'.length // ∃ (i : Fin d) (x : Submodule.subquot (s' k.castSucc)
                 (s' k.succ)), (ofWord [i] : WordAlgebra (Fin d)) • x ≠ 0},
             ∀ k, Nonempty (Submodule.subquot (s k.val.castSucc) (s k.val.succ)
-                ≃ₗ[WordAlgebra (Fin d)]
+              ≃ₗ[WordAlgebra (Fin d)]
               Submodule.subquot (s' (e k).val.castSucc) (s' (e k).val.succ))] := by
   tfae_have 1 → 2 := forall_exists_equiv_nonzeroStep_of_sameMPV₂Pos
   tfae_have 2 → 3 := fun h =>

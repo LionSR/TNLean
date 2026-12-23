@@ -71,7 +71,7 @@ private theorem exists_strict_jointMixedEndpoint_open_window
         _ = (n : ℝ) * η := by simp only [nsmul_eq_mul]
         _ ≤ (m : ℝ) * η := mul_le_mul_of_nonneg_right hnm hη.le
     exact ⟨m, hm, η, hnum, hgap γ hend (m + 1) (by dsimp only [m]; omega)⟩
-  · have hIoo := jointMixed_mem_Ioo_of_not_endpoint hend
+  · have hIoo := mem_Ioo_of_not_endpoint hend
     have : ∀ x, NeZero (D₀ x + D₁ x) := fun x ↦ ⟨by have := hD₀ x; omega⟩
     have hdim : 0 < jointMixedPhysicalDim d₀ d₁ D₀ D₁ := by
       let x₀ : Fin r := ⟨0, hr⟩
@@ -137,7 +137,7 @@ private theorem eventually_jointMixedEndpoint_periodic_long_gap
   by_cases hend : (γ : ℝ) = 0 ∨ (γ : ℝ) = 1
   · exact ManyBody.forall_hasEigenvalue_mono (min_le_right δK δE)
       (hEndpoint γ hend N (by omega))
-  · have hIoo := jointMixed_mem_Ioo_of_not_endpoint hend
+  · have hIoo := mem_Ioo_of_not_endpoint hend
     have hOpenCan : ∀ μ : ℂ, Module.End.HasEigenvalue (Matrix.toEuclideanLin
         (parentChainInteraction
           (toTensorFromBlocks (μ := fun _ ↦ 1) (jointMixedEndpointInterpolation A₀ A₁ γ)) 2

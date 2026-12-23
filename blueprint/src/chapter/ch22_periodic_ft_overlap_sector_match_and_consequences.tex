@@ -312,11 +312,13 @@
 
 \begin{lemma}[Independence of the non-zero periodic vectors]%
     \label{thm:periodic_basis_nonzero_subfamily_li}
-    \lean{MPSTensor.periodicBasis_nonzero_subfamily_eventuallyLinearlyIndependent}
+    \lean{MPSTensor.eventually_linearIndependent_of_isSpectrallyPeriodic,
+        MPSTensor.periodicBasis_nonzero_subfamily_eventuallyLinearlyIndependent}
     \leanok
-    \uses{def:periodic_tensor}
+    \uses{def:spectral_periodic_tensor,def:periodic_tensor}
     Let $\{A_j\}_{j\in J}$ be a finite family of pairwise non-repeated
-    periodic tensors, of periods $m_j$. There is an $N_0$ such that for every
+    spectrally periodic tensors, of periods $m_j$ (in particular, of
+    left-canonical periodic tensors). There is an $N_0$ such that for every
     single length $N\ge N_0$ the vectors
     \begin{align}
         \{\ket{V^{(N)}(A_j)} : j\in J,\ m_j\mid N\}
@@ -330,7 +332,10 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:periodic_bond_dimension_pos,thm:periodic_family_li_of_cross_overlap_decay,thm:periodic_overlap_dichotomy}
+    \uses{thm:periodic_bond_dimension_pos,thm:periodic_family_li_of_cross_overlap_decay,thm:periodic_overlap_dichotomy,thm:spectral_periodic_normalization,lem:pure_gauge_het_repeated_blocks}
+    Lemma~\ref{thm:spectral_periodic_normalization} makes every tensor
+    left-canonical by a similarity, which changes neither the vectors nor the
+    non-repetition, so assume that the $A_j$ are left-canonical.
     There are finitely many subfamilies. For each subfamily $S\subseteq J$
     apply Lemma~\ref{thm:periodic_family_li_of_cross_overlap_decay} at the
     least common multiple $p_S$ of the periods occurring in $S$, the
@@ -371,8 +376,8 @@
 
 \begin{remark}[Comparison with the blocking approach]
     \label{rem:periodic_vs_blocking_ft}
-    \uses{thm:periodic_ft,thm:ft_equal_after_blocking_unconditional}
-    The common-blocking theorem (Theorem~\ref{thm:ft_equal_after_blocking_unconditional})
+    \uses{thm:periodic_ft,thm:ft_equal_after_blocking}
+    The common-blocking theorem (Theorem~\ref{thm:ft_equal_after_blocking})
     starts with equality of the positive-length MPV families and gives a common
     blocking length $p$. It yields a unitary gauge between the two assembled
     BNT presentations on the blocked alphabet. At the level of the individual
@@ -388,43 +393,6 @@
     information lost at the level of a common blocking.
 \end{remark}
 
-\begin{lemma}[Peripheral proportional case from positive-length MPV equality]
-    \label{thm:peripheral_periodic_ft_proportional_same}
-    \lean{MPSTensor.peripheralProportionalCase_periodicFT_of_sameMPV₂Pos}
-    \leanok
-    \uses{def:periodic_tensor,def:same_mpv2_pos,thm:periodic_overlap_dichotomy,thm:periodic_self_overlap_tendsto}
-    Let $A$ and $B$ be periodic tensors with the same matrix product vectors
-    at every positive length.
-    Then their bond dimensions agree, and after identifying the bond spaces,
-    $A$ and $B$ are repeated blocks.
-\end{lemma}
-\begin{proof}\leanok
-    By Lemma~\ref{thm:periodic_overlap_dichotomy}, either the overlap
-    $\braket{V^{(N)}(A)}{V^{(N)}(B)}$ tends to $0$ or the bond dimensions agree
-    and $A$ and $B$ are repeated blocks. In the decay case,
-    equality of the MPV families gives, for every $N>0$,
-    \begin{align}
-        \braket{V^{(N)}(A)}{V^{(N)}(B)}
-         & =
-        \braket{V^{(N)}(A)}{V^{(N)}(A)}.
-        \label{eq:pft_decay_mpv_equality}
-    \end{align}
-    Along multiples of the period $m_a$, (\ref{eq:pft_decay_mpv_equality})
-    would imply
-    \begin{align}
-        0
-         & =
-        \lim_{N\to\infty}
-        \braket{V^{(m_aN)}(A)}{V^{(m_aN)}(B)}
-        =
-        \lim_{N\to\infty}
-        \braket{V^{(m_aN)}(A)}{V^{(m_aN)}(A)}
-        =m_a,
-        \notag
-    \end{align}
-    contradicting $m_a>0$.
-\end{proof}
-
 \begin{lemma}[A pure similarity is a repeated-block relation]
     \label{lem:pure_gauge_het_repeated_blocks}
     \lean{MPTensor.GaugeEquiv.toHetRepeatedBlocks}
@@ -438,10 +406,13 @@
 
 \begin{lemma}[Repeated blocks scale their vectors by a phase power]
     \label{thm:repeated_blocks_phase_power_mpv}
-    \lean{MPSTensor.HetRepeatedBlocks.exists_unit_phase_power_mpv}
+    \lean{MPSTensor.hetRepeatedBlocks_iff_exists_scalarGaugeEquiv,
+        MPSTensor.ScalarGaugeEquiv.mpv_eq}
     \leanok
-    Let $A$ and $B$ be repeated blocks.  Then there is a scalar $\zeta$ with
-    $|\zeta|=1$ such that, for every length $N$,
+    \uses{def:scalar_gauge_equiv}
+    Two blocks $A$ and $B$ are repeated if and only if they are similar
+    carrying a scalar $\zeta$ with $|\zeta|=1$. In this case, for every length
+    $N$,
     \begin{align}
         \ket{V^{(N)}(A)}=\zeta^{N}\ket{V^{(N)}(B)}.
         \notag
@@ -454,36 +425,11 @@
 \begin{proof}
     \uses{thm:gauge_phase_mpv_scaling}
     \leanok
-    Write $A^i=\zeta YB^iY^{-1}$ with $|\zeta|=1$.  A closed chain of length
+    Repeated blocks satisfy $A^i=\zeta YB^iY^{-1}$ with $|\zeta|=1$, and this
+    relation is the similarity carrying $\zeta$.  A closed chain of length
     $N$ is the trace of a product of $N$ such factors.  The neighbouring
     similarities cancel and the trace is invariant under the outer
     conjugation, while each site contributes one factor $\zeta$.
-\end{proof}
-
-\begin{lemma}[Absorbing the phase of a repeated-block relation]
-    \label{thm:repeated_blocks_phase_absorption}
-    \lean{MPSTensor.HetRepeatedBlocks.exists_phase_rescaling_sameMPV₂Pos}
-    \leanok
-    Let $A$ and $B$ be repeated blocks.  Then there is a scalar $\xi$ with
-    $|\xi|=1$ such that $\xi A$ and $B$ generate the same vector at every
-    positive length,
-    \begin{align}
-        \ket{V^{(N)}(\xi A)}=\ket{V^{(N)}(B)}.
-        \notag
-    \end{align}
-    The phase belongs to the matched pair $A,B$; distinct matched pairs of two
-    bases of periodic tensors may require distinct phases, so no single phase
-    is asserted for the direct-sum tensors
-    (\cite[lines~286--305, 625--627]{DeLasCuevas2017Irreducible}).
-\end{lemma}
-\begin{proof}
-    \uses{thm:repeated_blocks_phase_power_mpv,thm:gauge_phase_mpv_scaling}
-    \leanok
-    Take $\xi$ to be the reciprocal of the phase from
-    Lemma~\ref{thm:repeated_blocks_phase_power_mpv}, which
-    is nonzero because it has modulus one.  Rescaling every matrix of a block
-    by $\xi$ multiplies its length-$N$ vector by $\xi^{N}$, and the two powers
-    cancel.
 \end{proof}
 
 \begin{lemma}[Unit-norm scaling preserves the transfer map]
@@ -563,32 +509,12 @@
     identifies their periods.
 \end{proof}
 
-\begin{lemma}[Pure similarities preserve periodic overlap hypotheses]
-    \label{lem:periodic_overlap_hypothesis_gauge_transport}
-    \lean{MPSTensor.PeriodicOverlapHypothesis.of_gaugeEquiv}
-    \leanok
-    Let $\{A_j\}_{j\in J}$ and $\{B_k\}_{k\in K}$ be finite tensor
-    families, and suppose that $A_j'$ is purely similar to $A_j$ and $B_k'$ is
-    purely similar to $B_k$ for every $j,k$.  Assume that every tensor in each
-    primed family has a non-decaying mixed-overlap partner in the other primed
-    family, and that every non-decaying primed pair is a repeated pair.  Then
-    the same three assertions hold for the two original families.
-\end{lemma}
-\begin{proof}
-    \uses{lem:pure_gauge_het_repeated_blocks,thm:gauge_invariance}
-    \leanok
-    Cyclicity of the trace makes every closed-chain coefficient, and hence
-    every mixed overlap, invariant under the two similarities.  Thus decay and
-    non-decay are unchanged.  For a non-decaying pair, compose its primed
-    repeated-block relation with the two pure similarities.
-\end{proof}
-
-\begin{lemma}[Non-decaying mixed overlaps for normalized bases of periodic
-        tensors]
+\begin{lemma}[Repeated partners of the blocks of proportional tensors]
     \label{thm:periodic_multiplicity_nondecaying_overlap}
-    \lean{MPSTensor.PeriodicOverlapHypothesis.ofSectorDecompositions}
+    \lean{MPSTensor.SectorDecomposition.%
+        exists_hetRepeatedBlocks_of_eventuallyProportional}
     \leanok
-    \uses{def:nonzero_proportional_mpv}
+    \uses{def:nonzero_proportional_mpv,def:spectral_periodic_tensor,def:sector_weight_data}
     Let
     \begin{align}
         A^i & =\bigoplus_{j\in J}(R_j\otimes A_j^i),
@@ -598,165 +524,57 @@
     \end{align}
     where $R_j=\operatorname{diag}(\mu_{j,1},\ldots,\mu_{j,r_j})$ and
     $S_k=\operatorname{diag}(\nu_{k,1},\ldots,\nu_{k,s_k})$ have nonzero
-    complex diagonal entries.  Suppose that the finite families
-    $\{A_j\}_{j\in J}$ and $\{B_k\}_{k\in K}$ are pairwise non-repeated
-    families of left-canonical periodic tensors.  If, for every positive
-    integer $N$, there is a scalar $c_N\ne0$ such that
+    complex diagonal entries, and where $\{A_j\}_{j\in J}$ and
+    $\{B_k\}_{k\in K}$ are pairwise non-repeated families of spectrally
+    periodic tensors.  Suppose that, for all sufficiently large $N$, there is a
+    scalar $c_N\ne0$ such that
     \begin{align}
         \ket{V^{(N)}(A)}=c_N\ket{V^{(N)}(B)}.
         \notag
     \end{align}
-    Then every $A_j$ has an index $k\in K$ for which
-    \begin{align}
-        \braket{V^{(N)}(A_j)}{V^{(N)}(B_k)}
-        \not\longrightarrow 0,
-        \notag
-    \end{align}
-    and, conversely, every $B_k$ has such a partner in the first family.
-    Whenever the overlap between $A_j$ and $B_k$ does not tend to
-    zero, the two blocks have equal bond dimension and there are an invertible
-    matrix $Y$ and a scalar $\zeta$ with $|\zeta|=1$ such that, for every
-    physical index $i$,
-    \begin{align}
-        A_j^i & =\zeta YB_k^iY^{-1}.
-        \notag
-    \end{align}
-
-    \emph{Normalization.} In \cite[lines~313--332]{DeLasCuevas2017Irreducible},
-    the trace-preserving normalization is obtained via a block-diagonal
-    similarity from irreducible transfer maps of spectral radius one. Here,
-    the basis tensors are taken to be normalized in advance;
-    Lemma~\ref{thm:periodic_spectral_multiplicity_nondecaying_overlap} transfers
-    the result to unnormalized spectrally periodic blocks.
+    Then every $A_j$ is repeated with some $B_k$.  This is the step
+    \cite[lines~630--631]{DeLasCuevas2017Irreducible}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:finite_coefficient_isolation,lem:nonzero_proportional_mpv_basic,thm:gauge_phase_mpv_scaling,thm:mpv_decomposition,thm:periodic_bond_dimension_pos,thm:periodic_family_li_of_cross_overlap_decay,thm:periodic_overlap_dichotomy,lem:sector_decomposition_coeff_not_eventually_zero}
-    Fix $j_0\in J$ and suppose that its overlap with every $B_k$ tends to
-    zero. Let $T\subseteq J$ be the set of all indices with this property.
-    For every $j\notin T$, choose $k(j)$ for which the mixed overlap does not
-    decay. The periodic overlap dichotomy identifies $A_j$ with $B_{k(j)}$
-    up to a gauge transformation and a phase; consequently their length-$N$
-    vectors are scalar multiples of one another.
+    \uses{thm:repeated_blocks_phase_power_mpv,lem:paper_decomp_formula,thm:periodic_basis_nonzero_subfamily_li,lem:sector_decomposition_coeff_not_eventually_zero}
+    Let $T\subseteq J$ be the set of indices $j$ for which $A_j$ is repeated
+    with no $B_k$. For $j\notin T$ choose $k(j)$ for which $A_j$ and
+    $B_{k(j)}$ are repeated; by
+    Lemma~\ref{thm:repeated_blocks_phase_power_mpv} their length-$N$ vectors
+    are scalar multiples of one another.
 
-    Choose a common positive multiple $p$ of all periods. Along the lengths
-    $pN$, define the coproduct-indexed family $w_N\colon T\amalg K\to
-        (\mathbb C^d)^{\otimes pN}$ by
-    $w_N(\operatorname{inl}(j))=\ket{V^{(pN)}(A_j)}$ and
-    $w_N(\operatorname{inr}(k))=\ket{V^{(pN)}(B_k)}$. This family is eventually
-    linearly independent. Indeed, distinct vectors within either summand have
-    decaying overlaps by non-repetition and the overlap dichotomy, while the
-    mixed overlaps vanish by the definition of $T$.
+    The family formed by the $A_j$ with $j\in T$ and all the $B_k$ is pairwise
+    non-repeated. By Lemma~\ref{thm:periodic_basis_nonzero_subfamily_li} its
+    vectors are linearly independent at every large multiple $N$ of all the
+    periods.
 
-    Expand the proportionality relation at length $pN$ using the grouped
-    coefficients
-    \begin{align}
-        \operatorname{tr}(R_j^{pN}) & =\sum_q(\mu_{j,q}^{p})^N, &
-        \operatorname{tr}(S_k^{pN}) & =\sum_r(\nu_{k,r}^{p})^N.
-        \notag
-    \end{align}
-    Replace each term indexed by $j\notin T$ by its scalar multiple of the
-    corresponding $B_{k(j)}$ term, and collect terms with the same value of
-    $k(j)$. Linear independence forces
-    $\operatorname{tr}(R_{j_0}^{pN})=0$ for every sufficiently large $N$.
-    Since each $\mu_{j_0,q}^p$ is nonzero, geometric extrapolation gives the
-    same identity at exponent zero.  This says $r_{j_0}=0$, contradicting the
-    positive size of $R_{j_0}$. Hence $j_0$ has a non-decaying partner.
-    Interchanging $A$ and $B$, inverting the nonzero scalars $c_N$, and using
-    conjugate symmetry of the mixed overlap gives the converse assertion. For
-    any non-decaying pair, the periodic overlap dichotomy excludes its decay
-    alternative and gives the repeated-block relation.
+    Expand the proportionality relation at such a length by
+    Lemma~\ref{lem:paper_decomp_formula}, and replace each term indexed by
+    $j\notin T$ by its scalar multiple of the $B_{k(j)}$ term. Linear
+    independence forces $\operatorname{tr}(R_j^{N})=0$ for every $j\in T$ and
+    every large multiple $N$ of the periods. The entries of $R_j$ are nonzero,
+    so this contradicts
+    Lemma~\ref{lem:sector_decomposition_coeff_not_eventually_zero}. Hence $T$
+    is empty.
 \end{proof}
 
-\begin{lemma}[Non-decaying mixed overlaps for spectrally periodic bases]
-    \label{thm:periodic_spectral_multiplicity_nondecaying_overlap}
-    \lean{MPSTensor.PeriodicOverlapHypothesis.%
-        ofSpectrallyPeriodicSectorDecompositions}
-    \leanok
-    \uses{def:nonzero_proportional_mpv,def:spectral_periodic_tensor}
-    Let
-    \begin{align}
-        A^i & =\bigoplus_{j\in J}(R_j\otimes A_j^i), &
-        B^i & =\bigoplus_{k\in K}(S_k\otimes B_k^i),
-        \notag
-    \end{align}
-    where the diagonal entries of every $R_j$ and $S_k$ are nonzero.  Suppose
-    that the two representative families are pairwise non-repeated.  Assign
-    positive integers $m_j$ and $n_k$ to their representatives, and suppose
-    that every transfer map is irreducible, has spectral radius one, and has
-    peripheral spectrum respectively
-    $\{z\in\C:z^{m_j}=1\}$ or $\{z\in\C:z^{n_k}=1\}$.  If, for every positive
-    $N$, there is a scalar $c_N\ne0$ such that
-    \begin{align}
-        \ket{V^{(N)}(A)} & =c_N\ket{V^{(N)}(B)},
-        \notag
-    \end{align}
-    then every representative in either family has a representative in the
-    other family whose mixed overlap does not tend to zero.  Every such pair
-    has equal bond dimension and differs by an invertible similarity and a
-    unit-modulus scalar.
-\end{lemma}
-\begin{proof}
-    \uses{lem:periodic_overlap_hypothesis_gauge_transport,lem:pure_gauge_het_repeated_blocks,thm:gauge_invariance,thm:periodic_multiplicity_nondecaying_overlap,thm:spectral_periodic_sector_normalization}
-    \leanok
-    Normalize all representatives by their pure Perron gauges and combine
-    the gauges block diagonally.  The multiplicity matrices and their grouped
-    coefficients remain unchanged.  Pure similarity preserves the total
-    positive-length proportionality and pairwise non-repetition, so
-    Lemma~\ref{thm:periodic_multiplicity_nondecaying_overlap} applies to the
-    normalized families.  Finally apply
-    Lemma~\ref{lem:periodic_overlap_hypothesis_gauge_transport}.
-\end{proof}
-
-\begin{lemma}[Scalar-weight specialization of the mixed-overlap theorem]
-    \label{thm:periodic_scalar_weight_nondecaying_overlap}
-    \lean{MPSTensor.PeriodicOverlapHypothesis.ofIsIrreducibleForm}
-    \leanok
-    \uses{def:irreducible_form,def:nonzero_proportional_mpv}
-    Let $A$ and $B$ each have the same length-$N$ matrix-product vector, for
-    every $N\geq0$, as a scalar-weight direct sum formed from a finite,
-    pairwise non-repeated family of left-canonical periodic tensors
-    $\{A_j\}_{j\in J}$ and $\{B_k\}_{k\in K}$, with a positive real scalar
-    weight attached to each block. Suppose that, for every positive integer
-    $N$, there is a scalar $c_N\ne0$ such that
-    \begin{align}
-        \ket{V^{(N)}(A)}=c_N\ket{V^{(N)}(B)}.
-        \notag
-    \end{align}
-    Then every block in either family has a block in the other family whose
-    mixed overlap does not tend to zero.  Every such non-decaying pair has
-    equal bond dimension and differs by an invertible similarity and a
-    unit-modulus scalar.
-
-    This specializes Lemma~\ref{thm:periodic_multiplicity_nondecaying_overlap}
-    to block-diagonal tensors with a single scalar weight per block.
-\end{lemma}
-\begin{proof}\leanok
-    Repeat the argument of
-    Lemma~\ref{thm:periodic_multiplicity_nondecaying_overlap} with the
-    singleton coefficients $\mu_j^N$ and $\nu_k^N$.  Their nonvanishing at
-    every length replaces the geometric-extrapolation step.  Equality with the
-    two scalar-weight direct sums carries the positive-length
-    proportionality relation over to the corresponding block-diagonal tensors.
-\end{proof}
-
-\begin{lemma}[Finite matching from the periodic overlap dichotomy]
+\begin{lemma}[Matching of non-repeated families]
     \label{thm:periodic_conditional_block_matching}
-    \lean{MPSTensor.fundamentalTheorem_periodic_proportional}
+    \lean{MPSTensor.exists_equiv_of_forall_exists_hetRepeatedBlocks}
     \leanok
-    Let $\{A_j\}_{j\in J}$ and $\{B_k\}_{k\in K}$ be finite pairwise
-    non-repeated families. Suppose every tensor in either family has a tensor
-    in the other family whose mixed overlap does not tend to zero, and every
-    such non-decaying pair is repeated. Then, as in the finite matching step of
+    Let $\{A_j\}_{j\in J}$ and $\{B_k\}_{k\in K}$ be pairwise non-repeated
+    families. Suppose that every tensor of either family is repeated with a
+    tensor of the other. Then, as in the matching step of
     \cite[Theorem~3.4]{DeLasCuevas2017Irreducible}, there is a bijection
     $\pi\colon J\to K$ such that $A_j$ and $B_{\pi(j)}$ are repeated for every
     $j\in J$.
 \end{lemma}
 \begin{proof}\leanok
-    Choose a non-decaying partner $f(j)\in K$ for every $j\in J$. If
-    $f(j_1)=f(j_2)$, the two repeated-block relations compose to show that
-    $A_{j_1}$ and $A_{j_2}$ are repeated, so pairwise non-repetition makes $f$
-    injective. The symmetric construction gives an injection $K\to J$.
-    Therefore $|J|=|K|$, and the first injection is the required bijection.
+    Choose for every $j\in J$ an index $f(j)\in K$ for which $A_j$ and
+    $B_{f(j)}$ are repeated, and for every $k\in K$ an index $g(k)\in J$ for
+    which $B_k$ and $A_{g(k)}$ are repeated. The relation is symmetric and
+    transitive, so $A_j$ and $A_{g(f(j))}$ are repeated, and non-repetition
+    gives $g(f(j))=j$. In the same way $f(g(k))=k$.
 \end{proof}
 
 \begin{theorem}[Proportional Fundamental Theorem for irreducible-form MPS]
@@ -776,7 +594,7 @@
     tensors, each block being required only to have an irreducible transfer map
     of spectral radius one, which is the source's irreducible form at
     \cite[lines~248--261]{DeLasCuevas2017Irreducible}.
-    Suppose that, for every positive $N$, the vectors
+    Suppose that, for all sufficiently large $N$, the vectors
     $\ket{V^{(N)}(A)}$ and $\ket{V^{(N)}(B)}$ are proportional by a nonzero
     scalar. Then the blocks carry periods $m_j$ and $n_k$ for which they are
     spectrally periodic, and there is a bijection $\pi\colon J\to K$ such that,
@@ -815,11 +633,11 @@
     Theorem~\ref{thm:periodic_ft_proportional} hold for these specified periods.
 \end{corollary}
 \begin{proof}
-    \uses{thm:repeated_blocks_period_eq,thm:periodic_conditional_block_matching,thm:periodic_spectral_multiplicity_nondecaying_overlap}
+    \uses{thm:repeated_blocks_period_eq,thm:periodic_conditional_block_matching,thm:periodic_multiplicity_nondecaying_overlap}
     \leanok
-    Lemma~\ref{thm:periodic_spectral_multiplicity_nondecaying_overlap}
-    gives non-decaying partners in both directions and classifies every
-    such pair as repeated. Applying
+    Lemma~\ref{thm:periodic_multiplicity_nondecaying_overlap}, applied in both
+    directions, makes every block of either family repeated with a block of
+    the other.
     Lemma~\ref{thm:periodic_conditional_block_matching} gives a bijection
     $\pi\colon J\to K$ of repeated pairs. Finally,
     Lemma~\ref{thm:repeated_blocks_period_eq} gives $m_j=n_{\pi(j)}$ for every
@@ -844,16 +662,17 @@
 
 \begin{proof}
     \leanok
-    \uses{thm:periodic_ft_proportional_supplied_periods,thm:transfer_channel}
-    Regard each tensor as a one-block decomposition with one copy of
-    weight one. Corollary~\ref{thm:periodic_ft_proportional_supplied_periods}
-    matches the two blocks. A left-canonical tensor defines a
+    \uses{thm:periodic_basis_nonzero_subfamily_li,thm:transfer_channel}
+    If $A$ and $B$ were not repeated, then by
+    Lemma~\ref{thm:periodic_basis_nonzero_subfamily_li} their vectors would be
+    linearly independent at every large common multiple of the two periods,
+    where they are proportional by a nonzero scalar. A left-canonical tensor defines a
     trace-preserving completely positive map, whose spectral radius is one.
 \end{proof}
 
 \begin{lemma}[Unitary matching of periodic phase classes]
     \label{thm:periodic_phase_class_unitary_match}
-    \lean{MPSTensor.exists_unitary_conj_of_isPeriodic_of_hetRepeatedBlocks,
+    \lean{MPSTensor.HetRepeatedBlocks.exists_unitaryScalarGaugeEquiv,
         MPSTensor.MPVPhaseClassData.not_hetRepeatedBlocks,
         MPSTensor.MPVPhaseClassData.periodic_unitary_match}
     \leanok
@@ -890,8 +709,7 @@
 
 \begin{lemma}[Global similarity between matched block sums]
     \label{thm:periodic_matched_blocks_global_similarity}
-    \lean{MPSTensor.toTensorFromBlocks_conj_of_matched_blocks,
-        MPSTensor.toTensorFromBlocks_conj_of_matched_blocks_smul}
+    \lean{MPSTensor.exists_conj_toTensorFromBlocks_of_matched}
     \leanok
     \uses{def:block_diagonal_tensor}
     Let $e$ be a bijection between the blocks of $\bigoplus_k\mu_kA_k$ and of
@@ -912,7 +730,6 @@
 
 \begin{proof}
     \leanok
-    \uses{lem:tensor_from_blocks_globalGauge_conj,thm:heterogeneous_block_sum_reindex}
     Let $\Pi$ be the permutation matrix carrying the summand $t=e(k)$ of
     $\bigoplus_t$ to the summand $k$ of $\bigoplus_k$, and set
     $Y=\Pi\bigl(\bigoplus_tX_t\bigr)$ and

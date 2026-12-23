@@ -20,8 +20,8 @@ The preparation of the fixed point of a tensor that is not normal in arXiv:2307.
 `|χ_M⟩ = ∑ᵢ αᵢ |i⟩^{⊗M}`, one copy of the label `i` for each of the `M` blocks, "which can be done
 in constant depth with measurements (following, e.g., Ref~\cite{Piroli2021})". This file
 prepares it on the physical chain itself, cut into blocks as in
-`TNLean.MPS.Preparation.DepthUpperBound`: the label of block `k` is a configuration of the last
-`r₁` sites of the block (the *register* `R_k`), every other site is in `|0⟩`, and the label
+`TNLean.MPS.Preparation.Circuit.BlockStatePreparation`: the label of block `k` is a configuration of
+the last `r₁` sites of the block (the *register* `R_k`), every other site is in `|0⟩`, and the label
 amplitude `α` on `(ℂ^d)^{⊗ r₁}` is arbitrary (`MPSPreparation.windowGHZState`).
 
 The protocol is Example 1 of arXiv:2103.13367, for registers of `r₁` sites. The first `r₁` sites
@@ -44,7 +44,7 @@ Every outcome of nonzero probability gives exactly the GHZ-type state: the outco
 around the ring is not zero have probability zero.
 
 This module retains the single-round preparation in depth `O(L)`. The sparse-register
-construction in `TNLean.MPS.Preparation.SparseWindowGHZ` implements the distant block shifts
+construction in `TNLean.MPS.Preparation.Circuit.SparseWindowGHZ` implements the distant block shifts
 with additional measurement rounds and proves constant depth on the same physical chain,
 without a bound on block lengths and with every scratch site restored.
 
@@ -659,7 +659,7 @@ arXiv:2307.01696, paragraph "Long-range MPS using measurements": "First create `
 which can be done in constant depth with measurements (following, e.g., Ref~\cite{Piroli2021})";
 arXiv:2103.13367, Example 1, for registers of `r₁` sites. The depth is `O(L)` rather than
 constant because the register of a block and the ancilla at its start are `ℓ_k - r₁` sites apart
-on the chain. `TNLean.MPS.Preparation.SparseWindowGHZ` gives constant depth using additional
+on the chain. `TNLean.MPS.Preparation.Circuit.SparseWindowGHZ` gives constant depth using additional
 measurement rounds. -/
 theorem exists_isOneRoundConversion_windowGHZState (hr₁ : 2 ≤ r₁) :
     ∃ C : ℕ, ∀ {M : ℕ} [NeZero M] (ℓ : Fin M → ℕ) {N : ℕ} [NeZero N] (hN : ∑ k, ℓ k = N)

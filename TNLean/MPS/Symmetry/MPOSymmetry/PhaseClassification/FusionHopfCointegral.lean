@@ -28,10 +28,6 @@ Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §§3 & 5; Larson
 `docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open Filter Topology ManyBody MPOTensor MPSTensor MPTensor
@@ -749,9 +745,9 @@ theorem singleBlockLSymbolGaugeEquiv_endpoints_of_isFusionRing
     (hSub : RealizedSingleBlockLSymbols O WF m ⊆ SingleBlockCoupledPentagonLocus F) :
     SingleBlockLSymbolGaugeEquiv
       (singleBlockActionLMatrix WF VA₀ WA₀) (singleBlockActionLMatrix WF VA₁ WA₁) :=
-  Q.singleBlockLSymbolGaugeEquiv_endpoints_of_locallyRigid hχ VF WF hF hA₀ hA₁ hEnd₀ hEnd₁
-    hAct₀ hAct₁ hSub
-    (locallyRigidSingleBlockLSymbols_coupledPentagonLocus_of_isFusionRing m hN F)
+  Q.singleBlockLSymbolGaugeEquiv_endpoints_of_hasHaarCointegral hχ VF WF hF hA₀ hA₁ hEnd₀ hEnd₁
+    hAct₀ hAct₁ hSub (hasHaarCointegral_of_isFusionRing hN
+      (hSub ⟨D₀, NeZero.pos D₀, A₀, VA₀, WA₀, hA₀, hAct₀, rfl⟩))
 
 /-- **Unconditional embedded varying-bond phase invariance on any fusion ring (fixed `F`).** -/
 theorem actionLMatrixGaugeEquiv_embedded_endpoints_of_isFusionRing
@@ -788,53 +784,13 @@ theorem actionLMatrixGaugeEquiv_embedded_endpoints_of_isFusionRing
     {F : FusionFSymbols Nf} (hFmove : SatisfiesFusionSynthesisFMove WF F) :
     ActionLMatrixGaugeEquiv (D₀ := fun _ : Fin 1 ↦ D₀) (D₁ := fun _ : Fin 1 ↦ D₁)
       (M := fun a _ _ ↦ m a) WF₀ (fun a _ _ ↦ VA₀ a) (fun a _ _ ↦ WA₀ a)
-      WF₁ (fun a _ _ ↦ VA₁ a) (fun a _ _ ↦ WA₁ a) :=
-  Q.actionLMatrixGaugeEquiv_embedded_endpoints_of_locallyRigid hχ VF WF hF emb₀ emb₁ hA₀
-    hA₁ hEnd₀ hEnd₁ hAct₀ hAct₁
-    (realizedSingleBlockLSymbols_subset_coupledPentagon VF WF hF hFmove)
-    (locallyRigidSingleBlockLSymbols_coupledPentagonLocus_of_isFusionRing m hN F)
-
-/-- **Unconditional embedded varying-bond phase invariance on any fusion ring for normal pairwise
-gauge-phase-inequivalent ambient MPOs** (automatic `F`-symbols, no Haar/unitarizability
-hypothesis). -/
-theorem actionLMatrixGaugeEquiv_embedded_endpoints_of_isNormal_isFusionRing
-    {r d₀ d₁ D₀ D₁ d : ℕ} [NeZero D₀] [NeZero D₁] {χ₀ χ₁ χ : Fin r → ℕ}
-    (hχ : ∀ a, 0 < χ a) {Nf : Fin r → Fin r → Fin r → ℕ} {m : Fin r → ℕ}
-    {e : Fin r} {dual : Fin r → Fin r} (hN : MPOTensor.IsFusionRing Nf e dual)
-    {A₀ : MPSTensor d₀ D₀} {A₁ : MPSTensor d₁ D₁}
-    {O₀ : ∀ a : Fin r, MPOTensor d₀ (χ₀ a)}
-    {O₁ : ∀ a : Fin r, MPOTensor d₁ (χ₁ a)}
-    {WF₀ : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ₀ a * χ₀ b)) (Fin (χ₀ c)) ℂ}
-    {WF₁ : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ₁ a * χ₁ b)) (Fin (χ₁ c)) ℂ}
-    {O : ∀ a : Fin r, MPOTensor d (χ a)}
-    (VF : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ c)) (Fin (χ a * χ b)) ℂ)
-    (WF : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ a * χ b)) (Fin (χ c)) ℂ)
-    (hF : ∀ a b, IsBiorthogonalDecomposition (mulTensor (O a) (O b))
-      (fun q : (c : Fin r) × Fin (Nf a b c) ↦ O q.1)
-      (fun q ↦ VF a b q.1 q.2) (fun q ↦ WF a b q.1 q.2))
-    {E₀ : Matrix (Fin d) (Fin d₀) ℂ} {E₁ : Matrix (Fin d) (Fin d₁) ℂ}
-    (emb₀ : MultiBlockFusionEndpointEmbedding (fun _ : Fin 1 ↦ A₀) O₀ WF₀ O WF E₀)
-    (emb₁ : MultiBlockFusionEndpointEmbedding (fun _ : Fin 1 ↦ A₁) O₁ WF₁ O WF E₁)
-    {h₀ h₁ : MPOTensor.ChainOperator d 2} {P : MPOSymmetricGappedPath O h₀ h₁}
-    (Q : FusionPointwiseNormalMPSGroundPath P)
-    (hA₀ : Kraus.IsNormal A₀) (hA₁ : Kraus.IsNormal A₁)
-    (hEnd₀ : IsUniqueGroundLine h₀ (rotatePhysical E₀ A₀))
-    (hEnd₁ : IsUniqueGroundLine h₁ (rotatePhysical E₁ A₁))
-    {VA₀ : ∀ a, Fin (m a) → Matrix (Fin D₀) (Fin (χ₀ a * D₀)) ℂ}
-    {WA₀ : ∀ a, Fin (m a) → Matrix (Fin (χ₀ a * D₀)) (Fin D₀) ℂ}
-    {VA₁ : ∀ a, Fin (m a) → Matrix (Fin D₁) (Fin (χ₁ a * D₁)) ℂ}
-    {WA₁ : ∀ a, Fin (m a) → Matrix (Fin (χ₁ a * D₁)) (Fin D₁) ℂ}
-    (hAct₀ : ∀ a,
-      IsBiorthogonalDecomposition (actTensor (O₀ a) A₀) (fun _ ↦ A₀) (VA₀ a) (WA₀ a))
-    (hAct₁ : ∀ a,
-      IsBiorthogonalDecomposition (actTensor (O₁ a) A₁) (fun _ ↦ A₁) (VA₁ a) (WA₁ a))
-    (hO : ∀ a, Kraus.IsNormal (O a)) (hneO : MPSTensor.BlocksNotGaugePhaseEquiv O) :
-    ActionLMatrixGaugeEquiv (D₀ := fun _ : Fin 1 ↦ D₀) (D₁ := fun _ : Fin 1 ↦ D₁)
-      (M := fun a _ _ ↦ m a) WF₀ (fun a _ _ ↦ VA₀ a) (fun a _ _ ↦ WA₀ a)
-      WF₁ (fun a _ _ ↦ VA₁ a) (fun a _ _ ↦ WA₁ a) :=
-  Q.actionLMatrixGaugeEquiv_embedded_endpoints_of_isFusionRing hχ hN VF WF hF emb₀ emb₁ hA₀
-    hA₁ hEnd₀ hEnd₁ hAct₀ hAct₁
-    (satisfiesFusionSynthesisFMove_of_isNormal_separated hO hχ hneO VF WF hF)
+      WF₁ (fun a _ _ ↦ VA₁ a) (fun a _ _ ↦ WA₁ a) := by
+  obtain ⟨VA₀', WA₀', hAct₀', hL₀'⟩ := emb₀.exists_exact_singleBlock_action_lMatrix_eq hAct₀
+  have hL₀ := realizedSingleBlockLSymbols_subset_coupledPentagon VF WF hF hFmove
+    ⟨D₀, NeZero.pos D₀, rotatePhysical E₀ A₀, VA₀', WA₀',
+      isNormal_rotatePhysical_isometry emb₀.isometry hA₀, hAct₀', rfl⟩
+  exact Q.actionLMatrixGaugeEquiv_embedded_endpoints_of_hasHaarCointegral hχ VF WF hF emb₀ emb₁
+    hA₀ hA₁ hEnd₀ hEnd₁ hAct₀ hAct₁ hFmove (hasHaarCointegral_of_isFusionRing hN (hL₀' ▸ hL₀))
 
 end FusionPointwiseNormalMPSGroundPath
 
@@ -862,18 +818,64 @@ theorem IsSameFusionMPOPointwiseExactMPSPhaseWithF.actionLMatrixGaugeEquiv_of_is
     ActionLMatrixGaugeEquiv (D₀ := fun _ : Fin 1 ↦ D₀) (D₁ := fun _ : Fin 1 ↦ D₁)
       (M := fun a _ _ ↦ m a) WF₀ (fun a _ _ ↦ VA₀ a) (fun a _ _ ↦ WA₀ a)
       WF₁ (fun a _ _ ↦ VA₁ a) (fun a _ _ ↦ WA₁ a) := by
-  rcases hPhase with
-    ⟨d, χ, hχ, O, VF, WF, hF, hFmove, E₀, E₁, ⟨emb₀⟩, ⟨emb₁⟩, P, ⟨Q⟩⟩
-  obtain ⟨VA₀', WA₀', hAct₀', hL₀'⟩ := emb₀.exists_exact_singleBlock_action_lMatrix_eq hAct₀
-  have hmem₀ :
-      singleBlockActionLMatrix WF₀ VA₀ WA₀ ∈ SingleBlockCoupledPentagonLocus F := by
-    rw [← hL₀']
-    exact realizedSingleBlockLSymbols_subset_coupledPentagon VF WF hF hFmove
-      ⟨D₀, NeZero.pos D₀, rotatePhysical E₀ A₀, VA₀', WA₀',
-        (isInjective_kraus_isometry A₀ E₀ emb₀.isometry hInj₀).isNormal, hAct₀', rfl⟩
-  exact IsSameFusionMPOPointwiseExactMPSPhaseWithF.actionLMatrixGaugeEquiv_of_hasHaarCointegral
-    hInj₀ hInj₁ hAct₀ hAct₁ (hasHaarCointegral_of_isFusionRing hN hmem₀)
-    ⟨d, χ, hχ, O, VF, WF, hF, hFmove, E₀, E₁, ⟨emb₀⟩, ⟨emb₁⟩, P, ⟨Q⟩⟩
+  rcases hPhase with ⟨d, χ, hχ, O, VF, WF, hF, hFmove, E₀, E₁, ⟨emb₀⟩, ⟨emb₁⟩, P, ⟨Q⟩⟩
+  exact Q.actionLMatrixGaugeEquiv_embedded_endpoints_of_isFusionRing hχ hN VF WF hF emb₀ emb₁
+    hInj₀.isNormal hInj₁.isNormal
+    (isUniqueGroundLine_parent_of_isInjective (isInjective_kraus_isometry _ _ emb₀.isometry hInj₀))
+    (isUniqueGroundLine_parent_of_isInjective (isInjective_kraus_isometry _ _ emb₁.isometry hInj₁))
+    hAct₀ hAct₁ hFmove
+
+/-- **Fixed-`F` phase classification for scalar-Gram endpoints of action multiplicity one on any
+fusion ring** (including the twisted group categories `Vec_G^ω`): two one-site injective
+scalar-Gram endpoints with periodic-adjoint normal MPOs lie in the same pointwise exact-MPS phase
+if and only if their action `L`-matrices are gauge-equivalent.
+Source: GLM23, `arXiv:2203.12563v3`, §5 (`defphase`, lines 593–605 and 1240–1692). -/
+theorem isSameFusionMPOPointwiseExactMPSPhaseWithF_iff_scalarGram_of_isFusionRing
+    {r d₀ d₁ D₀ D₁ : ℕ} [NeZero D₀] [NeZero D₁] {χ₀ χ₁ : Fin r → ℕ}
+    {Nf : Fin r → Fin r → Fin r → ℕ} {F : FusionFSymbols Nf} {m : Fin r → ℕ}
+    {e : Fin r} {dual : Fin r → Fin r} (hN : MPOTensor.IsFusionRing Nf e dual)
+    (A₀ : MPSTensor d₀ D₀) (A₁ : MPSTensor d₁ D₁)
+    (O₀ : ∀ a : Fin r, MPOTensor d₀ (χ₀ a))
+    (O₁ : ∀ a : Fin r, MPOTensor d₁ (χ₁ a))
+    (VF₀ : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ₀ c)) (Fin (χ₀ a * χ₀ b)) ℂ)
+    (WF₀ : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ₀ a * χ₀ b)) (Fin (χ₀ c)) ℂ)
+    (VA₀ : ∀ a, Fin (m a) → Matrix (Fin D₀) (Fin (χ₀ a * D₀)) ℂ)
+    (WA₀ : ∀ a, Fin (m a) → Matrix (Fin (χ₀ a * D₀)) (Fin D₀) ℂ)
+    (VF₁ : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ₁ c)) (Fin (χ₁ a * χ₁ b)) ℂ)
+    (WF₁ : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ₁ a * χ₁ b)) (Fin (χ₁ c)) ℂ)
+    (VA₁ : ∀ a, Fin (m a) → Matrix (Fin D₁) (Fin (χ₁ a * D₁)) ℂ)
+    (WA₁ : ∀ a, Fin (m a) → Matrix (Fin (χ₁ a * D₁)) (Fin D₁) ℂ)
+    (hInj₀ : Kraus.IsInjective A₀) (hInj₁ : Kraus.IsInjective A₁)
+    (hF₀ : ∀ a b, IsBiorthogonalDecomposition (mulTensor (O₀ a) (O₀ b))
+      (fun q : (c : Fin r) × Fin (Nf a b c) ↦ O₀ q.1)
+      (fun q ↦ VF₀ a b q.1 q.2) (fun q ↦ WF₀ a b q.1 q.2))
+    (hA₀ : ∀ a,
+      IsBiorthogonalDecomposition (actTensor (O₀ a) A₀) (fun _ : Fin (m a) ↦ A₀)
+        (VA₀ a) (WA₀ a))
+    (hF₁ : ∀ a b, IsBiorthogonalDecomposition (mulTensor (O₁ a) (O₁ b))
+      (fun q : (c : Fin r) × Fin (Nf a b c) ↦ O₁ q.1)
+      (fun q ↦ VF₁ a b q.1 q.2) (fun q ↦ WF₁ a b q.1 q.2))
+    (hA₁ : ∀ a,
+      IsBiorthogonalDecomposition (actTensor (O₁ a) A₁) (fun _ : Fin (m a) ↦ A₁)
+        (VA₁ a) (WA₁ a))
+    (hFmove₀ : SatisfiesFusionSynthesisFMove WF₀ F)
+    (hFmove₁ : SatisfiesFusionSynthesisFMove WF₁ F)
+    {lam₀ lam₁ : ℂ} (hlam₀ : lam₀ ≠ 0) (hlam₁ : lam₁ ≠ 0)
+    (hGram₀ : (physicalMatrix A₀)ᴴ * physicalMatrix A₀ = lam₀ • 1)
+    (hGram₁ : (physicalMatrix A₁)ᴴ * physicalMatrix A₁ = lam₁ • 1)
+    (hm : ∀ a, m a = 1)
+    (hAdj₀ : IsPeriodicAdjointFamily O₀ dual) (hAdj₁ : IsPeriodicAdjointFamily O₁ dual)
+    (hNorm₀ : ∀ a, Kraus.IsNormal (O₀ a)) (hNorm₁ : ∀ a, Kraus.IsNormal (O₁ a))
+    (hDim₀ : ∀ a, 0 < χ₀ a) (hDim₁ : ∀ a, 0 < χ₁ a) :
+    IsSameFusionMPOPointwiseExactMPSPhaseWithF F A₀ A₁ O₀ O₁ WF₀ WF₁ ↔
+      ActionLMatrixGaugeEquiv (D₀ := fun _ : Fin 1 ↦ D₀) (D₁ := fun _ : Fin 1 ↦ D₁)
+        (M := fun a _ _ ↦ m a) WF₀ (fun a _ _ ↦ VA₀ a) (fun a _ _ ↦ WA₀ a)
+        WF₁ (fun a _ _ ↦ VA₁ a) (fun a _ _ ↦ WA₁ a) :=
+  ⟨fun h ↦ h.actionLMatrixGaugeEquiv_of_isFusionRing hN hInj₀ hInj₁ hA₀ hA₁,
+   fun hL ↦ isSameFusionMPOPointwiseExactMPSPhaseWithF_of_scalarGram A₀ A₁ O₀ O₁
+     VF₀ WF₀ VA₀ WA₀ VF₁ WF₁ VA₁ WA₁ hInj₀ hInj₁ hF₀ hA₀ hF₁ hA₁
+     hFmove₀ hFmove₁ hlam₀ hlam₁ hGram₀ hGram₁ hm hN.dual_dual hAdj₀ hAdj₁
+     hNorm₀ hNorm₁ hDim₀ hDim₁ hL⟩
 
 /-- **Non-unitarizable `ℤ₂` witness:** on the `ℤ₂` fusion ring with `m = 1`, there exist
 `F`-symbols and a coupled-pentagon solution `L ∈ SingleBlockCoupledPentagonLocus F` which is NOT

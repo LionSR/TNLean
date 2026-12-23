@@ -136,7 +136,7 @@ theorem ker_sevenSectorHamiltonian_seven {ζ q : ℂ}
 
 /-- Every permitted volume has an actual nonzero spanning ground vector for
 this one fixed interaction. This proves frustration-free nonvanishing as well
-as the one-dimensional kernel, rather than assuming ground-state suppliers.
+as the one-dimensional kernel, rather than assuming ground states.
 Source context: SPWC10's fixed-interaction condition, Theorem 5, lines 850--857;
 the volume domain here is explicitly \(M\ge7\). -/
 theorem exists_nonzero_ground_line_sevenSectorHamiltonian {ζ q : ℂ}

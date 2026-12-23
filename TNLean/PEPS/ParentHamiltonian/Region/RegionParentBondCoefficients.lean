@@ -86,7 +86,7 @@ theorem exists_regionParent_bondCoefficients (A : Tensor Γ d)
       (localSiteMap graphEdgeTail graphEdgeHead (graphBondAlphabet A) (graphDependentTensor A) v))
     {ι : Type*} (i₀ : ι) (R : ι → Finset V)
     (hvertex : ∀ v, ∃ i, v ∈ R i)
-    (hedge : ∀ e : Edge Γ, ∃ i, e.1.1 ∈ R i ∧ e.1.2 ∈ R i)
+    (hedge : ∀ e : Edge Γ, ∃ i, e.val.1 ∈ R i ∧ e.val.2 ∈ R i)
     {ψ : (V → Fin d) → ℂ} (hψ : ψ ∈ regionParentGroundSpace A R) :
     ∃ ξ : ((v : V) → LocalConfig graphEdgeTail graphEdgeHead (graphBondAlphabet A) v) → ℂ,
       (∀ i, ξ ∈ cutSpace graphEdgeTail graphEdgeHead (graphBondAlphabet A)
@@ -100,8 +100,8 @@ theorem exists_regionParent_bondCoefficients (A : Tensor Γ d)
           representationBondProduct graphEdgeTail graphEdgeHead (graphBondAlphabet A) U p ∧
       (∀ p : Edge Γ → G,
         bondCoefficientExtraction graphEdgeTail graphEdgeHead (graphBondAlphabet A) U p ξ ≠ 0 →
-        ∀ i, ∃ q : V → G, ∀ e : Edge Γ, e.1.1 ∈ R i → e.1.2 ∈ R i →
-          p e = q e.1.2 * (q e.1.1)⁻¹) := by
+        ∀ i, ∃ q : V → G, ∀ e : Edge Γ, e.val.1 ∈ R i → e.val.2 ∈ R i →
+          p e = q e.val.2 * (q e.val.1)⁻¹) := by
   obtain ⟨F, hF⟩ := exists_regionParent_commonInverse A U hU hA i₀ R hvertex
   obtain ⟨hcuts, hrec⟩ := hF ψ hψ
   let ξ := (Matrix.piKronecker F).mulVecLin ψ

@@ -165,8 +165,8 @@ private theorem finrank_le_mul_add_mul_of_sq_one_codimTwo {m : ℕ}
         · subst hiW
           exact (congrFun (mem_ker.mp A.property.1.2) ⟨j.val, h1⟩).trans
             (congrFun (mem_ker.mp B.property.1.2) ⟨j.val, h1⟩).symm
-        · rw [hStd.zero_left_ne_W (hKS A.property.1.1) hiW,
-              hStd.zero_left_ne_W (hKS B.property.1.1) hiW]
+        · rw [hStd.zero_left_ne_W (hKS A.property.1.1) hiW, hStd.zero_left_ne_W
+            (hKS B.property.1.1) hiW]
       · rw [show j = idxW m from Fin.ext h2]
         by_cases hiE : i = idxE m
         · subst hiE; exact (mem_ker.mp A.property.2).trans (mem_ker.mp B.property.2).symm

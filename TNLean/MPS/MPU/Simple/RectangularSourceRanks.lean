@@ -66,11 +66,12 @@ theorem sourceCutM₂_rectangularSandwich [Fintype α] [DecidableEq α]
 /-- Rectangular multiplication on the virtual legs cannot increase the left
 source rank. No inverse or one-sided inverse is required.
 Source: CPSV17, arXiv:1703.09188, `defnrl`, lines 450--477. -/
-theorem leftRank_rectangularSandwich_le [Fintype α]
+theorem leftRank_rectangularSandwich_le [Finite α]
     (A : Matrix (Fin E) (Fin D) ℂ) (U : MPTensor (α × α) (Fin D))
     (B : Matrix (Fin D) (Fin E) ℂ) :
     ℓ[fun ij => A * U ij * B] ≤ ℓ[U] := by
   classical
+  cases nonempty_fintype α
   rw [leftRank, sourceCutM₂_rectangularSandwich]
   exact (Matrix.rank_mul_le_left _ _).trans (Matrix.rank_mul_le_right _ _)
 
@@ -95,11 +96,12 @@ theorem sourceCutM₁_rectangularSandwich [Fintype α] [DecidableEq α]
 /-- Rectangular multiplication on the virtual legs cannot increase the right
 source rank. No inverse or one-sided inverse is required.
 Source: CPSV17, arXiv:1703.09188, `defnrl`, lines 450--477. -/
-theorem rightRank_rectangularSandwich_le [Fintype α]
+theorem rightRank_rectangularSandwich_le [Finite α]
     (A : Matrix (Fin E) (Fin D) ℂ) (U : MPTensor (α × α) (Fin D))
     (B : Matrix (Fin D) (Fin E) ℂ) :
     r[fun ij => A * U ij * B] ≤ r[U] := by
   classical
+  cases nonempty_fintype α
   rw [rightRank, sourceCutM₁_rectangularSandwich]
   exact (Matrix.rank_mul_le_left _ _).trans (Matrix.rank_mul_le_right _ _)
 
@@ -118,7 +120,7 @@ theorem eq_rectangularSandwich_of_isReduction
 /-- A rectangular reduction cannot increase the right source rank.
 Sources: MGSC18, arXiv:1706.07329v2, Definition following Proposition 20;
 CPSV17, arXiv:1703.09188, `defnrl`, lines 450--477. -/
-theorem rightRank_le_of_isReduction [Fintype α]
+theorem rightRank_le_of_isReduction [Finite α]
     {U : MPTensor (α × α) (Fin D)} {V : MPTensor (α × α) (Fin E)}
     {A : Matrix (Fin E) (Fin D) ℂ} {B : Matrix (Fin D) (Fin E) ℂ}
     (h : MPTensor.IsReduction U V A B) :
@@ -129,7 +131,7 @@ theorem rightRank_le_of_isReduction [Fintype α]
 /-- A rectangular reduction cannot increase the left source rank.
 Sources: MGSC18, arXiv:1706.07329v2, Definition following Proposition 20;
 CPSV17, arXiv:1703.09188, `defnrl`, lines 450--477. -/
-theorem leftRank_le_of_isReduction [Fintype α]
+theorem leftRank_le_of_isReduction [Finite α]
     {U : MPTensor (α × α) (Fin D)} {V : MPTensor (α × α) (Fin E)}
     {A : Matrix (Fin E) (Fin D) ℂ} {B : Matrix (Fin D) (Fin E) ℂ}
     (h : MPTensor.IsReduction U V A B) :
@@ -155,7 +157,7 @@ theorem isReduction_blockOp
 common physical blocking.
 Sources: MGSC18, arXiv:1706.07329v2, Definition following Proposition 20;
 CPSV17, arXiv:1703.09188, `IndexTh` (ii), lines 837--845. -/
-theorem rightRank_blockOp_le_of_isReduction [Fintype α]
+theorem rightRank_blockOp_le_of_isReduction [Finite α]
     {U : MPTensor (α × α) (Fin D)} {V : MPTensor (α × α) (Fin E)}
     {A : Matrix (Fin E) (Fin D) ℂ} {B : Matrix (Fin D) (Fin E) ℂ}
     (h : MPTensor.IsReduction U V A B) (L : ℕ) :
@@ -166,7 +168,7 @@ theorem rightRank_blockOp_le_of_isReduction [Fintype α]
 common physical blocking.
 Sources: MGSC18, arXiv:1706.07329v2, Definition following Proposition 20;
 CPSV17, arXiv:1703.09188, `IndexTh` (ii), lines 837--845. -/
-theorem leftRank_blockOp_le_of_isReduction [Fintype α]
+theorem leftRank_blockOp_le_of_isReduction [Finite α]
     {U : MPTensor (α × α) (Fin D)} {V : MPTensor (α × α) (Fin E)}
     {A : Matrix (Fin E) (Fin D) ℂ} {B : Matrix (Fin D) (Fin E) ℂ}
     (h : MPTensor.IsReduction U V A B) (L : ℕ) :

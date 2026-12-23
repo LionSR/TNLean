@@ -237,7 +237,7 @@ theorem mixedEndpoint_ker_hamiltonian_translationInvariant_eq
 Source: arXiv:2203.12563, Section 5, lines 1690–1692. -/
 theorem mixedEndpoint_hamiltonian_translationInvariant_gap
     (A₀ : MPSTensor (D₀ * D₀) D₀) (A₁ : MPSTensor (D₁ * D₁) D₁)
-    (hN : 2 ≤ N) {δ : ℝ} (_hδ : 0 < δ)
+    (hN : 2 ≤ N) {δ : ℝ}
     (hGap : haveI : NeZero N := ⟨by omega⟩;
       ∀ μ : ℂ, Module.End.HasEigenvalue (Matrix.toEuclideanLin
         (parentRingInteraction (mixedEndpointLeftTensor A₀ D₁) 2 N).hamiltonian) μ →

@@ -79,7 +79,7 @@ open MPOTensor MPSTensor
 def clockAlpha : ℂ := Complex.exp (2 * Real.pi * Complex.I / 9)
 
 theorem clockAlpha_pow_three : clockAlpha ^ 3 = omega := by
-  rw [clockAlpha, ← Complex.exp_nat_mul]
+  rw [clockAlpha, ← Complex.exp_natCast_mul]
   simp only [omega, ScalarCohomology.rootOfUnity]
   congr 1
   push_cast

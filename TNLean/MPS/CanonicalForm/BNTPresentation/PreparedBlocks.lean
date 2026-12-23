@@ -12,9 +12,9 @@ import TNLean.MPS.Tensor.DirectSum.BlockGauge
 import TNLean.MPS.Transfer.Spectrum.PrimitiveOverlap
 
 /-!
-# Prepared-block SectorBNT constructor
+# Bases of normal tensors from prepared blocks
 
-The suppliers in this file take a finite family of **already prepared**
+The theorems in this file take a finite family of **already prepared**
 TP / primitive / irreducible blocks, at least one of them, with nonzero weights,
 and produce a `SectorDecomposition` `P` together with a proof that
 
@@ -28,7 +28,7 @@ The letterwise exact reconstruction is
 
 The route is to quotient the block indices by MPV phase equivalence (the
 existing one-sided BNT construction of
-`TNLean.MPS.CanonicalForm.PhaseClassSectorData`).  No normalization of the
+`TNLean.MPS.CanonicalForm.BNT.PhaseClassSectorData`).  No normalization of the
 weights (arXiv:1606.00608, line 246) is needed.
 
 ## Paper anchor
@@ -78,12 +78,12 @@ Proof sketch (scout memo §2.4):
 1. The phase equivalence supplies the scaling relation
    `mpv Y σ = h.choose ^ N * mpv X σ`.
 2. `mpvOverlap_self_scale_of_mpv_eq_pow_mul_pos`
-   (`SharedInfra/GaugePhase.lean`) converts this into a scaling
+   (`TNLean/MPS/Transfer/Spectrum/GaugePhase.lean`) converts this into a scaling
    `mpvOverlap Y Y N = (ζ · conj ζ)^N · mpvOverlap X X N`.
 3. Both self-overlaps tend to `1` by
    `overlap_tendsto_one_of_peripheralPrimitive_of_irreducible`
-   (`Overlap/PeripheralToTransferMapGap.lean`).
-4. `norm_eq_one_of_selfOverlap_scale_pos` (`SharedInfra/GaugePhase.lean`)
+   (`TNLean/MPS/Transfer/Spectrum/PrimitiveOverlap.lean`).
+4. `norm_eq_one_of_selfOverlap_scale_pos` (`TNLean/MPS/Transfer/Spectrum/GaugePhase.lean`)
    concludes `‖ζ‖ = 1`.
 -/
 lemma norm_choose_MPVBlockPhaseEquiv_eq_one
@@ -118,7 +118,7 @@ lemma norm_choose_MPVBlockPhaseEquiv_eq_one
 The phase quotient in `CanonicalForm.PhaseClassSectorData` is deliberately
 allowed to group blocks of differing bond dimensions: `MPVBlockPhaseEquiv` only
 records proportional MPVs, not equality of bond dimensions.  For the prepared
-blocks used by the BNT supplier, the rectangular overlap gap forces equality of
+blocks used here, the rectangular overlap gap forces equality of
 bond dimensions inside each phase class.
 -/
 
@@ -393,35 +393,12 @@ theorem isLeftCanonicalBNTPresentation_collapsedBntSectorDecomp_of_tp_primitive_
       eventually_li := hBNT
       basis_left_canonical := fun j => hTP (classes.repr j) }
 
-/-- Prepared TP, primitive, irreducible blocks determine a BNT canonical-form sector
-decomposition with the same positive-length matrix product vectors.
-
-Source: arXiv:1606.00608, lines 237--301 and 1135--1148; arXiv:2011.12127,
-lines 1831--1885. -/
-theorem exists_isLeftCanonicalBNTPresentation_of_tp_primitive_irr_blocks
-    {r : ℕ} {dim : Fin r → ℕ}
-    (μ : Fin r → ℂ)
-    (blocks : (k : Fin r) → MPTensor α (Fin (dim k)))
-    (hDim : ∀ k, 0 < dim k)
-    (hTP : ∀ k, IsLeftCanonical (blocks k))
-    (hPrim : ∀ k, _root_.IsPrimitive (Kraus.mapLM (blocks k)))
-    (hIrr : ∀ k, Kraus.IsIrreducibleFamily (blocks k))
-    (hμne : ∀ k, μ k ≠ 0)
-    (hr : 0 < r) :
-    ∃ P : SectorDecomposition (α),
-      SameMPV₂Pos P.toTensor (toTensorFromBlocks (α := α) (μ := μ) blocks) ∧
-      IsLeftCanonicalBNTPresentation P := by
-  let P := collapsedBntSectorDecomp (α := α) μ blocks hμne
-  refine ⟨P, collapsedBntSectorDecomp_sameMPV₂Pos (α := α) μ blocks hμne, ?_⟩
-  exact isLeftCanonicalBNTPresentation_collapsedBntSectorDecomp_of_tp_primitive_irr_blocks
-    μ blocks hDim hTP hPrim hIrr hμne hr
-
 /-- Prepared TP, primitive, irreducible blocks determine a dimension-preserving BNT
 canonical-form sector decomposition.
 
 Source: arXiv:1606.00608, lines 237--301 and 1135--1148; arXiv:2011.12127,
 lines 1831--1885. -/
-theorem exists_isLeftCanonicalBNTPresentation_of_tp_primitive_irr_blocks_and_totalDim
+theorem exists_isLeftCanonicalBNTPresentation_of_tp_primitive_irr_blocks
     {r : ℕ} {dim : Fin r → ℕ}
     (μ : Fin r → ℂ)
     (blocks : (k : Fin r) → MPTensor α (Fin (dim k)))
@@ -441,15 +418,15 @@ theorem exists_isLeftCanonicalBNTPresentation_of_tp_primitive_irr_blocks_and_tot
   · exact collapsedBntSectorDecomp_totalDim_eq_sum_dim_of_tp_primitive_irr
       μ blocks hDim hTP hPrim hIrr hμne
 
-/-! ### Arbitrary-input prepared-block supplier
+/-! ### Prepared blocks of an arbitrary tensor
 
-This is the arbitrary-input layer of the SectorBNT supplier path.  Starting
+Starting
 from any MPS tensor `A`, after a single positive blocking length `p` we
 produce a finite family of prepared blocks that are simultaneously
 left-canonical, primitive, irreducible, and one-site injective, with nonzero
 weights, and matching the blocked input in positive-length MPVs.
 
-The prepared-block supplier
+The theorem
 `exists_isLeftCanonicalBNTPresentation_of_tp_primitive_irr_blocks` turns a nonempty such
 family into an `IsLeftCanonicalBNTPresentation` presentation.
 
@@ -459,7 +436,7 @@ after-blocking canonical-form existence, and lines 271-279 for the BNT
 definition and prop:char-BNT statement.
 -/
 
-/-- **Arbitrary-input prepared-block supplier (positive-length).**
+/-- **Prepared blocks of an arbitrary tensor, at positive lengths.**
 
 Given an arbitrary MPS tensor `A` of bond dimension `D`, there is a single
 positive blocking length `p` and a finite family of prepared blocks

@@ -114,7 +114,8 @@ theorem _root_.MPTensor.CanonicalFormData.sameMPV₂Pos_iff_exists_multiBlockCom
   have hlet : ∀ k ∈ (Finset.univ : Finset (Fin data.r)),
       ∃ i, (data.weights k • data.blocks k) i ≠ 0 := fun k _ => by
     have : NeZero (data.dim k) := ⟨(data.dim_pos k).ne'⟩
-    exact exists_smul_apply_ne_zero (exists_ne_zero_of_isNormal (data.blocks_normal k).isNormal)
+    exact exists_smul_apply_ne_zero
+      (exists_apply_ne_zero_of_isNormal (data.blocks_normal k).isNormal)
       (data.weights_ne_zero k)
   refine ⟨fun h => ?_, fun ⟨P, _⟩ => ?_⟩
   · exact exists_multiBlockCompression_z_eq_of_isIrreducibleAction Finset.univ _ hirr hlet B
@@ -136,7 +137,7 @@ theorem forall_trace_evalWord_eq_sum_iff_nonempty_multiBlockCompression_of_isNor
     (fun s hs => isIrreducibleAction_of_isNormal (C s) (hC s hs) (hD s hs))
     (fun s hs => by
       have : NeZero (D s) := ⟨(hD s hs).ne'⟩
-      exact exists_ne_zero_of_isNormal (hC s hs)) B htr
+      exact exists_apply_ne_zero_of_isNormal (hC s hs)) B htr
   exact ⟨P⟩
 
 end MPSTensor

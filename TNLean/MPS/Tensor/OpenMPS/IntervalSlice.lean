@@ -39,23 +39,24 @@ def intervalSlice (ψ : EuclideanSpace ℂ (Fin T → Fin q)) (a : ℕ)
 private def prefixMap (a j : ℕ) (hj : j ≤ L) (σ₀ : Fin T → Fin q)
     (x : (v : {v : Fin L // v ∈ interval L 0 j}) → Fin q) :
     (v : {v : Fin T // v ∈ interval T 0 (a + j)}) → Fin q :=
-  fun v ↦ if ha : a ≤ v.1.val then
-    x ⟨⟨v.1.val - a, by have := (mem_interval.mp v.2).2; omega⟩,
-      mem_interval.mpr ⟨Nat.zero_le _, by dsimp only; have := (mem_interval.mp v.2).2; omega⟩⟩
-  else σ₀ v.1
+  fun v ↦ if ha : a ≤ v.val.val then
+    x ⟨⟨v.val.val - a, by have := (mem_interval.mp v.property).2; omega⟩,
+      mem_interval.mpr ⟨Nat.zero_le _,
+        by dsimp only; have := (mem_interval.mp v.property).2; omega⟩⟩
+  else σ₀ v.val
 
 /-- Extend suffix coordinates by the fixed exterior configuration. -/
 private def suffixMap (a j : ℕ) (σ₀ : Fin T → Fin q)
     (x : (v : {v : Fin L // v ∉ interval L 0 j}) → Fin q) :
     (v : {v : Fin T // v ∉ interval T 0 (a + j)}) → Fin q :=
-  fun v ↦ if hb : v.1.val < a + L then
-    x ⟨⟨v.1.val - a, by
-        have := v.2; simp only [mem_interval, Nat.zero_le, true_and] at this; omega⟩,
+  fun v ↦ if hb : v.val.val < a + L then
+    x ⟨⟨v.val.val - a, by
+        have := v.property; simp only [mem_interval, Nat.zero_le, true_and] at this; omega⟩,
       (by
-        have := v.2
+        have := v.property
         simp only [mem_interval, Nat.zero_le, true_and] at this ⊢
         omega)⟩
-  else σ₀ v.1
+  else σ₀ v.val
 
 /-- An interval slice at a local cut is a submatrix at the corresponding full cut. -/
 private theorem cutMatrix_intervalSlice (ψ : EuclideanSpace ℂ (Fin T → Fin q))

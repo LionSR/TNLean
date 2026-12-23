@@ -5,18 +5,19 @@ Authors: TNLean contributors
 -/
 import Mathlib.LinearAlgebra.DFinsupp
 import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.BoundaryMatrixIdentities
+import TNLean.MPS.Tensor.Physical.Blocking
 import TNLean.MPS.Tensor.Gauge.WordTupleGauge
 
 /-!
 # Boundary decompositions for block intersections
 
-The left-boundary trace decomposition, direct-sum independence, and boundary
-identities used in the block-diagonal parent-Hamiltonian intersection argument.
+The left-boundary trace decomposition, direct-sum independence, and the blockwise
+compatibility \(A_bC_a=D_bA_a\) of the two boundary matrices, used in the block-diagonal
+parent-Hamiltonian intersection argument.
 
 ## References
 
-* arXiv:quant-ph/0608197, Theorem 12.
+* arXiv:quant-ph/0608197, Theorem 12, proof lines 1430--1452.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2021], Section IV.C.
 -/
 
@@ -123,28 +124,6 @@ theorem groundSpaceMap_cons_trace_boundary [Finite α]
             rw [Matrix.trace_mul_comm]
     _ = Matrix.trace ((X * A a) * Kraus.evalWord A (List.ofFn w)) := by
             rw [Matrix.mul_assoc]
-
-omit [DecidableEq α] [Fintype α] in
-/-- Boundary form of a ground-space vector after fixing the initial and final
-physical indices. -/
-theorem groundSpaceMap_cons_snoc_trace_boundary [Finite α]
-    (A : MPTensor α (Fin D)) {n : ℕ} (X : Matrix (Fin D) (Fin D) ℂ)
-    (a b : α) (w : Fin n → α) :
-    groundSpaceMap A (n + 2) X (Fin.cons a (Fin.snoc w b)) =
-      Matrix.trace ((A b * X * A a) * Kraus.evalWord A (List.ofFn w)) := by
-  classical
-  have : Fintype α := Fintype.ofFinite α
-  simp only [groundSpaceMap_apply, evalWord_ofFn_cons, evalWord_ofFn_snoc]
-  calc
-    Matrix.trace ((A a * (Kraus.evalWord A (List.ofFn w) * A b)) * X)
-        = Matrix.trace (((A a * Kraus.evalWord A (List.ofFn w)) * A b) * X) := by
-            rw [← Matrix.mul_assoc (A a) (Kraus.evalWord A (List.ofFn w)) (A b)]
-    _ = Matrix.trace ((A a * Kraus.evalWord A (List.ofFn w)) * (A b * X)) := by
-            rw [Matrix.mul_assoc]
-    _ = Matrix.trace ((A b * X) * (A a * Kraus.evalWord A (List.ofFn w))) := by
-            rw [Matrix.trace_mul_comm]
-    _ = Matrix.trace ((A b * X * A a) * Kraus.evalWord A (List.ofFn w)) := by
-            simp [Matrix.mul_assoc]
 
 omit [DecidableEq α] [Fintype α] in
 /-- The left-boundary summand is a ground-space vector once the boundary
@@ -325,106 +304,182 @@ theorem block_matrices_eq_of_wordTupleSpanTop_trace
   exact sub_eq_zero.mp hzero
 
 omit [DecidableEq α] [Fintype α] in
-/-- Blockwise boundary identities from membership of a source left-boundary
-trace decomposition in the block ground-space sum.
+/-- Boundary-matrix compatibility from equality of the two coefficient
+decompositions in the source block-diagonal intersection proof.
 
-This is the coefficient-comparison direction in the proof of
-Theorem 12 of arXiv:quant-ph/0608197. If a vector
-with coefficients
+For fixed physical indices \(a,b\), the coefficient comparison in
+Theorem 12 of arXiv:quant-ph/0608197 gives
 \[
-  \sum_j\operatorname{tr}(A^j_b C^j_a A^j_w)
+  \sum_j \operatorname{tr}\!\left(
+    A^j_b C^j_a A^j_{i_2}\cdots A^j_{i_m}\right)
+  =
+  \sum_j \operatorname{tr}\!\left(
+    D^j_b A^j_a A^j_{i_2}\cdots A^j_{i_m}\right)
 \]
-already lies in \(\bigvee_j G_{n+2}(A^j)\), and the length-\(n\) simultaneous
-word tuples span the product matrix algebra, then each block has a boundary
-matrix \(E_j\) such that
+for every middle word.  Under the common word-span condition, this implies
 \[
-  A^j_bC^j_a=A^j_bE_jA^j_a.
-\] -/
-theorem pgvwc07_boundary_identities_of_leftBoundaryComponent_mem_iSup [Finite α]
+  A^j_b C^j_a=D^j_b A^j_a
+\]
+for every block \(j\).
+-/
+theorem pgvwc07_blockwise_compatibility_of_trace_decomposition [Finite α]
     {r : ℕ} {dim : Fin r → ℕ}
     (A : (j : Fin r) → MPTensor α (Fin (dim j)))
-    {n : ℕ} (hSpan : WordTupleSpanTop A n)
-    (C : (j : Fin r) → α → Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
-    (ψ : NSiteSpace α (n + 2))
-    (hψ : ψ = ∑ j : Fin r, pgvwc07LeftBoundaryComponent (A j) (C j) n)
-    (hmem : ψ ∈ ⨆ j : Fin r, groundSpace (A j) (n + 2)) :
-    ∃ E : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ,
-      ∀ j : Fin r, ∀ a b : α, A j b * C j a = A j b * E j * A j a := by
+    {m : ℕ} (hSpan : WordTupleSpanTop A m)
+    (C Dmat : (j : Fin r) → α → Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
+    (hCoeff : ∀ a b : α, ∀ w : Fin m → α,
+      (∑ j : Fin r, Matrix.trace ((A j b * C j a) * Kraus.evalWord (A j) (List.ofFn w))) =
+      (∑ j : Fin r, Matrix.trace ((Dmat j b * A j a) * Kraus.evalWord (A j) (List.ofFn w)))) :
+    ∀ j : Fin r, ∀ a b : α, A j b * C j a = Dmat j b * A j a := by
+  classical
+  have : Fintype α := Fintype.ofFinite α
+  intro j a b
+  exact block_matrices_eq_of_wordTupleSpanTop_trace A hSpan
+    (fun k => A k b * C k a) (fun k => Dmat k b * A k a) (hCoeff a b) j
+
+omit [DecidableEq α] [Fintype α] in
+/-- The two block-ground-space restrictions produce boundary matrices \(C^j_a\)
+and \(D^j_b\) with the left-boundary expansion
+\[
+  \psi=\sum_j \alpha_j,\qquad
+  \alpha_j(i_1,\ldots,i_{n+2})
+  =
+  \operatorname{tr}(A^j_{i_{n+2}} C^j_{i_1}
+    A^j_{i_2}\cdots A^j_{i_{n+1}}),
+\]
+and whose trace decompositions agree:
+\[
+  \sum_j\operatorname{tr}(A^j_b C^j_a A^j_w)
+  =
+  \sum_j\operatorname{tr}(D^j_b A^j_a A^j_w).
+\]
+This is the corresponding step in arXiv:quant-ph/0608197, Theorem 12,
+proof lines 1442--1452. -/
+theorem pgvwc07_trace_decompositions_of_iSup_restrictions [Finite α]
+    {r : ℕ} {dim : Fin r → ℕ}
+    (A : (j : Fin r) → MPTensor α (Fin (dim j)))
+    {n : ℕ} (ψ : NSiteSpace α (n + 2))
+    (hLeft : ∀ b : α,
+      restrictLast ψ b ∈ ⨆ j : Fin r, groundSpace (A j) (n + 1))
+    (hRight : ∀ a : α,
+      restrictFirst ψ a ∈ ⨆ j : Fin r, groundSpace (A j) (n + 1)) :
+    ∃ C : (j : Fin r) → α → Matrix (Fin (dim j)) (Fin (dim j)) ℂ,
+    ∃ Dmat : (j : Fin r) → α → Matrix (Fin (dim j)) (Fin (dim j)) ℂ,
+      ψ = ∑ j : Fin r, pgvwc07LeftBoundaryComponent (A j) (C j) n ∧
+      ∀ a b : α, ∀ w : Fin n → α,
+        (∑ j : Fin r,
+          Matrix.trace ((A j b * C j a) * Kraus.evalWord (A j) (List.ofFn w))) =
+        (∑ j : Fin r,
+          Matrix.trace ((Dmat j b * A j a) * Kraus.evalWord (A j) (List.ofFn w))) := by
   have : Fintype α := Fintype.ofFinite α
   classical
-  obtain ⟨φ, hφmem, hφsum⟩ :=
-    (Submodule.mem_iSup_iff_exists_finsupp
-      (fun j : Fin r => groundSpace (A j) (n + 2)) ψ).mp hmem
-  have hφsum_univ : ψ = ∑ j : Fin r, φ j := by
+  have hRightDecomp : ∀ a : α,
+      ∃ φ : (j : Fin r) → NSiteSpace α (n + 1),
+        (∀ j : Fin r, φ j ∈ groundSpace (A j) (n + 1)) ∧
+          restrictFirst ψ a = ∑ j : Fin r, φ j := by
+    intro a
+    obtain ⟨φ, hφmem, hφsum⟩ :=
+      (Submodule.mem_iSup_iff_exists_finsupp
+        (fun j : Fin r => groundSpace (A j) (n + 1)) (restrictFirst ψ a)).mp
+        (hRight a)
+    refine ⟨fun j => φ j, hφmem, ?_⟩
     simpa [Finsupp.sum_fintype] using hφsum.symm
-  have hMatrix : ∀ j : Fin r,
-      ∃ E : Matrix (Fin (dim j)) (Fin (dim j)) ℂ,
-        φ j = groundSpaceMap (A j) (n + 2) E := by
-    intro j
-    have hφj := hφmem j
-    rw [groundSpace, LinearMap.mem_range] at hφj
-    rcases hφj with ⟨E, hE⟩
-    exact ⟨E, hE.symm⟩
-  choose E hE using hMatrix
-  refine ⟨E, ?_⟩
-  intro j a b
-  have hCoeff : ∀ w : Fin n → α,
-      (∑ k : Fin r,
-        Matrix.trace ((A k b * C k a) * Kraus.evalWord (A k) (List.ofFn w))) =
-      (∑ k : Fin r,
-        Matrix.trace ((A k b * E k * A k a) * Kraus.evalWord (A k) (List.ofFn w))) := by
-    intro w
-    have hLeftEval :
-        ψ (Fin.cons a (Fin.snoc w b)) =
-          ∑ k : Fin r,
-            Matrix.trace ((A k b * C k a) * Kraus.evalWord (A k) (List.ofFn w)) := by
-      calc
-        ψ (Fin.cons a (Fin.snoc w b))
-            = (∑ k : Fin r, pgvwc07LeftBoundaryComponent (A k) (C k) n)
-                (Fin.cons a (Fin.snoc w b)) := by
-              rw [hψ]
-        _ = ∑ k : Fin r,
-              pgvwc07LeftBoundaryComponent (A k) (C k) n
-                (Fin.cons a (Fin.snoc w b)) := by
-              simp
-        _ = ∑ k : Fin r,
-              restrictFirst (pgvwc07LeftBoundaryComponent (A k) (C k) n) a
-                (Fin.snoc w b) := by
-              rfl
-        _ = ∑ k : Fin r,
-              groundSpaceMap (A k) (n + 1) (C k a) (Fin.snoc w b) := by
-              refine Finset.sum_congr rfl ?_
-              intro k _
-              rw [restrictFirst_pgvwc07LeftBoundaryComponent]
-        _ = ∑ k : Fin r,
-              Matrix.trace ((A k b * C k a) * Kraus.evalWord (A k) (List.ofFn w)) := by
-              refine Finset.sum_congr rfl ?_
-              intro k _
-              exact groundSpaceMap_snoc_trace_boundary (A k) (C k a) w b
+  choose φ hφmem hφsum using hRightDecomp
+  have hRightMatrix : ∀ j : Fin r, ∀ a : α,
+      ∃ C : Matrix (Fin (dim j)) (Fin (dim j)) ℂ,
+        φ a j = groundSpaceMap (A j) (n + 1) C := by
+    intro j a
+    have hmem := hφmem a j
+    rw [groundSpace, LinearMap.mem_range] at hmem
+    rcases hmem with ⟨C, hC⟩
+    exact ⟨C, hC.symm⟩
+  choose C hC using hRightMatrix
+  have hLeftDecomp : ∀ b : α,
+      ∃ χ : (j : Fin r) → NSiteSpace α (n + 1),
+        (∀ j : Fin r, χ j ∈ groundSpace (A j) (n + 1)) ∧
+          restrictLast ψ b = ∑ j : Fin r, χ j := by
+    intro b
+    obtain ⟨χ, hχmem, hχsum⟩ :=
+      (Submodule.mem_iSup_iff_exists_finsupp
+        (fun j : Fin r => groundSpace (A j) (n + 1)) (restrictLast ψ b)).mp
+        (hLeft b)
+    refine ⟨fun j => χ j, hχmem, ?_⟩
+    simpa [Finsupp.sum_fintype] using hχsum.symm
+  choose χ hχmem hχsum using hLeftDecomp
+  have hLeftMatrix : ∀ j : Fin r, ∀ b : α,
+      ∃ Dmat : Matrix (Fin (dim j)) (Fin (dim j)) ℂ,
+        χ b j = groundSpaceMap (A j) (n + 1) Dmat := by
+    intro j b
+    have hmem := hχmem b j
+    rw [groundSpace, LinearMap.mem_range] at hmem
+    rcases hmem with ⟨Dmat, hDmat⟩
+    exact ⟨Dmat, hDmat.symm⟩
+  choose Dmat hDmat using hLeftMatrix
+  have hψ :
+      ψ = ∑ j : Fin r, pgvwc07LeftBoundaryComponent (A j) (C j) n := by
+    apply eq_of_forall_restrictFirst_eq
+    intro a
+    calc
+      restrictFirst ψ a = ∑ j : Fin r, φ a j := hφsum a
+      _ = ∑ j : Fin r, groundSpaceMap (A j) (n + 1) (C j a) := by
+            refine Finset.sum_congr rfl ?_
+            intro j _
+            exact hC j a
+      _ = ∑ j : Fin r, restrictFirst
+            (pgvwc07LeftBoundaryComponent (A j) (C j) n) a := by
+            refine Finset.sum_congr rfl ?_
+            intro j _
+            rw [restrictFirst_pgvwc07LeftBoundaryComponent]
+      _ = restrictFirst
+            (∑ j : Fin r, pgvwc07LeftBoundaryComponent (A j) (C j) n) a := by
+            ext σ
+            simp [restrictFirst_apply]
+  have hCoeff : ∀ a b : α, ∀ w : Fin n → α,
+      (∑ j : Fin r,
+        Matrix.trace ((A j b * C j a) * Kraus.evalWord (A j) (List.ofFn w))) =
+      (∑ j : Fin r,
+        Matrix.trace ((Dmat j b * A j a) * Kraus.evalWord (A j) (List.ofFn w))) := by
+    intro a b w
     have hRightEval :
         ψ (Fin.cons a (Fin.snoc w b)) =
-          ∑ k : Fin r,
-            Matrix.trace ((A k b * E k * A k a) * Kraus.evalWord (A k) (List.ofFn w)) := by
+          ∑ j : Fin r,
+            Matrix.trace ((A j b * C j a) * Kraus.evalWord (A j) (List.ofFn w)) := by
       calc
         ψ (Fin.cons a (Fin.snoc w b))
-            = (∑ k : Fin r, φ k) (Fin.cons a (Fin.snoc w b)) := by
-              rw [hφsum_univ]
-        _ = ∑ k : Fin r, φ k (Fin.cons a (Fin.snoc w b)) := by
-              simp
-        _ = ∑ k : Fin r,
-              groundSpaceMap (A k) (n + 2) (E k) (Fin.cons a (Fin.snoc w b)) := by
+            = restrictFirst ψ a (Fin.snoc w b) := by rfl
+        _ = (∑ j : Fin r, φ a j) (Fin.snoc w b) := by
+              exact congrFun (hφsum a) (Fin.snoc w b)
+        _ = ∑ j : Fin r, φ a j (Fin.snoc w b) := by simp
+        _ = ∑ j : Fin r,
+            Matrix.trace ((A j b * C j a) * Kraus.evalWord (A j) (List.ofFn w)) := by
               refine Finset.sum_congr rfl ?_
-              intro k _
-              rw [hE k]
-        _ = ∑ k : Fin r,
-              Matrix.trace ((A k b * E k * A k a) *
-                Kraus.evalWord (A k) (List.ofFn w)) := by
+              intro j _
+              rw [hC j a]
+              exact groundSpaceMap_snoc_trace_boundary (A j) (C j a) w b
+    have hLeftEval :
+        ψ (Fin.snoc (Fin.cons a w) b) =
+          ∑ j : Fin r,
+            Matrix.trace ((Dmat j b * A j a) * Kraus.evalWord (A j) (List.ofFn w)) := by
+      calc
+        ψ (Fin.snoc (Fin.cons a w) b)
+            = restrictLast ψ b (Fin.cons a w) := by rfl
+        _ = (∑ j : Fin r, χ b j) (Fin.cons a w) := by
+              exact congrFun (hχsum b) (Fin.cons a w)
+        _ = ∑ j : Fin r, χ b j (Fin.cons a w) := by simp
+        _ = ∑ j : Fin r,
+            Matrix.trace ((Dmat j b * A j a) * Kraus.evalWord (A j) (List.ofFn w)) := by
               refine Finset.sum_congr rfl ?_
-              intro k _
-              exact groundSpaceMap_cons_snoc_trace_boundary (A k) (E k) a b w
-    exact hLeftEval.symm.trans hRightEval
-  exact block_matrices_eq_of_wordTupleSpanTop_trace A hSpan
-    (fun k => A k b * C k a) (fun k => A k b * E k * A k a) hCoeff j
-
+              intro j _
+              rw [hDmat j b]
+              exact groundSpaceMap_cons_trace_boundary (A j) (Dmat j b) a w
+    calc
+      (∑ j : Fin r,
+        Matrix.trace ((A j b * C j a) * Kraus.evalWord (A j) (List.ofFn w)))
+          = ψ (Fin.cons a (Fin.snoc w b)) := hRightEval.symm
+      _ = ψ (Fin.snoc (Fin.cons a w) b) := by
+            rw [Fin.cons_snoc_eq_snoc_cons]
+      _ = ∑ j : Fin r,
+        Matrix.trace ((Dmat j b * A j a) * Kraus.evalWord (A j) (List.ofFn w)) := hLeftEval
+  exact ⟨C, Dmat, hψ, hCoeff⟩
 
 end MPSTensor

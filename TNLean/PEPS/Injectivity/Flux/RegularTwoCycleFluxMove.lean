@@ -114,7 +114,7 @@ private theorem assignment_gauge (hT : T ≤ Γ.induce (R : Set V)) (htree : T.I
   simp only [inv_one, mul_one]
   exact assignment_tree R T ω
     ⟨⟨(e.val.1.val,e.val.2.val), e.property.1, hT e.property.2⟩, e.val.1.property, e.val.2.property⟩
-        e.property.2
+      e.property.2
 
 omit [Fintype V] [DecidableRel Γ.Adj] [DecidableEq G] in
 private theorem assignment_residual (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree)

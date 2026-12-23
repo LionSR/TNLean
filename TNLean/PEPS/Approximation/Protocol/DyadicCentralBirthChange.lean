@@ -196,7 +196,7 @@ theorem centralBirth_hasFrameChange (hD : IsAngularScale q G a A₀ m₀ 60 D L�
         (protocolLevelLabels k R.val.1 done R.val.index)
         (blockBaseline (n := (2 : ℝ) ^ (R.val.1 : ℕ)) (by positivity)
           (protocolLevelLabels k R.val.1 done) R.val.index
-              (newParty Sum.inl R.val.1 R.val.index)).guide)
+            (newParty Sum.inl R.val.1 R.val.index)).guide)
       (treatedFrame (q := q) P rank R (hc.treatedRadius_bounds hL) (cornerBlocks R.val.index)
         (protocolLevelLabels k R.val.1 done R.val.index)
         (blockBaseline (n := (2 : ℝ) ^ (R.val.1 : ℕ)) (by positivity)
@@ -212,8 +212,8 @@ theorem centralBirth_hasFrameChange (hD : IsAngularScale q G a A₀ m₀ 60 D L�
   obtain ⟨hfb, hmb, hdb, hFb⟩ := treatedFrame_spec (q := q) P rank R hc hL hlarge done
     (Or.inl rfl) (cornerBlocks R.val.index) (protocolLevelLabels k R.val.1 done R.val.index)
   obtain ⟨hfa, hma, hda, hFa⟩ := treatedFrame_spec (q := q) P rank R hc hL hlarge done
-    (Or.inr (Or.inl rfl)) (cornerBlocks R.val.index)
-        (protocolLevelLabels k R.val.1 done R.val.index)
+    (Or.inr (Or.inl rfl)) (cornerBlocks R.val.index) (protocolLevelLabels k R.val.1 done
+      R.val.index)
   rw [homogenize_cornerBlocks] at hfb hfa
   rw [hFb, hFa]
   exact centralBirth_hasFrameChange_of hD hLL hΩ hΩ₁ hm₀ hA₀ hc.a_le

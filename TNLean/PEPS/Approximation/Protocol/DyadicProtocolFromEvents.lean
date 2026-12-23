@@ -13,8 +13,9 @@ The memory of the protocol of Proposition 7.1 of the polynomial-PEPS manuscript 
 followed by one copy of `Ω` for each change of the schedule that initializes an auxiliary sheet:
 idle before the repainting that uses it and frozen after it (`06-geometry.tex`, lines 183–186 and
 653–667). The resizes and the direct repaintings change only the main frame, by one small-patch
-rewrite each (`TNLean.PEPS.Approximation.DyadicLevelEvents`). This file assembles the protocol
-from these changes and from the changes of the large-scale repaintings, which are hypotheses here:
+rewrite each (`TNLean.PEPS.Approximation.Protocol.DyadicLevelEvents`). This file assembles the
+protocol from these changes and from the changes of the large-scale repaintings, which are
+hypotheses here:
 
 * `auxIndices`, `auxState`, `protocolState` : the auxiliary indices, the auxiliary frames before
   each event, and the memory before each event;

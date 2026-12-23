@@ -265,14 +265,8 @@ theorem exists_directRepainting_planeConditions {n r u : ℝ} (hn : 0 < n) (hr :
     by_cases hc : c ∈ squareCorners n S
     · simp [U, A', hc]
     · simp [U, A', hc, hVV' c hc]
-  have hdU : Disjoint U A := by
-    rw [Finset.disjoint_left]
-    intro c hc hc'
-    exact (Finset.mem_filter.1 hc).2 (Finset.mem_filter.1 hc').2
-  have hdU' : Disjoint U A' := by
-    rw [Finset.disjoint_left]
-    intro c hc hc'
-    exact (Finset.mem_filter.1 hc).2 (Finset.mem_filter.1 hc').2
+  have hdU : Disjoint U A := (Finset.disjoint_filter_filter_not V V _).symm
+  have hdU' : Disjoint U A' := (Finset.disjoint_filter_filter_not V' V _).symm
   let G : GuideFrameRewrite pos q κ Party :=
     { old := g, new := g', own := own, ph := ph, rank := rank, untouched := U,
       oldAffected := A, newAffected := A', holeOld := hole, holeNew := hole,

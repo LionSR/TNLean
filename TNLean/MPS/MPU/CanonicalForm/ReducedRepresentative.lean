@@ -17,7 +17,7 @@ Proposition IV.5, lines 747--783. All fixed-point and support hypotheses are exp
 none is inferred from the bare MPU predicate.
 **Scope restriction (supplied fixed pair):** the source derives these
 hypotheses by blocking to `D ^ 4` sites and passing through the isometry `V`
-of the Proposition IV.5 argument, a supplier this file does not construct. See
+of the Proposition IV.5 argument, which this file does not construct. See
 `docs/paper-gaps/mpu_reduced_representative_supplied_fixed_pair.tex`.
 
 ## Normalized transfer maps under virtual compression
@@ -27,10 +27,7 @@ not the unnormalized MPO transfer map. Virtual sandwiching commutes with this
 normalization. Consequently, compressing a supplied positive fixed pair does
 not introduce a factor of the physical dimension.
 
-**Scope restriction (supplied fixed pair):**
-`transferMap_normalizedFlattening_reducedProjection` assumes the fixed pair.
-Its construction after blocking an arbitrary MPU is a separate step; see
-`docs/paper-gaps/mpu_reduced_representative_supplied_fixed_pair.tex`.
+The fixed pair in `transferMap_normalizedFlattening_reducedProjection` is a hypothesis.
 
 ### Main results
 

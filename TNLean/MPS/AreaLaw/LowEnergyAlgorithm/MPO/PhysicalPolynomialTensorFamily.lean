@@ -563,9 +563,8 @@ noncomputable section
 
 namespace TNLean.MPS.AreaLaw
 
-/-- Opaque-index wrapper deriving Chebyshev viability directly from a reindexed
-Kronecker-sum polynomial family without unfolding concrete configuration
-spaces. Supporting ALVV, arXiv:1602.08828v2, Proposition 5.7, lines 1311–1333. -/
+/-- Chebyshev viability of a reindexed Kronecker-sum polynomial family, for
+arbitrary index types. Supporting ALVV, arXiv:1602.08828v2, Proposition 5.7, lines 1311–1333. -/
 private theorem chebyshev_viability_of_kronecker_polynomial_family
     {σ e m : Type*} [Fintype σ] [DecidableEq σ] [Fintype e]
     [Fintype m] [DecidableEq m] {N k : ℕ}

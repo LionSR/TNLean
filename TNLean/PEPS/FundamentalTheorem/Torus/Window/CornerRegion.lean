@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.PEPS.FundamentalTheorem.Torus.Window.WindowComplement
-import TNLean.PEPS.FundamentalTheorem.Torus.TorusEdgeBlockingCrossing
+import TNLean.PEPS.Graph.Torus.TorusEdgeCoordinates
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusGaugedWeightCovariance
 import TNLean.PEPS.Injectivity.Normal.NormalSquareInjectivity
 import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ProportionalityFromAbsorbed

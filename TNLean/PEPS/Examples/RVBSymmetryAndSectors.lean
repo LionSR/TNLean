@@ -238,7 +238,6 @@ def rvbParityBondRep : Multiplicative (ZMod 2) →* Matrix (Fin 3) (Fin 3) ℂ w
 def rvbParityPow (a : ZMod 2) : Matrix (Fin 3) (Fin 3) ℂ :=
   rvbParityBondRep (Multiplicative.ofAdd a)
 
-private theorem zmod2_eq_zero_or_one (a : ZMod 2) : a = 0 ∨ a = 1 := by revert a; decide
 private theorem rvbParityPow_zero : rvbParityPow 0 = 1 := rvbParityBondRep.map_one
 private theorem rvbParityPow_one : rvbParityPow 1 = rvbParityMatrix := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [rvbParityPow, rvbParityBondRep, rvbParityMatrix,

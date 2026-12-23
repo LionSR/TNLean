@@ -385,7 +385,7 @@ theorem isViableMPS_bondTrimSet_sizeTrimmingProgram_of_valid (hv : IsValidOracle
   have hnet := isAdmissibleNet_oracleNets hv (k := i + 1) hL chain hΔ
   have hsol := isAdmissibleSolver_oracleSolver hv chain hq Δ b (AreaLaw.extend (i + 1) S)
   exact ⟨(card_bondTrimSet_le hi m' T₀).trans
-      (chain.card_sizeTrimmingSelectionWith_le_polynomial hL hq hΔ _ _
+      (chain.card_sizeTrimmingSelectionWith_le_polynomial hL hq _ _
         (card_oracleNets_le hv hL hq hΔ)),
     fun _ hv' ↦ isLeftOpenMPS_of_mem_bondTrimSet hi m' T₀ hv',
     chain.isViable_bondTrimSet_sizeTrimmingSelectionWith
@@ -430,7 +430,7 @@ theorem sweepStepProgram_spec_of_valid (hv : IsValidOracle o) {L : ℕ} (hq : 2 
             huangFilterRankBound q (lvvSuccessiveError Delta) Delta L) *
           (lvvSizeTrimmingCoefficient q Delta * L ^ lvvSizeTrimmingDegree q Delta) :=
           Nat.mul_le_mul hcardF
-            (chain.card_sizeTrimmingSelectionWith_le_polynomial hL hq hDelta _ _
+            (chain.card_sizeTrimmingSelectionWith_le_polynomial hL hq _ _
               (card_oracleNets_le hv hL hq hDelta))
       _ = lvvSuccessiveCardBound q Delta L := by
         dsimp only [lvvSuccessiveCardBound]

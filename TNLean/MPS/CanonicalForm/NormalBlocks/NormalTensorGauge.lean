@@ -335,10 +335,7 @@ theorem IsBasisOfNormalTensors.blocks_not_gaugePhaseEquiv
     apply PiLp.ext
     intro σ
     simp only [PiLp.smul_apply, mpvState_apply, smul_eq_mul]
-    rw [mpv_eq_pow_mul_of_gaugePhase
-      (A := cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) (B j))
-      (B := B k) X ζ hConj (N₀ + 1) σ,
-      mpv_cast_dim hdim (B j) (N₀ + 1) σ]
+    rw [mpv_eq_pow_mul_of_cast_gaugePhase hdim hConj]
   have hPair : LinearIndepOn ℂ
       (fun l : Fin g => mpvState (B l) (N₀ + 1)) {j, k} :=
     hN.linearIndepOn {j, k}

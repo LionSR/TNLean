@@ -3,16 +3,22 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.FrameChanges.DyadicBulkStepFloors
+import TNLean.PEPS.Approximation.FrameChanges.DyadicBulkSteps
 import TNLean.PEPS.Approximation.FrameChanges.DyadicGuideFrames
 import TNLean.PEPS.Approximation.FrameChanges.DyadicTreatedTrueVertices
+import TNLean.PEPS.Approximation.Guides.DyadicBulkSeparation
 
 /-!
-# The frames of the treated guides meet the descriptions of the bulk steps
+# The bulk changes of the repainting schedule for the frames of the treated guides
 
-The bulk steps of `TNLean.PEPS.Approximation.DyadicBulkStepFloors` describe their frames against
-the guide of the change, homogenized on the treated squares of radius `t` and placed at the block
-by a translation `d` (`06-geometry.tex`, lines 357–430):
+The step lemmas of `TNLean.PEPS.Approximation.FrameChanges.DyadicBulkSteps` ask for the tapering
+separation of the raw target `T` from the exterior `E` of a bulk birth, death or lens exchange, as a
+separation of site sets. The plane lemmas of `TNLean.PEPS.Approximation.Guides.DyadicBulkSeparation`
+prove it in the plane, in the coordinates of the repainted block moved to the origin, with the floor
+`t = D log L` of `eq:geometry-scales` (`06-geometry.tex`, line 105) and one constant `a` below the
+surviving constant `a₀ / 2` (lines 440–443). To pass from the plane sets to the site sets, the
+source describes the frames against the guide of the change, homogenized on the treated squares of
+radius `t` and placed at the block by a translation `d` (lines 357–430):
 
 * every hole is centered at a true vertex of that guide, with inner radius at most `ε₀ t`
   (lines 106, 109–118 and 368–373);
@@ -34,11 +40,11 @@ positions of labels other than `l` (`sub_mem_closure_ne_of_guideFrame_owner_ne`)
 can fail on a boundary of the guide, where the tie convention of the sampled guide may pick a
 label other than the one the guide assigns there. The source states its separation estimates for
 closures so that they remain valid for the sampled labels (lines 77–79), and the plane floors
-extend to closures, so the closure form suffices. The step lemmas below
+extend to closures, so the closure form suffices. In the step lemmas below
 (`bandBirth_step_guideFrame`, `bandDeath_step_guideFrame`, `centralBirth_step_guideFrame`,
-`edgeExchange_step_guideFrame`) are the bulk steps for the frames of sampled guides, with the
-three descriptions discharged. No injectivity of the owner map on labels is needed: a site whose
-label is `l` is owned by the party of `l`.
+`edgeExchange_step_guideFrame`) no separation premise is left: they are conditional only on
+Proposition 3.4, through `IsAngularScale`. No injectivity of the owner map on labels is needed: a
+site whose label is `l` is owned by the party of `l`.
 
 ## Main definitions
 
@@ -48,12 +54,15 @@ label is `l` is owned by the party of `l`.
 
 ## Main results
 
+* `mem_image_vertexZone_of_mem_outerHoles`: the outer hole sites of a frame whose holes are
+  centered at true vertices lie in the vertex zone.
 * `homogenize_endpointBlocks`, `homogenize_cornerBlocks`.
 * `guideFrame_holes_isTrueVertex`: description (i).
 * `sub_mem_closure_ne_of_reading_ne`, `mem_lensSample`: description (ii).
 * `sub_mem_closure_ne_of_guideFrame_owner_ne`: description (iii) in closure form.
 * `bandBirth_step_guideFrame`, `bandDeath_step_guideFrame`, `centralBirth_step_guideFrame`,
-  `edgeExchange_step_guideFrame`.
+  `edgeExchange_step_guideFrame`: an edge birth or death, the central birth, and the lens
+  exchange of an edge.
 
 ## References
 
@@ -73,6 +82,46 @@ noncomputable section
 namespace TNLean.PEPS.Approximation
 
 open Set Metric EncodedFrame Matrix QuantumCircuit.Party
+
+/-- A point lies in the translate `S + d` exactly when `x - d` lies in `S`. -/
+theorem mem_image_add_right_iff {S : Set (ℝ × ℝ)} {d x : ℝ × ℝ} :
+    x ∈ (· + d) '' S ↔ x - d ∈ S :=
+  ⟨fun ⟨y, hy, he⟩ => by rwa [← he, add_sub_cancel_right],
+    fun h => ⟨x - d, h, sub_add_cancel x d⟩⟩
+
+section VertexZone
+
+variable {ι : Type*} [Fintype ι] [DecidableEq ι] {q : ℕ} {pos : ι → ℝ × ℝ} {Party : Type*}
+
+/-- **Outer hole sites lie in the vertex zone.** If every hole of a frame is centered, after
+the translation by `-d`, at a true vertex of a guide `g`, with inner radius at most `r`, every
+outer hole site is placed within `2 r` of a true vertex of `g`, translated by `d`.
+
+Source: Polynomial-PEPS manuscript (Sept 24 2026), `06-geometry.tex:368–373` and `400–405`. -/
+theorem mem_image_vertexZone_of_mem_outerHoles {κ : Type*} (F : Frame pos q Party)
+    {g : ℝ × ℝ → κ} {r : ℝ} {d : ℝ × ℝ}
+    (hholes : ∀ h ∈ F.holes, IsTrueVertex g (h.patch.center - d) ∧ h.patch.scale ≤ r)
+    {x : ι} (hx : x ∈ F.outerHoles) : pos x ∈ (· + d) '' vertexZone g (2 * r) := by
+  obtain ⟨p, hp, hxp⟩ := mem_footprint.mp hx
+  obtain ⟨h, hh, rfl⟩ := List.mem_map.1 hp
+  refine mem_image_add_right_iff.2 ⟨_, (hholes h hh).1, ?_⟩
+  rw [dist_sub_right]
+  have hxp' := hxp
+  simp only [SquarePatch.outer, squareSample, Finset.mem_filter, Finset.mem_univ,
+    true_and] at hxp'
+  linarith [(hholes h hh).2]
+
+end VertexZone
+
+/-- The marked points of an edge operation, translated, number at most two. -/
+theorem card_edgeMarks_le (n : ℝ) (e : SquareEdge) (d : ℝ × ℝ) :
+    (({e.point n 0 0, e.point n n 0} : Finset (ℝ × ℝ)).image (· + d)).card ≤ 2 :=
+  Finset.card_image_le.trans (Finset.card_le_two)
+
+/-- The four corners, translated, number at most four. -/
+theorem card_cornerMarks_le (n : ℝ) (d : ℝ × ℝ) :
+    (({(0, 0), (n, 0), (0, n), (n, n)} : Finset (ℝ × ℝ)).image (· + d)).card ≤ 4 :=
+  Finset.card_image_le.trans (Finset.card_le_four)
 
 /-! ### The treated squares at the block -/
 
@@ -302,20 +351,13 @@ theorem angularSeparation_birthEnv_guideFrame {G f : ℝ × ℝ → κ} {d v : �
         (mem_image_vertexZone_of_mem_outerHoles _
           (guideFrame_holes_isTrueVertex hf hVf hhole) hx))))
 
-/-- The marked points of an edge operation, translated, number at most two. -/
-private theorem card_edgeMarks_le' (n : ℝ) (e : SquareEdge) (d : ℝ × ℝ) :
-    (({e.point n 0 0, e.point n n 0} : Finset (ℝ × ℝ)).image (· + d)).card ≤ 2 :=
-  Finset.card_image_le.trans (Finset.card_le_two)
-
-/-- The four corners, translated, number at most four. -/
-private theorem card_cornerMarks_le' (n : ℝ) (d : ℝ × ℝ) :
-    (({(0, 0), (n, 0), (0, n), (n, n)} : Finset (ℝ × ℝ)).image (· + d)).card ≤ 4 :=
-  Finset.card_image_le.trans (Finset.card_le_four)
-
-/-- **An edge birth for the frame of the sampled guide, conditional on Proposition 3.4.** In the
-setting of `bandBirth_step`, let the frame be the encoded frame of a reading `f`, along a
-displacement `v`, of the surrounding guide homogenized on the treated squares and moved to the
-block by `d`, with holes at true vertices of `f` of inner radius at most `ε₀ t`. Let `T` be a set
+/-- **An edge birth for the frame of the sampled guide, conditional on Proposition 3.4.** Let `D`,
+`L₀` be a slope and a threshold for Proposition 3.4 at accuracy `L^{-60}` with constants `a`, `A₀`,
+`m₀ ≥ 2`, with `a ≤ a₀ / 2`, let `L ≥ L₀` and `t = D log L` with `0 ≤ t ≤ n ≤ A₀ L`, and let
+`2 ε₀ ≤ a₀ / 2`. Let the frame be the encoded frame of a reading `f`, along a displacement `v`, of
+the surrounding guide of an elementary edge operation, homogenized on the treated squares of radius
+`t` and moved to the block by `d`, with holes at true vertices of `f` of inner radius at most
+`ε₀ t`. Let `T` be a set
 of sites, owned by the party of the surrounding label, outside every outer hole and of diameter
 at most `A₀ n`, at which the readings along `v` of the moved homogenized guides before and after
 the operation differ. Then the birth of `T` at `Q∘` is an allowed word using only `P∘` and `Q∘`,
@@ -348,7 +390,7 @@ theorem bandBirth_step_guideFrame (hD : IsAngularScale q G a A₀ m₀ 60 D L₀
       ‖toEuclideanLin w.op ((guideFrame pos q f own ph rank V hole hV).regRef Ω) -
         ((guideFrame pos q f own ph rank V hole hV).changeOwner T Q).regRef Ω‖ ≤
           (L : ℝ) ^ (-30 : ℤ) :=
-  bulkBirth_step hD hL hΩ hΩ₁ hpos _ hTP hTH ((card_edgeMarks_le' n e d).trans hm₀) htn hnL hdiam
+  bulkBirth_step hD hL hΩ hΩ₁ hpos _ hTP hTH ((card_edgeMarks_le n e d).trans hm₀) htn hnL hdiam
     (angularSeparation_birthEnv_guideFrame hf hVf hhole
       (op.angularSeparation_bandUpdate ht htn hε e g d) ht ha
       fun x hx => sub_mem_closure_ne_of_reading_ne hfb hfa (hT x hx))
@@ -388,19 +430,20 @@ theorem bandDeath_step_guideFrame (hD : IsAngularScale q G a A₀ m₀ 60 D L₀
       ‖toEuclideanLin (M.op chainEv)
           (((guideFrame pos q f own ph rank V hole hV).changeOwner T Q).regRef Ω) -
         (guideFrame pos q f own ph rank V hole hV).regRef Ω‖ ≤ (L : ℝ) ^ (-30 : ℤ) :=
-  bulkDeath_step hD hL hΩ hΩ₁ hpos _ hTP hTH ((card_edgeMarks_le' n e d).trans hm₀) htn hnL hdiam
+  bulkDeath_step hD hL hΩ hΩ₁ hpos _ hTP hTH ((card_edgeMarks_le n e d).trans hm₀) htn hnL hdiam
     (angularSeparation_birthEnv_guideFrame hf hVf hhole
       (op.angularSeparation_bandUpdate ht htn hε e g d) ht ha
       fun x hx => sub_mem_closure_ne_of_reading_ne hfb hfa (hT x hx))
 
-/-- **The central birth for the frame of the sampled guide, conditional on Proposition 3.4.** In
-the setting of `centralBirth_step`, let the frame be the encoded frame of a reading `f`, along
-`v`, of the starting guide homogenized to the old label on the treated squares about the four
-corners and moved to the block by `d`, with holes at true vertices of `f` of inner radius at most
-`ε₀ t`. If the target `T` is owned by the party of the old label, lies outside every outer hole,
-has diameter at most `A₀ n`, and consists of sites at which the readings along `v` of the moved
-homogenized starting and central guides differ, then the birth of `T` at `Q∘` is an allowed word
-using only `P∘` and `Q∘`, with at most one pair source and error `L^{-30}`.
+/-- **The central birth for the frame of the sampled guide, conditional on Proposition 3.4.** In the
+setting of `bandBirth_step_guideFrame`, with `m₀ ≥ 4`, let the frame be the encoded frame of a
+reading `f`, along `v`, of the starting guide of the repainting of an `n`-square, homogenized to the
+old label on the treated squares about the four corners and moved to the block by `d`, with holes at
+true vertices of `f` of inner radius at most `ε₀ t`. If the target `T` is owned by the party of the
+old label, lies outside every outer hole, has diameter at most `A₀ n`, and consists of sites at
+which the readings along `v` of the moved homogenized starting and central guides differ, then the
+birth of `T` at `Q∘` is an allowed word using only `P∘` and `Q∘`, with at most one pair source and
+error `L^{-30}`.
 
 Source: Polynomial-PEPS manuscript (Sept 24 2026), `06-geometry.tex:69–80`, `102–125`,
 `155–160`, `357–387` and `440–445`. -/
@@ -426,19 +469,21 @@ theorem centralBirth_step_guideFrame (hD : IsAngularScale q G a A₀ m₀ 60 D L
       ‖toEuclideanLin w.op ((guideFrame pos q f own ph rank V hole hV).regRef Ω) -
         ((guideFrame pos q f own ph rank V hole hV).changeOwner T Q).regRef Ω‖ ≤
           (L : ℝ) ^ (-30 : ℤ) :=
-  bulkBirth_step hD hL hΩ hΩ₁ hpos _ hTP hTH ((card_cornerMarks_le' R.n d).trans hm₀) htn hnL hdiam
+  bulkBirth_step hD hL hΩ hΩ₁ hpos _ hTP hTH ((card_cornerMarks_le R.n d).trans hm₀) htn hnL hdiam
     (angularSeparation_birthEnv_guideFrame hf hVf hhole
       (R.angularSeparation_central ht htn hε d) ht ha
       fun x hx => sub_mem_closure_ne_of_reading_ne hf hfa (hT x hx))
 
-/-- **The lens exchange of an edge for the frames of the sampled guides, conditional on
-Proposition 3.4.** In the setting of `edgeExchange_step`, let the frames of the two sheets be the
-encoded frames of readings `f₁`, `f₂`, along one displacement `v`, of the main and auxiliary
-guides homogenized to `C_e` on the treated squares and moved to the block by `d`, with holes at
-true vertices of the readings of inner radius at most `ε₀ t`, and let `Y` be the sites placed in
-the translated lens. Then the exchange is, after the relabellings of `lensExchange_step`, an
-allowed word using only the party of `C_e`, without pair resources, with error at most
-`4 L^{-30}`.
+/-- **The lens exchange of an edge for the frames of the sampled guides, conditional on Proposition
+3.4.** In the setting of `bandBirth_step_guideFrame`, with `0 < t` and `2 ε₀ (a₀ + 1) ≤ a₀ / 2`, let
+the frames of the two sheets be the encoded frames of readings `f₁`, `f₂`, along one displacement
+`v`, of the main guide at the start of the edge operation and the auxiliary guide, homogenized to
+`C_e` on the treated squares and moved to the block by `d`, with holes at true vertices of the
+readings of inner radius at most `ε₀ t`. Let `Y` be the sites placed in the translated lens, with
+every hole classified as outside or inside `Y`, and let the target `T` of `eq:exchange-partition`
+have diameter at most `A₀ n`. Then the exchange is, after the relabellings of `lensExchange_step`,
+an allowed word using only the party of `C_e`, without pair resources, with error at most `4
+L^{-30}`.
 
 Source: Polynomial-PEPS manuscript (Sept 24 2026), `06-geometry.tex:69–80`, `102–125`,
 `389–430` and `440–445`. -/
@@ -513,7 +558,7 @@ theorem edgeExchange_step_guideFrame (hD : IsAngularScale q G a A₀ m₀ 60 D L
   refine lensExchange_step_of_frontier hD hL hΩ hΩ₁ hpos _ _ _ out hout hin _
     (K := (· + d) '' edgeLens R.n e)
     (fun x => (mem_lensSample x).trans mem_image_add_right_iff.symm)
-    ((card_edgeMarks_le' R.n e d).trans hm₀) htn hnL hdiam fun x hx z hz => ?_
+    ((card_edgeMarks_le R.n e d).trans hm₀) htn hnL hdiam fun x hx z hz => ?_
   refine (mul_le_mul_of_nonneg_right ha (ht.le.trans (le_max_left _ _))).trans
     (hfl (pos x) ?_ z hz)
   have hZ := (Finset.mem_inter.1 hx).1

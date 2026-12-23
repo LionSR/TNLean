@@ -59,18 +59,18 @@ private theorem exists_complementWalk_of_integerCollar_joined
       torusRealProjection width height x ∉ torusRegionRealization R)
     (hjoin : ∀ a b : integerExteriorBand (Finset.univ.image L),
       JoinedIn (integerExteriorCollar (Finset.univ.image L))
-        (integerCellCenter a.1) (integerCellCenter b.1))
+        (integerCellCenter a.val) (integerCellCenter b.val))
     {v₀ v : {v // v ∈ R}}
     (p : ((Γₜ).induce (R : Set X)).Walk v₀ v)
     (w₀ w : {v // v ∈ Finset.univ \ R})
-    (h₀ : (Γₜ).Adj v₀.1 w₀.1) (h : (Γₜ).Adj v.1 w.1) :
+    (h₀ : (Γₜ).Adj v₀.val w₀.val) (h : (Γₜ).Adj v.val w.val) :
     ∃ q : ((Γₜ).induce ((Finset.univ \ R : Finset X) : Set X)).Walk w₀ w,
       torusWalkWinding (q.map ⟨Subtype.val, fun {_ _} h => h⟩) =
         torusWalkWinding
           ((SimpleGraph.Walk.cons h₀.symm (p.map ⟨Subtype.val, fun {_ _} h => h⟩)).append
             (SimpleGraph.Walk.cons h SimpleGraph.Walk.nil)) := by
   obtain ⟨a, b, ha, hb, hca, hcb, hw⟩ := exists_exterior_integerEndpoints_of_regionWalk
-    hL p w₀.1 w.1 (Finset.mem_sdiff.mp w₀.2).2 (Finset.mem_sdiff.mp w.2).2 h₀ h
+    hL p w₀.val w.val (Finset.mem_sdiff.mp w₀.property).2 (Finset.mem_sdiff.mp w.property).2 h₀ h
   have hc : integerCellCenter a ∈ integerExteriorCollar (Finset.univ.image L) ∧
       integerCellCenter b ∈ integerExteriorCollar (Finset.univ.image L) := by
     simpa only [integerExteriorCollar, integerCellCenter,
@@ -94,7 +94,7 @@ theorem exists_complementWalk_of_integerExteriorCollarGraph_connected
     {v₀ v : {v // v ∈ R}}
     (p : ((Γₜ).induce (R : Set X)).Walk v₀ v)
     (w₀ w : {v // v ∈ Finset.univ \ R})
-    (h₀ : (Γₜ).Adj v₀.1 w₀.1) (h : (Γₜ).Adj v.1 w.1) :
+    (h₀ : (Γₜ).Adj v₀.val w₀.val) (h : (Γₜ).Adj v.val w.val) :
     ∃ q : ((Γₜ).induce ((Finset.univ \ R : Finset X) : Set X)).Walk w₀ w,
       torusWalkWinding (q.map ⟨Subtype.val, fun {_ _} h => h⟩) =
         torusWalkWinding

@@ -171,7 +171,7 @@ theorem exists_ldAlgorithmProgram_valid_oracle_spec :
           let prog := fun U : IntervalSamplingChoices L q ↦
             ldAlgorithmProgram hq Φ h0 w etaLD width hwidth D Bop power s count xi
               A τ Bout (Module.finrank ℂ (G c₀)) xiR U
-          (∀ U, ALVVQuery.ForallQueries o ALVVQuery.IsBondBounded (prog U)) ∧
+          (∀ U, ForallQueries o ALVVQuery.IsBondBounded (prog U)) ∧
           (∀ U, FreeM.countQueries o (prog U) ≤ FreeM.cost o ALVVQuery.queryCost (prog U)) ∧
           (∀ U, FreeM.cost o ALVVQuery.queryCost (prog U) ≤
             ldAlgorithmCostBound L q width D Bop power s count τ xi Bout) ∧
@@ -237,7 +237,7 @@ theorem exists_ldAlgorithmProgram_valid_oracle_spec :
     exact forallQueries_isBondBounded_ldAlgorithmProgram_of_valid ho hq Φ h0 h1 hw hLD.le rfl
       hwidth le_rfl le_rfl hleaf le_rfl hxi A hτ1 hxiR0 rfl U
   · intro U
-    exact ALVVQuery.countQueries_le_cost o ALVVQuery.queryCost (fun op ↦ op.one_le_queryCost)
+    exact countQueries_le_cost o ALVVQuery.queryCost (fun op ↦ op.one_le_queryCost)
       (prog U)
   · intro U
     exact cost_ldAlgorithmProgram_le o hq Φ h0 w etaLD width hwidth D Bop power s count xi
@@ -313,7 +313,7 @@ theorem exists_ldAlgorithmProgram_honest_oracle_spec :
         let prog := fun U : IntervalSamplingChoices L q ↦
           ldAlgorithmProgram hq Φ h0 w etaLD width hwidth D Bop power s count xi
             A τ Bout (Module.finrank ℂ (G c₀)) xiR U
-        (∀ U, ALVVQuery.ForallQueries o ALVVQuery.IsBondBounded (prog U)) ∧
+        (∀ U, ForallQueries o ALVVQuery.IsBondBounded (prog U)) ∧
         (∀ U, FreeM.countQueries o (prog U) ≤ FreeM.cost o ALVVQuery.queryCost (prog U)) ∧
         (∀ U, FreeM.cost o ALVVQuery.queryCost (prog U) ≤
           ldAlgorithmCostBound L q width D Bop power s count τ xi Bout) ∧

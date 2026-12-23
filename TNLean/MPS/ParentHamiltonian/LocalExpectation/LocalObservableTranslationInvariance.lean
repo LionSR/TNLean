@@ -31,7 +31,7 @@ private theorem finiteChainConfigEquiv_translation_restrict (α : Type*) (a b : 
   congr 1
   apply Fin.ext
   change (((Finset.equivMap (Equiv.addRight b).toEmbedding (finiteChainRegion a N)) x : ℤ)
-    - (a + b)).toNat = (x.1 - a).toNat
+    - (a + b)).toNat = (x.val - a).toNat
   rw [siteTranslation_apply_val]
   congr 1
   omega
@@ -54,20 +54,9 @@ theorem intervalCoordinates_localTranslation (α : Type*) [Fintype α] [Decidabl
       (Config.splitEquiv (translateRegion_finiteChainRegion a b N).le
         (finiteChainConfigEquiv α N (a + b) τ)).2 := by
     funext x
-    have hx := Finset.mem_sdiff.mp x.2
+    have hx := Finset.mem_sdiff.mp x.property
     exact False.elim (hx.2 (by simpa only [translateRegion_finiteChainRegion] using hx.1))
   simp only [hcomp, ite_true, mul_one]
-
-private theorem exists_subset_finiteChainRegion (Λ : Finset ℤ) :
-    ∃ (a : ℤ) (N : ℕ), Λ ⊆ finiteChainRegion a N := by
-  obtain ⟨u, hu⟩ := Finset.exists_le Λ
-  obtain ⟨a, ha⟩ := Finset.exists_ge Λ
-  refine ⟨a, (u + 1 - a).toNat, ?_⟩
-  intro x hx
-  have hxupper := hu x hx
-  have hxlower := ha x hx
-  simp only [finiteChainRegion, Finset.mem_Ico]
-  omega
 
 end SpinChain
 

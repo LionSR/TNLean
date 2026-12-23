@@ -182,7 +182,7 @@ theorem supportAlgebraMatrixSize_quasiLocalTranslation_neg_one_even (x : ℤ) :
         (Fin (Fintype.card (Config α (leftPair x)))) ℂ := by
     rw [(supportAlgebras_quasiLocalTranslation_neg_one x).1]
     exact (fullMatrixSubtypeEquiv (Config α (leftPair x))).trans
-      (Matrix.matrixReindexStarAlgEquiv (Fintype.equivFin (Config α (leftPair x))))
+      (Matrix.reindexStarAlgEquiv ℂ ℂ (Fintype.equivFin (Config α (leftPair x))))
   have hsize := supportAlgebraMatrixSize_even_eq_of_equiv
     (quasiLocalTranslation_propagatesWithin_neg_one α) x e
   have hcard : Fintype.card (Config α (leftPair x)) = Fintype.card α * Fintype.card α := by
@@ -215,7 +215,7 @@ theorem supportAlgebraMatrixSize_quasiLocalTranslation_one_odd (x : ℤ) :
         (Fin (Fintype.card (Config α (rightPair x)))) ℂ := by
     rw [(supportAlgebras_quasiLocalTranslation_one x).2]
     exact (fullMatrixSubtypeEquiv (Config α (rightPair x))).trans
-      (Matrix.matrixReindexStarAlgEquiv (Fintype.equivFin (Config α (rightPair x))))
+      (Matrix.reindexStarAlgEquiv ℂ ℂ (Fintype.equivFin (Config α (rightPair x))))
   have hsize := supportAlgebraMatrixSize_odd_eq_of_equiv
     (quasiLocalTranslation_propagatesWithin_one α) x e
   have hcard : Fintype.card (Config α (rightPair x)) = Fintype.card α * Fintype.card α := by

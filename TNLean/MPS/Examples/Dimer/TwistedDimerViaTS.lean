@@ -9,7 +9,7 @@ import TNLean.MPS.Examples.Dimer.TwistedDimerRefine
 # The twisted quantum dimer is a renormalization fixed point
 
 **Scope: the coarse-graining map and the fixed-point statement.** This file
-completes `TNLean.MPS.MPDO.TwistedDimerRefine` with the second of the two
+completes `TNLean.MPS.Examples.Dimer.TwistedDimerRefine` with the second of the two
 trace-preserving completely positive maps of arXiv:1606.00608, Definition 4.1,
 and concludes that the $\mathbb Z_2$-twisted quantum dimer satisfies that
 definition.  The tensor is a project example motivated by the

@@ -199,7 +199,7 @@ theorem cutRank_operatorCoefficientTensor_openBoundary_le {d D N k : ℕ}
   exact cutRank_openBoundary_le _ l r hk
 
 /-- The bound on all consecutive operator cuts of an ordinary periodic MPO,
-in the exact form consumed by the finite-unitary circuit theorem.
+in the exact form used by the finite-unitary circuit theorem.
 Source: arXiv:2508.08160v2, lines 812--816 of the local source, and Section 5
 of `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`. -/
 theorem cutRank_operatorCoefficientTensor_mpo_le_all {d D N : ℕ}

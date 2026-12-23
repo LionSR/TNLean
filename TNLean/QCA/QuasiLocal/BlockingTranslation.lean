@@ -191,8 +191,8 @@ private lemma localBlocking_translation (α : Type*) [Fintype α] [DecidableEq �
       (Config.splitEquiv (expandedRegion_translateRegion_subset L a Λ) x).2 =
         (Config.splitEquiv (expandedRegion_translateRegion_subset L a Λ) y).2 := by
     funext i
-    exact False.elim ((Finset.mem_sdiff.mp i.2).2
-      (hreverse (Finset.mem_sdiff.mp i.2).1))
+    exact False.elim ((Finset.mem_sdiff.mp i.property).2
+      (hreverse (Finset.mem_sdiff.mp i.property).1))
   rw [ite_eq_left hcomp, mul_one, localBlocking_apply, localTranslation_apply,
     localTranslation_apply, localBlocking_apply]
   have hconfig (w : Config α (translateRegion (a * L) (expandedRegion L Λ))) :

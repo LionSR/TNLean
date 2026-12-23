@@ -69,7 +69,7 @@ theorem withLpMap_cyclicRestrictₗ_pinnedGlobalState_eq [Finite α]
     (L : α → Matrix (Fin b) (Fin a) ℂ)
     (N : ℕ) (hN : 0 < N) (i : Fin (6 * N + 1))
     (hi : i ∈ uncleTrialEndpointBonds N hN) (τ : (Fin (6 * N + 1) → α)) :
-    LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) 2 i τ) (uncleTrialPinnedGlobalState A B R L N
+    LinearMap.withLpMap 2 (cyclicRestrictₗ 2 i τ) (uncleTrialPinnedGlobalState A B R L N
         hN i) =
       uncleTrialPinnedEndpointState A B R L N hN i τ := by
   classical
@@ -81,11 +81,11 @@ theorem withLpMap_cyclicRestrictₗ_pinnedGlobalState_eq [Finite α]
   · simp only [uncleTrialPinnedGlobalState, uncleTrialPinnedEndpointState]
     ext σ
     change uncleTwoWallTrial A B R L N 1 (3 * N - 1) (N + 1) N
-      ((cyclicCfg (by omega) 2 (⟨N - 1, by omega⟩ : Fin (6 * N + 1)) σ τ) ∘
+      ((replaceWindow 2 (⟨N - 1, by omega⟩ : Fin (6 * N + 1)) τ σ) ∘
         Fin.cast (by omega)) = _
-    rw [cyclicCfg_eq_contiguousCfg
+    rw [replaceWindow_eq_contiguousCfg
       (i := (⟨N - 1, by omega⟩ : Fin (6 * N + 1))) (L := 2)
-      (by omega) (by omega) (by change N - 1 + 2 ≤ 6 * N + 1; omega),
+      (by change N - 1 + 2 ≤ 6 * N + 1; omega),
       uncleTwoWallTrial_cast_apply_segments]
     simp only [show N + 1 + (3 * N - 1) = 4 * N by omega,
       show 4 * N + (N + 1) = 5 * N + 1 by omega]
@@ -107,11 +107,11 @@ theorem withLpMap_cyclicRestrictₗ_pinnedGlobalState_eq [Finite α]
       ite_eq_right (ne_of_gt h01)]
     ext σ
     change uncleTwoWallTrial A B R L (2 * N) 1 (2 * N - 1) (N + 1) N
-      ((cyclicCfg (by omega) 2 (⟨2 * N, by omega⟩ : Fin (6 * N + 1)) σ τ) ∘
+      ((replaceWindow 2 (⟨2 * N, by omega⟩ : Fin (6 * N + 1)) τ σ) ∘
         Fin.cast (by omega)) = _
-    rw [cyclicCfg_eq_contiguousCfg
+    rw [replaceWindow_eq_contiguousCfg
       (i := (⟨2 * N, by omega⟩ : Fin (6 * N + 1))) (L := 2)
-      (by omega) (by omega) (by change 2 * N + 2 ≤ 6 * N + 1; omega),
+      (by change 2 * N + 2 ≤ 6 * N + 1; omega),
       uncleTwoWallTrial_cast_apply_segments]
     simp only [show 2 * N + 1 + (2 * N - 1) = 4 * N by omega,
       show 4 * N + (N + 1) = 5 * N + 1 by omega]
@@ -132,11 +132,11 @@ theorem withLpMap_cyclicRestrictₗ_pinnedGlobalState_eq [Finite α]
       ite_eq_right (ne_of_gt (h01.trans h12)), ite_eq_right (ne_of_gt h12)]
     ext σ
     change uncleTwoWallTrial A B R L N (N + 1) (2 * N - 1) 1 (2 * N)
-      ((cyclicCfg (by omega) 2 (⟨4 * N - 1, by omega⟩ : Fin (6 * N + 1)) σ τ) ∘
+      ((replaceWindow 2 (⟨4 * N - 1, by omega⟩ : Fin (6 * N + 1)) τ σ) ∘
         Fin.cast (by omega)) = _
-    rw [cyclicCfg_eq_contiguousCfg
+    rw [replaceWindow_eq_contiguousCfg
       (i := (⟨4 * N - 1, by omega⟩ : Fin (6 * N + 1))) (L := 2)
-      (by omega) (by omega) (by change 4 * N - 1 + 2 ≤ 6 * N + 1; omega),
+      (by change 4 * N - 1 + 2 ≤ 6 * N + 1; omega),
       uncleTwoWallTrial_cast_apply_segments]
     simp only [show N + (N + 1) = 2 * N + 1 by omega,
       show 2 * N + 1 + (2 * N - 1) = 4 * N by omega]
@@ -163,11 +163,11 @@ theorem withLpMap_cyclicRestrictₗ_pinnedGlobalState_eq [Finite α]
       ite_eq_right (ne_of_gt h23)]
     ext σ
     change uncleTwoWallTrial A B R L N (N + 1) (3 * N - 1) 1 N
-      ((cyclicCfg (by omega) 2 (⟨5 * N, by omega⟩ : Fin (6 * N + 1)) σ τ) ∘
+      ((replaceWindow 2 (⟨5 * N, by omega⟩ : Fin (6 * N + 1)) τ σ) ∘
         Fin.cast (by omega)) = _
-    rw [cyclicCfg_eq_contiguousCfg
+    rw [replaceWindow_eq_contiguousCfg
       (i := (⟨5 * N, by omega⟩ : Fin (6 * N + 1))) (L := 2)
-      (by omega) (by omega) (by change 5 * N + 2 ≤ 6 * N + 1; omega),
+      (by change 5 * N + 2 ≤ 6 * N + 1; omega),
       uncleTwoWallTrial_cast_apply_segments]
     simp only [show N + (N + 1) = 2 * N + 1 by omega,
       show 2 * N + 1 + (3 * N - 1) = 5 * N by omega]

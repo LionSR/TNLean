@@ -22,9 +22,6 @@ spectral bound is supplied; no bound is deduced from a physical Hamiltonian gap.
 
 open MPTensor
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
 open scoped Matrix Topology
 open Filter
 

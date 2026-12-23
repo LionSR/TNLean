@@ -158,8 +158,8 @@ theorem reducedBlockState_reindex_isThreeSiteFamilyClosure_of_sameMPV₂Pos
     IsThreeSiteFamilyClosure
       (fun j ↦ S.basis j)
       (S.normalizedThreeSiteClosingMatrix M L)
-      (Matrix.reindex (_root_.finThreeArrowEquiv (Fin d))
-        (_root_.finThreeArrowEquiv (Fin d))
+      (Matrix.reindex (finThreeArrowEquiv (Fin d))
+        (finThreeArrowEquiv (Fin d))
         (M.reducedBlockState (L + 3) 3 (by omega))) := by
   classical
   unfold IsThreeSiteFamilyClosure
@@ -256,8 +256,8 @@ theorem reducedBlockState_four_threeSiteFamilyClosure_nonzero_closing
     IsThreeSiteFamilyClosure
         (fun j ↦ S.basis j)
         (S.normalizedThreeSiteClosingMatrix M 1)
-        (Matrix.reindex (_root_.finThreeArrowEquiv (Fin d))
-          (_root_.finThreeArrowEquiv (Fin d))
+        (Matrix.reindex (finThreeArrowEquiv (Fin d))
+          (finThreeArrowEquiv (Fin d))
           (M.reducedBlockState 4 3 (by omega))) ∧
       ∀ j : Fin S.basisCount,
         S.normalizedThreeSiteClosingMatrix M 1 j ≠ 0 := by

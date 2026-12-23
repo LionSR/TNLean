@@ -235,7 +235,7 @@ theorem uncleInteraction_trial_pin_first_endpoint
     let φ := (WithLp.linearEquiv 2 ℂ (NSiteSpace α (6 * N + 1))).symm
       (uncleTwoWallTrialSource A B R L N)
     Matrix.toEuclideanLin (uncleInteraction A B R L)
-        (LinearMap.withLpMap 2 (cyclicRestrictₗ (by omega) 2 (⟨N - 1, by omega⟩ : Fin (6 * N + 1))
+        (LinearMap.withLpMap 2 (cyclicRestrictₗ 2 (⟨N - 1, by omega⟩ : Fin (6 * N + 1))
             τ) φ) =
       Matrix.toEuclideanLin
           (uncleInteraction A B R L) ((WithLp.linearEquiv 2 ℂ (NSiteSpace α 2)).symm
@@ -245,12 +245,11 @@ theorem uncleInteraction_trial_pin_first_endpoint
   dsimp only
   change Matrix.toEuclideanLin (uncleInteraction A B R L)
     ((WithLp.linearEquiv 2 ℂ (NSiteSpace α 2)).symm
-      (cyclicRestrictₗ (by omega) 2 (⟨N - 1, by omega⟩ : Fin (6 * N + 1)) τ
+      (cyclicRestrictₗ 2 (⟨N - 1, by omega⟩ : Fin (6 * N + 1)) τ
         (uncleTwoWallTrialSource A B R L N))) = _
   rw [cyclicRestrictₗ_eq_contiguousRestrictₗ
-    (i := (⟨N - 1, by omega⟩ : Fin (6 * N + 1))) (L := 2)
-    (by omega) (by omega) (by change N - 1 + 2 ≤ 6 * N + 1; omega)]
-  have hfun : contiguousRestrictₗ (N - 1) 2 (by omega) τ
+    (i := (⟨N - 1, by omega⟩ : Fin (6 * N + 1))) (L := 2) (by change N - 1 + 2 ≤ 6 * N + 1; omega)]
+  have hfun : contiguousRestrictₗ (N - 1) 2 τ
       (uncleTwoWallTrialSource A B R L N) =
       fun σ ↦ uncleTwoWallCoefficient A B R L
         (uncleConfigSegment τ 0 (N - 1) (by omega) ++ [σ 0])
@@ -292,7 +291,7 @@ theorem uncleInteraction_trial_pin_second_endpoint
     let φ := (WithLp.linearEquiv 2 ℂ (NSiteSpace α (6 * N + 1))).symm
       (uncleTwoWallTrialSource A B R L N)
     Matrix.toEuclideanLin (uncleInteraction A B R L)
-        (LinearMap.withLpMap 2 (cyclicRestrictₗ (by omega) 2 (⟨2 * N, by omega⟩ : Fin (6 * N + 1))
+        (LinearMap.withLpMap 2 (cyclicRestrictₗ 2 (⟨2 * N, by omega⟩ : Fin (6 * N + 1))
             τ) φ) =
       Matrix.toEuclideanLin
           (uncleInteraction A B R L) ((WithLp.linearEquiv 2 ℂ (NSiteSpace α 2)).symm
@@ -302,12 +301,11 @@ theorem uncleInteraction_trial_pin_second_endpoint
   dsimp only
   change Matrix.toEuclideanLin (uncleInteraction A B R L)
     ((WithLp.linearEquiv 2 ℂ (NSiteSpace α 2)).symm
-      (cyclicRestrictₗ (by omega) 2 (⟨2 * N, by omega⟩ : Fin (6 * N + 1)) τ
+      (cyclicRestrictₗ 2 (⟨2 * N, by omega⟩ : Fin (6 * N + 1)) τ
         (uncleTwoWallTrialSource A B R L N))) = _
   rw [cyclicRestrictₗ_eq_contiguousRestrictₗ
-    (i := (⟨2 * N, by omega⟩ : Fin (6 * N + 1))) (L := 2)
-    (by omega) (by omega) (by change 2 * N + 2 ≤ 6 * N + 1; omega)]
-  have hfun : contiguousRestrictₗ (2 * N) 2 (by omega) τ
+    (i := (⟨2 * N, by omega⟩ : Fin (6 * N + 1))) (L := 2) (by change 2 * N + 2 ≤ 6 * N + 1; omega)]
+  have hfun : contiguousRestrictₗ (2 * N) 2 τ
       (uncleTwoWallTrialSource A B R L N) =
       fun σ ↦ uncleTwoWallCoefficient A B R L
         (uncleConfigSegment τ 0 N (by omega))
@@ -350,7 +348,7 @@ theorem uncleInteraction_trial_pin_third_endpoint
     let φ := (WithLp.linearEquiv 2 ℂ (NSiteSpace α (6 * N + 1))).symm
       (uncleTwoWallTrialSource A B R L N)
     Matrix.toEuclideanLin (uncleInteraction A B R L)
-        (LinearMap.withLpMap 2 (cyclicRestrictₗ (by omega) 2 (⟨4 * N - 1, by omega⟩ : Fin (6 * N +
+        (LinearMap.withLpMap 2 (cyclicRestrictₗ 2 (⟨4 * N - 1, by omega⟩ : Fin (6 * N +
             1)) τ) φ) =
       Matrix.toEuclideanLin
           (uncleInteraction A B R L) ((WithLp.linearEquiv 2 ℂ (NSiteSpace α 2)).symm
@@ -360,12 +358,12 @@ theorem uncleInteraction_trial_pin_third_endpoint
   dsimp only
   change Matrix.toEuclideanLin (uncleInteraction A B R L)
     ((WithLp.linearEquiv 2 ℂ (NSiteSpace α 2)).symm
-      (cyclicRestrictₗ (by omega) 2 (⟨4 * N - 1, by omega⟩ : Fin (6 * N + 1)) τ
+      (cyclicRestrictₗ 2 (⟨4 * N - 1, by omega⟩ : Fin (6 * N + 1)) τ
         (uncleTwoWallTrialSource A B R L N))) = _
   rw [cyclicRestrictₗ_eq_contiguousRestrictₗ
     (i := (⟨4 * N - 1, by omega⟩ : Fin (6 * N + 1))) (L := 2)
-    (by omega) (by omega) (by change 4 * N - 1 + 2 ≤ 6 * N + 1; omega)]
-  have hfun : contiguousRestrictₗ (4 * N - 1) 2 (by omega) τ
+    (by change 4 * N - 1 + 2 ≤ 6 * N + 1; omega)]
+  have hfun : contiguousRestrictₗ (4 * N - 1) 2 τ
       (uncleTwoWallTrialSource A B R L N) =
       fun σ ↦ uncleTwoWallCoefficient A B R L
         (uncleConfigSegment τ 0 N (by omega))
@@ -410,7 +408,7 @@ theorem uncleInteraction_trial_pin_fourth_endpoint
     let φ := (WithLp.linearEquiv 2 ℂ (NSiteSpace α (6 * N + 1))).symm
       (uncleTwoWallTrialSource A B R L N)
     Matrix.toEuclideanLin (uncleInteraction A B R L)
-        (LinearMap.withLpMap 2 (cyclicRestrictₗ (by omega) 2 (⟨5 * N, by omega⟩ : Fin (6 * N + 1))
+        (LinearMap.withLpMap 2 (cyclicRestrictₗ 2 (⟨5 * N, by omega⟩ : Fin (6 * N + 1))
             τ) φ) =
       Matrix.toEuclideanLin
           (uncleInteraction A B R L) ((WithLp.linearEquiv 2 ℂ (NSiteSpace α 2)).symm
@@ -420,12 +418,11 @@ theorem uncleInteraction_trial_pin_fourth_endpoint
   dsimp only
   change Matrix.toEuclideanLin (uncleInteraction A B R L)
     ((WithLp.linearEquiv 2 ℂ (NSiteSpace α 2)).symm
-      (cyclicRestrictₗ (by omega) 2 (⟨5 * N, by omega⟩ : Fin (6 * N + 1)) τ
+      (cyclicRestrictₗ 2 (⟨5 * N, by omega⟩ : Fin (6 * N + 1)) τ
         (uncleTwoWallTrialSource A B R L N))) = _
   rw [cyclicRestrictₗ_eq_contiguousRestrictₗ
-    (i := (⟨5 * N, by omega⟩ : Fin (6 * N + 1))) (L := 2)
-    (by omega) (by omega) (by change 5 * N + 2 ≤ 6 * N + 1; omega)]
-  have hfun : contiguousRestrictₗ (5 * N) 2 (by omega) τ
+    (i := (⟨5 * N, by omega⟩ : Fin (6 * N + 1))) (L := 2) (by change 5 * N + 2 ≤ 6 * N + 1; omega)]
+  have hfun : contiguousRestrictₗ (5 * N) 2 τ
       (uncleTwoWallTrialSource A B R L N) =
       fun σ ↦ uncleTwoWallCoefficient A B R L
         (uncleConfigSegment τ 0 N (by omega))
@@ -502,7 +499,7 @@ theorem uncleInteraction_trial_eq_pinnedEndpointState
     let φ := (WithLp.linearEquiv 2 ℂ (NSiteSpace α (6 * N + 1))).symm
       (uncleTwoWallTrialSource A B R L N)
     Matrix.toEuclideanLin (uncleInteraction A B R L) (LinearMap.withLpMap 2 (cyclicRestrictₗ
-        (Fin.pos i) 2 i τ) φ) =
+        2 i τ) φ) =
       Matrix.toEuclideanLin
           (uncleInteraction A B R L) (uncleTrialPinnedEndpointState A B R L N hN i τ) := by
   have h01 : N - 1 < 2 * N := by omega

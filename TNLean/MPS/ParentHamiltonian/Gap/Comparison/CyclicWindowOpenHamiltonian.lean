@@ -46,7 +46,6 @@ theorem cyclicWindowsDisjoint_cyclicForwardSite_of_oriented_separation
   have haR : a < R := hki
   have hbR : b < R := hkj
   have haN : a < N := by omega
-  have hbN : b < N := by omega
   have hka : k = cyclicForwardSite i a := by
     simpa [a, cyclicForwardSite] using
       eq_cyclic_site_of_offset_eq (Fin.pos i) (i := i) (k := k) (r := a) rfl
@@ -144,14 +143,14 @@ omit [DecidableEq α] [Fintype α] in
 /-- Replacing coordinates inside a subwindow of the active block leaves the spectator
 configuration unchanged. This is the finite-interval geometry in Nachtergaele,
 arXiv:cond-mat/9410110, equation (3.12). -/
-theorem cyclicCfg_join_cyclicActiveBlock [Finite α] {N W R : ℕ}
+theorem replaceWindow_join_cyclicActiveBlock [Finite α] {N W R : ℕ}
     (hWN : W ≤ N) (s : Fin N) (q : Fin W)
     (hqR : q.val + R ≤ W) (ω : (Fin R → α)) (σ : (Fin W → α))
     (τ : (Fin (N - W) → α)) :
-    cyclicCfg (Fin.pos s) R (cyclicForwardSite s q.val) ω
-        ((cyclicActiveBlockConfigEquiv (α := α) W hWN s).symm (σ, τ)) =
+    replaceWindow R (cyclicForwardSite s q.val)
+        ((cyclicActiveBlockConfigEquiv (α := α) W hWN s).symm (σ, τ)) ω =
       (cyclicActiveBlockConfigEquiv (α := α) W hWN s).symm
-        (cyclicCfg (Fin.pos q) R q ω σ, τ) := by
+        (replaceWindow R q σ ω, τ) := by
   classical
   have : Fintype α := Fintype.ofFinite α
   funext k
@@ -159,13 +158,13 @@ theorem cyclicCfg_join_cyclicActiveBlock [Finite α] {N W R : ℕ}
   have hkx : cyclicWindowIndexEquiv W N hWN s x = k := by simp [x]
   rcases x with r | r
   · rw [← hkx, cyclicWindowIndexEquiv_inl]
-    change cyclicCfg (Fin.pos s) R (cyclicForwardSite s q.val) ω
-        ((cyclicActiveBlockConfigEquiv (α := α) W hWN s).symm (σ, τ))
+    change replaceWindow R (cyclicForwardSite s q.val)
+        ((cyclicActiveBlockConfigEquiv (α := α) W hWN s).symm (σ, τ)) ω
           (cyclicForwardSite s r.val) =
       (cyclicActiveBlockConfigEquiv (α := α) W hWN s).symm
-        (cyclicCfg (Fin.pos q) R q ω σ, τ) (cyclicForwardSite s r.val)
+        (replaceWindow R q σ ω, τ) (cyclicForwardSite s r.val)
     rw [cyclicActiveBlockConfigEquiv_symm_apply_window]
-    simp only [cyclicCfg]
+    simp only [replaceWindow]
     have hglobalOffset (hqr : q.val ≤ r.val) :
         ((cyclicForwardSite s r.val).val + N -
           (cyclicForwardSite s q.val).val) % N = r.val - q.val := by
@@ -198,8 +197,6 @@ theorem cyclicCfg_join_cyclicActiveBlock [Finite α] {N W R : ℕ}
               rw [cyclicForwardSite_forwardSite]
               apply Fin.ext
               simp only [cyclicForwardSite, Fin.val_mk]
-              have hqN : q.val < N := by omega
-              have hrN : r.val < N := by omega
               have hsum : q.val + (N - (q.val - r.val)) = r.val + N := by omega
               rw [hsum]
               simpa [Nat.add_assoc] using
@@ -233,14 +230,14 @@ theorem cyclicCfg_join_cyclicActiveBlock [Finite α] {N W R : ℕ}
       congr 1
       omega
     rw [hsite]
-    change cyclicCfg (Fin.pos s) R (cyclicForwardSite s q.val) ω
-        ((cyclicActiveBlockConfigEquiv (α := α) W hWN s).symm (σ, τ))
+    change replaceWindow R (cyclicForwardSite s q.val)
+        ((cyclicActiveBlockConfigEquiv (α := α) W hWN s).symm (σ, τ)) ω
           (cyclicForwardSite s (W + r.val)) =
       (cyclicActiveBlockConfigEquiv (α := α) W hWN s).symm
-        (cyclicCfg (Fin.pos q) R q ω σ, τ)
+        (replaceWindow R q σ ω, τ)
           (cyclicForwardSite s (W + r.val))
     rw [cyclicActiveBlockConfigEquiv_symm_apply_spectator]
-    simp only [cyclicCfg]
+    simp only [replaceWindow]
     have hnot : ¬((cyclicForwardSite s (W + r.val)).val + N -
         (cyclicForwardSite s q.val).val) % N < R := by
       intro hoff
@@ -275,7 +272,6 @@ theorem extractWindow_join_cyclicActiveBlock [Finite α] {N W R : ℕ}
   have : Fintype α := Fintype.ofFinite α
   funext r
   have hqrW : q.val + r.val < W := by omega
-  have hqrN : q.val + r.val < N := by omega
   have hsite :
       cyclicForwardSite (cyclicForwardSite s q.val) r.val =
         cyclicForwardSite s (q.val + r.val) :=
@@ -310,14 +306,14 @@ theorem toEuclideanLin_translationInvariant_term_apply (hRN : R ≤ N)
     (σ : (Fin N → α)) :
     haveI : NeZero N := NeZero.of_pos i.pos;
     Matrix.toEuclideanLin ((ManyBody.Interaction.translationInvariant N h).term i) v σ =
-      Matrix.toEuclideanLin h (LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) R i σ)
+      Matrix.toEuclideanLin h (LinearMap.withLpMap 2 (cyclicRestrictₗ R i σ)
           v) (extractWindow R i σ) := by
   have : NeZero N := NeZero.of_pos i.pos
   rw [ManyBody.Interaction.translationInvariant_term_of_le _ hRN i, Matrix.toLpLin_apply,
     Matrix.toLpLin_apply]
   change Matrix.mulVec (ManyBody.placeAlong (X := fun _ ↦ α) (ManyBody.ringWindow hRN i) h)
     (WithLp.ofLp v) σ = Matrix.mulVec h _ _
-  rw [ManyBody.placeAlong_mulVec_apply_of _ _ _ σ (replaceWindow R hRN i σ)
+  rw [ManyBody.placeAlong_mulVec_apply_of _ _ _ σ (replaceWindow R i σ)
     (replaceWindow_ringWindow hRN i σ)
     (fun τ _ hv ↦ replaceWindow_of_forall_ringWindow_ne hRN i σ τ hv)]
   rfl
@@ -329,9 +325,9 @@ theorem toEuclideanLin_translationInvariant_term_eq_inv_smul_sum (hRN : R ≤ N)
     haveI : NeZero N := NeZero.of_pos i.pos;
     Matrix.toEuclideanLin ((ManyBody.Interaction.translationInvariant N h).term i) =
       (((Fintype.card α ^ R : ℕ) : ℂ)⁻¹) • ∑ τ : (Fin N → α),
-        (LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) R i
+        (LinearMap.withLpMap 2 (cyclicRestrictₗ R i
             τ)).adjoint ∘ₗ Matrix.toEuclideanLin h ∘ₗ
-          LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) R i τ) := by
+          LinearMap.withLpMap 2 (cyclicRestrictₗ R i τ) := by
   have : NeZero N := NeZero.of_pos i.pos
   ext v σ
   rw [toEuclideanLin_translationInvariant_term_apply hRN,
@@ -370,20 +366,20 @@ theorem toEuclideanLin_translationInvariant_term_conj_cyclicActiveBlock
   rw [toEuclideanLin_translationInvariant_term_apply (by omega : R ≤ N),
     toEuclideanLin_translationInvariant_term_apply (by omega : R ≤ W)]
   have hrestrict :
-      LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos (cyclicForwardSite s q.val)) R
+      LinearMap.withLpMap 2 (cyclicRestrictₗ R
           (cyclicForwardSite s q.val) ((cyclicActiveBlockConfigEquiv (α := α) W hWN s).symm (σ, τ)))
           ((cyclicActiveBlockConfigLinearIsometryEquiv (α := α) W hWN s).symm x) =
-        LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos q) R q σ)
+        LinearMap.withLpMap 2 (cyclicRestrictₗ R q σ)
           (ContinuousLinearMap.rightFiber x τ) := by
     apply PiLp.ext
     intro ω
     change (cyclicActiveBlockConfigLinearIsometryEquiv (α := α) W hWN s).symm x
-        (cyclicCfg (Fin.pos (cyclicForwardSite s q.val)) R
-          (cyclicForwardSite s q.val) ω
-          ((cyclicActiveBlockConfigEquiv (α := α) W hWN s).symm (σ, τ))) =
-      x (cyclicCfg (Fin.pos q) R q ω σ, τ)
+        (replaceWindow R
+          (cyclicForwardSite s q.val) ((cyclicActiveBlockConfigEquiv (α := α) W hWN s).symm (σ, τ))
+          ω) =
+      x (replaceWindow R q σ ω, τ)
     rw [cyclicActiveBlockConfigLinearIsometryEquiv_symm_apply_apply,
-      cyclicCfg_join_cyclicActiveBlock hWN s q hqR]
+      replaceWindow_join_cyclicActiveBlock hWN s q hqR]
     simp
   rw [hrestrict,
     extractWindow_join_cyclicActiveBlock hWN s q hqR σ τ]
@@ -413,15 +409,15 @@ theorem cyclicActiveBlock_toEuclideanLin_translationInvariant_term_apply
   apply congrArg
     (fun w : EuclideanSpace ℂ (Fin R → α) => Matrix.toEuclideanLin h w (extractWindow R i σ))
   ext ω
-  change ψ (cyclicCfg (Fin.pos i) R i ω σ) = ψ (e.symm (ω, (e σ).2))
+  change ψ (replaceWindow R i σ ω) = ψ (e.symm (ω, (e σ).2))
   rcases Nat.eq_zero_or_pos R with rfl | hR
   · have hω : ω = (e σ).1 := Subsingleton.elim _ _
     rw [hω, Prod.mk.eta, Equiv.symm_apply_apply]
-    exact congrArg ψ (funext fun k ↦ by simp [cyclicCfg])
-  · have hfull (ξ : (Fin R → α)) : cyclicCfg hR R (⟨0, hR⟩ : Fin R) ω ξ = ω := by
+    exact congrArg ψ (funext fun k ↦ by simp [replaceWindow])
+  · have hfull (ξ : (Fin R → α)) : replaceWindow R (⟨0, hR⟩ : Fin R) ξ ω = ω := by
       funext j
-      simp [cyclicCfg, Nat.mod_eq_of_lt j.isLt]
-    have hj := cyclicCfg_join_cyclicActiveBlock hRN i (⟨0, hR⟩ : Fin R)
+      simp [replaceWindow, Nat.mod_eq_of_lt j.isLt]
+    have hj := replaceWindow_join_cyclicActiveBlock hRN i (⟨0, hR⟩ : Fin R)
       (by simp) ω (e σ).1 (e σ).2
     simp only [cyclicForwardSite_zero, hfull, Prod.mk.eta] at hj
     rw [Equiv.symm_apply_apply] at hj

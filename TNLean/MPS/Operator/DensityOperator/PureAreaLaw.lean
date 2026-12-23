@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.Operator.DensityOperator.MutualInfoMonotone
+import TNLean.MPS.Tensor.Words.CyclicRotation
 
 /-!
 # Pure states as MPDOs and the pure-state area law
@@ -120,33 +121,6 @@ theorem reducedPureBlockState_eq_gram (A : MPSTensor d D) (N L : ℕ) (hL : L �
     MPSTensor.pureState, Matrix.vecMulVec_apply, Pi.star_apply, smul_eq_mul, RCLike.star_def,
     Finset.mul_sum]
 
-/-- Cyclicity: the closed-word MPV trace is invariant under one list rotation. -/
-theorem trace_evalWord_rotate_mps (A : MPSTensor d D) (l : List (Fin d)) :
-    Matrix.trace (Kraus.evalWord A (l.rotate 1)) = Matrix.trace (Kraus.evalWord A l) := by
-  cases l with
-  | nil => rfl
-  | cons a t =>
-    rw [List.rotate_cons_succ, List.rotate_zero, Kraus.evalWord_append, Kraus.evalWord_cons,
-      Kraus.evalWord_cons, Kraus.evalWord_nil, mul_one, Matrix.trace_mul_comm]
-
-/-- **Cyclic invariance of the MPV.** `mpv A` is invariant under a cyclic shift of
-the configuration. -/
-theorem mpv_comp_finRotate (A : MPSTensor d D) {N : ℕ} (σ : Fin N → Fin d) :
-    MPTensor.mpv A (σ ∘ finRotate N) = MPTensor.mpv A σ := by
-  cases N with
-  | zero => rfl
-  | succ n =>
-    simp only [MPTensor.mpv, MPTensor.coeff, ofFn_comp_finRotate, trace_evalWord_rotate_mps]
-
-/-- The MPV is invariant under a `p`-fold cyclic shift. -/
-theorem mpv_comp_finRotate_pow (A : MPSTensor d D) {N : ℕ} (p : ℕ) (σ : Fin N → Fin d) :
-    MPTensor.mpv A (σ ∘ (finRotate N : Fin N → Fin N)^[p]) = MPTensor.mpv A σ := by
-  induction p with
-  | zero => simp
-  | succ k ih =>
-    rw [Function.iterate_succ, ← Function.comp_assoc, mpv_comp_finRotate, ih]
-
-
 /-- The inverse block-reindexing equivalence acts by precomposition with the
 length cast identifying N with L + (N - L). -/
 theorem blockReindexEquiv_symm_apply {N L : ℕ} (hL : L ≤ N) (c : Fin (L + (N - L)) → Fin d) :
@@ -191,7 +165,7 @@ theorem schmidt_swap (A : MPSTensor d D) {N L : ℕ} (hL : L ≤ N)
         simp; omega
       rw [hL2, hR2, Fin.append_right, Fin.append_left, Function.comp_apply]
       congr 1
-  rw [hcfg, mpv_comp_finRotate_pow]
+  rw [hcfg, MPSTensor.mpv_comp_finRotate_pow]
 
 /-- The complement-block Gram matrix is the entrywise conjugate of the
 kept-block Gram matrix of `schmidtMat A N L`. -/

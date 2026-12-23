@@ -70,7 +70,7 @@ private theorem finrank_groundSpace_eq_one_exists_unit_span {n : Type*} [Fintype
   let Γ : EuclideanSpace ℂ n := ((‖(v : EuclideanSpace ℂ n)‖⁻¹ : ℝ) : ℂ) • (v : EuclideanSpace ℂ n)
   refine ⟨Γ, by simp [Γ, norm_smul, inv_mul_cancel₀ hvn.ne'], le_antisymm (fun w hw ↦ ?_)
     (Submodule.span_le.mpr (Set.singleton_subset_iff.mpr
-        ((groundSpace H E₀).smul_mem _ v.property)))⟩
+      ((groundSpace H E₀).smul_mem _ v.property)))⟩
   obtain ⟨c, hc⟩ := hv ⟨w, hw⟩
   refine Submodule.mem_span_singleton.mpr ⟨c * (‖(v : EuclideanSpace ℂ n)‖ : ℂ), ?_⟩
   dsimp only [Γ]; rw [smul_smul, mul_assoc, ← Complex.ofReal_mul, mul_inv_cancel₀ hvn.ne',

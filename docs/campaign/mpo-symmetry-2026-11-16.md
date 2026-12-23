@@ -47,11 +47,12 @@ Claim comment: https://github.com/LionSR/TNLean/issues/10521#issuecomment-690371
 - `TNLean/MPS/Examples/ControlledZ/ControlledZCombinedReductions.lean`: explicit rational
   action caps for both states and common fusion caps for the combined family, verified by
   local compression identities on all words.
-- `TNLean/MPS/Examples/ControlledZ/ControlledZCombinedLSymbol.lean`: computation of the
-  actual action L-symbols `L_A((p,q),(r,s)) = (-1)^(p*s) * 4^(q*s)` and `L_0 = 1`, equality
-  of the reduction-independent relative class with the nontrivial split-index cluster class,
-  and proof that no fusion reductions of the combined family or any positive blocking satisfy
-  exact letterwise closed reconstruction.
+- `TNLean/MPS/Examples/ControlledZ/ControlledZSimpsLSymbol.lean`: the relative class of the
+  action L-symbols of a normal realization of any split-index state, taken against the zero
+  product state, is the split-index class of the state.
+- `TNLean/MPS/Examples/ControlledZ/ControlledZNotOnSiteObstruction.lean`: no normal family
+  satisfying exact letterwise closed fusion realizes the combined family or any positive
+  blocking of it.
 
 ## Remaining physical obligations
 

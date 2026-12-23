@@ -44,24 +44,24 @@ theorem isRegionIncidentEdge_of_subset {R S : Finset V} (hRS : R ⊆ S)
 Source: CPGSV21, arXiv:2011.12127, regional contraction, lines 2003–2008. -/
 abbrev RegionRemainderConfig (A : Tensor Γ d) (R S : Finset V) :=
   (e : {e : Edge Γ // ManyBody.IsRegionIncidentEdge S e ∧ ¬ ManyBody.IsRegionIncidentEdge R e}) →
-    Fin (A.bondDim e.1)
+    Fin (A.bondDim e.val)
 
 /-- Separate the labels incident to a nested subregion from the remaining labels.
 Source: CPGSV21, arXiv:2011.12127, regional contraction, lines 2003–2008. -/
 def regionIncidentConfigEquivNested (A : Tensor Γ d) {R S : Finset V} (hRS : R ⊆ S) :
     RegionIncidentConfig A S ≃ RegionIncidentConfig A R × RegionRemainderConfig A R S where
-  toFun η := (fun e => η ⟨e.1, isRegionIncidentEdge_of_subset hRS e.2⟩,
-    fun e => η ⟨e.1, e.2.1⟩)
-  invFun p e := if he : ManyBody.IsRegionIncidentEdge R e.1 then p.1 ⟨e.1, he⟩
-    else p.2 ⟨e.1, e.2, he⟩
+  toFun η := (fun e => η ⟨e.val, isRegionIncidentEdge_of_subset hRS e.property⟩,
+    fun e => η ⟨e.val, e.property.1⟩)
+  invFun p e := if he : ManyBody.IsRegionIncidentEdge R e.val then p.1 ⟨e.val, he⟩
+    else p.2 ⟨e.val, e.property, he⟩
   left_inv η := by
     funext e
     dsimp only
     split_ifs <;> rfl
   right_inv p := by
     apply Prod.ext <;> funext e
-    · simp [e.2]
-    · simp [e.2.2]
+    · simp [e.property]
+    · simp [e.property.2]
 
 /-- Contracting a boundary coefficient against the open-region tensor is the
 same as summing all incident labels with that boundary coefficient.
@@ -81,7 +81,7 @@ theorem sum_mul_openRegionWeight (A : Tensor Γ d) (R : Finset V)
 private def nestedExteriorLabel (A : Tensor Γ d) {R S : Finset V}
     (μ : RegionBoundaryConfig A R) (ζ : RegionRemainderConfig A R S)
     (e : Edge Γ) (he : ManyBody.IsRegionIncidentEdge S e)
-    (hn : ¬ (e.1.1 ∈ R ∧ e.1.2 ∈ R)) : Fin (A.bondDim e) :=
+    (hn : ¬ (e.val.1 ∈ R ∧ e.val.2 ∈ R)) : Fin (A.bondDim e) :=
   if hR : ManyBody.IsRegionIncidentEdge R e then
     μ ⟨e, ManyBody.IsRegionIncidentEdge.isRegionBoundaryEdge hR hn⟩
   else ζ ⟨e, he, hR⟩
@@ -89,7 +89,7 @@ private def nestedExteriorLabel (A : Tensor Γ d) {R S : Finset V}
 omit [Fintype V] [DecidableRel Γ.Adj] in
 private theorem not_internal_of_boundary_larger {R S : Finset V} (hRS : R ⊆ S)
     {e : Edge Γ} (he : ManyBody.IsRegionBoundaryEdge S e) :
-    ¬ (e.1.1 ∈ R ∧ e.1.2 ∈ R) := by
+    ¬ (e.val.1 ∈ R ∧ e.val.2 ∈ R) := by
   rintro ⟨h₁, h₂⟩
   rcases he with h | h
   · exact h.2 (hRS h₂)
@@ -97,45 +97,45 @@ private theorem not_internal_of_boundary_larger {R S : Finset V} (hRS : R ⊆ S)
 
 omit [Fintype V] [DecidableRel Γ.Adj] in
 private theorem not_internal_of_complement_vertex (R S : Finset V)
-    (w : {w : V // w ∈ S \ R}) (e : IncidentEdge Γ w.1) :
-    ¬ (e.1.1.1 ∈ R ∧ e.1.1.2 ∈ R) := by
+    (w : {w : V // w ∈ S \ R}) (e : IncidentEdge Γ w.val) :
+    ¬ (e.val.val.1 ∈ R ∧ e.val.val.2 ∈ R) := by
   rintro ⟨h₁, h₂⟩
-  have hw := (Finset.mem_sdiff.mp w.2).2
-  rcases e.2 with h | h
+  have hw := (Finset.mem_sdiff.mp w.property).2
+  rcases e.property with h | h
   · exact hw (h ▸ h₁)
   · exact hw (h ▸ h₂)
 
 private def nestedRegionBoundaryLabel (A : Tensor Γ d) {R S : Finset V} (hRS : R ⊆ S)
     (μ : RegionBoundaryConfig A R) (ζ : RegionRemainderConfig A R S) :
     RegionBoundaryConfig A S :=
-  fun e => nestedExteriorLabel A μ ζ e.1 (ManyBody.isRegionBoundaryEdge_touches S e.2)
-    (not_internal_of_boundary_larger hRS e.2)
+  fun e => nestedExteriorLabel A μ ζ e.val (ManyBody.isRegionBoundaryEdge_touches S e.property)
+    (not_internal_of_boundary_larger hRS e.property)
 
 private noncomputable def nestedRegionComplementWeight (A : Tensor Γ d)
     {R S : Finset V}
     (μ : RegionBoundaryConfig A R) (ζ : RegionRemainderConfig A R S)
     (τ : RegionPhysicalConfig (d := d) (Finset.univ \ R)) : ℂ :=
-  ∏ w : {w : V // w ∈ S \ R}, A.component w.1
-    (fun e => nestedExteriorLabel A μ ζ e.1
+  ∏ w : {w : V // w ∈ S \ R}, A.component w.val
+    (fun e => nestedExteriorLabel A μ ζ e.val
       (isRegionIncidentEdge_of_regionVertex S
-        ⟨w.1, (Finset.mem_sdiff.mp w.2).1⟩ e)
+        ⟨w.val, (Finset.mem_sdiff.mp w.property).1⟩ e)
       (not_internal_of_complement_vertex R S w e))
-    (τ ⟨w.1, Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, (Finset.mem_sdiff.mp w.2).2⟩⟩)
+    (τ ⟨w.val, Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, (Finset.mem_sdiff.mp w.property).2⟩⟩)
 
 private def regionVertexEquivNested {R S : Finset V} (hRS : R ⊆ S) :
     {w : V // w ∈ S} ≃ {w : V // w ∈ R} ⊕ {w : V // w ∈ S \ R} where
-  toFun w := if hw : w.1 ∈ R then Sum.inl ⟨w.1, hw⟩
-    else Sum.inr ⟨w.1, Finset.mem_sdiff.mpr ⟨w.2, hw⟩⟩
+  toFun w := if hw : w.val ∈ R then Sum.inl ⟨w.val, hw⟩
+    else Sum.inr ⟨w.val, Finset.mem_sdiff.mpr ⟨w.property, hw⟩⟩
   invFun
-    | Sum.inl w => ⟨w.1, hRS w.2⟩
-    | Sum.inr w => ⟨w.1, (Finset.mem_sdiff.mp w.2).1⟩
+    | Sum.inl w => ⟨w.val, hRS w.property⟩
+    | Sum.inr w => ⟨w.val, (Finset.mem_sdiff.mp w.property).1⟩
   left_inv w := by
     dsimp only
     split_ifs <;> rfl
   right_inv w := by
     cases w with
-    | inl w => simp [w.2]
-    | inr w => simp [(Finset.mem_sdiff.mp w.2).2]
+    | inl w => simp [w.property]
+    | inr w => simp [(Finset.mem_sdiff.mp w.property).2]
 
 omit [Fintype V] in
 private theorem regionIncidentBoundaryLabel_nested (A : Tensor Γ d)
@@ -152,7 +152,7 @@ private theorem regionIncidentWeight_nested (A : Tensor Γ d)
     (σ : RegionPhysicalConfig (d := d) R)
     (τ : RegionPhysicalConfig (d := d) (Finset.univ \ R)) :
     regionIncidentWeight A S ((regionIncidentConfigEquivNested A hRS).symm (η, ζ))
-      (fun w => assembleRegionσ R σ τ w.1) =
+      (fun w => assembleRegionσ R σ τ w.val) =
       regionIncidentWeight A R η σ *
         nestedRegionComplementWeight A (regionIncidentBoundaryLabel A R η) ζ τ := by
   classical
@@ -170,14 +170,14 @@ private theorem regionIncidentWeight_nested (A : Tensor Γ d)
     intro w hw
     congr 1
     exact assembleRegionσ_notMem R σ τ
-      ⟨w.1, Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, (Finset.mem_sdiff.mp w.2).2⟩⟩
+      ⟨w.val, Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, (Finset.mem_sdiff.mp w.property).2⟩⟩
 
 private theorem openRegionWeight_nested (A : Tensor Γ d)
     {R S : Finset V} (hRS : R ⊆ S)
     (μS : RegionBoundaryConfig A S)
     (σ : RegionPhysicalConfig (d := d) R)
     (τ : RegionPhysicalConfig (d := d) (Finset.univ \ R)) :
-    openRegionWeight A S μS (fun w => assembleRegionσ R σ τ w.1) =
+    openRegionWeight A S μS (fun w => assembleRegionσ R σ τ w.val) =
       ∑ ζ : RegionRemainderConfig A R S, ∑ μ : RegionBoundaryConfig A R,
         (if nestedRegionBoundaryLabel A hRS μ ζ = μS then
           nestedRegionComplementWeight A μ ζ τ else 0) * openRegionWeight A R μ σ := by
@@ -198,7 +198,7 @@ regional contraction with arbitrary boundary conditions, lines 2003–2008. -/
 theorem openRegionWeight_nested_slice_mem_regionGroundSpace (A : Tensor Γ d)
     {R S : Finset V} (hRS : R ⊆ S) (μS : RegionBoundaryConfig A S)
     (τ : RegionPhysicalConfig (d := d) (Finset.univ \ R)) :
-    (fun σ => openRegionWeight A S μS (fun w => assembleRegionσ R σ τ w.1)) ∈
+    (fun σ => openRegionWeight A S μS (fun w => assembleRegionσ R σ τ w.val)) ∈
       regionGroundSpace A R := by
   classical
   refine ⟨fun μ => ∑ ζ : RegionRemainderConfig A R S,
@@ -216,7 +216,7 @@ def subregionSliceMap (R S : Finset V)
     (τ : RegionPhysicalConfig (d := d) (Finset.univ \ R)) :
     (RegionPhysicalConfig (d := d) S → ℂ) →ₗ[ℂ]
       (RegionPhysicalConfig (d := d) R → ℂ) where
-  toFun ψ σ := ψ (fun w => assembleRegionσ R σ τ w.1)
+  toFun ψ σ := ψ (fun w => assembleRegionσ R σ τ w.val)
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
@@ -236,8 +236,8 @@ Source: CPGSV21, arXiv:2011.12127, complementary physical labels, lines 2003–2
 def regionComplementConfigOfSubset {R S : Finset V} (hRS : R ⊆ S)
     (τ : RegionPhysicalConfig (d := d) (Finset.univ \ R)) :
     RegionPhysicalConfig (d := d) (Finset.univ \ S) :=
-  fun w => τ ⟨w.1, Finset.mem_sdiff.mpr
-    ⟨Finset.mem_univ _, fun hw => (Finset.mem_sdiff.mp w.2).2 (hRS hw)⟩⟩
+  fun w => τ ⟨w.val, Finset.mem_sdiff.mpr
+    ⟨Finset.mem_univ _, fun hw => (Finset.mem_sdiff.mp w.property).2 (hRS hw)⟩⟩
 
 /-- Fixing the complement of a smaller region factors through a larger region.
 Source: CPGSV21, arXiv:2011.12127, regional contraction, lines 2003–2011. -/
@@ -247,7 +247,7 @@ theorem regionSliceMap_eq_subregionSliceMap_comp {R S : Finset V} (hRS : R ⊆ S
       regionSliceMap S (regionComplementConfigOfSubset hRS τ) := by
   refine LinearMap.ext fun ψ => funext fun σ => ?_
   change ψ (assembleRegionσ R σ τ) = ψ (assembleRegionσ S
-    (fun w => assembleRegionσ R σ τ w.1) (regionComplementConfigOfSubset hRS τ))
+    (fun w => assembleRegionσ R σ τ w.val) (regionComplementConfigOfSubset hRS τ))
   congr 1
   funext w
   by_cases hwS : w ∈ S

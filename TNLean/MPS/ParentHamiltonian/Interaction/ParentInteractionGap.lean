@@ -260,7 +260,7 @@ arXiv:cond-mat/9410110, Theorem 1.2, lines 933--947, condition C1, lines 1030--1
 Section 6, lines 2593--2675. This is a generic finite-window criterion; canonical gaps are
 explicit inputs. -/
 theorem exists_toEuclideanLin_hamiltonian_chainTranslates_gap_of_canonical_gaps_of_eventual_kernel
-    (A : MPTensor α (Fin D)) {R₀ : ℕ} (_hR₀ : 0 < R₀)
+    (A : MPTensor α (Fin D)) {R₀ : ℕ}
     (hCanonical : ∀ W, R₀ ≤ W →
       (∀ N, W ≤ N → LinearMap.ker (Matrix.toEuclideanLin
         (parentChainInteraction A W N).hamiltonian) = ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ

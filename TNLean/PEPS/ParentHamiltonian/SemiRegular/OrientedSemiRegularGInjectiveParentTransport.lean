@@ -65,7 +65,7 @@ theorem nonempty_orientedSemiRegularGInjectiveParentEquiv
     (k : ℕ) (hk : ∀ v : V, Fintype.card (IncidentEdge Γ v) = k)
     {ι : Type*} (R : ι → Finset V)
     (hv : ∀ v, ∃ i, v ∈ R i)
-    (he : ∀ f : Edge Γ, ∃ i, f.1.1 ∈ R i ∧ f.1.2 ∈ R i) :
+    (he : ∀ f : Edge Γ, ∃ i, f.val.1 ∈ R i ∧ f.val.2 ∈ R i) :
     Nonempty (regionParentGroundSpace (groupBondTensor a) R ≃ₗ[ℂ]
       regionParentGroundSpace (numberedGraphOrientedAveragingTensor (leftRegularMatrix G) 1 o
         (countedIncidentEnumeration G k hk)) R) := by
@@ -86,7 +86,7 @@ theorem finrank_regionParentGroundSpace_orientedSemiRegularGInjective_eq
     (k : ℕ) (hk : ∀ v : V, Fintype.card (IncidentEdge Γ v) = k)
     {ι : Type*} (R : ι → Finset V)
     (hv : ∀ v, ∃ i, v ∈ R i)
-    (he : ∀ f : Edge Γ, ∃ i, f.1.1 ∈ R i ∧ f.1.2 ∈ R i) :
+    (he : ∀ f : Edge Γ, ∃ i, f.val.1 ∈ R i ∧ f.val.2 ∈ R i) :
     Module.finrank ℂ (regionParentGroundSpace (groupBondTensor a) R) =
     Module.finrank ℂ (regionParentGroundSpace (numberedGraphOrientedAveragingTensor
       (leftRegularMatrix G) 1 o (countedIncidentEnumeration G k hk)) R) :=
@@ -103,7 +103,7 @@ theorem nonempty_ker_hamiltonian_ofPlace_orientedSemiRegularGInjective_equiv
     (k : ℕ) (hk : ∀ v : V, Fintype.card (IncidentEdge Γ v) = k)
     {ι : Type*} [Fintype ι] (R : ι → Finset V)
     (hv : ∀ v, ∃ i, v ∈ R i)
-    (he : ∀ f : Edge Γ, ∃ i, f.1.1 ∈ R i ∧ f.1.2 ∈ R i)
+    (he : ∀ f : Edge Γ, ∃ i, f.val.1 ∈ R i ∧ f.val.2 ∈ R i)
     (H : (i : ι) → Matrix (RegionPhysicalConfig (d := p) (R i))
       (RegionPhysicalConfig (d := p) (R i)) ℂ)
     (K : (i : ι) → Matrix (RegionPhysicalConfig (d := Fintype.card G ^ k) (R i))

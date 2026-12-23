@@ -59,9 +59,9 @@ theorem exists_hamiltonian_parentChainInteraction_uniform_gap_of_isNBlkInjective
       (lt_div_iff₀ hsqrt).2 hsmall
     have hC3 : ∀ (K : ℕ) (hK : 0 < K),
         ‖openChainTailGroundProjectionES B K (l + 1) ∘L
-          openChainMartingaleDifferenceES B K l hInjB hl.le hK‖ ≤ ε := by
+          openChainMartingaleDifferenceES B K l‖ ≤ ε := by
       intro K hK
-      rw [openChainTailGroundProjection_comp_martingaleDifference hInjB hl.le hK]
+      rw [openChainTailGroundProjection_comp_martingaleDifference]
       exact hDefect K
     exact fun N => hamiltonian_parentChainInteraction_gap_of_fixedAmbient_c3 B hε hεlt
       (fun n hn => fixedAmbient_martingaleDifference_norm_le_of_openChain
@@ -224,7 +224,7 @@ theorem ker_hamiltonian_parentRingInteraction_eq_range_periodicMpvLineMap_of_isN
   rw [← ManyBody.groundSpace_zero,
     groundSpace_hamiltonian_parentRingInteraction_eq_map_ker,
     ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace A (by omega : 0 < N) hRN,
-    chainGroundSpace_eq_mpvSubmodule_normal ⟨p, hp, hA⟩ hA hp
+    chainGroundSpace_eq_mpvSubmodule_normal hA hp
       (by omega : 2 ≤ N) hR hRN (by omega : p + 1 ≤ N)]
   simp only [mpvSubmodule, periodicMpvLineMap]
   rw [Submodule.map_span]

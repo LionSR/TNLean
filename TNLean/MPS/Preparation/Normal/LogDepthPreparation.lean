@@ -30,7 +30,7 @@ $q = O (\log (N / \epsilon))$").
   (`MPSPreparation.exists_mpvState_ne_zero_of_le`).
 
 The case of a block length dividing `N`, with the approximating state of eq. (10) itself, is
-`TNLean.MPS.Preparation.DepthLogBound`.
+`TNLean.MPS.Preparation.Normal.DepthLogBound`.
 
 For a chain at least as long as the block length `q = ⌈a log(N/ε) + b⌉`, the chain is cut into
 blocks "all of the same size, `q_N`, except for the last one, which may be larger", as in the
@@ -325,8 +325,8 @@ most `c log(N/ε)` maps the normalized state `|φ_N(A)⟩/‖φ_N(A)‖` to a ve
 The circuit is `U_B U_A†`, where `U_A |0⋯0⟩` and `U_B |0⋯0⟩` prepare the normalized states
 `|φ_N(A)⟩/‖φ_N(A)‖` and `|φ_N(B)⟩/‖φ_N(B)‖`, up to scalars, with error `ε/4` by eq. (1)
 (`exists_isPreparedInDepth_le_log_of_mpvState_ne_zero`). The periodic states are assumed
-nonzero, as in that theorem; see the Local fix (nonvanishing periodic state) of
-`TNLean.MPS.Preparation.LogDepthPreparation`, documented in
+nonzero, as in that theorem; see the Local fix (nonvanishing periodic state) in this
+file, documented in
 `docs/paper-gaps/mswc24_depth_upper_bound_nonzero_state.tex`. -/
 theorem exists_isUnitaryCircuit_le_log_of_mpvState_ne_zero {D D' : ℕ} (A : MPSTensor d D)
     (B : MPSTensor d D') (hA : Kraus.IsNormal A) (hB : Kraus.IsNormal B) :

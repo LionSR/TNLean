@@ -465,22 +465,6 @@ theorem cellFanRunRegions_disjoint_interiors (o : ℝ × ℝ) (ℓ : ℕ) (z : �
   exact Set.eq_empty_of_subset_empty ((interior_mono subset_closure).trans
     (by rw [hthin]))
 
-/-- The interior of a half-open dyadic square is dense in its closure.
-Auxiliary to Section 11, prop:two-families, lines 154–177 and 299–306. -/
-private theorem cell_closure_interior (o : ℝ × ℝ) (ℓ : ℕ) (z : ℤ × ℤ) :
-    closure (interior (dyadicCell o ℓ z)) = closure (dyadicCell o ℓ z) := by
-  have hconv : Convex ℝ (dyadicCell o ℓ z) := by
-    unfold dyadicCell
-    exact (convex_Ico _ _).prod (convex_Ico _ _)
-  have hlt (v : ℝ) (j : ℤ) :
-      v + (2 : ℝ) ^ ℓ * j < v + (2 : ℝ) ^ ℓ * (j + 1) := by
-    simpa only [add_comm] using add_lt_add_left
-      (mul_lt_mul_of_pos_left (lt_add_one (j : ℝ)) (pow_pos zero_lt_two ℓ)) v
-  apply hconv.closure_interior_eq_closure_of_nonempty_interior
-  rw [dyadicCell, interior_prod_eq, interior_Ico, interior_Ico]
-  exact (Set.nonempty_Ioo.mpr (hlt o.1 z.1)).prod
-    (Set.nonempty_Ioo.mpr (hlt o.2 z.2))
-
 /-- Two open-set closure steps preserve disjointness with an open interior.
 Auxiliary to Section 11, prop:two-families, lines 154–177 and 212–218. -/
 private theorem closure_disjoint_interior_union {ι : Type*}
@@ -512,7 +496,7 @@ private theorem fineCellUnions_disjoint_interiors {ι κ : Type*}
   have hd := closure_disjoint_interior_union
     (dyadicCell o (fineScaleIndex k) (z i))
     (fun j ↦ dyadicCell o (fineScaleIndex h) (w j))
-    (cell_closure_interior o (fineScaleIndex k) (z i))
+    (closure_cell_interior o (fineScaleIndex k) (z i))
     (fun j ↦ fineLayer_cells_disjoint o k h Z C (z i) (w j) (hz i) (hw j) (hne i j))
   exact Set.disjoint_left.mp hd hxi hy
 
@@ -564,7 +548,7 @@ private theorem dummy_cell_interiors (o : ℝ × ℝ) (k₀ k : ℕ)
         (fineScaleIndex k) Z C z (fineScaleIndex_le k) hz)
   have h := closure_disjoint_interior_union (dyadicCell o (fineScaleIndex k) z)
     (fun _ : Unit ↦ dyadicNeighborhood o k₀ Z C)
-    (cell_closure_interior o (fineScaleIndex k) z) (fun _ ↦ hd)
+    (closure_cell_interior o (fineScaleIndex k) z) (fun _ ↦ hd)
   simpa only [Set.iUnion_const] using h.symm
 
 /-- The dummy and an arbitrary primary at a later layer have disjoint interiors.

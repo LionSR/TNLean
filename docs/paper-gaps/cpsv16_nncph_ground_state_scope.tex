@@ -137,13 +137,9 @@ and
 \leanid{MPSTensor.bntMPSVectorSpan_le_ker_parentHamiltonian_of_forall_mem_zeroSpace}.}
 For a block-diagonal tensor with nonzero weights, the spanning equality reduces
 to the reverse containment via
-(\ref{eq:cpsv16_nncph_ground_state_scope_easy_kernel_inclusion}).\footnote{Formal
-equivalence:
-\leanid{MPSTensor.hasParentHamiltonianGroundSpaceSpanning_toTensorFromBlocks_iff_ker_le_bntMPSVectorSpan}.}
-Its nearest-neighbor specialization expresses the all-chain condition as
-translated two-site commutation together with this reverse containment for
-every $N>2$.\footnote{Formal equivalence:
-\leanid{MPSTensor.hasNNCPHGroundSpaces_toTensorFromBlocks_iff_forall_isNNCPH_and_ker_le_bntMPSVectorSpan}.}
+(\ref{eq:cpsv16_nncph_ground_state_scope_easy_kernel_inclusion}).
+In the nearest-neighbor case the all-chain condition is therefore translated
+two-site commutation together with this reverse containment for every $N>2$.
 
 For the direct sum containing one copy of each distinct BNT basis tensor,
 transfer idempotence of the overall tensor implies the reverse containment. The
@@ -234,15 +230,6 @@ satisfies
 \footnote{Formal identity:
 \leanid{MPSTensor.AppendixBStructuralData.twoSiteBasicSupportProjection_eq_complement}.}
 
-The coefficient-space maps corresponding to the canonical two-site parent
-interaction $q_2(A)$ before placement on the $AX$ and $XB$ faces are denoted by
-$\widehat Q_{AX}$ and $\widehat Q_{XB}$; the two coincide as coefficient-space
-maps.\footnote{Formal map:
-\leanid{MPSTensor.AppendixBStructuralData.appendixBQAXOnCoeffSpace}.} Their
-lifts act on the three-site coefficient space; they have not yet been identified
-with the source projectors on $\mathcal H_A\otimes\mathcal H_X$ and $\mathcal
-H_X\otimes\mathcal H_B$.
-
 The one-bond virtual projector and its adjacent placements are constructed
 explicitly.\footnote{Formal definitions:
 \leanid{MPSTensor.AppendixBStructuralData.virtualBondProjection},
@@ -251,7 +238,7 @@ explicitly.\footnote{Formal definitions:
 Transporting their commutation through $U^{\otimes3}$ gives commutation of the
 adjacent physical support projectors,\footnote{Formal commutation:
 \leanid{MPSTensor.AppendixBStructuralData.twoSiteBasicSupportProjection_commute_lifts}.}
-and hence yields the unconditional coefficient-space relation.\footnote{Formal
+and hence commutation of the $AX$ and $XB$ placements of $q_2(A)$.\footnote{Formal
 relation:
 \leanid{MPSTensor.AppendixBStructuralData.hasOverlappingTwoSiteCommutation}.}
 
@@ -262,18 +249,9 @@ and \leanid{MPSTensor.AppendixBStructuralData.adjacent_twoSite_parentRingInterac
 The resulting nearest-neighbor commutation is verified.\footnote{Formal theorem:
 \leanid{MPSTensor.AppendixBStructuralData.isNNCPH}.}
 
-The coefficient-space analogues of the Appendix~\cpsvref{AppendixLooseEnds}
-algebraic and kernel-intersection equations are also proved locally. The
-three-site subspace $\widehat K_{AXB}=G_3(A)$ coincides with the intersection
-of the kernels of the lifts of $\widehat Q_{AX}$ and $\widehat
-Q_{XB}$.\footnote{Formal theorem:
-\leanid{MPSTensor.AppendixBStructuralData.hasAppendixD2ParentCommutingHamiltonian}.}
-Its RFP corollary derives injectivity from the normal left-canonical RFP
-hypotheses. The concrete canonical parent interactions are orthogonal by
-construction, but this declaration does not assert self-adjointness.
-Constructing the source projectors and identifying their transported actions
-with the hatted maps remains open; this local coefficient-space result is not
-used in the chain commutator proof.
+The self-adjoint tripartite condition of Definition~D.2 for these tensors, which
+is not used in the chain commutator proof, is recorded in
+\path{docs/paper-gaps/cpsv16_parent_commuting_hamiltonian_scope.tex}.
 
 The forward commutation statement is proved for normal
 left-canonical RFP tensors.\footnote{Formal declaration:

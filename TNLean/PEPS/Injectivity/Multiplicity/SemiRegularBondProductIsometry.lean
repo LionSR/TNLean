@@ -82,7 +82,7 @@ theorem physicalProductMatrix_isIsometry {Site In Out : Type*}
       (regionPhysicalProductMatrix Finset.univ (fun _ : Site => E)) =
         physicalProductMatrix Site E := by
     ext τ σ
-    change (∏ v : {v : Site // v ∈ (Finset.univ : Finset Site)}, E (τ v.1) (σ v.1)) =
+    change (∏ v : {v : Site // v ∈ (Finset.univ : Finset Site)}, E (τ v.val) (σ v.val)) =
       ∏ v : Site, E (τ v) (σ v)
     exact Fintype.prod_equiv (Equiv.subtypeUnivEquiv (fun _ => Finset.mem_univ _))
       _ _ (fun _ => rfl)

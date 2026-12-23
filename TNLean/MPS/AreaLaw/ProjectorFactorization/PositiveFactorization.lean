@@ -40,7 +40,7 @@ unchanged. Documented in `docs/paper-gaps/hastings07_lemma1_positivity_rate.tex`
 * `exists_posSemidef_factorization`: the positive version at a cut and length, at half the
   rate.
 * `exists_factorization_of_isFactorizationAt`: the shape of the factorization hypothesis
-  consumed by `entropy_le_of_overlap_schmidtRank_mixture_of_factorization`.
+  used by `entropy_le_of_overlap_schmidtRank_mixture_of_factorization`.
 -/
 
 open ManyBody (interval mem_interval)
@@ -145,7 +145,7 @@ theorem exists_posSemidef_factorization {Ω : EuclideanSpace ℂ (Fin L → Fin 
   rw [he, ← mul_assoc] at hF'
   exact hF'
 
-/-- **The shape consumed by the bootstrap.** A factorization at the cut `j` and length `m`
+/-- **The shape used by the bootstrap.** A factorization at the cut `j` and length `m`
 gives operators of the shape of the hypothesis of
 `entropy_le_of_overlap_schmidtRank_mixture_of_factorization`: `O_B` supported on the first
 `j + m` sites, `O_L` on the first `j` sites and `O_R` on the remaining sites. -/

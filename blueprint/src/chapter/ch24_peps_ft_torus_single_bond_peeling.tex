@@ -65,8 +65,6 @@
 \begin{lemma}[Boundary of the staircase end pair]
     \label{thm:peps_horizontal_staircase_end_pair_boundary}
     \lean{TNLean.PEPS.eq_referenceEdge_of_isRegionBoundaryEdge_both_endWindows}
-    \lean{TNLean.PEPS.isRegionBoundaryEdge_endPair_iff}
-    \lean{TNLean.PEPS.isRegionBoundaryEdge_endPair_exactlyOne_window}
     \leanok
     \uses{lem:peps_horizontal_staircase_end_pair_boundary_from_windows}
     Under $1<W$, $1<H$, $0<L$, $0<K$, $1\le a$, $a+2L\le W$, and $b+2K-1\le H$,
@@ -98,12 +96,6 @@
     \lean{TNLean.PEPS.horizontalStaircaseRightWindowBoundaryConfigEquiv_snd}
     \lean{TNLean.PEPS.horizontalStaircaseEndPairBoundaryConfigEquiv_fst}
     \lean{TNLean.PEPS.horizontalStaircaseEndPairBoundaryConfigEquiv_snd}
-    \lean{TNLean.PEPS.horizontalStaircaseLeftWindowBoundaryConfigEquiv_symm_referenceEdge}
-    \lean{TNLean.PEPS.horizontalStaircaseLeftWindowBoundaryConfigEquiv_symm_external}
-    \lean{TNLean.PEPS.horizontalStaircaseRightWindowBoundaryConfigEquiv_symm_referenceEdge}
-    \lean{TNLean.PEPS.horizontalStaircaseRightWindowBoundaryConfigEquiv_symm_external}
-    \lean{TNLean.PEPS.horizontalStaircaseEndPairBoundaryConfigEquiv_symm_left}
-    \lean{TNLean.PEPS.horizontalStaircaseEndPairBoundaryConfigEquiv_symm_right}
     \leanok
     \uses{thm:peps_horizontal_staircase_end_pair_boundary,thm:peps_horizontal_staircase_reference_edge_crossing}
     Under the bounds of Lemma~\ref{thm:peps_horizontal_staircase_end_pair_boundary},
@@ -130,47 +122,18 @@
     $W_{\mathrm{left}}$ and $W_{\mathrm{right}}$.
 \end{definition}
 
-\begin{lemma}[Complement split for an end window]
+\begin{lemma}[The end pair without one end window]
     \label{lem:peps_horizontal_staircase_end_window_complement_split}
     \lean{TNLean.PEPS.horizontalStaircaseEndPair_sdiff_leftWindow}
     \lean{TNLean.PEPS.horizontalStaircaseEndPair_sdiff_rightWindow}
-    \lean{TNLean.PEPS.compl_leftWindow_eq_rightWindow_union_complEndPair}
-    \lean{TNLean.PEPS.compl_rightWindow_eq_leftWindow_union_complEndPair}
     \leanok
     \uses{def:peps_horizontal_staircase_patch,lem:peps_horizontal_staircase_end_pair_disjoint}
-    If $2L\le W$, then
-    \begin{align}
-        V\setminus W_{\mathrm{left}}
-         & =W_{\mathrm{right}}\cup (V\setminus S),
-         &
-        V\setminus W_{\mathrm{right}}
-         & =W_{\mathrm{left}}\cup (V\setminus S).
-        \label{eq:peps_end_window_compl_split}
-    \end{align}
+    If $2L\le W$, then $S\setminus W_{\mathrm{left}}=W_{\mathrm{right}}$ and
+    $S\setminus W_{\mathrm{right}}=W_{\mathrm{left}}$.
 \end{lemma}
 \begin{proof}\leanok
     By Lemma~\ref{lem:peps_horizontal_staircase_end_pair_disjoint},
-    $S=W_{\mathrm{left}}\sqcup W_{\mathrm{right}}$, so
-    $S\setminus W_{\mathrm{left}}=W_{\mathrm{right}}$ and
-    $S\setminus W_{\mathrm{right}}=W_{\mathrm{left}}$, yielding~(\ref{eq:peps_end_window_compl_split}).
-\end{proof}
-
-\begin{lemma}[The reference edge bounds the two end windows]
-    \label{thm:peps_staircase_end_reference_edge_boundary}
-    \lean{TNLean.PEPS.isRegionBoundaryEdge_staircaseWindow_zero_referenceEdge}
-    \lean{TNLean.PEPS.isRegionBoundaryEdge_staircaseWindow_last_referenceEdge}
-    \leanok
-    On a $W\times H$ torus with $1<H$, $0<L$, $0<K$, $1\le a$, $a+2L\le W$, and
-    $b+2K-1\le H$, the reference edge $e$ of the $(L,K)$-staircase at $(a,b)$
-    satisfies
-    \begin{align}
-        e\in\partial W_0,\qquad e\in\partial W_{L+K-1}.
-        \label{eq:peps_reference_edge_end_staircase_windows}
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    Since $W_0=W_{\mathrm{right}}$ and $W_{L+K-1}=W_{\mathrm{left}}$,~(\ref{eq:peps_reference_edge_end_staircase_windows})
-    follows from Lemma~\ref{thm:peps_horizontal_staircase_reference_edge_crossing}.
+    $S=W_{\mathrm{left}}\sqcup W_{\mathrm{right}}$.
 \end{proof}
 
 \begin{lemma}[Open-boundary equality on the staircase end pair]
@@ -281,7 +244,6 @@
     \lean{TNLean.PEPS.ThreeBlockGeometry.crossingBondProd_smul_threeBlockBlueCoeff_eq}
     \lean{TNLean.PEPS.ThreeBlockGeometry.regionBoundaryLabel_blue_eq_of_host_eq_of_complement_eq}
     \lean{TNLean.PEPS.ThreeBlockGeometry.crossingBondProd_smul_threeBlockBlueCoeff_eq_regionBlockedWeight}
-    \lean{TNLean.PEPS.ThreeBlockGeometry.threeBlockBlueCoeff_eq_inv_smul_regionBlockedWeight}
     \lean{TNLean.PEPS.ThreeBlockGeometry.threeBlockBlueCoeff_eq_zero_of_no_compatible_boundary}
     \lean{TNLean.PEPS.horizontalStaircaseLeftWindow_threeBlockBlueCoeff_factorization}
     \lean{TNLean.PEPS.horizontalStaircaseRightWindow_threeBlockBlueCoeff_factorization}
@@ -391,39 +353,6 @@
     yields~(\ref{eq:peps_staircase_ref_edge_op}) and uniqueness of $X$.
 \end{proof}
 
-\begin{lemma}[Single-bond peeling of the staircase end equality]
-    \label{thm:peps_regionInsertedCoeff_endWindows_eq_of_staircase}
-    \lean{TNLean.PEPS.regionInsertedCoeff_endWindows_eq_of_staircase}
-    \leanok
-    \uses{def:peps_bond_inserted_region_insert,thm:peps_regionInsertedCoeff_eq_extendInsert_bondInserted,thm:peps_staircase_end_reference_edge_boundary,thm:peps_staircase_pair_insert_eq_open}
-    Suppose $B$ satisfies the one-orientation $L\times K$ window-injectivity
-    hypotheses and positive bond dimensions on a $W\times H$ torus with $2\le L$, $2\le K$, $1\le a$,
-    $a+2L\le W$, $b+2K-1\le H$, $2L+1\le W$, and $2K+1\le H$. If inserts $C_j$
-    on $W_j$ all generate the same deformed state, with
-    $C_0=I_{B,W_0,e,M}$ and $C_{L+K-1}=I_{B,W_{L+K-1},e,M'}$, then for every
-    global physical configuration $\sigma$,
-    \begin{align}
-        C_B(W_0,e,M;\sigma|_{W_0},\sigma|_{V\setminus W_0})
-         & =
-        C_B\bigl(W_{L+K-1},e,M';
-        \sigma|_{W_{L+K-1}},\sigma|_{V\setminus W_{L+K-1}}\bigr).
-        \label{eq:peps_single_bond_peeling_coeff}
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    By Lemma~\ref{thm:peps_regionInsertedCoeff_eq_extendInsert_bondInserted},
-    \begin{align}
-        C_B(W_0,e,M;\sigma|_{W_0},\sigma|_{V\setminus W_0})
-         & =\Psi_{B,S,\Ext_{W_0\subseteq S}(C_0)}(\sigma),
-        \notag                                                         \\
-        C_B(W_{L+K-1},e,M';\sigma|_{W_{L+K-1}},\sigma|_{V\setminus W_{L+K-1}})
-         & =\Psi_{B,S,\Ext_{W_{L+K-1}\subseteq S}(C_{L+K-1})}(\sigma),
-        \notag
-    \end{align}
-    and~(\ref{eq:peps_staircase_pair_insert_eq_open}) of
-    Lemma~\ref{thm:peps_staircase_pair_insert_eq_open} equates the two right-hand sides.
-\end{proof}
-
 \input{chapter/ch24_peps_ft_torus_window_independence}
 \input{chapter/ch24_peps_ft_torus_virtual_operation_family}
 
@@ -431,11 +360,12 @@
     \label{def:peps_window_edge_coeff_identity_witness}
     \lean{TNLean.PEPS.windowEdgeCoeffIdentityWitness}
     \leanok
-    \uses{def:peps_regionInsertedCoeff,thm:peps_staircase_end_reference_edge_boundary}
+    \uses{def:peps_regionInsertedCoeff}
     Let $W=W_{\mathrm{left}}$ and $e$ be the left end window and reference edge
     of an $(L,K)$-staircase at $(a,b)$ with $0<L$, $0<K$, $1\le a$,
     $a+2L\le W_{\mathrm{torus}}$, and $b+2K-1\le H_{\mathrm{torus}}$ (so
-    $e\in\partial W$ by Lemma~\ref{thm:peps_staircase_end_reference_edge_boundary}).
+    $e\in\partial W$ by
+    Lemma~\ref{thm:peps_horizontal_staircase_reference_edge_crossing}).
     Given injectivity of $B$ on $W$ and $V\setminus W$, positive bond
     dimensions of $B$, $\iota_e:\MN{D_A(e)}\simeq\MN{D_B(e)}$, and
     $Z\in\GL(D_B(e))$ satisfying
@@ -464,5 +394,3 @@
     satisfying~(\ref{eq:peps_window_edge_coeff_id}) yield the datum of
     Definition~\ref{def:peps_window_edge_coeff_identity_witness}.
 \end{definition}
-
-\input{chapter/ch24_peps_ft_torus_window_realizes}

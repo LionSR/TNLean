@@ -74,10 +74,6 @@ namespace TNLean.PEPS.AreaLaw.Geometry
 open Filter
 open scoped Fin.NatCast
 
-private theorem dist_integerPoint_eq_supDist (t z : ℤ × ℤ) :
-    dist (integerPoint t) (integerPoint z) = ((supDist t z : ℤ) : ℝ) := by
-  simp [integerPoint, Prod.dist_eq, Real.dist_eq, natCast_supDist]
-
 section Primary
 
 variable (o : ℝ × ℝ) (Λ : Finset (ℤ × ℤ)) (A : Finset ↥Λ)
@@ -683,7 +679,7 @@ theorem isTwoFamilyDecompositionConstant_twoFamilyConstant
     have hne : (e j).val ≠ (e i).val := fun h ↦
       hji.ne (e.injective (Subtype.ext h))
     have htb : integerPoint t ∈ 𝔇N.birth (e i).val := (hpts i t).mp ht
-    rw [← dist_integerPoint_eq_supDist]
+    rw [← Geometry.dist_integerPoint_eq]
     by_cases hr : rank (e i) = 0
     · obtain ⟨k, hk, hlen, hsepP⟩ := hprimary (e i) hr
       have hrj : repairStageBirthRank dyadicOrigin Λ A C k₀ hC h₀ Sstar N (e j).val = 0 :=

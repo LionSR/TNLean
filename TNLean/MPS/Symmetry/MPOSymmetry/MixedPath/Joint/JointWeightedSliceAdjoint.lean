@@ -28,10 +28,6 @@ instantiating the per-block Gram-sum and scaled-bilinear slice-adjoint core in
   lines 1600--1631 and 1708--1724).
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 open scoped Matrix BigOperators Kronecker ComplexOrder
 open MPTensor
 open MPOTensor (physicalAdjointTensor actTensor)
@@ -193,7 +189,7 @@ theorem weightedSliceAdjointM_mul_conjTranspose (hD : ∀ x, 0 < D x)
     (hGram : IsBlockScalarPhysicalGram A γ) {T : MPOTensor d χ} {T' : MPOTensor d χ'}
     (hT_col : ∀ i j, ∑ k, (T (k, i))ᴴ * T (k, j) = if i = j then 1 else 0)
     (hT'_col : ∀ i j, ∑ k, (T' (k, i))ᴴ * T' (k, j) = if i = j then 1 else 0)
-    {U : Matrix (Fin χ) (Fin χ') ℂ} (_hU_mul : U * Uᴴ = 1) (_hU_hmul : Uᴴ * U = 1)
+    {U : Matrix (Fin χ) (Fin χ') ℂ}
     (hT : ∀ i j, physicalAdjointTensor T (i, j) = U * T' (i, j) * Uᴴ)
     {V : ∀ y x, Fin (M y x) → Matrix (Fin (D x)) (Fin (χ * D y)) ℂ}
     {W : ∀ y x, Fin (M y x) → Matrix (Fin (χ * D y)) (Fin (D x)) ℂ}
@@ -223,7 +219,7 @@ theorem card_action_dual_eq_of_blockScalarGram (hD : ∀ x, 0 < D x)
     (hGram : IsBlockScalarPhysicalGram A γ) {T : MPOTensor d χ} {T' : MPOTensor d χ'}
     (hT_col : ∀ i j, ∑ k, (T (k, i))ᴴ * T (k, j) = if i = j then 1 else 0)
     (hT'_col : ∀ i j, ∑ k, (T' (k, i))ᴴ * T' (k, j) = if i = j then 1 else 0)
-    {U : Matrix (Fin χ) (Fin χ') ℂ} (hU_mul : U * Uᴴ = 1) (hU_hmul : Uᴴ * U = 1)
+    {U : Matrix (Fin χ) (Fin χ') ℂ} (hU_hmul : Uᴴ * U = 1)
     (hT : ∀ i j, physicalAdjointTensor T (i, j) = U * T' (i, j) * Uᴴ)
     {V : ∀ y x, Fin (M y x) → Matrix (Fin (D x)) (Fin (χ * D y)) ℂ}
     {W : ∀ y x, Fin (M y x) → Matrix (Fin (χ * D y)) (Fin (D x)) ℂ}
@@ -238,7 +234,7 @@ theorem card_action_dual_eq_of_blockScalarGram (hD : ∀ x, 0 < D x)
   Nat.cast_injective (R := ℂ) <| by
     have htr := Matrix.trace_mul_comm (weightedSliceAdjointM U W V' y x)
       (weightedSliceAdjointM U W V' y x)ᴴ
-    rw [weightedSliceAdjointM_mul_conjTranspose hD hGram hT_col hT'_col hU_mul hU_hmul hT h h' hIso
+    rw [weightedSliceAdjointM_mul_conjTranspose hD hGram hT_col hT'_col hT h h' hIso
         hIso' y x,
       weightedSliceAdjointM_conjTranspose_mul hD hGram hT_col hT'_col hU_hmul hT h h' hIso hIso'
         y x] at htr

@@ -77,15 +77,6 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
-/-! ### Transport of the parent Hamiltonian along equal local MPS spaces -/
-
-/-- Two tensors with the same local MPS space at length \(L\) have the same
-Hamiltonian of the parent interaction on every ring. -/
-theorem hamiltonian_parentRingInteraction_eq_of_groundSpace_eq {A B : MPTensor α (Fin D)} {L : ℕ}
-    (h : groundSpace A L = groundSpace B L) (N : ℕ) [NeZero N] :
-    (parentRingInteraction A L N).hamiltonian = (parentRingInteraction B L N).hamiltonian := by
-  simp only [parentRingInteraction, parentInteraction_eq_of_groundSpace_eq h]
-
 /-- **The finite-range Knabe gap for an arbitrary normal tensor.**
 
 Every normal tensor has a positive uniform lower bound on the nonzero spectrum

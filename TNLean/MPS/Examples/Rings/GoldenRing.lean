@@ -82,9 +82,9 @@ decision over `ℤ[σ]` transport to the complex matrices.
 
 **Source.** Construction of this development; no paper prints it. It packages the exact
 arithmetic shared by the Fibonacci examples (`Examples/Fibonacci.lean`,
-`Examples/FibonacciUnit.lean`, `Examples/FibonacciAction.lean`), whose entries come from the
-F-symbols of arXiv:1511.08090, Appendix D.1.1, `References/1511.08090/AnyonsPEPS.tex`
-lines 1250–1260.
+`TNLean/MPS/Examples/Fibonacci/FibonacciUnit.lean`,
+`TNLean/MPS/Examples/Fibonacci/FibonacciAction.lean`), whose entries come from the F-symbols of
+arXiv:1511.08090, Appendix D.1.1, `References/1511.08090/AnyonsPEPS.tex` lines 1250–1260.
 
 **Formalized here.** In the worked examples over the ring `ℤ[σ]` of `GoldenRing.lean`, the
 letters of the source tensor, of the target blocks, of the change of bond coordinates and of its
@@ -196,7 +196,7 @@ noncomputable def MultiBlockCompression.ofGolden {B : MPTensor α (Fin DB)}
     (gaugeOfRingMatrix goldenToComplex τ G Ginv hG hG') K (fun i => by
       rw [conjMatrix_gaugeOfRingMatrix goldenToComplex τ hG hG' (hB i), Matrix.mul_assoc, hK,
         ← Matrix.mul_assoc, hG, Matrix.one_mul])
-    Cg hC htri (fun i s p q => hmatched i s.1 s.2 p q) hunmatched
+    Cg hC htri (fun i s p q => hmatched i s.val s.property p q) hunmatched
 
 end MPSTensor
 

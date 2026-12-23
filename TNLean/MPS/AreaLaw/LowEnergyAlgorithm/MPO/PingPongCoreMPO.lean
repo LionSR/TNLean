@@ -653,6 +653,72 @@ private theorem pinGapProduct_cons_zero {q m m' : ℕ} (hq : 2 ≤ q) (hm : m' =
     congr 2
     exact (hsucc t.succ).symm
 
+private theorem gapLeftCount_one_cons_zero (tl : List (Fin 3)) :
+    gapLeftCount ((1 : Fin 3) :: tl) 0 = gapLeftCount tl 0 + 1 := by
+  cases hs : splitGaps tl with
+  | nil => exact absurd hs (splitGaps_ne_nil tl)
+  | cons g gs => simp [gapLeftCount, splitGaps, hs]
+
+private theorem gapLeftCount_one_cons_succ (tl : List (Fin 3)) (t : Fin (tl.count 0)) :
+    gapLeftCount ((1 : Fin 3) :: tl) (Fin.cast (by simp) t.succ) = gapLeftCount tl t.succ := by
+  cases hs : splitGaps tl with
+  | nil => exact absurd hs (splitGaps_ne_nil tl)
+  | cons g gs => simp [gapLeftCount, splitGaps, hs]
+
+private theorem gapRightCount_one_cons (tl : List (Fin 3)) (u : Fin (tl.count 0 + 1)) :
+    gapRightCount ((1 : Fin 3) :: tl) (Fin.cast (by simp) u) = gapRightCount tl u := by
+  cases hs : splitGaps tl with
+  | nil => exact absurd hs (splitGaps_ne_nil tl)
+  | cons g gs => cases u using Fin.cases <;> simp [gapRightCount, splitGaps, hs]
+
+private theorem gapRightCount_two_cons_zero (tl : List (Fin 3)) :
+    gapRightCount ((2 : Fin 3) :: tl) 0 = gapRightCount tl 0 + 1 := by
+  cases hs : splitGaps tl with
+  | nil => exact absurd hs (splitGaps_ne_nil tl)
+  | cons g gs => simp [gapRightCount, splitGaps, hs]
+
+private theorem gapRightCount_two_cons_succ (tl : List (Fin 3)) (t : Fin (tl.count 0)) :
+    gapRightCount ((2 : Fin 3) :: tl) (Fin.cast (by simp) t.succ) = gapRightCount tl t.succ := by
+  cases hs : splitGaps tl with
+  | nil => exact absurd hs (splitGaps_ne_nil tl)
+  | cons g gs => simp [gapRightCount, splitGaps, hs]
+
+private theorem gapLeftCount_two_cons (tl : List (Fin 3)) (u : Fin (tl.count 0 + 1)) :
+    gapLeftCount ((2 : Fin 3) :: tl) (Fin.cast (by simp) u) = gapLeftCount tl u := by
+  cases hs : splitGaps tl with
+  | nil => exact absurd hs (splitGaps_ne_nil tl)
+  | cons g gs => cases u using Fin.cases <;> simp [gapLeftCount, splitGaps, hs]
+
+/-- Relabelling the letters of a gap product along an equality of lengths. -/
+private theorem pinGapProduct_cast {q m m' : ℕ} (hq : 2 ≤ q) (hm : m' = m) (α : Fin m → Fin 2)
+    {μ : Fin (m + 1) → ℕ} {μ' : Fin (m' + 1) → ℕ}
+    (hμ : ∀ u : Fin (m + 1), μ' (Fin.cast (by omega) u) = μ u) :
+    pinGapProduct hq α μ =
+      pinGapProduct hq ((Equiv.arrowCongr (finCongr hm.symm) (Equiv.refl _)) α) μ' := by
+  subst hm
+  rw [show μ' = μ from funext hμ]
+  rfl
+
+/-- One more pin letter in the first gap multiplies a gap product by the pin window operator. -/
+private theorem pinGapProduct_cast_succ {q m m' : ℕ} (hq : 2 ≤ q) (hm : m' = m)
+    (α : Fin m → Fin 2) {μ : Fin (m + 1) → ℕ} {μ' : Fin (m' + 1) → ℕ} (h0 : μ' 0 = μ 0 + 1)
+    (hsucc : ∀ t : Fin m, μ' (Fin.cast (by omega) t.succ) = μ t.succ) :
+    pinWindowOp hq * pinGapProduct hq α μ =
+      pinGapProduct hq ((Equiv.arrowCongr (finCongr hm.symm) (Equiv.refl _)) α) μ' := by
+  subst hm
+  have hs : ∀ t : Fin m', μ' t.succ = μ t.succ := hsucc
+  simp only [pinGapProduct, h0, hs, pow_succ', Matrix.mul_assoc]
+  rfl
+
+/-- The values of a word with a prepended letter, read through an equality of lengths. -/
+private theorem ofFn_val_cons_cast {K c m : ℕ} (hm : m = c + 1) (a : Fin K) (α : Fin c → Fin K) :
+    (List.ofFn fun i : Fin m ↦
+        (Equiv.arrowCongr (finCongr hm.symm) (Equiv.refl _) (Fin.cons a α : Fin (c + 1) → Fin K)
+          i).val) =
+      a.val :: List.ofFn fun i ↦ (α i).val := by
+  subst hm
+  simp [List.ofFn_succ]
+
 /-- Exact single-site product expansion of any ordered product of core Hamiltonian summands. -/
 theorem prod_pingPongCoreTerm_eq_sum {q : ℕ} (hq : 2 ≤ q) (B k : ℕ) (l : List (Fin 3)) :
     (l.map (pingPongCoreTerm hq B k)).prod =
@@ -724,28 +790,13 @@ theorem prod_pingPongCoreTerm_eq_sum {q : ℕ} (hq : 2 ≤ q) (B k : ℕ) (l : L
           (by simp [gapLeftCount, splitGaps])
           (fun t ↦ by simp [gapLeftCount, splitGaps])
       · have hlist : (List.ofFn fun i ↦ (e2 (α₀, α) i).val) =
-            α₀.val :: (List.ofFn fun i ↦ (α i).val) := by
-          apply List.ext_getElem
-          · simp [hcnt]
-          · intro i hi _; cases i with
-            | zero => simp [e2]
-            | succ r => simp [e2]
+            α₀.val :: (List.ofFn fun i ↦ (α i).val) := ofFn_val_cons_cast hcnt α₀ α
         simp only [wordProdMat, hlist, List.map_cons, List.prod_cons]
       · have hlist : (List.ofFn fun i ↦ (eB (b₀, w) i).val) =
-            b₀.val :: (List.ofFn fun i ↦ (w i).val) := by
-          apply List.ext_getElem
-          · simp [hcnt]
-          · intro i hi _; cases i with
-            | zero => simp [eB]
-            | succ r => simp [eB]
+            b₀.val :: (List.ofFn fun i ↦ (w i).val) := ofFn_val_cons_cast hcnt b₀ w
         simp only [wordProdMat, hlist, List.map_cons, List.prod_cons]
       · have hlist : (List.ofFn fun i ↦ (e2 (β₀, β) i).val) =
-            β₀.val :: (List.ofFn fun i ↦ (β i).val) := by
-          apply List.ext_getElem
-          · simp [hcnt]
-          · intro i hi _; cases i with
-            | zero => simp [e2]
-            | succ r => simp [e2]
+            β₀.val :: (List.ofFn fun i ↦ (β i).val) := ofFn_val_cons_cast hcnt β₀ β
         simp only [wordProdMat, hlist, List.map_cons, List.prod_cons]
       · exact pinGapProduct_cons_zero hq hcnt β₀ β (gapRightCount tl)
           (gapRightCount ((0 : Fin 3) :: tl))
@@ -761,53 +812,16 @@ theorem prod_pingPongCoreTerm_eq_sum {q : ℕ} (hq : 2 ≤ q) (B k : ℕ) (l : L
       refine Fintype.sum_equiv (Equiv.arrowCongr (finCongr hcnt.symm) (Equiv.refl _))
         _ _ fun β ↦ ?_
       congr 1; funext v
-      have hL0 : gapLeftCount ((1 : Fin 3) :: tl) 0 = gapLeftCount tl 0 + 1 := by
-        cases hs : splitGaps tl with
-        | nil => exact absurd hs (splitGaps_ne_nil tl)
-        | cons g gs => simp [gapLeftCount, splitGaps, hs]
-      have hLs (t : Fin (tl.count 0)) :
-          gapLeftCount ((1 : Fin 3) :: tl) (Fin.cast (by omega) t.succ) =
-            gapLeftCount tl t.succ := by
-        cases hs : splitGaps tl with
-        | nil => exact absurd hs (splitGaps_ne_nil tl)
-        | cons g gs => simp [gapLeftCount, splitGaps, hs]
-      have hRall (u : Fin (tl.count 0 + 1)) :
-          gapRightCount ((1 : Fin 3) :: tl) (Fin.cast (by omega) u) = gapRightCount tl u := by
-        cases hs : splitGaps tl with
-        | nil => exact absurd hs (splitGaps_ne_nil tl)
-        | cons g gs =>
-          cases u using Fin.cases with
-          | zero => simp [gapRightCount, splitGaps, hs]
-          | succ t => simp [gapRightCount, splitGaps, hs]
       by_cases hv0 : v.val = 0
-      · simp only [pingPongWordSiteMat, ite_eq_left hv0, pinGapProduct, hL0, pow_succ',
-          Matrix.mul_assoc]
-        congr 3
-        apply List.ext_getElem
-        · simp [hcnt]
-        · intro i hi _
-          simp only [List.getElem_ofFn]
-          have hi' : i < tl.count 0 := by simpa using hi
-          have h1 := hLs ⟨i, hi'⟩
-          simpa using congrArg
-            (fun n ↦ pinProj hq (α ⟨i, hi'⟩) * pinWindowOp hq ^ n) h1.symm
+      · simp only [pingPongWordSiteMat, ite_eq_left hv0]
+        exact pinGapProduct_cast_succ hq hcnt α (gapLeftCount_one_cons_zero tl)
+          (gapLeftCount_one_cons_succ tl)
       · simp only [pingPongWordSiteMat, ite_eq_right hv0, Matrix.one_mul]
         split_ifs
         · congr 1
         · congr 1
         · congr 1
-        · simp only [pinGapProduct]
-          have h0 : gapRightCount ((1 : Fin 3) :: tl) 0 = gapRightCount tl 0 := by
-            simpa using hRall 0
-          rw [h0]
-          congr 2
-          apply List.ext_getElem
-          · simp [hcnt]
-          · intro i hi _
-            have hi' : i < tl.count 0 := by simpa using hi
-            have h1 := hRall ⟨i + 1, by omega⟩
-            simpa using congrArg
-              (fun n ↦ pinProj hq (β ⟨i, hi'⟩) * pinWindowOp hq ^ n) h1.symm
+        · exact pinGapProduct_cast hq hcnt β (gapRightCount_one_cons tl)
     · have hcnt : ((2 : Fin 3) :: tl).count 0 = tl.count 0 := by simp
       change pingPongRightPin hq B k * _ = _
       simp only [pingPongRightPin, Finset.mul_sum, singleSiteProductOp_mul]
@@ -818,24 +832,6 @@ theorem prod_pingPongCoreTerm_eq_sum {q : ℕ} (hq : 2 ≤ q) (B k : ℕ) (l : L
       refine Fintype.sum_equiv (Equiv.arrowCongr (finCongr hcnt.symm) (Equiv.refl _))
         _ _ fun β ↦ ?_
       congr 1; funext v
-      have hR0 : gapRightCount ((2 : Fin 3) :: tl) 0 = gapRightCount tl 0 + 1 := by
-        cases hs : splitGaps tl with
-        | nil => exact absurd hs (splitGaps_ne_nil tl)
-        | cons g gs => simp [gapRightCount, splitGaps, hs]
-      have hRs (t : Fin (tl.count 0)) :
-          gapRightCount ((2 : Fin 3) :: tl) (Fin.cast (by omega) t.succ) =
-            gapRightCount tl t.succ := by
-        cases hs : splitGaps tl with
-        | nil => exact absurd hs (splitGaps_ne_nil tl)
-        | cons g gs => simp [gapRightCount, splitGaps, hs]
-      have hLall (u : Fin (tl.count 0 + 1)) :
-          gapLeftCount ((2 : Fin 3) :: tl) (Fin.cast (by omega) u) = gapLeftCount tl u := by
-        cases hs : splitGaps tl with
-        | nil => exact absurd hs (splitGaps_ne_nil tl)
-        | cons g gs =>
-          cases u using Fin.cases with
-          | zero => simp [gapLeftCount, splitGaps, hs]
-          | succ t => simp [gapLeftCount, splitGaps, hs]
       have hvlast : v.val = pingPongCoreLen B k - 1 ↔
           ¬v.val < 1 + 2 * wordSiteCount 2 k + 2 * wordSiteCount B k := by
         have hvlt := v.isLt
@@ -851,32 +847,14 @@ theorem prod_pingPongCoreTerm_eq_sum {q : ℕ} (hq : 2 ≤ q) (B k : ℕ) (l : L
         have hge3 : ¬v.val < 1 + 2 * wordSiteCount 2 k + 2 * wordSiteCount B k :=
           hvlast.mp hlast
         simp only [pingPongWordSiteMat, ite_eq_left hlast, ite_eq_right hne0,
-          ite_eq_right hge1, ite_eq_right hge2, ite_eq_right hge3,
-          pinGapProduct, hR0, pow_succ', Matrix.mul_assoc]
-        congr 3
-        apply List.ext_getElem
-        · simp [hcnt]
-        · intro i hi _
-          have hi' : i < tl.count 0 := by simpa using hi
-          have h1' := hRs ⟨i, hi'⟩
-          simpa using congrArg
-            (fun n ↦ pinProj hq (β ⟨i, hi'⟩) * pinWindowOp hq ^ n) h1'.symm
+          ite_eq_right hge1, ite_eq_right hge2, ite_eq_right hge3]
+        exact pinGapProduct_cast_succ hq hcnt β (gapRightCount_two_cons_zero tl)
+          (gapRightCount_two_cons_succ tl)
       · have hlt3 : v.val < 1 + 2 * wordSiteCount 2 k + 2 * wordSiteCount B k :=
           not_not.mp (mt hvlast.mpr hlast)
         simp only [pingPongWordSiteMat, ite_eq_right hlast, Matrix.one_mul]
         split_ifs
-        · simp only [pinGapProduct]
-          have h0 : gapLeftCount ((2 : Fin 3) :: tl) 0 = gapLeftCount tl 0 := by
-            simpa using hLall 0
-          rw [h0]
-          congr 2
-          apply List.ext_getElem
-          · simp [hcnt]
-          · intro i hi _
-            have hi' : i < tl.count 0 := by simpa using hi
-            have h1' := hLall ⟨i + 1, by omega⟩
-            simpa using congrArg
-              (fun n ↦ pinProj hq (α ⟨i, hi'⟩) * pinWindowOp hq ^ n) h1'.symm
+        · exact pinGapProduct_cast hq hcnt α (gapLeftCount_two_cons tl)
         · congr 1
         · congr 1
         · congr 1

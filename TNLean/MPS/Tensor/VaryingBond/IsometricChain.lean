@@ -147,7 +147,7 @@ theorem exists_isIsometryOn_mul (a : ℕ) (Y : Fin d → Matrix (Fin D) (Fin D) 
   have hbc : ∀ c, (∀ i α γ, c ≤ γ.val → Y i α γ = 0) → Module.finrank ℂ W ≤ c := by
     intro c hc
     let S := {γ : Fin D // γ.val < c}
-    have hle : W ≤ Submodule.span ℂ (Set.range fun γ : S => col γ.1) := by
+    have hle : W ≤ Submodule.span ℂ (Set.range fun γ : S => col γ.val) := by
       refine Submodule.span_le.mpr ?_
       rintro _ ⟨γ, rfl⟩
       by_cases hγ : γ.val < c
@@ -158,18 +158,18 @@ theorem exists_isIsometryOn_mul (a : ℕ) (Y : Fin d → Matrix (Fin D) (Fin D) 
         rw [SetLike.mem_coe, h0]
         exact Submodule.zero_mem _
     calc Module.finrank ℂ W
-        ≤ Module.finrank ℂ (Submodule.span ℂ (Set.range fun γ : S => col γ.1)) :=
+        ≤ Module.finrank ℂ (Submodule.span ℂ (Set.range fun γ : S => col γ.val)) :=
           Submodule.finrank_mono hle
       _ ≤ Fintype.card S := finrank_range_le_card _
       _ ≤ Fintype.card (Fin c) :=
-          Fintype.card_le_of_injective (fun γ : S => (⟨γ.1.val, γ.2⟩ : Fin c))
+          Fintype.card_le_of_injective (fun γ : S => (⟨γ.val.val, γ.property⟩ : Fin c))
             fun x y h => by simp only [Fin.mk.injEq] at h; exact Subtype.ext (Fin.ext h)
       _ = c := Fintype.card_fin c
   refine ⟨Module.finrank ℂ W, Q, R, hbD, hbc, ?_, ?_, ?_, ?_, ?_⟩
   · intro i α β hα
     simp only [Q]
     split_ifs with h
-    · exact hW i α hα _ (e _).2
+    · exact hW i α hα _ (e _).property
     · rfl
   · intro i α β hβ
     simp [Q, not_lt.mpr hβ]
@@ -448,11 +448,11 @@ theorem exists_unitary_extension [NeZero d] {b : ℕ} {Q : Fin d → Matrix (Fin
   have hV : V.IsIsometry := by
     ext β β'
     rw [Matrix.mul_apply, Matrix.one_apply, Fintype.sum_prod_type_right]
-    convert hQ β β' β.2 β'.2 using 1
+    convert hQ β β' β.property β'.property using 1
     · simp [V, Matrix.conjTranspose_apply]
     · simp [Subtype.ext_iff]
   let e : {β : Fin D // β.val < b} ↪ Fin D × Fin d :=
-    ⟨fun β => (β.1, 0), fun β β' h => Subtype.ext (Prod.ext_iff.mp h).1⟩
+    ⟨fun β => (β.val, 0), fun β β' h => Subtype.ext (Prod.ext_iff.mp h).1⟩
   obtain ⟨U, hU, hUV⟩ := Matrix.exists_mem_unitaryGroup_apply_embedding_eq hV e
   exact ⟨U, hU, fun i α β hβ => hUV (α, i) ⟨β, hβ⟩⟩
 

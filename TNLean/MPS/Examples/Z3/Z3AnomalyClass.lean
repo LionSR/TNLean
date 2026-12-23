@@ -162,16 +162,6 @@ private theorem idKron_complexOfEisenstein {m n : ℕ} (D : ℕ)
         finProdFinEquiv.symm finProdFinEquiv.symm) :=
   idKron_complexOfRing eisensteinToComplex D X
 
-private theorem assocInv_two_two_two :
-    mulTensorAssocInvMatrix 2 2 2 = (1 : Matrix (Fin 8) (Fin 8) ℂ) := by
-  rw [mulTensorAssocInvMatrix_eq_finCongr]
-  exact finCongr_toMatrix_eq_one _
-
-private theorem assocInv_two_one_two :
-    mulTensorAssocInvMatrix 2 1 2 = (1 : Matrix (Fin 4) (Fin 4) ℂ) := by
-  rw [mulTensorAssocInvMatrix_eq_finCongr]
-  exact finCongr_toMatrix_eq_one _
-
 private theorem mulTensor_uTensor_uTensor :
     mulTensor uTensor uTensor =
       fun ij ↦ complexOfEisenstein (mulTensorR uEis uEis ij) :=

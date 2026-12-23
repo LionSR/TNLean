@@ -27,8 +27,8 @@ of the CPSV16 form
 The module also embeds the already-constructed left-canonical normal
 representative without repeating its Perron--Frobenius argument.
 
-Every definition and result here is project-derived auxiliary counterexample
-infrastructure, not an assertion of arXiv:1606.00608. The factorization above
+Every definition and result here is an auxiliary step of a counterexample
+derived in this project, not an assertion of arXiv:1606.00608. The factorization above
 is Theorem 4.9(iv), equations `tralktrrk` and `PsiPhi`, lines 864--888; its
 Appendix-C form is given at lines 1383--1401, derived in Lemma `SALZCL` at
 lines 1484--1499, and used in Proposition `prop2to3` at lines 1740--1782.
@@ -270,27 +270,6 @@ def terminalBlock : MPOTensor 5 1 :=
 /-- The projection onto ambient physical coordinate four. -/
 def terminalPhysicalSupport : Matrix (Fin 5) (Fin 5) ℂ :=
   terminalPhysicalInclusion * terminalPhysicalInclusionᴴ
-
-/-- The scalar source is one-site injective. -/
-private theorem terminalSource_isInjective : Kraus.IsInjective terminalSource := by
-  apply top_unique
-  intro X _hX
-  have hGenerator : terminalSource (0, 0) ∈
-      Submodule.span ℂ (Set.range terminalSource) :=
-    Submodule.subset_span (Set.mem_range_self (0, 0))
-  have hScalar := (Submodule.span ℂ (Set.range terminalSource)).smul_mem
-    (X 0 0) hGenerator
-  convert hScalar using 1
-  ext a b
-  fin_cases a
-  fin_cases b
-  simp [terminalSource_apply]
-
-/-- The terminal block is one-site injective. -/
-theorem terminalBlock_isInjective : Kraus.IsInjective terminalBlock :=
-  (isInjective_changePhysicalBasis_iff
-    terminalPhysicalInclusion terminalPhysicalInclusion_isometry terminalSource).2
-      terminalSource_isInjective
 
 /-- The terminal block is left-canonical. -/
 theorem terminalBlock_isLeftCanonical : MPTensor.IsLeftCanonical terminalBlock := by

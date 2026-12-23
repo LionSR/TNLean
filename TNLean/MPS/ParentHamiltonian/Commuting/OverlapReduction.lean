@@ -40,8 +40,8 @@ theorem isCommutingParentHam_of_cyclicWindowsOverlap_commute
   have : NeZero N := NeZero.of_pos i.pos
   by_cases hij : cyclicWindowsOverlap N L i j
   · exact hOverlap i j hij
-  · rw [Module.End.mul_eq_comp, Module.End.mul_eq_comp, ← Matrix.toLin'_mul,
-      ← Matrix.toLin'_mul,
+  · rw [Module.End.mul_eq_comp, Module.End.mul_eq_comp, Matrix.toLin'_apply',
+      Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, ← Matrix.mulVecLin_mul,
       (commute_parentRingInteraction_term_of_cyclic_windows_disjoint A hLN
         (CyclicWindowsDisjoint.of_not_cyclicWindowsOverlap hij)).eq]
 

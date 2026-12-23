@@ -68,7 +68,7 @@ block coordinates of `v`. -/
 theorem gauge_mulVec (A : Matrix (Fin DB) (Fin DB) ℂ) (v : Fin DB → ℂ) :
     P.gauge (A *ᵥ v) = conjMatrix P.gauge A *ᵥ P.gauge v := by
   rw [conjMatrix_apply, LinearMap.toMatrix'_mulVec, LinearEquiv.conj_apply_apply,
-    Matrix.toLin'_apply, LinearEquiv.symm_apply_apply]
+    Matrix.toLin'_apply', Matrix.mulVecLin_apply, LinearEquiv.symm_apply_apply]
 
 /-- **Long words land in the step of the last block slot** (blueprint `lem:asym_uniq_long_words`,
 *Long words in a triangular form*, `B^w ℂ^{D_B} ⊆ M_{k_max}`). If every block slot sits at a
@@ -119,10 +119,10 @@ theorem flag_castSucc_eq_bot_of_forall_ge {k : Fin (S.card + P.z)} (hk : ∀ b, 
 
 /-- With a single block `C_s` the number of zero slots is `z = D_B - D_s` (blueprint
 `cor:asym_uniq_one_block`, *Bare uniqueness at the ends of the flag; the one-block theorem*). -/
-theorem z_eq_of_single_block {s : {s // s ∈ S}} (hS : ∀ t ∈ S, t = s.1) :
-    P.z = DB - D s.1 := by
-  have hsum : ∑ t ∈ S, D t = D s.1 :=
-    Finset.sum_eq_single_of_mem s.1 s.2 fun t ht hne => absurd (hS t ht) hne
+theorem z_eq_of_single_block {s : {s // s ∈ S}} (hS : ∀ t ∈ S, t = s.val) :
+    P.z = DB - D s.val := by
+  have hsum : ∑ t ∈ S, D t = D s.val :=
+    Finset.sum_eq_single_of_mem s.val s.property fun t ht hne => absurd (hS t ht) hne
   have h := P.dim_eq
   omega
 
@@ -138,17 +138,17 @@ variable (P Q : MultiBlockCompression B S C) (hirr : ∀ s ∈ S, Matrix.IsIrred
 matched label of `s` carries a block gauge related to `C_s` (blueprint `thm:asym_uniq_blocks`, *The
 blocks are unique*), so it is `s`. -/
 theorem labelMatching_eq_of_unique {s : {s // s ∈ S}}
-    (hs : ∀ t ∈ S, IsGaugeRelated (C s.1) (C t) → t = s.1) :
+    (hs : ∀ t ∈ S, IsGaugeRelated (C s.val) (C t) → t = s.val) :
     P.labelMatching Q hirr hlet hirr hlet s = s := by
   have h := P.isGaugeRelated_slotMatching Q hirr hlet hirr hlet (Sum.inl s)
   rw [slotMatching_inl] at h
-  exact Subtype.ext (hs _ (P.labelMatching Q hirr hlet hirr hlet s).2 h)
+  exact Subtype.ext (hs _ (P.labelMatching Q hirr hlet hirr hlet s).property h)
 
 /-- **The two `s`-steps are matched** (proof of blueprint `cor:asym_uniq_one_block`, *Bare
 uniqueness at the ends of the flag; the one-block theorem*): if `C_s` occurs once up to gauge, the
 matching sends the position of `s` in `P` to the position of `s` in `Q`. -/
 theorem matching_ord_inl_of_unique {s : {s // s ∈ S}}
-    (hs : ∀ t ∈ S, IsGaugeRelated (C s.1) (C t) → t = s.1) :
+    (hs : ∀ t ∈ S, IsGaugeRelated (C s.val) (C t) → t = s.val) :
     P.matching Q hirr hlet hirr hlet (P.ord (Sum.inl s)) = Q.ord (Sum.inl s) := by
   have h := P.slotMatching_inl Q hirr hlet hirr hlet s
   rw [slotMatching_apply, P.labelMatching_eq_of_unique Q hirr hlet hs] at h
@@ -162,7 +162,7 @@ to gauge. There is one nonzero scalar `λ` such that, for every word with `|w| �
 `W'_s B^w = λ W_s B^w` when `s` is the last block slot in both compressions, and
 `B^w V'_s = λ⁻¹ B^w V_s` when it is the first block slot in both. -/
 theorem exists_smul_evalWord_of_unique {s : {s // s ∈ S}}
-    (hs : ∀ t ∈ S, IsGaugeRelated (C s.1) (C t) → t = s.1) :
+    (hs : ∀ t ∈ S, IsGaugeRelated (C s.val) (C t) → t = s.val) :
     ∃ c : ℂ, c ≠ 0 ∧
       ((∀ t : {t // t ∈ S}, P.ord (Sum.inl t) ≤ P.ord (Sum.inl s)) →
         (∀ t : {t // t ∈ S}, Q.ord (Sum.inl t) ≤ Q.ord (Sum.inl s)) →
@@ -201,7 +201,7 @@ theorem exists_smul_evalWord_of_unique {s : {s // s ∈ S}}
 coming after it, then there is a nonzero scalar `λ` with `W'_s B^w = λ W_s B^w` for every word with
 `|w| ≥ z`. -/
 theorem exists_left_mul_evalWord_eq_smul_of_last {s : {s // s ∈ S}}
-    (hs : ∀ t ∈ S, IsGaugeRelated (C s.1) (C t) → t = s.1)
+    (hs : ∀ t ∈ S, IsGaugeRelated (C s.val) (C t) → t = s.val)
     (hP : ∀ t : {t // t ∈ S}, P.ord (Sum.inl t) ≤ P.ord (Sum.inl s))
     (hQ : ∀ t : {t // t ∈ S}, Q.ord (Sum.inl t) ≤ Q.ord (Sum.inl s)) :
     ∃ c : ℂ, c ≠ 0 ∧ ∀ w : List (Fin d), P.z ≤ w.length →
@@ -215,7 +215,7 @@ theorem exists_left_mul_evalWord_eq_smul_of_last {s : {s // s ∈ S}}
 coming before it, then there is a nonzero scalar `λ` with `B^w V'_s = λ⁻¹ B^w V_s` for every word
 with `|w| ≥ z`. -/
 theorem exists_evalWord_mul_right_eq_inv_smul_of_first {s : {s // s ∈ S}}
-    (hs : ∀ t ∈ S, IsGaugeRelated (C s.1) (C t) → t = s.1)
+    (hs : ∀ t ∈ S, IsGaugeRelated (C s.val) (C t) → t = s.val)
     (hP : ∀ t : {t // t ∈ S}, P.ord (Sum.inl s) ≤ P.ord (Sum.inl t))
     (hQ : ∀ t : {t // t ∈ S}, Q.ord (Sum.inl s) ≤ Q.ord (Sum.inl t)) :
     ∃ c : ℂ, c ≠ 0 ∧ ∀ w : List (Fin d), P.z ≤ w.length →
@@ -227,11 +227,11 @@ theorem exists_evalWord_mul_right_eq_inv_smul_of_first {s : {s // s ∈ S}}
 the flag; the one-block theorem*). For two compressions of `B` onto a single block `C_s`, with maps
 `(W, V)` and `(W', V')`, there is a nonzero scalar `λ` with `W' B^w = λ W B^w` and
 `B^w V' = λ⁻¹ B^w V` for every word with `|w| ≥ D_B - D_s`. -/
-theorem exists_smul_single_block {s : {s // s ∈ S}} (hS : ∀ t ∈ S, t = s.1) :
-    ∃ c : ℂ, c ≠ 0 ∧ ∀ w : List (Fin d), DB - D s.1 ≤ w.length →
+theorem exists_smul_single_block {s : {s // s ∈ S}} (hS : ∀ t ∈ S, t = s.val) :
+    ∃ c : ℂ, c ≠ 0 ∧ ∀ w : List (Fin d), DB - D s.val ≤ w.length →
       Q.left s * Kraus.evalWord B w = c • (P.left s * Kraus.evalWord B w) ∧
         Kraus.evalWord B w * Q.right s = c⁻¹ • (Kraus.evalWord B w * P.right s) := by
-  have heq : ∀ t : {t // t ∈ S}, t = s := fun t => Subtype.ext (hS t.1 t.2)
+  have heq : ∀ t : {t // t ∈ S}, t = s := fun t => Subtype.ext (hS t.val t.property)
   obtain ⟨c, hc, hl, hr⟩ := P.exists_smul_evalWord_of_unique Q hirr hlet fun t ht _ => hS t ht
   refine ⟨c, hc, fun w hw => ?_⟩
   rw [← P.z_eq_of_single_block hS] at hw
@@ -243,7 +243,7 @@ uniqueness at the ends of the flag; the one-block theorem*). If `C_s` occurs onc
 `s` is the last slot in both compressions, then `W'_s = λ W_s` as matrices for a nonzero scalar `λ`:
 here `U` is the whole bond space. -/
 theorem exists_left_eq_smul_of_last {s : {s // s ∈ S}}
-    (hs : ∀ t ∈ S, IsGaugeRelated (C s.1) (C t) → t = s.1)
+    (hs : ∀ t ∈ S, IsGaugeRelated (C s.val) (C t) → t = s.val)
     (hP : ∀ b, P.ord b ≤ P.ord (Sum.inl s)) (hQ : ∀ b, Q.ord b ≤ Q.ord (Sum.inl s)) :
     ∃ c : ℂ, c ≠ 0 ∧ Q.left s = c • P.left s := by
   have hk' := (P.matching_ord_inl_of_unique Q hirr hlet hs).symm
@@ -261,7 +261,7 @@ uniqueness at the ends of the flag; the one-block theorem*). If `C_s` occurs onc
 `s` is the first slot in both compressions, then `V'_s = λ⁻¹ V_s` as matrices for a nonzero scalar
 `λ`: here `N = 0`. -/
 theorem exists_right_eq_inv_smul_of_first {s : {s // s ∈ S}}
-    (hs : ∀ t ∈ S, IsGaugeRelated (C s.1) (C t) → t = s.1)
+    (hs : ∀ t ∈ S, IsGaugeRelated (C s.val) (C t) → t = s.val)
     (hP : ∀ b, P.ord (Sum.inl s) ≤ P.ord b) (hQ : ∀ b, Q.ord (Sum.inl s) ≤ Q.ord b) :
     ∃ c : ℂ, c ≠ 0 ∧ Q.right s = c⁻¹ • P.right s := by
   have hk' := (P.matching_ord_inl_of_unique Q hirr hlet hs).symm

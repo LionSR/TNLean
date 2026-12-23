@@ -18,7 +18,7 @@
     \lean{MPSTensor.AppendixBStructuralData.twoSiteAmplitude_eq_mpv}
     \lean{MPSTensor.AppendixBStructuralData.twoSiteAmplitude_eq_coreTensor_mpv}
     \leanok
-    \uses{thm:trace_eval_word_eq_sum_cyclic,lem:appendixB_basis_change_parent_interaction,def:appendixB_two_site_basic_space,def:appendixB_qax,lem:appendixB_qax_qxb_parent_interaction,lem:appendixB_three_site_parent_lifts,lem:appendixB_lift_commutator_parent_terms,lem:nncph_from_adjacent_two_site_commutation}
+    \uses{thm:trace_eval_word_eq_sum_cyclic,lem:appendixB_basis_change_parent_interaction,def:appendixB_two_site_basic_space,thm:local_term_two_three_ax_xb_lifts,thm:appendixB_overlapping_two_site_commutation,lem:nncph_from_adjacent_two_site_commutation}
     The Appendix~B structural form gives $A^i=X\Lambda U^iX^{-1}$.
     In the source unit pair-index convention, the residual tensor satisfies
     \begin{align}
@@ -73,32 +73,7 @@
     It therefore also leaves the canonical parent interaction unchanged:
     $q_L(A)=q_L(\Lambda U)$.
     At length two, the Appendix~B two-site basic support is
-    $G_2(\Lambda U)$, and the coefficient-space representatives
-    $\widehat Q_{AX}$ and $\widehat Q_{XB}$ are the two copies of
-    $q_2(\Lambda U)$ before they are lifted to the $AX$ and $XB$ faces.
-    Hence
-    \begin{align}
-        \widehat Q_{AX}
-         & =
-        q_2(A),
-        \notag \\
-        \widehat Q_{XB}
-         & =
-        q_2(A),
-        \notag
-    \end{align}
-    as coefficient-space representatives. On the three-site window their two
-    lifts give the local identifications
-    \begin{align}
-        h_0^{(3)}(A,2)
-         & =
-        (\widehat Q_{AX})_{AX},
-        \notag \\
-        h_1^{(3)}(A,2)
-         & =
-        (\widehat Q_{XB})_{XB}.
-        \notag
-    \end{align}
+    $G_2(\Lambda U)$.
     Consequently, for every chain length $L\geq1$, the original tensor has
     the same cyclic coefficient formula:
     $V^{(L)}(A)_\sigma=C_L(\sigma)$.
@@ -119,9 +94,9 @@
     adjacent physical support projectors from the basic-vector expression and
     proves the overlapping relation
     \begin{align}
-        (\widehat Q_{AX})_{AX}(\widehat Q_{XB})_{XB}
+        q_2(A)_{AX}\,q_2(A)_{XB}
          & =
-        (\widehat Q_{XB})_{XB}(\widehat Q_{AX})_{AX}.
+        q_2(A)_{XB}\,q_2(A)_{AX}.
         \notag
     \end{align}
     Lemma~\ref{thm:three_site_commutator_chain_transport} carries this
@@ -132,12 +107,8 @@
     pairwise commutation directly from adjacent commutation. Together with
     Lemma~\ref{lem:parent_hamiltonian_ff}, this gives the zero-energy equation
     for $V^{(N)}(A)$. Neither conclusion requires a disjoint physical-pair
-    factorization. Although the full source implication additionally includes
-    the ground-space spanning equation (whose local kernel-intersection analog
-    in coefficient space is
-    Lemma~\ref{thm:appendixB_definition_d2_coefficient_analogue}),
-    identifying those hatted maps with the source projectors remains separate
-    and is not needed for the chain commutator.
+    factorization. The full source implication additionally includes the
+    ground-space spanning equation.
 \end{remark}
 
 \begin{remark}[Cyclic contraction and disjoint physical pairs]

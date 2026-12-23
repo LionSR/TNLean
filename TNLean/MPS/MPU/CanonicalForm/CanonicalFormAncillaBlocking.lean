@@ -140,7 +140,7 @@ theorem IsMPU.isMPUCanonicalForm_tensorPhysicalId [NeZero d] [NeZero D]
     MPTensor.IsMPUCanonicalForm (MPOTensor.tensorPhysicalId U p) := by
   have : NeZero p := ⟨hp.ne'⟩
   apply isMPUCanonicalForm_of_isNormalTensor_normalizedFlattening
-  rw [normalizedFlattening_tensorPhysicalId U p hp]
+  rw [normalizedFlattening_tensorPhysicalId U p]
   exact (isNormalTensor_normalizedDiagonalLift
     (hU.isNormalTensor_normalizedFlattening_of_mpuCanonicalForm hcf) p hp).reindexPhysical _
 

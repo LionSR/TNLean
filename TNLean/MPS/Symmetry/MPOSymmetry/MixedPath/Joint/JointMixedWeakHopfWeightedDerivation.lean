@@ -26,17 +26,13 @@ matrices `M`, or endpoint phase factors `c`:
 * `WeightedFrobeniusReciprocity.χ₀_eq_χ₁` and `.ofPosLeftEigenvector`: Dirichlet-energy weight
   transport to any positive common left eigenvector of `{B.M a}` without irreducibility.
 * `WeightedFrobeniusReciprocity.ofBlockScalarGram`, `.ofPeriodicAdjoint`,
-  `.ofFusionRingPeriodicAdjoint`, and `isBNSWeakHopfData_ofFusionRingPeriodicAdjoint`: end-to-end
+  `.ofFusionRingPeriodicAdjoint`, and `isBNSWeakHopfData_ofFusionRingPeriodicAdjoint`:
   constructors supplying the purely combinatorial Perron--Frobenius NIM-rep weights.
 
 ## References
 * Böhm--Nill--Szlachányi, J. Algebra 221 (1999), 385--438, Definitions 2.1 and 3.1.
 * Garre-Rubio--Lootens--Molnár, arXiv:2203.12563v3, Section 5 and Appendix B.
 -/
-
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
 
 open scoped Matrix BigOperators Kronecker ComplexOrder
 open MPTensor
@@ -454,7 +450,7 @@ def ofBlockScalarGram (B : JointMixedFusionBase r s d₀ d₁ D₀ D₁) {γ₀ 
     fun a y x ↦ weightedSliceAdjointM (U₁ a) (B.WA₁ a) (B.VA₁ (B.dual a)) y x
   have hM₀_mul (a y x) : M₀ a y x * (M₀ a y x)ᴴ = 1 :=
     weightedSliceAdjointM_mul_conjTranspose B.hD₀ hGram₀ (hO₀_col a) (hO₀_col (B.dual a))
-      (hU₀_mul a) (hU₀_hmul a) (hT₀ a) (B.hA₀ a) (B.hA₀ (B.dual a)) (hIsoA₀ a)
+      (hT₀ a) (B.hA₀ a) (B.hA₀ (B.dual a)) (hIsoA₀ a)
       (hIsoA₀ (B.dual a)) y x
   have hM₀_hmul (a y x) : (M₀ a y x)ᴴ * M₀ a y x = 1 :=
     weightedSliceAdjointM_conjTranspose_mul B.hD₀ hGram₀ (hO₀_col a) (hO₀_col (B.dual a))
@@ -464,8 +460,7 @@ def ofBlockScalarGram (B : JointMixedFusionBase r s d₀ d₁ D₀ D₁) {γ₀ 
       (hU₁_hmul a) (hT₁ a) (B.hA₁ a) (B.hA₁ (B.dual a)) (hIsoA₁ a) (hIsoA₁ (B.dual a)) y x
   have hM_dual (a y x) : B.M a y x = B.M (B.dual a) x y :=
     card_action_dual_eq_of_blockScalarGram B.hD₀ hGram₀ (hO₀_col a) (hO₀_col (B.dual a))
-      (hU₀_mul a) (hU₀_hmul a) (hT₀ a) (B.hA₀ a) (B.hA₀ (B.dual a)) (hIsoA₀ a)
-      (hIsoA₀ (B.dual a)) y x
+      (hU₀_hmul a) (hT₀ a) (B.hA₀ a) (B.hA₀ (B.dual a)) (hIsoA₀ a) (hIsoA₀ (B.dual a)) y x
   let m_e (x : Fin s) : Fin (B.M B.unit x x) := ⟨0, by simp [B.hM_unit x x]⟩
   have hL_rel (a : Fin r) (y x : Fin s) :
       (κ₁ a * ((Real.sqrt ((D₁ y : ℝ) / (D₁ x : ℝ)) : ℝ) : ℂ)) • M₁ a y x =

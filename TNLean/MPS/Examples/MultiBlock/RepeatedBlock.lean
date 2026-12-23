@@ -88,7 +88,8 @@ noncomputable def repGauge : (Fin 2 → ℂ) ≃ₗ[ℂ] (BlockSpace RepD RepS 0
 /-- Conjugating a matrix by `repGauge` reindexes it along `repTau`. -/
 theorem conjMatrix_repGauge (A : Matrix (Fin 2) (Fin 2) ℂ) :
     conjMatrix repGauge A = A.submatrix repTau repTau := by
-  rw [repGauge, conjMatrix_apply, toMatrix'_conj_funCongrLeft, LinearMap.toMatrix'_toLin']
+  rw [repGauge, conjMatrix_apply, toMatrix'_conj_funCongrLeft, Matrix.toLin'_apply',
+    Matrix.toMatrix'_mulVecLin]
 
 /-- **The multi-block asymmetric compression datum of Example C.** -/
 noncomputable def repeatedBlock_compression : MultiBlockCompression repB RepS repC where

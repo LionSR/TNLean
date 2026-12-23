@@ -53,25 +53,6 @@ namespace PEPS
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {G : SimpleGraph V} [DecidableRel G.Adj] {d : ℕ}
 
-/-! ### Region/complement decomposition of the closed state coefficient
-
-The closed state coefficient splits at an arbitrary region `R`, as a contraction
-of the blocked-region weight on `R` against the blocked-region weight on the set
-complement `univ \ R`, summed over the boundary configuration on the edges
-crossing the boundary of `R`. This is the region analogue of
-`stateCoeff_eq_vertexComplement`, where the single vertex `v` is replaced by the
-region `R` and its complement `V \ {v}` by `univ \ R`. -/
-
-omit [Fintype V] in
-/-- The vertex product over `R` reads a global virtual configuration only through
-its `R`-incident edges. -/
-theorem regionProd_congr {A : Tensor G d} (R : Finset V) (σ : V → Fin d)
-    {ζ ζ' : VirtualConfig A}
-    (h : ∀ e : Edge G, ManyBody.IsRegionIncidentEdge (G := G) R e → ζ e = ζ' e) :
-    (∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => ζ ie.val) (σ w.val)) =
-      ∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => ζ' ie.val) (σ w.val) := by
-  exact regionProd_subtype_congr R (fun w => σ w.val) h
-
 /-! ### Identity insertion on a region boundary edge
 
 Inserting the identity matrix on a boundary edge `f` of `R` collapses the doubled
@@ -121,47 +102,6 @@ theorem regionInsertedCoeff_identity (A : Tensor G d) (R : Finset V)
       · rfl
     · rfl
   · intro hμ; exact absurd (Finset.mem_univ μ) hμ
-
-/-! ### Vertex-injective specialization of the normal Fundamental Theorem
-
-The general normal theorem of arXiv:1804.04964, Section 3 (theorem labelled
-`normal`, lines 1576--1583) replaces single-vertex injectivity by region
-injectivity: blocking into three injective regions around every edge and
-comparing one-site-different injective regions with injective complements. The
-per-edge gauge in that setting comes from applying the source insertion-algebra
-isomorphism (`lem:inj_isomorph`) to the *blocked-region* three-site chain, which
-requires a region-level Skolem--Noether step that is not yet formalized
-(remaining obligation 4 of `docs/paper-gaps/peps_normal_ft_section3_route.tex`).
-
-The statement below records the vertex-injective specialization. When the two
-tensors are already vertex injective, the injective Fundamental Theorem
-(`fundamentalTheorem_PEPS`) supplies the gauge directly, so the normal blocking
-hypotheses are not used in the proof; they document the normal framing of the
-hypothesis bundle. -/
-
-/-- **Vertex-injective specialization of the normal-PEPS Fundamental Theorem.**
-
-For injective PEPS tensors `A`, `B` (`Tensor.IsInjective`) on a connected
-graph, if `A` satisfies the normal blocking hypotheses and the two tensors
-generate the same state, then their defining tensors are gauge equivalent.
-
-**Scope restriction (vertex injectivity):** This is the vertex-injective
-specialization of the general normal theorem of arXiv:1804.04964, Section 3
-(theorem labelled `normal`, lines 1576--1583 of
-`Papers/1804.04964/paper_normal.tex`). The general theorem assumes only region
-injectivity (blocking into three injective regions around every edge, and
-one-site-different injective regions with injective complements), not
-single-vertex injectivity. Under vertex injectivity the gauge follows from the
-injective Fundamental Theorem `fundamentalTheorem_PEPS`. The region-injective
-comparison is `TNLean.PEPS.fundamentalTheorem_normalPEPS_with_vertex_scalars`.
-See `docs/paper-gaps/peps_normal_ft_section3_route.tex`. -/
-theorem fundamentalTheorem_normalPEPS_of_vertexInjective (A B : Tensor G d)
-    (hA : A.IsInjective) (hB : B.IsInjective)
-    (hAB : SameState A B)
-    (hconn : G.Connected)
-    (_h : NormalPEPSBlockingHypotheses (regionInjectivityDataOf (G := G) A) G) :
-    GaugeEquiv A B :=
-  fundamentalTheorem_PEPS A B hA hB hAB hconn
 
 /-! ### The boundary-agreement form of the identity region insertion
 

@@ -222,16 +222,6 @@ private theorem cubeInt_eq_zero {i l : Fin 4} (h : i ≠ Fin.rev l) : cubeInt (i
     · exact Or.inl (tensorInt_eq_zero hj)
   · exact Or.inr (tensorInt_eq_zero hk)
 
-private theorem kronId_smul {m n : ℕ} (c : ℂ) (X : Matrix (Fin m) (Fin n) ℂ) (D : ℕ) :
-    kronId (c • X) D = c • kronId X D := by
-  ext r s
-  simp [kronId, Matrix.kroneckerMap_apply, mul_assoc]
-
-private theorem idKron_smul {m n : ℕ} (c : ℂ) (D : ℕ) (X : Matrix (Fin m) (Fin n) ℂ) :
-    idKron D (c • X) = c • idKron D X := by
-  ext r s
-  simp [idKron, Matrix.kroneckerMap_apply, mul_left_comm]
-
 private theorem isDressedProportional_smul {α : Type*} {D m : ℕ} {T : MPTensor α (Fin D)}
     {L R : Matrix (Fin m) (Fin D) ℂ} {z : ℂ} (c : ℂ) (h : IsDressedProportional T L R z) :
     IsDressedProportional T (c • L) (c • R) z := by

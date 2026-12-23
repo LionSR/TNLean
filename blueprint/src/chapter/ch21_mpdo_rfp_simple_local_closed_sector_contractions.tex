@@ -202,17 +202,14 @@
     (\ref{eq:rfp_trace_powers}).
 \end{proof}
 
-\begin{definition}[Explicit neighboring $\eta$-operator data]
+\begin{definition}[Families of neighboring operators]
     \label{def:mpdo_explicit_eta_operators}
     \lean{MPOTensor.etaOperators}
-    \lean{MPOTensor.ExplicitEtaOperators}
     \leanok
     \uses{def:mpdo_eta_structure}
-    Fix a Hayashi decomposition $h_\eta$. An explicit neighboring
-    $\eta$-family is a dependent family $(\eta_{k,h})$ indexed by sector pairs,
-    where $\eta_{k,h}$ acts on the neighboring bond space
-    $B_k^{R} \otimes B_h^{L}$. Requiring positivity for each pair gives the
-    corresponding positive $\eta$-data.
+    Fix a Hayashi decomposition. A family of neighboring operators is a family
+    $(\eta_{k,h})$ indexed by pairs of sectors, where $\eta_{k,h}$ acts on the
+    neighboring bond space $B_k^{R} \otimes B_h^{L}$.
 \end{definition}
 
 \begin{definition}[Neighboring operators from sector tensors]

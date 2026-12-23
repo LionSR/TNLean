@@ -404,31 +404,6 @@ end InhomogeneousBlockSum
 
 section SectorEstimates
 
-private theorem posSemidef_blockSumPosLimit_local {D b : ℕ} {Dj : Fin b → ℕ}
-    (ι : (j : Fin b) → Fin (Dj j) → Fin D)
-    (σ : (j : Fin b) → Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ) :
-    (blockSumPosLimit ι σ).PosSemidef := by
-  refine Matrix.posSemidef_sum _ fun j _ => ?_
-  refine Matrix.PosSemidef.mul_mul_conjTranspose_same ?_ _
-  exact (Matrix.posSemidef_transpose_iff.2
-    (Matrix.nonneg_iff_posSemidef.1 (CFC.sqrt_nonneg (σ j)))).kronecker Matrix.PosSemidef.one
-
-private theorem blockSumPosLimit_mul_self_local {D b : ℕ} {Dj : Fin b → ℕ}
-    {ι : (j : Fin b) → Fin (Dj j) → Fin D}
-    (hι : ∀ j, Function.Injective (ι j))
-    (hdisj : ∀ j j', j ≠ j' → ∀ a a', ι j a ≠ ι j' a')
-    {σ : (j : Fin b) → Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ}
-    (hσ : ∀ j, (σ j).PosSemidef) :
-    blockSumPosLimit ι σ * blockSumPosLimit ι σ = blockSumGramLimit ι σ := by
-  rw [blockSumPosLimit,
-    sum_mul_conjTranspose_mul_sum_of_isometry
-      (fun j => conjTranspose_pairEmbedding_mul_self (hι j))
-      (fun j k h => conjTranspose_pairEmbedding_mul_eq_zero (hdisj j k h)),
-    blockSumGramLimit]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  rw [← Matrix.mul_kronecker_mul, Matrix.one_mul, ← Matrix.transpose_mul,
-    CFC.sqrt_mul_sqrt_self (σ j) (hσ j).nonneg]
-
 /-- Uniform square-root positive-part error bound for a nonempty site-dependent block sum.
 No strict positivity on the sector references `σ j` or lower bound on the block weights is
 required, and the prefactor `D ^ 3` depends only on the ambient bond dimension. -/
@@ -462,9 +437,9 @@ theorem norm_polarPos_inhomogeneousBlockSum_sub_le {d D n b : ℕ} {Dj : Fin b �
   let P_inf := blockSumPosLimit ι (fun j => (((‖c j‖ ^ 2 : ℝ) : ℂ) • σ j))
   have hσc : ∀ j, ((((‖c j‖ ^ 2 : ℝ) : ℂ) • σ j)).PosSemidef := fun j =>
     (hσ j).smul (Complex.zero_le_real.2 (sq_nonneg _))
-  have hP_psd : P_inf.PosSemidef := posSemidef_blockSumPosLimit_local ι _
+  have hP_psd : P_inf.PosSemidef := MPSTensor.posSemidef_blockSumPosLimit
   have hP_sq : P_inf * P_inf = blockSumGramLimit ι (fun j => (((‖c j‖ ^ 2 : ℝ) : ℂ) • σ j)) :=
-    blockSumPosLimit_mul_self_local hι hdisj hσc
+    MPSTensor.blockSumPosLimit_mul_self hι hdisj hσc
   have hgram_eq :
       (physicalMatrix (MPSChainTensor.eval (inhomogeneousBlockSum Aj ι μ)))ᴴ *
           physicalMatrix (MPSChainTensor.eval (inhomogeneousBlockSum Aj ι μ)) -

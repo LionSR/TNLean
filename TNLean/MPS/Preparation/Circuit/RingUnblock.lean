@@ -181,8 +181,8 @@ private theorem exists_unblock_layer_factor {d g M : ℕ} [NeZero g] [NeZero M] 
       fun b ↦ Finset.univ.map (arc b) := fun b _ b' _ hne ↦
     Finset.disjoint_left.mpr fun u hu hu' ↦ by
       obtain ⟨p, -, rfl⟩ := Finset.mem_map.mp hu; obtain ⟨p', -, hp'⟩ := Finset.mem_map.mp hu'
-      exact Finset.disjoint_left.mp (L.pairwiseDisjoint b.property b'.property
-          fun h ↦ hne (Subtype.ext h))
+      exact Finset.disjoint_left.mp (L.pairwiseDisjoint b.property b'.property fun h ↦
+        hne (Subtype.ext h))
         (hcell_mem b p)
         ((show cellArcFun g b'.val p' = cellArcFun g b.val p from hp') ▸ hcell_mem b' p')
   have hcomm : ((Finset.univ : Finset L.cells) : Set L.cells).Pairwise (Function.onFun Commute

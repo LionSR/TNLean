@@ -35,89 +35,26 @@ every finite union of injective regions.
     \end{align}
 \end{definition}
 
-\begin{lemma}[Identities for the four-region decomposition]%
+\begin{lemma}[The four regions partition the vertices]%
     \label{lem:peps_regionUnionDecomposition_identities}
-    \lean{TNLean.PEPS.regionOnlyLeft_union_overlap}
-    \lean{TNLean.PEPS.regionOverlap_union_onlyRight}
-    \lean{TNLean.PEPS.regionOutsideUnion_eq_regionComplement_union}
-    \lean{TNLean.PEPS.regionThreePart_union, TNLean.PEPS.regionFourPart_union}
-    \lean{TNLean.PEPS.regionFourPart_cases}
     \lean{TNLean.PEPS.regionUnionPart_zero, TNLean.PEPS.regionUnionPart_one}
     \lean{TNLean.PEPS.regionUnionPart_two, TNLean.PEPS.regionUnionPart_three}
-    \lean{TNLean.PEPS.regionUnionPart_three_eq_regionComplement_union}
-    \lean{TNLean.PEPS.regionUnionPart_zero_union_one}
-    \lean{TNLean.PEPS.regionUnionPart_biUnion_zero_one}
-    \lean{TNLean.PEPS.regionUnionPart_one_union_two}
-    \lean{TNLean.PEPS.regionUnionPart_biUnion_one_two}
-    \lean{TNLean.PEPS.regionUnionPart_zero_union_one_union_two}
-    \lean{TNLean.PEPS.regionUnionPart_biUnion_zero_one_two}
-    \lean{TNLean.PEPS.regionUnionPart_biUnion_three}
-    \lean{TNLean.PEPS.regionUnionPart_biUnion_three_eq_regionComplement_zero_one_two}
-    \lean{TNLean.PEPS.regionUnionPart_three_eq_regionComplement_left_inter_right}
-    \lean{TNLean.PEPS.regionUnionPart_two_union_three_eq_regionComplement_left}
-    \lean{TNLean.PEPS.regionUnionPart_biUnion_two_three_eq_regionComplement_left}
-    \lean{TNLean.PEPS.regionUnionPart_biUnion_two_three_eq_regionComplement_zero_one}
-    \lean{TNLean.PEPS.regionUnionPart_zero_union_three_eq_regionComplement_right}
-    \lean{TNLean.PEPS.regionUnionPart_biUnion_zero_three_eq_regionComplement_right}
-    \lean{TNLean.PEPS.regionUnionPart_biUnion_zero_three_eq_regionComplement_one_two}
-    \lean{TNLean.PEPS.regionUnionPart_two_union_three_eq_regionComplement_zero_union_one}
-    \lean{TNLean.PEPS.regionUnionPart_zero_union_three_eq_regionComplement_one_union_two}
-    \lean{TNLean.PEPS.regionUnionPart_zero_union_one_eq_regionComplement_two_union_three}
-    \lean{TNLean.PEPS.regionUnionPart_one_union_two_eq_regionComplement_zero_union_three}
-    \lean{TNLean.PEPS.regionUnionPart_biUnion}
     \lean{TNLean.PEPS.regionUnionPart_exists_unique}
     \leanok
     \uses{def:peps_regionUnionDecomposition}
     For $A,B\subseteq V$ and $(P_i)_{i=0}^3$ as in
-    (\ref{eq:peps_four_region_parts}), writing $P_I=\bigcup_{i\in I}P_i$,
-    \begin{align}
-        P_{\{0,1\}}   & = P_0\cup P_1 = A = (P_2\cup P_3)^c,                        &
-        P_{\{2,3\}}   & = P_2\cup P_3 = A^c = P_{\{0,1\}}^c, \notag                   \\
-        P_{\{1,2\}}   & = P_1\cup P_2 = B = (P_0\cup P_3)^c,                        &
-        P_{\{0,3\}}   & = P_0\cup P_3 = B^c = P_{\{1,2\}}^c, \notag                   \\
-        P_{\{0,1,2\}} & = P_0\cup P_1\cup P_2 = A\cup B,                            &
-        P_{\{3\}}     & = P_3 = (A\cup B)^c = P_{\{0,1,2\}}^c = A^c\cap B^c, \notag
-    \end{align}
-    and $\bigcup_{i=0}^3 P_i=V$, with every $v\in V$ belonging to a unique $P_i$.
+    (\ref{eq:peps_four_region_parts}), every $v\in V$ belongs to exactly one $P_i$.
 \end{lemma}
 \begin{proof}\leanok
     Case-split on $v\in A$ and $v\in B$.
 \end{proof}
 
-\begin{lemma}[Disjointness in the four-region decomposition]%
-    \label{lem:peps_regionUnionDecomposition_disjoint}
-    \lean{TNLean.PEPS.regionOnlyLeft_disjoint_overlap}
-    \lean{TNLean.PEPS.regionOnlyRight_disjoint_overlap}
-    \lean{TNLean.PEPS.regionOnlyLeft_disjoint_onlyRight}
-    \lean{TNLean.PEPS.regionOnlyLeft_disjoint_outside}
-    \lean{TNLean.PEPS.regionOverlap_disjoint_outside}
-    \lean{TNLean.PEPS.regionOnlyRight_disjoint_outside}
-    \lean{TNLean.PEPS.regionInside_disjoint_outside}
-    \lean{TNLean.PEPS.regionUnionPart_zero_one_disjoint_two_three}
-    \lean{TNLean.PEPS.regionUnionPart_biUnion_zero_one_disjoint_two_three}
-    \lean{TNLean.PEPS.regionUnionPart_one_two_disjoint_zero_three}
-    \lean{TNLean.PEPS.regionUnionPart_biUnion_one_two_disjoint_zero_three}
-    \lean{TNLean.PEPS.regionUnionPart_pairwise_disjoint}
-    \leanok
-    \uses{def:peps_regionUnionDecomposition,lem:peps_regionUnionDecomposition_identities}
-    The pieces $(P_i)_{i=0}^3$ in (\ref{eq:peps_four_region_parts}) are pairwise
-    disjoint ($P_i\cap P_j=\varnothing$ for $i\neq j$). In particular,
-    $(P_0\cup P_1\cup P_2)\cap P_3=\varnothing$,
-    $P_{\{0,1\}}\cap P_{\{2,3\}}=\varnothing$, and
-    $P_{\{1,2\}}\cap P_{\{0,3\}}=\varnothing$.
-\end{lemma}
-\begin{proof}\leanok
-    Immediate from (\ref{eq:peps_four_region_parts}) and
-    Lemma~\ref{lem:peps_regionUnionDecomposition_identities}.
-\end{proof}
-
-\begin{lemma}[Union of the edge-centred blocks]%
+\begin{lemma}[Union of two blocks of a three-block partition]%
     \label{lem:peps_injectiveRegion_union_edgeBlocked}
-    \lean{TNLean.PEPS.regionBlockedTensorInjective_union}
+    \lean{TNLean.PEPS.ThreeBlockGeometry.regionBlockedTensorInjective_union}
     \leanok
     \uses{def:peps_regionInjectivityDataOf}
-    For an edge $e$ and an edge-centred partition $V=R\sqcup B\sqcup C$ with
-    $\inj(B)$, $\inj(C)$, and $D_f>0$ on every bond $f$, the union
+    For a partition $V=R\sqcup B\sqcup C$ with $\inj(B)$, $\inj(C)$, and $D_f>0$ on every bond $f$, the union
     $B\cup C=V\setminus R$ satisfies $\inj(B\cup C)$.
 \end{lemma}
 \begin{proof}\leanok
@@ -150,7 +87,6 @@ every finite union of injective regions.
     \leanok
     \uses{def:peps_regionInjectivityDataOf,
         lem:peps_regionUnionDecomposition_identities,
-        lem:peps_regionUnionDecomposition_disjoint,
         lem:peps_injectiveRegion_union_edgeBlocked}
     Let $V$ be a finite vertex set of a PEPS network with positive virtual bond
     dimensions $D_f>0$ on every bond $f$
@@ -453,18 +389,3 @@ every finite union of injective regions.
     Induct on $s\neq\varnothing$ using binary union closure.
 \end{proof}
 
-\begin{lemma}[Indexed inside union under closure]%
-    \label{lem:peps_regionInjectivityUnionClosure_inside}
-    \lean{TNLean.PEPS.RegionInjectivityUnionClosure.regionUnionPart_inside_injective}
-    \lean{TNLean.PEPS.RegionInjectivityUnionClosure.regionUnionPart_inside_binary_injective}
-    \leanok
-    \uses{def:peps_regionInjectivityData,lem:peps_regionUnionDecomposition_identities}
-    If $\inj$ satisfies union closure and $(P_i)_{i=0}^3$ is as in
-    (\ref{eq:peps_four_region_parts}), then
-    $\inj(P_0\cup P_1)\wedge\inj(P_1\cup P_2)\Longrightarrow\inj(P_0\cup P_1\cup P_2)$.
-\end{lemma}
-\begin{proof}\leanok
-    Rewrite $P_0\cup P_1=A$, $P_1\cup P_2=B$, and $P_0\cup P_1\cup P_2=A\cup B$
-    by Lemma~\ref{lem:peps_regionUnionDecomposition_identities} and apply
-    binary union closure.
-\end{proof}

@@ -200,7 +200,7 @@ theorem uncleWallCorrelation_eq_sum (A : MPTensor α (Fin a)) (B : MPTensor α (
       rw [uncleWallCorrelation_succ A B R hB, ih]
       simp only [map_sum]
       rw [Finset.sum_range_succ']
-      simp only [pow_zero, Module.End.one_apply, pow_succ', Module.End.mul_apply]
+      simp only [pow_zero, one_apply_eq_self, pow_succ', mul_apply_eq_comp]
 
 /-- The weighted Gram coefficient with the canonical left density;
 arXiv:1210.6613, the quantity \(\Xi_R\). -/

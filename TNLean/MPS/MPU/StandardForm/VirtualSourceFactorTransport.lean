@@ -114,7 +114,7 @@ theorem source_factors_virtual_unitary_sandwich
     simp only [Matrix.mul_assoc]
   · rw [sourceCutM₂_virtualSandwich, ← hfac₂]
     simp only [Matrix.mul_assoc]
-  · have hz : (z : Matrix (Fin D) (Fin D) ℂ).IsIsometry := z.2.1
+  · have hz : (z : Matrix (Fin D) (Fin D) ℂ).IsIsometry := z.property.1
     have hI : (1 : Matrix α α ℂ).IsIsometry := by
       simp [Matrix.IsIsometry]
     have hK : ((z : Matrix (Fin D) (Fin D) ℂ) ⊗ₖ
@@ -225,7 +225,7 @@ private theorem source_right_gauge_two_coisometry
   have hz : (star (z : Matrix (Fin D) (Fin D) ℂ)) *
       (star (z : Matrix (Fin D) (Fin D) ℂ))ᴴ = 1 := by
     simpa only [Matrix.star_eq_conjTranspose,
-      Matrix.conjTranspose_conjTranspose] using z.2.1
+      Matrix.conjTranspose_conjTranspose] using z.property.1
   simp only [Matrix.conjTranspose_kronecker, ← Matrix.mul_kronecker_mul,
     Matrix.conjTranspose_one, hz, Matrix.one_mul, Matrix.one_kronecker_one]
 
@@ -233,7 +233,7 @@ private theorem source_right_gauge_two_coisometry
 
 Source: CPSV17, arXiv:1703.09188, Proposition IV.5 (lines 786–812). -/
 theorem source_rank_virtual_unitary_sandwich
-    {α : Type*} [Fintype α] {D : ℕ} (U : MPTensor (α × α) (Fin D))
+    {α : Type*} [Finite α] {D : ℕ} (U : MPTensor (α × α) (Fin D))
     (z : Matrix.unitaryGroup (Fin D) ℂ) :
     r[virtualSandwich (z : Matrix (Fin D) (Fin D) ℂ) U
       (star (z : Matrix (Fin D) (Fin D) ℂ))] = r[U] ∧

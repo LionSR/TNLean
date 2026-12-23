@@ -51,8 +51,8 @@ theorem partySelector_affectedOwner_all_eq_true_iff (p t : P) :
 one of the two endpoints of its source position. -/
 abbrev IsIncidentSlot (w : SourceCircuit X Y) (p : P)
     (i : Fin (partialSlots (fun _ ↦ true) w).length) : Prop :=
-  (w.endpoints (partialSlotEquiv (fun _ ↦ true) w i).1).1 = p ∨
-    (w.endpoints (partialSlotEquiv (fun _ ↦ true) w i).1).2 = p
+  (w.endpoints (partialSlotEquiv (fun _ ↦ true) w i).val).1 = p ∨
+    (w.endpoints (partialSlotEquiv (fun _ ↦ true) w i).val).2 = p
 
 /-- The slot of the expansion along the party `p` alone that carries a slot of the expansion
 along all parties with an endpoint at `p`: both enumerate the same source position. Source:
@@ -61,7 +61,7 @@ def incidentSlot (w : SourceCircuit X Y) (p : P) (i : Fin (partialSlots (fun _ �
     (h : IsIncidentSlot w p i) :
     Fin (partialSlots (fun t ↦ partySelector (some ⟨p, rfl⟩)
       (affectedOwner (fun _ ↦ true) t)) w).length :=
-  (partialSlotEquiv _ w).symm ⟨(partialSlotEquiv (fun _ ↦ true) w i).1,
+  (partialSlotEquiv _ w).symm ⟨(partialSlotEquiv (fun _ ↦ true) w i).val,
     h.imp (fun h ↦ (partySelector_affectedOwner_all_eq_true_iff p _).mpr h)
       (fun h ↦ (partySelector_affectedOwner_all_eq_true_iff p _).mpr h)⟩
 
@@ -70,11 +70,11 @@ def incidentSlotGate (w : SourceCircuit X Y) (p : P)
     (i : Fin (partialSlots (fun _ ↦ true) w).length)
     (h : IsIncidentSlot w p i) :
     TNLean.Network.DistributedOperatorContraction.GateAt
-      (Finset.univ : Finset w.nonemptyGateLocations) (fun g ↦ w.participants g.1) p :=
-  have hp : p ∈ w.participants (partialSlotEquiv (fun _ ↦ true) w i).1.1 := h.elim
+      (Finset.univ : Finset w.nonemptyGateLocations) (fun g ↦ w.participants g.val) p :=
+  have hp : p ∈ w.participants (partialSlotEquiv (fun _ ↦ true) w i).val.1 := h.elim
     (fun h ↦ h ▸ (w.endpoints_mem_participants _).1)
     (fun h ↦ h ▸ (w.endpoints_mem_participants _).2)
-  ⟨⟨⟨(partialSlotEquiv (fun _ ↦ true) w i).1.1, ⟨p, hp⟩⟩, Finset.mem_univ _⟩, hp⟩
+  ⟨⟨⟨(partialSlotEquiv (fun _ ↦ true) w i).val.1, ⟨p, hp⟩⟩, Finset.mem_univ _⟩, hp⟩
 
 variable (w : SourceCircuit X Y) (k : ℕ)
   (lam : ∀ e : w.sourceLocations, w.branchLabels e.1 →
@@ -102,12 +102,12 @@ def incidentSampledEndpointOp (p : P) (η θ : OriginalGateLabelsAt w p)
     (blockSystem (affectedOwner fun _ ↦ true) fun _ ↦ Unit) (partialSlots (fun _ ↦ true) w)
     (partialSlotBases (fun _ ↦ true) w)
     (fun i ↦ if h : IsIncidentSlot w p i then
-        sampledEndpointLeft w k lam E (partialSlotEquiv (fun _ ↦ true) w i).1
+        sampledEndpointLeft w k lam E (partialSlotEquiv (fun _ ↦ true) w i).val
           (η (incidentSlotGate w p i h), θ (incidentSlotGate w p i h))
           (j (incidentSlot w p i h)) ω
       else 1)
     (fun i ↦ if h : IsIncidentSlot w p i then
-        sampledEndpointRight w k lam F (partialSlotEquiv (fun _ ↦ true) w i).1
+        sampledEndpointRight w k lam F (partialSlotEquiv (fun _ ↦ true) w i).val
           (η (incidentSlotGate w p i h), θ (incidentSlotGate w p i h))
           (j (incidentSlot w p i h)) ω
       else 1)) (some ⟨p, rfl⟩)
@@ -163,7 +163,7 @@ private theorem isIncidentSlot_of_right (w : SourceCircuit X Y) (p : P)
 position, so the restricted sample assignment reads the sample index of the slot. -/
 private theorem allSourceSlotEquiv_symm_incidentSlot (w : SourceCircuit X Y) (p : P)
     (i : Fin (partialSlots (fun _ ↦ true) w).length) (h : IsIncidentSlot w p i) :
-    (allSourceSlotEquiv w).symm (partialSlotEquiv _ w (incidentSlot w p i h)).1 = i := by
+    (allSourceSlotEquiv w).symm (partialSlotEquiv _ w (incidentSlot w p i h)).val = i := by
   rw [incidentSlot, Equiv.apply_symm_apply, Equiv.symm_apply_eq, allSourceSlotEquiv_apply]
 
 variable [Fintype P] (w : SourceCircuit X Y) (k : ℕ)
@@ -185,7 +185,7 @@ assumed. Source: polynomial-PEPS Theorem 5.2, `04-compression.tex`, lines 253–
 theorem partyOp_sampledEndpointWord_eq_incidentSampledEndpointOp (p : P)
     (ξ ζ : Choices (fun _ ↦ true) w) (a : Fin (partialSlots (fun _ ↦ true) w).length → Fin k)
     (ω : SourceGaussianSamples w k) :
-    let s := fun i ↦ (partialSlotEquiv (fun _ ↦ true) w i).1
+    let s := fun i ↦ (partialSlotEquiv (fun _ ↦ true) w i).val
     let label := fun i ↦
       (partialSlotChoice (fun _ ↦ true) w ξ i, partialSlotChoice (fun _ ↦ true) w ζ i)
     PartyCircuit.partyOp (SourceInventory.endpointWord
@@ -196,7 +196,7 @@ theorem partyOp_sampledEndpointWord_eq_incidentSampledEndpointOp (p : P)
       incidentSampledEndpointOp w k lam E F p (originalGateLabelsAtOfAllChoices w p ξ)
         (originalGateLabelsAtOfAllChoices w p ζ)
         (fun i ↦ a ((allSourceSlotEquiv w).symm (partialSlotEquiv
-          (fun t ↦ partySelector (some ⟨p, rfl⟩) (affectedOwner (fun _ ↦ true) t)) w i).1))
+          (fun t ↦ partySelector (some ⟨p, rfl⟩) (affectedOwner (fun _ ↦ true) t)) w i).val))
         ω := by
   intro s label
   refine SourceInventory.partyOp_endpointWord_congr _ _ _ _ (fun i hi ↦ ?_) (fun i hi ↦ ?_)

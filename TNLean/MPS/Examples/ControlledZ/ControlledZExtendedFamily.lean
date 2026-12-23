@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.Examples.ControlledZ.ControlledZEdgeMPU
-import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsLSymbolBridge
+import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsLSymbol
 import TNLean.MPS.Examples.ControlledZ.ControlledZToffoliDisentangling
 
 /-!
@@ -23,9 +23,6 @@ used by `ControlledZSimpsConversePath`.
 -/
 
 set_option autoImplicit false
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
 
 noncomputable section
 
@@ -687,7 +684,8 @@ private lemma combinedFamily_tensor_entry (g : Multiplicative (ZMod 2 × ZMod 2)
     Rat.cast_one, Rat.cast_zero]
   rfl
 
-private lemma submatrix_prod_finCongr_refl {a b c : ℕ} (M : Matrix (Fin c) (Fin (a * b)) ℂ) :
+/-- Reindexing a matrix along the identity identifications of a product bond changes nothing. -/
+lemma submatrix_prod_finCongr_refl {a b c : ℕ} (M : Matrix (Fin c) (Fin (a * b)) ℂ) :
     M = M.submatrix (finCongr rfl) (finProdFinEquiv.symm.trans
       (((finCongr rfl).prodCongr (finCongr rfl)).trans finProdFinEquiv)) := by
   ext i j; simp [Matrix.submatrix_apply]

@@ -64,9 +64,10 @@ in `docs/paper-gaps/cpsv16_peps_boundary_rfp_specification.tex`.
 under a separate radial two-site blocking relation whose horizontal insert `C`
 satisfies `C² = C` and `tr(C) = 1`. As proved by
 `exists_isPEPSBoundaryRFP_not_isRowTransferFixedPoint`, `IsPEPSBoundaryRFP`
-alone does not imply this fixed-point identification; deriving the boundary
-fixed-point identification of arXiv:1606.00608, lines 709--724 without imposing
-separate radial blocking remains open in
+alone does not imply this fixed-point identification. The radial relation
+follows from the horizontal one when the tensor is invariant under exchange of
+its two axes, up to a unitary; see
+`TNLean.PEPS.IsUnitaryAxisSwapPEPS.radialBlocking_of_isPEPSBoundaryRFP` and
 `docs/paper-gaps/cpsv16_peps_boundary_rfp_specification.tex`.
 
 ## References
@@ -84,7 +85,7 @@ variable {d Dh Dv : ℕ}
 
 /-! ### Auxiliary product, sum, and trace identities -/
 
-private theorem sum_kronecker {ι m n : Type*} [Fintype ι]
+theorem sum_kronecker {ι m n : Type*} [Fintype ι]
     (P : ι → Matrix m m ℂ) (Q : Matrix n n ℂ) : (∑ i, P i) ⊗ₖ Q = ∑ i, P i ⊗ₖ Q := by
   ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩; simp [Matrix.sum_apply, Matrix.kroneckerMap_apply, Finset.sum_mul]
 
@@ -131,13 +132,13 @@ private theorem list_ofFn_prod_conj {n : Type*} [Fintype n] [DecidableEq n]
       simp only [Matrix.mul_assoc]
       rw [← Matrix.mul_assoc V U, hVU, Matrix.one_mul]
 
-private theorem list_ofFn_prod_const {n : Type*} [Fintype n] [DecidableEq n]
+theorem list_ofFn_prod_const {n : Type*} [Fintype n] [DecidableEq n]
     (N : ℕ) (M : Matrix n n ℂ) : (List.ofFn fun _ : Fin N ↦ M).prod = M ^ N := by
   induction N with
   | zero => simp
   | succ N ih => rw [List.ofFn_succ, List.prod_cons, ih, pow_succ']
 
-private theorem trace_mul_conjTranspose_eq_sum_normSq {n : Type*} [Fintype n] (B : Matrix n n ℂ) :
+theorem trace_mul_conjTranspose_eq_sum_normSq {n : Type*} [Fintype n] (B : Matrix n n ℂ) :
     (B * Bᴴ).trace = ((∑ u : n, ∑ b : n, Complex.normSq (B u b) : ℝ) : ℂ) := by
   simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.conjTranspose_apply,
     Complex.star_def, Complex.mul_conj, Complex.ofReal_sum]

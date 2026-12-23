@@ -29,12 +29,11 @@ here, not the coefficients $c^{(L)}$ of Theorem 4.14: the sector tensors are not
 put in the canonical form of that theorem. The coefficients of the same-length
 product law of Theorem 4.14(ii) for the flag-sector operators, $\alpha^L$ and
 $\beta^L$ with $\alpha=7/10$ and $\beta=1/10$, are proved in
-`TNLean.MPS.MPDO.TwistedDimerProductLaw`, which does not assert that the two
+`TNLean.MPS.Examples.Dimer.TwistedDimerProductLaw`, which does not assert that the two
 sectors form the canonical basis of normal tensors. These
 modules prove the compression and its word-trace identity only; the fixed-point
 property of the twisted dimer is proved separately for the operator of
-`TNLean.MPS.MPDO.TwistedDimer`
-(`MPOTensor.TwistedDimer.isRFPViaTS_T`), and no formal identification of that
+this file (`MPOTensor.TwistedDimer.isRFPViaTS_T`), and no formal identification of that
 operator's tensor with the sector tensors here is asserted.
 
 A horizontal bond index is a triple `(p, p', k)` of bits: the ket and bra of the left half-bond

@@ -42,7 +42,7 @@ abbrev idxW (m : ℕ) : Fin (m + 2) := ⟨m, by omega⟩
 abbrev idxE (m : ℕ) : Fin (m + 2) := ⟨m + 1, by omega⟩
 
 /-- Embedding of the first `m` coordinates `Fin m` into `Fin (m + 2)`. -/
-abbrev castM {m : ℕ} (j : Fin m) : Fin (m + 2) := ⟨j.1, by omega⟩
+abbrev castM {m : ℕ} (j : Fin m) : Fin (m + 2) := ⟨j.val, by omega⟩
 
 /-- Splitting a sum over `Fin (m + 2)` into the first `m` terms plus `idxW m` and `idxE m`. -/
 lemma sum_fin_add_two {α : Type*} [AddCommMonoid α] {m : ℕ} (f : Fin (m + 2) → α) :
@@ -87,7 +87,7 @@ def c2pLM (m : ℕ) : Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ →ₗ[ℂ] (Fin (m
 
 /-- Augmented column-`m` map `M ↦ (a(M), f(M)) ∈ ℂ^{m+1}` on `M_{m+2}(ℂ)`. -/
 def c2ahatLM (m : ℕ) : Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ →ₗ[ℂ] (Fin (m + 1) → ℂ) :=
-  ⟨⟨fun M i => if h : (i : ℕ) < m then M ⟨i.1, by omega⟩ (idxW m) else M (idxE m) (idxW m),
+  ⟨⟨fun M i => if h : (i : ℕ) < m then M ⟨i.val, by omega⟩ (idxW m) else M (idxE m) (idxW m),
     fun A B => funext fun i => by by_cases h : (i : ℕ) < m <;> simp [h]⟩,
    fun r A => funext fun i => by by_cases h : (i : ℕ) < m <;> simp [h]⟩
 
@@ -119,7 +119,7 @@ def c2piL (m : ℕ) :
     (j : Fin m) : c2piL m Z i j = Z i (castM j) := rfl
 
 lemma c2ahatLM_apply_cast {m : ℕ} (M : Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ) (i : Fin m) :
-    c2ahatLM m M ⟨i.1, by omega⟩ = M (castM i) (idxW m) := by simp [c2ahatLM, i.2]
+    c2ahatLM m M ⟨i.val, by omega⟩ = M (castM i) (idxW m) := by simp [c2ahatLM, i.isLt]
 
 lemma c2ahatLM_apply_last {m : ℕ} (M : Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ) :
     c2ahatLM m M ⟨m, by omega⟩ = M (idxE m) (idxW m) := by simp [c2ahatLM]
@@ -146,7 +146,7 @@ lemma CodimTwoStd.zero_left_ne_W {m : ℕ} {S : Submodule ℂ (Matrix (Fin (m + 
     (h : CodimTwoStd S) {M : Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ} (hM : M ∈ S)
     {i : Fin (m + 2)} (hi : i ≠ idxW m) (j : Fin m) : M i (castM j) = 0 := by
   rcases (by omega : (i : ℕ) < m ∨ (i : ℕ) = m ∨ (i : ℕ) = m + 1) with h1 | h2 | h3
-  · exact (show i = castM ⟨i.1, h1⟩ from Fin.ext rfl) ▸ h.zero_topLeft M hM ⟨i.1, h1⟩ j
+  · exact (show i = castM ⟨i.val, h1⟩ from Fin.ext rfl) ▸ h.zero_topLeft M hM ⟨i.val, h1⟩ j
   · exact absurd (Fin.ext h2) hi
   · exact (show i = idxE m from Fin.ext h3) ▸ h.zero_botLeft M hM j
 
@@ -161,7 +161,7 @@ lemma CodimTwoStd.c2piL_mul {m : ℕ} {S : Submodule ℂ (Matrix (Fin (m + 2)) (
 lemma CodimTwoStd.ab_no_ann {m : ℕ} {S : Submodule ℂ (Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ)}
     (h : CodimTwoStd S) (w : Fin m → ℂ)
     (hw : ∀ M ∈ S, w ⬝ᵥ c2aLM m M = 0 ∧ w ⬝ᵥ c2bLM m M = 0) : w = 0 := by
-  let y : Fin (m + 2) → ℂ := fun i => if hi : (i : ℕ) < m then w ⟨i.1, hi⟩ else 0
+  let y : Fin (m + 2) → ℂ := fun i => if hi : (i : ℕ) < m then w ⟨i.val, hi⟩ else 0
   have hy0 : y = 0 := h.no_left_ker y fun M hM => funext fun j => by
     simp only [Matrix.mulVec, dotProduct, Matrix.transpose_apply, sum_fin_add_two, Pi.zero_apply]
     have hW : y (idxW m) = 0 := by simp [y]
@@ -169,10 +169,11 @@ lemma CodimTwoStd.ab_no_ann {m : ℕ} {S : Submodule ℂ (Matrix (Fin (m + 2)) (
     rw [hW, hE, mul_zero, mul_zero, add_zero, add_zero]
     rcases (by omega : (j : ℕ) < m ∨ (j : ℕ) = m ∨ (j : ℕ) = m + 1) with hj | hj | hj
     · exact Finset.sum_eq_zero fun k _ => by
-        rw [show j = castM ⟨j.1, hj⟩ from Fin.ext rfl, h.zero_topLeft M hM k ⟨j.1, hj⟩, zero_mul]
+        rw [show j = castM ⟨j.val, hj⟩ from Fin.ext rfl, h.zero_topLeft M hM k ⟨j.val, hj⟩,
+          zero_mul]
     · rw [show j = idxW m from Fin.ext hj]; simpa [y, dotProduct, mul_comm] using (hw M hM).1
     · rw [show j = idxE m from Fin.ext hj]; simpa [y, dotProduct, mul_comm] using (hw M hM).2
-  exact funext fun i => by simpa [y, i.2] using congrFun hy0 (castM i)
+  exact funext fun i => by simpa [y, i.isLt] using congrFun hy0 (castM i)
 
 /-! ## Section 2: Reduction of irreducible `(m, 1)`-compressed subspaces to `CodimTwoStd` -/
 
@@ -212,7 +213,7 @@ theorem exists_conj_codimTwoStd_of_compressed {m : ℕ} (hm : 1 ≤ m)
     rw [htop, finrank_top, Module.finrank_fin_fun] at hVWdim; omega
   let bV := Module.finBasisOfFinrankEq ℂ V hV
   let cols : Fin (m + 2) → (Fin (m + 2) → ℂ) := fun j =>
-    if hj : (j : ℕ) < m then (bV ⟨j.1, hj⟩ : Fin (m + 2) → ℂ)
+    if hj : (j : ℕ) < m then (bV ⟨j.val, hj⟩ : Fin (m + 2) → ℂ)
     else if (j : ℕ) = m then w else u
   have hColsLI : LinearIndependent ℂ cols := by
     rw [Fintype.linearIndependent_iff]; intro c hc
@@ -223,11 +224,11 @@ theorem exists_conj_codimTwoStd_of_compressed {m : ℕ} (hm : 1 ≤ m)
           c (idxW m) • w + c (idxE m) • u := by
         rw [sum_fin_add_two, show ∑ j : Fin m, c (castM j) • cols (castM j) =
           ∑ j : Fin m, c (castM j) • (bV j : Fin (m + 2) → ℂ) from
-          Finset.sum_congr rfl fun j _ => by simp [cols, j.2]]
+          Finset.sum_congr rfl fun j _ => by simp [cols, j.isLt]]
         simp [cols]
       exact h1.symm.trans hc
     have hVmem : ∑ j : Fin m, c (castM j) • (bV j : Fin (m + 2) → ℂ) ∈ V :=
-      Submodule.sum_mem V fun j _ => V.smul_mem _ (bV j).2
+      Submodule.sum_mem V fun j _ => V.smul_mem _ (bV j).property
     have hce : c (idxE m) = 0 := by_contra fun hne => huNot <| by
       rw [show u = (-(c (idxE m))⁻¹) •
           ((∑ j : Fin m, c (castM j) • (bV j : Fin (m + 2) → ℂ)) + c (idxW m) • w) from
@@ -251,7 +252,7 @@ theorem exists_conj_codimTwoStd_of_compressed {m : ℕ} (hm : 1 ≤ m)
     have hcm : ∀ j : Fin m, c (castM j) = 0 := Fintype.linearIndependent_iff.mp
       (bV.linearIndependent.map' V.subtype (Submodule.ker_subtype V)) (fun j => c (castM j)) hsum
     intro k; rcases (by omega : (k : ℕ) < m ∨ (k : ℕ) = m ∨ (k : ℕ) = m + 1) with hk | hk | hk
-    · exact (show k = castM ⟨k.1, hk⟩ from Fin.ext rfl) ▸ hcm ⟨k.1, hk⟩
+    · exact (show k = castM ⟨k.val, hk⟩ from Fin.ext rfl) ▸ hcm ⟨k.val, hk⟩
     · exact (show k = idxW m from Fin.ext hk) ▸ hcw
     · exact (show k = idxE m from Fin.ext hk) ▸ hce
   let P : Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ := Matrix.of fun i j => cols j i
@@ -268,10 +269,10 @@ theorem exists_conj_codimTwoStd_of_compressed {m : ℕ} (hm : 1 ≤ m)
     rw [← hPw, Matrix.mulVec_mulVec, h2, Matrix.one_mulVec]
   have hZeroL : ∀ M' ∈ S', ∀ (i : Fin (m + 2)) (j : Fin m), i ≠ idxW m → M' i (castM j) = 0 := by
     rintro _ ⟨M, hMS, rfl⟩ i j hi
-    obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp (hWsp.symm ▸ hComp M hMS _ (bV j).2)
+    obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp (hWsp.symm ▸ hComp M hMS _ (bV j).property)
     have hcol : (Pinv * M * P) *ᵥ Pi.single (castM j) 1 = c • Pi.single (idxW m) 1 := by
       rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hPcol (castM j)]
-      simp only [cols, j.2, ↓reduceDIte, show M *ᵥ (bV j : Fin (m + 2) → ℂ) = c • w from hc.symm,
+      simp only [cols, j.isLt, ↓reduceDIte, show M *ᵥ (bV j : Fin (m + 2) → ℂ) = c • w from hc.symm,
         Matrix.mulVec_smul, hPinvw]
     change (Pinv * M * P) i (castM j) = 0
     simpa [Matrix.mulVec_single_one, Pi.single_eq_of_ne hi] using congrFun hcol i
@@ -291,7 +292,7 @@ theorem exists_conj_codimTwoStd_of_compressed {m : ℕ} (hm : 1 ≤ m)
       finrank_dotProduct_annihilator_add (S'.map (c2vLM m))
     obtain ⟨x₀, hx₀A, hx₀ne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot (p := A) fun hb => by
       rw [hb, finrank_bot] at hAdim; omega
-    let x : Fin (m + 2) → ℂ := fun k => if hk : (k : ℕ) < m then x₀ ⟨k.1, hk⟩ else 0
+    let x : Fin (m + 2) → ℂ := fun k => if hk : (k : ℕ) < m then x₀ ⟨k.val, hk⟩ else 0
     have hx0 : x = 0 := hNoR' x fun M hM => funext fun i => by
       simp only [Matrix.mulVec, dotProduct, sum_fin_add_two, Pi.zero_apply]
       have hW : x (idxW m) = 0 := by simp [x]
@@ -300,7 +301,7 @@ theorem exists_conj_codimTwoStd_of_compressed {m : ℕ} (hm : 1 ≤ m)
       by_cases hiW : i = idxW m
       · subst hiW; simpa [x, dotProduct] using hx₀A (c2vLM m M) (mem_map_of_mem hM)
       · exact Finset.sum_eq_zero fun j _ => by rw [hZeroL M hM i j hiW, zero_mul]
-    exact hx₀ne (funext fun j => by simpa [x, j.2] using congrFun hx0 (castM j))
+    exact hx₀ne (funext fun j => by simpa [x, j.isLt] using congrFun hx0 (castM j))
   have hfNe : ∃ M ∈ S', c2fLM m M = 1 := by
     obtain ⟨M, hMS, hMf⟩ : ∃ M ∈ S', c2fLM m M ≠ 0 := by
       by_contra h; push Not at h
@@ -349,7 +350,7 @@ private theorem conjByMat_preserve_kernels {d : ℕ} {S : Submodule ℂ (Matrix 
 
 /-- Extension of `u : Fin (m + 1) → ℂ` to `Fin (m + 2) → ℂ` with last entry `0`. -/
 def c2ShearExt {m : ℕ} (u : Fin (m + 1) → ℂ) (i : Fin (m + 2)) : ℂ :=
-  if hi : (i : ℕ) ≤ m then u ⟨i.1, by omega⟩ else 0
+  if hi : (i : ℕ) ≤ m then u ⟨i.val, by omega⟩ else 0
 
 private def c2ShearNilp {m : ℕ} (u : Fin (m + 1) → ℂ) : Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ :=
   Matrix.of fun i j => if j = idxE m then c2ShearExt u i else 0
@@ -409,9 +410,9 @@ lemma c2ShearConj_entry {m : ℕ} (u : Fin (m + 1) → ℂ)
     let N := c2ShearMat (-u) * M * c2ShearMat u
     (∀ (i : Fin (m + 2)) (j : Fin m), i ≠ idxW m → N i (castM j) = 0) ∧
     c2vLM m N = c2vLM m M ∧ c2fLM m N = c2fLM m M ∧
-    (∀ i : Fin m, c2aLM m N i = c2aLM m M i - c2fLM m M * u ⟨i.1, by omega⟩) ∧
-    (∀ i : Fin m, c2bLM m N i = c2bLM m M i - u ⟨i.1, by omega⟩ * c2gLM m M +
-      u ⟨m, by omega⟩ * c2aLM m M i - u ⟨i.1, by omega⟩ * u ⟨m, by omega⟩ * c2fLM m M) ∧
+    (∀ i : Fin m, c2aLM m N i = c2aLM m M i - c2fLM m M * u ⟨i.val, by omega⟩) ∧
+    (∀ i : Fin m, c2bLM m N i = c2bLM m M i - u ⟨i.val, by omega⟩ * c2gLM m M +
+      u ⟨m, by omega⟩ * c2aLM m M i - u ⟨i.val, by omega⟩ * u ⟨m, by omega⟩ * c2fLM m M) ∧
     c2cLM m N = c2cLM m M - c2fLM m M * u ⟨m, by omega⟩ ∧
     c2gLM m N = c2gLM m M + u ⟨m, by omega⟩ * c2fLM m M := by
   intro N
@@ -504,7 +505,7 @@ lemma c2ShearConj_finrank_ahat {m : ℕ}
     fun M hM => funext fun i => by
       have he := c2ShearConj_entry u (fun r k hr => hStd.zero_left_ne_W hM hr k)
       by_cases hi : (i : ℕ) < m
-      · have ha := he.2.2.2.1 ⟨i.1, hi⟩
+      · have ha := he.2.2.2.1 ⟨i.val, hi⟩
         simpa [e, c2ahatLM, hi] using ha
       · have hiEq : i = ⟨m, by omega⟩ := Fin.ext (by dsimp; have := i.isLt; omega)
         rw [hiEq]; simpa [e, c2ahatLM] using he.2.2.1
@@ -562,7 +563,7 @@ lemma c2BlockDiagConj_entry {m : ℕ} {T Tinv : Matrix (Fin m) (Fin m) ℂ}
     ?_, ?_, ?_, ?_⟩
   · rw [hN, Matrix.submatrix_apply, hInl j]
     rcases (by omega : (i : ℕ) < m ∨ (i : ℕ) = m ∨ (i : ℕ) = m + 1) with h1 | h2 | h3
-    · rw [show i = castM ⟨i.1, h1⟩ from Fin.ext rfl, hInl]; simp [hM11]
+    · rw [show i = castM ⟨i.val, h1⟩ from Fin.ext rfl, hInl]; simp [hM11]
     · exact absurd (Fin.ext h2) hi
     · rw [show i = idxE m from Fin.ext h3, hE]
       simp only [Matrix.fromBlocks_apply₂₁, Matrix.mul_apply, Matrix.toBlocks₂₁, Matrix.of_apply,
@@ -612,61 +613,5 @@ theorem c2BlockDiagConj_codimTwoStd {m : ℕ}
   · obtain ⟨M, hM, hf⟩ := hStd.f_ne_zero
     exact ⟨_, mem_map_of_mem hM,
       (c2BlockDiagConj_entry M (fun r k hr => hStd.zero_left_ne_W hM hr k)).2.2.2.2.2.2.1.trans hf⟩
-
-/-- Block-diagonal `GL_m(ℂ) ⊕ I_2` conjugation preserves `finrank ℂ (S.map (c2ahatLM m))`. -/
-lemma c2BlockDiagConj_finrank_ahat {m : ℕ}
-    {S : Submodule ℂ (Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ)} (hStd : CodimTwoStd S)
-    {T Tinv : Matrix (Fin m) (Fin m) ℂ} (hTTi : T * Tinv = 1) (hTiT : Tinv * T = 1) :
-    let h1 : c2BlockDiagMat T * c2BlockDiagMat Tinv = 1 := by
-      rw [c2BlockDiagMat_mul, hTTi, c2BlockDiagMat_one]
-    let h2 : c2BlockDiagMat Tinv * c2BlockDiagMat T = 1 := by
-      rw [c2BlockDiagMat_mul, hTiT, c2BlockDiagMat_one]
-    finrank ℂ ((S.map
-      (conjByMat (c2BlockDiagMat T) (c2BlockDiagMat Tinv) h1 h2).toAlgHom.toLinearMap).map
-      (c2ahatLM m)) = finrank ℂ (S.map (c2ahatLM m)) := by
-  intro h1 h2
-  let e : (Fin (m + 1) → ℂ) ≃ₗ[ℂ] (Fin (m + 1) → ℂ) :=
-    { toFun := fun x i => if hi : (i : ℕ) < m then
-        (Tinv *ᵥ (fun k : Fin m => x ⟨k.1, by omega⟩)) ⟨i.1, hi⟩ else x i
-      map_add' := fun x y => funext fun i => by
-        by_cases hi : (i : ℕ) < m
-        · simp [hi, Matrix.mulVec, dotProduct, mul_add, Finset.sum_add_distrib]
-        · simp [hi]
-      map_smul' := fun r x => funext fun i => by
-        by_cases hi : (i : ℕ) < m
-        · simp [hi, Matrix.mulVec, dotProduct, Finset.mul_sum, mul_left_comm]
-        · simp [hi]
-      invFun := fun x i => if hi : (i : ℕ) < m then
-        (T *ᵥ (fun k : Fin m => x ⟨k.1, by omega⟩)) ⟨i.1, hi⟩ else x i
-      left_inv := fun x => funext fun i => by
-        by_cases hi : (i : ℕ) < m
-        · simp only [hi, ↓reduceDIte, Fin.is_lt]
-          exact congrFun (by rw [Matrix.mulVec_mulVec, hTTi, Matrix.one_mulVec] :
-            T *ᵥ Tinv *ᵥ (fun k : Fin m => x ⟨k.1, by omega⟩) = _) ⟨i.1, hi⟩
-        · simp [hi]
-      right_inv := fun x => funext fun i => by
-        by_cases hi : (i : ℕ) < m
-        · simp only [hi, ↓reduceDIte, Fin.is_lt]
-          exact congrFun (by rw [Matrix.mulVec_mulVec, hTiT, Matrix.one_mulVec] :
-            Tinv *ᵥ T *ᵥ (fun k : Fin m => x ⟨k.1, by omega⟩) = _) ⟨i.1, hi⟩
-        · simp [hi] }
-  have hEq : ∀ M ∈ S, c2ahatLM m (c2BlockDiagMat Tinv * M * c2BlockDiagMat T) = e (c2ahatLM m M) :=
-    fun M hM => funext fun i => by
-      have he := c2BlockDiagConj_entry (T := T) (Tinv := Tinv) M
-        (fun r k hr => hStd.zero_left_ne_W hM hr k)
-      by_cases hi : (i : ℕ) < m
-      · have ha := congrFun he.2.1 ⟨i.1, hi⟩
-        simp only [e, LinearEquiv.coe_mk, LinearMap.coe_mk, AddHom.coe_mk, c2ahatLM, hi,
-          ↓reduceDIte, Fin.is_lt]
-        exact ha
-      · have hiEq : i = ⟨m, by omega⟩ := Fin.ext (by dsimp; have := i.isLt; omega)
-        rw [hiEq]; simpa [e, c2ahatLM] using he.2.2.2.2.2.2.1
-  have hMap : (S.map
-      (conjByMat (c2BlockDiagMat T) (c2BlockDiagMat Tinv) h1 h2).toAlgHom.toLinearMap).map
-      (c2ahatLM m) = (S.map (c2ahatLM m)).map e.toLinearMap := by
-    ext v; constructor
-    · rintro ⟨_, ⟨M, hM, rfl⟩, rfl⟩; exact ⟨c2ahatLM m M, mem_map_of_mem hM, (hEq M hM).symm⟩
-    · rintro ⟨_, ⟨M, hM, rfl⟩, rfl⟩; exact ⟨_, mem_map_of_mem hM, hEq M hM⟩
-  rw [hMap, ← (Submodule.equivMapOfInjective e.toLinearMap e.injective _).finrank_eq]
 
 end Matrix

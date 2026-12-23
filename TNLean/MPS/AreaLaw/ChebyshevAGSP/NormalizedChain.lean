@@ -168,56 +168,6 @@ theorem exists_normalizedCutBlock_eq_sum_sub {L q : ℕ}
   simp only [Complex.ofReal_add, add_smul]
   abel
 
-/-- **AKLV Theorem 6.1 on the normalized nearest-neighbour chain.**
-For `t ≥ 32768 (e+g)/g²`, separate clipping of the exterior blocks has
-an actual unit ground vector, gap at least `g/2`, and phase-aligned
-squared distance at most `exp(-t/16)` from the original ground vector.
-The regional positivity and `0 ≤ e ≤ 6` are precisely the normalization
-of Section 6.1; commutations, decompositions and all analytic estimates
-are derived. Source: arXiv:1301.1162v1, Theorem 6.1 and Section 6.3. -/
-theorem normalized_chain_robustness {L q : ℕ}
-    (Φ : ManyBody.BondInteraction L q)
-    (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1)
-    (a b : Fin (L - 1)) (hab : a.val < b.val) (x m y e g t : ℝ)
-    (hX : (leftCutBlock Φ a x).PosSemidef)
-    (hN : (middleCutBlock Φ a b m).PosSemidef)
-    (hY : (rightCutBlock Φ b y).PosSemidef)
-    (Ω : EuclideanSpace ℂ (Fin L → Fin q)) (hΩ : ‖Ω‖ = 1)
-    (he0 : 0 ≤ e) (he6 : e ≤ 6) (hg : 0 < g) (hg1 : g ≤ 1)
-    (ht : 32768 * (e + g) / g ^ 2 ≤ t) :
-    let ι := Matrix.toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ)
-    let X := leftCutBlock Φ a x
-    let N := middleCutBlock Φ a b m
-    let Y := rightCutBlock Φ b y
-    let H := Φ.hamiltonian - ((x + m + y : ℝ) : ℂ) • 1
-    let K := Matrix.twoSidedEnergyTruncation X (N + (Φ.term a + Φ.term b)) Y t
-    ι H Ω = (e : ℂ) • Ω →
-    (H - (e : ℂ) • 1 - (g : ℂ) •
-      (1 - Matrix.vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω)))).PosSemidef →
-    ∃ (e' : ℝ) (φ : EuclideanSpace ℂ (Fin L → Fin q)),
-      ‖φ‖ = 1 ∧ ι K φ = (e' : ℂ) • φ ∧ 0 ≤ e' ∧ e' ≤ e ∧
-      (K - (e' : ℂ) • 1 - ((g / 2 : ℝ) : ℂ) •
-        (1 - Matrix.vecMulVec (WithLp.ofLp φ) (star (WithLp.ofLp φ)))).PosSemidef ∧
-      ∃ θ : ℝ, ‖Ω - Complex.exp (θ * Complex.I) • φ‖ ^ 2 ≤ Real.exp (-t / 16) := by
-  intro ι X N Y H _ heig hgap
-  obtain ⟨I, hB⟩ := exists_normalizedCutBlock_eq_sum_sub Φ a b hab x m y
-  obtain ⟨hXN, hXY, hNY⟩ := normalizedCutBlock_commutations Φ a b hab x m y
-  have hH : X + N + Y + (Φ.term a + Φ.term b) = H := normalizedCutBlock_sum Φ a b hab x m y
-  obtain ⟨e', φ, hφ, hφeig, he'0, he'e, hquad, θ, hθ⟩ :=
-    exists_robust_ground_twoSidedEnergyTruncation I Φ h0 h1 a b (x + m + y) e g t
-    X N Y hX hN hY hXN hXY hNY hB Ω hΩ he0 he6 hg hg1 ht
-    (by simpa only [hH] using heig) (by
-      intro v
-      have hv := hgap.gap_le v
-      rw [← Matrix.coe_toEuclideanCLM_eq_toEuclideanLin H] at hv
-      change g * (‖v‖ ^ 2 - ‖⟪Ω, v⟫_ℂ‖ ^ 2) ≤ (⟪v, ι H v⟫_ℂ).re - e * ‖v‖ ^ 2 at hv
-      simpa only [hH] using hv)
-  have hAHerm : (Φ.term a + Φ.term b).IsHermitian := IsSelfAdjoint.of_nonneg
-    (add_nonneg (h0 a) (h0 b))
-  exact ⟨e', φ, hφ, hφeig, he'0, he'e,
-    Matrix.posSemidef_gap_twoSidedEnergyTruncation_of_quadratic X N Y (Φ.term a + Φ.term b)
-      hN.isHermitian hAHerm t e' (g / 2) φ hquad, θ, hθ⟩
-
 /-- The normalized energy and gap bounds turn the refined cutoff into
 an inverse-gap bound. Auxiliary to the refinement of AKLV, Theorem 6.1. -/
 private theorem refined_cutoff_le (e g t : ℝ) (he6 : e ≤ 6)
@@ -332,6 +282,43 @@ theorem normalized_chain_robustness_of_inverse_gap_cutoff {L q : ℕ}
   exact ⟨e', φ, hφ, hφeig, he'0, he'e,
     Matrix.posSemidef_gap_twoSidedEnergyTruncation_of_quadratic X N Y (Φ.term a + Φ.term b)
       hN.isHermitian hAHerm t e' (g / 2) φ hquad, θ, hθ⟩
+
+/-- **AKLV Theorem 6.1 on the normalized nearest-neighbour chain.**
+For `t ≥ 32768 (e+g)/g²`, separate clipping of the exterior blocks has
+an actual unit ground vector, gap at least `g/2`, and phase-aligned
+squared distance at most `exp(-t/16)` from the original ground vector.
+This cutoff is at least `32768/g`, so the statement is contained in
+`normalized_chain_robustness_of_inverse_gap_cutoff`. The regional positivity
+and `0 ≤ e ≤ 6` are precisely the normalization of Section 6.1.
+Source: arXiv:1301.1162v1, Theorem 6.1 and Section 6.3. -/
+theorem normalized_chain_robustness {L q : ℕ}
+    (Φ : ManyBody.BondInteraction L q)
+    (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1)
+    (a b : Fin (L - 1)) (hab : a.val < b.val) (x m y e g t : ℝ)
+    (hX : (leftCutBlock Φ a x).PosSemidef)
+    (hN : (middleCutBlock Φ a b m).PosSemidef)
+    (hY : (rightCutBlock Φ b y).PosSemidef)
+    (Ω : EuclideanSpace ℂ (Fin L → Fin q)) (hΩ : ‖Ω‖ = 1)
+    (he0 : 0 ≤ e) (he6 : e ≤ 6) (hg : 0 < g) (hg1 : g ≤ 1)
+    (ht : 32768 * (e + g) / g ^ 2 ≤ t) :
+    let ι := Matrix.toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ)
+    let X := leftCutBlock Φ a x
+    let N := middleCutBlock Φ a b m
+    let Y := rightCutBlock Φ b y
+    let H := Φ.hamiltonian - ((x + m + y : ℝ) : ℂ) • 1
+    let K := Matrix.twoSidedEnergyTruncation X (N + (Φ.term a + Φ.term b)) Y t
+    ι H Ω = (e : ℂ) • Ω →
+    (H - (e : ℂ) • 1 - (g : ℂ) •
+      (1 - Matrix.vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω)))).PosSemidef →
+    ∃ (e' : ℝ) (φ : EuclideanSpace ℂ (Fin L → Fin q)),
+      ‖φ‖ = 1 ∧ ι K φ = (e' : ℂ) • φ ∧ 0 ≤ e' ∧ e' ≤ e ∧
+      (K - (e' : ℂ) • 1 - ((g / 2 : ℝ) : ℂ) •
+        (1 - Matrix.vecMulVec (WithLp.ofLp φ) (star (WithLp.ofLp φ)))).PosSemidef ∧
+      ∃ θ : ℝ, ‖Ω - Complex.exp (θ * Complex.I) • φ‖ ^ 2 ≤ Real.exp (-t / 16) :=
+  normalized_chain_robustness_of_inverse_gap_cutoff Φ h0 h1 a b hab x m y e g t hX hN hY Ω hΩ
+    he0 he6 hg hg1 <| ht.trans' <| by
+      rw [div_le_div_iff₀ hg (sq_pos_of_pos hg)]
+      nlinarith [mul_nonneg he0 hg.le]
 
 end TNLean.MPS.AreaLaw.AKLV
 

@@ -88,7 +88,8 @@ variable {N r : ℕ}
 instance : Fintype (ClusterSegment N r) :=
   Fintype.ofEquiv
     { p : Fin (N + 1) × Fin (r + 1) // 2 ≤ p.2.val ∧ p.1.val + p.2.val ≤ N + 1 }
-    { toFun := fun p ↦ ⟨p.1.1.val, p.1.2.val, p.2.1, Nat.le_of_lt_succ p.1.2.isLt, p.2.2⟩
+    { toFun := fun p ↦ ⟨p.val.1.val, p.val.2.val, p.property.1, Nat.le_of_lt_succ p.val.2.isLt,
+      p.property.2⟩
       invFun := fun I ↦
         ⟨(⟨I.start, by have := I.two_le_width; have := I.end_le; omega⟩,
           ⟨I.width, Nat.lt_succ_of_le I.width_le⟩), I.two_le_width, I.end_le⟩
@@ -201,7 +202,7 @@ strictly less than `r`. -/
 def ofLabelCluster {C : Finset (Fin N)}
     (hC : ((pathGraph N).induce (C : Set (Fin N))).Connected) (hcard : C.card < r) :
     ClusterSegment N r :=
-  have hne : C.Nonempty := by obtain ⟨x⟩ := hC.nonempty; exact ⟨x.1, x.2⟩
+  have hne : C.Nonempty := by obtain ⟨x⟩ := hC.nonempty; exact ⟨x.val, x.property⟩
   have hlen : C.card = (C.max' hne).val + 1 - (C.min' hne).val :=
     (congrArg Finset.card
       (eq_Icc_of_ordConnected (ordConnected_of_pathGraph_connected hC) hne)).trans
@@ -217,7 +218,7 @@ def ofLabelCluster {C : Finset (Fin N)}
 theorem labels_ofLabelCluster {C : Finset (Fin N)}
     (hC : ((pathGraph N).induce (C : Set (Fin N))).Connected) (hcard : C.card < r) :
     (ofLabelCluster hC hcard).labels = C := by
-  have hne : C.Nonempty := by obtain ⟨x⟩ := hC.nonempty; exact ⟨x.1, x.2⟩
+  have hne : C.Nonempty := by obtain ⟨x⟩ := hC.nonempty; exact ⟨x.val, x.property⟩
   have hIcc := eq_Icc_of_ordConnected (ordConnected_of_pathGraph_connected hC) hne
   have hlen : C.card = (C.max' hne).val + 1 - (C.min' hne).val :=
     (congrArg Finset.card hIcc).trans (Fin.card_Icc _ _)
@@ -305,9 +306,9 @@ private theorem clusters_biUnion_labels_of_disjoint {N r : ℕ}
   constructor
   · intro hC
     obtain ⟨x⟩ := hC.2.1.nonempty
-    obtain ⟨I, hI, hxI⟩ := Finset.mem_biUnion.mp (hC.1 x.2)
+    obtain ⟨I, hI, hxI⟩ := Finset.mem_biUnion.mp (hC.1 x.property)
     exact ⟨I, hI, eq_of_isCluster_of_inter_nonempty (pathGraph N)
-      (hisCluster I hI) hC ⟨x.1, Finset.mem_inter.mpr ⟨hxI, x.2⟩⟩⟩
+      (hisCluster I hI) hC ⟨x.val, Finset.mem_inter.mpr ⟨hxI, x.property⟩⟩⟩
   · rintro ⟨I, hI, rfl⟩
     exact hisCluster I hI
 
@@ -339,8 +340,8 @@ theorem truncatedExp_nearestNeighbor_eq_sum_noncommProd_segments {N q r : ℕ}
     (β : ℝ) :
     truncatedExp (pathGraph N) (fun C ↦ r ≤ C.card) h β =
       ∑ F : { F : Finset (ClusterSegment N r) // IsDisjointSegmentFamily F },
-        F.1.noncommProd (fun I ↦ clusterSegmentOp h I β)
-          (pairwise_commute_clusterSegmentOp h hs F.2 β) := by
+        F.val.noncommProd (fun I ↦ clusterSegmentOp h I β)
+          (pairwise_commute_clusterSegmentOp h hs F.property β) := by
   classical
   rw [truncatedExp_eq_sum_clusterOp]
   symm
@@ -350,12 +351,12 @@ theorem truncatedExp_nearestNeighbor_eq_sum_noncommProd_segments {N q r : ℕ}
     have hpair := pairwise_clusters (pathGraph N) A (Finset.mem_filter.mp hI).2
       (Finset.mem_filter.mp hJ).2 (fun heq ↦ hne (ClusterSegment.labels_injective heq))
     exact disjoint_sites_of_disjoint_and_not_adj_labels hpair.1 hpair.2
-  refine Finset.sum_nbij' (fun F ↦ F.1.biUnion ClusterSegment.labels)
+  refine Finset.sum_nbij' (fun F ↦ F.val.biUnion ClusterSegment.labels)
     (fun A ↦ ⟨segsOf A, hsegsDisj A⟩) ?_ ?_ ?_ ?_ ?_
   · intro F _
     refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, fun C hC ↦ ?_⟩
-    have hCmem : C ∈ F.1.image ClusterSegment.labels :=
-      clusters_biUnion_labels_of_disjoint F.2 ▸ (mem_clusters (pathGraph N)).mpr hC
+    have hCmem : C ∈ F.val.image ClusterSegment.labels :=
+      clusters_biUnion_labels_of_disjoint F.property ▸ (mem_clusters (pathGraph N)).mpr hC
     obtain ⟨I, _, rfl⟩ := Finset.mem_image.mp hCmem
     exact not_le.mpr I.card_labels_lt
   · intro _ _; exact Finset.mem_univ _
@@ -363,7 +364,7 @@ theorem truncatedExp_nearestNeighbor_eq_sum_noncommProd_segments {N q r : ℕ}
     apply Subtype.ext
     ext I
     simp only [segsOf, Finset.mem_filter, Finset.mem_univ, true_and,
-      clusters_biUnion_labels_of_disjoint F.2, Finset.mem_image]
+      clusters_biUnion_labels_of_disjoint F.property, Finset.mem_image]
     exact ⟨fun ⟨J, hJ, hJI⟩ ↦ ClusterSegment.labels_injective hJI ▸ hJ, fun hI ↦ ⟨I, hI, rfl⟩⟩
   · intro A hA
     have hgood := (Finset.mem_filter.mp hA).2
@@ -380,7 +381,7 @@ theorem truncatedExp_nearestNeighbor_eq_sum_noncommProd_segments {N q r : ℕ}
         ((segsOf A).image ClusterSegment.labels).biUnion id := by ext i; simp
     rw [hbi, himg, biUnion_clusters (pathGraph N) A]
   · intro F _
-    exact noncommProd_clusterSegmentOp_eq_clusterOp_biUnion h hs F.1 F.2 β
+    exact noncommProd_clusterSegmentOp_eq_clusterOp_biUnion h hs F.val F.property β
 
 /-- The reduced operator on `Fin I.width → Fin q` whose placement along `I.window` equals
 `clusterSegmentOp h I β`. ALVV, arXiv:1602.08828v2, `eq:rho-expansion`, lines 1998–2008. -/
@@ -508,13 +509,29 @@ theorem clusterPrefixSegmentSum_zero {N q r : ℕ}
   rw [Finset.sum_eq_single ∅]
   · simp
   · intro F hF hne
-    obtain ⟨I, hI⟩ := Finset.nonempty_iff_ne_empty.mpr hne
+    obtain ⟨I, hI⟩ := Finset.ne_empty_iff_nonempty.mp hne
     have := (Finset.mem_filter.mp hF).2.2 I hI
     have := I.two_le_width
     omega
   · intro hmem
     exact absurd (Finset.mem_filter.mpr ⟨Finset.mem_univ _, by simp [IsDisjointSegmentFamily],
       fun _ hI ↦ absurd hI (Finset.notMem_empty _)⟩) hmem
+
+/-- Families of disjoint segments below `m + 1` that leave site `m` empty are the families below
+`m`. -/
+private theorem filter_site_empty_segmentFamilies {N r m : ℕ} (hm : m < N + 1) :
+    let S (k : ℕ) : Finset (Finset (ClusterSegment N r)) :=
+      Finset.univ.filter fun F ↦ IsDisjointSegmentFamily F ∧ ∀ I ∈ F, I.start + I.width ≤ k
+    (S (m + 1)).filter (fun F ↦ (⟨m, hm⟩ : Fin (N + 1)) ∉ F.biUnion ClusterSegment.sites) =
+      S m := by
+  intro S
+  ext F
+  simp only [S, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_biUnion, not_exists,
+    not_and, ClusterSegment.mem_sites]
+  refine ⟨fun ⟨⟨hF, hle⟩, hnot⟩ ↦ ⟨hF, fun I hI ↦ ?_⟩,
+    fun ⟨hF, hle⟩ ↦ ⟨⟨hF, fun I hI ↦ Nat.le_succ_of_le (hle I hI)⟩, fun I hI hmem ↦ ?_⟩⟩
+  · have := hle I hI; have := I.two_le_width; have := hnot I hI; omega
+  · have := hle I hI; omega
 
 /-- **Prefix recurrence for the disjoint-segment expansion.** Extending the prefix from `[0, m)`
 to `[0, m + 1)` splits into configurations where site `m` is empty (`δ_{σ m, τ m}` times the
@@ -548,14 +565,8 @@ theorem clusterPrefixSegmentSum_succ {N q r : ℕ}
   rw [← Finset.sum_filter_add_sum_filter_not (S (m + 1))
     (fun F ↦ v₀ ∉ F.biUnion ClusterSegment.sites)]
   congr 1
-  · have hfilt : (S (m + 1)).filter (fun F ↦ v₀ ∉ F.biUnion ClusterSegment.sites) = S m := by
-      ext F
-      simp only [S, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_biUnion, not_exists,
-        not_and, ClusterSegment.mem_sites, v₀]
-      refine ⟨fun ⟨⟨hF, hle⟩, hnot⟩ ↦ ⟨hF, fun I hI ↦ ?_⟩,
-        fun ⟨hF, hle⟩ ↦ ⟨⟨hF, fun I hI ↦ Nat.le_succ_of_le (hle I hI)⟩, fun I hI hmem ↦ ?_⟩⟩
-      · have := hle I hI; have := I.two_le_width; have := hnot I hI; omega
-      · have := hle I hI; omega
+  · have hfilt : (S (m + 1)).filter (fun F ↦ v₀ ∉ F.biUnion ClusterSegment.sites) = S m :=
+      filter_site_empty_segmentFamilies hm
     rw [hfilt]
     by_cases hστ : σ v₀ = τ v₀
     · rw [ite_eq_left hστ]
@@ -739,10 +750,10 @@ theorem clusterPrefixSegmentSum_eq_truncatedExp_apply {N q r : ℕ}
       ∏ I ∈ F, clusterSegmentReducedOp h hs I β (σ ∘ I.window) (τ ∘ I.window)
     else 0
   have hrhs : (∑ F : { F : Finset (ClusterSegment N r) // IsDisjointSegmentFamily F },
-      (F.1.noncommProd (fun I ↦ clusterSegmentOp h I β)
-        (pairwise_commute_clusterSegmentOp h hs F.2 β)) σ τ) =
-      ∑ F : { F : Finset (ClusterSegment N r) // IsDisjointSegmentFamily F }, g F.1 :=
-    Finset.sum_congr rfl fun F _ ↦ noncommProd_clusterSegmentOp_apply h hs F.1 F.2 β σ τ
+      (F.val.noncommProd (fun I ↦ clusterSegmentOp h I β)
+        (pairwise_commute_clusterSegmentOp h hs F.property β)) σ τ) =
+      ∑ F : { F : Finset (ClusterSegment N r) // IsDisjointSegmentFamily F }, g F.val :=
+    Finset.sum_congr rfl fun F _ ↦ noncommProd_clusterSegmentOp_apply h hs F.val F.property β σ τ
   rw [hrhs, ← Finset.sum_subtype (Finset.univ.filter IsDisjointSegmentFamily)
     (fun _ ↦ by simp) g]
   unfold clusterPrefixSegmentSum

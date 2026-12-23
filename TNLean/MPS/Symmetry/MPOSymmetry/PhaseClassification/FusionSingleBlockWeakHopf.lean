@@ -29,10 +29,6 @@ Source: Etingof–Nikshych–Ostrik 2005, Thm. 2.3; Larson–Radford 1988, §§2
 Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §3.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open MPOTensor MPSTensor

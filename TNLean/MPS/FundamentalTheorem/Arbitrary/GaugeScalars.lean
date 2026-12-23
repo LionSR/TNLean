@@ -167,7 +167,7 @@ theorem gaugeScalars_eq_singleton_one_of_isNormal (hR : Kraus.IsNormal R) (hD : 
   rw [Set.mem_singleton_iff]
   constructor
   · intro hc
-    obtain ⟨i, hi⟩ := exists_ne_zero_of_isNormal hR
+    obtain ⟨i, hi⟩ := exists_apply_ne_zero_of_isNormal hR
     obtain ⟨L, -, hspan⟩ := hR
     have hspan' := hspan.span_eq_top
     -- a word of length `L` with nonzero trace, since the identity is in the span
@@ -390,7 +390,7 @@ theorem forall_sum_pow_mul_mpv_eq_iff_exists_equiv_eq_and_eq_of_isNormal {J : Ty
     fun j => isIrreducibleAction_of_isNormal _ (hR j) (hD j)
   have hlet : ∀ j, ∃ i, R j i ≠ 0 := fun j => by
     have : NeZero (DR j) := ⟨(hD j).ne'⟩
-    exact exists_ne_zero_of_isNormal (hR j)
+    exact exists_apply_ne_zero_of_isNormal (hR j)
   refine (forall_sum_pow_mul_mpv_eq_iff_exists_equiv_eq_and_div_mem_gaugeScalars hirr hlet hsep
     cls cls' hμ hμ').trans
       (exists_congr fun τ => forall_congr' fun s => and_congr_right fun _ => ?_)

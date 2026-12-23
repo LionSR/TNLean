@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.PEPS.Tensor.Torus.TorusLabelledOpenCoefficient
 import TNLean.PEPS.Injectivity.TorusSector.TorusDualOpenDeformation
-import TNLean.PEPS.Graph.Walk.TorusDualHomotopyAvoidance
+import TNLean.PEPS.Graph.DualHomotopy.TorusDualHomotopyAvoidance
 import TNLean.PEPS.ParentHamiltonian.Torus.TorusNativeFluxHolonomy
 import TNLean.PEPS.ParentHamiltonian.Region.RegionParentInteraction
 import TNLean.PEPS.Injectivity.Closure.TorusGClosure

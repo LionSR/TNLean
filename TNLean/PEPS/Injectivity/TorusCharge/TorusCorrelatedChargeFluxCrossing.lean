@@ -59,7 +59,7 @@ private theorem lowerRow_not_mem (v : X) (x : ZMod width) :
 including when the horizontal bond reverses at a periodic seam.
 Source: SCP10, lines 2505–2581. -/
 theorem torusChargeFluxPartnerEdge_tail_not_mem (v : X) :
-    (torusChargeFluxPartnerEdge v).1.1 ∉ torusChargeFluxCrossingRegion v := by
+    (torusChargeFluxPartnerEdge v).val.1 ∉ torusChargeFluxCrossingRegion v := by
   rcases ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_right (v.1+1) v.2) with
     ⟨ht,hh⟩ | ⟨ht,hh⟩ <;>
     simpa only [torusChargeFluxPartnerEdge, ht] using lowerRow_not_mem v _
@@ -91,7 +91,7 @@ theorem IsGIsometric.exists_unitary_torusCorrelatedChargeFluxCrossing_global {d 
     (torusIncidentSite a) (torusChargeFluxCrossingRegion v)
     (torusSweptStringInitialOperators v k 1)
     (torusSweptStringChargeEdge v) (torusChargeFluxPartnerEdge v)
-    (torusChargeFluxCrossingChargeBond v).2.1
+    (torusChargeFluxCrossingChargeBond v).property.1
     (torusChargeFluxPartnerEdge_tail_not_mem v) k W
   · exact hact k
 

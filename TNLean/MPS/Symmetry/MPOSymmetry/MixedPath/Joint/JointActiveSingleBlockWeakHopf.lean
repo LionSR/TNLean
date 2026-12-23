@@ -36,8 +36,6 @@ at `spanLength`. Documented in `docs/paper-gaps/glm23_mixed_weak_hopf_realizatio
 * Molnár et al., `arXiv:2204.05940v1`, Section 4, Proposition 5.4, and Section 6.
 -/
 
-set_option maxSynthPendingDepth 3
-
 open scoped Matrix BigOperators ComplexOrder TensorProduct
 open ManyBody MPTensor
 open MPSTensor (WordTupleSpanTop BlocksNotGaugePhaseEquiv)

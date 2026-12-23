@@ -3,7 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Walk.SquareDualHomotopy
+import TNLean.PEPS.Graph.DualHomotopy.SquareDualHomotopy
 import TNLean.PEPS.Tensor.Network.LabelledOpenCoefficient
 import TNLean.PEPS.Tensor.Torus.TorusOperatorString
 
@@ -186,7 +186,7 @@ private theorem endpoint_prod_gauge
       L (head e) (β (e, true)) (β' (e, true)) *
         R (tail e) (β' (e, false)) (β (e, false))) =
       ∏ v : Vertex, ∏ p : IncidentEndpoint tail head v,
-        if p.1.2 then
+        if p.val.2 then
           L v (endpointSiteEquiv tail head (fun _ => V) β v p)
             (endpointSiteEquiv tail head (fun _ => V) β' v p)
         else
@@ -205,14 +205,14 @@ private theorem endpoint_prod_gauge
   rw [h1]
   let E : Endpoint Edge ≃ (v : Vertex) × IncidentEndpoint tail head v :=
     { toFun := fun p => ⟨endpointVertex tail head p, ⟨p, rfl⟩⟩
-      invFun := fun q => q.2.1
+      invFun := fun q => q.2.val
       left_inv := fun _ => rfl
       right_inv := fun ⟨_, ⟨_, h⟩⟩ => by subst h; rfl }
   rw [← E.symm.prod_comp, Fintype.prod_sigma]
   refine Finset.prod_congr rfl fun v _ => Finset.prod_congr rfl fun p _ => ?_
-  have hp : endpointVertex tail head p.1 = v := p.2
+  have hp : endpointVertex tail head p.val = v := p.property
   simp only [E, Equiv.coe_fn_symm_mk, endpointSiteEquiv, Equiv.coe_fn_mk]
-  cases hb : p.1.2 <;> simp [hp]
+  cases hb : p.val.2 <;> simp [hp]
 
 /-- Vertex-level gauge absorption on any finite directed multigraph
 `DependentBondNetwork.network`. Transforming every bond matrix by
@@ -226,7 +226,7 @@ theorem network_gauge_eq
     (hA : ∀ (v : Vertex) (η' : LocalConfig tail head (fun _ => V) v),
       (∑ η : LocalConfig tail head (fun _ => V) v,
         (∏ p : IncidentEndpoint tail head v,
-          if p.1.2 then L v (η p) (η' p) else R v (η' p) (η p)) * A v η) = A v η') :
+          if p.val.2 then L v (η p) (η' p) else R v (η' p) (η p)) * A v η) = A v η') :
     network tail head (fun _ => V) (fun v η (_ : PUnit.{1}) => A v η)
         (fun e => L (head e) * O e * R (tail e)) (fun _ => PUnit.unit.{1}) =
       network tail head (fun _ => V) (fun v η (_ : PUnit.{1}) => A v η)
@@ -282,7 +282,7 @@ theorem network_gauge_eq
   simp only [Equiv.apply_symm_apply]
   rw [← Fintype.prod_sum (fun v η =>
     (∏ p : IncidentEndpoint tail head v,
-      if p.1.2 then L v (η p) (endpointSiteEquiv tail head (fun _ => V) β' v p)
+      if p.val.2 then L v (η p) (endpointSiteEquiv tail head (fun _ => V) β' v p)
       else R v (endpointSiteEquiv tail head (fun _ => V) β' v p) (η p)) * A v η)]
   exact Finset.prod_congr rfl fun v _ => hA v _
 
@@ -351,8 +351,8 @@ def squareOpenSiteSet (W H : ℕ) : Set (Option (SquareLatticeVertex (W + 1) (H 
 
 private def squareTopEndpoint (v : SquareLatticeVertex (W + 1) (H + 1)) :
     IncidentEndpoint (squareOpenTail (W := W) (H := H)) squareOpenHead (some v) :=
-  if h : v.2.1 < H then
-    ⟨(.vert (v.1, ⟨v.2.1, h⟩), true), by
+  if h : v.2.val < H then
+    ⟨(.vert (v.1, ⟨v.2.val, h⟩), true), by
       rcases v with ⟨x, ⟨y, hy⟩⟩
       simp [endpointVertex, squareOpenHead, Fin.castSucc]⟩
   else
@@ -364,8 +364,8 @@ private def squareTopEndpoint (v : SquareLatticeVertex (W + 1) (H + 1)) :
 
 private def squareRightEndpoint (v : SquareLatticeVertex (W + 1) (H + 1)) :
     IncidentEndpoint (squareOpenTail (W := W) (H := H)) squareOpenHead (some v) :=
-  if h : v.1.1 < W then
-    ⟨(.horiz (⟨v.1.1, h⟩, v.2), false), by
+  if h : v.1.val < W then
+    ⟨(.horiz (⟨v.1.val, h⟩, v.2), false), by
       rcases v with ⟨⟨x, hx⟩, y⟩
       simp [endpointVertex, squareOpenTail, Fin.castSucc]⟩
   else
@@ -377,8 +377,8 @@ private def squareRightEndpoint (v : SquareLatticeVertex (W + 1) (H + 1)) :
 
 private def squareDownEndpoint (v : SquareLatticeVertex (W + 1) (H + 1)) :
     IncidentEndpoint (squareOpenTail (W := W) (H := H)) squareOpenHead (some v) :=
-  if h : 0 < v.2.1 then
-    ⟨(.vert (v.1, ⟨v.2.1 - 1, by omega⟩), false), by
+  if h : 0 < v.2.val then
+    ⟨(.vert (v.1, ⟨v.2.val - 1, by omega⟩), false), by
       rcases v with ⟨x, ⟨y, hy⟩⟩
       dsimp only at h
       have hEq : (⟨y - 1, by omega⟩ : Fin H).succ = ⟨y, hy⟩ := Fin.ext (by simp; omega)
@@ -392,8 +392,8 @@ private def squareDownEndpoint (v : SquareLatticeVertex (W + 1) (H + 1)) :
 
 private def squareLeftEndpoint (v : SquareLatticeVertex (W + 1) (H + 1)) :
     IncidentEndpoint (squareOpenTail (W := W) (H := H)) squareOpenHead (some v) :=
-  if h : 0 < v.1.1 then
-    ⟨(.horiz (⟨v.1.1 - 1, by omega⟩, v.2), true), by
+  if h : 0 < v.1.val then
+    ⟨(.horiz (⟨v.1.val - 1, by omega⟩, v.2), true), by
       rcases v with ⟨⟨x, hx⟩, y⟩
       dsimp only at h
       have hEq : (⟨x - 1, by omega⟩ : Fin W).succ = ⟨x, hx⟩ := Fin.ext (by simp; omega)
@@ -558,11 +558,11 @@ def squareOpenCoefficient {Phys : SquareLatticeVertex (W + 1) (H + 1) → Type*}
     (θ : RegionBoundaryEndpoint (squareOpenTail (W := W) (H := H)) squareOpenHead
       (squareOpenSiteSet W H) → V) : ℂ :=
   openCoefficient squareOpenTail squareOpenHead (squareOpenSiteSet W H)
-    (fun v η => match h : v.1 with
+    (fun v η => match h : v.val with
       | some x =>
         let c := squareLocalTupleEquiv x (h ▸ η)
         A x c.1 c.2.1 c.2.2.1 c.2.2.2 (σ x)
-      | none => absurd (h ▸ v.2) (by simp [squareOpenSiteSet]))
+      | none => absurd (h ▸ v.property) (by simp [squareOpenSiteSet]))
     O θ
 
 open Classical in
@@ -585,7 +585,7 @@ private theorem square_local_absorb
     (η' : LocalConfig (squareOpenTail (W := W) (H := H)) squareOpenHead (fun _ => V) (some v)) :
     (∑ η : LocalConfig (squareOpenTail (W := W) (H := H)) squareOpenHead (fun _ => V) (some v),
       (∏ p : IncidentEndpoint squareOpenTail squareOpenHead (some v),
-        if p.1.2 then U g (η p) (η' p) else U g⁻¹ (η' p) (η p)) *
+        if p.val.2 then U g (η p) (η' p) else U g⁻¹ (η' p) (η p)) *
       (let c := squareLocalTupleEquiv v η
        a c.1 c.2.1 c.2.2.1 c.2.2.2 s)) =
     (let c' := squareLocalTupleEquiv v η'
@@ -597,22 +597,22 @@ private theorem square_local_absorb
   rw [Equiv.apply_symm_apply]
   have hprod :
       (∏ p : IncidentEndpoint squareOpenTail squareOpenHead (some v),
-        if p.1.2 then U g ((squareLocalTupleEquiv v).symm c p) (η' p)
+        if p.val.2 then U g ((squareLocalTupleEquiv v).symm c p) (η' p)
         else U g⁻¹ (η' p) ((squareLocalTupleEquiv v).symm c p)) =
       torusLegMatrix U g c (squareLocalTupleEquiv v η') := by
     rw [← (squareIncidentEquiv v).symm.prod_comp]
     rw [Fin.prod_univ_four]
-    have h0 : ((squareIncidentEquiv v).symm 0).1.2 = true := by
-      change (squareTopEndpoint v).1.2 = true
+    have h0 : ((squareIncidentEquiv v).symm 0).val.2 = true := by
+      change (squareTopEndpoint v).val.2 = true
       dsimp only [squareTopEndpoint]; split_ifs <;> rfl
-    have h1 : ((squareIncidentEquiv v).symm 1).1.2 = false := by
-      change (squareRightEndpoint v).1.2 = false
+    have h1 : ((squareIncidentEquiv v).symm 1).val.2 = false := by
+      change (squareRightEndpoint v).val.2 = false
       dsimp only [squareRightEndpoint]; split_ifs <;> rfl
-    have h2 : ((squareIncidentEquiv v).symm 2).1.2 = false := by
-      change (squareDownEndpoint v).1.2 = false
+    have h2 : ((squareIncidentEquiv v).symm 2).val.2 = false := by
+      change (squareDownEndpoint v).val.2 = false
       dsimp only [squareDownEndpoint]; split_ifs <;> rfl
-    have h3 : ((squareIncidentEquiv v).symm 3).1.2 = true := by
-      change (squareLeftEndpoint v).1.2 = true
+    have h3 : ((squareIncidentEquiv v).symm 3).val.2 = true := by
+      change (squareLeftEndpoint v).val.2 = true
       dsimp only [squareLeftEndpoint]; split_ifs <;> rfl
     have hc0 : (squareLocalTupleEquiv v).symm c ((squareIncidentEquiv v).symm 0) = c.1 := by
       change (match squareIncidentEquiv v ((squareIncidentEquiv v).symm 0) with
@@ -642,17 +642,17 @@ private theorem square_local_one
     (η' : LocalConfig (squareOpenTail (W := W) (H := H)) squareOpenHead (fun _ => V) v) :
     (∑ η : LocalConfig (squareOpenTail (W := W) (H := H)) squareOpenHead (fun _ => V) v,
       (∏ p : IncidentEndpoint squareOpenTail squareOpenHead v,
-        if p.1.2 then (1 : Matrix V V ℂ) (η p) (η' p)
+        if p.val.2 then (1 : Matrix V V ℂ) (η p) (η' p)
         else (1 : Matrix V V ℂ) (η' p) (η p)) * f η) = f η' := by
   rw [Finset.sum_eq_single η']
   · simp
   · intro η _ hne
     obtain ⟨p, hp⟩ := Function.ne_iff.mp hne
     have hz : (∏ q : IncidentEndpoint squareOpenTail squareOpenHead v,
-        if q.1.2 then (1 : Matrix V V ℂ) (η q) (η' q)
+        if q.val.2 then (1 : Matrix V V ℂ) (η q) (η' q)
         else (1 : Matrix V V ℂ) (η' q) (η q)) = 0 := by
       refine Finset.prod_eq_zero (Finset.mem_univ p) ?_
-      cases p.1.2 <;> simp [hp, Ne.symm hp]
+      cases p.val.2 <;> simp [hp, Ne.symm hp]
     rw [hz, zero_mul]
   · intro h; exact absurd (Finset.mem_univ η') h
 
@@ -683,12 +683,12 @@ theorem squareDualPath_openCoefficient_eq
       | some v => k v
       | none => 1
     let Areg : (v : squareOpenSiteSet W H) →
-        LocalConfig (squareOpenTail (W := W) (H := H)) squareOpenHead (fun _ => V) v.1 → ℂ :=
-      fun v η => match h : v.1 with
+        LocalConfig (squareOpenTail (W := W) (H := H)) squareOpenHead (fun _ => V) v.val → ℂ :=
+      fun v η => match h : v.val with
         | some x =>
           let c := squareLocalTupleEquiv x (h ▸ η)
           A x c.1 c.2.1 c.2.2.1 c.2.2.2 (σ x)
-        | none => absurd (h ▸ v.2) (by simp [squareOpenSiteSet])
+        | none => absurd (h ▸ v.property) (by simp [squareOpenSiteSet])
     change openCoefficient squareOpenTail squareOpenHead (squareOpenSiteSet W H) Areg _ θ =
       openCoefficient squareOpenTail squareOpenHead (squareOpenSiteSet W H) Areg _ θ
     rw [← network_deltaCompletedTensor squareOpenTail squareOpenHead (squareOpenSiteSet W H)

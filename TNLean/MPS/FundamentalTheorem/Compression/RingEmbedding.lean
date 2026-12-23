@@ -12,7 +12,7 @@ import TNLean.MPS.Operator.Product.OperatorProduct
 /-!
 # Bond-space products and actions over a ring embedded in the complex numbers
 
-**Source.** None: this is infrastructure of this development for exact arithmetic in the worked
+**Source.** None: this is auxiliary material of this development for exact arithmetic in the worked
 examples, and no paper states it.
 
 **Formalized here.** The worked examples of compression data are given by matrices over a

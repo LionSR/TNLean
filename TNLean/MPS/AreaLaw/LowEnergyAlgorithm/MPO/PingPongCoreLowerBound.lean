@@ -277,7 +277,8 @@ private theorem e0Vec_dot_mulVec {q : ℕ} (hq : 2 ≤ q) (M : Matrix (Fin q) (F
   · intro a _ ha; have hav : a.val ≠ 0 := fun h ↦ ha (Fin.ext h); simp [hav]
   · intro h; exact absurd (Finset.mem_univ _) h
 
-private theorem prod_interval_eq_prod_fin {N M : ℕ} (a : ℕ) (ha : a + M ≤ N)
+/-- A product over an interval of a chain, reindexed by the positions inside the interval. -/
+theorem prod_interval_eq_prod_fin {N M : ℕ} (a : ℕ) (ha : a + M ≤ N)
     (f : Fin N → ℂ) :
     ∏ i ∈ interval N a (a + M), f i = ∏ site : Fin M, f ⟨a + site.val, by omega⟩ := by
   refine Finset.prod_bij (fun i hi ↦ (⟨i.val - a, by

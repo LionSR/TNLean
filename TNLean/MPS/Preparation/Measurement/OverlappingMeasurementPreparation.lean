@@ -67,8 +67,8 @@ maps of distinct blocks, whose spectral radius is assumed below one. Documented 
 
 The preparation estimate also holds for any tensor whose positive-length vectors have
 an expansion in the same normal family, with arbitrary length-dependent coefficients.
-`ArbitraryTensorAfterBlocking` derives such an expansion from an arbitrary tensor after
-fixed blocking; the original-site and unrestricted-length source assertion remains open.
+For an arbitrary tensor and every length `N ≥ 2`, on the original sites, see
+`MPSPreparation.exists_isOneRoundConversion_le_log_arbitrary`.
 
 ## Main declarations
 
@@ -246,18 +246,6 @@ theorem exists_isOneRoundConversion_blockIsometryState_of_isInjectiveOn
 
 end Preparation
 
-/-- **Preparation with measurements contains preparation by circuits.** A nonzero vector
-prepared from a product state by a local circuit of depth `T` is converted from that product
-vector with one round of measurements and a circuit in depth `T`: the measurement stage measures
-no site, and the circuit after it has depth `0`. -/
-theorem exists_isOneRoundConversion_of_isPreparedInDepth {N : ℕ}
-    {T : ℕ} {ψ : Cfg d N → ℂ} (hψ : IsPreparedInDepth (Geometry.ring N) T ψ) (hψ0 : ψ ≠ 0) :
-    ∃ T₁ T₂, T₁ + T₂ ≤ T ∧ ∃ v : Fin N → Fin d → ℂ,
-      IsOneRoundConversion (Geometry.ring N) T₁ T₂ (fun σ ↦ ∏ s, v s (σ s)) ψ := by
-  obtain ⟨U, hU, v, rfl⟩ := hψ
-  exact ⟨T, 0, (add_zero T).le, v,
-    hU.isOneRoundConversion fun h0 => hψ0 (by rw [h0, mulVec_zero])⟩
-
 /-! ### A chain of one block -/
 
 /-- The isometries on the blocks act linearly on the vector of bond pairs. -/
@@ -371,7 +359,7 @@ theorem exists_blockIsometryState_eq_smul {D b : ℕ} {Dj : Fin b → ℕ}
 
 /-! ### Error `ε` in depth `O(log(N/ε))` -/
 
-private lemma one_sub_norm_inner_self_le {N : ℕ} {v : MPVSpace (Fin d) N} {ε : ℝ}
+lemma one_sub_norm_inner_self_le {N : ℕ} {v : MPVSpace (Fin d) N} {ε : ℝ}
     (hε : 0 < ε) (hv : ‖v‖ = 1) : 1 - ‖⟪v, v⟫_ℂ‖ ≤ ε := by
   rw [inner_self_eq_norm_sq_to_K, hv]
   norm_num [hε.le]

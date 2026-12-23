@@ -10,10 +10,10 @@ import TNLean.PEPS.Approximation.PatchRewrite.SiteChainTruncation
 # Product terms of a chain of site operators as products of rank-one blocks
 
 The whole-group truncation of a chain of rank-one site steps
-(`TNLean.PEPS.Approximation.SiteChainTruncation`) approximates the chain operator by product terms
-`termOp`: tensor products of one vector on the open output legs of each ket, one covector on the
-open input legs of each bra, product zero vectors at the fixed legs, and identities. This file
-writes such a product term as an ordered product of rank-one blocks
+(`TNLean.PEPS.Approximation.PatchRewrite.SiteChainTruncation`) approximates the chain operator by
+product terms `termOp`: tensor products of one vector on the open output legs of each ket, one
+covector on the open input legs of each bra, product zero vectors at the fixed legs, and identities.
+This file writes such a product term as an ordered product of rank-one blocks
 (`TNLean.PEPS.Approximation.Frames.RankOneBlocks`):
 
 * the bra blocks `|0⟩⟨w_j|`, one per bra vertex, on its open input legs;
@@ -145,10 +145,10 @@ theorem norm_zeroGroupVec (O : ι → Prop) [DecidablePred O] :
 
 omit [DecidableEq ι] in
 theorem zeroGroupVec_apply (O : ι → Prop) [DecidablePred O] (c : ι → Fin q) :
-    zeroGroupVec (q := q) O (fun x => c x.1) = if ∀ x, O x → c x = 0 then 1 else 0 := by
+    zeroGroupVec (q := q) O (fun x => c x.val) = if ∀ x, O x → c x = 0 then 1 else 0 := by
   rw [zeroGroupVec, PiLp.single_apply]
   congr 1
-  exact propext ⟨fun h x hx => congrFun h ⟨x, hx⟩, fun h => funext fun x => h x.1 x.2⟩
+  exact propext ⟨fun h x hx => congrFun h ⟨x, hx⟩, fun h => funext fun x => h x.val x.property⟩
 
 end GroupBlock
 
@@ -273,8 +273,8 @@ theorem exists_groupBlock (own : ι → Party) (S : Finset Party)
     (O : ι → Prop) [DecidablePred O] (hne : ∃ x, O x)
     (hO : ∃ P : Finset Party, P.card ≤ 2 ∧ ∀ x, O x → own x ∈ P) (hS : ∀ x, O x → own x ∈ S)
     (v w : EuclideanSpace ℂ ({x // O x} → Fin q)) (hv : ‖v‖ = 1) (hw : ‖w‖ = 1) :
-    ∃ b : RankOneBlock ι q, (∀ x, x ∈ b.E ↔ ¬O x) ∧ (∀ c, b.ketAt c = v fun x ↦ c x.1) ∧
-      (∀ c, b.braAt c = w fun x ↦ c x.1) ∧
+    ∃ b : RankOneBlock ι q, (∀ x, x ∈ b.E ↔ ¬O x) ∧ (∀ c, b.ketAt c = v fun x ↦ c x.val) ∧
+      (∀ c, b.braAt c = w fun x ↦ c x.val) ∧
       ∃ M : Monomial (Finset.univ : Finset Party) (univSheet q own) (univSheet q own),
         M.IsAllowed chainEv ChainGate.IsAllowed ∧ M.UsesOnly S ∧
         M.sourceCount ≤ 1 ∧ M.effectCount ≤ 1 ∧
@@ -325,7 +325,7 @@ theorem exists_braVertexBlock (own : ι → Party) (S : Finset Party)
     (f : EuclideanSpace ℂ ({x // O x} → Fin q)) (hf : ‖f‖ = 1) :
     ∃ (b : RankOneBlock ι q) (s : ℂ), ‖s‖ ≤ 1 ∧ (∀ x, x ∈ b.E ↔ ¬O x) ∧
       (∀ c, b.ketAt c = if ∀ x, O x → c x = 0 then 1 else 0) ∧
-      (∀ c, f (fun x ↦ c x.1) = s * star (b.braAt c)) ∧
+      (∀ c, f (fun x ↦ c x.val) = s * star (b.braAt c)) ∧
       ∃ M : Monomial (Finset.univ : Finset Party) (univSheet q own) (univSheet q own),
         M.IsAllowed chainEv ChainGate.IsAllowed ∧ M.UsesOnly S ∧
         M.sourceCount ≤ (if ∃ x, O x then 1 else 0) ∧
@@ -346,14 +346,14 @@ theorem exists_braVertexBlock (own : ι → Party) (S : Finset Party)
       m₂, by simpa [hne] using m₃, by simpa [hne] using m₄, m₅⟩
     rw [hbB]
     simp [Network.WholeGroup.conjFamily]
-  · refine ⟨emptyBlock, f fun x ↦ (0 : ι → Fin q) x.1, ?_, fun x ↦ ?_, fun c ↦ ?_,
+  · refine ⟨emptyBlock, f fun x ↦ (0 : ι → Fin q) x.val, ?_, fun x ↦ ?_, fun c ↦ ?_,
       fun c ↦ ?_, .done _, trivial, trivial, Nat.zero_le _, Nat.zero_le _, ?_⟩
     · rw [← hf]
       exact PiLp.norm_apply_le f _
     · simpa [emptyBlock] using fun h ↦ hne ⟨x, h⟩
     · rw [emptyBlock_ketAt, ite_eq_left fun x h ↦ absurd ⟨x, h⟩ hne]
     · rw [emptyBlock_braAt, star_one, mul_one]
-      exact congrArg (fun d ↦ f d) (funext fun (x : {x // O x}) ↦ absurd ⟨x.1, x.2⟩ hne)
+      exact congrArg (fun d ↦ f d) (funext fun (x : {x // O x}) ↦ absurd ⟨x.val, x.property⟩ hne)
     · rw [PartyCircuit.op_done, emptyBlock_op, reindex_apply, submatrix_one_equiv]
 
 /-- **The block of a ket vertex.** The analogue of `exists_braVertexBlock` for the vector `|f⟩`:
@@ -365,7 +365,7 @@ theorem exists_ketVertexBlock (own : ι → Party) (S : Finset Party)
     (f : EuclideanSpace ℂ ({x // O x} → Fin q)) (hf : ‖f‖ = 1) :
     ∃ (b : RankOneBlock ι q) (s : ℂ), ‖s‖ ≤ 1 ∧ (∀ x, x ∈ b.E ↔ ¬O x) ∧
       (∀ c, b.braAt c = if ∀ x, O x → c x = 0 then 1 else 0) ∧
-      (∀ c, f (fun x ↦ c x.1) = s * b.ketAt c) ∧
+      (∀ c, f (fun x ↦ c x.val) = s * b.ketAt c) ∧
       ∃ M : Monomial (Finset.univ : Finset Party) (univSheet q own) (univSheet q own),
         M.IsAllowed chainEv ChainGate.IsAllowed ∧ M.UsesOnly S ∧
         M.sourceCount ≤ (if ∃ x, O x then 1 else 0) ∧
@@ -379,14 +379,14 @@ theorem exists_ketVertexBlock (own : ι → Party) (S : Finset Party)
       (norm_zeroGroupVec O)
     refine ⟨b, 1, by simp, hbE, fun c ↦ by rw [hbB, zeroGroupVec_apply], fun c ↦ by
       rw [hbK, one_mul], M, m₁, m₂, by simpa [hne] using m₃, by simpa [hne] using m₄, m₅⟩
-  · refine ⟨emptyBlock, f fun x ↦ (0 : ι → Fin q) x.1, ?_, fun x ↦ ?_, fun c ↦ ?_,
+  · refine ⟨emptyBlock, f fun x ↦ (0 : ι → Fin q) x.val, ?_, fun x ↦ ?_, fun c ↦ ?_,
       fun c ↦ ?_, .done _, trivial, trivial, Nat.zero_le _, Nat.zero_le _, ?_⟩
     · rw [← hf]
       exact PiLp.norm_apply_le f _
     · simpa [emptyBlock] using fun h ↦ hne ⟨x, h⟩
     · rw [emptyBlock_braAt, ite_eq_left fun x h ↦ absurd ⟨x, h⟩ hne]
     · rw [emptyBlock_ketAt, mul_one]
-      exact congrArg (fun d ↦ f d) (funext fun (x : {x // O x}) ↦ absurd ⟨x.1, x.2⟩ hne)
+      exact congrArg (fun d ↦ f d) (funext fun (x : {x // O x}) ↦ absurd ⟨x.val, x.property⟩ hne)
     · rw [PartyCircuit.op_done, emptyBlock_op, reindex_apply, submatrix_one_equiv]
 
 end Monomials
@@ -578,10 +578,10 @@ theorem termOp_eq_smul_prod {r : Fin n ⊕ Fin n → ℕ}
     (i : (v : Fin n ⊕ Fin n) → Fin (r v)) (B K : Fin n → RankOneBlock ι q) (sB sK : Fin n → ℂ)
     (hBE : ∀ j x, x ∈ (B j).E ↔ ¬IsOpen st (.inl j) x)
     (hBK : ∀ j c, (B j).ketAt c = if ∀ x, IsOpen st (.inl j) x → c x = 0 then 1 else 0)
-    (hBB : ∀ j c, e (.inl j) (i (.inl j)) (fun x => c x.1) = sB j * star ((B j).braAt c))
+    (hBB : ∀ j c, e (.inl j) (i (.inl j)) (fun x => c x.val) = sB j * star ((B j).braAt c))
     (hKE : ∀ j x, x ∈ (K j).E ↔ ¬IsOpen st (.inr j) x)
     (hKB : ∀ j c, (K j).braAt c = if ∀ x, IsOpen st (.inr j) x → c x = 0 then 1 else 0)
-    (hKK : ∀ j c, e (.inr j) (i (.inr j)) (fun x => c x.1) = sK j * (K j).ketAt c)
+    (hKK : ∀ j c, e (.inr j) (i (.inr j)) (fun x => c x.val) = sK j * (K j).ketAt c)
     {W : List ι} (hWn : W.Nodup) (hW : ∀ x, x ∈ W ↔ ¬Untouched st x) :
     termOp st e i = ((∏ j, sB j) * ∏ j, sK j) •
       (((List.ofFn K).map RankOneBlock.op).prod *

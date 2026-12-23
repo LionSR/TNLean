@@ -37,7 +37,7 @@ Forms from a block family `(μ, blocks)` a `SectorDecomposition` with `copies j 
 for every `j`.  Each input block becomes its own sector basis tensor with sector
 weight `μ j`.  This construction is deliberately only a structural form: by itself
 it does **not** assert the basis-of-normal-tensors linear-independence condition
-`HasBNTSectorData` from `TNLean.MPS.SharedInfra.SectorDecomposition`, and it is
+`HasBNTSectorData` from `TNLean.MPS.Tensor.DirectSum.SectorDecomposition`, and it is
 not the paper's minimal BNT representative construction. -/
 def trivialSectorDecomp {r : ℕ} {dim : Fin r → ℕ}
     (μ : Fin r → ℂ) (blocks : (k : Fin r) → MPTensor α (Fin (dim k)))
@@ -85,7 +85,7 @@ lemma sameMPV_trivialSectorDecomp {r : ℕ} {dim : Fin r → ℕ}
 /-- The concrete sector decomposition obtained from representatives of MPV phase classes.
 
 Made non-`private` so the prepared-block SectorBNT constructor
-(`TNLean.MPS.FundamentalTheorem.SectorBNT.Supplier`) can construct an
+(`TNLean.MPS.CanonicalForm.BNTPresentation.PreparedBlocks`) can construct an
 `IsLeftCanonicalBNTPresentation P` directly on top of this concrete `P`, with full access
 to the underlying phase-class representatives. -/
 noncomputable def collapsedBntSectorDecomp

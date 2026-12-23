@@ -32,7 +32,7 @@ fixed-product tensor. The remaining `CommutingForm` lemmas
 `selectedFixedProduct_reducedBlockState_add_three_eq_succ_of_isSourceZCL`, and
 `exists_pos_trace_mpo_selectedFixedProduct_of_isSourceZCL`) transport exact
 reduced states and trace positivity without cyclic-active restriction, with
-the three-suffix marginal replacement used downstream to expose the two-step
+the three-suffix marginal replacement used later to expose the two-step
 cyclic-active coefficient. See
 `docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`.
 

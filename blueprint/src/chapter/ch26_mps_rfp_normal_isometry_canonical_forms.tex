@@ -21,21 +21,6 @@
     establishing injectivity.
 \end{proof}
 
-\begin{lemma}[Left-canonical normal RFP tensor is injective]%
-    \label{thm:rfp_nt_structural_of_left_canonical}
-    \lean{MPSTensor.rfp_nt_structural_of_leftCanonical}
-    \leanok
-    \uses{def:mps_transfer_idempotence,def:normal,def:injective}
-    Assume $D > 0$. Let $A$ be a normal renormalization fixed point such that
-    $\sum_i (A^i)^\dagger A^i = \Id$.
-    As in the left-canonical step of \cite[Appendix~B]{Cirac2016MPDO_arXiv},
-    $A$ is injective.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:rfp_nt_injective}
-    Lemma~\ref{thm:rfp_nt_injective} applies directly.
-\end{proof}
-
 \begin{lemma}[Unitary diagonal fixed point for a left-canonical normal RFP]%
     \label{thm:rfp_nt_cfii_diagonal_fixed_point}
     \lean{MPSTensor.rfp_nt_cfii_diagonal_fixedPoint}
@@ -50,8 +35,8 @@
     $\E_B(\Lambda) = \Lambda$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:rfp_nt_structural_of_left_canonical,thm:injective_irreducible,thm:form_II}
-    Lemma~\ref{thm:rfp_nt_structural_of_left_canonical} shows that $A$ is
+    \uses{thm:rfp_nt_injective,thm:injective_irreducible,thm:form_II}
+    Lemma~\ref{thm:rfp_nt_injective} shows that $A$ is
     injective, and Lemma~\ref{thm:injective_irreducible} implies that its
     transfer map $\E_A$ is irreducible. Canonical form~II
     (Lemma~\ref{thm:form_II}) then yields a unitary matrix $U$ preserving the
@@ -115,7 +100,7 @@
     \label{thm:rfp_nt_structural_full}
     \lean{MPSTensor.rfp_nt_structural_full}
     \leanok
-    \uses{thm:rfp_nt_structural_of_left_canonical,thm:rfp_nt_cfii_diagonal_fixed_point,thm:transferMap_eq_fixedPointProj_of_isTransferIdempotent_injective}
+    \uses{thm:rfp_nt_injective,thm:rfp_nt_cfii_diagonal_fixed_point,thm:transferMap_eq_fixedPointProj_of_isTransferIdempotent_injective}
     A normal left-canonical renormalization fixed-point tensor $A$ admits a
     decomposition $A^i=X\Lambda U^iX^{-1}$, where
     $\Lambda$ is diagonal positive, $\sum_i (U^i)^\dagger U^i=I$, and
@@ -171,12 +156,12 @@
     \label{thm:rfp_nt_structural_full_sq_sum}
     \lean{MPSTensor.rfp_nt_structural_full_sqSum}
     \leanok
-    \uses{thm:rfp_nt_structural_of_left_canonical,thm:rfp_nt_cfii_diagonal_fixed_point,thm:transferMap_eq_fixedPointProj_of_isTransferIdempotent_injective}
+    \uses{thm:rfp_nt_injective,thm:rfp_nt_cfii_diagonal_fixed_point,thm:transferMap_eq_fixedPointProj_of_isTransferIdempotent_injective}
     In the decomposition of Lemma~\ref{thm:rfp_nt_structural_full}, the
     diagonal weights satisfy $\sum_\alpha \Lambda_\alpha^2 = D$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:rfp_nt_structural_of_left_canonical,thm:rfp_nt_cfii_diagonal_fixed_point,thm:transferMap_eq_fixedPointProj_of_isTransferIdempotent_injective}
+    \uses{thm:rfp_nt_injective,thm:rfp_nt_cfii_diagonal_fixed_point,thm:transferMap_eq_fixedPointProj_of_isTransferIdempotent_injective}
     From $\Lambda_\alpha = \sqrt{D\,\rho_{\alpha,\alpha}/\tr\rho}$, squaring
     and summing over $\alpha$ gives
     $\sum_\alpha \Lambda_\alpha^2 = \frac{D}{\tr\rho}\sum_\alpha \rho_{\alpha,\alpha} = D$.

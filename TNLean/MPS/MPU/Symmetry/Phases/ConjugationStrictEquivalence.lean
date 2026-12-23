@@ -27,11 +27,11 @@ standard form, as computed at line 1416 of the source
 
 The "only if" direction of Theorem `conjphs` is
 `MPOTensor.StrictlyEquivalentUnderSymmetry.det_mul_eq_of_conjugation`, in
-`TNLean.MPS.MPU.ConjugationDeterminantInvariant`. That of Theorem
-`prop:conjsym-strict-equiv` rests on the forward direction of Lemma
-`lem:equivalent-symmetry`, which is available only after blocking, where the
-determinant invariants are trivial; it remains open, see
-`docs/paper-gaps/mpu_symmetry_path_criterion_blocking.tex`.
+`TNLean.MPS.MPU.Symmetry.Phases.ConjugationDeterminantInvariant`. That of Theorem
+`prop:conjsym-strict-equiv` is false, `MPOTensor.not_printed_conjsym_strict_equiv`: at even
+ranks strict equivalence is decided by the case and the single determinant of `u v`,
+`MPOTensor.strictlyEquivalentUnderSymmetry_conjugation_iff_same_case_and_det_mul_eq_of_even`.
+See `docs/paper-gaps/mpu_symmetry_path_criterion_blocking.tex`.
 
 ## Main results
 

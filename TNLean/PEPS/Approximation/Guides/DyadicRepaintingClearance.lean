@@ -10,8 +10,8 @@ import TNLean.PEPS.Approximation.Guides.DyadicEdgeBands
 
 Let `S = [0, n] ^ 2` be an `n`-square of the padded dyadic hierarchy that is being repainted
 from its old label `A` to its final label `B`, with the edge coordinates, the bands and the lens
-of `TNLean.PEPS.Approximation.DyadicEdgeBands`. The large-scale repainting first births `B` in
-the central part of `S` (the points beyond `x = 1` for every edge), and then for each edge runs
+of `TNLean.PEPS.Approximation.Guides.DyadicEdgeBands`. The large-scale repainting first births `B`
+in the central part of `S` (the points beyond `x = 1` for every edge), and then for each edge runs
 a fixed sequence of births, deaths and one lens exchange with an auxiliary sheet, recorded by
 the normal words of the main and auxiliary sheets. This file formalizes:
 
@@ -37,8 +37,8 @@ The clearance theorems `BandOperation.clearance`, `centralBirth_clearance` and
 off it (edge operations), the label `A` on the open square (central birth), and the label `C` on
 the exterior band `-8 < x < 0` (main sheet of the exchange). The guides of the schedule are
 constructed, and shown to have these properties, in
-`TNLean.PEPS.Approximation.DyadicRepaintingSchedule`; Lemma 7.2 for the repainting of every
-block of the hierarchy is in `TNLean.PEPS.Approximation.DyadicLevelSchedule`.
+`TNLean.PEPS.Approximation.Guides.DyadicRepaintingSchedule`; Lemma 7.2 for the repainting of every
+block of the hierarchy is in `TNLean.PEPS.Approximation.Guides.DyadicLevelSchedule`.
 
 ## References
 
@@ -59,7 +59,7 @@ switches to the paired label. On an interface itself the label for `x ≥ t` is 
 source instead reads labels after one small generic displacement (`06-geometry.tex:72–77`),
 which on two of the four edges of a square takes the label for `x < t`. The estimates of
 Lemma 7.2 are stated for closures, and they pass to every reading of these labellings after a
-small displacement in `TNLean.PEPS.Approximation.DyadicGuideReadings`.
+small displacement in `TNLean.PEPS.Approximation.Guides.DyadicGuideReadings`.
 
 Source: Polynomial-PEPS manuscript (Sept 24 2026), `06-geometry.tex:161–170, 193–197`. -/
 noncomputable def bandWord {ι : Type*} (c : ι) : List (ℝ × ι) → ℝ → ι

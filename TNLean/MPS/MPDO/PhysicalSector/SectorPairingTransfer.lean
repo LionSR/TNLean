@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.Operator.Simple.SectorFactorization
 import TNLean.MPS.Operator.PairAlphabet
+import QICLean.Algebra.PerronFrobenius.RankOne
 
 /-!
 # Closed sector tensors and the physical-trace transfer

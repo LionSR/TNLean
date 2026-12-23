@@ -78,7 +78,7 @@ Source: `08-scanner.tex`, lines 839--942. -/
 theorem finalSharp_powerEnvelope_le_of_finalSharpEnvelopeThreshold_le
     {Ce C₀ CB Ca Ctr Cdim lq : ℝ}
     (hCe : 0 ≤ Ce) (hC₀ : 0 ≤ C₀) (hCB : 0 ≤ CB) (hCa : 0 ≤ Ca)
-    (_hCtr : 0 ≤ Ctr) (hCdim : 0 ≤ Cdim) (hlq : 0 ≤ lq) {n : ℕ}
+    (hCdim : 0 ≤ Cdim) (hlq : 0 ≤ lq) {n : ℕ}
     (hthr : finalSharpEnvelopeThreshold C₀ CB Ca ≤ n) :
     finalSharpPowerEnvelope Ce C₀ CB Ca Ctr Cdim lq n ≤
       (20 * Ce + 62 + 24 * lq + 16 * Real.sqrt Ctr * (1 + Cdim)) *
@@ -124,13 +124,13 @@ independent of `C0`, `CB` and `Ca`; their effect enters the threshold. -/
 theorem eventually_finalSharp_powerEnvelope_le
     {Ce C₀ CB Ca Ctr Cdim lq : ℝ}
     (hCe : 0 ≤ Ce) (hC₀ : 0 ≤ C₀) (hCB : 0 ≤ CB) (hCa : 0 ≤ Ca)
-    (_hCtr : 0 ≤ Ctr) (hCdim : 0 ≤ Cdim) (hlq : 0 ≤ lq) :
+    (hCdim : 0 ≤ Cdim) (hlq : 0 ≤ lq) :
     ∀ᶠ n : ℕ in atTop,
       finalSharpPowerEnvelope Ce C₀ CB Ca Ctr Cdim lq n ≤
         (20 * Ce + 62 + 24 * lq + 16 * Real.sqrt Ctr * (1 + Cdim)) *
           (n : ℝ) ^ (62497 / 62500 : ℝ) :=
   eventually_atTop.2 ⟨_, fun _ => finalSharp_powerEnvelope_le_of_finalSharpEnvelopeThreshold_le
-    hCe hC₀ hCB hCa _hCtr hCdim hlq⟩
+    hCe hC₀ hCB hCa hCdim hlq⟩
 
 /-- The explicit threshold of the final source error: the final-scale threshold and the
 logarithmic absorption threshold at `C_a = 32` (`08-scanner.tex`, lines 839--942). -/
@@ -201,9 +201,9 @@ theorem finalSharp_error_le_of_finalSharpErrorThreshold_le
     simpa only [Real.rpow_one] using Real.rpow_le_rpow_of_exponent_le hn1
       (show 1 - (Exponents.scannerEll : ℝ) ≤ 1 by norm_num [Exponents.scannerEll]))
   have hbound := (finalSharpError_le_powerEnvelope hn2 hL ha hCe hC₀ hCB
-    (zero_le_one.trans hCa) hCtr hCdim hlq haUpper haInv hz hzupper hmass
+    hCtr hCdim hlq haUpper haInv hz hzupper hmass
     hSt hBsh hB ht hdlog).trans (finalSharp_powerEnvelope_le_of_finalSharpEnvelopeThreshold_le
-      hCe hC₀ hCB (zero_le_one.trans hCa) hCtr hCdim hlq ((le_max_right Ns Ne).trans hn))
+      hCe hC₀ hCB (zero_le_one.trans hCa) hCdim hlq ((le_max_right Ns Ne).trans hn))
   refine ⟨hbound, hbound.trans ?_⟩
   exact mul_le_mul_of_nonneg_left
     (Real.rpow_le_rpow_of_exponent_le

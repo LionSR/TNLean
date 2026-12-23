@@ -46,17 +46,6 @@ adjoint closure while destroying physical unitality.\footnote{
     be replaced by an active-space realization. The independent adjoint-closure
     question \ghissue{10763} is treated separately.}
 
-The conditional enlarged-space theorems in
-\doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/ArbitraryPhysicalMixedWeakHopf}
-assume precisely the equality excluded above. For their parent-commutation
-statements, injectivity and nonzero endpoint bond dimensions imply
-$d_0,d_1>0$. Hence these hypotheses are incompatible: the conditional
-implications are vacuous, rather than their conclusions contradicting a
-proved result. No realization witness is constructed there. The weaker
-boundary-closure and support-average statements are excluded by this
-obstruction whenever either physical dimension is positive; the case
-$d_0=d_1=0$ is not decided by this obstruction alone.
-
 \section{Conditional construction on the active space}
 Assume the two endpoint tensors are injective, their bond dimensions are
 positive, and their actions have exact biorthogonal decompositions into
@@ -164,7 +153,7 @@ $\sum\Omega_{(1)}S^*(\Omega_{(2)})=1_H$ and hence implies the normalized
 integral identity~(\ref{eq:mixed_wha_normalization}) for
 $T_\Omega=S^*$.\footnote{
     The dual pre-bialgebra construction and unit-block weak-Hopf bridge are
-    formalized in \doclink{TNLean/MPS/Operator/Boundary/PreBialgebraDualWeakHopf},
+    formalized in \doclink{TNLean/MPS/Operator/PreBialgebraDual/PreBialgebraDualWeakHopf},
     centered on \leanid{MPOTensor.PreBialgebraDual} and
     \leanid{MPOTensor.CompleteZipperFusionFamily.toWeakHopfRepresentationOfUnitBlock}.}
 
@@ -266,7 +255,7 @@ questions on the active space:
           all six completed parent-path results for arbitrary $r\ge 1$ with
           no one-site spanning or action-slice spanning hypotheses.\footnote{
               Formalized in
-              \doclink{TNLean/MPS/Operator/Boundary/PreBialgebraDualWordSpan},
+              \doclink{TNLean/MPS/Operator/PreBialgebraDual/PreBialgebraDualWordSpan},
               \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/MixedEndpointMPONormality},
               and
               \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointActiveSingleBlockWeakHopf}:
@@ -308,13 +297,13 @@ questions on the active space:
           Haar invariance on $c\neq e_0$, and a row-orthonormal tensor failing
           column-orthonormality.\footnote{
               Formalized in
-              \doclink{TNLean/MPS/Operator/Boundary/PreBialgebraDualAntipode},
-              \doclink{TNLean/MPS/Operator/Boundary/PreBialgebraDualHaar},
-              \doclink{TNLean/MPS/Operator/Boundary/PreBialgebraDualWeakHopfAxioms},
-              \doclink{TNLean/MPS/Operator/Boundary/PreBialgebraDualPairGroupoid},
-              \doclink{TNLean/MPS/Operator/Boundary/PreBialgebraDualPairGroupoidFamily},
+              \doclink{TNLean/MPS/Operator/PreBialgebraDual/PreBialgebraDualAntipode},
+              \doclink{TNLean/MPS/Operator/PreBialgebraDual/PreBialgebraDualHaar},
+              \doclink{TNLean/MPS/Operator/PreBialgebraDual/PreBialgebraDualWeakHopfAxioms},
+              \doclink{TNLean/MPS/Operator/PreBialgebraDual/PreBialgebraDualPairGroupoid},
+              \doclink{TNLean/MPS/Operator/PreBialgebraDual/PreBialgebraDualPairGroupoidFamily},
               and
-              \doclink{TNLean/MPS/Operator/Boundary/PreBialgebraDualAntipodeModels}:
+              \doclink{TNLean/MPS/Operator/PreBialgebraDual/PreBialgebraDualAntipodeModels}:
               \leanid{MPOTensor.CompleteZipperFusionFamily.dualAntipode_comul},
               \leanid{MPOTensor.CompleteZipperFusionFamily.dualAntipode_counit},
               \leanid{MPOTensor.CompleteZipperFusionFamily.dualAntipode_involutive_iff},
@@ -513,8 +502,8 @@ and the direct enlarged-space realization on $\mathbb C^{a+d_0+d_1}$:
                         and
                         \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.weakHopfAxioms}.}
               \item \emph{Multi-block ($s\ge 1$) B\"ohm--Nill--Szlach\'anyi
-                        axioms, one-site reduction, bond-dimension-one
-                        realization, and trace obstruction.} The same
+                        axioms, one-site reduction, and bond-dimension-one
+                        realization.} The same
                     B\"ohm--Nill--Szlach\'anyi $C^*$-weak-Hopf upgrade extends
                     to the arbitrary multi-block ($s\ge 1$) joint-space
                     realization on $\mathcal H_{\mathrm{joint}}$ of
@@ -547,36 +536,15 @@ and the direct enlarged-space realization on $\mathbb C^{a+d_0+d_1}$:
                               discharging all fifteen
                               B\"ohm--Nill--Szlach\'anyi $C^*$-weak-Hopf
                               axioms unconditionally.
-                        \item \emph{Exact antipode characterization and
-                                  multiplicity-sum trace obstruction:} Under
+                        \item \emph{Exact antipode characterization:} Under
                               complete endpoint fusion, the first and second
                               B\"ohm--Nill--Szlach\'anyi antipode axioms for
                               $S(X)=\sigma(X)^\dagger$ are \emph{equivalent}
                               to joint blocked-word sector row- and
-                              column-isometry at $L_*$. Whenever the action
-                              maps for label $a$ are isometric
-                              ($V^A=(W^A)^\dagger$) and $T_{1,a}$ is one-site
-                              row-isometric (respectively $T_{0,a}$ and
-                              $T_{1,a}$ are one-site column-isometric), these
-                              axioms force the trace identities
-                              \begin{align}
-                                  \sum_{x=0}^{s-1} M_{a,x,y} & =\chi_0(a)\quad(\forall y), &
-                                  \sum_{y=0}^{s-1} M_{a,x,y} & =\chi_1(a)\quad(\forall x).
-                                  \label{eq:mixed_wha_trace_obstruction}
-                              \end{align}
-                              (Using only one-site column-isometry of
-                              $T_{0,a}$ already yields
-                              $M_{a,x,y}>0\implies D^0_y=D^0_x$ and
-                              $\sum_y M_{a,x,y}D^1_y=\chi_1(a)D^1_x$.)
-                              Consequently, on non-invertible
-                              unequal-dimension module categories such as
-                              $\mathrm{Rep}(S_3)$ acting on its regular module
-                              ($s=3$), where
-                              $\sum_x M(\sigma,x,0)=1\neq 2=\chi(\sigma)$, the
-                              unweighted conjugate-transpose antipode
-                              $S(X)=\sigma(X)^\dagger$ provably cannot satisfy
-                              the B\"ohm--Nill--Szlach\'anyi weak-Hopf
-                              axioms.\footnote{Formalized across
+                              column-isometry at $L_*$. On the regular module of
+                              $\mathrm{Rep}(S_3)$ no datum with unit block
+                              weights exists at all; see the next
+                              item.\footnote{Formalized across
                                   \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfAxioms}
                                   (\leanid{MPSTensor.MPOSymmetry.IsJointWordRowIsometry},
                                   \leanid{MPSTensor.MPOSymmetry.IsJointWordColIsometry},
@@ -607,22 +575,16 @@ and the direct enlarged-space realization on $\mathbb C^{a+d_0+d_1}$:
                                   \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfAxioms_of_bondDim_one}),
                                   and
                                   \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfObstruction}
-                                  (\leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.sum_M_eq_bondDim_of_isJointWordRowIsometry},
-                                  \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.sum_M_mul_D₁_eq_of_isJointWordColIsometry},
-                                  \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.sum_M_eq_bondDim_of_isJointWordColIsometry},
-                                  \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.not_isBNSWeakHopfData_of_sum_M_col_ne_bondDim},
-                                  \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.not_isBNSWeakHopfData_of_sum_M_row_ne_bondDim},
-                                  \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.mul_D₀_D₁_eq_of_dualGauge},
+                                  (\leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.mul_D₀_D₁_eq_of_dualGauge},
                                   and
                                   \leanid{MPOTensor.PreBialgebraDual.antipode_unique}).}
                         \item \emph{Weighted B\"ohm--Nill--Szlach\'anyi
                                   $C^*$-weak-Hopf antipode and $\mathrm{Rep}(S_3)$
-                                  regular-module realization:} Even without
-                              assuming one-site isometry, gauge invariance of
-                              the cross-sector trace forces the unconditional
-                              obstruction
+                                  regular-module realization:} Gauge invariance of
+                              the cross-sector trace forces
                               $M_{a,y,x}D^0_x D^1_x=M_{\bar a,x,y}D^0_y D^1_y$
-                              on any unweighted multi-block realization, and
+                              on any multi-block realization with unit block
+                              weights, and
                               the weak-Hopf antipode on a given weak bialgebra
                               is unique (B\"ohm--Nill--Szlach\'anyi
                               Proposition~2.10). Introducing positive block
@@ -849,23 +811,23 @@ and the direct enlarged-space realization on $\mathbb C^{a+d_0+d_1}$:
                                   \leanid{MPSTensor.MPOSymmetry.orthonormalizeFusionVF},
                                   \leanid{MPSTensor.MPOSymmetry.orthonormalizeFusionWF},
                                   \leanid{MPSTensor.MPOSymmetry.orthonormalizeFusion}),
-                                  \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointAutomaticPeriodicAdjoint}
+                                  \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/JointAutomaticPeriodicAdjoint}
                                   (\leanid{MPSTensor.MPOSymmetry.exists_unitaryBondGauge_of_fusionRing_unitary},
                                   \leanid{MPSTensor.MPOSymmetry.isUnitaryMultiBlockLSymbol_actionLMatrix_of_nonisometric},
                                   \leanid{MPSTensor.MPOSymmetry.fusionGramMatrix_eq_actionLMatrix_gram},
                                   \leanid{MPSTensor.MPOSymmetry.supportWhitening_smul_sq}),
-                                  \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointNonisometricWeakHopfRealization}
+                                  \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/JointNonisometricWeakHopfRealization}
                                   (\leanid{MPSTensor.MPOSymmetry.exists_weightedBNSWeakHopf_of_whitened_actionLMatrixGaugeEquiv},
                                   \leanid{MPSTensor.MPOSymmetry.exists_weightedBNSWeakHopf_of_nonisometric_fusion_and_action},
                                   \leanid{MPSTensor.MPOSymmetry.exists_weightedBNSWeakHopf_of_nonisometric_fusion}),
-                                  \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointEndpointUnitaryGaugeTransport}
+                                  \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/JointEndpointUnitaryGaugeTransport}
                                   (\leanid{MPSTensor.MPOSymmetry.virtualBondGaugeMPO},
                                   \leanid{MPSTensor.MPOSymmetry.mpo_virtualBondGaugeMPO},
                                   \leanid{MPSTensor.MPOSymmetry.actionLMatrix_virtualBondGauge},
                                   \leanid{MPSTensor.MPOSymmetry.exists_isPeriodicAdjointFamily_of_virtualGauge_unitary},
                                   \leanid{MPSTensor.MPOSymmetry.exists_weightedBNSWeakHopf_of_virtualGauge_unitary}),
                                   and
-                                  \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfEndpointObstructions}
+                                  \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/JointMixedWeakHopfEndpointObstructions}
                                   (\leanid{MPSTensor.MPOSymmetry.projectorMPO},
                                   \leanid{MPSTensor.MPOSymmetry.projectorMPO_not_virtualGauge_colUnitary},
                                   \leanid{MPSTensor.MPOSymmetry.not_isBNSWeakHopfData_of_projector_mpo},
@@ -1135,7 +1097,7 @@ boundaries remain beyond them:
           $\{I_2,\mathrm{diag}(1,i)\}$) are provably obstructed against
           B\"ohm--Nill--Szlach\'anyi $C^*$-weak-Hopf realization or periodic
           adjoint duality.\footnote{Formalized in
-              \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfEndpointObstructions}:
+              \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/JointMixedWeakHopfEndpointObstructions}:
               \leanid{MPSTensor.MPOSymmetry.projectorMPO},
               \leanid{MPSTensor.MPOSymmetry.not_isBNSWeakHopfData_of_projector_mpo},
               \leanid{MPSTensor.MPOSymmetry.nonunitaryZ2FamilyMPO},

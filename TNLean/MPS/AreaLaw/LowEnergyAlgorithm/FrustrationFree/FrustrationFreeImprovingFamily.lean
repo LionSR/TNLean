@@ -79,16 +79,6 @@ section Cuts
 
 variable {L q m : ℕ}
 
-private theorem coe_interval_subset_compl {c x y : ℕ} (hcx : c ≤ x) :
-    (interval L x y : Set (Fin L)) ⊆ ((interval L 0 c)ᶜ : Finset (Fin L)) := by
-  intro i hi
-  simp only [Finset.coe_compl, Set.mem_compl_iff, Finset.mem_coe, mem_interval] at hi ⊢
-  omega
-
-private theorem coe_interval_subset_left {c x y : ℕ} (hyc : y ≤ c) :
-    (interval L x y : Set (Fin L)) ⊆ (interval L 0 c : Finset (Fin L)) :=
-  Finset.coe_subset.mpr (interval_mono (Nat.zero_le x) hyc)
-
 /-- An operator supported on `[x, y)` lies on one side of the cut after the first `c` sites
 when the interval ends by `c` or starts at or after `c`. -/
 private theorem mem_supportedOperators_side {X : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ}

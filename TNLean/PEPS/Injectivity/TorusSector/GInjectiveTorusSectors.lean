@@ -92,7 +92,7 @@ theorem IsGInjective.linearIndependent_torusGClosureClass_commuting_of_isSemiReg
     (ha : IsGInjective (torusLegRep U) (siteMap a))
     (hU : Representation.IsSemiRegular (Matrix.toLinAlgEquiv'.toMonoidHom.comp U)) :
     LinearIndependent ℂ (fun C : CommutingPairConjugacyClass G =>
-      torusGClosureClass (width := width) (height := height) U a ha.invariant C.1) :=
+      torusGClosureClass (width := width) (height := height) U a ha.invariant C.val) :=
   (ha.linearIndependent_torusGClosureClass_of_isSemiRegular hU).comp
     Subtype.val Subtype.val_injective
 

@@ -211,11 +211,11 @@ theorem gnvwIndex_relabelConjugate_eq {Y : ℤ → Type*} [∀ y, Fintype (Y y)]
   let eR := relabelConfigEquiv e (SpinChain.rightPair 0)
   have hImg : evenPairLocalImage hω' 0 =
       (evenPairLocalImage hω 0).map
-        (Matrix.matrixReindexStarAlgEquiv (eL.prodCongr eR)).toStarAlgHom := by
+        (Matrix.reindexStarAlgEquiv ℂ ℂ (eL.prodCongr eR)).toStarAlgHom := by
     let hLP := SpinChain.disjoint_leftPair_rightPair 0
     have hcomp (B : LocalAlgebra X (SpinChain.leftPair 0 ∪ SpinChain.rightPair 0)) :
         bipartiteLocalAlgebraEquiv hLP (relabelLocalEquiv e _ B) =
-          Matrix.matrixReindexStarAlgEquiv (eL.prodCongr eR)
+          Matrix.reindexStarAlgEquiv ℂ ℂ (eL.prodCongr eR)
             (bipartiteLocalAlgebraEquiv hLP B) := by
       ext ⟨p, q⟩ ⟨p', q'⟩
       have hcfg (u : ManyBody.RegionConfig Y (SpinChain.leftPair 0))
@@ -247,7 +247,7 @@ theorem gnvwIndex_relabelConjugate_eq {Y : ℤ → Type*} [∀ y, Fintype (Y y)]
     constructor
     · rintro ⟨_, ⟨A, rfl⟩, rfl⟩
       refine ⟨_, ⟨_, ⟨(relabelLocalEquiv e _).symm A, rfl⟩, rfl⟩, ?_⟩
-      change Matrix.matrixReindexStarAlgEquiv (eL.prodCongr eR)
+      change Matrix.reindexStarAlgEquiv ℂ ℂ (eL.prodCongr eR)
           (bipartiteLocalAlgebraEquiv hLP
             (hω.localRestrictionTo (SpinChain.regionSumset_evenPair 0)
               ((relabelLocalEquiv e (SpinChain.evenPair 0)).symm A))) =
@@ -261,12 +261,12 @@ theorem gnvwIndex_relabelConjugate_eq {Y : ℤ → Type*} [∀ y, Fintype (Y y)]
           (hω'.localRestrictionTo _ (relabelLocalEquiv e _ A₀)) = _
       rw [hloc, hcomp]; rfl
   have hSupp : evenSupportAlgebra hω' 0 =
-      (evenSupportAlgebra hω 0).map (Matrix.matrixReindexStarAlgEquiv eL).toStarAlgHom := by
+      (evenSupportAlgebra hω 0).map (Matrix.reindexStarAlgEquiv ℂ ℂ eL).toStarAlgHom := by
     rw [evenSupportAlgebra, hImg, Matrix.leftSupportAlgebra_map_matrixReindexStarAlgEquiv]; rfl
   obtain ⟨eSpin⟩ := (supportAlgebraMatrixSize_spec hω).2.1 0
   let eMap := (evenSupportAlgebra hω 0).equivMapOfInjective
-    (Matrix.matrixReindexStarAlgEquiv eL).toStarAlgHom
-    (Matrix.matrixReindexStarAlgEquiv eL).injective
+    (Matrix.reindexStarAlgEquiv ℂ ℂ eL).toStarAlgHom
+    (Matrix.reindexStarAlgEquiv ℂ ℂ eL).injective
   let eSite : ↥(evenSupportAlgebra hω' 0) ≃⋆ₐ[ℂ]
       Matrix (Fin (supportAlgebraMatrixSize hω 0)) (Fin (supportAlgebraMatrixSize hω 0)) ℂ := by
     rw [hSupp]; exact eMap.symm.trans eSpin

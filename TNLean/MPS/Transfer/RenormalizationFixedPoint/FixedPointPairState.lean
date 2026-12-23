@@ -26,7 +26,8 @@ state it generates is the product of nearest-neighbour entangled pairs
 
 This file constructs `P_∞` and `ω` and proves their algebraic identities and normalization.
 It also covers arbitrary site-dependent cyclic pair states. The convergence results and
-normal-gauge assumptions live in `TNLean.MPS.Preparation.FixedPointPairs`.
+normal-gauge assumptions live in
+`TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximatingState`.
 
 ## Conventions
 
@@ -109,8 +110,9 @@ semidefinite matrix `√σᵀ ⊗ 1` (`posSemidef_fixedPointTensor_reshape`), ma
 positivity of the source's `P` in `B = V P`. Other tensors, such as `U P_∞` for a
 unitary `U` on the physical space, have the same transfer map; this file fixes the
 positive one. Transfer-map convergence is proved in
-`TNLean.MPS.Preparation.FixedPointPairs`, and convergence of the positive polar factors
-is proved in `TNLean.MPS.Preparation.ApproximatingState`. -/
+`TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximatingState`, and convergence of the
+positive polar factors is proved in
+`TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximatingState`. -/
 noncomputable def fixedPointTensor (σ : Matrix (Fin D) (Fin D) ℂ) : MPSTensor (D * D) D :=
   fun i => CFC.sqrt σ *
     Matrix.single (finProdFinEquiv.symm i).1 (finProdFinEquiv.symm i).2 (1 : ℂ)

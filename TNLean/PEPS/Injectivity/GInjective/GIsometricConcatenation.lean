@@ -97,12 +97,12 @@ theorem IsGIsometric.exists_coordinateAdjoint_comp
   intro i j
   have hij := hglobal (Pi.single i 1) (Pi.single j 1)
   have hmul (x : ι → ℂ) : (LinearMap.toMatrix' T) *ᵥ x = T x := by
-    simpa only [Matrix.mulVecLin_apply] using
-      LinearMap.congr_fun (LinearMap.mulVecLin_toMatrix' T) x
+    simpa only [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using LinearMap.congr_fun
+      (LinearMap.mulVecLin_toMatrix' T) x
   rw [← hmul, ← hmul] at hij
   rw [Matrix.star_mulVec, ← Matrix.dotProduct_mulVec, Matrix.mulVec_mulVec] at hij
-  simp only [coordinateAdjoint, LinearMap.toMatrix'_comp,
-    Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin, map_smul, Matrix.smul_apply, smul_eq_mul]
+  simp only [coordinateAdjoint, LinearMap.toMatrix'_comp, Matrix.toLin'_apply',
+    Matrix.toMatrix'_mulVecLin, map_smul, Matrix.smul_apply, smul_eq_mul]
   simpa [Matrix.mulVec_single_one, Pi.single_apply,
     Matrix.star_eq_conjTranspose, LinearMap.toMatrix'_apply] using hij
 end CoordinateIsometry
@@ -143,7 +143,8 @@ theorem coordinateAdjoint_dotProduct (T : (ι → ℂ) →ₗ[ℂ] (κ → ℂ))
   rw [coordinateAdjoint, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.dotProduct_mulVec,
     ← Matrix.star_mulVec]
   congr 2
-  simpa only [Matrix.mulVecLin_apply] using LinearMap.congr_fun (LinearMap.mulVecLin_toMatrix' T) x
+  simpa only [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using LinearMap.congr_fun
+    (LinearMap.mulVecLin_toMatrix' T) x
 
 /-- Source: arXiv:1001.3807, Definition 6.1, lines 1692–1700. An invariant map
 whose adjoint is a positive multiple of a left inverse is `G`-isometric. -/
@@ -216,7 +217,7 @@ theorem basisCoordinates_basisAdjoint (bX : Basis ι ℂ X) (bY : Basis κ ℂ Y
       coordinateAdjoint (basisCoordinates bX bY T) := by
   apply LinearMap.toMatrix'.injective
   simp only [toMatrix_basisCoordinates, toMatrix_basisAdjoint, coordinateAdjoint]
-  rw [Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin]
+  exact (Matrix.toMatrix'_mulVecLin _).symm
 
 omit [DecidableEq ι] [DecidableEq κ] in
 theorem basisCoordinates_injective (bX : Basis ι ℂ X) (bY : Basis κ ℂ Y) :

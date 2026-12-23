@@ -10,7 +10,8 @@ import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 # Fusion-tree data of the `ℤ₃` representation
 
 Integer data over `ℤ[ω]` for the anomaly computation of
-`Z3Anomalous.family` (`TNLean.MPS.Examples.Z3Anomalous.Z3AnomalyClass`):
+`Z3Anomalous.family` (`TNLean.MPS.Examples.Z3.Z3AnomalousRepresentation`), carried out in
+`TNLean.MPS.Examples.Z3.Z3AnomalyClass`:
 the two fusion trees of the triples `(g,g,g)` and `(g,g²,g)` and the letters of the two
 triple products. The finitely many identities between them are checked by
 `decide_sparse` in `Z3AnomalyTreeUUU` and `Z3AnomalyTreeUDU`.
@@ -135,12 +136,10 @@ def tripleUDUTable : Fin 3 × Fin 3 → Matrix (Fin 8) (Fin 8) EisensteinInt
        ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 1⟩]
   | (2, 2) => 0
 
-set_option maxRecDepth 8000 in
 /-- The letters of `(U U) U` are the explicit table `tripleUUUTable`. -/
 theorem tripleUUUEis_eq_table : ∀ a, tripleUUUEis a = tripleUUUTable a := by
   decide_sparse [tripleUUUEis]
 
-set_option maxRecDepth 8000 in
 /-- The letters of `(U U†) U` are the explicit table `tripleUDUTable`. -/
 theorem tripleUDUEis_eq_table : ∀ a, tripleUDUEis a = tripleUDUTable a := by
   decide_sparse [tripleUDUEis]

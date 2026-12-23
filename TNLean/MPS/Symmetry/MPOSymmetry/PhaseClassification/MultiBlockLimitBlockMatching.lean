@@ -26,10 +26,6 @@ Source: Schuch–Pérez-García–Cirac, `arXiv:1010.3732`, §II.F & Appendix C;
 Cirac–Pérez-García–Schuch–Verstraete, `arXiv:1606.00608`, Theorem `Th:FT`.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open Filter Topology ManyBody MPOTensor MPSTensor MPTensor
@@ -66,20 +62,6 @@ private theorem finrank_transferFixed_eq_one_of_isNormal_unital {d D : ℕ} [NeZ
     (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A (isIrreducibleFamily_of_isNormal A hN))
     zero_le_one Matrix.PosDef.one h1
 
-private theorem gaugePhaseEquiv_symm' {d D : ℕ} {A B : MPSTensor d D}
-    (h : GaugePhaseEquiv A B) : GaugePhaseEquiv B A := by
-  obtain ⟨X, c, hc, hAB⟩ := h
-  let Xm : Matrix (Fin D) (Fin D) ℂ := X.val
-  let Xi : Matrix (Fin D) (Fin D) ℂ := (X⁻¹ : GL (Fin D) ℂ).val
-  have hXinv : Xi * Xm = 1 := Units.inv_mul X
-  refine ⟨X⁻¹, c⁻¹, inv_ne_zero hc, fun i ↦ ?_⟩
-  have h1 := congrArg (fun Z ↦ c⁻¹ • (Xi * Z * Xm)) (hAB i)
-  change A i = c⁻¹ • (Xi * B i * Xm)
-  have h2 : c⁻¹ • (Xi * (c • (Xm * A i * Xi)) * Xm) = A i := by
-    simp only [Matrix.mul_smul, Matrix.smul_mul, smul_smul, inv_mul_cancel₀ hc, one_smul,
-      Matrix.mul_assoc, ← Matrix.mul_assoc Xi Xm, hXinv, Matrix.one_mul, Matrix.mul_one]
-  exact h2.symm.trans h1.symm
-
 /-- **Unitary gauge and unit-modulus phase upgrade:** if two unital normal MPS tensors `C₁, C₂` of
 the same bond dimension satisfy `GaugePhaseEquiv C₁ C₂`, then they are related by a unitary matrix
 `U : Matrix.unitaryGroup (Fin D) ℂ` and a unit-modulus scalar `ω : ℂ` (`‖ω‖ = 1`), and `U`
@@ -94,7 +76,7 @@ theorem exists_unitary_unitPhase_of_gaugePhaseEquiv_isNormal_unital {d D : ℕ} 
         Kraus.adjointMap C₁ τ₁ = τ₁ → τ₁.trace = 1 →
         Kraus.adjointMap C₂ τ₂ = τ₂ → τ₂.trace = 1 →
         (U : Matrix _ _ ℂ) * τ₂ * (U : Matrix _ _ ℂ)ᴴ = τ₁) := by
-  obtain ⟨X, c, hc, hC⟩ := gaugePhaseEquiv_symm' hGP
+  obtain ⟨X, c, hc, hC⟩ := hGP.symm
   let Xm : Matrix (Fin D) (Fin D) ℂ := X.val
   let Xi : Matrix (Fin D) (Fin D) ℂ := (X⁻¹ : GL (Fin D) ℂ).val
   let M : Matrix (Fin D) (Fin D) ℂ := Xi * Xiᴴ
@@ -247,8 +229,8 @@ theorem mixedMapSpectralRadius_lt_one_of_not_gaugePhase_unital {d D₁ D₂ : �
         refine spectralRadius_mixedTransfer_lt_one_of_irreducible_TP Y₂ Y₁
           (isIrreducibleFamily_of_isNormal _ (isNormal_of_gaugeEquiv n₂ g₂))
           (isIrreducibleFamily_of_isNormal _ (isNormal_of_gaugeEquiv n₁ g₁)) tp₂ tp₁ fun hGP ↦
-          hn rfl (gaugePhaseEquiv_trans_same_dim g₁.toGaugePhaseEquiv
-            (gaugePhaseEquiv_trans_same_dim (gaugePhaseEquiv_symm' hGP) g₂.symm.toGaugePhaseEquiv))
+          hn rfl (GaugePhaseEquiv.trans g₁.toGaugePhaseEquiv
+            (GaugePhaseEquiv.trans hGP.symm g₂.symm.toGaugePhaseEquiv))
       exact haux A A' B B' hdim hGA hGB hNA hNB hATP hBTP hne
     · exact Kraus.mixedMapSpectralRadius_lt_one_of_dim_ne_of_irreducible_TP B' A'
         (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily _
@@ -295,7 +277,7 @@ theorem mixedMapSpectralRadius_lt_one_of_not_gaugePhase_unital {d D₁ D₂ : �
       quasispectrum_eq_spectrum_union_zero, AlgEquiv.spectrum_eq, hspec_eq]
   exact hradEq.trans_lt hRad'
 
-private theorem mpvOverlap_tendsto_zero_of_not_gaugePhase_unital {d D₁ D₂ : ℕ}
+theorem mpvOverlap_tendsto_zero_of_not_gaugePhase_unital {d D₁ D₂ : ℕ}
     [NeZero D₁] [NeZero D₂] {A : MPSTensor d D₁} {B : MPSTensor d D₂}
     (hNA : Kraus.IsNormal A) (hUA : Kraus.IsUnital A)
     (hNB : Kraus.IsNormal B) (hUB : Kraus.IsUnital B)
@@ -532,7 +514,7 @@ theorem exists_limit_block_match_of_groundSpace {d s : ℕ} {D₀ k E : Fin s �
         have hSym : ∀ {n₁ n₂ : ℕ} (h : n₁ = n₂) (X : MPSTensor d n₁) (Y : MPSTensor d n₂),
             GaugePhaseEquiv (cast (congrArg (MPSTensor d) h) X) Y →
             GaugePhaseEquiv (cast (congrArg (MPSTensor d) h.symm) Y) X := by
-          rintro n₁ _ rfl X Y h; exact gaugePhaseEquiv_symm' h
+          rintro n₁ _ rfl X Y h; exact h.symm
         have hCzero := mpvOverlap_tendsto_zero_of_not_gaugePhase_unital (hA₀Norm y) (hA₀U y) hCN hCU
           fun hdim hGP ↦ hno y hdim.symm (hSym hdim (A₀ y) (C x) hGP)
         have hRzero : Tendsto (fun N ↦ ⟪mpvState (A₀ y) N, mpvState R N⟫_ℂ) atTop (𝓝 0) :=

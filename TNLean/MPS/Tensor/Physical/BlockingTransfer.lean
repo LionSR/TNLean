@@ -17,7 +17,7 @@ The transfer map of a physically blocked tensor is the corresponding iterate of 
 original transfer map (`Kraus.transferMap_block`). As consequences,
 `transferMap_block_quasi_idempotent` transports quasi-idempotence through blocking,
 `transferMap_block_mul` compares iterated and direct blocking, and `mixedMapLM_block_apply`
-computes blocked mixed transfer maps; fixed points are `Kraus.transferMap_block_fixedPoint`.
+computes blocked mixed transfer maps.
 -/
 
 open scoped Matrix ComplexOrder BigOperators

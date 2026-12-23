@@ -27,7 +27,7 @@ representation of the fixed-point tensor has a non-trivial class.
 prints, `A^{ab}_{xy} = e^{i(ω(a,x) + φ(b))} δ_{y,ax}`, whose letters commute with the printed
 gauges, so it is not normal and cannot equal the injective blocked cluster tensor.  The
 comparison here uses the dimer fixed point `D^{-1/2} |a⟩⟨b|` of
-`TNLean.MPS.Symmetry.SPTFixedPoint`, which the printed claims describe; documented in
+`TNLean.MPS.Symmetry.FixedPoint.SPTFixedPoint`, which the printed claims describe; documented in
 `docs/paper-gaps/rmp_spt_fixed_point_tensor.tex`.
 
 ## Main definitions

@@ -6,6 +6,7 @@ Authors: Sirui Lu
 import Mathlib.Data.Matrix.Mul
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.ZMod.Defs
+import TNLean.Algebra.CyclicSuccessor
 
 /-!
 # Site operators commuting with nearest-neighbour product kernels
@@ -87,17 +88,6 @@ theorem sum_ite_agree (s : Fin N → Fin d) (i : Fin N) (g : (Fin N → Fin d) �
 
 variable {f : Fin d → Fin d → Fin d → Fin d → R} {h : Fin d → Fin d → Fin d → Fin d → R}
 
-private theorem sub_one_ne (hN : 2 ≤ N) (i : Fin N) : i - 1 ≠ i := by
-  intro h
-  have h1 : (1 : Fin N) = 0 := sub_eq_self.mp h
-  have h' := congrArg Fin.val h1
-  rw [Fin.val_one', Fin.val_zero, Nat.mod_eq_of_lt (by omega)] at h'
-  exact one_ne_zero h'
-
-private theorem add_one_ne (hN : 2 ≤ N) (i : Fin N) : i + 1 ≠ i := by
-  intro h
-  exact sub_one_ne hN (i + 1) (by rw [add_sub_cancel_right, h])
-
 /-- The product of the kernel factors away from the two bonds at site `i`. -/
 private def restFactor (f : Fin d → Fin d → Fin d → Fin d → R) (i : Fin N)
     (s t : Fin N → Fin d) : R :=
@@ -106,7 +96,8 @@ private def restFactor (f : Fin d → Fin d → Fin d → Fin d → R) (i : Fin 
 private theorem neighbourKernel_apply_eq (hN : 2 ≤ N) (i : Fin N) (s t : Fin N → Fin d) :
     neighbourKernel f N s t = restFactor f i s t *
       (f (s (i - 1)) (s i) (t (i - 1)) (t i) * f (s i) (s (i + 1)) (t i) (t (i + 1))) := by
-  have hmem : i - 1 ∈ Finset.univ.erase i := Finset.mem_erase.mpr ⟨sub_one_ne hN i, by simp⟩
+  have hmem : i - 1 ∈ Finset.univ.erase i :=
+    Finset.mem_erase.mpr ⟨Fin.sub_one_ne_self hN i, by simp⟩
   rw [neighbourKernel, Matrix.of_apply, ← Finset.mul_prod_erase _ _ (Finset.mem_univ i),
     ← Finset.mul_prod_erase _ _ hmem, restFactor, sub_add_cancel]
   ring
@@ -128,8 +119,8 @@ theorem siteOperator_mul_neighbourKernel (hN : 2 ≤ N)
     (i : Fin N) :
     siteOperator h i * neighbourKernel f N = neighbourKernel f N * siteOperator h i := by
   ext s t
-  have hl := sub_one_ne hN i
-  have hr := add_one_ne hN i
+  have hl := Fin.sub_one_ne_self hN i
+  have hr := Fin.add_one_ne_self hN i
   simp only [Matrix.mul_apply, siteOperator, Matrix.of_apply, ite_mul, zero_mul, mul_ite,
     mul_zero]
   simp_rw [show ∀ z : Fin N → Fin d, (∀ k, k ≠ i → z k = t k) ↔ (∀ k, k ≠ i → t k = z k) from

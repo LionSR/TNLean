@@ -12,7 +12,7 @@ import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
 # Direct-sum selectors for bases of normal tensors
 
 This file connects BNT block separation to the generic pair-separation,
-selector, and simultaneous word-span conclusions used by downstream MPS
+selector, and simultaneous word-span conclusions used in the MPS
 arguments. Both the direct injectivity and finite-Condition-C1 chains are kept
 at the BNT layer.
 
@@ -39,8 +39,8 @@ directness conclusion once the direct-sum injectivity hypotheses are supplied.
 This is the BNT-facing form of the equal-size branch of the direct-sum proof in
 arXiv:quant-ph/0608197, lines 1346--1408. The theorem does
 not infer injectivity or transport non-equivalence through blocking; those
-inputs remain explicit. It is exported for the pair-trace theorem below and for
-downstream direct-sum comparisons that need the image-space directness statement
+inputs remain explicit. It is used in the pair-trace theorem below and in
+the direct-sum comparisons that need the image-space directness statement
 before applying trace separation. -/
 theorem groundSpace_inf_eq_bot_of_blocksNotGaugePhaseEquiv_same_dim_of_dim_ge
     {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
@@ -106,7 +106,7 @@ theorem groundSpace_inf_eq_bot_of_blocksNotGaugePhaseEquiv_same_dim_of_dim_ge_c1
 at the three-block length once the direct-sum injectivity hypotheses are
 supplied.
 
-This is the pair-trace form consumed by selector and word-span constructions.
+This is the pair-trace form used by selector and word-span constructions.
 The theorem still does not infer block injectivity at either length; those
 remain explicit direct-sum inputs. -/
 theorem pairTraceSeparatingAt_threeBlock_of_blocksNotGaugePhaseEquiv_same_dim_of_dim_ge

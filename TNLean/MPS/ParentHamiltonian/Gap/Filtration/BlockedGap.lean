@@ -277,12 +277,8 @@ theorem blockTensor_threeSite_openChain_defect_norm_eq
     apply ContinuousLinearMap.ext
     intro v
     simp only [ContinuousLinearMap.comp_apply, X, sub_apply]
-    have hTp := Submodule.starProjection_map_apply U T v
     have hLp := Submodule.starProjection_map_apply U L v
     have hGp := Submodule.starProjection_map_apply U G v
-    have hTp' : (reassocTailBoundaryMapES A p p p).range.starProjection v =
-        U (T.starProjection (U.symm v)) := by
-      simpa only [hT] using hTp
     have hLp' : (leftBoundaryMapES A (p + p) p).range.starProjection v =
         U (L.starProjection (U.symm v)) := by
       simpa only [hL] using hLp

@@ -226,7 +226,7 @@ theorem H2π_eq_of_locallySymmetricCircuit_simps {D₁ D₂ N r T ℓ₁ ℓ₂ 
               rw [← Matrix.mulVec_mulVec, heq]
         _ = α • (truncZOp N (ringArc N L R) *ᵥ simpsState S₂ N) := Matrix.mulVec_smul _ _ _
     exact smul_right_injective _ hα hscaled
-  have hcp_eq := commPhase_eq_of_truncZ_endpoint_action hD₂ (by omega : 1 ≤ W) hN hS₂ hspan₂
+  have hcp_eq := commPhase_eq_of_truncZ_endpoint_action hD₂ hN hS₂ hspan₂
     (mul_mem hML_s' hO'L_s) (mul_mem hMR_s' hO'R_s) hMLO'L_ch hact_S2
   exact (MPSTensor.MPOSymmetry.H2π_eq_iff_commPhase_klein_eq
     (ScalarCocycle.isMulCocycle₂_of_projRep ρ₁ hD₁)
@@ -347,7 +347,7 @@ theorem not_locallySymmetricCircuit_from_zInvariantProduct_of_H2π_ne_zero
         _ = truncZOp N I *ᵥ (α • simpsState S N) := by rw [← Matrix.mulVec_mulVec, heq]
         _ = α • (truncZOp N I *ᵥ simpsState S N) := Matrix.mulVec_smul _ _ _
     exact smul_right_injective _ hα hscaled
-  have hcp := commPhase_eq_of_truncZ_endpoint_action hD (by omega : 1 ≤ W) hN hS hspan hML_s' hMR_s'
+  have hcp := commPhase_eq_of_truncZ_endpoint_action hD hN hS hspan hML_s' hMR_s'
     hch hact_S
   have hω := ScalarCocycle.isMulCocycle₂_of_projRep ρ hD
   exact hclass ((H2π_eq_zero_iff_isMulCoboundary₂ hω).mpr

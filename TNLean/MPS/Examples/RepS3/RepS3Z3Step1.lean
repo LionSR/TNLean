@@ -27,10 +27,6 @@ Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §6.1 (`sec:examp
 lines 1959–1972).
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open MPOTensor MPSTensor MPTensor
@@ -40,14 +36,13 @@ namespace MPSTensor.MPOSymmetry
 
 section RepS3Z3Step1
 
-private theorem fin3_eq : ∀ x : Fin 3, x = 0 ∨ x = 1 ∨ x = 2 := by decide
-
-private theorem z3_hMe : ∀ x y : Fin 3, repS3Z3 0 x y = if x = y then 1 else 0 := fun x y ↦ by
+/-- The unit object acts as the identity on the three-point module category. -/
+theorem z3_hMe : ∀ x y : Fin 3, repS3Z3 0 x y = if x = y then 1 else 0 := fun x y ↦ by
   rcases fin3_eq x with rfl | rfl | rfl <;> rcases fin3_eq y with rfl | rfl | rfl <;> decide
 
-private theorem z3_d0 : ∀ x : Fin 3, 0 < repS3Z3 0 x x := by decide
+theorem z3_d0 : ∀ x : Fin 3, 0 < repS3Z3 0 x x := by decide
 
-private theorem z3_d2 : ∀ x : Fin 3, 0 < repS3Z3 2 x x := by decide
+theorem z3_d2 : ∀ x : Fin 3, 0 < repS3Z3 2 x x := by decide
 
 private theorem z3_unique_z {x y z z' : Fin 3} (hxy : 0 < repS3Z3 1 x y)
     (hxz : 0 < repS3Z3 1 x z) (hzy : 0 < repS3Z3 1 z y)
@@ -63,7 +58,7 @@ private theorem z3_unique_z {x y z z' : Fin 3} (hxy : 0 < repS3Z3 1 x y)
     | exact absurd h2 (by decide)
 
 private theorem z3_unique_c {x y c' : Fin 3} (hxy : 0 < repS3Z3 1 x y)
-    (h1 : 0 < repS3Z3 c' x y) (_h2 : 0 < repS3Fusion 1 1 c') : c' = 1 := by
+    (h1 : 0 < repS3Z3 c' x y) : c' = 1 := by
   rcases fin3_eq x with rfl | rfl | rfl <;> rcases fin3_eq y with rfl | rfl | rfl <;>
     rcases fin3_eq c' with rfl | rfl | rfl
   all_goals first
@@ -77,7 +72,8 @@ def repS3Z3Entry (L : MultiBlockLSymbols repS3Fusion repS3Z3) (a b x y z c : Fin
     (hk : 0 < repS3Z3 c x y := by decide) (hμ : 0 < repS3Fusion a b c := by decide) : ℂ :=
   L a b x y ⟨z, ⟨0, hi⟩, ⟨0, hj⟩⟩ ⟨c, ⟨0, hk⟩, ⟨0, hμ⟩⟩
 
-private theorem z3_regauge (g : Fin 3 → Fin 3 → Fin 3 → ℂ) (hg : ∀ a x y, g a x y ≠ 0)
+/-- The effect of a scalar gauge transformation on an entry of the L-symbols. -/
+theorem z3_regauge (g : Fin 3 → Fin 3 → Fin 3 → ℂ) (hg : ∀ a x y, g a x y ≠ 0)
     (L : MultiBlockLSymbols repS3Fusion repS3Z3) (a b x y z c : Fin 3)
     (hi : 0 < repS3Z3 a z y) (hj : 0 < repS3Z3 b x z)
     (hk : 0 < repS3Z3 c x y) (hμ : 0 < repS3Fusion a b c) :
@@ -87,7 +83,8 @@ private theorem z3_regauge (g : Fin 3 → Fin 3 → Fin 3 → ℂ) (hg : ∀ a x
   regaugeMultiBlockLSymbols_scalarMultiBlockGauge (Nf := fun u v w ↦ repS3Fusion u v w)
     repS3Z3_le_one g hg L a b x y _ _
 
-private theorem z3_pent {L : MultiBlockLSymbols repS3Fusion repS3Z3}
+/-- The coupled pentagon equation, written on entries of the L-symbols. -/
+theorem z3_pent {L : MultiBlockLSymbols repS3Fusion repS3Z3}
     (hP : MultiBlockCoupledPentagon repS3FSymbols L) (a b c e f x y z w : Fin 3)
     (hi : 0 < repS3Z3 a z y := by decide) (hj : 0 < repS3Z3 b w z := by decide)
     (hk : 0 < repS3Z3 c x w := by decide) (hl' : 0 < repS3Z3 e x y := by decide)
@@ -128,7 +125,7 @@ theorem repS3Z3_L12_eq_neg_one {L : MultiBlockLSymbols repS3Fusion repS3Z3}
   rw [Fin.sum_univ_three] at h
   have hq_ne : repS3Z3Entry L 1 1 x y z 1 hzy hxz hxy (by decide) ≠ 0 :=
     repS3Entry_ne_zero_of_unique repS3Z3_le_one hL.1 hzy hxz hxy (by decide)
-      (fun _ h1 h2 ↦ z3_unique_z hxy hxz hzy h1 h2) (fun _ h1 h2 ↦ z3_unique_c hxy h1 h2)
+      (fun _ h1 h2 ↦ z3_unique_z hxy hxz hzy h1 h2) (fun _ h1 _ ↦ z3_unique_c hxy h1)
   have h' : -(repS3Z3Entry L 1 1 x y z 1 hzy hxz hxy (by decide)) =
       repS3Z3Entry L 1 2 x z x 1 hxz (z3_d2 x) hxz (by decide) *
         repS3Z3Entry L 1 1 x y z 1 hzy hxz hxy (by decide) := by
@@ -154,7 +151,7 @@ theorem repS3Z3_L21_eq_L12 {L : MultiBlockLSymbols repS3Fusion repS3Z3}
   rw [Fin.sum_univ_three] at h
   have hq_ne : repS3Z3Entry L 1 1 x y z 1 hzy hxz hxy (by decide) ≠ 0 :=
     repS3Entry_ne_zero_of_unique repS3Z3_le_one hL.1 hzy hxz hxy (by decide)
-      (fun _ h1 h2 ↦ z3_unique_z hxy hxz hzy h1 h2) (fun _ h1 h2 ↦ z3_unique_c hxy h1 h2)
+      (fun _ h1 h2 ↦ z3_unique_z hxy hxz hzy h1 h2) (fun _ h1 _ ↦ z3_unique_c hxy h1)
   have h' : repS3Z3Entry L 1 2 z y z 1 hzy (z3_d2 z) hzy (by decide) *
         repS3Z3Entry L 1 1 x y z 1 hzy hxz hxy (by decide) =
       repS3Z3Entry L 2 1 x z z 1 (z3_d2 z) hxz hxz (by decide) *

@@ -116,31 +116,6 @@ theorem staircaseCrossTensorVirtualOperation_smul (c : ℂ) (X) :
     staircaseO1PhysicalOp_smul]
   rfl
 
-/-- The canonical cross-tensor virtual assignment preserves the identity matrix. The
-physical operation attached to the identity fixes the common blocked image.
-
-Source: arXiv:1804.04964, the algebra assignment at lines 563--582. -/
-theorem staircaseCrossTensorVirtualOperation_one :
-    staircaseCrossTensorVirtualOperation A B hA hB hATI hBTI hAB
-      hposA hposB hL hK ha0 haw hbh hxw hyh 1 = 1 := by
-  apply leftInsert_injective B hB hposB hL hK ha0 haw hbh hxw hyh
-  rw [← staircaseCrossTensorVirtualOperation_realizes A B hA hB hATI hBTI hAB
-    hposA hposB hL hK ha0 haw hbh hxw hyh]
-  funext μ
-  rw [bondInsertedRegionInsert_one]
-  exact physicalOps_eq_on_blocks_of_sameState A B _ hAB
-    (hA.regionBlockedTensorInjective_windowComplement hposA hL hK hxw hyh _)
-    (hB.regionBlockedTensorInjective_windowComplement hposB hL hK hxw hyh _)
-    hposA hposB _ 1
-    (fun ν ↦ by
-      change regionInsertOfPhysicalOp A
-        (horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K) _ ν =
-        regionBlockedWeight A
-          (horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K) ν
-      rw [staircaseO1PhysicalOp_realizes_insert A hA (by omega) (by omega)
-        ha0 haw hbh (by omega)]
-      exact bondInsertedRegionInsert_one A _ _ ν) μ
-
 /-- Exchanging the two tensors gives the inverse of the canonical virtual assignment.
 
 Source: arXiv:1804.04964, the symmetry argument at lines 563--582. -/
@@ -242,39 +217,6 @@ theorem staircaseCrossTensor_bondDim_eq :
         ((a : ZMod width), (b : ZMod height)) L K) :=
   Matrix.matrixAlgEquiv_fin_eq (staircaseCrossTensorAlgEquiv A B hA hB hATI hBTI hAB
     hposA hposB hL hK ha0 haw hbh hxw hyh)
-
-include hA hB hATI hBTI hAB hposA hposB hL hK ha0 haw hbh hxw hyh in
-/-- The displayed staircase bond admits an invertible conjugating gauge. The inserted
-coefficient identity retains the non-boundary-bond multiplicities of both tensors.
-
-Source: arXiv:1804.04964, the Skolem--Noether argument at lines 582--586 and its
-two-dimensional reduction at lines 2368--2444. -/
-theorem exists_staircaseWindowConjCoeffIdentity_normalized :
-    let W := horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K
-    let f : {f : Edge (torusGraph width height) // ManyBody.IsRegionBoundaryEdge W f} :=
-      ⟨_, isRegionBoundaryEdge_horizontalStaircaseLeftWindow_referenceEdge A
-        (by omega) (by omega) ha0 haw hbh⟩
-    ∃ (hE : A.bondDim f.val = B.bondDim f.val) (Z : GL (Fin (B.bondDim f.val)) ℂ),
-      ∀ (X : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
-        (σ : RegionPhysicalConfig (V := TorusVertex width height) (d := d) W)
-        (τ : RegionPhysicalConfig (V := TorusVertex width height) (d := d) (Finset.univ \ W)),
-        (regionInteriorBondProd B W : ℂ) * regionInsertedCoeff A W f X σ τ =
-          (regionInteriorBondProd A W : ℂ) * regionInsertedCoeff B W f
-            ((Z : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) *
-              Matrix.reindexAlgEquiv ℂ ℂ (finCongr hE) X *
-              (↑Z⁻¹ : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ)) σ τ := by
-  obtain ⟨hE, Z, hZ⟩ := Matrix.matrixAlgEquiv_inner_of_fin
-    (staircaseCrossTensorAlgEquiv A B hA hB hATI hBTI hAB
-      hposA hposB hL hK ha0 haw hbh hxw hyh)
-  refine ⟨hE, Z, ?_⟩
-  intro X σ τ
-  have hZ' : staircaseCrossTensorVirtualOperation A B hA hB hATI hBTI hAB
-      hposA hposB hL hK ha0 haw hbh hxw hyh X =
-      (Z : Matrix (Fin (B.bondDim _)) (Fin (B.bondDim _)) ℂ) *
-        Matrix.reindexAlgEquiv ℂ ℂ (finCongr hE) X *
-        (↑Z⁻¹ : Matrix (Fin (B.bondDim _)) (Fin (B.bondDim _)) ℂ) := hZ X
-  simpa only [hZ'] using staircaseCrossTensorVirtualOperation_normalized_coeff
-    A B hA hB hATI hBTI hAB hposA hposB hL hK ha0 haw hbh hxw hyh X σ τ
 
 end TNLean.PEPS
 

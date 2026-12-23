@@ -50,10 +50,10 @@ theorem isRegionBoundaryEdge_vertexComplementVertices_iff (v : V) (f : Edge G) :
   · rintro (h | h)
     · refine Or.inr ⟨h, ?_⟩
       intro h'
-      exact (ne_of_lt f.2.1) (h.trans h'.symm)
+      exact (ne_of_lt f.property.1) (h.trans h'.symm)
     · refine Or.inl ⟨?_, h⟩
       intro h'
-      exact (ne_of_lt f.2.1) (h'.trans h.symm)
+      exact (ne_of_lt f.property.1) (h'.trans h.symm)
 
 /-- Boundary edges of the complement of `v`, identified with edges incident to
 `v`. -/
@@ -68,7 +68,7 @@ virtual configurations at `v`. -/
 noncomputable def vertexComplementBoundaryConfigEquiv (A : Tensor G d) (v : V) :
     RegionBoundaryConfig (G := G) A (vertexComplementVertices (V := V) v) ≃
       LocalVirtualConfig A v :=
-  Equiv.piCongrLeft (fun ie : IncidentEdge G v => Fin (A.bondDim ie.1))
+  Equiv.piCongrLeft (fun ie : IncidentEdge G v => Fin (A.bondDim ie.val))
     (vertexComplementBoundaryEdgeEquiv (G := G) v)
 
 /-- The vertices of the complement of `v`, identified with vertices distinct

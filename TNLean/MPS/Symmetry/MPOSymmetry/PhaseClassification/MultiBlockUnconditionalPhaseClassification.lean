@@ -3,14 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockPointwisePhaseInvariance
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockUnconditionalRigidity
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockDualGaugeReduction
 
 /-!
 # Unconditional multi-block varying-bond fixed-`F` phase classification
 
-Combines multi-block local Ocneanu rigidity on `MultiBlockHaarCoupledPentagonLocus F`
-(`FusionMultiBlockOcneanuRigidity`), varying-bond permuted-regauged subsequence invariance
+Combines multi-block local Ocneanu rigidity (`FusionMultiBlockOcneanuRigidity`,
+`FusionMultiBlockUnconditionalRigidity`), varying-bond permuted-regauged subsequence invariance
 (`MultiBlockPointwisePhaseInvariance`), isometric multi-block endpoint embeddings
 (`MultiBlockFusionEndpointEmbedding`), the three-stage canonical parent path on
 `JointMixedPhysical` (`MultiBlockMixedCanonicalParentPath`), and unitary dual-gauge reduction
@@ -21,8 +21,8 @@ classification theorem for arbitrary `s ≥ 1`:
    (`IsSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF`) and right-endpoint block-permutation
    transport (`of_reindex_right`).
 2. **Embedded varying-bond multi-block invariance**
-   (`MultiBlockFusionPointwiseNormalMPSGroundPath`): necessity from a single Haar-cointegral,
-   unitarizable, or unitary endpoint for fixed `F`.
+   (`MultiBlockFusionPointwiseNormalMPSGroundPath`): necessity for fixed `F`, for every fusion
+   ring and, without one, from a single Haar-cointegral endpoint.
 3. **Unconditional varying-bond fixed-`F` necessity** on
    `IsSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF` (`actionLMatrixPermGaugeEquiv_of_*` and
    `unitaryActionLMatrixPermGaugeEquiv_of_isFusionRing_isUnitary`).
@@ -35,22 +35,15 @@ classification theorem for arbitrary `s ≥ 1`:
    (`isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_iff_unitaryActionLMatrixPermGaugeEquiv`
    and `isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_iff_actionLMatrixPermGaugeEquiv`).
 
-**Scope restriction (multi-block Haar/unitarizable endpoints, exact-MPS interior paths, and scalar
-physical Gram in sufficiency):** Necessity applies to varying-bond pointwise-normal exact-MPS ground
-paths whose `t = 0` endpoint carries `HasMultiBlockHaarCointegral` (automatically discharged for any
-unitarizable fusion-ring action with identity unit channel); sufficiency constructs the three-stage
-mixed-endpoint canonical parent path under joint scalar physical Gram and normalized dual/unit/cap
-data. Non-Haar coupled-pentagon solutions (witnessed by `MultiBlockNonHaarYangLeeCounterexample`)
-and beyond-MPS gapped Hamiltonian necessity remain open. See
+**Scope restriction (exact-MPS interior paths and scalar physical Gram in sufficiency):** Necessity
+applies to varying-bond pointwise-normal exact-MPS ground paths; sufficiency constructs the
+three-stage mixed-endpoint canonical parent path under joint scalar physical Gram and normalized
+dual/unit/cap data. Beyond-MPS gapped Hamiltonian necessity remains open. See
 `docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`.
 
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §§3 & 5 (`defphase`, lines 517–605,
 1240–1331, and 1551–1777).
 -/
-
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
 
 noncomputable section
 
@@ -137,34 +130,6 @@ private theorem mb_rotatePhysical_leftInv {d₀ d D : ℕ} {E : Matrix (Fin d) (
   simp only [← Finset.sum_smul, hcol, ite_smul, one_smul, zero_smul,
     Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
 
-private theorem mb_isNormal_rotatePhysical_isometry {d₀ d D : ℕ} {A : MPSTensor d₀ D}
-    {E : Matrix (Fin d) (Fin d₀) ℂ} (hIso : Eᴴ * E = 1) (hA : Kraus.IsNormal A) :
-    Kraus.IsNormal (rotatePhysical E A) := by
-  obtain ⟨L, hL, hInj⟩ := hA; refine ⟨L, hL, ?_⟩
-  have hGen : ∀ (k : ℕ) (σ : Fin k → Fin d₀),
-      Kraus.evalWord A (List.ofFn σ) ∈ Kraus.wordSpan (rotatePhysical E A) k := fun k ↦ by
-    induction k with
-    | zero => intro _; exact Submodule.subset_span ⟨Fin.elim0, by simp⟩
-    | succ k ih =>
-      intro σ; rw [List.ofFn_succ, Kraus.evalWord_cons, mb_rotatePhysical_leftInv hIso A (σ 0),
-        Matrix.sum_mul]
-      refine Submodule.sum_mem _ fun i _ ↦ ?_
-      rw [Matrix.smul_mul]; refine Submodule.smul_mem _ _ ?_
-      have hMul : ∀ Z ∈ Kraus.wordSpan (rotatePhysical E A) k,
-          rotatePhysical E A i * Z ∈ Kraus.wordSpan (rotatePhysical E A) (k + 1) := by
-        intro Z hZ; induction hZ using Submodule.span_induction with
-        | mem _ hY =>
-          obtain ⟨τ, rfl⟩ := hY
-          exact Submodule.subset_span
-            ⟨Fin.cons i τ, by simp [List.ofFn_succ, Kraus.evalWord_cons]⟩
-        | zero => simp
-        | add _ _ _ _ h₁ h₂ => rw [Matrix.mul_add]; exact Submodule.add_mem _ h₁ h₂
-        | smul _ _ _ h₁ => rw [Matrix.mul_smul]; exact Submodule.smul_mem _ _ h₁
-      exact hMul _ (ih (fun j ↦ σ j.succ))
-  rw [Kraus.IsNBlkInjective] at hInj ⊢
-  exact eq_top_iff.mpr
-    (hInj.symm.le.trans (Submodule.span_le.mpr (by rintro _ ⟨σ, rfl⟩; exact hGen L σ)))
-
 private theorem mb_blocksNotGaugePhaseEquiv_isometry {s d₀ d : ℕ} {D : Fin s → ℕ}
     {A : ∀ x : Fin s, MPSTensor d₀ (D x)} {E : Matrix (Fin d) (Fin d₀) ℂ}
     (hIso : Eᴴ * E = 1) (hSep : BlocksNotGaugePhaseEquiv A) :
@@ -234,8 +199,8 @@ theorem actionLMatrixPermGaugeEquiv_embedded_endpoints_of_hasMultiBlockHaarCoint
   obtain ⟨VA₀', WA₀', hAct₀', hL₀'⟩ := emb₀.exists_exact_action_lMatrix_eq hAct₀
   obtain ⟨VA₁', WA₁', hAct₁', hL₁'⟩ := emb₁.exists_exact_action_lMatrix_eq hAct₁
   have hEq := Q.actionLMatrixPermGaugeEquiv_endpoints_of_hasMultiBlockHaarCointegral hχ hD₀ hD₁
-    VF WF hF (fun x ↦ mb_isNormal_rotatePhysical_isometry emb₀.isometry (hA₀Norm x))
-    (fun x ↦ mb_isNormal_rotatePhysical_isometry emb₁.isometry (hA₁Norm x))
+    VF WF hF (fun x ↦ isNormal_rotatePhysical_isometry emb₀.isometry (hA₀Norm x))
+    (fun x ↦ isNormal_rotatePhysical_isometry emb₁.isometry (hA₁Norm x))
     (mb_blocksNotGaugePhaseEquiv_isometry emb₀.isometry hA₀Sep)
     (mb_blocksNotGaugePhaseEquiv_isometry emb₁.isometry hA₁Sep)
     hEnd₀ hEnd₁ hAct₀' hAct₁' hFmove (hL₀'.symm ▸ hHaar₀)
@@ -243,22 +208,20 @@ theorem actionLMatrixPermGaugeEquiv_embedded_endpoints_of_hasMultiBlockHaarCoint
   rw [hL₀', hL₁'] at hL
   exact (multiBlockLSymbolPermGaugeEquiv_iff_actionLMatrixPermGaugeEquiv ..).mp hL
 
-/-- **Embedded multi-block varying-bond phase invariance for fusion rings from ONE unitarizable
-endpoint (fixed `F`).** -/
-theorem actionLMatrixPermGaugeEquiv_embedded_endpoints_of_isFusionRing_unitarizable
+/-- **Embedded multi-block varying-bond phase invariance for every fusion ring (fixed `F`).** -/
+theorem actionLMatrixPermGaugeEquiv_embedded_endpoints_of_isFusionRing
     {e : Fin r} {dual : Fin r → Fin r} (hN : MPOTensor.IsFusionRing Nf e dual)
     (hMe₀ : ∀ x y : Fin s, M₀ e x y = if x = y then 1 else 0)
-    {F : FusionFSymbols Nf} (hFmove : SatisfiesFusionSynthesisFMove WF F)
-    (hUnit₀ : IsUnitarizableMultiBlockLSymbol (actionLMatrix WF₀ VA₀ WA₀)) :
+    {F : FusionFSymbols Nf} (hFmove : SatisfiesFusionSynthesisFMove WF F) :
     ActionLMatrixPermGaugeEquiv WF₀ VA₀ WA₀ WF₁ VA₁ WA₁ := by
   obtain ⟨VA₀', WA₀', hAct₀', hL₀'⟩ := emb₀.exists_exact_action_lMatrix_eq hAct₀
   obtain ⟨VA₁', WA₁', hAct₁', hL₁'⟩ := emb₁.exists_exact_action_lMatrix_eq hAct₁
-  have hEq := Q.actionLMatrixPermGaugeEquiv_endpoints_of_isFusionRing_unitarizable hχ hD₀ hD₁
-    VF WF hF (fun x ↦ mb_isNormal_rotatePhysical_isometry emb₀.isometry (hA₀Norm x))
-    (fun x ↦ mb_isNormal_rotatePhysical_isometry emb₁.isometry (hA₁Norm x))
+  have hEq := Q.actionLMatrixPermGaugeEquiv_endpoints_of_isFusionRing hχ hD₀ hD₁
+    VF WF hF (fun x ↦ isNormal_rotatePhysical_isometry emb₀.isometry (hA₀Norm x))
+    (fun x ↦ isNormal_rotatePhysical_isometry emb₁.isometry (hA₁Norm x))
     (mb_blocksNotGaugePhaseEquiv_isometry emb₀.isometry hA₀Sep)
     (mb_blocksNotGaugePhaseEquiv_isometry emb₁.isometry hA₁Sep)
-    hEnd₀ hEnd₁ hAct₀' hAct₁' hN hMe₀ hFmove (hL₀'.symm ▸ hUnit₀)
+    hEnd₀ hEnd₁ hAct₀' hAct₁' hN hMe₀ hFmove
   have hL := (multiBlockLSymbolPermGaugeEquiv_iff_actionLMatrixPermGaugeEquiv ..).mpr hEq
   rw [hL₀', hL₁'] at hL
   exact (multiBlockLSymbolPermGaugeEquiv_iff_actionLMatrixPermGaugeEquiv ..).mp hL
@@ -275,8 +238,8 @@ theorem unitaryActionLMatrixPermGaugeEquiv_embedded_endpoints_of_isFusionRing_is
   obtain ⟨VA₀', WA₀', hAct₀', hL₀'⟩ := emb₀.exists_exact_action_lMatrix_eq hAct₀
   obtain ⟨VA₁', WA₁', hAct₁', hL₁'⟩ := emb₁.exists_exact_action_lMatrix_eq hAct₁
   have hEq := Q.unitaryActionLMatrixPermGaugeEquiv_endpoints_of_isFusionRing_isUnitary hχ hD₀ hD₁
-    VF WF hF (fun x ↦ mb_isNormal_rotatePhysical_isometry emb₀.isometry (hA₀Norm x))
-    (fun x ↦ mb_isNormal_rotatePhysical_isometry emb₁.isometry (hA₁Norm x))
+    VF WF hF (fun x ↦ isNormal_rotatePhysical_isometry emb₀.isometry (hA₀Norm x))
+    (fun x ↦ isNormal_rotatePhysical_isometry emb₁.isometry (hA₁Norm x))
     (mb_blocksNotGaugePhaseEquiv_isometry emb₀.isometry hA₀Sep)
     (mb_blocksNotGaugePhaseEquiv_isometry emb₁.isometry hA₁Sep)
     hEnd₀ hEnd₁ hAct₀' hAct₁' hN hMe₀ hFmove (hL₀'.symm ▸ hU₀) (hL₁'.symm ▸ hU₁)
@@ -325,23 +288,21 @@ theorem actionLMatrixPermGaugeEquiv_of_hasMultiBlockHaarCointegral
     (isMultiBlockGroundSpace_parent_rotatePhysical_isometry hs hD₁ hSpan₁ emb₁.isometry)
     hAct₀ hAct₁ hFmove hHaar₀
 
-/-- **Unconditional fixed-`F` multi-block phase necessity for fusion rings from ONE unitarizable
-endpoint.** -/
-theorem actionLMatrixPermGaugeEquiv_of_isFusionRing_unitarizable
+/-- **Unconditional fixed-`F` multi-block phase necessity for every fusion ring.** -/
+theorem actionLMatrixPermGaugeEquiv_of_isFusionRing
     {e : Fin r} {dual : Fin r → Fin r} (hN : MPOTensor.IsFusionRing Nf e dual)
     (hMe₀ : ∀ x y : Fin s, M₀ e x y = if x = y then 1 else 0)
-    (hUnit₀ : IsUnitarizableMultiBlockLSymbol (actionLMatrix WF₀ VA₀ WA₀))
     (hPhase : IsSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF F A₀ A₁ O₀ O₁ WF₀ WF₁) :
     ActionLMatrixPermGaugeEquiv WF₀ VA₀ WA₀ WF₁ VA₁ WA₁ := by
   rcases hPhase with ⟨d, χ, hχ, O, VF, WF, hF, hFmove, E₀, E₁, ⟨emb₀⟩, ⟨emb₁⟩, P, ⟨Q⟩⟩
-  exact Q.actionLMatrixPermGaugeEquiv_embedded_endpoints_of_isFusionRing_unitarizable hχ hD₀ hD₁
+  exact Q.actionLMatrixPermGaugeEquiv_embedded_endpoints_of_isFusionRing hχ hD₀ hD₁
     VF WF hF emb₀ emb₁ (fun x ↦ (hSpan₀.isInjective_one x).isNormal)
     (fun x ↦ (hSpan₁.isInjective_one x).isNormal)
     (blocksNotGaugePhaseEquiv_of_wordTupleSpanTop_one hD₀ hSpan₀)
     (blocksNotGaugePhaseEquiv_of_wordTupleSpanTop_one hD₁ hSpan₁)
     (isMultiBlockGroundSpace_parent_rotatePhysical_isometry hs hD₀ hSpan₀ emb₀.isometry)
     (isMultiBlockGroundSpace_parent_rotatePhysical_isometry hs hD₁ hSpan₁ emb₁.isometry)
-    hAct₀ hAct₁ hN hMe₀ hFmove hUnit₀
+    hAct₀ hAct₁ hN hMe₀ hFmove
 
 /-- **Unconditional fixed-`F` multi-block unitary gauge necessity for fusion rings** between
 unitary endpoint `actionLMatrix` families. -/
@@ -501,7 +462,7 @@ theorem isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_of_unitaryPermGauge
     IsSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF F A₀ A₁ O₀ O₁ WF₀ WF₁ := by
   obtain ⟨σ, rfl, hU⟩ := hEq
   have hme₁σ : ∀ x, M₁ e (σ x) (σ x) = 1 :=
-    fun x ↦ (multiBlock_unit_mult_eq_one_and_offdiag_zero hD₁ he₁ m_e₁ (hA₁ e) (σ x)).1
+    fun x ↦ (block_unit_mult_eq_one_and_offdiag_zero hD₁ he₁ m_e₁ (hA₁ e) (σ x)).1
   have hmEq : ∀ x, m_e₁ (σ x) = m_e₀ x := fun x ↦ Fin.ext (by
     have h0 := hme₁σ x
     have h1 : (m_e₁ (σ x)).val < M₁ e (σ x) (σ x) := (m_e₁ (σ x)).isLt
@@ -533,9 +494,9 @@ theorem isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_iff_unitaryActionLM
       UnitaryActionLMatrixPermGaugeEquiv WF₀ VA₀ WA₀ WF₁ VA₁ WA₁ := by
   have hMe₀ : ∀ x y : Fin s, M₀ e x y = if x = y then 1 else 0 := fun x y ↦ by
     by_cases hxy : x = y
-    · subst hxy; simp [(multiBlock_unit_mult_eq_one_and_offdiag_zero hD₀ he₀ m_e₀ (hA₀ e) x).1]
+    · subst hxy; simp [(block_unit_mult_eq_one_and_offdiag_zero hD₀ he₀ m_e₀ (hA₀ e) x).1]
     · simp [hxy,
-        (multiBlock_unit_mult_eq_one_and_offdiag_zero hD₀ he₀ m_e₀ (hA₀ e) x).2 y (Ne.symm hxy)]
+        (block_unit_mult_eq_one_and_offdiag_zero hD₀ he₀ m_e₀ (hA₀ e) x).2 y (Ne.symm hxy)]
   exact ⟨fun hPhase ↦ hPhase.unitaryActionLMatrixPermGaugeEquiv_of_isFusionRing_isUnitary hs
       hD₀ hD₁ hSpan₀ hSpan₁ hA₀ hA₁ hN hMe₀ hU₀ hU₁,
     fun hEq ↦ isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_of_unitaryPermGauge hs
@@ -562,9 +523,9 @@ theorem isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_iff_actionLMatrixPe
       hCap₀ hCap₁ hN hU₀ hU₁
   have hMe₀ : ∀ x y : Fin s, M₀ e x y = if x = y then 1 else 0 := fun x y ↦ by
     by_cases hxy : x = y
-    · subst hxy; simp [(multiBlock_unit_mult_eq_one_and_offdiag_zero hD₀ he₀ m_e₀ (hA₀ e) x).1]
+    · subst hxy; simp [(block_unit_mult_eq_one_and_offdiag_zero hD₀ he₀ m_e₀ (hA₀ e) x).1]
     · simp [hxy,
-        (multiBlock_unit_mult_eq_one_and_offdiag_zero hD₀ he₀ m_e₀ (hA₀ e) x).2 y (Ne.symm hxy)]
+        (block_unit_mult_eq_one_and_offdiag_zero hD₀ he₀ m_e₀ (hA₀ e) x).2 y (Ne.symm hxy)]
   have hPent₀ := multiBlockCoupledPentagon_of_exact_action VF₀ WF₀ hF₀ hA₀
     (fun x ↦ (hSpan₀.isInjective_one x).isNormal) hD₀ hFmove₀ one_pos hSpan₀
   have hH₀ := hasMultiBlockHaarCointegral_of_isUnitary hN hMe₀ hPent₀ hU₀

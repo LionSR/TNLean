@@ -27,7 +27,7 @@ affected old hole. This file proves:
   whole-group truncation can be chosen so that `N g / √k ≤ δ / 2`.
 
 The network of a branch, its truncation by Lemma 6.2 and the assembly of `M_a` are in
-`TNLean.PEPS.Approximation.PatchRewriteTruncation`.
+`TNLean.PEPS.Approximation.PatchRewrite.PatchRewriteTruncation`.
 
 ## Main definitions
 

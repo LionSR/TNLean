@@ -44,14 +44,14 @@ theorem regularProjectorTwistedRegionMatrix_one_column_ne_zero (R : Finset V) (u
     (fun α => regularProjectorTwistedRegionMatrix (G := G) R u α (fun _ => 1)) ≠ 0 := by
   classical
   let α : RegionHalfEdgeConfig (Γ := Γ) G R :=
-    fun w => regularTwistedLabels u w.1 (fun _ => 1)
+    fun w => regularTwistedLabels u w.val (fun _ => 1)
   let θ : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} → G := fun _ => 1
   let P (η : {f : Edge Γ // ManyBody.IsRegionIncidentEdge R f} → G)
       (q : {w : V // w ∈ R} → G) : Prop :=
     (fun f : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} =>
-        η ⟨f.1, ManyBody.isRegionBoundaryEdge_touches R f.2⟩) = θ ∧
-      ∀ w : {w : V // w ∈ R}, α w = q w • regularTwistedLabels u w.1
-        (fun f => η ⟨f.1, isRegionIncidentEdge_of_regionVertex R w f⟩)
+        η ⟨f.val, ManyBody.isRegionBoundaryEdge_touches R f.property⟩) = θ ∧
+      ∀ w : {w : V // w ∈ R}, α w = q w • regularTwistedLabels u w.val
+        (fun f => η ⟨f.val, isRegionIncidentEdge_of_regionVertex R w f⟩)
   have hpos : 0 < ∑ η, ∑ q, if P η q then (1 : ℂ) else 0 := by
     apply Finset.sum_pos'
     · intro η hη

@@ -19,7 +19,7 @@ a lower bound on `1 - ρ`).
 ## Building blocks (already formalized elsewhere)
 
 * `geometric_bound_of_spectralRadius_lt_one` in
-  `Analysis/SpectralRadiusPowerDecay.lean` — a uniform geometric operator-norm
+  `QICLean/Spectral/Radius/PowerDecay.lean` — a uniform geometric operator-norm
   bound when spectral radius < 1
 * `compl_eigenvalue_norm_lt_one_of_primitive` in `Peripheral/Spectrum.lean` —
   primitive channels have a complementary transfer-map gap
@@ -164,7 +164,7 @@ Traceless matrices lie in `ker(P) = range(E - P)`, where `E - P` has spectral
 radius < 1, so their iterates decay geometrically. The bound is the pointwise
 form `geometric_apply_bound_of_spectralRadius_lt_one` of
 `geometric_bound_of_spectralRadius_lt_one` in
-`Analysis/SpectralRadiusPowerDecay.lean`. -/
+`QICLean/Spectral/Radius/PowerDecay.lean`. -/
 theorem correlation_length_bound [NeZero D]
     (A : MPSTensor d D)
     (hNorm : ∑ i : Fin d, (A i)ᴴ * A i = 1)

@@ -34,8 +34,8 @@ coincide. -/
 theorem forall_ringWindow_ne_imp_finThreeArrowEquiv_three_zero
     (σ τ : Fin d × (Fin d × Fin d)) :
     (∀ v, (∀ u, ringWindow (by decide : 2 ≤ 3) (0 : Fin 3) u ≠ v) →
-        (_root_.finThreeArrowEquiv (Fin d)).symm σ v =
-          (_root_.finThreeArrowEquiv (Fin d)).symm τ v) ↔
+        (finThreeArrowEquiv (Fin d)).symm σ v =
+          (finThreeArrowEquiv (Fin d)).symm τ v) ↔
       τ.2.2 = σ.2.2 := by
   rw [MPSTensor.forall_ringWindow_ne_imp_iff_replaceWindow]
   constructor
@@ -53,8 +53,8 @@ coincide. -/
 theorem forall_ringWindow_ne_imp_finThreeArrowEquiv_three_one
     (σ τ : Fin d × (Fin d × Fin d)) :
     (∀ v, (∀ u, ringWindow (by decide : 2 ≤ 3) (1 : Fin 3) u ≠ v) →
-        (_root_.finThreeArrowEquiv (Fin d)).symm σ v =
-          (_root_.finThreeArrowEquiv (Fin d)).symm τ v) ↔
+        (finThreeArrowEquiv (Fin d)).symm σ v =
+          (finThreeArrowEquiv (Fin d)).symm τ v) ↔
       τ.1 = σ.1 := by
   rw [MPSTensor.forall_ringWindow_ne_imp_iff_replaceWindow]
   constructor

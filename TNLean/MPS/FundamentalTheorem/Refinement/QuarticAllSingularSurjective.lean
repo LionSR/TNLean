@@ -444,17 +444,17 @@ private theorem normalized_koszul_branch
        simp only [SetLike.val_smul, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul,
          Pi.smul_apply, RingHom.id_apply]; ring⟩
   let bwd : S1 →ₗ[ℂ] Vec4 :=
-    ⟨⟨fun B => ![B.val 0 3, B.val 1 3, B.val 2 3,
-        -(B.val 0 0 + A1 1 1 * B.val 1 3 - A2 0 0 * B.val 2 3)],
+    ⟨⟨fun B => ![B.val 0 3, B.val 1 3, B.val 2 3, -(B.val 0 0 + A1 1 1 * B.val 1 3 - A2 0 0 *
+      B.val 2 3)],
       fun _ _ => funext fun i => by
-        fin_cases i
-        all_goals simp only [AddMemClass.coe_add, Matrix.add_apply, Pi.add_apply, Fin.zero_eta,
+        fin_cases i <;>
+          simp only [AddMemClass.coe_add, Matrix.add_apply, Pi.add_apply, Fin.zero_eta,
             Fin.mk_one, Fin.reduceFinMk, Matrix.cons_val_zero, Matrix.cons_val_one,
             Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons]
         ring⟩,
      fun _ _ => funext fun i => by
-       fin_cases i
-       all_goals simp only [SetLike.val_smul, Matrix.smul_apply, Pi.smul_apply, smul_eq_mul,
+       fin_cases i <;>
+         simp only [SetLike.val_smul, Matrix.smul_apply, Pi.smul_apply, smul_eq_mul,
            RingHom.id_apply, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Matrix.cons_val_zero,
            Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons,
            Matrix.tail_cons]
@@ -482,8 +482,8 @@ private theorem normalized_koszul_branch
     have hCoeff :
         -(-(B.val 0 0 + A1 1 1 * B.val 1 3 - A2 0 0 * B.val 2 3) +
           A0 0 0 * B.val 0 3 + A1 1 1 * B.val 1 3) = K0 0 0 := by
-      have h : K0 0 0 =
-          B.val 0 0 - B.val 0 3 * A0 0 0 - B.val 1 3 * A1 0 0 - B.val 2 3 * A2 0 0 := rfl
+      have h : K0 0 0 = B.val 0 0 - B.val 0 3 * A0 0 0 - B.val 1 3 * A1 0 0 - B.val 2 3 * A2 0 0 :=
+          rfl
       rw [hA1u.2.2.2] at h; linear_combination -h
     change (-(-(B.val 0 0 + A1 1 1 * B.val 1 3 - A2 0 0 * B.val 2 3) +
       A0 0 0 * B.val 0 3 + A1 1 1 * B.val 1 3)) • Matrix.diagonal ![1, 1, 1, 0] +

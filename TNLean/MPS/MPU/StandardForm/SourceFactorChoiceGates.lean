@@ -198,10 +198,10 @@ theorem IsMPUCanonicalFormII.exists_source_gate_unitary_gauges_of_mpo_eq_sourceF
       Unitary.coe_star_mul_self, Matrix.one_kronecker_one, Matrix.mul_one]
   let z₁ : Matrix.unitaryGroup (Fin r[V]) ℂ :=
     ⟨Matrix.reindex er er (star (a₁ : Matrix (Fin r[U]) (Fin r[U]) ℂ)),
-      Matrix.reindex_mem_unitaryGroup er _ (Unitary.star_mem a₁.2)⟩
+      Matrix.reindex_mem_unitaryGroup er _ (Unitary.star_mem a₁.property)⟩
   let z₂ : Matrix.unitaryGroup (Fin ℓ[V]) ℂ :=
     ⟨Matrix.reindex el el (star (a₂ : Matrix (Fin ℓ[U]) (Fin ℓ[U]) ℂ)),
-      Matrix.reindex_mem_unitaryGroup el _ (Unitary.star_mem a₂.2)⟩
+      Matrix.reindex_mem_unitaryGroup el _ (Unitary.star_mem a₂.property)⟩
   have hstar : ∀ {k k' : ℕ} (e : Fin k ≃ Fin k') (A : Matrix (Fin k) (Fin k) ℂ),
       star (Matrix.reindex e e (star A)) = Matrix.reindex e e A := by
     intro k k' e A

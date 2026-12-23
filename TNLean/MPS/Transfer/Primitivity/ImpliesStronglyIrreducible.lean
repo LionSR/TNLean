@@ -27,7 +27,7 @@ absence of peripheral eigenvalues other than one. The finite-Kraus proofs are in
 These results are the direction (a) to (c) of Proposition 3 of Sanz,
 Pérez-García, Wolf, and Cirac, arXiv:0909.5347, stated from the equivalent
 clause (b). The proposition itself is `MPSTensor.primitivity_tfae` in
-`TNLean.Wielandt.Primitivity.Equivalence`.
+`TNLean.MPS.Transfer.Primitivity.Equivalence`.
 
 ## Main results
 

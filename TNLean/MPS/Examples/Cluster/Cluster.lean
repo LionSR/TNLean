@@ -54,7 +54,7 @@ is injective and which lies in a non-trivial symmetry-protected topological
   same state and carries the same SPT order.
   The review tensor itself, its controlled-`Z` construction, and the
   Hadamard gauge relating it to `clusterTensor` are in
-  `TNLean.MPS.Examples.ClusterReview`.
+  `TNLean.MPS.Examples.Cluster.ClusterReview`.
 * Raussendorf, Briegel (arXiv:quant-ph/0010033) — original cluster state
 * Pérez-García, Wolf, Sanz, Verstraete, Cirac, arXiv:0802.0447 (PRL 2008) —
   string order and local symmetry for finitely correlated states
@@ -387,20 +387,6 @@ lemma clusterGaugeZ_inv_val :
   rw [Matrix.GeneralLinearGroup.coe_inv, clusterGaugeZ_val]
   exact Matrix.inv_eq_right_inv clusterGaugeZ_sq
 
-/-- The virtual gauge `σx`. -/
-def clusterGaugeX : GL (Fin 2) ℂ :=
-  Matrix.GeneralLinearGroup.mkOfDetNeZero pauliX (by
-    simp only [Matrix.det_fin_two, pauliX, Matrix.of_apply]; norm_num)
-
-@[simp] lemma clusterGaugeX_val :
-    (clusterGaugeX : Matrix (Fin 2) (Fin 2) ℂ) = pauliX :=
-  Matrix.GeneralLinearGroup.val_mkOfDetNeZero _ _
-
-lemma clusterGaugeX_inv_val :
-    ((clusterGaugeX⁻¹ : GL (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ) = pauliX := by
-  rw [Matrix.GeneralLinearGroup.coe_inv, clusterGaugeX_val]
-  exact Matrix.inv_eq_right_inv pauliX_sq
-
 /-- The two virtual gauges `σz` and `σx` anticommute.  This is the projective
 phase that witnesses the non-trivial SPT order: the group elements commute on
 the physical level but their virtual representatives do not. -/
@@ -448,7 +434,7 @@ private lemma cluster_twist_X2 (i : Fin 4) :
       (clusterGaugeX : Matrix (Fin 2) (Fin 2) ℂ) * clusterBlocked i *
         ((clusterGaugeX⁻¹ : GL (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ) := by
   simp only [twistedTensor, clusterZ2Z2Action_01]
-  rw [clusterGaugeX_val, clusterGaugeX_inv_val, clusterPhysX2_eq_complexOfInt,
+  rw [swapGL_val, swapGL_inv_val, clusterPhysX2_eq_complexOfInt,
     pauliX_eq_complexOfInt]
   exact cluster_twist_of_int (by decide +kernel) i
 
@@ -458,8 +444,8 @@ private lemma cluster_twist_X1X2 (i : Fin 4) :
         clusterBlocked i *
         (((clusterGaugeZ * clusterGaugeX)⁻¹ : GL (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ) := by
   simp only [twistedTensor, clusterZ2Z2Action_11]
-  rw [_root_.mul_inv_rev, Units.val_mul, Units.val_mul, clusterGaugeZ_val, clusterGaugeX_val,
-    clusterGaugeZ_inv_val, clusterGaugeX_inv_val, clusterPhysX1_eq_complexOfInt,
+  rw [_root_.mul_inv_rev, Units.val_mul, Units.val_mul, clusterGaugeZ_val, swapGL_val,
+    clusterGaugeZ_inv_val, swapGL_inv_val, clusterPhysX1_eq_complexOfInt,
     clusterPhysX2_eq_complexOfInt, gaugeZ_eq_complexOfInt, pauliX_eq_complexOfInt,
     ← complexOfInt_mul, ← complexOfInt_mul, ← complexOfInt_mul]
   exact cluster_twist_of_int (by decide +kernel) i
@@ -659,7 +645,7 @@ The single-site cluster transfer map is not idempotent, but after blocking two
 sites the channel becomes a renormalization fixed point.  This is the
 transfer-matrix signature of zero correlation length, contrasting with the AKLT
 state whose subleading transfer-map eigenvalue `-1/3` gives a finite correlation
-length `ξ = 1/\log 3` (see `TNLean.MPS.Examples.AKLTCorrelation`). -/
+length `ξ = 1/\log 3` (see `TNLean.MPS.Examples.AKLT.AKLTCorrelation`). -/
 
 /-- Closed form of the blocked cluster transfer map: it sends every `X` to the
 scalar `(X₀₀ + X₁₁)/2` times the identity.  In particular its image is the
@@ -698,7 +684,7 @@ section ZeroCorrelationExamples
 ## Zero correlation length of the GHZ and cluster states
 
 This module records the zero-correlation-length property of the GHZ and cluster
-states, contrasting them with the AKLT state (`TNLean.MPS.Examples.AKLTCorrelation`),
+states, contrasting them with the AKLT state (`TNLean.MPS.Examples.AKLT.AKLTCorrelation`),
 whose transfer map has a subleading eigenvalue `-1/3` and hence a finite
 correlation length `ξ = 1/log 3`.
 

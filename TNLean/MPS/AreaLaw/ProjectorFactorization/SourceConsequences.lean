@@ -30,7 +30,7 @@ Source: Hastings, arXiv:0705.2024v4, lines 96–144, 234–267, 280–410,
 `relentConst`, and the squared matrix product state error has `exp(2/ξ')`.
 See `docs/paper-gaps/hastings07_relent_constants.tex`,
 `docs/paper-gaps/hastings07_mps_error_measure.tex`, and
-`docs/paper-gaps/hastings07_schmidt_tail_constant.tex`.
+<https://sirui-lu.com/QICLean/paper-gaps/hastings07_schmidt_tail_constant.pdf>.
 -/
 
 open ManyBody (interval ChainInteraction)

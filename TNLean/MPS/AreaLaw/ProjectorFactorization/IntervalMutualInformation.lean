@@ -24,7 +24,7 @@ bound on the chain, from the bipartite form of the Lindblad–Uhlmann bound.
 
 The bipartite form is QICLean's `binaryRelativeEntropy_le_mutualInformation`. The same
 bipartite reading, together with QICLean's kernel inclusion
-`mulVec_eq_zero_of_kronecker_marginals_mulVec_eq_zero` (the support of a bipartite state lies
+`Matrix.PosSemidef.productMarginals_kernel_le` (the support of a bipartite state lies
 in the tensor product of the supports of its marginals), shows that the product of the
 marginals gives positive probability to every effect on `A ∪ B` that the ground state does.
 
@@ -220,7 +220,7 @@ theorem re_trace_cutProductState_mul_pos {c l : ℕ} {Ω : EuclideanSpace ℂ (F
     have hσM := hσ.mul_eq_zero_of_trace_mul_eq_zero hM0 h0
     have hρM : ρ * M = 0 := by
       ext i j
-      have hv := mulVec_eq_zero_of_kronecker_marginals_mulVec_eq_zero hρ
+      have hv := hρ.productMarginals_kernel_le
         (M *ᵥ Pi.single j 1) (by rw [mulVec_mulVec, hσM, zero_mulVec])
       rw [mulVec_mulVec, mulVec_single_one] at hv
       exact congrFun hv i

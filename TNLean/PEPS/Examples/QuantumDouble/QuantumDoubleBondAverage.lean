@@ -145,8 +145,7 @@ theorem quantumDoubleKBondAverage_mulVec_eq_self_iff
     (v : ((G × G × G × G) × (G × G × G × G)) → ℂ) :
     quantumDoubleKBondAverage *ᵥ v = v ↔
       ∀ u x, v (quantumDoubleKBondAction u x) = v x := by
-  let _ : Invertible (Fintype.card G : ℂ) :=
-    invertibleOfNonzero (Nat.cast_ne_zero.mpr Fintype.card_ne_zero)
+  let := Representation.invertibleFintypeCardComplex (G := G)
   let ρ := (Matrix.permMatrixHom (R := ℂ)).comp (quantumDoubleKBondPermutation (G := G))
   let σ : Representation ℂ G (((G × G × G × G) × (G × G × G × G)) → ℂ) :=
     Matrix.toLinAlgEquiv'.toMonoidHom.comp ρ

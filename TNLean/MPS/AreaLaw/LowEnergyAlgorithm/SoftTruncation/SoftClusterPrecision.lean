@@ -538,7 +538,7 @@ needed for this representation is that of the middle soft term. In applications
 the shifts and this condition are those already constructed by
 `exists_five_region_soft_representation`; they are not chosen a second time. -/
 theorem exists_five_region_soft_middle_mpo_approximation {N q k1 k2 k3 k4 m : ℕ}
-    (hq : 0 < q) (_h12 : k1 ≤ k2) (h23 : k2 ≤ k3)
+    (hq : 0 < q) (h23 : k2 ≤ k3)
     (h34 : k3 ≤ k4) (h4L : k4 ≤ N + 1) (hm : 0 < m)
     (Φ : ManyBody.BondInteraction (N + 1) q)
     (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1)

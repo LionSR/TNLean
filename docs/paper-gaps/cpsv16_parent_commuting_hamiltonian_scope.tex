@@ -95,30 +95,12 @@ orthogonal projectors,\footnote{Range of a product of commuting idempotents:
     \label{eq:cpsv16_parent_commuting_hamiltonian_scope_range_product_equivalence}
 \end{align}
 
-\section{Former boundary}
+\section{Three-site support layer}
 
-An earlier algebraic predicate on an abstract complex vector space recorded
-only the idempotent-product consequence
-(\ref{eq:cpsv16_parent_commuting_hamiltonian_scope_projector_product}) of the
-source condition, without tensor-product locality, self-adjointness, or
-orthogonality, and every idempotent $P_K$ satisfied it with
-$P_{AX}=P_{XB}=P_K$. It carried no content beyond idempotence and has been
-removed; Definition~D.2 is formalized only by the tripartite condition above.
-
-A separate three-site support layer formalizes the $AX$ and $XB$ faces and
+A three-site support layer formalizes the $AX$ and $XB$ faces and
 their overlapping commutation.\footnote{Formal declarations:
 \leanid{MPSTensor.leftPairLift}, \leanid{MPSTensor.rightPairLift}, and
-\leanid{MPSTensor.HasOverlappingTwoSiteCommutation}.} The source
-kernel-intersection condition is represented by
-(\ref{eq:cpsv16_parent_commuting_hamiltonian_scope_lifted_kernel_intersection})
-in the three-site parent Hamiltonian structure,\footnote{Formal structure:
-\leanid{MPSTensor.HasAppendixD2ParentCommutingHamiltonian}.} whose forgetful
-projection yields the algebraic overlapping-commutation predicate:
-\begin{align}
-    K_{AXB}
-        &=\ker((Q_{AX})_{AX})\cap\ker((Q_{XB})_{XB}).
-    \label{eq:cpsv16_parent_commuting_hamiltonian_scope_lifted_kernel_intersection}
-\end{align}
+\leanid{MPSTensor.HasOverlappingTwoSiteCommutation}.}
 
 The scalar pair-index relation defines the physical map\footnote{Formal
 declarations: \leanid{MPSTensor.AppendixBStructuralData.physicalIsometry} and
@@ -161,57 +143,26 @@ complement equal to $q_2(A_{\mathrm{core}})$.\footnote{Formal identity:
 
 Complementary projectors commute under the same conditions.\footnote{Formal
 theorem: \leanid{MPSTensor.HasOverlappingTwoSiteCommutation.complement}.}
-Three-site transport holds directly for $Q_{AX}$ and $Q_{XB}$ and their
-complements.\footnote{Formal declarations:
-\leanid{MPSTensor.term_two_three_zero_one_commute_of_appendixD2} and
-\leanid{MPSTensor.term_two_three_zero_one_commute_of_appendixD2_complement}.}
 
-For the \cpsvref{AppendixPure} structural datum, the coefficient-space
-representatives are denoted by $\widehat Q_{AX}$ and $\widehat
-Q_{XB}$, which coincide as coefficient-space maps,\footnote{Formal declaration:
-\leanid{MPSTensor.AppendixBStructuralData.appendixBQAXOnCoeffSpace}.} each
-identified with $q_2(A)$ before placement on the $AX$ and $XB$ faces. Under
-canonical reindexing, their factor actions are
-\begin{align}
-    [\widehat Q_{AX}]_{AX}
-        &=[\widehat Q_{AX}]\otimes I_d,
-    \label{eq:cpsv16_parent_commuting_hamiltonian_scope_qax_factor_action}\\
-    [\widehat Q_{XB}]_{XB}
-        &=I_d\otimes[\widehat Q_{XB}].
-    \label{eq:cpsv16_parent_commuting_hamiltonian_scope_qxb_factor_action}
-\end{align}
-The generic factor actions are verified, and the \cpsvref{AppendixPure}
-equations are their instances at $\widehat Q_{AX}$ and
-$\widehat Q_{XB}$.\footnote{Formal declarations:
+Under canonical reindexing, the $AX$ and $XB$ placements of a two-site operator
+$Q$ act as\footnote{Formal declarations:
 \leanid{MPSTensor.leftPairLift_toMatrix_reindex} and
 \leanid{MPSTensor.rightPairLift_toMatrix_reindex}.}
-
-This construction realizes only the homogeneous setting
 \begin{align}
-    \mathcal H_A
-        &=\mathbb C^d,
-    \label{eq:cpsv16_parent_commuting_hamiltonian_scope_homogeneous_a}\\
-    \mathcal H_X
-        &=\mathbb C^d,
-    \label{eq:cpsv16_parent_commuting_hamiltonian_scope_homogeneous_x}\\
-    \mathcal H_B
-        &=\mathbb C^d,
-    \label{eq:cpsv16_parent_commuting_hamiltonian_scope_homogeneous_b}
+    [Q]_{AX}
+        &=[Q]\otimes I_d,
+    \label{eq:cpsv16_parent_commuting_hamiltonian_scope_qax_factor_action}\\
+    [Q]_{XB}
+        &=I_d\otimes[Q].
+    \label{eq:cpsv16_parent_commuting_hamiltonian_scope_qxb_factor_action}
 \end{align}
-introduced at source lines~2185--2186, rather than the arbitrary tensor
-factorization used in Definition~D.2 at source lines~2205--2218 of
-Ref.~\cite{Cirac2016MPDO_arXiv}.
+This is the homogeneous setting
+$\mathcal H_A=\mathcal H_X=\mathcal H_B=\mathbb C^d$ introduced at source
+lines~2185--2186, rather than the arbitrary tensor factorization used in
+Definition~D.2 at source lines~2205--2218 of Ref.~\cite{Cirac2016MPDO_arXiv}.
 
-Because $q_2(A)$ is the canonical orthogonal projector onto $G_2(A)^\perp$,
-the coefficient-space maps are orthogonal projectors. They do not by themselves
-construct the source projectors on $\mathcal H_A\otimes\mathcal H_X$ and
-$\mathcal H_X\otimes\mathcal H_B$ in
-\path{TNLean/MPS/ParentHamiltonian/Commuting/AppendixBStructuralData.lean}; the transported
-identification is an explicit hypothesis in the conditional identification
-theorem.\footnote{Formal theorem:
-\leanid{MPSTensor.AppendixBStructuralData.hasOverlappingTwoSiteCommutation_of_appendixD2_identified_projectors}.}
-
-Without this identification, commutation still follows from the adjacent
+For the \cpsvref{AppendixPure} structural datum the placements of the canonical
+orthogonal projector $q_2(A)$ onto $G_2(A)^\perp$ commute, by the adjacent
 virtual-bond projectors and their isometric transport.\footnote{Formal theorems:
 \leanid{MPSTensor.AppendixBStructuralData.twoSiteBasicSupportProjection_commute_lifts}
 and \leanid{MPSTensor.AppendixBStructuralData.hasOverlappingTwoSiteCommutation}.}
@@ -226,22 +177,14 @@ theorem: \leanid{MPSTensor.groundSpace_three_eq_adjacent_twoSite_parent_kernels}
         &=\ker(q_2(A)_{AX})\cap\ker(q_2(A)_{XB}).
     \label{eq:cpsv16_parent_commuting_hamiltonian_scope_three_site_intersection}
 \end{align}
-The \cpsvref{AppendixPure} representatives therefore satisfy the
-coefficient-space analogues of idempotence, commutation, and kernel
-intersection over any finite physical alphabet $\alpha$ without an external
-injectivity hypothesis, with
-\begin{align}
-    \widehat K_{AXB}
-        &=G_3(A),
-    \label{eq:cpsv16_parent_commuting_hamiltonian_scope_coefficient_ground_space}
-\end{align}
-as established in the local structural development.\footnote{Formal theorems:
-\leanid{MPSTensor.AppendixBStructuralData.isInjective},
-\leanid{MPSTensor.AppendixBStructuralData.hasOverlappingTwoSiteCommutation_parentInteraction},
-and \leanid{MPSTensor.AppendixBStructuralData.hasAppendixD2ParentCommutingHamiltonian}.}
+The \cpsvref{AppendixPure} datum therefore gives idempotence, commutation and the
+kernel intersection over any finite physical alphabet $\alpha$ without an
+external injectivity hypothesis.\footnote{Formal theorems:
+\leanid{MPSTensor.AppendixBStructuralData.isInjective} and
+\leanid{MPSTensor.AppendixBStructuralData.hasOverlappingTwoSiteCommutation_parentInteraction}.}
 For a normal left-canonical RFP tensor, the structural decomposition is
 supplied directly.\footnote{Formal declarations:
-\leanid{MPSTensor.rfp_nt_structural_of_leftCanonical} and
+\leanid{MPSTensor.rfp_nt_structural} and
 \leanid{MPSTensor.AppendixBStructuralData.ofRFP}.}
 
 \section{Resolution}
@@ -260,9 +203,8 @@ reverse direction derives and uses the product identity. The local correction
 to the marginal-support expansion at source lines~2236--2252 is documented in
 \path{docs/paper-gaps/cpsv16_decorrelation_slice_expansion_fix.tex}.
 
-The former gap between the \cpsvref{AppendixPure} coefficient-space
-construction and this explicit self-adjoint tripartite framework is now
-closed.\footnote{The resolution declarations live in
+The \cpsvref{AppendixPure} datum satisfies this self-adjoint tripartite
+condition, as follows.\footnote{The resolution declarations live in
 \path{TNLean/MPS/RFP/AppendixBChainCommutation.lean} and
 \path{TNLean/MPS/RFP/AppendixBTripartiteDecorrelation.lean}.}
 \begin{enumerate}
@@ -316,19 +258,12 @@ closed.\footnote{The resolution declarations live in
     left-canonical RFP tensor, and---via the trace-preserving Perron
     gauge---every normal RFP tensor without gauge restriction satisfies the
     explicit self-adjoint tripartite commuting parent Hamiltonian condition for
-    $P_{G_3(A)}$. Identifying its local terms with
-    $\widehat Q_{AX}=\widehat Q_{XB}=q_2(A)$ establishes the unconditional
-    Appendix~D.2 commuting parent Hamiltonian directly from the structural
-    datum, bypassing the conditional projector-identification
-    theorem.\footnote{Formal theorems:
+    $P_{G_3(A)}$.\footnote{Formal theorems:
     \leanid{MPSTensor.AppendixBStructuralData.isInjective},
     \leanid{MPSTensor.AppendixBStructuralData.hasOverlappingTwoSiteCommutation_parentInteraction},
     \leanid{MPSTensor.AppendixBStructuralData.hasCommutingParentHamiltonian},
-    \leanid{MPSTensor.AppendixBStructuralData.hasAppendixD2ParentCommutingHamiltonian},
     \leanid{MPSTensor.hasCommutingParentHamiltonian_threeSiteGroundSpaceProjection_of_rfp_leftCanonical},
-    and \leanid{MPSTensor.hasCommutingParentHamiltonian_threeSiteGroundSpaceProjection_of_rfp}
-    (the direct proof bypasses the earlier conditional
-    \leanid{MPSTensor.AppendixBStructuralData.hasOverlappingTwoSiteCommutation_of_appendixD2_identified_projectors}).}
+    and \leanid{MPSTensor.hasCommutingParentHamiltonian_threeSiteGroundSpaceProjection_of_rfp}.}
 
     \item \textbf{Direct tripartite decorrelation (Proposition~D.3):} Applying
     the general tripartite equivalence directly to this witness proves that the

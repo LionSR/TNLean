@@ -233,13 +233,8 @@ operators $(\mathrm{id},\mathrm{id},w,\tilde\lambda)$ of arXiv:2502.20257,
 lines 4503--5183, agree on every defect domain with the prescribed defect map
 of that label pair.
 
-This is unconditional: it replaces the reservation recorded in the docstrings
-of `MPOTensor.CZX.circuitTuple` and
-`MPOTensor.CZX.finrank_commonFixedSubmodule_placedGaussProjector_circuitTuple`,
-where the identification of the displayed tuple with a member of a full
-physical completion class was withheld pending the four defect domains and
-maps. Those are supplied by `MPOTensor.CZX.defectMaps`, derived from the
-displayed tensors in `docs/paper-gaps/fbc25_czx_defect_domains.tex`. -/
+The four defect domains and maps, `MPOTensor.CZX.defectMaps`, are derived from
+the displayed tensors in `docs/paper-gaps/fbc25_czx_defect_domains.tex`. -/
 theorem isCompletion_circuitTuple : defectMaps.IsCompletion circuitTuple := by
   intro a b ξ hξ
   rw [defectMaps_domain, defectDomain, Submodule.mem_span_pair] at hξ

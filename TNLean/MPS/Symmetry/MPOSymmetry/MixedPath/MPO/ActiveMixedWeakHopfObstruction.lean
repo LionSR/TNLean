@@ -34,10 +34,6 @@ Documented in `docs/paper-gaps/glm23_mixed_weak_hopf_realization.tex`.
 * Garre-Rubio–Lootens–Molnár, arXiv:2203.12563v3, Section 5, lines 1600–1631, and Appendix B.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open scoped Matrix BigOperators

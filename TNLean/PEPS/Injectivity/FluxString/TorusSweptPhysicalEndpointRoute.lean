@@ -78,7 +78,7 @@ theorem torusSweptPhysicalBRoute_end (v : X) :
 by the four-endpoint witness. Their envelope has seven columns and six rows. -/
 def sweptPhysicalRouteFootprintCoordinates : Finset (Fin 7 × Fin 6) :=
   (Finset.univ.image (fun p : SweptPatchCoordinate =>
-    (p.1.1.castSucc, p.1.2.castSucc))) ∪
+    (p.val.1.castSucc, p.val.2.castSucc))) ∪
   (Finset.univ.image (fun p : Fin 13 × (Fin 2 × Fin 2) =>
     let q := sweptPhysicalBRouteCoordinate p.1
     ((⟨q.1.val + p.2.1.val, by omega⟩ : Fin 7),

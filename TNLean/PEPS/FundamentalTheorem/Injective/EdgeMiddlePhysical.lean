@@ -76,15 +76,6 @@ noncomputable def edgeOpenMiddleWeightOn (A : Tensor G d) (e : Edge G)
       A.component v.val (fun ie => edgeComplementValue (G := G) A e ζ.val v.property ie)
         (τ v)
 
-/-- The ordinary blocked middle tensor, written with its own middle physical
-index. -/
-noncomputable def edgeMiddleWeightOn (A : Tensor G d) (e : Edge G)
-    (τ : EdgeMiddlePhysicalConfig (G := G) (d := d) e)
-    (β : EdgeBoundaryConfig (G := G) A e) : ℂ :=
-  ∑ η : EdgeMiddleConfig (G := G) A e β,
-    ∏ v : {v : V // v ∈ edgeMiddleVertices e},
-      A.component v.val (fun ie => η.val ie.val) (τ v)
-
 /-- The full-configuration form of the open middle tensor is the
 middle-indexed tensor evaluated on the restricted physical configuration. -/
 theorem edgeOpenMiddleWeight_eq_on (A : Tensor G d) (e : Edge G) (σ : V → Fin d)
@@ -95,65 +86,6 @@ theorem edgeOpenMiddleWeight_eq_on (A : Tensor G d) (e : Edge G) (σ : V → Fin
         (edgeMiddlePhysicalConfigOf (G := G) (d := d) e σ)
         leftResidual rightResidual :=
   rfl
-
-/-- The full-configuration form of the ordinary middle tensor is the
-middle-indexed tensor evaluated on the restricted physical configuration. -/
-theorem edgeMiddleWeight_eq_on (A : Tensor G d) (e : Edge G) (σ : V → Fin d)
-    (β : EdgeBoundaryConfig (G := G) A e) :
-    edgeMiddleWeight (G := G) A e σ β =
-      edgeMiddleWeightOn (G := G) A e
-        (edgeMiddlePhysicalConfigOf (G := G) (d := d) e σ) β := by
-  classical
-  rw [edgeMiddleWeight, edgeMiddleWeightOn]
-  refine Finset.sum_congr rfl ?_
-  intro η _
-  rw [Finset.prod_subtype (F := inferInstance) (s := edgeMiddleVertices e)
-    (p := fun v => v ∈ edgeMiddleVertices e) (h := by intro v; rfl)]
-  rfl
-
-/-- The ordinary blocked middle tensor is the open middle tensor after restoring
-the fixed distinguished-edge index and reindexing the finite sum.
-
-This is the coefficient-level reindexing behind the identity specialization of
-an edge insertion, with the physical index already restricted to the middle
-block. -/
-theorem edgeMiddleWeightOn_eq_edgeOpenMiddleWeightOn (A : Tensor G d) (e : Edge G)
-    (τ : EdgeMiddlePhysicalConfig (G := G) (d := d) e)
-    (β : EdgeBoundaryConfig (G := G) A e) :
-    edgeMiddleWeightOn (G := G) A e τ β =
-      edgeOpenMiddleWeightOn (G := G) A e τ β.leftResidual β.rightResidual := by
-  classical
-  rw [edgeMiddleWeightOn, edgeOpenMiddleWeightOn]
-  let φ := edgeMiddleConfigEquivOpenMiddleConfig (G := G) A e β
-  calc
-    (∑ η : EdgeMiddleConfig (G := G) A e β,
-        ∏ v : {v : V // v ∈ edgeMiddleVertices e},
-          A.component v.val (fun ie => η.val ie.val) (τ v))
-        = ∑ ζ : EdgeOpenMiddleConfig (G := G) A e β.leftResidual β.rightResidual,
-            ∏ v : {v : V // v ∈ edgeMiddleVertices e},
-              A.component v.val (fun ie => (φ.symm ζ).val ie.val) (τ v) := by
-          refine Fintype.sum_equiv φ
-            (fun η : EdgeMiddleConfig (G := G) A e β =>
-              ∏ v : {v : V // v ∈ edgeMiddleVertices e},
-                A.component v.val (fun ie => η.val ie.val) (τ v))
-            (fun ζ : EdgeOpenMiddleConfig (G := G) A e β.leftResidual β.rightResidual =>
-              ∏ v : {v : V // v ∈ edgeMiddleVertices e},
-                A.component v.val (fun ie => (φ.symm ζ).val ie.val) (τ v)) ?_
-          intro η
-          simp [φ]
-    _ = ∑ ζ : EdgeOpenMiddleConfig (G := G) A e β.leftResidual β.rightResidual,
-          ∏ v : {v : V // v ∈ edgeMiddleVertices e},
-            A.component v.val (fun ie => edgeComplementValue (G := G) A e ζ.val v.property ie)
-              (τ v) := by
-        refine Finset.sum_congr rfl ?_
-        intro ζ _
-        refine Fintype.prod_congr _ _ ?_
-        intro v
-        apply congrArg (fun cfg => A.component v.val cfg (τ v))
-        funext ie
-        have hne := edge_ne_of_middle_incident (G := G) e v.property ie
-        simpa [φ, edgeComplementValue, edgeMiddleConfigEquivOpenMiddleConfig] using
-          edgeOpenMiddleConfigToMiddleConfig_apply_ne (G := G) A e β ζ ⟨ie.val, hne⟩
 
 /-- The middle tensor in the edge-blocked three-site chain, indexed by the two
 residual boundary configurations adjacent to the endpoints.
@@ -197,18 +129,6 @@ structure EdgeBlockedThreeSiteInjective (A : Tensor G d) (e : Edge G) : Prop whe
   middle_injective : EdgeMiddleTensorInjective (G := G) A e
   right_injective : Function.Injective (localTensorMap A e.val.2)
 
-/-- Vertex injectivity supplies the two endpoint injectivity assertions in the
-edge-blocked three-site chain.
-
-The middle assertion, linear independence of the middle tensor family over the
-residual boundary configurations, is
-`edgeMiddleTensorInjective_of_isVertexInjective` below. -/
-theorem IsVertexInjective.edgeBlockedEndpointTensorMaps_injective {A : Tensor G d}
-    (hA : IsVertexInjective A) (e : Edge G) :
-    Function.Injective (localTensorMap A e.val.1) ∧
-      Function.Injective (localTensorMap A e.val.2) :=
-  ⟨hA.localTensorMap_injective e.val.1, hA.localTensorMap_injective e.val.2⟩
-
 /-- Once the middle block is injective, vertex injectivity gives the full
 edge-blocked three-site injectivity statement.
 
@@ -221,54 +141,6 @@ theorem IsVertexInjective.edgeBlockedThreeSiteInjective_of_middle {A : Tensor G 
     EdgeBlockedThreeSiteInjective (G := G) A e :=
   ⟨hA.localTensorMap_injective e.val.1, hMiddle, hA.localTensorMap_injective e.val.2⟩
 
-/-- If every edge-middle tensor is injective, then vertex injectivity gives an
-injective edge-blocked three-site chain at every edge.
-
-This is the middle-tensor version of the assertion following `eq:block_to_mps`.
-Under positive bond dimensions the middle-tensor hypotheses are supplied by
-`edgeMiddleTensorInjective_of_isVertexInjective` below.
-
-Source: arXiv:1804.04964, Section 3, `eq:block_to_mps`,
-`Papers/1804.04964/paper_normal.tex`, lines 981--1009. -/
-theorem IsVertexInjective.edgeBlockedThreeSiteInjective_all_of_middle {A : Tensor G d}
-    (hA : IsVertexInjective A)
-    (hMiddle : ∀ e : Edge G, EdgeMiddleTensorInjective (G := G) A e) :
-    ∀ e : Edge G, EdgeBlockedThreeSiteInjective (G := G) A e :=
-  fun e => hA.edgeBlockedThreeSiteInjective_of_middle e (hMiddle e)
-
-/-! ### Empty complement obstruction
-
-The two lemmas below prove the part of the zero-dimensional-bond obstruction
-that is checked in this file: if `EdgeComplementConfig A e` is empty, then the
-middle tensor family is identically zero, and if the boundary-label type is
-also nonempty then the middle tensor family is not linearly independent. The
-paper-gap note explains how such an empty complement can arise from a
-zero-dimensional bond while vertex injectivity may hold vacuously at vertices
-incident to that bond. The positive-bond hypothesis in the theorem below
-excludes this obstruction. -/
-
-/-- If the complement configuration space is empty, each vector in the
-edge-middle tensor family is the zero function. -/
-theorem edgeMiddleTensorFamily_eq_zero_of_isEmpty (A : Tensor G d) (e : Edge G)
-    [IsEmpty (EdgeComplementConfig (G := G) A e)]
-    (ρ : EdgeMiddleBoundaryLabel (G := G) A e) :
-    edgeMiddleTensorFamily (G := G) A e ρ = 0 := by
-  funext τ
-  rw [edgeMiddleTensorFamily, edgeOpenMiddleWeightOn]
-  apply Finset.sum_eq_zero
-  intro ζ _
-  exact (IsEmpty.false ζ.val).elim
-
-/-- If the complement configuration space is empty and the boundary-label type
-is nonempty, then the edge-middle tensor family is not linearly independent. -/
-theorem not_edgeMiddleTensorInjective_of_isEmpty (A : Tensor G d) (e : Edge G)
-    [IsEmpty (EdgeComplementConfig (G := G) A e)]
-    [Nonempty (EdgeMiddleBoundaryLabel (G := G) A e)] :
-    ¬ EdgeMiddleTensorInjective (G := G) A e := by
-  intro h
-  exact h.ne_zero (Classical.arbitrary (EdgeMiddleBoundaryLabel (G := G) A e))
-    (edgeMiddleTensorFamily_eq_zero_of_isEmpty (G := G) A e _)
-
 /-! ### The middle block as a blocked region
 
 The region $V\setminus\{u,v\}$ has as boundary edges exactly the edges other
@@ -280,8 +152,8 @@ section EdgeMiddleRegion
 omit [Fintype V] [DecidableRel G.Adj] in
 /-- An edge incident to both endpoints of `e` is `e` itself. -/
 theorem eq_of_incident_both (e f : Edge G)
-    (h1 : f.val.1 = e.val.1 ∨ f.val.2 = e.val.1) (h2 : f.val.1 = e.val.2 ∨ f.val.2 = e.val.2) :
-    f = e := by
+    (h1 : f.val.1 = e.val.1 ∨ f.val.2 = e.val.1) (h2 : f.val.1 = e.val.2 ∨ f.val.2 = e.val.2) : f =
+      e := by
   have hflt := f.property.1
   have helt := e.property.1
   apply Subtype.ext
@@ -313,7 +185,7 @@ omit [DecidableRel G.Adj] in
 $V\setminus\{u,v\}$. -/
 theorem isRegionBoundaryEdge_edgeMiddleVertices_of_incident (e : Edge G) {f : Edge G}
     (hne : f ≠ e) (h : (f.val.1 = e.val.1 ∨ f.val.2 = e.val.1) ∨
-        (f.val.1 = e.val.2 ∨ f.val.2 = e.val.2)) :
+      (f.val.1 = e.val.2 ∨ f.val.2 = e.val.2)) :
     ManyBody.IsRegionBoundaryEdge (G := G) (edgeMiddleVertices e) f := by
   have hf : f.val.1 ≠ f.val.2 := ne_of_lt f.property.1
   have he : e.val.1 ≠ e.val.2 := ne_of_lt e.property.1
@@ -338,7 +210,7 @@ noncomputable def edgeMiddleRegionBoundaryConfig (ρ : EdgeMiddleBoundaryLabel (
       ne_of_isRegionBoundaryEdge_edgeMiddleVertices e f.property (congrArg Subtype.val hh)⟩
   else
     ρ.2 ⟨⟨f.val, incident_right_of_isRegionBoundaryEdge_edgeMiddleVertices e f.property hL⟩,
-        fun hh =>
+      fun hh =>
       ne_of_isRegionBoundaryEdge_edgeMiddleVertices e f.property (congrArg Subtype.val hh)⟩
 
 /-- A complement configuration restricts to the region boundary configuration
@@ -382,7 +254,7 @@ theorem edgeMiddleRegionBoundaryConfig_injective :
       (otherLeft_edge_ne (G := G) e ie) (Or.inl ie.val.property)
     have := congrFun h ⟨ie.val.val, hb⟩
     rw [edgeMiddleRegionBoundaryConfig, edgeMiddleRegionBoundaryConfig,
-        dite_eq_left ie.val.property,
+      dite_eq_left ie.val.property,
       dite_eq_left ie.val.property] at this
     exact this
   · funext ie

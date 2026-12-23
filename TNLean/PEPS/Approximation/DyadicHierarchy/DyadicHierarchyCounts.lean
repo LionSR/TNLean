@@ -35,7 +35,7 @@ This file proves the geometric counts behind Proposition 7.1 (`prop:protocol`), 
   of their parents are at the same or adjacent scales and at address distance `O(n)`;
 * one coordinate of the count of blocks meeting an interval, an ingredient of the bounded
   lifetime participation. The guide part of the active-label invariant is in
-  `TNLean.PEPS.Approximation.DyadicLevelSchedule`; its part on tags is not treated here.
+  `TNLean.PEPS.Approximation.Guides.DyadicLevelSchedule`; its part on tags is not treated here.
 
 ## References
 

@@ -27,7 +27,8 @@ translated two-site parent terms commute on every ring of at least three sites.
 
 These are the steps of the proofs of Lemma 6.11 and Theorem 6.12 of Schuch, Cirac, and
 Pérez-García (arXiv:1001.3807, `Papers/1001.3807/paper_v3.tex` lines 2098–2153) that do not use
-\(G\)-isometry; the \(G\)-isometric input is supplied in `TNLean.PEPS.GIsometricParentHamiltonian`.
+\(G\)-isometry; the \(G\)-isometric input is supplied in
+`TNLean.PEPS.ParentHamiltonian.GInjective.GIsometricParentHamiltonian`.
 
 ## Main definitions
 
@@ -164,7 +165,7 @@ theorem parentInteraction_eq_one_sub_smul_groundSpaceFrame {A : MPTensor α (Fin
     e.symm.toLinearMap ∘ₗ P ∘ₗ e.toLinearMap
   have hPES : PES = Matrix.toEuclideanLin (LinearMap.toMatrix' P) := by
     refine LinearMap.ext fun v => ?_
-    simp [PES, e, Matrix.toLpLin_apply, ← Matrix.toLin'_apply, Matrix.toLin'_toMatrix']
+    simp [PES, e, Matrix.toLpLin_apply, ← Matrix.mulVecLin_apply]
   have hsym : PES.IsSymmetric := by
     rw [hPES, Matrix.isSymmetric_toEuclideanLin_iff, hP, map_smul]
     refine (groundSpaceFrame_isHermitian A n).smul ?_
@@ -173,7 +174,7 @@ theorem parentInteraction_eq_one_sub_smul_groundSpaceFrame {A : MPTensor α (Fin
     have hP2 := isIdempotentElem_smul_groundSpaceFrame hc' h
     refine LinearMap.ext fun v => ?_
     have := LinearMap.congr_fun hP2 (e v)
-    simp only [Module.End.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     have := congrArg e.symm this
     simpa [PES, hP] using this
   have hrange : LinearMap.range PES = ((groundSpace A n).map (WithLp.linearEquiv 2 ℂ
@@ -190,8 +191,8 @@ theorem parentInteraction_eq_one_sub_smul_groundSpaceFrame {A : MPTensor α (Fin
       _).symm.toLinearMap).starProjection (e.symm ψ)) := by
     have := congrArg e hψ
     simpa [PES] using this
-  rw [LinearMap.sub_apply, Module.End.one_apply, hψ']
-  simp only [parentInteraction, LinearMap.comp_apply, LinearEquiv.coe_coe,
+  rw [LinearMap.sub_apply, one_apply_eq_self, hψ']
+  simp only [parentInteraction, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     Submodule.starProjection_orthogonal']
   simp [e]
 
@@ -230,20 +231,6 @@ omit [DecidableEq α] [Fintype α] in
   fin_cases k <;> rfl
 
 omit [DecidableEq α] [Fintype α] in
-/-- The first pair of sites of \((s_0, s_1, s_2)\). -/
-@[simp] theorem axPairCfg_vecCons (s₀ s₁ s₂ : α) :
-    axPairCfg ![s₀, s₁, s₂] = ![s₀, s₁] := by
-  funext k
-  fin_cases k <;> rfl
-
-omit [DecidableEq α] [Fintype α] in
-/-- The second pair of sites of \((s_0, s_1, s_2)\). -/
-@[simp] theorem xbPairCfg_vecCons (s₀ s₁ s₂ : α) :
-    xbPairCfg ![s₀, s₁, s₂] = ![s₁, s₂] := by
-  funext k
-  fin_cases k <;> rfl
-
-omit [DecidableEq α] [Fintype α] in
 /-- The word of a two-letter configuration. -/
 theorem evalWord_ofFn_two (A : MPTensor α (Fin D)) (a b : α) :
     Kraus.evalWord A (List.ofFn ![a, b]) = A a * A b := by
@@ -272,7 +259,7 @@ theorem leftPairLift_mul_rightPairLift_groundSpaceFrame (A : MPTensor α (Fin D)
   classical
   refine LinearMap.ext fun ψ => funext fun σ => ?_
   rw [Matrix.eq_vecCons_fin_three σ]
-  simp only [Module.End.mul_apply, leftPairLift_apply, rightPairLift_apply, groundSpaceFrame_apply,
+  simp only [mul_apply_eq_comp, leftPairLift_apply, rightPairLift_apply, groundSpaceFrame_apply,
     LinearMap.smul_apply, Pi.smul_apply, smul_eq_mul]
   rw [sum_cfg_two, sum_cfg_three, Finset.mul_sum]
   simp only [replaceAXCfg_vecCons, replaceXBCfg_vecCons, axPairCfg_vecCons, xbPairCfg_vecCons,
@@ -302,7 +289,7 @@ theorem rightPairLift_mul_leftPairLift_groundSpaceFrame (A : MPTensor α (Fin D)
   classical
   refine LinearMap.ext fun ψ => funext fun σ => ?_
   rw [Matrix.eq_vecCons_fin_three σ]
-  simp only [Module.End.mul_apply, leftPairLift_apply, rightPairLift_apply, groundSpaceFrame_apply,
+  simp only [mul_apply_eq_comp, leftPairLift_apply, rightPairLift_apply, groundSpaceFrame_apply,
     LinearMap.smul_apply, Pi.smul_apply, smul_eq_mul]
   rw [sum_cfg_two, sum_cfg_three, Finset.mul_sum]
   simp only [replaceAXCfg_vecCons, replaceXBCfg_vecCons, axPairCfg_vecCons, xbPairCfg_vecCons,

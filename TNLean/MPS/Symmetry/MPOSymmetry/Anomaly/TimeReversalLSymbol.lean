@@ -355,7 +355,7 @@ noncomputable def timeReversal (ad : BlockActionData F A) (hv : star v * v = 1) 
 original successive-action boundary. -/
 theorem timeReversal_actV (ad : BlockActionData F A) (hv : star v * v = 1) (g h : G) (x : X) :
     (ad.timeReversal hv).actV g h x = (ad.actV g h x).map (starRingEnd ℂ) := by
-  simp only [actV, timeReversal, Matrix.map_mul, idKron_map_starRingEnd,
+  simp only [actV, timeReversal, Matrix.map_mul, idKron_map_star,
     mulTensorAssocInvMatrix_map_starRingEnd]
 
 /-- The fusion-then-action boundary of the conjugated fusion and action tensors is the conjugate
@@ -365,7 +365,7 @@ theorem timeReversal_fuseV (fd : FusionData F) (ad : BlockActionData F A) (hv : 
     (ad.timeReversal hv).fuseV (fd.timeReversal hv) g h x =
       (ad.fuseV fd g h x).map (starRingEnd ℂ) := by
   simp only [fuseV, timeReversal, FusionData.timeReversal, Matrix.map_mul,
-    kronId_map_starRingEnd, castIndex_map_starRingEnd]
+    kronId_map_star, castIndex_map_starRingEnd]
 
 /-- **Gauge transport of action tensors.** Action tensors `(V, W)` of tensors `T` on blocks `B`
 give action tensors `(P_{g • x} V (Q_g ⊗ Q_x), (P_g ⊗ P_x) W Q_{g • x})` of `F` on `A`, for

@@ -15,19 +15,20 @@ import TNLean.MPS.Tensor.Overlap
 `Papers/2203.12563/REsubmission.tex` lines 1991–1993: for the Fibonacci matrix product operator of
 arXiv:1511.08090 the invariant normal states form two blocks `x_1`, `x_τ`. The source prints no
 explicit pair of states; the all-`τ` tensor `A` and the chain tensor `C` are the construction of
-`Examples/FibonacciAction.lean`.
+`TNLean/MPS/Examples/Fibonacci/FibonacciAction.lean`.
 
 **Formalized here.** For every positive length `N`, the product tensor gives the basis vector
 `|V^{(N)}(A)⟩ = |1, …, 1⟩`, of norm one. The chain tensor gives the amplitudes
 `V^{(N)}(C)_x = p_N(x) σ^{n_0(x)} (-σ²)^{n_{11}(x)}`, where `p_N` is the cyclic admissibility
-weight of `Examples/FibonacciVacuum.lean`, `n_0(x)` counts the zeros of `x` and `n_{11}(x)`
-counts its cyclic neighbouring pairs `11`. The squared chain norm is
+weight of `TNLean/MPS/Examples/Fibonacci/FibonacciVacuum.lean`, `n_0(x)` counts the zeros of `x` and
+`n_{11}(x)` counts its cyclic neighbouring pairs `11`. The squared chain norm is
 `∑_x p_N(x) σ^{2 n_0(x) + 4 n_{11}(x)}`, and this norm is positive. In the Lean normalization the
 label `1` is `τ`, `σ = φ^{-1/2}` is `goldenSigmaReal`, the periodic vector is
 `MPSTensor.mpvState`, and the cyclic successor `v + 1` is addition in `Fin N`. The remaining
 clause of the blueprint lemma, that both vectors are fixed by the vacuum operator
-`P_N = O_N(B_1)`, is `mpo_fibOne_mulVec_allTau` (`Examples/FibonacciAction.lean`) and
-`mpo_fibOne_mulVec_chain` (`Examples/FibonacciAnomaly.lean`).
+`P_N = O_N(B_1)`, is `mpo_fibOne_mulVec_allTau`
+(`TNLean/MPS/Examples/Fibonacci/FibonacciAction.lean`) and `mpo_fibOne_mulVec_chain`
+(`TNLean/MPS/Examples/Fibonacci/FibonacciAnomaly.lean`).
 
 ## Main definitions
 

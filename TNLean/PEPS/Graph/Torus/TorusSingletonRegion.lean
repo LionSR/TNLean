@@ -80,8 +80,8 @@ theorem card_regionBoundaryEdge_torus_singleton (v : TorusVertex width height) :
       IncidentEdge (torusGraph width height) v :=
     Equiv.subtypeEquivRight (fun f => by
       simp only [ManyBody.IsRegionBoundaryEdge, Finset.mem_singleton]
-      have hne := ne_of_lt f.2.1
-      have hnot : ¬(f.1.1 = v ∧ f.1.2 = v) :=
+      have hne := ne_of_lt f.property.1
+      have hnot : ¬(f.val.1 = v ∧ f.val.2 = v) :=
         fun h => hne (h.1.trans h.2.symm)
       tauto)
   exact (Fintype.card_congr (e.trans (torusIncidentLegEquiv v).symm)).trans

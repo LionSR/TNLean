@@ -66,7 +66,7 @@ private theorem sourceCutM₂_ketLeftMul (U : MPTensor (α × α) (Fin D)) (Q : 
       simp [Matrix.kroneckerMap_apply, Ne.symm hx]
   · simp
 
-private theorem rank_mul_of_unitary_left {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m]
+private theorem rank_mul_of_unitary_left {m n : Type*} [Fintype m] [Finite n] [DecidableEq m]
     (P : Matrix m m ℂ) (hP : P ∈ Matrix.unitaryGroup m ℂ) (M : Matrix m n ℂ) :
     (P * M).rank = M.rank := by
   have hP' : Pᴴ * P = 1 := Matrix.mem_unitaryGroup_iff'.mp hP

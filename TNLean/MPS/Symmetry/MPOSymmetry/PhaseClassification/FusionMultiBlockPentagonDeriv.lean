@@ -16,10 +16,6 @@ local Ocneanu rigidity in `FusionMultiBlockOcneanuRigidity.lean`.
 Source: GLM23, `arXiv:2203.12563v3`, §3 (lines 517–605) & §5; ENO05, Thm. 2.28.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 open MPOTensor MPSTensor MPTensor
 open scoped BigOperators Matrix Kronecker
@@ -27,13 +23,6 @@ namespace MPSTensor.MPOSymmetry
 
 local macro:70 lhs:term:70 " *ₘ " rhs:term:71 : term =>
   `(@HMul.hMul _ _ _ Matrix.instHMulOfFintypeOfMulOfAddCommMonoid $lhs $rhs)
-
-private theorem sum_single_deriv {α : Type*} [Fintype α] (a : α) (f : α → ℂ)
-    (h : ∀ b, b ≠ a → f b = 0) : (∑ b, f b) = f a :=
-  Finset.sum_eq_single a (fun b _ hb ↦ h b hb) (by simp)
-private theorem sum2_comm_deriv {α β γ : Type*} [Fintype α] [Fintype β] [Fintype γ]
-    (f : α → β → γ → ℂ) : (∑ x, ∑ y, ∑ z, f x y z) = ∑ z, ∑ x, ∑ y, f x y z :=
-  (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm).trans Finset.sum_comm
 
 private local instance instFintypeMBTripleSeq {r s : ℕ} (M : Fin r → Fin s → Fin s → ℕ)
     (a b c : Fin r) (x y : Fin s) : Fintype (MultiBlockTripleSeqIdx M a b c x y) :=
@@ -144,15 +133,16 @@ theorem multiBlockLeftCompose_mul_fBlock_of_sum (F : FusionFSymbols Nf) (a b c :
           Q v c x y ⟨p.2.1, n, p.2.2.2.2⟩ ⟨q.1, q.2.1, χ'⟩ *
           F a b c q.1 ⟨v, η, χ'⟩ q.2.2 := by
   simp only [Matrix.mul_apply, multiBlockFBlock, Fintype.sum_sigma, Fintype.sum_prod_type]
-  rw [sum_single_deriv q.1 _ fun _ h ↦ Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦
+  rw [Fintype.sum_eq_single q.1 fun _ h ↦ Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦
       Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦ by
         simp only [h, ↓reduceDIte, mul_zero]]
   simp only [↓reduceDIte]
-  rw [sum_single_deriv q.2.1 _ fun _ h ↦ Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦
+  rw [Fintype.sum_eq_single q.2.1 fun _ h ↦ Finset.sum_eq_zero fun _ _ ↦
+    Finset.sum_eq_zero fun _ _ ↦
       Finset.sum_eq_zero fun _ _ ↦ by simp only [h, ↓reduceIte, mul_zero]]
   simp only [↓reduceIte]
   refine Finset.sum_congr rfl fun v _ ↦ (Finset.sum_congr rfl fun η _ ↦
-    Finset.sum_congr rfl fun χ' _ ↦ by rw [hA, Finset.sum_mul]).trans (sum2_comm_deriv _)
+    Finset.sum_congr rfl fun χ' _ ↦ by rw [hA, Finset.sum_mul]).trans (sum_pull2 _)
 /-- Left-two-leg embedding `P ↦ P ⊗ 1` from `MultiBlockExtPairAlg M` into
 `MultiBlockExtTripleAlg M`. -/
 def multiBlockTripleLeftEmbed (P : MultiBlockExtPairAlg M) : MultiBlockExtTripleAlg M :=
@@ -194,19 +184,19 @@ private theorem sum_contract_kl_mb {L : MultiBlockLSymbols Nf M} {K : MultiBlock
     refine Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
       Finset.sum_congr rfl fun _ _ ↦ congrArg₂ (· * ·)
         (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm) ?_
-    rw [sum_single_deriv v₀ _ fun _ hv ↦ Finset.sum_eq_zero fun _ _ ↦
+    rw [Fintype.sum_eq_single v₀ fun _ hv ↦ Finset.sum_eq_zero fun _ _ ↦
       Finset.sum_eq_zero fun _ _ ↦ by simp only [BC, hv, ↓reduceDIte, mul_zero]]
     simp only [BC, ↓reduceDIte]
     exact Finset.sum_congr rfl fun _ _ ↦ by
-      rw [sum_single_deriv η₀ _ fun _ hη ↦ by simp only [hη, ↓reduceIte, mul_zero]]
+      rw [Fintype.sum_eq_single η₀ fun _ hη ↦ by simp only [hη, ↓reduceIte, mul_zero]]
       simp only [↓reduceIte]
   have hRHS : (AR *ₘ BC) 0 0 = ∑ n', A v₀ η₀ n' * B n' := by
     simp only [Matrix.mul_apply, Fintype.sum_sigma, Fintype.sum_prod_type]
-    rw [sum_single_deriv v₀ _ fun _ hv ↦ Finset.sum_eq_zero fun _ _ ↦
+    rw [Fintype.sum_eq_single v₀ fun _ hv ↦ Finset.sum_eq_zero fun _ _ ↦
       Finset.sum_eq_zero fun _ _ ↦ by simp only [BC, hv, ↓reduceDIte, mul_zero]]
     simp only [BC, ↓reduceDIte]
     exact Finset.sum_congr rfl fun _ _ ↦ by
-      rw [sum_single_deriv η₀ _ fun _ hη ↦ by simp only [hη, ↓reduceIte, mul_zero]]
+      rw [Fintype.sum_eq_single η₀ fun _ hη ↦ by simp only [hη, ↓reduceIte, mul_zero]]
       simp only [AR, ↓reduceIte]
   exact hLHS.symm.trans ((congrFun (congrFun hmat0 0) 0).trans hRHS)
 private theorem coupledPentagonDeriv_eq_cocycle_mul_rightCompose_mb {F : FusionFSymbols Nf}
@@ -233,14 +223,15 @@ private theorem coupledPentagonDeriv_eq_cocycle_mul_rightCompose_mb {F : FusionF
       Fintype.sum_sigma, Fintype.sum_prod_type]
     conv_lhs =>
       arg 2; ext z₁
-      rw [sum_single_deriv w₀ _ fun _ hw ↦ Finset.sum_eq_zero fun _ _ ↦
+      rw [Fintype.sum_eq_single w₀ fun _ hw ↦ Finset.sum_eq_zero fun _ _ ↦
         Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦ by
           simp only [Ne.symm hw, ↓reduceDIte, zero_mul]]
       simp only [↓reduceDIte]
       arg 2; ext i₁; arg 2; ext j₁
-      rw [sum_single_deriv k₀ _ fun _ hk ↦ by simp only [cast_eq, Ne.symm hk, ↓reduceIte, zero_mul]]
+      rw [Fintype.sum_eq_single k₀ fun _ hk ↦ by simp only [cast_eq, Ne.symm hk, ↓reduceIte,
+        zero_mul]]
       simp only [cast_eq, ↓reduceIte, Ψ, ↓reduceDIte, Finset.mul_sum]
-    refine ((Finset.sum_congr rfl fun _ _ ↦ sum2_comm_deriv _).trans Finset.sum_comm).trans
+    refine ((Finset.sum_congr rfl fun _ _ ↦ sum_pull2 _).trans Finset.sum_comm).trans
       (Finset.sum_congr rfl fun n _ ↦ ?_)
     conv_rhs => rw [← hΨL a b w₀ y]
     simp only [Matrix.mul_apply, Fintype.sum_sigma, Fintype.sum_prod_type, Finset.sum_mul,
@@ -256,7 +247,7 @@ private theorem coupledPentagonDeriv_eq_cocycle_mul_rightCompose_mb {F : FusionF
     rw [Finset.sum_comm]
     conv_lhs =>
       arg 2; ext w₁
-      rw [Finset.sum_congr rfl fun _ _ ↦ sum2_comm_deriv _, Finset.sum_comm]
+      rw [Finset.sum_congr rfl fun _ _ ↦ sum_pull2 _, Finset.sum_comm]
       arg 2; ext k₁
       conv =>
         arg 2; ext z₁; arg 2; ext i₁; arg 2; ext j₁; arg 1; arg 2; ext v; arg 2; ext η
@@ -265,7 +256,7 @@ private theorem coupledPentagonDeriv_eq_cocycle_mul_rightCompose_mb {F : FusionF
         simp only [Ψ, ↓reduceDIte, ← Finset.sum_mul]
       rw [sum_contract_kl_mb hKL a b w₁ y v₀ η₀]
     simp_rw [Finset.sum_mul]
-    refine ((Finset.sum_congr rfl fun _ _ ↦ (sum2_comm_deriv _).trans
+    refine ((Finset.sum_congr rfl fun _ _ ↦ (sum_pull2 _).trans
       (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm)).trans Finset.sum_comm).trans
       (Finset.sum_congr rfl fun n _ ↦ ?_)
     conv_rhs =>
@@ -293,16 +284,16 @@ private theorem coupledPentagonDeriv_eq_cocycle_mul_rightCompose_mb {F : FusionF
       ∑ l : Fin (M f x z), δL b c x z ⟨w, j, k⟩ ⟨f, l, μ⟩ * L a f x y ⟨z, i, l⟩ ⟨e, l', ν⟩ := by
     simp only [Matrix.mul_apply, tripleBlockY, multiBlockTripleRightEmbed, multiBlockRightCompose,
       Fintype.sum_sigma, Fintype.sum_prod_type]
-    rw [sum_single_deriv z _ fun _ hz ↦ Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦
+    rw [Fintype.sum_eq_single z fun _ hz ↦ Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦
       Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦ by
         simp only [↓reduceDIte, Ne.symm hz, zero_mul]]
     simp only [↓reduceDIte, cast_eq]
     conv_lhs =>
       arg 2; ext w₁
-      rw [sum_single_deriv i _ fun _ hi ↦ Finset.sum_eq_zero fun _ _ ↦
+      rw [Fintype.sum_eq_single i fun _ hi ↦ Finset.sum_eq_zero fun _ _ ↦
         Finset.sum_eq_zero fun _ _ ↦ by simp only [Ne.symm hi, ↓reduceIte, zero_mul]]
       simp only [↓reduceIte, Ψ, ↓reduceDIte, Finset.mul_sum]
-    refine ((Finset.sum_congr rfl fun _ _ ↦ sum2_comm_deriv _).trans Finset.sum_comm).trans
+    refine ((Finset.sum_congr rfl fun _ _ ↦ sum_pull2 _).trans Finset.sum_comm).trans
       (Finset.sum_congr rfl fun l _ ↦ ?_)
     conv_rhs => rw [← hΨL b c x z]
     simp only [Matrix.mul_apply, Fintype.sum_sigma, Fintype.sum_prod_type, Finset.sum_mul,
@@ -323,7 +314,7 @@ private theorem coupledPentagonDeriv_eq_cocycle_mul_rightCompose_mb {F : FusionF
         simp only [Ψ, ↓reduceDIte, ← Finset.sum_mul]
       rw [sum_contract_kl_mb hKL b c x z₁ f μ]
     simp_rw [Finset.sum_mul]
-    refine ((Finset.sum_congr rfl fun _ _ ↦ sum2_comm_deriv _).trans Finset.sum_comm).trans
+    refine ((Finset.sum_congr rfl fun _ _ ↦ sum_pull2 _).trans Finset.sum_comm).trans
       (Finset.sum_congr rfl fun l _ ↦ ?_)
     conv_rhs =>
       rw [← hΨL a f x y, Matrix.mul_apply]

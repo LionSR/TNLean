@@ -217,7 +217,8 @@ theorem commute_placedGaussProjector_two_iff_sectorBlocks
     rw [scaledTwoSite_one_mul_zero_apply, scaledTwoSite_zero_mul_one_apply]
     exact congrFun₂ (h h₀ h₁ g₀ g₁) u' u
 
-private theorem commute_all_fin2_iff {α : Type*} [Mul α] (f : Fin 2 → α) :
+/-- A family of two elements commutes pairwise exactly when its two members commute. -/
+theorem commute_all_fin2_iff {α : Type*} [Mul α] (f : Fin 2 → α) :
     (∀ j j' : Fin 2, Commute (f j) (f j')) ↔ Commute (f 1) (f 0) :=
   ⟨fun h ↦ h 1 0, fun h j j' ↦ by
     fin_cases j <;> fin_cases j'
@@ -348,8 +349,8 @@ theorem adjacentSectorBlock_smul_eq
     (F g₁ g₂ g₃ * F h₁ h₂ h₃) • adjacentSectorBlockRightLeft R h₁ h₂ h₃ g₁ g₂ g₃ =
       (F h₁ (h₂ * h₃ * g₃⁻¹) g₃ * F g₁ (g₁⁻¹ * h₁ * h₂) h₃) •
         adjacentSectorBlockLeftRight R h₁ h₂ h₃ g₁ g₂ g₃ := by
-  have hU :
-      star (leftAssociatedFusion R h₁ h₂ h₃).val * (leftAssociatedFusion R h₁ h₂ h₃).val = 1 :=
+  have hU : star (leftAssociatedFusion R h₁ h₂ h₃).val * (leftAssociatedFusion R h₁ h₂ h₃).val =
+      1 :=
     Matrix.mem_unitaryGroup_iff'.mp (leftAssociatedFusion R h₁ h₂ h₃).property
   have hRL := congrArg (fun M ↦ F g₁ g₂ g₃ • (star (leftAssociatedFusion R h₁ h₂ h₃).val * M))
     (leftAssociatedFusion_mul_adjacentSectorBlockRightLeft hF hprod)
@@ -737,8 +738,8 @@ theorem isMulCoboundary₃_of_commute_placedGaussProjector_two_zmodThree {d : �
   have hc1121 := by simpa only [hg11, hg21, hg12, hF2, hF3, mul_one] using hcoc g₁ g₁ g₂ g₁
   let W (a b) := (R a b).val * star (swapTwoSiteMatter (R b a).val)
   have hW_unit (a b) : W a b ∈ Matrix.unitaryGroup (Fin 2 → Fin d) ℂ :=
-    Submonoid.mul_mem _ (R a b).property (Unitary.star_mem
-        (swapTwoSiteMatter_mem_unitaryGroup (R b a).property))
+    Submonoid.mul_mem _ (R a b).property
+      (Unitary.star_mem (swapTwoSiteMatter_mem_unitaryGroup (R b a).property))
   have hW_RL (h₀ h₁ g₀ g₁' k₀ k₁) : (R h₀ h₁).val * (swapTwoSiteMatter
       (Matrix.unitaryFactorizationComparison R k₁ k₀ h₁ h₀).val *
       (Matrix.unitaryFactorizationComparison R g₀ g₁' k₀ k₁).val) *

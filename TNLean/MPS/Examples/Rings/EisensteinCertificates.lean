@@ -67,8 +67,8 @@ noncomputable def ofEisenstein (BE : α → Matrix (Fin DB) (Fin DB) EisensteinI
     (G Ginv : Matrix (Fin DB) (Fin DB) EisensteinInt) (hG : G * Ginv = 1) (hG' : Ginv * G = 1)
     (htri : ∀ (i : α) (x y : BlockSpace D S z), ord y.1 < ord x.1 →
       (G * BE i * Ginv) (coord x) (coord y) = 0)
-    (hmatched : ∀ (i : α) (s : {s // s ∈ S}) (p q : Fin (D s.1)),
-      (G * BE i * Ginv) (coord ⟨Sum.inl s, p⟩) (coord ⟨Sum.inl s, q⟩) = CE s.1 i p q)
+    (hmatched : ∀ (i : α) (s : {s // s ∈ S}) (p q : Fin (D s.val)),
+      (G * BE i * Ginv) (coord ⟨Sum.inl s, p⟩) (coord ⟨Sum.inl s, q⟩) = CE s.val i p q)
     (hunmatched : ∀ (i : α) (t : Fin z) (p q : Fin 1),
       (G * BE i * Ginv) (coord ⟨Sum.inr t, p⟩) (coord ⟨Sum.inr t, q⟩) = 0) :
     MultiBlockCompression B S C :=

@@ -22,8 +22,8 @@ that depend only on which events use which parties.
   one placeholder for each repainted (non-root) square. A placeholder has the scale and address
   of its square (lines 36–37, 643). There are fewer than `32 L ^ 2 / 3` parties when
   `2 ^ k < 2 L`, at most two at each square, and every party lies in the padded square.
-* The guides of `TNLean.PEPS.Approximation.DyadicLevelSchedule` carry labels in a type with an
-  injective block labelling and a placeholder label. Here that type is
+* The guides of `TNLean.PEPS.Approximation.Guides.DyadicLevelSchedule` carry labels in a type with
+  an injective block labelling and a placeholder label. Here that type is
   `GuideLabel = (ℕ × ℕ × ℕ) ⊕ Unit`, and a label is read as a party of a repainting by
   `labelParty`, which is injective on the labels of genuine squares and the placeholder; the
   block labels of every level take only such labels (`levelLabels_mem_validLabels`).
@@ -100,9 +100,9 @@ abbrev RepaintedSquare (k : ℕ) : Type := {S : DyadicSquare k // (S.1 : ℕ) < 
 /-- The side of a non-root dyadic square is at most `L` when the root side is less than
 `2 * L`. -/
 theorem RepaintedSquare.side_le {k L : ℕ} (R : RepaintedSquare k)
-    (hk2 : 2 ^ k < 2 * L) : (2 : ℝ) ^ (R.1.1 : ℕ) ≤ (L : ℝ) := by
-  have hk : (R.1.1 : ℕ) + 1 ≤ k := R.2
-  have h1 : (2 : ℝ) ^ (R.1.1 : ℕ) * 2 ≤ 2 ^ k := by
+    (hk2 : 2 ^ k < 2 * L) : (2 : ℝ) ^ (R.val.1 : ℕ) ≤ (L : ℝ) := by
+  have hk : (R.val.1 : ℕ) + 1 ≤ k := R.property
+  have h1 : (2 : ℝ) ^ (R.val.1 : ℕ) * 2 ≤ 2 ^ k := by
     rw [← pow_succ]
     exact pow_le_pow_right₀ (by norm_num) hk
   have h2 : (2 : ℝ) ^ k < 2 * L := by exact_mod_cast hk2
@@ -123,7 +123,7 @@ Source: Polynomial-PEPS manuscript (Sept 24 2026), `06-geometry.tex, lines 36–
 belong.” -/
 def ProtocolParty.square {k : ℕ} : ProtocolParty k → DyadicSquare k
   | .inl S => S
-  | .inr S => S.1
+  | .inr S => S.val
 
 /-- The dyadic placement of the parties at their squares.
 
@@ -196,7 +196,7 @@ theorem three_mul_card_protocolParty_lt {k L : ℕ} (hk : 2 ^ k < 2 * L) :
 /-- The labels of the guides: the block labels `(j, r, s)` and the placeholder. The labels of
 squares outside the hierarchy never occur in the schedule's guides
 (`levelLabels_mem_validLabels`); they let the geometry of
-`TNLean.PEPS.Approximation.DyadicLevelSchedule` use an injective block labelling.
+`TNLean.PEPS.Approximation.Guides.DyadicLevelSchedule` use an injective block labelling.
 
 Source: Polynomial-PEPS manuscript (Sept 24 2026), `06-geometry.tex, lines 82–95`. -/
 abbrev GuideLabel : Type := (ℕ × ℕ × ℕ) ⊕ Unit
@@ -278,7 +278,7 @@ Source: Polynomial-PEPS manuscript (Sept 24 2026), `06-geometry.tex, lines 585�
 repainting has no raw main register or persistent main tag to inherit.” -/
 def EventUses {k : ℕ} : ProtocolEvent k → ProtocolParty k → Prop
   | e, .inl Q => Sum.elim (fun S => S.Uses Q.toTriple) (fun J => J.Uses Q.toTriple) e
-  | e, .inr S => e = .inl S.1
+  | e, .inr S => e = .inl S.val
 
 /-- **Bounded lifetime participation.** Let the gates `Γ` of a schedule belong to events `ev γ`,
 at most `G` gates to each. If every gate in which the party `p` participates belongs to an event
@@ -293,7 +293,7 @@ theorem participation_le_of_eventUses {k : ℕ} {Γ : Type*} [Fintype Γ]
     #{γ | P γ} ≤ 64 * G := by
   rcases p with Q | S
   · exact card_gates_le_of_uses ev hG Q.toTriple P hP
-  · refine (card_le_card fun γ hγ => ?_).trans ((hG (.inl S.1)).trans (by omega))
+  · refine (card_le_card fun γ hγ => ?_).trans ((hG (.inl S.val)).trans (by omega))
     simp only [mem_filter, mem_univ, true_and] at hγ ⊢
     exact hP γ hγ
 
@@ -320,7 +320,7 @@ theorem participation_le_of_repaintingRewrites {k : ℕ} {Γ : Type*} [Fintype �
     (p : ProtocolParty k) (P : Γ → Prop) [DecidablePred P]
     (hP : ∀ γ, P γ → Sum.elim
       (fun Q => (.inl Q.toTriple : GuideLabel) ∈ (rw γ).parties guidePlaceholder)
-      (fun S => ev γ = .inl S.1) p) :
+      (fun S => ev γ = .inl S.val) p) :
     #{γ | P γ} ≤ 64 * G := by
   rcases p with Q | S
   · exact card_gates_le_of_repaintingRewrites Sum.inl_injective inl_ne_guidePlaceholder ev hG rw

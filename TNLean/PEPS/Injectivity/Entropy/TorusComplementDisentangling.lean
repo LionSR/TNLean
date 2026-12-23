@@ -77,14 +77,14 @@ theorem exists_unitary_torusComplementDisentangling_of_winding_eq (R : Finset X)
             (torusClosureEdgeAssignment g h))
           ((regularRegionCoordinatesEquiv (Finset.univ \ R) TS hTS htreeS oS).symm c)
           (fun f => (regularRegionBoundaryTransport R
-            (regularRegionTreeGauge R TR hTR htreeR oR (torusClosureEdgeAssignment g h)).1
+            (regularRegionTreeGauge R TR hTR htreeR oR (torusClosureEdgeAssignment g h)).val
             (torusClosureEdgeAssignment g h)).symm θ
               ((regionBoundaryEdgeComplEquiv (G := Γₜ) R).symm f)) =
         (Fintype.card G : ℂ)⁻¹ ^ (Finset.univ \ R).card * ∑ x : G,
           if c.1 = (fun f => x * regularCombinedBoundaryTransport R
-              (regularRegionTreeGauge R TR hTR htreeR oR (torusClosureEdgeAssignment g h)).1
+              (regularRegionTreeGauge R TR hTR htreeR oR (torusClosureEdgeAssignment g h)).val
               (regularRegionTreeGauge (Finset.univ \ R) TS hTS htreeS oS
-                (torusClosureEdgeAssignment g h)).1 (torusClosureEdgeAssignment g h) 1 f₀ *
+                (torusClosureEdgeAssignment g h)).val (torusClosureEdgeAssignment g h) 1 f₀ *
               θ ((regionBoundaryEdgeComplEquiv (G := Γₜ) R).symm f)) ∧
             c.2.2.2 = (fun e => x * regularRegionTreeCycleResidual (Finset.univ \ R)
               TS hTS htreeS oS (torusClosureEdgeAssignment g h) e * x⁻¹)
@@ -97,7 +97,7 @@ theorem exists_unitary_torusComplementDisentangling_of_winding_eq (R : Finset X)
     R TS hTS htreeS oS (fun _ => oS) (fun _ => oS) p, ?_⟩
   intro g h hgh c θ
   exact regularCycleControlledBoundaryMatrix_mul_coordinates_of_combined_relative_walk_words
-    R (regularRegionTreeGauge R TR hTR htreeR oR (torusClosureEdgeAssignment g h)).1
+    R (regularRegionTreeGauge R TR hTR htreeR oR (torusClosureEdgeAssignment g h)).val
     TS hTS htreeS oS (fun _ => oS) (fun _ => oS) p (torusClosureEdgeAssignment g h) f₀
     (regularRegionCycleWord_eval_torusClosure_of_winding_eq R TR TS hTR hTS
       htreeR htreeS oR oS f₀ p hwind g h hgh) c θ

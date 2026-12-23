@@ -9,9 +9,9 @@ import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.InsertedCoefficient
 # The single-crossing specialization of the whole-bundle inserted coefficient
 
 The whole-bundle red inserted coefficient `TNLean.PEPS.redBundleInsertedCoeff` of
-`TNLean.PEPS.RegionBlock.CoarseThreeSite6` couples two red boundary configurations
-through the *whole* red-to-blue crossing bundle. The source's blocking is chosen so
-that the red region crosses to the blue region across a **single** edge `e` (the
+`TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.InsertedCoefficientDescent` couples two red
+boundary configurations through the *whole* red-to-blue crossing bundle. The source's blocking is
+chosen so that the red region crosses to the blue region across a **single** edge `e` (the
 distinguished edge): the red sites surround the left endpoint, the blue sites surround
 the right endpoint, and `e` is the only edge whose endpoints split between the two.
 \footnote{arXiv:1804.04964, Section 3, the three injective regions around an edge,
@@ -81,7 +81,7 @@ theorem crossingEdge_unique (A : Tensor G d) (red blue : Finset V) (e : Edge G)
     (hsingle : ∀ g : Edge G, IsCrossingEdge (G := G) A red blue g ↔ g = e)
     (g : {g : Edge G // IsCrossingEdge (G := G) A red blue g}) :
     g = singleCrossing (G := G) A red blue e hsingle :=
-  Subtype.ext ((hsingle g.1).mp g.2)
+  Subtype.ext ((hsingle g.val).mp g.property)
 
 /-! ### The single-leg crossing bundle equivalence
 
@@ -155,7 +155,7 @@ theorem sameAwayFromRBBundle_iff_sameAwayFromBond (red blue : Finset V) (e : Edg
   · intro h f hf
     refine h f ?_
     intro hcross
-    exact hf (Subtype.ext ((hsingle f.1).mp hcross))
+    exact hf (Subtype.ext ((hsingle f.val).mp hcross))
   · intro h f hf
     refine h f ?_
     intro hf'
@@ -188,7 +188,7 @@ theorem redBundleInsertedCoeff_singleton (red blue : Finset V) (e : Edge G)
   classical
   let f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) red f} :=
     singleBoundaryEdge (G := G) A red blue e hsingle
-  let M' : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ := fun i j => M i j
+  let M' : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ := fun i j => M i j
   let K : Matrix (CrossingConfig (G := G) A red blue)
       (CrossingConfig (G := G) A red blue) ℂ := fun p q =>
     M (singletonCrossingEquiv (G := G) A red blue e hsingle p)

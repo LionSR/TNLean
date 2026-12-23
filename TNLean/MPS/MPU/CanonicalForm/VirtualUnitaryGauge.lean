@@ -246,12 +246,6 @@ theorem IsMPUCanonicalFormII.isLeftCanonical_normalizedFlattening
   let k : Fin data.r := ⟨0, by omega⟩
   have hweight : data.weights k * starRingEnd ℂ (data.weights k) = 1 :=
     data.transferEigenvalue_eq_one htrace k
-  have hnorm : ‖data.weights k‖ = 1 := by
-    have hnormsq : ‖data.weights k‖ ^ 2 = 1 := by
-      have hC : ((‖data.weights k‖ ^ 2 : ℝ) : ℂ) = 1 := by
-        simpa [Complex.mul_conj, Complex.normSq_eq_norm_sq] using hweight
-      exact Complex.ofReal_injective (by simpa using hC)
-    nlinarith [norm_nonneg (data.weights k)]
   let W := data.ambientBlockInclusion k
   have hWstarW : Wᴴ * W = 1 := data.ambientBlockInclusion_conjTranspose_mul_self k
   have hWWstar : W * Wᴴ = 1 :=

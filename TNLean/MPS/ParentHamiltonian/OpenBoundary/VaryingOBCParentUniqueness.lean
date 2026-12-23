@@ -34,7 +34,7 @@ namespace Matrix
 variable {d : ℕ}
 
 /-- The actual open-chain state, obtained by reading the singleton endpoint entry
-of the ordered rectangular product. No state or canonical supplier is assumed.
+of the ordered rectangular product. No state or canonical is assumed.
 Source: PGVWC07, Theorem 9, lines 1195–1205. -/
 noncomputable def obcScalarState (b : ℕ → ℕ)
     (A : ∀ k, Fin d → Matrix (Fin (b k)) (Fin (b (k + 1))) ℂ)
@@ -135,7 +135,7 @@ theorem hamiltonian_obcParentInteraction_apply_obcScalarState (b : ℕ → ℕ)
 /-- The actual varying-bond open parent Hamiltonian has exactly the represented
 state line as its kernel, at every length with an adjacent pair. Sitewise C1,
 canonical row-isometry and singleton endpoints are the source's data; no kernel,
-local section, boundary reconstruction or ground-state supplier is assumed.
+local section, boundary reconstruction or ground state is assumed.
 Source: PGVWC07, Theorem 9 and proof, lines 1195–1237. -/
 theorem ker_hamiltonian_obcParentInteraction_eq_span (b : ℕ → ℕ)
     (A : ∀ k, Fin d → Matrix (Fin (b k)) (Fin (b (k + 1))) ℂ)

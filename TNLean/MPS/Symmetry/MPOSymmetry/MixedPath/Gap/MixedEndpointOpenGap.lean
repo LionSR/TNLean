@@ -281,15 +281,6 @@ open ManyBody.Interaction (translationInvariant chainTranslates)
 
 variable {D₀ D₁ : ℕ}
 
-/-- A point of the unit interval other than its two endpoints lies in the
-open interval. -/
-private theorem mem_Ioo_of_not_endpoint {γ : unitInterval}
-    (hend : ¬((γ : ℝ) = 0 ∨ (γ : ℝ) = 1)) : (γ : ℝ) ∈ Set.Ioo (0 : ℝ) 1 := by
-  have hzero : (γ : ℝ) ≠ 0 := fun h => hend (Or.inl h)
-  have hone : (γ : ℝ) ≠ 1 := fun h => hend (Or.inr h)
-  exact ⟨lt_of_le_of_ne γ.property.left (Ne.symm hzero),
-    lt_of_le_of_ne γ.property.right hone⟩
-
 /-- Every parameter of the closed mixed path admits a strict finite open
 window for its actual extended interaction. At an endpoint this is derived
 from its eventual open gap; in the interior it follows from injectivity

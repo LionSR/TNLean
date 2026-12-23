@@ -20,7 +20,7 @@ identifies this order with the original listed blocks, and its induced flattened
 permutation gives exact letterwise direct-sum and ambient-reconstruction identities.
 
 The phase classes follow arXiv:1606.00608, lines 265--301 and 1135--1146; the gauge witnesses
-follow lines 1080--1117.  Proposition 4.13, lines 1863--1921, uses these data downstream.
+follow lines 1080--1117.  Proposition 4.13, lines 1863--1921, uses these data.
 -/
 
 open MPTensor
@@ -92,7 +92,7 @@ theorem blocks_not_gaugePhaseEquiv {α : Type*} [Fintype α] {D₀ : ℕ} {A₀ 
   rw [← map_smul]
   congr 1
   funext σ
-  rw [Pi.smul_apply, smul_eq_mul, mpv_eq_pow_mul_of_gaugePhase _ _ X ζ hConj, mpv_cast_dim hdim]
+  rw [Pi.smul_apply, smul_eq_mul, mpv_eq_pow_mul_of_cast_gaugePhase hdim hConj]
 
 /-- Transport a presentation along equality of all positive-length matrix-product vectors.
 
@@ -181,49 +181,15 @@ theorem equiv_of_sameMPV₂Pos
       _ = mpv P.toTensor σ := hP.sameMPV₂Pos N hN σ
       _ = ∑ j : Fin P.basisCount, P.coeff N j * mpv (P.basis j) σ :=
         P.mpv_toTensor_eq_sum_coeff σ
-  have hForwardMatch : ∀ j : Fin P.basisCount,
-      ∃ k : Fin Q.basisCount, MPVBlockPhaseEquiv (P.basis j) (Q.basis k) := by
-    intro j
-    exact P.exists_phase_match_of_isBasisOfNormalTensors Q.basis
-      hP.basis_normal hP.blocks_not_gaugePhaseEquiv hQ.basis_normal hQBNTOnP j
-  have hReverseMatch : ∀ k : Fin Q.basisCount,
-      ∃ j : Fin P.basisCount, MPVBlockPhaseEquiv (Q.basis k) (P.basis j) := by
-    intro k
-    exact Q.exists_phase_match_of_isBasisOfNormalTensors P.basis
-      hQ.basis_normal hQ.blocks_not_gaugePhaseEquiv hP.basis_normal hPBNTOnQ k
-  choose f hfPhase using hForwardMatch
-  choose q hqPhase using hReverseMatch
-  have hfInjective : Function.Injective f := by
-    intro j₁ j₂ hEq
-    by_contra hNe
-    have h₂ : MPVBlockPhaseEquiv (P.basis j₂) (Q.basis (f j₁)) := by
-      rw [hEq]
-      exact hfPhase j₂
-    have hPhase := (hfPhase j₁).trans h₂.symm
-    obtain ⟨hDim, hGauge⟩ :=
-      hPhase.dim_eq_and_gaugePhaseEquiv_of_isNormalTensor
-        (hP.basis_normal j₁) (hP.basis_normal j₂)
-    exact hP.blocks_not_gaugePhaseEquiv j₁ j₂ hNe hDim hGauge
-  have hqInjective : Function.Injective q := by
-    intro k₁ k₂ hEq
-    by_contra hNe
-    have h₂ : MPVBlockPhaseEquiv (Q.basis k₂) (P.basis (q k₁)) := by
-      rw [hEq]
-      exact hqPhase k₂
-    have hPhase := (hqPhase k₁).trans h₂.symm
-    obtain ⟨hDim, hGauge⟩ :=
-      hPhase.dim_eq_and_gaugePhaseEquiv_of_isNormalTensor
-        (hQ.basis_normal k₁) (hQ.basis_normal k₂)
-    exact hQ.blocks_not_gaugePhaseEquiv k₁ k₂ hNe hDim hGauge
-  have hCard : Fintype.card (Fin P.basisCount) = Fintype.card (Fin Q.basisCount) :=
-    Nat.le_antisymm (Fintype.card_le_of_injective f hfInjective)
-      (Fintype.card_le_of_injective q hqInjective)
-  have hfBijective : Function.Bijective f :=
-    (Fintype.bijective_iff_injective_and_card f).2 ⟨hfInjective, hCard⟩
-  let e : Fin P.basisCount ≃ Fin Q.basisCount := Equiv.ofBijective f hfBijective
+  obtain ⟨e, he⟩ := exists_equiv_of_forall_exists_mpvBlockPhaseEquiv hP.basis_normal hQ.basis_normal
+    hP.blocks_not_gaugePhaseEquiv hQ.blocks_not_gaugePhaseEquiv
+    (P.exists_phase_match_of_isBasisOfNormalTensors Q.basis
+      hP.basis_normal hP.blocks_not_gaugePhaseEquiv hQ.basis_normal hQBNTOnP)
+    (Q.exists_phase_match_of_isBasisOfNormalTensors P.basis
+      hQ.basis_normal hQ.blocks_not_gaugePhaseEquiv hP.basis_normal hPBNTOnQ)
   refine ⟨e, fun j => ?_⟩
   obtain ⟨hdim, X, ζ, _, hrel⟩ :=
-    (hfPhase j).dim_eq_and_gaugePhaseEquiv_of_isNormalTensor
+    (he j).dim_eq_and_gaugePhaseEquiv_of_isNormalTensor
       (hP.basis_normal j) (hQ.basis_normal (e j))
   have hζnorm : ‖ζ‖ = 1 :=
     norm_eq_one_of_gaugePhase_cast_of_isNormalTensor
@@ -291,7 +257,7 @@ letter, not merely positive-length MPV equalities.  The ambient rectangular map 
 coisometry orientation `U * Uᴴ = 1`.
 
 Source: arXiv:1606.00608, lines 265--301, 1080--1117, and 1135--1146.
-Proposition 4.13, lines 1863--1921, uses this refinement downstream. -/
+Proposition 4.13, lines 1863--1921, uses this refinement. -/
 structure _root_.MPTensor.CanonicalFormData.BNTRefinement (data : CanonicalFormData A) where
   /-- Equality between the chosen representative's bond dimension and this copy's dimension.
 
@@ -358,7 +324,7 @@ structure _root_.MPTensor.CanonicalFormData.BNTRefinement (data : CanonicalFormD
   /-- Exact letterwise regrouping of the displayed direct sum.
 
   Source: the listed direct sum is arXiv:1606.00608, Section II.A, lines 214--245 and
-  eq. `II_CF1`; this exact coordinate identity is formal preparation used downstream in
+  eq. `II_CF1`; this exact coordinate identity is preparation used in
   Proposition 4.13, lines 1863--1921. -/
   regroupLetterwise : ∀ i,
     toTensorFromBlocks (α := α) data.weights data.blocks i =
@@ -376,7 +342,7 @@ structure _root_.MPTensor.CanonicalFormData.BNTRefinement (data : CanonicalFormD
   /-- Exact ambient reconstruction through the regrouped direct sum and its block gauge.
 
   Source: the ambient reconstruction is arXiv:1606.00608, Section II.A, lines 214--245 and
-  eq. `II_CF1`; the grouped-coordinate form is formal preparation used downstream in
+  eq. `II_CF1`; the grouped-coordinate form is preparation used in
   Proposition 4.13, lines 1863--1921. -/
   reconstructRegrouped : ∀ i,
     A i = ambientCoisometryᴴ *
@@ -471,7 +437,7 @@ theorem _root_.MPTensor.CanonicalFormData.BNTRefinement.regroupedTensor_eq_group
 coordinate permutation and the block-diagonal copy gauges.
 
 Source: arXiv:1606.00608, lines 265--301, 1080--1117, and 1135--1146. This is
-the structured input used downstream in Proposition 4.13, lines 1863--1921. -/
+the structured input used in Proposition 4.13, lines 1863--1921. -/
 theorem _root_.MPTensor.CanonicalFormData.BNTRefinement.groupedRegroupLetterwise
     {data : CanonicalFormData A} (ref : data.BNTRefinement) (i : α) :
     toTensorFromBlocks (α := α) data.weights data.blocks i =
@@ -503,7 +469,7 @@ carries its original weight and a unit-phase gauge witness.  The final two ident
 exact at each physical letter.
 
 Source: arXiv:1606.00608, lines 265--301, 1080--1117, and 1135--1146;
-Proposition 4.13, lines 1863--1921, is the downstream application. -/
+Proposition 4.13, lines 1863--1921, is the application. -/
 theorem _root_.MPTensor.CanonicalFormData.exists_bntRefinement
     (data : CanonicalFormData A) :
     Nonempty data.BNTRefinement := by
@@ -596,7 +562,7 @@ theorem _root_.MPTensor.CanonicalFormData.exists_bntRefinement
 /-- Choose the structured BNT refinement canonically supplied by `exists_bntRefinement`.
 
 Source: arXiv:1606.00608, lines 265--301, 1080--1117, and 1135--1146;
-Proposition 4.13, lines 1863--1921, is the downstream application. -/
+Proposition 4.13, lines 1863--1921, is the application. -/
 noncomputable def _root_.MPTensor.CanonicalFormData.bntRefinement
     (data : CanonicalFormData A) :
     data.BNTRefinement :=

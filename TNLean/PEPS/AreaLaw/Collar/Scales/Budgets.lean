@@ -35,12 +35,6 @@ namespace TNLean.PEPS.AreaLaw.Scan
 
 open Filter
 
-
-/-- A positive power of `n` eventually exceeds any bound. -/
-lemma eventually_le_natCast_rpow {y : ℝ} (hy : 0 < y) (b : ℝ) :
-    ∀ᶠ n : ℕ in atTop, b ≤ (n : ℝ) ^ y :=
-  eventually_atTop.2 ⟨_, fun _ => Real.le_natCast_rpow_of_natRpowThreshold_le hy⟩
-
 /-- `⌊x⌋₊ ≥ x / 2` once `x ≥ 2`. -/
 lemma half_le_floor {x : ℝ} (hx : 2 ≤ x) : x / 2 ≤ ⌊x⌋₊ := by
   have := Nat.lt_floor_add_one x

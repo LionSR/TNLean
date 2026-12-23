@@ -22,10 +22,6 @@ Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §6.1 (`sec:examp
 lines 1959–1972).
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open MPOTensor MPSTensor MPTensor
@@ -35,52 +31,9 @@ namespace MPSTensor.MPOSymmetry
 
 section RepS3Z3Uniqueness
 
-private theorem fin3_eq : ∀ x : Fin 3, x = 0 ∨ x = 1 ∨ x = 2 := by decide +kernel
-
-private theorem z3_hMe : ∀ x y : Fin 3, repS3Z3 0 x y = if x = y then 1 else 0 :=
-  show ∀ x y, (id repS3Z3 : Fin 3 → Fin 3 → Fin 3 → ℕ) 0 x y = if x = y then 1 else 0 by
-    decide +kernel
-
-private theorem z3_d0 (x : Fin 3) : 0 < repS3Z3 0 x x := by
-  rw [z3_hMe, ite_eq_left rfl]; exact one_pos
-
-private theorem z3_d2 : ∀ x : Fin 3, 0 < repS3Z3 2 x x := z3_d0
-
-private theorem z3_eq {x y : Fin 3} (h : 0 < repS3Z3 0 x y) : x = y := by
-  by_contra hne; rw [z3_hMe, ite_eq_right hne] at h; exact lt_irrefl _ h
-
-private theorem z3_pos_iff_ne (x y : Fin 3) : 0 < repS3Z3 1 x y ↔ x ≠ y := by
-  suffices ∀ x y, 0 < (id repS3Z3 : Fin 3 → Fin 3 → Fin 3 → ℕ) 1 x y ↔ x ≠ y from this x y
-  decide +kernel
-
-private theorem z3_ne {x y : Fin 3} (h : 0 < repS3Z3 1 x y) : x ≠ y := (z3_pos_iff_ne x y).mp h
-
-private theorem z3_sym {x y : Fin 3} (h : 0 < repS3Z3 1 x y) : 0 < repS3Z3 1 y x :=
-  (z3_pos_iff_ne y x).mpr (z3_ne h).symm
-
-private theorem z3_regauge (g : Fin 3 → Fin 3 → Fin 3 → ℂ) (hg : ∀ a x y, g a x y ≠ 0)
-    (L : MultiBlockLSymbols repS3Fusion repS3Z3) (a b x y z c : Fin 3)
-    (hi : 0 < repS3Z3 a z y) (hj : 0 < repS3Z3 b x z)
-    (hk : 0 < repS3Z3 c x y) (hμ : 0 < repS3Fusion a b c) :
-    repS3Z3Entry (regaugeMultiBlockLSymbols (scalarMultiBlockGauge repS3Z3_le_one g hg) L)
-      a b x y z c hi hj hk hμ =
-    g a z y * g b x z * (g c x y)⁻¹ * repS3Z3Entry L a b x y z c hi hj hk hμ :=
-  regaugeMultiBlockLSymbols_scalarMultiBlockGauge (Nf := fun u v w ↦ repS3Fusion u v w)
-    repS3Z3_le_one g hg L a b x y _ _
-
-private theorem z3_pent {L : MultiBlockLSymbols repS3Fusion repS3Z3}
-    (hP : MultiBlockCoupledPentagon repS3FSymbols L) (a b c e f x y z w : Fin 3)
-    (hi : 0 < repS3Z3 a z y := by decide) (hj : 0 < repS3Z3 b w z := by decide)
-    (hk : 0 < repS3Z3 c x w := by decide) (hl' : 0 < repS3Z3 e x y := by decide)
-    (hμ : 0 < repS3Fusion b c f := by decide) (hν : 0 < repS3Fusion a f e := by decide) :
-    (∑ v : Fin 3, if hv : 0 < repS3Z3 v w y ∧ 0 < repS3Fusion a b v ∧ 0 < repS3Fusion v c e then
-        repS3Z3Entry L a b w y z v hi hj hv.1 hv.2.1 *
-          repS3Z3Entry L v c x y w e hv.1 hk hl' hv.2.2 *
-          ((repS3FInt a b c e v f : ℂ) / 2) else 0) =
-      if hf : 0 < repS3Z3 f x z then
-        repS3Z3Entry L b c x z w f hj hk hf hμ * repS3Z3Entry L a f x y z e hi hf hl' hν
-      else 0 :=
-  repS3MultiBlockCoupledPentagon_of_le_one repS3Z3_le_one hP a b c e f x y z w hi hj hk hl' hμ hν
+private theorem z3_sym {x y : Fin 3} (h : 0 < repS3Z3 1 x y) : 0 < repS3Z3 1 y x := by
+  rcases fin3_eq x with rfl | rfl | rfl <;> rcases fin3_eq y with rfl | rfl | rfl <;>
+    first | exact absurd h (by decide) | decide
 
 private theorem z3_L11_diag_ne_zero {L : MultiBlockLSymbols repS3Fusion repS3Z3}
     (hInv : IsInvertibleMultiBlockLSymbol L) {x z : Fin 3} (hxz : 0 < repS3Z3 1 x z)
@@ -148,7 +101,7 @@ theorem exists_repS3Z3_diagNormalized_gaugeEquiv {L₁ : MultiBlockLSymbols repS
     rw [Fin.sum_univ_three] at h
     rcases fin3_eq x with rfl | rfl | rfl <;> rcases fin3_eq z with rfl | rfl | rfl
     all_goals first
-      | exact absurd rfl (z3_ne hxz)
+      | exact absurd hxz (by decide)
       | (apply neg_injective
          simpa [repS3FInt, repS3Z3, repS3Fusion, h1_22, h1_12, repS3CyclicSign] using h)
   have h1_sym : ∀ x y : Fin 3, (hxy : 0 < repS3Z3 1 x y) → (hyx : 0 < repS3Z3 1 y x) →
@@ -161,7 +114,7 @@ theorem exists_repS3Z3_diagNormalized_gaugeEquiv {L₁ : MultiBlockLSymbols repS
     have hhalf : (2 : ℂ)⁻¹ + (2 : ℂ)⁻¹ = 1 := by norm_num
     rcases fin3_eq x with rfl | rfl | rfl <;> rcases fin3_eq y with rfl | rfl | rfl
     all_goals first
-      | exact absurd rfl (z3_ne hxy)
+      | exact absurd hxy (by decide)
       | simpa [repS3FInt, repS3Z3, repS3Fusion, hU1L', hU1R', h1_21, hd2, repS3CyclicSign,
           ← mul_add, hhalf] using h
   have hp01_ne : repS3Z3Entry L₁ 1 1 0 0 1 0 ≠ 0 :=
@@ -221,15 +174,15 @@ theorem exists_repS3Z3_diagNormalized_gaugeEquiv {L₁ : MultiBlockLSymbols repS
     have h0x : g₂ 0 x x = 1 := by simp [g₂]
     rw [h0x, inv_one, mul_one]
     rcases fin3_eq x with rfl | rfl | rfl <;> rcases fin3_eq z with rfl | rfl | rfl
-    · exact absurd rfl (z3_ne hxz)
+    · exact absurd hxz (by decide)
     · simpa [g₂, s01] using hsq_exp _ hp01_ne
     · simpa [g₂, s02] using hsq_exp _ hp02_ne
     · rw [h1_sym 0 1 (by decide) (by decide)]; simpa [g₂, s01] using hsq_exp _ hp01_ne
-    · exact absurd rfl (z3_ne hxz)
+    · exact absurd hxz (by decide)
     · simpa [g₂, s12] using hsq_exp _ hp12_ne
     · rw [h1_sym 0 2 (by decide) (by decide)]; simpa [g₂, s02] using hsq_exp _ hp02_ne
     · rw [h1_sym 1 2 (by decide) (by decide)]; simpa [g₂, s12] using hsq_exp _ hp12_ne
-    · exact absurd rfl (z3_ne hxz)
+    · exact absurd hxz (by decide)
   have h2_diag2 : ∀ x z : Fin 3, (hxz : 0 < repS3Z3 1 x z) → (hzx : 0 < repS3Z3 1 z x) →
       repS3Z3Entry (regaugeMultiBlockLSymbols G₂ L₁) 1 1 x x z 2
         hzx hxz (z3_d2 x) (by decide) = -(repS3CyclicSign x z : ℂ) := fun x z hxz hzx ↦ by
@@ -279,9 +232,9 @@ theorem exists_multiBlockLSymbolGaugeEquiv_repS3Z3_of_diagNormalized
     rcases fin3_eq x with rfl | rfl | rfl <;> rcases fin3_eq y with rfl | rfl | rfl <;>
       rcases fin3_eq z with rfl | rfl | rfl
     all_goals first
-      | exact absurd rfl (z3_ne hxy)
-      | exact absurd rfl (z3_ne hxz)
-      | exact absurd rfl (z3_ne hzy)
+      | exact absurd hxy (by decide)
+      | exact absurd hxz (by decide)
+      | exact absurd hzy (by decide)
       | simpa [repS3FInt, repS3Z3, repS3Fusion, hU2R', h2_diag0] using h
   have hprod_B : ∀ x y z : Fin 3, (hxy : 0 < repS3Z3 1 x y) → (hxz : 0 < repS3Z3 1 x z) →
       (hzy : 0 < repS3Z3 1 z y) →
@@ -294,9 +247,9 @@ theorem exists_multiBlockLSymbolGaugeEquiv_repS3Z3_of_diagNormalized
     rcases fin3_eq x with rfl | rfl | rfl <;> rcases fin3_eq y with rfl | rfl | rfl <;>
       rcases fin3_eq z with rfl | rfl | rfl
     all_goals first
-      | exact absurd rfl (z3_ne hxy)
-      | exact absurd rfl (z3_ne hxz)
-      | exact absurd rfl (z3_ne hzy)
+      | exact absurd hxy (by decide)
+      | exact absurd hxz (by decide)
+      | exact absurd hzy (by decide)
       | simpa [repS3FInt, repS3Z3, repS3Fusion, hU2L', h2_21, h2_diag0, h2_diag2,
           repS3CyclicSign, hhalf] using h.symm
   have hq_21 : repS3Z3Entry L₂ 1 1 2 1 0 1 = lam⁻¹ :=
@@ -320,9 +273,9 @@ theorem exists_multiBlockLSymbolGaugeEquiv_repS3Z3_of_diagNormalized
         if repS3CyclicSign x y = 1 then lam else lam⁻¹ := fun x y z hi hj hk ↦ by
     rcases fin3_eq x with rfl | rfl | rfl <;> rcases fin3_eq y with rfl | rfl | rfl <;>
       rcases fin3_eq z with rfl | rfl | rfl
-    all_goals try exact absurd rfl (z3_ne hi)
-    all_goals try exact absurd rfl (z3_ne hj)
-    all_goals try exact absurd rfl (z3_ne hk)
+    all_goals try exact absurd hi (by decide)
+    all_goals try exact absurd hj (by decide)
+    all_goals try exact absurd hk (by decide)
     · simp [repS3CyclicSign, lam]
     · simpa [repS3CyclicSign] using hq_02
     · simpa [repS3CyclicSign] using hq_10
@@ -370,36 +323,40 @@ theorem exists_multiBlockLSymbolGaugeEquiv_repS3Z3_of_diagNormalized
         have hc : c = 0 ∨ c = 2 := by
           rcases fin3_eq c with rfl | rfl | rfl
           · exact Or.inl rfl
-          · exact absurd rfl (z3_ne hk)
+          · exact absurd hk (by rcases fin3_eq x with rfl | rfl | rfl <;> decide)
           · exact Or.inr rfl
         rcases hc with rfl | rfl
         · rw [h2_diag0 x z hj hi]
           rcases fin3_eq x with rfl | rfl | rfl <;> rcases fin3_eq z with rfl | rfl | rfl
           all_goals first
-            | exact absurd rfl (z3_ne hj)
+            | exact absurd hj (by decide)
             | simp [g₃, repS3Z3Int, repS3CyclicSign, hmu_ne]
         · rw [h2_diag2 x z hj hi]
           rcases fin3_eq x with rfl | rfl | rfl <;> rcases fin3_eq z with rfl | rfl | rfl
           all_goals first
-            | exact absurd rfl (z3_ne hj)
+            | exact absurd hj (by decide)
             | simp [g₃, repS3Z3Int, repS3CyclicSign, hmu_ne]
       · have hc : c = 1 := by
           rcases fin3_eq c with rfl | rfl | rfl
-          · exact absurd (z3_eq hk) hxy
+          · exfalso; rcases fin3_eq x with rfl | rfl | rfl <;> rcases fin3_eq y with rfl | rfl | rfl
+            all_goals first | exact hxy rfl | exact absurd hk (by decide)
           · rfl
-          · exact absurd (z3_eq hk) hxy
+          · exfalso; rcases fin3_eq x with rfl | rfl | rfl <;> rcases fin3_eq y with rfl | rfl | rfl
+            all_goals first | exact hxy rfl | exact absurd hk (by decide)
         subst hc; rw [h2_off x y z hi hj hk]
         rcases fin3_eq x with rfl | rfl | rfl <;> rcases fin3_eq y with rfl | rfl | rfl <;>
           rcases fin3_eq z with rfl | rfl | rfl
         all_goals first
           | exact absurd rfl hxy
-          | exact absurd rfl (z3_ne hi)
-          | exact absurd rfl (z3_ne hj)
+          | exact absurd hi (by decide)
+          | exact absurd hj (by decide)
           | (simp only [g₃, repS3Z3Int, repS3CyclicSign, ← hmu_cube]
              norm_num; field_simp [hmu_ne])
     · have hc : c = 1 := by rcases fin3_eq c with rfl | rfl | rfl <;>
         first | rfl | exact absurd hμ (by decide)
-      have hzx : z = x := (z3_eq hj).symm
+      have hzx : z = x := by
+        rcases fin3_eq x with rfl | rfl | rfl <;> rcases fin3_eq z with rfl | rfl | rfl <;>
+          first | rfl | exact absurd hj (by decide)
       subst hc; subst z
       change repS3Z3Entry (regaugeMultiBlockLSymbols G₃ L₂) 1 2 x y x 1 hi hj hk hμ =
         (repS3Z3Int 1 2 x y x 1 : ℂ)
@@ -411,7 +368,9 @@ theorem exists_multiBlockLSymbolGaugeEquiv_repS3Z3_of_diagNormalized
     · exact (hU3R 2 x y _ _).trans (by simp [repS3Z3LSymbol, repS3Z3Int])
     · have hc : c = 1 := by rcases fin3_eq c with rfl | rfl | rfl <;>
         first | rfl | exact absurd hμ (by decide)
-      have hzy : z = y := z3_eq hi
+      have hzy : z = y := by
+        rcases fin3_eq y with rfl | rfl | rfl <;> rcases fin3_eq z with rfl | rfl | rfl <;>
+          first | rfl | exact absurd hi (by decide)
       subst hc; subst z
       change repS3Z3Entry (regaugeMultiBlockLSymbols G₃ L₂) 2 1 x y y 1 hi hj hk hμ =
         (repS3Z3Int 2 1 x y y 1 : ℂ)
@@ -421,8 +380,12 @@ theorem exists_multiBlockLSymbolGaugeEquiv_repS3Z3_of_diagNormalized
       simp [repS3Z3Int]
     · have hc : c = 0 := by rcases fin3_eq c with rfl | rfl | rfl <;>
         first | rfl | exact absurd hμ (by decide)
-      have hzx : z = x := (z3_eq hj).symm
-      have hzy : z = y := z3_eq hi
+      have hzx : z = x := by
+        rcases fin3_eq x with rfl | rfl | rfl <;> rcases fin3_eq z with rfl | rfl | rfl <;>
+          first | rfl | exact absurd hj (by decide)
+      have hzy : z = y := by
+        rcases fin3_eq y with rfl | rfl | rfl <;> rcases fin3_eq z with rfl | rfl | rfl <;>
+          first | rfl | exact absurd hi (by decide)
       subst hc; subst hzx; subst hzy
       change repS3Z3Entry (regaugeMultiBlockLSymbols G₃ L₂) 2 2 z z z 0 hi hj hk hμ =
         (repS3Z3Int 2 2 z z z 0 : ℂ)

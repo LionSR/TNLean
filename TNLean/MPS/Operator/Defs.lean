@@ -54,8 +54,8 @@ Verstraete):
 
 The tensor with trivial bond whose letters are the Kronecker deltas `δ_{ij}` generates the
 identity operator at every system size. It is the empty vertical stack of
-`TNLean/MPS/MPDO/StackedLayers.lean`, and worked examples identify their own identity tensors
-with it.
+`TNLean/MPS/CanonicalForm/SimpleMPO/StackedLayers.lean`, and worked examples identify their own
+identity tensors with it.
 
 ### Main definitions
 

@@ -45,7 +45,7 @@ theorem IsGInjective.precomp_of_injective_commute
   · intro x hx hzero
     have hmem : K x ∈ ρ.invariants := by
       intro g
-      rw [← Module.End.mul_apply, ← (hc g).eq, Module.End.mul_apply, hx g]
+      rw [← mul_apply_eq_comp, ← (hc g).eq, mul_apply_eq_comp, hx g]
     exact hK (by simpa using ha.injOn_invariants (K x) hmem hzero)
 
 variable {V : Type*} [Fintype V] [DecidableEq V]

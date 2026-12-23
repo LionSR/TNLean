@@ -41,6 +41,16 @@ namespace MPOTensor
 
 variable {α β : Type*} {da db Da Db : ℕ}
 
+/-- The index is unchanged by adjoining unused bond directions. -/
+theorem IsMPU.index_padBond {D : ℕ} [Fintype α] [DecidableEq α] [Nonempty α] [NeZero D]
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U) (D' : ℕ) (h : D ≤ D') :
+    have : NeZero D' := ⟨by have := NeZero.pos D; omega⟩
+    (hU.padBond D' h).index = hU.index := by
+  have : NeZero D' := ⟨by have := NeZero.pos D; omega⟩
+  exact IsMPU.index_eq_of_mpo_eq (hU.padBond D' h) hU fun N hN =>
+    have : NeZero N := ⟨by omega⟩
+    mpo_padBond U h N
+
 /-- The representative index depends only on the tensor, not on the supplied
 proof that it generates matrix product unitaries. -/
 private theorem IsMPU.index_congr [Fintype α] [DecidableEq α] [Nonempty α] [NeZero Da]
@@ -49,7 +59,7 @@ private theorem IsMPU.index_congr [Fintype α] [DecidableEq α] [Nonempty α] [N
   subst h
   rfl
 
-private theorem blockOp_reindexPhysical {D : ℕ} (e : α ≃ β)
+theorem blockOp_reindexPhysical {D : ℕ} (e : α ≃ β)
     (U : MPTensor (β × β) (Fin D)) (k : ℕ) :
     (reindexPhysical e U).blockOp k =
       reindexPhysical (Equiv.arrowCongr (Equiv.refl (Fin k)) e) (U.blockOp k) := by

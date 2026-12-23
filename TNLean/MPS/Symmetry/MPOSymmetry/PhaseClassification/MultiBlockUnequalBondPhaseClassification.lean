@@ -46,10 +46,6 @@ Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §§3 & 5 (`defph
 1240–1331, 1551–1777) and Appendix B (lines 2463–2466).
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open MPOTensor MPSTensor
@@ -301,24 +297,6 @@ end AutomaticHaarCointegral
 
 section UnequalBondPhaseClassification
 
-/-- Rescaling each analysis map by `t⁻¹` and each synthesis map by `t` preserves a biorthogonal
-decomposition. -/
-private theorem isBiorthogonalDecomposition_inv_smul_smul {ι : Type*} [Fintype ι] {α : Type*}
-    {D : ℕ} {δ : ι → ℕ} {B : MPTensor α (Fin D)} {A : ∀ c : ι, MPTensor α (Fin (δ c))}
-    {V : ∀ c : ι, Matrix (Fin (δ c)) (Fin D) ℂ} {W : ∀ c : ι, Matrix (Fin D) (Fin (δ c)) ℂ}
-    (h : IsBiorthogonalDecomposition B A V W) (t : ι → ℂ) (ht : ∀ c, t c ≠ 0) :
-    IsBiorthogonalDecomposition B A (fun c ↦ (t c)⁻¹ • V c) (fun c ↦ t c • W c) where
-  retract c := by
-    rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, inv_mul_cancel₀ (ht c), one_smul,
-      h.retract]
-  orthogonal c b hcb := by
-    rw [Matrix.smul_mul, Matrix.mul_smul, h.orthogonal c b hcb, smul_zero, smul_zero]
-  letter i := by
-    rw [h.letter i]
-    refine Finset.sum_congr rfl fun c _ ↦ ?_
-    rw [Matrix.smul_mul, Matrix.mul_smul, Matrix.smul_mul, smul_smul, inv_mul_cancel₀ (ht c),
-      one_smul]
-
 /-- On a one-dimensional unit bond, the diagonal unit fusion Gram entry is the squared modulus of
 the single matrix entry. -/
 private theorem fusionGramMatrix_unit_eq {r : ℕ} {χ : Fin r → ℕ}
@@ -545,7 +523,7 @@ private theorem exists_coboundaryScale_fusionGram_eq {r d₀ d₁ : ℕ} {χ₀ 
   let cβ (a b c : Fin r) : ℂ := β a * β b * (β c)⁻¹
   have hcβ_ne (a b c) : cβ a b c ≠ 0 :=
     mul_ne_zero (mul_ne_zero (hβ a) (hβ b)) (inv_ne_zero (hβ c))
-  refine ⟨β, hβ, fun a b ↦ isBiorthogonalDecomposition_inv_smul_smul (hF₁t a b)
+  refine ⟨β, hβ, fun a b ↦ IsBiorthogonalDecomposition.inv_smul_smul (hF₁t a b)
       (fun q ↦ cβ a b q.1) fun q ↦ hcβ_ne a b q.1,
     fun a b c ↦ fusionGramMatrix_smul_eq cβ (Complex.ofReal_ne_zero.mpr
       (pow_pos (div_pos (mul_pos (hκ a) (hκ b)) (hκ c)) 2).ne') (hGramF a b c)

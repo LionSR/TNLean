@@ -536,12 +536,12 @@ theorem HasLineWalls.homogenize {ι : Type*} {g : ℝ × ℝ → ι} (hg : HasLi
     HasLineWalls wallNormals (homogenize (⋃ Q ∈ M, ball (blockCorner n Q) t) P g) := by
   have hU : HasLineWalls wallNormals fun q => q ∈ ⋃ Q ∈ M, ball (blockCorner n Q) t := by
     have key : (fun q => q ∈ ⋃ Q ∈ M, ball (blockCorner n Q) t) =
-        fun q => ¬ ∀ Q : M, ¬ q ∈ ball (blockCorner n Q.1) t := by
+        fun q => ¬ ∀ Q : M, ¬ q ∈ ball (blockCorner n Q.val) t := by
       funext q
       simp only [mem_iUnion, exists_prop, Subtype.forall, not_forall, not_not]
     rw [key]
     exact (HasLineWalls.forall fun Q : M =>
-      (hasLineWalls_mem_ball (blockCorner n Q.1) t).comp Not).comp Not
+      (hasLineWalls_mem_ball (blockCorner n Q.val) t).comp Not).comp Not
   exact hU.ite (hasLineWalls_const P) hg
 
 /-- **The block guide has its walls on the grid lines.** -/

@@ -119,8 +119,6 @@ private theorem sequentialSynthesis_eq (a b x : Fin 2)
   rw [sequentialActionSynthesis_apply]
   simp [sequentialSynthesisGolden, actionSynthesis, map_sum, map_mul]
 
-/-! The gauged maps enter the contractions below many times, so their entries are tabulated. -/
-
 private theorem fusionAna_tab (a b c : Fin 2) (μ : Fin (fibMult a b c)) :
     fusionAnalysisGolden a b c μ =
       Matrix.tabulate (channelGauge a b c • fibFusionAnalysisGolden a b c) :=
@@ -141,7 +139,6 @@ private theorem actionSyn_tab (a b c : Fin 2) (μ : Fin (fibMult a b c)) :
       Matrix.tabulate (channelGaugeInv a b c • fibActSynthesisGolden a b c) :=
   (Matrix.tabulate_eq _).symm
 
-set_option maxRecDepth 8000 in
 private theorem action_crossGolden : ∀ (a b x y : Fin 2)
     (p : SequentialActionMultiplicity fibMult a b x y)
     (q : FusionActionMultiplicity fibMult fibMult a b x y),
@@ -152,7 +149,6 @@ private theorem action_crossGolden : ∀ (a b x y : Fin 2)
   delta sequentialAnalysisGolden fusionActionSynthesisGolden
   decide_sparse [fusionSyn_tab, actionAna_tab, actionSyn_tab]
 
-set_option maxRecDepth 8000 in
 private theorem action_inverseCrossGolden : ∀ (a b x y : Fin 2)
     (q : FusionActionMultiplicity fibMult fibMult a b x y)
     (p : SequentialActionMultiplicity fibMult a b x y),
@@ -163,7 +159,6 @@ private theorem action_inverseCrossGolden : ∀ (a b x y : Fin 2)
   delta fusionActionAnalysisGolden sequentialSynthesisGolden
   decide_sparse [fusionAna_tab, actionAna_tab, actionSyn_tab]
 
-set_option maxRecDepth 8000 in
 private theorem action_crossFinalGolden : ∀ (a b x y v : Fin 2), y ≠ v →
     ∀ (p : SequentialActionMultiplicity fibMult a b x y)
       (q : FusionActionMultiplicity fibMult fibMult a b x v),
@@ -276,7 +271,6 @@ def printedInverseLGolden (a b x y : Fin 2) :
       (SequentialActionMultiplicity fibMult a b x y) GoldenInt :=
   fun q p ↦ fibFSymbolGolden a b x y q.1 p.1
 
-set_option maxRecDepth 8000 in
 private theorem printedL_inverseGolden : ∀ a b x y : Fin 2,
     printedLGolden a b x y * printedInverseLGolden a b x y = 1 ∧
       printedInverseLGolden a b x y * printedLGolden a b x y = 1 := by
@@ -321,7 +315,6 @@ def fusionRightSynthesisGolden (a b x y : Fin 2)
     fusionSynthesisGolden b x p.1 p.2.1 (finProdFinEquiv (v.1.2, v.2)) t *
       fusionSynthesisGolden a p.1 y p.2.2 (finProdFinEquiv (v.1.1, t)) u
 
-set_option maxRecDepth 8000 in
 private theorem fusion_crossGolden : ∀ (a b x y : Fin 2)
     (q : FusionLeftMultiplicity fibMult a b x y)
     (p : FusionRightMultiplicity fibMult a b x y),

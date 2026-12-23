@@ -48,9 +48,9 @@ def transportScanRound : ScanRound ι (CoherentSphere (∀ v, Fin (n v))) where
   good := good
   splitOld := fun i h => ⟨h, none⟩ ∈ D.splitLeaves E i
   splitNew := fun i h c => ⟨h, some c⟩ ∈ D.splitLeaves E i
-  etaOld := fun i h θ => D.splitEta E i ⟨h, none⟩ θ.1
-  etaNew := fun i h c θ => D.splitEta E i ⟨h, some c⟩ θ.1
-  choiceGain := fun h θ => D.choiceEntropySymbol n h (fun x => θ.1 x)
+  etaOld := fun i h θ => D.splitEta E i ⟨h, none⟩ θ.val
+  etaNew := fun i h c θ => D.splitEta E i ⟨h, some c⟩ θ.val
+  choiceGain := fun h θ => D.choiceEntropySymbol n h (fun x => θ.val x)
   μOld := fun k p h => D.transportLeafMeasure n t k (pre k) p ⟨h, none⟩
   μNew := fun k p h c => D.transportLeafMeasure n t k (pre k) p ⟨h, some c⟩
   logNormSq := fun k p => Real.log (Transport.filteredNormSq (D.rootPath n t k p) (pre k))
@@ -72,7 +72,7 @@ instance isFiniteMeasure_transportScanRound_new (k : ℕ) (p : ℝ) (h : H) (c :
 theorem integral_transportScanRound_old (hD : D.IsAdmissible) (ht : 0 ≤ t)
     (k : ℕ) (hcomm : D.CrossBandCommute n t k) (p : ℝ) (h : H)
     {f : ((∀ v, Fin (n v)) → ℂ) → ℝ} (hf : Continuous f) :
-    (∫ θ, f (fun x => θ.1 x) ∂(transportScanRound D n E good t pre).μOld k p h) =
+    (∫ θ, f (fun x => θ.val x) ∂(transportScanRound D n E good t pre).μOld k p h) =
       D.oldFourierCoherentIntegral n t k (pre k) p h f :=
   D.integral_transportLeafMeasure n t k (pre k) p ⟨h, none⟩ hD ht hcomm hf
 
@@ -80,7 +80,7 @@ theorem integral_transportScanRound_old (hD : D.IsAdmissible) (ht : 0 ≤ t)
 theorem integral_transportScanRound_new (hD : D.IsAdmissible) (ht : 0 ≤ t)
     (k : ℕ) (hcomm : D.CrossBandCommute n t k) (p : ℝ) (h : H) (c : C h)
     {f : ((∀ v, Fin (n v)) → ℂ) → ℝ} (hf : Continuous f) :
-    (∫ θ, f (fun x => θ.1 x) ∂(transportScanRound D n E good t pre).μNew k p h c) =
+    (∫ θ, f (fun x => θ.val x) ∂(transportScanRound D n E good t pre).μNew k p h c) =
       ∫ u, Transport.fourierWeight u *
         realCoherentIntegral k (TransportData.base n) (D.state n t k (pre k) p ⟨h, some c⟩ u) f :=
   D.integral_transportLeafMeasure n t k (pre k) p ⟨h, some c⟩ hD ht hcomm hf

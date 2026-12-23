@@ -36,10 +36,6 @@ Establishes the spectral and algebraic locking theorems needed to transfer multi
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §5 (lines 517–605, 1551–1650).
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open Filter Topology MPOTensor MPSTensor MPTensor
@@ -48,31 +44,6 @@ open scoped BigOperators Matrix ComplexOrder MatrixOrder InnerProductSpace Matri
 namespace MPSTensor.MPOSymmetry
 
 /-! ### Vandermonde strict spectral bound from vanishing power traces -/
-
-private theorem multiset_map_sum_eq_sum_toFinset_count' (s : Multiset ℂ) (f : ℂ → ℂ) :
-    (s.map f).sum = ∑ z ∈ s.toFinset, (s.count z : ℂ) * f z := by
-  classical
-  induction s using Multiset.induction_on with
-  | empty => simp
-  | cons a s ih =>
-    rw [Multiset.map_cons, Multiset.sum_cons, ih]
-    by_cases ha : a ∈ s
-    · have hfin : (a ::ₘ s).toFinset = s.toFinset := by
-        ext x; simp only [Multiset.mem_toFinset, Multiset.mem_cons]
-        exact ⟨fun h ↦ h.elim (fun h' ↦ h' ▸ ha) id, Or.inr⟩
-      rw [hfin, ← Finset.add_sum_erase _ _ (Multiset.mem_toFinset.mpr ha),
-        ← Finset.add_sum_erase _ _ (Multiset.mem_toFinset.mpr ha)]
-      have hrest : ∑ x ∈ s.toFinset.erase a, ((a ::ₘ s).count x : ℂ) * f x =
-          ∑ x ∈ s.toFinset.erase a, (s.count x : ℂ) * f x :=
-        Finset.sum_congr rfl fun x hx ↦ by
-          rw [Multiset.count_cons_of_ne (Finset.ne_of_mem_erase hx)]
-      rw [hrest, Multiset.count_cons_self, Nat.cast_add, Nat.cast_one]; ring
-    · have hfin : (a ::ₘ s).toFinset = insert a s.toFinset := by ext x; simp
-      rw [hfin, Finset.sum_insert (by simp [ha]), Multiset.count_cons_self,
-        Multiset.count_eq_zero.mpr ha, Nat.zero_add, Nat.cast_one, one_mul]
-      congr 1
-      refine Finset.sum_congr rfl fun x hx ↦ ?_
-      rw [Multiset.count_cons_of_ne (fun h ↦ by subst h; exact ha (Multiset.mem_toFinset.mp hx))]
 
 /-- **Vandermonde strict spectral bound:** if `Tr(M^N) → 0` for a square complex matrix `M`, then
 every root `z` of `M.charpoly` satisfies `‖z‖ < 1`. -/
@@ -124,7 +95,7 @@ theorem forall_norm_lt_one_of_trace_pow_tendsto_zero {n : Type*} [Fintype n] [De
       simpa only [sub_zero] using hTrDiv.sub hLtZero
     refine hsub.congr' ((eventually_ge_atTop 1).mono fun N hN ↦ ?_)
     rw [TNLean.MPS.MixedTransferSpectrum.trace_pow_eq_sum_charpoly_roots M (by omega),
-      multiset_map_sum_eq_sum_toFinset_count']
+      TNLean.MPS.MixedTransferSpectrum.multiset_map_sum_eq_sum_toFinset_count]
     have hcnt : ∀ z ∈ S₀, (M.charpoly.roots.count z : ℂ) * z ^ N / (R : ℂ) ^ N =
         (M.charpoly.rootMultiplicity z : ℂ) * (z / (R : ℂ)) ^ N := fun z _ ↦ by
       rw [Polynomial.count_roots, div_pow, mul_div_assoc]

@@ -90,7 +90,7 @@ private theorem participation_le_indicator {P : Type} [DecidableEq P] {X Y : P �
       _ ≤ 1 := h.nonprivateCount_le
   · rw [Set.indicator_of_notMem hp]
     exact (Nat.card_eq_zero.mpr
-      (Or.inl ⟨fun g ↦ hp (h.participants_subset g.1 g.2)⟩)).le
+      (Or.inl ⟨fun g ↦ hp (h.participants_subset g.val g.property)⟩)).le
 
 /-- Identifying the systems keeps a bounded change, read on the identified vectors. -/
 private theorem isBoundedChange_castSystems {P : Type} [DecidableEq P] [Fintype P]

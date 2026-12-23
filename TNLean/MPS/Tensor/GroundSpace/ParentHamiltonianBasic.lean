@@ -104,14 +104,14 @@ theorem parentRingInteraction_term_mul_self (A : MPTensor α (Fin D)) (L N : ℕ
     rw [Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec,
       parentRingInteraction_term_mulVec_apply_of_le A L N hLN i _ σ, Matrix.mulVecLin_apply,
       parentRingInteraction_term_mulVec_apply_of_le A L N hLN i ψ σ]
-    let f : NSiteSpace α L := fun τ => ψ (replaceWindow L hLN i σ τ)
+    let f : NSiteSpace α L := fun τ => ψ (replaceWindow L i σ τ)
     have hwindow :
-        (fun τ => ((parentRingInteraction A L N).term i *ᵥ ψ) (replaceWindow L hLN i σ τ)) =
+        (fun τ => ((parentRingInteraction A L N).term i *ᵥ ψ) (replaceWindow L i σ τ)) =
           parentInteraction A L f := by
       funext τ
       rw [parentRingInteraction_term_mulVec_apply_of_le A L N hLN i ψ
-        (replaceWindow L hLN i σ τ)]
-      simp [f]
+        (replaceWindow L i σ τ)]
+      simp [f, hLN]
     rw [hwindow]
     change parentInteraction A L (parentInteraction A L f) (extractWindow L i σ) =
       parentInteraction A L f (extractWindow L i σ)
@@ -162,7 +162,7 @@ omit [Fintype α] [DecidableEq α] in
 the window followed by the outside sites in cyclic order starting from \(i+L\). -/
 theorem rotate_ofFn_replaceWindow (L N : ℕ) (hLN : L ≤ N) (i : Fin N)
     (σ : (Fin N → α)) (τ : Fin L → α) (hN : 0 < N) :
-    (List.ofFn (replaceWindow L hLN i σ τ)).rotate i.val =
+    (List.ofFn (replaceWindow L i σ τ)).rotate i.val =
       List.ofFn τ ++ List.ofFn fun (j : Fin (N - L)) =>
         σ ⟨(i.val + L + j.val) % N, Nat.mod_lt _ hN⟩ := by
   apply List.ext_getElem
@@ -201,7 +201,7 @@ the \(i\) letters in front of the window. -/
 theorem twistedMPV_window_mem_groundSpace (A : MPTensor α (Fin D))
     (G : Matrix (Fin D) (Fin D) ℂ) (c : ℂ) (hG : ∀ i, G * A i = c • (A i * G))
     (L N : ℕ) (hLN : L ≤ N) (i : Fin N) (σ : (Fin N → α)) :
-    (fun τ => Matrix.trace (Kraus.evalWord A (List.ofFn (replaceWindow L hLN i σ τ)) * G))
+    (fun τ => Matrix.trace (Kraus.evalWord A (List.ofFn (replaceWindow L i σ τ)) * G))
       ∈ groundSpace A L := by
   rw [groundSpace, LinearMap.mem_range]
   have hN : 0 < N := Nat.lt_of_lt_of_le (Fin.pos i) le_rfl
@@ -209,7 +209,7 @@ theorem twistedMPV_window_mem_groundSpace (A : MPTensor α (Fin D))
     σ ⟨(i.val + L + j.val) % N, Nat.mod_lt _ hN⟩) * G), ?_⟩
   ext τ
   rw [groundSpaceMap_apply]
-  set l := List.ofFn (replaceWindow L hLN i σ τ)
+  set l := List.ofFn (replaceWindow L i σ τ)
   have hle : i.val ≤ l.length := by simp [l, List.length_ofFn]
   have hrot := rotate_ofFn_replaceWindow L N hLN i σ τ hN
   rw [List.rotate_eq_drop_append_take hle] at hrot
@@ -233,7 +233,7 @@ omit [Fintype α] [DecidableEq α] in
 `twistedMPV_window_mem_groundSpace`. -/
 lemma mpv_window_mem_groundSpace (A : MPTensor α (Fin D)) (L N : ℕ) (hLN : L ≤ N)
     (i : Fin N) (σ : (Fin N → α)) :
-    (fun τ => mpv A (replaceWindow L hLN i σ τ)) ∈ groundSpace A L := by
+    (fun τ => mpv A (replaceWindow L i σ τ)) ∈ groundSpace A L := by
   simpa [mpv, coeff] using
     twistedMPV_window_mem_groundSpace A 1 1 (fun _ => by simp) L N hLN i σ
 

@@ -43,12 +43,6 @@ namespace MPOTensor
 
 section WrappedCounterexamples
 
-private theorem commute_all_fin2_iff' {α : Type*} [Mul α] (f : Fin 2 → α) :
-    (∀ j j' : Fin 2, Commute (f j) (f j')) ↔ Commute (f 1) (f 0) :=
-  ⟨fun h ↦ h 1 0, fun h j j' ↦ by
-    fin_cases j <;> fin_cases j'
-    exacts [Commute.refl _, h.symm, h, Commute.refl _]⟩
-
 private def scalarFusion {G : Type*} (r : G → G → Circle) (a b : G) :
     Matrix.unitaryGroup (Fin 2 → Fin 1) ℂ :=
   ⟨(r a b : ℂ) • (1 : Matrix (Fin 2 → Fin 1) (Fin 2 → Fin 1) ℂ), by
@@ -174,7 +168,7 @@ theorem exists_commute_placedGaussProjector_two_not_associator_eq_one :
     simp [negOneCircle] at hval
     norm_num at hval
   refine ⟨R, _, hF, hR1, hnorm, hcoc, hPeq, ?_, hFne, fun N hN hcomm ↦ ?_⟩
-  · rw [commute_all_fin2_iff', hPeq]
+  · rw [commute_all_fin2_iff, hPeq]
   · exact hFne <| (commute_placedGaussProjector_iff_associator_eq_one_of_one_left N hN
       Nat.one_pos hF fun x ↦ (hR1 x).1).mp hcomm
 
@@ -226,7 +220,7 @@ theorem exists_commute_placedGaussProjector_two_not_wrapped_associator_ratio :
   have hcomm : ∀ j j' : Fin 2, Commute
       (placedGaussProjector 1 (Multiplicative (ZMod 4)) 2 le_rfl j R)
       (placedGaussProjector 1 (Multiplicative (ZMod 4)) 2 le_rfl j' R) := by
-    rw [commute_all_fin2_iff', commute_placedGaussProjector_two_iff_sectorBlocks]
+    rw [commute_all_fin2_iff, commute_placedGaussProjector_two_iff_sectorBlocks]
     intro h₀ h₁ g₀ g₁
     rw [wrappedSectorBlockRightLeft, wrappedSectorBlockLeftRight]
     have hcond1 (k₀ : Multiplicative (ZMod 4)) :
@@ -604,7 +598,7 @@ private theorem lgLift_commute_placedGaussProjector_two_phaseRegauge :
       Matrix.mem_unitaryGroup_iff.mp (R' h₀ h₁).property, Matrix.one_mul]
     rw [Matrix.mul_assoc, Matrix.mul_assoc, Matrix.mem_unitaryGroup_iff.mp
       (swapTwoSiteMatter_mem_unitaryGroup (R' g₁ g₀).property), Matrix.mul_one]
-  rw [commute_all_fin2_iff', commute_placedGaussProjector_two_iff_sectorBlocks]
+  rw [commute_all_fin2_iff, commute_placedGaussProjector_two_iff_sectorBlocks]
   intro h₀ h₁ g₀ g₁
   have hcond1 (k₀ : G) : k₀⁻¹ * (g₀ * g₁) * k₀ = h₁ * h₀ ↔ g₀ * g₁ = h₀ * h₁ := by
     rw [mul_comm h₁ h₀, mul_comm k₀⁻¹, mul_assoc, inv_mul_cancel, mul_one]
@@ -767,7 +761,7 @@ theorem exists_anomalous_normalized_phaseRegauge_commute_placedGaussProjector_tw
       (placedGaussProjector 2 G 2 le_rfl j R) (placedGaussProjector 2 G 2 le_rfl j' R) := by
     intro hcomm
     have hblk := (commute_placedGaussProjector_two_iff_sectorBlocks R).mp
-      ((commute_all_fin2_iff' fun j ↦ placedGaussProjector 2 G 2 le_rfl j R).mp hcomm)
+      ((commute_all_fin2_iff fun j ↦ placedGaussProjector 2 G 2 le_rfl j R).mp hcomm)
       (1, 1) (s, 1) (1, 1) (s, 1)
     have hcmp (a b c d : G) : Matrix.unitaryFactorizationComparison R a b c d =
         Matrix.unitaryFactorizationComparison lgUnitary a.1 b.1 c.1 d.1 := rfl

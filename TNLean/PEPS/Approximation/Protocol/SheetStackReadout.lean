@@ -16,9 +16,9 @@ trivial tags, and the other reference factors form the vector `Ξ` of registers 
 (`06-geometry.tex`, lines 669–681).
 
 This file computes the final regrouping `EncodedFrame.readoutCircuit` of
-`TNLean.PEPS.Approximation.SheetStackReadoutCircuit` on the reference vector of a sheet stack.
-After the regrouping, the physical-private readout of the reference vector is `Ω ⊗ Ξ`, where `Ξ`
-is the vector of the private registers (`EncodedFrame.readoutPrivateRef`), of the norm of the
+`TNLean.PEPS.Approximation.Frames.SheetStackReadoutCircuit` on the reference vector of a sheet
+stack. After the regrouping, the physical-private readout of the reference vector is `Ω ⊗ Ξ`, where
+`Ξ` is the vector of the private registers (`EncodedFrame.readoutPrivateRef`), of the norm of the
 reference vector of the other sheets (`EncodedFrame.physicalReadout_readoutCircuit_stackRef`).
 With the total hole count of the other sheets at most `C L³` this norm is between `1 - C L⁻⁵⁷`
 and `1` (`EncodedFrame.exists_readoutCircuit_norm`). For a protocol, the physical-private readout

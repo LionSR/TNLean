@@ -48,7 +48,7 @@ theorem openRegionWeight_groupBondTensor_congr_on (R : Finset V)
   unfold regionIncidentWeight
   apply Finset.prod_congr rfl
   intro v _
-  exact congrFun (congrFun (hab v v.2) _) _
+  exact congrFun (congrFun (hab v v.property) _) _
 
 /-- A finite coherent identity on every native boundary column gives the same
 identity between actual globally contracted states when the exterior tensors agree.

@@ -10,7 +10,6 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 
 The error of arXiv:2307.01696, eq. (1), is not a metric. The squared
 phase-aligned distance gives the triangle bound used for circuit conversion.
-These declarations are re-exported by `CircuitEquivalence`.
 -/
 
 open scoped ComplexOrder InnerProductSpace

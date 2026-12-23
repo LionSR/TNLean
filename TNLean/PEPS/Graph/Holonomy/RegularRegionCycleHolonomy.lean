@@ -37,21 +37,21 @@ variable {G : Type*} [Group G]
 
 /-- The original native internal edges outside a chosen region tree. -/
 abbrev RegionCycleEdge (R : Finset V) (T : SimpleGraph {v : V // v ∈ R}) :=
-  {e : {e : Edge Γ // e.1.1 ∈ R ∧ e.1.2 ∈ R} //
-    ¬ T.Adj ⟨e.1.1.1, e.2.1⟩ ⟨e.1.1.2, e.2.2⟩}
+  {e : {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R} //
+    ¬ T.Adj ⟨e.val.val.1, e.property.1⟩ ⟨e.val.val.2, e.property.2⟩}
 
 /-- Restriction of the original native operators to the edges of the induced
 region graph, using the existing internal-edge equivalence. -/
 def regularRegionInternalOperators (R : Finset V) (u : Edge Γ → G) :
     Edge (Γ.induce (R : Set V)) → G :=
-  fun e => u (inducedRegionEdgeEquiv R e).1
+  fun e => u (inducedRegionEdgeEquiv R e).val
 
 /-- A cycle tuple supplies the operators outside the tree, while each tree edge
 has identity operator. The edges are those of the actual induced region graph. -/
 def regularRegionCycleOperators (R : Finset V) (T : SimpleGraph {v : V // v ∈ R})
     [DecidableRel T.Adj] (z : RegionCycleEdge (Γ := Γ) R T → G) :
     Edge (Γ.induce (R : Set V)) → G :=
-  fun e => if he : T.Adj e.1.1 e.1.2 then 1 else
+  fun e => if he : T.Adj e.val.1 e.val.2 then 1 else
     z ⟨inducedRegionEdgeEquiv R e, he⟩
 
 /-- The group word obtained from the actual walk, with one free generator per
@@ -130,7 +130,7 @@ theorem regularRegionCycleOperators_treeGauge (R : Finset V)
     (T : SimpleGraph {v : V // v ∈ R}) [DecidableRel T.Adj]
     (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : {v // v ∈ R})
     (u : Edge Γ → G) :
-    regularVertexGaugeOperators (regularRegionTreeGauge R T hT htree o u).1
+    regularVertexGaugeOperators (regularRegionTreeGauge R T hT htree o u).val
         (regularRegionInternalOperators R u) =
       regularRegionCycleOperators R T (regularRegionTreeCycleResidual R T hT htree o u) := by
   funext e
@@ -150,9 +150,9 @@ theorem regularRegionCycleWord_eval_treeResidual (R : Finset V)
     (p : (Γ.induce (R : Set V)).Walk v w) :
     FreeGroup.lift (regularRegionTreeCycleResidual R T hT htree o u)
         (regularRegionCycleWord R T p) =
-      ((regularRegionTreeGauge R T hT htree o u).1 w)⁻¹ *
+      ((regularRegionTreeGauge R T hT htree o u).val w)⁻¹ *
         regularWalkHolonomy (regularRegionInternalOperators R u) p *
-          (regularRegionTreeGauge R T hT htree o u).1 v := by
+          (regularRegionTreeGauge R T hT htree o u).val v := by
   rw [regularRegionCycleWord_eval, ← regularRegionCycleOperators_treeGauge,
     regularWalkHolonomy_gauge]
 
@@ -177,10 +177,10 @@ theorem regularWalkHolonomy_eq_cycleWord_eval (R : Finset V)
     (u : Edge Γ → G) {v w : {v : V // v ∈ R}}
     (p : (Γ.induce (R : Set V)).Walk v w) :
     regularWalkHolonomy (regularRegionInternalOperators R u) p =
-      (regularRegionTreeGauge R T hT htree o u).1 w *
+      (regularRegionTreeGauge R T hT htree o u).val w *
         FreeGroup.lift (regularRegionTreeCycleResidual R T hT htree o u)
           (regularRegionCycleWord R T p) *
-        ((regularRegionTreeGauge R T hT htree o u).1 v)⁻¹ := by
+        ((regularRegionTreeGauge R T hT htree o u).val v)⁻¹ := by
   rw [regularRegionCycleWord_eval_treeResidual]
   group
 

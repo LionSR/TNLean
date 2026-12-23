@@ -571,7 +571,7 @@ private lemma exists_globalGauge_of_cyclic_corner_proportional
     rw [hφ_star]
     have hcob := hφ u
     change κ (u + q' - q') = φ (u + q') * (φ (u + q' + 1))⁻¹ at hcob
-    convert hcob.symm using 1; abel
+    convert hcob.symm using 1; abel_nf
   have hprop : ∀ (u : Fin m) (i : α),
       P u * A i * P (u + 1) =
         ξ • (V (u + q') * (Q (u + q') * B i * Q (u + q' + 1)) *
@@ -633,7 +633,7 @@ private lemma sum_transportedCornerLetter_star_mul
           cornerLetter Q B (k + q') i) * (U' (k + 1))ᴴ := by
         rw [Finset.mul_sum, Finset.sum_mul]
     _ = U' (k + 1) * Q (k + 1 + q') * (U' (k + 1))ᴴ := by
-        rw [hQcorner_norm]; congr 2; abel
+        rw [hQcorner_norm]; congr 2; abel_nf
     _ = P (k + 1) := by rw [hU_Q, hU'_U_star]
 
 /-- Full-cycle contraction step for periodic-overlap Case 3.
@@ -665,9 +665,9 @@ tensors; comparing the resulting norm identities is what forces the gauge phases
 produced by the contraction to have unit modulus.
 
 The available chain inputs are `blockDecompositionMap` /
-`Kraus.IsNBlkInjective.exists_rightInverse` in `MPS/Chain/OneSidedInverse.lean`
+`Kraus.IsNBlkInjective.exists_rightInverse` in `QICLean/Kraus/Injectivity.lean`
 (realizing Ω_u for a chosen injective word length) and the two-site
-proportionality theorem `tensor_proportional` in `MPS/Chain/TensorEquality.lean`.
+proportionality theorem `tensor_proportional` in `TNLean/MPS/Tensor/Words/OneSidedInverse.lean`.
 The finite-cycle phase choice in lines 1093--1102 is now isolated as
 `Fin.exists_complex_unit_cyclic_coboundary_of_prod_eq_one`; the
 offset-indexed form needed for the sector match `(u, u + q)` is
@@ -694,12 +694,6 @@ lemma sectorTensor_proportional_of_blockedMatch
     (hB_blocks_lc :
       ∀ k, ∑ i : (Fin m → α),
         (blocksB k i)ᴴ * blocksB k i = 1)
-    (_hA_mpv :
-      SameMPV (Kraus.block A m)
-        (toTensorFromBlocks (μ := fun _ => 1) blocksA))
-    (_hB_mpv :
-      SameMPV (Kraus.block B m)
-        (toTensorFromBlocks (μ := fun _ => 1) blocksB))
     {PA PB : Fin m → MatrixAlg D}
     {φA : (k : Fin m) →
       Matrix (Fin (dimA k)) (Fin (dimA k)) ℂ ≃ₗ[ℂ] cornerSubmodule (PA k)}

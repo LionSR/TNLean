@@ -22,7 +22,7 @@ namespace MPOTensor
 
 /-- Nonzero scaling preserves both source-cut ranks. Source: CPSV17,
 `II_SVD`, lines 463–486, applied to scalar-multiple source cuts. -/
-theorem source_ranks_smul {α : Type*} [Fintype α] {D : ℕ}
+theorem source_ranks_smul {α : Type*} [Finite α] {D : ℕ}
     (U : MPTensor (α × α) (Fin D)) {c : ℂ} (hc : c ≠ 0) :
     r[c • U] = r[U] ∧ ℓ[c • U] = ℓ[U] := by
   constructor

@@ -112,8 +112,8 @@ def treatedFrame (P : AdaptivePatchSupply (cellCenterPos L) Ω B₀ C c 60 L)
       Finset (ℝ × ℝ)) : Set (ℝ × ℝ)).Pairwise fun z z' =>
       Disjoint (suppliedPatch P _ hr z).outer (suppliedPatch P _ hr z').outer then
     guideFrame (cellCenterPos L) q (treatedGuide R.val.1 R.val.index t M L₀ g) (labelParty R)
-      guidePlaceholder rank (treatedVertices k R.val.1 t M
-          (treatedGuide R.val.1 R.val.index t M L₀ g))
+      guidePlaceholder rank (treatedVertices k R.val.1 t M (treatedGuide R.val.1 R.val.index t
+        M L₀ g))
       (suppliedPatch P _ hr) h
   else Frame.raw fun _ => .inl R.val
 
@@ -129,8 +129,8 @@ theorem treatedFrame_eq {ε₀ t : ℝ} {hr : ∀ _ : ℝ × ℝ, 0 < ε₀ * t 
       Disjoint (suppliedPatch P _ hr z).outer (suppliedPatch P _ hr z').outer) :
     treatedFrame (q := q) P rank R hr M L₀ g =
       guideFrame (cellCenterPos L) q (treatedGuide R.val.1 R.val.index t M L₀ g) (labelParty R)
-        guidePlaceholder rank (treatedVertices k R.val.1 t M
-            (treatedGuide R.val.1 R.val.index t M L₀ g))
+        guidePlaceholder rank (treatedVertices k R.val.1 t M (treatedGuide R.val.1 R.val.index t
+          M L₀ g))
         (suppliedPatch P _ hr) h :=
   dite_eq_left h
 

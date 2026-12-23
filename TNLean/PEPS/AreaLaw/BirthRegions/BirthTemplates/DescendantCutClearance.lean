@@ -206,7 +206,7 @@ private theorem repairHalfSide_iterate_mem {S : ℝ} (hS : 1 ≤ S) :
     exact ⟨one_le_repairHalfSide h₁, (repairHalfSide_le_self h₁).trans h₂⟩
 
 /-- The real sup distance of two lattice points is their integer sup distance. -/
-private theorem dist_integerPoint_eq (t z : ℤ × ℤ) :
+theorem dist_integerPoint_eq (t z : ℤ × ℤ) :
     dist (integerPoint t) (integerPoint z) = ((ManyBody.supDist t z : ℤ) : ℝ) := by
   simp [integerPoint, Prod.dist_eq, Real.dist_eq, ManyBody.natCast_supDist]
 

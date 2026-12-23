@@ -19,7 +19,7 @@ and behind the choice of the constants `K₀` and `ε₀`:
   removed meet, there is a positive footprint radius below which no footprint meets three of them,
   uniformly over a parameter set when the joint sets are compact; for one guide whose true vertices
   lie in open inner holes this is the two-owner condition. Its uniformity in the radius and in the
-  scale is in `TNLean.PEPS.Approximation.DyadicFootprintScaling`;
+  scale is in `TNLean.PEPS.Approximation.Guides.DyadicFootprintScaling`;
 * square nets: a net of mesh `u` covers a bounded set by a number of patches bounded in terms of
   its radius over `u`, with outer patches within `3u` of the set;
 * the hole radius `h_n / n` of a direct repainting lies in `[ε₀ / max(K₀, 1), ε₀]`, and the two

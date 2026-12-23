@@ -66,7 +66,7 @@ theorem left_mul_evalWord_mul_right_smul {DB : ℕ} {Dγ : ι → ℕ} {B : MPTe
     (P : MPSTensor.MultiBlockCompression B S fun s => lam s • C s)
     (s : {s // s ∈ S}) {N : ℕ} (σ τ : Fin N → α) :
     P.left s * evalWord B (List.ofFn σ) (List.ofFn τ) * P.right s =
-      lam s.1 ^ N • evalWord (C s.1) (List.ofFn σ) (List.ofFn τ) := by
+      lam s.val ^ N • evalWord (C s.val) (List.ofFn σ) (List.ofFn τ) := by
   have h := P.left_mul_evalWord_mul_right_smul s (List.ofFn fun k => (σ k, τ k))
   rw [List.length_ofFn] at h
   simpa only [kraus_evalWord_ofFn_pair] using h
@@ -136,6 +136,42 @@ covers); arXiv:2502.20257, lines 1403--1407 (the representation law). -/
 theorem IsRepresentation.isNormalRepresentation [DecidableEq α] {F : GroupFamily G α}
     (hF : F.IsRepresentation) : F.IsNormalRepresentation :=
   ⟨fun g ↦ (hF.isInjective g).isNormal, hF.operator_mul⟩
+
+/-- Relabelling the physical index of an injective blocked tensor keeps it injective. -/
+theorem _root_.Kraus.IsInjective.block_reindexPhysical {α β : Type*} {D : ℕ}
+    {A : MPTensor β (Fin D)} {m : ℕ} (hA : Kraus.IsInjective (Kraus.block A m)) (e : α ≃ β) :
+    Kraus.IsInjective (Kraus.block (Kraus.reindexPhysical e A) m) := by
+  unfold Kraus.IsInjective at hA ⊢
+  have hfn : Kraus.block (Kraus.reindexPhysical e A) m =
+      Kraus.block A m ∘ (Equiv.arrowCongr (Equiv.refl (Fin m)) e) := by
+    funext s
+    simp only [Function.comp_def, Kraus.block_apply, Kraus.evalWord_reindexPhysical, List.map_ofFn]
+    rfl
+  rw [hfn, (Equiv.arrowCongr (Equiv.refl (Fin m)) e).surjective.range_comp]
+  exact hA
+
+/-- Positive physical blocking preserves `IsNormalRepresentation`. -/
+theorem IsNormalRepresentation.block {F : GroupFamily G α} (hF : F.IsNormalRepresentation)
+    {L : ℕ} (hL : 0 < L) :
+    (F.block L).IsNormalRepresentation where
+  isNormal g := by
+    obtain ⟨m, hm, hinj⟩ := (hF.isNormal g).block hL
+    refine ⟨m, hm, ?_⟩
+    rw [Kraus.isNBlkInjective_iff_isInjective_block] at hinj ⊢
+    dsimp only [GroupFamily.block]
+    rw [MPTensor.blockOp_eq_reindexPhysical_block]
+    exact hinj.block_reindexPhysical _
+  operator_mul g h N hN := by
+    classical
+    simp only [GroupFamily.block]
+    rw [mpo_blockOp, mpo_blockOp, mpo_blockOp]
+    change
+      (Matrix.reindexAlgEquiv ℂ ℂ (Kraus.blockConfigEquiv α N L).symm) (mpo (F.tensor g) (N * L)) *
+        (Matrix.reindexAlgEquiv ℂ ℂ (Kraus.blockConfigEquiv α N L).symm)
+          (mpo (F.tensor h) (N * L)) =
+        (Matrix.reindexAlgEquiv ℂ ℂ (Kraus.blockConfigEquiv α N L).symm)
+          (mpo (F.tensor (g * h)) (N * L))
+    rw [← map_mul, hF.operator_mul g h (N * L) (Nat.mul_pos hN hL)]
 
 /-- Stacking the tensors of `g` and `h` gives the positive-length matrix product
 vectors of the tensor of `g * h`.

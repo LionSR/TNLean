@@ -23,9 +23,8 @@ that reindex, so the whole double sum carries across.  No endpoint orientation e
 coefficient inserts the matrix between the two boundary configurations' single values on the
 boundary edge, with no reference to which endpoint lies in `R`.
 
-This is the missing covariance of obligation 6 of
-`docs/paper-gaps/peps_normal_ft_section3_route.tex`: together with the transport of the blocked
-weights it makes the per-edge transfer maps covariant under translation on the torus.
+Together with the transport of the blocked weights this makes the per-edge transfer maps covariant
+under translation on the torus.
 
 ## References
 
@@ -60,14 +59,14 @@ omit [Fintype V] [Fintype W]
   [DecidableRel G.Adj] [DecidableRel G'.Adj] in
 @[simp] theorem boundaryEdgeMap_coe (φ : G ≃g G') (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f}) :
-    (boundaryEdgeMap φ R f).1 = ManyBody.Edge.map φ f.1 := rfl
+    (boundaryEdgeMap φ R f).val = ManyBody.Edge.map φ f.val := rfl
 
 omit [Fintype V] [Fintype W] in
 /-- The bond dimension of `A.transport φ` at the image boundary edge equals the bond dimension of
 `A` at the original boundary edge. -/
 theorem transport_bondDim_boundaryEdgeMap (A : Tensor G d) (φ : G ≃g G') (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f}) :
-    (A.transport φ).bondDim (boundaryEdgeMap φ R f).1 = A.bondDim f.1 := by
+    (A.transport φ).bondDim (boundaryEdgeMap φ R f).val = A.bondDim f.val := by
   rw [boundaryEdgeMap_coe, Tensor.transport_bondDim, ManyBody.Edge.map_symm_map]
 
 omit [Fintype V] [Fintype W] in
@@ -197,8 +196,8 @@ Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1572 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem regionInsertedCoeff_transport (A : Tensor G d) (φ : G ≃g G') (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
-    (M : Matrix (Fin ((A.transport φ).bondDim (boundaryEdgeMap φ R f).1))
-      (Fin ((A.transport φ).bondDim (boundaryEdgeMap φ R f).1)) ℂ)
+    (M : Matrix (Fin ((A.transport φ).bondDim (boundaryEdgeMap φ R f).val))
+      (Fin ((A.transport φ).bondDim (boundaryEdgeMap φ R f).val)) ℂ)
     (σ : RegionPhysicalConfig (V := V) (d := d) R)
     (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)) :
     regionInsertedCoeff (G := G') (A.transport φ) (Region.map φ R) (boundaryEdgeMap φ R f) M

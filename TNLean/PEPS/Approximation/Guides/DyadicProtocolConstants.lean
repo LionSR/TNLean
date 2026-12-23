@@ -13,7 +13,7 @@ The proof of Proposition 7.1 (`prop:protocol`) fixes its constants in one acycli
 (`06-geometry.tex`, lines 559–570): first the band templates and their clearance constant `a₀`,
 then `K₀`, then `ε₀`, then the mesh parameter `ν`, then the clearance `a`, then the information
 scale constant `D` with `t = D log L`, and finally `B₀`. This file records that choice and checks
-that, with `t > 0`, the separation inequalities consumed by the step lemmas hold at every scale at
+that, with `t > 0`, the separation inequalities used by the step lemmas hold at every scale at
 once.
 
 The radii are those of the source: the hole radius at scale `n` is `h_n = ε₀ min(n, t)`
@@ -157,18 +157,9 @@ theorem ν_lt_one (h : IsProtocolConstants K₀ ε₀ ν a D B₀) : ν < 1 := b
 
 end IsProtocolConstants
 
-/-- A hole radius is at most `ε₀ n`. -/
-theorem holeRadius_le_mul {ε₀ n t : ℝ} (hε : 0 ≤ ε₀) : holeRadius ε₀ n t ≤ ε₀ * n :=
-  mul_le_mul_of_nonneg_left (min_le_left n t) hε
-
 /-- A hole radius is at most `ε₀ t`. -/
 theorem holeRadius_le_mul_right {ε₀ n t : ℝ} (hε : 0 ≤ ε₀) : holeRadius ε₀ n t ≤ ε₀ * t :=
   mul_le_mul_of_nonneg_left (min_le_right n t) hε
-
-/-- A hole radius is positive for positive `ε₀`, `n` and `t`. -/
-theorem holeRadius_pos {ε₀ n t : ℝ} (hε : 0 < ε₀) (hn : 0 < n) (ht : 0 < t) :
-    0 < holeRadius ε₀ n t :=
-  mul_pos hε (lt_min hn ht)
 
 theorem two_mul_patchRadius (ν s : ℝ) : 2 * patchRadius ν s = ν * s := by
   rw [patchRadius]; ring

@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.FusionRing
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionHaarCointegral
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionLocalOcneanuRigidity
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionPointwisePhaseClassification
 
 /-!
 # Unconditional fusion-category phase invariance and arbitrary-multiplicity classification
@@ -13,41 +13,32 @@ import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionLocalOcneanuRig
 Combines general single-block local Ocneanu rigidity on `HaarCoupledPentagonLocus F`
 (`FusionHaarCointegral`) with varying-bond regauged-subsequence convergence
 (`FusionPointwisePhaseInvariance`) and the arbitrary-multiplicity mixed-endpoint parent-Hamiltonian
-construction (`InjectivePhaseCapstone`, `FusionPointwisePhaseClassification`):
+construction (`InjectivePhaseClassification`,
+`FusionPointwisePhaseClassification`):
 
 1. **Fusion-ring multiplicities and automatic unitary gauge upgrade:**
    `eq_one_and_dual_eq_of_isFusionRing_pos`, `hasHaarCointegral_of_isFusionRing_pos_unitarizable`,
-   `exists_unitaryGauge_of_isUnitary_of_hasHaarCointegral`,
-   `unitaryActionLMatrixGaugeEquiv_of_actionLMatrixGaugeEquiv_of_isUnitary`, and
-   `isLeftCancellativeOnSupport_of_isFusionRing_eq_one`.
-2. **Unconditional varying-bond phase invariance from ONE Haar/unitarizable endpoint:**
+   and `unitaryActionLMatrixGaugeEquiv_of_actionLMatrixGaugeEquiv_of_isUnitary`.
+2. **Varying-bond phase invariance from one Haar endpoint:**
    `FusionPointwiseNormalMPSGroundPath.singleBlockLSymbolGaugeEquiv_endpoints_of_hasHaarCointegral`
-   and embedded-endpoint variants for fixed `F`, ambient normal pairwise-inequivalent MPOs, and any
-   fusion ring with `∀ a, 0 < m a` and a unitarizable endpoint (no `LocallyRigidSingleBlockLSymbols`
-   and no interior unitarity assumption).
-3. **General arbitrary-multiplicity fixed-`F` bidirectional phase classification:**
-   necessity (`actionLMatrixGaugeEquiv_of_hasHaarCointegral`,
-   `actionLMatrixGaugeEquiv_of_isFusionRing_pos_unitarizable`,
-   `unitaryActionLMatrixGaugeEquiv_of_isFusionRing_pos_isUnitary`), arbitrary-multiplicity
-   sufficiency (`isSameFusionMPOPointwiseExactMPSPhaseWithF_of_fusion_lMatrix`), and complete
-   bidirectional (`↔`) classification theorems for arbitrary fusion rings (`∀ a, 0 < m a`, both
-   `UnitaryActionLMatrixGaugeEquiv` and `ActionLMatrixGaugeEquiv`, plus `m = 1` scalar-Gram).
+   and its embedded-endpoint variant for fixed `F`. `FusionHopfCointegral` removes the Haar
+   hypothesis for every fusion ring.
+3. **Arbitrary-multiplicity fixed-`F` phase classification:** necessity
+   (`actionLMatrixGaugeEquiv_of_hasHaarCointegral`,
+   `unitaryActionLMatrixGaugeEquiv_of_isFusionRing_pos_isUnitary`), sufficiency
+   (`isSameFusionMPOPointwiseExactMPSPhaseWithF_of_fusion_lMatrix`), and the two equivalences for
+   fusion rings with `∀ a, 0 < m a`, stated with `UnitaryActionLMatrixGaugeEquiv` and
+   `ActionLMatrixGaugeEquiv`.
 
-**Scope restriction (single-block Haar/unitarizable actions, exact-MPS interior paths, and scalar
-physical Gram in sufficiency):** Necessity applies to varying-bond pointwise-normal exact-MPS ground
-paths whose `t = 0` endpoint carries `HasHaarCointegral` (automatically discharged for any
-unitarizable positive-multiplicity fusion-ring action); sufficiency constructs the mixed-endpoint
-parent path under scalar physical Gram and normalized dual/unit/cap data. Non-unitarizable
-non-Haar coupled-pentagon solutions, multi-block Ocneanu rigidity, and beyond-MPS gapped
-Hamiltonian necessity remain open. See `docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`.
+**Scope restriction (exact-MPS interior paths and scalar physical Gram in sufficiency):**
+Necessity applies to varying-bond pointwise-normal exact-MPS ground paths; sufficiency constructs
+the mixed-endpoint parent path under scalar physical Gram and normalized dual/unit/cap data.
+Beyond-MPS gapped Hamiltonian necessity remains open. See
+`docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`.
 
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §§3 & 5 (`defphase`, lines 517–605 and
 1240–1692); `docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`.
 -/
-
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
 
 noncomputable section
 
@@ -102,25 +93,6 @@ theorem hasHaarCointegral_of_isFusionRing_pos_unitarizable {r : ℕ}
   exact hasHaarCointegral_of_isUnitarizable hN.isFusionUnit hme hN.frobenius_left hdual_m hPent
     hUnit
 
-/-- **Automatic unitary gauge upgrade:** if `L₀` and `L₁ = regauge G L₀` are both unitary
-single-block `L`-symbols, `L₀` satisfies `HasHaarCointegral`, and `0 < singleBlockDimSq m`,
-then every gauge matrix `(G a).val` is automatically unitary. -/
-theorem exists_unitaryGauge_of_isUnitary_of_hasHaarCointegral {r : ℕ}
-    {Nf : Fin r → Fin r → Fin r → ℕ} {m : Fin r → ℕ} (hDpos : 0 < singleBlockDimSq m)
-    {L₀ L₁ : SingleBlockLSymbols Nf m} (hU₀ : IsUnitarySingleBlockLSymbol L₀)
-    (hHaar₀ : HasHaarCointegral L₀) (hU₁ : IsUnitarySingleBlockLSymbol L₁)
-    (G : ∀ a : Fin r, GL (Fin (m a)) ℂ) (hreg : L₁ = regaugeSingleBlockLSymbols G L₀) :
-    ∀ a : Fin r, (G a).val ∈ Matrix.unitaryGroup (Fin (m a)) ℂ := by
-  obtain ⟨ρ, hρ_pos, hUmem⟩ :=
-    exists_coboundary_unitaryGauge_of_isUnitary_of_hasWeightedMultiBlockHaarCointegral
-      (w := singleBlockWeight m) singleBlockWeight_nonneg
-      ((isUnitarySingleBlockLSymbol_iff_multiBlock L₀).mp hU₀)
-      ((isUnitarySingleBlockLSymbol_iff_multiBlock L₁).mp hU₁)
-      ((hasHaarCointegral_iff_hasWeightedMultiBlockHaarCointegral hDpos L₀).mp hHaar₀)
-      (fun a _ _ ↦ G a) (by rw [← toMultiBlockLSymbols_regauge, hreg])
-  intro a
-  simpa [div_self (hρ_pos 0).ne'] using hUmem a 0 0
-
 /-- Upgrades `ActionLMatrixGaugeEquiv` to `UnitaryActionLMatrixGaugeEquiv` between two unitary
 single-block `L`-symbols whenever the first carries `HasHaarCointegral` and
 `0 < singleBlockDimSq m`. -/
@@ -164,25 +136,6 @@ theorem unitaryActionLMatrixGaugeEquiv_of_actionLMatrixGaugeEquiv_of_isUnitary
     G hG
   exact (unitaryMultiBlockLSymbolGaugeEquiv_iff_unitaryActionLMatrixGaugeEquiv ..).mp hUeq.symm
 
-/-- Any fusion ring `MPOTensor.IsFusionRing Nf e dual` with `∀ a, m a = 1` admitting an invertible
-single-block `L`-symbol is automatically left-cancellative on support. -/
-theorem isLeftCancellativeOnSupport_of_isFusionRing_eq_one {r : ℕ}
-    {Nf : Fin r → Fin r → Fin r → ℕ} {m : Fin r → ℕ} {e : Fin r} {dual : Fin r → Fin r}
-    (hN : MPOTensor.IsFusionRing Nf e dual) (hm : ∀ a, m a = 1)
-    {L : SingleBlockLSymbols Nf m} (hInv : IsInvertibleSingleBlockLSymbol L) :
-    IsLeftCancellativeOnSupport Nf m := by
-  have hsum1 : ∀ x y : Fin r, ∑ z : Fin r, Nf x y z = 1 := fun x y ↦ by
-    simpa [hm] using card_fusionAction_eq_mul_of_isInvertible hInv x y
-  intro a b₁ b₂ c _ _ _ _ h₁ h₂
-  by_contra hne
-  have h1 : 1 ≤ Nf (dual a) c b₁ := by rw [← hN.frobenius_left]; omega
-  have h2 : 1 ≤ Nf (dual a) c b₂ := by rw [← hN.frobenius_left]; omega
-  have hpair : Nf (dual a) c b₁ + Nf (dual a) c b₂ ≤ ∑ z : Fin r, Nf (dual a) c z := by
-    have hle := Finset.sum_le_sum_of_subset (f := fun z ↦ Nf (dual a) c z)
-      (Finset.subset_univ ({b₁, b₂} : Finset (Fin r)))
-    rwa [Finset.sum_pair hne] at hle
-  rw [hsum1 (dual a) c] at hpair; omega
-
 end FusionRingAndUnitaryUpgrade
 
 /-! ### Unconditional varying-bond phase invariance from a single Haar/unitarizable endpoint -/
@@ -194,8 +147,7 @@ namespace FusionPointwiseNormalMPSGroundPath
 /-- **Unconditional varying-bond phase invariance from ONE Haar-cointegral endpoint:**
 along any `FusionPointwiseNormalMPSGroundPath` whose realized `L`-symbols lie in
 `SingleBlockCoupledPentagonLocus F`, if the `t = 0` endpoint satisfies `HasHaarCointegral`, then
-both endpoints are gauge-equivalent — with NO `LocallyRigidSingleBlockLSymbols` assumption and NO
-interior unitarity assumption. -/
+both endpoints are gauge-equivalent, with no unitarity assumption along the path. -/
 theorem singleBlockLSymbolGaugeEquiv_endpoints_of_hasHaarCointegral
     {r d D₀ D₁ : ℕ} [NeZero D₀] [NeZero D₁] {χ : Fin r → ℕ} (hχ : ∀ a, 0 < χ a)
     {Nf : Fin r → Fin r → Fin r → ℕ} {m : Fin r → ℕ}
@@ -296,37 +248,6 @@ theorem actionLMatrixGaugeEquiv_embedded_endpoints_of_hasHaarCointegral
   rw [hL₀', hL₁'] at hEq'
   exact (singleBlockLSymbolGaugeEquiv_iff_actionLMatrixGaugeEquiv WF₀ VA₀ WA₀ WF₁ VA₁ WA₁).mp hEq'
 
-/-- **Embedded varying-bond phase invariance for normal pairwise gauge-phase-inequivalent ambient
-MPOs (automatic `F`-symbols).** -/
-theorem actionLMatrixGaugeEquiv_embedded_endpoints_of_isNormal_hasHaarCointegral
-    (hO : ∀ a, Kraus.IsNormal (O a)) (hneO : MPSTensor.BlocksNotGaugePhaseEquiv O)
-    (hHaar₀ : HasHaarCointegral (singleBlockActionLMatrix WF₀ VA₀ WA₀)) :
-    ActionLMatrixGaugeEquiv (D₀ := fun _ : Fin 1 ↦ D₀) (D₁ := fun _ : Fin 1 ↦ D₁)
-      (M := fun a _ _ ↦ m a) WF₀ (fun a _ _ ↦ VA₀ a) (fun a _ _ ↦ WA₀ a)
-      WF₁ (fun a _ _ ↦ VA₁ a) (fun a _ _ ↦ WA₁ a) :=
-  Q.actionLMatrixGaugeEquiv_embedded_endpoints_of_hasHaarCointegral hχ VF WF hF emb₀ emb₁
-    hA₀ hA₁ hEnd₀ hEnd₁ hAct₀ hAct₁
-    (satisfiesFusionSynthesisFMove_of_isNormal_separated hO hχ hneO VF WF hF) hHaar₀
-
-/-- **Embedded varying-bond phase invariance for any fusion ring with `∀ a, 0 < m a` and a
-unitarizable `t = 0` endpoint.** -/
-theorem actionLMatrixGaugeEquiv_embedded_endpoints_of_isFusionRing_pos_unitarizable
-    {e : Fin r} {dual : Fin r → Fin r}
-    (hN : MPOTensor.IsFusionRing Nf e dual) (hm : ∀ a, 0 < m a)
-    {F : FusionFSymbols Nf} (hFmove : SatisfiesFusionSynthesisFMove WF F)
-    (hUnit₀ : IsUnitarizableSingleBlockLSymbol (singleBlockActionLMatrix WF₀ VA₀ WA₀)) :
-    ActionLMatrixGaugeEquiv (D₀ := fun _ : Fin 1 ↦ D₀) (D₁ := fun _ : Fin 1 ↦ D₁)
-      (M := fun a _ _ ↦ m a) WF₀ (fun a _ _ ↦ VA₀ a) (fun a _ _ ↦ WA₀ a)
-      WF₁ (fun a _ _ ↦ VA₁ a) (fun a _ _ ↦ WA₁ a) := by
-  obtain ⟨VA₀', WA₀', hAct₀', hL₀'⟩ := emb₀.exists_exact_singleBlock_action_lMatrix_eq hAct₀
-  have hPent₀ : SingleBlockCoupledPentagon F (singleBlockActionLMatrix WF₀ VA₀ WA₀) := by
-    rw [← hL₀']
-    exact singleBlockCoupledPentagon_of_exact_action VF WF hF hFmove
-      (isNormal_rotatePhysical_isometry emb₀.isometry hA₀) (NeZero.pos D₀) hAct₀'
-  exact Q.actionLMatrixGaugeEquiv_embedded_endpoints_of_hasHaarCointegral hχ VF WF hF emb₀ emb₁
-    hA₀ hA₁ hEnd₀ hEnd₁ hAct₀ hAct₁ hFmove
-    (hasHaarCointegral_of_isFusionRing_pos_unitarizable hN hm hPent₀ hUnit₀)
-
 end EmbeddedInvariance
 
 end FusionPointwiseNormalMPSGroundPath
@@ -375,23 +296,6 @@ theorem actionLMatrixGaugeEquiv_of_hasHaarCointegral
     (isUniqueGroundLine_parent_of_isInjective (isInjective_kraus_isometry _ _ emb₀.isometry hInj₀))
     (isUniqueGroundLine_parent_of_isInjective (isInjective_kraus_isometry _ _ emb₁.isometry hInj₁))
     hAct₀ hAct₁ hFmove hHaar₀
-
-/-- **Unconditional fixed-`F` phase necessity for arbitrary fusion rings and arbitrary strictly
-positive action multiplicities `∀ a, 0 < m a`** (unitarizable `t = 0` endpoint). -/
-theorem actionLMatrixGaugeEquiv_of_isFusionRing_pos_unitarizable
-    {e : Fin r} {dual : Fin r → Fin r}
-    (hN : MPOTensor.IsFusionRing Nf e dual) (hm : ∀ a, 0 < m a)
-    (hUnit₀ : IsUnitarizableSingleBlockLSymbol (singleBlockActionLMatrix WF₀ VA₀ WA₀))
-    (hPhase : IsSameFusionMPOPointwiseExactMPSPhaseWithF F A₀ A₁ O₀ O₁ WF₀ WF₁) :
-    ActionLMatrixGaugeEquiv (D₀ := fun _ : Fin 1 ↦ D₀) (D₁ := fun _ : Fin 1 ↦ D₁)
-      (M := fun a _ _ ↦ m a) WF₀ (fun a _ _ ↦ VA₀ a) (fun a _ _ ↦ WA₀ a)
-      WF₁ (fun a _ _ ↦ VA₁ a) (fun a _ _ ↦ WA₁ a) := by
-  rcases hPhase with ⟨d, χ, hχ, O, VF, WF, hF, hFmove, E₀, E₁, ⟨emb₀⟩, ⟨emb₁⟩, P, ⟨Q⟩⟩
-  exact Q.actionLMatrixGaugeEquiv_embedded_endpoints_of_isFusionRing_pos_unitarizable hχ VF WF hF
-    emb₀ emb₁ hInj₀.isNormal hInj₁.isNormal
-    (isUniqueGroundLine_parent_of_isInjective (isInjective_kraus_isometry _ _ emb₀.isometry hInj₀))
-    (isUniqueGroundLine_parent_of_isInjective (isInjective_kraus_isometry _ _ emb₁.isometry hInj₁))
-    hAct₀ hAct₁ hN hm hFmove hUnit₀
 
 /-- **Unconditional fixed-`F` unitary gauge necessity for arbitrary fusion rings and arbitrary
 strictly positive multiplicities `∀ a, 0 < m a`** with unitary endpoint `L`-symbols. -/
@@ -562,27 +466,6 @@ theorem isSameFusionMPOPointwiseExactMPSPhaseWithF_iff_actionLMatrixGaugeEquiv
     (singleBlockDimSq_pos (hm e)) hU₀ hHaar₀ hU₁ hEq
 
 end DualCapData
-
-/-- **Complete bidirectional varying-bond fixed-`F` classification for `m = 1` scalar-Gram endpoints
-on any fusion ring `MPOTensor.IsFusionRing Nf e dual`** (automatic left-cancellativity, with no
-separate cancellativity or unitarity assumption). -/
-theorem isSameFusionMPOPointwiseExactMPSPhaseWithF_iff_scalarGram_of_isFusionRing
-    {e : Fin r} {dual : Fin r → Fin r} (hN : MPOTensor.IsFusionRing Nf e dual)
-    (hm : ∀ a, m a = 1)
-    (hAdj₀ : IsPeriodicAdjointFamily O₀ dual) (hAdj₁ : IsPeriodicAdjointFamily O₁ dual)
-    (hNorm₀ : ∀ a, Kraus.IsNormal (O₀ a)) (hNorm₁ : ∀ a, Kraus.IsNormal (O₁ a))
-    (hDim₁ : ∀ a, 0 < χ₁ a) :
-    IsSameFusionMPOPointwiseExactMPSPhaseWithF F A₀ A₁ O₀ O₁ WF₀ WF₁ ↔
-      ActionLMatrixGaugeEquiv (D₀ := fun _ : Fin 1 ↦ D₀) (D₁ := fun _ : Fin 1 ↦ D₁)
-        (M := fun a _ _ ↦ m a) WF₀ (fun a _ _ ↦ VA₀ a) (fun a _ _ ↦ WA₀ a)
-        WF₁ (fun a _ _ ↦ VA₁ a) (fun a _ _ ↦ WA₁ a) :=
-  isSameFusionMPOPointwiseExactMPSPhaseWithF_iff_actionLMatrixGaugeEquiv_of_scalarGram
-    (isLeftCancellativeOnSupport_of_isFusionRing_eq_one hN hm
-      (isInvertibleSingleBlockLSymbol_of_exact_action VF₀ WF₀ hF₀ hInj₀.isNormal (NeZero.pos D₀)
-        hA₀))
-    A₀ A₁ O₀ O₁ VF₀ WF₀ VA₀ WA₀ VF₁ WF₁ VA₁ WA₁ hInj₀ hInj₁ hF₀ hA₀ hF₁ hA₁
-    hFmove₀ hFmove₁ hlam₀ hlam₁ hGram₀ hGram₁ hm hN.dual_dual hAdj₀ hAdj₁
-    hNorm₀ hNorm₁ hDim₀ hDim₁
 
 end FusionLMatrixBidirectional
 

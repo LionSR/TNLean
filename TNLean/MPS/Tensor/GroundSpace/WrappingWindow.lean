@@ -54,23 +54,6 @@ comparison.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2021] arXiv:2011.12127,
   Section IV.C, lines 1976--2094
 * [FNW92] Sections 3–4
-
-## External input — Quantum Wielandt vector-to-matrix span
-
-This file imports `TNLean.Wielandt.SpanGrowth.VectorToMatrixSpan`, which supplies
-the spanning step used in the periodic boundary-closure argument:
-
-> **Vector-to-matrix spanning step (arXiv:0909.5347, Lemma 2(a) / Wolf Chapter 6).**
-> If the vector-valued images of Kraus word products span the full vector space
-> \(ℂ^D\), then the matrix-valued word products span the full matrix
-> algebra \(M_D(ℂ)\).  Concretely: \(\operatorname{span}\{A_w v\} = \mathbb C^D\)
-> for all \(v \ne 0\) implies \(\operatorname{span}\{A_w\} = M_D(\mathbb C)\).
-
-In MPS notation after blocking: for an injective tensor \(A\), the Kraus word
-products of length \(L-1\) span \(M_D(\mathbb C)\).
-This spanning conclusion is what allows the proof to extend the word-compatibility
-identity from word products to arbitrary matrices \(M\), yielding \(XM=MX\)
-for all matrices \(M\), hence \(XA_j=A_jX\) for each one-site matrix.
 -/
 
 open scoped Matrix BigOperators
@@ -98,11 +81,11 @@ the second block-injective extraction. -/
 omit [DecidableEq α] [Fintype α] in
 /-- At the second boundary-crossing position \(N - L + 1\), site \(0\) carries
 the final window entry \(\sigma_w(L-1)\). -/
-private theorem cyclicCfg_mirror_zero_eq {N L : ℕ} (hN : 2 ≤ N) (hLN : L ≤ N) (hL : 1 < L)
+private theorem replaceWindow_mirror_zero_eq {N L : ℕ} (hN : 2 ≤ N) (hLN : L ≤ N) (hL : 1 < L)
     (σ_w : Fin L → α) (τ : Fin N → α) :
-    cyclicCfg (by omega : 0 < N) L ⟨N - L + 1, by omega⟩ σ_w τ ⟨0, by omega⟩ =
+    replaceWindow L ⟨N - L + 1, by omega⟩ τ σ_w ⟨0, by omega⟩ =
       σ_w ⟨L - 1, by omega⟩ := by
-  simp only [cyclicCfg]
+  simp only [replaceWindow]
   have hoffset : (0 + N - (N - L + 1)) % N = L - 1 := by
     have : 0 + N - (N - L + 1) = L - 1 := by omega
     rw [this, Nat.mod_eq_of_lt (by omega)]
@@ -117,13 +100,13 @@ private theorem cyclicCfg_mirror_zero_eq {N L : ℕ} (hN : 2 ≤ N) (hLN : L ≤
 omit [DecidableEq α] [Fintype α] in
 /-- At the second boundary-crossing position \(N - L + 1\), the complement sites
 \(1,\ldots,N-L\) keep their \(\tau\) values. -/
-private theorem cyclicCfg_mirror_complement_site {N L : ℕ}
+private theorem replaceWindow_mirror_complement_site {N L : ℕ}
     (hN : 2 ≤ N) (_hLN : L ≤ N) (hL : 1 < L)
     (σ_w : Fin L → α) (τ : Fin N → α)
     {k : ℕ} (hk1 : 1 ≤ k) (hk2 : k < N - L + 1) :
-    cyclicCfg (by omega : 0 < N) L ⟨N - L + 1, by omega⟩ σ_w τ ⟨k, by omega⟩ =
+    replaceWindow L ⟨N - L + 1, by omega⟩ τ σ_w ⟨k, by omega⟩ =
       τ ⟨k, by omega⟩ := by
-  simp only [cyclicCfg]
+  simp only [replaceWindow]
   have hoffset : (k + N - (N - L + 1)) % N = k + L - 1 := by
     have : k + N - (N - L + 1) = k + L - 1 := by omega
     rw [this, Nat.mod_eq_of_lt (by omega)]
@@ -132,14 +115,14 @@ private theorem cyclicCfg_mirror_complement_site {N L : ℕ}
 omit [DecidableEq α] [Fintype α] in
 /-- At the second boundary-crossing position \(N - L + 1\), the final \(L - 1\)
 physical sites carry the first \(L - 1\) entries of the window. -/
-private theorem cyclicCfg_mirror_window_site {N L : ℕ}
+private theorem replaceWindow_mirror_window_site {N L : ℕ}
     (hN : 2 ≤ N) (_hLN : L ≤ N) (hL : 1 < L)
     (σ_w : Fin L → α) (τ : Fin N → α)
     {k : ℕ} (hk : k < L - 1) :
-    cyclicCfg (by omega : 0 < N) L ⟨N - L + 1, by omega⟩ σ_w τ
+    replaceWindow L ⟨N - L + 1, by omega⟩ τ σ_w
         ⟨N - L + 1 + k, by omega⟩ =
       σ_w ⟨k, by omega⟩ := by
-  simp only [cyclicCfg]
+  simp only [replaceWindow]
   have hoffset : (N - L + 1 + k + N - (N - L + 1)) % N = k := by
     have : N - L + 1 + k + N - (N - L + 1) = N + k := by omega
     rw [this, Nat.add_mod_left]
@@ -151,11 +134,11 @@ omit [DecidableEq α] [Fintype α] in
 /-- At the second boundary-crossing position \(N - L + 1\), the cyclic word factors as
 the final window letter, then the complement word, then the remaining
 \((L - 1)\)-site window head. -/
-private theorem evalWord_cyclicCfg_cons [Finite α] {A : MPTensor α (Fin D)}
+private theorem evalWord_replaceWindow_cons [Finite α] {A : MPTensor α (Fin D)}
     {M L : ℕ} (hM : 1 ≤ M) (hLN : L ≤ M + 1) (hL : 1 < L)
     (σ_w : Fin L → α) (τ : Fin (M + 1) → α) :
-    Kraus.evalWord A (List.ofFn (cyclicCfg (by omega : 0 < M + 1) L
-      ⟨M + 1 - L + 1, by omega⟩ σ_w τ)) =
+    Kraus.evalWord A (List.ofFn (replaceWindow L
+      ⟨M + 1 - L + 1, by omega⟩ τ σ_w)) =
     A (σ_w ⟨L - 1, by omega⟩) *
       Kraus.evalWord A (List.ofFn (fun k : Fin (M + 1 - L) => τ ⟨k.val + 1, by omega⟩)) *
       Kraus.evalWord A (List.ofFn (fun k : Fin (L - 1) =>
@@ -163,7 +146,7 @@ private theorem evalWord_cyclicCfg_cons [Finite α] {A : MPTensor α (Fin D)}
   classical
   have : Fintype α := Fintype.ofFinite α
   let cfg : Fin (M + 1) → α :=
-    cyclicCfg (by omega : 0 < M + 1) L ⟨M + 1 - L + 1, by omega⟩ σ_w τ
+    replaceWindow L ⟨M + 1 - L + 1, by omega⟩ τ σ_w
   let comp : Fin (M + 1 - L) → α := fun k => τ ⟨k.val + 1, by omega⟩
   let head : Fin (L - 1) → α := fun k => σ_w ⟨k.val, Nat.lt_trans k.isLt (by omega)⟩
   let tail : Fin M → α := fun k =>
@@ -173,17 +156,17 @@ private theorem evalWord_cyclicCfg_cons [Finite α] {A : MPTensor α (Fin D)}
   have hcons : cfg = Fin.cons (σ_w ⟨L - 1, by omega⟩) tail := by
     funext x
     refine Fin.cases ?_ ?_ x
-    · simpa [cfg] using cyclicCfg_mirror_zero_eq (by omega : 2 ≤ M + 1) hLN hL σ_w τ
+    · simpa [cfg] using replaceWindow_mirror_zero_eq (by omega : 2 ≤ M + 1) hLN hL σ_w τ
     · intro k
       rw [Fin.cons_succ]
       by_cases hkC : k.val < M + 1 - L
-      · have hcomp := cyclicCfg_mirror_complement_site (by omega : 2 ≤ M + 1) hLN hL σ_w τ
+      · have hcomp := replaceWindow_mirror_complement_site (by omega : 2 ≤ M + 1) hLN hL σ_w τ
           (show 1 ≤ k.val + 1 from by omega) (show k.val + 1 < M + 1 - L + 1 from by omega)
         have hsucc : (Fin.succ k : Fin (M + 1)) = ⟨k.val + 1, by omega⟩ := by
           ext
           simp [Fin.succ]
         simpa [cfg, tail, comp, hkC, hsucc] using hcomp
-      · have hwin := cyclicCfg_mirror_window_site (by omega : 2 ≤ M + 1) hLN hL σ_w τ
+      · have hwin := replaceWindow_mirror_window_site (by omega : 2 ≤ M + 1) hLN hL σ_w τ
           (k := k.val - (M + 1 - L)) (show k.val - (M + 1 - L) < L - 1 from by omega)
         have hsucc : (Fin.succ k : Fin (M + 1)) =
             ⟨M + 1 - L + 1 + (k.val - (M + 1 - L)), by omega⟩ := by
@@ -211,7 +194,7 @@ private theorem wrapping_window_matEq [Finite α] {A : MPTensor α (Fin D)} [NeZ
     {X : Matrix (Fin D) (Fin D) ℂ}
     (Y : (Fin (M + 1) → α) → Matrix (Fin D) (Fin D) ℂ)
     (hY : ∀ τ σ_w, Matrix.trace (Kraus.evalWord A (List.ofFn
-          (cyclicCfg (by omega : 0 < M + 1) L ⟨M, by omega⟩ σ_w τ)) * X) =
+          (replaceWindow L ⟨M, by omega⟩ τ σ_w)) * X) =
         Matrix.trace (Kraus.evalWord A (List.ofFn σ_w) * Y τ)) :
     ∀ (σ_tail : Fin (L - 1) → α) (τ : Fin (M + 1) → α),
       X * Kraus.evalWord A (List.ofFn σ_tail) *
@@ -223,18 +206,18 @@ private theorem wrapping_window_matEq [Finite α] {A : MPTensor α (Fin D)} [NeZ
   have hTraceRot : ∀ (σ_w : Fin L → α) (τ : Fin (M + 1) → α),
       Matrix.trace (A (σ_w ⟨0, by omega⟩) * X *
         Kraus.evalWord A (List.ofFn (fun k : Fin M =>
-          cyclicCfg (by omega : 0 < M + 1) L ⟨M, by omega⟩ σ_w τ (Fin.castSucc k)))) =
+          replaceWindow L ⟨M, by omega⟩ τ σ_w (Fin.castSucc k)))) =
       Matrix.trace (Kraus.evalWord A (List.ofFn σ_w) * Y τ) := by
     intro σ_w τ
     set P := Kraus.evalWord A (List.ofFn (fun k : Fin M =>
-      cyclicCfg (by omega : 0 < M + 1) L ⟨M, by omega⟩ σ_w τ (Fin.castSucc k)))
+      replaceWindow L ⟨M, by omega⟩ τ σ_w (Fin.castSucc k)))
     set Aj := A (σ_w ⟨0, by omega⟩)
     calc Matrix.trace (Aj * X * P)
         = Matrix.trace (P * (Aj * X)) := Matrix.trace_mul_comm (Aj * X) P
       _ = Matrix.trace (P * Aj * X) := by rw [← Matrix.mul_assoc]
       _ = Matrix.trace (Kraus.evalWord A (List.ofFn
-            (cyclicCfg (by omega : 0 < M + 1) L ⟨M, by omega⟩ σ_w τ)) * X) := by
-          rw [← evalWord_cyclicCfg_snoc hM (by omega) hL σ_w τ]
+            (replaceWindow L ⟨M, by omega⟩ τ σ_w)) * X) := by
+          rw [← evalWord_replaceWindow_snoc hM (by omega) hL σ_w τ]
       _ = Matrix.trace (Kraus.evalWord A (List.ofFn σ_w) * Y τ) := hY τ σ_w
   -- Build σ_w from j and σ_tail
   let mkσ (j : α) (σ_tail : Fin (L - 1) → α) : Fin L → α :=
@@ -291,7 +274,7 @@ theorem wrapping_window_compatibility_of_isNBlkInjective [Finite α]
     {X : Matrix (Fin D) (Fin D) ℂ}
     (Y : (Fin (M + 1) → α) → Matrix (Fin D) (Fin D) ℂ)
     (hY : ∀ τ σ_w, Matrix.trace (Kraus.evalWord A (List.ofFn
-          (cyclicCfg (by omega : 0 < M + 1) (L₀ + 1) ⟨M, by omega⟩ σ_w τ)) * X) =
+          (replaceWindow (L₀ + 1) ⟨M, by omega⟩ τ σ_w)) * X) =
         Matrix.trace (Kraus.evalWord A (List.ofFn σ_w) * Y τ)) :
     ∀ (j : α) (τ : Fin (M + 1) → α),
       Kraus.evalWord A (List.ofFn (fun k : Fin (M + 1 - (L₀ + 1)) =>
@@ -305,7 +288,7 @@ theorem wrapping_window_compatibility_of_isNBlkInjective [Finite α]
   apply groundSpaceMap_injective_of_isNBlkInjective hInj
   ext σ_tail
   have key := hY τ (Fin.cons j σ_tail)
-  rw [evalWord_cyclicCfg_snoc hM1 (by omega) hL (Fin.cons j σ_tail) τ] at key
+  rw [evalWord_replaceWindow_snoc hM1 (by omega) hL (Fin.cons j σ_tail) τ] at key
   rw [init_evalWord_split hM1 (by omega) hL (Fin.cons j σ_tail) τ] at key
   rw [evalWord_ofFn_cons] at key
   simp only [fin_cons_mk_succ] at key
@@ -342,7 +325,7 @@ theorem wrapping_window_mirror_compatibility_of_isNBlkInjective [Finite α]
     {X : Matrix (Fin D) (Fin D) ℂ}
     (Y : (Fin (M + 1) → α) → Matrix (Fin D) (Fin D) ℂ)
     (hY : ∀ τ σ_w, Matrix.trace (Kraus.evalWord A (List.ofFn
-          (cyclicCfg (by omega : 0 < M + 1) (L₀ + 1) ⟨M + 1 - L₀, by omega⟩ σ_w τ)) * X) =
+          (replaceWindow (L₀ + 1) ⟨M + 1 - L₀, by omega⟩ τ σ_w)) * X) =
         Matrix.trace (Kraus.evalWord A (List.ofFn σ_w) * Y τ)) :
     ∀ (j : α) (τ : Fin (M + 1) → α),
       X * A j * Kraus.evalWord A (List.ofFn (fun k : Fin (M + 1 - (L₀ + 1)) =>
@@ -355,11 +338,11 @@ theorem wrapping_window_mirror_compatibility_of_isNBlkInjective [Finite α]
   ext σ_head
   simp only [groundSpaceMap_apply]
   have key := hY τ (Fin.snoc σ_head j)
-  have hfactor := evalWord_cyclicCfg_cons (A := A) (show 1 ≤ M by omega) (by omega) (by omega)
+  have hfactor := evalWord_replaceWindow_cons (A := A) (show 1 ≤ M by omega) (by omega) (by omega)
     (Fin.snoc σ_head j) τ
   have hfactor' :
-      Kraus.evalWord A (List.ofFn (cyclicCfg (by omega : 0 < M + 1) (L₀ + 1)
-          ⟨M + 1 - L₀, by omega⟩ (Fin.snoc σ_head j) τ)) =
+      Kraus.evalWord A (List.ofFn (replaceWindow (L₀ + 1)
+          ⟨M + 1 - L₀, by omega⟩ τ (Fin.snoc σ_head j))) =
         A j *
           Kraus.evalWord A (List.ofFn (fun k : Fin (M + 1 - (L₀ + 1)) =>
             τ ⟨k.val + 1, by omega⟩)) *
@@ -372,7 +355,7 @@ theorem wrapping_window_mirror_compatibility_of_isNBlkInjective [Finite α]
             omega
       simpa using congrArg List.ofFn
         (congrArg
-          (fun s => cyclicCfg (by omega : 0 < M + 1) (L₀ + 1) s (Fin.snoc σ_head j) τ)
+          (fun s => replaceWindow (L₀ + 1) s τ (Fin.snoc σ_head j))
           hstart)
     · congr 1
       change A j = A ((@Fin.snoc L₀ (fun _ => α) σ_head j) (Fin.last L₀))
@@ -788,26 +771,25 @@ theorem boundary_matrix_commutes [Finite α] {A : MPTensor α (Fin D)} [NeZero D
     (hA : Kraus.IsInjective A) {L N : ℕ} (hN : 2 ≤ N) (hL : 1 < L) (hLN : L ≤ N)
     {X : Matrix (Fin D) (Fin D) ℂ}
     (hψ : ∀ (i : Fin N) (τ : Fin N → α),
-      cyclicRestrictₗ (by omega : 0 < N) L i τ (groundSpaceMap A N X) ∈
+      cyclicRestrictₗ L i τ (groundSpaceMap A N X) ∈
         groundSpace A L) :
     ∀ j : α, X * A j = A j * X := by
   classical
   have : Fintype α := Fintype.ofFinite α
   obtain ⟨M, rfl⟩ : ∃ M, N = M + 1 := ⟨N - 1, by omega⟩
   have hM : 1 ≤ M := by omega
-  have hN0 : 0 < M + 1 := by omega
   -- Extract Y_τ from boundary-crossing ground-space membership.
   have hGS : ∀ τ : Fin (M + 1) → α, ∃ Y : Matrix (Fin D) (Fin D) ℂ,
       ∀ σ_w : Fin L → α,
         Matrix.trace (Kraus.evalWord A (List.ofFn
-          (cyclicCfg hN0 L ⟨M, by omega⟩ σ_w τ)) * X) =
+          (replaceWindow L ⟨M, by omega⟩ τ σ_w)) * X) =
         Matrix.trace (Kraus.evalWord A (List.ofFn σ_w) * Y) := by
     intro τ
     have hmem := hψ ⟨M, by omega⟩ τ
     rw [groundSpace, LinearMap.mem_range] at hmem
     obtain ⟨Y, hY⟩ := hmem
     refine ⟨Y, fun σ_w => ?_⟩
-    have : cyclicRestrictₗ hN0 L ⟨M, by omega⟩ τ (groundSpaceMap A (M + 1) X) σ_w =
+    have : cyclicRestrictₗ L ⟨M, by omega⟩ τ (groundSpaceMap A (M + 1) X) σ_w =
         groundSpaceMap A L Y σ_w := by rw [← hY]
     simp only [cyclicRestrictₗ_apply, groundSpaceMap_apply] at this
     exact this

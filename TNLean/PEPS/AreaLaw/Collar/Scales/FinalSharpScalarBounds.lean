@@ -47,7 +47,7 @@ theorem finalSharp_neg_log_mass_le {n : ℕ} (hn : 2 ≤ n) {z : ℝ}
 
 /-- The elementary small-fraction entropy estimate, retaining the logarithm.
 It is used at the fixed source fraction `tau = n^(-1/4000)`. -/
-theorem finalSharp_binEntropy_le {t : ℝ} (_ht : 0 < t) (htone : t < 1) :
+theorem finalSharp_binEntropy_le {t : ℝ} (htone : t < 1) :
     Real.binEntropy t ≤ t * (1 - Real.log t) := by
   have hq : 0 < 1 - t := sub_pos.mpr htone
   have hlog := mul_le_mul_of_nonneg_right
@@ -69,7 +69,7 @@ theorem finalSharp_binary_cost_le {n : ℕ} (hn : 2 ≤ n) {a : ℝ}
   have ht : 0 < (n : ℝ) ^ (-(1 / 4000 : ℝ)) := by positivity
   have htone : (n : ℝ) ^ (-(1 / 4000 : ℝ)) < 1 :=
     Real.rpow_lt_one_of_one_lt_of_neg hnlarge (by norm_num)
-  have hentropy := finalSharp_binEntropy_le ht htone
+  have hentropy := finalSharp_binEntropy_le htone
   rw [Real.log_rpow hnpos] at hentropy
   have hpower : 1 ≤ (n : ℝ) ^ (37497 / 50000 : ℝ) :=
     Real.one_le_rpow hn1 (by norm_num)

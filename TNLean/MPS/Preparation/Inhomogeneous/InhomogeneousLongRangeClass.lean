@@ -183,7 +183,7 @@ private theorem abs_norm_chainState_sq_sub_sum_weight_le {d D N b : ℕ} [NeZero
           rw [norm_mul, Complex.norm_real, Complex.norm_real, Real.norm_eq_abs,
             Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
           have h1 : ‖R j‖ ^ 2 ≤ 1 := by
-            nlinarith only [hR j, norm_nonneg (R j)]
+            nlinarith [hR j, norm_nonneg (R j)]
           have h2 : |‖chainState (Aj j)‖ ^ 2 - 1| ≤ (D : ℝ) ^ 2 * δ := by
             refine (abs_norm_chainState_sq_sub_one_le_transferMatrix (Aj j) (σ j)
               (hσ j) (htr j)).trans ?_
@@ -243,87 +243,30 @@ theorem chainState_ne_zero_of_isInhomogeneousLongRangeSectorMixing {d D N : ℕ}
   intro hz
   rw [hz, norm_zero, zero_pow two_ne_zero, zero_sub, abs_neg,
     abs_of_nonneg (Finset.sum_nonneg fun _ _ => sq_nonneg _)] at hwhole
-  linarith only [hc₀, hsmall, hc₀_le, hwhole]
+  linarith
 
-/-- For embeddings with disjoint ranges and density matrices `σ j`, the fixed-point pair vectors of
-the embedded `σ j` are orthonormal. -/
-private theorem sum_star_fixedPointPair_embeddedBlockState {D b : ℕ} {Dj : Fin b → ℕ}
-    {ι : (j : Fin b) → Fin (Dj j) → Fin D} (hι : ∀ j, Function.Injective (ι j))
-    (hdisj : ∀ j j', j ≠ j' → ∀ a a', ι j a ≠ ι j' a')
-    {σ : (j : Fin b) → Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ} (hσ : ∀ j, (σ j).PosSemidef)
-    (htr : ∀ j, (σ j).trace = 1) :
-    ∀ j j', ∑ p, star (fixedPointPair (embeddedBlockState (ι j) (σ j)) p) *
-      fixedPointPair (embeddedBlockState (ι j') (σ j')) p = if j = j' then 1 else 0 := by
-  intro j j'
-  by_cases hjj' : j = j'
-  · subst hjj'
-    simp only [↓reduceIte]
-    have hpsd : (embeddedBlockState (ι j) (σ j)).PosSemidef :=
-      (hσ j).mul_mul_conjTranspose_same (coordEmbedding (ι j))
-    rw [fixedPointPair_norm_sq hpsd, trace_embeddedBlockState (hι j), htr j]
-  · simp only [hjj', ↓reduceIte]
-    refine Finset.sum_eq_zero fun p _ => ?_
-    have heq1 : fixedPointPair (embeddedBlockState (ι j) (σ j)) =
-        embedPair (ι j) (fixedPointPair (σ j)) :=
-      (embedPair_fixedPointPair (hι j) (hσ j)).symm
-    have heq2 : fixedPointPair (embeddedBlockState (ι j') (σ j')) =
-        embedPair (ι j') (fixedPointPair (σ j')) :=
-      (embedPair_fixedPointPair (hι j') (hσ j')).symm
-    rw [heq1, heq2]
-    by_cases hp : p.1 ∈ Set.range (ι j)
-    · obtain ⟨a, ha⟩ := hp
-      have hp' : p.1 ∉ Set.range (ι j') := by
-        rintro ⟨a', ha'⟩
-        exact hdisj j j' hjj' a a' (ha.trans ha'.symm)
-      rw [embedPair_eq_zero _ (Or.inl hp'), mul_zero]
-    · rw [embedPair_eq_zero _ (Or.inl hp), star_zero, zero_mul]
-
-/-- The moduli `‖R j‖` divided by the square root of `S = ∑ j, ‖R j‖ ^ 2` have squared sum one. -/
-private theorem sum_star_normalized_mul_self {b : ℕ} (R : Fin b → ℂ) {S : ℝ}
-    (hS : ∑ j, ‖R j‖ ^ 2 = S) (hS_pos : 0 < S) :
-    ∑ j, star ((‖R j‖ / Real.sqrt S : ℝ) : ℂ) * ((‖R j‖ / Real.sqrt S : ℝ) : ℂ) = 1 := by
-  have hsq : Real.sqrt S ^ 2 = S := Real.sq_sqrt hS_pos.le
-  calc _ = ∑ j, (((‖R j‖ ^ 2 / S : ℝ) : ℂ)) := by
-        refine Finset.sum_congr rfl fun j _ => ?_
-        simp only [Complex.star_def, Complex.conj_ofReal]
-        norm_cast
-        rw [div_mul_div_comm, ← sq, ← sq, hsq]
-    _ = (((∑ j, ‖R j‖ ^ 2) / S : ℝ) : ℂ) := by
-        rw [← Complex.ofReal_sum, ← Finset.sum_div]
-    _ = 1 := by
-        rw [hS, div_self hS_pos.ne', Complex.ofReal_one]
-
-/-- For `S = ∑ j, ‖R j‖ ^ 2`, the overlap of `∑ j, (‖R j‖ / √S) φ j` with `v`, divided by `√S`,
-differs from one by the weighted sum of the deviations `⟪φ j, v⟫ - ‖R j‖`. -/
-private theorem inner_normalized_sum_div_sub_one {E : Type*} [NormedAddCommGroup E]
-    [InnerProductSpace ℂ E] {b : ℕ} (R : Fin b → ℂ) (φ : Fin b → E) (v : E) {S : ℝ}
-    (hS : ∑ j, ‖R j‖ ^ 2 = S) (hS_pos : 0 < S) :
-    ⟪∑ j, ((‖R j‖ / Real.sqrt S : ℝ) : ℂ) • φ j, v⟫_ℂ / (Real.sqrt S : ℂ) - 1 =
-      ∑ j, ((‖R j‖ / S : ℝ) : ℂ) * (⟪φ j, v⟫_ℂ - (‖R j‖ : ℂ)) := by
-  have hsq : Real.sqrt S ^ 2 = S := Real.sq_sqrt hS_pos.le
-  have hinner_Ω : ⟪∑ j, ((‖R j‖ / Real.sqrt S : ℝ) : ℂ) • φ j, v⟫_ℂ =
-      ∑ j, ((‖R j‖ / Real.sqrt S : ℝ) : ℂ) * ⟪φ j, v⟫_ℂ := by
-    rw [sum_inner]
+/-- For weights `r j` with `S = ∑ r j ^ 2 > 0`, the overlap of the normalized combination
+`∑ (r j / √S) • p j` with `v`, divided by `√S`, differs from one by the weighted sum of the
+deviations `⟪p j, v⟫ - r j`. -/
+private theorem inner_normalized_sum_div_sub_one {b : ℕ} {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℂ E] (r : Fin b → ℝ) (p : Fin b → E) (v : E) (hS : 0 < ∑ j, r j ^ 2) :
+    ⟪∑ j, ((r j / Real.sqrt (∑ j, r j ^ 2) : ℝ) : ℂ) • p j, v⟫_ℂ /
+        (Real.sqrt (∑ j, r j ^ 2) : ℂ) - 1 =
+      ∑ j, ((r j / ∑ j, r j ^ 2 : ℝ) : ℂ) * (⟪p j, v⟫_ℂ - (r j : ℂ)) := by
+  generalize hSdef : ∑ j, r j ^ 2 = S at hS ⊢
+  have hsq : Real.sqrt S ^ 2 = S := Real.sq_sqrt hS.le
+  have hsum_one : ∑ j, ((r j / S : ℝ) : ℂ) * (r j : ℂ) = 1 := by
+    rw [← Complex.ofReal_one, ← div_self hS.ne']
+    nth_rewrite 2 [← hSdef]
+    rw [Finset.sum_div, Complex.ofReal_sum]
     refine Finset.sum_congr rfl fun j _ => ?_
-    rw [inner_smul_left, Complex.conj_ofReal]
-  have hsum_one : ∑ j, ((‖R j‖ / S : ℝ) : ℂ) * (‖R j‖ : ℂ) = 1 := by
-    calc ∑ j, ((‖R j‖ / S : ℝ) : ℂ) * (‖R j‖ : ℂ)
-        = (((∑ j, ‖R j‖ ^ 2) / S : ℝ) : ℂ) := by
-          rw [Finset.sum_div, Complex.ofReal_sum]
-          refine Finset.sum_congr rfl fun j _ => ?_
-          rw [← Complex.ofReal_mul]
-          congr 1
-          ring
-      _ = 1 := by
-          rw [hS, div_self hS_pos.ne', Complex.ofReal_one]
-  rw [hinner_Ω, Finset.sum_div, ← hsum_one, ← Finset.sum_sub_distrib]
+    rw [← Complex.ofReal_mul]
+    congr 1
+    ring
+  rw [sum_inner, Finset.sum_div, ← hsum_one, ← Finset.sum_sub_distrib]
   refine Finset.sum_congr rfl fun j _ => ?_
-  rw [mul_sub]
-  congr 1
-  have hdiv : ((‖R j‖ / Real.sqrt S : ℝ) : ℂ) / (Real.sqrt S : ℂ) =
-      ((‖R j‖ / S : ℝ) : ℂ) := by
-    rw [← Complex.ofReal_div, div_div, ← sq, hsq]
-  rw [mul_div_right_comm, hdiv]
+  rw [inner_smul_left, Complex.conj_ofReal, mul_sub, mul_div_right_comm, ← Complex.ofReal_div,
+    div_div, ← sq, hsq]
 
 /-- **Uniform coherent-pair approximation rate for the intrinsic multi-sector class.**
 Given ambient bond dimension `D` and total-weight lower bound `c₀ > 0`, there is a constant
@@ -362,9 +305,41 @@ theorem exists_isCoherentPairApproximable_of_isInhomogeneousLongRangeSectorMixin
   let ω : Fin b → Fin M → Fin D × Fin D → ℂ := fun j m =>
     fixedPointPair (embeddedBlockState (ι j) (σBlock j (finRotate M m)))
   let α : Fin b → ℂ := fun j => ((‖R j‖ / Real.sqrt S : ℝ) : ℂ)
-  have hω : ∀ m j j', ∑ p, star (ω j m p) * ω j' m p = if j = j' then 1 else 0 :=
-    fun _ => sum_star_fixedPointPair_embeddedBlockState hι hdisj (fun j => hσ j _) fun j => htr j _
-  have hα : ∑ j, star (α j) * α j = 1 := sum_star_normalized_mul_self R rfl hS_pos
+  have hω : ∀ m j j', ∑ p, star (ω j m p) * ω j' m p = if j = j' then 1 else 0 := by
+    intro m j j'
+    by_cases hjj' : j = j'
+    · subst hjj'
+      simp only [↓reduceIte, ω]
+      have hpsd : (embeddedBlockState (ι j) (σBlock j (finRotate M m))).PosSemidef :=
+        (hσ j _).mul_mul_conjTranspose_same (coordEmbedding (ι j))
+      rw [fixedPointPair_norm_sq hpsd, trace_embeddedBlockState (hι j), htr j _]
+    · simp only [hjj', ↓reduceIte]
+      refine Finset.sum_eq_zero fun p _ => ?_
+      have heq1 : ω j m = embedPair (ι j) (fixedPointPair (σBlock j (finRotate M m))) :=
+        (embedPair_fixedPointPair (hι j) (hσ j _)).symm
+      have heq2 : ω j' m = embedPair (ι j') (fixedPointPair (σBlock j' (finRotate M m))) :=
+        (embedPair_fixedPointPair (hι j') (hσ j' _)).symm
+      rw [heq1, heq2]
+      by_cases hp : p.1 ∈ Set.range (ι j)
+      · obtain ⟨a, ha⟩ := hp
+        have hp' : p.1 ∉ Set.range (ι j') := by
+          rintro ⟨a', ha'⟩
+          exact hdisj j j' hjj' a a' (ha.trans ha'.symm)
+        rw [embedPair_eq_zero _ (Or.inl hp'), mul_zero]
+      · rw [embedPair_eq_zero _ (Or.inl hp), star_zero, zero_mul]
+  have hα : ∑ j, star (α j) * α j = 1 := by
+    have hsq : Real.sqrt S ^ 2 = S := Real.sq_sqrt hS_pos.le
+    calc ∑ j, star (α j) * α j
+        = ∑ j, (((‖R j‖ ^ 2 / S : ℝ) : ℂ)) := by
+          refine Finset.sum_congr rfl fun j _ => ?_
+          simp only [α, Complex.star_def, Complex.conj_ofReal]
+          norm_cast
+          rw [div_mul_div_comm, ← sq, ← sq, hsq]
+      _ = (((∑ j, ‖R j‖ ^ 2) / S : ℝ) : ℂ) := by
+          rw [← Complex.ofReal_sum, ← Finset.sum_div]
+      _ = 1 := by
+          change ((S / S : ℝ) : ℂ) = 1
+          rw [div_self hS_pos.ne', Complex.ofReal_one]
   refine ⟨b, hAne, ω, hω, α, hα, ?_⟩
   let δ : ℝ := K * Real.exp (-(r * q))
   have hδ : 0 ≤ δ := by positivity
@@ -392,8 +367,8 @@ theorem exists_isCoherentPairApproximable_of_isInhomogeneousLongRangeSectorMixin
   change 1 - ‖⟪Ω, (‖v‖ : ℂ)⁻¹ • v⟫_ℂ‖ ≤ C * (M * Real.sqrt δ)
   rcases le_or_gt (M * Real.sqrt δ) 1 with hy | hy
   · have hM1 : (1 : ℝ) ≤ M := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr (NeZero.ne M)
-    have hs1 : Real.sqrt δ ≤ 1 := by nlinarith only [hy, hM1]
-    have hδs : δ ≤ Real.sqrt δ := by nlinarith only [hs1, Real.sq_sqrt hδ, Real.sqrt_nonneg δ]
+    have hs1 : Real.sqrt δ ≤ 1 := by nlinarith [Real.sqrt_nonneg δ]
+    have hδs : δ ≤ Real.sqrt δ := by nlinarith [Real.sq_sqrt hδ, Real.sqrt_nonneg δ]
     have hqN : q ≤ N := (hℓq 0).trans (by
       rw [← hN]
       exact Finset.single_le_sum (fun m _ => Nat.zero_le (ℓ m)) (Finset.mem_univ 0))
@@ -437,13 +412,10 @@ theorem exists_isCoherentPairApproximable_of_isInhomogeneousLongRangeSectorMixin
       refine h0.trans ?_
       gcongr
       exact mul_le_of_le_one_right hC₁.le hy
-    have hinner_diff :
-        ⟪Ω, v⟫_ℂ / (Real.sqrt S : ℂ) - 1 =
-          ∑ j, ((‖R j‖ / S : ℝ) : ℂ) * (⟪pairFamilyVector (ω j), v⟫_ℂ - (‖R j‖ : ℂ)) :=
-      inner_normalized_sum_div_sub_one R (fun j => pairFamilyVector (ω j)) v rfl hS_pos
     have hS_err : ‖⟪Ω, v⟫_ℂ / (Real.sqrt S : ℂ) - 1‖ ≤
         ((D : ℝ) / c₀) * C₁ * Real.exp C₁ * (M * Real.sqrt δ) := by
-      rw [hinner_diff]
+      rw [show ⟪Ω, v⟫_ℂ / (Real.sqrt S : ℂ) - 1 = _ from
+        inner_normalized_sum_div_sub_one (fun j => ‖R j‖) _ v hS_pos]
       refine (norm_sum_le _ _).trans ?_
       calc ∑ j, ‖((‖R j‖ / S : ℝ) : ℂ) * (⟪pairFamilyVector (ω j), v⟫_ℂ - (‖R j‖ : ℂ))‖
           ≤ ∑ _j : Fin b, (1 / c₀) * (C₁ * (M * Real.sqrt δ) * Real.exp C₁) := by
@@ -495,14 +467,12 @@ theorem exists_isCoherentPairApproximable_of_isInhomogeneousLongRangeSectorMixin
     refine hcomb.trans ?_
     have hnn : 0 ≤ M * Real.sqrt δ := by positivity
     dsimp [C]
-    linarith only [hnn]
+    nlinarith
   · have htriv : 1 - ‖⟪Ω, (‖v‖ : ℂ)⁻¹ • v⟫_ℂ‖ ≤ 1 := by
       linarith only [norm_nonneg ⟪Ω, (‖v‖ : ℂ)⁻¹ • v⟫_ℂ]
-    have hC1 : 1 ≤ C := by
-      dsimp [C]
-      linarith only [show (0 : ℝ) ≤ ((D : ℝ) / c₀) * C₁ * Real.exp C₁ + (D : ℝ) ^ 4 / c₀ by
-        positivity]
-    nlinarith only [hy, htriv, hC1]
+    have hC1 : 1 ≤ C := by dsimp [C]; linarith [show (0 : ℝ) ≤
+      ((D : ℝ) / c₀) * C₁ * Real.exp C₁ + (D : ℝ) ^ 4 / c₀ by positivity]
+    nlinarith
 
 /-- Uniform coherent-pair approximation rate on remainder-absorbing partitions `q ≤ ℓ_m ≤ 2q`
 for every nonzero chain sequence in `IsInhomogeneousLongRangeSectorMixing`. This directly
@@ -603,11 +573,10 @@ private theorem isInhomogeneousLongRangeSectorMixing_trivialProductChain
   refine ⟨1, fun _ => 1, fun _ => B, fun _ _ => ⟨0, hD⟩, fun _ _ => 1, fun _ _ => 1, rfl,
     fun _ _ _ _ => Subsingleton.elim _ _,
     fun j j' h => absurd (Subsingleton.elim j j') h,
-    fun _ _ => by simp only [norm_one, Std.le_refl],
+    fun _ _ => by simp,
     by simpa using hc₀1,
     fun _ _ => Matrix.PosSemidef.one,
-    fun _ _ => by simp only [trace_one, Fintype.card_unique,
-      Nat.cast_one], ?_, fun j j' h => absurd (Subsingleton.elim j j') h⟩
+    fun _ _ => by simp, ?_, fun j j' h => absurd (Subsingleton.elim j j') h⟩
   intro _ a n h _
   have heq : Kraus.mapLM (MPSChainTensor.eval (B.interval a n h)) =
       Kraus.mapLM (fixedPointTensor (1 : Matrix (Fin 1) (Fin 1) ℂ)) := by
@@ -633,7 +602,7 @@ private theorem isInhomogeneousLongRangeSectorMixing_trivialProductChain
       simp [Subsingleton.elim x 0, Subsingleton.elim y 0, Matrix.trace, Matrix.diag]
     · intro σ _ hσ
       rw [hprod, ite_eq_right hσ, Matrix.zero_mul, Matrix.zero_mul]
-    · simp only [Finset.mem_univ, not_true_eq_false, IsEmpty.forall_iff]
+    · simp
   rw [heq, sub_self, norm_zero]
   positivity
 
@@ -651,7 +620,7 @@ private theorem exists_eventual_cutoff_of_sectorMixing (D : ℕ) {K r c₀ : ℝ
   calc (D : ℝ) ^ 4 * (K * Real.exp (-(r * N)))
       = ((D : ℝ) ^ 4 * K) * Real.exp (-(r * N)) := by ring
     _ ≤ L * Real.exp (-(r * N)) := by
-        dsimp [L]; linarith only [Real.exp_pos (-(r * N))]
+        dsimp [L]; nlinarith [Real.exp_pos (-(r * N))]
     _ ≤ c₀ / 2 := hsmall
 
 /-- **Eventual one-round `O(1 + log(N / ε))` preparation with no short-ring nonvanishing

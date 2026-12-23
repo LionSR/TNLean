@@ -117,7 +117,7 @@ noncomputable def torusRectanglePerimeterEdge (xStart yStart w h : ℕ)
   torusEdgeEquiv (torusRectanglePerimeterCode xStart yStart w h i)
 
 private theorem rectangle_interval_end_out {n : ℕ} [NeZero n]
-    (s l : ℕ) (_hl : 0 < l) (hb : s + l ≤ n) (hp : l < n) :
+    (s l : ℕ) (hb : s + l ≤ n) (hp : l < n) :
     ¬(s ≤ ((s + l : ℕ) : ZMod n).val ∧ ((s + l : ℕ) : ZMod n).val < s + l) := by
   by_cases hlt : s + l < n
   · rw [ZMod.val_natCast_of_lt hlt]
@@ -154,7 +154,7 @@ private theorem rectangle_interval_last_ne_pred {n : ℕ} [NeZero n] [Fact (1 < 
   exact rectangle_interval_pred_out s l hl hb hp hm
 
 private theorem rectangle_boundary_up (xStart yStart w h : ℕ)
-    (_hw : 0 < w) (hh : 0 < h) (hx : xStart + w ≤ width) (hy : yStart + h ≤ height)
+    (hh : 0 < h) (hx : xStart + w ≤ width) (hy : yStart + h ≤ height)
     (hp : h < height) (k : ℕ) (hk : k < w) :
     ManyBody.IsRegionBoundaryEdge (torusContiguousRectangle xStart yStart w h)
       (torusUpEdge (((xStart + k : ℕ) : ZMod width),
@@ -175,7 +175,7 @@ private theorem rectangle_boundary_up (xStart yStart w h : ℕ)
       ((yStart + h : ℕ) : ZMod height)) : TorusVertex width height) ∉
       torusContiguousRectangle xStart yStart w h := by
     simp only [mem_torusContiguousRectangle]
-    exact fun hm => rectangle_interval_end_out yStart h hh hy hp ⟨hm.2.2.1, hm.2.2.2⟩
+    exact fun hm => rectangle_interval_end_out yStart h hy hp ⟨hm.2.2.1, hm.2.2.2⟩
   unfold ManyBody.IsRegionBoundaryEdge torusUpEdge
   rcases ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_up
     ((xStart + k : ℕ) : ZMod width) ((yStart + h - 1 : ℕ) : ZMod height)) with
@@ -186,7 +186,7 @@ private theorem rectangle_boundary_up (xStart yStart w h : ℕ)
     exact Or.inr ⟨houtside, hinside⟩
 
 private theorem rectangle_boundary_down (xStart yStart w h : ℕ)
-    (_hw : 0 < w) (hh : 0 < h) (hx : xStart + w ≤ width) (hy : yStart + h ≤ height)
+    (hh : 0 < h) (hx : xStart + w ≤ width) (hy : yStart + h ≤ height)
     (hp : h < height) (k : ℕ) (hk : k < w) :
     ManyBody.IsRegionBoundaryEdge (torusContiguousRectangle xStart yStart w h)
       (torusUpEdge (((xStart + k : ℕ) : ZMod width), (yStart : ZMod height) - 1)) := by
@@ -210,7 +210,7 @@ private theorem rectangle_boundary_down (xStart yStart w h : ℕ)
     exact Or.inl ⟨hinside, houtside⟩
 
 private theorem rectangle_boundary_right (xStart yStart w h : ℕ)
-    (hw : 0 < w) (_hh : 0 < h) (hx : xStart + w ≤ width) (hy : yStart + h ≤ height)
+    (hw : 0 < w) (hx : xStart + w ≤ width) (hy : yStart + h ≤ height)
     (hp : w < width) (k : ℕ) (hk : k < h) :
     ManyBody.IsRegionBoundaryEdge (torusContiguousRectangle xStart yStart w h)
       (torusRightEdge (((xStart + w - 1 : ℕ) : ZMod width),
@@ -231,7 +231,7 @@ private theorem rectangle_boundary_right (xStart yStart w h : ℕ)
       ((yStart + k : ℕ) : ZMod height)) : TorusVertex width height) ∉
       torusContiguousRectangle xStart yStart w h := by
     simp only [mem_torusContiguousRectangle]
-    exact fun hm => rectangle_interval_end_out xStart w hw hx hp ⟨hm.1, hm.2.1⟩
+    exact fun hm => rectangle_interval_end_out xStart w hx hp ⟨hm.1, hm.2.1⟩
   unfold ManyBody.IsRegionBoundaryEdge torusRightEdge
   rcases ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_right
     ((xStart + w - 1 : ℕ) : ZMod width) ((yStart + k : ℕ) : ZMod height)) with
@@ -242,7 +242,7 @@ private theorem rectangle_boundary_right (xStart yStart w h : ℕ)
     exact Or.inr ⟨houtside, hinside⟩
 
 private theorem rectangle_boundary_left (xStart yStart w h : ℕ)
-    (hw : 0 < w) (_hh : 0 < h) (hx : xStart + w ≤ width) (hy : yStart + h ≤ height)
+    (hw : 0 < w) (hx : xStart + w ≤ width) (hy : yStart + h ≤ height)
     (hp : w < width) (k : ℕ) (hk : k < h) :
     ManyBody.IsRegionBoundaryEdge (torusContiguousRectangle xStart yStart w h)
       (torusRightEdge ((xStart : ZMod width) - 1, ((yStart + k : ℕ) : ZMod height))) := by
@@ -274,12 +274,12 @@ theorem torusRectanglePerimeterEdge_boundary (xStart yStart w h : ℕ)
       (torusRectanglePerimeterEdge (width := width) (height := height) xStart yStart w h i) := by
   unfold torusRectanglePerimeterEdge torusRectanglePerimeterCode
   split_ifs with ht hr hb
-  · exact rectangle_boundary_up xStart yStart w h hw hh hx hy hhp i.val ht
-  · exact rectangle_boundary_right xStart yStart w h hw hh hx hy hwp
+  · exact rectangle_boundary_up xStart yStart w h hh hx hy hhp i.val ht
+  · exact rectangle_boundary_right xStart yStart w h hw hx hy hwp
       (w + h - 1 - i.val) (by omega)
-  · exact rectangle_boundary_down xStart yStart w h hw hh hx hy hhp
+  · exact rectangle_boundary_down xStart yStart w h hh hx hy hhp
       (2 * w + h - 1 - i.val) (by omega)
-  · exact rectangle_boundary_left xStart yStart w h hw hh hx hy hwp
+  · exact rectangle_boundary_left xStart yStart w h hw hx hy hwp
       (i.val - (2 * w + h)) (by omega)
 
 private theorem rectangle_cast_eq_iff {n : ℕ} [NeZero n]
@@ -692,15 +692,6 @@ end BoundedRectangleCorollaries
 /-! ### `SimpleDualBoundary` for cyclic (wrapping) coordinate rectangles -/
 
 section WrappingRectangleCorollaries
-
-/-- Every cyclic coordinate rectangle `torusArcRectangle s w h` is the translate by
-`s` of the origin coordinate rectangle `torusContiguousRectangle 0 0 w h`. -/
-theorem torusArcRectangle_eq_map_origin (s : TorusVertex width height) (w h : ℕ) :
-    torusArcRectangle s w h =
-      Region.map (translate s.1 s.2) (torusContiguousRectangle 0 0 w h) := by
-  ext v
-  simp [mem_torusArcRectangle, mem_torusContiguousRectangle, mem_Region_map, translate,
-    translateEquiv]
 
 variable (s : TorusVertex width height) (w h : ℕ)
 variable (hw : 0 < w) (hh : 0 < h) (hwp : w < width) (hhp : h < height)

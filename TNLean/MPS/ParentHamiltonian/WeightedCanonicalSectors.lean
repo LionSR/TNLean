@@ -297,7 +297,7 @@ theorem exists_weight_eq_one
     have hMapZero :
         ((Module.End.toContinuousLinearMap (Matrix (Fin 0) (Fin 0) ℂ))
           (Kraus.mapLM A)) = 0 := Subsingleton.elim _ _
-    rw [hMapZero, spectrum.spectralRadius_zero] at hRadius
+    rw [hMapZero, spectralRadius_zero] at hRadius
     exact zero_ne_one hRadius
   let : NeZero D := ⟨hD⟩
   by_contra hnone

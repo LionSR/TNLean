@@ -336,7 +336,7 @@ theorem exists_semiRegularTwoByTwoRenormalization_plaquetteProjectorGroundSpace
 
 end SemiRegularParentGroundSpace
 
-/-! ### Non-abelian minimal semi-regular RG dichotomy capstone -/
+/-! ### Non-abelian minimal semi-regular RG dichotomy -/
 
 /-- **Non-abelian minimal semi-regular dichotomy (SCP10, Observation 6.6 footnote & §7):**
 for every non-abelian finite group `G`, the minimal (multiplicity-one) unitary semi-regular

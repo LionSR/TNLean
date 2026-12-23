@@ -34,12 +34,6 @@ variable {r s : ℕ} {Nf : Fin r → Fin r → Fin r → ℕ} {M : Fin r → Fin
 variable {e : Fin r} {dual : Fin r → Fin r} {F : FusionFSymbols Nf}
 variable {L : MultiBlockLSymbols Nf M} {K : MultiBlockLSymbolInv Nf M}
 
-private theorem whIdx_fst_eq {a : Fin r} {p q : MultiBlockWeakHopfIdx M a} (h : p = q) :
-    p.1 = q.1 := congrArg Sigma.fst h
-
-private theorem whIdx_snd_fst_eq {a : Fin r} {p q : MultiBlockWeakHopfIdx M a} (h : p = q) :
-    p.2.1 = q.2.1 := congrArg (fun u ↦ u.2.1) h
-
 theorem antipode_blockProj (hd : MultiBlockWeakHopfData Nf M e dual F L K) (x y : Fin s) :
     hd.antipode (mbWeakHopfBlockProj M x y) = mbWeakHopfBlockProj M y x := by
   funext a; ext ⟨x₁, y₁, i₁⟩ ⟨x₂, y₂, i₂⟩

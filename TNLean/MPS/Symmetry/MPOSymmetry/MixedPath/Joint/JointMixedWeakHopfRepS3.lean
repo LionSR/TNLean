@@ -31,8 +31,6 @@ weights `w = (1, 2, 1)`), and proves the sharp separation against the unweighted
 * Garre-Rubio--Lootens--Molnár, arXiv:2203.12563v3, Section 5 and Appendix B.
 -/
 
-set_option maxSynthPendingDepth 3
-
 open scoped Matrix BigOperators Kronecker ComplexOrder
 open MPTensor
 open MPOTensor (physicalAdjointTensor mulTensor actTensor)

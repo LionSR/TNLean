@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 import TNLean.PEPS.Injectivity.Region.OverlapUnion
 import TNLean.PEPS.Injectivity.Region.UnionClosure
-import TNLean.PEPS.Injectivity.Normal.NormalEdgeComplementCover
 import QICLean.ManyBody.Sites.Lattice.Square
 import TNLean.PEPS.Injectivity.Normal.NormalBlocking
 import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
@@ -13,37 +12,12 @@ import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
 /-!
 # Square-lattice region injectivity from the overlapping union lemma
 
-Theorem 3 of arXiv:1804.04964 assumes that every contiguous `2×3` and `3×2`
-region of a normal square-lattice PEPS is injective, and then states that the
-displayed regions `R`, `S`, and `T` are injective "by repeatedly applying the
-union lemma".  This file supplies the faithful tensor-level route to that
-conclusion.
-
-The overlapping union-of-injective-regions lemma
-`regionBlockedTensorInjective_union_overlap` shows that for two blocked-region
-injective regions with positive bond dimensions, their union is injective, with
-no disjointness assumption.  Its finite iteration over a nonempty family,
-`regionBlockedTensorInjective_biUnion_overlap`, is the overlapping analogue of
-the disjoint iteration `regionBlockedTensorInjective_biUnion_disjoint`.
-
-The abstract region-injectivity framework of `TNLean.PEPS.InjectiveRegion`
-carries the displayed-region derivations parametrically over the union-closure
-hypothesis `RegionInjectivityUnionClosure`.  Here that hypothesis is discharged
-faithfully: the concrete region-injectivity predicate of a PEPS tensor with
-positive bond dimensions satisfies union closure *because the union of two
-injective regions is injective* (`regionInjectivityUnionClosure_of_overlap`),
-not because every region is injective.  Feeding this faithful provider into the
-existing parametric chain gives injectivity of the displayed regions `R` and
-`S` from rectangular injectivity and positive bond dimensions alone, with no
-single-vertex injectivity hypothesis.
-
-The displayed local-window region `T` at the origin has no exact cover by
-contiguous `2×3` and `3×2` rectangles (the point-forcing obstruction
-`not_normalSquareRegionT_rectangleCover_at_origin`), so its injectivity is not
-derivable from rectangular covers in this local model; the faithful provider is
-nonetheless threaded through the conditional `T`-cover assembly so that, once a
-source-faithful cover is supplied, the full blocking-region structure follows
-from rectangular injectivity and positivity alone.
+Theorem 3 of arXiv:1804.04964 assumes that every contiguous `2×3` and `3×2` region of a normal
+square-lattice PEPS is injective, and then obtains the injectivity of larger regions "by
+repeatedly applying the union lemma". For a PEPS tensor with positive bond dimensions, the
+union of two injective regions is injective without any disjointness
+(`regionBlockedTensorInjective_union_overlap`); this file iterates that lemma over a finite
+family and applies it to the displayed regions `R` and `S`.
 
 ## References
 
@@ -56,9 +30,7 @@ from rectangular injectivity and positivity alone.
 
 Theorem 3 of arXiv:1804.04964 concerns two normal PEPS tensors on the torus such that every
 contiguous `2 × 3` and `3 × 2` region is injective.  This file states that tensor hypothesis,
-`IsNormalTorusRectanglePEPS`, and derives from it the union closure of injective regions (the
-source's Lemma `injective_union`).  It sits below both the existence statement of Theorem 3
-and its uniqueness clause, so that both state the same tensor hypothesis.
+`IsNormalTorusRectanglePEPS`, which the existence and the uniqueness clause of Theorem 3 share.
 
 **Local fix (nonzero virtual spaces):** the source treats the virtual bond spaces as nonzero
 (arXiv:1804.04964, lines 582 and 1037 of `Papers/1804.04964/paper_normal.tex`) without listing
@@ -168,34 +140,6 @@ theorem regionBlockedTensorInjective_normalSquareRegionS
       (normalSquareRegionS xStart yStart) :=
   h.regionS_injective_of_union (regionInjectivityUnionClosure_of_overlap A hpos) hx hy
 
-/-- **Region `T` is injective from rectangular injectivity and a supplied cover.**
-If a normal square-lattice PEPS tensor has positive bond dimensions, every
-contiguous `2×3` and `3×2` rectangle is blocked-tensor injective, and the
-displayed region `T` has a cover by such rectangles, then `T` is blocked-tensor
-injective.
-
-**Scope restriction (T-cover):** A rectangular cover of the displayed
-`T`-region is supplied as a hypothesis.  The displayed origin-window `T` has no
-such cover (`not_normalSquareRegionT_rectangleCover_at_origin`), so this
-conditional result is not the source's local-window `T` argument; the
-source-faithful finite-geometry route is recorded in
-`docs/paper-gaps/peps_normal_ft_section3_route.tex`, Section "Remaining
-mathematical obligations".  The union closure is discharged by the overlapping
-union lemma rather than by single-vertex injectivity.
-
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1443 of
-`Papers/1804.04964/paper_normal.tex`. -/
-theorem regionBlockedTensorInjective_normalSquareRegionT
-    (h : NormalSquareLatticeRectangleInjectivityHypotheses
-      (regionInjectivityDataOf (G := G) A))
-    (hpos : ∀ e : Edge G, 0 < A.bondDim e)
-    {xStart yStart : ℕ}
-    (cover : NormalSquareRegionTRectangleCover (width := width) (height := height)
-      xStart yStart) :
-    RegionBlockedTensorInjective (G := G) A
-      (normalSquareRegionT xStart yStart) :=
-  h.regionT_injective_of_cover (regionInjectivityUnionClosure_of_overlap A hpos) cover
-
 end PEPS
 end TNLean
 
@@ -228,14 +172,6 @@ structure IsNormalTorusRectanglePEPS (A : Tensor (torusGraph width height) d) : 
   (arXiv:1804.04964, lines 582 and 1037 of `Papers/1804.04964/paper_normal.tex`); the
   convention is recorded in `docs/paper-gaps/peps_injective_ft_section3_route.tex`. -/
   bondDim_pos : ∀ e : Edge (torusGraph width height), 0 < A.bondDim e
-
-/-- The union closure of injective regions of a normal torus tensor, from its nonzero
-bonds (the source's Lemma `injective_union`, lines 1322--1404 of
-`Papers/1804.04964/paper_normal.tex`). -/
-theorem IsNormalTorusRectanglePEPS.unionClosure {A : Tensor (torusGraph width height) d}
-    (hA : IsNormalTorusRectanglePEPS A) :
-    RegionInjectivityUnionClosure (regionInjectivityDataOf (G := torusGraph width height) A) :=
-  regionInjectivityUnionClosure_of_overlap A hA.bondDim_pos
 
 end PEPS
 end TNLean

@@ -53,10 +53,10 @@ noncomputable def regionBoundaryConfigSplitAt
     (A : Tensor G d) (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f}) :
     RegionBoundaryConfig (G := G) A R ≃
-      Fin (A.bondDim f.1) ×
+      Fin (A.bondDim f.val) ×
         ((g : {g : {g : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R g} // g ≠ f}) →
-          Fin (A.bondDim g.1.1)) :=
-  Equiv.piSplitAt f (fun g ↦ Fin (A.bondDim g.1))
+          Fin (A.bondDim g.val.val)) :=
+  Equiv.piSplitAt f (fun g ↦ Fin (A.bondDim g.val))
 
 omit [Fintype V] in
 private theorem sameAwayFromBond_iff_splitAt_snd_eq
@@ -69,7 +69,7 @@ private theorem sameAwayFromBond_iff_splitAt_snd_eq
   constructor
   · intro h
     funext g
-    exact h g.1 g.2
+    exact h g.val g.property
   · intro h g hg
     exact congrFun h ⟨g, hg⟩
 
@@ -79,13 +79,13 @@ Source: arXiv:1804.04964, the virtual insertion equations at lines 563--582. -/
 theorem bondInsertedRegionInsert_splitAt
     (A : Tensor G d) (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
-    (j : Fin (A.bondDim f.1))
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
+    (j : Fin (A.bondDim f.val))
     (eta : (g : {g : {g : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R g} // g ≠ f}) →
-      Fin (A.bondDim g.1.1)) :
+      Fin (A.bondDim g.val.val)) :
     let E := regionBoundaryConfigSplitAt (G := G) A R f
     bondInsertedRegionInsert (G := G) A R f M (E.symm (j, eta)) =
-      ∑ i : Fin (A.bondDim f.1), M i j •
+      ∑ i : Fin (A.bondDim f.val), M i j •
         regionBlockedWeight (G := G) A R (E.symm (i, eta)) := by
   classical
   dsimp only
@@ -125,7 +125,7 @@ private theorem physicalOpOfRegionInsert_mul_of_apply
   classical
   apply LinearMap.ext
   intro v
-  rw [Module.End.mul_apply]
+  rw [mul_apply_eq_comp]
   change physicalOpOfRegionInsert (G := G) A R hR C
       ((Fintype.linearCombination ℂ D)
         (regionBlockedLeftInverse (G := G) A R hR v)) =
@@ -139,12 +139,12 @@ private theorem physicalOpOfBondInsertedRegionInsert_isO1
     (A : Tensor G d) (R : Finset V)
     (hR : RegionBlockedTensorInjective (G := G) A R)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
     (eta : (g : {g : {g : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R g} // g ≠ f}) →
-      Fin (A.bondDim g.1.1)) :
+      Fin (A.bondDim g.val.val)) :
     let E := regionBoundaryConfigSplitAt (G := G) A R f
     IsO1VirtualOperation
-      (fun i : Fin (A.bondDim f.1) ↦
+      (fun i : Fin (A.bondDim f.val) ↦
         regionBlockedWeight (G := G) A R (E.symm (i, eta)))
       (physicalOpOfRegionInsert (G := G) A R hR
         (bondInsertedRegionInsert (G := G) A R f M)) M := by
@@ -156,7 +156,7 @@ private theorem physicalOpOfBondInsertedRegionInsert_mul
     (A : Tensor G d) (R : Finset V)
     (hR : RegionBlockedTensorInjective (G := G) A R)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
-    (M N : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ) :
+    (M N : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ) :
     physicalOpOfRegionInsert (G := G) A R hR
         (bondInsertedRegionInsert (G := G) A R f (M * N)) =
       physicalOpOfRegionInsert (G := G) A R hR
@@ -172,7 +172,7 @@ private theorem physicalOpOfBondInsertedRegionInsert_mul
     ← physicalOpOfRegionInsert_realizes A R hR
       (bondInsertedRegionInsert (G := G) A R f (M * N)) nu]
   let E := regionBoundaryConfigSplitAt (G := G) A R f
-  rw [← E.symm_apply_apply nu, ← Module.End.mul_apply]
+  rw [← E.symm_apply_apply nu, ← mul_apply_eq_comp]
   rw [(physicalOpOfBondInsertedRegionInsert_isO1 A R hR f M (E nu).2).mul
       (physicalOpOfBondInsertedRegionInsert_isO1 A R hR f N (E nu).2) (E nu).1,
     physicalOpOfBondInsertedRegionInsert_isO1 A R hR f (M * N) (E nu).2 (E nu).1]

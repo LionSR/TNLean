@@ -151,21 +151,6 @@ private theorem prod_const_site_bilin {M q : ℕ} (u v : Fin M → Fin q → ℂ
           simp only [dotProduct, Matrix.mulVec, Finset.mul_sum]
           refine Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun b _ ↦ by ring
 
-private theorem prod_interval_eq_prod_fin_fc {N M : ℕ} (a : ℕ) (ha : a + M ≤ N)
-    (f : Fin N → ℂ) :
-    ∏ i ∈ interval N a (a + M), f i = ∏ site : Fin M, f ⟨a + site.val, by omega⟩ := by
-  refine Finset.prod_bij (fun i hi ↦ (⟨i.val - a, by
-      have := mem_interval.mp hi; omega⟩ : Fin M)) (fun _ _ ↦ Finset.mem_univ _) ?_ ?_ ?_
-  · intro i₁ hi₁ i₂ hi₂ h
-    have h1 := mem_interval.mp hi₁; have h2 := mem_interval.mp hi₂
-    exact Fin.ext (by have := congrArg Fin.val h; dsimp at this; omega)
-  · intro site _
-    exact ⟨⟨a + site.val, by omega⟩, mem_interval.mpr ⟨by dsimp; omega, by dsimp; omega⟩,
-      Fin.ext (by dsimp; omega)⟩
-  · intro i hi
-    have h1 := mem_interval.mp hi
-    congr 1; exact Fin.ext (by dsimp; omega)
-
 private theorem card_le_operatorSchmidtRank_bulkSub {q B k : ℕ} (hq : 2 ≤ q) (hk : 1 ≤ k) :
     B ≤ Matrix.operatorSchmidtRank
       (((5 : ℂ) ^ (2 * wordSiteCount 2 k)) • ∑ b : Fin B,
@@ -285,6 +270,211 @@ private theorem card_le_operatorSchmidtRank_bulkSub {q B k : ℕ} (hq : 2 ≤ q)
   · intro b' _ hb'; simp [Ne.symm hb']
   · intro h; exact absurd (Finset.mem_univ b) h
 
+private theorem ofFn_eq_singleton {α : Type*} {n : ℕ} (hn : n = 1) (g : Fin n → α) :
+    List.ofFn g = [g ⟨0, by omega⟩] := by
+  subst hn; simp
+
+/-- A one-letter word operator of the core chain, evaluated on configurations that vanish outside
+the two middle registers. -/
+private theorem singleSiteProductOp_pingPongWordSiteMat_singleton {q B k : ℕ} (hq : 2 ≤ q)
+    {σ₁ σ₂ : Fin (pingPongCoreLen B k) → Fin q} {a₁ a₂ b₁ b₂ : Fin (wordSiteCount B k) → Fin q}
+    (hσ₁ : ∀ v, σ₁ v =
+      if hv1 : 1 + wordSiteCount 2 k ≤ v.val ∧ v.val < 1 + wordSiteCount 2 k + wordSiteCount B k
+      then a₁ ⟨v.val - (1 + wordSiteCount 2 k), by omega⟩
+      else if hv2 : 1 + wordSiteCount 2 k + wordSiteCount B k ≤ v.val ∧
+          v.val < 1 + wordSiteCount 2 k + 2 * wordSiteCount B k
+      then b₁ ⟨v.val - (1 + wordSiteCount 2 k + wordSiteCount B k), by omega⟩
+      else ⟨0, by omega⟩)
+    (hσ₂ : ∀ v, σ₂ v =
+      if hv1 : 1 + wordSiteCount 2 k ≤ v.val ∧ v.val < 1 + wordSiteCount 2 k + wordSiteCount B k
+      then a₂ ⟨v.val - (1 + wordSiteCount 2 k), by omega⟩
+      else if hv2 : 1 + wordSiteCount 2 k + wordSiteCount B k ≤ v.val ∧
+          v.val < 1 + wordSiteCount 2 k + 2 * wordSiteCount B k
+      then b₂ ⟨v.val - (1 + wordSiteCount 2 k + wordSiteCount B k), by omega⟩
+      else ⟨0, by omega⟩)
+    (hcnt : ([0] : List (Fin 3)).count 0 = 1)
+    (α : Fin (([0] : List (Fin 3)).count 0) → Fin 2)
+    (w : Fin (([0] : List (Fin 3)).count 0) → Fin B)
+    (β : Fin (([0] : List (Fin 3)).count 0) → Fin 2) :
+    singleSiteProductOp (pingPongWordSiteMat hq B k [0] α w β) σ₁ σ₂ =
+      (if α ⟨0, by omega⟩ = 0 ∧ β ⟨0, by omega⟩ = 0 then
+        (5 : ℂ) ^ (2 * wordSiteCount 2 k) *
+          singleSiteProductOp
+            (fun _ : Fin (wordSiteCount B k) ↦ wordProdMat hq [(w ⟨0, by omega⟩).val]) a₁ a₂ *
+          singleSiteProductOp
+            (fun _ : Fin (wordSiteCount B k) ↦ wordProdMat hq [(w ⟨0, by omega⟩).val]) b₁ b₂
+      else 0) := by
+  let NL := wordSiteCount 2 k
+  let NM := wordSiteCount B k
+  have hNL : wordSiteCount 2 k = NL := rfl
+  have hNM : wordSiteCount B k = NM := rfl
+  change _ = if α ⟨0, by omega⟩ = 0 ∧ β ⟨0, by omega⟩ = 0 then
+    (5 : ℂ) ^ (2 * NL) *
+      singleSiteProductOp (fun _ : Fin NM ↦ wordProdMat hq [(w ⟨0, by omega⟩).val]) a₁ a₂ *
+      singleSiteProductOp (fun _ : Fin NM ↦ wordProdMat hq [(w ⟨0, by omega⟩).val]) b₁ b₂
+    else 0
+  let N := pingPongCoreLen B k
+  have hlist {m : ℕ} (u : Fin (([0] : List (Fin 3)).count 0) → Fin m) :
+      List.ofFn (fun i ↦ (u i).val) = [(u ⟨0, by omega⟩).val] := ofFn_eq_singleton hcnt _
+  have hpin0 (u : Fin (([0] : List (Fin 3)).count 0) → Fin 2)
+      (μ : Fin (([0] : List (Fin 3)).count 0 + 1) → ℕ) (hμ : μ = fun _ ↦ 0) :
+      pinGapProduct hq u μ ⟨0, by omega⟩ ⟨0, by omega⟩ =
+        if u ⟨0, by omega⟩ = 0 then 1 else 0 := by
+    rw [hμ]
+    have h1 : pinGapProduct hq u (fun _ ↦ 0) = pinProj hq (u ⟨0, by omega⟩) := by
+      unfold pinGapProduct
+      simp only [pow_zero, one_mul, mul_one]
+      rw [ofFn_eq_singleton hcnt, List.prod_singleton]
+    rw [h1]
+    generalize hu0 : u ⟨0, by omega⟩ = a
+    fin_cases a <;> simp [pinProj]
+  have hgapL : pinGapProduct hq α (gapLeftCount [0]) ⟨0, by omega⟩ ⟨0, by omega⟩ =
+      if α ⟨0, by omega⟩ = 0 then 1 else 0 :=
+    hpin0 α (gapLeftCount [0]) (funext fun u ↦ by fin_cases u <;> decide)
+  have hgapR : pinGapProduct hq β (gapRightCount [0]) ⟨0, by omega⟩ ⟨0, by omega⟩ =
+      if β ⟨0, by omega⟩ = 0 then 1 else 0 :=
+    hpin0 β (gapRightCount [0]) (funext fun u ↦ by fin_cases u <;> decide)
+  have h5 : wordProdMat hq [0] ⟨0, by omega⟩ ⟨0, by omega⟩ = 5 := by
+    simp only [wordProdMat, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one]
+    rw [coneMat_apply_zero_zero hq 0]
+    norm_num
+  unfold singleSiteProductOp
+  let f (v : Fin N) : ℂ := pingPongWordSiteMat hq B k [0] α w β v (σ₁ v) (σ₂ v)
+  change ∏ v : Fin N, f v = _
+  have hN : N = 2 * NL + 2 * NM + 2 := rfl
+  have hpart {a' b' c' : ℕ} (hab : a' ≤ b') (hbc : b' ≤ c') :
+      (∏ i ∈ interval N a' c', f i) =
+        (∏ i ∈ interval N a' b', f i) * (∏ i ∈ interval N b' c', f i) := by
+    have hun : interval N a' c' = interval N a' b' ∪ interval N b' c' := by
+      ext v; simp only [mem_interval, Finset.mem_union]; omega
+    rw [hun, Finset.prod_union (ManyBody.disjoint_interval_interval a' b' c')]
+  have huniv : (Finset.univ : Finset (Fin N)) = interval N 0 N := by
+    ext v; simp [mem_interval, v.isLt]
+  rw [huniv, hpart (show 0 ≤ 1 + 2 * NL + 2 * NM by omega) (by omega),
+    hpart (show 0 ≤ 1 + NL + 2 * NM by omega) (by omega),
+    hpart (show 0 ≤ 1 + NL + NM by omega) (by omega),
+    hpart (show 0 ≤ 1 + NL by omega) (by omega),
+    hpart (show 0 ≤ 1 by omega) (by omega)]
+  have h0 : ∏ i ∈ interval N 0 1, f i = if α ⟨0, by omega⟩ = 0 then 1 else 0 := by
+    have hI : interval N 0 1 = {⟨0, by omega⟩} := by
+      ext v; simp only [mem_interval, Finset.mem_singleton, Fin.ext_iff]; omega
+    rw [hI, Finset.prod_singleton]
+    dsimp only [f]; rw [hσ₁, hσ₂]
+    simp [pingPongWordSiteMat, hgapL]
+  have h5_end : ∏ i ∈ interval N (1 + 2 * NL + 2 * NM) N, f i =
+      if β ⟨0, by omega⟩ = 0 then 1 else 0 := by
+    have hI : interval N (1 + 2 * NL + 2 * NM) N = {⟨1 + 2 * NL + 2 * NM, by omega⟩} := by
+      ext v; simp only [mem_interval, Finset.mem_singleton, Fin.ext_iff]
+      have := v.isLt; omega
+    rw [hI, Finset.prod_singleton]
+    dsimp only [f]; rw [hσ₁, hσ₂]
+    have hne0 : 1 + 2 * NL + 2 * NM ≠ 0 := by omega
+    have h1 : ¬1 + 2 * NL + 2 * NM < 1 + NL := by omega
+    have h2 : ¬1 + 2 * NL + 2 * NM < 1 + NL + 2 * NM := by omega
+    have h3 : ¬1 + 2 * NL + 2 * NM < 1 + 2 * NL + 2 * NM := by omega
+    have hnot1 :
+        ¬(1 + NL ≤ 1 + 2 * NL + 2 * NM ∧ 1 + 2 * NL + 2 * NM < 1 + NL + NM) := by omega
+    have hnot2 :
+        ¬(1 + NL + NM ≤ 1 + 2 * NL + 2 * NM ∧
+          1 + 2 * NL + 2 * NM < 1 + NL + 2 * NM) := by omega
+    dsimp only [pingPongWordSiteMat]
+    simp only [hNL, hNM, ite_eq_right hne0, ite_eq_right h1, ite_eq_right h2, ite_eq_right h3,
+      dite_eq_right hnot1, dite_eq_right hnot2, hgapR]
+  by_cases hαβ : α ⟨0, by omega⟩ = 0 ∧ β ⟨0, by omega⟩ = 0
+  · rw [ite_eq_left hαβ, h0, h5_end, ite_eq_left hαβ.1, ite_eq_left hαβ.2]
+    have hLprod : ∏ i ∈ interval N 1 (1 + NL), f i = (5 : ℂ) ^ NL := by
+      rw [prod_interval_eq_prod_fin 1 (by omega) f]
+      calc
+        ∏ site : Fin NL, f ⟨1 + site.val, by omega⟩
+            = ∏ _site : Fin NL, (5 : ℂ) := by
+              refine Finset.prod_congr rfl fun site _ ↦ ?_
+              dsimp only [f]; rw [hσ₁, hσ₂]
+              have hne0 : 1 + site.val ≠ 0 := by omega
+              have hlt : 1 + site.val < 1 + NL := by omega
+              have hnot1 :
+                  ¬(1 + NL ≤ 1 + site.val ∧ 1 + site.val < 1 + NL + NM) := by omega
+              have hnot2 :
+                  ¬(1 + NL + NM ≤ 1 + site.val ∧
+                    1 + site.val < 1 + NL + 2 * NM) := by omega
+              dsimp only [pingPongWordSiteMat]
+              simp only [hNL, hNM, ite_eq_right hne0, ite_eq_left hlt, dite_eq_right hnot1,
+                dite_eq_right hnot2, hlist, hαβ.1, Fin.val_zero, h5]
+        _ = (5 : ℂ) ^ NL := by simp
+    have hRprod : ∏ i ∈ interval N (1 + NL + 2 * NM) (1 + 2 * NL + 2 * NM), f i =
+        (5 : ℂ) ^ NL := by
+      rw [show 1 + 2 * NL + 2 * NM = 1 + NL + 2 * NM + NL by omega,
+        prod_interval_eq_prod_fin (1 + NL + 2 * NM) (by omega) f]
+      calc
+        ∏ site : Fin NL, f ⟨1 + NL + 2 * NM + site.val, by omega⟩
+            = ∏ _site : Fin NL, (5 : ℂ) := by
+              refine Finset.prod_congr rfl fun site _ ↦ ?_
+              dsimp only [f]; rw [hσ₁, hσ₂]
+              have hne0 : 1 + NL + 2 * NM + site.val ≠ 0 := by omega
+              have h1 : ¬1 + NL + 2 * NM + site.val < 1 + NL := by omega
+              have h2 : ¬1 + NL + 2 * NM + site.val < 1 + NL + 2 * NM := by omega
+              have h3 : 1 + NL + 2 * NM + site.val < 1 + 2 * NL + 2 * NM := by omega
+              have hnot1 :
+                  ¬(1 + NL ≤ 1 + NL + 2 * NM + site.val ∧
+                    1 + NL + 2 * NM + site.val < 1 + NL + NM) := by omega
+              have hnot2 :
+                  ¬(1 + NL + NM ≤ 1 + NL + 2 * NM + site.val ∧
+                    1 + NL + 2 * NM + site.val < 1 + NL + 2 * NM) := by omega
+              dsimp only [pingPongWordSiteMat]
+              simp only [hNL, hNM, ite_eq_right hne0, ite_eq_right h1, ite_eq_right h2,
+                ite_eq_left h3, dite_eq_right hnot1, dite_eq_right hnot2, hlist, hαβ.2,
+                Fin.val_zero, h5]
+        _ = (5 : ℂ) ^ NL := by simp
+    have hM1 : ∏ i ∈ interval N (1 + NL) (1 + NL + NM), f i =
+        ∏ site : Fin NM, wordProdMat hq [(w ⟨0, by omega⟩).val]
+          (a₁ site) (a₂ site) := by
+      rw [prod_interval_eq_prod_fin (1 + NL) (by omega) f]
+      refine Finset.prod_congr rfl fun site _ ↦ ?_
+      dsimp only [f]; rw [hσ₁, hσ₂]
+      have hne0 : 1 + NL + site.val ≠ 0 := by omega
+      have h1 : ¬1 + NL + site.val < 1 + NL := by omega
+      have h2 : 1 + NL + site.val < 1 + NL + 2 * NM := by omega
+      have hb : 1 + NL ≤ 1 + NL + site.val ∧ 1 + NL + site.val < 1 + NL + NM := by omega
+      dsimp only [pingPongWordSiteMat]
+      simp only [hNL, hNM, ite_eq_right hne0, ite_eq_right h1, ite_eq_left h2,
+        dite_eq_left hb, hlist]
+      have hidx : (⟨1 + NL + site.val - (1 + NL), by omega⟩ : Fin NM) = site :=
+        Fin.ext (by dsimp; omega)
+      rw [hidx]
+    have hM2 : ∏ i ∈ interval N (1 + NL + NM) (1 + NL + 2 * NM), f i =
+        ∏ site : Fin NM, wordProdMat hq [(w ⟨0, by omega⟩).val]
+          (b₁ site) (b₂ site) := by
+      rw [show 1 + NL + 2 * NM = 1 + NL + NM + NM by omega,
+        prod_interval_eq_prod_fin (1 + NL + NM) (by omega) f]
+      refine Finset.prod_congr rfl fun site _ ↦ ?_
+      dsimp only [f]; rw [hσ₁, hσ₂]
+      have hne0 : 1 + NL + NM + site.val ≠ 0 := by omega
+      have h1 : ¬1 + NL + NM + site.val < 1 + NL := by omega
+      have h2 : 1 + NL + NM + site.val < 1 + NL + 2 * NM := by omega
+      have hnot1 :
+          ¬(1 + NL ≤ 1 + NL + NM + site.val ∧
+            1 + NL + NM + site.val < 1 + NL + NM) := by omega
+      have hb :
+          1 + NL + NM ≤ 1 + NL + NM + site.val ∧
+            1 + NL + NM + site.val < 1 + NL + 2 * NM := by omega
+      dsimp only [pingPongWordSiteMat]
+      simp only [hNL, hNM, ite_eq_right hne0, ite_eq_right h1, ite_eq_left h2,
+        dite_eq_right hnot1, dite_eq_left hb, hlist]
+      have hidx : (⟨1 + NL + NM + site.val - (1 + NL + NM), by omega⟩ : Fin NM) = site :=
+        Fin.ext (by dsimp; omega)
+      rw [hidx]
+    rw [hLprod, hRprod, hM1, hM2]
+    have h5pow : (5 : ℂ) ^ NL * (5 : ℂ) ^ NL = (5 : ℂ) ^ (2 * NL) := by
+      rw [← pow_add, two_mul]
+    linear_combination
+      (∏ site : Fin NM, wordProdMat hq [(w ⟨0, by omega⟩).val] (a₁ site) (a₂ site)) *
+      (∏ site : Fin NM, wordProdMat hq [(w ⟨0, by omega⟩).val]
+        (b₁ site) (b₂ site)) * h5pow
+  · rw [ite_eq_right hαβ, h0, h5_end]
+    by_cases hα : α ⟨0, by omega⟩ = 0
+    · have hβ : β ⟨0, by omega⟩ ≠ 0 := fun h ↦ hαβ ⟨hα, h⟩
+      simp [hβ]
+    · simp [hα]
+
 /-- For `B ≥ 2`, `q ≥ 2`, and `k ≥ 1`, the midpoint operator Schmidt rank of
 `pingPongCoreMPO hq B k` is exactly `B`. Combined with `pingPongCoreMPO_isOpenMPS`, this
 certifies exact open-boundary MPO bond dimension `B`. -/
@@ -375,174 +565,8 @@ theorem operatorSchmidtRank_cutOperator_pingPongCoreMPO_eq
               (fun _ : Fin NM ↦ wordProdMat hq [(w ⟨0, by omega⟩).val]) a₁ a₂ *
             singleSiteProductOp
               (fun _ : Fin NM ↦ wordProdMat hq [(w ⟨0, by omega⟩).val]) b₁ b₂
-        else 0) := by
-    have hlist {m : ℕ} (u : Fin (([0] : List (Fin 3)).count 0) → Fin m) :
-        List.ofFn (fun i ↦ (u i).val) = [(u ⟨0, by omega⟩).val] := by
-      refine List.ext_getElem (by simp) fun i hi _ ↦ ?_
-      have hi0 : i = 0 := by simp at hi; omega
-      subst hi0; simp only [List.getElem_ofFn, List.getElem_cons_zero]
-    have hpin0 (u : Fin (([0] : List (Fin 3)).count 0) → Fin 2)
-        (μ : Fin (([0] : List (Fin 3)).count 0 + 1) → ℕ) (hμ : μ = fun _ ↦ 0) :
-        pinGapProduct hq u μ ⟨0, by omega⟩ ⟨0, by omega⟩ =
-          if u ⟨0, by omega⟩ = 0 then 1 else 0 := by
-      rw [hμ]
-      have h1 : pinGapProduct hq u (fun _ ↦ 0) = pinProj hq (u ⟨0, by omega⟩) := by
-        unfold pinGapProduct
-        simp only [pow_zero, one_mul, mul_one]
-        have hof : List.ofFn (fun t ↦ pinProj hq (u t)) = [pinProj hq (u ⟨0, by omega⟩)] := by
-          refine List.ext_getElem (by simp) fun i hi _ ↦ ?_
-          have hi0 : i = 0 := by simp at hi; omega
-          subst hi0; simp only [List.getElem_ofFn, List.getElem_cons_zero]
-        rw [hof, List.prod_singleton]
-      rw [h1]
-      generalize hu0 : u ⟨0, by omega⟩ = a
-      fin_cases a <;> simp [pinProj]
-    have hgapL : pinGapProduct hq α (gapLeftCount [0]) ⟨0, by omega⟩ ⟨0, by omega⟩ =
-        if α ⟨0, by omega⟩ = 0 then 1 else 0 :=
-      hpin0 α (gapLeftCount [0]) (funext fun u ↦ by fin_cases u <;> decide)
-    have hgapR : pinGapProduct hq β (gapRightCount [0]) ⟨0, by omega⟩ ⟨0, by omega⟩ =
-        if β ⟨0, by omega⟩ = 0 then 1 else 0 :=
-      hpin0 β (gapRightCount [0]) (funext fun u ↦ by fin_cases u <;> decide)
-    have h5 : wordProdMat hq [0] ⟨0, by omega⟩ ⟨0, by omega⟩ = 5 := by
-      simp only [wordProdMat, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one]
-      rw [coneMat_apply_zero_zero hq 0]
-      norm_num
-    unfold singleSiteProductOp
-    let f (v : Fin N) : ℂ := pingPongWordSiteMat hq B k [0] α w β v (σ₁ v) (σ₂ v)
-    change ∏ v : Fin N, f v = _
-    have hN : N = 2 * NL + 2 * NM + 2 := rfl
-    have hpart {a' b' c' : ℕ} (hab : a' ≤ b') (hbc : b' ≤ c') :
-        (∏ i ∈ interval N a' c', f i) =
-          (∏ i ∈ interval N a' b', f i) * (∏ i ∈ interval N b' c', f i) := by
-      have hun : interval N a' c' = interval N a' b' ∪ interval N b' c' := by
-        ext v; simp only [mem_interval, Finset.mem_union]; omega
-      rw [hun, Finset.prod_union (ManyBody.disjoint_interval_interval a' b' c')]
-    have huniv : (Finset.univ : Finset (Fin N)) = interval N 0 N := by
-      ext v; simp [mem_interval, v.isLt]
-    rw [huniv, hpart (show 0 ≤ 1 + 2 * NL + 2 * NM by omega) (by omega),
-      hpart (show 0 ≤ 1 + NL + 2 * NM by omega) (by omega),
-      hpart (show 0 ≤ 1 + NL + NM by omega) (by omega),
-      hpart (show 0 ≤ 1 + NL by omega) (by omega),
-      hpart (show 0 ≤ 1 by omega) (by omega)]
-    have h0 : ∏ i ∈ interval N 0 1, f i = if α ⟨0, by omega⟩ = 0 then 1 else 0 := by
-      have hI : interval N 0 1 = {⟨0, by omega⟩} := by
-        ext v; simp only [mem_interval, Finset.mem_singleton, Fin.ext_iff]; omega
-      rw [hI, Finset.prod_singleton]
-      dsimp only [f, σ₁, σ₂]; rw [hσ_val, hσ_val]
-      simp [pingPongWordSiteMat, hgapL]
-    have h5_end : ∏ i ∈ interval N (1 + 2 * NL + 2 * NM) N, f i =
-        if β ⟨0, by omega⟩ = 0 then 1 else 0 := by
-      have hI : interval N (1 + 2 * NL + 2 * NM) N = {⟨1 + 2 * NL + 2 * NM, by omega⟩} := by
-        ext v; simp only [mem_interval, Finset.mem_singleton, Fin.ext_iff]
-        have := v.isLt; omega
-      rw [hI, Finset.prod_singleton]
-      dsimp only [f, σ₁, σ₂]; rw [hσ_val, hσ_val]
-      have hne0 : 1 + 2 * NL + 2 * NM ≠ 0 := by omega
-      have h1 : ¬1 + 2 * NL + 2 * NM < 1 + NL := by omega
-      have h2 : ¬1 + 2 * NL + 2 * NM < 1 + NL + 2 * NM := by omega
-      have h3 : ¬1 + 2 * NL + 2 * NM < 1 + 2 * NL + 2 * NM := by omega
-      have hnot1 :
-          ¬(1 + NL ≤ 1 + 2 * NL + 2 * NM ∧ 1 + 2 * NL + 2 * NM < 1 + NL + NM) := by omega
-      have hnot2 :
-          ¬(1 + NL + NM ≤ 1 + 2 * NL + 2 * NM ∧
-            1 + 2 * NL + 2 * NM < 1 + NL + 2 * NM) := by omega
-      dsimp only [pingPongWordSiteMat]
-      simp only [hNL, hNM, ite_eq_right hne0, ite_eq_right h1, ite_eq_right h2, ite_eq_right h3,
-        dite_eq_right hnot1, dite_eq_right hnot2, hgapR]
-    by_cases hαβ : α ⟨0, by omega⟩ = 0 ∧ β ⟨0, by omega⟩ = 0
-    · rw [ite_eq_left hαβ, h0, h5_end, ite_eq_left hαβ.1, ite_eq_left hαβ.2]
-      have hLprod : ∏ i ∈ interval N 1 (1 + NL), f i = (5 : ℂ) ^ NL := by
-        rw [prod_interval_eq_prod_fin_fc 1 (by omega) f]
-        calc
-          ∏ site : Fin NL, f ⟨1 + site.val, by omega⟩
-              = ∏ _site : Fin NL, (5 : ℂ) := by
-                refine Finset.prod_congr rfl fun site _ ↦ ?_
-                dsimp only [f, σ₁, σ₂]; rw [hσ_val, hσ_val]
-                have hne0 : 1 + site.val ≠ 0 := by omega
-                have hlt : 1 + site.val < 1 + NL := by omega
-                have hnot1 :
-                    ¬(1 + NL ≤ 1 + site.val ∧ 1 + site.val < 1 + NL + NM) := by omega
-                have hnot2 :
-                    ¬(1 + NL + NM ≤ 1 + site.val ∧
-                      1 + site.val < 1 + NL + 2 * NM) := by omega
-                dsimp only [pingPongWordSiteMat]
-                simp only [hNL, ite_eq_right hne0, ite_eq_left hlt, dite_eq_right hnot1,
-                  dite_eq_right hnot2, hlist, hαβ.1, Fin.val_zero, h5]
-          _ = (5 : ℂ) ^ NL := by simp
-      have hRprod : ∏ i ∈ interval N (1 + NL + 2 * NM) (1 + 2 * NL + 2 * NM), f i =
-          (5 : ℂ) ^ NL := by
-        rw [show 1 + 2 * NL + 2 * NM = 1 + NL + 2 * NM + NL by omega,
-          prod_interval_eq_prod_fin_fc (1 + NL + 2 * NM) (by omega) f]
-        calc
-          ∏ site : Fin NL, f ⟨1 + NL + 2 * NM + site.val, by omega⟩
-              = ∏ _site : Fin NL, (5 : ℂ) := by
-                refine Finset.prod_congr rfl fun site _ ↦ ?_
-                dsimp only [f, σ₁, σ₂]; rw [hσ_val, hσ_val]
-                have hne0 : 1 + NL + 2 * NM + site.val ≠ 0 := by omega
-                have h1 : ¬1 + NL + 2 * NM + site.val < 1 + NL := by omega
-                have h2 : ¬1 + NL + 2 * NM + site.val < 1 + NL + 2 * NM := by omega
-                have h3 : 1 + NL + 2 * NM + site.val < 1 + 2 * NL + 2 * NM := by omega
-                have hnot1 :
-                    ¬(1 + NL ≤ 1 + NL + 2 * NM + site.val ∧
-                      1 + NL + 2 * NM + site.val < 1 + NL + NM) := by omega
-                have hnot2 :
-                    ¬(1 + NL + NM ≤ 1 + NL + 2 * NM + site.val ∧
-                      1 + NL + 2 * NM + site.val < 1 + NL + 2 * NM) := by omega
-                dsimp only [pingPongWordSiteMat]
-                simp only [hNL, hNM, ite_eq_right hne0, ite_eq_right h1, ite_eq_right h2,
-                  ite_eq_left h3, dite_eq_right hnot1, dite_eq_right hnot2, hlist, hαβ.2,
-                  Fin.val_zero, h5]
-          _ = (5 : ℂ) ^ NL := by simp
-      have hM1 : ∏ i ∈ interval N (1 + NL) (1 + NL + NM), f i =
-          ∏ site : Fin NM, wordProdMat hq [(w ⟨0, by omega⟩).val]
-            (a₁ site) (a₂ site) := by
-        rw [prod_interval_eq_prod_fin_fc (1 + NL) (by omega) f]
-        refine Finset.prod_congr rfl fun site _ ↦ ?_
-        dsimp only [f, σ₁, σ₂]; rw [hσ_val, hσ_val]
-        have hne0 : 1 + NL + site.val ≠ 0 := by omega
-        have h1 : ¬1 + NL + site.val < 1 + NL := by omega
-        have h2 : 1 + NL + site.val < 1 + NL + 2 * NM := by omega
-        have hb : 1 + NL ≤ 1 + NL + site.val ∧ 1 + NL + site.val < 1 + NL + NM := by omega
-        dsimp only [pingPongWordSiteMat]
-        simp only [hNL, hNM, ite_eq_right hne0, ite_eq_right h1, ite_eq_left h2,
-          dite_eq_left hb, hlist]
-        have hidx : (⟨1 + NL + site.val - (1 + NL), by omega⟩ : Fin NM) = site :=
-          Fin.ext (by dsimp; omega)
-        rw [hidx]
-      have hM2 : ∏ i ∈ interval N (1 + NL + NM) (1 + NL + 2 * NM), f i =
-          ∏ site : Fin NM, wordProdMat hq [(w ⟨0, by omega⟩).val]
-            (b₁ site) (b₂ site) := by
-        rw [show 1 + NL + 2 * NM = 1 + NL + NM + NM by omega,
-          prod_interval_eq_prod_fin_fc (1 + NL + NM) (by omega) f]
-        refine Finset.prod_congr rfl fun site _ ↦ ?_
-        dsimp only [f, σ₁, σ₂]; rw [hσ_val, hσ_val]
-        have hne0 : 1 + NL + NM + site.val ≠ 0 := by omega
-        have h1 : ¬1 + NL + NM + site.val < 1 + NL := by omega
-        have h2 : 1 + NL + NM + site.val < 1 + NL + 2 * NM := by omega
-        have hnot1 :
-            ¬(1 + NL ≤ 1 + NL + NM + site.val ∧
-              1 + NL + NM + site.val < 1 + NL + NM) := by omega
-        have hb :
-            1 + NL + NM ≤ 1 + NL + NM + site.val ∧
-              1 + NL + NM + site.val < 1 + NL + 2 * NM := by omega
-        dsimp only [pingPongWordSiteMat]
-        simp only [hNL, hNM, ite_eq_right hne0, ite_eq_right h1, ite_eq_left h2,
-          dite_eq_right hnot1, dite_eq_left hb, hlist]
-        have hidx : (⟨1 + NL + NM + site.val - (1 + NL + NM), by omega⟩ : Fin NM) = site :=
-          Fin.ext (by dsimp; omega)
-        rw [hidx]
-      rw [hLprod, hRprod, hM1, hM2]
-      have h5pow : (5 : ℂ) ^ NL * (5 : ℂ) ^ NL = (5 : ℂ) ^ (2 * NL) := by
-        rw [← pow_add, two_mul]
-      linear_combination
-        (∏ site : Fin NM, wordProdMat hq [(w ⟨0, by omega⟩).val] (a₁ site) (a₂ site)) *
-        (∏ site : Fin NM, wordProdMat hq [(w ⟨0, by omega⟩).val]
-          (b₁ site) (b₂ site)) * h5pow
-    · rw [ite_eq_right hαβ, h0, h5_end]
-      by_cases hα : α ⟨0, by omega⟩ = 0
-      · have hβ : β ⟨0, by omega⟩ ≠ 0 := fun h ↦ hαβ ⟨hα, h⟩
-        simp [hβ]
-      · simp [hα]
+        else 0) :=
+    singleSiteProductOp_pingPongWordSiteMat_singleton hq (hσ_val a₁ b₁) (hσ_val a₂ b₂) hcnt α w β
   simp_rw [hterm]
   let α₀ : Fin (([0] : List (Fin 3)).count 0) → Fin 2 := fun _ ↦ 0
   rw [Finset.sum_eq_single α₀]

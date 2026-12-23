@@ -71,7 +71,7 @@ theorem outputBondPairing_matrixBondProduct
     outputBondPairing tail head D K (matrixBondProduct tail head D B) =
       ∏ e, K e (B e) := by
   simp only [outputBondPairing, LinearMap.comp_apply, Fintype.linearCombination_apply,
-    LinearEquiv.coe_coe, bondRegrouping_matrixBondProduct, smul_eq_mul,
+    LinearEquiv.coe_toLinearMap, bondRegrouping_matrixBondProduct, smul_eq_mul,
     ← Finset.prod_mul_distrib]
   rw [← Fintype.prod_sum (fun (e : Edge) (b : D e × D e) =>
     B e b.1 b.2 * K e (Matrix.single b.1 b.2 1))]

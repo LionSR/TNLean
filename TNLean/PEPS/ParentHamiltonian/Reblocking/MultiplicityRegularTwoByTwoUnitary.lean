@@ -36,11 +36,11 @@ and every finite group `G`:
    coherent superposition with exact scale `(√(r^2 |G| c))^{3 w h}`.
 5. **Regular (`r = 1`) bridge (`multRegOneEquiv`, `multRegOneSite`, `multRegOneEmb`,
    `twoByTwoEmbeddedBellState`):** identifies four-leg `L_G`-isometric tensors with the `r = 1`
-   instance of `L_G^{⊕ r}` for downstream inhomogeneous, ancilla-Hamiltonian, and semi-regular
+   instance of `L_G^{⊕ r}` for the inhomogeneous, ancilla-Hamiltonian, and semi-regular
    reblocking developments.
 
 Parent ground spaces (`w, h ≥ 2`), open rectangles, and twisted cylinders (`w, h ≥ 1`) are
-instantiated from this machinery in `MultiplicityRegularTwoByTwoGeometries`.
+obtained from these results in `MultiplicityRegularTwoByTwoGeometries`.
 
 Source: Schuch, Cirac, and Pérez-García (SCP10), arXiv:1001.3807, Observations 6.5–6.6,
 Definition 5.6, Theorem 5.9 (`Papers/1001.3807/paper_v3.tex`, lines 1515–1621, 1818–1915). See

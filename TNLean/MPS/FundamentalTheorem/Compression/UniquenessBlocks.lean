@@ -116,8 +116,8 @@ theorem isSimpleModule_slotTensor {z : ℕ} (hirr : ∀ s ∈ S, Matrix.IsIrredu
     (hlet : ∀ s ∈ S, ∃ i, C s i ≠ 0) (b : BlockIndex S z) :
     IsSimpleModule (WordAlgebra (Fin d)) (slotTensor C b).WordModule := by
   rcases b with s | t
-  · exact (isIrreducibleAction_and_pos_iff_isSimpleModule (C s.1)).1
-      ⟨hirr s.1 s.2, dim_pos_of_exists_ne_zero (hlet s.1 s.2)⟩
+  · exact (isIrreducibleAction_and_pos_iff_isSimpleModule (C s.val)).1
+      ⟨hirr s.val s.property, dim_pos_of_exists_ne_zero (hlet s.val s.property)⟩
   · refine isSimpleModule_of_finrank_eq_one ?_
     rw [(WordModule.toVec (slotTensor C (Sum.inr t : BlockIndex S z))).finrank_eq]
     simp
@@ -131,7 +131,7 @@ theorem forall_slotTensor_eq_zero_iff {z : ℕ} (hlet : ∀ s ∈ S, ∃ i, C s 
     (∀ i, slotTensor C b i = 0) ↔ b.isRight := by
   rcases b with s | t
   · simp only [Sum.isRight_inl, Bool.false_eq_true, iff_false, not_forall]
-    exact hlet s.1 s.2
+    exact hlet s.val s.property
   · simp only [Sum.isRight_inr, iff_true]
     intro i
     rfl
@@ -332,7 +332,7 @@ compressions of the same tensor onto nonzero irreducible blocks have the
 same number of zero slots, and a bijection of the block labels pairs gauge related blocks. -/
 theorem z_eq_and_exists_equiv_isGaugeRelated :
     P.z = Q.z ∧ ∃ τ : {s // s ∈ S} ≃ {t // t ∈ S'},
-      ∀ s, IsGaugeRelated (C s.1) (C' (τ s).1) := by
+      ∀ s, IsGaugeRelated (C s.val) (C' (τ s).val) := by
   refine ⟨P.z_eq Q hirr hlet hirr' hlet', P.labelMatching Q hirr hlet hirr' hlet', fun s => ?_⟩
   have h := P.isGaugeRelated_slotMatching Q hirr hlet hirr' hlet' (Sum.inl s)
   rw [slotMatching_inl] at h
@@ -341,7 +341,7 @@ theorem z_eq_and_exists_equiv_isGaugeRelated :
 /-- The paired blocks have equal bond dimensions (blueprint `thm:asym_uniq_blocks`, *The blocks are
 unique*). -/
 theorem dim_labelMatching (s : {s // s ∈ S}) :
-    D s.1 = D' (P.labelMatching Q hirr hlet hirr' hlet' s).1 := by
+    D s.val = D' (P.labelMatching Q hirr hlet hirr' hlet' s).val := by
   have h := P.isGaugeRelated_slotMatching Q hirr hlet hirr' hlet' (Sum.inl s)
   rw [slotMatching_inl] at h
   exact h.dim_eq

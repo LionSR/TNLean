@@ -127,7 +127,7 @@ theorem IsMPU.virtualSandwich_gl [Fintype α] [DecidableEq α]
 /-- A bond similarity preserves the right source-cut rank of every blocking.
 
 Source: arXiv:1703.09188, Proposition IV.5, lines 773--804; MD.tex Lemma 1.2. -/
-theorem rightRank_blockOp_virtualSandwich [Fintype α] (A : Matrix (Fin D) (Fin D) ℂ)
+theorem rightRank_blockOp_virtualSandwich [Finite α] (A : Matrix (Fin D) (Fin D) ℂ)
     (U : MPTensor (α × α) (Fin D)) (B : Matrix (Fin D) (Fin D) ℂ) (hBA : B * A = 1) (L : ℕ) :
     r[(virtualSandwich A U B).blockOp L] = r[U.blockOp L] := by
   rw [blockOp_virtualSandwich A U B hBA L]
@@ -137,7 +137,7 @@ theorem rightRank_blockOp_virtualSandwich [Fintype α] (A : Matrix (Fin D) (Fin 
 /-- A bond similarity preserves the left source-cut rank of every blocking.
 
 Source: arXiv:1703.09188, Proposition IV.5, lines 773--804; MD.tex Lemma 1.2. -/
-theorem leftRank_blockOp_virtualSandwich [Fintype α] (A : Matrix (Fin D) (Fin D) ℂ)
+theorem leftRank_blockOp_virtualSandwich [Finite α] (A : Matrix (Fin D) (Fin D) ℂ)
     (U : MPTensor (α × α) (Fin D)) (B : Matrix (Fin D) (Fin D) ℂ) (hBA : B * A = 1) (L : ℕ) :
     ℓ[(virtualSandwich A U B).blockOp L] = ℓ[U.blockOp L] := by
   rw [blockOp_virtualSandwich A U B hBA L]
@@ -148,7 +148,7 @@ theorem leftRank_blockOp_virtualSandwich [Fintype α] (A : Matrix (Fin D) (Fin D
 blocking.
 
 Source: arXiv:1703.09188, Proposition IV.5, lines 773--804; MD.tex Lemma 1.2. -/
-theorem rightRank_blockOp_virtualSandwich_gl [Fintype α] (X : GL (Fin D) ℂ)
+theorem rightRank_blockOp_virtualSandwich_gl [Finite α] (X : GL (Fin D) ℂ)
     (U : MPTensor (α × α) (Fin D)) (L : ℕ) :
     r[(virtualSandwich (X : Matrix (Fin D) (Fin D) ℂ) U
         ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)).blockOp L] = r[U.blockOp L] :=
@@ -158,7 +158,7 @@ theorem rightRank_blockOp_virtualSandwich_gl [Fintype α] (X : GL (Fin D) ℂ)
 blocking.
 
 Source: arXiv:1703.09188, Proposition IV.5, lines 773--804; MD.tex Lemma 1.2. -/
-theorem leftRank_blockOp_virtualSandwich_gl [Fintype α] (X : GL (Fin D) ℂ)
+theorem leftRank_blockOp_virtualSandwich_gl [Finite α] (X : GL (Fin D) ℂ)
     (U : MPTensor (α × α) (Fin D)) (L : ℕ) :
     ℓ[(virtualSandwich (X : Matrix (Fin D) (Fin D) ℂ) U
         ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)).blockOp L] = ℓ[U.blockOp L] :=

@@ -146,7 +146,7 @@ eq:patch-single-crossing, eq:patch-one-term-energy and eq:patch-energy-bound;
 theorem _root_.ManyBody.SquareInteraction.nestedPatch_minimizer_energy_le
     {L q : ℕ} {J E₀ Δ : ℝ} (h : SquareInteraction L q) (hh : h.hamiltonian.IsHermitian)
         (hhJ : ∀ i, ‖h.term i‖ ≤ J)
-    (hJ : 0 ≤ J) (_hΔ : 0 < Δ)
+    (hJ : 0 ≤ J)
     (Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))) (hΩ : ‖Ω‖ = 1)
     (hgap : IsGapped h.hamiltonian E₀ Δ)
     (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω})
@@ -289,7 +289,7 @@ theorem nestedPatch_minimizer_marginal_closeness
     (ManyBody.Interaction.isHermitian_hamiltonian
       h.isHermitian_toPlaneInteraction_hermitianPart_term)
     hΔ hΩ' hgap' hspan' regions a (fun _ ↦ div_nonneg hκ.le (Nat.cast_nonneg m)) hb x hx
-    ((h.nestedPatch_minimizer_energy_le hh hhJ hJ hΔ Ω hΩ hgap hspan center u κ b
+    ((h.nestedPatch_minimizer_energy_le hh hhJ hJ Ω hΩ hgap hspan center u κ b
       hu hκ (hκhalf.trans (by norm_num)) hb x hx hmin).trans hsmall) R
 
 open Classical in
