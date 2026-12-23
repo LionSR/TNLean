@@ -461,30 +461,8 @@ trace-power-to-rank-one inference recorded in
 
 Formally, source ZCL yields an idempotent normalized pairing operator. For the
 opposite product, however, it yields only a square--cube identity and constant
-positive-power traces. The four-sector example
-\leanid{MPOTensor.ActiveSectorSpanningCounterexample.%
-virtual_spanning_does_not_force_rectangular_remainder_zero}
-satisfies the recorded positivity, primitivity, trace-one, and spanning
-conditions while its trace matrix is not idempotent.
-
-The theorem
-\leanid{MPOTensor.ActiveSectorSpanningCounterexample.%
-tensor_has_sal_sourceZCL_and_non_rankOne_activeTraceMatrix}
-adds SAL, TNLean's up-to-scalar source-ZCL predicate, and the source-selected
-inverse-map factorization, and proves that the active trace matrix is not rank
-one. This failure belongs to the selected four-sector description. The same
-tensor has a one-sector physical factorization with a positive trace-one
-neighboring operator, formalized by
-\leanid{MPOTensor.ActiveSectorSpanningCounterexample.%
-exists_oneSector_neighboringTraceFactorization}.
-Consequently, the four-sector trace matrix does not obstruct the existence of
-another factorization.
-
-The raw tensor in this example is not the normal tensor assumed in
-Appendix~C.2, Case~I, of Ref.~\cite{Cirac2016MPDO_arXiv}; its normal
-representative also fails the paper's literal ZCL diagram. The example
-therefore marks two proof-route boundaries rather than refuting Lemma~C.5
-under its full standing hypotheses. The claimed derivation of rank one from
+positive-power traces, which leave a nilpotent part of the trace matrix
+undetected. Hence the claimed derivation of rank one from
 source ZCL alone remains unavailable. The completed proof does not use that
 derivation and instead obtains a positive rank-one factorization of the
 two-step coefficient.

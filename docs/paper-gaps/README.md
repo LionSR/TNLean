@@ -687,8 +687,7 @@ For MPDO renormalization fixed points:
   two-site blocking does not satisfy Definition 4.1.
 - [cpgsv17_pf_rank_one.tex](https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_pf_rank_one.pdf) records the completed normal Case-I rank-one
   theorem, the false absorbed-normality route in Case II, the exact
-  repeated-copy counterexample to (iv)$\Rightarrow$(v), the nonminimality of
-  the selected four-sector inverse-map factorization, and the resolved
+  repeated-copy counterexample to (iv)$\Rightarrow$(v), and the resolved
   false-source verdict for (ii)$\Rightarrow$(iv). The five-letter ambient
   witness has a two-representative BNT presentation in biCF and satisfies the
   MPDO, SAL, literal-ZCL, simple-canonical, and line-246 normalization

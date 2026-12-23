@@ -22,44 +22,19 @@ mathematical obstruction.
 
 - Location:
   `TNLean/Archive/PerronFrobeniusVirtualSpanningCounterexample.lean`
-- Active physical-sector realization:
-  `TNLean/MPS/Examples/SpanningSectors/ActiveSectorSpanningCounterexample.lean` and
-  `TNLean/MPS/Examples/SpanningSectors/ActiveSectorSpanningRFP.lean`
 - Main declaration:
   `TNLean.Archive.PerronFrobeniusVirtualSpanningCounterexample.injective_sourceZCL_tensor_with_nilpotent_sector_pairing`
-- Strengthened declaration with scalar positive semidefinite neighboring operators:
-  `MPOTensor.ActiveSectorSpanningCounterexample.virtual_spanning_does_not_force_rectangular_remainder_zero`
-- Statement refuted by the strengthened active-sector realization: source ZCL,
-  injectivity, exact idempotence of the physical-trace rectangular product,
-  primitivity and trace normalization of the active trace matrix, full spanning
-  of the virtual matrix algebra, and positive semidefiniteness of every neighboring operator
-  imply that the active trace matrix is idempotent, or equivalently that the
-  rectangular remainder vanishes.
+- Statement refuted: idempotence of the rectangular product $LQ$, primitivity
+  and trace normalization of $T=QL$, and spanning of the full virtual matrix
+  algebra by the matrices $l_k r_k$ imply that $T$ is idempotent.
 - Witness: four rational pairs $l_k,r_k$ with $LQ$ idempotent and $T=QL$
   primitive, but $Q(1-LQ)L=T-T^2\ne0$. The matrices $l_k r_k$ span
   $M_2(\mathbb R)$ and occur as the diagonal slices of an injective
   source-ZCL MPO tensor.
-- The all-cut Markov decomposition and inverse-map calculation identify this
-  witness with the source-selected SAL factorization, so it proves the complete
-  raw-tensor obstruction to the rank-one step. It does not refute Lemma C.5
-  under all standing hypotheses: the raw tensor is not the injective normal
-  tensor assumed in Case I, while its normal representative loses the paper's
-  literal ZCL identity.
-- Normalization boundary: explicit trace-preserving completely positive maps
-  show that the raw witness $\mathcal K$, and its two-site blocking, are
-  renormalization fixed points. However, its singleton BNT coefficient is
-  $\sqrt5/4<1$, so it does not satisfy the source's global unit-weight
-  convention. The normalized representative
-  $A=(4/\sqrt5)\mathcal K$ retains SAL and the scale-invariant `IsSourceZCL`
-  relation, but the physical-trace transfer of $A^{[2]}$ is
-  $(16/5)\operatorname{diag}(1,0)$ and is not idempotent. Hence
-  `blockTwo_normalizedTensor_not_isRFPViaTS` rules out Definition 4.1 for the
-  blocked normalized tensor. This refutes the broadened implication obtained
-  by replacing the paper's literal ZCL diagram with `IsSourceZCL`; it is not an
-  unqualified counterexample to Theorem 4.9, because $A$ fails the literal
-  diagram. Thus this four-sector witness leaves the source
-  (ii)$\Rightarrow$(v) route unsettled at the boundary between global BNT
-  normalization and literal physical-trace-transfer normalization.
+- Scope: this concerns one step of the printed proof of Lemma C.5. The lemma
+  holds in its Case I, where the tensor is injective and normal, by
+  `MPOTensor.exists_physicalSectorFactorization_rank_one_coefficients_of_isSAL_of_literal_ZCL`.
+  The assertion for absorbed representatives is false; see below.
 
 ### Coefficient absorption need not preserve normality
 
@@ -127,10 +102,7 @@ mathematical obstruction.
   Virtual-gauge invariance followed by isometric physical descent carries any
   factorization of the absorbed obstruction back
   to the four-letter tensor, contradicting its universal obstruction. Thus the
-  source-context representativewise assertion is false. The explicit
-  label-mixing channels of
-  the earlier active-spanning example do not give the general construction
-  used by the source.
+  source-context representativewise assertion is false.
 
 ### SAL and ZCL do not imply the Proposition C.15 blocking channels
 

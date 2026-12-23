@@ -481,7 +481,6 @@ One directory per model or small family of models. No library module imports an 
 | `MPS/Examples/PVBS` | Product vacua with boundary states and the W state (its one-particle case): open and periodic ground spaces, parent interaction, exact and uniform gaps, critical gaplessness, localization; W state with open and periodic boundary, isometric blocking, canonical-form length bounds |
 | `MPS/Examples/Rings` | Exact rings `ℤ[√2]`, golden integers, Eisenstein integers used to decide letter identities (no tensor network) |
 | `MPS/Examples/Shift` | Shift matrix product unitaries and the physical swap: index at every blocking, source factors and ranks, standard forms, strict and stabilized equivalence, symmetry transport by the swap, conjugation and time-reversal phases |
-| `MPS/Examples/SpanningSectors` | the four-sector spanning example: inverse-map tensors, area law, renormalization fixed point, counterexample |
 | `MPS/Examples/Spin` | Spin operators and the exchange interaction (no tensor network) |
 | `MPS/Examples/WeakHopf` | Weak Hopf algebras of a Bell pair and of a finite set (MPO algebras of fixed points) |
 | `MPS/Examples/Weyl` | Fifth-root Weyl tensor: parent interaction with an exceptional short-volume ground line, charges, boundary windows and their intersections |

@@ -807,11 +807,6 @@ import TNLean.MPS.Examples.Shift.SwapAncillaCompatibility
 import TNLean.MPS.Examples.Shift.SwapBlockedSymmetryTransport
 import TNLean.MPS.Examples.Shift.SwapSymmetryStabilization
 import TNLean.MPS.Examples.Shift.SwapSymmetryTransport
-import TNLean.MPS.Examples.SpanningSectors
-import TNLean.MPS.Examples.SpanningSectors.ActiveSectorInverseMaps
-import TNLean.MPS.Examples.SpanningSectors.ActiveSectorSpanningAreaLaw
-import TNLean.MPS.Examples.SpanningSectors.ActiveSectorSpanningCounterexample
-import TNLean.MPS.Examples.SpanningSectors.ActiveSectorSpanningRFP
 import TNLean.MPS.Examples.Spin
 import TNLean.MPS.Examples.Spin.SpinHalf
 import TNLean.MPS.Examples.Spin.SpinOne
@@ -1114,7 +1109,6 @@ import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorActiveRestriction
 import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorActiveSupportData
 import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorDirectedCut
 import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorGaugeTransport
-import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorPairPreservingObstruction
 import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorTraceMatrix
 import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorVirtualTransport
 import TNLean.MPS.MPDO.PhysicalSector.PhysicalSupportRestrictionComparison
