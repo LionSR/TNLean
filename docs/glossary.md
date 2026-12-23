@@ -59,9 +59,8 @@ so a renamed or deleted declaration must be updated here in the same change.
   supplied gates with a selected source-cut factorization. The open equation
   has input pair `(j₁,j₂)` in that order; the alternative reflected periodic
   equation is source-specific. The one-sided canonical-form-II construction
-  requires $L = I$; on nonminimal MPUs with singular $L$, bare one-sided
-  unweighted gates fail (`RawBlockedUnweightedObstruction.lean`), whereas the
-  two-sided `(L, R)`-weighted raw construction succeeds unconditionally
+  requires $L = I$; on nonminimal MPUs with singular $L$ use the two-sided
+  `(L, R)`-weighted raw construction, which succeeds unconditionally
   (`docs/paper-gaps/mpu_canonical_form_full_support.tex`).
 
 ### `MPOTensor.IsLevelTriangular`
@@ -171,8 +170,8 @@ so a renamed or deleted declaration must be updated here in the same change.
 - **Caveat:** When $L = I_D$ and $R^{\mathsf T} = R > 0$, the two-sided
   construction reduces literally to `MPOTensor.sourceFactorsOf`
   (`MPOTensor.twoSidedSourceFactorsOf_one_eq_sourceFactorsOf`). On nonminimal
-  MPUs with singular $L$, omitting the $L$-weighting fails even when $R > 0$
-  (`RawBlockedUnweightedObstruction.lean`).
+  MPUs with singular $L$ the $L$-weighting cannot be omitted, even when $R > 0$
+  (`docs/paper-gaps/mpu_canonical_form_full_support.tex`).
 
 ## Symmetry-preserving matrix product unitary equivalence
 
@@ -3777,14 +3776,11 @@ involve no boundary.
   `MPSTensor.MPOSymmetry.isJointWordRowIsometry_blockOp_of_oneSite`,
   `MPSTensor.MPOSymmetry.isJointWordColIsometry_blockOp_of_oneSite`,
   `MPSTensor.MPOSymmetry.JointMixedFusionData.first_second_antipode_iff_wordIsometry`,
-  `MPSTensor.MPOSymmetry.JointMixedFusionData.thirdAntipode_of_isJointWordColIsometry`,
-  `MPSTensor.MPOSymmetry.JointMixedFusionData.not_isBNSWeakHopfData_of_sum_M_col_ne_bondDim`,
-  and `MPSTensor.MPOSymmetry.JointMixedFusionData.not_isBNSWeakHopfData_of_sum_M_row_ne_bondDim`.
+  and `MPSTensor.MPOSymmetry.JointMixedFusionData.thirdAntipode_of_isJointWordColIsometry`.
 - **Caveat:** Under complete endpoint fusion, these predicates are equivalent to
   the first and second BNS antipode axioms for the unweighted antipode
-  `S(X) = (σ X)†`; multiplicity-vs-bond-dimension trace identities show that
-  unweighted `S(X) = (σ X)†` is obstructed on non-uniform multiplicity actions
-  such as the regular `Rep(S₃)` module (`docs/paper-gaps/glm23_mixed_weak_hopf_realization.tex`).
+  `S(X) = (σ X)†`; the regular `Rep(S₃)` module admits no unweighted datum and needs
+  nontrivial block weights (`docs/paper-gaps/glm23_mixed_weak_hopf_realization.tex`).
 
 ### `MPSTensor.MPOSymmetry.IsBlockScalarPhysicalGram`
 

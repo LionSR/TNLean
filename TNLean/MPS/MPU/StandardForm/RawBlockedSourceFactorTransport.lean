@@ -19,9 +19,8 @@ $X \mapsto \operatorname{tr}(L X)\,R$ with $L, R \succeq 0$, and by
 $G_1 = V_1 (I \otimes R^{\mathsf T}) V_1^\dagger$ and
 $G_2 = V_2 (L \otimes I) V_2^\dagger$ are strictly positive definite.
 
-Whereas leaving the second cut unweighted ($X_2 = V_2^\dagger$) fails even when $R > 0$
-(`RawBlockedUnweightedObstruction.lean`), this module establishes the unconditional
-positive transport theorem for the two-sided $(L, R)$-weighted raw blocked source factors
+This module establishes the unconditional transport theorem for the two-sided
+$(L, R)$-weighted raw blocked source factors
 (`TwoSidedSourceFactors.lean`): for any canonical-form-II representative `V` of `U` (of
 possibly unequal bond dimension $E \le D$), `TwoSidedSourceFactorTransport` packages
 rectangular maps $L_f \in M_{E \times D}(\mathbb{C})$, $R_t \in M_{D \times E}(\mathbb{C})$

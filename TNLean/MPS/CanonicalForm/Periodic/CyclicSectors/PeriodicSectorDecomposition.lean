@@ -370,7 +370,7 @@ theorem exists_cyclic_sector_decomp_after_blocking_of_isPeriodic
 
 /-- **Structural step** for Case 3 of the source proposition
 `equal-or-orthogonal-generalized` (arXiv:1708.00029):
-each nonzero compressed sector block `blocks u` arising from a cyclic sector
+each compressed sector block `blocks u` arising from a cyclic sector
 decomposition of a periodic irreducible tensor has both a primitive transfer
 map and is tensor-irreducible.
 
@@ -386,20 +386,11 @@ lemma primitive_and_irreducible_sectorBlocks_of_cyclicDecomp
     {dim : Fin m → ℕ}
     (blocks :
       (k : Fin m) → MPTensor (Fin m → α) (Fin (dim k)))
-    (hBlocks_lc :
-      ∀ k, ∑ i : (Fin m → α),
-        (blocks k i)ᴴ * blocks k i = 1)
-    (hBlocks_mpv :
-      SameMPV (Kraus.block A m)
-        (toTensorFromBlocks (μ := fun _ => 1) blocks))
     (hCyclic : IsCyclicSectorDecomp A blocks)
-    (u : Fin m) (hNonzero : dim u ≠ 0) :
+    (u : Fin m) :
     _root_.IsPrimitive
         (Kraus.mapLM (ι := (Fin m → α)) (n := Fin (dim u)) (blocks u))
       ∧ Kraus.IsIrreducibleFamily (blocks u) := by
-  have _ := hBlocks_lc
-  have _ := hBlocks_mpv
-  have _ := hNonzero
   have : NeZero D := ⟨hP.bondDim_ne_zero⟩
   obtain ⟨P, φ, hPproj, hPsum, hCyclicP, _hComm, _hTrace, hIntertwine, hMul, hStar⟩ := hCyclic
   obtain ⟨ω, hωprim⟩ := hP.primitiveRoot

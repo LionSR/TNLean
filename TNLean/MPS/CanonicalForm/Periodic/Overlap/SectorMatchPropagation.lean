@@ -401,17 +401,13 @@ lemma sectorGaugePhaseEquiv_succ_of_cyclicTransport
   have : NeZero (dimB (v + 1)) := ⟨hNondegB_succ⟩
   -- Primitivity + irreducibility of each sector (Lemma bdcf, via periodicity).
   obtain ⟨hPrimA_u, hIrrA_u⟩ :=
-    primitive_and_irreducible_sectorBlocks_of_cyclicDecomp A hA blocksA hA_blocks_lc hA_mpv
-      hA_cyclic u hNondeg
+    primitive_and_irreducible_sectorBlocks_of_cyclicDecomp A hA blocksA hA_cyclic u
   obtain ⟨hPrimB_v, hIrrB_v⟩ :=
-    primitive_and_irreducible_sectorBlocks_of_cyclicDecomp B hB blocksB hB_blocks_lc hB_mpv
-      hB_cyclic v hNondegB_v
+    primitive_and_irreducible_sectorBlocks_of_cyclicDecomp B hB blocksB hB_cyclic v
   obtain ⟨_hPrimA_su, hIrrA_su⟩ :=
-    primitive_and_irreducible_sectorBlocks_of_cyclicDecomp A hA blocksA hA_blocks_lc hA_mpv
-      hA_cyclic (u + 1) hNondegA_succ
+    primitive_and_irreducible_sectorBlocks_of_cyclicDecomp A hA blocksA hA_cyclic (u + 1)
   obtain ⟨_hPrimB_sv, hIrrB_sv⟩ :=
-    primitive_and_irreducible_sectorBlocks_of_cyclicDecomp B hB blocksB hB_blocks_lc hB_mpv
-      hB_cyclic (v + 1) hNondegB_succ
+    primitive_and_irreducible_sectorBlocks_of_cyclicDecomp B hB blocksB hB_cyclic (v + 1)
   -- Step A: cross overlap norm at `(u, v)` tends to `1`.
   have hNorm_uv : Tendsto (fun N => ‖mpvOverlap (blocksA u) (blocksB v) N‖)
       atTop (nhds (1 : ℝ)) :=

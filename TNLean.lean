@@ -1397,7 +1397,6 @@ import TNLean.MPS.MPU.StandardForm.FundamentalTheoremLetters
 import TNLean.MPS.MPU.StandardForm.RawBlockedReducedCFII
 import TNLean.MPS.MPU.StandardForm.RawBlockedSourceFactorTransport
 import TNLean.MPS.MPU.StandardForm.RawBlockedStandardFormTransport
-import TNLean.MPS.MPU.StandardForm.RawBlockedUnweightedObstruction
 import TNLean.MPS.MPU.StandardForm.SelectedSourceGateVirtualGauge
 import TNLean.MPS.MPU.StandardForm.SourceFactorChoiceGates
 import TNLean.MPS.MPU.StandardForm.StandardFormCanonicalRepresentative
@@ -2155,7 +2154,6 @@ import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedMPO
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedParentCommutation
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedUnitaryGauge
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedUnitaryGaugeNecessity
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedWeakHopf
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedWeakHopfParent
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.BlockMixedMPO
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.BlockMixedMPOFusion

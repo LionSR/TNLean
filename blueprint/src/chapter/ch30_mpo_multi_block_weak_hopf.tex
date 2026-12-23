@@ -37,13 +37,11 @@ blocked-word sector row- and column-isometry.
 Theorem~\ref{thm:mpo_joint_bns_weak_hopf_bond_dim_one} discharges all
 Böhm--Nill--Szlachányi axioms unconditionally for arbitrary $s\ge 1$ in the
 bond-dimension-one permutation regime, while
-Theorem~\ref{thm:mpo_joint_bns_trace_obstruction} derives the sharp
-multiplicity-sum trace identities obstructing the unweighted
-conjugate-transpose antipode $S(X)=\sigma(X)^\dagger$ on non-invertible
-unequal-dimension module categories, and
-Lemma~\ref{lem:mpo_joint_cross_trace_and_antipode_unique} adds both the
-unconditional cross-sector trace identity $M_{a,y,x}D^0_x D^1_x =
-    M_{\bar a,x,y}D^0_y D^1_y$ and uniqueness of the weak-Hopf antipode. To
+Lemma~\ref{lem:mpo_joint_cross_trace_and_antipode_unique} proves the
+cross-sector trace identity $M_{a,y,x}D^0_x D^1_x =
+    M_{\bar a,x,y}D^0_y D^1_y$ for unit block weights, which fails on
+non-invertible unequal-dimension module categories such as the regular module
+of $\mathrm{Rep}(S_3)$, and uniqueness of the weak-Hopf antipode. To
 construct the weighted $C^*$-weak-Hopf antipode on non-invertible
 unequal-dimension module categories,
 Definition~\ref{def:mpo_joint_weighted_fusion_data} and
@@ -1038,107 +1036,6 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
     permutation multiplicity sums. Part~(5) assembles (1)--(4) with
     Lemma~\ref{lem:mpo_joint_one_site_sector_isometry} and
     Theorem~\ref{thm:mpo_joint_bns_weak_hopf}.
-\end{proof}
-
-\begin{theorem}[Multiplicity-sum trace identities and unweighted-antipode obstruction]
-    \label{thm:mpo_joint_bns_trace_obstruction}
-    \leanok
-    \discussion{10762}
-    \lean{MPSTensor.MPOSymmetry.JointMixedFusionData.sum_M_eq_bondDim_of_isJointWordRowIsometry,
-        MPSTensor.MPOSymmetry.JointMixedFusionData.sum_M_mul_D₁_eq_of_isJointWordColIsometry,
-        MPSTensor.MPOSymmetry.JointMixedFusionData.sum_M_eq_bondDim_of_isJointWordColIsometry,
-        MPSTensor.MPOSymmetry.JointMixedFusionData.not_isBNSWeakHopfData_of_sum_M_col_ne_bondDim,
-        MPSTensor.MPOSymmetry.JointMixedFusionData.not_isBNSWeakHopfData_of_sum_M_row_ne_bondDim}
-    \uses{thm:mpo_joint_bns_weak_hopf,def:mpo_joint_word_isometry,lem:mpo_joint_one_site_sector_isometry}
-    Let a multi-block joint fusion datum of
-    Definition~\ref{def:mpo_joint_mixed_fusion_data} with unit block weights
-    $w\equiv 1$ be given with spanning length $L_*>0$, fix a label $a\in\Fin{r}$,
-    and assume isometric action maps
-    $V^A_{p,a;x,y,\mu}=(W^A_{p,a;x,y,\mu})^\dagger$ for $p\in\{0,1\}$ and all
-    $x,y,\mu$.
-    \begin{enumerate}
-        \item If $T_{1,a}$ is one-site row-isometric and
-              $\{(T^{\mathrm{joint}}_c)^{[L_*]}\}$ satisfies joint blocked-word
-              sector row-isometry~(\ref{eq:mpo_joint_word_row_isometry}), then
-              \begin{align}
-                  \sum_{x=0}^{s-1}M_{a,x,y} & =\chi_0(a)
-                  \qquad\text{for all }y\in\Fin{s}.
-                  \label{eq:mpo_joint_trace_row_obstruction}
-              \end{align}
-        \item If $T_{0,a}$ is one-site column-isometric and
-              $\{(T^{\mathrm{joint}}_c)^{[L_*]}\}$ satisfies joint blocked-word
-              sector column-isometry~(\ref{eq:mpo_joint_word_col_isometry}),
-              then $M_{a,x,y}>0\implies D^0_y=D^0_x$ and
-              \begin{align}
-                  \sum_{y=0}^{s-1}M_{a,x,y}D^1_y & =\chi_1(a)D^1_x
-                  \qquad\text{for all }x\in\Fin{s}.
-                  \label{eq:mpo_joint_trace_col_weighted}
-              \end{align}
-              If in addition $T_{1,a}$ is one-site column-isometric, then
-              $M_{a,x,y}>0\implies D^1_y=D^1_x$ as well, forcing
-              \begin{align}
-                  \sum_{y=0}^{s-1}M_{a,x,y} & =\chi_1(a)
-                  \qquad\text{for all }x\in\Fin{s}.
-                  \label{eq:mpo_joint_trace_col_obstruction}
-              \end{align}
-        \item Consequently, under complete endpoint fusion, isometric action
-              maps for label $a$, and the corresponding one-site endpoint
-              isometry hypothesis on $T_{1,a}$ (respectively on both $T_{0,a}$
-              and $T_{1,a}$), any violation
-              $\sum_x M_{a,x,y}\neq\chi_0(a)$ (respectively
-              $\sum_y M_{a,x,y}\neq\chi_1(a)$) provably refutes the
-              Böhm--Nill--Szlachányi $C^*$-weak-Hopf axioms for the
-              unweighted conjugate-transpose antipode
-              $S(X)=\sigma(X)^\dagger$~\cite{gap:glm23_block_injective_mixed_path,gap:glm23_mixed_weak_hopf_realization}.
-              In particular, on the regular module category of
-              $\mathrm{Rep}(S_3)$ ($s=3$), the two-dimensional irreducible
-              representation $\sigma$ has $\sum_x M(\sigma,x,0)=1\neq 2=\chi(\sigma)$,
-              so the unweighted antipode cannot satisfy the weak-Hopf antipode
-              axioms there.
-    \end{enumerate}
-\end{theorem}
-\begin{proof}
-    \leanok
-    \uses{thm:mpo_joint_bns_weak_hopf,lem:mpo_joint_one_site_sector_isometry}
-    For~(1), evaluate blocked-word sector
-    row-isometry~(\ref{eq:mpo_joint_word_row_isometry}) on the length-$L_*$
-    compatible word starting at a single $(0,1)$-sector basis element
-    $(y,0,0)$ and padded on the right by $L_*-1$ copies of a fixed
-    $(1,1)$-sector basis element. Iterating one-site row-isometry of $T_{1,a}$
-    together with (\ref{eq:mpo_joint_mul_sector_proj}) collapses the
-    length-$L_*$ sum to the one-site identity
-    $\sum_{w_0}(T^{\mathrm{joint}}_a)^{(y,0,0),w_0}
-        ((T^{\mathrm{joint}}_a)^{(y,0,0),w_0})^\dagger=(P_0)_a$.
-    Taking the trace of both sides and simplifying the cross-sector sum via
-    biorthogonality and $V^A_{p,a}=(W^A_{p,a})^\dagger$ yields
-    $\sum_{x}M_{a,x,y}=\tr((P_0)_a)=\chi_0(a)$.
-
-    For~(2), evaluate blocked-word sector
-    column-isometry~(\ref{eq:mpo_joint_word_col_isometry}) on length-$L_*$
-    compatible words padded on the left by $L_*-1$ copies of a fixed
-    $(0,0)$-sector basis element and ending in $(0,1)$-sector basis elements
-    $(x,k,l)$ and $(x,k,l')$. Collapsing the prefix via one-site
-    column-isometry of $T_{0,a}$ and (\ref{eq:mpo_joint_sector_proj_mul})
-    yields the one-site $(0,1)$ column-isometry identity; summing this
-    identity over $k\in\Fin{D^0_x}$ produces the matrix identity
-    \begin{align}
-        \sum_{y=0}^{s-1}D^0_y\sum_{\mu=0}^{M_{a,x,y}-1}
-        W^A_{1,a;x,y,\mu}\,V^A_{1,a;x,y,\mu}
-         & =D^0_x\,\Id_{\chi_1(a)D^1_x}.
-        \label{eq:mpo_joint_col_matrix_id}
-    \end{align}
-    Multiplying (\ref{eq:mpo_joint_col_matrix_id}) on the left by
-    $V^A_{1,a;x,y_0,\mu_0}$ and on the right by $W^A_{1,a;x,y_0,\mu_0}$ uses
-    biorthogonality to give $D^0_{y_0}\Id_{D^1_{y_0}}=D^0_x\Id_{D^1_{y_0}}$,
-    whence $D^0_{y_0}=D^0_x$ whenever $M_{a,x,y_0}>0$. Taking the trace of
-    (\ref{eq:mpo_joint_col_matrix_id}) via
-    $\tr(W^A_{1,a;x,y,\mu}V^A_{1,a;x,y,\mu})=\tr(V^A_{1,a;x,y,\mu}W^A_{1,a;x,y,\mu})=D^1_y$
-    then gives $\sum_y M_{a,x,y}D^1_y=\chi_1(a)D^1_x$. When $T_{1,a}$ is also
-    one-site column-isometric, the symmetric argument on the $(1,0)$ sector
-    shows $M_{a,x,y}>0\implies D^1_y=D^1_x$, and canceling $D^1_x>0$ yields
-    (\ref{eq:mpo_joint_trace_col_obstruction}). Part~(3) follows immediately
-    by combining~(1) and~(2) with the forward implications of
-    Theorem~\ref{thm:mpo_joint_bns_weak_hopf}(4).
 \end{proof}
 
 \begin{lemma}[Word-level pre-bialgebra core for Böhm--Nill--Szlachányi axioms]

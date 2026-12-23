@@ -272,11 +272,8 @@ For the MPU index of arXiv:1703.09188:
   `RawBlockedTransient.lean` prove that raw blocked source ranks stabilize to
   the canonical-form-II ranks for every nonminimal MPU at all `k ≥ 3 D²`
   (including `k = D⁴` for every `D ≥ 1`) with sharp finite-`k` transient
-  counterexamples (`D = 3, 4` and arbitrary nilpotent `D = m + 1`).
-  `RawBlockedUnweightedObstruction.lean` shows sharply that one-sided
-  `L`-unweighted source gates fail to be proportional to unitaries even when
-  `R > 0` and raw ranks are stabilized (bond-2 bordered identity, all `k ≥ 1`),
-  whereas `TwoSidedSourceFactors.lean`, `RawBlockedReducedCFII.lean`,
+  counterexamples (`D = 3` and arbitrary nilpotent `D = m + 1`), and
+  `TwoSidedSourceFactors.lean`, `RawBlockedReducedCFII.lean`,
   `RawBlockedSourceFactorTransport.lean`, and
   `RawBlockedStandardFormTransport.lean` establish unconditional two-sided
   `(L, R)`-weighted raw blocked source-factor and gate transport across
@@ -1132,8 +1129,8 @@ For the matrix product operator symmetries of arXiv:2203.12563:
   `spanLength` to one-site (`L = 1`) sector isometry (`JointMixedWeakHopfOneSite.lean`),
   unconditional realization for bond-dimension-1 permutation actions
   (`JointMixedWeakHopfInvertible.lean`), and exact antipode-vs-word-isometry
-  characterization plus trace obstructions refuting the unweighted antipode
-  `S(X) = (σ X)†` when `∑_x M_{a,x,y} ≠ χ₀(a)` or `∑_y M_{a,x,y} ≠ χ₁(a)`
+  characterization, proves the cross-sector trace constraint for unit block
+  weights and uniqueness of the antipode
   (`JointMixedWeakHopfObstruction.lean`), and constructs the weighted BNS
   `C*`-weak-Hopf antipode `S_w(T^{(p,q)}) = (w(p)/w(q)) (T^{(q,p)})†` via
   diagonal physical-letter rescaling in unified `JointMixedFusionData`
@@ -1232,8 +1229,7 @@ For the matrix product operator symmetries of arXiv:2203.12563:
   15-axiom BNS `C*`-weak-Hopf structure (`JointMixedWeakHopfAxioms.lean`,
   `JointMixedWeakHopfOneSite.lean`, `JointMixedWeakHopfInvertible.lean`,
   `JointMixedWeakHopfObstruction.lean`, including inductive one-site sector-isometry
-  reduction, unconditional bond-dimension-1 permutation realization, and trace
-  obstructions for the unweighted antipode `S(X) = (σ X)†`), weighted BNS
+  reduction and unconditional bond-dimension-1 permutation realization), weighted BNS
   `C*`-weak-Hopf antipode and automatic derivation of weighted Frobenius
   reciprocity and Perron–Frobenius weights from raw gauge-equivalent `L`-matrices
   under block-scalar physical Gram and unitary normal periodic-adjoint MPOs

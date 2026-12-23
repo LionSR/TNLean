@@ -183,7 +183,7 @@ theorem IsPeriodic.exists_cyclic_primitive_sector_resolution
     ⟨P, φ, hproj, hsum, hcycle', hComm, hTrace, hTransfer, hMul, hStar⟩
   let : ∀ j, NeZero (dim j) := fun j => ⟨hdim j⟩
   have hPrim (j : Fin m) :=
-    primitive_and_irreducible_sectorBlocks_of_cyclicDecomp A hA B hTP hMPV hData j (hdim j)
+    primitive_and_irreducible_sectorBlocks_of_cyclicDecomp A hA B hData j
   have hOne (j : Fin m) : IsPeriodic 1 (B j) :=
     (IsPeriodic.one_iff_primitive (B j)).2 ⟨(hPrim j).2, hTP j, (hPrim j).1⟩
   have hDistinct : BlocksNotGaugePhaseEquiv B := fun j k hjk e =>

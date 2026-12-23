@@ -397,7 +397,7 @@ private lemma not_gaugePhaseEquiv_of_orthogonal_cyclicSector_traces
     ⟨P, φ, hPproj, hPsum, hCyclic, hComm, hTrace, hIntertwine, hMul, hStar⟩
   have hIrr_v : Kraus.IsIrreducibleFamily (blocks v) :=
     (primitive_and_irreducible_sectorBlocks_of_cyclicDecomp
-      A hP blocks hBlocks_lc hBlocks_mpv hCyclicDecomp v (hNondeg v)).2
+      A hP blocks hCyclicDecomp v).2
   have hCorner_u : ∀ i : (Fin m → α),
       V u * blocks u i * (V u)ᴴ = P u * (Kraus.block A m) i * P u := by
     intro i
@@ -557,7 +557,7 @@ private theorem sectorOverlap_tendsto_delta_of_cyclicSectorDecomp
     have : NeZero (dim u) := ⟨hNondeg u⟩
     obtain ⟨hPrim, hIrr⟩ :=
       primitive_and_irreducible_sectorBlocks_of_cyclicDecomp
-        A hP blocks hBlocks_lc hBlocks_mpv hCyclic u (hNondeg u)
+        A hP blocks hCyclic u
     obtain ⟨ρ, hρ_psd, hρ_ne, hρ_fix, htr, hgap⟩ :=
       Kraus.spectralRadius_compl_lt_one_of_peripheralPrimitive_of_irreducible
         (blocks u) hIrr (hBlocks_lc u) hPrim
@@ -572,10 +572,10 @@ private theorem sectorOverlap_tendsto_delta_of_cyclicSectorDecomp
     simpa using hSelf
   · have hIrr_u : Kraus.IsIrreducibleFamily (blocks u) :=
       (primitive_and_irreducible_sectorBlocks_of_cyclicDecomp
-        A hP blocks hBlocks_lc hBlocks_mpv hCyclic u (hNondeg u)).2
+        A hP blocks hCyclic u).2
     have hIrr_v : Kraus.IsIrreducibleFamily (blocks v) :=
       (primitive_and_irreducible_sectorBlocks_of_cyclicDecomp
-        A hP blocks hBlocks_lc hBlocks_mpv hCyclic v (hNondeg v)).2
+        A hP blocks hCyclic v).2
     have : NeZero (dim u) := ⟨hNondeg u⟩
     have : NeZero (dim v) := ⟨hNondeg v⟩
     by_cases hdim : dim u = dim v

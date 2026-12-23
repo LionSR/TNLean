@@ -4137,74 +4137,31 @@
     $r_k\ell_k=d^{2k}$ yields the left-rank identity.
 \end{proof}
 
-\begin{lemma}[Unblocked raw source-rank and index obstructions]
+\begin{lemma}[Wrong index from unblocked raw source ranks]
     \label{lem:mpu_unblocked_raw_rank_obstructions}
-    \lean{MPOTensor.exists_isMPU_bondThree_identity_rawRanks_ne_cfii,
-        MPOTensor.exists_isMPU_bondThree_shift_rawIndex_ne_index,
-        MPOTensor.exists_isMPU_bondThree_rawRanks_ne_cfii,
-        MPOTensor.exists_isMPU_bondFour_rawIndex_ne_index}
+    \lean{MPOTensor.exists_isMPU_bondThree_shift_rawIndex_ne_index}
     \leanok
     \uses{def:mpu,def:mpu_canonical_form_ii,def:mpu_right_rank,def:mpu_left_rank,def:mpu_reduced_representative_index}
-    Without blocking past nilpotent virtual transients, raw source ranks and
-    the raw logarithmic index formula can fail to match the canonical-form-II
-    representative:
-    \begin{enumerate}
-        \item In bond dimension $D=3$, a nilpotent-bordered qubit identity has
-              raw ranks $(r,\ell)=(3,3)$ versus canonical-form-II ranks $(2,2)$.
-        \item In bond dimension $D=3$, an upper-triangular bordering of the
-              qubit right shift has raw ranks $(r,\ell)=(4,2)$ versus
-              canonical-form-II ranks $(4,1)$ and index $1$, giving the wrong
-              raw index $\tfrac12\log_2(4/2)=\tfrac12\neq 1$.
-        \item In bond dimension $D=4$, an asymmetric nilpotent bordering of the
-              qubit identity has raw ranks $(r,\ell)=(3,4)$ versus
-              canonical-form-II ranks $(2,2)$ and index $0$, giving the wrong
-              raw index $\tfrac12\log_2(3/4)\neq 0$.
-    \end{enumerate}
+    There is a bond-$3$ MPU tensor that generates the same positive-length
+    periodic operators as the qubit right shift, a bond-$2$ tensor in canonical
+    form II with $(r,\ell)=(4,1)$ and index $1$, but whose own source ranks are
+    $(r,\ell)=(4,2)$. Thus, without blocking,
+    $\tfrac12\log_2(r/\ell)=\tfrac12$ is not its index.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:mpu_identity_index,thm:mpu_reduced_representative_index_invariance,thm:mpu_canonical_form_ii_stabilization_converse}
-    For each item, the bordering entries lie strictly above the minimal block
-    and vanish from every positive-length periodic trace, so the periodic
-    operators and public index agree with the minimal canonical-form-II
-    representative:
-    \begin{enumerate}
-        \item For $D=3$ on $\mathbb C^3$, set
-              $U^{(i,j)}=\delta_{ij}E_{0,0}+\delta_{i,0}\delta_{j,0}E_{1,2}$
-              (the $m=2$, $k=1$ case of the Jordan-bordered identity below).
-              Both source cuts $M_1(U)_{(i,b),(a,j)}=U^{(i,j)}_{a,b}$ and
-              $M_2(U)_{(a,i),(j,b)}=U^{(i,j)}_{a,b}$ are partial permutation
-              matrices with exactly $3$ nonzero ones, giving
-              $(r[U],\ell[U])=(3,3)$ versus $(2,2)$ for the bond-$1$ qubit
-              identity.
-        \item For $D=3$ on $\mathbb C^3$, border the bond-$2$ qubit right shift
-              $S^{(i,j)}=E_{i,j}$ (whose source cuts satisfy
-              $r[S]=4$, $\ell[S]=1$, and index $1$) by setting
-              $U^{(i,j)}=E_{i,j}+\delta_{i,1}\delta_{j,0}E_{0,2}$ for
-              $i,j\in\{0,1\}$. Since row $2$ of every $U^{(i,j)}$ vanishes,
-              $M_1(U)$ is supported on the four columns $(a,j)\in\{0,1\}^2$
-              and restricts to $I_4$ on rows $(i,b)\in\{0,1\}^2$, so
-              $r[U]=4$; meanwhile
-              $M_2(U)_{(a,i),(j,b)}=\delta_{a,i}\delta_{b,j}
-                  +\delta_{a,0}\delta_{i,1}\delta_{j,0}\delta_{b,2}$
-              has a rank-$2$ outer-product decomposition and restricts to
-              $I_2$ on rows $\{(0,0),(0,1)\}$ and columns $\{(0,0),(0,2)\}$,
-              giving $\ell[U]=2$ and
-              $\tfrac12\log_2(4/2)=\tfrac12\neq 1$.
-        \item For $D=4$ on $\mathbb C^4$, set
-              $U^{(i,j)}=\delta_{ij}E_{0,0}
-                  +\delta_{i,0}\delta_{j,0}E_{1,2}
-                  +\delta_{i,1}\delta_{j,0}E_{1,3}$, so
-              $U^{(i_1,j_1)}U^{(i_2,j_2)}=\delta_{i_1,j_1}\delta_{i_2,j_2}E_{0,0}$
-              and every periodic trace matches the qubit identity (index $0$).
-              Here $M_1(U)$ factors through rank $3$ along columns
-              $\{(0,0),(0,1),(1,0)\}$ and restricts to $I_3$ on rows
-              $\{(0,0),(1,0),(0,2)\}$, yielding $r[U]=3$, while $M_2(U)$ is a
-              partial permutation matrix with four nonzero ones on rows
-              $\{(0,0),(0,1),(1,0),(1,1)\}$ and columns
-              $\{(0,0),(1,0),(0,2),(0,3)\}$, yielding $\ell[U]=4$ and
-              $\tfrac12\log_2(3/4)\neq 0$.
-    \end{enumerate}
+    \uses{thm:mpu_reduced_representative_index_invariance,thm:mpu_canonical_form_ii_stabilization_converse}
+    Border the bond-$2$ qubit right shift $S^{(i,j)}=E_{i,j}$ by setting
+    $U^{(i,j)}=E_{i,j}+\delta_{i,1}\delta_{j,0}E_{0,2}$ for $i,j\in\{0,1\}$.
+    Row $2$ of every $U^{(i,j)}$ vanishes, so the bordering entry does not
+    contribute to a periodic trace, and the periodic operators and the index
+    are those of $S$. Moreover $M_1(U)$ is supported on the four columns
+    $(a,j)\in\{0,1\}^2$ and restricts to $I_4$ on rows $(i,b)\in\{0,1\}^2$, so
+    $r[U]=4$; and
+    $M_2(U)_{(a,i),(j,b)}=\delta_{a,i}\delta_{b,j}
+        +\delta_{a,0}\delta_{i,1}\delta_{j,0}\delta_{b,2}$
+    is a sum of two outer products and restricts to $I_2$ on rows
+    $\{(0,0),(0,1)\}$ and columns $\{(0,0),(0,2)\}$, so $\ell[U]=2$.
 \end{proof}
 
 \begin{lemma}[Arbitrary-length nilpotent transient obstruction]
@@ -4375,56 +4332,6 @@
     Lemma~\ref{thm:mpu_source_factors_change_of_svd}, any two compact SVDs of a
     cut differ by a unitary on the rank space, which conjugates $G_i^{\pm 1/2}$
     by the same unitary.
-\end{proof}
-
-\begin{lemma}[One-sided unweighted raw source-gate obstruction]
-    \label{lem:mpu_raw_unweighted_gate_obstruction}
-    \lean{MPOTensor.exists_isMPU_posDef_rightFixed_unweighted_sourceGates_not_proportional_unitary,
-        MPOTensor.exists_isMPU_posDef_rightFixed_selected_unweighted_gates_not_unitary_of_three_sq_le,
-        MPOTensor.exists_isMPU_posDef_rightFixed_selected_unweighted_gates_not_unitary_pow_four}
-    \leanok
-    \uses{def:mpu,def:mpdo_physical_blocking,def:mpu_source_uv,def:mpu_right_rank,def:mpu_left_rank}
-    There exist a bond-$2$ qubit MPU tensor $\mathcal A$ generating the
-    identity family $I_{2^N}$ ($N\ge 1$), a positive semidefinite matrix
-    $L\in M_2(\mathbb C)$ that is not positive definite, and a strictly
-    positive-definite matrix $R\in M_2(\mathbb C)$ ($R>0$) such that, for every
-    blocking length $k\ge 1$, the normalized transfer map of $\mathcal A_k$
-    takes the stabilized rank-one form $X\mapsto\operatorname{tr}(LX)R$ and the
-    raw source ranks already equal $r[\mathcal A_k]=\ell[\mathcal A_k]=2^k$.
-    Nevertheless, for every $k\ge 1$ (in particular for every $k\ge 3\cdot 2^2$
-    and at $k=2^4$), every choice of compact SVDs of $M_1(\mathcal A_k)$ and
-    $M_2(\mathcal A_k)$, and every scalar $c\in\mathbb C$, the literal
-    one-sided $R$-normalized, $L$-unweighted source gates $u$ and $v$ satisfy
-    \begin{align}
-        u^\dagger u & \neq c I_{4^k}, &
-        v v^\dagger & \neq c I_{4^k},
-    \end{align}
-    so neither $cu$ nor $cv$ is unitary.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:mpu_identity_index,thm:mpu_source_factors_change_of_svd}
-    Take
-    $\mathcal A^{(i,j)}=\bigl(\begin{smallmatrix}\delta_{i,j} & 0 \\ \delta_{i,0}\delta_{j,0} & 0\end{smallmatrix}\bigr)$,
-    the singular matrix $L=\operatorname{diag}(1,0)\succeq 0$, and the strictly
-    positive-definite matrix
-    $R=\bigl(\begin{smallmatrix}1 & 1/2 \\ 1/2 & 1/2\end{smallmatrix}\bigr)>0$.
-    Induction on $k\ge 1$ gives
-    $\mathcal A_k^{(\sigma,\tau)}=\bigl(\begin{smallmatrix}\delta_{\sigma,\tau} & 0 \\ \delta_{\sigma_0,0}\delta_{\tau_0,0}\delta_{\sigma_{>0},\tau_{>0}} & 0\end{smallmatrix}\bigr)$,
-    whose periodic trace is $\delta_{\sigma,\tau}$ (identifying its periodic
-    operators with those of the bond-one identity tensor of
-    Lemma~\ref{thm:mpu_identity_index}) and whose normalized transfer map is
-    $X\mapsto X_{0,0}R=\operatorname{tr}(LX)R$ for every $k\ge 1$. Explicit
-    compact SVDs of $M_1(\mathcal A_k)$ and $M_2(\mathcal A_k)$ show that
-    $r[\mathcal A_k]=\ell[\mathcal A_k]=2^k$ and
-    $G_1=V_1(I\otimes R)V_1^\dagger=I$, while on the second cut the unweighted
-    factors $Y_2=D_2 U_2$ and $X_2=V_2^\dagger$ place factors of $\sqrt{2}$ and
-    $1/\sqrt{2}$ on zero-leading rows at virtual coordinate $0$, yielding
-    distinct diagonal entries $2$ versus $1$ in $u^\dagger u$ and $1/2$ versus
-    $1$ in $v v^\dagger$. By Lemma~\ref{thm:mpu_source_factors_change_of_svd},
-    changing the compact SVDs only multiplies $u$ on the left and $v$ on the
-    right by unitaries, so $u^\dagger u$ and $v v^\dagger$ are independent of
-    the SVD choice.
 \end{proof}
 
 \begin{lemma}[Stabilized trace pair, compressed Gram positivity, and reduced canonical-form-II extraction]
