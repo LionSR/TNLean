@@ -222,7 +222,7 @@ theorem nodeStart_add_le (hT : IsTreeLayout h s n w) {j p : ℕ} (hj : j ≤ h +
     (hp : p < 2 ^ j) : nodeStart h w j p + (s + s) ≤ nodeStop h w j p := by
   have h1 := succ_mul_nodeLeaves_le hj hp
   have h2 := nodeLeaves_pos (h := h) j
-  refine leafOffset_add_le (by nlinarith) (hT.two_mul_le _ (by nlinarith))
+  refine leafOffset_add_le (by linarith) (hT.two_mul_le _ (by linarith))
 
 theorem nodeStop_le {j p : ℕ} (hj : j ≤ h + 1) (hp : p < 2 ^ j) :
     nodeStop h w j p ≤ leafOffset w (2 ^ (h + 1)) :=
@@ -235,7 +235,7 @@ theorem nodeStop_le_n (hT : IsTreeLayout h s n w) {j p : ℕ} (hj : j ≤ h + 1)
 theorem even_nodeStop_sub (hT : IsTreeLayout h s n w) {j p : ℕ} (hj : j ≤ h + 1)
     (hp : p < 2 ^ j) : Even (nodeStop h w j p - nodeStart h w j p) := by
   have h1 := succ_mul_nodeLeaves_le hj hp
-  exact even_leafOffset_sub (by nlinarith) fun i _ hi => hT.even i (by omega)
+  exact even_leafOffset_sub (by linarith) fun i _ hi => hT.even i (by omega)
 
 theorem nodeStop_le_nodeStart {j p p' : ℕ} (hpp : p < p') :
     nodeStop h w j p ≤ nodeStart h w j p' :=

@@ -353,7 +353,7 @@ theorem exists_norm_sector_overlap_sub_weight_le (D : ℕ) :
     _ ≤ C₁ * (M * Real.sqrt δ) * Real.exp (C₁ * (M * Real.sqrt δ)) := by
         have hKC : K ≤ C₁ := by
           dsimp [C₁]
-          nlinarith [mul_nonneg (mul_nonneg (norm_nonneg trL) hc0) hK]
+          linarith [mul_nonneg (mul_nonneg (norm_nonneg trL) hc0) hK]
         have hKC' : ‖trL‖ * c * K ≤ C₁ := by dsimp [C₁]; linarith
         gcongr
 

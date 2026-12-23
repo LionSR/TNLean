@@ -194,7 +194,7 @@ private theorem blockCfg_evalWord_prod {R q : ℕ} (T : MPSTensor d k)
     have hsplit : List.ofFn σ =
         List.ofFn (fun i : Fin (q * R) => σ ⟨i.val, by nlinarith [i.isLt]⟩) ++
         List.ofFn (fun u : Fin R =>
-          σ (ManyBody.chainWindow (q * R) (by nlinarith) u)) := by
+          σ (ManyBody.chainWindow (q * R) (by linarith) u)) := by
       apply List.ext_getElem
       · simp [Nat.succ_mul]
       · intro i hi1 hi2

@@ -136,7 +136,7 @@ theorem exists_one_sub_norm_inner_chainPosState_le_varying_reference (D : ℕ) :
     dsimp only [C]
     nlinarith only [hδ, hδs, herr, ho', hn']
   · have hbound : 1 ≤ (C * Real.exp C + 1) * (M * Real.sqrt δ) := by
-      nlinarith [mul_nonneg hC.le (Real.exp_pos C).le]
+      nlinarith only [hy, mul_nonneg hC.le (Real.exp_pos C).le]
     exact htriv.trans hbound
 
 /-- Uniform exponential ordered mixing towards site-dependent density reset maps gives

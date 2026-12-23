@@ -133,6 +133,6 @@ theorem exists_isUnitaryCircuit_le_log_of_compatible_seeds
     ha hb hχA hUA hUB hR hA hB hseed heA heB
   refine ⟨U, TA + TR + TB, ψ, hU, ?_, hψ, by linarith⟩
   push_cast
-  nlinarith
+  linarith
 
 end MPSPreparation

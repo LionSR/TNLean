@@ -163,16 +163,17 @@ theorem one_sub_norm_div_le_of_norm_sub_le {S : ℂ} {t δ η : ℝ} (ht : 0 ≤
   have htpos : 0 < t := by
     rcases ht.lt_or_eq with h' | h'
     · exact h'
-    · rw [← h'] at ht2; nlinarith [ht2.1]
+    · rw [← h'] at ht2; linarith [ht2.1]
   have hS' : 1 - δ ≤ ‖S‖ := by
     have := norm_sub_norm_le (1 : ℂ) S
     rw [norm_sub_rev, norm_one] at this
     linarith
-  have hw2 : 2 * t ≤ 1 + t ^ 2 := by nlinarith [sq_nonneg (1 - t)]
+  have hw2 : 2 * t ≤ 1 + t ^ 2 := by linarith [sq_nonneg (1 - t)]
   have hwle : t ≤ 1 + η / 2 := by linarith [ht2.2]
   have : 1 - δ - η ≤ ‖S‖ / t := by
     rw [le_div_iff₀ htpos]
-    nlinarith [mul_le_mul_of_nonneg_right hwle (by linarith : (0 : ℝ) ≤ 1 - δ - η)]
+    nlinarith only [hδ, ht2, hS',
+      mul_le_mul_of_nonneg_right hwle (by linarith : (0 : ℝ) ≤ 1 - δ - η)]
   linarith
 
 /-- **The trivial range of the error bound.** If `0 ≤ r`, `C ≥ 1`, `u ≥ 1` and `0 < s ≤ 1`, then
@@ -226,7 +227,7 @@ theorem one_sub_le_mul_mul_exp_div_of_sum_le {ι : Type*} [Fintype ι] {Cz e : �
     have h2 : K * u ≤ K * u * Real.exp ((S + K + 1) * u) :=
       le_mul_of_one_le_right (mul_nonneg hK hu) hexp
     have h3 : 0 ≤ u * Real.exp ((S + K + 1) * u) := by positivity
-    nlinarith
+    linarith
   calc 1 - r ≤ (∑ j, e j) / s + K * x ^ (M * q) := h
     _ ≤ S * u * Real.exp (S * u) / s + K * u / s :=
         add_le_add (div_le_div_of_nonneg_right hδ hs.le) hη

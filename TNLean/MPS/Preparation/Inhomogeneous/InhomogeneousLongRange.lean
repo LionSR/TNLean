@@ -147,7 +147,7 @@ private theorem exists_inhomogeneousLongRange_of_encoding [NeZero d] {b r₁ : �
     simpa only [WithLp.ofLp_sum, WithLp.ofLp_smul, Finset.sum_apply,
       Pi.smul_apply, smul_eq_mul] using h
   rw [hvec] at hconv
-  exact ⟨Cg * L, Cb * L + Kw, by nlinarith, v, hconv⟩
+  exact ⟨Cg * L, Cb * L + Kw, by nlinarith only [hL1], v, hconv⟩
 
 /-- Preparation of a coherent sum of site-dependent pair products followed by the blocked
 isometries of an arbitrary inhomogeneous chain. For `d ≥ 2`, `D ≥ 1` and `b` labels, the

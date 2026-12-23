@@ -721,7 +721,7 @@ theorem exists_norm_polarPos_overlappingBlockTensor_sub_limit_gt_sq (C : ℝ) (h
   have hspos : 0 < overlappingBlockOverlap q := by unfold overlappingBlockOverlap; positivity
   have hCs : C * overlappingBlockOverlap q < 1 / 2 := by
     have h := (lt_div_iff₀ (by positivity : (0 : ℝ) < 2 * (C + 1))).mp hs
-    nlinarith only [h, hspos]
+    linarith only [h, hspos]
   refine ⟨q, le_max_left _ _, by dsimp [q]; omega, ?_⟩
   calc C * overlappingBlockOverlap q ^ 2 =
         (C * overlappingBlockOverlap q) * overlappingBlockOverlap q := by ring
