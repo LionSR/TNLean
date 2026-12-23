@@ -723,7 +723,9 @@ private theorem exists_degree_sq_projector_of_eq_two_window
       aeval (Matrix.toEuclideanCLM (𝕜 := ℂ) (∑ α, F α)) (p.map (algebraMap ℝ ℂ)) :=
     (aeval_algHom_apply (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q)) _
       (p.map (algebraMap ℝ ℂ))).symm
-  refine ⟨p, hdeg, by simp [hp], hcomm ▸ hK, fun δ ↦ ?_⟩
+  rw [← hcomm] at hK
+  refine ⟨p, hdeg, ?_, hK, fun δ ↦ ?_⟩
+  · rw [hp, eval_pow, eval_sub, eval_C, eval_X, add_sub_cancel_left, one_pow]
   · have h := operatorSchmidtRank_aeval_two_window_le_pow F hleft hright hL hM hR hab hb hℓ
       (ℓ * ℓ) hk _ hmapdeg δ
     convert h.trans (two_cut_rank_degree_sq_le hq hℓ)

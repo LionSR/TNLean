@@ -261,8 +261,9 @@ theorem exists_soft_parent_structure {L q l u v r ell : ℕ}
     have hform : B0 = (∑ j : Fin 5, ((if j = 2 then
         (p : ℂ) • 1 + cfc (Real.softTruncation t m) (A 2 - (p : ℂ) • 1) else A j) -
           (e j : ℂ) • 1)) + Y := by
-      dsimp only [B0]
-      congr 1
+      simp only [B0, S, Finset.mem_singleton]
+      exact congrArg (· + Y) (Finset.sum_congr rfl fun j _ ↦ congrArg (· - (e j : ℂ) • 1)
+        (ite_congr rfl (fun hj ↦ by rw [hj, hF2]) fun _ ↦ rfl))
     have hcap0 := middle_soft_parent_cap A e Y p t (2 * (ell : ℝ))
       (2 * (ell : ℝ)) m he0 hpu hX ht (by omega) hA0 hA4 hcap1 hcap3 hcapY
     let cap := t * (1 + Real.log (m : ℝ)) + 4 * (ell : ℝ) + 4
@@ -351,9 +352,12 @@ private theorem re_inner_toEuclideanCLM_add_smul_one_sub {n : Type*} [Fintype n]
     (inner ℂ (toEuclideanCLM (n := n) (𝕜 := ℂ) (A + (c : ℂ) • 1 - B) g) g).re =
       (inner ℂ (toEuclideanCLM (n := n) (𝕜 := ℂ) A g) g).re + c * ‖g‖ ^ 2 -
         (inner ℂ (toEuclideanCLM (n := n) (𝕜 := ℂ) B g) g).re := by
-  rw [map_sub, map_add, map_smul, map_one]
-  simp only [_root_.sub_apply, _root_.add_apply, _root_.smul_apply, one_apply_eq_self,
-    inner_sub_left, inner_add_left, inner_smul_left, Complex.conj_ofReal, Complex.sub_re,
+  have h : toEuclideanCLM (n := n) (𝕜 := ℂ) (A + (c : ℂ) • 1 - B) g =
+      toEuclideanCLM (n := n) (𝕜 := ℂ) A g + (c : ℂ) • g -
+        toEuclideanCLM (n := n) (𝕜 := ℂ) B g :=
+    congrArg (WithLp.toLp 2) (by rw [sub_mulVec, add_mulVec, smul_mulVec, one_mulVec] :
+      (A + (c : ℂ) • 1 - B) *ᵥ g.ofLp = A *ᵥ g.ofLp + (c : ℂ) • g.ofLp - B *ᵥ g.ofLp)
+  rw [h, inner_sub_left, inner_add_left, inner_smul_left, Complex.conj_ofReal, Complex.sub_re,
     Complex.add_re, Complex.re_ofReal_mul]
   rw [show (inner ℂ g g).re = ‖g‖ ^ 2 from inner_self_eq_norm_sq (𝕜 := ℂ) g]
 

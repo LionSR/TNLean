@@ -850,12 +850,10 @@ theorem exists_uniform_bandwidth_low_density_probability_entropy :
       (by linarith only [hac])
   have hb2pos : 0 < b / 2 := by positivity
   obtain ⟨W0, hWdim, hW0⟩ := hcapped etaLD hLD L q p r (b / 2) hq2 hpr hrL hb2pos Φ h0 h1
-  have hupperne : (G (etaLD - b / 2)).map Tm.toLinearEquiv.toLinearMap ≠ ⊥ := fun h ↦
-    hinner (eq_bot_iff.mpr ((hG (by linarith only [hbv, hb])).trans
-      ((Submodule.map_eq_bot_iff (e := Tm.toLinearEquiv)).mp h).le))
-  with_reducible_and_instances
-    have hr0 : 1 ≤ Module.finrank ℂ W0 := Submodule.one_le_finrank_iff.mpr
-      (Submodule.isViable_ne_bot_of_target_ne_bot hW0 (by norm_num) hupperne)
+  have hr0 : 1 ≤ Module.finrank ℂ W0 := Submodule.one_le_finrank_iff.mpr
+    (Submodule.isViable_ne_bot_of_target_ne_bot hW0 (by norm_num) fun h ↦
+      hinner (eq_bot_iff.mpr ((hG (by linarith only [hbv, hb])).trans
+        ((Submodule.map_eq_bot_iff (e := LinearIsometryEquiv.toLinearEquiv _)).mp h).le)))
   have hGne : G etaLD ≠ ⊥ := fun h ↦
     hinner (eq_bot_iff.mpr ((hG (by linarith only [hv])).trans h.le))
   have hr0R : (0 : ℝ) < Module.finrank ℂ W0 := Nat.cast_pos.mpr (by omega)

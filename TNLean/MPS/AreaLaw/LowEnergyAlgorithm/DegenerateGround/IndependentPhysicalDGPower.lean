@@ -193,7 +193,8 @@ theorem exists_independent_long_middle_actual_dg_filter_family :
       obtain ⟨M, hmatrix, -⟩ := hdecomp Q hQ
       have hconj := Matrix.toEuclideanCLM_middleFirst_conjugation_of_kronecker_sum
         tau M W _ hmatrix
-      exact ⟨M, hconj⟩)
+      refine ⟨M, ?_⟩
+      exact hconj)
     (D ^ 2) hN eta0 eta1 upper hsep hendpoint hclosed hnorm
   let CW := fun i : Fin N ↦ Matrix.toEuclideanCLM (𝕜 := ℂ)
     (n := Jtarget → Fin q) (W i)
@@ -276,7 +277,9 @@ theorem exists_independent_long_middle_actual_dg_word_family :
       exists_independent_long_middle_actual_dg_filter_family m q ell t g epsilon Delta
         hq hqm hell ht hg hg1 hepsilon hepsilon1 htail hfilter
         L p r hpr hrL hlong Φ h0 h1 mu hmu hgap
-  with_reducible_and_instances exact ⟨T, N, F, hN, hTG, hGT, by convert hdim using 0, hwords⟩
+  with_reducible_and_instances
+    refine ⟨T, N, F, hN, hTG, hGT, by convert hdim using 0, ?_⟩
+    exact hwords
 
 end TNLean.MPS.AreaLaw
 
@@ -508,7 +511,8 @@ theorem exists_accuracy_long_middle_actual_dg_family :
   have herror : 1 / (m : ℝ) / 200 = 1 / (200 * (m : ℝ)) := by
     rw [div_div, mul_comm (m : ℝ) 200]
   rw [herror] at hTG hGT
-  exact ⟨T, Delta, F, hTG, hGT, hdim, by positivity, hsmall, himprove⟩
+  refine ⟨T, Delta, F, hTG, hGT, hdim, by positivity, hsmall, ?_⟩
+  exact himprove
 
 /-- Long-middle existence of a common viable-space enlargement for an actual
 nearest-neighbour Hamiltonian. One universal parameter precedes the local
@@ -579,7 +583,8 @@ theorem exists_long_middle_actual_dg_family :
   have hq1 : (1 : ℝ) ≤ (q : ℝ) := by exact_mod_cast (by decide : 1 ≤ 2).trans hq
   have herror : 1 / (200 * (q : ℝ)) ≤ 1 / 200 :=
     one_div_le_one_div_of_le (by norm_num) (by linarith only [hq1])
-  exact ⟨T, Delta, F, hTG.of_le herror, hGT.of_le herror, hDelta, hsmall, himprove⟩
+  refine ⟨T, Delta, F, hTG.of_le herror, hGT.of_le herror, hDelta, hsmall, ?_⟩
+  exact himprove
 
 end TNLean.MPS.AreaLaw
 end

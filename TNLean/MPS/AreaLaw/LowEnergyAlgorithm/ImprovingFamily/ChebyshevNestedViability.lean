@@ -490,9 +490,8 @@ open scoped Kronecker
 
 /-- Multi-round (`∀ pow : ℕ`) ordered-word viability improvement between nested spectral windows
 `Tlo ≤ Thi` from a common degree-`k` Kronecker polynomial decomposition of a Hermitian matrix `B`.
-Combines `Submodule.exists_isSpectralProjector_chebyshev`,
-`TensorProduct.pow_sum_mapL_eq_sum_words`, and
-`Submodule.IsViable.spectralProjector_between_cutoffs`. ALVV, arXiv:1602.08828v2, Theorems
+This is `exists_chebyshev_nested_word_viability_of_polynomial_family` for the coordinates given
+by `split`, with the decomposition read on matrices. ALVV, arXiv:1602.08828v2, Theorems
 `t:aisgapless` (lines 1037–1041) and `t:alg1` (lines 1777–1817). -/
 theorem soft_low_density_chebyshev_word_power_viability
     {σ e m : Type*} [Fintype σ] [DecidableEq σ] [Fintype e]
@@ -523,52 +522,14 @@ theorem soft_low_density_chebyshev_word_power_viability
         Submodule.IsViable (F := EuclideanSpace ℂ e)
           (Delta ^ pow / (1 - delta) ^ 2) grow lower := by
   classical
-  intro U Phi Tm A lower higher Delta
-  obtain ⟨hK, _, hupper, hmap⟩ :=
-    Matrix.exists_canonical_isometric_spectral_data B hB hB.eigenvectorBasis hB.eigenvalues
-      hB.toEuclideanCLM_eigenvectorBasis c0 c0 upper rfl hNorm Tm
-  let Hm : (EuclideanSpace ℂ m ⊗[ℂ] EuclideanSpace ℂ e) →L[ℂ]
-      (EuclideanSpace ℂ m ⊗[ℂ] EuclideanSpace ℂ e) :=
-    Tm.toContinuousLinearEquiv.toContinuousLinearMap ∘L
-      Matrix.toEuclideanCLM (𝕜 := ℂ) (n := σ) B ∘L
-      Tm.symm.toContinuousLinearEquiv.toContinuousLinearMap
-  have hHm : (Hm : (EuclideanSpace ℂ m ⊗[ℂ] EuclideanSpace ℂ e) →ₗ[ℂ]
-      (EuclideanSpace ℂ m ⊗[ℂ] EuclideanSpace ℂ e)).IsSymmetric := hK
-  obtain ⟨p, hdeg, _, hp⟩ :=
-    Submodule.exists_isSpectralProjector_chebyshev Hm hHm rfl k hsep hend hupper
-  obtain ⟨M, hMmat⟩ := hpoly (p.map (algebraMap ℝ ℂ)) (Polynomial.natDegree_map_le.trans hdeg.le)
-  have hM := Matrix.toEuclideanCLM_middleFirst_conjugation_of_kronecker_sum
-    split M W (Polynomial.aeval B (p.map (algebraMap ℝ ℂ))) hMmat
-  let Bops : Fin n → EuclideanSpace ℂ e →L[ℂ] EuclideanSpace ℂ e :=
-    fun r ↦ Matrix.toEuclideanCLM (𝕜 := ℂ) (n := e) (M r)
-  have hfilter : Polynomial.aeval Hm (p.map (algebraMap ℝ ℂ)) =
-      ∑ r, TensorProduct.mapL (A r) (Bops r) :=
-    (aeval_toEuclideanCLM_conj B Tm _).trans hM
-  have hHmK : (Tm.toLinearEquiv : _ →ₗ[ℂ] _) ∘ₗ B.toEuclideanLin ∘ₗ
-      (Tm.symm.toLinearEquiv : _ →ₗ[ℂ] _) =
-      (Hm : (EuclideanSpace ℂ m ⊗[ℂ] EuclideanSpace ℂ e) →ₗ[ℂ]
-        (EuclideanSpace ℂ m ⊗[ℂ] EuclideanSpace ℂ e)) :=
-    LinearMap.ext fun _ ↦ rfl
-  have hhigher : higher = Submodule.span ℂ
-      (hHm.eigenvectorBasis rfl '' {j | hHm.eigenvalues rfl j ≤ c1}) :=
-    (hmap c1).trans (spectralSpanLE_eigenvectorBasis_congr hK hHm hHmK rfl c1)
-  have hlower : lower = Submodule.span ℂ
-      (hHm.eigenvectorBasis rfl '' {j | hHm.eigenvalues rfl j ≤ c0}) :=
-    (hmap c0).trans (spectralSpanLE_eigenvectorBasis_congr hK hHm hHmK rfl c0)
-  intro pow S delta hS hdelta grow
-  with_reducible_and_instances
-    have hpower : (Polynomial.aeval Hm (p.map (algebraMap ℝ ℂ))) ^ pow =
-        ∑ w : Fin pow → Fin n, TensorProduct.mapL (List.ofFn (fun j ↦ A (w j))).prod
-          (List.ofFn (fun j ↦ Bops (w j))).prod :=
-      (congrArg (· ^ pow) hfilter).trans (TensorProduct.pow_sum_mapL_eq_sum_words A Bops pow)
-  with_reducible_and_instances
-    have hspec := Submodule.IsViable.spectralProjector_between_cutoffs
-      (𝕜 := ℂ) (M := EuclideanSpace ℂ m) (R := EuclideanSpace ℂ e) (hp.pow pow) hsep.le
-      (fun w : Fin pow → Fin n ↦ (List.ofFn (fun j ↦ A (w j))).prod)
-      (fun w : Fin pow → Fin n ↦ (List.ofFn (fun j ↦ Bops (w j))).prod)
-      hpower (hhigher ▸ hS) hdelta (pow_nonneg (sq_nonneg _) pow)
-  exact ⟨by simpa only [Fintype.card_fun, Fintype.card_fin] using hspec.1,
-    hlower.symm ▸ hspec.2⟩
+  intro U Phi Tm A lower higher Delta pow S delta hS hdelta
+  obtain ⟨_, _, _, _, _, hwords⟩ :=
+    exists_chebyshev_nested_word_viability_of_polynomial_family B hB hB.eigenvectorBasis
+      hB.eigenvalues hB.toEuclideanCLM_eigenvectorBasis W Tm
+      (fun Q hQ ↦ (hpoly Q hQ).imp fun M hM ↦
+        Matrix.toEuclideanCLM_middleFirst_conjugation_of_kronecker_sum split M W _ hM)
+      c0 c1 upper hsep hend hNorm
+  exact hwords pow S delta hS hdelta
 
 end WordPowerViability
 

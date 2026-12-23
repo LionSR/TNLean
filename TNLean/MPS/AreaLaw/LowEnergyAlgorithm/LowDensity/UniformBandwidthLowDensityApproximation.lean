@@ -205,14 +205,12 @@ lemma exists_uniform_bandwidth_low_density_fixed_cut_approximation :
       Submodule.spectralSpanLE_mono_cutoff hRaw.eigenvectorBasis hRaw.eigenvalues
         (by linarith only [hcd])
     have hψupper : ψ ∈ G (etaLD - b / 2) := hG (by linarith only [hbv, hb]) hψG
-    have htargetne : (G (etaLD - b / 2)).map Tm.toLinearEquiv.toLinearMap ≠ ⊥ := by
-      apply (Submodule.ne_bot_iff _).mpr
-      refine ⟨Tm ψ, ⟨ψ, hψupper, rfl⟩, ?_⟩
-      intro hz
-      have hn : ‖Tm ψ‖ = 1 := by simpa only [LinearIsometryEquiv.norm_map] using hψ
-      rw [hz, norm_zero] at hn; norm_num at hn
     have hWone : 1 ≤ Module.finrank ℂ W0 := Submodule.one_le_finrank_iff.mpr
-      (Submodule.isViable_ne_bot_of_target_ne_bot hW0 (by norm_num) htargetne)
+      (Submodule.isViable_ne_bot_of_target_ne_bot hW0 (by norm_num) fun hbot ↦ by
+        have hmem : ψ ∈ (⊥ : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q))) :=
+          ((Submodule.map_eq_bot_iff (e := LinearIsometryEquiv.toLinearEquiv _)).mp hbot).le hψupper
+        rw [(Submodule.mem_bot ℂ).mp hmem, norm_zero] at hψ
+        exact zero_ne_one hψ)
     let eps := delta / 2
     have heps : 0 < eps := by dsimp only [eps]; positivity
     have heps1 : eps ≤ 1 := by dsimp only [eps]; linarith only [hdelta1]
@@ -281,7 +279,7 @@ lemma exists_uniform_bandwidth_low_density_fixed_cut_approximation :
           Matrix.toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q) (W j)
         let V : Submodule ℂ EM := ⨆ j : Fin N, W0.map (Aops j).toLinearMap
         obtain ⟨hdim, hVinner⟩ := Submodule.viable_enlargement_of_close_nested_targets
-          Tm (G eta1) (G (etaLD - b)) (G (etaLD - v)) Tlo Thi W0 Aops eps _
+          _ (G eta1) (G (etaLD - b)) (G (etaLD - v)) Tlo Thi W0 Aops eps _
           heps heps1 (hG (by linarith only [hbv])) hW0 hupperRaw hlowerRaw hDelta himprove
         have hcomp : eCoord.trans (Submodule.euclideanTensorEquiv
             (J → Fin q) ({x // x ∉ J} → Fin q)) = Tm := by

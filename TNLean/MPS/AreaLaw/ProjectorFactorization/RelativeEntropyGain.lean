@@ -169,7 +169,7 @@ theorem le_of_lindbladUhlmann {Δ l ξ' C₁ : ℝ} (hξ' : 0 < ξ') (hl : 0 ≤
           Real.log (2 * (C₁ * Real.exp (-(l / ξ'))) / (1 - x)) ≤ Δ) :
     (1 - 2 * (C₁ * Real.exp (-(l / ξ')))) * (l / ξ') - Real.log C₁ - relentConst ≤ Δ := by
   set ε := C₁ * Real.exp (-(l / ξ')) with hεdef
-  have hC₀ : 0 < C₁ := by linarith
+  have hC₀ : 0 < C₁ := by linarith only [hC₁]
   have hε0 : 0 < ε := mul_pos hC₀ (Real.exp_pos _)
   have hlogε : Real.log ε = Real.log C₁ - l / ξ' := by
     rw [hεdef, Real.log_mul hC₀.ne' (Real.exp_pos _).ne', Real.log_exp]; ring
@@ -179,10 +179,11 @@ theorem le_of_lindbladUhlmann {Δ l ξ' C₁ : ℝ} (hξ' : 0 < ξ') (hl : 0 ≤
     have : Real.log (1 / 2) = -Real.log 2 := by rw [one_div, Real.log_inv]
     linarith only [Real.log_two_lt_d9, h2, this]
   have ht : 0 ≤ l / ξ' := div_nonneg hl hξ'.le
+  have hεlogC : 0 ≤ ε * (Real.log C₁ + 1) := mul_nonneg hε0.le (by linarith only [hlogC])
   unfold relentConst
   rcases le_or_gt ε (1 / 68) with hsmall | hbig
   · obtain ⟨x, hx0, hx, hΔx⟩ := hLU hsmall
-    set c := 1 - 2 * ε
+    set c := 1 - 2 * ε with hc
     have hc1 : c ≤ 1 := by linarith only [hε0]
     have hc0 : 1 / 2 ≤ c := by linarith only [hε0, hsmall]
     have hx1 : x < 1 := by linarith only [hε0, hsmall, hx]
@@ -196,22 +197,25 @@ theorem le_of_lindbladUhlmann {Δ l ξ' C₁ : ℝ} (hξ' : 0 < ξ') (hl : 0 ≤
         rw [show c / (36 * ε) = (1 / ε) / (36 / c) by field_simp,
           Real.log_div (by positivity) (by positivity)]
       have h72 : Real.log (36 / c) ≤ 5 :=
-        log_le_five_of_le (by positivity) (by rw [div_le_iff₀ (by linarith)]; nlinarith)
+        log_le_five_of_le (by positivity)
+          (by rw [div_le_iff₀ (by linarith only [hc0])]; linarith only [hc0])
       have hl0 : 0 ≤ Real.log (36 / c) :=
-        Real.log_nonneg (by rw [le_div_iff₀ (by linarith)]; nlinarith)
-      nlinarith
+        Real.log_nonneg (by rw [le_div_iff₀ (by linarith only [hc0])]; linarith only [hc1])
+      rw [hsplit] at hl1
+      linarith only [mul_le_mul_of_nonneg_left hl1 (by linarith only [hc0] : 0 ≤ c),
+        mul_le_mul_of_nonneg_right hc1 hl0, h72]
     -- second term: `2ε log (2ε/(1-x)) ≥ -1`
     have h2 : -1 ≤ 2 * ε * Real.log (2 * ε / (1 - x)) := by
       have hpos : 0 < 2 * ε / (1 - x) := by positivity
-      have := Real.one_sub_inv_le_log_of_pos hpos
-      have hinv : (2 * ε / (1 - x))⁻¹ = (1 - x) / (2 * ε) := by rw [inv_div]
-      rw [hinv] at this
-      have : 2 * ε * (1 - (1 - x) / (2 * ε)) = 2 * ε - (1 - x) := by field_simp
-      nlinarith
+      have hlog := Real.one_sub_inv_le_log_of_pos hpos
+      rw [inv_div] at hlog
+      have hcancel : 2 * ε * (1 - (1 - x) / (2 * ε)) = 2 * ε - (1 - x) := by field_simp
+      linarith only [mul_le_mul_of_nonneg_left hlog (by positivity : 0 ≤ 2 * ε), hcancel, hε0, hx0]
     have hlog1 : Real.log (1 / ε) = l / ξ' - Real.log C₁ := by
       rw [one_div, Real.log_inv, hlogε]; ring
     rw [hlog1] at h1
-    nlinarith
+    have hcC : c * Real.log C₁ = Real.log C₁ - 2 * (ε * Real.log C₁) := by rw [hc]; ring
+    linarith only [h1, h2, hΔx, hcC, hεlogC, hsmall]
   · rcases lt_or_ge ε (1 / 2) with hmid | hlarge
     · -- `c (l/ξ') = c log (1/ε) + c log C₁`, with `log (1/ε) < log 68 ≤ 5`
       have hl68 : Real.log (1 / ε) ≤ 5 := by
@@ -222,9 +226,10 @@ theorem le_of_lindbladUhlmann {Δ l ξ' C₁ : ℝ} (hξ' : 0 < ξ') (hl : 0 ≤
       have hlog1 : l / ξ' = Real.log (1 / ε) + Real.log C₁ := by
         rw [one_div, Real.log_inv, hlogε]; ring
       have hle0 : 0 ≤ Real.log (1 / ε) := by
-        rw [one_div, Real.log_inv]; linarith [Real.log_neg hε0 (by linarith)]
+        rw [one_div, Real.log_inv]
+        exact neg_nonneg.mpr (Real.log_nonpos hε0.le (by linarith only [hmid]))
       rw [hlog1]
-      nlinarith
+      linarith only [mul_nonneg hε0.le hle0, hεlogC, hl68, hmid, hΔ]
     · nlinarith only [hΔ, hlogC, ht, hlarge]
 
 end TNLean.MPS.AreaLaw.Hastings
@@ -369,7 +374,8 @@ theorem relent_of_projectorFactorization
   -- eq. `LU` on the chain, and monotonicity of the binary relative entropy
   have hLU := binaryRelativeEntropy_le_intervalMutualInformation c l hΩ hE hE1 hEsupp
   have hmono := binaryRelativeEntropy_le_of_le_of_le (a' := 1 - 2 * (2 * ε))
-    (b := 36 * (2 * ε)) hx0 hxbd (by linarith) (by linarith) (by nlinarith) ha1
+    (b := 36 * (2 * ε)) hx0 hxbd (by linarith only [hsmall]) (by linarith only [hsmall])
+    (by linarith only [ha, sq_nonneg ε]) ha1
   rw [binaryRelativeEntropy, show 1 - (1 - 2 * (2 * ε)) = 2 * (2 * ε) by ring] at hmono
   exact ⟨36 * (2 * ε), by positivity, le_rfl, hmono.trans hLU⟩
 

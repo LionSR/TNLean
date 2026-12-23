@@ -206,7 +206,8 @@ theorem exists_physical_dg_viable_family :
   have hq1 : (1 : ℝ) ≤ (q : ℝ) := by exact_mod_cast (by decide : 1 ≤ 2).trans hq
   have herror : 1 / (200 * (q : ℝ)) ≤ 1 / 200 :=
     one_div_le_one_div_of_le (by norm_num) (by linarith only [hq1])
-  exact ⟨hlogD, W, T, Delta, hTG.of_le herror, hGT.of_le herror, hDelta, hbudget, himprove⟩
+  refine ⟨hlogD, W, T, Delta, hTG.of_le herror, hGT.of_le herror, hDelta, hbudget, ?_⟩
+  exact himprove
 
 /-- The accuracy-dependent physical families and a bootstrap subspace share
 one universal scale. The bootstrap family is obtained by setting the numerical
@@ -290,30 +291,19 @@ theorem exists_accuracy_physical_interval_family_and_bootstrap :
   have hTGsmall : Submodule.IsCloseTo (1 / 200 : ℝ) T G := hTG.of_le herror
   have hGne : G ≠ ⊥ := hH.spectralSpanLE_ne_bot_of_mem_spectrum hmu le_rfl
   have hrG : 1 ≤ Module.finrank ℂ G := Submodule.one_le_finrank_iff.mpr hGne
-  have hdimMap : Module.finrank ℂ
-      (T.map (Tm.toLinearEquiv : EuclideanSpace ℂ (Fin L → Fin q) →ₗ[ℂ]
-        (EM ⊗[ℂ] EE))) = Module.finrank ℂ G :=
-    (LinearEquiv.finrank_map_eq Tm.toLinearEquiv T).trans (by convert hdimT using 0)
-  have hrMap : 1 ≤ Module.finrank ℂ
-      (T.map (Tm.toLinearEquiv : EuclideanSpace ℂ (Fin L → Fin q) →ₗ[ℂ]
-        (EM ⊗[ℂ] EE))) := by
-    rw [hdimMap]
-    exact hrG
-  have hGTmap : Submodule.IsCloseTo 0.005
-      (G.map Tm.toLinearEquiv.toLinearMap) (T.map Tm.toLinearEquiv.toLinearMap) := by
-    rw [show (0.005 : ℝ) = 1 / 200 by norm_num]
-    exact (Submodule.isCloseTo_map_iff Tm).mpr hGTsmall
-  have hTGmap : Submodule.IsCloseTo 0.005
-      (T.map Tm.toLinearEquiv.toLinearMap) (G.map Tm.toLinearEquiv.toLinearMap) := by
-    rw [show (0.005 : ℝ) = 1 / 200 by norm_num]
-    exact (Submodule.isCloseTo_map_iff Tm).mpr hTGsmall
   have hbudget' : (D : ℝ) ^ 12 * Delta ≤ 0.00001 := by
     simpa only [show (0.00001 : ℝ) = 1 / 100000 by norm_num] using hbudget
-  obtain ⟨W0, hWdim, hWviable⟩ :=
-    Submodule.exists_isViable_finrank_lt_rank_mul_pow hGTmap hTGmap Fops
-      (fun delta hdelta S hS ↦ himprove S delta hS hdelta) hD hbudget' hrMap
+  have hsmall : (1 / 200 : ℝ) = 0.005 := by norm_num
+  have hbootstrap := Submodule.exists_isViable_finrank_lt_rank_mul_pow (Delta := Delta)
+    (hA := fun delta hdelta S hS ↦ himprove S delta hS hdelta)
+    (hTT' := (Submodule.isCloseTo_map_iff _).mpr (hsmall ▸ hGTsmall))
+    (hT'T := (Submodule.isCloseTo_map_iff _).mpr (hsmall ▸ hTGsmall)) (hD := hD)
+    (hDelta := hbudget')
+    (hr := by rw [LinearEquiv.finrank_map_eq]; exact hrG.trans_eq hdimT.symm)
+  rw [LinearEquiv.finrank_map_eq, hdimT] at hbootstrap
+  obtain ⟨W0, hWdim, hWviable⟩ := hbootstrap
   refine ⟨hD, hlogD, W0, ?_, hWviable, ?_⟩
-  · simpa only [hdimMap] using hWdim
+  · exact hWdim
   · intro m hqm um ellm Dm
     convert hfamily L q m p r hqm hpr hrL Φ h0 h1 mu nu gamma
       hgamma hmu hnu hmunu hgap using 0
@@ -373,7 +363,8 @@ theorem exists_physical_interval_viable_subspace :
     hmu hnu hmunu hgap G g u ell D cA J beta tau U Phi Tm EM EE
   obtain ⟨_hD, hlogD, W, hdim, hviable, _⟩ :=
     hall L q p r hpr hrL Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
-  exact ⟨hlogD, W, hdim, hviable⟩
+  refine ⟨hlogD, W, hdim, ?_⟩
+  exact hviable
 
 /-- Absorb the finite dyadic entropy remainder into a uniform gap-dependent
 coefficient. Auxiliary to ALVV, arXiv:1602.08828v2, entropy conclusion of
@@ -515,7 +506,7 @@ theorem exists_physical_dg_interval_probability_entropy_bound :
     have hbudget' : (D i : ℝ) ^ 12 * Delta ≤ 0.00001 := by
       simpa only [show (0.00001 : ℝ) = 1 / 100000 by norm_num] using hbudget
     have hspan := Submodule.viable_enlargement_of_close_improving_target
-      Tm G T W0 (Module.finrank ℂ G * D 0 ^ 24) m (D i) Delta
+      _ G T W0 (Module.finrank ℂ G * D 0 ^ 24) m (D i) Delta
       (hq1.trans (hqm i)) hmD hW0 hbase hGT hTG Fops hbudget'
       (fun delta hdelta S hS ↦ himprove S delta hS hdelta)
     obtain ⟨hspanDim, hspanViable⟩ := hspan
