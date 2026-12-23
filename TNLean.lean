@@ -2502,7 +2502,6 @@ import TNLean.PEPS.Approximation.EncodedFrame
 import TNLean.PEPS.Approximation.Exact.ExactFiniteException
 import TNLean.PEPS.Approximation.Exact.ExactSquareRepresentation
 import TNLean.PEPS.Approximation.Exact.ExactTreeRepresentation
-import TNLean.PEPS.Approximation.FrameChanges.DyadicBulkStepFloors
 import TNLean.PEPS.Approximation.FrameChanges.DyadicBulkSteps
 import TNLean.PEPS.Approximation.FrameChanges.DyadicDirectRepaintingRewrite
 import TNLean.PEPS.Approximation.FrameChanges.DyadicDirectRepaintingStep

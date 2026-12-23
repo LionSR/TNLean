@@ -310,9 +310,9 @@ theorem directRepainting_isBoundedChange {K₀ ε₀ ν a D B₀ : ℝ}
     by exact_mod_cast h₃, h₄, h₅⟩, h₆⟩
 
 /-- **A birth as a bounded change.** The conclusion of the step theorems of the bulk births
-(`bandBirth_step`, `centralBirth_step`): an allowed word using only the old and the new owner
-`P∘`, `Q∘`, with at most one pair source and error `ε`, is a bounded change from `Ω_F` to
-`Ω_{F'}`, for every `r` and every `K ≥ 1`, with participants in any set containing `P∘` and
+(`bandBirth_step_guideFrame`, `centralBirth_step_guideFrame`): an allowed word using only the old
+and the new owner `P∘`, `Q∘`, with at most one pair source and error `ε`, is a bounded change from
+`Ω_F` to `Ω_{F'}`, for every `r` and every `K ≥ 1`, with participants in any set containing `P∘` and
 `Q∘`.
 
 Polynomial-PEPS manuscript, `06-geometry.tex`, lines 155–221, 357–387 and 440–445; Lemma 6.5
@@ -330,9 +330,9 @@ theorem isBoundedChange_of_birth {F F' : Frame pos q Party} {P Q : Party} (hP : 
   exacts [hP, hQ]
 
 /-- **A death as a bounded change.** The conclusion of the step theorem of the bulk deaths
-(`bandDeath_step`): an allowed chain using only `P∘` and `Q∘`, whose gates are pair effects, at
-most one of them, with error `ε`, is a bounded change from `Ω_F` to `Ω_{F'}`, for every `r ≥ 1`
-and every `K ≥ 1`, with participants in any set containing `P∘` and `Q∘`.
+(`bandDeath_step_guideFrame`): an allowed chain using only `P∘` and `Q∘`, whose gates are pair
+effects, at most one of them, with error `ε`, is a bounded change from `Ω_F` to `Ω_{F'}`, for every
+`r ≥ 1` and every `K ≥ 1`, with participants in any set containing `P∘` and `Q∘`.
 
 Polynomial-PEPS manuscript, `06-geometry.tex`, lines 183–221, 357–387 and 440–445; Lemma 6.5
 `lem:birth`, `05-frames.tex`. -/
@@ -351,8 +351,8 @@ theorem isBoundedChange_of_death {F F' : Frame pos q Party} {P Q : Party} (hP : 
   exacts [hP, hQ]
 
 /-- **The lens exchange as a bounded change.** The conclusion of the step theorem of the lens
-exchange (`edgeExchange_step`): an allowed relabelling `g` of the bases of the parties without
-pair sources, followed by an allowed word `R` without pair sources (the renaming of the two
+exchange (`edgeExchange_step_guideFrame`): an allowed relabelling `g` of the bases of the parties
+without pair sources, followed by an allowed word `R` without pair sources (the renaming of the two
 sheets), followed by an allowed word using only the neighbouring owner `C` without pair sources,
 with error `ε` on the product of the reference vectors, is a bounded change of the two sheets
 without nonprivate gate, for every set of participants and all bounds.
