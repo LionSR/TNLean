@@ -7,28 +7,6 @@ into blockwise matrix identities $A^j_bC^j_a=D^j_bA^j_a$. In the trace-preservin
 normalization these identities place left-boundary trace decompositions in the block
 sum $\bigvee_jG_{n+2}(A^j)$ and yield the one-step block-intersection identity.
 
-\begin{lemma}[Arbitrary interpolation on one block of a pair]
-    \label{lem:pair_product_span_arbitrary_first_value}
-    \lean{MPSTensor.exists_mem_span_wordTuple_eq_and_eq_zero_of_pairWordTupleSpanTop}
-    \leanok
-    \uses{def:pair_trace_separation_words}
-    Let $(A^\ell)_{\ell=1}^r$ be a finite family of tensors. Suppose that the
-    length-$S$ pair evaluations of blocks $k$ and $j$ span their product
-    matrix algebra. For every $X\in\MN{D_k}$, there is a tuple
-    $M=(M_\ell)_\ell$ in the span of the simultaneous length-$S$ word
-    evaluations such that $M_k=X$ and $M_j=0$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{def:pair_trace_separation_words}
-    Full pair span gives coefficients satisfying
-    $(X,0) = \sum_{|w|=S}c_w(A^k_w,A^j_w)$.
-    Setting $M_\ell=\sum_{|w|=S}c_wA^\ell_w$ for every block $\ell$ places $M$
-    in the simultaneous word-tuple span with $k$- and $j$-components
-    $X$ and $0$.
-\end{proof}
-
 \begin{lemma}[Blockwise matrix equality from trace pairings]
     \label{lem:block_matrices_equal_from_trace_pairings}
     \lean{MPSTensor.block_matrices_eq_of_wordTupleSpanTop_trace}
@@ -250,30 +228,6 @@ every larger length, and the direct-sum lemma of
 A full product span at length $n$ also makes the sum of the local spaces $G_n(A^j)$
 direct.
 
-\begin{lemma}[Unitality propagates simultaneous product spans]
-    \label{lem:unital_simultaneous_product_span_propagation}
-    \lean{MPSTensor.wordTupleSpanTop_succ_of_unital}
-    \lean{MPSTensor.wordTupleSpanTop_of_ge_of_unital}
-    \leanok
-    Suppose that the length-$q$ simultaneous products span the product algebra,
-    $\spn\{(A^1_w,\ldots,A^r_w):|w|=q\} = \prod_j\MN{D_j}$,
-    and that every block satisfies
-    $\sum_a A^j_aA^{j\,\dagger}_a=\Id$. As the
-    simultaneous-tuple form of the unital propagation in
-    \cite[lines~893--898]{PerezGarcia2007Matrix}, the simultaneous products
-    then span the product algebra at every length $n\ge q$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{lem:block_separating_equations_from_pairwise_separation}
-    For given matrices $M_j$, representing the tuple
-    $((A^j_a)^\dagger M_j)_j$ by words of length $q$, prefixing the letter $a$,
-    and summing over $a$ gives
-    $\left(\sum_aA^j_aA^{j\,\dagger}_aM_j\right)_j =(M_j)_j$.
-    This proves the step from $q$ to $q+1$, and induction gives every $n\ge q$.
-\end{proof}
-
 \begin{lemma}[Tensor irreducibility implies transfer-map irreducibility]
     \label{thm:irreducible_tensor_to_transfer_map}
     \leanok
@@ -305,87 +259,6 @@ direct.
     The square-root gauge conjugates the transfer map by an invertible
     similarity. Invariant faces therefore correspond bijectively before and
     after gauging.
-\end{proof}
-
-\begin{lemma}[Gauge-phase equivalence is invariant under gauge replacement]
-    \label{lem:gauge_phase_equiv_transport_same_dimension}
-    \lean{MPTensor.gaugePhaseEquiv_of_gaugeEquiv_left_right}
-    \leanok
-    \uses{def:gauge_equiv,def:gauge_phase_equiv}
-    Let $A,A',B,B'$ have the same bond dimension. If $A$ is gauge equivalent
-    to $A'$, $A'$ is gauge-phase equivalent to $B'$, and $B$ is gauge
-    equivalent to $B'$, then $A$ is gauge-phase equivalent to $B$.
-\end{lemma}
-
-\begin{proof}\leanok
-    If $X,Y,Z$ are the left gauge, gauge-phase intertwiner, and right gauge,
-    respectively, then $Z^{-1}YX$ is the required intertwiner from $A$ to $B$;
-    it carries the same unit-modulus phase as $Y$.
-\end{proof}
-
-\begin{lemma}[Gauge-phase equivalence carries across two gauges]
-    \label{lem:gauge_phase_equiv_transport_left_right}
-    \lean{MPSTensor.gaugePhaseEquiv_of_gaugeEquiv_left_right_cast}
-    \leanok
-    \uses{lem:gauge_phase_equiv_transport_same_dimension,def:gauge_equiv,def:gauge_phase_equiv}
-    Gauge equivalent replacements on both sides preserve gauge-phase
-    equivalence, including after identifying equal bond dimensions.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    Composing the left gauge, the gauge-phase intertwiner, and the inverse right
-    gauge produces, after carrying across the bond-dimension identification, the
-    required gauge-phase intertwiner.
-\end{proof}
-
-\begin{lemma}[Prepared-gauge simultaneous product span]
-    \label{thm:pgvwc_prepared_gauge_product_span}
-    \lean{MPSTensor.wordTupleSpanTop_threeBlock_mul_pred_of_blocksNotGaugePhaseEquiv_c1_of_dualFixedPoint}
-    \leanok
-    \uses{def:blockwise_product_word_span,def:blocks_not_gauge_phase_equiv}
-    Let $r\ge2$, and let the bond dimensions $D_1,\ldots,D_r$ be positive.
-    Suppose that every block $A^j$ is irreducible and that no two distinct
-    blocks of the same bond dimension are gauge-phase equivalent. Let $L_0>0$,
-    and suppose that $\spn\{A^j_w:|w|=L_0\}=\MN{D_j}$ for every $j$.
-    For every $j$, let $\Lambda^j$ be positive definite and satisfy
-    \begin{align}
-        \sum_a(A^j_a)^\dagger\Lambda^jA^j_a & =\Lambda^j. \notag
-    \end{align}
-    Then
-    \begin{align}
-        \spn\{(A^1_w,\ldots,A^r_w):|w|=3(r-1)(L_0+1)\}
-         & =\prod_j\MN{D_j}. \notag
-    \end{align}
-    Diagonality of $\Lambda^j$ is not needed.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{lem:tp_gauge_equiv,thm:tp_gauge_from_adjoint_fixed,thm:irreducible_tensor_to_transfer_map,lem:tp_gauge_preserves_irreducibility,lem:gauge_phase_equiv_transport_left_right,lem:gauge_invariance_block_injective,thm:is_normal_tensor_of_is_normal_left_canonical,thm:cpsv_normal_mpv_phase_gauge,lem:bnt_direct_sum_block_separation_word_span,thm:word_tuple_span_gauge_invariance}
-    For the prepared blocks
-    \begin{align}
-        B^j_a & =(\Lambda^j)^{1/2}A^j_a(\Lambda^j)^{-1/2}, \notag
-    \end{align}
-    positive definiteness makes the transformation an invertible gauge, while
-    the dual fixed-point equation gives
-    \begin{align}
-        \sum_a(B^j_a)^\dagger B^j_a & =\Id. \notag
-    \end{align}
-    Gauge conjugation preserves irreducibility, injectivity at length $L_0$ and
-    hence at every larger length, and pairwise inequivalence up to gauge and
-    phase.
-    Thus every $B^j$ is algebraically normal and left-canonical, so
-    \begin{align}
-        O_{B^jB^j}(N) & \longrightarrow1. \notag
-    \end{align}
-    The sharp separation theorem now gives
-    \begin{align}
-        \spn\{(B^1_w,\ldots,B^r_w):|w|=3(r-1)(L_0+1)\}
-         & =\prod_j\MN{D_j}. \notag
-    \end{align}
-    Lemma~\ref{thm:word_tuple_span_gauge_invariance} carries this equality
-    back to the source representatives.
 \end{proof}
 
 \begin{lemma}[Product span makes the sum of local spaces direct]

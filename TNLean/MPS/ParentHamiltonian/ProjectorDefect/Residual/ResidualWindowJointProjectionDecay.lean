@@ -70,7 +70,7 @@ theorem tendsto_norm_residualWindow_joint_projection_comp_sub_zero
     (V : ∀ j, Matrix (Fin D) (Fin (dim j)) ℂ)
     (ρ : ∀ j, Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
     (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (B j) (ρ j)) (hρ : ∀ j, (ρ j).PosDef)
-    (hDistinct : ∀ i j, i ≠ j → ∀ e : dim j = dim i, ¬ GaugePhaseEquiv (e ▸ B j) (B i))
+    (hDistinct : BlocksNotGaugePhaseEquiv B)
     (Q : ι → ℕ → Matrix (Fin D) (Fin D) ℂ)
     (hQ : ∀ j r, IsOrthogonalProjection (Q j r))
     (hGram : ∀ j r, (∑ τ : (Fin r → α), (Kraus.evalWord A (List.ofFn τ))ᴴ *
@@ -101,7 +101,7 @@ theorem tendsto_norm_residualWindow_joint_projection_comp_sub_zero
   · exact fun j => (hP j).residualWindow_projection_comp_sub_tendsto_zero
       (hρ j) A (V j) (Q j) (hQ j) (hGram j) hM
   · exact fun i j hij => (hP i).residualWindow_cross_projection_tendsto_zero_of_inequivalent
-      A (V i) (hP j) (hρ i) (hρ j) (hDistinct i j hij) hM
+      A (V i) (hP j) (hρ i) (hρ j) (hDistinct.forall_ne_transport i j hij) hM
 omit [DecidableEq α] in
 /-- A periodic tensor supplies a cyclic isometric resolution whose joint
 right-left window projection defect vanishes along every diverging common
@@ -138,13 +138,11 @@ theorem IsPeriodic.exists_residualWindow_joint_projection_comp_sub_tendsto_zero
         Kraus.evalWord A (List.ofFn τ) : Matrix (Fin D) (Fin D) ℂ) = Q j r := by
     simpa only [Q, hV] using
       sum_word_conjTranspose_inverseCyclic_projection_mul_word A P hA.leftCanonical hShift j r
-  have hSep : ∀ i j, i ≠ j → ∀ e : dim j = dim i,
-      ¬ GaugePhaseEquiv (e ▸ B j) (B i) := hDistinct.forall_ne_transport
   have hResolution : (∑ j, V j * (V j)ᴴ) = 1 := by simpa only [hV] using hSum
   refine ⟨dim, hdim, B, V, hIso, hResolution, hInt, hCoInt, ?_⟩
   intro K r
   exact tendsto_norm_residualWindow_joint_projection_comp_sub_zero
-    A B V ρ hP hρ hSep Q hQ hGram Filter.tendsto_id
+    A B V ρ hP hρ hDistinct Q hQ hGram Filter.tendsto_id
 
 end MPSTensor
 

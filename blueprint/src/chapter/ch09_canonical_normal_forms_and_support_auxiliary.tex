@@ -51,7 +51,6 @@
     of all MPV coefficients.
 \end{proof}
 
-
 \begin{definition}[CPSV canonical form II]\label{def:cpsv_cfii}
     \lean{MPSTensor.CanonicalFormIIData}
     \lean{MPSTensor.CanonicalFormIIData.ofNormalLeftCanonical}
@@ -242,7 +241,6 @@
     which preserves the TP normalization.
 \end{proof}
 
-
 \section{Normal canonical form}\label{sec:normal_canonical_form}
 
 The spectral normal canonical form equips each irreducible block with
@@ -261,7 +259,6 @@ Lemma~\ref{thm:overlap_trace}, the bilinear overlap is
 \end{align}
 This notation enters the overlap-decay and basis-of-normal-tensors criteria
 below.
-
 
 \begin{remark}[Normalization convention]\label{rem:tp_vs_unital}
     \cite[Theorem~4]{PerezGarcia2007Matrix} uses the unital gauge
@@ -306,23 +303,21 @@ records repeated representatives and their power-sum coefficients.
     equivalent by Lemma~\ref{thm:cpsv_bnt_blocks_not_gaugePhaseEquiv}.
     Conversely, the block-diagonal decomposition theorem gives
     $\ket{V^{(N)}(\bigoplus_k\mu_kA_k)}=\sum_k\mu_k^N\ket{V^{(N)}(A_k)}$ at every
-    length, and Lemma~\ref{thm:cpsv_normal_separated_eventually_li} gives the
+    length, and Theorem~\ref{thm:cpsv_normal_separated_eventually_li} gives the
     eventual linear independence of the block MPVs of a separated family of
     normal tensors.
 \end{proof}
 
 % The weight moduli are non-increasing, not strictly decreasing; equal-modulus
 % and repeated-copy sectors are compared by the sector-coefficient construction
-% of Chapter~\ref{ch:bnt} (Definition~\ref{def:mpv_phase_class_data}, supplier
-% Lemma~\ref{thm:paperbnt_supplier_prepared}), where a repeated sector
+% of Chapter~\ref{ch:bnt} (Definition~\ref{def:mpv_phase_class_data},
+% Lemma~\ref{thm:paperbnt_collapsed_prepared}), where a repeated sector
 % contributes the power sum $c_N^{(j)} = \sum_q \mu_{j,q}^N$.
-
 
 \begin{remark}
     See Lemma~\ref{thm:modulus_one_gauge_irr_tp} for the modulus-one
     eigenvalue rigidity statement for irreducible trace-preserving blocks.
 \end{remark}
-
 
 \subsection{Canonical form from primitivity}\label{sec:canonical_from_primitivity}
 
@@ -435,9 +430,7 @@ canonical form.
     (\ref{eq:canon_dual_diag_unital_pair}).
 \end{proof}
 
-
 \section{Cyclic-sector isometries and primitive reduction}
-
 
 \begin{lemma}[Spectral cyclic sectors with support isometries]%
     \label{thm:cyclic_sector_decomp_after_blocking_isometry}

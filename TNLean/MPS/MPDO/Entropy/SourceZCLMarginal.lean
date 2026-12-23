@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.Operator.DensityOperator.AreaLaw
 import TNLean.MPS.Operator.DensityOperator.MutualInfoMonotone
-import TNLean.MPS.CanonicalForm.VerticalForm.SectorTrace
+import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
+import TNLean.MPS.Operator.DensityOperator.ZCL
 
 /-!
 # Marginal stability from source zero correlation length

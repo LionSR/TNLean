@@ -8,7 +8,7 @@ import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceMapContinuity
 import TNLean.MPS.ParentHamiltonian.Gap.Comparison.FiniteRangeKnabeGap
 import TNLean.MPS.Tensor.Words.WordSpan
 import QICLean.Spectral.Gap.EigenvalueGap
-import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenRangeComparison
+import TNLean.MPS.ParentHamiltonian.Gap.BlockParentGap
 import TNLean.MPS.ParentHamiltonian.Continuity.PeriodicShortGapContinuity
 
 /-!
@@ -198,8 +198,7 @@ theorem exists_uniform_hamiltonian_parentRingInteraction_gap_of_compact_isInject
         (Matrix.toEuclideanLin (parentRingInteraction (A x) 2 N).hamiltonian) μ →
           μ = 0 ∨ (δ : ℂ) ≤ μ :=
   exists_uniform_hamiltonian_parentRingInteraction_gap_of_strict_openWindows A hA hInj hS
-    (fun x _ => exists_strict_hamiltonian_parentChainInteraction_two_window_of_isInjective (A x)
-        (hInj x))
+    fun x _ => exists_strict_window_of_isInjective (hInj x)
 
 /-- A continuous compact family of one-site injective tensors has one positive
 gap valid on every ring of at least two sites: the Hamiltonian of the two-site parent

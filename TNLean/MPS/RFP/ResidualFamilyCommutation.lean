@@ -7,6 +7,7 @@ import TNLean.MPS.ParentHamiltonian.Commuting.LocalSupportTransport
 import TNLean.MPS.ParentHamiltonian.Commuting.OverlapReduction
 import TNLean.MPS.RFP.AppendixBSupportProjectionCommutation
 import TNLean.MPS.RFP.ResidualFamilySupport
+import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
 
 /-!
 # Commutation for a residual-isometry family

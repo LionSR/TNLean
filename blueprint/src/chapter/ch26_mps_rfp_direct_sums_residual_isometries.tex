@@ -345,23 +345,6 @@
     distinct blocks vanish ($j\ne j'$).
 \end{definition}
 
-\begin{lemma}[One-letter Gram matrix under the joint isometry condition]%
-    \label{thm:residual_isometry_family_one_gram}
-    \lean{MPSTensor.IsResidualIsometryFamily.wordEntryFamily_one_gram}
-    \leanok
-    \uses{def:is_residual_isometry_family}
-    Let $\mathcal V=\bigsqcup_j\{j\}\times[D_j]\times[D_j]$ be the disjoint
-    union of the within-sector virtual pairs. For $x=(j,\alpha,\beta)$ in
-    $\mathcal V$, set $u_x(i)=(U_j^i)_{\alpha,\beta}$. Then
-    $\sum_i u_x(i)\overline{u_y(i)}=\delta_{x,y}$.
-\end{lemma}
-
-\begin{proof}\leanok
-    If $x$ and $y$ belong to the same sector, the assertion is the
-    within-sector part of the joint isometry condition; if they belong to
-    distinct sectors, it is the cross-sector vanishing condition.
-\end{proof}
-
 \begin{lemma}[Covariance of the mixed transfer operator]%
     \label{lem:mixed_transfer_conj_apply}
     \lean{MPSTensor.mixedMapLM_conj_apply}
@@ -575,8 +558,7 @@
     \lean{MPSTensor.IsLeftCanonicalBNTPresentation.exists_residualIsometryFamily_of_isTransferIdempotent_basisDirectSum}
     \leanok
     \uses{def:sector_bnt_cf,def:mps_transfer_idempotence,def:is_isometry_canonical_form,def:mixed_transfer_rect,def:is_residual_isometry_family}
-    Let $P$ satisfy the auxiliary BNT sector hypotheses, with distinct basis tensors $(B_j)_j$.
-    Then the multiplicity-one direct sum $\bigoplus_j B_j$ is a
+    Let $P$ be a BNT canonical form with distinct basis tensors $(B_j)_j$. Then the multiplicity-one direct sum $\bigoplus_j B_j$ is a
     renormalization fixed point if and only if every $B_j$ has the square-root
     fixed-point form and $\E_{j,j'}=0$ for all $j\ne j'$.
 
@@ -589,31 +571,12 @@
     % docs/paper-gaps/cpsv16_rfp_isometry_scope.tex.
 \end{corollary}
 \begin{proof}\leanok
-    \uses{thm:rfp_directSumTensor_iff,thm:postblocked_representative_grouped_insert_eq,thm:normal_tp_primitive_irred}
-    Since each basis tensor has positive bond dimension, every bond space is
-    nonzero. For each basis
-    tensor, irreducibility and left-canonical normalization are part of the
-    auxiliary BNT sector hypotheses. If $m_j>0$ is the peripheral period of
-    $B_j$, the
-    normalized self-overlap hypothesis and the periodic self-overlap formula
-    used in Lemma~\ref{thm:postblocked_representative_grouped_insert_eq} give,
-    along the same subsequence,
-    \begin{align}
-        \lim_{k\to\infty}O_{B_jB_j}(m_jk) & =1,
-        \notag                                    \\
-        \lim_{k\to\infty}O_{B_jB_j}(m_jk) & =m_j.
-        \notag
-    \end{align}
-    Hence $m_j=1$. The transfer map is primitive by
-    the corresponding theorem in the companion quantum-channel volume~\cite[``Primitivity equals period one'']{QICLean2026Blueprint}, and normality follows from
-    Lemma~\ref{thm:normal_tp_primitive_irred}. Gauge-phase distinctness is
-    also part of the auxiliary BNT sector hypotheses. The equivalence now
-    follows from
-    Lemma~\ref{thm:rfp_directSumTensor_iff}; the same derived hypotheses in
-    Lemma~\ref{thm:residual_isometry_of_rfp_direct_sum} gives the joint
-    isometry condition.
+    \uses{thm:rfp_directSumTensor_iff,thm:residual_isometry_of_rfp_direct_sum,cor:sector_bnt_cf_basis_normal}
+    By Lemma~\ref{cor:sector_bnt_cf_basis_normal} the basis tensors are normal
+    and left-canonical, and no two of them are related by a gauge and a scalar.
+    Lemmas~\ref{thm:rfp_directSumTensor_iff}
+    and~\ref{thm:residual_isometry_of_rfp_direct_sum} give the two assertions.
 \end{proof}
-
 
 \begin{lemma}[Transfer idempotence under coisometric reconstruction]%
     \label{thm:rfp_coisometry_reconstruction_iff}

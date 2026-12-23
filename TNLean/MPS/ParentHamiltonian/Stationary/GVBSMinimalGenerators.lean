@@ -168,8 +168,7 @@ private theorem card_eq_one_of_pure_blocked_primitive_family
     (ρflat : ∀ i : Fin sCard, Matrix (Fin (sdim i)) (Fin (sdim i)) ℂ)
     (hPflat : ∀ i, Kraus.HasComplementaryFixedPointGap (Bflat i) (ρflat i))
     (hρflat : ∀ i, (ρflat i).PosDef)
-    (hBsep : ∀ i₁ i₂ : Fin sCard, i₁ ≠ i₂ → ∀ e : sdim i₂ = sdim i₁,
-      ¬ GaugePhaseEquiv (e ▸ Bflat i₂) (Bflat i₁))
+    (hBsep : BlocksNotGaugePhaseEquiv Bflat)
     (hJointA : ∀ N : ℕ,
       ((groundSpace (Kraus.block A L) N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
         ((groundSpace (toTensorFromBlocks (μ := fun _ => 1) Bflat) N).map
@@ -241,7 +240,8 @@ private theorem card_eq_one_of_pure_blocked_primitive_family
       exact Submodule.starProjection_eq_self_iff.mp (by
         simpa [P₀, groundSpaceProjectionMatrix] using hvP)
     have hEv := (hPflat i₁).eventually_norm_inner_map_groundSpace_le_of_inequivalent
-      (hPflat i₀) (hρflat i₁) (hρflat i₀) (hBsep i₁ i₀ hne) (by norm_num : (0 : ℝ) < 1 / 2)
+      (hPflat i₀) (hρflat i₁) (hρflat i₀) (hBsep.forall_ne_transport i₁ i₀ hne)
+      (by norm_num : (0 : ℝ) < 1 / 2)
     obtain ⟨N, hN⟩ := hEv.exists
     obtain ⟨σ, _hσpsd, hσtr, _hσrep, hσrange⟩ :=
       exists_local_density_range_eq_map_groundSpace (Bflat i₁) (hPflat i₁).norm (hρflat i₁) N
@@ -280,7 +280,7 @@ private theorem single_block_proj_eq_one_of_common_isometries
     V s₀ * (V s₀)ᴴ = 1 := by
   have hWsum : (∑ j : Fin r, W j * (W j)ᴴ) = 1 := by simp_rw [hWproj]; exact hSum
   have hWorth (i j : Fin r) (hij : i ≠ j) : (W i)ᴴ * W j = 0 :=
-    isometry_orth_of_sum_eq_one W hWiso hWsum hij
+    Matrix.conjTranspose_mul_eq_zero_of_sum_eq_one hWiso hWsum hij
   let Φ : Matrix (Fin D₀) (Fin D₀) ℂ →⋆ₐ[ℂ] Matrix (Fin D) (Fin D) ℂ :=
     { toFun := fun X => ∑ j : Fin r, W j * X * (W j)ᴴ
       map_one' := by simp [hWsum]
@@ -474,7 +474,7 @@ theorem isPureQuasiLocalState_iff_hasComplementaryFixedPointGap_of_isMinimalAuxi
     obtain ⟨hLpos, sCard, sdim, hsdim, hCardEq, _hDimSum, Bflat, ρflat, _Vflat, hPflat, hρflat,
       hBsep, _hVflatIso, _hVflatSum, _hVflatOrth, _hVflatInt, hJoint₀⟩ :=
       exists_blocked_primitive_resolution_of_pairwise_inequivalent_periodic
-        hdim₀ E₀ per₀ hPer₀ hSep₀
+        E₀ per₀ hPer₀ hSep₀
     let L : ℕ := ∏ j : Fin g₀, per₀ j
     let : NeZero L := ⟨Nat.ne_of_gt hLpos⟩
     let : ∀ i, NeZero (sdim i) := fun i => ⟨Nat.ne_of_gt (hsdim i)⟩
@@ -595,7 +595,7 @@ theorem exists_minimal_faithful_generators_of_isGVBSBoundaryLimit [NeZero d]
   let : NeZero (∑ j, edim j) := ⟨Nat.ne_of_gt hD'pos⟩
   let A' : MPSTensor d (∑ j, edim j) := toTensorFromBlocks (μ := fun _ => 1) E
   have hMin : IsMinimalAuxiliaryDim A' :=
-    isMinimalAuxiliaryDim_of_pairwise_inequivalent_periodic_directSum hedimPos E per hPer hSep
+    isMinimalAuxiliaryDim_of_pairwise_inequivalent_periodic_directSum E per hPer hSep
   obtain ⟨h32a, h32b, hUnit, hExp⟩ :=
     gvbsDataOfFaithfulStationary_normalized_and_expectations A' hTP' hρ' hTr' hFix'
   refine ⟨∑ j, edim j, hD'pos, hedimSum, A', ρ', hTP', hρ', hTr', hFix', hMin, hState,

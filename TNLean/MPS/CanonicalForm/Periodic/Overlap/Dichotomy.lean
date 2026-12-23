@@ -16,7 +16,6 @@ This module contains the statement of the source proposition
 
 * `periodicOverlapDichotomy`
 * `periodicFamily_eventuallyLinearlyIndependent_of_cross_overlap_tendsto_zero`
-* `periodicBasis_eventuallyLinearlyIndependent`
 * `MPSTensor.periodicBasis_nonzero_subfamily_eventuallyLinearlyIndependent`: independence of the
   non-zero members of a basis of periodic vectors.
 
@@ -200,47 +199,6 @@ theorem periodicFamily_eventuallyLinearlyIndependent_of_cross_overlap_tendsto_ze
     ext k L i
     rfl
   exact LinearIndependent.of_comp fN hN'
-
-/-- **Eventual linear independence** (independence half of the consequence of
-Proposition equal-or-orthogonal-generalized):
-Given a family of periodic tensors `{A_j}` whose periods all divide a common
-period `p`, there exists `N₀` such that for all `N ≥ N₀` that are multiples
-of `p`, the vectors {|V_N(A_j)⟩} are linearly independent.
-
-The common-period restriction ensures all `mpvState (A k) N` are nonzero
-simultaneously (a zero vector would prevent `LinearIndependent` from holding).
-
-**Scope restriction (independence only, no spanning):** the paper's consequence
-(arXiv:1708.00029, lines 604--608) states *both* that the non-zero members of
-{|V_N(A_j)⟩} are linearly independent *and* that they span |V_N(A)⟩ — the
-spanning half is what "justifies the name basis of periodic vectors" (line 611).
-Only the independence half is stated here. In addition the paper derives it from
-Lem1t (the ε-almost-orthonormal ⇒ independent lemma, lines 511--519) applied to
-the self-overlap limit and the cross-overlap decay; here the basis condition is
-encoded directly as the pairwise non-repetition hypothesis `hNonrep`.
-The spanning clause is proved separately by
-`SectorDecomposition.mpvState_mem_span_nonzero` below.
-The distinction between this common-period statement and the complete
-source consequence is recorded in
-`docs/paper-gaps/dccsp17_periodic_overlap_route_alignment.tex`. -/
-theorem periodicBasis_eventuallyLinearlyIndependent
-    {ι : Type*} [Finite ι] {dim : ι → ℕ}
-    (A : (k : ι) → MPTensor α (Fin (dim k)))
-    (period : ι → ℕ)
-    (hPer : ∀ k, IsPeriodic (period k) (A k))
-    (p : ℕ) [NeZero p]
-    (hDiv : ∀ k, period k ∣ p)
-    (hNonrep : ∀ i j, i ≠ j →
-      ∀ (hdim : dim i = dim j),
-        ¬ UnitGaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) (A i)) (A j)) :
-    ∃ N₀ : ℕ, ∀ N ≥ N₀,
-      LinearIndependent ℂ (fun k => mpvState (A k) (p * N)) := by
-  refine periodicFamily_eventuallyLinearlyIndependent_of_cross_overlap_tendsto_zero
-    A period hPer p hDiv ?_
-  intro i j hij
-  rcases periodicOverlapDichotomy (A i) (A j) (hPer i) (hPer j) with hdecay | ⟨hdim, hrep⟩
-  · exact hdecay
-  · exact absurd hrep (hNonrep i j hij hdim)
 
 end MPSTensor
 

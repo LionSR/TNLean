@@ -290,7 +290,7 @@
 
 \begin{lemma}[Exact open-boundary support under gauge and phase equivalence]
     \label{thm:primitive_representative_support_gauge}
-    \lean{MPTensor.GaugePhaseEquiv.map_groundSpace_eq,
+    \lean{MPTensor.GaugePhaseEquiv.groundSpace_eq,
         MPSTensor.MPVBlockPhaseEquiv.map_groundSpace_eq_of_isNormalTensor}
     \leanok
     Gauge-equivalent MPS tensors, including a common nonzero scalar factor
@@ -2147,7 +2147,7 @@
     \cite[equations (3.10)--(3.11)]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:cyclic_primitive_sector_resolution,thm:ph_primitive_blocks_word_span,thm:cyclic_blocked_initial_word_span,thm:cyclic_word_span_propagation,thm:cyclic_boundary_intersection}
+    \uses{thm:cyclic_primitive_sector_resolution,thm:cyclic_blocked_initial_word_span,thm:cyclic_word_span_propagation,thm:cyclic_boundary_intersection}
     Simultaneous spanning of the primitive blocked sectors gives spanning of
     one degree-zero cyclic corner algebra. Negating the cyclic labels puts the
     projections in the word-degree convention. The adjoint-word resolution

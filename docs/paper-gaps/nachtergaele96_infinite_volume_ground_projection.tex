@@ -198,16 +198,12 @@ Combining it with the primitive expectation and full projection limits gives
         &\leq\operatorname{Re}\eta_A\bigl(B^*[H_w(h),B]\bigr).
     \label{eq:primitive_local_commutator_gap}
 \end{align}
-For every positive interaction $h$ with kernel $G_R(A)$, a positive
-$\gamma$ independent of $X$ is derived at every $R\geq D^4+1$, where
-$D>0$ is the bond dimension. Comparison with the canonical interaction
-preserves the open-chain kernel and gives a uniform gap. There is no
-supplied energy-limit assumption and no finite-volume uniqueness assumption.
-The canonical and positive-interaction statements are proved in
-\path{TNLean/MPS/ParentHamiltonian/BulkObservable/PrimitiveLocalCommutatorGap.lean} and
-\path{TNLean/MPS/ParentHamiltonian/BulkObservable/PrimitiveLocalParentInteractionGap.lean}.
+The limit and the inequality are proved in
+\path{TNLean/MPS/ParentHamiltonian/BulkObservable/LocalCommutatorLimit.lean} and
+\path{TNLean/MPS/ParentHamiltonian/BulkObservable/MultiblockLocalCommutatorGap.lean}.
+No energy limit and no uniqueness in finite volume are assumed.
 
-The consistent local expectations now have a continuous positive extension
+The consistent local expectations have a continuous positive extension
 $\omega_A$ to the quasi-local algebra, with $\omega_A(I)=\|\omega_A\|=1$.
 Finite-region compatibility, interval evaluation, and translation invariance
 are proved in
@@ -220,13 +216,13 @@ $\omega_A(j_{a,k}(X))=\eta_A(X)$. Consequently
 $\gamma\operatorname{Re}\omega_A(j_{a,k}(X)^*j_{a,k}(X))
 \leq\operatorname{Re}\omega_A(j_{a-t,w}(B^*[H_w(h),B]))$.
 This formulation is proved in
-\path{TNLean/MPS/ParentHamiltonian/QuasiLocalState/QuasiLocalMultiblockGap.lean}.
+\path{TNLean/MPS/ParentHamiltonian/QuasiLocalState/QuasiLocalEventualKernelGap.lean}.
 
 \newpage
 \section{The multiblock projection limit and sector purity}
 For several sectors, the ground-space projection also contains the other
 sectors. Their local means need not vanish when $\eta_A(X)=0$ in the
-chosen sector. These cross-sector components are now removed without
+chosen sector. These cross-sector components are removed without
 asserting scalarity on the entire multiblock ground space. A ground vector
 in sector $\alpha$ lies in its prefix support. A distant observable commutes
 with the prefix projections, so
@@ -246,20 +242,13 @@ assembly and tensor consequence are proved in
 \path{QICLean/Analysis/Projection/ProjectorSumConvergence.lean} and
 \path{TNLean/MPS/ParentHamiltonian/BulkObservable/BoundaryObservableCompression.lean}.
 
-For a weighted direct sum of normalized primitive blocks with nonzero
-weights, simultaneous injectivity at $S>0$ gives the exact joint kernel
-and a uniform gap at every $R\geq S+1$. Every positive interaction with
-this local kernel consequently has one positive commutator constant for
-all sectors and centered local observables. The finite-interval statement
-and its formulation in the constructed quasi-local sector states are proved
-in
-\path{TNLean/MPS/ParentHamiltonian/BulkObservable/MultiblockLocalCommutatorGap.lean} and
-\path{TNLean/MPS/ParentHamiltonian/QuasiLocalState/QuasiLocalMultiblockGap.lean}.
-No energy limit, projection limit, or finite-volume uniqueness is supplied
-as a hypothesis of these existence results. A further corollary starts with
-the original simultaneous word-spanning family and constructs primitive
-representatives with faithful invariant matrices, preserving every block
-ground space and the original positive interaction.
+Consequently a positive interaction whose finite-chain kernels are the joint
+spaces from some length on, and whose finite-chain gaps have a positive lower
+bound, satisfies (\ref{eq:primitive_local_commutator_gap}) in every sector, with
+that bound as $\gamma$. This is proved in
+\path{TNLean/MPS/ParentHamiltonian/BulkObservable/MultiblockLocalCommutatorGap.lean}.
+The kernel condition implies the lower bound, as explained in
+Section~\ref{sec:common_constant}.
 
 The exact local support of the completed state is also proved in
 \path{TNLean/MPS/ParentHamiltonian/LocalExpectation/LocalParentExpectation.lean}:
@@ -274,7 +263,6 @@ algebra. In a convex decomposition of $\omega_A$, positivity forces both
 constituents to inherit each support constraint. Uniqueness therefore proves
 purity among all states, without imposing translation invariance on the
 constituents. These statements are proved in
-\path{TNLean/MPS/ParentHamiltonian/QuasiLocalState/PrimitiveQuasiLocalUniqueness.lean} and
 \path{TNLean/MPS/ParentHamiltonian/QuasiLocalState/PrimitiveQuasiLocalUniqueness.lean}.
 
 The literal quasi-local commutator observable is eventually equal to the
@@ -282,15 +270,11 @@ fixed patch, as proved in
 \path{TNLean/MPS/ParentHamiltonian/QuasiLocalState/QuasiLocalCommutatorLocality.lean}.
 Local support and positivity make its sector expectation real and
 nonnegative, by
-\path{TNLean/MPS/ParentHamiltonian/BulkObservable/LocalCommutatorExpectation.lean}.
-Consequently the literal limit in (\ref{eq:infinite_gap_source}) now exists
+\path{TNLean/MPS/ParentHamiltonian/BulkObservable/LocalCommutatorLimit.lean}.
+Consequently the literal limit in (\ref{eq:infinite_gap_source}) exists
 and satisfies the complex-order inequality in each constructed pure sector,
-with one common positive constant at $R\geq S+1$. This is proved in
-\path{TNLean/MPS/ParentHamiltonian/QuasiLocalState/QuasiLocalMultiblockGap.lean}.
-The zero-energy face is now classified for a given finite family of
-inequivalent primitive sectors under the eventual kernel hypothesis,
-as described below. The remaining passage from arbitrary periodic GVBS
-presentations to this family is separate.
+with one common positive constant. This is proved in
+\path{TNLean/MPS/ParentHamiltonian/QuasiLocalState/QuasiLocalEventualKernelGap.lean}.
 
 \section{Support from the eventual kernel condition}
 Let $h\geq0$ have positive range $R$, and suppose that
@@ -338,6 +322,7 @@ This classification concerns the given finite primitive sector family;
 more general periodic GVBS presentations are not thereby classified.
 
 \section{One constant for finite chains and all pure ground states}
+\label{sec:common_constant}
 The original interaction range need not satisfy $R\geq S+1$ when the
 source's eventual finite-volume kernel identity is assumed. Choose a
 sufficiently large canonical range $W\geq R$ with uniform gap $\delta>0$

@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import TNLean.Algebra.OrthogonalSectors
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGroundSpace
 import TNLean.MPS.CanonicalForm.Periodic.CyclicBlockedWordSpan
-import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSumSelectors
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 import TNLean.MPS.Transfer.Primitivity.ShitovBounds
 import TNLean.MPS.Transfer.Spectrum.PrimitiveOverlap
 import TNLean.MPS.Tensor.GroundSpace.GroundSpace
@@ -73,59 +74,6 @@ structure PeriodicCyclicSpanData {α : Type*} [Fintype α] {D : ℕ}
   shift : ∀ u i, Q u * A i = A i * Q (u + 1)
   /-- Exact cyclic word span at every length \(L \ge L_0\). -/
   wordSpan_eq : ∀ L, L₀ ≤ L → Kraus.wordSpan A L = cyclicMatrixSubspace Q L
-
-/-- Pairwise orthogonality of orthogonal projections summing to \(1\). -/
-theorem orthogonal_of_isOrthogonalProjection_sum_eq_one {ι : Type*} [Fintype ι]
-    {D : ℕ} {P : ι → Matrix (Fin D) (Fin D) ℂ}
-    (hP : ∀ i, IsOrthogonalProjection (P i)) (hSum : ∑ i, P i = 1)
-    {i j : ι} (hij : i ≠ j) : P i * P j = 0 := by
-  classical
-  have hsq : ∑ k : ι, P i * P k * P i = P i := by
-    calc ∑ k : ι, P i * P k * P i
-        = P i * (∑ k : ι, P k) * P i := by
-          simp only [Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_assoc]
-      _ = P i * P i := by rw [hSum, Matrix.mul_one]
-      _ = P i := (hP i).2
-  have hrem : ∑ k ∈ Finset.univ.erase i, P i * P k * P i = 0 := by
-    have hsplit := Finset.add_sum_erase Finset.univ (fun k ↦ P i * P k * P i) (Finset.mem_univ i)
-    rw [hsq, (hP i).2, (hP i).2] at hsplit
-    exact add_left_cancel (hsplit.trans (add_zero (P i)).symm)
-  have htr : ∑ k ∈ Finset.univ.erase i, Matrix.trace ((P k * P i)ᴴ * (P k * P i)) = 0 := by
-    have heq : ∀ k : ι, (P k * P i)ᴴ * (P k * P i) = P i * P k * P i := fun k ↦ by
-      rw [Matrix.conjTranspose_mul, (hP k).1.eq, (hP i).1.eq, Matrix.mul_assoc,
-        ← Matrix.mul_assoc (P k), (hP k).2, Matrix.mul_assoc]
-    simp_rw [heq, ← Matrix.trace_sum, hrem, Matrix.trace_zero]
-  have hre_norm : ∀ M : Matrix (Fin D) (Fin D) ℂ,
-      (Matrix.trace (Mᴴ * M)).re = ∑ r : Fin D, ∑ c : Fin D, ‖M r c‖ ^ 2 := fun M ↦ by
-    simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,
-      Complex.re_sum]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun r _ ↦ Finset.sum_congr rfl fun c _ ↦ ?_
-    rw [Complex.star_def, Complex.conj_mul', ← Complex.ofReal_pow, Complex.ofReal_re]
-  have hnonneg : ∀ k ∈ Finset.univ.erase i,
-      0 ≤ (Matrix.trace ((P k * P i)ᴴ * (P k * P i))).re := fun k _ ↦ by
-    rw [hre_norm]
-    exact Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
-  have hre_sum : ∑ k ∈ Finset.univ.erase i,
-      (Matrix.trace ((P k * P i)ᴴ * (P k * P i))).re = 0 := by
-    have := congrArg Complex.re htr
-    simpa [Complex.re_sum] using this
-  have hterm := (Finset.sum_eq_zero_iff_of_nonneg hnonneg).mp hre_sum j
-    (Finset.mem_erase.mpr ⟨hij.symm, Finset.mem_univ j⟩)
-  have hzero : P j * P i = 0 := by
-    have hsum_norm : ∑ r : Fin D, ∑ c : Fin D, ‖(P j * P i) r c‖ ^ 2 = 0 := by
-      rw [← hre_norm, hterm]
-    ext r c
-    have hr := (Finset.sum_eq_zero_iff_of_nonneg
-      (fun a _ ↦ Finset.sum_nonneg fun b _ ↦ sq_nonneg _)).mp hsum_norm r (Finset.mem_univ r)
-    have hc := (Finset.sum_eq_zero_iff_of_nonneg
-      (fun b _ ↦ sq_nonneg _)).mp hr c (Finset.mem_univ c)
-    exact norm_eq_zero.mp (sq_eq_zero_iff.mp hc)
-  have hadj := congrArg Matrix.conjTranspose hzero
-  rw [Matrix.conjTranspose_mul, (hP i).1.eq, (hP j).1.eq, Matrix.conjTranspose_zero] at hadj
-  exact hadj
-
-/-! ### Smallest-sector propagation across cyclic sectors -/
 
 private theorem isIrreducibleFamily_conjTranspose {α : Type*} {D : ℕ}
     {A : MPTensor α (Fin D)} (hIrr : Kraus.IsIrreducibleFamily A) :
@@ -508,7 +456,7 @@ theorem exists_cyclic_wordSpan_eq_of_isPeriodic {α : Type*} [Fintype α] {D D_j
       toFin.bijective.comp neg_bijective
     exact (Fintype.sum_bijective _ hneg _ _ fun _ ↦ rfl).trans hSum
   have hQ_ortho : ∀ u v, u ≠ v → Q u * Q v = 0 := fun u v huv ↦
-    orthogonal_of_isOrthogonalProjection_sum_eq_one hQ_proj hQ_sum huv
+    Matrix.mul_eq_zero_of_isOrthogonalProjection_of_sum_eq_one hQ_proj hQ_sum huv
   have hQ_ne : ∀ u, Q u ≠ 0 := fun u hzero ↦ by
     let j := toFin (-u)
     have htr : Matrix.trace (P j) = (dim j : ℂ) := by
@@ -541,97 +489,75 @@ theorem exists_cyclic_wordSpan_eq_of_isPeriodic {α : Type*} [Fintype α] {D D_j
   -- Quantitative simultaneous word-span threshold via Shitov's bound on the smallest sector `j_*`
   -- (`m * dim j_* ≤ D`) propagated across all cyclic sectors.
   have hSpanB : ∃ q : ℕ, q * m ≤ periodicWordSpanBound D ∧ WordTupleSpanTop B q := by
-    by_cases hm1 : m = 1
-    · let Ls : ℕ := max 1 (D ^ 2 + 2 * D - 3)
-      have hBlk0 : ∀ j : Fin m, Kraus.IsNBlkInjective (B j) Ls := fun j ↦
-        isNBlkInjective_of_isNormal_of_bondDim_le_shitov (B j)
-          (isNormal_of_hasComplementaryFixedPointGap_with_posDef (hP j) (hρ j))
-          ((Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ j)).trans
-            (hsum_dim.le.trans hD_le)) (le_max_right 1 _)
-      refine ⟨Ls, ?_, wordTupleSpanTop_of_card_eq_one_of_isNBlkInjective B hm1 hBlk0⟩
-      dsimp only [periodicWordSpanBound, Ls]
-      rw [hm1, mul_one]
-      have h1 : 1 ≤ 6 * D ^ 2 := by nlinarith
-      have h2 : D ^ 2 + 2 * D - 3 ≤ 6 * D ^ 2 := by
-        have hq : D ^ 2 + 2 * D ≤ 6 * D ^ 2 := by nlinarith
-        omega
-      exact max_le h1 h2
-    · have hm2 : 2 ≤ m := by omega
-      obtain ⟨jStar, _, hjStar_min⟩ := Finset.exists_min_image (Finset.univ : Finset (Fin m)) dim
-        ⟨⟨0, hm_pos⟩, Finset.mem_univ _⟩
-      let sStar : ℕ := dim jStar
-      have hsStar_pos : 1 ≤ sStar := hdim jStar
-      have hm_sStar_le : m * sStar ≤ D := by
-        calc m * sStar = ∑ _ : Fin m, sStar := by simp
-          _ ≤ ∑ j : Fin m, dim j := Finset.sum_le_sum fun j _ ↦ hjStar_min j (Finset.mem_univ j)
-          _ = D_j := hsum_dim
-          _ ≤ D := hD_le
-      let kStar : ℕ := sStar ^ 2 + 2 * sStar - 3
-      let L₀ : ℕ := kStar + 1
-      have hL₀_pos : 0 < L₀ := Nat.succ_pos kStar
-      have hNorm_star : Kraus.IsNormal (B jStar) :=
-        isNormal_of_hasComplementaryFixedPointGap_with_posDef (hP jStar) (hρ jStar)
-      have hBlk_star : Kraus.IsNBlkInjective (B jStar) kStar :=
-        isNBlkInjective_of_isNormal_of_bondDim_le_shitov (B jStar) hNorm_star le_rfl le_rfl
-      let PZ : ZMod m → Matrix (Fin D_j) (Fin D_j) ℂ := fun u ↦ P (toFin u)
-      have hPZ_ortho : ∀ u v, u ≠ v → PZ u * PZ v = 0 := fun u v huv ↦ by
-        have h := hQ_ortho (-u) (-v) (fun h' ↦ huv (neg_injective h'))
-        simpa only [PZ, Q, neg_neg] using h
-      have hPZ_shift : ∀ u i, PZ (u + 1) * A i = A i * PZ u := fun u i ↦ by
-        have h := hQ_shift (-(u + 1)) i
-        have h1 : -(u + 1) + 1 = -u := by ring
-        rw [h1] at h
-        simpa only [PZ, Q, neg_neg] using h
-      have hBlk_starZ : Kraus.IsNBlkInjective (B (toFin (toFin.symm jStar))) kStar := by
-        have heq := toFin.apply_symm_apply jStar
-        generalize toFin (toFin.symm jStar) = j' at heq ⊢
+    obtain ⟨jStar, _, hjStar_min⟩ := Finset.exists_min_image (Finset.univ : Finset (Fin m)) dim
+      ⟨⟨0, hm_pos⟩, Finset.mem_univ _⟩
+    let sStar : ℕ := dim jStar
+    have hsStar_pos : 1 ≤ sStar := hdim jStar
+    have hm_sStar_le : m * sStar ≤ D := by
+      calc m * sStar = ∑ _ : Fin m, sStar := by simp
+        _ ≤ ∑ j : Fin m, dim j := Finset.sum_le_sum fun j _ ↦ hjStar_min j (Finset.mem_univ j)
+        _ = D_j := hsum_dim
+        _ ≤ D := hD_le
+    let kStar : ℕ := sStar ^ 2 + 2 * sStar - 3
+    let L₀ : ℕ := kStar + 1
+    have hL₀_pos : 0 < L₀ := Nat.succ_pos kStar
+    have hNorm_star : Kraus.IsNormal (B jStar) :=
+      isNormal_of_hasComplementaryFixedPointGap_with_posDef (hP jStar) (hρ jStar)
+    have hBlk_star : Kraus.IsNBlkInjective (B jStar) kStar :=
+      isNBlkInjective_of_isNormal_of_bondDim_le_shitov (B jStar) hNorm_star le_rfl le_rfl
+    let PZ : ZMod m → Matrix (Fin D_j) (Fin D_j) ℂ := fun u ↦ P (toFin u)
+    have hPZ_ortho : ∀ u v, u ≠ v → PZ u * PZ v = 0 := fun u v huv ↦ by
+      have h := hQ_ortho (-u) (-v) (fun h' ↦ huv (neg_injective h'))
+      simpa only [PZ, Q, neg_neg] using h
+    have hPZ_shift : ∀ u i, PZ (u + 1) * A i = A i * PZ u := fun u i ↦ by
+      have h := hQ_shift (-(u + 1)) i
+      have h1 : -(u + 1) + 1 = -u := by ring
+      rw [h1] at h
+      simpa only [PZ, Q, neg_neg] using h
+    have hBlk_starZ : Kraus.IsNBlkInjective (B (toFin (toFin.symm jStar))) kStar := by
+      have heq := toFin.apply_symm_apply jStar
+      generalize toFin (toFin.symm jStar) = j' at heq ⊢
+      subst heq
+      exact hBlk_star
+    have hBlk0 : ∀ j : Fin m, Kraus.IsNBlkInjective (B j) L₀ := fun j ↦ by
+      by_cases hj : j = jStar
+      · subst hj
+        exact isNBlkInjective_of_isNormal_of_bondDim_le_shitov (B j) hNorm_star le_rfl
+          (Nat.le_succ kStar)
+      · have hne : toFin.symm j ≠ toFin.symm jStar := fun h ↦ hj (toFin.symm.injective h)
+        have hprop := isNBlkInjective_succ_of_cyclicSector_ne A hA.irreducible
+          (dim := fun u ↦ dim (toFin u)) (fun u ↦ hdim (toFin u))
+          (fun u ↦ B (toFin u)) (P := PZ) (V := fun u ↦ V (toFin u))
+          (fun u ↦ hProj (toFin u)) hPZ_ortho hPZ_shift
+          (fun u ↦ hIso (toFin u)) (fun u ↦ hV (toFin u)) (fun u i ↦ hInt (toFin u) i)
+          hne hBlk_starZ
+        have heq := toFin.apply_symm_apply j
+        generalize toFin (toFin.symm j) = j' at heq hprop
         subst heq
-        exact hBlk_star
-      have hBlk0 : ∀ j : Fin m, Kraus.IsNBlkInjective (B j) L₀ := fun j ↦ by
-        by_cases hj : j = jStar
-        · subst hj
-          exact isNBlkInjective_of_isNormal_of_bondDim_le_shitov (B j) hNorm_star le_rfl
-            (Nat.le_succ kStar)
-        · have hne : toFin.symm j ≠ toFin.symm jStar := fun h ↦ hj (toFin.symm.injective h)
-          have hprop := isNBlkInjective_succ_of_cyclicSector_ne A hA.irreducible
-            (dim := fun u ↦ dim (toFin u)) (fun u ↦ hdim (toFin u))
-            (fun u ↦ B (toFin u)) (P := PZ) (V := fun u ↦ V (toFin u))
-            (fun u ↦ hProj (toFin u)) hPZ_ortho hPZ_shift
-            (fun u ↦ hIso (toFin u)) (fun u ↦ hV (toFin u)) (fun u i ↦ hInt (toFin u) i)
-            hne hBlk_starZ
-          have heq := toFin.apply_symm_apply j
-          generalize toFin (toFin.symm j) = j' at heq hprop
-          subst heq
-          exact hprop
-      have hBlk1 : ∀ j, Kraus.IsNBlkInjective (B j) (L₀ + 1) :=
-        fun j ↦ Kraus.isNBlkInjective_of_le hL₀_pos (hBlk0 j) (by omega)
-      have hBlk3 : ∀ j, Kraus.IsNBlkInjective (B j)
-          ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))) :=
-        fun j ↦ Kraus.isNBlkInjective_of_le hL₀_pos (hBlk0 j) (by omega)
-      have hIrr : ∀ j, Kraus.IsIrreducibleFamily (B j) :=
-        fun j ↦ (hP j).isIrreducibleFamily_of_posDef (hρ j)
-      have hOverlap : ∀ j, Filter.Tendsto (fun N ↦ mpvOverlap (B j) (B j) N)
-          Filter.atTop (nhds (1 : ℂ)) :=
-        fun j ↦ overlap_tendsto_one_of_peripheralPrimitive_of_irreducible (B j) (hIrr j)
-          (hP j).norm (hP j).isPrimitive
-      have hL₀_succ_le : L₀ + 1 ≤ 2 * sStar ^ 2 := by
-        dsimp only [L₀, kStar]
-        rcases eq_or_lt_of_le hsStar_pos with hs1 | hs2
-        · rw [← hs1]; decide
-        · have : 3 ≤ sStar ^ 2 + 2 * sStar := by nlinarith
-          have : 2 * sStar ≤ sStar ^ 2 + 1 := by nlinarith
-          omega
-      refine ⟨(m - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))), ?_,
-        wordTupleSpanTop_threeBlock_mul_pred_of_blocksNotGaugePhaseEquiv_c1 B hIrr
-          (fun j ↦ (hP j).norm) hOverlap hSep hBlk0 hBlk1 hBlk3 hL₀_pos hm2⟩
-      dsimp only [periodicWordSpanBound]
-      calc (m - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))) * m
-          = 3 * (m * (m - 1) * (L₀ + 1)) := by ring
+        exact hprop
+    have hL₀_succ_le : L₀ + 1 ≤ 2 * sStar ^ 2 := by
+      dsimp only [L₀, kStar]
+      rcases eq_or_lt_of_le hsStar_pos with hs1 | hs2
+      · rw [← hs1]; decide
+      · have : 3 ≤ sStar ^ 2 + 2 * sStar := by nlinarith
+        have : 2 * sStar ≤ sStar ^ 2 + 1 := by nlinarith
+        omega
+    refine ⟨max L₀ (3 * (m - 1) * (L₀ + 1)), ?_,
+      wordTupleSpanTop_of_ge_of_isNBlkInjective B hL₀_pos hBlk0 hSep le_rfl⟩
+    have hSq : m * m * (2 * sStar ^ 2) ≤ 2 * D ^ 2 :=
+      (by ring : m * m * (2 * sStar ^ 2) = 2 * (m * sStar) ^ 2).trans_le
+        (Nat.mul_le_mul_left 2 (Nat.pow_le_pow_left hm_sStar_le 2))
+    dsimp only [periodicWordSpanBound]
+    rw [← Nat.mul_max_mul_right, max_le_iff]
+    constructor
+    · calc L₀ * m ≤ 2 * sStar ^ 2 * (m * m) :=
+            Nat.mul_le_mul (by omega) (Nat.le_mul_of_pos_left m hm_pos)
+        _ ≤ 6 * D ^ 2 := by rw [Nat.mul_comm]; omega
+    · calc 3 * (m - 1) * (L₀ + 1) * m = 3 * (m * (m - 1) * (L₀ + 1)) := by ring
         _ ≤ 3 * (m * m * (2 * sStar ^ 2)) :=
             Nat.mul_le_mul_left 3 (Nat.mul_le_mul
               (Nat.mul_le_mul_left m (Nat.sub_le m 1)) hL₀_succ_le)
-        _ = 6 * (m * sStar) ^ 2 := by ring
-        _ ≤ 6 * D ^ 2 := Nat.mul_le_mul_left 6 (Nat.pow_le_pow_left hm_sStar_le 2)
+        _ ≤ 6 * D ^ 2 := by omega
   obtain ⟨q, hqm_le, hq_span⟩ := hSpanB
   have hqm_span : Kraus.wordSpan A (q * m) = cyclicMatrixSubspace Q (q * m) :=
     wordSpan_eq_cyclicMatrixSubspace_of_blocked_sector_span A Q B V hIso

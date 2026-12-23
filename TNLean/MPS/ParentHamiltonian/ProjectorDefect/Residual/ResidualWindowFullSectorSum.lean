@@ -46,8 +46,7 @@ theorem tendsto_norm_residualWindow_sector_projection_sum_sub_iSup_zero
     (V : ∀ j, Matrix (Fin D) (Fin (dim j)) ℂ)
     (ρ : ∀ j, Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
     (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (B j) (ρ j)) (hρ : ∀ j, (ρ j).PosDef)
-    (hDistinct : ∀ i j, i ≠ j → ∀ e : dim j = dim i,
-      ¬ GaugePhaseEquiv (e ▸ B j) (B i))
+    (hDistinct : BlocksNotGaugePhaseEquiv B)
     {κ : Type*} {f : Filter κ} {K M r : κ → ℕ} (hM : Filter.Tendsto M f Filter.atTop) :
     Filter.Tendsto (fun n =>
       ‖(∑ j, (residualWindowMapES A (B j) (V j) (K n) (M n) (r n)).range.starProjection) -

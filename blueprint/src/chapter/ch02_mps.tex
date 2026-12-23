@@ -646,39 +646,20 @@ volume~\cite[``Positive map'' and ``Quantum channel'']{QICLean2026Blueprint}.
     A unit-modulus scalar is nonzero.
 \end{proof}
 
-\begin{lemma}[Gauge-phase equivalence across equal bond dimensions]
+\begin{lemma}[Symmetry of gauge-phase equivalence]
     \label{lem:gauge_phase_equiv_cast_compose}
     \lean{MPSTensor.gaugePhaseEquiv_swap_cast,
-        MPTensor.GaugePhaseEquiv.symm,
-        MPSTensor.gaugePhaseEquiv_cast_compose_via_centre}
+        MPTensor.GaugePhaseEquiv.symm}
     \leanok
     \uses{def:gauge_phase_equiv}
-    Gauge-phase equivalence is symmetric after identifying equal bond
-    dimensions. In addition, suppose that $A$, $B$, and $C$ have identified bond
-    dimensions, that $X_1$ and $X_2$ are invertible, that
-    $\zeta_1,\zeta_2\ne0$, and that, for every physical index $i$,
-    \begin{align}
-        B^i
-         & =\zeta_1X_1A^iX_1^{-1},\notag \\
-        C^i
-         & =\zeta_2X_2A^iX_2^{-1}.
-        \notag
-    \end{align}
-    Then
-    \begin{align}
-        C^i
-         & =(\zeta_2\zeta_1^{-1})(X_2X_1^{-1})
-        B^i(X_1X_2^{-1}),
-        \label{eq:mps_gauge_phase_compose}
-    \end{align}
-    so $B$ and $C$ are gauge-phase equivalent after the corresponding
-    identification of their bond dimensions.
+    If $B^i=\zeta XA^iX^{-1}$ for every $i$, with $\zeta\neq0$ and $X$ invertible,
+    then $A^i=\zeta^{-1}X^{-1}B^iX$ for every $i$. In particular gauge-phase
+    equivalence is symmetric, also for tensors whose bond dimensions are equal
+    numbers.
 \end{lemma}
 
 \begin{proof}\leanok
-    Symmetry follows by replacing $(X,\zeta)$ with
-    $(X^{-1},\zeta^{-1})$. Formula (\ref{eq:mps_gauge_phase_compose}) follows
-    by substituting the first gauge formula into the second.
+    Multiply by $\zeta^{-1}$ and conjugate by $X^{-1}$.
 \end{proof}
 
 \begin{lemma}[Gauge covariance of word evaluation]\label{lem:eval_word_gauge}
@@ -735,7 +716,6 @@ volume~\cite[``Positive map'' and ``Quantum channel'']{QICLean2026Blueprint}.
     full matrix algebra:
     $\spn_{\C}\{A^i : i = 0,\ldots,d{-}1\} = \MN{D}$.
 \end{definition}
-
 
 \begin{lemma}[Injectivity implies irreducibility]\label{thm:injective_irreducible}
     \lean{Kraus.injective_implies_irreducibleCP}

@@ -24,8 +24,6 @@ is presented by the empty basis.
 
 ## Main results
 
-* `MPSTensor.wordTupleSpanTop_mul_of_wordTupleSpanTop`
-* `MPSTensor.pairTraceSeparatingAt_of_wordTupleSpanTop`
 * `MPSTensor.exists_blockInjective_bnt_presentation`
 * `MPSTensor.fundamentalTheorem_proportional_afterBlocking`
 * `MPSTensor.fundamentalTheorem_equal_afterBlocking`
@@ -36,63 +34,6 @@ open scoped Matrix BigOperators
 open Filter
 
 namespace MPSTensor
-
-section WordTupleSpan
-
-variable {α : Type*}
-
-/-- A full simultaneous fixed-length word-tuple span persists at every positive multiple of that
-length by concatenating words of the base length.
-
-Source: `arXiv:1606.00608`, lines 317--345; `arXiv:2011.12127`, lines 2114--2124. -/
-theorem wordTupleSpanTop_mul_of_wordTupleSpanTop
-    {r : ℕ} {dim : Fin r → ℕ}
-    (B : (k : Fin r) → MPTensor α (Fin (dim k))) {L m : ℕ} (hm : 0 < m)
-    (hSpan : WordTupleSpanTop B L) :
-    WordTupleSpanTop B (m * L) := by
-  have hEq : L + (m - 1) * L = m * L := by
-    cases m with
-    | zero => omega
-    | succ k => simp [Nat.succ_mul, Nat.add_comm]
-  rw [← hEq]
-  exact wordTupleSpanTop_add_mul_of_wordTupleSpanTop B hSpan hSpan (m - 1)
-
-/-- Full simultaneous fixed-length direct-sum word span implies homogeneous trace separation for
-every distinct ordered pair of blocks at that same length.
-
-Source: `arXiv:1606.00608`, Definition `defnbi` and Proposition `propblockinj`, lines 317--345;
-`quant-ph/0608197`, lines 1321--1408. -/
-theorem pairTraceSeparatingAt_of_wordTupleSpanTop
-    {r : ℕ} {dim : Fin r → ℕ}
-    (B : (k : Fin r) → MPTensor α (Fin (dim k))) {L : ℕ}
-    (hSpan : WordTupleSpanTop B L) {j k : Fin r} (hjk : j ≠ k) :
-    PairTraceSeparatingAt (B j) (B k) L := by
-  classical
-  intro Δj Δk hΔ
-  let Δ : (m : Fin r) → Matrix (Fin (dim m)) (Fin (dim m)) ℂ := fun m =>
-    if hmj : m = j then
-      cast (congr_arg (fun n => Matrix (Fin n) (Fin n) ℂ) (congr_arg dim hmj.symm)) Δj
-    else if hmk : m = k then
-      cast (congr_arg (fun n => Matrix (Fin n) (Fin n) ℂ) (congr_arg dim hmk.symm)) Δk
-    else 0
-  have hZero : ∀ w : Fin L → α,
-      (∑ m : Fin r, Matrix.trace (Δ m * Kraus.evalWord (B m) (List.ofFn w))) = 0 := by
-    intro w
-    have hSupport :
-        (∑ m : Fin r, Matrix.trace (Δ m * Kraus.evalWord (B m) (List.ofFn w))) =
-          Matrix.trace (Δ j * Kraus.evalWord (B j) (List.ofFn w)) +
-            Matrix.trace (Δ k * Kraus.evalWord (B k) (List.ofFn w)) := by
-      rw [← Finset.sum_subset (Finset.subset_univ ({j, k} : Finset (Fin r)))]
-      · exact Finset.sum_pair hjk
-      · intro m _ hm
-        simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hm
-        simp [Δ, hm.1, hm.2]
-    rw [hSupport, show Δ j = Δj by simp [Δ], show Δ k = Δk by simp [Δ, hjk.symm]]
-    exact hΔ w
-  have hAll := block_matrices_eq_zero_of_wordTupleSpanTop_trace B hSpan Δ hZero
-  exact ⟨by simpa [Δ] using hAll j, by simpa [Δ, hjk.symm] using hAll k⟩
-
-end WordTupleSpan
 
 variable {α : Type*} [Fintype α]
 
@@ -122,17 +63,19 @@ theorem exists_blockInjective_bnt_presentation {D : ℕ} (A : MPTensor α (Fin D
         (0 < P.basisCount → IsLeftCanonicalBNTPresentation P) := by
   classical
   by_cases hA : ∃ N : ℕ, 0 < N ∧ ∃ σ : Fin N → α, mpv A σ ≠ 0
-  · obtain ⟨m, hm, r, dim, μ, blocks, hDim, hTP, hPrim, hIrr, -, hμ, hSame⟩ :=
+  · obtain ⟨m, hm, r, dim, μ, blocks, hNormal, hLeft, -, hμ, hSame⟩ :=
       exists_prepared_BNT_blocks_afterBlocking_pos A
     have hr : 0 < r := by
       refine Nat.pos_of_ne_zero fun hr => ?_
       obtain ⟨N, hN, σ, hσ⟩ := exists_mpv_block_ne_zero A hA m
       subst hr
       exact hσ (by rw [hSame N hN σ, mpv_toTensorFromBlocks_eq_sum, Fintype.sum_empty])
-    obtain ⟨P, hPblocks, hP, -⟩ :=
-      exists_isLeftCanonicalBNTPresentation_of_tp_primitive_irr_blocks μ blocks hDim hTP hPrim
-        hIrr hμ hr
-    obtain ⟨L, hL, hSpan⟩ := exists_positive_wordTupleSpanTop_of_isNormal hP.basis_normal
+    obtain ⟨P, hAP, hP⟩ : ∃ P : SectorDecomposition (Fin m → α),
+        SameMPV₂Pos (Kraus.block A m) P.toTensor ∧ IsLeftCanonicalBNTPresentation P :=
+      ⟨_, hSame.trans (collapsedBntSectorDecomp_sameMPV₂Pos μ blocks hμ).symm,
+        isLeftCanonicalBNTPresentation_collapsedBntSectorDecomp μ blocks hNormal hLeft hμ hr⟩
+    obtain ⟨L, hL, hSpan⟩ := exists_positive_wordTupleSpanTop_of_isNormal
+      (fun j => (hP.basis_normal j).isNormal)
       hP.basis_dim_pos hP.toIsBNTSectorPresentation.blocks_not_gaugePhaseEquiv
     refine ⟨m * L, Nat.mul_pos hm hL, ?_⟩
     rintro p hp ⟨c, rfl⟩
@@ -143,12 +86,13 @@ theorem exists_blockInjective_bnt_presentation {D : ℕ} (A : MPTensor α (Fin D
       (SectorDecomposition.IsLeftCanonicalBNTPresentation.block hP hLc) e
     refine ⟨(P.block (c * L)).reindexPhysical e, fun N hN σ => ?_,
       (wordTupleSpanTop_reindexPhysical_equiv e (P.block (c * L)).basis 1).2
-        (wordTupleSpanTop_block_one P.basis (wordTupleSpanTop_mul_of_wordTupleSpanTop _ hc hSpan)),
+        (wordTupleSpanTop_block_one P.basis
+          (wordTupleSpanTop_of_ge _ hL hSpan (Nat.le_mul_of_pos_left L hc))),
       ⟨fun _ => hA, fun _ => hPe.basisCount_pos⟩, fun _ => hPe⟩
     rw [SectorDecomposition.reindexPhysical_toTensor, ← SectorDecomposition.block_toTensor,
       ← reindexPhysical_nestedBlockEquiv_block_block A (show m * L * c = m * (c * L) by ring),
       mpv_reindexPhysical]
-    exact (sameMPV₂Pos_block _ _ (hSame.trans hPblocks.symm) _ hLc N hN _).trans
+    exact (sameMPV₂Pos_block _ _ hAP _ hLc N hN _).trans
       (mpv_reindexPhysical e (Kraus.block P.toTensor (c * L)) σ).symm
   · push Not at hA
     refine ⟨1, one_pos, fun p hp _ => ?_⟩

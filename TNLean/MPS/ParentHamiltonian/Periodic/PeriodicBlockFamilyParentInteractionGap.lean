@@ -59,7 +59,7 @@ theorem exists_ker_hamiltonian_parentChainInteraction_of_periodic_family
     exists_periodic_sector_representatives μ A hμ hPeriodic
   let B := fun j => A (sel j)
   have hIndep := eventually_map_groundSpace_iSupIndep_of_isPeriodic B
-    (fun j => m (sel j)) hP hDistinct.forall_ne_transport
+    (fun j => m (sel j)) hP hDistinct
   obtain ⟨R₀, hR₀, hKernel⟩ :=
     exists_ker_hamiltonian_parentChainInteraction_of_periodic_family_independence
       (fun _ => 1) B (fun _ => one_ne_zero) (fun j => m (sel j)) hP

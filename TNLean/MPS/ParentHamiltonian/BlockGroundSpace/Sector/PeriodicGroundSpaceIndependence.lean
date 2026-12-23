@@ -87,8 +87,7 @@ theorem eventually_map_groundSpace_iSupIndep_of_primitive
     (B : ∀ j, MPTensor α (Fin (dim j)))
     (ρ : ∀ j, Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
     (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (B j) (ρ j)) (hρ : ∀ j, (ρ j).PosDef)
-    (hDistinct : ∀ i j, i ≠ j → ∀ e : dim j = dim i,
-      ¬ GaugePhaseEquiv (e ▸ B j) (B i)) :
+    (hDistinct : BlocksNotGaugePhaseEquiv B) :
     ∀ᶠ N in atTop, iSupIndep (fun j => ((groundSpace (B j) N).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap)) := by
   apply Submodule.eventually_iSupIndep_of_pairwise_overlap
@@ -96,7 +95,7 @@ theorem eventually_map_groundSpace_iSupIndep_of_primitive
   filter_upwards [Filter.eventually_all.2 fun i =>
     Filter.eventually_all.2 fun j => Filter.eventually_all.2 fun hij =>
       (hP i).eventually_norm_inner_map_groundSpace_le_of_inequivalent
-        (hP j) (hρ i) (hρ j) (hDistinct i j hij) hε] with N hN
+        (hP j) (hρ i) (hρ j) (hDistinct.forall_ne_transport i j hij) hε] with N hN
   exact fun i j hij => hN i j hij
 
 end MPSTensor
@@ -200,7 +199,7 @@ private theorem exists_eventually_boundary_lift_of_residual_resolution
     (V : ∀ j, Matrix (Fin D) (Fin (dim j)) ℂ)
     (ρ : ∀ j, Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
     (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (B j) (ρ j)) (hρ : ∀ j, (ρ j).PosDef)
-    (hDistinct : ∀ i j, i ≠ j → ∀ e : dim j = dim i, ¬ GaugePhaseEquiv (e ▸ B j) (B i))
+    (hDistinct : BlocksNotGaugePhaseEquiv B)
     (hSum : ∑ j, V j * (V j)ᴴ = 1)
     (hInt : ∀ j i, (V j)ᴴ * Kraus.block A L i = B j i * (V j)ᴴ)
     (Q : ι → ℕ → Matrix (Fin D) (Fin D) ℂ)
@@ -231,7 +230,7 @@ private theorem exists_eventually_boundary_lift_of_residual_resolution
     Filter.eventually_all.2 fun i => Filter.eventually_all.2 fun j =>
       Filter.eventually_all.2 fun hij =>
         (hP i).eventually_norm_inner_blockedResidualBoundaryMapES_le_of_inequivalent
-          A A (V i) (V j) (hP j) (hρ i) (hρ j) (hDistinct i j hij) hε] with N hI hO
+          A A (V i) (V j) (hP j) (hρ i) (hρ j) (hDistinct.forall_ne_transport i j hij) hε] with N hI hO
   intro r x hx
   let S (j : ι) := blockedResidualBoundaryMapES A L (B j) (V j) N r
   let H (j : ι) := residualBoundaryGramInverse A (B j) (V j) (ρ j) (Q j r) N r
@@ -297,7 +296,7 @@ theorem IsPeriodic.exists_eventually_groundSpaceMapES_preimage_norm_le
     simpa only [Q, hV] using
       sum_word_conjTranspose_inverseCyclic_projection_mul_word A P hA.leftCanonical hShift j r
   obtain ⟨C, hC, hLift⟩ := exists_eventually_boundary_lift_of_residual_resolution
-    A B V ρ hP hρ hDistinct.forall_ne_transport
+    A B V ρ hP hρ hDistinct
     (by simpa only [hV] using hSum) hCoInt Q hQ hGram
   refine ⟨C, hC, ?_⟩
   obtain ⟨N₀, hN₀⟩ := Filter.eventually_atTop.1 hLift
@@ -384,8 +383,7 @@ theorem eventually_map_groundSpace_iSupIndep_of_isPeriodic
     {ι : Type*} [Finite ι] {dim : ι → ℕ}
     (A : ∀ j, MPTensor α (Fin (dim j))) (m : ι → ℕ)
     (hA : ∀ j, IsPeriodic (m j) (A j))
-    (hDistinct : ∀ i j, i ≠ j → ∀ e : dim j = dim i,
-      ¬ GaugePhaseEquiv (e ▸ A j) (A i)) :
+    (hDistinct : BlocksNotGaugePhaseEquiv A) :
     ∀ᶠ n in atTop, iSupIndep (fun j => ((groundSpace (A j) n).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap)) := by
   classical
@@ -394,7 +392,7 @@ theorem eventually_map_groundSpace_iSupIndep_of_isPeriodic
   filter_upwards [Filter.eventually_all.2 fun i =>
     Filter.eventually_all.2 fun j => Filter.eventually_all.2 fun hij =>
       (hA i).eventually_norm_inner_map_groundSpace_le_of_inequivalent
-        (hA j) (hDistinct i j hij) hε] with n hn
+        (hA j) (hDistinct.forall_ne_transport i j hij) hε] with n hn
   exact fun i j hij => hn i j hij
 
 end MPSTensor
@@ -509,7 +507,7 @@ theorem IsPeriodic.not_gaugePhaseEquiv_of_primitive_corners
     exact one_ne_zero h1
   have hxC : x ∈ ((groundSpace C N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
     have hGauge' : GaugePhaseEquiv C B := by simpa using hGauge
-    rw [hGauge'.map_groundSpace_eq N]
+    rw [hGauge'.groundSpace_eq N]
     exact hx
   let U := blockedConfigLinearIsometryEquiv (α := α) N L
   have hxA : U x ∈ ((groundSpace A (N * L)).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by

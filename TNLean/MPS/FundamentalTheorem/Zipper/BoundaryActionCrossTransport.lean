@@ -145,8 +145,8 @@ theorem singleState_actionLMatrix_relations (a b : Fin r) :
           rfl
         right_inv := fun _ ↦ rfl }
   obtain ⟨L, hL, hSpan⟩ :=
-    MPSTensor.exists_positive_wordTupleSpanTop_of_isInjective
-      (B := fun _ : Fin 1 ↦ A) (fun _ ↦ hInj) (fun _ ↦ hD)
+    MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal
+      (A := fun _ : Fin 1 ↦ A) (fun _ ↦ hInj.isNormal) (fun _ ↦ hD)
       (fun y z hyz ↦ (hyz (Subsingleton.elim _ _)).elim)
   constructor
   · intro p

@@ -1976,7 +1976,7 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:normal_tensor_gram_rigidity,thm:glm_boundary_multiplicity_gauge,thm:mpdo_complete_zipper_of_compression_blocked}
+    \uses{thm:normal_tensor_gram_rigidity,thm:glm_boundary_multiplicity_gauge,thm:normal_blocks_simultaneous_span}
     For~(1), assembling the block matrix $\mathcal O_{(i,\alpha),(j,\beta)}=(O^{i,j})_{\alpha,\beta}$
     turns row and column unitarity into $\mathcal O\mathcal O^\dagger=\Id$ and
     $\mathcal O^\dagger\mathcal O=\Id$, which are equivalent on finite-dimensional
@@ -1999,7 +1999,7 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
     $X O_{c_2}^{i,j}=O_{c_1}^{i,j}X$. Normality and pairwise gauge-phase
     separation (via Lemmas~\ref{thm:normal_tensor_gram_rigidity},
     \ref{thm:glm_boundary_multiplicity_gauge}, and
-    \ref{thm:mpdo_complete_zipper_of_compression_blocked}) force $X=0$ when
+    \ref{thm:normal_blocks_simultaneous_span}) force $X=0$ when
     $c_1\neq c_2$ and $X=(H^F_{a,b,c})_{\mu_1,\mu_2}\Id_{\chi_c}$ when
     $c_1=c_2=c$ (evaluating the scalar via the normalized trace). Linear
     independence of $\{W^F_{ab;c,\mu}\}_\mu$ (witnessed by $V^F_{ab;c,\nu}$)
@@ -2173,7 +2173,7 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{lem:mpo_automatic_periodic_adjoint_and_noniso_l,thm:gauge_invariance_normal,lem:gauge_phase_equiv_transport_same_dimension,lem:asymex_ising_fusion_similarity}
+    \uses{lem:mpo_automatic_periodic_adjoint_and_noniso_l,thm:gauge_invariance_normal,lem:asymex_ising_fusion_similarity}
     For~(1), word evaluation conjugates by $X^{-1}(\cdot)X$, so cyclicity of
     the trace preserves $O^{(L)}_O$ for every $L\ge 0$ (and hence
     periodic adjoint duality); similarity preserves both the matrix algebra
@@ -2553,7 +2553,7 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{lem:mpo_joint_weighted_prebialgebra,lem:mpo_joint_mixed_path_gap,lem:mpo_joint_open_endpoint_gap,thm:mpo_joint_both_periodic_endpoints,thm:mpo_joint_one_site_span,thm:mpo_joint_mixed_span,thm:mpo_joint_mixed_interior_support,thm:mpo_joint_inserted_injective,thm:mpo_joint_inserted_open_kernel,thm:mpo_joint_periodic_gap,thm:mpo_joint_endpoint_swap_periodic,thm:continuous_injective_range_projector,thm:mpo_mixed_interior,thm:spt_normalized_bond_interpolation,thm:block_sum_local_ground_space,thm:block_ground_space_continuity,thm:block_strict_knabe_window_simultaneous_injectivity,thm:mpo_mixed_open_gap_continuity,thm:parent_hamiltonian_gap_from_open_knabe_block,lem:compact_uniform_pos_nat_bounds}
+    \uses{lem:mpo_joint_weighted_prebialgebra,lem:mpo_joint_mixed_path_gap,lem:mpo_joint_open_endpoint_gap,thm:mpo_joint_both_periodic_endpoints,thm:mpo_joint_one_site_span,thm:mpo_joint_mixed_span,thm:mpo_joint_mixed_interior_support,thm:mpo_joint_inserted_injective,thm:mpo_joint_inserted_open_kernel,thm:mpo_joint_periodic_gap,thm:mpo_joint_endpoint_swap_periodic,thm:continuous_injective_range_projector,thm:mpo_mixed_interior,thm:spt_normalized_bond_interpolation,thm:block_sum_local_ground_space,thm:block_ground_space_continuity,thm:mpo_mixed_open_gap_continuity,thm:parent_hamiltonian_gap_from_open_knabe_block,lem:compact_uniform_pos_nat_bounds}
     For~(1), scaling each letter $C_x^p$ by the nonzero scalar $s_w(p)$ pulls
     out $\prod_{t=0}^{L-1} s_w(\sigma_t)$ from both inserted and ordinary word
     products, giving the $S_w^{\otimes L}$ factorizations and preserving
@@ -2602,7 +2602,7 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
     Lemma~\ref{thm:block_ground_space_continuity}. When $s=0$, $C_w=C$ reduces
     the gap to Lemma~\ref{lem:mpo_joint_mixed_path_gap}(4); when $s>0$, strict
     open-chain windows at $\gamma\in\{0,1\}$ (from~(2)) and on $(0,1)$ (from
-    Lemma~\ref{thm:block_strict_knabe_window_simultaneous_injectivity}) combine
+    Lemma~\ref{thm:block_strict_open_windows}) combine
     with open-kernel continuity (Lemma~\ref{thm:mpo_joint_inserted_open_kernel}),
     the Knabe criterion
     (Lemma~\ref{thm:parent_hamiltonian_gap_from_open_knabe_block}), endpoint

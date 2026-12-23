@@ -594,16 +594,14 @@ For MPDO renormalization fixed points:
   `nonempty_orthogonalCommutingSectorFamily_uncompressed`,
   `hasGSNNCHForm_of_bntLayerOrthogonal_uncompressed`), without transitively
   importing any active-physical-support compression module.
-- `cpsv16_vertical_sector_invertibility.tex` records the fixed contraction
-  families and product-generation theorem used in Appendix C.4. The later
-  mixed one-site/two-site comparison and zero-sector completion close the
-  density-weighted argument: Theorem 4.14(i)--(ii) is formalized under the
-  source's literal canonical-form and MPDO hypotheses, and the corresponding
-  (i)--(iii) equivalence is formalized for the documented active-support
-  correction of the printed fusion clause. See
-  `cpsv16_two_site_sector_unitary_gauge_gap.tex` and
-  `TNLean/MPS/MPDO/AmbientSectorMaps/BNTAlgebraTensorClauseReflectedTarget.lean`. The unrestricted printed
-  statement (iii), including inactive product sectors, is not claimed.
+- `cpgsv17_vertical_isometry_zero_sector.tex` and
+  `cpsv16_two_site_sector_unitary_gauge_gap.tex` concern Proposition 4.13 and
+  Appendix C.4: the vertical map is a coisometry when the physical space has a
+  zero sector, and the normal tensors of one site and of two sites are compared
+  through the positivity of the closed operators. Theorem 4.14(i)--(ii) is
+  formalized under the hypotheses of the source, and (i)--(iii) for the
+  coisometric reading of the fusion maps. The printed statement (iii) with
+  isometries, which fails for products that vanish, is not claimed.
 - [cpsv16_simple_tensor_nilpotency.tex](https://sirui-lu.com/QICLean/paper-gaps/cpsv16_simple_tensor_nilpotency.pdf) identifies the source's nilpotent BNT
   elements with nilpotent physical-trace transfer matrices. The formal
   predicate is `MPOTensor.IsSimple`: it existentially chooses a positive

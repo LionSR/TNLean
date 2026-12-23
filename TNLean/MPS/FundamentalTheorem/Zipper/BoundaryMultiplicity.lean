@@ -121,7 +121,7 @@ theorem isNIMRep_of_periodic_expansions_of_isInjective
     (hInj : ∀ x, Kraus.IsInjective (A x)) (hD : ∀ x, 0 < D x)
     (hne : MPSTensor.BlocksNotGaugePhaseEquiv A) : IsNIMRep N M := by
   obtain ⟨L, hL, hSpan⟩ :=
-    MPSTensor.exists_positive_wordTupleSpanTop_of_isInjective hInj hD hne
+    MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal (fun x ↦ (hInj x).isNormal) hD hne
   intro a b x y
   have he := sum_fusion_mul_eq_sum_mul_of_isMPOSymmetricFamily hfus hact hL
     (hSpan.linearIndependent_mpv hD) a b x y
@@ -173,8 +173,8 @@ theorem IsMPOFusionAlgebra.associative_of_isInjective
     (hne : MPSTensor.BlocksNotGaugePhaseEquiv O)
     (a b c q : Fin r) :
     ∑ e, N a b e * N e c q = ∑ f, N b c f * N a f q := by
-  obtain ⟨L, hL, hSpan⟩ := MPSTensor.exists_positive_wordTupleSpanTop_of_isInjective
-    hInj hχ hne
+  obtain ⟨L, hL, hSpan⟩ := MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal
+    (fun a ↦ (hInj a).isNormal) hχ hne
   exact hfus.associative_of_linearIndependent hL
     (linearIndependent_mpo_of_wordTupleSpanTop hSpan hχ) a b c q
 

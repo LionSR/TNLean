@@ -141,7 +141,7 @@ private theorem sequentialActionAnalysis_eq_sum_actionLMatrix
         (fusionThenActionAnalysis VF VA a b x ⟨⟨q.1, q.2.2⟩, ⟨y, q.2.1⟩⟩ :
           Matrix (Fin (D y)) (Fin (χ a * χ b * D x)) ℂ) := by
   obtain ⟨L, hL, hSpan⟩ :=
-    MPSTensor.exists_positive_wordTupleSpanTop_of_isInjective hInj hD hne
+    MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal (fun x ↦ (hInj x).isNormal) hD hne
   have h := actionLMatrix_analysis VF WF VA WA hF hA (fun y ↦ (hInj y).isNormal) hD a b x hL
     hSpan
   refine Matrix.ext fun (u : Fin (D y)) w ↦ ?_

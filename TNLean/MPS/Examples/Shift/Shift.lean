@@ -8,7 +8,7 @@ import Mathlib.LinearAlgebra.Matrix.Permutation
 import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 import TNLean.MPS.Operator.DensityOperator.AreaLaw
 import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
-import TNLean.MPS.CanonicalForm.SimpleMPO.StackedLayers
+import TNLean.MPS.Operator.Product.OperatorProduct
 import TNLean.MPS.MPU.Simple.SourceFactorContraction
 import TNLean.MPS.MPU.CanonicalForm.TensorProduct
 import QICLean.Algebra.Kronecker.MaximallyEntangled

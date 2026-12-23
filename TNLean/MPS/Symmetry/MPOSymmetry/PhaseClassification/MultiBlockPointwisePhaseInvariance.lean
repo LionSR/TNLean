@@ -4,7 +4,12 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.Operator.Interaction.GappedInteractionPath
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockWordSpanNormalization
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockDiagonalNormalization
+import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.BlockIntersectionBoundaryDecomposition
+import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
+import TNLean.MPS.Tensor.BondReindex
+import TNLean.MPS.Transfer.Spectrum.GaugePhase
 import TNLean.MPS.Symmetry.GroundPath.InjectiveTracePreservingGauge
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockSameGroundSpaceInvariance
 
@@ -29,8 +34,7 @@ multi-block (`s ≥ 1`) fusion-category MPO symmetries from a single Haar-cointe
    unconditional varying-bond fixed-`F` endpoint necessity from one Haar-cointegral endpoint or two
    unitary endpoints (`actionLMatrixPermGaugeEquiv_endpoints_of_hasMultiBlockHaarCointegral`,
    `unitaryActionLMatrixPermGaugeEquiv_endpoints_of_isFusionRing_isUnitary`).
-4. Periodic-adjoint unitalization (`exists_unital_normal_exact_action_of_periodicAdjoint`) and
-   block separation from one-site spanning (`blocksNotGaugePhaseEquiv_of_wordTupleSpanTop_one`).
+4. Periodic-adjoint unitalization (`exists_unital_normal_exact_action_of_periodicAdjoint`).
 
 **Scope restriction (multi-block Haar-cointegral endpoint and exact-MPS ground spaces):**
 Necessity applies to varying-bond pointwise-normal exact-MPS ground paths whose `t = 0` endpoint
@@ -216,13 +220,8 @@ theorem MultiBlockFusionPointwiseNormalMPSGroundPath.exists_subseq_perm_regauged
   refine ⟨M, L, fun F hFmove t ↦ ?_, fun t {_} hDA {_} hNA hSepA hGSA {_ _ _} hActA ↦
     actionLMatrixPermGaugeEquiv_of_same_multiBlockGroundSpace hDA (hD t) VF WF hF hNA hSepA hGSA
       hActA (hNorm t) (hU t) (hSep t) (hGS t) (hAct t), fun t₀ x hx ↦ ?_⟩
-  · have : ∀ y, NeZero (D t y) := fun y ↦ ⟨(hD t y).ne'⟩
-    have hNT : ∀ y, IsNormalTensor (A t y) := fun y ↦
-      (isNormalTensor_iff_isNormal_and_spectralRadius_eq_one (A t y)).mpr ⟨hNorm t y,
-        (Kraus.isPositiveMap_mapLM (A t y)).spectralRadius_eq_one_of_map_one_eq_one
-          (Kraus.map_one_of_isUnital (A t y) (hU t y))⟩
-    obtain ⟨Llen, hLpos, hSpan⟩ :=
-      MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal hNT (hD t) (hSep t)
+  · obtain ⟨Llen, hLpos, hSpan⟩ :=
+      MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal (hNorm t) (hD t) (hSep t)
     exact actionLMatrix_mem_multiBlockCoupledPentagonLocus_of_exact_action VF WF hF (hAct t)
       (hNorm t) (hD t) hFmove hLpos hSpan
   · have hMbound : ∀ (t : unitInterval) (a : Fin r) (u v : Fin s),
@@ -543,7 +542,7 @@ theorem unitaryActionLMatrixPermGaugeEquiv_endpoints_of_isFusionRing_isUnitary
     (hU₁ : IsUnitaryMultiBlockLSymbol (actionLMatrix WF VA₁ WA₁)) :
     UnitaryActionLMatrixPermGaugeEquiv WF VA₀ WA₀ WF VA₁ WA₁ := by
   obtain ⟨Llen, hLpos, hSpan₀⟩ :=
-    exists_positive_wordTupleSpanTop_of_isNormal_blocks hD₀ hA₀Norm hA₀Sep
+    MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal hA₀Norm hD₀ hA₀Sep
   have hPent₀ := multiBlockCoupledPentagon_of_exact_action VF WF hF hAct₀ hA₀Norm hD₀ hFmove
     hLpos hSpan₀
   have hH₀ := hasMultiBlockHaarCointegral_of_isUnitary hN hMe hPent₀ hU₀
@@ -730,18 +729,9 @@ theorem exists_unital_normal_exact_action_of_periodicAdjoint {d r s : ℕ} {χ :
   classical
   have : ∀ x, NeZero (D x) := fun x ↦ ⟨(hD x).ne'⟩
   choose B X ρ hBN hBU hρ hBeq hRay using fun x ↦ mb_exists_unital_normal_pos (hNorm x)
-  have hBSep : BlocksNotGaugePhaseEquiv B := fun x y hxy hdim hGP ↦ by
-    apply hSep x y hxy hdim
-    have hcast : ∀ {n₁ n₂ : ℕ} (h : n₁ = n₂) (S T : MPSTensor d n₁),
-        GaugePhaseEquiv S T →
-        GaugePhaseEquiv (cast (congrArg (MPSTensor d) h) S)
-          (cast (congrArg (MPSTensor d) h) T) := by rintro _ _ rfl _ _ h; exact h
-    have hcx : ((ρ x)⁻¹ : ℂ) ≠ 0 := by exact_mod_cast (inv_ne_zero (hρ x).ne')
-    have hcy : ((ρ y)⁻¹ : ℂ) ≠ 0 := by exact_mod_cast (inv_ne_zero (hρ y).ne')
-    exact GaugePhaseEquiv.trans
-      (hcast hdim (C x) (B x) ⟨X x, ((ρ x)⁻¹ : ℂ), hcx, fun i ↦ by simpa using hBeq x i⟩)
-      (GaugePhaseEquiv.trans hGP
-        (GaugePhaseEquiv.symm ⟨X y, ((ρ y)⁻¹ : ℂ), hcy, fun i ↦ by simpa using hBeq y i⟩))
+  have hBSep : BlocksNotGaugePhaseEquiv B := hSep.of_gaugePhaseEquiv fun x ↦
+    ⟨X x, ((ρ x)⁻¹ : ℂ), by exact_mod_cast (inv_ne_zero (hρ x).ne'), fun i ↦ by
+      simpa using hBeq x i⟩
   let G : ℕ → Matrix (Fin s) (Fin s) ℂ :=
     fun N ↦ Matrix.of fun y z ↦ ⟪mpvState (B y) N, mpvState (B z) N⟫_ℂ
   have hG : ∀ y z, Tendsto (fun N ↦ G N y z) atTop
@@ -840,15 +830,6 @@ theorem exists_unital_normal_exact_action_of_periodicAdjoint {d r s : ℕ} {χ :
     rw [hLock a x y (Nat.pos_of_ne_zero (Fin.pos μ).ne'), hBeq y p]
     simp only [VB, WB, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_assoc,
       ← Matrix.mul_assoc ((X y)⁻¹).val (X y).val, hXinv y, Matrix.one_mul]
-
-/-- Simultaneous one-site spanning `WordTupleSpanTop A 1` with positive bond dimensions implies
-`BlocksNotGaugePhaseEquiv A`. -/
-theorem blocksNotGaugePhaseEquiv_of_wordTupleSpanTop_one {d s : ℕ} {D : Fin s → ℕ}
-    (hD : ∀ x, 0 < D x) {A : ∀ x : Fin s, MPSTensor d (D x)} (hSpan : WordTupleSpanTop A 1) :
-    BlocksNotGaugePhaseEquiv A := fun x y hxy hdim ↦ by
-  have : ∀ z, NeZero (D z) := fun z ↦ ⟨(hD z).ne'⟩
-  simpa only [eqRec_eq_cast] using
-    MPSTensor.not_gaugePhaseEquiv_of_wordTupleSpanTop A hSpan y x (Ne.symm hxy) hdim
 
 end PeriodicAdjointUnitalization
 

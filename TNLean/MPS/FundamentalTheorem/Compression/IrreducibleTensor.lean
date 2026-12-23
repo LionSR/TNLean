@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
+import TNLean.Algebra.IrreducibleIntertwiner
 import TNLean.MPS.FundamentalTheorem.WordModule.SimpleSeparation
 import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
 import TNLean.MPS.FundamentalTheorem.Compression.LabelledFlag
@@ -41,7 +42,7 @@ A combination of words `a` is an element of the word algebra; it is evaluated on
 
 * `MPSTensor.isIrreducibleAction_and_pos_iff_isSimpleModule`,
   `MPSTensor.isIrreducibleAction_of_isNormal`: irreducible tensors and simple modules.
-* `MPSTensor.eq_zero_or_exists_inverse_of_intertwines`,
+* `Matrix.IsIrreducibleAction.eq_zero_or_exists_inverse_of_intertwines`,
   `MPSTensor.exists_eq_smul_one_of_intertwines`, `MPSTensor.exists_eq_smul_of_intertwines`: Schur's
   lemma.
 * `MPSTensor.exists_eval_eq_of_pairwise_not_isGaugeRelated`,
@@ -61,10 +62,10 @@ theorem of matrix product states*, Lemma 3.1, Theorem 4.2 and Corollary 4.3.
 ## Schur's lemma for irreducible tensors, with the gauge relation
 
 An intertwiner `X C^i = C'^i X` of two irreducible tensors is zero or invertible, and in the second
-case the two tensors are gauge related. The kernel of `X` is invariant under the letters
-of `C` and its range under those of `C'`; this is
-`MPSTensor.eq_zero_or_exists_inverse_of_intertwines`, and the inverse of `X` gives the gauge
-relation.
+case the two tensors are gauge related. The kernel of `X` is invariant under the letters of `C` and
+its range under those of `C'`; this is
+`Matrix.IsIrreducibleAction.eq_zero_or_exists_inverse_of_intertwines`, and the inverse of `X` gives
+the gauge relation.
 
 ### Main results
 
@@ -145,43 +146,6 @@ theorem isIrreducibleAction_of_isNormal {D : ℕ} (C : MPSTensor d D) (hC : Krau
 
 /-! ### Schur's lemma -/
 
-/-- **Schur's lemma, first assertion** (*The asymmetric fundamental theorem of matrix product
-states*, Lemma 3.1): an intertwiner `X C^i = C'^i X` of two irreducible tensors is zero or
-invertible, and then the bond dimensions agree. The kernel of `X` is invariant under `C` and its
-range under `C'`. -/
-theorem eq_zero_or_exists_inverse_of_intertwines {D D' : ℕ} {C : MPSTensor d D}
-    {C' : MPSTensor d D'} (hC : Matrix.IsIrreducibleAction C)
-    (hC' : Matrix.IsIrreducibleAction C') {X : Matrix (Fin D') (Fin D) ℂ}
-    (hX : ∀ i, X * C i = C' i * X) :
-    X = 0 ∨ ∃ Y : Matrix (Fin D) (Fin D') ℂ, X * Y = 1 ∧ Y * X = 1 ∧ D = D' := by
-  by_cases hX0 : X = 0
-  · exact Or.inl hX0
-  right
-  have hker : Matrix.IsInvariantSubmodule C (LinearMap.ker (Matrix.toLin' X)) := by
-    intro i v hv
-    rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hv ⊢
-    rw [Matrix.mulVec_mulVec, hX i, ← Matrix.mulVec_mulVec, hv, Matrix.mulVec_zero]
-  have hran : Matrix.IsInvariantSubmodule C' (LinearMap.range (Matrix.toLin' X)) := by
-    rintro i _ ⟨v, rfl⟩
-    refine ⟨C i *ᵥ v, ?_⟩
-    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, hX i]
-  have hinj : LinearMap.ker (Matrix.toLin' X) = ⊥ := (hC _ hker).resolve_right fun h =>
-    hX0 (Matrix.toLin'.map_eq_zero_iff.1 (LinearMap.ker_eq_top.1 h))
-  have hsurj : LinearMap.range (Matrix.toLin' X) = ⊤ := (hC' _ hran).resolve_left fun h =>
-    hX0 (Matrix.toLin'.map_eq_zero_iff.1 (LinearMap.range_eq_bot.1 h))
-  let e := LinearEquiv.ofBijective (Matrix.toLin' X)
-    ⟨LinearMap.ker_eq_bot.1 hinj, LinearMap.range_eq_top.1 hsurj⟩
-  refine ⟨LinearMap.toMatrix' (e.symm : (Fin D' → ℂ) →ₗ[ℂ] (Fin D → ℂ)), ?_, ?_, ?_⟩
-  · apply Matrix.toLin'.injective
-    rw [Matrix.toLin'_apply', Matrix.mulVecLin_mul, LinearMap.mulVecLin_toMatrix',
-      Matrix.toLin'_apply', Matrix.mulVecLin_one]
-    exact LinearMap.ext fun v => e.apply_symm_apply v
-  · apply Matrix.toLin'.injective
-    rw [Matrix.toLin'_apply', Matrix.mulVecLin_mul, LinearMap.mulVecLin_toMatrix',
-      Matrix.toLin'_apply', Matrix.mulVecLin_one]
-    exact LinearMap.ext fun v => e.symm_apply_apply v
-  · simpa using e.finrank_eq
-
 /-- A normal tensor of positive bond dimension has a nonzero letter. -/
 theorem exists_ne_zero_of_isNormal_of_pos {D : ℕ} {C : MPSTensor d D} (hC : Kraus.IsNormal C)
     (hD : 0 < D) : ∃ i, C i ≠ 0 := by
@@ -206,7 +170,7 @@ theorem exists_eq_smul_one_of_intertwines {D : ℕ} {C : MPSTensor d D}
     intro i
     rw [Matrix.sub_mul, Matrix.mul_sub, hX i, Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul,
       Matrix.mul_one]
-  rcases eq_zero_or_exists_inverse_of_intertwines hC hC hint with h | ⟨Y, -, hYX, -⟩
+  rcases hC.eq_zero_or_exists_inverse_of_intertwines hC hint with h | ⟨Y, -, hYX, -⟩
   · exact sub_eq_zero.1 h
   · exfalso
     have h1 : (X - c • 1) *ᵥ v = 0 := by
@@ -244,7 +208,7 @@ theorem eq_zero_of_intertwines_of_not_isGaugeRelated {D D' : ℕ} {C : MPSTensor
     {C' : MPSTensor d D'} (hC : Matrix.IsIrreducibleAction C)
     (hC' : Matrix.IsIrreducibleAction C') {X : Matrix (Fin D') (Fin D) ℂ}
     (hX : ∀ i, X * C i = C' i * X) (hne : ¬ IsGaugeRelated C C') : X = 0 := by
-  refine (eq_zero_or_exists_inverse_of_intertwines hC hC' hX).resolve_right ?_
+  refine (hC.eq_zero_or_exists_inverse_of_intertwines hC' hX).resolve_right ?_
   rintro ⟨Y, hXY, hYX, -⟩
   refine hne ⟨Y, X, hYX, hXY, fun i => ?_⟩
   calc C i * Y = Y * (X * C i) * Y := by rw [← Matrix.mul_assoc, hYX, Matrix.one_mul]
@@ -564,7 +528,7 @@ theorem eq_zero_or_isGaugeRelated_of_intertwines_of_isIrreducibleAction {D D' : 
     (hC' : Matrix.IsIrreducibleAction C') {X : Matrix (Fin D') (Fin D) ℂ}
     (hX : ∀ i, X * C i = C' i * X) :
     X = 0 ∨ ((∃ Y : Matrix (Fin D) (Fin D') ℂ, X * Y = 1 ∧ Y * X = 1) ∧ IsGaugeRelated C C') := by
-  rcases eq_zero_or_exists_inverse_of_intertwines hC hC' hX with h | ⟨Y, hXY, hYX, -⟩
+  rcases hC.eq_zero_or_exists_inverse_of_intertwines hC' hX with h | ⟨Y, hXY, hYX, -⟩
   · exact Or.inl h
   · exact Or.inr ⟨⟨Y, hXY, hYX⟩, IsGaugeRelated.symm ⟨X, Y, hXY, hYX, fun i => (hX i).symm⟩⟩
 

@@ -4,8 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.Preparation.BlockSum.ShortRangeHeisenbergGap
-import TNLean.MPS.ParentHamiltonian.Gap.PrimitiveBlockGapThreshold
-import TNLean.MPS.ParentHamiltonian.Gap.PrimitiveBlockOpenGapAllLengths
+import TNLean.MPS.ParentHamiltonian.Gap.BlockParentGap
 
 /-!
 # Sharpness of the simultaneous-spanning range for canonical parent Hamiltonians
@@ -216,7 +215,7 @@ theorem exists_hamiltonian_parentRingInteraction_shortRangeHeisenbergTensor_unif
       (Matrix.toEuclideanLin
         (parentRingInteraction shortRangeHeisenbergTensor R N).hamiltonian) z →
       z = 0 ∨ (γ : ℂ) ≤ z :=
-  exists_hamiltonian_parentRingInteraction_toTensorFromBlocks_uniform_gap_of_wordTupleSpanTop
+  exists_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_of_wordTupleSpanTop
     (fun _ => (1 : ℂ)) shortRangeHeisenbergBlock (fun _ => one_ne_zero)
     (S := 2) (by decide) wordTupleSpanTop_shortRangeHeisenbergBlock_two hR
 

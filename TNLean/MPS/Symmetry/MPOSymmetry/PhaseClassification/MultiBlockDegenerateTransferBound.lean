@@ -792,13 +792,8 @@ theorem exists_uniform_unital_transfer_bound_of_multiBlock_gapped_path {d : ℕ}
     exists_tpGauge_of_isNormal_unital' (hBnorm y) (hBU y)
   have hCnorm : ∀ y, Kraus.IsNormal (C y) :=
     fun y ↦ isNormal_of_gaugeEquiv (hBnorm y) (hGauge y)
-  have hCsep : BlocksNotGaugePhaseEquiv C := fun y w hyw hdim hGP ↦ by
-    apply hBsep y w hyw hdim
-    have haux : ∀ {Dy Dw : ℕ} (By Cy : MPSTensor d Dy) (h : Dy = Dw), GaugeEquiv By Cy →
-        GaugeEquiv (cast (congrArg (MPSTensor d) h) By)
-          (cast (congrArg (MPSTensor d) h) Cy) := by rintro Dy _ By Cy rfl hg; exact hg
-    exact GaugePhaseEquiv.trans (haux (B y) (C y) hdim (hGauge y)).toGaugePhaseEquiv
-      (hGP.trans (hGauge w).symm.toGaugePhaseEquiv)
+  have hCsep : BlocksNotGaugePhaseEquiv C :=
+    hBsep.of_gaugePhaseEquiv fun y ↦ (hGauge y).toGaugePhaseEquiv
   have hCgs : IsMultiBlockGroundSpace (h γ) C :=
     isMultiBlockGroundSpace_of_samePositiveMpvRay hBgs fun y N _ ↦ by
       rw [show (mpv (B y) : Cfg d N → ℂ) = mpv (C y) from funext fun σ ↦ hmpv y N σ]

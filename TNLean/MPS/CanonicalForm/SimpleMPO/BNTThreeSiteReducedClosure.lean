@@ -8,8 +8,8 @@ import QICLean.Algebra.Combinatorics.TupleEquiv
 import TNLean.MPS.CanonicalForm.SimpleMPO.BNTClosingSelection
 import TNLean.MPS.CanonicalForm.SimpleMPO.BNTThreeSiteCollapse
 import TNLean.MPS.Operator.DensityOperator.MutualInfoMonotone
-import TNLean.MPS.CanonicalForm.VerticalForm.SectorTrace
 import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
+import TNLean.MPS.Operator.DensityOperator.ZCL
 
 /-!
 # Three-site reduced states from BNT closing matrices

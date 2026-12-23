@@ -14,6 +14,7 @@ import QICLean.Analysis.Projection.OverlapMatrix
 import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
 import Mathlib.Analysis.SpecificLimits.Basic
 import QICLean.Analysis.Projection.ProjectorSumConvergence
+import TNLean.MPS.CanonicalForm.BNT.Separation
 
 /-!
 # Scalar compression of an interior observable to a primitive MPS ground space
@@ -276,8 +277,7 @@ theorem bulkObservable_iSup_groundSpace_compression_tendsto_zero
     (A : ∀ i, MPTensor α (Fin (D i)))
     (ρ : ∀ i, Matrix (Fin (D i)) (Fin (D i)) ℂ)
     (hP : ∀ i, Kraus.HasComplementaryFixedPointGap (A i) (ρ i)) (hρ : ∀ i, (ρ i).PosDef)
-    (hDistinct : ∀ i j, i ≠ j → ∀ h : D j = D i,
-      ¬ GaugePhaseEquiv (h ▸ A j) (A i))
+    (hDistinct : BlocksNotGaugePhaseEquiv A)
     (ω : ι) {k : ℕ} (X : Matrix (Fin k → α) (Fin k → α) ℂ)
     (hcenter : observableInsertionExpectation (A ω) (ρ ω) X = 0)
     {κ : Type*} {f : Filter κ} {ℓ r : κ → ℕ}
@@ -307,7 +307,7 @@ theorem bulkObservable_iSup_groundSpace_compression_tendsto_zero
     exact hN.eventually (eventually_all.2 fun i => eventually_all.2 fun j =>
       eventually_all.2 fun hij =>
         (hP i).eventually_norm_inner_map_groundSpace_le_of_inequivalent
-          (hP j) (hρ i) (hρ j) (hDistinct i j hij) hε)
+          (hP j) (hρ i) (hρ j) (hDistinct.forall_ne_transport i j hij) hε)
   · exact Eventually.of_forall fun n => norm_toEuclideanCLM_bulkObservable_le X (ℓ n) (r n)
   · intro i
     by_cases hi : i = ω
@@ -315,7 +315,7 @@ theorem bulkObservable_iSup_groundSpace_compression_tendsto_zero
       exact (hP ω).bulkObservable_groundSpace_compression_tendsto_zero
         (hρ ω) X hcenter hℓ hr
     · exact (hP i).bulkObservable_cross_groundSpace_compression_tendsto_zero_of_inequivalent
-        (hP ω) (hρ i) (hρ ω) (hDistinct i ω hi) X hℓ
+        (hP ω) (hρ i) (hρ ω) (hDistinct.forall_ne_transport i ω hi) X hℓ
 
 end MPSTensor
 

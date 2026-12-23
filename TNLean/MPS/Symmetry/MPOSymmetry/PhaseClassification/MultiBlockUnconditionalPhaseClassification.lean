@@ -282,8 +282,8 @@ theorem actionLMatrixPermGaugeEquiv_of_hasMultiBlockHaarCointegral
   exact Q.actionLMatrixPermGaugeEquiv_embedded_endpoints_of_hasMultiBlockHaarCointegral hχ hD₀ hD₁
     VF WF hF emb₀ emb₁ (fun x ↦ (hSpan₀.isInjective_one x).isNormal)
     (fun x ↦ (hSpan₁.isInjective_one x).isNormal)
-    (blocksNotGaugePhaseEquiv_of_wordTupleSpanTop_one hD₀ hSpan₀)
-    (blocksNotGaugePhaseEquiv_of_wordTupleSpanTop_one hD₁ hSpan₁)
+    (hSpan₀.blocksNotGaugePhaseEquiv hD₀)
+    (hSpan₁.blocksNotGaugePhaseEquiv hD₁)
     (isMultiBlockGroundSpace_parent_rotatePhysical_isometry hs hD₀ hSpan₀ emb₀.isometry)
     (isMultiBlockGroundSpace_parent_rotatePhysical_isometry hs hD₁ hSpan₁ emb₁.isometry)
     hAct₀ hAct₁ hFmove hHaar₀
@@ -298,8 +298,8 @@ theorem actionLMatrixPermGaugeEquiv_of_isFusionRing
   exact Q.actionLMatrixPermGaugeEquiv_embedded_endpoints_of_isFusionRing hχ hD₀ hD₁
     VF WF hF emb₀ emb₁ (fun x ↦ (hSpan₀.isInjective_one x).isNormal)
     (fun x ↦ (hSpan₁.isInjective_one x).isNormal)
-    (blocksNotGaugePhaseEquiv_of_wordTupleSpanTop_one hD₀ hSpan₀)
-    (blocksNotGaugePhaseEquiv_of_wordTupleSpanTop_one hD₁ hSpan₁)
+    (hSpan₀.blocksNotGaugePhaseEquiv hD₀)
+    (hSpan₁.blocksNotGaugePhaseEquiv hD₁)
     (isMultiBlockGroundSpace_parent_rotatePhysical_isometry hs hD₀ hSpan₀ emb₀.isometry)
     (isMultiBlockGroundSpace_parent_rotatePhysical_isometry hs hD₁ hSpan₁ emb₁.isometry)
     hAct₀ hAct₁ hN hMe₀ hFmove
@@ -317,8 +317,8 @@ theorem unitaryActionLMatrixPermGaugeEquiv_of_isFusionRing_isUnitary
   exact Q.unitaryActionLMatrixPermGaugeEquiv_embedded_endpoints_of_isFusionRing_isUnitary hχ hD₀ hD₁
     VF WF hF emb₀ emb₁ (fun x ↦ (hSpan₀.isInjective_one x).isNormal)
     (fun x ↦ (hSpan₁.isInjective_one x).isNormal)
-    (blocksNotGaugePhaseEquiv_of_wordTupleSpanTop_one hD₀ hSpan₀)
-    (blocksNotGaugePhaseEquiv_of_wordTupleSpanTop_one hD₁ hSpan₁)
+    (hSpan₀.blocksNotGaugePhaseEquiv hD₀)
+    (hSpan₁.blocksNotGaugePhaseEquiv hD₁)
     (isMultiBlockGroundSpace_parent_rotatePhysical_isometry hs hD₀ hSpan₀ emb₀.isometry)
     (isMultiBlockGroundSpace_parent_rotatePhysical_isometry hs hD₁ hSpan₁ emb₁.isometry)
     hAct₀ hAct₁ hN hMe₀ hFmove hU₀ hU₁

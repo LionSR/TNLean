@@ -4,8 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import QICLean.Spectral.Gap.EigenvalueGap
-import TNLean.MPS.CanonicalForm.BlockSeparation.SharpBlocking
-import TNLean.MPS.ParentHamiltonian.Gap.PrimitiveBlockOpenGapAllLengths
+import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
+import TNLean.MPS.ParentHamiltonian.Gap.BlockParentGap
 import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenFiniteRangeKnabeGap
 import TNLean.MPS.ParentHamiltonian.Continuity.OpenGapContinuity
 import TNLean.MPS.ParentHamiltonian.Continuity.OpenParentInteractionGap
@@ -170,8 +170,8 @@ theorem exists_uniform_block_hamiltonian_parentChainInteraction_gap_of_compact_i
   have hRcap : 3 * cap ^ 5 ≤ R := hR
   have hSpan (x : X) : WordTupleSpanTop (A x) S := by
     obtain ⟨L, hL, hBound, hSpanL⟩ :=
-      exists_positive_wordTupleSpanTop_succ_le_three_cap_pow_five_of_isNormalTensor
-        (A x) hCap (le_max_left _ _) (hNormal x) (hDistinct x)
+      exists_wordTupleSpanTop_succ_le_three_mul_pow_five (A x) (fun j ↦ (hNormal x j).isNormal)
+        (fun j ↦ NeZero.pos _) (hDistinct x) hCap (le_max_left _ _)
     exact wordTupleSpanTop_of_ge (A x) hL hSpanL (by dsimp only [S]; omega)
   exact
     exists_uniform_hamiltonian_parentChainInteraction_toTensorFromBlocks_gap_of_compact_all_lengths
@@ -266,8 +266,8 @@ theorem exists_uniform_block_openParentInteraction_gap_of_compact_isNormalTensor
     lt_of_lt_of_le zero_lt_one (le_max_right _ _)
   have hSpanR (x : X) : WordTupleSpanTop (A x) R := by
     obtain ⟨S, hS, hBound, hSpan⟩ :=
-      exists_positive_wordTupleSpanTop_succ_le_three_cap_pow_five_of_isNormalTensor
-        (A x) hCap (le_max_left _ _) (hNormal x) (hDistinct x)
+      exists_wordTupleSpanTop_succ_le_three_mul_pow_five (A x) (fun j ↦ (hNormal x j).isNormal)
+        (fun j ↦ NeZero.pos _) (hDistinct x) hCap (le_max_left _ _)
     exact wordTupleSpanTop_of_ge (A x) hS hSpan (by omega)
   obtain ⟨γ, hγ, hGap⟩ :=
     exists_uniform_block_hamiltonian_parentChainInteraction_gap_of_compact_isNormalTensor

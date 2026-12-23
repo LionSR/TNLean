@@ -126,55 +126,6 @@ theorem toTensorFromBlocks_mul_blockInclusion {α : Type*} {r : ℕ} {dim : Fin 
     Matrix.reindexLinearEquiv_mul ℂ ℂ e (Equiv.refl _) (Equiv.refl _),
     Matrix.blockDiagonal'_mul_sigmaBlockInclusion]
 
-/-- Flatten the dependent block coordinates after reindexing the block family by an
-equivalence. -/
-noncomputable def blockIndexCoordinateEquiv {r : ℕ} {ι : Type*}
-    (dim : Fin r → ℕ) (e : ι ≃ Fin r) :
-    (Σ k : ι, Fin (dim (e k))) ≃ Fin (∑ k : Fin r, dim k) :=
-  (Equiv.sigmaCongr e (fun _ => Equiv.refl _)).trans finSigmaFinEquiv
-
-/-- Exact letterwise reindexing of a heterogeneous block-diagonal tensor.
-
-The right side is assembled in the `ι` block order and then permuted into the flattened
-coordinates of the original `Fin r` family. -/
-theorem toTensorFromBlocks_eq_reindex_blockDiagonal_equiv {α : Type*}
-    {r : ℕ} {ι : Type*} [DecidableEq ι]
-    {dim : Fin r → ℕ} (μ : Fin r → ℂ)
-    (A : (k : Fin r) → MPTensor α (Fin (dim k))) (e : ι ≃ Fin r) (i : α) :
-    toTensorFromBlocks (α := α) μ A i =
-      Matrix.reindex (blockIndexCoordinateEquiv dim e) (blockIndexCoordinateEquiv dim e)
-        (Matrix.blockDiagonal' fun k : ι => μ (e k) • A (e k) i) := by
-  classical
-  let se : (Σ k : ι, Fin (dim (e k))) ≃ (Σ k : Fin r, Fin (dim k)) :=
-    Equiv.sigmaCongr e (fun _ => Equiv.refl _)
-  have hrawInv :
-      Matrix.reindex se.symm se.symm
-          (Matrix.blockDiagonal' (fun k : Fin r => μ k • A k i)) =
-        Matrix.blockDiagonal' (fun k : ι => μ (e k) • A (e k) i) := by
-    ext x y
-    rcases x with ⟨kx, x⟩
-    rcases y with ⟨ky, y⟩
-    simp only [Matrix.reindex_apply]
-    dsimp [se]
-    by_cases h : kx = ky
-    · subst ky
-      change Matrix.blockDiagonal' (fun k : Fin r => μ k • A k i)
-        ⟨e kx, x⟩ ⟨e kx, y⟩ = _
-      simp
-    · rw [Matrix.blockDiagonal'_apply_ne _ _ _ h]
-      rw [Matrix.blockDiagonal'_apply_ne]
-      exact fun he => h (e.injective he)
-  have hraw :
-      Matrix.blockDiagonal' (fun k : Fin r => μ k • A k i) =
-        Matrix.reindex se se
-          (Matrix.blockDiagonal' fun k : ι => μ (e k) • A (e k) i) :=
-    (Equiv.symm_apply_eq (Matrix.reindex se se)).mp hrawInv
-  change Matrix.reindex finSigmaFinEquiv finSigmaFinEquiv
-      (Matrix.blockDiagonal' (fun k : Fin r => μ k • A k i)) = _
-  rw [hraw]
-  ext a b
-  rfl
-
 /-- Word evaluation of `toTensorFromBlocks` is the reindexed block diagonal of
 the component word evaluations, with the scalar weight `μ k` contributing the
 factor `(μ k) ^ w.length` on block `k`. -/
@@ -208,8 +159,8 @@ closed-chain coefficients as the tensor on the retained space.
 The positive-length restriction is necessary because the tensors may have
 different bond dimensions, hence different length-zero traces. -/
 theorem sameMPV₂Pos_of_coisometry_reconstruction
-    {κ : Type*} {d n : ℕ} (T : MPTensor κ (Fin d)) (B : MPTensor κ (Fin n))
-    (U : Matrix (Fin n) (Fin d) ℂ)
+    {κ m n : Type*} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
+    (T : MPTensor κ m) (B : MPTensor κ n) (U : Matrix n m ℂ)
     (hU : U * Uᴴ = 1)
     (hReconstruct : ∀ v, T v = Uᴴ * B v * U) :
     SameMPV₂Pos T B := by
@@ -232,8 +183,17 @@ theorem sameMPV₂Pos_of_coisometry_reconstruction
     omega
   obtain ⟨v, w, hw⟩ := List.exists_cons_of_ne_nil hword
   simp only [mpv, coeff, hw]
-  rw [hEval v w]
-  exact Matrix.trace_conjTranspose_mul_mul_of_mul_conjTranspose_eq_one U hU _
+  rw [hEval v w, Matrix.trace_mul_cycle, hU, Matrix.one_mul]
+
+/-- The matrix product vectors of a weighted direct sum are the weighted sums of those of the
+summands. -/
+theorem mpv_blockDiagonal'_smul {α ι : Type*} [Fintype ι] [DecidableEq ι] {n : ι → Type*}
+    [∀ k, Fintype (n k)] [∀ k, DecidableEq (n k)] (μ : ι → ℂ) (A : ∀ k, MPTensor α (n k))
+    {N : ℕ} (σ : Fin N → α) :
+    mpv (fun a ↦ Matrix.blockDiagonal' fun k ↦ μ k • A k a : MPTensor α (Σ k, n k)) σ =
+      ∑ k, μ k ^ N * mpv (A k) σ := by
+  simp [mpv, coeff, Kraus.evalWord_blockDiagonal'_smul, Matrix.trace_blockDiagonal',
+    Matrix.trace_smul]
 
 /-- MPV of `toTensorFromBlocks` expands as a sum over blocks. -/
 theorem mpv_toTensorFromBlocks_eq_sum {α : Type*}

@@ -106,8 +106,7 @@ theorem exists_aligned_hamiltonian_chainTranslates_gap_of_blocked_primitive_fami
     (B : ∀ j, MPTensor (Fin L → α) (Fin (E j))) (hμ : ∀ j, μ j ≠ 0)
     (ρ : ∀ j, Matrix (Fin (E j)) (Fin (E j)) ℂ)
     (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (B j) (ρ j)) (hρ : ∀ j, (ρ j).PosDef)
-    (hDistinct : ∀ i j, i ≠ j → ∀ e : E j = E i,
-      ¬ GaugePhaseEquiv (e ▸ B j) (B i))
+    (hDistinct : BlocksNotGaugePhaseEquiv B)
     (hJoint : ∀ N, ((groundSpace (Kraus.block A L) N).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap) =
       ((groundSpace (toTensorFromBlocks (μ := μ) B) N).map (WithLp.linearEquiv 2 ℂ
@@ -125,7 +124,8 @@ theorem exists_aligned_hamiltonian_chainTranslates_gap_of_blocked_primitive_fami
     eventually_ker_hamiltonian_chainTranslates_blockedInteractionMatrix_eq_map_groundSpace
       A h hh (K := K) hcover hker
   obtain ⟨γ, hγ, hGap⟩ := exists_hamiltonian_chainTranslates_gap_of_eventual_kernel
-    μ B hμ ρ hP hρ hDistinct (blockedInteractionMatrix h L K)
+    μ B hμ (fun j ↦ isNormal_of_hasComplementaryFixedPointGap_with_posDef (hP j) (hρ j))
+    hDistinct (blockedInteractionMatrix h L K)
     (blockedInteractionMatrix_posSemidef h hh L K)
     (hker'.mono fun N hN => hN.trans (hJoint N))
   have hM : 0 < ((K * L + 1 - R : ℕ) : ℝ) := by
@@ -160,10 +160,8 @@ theorem IsPeriodic.exists_aligned_hamiltonian_chainTranslates_gap_of_eventual_ke
   obtain ⟨g, _hg, dim, hdim, B, ρ, hP, hρ, hDistinct, hJoint⟩ :=
     hA.exists_inequivalent_primitive_groundStatePresentation
   let : ∀ j, NeZero (dim j) := fun j => ⟨Nat.ne_of_gt (hdim j)⟩
-  have hDistinct' : ∀ i j, i ≠ j → ∀ e : dim j = dim i,
-      ¬ GaugePhaseEquiv (e ▸ B j) (B i) := hDistinct.forall_ne_transport
   exact exists_aligned_hamiltonian_chainTranslates_gap_of_blocked_primitive_family
     (K := R + 1) A (fun _ => 1) B (fun _ => one_ne_zero)
-    ρ hP hρ hDistinct' hJoint h hh
+    ρ hP hρ hDistinct hJoint h hh
     (by nlinarith [hA.period_pos]) hker
 end MPSTensor

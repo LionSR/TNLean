@@ -1,77 +1,19 @@
 \section{Matched sectors, coefficients and copy weights}
 \label{sec:sector_bnt_full_basis_global_gauge}
 
-Let $P$ and $Q$ be BNT canonical forms (Definition~\ref{def:sector_bnt_cf}).
-The vectors of their total tensors are assumed proportional at all sufficiently
-large lengths only.
-
-% Scope restriction (left-canonical basis tensors): the comparison theorem
-% behind Theorem~\ref{thm:cpgsv_multiblock_ft_source}. See
-% docs/paper-gaps/tnlean_bnt_ft_theorem_surface.tex.
-\begin{theorem}[Multi-block fundamental theorem in left-canonical gauge]%
-    \label{thm:cpgsv_multiblock_ft_left_canonical}
-    \lean{MPSTensor.fundamentalTheorem_proportional_canonicalForm}
-    \leanok
-    \uses{def:sector_bnt_cf,def:gauge_phase_equiv,def:eventually_nonzero_proportional_mpv}
-    As in \cite[Appendix MPV theorem statement, lines~1167--1170, and proof
-        line~1182]{Cirac2016MPDO_arXiv}, let $P$ and $Q$ be BNT canonical forms
-    whose total tensors generate eventually nonzero proportional MPV families.
-    Then there are a bijection $\beta:J(Q)\simeq J(P)$ with
-    $\dim P_{\beta(k)}=\dim Q_k$, scalars $\zeta_k$ with $|\zeta_k|=1$, and
-    invertible matrices $X_k$ such that, for every sector $k$ and physical
-    index $i$,
-    \begin{align}
-        Q_k^i
-         & = \zeta_k X_k P_{\beta(k)}^i X_k^{-1}.
-        \label{eq:ft_gauge_relation}
-    \end{align}
-    Diagrammatically, the gauge relation (\ref{eq:ft_gauge_relation}) reads
-    \begin{center}
-        % Q_k^i = zeta_k X_k P_{beta(k)}^i X_k^{-1}: the gauge X_k and its
-        % inverse ride the virtual bond.  Both sides expose one virtual
-        % index at each end and one physical leg, so the two sides carry
-        % the same boundary signature
-        % (virtual-west=1 | virtual-east=1 | physical-up=1).
-        \tenkzkernel
-        \begin{tenkz}[rows={wire}, cols=1, west=open, east=open]
-            \tn[label pos=s, ports={90:physical:$i$}]{Q_k}
-        \end{tenkz}
-        $ = \zeta_k$
-        \begin{tenkz}[rows={wire}, cols=3, west=open, east=open]
-            \tn[skin=ring]{X_k} &
-            \tn[label pos=s, ports={90:physical:$i$}]{P_{\beta(k)}} &
-            \tn[skin=ring]{X_k^{-1}}
-        \end{tenkz}
-    \end{center}
-    with every open virtual end a matrix index.
-\end{theorem}
-
-\begin{proof}\leanok
-    \uses{thm:sector_bnt_proportional_exact_match,lem:sector_bnt_nondecaying_gauge_phase,lem:gauge_phase_equiv_cast_compose,thm:gauge_phase_mpv_scaling,lem:sector_bnt_norm_phase_of_matched_mpv}
-    By Lemma~\ref{thm:sector_bnt_proportional_exact_match}, applied to $(P,Q)$
-    and to $(Q,P)$, every sector of either form has a sector of the other with a
-    non-decaying overlap, and by
-    Lemma~\ref{lem:sector_bnt_nondecaying_gauge_phase} the two basis tensors are
-    then gauge-phase equivalent. Two sectors of $P$ with a common partner in $Q$
-    would be gauge-phase equivalent to each other
-    (Lemma~\ref{lem:gauge_phase_equiv_cast_compose}), which the BNT condition
-    excludes; the same holds with $P$ and $Q$ exchanged. Hence every sector has
-    exactly one partner, and the partners define $\beta$. The gauge-phase
-    equivalences give $X_k$ and $\zeta_k\ne0$ with (\ref{eq:ft_gauge_relation}),
-    so that $V^{(N)}(Q_k)=\zeta_k^NV^{(N)}(P_{\beta(k)})$ by
-    Lemma~\ref{thm:gauge_phase_mpv_scaling}, and
-    Lemma~\ref{lem:sector_bnt_norm_phase_of_matched_mpv} gives $|\zeta_k|=1$.
-\end{proof}
+Theorem~\ref{thm:sector_bnt_proportional_exact_match} matches the basis tensors
+of two sector decompositions $P$ and $Q$. The coefficients of the matched
+sectors then determine the numbers of copies and the copy weights.
 
 \begin{lemma}[Coefficient identity from matched phases]%
     \label{lem:sector_bnt_coeff_identity_via_matched_mpv_phase}
     \lean{MPSTensor.coeff_identity_via_matched_mpv_phase}
     \leanok
-    \uses{def:sector_bnt_cf,def:same_mpv2_pos}
+    \uses{def:sector_weight_data,def:same_mpv2_pos}
     As in \cite[Appendix MPV proof, lines~1187--1188]{Cirac2016MPDO_arXiv}, let
-    $P$ be a BNT canonical form and $Q$ a sector decomposition, whose total
-    tensors have the same MPV family at every positive length. Suppose that
-    there are a bijection $\beta:J(Q)\simeq J(P)$ and scalars $\zeta_k\in\C$
+    $P$ and $Q$ be sector decompositions whose total tensors have the same MPV
+    family at every positive length, and let the vectors $\ket{V^{(N)}(P_j)}$ be
+    linearly independent for all sufficiently large $N$. Suppose that there are a bijection $\beta:J(Q)\simeq J(P)$ and scalars $\zeta_k\in\C$
     such that, for every $k$, every positive length $N$, and every spin
     configuration $\sigma$ of length $N$,
     \begin{align}
@@ -85,10 +27,8 @@ large lengths only.
 
 \begin{proof}\leanok
     \uses{lem:sector_bnt_single_witness_comparison}
-    The vectors $\ket{V^{(N)}(P_j)}$ are linearly independent for all
-    sufficiently large $N$, because $P$ is a BNT canonical form.
-    Lemma~\ref{lem:sector_bnt_single_witness_comparison} applies at each of
-    these lengths with the scalar $1$.
+    Lemma~\ref{lem:sector_bnt_single_witness_comparison} applies with the scalar
+    $1$ at every large length.
 \end{proof}
 
 \begin{lemma}[Copy weights from coefficient identities]%
@@ -109,39 +49,6 @@ large lengths only.
     \uses{lem:sector_bnt_matched_sector_weight_equiv}
     Lemma~\ref{lem:sector_bnt_matched_sector_weight_equiv} applies to each
     matched pair of sectors.
-\end{proof}
-
-\begin{theorem}[Matched sectors, copies and weights in the equal case]%
-    \label{thm:ft_sector_bnt_equal_sector_data_different_dims}
-    \lean{MPSTensor.ft_sector_bnt_equal_sector_data}
-    \leanok
-    \uses{def:same_mpv2_pos,def:sector_bnt_cf}
-    As in \cite[Corollary~2.11 and Appendix~A, lines~1182--1188]
-    {Cirac2016MPDO_arXiv}, let $P$ and $Q$ be BNT canonical forms whose total
-    tensors generate the same MPV family at every positive length. Then there
-    are a bijection $\beta:J(Q)\simeq J(P)$ with $\dim P_{\beta(k)}=\dim Q_k$,
-    phases $\zeta_k$ with $|\zeta_k|=1$, invertible matrices $X_k$, and
-    bijections $\tau_k$ of the copies of the matched sectors such that
-    \begin{align}
-        Q_k^i
-         & =\zeta_kX_kP_{\beta(k)}^iX_k^{-1},
-        \notag                                    \\
-        \nu_{k,q}
-         & =\zeta_k^{-1}\mu_{\beta(k),\tau_k(q)}
-        \label{eq:ft_equal_sector_data}
-    \end{align}
-    for every sector $k$, copy $q$, and physical index $i$.
-\end{theorem}
-
-\begin{proof}\leanok
-    \uses{thm:cpgsv_multiblock_ft_left_canonical,thm:gauge_phase_mpv_scaling,lem:sector_bnt_coeff_identity_via_matched_mpv_phase,lem:sector_bnt_copy_matching_of_coeff_identity}
-    Equality of the vectors is proportionality with scalar $1$, so
-    Theorem~\ref{thm:cpgsv_multiblock_ft_left_canonical} gives $\beta$,
-    $\zeta_k$ and $X_k$. By Lemma~\ref{thm:gauge_phase_mpv_scaling} the vectors
-    of matched basis tensors satisfy (\ref{eq:ft_phase_relation_hyp}), and
-    Lemma~\ref{lem:sector_bnt_coeff_identity_via_matched_mpv_phase} gives
-    $c_N^{(\beta(k))}(P)=\zeta_k^Nc_N^{(k)}(Q)$ for all sufficiently large $N$.
-    Lemma~\ref{lem:sector_bnt_copy_matching_of_coeff_identity} gives the $\tau_k$.
 \end{proof}
 
 \section{The equal-MPV global gauge}
@@ -173,7 +80,14 @@ tensors.
     the sectors of two sector decompositions $P$ and $Q$ be matched by a
     bijection $\beta:J(Q)\simeq J(P)$ with $\dim P_{\beta(k)}=\dim Q_k$, nonzero
     scalars $\zeta_k$, invertible matrices $X_k$, and bijections $\tau_k$ of the
-    copies satisfying (\ref{eq:ft_equal_sector_data}). Then $P_{\mathrm{tot}}$
+    copies such that, for all $k$, $q$ and $i$,
+    \begin{align}
+        Q_k^i     & =\zeta_kX_kP_{\beta(k)}^iX_k^{-1},
+        \notag                                         \\
+        \nu_{k,q} & =\zeta_k^{-1}\mu_{\beta(k),\tau_k(q)}.
+        \label{eq:ft_equal_sector_data}
+    \end{align}
+    Then $P_{\mathrm{tot}}$
     and $Q_{\mathrm{tot}}$ have the same bond dimension $D$, and there is
     $Y\in\GL_D(\C)$ such that $Q_{\mathrm{tot}}^i=YP_{\mathrm{tot}}^iY^{-1}$ for
     every physical index $i$. If every $X_k$ is unitary, then so is $Y$.

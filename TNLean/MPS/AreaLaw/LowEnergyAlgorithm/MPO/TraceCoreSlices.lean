@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
-import TNLean.MPS.CanonicalForm.SimpleMPO.StackedLayers
 import TNLean.MPS.Operator.Product.OperatorProduct
 import Mathlib.Data.Fin.Tuple.Basic
 import Mathlib.Data.Fin.Rev

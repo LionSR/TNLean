@@ -339,37 +339,21 @@
     limit exists.
 \end{proof}
 
-
 The corresponding generic result is proved in the companion quantum-channel volume~\cite[``Map on the second tensor factor'']{QICLean2026Blueprint}.
-
-
 
 The corresponding generic result is proved in the companion quantum-channel volume~\cite[``Independent maps on both tensor factors'']{QICLean2026Blueprint}.
 
-
-
 The corresponding generic result is proved in the companion quantum-channel volume~\cite[``Positivity under a map on the first tensor factor'']{QICLean2026Blueprint}.
-
-
 
 The corresponding generic result is proved in the companion quantum-channel volume~\cite[``Positivity under a map on the second tensor factor'']{QICLean2026Blueprint}.
 
-
-
 The corresponding generic result is proved in the companion quantum-channel volume~\cite[``Positivity under independent maps'']{QICLean2026Blueprint}.
-
-
 
 The corresponding generic result is proved in the companion quantum-channel volume~\cite[``Data processing on the first tensor factor'']{QICLean2026Blueprint}.
 
-
-
 The corresponding generic result is proved in the companion quantum-channel volume~\cite[``Data processing on the second tensor factor'']{QICLean2026Blueprint}.
 
-
-
 The corresponding generic result is proved in the companion quantum-channel volume~\cite[``Data processing for bipartite mutual information'']{QICLean2026Blueprint}.
-
 
 \begin{definition}[Local maps across a consecutive bipartition]
     \label{def:mpdo_split_normalized_mpo}
@@ -435,24 +419,23 @@ The corresponding generic result is proved in the companion quantum-channel volu
     mutual informations.
 \end{proof}
 
-\begin{lemma}[Nonvanishing of positive-length BNT-refined RFP rings]
+\begin{lemma}[Nonzero traces of a renormalization fixed point]
     \label{lem:mpdo_rfp_positive_length_trace_nonzero}
-    \lean{MPOTensor.firstSiteMatrix_one,
-        MPOTensor.trace_mpo_ne_zero_of_isHorizontalCF_isMPDO_isRFPViaTS}
+    \lean{MPOTensor.IsRFPViaTS.trace_mpo_ne_zero}
     \leanok
-    \uses{def:is_rfp_via_ts}
-    Let $M$ be in BNT-refined horizontal form, generate positive
-    semidefinite ring operators, and satisfy the local renormalization
-    fixed-point equations. This horizontal hypothesis is stronger than
-    CPSV canonical form.
-    Then $\tr\rho^{(N)}(M)\neq0$ for every $N\geq1$.
+    \uses{def:is_rfp_via_ts,def:cpsv_canonical_form,def:mpdo}
+    Let $M\neq0$ be in canonical form, generate matrix product density operators,
+    and be a renormalization fixed point. Then $\tr\rho^{(N)}(M)\neq0$ for every
+    $N\geq1$.
 \end{lemma}
 
 \begin{proof}\leanok
-    BNT-refined horizontal form gives a nonzero sector compression
-    for one positive length. Positivity makes its trace nonzero. The fixed-point
-    equations make the physical-trace transfer idempotent, so the trace of its
-    positive powers is independent of the positive exponent.
+    \uses{lem:vertical_letters_from_slices,thm:rfp_via_ts_physical_trace_idempotent}
+    If all positive operators $\rho^{(N)}(M)$ had trace zero, they would vanish,
+    and then $M=0$ by Lemma~\ref{lem:vertical_letters_from_slices}. Hence some
+    trace is nonzero. The physical-trace transfer is idempotent for a
+    renormalization fixed point, and $\tr\rho^{(N)}(M)=\tr(\mathcal T_M^N)$ is
+    therefore the same number for all $N\geq1$.
 \end{proof}
 
 \begin{lemma}[Trace-normalized renormalization fixed points saturate the area law]
@@ -477,17 +460,18 @@ The corresponding generic result is proved in the companion quantum-channel volu
     $I_{L+1}(M)$.
 \end{proof}
 
-\begin{corollary}[Horizontal renormalization fixed points saturate the area law]
+\begin{corollary}[Renormalization fixed points saturate the area law]
     \label{cor:mpdo_horizontal_rfp_implies_sal}
     \lean{MPOTensor.isSAL_of_isRFPViaTS}
     \leanok
-    \uses{lem:mpdo_rfp_positive_length_trace_nonzero,thm:mpdo_rfp_implies_sal}
-    Let $M$ be in BNT-refined horizontal form, generate positive
-    semidefinite ring operators, and satisfy the local renormalization
-    fixed-point equations of Definition~4.1. Then $M$ saturates the area law.
+    \uses{def:cpsv_canonical_form,def:mpdo,def:is_rfp_via_ts}
+    Let $M\neq0$ be in canonical form, generate matrix product density operators,
+    and be a renormalization fixed point. Then $M$ saturates the area law
+    \cite[Appendix~C, lines~1333--1341]{Cirac2016MPDO_arXiv}.
 \end{corollary}
 
 \begin{proof}\leanok
+    \uses{lem:mpdo_rfp_positive_length_trace_nonzero,thm:mpdo_rfp_implies_sal}
     Lemma~\ref{lem:mpdo_rfp_positive_length_trace_nonzero} gives nonzero trace
     at every positive length, so
     Lemma~\ref{thm:mpdo_rfp_implies_sal} yields area-law saturation.
@@ -513,22 +497,6 @@ The corresponding generic result is proved in the companion quantum-channel volu
     $\tr[\rho^{(1)}(M)]=\tr(\mathcal T_M)=0$, contradicting nonvanishing at
     length one. Thus the idempotence is nontrivial, and
     Lemma~\ref{thm:mpdo_rfp_implies_sal} gives saturation of the area law.
-\end{proof}
-
-\begin{corollary}[Horizontal renormalization fixed points have ZCL and SAL]
-    \label{cor:mpdo_horizontal_rfp_implies_zcl_and_sal}
-    \leanok
-    \uses{lem:mpdo_rfp_positive_length_trace_nonzero,thm:mpdo_rfp_implies_zcl_and_sal,cor:mpdo_horizontal_rfp_implies_sal}
-    Let $M$ be in BNT-refined horizontal form, generate positive
-    semidefinite ring operators, and satisfy the local renormalization
-    fixed-point equations of Definition~4.1. Then
-    $\mathcal T_M^2=\mathcal T_M$ and $M$ saturates the area law.
-\end{corollary}
-
-\begin{proof}\leanok
-    Lemma~\ref{lem:mpdo_rfp_positive_length_trace_nonzero} gives nonzero trace
-    at every positive length, so
-    Lemma~\ref{thm:mpdo_rfp_implies_zcl_and_sal} gives both conclusions.
 \end{proof}
 
 \begin{lemma}[Nonnegativity of block entropies]

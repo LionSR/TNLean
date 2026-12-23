@@ -194,8 +194,8 @@ theorem blockPeriodicMpvMapES_jointMixedEndpointInterpolation_injective
     have : ∀ x, NeZero (D₀ x) := fun x ↦ ⟨Nat.ne_of_gt (hD₀ x)⟩
     exact blockPeriodicMpvMapES_injective_of_wordTupleSpanTop
       (jointMixedEndpointLeftTensor A₀ d₁ D₁)
-      (wordTupleSpanTop_of_ge_of_pos _
-        (wordTupleSpanTop_jointMixedEndpointLeftTensor A₀ A₁ h₀ h₁) one_pos hN)
+      (wordTupleSpanTop_of_ge _ one_pos
+        (wordTupleSpanTop_jointMixedEndpointLeftTensor A₀ A₁ h₀ h₁) hN)
   · by_cases h1 : (γ : ℝ) = 1
     · have hEq : blockPeriodicMpvMapES (jointMixedEndpointInterpolation A₀ A₁ γ) N =
           (physicalReindexLinearIsometryEquiv
@@ -221,15 +221,15 @@ theorem blockPeriodicMpvMapES_jointMixedEndpointInterpolation_injective
         (jointMixedEndpointPhysicalSwap d₀ d₁ D₀ D₁) N).injective.comp
         (blockPeriodicMpvMapES_injective_of_wordTupleSpanTop
           (jointMixedEndpointLeftTensor A₁ d₀ D₀)
-          (wordTupleSpanTop_of_ge_of_pos _
-            (wordTupleSpanTop_jointMixedEndpointLeftTensor A₁ A₀ h₁ h₀) one_pos hN))
+          (wordTupleSpanTop_of_ge _ one_pos
+            (wordTupleSpanTop_jointMixedEndpointLeftTensor A₁ A₀ h₁ h₀) hN))
     · have hIoo : (γ : ℝ) ∈ Set.Ioo (0 : ℝ) 1 :=
         mem_Ioo_of_not_endpoint (by tauto)
       have : ∀ x, NeZero (D₀ x + D₁ x) := fun x ↦ ⟨by have := hD₀ x; omega⟩
       exact blockPeriodicMpvMapES_injective_of_wordTupleSpanTop
         (jointMixedEndpointInterpolation A₀ A₁ γ)
-        (wordTupleSpanTop_of_ge_of_pos _
-          (wordTupleSpanTop_jointMixedEndpointInterpolation A₀ A₁ h₀ h₁ hIoo) one_pos hN)
+        (wordTupleSpanTop_of_ge _ one_pos
+          (wordTupleSpanTop_jointMixedEndpointInterpolation A₀ A₁ h₀ h₁ hIoo) hN)
 
 /-- The periodic block states `mpv (jointMixedEndpointInterpolation A₀ A₁ γ x)` are linearly
 independent for every `γ ∈ [0, 1]` and every ring length `N ≥ 1`, without sector separation.

@@ -4,8 +4,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.ParentHamiltonian.Continuity.CompactParentInteractionGap
-import TNLean.MPS.ParentHamiltonian.Gap.CanonicalOpenGap
-import TNLean.MPS.ParentHamiltonian.Gap.Comparison.PeriodicRangeComparison
+import TNLean.MPS.ParentHamiltonian.Gap.CanonicalParentGap
+import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
+import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
+import QICLean.Spectral.Gap.PositiveComparisonGap
 import QICLean.ManyBody.Hamiltonian.KernelGap
 import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
@@ -66,6 +68,25 @@ theorem IsParentInteraction.exists_pos_hamiltonian_chainTranslates_comparison
   refine ⟨κ, C, hκ, hC, fun N ↦ ⟨?_, ?_⟩⟩
   · simpa only [hamiltonian_chainTranslates_smul] using hamiltonian_chainTranslates_mono hLower N
   · simpa only [hamiltonian_chainTranslates_smul] using hamiltonian_chainTranslates_mono hUpper N
+
+/-- The Hamiltonians of the open-chain translates of a positive parent interaction and of the
+canonical parent interaction on the open chain have identical kernels at every length.
+Source: CPGSV21, arXiv:2011.12127, lines 2170--2172. -/
+theorem IsParentInteraction.ker_hamiltonian_chainTranslates_eq_ker_parentChainInteraction
+    {A : MPTensor α (Fin D)} {h : Matrix (Fin R → α) (Fin R → α) ℂ}
+    (hh : IsParentInteraction A R (Matrix.toEuclideanLin h)) (N : ℕ) :
+    LinearMap.ker (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) =
+      LinearMap.ker (Matrix.toEuclideanLin (parentChainInteraction A R N).hamiltonian) := by
+  obtain ⟨κ, C, hκ, hC, hComparison⟩ := hh.exists_pos_hamiltonian_chainTranslates_comparison
+  refine ((Matrix.isPositive_toEuclideanLin_iff.mpr
+    (posSemidef_hamiltonian_parentChainInteraction A R N)).ker_eq_of_smul_le_of_le_smul
+    (Matrix.isPositive_toEuclideanLin_iff.mpr
+      (ManyBody.Interaction.posSemidef_hamiltonian_chainTranslates
+        (Matrix.isPositive_toEuclideanLin_iff.mp hh.isPositive) N)) hκ zero_lt_one hC ?_ ?_).symm
+  · rw [Complex.ofReal_one, one_smul, ← map_smul, Matrix.toEuclideanLin_le_toEuclideanLin_iff]
+    exact (hComparison N).1
+  · rw [Complex.ofReal_one, one_smul, ← map_smul, Matrix.toEuclideanLin_le_toEuclideanLin_iff]
+    exact (hComparison N).2
 
 /-- A uniform gap of the Hamiltonian of the canonical parent interaction on the open chain
 transfers to the open-chain translates of a fixed positive parent interaction. Each gap is stated
@@ -145,7 +166,7 @@ theorem _root_.MPTensor.CanonicalFormData.exists_openInteraction_uniform_gap_of_
     ∃ δ : ℝ, 0 < δ ∧ ∀ N : ℕ, R ≤ N → ∀ μ : ℂ, Module.End.HasEigenvalue
       (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) μ →
         μ = 0 ∨ (δ : ℂ) ≤ μ := by
-  obtain ⟨γ, hγ, hGap⟩ := data.exists_hamiltonian_parentChainInteraction_gap_of_wordTupleSpanTop
+  obtain ⟨γ, hγ, hGap⟩ := data.exists_parentChainInteraction_gap_of_wordTupleSpanTop
     hS hSpan hR
   exact hh.exists_hamiltonian_chainTranslates_uniform_gap_of_canonical_gap hγ hGap
 
@@ -166,7 +187,7 @@ theorem _root_.MPTensor.CanonicalFormData.exists_uniform_openInteraction_gap_of_
     ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ K, ∀ N : ℕ, R ≤ N → ∀ μ : ℂ, Module.End.HasEigenvalue
       (Matrix.toEuclideanLin (chainTranslates R N (H x)).hamiltonian) μ →
         μ = 0 ∨ (δ : ℂ) ≤ μ := by
-  obtain ⟨γ, hγ, hGap⟩ := data.exists_hamiltonian_parentChainInteraction_gap_of_wordTupleSpanTop
+  obtain ⟨γ, hγ, hGap⟩ := data.exists_parentChainInteraction_gap_of_wordTupleSpanTop
     hS hSpan hR
   exact exists_uniform_hamiltonian_chainTranslates_gap_of_compact_canonical_gap
     (fun _ ↦ A) continuous_const H hH hParent hK hγ (fun _ _ N hN ↦ hGap N hN)

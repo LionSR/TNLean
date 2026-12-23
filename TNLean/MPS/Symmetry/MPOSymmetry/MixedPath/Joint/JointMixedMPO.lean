@@ -543,19 +543,6 @@ variable {d₀ d₁ r s : ℕ} {χ₀ χ₁ : Fin r → ℕ} {D₀ D₁ : Fin s 
   (hSpan₀ : WordTupleSpanTop A₀ 1) (hSpan₁ : WordTupleSpanTop A₁ 1)
   (hD₀ : ∀ y, 0 < D₀ y) (hD₁ : ∀ y, 0 < D₁ y)
 
-private theorem isInjective_of_wordTupleSpanTop_one {d : ℕ} {D : Fin s → ℕ}
-    {A : ∀ x : Fin s, MPSTensor d (D x)} (hSpan : WordTupleSpanTop A 1) (x : Fin s) :
-    Kraus.IsInjective (A x) := by
-  classical
-  have htop := (wordTupleSpanTop_one_iff A).mp hSpan
-  apply top_unique
-  intro M _
-  have hM : Pi.single x M ∈ Submodule.span ℂ (Set.range fun i => fun y => A y i) := by
-    rw [htop]; exact Submodule.mem_top
-  have hmap := Submodule.apply_mem_span_image_of_mem_span (LinearMap.proj x) hM
-  rw [LinearMap.proj_apply, Pi.single_eq_same, ← Set.range_comp] at hmap
-  exact hmap
-
 private theorem jointMixedMPO_fusion_00 (a b : Fin r)
     (hF₀ : ∀ a b,
       IsBiorthogonalDecomposition (MPOTensor.mulTensor (O₀ a) (O₀ b))
@@ -637,8 +624,8 @@ private theorem jointMixedMPO_fusion_01 (a b : Fin r) (x y : Fin s)
             (.inr (.inl ⟨y, p₁, p₂⟩)) (.inr (.inl ⟨x, q₁, q₂⟩)) *
           mixedEndpointFusionAnalysis (VF₀ a b c μ) (VF₁ a b c μ)) (α, β) (γ, δ) := by
   classical
-  have hInj₀ : ∀ z, Kraus.IsInjective (A₀ z) := isInjective_of_wordTupleSpanTop_one hSpan₀
-  have hInj₁ : ∀ z, Kraus.IsInjective (A₁ z) := isInjective_of_wordTupleSpanTop_one hSpan₁
+  have hInj₀ : ∀ z, Kraus.IsInjective (A₀ z) := hSpan₀.isInjective_one
+  have hInj₁ : ∀ z, Kraus.IsInjective (A₁ z) := hSpan₁.isInjective_one
   rw [Fintype.sum_sum_type, Fintype.sum_sum_type, Fintype.sum_sum_type]
   simp only [jointMixedMPOLetter, mul_zero, Finset.sum_const_zero, add_zero, zero_add]
   rcases α with α | α <;> rcases β with β | β <;> rcases γ with γ | γ <;> rcases δ with δ | δ
@@ -672,8 +659,8 @@ private theorem jointMixedMPO_fusion_10 (a b : Fin r) (x y : Fin s)
             (.inr (.inr (.inl ⟨y, p₁, p₂⟩))) (.inr (.inr (.inl ⟨x, q₁, q₂⟩))) *
           mixedEndpointFusionAnalysis (VF₀ a b c μ) (VF₁ a b c μ)) (α, β) (γ, δ) := by
   classical
-  have hInj₀ : ∀ z, Kraus.IsInjective (A₀ z) := isInjective_of_wordTupleSpanTop_one hSpan₀
-  have hInj₁ : ∀ z, Kraus.IsInjective (A₁ z) := isInjective_of_wordTupleSpanTop_one hSpan₁
+  have hInj₀ : ∀ z, Kraus.IsInjective (A₀ z) := hSpan₀.isInjective_one
+  have hInj₁ : ∀ z, Kraus.IsInjective (A₁ z) := hSpan₁.isInjective_one
   rw [Fintype.sum_sum_type, Fintype.sum_sum_type, Fintype.sum_sum_type]
   simp only [jointMixedMPOLetter, mul_zero, Finset.sum_const_zero, add_zero, zero_add]
   rcases α with α | α <;> rcases β with β | β <;> rcases γ with γ | γ <;> rcases δ with δ | δ

@@ -11,9 +11,9 @@ import TNLean.MPS.Tensor.DirectSum.MatchedBlocks
 /-!
 # Exact reconstruction from a basis of normal tensors
 
-A weighted direct sum of left-canonical primitive irreducible blocks is related to the assembled
+A weighted direct sum of left-canonical normal tensors is related to the assembled
 tensor of its grouping into phase classes by one similarity, letter by letter
-(`exists_isLeftCanonicalBNTPresentation_exact_of_tp_primitive_irr_blocks`). This strengthens the
+(`exists_isLeftCanonicalBNTPresentation_exact_of_normalTensor_blocks`). This strengthens the
 equality of matrix product vectors of `PreparedBlocks`.
 
 Hence every nonzero tensor in canonical form is `A^i = U† X P^i X⁻¹ U`, with `P` assembled from a
@@ -29,18 +29,15 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α]
 
-/-- Left-canonical primitive irreducible blocks admit an exact reconstruction from a basis of
+/-- Left-canonical normal tensors admit an exact reconstruction from a basis of
 normal tensors: with the phase-class scalars absorbed into the copy weights, one similarity relates
 the direct sum of the blocks to the assembled tensor.
 
 Source: arXiv:1606.00608, lines 237--301, 1080--1117, and 1135--1148;
 arXiv:2011.12127, lines 1831--1885. -/
-theorem exists_isLeftCanonicalBNTPresentation_exact_of_tp_primitive_irr_blocks
+theorem exists_isLeftCanonicalBNTPresentation_exact_of_normalTensor_blocks
     {r : ℕ} {dim : Fin r → ℕ} (μ : Fin r → ℂ) (blocks : (k : Fin r) → MPTensor α (Fin (dim k)))
-    (hDim : ∀ k, 0 < dim k)
-    (hTP : ∀ k, IsLeftCanonical (blocks k))
-    (hPrim : ∀ k, _root_.IsPrimitive (Kraus.mapLM (blocks k)))
-    (hIrr : ∀ k, Kraus.IsIrreducibleFamily (blocks k))
+    (hNormal : ∀ k, IsNormalTensor (blocks k)) (hLeft : ∀ k, IsLeftCanonical (blocks k))
     (hμne : ∀ k, μ k ≠ 0) (hr : 0 < r) :
     ∃ P : SectorDecomposition α, IsLeftCanonicalBNTPresentation P ∧
       ∃ (hTotal : P.totalDim = ∑ k, dim k) (Y : GL (Fin (∑ k, dim k)) ℂ),
@@ -51,12 +48,12 @@ theorem exists_isLeftCanonicalBNTPresentation_exact_of_tp_primitive_irr_blocks
                 Matrix (Fin (∑ k, dim k)) (Fin (∑ k, dim k)) ℂ) (P.toTensor i) *
             ((Y⁻¹ : GL (Fin (∑ k, dim k)) ℂ) :
               Matrix (Fin (∑ k, dim k)) (Fin (∑ k, dim k)) ℂ) := by
-  have : ∀ k, NeZero (dim k) := fun k => ⟨(hDim k).ne'⟩
+  have : ∀ k, NeZero (dim k) := fun k => ⟨(hNormal k).bondDim_ne_zero⟩
   let classes := mpvPhaseClassData blocks
   let P := collapsedBntSectorDecomp μ blocks hμne
   choose hEq G hG using fun y : (j : Fin classes.g) × Fin (classes.copies j) =>
-    exists_gauge_choose_MPVBlockPhaseEquiv_of_tp_primitive_irr
-      (hTP _) (hTP _) (hPrim _) (hPrim _) (hIrr _) (hIrr _) (classes.enum_phase y.1 y.2)
+    exists_gauge_of_eventually_mpv_eq_pow_mul (hNormal _).isNormal (hNormal _).isNormal
+      ((Filter.eventually_gt_atTop 0).mono (classes.enum_phase y.1 y.2).choose_spec.2)
   choose X X' hXX' hX'X _ hX using fun y => exists_rectangular_conj_of_cast (hEq y) (G y) (hG y)
   obtain ⟨Y, Y', hYY', hY'Y, -, hY⟩ :=
     SectorDecomposition.exists_conj_toTensorFromBlocks_of_matched (P := P) classes.enumEquiv μ
@@ -67,8 +64,8 @@ theorem exists_isLeftCanonicalBNTPresentation_exact_of_tp_primitive_irr_blocks
         rfl
   obtain ⟨hTotal, Z, -, hZ⟩ := exists_cast_conj_of_rectangular hYY' hY'Y fun i => by
     simpa only [one_mul] using hY (fun _ _ => 1) i
-  exact ⟨P, isLeftCanonicalBNTPresentation_collapsedBntSectorDecomp_of_tp_primitive_irr_blocks
-    μ blocks hDim hTP hPrim hIrr hμne hr, hTotal, Z, hZ⟩
+  exact ⟨P, isLeftCanonicalBNTPresentation_collapsedBntSectorDecomp μ blocks hNormal hLeft hμne hr,
+    hTotal, Z, hZ⟩
 
 variable {D : ℕ} {A : MPTensor α (Fin D)}
 
@@ -127,10 +124,11 @@ theorem _root_.MPTensor.CanonicalFormData.exists_isLeftCanonicalBNTPresentation_
             ((X : Matrix _ _ ℂ) * P.toTensor i *
               (↑(X⁻¹) : Matrix _ _ ℂ)) * U := by
   have : ∀ k, NeZero (data.dim k) := fun k => ⟨(data.dim_pos k).ne'⟩
-  choose σ _ _ hTP hGauge hPrim hIrr using fun k => (data.blocks_normal k).exists_tpGauge
+  choose σ _ _ hTP hGauge _ _ using fun k => (data.blocks_normal k).exists_tpGauge
   obtain ⟨P, hBNT, hTotal, Y, hY⟩ :=
-    exists_isLeftCanonicalBNTPresentation_exact_of_tp_primitive_irr_blocks data.weights
-      (fun k => Kraus.tpGauge (data.blocks k) (σ k)) data.dim_pos hTP hPrim hIrr
+    exists_isLeftCanonicalBNTPresentation_exact_of_normalTensor_blocks data.weights
+      (fun k => Kraus.tpGauge (data.blocks k) (σ k))
+      (fun k => IsNormalTensor.of_gaugeEquiv (data.blocks_normal k) (hGauge k).symm) hTP
       data.weights_ne_zero (data.r_pos_of_ne_zero hA)
   exact ⟨P, hBNT, hTotal, exists_coisometry_of_conj_cast hTotal _ hY
     (gaugeEquiv_toTensorFromBlocks_of_blockGauge _ _ _ hGauge) data.coisometric data.reconstruct⟩

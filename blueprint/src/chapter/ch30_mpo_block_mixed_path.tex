@@ -562,7 +562,7 @@ $(A^p_x)_{x\in X}$ satisfying $\operatorname{span}_i\bigoplus_x(A^p_x)^i
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{lem:mpo_joint_open_endpoint_gap,lem:mpo_joint_mixed_mpo,lem:mpo_joint_polar_support,thm:mpo_joint_mixed_span,thm:mpo_joint_mixed_interior_support,thm:mpo_joint_mixed_open_kernel,thm:mpo_joint_periodic_active,thm:mpo_joint_cyclic_penalty,thm:mpo_joint_endpoint_swap_periodic,thm:mpo_joint_both_periodic_endpoints,thm:block_ground_space_continuity,thm:block_strict_knabe_window_simultaneous_injectivity,thm:parent_hamiltonian_gap_from_open_knabe_block,lem:compact_uniform_pos_nat_bounds}
+    \uses{lem:mpo_joint_open_endpoint_gap,lem:mpo_joint_mixed_mpo,lem:mpo_joint_polar_support,thm:mpo_joint_mixed_span,thm:mpo_joint_mixed_interior_support,thm:mpo_joint_mixed_open_kernel,thm:mpo_joint_periodic_active,thm:mpo_joint_cyclic_penalty,thm:mpo_joint_endpoint_swap_periodic,thm:mpo_joint_both_periodic_endpoints,thm:block_ground_space_continuity,thm:parent_hamiltonian_gap_from_open_knabe_block,lem:compact_uniform_pos_nat_bounds}
     Continuity of the extended two-site interaction follows from
     Lemma~\ref{thm:mpo_joint_mixed_open_kernel}, and agreement with the
     canonical two-site parent interaction on $(0,1)$ follows from
@@ -683,7 +683,7 @@ recovers the continuous extended joint interaction verbatim on $[0,1]$
         MPSTensor.MPOSymmetry.exists_positive_wordTupleSpanTop_jointMixedMPO}
     \leanok
     \discussion{10762}
-    \uses{lem:mpo_joint_mixed_mpo,def:glm_boundary_decomposition,def:blocks_not_gauge_phase_equiv,def:blockwise_product_word_span,thm:mpdo_complete_zipper_of_compression_blocked}
+    \uses{lem:mpo_joint_mixed_mpo,def:glm_boundary_decomposition,def:blocks_not_gauge_phase_equiv,def:blockwise_product_word_span,thm:normal_blocks_simultaneous_span}
     Let $\{A^0_x\}_{x=0}^{s-1}$ and $\{A^1_x\}_{x=0}^{s-1}$ be endpoint block
     families on $\C^{d_0}$ and $\C^{d_1}$ with positive block bond dimensions
     $D^0_x,D^1_x>0$, and let $\{T_{0,a}\}_{a=0}^{r-1}$ and
@@ -725,7 +725,7 @@ recovers the continuous extended joint interaction verbatim on $[0,1]$
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{lem:mpo_joint_mixed_mpo,def:blocks_not_gauge_phase_equiv,def:blockwise_product_word_span,thm:mpdo_complete_zipper_of_compression_blocked}
+    \uses{lem:mpo_joint_mixed_mpo,def:blocks_not_gauge_phase_equiv,def:blockwise_product_word_span,thm:normal_blocks_simultaneous_span}
     For~(1), embedding the analysis and synthesis maps for label $a$ into the
     $a$th virtual summand preserves both biorthogonality across
     $(y,a,\mu)$ and the sum of blockwise letter reconstructions:
@@ -792,7 +792,7 @@ recovers the continuous extended joint interaction verbatim on $[0,1]$
     $\chi_0(a)=\chi_0(b)$ by comparing traces, and (\ref{eq:mpo_joint_sep_left})
     yields gauge-phase equivalence of $T_{0,a}$ and $T_{0,b}$, forcing $a=b$.
     Part~(4) follows immediately from~(2), (3), and
-    Lemma~\ref{thm:mpdo_complete_zipper_of_compression_blocked}.
+    Theorem~\ref{thm:normal_blocks_simultaneous_span}.
 \end{proof}
 
 \begin{definition}[Sector-chain compatibility and multi-block joint fusion data]

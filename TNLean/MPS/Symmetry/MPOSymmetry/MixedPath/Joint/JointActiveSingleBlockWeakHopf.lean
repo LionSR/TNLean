@@ -259,39 +259,6 @@ private theorem isNormal_endpoints_of_mixedEndpointMPO_isInjective {D₀ D₁ χ
       suffices π₁ _ = 0 by rw [this]; exact Submodule.zero_mem _
       exact Matrix.ext fun α β ↦ by rw [hπ₁]; rfl
 
-private theorem blocksNotGaugePhaseEquiv_of_wordTupleSpanTop_one {r d : ℕ} {χ : Fin r → ℕ}
-    {M : ∀ a : Fin r, MPOTensor d (χ a)} (hDim : ∀ a, 0 < χ a)
-    (hSpan : WordTupleSpanTop M 1) : BlocksNotGaugePhaseEquiv M := by
-  classical
-  intro a b hab hdim ⟨X, ζ, _, hX⟩
-  let e := (finCongr hdim).symm
-  let L : (∀ c : Fin r, Matrix (Fin (χ c)) (Fin (χ c)) ℂ) →ₗ[ℂ]
-      Matrix (Fin (χ b)) (Fin (χ b)) ℂ :=
-    { toFun := fun Y ↦ Y b - ζ • ((X : Matrix _ _ ℂ) * (Y a).submatrix e e *
-        ((X⁻¹ : GL _ ℂ) : Matrix _ _ ℂ))
-      map_add' := fun Y₁ Y₂ ↦ by
-        simp only [Pi.add_apply, Matrix.submatrix_add, Matrix.mul_add, Matrix.add_mul, smul_add]
-        abel
-      map_smul' := fun c Y ↦ by
-        simp only [Pi.smul_apply, Matrix.submatrix_smul, Matrix.mul_smul, Matrix.smul_mul,
-          smul_comm c ζ, smul_sub, RingHom.id_apply] }
-  have hle : Submodule.span ℂ (Set.range (MPSTensor.wordTuple M 1)) ≤ LinearMap.ker L :=
-    Submodule.span_le.mpr <| by
-      rintro _ ⟨w, rfl⟩
-      have hcast : ∀ {n k : ℕ} (h : n = k) (A : MPOTensor d n) (p : Fin d × Fin d),
-          cast (congr_arg (fun t ↦ MPTensor (Fin d × Fin d) (Fin t)) h) A p =
-            (A p).submatrix (finCongr h).symm (finCongr h).symm := fun h A p ↦ by subst h; rfl
-      have h0 : M b (w 0) = ζ • ((X : Matrix _ _ ℂ) * (M a (w 0)).submatrix e e *
-          ((X⁻¹ : GL _ ℂ) : Matrix _ _ ℂ)) := by simpa only [hcast hdim] using hX (w 0)
-      change L (MPSTensor.wordTuple M 1 w) = 0
-      simp only [L, LinearMap.coe_mk, AddHom.coe_mk, MPSTensor.wordTuple, List.ofFn_succ,
-        List.ofFn_zero, Kraus.evalWord_cons, Kraus.evalWord_nil, Matrix.mul_one, h0, sub_self]
-  let Y : ∀ c : Fin r, Matrix (Fin (χ c)) (Fin (χ c)) ℂ := fun c ↦ if c = b then 1 else 0
-  have hY1 : (1 : Matrix (Fin (χ b)) (Fin (χ b)) ℂ) = 0 := by
-    simpa [L, Y, hab] using (hle (hSpan.symm ▸ Submodule.mem_top) : L Y = 0)
-  have h10 := congrFun (congrFun hY1 ⟨0, hDim b⟩) ⟨0, hDim b⟩
-  simp at h10
-
 end SingleBlockBridge
 
 /-- Bundled single-block (`s = 1`) arbitrary-multiplicity (`m : Fin r → ℕ`, `∀ a, 0 < m a`,
@@ -550,8 +517,7 @@ def ofOneSiteSpan
   hO₀_unit := hO₀_unit; hO₁_unit := hO₁_unit
   hVA₀_unit μ := Fin.eq_zero μ ▸ hVA₀_unit; hWA₀_unit μ := Fin.eq_zero μ ▸ hWA₀_unit
   hVA₁_unit μ := Fin.eq_zero μ ▸ hVA₁_unit; hWA₁_unit μ := Fin.eq_zero μ ▸ hWA₁_unit
-  hDistinct := blocksNotGaugePhaseEquiv_of_wordTupleSpanTop_one
-    (fun a ↦ Nat.add_pos_left (hDim₀ a) _) hSpan
+  hDistinct := hSpan.blocksNotGaugePhaseEquiv fun a ↦ Nat.add_pos_left (hDim₀ a) _
 
 end MultOneConstructors
 

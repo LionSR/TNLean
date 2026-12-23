@@ -5,7 +5,9 @@ Authors: TNLean contributors
 -/
 import QICLean.Kraus.PrimitiveFixedPoint.FromPeripheral
 import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
-import TNLean.MPS.CanonicalForm.BNT.Construction
+import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
+import TNLean.MPS.CanonicalForm.BNT.Separation
+import TNLean.MPS.CanonicalForm.BNT.Basic
 
 /-!
 # Structural form of RFP tensors

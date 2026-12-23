@@ -4,10 +4,19 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import QICLean.Spectral.Gap.EigenvalueGap
-import TNLean.MPS.CanonicalForm.BlockSeparation.SharpBlocking
+import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockGroundSpaceContinuity
 import TNLean.MPS.ParentHamiltonian.Continuity.BlockPeriodicGroundSpaceContinuity
-import TNLean.MPS.ParentHamiltonian.Gap.BlockOpenGroundSpaceAtSimultaneousInjectivity
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockDiagonalNormalization
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.BlockIntersectionBoundaryDecomposition
+import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
+import TNLean.MPS.Tensor.BondReindex
+import TNLean.MPS.Transfer.Spectrum.GaugePhase
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+import TNLean.MPS.ParentHamiltonian.Gap.BlockParentGap
+import TNLean.MPS.ParentHamiltonian.ProjectorDefect.BlockIntervalDefectDecay
+import TNLean.MPS.ParentHamiltonian.Gap.Filtration.WholeIncrementSpectatorTransport
 import TNLean.MPS.ParentHamiltonian.Gap.Comparison.FiniteRangeKnabeGap
 import QICLean.ManyBody.Hamiltonian.KernelGap
 
@@ -129,8 +138,9 @@ theorem exists_uniform_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_
     (fun hle hgap N _ hN ↦ ManyBody.forall_hasEigenvalue_mono hle (hgap N hN))
     (fun hle hgap N _ hN ↦ hgap N (hle.trans hN)) fun x _ ↦ ?_
   obtain ⟨m, hm, γ, _hγ, hnum, hgap⟩ :=
-    exists_strict_parentChainInteraction_toTensorFromBlocks_window_of_wordTupleSpanTop
-      (μ x) (A x) (hμ x) hS (hSpan x) hR
+    exists_strict_window_of_parentChainInteraction_gap _ (by omega)
+      (exists_hamiltonian_parentChainInteraction_toTensorFromBlocks_gap_of_wordTupleSpanTop
+        (μ x) (A x) (hμ x) hS (hSpan x) hR)
   obtain ⟨δ, hδ, hnear⟩ :=
     eventually_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_of_strict_openGap
       μ A hμ hA hS hSpan hR hm hnum hgap
@@ -208,9 +218,8 @@ theorem exists_uniform_block_hamiltonian_parentRingInteraction_gap_of_compact_is
   have hS : 0 < S := by dsimp only [S]; omega
   have hRcap : 3 * cap ^ 5 ≤ R := hR
   have hSpan (x : X) : WordTupleSpanTop (A x) S := by
-    obtain ⟨L, hL, hBound, hSpanL⟩ :=
-      exists_positive_wordTupleSpanTop_succ_le_three_cap_pow_five_of_isNormalTensor
-        (A x) hCap (le_max_left _ _) (hNormal x) (hDistinct x)
+    obtain ⟨L, hL, hBound, hSpanL⟩ := exists_wordTupleSpanTop_succ_le_three_mul_pow_five (A x)
+      (fun j ↦ (hNormal x j).isNormal) (fun j ↦ NeZero.pos _) (hDistinct x) hCap (le_max_left _ _)
     exact wordTupleSpanTop_of_ge (A x) hL hSpanL (by dsimp only [S]; omega)
   exact exists_uniform_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_all_lengths
     μ A hμ hA hS hSpan (by dsimp only [S]; omega) hK

@@ -13,6 +13,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockGroundSpaceOverlap
 import TNLean.MPS.ParentHamiltonian.ProjectorDefect.C3Threshold
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
+import TNLean.MPS.CanonicalForm.BNT.Separation
 
 /-!
 # Joint projectors on overlapping MPS intervals
@@ -228,8 +229,7 @@ theorem eventually_iSup_map_groundSpace_projector_defect_le_of_inequivalent
     (A : ∀ i, MPTensor α (Fin (D i)))
     (ρ : ∀ i, Matrix (Fin (D i)) (Fin (D i)) ℂ)
     (hP : ∀ i, Kraus.HasComplementaryFixedPointGap (A i) (ρ i)) (hρ : ∀ i, (ρ i).PosDef)
-    (hDistinct : ∀ i j, i ≠ j → ∀ h : D j = D i,
-      ¬ GaugePhaseEquiv (h ▸ A j) (A i))
+    (hDistinct : BlocksNotGaugePhaseEquiv A)
     {η : ℝ} (hη : 0 < η) :
     ∀ᶠ L : ℕ in atTop, ∀ K Q : ℕ, 0 < Q →
       let U := fun i ↦ (leftBoundaryMapES (A i) (K + L) Q).range
@@ -242,7 +242,7 @@ theorem eventually_iSup_map_groundSpace_projector_defect_le_of_inequivalent
   · exact fun ε hε ↦ eventually_all.2 fun i ↦ eventually_all.2 fun j ↦
       eventually_all.2 fun hij ↦
         (hP i).eventually_norm_inner_map_groundSpace_le_of_inequivalent
-          (hP j) (hρ i) (hρ j) (hDistinct i j hij) hε
+          (hP j) (hρ i) (hρ j) (hDistinct.forall_ne_transport i j hij) hε
   · exact fun ε hε ↦ eventually_all.2 fun i ↦
       (hP i).eventually_wholeIncrement_groundProjection_defect_le (hρ i) hε
 
@@ -269,8 +269,7 @@ theorem eventually_toTensorFromBlocks_projector_defect_le
     (hμ : ∀ j, μ j ≠ 0)
     (ρ : ∀ j, Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
     (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (A j) (ρ j)) (hρ : ∀ j, (ρ j).PosDef)
-    (hDistinct : ∀ i j, i ≠ j → ∀ h : dim j = dim i,
-      ¬ GaugePhaseEquiv (h ▸ A j) (A i))
+    (hDistinct : BlocksNotGaugePhaseEquiv A)
     {η : ℝ} (hη : 0 < η) :
     let B := toTensorFromBlocks (μ := μ) A
     ∀ᶠ L : ℕ in atTop, ∀ K Q : ℕ, 0 < Q →

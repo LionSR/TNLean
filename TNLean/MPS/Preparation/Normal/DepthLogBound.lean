@@ -3,7 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Gap.Comparison.PrimitiveGaugeExistence
+import TNLean.MPS.Tensor.Words.ScaledNormality
+import TNLean.MPS.Transfer.Irreducible.PerronGauge
+import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
+import TNLean.MPS.ParentHamiltonian.Gap.Comparison.FiniteRangeKnabeGap
+import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
+import TNLean.MPS.Transfer.Primitivity.Equivalence
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
 import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
 import TNLean.MPS.Preparation.Normal.BlockApproximationError

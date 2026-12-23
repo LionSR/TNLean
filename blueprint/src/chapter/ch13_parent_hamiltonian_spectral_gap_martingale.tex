@@ -3522,69 +3522,6 @@ Lemma~\ref{thm:three_site_anticommutator_cyclic_transport}.
     (\ref{eq:parent_hamiltonian_finite_range_knabe_gap}).
 \end{proof}
 
-\begin{theorem}[Uniform finite-range gap for primitive MPS parent Hamiltonians]
-    \label{thm:primitive_parent_hamiltonian_finite_range_knabe_gap}
-    \lean{Kraus.HasComplementaryFixedPointGap.exists_hamiltonian_parentRingInteraction_gap_of_finiteRangeKnabe}
-    \leanok
-    \uses{thm:primitive_open_parent_hamiltonian_gap,thm:open_parent_hamiltonian_kernel_ground_space,thm:parent_hamiltonian_gap_from_open_knabe_block}
-    Let $A$ be a primitive MPS tensor with nonzero bond dimension and a
-    positive-definite fixed point.  There exist $l>1$, $\epsilon_l\geq0$, an
-    integer $m\geq l+1$, and $\delta>0$ such that $A$ is $l$-block injective
-    and
-    \begin{align}
-        \epsilon_l
-         & <\frac{1}{\sqrt{l+1}}.
-        \label{eq:primitive_finite_range_knabe_threshold}
-    \end{align}
-    Set
-    \begin{align}
-        R & =l+1,                                   \\
-        W & =m+R-1=m+l,                             \\
-        \gamma_{\mathrm{open}}
-          & =\left(1-\epsilon_l\sqrt{l+1}\right)^2.
-        \label{eq:primitive_finite_range_knabe_parameters}
-    \end{align}
-    The integer $m$ may be chosen so that
-    \begin{align}
-        l^2 & <m\gamma_{\mathrm{open}},
-        \label{eq:primitive_finite_range_knabe_numerator}
-    \end{align}
-    and
-    \begin{align}
-        \delta
-         & =\frac{m\gamma_{\mathrm{open}}-l^2}{m-l}.
-        \label{eq:primitive_finite_range_knabe_delta}
-    \end{align}
-    For every $N\geq2m$,
-    \begin{align}
-        \text{every nonzero eigenvalue of }H_{N,l+1}^{\mathrm{ES}}(A)
-        \text{ is at least }\delta.
-        \label{eq:primitive_finite_range_knabe_gap}
-    \end{align}
-    Although \cite[lines~1460--1500]{PerezGarcia2007Matrix} and
-    \cite[lines~2184--2188,2194--2197]{Cirac2021Matrix} state the existence of
-    a uniform MPS parent-Hamiltonian gap and the nearest-neighbor Knabe
-    principle, those passages do not state the arbitrary finite-range
-    coefficient (\ref{eq:primitive_finite_range_knabe_delta}).
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    \uses{thm:primitive_open_parent_hamiltonian_gap,thm:open_parent_hamiltonian_kernel_ground_space,thm:parent_hamiltonian_gap_from_open_knabe_block}
-    Lemma~\ref{thm:primitive_open_parent_hamiltonian_gap} gives $l$,
-    $\epsilon_l$, and the norm gap $\gamma_{\mathrm{open}}$ on every open
-    volume at least $l+1$.  Since $\gamma_{\mathrm{open}}>0$, one may choose
-    $m\geq l+1$ with $l^2<m\gamma_{\mathrm{open}}$.  At the active volume
-    $W=m+l$, block injectivity identifies the open ground space with the kernel
-    of the open Hamiltonian, so
-    (\ref{eq:primitive_open_parent_hamiltonian_gap}) is the hypothesis
-    (\ref{eq:open_knabe_block_norm_gap}) with $R=l+1$.  Applying
-    Lemma~\ref{thm:parent_hamiltonian_gap_from_open_knabe_block} and
-    substituting $R-1=l$ and $m-R+1=m-l$ gives
-    (\ref{eq:primitive_finite_range_knabe_delta}) and
-    (\ref{eq:primitive_finite_range_knabe_gap}).
-\end{proof}
-
 \section{Overlaps of distinct block ground spaces}
 
 \begin{lemma}[Mixed boundary Gram identity]

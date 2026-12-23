@@ -273,6 +273,12 @@ theorem basis_distinct (h : IsLeftCanonicalBNTPresentation P) :
           (P.basis k) :=
   h.toIsBNTSectorPresentation.blocks_not_gaugePhaseEquiv
 
+/-- The overlap of distinct basis tensors tends to zero (arXiv:1606.00608, lines 1080--1091). -/
+theorem cross_overlap_basis_tendsto_zero (h : IsLeftCanonicalBNTPresentation P)
+    {j k : Fin P.basisCount} (hjk : j ≠ k) :
+    Tendsto (fun N => mpvOverlap (P.basis j) (P.basis k) N) atTop (𝓝 0) :=
+  (h.basis_normal j).mpvOverlap_tendsto_zero (h.basis_normal k) (h.basis_distinct j k hjk)
+
 /-- Every basis tensor is algebraically normal: some positive length has full
 word span (arXiv:1606.00608, lines 318--344; arXiv:2011.12127, lines
 1815--1830). -/

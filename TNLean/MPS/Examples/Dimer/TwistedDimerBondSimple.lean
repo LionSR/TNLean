@@ -10,7 +10,8 @@ import QICLean.Analysis.Real.ComplexSqrt
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 import TNLean.MPS.CanonicalForm.SimpleMPO.Simple
 import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
-import TNLean.MPS.CanonicalForm.VerticalForm.SectorTrace
+import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
+import TNLean.MPS.Operator.DensityOperator.ZCL
 import TNLean.MPS.CanonicalForm.PhysicalReindex
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 
@@ -196,8 +197,8 @@ theorem sigmaDimer_isSimple : IsSimple sigmaDimer := by
         Kraus.evalWord_smul, Matrix.trace_smul, List.length_ofFn, smul_eq_mul,
         ← mul_assoc, ← mul_pow, inv_mul_cancel₀ sigmaDimerNormalizingScalar_ne_zero,
         one_pow, one_mul]
-    · exact MPSTensor.exists_eventually_linearIndependent_of_normalTensor_blocks_not_gaugePhaseEquiv
-        P.basis (fun _ => hB) fun j k hjk => (hjk (Subsingleton.elim j k)).elim
+    · exact MPSTensor.exists_eventually_linearIndependent_of_isNormal
+        P.basis (fun _ => hB.isNormal) fun j k hjk => (hjk (Subsingleton.elim j k)).elim
   · intro j hNil
     have hTransfer := physTraceTransfer_reindex_singleBlock (d := 4) sigmaDimerBasis
     change IsNilpotent (physTraceTransfer B) at hNil

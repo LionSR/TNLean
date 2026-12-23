@@ -278,38 +278,6 @@
     large $N$.
 \end{proof}
 
-\begin{lemma}[Eventual linear independence of periodic vectors]%
-    \label{thm:periodic_basis_eventually_li}
-    \lean{MPSTensor.periodicBasis_eventuallyLinearlyIndependent}
-    \leanok
-    \uses{def:periodic_tensor}
-    For a finite family $\{A_j\}_{j\in J}$ of pairwise non-repeated
-    periodic tensors, in the sense that no two are related by a gauge
-    transformation and a unit-modulus scalar, whose periods divide a common
-    positive integer $p$,
-    there is $N_0$ such that for every $N \ge N_0$, the linear combination map
-    \begin{align}
-        \Phi_N\colon\C^J & \longrightarrow(\C^d)^{\otimes pN},
-        \notag                                                 \\
-        (c_j)_{j\in J}   & \longmapsto
-        \sum_{j\in J}c_j\ket{V^{(pN)}(A_j)}
-        \notag
-    \end{align}
-    is injective, so following \cite[lines~589--609]{DeLasCuevas2017Irreducible}
-    (\cite{gap:dccsp17_periodic_overlap_route_alignment}) the periodic vectors
-    $\{\ket{V^{(pN)}(A_j)}\}_{j\in J}$ are linearly independent.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:periodic_bond_dimension_pos,thm:periodic_family_li_of_cross_overlap_decay,thm:periodic_overlap_dichotomy}
-    Periodicity makes every bond dimension positive. For distinct $i,j$, the
-    repeated-block alternative in
-    Lemma~\ref{thm:periodic_overlap_dichotomy} contradicts pairwise
-    non-repetition, so the cross overlap tends to zero.
-    Lemma~\ref{thm:periodic_family_li_of_cross_overlap_decay} now gives the
-    claimed independence along the common-period subsequence.
-\end{proof}
-
 \begin{lemma}[Independence of the non-zero periodic vectors]%
     \label{thm:periodic_basis_nonzero_subfamily_li}
     \lean{MPSTensor.eventually_linearIndependent_of_isSpectrallyPeriodic,
@@ -335,12 +303,13 @@
     \uses{thm:periodic_bond_dimension_pos,thm:periodic_family_li_of_cross_overlap_decay,thm:periodic_overlap_dichotomy,thm:spectral_periodic_normalization,lem:pure_gauge_het_repeated_blocks}
     Lemma~\ref{thm:spectral_periodic_normalization} makes every tensor
     left-canonical by a similarity, which changes neither the vectors nor the
-    non-repetition, so assume that the $A_j$ are left-canonical.
+    non-repetition, so assume that the $A_j$ are left-canonical. For distinct
+    $i,j$ the repeated-block alternative in
+    Lemma~\ref{thm:periodic_overlap_dichotomy} contradicts non-repetition, so the
+    cross overlap of $A_i$ and $A_j$ tends to zero.
     There are finitely many subfamilies. For each subfamily $S\subseteq J$
     apply Lemma~\ref{thm:periodic_family_li_of_cross_overlap_decay} at the
-    least common multiple $p_S$ of the periods occurring in $S$, the
-    cross-overlap decay coming as before from
-    Lemma~\ref{thm:periodic_overlap_dichotomy} and pairwise non-repetition;
+    least common multiple $p_S$ of the periods occurring in $S$;
     this gives a threshold $M_S$. Let $L$ be the least common multiple of all
     the periods and take $N_0$ to be the largest of the numbers $L\,M_S$.
     Given $N\ge N_0$, let $S$ be the set of indices whose period divides $N$.
@@ -509,53 +478,44 @@
     identifies their periods.
 \end{proof}
 
-\begin{lemma}[Repeated partners of the blocks of proportional tensors]
+\begin{lemma}[Repeated partners of the blocks of an irreducible form]
     \label{thm:periodic_multiplicity_nondecaying_overlap}
     \lean{MPSTensor.SectorDecomposition.%
+        exists_hetRepeatedBlocks_of_mpvState_eq_sum,
+        MPSTensor.SectorDecomposition.%
         exists_hetRepeatedBlocks_of_eventuallyProportional}
     \leanok
     \uses{def:nonzero_proportional_mpv,def:spectral_periodic_tensor,def:sector_weight_data}
-    Let
+    Let $A^i=\bigoplus_{j\in J}(R_j\otimes A_j^i)$, where
+    $R_j=\operatorname{diag}(\mu_{j,1},\ldots,\mu_{j,r_j})$ has $r_j>0$ nonzero
+    complex diagonal entries, and let $\{A_j\}_{j\in J}$ and $\{B_k\}_{k\in K}$
+    be pairwise non-repeated finite families of spectrally periodic tensors. If,
+    for all sufficiently large $N$,
     \begin{align}
-        A^i & =\bigoplus_{j\in J}(R_j\otimes A_j^i),
-        \notag                                       \\
-        B^i & =\bigoplus_{k\in K}(S_k\otimes B_k^i),
+        \ket{V^{(N)}(A)}\in\spn_{\C}\{\ket{V^{(N)}(B_k)}:k\in K\},
         \notag
     \end{align}
-    where $R_j=\operatorname{diag}(\mu_{j,1},\ldots,\mu_{j,r_j})$ and
-    $S_k=\operatorname{diag}(\nu_{k,1},\ldots,\nu_{k,s_k})$ have nonzero
-    complex diagonal entries, and where $\{A_j\}_{j\in J}$ and
-    $\{B_k\}_{k\in K}$ are pairwise non-repeated families of spectrally
-    periodic tensors.  Suppose that, for all sufficiently large $N$, there is a
-    scalar $c_N\ne0$ such that
-    \begin{align}
-        \ket{V^{(N)}(A)}=c_N\ket{V^{(N)}(B)}.
-        \notag
-    \end{align}
-    Then every $A_j$ is repeated with some $B_k$.  This is the step
+    then every $A_j$ is repeated with some $B_k$. In particular, this holds if
+    $\ket{V^{(N)}(A)}$ is, for all sufficiently large $N$, a nonzero multiple of
+    $\ket{V^{(N)}(B)}$ with $B^i=\bigoplus_{k\in K}(S_k\otimes B_k^i)$ and $S_k$
+    diagonal with nonzero entries. This is the step
     \cite[lines~630--631]{DeLasCuevas2017Irreducible}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:repeated_blocks_phase_power_mpv,lem:paper_decomp_formula,thm:periodic_basis_nonzero_subfamily_li,lem:sector_decomposition_coeff_not_eventually_zero}
-    Let $T\subseteq J$ be the set of indices $j$ for which $A_j$ is repeated
-    with no $B_k$. For $j\notin T$ choose $k(j)$ for which $A_j$ and
-    $B_{k(j)}$ are repeated; by
-    Lemma~\ref{thm:repeated_blocks_phase_power_mpv} their length-$N$ vectors
-    are scalar multiples of one another.
+    Suppose that $A_{j}$ is repeated with no $B_k$, for the $j$ in a nonempty set
+    $T\subseteq J$. For $j\notin T$ the length-$N$ vector of $A_j$ is a scalar
+    multiple of that of some $B_k$, by
+    Lemma~\ref{thm:repeated_blocks_phase_power_mpv}.
 
     The family formed by the $A_j$ with $j\in T$ and all the $B_k$ is pairwise
     non-repeated. By Lemma~\ref{thm:periodic_basis_nonzero_subfamily_li} its
     vectors are linearly independent at every large multiple $N$ of all the
-    periods.
-
-    Expand the proportionality relation at such a length by
-    Lemma~\ref{lem:paper_decomp_formula}, and replace each term indexed by
-    $j\notin T$ by its scalar multiple of the $B_{k(j)}$ term. Linear
-    independence forces $\operatorname{tr}(R_j^{N})=0$ for every $j\in T$ and
-    every large multiple $N$ of the periods. The entries of $R_j$ are nonzero,
-    so this contradicts
-    Lemma~\ref{lem:sector_decomposition_coeff_not_eventually_zero}. Hence $T$
-    is empty.
+    periods. Expanding $\ket{V^{(N)}(A)}$ at such a length by
+    Lemma~\ref{lem:paper_decomp_formula}, linear independence forces
+    $\operatorname{tr}(R_j^{N})=0$ for every $j\in T$ and every large multiple
+    $N$ of the periods. The entries of $R_j$ are nonzero, so this contradicts
+    Lemma~\ref{lem:sector_decomposition_coeff_not_eventually_zero}.
 \end{proof}
 
 \begin{lemma}[Matching of non-repeated families]
@@ -705,6 +665,34 @@
     replaces the similarity by a unitary matrix while keeping its phase.
     Repeated representatives would have the same matrix-product-vector
     phase class, contrary to their choice.
+\end{proof}
+
+\begin{lemma}[Grouped periodic decomposition]
+    \label{thm:periodic_grouped_decomposition}
+    \lean{MPSTensor.exists_periodic_sectorDecomposition}
+    \leanok
+    \uses{def:periodic_tensor,def:sector_weight_data,def:same_mpv2_pos}
+    For every tensor $A$ of bond dimension $D$ there are pairwise non-repeated
+    left-canonical periodic tensors $A_1,\ldots,A_g$ and diagonal matrices
+    $R_1,\ldots,R_g$ with nonzero entries and positive sizes $r_j$ such that
+    $\sum_jr_jD_j\leq D$ and
+    \begin{align}
+        \ket{V^{(N)}(A)} & =\sum_{j=1}^{g}\tr(R_j^N)\ket{V^{(N)}(A_j)}
+        \qquad(N\geq1).
+        \notag
+    \end{align}
+    This is the irreducible form of
+    \cite[Proposition~2.1 and lines~286--305]{DeLasCuevas2017Irreducible}, with
+    repeated blocks collected.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:irred_decomp,thm:periodic_phase_class_unitary_match,lem:paper_decomp_formula}
+    Normalize the nonzero irreducible blocks of Lemma~\ref{thm:irred_decomp} to
+    left-canonical tensors with transfer map of spectral radius one, which are
+    periodic, and absorb the normalizations into the weights. By
+    Lemma~\ref{thm:periodic_phase_class_unitary_match} every block is conjugate,
+    up to a phase, to the representative of its class; the phase is absorbed into
+    the weight as well.
 \end{proof}
 
 \begin{lemma}[Global similarity between matched block sums]

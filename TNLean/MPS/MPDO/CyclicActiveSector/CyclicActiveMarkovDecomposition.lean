@@ -529,7 +529,7 @@ theorem exists_hayashiMarkovDecomposition_selectedPhysicalCut_of_isSourceZCL
       PhysicalSectorFactorization.changePhysicalBasis
         F.physicalCoordinateMatrix K
     let ρ_ABC :=
-      (M.reducedBlockState
+      (MPOTensor.reducedBlockState M
         (A + C + 2) (A + 1 + C) (by omega)).submatrix
           (tripartiteSplitEquiv
             (Fintype.card F.SectorSiteIndex) A 1 C).symm
@@ -634,7 +634,7 @@ theorem exists_hayashiMarkovDecomposition_selectedPhysicalCut_of_isSourceZCL
     F.exists_hayashiMarkovDecomposition_cyclicActiveCut_of_fourthRegion
       hpos A C lam a b ha hb htC htShort hfour
   have hstate :
-      M.reducedBlockState (A + C + 2) (A + 1 + C) (by omega) =
+      MPOTensor.reducedBlockState M (A + C + 2) (A + 1 + C) (by omega) =
         F.sectorCoordinateTensor.reducedBlockState
           (A + C + 2) (A + 1 + C) (by omega) :=
     (data.selectedFixedProduct_reducedBlockState_eq_changePhysicalBasis

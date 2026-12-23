@@ -163,7 +163,7 @@ theorem exists_parentGroundStateFace_classification_of_periodic_family
     · exact fun hφ =>
         (groundSpace_supported_iff_convex_combination_of_blocked_primitive_family
           (toTensorFromBlocks μ A) (fun _ => 1) B (fun _ => one_ne_zero)
-          ρ hP hρ hDistinct.forall_ne_transport hJoint φ hφ.1).mp
+          ρ hP hρ hDistinct hJoint φ hφ.1).mp
             ((mem_parentGroundStateFace_iff_groundSpace_support_of_eventual_kernel
               (toTensorFromBlocks μ A) h hR hh hker φ).mp hφ).2
     · rintro ⟨w, hw, hsum, hdecomp⟩
@@ -173,19 +173,19 @@ theorem exists_parentGroundStateFace_classification_of_periodic_family
         (toTensorFromBlocks μ A) h hR hh hker φ).mpr ⟨hφ,
           (groundSpace_supported_iff_convex_combination_of_blocked_primitive_family
             (toTensorFromBlocks μ A) (fun _ => 1) B (fun _ => one_ne_zero)
-            ρ hP hρ hDistinct.forall_ne_transport hJoint φ hφ).mpr ⟨w, hw, hsum, hdecomp⟩⟩
+            ρ hP hρ hDistinct hJoint φ hφ).mpr ⟨w, hw, hsum, hdecomp⟩⟩
   · refine fun φ => ⟨?_, ?_⟩
     · exact fun hφ =>
         (isPure_groundSpace_supported_iff_sector_of_blocked_primitive_family
           (toTensorFromBlocks μ A) (fun _ => 1) B (fun _ => one_ne_zero)
-          ρ hP hρ hDistinct.forall_ne_transport hJoint φ hφ.1.1).mp
+          ρ hP hρ hDistinct hJoint φ hφ.1.1).mp
             ⟨((mem_parentGroundStateFace_iff_groundSpace_support_of_eventual_kernel
               (toTensorFromBlocks μ A) h hR hh hker φ).mp hφ.1).2, hφ.2⟩
     · rintro ⟨j, rfl⟩
       obtain ⟨hSupport, hPure⟩ :=
         (isPure_groundSpace_supported_iff_sector_of_blocked_primitive_family
           (toTensorFromBlocks μ A) (fun _ => 1) B (fun _ => one_ne_zero)
-          ρ hP hρ hDistinct.forall_ne_transport hJoint (ω j) (hState j)).mpr ⟨j, rfl⟩
+          ρ hP hρ hDistinct hJoint (ω j) (hState j)).mpr ⟨j, rfl⟩
       exact ⟨(mem_parentGroundStateFace_iff_groundSpace_support_of_eventual_kernel
         (toTensorFromBlocks μ A) h hR hh hker (ω j)).mpr ⟨hState j, hSupport⟩, hPure⟩
 end MPSTensor
@@ -241,8 +241,6 @@ theorem IsPeriodic.exists_parentGroundStateFace_classification_of_eventually_ope
   obtain ⟨g, hg, dim, hdim, B, ρ, hP, hρ, hDistinct, hJoint⟩ :=
     hA.exists_inequivalent_primitive_groundStatePresentation
   let : ∀ j, NeZero (dim j) := fun j => ⟨Nat.ne_of_gt (hdim j)⟩
-  have hDistinct' : ∀ i j, i ≠ j → ∀ e : dim j = dim i,
-      ¬ GaugePhaseEquiv (e ▸ B j) (B i) := hDistinct.forall_ne_transport
   let ω := fun j => quasiLocalBlockingFunctional α m
     (quasiLocalExpectation (B j) (hP j).norm (hP j).fixedPoint_psd
       (hP j).fixedPoint_is_fixed (hP j).trace_ne_zero)
@@ -254,7 +252,7 @@ theorem IsPeriodic.exists_parentGroundStateFace_classification_of_eventually_ope
   · refine fun φ => ⟨?_, ?_⟩
     · exact fun hφ =>
         (groundSpace_supported_iff_convex_combination_of_blocked_primitive_family
-          A (fun _ => 1) B (fun _ => one_ne_zero) ρ hP hρ hDistinct' hJoint φ hφ.1).mp
+          A (fun _ => 1) B (fun _ => one_ne_zero) ρ hP hρ hDistinct hJoint φ hφ.1).mp
             ((mem_parentGroundStateFace_iff_groundSpace_support_of_eventual_kernel
               A h hR hh hker φ).mp hφ).2
     · rintro ⟨w, hw, hsum, hdecomp⟩
@@ -263,18 +261,18 @@ theorem IsPeriodic.exists_parentGroundStateFace_classification_of_eventually_ope
       exact (mem_parentGroundStateFace_iff_groundSpace_support_of_eventual_kernel
         A h hR hh hker φ).mpr ⟨hφ,
           (groundSpace_supported_iff_convex_combination_of_blocked_primitive_family
-            A (fun _ => 1) B (fun _ => one_ne_zero) ρ hP hρ hDistinct' hJoint φ hφ).mpr
+            A (fun _ => 1) B (fun _ => one_ne_zero) ρ hP hρ hDistinct hJoint φ hφ).mpr
               ⟨w, hw, hsum, hdecomp⟩⟩
   · refine fun φ => ⟨?_, ?_⟩
     · exact fun hφ =>
         (isPure_groundSpace_supported_iff_sector_of_blocked_primitive_family
-          A (fun _ => 1) B (fun _ => one_ne_zero) ρ hP hρ hDistinct' hJoint φ hφ.1.1).mp
+          A (fun _ => 1) B (fun _ => one_ne_zero) ρ hP hρ hDistinct hJoint φ hφ.1.1).mp
             ⟨((mem_parentGroundStateFace_iff_groundSpace_support_of_eventual_kernel
               A h hR hh hker φ).mp hφ.1).2, hφ.2⟩
     · rintro ⟨j, rfl⟩
       obtain ⟨hSupport, hPure⟩ :=
         (isPure_groundSpace_supported_iff_sector_of_blocked_primitive_family
-          A (fun _ => 1) B (fun _ => one_ne_zero) ρ hP hρ hDistinct' hJoint
+          A (fun _ => 1) B (fun _ => one_ne_zero) ρ hP hρ hDistinct hJoint
             (ω j) (hState j)).mpr ⟨j, rfl⟩
       exact ⟨(mem_parentGroundStateFace_iff_groundSpace_support_of_eventual_kernel
         A h hR hh hker (ω j)).mpr ⟨hState j, hSupport⟩, hPure⟩

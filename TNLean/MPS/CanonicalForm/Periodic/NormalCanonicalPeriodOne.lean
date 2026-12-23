@@ -5,7 +5,9 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.Transfer.Irreducible.Periodic
 import TNLean.MPS.Transfer.Scaling
-import TNLean.MPS.CanonicalForm.BNT.Construction
+import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
+import TNLean.MPS.CanonicalForm.BNT.Separation
+import TNLean.MPS.CanonicalForm.BNT.Basic
 
 /-!
 # Normal canonical forms as period-one irreducible forms

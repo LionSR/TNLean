@@ -28,16 +28,14 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:cpgsv_multiblock_ft_left_canonical,lem:bnt_presentation_left_canonical_gauge}
-    By Lemma~\ref{lem:bnt_presentation_left_canonical_gauge}, $A$ and $B$
-    have BNT presentations $P'$ and $Q'$ in left-canonical gauge with the same
-    sectors and weights, whose basis tensors are gauge transforms
-    $P'_j=W_jP_jW_j^{-1}$ and $Q'_k=V_kQ_kV_k^{-1}$. Their total tensors
-    generate the same vectors as $A$ and $B$, hence eventually nonzero
-    proportional families. Theorem~\ref{thm:cpgsv_multiblock_ft_left_canonical}
-    gives $\beta$, unit phases $\zeta_k$ and invertible $Y'_k$ with
-    $Q'^i_k=\zeta_kY'_kP'^i_{\beta(k)}Y'^{-1}_k$; then
-    $Y_k=V_k^{-1}Y'_kW_{\beta(k)}$ gives the asserted relations.
+    \uses{thm:sector_bnt_proportional_exact_match,thm:cpsv_bnt_blocks_not_gaugePhaseEquiv,thm:cpsv_normal_mpv_phase_gauge}
+    The total tensors of $P$ and $Q$ generate the vectors of $A$ and $B$ at every
+    positive length. The basis tensors of $P$ are normal and, by
+    Lemma~\ref{thm:cpsv_bnt_blocks_not_gaugePhaseEquiv}, no two of them are related
+    by a gauge and a scalar; the same holds for $Q$.
+    Theorem~\ref{thm:sector_bnt_proportional_exact_match} gives a bijection
+    $\beta$ such that $P_{\beta(k)}$ and $Q_k$ are MPV-phase equivalent, and
+    Lemma~\ref{thm:cpsv_normal_mpv_phase_gauge} gives $\zeta_k$ and $Y_k$.
 \end{proof}
 
 \subsection{Unitary gauges on normalized sectors}
@@ -123,9 +121,9 @@
     \leanok
     \uses{def:sector_bnt_cf,def:eventually_nonzero_proportional_mpv}
     As in the proportional part of
-    \cite[Corollary~A.6, lines~1197--1199]{Cirac2016MPDO_arXiv}, under the
-    hypotheses of Theorem~\ref{thm:cpgsv_multiblock_ft_left_canonical} there are
-    a bijection $\beta:J(Q)\simeq J(P)$ with $\dim P_{\beta(k)}=\dim Q_k$,
+    \cite[Corollary~A.6, lines~1197--1199]{Cirac2016MPDO_arXiv}, let $P$ and $Q$
+    be BNT canonical forms whose total tensors generate eventually nonzero
+    proportional MPV families. There are a bijection $\beta:J(Q)\simeq J(P)$ with $\dim P_{\beta(k)}=\dim Q_k$,
     unitary matrices $U_k\in\mathrm{U}(\dim Q_k)$, and phases $\zeta_k$ with
     $|\zeta_k|=1$ such that, for every $k$ and every physical index~$i$,
     \begin{align}
@@ -139,8 +137,8 @@
 \end{corollary}
 
 \begin{proof}\leanok
-    \uses{thm:cpgsv_multiblock_ft_left_canonical,lem:left_canonical_irreducible_same_phase_unitary_gauge,thm:gauge_phase_mpv_scaling,lem:sector_bnt_coeff_identity_via_matched_mpv_phase_proportional}
-    Theorem~\ref{thm:cpgsv_multiblock_ft_left_canonical} gives $\beta$,
+    \uses{thm:cpgsv_multiblock_ft_source,lem:left_canonical_irreducible_same_phase_unitary_gauge,thm:gauge_phase_mpv_scaling,lem:sector_bnt_coeff_identity_via_matched_mpv_phase_proportional}
+    Theorem~\ref{thm:cpgsv_multiblock_ft_source} gives $\beta$,
     invertible matrices $X_k$, and unit phases $\zeta_k$ with
     $Q_k^i=\zeta_kX_kP_{\beta(k)}^iX_k^{-1}$. The matched tensors are
     left-canonical and irreducible, so
@@ -158,38 +156,35 @@
 % CPSV16 Corollary 2.11 (`II_cor2`), lines 354--361 and Appendix A
 % restatement at lines 1172--1179.
 % Local fix (nonzero coefficients): docs/paper-gaps/cpsv16_bnt_uniqueness_zero_coefficient.tex.
-\begin{theorem}[Equal BNT canonical forms are globally conjugate]%
+\begin{theorem}[Equal BNT presentations are globally conjugate]%
     \label{thm:cpgsv_equal_case_source}
     \lean{MPSTensor.fundamentalTheorem_equal_of_isBNTSectorPresentation,
         MPSTensor.ft_sector_data_of_isBNTSectorPresentation}
     \leanok
     \uses{def:cpsv_bnt_sector_presentation,def:same_mpv2_pos}
-    Let $P$ and $Q$ be sector decompositions that are BNT sector presentations
-    of their total tensors $P_{\mathrm{tot}}$ and $Q_{\mathrm{tot}}$, with no
+    Let $A$ and $B$ be tensors with BNT sector presentations $P$ and $Q$, with no
     gauge condition on the basis tensors and no normalization of the copy
-    weights. If $P_{\mathrm{tot}}$ and $Q_{\mathrm{tot}}$ generate the same MPV
-    family for every positive system size~$N$, then their total bond dimensions
-    coincide; writing the common value as~$D$, there is one invertible matrix
-    $X\in\GL_D(\C)$ such that, for every physical index~$i$,
+    weights. If $A$ and $B$ generate the same vectors at every positive length, the
+    basis tensors, the copies and the copy weights of $P$ and $Q$ are matched as in
+    (\ref{eq:ft_equal_sector_data}), with phases $\zeta_k$ of modulus one. The
+    total tensors $P_{\mathrm{tot}}$ and $Q_{\mathrm{tot}}$ then have the same bond
+    dimension $D$, and there is one invertible matrix $X\in\GL_D(\C)$ such that,
+    for every physical index~$i$,
     \begin{align}
         Q_{\mathrm{tot}}^i
          & =X\,P_{\mathrm{tot}}^i\,X^{-1}. \notag
     \end{align}
-    The basis tensors, the copies and the copy weights are matched as in
-    (\ref{eq:ft_equal_sector_data}), with phases of modulus one and invertible
-    matrices $X_k$.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{lem:bnt_presentation_left_canonical_gauge,thm:ft_sector_bnt_equal_sector_data_different_dims,thm:sector_bnt_global_gauge_of_matched_weights}
-    Lemma~\ref{lem:bnt_presentation_left_canonical_gauge} gives BNT canonical
-    forms $P'$ and $Q'$ with the same copies and copy weights as $P$ and $Q$,
-    whose basis tensors are gauge transforms of those of $P$ and $Q$ and whose
-    total tensors generate the same vectors.
-    Theorem~\ref{thm:ft_sector_bnt_equal_sector_data_different_dims} matches the
-    sectors, copies and weights of $P'$ and $Q'$. Composing its gauges with those
-    between $P_j$ and $P'_j$ and between $Q_k$ and $Q'_k$ gives
-    (\ref{eq:ft_equal_sector_data}) for $P$ and $Q$, and
+    \uses{thm:cpgsv_multiblock_ft_source,thm:gauge_phase_mpv_scaling,lem:sector_bnt_coeff_identity_via_matched_mpv_phase,lem:sector_bnt_copy_matching_of_coeff_identity,thm:sector_bnt_global_gauge_of_matched_weights}
+    Theorem~\ref{thm:cpgsv_multiblock_ft_source} matches the basis tensors by a
+    bijection $\beta$, phases $\zeta_k$ of modulus one and invertible matrices
+    $X_k$. Hence $V^{(N)}(Q_k)=\zeta_k^NV^{(N)}(P_{\beta(k)})$, and
+    Lemma~\ref{lem:sector_bnt_coeff_identity_via_matched_mpv_phase} gives
+    $c_N^{(\beta(k))}(P)=\zeta_k^Nc_N^{(k)}(Q)$ for all sufficiently large $N$.
+    Lemma~\ref{lem:sector_bnt_copy_matching_of_coeff_identity} matches the copies
+    and their weights, and
     Lemma~\ref{thm:sector_bnt_global_gauge_of_matched_weights} gives $X$.
 \end{proof}
 
@@ -202,8 +197,7 @@
     \cite[Corollary~A.6, lines~1197--1199]{Cirac2016MPDO_arXiv}, let $P$ and $Q$
     be BNT canonical forms whose total tensors generate the same MPV family at
     every positive length. Then the matrices $X_k$ of
-    Theorem~\ref{thm:ft_sector_bnt_equal_sector_data_different_dims} can be
-    chosen unitary, the total bond dimensions have a common value $D$, and there
+    Theorem~\ref{thm:cpgsv_equal_case_source} can be chosen unitary, the total bond dimensions have a common value $D$, and there
     is a unitary matrix $U\in\mathrm{U}(D)$ such that, for every physical
     index~$i$,
     \begin{align}
@@ -214,9 +208,8 @@
 \end{corollary}
 
 \begin{proof}\leanok
-    \uses{thm:ft_sector_bnt_equal_sector_data_different_dims,lem:left_canonical_irreducible_same_phase_unitary_gauge,thm:sector_bnt_global_gauge_of_matched_weights}
-    In the matching of
-    Theorem~\ref{thm:ft_sector_bnt_equal_sector_data_different_dims},
+    \uses{thm:cpgsv_equal_case_source,lem:left_canonical_irreducible_same_phase_unitary_gauge,thm:sector_bnt_global_gauge_of_matched_weights}
+    In the matching of Theorem~\ref{thm:cpgsv_equal_case_source},
     Lemma~\ref{lem:left_canonical_irreducible_same_phase_unitary_gauge} replaces
     each $X_k$ by a unitary matrix with the same phase $\zeta_k$, so the relation
     between the copy weights is unchanged.
@@ -253,35 +246,6 @@
     pairing forces $\Delta_k=0$ for every $k$.
 \end{proof}
 
-\begin{lemma}[Trace separation of pairs from a simultaneous block span]%
-    \label{lem:after_blocking_pair_trace_separation}
-    \lean{MPSTensor.wordTupleSpanTop_mul_of_wordTupleSpanTop,
-        MPSTensor.pairTraceSeparatingAt_of_wordTupleSpanTop}
-    \leanok
-    \uses{def:blockwise_product_word_span,def:pair_trace_separation_words}
-    Let $(B_j)_{j=1}^g$ be tensors with bond dimensions $D_j$ whose
-    length-$L$ word tuples span $\prod_{j=1}^g\MN{D_j}$
-    (Definition~\ref{def:blockwise_product_word_span}). Then the length-$mL$
-    word tuples span $\prod_{j=1}^g\MN{D_j}$ for every integer $m\ge1$, and
-    every pair $(B_j,B_k)$ with $j\ne k$ is trace-separating at length~$L$:
-    whenever $\Delta_j\in\MN{D_j}$ and $\Delta_k\in\MN{D_k}$ satisfy
-    \begin{align}
-        \tr(\Delta_j B_j^w)+\tr(\Delta_k B_k^w)
-         & =0
-        \notag
-    \end{align}
-    for every word $w$ of length~$L$, one has $\Delta_j=0$ and $\Delta_k=0$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{lem:period_window_word_tuple_span_padding,lem:block_matrices_zero_from_trace_pairings}
-    Writing $mL=L+(m-1)L$, the period-window padding argument
-    (Lemma~\ref{lem:period_window_word_tuple_span_padding}) preserves the full
-    span at length~$mL$. For $j\ne k$, extend $(\Delta_j,\Delta_k)$ by zero on
-    all other blocks and apply
-    Lemma~\ref{lem:block_matrices_zero_from_trace_pairings}.
-\end{proof}
-
 \begin{lemma}[Block-injective presentation of an arbitrary tensor]%
     \label{lem:after_blocking_common_block_injective_bnt}
     \lean{MPSTensor.exists_blockInjective_bnt_presentation}
@@ -301,7 +265,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:prepared_bnt_blocks_after_blocking,thm:paperbnt_supplier_prepared,thm:mpdo_complete_zipper_of_compression_blocked,thm:sector_bnt_cf_block_tensor,thm:sector_bnt_cf_reindex_physical,thm:cpsv_bnt_blocked_simultaneous_span,lem:after_blocking_pair_trace_separation}
+    \uses{thm:prepared_bnt_blocks_after_blocking,thm:paperbnt_collapsed_prepared,thm:normal_blocks_simultaneous_span,thm:sector_bnt_cf_block_tensor,thm:sector_bnt_cf_reindex_physical,thm:cpsv_bnt_blocked_simultaneous_span}
     If $V^{(N)}(A)=0$ for every $N\ge1$, the decomposition without basis tensors
     has the stated properties at every length. Suppose now that
     $\tr(A^w)\ne0$ for a word $w$ of positive length. Then $A^w$ is not
@@ -309,15 +273,13 @@
     and $V^{(N)}(A^{[m]})\ne0$ for some $N\ge1$.
 
     Lemma~\ref{thm:prepared_bnt_blocks_after_blocking} gives a length $m$ and
-    trace-preserving primitive irreducible blocks, with nonzero weights, for
-    $A^{[m]}$; there is at least one block because the vectors of $A^{[m]}$ do
-    not all vanish. Lemma~\ref{thm:paperbnt_supplier_prepared} groups them into
-    a BNT canonical form $P_0$. Its basis tensors are normal and pairwise
-    inequivalent, so by
-    Lemma~\ref{thm:mpdo_complete_zipper_of_compression_blocked} their word tuples
-    span the full product algebra at some length $L\ge1$, and by
-    Lemma~\ref{lem:after_blocking_pair_trace_separation} at every length $cL$
-    with $c\ge1$. Set $p_0=mL$. For $p=mLc$, blocking $P_0$ by $cL$
+    left-canonical normal tensors, with nonzero weights, for $A^{[m]}$; there is
+    at least one because the vectors of $A^{[m]}$ do not all vanish.
+    Lemma~\ref{thm:paperbnt_collapsed_prepared} groups them into a BNT canonical
+    form $P_0$. Its basis tensors are normal and pairwise not related by a gauge
+    and a scalar, so by Theorem~\ref{thm:normal_blocks_simultaneous_span} there is
+    $L\ge1$ such that their word tuples span the full product algebra at every
+    length $cL$ with $c\ge1$. Set $p_0=mL$. For $p=mLc$, blocking $P_0$ by $cL$
     (Lemma~\ref{thm:sector_bnt_cf_block_tensor}) and identifying the iterated
     blocked alphabet with the $p$-blocked one
     (Lemma~\ref{thm:sector_bnt_cf_reindex_physical}) gives $P$;

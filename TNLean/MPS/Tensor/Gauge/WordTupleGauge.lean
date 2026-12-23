@@ -6,20 +6,17 @@ Authors: TNLean contributors
 import TNLean.MPS.Tensor.Defs
 import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 import QICLean.Algebra.Matrix.TraceFormDuality
+import QICLean.Kraus.Blocking
 
 /-!
-# Finite simultaneous MPS word spans and gauge transport
+# Simultaneous word spans of a block family
 
-This module defines the fixed-length tuple of word evaluations for a block family and proves
-that spanning the product of the block matrix algebras is invariant under an independent
-invertible virtual gauge in every block.  The gauges need not be unitary.
-
-The nonunitary form is needed in the normalization route for the block-separation argument of
-Pérez-García--Verstraete--Wolf--Cirac: one may establish the BNT separation certificate after
-gauging each block to a left-canonical prepared representative, then transport that certificate
-back to the source unital gauge carrying its positive dual fixed point.  This transport is only
-one ingredient of that route; it does not by itself remove the remaining normalization
-hypotheses from the parent-Hamiltonian theorem.
+For a finite family of tensors `A k` over one physical alphabet, a word `w` evaluates to the tuple
+`(A k ^ w)_k` in the product of the block matrix algebras. This module studies the condition that
+the tuples of the words of one length span the whole product algebra. The condition persists at
+every larger length, separates tuples of matrices by their trace pairings with words, passes to
+each member of the family and to the blocked family, and depends only on the gauge-phase classes
+of the blocks.
 
 ## Main definitions
 
@@ -28,11 +25,14 @@ hypotheses from the parent-Hamiltonian theorem.
 
 ## Main results
 
-* `wordTupleSpanTop_eventually_of_wordTupleSpanTop_period_window` — a finite residue
-  window and a positive full-span period give eventual full spans.
+* `wordTupleSpanTop_of_ge` — a full simultaneous span at a positive length persists at every
+  larger length.
+* `isNBlkInjective_of_wordTupleSpanTop` — every member of the family is block injective at the
+  same length.
 * `block_matrices_eq_zero_of_wordTupleSpanTop_trace` — trace separation from a full
   simultaneous span.
-* `wordTupleSpanTop_iff_of_family_gaugeEquiv` — invariance under blockwise invertible gauges.
+* `wordTupleSpanTop_block_one` — blocking turns a length-`L` span into a one-letter span.
+* `WordTupleSpanTop.of_gaugePhaseEquiv` — invariance under blockwise gauges and nonzero scalars.
 
 ## References
 
@@ -83,88 +83,53 @@ theorem pointwise_mul_mem_span_wordTuple_add
   · exact hM
   · exact hN
 
-/-- Homogeneous identity padding preserves the full word-tuple span.
+/-- A full simultaneous word span at a positive length persists at every larger length: a tuple
+that is a combination of words is a combination of first letters times arbitrary tuples.
 
-If the length-\(L\) simultaneous word tuples span the full product algebra, and
-the simultaneous identity tuple lies in the length-\(S\) word-tuple span, then
-the length-\(L+S\) simultaneous word tuples also span the full product algebra.
--/
-theorem wordTupleSpanTop_add_of_identity_mem_span_wordTuple
-    (A : (k : Fin r) → MPTensor α (Fin (dim k)))
-    {L S : ℕ}
-    (hSpan : WordTupleSpanTop A L)
-    (hId : (fun k : Fin r => (1 : Matrix (Fin (dim k)) (Fin (dim k)) ℂ)) ∈
-      Submodule.span ℂ (Set.range (wordTuple A S))) :
-    WordTupleSpanTop A (L + S) := by
-  classical
-  unfold WordTupleSpanTop at hSpan ⊢
-  apply eq_top_iff.mpr
-  intro M _
-  have hM : M ∈ Submodule.span ℂ (Set.range (wordTuple A L)) := by
-    rw [hSpan]
-    exact Submodule.mem_top
-  have hmul := pointwise_mul_mem_span_wordTuple_add A hM hId
-  have hprod :
-      (fun k : Fin r =>
-        M k * (fun k : Fin r => (1 : Matrix (Fin (dim k)) (Fin (dim k)) ℂ)) k) = M := by
+Source: arXiv:quant-ph/0608197, lines 893--898; arXiv:2011.12127, Section IV.C,
+lines 2114--2129. -/
+theorem wordTupleSpanTop_of_ge (A : (k : Fin r) → MPTensor α (Fin (dim k))) {L n : ℕ}
+    (hL : 0 < L) (hSpan : WordTupleSpanTop A L) (hLn : L ≤ n) : WordTupleSpanTop A n := by
+  refine Nat.le_induction hSpan (fun m hm h ↦ ?_) n hLn
+  obtain ⟨m, rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
+  unfold WordTupleSpanTop at h ⊢
+  rw [eq_top_iff, ← h, Submodule.span_le]
+  rintro _ ⟨w, rfl⟩
+  have hmul := pointwise_mul_mem_span_wordTuple_add A
+    (Submodule.subset_span (Set.mem_range_self (fun _ : Fin 1 ↦ w 0)))
+    (show wordTuple A m (fun i ↦ w i.succ) ∈ Submodule.span ℂ (Set.range (wordTuple A (m + 1)))
+      by rw [h]; exact Submodule.mem_top)
+  rw [Nat.add_comm 1 (m + 1)] at hmul
+  have hw : wordTuple A (m + 1) w =
+      fun k ↦ wordTuple A 1 (fun _ ↦ w 0) k * wordTuple A m (fun i ↦ w i.succ) k := by
     funext k
-    simp
-  simpa [hprod] using hmul
+    simp [wordTuple, List.ofFn_succ]
+  rwa [hw]
 
-/-- Two homogeneous full word-tuple spans compose by concatenating words. -/
-theorem wordTupleSpanTop_add_of_wordTupleSpanTop
-    (A : (k : Fin r) → MPTensor α (Fin (dim k)))
-    {L S : ℕ}
-    (hSpanL : WordTupleSpanTop A L)
-    (hSpanS : WordTupleSpanTop A S) :
-    WordTupleSpanTop A (L + S) := by
-  apply wordTupleSpanTop_add_of_identity_mem_span_wordTuple A hSpanL
-  unfold WordTupleSpanTop at hSpanS
-  rw [hSpanS]
-  exact Submodule.mem_top
+/-- A single block injective at length `L` has the word-tuple span at length `L`. -/
+theorem wordTupleSpanTop_const_of_isNBlkInjective {α : Type*} {D : ℕ} {A : MPTensor α (Fin D)}
+    {L : ℕ} (hA : Kraus.IsNBlkInjective A L) : WordTupleSpanTop (fun _ : Fin 1 ↦ A) L := by
+  have h := congrArg (Submodule.map
+    (LinearEquiv.funUnique (Fin 1) ℂ (Matrix (Fin D) (Fin D) ℂ)).symm.toLinearMap) hA.span_eq_top
+  rwa [Submodule.map_span, ← Set.range_comp, Submodule.map_top, LinearEquiv.range] at h
 
-/-- A full homogeneous word-tuple span at one period extends any full base
-length along the arithmetic progression obtained by adding that period. -/
-theorem wordTupleSpanTop_add_mul_of_wordTupleSpanTop
-    (A : (k : Fin r) → MPTensor α (Fin (dim k)))
-    {base period : ℕ}
-    (hbase : WordTupleSpanTop A base)
-    (hperiod : WordTupleSpanTop A period) :
-    ∀ q : ℕ, WordTupleSpanTop A (base + q * period)
-  | 0 => by
-      simpa using hbase
-  | q + 1 => by
-      have hq : WordTupleSpanTop A (base + q * period) :=
-        wordTupleSpanTop_add_mul_of_wordTupleSpanTop A hbase hperiod q
-      have hstep := wordTupleSpanTop_add_of_wordTupleSpanTop A hq hperiod
-      simpa [Nat.succ_mul, Nat.add_assoc] using hstep
+/-- A full simultaneous word span makes each member of the family block injective at the same
+length. -/
+theorem isNBlkInjective_of_wordTupleSpanTop (A : (k : Fin r) → MPTensor α (Fin (dim k)))
+    {L : ℕ} (hSpan : WordTupleSpanTop A L) (k : Fin r) : Kraus.IsNBlkInjective (A k) L := by
+  have hRange : (Set.range fun w : Fin L → α ↦ Kraus.evalWord (A k) (List.ofFn w)) =
+      LinearMap.proj (R := ℂ) (φ := fun k ↦ Matrix (Fin (dim k)) (Fin (dim k)) ℂ) k ''
+        Set.range (wordTuple A L) := by
+    rw [← Set.range_comp]; rfl
+  rw [Kraus.IsNBlkInjective, Kraus.wordSpan, hRange, Submodule.span_image, hSpan,
+    Submodule.map_top, LinearMap.range_eq_top]
+  exact LinearMap.proj_surjective k
 
-/-- A finite residue window of full homogeneous word-tuple spans, together with
-one positive period, gives full homogeneous word-tuple spans at every
-sufficiently large length. -/
-theorem wordTupleSpanTop_eventually_of_wordTupleSpanTop_period_window
-    (A : (k : Fin r) → MPTensor α (Fin (dim k)))
-    {start period : ℕ} (hperiod_pos : 0 < period)
-    (hperiod : WordTupleSpanTop A period)
-    (hwindow : ∀ residue : ℕ, residue < period → WordTupleSpanTop A (start + residue)) :
-    ∃ L : ℕ, ∀ n : ℕ, n ≥ L → WordTupleSpanTop A n := by
-  refine ⟨start, ?_⟩
-  intro n hn
-  let residue := (n - start) % period
-  let quotient := (n - start) / period
-  have hresidue : residue < period := Nat.mod_lt _ hperiod_pos
-  have hbase : WordTupleSpanTop A (start + residue) :=
-    hwindow residue hresidue
-  have hpad : WordTupleSpanTop A (start + residue + quotient * period) :=
-    wordTupleSpanTop_add_mul_of_wordTupleSpanTop A hbase hperiod quotient
-  have hlen : start + residue + quotient * period = n := by
-    dsimp [residue, quotient]
-    rw [Nat.add_assoc]
-    rw [Nat.mul_comm ((n - start) / period) period]
-    rw [Nat.mod_add_div]
-    exact Nat.add_sub_of_le hn
-  rw [← hlen]
-  exact hpad
+/-- If the letters of a family span the product of the matrix algebras, every member of the family
+is injective. -/
+theorem WordTupleSpanTop.isInjective_one {A : (k : Fin r) → MPTensor α (Fin (dim k))}
+    (hSpan : WordTupleSpanTop A 1) (k : Fin r) : Kraus.IsInjective (A k) :=
+  (Kraus.isInjective_iff_isNBlkInjective_one _).2 (isNBlkInjective_of_wordTupleSpanTop A hSpan k)
 
 /-- If simultaneous word evaluations span the product algebra, then a block
 matrix family whose trace pairing vanishes on those word evaluations is zero. -/
@@ -213,83 +178,43 @@ theorem wordTupleSpanTop_reindexPhysical_equiv {α' : Type*}
         Function.comp_def]
   rw [hRange]
 
-/-- A full simultaneous word-tuple span is preserved by independent invertible
-virtual gauges in the blocks; no gauge is assumed unitary.
-
-This is the forward transport used to pass a BNT separation certificate from one
-normalization to another while preserving the block-family indices and bond dimensions.
-In the PGVWC07 normalization route it transports the certificate from a left-canonical
-prepared family back to the source unital/dual-fixed-point gauge. -/
-theorem wordTupleSpanTop_of_family_gaugeEquiv
-    [Finite α]
-    {A B : (j : Fin r) → MPTensor α (Fin (dim j))} {L : ℕ}
-    (hSpan : WordTupleSpanTop A L)
-    (hGauge : ∀ j, GaugeEquiv (A j) (B j)) :
-    WordTupleSpanTop B L := by
-  have := Fintype.ofFinite α
-  classical
-  choose X hX using hGauge
+/-- A simultaneous length-`L` word span becomes a simultaneous one-letter span after blocking `L`
+physical sites. -/
+theorem wordTupleSpanTop_block_one (B : (j : Fin r) → MPTensor α (Fin (dim j))) {L : ℕ}
+    (hSpan : WordTupleSpanTop B L) : WordTupleSpanTop (fun j => Kraus.block (B j) L) 1 := by
   unfold WordTupleSpanTop at hSpan ⊢
-  apply top_unique
-  intro M _
-  let M' : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ := fun j =>
-    (↑((X j)⁻¹) : Matrix _ _ ℂ) * M j * (X j : Matrix _ _ ℂ)
-  have hM' : M' ∈ Submodule.span ℂ (Set.range (wordTuple A L)) := by
-    rw [hSpan]
-    exact Submodule.mem_top
-  obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).mp hM'
-  apply (Submodule.mem_span_range_iff_exists_fun ℂ).2
-  refine ⟨c, ?_⟩
-  funext j
-  have hcj : (∑ w, c w • Kraus.evalWord (A j) (List.ofFn w)) = M' j := by
-    simpa [wordTuple, Fintype.linearCombination_apply] using congrFun hc j
-  have hGoal : (∑ w, c w • Kraus.evalWord (B j) (List.ofFn w)) = M j := by
-    calc
-      (∑ w, c w • Kraus.evalWord (B j) (List.ofFn w)) =
-          ∑ w, c w • ((X j : Matrix _ _ ℂ) *
-            Kraus.evalWord (A j) (List.ofFn w) *
-            (↑((X j)⁻¹) : Matrix _ _ ℂ)) := by
-        apply Finset.sum_congr rfl
-        intro w _
-        rw [evalWord_gauge (X j) (hX j)]
-      _ = (X j : Matrix _ _ ℂ) *
-          (∑ w, c w • Kraus.evalWord (A j) (List.ofFn w)) *
-          (↑((X j)⁻¹) : Matrix _ _ ℂ) := by
-        rw [Matrix.mul_sum, Finset.sum_mul]
-        apply Finset.sum_congr rfl
-        intro w _
-        simp
-      _ = (X j : Matrix _ _ ℂ) * M' j *
-          (↑((X j)⁻¹) : Matrix _ _ ℂ) := by rw [hcj]
-      _ = M j := by simp [M', Matrix.mul_assoc]
-  simpa [wordTuple] using hGoal
+  have hEq : wordTuple (fun j => Kraus.block (B j) L) 1 =
+      wordTuple B L ∘ Equiv.funUnique (Fin 1) (Fin L → α) := by
+    funext σ j
+    simp [wordTuple, Kraus.evalWord, Equiv.funUnique]
+  rw [hEq, Set.range_comp, (Equiv.funUnique (Fin 1) (Fin L → α)).surjective.range_eq,
+    Set.image_univ, hSpan]
 
-/-- A full simultaneous word-tuple span can be transported against a given
-blockwise invertible gauge relation.
+/-- The simultaneous word span of a family depends only on the gauge-phase classes of its members:
+independent invertible gauges and nonzero scalars act on the length-`L` word tuples by an
+invertible linear map of the product algebra.
 
-This is the directional form used when the certificate is known in the target gauge and is
-needed in the source gauge carrying the PGVWC07 positive dual fixed point. -/
-theorem wordTupleSpanTop_of_family_gaugeEquiv_symm
-    [Finite α]
-    {A B : (j : Fin r) → MPTensor α (Fin (dim j))} {L : ℕ}
-    (hSpan : WordTupleSpanTop B L)
-    (hGauge : ∀ j, GaugeEquiv (A j) (B j)) :
-    WordTupleSpanTop A L :=
-  wordTupleSpanTop_of_family_gaugeEquiv hSpan (fun j ↦ (hGauge j).symm)
-
-/-- Simultaneous fixed-length word tuples span the product matrix algebra before a
-blockwise invertible gauge change if and only if they span it afterwards.
-
-The equivalence is nonunitary and preserves the original block-family indexing and every
-block bond dimension.  It supports transport between a left-canonical prepared gauge and
-the source unital/dual-fixed-point gauge in the PGVWC07 separation argument; further
-normalization-dependent parent-Hamiltonian steps remain separate. -/
-theorem wordTupleSpanTop_iff_of_family_gaugeEquiv
-    [Finite α]
-    {A B : (j : Fin r) → MPTensor α (Fin (dim j))} {L : ℕ}
-    (hGauge : ∀ j, GaugeEquiv (A j) (B j)) :
-    WordTupleSpanTop A L ↔ WordTupleSpanTop B L :=
-  ⟨fun hSpan ↦ wordTupleSpanTop_of_family_gaugeEquiv hSpan hGauge,
-    fun hSpan ↦ wordTupleSpanTop_of_family_gaugeEquiv_symm hSpan hGauge⟩
+In arXiv:quant-ph/0608197, lines 742--763, this passes between the given blocks and their
+normalized representatives; no gauge is assumed unitary. -/
+theorem WordTupleSpanTop.of_gaugePhaseEquiv {A B : (j : Fin r) → MPTensor α (Fin (dim j))}
+    {L : ℕ} (hSpan : WordTupleSpanTop A L) (h : ∀ j, GaugePhaseEquiv (A j) (B j)) :
+    WordTupleSpanTop B L := by
+  choose X ζ hζ hX using h
+  let φ : ((j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ) →ₗ[ℂ]
+      ((j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ) :=
+    LinearMap.pi fun j ↦ ζ j ^ L • ((LinearMap.mulLeft ℂ (X j : Matrix _ _ ℂ)).comp
+      (LinearMap.mulRight ℂ (((X j)⁻¹ : GL (Fin (dim j)) ℂ) : Matrix _ _ ℂ))).comp
+        (LinearMap.proj j)
+  have hφ : Function.Surjective φ := fun M ↦
+    ⟨fun j ↦ (ζ j ^ L)⁻¹ • ((((X j)⁻¹ : GL (Fin (dim j)) ℂ) :
+        Matrix (Fin (dim j)) (Fin (dim j)) ℂ) * M j * (X j : Matrix (Fin (dim j)) _ ℂ)), by
+      funext j
+      simp [φ, Matrix.mul_assoc, hζ j]⟩
+  have hRange : Set.range (wordTuple B L) = φ '' Set.range (wordTuple A L) := by
+    rw [← Set.range_comp]
+    refine congrArg Set.range (funext fun w ↦ funext fun j ↦ ?_)
+    simp [φ, wordTuple, evalWord_gaugePhase (X j) (ζ j) (hX j), Matrix.mul_assoc]
+  unfold WordTupleSpanTop at hSpan ⊢
+  rw [hRange, Submodule.span_image, hSpan, Submodule.map_top, LinearMap.range_eq_top.2 hφ]
 
 end MPSTensor

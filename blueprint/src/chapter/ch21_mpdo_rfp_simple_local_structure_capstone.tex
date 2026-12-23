@@ -1083,9 +1083,6 @@ $\mathcal K_i=P_i\mathcal K_i=\mathcal K_iP_i$.
 % This node records normality of the representatives, biCF, exact assembly,
 % and nonnilpotence separately from the analytic and entropy conditions of the
 % same example.
-% The IsHorizontalCF conclusion uses the BNT-refined notion; its
-% scope relative to the literal source grouping is documented in
-% docs/paper-gaps/cpgsv17_vertical_cf_grouping.tex.
 \begin{lemma}[Normal BNT representatives, biCF, exact direct sum, and
         nonnilpotence in the Case-II example]
     \label{thm:mpdo_caseii_absorption_algebraic_data}
@@ -1094,10 +1091,9 @@ $\mathcal K_i=P_i\mathcal K_i=\mathcal K_iP_i$.
         MPOTensor.CaseIIAbsorptionCounterexample.sectors_wordTupleSpanTop_one,
         MPOTensor.CaseIIAbsorptionCounterexample.ambient_eq_weighted_basis_blocks,
         MPOTensor.CaseIIAbsorptionCounterexample.ambient_eq_sectors_toTensor,
-        MPOTensor.CaseIIAbsorptionCounterexample.ambient_isHorizontalCF,
         MPOTensor.CaseIIAbsorptionCounterexample.sectors_basis_physTraceTransfer_not_isNilpotent}
     \leanok
-    \uses{def:nt_cpsv,def:sector_bnt_cf,def:blockwise_product_word_span,rem:word_tuple_span_top,def:horizontal_cf_mpdo,def:mpo_physical_trace_transfer}
+    \uses{def:nt_cpsv,def:sector_bnt_cf,def:blockwise_product_word_span,def:mpo_physical_trace_transfer}
     Let $A_0,A_1$ be the bond-one tensors whose only nonzero doubled-physical
     entries are
     \begin{align}
@@ -1112,8 +1108,7 @@ $\mathcal K_i=P_i\mathcal K_i=\mathcal K_iP_i$.
         M^{ab} & =\operatorname{diag}
         \bigl(\mu_0A_0^{ab},\mu_1A_1^{ab}\bigr), \notag
     \end{align}
-    both entrywise and as a doubled-index MPS tensor, and is in
-    BNT-refined horizontal form. In addition, the doubled physical-trace
+    both entrywise and as a doubled-index MPS tensor. The doubled physical-trace
     transfer of neither representative is nilpotent.
 
     Each representative occurs in exactly one copy. Thus independence of the
@@ -1139,9 +1134,9 @@ $\mathcal K_i=P_i\mathcal K_i=\mathcal K_iP_i$.
     which proves the simultaneous one-letter span. Direct evaluation gives
     \begin{align}
         M^{ab} & =\operatorname{diag}
-        \bigl((1/\sqrt2)A_0^{ab},A_1^{ab}\bigr), \notag
+        \bigl((1/\sqrt2)A_0^{ab},A_1^{ab}\bigr). \notag
     \end{align}
-    and hence the identity block gauge. Finally,
+    Finally,
     \begin{align}
         \mathcal T_{\mathrm{phys}}(A_0) & =\frac2{\sqrt2}, \notag \\
         \mathcal T_{\mathrm{phys}}(A_1) & =1, \notag

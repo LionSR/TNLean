@@ -8,7 +8,12 @@ import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalGroundStateSupport
 import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalParentGroundStateFace
 import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalOpenInteractionExpectation
 import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockWordSpanNormalization
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockDiagonalNormalization
+import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.BlockIntersectionBoundaryDecomposition
+import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
+import TNLean.MPS.Tensor.BondReindex
+import TNLean.MPS.Transfer.Spectrum.GaugePhase
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 
@@ -98,8 +103,7 @@ theorem mem_parentGroundStateFace_iff_convex_combination_of_eventually_open_kern
     (μ : Fin b → ℂ) (A : ∀ j, MPTensor α (Fin (D j))) (hμ : ∀ j, μ j ≠ 0)
     (ρ : ∀ j, Matrix (Fin (D j)) (Fin (D j)) ℂ)
     (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (A j) (ρ j)) (hρ : ∀ j, (ρ j).PosDef)
-    (hDistinct : ∀ i j, i ≠ j → ∀ h : D j = D i,
-      ¬ GaugePhaseEquiv (h ▸ A j) (A i))
+    (hDistinct : BlocksNotGaugePhaseEquiv A)
     (h : Matrix (Fin R → α) (Fin R → α) ℂ) (hh : h.PosSemidef)
     (hker : ∀ᶠ N : ℕ in Filter.atTop,
       LinearMap.ker (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) =
@@ -131,8 +135,7 @@ theorem isPure_mem_parentGroundStateFace_iff_sector_of_eventually_open_kernel
     (μ : Fin b → ℂ) (A : ∀ j, MPTensor α (Fin (D j))) (hμ : ∀ j, μ j ≠ 0)
     (ρ : ∀ j, Matrix (Fin (D j)) (Fin (D j)) ℂ)
     (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (A j) (ρ j)) (hρ : ∀ j, (ρ j).PosDef)
-    (hDistinct : ∀ i j, i ≠ j → ∀ h : D j = D i,
-      ¬ GaugePhaseEquiv (h ▸ A j) (A i))
+    (hDistinct : BlocksNotGaugePhaseEquiv A)
     (h : Matrix (Fin R → α) (Fin R → α) ℂ) (hh : h.PosSemidef)
     (hker : ∀ᶠ N : ℕ in Filter.atTop,
       LinearMap.ker (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) =
@@ -203,8 +206,9 @@ theorem exists_normalized_parentGroundStateFace_classification_of_eventually_ope
       (∀ φ : QuasiLocalAlgebra α →L[ℂ] ℂ,
         (φ ∈ parentGroundStateFace h ∧ IsPureQuasiLocalState α φ) ↔
           ∃ j, φ = ω j) := by
-  obtain ⟨B, ρ, hP, hρ, hSpanB, hGS, _⟩ :=
-    exists_hasComplementaryFixedPointGap_family_of_wordTupleSpanTop A hS hSpan
+  obtain ⟨B, ρ, hP, hρ, hGauge, hGS⟩ := exists_hasComplementaryFixedPointGap_family_of_isNormal A
+    fun j ↦ ⟨S, hS, isNBlkInjective_of_wordTupleSpanTop A hSpan j⟩
+  have hSpanB := hSpan.of_gaugePhaseEquiv hGauge
   have hJoint : ∀ N, ((groundSpace (toTensorFromBlocks (μ := μ) A) N).map (WithLp.linearEquiv 2 ℂ
       _).symm.toLinearMap) =
       ((groundSpace (toTensorFromBlocks (μ := μ) B) N).map (WithLp.linearEquiv 2 ℂ
@@ -217,10 +221,8 @@ theorem exists_normalized_parentGroundStateFace_classification_of_eventually_ope
         ((groundSpace (toTensorFromBlocks (μ := μ) B) N).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap) :=
     hker.mono fun N hN => hN.trans (hJoint N)
-  have hDistinct : ∀ i j, i ≠ j → ∀ e : D j = D i,
-      ¬ GaugePhaseEquiv (e ▸ B j) (B i) := fun i j hij e => by
-    simpa only [eqRec_eq_cast] using
-      not_gaugePhaseEquiv_of_wordTupleSpanTop B hSpanB i j hij e
+  have hDistinct : BlocksNotGaugePhaseEquiv B :=
+    hSpanB.blocksNotGaugePhaseEquiv fun _ ↦ NeZero.pos _
   exact ⟨B, ρ, hP, hρ, hSpanB, hGS, hJoint,
     fun φ => mem_parentGroundStateFace_iff_convex_combination_of_eventually_open_kernel
       μ B hμ ρ hP hρ hDistinct h hh hkerB φ,
@@ -248,19 +250,20 @@ theorem exists_positive_parent_interaction_of_hasComplementaryFixedPointGap
     (μ : Fin b → ℂ) (A : ∀ i, MPTensor α (Fin (D i))) (hμ : ∀ i, μ i ≠ 0)
     (ρ : ∀ i, Matrix (Fin (D i)) (Fin (D i)) ℂ)
     (hP : ∀ i, Kraus.HasComplementaryFixedPointGap (A i) (ρ i)) (hρ : ∀ i, (ρ i).PosDef)
-    (hDistinct : ∀ i j, i ≠ j → ∀ e : D j = D i,
-      ¬ GaugePhaseEquiv (e ▸ A j) (A i)) :
+    (hDistinct : BlocksNotGaugePhaseEquiv A) :
     ∃ R : ℕ, 0 < R ∧ ∃ h : Matrix (Fin R → α) (Fin R → α) ℂ,
       h.PosSemidef ∧ ∀ N : ℕ, R ≤ N →
         LinearMap.ker (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) =
           ((groundSpace (toTensorFromBlocks (μ := μ) A) N).map (WithLp.linearEquiv 2 ℂ
               _).symm.toLinearMap) := by
-  obtain ⟨R, hR, hKernel⟩ :=
-    exists_ker_hamiltonian_parentChainInteraction_toTensorFromBlocks_eq_map_groundSpace
-      μ A hμ ρ hP hρ hDistinct
-  exact ⟨R, hR,
-    LinearMap.toMatrix' (parentInteraction (toTensorFromBlocks (μ := μ) A) R),
-    posSemidef_toMatrix'_parentInteraction _ R, fun N hN => hKernel R N le_rfl hN⟩
+  obtain ⟨S, hS, hSpan⟩ := exists_positive_wordTupleSpanTop_of_isNormal
+    (fun i ↦ isNormal_of_hasComplementaryFixedPointGap_with_posDef (hP i) (hρ i))
+    (fun i ↦ NeZero.pos _) hDistinct
+  exact ⟨S + 1, S.succ_pos,
+    LinearMap.toMatrix' (parentInteraction (toTensorFromBlocks (μ := μ) A) (S + 1)),
+    posSemidef_toMatrix'_parentInteraction _ (S + 1), fun N hN =>
+      ker_hamiltonian_parentChainInteraction_toTensorFromBlocks_eq_of_wordTupleSpanTop
+        μ A hμ hS hSpan le_rfl hN⟩
 
 /-- One positive interaction realizes both the exact joint open kernels
 at all volumes at least its derived range and the entire convex face of
@@ -272,8 +275,7 @@ theorem exists_positive_parent_interaction_groundStateFace_of_hasComplementaryFi
     (μ : Fin b → ℂ) (A : ∀ i, MPTensor α (Fin (D i))) (hμ : ∀ i, μ i ≠ 0)
     (ρ : ∀ i, Matrix (Fin (D i)) (Fin (D i)) ℂ)
     (hP : ∀ i, Kraus.HasComplementaryFixedPointGap (A i) (ρ i)) (hρ : ∀ i, (ρ i).PosDef)
-    (hDistinct : ∀ i j, i ≠ j → ∀ e : D j = D i,
-      ¬ GaugePhaseEquiv (e ▸ A j) (A i)) :
+    (hDistinct : BlocksNotGaugePhaseEquiv A) :
     ∃ R : ℕ, 0 < R ∧ ∃ h : Matrix (Fin R → α) (Fin R → α) ℂ,
       h.PosSemidef ∧
       (∀ N : ℕ, R ≤ N →

@@ -3,13 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.BulkObservable.BulkObservableCommutator
-import TNLean.MPS.ParentHamiltonian.Interaction.ParentInteractionGap
 import TNLean.MPS.ParentHamiltonian.BulkObservable.MultiblockLocalCommutatorGap
-import TNLean.MPS.ParentHamiltonian.BulkObservable.LocalCommutatorExpectation
-import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalMultiblockGap
-import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalCommutatorLocality
+import TNLean.MPS.ParentHamiltonian.Interaction.ParentInteractionGap
+import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableQuasiLocalState
 import TNLean.MPS.ParentHamiltonian.QuasiLocalState.MultiblockQuasiLocalGroundStates
+import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalCommutatorLocality
+
 
 /-!
 # Finite-chain and quasi-local gaps from eventual kernel equality
@@ -97,8 +96,7 @@ theorem exists_pos_multiblock_localCommutator_gap_of_eventual_kernel
     (μ : Fin b → ℂ) (A : ∀ i, MPTensor α (Fin (D i))) (hμ : ∀ i, μ i ≠ 0)
     (ρ : ∀ i, Matrix (Fin (D i)) (Fin (D i)) ℂ)
     (hP : ∀ i, Kraus.HasComplementaryFixedPointGap (A i) (ρ i)) (hρ : ∀ i, (ρ i).PosDef)
-    (hDistinct : ∀ i j, i ≠ j → ∀ e : D j = D i,
-      ¬ GaugePhaseEquiv (e ▸ A j) (A i)) {R : ℕ} (hR : 0 < R)
+    (hDistinct : BlocksNotGaugePhaseEquiv A) {R : ℕ} (hR : 0 < R)
     (h : Matrix (Fin R → α) (Fin R → α) ℂ)
     (hh : h.PosSemidef)
     (hker : ∀ᶠ N : ℕ in atTop,
@@ -115,7 +113,8 @@ theorem exists_pos_multiblock_localCommutator_gap_of_eventual_kernel
         γ * (observableInsertionExpectation (A j) (ρ j) (Xᴴ * X)).re ≤
           (observableInsertionExpectation (A j) (ρ j) (localCommutatorObservable h X)).re := by
   obtain ⟨γ, hγ, hgap⟩ := exists_hamiltonian_chainTranslates_gap_of_eventual_kernel
-    μ A hμ ρ hP hρ hDistinct h hh hker
+    μ A hμ (fun j ↦ isNormal_of_hasComplementaryFixedPointGap_with_posDef (hP j) (hρ j))
+    hDistinct h hh hker
   refine ⟨γ, hγ, hgap, ?_⟩
   intro j k X _ hcenter
   let N (n : ℕ) := (n + (R - 1) + k) + (R - 1 + n)
@@ -138,8 +137,7 @@ theorem exists_pos_multiblock_quasiLocalCommutator_gap_of_eventual_kernel
     (μ : Fin b → ℂ) (A : ∀ i, MPTensor α (Fin (D i))) (hμ : ∀ i, μ i ≠ 0)
     (ρ : ∀ i, Matrix (Fin (D i)) (Fin (D i)) ℂ)
     (hP : ∀ i, Kraus.HasComplementaryFixedPointGap (A i) (ρ i)) (hρ : ∀ i, (ρ i).PosDef)
-    (hDistinct : ∀ i j, i ≠ j → ∀ e : D j = D i,
-      ¬ GaugePhaseEquiv (e ▸ A j) (A i)) {R : ℕ} (hR : 0 < R)
+    (hDistinct : BlocksNotGaugePhaseEquiv A) {R : ℕ} (hR : 0 < R)
     (h : Matrix (Fin R → α) (Fin R → α) ℂ)
     (hh : h.PosSemidef)
     (hker : ∀ᶠ N : ℕ in atTop,
@@ -180,8 +178,7 @@ theorem exists_pos_multiblock_quasiLocalCommutator_limit_gap_of_eventual_kernel
     (μ : Fin b → ℂ) (A : ∀ i, MPTensor α (Fin (D i))) (hμ : ∀ i, μ i ≠ 0)
     (ρ : ∀ i, Matrix (Fin (D i)) (Fin (D i)) ℂ)
     (hP : ∀ i, Kraus.HasComplementaryFixedPointGap (A i) (ρ i)) (hρ : ∀ i, (ρ i).PosDef)
-    (hDistinct : ∀ i j, i ≠ j → ∀ e : D j = D i,
-      ¬ GaugePhaseEquiv (e ▸ A j) (A i)) {R : ℕ} (hR : 0 < R)
+    (hDistinct : BlocksNotGaugePhaseEquiv A) {R : ℕ} (hR : 0 < R)
     (h : Matrix (Fin R → α) (Fin R → α) ℂ)
     (hh : h.PosSemidef)
     (hker : ∀ᶠ N : ℕ in atTop,
@@ -285,8 +282,7 @@ theorem exists_pos_pure_ground_state_commutator_limit_gap_of_eventual_kernel
     (μ : Fin b → ℂ) (A : ∀ i, MPTensor α (Fin (D i))) (hμ : ∀ i, μ i ≠ 0)
     (ρ : ∀ i, Matrix (Fin (D i)) (Fin (D i)) ℂ)
     (hP : ∀ i, Kraus.HasComplementaryFixedPointGap (A i) (ρ i)) (hρ : ∀ i, (ρ i).PosDef)
-    (hDistinct : ∀ i j, i ≠ j → ∀ e : D j = D i,
-      ¬ GaugePhaseEquiv (e ▸ A j) (A i)) {R : ℕ} (hR : 0 < R)
+    (hDistinct : BlocksNotGaugePhaseEquiv A) {R : ℕ} (hR : 0 < R)
     (h : Matrix (Fin R → α) (Fin R → α) ℂ)
     (hh : h.PosSemidef)
     (hker : ∀ᶠ N : ℕ in atTop,
@@ -369,10 +365,8 @@ theorem exists_pos_pure_ground_state_commutator_limit_gap_of_wordTupleSpanTop
         ((groundSpace (toTensorFromBlocks (μ := μ) B) N).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap) :=
     hker.mono fun N hN => hN.trans (hJoint N)
-  have hDistinct : ∀ i j, i ≠ j → ∀ e : D j = D i,
-      ¬ GaugePhaseEquiv (e ▸ B j) (B i) := fun i j hij e => by
-    simpa only [eqRec_eq_cast] using
-      not_gaugePhaseEquiv_of_wordTupleSpanTop B hSpanB i j hij e
+  have hDistinct : BlocksNotGaugePhaseEquiv B :=
+    hSpanB.blocksNotGaugePhaseEquiv fun _ ↦ NeZero.pos _
   exact exists_pos_pure_ground_state_commutator_limit_gap_of_eventual_kernel
     μ B hμ ρ hP hρ hDistinct hR h hh hkerB
 

@@ -18,9 +18,9 @@ unnormalized rank-one GHZ operators. It is a density operator in literal canonic
 tensor-attached algebra clause whose single coefficient is `(√(1/2))^L`, so it answers the
 question after Theorem 4.14 (lines 995–997) for this presentation: a renormalization fixed
 point whose structure coefficients depend on the length. A companion Gram-boundary calculation
-shows that a nonunitary physical similarity destroys positivity, the metric argument of
-Proposition 4.13 (lines 1898–1921); the missing two-site attachment is documented in
-`docs/paper-gaps/cpsv16_two_site_sector_unitary_gauge_gap.tex`.
+shows that a nonunitary physical similarity destroys positivity: the deformed tensor keeps
+its algebra clause and its canonical form but is not a density operator. This is the metric
+argument of Proposition 4.13 (lines 1898–1921).
 
 ## General theorems instantiated
 

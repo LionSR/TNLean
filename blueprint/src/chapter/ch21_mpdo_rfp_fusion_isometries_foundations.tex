@@ -230,6 +230,31 @@ reconstruction from full-support isometries.
     configurations is the entrywise form of the operator product.
 \end{proof}
 
+\begin{definition}[Powers of an MPO tensor]
+    \label{def:mpo_stacked_layers}
+    \lean{MPOTensor.idTensor}
+    \lean{MPOTensor.stackedTensor}
+    \leanok
+    \uses{def:mpdo_operator_product}
+    The bond-one tensor with the letters $\delta_{ij}$ generates the identity
+    operator at every system size. The \emph{$p$-fold vertical stack} of $M$ is
+    the product of $p$ copies of $M$; for $p=0$ it is this identity tensor.
+\end{definition}
+
+\begin{lemma}[Stacked layers generate powers]
+    \label{thm:mpo_stacked_layers_power}
+    \lean{MPOTensor.mpo_stackedTensor}
+    \leanok
+    \uses{def:mpo_stacked_layers,def:mpo_family}
+    The $p$-fold vertical stack of $M$ generates the operators $O_L(M)^p$ for
+    all $L$ and $p$, as in
+    \cite[Proposition~4.13, lines~1890--1891]{Cirac2016MPDO_arXiv}.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:mpdo_operator_product_mpo}
+    Induction on $p$ by Lemma~\ref{thm:mpdo_operator_product_mpo}.
+\end{proof}
+
 \begin{lemma}[Word products of isometrically conjugated letters]%
     \label{lem:mpdo_word_product_conjugation}
     \lean{MPOTensor.listProd_conj_of_conjTranspose_mul_self}

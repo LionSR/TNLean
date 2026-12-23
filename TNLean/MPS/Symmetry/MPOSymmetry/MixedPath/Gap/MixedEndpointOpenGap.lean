@@ -313,8 +313,7 @@ private theorem exists_strict_mixedEndpoint_open_window [NeZero D₀] [NeZero D�
   have hγ := mem_Ioo_of_not_endpoint hend
   let : NeZero (D₀ + D₁) := ⟨by have := NeZero.ne D₀; omega⟩
   have hInj := isInjective_mixedEndpointInterpolation A₀ A₁ h₀ h₁ hγ
-  obtain ⟨m, hm, η, hnum, hgap⟩ :=
-    exists_strict_hamiltonian_parentChainInteraction_two_window_of_isInjective _ hInj
+  obtain ⟨m, hm, η, hnum, hgap⟩ := exists_strict_window_of_isInjective hInj
   refine ⟨m, hm, η, hnum, ManyBody.isGapped_zero_iff.mpr ⟨hne m hm, ?_⟩⟩
   rw [mixedEndpoint_hamiltonian_chainTranslates_eq_of_mem_Ioo A₀ A₁ hγ]
   exact hgap

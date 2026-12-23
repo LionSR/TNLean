@@ -6,6 +6,7 @@ Authors: TNLean contributors
 import QICLean.Channel.KrausMap.SupportCompletion
 import QICLean.Analysis.Real.ComplexSqrt
 import TNLean.MPS.MPDO.RFP.RFPViaTSSAL
+import TNLean.MPS.CanonicalForm.BNTPresentation.SectorBlocking
 import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleTensor
 
 /-!
@@ -163,8 +164,8 @@ private theorem sectorsFin_isLeftCanonicalBNTPresentation :
   refine ⟨⟨by simp [sectorsFin], fun _ _ _ => rfl, basisFin_isNormalTensor, ?_⟩, ?_⟩
   · rw [MPSTensor.HasBNTSectorData]
     exact
-      (MPSTensor.exists_eventually_linearIndependent_of_normalTensor_blocks_not_gaugePhaseEquiv
-        basisFin basisFin_isNormalTensor basisFin_not_gaugePhaseEquiv)
+      (MPSTensor.exists_eventually_linearIndependent_of_isNormal
+        basisFin (fun s => (basisFin_isNormalTensor s).isNormal) basisFin_not_gaugePhaseEquiv)
   · intro s
     fin_cases s
     · change MPTensor.IsLeftCanonical firstBasisTensor
@@ -474,25 +475,6 @@ theorem ambient_eq_sectors_toTensor : ambient = sectors.toTensor := by
   change ambient (i, j) = sectorsFin.toTensor (finProdFinEquiv (i, j))
   rw [sectorsFin_toTensor_eq_diagonal]
   exact ambient_eq_weighted_basis_blocks i j
-
-/-- The ambient MPO is in BNT-refined horizontal form, with the
-displayed sector decomposition and identity gauge on both bond-one blocks. -/
-theorem ambient_isHorizontalCF : MPOTensor.IsHorizontalCF ambient := by
-  refine ⟨sectors, sectors_isLeftCanonicalBNTPresentation, ?_⟩
-  have hTotal : sectors.totalDim = 2 := by
-    change (∑ _ : Fin 2, 1) = 2
-    simp
-  let X : (s : Fin sectors.totalCopies) →
-      GL (Fin (sectors.flatDim s)) ℂ := fun _ => 1
-  refine ⟨hTotal, X, ?_⟩
-  have hGauge : MPSTensor.globalGaugeOfBlocks X = 1 := by
-    change Units.map _ (Units.map _ ((MulEquiv.piUnits).symm X)) = 1
-    rw [show X = 1 by rfl]
-    simp
-  intro p
-  rw [ambient_eq_sectors_toTensor]
-  simp only [hGauge, Units.val_one, inv_one, one_mul, mul_one]
-  exact (cast_eq _ _).symm
 
 /-- The physical-trace transfer of the first normal representative is
 the nonzero scalar $2/\sqrt 2$ on its one-dimensional bond space.
