@@ -196,8 +196,8 @@ private theorem antipodeIntertwiner_conj_pivotal (hd : MultiBlockWeakHopfData Nf
         rw [fusPivotalPhiMat_eq_blockDiagonal', dualPivotalPhiR_eq_blockDiagonal',
           Matrix.blockDiagonal'_transpose, ← Matrix.blockDiagonal'_mul, ← Matrix.blockDiagonal'_one]
         congr 1; funext d
-        rw [Matrix.kroneckerMap_transpose, Matrix.transpose_transpose, ← Matrix.mul_kronecker_mul, hd.pivotalMat_mul_inv, hd.doubleDualPhi_mul_inv,
-          Matrix.one_kronecker_one]; rfl
+        rw [Matrix.kroneckerMap_transpose, Matrix.transpose_transpose, ← Matrix.mul_kronecker_mul,
+          hd.pivotalMat_mul_inv, hd.doubleDualPhi_mul_inv, Matrix.one_kronecker_one]; rfl
       have h1 : (K (dual b) (dual a) y x *ₘ Sinv *ₘ L (dual b) (dual a) y x) =
           (K (dual b) (dual a) y x *ₘ Sinv *ₘ L (dual b) (dual a) y x) *ₘ
             (hd.fusPivotalPhiMat (dual b) (dual a) y x *ₘ (hd.dualPivotalPhiR a b x y)ᵀ) := by
@@ -261,6 +261,124 @@ private theorem antipodeIntertwiner_conj_pivotal (hd : MultiBlockWeakHopfData Nf
         rw [hd.fusPairC_mul_inv, Matrix.mul_one, Matrix.mul_one, hd.pivotal_coprod_eq]
         simp only [Matrix.mul_assoc]
 
+/-- Schur's lemma for the antipode intertwiner: its entries vanish outside the blocks `d = c*` and
+are diagonal in the multiplicity index there. -/
+private theorem antipodeIntertwiner_apply_eq (hd : MultiBlockWeakHopfData Nf M e dual F L K)
+    (a b : Fin r) (x y : Fin s) :
+    ∀ (c₁ d : Fin r) (k₁ : Fin (M (dual c₁) y x)) (k₂ : Fin (M d y x))
+      (η : Fin (Nf a b c₁)) (ν : Fin (Nf (dual b) (dual a) d)),
+      hd.antipodeIntertwiner a b x y ⟨c₁, k₁, η⟩ ⟨d, k₂, ν⟩ =
+        if hd' : d = dual c₁ then
+          if k₁ = hd' ▸ k₂ then
+            hd.antipodeIntertwiner a b x y ⟨c₁, k₁, η⟩ ⟨dual c₁, k₁, hd' ▸ ν⟩
+          else 0 else 0 := by
+  intro c₁ d k₁ k₂ η ν
+  by_cases hd' : d = dual c₁
+  · subst hd'; simp only [↓reduceDIte]
+    by_cases hk : k₁ = k₂
+    · subst hk; simp
+    · simp only [hk, ↓reduceIte]
+      let Z : ∀ f : Fin r, Matrix (Fin (M f y x)) (Fin (M f y x)) ℂ :=
+        fun f u₁ u₂ ↦ if hf : f = dual c₁ then
+          if u₁ = hf ▸ k₁ ∧ u₂ = hf ▸ k₁ then 1 else 0 else 0
+      have hcomm := congrFun (congrFun (hd.antipode_intertwiner_comm a b x y Z)
+        ⟨c₁, k₁, η⟩) ⟨dual c₁, k₂, ν⟩
+      rw [Matrix.mul_apply, Matrix.mul_apply] at hcomm
+      simp only [Fintype.sum_sigma, Fintype.sum_prod_type, antipodeZL, antipodeZR] at hcomm
+      rw [Finset.sum_eq_single c₁ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦
+        Finset.sum_eq_zero fun _ _ ↦ by simp [Ne.symm h]) (by simp)] at hcomm
+      rw [Finset.sum_eq_single k₁ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦ by
+        simp [Z, h]) (by simp),
+        Finset.sum_eq_single η (fun _ _ h ↦ by simp [Ne.symm h]) (by simp)] at hcomm
+      rw [Finset.sum_eq_single (dual c₁) (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦
+        Finset.sum_eq_zero fun _ _ ↦ by simp [h]) (by simp)] at hcomm
+      rw [Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦ by
+        simp [Z, Ne.symm hk]] at hcomm
+      simpa [Z] using hcomm
+  · simp only [hd', ↓reduceDIte]
+    let Z : ∀ f : Fin r, Matrix (Fin (M f y x)) (Fin (M f y x)) ℂ :=
+      fun f ↦ if f = dual c₁ then 1 else 0
+    have hcomm := congrFun (congrFun (hd.antipode_intertwiner_comm a b x y Z)
+      ⟨c₁, k₁, η⟩) ⟨d, k₂, ν⟩
+    rw [Matrix.mul_apply, Matrix.mul_apply] at hcomm
+    simp only [Fintype.sum_sigma, Fintype.sum_prod_type, antipodeZL, antipodeZR] at hcomm
+    rw [Finset.sum_eq_single c₁ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦
+      Finset.sum_eq_zero fun _ _ ↦ by simp [Ne.symm h]) (by simp)] at hcomm
+    rw [Finset.sum_eq_single k₁ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦ by
+      simp [Z, Ne.symm h]) (by simp),
+      Finset.sum_eq_single η (fun _ _ h ↦ by simp [Ne.symm h]) (by simp)] at hcomm
+    rw [Finset.sum_eq_single d (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦
+      Finset.sum_eq_zero fun _ _ ↦ by simp [h]) (by simp)] at hcomm
+    simpa [Z, hd'] using hcomm
+
+/-- The inverse antipode intertwiner commutes with all multiplicity-space endomorphisms. -/
+private theorem antipodeIntertwinerInv_comm (hd : MultiBlockWeakHopfData Nf M e dual F L K)
+    (a b : Fin r) (x y : Fin s)
+    (Z : ∀ d : Fin r, Matrix (Fin (M d y x)) (Fin (M d y x)) ℂ) :
+    hd.antipodeIntertwinerInv a b x y *ₘ antipodeZL Nf M dual a b x y Z =
+      antipodeZR Nf M dual a b x y Z *ₘ hd.antipodeIntertwinerInv a b x y := by
+  have hWWi := hd.antipodeIntertwiner_mul_inv a b x y
+  have hWiW := hd.antipodeIntertwinerInv_mul a b x y
+  have h1 := hd.antipode_intertwiner_comm a b x y Z
+  generalize hd.antipodeIntertwiner a b x y = W at *
+  generalize hd.antipodeIntertwinerInv a b x y = Wi at *
+  calc Wi *ₘ antipodeZL Nf M dual a b x y Z
+      = Wi *ₘ (antipodeZL Nf M dual a b x y Z *ₘ W) *ₘ Wi := by
+          simp only [Matrix.mul_assoc, hWWi, Matrix.mul_one]
+    _ = Wi *ₘ (W *ₘ antipodeZR Nf M dual a b x y Z) *ₘ Wi := by rw [h1]
+    _ = antipodeZR Nf M dual a b x y Z *ₘ Wi := by
+          simp only [← Matrix.mul_assoc, hWiW, Matrix.one_mul]
+
+/-- Schur's lemma for the inverse antipode intertwiner: its entries vanish outside the blocks
+`d = c*` and are diagonal in the multiplicity index there. -/
+private theorem antipodeIntertwinerInv_apply_eq (hd : MultiBlockWeakHopfData Nf M e dual F L K)
+    (a b : Fin r) (x y : Fin s) :
+    ∀ (d c₁ : Fin r) (k₁ : Fin (M d y x)) (k₂ : Fin (M (dual c₁) y x))
+      (ν : Fin (Nf (dual b) (dual a) d)) (η : Fin (Nf a b c₁)),
+      hd.antipodeIntertwinerInv a b x y ⟨d, k₁, ν⟩ ⟨c₁, k₂, η⟩ =
+        if hd' : d = dual c₁ then
+          if k₁ = hd' ▸ k₂ then
+            hd.antipodeIntertwinerInv a b x y ⟨dual c₁, hd' ▸ k₁, hd' ▸ ν⟩ ⟨c₁, hd' ▸ k₁, η⟩
+          else 0 else 0 := by
+  intro d c₁ k₁ k₂ ν η
+  by_cases hd' : d = dual c₁
+  · subst hd'; simp only [↓reduceDIte]
+    by_cases hk : k₁ = k₂
+    · subst hk; simp
+    · simp only [hk, ↓reduceIte]
+      let Z : ∀ f : Fin r, Matrix (Fin (M f y x)) (Fin (M f y x)) ℂ :=
+        fun f u₁ u₂ ↦ if hf : f = dual c₁ then
+          if u₁ = hf ▸ k₁ ∧ u₂ = hf ▸ k₁ then 1 else 0 else 0
+      have hcomm := congrFun (congrFun (hd.antipodeIntertwinerInv_comm a b x y Z)
+        ⟨dual c₁, k₁, ν⟩) ⟨c₁, k₂, η⟩
+      rw [Matrix.mul_apply, Matrix.mul_apply] at hcomm
+      simp only [Fintype.sum_sigma, Fintype.sum_prod_type, antipodeZL, antipodeZR] at hcomm
+      rw [Finset.sum_eq_single c₁ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦
+        Finset.sum_eq_zero fun _ _ ↦ by simp [h]) (by simp)] at hcomm
+      rw [Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦ by
+        simp [Z, Ne.symm hk]] at hcomm
+      rw [Finset.sum_eq_single (dual c₁) (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦
+        Finset.sum_eq_zero fun _ _ ↦ by simp [Ne.symm h]) (by simp)] at hcomm
+      rw [Finset.sum_eq_single k₁ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦ by
+        simp [Z, h]) (by simp),
+        Finset.sum_eq_single ν (fun _ _ h ↦ by simp [Ne.symm h]) (by simp)] at hcomm
+      simpa [Z] using hcomm.symm
+  · simp only [hd', ↓reduceDIte]
+    let Z : ∀ f : Fin r, Matrix (Fin (M f y x)) (Fin (M f y x)) ℂ :=
+      fun f ↦ if f = d then 1 else 0
+    have hcomm := congrFun (congrFun (hd.antipodeIntertwinerInv_comm a b x y Z)
+      ⟨d, k₁, ν⟩) ⟨c₁, k₂, η⟩
+    rw [Matrix.mul_apply, Matrix.mul_apply] at hcomm
+    simp only [Fintype.sum_sigma, Fintype.sum_prod_type, antipodeZL, antipodeZR] at hcomm
+    rw [Finset.sum_eq_single c₁ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦
+      Finset.sum_eq_zero fun _ _ ↦ by simp [h]) (by simp)] at hcomm
+    rw [Finset.sum_eq_single d (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦
+      Finset.sum_eq_zero fun _ _ ↦ by simp [Ne.symm h]) (by simp)] at hcomm
+    rw [Finset.sum_eq_single k₁ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦ by
+      simp [Z, Ne.symm h]) (by simp),
+      Finset.sum_eq_single ν (fun _ _ h ↦ by simp [Ne.symm h]) (by simp)] at hcomm
+    simpa [Z, Ne.symm hd'] using hcomm.symm
+
 /-- **Duality trace identity:** `Tr(Φ_{a,b}^c) = Tr((Φ_{b*,a*}^{c*})⁻¹)`, proved by Schur-lemma
 block diagonalization of the antipode intertwiner from `coprod_antipode`. -/
 theorem trace_doubleDualPhi_dual_inv (hd : MultiBlockWeakHopfData Nf M e dual F L K)
@@ -290,45 +408,8 @@ theorem trace_doubleDualPhi_dual_inv (hd : MultiBlockWeakHopfData Nf M e dual F 
         if hd' : d = dual c₁ then
           if k₁ = hd' ▸ k₂ then
             W ⟨c₁, k₁, η⟩ ⟨dual c₁, k₁, hd' ▸ ν⟩
-          else 0 else 0 := by
-    intro c₁ d k₁ k₂ η ν
-    by_cases hd' : d = dual c₁
-    · subst hd'; simp only [↓reduceDIte]
-      by_cases hk : k₁ = k₂
-      · subst hk; simp
-      · simp only [hk, ↓reduceIte]
-        let Z : ∀ f : Fin r, Matrix (Fin (M f y x)) (Fin (M f y x)) ℂ :=
-          fun f u₁ u₂ ↦ if hf : f = dual c₁ then
-            if u₁ = hf ▸ k₁ ∧ u₂ = hf ▸ k₁ then 1 else 0 else 0
-        have hcomm := congrFun (congrFun (hd.antipode_intertwiner_comm a b x y Z)
-          ⟨c₁, k₁, η⟩) ⟨dual c₁, k₂, ν⟩
-        rw [Matrix.mul_apply, Matrix.mul_apply] at hcomm
-        simp only [Fintype.sum_sigma, Fintype.sum_prod_type, antipodeZL, antipodeZR] at hcomm
-        rw [Finset.sum_eq_single c₁ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦
-          Finset.sum_eq_zero fun _ _ ↦ by simp [Ne.symm h]) (by simp)] at hcomm
-        rw [Finset.sum_eq_single k₁ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦ by
-          simp [Z, h]) (by simp),
-          Finset.sum_eq_single η (fun _ _ h ↦ by simp [Ne.symm h]) (by simp)] at hcomm
-        rw [Finset.sum_eq_single (dual c₁) (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦
-          Finset.sum_eq_zero fun _ _ ↦ by simp [h]) (by simp)] at hcomm
-        rw [Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦ by
-          simp [Z, Ne.symm hk]] at hcomm
-        simpa [Z, W] using hcomm
-    · simp only [hd', ↓reduceDIte]
-      let Z : ∀ f : Fin r, Matrix (Fin (M f y x)) (Fin (M f y x)) ℂ :=
-        fun f ↦ if f = dual c₁ then 1 else 0
-      have hcomm := congrFun (congrFun (hd.antipode_intertwiner_comm a b x y Z)
-        ⟨c₁, k₁, η⟩) ⟨d, k₂, ν⟩
-      rw [Matrix.mul_apply, Matrix.mul_apply] at hcomm
-      simp only [Fintype.sum_sigma, Fintype.sum_prod_type, antipodeZL, antipodeZR] at hcomm
-      rw [Finset.sum_eq_single c₁ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦
-        Finset.sum_eq_zero fun _ _ ↦ by simp [Ne.symm h]) (by simp)] at hcomm
-      rw [Finset.sum_eq_single k₁ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦ by
-        simp [Z, Ne.symm h]) (by simp),
-        Finset.sum_eq_single η (fun _ _ h ↦ by simp [Ne.symm h]) (by simp)] at hcomm
-      rw [Finset.sum_eq_single d (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦
-        Finset.sum_eq_zero fun _ _ ↦ by simp [h]) (by simp)] at hcomm
-      simpa [Z, hd', W] using hcomm
+          else 0 else 0 :=
+    hd.antipodeIntertwiner_apply_eq a b x y
   have hW_indep : ∀ (k₁ : Fin (M (dual c) y x)) (η : Fin (Nf a b c))
       (ν : Fin (Nf (dual b) (dual a) (dual c))),
       W ⟨c, k₁, η⟩ ⟨dual c, k₁, ν⟩ = W ⟨c, k0, η⟩ ⟨dual c, k0, ν⟩ := by
@@ -362,57 +443,13 @@ theorem trace_doubleDualPhi_dual_inv (hd : MultiBlockWeakHopfData Nf M e dual F 
     by_cases hk : k₁ = k₂
     · subst hk; simp [D, hW_indep]
     · simp [hk]
-  have hWi_comm : ∀ Z : ∀ d : Fin r, Matrix (Fin (M d y x)) (Fin (M d y x)) ℂ,
-      Wi *ₘ antipodeZL Nf M dual a b x y Z = antipodeZR Nf M dual a b x y Z *ₘ Wi := fun Z ↦ by
-    have h1 := hd.antipode_intertwiner_comm a b x y Z
-    calc Wi *ₘ antipodeZL Nf M dual a b x y Z
-        = Wi *ₘ (antipodeZL Nf M dual a b x y Z *ₘ W) *ₘ Wi := by
-            simp only [Matrix.mul_assoc, hWWi, Matrix.mul_one]
-      _ = Wi *ₘ (W *ₘ antipodeZR Nf M dual a b x y Z) *ₘ Wi := by rw [h1]
-      _ = antipodeZR Nf M dual a b x y Z *ₘ Wi := by
-            simp only [← Matrix.mul_assoc, hWiW, Matrix.one_mul]
   have hSchurWi : ∀ (d c₁ : Fin r) (k₁ : Fin (M d y x)) (k₂ : Fin (M (dual c₁) y x))
       (ν : Fin (Nf (dual b) (dual a) d)) (η : Fin (Nf a b c₁)),
       Wi ⟨d, k₁, ν⟩ ⟨c₁, k₂, η⟩ =
         if hd' : d = dual c₁ then
           if k₁ = hd' ▸ k₂ then Wi ⟨dual c₁, hd' ▸ k₁, hd' ▸ ν⟩ ⟨c₁, hd' ▸ k₁, η⟩
-          else 0 else 0 := by
-    intro d c₁ k₁ k₂ ν η
-    by_cases hd' : d = dual c₁
-    · subst hd'; simp only [↓reduceDIte]
-      by_cases hk : k₁ = k₂
-      · subst hk; simp
-      · simp only [hk, ↓reduceIte]
-        let Z : ∀ f : Fin r, Matrix (Fin (M f y x)) (Fin (M f y x)) ℂ :=
-          fun f u₁ u₂ ↦ if hf : f = dual c₁ then
-            if u₁ = hf ▸ k₁ ∧ u₂ = hf ▸ k₁ then 1 else 0 else 0
-        have hcomm := congrFun (congrFun (hWi_comm Z) ⟨dual c₁, k₁, ν⟩) ⟨c₁, k₂, η⟩
-        rw [Matrix.mul_apply, Matrix.mul_apply] at hcomm
-        simp only [Fintype.sum_sigma, Fintype.sum_prod_type, antipodeZL, antipodeZR] at hcomm
-        rw [Finset.sum_eq_single c₁ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦
-          Finset.sum_eq_zero fun _ _ ↦ by simp [h]) (by simp)] at hcomm
-        rw [Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦ by
-          simp [Z, Ne.symm hk]] at hcomm
-        rw [Finset.sum_eq_single (dual c₁) (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦
-          Finset.sum_eq_zero fun _ _ ↦ by simp [Ne.symm h]) (by simp)] at hcomm
-        rw [Finset.sum_eq_single k₁ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦ by
-          simp [Z, h]) (by simp),
-          Finset.sum_eq_single ν (fun _ _ h ↦ by simp [Ne.symm h]) (by simp)] at hcomm
-        simpa [Z] using hcomm.symm
-    · simp only [hd', ↓reduceDIte]
-      let Z : ∀ f : Fin r, Matrix (Fin (M f y x)) (Fin (M f y x)) ℂ :=
-        fun f ↦ if f = d then 1 else 0
-      have hcomm := congrFun (congrFun (hWi_comm Z) ⟨d, k₁, ν⟩) ⟨c₁, k₂, η⟩
-      rw [Matrix.mul_apply, Matrix.mul_apply] at hcomm
-      simp only [Fintype.sum_sigma, Fintype.sum_prod_type, antipodeZL, antipodeZR] at hcomm
-      rw [Finset.sum_eq_single c₁ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦
-        Finset.sum_eq_zero fun _ _ ↦ by simp [h]) (by simp)] at hcomm
-      rw [Finset.sum_eq_single d (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦
-        Finset.sum_eq_zero fun _ _ ↦ by simp [Ne.symm h]) (by simp)] at hcomm
-      rw [Finset.sum_eq_single k₁ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦ by
-        simp [Z, Ne.symm h]) (by simp),
-        Finset.sum_eq_single ν (fun _ _ h ↦ by simp [Ne.symm h]) (by simp)] at hcomm
-      simpa [Z, Ne.symm hd'] using hcomm.symm
+          else 0 else 0 :=
+    hd.antipodeIntertwinerInv_apply_eq a b x y
   have hDDi : D *ₘ Di = 1 := by
     ext η₁ η₂
     have h1 := congrFun (congrFun hWWi ⟨c, k0, η₁⟩) ⟨c, k0, η₂⟩
@@ -447,7 +484,8 @@ theorem trace_doubleDualPhi_dual_inv (hd : MultiBlockWeakHopfData Nf M e dual F 
       let Z : ∀ f : Fin r, Matrix (Fin (M f y x)) (Fin (M f y x)) ℂ :=
         fun f u₁ u₂ ↦ if hf : f = dual c then
           if u₁ = hf ▸ k0 ∧ u₂ = hf ▸ k then 1 else 0 else 0
-      have hcomm := congrFun (congrFun (hWi_comm Z) ⟨dual c, k0, ν⟩) ⟨c, k, η⟩
+      have hcomm := congrFun (congrFun (hd.antipodeIntertwinerInv_comm a b x y Z)
+        ⟨dual c, k0, ν⟩) ⟨c, k, η⟩
       rw [Matrix.mul_apply, Matrix.mul_apply] at hcomm
       simp only [Fintype.sum_sigma, Fintype.sum_prod_type, antipodeZL, antipodeZR] at hcomm
       rw [Finset.sum_eq_single c (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦

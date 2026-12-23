@@ -110,7 +110,7 @@ theorem compl_pow_apply_of_transferMap_eq_smul {A : MPSTensor d D}
   induction t with
   | zero => simp
   | succ t ih =>
-    rw [pow_succ', Module.End.mul_apply, ih, map_smul, LinearMap.sub_apply, hR]
+    rw [pow_succ', mul_apply_eq_comp, ih, map_smul, LinearMap.sub_apply, hR]
     simp [fixedPointProj, htrR, smul_smul, pow_succ, mul_comm]
 
 /-- A Hermitian vector and a Hermitian linear functional whose pairing along the powers
@@ -240,11 +240,11 @@ theorem exists_hermitian_vector_functional_compl_pow {A : MPSTensor d D}
       · exfalso
         simp only [Fin.zero_eta, Fin.isValue, Matrix.cons_val_zero, Fin.mk_one,
           Matrix.cons_val_one, Matrix.cons_val_fin_one] at hab
-        exact hreal ((div_left_inj' hnorm0).mp hab).symm
+        exact hreal ((div_left_inj₀ hnorm0).mp hab).symm
       · exfalso
         simp only [Fin.mk_one, Fin.isValue, Matrix.cons_val_one, Matrix.cons_val_fin_one,
           Fin.zero_eta, Matrix.cons_val_zero] at hab
-        exact hreal ((div_left_inj' hnorm0).mp hab)
+        exact hreal ((div_left_inj₀ hnorm0).mp hab)
       · rfl
     · intro k
       fin_cases k
@@ -351,6 +351,55 @@ theorem exists_normalized_observables_limitCorrelator {A : MPSTensor d D} {L : �
     push_cast
     ring
 
+/-- If the powers of a linear map `T` on matrices are bounded by `C₁ r ^ k` in norm, then for some
+`C > 0` a multiple of the norm is submultiplicative and subadditive, dominates the trace of every
+linear map, and is at most `C r ^ k` on `T ^ k`. -/
+private theorem exists_submultiplicative_trace_bound
+    (T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ) {C₁ r : ℝ} (hC₁0 : 0 < C₁)
+    (hC₁ : ∀ k : ℕ, ‖Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ) (T ^ k)‖ ≤
+      C₁ * r ^ k) :
+    ∃ (Nm : (Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ) → ℝ) (C : ℝ), 0 < C ∧
+      (∀ F, 0 ≤ Nm F) ∧ (∀ F G, Nm (F * G) ≤ Nm F * Nm G) ∧ (∀ F G, Nm (F + G) ≤ Nm F + Nm G) ∧
+      (∀ F, ‖LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ) F‖ ≤ Nm F) ∧
+      ∀ k : ℕ, Nm (T ^ k) ≤ C * r ^ k := by
+  obtain ⟨Ct', hCt'1, hCt'⟩ : ∃ Ct' : ℝ, 1 ≤ Ct' ∧
+      ∑ p : Fin D, ∑ q : Fin D, ‖Matrix.single p q (1 : ℂ)‖ ≤ Ct' :=
+    ⟨_, le_max_right _ 1, le_max_left _ _⟩
+  obtain ⟨Nm, hNm⟩ : ∃ Nm : (Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ) → ℝ,
+      ∀ F, Nm F = Ct' * ‖Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ) F‖ :=
+    ⟨_, fun _ ↦ rfl⟩
+  obtain ⟨C, hC_def⟩ : ∃ C : ℝ, C = Ct' * C₁ := ⟨_, rfl⟩
+  have hC0 : 0 < C := by rw [hC_def]; exact mul_pos (by linarith only [hCt'1]) hC₁0
+  have hNm0 : ∀ F, 0 ≤ Nm F := fun F ↦ by
+    rw [hNm F]; exact mul_nonneg (by linarith only [hCt'1]) (norm_nonneg _)
+  have hNmul : ∀ F G, Nm (F * G) ≤ Nm F * Nm G := by
+    intro F G
+    rw [hNm, hNm, hNm, map_mul]
+    set x := ‖Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ) F‖
+    set y := ‖Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ) G‖
+    have hx : 0 ≤ x := norm_nonneg _
+    have hy : 0 ≤ y := norm_nonneg _
+    calc Ct' * ‖Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ) F *
+          Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ) G‖ ≤ Ct' * (x * y) := by
+          gcongr; exact norm_mul_le _ _
+      _ ≤ Ct' * x * (Ct' * y) := by
+          linarith only [mul_nonneg (mul_nonneg (by linarith only [hCt'1] : (0 : ℝ) ≤ Ct')
+            (by linarith only [hCt'1] : (0 : ℝ) ≤ Ct' - 1)) (mul_nonneg hx hy)]
+  have hNadd : ∀ F G, Nm (F + G) ≤ Nm F + Nm G := by
+    intro F G
+    rw [hNm, hNm, hNm, map_add, ← mul_add]
+    gcongr
+    exact norm_add_le _ _
+  have hNtr : ∀ F, ‖LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ) F‖ ≤ Nm F := fun F ↦ by
+    rw [hNm]
+    exact (Matrix.norm_linearMap_trace_le_mul_norm F).trans (by gcongr)
+  have hNT : ∀ k : ℕ, Nm (T ^ k) ≤ C * r ^ k := by
+    intro k
+    rw [hNm, hC_def, mul_assoc]
+    gcongr
+    exact hC₁ k
+  exact ⟨Nm, C, hC0, hNm0, hNmul, hNadd, hNtr, hNT⟩
+
 /-- **Exponentially decaying correlations** (chapter entry
 `thm:ldp_decaying_correlations`; arXiv:2307.01696, Supplemental Material, Lemma 2,
 in the chapter's corrected form).
@@ -422,43 +471,9 @@ theorem exists_decayingCorrelations {A : MPSTensor d D} {L : ℕ} (hL1 : 1 ≤ L
   have hrsq : r ^ 2 < ‖lam₂‖ := (Real.lt_sqrt hr0.le).mp hr2
   obtain ⟨C₁, hC₁0, hC₁⟩ := exists_compl_pow_bound hL1 hL hA hρ hρfix hρtr htr hmax hr1
   /- A submultiplicative size of linear maps dominating the trace. -/
-  obtain ⟨Ct', hCt'1, hCt'⟩ : ∃ Ct' : ℝ, 1 ≤ Ct' ∧
-      ∑ p : Fin D, ∑ q : Fin D, ‖Matrix.single p q (1 : ℂ)‖ ≤ Ct' :=
-    ⟨_, le_max_right _ 1, le_max_left _ _⟩
-  obtain ⟨Nm, hNm⟩ : ∃ Nm : (Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ) → ℝ,
-      ∀ F, Nm F = Ct' * ‖Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ) F‖ :=
-    ⟨_, fun _ ↦ rfl⟩
-  obtain ⟨C, hC_def⟩ : ∃ C : ℝ, C = Ct' * C₁ := ⟨_, rfl⟩
-  have hC0 : 0 < C := by rw [hC_def]; exact mul_pos (by linarith only [hCt'1]) hC₁0
-  have hNm0 : ∀ F, 0 ≤ Nm F := fun F ↦ by
-    rw [hNm F]; exact mul_nonneg (by linarith only [hCt'1]) (norm_nonneg _)
-  have hNmul : ∀ F G, Nm (F * G) ≤ Nm F * Nm G := by
-    intro F G
-    rw [hNm, hNm, hNm, map_mul]
-    set x := ‖Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ) F‖
-    set y := ‖Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ) G‖
-    have hx : 0 ≤ x := norm_nonneg _
-    have hy : 0 ≤ y := norm_nonneg _
-    calc Ct' * ‖Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ) F *
-          Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ) G‖ ≤ Ct' * (x * y) := by
-          gcongr; exact norm_mul_le _ _
-      _ ≤ Ct' * x * (Ct' * y) := by
-          linarith only [mul_nonneg (mul_nonneg (by linarith only [hCt'1] : (0 : ℝ) ≤ Ct')
-            (by linarith only [hCt'1] : (0 : ℝ) ≤ Ct' - 1)) (mul_nonneg hx hy)]
-  have hNadd : ∀ F G, Nm (F + G) ≤ Nm F + Nm G := by
-    intro F G
-    rw [hNm, hNm, hNm, map_add, ← mul_add]
-    gcongr
-    exact norm_add_le _ _
-  have hNtr : ∀ F, ‖LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ) F‖ ≤ Nm F := fun F ↦ by
-    rw [hNm]
-    exact (Matrix.norm_linearMap_trace_le_mul_norm F).trans (by gcongr)
-  have hNT : ∀ k : ℕ, Nm ((Kraus.mapLM A - fixedPointProj ρ htr) ^ k) ≤ C * r ^ k := by
-    intro k
-    rw [hNm, hC_def, mul_assoc]
-    gcongr
-    exact hC₁ k
-  clear hNm hC_def hC₁ hC₁0 hCt' hCt'1
+  obtain ⟨Nm, C, hC0, hNm0, hNmul, hNadd, hNtr, hNT⟩ :=
+    exists_submultiplicative_trace_bound _ hC₁0 hC₁
+  clear hC₁ hC₁0
   set E := Kraus.mapLM A with hE_def
   set P := fixedPointProj ρ htr with hP_def
   set T := E - P with hT_def
