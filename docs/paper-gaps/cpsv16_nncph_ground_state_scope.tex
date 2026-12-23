@@ -137,13 +137,9 @@ and
 \leanid{MPSTensor.bntMPSVectorSpan_le_ker_parentHamiltonian_of_forall_mem_zeroSpace}.}
 For a block-diagonal tensor with nonzero weights, the spanning equality reduces
 to the reverse containment via
-(\ref{eq:cpsv16_nncph_ground_state_scope_easy_kernel_inclusion}).\footnote{Formal
-equivalence:
-\leanid{MPSTensor.hasParentHamiltonianGroundSpaceSpanning_toTensorFromBlocks_iff_ker_le_bntMPSVectorSpan}.}
-Its nearest-neighbor specialization expresses the all-chain condition as
-translated two-site commutation together with this reverse containment for
-every $N>2$.\footnote{Formal equivalence:
-\leanid{MPSTensor.hasNNCPHGroundSpaces_toTensorFromBlocks_iff_forall_isNNCPH_and_ker_le_bntMPSVectorSpan}.}
+(\ref{eq:cpsv16_nncph_ground_state_scope_easy_kernel_inclusion}).
+In the nearest-neighbor case the all-chain condition is therefore translated
+two-site commutation together with this reverse containment for every $N>2$.
 
 For the direct sum containing one copy of each distinct BNT basis tensor,
 transfer idempotence of the overall tensor implies the reverse containment. The

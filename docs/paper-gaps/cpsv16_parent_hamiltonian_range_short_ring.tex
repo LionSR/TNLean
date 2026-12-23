@@ -53,7 +53,7 @@ blocked-chain length $N>2$, it asserts
 This is the statement proved in the formal development.
 \footnote{Formal declaration:
 \leanid{MPTensor.IsCanonicalForm.exists_bnt_blocked_hasNearestNeighborParentHamiltonian}
-in \doclink{TNLean/MPS/ParentHamiltonian/BlockGroundSpace/CoisometricReconstruction}.}
+in \doclink{TNLean/MPS/ParentHamiltonian/BlockGroundSpace/CanonicalBoundedRangeGroundSpace}.}
 
 The first statement concerns every sufficiently long chain on the original
 lattice. It asserts that there are BNT representatives $A_1,\ldots,A_g$ and a
@@ -68,7 +68,7 @@ simultaneously with $D^2<d^L$. Thus it also verifies that the local
 orthogonal-complement interaction is nonzero.
 \footnote{Formal declaration:
 \leanid{MPTensor.IsCanonicalForm.exists_bnt_hasParentHamiltonianGroundSpaceSpanning}
-in \doclink{TNLean/MPS/ParentHamiltonian/BlockGroundSpace/CanonicalBlockGroundSpaceAtInjectivityLength}.}
+in \doclink{TNLean/MPS/ParentHamiltonian/BlockGroundSpace/CanonicalBoundedRangeGroundSpace}.}
 
 \section{Why the blocked theorem alone is insufficient}
 
@@ -91,75 +91,43 @@ the first sentence of line~527.
 
 \section{Resolution on the original lattice}
 
-Choose one normal representative from each BNT phase class and put each
-representative in a Perron gauge such that
+The distinct normal representatives $A_1,\ldots,A_g$ of the blocks of $A$ have
+dimensions with $\sum_jD_j\leq D$, hence $g\leq D$. The blocking argument of
+\cite[lines~317--345]{Cirac2016MPDO_arXiv} gives a positive length $S$ with
 \begin{align}
-    \sum_a A^j_a A^{j\,\dagger}_a          &=I,
+    S+1&\leq3D^5,
     &
-    \sum_a A^{j\,\dagger}_a\Lambda_j A^j_a&=\Lambda_j,
-    \label{eq:cpsv16_parent_hamiltonian_range_perron_gauge}
+    \operatorname{span}\left\{(A_1^w,\ldots,A_g^w):|w|=S\right\}
+      &=\bigoplus_{j=1}^{g}M_{D_j}(\mathbb C);
+    \label{eq:cpsv16_parent_hamiltonian_range_simultaneous_length}
 \end{align}
-where $\Lambda_j$ is positive definite. The representative dimensions obey
-$\sum_jD_j\leq D$, hence $g\leq D$. Quantum Wielandt gives the common
-block-injectivity length
+for $g\geq2$ one takes $S=3(g-1)(D^4+1)$. The one-step intersection and the
+periodic closure of \cite[Section~IV.C]{Cirac2021Matrix} hold at this
+simultaneous length, without a normalization of the blocks: for every
+$S+1\leq L\leq N$,
 \begin{align}
-    L_0&=D^4.
-    \label{eq:cpsv16_parent_hamiltonian_range_wielandt_length}
+    \ker H_L^{(N)}(A)
+      &=\operatorname{span}\{V^{(N)}(A_j):1\leq j\leq g\}.
+    \label{eq:cpsv16_parent_hamiltonian_range_closure}
 \end{align}
+The argument is recorded in
+\doclink{docs/paper-gaps/cpgsv21_block_diagonal_parent_ground_space}. Repeated
+copies of a block and the coisometric reconstruction of $A$ from its blocks do
+not change the local spaces of positive length, so the equality holds for $A$
+itself.
 
-For $g\geq2$, the proof of
-\cite[Theorem~12]{PerezGarcia2007Matrix} gives the BNT kernel equality at
-range
-\begin{align}
-    R&=3(g-1)(L_0+1)+1
-    \label{eq:cpsv16_parent_hamiltonian_range_pgvwc_range}
-\end{align}
-whenever $N\geq R+L_0$. Define instead
-\begin{align}
-    L&=3(g-1)(L_0+1)+L_0=R+L_0-1.
-    \label{eq:cpsv16_parent_hamiltonian_range_absorbed}
-\end{align}
-Then $N>L$ implies $N\geq R+L_0$. Since $R\leq L$, antitonicity of the
-cyclic local-constraint spaces and the usual frustration-free inclusion give
-the sandwich
-\begin{align}
-    \ker H_L^{(N)}
-      \subseteq \ker H_R^{(N)}
-      =\operatorname{span}\{V^{(N)}(A_j):1\leq j\leq g\}
-      \subseteq \ker H_L^{(N)}.
-    \label{eq:cpsv16_parent_hamiltonian_range_sandwich}
-\end{align}
-The exact coisometric reconstruction of literal CPSV canonical form preserves
-the positive-length local space, so this equality transfers from the direct
-sum of representatives to $A$. Finally,
-\begin{align}
-    L
-      &\leq3(D-1)(D^4+1)+D^4
-       \leq3D^5.
-    \label{eq:cpsv16_parent_hamiltonian_range_bound}
-\end{align}
-For one representative, one may take $L_{\mathrm{aux}}=D^4+1$. The
-required periodic intersection and closure property for a normal tensor is
-the result reviewed in \cite[Section~IV.C]{Cirac2021Matrix}. If there are no
-representatives, one may take $L_{\mathrm{aux}}=2$; this is a formal boundary
-extension of the source argument, not an additional claim extracted from
-CPSV16 or PGVWC07.
-
-To obtain one witness that also satisfies the nontriviality condition, enlarge
-each auxiliary range to
+Take
 \begin{align}
     L&=3D^5.
     \label{eq:cpsv16_parent_hamiltonian_range_uniform}
 \end{align}
-Cyclic-range antitonicity preserves the upper inclusion at the enlarged
-range, and the usual frustration-free inclusion supplies the reverse one.
-Therefore the spanning equality still holds for every $N>L$. If $D>0$ and
-$1<d$, then
+Then (\ref{eq:cpsv16_parent_hamiltonian_range_closure}) holds for every
+$N\geq L$. If $D>0$ and $1<d$, then
 \begin{align}
     D^2<2^{2D}\leq d^{2D}\leq d^{3D^5}=d^L.
     \label{eq:cpsv16_parent_hamiltonian_range_nontriviality}
 \end{align}
-The same witness now satisfies $0<L$, $D^2<d^L$, and $L\leq3D^5$.
+Thus $0<L$, $D^2<d^L$, and $L\leq3D^5$.
 
 \section{The physical-dimension boundary}
 
@@ -180,10 +148,9 @@ The blocked-lattice assertion
 (\ref{eq:cpsv16_parent_hamiltonian_range_blocked_statement}) is formalized
 with the sharp bound $p\leq3D^5$. For $1<d$, the original-lattice assertion
 (\ref{eq:cpsv16_parent_hamiltonian_range_original_statement}) is now proved
-with $0<L$, $D^2<d^L$, and $L\leq3D^5$. The proof absorbs the finite-size
-window of the source theorem into an auxiliary interaction range, applies the
-cyclic-range sandwich, and enlarges uniformly to $L=3D^5$. This resolves the
-full source construction under its necessary nontrivial physical boundary.
+with $0<L$, $D^2<d^L$, and $L\leq3D^5$, on every ring of at least $L$ sites.
+This resolves the full source construction under its necessary nontrivial
+physical boundary.
 The blocked and original-lattice assertions remain distinct: one concerns a
 nearest-neighbour interaction for the actual blocked tensor, while the other
 concerns a bounded-range interaction on every sufficiently long original

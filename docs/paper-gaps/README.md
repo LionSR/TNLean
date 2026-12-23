@@ -922,14 +922,11 @@ non-periodic FT cleanup loop unless explicitly brought back into scope.
   the closed graph region and the chain construction use different boundary
   prescriptions, and the one- and two-site rings are not simple cycles.
 - `cpgsv21_block_diagonal_parent_ground_space.tex` (open gap, resolved) records
-  the degenerate parent-Hamiltonian block-diagonal boundary-condition theorem
-  behind the periodic block decomposition and the BNT ground-space span,
-  resolved unconditionally by the global change-of-cut theorem under the source
-  positive dual fixed-point normalization and by closure at the simultaneous
-  injectivity length (including the minimal ring and bounded range `3D^5`).
-- `pgvwc07_common_identity_coefficients.tex` distinguishes the right-canonical
-  normalization used in the proof of PGVWC07 Theorem 12 from the local variant
-  that assumes a common one-letter expansion of every block identity.
+  the periodic ground space of a block-diagonal parent Hamiltonian: the
+  interaction range left implicit in CPGSV21, the adjoint missing from the
+  boundary matrix in the proof of PGVWC07 Theorem 12, and the closure argument
+  at the simultaneous injectivity length, which includes the minimal ring and
+  gives the range of that theorem and the bounded range `3D^5`.
 - `cpsv16_parent_hamiltonian_range_short_ring.tex` separates the
   nearest-neighbor parent Hamiltonian for the blocked tensor from the sharper
   original-lattice range claim and its quantification over all sufficiently

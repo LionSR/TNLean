@@ -3,7 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.BlockIntersectionProperty
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.BlockIntersectionBoundaryDecomposition
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
 import TNLean.MPS.CanonicalForm.BlockSeparation.PostBlockedRepresentativeSpan
@@ -62,7 +62,11 @@ boundary argument in PGVWC07, Theorem 12, lines 1446--1451. The cited lines use
 the dual normalization \(\sum_a A_aA_a^\dagger=I\) of the canonical form
 (line 754), set \(E=\sum_a C_aA_a\), and conclude only
 \(A_bC_a=A_bEA_a\); the normalization \(\sum_a A_a^\dagger A_a=I\) used
-here gives \(C_a=EA_a\) directly. -/
+here gives \(C_a=EA_a\) directly.
+
+**Local fix (missing adjoint):** in the source normalization the printed \(E\) must read
+\(\sum_a C_aA_a^\dagger\); see
+`docs/paper-gaps/cpgsv21_block_diagonal_parent_ground_space.tex`. -/
 theorem boundary_matrix_eq_of_compatibility_of_tracePreserving
     {D : ℕ} (A : MPTensor α (Fin D))
     (C Dmat : α → Matrix (Fin D) (Fin D) ℂ)

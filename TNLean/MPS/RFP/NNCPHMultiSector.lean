@@ -3,7 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockDiagonalOneSiteSpan
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockGroundSpaceAtInjectivityLength
 import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTDirectSumBasis
 import TNLean.MPS.RFP.ResidualWordSpan
 import TNLean.MPS.RFP.ResidualFamilyCommutation
@@ -71,8 +71,8 @@ theorem rfp_hasParentHamiltonianGroundSpaceSpanning_basisDirectSum
           hCF.basis_distinct hRFP
     rw [← toTensorFromBlocks_one_eq_directSumTensor P.basis]
     exact
-      hasParentHamiltonianGroundSpaceSpanning_toTensorFromBlocks_of_wordTupleSpanTop_one
-        (fun _ ↦ 1) P.basis (by simp) hOne
+      hasParentHamiltonianGroundSpaceSpanning_toTensorFromBlocks_of_wordTupleSpanTop
+        (fun _ ↦ 1) P.basis (by simp) one_pos hOne le_rfl
 
 /-- **Corrected forward direction of the main MPS theorem (RFP ⟹ ZCL) at the
 multiplicity-one representative.**
