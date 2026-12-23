@@ -64,9 +64,10 @@ in `docs/paper-gaps/cpsv16_peps_boundary_rfp_specification.tex`.
 under a separate radial two-site blocking relation whose horizontal insert `C`
 satisfies `C² = C` and `tr(C) = 1`. As proved by
 `exists_isPEPSBoundaryRFP_not_isRowTransferFixedPoint`, `IsPEPSBoundaryRFP`
-alone does not imply this fixed-point identification; deriving the boundary
-fixed-point identification of arXiv:1606.00608, lines 709--724 without imposing
-separate radial blocking remains open in
+alone does not imply this fixed-point identification. The radial relation
+follows from the horizontal one when the tensor is invariant under exchange of
+its two axes, up to a unitary; see
+`TNLean.PEPS.IsUnitaryAxisSwapPEPS.radialBlocking_of_isPEPSBoundaryRFP` and
 `docs/paper-gaps/cpsv16_peps_boundary_rfp_specification.tex`.
 
 ## References

@@ -46,8 +46,9 @@ the final local theorem requires continuity only at the base point.
 
 These are conditional auxiliary results in the setting of arXiv:1010.3732,
 Appendix C, lines 2653–2717. Continuous ambient canonical tensors, stationary
-support realizations, and exact unitary covariance are supplied. Their
-construction from a gapped physical path remains open; see
+support realizations, and exact unitary covariance are supplied. For a gapped
+path with exact matrix product ground states they are not needed, see
+`MPSTensor.PointwiseExactMPSGroundPath.exists_constant_virtual_class` and
 `docs/paper-gaps/spc11_spt_interpolation_upper_range.tex`.
 
 ## Irreducibility of a faithful stationary support compression

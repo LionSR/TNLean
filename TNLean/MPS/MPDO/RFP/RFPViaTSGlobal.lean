@@ -19,9 +19,9 @@ to a chain of any length. These are the channel identities used in the
 argument establishing saturation of the area law in arXiv:1606.00608,
 Appendix C, lines 1333--1341.
 
-The required local-channel data-processing inequality is proved in
-`QICLean.Entropy.StrongSubadditivity.MutualInformationDataProcessing`. The remaining steps in the
-source argument are recorded in
+The argument uses the data-processing inequality for local channels of
+`QICLean.Entropy.StrongSubadditivity.MutualInformationDataProcessing` and is completed by
+`MPOTensor.isSourceZCL_and_isSAL_of_isRFPViaTS_of_trace_ne_zero`. See
 `docs/paper-gaps/cpsv16_rfp_sal_data_processing.tex`.
 
 ## Main definitions

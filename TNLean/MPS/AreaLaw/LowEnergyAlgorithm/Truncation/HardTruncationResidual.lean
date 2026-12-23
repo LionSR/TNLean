@@ -31,12 +31,9 @@ Source: ALVV, arXiv:1602.08828v2, Definition 4.3 and Proposition 4.4(1),
 `local_alg_arxiv_v2.tex`, lines 873–921.
 
 **Local fix (cutoff):** The proof uses the explicit sufficient cutoff `t ≥ η + 7`;
-the printed unrestricted truncated-side claim under merely `t > η` is not asserted.
-The companion source note is
+the printed truncated-side claim under merely `t > η` is false, see
+`TNLean/MPS/Examples/HardTruncationCutoff.lean` and
 https://sirui-lu.com/QICLean/paper-gaps/alvv16_hard_truncation_windows.pdf.
-Its pending cutoff revision, the separate source counterexample and the
-acceptance gates for the physical prerequisites are recorded in
-`docs/audits/2026-10-29_single_region_hard_truncation.md`.
 
 ## Regional excitation energy on the full original ground space
 
@@ -175,9 +172,8 @@ the original and clipped ground vectors are constructed. The sufficient cutoff
 is `t ≥ η+7`; no clipped gap, perturbation bound or decomposition is assumed.
 
 Source: ALVV, arXiv:1602.08828v2, Definition 4.3 and Proposition 4.4(1),
-lines 873–921, with the explicit sufficient cutoff and pending companion-note
-revision recorded in `docs/audits/2026-10-29_single_region_hard_truncation.md`.
-Empty regions and coincident or endpoint cuts are included. -/
+lines 873–921, with an explicit sufficient cutoff. Empty regions and coincident
+or endpoint cuts are included. -/
 theorem exists_single_region_hard_truncation_residuals {L q l r : ℕ}
     (hq : 0 < q) (hlr : l ≤ r) (hrL : r ≤ L)
     (Φ : ManyBody.BondInteraction L q)
@@ -474,9 +470,7 @@ Source: ALVV, arXiv:1602.08828v2, Definition 4.3, Proposition 4.4 and Lemma 4.5,
 **Local fix (cutoff and window count):** The physical cutoff is the explicit
 sufficient `t ≥ η + 7`, rather than the printed unrestricted `t > η`. The
 relative enlargement includes the actual ceiling window count and ground shift.
-See https://sirui-lu.com/QICLean/paper-gaps/alvv16_hard_truncation_windows.pdf
-and the pending revision and prerequisite gates recorded in
-`docs/audits/2026-10-29_physical_hard_truncation_capstone.md`.
+See https://sirui-lu.com/QICLean/paper-gaps/alvv16_hard_truncation_windows.pdf.
 -/
 
 open ManyBody (interval)

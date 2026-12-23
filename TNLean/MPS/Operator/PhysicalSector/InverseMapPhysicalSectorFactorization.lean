@@ -93,13 +93,9 @@ theorem inverseMapPhysicalSectorFactorization_neighboringOperator_eq_sectorEta
 factorization obtained from the four-site Hayashi decomposition.
 
 This conclusion contains no positivity, recurrence, ZCL, primitivity, or
-normality assertion.  Those are subsequent steps in the proof of the positive
-factorization used in Proposition C.8.
-
-**Scope restriction (raw sector factorization):** this is the algebraic
-factorization step of Lemma C.4, not the coherent positivity conclusion used
-later in Proposition C.8.  The remaining steps are recorded in
-`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`.
+normality assertion.  It is the algebraic factorization step of Lemma C.4; the
+coherently positive factorization used in Proposition C.8 is
+`exists_positive_physicalSectorFactorization_of_isSAL`.
 
 Source: arXiv:1606.00608, Appendix C.2, Lemma C.4 (`propSN`), lines
 1406--1411, and equations `formK` and `etarl`, lines 1434--1445. -/

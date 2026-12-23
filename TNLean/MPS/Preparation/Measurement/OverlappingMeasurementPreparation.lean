@@ -67,8 +67,8 @@ maps of distinct blocks, whose spectral radius is assumed below one. Documented 
 
 The preparation estimate also holds for any tensor whose positive-length vectors have
 an expansion in the same normal family, with arbitrary length-dependent coefficients.
-`ArbitraryTensorAfterBlocking` derives such an expansion from an arbitrary tensor after
-fixed blocking; the original-site and unrestricted-length source assertion remains open.
+For an arbitrary tensor and every length `N ≥ 2`, on the original sites, see
+`MPSPreparation.exists_isOneRoundConversion_le_log_arbitrary`.
 
 ## Main declarations
 

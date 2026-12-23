@@ -18,13 +18,12 @@ undo step. Knowing the operators only on initial ground states does not give
 these comparisons.
 
 This module proves the linear-algebra implication under those comparisons,
-stated individually as explicit hypotheses. It neither derives them from the
-source's circuit assumptions nor assumes the value of the full detector.
-The phase factors can later be instantiated by the source's domain-wall
-coefficients, after a separate construction establishes the comparisons.
-The source's unconditional anomaly-detection assertion remains open.
-The related endpoint-dependence gap and its general-group comparison task are
-recorded in https://sirui-lu.com/TNLean/paper-gaps/gs24_truncation_detector_endpoint_dependence.pdf.
+stated individually as explicit hypotheses. The comparisons, and with them the
+value of the detector on the ground states, are established in
+`MPOTensor.GroupFamily.BlockActionData.exists_correctedDetector_mulVec_eq_inv_cyclicInvariant`
+and `MPOTensor.GroupFamily.BlockActionData.exists_fbc25Detector_mulVec_eq_inv_cyclicInvariant`.
+The dependence of the printed detector on its endpoints is discussed in
+`docs/paper-gaps/gs24_truncation_detector_endpoint_dependence.tex`.
 -/
 
 open Matrix

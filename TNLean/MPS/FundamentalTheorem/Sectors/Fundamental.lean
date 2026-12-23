@@ -323,23 +323,18 @@ theorem sector_bnt_global_gauge_of_copy_weight_matching
   sector_bnt_global_gauge_of_matched_weights
     (P := P) (Q := Q) β hDim W.copy_equiv ζ Xblock hζ_ne hConj W.weight_eq
 
-/-- **Conditional proportional global gauge from a copy-weight matching.**
+/-- **Global gauge of proportional BNT forms from a copy-weight matching.**
 
-This records the remaining copy-weight comparison as a single
-`SectorBNTCopyWeightMatching` input, instead of exposing separate copy
-permutations and pointwise identities as separate hypotheses.
+The theorem separates two steps of CPSV16, Appendix MPV:
 
-The theorem therefore separates the two mathematical ingredients:
+* the statement at lines 1167--1170 and line 1182 of its proof give the sector bijection,
+  the unit phases, and the block gauges;
+* a matching of the copy weights, `SectorBNTCopyWeightMatching`, then gives the global gauge
+  by the direct-sum algebra of lines 1189--1192.
 
-* CPSV16 Appendix MPV theorem statement, lines 1167--1170, and proof line 1182
-  give the sector bijection, unit phases, and block gauges;
-* the still-open proportional coefficient comparison must construct the
-  copy-weight matching.  Once it is available, the global gauge is the
-  equal-MPV corollary's direct-sum algebra from Appendix MPV proof,
-  lines 1189--1192.
-
-The proportional sector matching used here is supplied by the exact matcher, so
-no per-sector unit-modulus copy-weight hypothesis is required. -/
+Proportionality alone does not supply the matching, because a scalar depending on the length
+remains; `ft_sector_bnt_proportional_global_gauge_of_coeff_identity` obtains it from equal
+coefficients.  See `docs/paper-gaps/cpsv16_proportional_length_scalar_gap.tex`. -/
 theorem ft_sector_bnt_proportional_global_gauge_of_copy_weight_matching
     {P Q : SectorDecomposition (Fin d)}
     (hP : IsLeftCanonicalBNTPresentation P) (hQ : IsLeftCanonicalBNTPresentation Q)

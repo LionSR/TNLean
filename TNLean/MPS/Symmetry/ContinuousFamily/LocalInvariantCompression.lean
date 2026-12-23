@@ -55,8 +55,7 @@ parameter, without continuity of those actions or of their ambient dimensions.
 
 The statements are auxiliary restriction results in the context of
 arXiv:1010.3732, Appendix C, lines 2712–2717. A continuous compressed tensor
-family is supplied explicitly; it is not inferred from a physical gap.
-See `docs/paper-gaps/spc11_spt_interpolation_upper_range.tex`.
+family is supplied explicitly.
 
 ## Local cohomology for continuous supported bond data
 
@@ -69,8 +68,9 @@ space is assumed.
 
 This is an auxiliary form of the restriction in arXiv:1010.3732, Appendix C,
 lines 2653–2717. Continuity of the ambient tensor and density is supplied here.
-Their construction from a physical gap remains open, as recorded in
-`docs/paper-gaps/spc11_spt_interpolation_upper_range.tex`.
+For a gapped path with exact matrix product ground states the constancy of the
+class needs no such data, `MPSTensor.PointwiseExactMPSGroundPath.exists_constant_virtual_class`.
+See `docs/paper-gaps/spc11_spt_interpolation_upper_range.tex`.
 
 It also contains the following results.
 

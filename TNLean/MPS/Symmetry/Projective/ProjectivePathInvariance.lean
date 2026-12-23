@@ -42,12 +42,11 @@ with exact on-site symmetry in `GlobalVirtualGauge.lean`.
 
 **Scope restriction (fixed bond dimension):** The endpoint invariance
 theorem assumes a continuous virtual family of a fixed positive dimension.
-It supplies the determinant argument in the separation proof. The passage
-from an independent exact MPS ground-state path to compatible continuous
-tensor and virtual data, including the changing-support case in Appendix C,
-remains to be proved. The distinction
-between this MPS argument and arbitrary Hamiltonian paths is recorded in
-`docs/paper-gaps/spc11_spt_interpolation_upper_range.tex`.
+It supplies the determinant argument in the separation proof. A path of exact
+matrix product ground states, whose bond dimension may change, is treated in
+`MPSTensor.PointwiseExactMPSGroundPath.exists_constant_virtual_class`. The
+distinction between this MPS argument and arbitrary Hamiltonian paths is
+recorded in `docs/paper-gaps/spc11_spt_interpolation_upper_range.tex`.
 -/
 
 section

@@ -28,11 +28,12 @@ $U_2^{(N)} = T^{(N)\dagger}\otimes T^{(N)}$ under complex conjugation symmetry:
   \neq 1 = \det(U_1^{(1)})$, so neither $\widetilde U_1$ nor $\widetilde U_2$ is strictly
   equivalent to the trivial phase $U_1$ under conjugation.
 
-**Scope restriction (missing non-equivalence for `d = 4k + 2`):** The remaining claim of
-Proposition `prop:eqiv-U1-U2-conjugate`—that $U_1$ and $U_2$ are not strictly equivalent under
-conjugation when $d = 4k + 2$—depends on the ``only if'' direction of Theorem
-`prop:conjsym-strict-equiv`, which requires the unblocked forward direction of Lemma
-`lem:equivalent-symmetry` and remains open; see
+**Local fix (equivalence for `d = 4k + 2`):** Proposition `prop:eqiv-U1-U2-conjugate` also claims
+that $U_1$ and $U_2$ are not strictly equivalent under conjugation when $d = 4k + 2$. The claim
+rests on the ``only if'' direction of Theorem `prop:conjsym-strict-equiv` and is false: canonical
+tensors with the standard-form gates $(\mathbb S, 1)$ and $(1, \mathbb S)$ are strictly equivalent
+under conjugation for every $d > 0$,
+`MPOTensor.swapStandardForm_strictlyEquivalentUnderSymmetry_conjugation`. See
 `docs/paper-gaps/mpu_symmetry_path_criterion_blocking.tex`.
 
 ## Main results

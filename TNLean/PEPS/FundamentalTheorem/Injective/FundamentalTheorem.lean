@@ -466,8 +466,8 @@ injective PEPS are implicitly connected (`Papers/1804.04964/paper_normal.tex:120
 which is valid only on a single component. Documented in
 `docs/paper-gaps/peps_gaugeConsistency_connectivity_gap.tex`.
 
-**Proof status:** Complete and axiom-clean. The edge-blocked route is recorded
-in `docs/paper-gaps/peps_injective_ft_section3_route.tex`. Under connectivity the
+The edge-blocked route is recorded in
+`docs/paper-gaps/peps_injective_ft_section3_route.tex`. Under connectivity the
 per-vertex scalars satisfy `∏_v λ_v = 1`, and a spanning-tree construction
 produces the absorbing edge scalars. -/
 theorem gaugeConsistency (A B : Tensor G d)
@@ -571,15 +571,10 @@ If the bond spaces of the injective PEPS tensors `A` and `B` are already
 identified, equality of their states implies the gauge formula
 `B_v = gaugeVertex A X v` for one invertible matrix `X_e` on each edge.
 
-**Connectivity hypothesis (faithfulness fix).** The connectivity hypothesis
-`G.Connected` is threaded into `gaugeConsistency`, where it is needed: the
+**Connectivity hypothesis (faithfulness fix).** The source does not state the
+hypothesis `G.Connected`. It is used through `gaugeConsistency`, and the
 conclusion is false on a disconnected graph. See
 `TNLean.PEPS.GaugeConsistencyConnectivityCounterexample` and
-`docs/paper-gaps/peps_gaugeConsistency_connectivity_gap.tex`.
-
-**Proof status:** Complete and axiom-clean; proved from the global-gauge
-statement `gaugeConsistency`. The added connectivity hypothesis relative to the
-source statement is the documented faithfulness fix recorded in
 `docs/paper-gaps/peps_gaugeConsistency_connectivity_gap.tex`. -/
 theorem fundamentalTheorem_PEPS_of_bondDim (A B : Tensor G d)
     (hA : A.IsInjective) (hB : B.IsInjective)

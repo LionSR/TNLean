@@ -584,8 +584,8 @@ length-\(L_0\) block span and the complement cancellation handled by the block
 annihilation lemma `eq_zero_of_mul_evalWord_eq_zero_of_isNBlkInjective_of_le_mul`.
 
 For the normal range-reduction argument of arXiv:2011.12127, Section IV.C, this
-reduces the one-site commutation relation to the displayed boundary matrix
-identity, which is not yet proved. See
+reduces the one-site commutation relation to the boundary matrix identity
+`closure_property_boundary_block_window_equation_of_groundSpaceMap`. See
 `docs/paper-gaps/cpgsv21_normal_range_reduction.tex`.
 -/
 
