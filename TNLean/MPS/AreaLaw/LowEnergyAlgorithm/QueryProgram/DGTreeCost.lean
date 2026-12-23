@@ -87,8 +87,8 @@ theorem exists_dgAlgorithmProgram_success_poly_cost
       0 < C_out ∧ 0 < C_cost ∧
       (P_cost : ℝ) ≤
         (7e29 : ℝ) * ((1 + 4 / γ) ^ 2 * Real.log (q : ℝ) * S ^ 4 + (p_r : ℝ) + (p_δ : ℝ) + 1) ∧
-      ∀ (L : ℕ) (hL : 2 ≤ L)
-        (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1)
+      ∀ (L : ℕ) (_hL : 2 ≤ L)
+        (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i) (_h1 : ∀ i, Φ.term i ≤ 1)
         (δ : ℝ), 0 < δ → δ < 1 →
         let _ : Nonempty (Fin L → Fin q) := ⟨fun _ ↦ ⟨0, by omega⟩⟩
         let hRaw : Φ.hamiltonian.IsHermitian :=
@@ -181,8 +181,8 @@ theorem exists_dgAlgorithmProgram_honest_success_poly_cost
       0 < C_out ∧ 0 < C_cost ∧
       (P_cost : ℝ) ≤
         (7e29 : ℝ) * ((1 + 4 / γ) ^ 2 * Real.log (q : ℝ) * S ^ 4 + (p_r : ℝ) + (p_δ : ℝ) + 1) ∧
-      ∀ (L : ℕ) (hL : 2 ≤ L)
-        (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1)
+      ∀ (L : ℕ) (_hL : 2 ≤ L)
+        (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i) (_h1 : ∀ i, Φ.term i ≤ 1)
         (δ : ℝ), 0 < δ → δ < 1 →
         let _ : Nonempty (Fin L → Fin q) := ⟨fun _ ↦ ⟨0, by omega⟩⟩
         let hRaw : Φ.hamiltonian.IsHermitian :=

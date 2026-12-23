@@ -47,8 +47,8 @@ theorem ldOutputAccuracy_inv_le_exp {L p_δ : ℕ} {etaLD c₀ δ C_δ : ℝ}
   have hlogLD2_nn : 0 ≤ Real.log (etaLD + 2) := Real.log_nonneg (by linarith only [hLD])
   have hcCδ_nn : 0 ≤ Real.log C_δ := Real.log_nonneg hCδ
   have h1δ : 1 / δ ≤ C_δ * ((L : ℝ) + 2) ^ p_δ :=
-    hδ_hi.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) (by linarith only [hδ,
-        hδ1]) p_δ)
+    hδ_hi.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity)
+        (by linarith only [hδ, hδ1]) p_δ)
       (by linarith only [hCδ]))
   have hinvδ_ge1 : 1 ≤ 1 / δ := (one_le_div hδ).mpr hδ1.le
   have hden_le : 3 * ((1 + (3 * c₀ / δ + 1)) * (L : ℝ) + c₀ + δ + 1) / δ ≤
@@ -331,8 +331,8 @@ theorem ldTree_step3_parameters_le_quasipoly {K' etaLD μ C_r C_δ cCnt : ℝ} {
       _ ≤ Real.exp Q := Real.exp_le_exp.mpr hLL_le_Q
   have hrG_exp : (rG : ℝ) ≤ Real.exp (cR * Q) := by
     have h1 : (rG : ℝ) ≤ C_r * ((L : ℝ) + 2) ^ p_r :=
-      hrG.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) (by linarith only [hδ,
-          hδ1]) p_r)
+      hrG.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity)
+          (by linarith only [hδ, hδ1]) p_r)
         (by linarith only [hCr]))
     have h2 : C_r * ((L : ℝ) + 2) ^ p_r = Real.exp (Real.log C_r + (p_r : ℝ) * LL) := by
       rw [Real.exp_add, Real.exp_log (by linarith only [hCr]), Real.exp_natCast_mul,

@@ -204,8 +204,7 @@ theorem exists_soft_low_density_polynomial_core
     beta midConfig extConfig split heatWeight clusterBase order bond
   have ht : 0 < t := lt_of_lt_of_le (by positivity : 0 < 3 * (m : ℝ)) hscale
   with_reducible_and_instances
-    obtain ⟨hJ, e, x, z0, E, hx, hxe, he, hz0, hHz0, hE, hE0, hEC, _hH, bH, aH, hEigH,
-        hfamily⟩ :=
+    obtain ⟨hJ, e, x, z0, E, hx, hxe, he, hz0, hHz0, hE, hE0, hEC, _hH, bH, aH, hEigH, hfam⟩ :=
       exists_five_region_soft_representation (N := N) (q := q)
         (k1 := a + 1) (k2 := a + 2 * ell) (k3 := b + 1) (k4 := b + 2 * ell)
         (by omega) (by omega) (by omega) (by omega) (by omega) Φ h0 h1
@@ -242,7 +241,7 @@ theorem exists_soft_low_density_polynomial_core
   with_reducible_and_instances
     obtain ⟨mu, w, hG, _hBpos, _hGH, hw, hGw, hGlow, hmuD, hmuE, _hmuC,
         bG, aG, hEigG, _hforward, _hreverse, hwindows, _hmpo⟩ :=
-      hfamily Sbulk p t m hpl hpu ht hm
+      hfam Sbulk p t m hpl hpu ht hm
   change G.IsHermitian at hG
   have hGnorm : ‖G‖ ≤ Msoft :=
     norm_five_region_soft_three_bulk_le (L := N + 1) (q := q)
@@ -460,14 +459,12 @@ theorem exists_efficient_soft_low_density_family
   have hC0 : 0 ≤ Cc := Nat.cast_nonneg _
   have hW1 := hwindows eta1 T hwin (w / 2) (by dsimp only [eta1]; linarith only [h3w]) hhwin
     (by positivity) (by dsimp only [U, eta1] at hUt ⊢; linarith only [hw, hUt])
-    (by dsimp only [U, eta1] at hUT ⊢; linarith only [hw,
-        hUT]) (by dsimp only [eta1]; linarith only [hw, h3w,
-        hUT])
+    (by dsimp only [U, eta1] at hUT ⊢; linarith only [hw, hUT])
+    (by dsimp only [eta1]; linarith only [hw, h3w, hUT])
   have hW2 := hwindows eta2 T hwin (w / 2) (by dsimp only [eta2]; linarith only [hw, h3w]) hhwin
     (by positivity) (by dsimp only [U, eta2] at hUt ⊢; linarith only [hw, hUt])
-    (by dsimp only [U, eta2] at hUT ⊢; linarith only [hw,
-        hUT]) (by dsimp only [eta2]; linarith only [hw, h3w,
-        hUT])
+    (by dsimp only [U, eta2] at hUT ⊢; linarith only [hw, hUT])
+    (by dsimp only [eta2]; linarith only [hw, h3w, hUT])
   obtain ⟨-, -, hR1, -⟩ := hW1
   obtain ⟨-, -, -, hR2⟩ := hW2
   have hL2 : 0 ≤ L2 := by dsimp only [L2]; positivity

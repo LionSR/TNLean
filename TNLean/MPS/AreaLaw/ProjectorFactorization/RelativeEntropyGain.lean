@@ -188,8 +188,8 @@ theorem le_of_lindbladUhlmann {Δ l ξ' C₁ : ℝ} (hξ' : 0 < ξ') (hl : 0 ≤
     have hx1 : x < 1 := by linarith only [hε0, hsmall, hx]
     -- first term: `c log (c/x) ≥ c log (1/ε) - 5`
     have h1 : c * Real.log (1 / ε) - 5 ≤ c * Real.log (c / x) := by
-      have hcx : c / (36 * ε) ≤ c / x := div_le_div_of_nonneg_left (by linarith only [hε0,
-          hsmall]) hx0 hx
+      have hcx : c / (36 * ε) ≤ c / x := div_le_div_of_nonneg_left
+          (by linarith only [hε0, hsmall]) hx0 hx
       have hl1 : Real.log (c / (36 * ε)) ≤ Real.log (c / x) :=
         Real.log_le_log (by positivity) hcx
       have hsplit : Real.log (c / (36 * ε)) = Real.log (1 / ε) - Real.log (36 / c) := by
@@ -323,8 +323,8 @@ theorem relent_of_projectorFactorization
     (hSBh.mul hSB).mono (hU ▸ hSBi)
   -- the expectation of `E` in `Ω`
   have ha : (1 - 2 * ε) ^ 2 ≤ (⟪Ω, toEuclideanLin (OBᴴ * OB) Ω⟫_ℂ).re :=
-    sq_one_sub_two_mul_le_re_inner_conjTranspose_mul hΩ hZ hOB1 (by linarith only [hsmall,
-        hε0]) hprodZ
+    sq_one_sub_two_mul_le_re_inner_conjTranspose_mul hΩ hZ hOB1
+        (by linarith only [hsmall, hε0]) hprodZ
   have ha1 : (⟪Ω, toEuclideanLin (OBᴴ * OB) Ω⟫_ℂ).re ≤ 1 := by
     have h := re_inner_le_norm (𝕜 := ℂ) Ω
       (toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ) (OBᴴ * OB) Ω)

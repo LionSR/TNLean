@@ -574,8 +574,8 @@ private theorem sampleOnce_log_max_bound
       linarith only [this]
     have hfac2 : 1 + KD ≤ 1 + KD + log (1 / g) + log (1 + 1 / gamma) := by
       have h1 : 0 ≤ log (1 / g) := log_nonneg hgInv
-      have h2 : 0 ≤ log (1 + 1 / gamma) := log_nonneg (by linarith only [one_div_pos.mpr hgamma,
-          hgamma])
+      have h2 : 0 ≤ log (1 + 1 / gamma) := log_nonneg
+          (by linarith only [one_div_pos.mpr hgamma, hgamma])
       linarith only [h1, h2]
     have hA : 10000000 * (1 : ℝ) ≤ 10000000 * (K + 1) *
         (u ^ 3 / g + 5 * (1 / g) ^ (1 / 4 : ℝ) * u + 1) := by nlinarith only [hK, hfac1]

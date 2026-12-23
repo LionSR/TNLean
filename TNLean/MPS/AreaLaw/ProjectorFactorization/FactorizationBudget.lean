@@ -177,11 +177,10 @@ lemma errorBudget_core (R : ℕ) {ΔE v a cR J ξ s θ T η ℓ' δ μ ν Zc K L
   have hgauss : -T ^ 2 / (2 * η) = -s / 2 := by
     rw [hT, hη]; field_simp
   have hℓ'L : L / 4 ≤ ℓ' := by rw [hℓ'R]; linarith only [hlR, hk2R]
-  have b1 : exp (-s / 2) ≤ exp (-(L / (6 * ξ))) := Real.exp_le_exp.mpr (by linarith only [hs0,
-      hs4])
+  have b1 : exp (-s / 2) ≤ exp (-(L / (6 * ξ))) := Real.exp_le_exp.mpr (by linarith only [hs0, hs4])
   have b2 := errorBudget_twoMu_div_le hΔ ha hcR hL0
-    (by rw [hT]; gcongr) hθ hes4 hμ hδR hgauss (by linarith only [hk1R, hs4, hrL,
-        hvT]) (hsqη'.trans hsqη) hE48
+    (by rw [hT]; gcongr) hθ hes4 hμ hδR hgauss
+    (by linarith only [hk1R, hs4, hrL, hvT]) (hsqη'.trans hsqη) hE48
   have b3 : sqrt η * (2 * θ) ≤ 2 / ΔE * sqrt L * exp (-(L / (6 * ξ))) := by
     rw [hθ, hes4]
     calc sqrt η * (2 * exp (-(L / (6 * ξ)))) ≤

@@ -592,8 +592,7 @@ theorem _root_.TNLean.MPS.AreaLaw.exists_boundaryOperator_factorization (hq : 1 
     rw [hsum, hdiff, sub_self, sub_self, norm_zero, zero_add, zero_add]
     rfl
   have hLR : ‖OL * OR‖ ≤ 1 :=
-    (norm_mul_le _ _).trans (by nlinarith only [hOL.norm_le, hOR.norm_le, norm_nonneg OL, hOL,
-        hOR])
+    (norm_mul_le _ _).trans (by nlinarith only [hOL.norm_le, hOR.norm_le, norm_nonneg OL, hOL, hOR])
   have hsplit : OB * OL * OR - P = (OB - PB) * (OL * OR) + (PB * OL * OR - P) := by
     noncomm_ring
   rw [hsplit]

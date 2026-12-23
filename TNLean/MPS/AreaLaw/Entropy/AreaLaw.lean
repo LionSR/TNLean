@@ -223,8 +223,8 @@ theorem chainShellCount_le (hJ : 0 ≤ J) (hΔ : 0 < Δ) :
         chainLogEnergyThreshold]
       positivity
     have hT0 : 0 ≤ Tt := by simp only [Tt, chainTailThreshold]; positivity
-    exact max_le (max_le (by linarith only [hE0,
-        hT0]) (by linarith only [hT0])) (by linarith only [hE0])
+    exact max_le (max_le
+        (by linarith only [hE0, hT0]) (by linarith only [hT0])) (by linarith only [hE0])
   rw [chainShellConst, cutShellConst, cutBudgetConst_chainCrossConst]
   nlinarith only [hϑ, hE, hTt, hceil, hmax]
 
@@ -379,8 +379,8 @@ private theorem regionEntropy_interval_le_of_family_budget (hq : 1 ≤ q) (hJ : 
   have hmax : max (max 4 E) Tt ≤ 4 + E + Tt := by
     have hE0 : 0 ≤ E := by simp only [E]; positivity
     have hT0 : 0 ≤ Tt := by simp only [Tt]; positivity
-    exact max_le (max_le (by linarith only [hE0,
-        hT0]) (by linarith only [hT0])) (by linarith only [hE0])
+    exact max_le (max_le
+        (by linarith only [hE0, hT0]) (by linarith only [hT0])) (by linarith only [hE0])
   have hm : (m : ℝ) ≤ (5 + Emin + 128 * B) * (1 + J / Δ) := by
       nlinarith only [hϑ, hE, hTt, hceil, hmax]
   -- the discount term and the conclusion

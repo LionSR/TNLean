@@ -190,8 +190,8 @@ theorem dg_sampling_size_le_poly {q p_r : ℕ} {γ C_r : ℝ}
       _ ≤ 4097 * (C_r * Clog * ((L : ℝ) + 2) ^ (p_r + 1)) :=
           mul_le_mul_of_nonneg_left h1 (by norm_num)
       _ = (4097 * C_r * Clog) * ((L : ℝ) + 2) ^ (p_r + 1) := by ring
-  exact hs_ub.trans (hmain.trans (mul_le_mul_of_nonneg_right (by linarith only [hbeta0,
-      hbeta1]) (by positivity)))
+  exact hs_ub.trans (hmain.trans (mul_le_mul_of_nonneg_right
+      (by linarith only [hbeta0, hbeta1]) (by positivity)))
 
 /-- **Polynomial `n^{Õ(γ⁻²)}` MPO bond bound for fourth-order soft-`Generate` in the gapped
 regime (`w = min 1 (γ / 4)`, `etaLD = 3 w`).** Proves `Bop ≤ C_B * (L + 2)^{P_B}` with explicit
@@ -348,8 +348,8 @@ theorem dgTree_step3_bout_le_poly {K' γ C_r C_δ : ℝ} {q p_r p_δ : ℕ}
   intro L rG δ hL hrG1 hrG hδ0 hδ1 hδinv beta' s delta' τ Bout
   have hs_le := hs_poly L rG hL hrG1 hrG
   have hrG_le : (rG : ℝ) ≤ C_r * ((L : ℝ) + 2) ^ p_r :=
-    hrG.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) (by linarith only [hδ0,
-        hδ1]) p_r)
+    hrG.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity)
+        (by linarith only [hδ0, hδ1]) p_r)
       (by linarith only [hCr]))
   have hd0 : 0 < delta' := lt_min (by norm_num) (div_pos (lt_min (by positivity) (by positivity))
     (by positivity))

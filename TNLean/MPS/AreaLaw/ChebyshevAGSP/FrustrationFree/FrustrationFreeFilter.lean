@@ -544,8 +544,8 @@ lemma exists_aklv_frustrationFree_scalar_parameters :
       (s : ℝ) ≤ (A + 1) * u0 ^ 2 / g0 := hsUpper
       _ ≤ (A + 1) * ((1 + log 8192) * u) ^ 2 / g0 :=
         div_le_div_of_nonneg_right
-          (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by linarith only [hg1, hg0, hlogg0, hlogq,
-              hcoef] : (0 : ℝ) ≤ u0) hu0le 2)
+          (mul_le_mul_of_nonneg_left (pow_le_pow_left₀
+            (by linarith only [hg1, hg0, hlogg0, hlogq, hcoef] : (0 : ℝ) ≤ u0) hu0le 2)
             (by linarith only [hA21, hg1, hg0, hcoef] : 0 ≤ A + 1)) hg0.le
       _ = _ := by dsimp only [g0]; rw [div_div_eq_mul_div]; ring
   have hlogA : 0 ≤ log (A + 1) := log_nonneg (by linarith only [hA21, hg1, hg0, hcoef])
@@ -556,8 +556,8 @@ lemma exists_aklv_frustrationFree_scalar_parameters :
     log (D : ℝ) ≤ 198 * (A + 1) * (6 + 2 * log (A + 1)) / g0 * u0 ^ 3 := hlogD
     _ ≤ 198 * (A + 1) * (6 + 2 * log (A + 1)) / g0 *
         ((1 + log 8192) * u) ^ 3 :=
-      mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by linarith only [hg1, hg0, hlogg0, hlogq,
-          hcoef] : (0 : ℝ) ≤ u0) hu0le 3) hC
+      mul_le_mul_of_nonneg_left (pow_le_pow_left₀
+          (by linarith only [hg1, hg0, hlogg0, hlogq, hcoef] : (0 : ℝ) ≤ u0) hu0le 3) hC
     _ = _ := by dsimp only [g0]; rw [div_div_eq_mul_div]; ring
 
 end Real

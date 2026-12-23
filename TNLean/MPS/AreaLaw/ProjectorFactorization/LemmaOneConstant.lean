@@ -290,8 +290,8 @@ theorem exists_projectorFactorization_posSemidef_pow (R : ℕ) {κ : ℝ} (hκ :
   -- `√C₁ ≤ C₁ + 1 ≤ (K + 1) ξ̂³`
   set ξ := lemmaOneLength R (ΔE⁻¹ * J) 1
   have hC := hK hx
-  have h3 : 1 ≤ ξ ^ 3 := one_le_pow₀ (by linarith only [(sixteen_le_lemmaOneLength_and_le R hx).1,
-      hx, hξ0])
+  have h3 : 1 ≤ ξ ^ 3 := one_le_pow₀
+      (by linarith only [(sixteen_le_lemmaOneLength_and_le R hx).1, hx, hξ0])
   have hC0 := lemmaOneConst_nonneg R (one_pos : (0 : ℝ) < 1) (κ * ξ) (J := ΔE⁻¹ * J)
   have hs : √(lemmaOneConst R (ΔE⁻¹ * J) 1 (κ * ξ)) ≤ (K + 1) * ξ ^ 3 := by
     refine (sqrt_le_left (by positivity)).mpr ?_

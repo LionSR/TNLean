@@ -260,8 +260,8 @@ theorem exists_physical_dg_designated_isOpenMPS_approximation_uncapped :
     have hr : 1 ≤ Module.finrank ℂ G := Submodule.one_le_finrank_iff.mpr
       (hH.spectralSpanLE_ne_bot_of_mem_spectrum hmu le_rfl)
     have hlogr : 0 ≤ Real.log (Module.finrank ℂ G : ℝ) := Real.log_nonneg (by exact_mod_cast hr)
-    exact max_le (by convert hgapbound using 0) (by linarith only [div_nonneg hlogr hlogq, hlogq,
-        hlogr])
+    exact max_le (by convert hgapbound using 0)
+        (by linarith only [div_nonneg hlogr hlogq, hlogq, hlogr])
   intro delta hdelta hdelta1 a b
   obtain ⟨Bs, Bg, hBs, hBsg, hlogBs, hlogBg, hvec⟩ :=
     hdes L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap delta hdelta hdelta1
@@ -321,8 +321,8 @@ theorem exists_physical_dg_interval_entropy_bound_uncapped :
     have hr : 1 ≤ Module.finrank ℂ G := Submodule.one_le_finrank_iff.mpr
       (hH.spectralSpanLE_ne_bot_of_mem_spectrum hmu le_rfl)
     have hlogr : 0 ≤ Real.log (Module.finrank ℂ G : ℝ) := Real.log_nonneg (by exact_mod_cast hr)
-    exact max_le (by convert hgapbound using 0) (by linarith only [div_nonneg hlogr hlogq, hlogq,
-        hlogr])
+    exact max_le (by convert hgapbound using 0)
+        (by linarith only [div_nonneg hlogr hlogq, hlogq, hlogr])
   intro ψ hψG hψ
   have hbound := hent L q p r hpr hrL Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap ψ
     (by convert hψG using 0) hψ

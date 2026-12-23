@@ -331,8 +331,7 @@ theorem aklvAccuracyRankBound_log_le_lvv {A g rho : ℝ}
     rw [show 2 / g * (u + 4) = (2 * (u + 4)) / g by field_simp] at hmul
     refine hmul.trans ((div_le_div_iff_of_pos_right hg).2 ?_)
     have hcubic : u + 4 ≤ 5 * u ^ 3 := by
-      nlinarith only [sq_nonneg (u - 1),
-        mul_nonneg (sq_nonneg u) (sub_nonneg.mpr hu), hu]
+      nlinarith only [sq_nonneg (u - 1), mul_nonneg (sq_nonneg u) (sub_nonneg.mpr hu), hu]
     linarith only [hcubic]
   have hinside :
       u ^ 3 / g + sqrt (sqrt (2 / g)) * (u + 4) * z ≤
@@ -400,8 +399,7 @@ theorem aklvAccuracyRankBound_log_le_lvv_separated {A g rho : ℝ}
     rw [show 2 / g * (v + 4) = (2 * (v + 4)) / g by field_simp] at hmul
     refine hmul.trans ((div_le_div_iff_of_pos_right hg).2 ?_)
     have hcubic : v + 4 ≤ 5 * v ^ 3 := by
-      nlinarith only [sq_nonneg (v - 1),
-        mul_nonneg (sq_nonneg v) (sub_nonneg.mpr hv), hv]
+      nlinarith only [sq_nonneg (v - 1), mul_nonneg (sq_nonneg v) (sub_nonneg.mpr hv), hv]
     linarith only [hcubic]
   have hcoefX : sqrt (sqrt (2 / g)) * (v + 4) ≤ 10 * X := by
     calc

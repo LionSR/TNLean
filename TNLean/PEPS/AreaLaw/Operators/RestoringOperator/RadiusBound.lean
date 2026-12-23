@@ -60,7 +60,7 @@ theorem amplificationRadius_le_coefficient_mul_rpow {g C' C₀ α ε : ℝ} (hg 
       amplificationRadiusCoefficient g C' C₀ α ε K * (n : ℝ) ^ ((1 - ε) / α) := by
   unfold amplificationRadiusCoefficient
   set B : ℝ := 6 / g * (C₀ + 1 + 2 * K / (1 - ε)) + K / (1 - ε)
-  have hε1 : 0 < 1 - ε := by linarith only [hε, hε']
+  have hε1 : 0 < 1 - ε := by linarith
   have hB : 0 ≤ B := by positivity
   have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
   have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn

@@ -325,9 +325,8 @@ theorem exists_dg_affine_filter_trim_ritz_output :
     nlinarith only [hd1, hτR]
   have hζsq0 : 0 < ζ ^ 2 := sq_pos_of_pos hζ0
   have hζsq1 : ζ ^ 2 ≤ 1 := pow_le_one₀ hζ0.le hζ1.le
-  with_reducible_and_instances
-    obtain ⟨hDref1, Uref, _, hUG, _, hUMPS⟩ :=
-      href K' hKK' L q hq Φ h0 h1 γ hγ hgap (ζ ^ 2) hζsq0 hζsq1
+  obtain ⟨hDref1, Uref, _, hUG, _, hUMPS⟩ :=
+    href K' hKK' L q hq Φ h0 h1 γ hγ hgap (ζ ^ 2) hζsq0 hζsq1
   replace hDref1 : 1 ≤ dgReferenceBond K' L q r γ (ζ ^ 2) := by convert hDref1 using 0
   change 1 ≤ Dref1 at hDref1
   replace hUMPS : ∀ v ∈ Uref, IsOpenMPS L q (dgReferenceBond K' L q r γ (ζ ^ 2))
@@ -444,7 +443,7 @@ theorem exists_dg_affine_filter_trim_ritz_output :
       (y : EuclideanSpace ℂ (Fin L → Fin q))).re -
         minEigenvalue hRaw * ‖(y : EuclideanSpace ℂ (Fin L → Fin q))‖ ^ 2 ≤
         eps_trial * ‖(y : EuclideanSpace ℂ (Fin L → Fin q))‖ ^ 2 at hh
-    linarith only [hRaw, this, hh]
+    linarith only [hh]
   refine ⟨hRdim, hRclose, hRMPS, hdim_le, fun ψ hψ hψmem ↦ ?_⟩
   have hspan_le : Submodule.span ℂ (Set.range ψ) ≤ Ritz :=
     Submodule.span_le.mpr (by rintro _ ⟨i, rfl⟩; exact hψmem i)

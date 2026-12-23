@@ -514,8 +514,7 @@ theorem counterexampleDecayFactor_sq_le (r : ℕ) (hr : 1 ≤ r) :
     nlinarith [show (1 / 16 : ℝ) ≤ (1 - 1 / Real.sqrt 2) ^ 2 by nlinarith]
   have hfrac : (1 / 96 : ℝ) ≤
       counterexampleOddRate r * (1 - counterexampleOddRate r) * (1 - 1 / Real.sqrt 2) ^ 2 /
-        (1 - counterexampleOddRate r / 2) := (le_div_iff₀ (by linarith only [hp_hi,
-            hp_lo])).mpr (by
+        (1 - counterexampleOddRate r / 2) := (le_div_iff₀ (by linarith only [hp_hi, hp_lo])).mpr (by
             linarith only [hp_hi, hp_lo, hnum])
   linarith only [hfrac]
 
@@ -578,8 +577,8 @@ theorem measureReal_norm_sampledProjector_sub_le_counterexample (r ℓ m : ℕ) 
     field_simp; exact (Real.sq_sqrt hℓpos.le).symm
   have hα0 : 0 ≤ counterexampleDecayFactor (counterexampleOddRate r) := by
     obtain ⟨hp0, hph, _⟩ := counterexampleOddRate_bounds r
-    exact div_nonneg (by linarith only [div_nonneg hp0 (Real.sqrt_nonneg 2), hp0,
-        hph]) (Real.sqrt_nonneg _)
+    exact div_nonneg
+        (by linarith only [div_nonneg hp0 (Real.sqrt_nonneg 2), hp0, hph]) (Real.sqrt_nonneg _)
   have hα_pow : counterexampleDecayFactor (counterexampleOddRate r) ^ m ≤
       (95 / 96 : ℝ) ^ ((m : ℝ) / 2) :=
     (pow_le_pow_left₀ hα0 ((Real.le_sqrt hα0 (by norm_num)).mpr

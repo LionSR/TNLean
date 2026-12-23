@@ -42,8 +42,7 @@ theorem aklv_initial_width_bounds {A g : ℝ} (hA : 1 ≤ A) (hg : 0 < g) (hg1 :
   have hu : 1 ≤ u := by dsimp only [u]; linarith
   have hupos : 0 < u := by linarith only [hqlog, hglog]
   have hAu : 1 ≤ A * u ^ 2 := by
-    have h := mul_le_mul hA (one_le_pow₀ hu : 1 ≤ u ^ 2) zero_le_one (by linarith only [
-        hA] : 0 ≤ A)
+    have h := mul_le_mul hA (one_le_pow₀ hu : 1 ≤ u ^ 2) zero_le_one (by linarith only [hA] : 0 ≤ A)
     simpa only [one_mul] using h
   have hlower : A * u ^ 2 / g ≤ (s0 : ℝ) := Nat.le_ceil _
   have hgap : 1 / g ≤ (s0 : ℝ) :=
@@ -150,8 +149,7 @@ theorem aklv_initial_width_separated_bounds {A g : ℝ}
     dsimp only [w]
     exact log_nonneg ((one_le_div hg).mpr hg1)
   have hAv : 1 ≤ A * v ^ 2 := by
-    have h := mul_le_mul hA (one_le_pow₀ hv : 1 ≤ v ^ 2) zero_le_one (by linarith only [
-        hA] : 0 ≤ A)
+    have h := mul_le_mul hA (one_le_pow₀ hv : 1 ≤ v ^ 2) zero_le_one (by linarith only [hA] : 0 ≤ A)
     simpa only [one_mul] using h
   have hlower : A * v ^ 2 / g ≤ (s0 : ℝ) := Nat.le_ceil _
   have hgap : 1 / g ≤ (s0 : ℝ) :=

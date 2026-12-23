@@ -257,8 +257,8 @@ theorem soft_low_density_calibrated_losses {w eta mu E t T Msoft xi tau g Cc D R
       3 * ((8 * Cc) * Real.exp (-(T - V) / 8) + (t / (m : ℝ)) * (T / t) ^ m) ≤
         w ^ 2 / 2000000 :=
     soft_residual_le_of_floor_le hC4 hV hres
-  have hrho1 : rho1 ≤ w ^ 2 / 2000000 := hrho _ (by dsimp only [eta1]; linarith only [hw, heta34,
-      hC4, hg0])
+  have hrho1 : rho1 ≤ w ^ 2 / 2000000 := hrho _
+      (by dsimp only [eta1]; linarith only [hw, heta34, hC4, hg0])
   have hrho1' : 0 ≤ rho1 := hrhoN _
   have hw2 : w ^ 2 ≤ w := by nlinarith only [hw, hw1]
   have hden : 0 < 1000 * (8 * eta + 24) := by linarith only [hw, h3w]
@@ -270,15 +270,15 @@ theorem soft_low_density_calibrated_losses {w eta mu E t T Msoft xi tau g Cc D R
       dsimp only [eta1]; linarith only [h3w])
     (by dsimp only [eta1]; linarith only [hw]) (hrhoN _)
     (by
-      have hV := hrho (eta1 + 3 * Cc + 12) (by dsimp only [eta1]; linarith only [hw, heta34, hC4,
-          hg0])
+      have hV := hrho (eta1 + 3 * Cc + 12)
+          (by dsimp only [eta1]; linarith only [hw, heta34, hC4, hg0])
       have harg : -(T - eta1 - 3 * Cc - 12) / 8 = -(T - (eta1 + 3 * Cc + 12)) / 8 := by ring
       change 3 * ((8 * Cc) * Real.exp (-(T - eta1 - 3 * Cc - 12) / 8) +
         (t / (m : ℝ)) * (T / t) ^ m) ≤ hwin
       rw [harg]
       exact hV.trans hsmall)
-  have hL2 : L2 ≤ 1 / 1000 := soft_window_loss_le hw hw1 (by dsimp only [eta2]; linarith only [hw,
-      h3w])
+  have hL2 : L2 ≤ 1 / 1000 := soft_window_loss_le hw hw1
+      (by dsimp only [eta2]; linarith only [hw, h3w])
     (by dsimp only [eta2]; linarith only [hw]) (hrhoN _)
     ((hrho _ (by dsimp only [eta2]; linarith only [hw, heta34, hC4, hg0])).trans hsmall)
   have hxiw : xi ≤ w ^ 4 / (80000 * (Msoft + 8)) := by
@@ -300,9 +300,8 @@ theorem soft_low_density_calibrated_losses {w eta mu E t T Msoft xi tau g Cc D R
     refine le_trans ?_ hDelta
     rw [hgdef]
     exact soft_low_density_contraction_le hw hw1 hM34 hxi.le (Nat.cast_nonneg k)
-      (by dsimp only [c0, c1]; linarith only [hw, hrho1,
-          hw2]) (by dsimp only [c0]; linarith only [hw, h3w, hmu30,
-          hrho1'])
+      (by dsimp only [c0, c1]; linarith only [hw, hrho1, hw2])
+        (by dsimp only [c0]; linarith only [hw, h3w, hmu30, hrho1'])
       (by dsimp only [c0]; linarith only [hw, heta34, hmuE, hE4, hgdef, htfloor, hMs, hg0, hrho1])
   have hDD : D ^ 12 * Delta ≤ 1 / 100000 := by
     have hM10 : (100000 : ℝ) ≤ Msoft ^ 10 :=
