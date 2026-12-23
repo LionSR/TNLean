@@ -8,6 +8,7 @@ import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormOpenWord
 import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormResidualWord
 import QICLean.Algebra.Matrix.KroneckerEmbed
 import Mathlib.Tactic.FinCases
+import Mathlib.Data.FinEnum -- for a small `DecidableEq` instance on large products
 
 /-!
 # Actual finite Heisenberg action of a supplied two-site standard form
