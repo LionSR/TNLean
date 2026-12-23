@@ -8,7 +8,6 @@ import TNLean.MPS.Examples.AKLT.AKLT
 import TNLean.MPS.Symmetry.StringOrder.StringOrder
 import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
 import TNLean.MPS.Tensor.Physical.Blocking
-import TNLean.MPS.Tensor.Chain.BlockedChainFT
 import TNLean.MPS.Examples.Cluster.Cluster
 import TNLean.MPS.Transfer.Correlation.EntanglementSpectrum
 

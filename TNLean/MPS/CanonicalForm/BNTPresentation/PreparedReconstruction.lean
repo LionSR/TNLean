@@ -9,7 +9,6 @@ import TNLean.MPS.Tensor.DirectSum.BlockAssembly
 import QICLean.Channel.KrausMap.KrausGauge
 import TNLean.MPS.CanonicalForm.Definitions
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-import TNLean.MPS.Tensor.DirectSum.GaugeEquiv
 
 /-!
 # Exact reconstruction from prepared blocks

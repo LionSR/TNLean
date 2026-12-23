@@ -28,6 +28,8 @@ periodic sector normalization.
 * `toTensorFromBlocks_eq_globalGaugeOfBlocks_conj` — direct-sum conjugation
   identity: per-block conjugation lifts to a `globalGaugeOfBlocks`-conjugation
   of `toTensorFromBlocks`.
+* `gaugeEquiv_toTensorFromBlocks_of_blockGauge` — gauge equivalent summands give
+  gauge equivalent weighted direct sums.
 
 These declarations are shared intermediate constructions rather than
 statements of the fundamental theorem itself.
@@ -189,6 +191,12 @@ theorem toTensorFromBlocks_eq_globalGaugeOfBlocks_conj
     simpa [globalGaugeOfBlocks, XBDinv, blockDiagonalGL, f, e] using congrArg f hblock
   rw [htoB, htoA, hBD]
   simp [map_mul, hXfin, hXfin_inv, Matrix.mul_assoc]
+
+/-- Gauge equivalence of weighted direct sums from gauge equivalence of each summand. -/
+lemma gaugeEquiv_toTensorFromBlocks_of_blockGauge (hGauge : ∀ k : Fin r, GaugeEquiv (A k) (B k)) :
+    GaugeEquiv (toTensorFromBlocks (μ := μ) A) (toTensorFromBlocks (μ := μ) B) := by
+  choose X hX using hGauge
+  exact ⟨globalGaugeOfBlocks X, toTensorFromBlocks_eq_globalGaugeOfBlocks_conj μ A B X hX⟩
 
 end GaugeConjugation
 

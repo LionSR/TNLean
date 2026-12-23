@@ -88,7 +88,7 @@ second word evaluation over an arbitrary bond type, the root-namespace `evalWord
   `evalWord_blockSum`, `transferMap`, `transferMap_apply`, `transferMap_pos`,
   `reindexPhysical`, `blockTensor`, `blockTensor_smul`, `blockSum`, `tensorProduct`,
   `tensorProduct_apply`, `IsInjective`, `IsSAL`, `IsZCL`, `mapStar`, `padBond`,
-  `physRealize` (with `_mul`, `_spec`, `Left`, `Left_spec`), `siteOperator`.
+  `siteOperator`.
 - 100 declarations carry `toMPSTensor` in their name and 32 carry `normalizedFlattening`:
   they translate between the pair alphabet and `Fin (d * d)`
   (`evalWord_toMPSTensor_ofFn`, `transferMap_eq_toMPSTensor`, `mpo_apply_toMPSTensor`, ...).

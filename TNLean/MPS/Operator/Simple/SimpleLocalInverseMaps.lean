@@ -5,13 +5,13 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.Operator.DensityOperator.AreaLaw
 import TNLean.MPS.Operator.DensityOperator.ZCL
-import TNLean.MPS.Tensor.Words.VirtualInsertion
+import TNLean.MPS.Tensor.Words.OneSidedInverse
 
 /-!
 # Local inverse maps for simple MPDO tensors
 
-This file develops the inverse tensor and the induced physical realization
-maps used in the local argument of Appendix C.2 of arXiv:1606.00608. It also
+This file develops the inverse tensor
+used in the local argument of Appendix C.2 of arXiv:1606.00608. It also
 identifies the normalized virtual tail that closes the three-site marginal of
 the four-site matrix product operator.
 

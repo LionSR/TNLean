@@ -412,7 +412,7 @@ private theorem exists_perm_gauge_rotatePhysical_of_sum_trace_eq
   have hB : WordTupleSpanTop (fun k => rotatePhysical u (A k)) 1 :=
     (wordTupleSpanTop_rotatePhysical_iff u hu A 1).mpr hA
   obtain ⟨T, hT⟩ := exists_algEquiv_of_sum_trace_evalWord_eq hTr hA hB
-  obtain ⟨σ, hdim, X, hX⟩ := algEquiv_pi_matrix_decomposition_apply T
+  obtain ⟨σ, hdim, X, hX⟩ := algEquiv_pi_matrix_decomposition T
   refine ⟨σ, hdim, X, fun k i => ?_⟩
   have h := hX (fun j => Kraus.evalWord (A j) [i]) k
   rw [hT [i], Matrix.coe_reindexAlgEquiv] at h

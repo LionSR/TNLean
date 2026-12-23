@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import QICLean.Kraus.ProjectionTriangularTrace
 import TNLean.MPS.Tensor.Defs
-import TNLean.MPS.Tensor.DirectSum.GaugeEquiv
+import TNLean.MPS.Tensor.DirectSum.BlockGauge
 import Mathlib.Algebra.GroupWithZero.Idempotent
 import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.Data.Fintype.EquivFin

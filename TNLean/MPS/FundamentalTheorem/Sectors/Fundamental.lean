@@ -6,7 +6,6 @@ Authors: TNLean contributors
 import QICLean.Analysis.Order.ComplexPhasePositivity
 import TNLean.MPS.FundamentalTheorem.Sectors.CoeffIdentity
 import TNLean.MPS.FundamentalTheorem.Sectors.ProportionalMatchCore
-import TNLean.MPS.Tensor.DirectSum.GaugeEquiv
 import TNLean.MPS.FundamentalTheorem.Sectors.WeightEquiv
 import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
 import TNLean.MPS.Tensor.DirectSum.BlockGauge

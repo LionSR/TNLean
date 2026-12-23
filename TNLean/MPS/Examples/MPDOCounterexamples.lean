@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.Examples.MPDOCounterexamples.CaseIIAbsorptionCounterexample
 import TNLean.MPS.Examples.MPDOCounterexamples.KatoDeformedRFPObstruction
-import TNLean.MPS.Examples.MPDOCounterexamples.PositiveLinearExtensionCounterexample
 import TNLean.MPS.Examples.MPDOCounterexamples.PositiveMinimalRealizationCounterexample
 import TNLean.MPS.Examples.MPDOCounterexamples.Theorem49RepeatedCopyCounterexample
 import TNLean.MPS.Examples.MPDOCounterexamples.ThermodynamicLimitCounterexample

@@ -684,7 +684,6 @@ import TNLean.MPS.Examples.KramersWannier.KramersWannierTensor
 import TNLean.MPS.Examples.MPDOCounterexamples
 import TNLean.MPS.Examples.MPDOCounterexamples.CaseIIAbsorptionCounterexample
 import TNLean.MPS.Examples.MPDOCounterexamples.KatoDeformedRFPObstruction
-import TNLean.MPS.Examples.MPDOCounterexamples.PositiveLinearExtensionCounterexample
 import TNLean.MPS.Examples.MPDOCounterexamples.PositiveMinimalRealizationCounterexample
 import TNLean.MPS.Examples.MPDOCounterexamples.Theorem49RepeatedCopyCounterexample
 import TNLean.MPS.Examples.MPDOCounterexamples.ThermodynamicLimitCounterexample
@@ -945,7 +944,6 @@ import TNLean.MPS.FundamentalTheorem.PhysicalSupport.GSNNCHOrthogonalSectors
 import TNLean.MPS.FundamentalTheorem.PhysicalSupport.PhysicalSupportBondCommutativity
 import TNLean.MPS.FundamentalTheorem.PhysicalSupport.PhysicalSupportBondTransport
 import TNLean.MPS.FundamentalTheorem.PhysicalSupport.PhysicalSupportProductTransport
-import TNLean.MPS.FundamentalTheorem.ProductAlgebra
 import TNLean.MPS.FundamentalTheorem.Reduction.ReductionResidualComposition
 import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedHighAhat
 import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedNormForm
@@ -2287,15 +2285,11 @@ import TNLean.MPS.Symmetry.StringOrder.PureTwistedSpectrum
 import TNLean.MPS.Symmetry.StringOrder.StringOrder
 import TNLean.MPS.Tensor
 import TNLean.MPS.Tensor.BondReindex
-import TNLean.MPS.Tensor.Chain.AlgebraIsomorphism
 import TNLean.MPS.Tensor.Chain.BinaryPhase
 import TNLean.MPS.Tensor.Chain.BlockTensor
-import TNLean.MPS.Tensor.Chain.BlockedChainFT
 import TNLean.MPS.Tensor.Chain.CyclicBlockAverage
 import TNLean.MPS.Tensor.Chain.Defs
-import TNLean.MPS.Tensor.Chain.FundamentalTheorem
 import TNLean.MPS.Tensor.Chain.Interval
-import TNLean.MPS.Tensor.Chain.TranslationInvariance
 import TNLean.MPS.Tensor.Chain.WeightedOverlap
 import TNLean.MPS.Tensor.CutGram.AffineFactorizationIsometry
 import TNLean.MPS.Tensor.CutGram.AffineFactorizationRank
@@ -2310,7 +2304,6 @@ import TNLean.MPS.Tensor.DirectSum.BlockAssembly
 import TNLean.MPS.Tensor.DirectSum.BlockGauge
 import TNLean.MPS.Tensor.DirectSum.BlockSum
 import TNLean.MPS.Tensor.DirectSum.BoundaryDecomposition
-import TNLean.MPS.Tensor.DirectSum.GaugeEquiv
 import TNLean.MPS.Tensor.DirectSum.InvariantSubspaceDecomp
 import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
 import TNLean.MPS.Tensor.DirectSum.SectorCompression
@@ -2400,7 +2393,6 @@ import TNLean.MPS.Tensor.Words.ScaledNormality
 import TNLean.MPS.Tensor.Words.SplitIndexTrace
 import TNLean.MPS.Tensor.Words.SquarePhysicalCoordinates
 import TNLean.MPS.Tensor.Words.TracePairing
-import TNLean.MPS.Tensor.Words.VirtualInsertion
 import TNLean.MPS.Tensor.Words.WordSpan
 import TNLean.MPS.Transfer.Correlation.CorrelationReduction
 import TNLean.MPS.Transfer.Correlation.Correlations
