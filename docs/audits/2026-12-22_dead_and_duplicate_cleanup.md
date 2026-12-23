@@ -20,7 +20,9 @@
 - A second pass removed 102 more declarations, 91 further copies and 11 deprecated names, and
   381 option lines.
 - A fourth pass removed superseded and abandoned developments and about 140 unused hypotheses.
-- Net change in Lean sources: 1,578 files, +21,386/−51,017 lines, a reduction of 29,631.
+- A fifth pass removed second routes to theorems on closed chains and on the torus, and
+  examples that refute constructions no longer used.
+- Net change in Lean sources: 1,603 files, +22,870/−64,580 lines, a reduction of 41,710.
 
 ## Weakened hypotheses
 
@@ -267,6 +269,29 @@ conditional statement whose condition was never discharged and is no longer need
 - **Bulk of a projected entangled pair state.** The pointwise steps of the approximation in the
   bulk are gone; the uniform ones remain.
 - **Theorems implied by a stronger one** are gone where the stronger theorem is in the library.
+
+## Fifth pass
+
+Theorems with two proofs keep the shorter or more general one, and examples that refute only a
+construction that has since been replaced are gone.
+
+- **Site-dependent chains.** The gauges of a site-dependent chain of normal tensors are unique up
+  to scalars with product one. This is new, and it is stronger than the former statements for
+  translation-invariant and constant chains, which are now corollaries. The combined-tensor
+  proof of the chain theorem is gone, with the note
+  `tnlean_algebraic_ft_same_state_combined_mpv_gap`; its published URL leads to
+  `peps_normal_ft_section3_route`.
+- **Single-block theorem.** It has a short proof from finitely many lengths: block, apply the
+  theorem for injective tensors, and compare two consecutive lengths. The per-block restatements
+  in `MPS/FundamentalTheorem/ProductAlgebra` and `MPS/Tensor/DirectSum/GaugeEquiv` are gone.
+- **Theorem 3 on the torus.** It follows from the arc-window corollary; the separate proof
+  through blocked rectangles is gone.
+- **Examples.** Gone are the four-sector example `MPS/Examples/SpanningSectors` (the five-letter
+  tensor shows the same with fewer sectors), `VerticalCoefficientPresentationCounterexample`,
+  `CommutingBondTraceMatrixObstruction`, `SpinOneSchmidtObstruction`,
+  `PositiveLinearExtensionCounterexample`, and the obstructions in
+  `ConjugationRealCircuitObstruction` to the first conjugation path. None of them refutes a claim
+  of a source.
 
 ## Kept although unused
 
