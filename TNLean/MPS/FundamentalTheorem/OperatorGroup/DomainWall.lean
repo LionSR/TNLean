@@ -278,7 +278,7 @@ theorem exists_evalWord_mul_mul_evalWord_ne_zero (hA : Kraus.IsNormal A)
       (p := fun M _ ↦ M * e i * Kraus.evalWord B (List.ofFn σ') = 0)
       (fun M hM ↦ by
         obtain ⟨σ, rfl⟩ := hM
-        exact hcon _ _ σ i σ' (by nlinarith) (by nlinarith))
+        exact hcon _ _ σ i σ' (by nlinarith only [hL]) (by nlinarith))
       (by simp) (fun M M' _ _ hM hM' ↦ by rw [Matrix.add_mul, Matrix.add_mul, hM, hM', add_zero])
       (fun c M _ hM ↦ by rw [Matrix.smul_mul, Matrix.smul_mul, hM, smul_zero]) hmem
     simpa [Matrix.mul_assoc] using this

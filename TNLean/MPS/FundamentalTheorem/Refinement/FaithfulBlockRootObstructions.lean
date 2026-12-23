@@ -353,7 +353,7 @@ private theorem blockA_isPeriodic_two : IsPeriodic 2 blockA := by
         simp [Matrix.smul_apply]
       linear_combination -2 * hμsq
     · have hnorm2 : ‖μ‖ ^ 2 = 1 := by rw [← norm_pow, hμsq, norm_one]
-      nlinarith [norm_nonneg μ]
+      nlinarith only [hnorm2, norm_nonneg μ]
 
 private theorem rootMat_sq : rootMat ^ 2 = rootMatSq := by
   have h : ∀ i j, ∑ k, rootMatInt i k * rootMatInt k j = 2 * rootMatSqInt i j := by

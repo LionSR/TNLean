@@ -280,7 +280,7 @@ theorem IsMPU.exists_raw_twoSided_twoSiteStandardFormData_of_three_sq_le [Nonemp
         (twoSidedSourceFactors (U.blockOp k) L R hG₁ hG₂).sourceU
         (twoSidedSourceFactors (U.blockOp k) L R hG₁ hG₂).sourceV) := by
   have : NeZero D := hU.neZero_bond
-  have hk' : D * D ≤ k := by nlinarith
+  have hk' : D * D ≤ k := by linarith
   obtain ⟨L, R, hL, hR, hT⟩ := hU.exists_posSemidef_trace_pair_blockOp_of_sq_le hk'
   obtain ⟨hG₁, hG₂⟩ := hU.twoSidedSourceGrams_blockOp_posDef_of_three_sq_le hk hL hR hT
     (sourceSVD₁ (U.blockOp k)) (sourceSVD₂ (U.blockOp k))

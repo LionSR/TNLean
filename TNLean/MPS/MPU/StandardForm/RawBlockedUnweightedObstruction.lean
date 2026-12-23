@@ -209,7 +209,7 @@ private theorem witnessRightFixed_posDef : witnessRightFixed.PosDef := by
           rw [h0, zero_add]
           exact Complex.normSq_pos.mpr h1
         have h0nonneg : 0 ≤ Complex.normSq (x 0) := Complex.normSq_nonneg _
-        nlinarith
+        linarith
       · have hsq : 0 < Complex.normSq (x 0) := Complex.normSq_pos.mpr h0
         have h1nonneg : 0 ≤ Complex.normSq (x 0 + x 1) := Complex.normSq_nonneg _
         nlinarith

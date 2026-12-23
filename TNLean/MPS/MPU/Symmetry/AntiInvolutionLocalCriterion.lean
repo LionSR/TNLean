@@ -202,7 +202,7 @@ private theorem antiInv_local_phase_of_gate_gauges (isConj : Bool)
           congrArg (fun M : Matrix ι ι ℂ ↦ M i i) hGram
       have hnorm := congrArg norm hc
       simp only [norm_mul, norm_star, norm_one] at hnorm
-      change ‖c‖ = 1; nlinarith [norm_nonneg c]
+      change ‖c‖ = 1; nlinarith only [hnorm, norm_nonneg c]
   refine ⟨c, star X, hphase, ?_⟩
   rw [hD, hYC, Matrix.smul_kronecker]
   change (c • ((X : Matrix ι ι ℂ)ᴴ ⊗ₖ antiInvConj isConj (X : Matrix ι ι ℂ))) *

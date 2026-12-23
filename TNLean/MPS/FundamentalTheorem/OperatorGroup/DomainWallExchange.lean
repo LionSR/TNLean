@@ -92,7 +92,7 @@ theorem exists_twoWallMPV_ne_zero {D D' : ℕ} (A : MPSTensor d D)
   suffices h : ∃ (σ : Fin ((N + 1) * L) → Fin d) (σ' : Fin ((N + 1) * L') → Fin d),
       (Kraus.evalWord A (List.ofFn σ) * e i * Kraus.evalWord B (List.ofFn σ') * f j).trace ≠ 0 by
     obtain ⟨σ, σ', hne⟩ := h
-    refine ⟨(N + 1) * L, (N + 1) * L', 0, by nlinarith, by nlinarith,
+    refine ⟨(N + 1) * L, (N + 1) * L', 0, by nlinarith only [hL], by nlinarith,
       Fin.append (Fin.append (Fin.append (Fin.append σ ![i]) σ') ![j]) Fin.elim0, ?_⟩
     rw [twoWallMPV_append]
     simpa using hne

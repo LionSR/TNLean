@@ -382,7 +382,7 @@ private lemma finrank_le_wordExpand_three_of_a_zero_of_f_ne_zero {m : ℕ} (hm :
   · exact hSmall.trans (hTdim ▸ hTle)
   · have hm3 : m = 3 ∧ finrank ℂ K = 10 := by
       have hGe : m * m < 2 * m + 4 := by omega
-      have hmLe3 : m ≤ 3 := by nlinarith
+      have hmLe3 : m ≤ 3 := by nlinarith only [hKdimLe, hSmall]
       have hmEq : m = 3 := by omega
       have h9 : m * m = 9 := by rw [hmEq]
       have h10 : 2 * m + 4 = 10 := by rw [hmEq]

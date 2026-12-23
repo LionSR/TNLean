@@ -237,7 +237,7 @@ theorem norm_sub_sequentialTruncation_sq_le (hP : ∀ k, IsStarProjection (P k))
       Entropy.norm_toEuclideanLin_localLift_le (hP _) x
     have hpy := norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero _ _ horth
     rw [hsplit, sq, hpy]
-    nlinarith [ih, hcontr, norm_nonneg (toEuclideanLin (ManyBody.place D Pj) x)]
+    nlinarith only [ih, hcontr, norm_nonneg (toEuclideanLin (ManyBody.place D Pj) x)]
 
 /-- After the truncation on the cut `L - 1 - i` has been applied, every later truncation
 acts on a smaller left block, so the whole product from step `i` on is the lift of a
@@ -545,7 +545,7 @@ theorem normalized_sequentialTruncation_of_prefix_mass
   · have heq := norm_sub_sq (𝕜 := ℂ) Φ ψ
     simp only [hΦ, hψ, one_pow, RCLike.re_to_complex] at heq
     have hre := Complex.re_le_norm (⟪Φ, ψ⟫_ℂ)
-    nlinarith only [heq, hre, hsq, hdelta]
+    linarith only [heq, hre, hsq, hdelta]
 
 end TNLean.MPS.AreaLaw
 

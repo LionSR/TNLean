@@ -80,7 +80,7 @@ theorem norm_le_sqrt_two_mul_max_components (z : ℂ) :
     rw [mul_pow, Real.sq_sqrt (by norm_num)]
   have hn : ‖z‖ ^ 2 = z.re ^ 2 + z.im ^ 2 := by
     rw [z.sq_norm, Complex.normSq_apply, sq, sq]
-  exact le_of_sq_le_sq (by nlinarith) (by positivity)
+  exact le_of_sq_le_sq (by linarith) (by positivity)
 
 /-- Quadrant selection recovers the unit complex phase. The statement
 uses the phase itself, so either sign at a zero component is allowed. -/
@@ -340,13 +340,13 @@ theorem norm_componentPhaseAngleWord_sub_le (p : ℕ) (a b : BitVec (2 * p + 15)
   have hpiWidth : 2 * halfPi.toNat < 2 ^ (2 * p + 15) := by
     rw [hhalf]
     have h := (arctanHalfPiNat_bounds S).2
-    nlinarith
+    nlinarith only [hs, hw', h]
   have hden : 2 * (p + 1) + 1 < 2 ^ (2 * p + 15) :=
     (show 2 * (p + 1) + 1 ≤ 2 * p + 15 by omega).trans_lt Nat.lt_two_pow_self
   have hratio : S * min a.toNat b.toNat < 2 ^ (2 * p + 15) := by
     have hmag' : max a.toNat b.toNat ≤ 4 * S := hmag
     have h := Nat.mul_le_mul_left S ((min_le_max (a := a.toNat) (b := b.toNat)).trans hmag')
-    nlinarith
+    linarith
   dsimp only [v]
   rw [toNat_componentPhaseAngleWord negRe hpi hpiWidth hw hden hratio, hhalf]
   refine (norm_componentPhaseAngleNat_sub_le hs hne _ negRe negIm).trans ?_

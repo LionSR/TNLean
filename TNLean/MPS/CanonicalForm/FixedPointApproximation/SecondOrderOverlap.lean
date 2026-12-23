@@ -427,9 +427,9 @@ theorem exists_one_sub_norm_mpvOverlap_polarPosTensor_le_sq (A : MPSTensor d D)
     have hr0 : 0 ≤ ‖((τ + Z) ^ M).trace‖ := norm_nonneg _
     have hu0 : 0 ≤ Kι ^ 2 * y / 2 := by positivity
     by_cases h1 : 1 - Eb ≤ 0
-    · nlinarith only [h1, hp0, hr0, hu0, mul_nonneg hp0 hr0]
+    · linarith only [h1, hp0, hr0, hu0, mul_nonneg hp0 hr0]
     by_cases h2 : 1 - Kι ^ 2 * y / 2 ≤ 0
-    · nlinarith only [h2, hEb0, mul_nonneg hp0 hr0]
+    · linarith only [h2, hEb0, mul_nonneg hp0 hr0]
     push Not at h1 h2
     nlinarith only [mul_le_mul hpowα htrZ h1.le hp0, hu0, hEb0, mul_nonneg hu0 hEb0]
   -- Conclusion.
