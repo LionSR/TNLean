@@ -222,8 +222,17 @@ theorem physicalAdjointTensor_mixedEndpointMPO_of_gauge
           A α α' * B α' β' * C β' β := fun A B C => by
     simp only [Matrix.mul_apply, Finset.sum_mul]
   rw [hmul]
+  by_cases h : r.isLeft = k.isLeft ∧ s.isLeft = l.isLeft
+  swap
+  · rw [mixedEndpointMPOLetter_eq_zero _ _ _ _ _ _ r s k l h,
+      mixedEndpointMPOLetter_eq_zero _ _ _ _ _ _ k l r s fun h' ↦ h ⟨h'.1.symm, h'.2.symm⟩]
+    simp only [Matrix.zero_apply, star_zero, mul_zero, zero_mul, Finset.sum_const_zero]
   rcases r with r | r <;> rcases s with s | s <;> rcases k with k | k <;>
-    rcases l with l | l <;> rcases α with α | α <;> rcases β with β | β
+    rcases l with l | l <;>
+    first
+    | exact Bool.noConfusion h.1
+    | exact Bool.noConfusion h.2
+    | rcases α with α | α <;> rcases β with β | β
   all_goals
     simp only [mixedEndpointMPOLetter, Fintype.sum_sum_type, Matrix.fromBlocks_apply₁₁,
       Matrix.fromBlocks_apply₁₂, Matrix.fromBlocks_apply₂₁, Matrix.fromBlocks_apply₂₂,

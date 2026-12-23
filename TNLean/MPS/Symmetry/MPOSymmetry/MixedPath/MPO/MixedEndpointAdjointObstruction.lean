@@ -209,7 +209,7 @@ theorem scalar_adjoint_closed (X : Matrix (Fin 1) (Fin 1) ℂ) (N : ℕ) :
   rw [MPOTensor.conjTranspose_mpoWithBoundary, physicalAdjointTensor_scalarMPO]
 
 /-- The letters of the mixed MPO used below. -/
-private theorem mixedMPO_letters :
+theorem mixedMPO_letters :
     mixedMPO (0, 0) = Matrix.single 0 0 1 ∧ mixedMPO (2, 2) = Matrix.single 0 1 3 ∧
     mixedMPO (2, 5) = Matrix.single 0 1 2 ∧ mixedMPO (5, 2) = Matrix.single 0 1 (-4) ∧
     mixedMPO (6, 6) = Matrix.single 1 0 3 ∧ mixedMPO (8, 8) = Matrix.single 1 1 1 := by
