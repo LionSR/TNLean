@@ -246,7 +246,7 @@ private theorem Usite_and_M₁_props (hℓ : Even ℓ) (hr : Even r) :
       ext i j; fin_cases i <;> fin_cases j <;> simp [pauliZ]
     rw [this]
   have hZr : (pauliZ ⊗ₖ pauliZ).map (starRingEnd ℂ) = pauliZ ⊗ₖ pauliZ := by
-    rw [map_star_kronecker]; have : pauliZ.map (starRingEnd ℂ) = pauliZ := by
+    rw [Matrix.map_star_kronecker]; have : pauliZ.map (starRingEnd ℂ) = pauliZ := by
       ext i j; fin_cases i <;> fin_cases j <;> simp [pauliZ]
     rw [this]
   refine ⟨⟨?_, ?_⟩, ?_, ?_, ?_, ⟨?_, ?_⟩, ?_, ?_, ?_⟩
