@@ -2210,7 +2210,6 @@ import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.EndpointAttachmentCom
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionFSymbols
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionHaarCointegral
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionHopfCointegral
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionLocalOcneanuRigidity
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockAntipodeIntertwiner
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockCanonicalRigidity
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockCoalgebraAntipode
@@ -2257,7 +2256,6 @@ import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockLimitBlockM
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockMixedCanonicalParentPath
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockMultiplicityLocking
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockNonHaarYangLeeCounterexample
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockOffHaarYangLeeRigidity
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockPointwisePhaseInvariance
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockPointwiseSequenceStability
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockSameGroundSpaceInvariance
@@ -2265,7 +2263,7 @@ import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockSpectralCon
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockUnconditionalPhaseClassification
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockUnequalBondPhaseClassification
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockWeightedCanonicalParentPath
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.RepS3LocalOcneanuRigidity
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.RepS3SingleBlockUniqueness
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.SingleBlockCoupledPentagon
 import TNLean.MPS.Symmetry.OnSite.CompactSupportVirtualTransport
 import TNLean.MPS.Symmetry.OnSite.GInjective

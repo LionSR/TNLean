@@ -293,18 +293,6 @@ theorem MultiBlockLSymbolGaugeEquiv.symm {L₀ L₁ : MultiBlockLSymbols Nf M}
   rw [regaugeMultiBlockLSymbols_mul]
   simpa only [inv_mul_cancel] using (regaugeMultiBlockLSymbols_one L₁).symm
 
-/-- Setoid of multi-block action-multiplicity gauge equivalence on `MultiBlockLSymbols Nf M`. -/
-def MultiBlockLSymbolGaugeEquiv.setoid (Nf : Fin r → Fin r → Fin r → ℕ)
-    (M : Fin r → Fin s → Fin s → ℕ) : Setoid (MultiBlockLSymbols Nf M) where
-  r := MultiBlockLSymbolGaugeEquiv
-  iseqv := ⟨MultiBlockLSymbolGaugeEquiv.refl, MultiBlockLSymbolGaugeEquiv.symm,
-    MultiBlockLSymbolGaugeEquiv.trans⟩
-
-/-- The quotient orbit space `MultiBlockLSymbols Nf M / ∏_{a,x,y} GL(M a x y, ℂ)`. -/
-abbrev MultiBlockLSymbolOrbit (Nf : Fin r → Fin r → Fin r → ℕ)
-    (M : Fin r → Fin s → Fin s → ℕ) :=
-  Quotient (MultiBlockLSymbolGaugeEquiv.setoid Nf M)
-
 theorem UnitaryMultiBlockLSymbolGaugeEquiv.toMultiBlockLSymbolGaugeEquiv
     {L₀ L₁ : MultiBlockLSymbols Nf M} (h : UnitaryMultiBlockLSymbolGaugeEquiv L₀ L₁) :
     MultiBlockLSymbolGaugeEquiv L₀ L₁ :=
@@ -853,18 +841,6 @@ theorem actionLMatrix_mem_multiBlockCoupledPentagonLocus_of_exact_action {F : Fu
     actionLMatrix WF VA WA ∈ MultiBlockCoupledPentagonLocus F :=
   ⟨isInvertibleMultiBlockLSymbol_of_exact_action VF WF hF hAct hNormal hD hLpos hSpan,
     multiBlockCoupledPentagon_of_exact_action VF WF hF hAct hNormal hD hFmove hLpos hSpan⟩
-
-include hF hAct hD in
-/-- Specialization of `actionLMatrix_mem_multiBlockCoupledPentagonLocus_of_exact_action` to
-individually one-site injective, pairwise gauge-phase-inequivalent MPS blocks. -/
-theorem actionLMatrix_mem_multiBlockCoupledPentagonLocus_of_isInjective {F : FusionFSymbols Nf}
-    (hFmove : SatisfiesFusionSynthesisFMove WF F) (hInj : ∀ y, Kraus.IsInjective (A y))
-    (hneA : MPSTensor.BlocksNotGaugePhaseEquiv A) :
-    actionLMatrix WF VA WA ∈ MultiBlockCoupledPentagonLocus F := by
-  obtain ⟨Llen, hLpos, hSpan⟩ :=
-    MPSTensor.exists_positive_wordTupleSpanTop_of_isInjective hInj hD hneA
-  exact actionLMatrix_mem_multiBlockCoupledPentagonLocus_of_exact_action VF WF hF hAct
-    (fun y ↦ (hInj y).isNormal) hD hFmove hLpos hSpan
 
 include hF hAct hNormal hD in
 /-- Specialization of `actionLMatrix_mem_multiBlockCoupledPentagonLocus_of_exact_action` to normal,

@@ -190,10 +190,9 @@ $L$-matrices.
     \end{align}
 \end{definition}
 
-\begin{lemma}[Uniform power bounds, Weyl ground-energy continuity, and stationary projection decomposition]
+\begin{lemma}[Uniform power bounds and stationary projection decomposition]
     \label{lem:mpo_mb_spectral_continuity}
     \lean{MPSTensor.MPOSymmetry.exists_uniform_pow_bound_of_tendsto_spectralRadius_lt,
-        MPSTensor.MPOSymmetry.continuousOn_groundEnergy_of_isMultiBlockGroundSpace,
         MPSTensor.MPOSymmetry.trace_comp_unitalStationaryProj,
         MPSTensor.MPOSymmetry.unitalStationaryProj_idem,
         MPSTensor.MPOSymmetry.transferMap_pow_eq_unitalStationaryProj_add_pow,
@@ -210,10 +209,7 @@ $L$-matrices.
                   \label{eq:mpo_mb_unif_pow}
               \end{align}
               for all $n\ge N_0$ and all $r\in\N$.
-        \item If $t\mapsto h(t)$ is a continuous path of Hermitian two-site
-              interactions on $S\subseteq\R$ with multi-block periodic ground
-              spaces at ground energies $E(t,N)$, then for each fixed
-              $N\ge 2$ the map $t\mapsto E(t,N)$ is continuous on $S$.
+
         \item Let $B$ be a unital Kraus family on $\C^k$ with adjoint fixed
               point $\sigma$ ($\E_B^*(\sigma)=\sigma$) satisfying
               $\tr(\sigma)=1$. Then $P_\sigma^2=P_\sigma$, every linear map
@@ -237,12 +233,7 @@ $L$-matrices.
     $r=am+b$ with $0\le b<m$ and taking a uniform bound on the finitely many
     remainders $\|Q_n^b\|$ ($0\le b<m$, $n\ge N_0$) yields~(\ref{eq:mpo_mb_unif_pow}).
 
-    For~(2), each $E(t,N)$ is the minimum eigenvalue of the Hermitian matrix
-    $H_N(h(t))$, so Weyl's eigenvalue stability bound gives
-    $|E(t_1,N)-E(t_2,N)|\le\|H_N(h(t_1))-H_N(h(t_2))\|$, which tends to $0$ as
-    $t_1\to t_2$ by continuity of $t\mapsto h(t)$.
-
-    For~(3), $P_\sigma(\Id_k)=\tr(\sigma)\Id_k=\Id_k$ gives
+    For~(2), $P_\sigma(\Id_k)=\tr(\sigma)\Id_k=\Id_k$ gives
     $P_\sigma^2=P_\sigma$, and expanding $\Tr(T\circ P_\sigma)$ in the matrix
     unit basis $\{E_{ab}\}$ gives $\tr(\sigma\,T(\Id_k))$. Unitality
     ($\E_B(\Id_k)=\Id_k$) and $\E_B^*(\sigma)=\sigma$ give
@@ -383,8 +374,7 @@ $L$-matrices.
 
 \begin{lemma}[Domain-wall overlaps, anti-translation orthogonality, and exact bond contractions]
     \label{lem:mpo_mb_domain_wall_algebra}
-    \lean{MPSTensor.MPOSymmetry.bondTransfer_one_eq_physicalObservableTransfer,
-        MPSTensor.MPOSymmetry.inner_domainWallState,
+    \lean{MPSTensor.MPOSymmetry.inner_domainWallState,
         MPSTensor.MPOSymmetry.sitePermOp_halfRotate_mulVec_domainWallState,
         MPSTensor.MPOSymmetry.sitePermOp_finRotate_mulVec_mpvState,
         MPSTensor.MPOSymmetry.gap_mul_norm_sq_domainWall_anti_le,
@@ -396,8 +386,6 @@ $L$-matrices.
     Let $B_1,B_2,X,Y,h$ be as in Definition~\ref{def:mpo_mb_domain_wall_ops}
     and let $T_{2m}$ denote the one-site cyclic shift on $(\C^d)^{\otimes 2m}$.
     \begin{enumerate}
-        \item When $B_1=B_2=A$ and $M=\Id$, $W_{A,A,\Id,h}$ coincides with the
-              two-site physical observable transfer operator of $h$ on $A$.
         \item For any two domain-wall states on $2m$ sites,
               \begin{align}
                   \braket{\Phi_{2m}(A_1,A_2,X_1,Y_1)}{\Phi_{2m}(B_1,B_2,X_2,Y_2)}
@@ -442,14 +430,13 @@ $L$-matrices.
 \begin{proof}
     \leanok
     \uses{def:mpo_mb_domain_wall_ops}
-    Claim~(1) is direct expansion of (\ref{eq:mpo_mb_bond_transfer}) at
-    $M=\Id$. For~(2), expanding the traces in~(\ref{eq:mpo_mb_dw_state}) and
+    For~(1), expanding the traces in~(\ref{eq:mpo_mb_dw_state}) and
     summing independently over the first $m$ and last $m$ physical letters
     contracts into $\E_{B_1,A_1}^m$ and $\E_{B_2,A_2}^m$ separated by
     $\operatorname{Conj}_{X_2,X_1}$ and $\operatorname{Conj}_{Y_2,Y_1}$, giving
     (\ref{eq:mpo_mb_dw_inner}).
 
-    For~(3), cyclicity of the matrix trace gives both
+    For~(2), cyclicity of the matrix trace gives both
     $T_{2m}^m\ket{\Phi_{2m}(B_1,B_2,X,Y)}=\ket{\Phi_{2m}(B_2,B_1,Y,X)}$ and
     $T_N\ket{V^{(N)}(A)}=\ket{V^{(N)}(A)}$. Since $T_{2m}^m$ is unitary and
     $(T_{2m}^m)^2=\Id$, any vector $\ket{v}$ fixed by $T_{2m}^m$ satisfies
@@ -461,7 +448,7 @@ $L$-matrices.
     $T_{2m}^m(H_{2m}(h)-E_0\Id)^{1/2}\ket{\Phi_{2m}}$ gives the factor $4$ in
     (\ref{eq:mpo_mb_dw_gap_bound}).
 
-    For~(4), evaluating the single-bond contractions on the cut bond $(m-1,m)$
+    For~(3), evaluating the single-bond contractions on the cut bond $(m-1,m)$
     and bulk bonds $(j,j+1)$ produces (\ref{eq:mpo_mb_cut_term}) and
     (\ref{eq:mpo_mb_bulk_term}); conjugating the second-half bonds by the
     unitary half-ring shift $T_{2m}^m$ identifies their sum with
@@ -685,8 +672,7 @@ $L$-matrices.
 
 \begin{lemma}[Equivalence properties and structural invariance under block permutations]
     \label{lem:mpo_mb_block_permutation_props}
-    \lean{MPSTensor.MPOSymmetry.actionLMatrix_reindexBlocks,
-        MPSTensor.MPOSymmetry.permuteMultiBlockLSymbols_regauge,
+    \lean{MPSTensor.MPOSymmetry.permuteMultiBlockLSymbols_regauge,
         MPSTensor.MPOSymmetry.MultiBlockLSymbolPermGaugeEquiv.refl,
         MPSTensor.MPOSymmetry.MultiBlockLSymbolPermGaugeEquiv.trans,
         MPSTensor.MPOSymmetry.MultiBlockLSymbolPermGaugeEquiv.symm,
@@ -698,16 +684,13 @@ $L$-matrices.
         MPSTensor.MPOSymmetry.isInvertibleMultiBlockLSymbol_permute,
         MPSTensor.MPOSymmetry.multiBlockCoupledPentagon_permute,
         MPSTensor.MPOSymmetry.isUnitaryMultiBlockLSymbol_permute,
-        MPSTensor.MPOSymmetry.isUnitarizableMultiBlockLSymbol_permute,
         MPSTensor.MPOSymmetry.hasMultiBlockHaarCointegral_permute}
     \leanok
     \uses{def:mpo_mb_block_permutation,def:mpo_cap_multi_block_haar_cointegral}
     Let $\sigma\in S_s$, $L\in\mathcal L(N,M)$, and
     $G\in\prod_{a,x,y}\GL_{M_{a,x}^y}(\C)$.
     \begin{enumerate}
-        \item Reindexing the blocks of a realized action $L$-matrix gives
-              $L(W^F,\sigma^* V^A,\sigma^* W^A)=\sigma^* L(W^F,V^A,W^A)$, and
-              block permutation commutes with regauging via
+        \item Block permutation commutes with regauging via
               $\sigma^*(G\cdot L)=(\sigma^* G)\cdot(\sigma^* L)$.
         \item Both general and unitary permutation-gauge equivalence are
               equivalence relations on multi-block $L$-symbol families, and on
@@ -716,8 +699,8 @@ $L$-matrices.
               Definition~\ref{def:mpo_mb_block_permutation}(3).
         \item The pullback $L\mapsto\sigma^* L$ preserves block invertibility,
               the multi-block coupled pentagon equation
-              (\ref{eq:mpo_cap_mb_coupled_pentagon}), unitarity,
-              unitarizability, and the multi-block Haar cointegral
+              (\ref{eq:mpo_cap_mb_coupled_pentagon}), unitarity, and the
+              multi-block Haar cointegral
               (Definition~\ref{def:mpo_cap_multi_block_haar_cointegral}).
     \end{enumerate}
 \end{lemma}
@@ -734,8 +717,7 @@ $L$-matrices.
     $(\sigma^* L)^{ab}_{xy}$ by reindexing the intermediate block sum over
     $z\in\Fin{s}$ along $\sigma$. The coupled pentagon equation evaluates
     (\ref{eq:mpo_cap_mb_coupled_pentagon}) at $(\sigma(x),\sigma(y),\sigma(z),\sigma(w))$.
-    Unitarity follows by the same $\sigma$-reindexing of the block sum, and
-    unitarizability follows from $\sigma^*(G\cdot L_0)=(\sigma^* G)\cdot(\sigma^* L_0)$.
+    Unitarity follows by the same $\sigma$-reindexing of the block sum.
     Finally, reindexing the block sum in the positive eigenvector
     $v_t=\sum_{c,x}d_c M_{c,x}^t$ gives $v_t(\sigma^* M)=v_{\sigma(t)}(M)$ and
     hence $w_{c,x,t}(\sigma^* M)=w_{c,\sigma(x),\sigma(t)}(M)$, so the
@@ -904,7 +886,7 @@ $L$-matrices.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{lem:mpo_cap_fusion_eigenvalue_multiplicity,lem:mpo_cap_fusion_semisimple_fixed_basis,lem:mpo_mb_multiplicity_phase_locking}
+    \uses{lem:mpo_cap_fusion_semisimple_fixed_basis,lem:mpo_mb_multiplicity_phase_locking}
     Claim~(1) follows directly from the exact biorthogonal intertwining
     identity $(O_a\cdot B_{n,x})^i W^A_{n,a,x,y,\mu}=W^A_{n,a,x,y,\mu} B_{n,y}^i$
     together with unitality $\sum_i B_{n,y}^i(B_{n,y}^i)^\dagger=\Id$, while

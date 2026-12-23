@@ -12,8 +12,7 @@ import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockWeigh
 Specializes `FusionMultiBlockWeightedHaar` to the canonical fusion-ring Perron–Frobenius NIM-rep
 weights `ω(c, x, t) = d_c v_x / (D_C v_t)` with automatic positive NIM-rep eigenvector
 `v_t = ∑_{c, x} d_c M_{c, x}^t`, deriving the multi-block Haar cointegral for unitary and
-unitarizable solutions, `GL`-invariance, relative closedness in `MultiBlockCoupledPentagonLocus`,
-and the coboundary-rescaled unitary gauge upgrade.
+unitarizable solutions, `GL`-invariance, and the coboundary-rescaled unitary gauge upgrade.
 
 Source: GLM23, `arXiv:2203.12563v3`, §3 (lines 517–605); ENO05, Thm. 2.28.
 -/
@@ -55,33 +54,10 @@ def multiBlockPartialTraceRight (Nf : Fin r → Fin r → Fin r → ℕ) (P : Mu
   fun b t p q ↦ ∑ c, ∑ x, (multiBlockWeight Nf M c x t : ℂ) *
     ∑ k : Fin (M c x t), P b c x ⟨p.1, ⟨t, p.2, k⟩⟩ ⟨q.1, ⟨t, q.2, k⟩⟩
 
-/-- Rightmost partial trace `P_R^{(3)}` on `MultiBlockExtTripleAlg M`. -/
-def multiBlockTriplePartialTraceRight (Nf : Fin r → Fin r → Fin r → ℕ)
-    (T : MultiBlockExtTripleAlg M) : MultiBlockExtPairAlg M :=
-  fun a b x p q ↦ ∑ c, ∑ w, (multiBlockWeight Nf M c w x : ℂ) *
-    ∑ k : Fin (M c w x), T a b c w ⟨p.1, ⟨p.2.1, x, p.2.2.1, p.2.2.2, k⟩⟩
-      ⟨q.1, ⟨q.2.1, x, q.2.2.1, q.2.2.2, k⟩⟩
-
 /-- Block-indexed trace `τ_z(X) = ∑_{f, x} ω(f, x, z) tr(X_{f,x;(z,·),(z,·)})`. -/
 def multiBlockBlockTrace (Nf : Fin r → Fin r → Fin r → ℕ) (z : Fin s) (X : MultiBlockExtAlg M) :
     ℂ :=
   ∑ f, ∑ x, (multiBlockWeight Nf M f x z : ℂ) * ∑ l : Fin (M f x z), X f x ⟨z, l⟩ ⟨z, l⟩
-
-/-- Two-leg block-indexed trace `τ^{(2)}_z(P) = τ_z(P_R(P))`. -/
-def multiBlockPairBlockTrace (Nf : Fin r → Fin r → Fin r → ℕ) (z : Fin s)
-    (P : MultiBlockExtPairAlg M) : ℂ :=
-  ∑ b, ∑ t, (multiBlockWeight Nf M b t z : ℂ) * ∑ c, ∑ x, (multiBlockWeight Nf M c x t : ℂ) *
-    ∑ j : Fin (M b t z), ∑ k : Fin (M c x t), P b c x ⟨z, ⟨t, j, k⟩⟩ ⟨z, ⟨t, j, k⟩⟩
-
-/-- Faithful global state `Φ(X) = (∑_w v_w^2)⁻¹ ∑_z v_z^2 τ_z(X)`. -/
-def multiBlockGlobalState (Nf : Fin r → Fin r → Fin r → ℕ) (X : MultiBlockExtAlg M) : ℂ :=
-  ((∑ w : Fin s, (multiBlockNimVec Nf M w) ^ 2 : ℝ) : ℂ)⁻¹ *
-    ∑ z : Fin s, ((multiBlockNimVec Nf M z) ^ 2 : ℂ) * multiBlockBlockTrace Nf z X
-
-/-- Two-leg faithful global state `Φ^{(2)}(P) = (∑_w v_w^2)⁻¹ ∑_z v_z^2 τ^{(2)}_z(P)`. -/
-def multiBlockPairGlobalState (Nf : Fin r → Fin r → Fin r → ℕ) (P : MultiBlockExtPairAlg M) : ℂ :=
-  ((∑ w : Fin s, (multiBlockNimVec Nf M w) ^ 2 : ℝ) : ℂ)⁻¹ *
-    ∑ z : Fin s, ((multiBlockNimVec Nf M z) ^ 2 : ℂ) * multiBlockPairBlockTrace Nf z P
 
 /-- **Multi-block Haar cointegral property:** `τ_t(1) = 1` at every block `t` and `L` admits an
 inverse `K` with `P_R(Δ^{ext}_{L,K}(X)) = multiBlockDiagScalar (fun z ↦ τ_z(X))` for all `X`. -/
@@ -227,49 +203,6 @@ theorem multiBlockBlockTrace_one {e : Fin r} {dual : Fin r → Fin r}
     multiBlockBlockTrace Nf (M := M) t 1 = 1 :=
   weightedBlockTrace_one (sum_multiBlockWeight_mul_eq_one hN hMe hInv t)
 
-theorem multiBlockBlockTrace_partialTraceRight (z : Fin s) (P : MultiBlockExtPairAlg M) :
-    multiBlockBlockTrace Nf z (multiBlockPartialTraceRight Nf P) =
-      multiBlockPairBlockTrace Nf z P :=
-  weightedBlockTrace_partialTraceRight (multiBlockWeight Nf M) z P
-
-theorem multiBlockGlobalState_partialTraceRight (P : MultiBlockExtPairAlg M) :
-    multiBlockGlobalState Nf (multiBlockPartialTraceRight Nf P) =
-      multiBlockPairGlobalState Nf P :=
-  weightedGlobalState_partialTraceRight (multiBlockWeight Nf M) (multiBlockNimVec Nf M) P
-
-/-- **Coproduct invariance of every block trace:** `τ^{(2)}_z(Δ^{ext}_{L,K}(X)) = τ_z(X)`. -/
-theorem multiBlockPairBlockTrace_coprod {e : Fin r} {dual : Fin r → Fin r}
-    (hN : IsFusionRing Nf e dual) (hMe : ∀ x y : Fin s, M e x y = if x = y then 1 else 0)
-    {L : MultiBlockLSymbols Nf M} {K : MultiBlockLSymbolInv Nf M}
-    (hKL : ∀ a b x y, K a b x y *ₘ L a b x y = 1) (z : Fin s) (X : MultiBlockExtAlg M) :
-    multiBlockPairBlockTrace Nf z (multiBlockExtCoprod L K X) = multiBlockBlockTrace Nf z X :=
-  weightedPairBlockTrace_coprod (multiBlockWeight_coprod_hyp hN hMe) hKL z X
-
-/-- Faithfulness of `multiBlockPairGlobalState Nf` on `MultiBlockExtPairAlg M`. -/
-theorem multiBlockPairGlobalState_faithful {e : Fin r} {dual : Fin r → Fin r}
-    (hN : IsFusionRing Nf e dual) (hMe : ∀ x y : Fin s, M e x y = if x = y then 1 else 0)
-    {P : MultiBlockExtPairAlg M}
-    (hzero : multiBlockPairGlobalState Nf (fun b c x ↦ (P b c x)ᴴ * P b c x) = 0) : P = 0 :=
-  weightedPairGlobalState_faithful (multiBlockNimVec_pos hN hMe) multiBlockWeight_nonneg
-    (fun c x t _ ↦ multiBlockWeight_pos hN hMe c x t) hzero
-
-theorem multiBlockTriplePartialTraceRight_coprodLeft (L : MultiBlockLSymbols Nf M)
-    (K : MultiBlockLSymbolInv Nf M) (P : MultiBlockExtPairAlg M) :
-    multiBlockTriplePartialTraceRight Nf (multiBlockExtCoprodLeft L K P) =
-      multiBlockExtCoprod L K (multiBlockPartialTraceRight Nf P) :=
-  weightedTriplePartialTraceRight_coprodLeft (multiBlockWeight Nf M) L K P
-
-theorem multiBlockPartialTraceRight_triplePartialTraceRight_coprodRight
-    {e : Fin r} {dual : Fin r → Fin r}
-    (hN : IsFusionRing Nf e dual) (hMe : ∀ x y : Fin s, M e x y = if x = y then 1 else 0)
-    {L : MultiBlockLSymbols Nf M} {K : MultiBlockLSymbolInv Nf M}
-    (hKL : ∀ a b x y, K a b x y *ₘ L a b x y = 1) (P : MultiBlockExtPairAlg M) :
-    multiBlockPartialTraceRight Nf
-        (multiBlockTriplePartialTraceRight Nf (multiBlockExtCoprodRight L K P)) =
-      multiBlockPartialTraceRight Nf P :=
-  weightedPartialTraceRight_triplePartialTraceRight_coprodRight
-    (multiBlockWeight_coprod_hyp hN hMe) hKL P
-
 /-- **6-step Kadison–Schwarz Haar cointegral for unitary multi-block `L`.** -/
 theorem hasMultiBlockHaarCointegral_of_isUnitary {e : Fin r} {dual : Fin r → Fin r}
     (hN : IsFusionRing Nf e dual) (hMe : ∀ x y : Fin s, M e x y = if x = y then 1 else 0)
@@ -306,14 +239,6 @@ theorem hasMultiBlockHaarCointegral_of_isUnitarizable {e : Fin r} {dual : Fin r 
     (multiBlockBlockTrace_one hN hMe (isInvertibleMultiBlockLSymbol_of_isUnitary hU₀))
     (multiBlockWeight_coprod_hyp hN hMe) (multiBlockNimVec_pos hN hMe) multiBlockWeight_nonneg
     (fun c x t _ ↦ multiBlockWeight_pos hN hMe c x t) hPent hUnit
-
-/-- **Relative closedness of `MultiBlockHaarCoupledPentagonLocus F`.** -/
-theorem closure_multiBlockHaarCoupledPentagonLocus_inter_coupledPentagon
-    (M : Fin r → Fin s → Fin s → ℕ) (F : FusionFSymbols Nf) :
-    closure (MultiBlockHaarCoupledPentagonLocus (M := M) F) ∩
-        MultiBlockCoupledPentagonLocus (M := M) F ⊆
-      MultiBlockHaarCoupledPentagonLocus (M := M) F :=
-  closure_weightedHaarCoupledPentagonLocus_inter_coupledPentagon M (multiBlockWeight Nf M) F
 
 /-- **Automatic coboundary-rescaled unitary gauge upgrade:** whenever two unitary multi-block
 `L`-symbols `L₀, L₁` satisfy `L₁ = regaugeMultiBlockLSymbols G L₀` and

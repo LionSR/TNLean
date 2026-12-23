@@ -28,34 +28,21 @@ single-block action multiplicities `m a : ℕ`:
    parent path of `arbitraryPhysicalMixedCanonicalParentPath` (for arbitrary `Nf` and arbitrary `m`
    under union adjoint closure) to a `FusionPointwiseNormalMPSGroundPath` of bond bound
    `D₀ + D₁`.
-3. **Unified pointwise exact-MPS phase equivalence:** `IsSameFusionMPOPointwiseExactMPSPhase`
-   defines phase equivalence between two general fusion-symmetric endpoints via common ambient
-   fusing MPOs, single-block `MultiBlockFusionEndpointEmbedding`s, and a
-   `FusionPointwiseNormalMPSGroundPath` between the
+3. **Fixed-`F` pointwise exact-MPS phase equivalence:**
+   `IsSameFusionMPOPointwiseExactMPSPhaseWithF` relates two fusion-symmetric endpoints through a
+   common ambient fusing MPO family satisfying the `F`-move, single-block
+   `MultiBlockFusionEndpointEmbedding`s, and a `FusionPointwiseNormalMPSGroundPath` between the
    embedded canonical two-site parents.
-   - **Unconditional necessity:** `IsSameFusionMPOPointwiseExactMPSPhase.actionMultiplicity_eq`
-     proves automatic equality of action multiplicities `m₀ = m₁`, and
-     `IsSameFusionMPOPointwiseExactMPSPhase.exists_continuous_orbit_path` produces a continuous path
-     in the quotient orbit space `SingleBlockLSymbolOrbit Nf m` connecting the endpoint gauge
-     classes.
-   - **Local-rigidity necessity:**
-     `FusionPointwiseNormalMPSGroundPath.actionLMatrixGaugeEquiv_embedded_endpoints_of_locallyRigid`
-     upgrades embedded varying-bond paths in any `LocallyRigidSingleBlockLSymbols` set to exact
-     `ActionLMatrixGaugeEquiv`.
-   - **Sufficiency:** `isSameFusionMPOPointwiseExactMPSPhase_of_union_adjoint` (arbitrary `Nf`,
-     arbitrary `m`, equal raw `actionLMatrix` + union adjoint closure) and
-     `isSameFusionMPOPointwiseExactMPSPhase_of_scalarGram` (arbitrary `Nf`, multiplicity one,
-     scalar physical Gram, periodic-adjoint normal MPOs, `ActionLMatrixGaugeEquiv`) construct
-     `IsSameFusionMPOPointwiseExactMPSPhase`.
+   `isSameFusionMPOPointwiseExactMPSPhaseWithF_of_scalarGram` constructs it from
+   `ActionLMatrixGaugeEquiv` for multiplicity one. The converse, for every fusion ring, is
+   `IsSameFusionMPOPointwiseExactMPSPhaseWithF.actionLMatrixGaugeEquiv_of_isFusionRing` in
+   `FusionHopfCointegral`.
 
-**Scope restriction (interior exact MPS ground lines, local Ocneanu rigidity, and scalar physical
-Gram):** Necessity assumes pointwise bounded-bond normal MPS ground lines with exact single-block
-action decompositions along `[0, 1]`; exact endpoint `ActionLMatrixGaugeEquiv` additionally assumes
-local orbit openness (`LocallyRigidSingleBlockLSymbols`). Sufficiency without an explicit union
-adjoint-closure hypothesis assumes multiplicity one, scalar physical Gram, and periodic-adjoint
-normal endpoint MPOs with injective polar compressions. General fusion-category Ocneanu rigidity,
-non-scalar physical Gram, and beyond-MPS gapped paths remain open; see
-`docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`.
+**Scope restriction (interior exact MPS ground lines and scalar physical Gram):** The phase
+relation asks for pointwise bounded-bond normal MPS ground lines with exact single-block action
+decompositions along `[0, 1]`. Sufficiency assumes multiplicity one, scalar physical Gram, and
+periodic-adjoint normal endpoint MPOs. Non-scalar physical Gram and beyond-MPS gapped paths remain
+open; see `docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`.
 
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §5 (`defphase`, lines 1240–1331,
 1551–1692); Schuch–Pérez-García–Cirac, `arXiv:1010.3732`, §II.F.2.
@@ -292,18 +279,19 @@ def arbitraryPhysicalMixedCanonicalParentPath_toFusionPointwise
                 (T₀ a) (T₁ a) (V₀ a) (V₁ a) (W₀ a) (W₁ a) (h₀ a) (h₁ a) t⟩
     · rw [heq]; exact hAttach true ht
 
-/-! ### Unified general fusion pointwise exact-MPS phase equivalence, necessity, and sufficiency -/
+/-! ### Fixed-`F` pointwise exact-MPS phase equivalence and sufficiency -/
 
-/-- **Pointwise exact-MPS phase equivalence for general fusion-category MPO symmetries:**
-`(A₀, O₀, WF₀)` and `(A₁, O₁, WF₁)` lie in the same pointwise exact-MPS phase when there exist
-a common physical space `d`, positive bond dimensions `χ : Fin r → ℕ`, a common fusing MPO
-family `(O, VF, WF)`, isometric single-block `MultiBlockFusionEndpointEmbedding`s realizing both
-endpoints, a continuous
-uniformly gapped `O`-symmetric nearest-neighbour interaction path `P` between the embedded
-canonical two-site parents, and a `FusionPointwiseNormalMPSGroundPath P`.
+/-- **Pointwise exact-MPS phase equivalence for general fusion-category MPO symmetries with fixed
+`F`-symbols:** `(A₀, O₀, WF₀)` and `(A₁, O₁, WF₁)` lie in the same phase when there exist a common
+physical space `d`, positive bond dimensions `χ : Fin r → ℕ`, a common fusing MPO family
+`(O, VF, WF)` whose synthesis maps satisfy the `F`-move for `F`, isometric single-block
+`MultiBlockFusionEndpointEmbedding`s realizing both endpoints, a continuous uniformly gapped
+`O`-symmetric nearest-neighbour interaction path `P` between the embedded canonical two-site
+parents, and a `FusionPointwiseNormalMPSGroundPath P`.
 Source: GLM23, `arXiv:2203.12563v3`, §5 (`defphase`, lines 1240–1331); SPC11, §II.F.2. -/
-def IsSameFusionMPOPointwiseExactMPSPhase {r d₀ d₁ D₀ D₁ : ℕ}
+def IsSameFusionMPOPointwiseExactMPSPhaseWithF {r d₀ d₁ D₀ D₁ : ℕ}
     {χ₀ χ₁ : Fin r → ℕ} {Nf : Fin r → Fin r → Fin r → ℕ}
+    (F : FusionFSymbols Nf)
     (A₀ : MPSTensor d₀ D₀) (A₁ : MPSTensor d₁ D₁)
     (O₀ : ∀ a : Fin r, MPOTensor d₀ (χ₀ a))
     (O₁ : ∀ a : Fin r, MPOTensor d₁ (χ₁ a))
@@ -316,6 +304,7 @@ def IsSameFusionMPOPointwiseExactMPSPhase {r d₀ d₁ D₀ D₁ : ℕ}
     (∀ a b, IsBiorthogonalDecomposition (mulTensor (O a) (O b))
       (fun q : (c : Fin r) × Fin (Nf a b c) ↦ O q.1)
       (fun q ↦ VF a b q.1 q.2) (fun q ↦ WF a b q.1 q.2)) ∧
+    SatisfiesFusionSynthesisFMove WF F ∧
     ∃ (E₀ : Matrix (Fin d) (Fin d₀) ℂ) (E₁ : Matrix (Fin d) (Fin d₁) ℂ),
       Nonempty (MultiBlockFusionEndpointEmbedding (fun _ : Fin 1 ↦ A₀) O₀ WF₀ O WF E₀) ∧
       Nonempty (MultiBlockFusionEndpointEmbedding (fun _ : Fin 1 ↦ A₁) O₁ WF₁ O WF E₁) ∧
@@ -323,28 +312,6 @@ def IsSameFusionMPOPointwiseExactMPSPhase {r d₀ d₁ D₀ D₁ : ℕ}
           (LinearMap.toMatrix' (parentInteraction (rotatePhysical E₀ A₀) 2))
           (LinearMap.toMatrix' (parentInteraction (rotatePhysical E₁ A₁) 2)),
         Nonempty (FusionPointwiseNormalMPSGroundPath P)
-
-/-- A `FusionPointwiseNormalMPSGroundPath` on a common physical space between the canonical
-two-site parents of `A₀` and `A₁` directly witnesses `IsSameFusionMPOPointwiseExactMPSPhase`. -/
-theorem IsSameFusionMPOPointwiseExactMPSPhase.of_commonSpace
-    {r d D₀ D₁ : ℕ} {χ : Fin r → ℕ} (hχ : ∀ a, 0 < χ a)
-    {Nf : Fin r → Fin r → Fin r → ℕ} {O : ∀ a : Fin r, MPOTensor d (χ a)}
-    (VF : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ c)) (Fin (χ a * χ b)) ℂ)
-    (WF : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ a * χ b)) (Fin (χ c)) ℂ)
-    (hF : ∀ a b, IsBiorthogonalDecomposition (mulTensor (O a) (O b))
-      (fun q : (c : Fin r) × Fin (Nf a b c) ↦ O q.1)
-      (fun q ↦ VF a b q.1 q.2) (fun q ↦ WF a b q.1 q.2))
-    {A₀ : MPSTensor d D₀} {A₁ : MPSTensor d D₁}
-    (P : MPOSymmetricGappedPath O
-      (LinearMap.toMatrix' (parentInteraction A₀ 2))
-      (LinearMap.toMatrix' (parentInteraction A₁ 2)))
-    (Q : FusionPointwiseNormalMPSGroundPath P) :
-    IsSameFusionMPOPointwiseExactMPSPhase A₀ A₁ O O WF WF := by
-  refine ⟨d, χ, hχ, O, VF, WF, hF, 1, 1,
-    ⟨MultiBlockFusionEndpointEmbedding.refl (fun _ : Fin 1 ↦ A₀) O WF⟩,
-    ⟨MultiBlockFusionEndpointEmbedding.refl (fun _ : Fin 1 ↦ A₁) O WF⟩, ?_⟩
-  rw [rotatePhysical_one, rotatePhysical_one]
-  exact ⟨P, ⟨Q⟩⟩
 
 /-- For any one-site injective tensor `B`, the canonical two-site parent interaction has unique
 periodic ground line spanned by `mpv B` for all `N ≥ 2`.
@@ -361,210 +328,40 @@ theorem isUniqueGroundLine_parent_of_isInjective {d D : ℕ} [NeZero D]
       obtain ⟨σ, hσ⟩ := exists_mpv_ne_zero_of_isInjective hB (by omega : 0 < N)
       exact hσ (congrFun (congrArg WithLp.ofLp hz) σ))
 
-section FusionEndpointNecessity
-
-variable {r d₀ d₁ D₀ D₁ : ℕ} [NeZero D₀] [NeZero D₁] {χ₀ χ₁ : Fin r → ℕ}
-  {Nf : Fin r → Fin r → Fin r → ℕ} {A₀ : MPSTensor d₀ D₀} {A₁ : MPSTensor d₁ D₁}
-  {O₀ : ∀ a : Fin r, MPOTensor d₀ (χ₀ a)} {O₁ : ∀ a : Fin r, MPOTensor d₁ (χ₁ a)}
-  {WF₀ : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ₀ a * χ₀ b)) (Fin (χ₀ c)) ℂ}
-  {WF₁ : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ₁ a * χ₁ b)) (Fin (χ₁ c)) ℂ}
-
-/-- **Unconditional multiplicity invariance for `IsSameFusionMPOPointwiseExactMPSPhase`:**
-any two one-site injective endpoints in the same general fusion-category pointwise exact-MPS phase
-have equal single-block action multiplicities `m₀ = m₁`.
-Source: GLM23, `arXiv:2203.12563v3`, §5 (`defphase`). -/
-theorem IsSameFusionMPOPointwiseExactMPSPhase.actionMultiplicity_eq {m₀ m₁ : Fin r → ℕ}
-    {VA₀ : ∀ a, Fin (m₀ a) → Matrix (Fin D₀) (Fin (χ₀ a * D₀)) ℂ}
-    {WA₀ : ∀ a, Fin (m₀ a) → Matrix (Fin (χ₀ a * D₀)) (Fin D₀) ℂ}
-    {VA₁ : ∀ a, Fin (m₁ a) → Matrix (Fin D₁) (Fin (χ₁ a * D₁)) ℂ}
-    {WA₁ : ∀ a, Fin (m₁ a) → Matrix (Fin (χ₁ a * D₁)) (Fin D₁) ℂ}
-    (hInj₀ : Kraus.IsInjective A₀) (hInj₁ : Kraus.IsInjective A₁)
-    (hAct₀ : ∀ a,
-      IsBiorthogonalDecomposition (actTensor (O₀ a) A₀) (fun _ : Fin (m₀ a) ↦ A₀)
-        (VA₀ a) (WA₀ a))
-    (hAct₁ : ∀ a,
-      IsBiorthogonalDecomposition (actTensor (O₁ a) A₁) (fun _ : Fin (m₁ a) ↦ A₁)
-        (VA₁ a) (WA₁ a))
-    (hPhase : IsSameFusionMPOPointwiseExactMPSPhase A₀ A₁ O₀ O₁ WF₀ WF₁) :
-    m₀ = m₁ := by
-  rcases hPhase with ⟨d, χ, -, O, -, WF, -, E₀, E₁, ⟨emb₀⟩, ⟨emb₁⟩, P, ⟨Q⟩⟩
-  have hInj₀' := isInjective_kraus_isometry A₀ E₀ emb₀.isometry hInj₀
-  have hInj₁' := isInjective_kraus_isometry A₁ E₁ emb₁.isometry hInj₁
-  obtain ⟨VA₀', WA₀', hAct₀', -⟩ := emb₀.exists_exact_singleBlock_action_lMatrix_eq hAct₀
-  obtain ⟨VA₁', WA₁', hAct₁', -⟩ := emb₁.exists_exact_singleBlock_action_lMatrix_eq hAct₁
-  have hEnd₁' : IsUniqueGroundLine (P.interaction (1 : unitInterval))
-      (rotatePhysical E₁ A₁) := by
-    change IsUniqueGroundLine (P.interaction 1) (rotatePhysical E₁ A₁)
-    rw [P.interaction_one]; exact isUniqueGroundLine_parent_of_isInjective hInj₁'
-  exact (Q.actionMultiplicity_eq_of_zero
-    (isUniqueGroundLine_parent_of_isInjective hInj₀') hAct₀' 1 hEnd₁' hAct₁').symm
-
-/-- **Unconditional orbit-space path continuity for `IsSameFusionMPOPointwiseExactMPSPhase`:**
-any two one-site injective endpoints in the same general fusion-category pointwise exact-MPS phase
-admit a continuous path in the quotient orbit space `SingleBlockLSymbolOrbit Nf m` connecting their
-endpoint single-block action `L`-symbol gauge classes.
-Source: GLM23, `arXiv:2203.12563v3`, §5; SPC11, §II.F.2. -/
-theorem IsSameFusionMPOPointwiseExactMPSPhase.exists_continuous_orbit_path {m : Fin r → ℕ}
-    {VA₀ : ∀ a, Fin (m a) → Matrix (Fin D₀) (Fin (χ₀ a * D₀)) ℂ}
-    {WA₀ : ∀ a, Fin (m a) → Matrix (Fin (χ₀ a * D₀)) (Fin D₀) ℂ}
-    {VA₁ : ∀ a, Fin (m a) → Matrix (Fin D₁) (Fin (χ₁ a * D₁)) ℂ}
-    {WA₁ : ∀ a, Fin (m a) → Matrix (Fin (χ₁ a * D₁)) (Fin D₁) ℂ}
-    (hInj₀ : Kraus.IsInjective A₀) (hInj₁ : Kraus.IsInjective A₁)
-    (hAct₀ : ∀ a,
-      IsBiorthogonalDecomposition (actTensor (O₀ a) A₀) (fun _ : Fin (m a) ↦ A₀)
-        (VA₀ a) (WA₀ a))
-    (hAct₁ : ∀ a,
-      IsBiorthogonalDecomposition (actTensor (O₁ a) A₁) (fun _ : Fin (m a) ↦ A₁)
-        (VA₁ a) (WA₁ a))
-    (hPhase : IsSameFusionMPOPointwiseExactMPSPhase A₀ A₁ O₀ O₁ WF₀ WF₁) :
-    ∃ Lpath : unitInterval → SingleBlockLSymbols Nf m,
-      Lpath 0 = singleBlockActionLMatrix WF₀ VA₀ WA₀ ∧
-      Lpath 1 = singleBlockActionLMatrix WF₁ VA₁ WA₁ ∧
-      Continuous (fun t ↦ Quotient.mk (SingleBlockLSymbolGaugeEquiv.setoid Nf m) (Lpath t)) := by
-  rcases hPhase with
-    ⟨d, χ, hχ, O, VF, WF, hF, E₀, E₁, ⟨emb₀⟩, ⟨emb₁⟩, P, ⟨Q⟩⟩
-  have hInj₀' := isInjective_kraus_isometry A₀ E₀ emb₀.isometry hInj₀
-  have hInj₁' := isInjective_kraus_isometry A₁ E₁ emb₁.isometry hInj₁
-  obtain ⟨VA₀', WA₀', hAct₀', hL₀'⟩ := emb₀.exists_exact_singleBlock_action_lMatrix_eq hAct₀
-  obtain ⟨VA₁', WA₁', hAct₁', hL₁'⟩ := emb₁.exists_exact_singleBlock_action_lMatrix_eq hAct₁
-  obtain ⟨Lpath, h0, h1, -, hCont⟩ := Q.exists_continuous_orbit_path hχ VF WF hF
-    hInj₀'.isNormal hInj₁'.isNormal (isUniqueGroundLine_parent_of_isInjective hInj₀')
-    (isUniqueGroundLine_parent_of_isInjective hInj₁') hAct₀' hAct₁'
-  exact ⟨Lpath, h0.trans hL₀', h1.trans hL₁', hCont⟩
-
-end FusionEndpointNecessity
-
-namespace FusionPointwiseNormalMPSGroundPath
-
-/-- **Embedded varying-bond local-rigidity invariance:** given two single-block
-`MultiBlockFusionEndpointEmbedding`s into a common ambient `(O, VF, WF)` carrying a
-`FusionPointwiseNormalMPSGroundPath` between the embedded ground lines, if a
-`LocallyRigidSingleBlockLSymbols` set `S` contains `RealizedSingleBlockLSymbols O WF m`, then the
-original endpoint `actionLMatrix`s satisfy `MPOTensor.ActionLMatrixGaugeEquiv`.
-Source: GLM23, `arXiv:2203.12563v3`, §5 (line 1551); SPC11, §II.F.2. -/
-theorem actionLMatrixGaugeEquiv_embedded_endpoints_of_locallyRigid
-    {r d₀ d₁ D₀ D₁ d : ℕ} [NeZero D₀] [NeZero D₁] {χ₀ χ₁ χ : Fin r → ℕ}
-    (hχ : ∀ a, 0 < χ a) {Nf : Fin r → Fin r → Fin r → ℕ} {m : Fin r → ℕ}
-    {A₀ : MPSTensor d₀ D₀} {A₁ : MPSTensor d₁ D₁}
-    {O₀ : ∀ a : Fin r, MPOTensor d₀ (χ₀ a)}
-    {O₁ : ∀ a : Fin r, MPOTensor d₁ (χ₁ a)}
-    {WF₀ : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ₀ a * χ₀ b)) (Fin (χ₀ c)) ℂ}
-    {WF₁ : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ₁ a * χ₁ b)) (Fin (χ₁ c)) ℂ}
-    {O : ∀ a : Fin r, MPOTensor d (χ a)}
-    (VF : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ c)) (Fin (χ a * χ b)) ℂ)
-    (WF : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ a * χ b)) (Fin (χ c)) ℂ)
-    (hF : ∀ a b, IsBiorthogonalDecomposition (mulTensor (O a) (O b))
-      (fun q : (c : Fin r) × Fin (Nf a b c) ↦ O q.1)
-      (fun q ↦ VF a b q.1 q.2) (fun q ↦ WF a b q.1 q.2))
-    {E₀ : Matrix (Fin d) (Fin d₀) ℂ} {E₁ : Matrix (Fin d) (Fin d₁) ℂ}
-    (emb₀ : MultiBlockFusionEndpointEmbedding (fun _ : Fin 1 ↦ A₀) O₀ WF₀ O WF E₀)
-    (emb₁ : MultiBlockFusionEndpointEmbedding (fun _ : Fin 1 ↦ A₁) O₁ WF₁ O WF E₁)
-    {h₀ h₁ : MPOTensor.ChainOperator d 2} {P : MPOSymmetricGappedPath O h₀ h₁}
-    (Q : FusionPointwiseNormalMPSGroundPath P)
-    (hA₀ : Kraus.IsNormal A₀) (hA₁ : Kraus.IsNormal A₁)
-    (hEnd₀ : IsUniqueGroundLine h₀ (rotatePhysical E₀ A₀))
-    (hEnd₁ : IsUniqueGroundLine h₁ (rotatePhysical E₁ A₁))
-    {VA₀ : ∀ a, Fin (m a) → Matrix (Fin D₀) (Fin (χ₀ a * D₀)) ℂ}
-    {WA₀ : ∀ a, Fin (m a) → Matrix (Fin (χ₀ a * D₀)) (Fin D₀) ℂ}
-    {VA₁ : ∀ a, Fin (m a) → Matrix (Fin D₁) (Fin (χ₁ a * D₁)) ℂ}
-    {WA₁ : ∀ a, Fin (m a) → Matrix (Fin (χ₁ a * D₁)) (Fin D₁) ℂ}
-    (hAct₀ : ∀ a,
-      IsBiorthogonalDecomposition (actTensor (O₀ a) A₀) (fun _ : Fin (m a) ↦ A₀)
-        (VA₀ a) (WA₀ a))
-    (hAct₁ : ∀ a,
-      IsBiorthogonalDecomposition (actTensor (O₁ a) A₁) (fun _ : Fin (m a) ↦ A₁)
-        (VA₁ a) (WA₁ a))
-    {S : Set (SingleBlockLSymbols Nf m)} (hSub : RealizedSingleBlockLSymbols O WF m ⊆ S)
-    (hRigid : LocallyRigidSingleBlockLSymbols S) :
-    ActionLMatrixGaugeEquiv (D₀ := fun _ : Fin 1 ↦ D₀) (D₁ := fun _ : Fin 1 ↦ D₁)
-      (M := fun a _ _ ↦ m a) WF₀ (fun a _ _ ↦ VA₀ a) (fun a _ _ ↦ WA₀ a)
-      WF₁ (fun a _ _ ↦ VA₁ a) (fun a _ _ ↦ WA₁ a) := by
-  obtain ⟨VA₀', WA₀', hAct₀', hL₀'⟩ := emb₀.exists_exact_singleBlock_action_lMatrix_eq hAct₀
-  obtain ⟨VA₁', WA₁', hAct₁', hL₁'⟩ := emb₁.exists_exact_singleBlock_action_lMatrix_eq hAct₁
-  have hGauge := Q.singleBlockLSymbolGaugeEquiv_endpoints_of_locallyRigid hχ VF WF hF
-    (isNormal_rotatePhysical_isometry emb₀.isometry hA₀)
-    (isNormal_rotatePhysical_isometry emb₁.isometry hA₁)
-    hEnd₀ hEnd₁ hAct₀' hAct₁' hSub hRigid
-  rw [hL₀', hL₁'] at hGauge
-  exact (singleBlockLSymbolGaugeEquiv_iff_actionLMatrixGaugeEquiv
-    WF₀ VA₀ WA₀ WF₁ VA₁ WA₁).mp hGauge
-
-end FusionPointwiseNormalMPSGroundPath
-
-section FusionSufficiency
-
-variable {r d₀ d₁ D₀ D₁ : ℕ} [NeZero D₀] [NeZero D₁] {χ₀ χ₁ : Fin r → ℕ}
-  {Nf : Fin r → Fin r → Fin r → ℕ} {m : Fin r → ℕ}
-  (A₀ : MPSTensor d₀ D₀) (A₁ : MPSTensor d₁ D₁)
-  (O₀ : ∀ a : Fin r, MPOTensor d₀ (χ₀ a))
-  (O₁ : ∀ a : Fin r, MPOTensor d₁ (χ₁ a))
-  (VF₀ : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ₀ c)) (Fin (χ₀ a * χ₀ b)) ℂ)
-  (WF₀ : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ₀ a * χ₀ b)) (Fin (χ₀ c)) ℂ)
-  (VA₀ : ∀ a, Fin (m a) → Matrix (Fin D₀) (Fin (χ₀ a * D₀)) ℂ)
-  (WA₀ : ∀ a, Fin (m a) → Matrix (Fin (χ₀ a * D₀)) (Fin D₀) ℂ)
-  (VF₁ : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ₁ c)) (Fin (χ₁ a * χ₁ b)) ℂ)
-  (WF₁ : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ₁ a * χ₁ b)) (Fin (χ₁ c)) ℂ)
-  (VA₁ : ∀ a, Fin (m a) → Matrix (Fin D₁) (Fin (χ₁ a * D₁)) ℂ)
-  (WA₁ : ∀ a, Fin (m a) → Matrix (Fin (χ₁ a * D₁)) (Fin D₁) ℂ)
-  (hInj₀ : Kraus.IsInjective A₀) (hInj₁ : Kraus.IsInjective A₁)
-  (hF₀ : ∀ a b, IsBiorthogonalDecomposition (mulTensor (O₀ a) (O₀ b))
-    (fun q : (c : Fin r) × Fin (Nf a b c) ↦ O₀ q.1)
-    (fun q ↦ VF₀ a b q.1 q.2) (fun q ↦ WF₀ a b q.1 q.2))
-  (hA₀ : ∀ a,
-    IsBiorthogonalDecomposition (actTensor (O₀ a) A₀) (fun _ : Fin (m a) ↦ A₀)
-      (VA₀ a) (WA₀ a))
-  (hF₁ : ∀ a b, IsBiorthogonalDecomposition (mulTensor (O₁ a) (O₁ b))
-    (fun q : (c : Fin r) × Fin (Nf a b c) ↦ O₁ q.1)
-    (fun q ↦ VF₁ a b q.1 q.2) (fun q ↦ WF₁ a b q.1 q.2))
-  (hA₁ : ∀ a,
-    IsBiorthogonalDecomposition (actTensor (O₁ a) A₁) (fun _ : Fin (m a) ↦ A₁)
-      (VA₁ a) (WA₁ a))
-
-include VF₀ VF₁ hInj₀ hInj₁ hF₀ hA₀ hF₁ hA₁
-
-/-- **General fusion-category sufficiency under union adjoint closure:** for arbitrary fusion
-multiplicities `Nf` and arbitrary action multiplicities `m`, two one-site injective endpoints with
-equal raw `actionLMatrix` and union-adjoint-closed two-site boundary ranges of the common MPO
-family satisfy `IsSameFusionMPOPointwiseExactMPSPhase`.
-Source: GLM23, `arXiv:2203.12563v3`, §5 (`defphase`, lines 1240–1331 and 1582–1692). -/
-theorem isSameFusionMPOPointwiseExactMPSPhase_of_union_adjoint
-    (hχ : ∀ a, 0 < χ₀ a + χ₁ a)
-    (hL : ∀ a b,
-      actionLMatrix (D := fun _ : Fin 1 ↦ D₀) (M := fun c _ _ ↦ m c) WF₀
-          (fun c _ _ ↦ VA₀ c) (fun c _ _ ↦ WA₀ c) a b 0 0 =
-        actionLMatrix (D := fun _ : Fin 1 ↦ D₁) (M := fun c _ _ ↦ m c) WF₁
-          (fun c _ _ ↦ VA₁ c) (fun c _ _ ↦ WA₁ c) a b 0 0)
-    (hstar : ∀ a (X : Matrix (Fin (χ₀ a + χ₁ a)) (Fin (χ₀ a + χ₁ a)) ℂ),
-      ∃ b, ∃ Y : Matrix (Fin (χ₀ b + χ₁ b)) (Fin (χ₀ b + χ₁ b)) ℂ,
-        (mpoWithBoundary (arbitraryPhysicalMixedMPO A₀ A₁ (O₀ a) (O₁ a) (VA₀ a) (VA₁ a)
-            (WA₀ a) (WA₁ a)) X 2)ᴴ =
-          mpoWithBoundary (arbitraryPhysicalMixedMPO A₀ A₁ (O₀ b) (O₁ b)
-            (VA₀ b) (VA₁ b) (WA₀ b) (WA₁ b)) Y 2) :
-    IsSameFusionMPOPointwiseExactMPSPhase A₀ A₁ O₀ O₁ WF₀ WF₁ :=
-  ⟨(((D₀ + D₁) * (D₀ + D₁)) + d₀) + d₁, fun a ↦ χ₀ a + χ₁ a, hχ,
-    fun a ↦ arbitraryPhysicalMixedMPO A₀ A₁ (O₀ a) (O₁ a)
-      (VA₀ a) (VA₁ a) (WA₀ a) (WA₁ a),
-    fun a b c μ ↦ mixedEndpointMPOFusionAnalysis (VF₀ a b c μ) (VF₁ a b c μ),
-    fun a b c μ ↦ mixedEndpointMPOFusionSynthesis (WF₀ a b c μ) (WF₁ a b c μ),
-    fun a b ↦ isBiorthogonalDecomposition_arbitraryPhysicalMixedMPO O₀ O₁ A₀ A₁
-      VF₀ WF₀ VA₀ WA₀ VF₁ WF₁ VA₁ WA₁ hF₀ hA₀ hF₁ hA₁ hInj₀ hInj₁
-      (NeZero.pos D₀) (NeZero.pos D₁) a b (hL a b),
-    commonPhysicalEmbeddingLeft d₁ D₁ A₀, commonPhysicalEmbeddingRight d₀ D₀ A₁,
-    ⟨fusionEndpointEmbedding_arbitraryPhysicalMixedMPO_left A₀ A₁ O₀ O₁
-      WF₀ WF₁ VA₀ VA₁ WA₀ WA₁ hInj₀ hA₀⟩,
-    ⟨fusionEndpointEmbedding_arbitraryPhysicalMixedMPO_right A₀ A₁ O₀ O₁
-      WF₀ WF₁ VA₀ VA₁ WA₀ WA₁ hInj₁ hA₁⟩,
-    (arbitraryPhysicalMixedCanonicalParentPath A₀ A₁ O₀ O₁ VA₀ VA₁ WA₀ WA₁
-      hInj₀ hInj₁ hA₀ hA₁ hstar).toMPOSymmetricGappedPath,
-    ⟨arbitraryPhysicalMixedCanonicalParentPath_toFusionPointwise A₀ A₁ O₀ O₁
-      VA₀ VA₁ WA₀ WA₁ hInj₀ hInj₁ hA₀ hA₁ hstar⟩⟩
-
-/-- **General fusion-category sufficiency from `ActionLMatrixGaugeEquiv` (multiplicity one, scalar
-physical Gram):** for any finite fusion category `Nf`, two one-site injective scalar-Gram endpoints
-with multiplicity-one periodic-adjoint normal MPOs satisfying `ActionLMatrixGaugeEquiv` lie in the
-same `IsSameFusionMPOPointwiseExactMPSPhase`.
+/-- **Sufficiency from `ActionLMatrixGaugeEquiv` (multiplicity one, scalar physical Gram):** two
+one-site injective scalar-Gram endpoints with multiplicity-one periodic-adjoint normal MPOs and
+gauge-equivalent action `L`-matrices lie in the same phase for `F` whenever both endpoint fusion
+synthesis families satisfy `SatisfiesFusionSynthesisFMove _ F`.
 Source: GLM23, `arXiv:2203.12563v3`, §5 (`defphase`, lines 593–605 and 1582–1692). -/
-theorem isSameFusionMPOPointwiseExactMPSPhase_of_scalarGram
+theorem isSameFusionMPOPointwiseExactMPSPhaseWithF_of_scalarGram
+    {r d₀ d₁ D₀ D₁ : ℕ} [NeZero D₀] [NeZero D₁] {χ₀ χ₁ : Fin r → ℕ}
+    {Nf : Fin r → Fin r → Fin r → ℕ} {F : FusionFSymbols Nf} {m : Fin r → ℕ}
+    (A₀ : MPSTensor d₀ D₀) (A₁ : MPSTensor d₁ D₁)
+    (O₀ : ∀ a : Fin r, MPOTensor d₀ (χ₀ a))
+    (O₁ : ∀ a : Fin r, MPOTensor d₁ (χ₁ a))
+    (VF₀ : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ₀ c)) (Fin (χ₀ a * χ₀ b)) ℂ)
+    (WF₀ : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ₀ a * χ₀ b)) (Fin (χ₀ c)) ℂ)
+    (VA₀ : ∀ a, Fin (m a) → Matrix (Fin D₀) (Fin (χ₀ a * D₀)) ℂ)
+    (WA₀ : ∀ a, Fin (m a) → Matrix (Fin (χ₀ a * D₀)) (Fin D₀) ℂ)
+    (VF₁ : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ₁ c)) (Fin (χ₁ a * χ₁ b)) ℂ)
+    (WF₁ : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ₁ a * χ₁ b)) (Fin (χ₁ c)) ℂ)
+    (VA₁ : ∀ a, Fin (m a) → Matrix (Fin D₁) (Fin (χ₁ a * D₁)) ℂ)
+    (WA₁ : ∀ a, Fin (m a) → Matrix (Fin (χ₁ a * D₁)) (Fin D₁) ℂ)
+    (hInj₀ : Kraus.IsInjective A₀) (hInj₁ : Kraus.IsInjective A₁)
+    (hF₀ : ∀ a b, IsBiorthogonalDecomposition (mulTensor (O₀ a) (O₀ b))
+      (fun q : (c : Fin r) × Fin (Nf a b c) ↦ O₀ q.1)
+      (fun q ↦ VF₀ a b q.1 q.2) (fun q ↦ WF₀ a b q.1 q.2))
+    (hA₀ : ∀ a,
+      IsBiorthogonalDecomposition (actTensor (O₀ a) A₀) (fun _ : Fin (m a) ↦ A₀)
+        (VA₀ a) (WA₀ a))
+    (hF₁ : ∀ a b, IsBiorthogonalDecomposition (mulTensor (O₁ a) (O₁ b))
+      (fun q : (c : Fin r) × Fin (Nf a b c) ↦ O₁ q.1)
+      (fun q ↦ VF₁ a b q.1 q.2) (fun q ↦ WF₁ a b q.1 q.2))
+    (hA₁ : ∀ a,
+      IsBiorthogonalDecomposition (actTensor (O₁ a) A₁) (fun _ : Fin (m a) ↦ A₁)
+        (VA₁ a) (WA₁ a))
+    (hFmove₀ : SatisfiesFusionSynthesisFMove WF₀ F)
+    (hFmove₁ : SatisfiesFusionSynthesisFMove WF₁ F)
     {lam₀ lam₁ : ℂ} (hlam₀ : lam₀ ≠ 0) (hlam₁ : lam₁ ≠ 0)
     (hGram₀ : (physicalMatrix A₀)ᴴ * physicalMatrix A₀ = lam₀ • 1)
     (hGram₁ : (physicalMatrix A₁)ᴴ * physicalMatrix A₁ = lam₁ • 1)
@@ -576,15 +373,29 @@ theorem isSameFusionMPOPointwiseExactMPSPhase_of_scalarGram
     (hL : ActionLMatrixGaugeEquiv (D₀ := fun _ : Fin 1 ↦ D₀) (D₁ := fun _ : Fin 1 ↦ D₁)
       (M := fun a _ _ ↦ m a) WF₀ (fun a _ _ ↦ VA₀ a) (fun a _ _ ↦ WA₀ a)
       WF₁ (fun a _ _ ↦ VA₁ a) (fun a _ _ ↦ WA₁ a)) :
-    IsSameFusionMPOPointwiseExactMPSPhase A₀ A₁ O₀ O₁ WF₀ WF₁ := by
+    IsSameFusionMPOPointwiseExactMPSPhaseWithF F A₀ A₁ O₀ O₁ WF₀ WF₁ := by
   obtain ⟨VA₁', WA₁', hA₁', hL'⟩ := exists_regauged_singleBlock_actionLMatrix_eq hA₁ hL
-  exact isSameFusionMPOPointwiseExactMPSPhase_of_union_adjoint A₀ A₁ O₀ O₁
-    VF₀ WF₀ VA₀ WA₀ VF₁ WF₁ VA₁' WA₁' hInj₀ hInj₁ hF₀ hA₀ hF₁ hA₁'
-    (fun a ↦ Nat.add_pos_left (hDim₀ a) (χ₁ a)) hL'
-    (union_adjoint_arbitraryPhysicalMixedMPO_of_scalarGram A₀ A₁ O₀ O₁
-      VA₀ VA₁' WA₀ WA₁' hlam₀ hlam₁ hGram₀ hGram₁ hm hA₀ hA₁' hdual
-      hAdj₀ hAdj₁ hNorm₀ hNorm₁ hDim₀ hDim₁)
-
-end FusionSufficiency
+  have hstar := union_adjoint_arbitraryPhysicalMixedMPO_of_scalarGram A₀ A₁ O₀ O₁
+    VA₀ VA₁' WA₀ WA₁' hlam₀ hlam₁ hGram₀ hGram₁ hm hA₀ hA₁' hdual
+    hAdj₀ hAdj₁ hNorm₀ hNorm₁ hDim₀ hDim₁
+  exact ⟨(((D₀ + D₁) * (D₀ + D₁)) + d₀) + d₁, fun a ↦ χ₀ a + χ₁ a,
+    fun a ↦ Nat.add_pos_left (hDim₀ a) (χ₁ a),
+    fun a ↦ arbitraryPhysicalMixedMPO A₀ A₁ (O₀ a) (O₁ a)
+      (VA₀ a) (VA₁' a) (WA₀ a) (WA₁' a),
+    fun a b c μ ↦ mixedEndpointMPOFusionAnalysis (VF₀ a b c μ) (VF₁ a b c μ),
+    fun a b c μ ↦ mixedEndpointMPOFusionSynthesis (WF₀ a b c μ) (WF₁ a b c μ),
+    fun a b ↦ isBiorthogonalDecomposition_arbitraryPhysicalMixedMPO O₀ O₁ A₀ A₁
+      VF₀ WF₀ VA₀ WA₀ VF₁ WF₁ VA₁' WA₁' hF₀ hA₀ hF₁ hA₁' hInj₀ hInj₁
+      (NeZero.pos D₀) (NeZero.pos D₁) a b (hL' a b),
+    satisfiesFusionSynthesisFMove_mixedEndpointMPOFusionSynthesis hFmove₀ hFmove₁,
+    commonPhysicalEmbeddingLeft d₁ D₁ A₀, commonPhysicalEmbeddingRight d₀ D₀ A₁,
+    ⟨fusionEndpointEmbedding_arbitraryPhysicalMixedMPO_left A₀ A₁ O₀ O₁
+      WF₀ WF₁ VA₀ VA₁' WA₀ WA₁' hInj₀ hA₀⟩,
+    ⟨fusionEndpointEmbedding_arbitraryPhysicalMixedMPO_right A₀ A₁ O₀ O₁
+      WF₀ WF₁ VA₀ VA₁' WA₀ WA₁' hInj₁ hA₁'⟩,
+    (arbitraryPhysicalMixedCanonicalParentPath A₀ A₁ O₀ O₁ VA₀ VA₁' WA₀ WA₁'
+      hInj₀ hInj₁ hA₀ hA₁' hstar).toMPOSymmetricGappedPath,
+    ⟨arbitraryPhysicalMixedCanonicalParentPath_toFusionPointwise A₀ A₁ O₀ O₁
+      VA₀ VA₁' WA₀ WA₁' hInj₀ hInj₁ hA₀ hA₁' hstar⟩⟩
 
 end MPSTensor.MPOSymmetry

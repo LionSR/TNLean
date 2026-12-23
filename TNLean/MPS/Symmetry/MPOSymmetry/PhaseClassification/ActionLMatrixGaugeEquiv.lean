@@ -29,9 +29,6 @@ Main results:
   any gauge-equivalent pair can be aligned to literal L-matrix equality by regauging the second
   endpoint's action maps while preserving `IsBiorthogonalDecomposition` (and preserving isometric
   action intertwiners `VA = ρ • WAᴴ` when the gauge is unitary).
-* `jointPolar_mixedPath_of_actionLMatrixGaugeEquiv`: upgrades the multi-block arbitrary-alphabet
-  mixed-path theorem (`jointPolar_mixedPath_action_fusion_groundSpace_and_uniform_gap`) from literal
-  L-matrix equality to `ActionLMatrixGaugeEquiv`.
 * `MPOTensor.exists_actionLMatrixGaugeEquiv_of_hasDerivAt`: multi-block fixed-bond differentiable
   necessity yielding `ActionLMatrixGaugeEquiv` along an open preconnected differentiable path.
 
@@ -609,115 +606,6 @@ theorem exists_regauged_actionLMatrix_eq_of_gaugeEquiv
   ext ⟨z, i, j⟩ ⟨c, k, μ⟩
   exact (hG a b c x y z i j k μ).trans
     (MPOTensor.actionLMatrix_actionRegauge WF₁ VA₁ WA₁ G a b c x y z i j k μ).symm
-
-/-- **Unitary gauge-class alignment:** unitary action-multiplicity regauging aligns the action
-L-matrices literally while preserving both `IsBiorthogonalDecomposition` and isometric action
-intertwiners `VA = ρ • WAᴴ`. -/
-theorem exists_unitary_regauged_actionLMatrix_eq_of_unitaryGaugeEquiv
-    {d₁ : ℕ} {χ₀ χ₁ : Fin r → ℕ} {D₀ D₁ : Fin s → ℕ}
-    {O₁ : ∀ a, MPOTensor d₁ (χ₁ a)} {A₁ : ∀ x, MPSTensor d₁ (D₁ x)}
-    {WF₀ : ∀ a b c, Fin (N a b c) → Matrix (Fin (χ₀ a * χ₀ b)) (Fin (χ₀ c)) ℂ}
-    {VA₀ : ∀ a x y, Fin (M a x y) → Matrix (Fin (D₀ y)) (Fin (χ₀ a * D₀ x)) ℂ}
-    {WA₀ : ∀ a x y, Fin (M a x y) → Matrix (Fin (χ₀ a * D₀ x)) (Fin (D₀ y)) ℂ}
-    {WF₁ : ∀ a b c, Fin (N a b c) → Matrix (Fin (χ₁ a * χ₁ b)) (Fin (χ₁ c)) ℂ}
-    {VA₁ : ∀ a x y, Fin (M a x y) → Matrix (Fin (D₁ y)) (Fin (χ₁ a * D₁ x)) ℂ}
-    {WA₁ : ∀ a x y, Fin (M a x y) → Matrix (Fin (χ₁ a * D₁ x)) (Fin (D₁ y)) ℂ}
-    (hA₁ : ∀ a x, IsBiorthogonalDecomposition (MPOTensor.actTensor (O₁ a) (A₁ x))
-      (fun q : (y : Fin s) × Fin (M a x y) ↦ A₁ q.1)
-      (fun q ↦ VA₁ a x q.1 q.2) (fun q ↦ WA₁ a x q.1 q.2))
-    {ρ₁ : Fin r → ℂ}
-    (hIso₁ : ∀ a x y μ r' β l,
-      VA₁ a x y μ r' (finProdFinEquiv (β, l)) =
-        ρ₁ a * star (WA₁ a x y μ (finProdFinEquiv (β, l)) r'))
-    (hEq : MPOTensor.UnitaryActionLMatrixGaugeEquiv WF₀ VA₀ WA₀ WF₁ VA₁ WA₁) :
-    ∃ (VA₁' : ∀ a x y, Fin (M a x y) → Matrix (Fin (D₁ y)) (Fin (χ₁ a * D₁ x)) ℂ)
-      (WA₁' : ∀ a x y, Fin (M a x y) → Matrix (Fin (χ₁ a * D₁ x)) (Fin (D₁ y)) ℂ),
-      (∀ a x, IsBiorthogonalDecomposition (MPOTensor.actTensor (O₁ a) (A₁ x))
-        (fun q : (y : Fin s) × Fin (M a x y) ↦ A₁ q.1)
-        (fun q ↦ VA₁' a x q.1 q.2) (fun q ↦ WA₁' a x q.1 q.2)) ∧
-      (∀ a x y μ r' β l,
-        VA₁' a x y μ r' (finProdFinEquiv (β, l)) =
-          ρ₁ a * star (WA₁' a x y μ (finProdFinEquiv (β, l)) r')) ∧
-      (∀ a b x y, MPOTensor.actionLMatrix WF₀ VA₀ WA₀ a b x y =
-        MPOTensor.actionLMatrix WF₁ VA₁' WA₁' a b x y) := by
-  obtain ⟨U, hU⟩ := hEq
-  let G : ∀ a x y, GL (Fin (M a x y)) ℂ := fun a x y ↦ MPOTensor.unitaryToGL (U a x y)
-  refine ⟨blockMultGaugeAnalysis G VA₁, blockMultGaugeSynthesis G WA₁,
-    fun a x ↦ IsBiorthogonalDecomposition.blockMultGauge hA₁ G a x, ?_, fun a b x y ↦ ?_⟩
-  · intro a x y μ r' β l
-    simp only [blockMultGaugeAnalysis, blockMultGaugeSynthesis, Matrix.sum_apply,
-      Matrix.smul_apply, smul_eq_mul, star_sum, star_mul', Finset.mul_sum]
-    refine Finset.sum_congr rfl fun ν _ ↦ ?_
-    rw [hIso₁ a x y ν r' β l, MPOTensor.unitaryToGL_val, MPOTensor.unitaryToGL_inv_val,
-      Matrix.conjTranspose_apply, star_star]
-    ring
-  · ext ⟨z, i, j⟩ ⟨c, k, μ⟩
-    refine (hU a b c x y z i j k μ).trans ?_
-    refine Eq.trans ?_
-      (MPOTensor.actionLMatrix_actionRegauge WF₁ VA₁ WA₁ G a b c x y z i j k μ).symm
-    refine Finset.sum_congr rfl fun i' _ ↦ Finset.sum_congr rfl fun j' _ ↦
-      Finset.sum_congr rfl fun k' _ ↦ ?_
-    rw [MPOTensor.unitaryToGL_val, MPOTensor.unitaryToGL_val, MPOTensor.unitaryToGL_inv_val,
-      Matrix.conjTranspose_apply]
-
-/-- **Multi-block arbitrary-alphabet mixed path from gauge-equivalent action L-matrices:**
-upgrades `jointPolar_mixedPath_action_fusion_groundSpace_and_uniform_gap` from literal L-matrix
-equality to `ActionLMatrixGaugeEquiv`.
-Source: Garre-Rubio--Lootens--Molnár, arXiv:2203.12563v3, Section 5, lines 1584--1777. -/
-theorem jointPolar_mixedPath_of_actionLMatrixGaugeEquiv
-    {d₀ d₁ : ℕ} {χ₀ χ₁ : Fin r → ℕ} {D₀ D₁ : Fin s → ℕ}
-    (O₀ : ∀ a : Fin r, MPOTensor d₀ (χ₀ a)) (O₁ : ∀ a : Fin r, MPOTensor d₁ (χ₁ a))
-    (A₀ : ∀ x : Fin s, MPSTensor d₀ (D₀ x)) (A₁ : ∀ x : Fin s, MPSTensor d₁ (D₁ x))
-    (VF₀ : ∀ a b c, Fin (N a b c) → Matrix (Fin (χ₀ c)) (Fin (χ₀ a * χ₀ b)) ℂ)
-    (WF₀ : ∀ a b c, Fin (N a b c) → Matrix (Fin (χ₀ a * χ₀ b)) (Fin (χ₀ c)) ℂ)
-    (VA₀ : ∀ a x y, Fin (M a x y) → Matrix (Fin (D₀ y)) (Fin (χ₀ a * D₀ x)) ℂ)
-    (WA₀ : ∀ a x y, Fin (M a x y) → Matrix (Fin (χ₀ a * D₀ x)) (Fin (D₀ y)) ℂ)
-    (VF₁ : ∀ a b c, Fin (N a b c) → Matrix (Fin (χ₁ c)) (Fin (χ₁ a * χ₁ b)) ℂ)
-    (WF₁ : ∀ a b c, Fin (N a b c) → Matrix (Fin (χ₁ a * χ₁ b)) (Fin (χ₁ c)) ℂ)
-    (VA₁ : ∀ a x y, Fin (M a x y) → Matrix (Fin (D₁ y)) (Fin (χ₁ a * D₁ x)) ℂ)
-    (WA₁ : ∀ a x y, Fin (M a x y) → Matrix (Fin (χ₁ a * D₁ x)) (Fin (D₁ y)) ℂ)
-    (hF₀ : ∀ a b, IsBiorthogonalDecomposition (MPOTensor.mulTensor (O₀ a) (O₀ b))
-      (fun q : (c : Fin r) × Fin (N a b c) ↦ O₀ q.1)
-      (fun q ↦ VF₀ a b q.1 q.2) (fun q ↦ WF₀ a b q.1 q.2))
-    (hA₀ : ∀ a x, IsBiorthogonalDecomposition (MPOTensor.actTensor (O₀ a) (A₀ x))
-      (fun q : (y : Fin s) × Fin (M a x y) ↦ A₀ q.1)
-      (fun q ↦ VA₀ a x q.1 q.2) (fun q ↦ WA₀ a x q.1 q.2))
-    (hF₁ : ∀ a b, IsBiorthogonalDecomposition (MPOTensor.mulTensor (O₁ a) (O₁ b))
-      (fun q : (c : Fin r) × Fin (N a b c) ↦ O₁ q.1)
-      (fun q ↦ VF₁ a b q.1 q.2) (fun q ↦ WF₁ a b q.1 q.2))
-    (hA₁ : ∀ a x, IsBiorthogonalDecomposition (MPOTensor.actTensor (O₁ a) (A₁ x))
-      (fun q : (y : Fin s) × Fin (M a x y) ↦ A₁ q.1)
-      (fun q ↦ VA₁ a x q.1 q.2) (fun q ↦ WA₁ a x q.1 q.2))
-    (hSpan₀ : WordTupleSpanTop A₀ 1) (hSpan₁ : WordTupleSpanTop A₁ 1)
-    (hD₀ : ∀ x, 0 < D₀ x) (hD₁ : ∀ x, 0 < D₁ x)
-    (hEq : MPOTensor.ActionLMatrixGaugeEquiv WF₀ VA₀ WA₀ WF₁ VA₁ WA₁) :
-    ∃ (VA₁' : ∀ a x y, Fin (M a x y) → Matrix (Fin (D₁ y)) (Fin (χ₁ a * D₁ x)) ℂ)
-      (WA₁' : ∀ a x y, Fin (M a x y) → Matrix (Fin (χ₁ a * D₁ x)) (Fin (D₁ y)) ℂ),
-      let B₀ := jointPolarPosTensor A₀
-      let B₁ := jointPolarPosTensor A₁
-      let P₀ := fun a ↦ jointPolarSupportMPO A₀ (O₀ a)
-      let P₁ := fun a ↦ jointPolarSupportMPO A₁ (O₁ a)
-      let J := fun a ↦ jointMixedMPO (P₀ a) (P₁ a) (VA₀ a) (VA₁' a) (WA₀ a) (WA₁' a)
-      (∀ a x (γ : ℝ),
-        IsBiorthogonalDecomposition
-          (MPOTensor.actTensor (J a) (jointMixedEndpointInterpolation B₀ B₁ γ x))
-          (fun q : (y : Fin s) × Fin (M a x y) ↦ jointMixedEndpointInterpolation B₀ B₁ γ q.1)
-          (fun q ↦ blockMixedMPOAnalysis (VA₀ a x q.1 q.2) (VA₁' a x q.1 q.2))
-          (fun q ↦ blockMixedMPOSynthesis (WA₀ a x q.1 q.2) (WA₁' a x q.1 q.2))) ∧
-      MPOTensor.IsMPOFusionAlgebra J N ∧
-      (∃ δ : ℝ, 0 < δ ∧ ∀ (γ : unitInterval) (K : ℕ) (hK : 2 ≤ K), haveI : NeZero K := ⟨by omega⟩;
-        (∀ μ : ℂ, Module.End.HasEigenvalue (Matrix.toEuclideanLin
-            (translationInvariant K (jointMixedEndpointParentInteraction B₀ B₁ γ)).hamiltonian) μ →
-          μ = 0 ∨ (δ : ℂ) ≤ μ) ∧
-        (∀ μ : ℂ, Module.End.HasEigenvalue (Matrix.toEuclideanLin
-            (parentRingInteraction
-              (toTensorFromBlocks (μ := fun _ ↦ 1) (jointMixedEndpointInterpolation B₀ B₁ γ))
-              2 K).hamiltonian) μ →
-          μ = 0 ∨ (δ : ℂ) ≤ μ)) := by
-  obtain ⟨VA₁', WA₁', hA₁', hL⟩ := exists_regauged_actionLMatrix_eq_of_gaugeEquiv hA₁ hEq
-  have hMain := jointPolar_mixedPath_action_fusion_groundSpace_and_uniform_gap
-    O₀ O₁ A₀ A₁ VF₀ WF₀ VA₀ WA₀ VF₁ WF₁ VA₁' WA₁' hF₀ hA₀ hF₁ hA₁' hSpan₀ hSpan₁ hD₀ hD₁ hL
-  exact ⟨VA₁', WA₁', hMain.1, hMain.2.1, hMain.2.2.2.2⟩
 
 /-- Entries of a product with \(\iota^\dagger \otimes 1\) for a coordinate inclusion \(\iota\). -/
 lemma mul_kronId_coordIncl_adj {χ₀ χ D n : ℕ} (e : Fin χ₀ ↪ Fin χ)

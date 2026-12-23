@@ -3703,9 +3703,9 @@ involve no boundary.
   `TNLean.MPS.MPOExactGroundPathClass.MPOExactMPSGroundPath.toPointwise`,
   `TNLean.MPS.MPOExactGroundPathClass.MPOExactMPSGroundPath.relative_lSymbol_endpoints_H2π_eq_zero`,
   `TNLean.MPS.MPOPointwiseGroundPathClass.MPOPointwiseNormalMPSGroundPath.relative_lSymbol_endpoints_H2π_eq_zero`,
-  `MPSTensor.MPOSymmetry.jointPolar_mixedPath_of_actionLMatrixGaugeEquiv`,
   `MPOTensor.exists_actionLMatrixGaugeEquiv_of_hasDerivAt`,
-  `MPSTensor.MPOSymmetry.injective_mpo_phase_classification_of_gaugeEquiv`, and
+  `MPSTensor.MPOSymmetry.injective_mpo_phase_sufficiency_of_scalarGram`,
+  `MPSTensor.MPOSymmetry.injective_mpo_phase_sufficiency_of_fusion_lMatrix`, and
   `MPSTensor.MPOSymmetry.blockInjective_mpo_phase_classification_of_unitaryGaugeEquiv`.
 - **Caveat:** `MPOPointwiseNormalMPSGroundPath` still assumes pointwise bounded-bond
   normal MPS ground lines ($N \ge 2$) along the interior of the path; removing
@@ -3856,15 +3856,13 @@ involve no boundary.
   operators (such as `projectorMPO` and `nonunitaryZ2FamilyMPO`) are provably
   obstructed (`docs/paper-gaps/glm23_mixed_weak_hopf_realization.tex`).
 
-### `SingleBlockLSymbolGaugeEquiv`, `LocallyRigidSingleBlockLSymbols`, and `IsSameFusionMPOPointwiseExactMPSPhase`
+### `SingleBlockLSymbolGaugeEquiv` and `LocallyRigidSingleBlockLSymbols`
 
-- **Declarations:** `MPSTensor.MPOSymmetry.SingleBlockLSymbolGaugeEquiv`,
-  `MPSTensor.MPOSymmetry.LocallyRigidSingleBlockLSymbols`, and
-  `MPSTensor.MPOSymmetry.IsSameFusionMPOPointwiseExactMPSPhase`.
+- **Declarations:** `MPSTensor.MPOSymmetry.SingleBlockLSymbolGaugeEquiv` and
+  `MPSTensor.MPOSymmetry.LocallyRigidSingleBlockLSymbols`.
 - **Defined in:**
-  `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionPointwiseSpectralBasis.lean`,
-  `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionPointwisePhaseInvariance.lean`, and
-  `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionPointwisePhaseClassification.lean`.
+  `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionPointwiseSpectralBasis.lean` and
+  `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionPointwisePhaseInvariance.lean`.
 - **Meaning:**
   - `SingleBlockLSymbolGaugeEquiv L₀ L₁` asserts that two single-block action
     `L`-symbol tensors differ by a `∏ a, GL (Fin (m a)) ℂ` multiplicity gauge
@@ -3872,37 +3870,28 @@ involve no boundary.
     single-block data.
   - `LocallyRigidSingleBlockLSymbols S` asserts local orbit openness (local
     Ocneanu rigidity) of a `GL`-invariant subset `S ⊆ SingleBlockLSymbols Nf m`.
-  - `IsSameFusionMPOPointwiseExactMPSPhase` defines general fusion-category
-    pointwise exact-MPS phase equivalence via a common fusing operator family,
-    single-block fusion-compatible isometric `MultiBlockFusionEndpointEmbedding`s, and a
-    `FusionPointwiseNormalMPSGroundPath` between the embedded canonical two-site
-    parent Hamiltonians.
-- **Source:** GLM23, arXiv:2203.12563v3, Section 5 (`#8050`); blueprint
+- **Source:** GLM23, arXiv:2203.12563v3, Section 5; blueprint
   Section `sec:mpo_cap_fusion_pointwise_invariance`.
 - **Sanctioned bridges:**
   `MPSTensor.MPOSymmetry.singleBlockLSymbolGaugeEquiv_iff_actionLMatrixGaugeEquiv`,
   `MPSTensor.MPOSymmetry.FusionPointwiseNormalMPSGroundPath.actionMultiplicity_eq_of_zero`,
-  `MPSTensor.MPOSymmetry.FusionPointwiseNormalMPSGroundPath.exists_continuous_orbit_path`,
-  `MPSTensor.MPOSymmetry.FusionPointwiseNormalMPSGroundPath.actionLMatrixGaugeEquiv_endpoints_of_locallyRigid`,
-  `MPSTensor.MPOSymmetry.IsSameFusionMPOPointwiseExactMPSPhase.exists_continuous_orbit_path`,
-  `MPSTensor.MPOSymmetry.isSameFusionMPOPointwiseExactMPSPhase_of_union_adjoint`, and
-  `MPSTensor.MPOSymmetry.isSameFusionMPOPointwiseExactMPSPhase_of_scalarGram`.
-- **Caveat:** general fusion-category Ocneanu rigidity (showing `LocallyRigidSingleBlockLSymbols`
-  for every fusion category without finite-closed-orbit input), non-scalar physical
-  Gram matrices in the sufficiency theorem, and removing the interior exact-MPS
-  path hypothesis remain open (`docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`).
+  `MPSTensor.MPOSymmetry.FusionPointwiseNormalMPSGroundPath.exists_regauged_subsequence_path`,
+  `MPSTensor.MPOSymmetry.locallyRigidSingleBlockLSymbols_haarCoupledPentagonLocus`, and
+  `MPSTensor.MPOSymmetry.locallyRigidSingleBlockLSymbols_coupledPentagonLocus_of_isFusionRing`.
+- **Caveat:** local rigidity is proved for the coupled-pentagon locus of a
+  fusion ring and for the Haar coupled-pentagon locus of an arbitrary fusion
+  table, not for every `GL`-invariant subset.
 
-### `IsInvertibleSingleBlockLSymbol`, `SingleBlockCoupledPentagon`, `SatisfiesFusionSynthesisFMove`, `IsLeftCancellativeOnSupport`, and `IsSameFusionMPOPointwiseExactMPSPhaseWithF`
+### `IsInvertibleSingleBlockLSymbol`, `SingleBlockCoupledPentagon`, `SatisfiesFusionSynthesisFMove`, and `IsSameFusionMPOPointwiseExactMPSPhaseWithF`
 
 - **Declarations:** `MPSTensor.MPOSymmetry.IsInvertibleSingleBlockLSymbol`,
   `MPSTensor.MPOSymmetry.SingleBlockCoupledPentagon`,
-  `MPSTensor.MPOSymmetry.SatisfiesFusionSynthesisFMove`,
-  `MPSTensor.MPOSymmetry.IsLeftCancellativeOnSupport`, and
+  `MPSTensor.MPOSymmetry.SatisfiesFusionSynthesisFMove`, and
   `MPSTensor.MPOSymmetry.IsSameFusionMPOPointwiseExactMPSPhaseWithF`.
 - **Defined in:**
   `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionFSymbols.lean`,
   `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/SingleBlockCoupledPentagon.lean`,
-  and `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionLocalOcneanuRigidity.lean`.
+  and `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionPointwisePhaseClassification.lean`.
 - **Meaning:**
   - `IsInvertibleSingleBlockLSymbol L` asserts that every two-operator block
     `L a b` admits a two-sided matrix inverse between the sequential-action and
@@ -3913,27 +3902,26 @@ involve no boundary.
   - `SatisfiesFusionSynthesisFMove WF F` asserts that every right-associated
     triple fusion synthesis contraction expands in the left-associated triple
     fusion synthesis basis with coefficients `F`.
-  - `IsLeftCancellativeOnSupport Nf m` asserts left-cancellativity of positive
-    fusion multiplicities on the unit-multiplicity support `{a | m a = 1}`.
-  - `IsSameFusionMPOPointwiseExactMPSPhaseWithF` refines
-    `IsSameFusionMPOPointwiseExactMPSPhase` by requiring the common ambient
-    fusing operator family `(O, VF, WF)` along the varying-bond pointwise-normal
-    MPS ground path to satisfy `SatisfiesFusionSynthesisFMove WF F`.
-- **Source:** GLM23, arXiv:2203.12563v3, Section 5 (`#8050`); blueprint
+  - `IsSameFusionMPOPointwiseExactMPSPhaseWithF` is pointwise exact-MPS phase
+    equivalence of two single-block endpoints with prescribed `F`-symbols: a
+    common fusing operator family `(O, VF, WF)` with
+    `SatisfiesFusionSynthesisFMove WF F`, single-block fusion-compatible
+    isometric `MultiBlockFusionEndpointEmbedding`s, and a
+    `FusionPointwiseNormalMPSGroundPath` between the embedded canonical two-site
+    parent Hamiltonians.
+- **Source:** GLM23, arXiv:2203.12563v3, Section 5; blueprint
   Section `sec:mpo_cap_local_ocneanu_rigidity`.
 - **Sanctioned bridges:**
   `MPSTensor.MPOSymmetry.singleBlockCoupledPentagon_of_exact_action`,
-  `MPSTensor.MPOSymmetry.realizedSingleBlockLSymbols_subset_coupledPentagon_of_isNormal`,
-  `MPSTensor.MPOSymmetry.locallyRigidSingleBlockLSymbols_of_le_one`,
-  `MPSTensor.MPOSymmetry.actionLMatrixGaugeEquiv_endpoints_of_le_one_of_isNormal`,
-  `MPSTensor.MPOSymmetry.isSameFusionMPOPointwiseExactMPSPhaseWithF_iff_actionLMatrixGaugeEquiv_of_scalarGram`,
-  `MPSTensor.MPOSymmetry.locallyRigidSingleBlockLSymbols_repS3`, and
-  `MPSTensor.MPOSymmetry.IsSameFusionMPOPointwiseExactMPSPhaseWithF.actionLMatrixGaugeEquiv_repS3`.
-- **Caveat:** general arbitrary-multiplicity ($m_a \ge 2$) fusion-category local
-  Ocneanu rigidity is now established on the Haar-cointegral locus (covering all
-  unitarizable `L`-symbols, see the next entry); non-scalar endpoint physical
-  Gram matrices in the sufficiency theorem and removing the interior exact-MPS
-  ground-path hypothesis remain open (`docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`).
+  `MPSTensor.MPOSymmetry.realizedSingleBlockLSymbols_subset_coupledPentagon`,
+  `MPSTensor.MPOSymmetry.IsSameFusionMPOPointwiseExactMPSPhaseWithF.actionLMatrixGaugeEquiv_of_isFusionRing`,
+  `MPSTensor.MPOSymmetry.isSameFusionMPOPointwiseExactMPSPhaseWithF_of_scalarGram`,
+  `MPSTensor.MPOSymmetry.isSameFusionMPOPointwiseExactMPSPhaseWithF_of_fusion_lMatrix`, and
+  `MPSTensor.MPOSymmetry.exists_singleBlockLSymbolGaugeEquiv_repS3Canonical`.
+- **Caveat:** necessity holds on every fusion ring with arbitrary
+  multiplicities; non-scalar endpoint physical Gram matrices in the sufficiency
+  theorems and removing the interior exact-MPS ground-path hypothesis remain
+  open (`docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`).
 
 ### `IsUnitarySingleBlockLSymbol`, `IsUnitarizableSingleBlockLSymbol`, and `HasHaarCointegral`
 
@@ -4026,21 +4014,14 @@ involve no boundary.
   `MPSTensor.MPOSymmetry.hasMultiBlockHaarCointegral_of_isUnitarizable`,
   `MPSTensor.MPOSymmetry.unitaryMultiBlockLSymbolGaugeEquiv_iff_multiBlockLSymbolGaugeEquiv_of_isUnitary`,
   `MPSTensor.MPOSymmetry.unitaryActionLMatrixGaugeEquiv_iff_actionLMatrixGaugeEquiv_of_isUnitary`,
-  `MPSTensor.MPOSymmetry.locallyRigidMultiBlockLSymbols_haarCoupledPentagonLocus`,
-  `MPSTensor.MPOSymmetry.closure_orbit_inter_multiBlockCoupledPentagon_eq_of_mem_haar`,
-  `MPSTensor.MPOSymmetry.multiBlockLSymbolGaugeEquiv_endpoints_of_regauged_subsequence_path`,
-  `MPSTensor.MPOSymmetry.multiBlockLSymbolGaugeEquiv_endpoints_of_continuous_path`, and
-  `MPSTensor.MPOSymmetry.unitaryActionLMatrixGaugeEquiv_endpoints_of_continuous_path_of_isUnitary`.
-- **Caveat:** establishes multi-block local Ocneanu rigidity, relative orbit
-  clopenness inside the full coupled-pentagon locus, automatic unitary gauge
-  upgrade, and path gauge invariance on the multi-block Haar locus (covering all
-  unitary and unitarizable multi-block `L`-symbols on arbitrary fusion rings
-  without assuming indecomposability or transpose duality); off-Haar local
-  Ocneanu rigidity and orbit clopenness under `HasNonzeroMultiBlockGlobalDim`
-  are established in `FusionMultiBlockCanonicalRigidity.lean` (see below), and
-  varying-bond multi-block phase invariance is established in
-  `MultiBlockPointwisePhaseInvariance.lean` and
-  `FusionMultiBlockCanonicalRigidity.lean`
+  `MPSTensor.MPOSymmetry.exists_open_nhds_multiBlockGaugeEquiv_of_mem_haarCoupledPentagon`, and
+  `MPSTensor.MPOSymmetry.closure_orbit_inter_multiBlockCoupledPentagon_eq_of_mem_haar`.
+- **Caveat:** the multi-block Haar locus contains all unitary and unitarizable
+  multi-block `L`-symbols on arbitrary fusion rings, without indecomposability
+  or transpose duality, but is in general a proper subset of the
+  coupled-pentagon locus (`exists_not_hasMultiBlockHaarCointegral_of_isFusionRing`).
+  Rigidity on the whole coupled-pentagon locus of a fusion ring with identity
+  unit channels is the next entry
   (`docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`).
 
 ### `HasNonzeroMultiBlockGlobalDim` and `MultiBlockNonzeroDimCoupledPentagonLocus`
@@ -4074,21 +4055,12 @@ involve no boundary.
   `MPSTensor.MPOSymmetry.isTransposeDual_of_mem_multiBlockCoupledPentagonLocus`,
   `MPSTensor.MPOSymmetry.canonicalMultiBlockCointegralWeight_regauge`,
   `MPSTensor.MPOSymmetry.canonicalMultiBlockGlobalDim_regauge`,
-  `MPSTensor.MPOSymmetry.continuousOn_canonicalMultiBlockGlobalDim`,
   `MPSTensor.MPOSymmetry.multiBlockMatPartialTraceRight_coprod_canonical`,
   `MPSTensor.MPOSymmetry.ker_multiBlockCoupledPentagonDeriv_eq_range_orbitDeriv_of_nonzeroDim`,
   `MPSTensor.MPOSymmetry.exists_open_nhds_multiBlockGaugeEquiv_of_nonzeroDim`,
   `MPSTensor.MPOSymmetry.locallyRigidMultiBlockLSymbols_nonzeroDimCoupledPentagonLocus`,
   `MPSTensor.MPOSymmetry.closure_orbit_inter_multiBlockCoupledPentagon_eq_of_nonzeroDim`,
   `MPSTensor.MPOSymmetry.isClopen_multiBlockGaugeOrbit_of_nonzeroDim`,
-  `MPSTensor.MPOSymmetry.hasNonzeroMultiBlockGlobalDim_of_isUnitary`,
-  `MPSTensor.MPOSymmetry.hasNonzeroMultiBlockGlobalDim_of_isUnitarizable`,
-  `MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath.actionLMatrixPermGaugeEquiv_endpoints_of_nonzeroDim`,
-  `MPSTensor.MPOSymmetry.canonicalMultiBlockGlobalDim_yangLeeLSymbols`,
-  `MPSTensor.MPOSymmetry.hasNonzeroMultiBlockGlobalDim_yangLeeLSymbols`,
-  `MPSTensor.MPOSymmetry.isClopen_multiBlockGaugeOrbit_yangLeeLSymbols`,
-  `MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath.actionLMatrixPermGaugeEquiv_endpoints_yangLeeLSymbols`,
-  `MPSTensor.MPOSymmetry.exists_offHaar_rigid_multiBlockLSymbol_of_isFusionRing`,
   `MPSTensor.MPOSymmetry.canonicalMultiBlockGlobalDim_eq_of_isFusionRing`,
   `MPSTensor.MPOSymmetry.canonicalMultiBlockGlobalDim_real_ge_one`,
   `MPSTensor.MPOSymmetry.hasNonzeroMultiBlockGlobalDim_of_isFusionRing`,
@@ -4099,17 +4071,14 @@ involve no boundary.
   `MPSTensor.MPOSymmetry.closure_orbit_inter_multiBlockCoupledPentagon_eq_of_isFusionRing`,
   `MPSTensor.MPOSymmetry.isClopen_multiBlockGaugeOrbit_of_isFusionRing`,
   and `MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath.actionLMatrixPermGaugeEquiv_endpoints_of_isFusionRing`.
-- **Caveat:** strictly generalizes the multi-block Haar-cointegral and
-  unitarizable loci to non-unitary off-Haar fusion categories (witnessed by
-  `yangLeeLSymbols`, which has `λ_0 = λ_1 = (5 - √5)/2 ≠ 0` despite admitting
-  no Haar cointegral or unitarization). By
-  `canonicalMultiBlockGlobalDim_real_ge_one` and
-  `hasNonzeroMultiBlockGlobalDim_of_isFusionRing` (finite-dimensional ENO
+- **Caveat:** `HasNonzeroMultiBlockGlobalDim` is an intermediate notion. By
+  `canonicalMultiBlockGlobalDim_real_ge_one` (a finite-dimensional form of ENO
   Theorem 2.3), every `L ∈ MultiBlockCoupledPentagonLocus F` over a fusion ring
-  with `M e x y = δ_{x,y}` automatically satisfies `λ_t(L) = ∑_a d_a² ∈ ℝ_{≥ 1}`,
-  so `MultiBlockNonzeroDimCoupledPentagonLocus hN hMe F = MultiBlockCoupledPentagonLocus F`
-  unconditionally, eliminating `HasNonzeroMultiBlockGlobalDim` across the entire
-  coupled-pentagon locus (`docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`).
+  with `M e x y = δ_{x,y}` satisfies `λ_t(L) = ∑_a d_a² ∈ ℝ_{≥ 1}`, so
+  `MultiBlockNonzeroDimCoupledPentagonLocus hN hMe F = MultiBlockCoupledPentagonLocus F`.
+  Use the `_of_isFusionRing` theorems; they also cover solutions without a Haar
+  cointegral, such as `yangLeeLSymbols`
+  (`docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`).
 
 ### `IsMultiBlockGroundSpace`, `MultiBlockLSymbolPermGaugeEquiv`, `UnitaryMultiBlockLSymbolPermGaugeEquiv`, `ActionLMatrixPermGaugeEquiv`, and `UnitaryActionLMatrixPermGaugeEquiv`
 
@@ -4187,8 +4156,9 @@ involve no boundary.
   `sec:mpo_cap_unequal_bond_phase_classification`.
 - **Sanctioned bridges:**
   `MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath.actionLMatrixPermGaugeEquiv_endpoints_of_hasMultiBlockHaarCointegral`,
-  `MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath.actionLMatrixPermGaugeEquiv_endpoints_of_isFusionRing_unitarizable`,
+  `MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath.actionLMatrixPermGaugeEquiv_endpoints_of_isFusionRing`,
   `MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath.unitaryActionLMatrixPermGaugeEquiv_endpoints_of_isFusionRing_isUnitary`,
+  `MPSTensor.MPOSymmetry.IsSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF.actionLMatrixPermGaugeEquiv_of_isFusionRing`,
   `MPSTensor.MPOSymmetry.isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_iff_unitaryActionLMatrixPermGaugeEquiv`,
   `MPSTensor.MPOSymmetry.isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_iff_actionLMatrixPermGaugeEquiv`,
   `MPSTensor.MPOSymmetry.exists_multiBlockFusionMPOPointwiseExactMPSPhaseWithF_of_weightedJointMixedFusionData`,
@@ -4197,29 +4167,16 @@ involve no boundary.
   `MPSTensor.MPOSymmetry.isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_iff_permGauge_of_isometricFusion`,
   `MPSTensor.MPOSymmetry.repS3Regular_isSamePhase_iff_actionLMatrixPermGaugeEquiv`,
   and `MPSTensor.MPOSymmetry.exists_not_hasMultiBlockHaarCointegral_of_isFusionRing`.
-- **Caveat:** establishes unconditional varying-bond multi-block phase
-  invariance from a single Haar-cointegral endpoint (in particular, any
-  unitarizable or unitary fusion-ring endpoint with identity unit-channel
-  action `M₀ e x y = if x = y then 1 else 0`) and bidirectional fixed-`F`
-  phase classification across arbitrary fusion rings, arbitrary `s ≥ 1`, and
-  arbitrary unequal block bond dimensions `D₀, D₁ : Fin s → ℕ` under
-  block-scalar physical Gram matrices and virtual-bond-unitarizable normal
-  endpoint MPOs with identity unit channels and coboundary-proportional
-  gauge-transported fusion Gram matrices (automatic with no fusion-Gram
-  assumption when the gauge-transported fusion maps are isometric, including
-  the concrete unequal-bond `Rep(S₃)` regular-module corollary at
-  `D = (1, 2, 1)`), deriving the
-  multi-block Haar cointegral and weighted three-stage canonical parent path
-  without equal-bond, joint-scalar-Gram, raw-MPO-unitarity, isometric-action,
-  explicit dual-gauge, or periodic-adjoint assumptions; the Yang--Lee Fibonacci
-  witness `yangLeeLSymbols` shows that there exists an invertible
-  coupled-pentagon solution over a fusion ring carrying no multi-block Haar
-  cointegral (while `MultiBlockOffHaarYangLeeRigidity.lean` proves that
-  `yangLeeLSymbols` nonetheless satisfies `HasNonzeroMultiBlockGlobalDim` with
-  `λ_0 = λ_1 = (5 - √5)/2 ≠ 0` and therefore enjoys local Ocneanu rigidity,
-  full `GL`-orbit clopenness, and unconditional varying-bond phase invariance),
-  and beyond-MPS gapped Hamiltonian necessity without pointwise bounded-bond
-  exact-MPS ground lines remains open
+- **Caveat:** necessity holds over every fusion ring for endpoints with
+  identity unit channels (`M₀ e x y = if x = y then 1 else 0`), and over an
+  arbitrary fusion table from one endpoint with a Haar cointegral. Sufficiency
+  holds for arbitrary `s ≥ 1` and arbitrary unequal block bond dimensions
+  `D₀, D₁ : Fin s → ℕ` under block-scalar physical Gram matrices and
+  virtual-bond-unitarizable normal endpoint MPOs with identity unit channels and
+  coboundary-proportional gauge-transported fusion Gram matrices (automatic when
+  the gauge-transported fusion maps are isometric, as for the unequal-bond
+  `Rep(S₃)` regular module at `D = (1, 2, 1)`). Necessity without pointwise
+  bounded-bond exact-MPS ground lines remains open
   (`docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`).
 
 ## Exact circuits with initialized auxiliaries

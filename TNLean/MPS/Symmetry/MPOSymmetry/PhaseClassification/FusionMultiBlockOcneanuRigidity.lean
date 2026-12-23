@@ -12,20 +12,17 @@ import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockPenta
 /-!
 # Multi-block fusion-category local Ocneanu rigidity on the Haar coupled-pentagon locus
 
-Proves infinitesimal and local Ocneanu rigidity, orbit clopenness, and path invariance for
-multi-block solutions of `MultiBlockCoupledPentagon F`: exponential gauge orbit, Fréchet
-derivatives, 4-line contracting homotopy (`ker dP = range dΦ`), local orbit openness via IFT,
-orbit clopenness in `MultiBlockCoupledPentagonLocus F`, regauged-subsequence / continuous-path
-invariance, and unitary endpoint gauge upgrade.
+Proves infinitesimal and local Ocneanu rigidity and orbit clopenness for multi-block solutions of
+`MultiBlockCoupledPentagon F`: exponential gauge orbit, Fréchet derivatives, 4-line contracting
+homotopy (`ker dP = range dΦ`), local orbit openness via the inverse function theorem, and orbit
+clopenness in `MultiBlockCoupledPentagonLocus F`.
 Source: GLM23, `arXiv:2203.12563v3`, §3 (lines 517–605) & §5; ENO05, Thm. 2.28.
 
-**Scope restriction (multi-block Haar-cointegral locus):** The local rigidity, orbit
-clopenness, and path-invariance theorems in this module require membership in
+**Scope restriction (multi-block Haar-cointegral locus):** The local rigidity and orbit
+clopenness theorems of this module that name the Haar locus require membership in
 `MultiBlockHaarCoupledPentagonLocus` (covering all unitary and unitarizable multi-block
-solutions); off-Haar solutions with nonvanishing canonical global dimension
-(`HasNonzeroMultiBlockGlobalDim`) are established in `FusionMultiBlockCanonicalRigidity.lean`,
-leaving only degenerate vanishing-dimension (`λ_t(L) = 0`) solutions open. Documented in
-`docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`.
+solutions); `FusionMultiBlockUnconditionalRigidity` removes this restriction for every fusion ring.
+Documented in `docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`.
 -/
 
 noncomputable section
@@ -499,13 +496,6 @@ theorem ker_multiBlockCoupledPentagonDeriv_eq_range_orbitDeriv_of_weightedHaar
       simp_rw [multiBlockMatPartialTraceRight_scalarBlockWeight,
         multiBlockMatBlockTrace_scalarBlockWeight]
       exact hHaar X)
-/-- **4-line multi-block contracting homotopy:** at `L ∈ MultiBlockHaarCoupledPentagonLocus F`,
-the coupled-pentagon tangent space `ker (dP_L)` equals `range (dΦ_L)`. -/
-theorem ker_multiBlockCoupledPentagonDeriv_eq_range_orbitDeriv {F : FusionFSymbols Nf}
-    {L : MultiBlockLSymbols Nf M} (hL : L ∈ MultiBlockHaarCoupledPentagonLocus F) :
-    LinearMap.ker (multiBlockCoupledPentagonDeriv F L).toLinearMap =
-      LinearMap.range (multiBlockOrbitDeriv L).toLinearMap :=
-  ker_multiBlockCoupledPentagonDeriv_eq_range_orbitDeriv_of_weightedHaar hL
 /-- **Abstract strict-IFT local orbit openness:** whenever `ker (dP_L) = range (dΦ_L)` at
 `L ∈ MultiBlockCoupledPentagonLocus F`, `L` admits an open neighbourhood whose coupled-pentagon
 solutions all lie in the `GL`-orbit of `L`. -/
@@ -566,14 +556,6 @@ theorem exists_open_nhds_multiBlockGaugeEquiv_of_mem_haarCoupledPentagon
     ∃ U : Set (MultiBlockLSymbols Nf M), IsOpen U ∧ L ∈ U ∧
       ∀ L' ∈ U, MultiBlockCoupledPentagon F L' → MultiBlockLSymbolGaugeEquiv L' L :=
   exists_open_nhds_multiBlockGaugeEquiv_of_mem_weightedHaarCoupledPentagon hL
-/-- Local Ocneanu rigidity on `MultiBlockHaarCoupledPentagonLocus F`. -/
-theorem locallyRigidMultiBlockLSymbols_haarCoupledPentagonLocus
-    (M : Fin r → Fin s → Fin s → ℕ) (F : FusionFSymbols Nf) :
-    LocallyRigidMultiBlockLSymbols (MultiBlockHaarCoupledPentagonLocus (M := M) F) :=
-  ⟨fun G _ hL ↦ multiBlockHaarCoupledPentagon_regauge_invariant F G hL, fun _ hL ↦
-    let ⟨U, hUopen, hLU, hUsub⟩ :=
-      exists_open_nhds_multiBlockGaugeEquiv_of_mem_haarCoupledPentagon hL
-    ⟨U, hUopen, hLU, fun L' ⟨hL'S, hL'U⟩ ↦ hUsub L' hL'U hL'S.1.2⟩⟩
 /-- Orbit clopenness in `MultiBlockCoupledPentagonLocus F` for Haar-cointegral solutions. -/
 theorem closure_orbit_inter_multiBlockCoupledPentagon_eq_of_mem_haar
     {F : FusionFSymbols Nf} {L₀ : MultiBlockLSymbols Nf M}
@@ -582,84 +564,5 @@ theorem closure_orbit_inter_multiBlockCoupledPentagon_eq_of_mem_haar
       MultiBlockCoupledPentagonLocus F =
       { L : MultiBlockLSymbols Nf M | MultiBlockLSymbolGaugeEquiv L L₀ } :=
   closure_orbit_inter_multiBlockCoupledPentagon_eq_of_mem_weightedHaar hL₀
-/-- Regauged-subsequence path gauge invariance in `MultiBlockCoupledPentagonLocus F`. -/
-theorem multiBlockLSymbolGaugeEquiv_endpoints_of_regauged_subsequence_path
-    {F : FusionFSymbols Nf} (γ : unitInterval → MultiBlockLSymbols Nf M)
-    (hMem : ∀ t : unitInterval, γ t ∈ MultiBlockCoupledPentagonLocus F)
-    (hHaar₀ : γ 0 ∈ MultiBlockHaarCoupledPentagonLocus F)
-    (hSeq : ∀ (t₀ : unitInterval) (x : ℕ → unitInterval), Tendsto x atTop (𝓝 t₀) →
-      ∃ (ρ : ℕ → ℕ) (G : ℕ → ∀ a u v, GL (Fin (M a u v)) ℂ), StrictMono ρ ∧
-        Tendsto (fun n ↦ regaugeMultiBlockLSymbols (G n) (γ (x (ρ n)))) atTop (𝓝 (γ t₀))) :
-    MultiBlockLSymbolGaugeEquiv (γ 1) (γ 0) := by
-  let C : Set unitInterval := { t | MultiBlockLSymbolGaugeEquiv (γ t) (γ 0) }
-  have hCopen : IsOpen C := isOpen_iff_mem_nhds.mpr fun t₀ ⟨G₀, hG₀⟩ ↦ by
-    obtain ⟨U, hUopen, hγU, hUsub⟩ :=
-      exists_open_nhds_multiBlockGaugeEquiv_of_mem_haarCoupledPentagon
-        (hG₀ ▸ multiBlockHaarCoupledPentagon_regauge_invariant F G₀ hHaar₀)
-    by_contra hNot
-    obtain ⟨x, hx, hBad⟩ := exists_seq_forall_of_frequently (not_eventually.mp hNot)
-    obtain ⟨ρ, G, _, hTend⟩ := hSeq t₀ x hx
-    obtain ⟨n, hn⟩ := (hTend.eventually (hUopen.mem_nhds hγU)).exists
-    have hEq := hUsub _ hn
-      (multiBlockCoupledPentagon_regauge_invariant F (G n) _ (hMem (x (ρ n)))).2
-    exact hBad (ρ n) ((MultiBlockLSymbolGaugeEquiv.symm ⟨G n, rfl⟩).trans (hEq.trans ⟨G₀, hG₀⟩))
-  have hCclosed : IsClosed C := isSeqClosed_iff_isClosed.mp fun x t₀ hxC hx ↦ by
-    obtain ⟨ρ, G, _, hTend⟩ := hSeq t₀ x hx
-    exact (closure_orbit_inter_multiBlockCoupledPentagon_eq_of_mem_haar hHaar₀).subset
-      ⟨mem_closure_of_tendsto hTend (Eventually.of_forall fun n ↦
-        MultiBlockLSymbolGaugeEquiv.trans ⟨G n, rfl⟩ (hxC (ρ n))), hMem t₀⟩
-  have hUniv := IsClopen.eq_univ ⟨hCclosed, hCopen⟩ ⟨0, MultiBlockLSymbolGaugeEquiv.refl _⟩
-  exact (show (1 : unitInterval) ∈ C from hUniv.symm ▸ trivial)
-/-- Continuous-path gauge invariance in `MultiBlockCoupledPentagonLocus F`. -/
-theorem multiBlockLSymbolGaugeEquiv_endpoints_of_continuous_path
-    {F : FusionFSymbols Nf} (γ : unitInterval → MultiBlockLSymbols Nf M)
-    (hCont : Continuous γ) (hMem : ∀ t : unitInterval, γ t ∈ MultiBlockCoupledPentagonLocus F)
-    (hHaar₀ : γ 0 ∈ MultiBlockHaarCoupledPentagonLocus F) :
-    MultiBlockLSymbolGaugeEquiv (γ 1) (γ 0) :=
-  multiBlockLSymbolGaugeEquiv_endpoints_of_regauged_subsequence_path γ hMem hHaar₀ fun _ _ hx ↦
-    ⟨id, fun _ _ _ _ ↦ 1, strictMono_id,
-      (hCont.continuousAt.tendsto.comp hx).congr fun _ ↦ (regaugeMultiBlockLSymbols_one _).symm⟩
-/-- Unitary endpoint gauge invariance along a regauged-subsequence path with unitary ends. -/
-theorem unitaryMultiBlockLSymbolGaugeEquiv_endpoints_of_regauged_subsequence_path_of_isUnitary
-    {F : FusionFSymbols Nf} (γ : unitInterval → MultiBlockLSymbols Nf M)
-    (hMem : ∀ t : unitInterval, γ t ∈ MultiBlockCoupledPentagonLocus F)
-    (hHaar₀ : HasMultiBlockHaarCointegral (γ 0))
-    (hU₀ : IsUnitaryMultiBlockLSymbol (γ 0)) (hU₁ : IsUnitaryMultiBlockLSymbol (γ 1))
-    (hSeq : ∀ (t₀ : unitInterval) (x : ℕ → unitInterval), Tendsto x atTop (𝓝 t₀) →
-      ∃ (ρ : ℕ → ℕ) (G : ℕ → ∀ a u v, GL (Fin (M a u v)) ℂ), StrictMono ρ ∧
-        Tendsto (fun n ↦ regaugeMultiBlockLSymbols (G n) (γ (x (ρ n)))) atTop (𝓝 (γ t₀))) :
-    UnitaryMultiBlockLSymbolGaugeEquiv (γ 1) (γ 0) :=
-  (unitaryMultiBlockLSymbolGaugeEquiv_iff_multiBlockLSymbolGaugeEquiv_of_isUnitary
-    hU₀ hU₁ hHaar₀).mpr (multiBlockLSymbolGaugeEquiv_endpoints_of_regauged_subsequence_path γ hMem
-      ⟨hMem 0, hHaar₀⟩ hSeq)
-/-- Unitary endpoint gauge invariance along a continuous path with unitary ends. -/
-theorem unitaryMultiBlockLSymbolGaugeEquiv_endpoints_of_continuous_path_of_isUnitary
-    {F : FusionFSymbols Nf} (γ : unitInterval → MultiBlockLSymbols Nf M)
-    (hCont : Continuous γ) (hMem : ∀ t : unitInterval, γ t ∈ MultiBlockCoupledPentagonLocus F)
-    (hHaar₀ : HasMultiBlockHaarCointegral (γ 0))
-    (hU₀ : IsUnitaryMultiBlockLSymbol (γ 0)) (hU₁ : IsUnitaryMultiBlockLSymbol (γ 1)) :
-    UnitaryMultiBlockLSymbolGaugeEquiv (γ 1) (γ 0) :=
-  (unitaryMultiBlockLSymbolGaugeEquiv_iff_multiBlockLSymbolGaugeEquiv_of_isUnitary
-    hU₀ hU₁ hHaar₀).mpr
-    (multiBlockLSymbolGaugeEquiv_endpoints_of_continuous_path γ hCont hMem ⟨hMem 0, hHaar₀⟩)
-/-- `MPOTensor.UnitaryActionLMatrixGaugeEquiv` endpoint invariance along a continuous path. -/
-theorem unitaryActionLMatrixGaugeEquiv_endpoints_of_continuous_path_of_isUnitary
-    {χ₀ χ₁ : Fin r → ℕ} {D₀ D₁ : Fin s → ℕ}
-    (WF₀ : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ₀ a * χ₀ b)) (Fin (χ₀ c)) ℂ)
-    (VA₀ : ∀ a x y, Fin (M a x y) → Matrix (Fin (D₀ y)) (Fin (χ₀ a * D₀ x)) ℂ)
-    (WA₀ : ∀ a x y, Fin (M a x y) → Matrix (Fin (χ₀ a * D₀ x)) (Fin (D₀ y)) ℂ)
-    (WF₁ : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ₁ a * χ₁ b)) (Fin (χ₁ c)) ℂ)
-    (VA₁ : ∀ a x y, Fin (M a x y) → Matrix (Fin (D₁ y)) (Fin (χ₁ a * D₁ x)) ℂ)
-    (WA₁ : ∀ a x y, Fin (M a x y) → Matrix (Fin (χ₁ a * D₁ x)) (Fin (D₁ y)) ℂ)
-    {F : FusionFSymbols Nf} (γ : unitInterval → MultiBlockLSymbols Nf M)
-    (hCont : Continuous γ) (hMem : ∀ t : unitInterval, γ t ∈ MultiBlockCoupledPentagonLocus F)
-    (hγ₀ : γ 0 = actionLMatrix WF₀ VA₀ WA₀) (hγ₁ : γ 1 = actionLMatrix WF₁ VA₁ WA₁)
-    (hHaar₀ : HasMultiBlockHaarCointegral (actionLMatrix WF₀ VA₀ WA₀))
-    (hU₀ : IsUnitaryMultiBlockLSymbol (actionLMatrix WF₀ VA₀ WA₀))
-    (hU₁ : IsUnitaryMultiBlockLSymbol (actionLMatrix WF₁ VA₁ WA₁)) :
-    UnitaryActionLMatrixGaugeEquiv WF₁ VA₁ WA₁ WF₀ VA₀ WA₀ :=
-  (unitaryMultiBlockLSymbolGaugeEquiv_iff_unitaryActionLMatrixGaugeEquiv ..).mp (hγ₀ ▸ hγ₁ ▸
-    unitaryMultiBlockLSymbolGaugeEquiv_endpoints_of_continuous_path_of_isUnitary
-      γ hCont hMem (hγ₀ ▸ hHaar₀) (hγ₀ ▸ hU₀) (hγ₁ ▸ hU₁))
 end LocalRigidityTheorems
 end MPSTensor.MPOSymmetry

@@ -324,17 +324,6 @@ theorem card_multiBlockFusionAction_eq_seq_of_isInvertible {L : MultiBlockLSymbo
   simpa only [FusionActionMultiplicity, SequentialActionMultiplicity, Fintype.card_sigma,
     Fintype.card_prod, Fintype.card_fin] using hcard
 
-theorem multiBlockExtEmbed_one : multiBlockExtEmbed (1 : MultiBlockBlockAlg M) = 1 :=
-  funext fun _ ↦ funext fun _ ↦ sigmaBlockDiag_one
-
-theorem multiBlockExtEmbed_mul (g₁ g₂ : MultiBlockBlockAlg M) :
-    multiBlockExtEmbed (g₁ * g₂) = multiBlockExtEmbed g₁ * multiBlockExtEmbed g₂ :=
-  funext fun f ↦ funext fun x ↦ (sigmaBlockDiag_mul (g₁ f x) (g₂ f x)).symm
-
-theorem multiBlockExtEmbed_conjTranspose (g : MultiBlockBlockAlg M) (f : Fin r) (x : Fin s) :
-    multiBlockExtEmbed (fun a u v ↦ (g a u v)ᴴ) f x = (multiBlockExtEmbed g f x)ᴴ :=
-  (sigmaBlockDiag_conjTranspose (g f x)).symm
-
 private theorem multiBlockFusDiag_eq_kron (Nf : Fin r → Fin r → Fin r → ℕ)
     (g : MultiBlockBlockAlg M) (a b : Fin r) (x y : Fin s) :
     multiBlockFusDiag Nf g a b x y = sigmaBlockDiag (fun c : Fin r ↦
@@ -394,18 +383,6 @@ theorem multiBlockSeqGauge_conjTranspose (X Y : MultiBlockBlockAlg M) (a b : Fin
   simp only [multiBlockSeqGauge_eq_kron, sigmaBlockDiag_conjTranspose]
   exact congrArg sigmaBlockDiag (funext fun _ ↦ Matrix.conjTranspose_kronecker _ _)
 
-theorem multiBlockExtSeqGauge_one (b c : Fin r) (x : Fin s) :
-    multiBlockExtSeqGauge (1 : MultiBlockBlockAlg M) (1 : MultiBlockBlockAlg M) b c x = 1 := by
-  change sigmaBlockDiag (fun z ↦ multiBlockSeqGauge (1 : MultiBlockBlockAlg M) 1 b c x z) = 1
-  simp only [multiBlockSeqGauge_one]; exact sigmaBlockDiag_one
-
-theorem multiBlockExtSeqGauge_mul (X₁ Y₁ X₂ Y₂ : MultiBlockBlockAlg M) (b c : Fin r) (x : Fin s) :
-    multiBlockExtSeqGauge X₁ Y₁ b c x * multiBlockExtSeqGauge X₂ Y₂ b c x =
-      multiBlockExtSeqGauge (X₁ * X₂) (Y₁ * Y₂) b c x := by
-  change sigmaBlockDiag (fun z ↦ multiBlockSeqGauge X₁ Y₁ b c x z) *ₘ
-      sigmaBlockDiag (fun z ↦ multiBlockSeqGauge X₂ Y₂ b c x z) = _
-  rw [sigmaBlockDiag_mul]; simp only [multiBlockSeqGauge_mul]; rfl
-
 theorem multiBlockExtL_mul_extK {L : MultiBlockLSymbols Nf M} {K : MultiBlockLSymbolInv Nf M}
     (hLK : ∀ a b x y, L a b x y *ₘ K a b x y = 1) (b c : Fin r) (x : Fin s) :
     multiBlockExtL L b c x *ₘ multiBlockExtK K b c x = 1 :=
@@ -436,10 +413,6 @@ theorem multiBlockExtFusDiag_conjTranspose (Nf : Fin r → Fin r → Fin r → �
     multiBlockExtFusDiag Nf (fun f u ↦ (X f u)ᴴ) b c x = (multiBlockExtFusDiag Nf X b c x)ᴴ :=
   fiberDiagMat_conjTranspose (α := fun z f ↦ Fin (M f x z))
     (β := fun f ↦ Fin (Nf b c f)) (fun f ↦ X f x)
-
-theorem multiBlockExtLeftEmbed_one (b c : Fin r) (x : Fin s) :
-    multiBlockExtLeftEmbed (1 : MultiBlockExtAlg M) b c x = 1 :=
-  fiberDiagMat_one (α := fun z t ↦ Fin (M b t z)) (β := fun t ↦ Fin (M c x t))
 
 theorem multiBlockExtLeftEmbed_mul (X Y : MultiBlockExtAlg M) (b c : Fin r) (x : Fin s) :
     multiBlockExtLeftEmbed (X * Y) b c x =

@@ -6,7 +6,7 @@ Authors: TNLean contributors
 import TNLean.MPS.Examples.Fibonacci.FibonacciFSymbol
 import TNLean.MPS.Examples.Fibonacci.FibonacciNIMRepDecomposition
 import TNLean.MPS.Examples.Fibonacci.MultiplicityFreeCoupledPentagon
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockOffHaarYangLeeRigidity
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockNonHaarYangLeeCounterexample
 
 /-!
 # Coupled-pentagon `L`-symbol classification for Fibonacci and Yang–Lee

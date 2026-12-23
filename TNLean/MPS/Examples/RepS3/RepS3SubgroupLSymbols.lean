@@ -6,7 +6,7 @@ Authors: TNLean contributors
 import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.FusionRing
 import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.RepS3SU24NIMRep
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockCoupledPentagon
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.RepS3LocalOcneanuRigidity
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.RepS3SingleBlockUniqueness
 
 /-!
 # Canonical coupled-pentagon `L`-symbols for all four `Rep(S₃)` subgroup phases

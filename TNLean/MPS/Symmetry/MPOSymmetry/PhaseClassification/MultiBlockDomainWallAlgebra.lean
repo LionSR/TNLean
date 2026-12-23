@@ -108,17 +108,6 @@ def bondTransfer {d k₁ k₂ : ℕ} (A : MPSTensor d k₁) (B : MPSTensor d k�
   ∑ σ : Fin 2 → Fin d, ∑ τ : Fin 2 → Fin d,
     h σ τ • conjLM (A (τ 0) * M * B (τ 1)) (A (σ 0) * M * B (σ 1))
 
-/-- Dressing a single-block bond transfer by `1` recovers `physicalObservableTransfer`. -/
-theorem bondTransfer_one_eq_physicalObservableTransfer {d k : ℕ}
-    (A : MPSTensor d k) (h : MPOTensor.ChainOperator d 2) :
-    bondTransfer A A 1 h = physicalObservableTransfer A 2 h := by
-  ext Z i j
-  simp only [bondTransfer, physicalObservableTransfer_apply, LinearMap.sum_apply,
-    LinearMap.smul_apply, conjLM, LinearMap.coe_mk, AddHom.coe_mk, Matrix.mul_one,
-    List.ofFn_succ, List.ofFn_zero, Kraus.evalWord_cons, Kraus.evalWord_nil, Fin.succ_zero_eq_one,
-    Matrix.sum_apply, Matrix.smul_apply]
-  rw [Finset.sum_comm]
-
 /-- Domain-wall MPS vector on an even ring of length `2m` interpolating between `A₁` on the first
 `m` sites and `A₂` on the second `m` sites via boundary matrices `X` and `Y`. -/
 def domainWallState {d k₁ k₂ : ℕ} (A₁ : MPSTensor d k₁) (A₂ : MPSTensor d k₂)

@@ -20,8 +20,7 @@ MPS block (`s = 1`, `M c _ _ = m c`) via the cast-free homeomorphism
 2. `isInvertibleSingleBlockLSymbol_regauge`, `singleBlockCoupledPentagon_regauge`, and
    `coupledPentagon_regauge_invariant`, delegated directly to `MultiBlockCoupledPentagon`.
 3. `isInvertibleSingleBlockLSymbol_of_exact_action`, `singleBlockCoupledPentagon_of_exact_action`,
-   `realizedSingleBlockLSymbols_subset_coupledPentagon`, and
-   `realizedSingleBlockLSymbols_subset_coupledPentagon_of_isNormal`, delegated directly to
+   and `realizedSingleBlockLSymbols_subset_coupledPentagon`, delegated directly to
    `MultiBlockCoupledPentagon`.
 
 **Local fix (multiplicity indices):** The coupled pentagon uses the typed `F`-matrix orientation
@@ -281,23 +280,6 @@ theorem realizedSingleBlockLSymbols_subset_coupledPentagon {r d : ℕ} {χ : Fin
   rintro _ ⟨D, hD, A, VA, WA, hA, hAct, rfl⟩
   exact ⟨isInvertibleSingleBlockLSymbol_of_exact_action VF WF hF hA hD hAct,
     singleBlockCoupledPentagon_of_exact_action VF WF hF hFmove hA hD hAct⟩
-
-/-- Specialization of `realizedSingleBlockLSymbols_subset_coupledPentagon` to normal, positive-bond,
-pairwise gauge-phase-inequivalent MPO blocks, using `fusionFMatrix VF WF` automatically. -/
-theorem realizedSingleBlockLSymbols_subset_coupledPentagon_of_isNormal {r d : ℕ}
-    {χ : Fin r → ℕ} {Nf : Fin r → Fin r → Fin r → ℕ} {m : Fin r → ℕ}
-    {O : ∀ a : Fin r, MPOTensor d (χ a)}
-    (hO : ∀ a, Kraus.IsNormal (O a)) (hχ : ∀ a, 0 < χ a)
-    (hneO : MPSTensor.BlocksNotGaugePhaseEquiv O)
-    (VF : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ c)) (Fin (χ a * χ b)) ℂ)
-    (WF : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ a * χ b)) (Fin (χ c)) ℂ)
-    (hF : ∀ a b, IsBiorthogonalDecomposition (mulTensor (O a) (O b))
-      (fun q : (c : Fin r) × Fin (Nf a b c) ↦ O q.1)
-      (fun q ↦ VF a b q.1 q.2) (fun q ↦ WF a b q.1 q.2)) :
-    RealizedSingleBlockLSymbols O WF m ⊆
-      SingleBlockCoupledPentagonLocus (fusionFMatrix VF WF) :=
-  realizedSingleBlockLSymbols_subset_coupledPentagon VF WF hF
-    (satisfiesFusionSynthesisFMove_of_isNormal_separated hO hχ hneO VF WF hF)
 
 end DelegatedResults
 

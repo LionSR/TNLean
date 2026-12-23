@@ -17,21 +17,16 @@ necessity-and-sufficiency phase classification of Garre-Rubio, Lootens, and Moln
 (`arXiv:2203.12563v3`, Section 5):
 
 1. **Differentiable fixed-bond single-block necessity:**
-   `exists_singleBlock_actionLMatrix_regauge_of_hasDerivAt` and
-   `exists_singleBlock_actionLMatrixGaugeEquiv_of_hasDerivAt` prove that along a connected
+   `exists_singleBlock_actionLMatrixGaugeEquiv_of_hasDerivAt` proves that along a connected
    open differentiable path of fixed-bond injective single-block states with span-valued
    analysis derivatives, `actionLMatrix` at any two points satisfy `ActionLMatrixGaugeEquiv`.
-2. **Sufficiency from gauge equivalence, and the combined classifications:**
+2. **Sufficiency from gauge equivalence:**
    - `injective_mpo_phase_sufficiency_of_scalarGram`: automatic multiplicity-one
      periodic-adjoint scalar-Gram sufficiency (covering arbitrary non-on-site group MPOs)
      from `ActionLMatrixGaugeEquiv`, with one-site injective common fusing MPOs.
    - `injective_mpo_phase_sufficiency_of_fusion_lMatrix`: arbitrary-multiplicity
      sufficiency from `UnitaryActionLMatrixGaugeEquiv` and unit-channel fusion-cap alignment
      with normal (3-site injective) common fusing MPOs.
-   - `injective_mpo_phase_classification_of_actionLMatrix_eq` and
-     `injective_mpo_phase_classification_of_gaugeEquiv`: combined scoped sufficiency
-     and fixed-bond differentiable necessity sharing the exact `ActionLMatrixGaugeEquiv`
-     invariant.
 
 **Scope restriction (adjoint closure, support injectivity, and fixed-bond necessity):**
 commutation of the canonical parent interactions with `arbitraryPhysicalMixedMPO` requires
@@ -115,45 +110,6 @@ theorem exists_singleBlock_actionLMatrixGaugeEquiv_of_hasDerivAt
     (fun t ht a _ _ i u v => hdV t ht a i u v)
     hγ₀ hγ
 
-/-- **Single-block differentiable fixed-bond L-symbol gauge invariance.**
-Explicit matrix-gauge form of `exists_singleBlock_actionLMatrixGaugeEquiv_of_hasDerivAt`.
-Source: GLM23, `arXiv:2203.12563v3`, Section 5.2, lines 1387–1551. -/
-theorem exists_singleBlock_actionLMatrix_regauge_of_hasDerivAt
-    {d r D : ℕ} {χ : Fin r → ℕ} {Nf : Fin r → Fin r → Fin r → ℕ} {m : Fin r → ℕ}
-    {O : ∀ a, MPOTensor d (χ a)}
-    (VF : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ c)) (Fin (χ a * χ b)) ℂ)
-    (WF : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ a * χ b)) (Fin (χ c)) ℂ)
-    (hF : ∀ a b,
-      IsBiorthogonalDecomposition (mulTensor (O a) (O b))
-        (fun q : (c : Fin r) × Fin (Nf a b c) => O q.1)
-        (fun q => VF a b q.1 q.2) (fun q => WF a b q.1 q.2))
-    {U : Set ℝ} (hUo : IsOpen U) (hUc : IsPreconnected U)
-    {A : ℝ → MPSTensor d D}
-    {VA : ℝ → ∀ a, Fin (m a) → Matrix (Fin D) (Fin (χ a * D)) ℂ}
-    {WA : ℝ → ∀ a, Fin (m a) → Matrix (Fin (χ a * D)) (Fin D) ℂ}
-    (hA : ∀ γ ∈ U, ∀ a,
-      IsBiorthogonalDecomposition (actTensor (O a) (A γ))
-        (fun _ : Fin (m a) => A γ) (VA γ a) (WA γ a))
-    (hInj : ∀ γ ∈ U, Kraus.IsInjective (A γ)) (hD : 0 < D)
-    (X : ℝ → ∀ a, Matrix (Fin (m a)) (Fin (m a)) ℂ)
-    (hdV : ∀ γ ∈ U, ∀ a i u v, HasDerivAt (fun γ' => VA γ' a i u v)
-      ((∑ i', X γ a i i' • VA γ a i') u v) γ)
-    {γ₀ γ : ℝ} (hγ₀ : γ₀ ∈ U) (hγ : γ ∈ U) :
-    ∃ G : ∀ a, GL (Fin (m a)) ℂ,
-      ∀ (a b c : Fin r) (i : Fin (m a)) (j : Fin (m b)) (k : Fin (m c)) (μ : Fin (Nf a b c)),
-        actionLMatrix (D := fun _ : Fin 1 => D) (M := fun a _ _ => m a)
-            WF (fun a _ _ => VA γ a) (fun a _ _ => WA γ a) a b 0 0 ⟨0, i, j⟩ ⟨c, k, μ⟩ =
-          ∑ i', ∑ j', ∑ k',
-            (↑(G a) : Matrix (Fin (m a)) (Fin (m a)) ℂ) i i' *
-              (↑(G b) : Matrix (Fin (m b)) (Fin (m b)) ℂ) j j' *
-              (↑((G c)⁻¹) : Matrix (Fin (m c)) (Fin (m c)) ℂ) k' k *
-              actionLMatrix (D := fun _ : Fin 1 => D) (M := fun a _ _ => m a)
-                WF (fun a _ _ => VA γ₀ a) (fun a _ _ => WA γ₀ a)
-                a b 0 0 ⟨0, i', j'⟩ ⟨c, k', μ⟩ := by
-  obtain ⟨G, hG⟩ := exists_singleBlock_actionLMatrixGaugeEquiv_of_hasDerivAt
-    VF WF hF hUo hUc hA hInj hD X hdV hγ₀ hγ
-  exact ⟨fun a => G a 0 0, fun a b c i j k μ => hG a b c 0 0 0 i j k μ⟩
-
 private theorem finOne_to_singleBlock_decomp {d D χ m : ℕ}
     {O : MPOTensor d χ} {A : MPSTensor d D}
     {V : Fin 1 → Fin m → Matrix (Fin D) (Fin (χ * D)) ℂ}
@@ -199,34 +155,6 @@ private theorem reindex_singleBlock_decomp {d D χ m m' : ℕ}
   retract i := h.retract (e i)
   orthogonal i j hij := h.orthogonal (e i) (e j) (fun h' => hij (e.injective h'))
   letter p := by rw [h.letter p]; exact (e.sum_comp fun i => W i * A p * V i).symm
-
-private theorem endpoint_groundSpace_eq_span_mpv
-    {ι : Type*} {d₀ d₁ D₀ D₁ : ℕ} {χ : ι → ℕ} [NeZero D₀] [NeZero D₁]
-    {O : ∀ a : ι, MPOTensor ((((D₀ + D₁) * (D₀ + D₁)) + d₀) + d₁) (χ a)}
-    (A₀ : MPSTensor d₀ D₀) (A₁ : MPSTensor d₁ D₁)
-    (hInj₀ : Kraus.IsInjective A₀) (hInj₁ : Kraus.IsInjective A₁)
-    (P : MPOSymmetricGappedInteractionPath O
-      (arbitraryPhysicalEndpointParentInteraction A₀ A₁ false)
-      (arbitraryPhysicalEndpointParentInteraction A₀ A₁ true))
-    (N : ℕ) (hN : 2 ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
-    LinearMap.ker (Matrix.toEuclideanLin
-        (Interaction.translationInvariant N (P.interaction 0)).hamiltonian) =
-      Submodule.span ℂ {(WithLp.toLp 2
-        (mpv (N := N) (rotatePhysical (commonPhysicalEmbeddingLeft d₁ D₁ A₀) A₀)))} ∧
-    LinearMap.ker (Matrix.toEuclideanLin
-        (Interaction.translationInvariant N (P.interaction 1)).hamiltonian) =
-      Submodule.span ℂ {(WithLp.toLp 2
-        (mpv (N := N) (rotatePhysical (commonPhysicalEmbeddingRight d₀ D₀ A₁) A₁)))} := by
-  have : NeZero N := ⟨by omega⟩
-  rw [P.interaction_zero, P.interaction_one]
-  constructor
-  · simpa only [arbitraryPhysicalEndpointAttachment_one, Bool.false_eq_true, ↓reduceIte] using
-      arbitraryPhysicalEndpointAttachment_groundSpace_eq_span_mpv
-        A₀ A₁ hInj₀ hInj₁ false zero_le_one hN
-  · simpa only [arbitraryPhysicalEndpointAttachment_one, ↓reduceIte] using
-      arbitraryPhysicalEndpointAttachment_groundSpace_eq_span_mpv
-        A₀ A₁ hInj₀ hInj₁ true zero_le_one hN
 
 /-- Single-block specialization of `exists_regauged_actionLMatrix_eq_of_gaugeEquiv`: given an
 `ActionLMatrixGaugeEquiv` between two single-block exact action decompositions, there exist
@@ -648,213 +576,6 @@ theorem injective_mpo_phase_sufficiency_of_fusion_lMatrix
       hF₀ hA₀ hF₁ hA₁' hInj₀ hInj₁ (NeZero.pos D₀) (NeZero.pos D₁) hL'
   · exact ⟨arbitraryPhysicalMixedCanonicalParentPath A₀ A₁ O₀ O₁ VA₀ VA₁' WA₀ WA₁'
       hInj₀ hInj₁ hA₀ hA₁' hstar⟩
-
-/-- **Phase classification of injective MPO-symmetric MPS with equal L-matrices.**
-The two directions, each in the scope stated:
-1. **Sufficiency:** for two injective endpoint tensors `A₀, A₁` with exact fusing MPO
-   actions having equal raw `actionLMatrix`, injective polar-support compressions, positive
-   action multiplicities, and union-adjoint-closed two-site boundary ranges of the common
-   MPO family `O_mix`, the family `O_mix` is normal (3-site injective), satisfies
-   `IsMPOFusionAlgebra O_mix Nf`, and admits a continuous, uniformly gapped,
-   unique-ground-state `MPOSymmetricGappedInteractionPath` connecting the actual embedded
-   canonical endpoint parents `H₀` and `H₁` (whose periodic ground lines are the embedded
-   original MPS vectors).
-2. **Necessity (fixed-bond differentiable paths):** along any connected open parameter set
-   `U` of injective single-block states of fixed bond dimension whose exact action analysis
-   maps are differentiable with span-valued derivatives, `actionLMatrix` at any two points
-   of `U` are related by invertible multiplicity gauges `G : ∀ a, GL (Fin (m a)) ℂ`.
-
-Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, Section 5, `defphase` and
-lines 1328–1692; see `docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex` and
-`docs/paper-gaps/glm23_mixed_path_parent_commutation.tex`. -/
-theorem injective_mpo_phase_classification_of_actionLMatrix_eq
-    {r d₀ d₁ D₀ D₁ : ℕ} {χ₀ χ₁ : Fin r → ℕ} {Nf : Fin r → Fin r → Fin r → ℕ} {m : Fin r → ℕ}
-    [NeZero D₀] [NeZero D₁] (A₀ : MPSTensor d₀ D₀) (A₁ : MPSTensor d₁ D₁)
-    (O₀ : ∀ a, MPOTensor d₀ (χ₀ a)) (O₁ : ∀ a, MPOTensor d₁ (χ₁ a))
-    (VF₀ : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ₀ c)) (Fin (χ₀ a * χ₀ b)) ℂ)
-    (WF₀ : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ₀ a * χ₀ b)) (Fin (χ₀ c)) ℂ)
-    (VA₀ : ∀ a, Fin (m a) → Matrix (Fin D₀) (Fin (χ₀ a * D₀)) ℂ)
-    (WA₀ : ∀ a, Fin (m a) → Matrix (Fin (χ₀ a * D₀)) (Fin D₀) ℂ)
-    (VF₁ : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ₁ c)) (Fin (χ₁ a * χ₁ b)) ℂ)
-    (WF₁ : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ₁ a * χ₁ b)) (Fin (χ₁ c)) ℂ)
-    (VA₁ : ∀ a, Fin (m a) → Matrix (Fin D₁) (Fin (χ₁ a * D₁)) ℂ)
-    (WA₁ : ∀ a, Fin (m a) → Matrix (Fin (χ₁ a * D₁)) (Fin D₁) ℂ)
-    (hInj₀ : Kraus.IsInjective A₀) (hInj₁ : Kraus.IsInjective A₁) (hm : ∀ a, 0 < m a)
-    (hF₀ : ∀ a b, IsBiorthogonalDecomposition (mulTensor (O₀ a) (O₀ b))
-      (fun q : (c : Fin r) × Fin (Nf a b c) => O₀ q.1)
-      (fun q => VF₀ a b q.1 q.2) (fun q => WF₀ a b q.1 q.2))
-    (hA₀ : ∀ a, IsBiorthogonalDecomposition (actTensor (O₀ a) A₀)
-      (fun _ : Fin (m a) => A₀) (VA₀ a) (WA₀ a))
-    (hF₁ : ∀ a b, IsBiorthogonalDecomposition (mulTensor (O₁ a) (O₁ b))
-      (fun q : (c : Fin r) × Fin (Nf a b c) => O₁ q.1)
-      (fun q => VF₁ a b q.1 q.2) (fun q => WF₁ a b q.1 q.2))
-    (hA₁ : ∀ a, IsBiorthogonalDecomposition (actTensor (O₁ a) A₁)
-      (fun _ : Fin (m a) => A₁) (VA₁ a) (WA₁ a))
-    (hInjP₀ : ∀ a, Kraus.IsInjective (polarSupportMPO A₀ (O₀ a)))
-    (hInjP₁ : ∀ a, Kraus.IsInjective (polarSupportMPO A₁ (O₁ a)))
-    (hL : ∀ a b,
-      actionLMatrix WF₀ (fun a (_ _ : Fin 1) => VA₀ a) (fun a _ _ => WA₀ a) a b 0 0 =
-        actionLMatrix WF₁ (fun a (_ _ : Fin 1) => VA₁ a) (fun a _ _ => WA₁ a) a b 0 0)
-    (hstar : ∀ a (X : Matrix (Fin (χ₀ a + χ₁ a)) (Fin (χ₀ a + χ₁ a)) ℂ),
-      ∃ b, ∃ Y : Matrix (Fin (χ₀ b + χ₁ b)) (Fin (χ₀ b + χ₁ b)) ℂ,
-        (mpoWithBoundary (arbitraryPhysicalMixedMPO A₀ A₁ (O₀ a) (O₁ a)
-            (VA₀ a) (VA₁ a) (WA₀ a) (WA₁ a)) X 2)ᴴ =
-          mpoWithBoundary (arbitraryPhysicalMixedMPO A₀ A₁ (O₀ b) (O₁ b)
-            (VA₀ b) (VA₁ b) (WA₀ b) (WA₁ b)) Y 2) :
-    let Omix := fun a =>
-      arbitraryPhysicalMixedMPO A₀ A₁ (O₀ a) (O₁ a) (VA₀ a) (VA₁ a) (WA₀ a) (WA₁ a)
-    (∀ a, Kraus.IsNBlkInjective (Omix a) 3 ∧ Kraus.IsNormal (Omix a)) ∧
-    IsMPOFusionAlgebra Omix Nf ∧
-    (∃ P : MPOSymmetricGappedInteractionPath Omix
-        (arbitraryPhysicalEndpointParentInteraction A₀ A₁ false)
-        (arbitraryPhysicalEndpointParentInteraction A₀ A₁ true),
-      ∀ (N : ℕ) (hN : 2 ≤ N), haveI : NeZero N := ⟨by omega⟩;
-        LinearMap.ker (Matrix.toEuclideanLin
-            (Interaction.translationInvariant N (P.interaction 0)).hamiltonian) =
-          Submodule.span ℂ {(WithLp.toLp 2
-            (mpv (N := N) (rotatePhysical (commonPhysicalEmbeddingLeft d₁ D₁ A₀) A₀)))} ∧
-        LinearMap.ker (Matrix.toEuclideanLin
-            (Interaction.translationInvariant N (P.interaction 1)).hamiltonian) =
-          Submodule.span ℂ {(WithLp.toLp 2
-            (mpv (N := N) (rotatePhysical (commonPhysicalEmbeddingRight d₀ D₀ A₁) A₁)))}) ∧
-    (∀ {d D : ℕ} {χ : Fin r → ℕ} {O : ∀ a, MPOTensor d (χ a)}
-      {VF : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ c)) (Fin (χ a * χ b)) ℂ}
-      {WF : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ a * χ b)) (Fin (χ c)) ℂ}
-      (_ : ∀ a b, IsBiorthogonalDecomposition (mulTensor (O a) (O b))
-        (fun q : (c : Fin r) × Fin (Nf a b c) => O q.1)
-        (fun q => VF a b q.1 q.2) (fun q => WF a b q.1 q.2))
-      {U : Set ℝ} (_ : IsOpen U) (_ : IsPreconnected U) {A : ℝ → MPSTensor d D}
-      {VA : ℝ → ∀ a, Fin (m a) → Matrix (Fin D) (Fin (χ a * D)) ℂ}
-      {WA : ℝ → ∀ a, Fin (m a) → Matrix (Fin (χ a * D)) (Fin D) ℂ}
-      (_ : ∀ γ ∈ U, ∀ a, IsBiorthogonalDecomposition (actTensor (O a) (A γ))
-        (fun _ : Fin (m a) => A γ) (VA γ a) (WA γ a))
-      (_ : ∀ γ ∈ U, Kraus.IsInjective (A γ)) (_ : 0 < D)
-      (X : ℝ → ∀ a, Matrix (Fin (m a)) (Fin (m a)) ℂ)
-      (_ : ∀ γ ∈ U, ∀ a i u v, HasDerivAt (fun γ' => VA γ' a i u v)
-        ((∑ i', X γ a i i' • VA γ a i') u v) γ)
-      {γ₀ γ : ℝ} (_ : γ₀ ∈ U) (_ : γ ∈ U),
-      ∃ G : ∀ a, GL (Fin (m a)) ℂ,
-        ∀ (a b c : Fin r) (i : Fin (m a)) (j : Fin (m b)) (k : Fin (m c)) (μ : Fin (Nf a b c)),
-          actionLMatrix (D := fun _ : Fin 1 => D) (M := fun a _ _ => m a)
-              WF (fun a _ _ => VA γ a) (fun a _ _ => WA γ a) a b 0 0 ⟨0, i, j⟩ ⟨c, k, μ⟩ =
-            ∑ i', ∑ j', ∑ k',
-              (↑(G a) : Matrix (Fin (m a)) (Fin (m a)) ℂ) i i' *
-                (↑(G b) : Matrix (Fin (m b)) (Fin (m b)) ℂ) j j' *
-                (↑((G c)⁻¹) : Matrix (Fin (m c)) (Fin (m c)) ℂ) k' k *
-                actionLMatrix (D := fun _ : Fin 1 => D) (M := fun a _ _ => m a)
-                  WF (fun a _ _ => VA γ₀ a) (fun a _ _ => WA γ₀ a)
-                  a b 0 0 ⟨0, i', j'⟩ ⟨c, k', μ⟩) := by
-  refine ⟨fun a => ?_, ?_, ?_, ?_⟩
-  · have h3 := isNBlkInjective_arbitraryPhysicalMixedMPO_three A₀ A₁ (O₀ a) (O₁ a)
-      (VA₀ a) (VA₁ a) (WA₀ a) (WA₁ a) (NeZero.pos D₀) (NeZero.pos D₁) (hm a)
-      (hInjP₀ a) (hInjP₁ a) (hA₀ a) (hA₁ a)
-    exact ⟨h3, ⟨3, by omega, h3⟩⟩
-  · exact isMPOFusionAlgebra_arbitraryPhysicalMixedMPO O₀ O₁ A₀ A₁ VF₀ WF₀ VA₀ WA₀ VF₁ WF₁ VA₁ WA₁
-      hF₀ hA₀ hF₁ hA₁ hInj₀ hInj₁ (NeZero.pos D₀) (NeZero.pos D₁) hL
-  · exact ⟨arbitraryPhysicalMixedCanonicalParentPath A₀ A₁ O₀ O₁ VA₀ VA₁ WA₀ WA₁
-      hInj₀ hInj₁ hA₀ hA₁ hstar, endpoint_groundSpace_eq_span_mpv A₀ A₁ hInj₀ hInj₁ _⟩
-  · intro d D χ O VF WF hF U hUo hUc A VA WA hA hInj hD X hdV γ₀ γ hγ₀ hγ
-    exact exists_singleBlock_actionLMatrix_regauge_of_hasDerivAt VF WF hF hUo hUc hA hInj hD X
-      hdV hγ₀ hγ
-
-/-- **Phase classification of injective MPO-symmetric MPS up to L-matrix gauge equivalence.**
-Both directions are stated for the same equivalence relation
-`MPOTensor.ActionLMatrixGaugeEquiv`:
-1. **Sufficiency (multiplicity-one scalar-Gram periodic-adjoint endpoints):** given
-   `ActionLMatrixGaugeEquiv` between two injective scalar-Gram endpoints `A₀, A₁`, there exist
-   regauged exact action maps `(VA₁', WA₁')` whose common fusing one-site injective MPO family
-   `Omix` admits an `MPOSymmetricGappedInteractionPath` connecting the actual embedded canonical
-   endpoint parents `H₀` and `H₁` (whose periodic ground lines are the embedded original MPS
-   vectors).
-2. **Necessity (fixed-bond differentiable paths):** along any connected open differentiable
-   fixed-bond path with span-valued analysis derivatives, the action L-matrices at any two
-   points satisfy `MPOTensor.ActionLMatrixGaugeEquiv`.
-Source: GLM23, `arXiv:2203.12563v3`, Section 5, `defphase` and lines 593–605, 1328–1692;
-see `docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`. -/
-theorem injective_mpo_phase_classification_of_gaugeEquiv
-    {r d₀ d₁ D₀ D₁ : ℕ} {χ₀ χ₁ : Fin r → ℕ} {Nf : Fin r → Fin r → Fin r → ℕ} {m : Fin r → ℕ}
-    [NeZero D₀] [NeZero D₁] (A₀ : MPSTensor d₀ D₀) (A₁ : MPSTensor d₁ D₁)
-    (O₀ : ∀ a, MPOTensor d₀ (χ₀ a)) (O₁ : ∀ a, MPOTensor d₁ (χ₁ a))
-    (VF₀ : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ₀ c)) (Fin (χ₀ a * χ₀ b)) ℂ)
-    (WF₀ : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ₀ a * χ₀ b)) (Fin (χ₀ c)) ℂ)
-    (VA₀ : ∀ a, Fin (m a) → Matrix (Fin D₀) (Fin (χ₀ a * D₀)) ℂ)
-    (WA₀ : ∀ a, Fin (m a) → Matrix (Fin (χ₀ a * D₀)) (Fin D₀) ℂ)
-    (VF₁ : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ₁ c)) (Fin (χ₁ a * χ₁ b)) ℂ)
-    (WF₁ : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ₁ a * χ₁ b)) (Fin (χ₁ c)) ℂ)
-    (VA₁ : ∀ a, Fin (m a) → Matrix (Fin D₁) (Fin (χ₁ a * D₁)) ℂ)
-    (WA₁ : ∀ a, Fin (m a) → Matrix (Fin (χ₁ a * D₁)) (Fin D₁) ℂ)
-    (hInj₀ : Kraus.IsInjective A₀) (hInj₁ : Kraus.IsInjective A₁)
-    {lam₀ lam₁ : ℂ} (hlam₀ : lam₀ ≠ 0) (hlam₁ : lam₁ ≠ 0)
-    (hGram₀ : (physicalMatrix A₀)ᴴ * physicalMatrix A₀ = lam₀ • 1)
-    (hGram₁ : (physicalMatrix A₁)ᴴ * physicalMatrix A₁ = lam₁ • 1)
-    (hm : ∀ a, m a = 1)
-    (hF₀ : ∀ a b, IsBiorthogonalDecomposition (mulTensor (O₀ a) (O₀ b))
-      (fun q : (c : Fin r) × Fin (Nf a b c) => O₀ q.1)
-      (fun q => VF₀ a b q.1 q.2) (fun q => WF₀ a b q.1 q.2))
-    (hA₀ : ∀ a, IsBiorthogonalDecomposition (actTensor (O₀ a) A₀)
-      (fun _ : Fin (m a) => A₀) (VA₀ a) (WA₀ a))
-    (hF₁ : ∀ a b, IsBiorthogonalDecomposition (mulTensor (O₁ a) (O₁ b))
-      (fun q : (c : Fin r) × Fin (Nf a b c) => O₁ q.1)
-      (fun q => VF₁ a b q.1 q.2) (fun q => WF₁ a b q.1 q.2))
-    (hA₁ : ∀ a, IsBiorthogonalDecomposition (actTensor (O₁ a) A₁)
-      (fun _ : Fin (m a) => A₁) (VA₁ a) (WA₁ a))
-    {dual : Fin r → Fin r} (hdual : Function.Involutive dual)
-    (hAdj₀ : IsPeriodicAdjointFamily O₀ dual) (hAdj₁ : IsPeriodicAdjointFamily O₁ dual)
-    (hNorm₀ : ∀ a, Kraus.IsNormal (O₀ a)) (hNorm₁ : ∀ a, Kraus.IsNormal (O₁ a))
-    (hDim₀ : ∀ a, 0 < χ₀ a) (hDim₁ : ∀ a, 0 < χ₁ a)
-    (hInjP₀ : ∀ a, Kraus.IsInjective (polarSupportMPO A₀ (O₀ a)))
-    (hInjP₁ : ∀ a, Kraus.IsInjective (polarSupportMPO A₁ (O₁ a)))
-    (hL : ActionLMatrixGaugeEquiv (D₀ := fun _ : Fin 1 => D₀) (D₁ := fun _ : Fin 1 => D₁)
-      (M := fun a _ _ => m a) WF₀ (fun a _ _ => VA₀ a) (fun a _ _ => WA₀ a)
-      WF₁ (fun a _ _ => VA₁ a) (fun a _ _ => WA₁ a)) :
-    (∃ (VA₁' : ∀ a, Fin (m a) → Matrix (Fin D₁) (Fin (χ₁ a * D₁)) ℂ)
-        (WA₁' : ∀ a, Fin (m a) → Matrix (Fin (χ₁ a * D₁)) (Fin D₁) ℂ),
-      (∀ a, IsBiorthogonalDecomposition (actTensor (O₁ a) A₁)
-        (fun _ : Fin (m a) => A₁) (VA₁' a) (WA₁' a)) ∧
-      let Omix := fun a =>
-        arbitraryPhysicalMixedMPO A₀ A₁ (O₀ a) (O₁ a) (VA₀ a) (VA₁' a) (WA₀ a) (WA₁' a)
-      (∀ a, Kraus.IsInjective (Omix a)) ∧ IsMPOFusionAlgebra Omix Nf ∧
-      ∃ P : MPOSymmetricGappedInteractionPath Omix
-          (arbitraryPhysicalEndpointParentInteraction A₀ A₁ false)
-          (arbitraryPhysicalEndpointParentInteraction A₀ A₁ true),
-        ∀ (N : ℕ) (hN : 2 ≤ N), haveI : NeZero N := ⟨by omega⟩;
-          LinearMap.ker (Matrix.toEuclideanLin
-              (Interaction.translationInvariant N (P.interaction 0)).hamiltonian) =
-            Submodule.span ℂ {(WithLp.toLp 2
-              (mpv (N := N) (rotatePhysical (commonPhysicalEmbeddingLeft d₁ D₁ A₀) A₀)))} ∧
-          LinearMap.ker (Matrix.toEuclideanLin
-              (Interaction.translationInvariant N (P.interaction 1)).hamiltonian) =
-            Submodule.span ℂ {(WithLp.toLp 2
-              (mpv (N := N) (rotatePhysical (commonPhysicalEmbeddingRight d₀ D₀ A₁) A₁)))}) ∧
-    (∀ {d D : ℕ} {χ : Fin r → ℕ} {O : ∀ a, MPOTensor d (χ a)}
-      {VF : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ c)) (Fin (χ a * χ b)) ℂ}
-      {WF : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ a * χ b)) (Fin (χ c)) ℂ}
-      (_ : ∀ a b, IsBiorthogonalDecomposition (mulTensor (O a) (O b))
-        (fun q : (c : Fin r) × Fin (Nf a b c) => O q.1)
-        (fun q => VF a b q.1 q.2) (fun q => WF a b q.1 q.2))
-      {U : Set ℝ} (_ : IsOpen U) (_ : IsPreconnected U) {A : ℝ → MPSTensor d D}
-      {VA : ℝ → ∀ a, Fin (m a) → Matrix (Fin D) (Fin (χ a * D)) ℂ}
-      {WA : ℝ → ∀ a, Fin (m a) → Matrix (Fin (χ a * D)) (Fin D) ℂ}
-      (_ : ∀ γ ∈ U, ∀ a, IsBiorthogonalDecomposition (actTensor (O a) (A γ))
-        (fun _ : Fin (m a) => A γ) (VA γ a) (WA γ a))
-      (_ : ∀ γ ∈ U, Kraus.IsInjective (A γ)) (_ : 0 < D)
-      (X : ℝ → ∀ a, Matrix (Fin (m a)) (Fin (m a)) ℂ)
-      (_ : ∀ γ ∈ U, ∀ a i u v, HasDerivAt (fun γ' => VA γ' a i u v)
-        ((∑ i', X γ a i i' • VA γ a i') u v) γ)
-      {γ₀ γ : ℝ} (_ : γ₀ ∈ U) (_ : γ ∈ U),
-      ActionLMatrixGaugeEquiv (D₀ := fun _ : Fin 1 => D) (D₁ := fun _ : Fin 1 => D)
-        (M := fun a _ _ => m a) WF (fun a _ _ => VA γ a) (fun a _ _ => WA γ a)
-        WF (fun a _ _ => VA γ₀ a) (fun a _ _ => WA γ₀ a)) := by
-  refine ⟨?_, ?_⟩
-  · obtain ⟨VA₁', WA₁', hA₁', hInjMix, hFus, ⟨P⟩⟩ :=
-      injective_mpo_phase_sufficiency_of_scalarGram A₀ A₁ O₀ O₁ VF₀ WF₀ VA₀ WA₀ VF₁ WF₁ VA₁ WA₁
-        hInj₀ hInj₁ hlam₀ hlam₁ hGram₀ hGram₁ hm hF₀ hA₀ hF₁ hA₁ hdual hAdj₀ hAdj₁ hNorm₀ hNorm₁
-        hDim₀ hDim₁ hInjP₀ hInjP₁ hL
-    exact ⟨VA₁', WA₁', hA₁', hInjMix, hFus, P,
-      endpoint_groundSpace_eq_span_mpv A₀ A₁ hInj₀ hInj₁ P⟩
-  · intro d D χ O VF WF hF U hUo hUc A VA WA hA hInj hD X hdV γ₀ γ hγ₀ hγ
-    exact exists_singleBlock_actionLMatrixGaugeEquiv_of_hasDerivAt VF WF hF hUo hUc hA hInj hD X
-      hdV hγ₀ hγ
 
 end ScopedPhaseClassification
 

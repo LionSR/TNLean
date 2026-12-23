@@ -25,24 +25,18 @@ single-block action multiplicities `m a : ℕ`:
    `FusionPointwiseNormalMPSGroundPath.toMultiBlock` lift any `FusionPointwiseNormalMPSGroundPath`
    faithfully to a single-block `MultiBlockFusionPointwiseNormalMPSGroundPath 1 P` by unitalizing
    each interior normal witness via `exists_unital_normal_of_normal`.
-2. **Uniform transfer bound and multiplicity invariance:**
-   `exists_uniform_unital_normal_transfer_bound`, `mpo_eigenvalue_const`,
-   `actionMultiplicity_eq_of_zero`, and `exists_nat_multiplicity_const_of_scalar_eigenvalue` derive
-   a uniform non-unit transfer spectral bound `q < 1`, propagate periodic MPO eigenvalues to all
-   `γ ∈ [0, 1]` and all `N ≥ 1`, and force constancy of the action multiplicities `m a`.
-3. **Unconditional orbit-space path continuity and local-rigidity invariance:**
-   `exists_regauged_subsequence_path` delegates directly to
-   `MultiBlockFusionPointwiseNormalMPSGroundPath.exists_subseq_perm_regauged_tendsto` at `s = 1`,
-   and `exists_continuous_orbit_path`, `singleBlockLSymbolGaugeEquiv_endpoints_of_locallyRigid`,
-   and `actionLMatrixGaugeEquiv_endpoints_of_locallyRigid` deduce quotient-orbit continuity and
-   exact endpoint `ActionLMatrixGaugeEquiv` under `LocallyRigidSingleBlockLSymbols`.
+2. **Multiplicity invariance:** `mpo_eigenvalue_const` and `actionMultiplicity_eq_of_zero`
+   propagate periodic MPO eigenvalues to all `γ ∈ [0, 1]` and all `N ≥ 1`, and force constancy of
+   the action multiplicities `m a`.
+3. **Regauged subsequences:** `exists_regauged_subsequence_path` delegates to
+   `MultiBlockFusionPointwiseNormalMPSGroundPath.exists_subseq_perm_regauged_tendsto` at `s = 1`.
+   `LocallyRigidSingleBlockLSymbols` is the openness of gauge orbits in a gauge-invariant set of
+   `L`-symbols; `FusionHopfCointegral` proves it for the coupled-pentagon locus of every fusion
+   ring and deduces the invariance of the gauge class along the path.
 
-**Scope restriction (interior exact MPS ground lines and local Ocneanu rigidity):** Necessity
-assumes pointwise bounded-bond normal MPS ground lines with exact single-block action
-decompositions along `[0, 1]`; exact endpoint `ActionLMatrixGaugeEquiv` additionally assumes local
-openness of gauge orbits in a gauge-invariant set containing the realized `L`-symbols (local
-Ocneanu rigidity). General fusion-category Ocneanu rigidity and beyond-MPS gapped paths remain
-open; see `docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`.
+**Scope restriction (interior exact MPS ground lines):** The paths have pointwise bounded-bond
+normal MPS ground lines with exact single-block action decompositions along `[0, 1]`; beyond-MPS
+gapped paths remain open. See `docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`.
 
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §5 (`defphase`, lines 1240–1331,
 1551); Schuch–Pérez-García–Cirac, `arXiv:1010.3732`, §II.F.2.
@@ -79,18 +73,6 @@ structure FusionPointwiseNormalMPSGroundPath {r d : ℕ} {χ : Fin r → ℕ}
         Kraus.IsNormal A ∧ IsUniqueGroundLine (P.interaction γ) A ∧
         (∀ a, IsBiorthogonalDecomposition (actTensor (O a) A) (fun _ : Fin (m a) ↦ A)
           (VA a) (WA a))
-
-/-- Forget the interior action decompositions of a `FusionPointwiseNormalMPSGroundPath` to obtain
-an `MPOPointwiseNormalMPSGroundPath`. -/
-def FusionPointwiseNormalMPSGroundPath.toPointwise {r d : ℕ} {χ : Fin r → ℕ}
-    {O : ∀ a : Fin r, MPOTensor d (χ a)} {h₀ h₁ : MPOTensor.ChainOperator d 2}
-    {P : MPOSymmetricGappedPath O h₀ h₁} (Q : FusionPointwiseNormalMPSGroundPath P) :
-    MPOPointwiseNormalMPSGroundPath P where
-  bondDimension := Q.bondDimension
-  bondDimension_pos := Q.bondDimension_pos
-  normal_ground_line γ hγ := by
-    obtain ⟨D, hD, hB, A, _, _, _, hN, hGL, _⟩ := Q.normal_ground_line γ hγ
-    exact ⟨D, hD, hB, A, hN, hGL⟩
 
 /-- A single MPS tensor `A` spans the unique periodic ground line of a nearest-neighbour
 interaction `h` (`N ≥ 2`) if and only if the one-block family `fun _ : Fin 1 ↦ A` spans the
@@ -139,20 +121,6 @@ private theorem mpo_mulVec_mpv_of_isBiorthogonal {d D χ m : ℕ} {T : MPOTensor
         Finset.sum_congr rfl fun μ _ ↦ by
           rw [Matrix.trace_mul_comm, ← Matrix.mul_assoc, hAct.retract μ, Matrix.one_mul]
     _ = (m : ℂ) * Matrix.trace (Kraus.evalWord A (List.ofFn s)) := by simp
-
-/-- The uniform Hamiltonian gap along a `FusionPointwiseNormalMPSGroundPath` yields a single bound
-`q < 1` on the non-unit transfer spectrum of every unital normal tensor spanning its ground lines
-for `N ≥ 2`. Source: SPC11, `arXiv:1010.3732`, §II.F.2. -/
-theorem FusionPointwiseNormalMPSGroundPath.exists_uniform_unital_normal_transfer_bound
-    {r d : ℕ} {χ : Fin r → ℕ} {O : ∀ a : Fin r, MPOTensor d (χ a)}
-    {h₀ h₁ : MPOTensor.ChainOperator d 2} {P : MPOSymmetricGappedPath O h₀ h₁}
-    (Q : FusionPointwiseNormalMPSGroundPath P) :
-    ∃ q : ℝ, 0 < q ∧ q < 1 ∧
-      ∀ γ ∈ Set.Icc (0 : ℝ) 1, ∀ D : ℕ, 0 < D →
-      ∀ A : MPSTensor d D, Kraus.IsNormal A → Kraus.IsUnital A →
-      IsUniqueGroundLine (P.interaction γ) A →
-      ∀ z ∈ spectrum ℂ (Kraus.mapLM A), z ≠ 1 → ‖z‖ ≤ q :=
-  Q.toPointwise.exists_uniform_unital_normal_transfer_bound
 
 /-- If the initial endpoint ground-line representative `A₀` of a
 `FusionPointwiseNormalMPSGroundPath` is an eigenvector of `mpo (O a) N` with eigenvalue `(m : ℂ)`
@@ -284,53 +252,11 @@ def FusionPointwiseNormalMPSGroundPath.toMultiBlock {r d : ℕ} {χ : Fin r → 
         (hGL.of_samePositiveMpvRay hRay),
       fun a _ ↦ singleBlockBiorthogonal (hBAct a)⟩
 
-/-- If the initial normal endpoint `A₀` (`D₀ > 0`) of a `FusionPointwiseNormalMPSGroundPath` is
-an eigenvector of `mpo (O a) N` with scalar eigenvalue `c a : ℂ` for all `N ≥ 2` (`χ a > 0`),
-then `c a` is automatically a nonnegative integer `m a : ℕ` and every ground-line representative
-along `[0, 1]` has the same integer eigenvalue `m a` at all positive lengths `N ≥ 1`. -/
-theorem FusionPointwiseNormalMPSGroundPath.exists_nat_multiplicity_const_of_scalar_eigenvalue
-    {r d D₀ : ℕ} [NeZero D₀] {χ : Fin r → ℕ} (hχ : ∀ a, 0 < χ a)
-    {O : ∀ a : Fin r, MPOTensor d (χ a)} {h₀ h₁ : MPOTensor.ChainOperator d 2}
-    {P : MPOSymmetricGappedPath O h₀ h₁} (Q : FusionPointwiseNormalMPSGroundPath P)
-    {A₀ : MPSTensor d D₀} (hA₀ : Kraus.IsNormal A₀) (hEnd₀ : IsUniqueGroundLine h₀ A₀)
-    (c : Fin r → ℂ)
-    (hEig₀ : ∀ a (N : ℕ), 2 ≤ N →
-      mpo (O a) N *ᵥ (fun s : Fin N → Fin d ↦ mpv A₀ s) = c a • fun s ↦ mpv A₀ s) :
-    ∃ m : Fin r → ℕ, (∀ a, c a = (m a : ℂ)) ∧
-      ∀ (t : unitInterval) {D : ℕ} {A : MPSTensor d D},
-        IsUniqueGroundLine (P.interaction t) A →
-        ∀ a (N : ℕ), 0 < N →
-          mpo (O a) N *ᵥ (fun s : Fin N → Fin d ↦ mpv A s) =
-            (m a : ℂ) • fun s ↦ mpv A s := by
-  obtain ⟨B₀, hB₀, hB₀U, _, hRay⟩ := exists_unital_normal_of_normal hA₀
-  obtain ⟨_, hSimple⟩ := TNLean.MPS.MPOPointwiseGroundPathClass.normal_unital_simple_fixed hB₀ hB₀U
-  have hm_ex : ∀ a, ∃ m : ℕ, c a = (m : ℂ) := fun a ↦ by
-    have : NeZero (χ a) := ⟨(hχ a).ne'⟩
-    exact exists_nat_eq_of_mpo_mulVec_mpv_eq_smul_ge_two (O a) B₀ hSimple (c a) fun N hN ↦
-      LinearMap.map_eq_smul_of_span_singleton_eq (Matrix.toLin' (mpo (O a) N))
-        (mpv A₀) (mpv B₀) (c a) (hRay N (by omega)) (hEig₀ a N hN)
-  choose m hm using hm_ex
-  exact ⟨m, hm, fun t _ _ hGLt a N hN ↦ Q.mpo_eigenvalue_const hEnd₀ a (m a) (fun k hk ↦ by
-    rw [← hm a]; exact hEig₀ a k hk) t hGLt N hN⟩
-
 end TransferAndMultiplicity
 
 /-! ### Orbit-space path continuity and local-rigidity gauge invariance -/
 
 section OrbitPathInvariance
-
-/-- Setoid of single-block action-multiplicity gauge equivalence on `SingleBlockLSymbols Nf m`. -/
-def SingleBlockLSymbolGaugeEquiv.setoid {r : ℕ} (Nf : Fin r → Fin r → Fin r → ℕ)
-    (m : Fin r → ℕ) : Setoid (SingleBlockLSymbols Nf m) where
-  r := SingleBlockLSymbolGaugeEquiv
-  iseqv := ⟨SingleBlockLSymbolGaugeEquiv.refl, SingleBlockLSymbolGaugeEquiv.symm,
-    SingleBlockLSymbolGaugeEquiv.trans⟩
-
-/-- The quotient orbit space `SingleBlockLSymbols Nf m / ∏_a GL(m a, ℂ)` equipped with the
-quotient topology induced by entrywise convergence on `SingleBlockLSymbols Nf m`. -/
-abbrev SingleBlockLSymbolOrbit {r : ℕ}
-    (Nf : Fin r → Fin r → Fin r → ℕ) (m : Fin r → ℕ) :=
-  Quotient (SingleBlockLSymbolGaugeEquiv.setoid Nf m)
 
 /-- **Local orbit openness (local Ocneanu rigidity):** a gauge-invariant subset
 `S ⊆ SingleBlockLSymbols Nf m` is locally rigid if every `GL`-orbit in `S` is open in the subspace
@@ -344,37 +270,6 @@ def LocallyRigidSingleBlockLSymbols {r : ℕ}
     L ∈ S → regaugeSingleBlockLSymbols G L ∈ S) ∧
   ∀ L ∈ S, ∃ U : Set (SingleBlockLSymbols Nf m), IsOpen U ∧ L ∈ U ∧
     ∀ L' ∈ S ∩ U, SingleBlockLSymbolGaugeEquiv L' L
-
-/-- Any `GL`-invariant subset `S ⊆ SingleBlockLSymbols Nf m` covered by finitely many gauge orbits
-that are each closed in `S` satisfies `LocallyRigidSingleBlockLSymbols S`. -/
-theorem locallyRigidSingleBlockLSymbols_of_finite_closed_orbits
-    {r : ℕ} {Nf : Fin r → Fin r → Fin r → ℕ} {m : Fin r → ℕ}
-    {S : Set (SingleBlockLSymbols Nf m)}
-    (hInv : ∀ (G : ∀ a : Fin r, GL (Fin (m a)) ℂ) (L : SingleBlockLSymbols Nf m),
-      L ∈ S → regaugeSingleBlockLSymbols G L ∈ S)
-    {k : ℕ} (reps : Fin k → SingleBlockLSymbols Nf m)
-    (hCover : ∀ L ∈ S, ∃ i : Fin k, SingleBlockLSymbolGaugeEquiv L (reps i))
-    (hClosed : ∀ i : Fin k, ∃ F : Set (SingleBlockLSymbols Nf m), IsClosed F ∧
-      { L ∈ S | SingleBlockLSymbolGaugeEquiv L (reps i) } = S ∩ F) :
-    LocallyRigidSingleBlockLSymbols S := by
-  classical
-  refine ⟨hInv, fun L hL ↦ ?_⟩
-  choose F hFcl hFeq using hClosed
-  let bad : Finset (Fin k) :=
-    Finset.univ.filter fun i ↦ ¬ SingleBlockLSymbolGaugeEquiv L (reps i)
-  let K : Set (SingleBlockLSymbols Nf m) := ⋃ i ∈ bad, F i
-  have hKcl : IsClosed K := (Finset.finite_toSet bad).isClosed_biUnion fun i _ ↦ hFcl i
-  refine ⟨Kᶜ, hKcl.isOpen_compl, ?_, fun L' ⟨hL'S, hL'U⟩ ↦ ?_⟩
-  · intro hLK
-    simp only [K, Set.mem_iUnion, bad, Finset.mem_filter, Finset.mem_univ, true_and] at hLK
-    obtain ⟨i, hnot, hLF⟩ := hLK
-    exact hnot ((hFeq i).symm.subset ⟨hL, hLF⟩).right
-  · obtain ⟨i, hi⟩ := hCover L' hL'S
-    by_cases hEq : SingleBlockLSymbolGaugeEquiv L (reps i)
-    · exact hi.trans hEq.symm
-    · exfalso; apply hL'U
-      simp only [K, Set.mem_iUnion, bad, Finset.mem_filter, Finset.mem_univ, true_and]
-      exact ⟨i, hEq, ((hFeq i).subset ⟨hL'S, hi⟩).right⟩
 
 section PathInvarianceTheorems
 
@@ -586,83 +481,6 @@ theorem FusionPointwiseNormalMPSGroundPath.exists_regauged_subsequence_path :
     funext a u v; obtain rfl : u = 0 := Fin.eq_zero u; obtain rfl : v = 0 := Fin.eq_zero v
     simp only [G, mul_assoc, inv_mul_cancel, mul_one]
   rw [hGeq]
-
-/-- **Unconditional orbit-space path continuity:** every `FusionPointwiseNormalMPSGroundPath`
-induces a continuous path in the quotient orbit space `SingleBlockLSymbolOrbit Nf m` connecting
-the endpoint gauge classes `⟦singleBlockActionLMatrix WF VA₀ WA₀⟧` and
-`⟦singleBlockActionLMatrix WF VA₁ WA₁⟧`.
-Source: GLM23, `arXiv:2203.12563v3`, §5; SPC11, §II.F.2. -/
-theorem FusionPointwiseNormalMPSGroundPath.exists_continuous_orbit_path :
-    ∃ Lpath : unitInterval → SingleBlockLSymbols Nf m,
-      Lpath 0 = singleBlockActionLMatrix WF VA₀ WA₀ ∧
-      Lpath 1 = singleBlockActionLMatrix WF VA₁ WA₁ ∧
-      (∀ t : unitInterval, Lpath t ∈ RealizedSingleBlockLSymbols O WF m) ∧
-      Continuous (fun t ↦ Quotient.mk (SingleBlockLSymbolGaugeEquiv.setoid Nf m) (Lpath t)) := by
-  obtain ⟨Lpath, h0, h1, hReal, hSub⟩ :=
-    Q.exists_regauged_subsequence_path hχ VF WF hF hA₀ hA₁ hEnd₀ hEnd₁ hAct₀ hAct₁
-  refine ⟨Lpath, h0, h1, hReal, continuous_iff_continuousAt.mpr fun t₀ ↦ ?_⟩
-  rw [ContinuousAt, tendsto_nhds]; intro U hU ht₀
-  have hUpre : IsOpen (Quotient.mk (SingleBlockLSymbolGaugeEquiv.setoid Nf m) ⁻¹' U) :=
-    isOpen_coinduced.mp hU
-  by_contra hNot
-  obtain ⟨x, hx, hBad⟩ := exists_seq_forall_of_frequently (not_eventually.mp hNot)
-  obtain ⟨ρ, G, _, hTend⟩ := hSub t₀ x hx
-  obtain ⟨n, hn⟩ := (hTend.eventually (hUpre.mem_nhds ht₀)).exists
-  have hEq : Quotient.mk (SingleBlockLSymbolGaugeEquiv.setoid Nf m)
-        (regaugeSingleBlockLSymbols (G n) (Lpath (x (ρ n)))) =
-      Quotient.mk (SingleBlockLSymbolGaugeEquiv.setoid Nf m) (Lpath (x (ρ n))) :=
-    Quotient.sound ⟨G n, rfl⟩
-  have hn' : Quotient.mk (SingleBlockLSymbolGaugeEquiv.setoid Nf m)
-      (regaugeSingleBlockLSymbols (G n) (Lpath (x (ρ n)))) ∈ U := hn
-  rw [hEq] at hn'
-  exact hBad (ρ n) hn'
-
-/-- **Varying-bond pointwise-normal gauge-class invariance under local orbit openness (local
-Ocneanu rigidity):** whenever a gauge-invariant set `S ⊆ SingleBlockLSymbols Nf m` containing
-`RealizedSingleBlockLSymbols O WF m` satisfies `LocallyRigidSingleBlockLSymbols S`, the endpoints
-of any `FusionPointwiseNormalMPSGroundPath` have gauge-equivalent single-block action `L`-matrices.
-Source: GLM23, `arXiv:2203.12563v3`, §5 (line 1551); SPC11, §II.F.2. -/
-theorem FusionPointwiseNormalMPSGroundPath.singleBlockLSymbolGaugeEquiv_endpoints_of_locallyRigid
-    {S : Set (SingleBlockLSymbols Nf m)} (hSub : RealizedSingleBlockLSymbols O WF m ⊆ S)
-    (hRigid : LocallyRigidSingleBlockLSymbols S) :
-    SingleBlockLSymbolGaugeEquiv
-      (singleBlockActionLMatrix WF VA₀ WA₀) (singleBlockActionLMatrix WF VA₁ WA₁) := by
-  obtain ⟨Lpath, h0, h1, hReal, hSeq⟩ :=
-    Q.exists_regauged_subsequence_path hχ VF WF hF hA₀ hA₁ hEnd₀ hEnd₁ hAct₀ hAct₁
-  obtain ⟨hInv, hOpen⟩ := hRigid
-  have hLocal : ∀ t₀ : unitInterval, ∀ᶠ t in 𝓝 t₀,
-      SingleBlockLSymbolGaugeEquiv (Lpath t) (Lpath t₀) := by
-    intro t₀; obtain ⟨U, hUopen, hLt₀, hUorb⟩ := hOpen (Lpath t₀) (hSub (hReal t₀))
-    by_contra hNot
-    obtain ⟨x, hx, hBad⟩ := exists_seq_forall_of_frequently (not_eventually.mp hNot)
-    obtain ⟨ρ, G, _, hTend⟩ := hSeq t₀ x hx
-    obtain ⟨n, hn⟩ := (hTend.eventually (hUopen.mem_nhds hLt₀)).exists
-    have hEq := hUorb _ ⟨hInv (G n) _ (hSub (hReal (x (ρ n)))), hn⟩
-    have hReg : SingleBlockLSymbolGaugeEquiv
-        (regaugeSingleBlockLSymbols (G n) (Lpath (x (ρ n)))) (Lpath (x (ρ n))) := ⟨G n, rfl⟩
-    exact hBad (ρ n) (hReg.symm.trans hEq)
-  let C : Set unitInterval := { t | SingleBlockLSymbolGaugeEquiv (Lpath t) (Lpath 0) }
-  have hCopen : IsOpen C := isOpen_iff_mem_nhds.mpr fun t₀ ht₀ ↦
-    (hLocal t₀).mono fun t ht ↦ ht.trans ht₀
-  have hCclosed : IsClosed C := isOpen_compl_iff.mp (isOpen_iff_mem_nhds.mpr fun t₀ ht₀ ↦
-    (hLocal t₀).mono fun t ht htC ↦ ht₀ (ht.symm.trans htC))
-  have h10 : SingleBlockLSymbolGaugeEquiv (Lpath 1) (Lpath 0) := by
-    have hCuniv :=
-      IsClopen.eq_univ ⟨hCclosed, hCopen⟩ ⟨0, SingleBlockLSymbolGaugeEquiv.refl _⟩
-    change (1 : unitInterval) ∈ C; rw [hCuniv]; trivial
-  rw [h0, h1] at h10; exact h10.symm
-
-/-- `MPOTensor.ActionLMatrixGaugeEquiv` form of
-`FusionPointwiseNormalMPSGroundPath.singleBlockLSymbolGaugeEquiv_endpoints_of_locallyRigid`. -/
-theorem FusionPointwiseNormalMPSGroundPath.actionLMatrixGaugeEquiv_endpoints_of_locallyRigid
-    {S : Set (SingleBlockLSymbols Nf m)} (hSub : RealizedSingleBlockLSymbols O WF m ⊆ S)
-    (hRigid : LocallyRigidSingleBlockLSymbols S) :
-    ActionLMatrixGaugeEquiv (D₀ := fun _ : Fin 1 ↦ D₀) (D₁ := fun _ : Fin 1 ↦ D₁)
-      (M := fun a _ _ ↦ m a) WF (fun a _ _ ↦ VA₀ a) (fun a _ _ ↦ WA₀ a)
-      WF (fun a _ _ ↦ VA₁ a) (fun a _ _ ↦ WA₁ a) :=
-  (singleBlockLSymbolGaugeEquiv_iff_actionLMatrixGaugeEquiv WF VA₀ WA₀ WF VA₁ WA₁).mp
-    (Q.singleBlockLSymbolGaugeEquiv_endpoints_of_locallyRigid hχ VF WF hF hA₀ hA₁
-      hEnd₀ hEnd₁ hAct₀ hAct₁ hSub hRigid)
 
 end PathInvarianceTheorems
 

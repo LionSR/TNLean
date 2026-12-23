@@ -3,14 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockPointwisePhaseInvariance
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockUnconditionalRigidity
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockDualGaugeReduction
 
 /-!
 # Unconditional multi-block varying-bond fixed-`F` phase classification
 
-Combines multi-block local Ocneanu rigidity on `MultiBlockHaarCoupledPentagonLocus F`
-(`FusionMultiBlockOcneanuRigidity`), varying-bond permuted-regauged subsequence invariance
+Combines multi-block local Ocneanu rigidity (`FusionMultiBlockOcneanuRigidity`,
+`FusionMultiBlockUnconditionalRigidity`), varying-bond permuted-regauged subsequence invariance
 (`MultiBlockPointwisePhaseInvariance`), isometric multi-block endpoint embeddings
 (`MultiBlockFusionEndpointEmbedding`), the three-stage canonical parent path on
 `JointMixedPhysical` (`MultiBlockMixedCanonicalParentPath`), and unitary dual-gauge reduction
@@ -21,8 +21,8 @@ classification theorem for arbitrary `s ≥ 1`:
    (`IsSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF`) and right-endpoint block-permutation
    transport (`of_reindex_right`).
 2. **Embedded varying-bond multi-block invariance**
-   (`MultiBlockFusionPointwiseNormalMPSGroundPath`): necessity from a single Haar-cointegral,
-   unitarizable, or unitary endpoint for fixed `F`.
+   (`MultiBlockFusionPointwiseNormalMPSGroundPath`): necessity for fixed `F`, for every fusion
+   ring and, without one, from a single Haar-cointegral endpoint.
 3. **Unconditional varying-bond fixed-`F` necessity** on
    `IsSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF` (`actionLMatrixPermGaugeEquiv_of_*` and
    `unitaryActionLMatrixPermGaugeEquiv_of_isFusionRing_isUnitary`).
@@ -35,13 +35,10 @@ classification theorem for arbitrary `s ≥ 1`:
    (`isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_iff_unitaryActionLMatrixPermGaugeEquiv`
    and `isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_iff_actionLMatrixPermGaugeEquiv`).
 
-**Scope restriction (multi-block Haar/unitarizable endpoints, exact-MPS interior paths, and scalar
-physical Gram in sufficiency):** Necessity applies to varying-bond pointwise-normal exact-MPS ground
-paths whose `t = 0` endpoint carries `HasMultiBlockHaarCointegral` (automatically discharged for any
-unitarizable fusion-ring action with identity unit channel); sufficiency constructs the three-stage
-mixed-endpoint canonical parent path under joint scalar physical Gram and normalized dual/unit/cap
-data. Non-Haar coupled-pentagon solutions (witnessed by `MultiBlockNonHaarYangLeeCounterexample`)
-and beyond-MPS gapped Hamiltonian necessity remain open. See
+**Scope restriction (exact-MPS interior paths and scalar physical Gram in sufficiency):** Necessity
+applies to varying-bond pointwise-normal exact-MPS ground paths; sufficiency constructs the
+three-stage mixed-endpoint canonical parent path under joint scalar physical Gram and normalized
+dual/unit/cap data. Beyond-MPS gapped Hamiltonian necessity remains open. See
 `docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`.
 
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §§3 & 5 (`defphase`, lines 517–605,
@@ -211,22 +208,20 @@ theorem actionLMatrixPermGaugeEquiv_embedded_endpoints_of_hasMultiBlockHaarCoint
   rw [hL₀', hL₁'] at hL
   exact (multiBlockLSymbolPermGaugeEquiv_iff_actionLMatrixPermGaugeEquiv ..).mp hL
 
-/-- **Embedded multi-block varying-bond phase invariance for fusion rings from ONE unitarizable
-endpoint (fixed `F`).** -/
-theorem actionLMatrixPermGaugeEquiv_embedded_endpoints_of_isFusionRing_unitarizable
+/-- **Embedded multi-block varying-bond phase invariance for every fusion ring (fixed `F`).** -/
+theorem actionLMatrixPermGaugeEquiv_embedded_endpoints_of_isFusionRing
     {e : Fin r} {dual : Fin r → Fin r} (hN : MPOTensor.IsFusionRing Nf e dual)
     (hMe₀ : ∀ x y : Fin s, M₀ e x y = if x = y then 1 else 0)
-    {F : FusionFSymbols Nf} (hFmove : SatisfiesFusionSynthesisFMove WF F)
-    (hUnit₀ : IsUnitarizableMultiBlockLSymbol (actionLMatrix WF₀ VA₀ WA₀)) :
+    {F : FusionFSymbols Nf} (hFmove : SatisfiesFusionSynthesisFMove WF F) :
     ActionLMatrixPermGaugeEquiv WF₀ VA₀ WA₀ WF₁ VA₁ WA₁ := by
   obtain ⟨VA₀', WA₀', hAct₀', hL₀'⟩ := emb₀.exists_exact_action_lMatrix_eq hAct₀
   obtain ⟨VA₁', WA₁', hAct₁', hL₁'⟩ := emb₁.exists_exact_action_lMatrix_eq hAct₁
-  have hEq := Q.actionLMatrixPermGaugeEquiv_endpoints_of_isFusionRing_unitarizable hχ hD₀ hD₁
+  have hEq := Q.actionLMatrixPermGaugeEquiv_endpoints_of_isFusionRing hχ hD₀ hD₁
     VF WF hF (fun x ↦ isNormal_rotatePhysical_isometry emb₀.isometry (hA₀Norm x))
     (fun x ↦ isNormal_rotatePhysical_isometry emb₁.isometry (hA₁Norm x))
     (mb_blocksNotGaugePhaseEquiv_isometry emb₀.isometry hA₀Sep)
     (mb_blocksNotGaugePhaseEquiv_isometry emb₁.isometry hA₁Sep)
-    hEnd₀ hEnd₁ hAct₀' hAct₁' hN hMe₀ hFmove (hL₀'.symm ▸ hUnit₀)
+    hEnd₀ hEnd₁ hAct₀' hAct₁' hN hMe₀ hFmove
   have hL := (multiBlockLSymbolPermGaugeEquiv_iff_actionLMatrixPermGaugeEquiv ..).mpr hEq
   rw [hL₀', hL₁'] at hL
   exact (multiBlockLSymbolPermGaugeEquiv_iff_actionLMatrixPermGaugeEquiv ..).mp hL
@@ -293,23 +288,21 @@ theorem actionLMatrixPermGaugeEquiv_of_hasMultiBlockHaarCointegral
     (isMultiBlockGroundSpace_parent_rotatePhysical_isometry hs hD₁ hSpan₁ emb₁.isometry)
     hAct₀ hAct₁ hFmove hHaar₀
 
-/-- **Unconditional fixed-`F` multi-block phase necessity for fusion rings from ONE unitarizable
-endpoint.** -/
-theorem actionLMatrixPermGaugeEquiv_of_isFusionRing_unitarizable
+/-- **Unconditional fixed-`F` multi-block phase necessity for every fusion ring.** -/
+theorem actionLMatrixPermGaugeEquiv_of_isFusionRing
     {e : Fin r} {dual : Fin r → Fin r} (hN : MPOTensor.IsFusionRing Nf e dual)
     (hMe₀ : ∀ x y : Fin s, M₀ e x y = if x = y then 1 else 0)
-    (hUnit₀ : IsUnitarizableMultiBlockLSymbol (actionLMatrix WF₀ VA₀ WA₀))
     (hPhase : IsSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF F A₀ A₁ O₀ O₁ WF₀ WF₁) :
     ActionLMatrixPermGaugeEquiv WF₀ VA₀ WA₀ WF₁ VA₁ WA₁ := by
   rcases hPhase with ⟨d, χ, hχ, O, VF, WF, hF, hFmove, E₀, E₁, ⟨emb₀⟩, ⟨emb₁⟩, P, ⟨Q⟩⟩
-  exact Q.actionLMatrixPermGaugeEquiv_embedded_endpoints_of_isFusionRing_unitarizable hχ hD₀ hD₁
+  exact Q.actionLMatrixPermGaugeEquiv_embedded_endpoints_of_isFusionRing hχ hD₀ hD₁
     VF WF hF emb₀ emb₁ (fun x ↦ (hSpan₀.isInjective_one x).isNormal)
     (fun x ↦ (hSpan₁.isInjective_one x).isNormal)
     (blocksNotGaugePhaseEquiv_of_wordTupleSpanTop_one hD₀ hSpan₀)
     (blocksNotGaugePhaseEquiv_of_wordTupleSpanTop_one hD₁ hSpan₁)
     (isMultiBlockGroundSpace_parent_rotatePhysical_isometry hs hD₀ hSpan₀ emb₀.isometry)
     (isMultiBlockGroundSpace_parent_rotatePhysical_isometry hs hD₁ hSpan₁ emb₁.isometry)
-    hAct₀ hAct₁ hN hMe₀ hFmove hUnit₀
+    hAct₀ hAct₁ hN hMe₀ hFmove
 
 /-- **Unconditional fixed-`F` multi-block unitary gauge necessity for fusion rings** between
 unitary endpoint `actionLMatrix` families. -/

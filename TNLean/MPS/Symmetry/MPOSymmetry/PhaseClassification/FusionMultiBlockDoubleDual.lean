@@ -644,13 +644,5 @@ theorem doubleDualPhi_mul_inv (hd : MultiBlockWeakHopfData Nf M e dual F L K) (a
     (mul_ne_zero (hd.hγ _) (inv_ne_zero (hd.hγ _))))
     (inv_ne_zero (mul_ne_zero (hd.hγ _) (inv_ne_zero (hd.hγ _))))
 
-theorem doubleDualPhiInv_mul (hd : MultiBlockWeakHopfData Nf M e dual F L K) (a b c : Fin r) :
-    hd.doubleDualPhiInv a b c *ₘ doubleDualPhi hd.hN F a b c = 1 := by
-  dsimp only [doubleDualPhiInv]
-  rw [Matrix.smul_mul, hd.doubleDualPhi_sq, smul_smul, inv_mul_cancel₀, one_smul]
-  exact mul_ne_zero (mul_ne_zero (mul_ne_zero (hd.hγ _) (inv_ne_zero (hd.hγ _)))
-    (mul_ne_zero (hd.hγ _) (inv_ne_zero (hd.hγ _))))
-    (inv_ne_zero (mul_ne_zero (hd.hγ _) (inv_ne_zero (hd.hγ _))))
-
 end MultiBlockWeakHopfData
 end MPSTensor.MPOSymmetry

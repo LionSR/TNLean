@@ -18,9 +18,9 @@ associated with any invertible solution `L` of `MultiBlockCoupledPentagon F` ove
   (`antipode_mul`), and `S²(X) = G * X * G⁻¹` (`antipode_sq`) follow directly from matrix
   identities.
 * `MultiBlockWeakHopfData.pivotalElem`, `pivotalElemInv`, `pivotalMat_dual_conj`,
-  `pivotalMatInv_dual_conj`, `pivotalMat_conj_pairC`, `antipode_pivotalElem`,
-  `antipode_pivotalElemInv`, and `antipodeInv`: block-diagonal pivotal element `G`, conjugation
-  relations with `C_{a,y,x}`, `S(G) = G⁻¹`, and inverse antipode `S⁻¹(X) = G⁻¹ * S(X) * G`.
+  `pivotalMatInv_dual_conj`, `pivotalMat_conj_pairC`, and `antipodeInv`: block-diagonal pivotal
+  element `G`, conjugation relations with `C_{a,y,x}`, and inverse antipode
+  `S⁻¹(X) = G⁻¹ * S(X) * G`.
 -/
 
 open scoped BigOperators Matrix
@@ -475,31 +475,6 @@ theorem pivotalMat_conj_pairC (hd : MultiBlockWeakHopfData Nf M e dual F L K)
     _ = (hd.pivotalMatInv (dual a) y x)ᵀ := by
         rw [hd.hCiC a y x, Matrix.one_mul, Matrix.mul_one]
 
-/-- The antipode inverts the pivotal element: `S(G) = G⁻¹`. -/
-theorem antipode_pivotalElem (hd : MultiBlockWeakHopfData Nf M e dual F L K) :
-    hd.antipode hd.pivotalElem = hd.pivotalElemInv := by
-  funext a; ext ⟨x₁, y₁, i₁⟩ ⟨x₂, y₂, i₂⟩
-  simp only [antipode, pivotalElem, pivotalElemInv]
-  by_cases hx : x₁ = x₂
-  · subst hx; by_cases hy : y₁ = y₂
-    · subst hy
-      rw [mul_inv_cancel₀ (hd.hlam y₁), one_mul]
-      simp only [↓reduceDIte]
-      have h := congrFun (congrFun (hd.pivotalMat_dual_conj a x₁ y₁) i₁) i₂
-      simp only [Matrix.mul_apply, Matrix.transpose_apply, Finset.sum_mul] at h
-      rw [← h]; exact Finset.sum_comm
-    · simp only [hy, ↓reduceDIte]
-      exact mul_eq_zero_of_right _ (Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦ by
-        simp [Ne.symm hy])
-  · simp only [hx, ↓reduceDIte]
-    exact mul_eq_zero_of_right _ (Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦ by
-      by_cases hy : y₂ = y₁ <;> simp [hy, Ne.symm hx])
-
-/-- `S(G⁻¹) = G`. -/
-theorem antipode_pivotalElemInv (hd : MultiBlockWeakHopfData Nf M e dual F L K) :
-    hd.antipode hd.pivotalElemInv = hd.pivotalElem := by
-  rw [← hd.antipode_pivotalElem, hd.antipode_sq, mul_assoc, hd.pivotalElem_mul_inv, mul_one]
-
 /-- Inverse antipode `S⁻¹(X) = G⁻¹ * S(X) * G`. -/
 def antipodeInv (hd : MultiBlockWeakHopfData Nf M e dual F L K)
     (X : MultiBlockWeakHopfAlg M) : MultiBlockWeakHopfAlg M :=
@@ -510,15 +485,6 @@ theorem antipodeInv_antipode (hd : MultiBlockWeakHopfData Nf M e dual F L K)
   simp only [antipodeInv, hd.antipode_sq]
   rw [← mul_assoc, ← mul_assoc, hd.pivotalElemInv_mul, one_mul, mul_assoc,
     hd.pivotalElemInv_mul, mul_one]
-
-theorem antipode_antipodeInv (hd : MultiBlockWeakHopfData Nf M e dual F L K)
-    (X : MultiBlockWeakHopfAlg M) : hd.antipode (hd.antipodeInv X) = X := by
-  simp only [antipodeInv, hd.antipode_mul, hd.antipode_pivotalElem, hd.antipode_pivotalElemInv,
-    hd.antipode_sq]
-  calc hd.pivotalElemInv * (hd.pivotalElem * X * hd.pivotalElemInv * hd.pivotalElem)
-      = (hd.pivotalElemInv * hd.pivotalElem) * X * (hd.pivotalElemInv * hd.pivotalElem) := by
-        simp only [mul_assoc]
-    _ = X := by rw [hd.pivotalElemInv_mul, one_mul, mul_one]
 
 end MultiBlockWeakHopfData
 end MPSTensor.MPOSymmetry

@@ -25,18 +25,14 @@ off-Haar coupled-pentagon solutions:
    `locallyRigidMultiBlockLSymbols_nonzeroDimCoupledPentagonLocus`,
    `closure_orbit_inter_multiBlockCoupledPentagon_eq_of_nonzeroDim`, and
    `isClopen_multiBlockGaugeOrbit_of_nonzeroDim`: local orbit openness and full orbit clopenness
-   in `MultiBlockCoupledPentagonLocus F`, together with automatic inclusion of all unitary and
-   unitarizable fusion-ring solutions (`hasNonzeroMultiBlockGlobalDim_of_isUnitary`,
-   `hasNonzeroMultiBlockGlobalDim_of_isUnitarizable`).
+   in `MultiBlockCoupledPentagonLocus F`.
 4. `multiBlockLSymbolPermGaugeEquiv_endpoints_of_permuted_regauged_subsequence_path_of_nonzeroDim`
    and `actionLMatrixPermGaugeEquiv_endpoints_of_nonzeroDim`: unconditional varying-bond fixed-`F`
    phase invariance from a single nonzero-global-dimension endpoint.
 
-**Scope restriction (nonvanishing canonical global dimension):** The off-Haar local Ocneanu
-rigidity, full `GL`-orbit clopenness, and varying-bond phase-invariance results in this module
-retain the endpoint hypothesis `HasNonzeroMultiBlockGlobalDim` (`∀ t, λ_t(L) ≠ 0`, excluding
-degenerate coupled-pentagon solutions with vanishing canonical block global dimension, as well as
-beyond-MPS gapped paths). Documented in `docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`.
+The hypothesis `HasNonzeroMultiBlockGlobalDim` (`∀ t, λ_t(L) ≠ 0`) holds for every fusion ring:
+`FusionMultiBlockGlobalDimPos` proves this, and `FusionMultiBlockUnconditionalRigidity` states the
+results without it.
 
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §§3 & 5 (lines 517–605, 1240–1331,
 1551–1650); Etingof–Nikshych–Ostrik 2005, Thm. 2.28.
@@ -349,102 +345,6 @@ theorem isClopen_multiBlockGaugeOrbit_of_nonzeroDim (hN : IsFusionRing Nf e dual
     refine Filter.mem_of_superset ((hUopen.preimage continuous_subtypeVal).mem_nhds hxU)
       fun y hy ↦ (hUsub y.val hy y.property.2).trans ⟨G, hG⟩
 
-/-- Every unitary fusion-ring coupled-pentagon solution automatically satisfies
-`HasNonzeroMultiBlockGlobalDim` (`Re(λ_t(L)) > 0`). -/
-theorem hasNonzeroMultiBlockGlobalDim_of_isUnitary (hN : IsFusionRing Nf e dual)
-    (hMe : ∀ x y : Fin s, M e x y = if x = y then 1 else 0)
-    {F : FusionFSymbols Nf} {L : MultiBlockLSymbols Nf M}
-    (hPent : MultiBlockCoupledPentagon F L) (hU : IsUnitaryMultiBlockLSymbol L) :
-    HasNonzeroMultiBlockGlobalDim hN hMe L := by
-  have hLK : ∀ a b x y, L a b x y *ₘ (L a b x y)ᴴ = 1 := fun a b x y ↦ (hU a b x y).2
-  have hKL : ∀ a b x y, (L a b x y)ᴴ *ₘ L a b x y = 1 := fun a b x y ↦ (hU a b x y).1
-  have hL : L ∈ MultiBlockCoupledPentagonLocus F :=
-    ⟨fun a b x y ↦ ⟨(L a b x y)ᴴ, hLK a b x y, hKL a b x y⟩, hPent⟩
-  let K : MultiBlockLSymbolInv Nf M := fun a b x y ↦ (L a b x y)ᴴ
-  have hBC : ∀ a x t, multiBlockPairB hN hMe K a x t = (multiBlockPairC hN hMe L a x t)ᴴ :=
-    fun _ _ _ ↦ rfl
-  intro t
-  have htr_of_inv : ∀ (a : Fin r) (x : Fin s)
-      (Ci : Matrix (Fin (M (dual a) x t)) (Fin (M a t x)) ℂ),
-      multiBlockPairC hN hMe L a x t *ₘ Ci = 1 →
-      Ci *ₘ multiBlockPairC hN hMe L a x t = 1 →
-      (canonicalMultiBlockCointegralWeight hN hMe L (dual a) x t).trace =
-        ∑ j, ∑ i, Ci j i * star (Ci j i) := fun a x Ci hCCi hCiC ↦ by
-    have hBBi : multiBlockPairB hN hMe K a x t *ₘ Ciᴴ = 1 := by
-      rw [hBC, ← Matrix.conjTranspose_mul, hCiC, Matrix.conjTranspose_one]
-    rw [← Matrix.trace_transpose,
-      canonicalMultiBlockCointegralWeight_dual_transpose hN hMe hLK hKL hPent a x t hCCi hBBi]
-    simp [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Matrix.conjTranspose_apply]
-  have hterm_nonneg : ∀ (a : Fin r) (x : Fin s),
-      0 ≤ ((canonicalMultiBlockCointegralWeight hN hMe L (dual a) x t).trace).re := by
-    intro a x
-    obtain ⟨Ci, hCCi, hCiC⟩ := exists_multiBlockPairC_inv hN hMe hL a x t
-    rw [htr_of_inv a x Ci hCCi hCiC, Complex.re_sum]
-    refine Finset.sum_nonneg fun j _ ↦ ?_
-    rw [Complex.re_sum]
-    refine Finset.sum_nonneg fun i _ ↦ ?_
-    rw [Complex.star_def, Complex.mul_conj, Complex.ofReal_re]
-    exact Complex.normSq_nonneg _
-  have he_pos : 0 < ((canonicalMultiBlockCointegralWeight hN hMe L (dual e) t t).trace).re := by
-    obtain ⟨Ci, hCCi, hCiC⟩ := exists_multiBlockPairC_inv hN hMe hL e t t
-    have htr := htr_of_inv e t Ci hCCi hCiC
-    have hMett : M e t t = 1 := by simp [hMe]
-    have hMdett : M (dual e) t t = 1 := by
-      rw [isTransposeDual_of_mem_multiBlockCoupledPentagonLocus hN hMe hL e t t, hMett]
-    let i0 : Fin (M e t t) := ⟨0, by omega⟩
-    let j0 : Fin (M (dual e) t t) := ⟨0, by omega⟩
-    have hCi_ne : Ci j0 i0 ≠ 0 := by
-      intro h0
-      have h1 := congrFun (congrFun hCCi i0) i0
-      rw [Matrix.mul_apply, Matrix.one_apply_eq,
-        Finset.sum_eq_single j0 (fun j _ hj ↦ absurd (Fin.ext (by omega)) hj) (by simp),
-        h0, mul_zero] at h1
-      exact zero_ne_one h1
-    rw [htr, Complex.re_sum]
-    refine Finset.sum_pos' (fun j _ ↦ ?_) ⟨j0, Finset.mem_univ _, ?_⟩
-    · rw [Complex.re_sum]
-      exact Finset.sum_nonneg fun i _ ↦ by
-        rw [Complex.star_def, Complex.mul_conj, Complex.ofReal_re]; exact Complex.normSq_nonneg _
-    · rw [Complex.re_sum]
-      refine Finset.sum_pos' (fun i _ ↦ by
-        rw [Complex.star_def, Complex.mul_conj, Complex.ofReal_re]; exact Complex.normSq_nonneg _)
-        ⟨i0, Finset.mem_univ _, by
-          rw [Complex.star_def, Complex.mul_conj, Complex.ofReal_re]
-          exact Complex.normSq_pos.mpr hCi_ne⟩
-  have hre_pos : 0 < (canonicalMultiBlockGlobalDim hN hMe L t).re := by
-    let dPerm : Equiv.Perm (Fin r) := ⟨dual, dual, hN.dual_dual, hN.dual_dual⟩
-    have hsum : canonicalMultiBlockGlobalDim hN hMe L t =
-        ∑ a, ∑ x, (canonicalMultiBlockCointegralWeight hN hMe L (dual a) x t).trace := by
-      unfold canonicalMultiBlockGlobalDim
-      exact (Equiv.sum_comp dPerm _).symm
-    rw [hsum, Complex.re_sum]
-    refine Finset.sum_pos' (fun a _ ↦ by
-        rw [Complex.re_sum]; exact Finset.sum_nonneg fun x _ ↦ hterm_nonneg a x)
-      ⟨e, Finset.mem_univ _, by
-        rw [Complex.re_sum]
-        exact Finset.sum_pos' (fun x _ ↦ hterm_nonneg e x) ⟨t, Finset.mem_univ _, he_pos⟩⟩
-  intro h0; rw [h0, Complex.zero_re] at hre_pos; exact lt_irrefl _ hre_pos
-
-/-- Every unitarizable fusion-ring coupled-pentagon solution automatically satisfies
-`HasNonzeroMultiBlockGlobalDim`. -/
-theorem hasNonzeroMultiBlockGlobalDim_of_isUnitarizable (hN : IsFusionRing Nf e dual)
-    (hMe : ∀ x y : Fin s, M e x y = if x = y then 1 else 0)
-    {F : FusionFSymbols Nf} {L : MultiBlockLSymbols Nf M}
-    (hPent : MultiBlockCoupledPentagon F L) (hUnit : IsUnitarizableMultiBlockLSymbol L) :
-    HasNonzeroMultiBlockGlobalDim hN hMe L := by
-  obtain ⟨U, hUU, G, rfl⟩ := hUnit
-  have hUeq : U = regaugeMultiBlockLSymbols (fun a x y ↦ (G a x y)⁻¹)
-      (regaugeMultiBlockLSymbols G U) := by
-    rw [regaugeMultiBlockLSymbols_mul]
-    have h1 : (fun a x y ↦ (G a x y)⁻¹ * G a x y) = fun _ _ _ ↦ 1 :=
-      funext fun _ ↦ funext fun _ ↦ funext fun _ ↦ inv_mul_cancel _
-    rw [h1, regaugeMultiBlockLSymbols_one]
-  have hPentU : MultiBlockCoupledPentagon F U := by
-    rw [hUeq]; exact multiBlockCoupledPentagon_regauge F _ hPent
-  have hUmem : U ∈ MultiBlockCoupledPentagonLocus F :=
-    ⟨isInvertibleMultiBlockLSymbol_of_isUnitary hUU, hPentU⟩
-  exact hasNonzeroMultiBlockGlobalDim_regauge hN hMe hUmem G
-    (hasNonzeroMultiBlockGlobalDim_of_isUnitary hN hMe hPentU hUU)
 end OffHaarRigidityAndClopenness
 
 /-! ### Off-Haar path invariance and varying-bond phase invariance upgrade -/

@@ -24,8 +24,7 @@ Haar-cointegral assumption:
    NIM-rep eigenvector `d_a * v_w` forces full rank on every pairing block `C_{a,x,z}` and
    `B_{a,x,z}`, proving `M (dual b) x w = M b w x` and two-sided invertibility of both blocks.
 4. `canonicalMultiBlockGram_dual`, `canonicalMultiBlockGram_mul_cointegralWeight`,
-   `canonicalMultiBlockCointegralWeight_mul_gram`, `canonicalMultiBlockGram_det_ne_zero`, and
-   `canonicalMultiBlockCointegralWeight_dual_transpose`: invertibility of the transposed pairing
+   `canonicalMultiBlockGram_det_ne_zero`, and `canonicalMultiBlockCointegralWeight_dual_transpose`: invertibility of the transposed pairing
    Gram matrix `(B_{c*,x,t} * C_{c*,x,t})ᵀ` across the entire coupled-pentagon locus.
 
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §3 (`coupledpent`, lines 517–605);
@@ -741,16 +740,6 @@ theorem canonicalMultiBlockGram_mul_cointegralWeight (hN : IsFusionRing Nf e dua
     canonicalMultiBlockGram hN hMe L c x t *
       canonicalMultiBlockCointegralWeight hN hMe L c x t = 1 := by
   obtain ⟨Ginv, h1, _⟩ := canonicalMultiBlockGram_invertible hN hMe hL c x t
-  dsimp only [canonicalMultiBlockCointegralWeight]; rwa [Matrix.inv_eq_right_inv h1]
-
-/-- Left inverse identity `canonicalMultiBlockCointegralWeight * canonicalMultiBlockGram = 1`. -/
-theorem canonicalMultiBlockCointegralWeight_mul_gram (hN : IsFusionRing Nf e dual)
-    (hMe : ∀ x y : Fin s, M e x y = if x = y then 1 else 0)
-    {F : FusionFSymbols Nf} {L : MultiBlockLSymbols Nf M}
-    (hL : L ∈ MultiBlockCoupledPentagonLocus F) (c : Fin r) (x t : Fin s) :
-    canonicalMultiBlockCointegralWeight hN hMe L c x t *
-      canonicalMultiBlockGram hN hMe L c x t = 1 := by
-  obtain ⟨Ginv, h1, h2⟩ := canonicalMultiBlockGram_invertible hN hMe hL c x t
   dsimp only [canonicalMultiBlockCointegralWeight]; rwa [Matrix.inv_eq_right_inv h1]
 
 /-- Nonvanishing determinant of `canonicalMultiBlockGram` on `MultiBlockCoupledPentagonLocus F`. -/

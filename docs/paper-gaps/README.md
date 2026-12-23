@@ -1181,51 +1181,18 @@ For the matrix product operator symmetries of arXiv:2203.12563:
   representation identity alone does not determine the list.
 - `glm23_mpo_symmetric_mps_scope.tex` (scope restriction, open) records the
   formal scope of MPO-symmetric MPS phases: arbitrary-boundary reconstruction,
-  multiplicity `F`/`L` matrices, joint gauge-equivalence upgrades of the
-  injective phase theorem (`InjectivePhaseClassification.lean`), multi-block
-  differentiable necessity (`ActionLMatrixGaugeEquiv.lean`), joint block
-  slice-adjoint duality (`JointBlockSliceAdjoint.lean`), the scoped
-  block-injective phase classification theorem
-  (`BlockInjectivePhaseClassification.lean`), general fusion-category pointwise
-  exact-MPS phase invariance (`FusionPointwise*.lean`), and explicit local
-  Ocneanu rigidity of the single-block coupled pentagon locus for every
-  `m ≤ 1` left-cancellative fusion action (including all finite-group,
-  Fibonacci, Ising, and Tambara–Yamagami single-block actions) and for the
-  multiplicity-2 regular `Rep(S₃)` action (`FusionFSymbols.lean`,
-  `SingleBlockCoupledPentagon.lean`, `FusionLocalOcneanuRigidity.lean`,
-  `RepS3LocalOcneanuRigidity.lean`), as well
-  as general arbitrary-multiplicity ($m_a \ge 1$) local Ocneanu rigidity on the
-  entire single-block coupled-pentagon locus for any fusion ring — proving
-  `HasHaarCointegral` unconditionally without unitarity or unitarizability by
-  specializing the multi-block weak-Hopf algebra and global-dimension
-  positivity theorem (`FusionMultiBlockGlobalDimPos.lean`) at `s = 1` and
-  applying the Larson–Radford trace collapse (`FusionHopfCointegral.lean`,
-  alongside an explicit non-unitarizable `ℤ₂` witness) — and unconditional varying-bond phase
-  classification (`FusionHaarCointegral.lean`,
-  `FusionUnconditionalPhaseClassification.lean`), as well as multi-block
-  ($s \ge 1$) coupled-pentagon realization, extended module-endomorphism
-  coproduct, weight-parameterized and automatic-NIM-eigenvector Haar cointegral,
-  coboundary-rescaled unitary gauge upgrade, local Ocneanu rigidity, relative
-  orbit clopenness, and regauged-subsequence/continuous path gauge invariance on
-  the multi-block Haar locus (`MultiBlockCoupledPentagon.lean`,
-  `FusionMultiBlockCoproduct.lean`, `FusionMultiBlockWeightedHaar.lean`,
-  `FusionMultiBlockHaarCointegral.lean`, `FusionMultiBlockOcneanuRigidity.lean`),
-  unconditional varying-bond multi-block pointwise exact-MPS phase invariance,
-  bidirectional fixed-`F` multi-block phase classification via isometric
-  endpoint embeddings and three-stage canonical parent paths, and an explicit
-  Yang–Lee Fibonacci witness showing strictness of the multi-block Haar boundary
-  (`MultiBlockSameGroundSpaceInvariance.lean` through
-  `MultiBlockNonHaarYangLeeCounterexample.lean`), and the off-Haar multi-block
-  canonical matrix cointegral theory — automatic multi-block Frobenius
-  reciprocity, continuous `GL`-covariant matrix cointegral, nonzero-global-dim
-  local Ocneanu rigidity, full orbit clopenness, varying-bond phase invariance,
-  and unconditional Yang–Lee Fibonacci off-Haar rigidity and phase invariance
-  (`FusionMultiBlockFrobeniusReciprocity.lean`,
-  `FusionMultiBlockFrobeniusCointegral.lean`,
-  `FusionMultiBlockCanonicalRigidity.lean`,
-  `MultiBlockOffHaarYangLeeRigidity.lean`), alongside the remaining vanishing
-  canonical global-dimension (`λ_t(L) = 0`), non-scalar Gram sufficiency, and
-  beyond-exact-MPS path frontier.
+  multiplicity `F`/`L` matrices and their joint gauge law, the scoped injective
+  and block-injective phase theorems (`InjectivePhaseClassification.lean`,
+  `BlockInjectivePhaseClassification.lean`), local Ocneanu rigidity on the
+  whole single-block and multi-block coupled-pentagon loci of every fusion ring
+  (`FusionHopfCointegral.lean`, `FusionMultiBlockUnconditionalRigidity.lean`),
+  necessity of `L`-matrix equivalence along varying-bond pointwise-normal paths,
+  and two-way classifications with prescribed `F`-symbols under stated Gram and
+  normalization hypotheses (`FusionUnconditionalPhaseClassification.lean`,
+  `MultiBlockUnconditionalPhaseClassification.lean`,
+  `MultiBlockUnequalBondPhaseClassification.lean`). Sufficiency for non-scalar
+  physical Gram matrices and necessity for paths leaving the exact-MPS ground
+  spaces remain open.
 - `glm23_mixed_path_parent_commutation.tex` (scope restriction, open) records
   that Section 5 takes the canonical parent along the mixed path without
   showing that it commutes with the common operators, gives an explicit
