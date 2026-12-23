@@ -7,6 +7,7 @@ import TNLean.MPS.Tensor.Words.WordSpan
 import TNLean.MPS.Tensor.Words.TracePairing
 import TNLean.MPS.Tensor.Words.OneSidedInverse
 import QICLean.Algebra.MatrixAlgebra.SkolemNoether
+import QICLean.Kraus.Blocking
 
 /-!
 # Fundamental Theorem with finite-length MPV agreement
@@ -115,16 +116,6 @@ variable {α : Type*} {D : ℕ}
 def SameMPVFrom (N₀ : ℕ) (A B : MPTensor α (Fin D)) : Prop :=
   ∀ (N : ℕ), N₀ ≤ N → ∀ (σ : Fin N → α), mpv A σ = mpv B σ
 
-/-- `SameMPV` implies `SameMPVFrom N₀` for any `N₀`. -/
-theorem _root_.MPTensor.SameMPV.sameMPVFrom {A B : MPTensor α (Fin D)} (h : SameMPV A B) (N₀ : ℕ) :
-    SameMPVFrom N₀ A B :=
-  fun N _ σ => h N σ
-
-/-- `SameMPVFrom 0` is equivalent to `SameMPV`. -/
-theorem sameMPVFrom_zero_iff {A B : MPTensor α (Fin D)} :
-    SameMPVFrom 0 A B ↔ SameMPV A B :=
-  ⟨fun h N σ => h N (Nat.zero_le N) σ, fun h => h.sameMPVFrom 0⟩
-
 /-! ## Trace agreement on word extensions -/
 
 /-- If `SameMPVFrom N₀ A B`, then `tr(Kraus.evalWord A w) = tr(Kraus.evalWord B w)` for
@@ -137,199 +128,57 @@ lemma SameMPVFrom.trace_evalWord_of_length_ge
   simp only [mpv, coeff, List.ofFn_get] at this
   exact this
 
-/-! ## Auxiliary: word span for injective tensors -/
-
-/-- For an injective tensor, `Kraus.wordSpan A n = ⊤` for all `n ≥ 1`. -/
-theorem wordSpan_eq_top_of_isInjective [Finite α]
-    {A : MPTensor α (Fin D)} (hA : Kraus.IsInjective A)
-    {n : ℕ} (hn : 0 < n) : Kraus.wordSpan A n = ⊤ := by
-  classical
-  have := Fintype.ofFinite α
-  obtain ⟨c, hc⟩ := hA.exists_decomposition 1
-  induction n with
-  | zero => omega
-  | succ n ih =>
-    rcases n.eq_zero_or_pos with rfl | hn'
-    · -- Base case: Kraus.wordSpan A 1 = span(range A) = ⊤
-      rw [eq_top_iff, ← hA.span_eq_top]
-      apply Submodule.span_le.mpr
-      rintro _ ⟨i, rfl⟩
-      have : A i = Kraus.evalWord A [i] := by simp
-      rw [this]; exact Kraus.evalWord_mem_wordSpan A [i]
-    · -- Inductive step: Kraus.wordSpan A n ≤ Kraus.wordSpan A (n+1)
-      rw [eq_top_iff, ← ih hn']
-      apply Submodule.span_le.mpr
-      rintro _ ⟨σ, rfl⟩
-      have key : Kraus.evalWord A (List.ofFn σ) =
-          ∑ i, c i • Kraus.evalWord A (List.ofFn σ ++ [i]) := by
-        conv_lhs => rw [show Kraus.evalWord A (List.ofFn σ) = Kraus.evalWord A (List.ofFn σ) * 1
-          from (mul_one _).symm, hc, Finset.mul_sum]
-        simp only [Algebra.mul_smul_comm, Kraus.evalWord_append, Kraus.evalWord_cons,
-          Kraus.evalWord_nil, mul_one]
-      dsimp only
-      rw [show Kraus.evalWord A (List.ofFn σ) =
-          ∑ i, c i • Kraus.evalWord A (List.ofFn σ ++ [i]) from key]
-      exact Submodule.sum_mem _ fun i _ =>
-        Submodule.smul_mem _ _ (by
-          have := Kraus.evalWord_mem_wordSpan A (List.ofFn σ ++ [i])
-          rwa [show (List.ofFn σ ++ [i]).length = n + 1 from by simp] at this)
-
 /-! ## Main results -/
 
-/-- **Finite-length agreement implies full agreement** for injective tensors.
+/-- The words of any positive length in an injective tensor span the full matrix algebra. -/
+theorem wordSpan_eq_top_of_isInjective {A : MPTensor α (Fin D)} (hA : Kraus.IsInjective A)
+    {n : ℕ} (hn : 0 < n) : Kraus.wordSpan A n = ⊤ :=
+  Kraus.isNBlkInjective_of_le zero_lt_one (Kraus.isNBlkInjective_one_of_isInjective hA) hn
 
-If `SameMPVFrom N₀ A B` with `A` injective, then `SameMPV A B`.  The proof
-proceeds in three steps: (1) `Kraus.wordSpan B N₀ = ⊤` by composition identity
-and finrank transfer; (2) `S = Σ cᵢ Bⁱ = 1` by trace nondegeneracy;
-(3) downward induction on word length using the `A`-decomposition of `1`. -/
-theorem sameMPV_of_sameMPVFrom_of_injective [NeZero D] [Finite α]
-    {A B : MPTensor α (Fin D)}
-    (hA : Kraus.IsInjective A)
-    {N₀ : ℕ} (hFrom : SameMPVFrom N₀ A B) :
-    SameMPV A B := by
-  have := Fintype.ofFinite α
-  -- Handle N₀ = 0 trivially.
-  rcases N₀.eq_zero_or_pos with rfl | hN₀
-  · exact sameMPVFrom_zero_iff.mp hFrom
-  -- N₀ ≥ 1. Set up decomposition.
+/-- **The single-block Fundamental Theorem from finite lengths.** If `A` is injective and `A`, `B`
+have the same MPV coefficients at every length `N ≥ N₀`, for some threshold `N₀`, then `A` and `B`
+are gauge equivalent.
+
+For `k ≥ 1`, `k ≥ N₀`, the tensors of words of length `k` have the same MPV family and that of `A`
+is injective, so there is one gauge `X_k` with `B^w = X_k A^w X_k⁻¹` for all words of length `k`.
+Expand `1` in the words `A^w` of length `k` and compare `B^w B^i` with `X_{k+1} A^w A^i X_{k+1}⁻¹`:
+the gauge `X_{k+1}` relates the letters. -/
+theorem fundamentalTheorem_singleBlock_finiteLength [Finite α] {A B : MPTensor α (Fin D)}
+    (hA : Kraus.IsInjective A) {N₀ : ℕ} (hFrom : SameMPVFrom N₀ A B) :
+    GaugeEquiv A B := by
   classical
-  obtain ⟨c, hc⟩ := hA.exists_decomposition 1
-  -- ── Step 1: Kraus.wordSpan B N₀ = ⊤ (composition identity) ──
-  have hWB : Kraus.wordSpan B N₀ = ⊤ := by
-    let genA := fun σ : Fin N₀ → α => Kraus.evalWord A (List.ofFn σ)
-    let genB := fun σ : Fin N₀ → α => Kraus.evalWord B (List.ofFn σ)
-    let lcA := Fintype.linearCombination ℂ genA
-    let lcB := Fintype.linearCombination ℂ genB
-    let ΦA := traceMulRightPi (D := D) A
-    let ΦB := traceMulRightPi (D := D) B
-    have hSurjA : Function.Surjective lcA :=
-      (span_range_eq_top_iff_surjective_fintypeLinearCombination ℂ genA).mp
-        (wordSpan_eq_top_of_isInjective hA hN₀)
-    -- Composition identity: Φ_A ∘ lc_A = Φ_B ∘ lc_B
-    have hComp : (ΦA ∘ₗ lcA) = (ΦB ∘ₗ lcB) := by
-      apply LinearMap.ext; intro α; apply funext; intro j
-      change Matrix.trace (lcA α * A j) = Matrix.trace (lcB α * B j)
-      simp only [lcA, lcB, Fintype.linearCombination_apply, Finset.sum_mul,
-        smul_mul_assoc, Matrix.trace_sum, Matrix.trace_smul, smul_eq_mul]
-      apply Finset.sum_congr rfl; intro σ _
-      conv_lhs => rw [show Kraus.evalWord A (List.ofFn σ) * A j =
-          Kraus.evalWord A (List.ofFn σ ++ [j]) from by
-        rw [show A j = Kraus.evalWord A [j] from by simp, ← Kraus.evalWord_append]]
-      conv_rhs => rw [show Kraus.evalWord B (List.ofFn σ) * B j =
-          Kraus.evalWord B (List.ofFn σ ++ [j]) from by
-        rw [show B j = Kraus.evalWord B [j] from by simp, ← Kraus.evalWord_append]]
-      have key := hFrom.trace_evalWord_of_length_ge
-        (show N₀ ≤ (List.ofFn σ ++ [j]).length by simp)
-      rw [key]
-    -- Range inclusion → ker Φ_B = ⊥
-    have hRange : ΦA.range ≤ ΦB.range := by
-      rw [show ΦA.range = (ΦA ∘ₗ lcA).range from by
-        simp [LinearMap.range_comp, LinearMap.range_eq_top.2 hSurjA], hComp]
-      exact LinearMap.range_comp_le_range lcB ΦB
-    have hKerΦB : ΦB.ker = ⊥ :=
-      ker_bot_of_range_le ΦA ΦB (traceMulRightPi_ker_eq_bot hA) hRange
-    -- Equal kernels → equal range dimensions → lc_B surjective
-    have hKerEq : lcA.ker = lcB.ker := by
-      ext α
-      have h1 : (ΦA ∘ₗ lcA) α = (ΦB ∘ₗ lcB) α := congrFun (congrArg DFunLike.coe hComp) α
-      constructor
-      · intro hα
-        simp only [LinearMap.comp_apply, LinearMap.mem_ker.mp hα, map_zero] at h1
-        exact LinearMap.mem_ker.mpr (LinearMap.ker_eq_bot'.mp hKerΦB _ h1.symm)
-      · intro hα
-        simp only [LinearMap.comp_apply, LinearMap.mem_ker.mp hα, map_zero] at h1
-        exact LinearMap.mem_ker.mpr
-          (LinearMap.ker_eq_bot'.mp (traceMulRightPi_ker_eq_bot hA) _ h1)
-    have hSurjB : Function.Surjective lcB := by
-      rw [← LinearMap.range_eq_top]
-      have hRkA := LinearMap.finrank_range_add_finrank_ker lcA
-      have hRkB := LinearMap.finrank_range_add_finrank_ker lcB
-      rw [LinearMap.range_eq_top.mpr hSurjA, hKerEq] at hRkA
-      apply Submodule.eq_top_of_finrank_eq
-      have := finrank_top (R := ℂ) (M := Matrix (Fin D) (Fin D) ℂ)
-      omega
-    exact (span_range_eq_top_iff_surjective_fintypeLinearCombination ℂ genB).mpr hSurjB
-  -- ── Step 2: S = 1 (trace nondegeneracy) ──
-  set S := ∑ i, c i • B i
-  have hS : S = 1 := by
-    suffices h : S - 1 = 0 from sub_eq_zero.mp h
-    apply (Matrix.ext_iff_trace_mul_right (A := S - 1) (B := 0)).2
-    intro N
-    -- The linear functional tr((S−1) · _) vanishes on Kraus.wordSpan B N₀ = ⊤
-    have hf : (Matrix.traceLinearMap (Fin D) ℂ ℂ).comp
-        (LinearMap.mulLeft ℂ (S - 1)) = 0 := by
-      apply LinearMap.ext_on_range
-        (v := fun σ : Fin N₀ → α => Kraus.evalWord B (List.ofFn σ))
-        (hv := hWB)
-      intro σ
-      simp only [LinearMap.comp_apply, LinearMap.mulLeft_apply,
-        Matrix.traceLinearMap_apply, LinearMap.zero_apply, sub_mul, map_sub,
-        one_mul]
-      -- Goal: tr(S · Kraus.evalWord B (List.ofFn σ)) - tr(Kraus.evalWord B (List.ofFn σ)) = 0
-      -- Both sides equal tr(Kraus.evalWord A (List.ofFn σ))
-      have h_SN : Matrix.trace (S * Kraus.evalWord B (List.ofFn σ)) =
-          Matrix.trace (Kraus.evalWord A (List.ofFn σ)) := by
-        change Matrix.trace ((∑ i, c i • B i) * Kraus.evalWord B (List.ofFn σ)) = _
-        rw [Finset.sum_mul]
-        simp only [smul_mul_assoc, Matrix.trace_sum, Matrix.trace_smul,
-          smul_eq_mul, ← Kraus.evalWord_cons]
-        have : Matrix.trace (Kraus.evalWord A (List.ofFn σ)) =
-            ∑ i, c i * Matrix.trace (Kraus.evalWord A (i :: List.ofFn σ)) := by
-          conv_lhs => rw [show Kraus.evalWord A (List.ofFn σ) = 1 * Kraus.evalWord A (List.ofFn σ)
-            from (one_mul _).symm, hc, Finset.sum_mul]
-          simp only [smul_mul_assoc, Matrix.trace_sum, Matrix.trace_smul,
-            smul_eq_mul, ← Kraus.evalWord_cons]
-        rw [this]; apply Finset.sum_congr rfl; intro i _; congr 1
-        exact (hFrom.trace_evalWord_of_length_ge (w := i :: List.ofFn σ) (by simp)).symm
-      rw [h_SN, (hFrom.trace_evalWord_of_length_ge (show N₀ ≤ (List.ofFn σ).length by simp)).symm,
-        sub_self]
-    simpa [Matrix.traceLinearMap_apply, LinearMap.mulLeft_apply]
-      using congrFun (congrArg DFunLike.coe hf) N
-  -- ── Step 3: SameMPV by downward induction ──
-  suffices h_all : ∀ w : List α,
-      Matrix.trace (Kraus.evalWord A w) = Matrix.trace (Kraus.evalWord B w) by
-    intro N σ; simpa [mpv, coeff] using h_all (List.ofFn σ)
-  -- Induction on k = N₀ − |w|
-  suffices h_k : ∀ k, ∀ w : List α, w.length + k = N₀ →
-      Matrix.trace (Kraus.evalWord A w) = Matrix.trace (Kraus.evalWord B w) by
-    intro w
-    by_cases hle : N₀ ≤ w.length
-    · exact hFrom.trace_evalWord_of_length_ge hle
-    · exact h_k (N₀ - w.length) w (by omega)
-  intro k; induction k with
-  | zero => exact fun w hw => hFrom.trace_evalWord_of_length_ge (by omega)
-  | succ k ih =>
-    intro w hw
-    -- Decompose using A: tr(w_A) = Σ cᵢ tr((w++[i])_A)
-    have hA_sum : Matrix.trace (Kraus.evalWord A w) =
-        ∑ i : α, c i * Matrix.trace (Kraus.evalWord A (w ++ [i])) := by
-      conv_lhs => rw [show Kraus.evalWord A w = Kraus.evalWord A w * 1 from (mul_one _).symm, hc,
-        Finset.mul_sum]
-      simp only [Algebra.mul_smul_comm, Matrix.trace_sum, Matrix.trace_smul, smul_eq_mul]
-      apply Finset.sum_congr rfl; intro i _; congr 1
-      rw [show A i = Kraus.evalWord A [i] from by simp, ← Kraus.evalWord_append]
-    -- Decompose using B (S = 1): tr(w_B) = Σ cᵢ tr((w++[i])_B)
-    have hB_sum : Matrix.trace (Kraus.evalWord B w) =
-        ∑ i : α, c i * Matrix.trace (Kraus.evalWord B (w ++ [i])) := by
-      conv_lhs => rw [show Kraus.evalWord B w = Kraus.evalWord B w * 1 from (mul_one _).symm,
-        show (1 : Matrix (Fin D) (Fin D) ℂ) = S from hS.symm, Finset.mul_sum]
-      simp only [Algebra.mul_smul_comm, Matrix.trace_sum, Matrix.trace_smul, smul_eq_mul]
-      apply Finset.sum_congr rfl; intro i _; congr 1
-      rw [show B i = Kraus.evalWord B [i] from by simp, ← Kraus.evalWord_append]
-    rw [hA_sum, hB_sum]
-    apply Finset.sum_congr rfl; intro i _; congr 1
-    exact ih (w ++ [i]) (by simp; omega)
+  have := Fintype.ofFinite α
+  have hword : ∀ k, 0 < k → N₀ ≤ k → ∃ X : GL (Fin D) ℂ, ∀ w : List α, w.length = k →
+      Kraus.evalWord B w = X.val * Kraus.evalWord A w * X⁻¹.val := fun k hk hN => by
+    have hinj : Kraus.IsInjective (Kraus.block A k) :=
+      (Kraus.isNBlkInjective_iff_isInjective_block A k).1 (wordSpan_eq_top_of_isInjective hA hk)
+    obtain ⟨X, hX⟩ := fundamentalTheorem_singleBlock (B := Kraus.block B k) hinj fun N σ => by
+      rcases N.eq_zero_or_pos with rfl | hNpos
+      · simp [mpv, coeff]
+      · simp only [mpv, coeff, Kraus.evalWord_block_ofFn]
+        exact hFrom.trace_evalWord_of_length_ge
+          (by simpa using hN.trans (Nat.le_mul_of_pos_left k hNpos))
+    refine ⟨X, fun w hw => ?_⟩
+    subst hw
+    simpa using hX w.get
+  obtain ⟨X, hX⟩ := hword (N₀ + 1) N₀.succ_pos N₀.le_succ
+  obtain ⟨Y, hY⟩ := hword (N₀ + 2) (N₀ + 1).succ_pos (by omega)
+  refine ⟨Y, fun i => ?_⟩
+  -- Both sides of `X M X⁻¹ B^i = Y M A^i Y⁻¹` are linear in `M` and agree on words.
+  have hlin : (LinearMap.mulRight ℂ (X⁻¹.val * B i)).comp (LinearMap.mulLeft ℂ X.val) =
+      (LinearMap.mulRight ℂ (A i * Y⁻¹.val)).comp (LinearMap.mulLeft ℂ Y.val) := by
+    refine LinearMap.ext_on_range (v := fun σ : Fin (N₀ + 1) → α => Kraus.evalWord A (List.ofFn σ))
+      (wordSpan_eq_top_of_isInjective hA N₀.succ_pos) fun σ => ?_
+    have h := hY (List.ofFn σ ++ [i]) (by simp)
+    rw [Kraus.evalWord_append, Kraus.evalWord_append, hX _ (List.length_ofFn ..)] at h
+    simpa [Matrix.mul_assoc] using h
+  simpa [Matrix.mul_assoc] using LinearMap.congr_fun hlin 1
 
-/-- **Strengthened single-block Fundamental Theorem (finite-length version).**
-
-If `A` is injective and `SameMPVFrom N₀ A B` for any threshold `N₀`, then
-`A` and `B` are gauge equivalent. -/
-theorem fundamentalTheorem_singleBlock_finiteLength [NeZero D] [Finite α]
-    {A B : MPTensor α (Fin D)}
-    (hA : Kraus.IsInjective A)
-    {N₀ : ℕ} (hFrom : SameMPVFrom N₀ A B) :
-    GaugeEquiv A B :=
-  fundamentalTheorem_singleBlock hA (sameMPV_of_sameMPVFrom_of_injective hA hFrom)
+/-- **Finite-length agreement implies full agreement** for injective tensors. -/
+theorem sameMPV_of_sameMPVFrom_of_injective [Finite α] {A B : MPTensor α (Fin D)}
+    (hA : Kraus.IsInjective A) {N₀ : ℕ} (hFrom : SameMPVFrom N₀ A B) :
+    SameMPV A B :=
+  (fundamentalTheorem_singleBlock_finiteLength hA hFrom).sameMPV
 
 end MPSTensor
 

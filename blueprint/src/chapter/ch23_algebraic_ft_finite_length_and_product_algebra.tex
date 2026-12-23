@@ -18,53 +18,35 @@ agreement from any threshold $N_0$ onward already implies full agreement.
     $\sigma \in [d]^N$.
 \end{definition}
 
-\begin{lemma}[Finite-length agreement implies full agreement]%
-    \label{thm:sameMPV_of_sameMPVFrom}
-    \lean{MPSTensor.sameMPV_of_sameMPVFrom_of_injective}
-    \leanok
-    \uses{def:same_mpv_from,def:injective,def:same_mpv}
-    Let $A$ be an injective tensor of bond dimension $D \ge 1$, and let
-    $B$ be a tensor of the same bond dimension. If $A$ and $B$ generate
-    the same MPV family for every system size $N \ge N_0$, then they
-    generate the same MPV family for every system size.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{def:same_mpv_from,def:injective}
-    By injectivity of $A$, we can write $1 = \sum_i c_i A^i$ and set
-    $S = \sum_i c_i B^i$.
-    \begin{enumerate}
-        \item The linear relation between the
-              length-$N_0$ word-evaluation maps of $A$ and $B$
-              induced by trace agreement at length $N_0 + 1$,
-              together with a finrank transfer argument, shows that the length-$N_0$ word span of $B$ is all of
-              $\MN{D}$.
-        \item For every $M \in \MN{D}$, trace agreement yields $\tr(M(S - 1)) = 0$, so trace nondegeneracy implies $S = 1$.
-        \item Downward induction on $k = N_0 - |w|$ decomposes
-              $\tr(w_A)$ and $\tr(w_B)$ using $1 = \sum c_i A^i$
-              and $S = 1$ respectively, reducing each step to the inductive
-              hypothesis at length $|w| + 1$.
-    \end{enumerate}
-\end{proof}
-
-\begin{corollary}[Strengthened single-block FT (finite-length)]%
+\begin{theorem}[Single-block Fundamental Theorem from finite lengths]%
     \label{thm:ft_singleBlock_finiteLength}
     \lean{MPSTensor.fundamentalTheorem_singleBlock_finiteLength}
+    \lean{MPSTensor.sameMPV_of_sameMPVFrom_of_injective}
     \leanok
-    \uses{thm:sameMPV_of_sameMPVFrom,thm:ft_single,def:gauge_equiv}
-    Let $A$ be an injective tensor of bond dimension $D \ge 1$, and let
-    $B$ be a tensor of the same bond dimension. If $A$ and $B$ agree on
-    all MPV coefficients for system sizes $N \ge N_0$ (for any threshold
-    $N_0$), then $A$ and $B$ are gauge equivalent.
-\end{corollary}
+    \uses{def:same_mpv_from,def:injective,def:gauge_equiv,def:same_mpv}
+    Let $A$ be an injective tensor, and let $B$ be a tensor of the same bond
+    dimension. If $A$ and $B$ agree on all MPV coefficients for system sizes
+    $N \ge N_0$, for some threshold $N_0$, then $A$ and $B$ are gauge
+    equivalent. In particular, they generate the same MPV family for every
+    system size.
+\end{theorem}
 
 \begin{proof}
     \leanok
-    \uses{thm:sameMPV_of_sameMPVFrom,thm:ft_single}
-    Lemma~\ref{thm:sameMPV_of_sameMPVFrom} upgrades the hypothesis to
-    equality of the MPV families for all system sizes, and the
-    single-block Fundamental Theorem (Theorem~\ref{thm:ft_single}) then yields gauge equivalence.
+    \uses{thm:ft_single,thm:wordspan_blk_inj_succ,lem:isNBlkInjective_iff_blockTensor_isInjective}
+    Let $k\ge1$ with $k\ge N_0$. The blocked tensors $A^{[k]}$ and $B^{[k]}$
+    generate the same MPV family, and $A^{[k]}$ is injective. By
+    Theorem~\ref{thm:ft_single} there is $X_k\in\GL_D(\C)$ with
+    $B^w=X_kA^wX_k^{-1}$ for every word $w$ of length $k$. Hence
+    \begin{align}
+        X_kA^wX_k^{-1}B^i
+         & =B^{wi}
+        =X_{k+1}A^wA^iX_{k+1}^{-1}
+        \qquad(|w|=k,\ 0\le i<d).
+        \notag
+    \end{align}
+    The matrices $A^w$ with $|w|=k$ span $\MN{D}$, so $A^w$ may be replaced by
+    $\Id$, which gives $B^i=X_{k+1}A^iX_{k+1}^{-1}$.
 \end{proof}
 
 %% ---------------------------------------------------------
