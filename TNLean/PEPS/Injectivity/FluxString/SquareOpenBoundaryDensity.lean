@@ -414,13 +414,6 @@ private theorem regularRegionGramScalar_ne_zero {V : Type*} [Fintype V] [LinearO
     Complex.ofReal_ne_zero.mpr (ne_of_gt (hc v.val)))
     (pow_ne_zero _ (Nat.cast_ne_zero.mpr Fintype.card_ne_zero)))
     (pow_ne_zero _ (Nat.cast_ne_zero.mpr Fintype.card_ne_zero))
-private theorem dot_star_self_eq_zero_iff {ι : Type*} [Fintype ι] (f : ι → ℂ) :
-    star f ⬝ᵥ f = 0 ↔ f = 0 :=
-  ⟨fun h => funext fun i => norm_eq_zero.mp (sq_eq_zero_iff.mp
-    ((Finset.sum_eq_zero_iff_of_nonneg fun j _ => sq_nonneg ‖f j‖).mp (by
-      simpa only [dotProduct, Pi.star_apply, Complex.re_sum, Complex.zero_re, Complex.star_def,
-        Complex.conj_mul', ← Complex.ofReal_pow, Complex.ofReal_re] using congrArg Complex.re h)
-      i (Finset.mem_univ i))), by rintro rfl; simp⟩
 private theorem dot_star_mulVec_self {α β : Type*} [Fintype α] [Fintype β]
     (M : Matrix α β ℂ) (v : β → ℂ) :
     star (M *ᵥ v) ⬝ᵥ (M *ᵥ v) = star v ⬝ᵥ ((M.conjTranspose * M) *ᵥ v) := by
@@ -488,8 +481,8 @@ theorem squareOpenBoundaryState_vacuum_ne_zero_iff
       rw [dot_star_mulVec_self, regularBoundaryProjector_conjTranspose,
         regularBoundaryProjector_mul_self], dotProduct, dotProduct, ← eΘ.symm.sum_comp]
     exact Finset.sum_congr rfl fun x _ => by simp [hproj]
-  rw [ne_eq, ne_eq, ← dot_star_self_eq_zero_iff (squareOpenBoundaryState A 1 B),
-    ← dot_star_self_eq_zero_iff (squarePerimeterAverage B), hnorm, mul_eq_zero,
+  rw [ne_eq, ne_eq, ← dotProduct_star_self_eq_zero (v := squareOpenBoundaryState A 1 B),
+    ← dotProduct_star_self_eq_zero (v := squarePerimeterAverage B), hnorm, mul_eq_zero,
     or_iff_right (regularRegionGramScalar_ne_zero c hc P)]
 omit [DecidableEq G] in
 private theorem subgroup_average_sum_ne_zero {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -532,7 +525,7 @@ private theorem subgroup_average_sum_ne_zero {ι : Type*} [Fintype ι] [Decidabl
           simp only [dotProduct, Pi.star_apply, avgH, star_sum, Finset.sum_mul, Finset.mul_sum]
           exact Finset.sum_congr rfl fun _ _ => Finset.sum_comm
   intro hzero; rw [hzero, mul_zero] at hident
-  exact havgH_ne ((dot_star_self_eq_zero_iff avgH).mp hident.symm)
+  exact havgH_ne (dotProduct_star_self_eq_zero.mp hident.symm)
 private def eR (R : Finset (SqVert W H)) := Fintype.equivFin (BdyExt (rExt R))
 private def eS (R : Finset (SqVert W H)) := Fintype.equivFin (BdyExt (sExt R))
 private def openRegionCutMap (A : SqTensor W H d G) (R : Finset (SqVert W H)) :=
@@ -636,16 +629,13 @@ private theorem squareGraphEdgeLabels_eq_one_of_not_mem_crossedEdges (g : G)
   by_cases hh : IsHorizontalSquareLatticeEdge e
   · rw [ManyBody.horizontalSquareLatticeEdge_eq_rightEdge e hh] at he ⊢
     have := horizontalSquareLatticeEdge_coords e hh; have := e.val.2.1.isLt
-    rw [squareGraphEdgeLabels_rightEdge (squareDualFluxLabels g q) ⟨e.val.1.1.val, by omega⟩
-        e.val.1.2]
-    simp [squareDualFluxLabels, squareFluxPowerLabels,
-        hzero.1 (⟨e.val.1.1.val, by omega⟩, e.val.1.2) he]
+    rw [squareGraphEdgeLabels_rightEdge (squareDualFluxLabels g q) ⟨e.val.1.1.val, by omega⟩ _]
+    simp [squareDualFluxLabels, squareFluxPowerLabels, hzero.1 (⟨e.val.1.1, by omega⟩, _) he]
   · have hv := (squareLatticeEdge_horizontal_or_vertical e).resolve_left hh
     rw [ManyBody.verticalSquareLatticeEdge_eq_upEdge e hv] at he ⊢
     have := verticalSquareLatticeEdge_coords e hv; have := e.val.2.2.isLt
     rw [squareGraphEdgeLabels_upEdge (squareDualFluxLabels g q) e.val.1.1 ⟨e.val.1.2.val, by omega⟩]
-    simp [squareDualFluxLabels, squareFluxPowerLabels,
-        hzero.2 (e.val.1.1, ⟨e.val.1.2.val, by omega⟩) he]
+    simp [squareDualFluxLabels, squareFluxPowerLabels, hzero.2 (_, ⟨e.val.1.2, by omega⟩) he]
 private theorem openBoundaryState_deform (A : SqTensor W H d G)
     (hA : ∀ v, IsGIsometric (torusLegRep (leftRegularMatrix G)) (siteMap (A v))) (g : G)
     {a b : SquarePlaquette W H} (p q : SquareDualPath a b)
@@ -720,8 +710,7 @@ private theorem openBoundary_cut_factorization (hR : IsSquareInteriorMargin R)
       rw [hσ R Finset.subset_union_left σ (fun x hx => by simp [assembleRegionσ, hx]),
         openRegionCutMap_eq_twisted_network A R t hu_R]
       refine congrArg (openRegionCutMap A R σ) (funext fun i => ?_)
-      have hj := (squareExtendedGraph_joining_iff hR ((eR R).symm i).val).mpr
-          ((eR R).symm i).property
+      have hj := (squareExtendedGraph_joining_iff hR _).mpr ((eR R).symm i).property
       simp only [regionGluingBoundary, regionGluingLabels, hj, eμ, eJoin, Equiv.arrowCongr,
         Equiv.coe_fn_symm_mk, Equiv.trans_apply, Equiv.subtypeEquivRight_apply, Equiv.refl_symm,
         Equiv.refl_apply, Function.comp_apply]
@@ -740,8 +729,7 @@ private theorem openBoundary_cut_factorization (hR : IsSquareInteriorMargin R)
           show squareExtendedComplBoundaryEquiv hR f = .inl ⟨f.val, hRb⟩ by
             simp [squareExtendedComplBoundaryEquiv, hRb]]; simp [eμ, Equiv.arrowCongr]; rfl
       · rw [dite_eq_right (fun h => hRb ((squareExtendedGraph_joining_iff hR f.val).mp h))]
-        obtain ⟨ℓ, he⟩ := (squareExtendedGraph_boundary_compl_cases R f.val f.property).resolve_left
-            hRb
+        obtain ⟨ℓ, he⟩ := (squareExtendedGraph_boundary_compl_cases R _ f.property).resolve_left hRb
         have hfB : IsRegionBoundaryEdge (rExt R ∪ sExt R) f.val :=
           (squareExtendedGraph_union_compl R).symm ▸
             (he ▸ ((squareExtendedPhysBoundaryEquiv W H).symm ℓ).property)
