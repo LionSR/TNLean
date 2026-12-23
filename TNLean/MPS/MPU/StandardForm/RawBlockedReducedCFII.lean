@@ -89,7 +89,7 @@ theorem IsMPU.sandwiched_sourceRanks_blockOp_eq_raw_of_three_sq_le [Nonempty α]
     r[MPOTensor.virtualSandwich L (U.blockOp k) R] = r[U.blockOp k] ∧
       ℓ[MPOTensor.virtualSandwich L (U.blockOp k) R] = ℓ[U.blockOp k] := by
   have : NeZero D := hU.neZero_bond
-  have hk' : D * D ≤ k := by nlinarith
+  have hk' : D * D ≤ k := by linarith
   obtain ⟨E, _, V, hV, _, hmpo⟩ := hU.exists_reduced_cfii_representative
   obtain ⟨hrRaw, hℓRaw⟩ := hU.sourceRanks_blockOp_eq_canonicalFormII_of_three_sq_le hV hmpo hk
   obtain ⟨hrFF, hℓFF⟩ := hU.sourceRanks_blockOp_eq_factorFreeSandwich hk' hV hmpo

@@ -224,7 +224,7 @@ theorem pairLengthWord_error {w f : ℕ} (a b : ComplexWord w)
     have hh : (h : ℝ) = 4 * S := by simp [h, S, pow_add, mul_comm]
     have hn'' : (n : ℝ) < (h : ℝ) ^ 2 := by
       rw [he, hh]
-      nlinarith [sq_pos_of_pos hS]
+      linarith [sq_pos_of_pos hS]
     exact_mod_cast hn''
   have hfit : h ^ 2 < 2 ^ w := by
     change (2 ^ (f + 2) : ℕ) ^ 2 < 2 ^ w
@@ -234,7 +234,7 @@ theorem pairLengthWord_error {w f : ℕ} (a b : ComplexWord w)
     rw [pairLengthSqWord_eq, ← hn, BitVec.ofInt_natCast, BitVec.toNat_ofNat,
       Nat.mod_eq_of_lt (hn'.trans hfit)]
   have hh : (BitVec.ofNat w h).toNat = h := by
-    rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt ((by nlinarith : h ≤ h ^ 2).trans_lt hfit)]
+    rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt ((by nlinarith only : h ≤ h ^ 2).trans_lt hfit)]
   have h2 : 2 < 2 ^ w := by
     simpa only [pow_one] using Nat.pow_lt_pow_right (by decide : 1 < (2 : ℕ))
       (show 1 < w by omega)

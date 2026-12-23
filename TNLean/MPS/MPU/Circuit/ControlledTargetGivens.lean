@@ -265,7 +265,7 @@ theorem norm_givensRowStep_sub_le {ρ : Type*} [Fintype ρ] [DecidableEq ρ]
       _ ≤ ‖N - M‖ ^ 2 + ‖N - M‖ ^ 2 :=
         add_le_add (pow_le_pow_left₀ (norm_nonneg _) h₁ _)
           (pow_le_pow_left₀ (norm_nonneg _) h₂ _)
-      _ ≤ _ := by nlinarith
+      _ ≤ _ := by nlinarith only
   have hNnorm : 0 < ‖B‖ := by linarith [norm_sub_norm_le A B]
   have hN : 0 < ‖N p k‖ ^ 2 + ‖N q k‖ ^ 2 := by
     dsimp [B] at hNnorm
@@ -465,7 +465,7 @@ theorem norm_givensEuler_sub_le (α β θ α' β' θ' : ℝ) :
   refine ⟨by positivity, ?_⟩
   have h1 := pow_le_pow_left₀ (norm_nonneg _) ha 2
   have h2 := pow_le_pow_left₀ (norm_nonneg _) hb 2
-  nlinarith [mul_nonneg (show 0 ≤ ‖θ' - θ‖ + ‖α' - α‖ by positivity)
+  linarith [mul_nonneg (show 0 ≤ ‖θ' - θ‖ + ‖α' - α‖ by positivity)
     (show 0 ≤ ‖θ' - θ‖ + ‖β' - β‖ by positivity)]
 
 /-- The diagonal, rotation, diagonal expression of a Givens step for

@@ -229,8 +229,8 @@ theorem exists_boundary_dressed_proportional
       simp [r, word, List.length_drop, htotalLen]
     have hcLen : c.length = L := by simp [c, hrLen, hLpos]
     have hqLen : q.length = m * L := by simp [q, hrLen, Nat.add_mul]
-    have hp : N₀ ≤ p.length + 1 := by rw [hpLen]; dsimp [m]; nlinarith
-    have hq : N₀ ≤ q.length + 1 := by rw [hqLen]; dsimp [m]; nlinarith
+    have hp : N₀ ≤ p.length + 1 := by rw [hpLen]; dsimp [m]; nlinarith only [hLpos]
+    have hq : N₀ ≤ q.length + 1 := by rw [hqLen]; dsimp [m]; nlinarith only [hLpos]
     have hc : c ≠ [] := by
       intro hc0
       rw [hc0] at hcLen

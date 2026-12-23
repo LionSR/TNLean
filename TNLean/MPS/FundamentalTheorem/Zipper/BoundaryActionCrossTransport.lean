@@ -47,6 +47,11 @@ additional assumptions on the endpoint fusion or action maps are required.
   `REsubmission.tex`, lines 1667--1685.
 -/
 
+/- These `simp` lemmas search for an `IsEmpty` instance on every index type they meet, which
+dominates the elaboration of this file. -/
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero IsEmpty.exists_iff IsEmpty.forall_iff
+  Matrix.trace_eq_zero_of_isEmpty Matrix.dotProduct_of_isEmpty
+
 section
 
 open scoped Matrix BigOperators Kronecker

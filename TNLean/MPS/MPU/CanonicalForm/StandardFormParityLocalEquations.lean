@@ -137,14 +137,18 @@ private theorem sourceU_parityNegativeNote_eq_reindex :
     SourceFactors.sourceU parityNegativeIdentityTensor parityNegativeNoteSourceFactors =
       Matrix.reindex (Equiv.prodCongr parityLeftRankEquiv parityRightRankEquiv) (Equiv.refl _)
         (SourceFactors.sourceU parityIdentityTensor parityIdentitySourceFactors) := by
-  ext ⟨l, r⟩ ⟨i₁, i₂⟩; simp [SourceFactors.sourceU_apply, parityNegativeNoteSourceFactors]
+  ext ⟨l, r⟩ ⟨i₁, i₂⟩
+  -- explicit proofs: the kernel would otherwise unfold the source ranks to compare casts
+  simp -implicitDefEqProofs [SourceFactors.sourceU_apply, parityNegativeNoteSourceFactors]
 
 /-- Reindexed identification of `sourceV` for `parityNegativeNoteSourceFactors`. -/
 private theorem sourceV_parityNegativeNote_eq_reindex :
     SourceFactors.sourceV parityNegativeIdentityTensor parityNegativeNoteSourceFactors =
       Matrix.reindex (Equiv.refl _) (Equiv.prodCongr parityRightRankEquiv parityLeftRankEquiv)
         (SourceFactors.sourceV parityIdentityTensor parityIdentitySourceFactors) := by
-  ext ⟨j₁, j₂⟩ ⟨r, l⟩; simp [SourceFactors.sourceV_apply, parityNegativeNoteSourceFactors]
+  ext ⟨j₁, j₂⟩ ⟨r, l⟩
+  -- explicit proofs: the kernel would otherwise unfold the source ranks to compare casts
+  simp -implicitDefEqProofs [SourceFactors.sourceV_apply, parityNegativeNoteSourceFactors]
 
 /-- The gate `u = Y'₂ - Y'₁` of `parityNegativeNoteSourceFactors` is the identity
 `δ_{l i₁} δ_{r i₂}` (`docs/paper-gaps/mpu_standard_form_parity_gap.tex`,
@@ -157,7 +161,8 @@ theorem sourceU_parityNegativeNote_apply (l : Fin ℓ[parityNegativeIdentityTens
   rw [sourceU_parityNegativeNote_eq_reindex]
   simp only [Matrix.reindex_apply, Matrix.submatrix_apply, Equiv.prodCongr_symm,
     Equiv.prodCongr_apply, Prod.map_apply, Equiv.refl_symm, Equiv.refl_apply]
-  rw [sourceU_parityIdentity_apply]; simp [parityLeftRankEquiv, parityRightRankEquiv]
+  rw [sourceU_parityIdentity_apply]
+  simp -implicitDefEqProofs [parityLeftRankEquiv, parityRightRankEquiv]
 
 /-- The gate `v = X'₁ - X'₂` of `parityNegativeNoteSourceFactors` is the identity
 `δ_{j₁ r} δ_{j₂ l}`: the minus signs on `X'₁` and `X'₂` cancel
@@ -172,7 +177,8 @@ theorem sourceV_parityNegativeNote_apply (j₁ j₂ : Fin 2)
   rw [sourceV_parityNegativeNote_eq_reindex]
   simp only [Matrix.reindex_apply, Matrix.submatrix_apply, Equiv.prodCongr_symm,
     Equiv.prodCongr_apply, Prod.map_apply, Equiv.refl_symm, Equiv.refl_apply]
-  rw [sourceV_parityIdentity_apply]; simp [parityLeftRankEquiv, parityRightRankEquiv]
+  rw [sourceV_parityIdentity_apply]
+  simp -implicitDefEqProofs [parityLeftRankEquiv, parityRightRankEquiv]
 
 /-- Both source gates of `parityIdentitySourceFactors` are unitary. -/
 private theorem sourceUV_parityIdentity_isUnitaryBetween :

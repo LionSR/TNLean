@@ -525,8 +525,9 @@ private theorem card_outsideSupport :
 
 private theorem sum_fin9_sector (f : Fin 9 → ℝ) :
     ∑ k : Fin 9, f k = f 0 + (f 1 + f 2 + f 3) + (f 4 + f 5 + f 6) + f 7 + f 8 := by
-  have hU : (Finset.univ : Finset (Fin 9)) = {0, 1, 2, 3, 4, 5, 6, 7, 8} := by decide
-  rw [hU]; simp [Finset.sum_insert]; ring
+  rw [Fin.sum_univ_castSucc, Fin.sum_univ_eight]
+  change f 0 + f 1 + f 2 + f 3 + f 4 + f 5 + f 6 + f 7 + f 8 = _
+  ring
 
 private theorem coupledRootMatrix_nonneg {a : Fin 3 → ℝ} {p : ℝ}
     {M : Matrix (Fin 3) (Fin 3) ℝ} (ha : ∀ u, 0 ≤ a u) (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
@@ -561,8 +562,15 @@ theorem coupledRootMatrix_sq {a b : Fin 3 → ℝ} {p : ℝ} {M : Matrix (Fin 3)
     simpa [Fin.sum_univ_three, add_assoc] using hMcol v
   have hMa' (u : Fin 3) : M u 0 * a 0 + M u 1 * a 1 + M u 2 * a 2 = b u := by
     simpa [Fin.sum_univ_three, add_assoc] using hMa u
+  rw [show sector9 0 = 0 from rfl, show sector9 1 = 1 from rfl, show sector9 2 = 1 from rfl,
+    show sector9 3 = 1 from rfl, show sector9 4 = 2 from rfl, show sector9 5 = 2 from rfl,
+    show sector9 6 = 2 from rfl, show sector9 7 = 3 from rfl, show sector9 8 = 4 from rfl,
+    show subIdx 1 = 0 from rfl, show subIdx 2 = 1 from rfl, show subIdx 3 = 2 from rfl,
+    show subIdx 4 = 0 from rfl, show subIdx 5 = 1 from rfl, show subIdx 6 = 2 from rfl]
   generalize sector9 i = si; generalize sector9 j = sj
-  fin_cases si <;> fin_cases sj <;> (dsimp only; simp [sector9, subIdx, hM', hMa']) <;> ring
+  fin_cases si <;> fin_cases sj <;>
+    simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, mul_zero, zero_mul, add_zero, zero_add,
+      one_mul, mul_one, hM', hMa'] <;> ring
 
 private theorem entry_mul_ge_single (A B : Matrix (Fin 9) (Fin 9) ℝ)
     (hA : ∀ i j, 0 ≤ A i j) (hB : ∀ i j, 0 ≤ B i j) (i k j : Fin 9) :

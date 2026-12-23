@@ -48,7 +48,7 @@ theorem finrank_outer_add_compl_le {p q : ℕ}
   have hDisjQC : Q₁ ⊓ C = ⊥ := (Submodule.eq_bot_iff _).mpr fun x ⟨hx1, ⟨y, hyC, hyeq⟩⟩ => by
     have hy1 : y ∈ Q₁.comap Q₂.subtype := by simpa [Submodule.mem_comap, hyeq] using hx1
     have hy0 : y = 0 := (Submodule.mem_bot (R := ℂ)).mp (hC'.inf_eq_bot ▸ ⟨hy1, hyC⟩)
-    rw [← hyeq, hy0, map_zero]
+    rw [← hyeq, hy0, LinearMap.map_zero]
   have hSupQC : Q₁ ⊔ C = Q₂ := le_antisymm (sup_le hQ hCle) fun x hx2 => by
     obtain ⟨u, hu1, v, hvC, huv⟩ :=
       Submodule.mem_sup.mp (hC'.sup_eq_top ▸ Submodule.mem_top (x := (⟨x, hx2⟩ : Q₂)))
@@ -78,10 +78,8 @@ theorem finrank_outer_add_compl_le {p q : ℕ}
   let φ : (Fin (finrank ℂ C) × Fin (finrank ℂ V) → ℂ) →ₗ[ℂ] Matrix (Fin p) (Fin q) ℂ :=
     ⟨⟨fun c => ∑ a : Fin (finrank ℂ C), ∑ b : Fin (finrank ℂ V),
         c (a, b) • Matrix.of (fun i j => (bC a : Fin p → ℂ) i * (bV b : Fin q → ℂ) j),
-      fun x y => Matrix.ext fun i j => by
-        simp [Matrix.sum_apply, Pi.add_apply, add_mul, Finset.sum_add_distrib]⟩,
-     fun r x => Matrix.ext fun i j => by
-       simp [Matrix.sum_apply, Pi.smul_apply, Finset.mul_sum, mul_assoc]⟩
+      fun x y => by simp only [Pi.add_apply, add_smul, Finset.sum_add_distrib]⟩,
+     fun r x => by simp only [Pi.smul_apply, smul_assoc, Finset.smul_sum, RingHom.id_apply]⟩
   have hφInj : Function.Injective φ := LinearMap.ker_eq_bot.mp <|
     (Submodule.eq_bot_iff _).mpr fun c hc => funext fun ⟨a, b⟩ => by
       have h0 : φ c = 0 := mem_ker.mp hc
@@ -90,7 +88,8 @@ theorem finrank_outer_add_compl_le {p q : ℕ}
           (bC a' : Fin p → ℂ) = 0 := funext fun i => by
         have hij : ∑ a', ∑ b',
             c (a', b') * ((bC a' : Fin p → ℂ) i * (bV b' : Fin q → ℂ) j) = 0 := by
-          simpa [φ, Matrix.sum_apply, Matrix.smul_apply, Matrix.of_apply, smul_eq_mul] using
+          simpa only [φ, LinearMap.coe_mk, AddHom.coe_mk, Matrix.sum_apply, Matrix.smul_apply,
+            Matrix.of_apply, smul_eq_mul, Matrix.zero_apply] using
             congrFun (congrFun h0 i) j
         simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_mul, Pi.zero_apply]
         rw [← hij]; exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
@@ -335,7 +334,7 @@ theorem finrank_le_mul_add_mul_of_codimTwoStd {m : ℕ} (hm : 2 ≤ m)
         exact Nat.le_mul_of_pos_left rv (by omega)
       · rw [hr1]; simp only [mul_one]
         have : rv ≤ (sq - 1) * rv := Nat.le_mul_of_pos_left rv (by omega); omega
-      · have h1 : m + rq ≤ m * rq := by nlinarith
+      · have h1 : m + rq ≤ m * rq := Nat.add_le_mul (by omega) hr2
         omega
     have hMulInj : Function.Injective ((LinearMap.mulRight ℂ Mf).comp K0.subtype) :=
       fun A B hAB => Subtype.ext <| Matrix.ext fun i j => by

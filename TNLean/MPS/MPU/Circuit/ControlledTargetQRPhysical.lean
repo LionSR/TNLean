@@ -134,7 +134,7 @@ theorem norm_targetQRGivensFromAIG_sub_le_of_sound {w p : ℕ} (aig : AIG α)
     refine Real.sqrt_le_iff.mpr ⟨by positivity, ?_⟩
     have h₁ := pow_le_pow_left₀ (norm_nonneg _) he₁ 2
     have h₂ := pow_le_pow_left₀ (norm_nonneg _) he₂ 2
-    nlinarith [sq_nonneg e]
+    linarith [sq_nonneg e]
   have hpair : ‖givensPair X Y - givensPair A B‖ ≤ 4 * e / s := by
     rw [norm_sub_rev]
     refine (norm_givensPair_sub_le A B X Y (by positivity) (by positivity)).trans ?_

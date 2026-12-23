@@ -69,6 +69,11 @@ and stabilizes raw source ranks across nonminimal compositions `mulTensor U₁ U
 
 open scoped BigOperators
 
+/- These `simp` lemmas search for an `IsEmpty` instance on every index type they meet, which
+dominates the elaboration of this file. -/
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero IsEmpty.exists_iff IsEmpty.forall_iff
+  Matrix.trace_eq_zero_of_isEmpty Matrix.dotProduct_of_isEmpty
+
 namespace MPOTensor
 
 /-! ### Universal three-factor concatenation source-rank bounds -/
@@ -364,7 +369,7 @@ theorem IsMPU.sourceRanks_blockOp_eq_canonicalFormII_of_three_sq_le [Nonempty α
   have : NeZero D := hU.neZero_bond
   set m := D * D with hmdef
   set kM := k - 2 * m with hkMdef
-  have hk3 : 3 * m ≤ k := by rw [hmdef]; nlinarith
+  have hk3 : 3 * m ≤ k := by rw [hmdef]; linarith
   have hkM_ge : m ≤ kM := by omega
   have hk_ge : m ≤ k := by omega
   have hsplit : m + kM + m = k := by omega
@@ -516,7 +521,7 @@ theorem IsMPU.rightRank_mul_leftRank_blockOp_of_three_sq_le [Nonempty α]
   obtain ⟨E, _, V, hV, _, hmpo⟩ := hU.exists_reduced_cfii_representative
   obtain ⟨hr, hℓ⟩ := hU.sourceRanks_blockOp_eq_canonicalFormII_of_three_sq_le hV hmpo hk
   rw [hr, hℓ]
-  exact hV.rightRank_mul_leftRank_blockOp_of_mpo_eq hU hmpo (by nlinarith)
+  exact hV.rightRank_mul_leftRank_blockOp_of_mpo_eq hU hmpo (by linarith)
 
 /-- **Unconditional raw rank-product identity at `k = D⁴`.** For every arbitrary
 MPU tensor `U` of physical dimension `d > 0` and bond dimension `D ≥ 1`,
@@ -548,7 +553,7 @@ theorem IsMPU.index_eq_logb_blockOp_of_three_sq_le [Nonempty α] [NeZero D]
   have : NeZero E := hV.neZero_bond
   have hk0 : 0 < k := by
     have hD : 0 < D * D := Nat.mul_pos (NeZero.pos D) (NeZero.pos D)
-    nlinarith
+    linarith
   have hS : IsMPUSimple (V.blockOp k) :=
     hV.isMPU.blockOp_isMPUSimple_of_sq_le (by nlinarith)
   obtain ⟨hr, hℓ⟩ := hU.sourceRanks_blockOp_eq_canonicalFormII_of_three_sq_le hV hmpo hk
