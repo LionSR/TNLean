@@ -110,29 +110,3 @@ theorem exists_positive_parent_finite_and_quasiLocal_gap_of_leftCanonical_of_pos
 end MPSTensor
 
 end
-
-section
-
-open SpinChain Filter
-open scoped Matrix MatrixOrder ComplexOrder Topology BigOperators
-open ManyBody.Interaction (chainTranslates)
-
-namespace MPSTensor
-variable {d D : ℕ}
-
-end MPSTensor
-
-end
-
-section
-
-open SpinChain Filter
-open scoped Matrix MatrixOrder ComplexOrder Topology BigOperators
-open ManyBody.Interaction (chainTranslates)
-
-namespace MPSTensor
-variable {d D : ℕ}
-
-end MPSTensor
-
-end

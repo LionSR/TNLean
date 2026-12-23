@@ -274,8 +274,6 @@ theorem leftBoundaryMapES_comp_leftVirtualMapES
       (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)).symm_apply_apply]
   rw [hfamily, leftBoundaryMap_factorization]
 
-/-! ### Injectivity -/
-
 /-! ### C3 overlapping-window projector identity -/
 
 /-- Reassociate the physical configuration coordinates from \(K+(L+Q)\) sites to

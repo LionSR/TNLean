@@ -50,6 +50,8 @@ open scoped ComplexOrder
 
 namespace SpinChain
 
+open SpinSystem
+
 attribute [local instance] CStarMatrix.instNorm CStarMatrix.instNormedAddCommGroup
   CStarMatrix.instNormedRing CStarMatrix.instCStarRing
 
@@ -75,12 +77,14 @@ structure CompatibleLocalAutomorphism (α : Type*) [Fintype α] [DecidableEq α]
     inverse Γ (localInclusion h A) = inverse Λ A
   /-- Applying the lifted inverse after the forward family fixes every finite representative. -/
   inverse_forward : ∀ (Λ : Finset ℤ) (A : LocalAlgebra α Λ),
-    algebraicLocalAlgebraLift inverse inverse_compatible (forward Λ A) =
-      localObservable α Λ A
+    (algebraicLocalAlgebraLift inverse inverse_compatible :
+      AlgebraicLocalAlgebra α →⋆ₐ[ℂ] AlgebraicLocalAlgebra α) (forward Λ A) =
+        localObservable α Λ A
   /-- Applying the lifted forward map after the inverse family fixes every finite representative. -/
   forward_inverse : ∀ (Λ : Finset ℤ) (A : LocalAlgebra α Λ),
-    algebraicLocalAlgebraLift forward forward_compatible (inverse Λ A) =
-      localObservable α Λ A
+    (algebraicLocalAlgebraLift forward forward_compatible :
+      AlgebraicLocalAlgebra α →⋆ₐ[ℂ] AlgebraicLocalAlgebra α) (inverse Λ A) =
+        localObservable α Λ A
 
 namespace CompatibleLocalAutomorphism
 
@@ -229,7 +233,7 @@ def MapsSupportWithin (𝓝 : Finset ℤ) : Prop :=
 def CommutesWithUnitTranslation : Prop :=
   ∀ (Λ : Finset ℤ) (A : LocalAlgebra α Λ),
     F.forward (translateRegion 1 Λ) (localTranslation α 1 Λ A) =
-      algebraicLocalTranslation α 1 (F.forward Λ A)
+      algebraicLocalTranslation ℤ α 1 (F.forward Λ A)
 
 /-- A finite-local support bound gives the same propagation neighborhood for the completed
 automorphism. -/
@@ -248,13 +252,13 @@ omit [Nonempty α] in
 map with unit translation. -/
 lemma algebraicEquiv_commutes_unitTranslation (htrans : F.CommutesWithUnitTranslation)
     (A : AlgebraicLocalAlgebra α) :
-    F.algebraicEquiv (algebraicLocalTranslation α 1 A) =
-      algebraicLocalTranslation α 1 (F.algebraicEquiv A) := by
+    F.algebraicEquiv (algebraicLocalTranslation ℤ α 1 A) =
+      algebraicLocalTranslation ℤ α 1 (F.algebraicEquiv A) := by
   induction A using DirectLimit.induction with
   | _ Λ A =>
       change F.algebraicEquiv
-          (algebraicLocalTranslation α 1 (localObservable α Λ A)) =
-        algebraicLocalTranslation α 1 (F.algebraicEquiv (localObservable α Λ A))
+          (algebraicLocalTranslation ℤ α 1 (localObservable α Λ A)) =
+        algebraicLocalTranslation ℤ α 1 (F.algebraicEquiv (localObservable α Λ A))
       rw [algebraicLocalTranslation_localObservable, algebraicEquiv_apply,
         forwardHom_localObservable, algebraicEquiv_apply, forwardHom_localObservable,
         htrans]
@@ -265,15 +269,15 @@ theorem translationCovariant_quasiLocalEquiv
     (hF : F.ForwardNormPreserving) (htrans : F.CommutesWithUnitTranslation) :
     TranslationCovariant (F.quasiLocalEquiv hF) := by
   rw [translationCovariant_iff_commute_one]
-  change F.quasiLocalEquiv hF * quasiLocalTranslation α 1 =
-    quasiLocalTranslation α 1 * F.quasiLocalEquiv hF
+  change F.quasiLocalEquiv hF * quasiLocalTranslation ℤ α 1 =
+    quasiLocalTranslation ℤ α 1 * F.quasiLocalEquiv hF
   apply DFunLike.coe_injective
   refine UniformSpace.Completion.ext
     (StarAlgEquiv.isometry _).continuous (StarAlgEquiv.isometry _).continuous ?_
   intro A
   change F.quasiLocalEquiv hF
-      (quasiLocalTranslation α 1 (algebraicToQuasiLocal α A)) =
-    quasiLocalTranslation α 1
+      (quasiLocalTranslation ℤ α 1 (algebraicToQuasiLocal α A)) =
+    quasiLocalTranslation ℤ α 1
       (F.quasiLocalEquiv hF (algebraicToQuasiLocal α A))
   simp only [quasiLocalTranslation_algebraicToQuasiLocal,
     quasiLocalEquiv_algebraicToQuasiLocal]

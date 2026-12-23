@@ -3378,7 +3378,6 @@ import TNLean.QCA.Automorphism.InversePropagation
 import TNLean.QCA.Automorphism.IsQCA
 import TNLean.QCA.Automorphism.NearestNeighborBlocking
 import TNLean.QCA.Automorphism.TranslationCovariance
-import TNLean.QCA.LocalAlgebra.BipartiteLocalAlgebra
 import TNLean.QCA.LocalAlgebra.Blocking
 import TNLean.QCA.LocalAlgebra.IntervalCoordinates
 import TNLean.QCA.LocalAlgebra.IntervalSupport
@@ -3392,19 +3391,13 @@ import TNLean.QCA.Margolus.MargolusConstantGates
 import TNLean.QCA.Margolus.MargolusUnitaryGates
 import TNLean.QCA.QuasiLocal.AlgebraicBlocking
 import TNLean.QCA.QuasiLocal.AlgebraicTranslation
-import TNLean.QCA.QuasiLocal.BipartiteQuasiLocalEmbedding
 import TNLean.QCA.QuasiLocal.BlockingIntervalCoordinates
 import TNLean.QCA.QuasiLocal.BlockingTranslation
-import TNLean.QCA.QuasiLocal.DisjointSupport
 import TNLean.QCA.QuasiLocal.IntervalTranslation
-import TNLean.QCA.QuasiLocal.LocalLimit
-import TNLean.QCA.QuasiLocal.LocalNorm
 import TNLean.QCA.QuasiLocal.QuasiLocal
 import TNLean.QCA.QuasiLocal.QuasiLocalBlocking
-import TNLean.QCA.QuasiLocal.QuasiLocalCommutant
 import TNLean.QCA.QuasiLocal.QuasiLocalInterval
 import TNLean.QCA.QuasiLocal.QuasiLocalTranslation
-import TNLean.QCA.QuasiLocal.SingletonGeneration
 import TNLean.QCA.QuasiLocal.SiteQuasiLocal
 import TNLean.QCA.QuasiLocal.SiteQuasiLocalCommutant
 import TNLean.QCA.State.BlockingStateTransport

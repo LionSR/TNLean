@@ -32,6 +32,8 @@ open Fin.CommRing
 
 namespace SpinChain
 
+open SpinSystem
+
 /-- The ring neighbourhood of an integer-labelled finite target, obtained
 by numbering its actual ambient periodic chain. Source context:
 arXiv:1703.09188, eq:appendix-1, lines 2300–2306. -/
@@ -102,7 +104,7 @@ theorem finiteChainConjugation_symm_mem_range_ringNeighbourhood
     (S : MPOTensor.TwoSiteStandardFormData ((U.blockOp k).blockOp 2) u v)
     {J : Finset ℤ} (hJ : J ⊆ finiteChainRegion a N) (B : LocalAlgebra (Fin d) J) :
     (finiteChainConjugation hU (by omega : 1 < N) a).symm (localInclusion hJ B) ∈
-      Set.range (localInclusion (α := Fin d)
+      Set.range (localInclusion (X := fun _ : ℤ ↦ Fin d)
         (finiteRingNeighbourhood_subset a N J (4 * k))) := by
   classical
   have hd : d ≠ 0 := by

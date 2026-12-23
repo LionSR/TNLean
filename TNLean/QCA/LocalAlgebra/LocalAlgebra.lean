@@ -10,14 +10,14 @@ import TNLean.QCA.LocalAlgebra.SiteLocalAlgebra
 # Finite-region observable algebras for one-dimensional spin chains
 
 For a finite region \(\Lambda \subset \mathbb Z\) and on-site alphabet \(\alpha\), this file
-specializes the unified `SpinSystem` local observable C⋆-algebra layer (`V = ℤ`,
-`X = fun _ ↦ α`) to the one-dimensional homogeneous spin chain.
+names the local observable C⋆-algebras of `SpinSystem` for `V = ℤ` and
+`X = fun _ ↦ α`, the one-dimensional homogeneous spin chain. The general lemmas apply to them.
 
 ## Main definitions
 
 * `SpinChain.Config` — spin configurations on a finite region.
 * `SpinChain.LocalAlgebra` — the operator-norm C⋆-matrix algebra of local observables.
-* `SpinChain.localInclusion` — the identity-tensor inclusion for nested finite regions.
+* `SpinSystem.localInclusion` — the identity-tensor inclusion for nested finite regions.
 * `SpinChain.consecutivePairConfigEquiv` — ordered physical coordinates of consecutive pairs.
 
 ## References
@@ -31,6 +31,8 @@ section LocalAlgebra
 open scoped ComplexOrder
 
 namespace SpinChain
+
+open SpinSystem
 
 /-- Configurations of spins with on-site alphabet `α` on the finite region \(\Lambda\): reducibly
 equal to `ManyBody.RegionConfig (fun _ : ℤ ↦ α) Λ`, written as a nondependent function type so
@@ -58,39 +60,49 @@ namespace Config
 abbrev restrict {α : Type*} {Λ Γ : Finset ℤ} (h : Λ ⊆ Γ) (x : Config α Γ) : Config α Λ :=
   SpinSystem.restrictConfig (X := fun _ : ℤ ↦ α) h x
 
-@[simp]
-lemma restrict_refl {α : Type*} {Λ : Finset ℤ} (x : Config α Λ) : restrict (by rfl) x = x :=
-  rfl
-
 /-- Split a configuration on \(\Gamma\) into its restrictions to \(\Lambda\) and
 \(\Gamma \setminus \Lambda\). Source: arXiv:1703.09188, Appendix, lines 2285--2292. -/
 abbrev splitEquiv {α : Type*} {Λ Γ : Finset ℤ} (h : Λ ⊆ Γ) :
     Config α Γ ≃ Config α Λ × Config α (Γ \ Λ) :=
   SpinSystem.splitConfigEquiv (X := fun _ : ℤ ↦ α) h
 
-@[simp]
-lemma restrict_splitEquiv_symm {α : Type*} {Λ Γ : Finset ℤ} (h : Λ ⊆ Γ)
-    (p : Config α Λ × Config α (Γ \ Λ)) :
-    restrict h ((splitEquiv h).symm p) = p.1 :=
-  SpinSystem.restrictConfig_splitConfigEquiv_symm (X := fun _ : ℤ ↦ α) h p
+/-- Splitting configurations on a union of disjoint regions into the two restrictions.
+Source context: GNVW, arXiv:0910.3675v2, equation `RR2x`, lines 1249--1266. -/
+abbrev disjointUnionEquiv {α : Type*} {Λ Γ : Finset ℤ} (hΛΓ : Disjoint Λ Γ) :
+    Config α (Λ ∪ Γ) ≃ Config α Λ × Config α Γ :=
+  ManyBody.regionUnionEquiv (β := fun _ : ℤ ↦ α) hΛΓ
 
 @[simp]
-lemma restrict_sdiff_splitEquiv_symm {α : Type*} {Λ Γ : Finset ℤ} (h : Λ ⊆ Γ)
-    (p : Config α Λ × Config α (Γ \ Λ)) :
-    restrict (Finset.sdiff_subset : Γ \ Λ ⊆ Γ) ((splitEquiv h).symm p) = p.2 :=
-  SpinSystem.restrictConfig_sdiff_splitConfigEquiv_symm (X := fun _ : ℤ ↦ α) h p
+lemma disjointUnionEquiv_apply_fst {α : Type*} {Λ Γ : Finset ℤ} (hΛΓ : Disjoint Λ Γ)
+    (x : Config α (Λ ∪ Γ)) :
+    (disjointUnionEquiv hΛΓ x).1 = restrict Finset.subset_union_left x :=
+  rfl
+
+@[simp]
+lemma disjointUnionEquiv_apply_snd {α : Type*} {Λ Γ : Finset ℤ} (hΛΓ : Disjoint Λ Γ)
+    (x : Config α (Λ ∪ Γ)) :
+    (disjointUnionEquiv hΛΓ x).2 = restrict Finset.subset_union_right x :=
+  rfl
+
+@[simp]
+lemma restrict_disjointUnionEquiv_symm_left {α : Type*} {Λ Γ : Finset ℤ}
+    (hΛΓ : Disjoint Λ Γ) (x : Config α Λ × Config α Γ) :
+    restrict Finset.subset_union_left ((disjointUnionEquiv hΛΓ).symm x) = x.1 := by
+  simpa only [disjointUnionEquiv_apply_fst] using
+    congrArg Prod.fst ((disjointUnionEquiv hΛΓ).apply_symm_apply x)
+
+@[simp]
+lemma restrict_disjointUnionEquiv_symm_right {α : Type*} {Λ Γ : Finset ℤ}
+    (hΛΓ : Disjoint Λ Γ) (x : Config α Λ × Config α Γ) :
+    restrict Finset.subset_union_right ((disjointUnionEquiv hΛΓ).symm x) = x.2 := by
+  simpa only [disjointUnionEquiv_apply_snd] using
+    congrArg Prod.snd ((disjointUnionEquiv hΛΓ).apply_symm_apply x)
 
 end Config
 
 section Inclusion
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
-
-/-- The canonical inclusion of local observables for \(\Lambda \subseteq \Gamma\).
-Source: arXiv:1703.09188, Appendix, lines 2285--2292. -/
-noncomputable abbrev localInclusion {Λ Γ : Finset ℤ} (h : Λ ⊆ Γ) :
-    LocalAlgebra α Λ →⋆ₐ[ℂ] LocalAlgebra α Γ :=
-  SpinSystem.localInclusion (X := fun _ : ℤ ↦ α) h
 
 @[simp]
 lemma localInclusion_apply {Λ Γ : Finset ℤ} (h : Λ ⊆ Γ) (A : LocalAlgebra α Λ)
@@ -99,40 +111,6 @@ lemma localInclusion_apply {Λ Γ : Finset ℤ} (h : Λ ⊆ Γ) (A : LocalAlgebr
       A (Config.restrict h x) (Config.restrict h y) *
         if (Config.splitEquiv h x).2 = (Config.splitEquiv h y).2 then 1 else 0 :=
   SpinSystem.localInclusion_apply_split (X := fun _ : ℤ ↦ α) h A x y
-
-/-- The local identity-tensor inclusion is injective.
-Source: arXiv:1703.09188, Appendix, lines 2285--2292. -/
-lemma localInclusion_injective [Nonempty α] {Λ Γ : Finset ℤ} (h : Λ ⊆ Γ) :
-    Function.Injective (localInclusion (α := α) h) :=
-  SpinSystem.localInclusion_injective (X := fun _ : ℤ ↦ α) h
-
-/-- The local identity-tensor inclusion preserves the C⋆ operator norm.
-Source: arXiv:1703.09188, Appendix, lines 2285--2300. -/
-lemma localInclusion_norm [Nonempty α] {Λ Γ : Finset ℤ} (h : Λ ⊆ Γ)
-    (A : LocalAlgebra α Λ) :
-    ‖localInclusion h A‖ = ‖A‖ :=
-  SpinSystem.localInclusion_norm (X := fun _ : ℤ ↦ α) h A
-
-/-- The local identity-tensor inclusion is an operator-norm isometry.
-Source: arXiv:1703.09188, Appendix, lines 2285--2300. -/
-lemma localInclusion_isometry [Nonempty α] {Λ Γ : Finset ℤ} (h : Λ ⊆ Γ) :
-    Isometry (localInclusion (α := α) h) :=
-  SpinSystem.localInclusion_isometry (X := fun _ : ℤ ↦ α) h
-
-/-- Inclusion of a finite region into itself is the identity map.
-Source: arXiv:1703.09188, Appendix, lines 2285--2292. -/
-@[simp]
-lemma localInclusion_refl (Λ : Finset ℤ) :
-    localInclusion (α := α) (show Λ ⊆ Λ from by rfl) =
-      StarAlgHom.id ℂ (LocalAlgebra α Λ) :=
-  SpinSystem.localInclusion_refl (X := fun _ : ℤ ↦ α) Λ
-
-/-- Canonical local inclusions compose for nested finite regions.
-Source: arXiv:1703.09188, Appendix, lines 2285--2292. -/
-lemma localInclusion_trans {Λ Γ Δ : Finset ℤ} (hΛΓ : Λ ⊆ Γ) (hΓΔ : Γ ⊆ Δ) :
-    (localInclusion (α := α) hΓΔ).comp (localInclusion hΛΓ) =
-      localInclusion (hΛΓ.trans hΓΔ) :=
-  SpinSystem.localInclusion_trans (X := fun _ : ℤ ↦ α) hΛΓ hΓΔ
 
 end Inclusion
 
@@ -152,6 +130,8 @@ lines 980--1001.
 -/
 
 namespace SpinChain
+
+open SpinSystem
 
 /-- The ordered coordinates at sites `a` and `a + 1` identify the physical pair with two one-site
 coordinate spaces, in that order. Source: GNVW RR2x, lines 1251--1266; Schumacher--Werner

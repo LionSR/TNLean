@@ -33,6 +33,8 @@ open scoped BigOperators ComplexOrder Kronecker
 
 namespace SpinChain
 
+open SpinSystem
+
 /-! ### Adjacent two-site regions on \(\mathbb Z\) -/
 
 /-- The even source pair \(E_x = \{2x, 2x+1\}\).

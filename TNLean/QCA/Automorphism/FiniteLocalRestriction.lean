@@ -3,9 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.QCA.LocalAlgebra.BipartiteLocalAlgebra
 import TNLean.QCA.Automorphism.FinitePropagation
 import TNLean.QCA.Automorphism.TranslationCovariance
+import TNLean.QCA.LocalAlgebra.LocalAlgebra
 
 /-!
 # Finite-region restrictions of finite-propagation automorphisms
@@ -138,6 +138,8 @@ end PropagatesWithin
 end SpinSystem
 
 namespace SpinChain
+
+open SpinSystem
 
 namespace PropagatesWithin
 

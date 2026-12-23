@@ -2,7 +2,7 @@
 
 \begin{lemma}[Disjoint finite-region observables commute]
     \label{thm:qca_disjoint_local_inclusion_commute}
-    \lean{SpinChain.localInclusion_commute_of_disjoint}
+    \lean{SpinSystem.localInclusion_commute_of_disjoint}
     \leanok
     \uses{def:qca_local_inclusion}
     If $\Lambda\cap\Gamma=\varnothing$, $A\in\mathcal A_\Lambda$, and
@@ -37,7 +37,7 @@
 
 \begin{lemma}[Finite relative commutant]
     \label{thm:qca_finite_relative_commutant}
-    \lean{SpinChain.mem_range_localInclusion_iff_commute_complement}
+    \lean{SpinSystem.mem_range_localInclusion_iff_commute_complement}
     \leanok
     \uses{def:qca_local_inclusion}
     Let $\Lambda\subseteq\Gamma$ be finite regions and
@@ -968,8 +968,8 @@ that $ab=ba$ for every $a\in\mathcal A$ and $b\in\mathcal B$.
 
 \begin{lemma}[Disjointly supported local observables commute]
     \label{thm:qca_disjoint_supported_local_commute}
-    \lean{SpinChain.localObservable_commute_of_disjoint,
-        SpinChain.SupportedIn.commute_of_disjoint}
+    \lean{SpinSystem.localObservable_commute_of_disjoint,
+        SpinSystem.SupportedIn.commute_of_disjoint}
     \leanok
     \uses{def:qca_supported_in}
     If $X,Y\in\mathcal A_{\mathrm{loc}}$ are supported in finite regions
@@ -1009,7 +1009,7 @@ that $ab=ba$ for every $a\in\mathcal A$ and $b\in\mathcal B$.
 
 \begin{lemma}[Algebraic-local relative commutant]
     \label{thm:qca_algebraic_local_relative_commutant}
-    \lean{SpinChain.supportedIn_iff_commute_disjoint}
+    \lean{SpinSystem.supportedIn_iff_commute_disjoint}
     \leanok
     \uses{def:qca_supported_in}
     Assume $d>0$. A local observable $X\in\mathcal A_{\mathrm{loc}}$ is
@@ -1042,9 +1042,9 @@ that $ab=ba$ for every $a\in\mathcal A$ and $b\in\mathcal B$.
 
 \begin{lemma}[Quasi-local translation action laws]
     \label{lem:qca_quasi_local_translation_action}
-    \lean{SpinChain.quasiLocalTranslation_zero,
-        SpinChain.quasiLocalTranslation_add,
-        SpinChain.quasiLocalTranslation_symm}
+    \lean{SpinSystem.quasiLocalTranslation_zero,
+        SpinSystem.quasiLocalTranslation_add,
+        SpinSystem.quasiLocalTranslation_symm}
     \leanok
     \uses{def:qca_quasi_local_translation}
     For $d>0$, the quasi-local automorphisms form an additive action of
@@ -1167,8 +1167,8 @@ that $ab=ba$ for every $a\in\mathcal A$ and $b\in\mathcal B$.
 
 \begin{lemma}[Norm isometry of quasi-local translation]
     \label{lem:qca_quasi_local_translation_isometry}
-    \lean{SpinChain.norm_quasiLocalTranslation,
-        SpinChain.quasiLocalTranslation_isometry}
+    \lean{SpinSystem.norm_quasiLocalTranslation,
+        SpinSystem.quasiLocalTranslation_isometry}
     \leanok
     \uses{def:qca_quasi_local_translation,def:qca_quasi_local_algebra}
     For $d>0$, every quasi-local translation preserves the operator norm and
@@ -1192,9 +1192,9 @@ that $ab=ba$ for every $a\in\mathcal A$ and $b\in\mathcal B$.
 
 \begin{definition}[Finite-region support in the quasi-local algebra]
     \label{def:qca_quasi_local_supported_in}
-    \lean{SpinChain.QuasiLocalSupportedIn,
-        SpinChain.QuasiLocalSupportedIn.quasiLocalObservable,
-        SpinChain.QuasiLocalSupportedIn.iff_exists}
+    \lean{SpinSystem.QuasiLocalSupportedIn,
+        SpinSystem.QuasiLocalSupportedIn.quasiLocalObservable,
+        SpinSystem.QuasiLocalSupportedIn.iff_exists}
     \leanok
     \uses{def:qca_quasi_local_observable}
     For $d>0$, a quasi-local observable $x\in\mathcal A$ is supported in a
@@ -1219,7 +1219,7 @@ that $ab=ba$ for every $a\in\mathcal A$ and $b\in\mathcal B$.
 
 \begin{lemma}[Monotonicity of quasi-local support]
     \label{lem:qca_quasi_local_support_mono}
-    \lean{SpinChain.QuasiLocalSupportedIn.mono}
+    \lean{SpinSystem.QuasiLocalSupportedIn.mono}
     \leanok
     \uses{def:qca_quasi_local_supported_in}
     Let $d>0$.  If $x\in\mathcal A$ is supported in $\Lambda$ and
@@ -1235,8 +1235,8 @@ that $ab=ba$ for every $a\in\mathcal A$ and $b\in\mathcal B$.
 
 \begin{lemma}[Disjointly supported quasi-local observables commute]
     \label{thm:qca_disjoint_quasi_local_commute}
-    \lean{SpinChain.quasiLocalObservable_commute_of_disjoint,
-        SpinChain.QuasiLocalSupportedIn.commute_of_disjoint}
+    \lean{SpinSystem.quasiLocalObservable_commute_of_disjoint,
+        SpinSystem.QuasiLocalSupportedIn.commute_of_disjoint}
     \leanok
     \uses{def:qca_quasi_local_supported_in}
     Let $d>0$.  If $x,y\in\mathcal A$ are supported in finite regions
@@ -1326,7 +1326,7 @@ exact local support via the Weyl twirl.
 
 \begin{lemma}[Exact support from outside commutation]
     \label{thm:qca_quasi_local_supported_iff_commute_disjoint}
-    \lean{SpinChain.quasiLocalSupportedIn_iff_commute_disjoint}
+    \lean{SpinSystem.quasiLocalSupportedIn_iff_commute_disjoint}
     \leanok
     \uses{def:qca_quasi_local_supported_in}
     Let $d>0$, let $\Lambda\subset\mathbb Z$ be finite, and let
@@ -1366,10 +1366,10 @@ identity.
 
 \begin{lemma}[Scalar center of the homogeneous quasi-local algebra]
     \label{thm:qca_quasi_local_center_scalar}
-    \lean{SpinChain.existsUnique_eq_smul_one_of_commute_quasiLocalObservable,
-        SpinChain.existsUnique_eq_smul_one_of_commute,
+    \lean{SpinSystem.existsUnique_eq_smul_one_of_commute_quasiLocalObservable,
+        SpinSystem.existsUnique_eq_smul_one_of_commute,
         SpinSystem.instIsCentralQuasiLocalAlgebra,
-        SpinChain.quasiLocalAlgebra_center_eq_bot}
+        SpinSystem.quasiLocalAlgebra_center_eq_bot}
     \leanok
     \uses{def:qca_quasi_local_algebra,def:qca_quasi_local_observable}
     Let $d>0$ and let $z\in\mathcal A$.  If
@@ -2220,7 +2220,7 @@ adjacent-pair ordering convention.
 \begin{definition}[Bipartite coordinates for disjoint local algebras]
     \label{def:qca_bipartite_local_algebra_coordinates}
     \lean{SpinChain.Config.disjointUnionEquiv,
-        SpinChain.bipartiteLocalAlgebraEquiv}
+        SpinSystem.bipartiteLocalAlgebraEquiv}
     \leanok
     \uses{def:qca_local_algebra}
     Let $\Gamma,\Delta\subset\mathbb Z$ be disjoint finite regions.  Writing
@@ -2242,8 +2242,8 @@ adjacent-pair ordering convention.
 
 \begin{lemma}[Canonical inclusions in bipartite coordinates]
     \label{thm:qca_bipartite_local_algebra_inclusions}
-    \lean{SpinChain.bipartiteLocalAlgebraEquiv_localInclusion_left,
-        SpinChain.bipartiteLocalAlgebraEquiv_localInclusion_right}
+    \lean{SpinSystem.bipartiteLocalAlgebraEquiv_localInclusion_left,
+        SpinSystem.bipartiteLocalAlgebraEquiv_localInclusion_right}
     \leanok
     \uses{def:qca_bipartite_local_algebra_coordinates,def:qca_local_inclusion}
     For $A\in\mathcal A_\Gamma$ and $B\in\mathcal A_\Delta$,
@@ -2262,6 +2262,40 @@ adjacent-pair ordering convention.
     while equality of the complementary $\Delta$-configurations gives the
     matrix coefficient of the identity.  This is $A\otimes\mathbf 1$.
     Interchanging the two regions gives $\mathbf 1\otimes B$.
+\end{proof}
+
+\begin{lemma}[Inclusions of overlapping regions in tripartite coordinates]
+    \label{lem:qca_tripartite_local_algebra_inclusions}
+    \lean{SpinSystem.tripartiteLocalAlgebraEquiv,
+        SpinSystem.tripartiteLocalAlgebraEquiv_localInclusion_left,
+        SpinSystem.tripartiteLocalAlgebraEquiv_localInclusion_right}
+    \leanok
+    \uses{def:qca_bipartite_local_algebra_coordinates,def:qca_local_inclusion}
+    Let $\Lambda,\Gamma,\Delta$ be pairwise disjoint finite regions and let
+    $\Theta=\Lambda\cup\Gamma\cup\Delta$. Restriction to the three regions
+    gives a star-algebra equivalence
+    \begin{align}
+        \beta_{\Lambda,\Gamma,\Delta}\colon\mathcal A_\Theta
+         & \simeq
+        M_{(\mathcal C_\Lambda\times\mathcal C_\Gamma)\times\mathcal C_\Delta}(\mathbb C).
+    \end{align}
+    For $A\in\mathcal A_{\Lambda\cup\Gamma}$ and
+    $B\in\mathcal A_{\Gamma\cup\Delta}$, up to the associativity of the
+    product of configuration spaces,
+    \begin{align}
+        \beta_{\Lambda,\Gamma,\Delta}(\iota_{\Lambda\cup\Gamma,\Theta}(A))
+         & =\beta_{\Lambda,\Gamma}(A)\otimes\mathbf 1_\Delta, \\
+        \beta_{\Lambda,\Gamma,\Delta}(\iota_{\Gamma\cup\Delta,\Theta}(B))
+         & =\mathbf 1_\Lambda\otimes\beta_{\Gamma,\Delta}(B).
+    \end{align}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{def:qca_local_inclusion}
+    Evaluate both matrices on pairs of configurations. The matrix coefficient of
+    an inclusion is the coefficient on the smaller region if the two
+    configurations agree on its complement, and zero otherwise; the complement is
+    $\Delta$ in the first case and $\Lambda$ in the second.
 \end{proof}
 
 \begin{definition}[Finite local image in bipartite coordinates]
@@ -2427,7 +2461,7 @@ adjacent-pair ordering convention.
 
 \begin{lemma}[Physical support of the site-indexed support algebras]
     \label{thm:qca_site_indexed_support_regions}
-    \lean{SpinChain.matrixToQuasiLocalObservable_supportedIn,
+    \lean{SpinSystem.matrixToQuasiLocalObservable_supportedIn,
         SpinSystem.PropagatesWithin.embeddedSupportAlgebra_even_supportedIn,
         SpinSystem.PropagatesWithin.embeddedSupportAlgebra_odd_supportedIn}
     \leanok
@@ -2455,8 +2489,8 @@ adjacent-pair ordering convention.
 
 \begin{lemma}[Generation by two disjoint finite regions]
     \label{thm:qca_disjoint_region_generation}
-    \lean{SpinChain.range_localObservable_mono,
-        SpinChain.range_localObservable_union}
+    \lean{SpinSystem.range_localObservable_mono,
+        SpinSystem.range_localObservable_union}
     \leanok
     \uses{def:qca_algebraic_local_algebra,def:qca_local_inclusion,def:qca_bipartite_local_algebra_coordinates,thm:qca_bipartite_local_algebra_inclusions,thm:qca_commuting_factor_kronecker_coordinates}
     If $\Lambda\subseteq\Gamma$ are finite regions, then
@@ -2705,7 +2739,7 @@ adjacent-pair ordering convention.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:qca_consecutive_pair_geometry,def:qca_lattice_local_algebras,lem:qca_site_dependent_local_inclusions,thm:qca_finite_region_restriction_embedding,thm:qca_disjoint_quasi_local_commute,thm:qca_overlapping_support_algebras_commute}
+    \uses{lem:qca_consecutive_pair_geometry,lem:qca_tripartite_local_algebra_inclusions,thm:qca_finite_region_restriction_embedding,thm:qca_disjoint_quasi_local_commute,thm:qca_overlapping_support_algebras_commute}
     The source regions $E_x$ and $E_{x+1}$ are disjoint, so their canonical
     quasi-local observables commute.  Multiplicativity of $\omega$ preserves
     this equality.  Embed the two finite images into $\mathcal A_{T_x}$ and
@@ -2992,14 +3026,9 @@ covariance without invertibility.
 
 \begin{definition}[Lattice local observable algebras and translations]
     \label{def:qca_lattice_local_algebras}
-    \lean{SpinSystem.LocalAlgebra,
-        SpinSystem.translateRegion,
-        SpinSystem.localInclusion,
-        SpinSystem.localTranslation,
-        SpinSystem.bipartiteLocalAlgebraEquiv,
-        SpinSystem.tripartiteLocalAlgebraEquiv}
+    \lean{SpinSystem.LocalAlgebra}
     \leanok
-    \uses{def:peps_basis_region_coordinates}
+    \uses{def:peps_basis_region_coordinates,def:qca_local_inclusion,def:qca_translate_region,def:qca_finite_local_translation,def:qca_bipartite_local_algebra_coordinates}
     Let $V$ be an additive abelian group and let $\alpha$ be a finite nonempty
     set. For every finite region $\Lambda\subset V$, let
     $\mathcal C_\Lambda=\alpha^\Lambda$ be the finite set of spin
@@ -3038,17 +3067,12 @@ covariance without invertibility.
     \label{def:qca_lattice_quasi_local_algebra}
     \lean{SpinSystem.AlgebraicLocalAlgebra,
         SpinSystem.localObservable,
-        SpinSystem.algebraicLocalAlgebraLift,
-        SpinSystem.algebraicLocalTranslation,
         SpinSystem.QuasiLocalAlgebra,
         SpinSystem.algebraicToQuasiLocal,
         SpinSystem.quasiLocalObservable,
-        SpinSystem.matrixToQuasiLocalObservable,
-        SpinSystem.bipartiteMatrixToQuasiLocalObservable,
-        SpinSystem.QuasiLocalSupportedIn,
-        SpinSystem.quasiLocalTranslation}
+        SpinSystem.matrixToQuasiLocalObservable}
     \leanok
-    \uses{def:qca_lattice_local_algebras,def:completion_star_alg_equiv}
+    \uses{def:qca_lattice_local_algebras,def:completion_star_alg_equiv,def:qca_algebraic_local_translation,def:qca_quasi_local_translation}
     The finite-region inclusions
     (\ref{eq:qca_lattice_local_inclusion}) form a directed system of injective
     unital star-algebra homomorphisms. Its algebraic direct limit is the local

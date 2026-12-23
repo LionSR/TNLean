@@ -465,16 +465,4 @@ end MPSTensor
 
 end
 
-section
-
-open scoped Matrix ComplexOrder BigOperators
-
-namespace MPSTensor
-
-variable {d D : ℕ}
-
-end MPSTensor
-
-end
-
 end Bounds

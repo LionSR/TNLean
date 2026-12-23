@@ -53,15 +53,6 @@ is vacuous for a single block.
 
 open scoped Matrix BigOperators
 
-namespace MPSTensor.IsBiorthogonalDecomposition
-
-variable {ι : Type*} [Fintype ι] {α : Type*} {D : ℕ} {δ : ι → ℕ}
-  {B : MPTensor α (Fin D)} {A : ∀ c : ι, MPTensor α (Fin (δ c))}
-  {V : ∀ c : ι, Matrix (Fin (δ c)) (Fin D) ℂ}
-  {W : ∀ c : ι, Matrix (Fin D) (Fin (δ c)) ℂ}
-
-end MPSTensor.IsBiorthogonalDecomposition
-
 namespace MPOTensor
 
 variable {d r : ℕ} {χ : Fin r → ℕ} {D : Fin 1 → ℕ}

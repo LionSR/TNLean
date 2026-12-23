@@ -53,18 +53,6 @@ section
 open scoped Topology ComplexOrder
 
 namespace MPSTensor
-
-variable {α : Type*} [Fintype α] [DecidableEq α]
-
-end MPSTensor
-
-end
-
-section
-
-open scoped Topology ComplexOrder
-
-namespace MPSTensor
 variable {α : Type*} [Fintype α] [DecidableEq α]
 /-- A strict gap above the kernel of the Hamiltonian of the parent interaction on the open chain
 at a fixed admissible volume persists near its parameter when the block tensors vary

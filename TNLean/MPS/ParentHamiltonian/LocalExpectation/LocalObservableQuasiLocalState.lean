@@ -22,6 +22,7 @@ equations (3.1)--(3.2b), interpreted as compatible local expectations.
 
 open scoped Matrix BigOperators ComplexOrder
 open SpinChain
+open SpinSystem (localInclusion localInclusion_refl)
 
 namespace MPSTensor
 

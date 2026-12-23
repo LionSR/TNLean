@@ -196,6 +196,7 @@ hypothesis is eventual support on expanding intervals.
 -/
 
 open Filter SpinChain
+open SpinSystem (localInclusion quasiLocalObservable_localInclusion)
 open scoped Topology Matrix MatrixOrder Matrix.Norms.L2Operator ComplexOrder BigOperators
 namespace MPSTensor
 variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]

@@ -39,6 +39,8 @@ open scoped Topology
 
 namespace SpinChain
 
+open SpinSystem
+
 variable {d D ℓ r : ℕ} [NeZero d] {U : MPOTensor d D}
   (hU : MPOTensor.IsMPU U) (k : ℕ) (hk : 0 < k)
   {u : Matrix (Fin ℓ × Fin r) ((Fin k → Fin d) × (Fin k → Fin d)) ℂ}
@@ -160,6 +162,8 @@ lines 2298--2306.
 
 namespace SpinChain
 
+open SpinSystem
+
 private theorem singleton_window_subset_regionSumset (k : ℕ) (Λ : Finset ℤ)
     (x : ℤ) (hx : x ∈ Λ) :
     finiteChainRegion (x - (2 * k : ℕ)) (3 * (2 * k)) ⊆
@@ -212,7 +216,7 @@ theorem bufferedMPUAlgebraicAction_supportedIn {Λ : Finset ℤ}
     change bufferedMPULocalAction hU k {x} B ∈ (localObservable (Fin d) K).range
     rw [bufferedMPULocalAction_eq_finiteChainLocalObservable hU k hk S
       {x} b (3 * (2 * k)) hN hsite hb]
-    apply range_localObservable_mono (Fin d) (singleton_window_subset_regionSumset k Λ x hx)
+    apply range_localObservable_mono (fun _ ↦ Fin d) (singleton_window_subset_regionSumset k Λ x hx)
     exact ⟨finiteChainConjugation hU hN b (localInclusion hsite B), rfl⟩
   have hmem : localObservable (Fin d) Λ A ∈ T :=
     range_localObservable_le_of_singletons Λ T hsites ⟨A, rfl⟩

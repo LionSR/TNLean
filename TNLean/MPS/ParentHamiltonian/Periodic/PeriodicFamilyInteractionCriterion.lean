@@ -96,19 +96,6 @@ open scoped Matrix MatrixOrder ComplexOrder Topology BigOperators
 open ManyBody.Interaction (chainTranslates)
 
 namespace MPSTensor
-variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α] {D m R : ℕ}
-
-end MPSTensor
-
-end
-
-section
-
-open SpinChain Filter
-open scoped Matrix MatrixOrder ComplexOrder Topology BigOperators
-open ManyBody.Interaction (chainTranslates)
-
-namespace MPSTensor
 variable {d b : ℕ} [NeZero d] {D : Fin b → ℕ}
 
 /-- Eventual independence of the original middle ground spaces of a periodic

@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.QuasiLocal.TwoSiteFiniteHeisenberg
 import TNLean.MPS.MPU.QuasiLocal.FiniteChainConjugation
-import TNLean.QCA.QuasiLocal.SingletonGeneration
+import TNLean.MPS.MPU.QuasiLocal.TwoSiteFiniteHeisenberg
+import TNLean.QCA.QuasiLocal.QuasiLocal
+import TNLean.QCA.QuasiLocal.SiteQuasiLocalCommutant
 
 /-!
 # Canonical buffered local action of supplied MPU standard form
@@ -30,6 +31,8 @@ bond-dimension radius, and completion remain separate. See
 open scoped Matrix
 
 namespace SpinChain
+
+open SpinSystem
 
 private theorem bufferedWindow_middle (d n p s : ℕ)
     (pre : Fin p → Fin d) (suf : Fin s → Fin d) (mid : Fin n → Fin d) :
@@ -252,12 +255,12 @@ private theorem localAlgebraHom_ext_singletons {d : ℕ} [NeZero d] {Λ : Finset
     obtain ⟨A, rfl⟩ := hz
     refine StarSubalgebra.mem_map.mpr
       ⟨localInclusion (Finset.singleton_subset_iff.mpr hx) A, h x hx A, ?_⟩
-    exact localObservable_localInclusion (Fin d) _ A
+    exact localObservable_localInclusion (fun _ ↦ Fin d) _ A
   ext A
   have hmem : localObservable (Fin d) Λ A ∈ S.map (localObservable (Fin d) Λ) :=
     range_localObservable_le_of_singletons Λ (S.map (localObservable (Fin d) Λ)) hsingle ⟨A, rfl⟩
   obtain ⟨X, hX, hEq⟩ := hmem
-  have hXA : X = A := localObservable_injective (Fin d) Λ hEq
+  have hXA : X = A := localObservable_injective (fun _ ↦ Fin d) Λ hEq
   exact StarAlgHom.mem_equalizer f g A |>.mp (hXA ▸ hX)
 
 

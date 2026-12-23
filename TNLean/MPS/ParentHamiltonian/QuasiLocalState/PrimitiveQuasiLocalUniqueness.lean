@@ -55,6 +55,7 @@ open Filter
 open scoped Matrix MatrixOrder Matrix.Norms.L2Operator ComplexOrder Topology
 
 open SpinChain
+open SpinSystem (quasiLocalObservable_localInclusion)
 namespace MPSTensor
 variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 

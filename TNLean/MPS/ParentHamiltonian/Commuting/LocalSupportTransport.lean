@@ -302,8 +302,6 @@ private theorem cyclicRestrictₗ_three_extractWindow
   change ψ (replaceWindow 3 i σ (extractWindow 3 i σ)) = ψ σ
   rw [replaceWindow_extractWindow]
 
-/-! ### Transport of three-site quadratic forms -/
-
 /-! ### Transport of the commutator -/
 
 /-- Commutation of the two adjacent length-two parent interactions on the
@@ -344,7 +342,5 @@ theorem parentRingInteraction_term_adjacent_twoSite_commute_of_threeSite_zero_on
   rw [cyclicRestrictₗ_three_extractWindow i σ,
     cyclicRestrictₗ_three_extractWindow i σ] at hvalue
   simpa only [mul_apply_eq_comp] using hvalue
-
-/-! ### The parent interaction on the ring -/
 
 end MPSTensor

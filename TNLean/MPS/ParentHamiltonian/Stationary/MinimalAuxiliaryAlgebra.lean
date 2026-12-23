@@ -45,6 +45,7 @@ Nachtergaele, arXiv:cond-mat/9410110, Section 3, equations (3.1)--(3.5), lines
 -/
 
 open MPTensor SpinChain Filter
+open SpinSystem (quasiLocalTranslation)
 open scoped Matrix BigOperators ComplexOrder MatrixOrder
 
 namespace MPSTensor
@@ -540,7 +541,7 @@ theorem exists_minimal_faithful_stationary_generators_of_leftCanonical [NeZero d
   have hState : ω ∈ quasiLocalStateSpace (Fin d) :=
     quasiLocalExpectation_isState A₁ hTP₁' hρ₁.posSemidef hFix₁ (ne_of_gt hρ₁.trace_pos)
   have hTrans : ∀ (b : ℤ) (X : QuasiLocalAlgebra (Fin d)),
-      ω (quasiLocalTranslation (Fin d) b X) = ω X := fun b X =>
+      ω (quasiLocalTranslation ℤ (Fin d) b X) = ω X := fun b X =>
     quasiLocalExpectation_quasiLocalTranslation A₁ hTP₁' hρ₁.posSemidef hFix₁
       (ne_of_gt hρ₁.trace_pos) b X
   have hSupp : ∀ (a : ℤ) (R : ℕ), 0 < R →

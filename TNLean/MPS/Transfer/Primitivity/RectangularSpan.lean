@@ -130,20 +130,6 @@ end
 section
 
 open scoped Matrix
-
-namespace MPSTensor
-
-open Module
-
-variable {α : Type*} {D : ℕ}
-
-end MPSTensor
-
-end
-
-section
-
-open scoped Matrix
 namespace MPSTensor
 open Module Matrix Wielandt
 variable {α : Type*} {D : ℕ}

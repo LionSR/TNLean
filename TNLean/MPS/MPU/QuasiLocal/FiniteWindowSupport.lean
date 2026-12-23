@@ -55,7 +55,7 @@ private theorem intervalCoordinates_localInclusion_eq_placeAlong_chainWindow
     (d n p s : ℕ) (a : ℤ)
     (A : SpinChain.LocalAlgebra (Fin d) (SpinChain.finiteChainRegion a n)) :
     SpinChain.intervalCoordinates (Fin d) (a - p) ((p + n) + s)
-      (SpinChain.localInclusion (SpinChain.finiteChainRegion_subset_expanded a n p s) A) =
+      (SpinSystem.localInclusion (SpinChain.finiteChainRegion_subset_expanded a n p s) A) =
       ManyBody.placeAlong (X := fun _ ↦ Fin d)
         (ManyBody.chainWindow p (by omega : p + n ≤ (p + n) + s))
         (SpinChain.intervalCoordinates (Fin d) a n A) := by

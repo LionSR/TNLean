@@ -524,7 +524,7 @@ def IsGVBSBoundaryLimit [NeZero d] (G : GVBSData d k)
     (ω : SpinChain.QuasiLocalAlgebra (Fin d) →L[ℂ] ℂ) : Prop :=
   ω ∈ SpinChain.quasiLocalStateSpace (Fin d) ∧
   (∀ (b : ℤ) (X : SpinChain.QuasiLocalAlgebra (Fin d)),
-    ω (SpinChain.quasiLocalTranslation (Fin d) b X) = ω X) ∧
+    ω (SpinSystem.quasiLocalTranslation ℤ (Fin d) b X) = ω X) ∧
   ∃ (ι : Type) (f : Filter ι) (_ : f.NeBot) (M N : ι → ℤ)
     (P Q : ι → Matrix (Fin k) (Fin k) ℂ),
     Tendsto M f atBot ∧ Tendsto N f atTop ∧

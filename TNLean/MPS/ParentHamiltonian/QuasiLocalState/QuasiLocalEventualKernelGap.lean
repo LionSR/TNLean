@@ -21,7 +21,6 @@ import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalCommutatorLocality
 
-
 /-!
 # Finite-chain and quasi-local gaps from eventual kernel equality
 
@@ -144,42 +143,3 @@ theorem exists_pos_multiblock_quasiLocalCommutator_gap_of_eventual_kernel
 end MPSTensor
 
 end QuasiLocalEventualKernelGap
-
-section QuasiLocalGroundStateGap
-
-/-!
-## Uniform finite-chain and pure ground-state commutator gaps
-
-For an inequivalent primitive sector family with faithful invariant matrices,
-a positive finite-range interaction whose eventual open-chain kernel is the
-joint MPS space has one positive constant controlling every finite-chain gap
-and the literal infinite-volume commutator energy in every pure ground state.
-Both interval endpoints may tend to infinity along an arbitrary filter.
-The classification of pure zero-energy states identifies each with a sector;
-the finite-volume bound, full ground-projection decay, locality, and reality
-of the energy expectation have already been proved for these sectors.
-Simultaneous word span of an original family also suffices: its primitive
-representatives and faithful invariant matrices are derived internally.
-No lower bound on the original interaction range beyond positivity is imposed.
-
-**Scope restriction (primitive and simultaneously spanning families):** The
-first conclusion concerns the given primitive family; the second derives it
-from simultaneous word span in the original family. The source also treats
-more general periodic GVBS
-presentations; see
-docs/paper-gaps/nachtergaele96_infinite_volume_ground_projection.tex.
-
-Source: Nachtergaele, arXiv:cond-mat/9410110, Theorem 1.2,
-lines 933--947, and Section 6, lines 2649--2675.
--/
-
-open scoped Matrix MatrixOrder Matrix.Norms.L2Operator ComplexOrder Topology BigOperators
-open ManyBody.Interaction (chainTranslates)
-
-namespace MPSTensor
-variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
-  {b : ℕ} {D : Fin b → ℕ} [∀ j, NeZero (D j)]
-
-end MPSTensor
-
-end QuasiLocalGroundStateGap

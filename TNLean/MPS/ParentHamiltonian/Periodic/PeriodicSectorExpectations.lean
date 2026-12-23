@@ -74,8 +74,6 @@ to such a family is described in
 docs/paper-gaps/nachtergaele96_infinite_volume_ground_projection.tex.
 -/
 
-section
-
 open scoped Matrix MatrixOrder ComplexOrder Topology BigOperators
 open SpinChain
 open ManyBody.Interaction (chainTranslates)
@@ -167,27 +165,13 @@ theorem exists_parentGroundStateFace_classification_of_periodic_family
         (toTensorFromBlocks μ A) h hR hh hker (ω j)).mpr ⟨hState j, hSupport⟩, hPure⟩
 end MPSTensor
 
-end
-
-section
-
-open scoped Matrix MatrixOrder ComplexOrder Topology BigOperators
-open SpinChain
-open ManyBody.Interaction (chainTranslates)
-
-namespace MPSTensor
-variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α] {D m R : ℕ}
-
-end MPSTensor
-
-end
-
 end PeriodicBlockFamilyGroundStates
 
 section PeriodicSectorExpectations
 
 open scoped Matrix MatrixOrder ComplexOrder BigOperators
 open SpinChain
+open SpinSystem (quasiLocalTranslation)
 open ManyBody.Interaction (chainTranslates)
 
 namespace MPSTensor
@@ -202,7 +186,7 @@ theorem blockedQuasiLocalExpectation_quasiLocalTranslation
     (hρ : ρ.PosSemidef) (hfix : Kraus.mapLM B ρ = ρ)
     (htr : Matrix.trace ρ ≠ 0) (b : ℤ) (X : QuasiLocalAlgebra α) :
     quasiLocalBlockingFunctional α L (quasiLocalExpectation B hTP hρ hfix htr)
-        (quasiLocalTranslation α (b * L) X) =
+        (quasiLocalTranslation ℤ α (b * L) X) =
       quasiLocalBlockingFunctional α L (quasiLocalExpectation B hTP hρ hfix htr) X := by
   simp only [quasiLocalBlockingFunctional_apply]
   have h := congrArg (quasiLocalBlocking α L).symm
@@ -276,7 +260,7 @@ theorem quasiLocalTranslation_eq_of_isPure_parentGroundState_of_periodic_family
             _).symm.toLinearMap))
     (φ : QuasiLocalAlgebra α →L[ℂ] ℂ) (hφ : φ ∈ parentGroundStateFace h)
     (hφpure : IsPureQuasiLocalState α φ) (b : ℤ) (X : QuasiLocalAlgebra α) :
-    φ (quasiLocalTranslation α (b * L) X) = φ X := by
+    φ (quasiLocalTranslation ℤ α (b * L) X) = φ X := by
   obtain ⟨g, bdim, hdim, B, ρ, hP, hρ, hDistinct, hJoint, hConvex, hPure⟩ :=
     exists_parentGroundStateFace_classification_of_periodic_family μ A hμ m hPeriodic
       L hL hdiv h hR hh hker

@@ -41,6 +41,7 @@ Section 3, equations (3.1)--(3.5), lines 1387--1451.
 -/
 
 open MPTensor SpinChain
+open SpinSystem (quasiLocalTranslation)
 open scoped Matrix BigOperators ComplexOrder MatrixOrder
 
 namespace MPSTensor
@@ -76,7 +77,7 @@ theorem exists_periodic_faithful_stationary_of_periodic_groundSpace_support [NeZ
     (hPerC : ∀ j, IsPeriodic (perC j) (C j))
     (ω : QuasiLocalAlgebra (Fin d) →L[ℂ] ℂ) (hState : ω ∈ quasiLocalStateSpace (Fin d))
     (hTrans : ∀ (b : ℤ) (X : QuasiLocalAlgebra (Fin d)),
-      ω (quasiLocalTranslation (Fin d) b X) = ω X)
+      ω (quasiLocalTranslation ℤ (Fin d) b X) = ω X)
     (hSuppC : ∀ (a : ℤ) (R : ℕ), 0 < R →
       ω (quasiLocalIntervalObservable (Fin d) a R
         (groundSpaceProjectionMatrix (toTensorFromBlocks (μ := fun _ => 1) C) R)) = 1) :
@@ -188,7 +189,7 @@ theorem exists_periodic_faithful_stationary_of_periodic_groundSpace_support [NeZ
     ext Z
     have hLne : (L : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne L)
     have hLHS : ω Z =
-        (L : ℂ)⁻¹ * ∑ t : Fin L, ω (quasiLocalTranslation (Fin d) (t.val : ℤ) Z) := by
+        (L : ℂ)⁻¹ * ∑ t : Fin L, ω (quasiLocalTranslation ℤ (Fin d) (t.val : ℤ) Z) := by
       simp_rw [hTrans]
       simp [Finset.sum_const, nsmul_eq_mul, inv_mul_cancel_left₀ hLne]
     rw [hLHS, hωDecomp]
@@ -199,7 +200,7 @@ theorem exists_periodic_faithful_stationary_of_periodic_groundSpace_support [NeZ
             (wFlat i : ℂ) * quasiLocalBlockingFunctional (Fin d) L
               (quasiLocalExpectation (Bflat i) (hPflat i).norm (hPflat i).fixedPoint_psd
                 (hPflat i).fixedPoint_is_fixed (hPflat i).trace_ne_zero)
-              (quasiLocalTranslation (Fin d) (t.val : ℤ) Z) =
+              (quasiLocalTranslation ℤ (Fin d) (t.val : ℤ) Z) =
           (wFlat i : ℂ) * quasiLocalExpectation (E₀ (eS i).1) (hTPE₀ (eS i).1)
             (hρE (eS i).1).posSemidef (hFixE (eS i).1)
             (by rw [hTrE (eS i).1]; exact one_ne_zero) Z := by

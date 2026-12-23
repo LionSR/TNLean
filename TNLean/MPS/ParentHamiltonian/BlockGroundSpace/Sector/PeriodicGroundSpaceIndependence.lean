@@ -55,31 +55,6 @@ It also contains the following results.
 
 open MPTensor
 
-section
-
-/-!
-## Independence from small subspace overlaps
-
-A finite family of subspaces is independent when a matrix of its pairwise
-overlap bounds has norm less than one. Consequently a finite family whose
-pairwise overlaps tend uniformly to zero is eventually independent. The
-ambient Hilbert spaces may vary along an arbitrary filter.
-
-These are consequences of the lower Gram estimate in Nachtergaele,
-arXiv:cond-mat/9410110, Lemma overlapestimate, lines 2109--2175.
--/
-
-open Filter
-open scoped BigOperators InnerProductSpace Matrix.Norms.L2Operator ComplexOrder
-
-namespace MPSTensor
-
-variable {α : Type*} [Fintype α] [DecidableEq α]
-
-end MPSTensor
-
-end
-
 section PeriodicGroundSpaceIndependence
 
 section

@@ -35,6 +35,8 @@ open scoped ComplexOrder
 
 namespace SpinChain
 
+open SpinSystem
+
 section StateSpace
 
 variable (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α]
@@ -150,7 +152,7 @@ theorem convex_quasiLocalStateSpace : Convex ℝ (quasiLocalStateSpace α) := by
         abs_of_nonneg hb, hφ.1, hψ.1, mul_one, mul_one, hab]
   · have hnorm : ‖(1 : QuasiLocalAlgebra α)‖ = 1 := by
       simpa only [map_one, norm_one] using
-        norm_quasiLocalObservable α ∅ (1 : LocalAlgebra α ∅)
+        norm_quasiLocalObservable (fun _ ↦ α) ∅ (1 : LocalAlgebra α ∅)
     simpa only [hunit, norm_one, hnorm, mul_one] using (a • φ + b • ψ).le_opNorm 1
   · intro X
     simpa only [add_apply, smul_apply] using

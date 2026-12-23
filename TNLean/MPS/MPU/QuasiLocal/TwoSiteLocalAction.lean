@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.MPU.QuasiLocal.TwoSiteBufferedAction
-import TNLean.QCA.QuasiLocal.LocalNorm
+import TNLean.QCA.QuasiLocal.QuasiLocal
 
 /-!
 # Actual compatible forward local action of an MPU
@@ -27,6 +27,8 @@ bond-dimension radius and completed automorphism remain separate. See
 open scoped ComplexOrder
 
 namespace SpinChain
+
+open SpinSystem
 
 attribute [local instance] CStarMatrix.instNorm CStarMatrix.instNormedAddCommGroup
   CStarMatrix.instNormedRing CStarMatrix.instCStarRing

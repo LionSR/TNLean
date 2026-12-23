@@ -4,7 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.MPU.QuasiLocal.TwoSiteBufferedAction
-import TNLean.QCA.QuasiLocal.SingletonGeneration
+import TNLean.QCA.QuasiLocal.QuasiLocal
+import TNLean.QCA.QuasiLocal.SiteQuasiLocalCommutant
 
 /-!
 # Finite inverse locality from the supplied MPU standard form
@@ -33,6 +34,8 @@ bond-dimension radius remain separate. See
 
 namespace SpinChain
 
+open SpinSystem
+
 /-- The inverse finite automorphism is the actual adjoint-MPU conjugation.
 Source: arXiv:1703.09188, eq:appendix-1, lines 2300–2306. -/
 @[simp] theorem finiteChainConjugation_symm_apply
@@ -60,7 +63,7 @@ theorem finiteChainConjugation_symm_mem_range_of_twoSiteStandardForm_buffers
         Disjoint (finiteChainRegion (x - (2 * k : ℕ)) (3 * (2 * k))) J)
     (B : LocalAlgebra (Fin d) J) :
     (finiteChainConjugation hU hN a).symm (localInclusion hJ B) ∈
-      Set.range (localInclusion (α := Fin d) hK) := by
+      Set.range (localInclusion (X := fun _ : ℤ ↦ Fin d) hK) := by
   classical
   have hd : d ≠ 0 := by
     obtain ⟨f⟩ := S.phys_nonempty
@@ -96,7 +99,7 @@ theorem finiteChainConjugation_symm_mem_range_of_twoSiteStandardForm_buffers
     simpa only [hb, hlen, finiteChainLocalObservable_localInclusion] using
       hA p s (show 1 < p + (3 * (2 * k) + s) by omega)
   refine ⟨Δ, hΔ, hdisjoint, A, ?_⟩
-  apply localObservable_injective (Fin d) (finiteChainRegion a N)
+  apply localObservable_injective (fun _ ↦ Fin d) (finiteChainRegion a N)
   rw [localObservable_localInclusion]
   exact hActual.symm
 
@@ -124,7 +127,7 @@ theorem finiteChainConjugation_symm_mem_range_bufferedRegion
     (hJ : finiteChainRegion b L ⊆ finiteChainRegion a N)
     (B : LocalAlgebra (Fin d) (finiteChainRegion b L)) :
     (finiteChainConjugation hU hN a).symm (localInclusion hJ B) ∈
-      Set.range (localInclusion (α := Fin d)
+      Set.range (localInclusion (X := fun _ : ℤ ↦ Fin d)
         (show finiteInverseBufferedRegion k N a b L ⊆ finiteChainRegion a N from
           Finset.inter_subset_left)) := by
   apply finiteChainConjugation_symm_mem_range_of_twoSiteStandardForm_buffers

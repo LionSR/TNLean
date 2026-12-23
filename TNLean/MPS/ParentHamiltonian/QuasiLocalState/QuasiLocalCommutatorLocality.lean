@@ -38,6 +38,8 @@ open scoped Matrix
 
 namespace SpinChain
 
+open SpinSystem
+
 variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
 
 /-- Identity extensions of an interval observable have the same quasi-local
@@ -78,6 +80,8 @@ open scoped Matrix Topology
 open ManyBody.Interaction (chainTranslates)
 
 namespace SpinChain
+
+open SpinSystem
 
 variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
 

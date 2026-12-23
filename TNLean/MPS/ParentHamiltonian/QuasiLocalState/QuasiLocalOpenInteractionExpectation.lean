@@ -67,18 +67,3 @@ theorem apply_quasiLocalIntervalObservable_hamiltonian_chainTranslates_eq_zero
 end SpinChain
 
 end
-
-section
-
-open scoped Matrix ComplexOrder BigOperators
-open SpinChain
-
-open ManyBody.Interaction (chainTranslates)
-
-namespace MPSTensor
-
-variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
-
-end MPSTensor
-
-end

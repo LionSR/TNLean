@@ -256,13 +256,3 @@ theorem exists_pos_hamiltonian_parentChainInteraction_gap_of_aligned_gap_of_resi
 end MPSTensor
 
 end
-
-section
-
-open scoped InnerProductSpace ComplexOrder
-namespace MPSTensor
-variable {α : Type*} [Fintype α] [DecidableEq α] {D m : ℕ}
-
-end MPSTensor
-
-end

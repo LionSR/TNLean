@@ -32,6 +32,7 @@ open scoped Matrix Kronecker
 
 namespace SpinChain.PropagatesWithin
 
+open SpinSystem
 open SpinSystem.PropagatesWithin
 
 variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
@@ -72,7 +73,7 @@ noncomputable def oddSupportMatrixEquiv
 private noncomputable def inputPairEquiv
     (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (x : ℤ) :=
   equivOfRangeEq (ω.toStarAlgHom.comp (quasiLocalObservable α (evenPair x)))
-    (ω.injective.comp (quasiLocalObservable_injective α (evenPair x)))
+    (ω.injective.comp (quasiLocalObservable_injective (fun _ ↦ α) (evenPair x)))
     (embeddedEvenSupportAlgebra hω x ⊔ embeddedOddSupportAlgebra hω x)
     (range_image_evenPair_eq_adjacentSupportJoin hω x)
 
@@ -82,7 +83,7 @@ lines 1306–1318; Schumacher–Werner bruleV. -/
 noncomputable def outputPairEquiv
     (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (x : ℤ) :=
   equivOfRangeEq (quasiLocalObservable α (rightPair x))
-    (quasiLocalObservable_injective α (rightPair x))
+    (quasiLocalObservable_injective (fun _ ↦ α) (rightPair x))
     (embeddedOddSupportAlgebra hω x ⊔ embeddedEvenSupportAlgebra hω (x + 1))
     (adjacentSupportJoin_eq_range_rightPair hω x).symm
 

@@ -67,12 +67,6 @@ open scoped BigOperators Matrix ComplexConjugate
 
 namespace MPSPreparation
 
-variable {d D : ℕ}
-
-end MPSPreparation
-
-namespace MPSPreparation
-
 open MPSChainTensor (eval eval_succ eval_succ')
 
 variable {d D : ℕ}

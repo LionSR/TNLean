@@ -87,13 +87,3 @@ theorem tendsto_norm_residualWindow_joint_projection_comp_sub_zero
 end MPSTensor
 
 end
-
-section
-
-open scoped Matrix BigOperators ComplexOrder
-namespace MPSTensor
-variable {α : Type*} [Fintype α] [DecidableEq α] {D m : ℕ}
-
-end MPSTensor
-
-end
