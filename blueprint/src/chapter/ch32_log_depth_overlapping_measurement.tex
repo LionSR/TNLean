@@ -138,7 +138,7 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
         MPSTensor.mixedMapLM_blockSumPosLimit_mul_apply,
         MPSTensor.exists_norm_trace_prod_blockPosTensor_sub_le}
     \leanok
-    \uses{lem:ldp_overlapping_block_states,lem:ldp_overlapping_positive_part,lem:ldp_overlapping_overlaps_weights,lem:ldp_shared_overlap_estimates}
+    \uses{lem:ldp_overlapping_block_states,lem:ldp_overlapping_positive_part,lem:ldp_overlapping_overlaps,lem:ldp_shared_overlap_estimates}
     \begin{enumerate}
         \item For a finite index set there is $K\geq0$ such that for every
               matrix $E$ whose powers have norm at most $c$ and all matrices
@@ -159,10 +159,10 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
 \begin{proof}
     \leanok
     Part~(1) is the telescoping estimate of
-    Lemma~\ref{lem:ldp_shared_overlap_estimates}(8) for a product of different
+    Lemma~\ref{lem:ldp_shared_overlap_estimates}(7) for a product of different
     matrices, followed by the bound on the trace; it follows the argument of
     \cite[Supplemental Material]{Piroli2021LOCC}. Part~(2) is
-    Lemma~\ref{lem:ldp_overlapping_overlaps_weights}(1) with $t=e_{j'}$, since
+    Lemma~\ref{lem:ldp_overlapping_overlaps}(2) with $t=e_{j'}$, since
     $P_\infty K_{j'}K_{j'}^\dagger$ is the limit for these weights. For
     part~(3), the limit $E$ of the mixed transfer matrices is, by part~(2), an
     idempotent of trace one for $j=j'$ and zero otherwise, so its powers are
@@ -201,9 +201,7 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
     $\max(\xi_{\mathrm{diag}},\xi_{\mathrm{off\text{-}diag}})$ as recorded in
     \cite{gap:mswc24_block_form_mixed_overlap}, and uses the isometries of the
     direct sum with weights one in place of that of the blocked map of $A$ as
-    recorded in \cite{gap:mswc24_measurement_preparation_scope}. Unlike
-    Lemma~\ref{thm:ldp_approximation_error_repeated_overlapping}, it has no
-    factor $\min(1,\sum_j\lvert\beta_j\rvert^2)^{-1/2}$.
+    recorded in \cite{gap:mswc24_measurement_preparation_scope}.
     The source states the bound for $0<\gamma<1/2$; the range $\gamma<1$ is a
     project result.
 \end{lemma}
@@ -220,11 +218,11 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
     Lemma~\ref{lem:ldp_overlapping_block_overlaps_limit}(3) gives
     $\lvert S/w-1\rvert\leq b^2C_0y\,e^{C_0y}$, a bound relative to $w$, with
     $y=Me^{-\gamma q/\xi}$.
-    Lemma~\ref{lem:ldp_shared_overlap_estimates}(6) with $R=\sqrt w$ gives
+    Lemma~\ref{lem:ldp_shared_overlap_estimates}(5) with $R=\sqrt w$ gives
     $\lvert\lVert\phi\rVert^2/w-1\rvert\leq Ke^{-\gamma N/\xi}\leq Ky$. The
-    elementary inequalities in the proof of
+    elementary inequality in the proof of
     Lemma~\ref{thm:ldp_approximation_error_repeated_overlapping}, applied to
-    $S/w$ and $\lVert\phi\rVert/\sqrt w$ with $s=1$, give the bound.
+    $S/w$ and $\lVert\phi\rVert/\sqrt w$, gives the bound.
 \end{proof}
 
 \begin{lemma}[The state of a tensor injective on a set of bond pairs, with
@@ -353,7 +351,7 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
     $\lvert\lVert\phi_N(A)\rVert^2/w-1\rvert\leq Ke^{-N/(4\xi_t)}$, with
     $\xi_t$ the correlation length at $t$ and
     $w=\sum_j\lvert\beta_j\rvert^2$ by
-    Lemma~\ref{lem:ldp_shared_overlap_estimates}(6), which is below one for
+    Lemma~\ref{lem:ldp_shared_overlap_estimates}(5), which is below one for
     large $N$.
 \end{proof}
 

@@ -3463,9 +3463,8 @@ involve no boundary.
   `MPOTensor.isWeakOnSiteSymmetry_iff_mpvWithBoundary` and
   `MPOTensor.isStrongOnSiteSymmetry_iff_mpvWithBoundary`
   characterize the boundary-weighted vectorized state. At identity boundary,
-  `MPOTensor.isWeakOnSiteSymmetry_iff_isOnSiteSymmetric` and
-  `MPOTensor.isStrongOnSiteSymmetry_iff_mpv` give ordinary periodic
-  vector identities; `MPOTensor.exists_isStrongOnSiteSymmetry_iff_of_isNormalTensor`
+  `MPOTensor.isWeakOnSiteSymmetry_iff_isOnSiteSymmetric` gives the ordinary periodic
+  vector identity; `MPOTensor.exists_isStrongOnSiteSymmetry_iff_of_isNormalTensor`
   characterizes normal periodic local purifications, also at identity boundary.
 - **Caveat:** the eigenvalues `c g L` are arbitrary complex numbers in the
   definition; they are phases, multiplicative in `g`, and equal to $1$ at the

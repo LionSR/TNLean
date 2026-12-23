@@ -27,8 +27,7 @@ where `ξ` bounds the correlation lengths of the blocks and of their mixed trans
 constant `C` does not depend on the weights. For the canonical form
 `Aⁱ = ⊕ⱼ diag(μ_{j,1}, …, μ_{j,m_j}) ⊗ A_jⁱ` of eq. (S2), `|φ_N(A)⟩ = ∑ⱼ βⱼ |φ_N(A_j)⟩` with
 `βⱼ = ∑ₖ μ_{j,k}^N` (eqs. (S3) and (S4)), so this bounds the error for every multiplicity and
-every complex weight, without the factor `(min(1, ∑ⱼ |βⱼ|²))^{-1/2}` of
-`MPSTensor.exists_approximationError_le_repeatedOverlappingBlockSum`.
+every complex weight.
 
 The steps:
 

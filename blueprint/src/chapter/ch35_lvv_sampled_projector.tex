@@ -456,7 +456,7 @@ unavoidable for this operator~\cite{gap:lvv13_runtime_ground_energy}.
     \lean{TNLean.MPS.AreaLaw.exists_sampledProjector_joint_groundLine,
         TNLean.MPS.AreaLaw.exists_sampled_errorReduction_groundLine}
     \leanok
-    \uses{thm:lvv_sampled_cut_decomposition,lem:lvv_projection_error_reduction}
+    \uses{thm:lvv_sampled_cut_decomposition,thm:lvv_mps_error_reduction}
     Let $H=\sum_{i=0}^{n-2}H_i$ be a nearest-neighbour interaction with
     $0\le H_i\le I$ on a chain of $n\ge1$ sites of local dimension $q\ge1$,
     gapped at energy $\varepsilon_0$ with gap $\Delta>0$ and one-dimensional
@@ -510,6 +510,6 @@ unavoidable for this operator~\cite{gap:lvv13_runtime_ground_energy}.
     inequality. For the second part, applying the first part at $Q=8/\delta\ge1$
     and invoking Lemma~\ref{thm:lvv_sampled_cut_decomposition} produces the cut
     factors $(A_j,B_j)$ independently of $\Omega$ and $S$;
-    Lemma~\ref{lem:lvv_projection_error_reduction} then yields the stated viable
+    Lemma~\ref{thm:lvv_mps_error_reduction} then yields the stated viable
     family for every unit $\Omega\in V_0$ and every half-viable family $S$.
 \end{proof}

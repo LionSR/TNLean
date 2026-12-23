@@ -6,17 +6,20 @@ Authors: TNLean contributors
 import TNLean.MPS.Preparation.BlockSum.RelativePolarCompression
 
 /-!
-# Second-order approximation for repeated overlapping blocks
+# The approximation error for repeated overlapping blocks
 
-For every number of blocks `M ≥ 1`, the corrected approximating state for a direct sum of
-normal left-canonical tensors with arbitrary nonzero complex copy weights has error at most
-`C y exp(C y)` and `C' y`, where `y = M exp(-2γ q/ξ)`
-(`exists_approximationError_le_repeatedOverlappingBlockSum_sq` and
-`exists_approximationError_le_mul_repeatedOverlappingBlockSum_sq`). The constants are
+Malz, Styliaris, Wei, and Cirac (arXiv:2307.01696, Supplemental Material, Lemma 1'(ii)) bound the
+error of the approximating state of a tensor that is not normal by `O((N/q) e^{-γ q/ξ_diag})` for
+`0 < γ < 1/2`. This file proves that, for every number of blocks `M ≥ 1` and every `0 < γ < 2`, the
+corrected approximating state for a direct sum of normal left-canonical tensors with arbitrary
+nonzero complex copy weights has error at most `C y exp(C y)` and `C' y`, where
+`y = M exp(-γ q/ξ)` (`exists_approximationError_le_repeatedOverlappingBlockSum` and
+`exists_approximationError_le_mul_repeatedOverlappingBlockSum`). The constants are
 independent of all nonzero complex copy weights, even when their power sums nearly cancel.
 Both overlap and target-norm errors are estimated relative to `∑ⱼ |βⱼ|²`; this positive
 quantity is never bounded below uniformly.
 
+The range `γ < 2` comes from quadratic estimates, stated with `2γ`, `0 < γ < 1`, in place of `γ`.
 For `M ≥ 2`, the relative-row overlaps have the quadratic rate by
 `exists_norm_relative_row_overlap_sub_ite_le_exp_sq`, and the relative target-norm error
 decays as `exp(-γ Mq/ξ) ≤ exp(-2γ q/ξ)`. For `M = 1`, a quadratic projection estimate in
@@ -25,8 +28,8 @@ pair coordinates (`norm_mpvState_sq_sub_norm_sum_mpvOverlap_sq_div_le`) bounds t
 (`exists_approximationError_le_repeatedOverlappingBlockSum_sq_one`). Short block lengths and
 the range `C y ≥ 1` use the trivial error bound.
 
-This is a project refinement of arXiv:2307.01696, Supplemental Material, Lemma 1′(ii),
-eq. `eq:fid_err_gen_non_normal`.
+The range `1/2 ≤ γ < 2` is a project refinement of arXiv:2307.01696, Supplemental Material,
+Lemma 1′(ii), eq. `eq:fid_err_gen_non_normal`.
 
 **Local fix (corrected multiplicity state):** the approximating state uses the rank-one copy
 isometries `L_j` of the corrected block form in place of eq. (S7). Documented in
@@ -805,19 +808,28 @@ theorem exists_approximationError_le_repeatedOverlappingBlockSum_sq_one
     _ = (2 * Dstar * K ^ 2) * (x ^ 2) ^ q := by ring
     _ ≤ Cf * (x ^ 2) ^ q := mul_le_mul_of_nonneg_right h2Cf (by positivity)
 
-/-! ### Unrestricted second-order error (`M ≥ 1`) -/
+/-! ### The error bound for every number of blocks -/
 
-/-- **Second-order normalized-state error for repeated overlapping blocks (`M ≥ 1`).** Under the
-hypotheses of `exists_approximationError_le_repeatedOverlappingBlockSum`, the corrected
-approximating state satisfies `ε ≤ C y exp(C y)`, `y = M exp(-2γ q/ξ)`, for every number of
-blocks `M ≥ 1`, every block length `q`, and every choice of nonzero complex copy weights with
-`β_j = ∑_k μ_{j,k}^{Mq}` not all zero. The constant is independent of the copy weights.
+/-- **Approximation error for repeated blocks with overlapping states** (arXiv:2307.01696,
+Supplemental Material, Lemma 1'(ii), eq. (S12), for the corrected approximating state at the
+corrected rate). Let `Aⁱ = ⊕ⱼ diag(μ_{j,1}, …, μ_{j,m_j}) ⊗ A_jⁱ` (eq. (S2)), the copy `k` of
+block `j` placed on the bond coordinates `ι_{j,k}` with a nonzero complex weight, let every block
+`A_j` be normal in the gauge `∑ᵢ (A_jⁱ)† A_jⁱ = 1`, `E_{A_j}(σ_j) = σ_j`, `σ_j > 0`,
+`Tr σ_j = 1` (eq. (5)), let `λ₂` bound the moduli of the eigenvalues other than `1` of every
+transfer map `E_{A_j}` and the moduli of all eigenvalues of the mixed transfer maps
+`E_{jj'}(X) = ∑ᵢ A_jⁱ X (A_{j'}ⁱ)†` of distinct blocks, so that `ξ = -1/log|λ₂|` bounds `ξ_diag`
+and `ξ_off-diag`, and let `0 < γ < 2`. There is `C > 0` such that for all weights, every block
+length `q`, and every number of blocks `M ≥ 1` with `N = qM` and `βⱼ = ∑ₖ μ_{j,k}^N` not all zero
+(eq. (S4)), the error `ε = 1 - |⟨φ~_N|φ_N⟩|` of the corrected approximating state
+`V^{⊗M} ∑ⱼ αⱼ L_j^{⊗M} |Ω_j⟩` satisfies `ε ≤ C y e^{C y}` with `y = M e^{-γ q/ξ}`.
 
-Project refinement of arXiv:2307.01696, Supplemental Material, Lemma 1′(ii),
-eq. `eq:fid_err_gen_non_normal`, combining the `M = 1` quadratic projection bound
-(`exists_approximationError_le_repeatedOverlappingBlockSum_sq_one`) with the `M ≥ 2` bound
+The `q`-site states of distinct blocks need not be orthogonal, no condition `q = o(N)` is needed,
+and `C` does not depend on the weights: the sums `βⱼ` may cancel and `∑ⱼ |βⱼ|²` may be arbitrarily
+small. The normalization `|μ_{j,k}| ≤ 1` of the source is not needed. The source states the bound
+for `0 < γ < 1/2`; the range `γ < 2` combines the quadratic estimates for one block
+(`exists_approximationError_le_repeatedOverlappingBlockSum_sq_one`) and for at least two blocks
 (`exists_approximationError_le_repeatedOverlappingBlockSum_sq_of_two_le`). -/
-theorem exists_approximationError_le_repeatedOverlappingBlockSum_sq
+theorem exists_approximationError_le_repeatedOverlappingBlockSum
     (hι : ∀ j k, Function.Injective (ι j k))
     (hdisj : ∀ p p' : (j : Fin b) × Fin (m j), p ≠ p' →
       ∀ a a', ι p.1 p.2 a ≠ ι p'.1 p'.2 a')
@@ -829,37 +841,41 @@ theorem exists_approximationError_le_repeatedOverlappingBlockSum_sq
       μ' ≠ 1 → ‖μ'‖ ≤ ‖lam₂‖)
     (hmix : ∀ j j', j ≠ j' → ∀ μ',
       Module.End.HasEigenvalue (Kraus.mixedMapLM (Aj j) (Aj j')) μ' → ‖μ'‖ ≤ ‖lam₂‖)
-    {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ < 1) :
+    {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ < 2) :
     ∃ C : ℝ, 0 < C ∧ ∀ μ : CopyWeights b m, ∀ (q M : ℕ) [NeZero M],
       bntWeight μ (M * q) ≠ 0 →
       1 - ‖copyApproxOverlap (repeatedBlockSum Aj ι μ) q M
           (ghzAmplitude (bntWeight μ (M * q))) (copyIsometry ι μ q) σ‖ ≤
-        C * (M * Real.exp (-(2 * γ) * q / correlationLength lam₂)) *
-            Real.exp (C * (M * Real.exp (-(2 * γ) * q / correlationLength lam₂))) := by
+        C * (M * Real.exp (-γ * q / correlationLength lam₂)) *
+            Real.exp (C * (M * Real.exp (-γ * q / correlationLength lam₂))) := by
   obtain ⟨C₁, hC₁, h₁⟩ := exists_approximationError_le_repeatedOverlappingBlockSum_sq_one
-    hι hdisj hN hA hσ htr hfix hlam hmix hγ0 hγ
+    hι hdisj hN hA hσ htr hfix hlam hmix (half_pos hγ0) (by linarith : γ / 2 < 1)
   obtain ⟨C₂, hC₂, h₂⟩ :=
     exists_approximationError_le_repeatedOverlappingBlockSum_sq_of_two_le
-      hι hdisj hN hA hσ htr hfix hlam hmix hγ0 hγ
+      hι hdisj hN hA hσ htr hfix hlam hmix (half_pos hγ0) (by linarith : γ / 2 < 1)
+  simp only [show 2 * (γ / 2) = γ by ring] at h₁ h₂
   set C := max C₁ C₂
   have hC : 0 < C := lt_of_lt_of_le hC₁ (le_max_left _ _)
   refine ⟨C, hC, fun μ q M _ hβ => ?_⟩
-  set y := (M : ℝ) * Real.exp (-(2 * γ) * q / correlationLength lam₂)
+  set y := (M : ℝ) * Real.exp (-γ * q / correlationLength lam₂)
   have hy0 : 0 ≤ y := by positivity
   rcases Nat.lt_or_ge M 2 with hM | hM
   · obtain rfl : M = 1 := by have := NeZero.ne M; omega
     rw [one_mul] at hβ ⊢
-    have hy1 : y = Real.exp (-(2 * γ) * q / correlationLength lam₂) := by simp [y]
+    have hy1 : y = Real.exp (-γ * q / correlationLength lam₂) := by simp [y]
     calc _ ≤ C₁ * y := by rw [hy1]; exact h₁ μ q hβ
       _ ≤ C * y := mul_le_mul_of_nonneg_right (le_max_left _ _) hy0
       _ ≤ C * y * Real.exp (C * y) :=
           le_mul_of_one_le_right (by positivity) (Real.one_le_exp (by positivity))
   · exact (h₂ μ q M hM hβ).trans (by gcongr <;> exact le_max_right _ _)
 
-/-- **Second-order normalized-state error for repeated overlapping blocks (`M ≥ 1`), `O`-form.**
-The linear-in-`y` consequence of `exists_approximationError_le_repeatedOverlappingBlockSum_sq`,
-with `y = M exp(-2γ q/ξ)` and a constant independent of the nonzero complex copy weights. -/
-theorem exists_approximationError_le_mul_repeatedOverlappingBlockSum_sq
+/-- **Approximation error for repeated blocks with overlapping states, `O`-form**
+(arXiv:2307.01696, Supplemental Material, Lemma 1'(ii), eq. (S12), for the corrected
+approximating state at the corrected rate): in the setting of
+`exists_approximationError_le_repeatedOverlappingBlockSum`, there is `C` with
+`ε ≤ C M e^{-γ q/ξ}`, which is `C (N/q) e^{-γ q/ξ}` for `q ≥ 1`, for all nonzero complex weights
+with `βⱼ = ∑ₖ μ_{j,k}^N` not all zero. -/
+theorem exists_approximationError_le_mul_repeatedOverlappingBlockSum
     (hι : ∀ j k, Function.Injective (ι j k))
     (hdisj : ∀ p p' : (j : Fin b) × Fin (m j), p ≠ p' →
       ∀ a a', ι p.1 p.2 a ≠ ι p'.1 p'.2 a')
@@ -871,13 +887,13 @@ theorem exists_approximationError_le_mul_repeatedOverlappingBlockSum_sq
       μ' ≠ 1 → ‖μ'‖ ≤ ‖lam₂‖)
     (hmix : ∀ j j', j ≠ j' → ∀ μ',
       Module.End.HasEigenvalue (Kraus.mixedMapLM (Aj j) (Aj j')) μ' → ‖μ'‖ ≤ ‖lam₂‖)
-    {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ < 1) :
+    {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ < 2) :
     ∃ C : ℝ, 0 < C ∧ ∀ μ : CopyWeights b m, ∀ (q M : ℕ) [NeZero M],
       bntWeight μ (M * q) ≠ 0 →
       1 - ‖copyApproxOverlap (repeatedBlockSum Aj ι μ) q M
           (ghzAmplitude (bntWeight μ (M * q))) (copyIsometry ι μ q) σ‖ ≤
-        C * (M * Real.exp (-(2 * γ) * q / correlationLength lam₂)) := by
-  obtain ⟨C, hC, h⟩ := exists_approximationError_le_repeatedOverlappingBlockSum_sq
+        C * (M * Real.exp (-γ * q / correlationLength lam₂)) := by
+  obtain ⟨C, hC, h⟩ := exists_approximationError_le_repeatedOverlappingBlockSum
     hι hdisj hN hA hσ htr hfix hlam hmix hγ0 hγ
   refine ⟨C * Real.exp C + 1, by positivity, fun μ q M _ hβ => ?_⟩
   refine le_mul_of_le_mul_exp_of_le hC.le zero_le_one (by positivity) (h μ q M hβ) ?_

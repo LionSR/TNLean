@@ -1425,16 +1425,10 @@ For the log-depth preparation of matrix product states in arXiv:2307.01696:
   with the source's weights. Part (ii) of the approximation-error lemma is
   proved for it in full generality for overlapping blocks (which subsumes
   orthogonal blocks as a special case) at the corrected rate for all nonzero
-  complex weights, with constants independent of the weights, at first and
-  second order (`RepeatedOverlappingBlockWeights.lean`,
+  complex weights, with constants independent of the weights, by an estimate of
+  the positive part relative to the weights (`RelativePositivePart.lean`,
   `RepeatedSecondOrderBlockError.lean`, and `OneCopyPairState.lean`); numerical
   checks on the counterexamples are recorded.
-- `mswc24_repeated_overlap_small_weight_sum.tex` is a resolved scope restriction:
-  for repeated blocks whose `q`-site states overlap, an earlier bound for the
-  corrected state carried the factor `min(1, b)^{-1/2}` with `b = ∑ⱼ |βⱼ|²`. An
-  estimate of the positive part relative to the block weights, from a Sylvester
-  equation, removes it: `ε ≤ C y e^{C y}` and `ε ≤ C' y` hold for all nonzero
-  complex weights, with constants independent of the weights.
 - `mswc24_decaying_correlations_windowed_connected.tex` is the resolved
   false-source note for Lemma 2 of the Supplemental Material. It records that
   the lemma holds in modulus for the source's

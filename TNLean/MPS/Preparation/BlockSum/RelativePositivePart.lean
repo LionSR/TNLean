@@ -4,7 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import QICLean.Channel.Choi.OperatorNormFrobenius
-import TNLean.MPS.Preparation.BlockSum.RepeatedOverlappingBlockOverlap
+import TNLean.MPS.Preparation.BlockSum.OverlappingBlockOverlap
+import TNLean.MPS.Preparation.BlockSum.RepeatedBlockSum
 
 /-!
 # The positive part relative to the block weights
@@ -13,10 +14,8 @@ Malz, Styliaris, Wei, and Cirac (arXiv:2307.01696, Supplemental Material, eqs. (
 tensor that is not normal as `Aⁱ = ⊕ⱼ diag(μ_{j,1}, …, μ_{j,m_j}) ⊗ A_jⁱ`. Its `q`-site blocked
 map is `B = ∑ⱼ cⱼ B_j L_jᴴ = B₀ C`, with `B₀ = ∑ⱼ B_j L_jᴴ`, `C = ∑ⱼ cⱼ L_j L_jᴴ`, the copy norms
 `cⱼ = (∑ₖ |μ_{j,k}|^{2q})^{1/2}`, and the copy isometries `L_j`
-(`TNLean.MPS.Preparation.BlockSum.RepeatedBlockSum`). The positive part `P` of `B` is close to
-`P_∞ = ∑ⱼ cⱼ L_j ((√σ_j)ᵀ ⊗ 1) L_jᴴ` in absolute terms
-(`exists_norm_polarPos_block_repeatedBlockSum_sub_le`). This file proves that it is close
-relative to each weight:
+(`TNLean.MPS.Preparation.BlockSum.RepeatedBlockSum`). This file proves that the positive part `P`
+of `B` is close to `P_∞ = ∑ⱼ cⱼ L_j ((√σ_j)ᵀ ⊗ 1) L_jᴴ` (`copyPosLimit`) relative to each weight:
 
   `‖(P - P_∞) C⁻¹‖ ≤ K e^{-γ q/ξ}`,  `C⁻¹ = ∑ⱼ cⱼ⁻¹ L_j L_jᴴ`,
 
@@ -29,8 +28,8 @@ The proof: `X = (P - P_∞) C⁻¹` solves the Sylvester equation `P X + X P_∞
 `‖Δ‖ ≤ λ/2`, where `λ > 0` bounds every `σ_jᵀ ⊗ 1` from below
 (`norm_polarPos_sub_mul_sum_le`); the entrywise bound for such Sylvester equations
 (`Matrix.norm_le_of_mul_add_mul_eq_mul`) and the Gram estimate `exists_norm_gram_sum_sub_le` at unit
-weights finish the proof. Unlike the absolute estimate, this one does not pass through the Hölder
-bound of the square root, because `B₀ᴴ B₀` is bounded below on the range of `C`.
+weights finish the proof. The Hölder bound of the square root, which would halve the rate, is not
+needed, because `B₀ᴴ B₀` is bounded below on the range of `C`.
 
 **Local fix (corrected block form):** the limit `P_∞` is the corrected block form of the positive
 part, of rank one in the copy index, in place of the block form of eq. (S5). Documented in
@@ -43,8 +42,8 @@ Documented in `docs/paper-gaps/mswc24_block_form_mixed_overlap.tex`.
 ## Main declarations
 
 * `MPSTensor.norm_polarPos_sub_mul_sum_le` — the relative bound for `B = B₀ C`.
-* `MPSTensor.copyScaleInv`, `MPSTensor.relativeRow`, `MPSTensor.relativeRowLimit` — `C⁻¹`, the
-  blocks `L_jᴴ P C⁻¹ L_{j'}` and their limits.
+* `MPSTensor.copyPosLimit`, `MPSTensor.copyScaleInv`, `MPSTensor.relativeRow`,
+  `MPSTensor.relativeRowLimit` — `P_∞`, `C⁻¹`, the blocks `L_jᴴ P C⁻¹ L_{j'}` and their limits.
 * `MPSTensor.copyScaleInv_mul_copyIsometry`, `MPSTensor.relativeRow_eq_smul` — `C⁻¹ L_j = cⱼ⁻¹ L_j`
   and `L_jᴴ P C⁻¹ L_{j'} = c_{j'}⁻¹ L_jᴴ P L_{j'}`.
 * `MPSTensor.relativeRowLimit_self`, `MPSTensor.relativeRowLimit_of_ne` — the limits are
@@ -264,6 +263,17 @@ end Generic
 
 variable {d D b : ℕ} {m : Fin b → ℕ} {Dj : Fin b → ℕ}
   {ι : (j : Fin b) → Fin (m j) → Fin (Dj j) → Fin D}
+
+/-- The limit `P_∞ = ∑ⱼ cⱼ L_j ((√σ_j)ᵀ ⊗ 1) L_jᴴ` of the positive parts of the `q`-site blocked
+direct sum with multiplicities, with `cⱼ = copyNorm μ q j` and `L_j = copyIsometry ι μ q j`: the
+corrected block form `P = ∑ⱼ cⱼ L_j P_j L_jᴴ` of arXiv:2307.01696, Supplemental Material,
+eq. (S5) (`polarPos_block_repeatedBlockSum`) with each `P_j` replaced by its limit. -/
+noncomputable def copyPosLimit (ι : (j : Fin b) → Fin (m j) → Fin (Dj j) → Fin D)
+    (μ : (j : Fin b) → Fin (m j) → ℂ) (q : ℕ)
+    (σ : (j : Fin b) → Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ) :
+    Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ :=
+  ∑ j, (copyNorm μ q j : ℂ) • (copyIsometry ι μ q j *
+    ((CFC.sqrt (σ j))ᵀ ⊗ₖ (1 : Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ)) * (copyIsometry ι μ q j)ᴴ)
 
 /-- The inverse `C⁻¹ = ∑ⱼ cⱼ⁻¹ L_j L_jᴴ` of the weights `cⱼ = (∑ₖ |μ_{j,k}|^{2q})^{1/2}` on the
 ranges of the copy isometries `L_j` (arXiv:2307.01696, Supplemental Material, eq. (S5), corrected

@@ -8,7 +8,6 @@ import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
 import TNLean.MPS.Tensor.DirectSum.BlockSum
 import TNLean.MPS.Tensor.Physical.SupportedPolar
 import QICLean.Analysis.Isometry.FramePerturbation
-import QICLean.Analysis.FunctionalCalculus.SqrtHolder
 
 /-!
 # The positive part of a direct sum of blocks with overlapping states
@@ -61,7 +60,6 @@ maps. Documented in `docs/paper-gaps/mswc24_block_form_mixed_overlap.tex`.
   orthogonal ranges.
 * `Matrix.l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one` — isometries have norm at most one.
 * `MPSTensor.exists_norm_gram_sum_sub_le` — the rate of the Gram matrix of `∑ⱼ cⱼ B_j L_jᴴ`.
-* `Matrix.norm_polarPos_sub_le_sqrt` — the Hölder bound for positive parts.
 * `MPSTensor.blockSumGramLimit`, `MPSTensor.blockSumPosLimit` — the limits
   `∑ⱼ K_j (σ_jᵀ ⊗ 1) K_jᴴ` and `∑ⱼ K_j ((√σ_j)ᵀ ⊗ 1) K_jᴴ`.
 * `MPSTensor.gram_block_blockSum`, `MPSTensor.exists_norm_gram_block_blockSum_sub_le` —
@@ -79,10 +77,6 @@ maps. Documented in `docs/paper-gaps/mswc24_block_form_mixed_overlap.tex`.
   *Preparation of matrix product states with log-depth quantum circuits*,
   arXiv:2307.01696, Supplemental Material, eqs. (S2)–(S5) and the mixed transfer matrices
   `E_{jj'}` of the proof of Lemma 1'(ii).
-* [PSC21] L. Piroli, G. Styliaris, J. I. Cirac,
-  *Quantum circuits assisted by local operations and classical communication:
-  transformations and phases of matter*,
-  arXiv:2103.13367, Supplemental Material, eq. (26) (the Hölder bound for square roots).
 -/
 
 open MPTensor
