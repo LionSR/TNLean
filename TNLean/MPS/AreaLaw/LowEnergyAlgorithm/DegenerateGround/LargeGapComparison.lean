@@ -193,7 +193,7 @@ theorem exists_physical_dg_normalized_isOpenMPS_approximation_uncapped :
     hglobal L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap delta hdelta hdelta1
   refine ⟨B, hB, hlogB.trans ?_, by convert hvec using 0⟩
   have hb : 1 ≤ b := one_le_dg_log_param hgamma hdelta
-    (by nlinarith only [Nat.cast_nonneg (α := ℝ) L, hdelta1])
+    (by linarith only [Nat.cast_nonneg (α := ℝ) L, hdelta1])
   have hlogb : 0 ≤ 1 + Real.log b := by linarith only [Real.log_nonneg hb, hb]
   have hcmp := capped_exponent_le_max_mul gamma u b hgamma hu (by linarith only [hb])
   have hmul := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hcmp hK.le) hlogb

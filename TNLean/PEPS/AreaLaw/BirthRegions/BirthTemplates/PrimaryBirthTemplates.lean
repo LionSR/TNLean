@@ -102,7 +102,7 @@ theorem card_primaryFragmentIndices_le_rpow (o : ℝ × ℝ) (k ℓ : ℕ)
     apply Real.rpow_le_rpow_of_exponent_le (by norm_num)
     rw [hm]
     push_cast [Nat.cast_sub hkp]
-    nlinarith
+    linarith
   calc ((primaryFragmentIndices o k ℓ (pitchScaleIndex k) Z C a b j).card : ℝ)
       ≤ ((9 * 2 ^ (2 * m) : ℕ) : ℝ) := by exact_mod_cast hcard.trans hnat
     _ = 9 * (2 : ℝ) ^ (2 * m) := by push_cast; ring
@@ -454,7 +454,7 @@ private theorem primaryScannerScale_le (CP : ℝ) (k : ℕ) :
   have h₁ : (primaryScannerScale CP k : ℝ) ≤ ⌈max CP 0 * E⌉₊ := by
     exact_mod_cast Nat.ceil_mono (by gcongr; exact le_max_left _ _)
   have h₂ := Nat.ceil_lt_add_one (show 0 ≤ max CP 0 * E by positivity)
-  nlinarith [le_max_right CP 0]
+  linarith [le_max_right CP 0]
 
 /-- The layer threshold for the primary scale limits with parameter `ε`. With
 `C_n = max C_P 0 + 1` and `e = 1 + 2 δ₀`, it is the dyadic index of the larger

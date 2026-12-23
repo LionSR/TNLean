@@ -292,7 +292,7 @@ private theorem template_target_volume {Ctpl : ℝ} {n s₀ : ℕ}
     linarith
   have hcard : (T.points.card : ℝ) ≤ 9 * (n : ℝ) * s₀ := by
     exact_mod_cast template_card_le T (by linarith)
-  nlinarith [mul_le_mul_of_nonneg_left hs (by positivity : (0 : ℝ) ≤ 9 * n)]
+  linarith [mul_le_mul_of_nonneg_left hs (by positivity : (0 : ℝ) ≤ 9 * n)]
 
 private theorem template_scanner_clearance
     {Ctpl D₀ : ℝ} {n s₀ L m D r₀ K : ℕ} (T : Template Ctpl n s₀)
@@ -313,7 +313,7 @@ private theorem template_scanner_clearance
   have hclear := hsep t ht z hz
   have hresult : ((2 * L + 10 * r₀ : ℕ) : ℝ) <
       max |(t.1 : ℝ) - z.1| |(t.2 : ℝ) - z.2| := by
-    nlinarith
+    linarith
   rw [natCast_supDist]
   exact_mod_cast hresult
 

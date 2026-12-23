@@ -97,7 +97,7 @@ theorem prefix_sandwich_card_bounds (A : Finset V) (depth : V → ℤ)
       (by simpa only [sub_add_cancel] using hrowN)
     have he : (jN + (D + r₀ : ℕ) - (jN - 1)).toNat = D + r₀ + 1 := by omega
     rw [he] at hb
-    exact hb.trans (by nlinarith)
+    exact hb.trans (by nlinarith only [hr, hD])
   have hF (p : V → Prop) [DecidablePred p] :
       (((receiving σ false ∪ middle σ).filter p) ∆
         ((depthPrefix A depth (-jF)).filter p)).card ≤ 3 * n * D := by

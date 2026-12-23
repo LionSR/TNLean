@@ -75,11 +75,11 @@ theorem merge_sample_overlap_lower {s Q M : ℕ} (hQ0 : 0 < Q) (hM : 1 ≤ M) (h
   · rw [min_eq_right hQs]
     rw [show (1 - (1 / 4 : ℝ)) * (Q : ℝ) / (8 * Q) = 3 / 32 by field_simp; ring]
     rw [div_le_div_iff₀ (by positivity) (by norm_num)]
-    nlinarith
+    linarith
   · rw [min_eq_left hsQ]
     have hQR' : (Q : ℝ) ≤ M * s := by exact_mod_cast hQ
     rw [div_le_div_iff₀ (by positivity) (by positivity)]
-    nlinarith
+    linarith
 
 /-- With a family of at most `B` operators (`2 ≤ B`), `c = ⌈log_B s⌉` rounds satisfy `1 ≤ c` and
 `s ≤ B^c ≤ B s`, giving node bound `B^c s ≤ B s²` for every `s ≥ 2`. Auxiliary to ALVV,

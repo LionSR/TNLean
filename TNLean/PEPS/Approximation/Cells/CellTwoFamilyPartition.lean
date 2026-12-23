@@ -330,7 +330,7 @@ theorem cell_twoFamily_partition {γ : ℝ} (hγ : γ < 1) (u₀ : ℝ) :
         Finset.sum_nonneg fun j _ ↦ by positivity
       have h2 : 0 ≤ (25 : ℝ) ^ m := by positivity
       have h3 : 0 ≤ (ustar + 1) ^ 2 := by positivity
-      nlinarith
+      nlinarith only [h1, h2]
     change ((L.length : ℕ) : ℝ) + (R.card : ℝ) ≤ _
     calc ((L.length : ℕ) : ℝ) + (R.card : ℝ)
         ≤ ∑ j ∈ Finset.range m, 2 * (25 : ℝ) ^ j + (25 : ℝ) ^ m * (ustar + 1) ^ 2 :=

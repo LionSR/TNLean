@@ -65,7 +65,7 @@ theorem exists_huangFilter_count_polynomials {c Delta : ℝ}
       _ = (2 * A / Delta) * ((L : ℝ) + 1) ^ 2 + 2 := by ring
       _ ≤ E * ((L : ℝ) + 1) ^ 2 := by
         dsimp only [E]
-        nlinarith
+        nlinarith only [htime]
   · have hx : 0 ≤ 2 * huangFilterTime c Delta L * (2 * (L : ℝ) + 1) /
         huangFilterEta c L + 2 := by positivity
     have hceil := (Nat.ceil_lt_add_one hx).le

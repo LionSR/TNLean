@@ -121,9 +121,9 @@ private theorem coordinate_index_bounds {o x c q t : ℝ} {i j : ℤ} {N : ℕ}
     j - (N : ℤ) - 1 ≤ i ∧ i ≤ j + (N : ℤ) + 1 := by
   obtain ⟨hl, hu⟩ := abs_le.mp hxc
   have hleft : ((j : ℝ) - (N : ℝ) - 1) * q < (i : ℝ) * q := by
-    nlinarith
+    linarith
   have hright : (i : ℝ) * q < ((j : ℝ) + (N : ℝ) + 1) * q := by
-    nlinarith
+    linarith
   have hleft' := le_of_lt ((mul_lt_mul_iff_left₀ hq).mp hleft)
   have hright' := le_of_lt ((mul_lt_mul_iff_left₀ hq).mp hright)
   constructor

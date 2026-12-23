@@ -255,7 +255,7 @@ private theorem ff_shorter_window_div_le {s ell : ℕ} (hs : 6 ≤ s) :
     (Nat.div_lt_iff_lt_mul (by omega : 0 < s)).mp (Nat.lt_succ_self (ell / s))
   have hs' : s ≤ 2 * (s - 2) := by omega
   have hmul : (ell / s + 1) * s ≤ (2 * (ell / s) + 2) * (s - 2) := by
-    nlinarith [Nat.mul_le_mul_left (ell / s + 1) hs']
+    linarith [Nat.mul_le_mul_left (ell / s + 1) hs']
   have hdiv : ell / (s - 2) < 2 * (ell / s) + 2 :=
     (Nat.div_lt_iff_lt_mul (by omega : 0 < s - 2)).mpr (hrem.trans_le hmul)
   omega
@@ -346,7 +346,7 @@ theorem exists_aklv_frustrationFree_chebyshev_filter {L q a s : ℕ}
     have := ff_shorter_window_div_le (ell := ell) hs
     omega
   refine ⟨p, hdegree, hp0, hfix, ?_, hrank,
-    hrank.trans (Nat.pow_le_pow_right (by nlinarith : 1 ≤ q * (ell + 1)) hexponent), ?_⟩
+    hrank.trans (Nat.pow_le_pow_right (by nlinarith only [hq] : 1 ≤ q * (ell + 1)) hexponent), ?_⟩
   · simpa only [sub_zero] using herr
   · intro ψ hψ hperp
     simpa only [sub_zero] using horth ψ hψ hperp
@@ -528,7 +528,7 @@ lemma exists_aklv_frustrationFree_scalar_parameters :
   have hcross : (9 * g0 / 10) * R ≤ (g / 2) * R0 := by
     have hm := mul_le_mul_of_nonneg_left hRcompare (by positivity : 0 ≤ 9 * g0 / 10)
     have hc := mul_le_mul_of_nonneg_right hcoef hR0.le
-    nlinarith only [hm, hc]
+    linarith only [hm, hc]
   have hratio : (9 * g0 / 10) / R0 ≤ (g / 2) / R :=
     (div_le_div_iff₀ hR0 hR).mpr hcross
   have hdelta : 0 < delta := by dsimp only [delta]; positivity

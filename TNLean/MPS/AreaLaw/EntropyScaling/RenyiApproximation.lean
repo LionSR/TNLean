@@ -108,7 +108,7 @@ private theorem exists_normalized_isOpenMPS_of_sq_error {L q D : ℕ}
     (norm_inv_norm_smul_sub_le_two_mul hψ (norm_pos_iff.mp hpos)).trans (by linarith)
   refine ⟨χ, hχ, hΦ.smul (‖Φ‖ : ℂ)⁻¹,
     (traceNorm_pure_density_sub_le_two ψ χ hψ.le hχ.le).trans ?_⟩
-  nlinarith [norm_sub_rev ψ χ]
+  linarith [norm_sub_rev ψ χ]
 
 /-- Finite-chain consequence of Verstraete–Cirac Lemmas 1 and 2, with normalized
 approximants and full trace norm. The denominator `L + 1` also covers empty chains. -/
@@ -184,7 +184,7 @@ private theorem exists_polynomial_renyi_cutoff {a c c' δ : ℝ}
     Real.log_mul (by norm_num : (16 : ℝ) ≠ 0) hp.2.2.ne']
   simp only [b, Real.log_div (by norm_num : (16 : ℝ) ≠ 0) (pow_pos hδ 2).ne'] at hbK
   dsimp [t] at hbK hm
-  nlinarith only [hbK, hm]
+  linarith only [hbK, hm]
 
 /-- Schuch–Wolf–Verstraete–Cirac, arXiv:0705.0292v2, lines 271–276:
 a uniform logarithmic bound on Rényi entropy at an order below one implies
@@ -375,7 +375,7 @@ theorem isEfficientlyApproximableByMPS_of_smoothRenyiEntropy_le
       ring
     have hηN : (N.val : ℝ) * η / 2 ≤ γ ^ 2 / 32 := hsmooth N.val hN
     have hm := mul_le_mul_of_nonneg_right hcard (by positivity : 0 ≤ η)
-    nlinarith only [htail, hηN, hm, sq_nonneg γ]
+    linarith only [htail, hηN, hm, sq_nonneg γ]
   obtain ⟨φ, _hφ, hmps, herr⟩ := exists_normalized_isOpenMPS_of_smoothRenyiEntropy_lt
     (ψ N) (hψ N) ha ha1 hD hγ (min_le_right _ _) (fun _ ↦ T) (fun _ ↦ η)
     (by intros; positivity) (by intros; positivity) hbudget hcut

@@ -139,7 +139,7 @@ theorem exists_isProtocolConstants (PK : ℝ → Prop) (Pε : ℝ → ℝ → Pr
   refine ⟨K₀, ε₀, ν, a, D, max B (K₀ * D), ⟨le_max_right _ _, hε₀, ?_, hν₀, ?_, ha₁,
     min_le_right _ _, hD0, le_max_right _ _⟩, hK _ (le_max_left _ _), hε _ hε₀ (min_le_left _ _),
     hν _ hν₀ (min_le_left _ _), ha _ ha₁ (min_le_left _ _), hD, hB _ (le_max_left _ _)⟩
-  · rw [ha₀]; nlinarith
+  · rw [ha₀]; linarith
   · linarith
 
 namespace IsProtocolConstants
@@ -248,11 +248,11 @@ theorem protocolSeparations (h : IsProtocolConstants K₀ ε₀ ν a D B₀) {�
     have hr := holeRadius_le_mul (n := n) (t := t) hε.le
     have hu := patchRadius_pos hν hn
     refine ⟨hr0, hu, two_mul_patchRadius _ _, ?_, ?_⟩
-    · unfold patchRadius; nlinarith
+    · unfold patchRadius; nlinarith only [hε', hνs, hn, hr]
     · refine sq_le_protocolPatchBound (by positivity) (add_le_add ?_ le_rfl)
       rw [div_le_div_iff₀ hu hν]
       unfold patchRadius at hu ⊢
-      nlinarith [mul_le_mul_of_nonneg_left hr hν.le, mul_pos hν hn]
+      linarith [mul_le_mul_of_nonneg_left hr hν.le, mul_pos hν hn]
   · -- resize
     have hr0 := holeRadius_pos hε hN ht
     have hr := holeRadius_le_mul (n := N) (t := t) hε.le
@@ -262,7 +262,7 @@ theorem protocolSeparations (h : IsProtocolConstants K₀ ε₀ ν a D B₀) {�
     · refine sq_le_protocolPatchBound (by positivity) (add_le_add ?_ le_rfl)
       rw [div_le_div_iff₀ hu hν]
       unfold patchRadius at hu ⊢
-      nlinarith [mul_le_mul_of_nonneg_left hr hν.le, mul_pos hν hN]
+      linarith [mul_le_mul_of_nonneg_left hr hν.le, mul_pos hν hN]
   · -- point treatment
     have htn : t ≤ n := by nlinarith
     have hn0 : 0 < n := by linarith
@@ -270,7 +270,7 @@ theorem protocolSeparations (h : IsProtocolConstants K₀ ε₀ ν a D B₀) {�
     have hr : holeRadius ε₀ n t = ε₀ * t := holeRadius_of_le htn
     have hu := patchRadius_pos hν ht
     have hsep : 2 * t + 6 * holeRadius ε₀ n t + 3 * patchRadius ν t < n := by
-      rw [hr]; unfold patchRadius; nlinarith
+      rw [hr]; unfold patchRadius; nlinarith only [hε', hνs, hK, ht, hn]
     refine ⟨hr0, hu, two_mul_patchRadius _ _, hsep, ?_, ?_⟩
     · rw [max_eq_right (by linarith)]; linarith
     · refine sq_le_protocolPatchBound (by positivity) (add_le_add (le_of_eq ?_) le_rfl)
@@ -283,7 +283,7 @@ theorem protocolSeparations (h : IsProtocolConstants K₀ ε₀ ν a D B₀) {�
   · -- patches
     unfold patchRadius
     rcases le_total 0 s with hs0 | hs0
-    · nlinarith [h.ν_lt_one]
+    · nlinarith only [hε, hνs, hKt, hs, hs0]
     · nlinarith
 
 /-- **The separations hold for all sufficiently large `L`.** For constants chosen in the source's

@@ -98,7 +98,7 @@ theorem angular_reset_width_lt_of_cell_information
   have hpoly : (1 + Real.log (d * s)) ^ K ≤ (1 + Real.log s) ^ K :=
     Real.rpow_le_rpow (by linarith [Real.log_nonneg hds])
       (add_le_add (le_refl 1) (Real.log_le_log (zero_lt_one.trans_le hds)
-        (by nlinarith [hs1] : d * s ≤ s))) hK
+        (by nlinarith only [hd1, hD, hD₀1, hDs] : d * s ≤ s))) hK
   have hone : 1 ≤ (1 + Real.log s) ^ K :=
     Real.one_le_rpow (by linarith [Real.log_nonneg hs1]) hK
   have hcost :
@@ -108,7 +108,7 @@ theorem angular_reset_width_lt_of_cell_information
     have hinner : 1 + L ^ (-p) + N * C₁ * (1 + Real.log (d * s)) ^ K +
         Real.log L ≤ (2 + N * C₁) * (1 + Real.log s) ^ K + Real.log L := by
       nlinarith only [hsmall, hone, hweighted]
-    nlinarith only [mul_le_mul_of_nonneg_left hinner hCp.le]
+    linarith only [mul_le_mul_of_nonneg_left hinner hCp.le]
   exact ⟨hds, by simpa only [div_mul_eq_mul_div] using hbound s hs _ hcost⟩
 
 /-- A uniform cell cost and a fixed bound on the number of cells give one

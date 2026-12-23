@@ -288,7 +288,7 @@ theorem interleaved_fourth_power_bound (T0 g e B w t P : ℝ)
   have hsecondMul := mul_le_mul_of_nonneg_right hsecond (sq_nonneg e)
   have hsum : 100000 * T0 * (e ^ 3 * B ^ 3 + w * e ^ 2 * B ^ 2) ≤ 2 * g * e ^ 4 := by
     linarith only [hfirstMul, hsecondMul]
-  nlinarith only [hbound, hsum, mul_nonneg hg (pow_nonneg he 4)]
+  linarith only [hbound, hsum, mul_nonneg hg (pow_nonneg he 4)]
 
 /-- Logarithmic suppression of the squared Chebyshev envelope controls
 its product with the actual natural count. Scalar auxiliary to ALVV,

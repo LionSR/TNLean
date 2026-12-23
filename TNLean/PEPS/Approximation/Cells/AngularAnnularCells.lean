@@ -123,6 +123,6 @@ theorem annular_selectedRegion_clearance {X E : Set (ℝ × ℝ)}
   apply angular_selectedRegion_clearance hd (dyadicScale_pos hn j) ?_ hx hy
   intro u hu v hv
   have h := cumulativeLayer_separation c hn.le ha hsep hj hu hv
-  nlinarith
+  linarith
 
 end TNLean.PEPS.Approximation

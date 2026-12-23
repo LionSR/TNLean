@@ -96,7 +96,7 @@ theorem blockCorner_mem_closedBlock_sub_one {N : ℝ} (hN : 0 < N) (Q : ℤ × �
   refine mem_closedSquare.2 ?_
   simp only [blockCorner, Prod.fst_sub, Prod.snd_sub]
   push_cast
-  refine ⟨?_, ?_, ?_, ?_⟩ <;> nlinarith
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> linarith
 
 /-- **The resize of a hole satisfies the plane conditions of Lemma 6.3.** Let `g` be the reading
 along `v` of a guide uniform on the `N`-blocks, `V` a finite set of true vertices of `g`
@@ -508,7 +508,7 @@ theorem resize_step_reading_isSourceBounded_of_le {ε₀ : ℝ} (hε : 0 < ε₀
   have hn2 : 0 < 2 * n := by positivity
   have hRle : ∀ r, r = holeRadius ε₀ n t ∨ r = holeRadius ε₀ (2 * n) t → r ≤ 2 * ε₀ * n := by
     rintro r (rfl | rfl) <;> simp only [holeRadius]
-    · nlinarith [min_le_left n t]
+    · nlinarith only [hε, hn, min_le_left n t]
     · nlinarith [min_le_left (2 * n) t]
   have htwo : ∀ hole : ℝ × ℝ → SquarePatch pos q, (∀ z, (hole z).scale = holeRadius ε₀ n t ∨
       (hole z).scale = holeRadius ε₀ (2 * n) t) →
@@ -522,14 +522,14 @@ theorem resize_step_reading_isSourceBounded_of_le {ε₀ : ℝ} (hε : 0 < ε₀
     obtain ⟨⟨h1, h2⟩, h3⟩ := hp p hp'
     refine ⟨⟨closedBall_subset_closedBall ?_ h1, by rwa [mul_one]⟩, by rwa [one_add_one_eq_two,
       mul_comm (2 * n) 2]⟩
-    nlinarith
+    linarith
   have hb' : (2 * (2 * (2 * ε₀ * n) + ν * n) / (ν * n) + 1) ^ 2 ≤ (b : ℝ) := by
     have e : 2 * (2 * (2 * ε₀ * n) + ν * n) / (ν * n) = 2 * (4 * ε₀ + ν) / ν := by
       field_simp
       ring
     rwa [e]
   exact resize_step_isSourceBounded (R := 2 * ε₀ * n) hn2 (by positivity) (by positivity)
-    (by nlinarith) hg own ph rank hV hc₀ hVc holeOld holeNew patch hcenter
+    (by nlinarith only [hε₀, hn, hνle]) hg own ph rank hV hc₀ hVc holeOld holeNew patch hcenter
     (fun z => ⟨hRle _ (hscale z).1, hRle _ (hscale z).2⟩) hsame hpatch
     (htwo holeOld fun z => (hscale z).1) (htwo holeNew fun z => (hscale z).2) hpOld hpNew hL
     hcOld hcNew hcPatch hb' hb9 hΩ hεp hεh

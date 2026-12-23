@@ -104,10 +104,10 @@ theorem exists_dyadicCutoff {n t : ℝ} (ht : 0 < t) (htn : t ≤ n) :
   refine ⟨⟨m, ?_, ?_⟩⟩
   · change t ≤ n / (2 : ℝ) ^ m
     apply (le_div_iff₀ hp).2
-    nlinarith
+    linarith
   · change n / (2 : ℝ) ^ m < 2 * t
     apply (div_lt_iff₀ hp).2
-    nlinarith
+    linarith
 
 /-- A selected cutoff, available uniformly for every `0 < t ≤ n`. -/
 def chooseDyadicCutoff {n t : ℝ} (ht : 0 < t) (htn : t ≤ n) :

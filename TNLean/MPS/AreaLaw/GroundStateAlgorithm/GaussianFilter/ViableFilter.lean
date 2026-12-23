@@ -167,7 +167,7 @@ theorem isViable_errorReductionSet_gaussianFilterFactors {L q i : ℕ} (hq : 1 �
     calc
       _ ≤ 32 * huangFilterEta c L := by
         apply (div_le_iff₀ ha0).mpr
-        nlinarith
+        nlinarith only [ha, hη]
       _ ≤ c / L := huangFilterEta_length_budget hc hL
   obtain ⟨v, hv1, hvΓ, hvS⟩ := hout
   refine ⟨v, hv1, by linarith, ?_⟩

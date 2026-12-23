@@ -213,7 +213,7 @@ theorem chainShellCount_le (hJ : 0 ≤ J) (hΔ : 0 < Δ) :
               ((1 + J / Δ) * chainBudgetConst q R)) :=
             Real.sqrt_le_sqrt (by nlinarith only [h1])
         _ = (1 + J / Δ) * chainBudgetConst q R := Real.sqrt_mul_self (by linarith only [h1])
-    nlinarith only [hsq]
+    linarith only [hsq]
   have hceil : (chainShellCount q R J Δ : ℝ) ≤ max (max 4 E) Tt + 1 := by
     simp only [chainShellCount]
     exact (Nat.ceil_lt_add_one (by positivity)).le
@@ -226,7 +226,7 @@ theorem chainShellCount_le (hJ : 0 ≤ J) (hΔ : 0 < Δ) :
     exact max_le (max_le
         (by linarith only [hE0, hT0]) (by linarith only [hT0])) (by linarith only [hE0])
   rw [chainShellConst, cutShellConst, cutBudgetConst_chainCrossConst]
-  nlinarith only [hϑ, hE, hTt, hceil, hmax]
+  linarith only [hϑ, hE, hTt, hceil, hmax]
 
 /-- The constant `C₀(q, R) = (8 R log q + log 2) C₁(q, R) + 1024 e B_R` of the
 one-dimensional area law. -/
@@ -263,7 +263,7 @@ theorem chainIntervalEntropyBound_le (hq : 1 ≤ q) (hJ : 0 ≤ J) (hΔ : 0 < Δ
   have h2 : (chainShellCount q R J Δ : ℝ) * Real.log 2 ≤
       Real.log 2 * (chainShellConst q R * (1 + J / Δ)) := by
     rw [mul_comm]; exact mul_le_mul_of_nonneg_left hm hlog2
-  nlinarith only [hdisc, h1, h2]
+  linarith only [hdisc, h1, h2]
 
 /-- **Theorem A on the chain of `L` sites.** For a gapped ground vector of a finite-range
 Hamiltonian on the chain of `L` sites, the entropy of every subset `A` is at most
@@ -374,7 +374,7 @@ private theorem regionEntropy_interval_le_of_family_budget (hq : 1 ≤ q) (hJ : 
           ≤ Real.sqrt (((1 + J / Δ) * B) * ((1 + J / Δ) * B)) :=
             Real.sqrt_le_sqrt (by nlinarith only [h1])
         _ = (1 + J / Δ) * B := Real.sqrt_mul_self (by linarith only [h1])
-    nlinarith only [hsq]
+    linarith only [hsq]
   have hceil : (m : ℝ) ≤ max (max 4 E) Tt + 1 := (Nat.ceil_lt_add_one (by positivity)).le
   have hmax : max (max 4 E) Tt ≤ 4 + E + Tt := by
     have hE0 : 0 ≤ E := by simp only [E]; positivity
@@ -397,7 +397,7 @@ private theorem regionEntropy_interval_le_of_family_budget (hq : 1 ≤ q) (hJ : 
       _ ≤ _ := mul_le_mul_of_nonneg_left hm h0
   have h2 : (m : ℝ) * Real.log 2 ≤ Real.log 2 * ((5 + Emin + 128 * B) * (1 + J / Δ)) := by
     rw [mul_comm]; exact mul_le_mul_of_nonneg_left hm hlog2
-  nlinarith only [hdisc, hAL, hTbound, hdiscB, h1, h2]
+  linarith only [hdisc, hAL, hTbound, hdiscB, h1, h2]
 
 /-- **The area law for full contained windows, with the constants of Theorem A.** Suppose
 every nonzero term of the Hamiltonian occupies a full window of `R + 1` consecutive sites
@@ -648,7 +648,7 @@ theorem _root_.ManyBody.DomainInteraction.mutualInformation_le_of_logarithmic_se
     have hbound := ManyBody.regionMutualInformation_le_two_regionEntropy
       (fun _ : Fin Λ.card ↦ Fin q) Ω hΩ D C hDC
     dsimp only [b]
-    nlinarith only [hbound, hD, mul_nonneg hk₀r hc]
+    linarith only [hbound, hD, mul_nonneg hk₀r hc]
   exact hreset Λ ((le_max_left _ _).trans hL) h hh hhJ Ω E₀ hΩ hgap hspan
     D C T E hDC hTD hEC b hMI hmarginT hmarginE
 

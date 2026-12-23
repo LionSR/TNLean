@@ -140,8 +140,8 @@ theorem angular_reset_width_bound_of_threshold_le {K C₃ C₄ c D : ℝ}
   have hlinear : C₄ * Real.log L ≤ (c / 4) * s := by
     have h₁ := mul_le_mul_of_nonneg_right hCD' hlog0
     have h₂ := mul_le_mul_of_nonneg_left hs hc.le
-    nlinarith
-  exact ⟨by linarith, by nlinarith [mul_pos hc hs0]⟩
+    linarith
+  exact ⟨by linarith, by linarith [mul_pos hc hs0]⟩
 
 /-- Fixing a positive slope `D ≥ 4 * C₄ / c` gives a single size threshold for
 every reset scale. The lower scale also exceeds `exp (max K 1)`, as required in

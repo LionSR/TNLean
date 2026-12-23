@@ -85,7 +85,7 @@ theorem _root_.ManyBody.ChainInteraction.norm_heisenberg_commutator_le_hastings
       4 * (X.card : ℝ) * ‖A‖ * ‖B‖ * Real.exp (-(d / ξC)) := by
   have hcone : |t| * v ≤ (d : ℝ) := (le_div_iff₀ hvpos).mp ht
   have hspeed : 2 * (chainLRVelocity R J - 1) * |t| ≤ (d : ℝ) / 4 := by
-    nlinarith [mul_nonneg (sub_nonneg.mpr hv) (abs_nonneg t)]
+    linarith [mul_nonneg (sub_nonneg.mpr hv) (abs_nonneg t)]
   have hdecay : (d : ℝ) / ξC ≤ d / 8 :=
     div_le_div_of_nonneg_left (Nat.cast_nonneg d) (by norm_num) hξC
   exact (h.norm_heisenberg_commutator_le_numeric hh hhJ X Y hA hB d hd t).trans
@@ -168,7 +168,7 @@ theorem _root_.ManyBody.ChainInteraction.norm_heisenberg_commutator_le_hastings_
   have hκ' := mul_le_mul_of_nonneg_right hκ
     (show 0 ≤ Δ * chainLRVelocity R (J / Δ) from mul_nonneg hΔ.le (by linarith))
   have hv : 8 * (chainLRVelocity R J - 1) ≤ κ * Δ * chainLRVelocity R (J / Δ) := by
-    nlinarith only [hscale, hκ', hΔ]
+    linarith only [hscale, hκ', hΔ]
   exact h.norm_heisenberg_commutator_le_hastings hh hhJ hvpos hv (by norm_num) X Y hA hB d hd t ht
 
 end TNLean.MPS.AreaLaw

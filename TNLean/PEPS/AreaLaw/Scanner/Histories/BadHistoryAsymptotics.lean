@@ -58,7 +58,7 @@ theorem badChargeRatio_le_radius_cube (S : CollarScan V I) (multiplicity : ℕ)
   have hrR : (1 : ℝ) ≤ S.r₀ := by exact_mod_cast hr
   have hMR : (0 : ℝ) < S.M := lt_of_lt_of_le (by positivity) hM
   have hball : (1 + 2 * (2 * S.r₀) * (2 * S.r₀ + 1) : ℝ) ≤
-      13 * (S.r₀ : ℝ) ^ 2 := by nlinarith
+      13 * (S.r₀ : ℝ) ^ 2 := by nlinarith only [hrR]
   unfold badChargeRatio
   push_cast
   calc
@@ -160,7 +160,7 @@ theorem badHistory_bound_le_rpow_of_threshold_le
         gcongr
       _ = _ := by rw [← Real.rpow_sub hnpos]; congr 1; ring
   have hcutNat : 4 * S.r₀ * J ≤ S.D := by
-    have hh : (4 : ℝ) * S.r₀ * J ≤ S.D := by rw [hR]; nlinarith [hcut.trans hDR]
+    have hh : (4 : ℝ) * S.r₀ * J ≤ S.D := by rw [hR]; linarith [hcut.trans hDR]
     exact_mod_cast hh
   have htail := S.geometricBadTail_le_power (n * S.m) multiplicity J hnR
     (by positivity : 0 ≤ kappa / 2) hcutNat hratio

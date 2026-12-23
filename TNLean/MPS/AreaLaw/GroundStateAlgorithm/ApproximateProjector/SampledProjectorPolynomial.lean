@@ -144,7 +144,7 @@ theorem exists_sampledProjectorWordCount_polynomial_explicit_degree {q : ℕ}
   have hR : R ≤ A * (L : ℝ) ^ (s * r + 1) := by
     have hpow1 : (1 : ℝ) ≤ (L : ℝ) ^ (s * r + 1) := one_le_pow₀ hL'
     dsimp only [R, A]
-    nlinarith only [hpow, hpow1]
+    linarith only [hpow, hpow1]
   have hR1 : 1 ≤ R := by
     dsimp only [R]
     have := one_le_powerNormalization hE₀ (by linarith : E₀ < L)
@@ -165,7 +165,7 @@ theorem exists_sampledProjectorWordCount_polynomial_explicit_degree {q : ℕ}
       nlinarith)
   have hquad : 2 * R ^ 2 + 2 * R * (c / (L : ℝ) ^ s) / 3 ≤ 3 * R ^ 2 := by
     have := mul_le_mul_of_nonneg_left hη1 (by linarith : 0 ≤ R)
-    nlinarith only [this, hR1, sq_nonneg (R - 1)]
+    linarith only [this, hR1, sq_nonneg (R - 1)]
   have hbound : (2 * R ^ 2 + 2 * R * (c / (L : ℝ) ^ s) / 3) / (c / (L : ℝ) ^ s) ^ 2 *
       Real.log (8 * (q : ℝ) ^ L * L ^ 3) ≤ C * (L : ℝ) ^ (2 * (s * r + 1) + (2 * s + 1)) := by
     calc
@@ -192,7 +192,7 @@ theorem exists_sampledProjectorWordCount_polynomial_explicit_degree {q : ℕ}
     Real.log (8 * (q : ℝ) ^ L * L ^ 3)⌉₊ + 1 : ℕ) : ℝ) ≤ _
   unfold sampledProjectorWordDegree
   push_cast
-  nlinarith only [hceil, hbound, hLpown]
+  linarith only [hceil, hbound, hLpown]
 
 /-- Existential-degree form of
 `exists_sampledProjectorWordCount_polynomial_explicit_degree`, retained for
@@ -274,7 +274,7 @@ theorem exists_sampledProjectorLetterBound_logarithmic_explicit_slope {q : ℕ}
   have hlogprod0 : 0 ≤ Real.log (4 * (ℓ : ℝ) * L ^ 4) :=
     Real.log_nonneg (by
       have hpow : (1 : ℝ) ≤ (L : ℝ) ^ 4 := one_le_pow₀ hL'
-      nlinarith)
+      nlinarith only [hℓ1, hpow])
   have hceil := Nat.ceil_lt_add_one
     (show 0 ≤ 2 * (m : ℝ) / L + 2 * Real.log (4 * (ℓ : ℝ) * L ^ 4) by positivity)
   change (⌈2 * (m : ℝ) / L + 2 * Real.log (4 * (ℓ : ℝ) * L ^ 4)⌉₊ : ℝ) ≤ _
@@ -284,7 +284,7 @@ theorem exists_sampledProjectorLetterBound_logarithmic_explicit_slope {q : ℕ}
       _ = 2 * ((m : ℝ) / L) := by ring
       _ ≤ 2 * ((Q + s * Real.log L) / Δ + 1) := mul_le_mul_of_nonneg_left hmdiv (by norm_num)
       _ = _ := by ring
-  nlinarith only [hceil, hmdiv', hlogprod]
+  linarith only [hceil, hmdiv', hlogprod]
 
 /-- Existential-slope form of
 `exists_sampledProjectorLetterBound_logarithmic_explicit_slope`. -/
@@ -341,7 +341,7 @@ theorem exists_sampledProjector_uniform_polynomial_explicit_degree {q : ℕ}
       have hfirst := mul_le_mul_of_nonneg_right hκ (by positivity : 0 ≤ 2 * Real.log q)
       have hd : 2 * A * Real.log q ≤ (d : ℝ) := Nat.le_ceil _
       have hsecond := mul_le_mul_of_nonneg_right hd hlogL
-      nlinarith only [hfirst, hsecond]
+      linarith only [hfirst, hsecond]
     have hD : (D : ℝ) ≤ K * (L : ℝ) ^ d := by
       calc
         _ = Real.exp ((2 * (sampledProjectorLetterBound L ℓ m : ℝ)) * Real.log q) := by

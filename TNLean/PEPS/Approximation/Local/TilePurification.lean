@@ -79,7 +79,7 @@ theorem rank_le_register_capacity {r : ℕ} (hq : 2 ≤ q) (hw : 1 ≤ w) (hm : 
   rw [hsq] at hr
   have hsmall : r ≤ 5 * m * d := by
     by_contra! hn
-    nlinarith [Nat.mul_self_le_mul_self hn, Nat.one_le_pow 2 (m*d) (by positivity)]
+    nlinarith only [hr, Nat.mul_self_le_mul_self hn, Nat.one_le_pow 2 (m*d) (by positivity)]
   have hexp : (m - 2) + w ^ 2 ≤ w * (m - 1) := by
     have hp : (0 : ℤ) ≤ ((w : ℤ) - 1) * ((m : ℤ) - w - 2) := mul_nonneg (by omega) (by omega)
     zify [Nat.cast_sub (by omega : 2 ≤ m), Nat.cast_sub (by omega : 1 ≤ m)]

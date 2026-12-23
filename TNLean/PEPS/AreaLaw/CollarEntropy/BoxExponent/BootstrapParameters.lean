@@ -117,7 +117,7 @@ theorem comparison_exponents {e0 e : ℝ} (h0 : 0 < e0)
   constructor
   · have hk : kappa e0 ≤ (Exponents.boxError : ℝ) / 4 := min_le_right _ _
     norm_num [ell, nu, g0, Exponents.boxError] at he hk ⊢
-    nlinarith [mul_pos h0 (by linarith : 0 < e)]
+    linarith [mul_pos h0 (by linarith : 0 < e)]
   · dsimp [g0, ell, nu]
     linarith
 

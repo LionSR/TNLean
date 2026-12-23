@@ -91,7 +91,7 @@ theorem renyiEntropy_le_of_overlap_schmidtRank_mixture_of_isFactorizationAt (hq 
           pow_le_pow_left₀ (norm_nonneg _) (norm_inner_le_norm _ _) 2
       _ = ‖ψ i‖ ^ 2 := by rw [hΩ, mul_one]
   have hc : 1 ≤ 2 * C₁ ^ 2 / P := by
-    rw [le_div_iff₀ hP]; nlinarith
+    rw [le_div_iff₀ hP]; nlinarith only [hC₁, hP1]
   exact Matrix.renyiEntropy_le_of_schmidtRank_mixtures Ψ hΨ hk hq hξ hc hα0 hα1 hconv (fun s hs ↦ by
     obtain ⟨r', w', ψ', hw', hrank', hpos', hov'⟩ :=
       exists_mixture_rank_cutMatrix_le_overlap_of_factorization hq1 hΩ j hfact' hk w ψ hw

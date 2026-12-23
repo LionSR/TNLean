@@ -192,7 +192,7 @@ theorem exists_leading_vector_of_approximate_compressed_boundary_solution
     have hΔ4 : Δ ≤ 4 := by
       simpa only [mul_one] using h.gap_le_four_mul_of_range_one hh hhJ hL hq hΩ hgap hspan
     have hcr : 2 * (Δ / 169) ^ 2 ≤ Δ / 169 := by
-      nlinarith only [mul_nonneg hΔ.le (sub_nonneg.mpr hΔ4), hΔ]
+      linarith only [mul_nonneg hΔ.le (sub_nonneg.mpr hΔ4), hΔ]
     have hBτ : ‖B‖ * (2 * (((Δ / 169) ^ 2) / (2 * L))) ≤
         2 * (Δ / 169) ^ 2 := by
       calc
@@ -228,13 +228,13 @@ theorem exists_leading_vector_of_approximate_compressed_boundary_solution
     have hhalf : 6 * (Δ / 169) + 2 * ‖K‖ * ε + ‖B‖ *
         (2 * (((Δ / 169) ^ 2) / (2 * L)) + 2 * ε) ≤
         7 * (Δ / 169) + 12 * L * ε := by
-      nlinarith only [htotal]
+      linarith only [htotal]
     have := div_le_div_of_nonneg_right hhalf hΔ.le
     linarith only [hsharp, this]
   · have hsharp := hbounds.2.2.2.2.2.2.2.2
     have hdeficit : 6 * (Δ / 169) + 2 * ‖K‖ * ε + ‖B‖ *
         (2 * (((Δ / 169) ^ 2) / (2 * L)) + 2 * ε) ≤ Δ / 24 := by
-      nlinarith only [htotal, hprecision]
+      linarith only [htotal, hprecision]
     have hratio := div_le_div_of_nonneg_right hdeficit hΔ.le
     have heq : (Δ / 24) / Δ = (1 : ℝ) / 24 := by
       field_simp [ne_of_gt hΔ]
@@ -312,7 +312,7 @@ theorem nearby_glued_vector_viable_of_density_and_vector_precision
       by linarith only [hΔL, hprecision]
     apply ha.trans'
     field_simp [ne_of_gt hΔ]
-    nlinarith only [hscaled, hΔ]
+    linarith only [hscaled, hΔ]
   exact h.nearby_glued_vector_viable_bounds hhJ hΩ W hW u u' hu hu' hu'P
     hEreserve hareserve hdist
 

@@ -40,7 +40,7 @@ theorem card_roundedPeriodicEdge_fibre_le {M N ℓ : ℕ} (hℓ : 0 < ℓ) (hN :
     have hNw : N * (2 * ℓ) = A + 2 * ℓ := by
       have : N - 1 + 1 = N := by omega
       dsimp [A]
-      nlinarith
+      nlinarith only [this]
     have hM : M < A + 4 * ℓ := by nlinarith
     have hband (i : Fin M) (he : roundedPeriodicEdge (ℓ := ℓ) hN i = j) :
         (i : ℕ) < ℓ ∨ A + ℓ ≤ (i : ℕ) := by
@@ -50,7 +50,7 @@ theorem card_roundedPeriodicEdge_fibre_le {M N ℓ : ℕ} (hℓ : 0 < ℓ) (hN :
         have hlt := (Nat.div_lt_iff_lt_mul (by omega : 0 < 2 * ℓ)).mp
           (show ((i : ℕ) + ℓ) / (2 * ℓ) < 1 by omega)
         left
-        nlinarith
+        linarith
       · have hlow := (Nat.le_div_iff_mul_le (by omega : 0 < 2 * ℓ)).mp
           (show N ≤ ((i : ℕ) + ℓ) / (2 * ℓ) by omega)
         right
@@ -171,6 +171,6 @@ theorem centeredNorm_roundedPeriodicOperator_le {M ℓ d : ℕ} (hℓ : 0 < ℓ)
       (roundedPeriodicBlockCount_upper hℓ) j)
   change ‖roundedPeriodicOperator ℓ a j‖ ≤ _ at hn
   push_cast at hn
-  nlinarith
+  linarith
 
 end TNLean.MPS.AreaLaw.LocalSolution

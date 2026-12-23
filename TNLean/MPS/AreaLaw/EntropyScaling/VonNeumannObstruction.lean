@@ -213,7 +213,7 @@ theorem IsEfficientlyApproximableByMPS.exists_vonNeumann_bound
     have h := (le_div_iff₀ (show 0 < Real.log q + 1 by linarith)).mp
       (min_le_right (1 / 2 : ℝ) (ε / (Real.log q + 1)))
     change δ * (Real.log q + 1) ≤ ε at h
-    nlinarith
+    linarith
   obtain ⟨C, hC, m, happrox⟩ := happrox δ hδpos
   refine ⟨2 * |Real.log C| + Real.log 2, 2 * m, fun N ↦ ?_⟩
   obtain ⟨D, φ, hD, hφ, herror⟩ := happrox N
@@ -236,7 +236,7 @@ theorem IsEfficientlyApproximableByMPS.exists_vonNeumann_bound
     (Nat.cast_nonneg (interval N.val 0 (b N) \ interval N.val 0 (a N)).card)
   have hmass' := mul_le_mul_of_nonneg_left hcard hε.le
   norm_num only [Nat.cast_mul, Nat.cast_ofNat]
-  nlinarith
+  linarith
 
 open Filter Asymptotics in
 /-- A logarithmic function with an additive constant is eventually smaller than any
@@ -284,10 +284,10 @@ theorem not_isEfficientlyApproximableByMPS_of_linear_vonNeumann_growth
   have hxN : x₀ ≤ (N.val : ℝ) + 1 := by linarith [le_max_left x₀ 1]
   have hlog := hx₀ _ hxN
   have hscale : c * η / 4 * ((N.val : ℝ) + 1) ≤ c * η / 2 * N.val := by
-    nlinarith [mul_nonneg hcη.le (sub_nonneg.mpr hN₁)]
+    linarith [mul_nonneg hcη.le (sub_nonneg.mpr hN₁)]
   have hlower := (mul_le_mul_of_nonneg_left (hlinear N hN₀) hc.le).trans (hentropy N hN₀)
   have hupper := hbound N
-  nlinarith [hlog.trans_le hscale]
+  linarith [hlog.trans_le hscale]
 
 end VonNeumannObstruction
 

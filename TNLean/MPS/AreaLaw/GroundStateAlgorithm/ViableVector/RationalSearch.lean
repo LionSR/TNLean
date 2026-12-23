@@ -76,7 +76,7 @@ theorem canonical_search_rationalization_overlap_budget
   let boundaryError := eη + 2 * r * εb + δ + repair
   have hL0 : (L : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hL.ne'
   have hcr : 2 * (Δ / 169) ^ 2 ≤ Δ / 169 := by
-    nlinarith only [mul_nonneg hΔ.le (sub_nonneg.mpr hΔ₄), hΔ]
+    linarith only [mul_nonneg hΔ.le (sub_nonneg.mpr hΔ₄), hΔ]
   have hbase : 2 * (6 * (Δ / 169) +
       2 * L * (2 * (((Δ / 169) ^ 2) / (2 * L)))) ≤ 14 * (Δ / 169) := by
     have heq : 2 * L * (2 * (((Δ / 169) ^ 2) / (2 * L))) =

@@ -139,7 +139,7 @@ theorem template_source_entropy_bounds
             Cshell * n * (L : ℝ) ^ e := hs
         _ ≤ Ce * n * (L : ℝ) ^ e := hmulShell
         _ ≤ Ce * ((n : ℝ) * (L : ℝ) ^ e + n) := by
-          nlinarith [mul_nonneg hCe hn.le]
+          linarith [mul_nonneg hCe hn.le]
     · intro j hj hjL Y hY
       have hp := ManyBody.Template.regionEntropy_prefix_le_of_safe_box Λ q D₀ hq Ω hΩ A T
         hC hsep hD j L (Nat.log 2 L) hj hjL hL hlo hhi Y hY e Cbox he hCbox hbox

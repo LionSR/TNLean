@@ -145,7 +145,7 @@ theorem one_sub_two_mul_sq_le_re_trace_cutProductState_mul {L q c : ℕ}
   have ha := one_sub_sq_le_re_inner_left hΩ hOL hOR hcomm hprod
   have hb := one_sub_sq_le_re_inner_right hΩ hOL hOR hcomm hprod
   rcases le_or_gt (ε ^ 2) 1 with hε | hε
-  · nlinarith [mul_le_mul ha hb (by linarith) ha0, sq_nonneg (ε ^ 2)]
-  · nlinarith [mul_nonneg ha0 hb0]
+  · linarith [mul_le_mul ha hb (by linarith) ha0, sq_nonneg (ε ^ 2)]
+  · linarith [mul_nonneg ha0 hb0]
 
 end TNLean.MPS.AreaLaw.Hastings

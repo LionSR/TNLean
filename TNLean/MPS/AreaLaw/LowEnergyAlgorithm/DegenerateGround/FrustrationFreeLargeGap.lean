@@ -732,7 +732,7 @@ theorem exists_physical_dg_normalized_isOpenMPS_approximation_of_isFrustrationFr
   obtain ⟨_hmax, hglobal⟩ := hunc L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
   obtain ⟨B, hB, hlogB, hvec⟩ := hglobal delta hdelta hdelta1
   have hb : 1 ≤ b := one_le_dg_log_param hgamma hdelta
-    (by nlinarith only [Nat.cast_nonneg (α := ℝ) L, hdelta1])
+    (by linarith only [Nat.cast_nonneg (α := ℝ) L, hdelta1])
   exact ⟨B, hB, hlogB.trans
     (uncapped_exponent_le_two_mul hK hgamma hγ2 (log_u_nonneg hgamma) hb),
     by convert hvec using 0⟩
@@ -787,7 +787,7 @@ theorem exists_physical_dg_designated_isOpenMPS_approximation_of_isFrustrationFr
   obtain ⟨Bs, Bg, hBs, hBsg, hlogBs, hlogBg, hvec⟩ := hdes delta hdelta hdelta1
   have ha : 1 ≤ a := one_le_dg_log_param hgamma hdelta (by linarith only [hdelta1])
   have hb : 1 ≤ b := one_le_dg_log_param hgamma hdelta
-    (by nlinarith only [Nat.cast_nonneg (α := ℝ) L, hdelta1])
+    (by linarith only [Nat.cast_nonneg (α := ℝ) L, hdelta1])
   exact ⟨Bs, Bg, hBs, hBsg,
     hlogBs.trans (uncapped_exponent_le_two_mul hK hgamma hγ2 (log_u_nonneg hgamma) ha),
     hlogBg.trans (uncapped_exponent_le_two_mul hK hgamma hγ2 (log_u_nonneg hgamma) hb),

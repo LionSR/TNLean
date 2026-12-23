@@ -65,7 +65,7 @@ theorem trace_projection_qutritMiddleMarginal_le {N : ℕ} (hN : 0 < N) {p : ℝ
   change (P (qutritWord N (.inl default)) (qutritWord N (.inl default))).re ≤ 1 at hdiag
   generalize ht : p / (2 : ℝ) ^ N = t at *
   have ht0 : 0 ≤ t := ht ▸ div_nonneg hp (by positivity)
-  nlinarith [mul_nonneg (sub_nonneg.mpr hflag) (sub_nonneg.mpr hdiag),
+  linarith [mul_nonneg (sub_nonneg.mpr hflag) (sub_nonneg.mpr hdiag),
     mul_le_mul_of_nonneg_right hsum ht0]
 
 /-- The middle marginal is positive semidefinite, being the Gram matrix of the

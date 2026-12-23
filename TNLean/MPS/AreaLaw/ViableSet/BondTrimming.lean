@@ -46,7 +46,7 @@ theorem mul_sqrt_bondTrimmingRadius_le (L D : ℕ) :
   rw [mul_pow, Real.sq_sqrt (by positivity), ← mul_div_assoc]
   apply (div_le_iff₀ (by positivity)).mpr
   simp only [bondTrimmingRadius, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat]
-  nlinarith
+  linarith
 
 /-- Successive Schmidt trimming of a vector on the first `i ≤ L` sites.
 Source: LVV13, `algo53.tex`, the bond-trimming step, lines 549–559. -/
@@ -301,7 +301,7 @@ theorem bondTrimSet_witness_with_reserve [DecidableEq β] (hi : i ≤ L)
     rw [norm_inner_symm, inner_smul_right, norm_mul, Complex.norm_real,
       Real.norm_eq_abs, abs_inv, abs_of_pos hw0, inv_mul_eq_div,
       norm_inner_symm v w, le_div_iff₀ hw0]
-    nlinarith only [hi, hw, hφv, herr, hbudget, htri]
+    linarith only [hi, hw, hφv, herr, hbudget, htri]
   have hΓz : 7 / 12 ≤ ‖⟪Γ, z⟫_ℂ‖ := by
     have ha1 : ‖⟪Γ, v⟫_ℂ‖ ≤ 1 := by
       simpa only [hΓ, hv, mul_one] using norm_inner_le_norm (𝕜 := ℂ) Γ v

@@ -127,7 +127,7 @@ theorem smul_mem_repairFanCone {s : RepairFanSlot} {y : ℝ × ℝ} {t : ℝ} (h
     (hy : y ∈ repairFanCone s) : t • y ∈ repairFanCone s := by
   simp only [repairFanCone, repairCross, Set.mem_ofPred_eq, Prod.smul_fst, Prod.smul_snd,
     smul_eq_mul] at hy ⊢
-  constructor <;> nlinarith [mul_nonneg ht hy.1, mul_nonneg ht hy.2]
+  constructor <;> linarith [mul_nonneg ht hy.1, mul_nonneg ht hy.2]
 
 /-- A vector with vanishing cross product against `d` is a multiple of `d`,
 with coefficient read by any `a` with `a × d = 1`.

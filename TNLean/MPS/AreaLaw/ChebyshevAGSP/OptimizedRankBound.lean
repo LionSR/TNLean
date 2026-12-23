@@ -33,7 +33,7 @@ private theorem aklv_width_log_le_initial_rank {q s0 : ℕ} (hq : 1 ≤ q) :
   rw [Nat.cast_pow, log_pow]
   change (s0 : ℝ) * log (q : ℝ) ≤ ((32 * (2 * s0 + 1) : ℕ) : ℝ) * log (b : ℝ)
   push_cast
-  nlinarith [mul_nonneg (Nat.cast_nonneg s0) hbase0]
+  linarith [mul_nonneg (Nat.cast_nonneg s0) hbase0]
 
 /-- The two scale regimes control the exact maximum of the filtered and
 boundary logarithmic ranks. All auxiliary initial-width bounds are scalar. -/
@@ -63,7 +63,7 @@ theorem aklvAccuracyRankBound_log_le_cost {q : ℕ} (hq : 2 ≤ q)
         (show s0 ≤ s from Nat.le_add_right _ _) hell
       have hnonneg := mul_nonneg (Nat.cast_nonneg m) hV
       change log (D : ℝ) ≤ 10000 * log (D0 : ℝ) at hcost
-      nlinarith only [hnonneg, hcost]
+      linarith only [hnonneg, hcost]
     · have hm : 1 ≤ m := aklvAccuracyIncrement_pos hg hg1 hrho hrho1
       have hms : m ≤ s := by change m ≤ s0 + 2 * m; omega
       have hell := aklvAccuracyDegree_le_large_square hg hg1 hrho hrho1 s0 hgap hT hscale
@@ -96,7 +96,7 @@ theorem aklvAccuracyRankBound_log_le_cost {q : ℕ} (hq : 2 ≤ q)
   rw [hlogB]
   apply max_le
   · linarith only [hfilter]
-  · nlinarith only [mul_nonneg (Nat.cast_nonneg m) hV, hV, hD0, hboundary]
+  · linarith only [mul_nonneg (Nat.cast_nonneg m) hV, hV, hD0, hboundary]
 
 /-- A universal coefficient for the complete fourth-root logarithmic bound. -/
 noncomputable def aklvAccuracyLogCoefficient (A : ℝ) : ℝ :=
@@ -234,7 +234,7 @@ theorem aklv_fourthRoot_accuracy_cost_le_linear {u g z : ℝ}
   dsimp only [r, w, c] at hr_le hrw_le ⊢
   have hru := mul_le_mul_of_nonneg_right hr_le hu
   have hrlog := mul_le_mul_of_nonneg_left hlog hr0
-  nlinarith only [hrw_le, hru, hrlog]
+  linarith only [hrw_le, hru, hrlog]
 
 /-- The selected AKLV rank budget has an exponent linear in the logarithmic
 accuracy scale. The coefficient is explicit in the local dimension and gap
@@ -299,7 +299,7 @@ theorem aklvAccuracyRankBound_log_le_lvv {A g rho : ℝ}
     rw [show 2 / g * (u + 4) = (2 * (u + 4)) / g by field_simp] at hmul
     refine hmul.trans ((div_le_div_iff_of_pos_right hg).2 ?_)
     have hcubic : u + 4 ≤ 5 * u ^ 3 := by
-      nlinarith only [sq_nonneg (u - 1), mul_nonneg (sq_nonneg u) (sub_nonneg.mpr hu), hu]
+      linarith only [sq_nonneg (u - 1), mul_nonneg (sq_nonneg u) (sub_nonneg.mpr hu), hu]
     linarith only [hcubic]
   have hinside :
       u ^ 3 / g + sqrt (sqrt (2 / g)) * (u + 4) * z ≤
@@ -367,7 +367,7 @@ theorem aklvAccuracyRankBound_log_le_lvv_separated {A g rho : ℝ}
     rw [show 2 / g * (v + 4) = (2 * (v + 4)) / g by field_simp] at hmul
     refine hmul.trans ((div_le_div_iff_of_pos_right hg).2 ?_)
     have hcubic : v + 4 ≤ 5 * v ^ 3 := by
-      nlinarith only [sq_nonneg (v - 1), mul_nonneg (sq_nonneg v) (sub_nonneg.mpr hv), hv]
+      linarith only [sq_nonneg (v - 1), mul_nonneg (sq_nonneg v) (sub_nonneg.mpr hv), hv]
     linarith only [hcubic]
   have hcoefX : sqrt (sqrt (2 / g)) * (v + 4) ≤ 10 * X := by
     calc
@@ -425,7 +425,7 @@ theorem aklv_cubic_cost_of_fixed_gap {g₀ g : ℝ} (hg₀ : 0 < g₀) (hg₀one
     log_le_log (by positivity) hinv
   have hule : u ≤ (1 + log (1 / g₀)) * v := by
     dsimp only [u, v]
-    nlinarith only [mul_le_mul_of_nonneg_left (show 1 ≤ v by
+    linarith only [mul_le_mul_of_nonneg_left (show 1 ≤ v by
       dsimp only [v]; linarith) hw₀, hlog2, hlogq, hw₀, hw]
   have hu0 : 0 ≤ u := by
     dsimp only [u]
@@ -464,7 +464,7 @@ theorem aklv_gap_logarithm_not_uniformly_absorbable (K : ℝ) (hK : 0 ≤ K) :
   let y := 1 + log (2 : ℝ) + (x + 1)
   have hy : 1 ≤ y := by dsimp only [y]; linarith
   have hy3 : y ≤ y ^ 3 := by
-    nlinarith [sq_nonneg y, mul_nonneg (sq_nonneg y) (sub_nonneg.mpr hy)]
+    nlinarith only [mul_nonneg (sq_nonneg y) (sub_nonneg.mpr hy)]
   dsimp only [y] at hy3 ⊢
   linarith only [hlog2, hy3]
 

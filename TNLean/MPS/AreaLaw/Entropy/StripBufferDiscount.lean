@@ -204,10 +204,10 @@ theorem stripShellCount_le {q R w : ℕ} {J Δ : ℝ} (hw : 1 ≤ w)
   have he : 0 ≤ 64 * Real.exp 1 := by positivity
   have h₁ : 64 * Real.exp 1 * (J / Δ) * B ≤
       64 * Real.exp 1 * ((1 + J / Δ) * B) := by nlinarith
-  have h₂ : 5 ≤ 5 * ((1 + J / Δ) * w) := by nlinarith
+  have h₂ : 5 ≤ 5 * ((1 + J / Δ) * w) := by nlinarith only [hθ, hw']
   dsimp only [B] at *
   unfold stripShellConst
-  nlinarith only [hc, hsqrt, h₁, h₂]
+  linarith only [hc, hsqrt, h₁, h₂]
 
 /-- The explicit entropy coefficient in the strip extension. -/
 noncomputable def stripAreaLawConst (q R : ℕ) : ℝ :=
@@ -247,7 +247,7 @@ private theorem stripEntropyBound_le {q R w : ℕ} {J Δ : ℝ}
     have hp := mul_le_mul_of_nonneg_left hm4
       (show 0 ≤ 1024 * Real.exp 1 * B * ((1 + J / Δ) * w) by positivity)
     dsimp only [B] at *
-    nlinarith only [hh, hp]
+    linarith only [hh, hp]
   have hmle := stripShellCount_le (q := q) (R := R) hw hJ hΔ
   have hlog2 : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
   have hgeom := mul_le_mul_of_nonneg_right hmle
@@ -259,13 +259,13 @@ private theorem stripEntropyBound_le {q R w : ℕ} {J Δ : ℝ}
       have := ManyBody.one_le_stripBudgetConst q R
       unfold stripShellConst
       positivity
-    have hww : (w : ℝ) ≤ (w : ℝ) ^ 2 := by nlinarith
+    have hww : (w : ℝ) ≤ (w : ℝ) ^ 2 := by nlinarith only [hw']
     have hh := mul_le_mul_of_nonneg_left hww
       (mul_nonneg (mul_nonneg hnonneg
         (show 0 ≤ 1 + J / Δ by linarith only [hθ])) hlog2)
-    nlinarith only [hh]
+    linarith only [hh]
   unfold stripAreaLawConst
-  nlinarith only [herr, hgeom, hmass, hlast]
+  linarith only [herr, hgeom, hmass, hlast]
 
 
 /-- The entropy of every column interval has the claimed quadratic width bound.

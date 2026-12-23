@@ -397,7 +397,7 @@ theorem shrinkingBuffer_bounds {mu : ℝ} (hmu : 0 < mu) (N : ℕ) :
     · change 1 + (min 1 (mu / (3 * L)))⁻¹ ≤ (4 + 3 / mu) * L
       rw [h, inv_one]
       have hpos : 0 ≤ (3 / mu) * L := by positivity
-      nlinarith only [hL, hpos]
+      linarith only [hL, hpos]
     · change 1 + (min 1 (mu / (3 * L)))⁻¹ ≤ (4 + 3 / mu) * L
       rw [h, inv_div, show 3 * L / mu = (3 / mu) * L by ring]
       linarith only [hL]

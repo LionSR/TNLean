@@ -128,7 +128,7 @@ theorem RationalLeftOpenMPSRepresentationOfHeight.coordinate_height_common_denom
       OBCChainTensor.norm_scalar_mul_coeff_le_of_height A R.scalar_height hA (fun _ ↦ 0)
   have hbase : 1 ≤ 2 * H * D := by
     have hHD := Nat.mul_le_mul hH hD
-    nlinarith
+    linarith
   have hone : 1 ≤ (2 * H * D) ^ (k + 1) := one_le_pow₀ hbase
   have hheight := hclear.height_of_norm_le hnorm
   rw [max_eq_right hone] at hheight

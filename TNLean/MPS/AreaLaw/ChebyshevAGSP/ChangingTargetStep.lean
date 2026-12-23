@@ -164,13 +164,13 @@ theorem exists_aklv_variable_window_filtered_output {L q a s : ℕ}
   have hxφ : ‖x - φ‖ ^ 2 ≤ 1 / 4 := by
     have hsq := norm_sub_sq_le_two_mul_add x Ω φ
     rw [norm_sub_rev Ω φ] at hsq
-    nlinarith only [hxΩ, hφΩ, hsq]
+    linarith only [hxΩ, hφΩ, hsq]
   have hoverlap : 1 / 2 ≤ ‖⟪φ, x⟫_ℂ‖ := by
     have hid := norm_sub_sq (𝕜 := ℂ) φ x
     rw [hφ, hx, norm_sub_rev φ x] at hid
     change ‖x - φ‖ ^ 2 = 1 ^ 2 - 2 * (⟪φ, x⟫_ℂ).re + 1 ^ 2 at hid
     have hre := Complex.re_le_norm ⟪φ, x⟫_ℂ
-    nlinarith only [hxφ, hid, hre]
+    linarith only [hxφ, hid, hre]
   have hoverlap0 : ⟪φ, x⟫_ℂ ≠ 0 := by
     intro hz
     simp only [hz, norm_zero] at hoverlap
@@ -211,7 +211,7 @@ theorem exists_aklv_variable_window_filtered_output {L q a s : ℕ}
     have hψφ : ‖ψ - φ‖ ^ 2 ≤ 8 * delta :=
       hcontract.trans (by nlinarith only [hxφ, hdelta])
     have hsq := norm_sub_sq_le_two_mul_add ψ φ Ω
-    nlinarith only [hclose, hψφ, hsq]
+    linarith only [hclose, hψφ, hsq]
   refine ⟨p, hdegree, hpE, hfix, hrank, hKx, c, hc, hψunit, ?_, hcontract, hψΩ⟩
   exact (normalized_cut_schmidtRank_le K x c
     (by intro hz; simp only [hz, norm_zero, zero_ne_one] at hc) hKx).trans
@@ -326,10 +326,10 @@ theorem exists_aklv_dyadic_filtered_output {L q a s : ℕ}
   have hdelta := aklvSequenceDegree_shrink_le hg hg1 s (i + 1)
   have hyφ : ‖y - φ‖ ^ 2 ≤ aklvSequenceWeight (i + 1) / 64 := by
     have hprod := mul_le_mul hdelta hxφ (sq_nonneg ‖x - φ‖) (by norm_num : (0 : ℝ) ≤ 1 / 256)
-    nlinarith only [hcontract, htarget, hprod]
+    nlinarith only [hcontract, hprod]
   have hyΩ : ‖y - Ω‖ ^ 2 ≤ aklvSequenceWeight (i + 1) / 16 := by
     have htri := norm_sub_sq_le_two_mul_add y φ Ω
-    nlinarith only [(aklvSequenceWeight_pos_le_one (i + 1)).1, htarget, hyφ, htri]
+    linarith only [(aklvSequenceWeight_pos_le_one (i + 1)).1, htarget, hyφ, htri]
   exact ⟨y, hyunit, hyΩ, hyrank, E, φ, p, c, hE, hφ, heigen,
     hprojector, htarget, hdegree, hpE, hfix, hKx, hc, rfl⟩
 

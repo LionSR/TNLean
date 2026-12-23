@@ -338,7 +338,7 @@ theorem resize_hasSourceBoundedChange_of_le {ε₀ : ℝ} (hε : 0 < ε₀) (hε
   have h4 : 4 * (ε₀ * (2 : ℝ) ^ (J.1 : ℕ)) < (2 : ℝ) ^ (J.1 : ℕ) := by
     have := hc.ε₀_lt
     have : (0 : ℝ) < 2 ^ (J.1 : ℕ) := by positivity
-    nlinarith
+    nlinarith only [hε₀, hn, h2n]
   have hpOld := pairwise_disjoint_levelHoles (k := k) (done := univ) P hρ (hr A) h4
   have hpNew := pairwise_disjoint_levelHoles (k := k) (done := univ) P hρ' (hr _) h4
   -- the frames read through the party map of the resize

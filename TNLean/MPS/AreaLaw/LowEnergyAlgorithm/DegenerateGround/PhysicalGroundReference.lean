@@ -352,7 +352,7 @@ theorem exists_physical_dg_common_reference_for_clipped_targets :
   refine ⟨B, hB, by convert hlogB using 0, U, by convert hdimU using 0, hUG, hGU,
     by convert hUMPS using 0, ?_, ?_⟩
   · dsimp only [tau]
-    nlinarith only [sq_nonneg a]
+    linarith only [sq_nonneg a]
   · intro T hGT hTG
     constructor
     · exact (hTG.trans hGU htau.le).of_le (by linarith only)

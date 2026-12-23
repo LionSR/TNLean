@@ -40,7 +40,7 @@ theorem transportLogDimBound_roundedLogRadius_le {q n : ℕ} {Cr : ℝ}
   have hr : (roundedLogRadius Cr n : ℝ) ≤ Cr * (Real.log n) ^ 2 + 1 :=
     (Nat.ceil_lt_add_one (mul_nonneg hCr (sq_nonneg _))).le
   have hside : 2 * (roundedLogRadius Cr n : ℝ) + 1 ≤
-      (2 * Cr + 3) * (Real.log n) ^ 2 := by nlinarith
+      (2 * Cr + 3) * (Real.log n) ^ 2 := by linarith
   have hsquare : (2 * (roundedLogRadius Cr n : ℝ) + 1) ^ 2 ≤
       (2 * Cr + 3) ^ 2 * (Real.log n) ^ 4 := by
     calc
@@ -50,7 +50,7 @@ theorem transportLogDimBound_roundedLogRadius_le {q n : ℕ} {Cr : ℝ}
   have hqlog : 0 ≤ Real.log q := Real.log_nonneg (by exact_mod_cast hq)
   unfold transportLogDimBound
   push_cast
-  nlinarith [mul_le_mul_of_nonneg_right hsquare hqlog]
+  linarith [mul_le_mul_of_nonneg_right hsquare hqlog]
 
 /-- The eventual cap is selected before any finite physical system. Its
 coefficient depends only on `q` and `Cr`; no eventual estimate is an input. -/
@@ -168,7 +168,7 @@ theorem transportLogDimBound_le_radius_sq {q r : ℕ} (hq : 1 ≤ q) (hr : 1 ≤
   have hqlog : 0 ≤ Real.log q := Real.log_nonneg (by exact_mod_cast hq)
   unfold transportLogDimBound
   push_cast
-  nlinarith [mul_le_mul_of_nonneg_right hsquare hqlog]
+  linarith [mul_le_mul_of_nonneg_right hsquare hqlog]
 
 /-- The manuscript's radius-smallness premise implies the transport
 smallness premise with the explicit physical factor `1 + 9 log q`.

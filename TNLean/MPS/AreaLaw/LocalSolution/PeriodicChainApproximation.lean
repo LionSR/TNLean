@@ -43,17 +43,17 @@ theorem hierarchyTruncationError_mul_length_le_eighth_gap {h : ℕ} (hh : 2 ≤ 
   have hr0 : 0 ≤ r := (by positivity : 0 ≤ 512 * (h : ℝ) ^ 2).trans
     ((hierarchyProjectionLength_ge_square h J Δ).trans hr)
   have hJr : 0 ≤ J * r := mul_nonneg hJ.le hr0
-  have hbudget : 2 * J * r / 9 ≤ J * r := by nlinarith
+  have hbudget : 2 * J * r / 9 ≤ J * r := by linarith
   have hE := hierarchyWindowEnergy_le_quarter_gap hh hJ hΔ hr hbudget
   have hexp : Real.exp (-r) ≤ Real.exp (-r / (4 * (h : ℝ))) := by
     apply Real.exp_le_exp.mpr
     rw [neg_div]
     apply neg_le_neg
     rw [div_le_iff₀ (by positivity : 0 < 4 * (h : ℝ))]
-    nlinarith [mul_nonneg (by linarith : 0 ≤ 4 * (h : ℝ) - 1) hr0]
+    linarith [mul_nonneg (by linarith : 0 ≤ 4 * (h : ℝ) - 1) hr0]
   calc
     _ ≤ (2 : ℝ) ^ h * J * r * Real.exp (-r / (4 * (h : ℝ))) := by gcongr
-    _ ≤ Δ / 8 := by nlinarith
+    _ ≤ Δ / 8 := by linarith
 
 /-- The physical-gap count accepts any approximation error below one eighth of the gap.
 For the coarsening in Hastings, arXiv:cond-mat/0508554v3, lines 609–730. -/
@@ -140,7 +140,7 @@ theorem exists_unit_mem_periodicCoarseProjection {N ℓ d : ℕ} (hℓ : 0 < ℓ
   have hresj := residual_periodicCoarseOperator_le a ψ
     (mul_nonneg hJ.le (Real.exp_pos _).le) hres j
   push_cast at hresj
-  nlinarith [mul_nonneg (mul_nonneg hℓr.le hJ.le) (Real.exp_pos (-r)).le]
+  linarith [mul_nonneg (mul_nonneg hℓr.le hJ.le) (Real.exp_pos (-r)).le]
 
 set_option maxHeartbeats 800000 in
 -- The product-indexed configuration spaces require additional definitional reductions.
@@ -193,7 +193,7 @@ theorem card_le_two_mul_re_trace_of_periodicCoarseProjection {N ℓ d : ℕ} (h�
     have hc := mul_le_mul_of_nonneg_right hNreal hK.le
     rw [mul_assoc ((2 : ℝ) ^ h) Jeff r, ← hKr]
     dsimp [K] at hc ⊢
-    nlinarith [mul_nonneg (Nat.cast_nonneg (α := ℝ) N) (mul_nonneg hℓr.le hJ.le)]
+    linarith [mul_nonneg (Nat.cast_nonneg (α := ℝ) N) (mul_nonneg hℓr.le hJ.le)]
   have happrox : ‖(∑ i, g i) - ∑ j ∈ Finset.range (2 ^ h), extendFiniteEdges b j‖ ≤
       (2 : ℝ) ^ h * Jeff * r * Real.exp (-r) := by
     rw [sum_extendFiniteEdges_of_le b (le_two_pow_finiteHierarchyDepth N)]

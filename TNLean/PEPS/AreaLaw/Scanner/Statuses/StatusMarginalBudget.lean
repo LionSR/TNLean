@@ -72,7 +72,7 @@ private theorem statusMarginalRegions_boundary {Λ : Finset (ℤ × ℤ)}
     (edgeBoundary (planeDomainGraph Λ) Q).card ≤ 40 * n * D := by
   classical
   simp only [statusMarginalRegions, Finset.mem_insert, Finset.mem_singleton] at hQ
-  rcases hQ with rfl | rfl | rfl | rfl | rfl <;> nlinarith [hcuts.1, hcuts.2.1,
+  rcases hQ with rfl | rfl | rfl | rfl | rfl <;> linarith [hcuts.1, hcuts.2.1,
     hcuts.2.2.1, hcuts.2.2.2.1, hcuts.2.2.2.2]
 
 namespace CollarScan

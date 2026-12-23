@@ -119,7 +119,7 @@ theorem periodicCoarseEdge_internal_centre {N ℓ : ℕ}
   · have hval := congrArg Fin.val he
     rcases hrot with hrot | ⟨_, hrot⟩
     · dsimp [periodicPhysicalCoordinate]
-      constructor <;> nlinarith
+      constructor <;> nlinarith only [hhead, hval, hrot, hs]
     · omega
 
 /-- A cyclic locality ball is contained in the two blocks of its assigned internal edge.
@@ -187,7 +187,7 @@ private theorem periodicCoarseEdge_zero_centre {N ℓ : ℕ}
     · omega
     · right
       dsimp [periodicPhysicalCoordinate]
-      nlinarith
+      nlinarith only [hhead, hwrap]
 
 
 /-- The closing cyclic locality ball meets only the first and last coarse blocks.
@@ -211,7 +211,7 @@ theorem periodicCoarseEdge_zero_support {N ℓ : ℕ} (hℓ : 0 < ℓ)
     have hp : (v.1 : ℕ) + 2 ≤ N := by have := v.1.isLt; omega
     have hm := Nat.mul_le_mul_right (2 * ℓ) hp
     dsimp [periodicPhysicalCoordinate] at hx
-    nlinarith only [v.2.isLt, hx, hm]
+    linarith only [v.2.isLt, hx, hm]
 
 
 /-- Every cyclic locality ball lies in the two blocks adjacent to its assigned edge,

@@ -111,7 +111,7 @@ theorem aklvSequenceDegree_shrink_le {g : ℝ} (hg : 0 < g) (hg1 : g ≤ 1) (s i
     (aklvSequenceDegree_bounds g s i).1
   have hscaled : 10 ≤ 4 * (ell : ℝ) * sqrt ((9 * g / 10) / W) := by
     have hmul := mul_le_mul_of_nonneg_right hdegree (sqrt_nonneg ((9 * g / 10) / W))
-    nlinarith [hproduct]
+    linarith [hproduct]
   have hexp : exp (-10) ≤ (1 : ℝ) / 1024 := by
     have htwo : (2 : ℝ) ≤ exp 1 := by linarith [add_one_le_exp (1 : ℝ)]
     have hten : (1024 : ℝ) ≤ exp 10 := by

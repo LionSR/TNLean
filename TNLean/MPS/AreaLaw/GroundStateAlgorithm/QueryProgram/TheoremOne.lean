@@ -90,7 +90,7 @@ theorem padded_length_lvvAccuracyParameter_le {L : ℕ} (hL : 1 ≤ L) {Δ η : 
   have hLr : (1 : ℝ) ≤ L := by exact_mod_cast hL
   have hx1 : 1 ≤ x := by
     rw [hx, le_div_iff₀ (by positivity)]
-    nlinarith
+    linarith
   have hx0 : 0 ≤ x := by linarith
   have hceil : (⌈Real.sqrt x⌉₊ : ℝ) ≤ Real.sqrt x + 1 :=
     (Nat.ceil_lt_add_one (Real.sqrt_nonneg x)).le
@@ -109,7 +109,7 @@ theorem padded_length_lvvAccuracyParameter_le {L : ℕ} (hL : 1 ≤ L) {Δ η : 
         rw [add_sq, Real.sq_sqrt hx0]
         ring
       _ ≤ 2 * x + 2 := by
-        nlinarith [sq_nonneg (Real.sqrt x - 1), Real.sq_sqrt hx0]
+        linarith [sq_nonneg (Real.sqrt x - 1), Real.sq_sqrt hx0]
   have hxL : x ≤ 4 * L / (Δ * η) := le_of_eq hx
   push_cast
   calc
@@ -120,7 +120,7 @@ theorem padded_length_lvvAccuracyParameter_le {L : ℕ} (hL : 1 ≤ L) {Δ η : 
       have h1 : 4 * x = 16 * L / (Δ * η) := by rw [hx]; ring
       have h2 : (L : ℝ) ≤ L / (Δ * η) := by
         rw [le_div_iff₀ (by positivity)]
-        nlinarith
+        nlinarith only [hΔη]
       have h3 : (5 : ℝ) ≤ 5 * L := by linarith
       linarith
     _ = 17 * L / (Δ * η) + 5 * L := by ring

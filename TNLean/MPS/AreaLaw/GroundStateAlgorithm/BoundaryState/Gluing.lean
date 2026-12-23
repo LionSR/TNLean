@@ -268,7 +268,7 @@ theorem exists_leading_eigenvector_chain_with_objective_slack [NeZero q] {k : �
     exact (l2_opNorm_one_kronecker (X := CutLeft L q k) K').symm.le.trans hn.le
   have hτ0 : 0 ≤ τ := (traceNorm_nonneg _).trans hτ
   have he' : 4 * (e + ξ + ‖K'‖ * τ) < Δ := by
-    nlinarith only [mul_le_mul_of_nonneg_right hKK hτ0, h4, hKK, hτ0]
+    linarith only [mul_le_mul_of_nonneg_right hKK hτ0, h4, hKK, hτ0]
   obtain ⟨u, μ, hu1, hueig, hμ, huE, huov⟩ :=
     exists_leading_eigenvector_of_gluing_with_objective_slack W hW (leftCutOperator k HL) K'
       hgap' hΓ' hΔ hσ htr x hopt hτ hw' he'
@@ -279,7 +279,7 @@ theorem exists_leading_eigenvector_chain_with_objective_slack [NeZero q] {k : �
     have h := inner_toEuclideanLin_reindex E (HL + K) (WithLp.toLp 2 ((J *ᵥ WithLp.ofLp u) ∘ E))
     rw [hback, hsplit] at h
     rw [← h]
-    exact huE.trans (by nlinarith only [mul_le_mul_of_nonneg_right hKK hτ0, hKK, hτ0])
+    exact huE.trans (by linarith only [mul_le_mul_of_nonneg_right hKK hτ0, hKK, hτ0])
   · have hback : WithLp.toLp 2 (WithLp.ofLp (WithLp.toLp 2 ((J *ᵥ WithLp.ofLp u) ∘ E)) ∘ E.symm) =
         toEuclideanLin J u := by
       simp [toLpLin_apply, Function.comp_assoc]
@@ -291,7 +291,7 @@ theorem exists_leading_eigenvector_chain_with_objective_slack [NeZero q] {k : �
     rw [← h]
     refine le_trans ?_ huov
     have : 2 * (e + ξ + ‖K'‖ * τ) ≤ 2 * (e + ξ + ‖K‖ * τ) := by
-      nlinarith only [mul_le_mul_of_nonneg_right hKK hτ0, hKK, hτ0]
+      linarith only [mul_le_mul_of_nonneg_right hKK hτ0, hKK, hτ0]
     have := div_le_div_of_nonneg_right this hΔ.le
     linarith only [this]
 

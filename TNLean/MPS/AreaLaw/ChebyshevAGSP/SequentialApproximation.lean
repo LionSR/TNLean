@@ -71,7 +71,7 @@ theorem aklvNormalizedSpectralTruncation_spec {L q D : ℕ}
   obtain ⟨hpos, hunit, hrank, _, herr⟩ :=
     normalized_sequentialTruncation_of_prefix_mass Ω hΩ (fun _ ↦ D) (epsilon ^ 2 / 2)
       (by positivity)
-      (by nlinarith only [hepsilon1, mul_nonneg hepsilon.le (sub_nonneg.mpr hepsilon1)])
+      (by linarith only [hepsilon1, mul_nonneg hepsilon.le (sub_nonneg.mpr hepsilon1)])
       (by linarith only [hsum])
   refine ⟨norm_pos_iff.mp hpos, hunit, ?_, ?_⟩
   · exact isOpenMPS_of_internal_cutMatrix_rank_le
@@ -121,7 +121,7 @@ theorem one_sub_kyFanNorm_le_of_unit_cut_rank_approximation {L q D k : ℕ}
     have hre : (⟪y, Ω⟫_ℂ).re ≤ ‖⟪y, Ω⟫_ℂ‖ := Complex.re_le_norm _
     rw [norm_inner_symm] at hre
     change ‖y - Ω‖ ^ 2 = 1 ^ 2 - 2 * (⟪y, Ω⟫_ℂ).re + 1 ^ 2 at hdist
-    nlinarith [sq_nonneg (‖⟪Ω, y⟫_ℂ‖ - 1)]
+    linarith [sq_nonneg (‖⟪Ω, y⟫_ℂ‖ - 1)]
   by_cases hD : D < Fintype.card (ManyBody.RegionConfig (fun _ ↦ Fin q) (interval L 0 k))
   · have h := Matrix.normSq_inner_le_kyFanNorm_mul_normSq (U Ω) (U y) hD hrank
     rw [U.inner_map_map, U.norm_map, hy, one_pow, mul_one] at h

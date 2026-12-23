@@ -121,7 +121,7 @@ theorem centralBirth_hasFrameChange_of (hD : IsAngularScale q G a A₀ m₀ 60 D
   have hTfar : ∀ z, IsTrueVertex fb z → ∀ p, fb p ≠ fa p → 2 * ε₀ * t < dist z p :=
     fun z hz p hp => by
       have := hfar z (hfb.isTrueVertex hz) p (hfb.ne_subset_closure hfa hp)
-      nlinarith [angularConstant_pos]
+      nlinarith only [ht, hε2, hδ, this]
   have hTdiam : ∀ p p', fb p ≠ fa p → fb p' ≠ fa p' → dist p p' ≤ Bl.n := fun p p' hp hp' => by
     have hsub : ∀ x, fb x ≠ fa x → x - d ∈ closedSquare Bl.n := fun x hx =>
       closure_minimal (Bl.central_treated_ne_subset t) (isClosed_Icc.prod isClosed_Icc)

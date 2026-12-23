@@ -580,7 +580,7 @@ theorem lensExchange_clearance {ι : Type*} {n : ℝ} (e : SquareEdge) {A B C : 
     have hmz : 0 < mz := lt_min z1 (by linarith only [z2])
     have hmarkz : edgeMarkDist n e z ≤ mz := by
       refine edgeMarkDist_le_of_mem_closedEdgeBand (α := -7) (β := -7 / 2) (by norm_num)
-        (by norm_num) ⟨z1.le, z2.le, ?_, ?_⟩ <;> rcases hzγ with h | h <;> rw [h] <;> nlinarith
+        (by norm_num) ⟨z1.le, z2.le, ?_, ?_⟩ <;> rcases hzγ with h | h <;> rw [h] <;> linarith
     have htri := edgeMarkDist_le_add n e y z
     have hdist : dist y z < mz / 2000 := by
       have h1 : dist y z < angularConstant * edgeMarkDist n e y :=
@@ -598,7 +598,7 @@ theorem lensExchange_clearance {ι : Type*} {n : ℝ} (e : SquareEdge) {A B C : 
     refine ⟨by linarith, by
         linarith only [wz, hwz, hdist, hss,
           this], ?_, ?_⟩ <;> rcases hzγ with h | h <;> rw [hwz] at h <;>
-      rw [hwz] at hws <;> nlinarith only [wz, hwz, hdist, hdd, hws, h]
+      rw [hwz] at hws <;> linarith only [wz, hwz, hdist, hdd, hws, h]
   · -- `y` lies in one of the two closed auxiliary bands
     have hzC : z ∈ closedEdgeBand n e (-7) (-7) ∨ z ∈ closedEdgeBand n e (-7 / 2) (-7 / 2) := by
       rcases hzγ with h | h
@@ -613,6 +613,6 @@ theorem lensExchange_clearance {ι : Type*} {n : ℝ} (e : SquareEdge) {A B C : 
     · have hzY := mem_edgeBand_of_dist_lt_markDist (α' := -7 / 2) (β' := -1 / 2)
         (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) hy hlt
       rcases hzC with ⟨-, -, h1, h2⟩ | ⟨-, -, h1, h2⟩ <;> obtain ⟨-, -, h3, h4⟩ := hzY <;>
-        nlinarith only [wz, h2, h3]
+        linarith only [wz, h2, h3]
 
 end TNLean.PEPS.Approximation

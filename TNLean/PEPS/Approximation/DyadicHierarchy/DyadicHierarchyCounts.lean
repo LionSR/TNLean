@@ -222,12 +222,12 @@ theorem dyadicAnchor_dist_lt_of_adjacent {j q q' : ℕ} (hq : q ≤ q' + 1) (hq'
     · have h1 : 2 * (q / 2) ≤ q := Nat.mul_div_le q 2
       have h2 : q < 2 * (q / 2) + 2 := by omega
       refine ⟨?_, ?_, le_rfl, le_rfl⟩
-      · rw [hP]; nlinarith [Nat.mul_le_mul_left (2 ^ j) h1]
-      · rw [hP]; nlinarith [Nat.mul_le_mul_left (2 ^ j) h2]
+      · rw [hP]; linarith [Nat.mul_le_mul_left (2 ^ j) h1]
+      · rw [hP]; linarith [Nat.mul_le_mul_left (2 ^ j) h2]
   obtain ⟨a1, b1, c1, d1⟩ := hint h₁
   obtain ⟨a2, b2, c2, d2⟩ := hint h₂
-  have e1 : 2 ^ j * q ≤ 2 ^ j * q' + 2 ^ j := by nlinarith
-  have e2 : 2 ^ j * q' ≤ 2 ^ j * q + 2 ^ j := by nlinarith
+  have e1 : 2 ^ j * q ≤ 2 ^ j * q' + 2 ^ j := by nlinarith only [hq, hP0]
+  have e2 : 2 ^ j * q' ≤ 2 ^ j * q + 2 ^ j := by nlinarith only [hq', hP0]
   have k1 := dyadicAnchor_lt_add (j := j₁) (r := a₁) (j' := j₂) (r' := a₂) (g := 0) (by omega)
   have k2 := dyadicAnchor_lt_add (j := j₂) (r := a₂) (j' := j₁) (r' := a₁) (g := 0) (by omega)
   constructor <;> omega
