@@ -220,7 +220,7 @@ private theorem tail_coefficient_le {c d T U : ℝ} (hc : 0 ≤ c) (hd : 2 ≤ d
       (8 * c) * Real.exp (-(T - U) / 8) := by
   have hratio : (2 * c) / d ≤ c := by
     apply (div_le_iff₀ (by linarith only [hd] : 0 < d)).mpr
-    nlinarith only [hc, hd]
+    linarith only [hc, hd, mul_nonneg hc (sub_nonneg.2 hd)]
   calc
     _ ≤ (Real.exp (-(1 / 8) * (T - U) - 1) / (1 / 8)) * c :=
       mul_le_mul_of_nonneg_left hratio (by positivity)
@@ -293,9 +293,7 @@ theorem norm_simultaneous_soft_reverse_residual
       abel
     change toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ)
       ((B + (D : ℂ) • 1) + Y) (basis v) = _
-    rw [hid, map_add, map_smul, _root_.add_apply,
-      _root_.smul_apply, map_one, one_apply_eq_self,
-      hEigen v, Complex.ofReal_add, add_smul]
+    rw [hid, toEuclideanCLM_add_smul_one_apply, hEigen v, Complex.ofReal_add, add_smul]
   have hW : Submodule.spectralSpanLE basis
       (fun v ↦ a v + D) (mu + eta + D) = W := by
     simpa only [sub_neg_eq_add] using Submodule.spectralSpanLE_sub

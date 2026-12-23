@@ -166,7 +166,7 @@ theorem designated_split_mixture_dilution_planeDomainGraph
     i hn hm hr hD hDpos hC hL hrows hclear
   have hpo := mul_le_mul_of_nonneg_left ho (sub_nonneg.mpr hp1)
   have hpn := mul_le_mul_of_nonneg_left hn' hp0
-  nlinarith
+  linarith only [hpo, hpn]
 
 open Classical in
 /-- A deterministic fill round also preserves dilution under its common mixture
@@ -194,7 +194,7 @@ theorem fill_split_mixture_dilution_planeDomainGraph
     i hn hm hr hD hDpos hC hL hrows hclear
   have hpo := mul_le_mul_of_nonneg_left ho (sub_nonneg.mpr hp1)
   have hpn := mul_le_mul_of_nonneg_left hn' hp0
-  nlinarith
+  linarith only [hpo, hpn]
 
 end CollarScan
 
@@ -248,11 +248,11 @@ theorem front_intervals_opposite_disjoint {g g' r r' k : ℕ} {z : ℤ}
     ↓reduceIte, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat] at hne hfar
   rcases lt_trichotomy g g' with hgg | hgg | hgg
   · have hgg' : (g : ℤ) + 1 ≤ g' := by exact_mod_cast hgg
-    nlinarith
+    nlinarith only [hr, hDpos, hD, hoff, hn1, hf1, hne, hfar, hgg]
   · have hrr := hsame hgg
     subst g'; subst r'; omega
   · have hgg' : (g' : ℤ) + 1 ≤ g := by exact_mod_cast hgg
-    nlinarith
+    nlinarith only [hr, hDpos, hD, hoff', hne, hfar, hgg]
 
 /-- At one actual history's offsets, a physical depth belongs to at most one
 band-side split interval during the prescribed horizon. -/

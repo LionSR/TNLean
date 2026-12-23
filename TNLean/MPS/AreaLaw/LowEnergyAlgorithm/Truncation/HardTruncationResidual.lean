@@ -72,6 +72,20 @@ open ManyBody.BondInteraction (five_region_original_bond_data)
 
 noncomputable section
 
+namespace TNLean.MPS.AreaLaw
+
+/-- Adding a scalar to a matrix adds that scalar to its Euclidean action. The index type is
+arbitrary, so that shifts of Hamiltonians on spin configurations need no comparison of algebraic
+structures. Supporting the energy shifts of ALVV, arXiv:1602.08828v2, lines 873–921. -/
+theorem toEuclideanCLM_add_smul_one_apply {n : Type*} [Fintype n] [DecidableEq n]
+    (A : Matrix n n ℂ) (c : ℂ) (v : EuclideanSpace ℂ n) :
+    toEuclideanCLM (n := n) (𝕜 := ℂ) (A + c • 1) v =
+      toEuclideanCLM (n := n) (𝕜 := ℂ) A v + c • v :=
+  congrArg (WithLp.toLp 2) (by rw [add_mulVec, smul_mulVec, one_mulVec] :
+    (A + c • 1) *ᵥ v.ofLp = A *ᵥ v.ofLp + c • v.ofLp)
+
+end TNLean.MPS.AreaLaw
+
 namespace TNLean.MPS.AreaLaw.ALVV
 
 open Classical in
@@ -105,7 +119,8 @@ private theorem three_region_data {L q l r : ℕ} (hlr : l ≤ r) (hrL : r ≤ L
   have hJ5 : Finset.univ.filter
       (fun i : Fin (L - 1) ↦ i.val + 1 ∈ ({l, l, r, r} : Finset ℕ)) = J := by
     ext i
-    simp [J]
+    simp only [Finset.mem_singleton, Finset.insert_eq_of_mem, Finset.mem_insert, true_or,
+      Finset.mem_filter, Finset.mem_univ, true_and, J]
   have hJ : J.card ≤ 2 := by
     have hc := Finset.card_le_card_of_injOn (fun i : Fin (L - 1) ↦ i.val + 1)
       (s := J) (t := {l, r}) (fun _ hi ↦ (Finset.mem_filter.mp hi).2) (by
@@ -243,8 +258,9 @@ theorem exists_single_region_hard_truncation_residuals {L q l r : ℕ}
     push_cast
     rw [Finset.sum_smul]
     abel
-  obtain ⟨hX0, _hx0, _hc0, _ho0, _hcap0, _hnorm0,
-      E, z, hz, hHz, hE, hE0, hEJ⟩ := hclip 0 le_rfl ∅
+  with_reducible_and_instances
+    obtain ⟨hX0, _hx0, _hc0, _ho0, _hcap0, _hnorm0,
+        E, z, hz, hHz, hE, hE0, hEJ⟩ := hclip 0 le_rfl ∅
   have hHpos : H.PosSemidef := by
     rw [← hcenter 0]
     exact hX0.add hY
@@ -258,7 +274,7 @@ theorem exists_single_region_hard_truncation_residuals {L q l r : ℕ}
     fun j ↦ (hA j).1.nonneg_of_normalized_eigenvector (e j) x (hxe j) hx,
     hz, hHz', hE', hE0, hEJ.trans (by exact_mod_cast hJ), ?_⟩
   intro η t hη ht F
-  have ht0 : 0 ≤ t := by linarith
+  have ht0 : 0 ≤ t := by linarith only [hη, ht]
   have hmiddle : B t {1} = F := by
     simp only [B, Fin.sum_univ_three, Finset.mem_singleton, Fin.reduceEq, ite_true,
       ite_false]
@@ -274,8 +290,9 @@ theorem exists_single_region_hard_truncation_residuals {L q l r : ℕ}
   have hFH : F ≤ H := Matrix.le_iff.mpr (by
     rw [hdiff]
     exact Matrix.le_iff.mp ((hA 1).1.isHermitian.energyTruncation_le (e 1 + t)))
-  obtain ⟨hX1, _hx1, _hc1, _ho1, _hcap1, _hnorm1,
-      E', z', hz', hFz', hE', hE'0, hE'J⟩ := hclip t ht0 {1}
+  with_reducible_and_instances
+    obtain ⟨hX1, _hx1, _hc1, _ho1, _hcap1, _hnorm1,
+        E', z', hz', hFz', hE', hE'0, hE'J⟩ := hclip t ht0 {1}
   have hFpos : F.PosSemidef := by
     rw [← hmiddle]
     exact hX1.add hY
@@ -290,7 +307,7 @@ theorem exists_single_region_hard_truncation_residuals {L q l r : ℕ}
   · have heorder (j : Fin 3) : (e j : ℂ) • 1 ≤ A j := Matrix.le_iff.mpr (he j)
     have hJreal : (J.card : ℝ) ≤ 2 := by exact_mod_cast hJ
     have hE2 : E ≤ 2 := hEJ.trans (by exact_mod_cast hJ)
-    have hgap : 2 * (J.card : ℝ) < (η + 7) - (E + η) := by linarith
+    have hgap : 2 * (J.card : ℝ) < (η + 7) - (E + η) := by linarith only [hEJ, hJreal]
     have hres (M : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ) (hM : M.IsHermitian)
         (T : Finset (Fin 3)) (hBM : B t T = M) :
         ‖((toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ)) H -
@@ -304,7 +321,7 @@ theorem exists_single_region_hard_truncation_residuals {L q l r : ℕ}
       have hsingle :=
         ManyBody.BondInteraction.norm_consecutive_regional_truncation_low_le k hk Φ h0 h1
         e T 1 J (η + 7) (E + η) (1 / 8) t (by norm_num) (by norm_num)
-        (by linarith) ht hM.eigenvectorBasis hM.eigenvalues heorder hEigen hgap
+        (by linarith only [hη]) ht hM.eigenvectorBasis hM.eigenvalues heorder hEigen hgap
       have hsingle' := hsingle.trans (residual_coefficient_le hJreal hE2)
       rw [← map_sub, hdiff]
       exact hsingle'
@@ -363,8 +380,9 @@ theorem exists_regional_ground_energy_bound {L q l r : ℕ}
               3 * ‖v‖ ^ 2 := by
   intro config H hH G A
   let : Nonempty (Fin L → Fin q) := config
-  obtain ⟨e, x, z, E, hx, hxe, he, he0, hz, hHz, hE, hE0, hE2, _htruncation⟩ :=
-    ALVV.exists_single_region_hard_truncation_residuals hq hlr hrL Φ h0 h1
+  with_reducible_and_instances
+    obtain ⟨e, x, z, E, hx, hxe, he, he0, hz, hHz, hE, hE0, hE2, _htruncation⟩ :=
+      ALVV.exists_single_region_hard_truncation_residuals hq hlr hrL Φ h0 h1
   clear _htruncation
   refine ⟨e 1, x, hx, hxe 1, ?_⟩
   intro C
@@ -430,15 +448,16 @@ theorem exists_regional_ground_energy_bound {L q l r : ℕ}
           inner_re_symm (𝕜 := ℂ) _ _
         _ ≤ _ := hraw
     rw [hmin] at hrawLeft
-    nlinarith only [hquadratic, hrawLeft, mul_le_mul_of_nonneg_right hE2 (sq_nonneg ‖g‖)]
+    linarith only [mul_le_mul_of_nonneg_right hE2 (sq_nonneg ‖g‖), hE2, hquadratic, hrawLeft]
   refine ⟨hC, hnorm, hbase, ?_⟩
   intro δ U hδ0 hsmall hclose
-  have hfinal : ∀ v ∈ G.map U.starProjection.toLinearMap,
-      (inner ℂ (toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ) C v) v).re ≤
-        3 * ‖v‖ ^ 2 :=
-    hclose.map_starProjection_energy_le_three hδ0
-      (toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ) C) hC.isPositive_toEuclideanCLM
-      hbase hnorm hsmall
+  with_reducible_and_instances
+    have hfinal : ∀ v ∈ G.map U.starProjection.toLinearMap,
+        (inner ℂ (toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ) C v) v).re ≤
+          3 * ‖v‖ ^ 2 :=
+      hclose.map_starProjection_energy_le_three hδ0
+        (toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ) C) hC.isPositive_toEuclideanCLM
+        hbase hnorm hsmall
   refine ⟨hfinal, ?_⟩
   have hδ1 : δ < 1 :=
     (Real.projected_positive_energy_le_three (by positivity : (0 : ℝ) ≤ L) hδ0 hsmall).1
@@ -545,12 +564,14 @@ theorem exists_single_region_hard_truncation_spectral_comparison {L q l r : ℕ}
   intro A J Y
   classical
   let : Nonempty (Fin q) := ⟨⟨0, hq⟩⟩
-  obtain ⟨e, x, z, E, hx, hxe, he, he0, hz, hHz, hElow, hE0, hE2, hclip⟩ :=
-    exists_single_region_hard_truncation_residuals hq hlr hrL Φ h0 h1
+  with_reducible_and_instances
+    obtain ⟨e, x, z, E, hx, hxe, he, he0, hz, hHz, hElow, hE0, hE2, hclip⟩ :=
+      exists_single_region_hard_truncation_residuals hq hlr hrL Φ h0 h1
   refine ⟨e, x, z, E, hx, hxe, he, he0, hz, hHz, hElow, hE0, hE2, ?_⟩
   intro η t hη ht F
-  obtain ⟨hH, hF, E', z', hFH, hz', hFz', hE'low, hE'0, hE'2, hresH, hresF⟩ :=
-    hclip η t hη ht
+  with_reducible_and_instances
+    obtain ⟨hH, hF, E', z', hFH, hz', hFz', hE'low, hE'0, hE'2, hresH, hresF⟩ :=
+      hclip η t hη ht
   let ξ := 32 * Real.exp (-(t - η) / 8)
   have hξ : 0 < ξ := by dsimp only [ξ]; positivity
   let jmin : Fin (Fintype.card (Fin L → Fin q)) :=
@@ -571,7 +592,8 @@ theorem exists_single_region_hard_truncation_spectral_comparison {L q l r : ℕ}
     dsimp only at h
     rw [hlastH, hlastF] at h
     exact h hresH (by convert hresF using 0)
-  obtain ⟨hgroundLower, hgroundUpper, _hcloseH, _hcloseF⟩ := hresult 1 zero_lt_one
+  with_reducible_and_instances
+    obtain ⟨hgroundLower, hgroundUpper, _hcloseH, _hcloseF⟩ := hresult 1 zero_lt_one
   refine ⟨hH, hF, E', z', hFH, hz', hFz', hE'low, hE'0, hE'2,
     hresH, (by convert hresF using 0), ?_, hgroundLower, hgroundUpper, ?_⟩
   · intro i hi
@@ -635,8 +657,9 @@ theorem norm_hard_residual_low_of_barrier
   intro A S
   have hproj' : b0 • spectralProjectionGE A ((c - b0) + b0) ≤ B := by
     simpa only [sub_add_cancel] using hproj
-  obtain ⟨Z, hZ, hZn⟩ := ManyBody.BondInteraction.exists_weighted_low_restriction
-    I J Φ h0 h1 B (c - b0) b0 energy s hs0 hs1 hBA hproj' basis a hEigen hgap
+  with_reducible_and_instances
+    obtain ⟨Z, hZ, hZn⟩ := ManyBody.BondInteraction.exists_weighted_low_restriction
+      I J Φ h0 h1 B (c - b0) b0 energy s hs0 hs1 hBA hproj' basis a hEigen hgap
   have hA : A.IsHermitian :=
     (isSelfAdjoint_sum I fun i hi ↦
       IsSelfAdjoint.of_nonneg (h0 i (Finset.mem_union_left J hi))).isHermitian
@@ -818,7 +841,7 @@ theorem exists_interval_regional_exponential_moment
     exact hHc.toEuclideanCLM_eigenvectorBasis j
   have hgap : 2 * (J.card : ℝ) < u - (E0 + eta) := by
     dsimp only [u, C]
-    linarith
+    linarith only
   obtain ⟨Z, hZ, hZn⟩ := ManyBody.BondInteraction.exists_weighted_low_restriction
     (I 1) J Φ (fun i _ ↦ h0 i) (fun i _ ↦ h1 i)
     X (e 1) u (E0 + eta) (1 / 8) (by norm_num) (by norm_num)

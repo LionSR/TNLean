@@ -159,7 +159,7 @@ theorem exists_aklv_logarithmic_clipped_chebyshev_filter {L q a s : ℕ}
     have hlog : 0 ≤ Real.log (1 / g) :=
       Real.log_nonneg ((le_div_iff₀ hg).mpr (by simpa only [one_mul] using hg1))
     dsimp only [aklvLogarithmicThreshold] at ht
-    linarith
+    linarith only [ht, hlog]
   obtain ⟨hBpos, hBnorm⟩ :=
     aklv_clipped_hamiltonian_posSemidef_norm_le (by omega) ha Φ h0 h1 e he he1 ht0
   obtain ⟨hB, j0, φ, hφ, heigen, hnewgap, hclose⟩ := hrobust t ht
@@ -193,20 +193,21 @@ theorem exists_aklv_logarithmic_clipped_chebyshev_filter {L q a s : ℕ}
       (by positivity : 0 < 9 * g / 10) hgu (by rwa [← hdecomp]) ell
   rw [← hdecomp] at hfix herr hrank horth
   rw [hcenter] at hrank
-  have hden : 0 < 2 * t + s - hB.eigenvalues j0 := by linarith
+  have hden : 0 < 2 * t + s - hB.eigenvalues j0 := by linarith only [hg, hB, hgu]
   have hratio : (9 * g / 10) / (2 * t + s) ≤
       (9 * g / 10) / (2 * t + s - hB.eigenvalues j0) :=
-    div_le_div_of_nonneg_left (by positivity) hden (by linarith)
+    div_le_div_of_nonneg_left (by positivity) hden (by linarith only [hB, hE])
   have hamp : 2 * Real.exp (-2 * (ell : ℝ) *
       Real.sqrt ((9 * g / 10) / (2 * t + s - hB.eigenvalues j0))) ≤
         2 * Real.exp (-2 * (ell : ℝ) * Real.sqrt ((9 * g / 10) / (2 * t + s))) := by
     apply mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) (by norm_num)
-    exact mul_le_mul_of_nonpos_left (Real.sqrt_le_sqrt hratio) (by nlinarith : -2 * (ell : ℝ) ≤ 0)
+    exact mul_le_mul_of_nonpos_left (Real.sqrt_le_sqrt hratio)
+      (mul_nonpos_of_nonpos_of_nonneg (by norm_num) (Nat.cast_nonneg ell))
   have hexponent : 16 * (ell / (s - 2) + Nat.sqrt ell + 1) ≤
       32 * (ell / s + Nat.sqrt ell + 1) := by
     have hh := shorter_window_div_le (ell := ell) hs
     omega
-  have hbase : 1 ≤ q * (ell + 1) := by nlinarith
+  have hbase : 1 ≤ q * (ell + 1) := by nlinarith only [hq2]
   refine ⟨p, hdegree, hp0, hfix, herr.trans hamp,
     hrank.trans (Nat.pow_le_pow_right hbase hexponent), ?_⟩
   intro ψ hψ hperp
@@ -332,7 +333,7 @@ theorem exists_aklv_physical_favorable_filter :
   have hmu := Matrix.mem_spectrum_real_of_mulVec_eq_smul
     (by intro hz; simp only [hz, norm_zero, zero_ne_one] at hΩ) hground
   have hq2 : 2 ≤ q := hH.two_le_local_dimension_of_two_spectral_values
-    hmu hexcited (by linarith)
+    hmu hexcited (by linarith only [hg])
   obtain ⟨-, -, hgapI, hspan⟩ := (ManyBody.isGapped_and_groundSpace_eq_span_iff hg Ω).mp
     ⟨hΩ, by rw [← (WithLp.ofLp_injective 2).eq_iff, Matrix.ofLp_toEuclideanCLM,
       WithLp.ofLp_smul]; exact hground, hgap⟩
@@ -575,7 +576,7 @@ theorem exists_aklv_physical_product_initialization :
     exact Nat.pow_pos (Nat.mul_pos (by omega) (by omega))
   obtain ⟨χ, vL, vR, c, hχ, hproduct, hoverlap, hKχ, hc, hψ, hψrank, hψclose⟩ :=
     exists_cut_product_filtered_output _ φ hφ hfix hdelta.le hD hperp hrank
-      (by linarith)
+      (by linarith only [htrade])
   let K : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ :=
     Polynomial.aeval (ManyBody.BondInteraction.twoBlockTruncatedHamiltonian
       (a + 2) (a + s - 1) Φ e t0 Finset.univ) p
@@ -583,7 +584,7 @@ theorem exists_aklv_physical_product_initialization :
   have hψφ : ‖ψ - φ‖ ^ 2 ≤ 1 / 64 := by
     calc
       _ ≤ 4 * (D : ℝ) * delta := hψclose
-      _ ≤ 1 / 64 := by linarith
+      _ ≤ 1 / 64 := by linarith only [htrade]
   have ht0 : 0 ≤ t0 := by
     have hlog : 0 ≤ Real.log (1 / g) :=
       Real.log_nonneg ((le_div_iff₀ hg).mpr (by simpa using hg1))
@@ -591,13 +592,14 @@ theorem exists_aklv_physical_product_initialization :
     positivity
   have hφΩ : ‖φ - Ω‖ ^ 2 ≤ 1 / 100 := by
     exact hclose.trans (div_le_div_of_nonneg_right
-      (Real.exp_le_one_iff.mpr (by linarith)) (by norm_num))
+      (Real.exp_le_one_iff.mpr (by linarith only [ht0])) (by norm_num))
   have hψΩ : ‖ψ - Ω‖ ^ 2 ≤ 1 / 16 := by
     have hsquare := norm_sub_sq_le_two_mul_add ψ φ Ω
-    nlinarith
-  exact ⟨hq, hg1, hs, hlogD, e, E0, E, φ, p, hregional, hEeq, hE0, hE6,
-    hBpos, hBnorm, hE, hφ, heigen, hprojector, hclose, hdegree, hpE, hfix, hrank,
-    χ, vL, vR, c, hχ, hproduct, hoverlap, hKχ, hc, hψ, hψrank, hψφ, hψΩ⟩
+    nlinarith only [htrade, hψclose, hφΩ, hsquare]
+  with_reducible_and_instances
+    exact ⟨hq, hg1, hs, hlogD, e, E0, E, φ, p, hregional, hEeq, hE0, hE6,
+      hBpos, hBnorm, hE, hφ, heigen, hprojector, hclose, hdegree, hpE, hfix, hrank,
+      χ, vL, vR, c, hχ, hproduct, hoverlap, hKχ, hc, hψ, hψrank, hψφ, hψΩ⟩
 
 end TNLean.MPS.AreaLaw
 

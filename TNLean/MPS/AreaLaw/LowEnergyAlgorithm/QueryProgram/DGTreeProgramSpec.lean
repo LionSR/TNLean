@@ -189,7 +189,7 @@ private lemma measurableSet_isViable_root_and_mergeList {L q width : ℕ}
             (balancedIntervalSpace (independentIntervalOperation parent U) width hwidth J.1 J.2)
             (G.map (Entropy.regionTensorCoordinates q
               (interval L J.1 J.2)).toLinearEquiv.toLinearMap)} := by
-      ext U; simp
+      ext U; simp only [Prod.forall, Set.mem_ofPred_eq, List.mem_toFinset, Set.mem_iInter]
     rw [hset]
     refine Finset.measurableSet_biInter _ fun J hJ ↦ ?_
     have hb := bounds_of_mem_balancedIntervalMergeList width hwidth 0 L (Nat.zero_le L)
@@ -356,7 +356,8 @@ theorem valid_oracle_dg_tree_good {L q : ℕ} {γ beta : ℝ}
     let W₀ := adjacentIntervalMerge L q a k b hak hkb left right
     have hW₀_viab : Submodule.IsViable (3 / 100 : ℝ) W₀
         (G.map (Entropy.regionTensorCoordinates q (interval L a b)).toLinearEquiv.toLinearMap) := by
-      have hmerge := isViable_adjacentIntervalMerge hak hkb G left right hS1 hS2
+      with_reducible_and_instances
+        have hmerge := isViable_adjacentIntervalMerge hak hkb G left right hS1 hS2
       rwa [show (3 / 200 : ℝ) + 3 / 200 = 3 / 100 by norm_num] at hmerge
     have hleft_dim : Module.finrank ℂ left ≤ D * s :=
       finrank_balancedIntervalSpace_dgFactorDTreeOperation_le hwidth o hq Φ h0 w etaLD D Bop c s
@@ -369,7 +370,8 @@ theorem valid_oracle_dg_tree_good {L q : ℕ} {γ beta : ℝ}
       ((finrank_adjacentIntervalMerge_le hak hkb left right).trans
         (Nat.mul_le_mul hleft_dim hright_dim)).trans (mul_self_le_dgMacroInputDim hs_le_Dc)
     obtain ⟨_, _, _, _, e, _, _, _, _, _, _, _, hpc⟩ := hpre J
-    obtain ⟨_, _, _, _, _, heta⟩ := hpc e (fun _ _ ↦ by linarith) (fun _ _ ↦ le_rfl)
+    obtain ⟨_, _, _, _, _, heta⟩ := hpc e (fun _ _ ↦ by
+        linarith only [hbeta, hbeta1]) (fun _ _ ↦ le_rfl)
     obtain ⟨Thi, Tlo, Delta, hDelta, _, hupper, hlower, htrade, himprove⟩ :=
       heta etaLD heta0 le_rfl
     have hupper' : Submodule.IsCloseTo (1 / 10000 : ℝ) G Thi := by
@@ -488,15 +490,17 @@ theorem exists_dgAlgorithmProgram_valid_oracle_spec :
   have hK2' : K2 ≤ K' := (le_max_right _ _).trans hKK'
   have hw : 0 < w := lt_min zero_lt_one (by positivity)
   have heta0 : 0 ≤ etaLD := by dsimp only [etaLD]; positivity
-  obtain ⟨hDref, Uref, _, hUG, hGU, hUMPS⟩ :=
-    href K' hK1' L q (by omega) Φ h0 h1 γ hγ hgap (1 / 10000) (by norm_num) (by norm_num)
+  with_reducible_and_instances
+    obtain ⟨hDref, Uref, _, hUG, hGU, hUMPS⟩ :=
+      href K' hK1' L q (by omega) Φ h0 h1 γ hγ hgap (1 / 10000) (by norm_num) (by norm_num)
   replace hDref : 1 ≤ dgReferenceBond K' L q rG γ (1 / 10000) := by convert hDref using 0
   change 1 ≤ Dref at hDref
   replace hUMPS : ∀ y ∈ Uref, IsOpenMPS L q Dref (fun z ↦ y z) := by
     convert hUMPS using 0
-  obtain ⟨hwidth, ⟨hell100, hD20, hs2, hDs1, hleaf, hc_le, hxi, _⟩, _, _, _, _⟩ :=
-    valid_oracle_dg_tree_good hq hγ hbeta hbeta1 hlogb Φ h0 h1 hgap hDref ⟨Uref, hGU, hUG, hUMPS⟩
-      (ALVVQuery.isValidOracle_honestOracle L q)
+  with_reducible_and_instances
+    obtain ⟨hwidth, ⟨hell100, hD20, hs2, hDs1, hleaf, hc_le, hxi, _⟩, _, _, _, _⟩ :=
+      valid_oracle_dg_tree_good hq hγ hbeta hbeta1 hlogb Φ h0 h1 hgap hDref ⟨Uref, hGU, hUG, hUMPS⟩
+        (ALVVQuery.isValidOracle_honestOracle L q)
   replace hs2 : 2 ≤ s := by convert hs2 using 0
   replace hDs1 : 1 ≤ D * s := by convert hDs1 using 0
   replace hc_le : c + 1 ≤ L + rG + 10 := by convert hc_le using 0

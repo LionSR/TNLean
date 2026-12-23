@@ -129,7 +129,8 @@ theorem dg_sampling_size_le_poly {q p_r : ℕ} {γ C_r : ℝ}
   change (s : ℝ) ≤ 4097 * (rG : ℝ) *
       (1 + Real.log (rG : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta')) at hs_ub
   have hrG_le : (rG : ℝ) ≤ C_r * ((L : ℝ) + 2) ^ p_r :=
-    hrG.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) (by linarith) p_r)
+    hrG.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) (by
+        linarith only [hbeta0, hbeta1]) p_r)
       (by linarith only [hCr]))
   have hLL_le : Real.log ((L : ℝ) + 2) ≤ (L : ℝ) + 2 := by
     linarith only [Real.log_le_sub_one_of_pos (by positivity : (0 : ℝ) < (L : ℝ) + 2)]
@@ -144,7 +145,7 @@ theorem dg_sampling_size_le_poly {q p_r : ℕ} {γ C_r : ℝ}
       dsimp only [beta']; field_simp [hLpos.ne']
     rw [heq]
     have hL2pow : (L : ℝ) ^ 2 ≤ ((L : ℝ) + 2) ^ 2 :=
-      pow_le_pow_left₀ hLpos.le (by linarith) 2
+      pow_le_pow_left₀ hLpos.le (by linarith only [hbeta0, hbeta1]) 2
     have hsum : (L : ℝ) + (rG : ℝ) + 10 ≤ (C_r + 11) * ((L : ℝ) + 2) ^ (p_r + 1) := by
       have h1 : (L : ℝ) + 10 ≤ 11 * ((L : ℝ) + 2) ^ (p_r + 1) :=
         (show (L : ℝ) + 10 ≤ 11 * ((L : ℝ) + 2) ^ 1 by rw [pow_one]; linarith only [hLpos]).trans
@@ -170,7 +171,8 @@ theorem dg_sampling_size_le_poly {q p_r : ℕ} {γ C_r : ℝ}
       have hlD0 : 0 ≤ Real.log (D : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ D))
       have hlC0 : 0 ≤ Real.log (C_r + 11) := Real.log_nonneg (by linarith only [hCr])
       dsimp only [Clog]
-      nlinarith only [hlogr, hlogb', hLL1, hlr0, hlD0, hlC0]
+      linarith only [hLL1, hlogr, hlogb', hlr0, hlD0, hlC0, mul_nonneg (sub_nonneg.2 hLL1) hlr0,
+        mul_nonneg (sub_nonneg.2 hLL1) hlD0, mul_nonneg (sub_nonneg.2 hLL1) hlC0]
     exact h1.trans (mul_le_mul_of_nonneg_left hLL_le hClog_nn)
   have hbr0 : 0 ≤ 1 + Real.log (rG : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta') := by
     have h1 : 0 ≤ Real.log (rG : ℝ) := Real.log_nonneg (by exact_mod_cast hrG1)
@@ -188,7 +190,8 @@ theorem dg_sampling_size_le_poly {q p_r : ℕ} {γ C_r : ℝ}
       _ ≤ 4097 * (C_r * Clog * ((L : ℝ) + 2) ^ (p_r + 1)) :=
           mul_le_mul_of_nonneg_left h1 (by norm_num)
       _ = (4097 * C_r * Clog) * ((L : ℝ) + 2) ^ (p_r + 1) := by ring
-  exact hs_ub.trans (hmain.trans (mul_le_mul_of_nonneg_right (by linarith) (by positivity)))
+  exact hs_ub.trans (hmain.trans (mul_le_mul_of_nonneg_right
+      (by linarith only [hbeta0, hbeta1]) (by positivity)))
 
 /-- **Polynomial `n^{Õ(γ⁻²)}` MPO bond bound for fourth-order soft-`Generate` in the gapped
 regime (`w = min 1 (γ / 4)`, `etaLD = 3 w`).** Proves `Bop ≤ C_B * (L + 2)^{P_B}` with explicit
@@ -221,7 +224,7 @@ theorem softLDGenerateMPOBond_dg_le_poly {q : ℕ} {γ : ℝ} (hq : 2 ≤ q) (h�
         rw [min_eq_right h.le, max_eq_right (by rw [one_le_div hγ]; linarith only [h])]
         field_simp [hγ.ne']
     rw [h1]
-    exact max_le (by linarith only [show (0 : ℝ) < 4 / γ by positivity]) (by linarith)
+    exact max_le (by linarith only [show (0 : ℝ) < 4 / γ by positivity]) (by linarith only)
   have hell_ub : (ell : ℝ) ≤ (37e12 : ℝ) * S ^ 2 * (1 + 4 / γ) := by
     have hceil : (ell : ℝ) ≤ (1000000000000 : ℝ) * (etaLD + 3) ^ 2 * S ^ 2 / w + 1 := by
       dsimp only [ell, softLDTreeEll, S]
@@ -345,7 +348,8 @@ theorem dgTree_step3_bout_le_poly {K' γ C_r C_δ : ℝ} {q p_r p_δ : ℕ}
   intro L rG δ hL hrG1 hrG hδ0 hδ1 hδinv beta' s delta' τ Bout
   have hs_le := hs_poly L rG hL hrG1 hrG
   have hrG_le : (rG : ℝ) ≤ C_r * ((L : ℝ) + 2) ^ p_r :=
-    hrG.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) (by linarith) p_r)
+    hrG.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity)
+        (by linarith only [hδ0, hδ1]) p_r)
       (by linarith only [hCr]))
   have hd0 : 0 < delta' := lt_min (by norm_num) (div_pos (lt_min (by positivity) (by positivity))
     (by positivity))
@@ -372,7 +376,7 @@ theorem dgTree_step3_bout_le_poly {K' γ C_r C_δ : ℝ} {q p_r p_δ : ℕ}
         linarith only [Real.log_le_sub_one_of_pos (by positivity : (0 : ℝ) < (L : ℝ) + 2)]
       have hl40 : 0 ≤ Real.log (4 * C_d) := Real.log_nonneg (by linarith only [hCd1])
       have h2 : Real.log (4 / delta') ≤ C_logd * Real.log ((L : ℝ) + 2) := by
-        dsimp only [C_logd]; nlinarith only [h1, hLL1, hl40]
+        dsimp only [C_logd]; linarith only [h1, hLL1, hl40, mul_nonneg (sub_nonneg.2 hLL1) hl40]
       exact h2.trans (mul_le_mul_of_nonneg_left hLL_le hClogd_nn)
     have harg_le : (affineFilterScale L γ / (2 * (γ / 2 - 0))) * Real.log (4 / delta') ≤
         ((2 * (γ + 1) / γ) * C_logd) * ((L : ℝ) + 2) ^ 2 := by
@@ -471,7 +475,8 @@ theorem dgTree_step3_bout_le_poly {K' γ C_r C_δ : ℝ} {q p_r p_δ : ℕ}
         ((D : ℝ) * C_s * ((D : ℝ) * C_s * C_xiR ^ 2 + 1)) *
           ((L : ℝ) + 2) ^ (6 * p_r + 2 * p_δ + 12) := by
       rwa [show p_r + 1 + (5 * p_r + 2 * p_δ + 11) = 6 * p_r + 2 * p_δ + 12 by omega] at hmul
-    exact hmul'.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity))
+    with_reducible_and_instances
+      exact hmul'.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity))
   exact ⟨hs_le, hτ_le, hBout_le⟩
 
 end DGParameterEnvelopes

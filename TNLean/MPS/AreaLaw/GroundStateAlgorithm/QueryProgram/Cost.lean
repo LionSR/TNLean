@@ -355,7 +355,7 @@ theorem cost_groundStateProgram_le_of_valid (hv : IsValidOracle o) {L : ℕ} (hL
     groundStateCostBound]
   set N := L + 2 * R ^ 2 with hN
   have hi : L ≤ N := Nat.le_add_right _ _
-  set z : Fin q := ⟨0, by omega⟩ with hz
+  let z : Fin q := ⟨0, by omega⟩
   set e := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ (leftConfigOfFinEquiv (q := q) hi) with he
   set S := FreeM.eval o (sweepProgram hq
     (Φ.padded hi (fun _ ↦ ManyBody.siteBasisPenalty z))

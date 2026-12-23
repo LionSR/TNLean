@@ -325,7 +325,8 @@ theorem exists_isDistributionProtocol_of_frames {L q k : ℕ} [NeZero q] (hL : 2
     rw [hMown, hMown] at h
     exact unitSquare_injective hkL (Sum.inl_injective h)
   let d : ProtocolParty k → ℕ := fun p => if p ∈ Set.range M.owner then q else 1
-  have hd : ∀ x, d (M.owner x) = q := fun x => by simp [d]
+  have hd : ∀ x, d (M.owner x) = q := fun x => by simp only [Set.mem_range, Prod.exists,
+      exists_apply_eq_apply2, ↓reduceIte, d]
   have hd1 : ∀ p ∉ Set.range M.owner, d p = 1 := fun p hp => by simp only [d]; exact ite_eq_right hp
   have hrange : Set.range (fun v => (.inl (unitSquare hkL v) : ProtocolParty k)) =
       Set.range M.owner := congrArg Set.range (funext hMown).symm
@@ -514,8 +515,8 @@ theorem exists_isDistributionProtocol_of_frames {L q k : ℕ} [NeZero q] (hL : 2
   have hmain : ∃ M' Fs', D.frames (D.changes - 1) = M' :: Fs' ∧ ∀ v, M'.owner v = D.site v :=
     ⟨M, Fs, by change st (n + 2 - 1 - 1) = _; simpa using hfin, hMown⟩
   have hL1 : (1 : ℝ) ≤ L := by exact_mod_cast (by omega : 1 ≤ L)
-  have hL0 : (0 : ℝ) < L := by linarith
-  have hC0 : 0 ≤ C_N := by linarith
+  have hL0 : (0 : ℝ) < L := by linarith only [hL1]
+  have hC0 : 0 ≤ C_N := by linarith only [hC]
   have hCE : 0 ≤ C_E := nonneg_of_sum_map_natCast_le_mul hholes (by positivity)
   -- the gates of the protocol belong to the changes of the schedule
   have hgate : ∀ γ : D.Gate, 0 < (γ.1 : ℕ) ∧ (γ.1 : ℕ) - 1 < n := fun γ => by
@@ -548,12 +549,12 @@ theorem exists_isDistributionProtocol_of_frames {L q k : ℕ} [NeZero q] (hL : 2
       ((protocolPlacement_inGrid k) p).2.trans (pow_le_paddedSide hk2)⟩
   · have h := three_mul_card_protocolParty_lt hk2
     have h' : (3 * Fintype.card (ProtocolParty k) : ℝ) ≤ 32 * (L : ℝ) ^ 2 := by exact_mod_cast h.le
-    nlinarith [sq_nonneg (L : ℝ)]
+    nlinarith only [sq_nonneg (L : ℝ), hC, h']
   · have h := length_protocolSchedule_le_cube hk2 large
     have hL3 : (1 : ℝ) ≤ (L : ℝ) ^ 3 := one_le_pow₀ hL1
     change ((n + 2 : ℕ) : ℝ) ≤ C_N * (L : ℝ) ^ 3
     push_cast
-    nlinarith
+    nlinarith only [hC, h, hL3]
   · exact (card_le_card fun p hp => by
       simpa using (hQ t).2.2.1 g (mem_coe.2 hp)).trans ((card_eventUses_le (ev t)).trans
         (by norm_num))
@@ -732,7 +733,8 @@ theorem exists_isDistributionProtocol_of_hasSourceBoundedChange {L k : ℕ} (hL 
   refine exists_isDistributionProtocol_of_frames hL hkL hk2 large hΩ st'
     (fun t ht => by rw [hst' t ht]; exact hne t ht)
     holder
-    (by simpa [st'] using hraw) (by simpa [st'] using hown) (fun t => (hall t).choose)
+    (by simpa [st'] using hraw) (by simpa only [zero_le, inf_of_le_left, Prod.forall,
+        st'] using hown) (fun t => (hall t).choose)
     (fun t ht => ?_) (fun t ht => ?_) M Fs (by rw [hst' n le_rfl]; exact hfin) hMown hM hε
     hholes hC hK (max_le hεC (div_nonneg hCE (by positivity)))
   · have ht' : t < n := ht

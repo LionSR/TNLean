@@ -182,7 +182,7 @@ theorem two_mutualInformation_le_actualTerminal_average
           ∑ j, tree.weight j * (gpre j g - gpost j g) := by
     have havg := ManyBody.two_regionMutualInformation_le_collarLeaf_average β Ωt
       Finset.univ tree.weight (fun j _ ↦ tree.weight_nonneg j)
-      (by simpa using tree.sum_weight) X (S.truncationSet L)ᶜ
+      tree.sum_weight X (S.truncationSet L)ᶜ
       (fun j ↦ U j g) (fun j ↦ Y j g) (fun j ↦ V j g)
       (fun j _ ↦ (hgeom j g).2.2.2.1)
       (fun j _ ↦ (hgeom j g).2.2.2.2.1)

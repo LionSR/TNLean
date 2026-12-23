@@ -83,7 +83,10 @@ theorem card_sphere_cycleGraph_le_two (M : ℕ) (x : Fin M) (r : ℕ) :
               ⟨x, Finset.mem_singleton_self x, m, (by omega : |m| ≤ (k : ℤ)), rfl⟩)
           rw [Finset.mem_singleton.mp hz, hd] at hdz
           exact absurd (show k + 1 ≤ k by exact_mod_cast hdz) (by omega)
-        rcases eq_or_eq_neg_of_abs_eq habs with rfl | rfl <;> simp [t, sub_eq_add_neg]
+        rcases eq_or_eq_neg_of_abs_eq habs with rfl | rfl <;> simp only [Nat.cast_add, Nat.cast_one,
+            sub_eq_add_neg, neg_add_rev, Int.cast_add, Int.cast_natCast, Int.cast_one,
+            Finset.mem_insert, Finset.mem_singleton, add_right_inj, true_or, t, Int.reduceNeg,
+            Int.cast_neg, or_true]
     exact (Finset.card_le_card hsub).trans ((Finset.card_insert_le _ _).trans (by simp))
 
 /-- Every graph sphere on `periodicPhysicalGraph N ℓ` contains at most two sites.
@@ -193,8 +196,9 @@ theorem isGapped_quadratic_gap_le {H : Matrix α α ℂ} (hH : H.IsHermitian) {E
   rw [Submodule.toEuclideanLin_starProjectionMatrix,
     show (⟪v, (K.starProjection : _ →ₗ[ℂ] _) v⟫_ℂ).re = ‖K.starProjection v‖ ^ 2 by
       simpa [inner_self_eq_norm_sq_to_K, ← Complex.ofReal_pow] using congrArg Complex.re h1.symm]
-  exact ManyBody.groundSpace_gap_le_of_eigenvalues hH
-    ((ManyBody.isGapped_iff_eigenvalues hH).mp hgap).2 v
+  with_reducible_and_instances
+    exact ManyBody.groundSpace_gap_le_of_eigenvalues hH
+      ((ManyBody.isGapped_iff_eigenvalues hH).mp hgap).2 v
 
 /-- **Rank-`n` operator gap inequality:** `H - E₀ I ≥ Δ (I - P₀)`.
 Hastings, arXiv:cond-mat/0508554v3, lines 359–387. -/
@@ -293,7 +297,8 @@ theorem degeneratePeriodicFilteredPair_properties {N ℓ d R S m : ℕ} [NeZero 
   have hbudget : ∀ x,
       ∑ k ∈ Finset.univ.filter (fun k ↦ x ∈ X k), ‖h k‖ ≤ (S : ℝ) * J := fun x ↦ by
     rw [show Finset.univ.filter (fun k ↦ x ∈ X k) = X x by
-      ext k; simp [X, ManyBody.mem_graphBall, SimpleGraph.edist_comm]]
+      ext k; simp only [mem_graphBall, SimpleGraph.edist_comm, Finset.mem_filter, Finset.mem_univ,
+          true_and, X]]
     exact (Finset.sum_le_sum fun k _ ↦ hJ k).trans (by
       rw [Finset.sum_const, nsmul_eq_mul]
       exact mul_le_mul_of_nonneg_right (by exact_mod_cast hS x) hJ0)
@@ -344,7 +349,9 @@ theorem degeneratePeriodicFilteredPair_properties {N ℓ d R S m : ℕ} [NeZero 
   have hMherm : ∀ j, (M j).IsHermitian := isHermitian_periodicCoarseOperator a fun i ↦ (hd i).2.2.1
   have hsumErr : ∑ i : RingSite N ℓ,
       ‖ManyBody.gaussianFilteredTerm θ Δ H (h i) - a i‖ ≤ (N * (2 * ℓ) : ℕ) * ε :=
-    (Finset.sum_le_sum fun i _ ↦ (hd i).2.2.2).trans_eq (by simp [ε])
+    (Finset.sum_le_sum fun i _ ↦ (hd i).2.2.2).trans_eq (by simp only [Finset.sum_const,
+        Finset.card_univ, Fintype.card_prod, Fintype.card_fin, nsmul_eq_mul, Nat.cast_mul,
+        Nat.cast_ofNat, ε])
   have herr : ‖∑ j, M j - H‖ ≤ (N * (2 * ℓ) : ℕ) * ε := by
     change ‖∑ j, periodicCoarseOperator a j - ∑ i, h i‖ ≤ _; rw [sum_periodicCoarseOperator]
     exact (ManyBody.norm_sum_sub_le_of_sum_eq Finset.univ θ Δ hH (W := h) rfl).trans hsumErr
@@ -406,7 +413,7 @@ theorem degeneratePeriodicFilteredPair_properties {N ℓ d R S m : ℕ} [NeZero 
       _ = (N * (2 * ℓ) : ℕ) * (J * Real.exp (-θ / 2) + ε) + ∑ j : Fin N, ‖off (M j)‖ := by
           rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
             nsmul_eq_mul]; push_cast; ring
-      _ ≤ _ := by linarith [hoffSum]
+      _ ≤ _ := by linarith only [hoffSum]
 
 end DegeneratePeriodicPairs
 
@@ -745,7 +752,8 @@ private theorem hasPeriodicHierarchyTTN_of_physical {M d B : ℕ} [NeZero d] (hM
           have htri : (ManyBody.roundedPeriodicDistance i v : ℝ) ≤
               ManyBody.roundedPeriodicDistance i j + ManyBody.roundedPeriodicDistance j v := by
             exact_mod_cast ManyBody.roundedPeriodicDistance_triangle i j v
-          exact_mod_cast (by linarith [(Finset.mem_filter.mp hj).2, (Finset.mem_filter.mp hv).2] :
+          exact_mod_cast (by linarith only [
+              (Finset.mem_filter.mp hj).2, (Finset.mem_filter.mp hv).2, hj, hv, htri] :
             (ManyBody.roundedPeriodicDistance i v : ℝ) ≤ ℓ)⟩) (hsupp j))
       (ManyBody.supportedOperators_mono (fun v hv ↦ Finset.mem_filter.mpr ⟨Finset.mem_univ _,
         by exact_mod_cast (Finset.mem_filter.mp hv).2.trans hℓR⟩) (hsupp i))

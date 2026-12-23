@@ -104,48 +104,17 @@ private theorem uniform_fixed_cut_log_rank_le {Kc b0 etaLD b g g' u u' a : ℝ}
   have hX0 : 0 ≤ X := by rw [hX]; positivity
   have hY0 : 0 ≤ Y := by rw [hY]; positivity
   have hXgrow : X ≤ (X + Y) * (1 + Real.log a) := by
-    nlinarith only [hY0, mul_nonneg (add_nonneg hX0 hY0) (sub_nonneg.mpr hP)]
+    linarith only [mul_nonneg (add_nonneg hX0 hY0) (sub_nonneg.mpr hP), hP, hX0, hY0]
   by_cases hzero : n = 0
   · rw [hzero, Nat.cast_zero, Real.log_zero]
     exact add_nonneg (Real.log_natCast_nonneg _) (by positivity)
   have hWpos : (0 : ℝ) < (W : ℝ) := by exact_mod_cast (by omega : 0 < W)
   have hrpos : (0 : ℝ) < (R : ℝ) :=
     pos_of_mul_pos_left (hWpos.trans_le hWdim) (Real.exp_pos _).le
-  have hminb2 : min (b / 2) (etaLD / 2) = b / 2 := min_eq_left (by linarith only [hbcap, hb])
-  have hg'eq : g' = min (b / 12) 1 := by
-    rw [hg', hminb2, show b / 2 / 6 = b / 12 by ring]
-  have hg'pos : 0 < g' := by rw [hg'eq]; exact lt_min (by positivity) zero_lt_one
-  have hg'ge : g / 2 ≤ g' := by
-    rw [hg'eq, hgdef]
-    rcases le_total (b / 12) 1 with h12 | h12
-    · rw [min_eq_left h12]; linarith only [min_le_left (b / 6) (1 : ℝ)]
-    · rw [min_eq_right h12]; linarith only [min_le_right (b / 6) (1 : ℝ)]
-  have hinvg' : 1 / g' ≤ 2 / g :=
-    (div_le_div_iff₀ hg'pos hg).mpr (by linarith only [hg'ge])
-  have hlog2 : Real.log 2 ≤ 1 := by
-    linarith only [Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)]
-  have hu'le : u' ≤ 2 * u := by
-    have hl := Real.log_le_log (by positivity : 0 < 1 / g') hinvg'
-    rw [show (2 : ℝ) / g = 2 * (1 / g) by ring,
-      Real.log_mul (by norm_num) (by positivity)] at hl
-    rw [hu', hu]; linarith only [hl, hlog2, hlogq, hlogg, hlogeta]
   have hlogW : Real.log (W : ℝ) ≤ Real.log (R : ℝ) + 16 * Kc * X := by
-    have hl := Real.log_le_log hWpos hWdim
-    rw [Real.log_mul hrpos.ne' (Real.exp_pos _).ne', Real.log_exp] at hl
-    have hu'nn : 0 ≤ u' := by
-      have hlg' : 0 ≤ Real.log (1 / g') :=
-        Real.log_nonneg ((one_le_div hg'pos).mpr (by rw [hg'eq]; exact min_le_right _ _))
-      rw [hu']; linarith only [hlogq, hlg', hlogeta]
-    have hcube : u' ^ 3 ≤ (2 * u) ^ 3 := pow_le_pow_left₀ hu'nn hu'le 3
-    have hterm1 : u' ^ 3 / g' ≤ 16 * (u ^ 3 / g) := by
-      calc
-        u' ^ 3 / g' = u' ^ 3 * (1 / g') := by ring
-        _ ≤ (2 * u) ^ 3 * (2 / g) := mul_le_mul hcube hinvg' (by positivity) (by positivity)
-        _ = 16 * (u ^ 3 / g) := by ring
-    have hterm2 : etaLD * u' ≤ 16 * (etaLD * u) := by
-      have := mul_le_mul_of_nonneg_left hu'le hLD.le
-      nlinarith only [this, mul_nonneg hLD.le (zero_le_one.trans hu1)]
-    rw [hX]; nlinarith only [hl, hterm1, hterm2, hKc]
+    have hl := uniform_bandwidth_initial_log_dim_le hKc hLD hb hbcap hq hWpos hrpos
+    rw [hX, hu, hgdef]
+    exact hl (by rw [hu', hg'] at hWdim; exact hWdim)
   have hbudget : Real.log ((W * D1 ^ 2 : ℕ) : ℝ) ≤
       Real.log (R : ℝ) + K * (X + Y) * (1 + Real.log a) := by
     have hDpos : (0 : ℝ) < (D1 : ℝ) := by exact_mod_cast hD1
@@ -158,8 +127,6 @@ private theorem uniform_fixed_cut_log_rank_le {Kc b0 etaLD b g g' u u' a : ℝ}
   have hsrLe : (n : ℝ) ≤ ((W * D1 ^ 2 : ℕ) : ℝ) := by exact_mod_cast hrank
   exact (Real.log_le_log hsrPos hsrLe).trans hbudget
 
-set_option maxHeartbeats 800000 in
--- The fixed-cut rank proof retains dependent physical interval configuration coordinates.
 /-- One universal constant, quantified before `etaLD > 0`, controls the strict fixed-cut
 approximation rank for every positive local dimension `q ≥ 1`, every prescribed interval `J`,
 every positive deficit `v`, and every accuracy `0 < delta ≤ 1`. Bandwidth-uniform version of
@@ -238,14 +205,12 @@ lemma exists_uniform_bandwidth_low_density_fixed_cut_approximation :
       Submodule.spectralSpanLE_mono_cutoff hRaw.eigenvectorBasis hRaw.eigenvalues
         (by linarith only [hcd])
     have hψupper : ψ ∈ G (etaLD - b / 2) := hG (by linarith only [hbv, hb]) hψG
-    have htargetne : (G (etaLD - b / 2)).map Tm.toLinearEquiv.toLinearMap ≠ ⊥ := by
-      apply (Submodule.ne_bot_iff _).mpr
-      refine ⟨Tm ψ, ⟨ψ, hψupper, rfl⟩, ?_⟩
-      intro hz
-      have hn : ‖Tm ψ‖ = 1 := by simpa only [LinearIsometryEquiv.norm_map] using hψ
-      rw [hz, norm_zero] at hn; norm_num at hn
     have hWone : 1 ≤ Module.finrank ℂ W0 := Submodule.one_le_finrank_iff.mpr
-      (Submodule.isViable_ne_bot_of_target_ne_bot hW0 (by norm_num) htargetne)
+      (Submodule.isViable_ne_bot_of_target_ne_bot hW0 (by norm_num) fun hbot ↦ by
+        have hmem : ψ ∈ (⊥ : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q))) :=
+          ((Submodule.map_eq_bot_iff (e := LinearIsometryEquiv.toLinearEquiv _)).mp hbot).le hψupper
+        rw [(Submodule.mem_bot ℂ).mp hmem, norm_zero] at hψ
+        exact zero_ne_one hψ)
     let eps := delta / 2
     have heps : 0 < eps := by dsimp only [eps]; positivity
     have heps1 : eps ≤ 1 := by dsimp only [eps]; linarith only [hdelta1]
@@ -314,7 +279,7 @@ lemma exists_uniform_bandwidth_low_density_fixed_cut_approximation :
           Matrix.toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q) (W j)
         let V : Submodule ℂ EM := ⨆ j : Fin N, W0.map (Aops j).toLinearMap
         obtain ⟨hdim, hVinner⟩ := Submodule.viable_enlargement_of_close_nested_targets
-          Tm (G eta1) (G (etaLD - b)) (G (etaLD - v)) Tlo Thi W0 Aops eps _
+          _ (G eta1) (G (etaLD - b)) (G (etaLD - v)) Tlo Thi W0 Aops eps _
           heps heps1 (hG (by linarith only [hbv])) hW0 hupperRaw hlowerRaw hDelta himprove
         have hcomp : eCoord.trans (Submodule.euclideanTensorEquiv
             (J → Fin q) ({x // x ∉ J} → Fin q)) = Tm := by
@@ -465,7 +430,7 @@ theorem exists_uniform_bandwidth_low_density_single_vector_approximation :
         mul_le_mul hsum hP (by norm_num : (0 : ℝ) ≤ 1) (zero_le_one.trans hsum)
     refine ⟨hB, ?_⟩
     dsimp only [F] at hlog
-    nlinarith only [hlog, hprod]
+    linarith only [hlog, hprod]
   let Bs : ℕ := ⌈Real.exp (F a)⌉₊
   let Bg : ℕ := ⌈Real.exp (F b)⌉₊
   obtain ⟨hBs, hlogs⟩ := hround (show 1 ≤ a by linarith only [ha])
@@ -595,7 +560,7 @@ theorem exists_uniform_bandwidth_low_density_mps_approximation :
   · change Real.log (B : ℝ) ≤ (K + 1) * F * (1 + Real.log b)
     change Real.log (B : ℝ) ≤ E + 1 at hlogB
     dsimp only [E] at hlogB
-    nlinarith only [hlogB, hFP]
+    linarith only [hFP, hlogB]
   · intro ψ hψG hψ
     have htail : ∀ k ∈ Finset.Ico 1 L,
         1 - (ManyBody.regionState_isHermitian (X := fun _ ↦ Fin q)
@@ -693,7 +658,8 @@ theorem exists_uniform_bandwidth_low_density_orthonormal_mps_basis :
       (targetBasis i : EuclideanSpace ℂ (Fin L → Fin q))‖ ^ 2) ≤ delta / 16 := by
     calc
       _ ≤ ∑ _i : Fin rInner, eps / 2 := Finset.sum_le_sum fun i _ ↦ herr i
-      _ = (rInner : ℝ) * (eps / 2) := by simp
+      _ = (rInner : ℝ) * (eps / 2) := by simp only [Finset.sum_const, Finset.card_univ,
+          Fintype.card_fin, nsmul_eq_mul]
       _ = ((rInner : ℝ) * delta) / (16 * ((rInner : ℝ) + 1)) := by
         dsimp only [eps]; field_simp; ring
       _ ≤ delta / 16 := by

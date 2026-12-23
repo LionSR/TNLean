@@ -66,13 +66,13 @@ theorem scaleFacts_of_scaleFactsThreshold_le (X : ScannerExponents) {n : ℕ}
   replace hL := Real.le_natCast_rpow_of_natRpowThreshold_le hℓ hL
   replace hK := Real.le_natCast_rpow_of_natRpowThreshold_le hℓμ hK
   have hn2 : (2 : ℝ) ≤ n := by exact_mod_cast hn
-  have hn0 : (0 : ℝ) < n := by linarith
-  have hn1 : (1 : ℝ) ≤ n := by linarith
+  have hn0 : (0 : ℝ) < n := by linarith only [hn2]
+  have hn1 : (1 : ℝ) ≤ n := by linarith only [hn2]
   have hm_le : (X.m n : ℝ) ≤ (n : ℝ) ^ X.mu := Nat.floor_le (by positivity)
   have hm_ge : (n : ℝ) ^ X.mu / 2 ≤ X.m n := half_le_floor hm
   have hL_le : (X.L n : ℝ) ≤ (n : ℝ) ^ (1 - X.ell) := Nat.floor_le (by positivity)
   have hL_ge : (n : ℝ) ^ (1 - X.ell) / 2 ≤ X.L n := half_le_floor hL
-  have hm_pos : (0 : ℝ) < X.m n := by linarith
+  have hm_pos : (0 : ℝ) < X.m n := by linarith only [hm, hm_ge]
   have hsplit : (n : ℝ) ^ (1 - X.ell) = (n : ℝ) ^ (1 - X.ell - X.mu) * (n : ℝ) ^ X.mu := by
     rw [← Real.rpow_add hn0]; ring_nf
   have hratio : 3 * (8 * X.m n) ≤ (X.L n : ℝ) := by
@@ -80,8 +80,8 @@ theorem scaleFacts_of_scaleFactsThreshold_le (X : ScannerExponents) {n : ℕ}
     have h2 : 3 * (8 * (n : ℝ) ^ X.mu) ≤ (n : ℝ) ^ (1 - X.ell) / 2 := by
       rw [hsplit]
       have := mul_le_mul_of_nonneg_right hK (by positivity : (0 : ℝ) ≤ (n : ℝ) ^ X.mu)
-      linarith
-    linarith
+      linarith only [this]
+    linarith only [hm_le, hL_ge, h2]
   have hdiv : (X.L n : ℝ) < X.K n * (8 * X.m n) + 8 * X.m n := by
     have h := Nat.lt_div_mul_add (a := X.L n) (b := 8 * X.m n) (by
       have : 0 < X.m n := by exact_mod_cast hm_pos
@@ -93,11 +93,11 @@ theorem scaleFacts_of_scaleFactsThreshold_le (X : ScannerExponents) {n : ℕ}
     push Not at h
     have : (X.K n : ℝ) * (8 * X.m n) ≤ 2 * (8 * X.m n) :=
       mul_le_mul_of_nonneg_right h (by positivity)
-    nlinarith
-  have hKpos : (0 : ℝ) < X.K n := by linarith
+    linarith only [hratio, hdiv, this]
+  have hKpos : (0 : ℝ) < X.K n := by linarith only [hK1]
   have hmK : (n : ℝ) ^ (1 - X.ell) ≤ 32 * (X.m n * X.K n) := by
-    have : (24 : ℝ) * X.m n ≤ X.L n := by nlinarith
-    nlinarith
+    have : (24 : ℝ) * X.m n ≤ X.L n := by linarith only [hratio]
+    nlinarith only [hm, hm_ge, hL_ge, hratio, hdiv]
   have hnL : (n : ℝ) = (n : ℝ) ^ X.ell * (n : ℝ) ^ (1 - X.ell) := by
     rw [← Real.rpow_add hn0]; simp
   have hκ1 : (1 : ℝ) ≤ (n : ℝ) ^ X.kappa := Real.one_le_rpow hn1 X.kappa_pos.le
@@ -105,16 +105,17 @@ theorem scaleFacts_of_scaleFactsThreshold_le (X : ScannerExponents) {n : ℕ}
     Real.rpow_le_rpow_of_exponent_le hn1 X.kappa_le_e
   refine
     { two_le_n := hn
-      one_le_K := by exact_mod_cast (show (1 : ℝ) ≤ X.K n by linarith)
-      one_le_m := by exact_mod_cast (show (1 : ℝ) ≤ X.m n by linarith)
+      one_le_K := by exact_mod_cast (show (1 : ℝ) ≤ X.K n by linarith only [hK1])
+      one_le_m := by exact_mod_cast (show (1 : ℝ) ≤ X.m n by linarith only [hm, hm_ge])
       one_le_D := Nat.one_le_iff_ne_zero.2 (by
         unfold ScannerExponents.D
         exact (Nat.ceil_pos.2 (by positivity)).ne')
       L_le_n := Nat.floor_le_of_le (by
-        simpa using Real.rpow_le_rpow_of_exponent_le hn1 (by linarith [X.ell_pos] :
+        simpa using Real.rpow_le_rpow_of_exponent_le hn1 (by linarith only [X.ell_pos] :
           1 - X.ell ≤ 1))
       eps_pos := by unfold ScannerExponents.eps; positivity
-      eps_lt_one := Real.rpow_lt_one_of_one_lt_of_neg (by linarith) (by linarith [X.nu_pos])
+      eps_lt_one := Real.rpow_lt_one_of_one_lt_of_neg (by
+          linarith only [hn2]) (by linarith only [X.nu_pos])
       one_le_C₁ := by norm_num
       pow_e_div_m_le := ?_
       D_le := ?_
@@ -123,9 +124,9 @@ theorem scaleFacts_of_scaleFactsThreshold_le (X : ScannerExponents) {n : ℕ}
     have ht : 0 ≤ (n : ℝ) ^ X.e / (n : ℝ) ^ X.mu := by positivity
     have hc : (n : ℝ) ^ X.e / (n : ℝ) ^ X.mu * (n : ℝ) ^ X.mu = (n : ℝ) ^ X.e :=
       div_mul_cancel₀ _ (by positivity)
-    nlinarith [mul_le_mul_of_nonneg_left hm_ge ht]
+    nlinarith only [mul_le_mul_of_nonneg_left hm_ge ht, hm_ge, hκ1, hκe, ht, hc]
   · have : (X.D n : ℝ) < (n : ℝ) ^ X.kappa + 1 := Nat.ceil_lt_add_one (by positivity)
-    linarith
+    linarith only [hκ1, hκe, this]
   · rw [div_le_iff₀ (by positivity)]
     calc n * (X.D n : ℝ) ^ 2
         = (X.D n : ℝ) ^ 2 * ((n : ℝ) ^ X.ell * (n : ℝ) ^ (1 - X.ell)) := by
@@ -168,7 +169,7 @@ lemma continuityCost_le_of_continuityCostThreshold_le (C lq : ℝ) (hC : 0 ≤ C
     rw [← pow_succ', ← Real.rpow_natCast, ← Real.rpow_add hn0]; norm_num
   have hn2 : (1 : ℝ) ≤ (n : ℝ) ^ 2 := one_le_pow₀ hn1
   have h1 : 1 + C * (n : ℝ) ^ 2 * lq ≤ (1 + C * lq) * (n : ℝ) ^ 2 := by
-    nlinarith [mul_nonneg hC hlq]
+    linarith only [mul_nonneg hC hlq, hn2]
   have hp : (0 : ℝ) ≤ (n : ℝ) ^ (-250 : ℝ) := by positivity
   calc C * √t * (1 + C * (n : ℝ) ^ 2 * lq)
       ≤ C * (n : ℝ) ^ (-250 : ℝ) * ((1 + C * lq) * (n : ℝ) ^ 2) := by
@@ -200,7 +201,7 @@ lemma continuityCost_le_of_fixed_coefficient_of_threshold_le (A C lq : ℝ)
   have hB : 0 < 1 + A := by positivity
   have hsB : 1 ≤ √(1 + A) := Real.one_le_sqrt.mpr (le_add_of_nonneg_right hA)
   have ht' : t / (1 + A) ≤ (n : ℝ) ^ (-500 : ℝ) :=
-    (div_le_iff₀ hB).2 (by nlinarith [Real.rpow_nonneg (Nat.cast_nonneg n) (-500 : ℝ)])
+    (div_le_iff₀ hB).2 (by linarith only [Real.rpow_nonneg (Nat.cast_nonneg n) (-500 : ℝ), ht])
   have hsqrt : √t = √(1 + A) * √(t / (1 + A)) := by
     rw [← Real.sqrt_mul hB.le, mul_div_cancel₀ t hB.ne']
   have hC' : C ≤ C * √(1 + A) := le_mul_of_one_le_right hC hsB

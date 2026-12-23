@@ -279,7 +279,8 @@ private lemma fourthOrder_residual_le_of_scale {q ell : ℕ} {g etaMax C_ell K_r
         _ ≤ (10 ^ 14 : ℝ) * (etaMax + 3) ^ 5 * S ^ 4 := by
             gcongr; linarith only [hK_hi, (by norm_num : (61465600000000 : ℝ) ≤ (10 ^ 14 : ℝ))]
     have hell3 : C_ell ^ 3 * (etaMax + 3) ^ 6 * S ^ 6 / g ^ 3 ≤ (ell : ℝ) ^ 3 := by
-      simpa [mul_pow, div_pow, ← pow_mul] using pow_le_pow_left₀ (by positivity) hell_lo 3
+      simpa only [div_pow, mul_pow, ← pow_mul,
+        Nat.reduceMul] using pow_le_pow_left₀ (by positivity) hell_lo 3
     have hC3 : (10 ^ 14 : ℝ) ≤ 36 * C_ell ^ 3 := by
       have hpow : (10000000000 : ℝ) ^ 3 ≤ C_ell ^ 3 := pow_le_pow_left₀ (by norm_num) hC_lo 3
       linarith only [hpow, (by norm_num : (10 ^ 14 : ℝ) ≤ 36 * (10000000000 : ℝ) ^ 3)]

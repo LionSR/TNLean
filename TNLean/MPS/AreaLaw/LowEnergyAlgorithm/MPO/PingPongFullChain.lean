@@ -60,7 +60,7 @@ theorem operatorSchmidtRank_le_of_submatrix_prod
   ext ⟨a₁, b₁⟩ ⟨a₂, b₂⟩
   rw [h a₁ a₂ b₁ b₂]
   conv_lhs => rw [hM]
-  simp [Matrix.sum_apply, Matrix.kroneckerMap_apply]
+  simp only [Matrix.sum_apply, kroneckerMap_apply, submatrix_apply]
 
 /-- Any `N`-term complex linear combination of bipartite matrices of operator Schmidt rank at
 most `D` has operator Schmidt rank at most `N * D`. -/
@@ -661,7 +661,8 @@ theorem place_placeAlong_aeval {L N q : ℕ} {Ksites : Finset (Fin L)}
       simp only [Finset.sum_empty]
       have h0 : ManyBody.placeAlong (X := fun _ ↦ Fin q) eK.toEquiv.toEmbedding
           (0 : Matrix (Fin N → Fin q) (Fin N → Fin q) ℂ) = 0 := by
-        ext σ τ; simp [ManyBody.placeAlong_apply]
+        ext σ τ; simp only [ManyBody.placeAlong_apply, Function.Embedding.coeFn_mk,
+            RelIso.coe_fn_toEquiv, ne_eq, Subtype.forall, Matrix.zero_apply, ite_self]
       rw [h0, ManyBody.place_zero]
     | cons a s ha ih =>
       rw [Finset.sum_cons, Finset.sum_cons, ManyBody.placeAlong_add, ManyBody.place_add, ih]

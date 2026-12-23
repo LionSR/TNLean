@@ -219,8 +219,7 @@ theorem exists_leading_vector_of_approximate_compressed_boundary_solution
     calc
       _ ≤ E₀ + 2 * (6 * (Δ / 169) + 2 * ‖K‖ * ε + ‖B‖ *
           (2 * (((Δ / 169) ^ 2) / (2 * L)) + 2 * ε)) := hsharp
-      _ ≤ E₀ + (14 * (Δ / 169) + 24 * L * ε) := by
-        simpa only [add_comm] using add_le_add_left htotal E₀
+      _ ≤ E₀ + (14 * (Δ / 169) + 24 * L * ε) := add_le_add le_rfl htotal
       _ = E₀ + 14 * (Δ / 169) + 24 * L * ε := by ring
   · have hsharp := hbounds.2.2.2.2.2.2.2.1
     have := div_le_div_of_nonneg_right htotal hΔ.le
@@ -414,11 +413,11 @@ theorem density_and_vector_precision_of_separate_bounds {L : ℕ} (hL : 0 < L)
   have hεscaled : 24 * L * ε ≤ Δ / 4056 := by
     apply (le_div_iff₀ (by norm_num : (0 : ℝ) < 4056)).2
     have hε' := (le_div_iff₀ (mul_pos (by norm_num) hLreal)).1 hε
-    nlinarith only [hε']
+    linarith only [hε']
   have hζscaled : 4 * L * ζ ≤ Δ / 4056 := by
     apply (le_div_iff₀ (by norm_num : (0 : ℝ) < 4056)).2
     have hζ' := (le_div_iff₀ (mul_pos (by norm_num) hLreal)).1 hζ
-    nlinarith only [hζ']
+    linarith only [hζ']
   linarith only [hεscaled, hζscaled]
 
 /-- The same density precision leaves exactly half of the unused LVV overlap margin for
@@ -433,7 +432,7 @@ theorem density_and_rationalization_overlap_budget {L : ℕ} (hL : 0 < L)
   have hεscaled : 24 * L * ε ≤ Δ / 4056 := by
     apply (le_div_iff₀ (by norm_num : (0 : ℝ) < 4056)).2
     have hε' := (le_div_iff₀ (mul_pos (by norm_num) hLreal)).1 hε
-    nlinarith only [hε']
+    linarith only [hε']
   have hratio : (24 * L * ε) / Δ ≤ 1 / 4056 := by
     apply (div_le_iff₀ hΔ).2
     nlinarith only [hεscaled]

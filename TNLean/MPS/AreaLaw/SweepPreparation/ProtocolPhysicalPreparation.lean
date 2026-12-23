@@ -235,7 +235,7 @@ theorem exists_preparation_of_local_circuits (hL : 0 < L) (hΩ : ‖Ω‖ = 1) :
             (terminalStackReadout L w y) (terminalStackReadout L w y)) -
               euclideanOuterProduct Ω Ω) := by
       ext i j
-      simp [reindex_apply]
+      simp only [reindex_apply, Matrix.sub_apply, submatrix_apply, partialTraceRight_apply]
     rw [hρ, hsub, Matrix.traceNorm_reindex]
     exact traceNorm_terminalStackReadout_sub_le Ω hΩ y hM.1 hM.2
   exact ⟨φ, hφ, hφv, C, hpart, hcount, hsource, hexp, hmono, hnorm,
@@ -299,7 +299,7 @@ private theorem ceil_log_width_bounds (q : ℕ) (hq : 1 ≤ q) (D : ℝ) (hD : 1
     rw [← Real.rpow_natCast]
     apply Real.rpow_le_rpow_of_exponent_le hq1
     push_cast
-    nlinarith
+    nlinarith only [hceil]
   have hexp : (q : ℝ) ^ ((80 : ℝ) * (D * Real.log (L : ℝ) + 1)) =
       (q : ℝ) ^ 80 * (L : ℝ) ^ (80 * D * Real.log (q : ℝ)) := by
     rw [Real.rpow_def_of_pos hqpos, ← Real.rpow_natCast,
@@ -421,9 +421,10 @@ theorem exists_preparation_of_gappedGroundState
   have hfamily := hphysical L ((le_max_left _ _).trans hsize)
     h hh hhJ Ω E₀ hΩ hgap hspan w hw hwidth
   choose c hc using hfamily
-  obtain ⟨φ, hφ, hφv, C, hpart, hcount, hsource, hexp, hmono, hnorm, hXi, hsplit,
-      hdensity, hsupport, harity, hlocality⟩ :=
-    exists_preparation_of_local_circuits c Ω hc hL hΩ
+  with_reducible_and_instances
+    obtain ⟨φ, hφ, hφv, C, hpart, hcount, hsource, hexp, hmono, hnorm, hXi, hsplit,
+        hdensity, hsupport, harity, hlocality⟩ :=
+      exists_preparation_of_local_circuits c Ω hc hL hΩ
   let Ψ := toEuclideanLin C.op (WithLp.toLp 2 (productVector fun p x ↦ WithLp.ofLp (φ p) x))
   let V := toEuclideanLin
     (physicalReadout (physicalDimension L w q) (privateSystem L w q)) Ψ
@@ -447,10 +448,11 @@ theorem exists_preparation_of_gappedGroundState
       _ = (q : ℝ) ^ (80 * w) := by simp only [Nat.cast_pow]
       _ ≤ _ := hwidthData.2.2
   have herror := sweep_error_le (by omega : 1 ≤ L) (hoperation.trans htwenty)
-  have hsplit' :
-      ‖terminalStackReadout L w Ψraw -
-        euclideanTensorVector Ω (auxiliaryReference L w q Ω)‖ ≤
-          26 * (L : ℝ) ^ (-11 : ℤ) := hsplit.trans herror
+  with_reducible_and_instances
+    have hsplit' :
+        ‖terminalStackReadout L w Ψraw -
+          euclideanTensorVector Ω (auxiliaryReference L w q Ω)‖ ≤
+            26 * (L : ℝ) ^ (-11 : ℤ) := hsplit.trans herror
   have hdensity' : traceNorm
       (partialTraceRight (euclideanOuterProduct V V) -
         reindex (mainConfigurationEquiv L w q) (mainConfigurationEquiv L w q)
@@ -468,7 +470,7 @@ theorem exists_preparation_of_gappedGroundState
   refine ⟨hpart, hcount, hsource, hexp, hmono, hnorm, hXi, ?_,
     ?_, hsupport, harity, hlocality, hparty, hcount20, hcount2L, hdim,
     hpoly, ?_, ?_, harity3, hw, hgeometry⟩
-  · exact hsplit
+  · with_reducible_and_instances exact hsplit
   · exact hdensity
   · exact hsplit'
   · exact hdensity'
@@ -605,8 +607,9 @@ theorem exists_uniform_preparation_family
   dsimp only
   simp only [← forall_and]
   intro i
-  obtain ⟨hpart, _, _, hexp, hmono, _, _, _, _, _, _harity, hgate,
-      _, hcount20, htwenty, _, hpoly, _, hdensity, harityThree, hw, hmargin⟩ := hp i
+  with_reducible_and_instances
+    obtain ⟨hpart, _, _, hexp, hmono, _, _, _, _, _, _harity, hgate,
+        _, hcount20, htwenty, _, hpoly, _, hdensity, harityThree, hw, hmargin⟩ := hp i
   have hcount : (C i).nonprivateCount ≤ 2 * length i := hcount20.trans htwenty
   refine ⟨?_, hφv i, ?_, hpoly, harityThree, hpart, ?_, ?_, ?_, ?_, hgate, ?_, ⟨hw, hmargin⟩⟩
   · exact_mod_cast (hL₀.trans i.property.1)
@@ -745,22 +748,25 @@ theorem exists_physical_sampled_network_with_prefixCrossingLinks_le_1600
                   (∀ r', (prefixCrossingLinks Finset.univ participants root r').card ≤ 1280) ∧
                   (∀ r', (prefixCrossingLinks Finset.univ participants root r').card ≤ 1600) := by
   classical
-  obtain ⟨D, K, s, L₀, hL₀, hD, hK, hfamily⟩ :=
-    exists_uniform_preparation_family q hq R J Δ hΔ
+  with_reducible_and_instances
+    obtain ⟨D, K, s, L₀, hL₀, hD, hK, hfamily⟩ :=
+      exists_uniform_preparation_family q hq R J Δ hΔ
   refine ⟨D, K, s, L₀, hL₀, hD, hK, ?_⟩
   intro ι length width ground Fs
-  obtain ⟨φ, hφ, C, hresources⟩ := hfamily
+  with_reducible_and_instances obtain ⟨φ, hφ, C, hresources⟩ := hfamily
   refine ⟨φ, hφ, C, ?_⟩
   intro C₀ target
-  refine ⟨hresources, ?_⟩
-  obtain ⟨hsize, _hinput, hcount, hphysical, harity, hlifetime, hmonomial, hexpansion,
-    htarget, hdensity, hgate, _houter, _hwidth⟩ := hresources
-  exact exists_uniform_sampled_network_with_prefixCrossingLinks_le_1600
-    (fun i : ι ↦ (length i : ℝ)) hsize length width _
-    (fun i ↦ physicalDimension (length i) (width i) q) _ C₀
-    1 s 1 0 0 2 K 1 1 hcount hphysical harity hlifetime hmonomial hexpansion
-    target htarget (fun i : ι ↦ 52 * (length i : ℝ) ^ (-11 : ℤ))
-    hdensity hgate 5 (by norm_num)
+  with_reducible_and_instances refine ⟨hresources, ?_⟩
+  with_reducible_and_instances
+    obtain ⟨hsize, _hinput, hcount, hphysical, harity, hlifetime, hmonomial, hexpansion,
+      htarget, hdensity, hgate, _houter, _hwidth⟩ := hresources
+  with_reducible_and_instances
+    exact exists_uniform_sampled_network_with_prefixCrossingLinks_le_1600
+      (fun i : ι ↦ (length i : ℝ)) hsize length width _
+      (fun i ↦ physicalDimension (length i) (width i) q) _ C₀
+      1 s 1 0 0 2 K 1 1 hcount hphysical harity hlifetime hmonomial hexpansion
+      target htarget (fun i : ι ↦ 52 * (length i : ℝ) ^ (-11 : ℤ))
+      hdensity hgate 5 (by norm_num)
 
 end TNLean.MPS.AreaLaw.ChainSweep
 
