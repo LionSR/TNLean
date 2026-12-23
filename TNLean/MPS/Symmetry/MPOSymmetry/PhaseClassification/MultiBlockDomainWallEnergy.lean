@@ -314,6 +314,240 @@ theorem tendsto_two_mul_energyDensity_sub_groundEnergy {d s k : ℕ} [NeZero k]
   refine hdiv.congr' ((tendsto_order.mp (hNormLim.norm)).1 0 (by simp) |>.mono fun m hm ↦ ?_)
   exact mul_div_cancel_right₀ _ fun h0 ↦ by rw [h0, norm_zero] at hm; exact lt_irrefl 0 hm
 
+/-- The half-ring energy is the term on the cut bond plus the terms on the bonds inside the first
+half, each written as a trace of transfer maps. -/
+private theorem halfRingEnergy_eq_cut_add_sum {d k₁ k₂ : ℕ} [NeZero k₁] [NeZero k₂]
+    (B₁ : MPSTensor d k₁) (B₂ : MPSTensor d k₂)
+    (X : Matrix (Fin k₁) (Fin k₂) ℂ) (Y : Matrix (Fin k₂) (Fin k₁) ℂ)
+    (hShift : MPOTensor.ChainOperator d 2) {m : ℕ} [NeZero (m + m)] (hm : 2 ≤ m) :
+    halfRingEnergy B₁ B₂ X Y hShift m =
+      LinearMap.trace ℂ _ ((Kraus.mapLM B₁ ^ (m - 1)).comp ((bondTransfer B₁ B₂ X hShift).comp
+        ((Kraus.mapLM B₂ ^ (m - 1)).comp (conjLM Y Y)))) +
+      ∑ j ∈ Finset.range (m - 1), LinearMap.trace ℂ _
+        ((Kraus.mapLM B₁ ^ j).comp ((bondTransfer B₁ B₁ 1 hShift).comp
+          ((Kraus.mapLM B₁ ^ (m - 2 - j)).comp
+            ((conjLM X X).comp ((Kraus.mapLM B₂ ^ m).comp (conjLM Y Y)))))) := by
+  have hsum : halfRingEnergy B₁ B₂ X Y hShift m =
+      (∑ j : Fin (m - 1), ⟪domainWallState B₁ B₂ X Y m, Matrix.toEuclideanLin
+        ((Interaction.translationInvariant (m + m) hShift).term ⟨j.val, by omega⟩)
+        (domainWallState B₁ B₂ X Y m)⟫_ℂ) +
+      ⟪domainWallState B₁ B₂ X Y m, Matrix.toEuclideanLin
+        ((Interaction.translationInvariant (m + m) hShift).term ⟨m - 1, by omega⟩)
+        (domainWallState B₁ B₂ X Y m)⟫_ℂ := by
+    rw [halfRingEnergy]
+    have heq := Fintype.sum_equiv (finCongr (by omega : m = m - 1 + 1))
+      (fun i : Fin m ↦ ⟪domainWallState B₁ B₂ X Y m, Matrix.toEuclideanLin
+        ((Interaction.translationInvariant (m + m) hShift).term ⟨i.val, by omega⟩)
+        (domainWallState B₁ B₂ X Y m)⟫_ℂ)
+      (fun i : Fin (m - 1 + 1) ↦ ⟪domainWallState B₁ B₂ X Y m, Matrix.toEuclideanLin
+        ((Interaction.translationInvariant (m + m) hShift).term ⟨i.val, by omega⟩)
+        (domainWallState B₁ B₂ X Y m)⟫_ℂ) fun _ ↦ rfl
+    rw [heq, Fin.sum_univ_castSucc]; rfl
+  rw [hsum, add_comm, inner_domainWallState_term_cut B₁ B₂ X Y hShift hm]
+  congr 1
+  let g : ℕ → ℂ := fun j ↦ if hj : j < m - 1 then
+    ⟪domainWallState B₁ B₂ X Y m, Matrix.toEuclideanLin
+      ((Interaction.translationInvariant (m + m) hShift).term ⟨j, by omega⟩)
+      (domainWallState B₁ B₂ X Y m)⟫_ℂ else 0
+  have htr : (∑ j : Fin (m - 1), ⟪domainWallState B₁ B₂ X Y m, Matrix.toEuclideanLin
+        ((Interaction.translationInvariant (m + m) hShift).term ⟨j.val, by omega⟩)
+        (domainWallState B₁ B₂ X Y m)⟫_ℂ) = ∑ j ∈ Finset.range (m - 1), g j := by
+    rw [← Fin.sum_univ_eq_sum_range g]
+    exact Finset.sum_congr rfl fun j _ ↦ by dsimp only [g]; rw [dite_eq_left j.isLt]
+  rw [htr]
+  refine Finset.sum_congr rfl fun j hj ↦ ?_
+  rw [Finset.mem_range] at hj; dsimp only [g]; rw [dite_eq_left hj]
+  exact inner_domainWallState_term_bulk B₁ B₂ X Y hShift (by omega)
+
+/-- The trace on the cut bond converges to its value on the stationary projections. -/
+private theorem tendsto_trace_cut {d k₁ k₂ : ℕ} [NeZero k₁] [NeZero k₂]
+    (B₁ : MPSTensor d k₁) (B₂ : MPSTensor d k₂)
+    (σ₁ : Matrix (Fin k₁) (Fin k₁) ℂ) (σ₂ : Matrix (Fin k₂) (Fin k₂) ℂ)
+    (X : Matrix (Fin k₁) (Fin k₂) ℂ) (Y : Matrix (Fin k₂) (Fin k₁) ℂ)
+    (hShift : MPOTensor.ChainOperator d 2)
+    (hR₁0 : Tendsto (fun m : ℕ ↦ Module.End.toContinuousLinearMap (𝕜 := ℂ)
+      (Matrix (Fin k₁) (Fin k₁) ℂ) (Kraus.mapLM B₁ ^ m - unitalStationaryProj σ₁)) atTop (𝓝 0))
+    (hR₂0 : Tendsto (fun m : ℕ ↦ Module.End.toContinuousLinearMap (𝕜 := ℂ)
+      (Matrix (Fin k₂) (Fin k₂) ℂ) (Kraus.mapLM B₂ ^ m - unitalStationaryProj σ₂)) atTop (𝓝 0)) :
+    Tendsto (fun m : ℕ ↦ LinearMap.trace ℂ _
+        ((Kraus.mapLM B₁ ^ (m - 1)).comp ((bondTransfer B₁ B₂ X hShift).comp
+          ((Kraus.mapLM B₂ ^ (m - 1)).comp (conjLM Y Y)))))
+      atTop (𝓝 ((σ₂ * (Y * Yᴴ)).trace * (σ₁ * bondTransfer B₁ B₂ X hShift 1).trace)) := by
+  let Φ₁ := Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin k₁) (Fin k₁) ℂ)
+  let Φ₂ := Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin k₂) (Fin k₂) ℂ)
+  let P₁ := unitalStationaryProj σ₁; let P₂ := unitalStationaryProj σ₂
+  have hE₁ : Tendsto (fun m : ℕ ↦ Φ₁ (Kraus.mapLM B₁ ^ (m - 1))) atTop (𝓝 (Φ₁ P₁)) := by
+    have h0 := (tendsto_const_nhds (x := Φ₁ P₁)).add (hR₁0.comp (tendsto_sub_atTop_nat 1))
+    rw [add_zero] at h0
+    exact h0.congr fun m ↦ by
+      dsimp only [Function.comp_def, P₁]; rw [← map_add, add_sub_cancel]
+  have hE₂ : Tendsto (fun m : ℕ ↦ Φ₂ (Kraus.mapLM B₂ ^ (m - 1))) atTop (𝓝 (Φ₂ P₂)) := by
+    have h0 := (tendsto_const_nhds (x := Φ₂ P₂)).add (hR₂0.comp (tendsto_sub_atTop_nat 1))
+    rw [add_zero] at h0
+    exact h0.congr fun m ↦ by
+      dsimp only [Function.comp_def, P₂]; rw [← map_add, add_sub_cancel]
+  let b1 := (bondTransfer B₁ B₂ X hShift).toContinuousLinearMap
+  let cutMap : (Matrix (Fin k₁) (Fin k₁) ℂ →L[ℂ] Matrix (Fin k₁) (Fin k₁) ℂ) ×
+      (Matrix (Fin k₂) (Fin k₂) ℂ →L[ℂ] Matrix (Fin k₂) (Fin k₂) ℂ) → ℂ :=
+    fun p ↦ ∑ a : Fin k₁, ∑ b : Fin k₁,
+      (p.1 (b1 (p.2 (conjLM Y Y (Matrix.single a b 1))))) a b
+  have hcont : Continuous cutMap := continuous_finsetSum _ fun a _ ↦
+    continuous_finsetSum _ fun b _ ↦
+      (continuous_apply b).comp ((continuous_apply a).comp
+        (isBoundedBilinearMap_apply.continuous.comp
+          (continuous_fst.prodMk (b1.continuous.comp
+            (isBoundedBilinearMap_apply.continuous.comp
+              (continuous_snd.prodMk continuous_const))))))
+  have hlim := hcont.continuousAt.tendsto.comp (hE₁.prodMk_nhds hE₂)
+  have hval : cutMap (Φ₁ P₁, Φ₂ P₂) =
+      (σ₂ * (Y * Yᴴ)).trace * (σ₁ * bondTransfer B₁ B₂ X hShift 1).trace := by
+    have heq : cutMap (Φ₁ P₁, Φ₂ P₂) = LinearMap.trace ℂ _
+        (P₁.comp ((bondTransfer B₁ B₂ X hShift).comp (P₂.comp (conjLM Y Y)))) := by
+      rw [Matrix.linearMap_trace_eq_sum_apply_single]; rfl
+    rw [heq, trace_comp_unitalStationaryProj]
+    simp [P₂, unitalStationaryProj, conjLM, map_smul]
+  rw [hval] at hlim
+  exact hlim.congr fun m ↦ by
+    dsimp only [Function.comp_def, cutMap]
+    rw [Matrix.linearMap_trace_eq_sum_apply_single]; rfl
+
+/-- The bulk terms with a remainder on both sides of the interaction sum to a quantity that
+tends to zero, since the two remainders decay with total length `m - 2`. -/
+private theorem tendsto_sum_trace_two_remainders {k₁ k₂ : ℕ}
+    (W₁ : Matrix (Fin k₁) (Fin k₁) ℂ →ₗ[ℂ] Matrix (Fin k₁) (Fin k₁) ℂ)
+    (R₁ : ℕ → Matrix (Fin k₁) (Fin k₁) ℂ →ₗ[ℂ] Matrix (Fin k₁) (Fin k₁) ℂ)
+    (E₂ P₂ : Matrix (Fin k₂) (Fin k₂) ℂ →ₗ[ℂ] Matrix (Fin k₂) (Fin k₂) ℂ)
+    (X : Matrix (Fin k₁) (Fin k₂) ℂ) (Y : Matrix (Fin k₂) (Fin k₁) ℂ)
+    {r C₁ C₂ : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) (hC₁ : 0 < C₁) (hC₂ : 0 < C₂)
+    (hR₁ : ∀ a : ℕ, ‖Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin k₁) (Fin k₁) ℂ)
+        (R₁ a)‖ ≤ C₁ * r ^ a)
+    (hR₂ : ∀ a : ℕ, ‖Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin k₂) (Fin k₂) ℂ)
+        (E₂ ^ a - P₂)‖ ≤ C₂ * r ^ a) :
+    Tendsto (fun m : ℕ ↦ ∑ j ∈ Finset.range (m - 1),
+      LinearMap.trace ℂ _ ((R₁ j).comp (W₁.comp ((R₁ (m - 2 - j)).comp
+        ((conjLM X X).comp ((E₂ ^ m).comp (conjLM Y Y))))))) atTop (𝓝 0) := by
+  let Φ₁ := Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin k₁) (Fin k₁) ℂ)
+  let Φ₂ := Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin k₂) (Fin k₂) ℂ)
+  let trBd₁ : ℝ := ((k₁ * k₁ : ℕ) : ℝ)
+  let wCLM := W₁.toContinuousLinearMap
+  let cXY : ℝ := (‖X‖ * ‖Xᴴ‖) * (‖Y‖ * ‖Yᴴ‖)
+  let B₂bd := ‖Φ₂ P₂‖ + C₂
+  let M₃ := trBd₁ * ‖wCLM‖ * cXY * C₁ * C₁ * B₂bd
+  have hmr : Tendsto (fun m : ℕ ↦ M₃ * ((m - 1 : ℕ) : ℝ) * r ^ (m - 2)) atTop (𝓝 0) := by
+    have h1a : Tendsto (fun k : ℕ ↦ (k : ℝ) * r ^ k) atTop (𝓝 0) := by
+      simpa only [pow_one] using tendsto_pow_const_mul_const_pow_of_lt_one 1 hr0 hr1
+    have h1 : Tendsto (fun k : ℕ ↦ ((k + 1 : ℕ) : ℝ) * r ^ k) atTop (𝓝 0) := by
+      simpa only [add_mul, one_mul, add_zero, Nat.cast_add, Nat.cast_one] using
+        h1a.add (tendsto_pow_atTop_nhds_zero_of_lt_one hr0 hr1)
+    have h2 := (h1.comp (tendsto_sub_atTop_nat 2)).const_mul M₃; rw [mul_zero] at h2
+    refine h2.congr' ((eventually_ge_atTop 2).mono fun m hm ↦ ?_)
+    dsimp only [Function.comp_def]; rw [show m - 2 + 1 = m - 1 by omega, ← mul_assoc]
+  refine squeeze_zero_norm' ?_ hmr
+  filter_upwards [eventually_ge_atTop 2] with m hm
+  have hE₂bd : ‖Φ₂ (E₂ ^ m)‖ ≤ B₂bd := by
+    rw [show E₂ ^ m = P₂ + (E₂ ^ m - P₂) by simp, map_add]
+    exact (norm_add_le _ _).trans (add_le_add le_rfl ((hR₂ m).trans (by
+      simpa only [mul_one] using mul_le_mul_of_nonneg_left (pow_le_one₀ hr0 hr1.le) hC₂.le)))
+  calc ‖∑ j ∈ Finset.range (m - 1), _‖
+      ≤ ∑ j ∈ Finset.range (m - 1), ‖LinearMap.trace ℂ _ ((R₁ j).comp (W₁.comp
+          ((R₁ (m - 2 - j)).comp ((conjLM X X).comp
+            ((E₂ ^ m).comp (conjLM Y Y))))))‖ := norm_sum_le _ _
+    _ ≤ ∑ j ∈ Finset.range (m - 1), M₃ * r ^ (m - 2) := by
+        refine Finset.sum_le_sum fun j hj ↦ ?_
+        rw [Finset.mem_range] at hj
+        have hpow : r ^ j * r ^ (m - 2 - j) = r ^ (m - 2) := by
+          rw [← pow_add, show j + (m - 2 - j) = m - 2 by omega]
+        have hbd := norm_trace_comp6_le (R₁ j) W₁ (R₁ (m - 2 - j)) (conjLM X X)
+          (E₂ ^ m) (conjLM Y Y) (by positivity) (norm_nonneg _) (by positivity)
+          (by positivity) (by positivity) (by positivity)
+          (fun Z ↦ ((Φ₁ (R₁ j)).le_opNorm Z).trans
+            (mul_le_mul_of_nonneg_right (hR₁ j) (norm_nonneg _)))
+          (fun Z ↦ wCLM.le_opNorm Z)
+          (fun Z ↦ ((Φ₁ (R₁ (m - 2 - j))).le_opNorm Z).trans
+            (mul_le_mul_of_nonneg_right (hR₁ _) (norm_nonneg _)))
+          (norm_conjLM_apply_le X)
+          (fun Z ↦ ((Φ₂ (E₂ ^ m)).le_opNorm Z).trans
+            (mul_le_mul_of_nonneg_right hE₂bd (norm_nonneg _)))
+          (norm_conjLM_apply_le Y)
+        have hrhs : ((k₁ * k₁ : ℕ) : ℝ) * ((C₁ * r ^ j) * ‖wCLM‖ * (C₁ * r ^ (m - 2 - j)) *
+            (‖X‖ * ‖Xᴴ‖) * B₂bd * (‖Y‖ * ‖Yᴴ‖)) = M₃ * r ^ (m - 2) := by
+          dsimp only [M₃, trBd₁, cXY]; rw [← hpow]; ring
+        exact hbd.trans_eq hrhs
+    _ = M₃ * ((m - 1 : ℕ) : ℝ) * r ^ (m - 2) := by
+        rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]; ring
+
+/-- Expansion of one bulk term in the stationary projections and the remainders. The term with
+both stationary projections in the first half vanishes because the interaction has mean zero. -/
+private theorem trace_bulk_eq {d k₁ k₂ : ℕ} [NeZero k₁] [NeZero k₂]
+    (B₁ : MPSTensor d k₁) (B₂ : MPSTensor d k₂)
+    (σ₁ : Matrix (Fin k₁) (Fin k₁) ℂ) (σ₂ : Matrix (Fin k₂) (Fin k₂) ℂ)
+    (X : Matrix (Fin k₁) (Fin k₂) ℂ) (Y : Matrix (Fin k₂) (Fin k₁) ℂ)
+    (hShift : MPOTensor.ChainOperator d 2)
+    (hMean : (σ₁ * bondTransfer B₁ B₁ 1 hShift 1).trace = 0) (m j : ℕ) :
+    let W₁ := bondTransfer B₁ B₁ 1 hShift
+    let P₁ := unitalStationaryProj σ₁; let P₂ := unitalStationaryProj σ₂
+    let R₁ : ℕ → Matrix (Fin k₁) (Fin k₁) ℂ →ₗ[ℂ] Matrix (Fin k₁) (Fin k₁) ℂ :=
+      fun a ↦ Kraus.mapLM B₁ ^ a - P₁
+    let R₂ : ℕ → Matrix (Fin k₂) (Fin k₂) ℂ →ₗ[ℂ] Matrix (Fin k₂) (Fin k₂) ℂ :=
+      fun a ↦ Kraus.mapLM B₂ ^ a - P₂
+    let f₁ : ℕ → ℂ := fun a ↦ (σ₂ * (Y * Yᴴ)).trace * (σ₁ * W₁ (R₁ a (X * Xᴴ))).trace
+    let f₂ : ℕ → ℂ := fun a ↦ (σ₁ * (X * Xᴴ)).trace * (σ₂ * (Y * R₁ a (W₁ 1) * Yᴴ)).trace
+    LinearMap.trace ℂ _ ((Kraus.mapLM B₁ ^ j).comp (W₁.comp
+      ((Kraus.mapLM B₁ ^ (m - 2 - j)).comp ((conjLM X X).comp
+        ((Kraus.mapLM B₂ ^ m).comp (conjLM Y Y)))))) =
+    f₁ (m - 2 - j) + f₂ j +
+    LinearMap.trace ℂ _ (P₁.comp (W₁.comp ((R₁ (m - 2 - j)).comp
+      ((conjLM X X).comp ((R₂ m).comp (conjLM Y Y)))))) +
+    LinearMap.trace ℂ _ ((R₁ j).comp (W₁.comp (P₁.comp
+      ((conjLM X X).comp ((R₂ m).comp (conjLM Y Y)))))) +
+    LinearMap.trace ℂ _ ((R₁ j).comp (W₁.comp ((R₁ (m - 2 - j)).comp
+      ((conjLM X X).comp ((Kraus.mapLM B₂ ^ m).comp (conjLM Y Y)))))) := by
+  intro W₁ P₁ P₂ R₁ R₂ f₁ f₂
+  have hPWP : P₁.comp (W₁.comp P₁) = 0 := by
+    ext Z i j
+    simp only [LinearMap.comp_apply, LinearMap.zero_apply, Matrix.zero_apply, P₁,
+      unitalStationaryProj, LinearMap.coe_mk, AddHom.coe_mk, map_smul]
+    rw [hMean]; simp
+  have h1 : LinearMap.trace ℂ _ (P₁.comp (W₁.comp ((R₁ (m - 2 - j)).comp
+      ((conjLM X X).comp (P₂.comp (conjLM Y Y)))))) = f₁ (m - 2 - j) := by
+    rw [trace_comp_unitalStationaryProj]
+    simp [f₁, P₂, unitalStationaryProj, conjLM, map_smul, Matrix.mul_smul]
+  have h2 : LinearMap.trace ℂ _ ((R₁ j).comp (W₁.comp (P₁.comp
+      ((conjLM X X).comp (P₂.comp (conjLM Y Y)))))) = f₂ j := by
+    have hcomm : LinearMap.trace ℂ _ ((R₁ j).comp (W₁.comp (P₁.comp
+          ((conjLM X X).comp (P₂.comp (conjLM Y Y)))))) =
+        LinearMap.trace ℂ _ (P₁.comp ((conjLM X X).comp (P₂.comp ((conjLM Y Y).comp
+          ((R₁ j).comp W₁))))) := by
+      simpa only [Module.End.mul_eq_comp, LinearMap.comp_assoc] using
+        LinearMap.trace_mul_comm (R := ℂ) ((R₁ j).comp W₁)
+          (P₁.comp ((conjLM X X).comp (P₂.comp (conjLM Y Y))))
+    rw [hcomm, trace_comp_unitalStationaryProj]
+    simp [f₂, P₂, unitalStationaryProj, conjLM, Matrix.mul_smul, mul_comm]
+  have hE1j : Kraus.mapLM B₁ ^ j = P₁ + R₁ j := by simp [R₁, P₁]
+  have hE1k : Kraus.mapLM B₁ ^ (m - 2 - j) = P₁ + R₁ (m - 2 - j) := by simp [R₁, P₁]
+  have hE2m : Kraus.mapLM B₂ ^ m = P₂ + R₂ m := by simp [R₂, P₂]
+  have h0 : LinearMap.trace ℂ _ (P₁.comp (W₁.comp (P₁.comp ((conjLM X X).comp
+      ((Kraus.mapLM B₂ ^ m).comp (conjLM Y Y)))))) = 0 := by
+    have hz : P₁.comp (W₁.comp (P₁.comp ((conjLM X X).comp
+        ((Kraus.mapLM B₂ ^ m).comp (conjLM Y Y))))) = 0 := by
+      ext Z a b
+      change (P₁.comp (W₁.comp P₁))
+        (conjLM X X ((Kraus.mapLM B₂ ^ m) (conjLM Y Y Z))) a b = 0
+      rw [hPWP]; rfl
+    rw [hz, map_zero]
+  have hA : LinearMap.trace ℂ _ (P₁.comp (W₁.comp ((R₁ (m - 2 - j)).comp ((conjLM X X).comp
+      ((Kraus.mapLM B₂ ^ m).comp (conjLM Y Y)))))) =
+      f₁ (m - 2 - j) + LinearMap.trace ℂ _ (P₁.comp (W₁.comp ((R₁ (m - 2 - j)).comp
+        ((conjLM X X).comp ((R₂ m).comp (conjLM Y Y)))))) := by
+    rw [hE2m]; simp only [LinearMap.add_comp, LinearMap.comp_add, map_add, h1]
+  have hB : LinearMap.trace ℂ _ ((R₁ j).comp (W₁.comp (P₁.comp ((conjLM X X).comp
+      ((Kraus.mapLM B₂ ^ m).comp (conjLM Y Y)))))) =
+      f₂ j + LinearMap.trace ℂ _ ((R₁ j).comp (W₁.comp (P₁.comp
+        ((conjLM X X).comp ((R₂ m).comp (conjLM Y Y)))))) := by
+    rw [hE2m]; simp only [LinearMap.add_comp, LinearMap.comp_add, map_add, h2]
+  rw [hE1j, hE1k]
+  simp only [LinearMap.add_comp, LinearMap.comp_add, map_add, h0, zero_add, hA, hB]; ring
+
 /-- **Half-ring domain-wall energy limit as `m → ∞`:** for a mean-zero shifted interaction `hShift`
 satisfying `Tr(σ₁ W₁(1)) = 0` and geometric transfer-map remainder bounds `‖R_j a‖ ≤ C_j r^a`,
 the half-ring energy converges to the cut-bond term plus two convergent geometric series. -/
@@ -384,49 +618,7 @@ theorem tendsto_halfRingEnergy {d k₁ k₂ : ℕ} [NeZero k₁] [NeZero k₂]
               (mul_le_mul_of_nonneg_left (norm_conjLM_apply_le Y Z) (by positivity)))
               (norm_nonneg _)
         _ = _ := by ring) (W₁ 1)
-  have hCut : Tendsto (fun m : ℕ ↦ LinearMap.trace ℂ _
-        ((Kraus.mapLM B₁ ^ (m - 1)).comp ((bondTransfer B₁ B₂ X hShift).comp
-          ((Kraus.mapLM B₂ ^ (m - 1)).comp (conjLM Y Y)))))
-      atTop (𝓝 ((σ₂ * (Y * Yᴴ)).trace * (σ₁ * bondTransfer B₁ B₂ X hShift 1).trace)) := by
-    have hE₁ : Tendsto (fun m : ℕ ↦ Φ₁ (Kraus.mapLM B₁ ^ (m - 1))) atTop (𝓝 (Φ₁ P₁)) := by
-      have h0 := (tendsto_const_nhds (x := Φ₁ P₁)).add (hR₁0.comp (tendsto_sub_atTop_nat 1))
-      rw [add_zero] at h0
-      exact h0.congr fun m ↦ by
-        dsimp only [Function.comp_def, R₁, P₁]; rw [← map_add, add_sub_cancel]
-    have hE₂ : Tendsto (fun m : ℕ ↦ Φ₂ (Kraus.mapLM B₂ ^ (m - 1))) atTop (𝓝 (Φ₂ P₂)) := by
-      have h0 := (tendsto_const_nhds (x := Φ₂ P₂)).add (hR₂0.comp (tendsto_sub_atTop_nat 1))
-      rw [add_zero] at h0
-      exact h0.congr fun m ↦ by
-        dsimp only [Function.comp_def, R₂, P₂]; rw [← map_add, add_sub_cancel]
-    let b1 := (bondTransfer B₁ B₂ X hShift).toContinuousLinearMap
-    let cutMap : (Matrix (Fin k₁) (Fin k₁) ℂ →L[ℂ] Matrix (Fin k₁) (Fin k₁) ℂ) ×
-        (Matrix (Fin k₂) (Fin k₂) ℂ →L[ℂ] Matrix (Fin k₂) (Fin k₂) ℂ) → ℂ :=
-      fun p ↦ ∑ a : Fin k₁, ∑ b : Fin k₁,
-        (p.1 (b1 (p.2 (conjLM Y Y (Matrix.single a b 1))))) a b
-    have hcont : Continuous cutMap := continuous_finsetSum _ fun a _ ↦
-      continuous_finsetSum _ fun b _ ↦
-        (continuous_apply b).comp ((continuous_apply a).comp
-          (isBoundedBilinearMap_apply.continuous.comp
-            (continuous_fst.prodMk (b1.continuous.comp
-              (isBoundedBilinearMap_apply.continuous.comp
-                (continuous_snd.prodMk continuous_const))))))
-    have hlim := hcont.continuousAt.tendsto.comp (hE₁.prodMk_nhds hE₂)
-    have hval : cutMap (Φ₁ P₁, Φ₂ P₂) =
-        (σ₂ * (Y * Yᴴ)).trace * (σ₁ * bondTransfer B₁ B₂ X hShift 1).trace := by
-      have heq : cutMap (Φ₁ P₁, Φ₂ P₂) = LinearMap.trace ℂ _
-          (P₁.comp ((bondTransfer B₁ B₂ X hShift).comp (P₂.comp (conjLM Y Y)))) := by
-        rw [Matrix.linearMap_trace_eq_sum_apply_single]; rfl
-      rw [heq, trace_comp_unitalStationaryProj]
-      simp [P₂, unitalStationaryProj, conjLM, map_smul]
-    rw [hval] at hlim
-    exact hlim.congr fun m ↦ by
-      dsimp only [Function.comp_def, cutMap]
-      rw [Matrix.linearMap_trace_eq_sum_apply_single]; rfl
-  have hPWP : P₁.comp (W₁.comp P₁) = 0 := by
-    ext Z i j
-    simp only [LinearMap.comp_apply, LinearMap.zero_apply, Matrix.zero_apply, P₁,
-      unitalStationaryProj, LinearMap.coe_mk, AddHom.coe_mk, map_smul]
-    rw [hMean]; simp
+  have hCut := tendsto_trace_cut B₁ B₂ σ₁ σ₂ X Y hShift hR₁0 hR₂0
   have hSeries1 := (hf₁_sum.hasSum.tendsto_sum_nat).comp (tendsto_sub_atTop_nat 1)
   have hSeries2 := (hf₂_sum.hasSum.tendsto_sum_nat).comp (tendsto_sub_atTop_nat 1)
   have hGeoSum : ∀ n : ℕ, ∑ j ∈ Finset.range n, r ^ j ≤ (1 - r)⁻¹ := fun n ↦
@@ -497,95 +689,13 @@ theorem tendsto_halfRingEnergy {d k₁ k₂ : ℕ} [NeZero k₁] [NeZero k₂]
       _ ≤ K * (1 - r)⁻¹ * r ^ m :=
           mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (hGeoSum _) (by positivity))
             (pow_nonneg hr0 m)
-  have hErr3 : Tendsto (fun m : ℕ ↦ ∑ j ∈ Finset.range (m - 1),
-      LinearMap.trace ℂ _ ((R₁ j).comp (W₁.comp ((R₁ (m - 2 - j)).comp
-        ((conjLM X X).comp ((Kraus.mapLM B₂ ^ m).comp (conjLM Y Y))))))) atTop (𝓝 0) := by
-    let B₂bd := ‖Φ₂ P₂‖ + C₂
-    let M₃ := trBd₁ * ‖wCLM‖ * cXY * C₁ * C₁ * B₂bd
-    have hmr : Tendsto (fun m : ℕ ↦ M₃ * ((m - 1 : ℕ) : ℝ) * r ^ (m - 2)) atTop (𝓝 0) := by
-      have h1a : Tendsto (fun k : ℕ ↦ (k : ℝ) * r ^ k) atTop (𝓝 0) := by
-        simpa only [pow_one] using tendsto_pow_const_mul_const_pow_of_lt_one 1 hr0 hr1
-      have h1 : Tendsto (fun k : ℕ ↦ ((k + 1 : ℕ) : ℝ) * r ^ k) atTop (𝓝 0) := by
-        simpa only [add_mul, one_mul, add_zero, Nat.cast_add, Nat.cast_one] using
-          h1a.add (tendsto_pow_atTop_nhds_zero_of_lt_one hr0 hr1)
-      have h2 := (h1.comp (tendsto_sub_atTop_nat 2)).const_mul M₃; rw [mul_zero] at h2
-      refine h2.congr' ((eventually_ge_atTop 2).mono fun m hm ↦ ?_)
-      dsimp only [Function.comp_def]; rw [show m - 2 + 1 = m - 1 by omega, ← mul_assoc]
-    refine squeeze_zero_norm' ?_ hmr
-    filter_upwards [eventually_ge_atTop 2] with m hm
-    have hE₂bd : ‖Φ₂ (Kraus.mapLM B₂ ^ m)‖ ≤ B₂bd := by
-      rw [show Kraus.mapLM B₂ ^ m = P₂ + R₂ m by simp [R₂], map_add]
-      exact (norm_add_le _ _).trans (add_le_add le_rfl ((hR₂ m).trans (by
-        simpa only [mul_one] using mul_le_mul_of_nonneg_left (pow_le_one₀ hr0 hr1.le) hC₂.le)))
-    calc ‖∑ j ∈ Finset.range (m - 1), _‖
-        ≤ ∑ j ∈ Finset.range (m - 1), ‖LinearMap.trace ℂ _ ((R₁ j).comp (W₁.comp
-            ((R₁ (m - 2 - j)).comp ((conjLM X X).comp
-              ((Kraus.mapLM B₂ ^ m).comp (conjLM Y Y))))))‖ := norm_sum_le _ _
-      _ ≤ ∑ j ∈ Finset.range (m - 1), M₃ * r ^ (m - 2) := by
-          refine Finset.sum_le_sum fun j hj ↦ ?_
-          rw [Finset.mem_range] at hj
-          have hpow : r ^ j * r ^ (m - 2 - j) = r ^ (m - 2) := by
-            rw [← pow_add, show j + (m - 2 - j) = m - 2 by omega]
-          have hbd := norm_trace_comp6_le (R₁ j) W₁ (R₁ (m - 2 - j)) (conjLM X X)
-            (Kraus.mapLM B₂ ^ m) (conjLM Y Y) (by positivity) (norm_nonneg _) (by positivity)
-            (by positivity) (by positivity) (by positivity)
-            (fun Z ↦ ((Φ₁ (R₁ j)).le_opNorm Z).trans
-              (mul_le_mul_of_nonneg_right (hR₁ j) (norm_nonneg _)))
-            (fun Z ↦ wCLM.le_opNorm Z)
-            (fun Z ↦ ((Φ₁ (R₁ (m - 2 - j))).le_opNorm Z).trans
-              (mul_le_mul_of_nonneg_right (hR₁ _) (norm_nonneg _)))
-            (norm_conjLM_apply_le X)
-            (fun Z ↦ ((Φ₂ (Kraus.mapLM B₂ ^ m)).le_opNorm Z).trans
-              (mul_le_mul_of_nonneg_right hE₂bd (norm_nonneg _)))
-            (norm_conjLM_apply_le Y)
-          have hrhs : ((k₁ * k₁ : ℕ) : ℝ) * ((C₁ * r ^ j) * ‖wCLM‖ * (C₁ * r ^ (m - 2 - j)) *
-              (‖X‖ * ‖Xᴴ‖) * B₂bd * (‖Y‖ * ‖Yᴴ‖)) = M₃ * r ^ (m - 2) := by
-            dsimp only [M₃, trBd₁, cXY]; rw [← hpow]; ring
-          exact hbd.trans_eq hrhs
-      _ = M₃ * ((m - 1 : ℕ) : ℝ) * r ^ (m - 2) := by
-          rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]; ring
+  have hErr3 := tendsto_sum_trace_two_remainders W₁ R₁ (Kraus.mapLM B₂) P₂ X Y hr0 hr1 hC₁ hC₂
+    hR₁ hR₂
   have hTot := ((((hCut.add hSeries1).add hSeries2).add hErr1).add hErr2).add hErr3
   simp only [add_zero] at hTot
   refine hTot.congr' ((eventually_ge_atTop 2).mono fun m hm ↦ ?_)
   dsimp only; rw [dite_eq_left hm]; have : NeZero (m + m) := ⟨by omega⟩
-  have hsplit : halfRingEnergy B₁ B₂ X Y hShift m =
-      LinearMap.trace ℂ _ ((Kraus.mapLM B₁ ^ (m - 1)).comp ((bondTransfer B₁ B₂ X hShift).comp
-        ((Kraus.mapLM B₂ ^ (m - 1)).comp (conjLM Y Y)))) +
-      ∑ j ∈ Finset.range (m - 1), LinearMap.trace ℂ _
-        ((Kraus.mapLM B₁ ^ j).comp (W₁.comp ((Kraus.mapLM B₁ ^ (m - 2 - j)).comp
-          ((conjLM X X).comp ((Kraus.mapLM B₂ ^ m).comp (conjLM Y Y)))))) := by
-    have hsum : halfRingEnergy B₁ B₂ X Y hShift m =
-        (∑ j : Fin (m - 1), ⟪domainWallState B₁ B₂ X Y m, Matrix.toEuclideanLin
-          ((Interaction.translationInvariant (m + m) hShift).term ⟨j.val, by omega⟩)
-          (domainWallState B₁ B₂ X Y m)⟫_ℂ) +
-        ⟪domainWallState B₁ B₂ X Y m, Matrix.toEuclideanLin
-          ((Interaction.translationInvariant (m + m) hShift).term ⟨m - 1, by omega⟩)
-          (domainWallState B₁ B₂ X Y m)⟫_ℂ := by
-      rw [halfRingEnergy]
-      have heq := Fintype.sum_equiv (finCongr (by omega : m = m - 1 + 1))
-        (fun i : Fin m ↦ ⟪domainWallState B₁ B₂ X Y m, Matrix.toEuclideanLin
-          ((Interaction.translationInvariant (m + m) hShift).term ⟨i.val, by omega⟩)
-          (domainWallState B₁ B₂ X Y m)⟫_ℂ)
-        (fun i : Fin (m - 1 + 1) ↦ ⟪domainWallState B₁ B₂ X Y m, Matrix.toEuclideanLin
-          ((Interaction.translationInvariant (m + m) hShift).term ⟨i.val, by omega⟩)
-          (domainWallState B₁ B₂ X Y m)⟫_ℂ) fun _ ↦ rfl
-      rw [heq, Fin.sum_univ_castSucc]; rfl
-    rw [hsum, add_comm, inner_domainWallState_term_cut B₁ B₂ X Y hShift hm]
-    congr 1
-    let g : ℕ → ℂ := fun j ↦ if hj : j < m - 1 then
-      ⟪domainWallState B₁ B₂ X Y m, Matrix.toEuclideanLin
-        ((Interaction.translationInvariant (m + m) hShift).term ⟨j, by omega⟩)
-        (domainWallState B₁ B₂ X Y m)⟫_ℂ else 0
-    have htr : (∑ j : Fin (m - 1), ⟪domainWallState B₁ B₂ X Y m, Matrix.toEuclideanLin
-          ((Interaction.translationInvariant (m + m) hShift).term ⟨j.val, by omega⟩)
-          (domainWallState B₁ B₂ X Y m)⟫_ℂ) = ∑ j ∈ Finset.range (m - 1), g j := by
-      rw [← Fin.sum_univ_eq_sum_range g]
-      exact Finset.sum_congr rfl fun j _ ↦ by dsimp only [g]; rw [dite_eq_left j.isLt]
-    rw [htr]
-    refine Finset.sum_congr rfl fun j hj ↦ ?_
-    rw [Finset.mem_range] at hj; dsimp only [g]; rw [dite_eq_left hj]
-    exact inner_domainWallState_term_bulk B₁ B₂ X Y hShift (by omega)
-  rw [hsplit]
+  rw [halfRingEnergy_eq_cut_add_sum B₁ B₂ X Y hShift hm]
   have hBulk : ∀ j ∈ Finset.range (m - 1),
       LinearMap.trace ℂ _ ((Kraus.mapLM B₁ ^ j).comp (W₁.comp
         ((Kraus.mapLM B₁ ^ (m - 2 - j)).comp ((conjLM X X).comp
@@ -596,47 +706,8 @@ theorem tendsto_halfRingEnergy {d k₁ k₂ : ℕ} [NeZero k₁] [NeZero k₂]
       LinearMap.trace ℂ _ ((R₁ j).comp (W₁.comp (P₁.comp
         ((conjLM X X).comp ((R₂ m).comp (conjLM Y Y)))))) +
       LinearMap.trace ℂ _ ((R₁ j).comp (W₁.comp ((R₁ (m - 2 - j)).comp
-        ((conjLM X X).comp ((Kraus.mapLM B₂ ^ m).comp (conjLM Y Y)))))) := by
-    intro j _
-    have h1 : LinearMap.trace ℂ _ (P₁.comp (W₁.comp ((R₁ (m - 2 - j)).comp
-        ((conjLM X X).comp (P₂.comp (conjLM Y Y)))))) = f₁ (m - 2 - j) := by
-      rw [trace_comp_unitalStationaryProj]
-      simp [f₁, P₂, unitalStationaryProj, conjLM, map_smul, Matrix.mul_smul]
-    have h2 : LinearMap.trace ℂ _ ((R₁ j).comp (W₁.comp (P₁.comp
-        ((conjLM X X).comp (P₂.comp (conjLM Y Y)))))) = f₂ j := by
-      have hcomm : LinearMap.trace ℂ _ ((R₁ j).comp (W₁.comp (P₁.comp
-            ((conjLM X X).comp (P₂.comp (conjLM Y Y)))))) =
-          LinearMap.trace ℂ _ (P₁.comp ((conjLM X X).comp (P₂.comp ((conjLM Y Y).comp
-            ((R₁ j).comp W₁))))) := by
-        simpa only [Module.End.mul_eq_comp, LinearMap.comp_assoc] using
-          LinearMap.trace_mul_comm (R := ℂ) ((R₁ j).comp W₁)
-            (P₁.comp ((conjLM X X).comp (P₂.comp (conjLM Y Y))))
-      rw [hcomm, trace_comp_unitalStationaryProj]
-      simp [f₂, P₂, unitalStationaryProj, conjLM, Matrix.mul_smul, mul_comm]
-    have hE1j : Kraus.mapLM B₁ ^ j = P₁ + R₁ j := by simp [R₁, P₁]
-    have hE1k : Kraus.mapLM B₁ ^ (m - 2 - j) = P₁ + R₁ (m - 2 - j) := by simp [R₁, P₁]
-    have hE2m : Kraus.mapLM B₂ ^ m = P₂ + R₂ m := by simp [R₂, P₂]
-    have h0 : LinearMap.trace ℂ _ (P₁.comp (W₁.comp (P₁.comp ((conjLM X X).comp
-        ((Kraus.mapLM B₂ ^ m).comp (conjLM Y Y)))))) = 0 := by
-      have hz : P₁.comp (W₁.comp (P₁.comp ((conjLM X X).comp
-          ((Kraus.mapLM B₂ ^ m).comp (conjLM Y Y))))) = 0 := by
-        ext Z a b
-        change (P₁.comp (W₁.comp P₁))
-          (conjLM X X ((Kraus.mapLM B₂ ^ m) (conjLM Y Y Z))) a b = 0
-        rw [hPWP]; rfl
-      rw [hz, map_zero]
-    have hA : LinearMap.trace ℂ _ (P₁.comp (W₁.comp ((R₁ (m - 2 - j)).comp ((conjLM X X).comp
-        ((Kraus.mapLM B₂ ^ m).comp (conjLM Y Y)))))) =
-        f₁ (m - 2 - j) + LinearMap.trace ℂ _ (P₁.comp (W₁.comp ((R₁ (m - 2 - j)).comp
-          ((conjLM X X).comp ((R₂ m).comp (conjLM Y Y)))))) := by
-      rw [hE2m]; simp only [LinearMap.add_comp, LinearMap.comp_add, map_add, h1]
-    have hB : LinearMap.trace ℂ _ ((R₁ j).comp (W₁.comp (P₁.comp ((conjLM X X).comp
-        ((Kraus.mapLM B₂ ^ m).comp (conjLM Y Y)))))) =
-        f₂ j + LinearMap.trace ℂ _ ((R₁ j).comp (W₁.comp (P₁.comp
-          ((conjLM X X).comp ((R₂ m).comp (conjLM Y Y)))))) := by
-      rw [hE2m]; simp only [LinearMap.add_comp, LinearMap.comp_add, map_add, h2]
-    rw [hE1j, hE1k]
-    simp only [LinearMap.add_comp, LinearMap.comp_add, map_add, h0, zero_add, hA, hB]; ring
+        ((conjLM X X).comp ((Kraus.mapLM B₂ ^ m).comp (conjLM Y Y)))))) :=
+    fun j _ ↦ trace_bulk_eq B₁ B₂ σ₁ σ₂ X Y hShift hMean m j
   rw [Finset.sum_congr rfl hBulk]
   simp only [Finset.sum_add_distrib]
   have hrefl : ∑ j ∈ Finset.range (m - 1), f₁ (m - 2 - j) =
@@ -665,9 +736,9 @@ theorem trace_bondTransfer_cut_eq_bulk {d k₁ k₂ E : ℕ}
     (τ₁ * bondTransfer b₁ b₂ (K₁ * (U : Matrix (Fin E) (Fin E) ℂ) * K₂ᴴ) h 1).trace =
       (τ₁ * bondTransfer b₁ b₁ 1 h 1).trace := by
   have hUHU : (U : Matrix (Fin E) (Fin E) ℂ)ᴴ * (U : Matrix (Fin E) (Fin E) ℂ) = 1 :=
-    Matrix.mem_unitaryGroup_iff'.mp U.2
+    Matrix.mem_unitaryGroup_iff'.mp U.property
   have hUUH : (U : Matrix (Fin E) (Fin E) ℂ) * (U : Matrix (Fin E) (Fin E) ℂ)ᴴ = 1 :=
-    Matrix.mem_unitaryGroup_iff.mp U.2
+    Matrix.mem_unitaryGroup_iff.mp U.property
   have hK₁iso : K₁ᴴ * K₁ = 1 := hK₁
   have hK₂iso : K₂ᴴ * K₂ = 1 := hK₂
   have hPull₁ : ∀ i, K₁ᴴ * b₁ i = C₁ i * K₁ᴴ := fun i ↦ by

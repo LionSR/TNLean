@@ -149,7 +149,7 @@ private theorem uncleTransfer_pow_decomposition
   have hf1 := uncleDensityFunctional_one ρ htr
   have hPP : P * P = P := by
     ext X
-    simp [P, uncleDensityProjection, Module.End.mul_apply, hf1]
+    simp [P, uncleDensityProjection, mul_apply_eq_comp, hf1]
   have hPE : P * E = P := by
     apply LinearMap.ext
     intro X
@@ -158,7 +158,7 @@ private theorem uncleTransfer_pow_decomposition
     rw [uncleDensityFunctional_map A ρ hfix]
   have hEP : E * P = P := by
     ext X
-    simp [P, E, uncleDensityProjection, Module.End.mul_apply, hU]
+    simp [P, E, uncleDensityProjection, mul_apply_eq_comp, hU]
   have hPN : P * N = 0 := by
     change P * (E - P) = 0
     rw [mul_sub, hPE, hPP, sub_self]
