@@ -358,8 +358,7 @@ the identity versus brickwork $\mathrm{CZ}$ obstruction:
 \leanid{MPOTensor.not_exists_conjugation_pointwiseStandardForm_path_id_cz}.}
 As constructed in Section~\ref{sec:even-rank-resolution}, they \emph{are}
 strictly equivalent under complex conjugation through a continuous bond-four
-real commutator path (necessarily leaving both the pointwise-standard-form and
-single-spin three-layer loci).
+real commutator path, which leaves the pointwise-standard-form locus.
 
 \paragraph{A heuristic reading of $\det u$.} The following explains why the
 invariant behaves as it does; it is not a proof. In Case~I a real
@@ -386,36 +385,11 @@ locus if and only if they belong to the same case and satisfy
 $\det u_1=\det u_2$ and $\det v_1=\det v_2$. Whenever $\det u_1\neq\det u_2$
 or $\det v_1\neq\det v_2$, every continuous conjugation-invariant path between
 them must leave the pointwise-standard-form locus at some interior point
-$p\in(0,1)$. Real two-layer circuits (an on-site layer followed by an
-inter-site layer) and three-layer circuits of the order on-site, inter-site,
-on-site are nearest-neighbour. Other layer orders need not be: with each site
-written as two qubits $(a_i,b_i)$, an inter-site, an on-site and another
-inter-site layer of swaps send $a_i$ to $b_{i-2}$ and $b_i$ to $a_{i+2}$, an
-automaton of range two built from real layers. By
+$p\in(0,1)$. By
 (\ref{eq:mpu_symmetry_path_criterion_blocking_id_cz_det}), every continuous
 conjugation-invariant path from the identity to the brickwork
 $\prod_j\mathrm{CZ}_{j,j+1}$ must therefore leave the pointwise-standard-form
-(two-layer brickwork) locus at some $p\in(0,1)$. Any single-spin
-outer layer $A\otimes B$ satisfies
-$U_{\mathrm{unshift}}(A\otimes B)=V_{\mathrm{shift}}(B\otimes A)$ and absorbs
-into the pointwise-standard-form locus, and even for general real three-layer
-circuits $U_{\mathrm{unshift}}(U_2(p))V_{\mathrm{shift}}(V(p))U_{\mathrm{unshift}}(U_1(p))$
-with $U_1(p),V(p),U_2(p)\in O(4)$ and $V(p)$ continuous, any path whose
-$p=1$ outer layer satisfies $U_2(1)^\dagger=(P\otimes Q)D$ with real orthogonal
-$P,Q\in O(2)$ and real diagonal orthogonal $D$ (in particular a single-spin
-outer layer $A(p)\otimes B(p)$, $U_2(1)=\Id$, or $U_2(1)=\mathrm{CZ}$) forces
-$\det V(0)=1\neq-1=\det V(1)$ and hence cannot join the identity to brickwork
-$\mathrm{CZ}$.\footnote{Single-spin outer-layer absorption and real
-three-layer circuit obstruction between the identity and brickwork
-$\mathrm{CZ}$:
-\leanid{MPOTensor.twoSiteUnshiftedLayer_kronecker_eq_twoSiteShiftedLayer},
-\leanid{MPOTensor.hasTwoSiteStandardForm_of_singleSpin_interSite_onSite},
-\leanid{MPOTensor.threeLayerCircuitTensor},
-\leanid{MPOTensor.mpo_threeLayerCircuitTensor},
-\leanid{MPOTensor.not_exists_real_threeLayer_circuit_path_id_cz}, and
-\leanid{MPOTensor.not_exists_real_singleSpin_threeLayer_path_id_cz}.}
-Any escape must accordingly pass through non-standard-form real automata, such
-as general three-layer or higher-range circuits. On the same
+(two-layer brickwork) locus at some $p\in(0,1)$. On the same
 pointwise-standard-form locus, the even-rank classification realizes,
 separates, and exhausts all eight conjugation phases (four orthogonal and four
 symplectic), classifies the swap standard forms $(\mathbb S,\Id)$ and
@@ -440,49 +414,6 @@ blocked determinants and the same case, so the ``if'' direction of
 Theorem~\texttt{prop:conjsym-strict-equiv} at the blocked level is expected to
 join them by a path invariant under translation by two sites only. The
 obstruction is translation invariance by one standard-form site.
-
-\paragraph{Approaches that do not decide the question.}
-\begin{itemize}
-    \item Interpolating the gates: $\mathrm{CZ}\in O(4)$ has determinant $-1$;
-          with a spectator qubit $\mathrm{CZ}\otimes\Id\in SO(8)$, but the
-          overlapping three-qubit gates break invariance under translation by
-          one site unless further layers are added, and no such circuit for
-          the brickwork is known.
-    \item Conjugating the on-site layer of $\mathrm{CZ}$ into the inter-site
-          layer: the conjugating automaton has nonzero index, so no conjugation
-          path starting at the identity works.
-    \item Moving the sign between layers by single-qubit reflections: these have
-          determinant $+1$ on $\mathbb C^2\otimes\mathbb C^2$.
-    \item Determinants of $U^{(N)}$, also on translation sectors: they see only
-          $\det(uv)$.
-    \item The sign of $Z\overline Z$ for the conjugation gauge
-          $\overline{\mathcal W}=Z\mathcal WZ^{-1}$: this is the case of
-          Proposition~\texttt{corconj}, blind to $\det u$.
-\end{itemize}
-
-\paragraph{Obstruction to a multiplicative extension.} A multiplicative
-$\mathbb Z_2$-valued function on all real automata invariant under translation
-by one standard-form site cannot extend $\det u$. Let $S$ shift only the first
-qubit of every site by one site. It is real, of finite range and translation
-invariant, and it conjugates the on-site layer $A$ of $\mathrm{CZ}$, with
-$\det u=-1$, into the inter-site layer $B$, with $\det u=1$; a multiplicative
-function into any commutative monoid (and in particular into $\mathbb Z_2$ or
-$\mathbb C^\times$) takes the same value on $A$ and $SAS^{-1}$.\footnote{First-qubit
-shift conjugation of on-site $\mathrm{CZ}$ into inter-site $\mathrm{CZ}$ and
-nonexistence of a multiplicative extension of $\det u$ or $\det v$:
-\leanid{MPOTensor.firstQubitRightShiftTensor},
-\leanid{MPOTensor.mpo_firstQubitRightShiftTensor},
-\leanid{MPOTensor.isMPU_firstQubitRightShiftTensor},
-\leanid{MPOTensor.isInvariantUnderSymmetry_conjugation_firstQubitRightShiftTensor},
-\leanid{MPOTensor.mpo_firstQubitRightShift_conj_onSiteCZ},
-\leanid{MPOTensor.RealPairedQubitMPUHom},
-\leanid{MPOTensor.multiplicative_realMPU_invariant_eq_onSiteCZ_interSiteCZ},
-and
-\leanid{MPOTensor.not_exists_multiplicative_realMPU_extension_detU_or_detV}.}
-Section~\ref{sec:even-rank-resolution} resolves the remaining question in the
-negative: $\det u$ admits no path-invariant extension even on index-zero real
-automata, because the identity and brickwork $\mathrm{CZ}$ are joined by an
-explicit continuous real unitary MPO path.
 
 \section{Resolution for even-rank conjugation}
 \label{sec:even-rank-resolution}
