@@ -185,7 +185,6 @@ theorem iIndex_eq_wielandtIndex_of_two_le
   rw [iIndex_eq_max_one_wielandtIndex A hA]
   have hpos : 1 ≤ Kraus.wielandtIndex A := by
     by_contra hlt
-    have h0 : Kraus.wielandtIndex A = 0 := by omega
     have hfull0 : Kraus.wordSpan A 0 = ⊤ := by
       have hfrom := Kraus.hasFullWordSpanFrom_wielandtIndex A hA 0 (by omega)
       exact hfrom

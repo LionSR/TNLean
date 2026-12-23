@@ -212,7 +212,7 @@ theorem exists_blockDiagonal_boundary_chainGroundSpace_of_global_cut_of_openBoun
       cyclicTranslateState s ψ ∈
         chainGroundSpace (toTensorFromBlocks (μ := μ) A) L N :=
     cyclicTranslateState_mem_chainGroundSpace
-      (toTensorFromBlocks (μ := μ) A) hN hLN s hψ
+      (toTensorFromBlocks (μ := μ) A) hLN s hψ
   obtain ⟨Y, hψY⟩ := hOpenBoundary hTranslate
   have hXsum :
       ψ = ∑ j : Fin r, groundSpaceMap (A j) N ((μ j) ^ N • X j) := by
@@ -314,7 +314,7 @@ theorem exists_blockDiagonal_boundary_chainGroundSpace_of_global_cut_bnt_c1_pgvw
     obtain ⟨X, hX, _⟩ :=
       exists_blockDiagonal_boundary_of_chainGroundSpace_toTensorFromBlocks_of_bnt_unital_c1_pgvwc07
         μ A hr hμ hIrr hLeft hOverlap hBlocks hBlk hL₀ hUnital
-          hN hL hLN hRange hφ
+          hL hLN hRange hφ
     exact ⟨X, hX⟩
   · apply wordTupleSpanTop_of_ge_of_bnt_directSum_unital_c1_pgvwc07
       A hr hIrr hLeft hOverlap hBlocks hBlk hL₀ hUnital
@@ -405,7 +405,6 @@ theorem
         ⨆ j : Fin r, chainGroundSpace (A j) L N ∧
       iSupIndep (fun j : Fin r ↦ groundSpace (A j) N) := by
   classical
-  have hN : 0 < N := by omega
   have hLN : L ≤ N := by omega
   have hClose :
       chainGroundSpace (toTensorFromBlocks (μ := μ) A) L N ≤
@@ -418,7 +417,7 @@ theorem
   refine ⟨?_, ?_⟩
   · exact
       chainGroundSpace_toTensorFromBlocks_eq_iSup_chainGroundSpace_of_boundary_closing
-        μ A hμ hN hLN hClose
+        μ A hμ hLN hClose
   · exact
       groundSpace_iSupIndep_of_ge_of_bnt_directSum_unital_c1_pgvwc07_of_dualFixedPoint
         A hr hIrr hBlocks Λ hΛ hDualFixed hBlk hL₀ hUnital (by omega)

@@ -164,11 +164,11 @@ private theorem hamiltonian_uncleInteraction_apply_eq_zero_of_parent_windows
       ((WithLp.linearEquiv 2 ℂ (NSiteSpace α N)).symm ψ) = 0 := by
   have : NeZero N := ⟨by omega⟩
   have hNpos : 0 < N := by omega
-  rw [chainGroundSpace, dite_eq_left ⟨hNpos, hN⟩] at hψ
+  rw [chainGroundSpace, ite_eq_left hN] at hψ
   simp only [Submodule.mem_iInf, Submodule.mem_comap] at hψ
   have hlocal (i : Fin N) (τ : Fin N → α) :
       Matrix.toEuclideanLin (uncleInteraction A B R L)
-        (LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) 2 i τ)
+        (LinearMap.withLpMap 2 (cyclicRestrictₗ 2 i τ)
           ((WithLp.linearEquiv 2 ℂ (NSiteSpace α N)).symm ψ)) = 0 := by
     apply hC
     apply (mem_map_groundSpace_iff C 2 _).mpr
@@ -227,8 +227,8 @@ theorem span_mpv_le_ker_hamiltonian_uncleInteraction
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hv
   rcases hv with rfl | rfl
   · exact hamiltonian_uncleInteraction_apply_eq_zero_of_mem_chainGroundSpace_left A B R L hN _
-      (mpv_mem_chainGroundSpace A 2 N (by omega) hN)
+      (mpv_mem_chainGroundSpace A 2 N hN)
   · exact hamiltonian_uncleInteraction_apply_eq_zero_of_mem_chainGroundSpace_right A B R L hN _
-      (mpv_mem_chainGroundSpace B 2 N (by omega) hN)
+      (mpv_mem_chainGroundSpace B 2 N hN)
 
 end MPSTensor

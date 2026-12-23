@@ -51,7 +51,7 @@ theorem
       ⨆ j : Fin r, groundSpace (A j) N := by
   classical
   apply chainGroundSpace_toTensorFromBlocks_le_iSup_groundSpace
-    (μ := μ) (A := A) hμ hN hL hLN
+    (μ := μ) (A := A) hμ hL hLN
   intro M hM
   have hMpos : 0 < M := lt_of_lt_of_le hL hM
   have hbound :

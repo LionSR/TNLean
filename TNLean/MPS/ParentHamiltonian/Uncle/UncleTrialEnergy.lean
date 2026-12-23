@@ -104,7 +104,7 @@ theorem re_inner_hamiltonian_uncleInteraction_trial_eq_sum_endpoints
       (((Fintype.card α ^ 2 : ℕ) : ℝ)⁻¹) * ∑ i ∈ uncleTrialEndpointBonds N hN,
         ∑ τ : (Fin (6 * N + 1) → α),
           ‖Matrix.toEuclideanLin
-              (uncleInteraction A B R L) (LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) 2 i τ)
+              (uncleInteraction A B R L) (LinearMap.withLpMap 2 (cyclicRestrictₗ 2 i τ)
                   φ)‖ ^ 2 := by
   let φ := (WithLp.linearEquiv 2 ℂ (NSiteSpace α (6 * N + 1))).symm
     (uncleTwoWallTrialSource A B R L N)
@@ -117,8 +117,8 @@ theorem re_inner_hamiltonian_uncleInteraction_trial_eq_sum_endpoints
   change Complex.reCLM (∑ i ∈ uncleTrialEndpointBonds N hN, c •
     ∑ τ : (Fin (6 * N + 1) → α),
       inner ℂ (Matrix.toEuclideanLin
-          (uncleInteraction A B R L) (LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) 2 i τ) φ))
-        (LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) 2 i τ) φ)) = _
+          (uncleInteraction A B R L) (LinearMap.withLpMap 2 (cyclicRestrictₗ 2 i τ) φ))
+        (LinearMap.withLpMap 2 (cyclicRestrictₗ 2 i τ) φ)) = _
   simp only [map_sum, map_smul, smul_eq_mul, Complex.reCLM_apply]
   simp_rw [re_inner_uncleInteraction_eq_norm_sq]
   rw [Finset.mul_sum]
@@ -136,7 +136,7 @@ theorem re_inner_hamiltonian_uncleInteraction_trial_le_endpoint_norms
     (⟪Matrix.toEuclideanLin
         (translationInvariant (6 * N + 1) (uncleInteraction A B R L)).hamiltonian φ, φ⟫_ℂ).re ≤
       (((Fintype.card α ^ 2 : ℕ) : ℝ)⁻¹) * ∑ i ∈ uncleTrialEndpointBonds N hN,
-        ∑ τ : (Fin (6 * N + 1) → α), ‖LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) 2 i
+        ∑ τ : (Fin (6 * N + 1) → α), ‖LinearMap.withLpMap 2 (cyclicRestrictₗ 2 i
             τ) φ‖ ^ 2 := by
   dsimp only
   rw [re_inner_hamiltonian_uncleInteraction_trial_eq_sum_endpoints A B R L N hN]

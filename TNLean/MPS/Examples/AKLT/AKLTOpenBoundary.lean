@@ -108,7 +108,7 @@ theorem aklt_ker_hamiltonian_parentChainInteraction_two_le_map_groundSpace {N : 
       (by norm_num) (by omega : 2 + 1 ≤ N)
     intro s hs τ
     let i : Fin N := ⟨s, by omega⟩
-    rw [← cyclicRestrictₗ_eq_contiguousRestrictₗ hNpos (by omega) (i := i) hs]
+    rw [← cyclicRestrictₗ_eq_contiguousRestrictₗ (i := i) hs]
     apply aklt_mem_groundSpace_three_of_inLeftGround_of_inRightGround
     · intro j
       rw [cyclicRestrictₗ_restrictLast]

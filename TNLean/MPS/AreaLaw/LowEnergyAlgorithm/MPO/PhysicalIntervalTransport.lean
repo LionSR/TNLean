@@ -559,7 +559,6 @@ theorem inward_effective_cuts (L ell p q : ℕ)
   have hqLower : q - ell ≤ q' := by
     change q - ell ≤ min q (L - ell)
     omega
-  have hspan : p' + 2 * ell + 1 ≤ q' := by omega
   have hmidOrder : p' ≤ q' := by omega
   have hgap : 2 * ell + 1 ≤ q' - p' := by omega
   have hleft : p' - p ≤ ell := by omega

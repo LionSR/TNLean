@@ -75,19 +75,19 @@ theorem closure_property_boundary_restriction_eq_of_fixed_boundary_letters
     {ψ : NSiteSpace α (M + 1)}
     (η : α) (μ : Fin (M + 1 - (L₀ + 1)) → α)
     (hfixed : ∀ j : α,
-      cyclicRestrictₗ (show 0 < M + 1 by omega) L₀
+      cyclicRestrictₗ L₀
           (cyclicForwardSite (⟨M, by omega⟩ : Fin (M + 1)) 1)
           (fun k => if (k.val + (M + 1) - (⟨M, by omega⟩ : Fin (M + 1)).val) %
                 (M + 1) = 0 then j else wrappedMiddleBackground L₀ (M + 1) η μ k) ψ =
-        cyclicRestrictₗ (show 0 < M + 1 by omega) L₀
+        cyclicRestrictₗ L₀
           (cyclicForwardSite (⟨M + 1 - L₀, by omega⟩ : Fin (M + 1)) 1)
           (fun k => if (k.val + (M + 1) -
                 (⟨M + 1 - L₀, by omega⟩ : Fin (M + 1)).val) % (M + 1) = 0 then j
               else mirrorMiddleBackground L₀ (M + 1) η μ k) ψ) :
-    cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1)
+    cyclicRestrictₗ (L₀ + 1)
         ⟨M, by omega⟩
         (wrappedMiddleBackground L₀ (M + 1) η μ) ψ =
-      cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1)
+      cyclicRestrictₗ (L₀ + 1)
         ⟨M + 1 - L₀, by omega⟩
         (mirrorMiddleBackground L₀ (M + 1) η μ) ψ := by
   apply eq_of_forall_restrictFirst_eq
@@ -115,7 +115,7 @@ theorem closure_property_boundary_closing_product_eq_of_chainGroundSpace [Finite
     (YAt : (i : Fin (M + 1)) → (Fin (M + 1) → α) →
       Matrix (Fin D) (Fin D) ℂ)
     (hYAt : ∀ (i : Fin (M + 1)) (τ : Fin (M + 1) → α),
-      cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1) i τ ψ =
+      cyclicRestrictₗ (L₀ + 1) i τ ψ =
         groundSpaceMap A (L₀ + 1) (YAt i τ))
     (η : α) (μ : Fin (M + 1 - (L₀ + 1)) → α) :
     ∀ (j : α) (σ : Fin L₀ → α),
@@ -144,7 +144,7 @@ theorem closure_property_boundary_right_products_eq_of_chainGroundSpace [Finite 
     (YAt : (i : Fin (M + 1)) → (Fin (M + 1) → α) →
       Matrix (Fin D) (Fin D) ℂ)
     (hYAt : ∀ (i : Fin (M + 1)) (τ : Fin (M + 1) → α),
-      cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1) i τ ψ =
+      cyclicRestrictₗ (L₀ + 1) i τ ψ =
         groundSpaceMap A (L₀ + 1) (YAt i τ))
     (η : α) (μ : Fin (M + 1 - (L₀ + 1)) → α) :
     ∀ j : α,
@@ -182,11 +182,11 @@ theorem closure_property_fixed_boundary_letter_eq_of_chainGroundSpace [Finite α
     (hψ : ψ ∈ chainGroundSpace A (L₀ + 1) (M + 1))
     (hψX : ψ = groundSpaceMap A (M + 1) X)
     (η : α) (μ : Fin (M + 1 - (L₀ + 1)) → α) (j : α) :
-    cyclicRestrictₗ (show 0 < M + 1 by omega) L₀
+    cyclicRestrictₗ L₀
         (cyclicForwardSite ⟨M, by omega⟩ 1)
         (fun k => if (k.val + (M + 1) - (⟨M, by omega⟩ : Fin (M + 1)).val) %
               (M + 1) = 0 then j else wrappedMiddleBackground L₀ (M + 1) η μ k) ψ =
-      cyclicRestrictₗ (show 0 < M + 1 by omega) L₀
+      cyclicRestrictₗ L₀
         (cyclicForwardSite ⟨M + 1 - L₀, by omega⟩ 1)
         (fun k => if (k.val + (M + 1) -
               (⟨M + 1 - L₀, by omega⟩ : Fin (M + 1)).val) % (M + 1) = 0 then j
@@ -194,7 +194,7 @@ theorem closure_property_fixed_boundary_letter_eq_of_chainGroundSpace [Finite α
   classical
   have : Fintype α := Fintype.ofFinite α
   obtain ⟨YAt, hYAt⟩ :=
-    chainGroundSpace_window_witnesses A (show 0 < M + 1 by omega)
+    chainGroundSpace_window_witnesses A
       (show L₀ + 1 ≤ M + 1 by omega) hψ
   have hLeft := cyclicRestrictₗ_restrictFirst_groundSpaceMap
     (A := A) (show 0 < M + 1 by omega) (show L₀ + 1 ≤ M + 1 by omega)
@@ -221,16 +221,16 @@ theorem closure_property_boundary_restriction_eq_of_chainGroundSpace [Finite α]
     (hψ : ψ ∈ chainGroundSpace A (L₀ + 1) (M + 1))
     (hψX : ψ = groundSpaceMap A (M + 1) X)
     (η : α) (μ : Fin (M + 1 - (L₀ + 1)) → α) :
-    cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1)
+    cyclicRestrictₗ (L₀ + 1)
         ⟨M, by omega⟩
         (wrappedMiddleBackground L₀ (M + 1) η μ) ψ =
-      cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1)
+      cyclicRestrictₗ (L₀ + 1)
         ⟨M + 1 - L₀, by omega⟩
         (mirrorMiddleBackground L₀ (M + 1) η μ) ψ := by
   classical
   have : Fintype α := Fintype.ofFinite α
   obtain ⟨YAt, hYAt⟩ :=
-    chainGroundSpace_window_witnesses A (show 0 < M + 1 by omega)
+    chainGroundSpace_window_witnesses A
       (show L₀ + 1 ≤ M + 1 by omega) hψ
   refine closure_property_boundary_restriction_eq_of_first_products
     (A := A) hL₀ (le_of_lt hM) η μ
@@ -289,8 +289,8 @@ theorem wrapped_mirror_witness_agree_of_chainGroundSpace [Finite α]
     Ywrap Ymirror η μ ?_
   intro j
   have hψred : ψ ∈ chainGroundSpace A (L₀ + 1) (M + 1) :=
-    chainGroundSpace_le_chainGroundSpace_of_le (A := A) (by omega) (by omega) hLN hψ
-  obtain ⟨YAt, hYAt⟩ := chainGroundSpace_window_witnesses A (by omega) (by omega) hψred
+    chainGroundSpace_le_chainGroundSpace_of_le (A := A) (by omega) hLN hψ
+  obtain ⟨YAt, hYAt⟩ := chainGroundSpace_window_witnesses A (by omega) hψred
   let wrapPos : Fin (M + 1) := ⟨M, by omega⟩
   let mirrorPos : Fin (M + 1) := ⟨M + 1 - L₀, by omega⟩
   let τp := wrappedMiddleBackground L₀ (M + 1) η μ
@@ -338,7 +338,7 @@ theorem chainGroundSpace_le_mpvSubmodule_of_isNBlkInjective_full_ring [Finite α
   intro ψ hψ
   have hψGS : ψ ∈ groundSpace A (L₀ + 1) :=
     chainGroundSpace_le_groundSpace_of_isNBlkInjective
-      hInj hL₀ (by omega) (by omega) (le_refl _) hψ
+      hInj hL₀ (by omega) (le_refl _) hψ
   obtain ⟨X, hX⟩ := hψGS
   have hLetters : ∀ a : α, X * A a = A a * X :=
     full_ring_boundary_intertwines_of_chainGroundSpace hInj hL₀ hψ hX.symm
@@ -365,7 +365,7 @@ theorem chainGroundSpace_le_mpvSubmodule_of_normal_range_reduction [Finite α]
   · have hLe : chainGroundSpace A L (L₀ + 1) ≤
         chainGroundSpace A (L₀ + 1) (L₀ + 1) :=
       chainGroundSpace_le_chainGroundSpace_of_le
-        (A := A) (by omega) (by omega) hLN
+        (A := A) (by omega) hLN
     exact hLe.trans
       (chainGroundSpace_le_mpvSubmodule_of_isNBlkInjective_full_ring hInj hL₀)
   exact chainGroundSpace_le_mpvSubmodule_of_isNBlkInjective_of_wrapped_witness_comparison
@@ -389,6 +389,6 @@ theorem chainGroundSpace_eq_mpvSubmodule_normal [Finite α] {A : MPTensor α (Fi
   · intro ψ hψ
     rw [mpvSubmodule, Submodule.mem_span_singleton] at hψ
     obtain ⟨c, rfl⟩ := hψ
-    exact Submodule.smul_mem _ c (mpv_mem_chainGroundSpace A L N (by omega) hLN)
+    exact Submodule.smul_mem _ c (mpv_mem_chainGroundSpace A L N hLN)
 
 end MPSTensor

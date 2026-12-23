@@ -463,12 +463,10 @@ theorem graphNeighborhood_singleton_subset_ringArc [NeZero N] {x W : ℕ}
   refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
   by_cases hm0 : 0 ≤ m
   · lift m to ℕ using hm0
-    have hmW : m ≤ W := by omega
     rw [fin_add_natCast_val (x := ⟨x, by omega⟩) (by simpa using by omega)]
     simp; omega
   · set d : ℕ := (-m).toNat
     have hmd : m = -(d : ℤ) := by omega
-    have hdW : d ≤ W := by omega
     rw [hmd, fin_add_neg_natCast_val (x := ⟨x, by omega⟩) (by simpa using by omega)]
     simp; omega
 
@@ -493,7 +491,6 @@ private theorem straddling_cell_subset_endpoints [NeZero N] {L R r : ℕ} (hLR :
       (cycleGraph N).edist ⟨R, by omega⟩ x ≤ r := by
     by_cases hm0 : 0 ≤ m
     · lift m to ℕ using hm0
-      have hmr : m ≤ r := by omega
       have hxv : y.val = x.val + m := by
         rw [hyeq, fin_add_natCast_val (by omega)]
       right
@@ -507,7 +504,6 @@ private theorem straddling_cell_subset_endpoints [NeZero N] {L R r : ℕ} (hLR :
       rwa [Finset.mem_singleton.mp hz] at hle
     · set k : ℕ := (-m).toNat
       have hmk : m = -(k : ℤ) := by omega
-      have hkr : k ≤ r := by omega
       have hxv : y.val = x.val - k := by
         rw [hyeq, hmk, fin_add_neg_natCast_val (by omega)]
       left

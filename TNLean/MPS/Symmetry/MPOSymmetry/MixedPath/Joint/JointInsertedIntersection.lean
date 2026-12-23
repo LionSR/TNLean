@@ -137,7 +137,7 @@ theorem contiguousRestrictₗ_blockInsertedGroundSpace_mem
     (W : (x : Fin r) → Matrix (Fin (dim x)) (Fin (dim x)) ℂ)
     {N L : ℕ} (hL : 0 < L) (s : ℕ) (hs : s + L ≤ N)
     (τ : Cfg d N) {ψ : NSiteSpace (Fin d) N} (hψ : ψ ∈ blockInsertedGroundSpace A W N) :
-    contiguousRestrictₗ s L hs τ ψ ∈ blockInsertedGroundSpace A W L := by
+    contiguousRestrictₗ s L τ ψ ∈ blockInsertedGroundSpace A W L := by
   apply contiguousRestrictₗ_mem_of_restriction_closed (blockInsertedGroundSpace A W)
     ?_ ?_ hL s hs τ hψ
   · intro M hM φ hφ j

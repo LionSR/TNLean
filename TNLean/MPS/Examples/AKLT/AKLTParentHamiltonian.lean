@@ -301,8 +301,8 @@ theorem aklt_chainGroundSpace_two_le_chainGroundSpace_three {N : ℕ} (hN : 3 �
     chainGroundSpace akltTensor 2 N ≤ chainGroundSpace akltTensor 3 N := by
   have hNpos : 0 < N := by omega
   intro ψ hψ
-  rw [chainGroundSpace, dite_eq_left ⟨hNpos, by omega⟩] at hψ
-  rw [chainGroundSpace, dite_eq_left ⟨hNpos, hN⟩]
+  rw [chainGroundSpace, ite_eq_left (by omega)] at hψ
+  rw [chainGroundSpace, ite_eq_left hN]
   simp only [Submodule.mem_iInf, Submodule.mem_comap] at hψ ⊢
   intro i τ
   apply aklt_mem_groundSpace_three_of_inLeftGround_of_inRightGround
@@ -334,7 +334,7 @@ theorem aklt_chainGroundSpace_two_eq_mpvSubmodule {N : ℕ} (hN : 3 ≤ N) :
   · intro ψ hψ
     rw [mpvSubmodule, Submodule.mem_span_singleton] at hψ
     obtain ⟨a, rfl⟩ := hψ
-    exact Submodule.smul_mem _ a (mpv_mem_chainGroundSpace akltTensor 2 N (by omega) (by omega))
+    exact Submodule.smul_mem _ a (mpv_mem_chainGroundSpace akltTensor 2 N (by omega))
 
 /-- The two-site AKLT parent Hamiltonian on a periodic chain of \(N\ge3\) sites
 has a unique ground state, arXiv:2011.12127, line 2095: the AKLT state is nonzero and spans

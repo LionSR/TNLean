@@ -132,8 +132,8 @@ theorem contiguous_mem_groundSpace_toTensorFromBlocks
     {L₀ L N : ℕ} (hSpan : ∀ n ≥ L₀, WordTupleSpanTop A n)
     (hL : L₀ + 1 ≤ L) (hLN : L ≤ N)
     {ψ : NSiteSpace α N}
-    (hwindow : ∀ (s : ℕ) (hs : s + L ≤ N) (τ : Fin N → α),
-      contiguousRestrictₗ s L hs τ ψ ∈
+    (hwindow : ∀ s : ℕ, s + L ≤ N → ∀ τ : Fin N → α,
+      contiguousRestrictₗ s L τ ψ ∈
         groundSpace (toTensorFromBlocks (μ := μ) A) L) :
     ψ ∈ groundSpace (toTensorFromBlocks (μ := μ) A) N := by
   classical

@@ -35,9 +35,9 @@ theorem contiguousRestrictₗ_mem_of_restriction_closed
       φ ∈ S (M + 1) → ∀ i : Fin d, restrictFirst φ i ∈ S M)
     {N L : ℕ} (hL : 0 < L) (s : ℕ) (hs : s + L ≤ N)
     (τ : Cfg d N) {ψ : NSiteSpace (Fin d) N} (hψ : ψ ∈ S N) :
-    contiguousRestrictₗ s L hs τ ψ ∈ S L := by
+    contiguousRestrictₗ s L τ ψ ∈ S L := by
   suffices h : ∀ k M, N - M = k → 0 < M → ∀ t (ht : t + M ≤ N),
-      contiguousRestrictₗ t M ht τ ψ ∈ S M by
+      contiguousRestrictₗ t M τ ψ ∈ S M by
     exact h (N - L) L rfl hL s hs
   intro k
   induction k with
@@ -47,7 +47,7 @@ theorem contiguousRestrictₗ_mem_of_restriction_closed
       subst M
       have ht0 : t = 0 := by omega
       subst t
-      have hfull : contiguousRestrictₗ 0 N ht τ ψ = ψ := by
+      have hfull : contiguousRestrictₗ 0 N τ ψ = ψ := by
         ext σ
         simp only [contiguousRestrictₗ_apply, contiguousCfg_zero_full]
       rw [hfull]
@@ -55,17 +55,17 @@ theorem contiguousRestrictₗ_mem_of_restriction_closed
   | succ k ih =>
       intro M hgap hM t ht
       have hgap' : N - (M + 1) = k := by omega
-      have hMN : M + 1 ≤ N := by omega
       cases t with
       | zero =>
           have hlong := ih (M + 1) hgap' (by omega) 0 (by omega)
           have hshort := hLast hM hlong (τ ⟨M, by omega⟩)
-          simpa only [contiguousRestrictₗ_restrictLast, Nat.zero_add,
+          simpa only [contiguousRestrictₗ_restrictLast 0 M (by omega : 0 + (M + 1) ≤ N),
+            Nat.zero_add,
             Function.update_eq_self] using hshort
       | succ t =>
           have hlong := ih (M + 1) hgap' (by omega) t (by omega)
           have hshort := hFirst hM hlong (τ ⟨t, by omega⟩)
-          simpa only [contiguousRestrictₗ_restrictFirst,
+          simpa only [contiguousRestrictₗ_restrictFirst t M (by omega : t + (M + 1) ≤ N),
             Function.update_eq_self] using hshort
 
 namespace MPOSymmetry
@@ -103,7 +103,7 @@ theorem contiguousRestrictₗ_insertedGroundSpace_mem
     {N L : ℕ} (hL : 0 < L) (s : ℕ) (hs : s + L ≤ N)
     (τ : Cfg d N) {ψ : NSiteSpace (Fin d) N}
     (hψ : ψ ∈ insertedGroundSpace A W N) :
-    contiguousRestrictₗ s L hs τ ψ ∈ insertedGroundSpace A W L :=
+    contiguousRestrictₗ s L τ ψ ∈ insertedGroundSpace A W L :=
   contiguousRestrictₗ_mem_of_restriction_closed (insertedGroundSpace A W)
     (fun {_M} hM {_φ} hφ j => restrictLast_insertedGroundSpace_mem A W hM hφ j)
     (fun {_M} hM {_φ} hφ i => restrictFirst_insertedGroundSpace_mem A W hM hφ i)

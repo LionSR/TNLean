@@ -63,30 +63,30 @@ leaving every other label unchanged.
 
 This is the label configuration `T_{j,g} α` of FBC25
 (arXiv:2502.20257, lines 4325--4335). -/
-def chainLabelAction (hN : 2 ≤ N) (j : Fin N) (g : G) (α : Fin N → G) :
+def chainLabelAction (j : Fin N) (g : G) (α : Fin N → G) :
     Fin N → G :=
-  MPSTensor.replaceWindow 2 hN j α
+  MPSTensor.replaceWindow 2 j α
     ![MPSTensor.extractWindow 2 j α 0 * g⁻¹, g * MPSTensor.extractWindow 2 j α 1]
 
 @[simp]
 theorem extractWindow_chainLabelAction_zero (hN : 2 ≤ N) (j : Fin N) (g : G)
     (α : Fin N → G) :
-    MPSTensor.extractWindow 2 j (chainLabelAction hN j g α) 0 =
+    MPSTensor.extractWindow 2 j (chainLabelAction j g α) 0 =
       MPSTensor.extractWindow 2 j α 0 * g⁻¹ := by
-  rw [chainLabelAction, MPSTensor.extractWindow_replaceWindow]
+  rw [chainLabelAction, MPSTensor.extractWindow_replaceWindow 2 hN]
   rfl
 
 @[simp]
 theorem extractWindow_chainLabelAction_one (hN : 2 ≤ N) (j : Fin N) (g : G)
     (α : Fin N → G) :
-    MPSTensor.extractWindow 2 j (chainLabelAction hN j g α) 1 =
+    MPSTensor.extractWindow 2 j (chainLabelAction j g α) 1 =
       g * MPSTensor.extractWindow 2 j α 1 := by
-  rw [chainLabelAction, MPSTensor.extractWindow_replaceWindow]
+  rw [chainLabelAction, MPSTensor.extractWindow_replaceWindow 2 hN]
   rfl
 
 @[simp]
-theorem chainLabelAction_one (hN : 2 ≤ N) (j : Fin N) (α : Fin N → G) :
-    chainLabelAction hN j (1 : G) α = α := by
+theorem chainLabelAction_one (j : Fin N) (α : Fin N → G) :
+    chainLabelAction j (1 : G) α = α := by
   have hvec : (![MPSTensor.extractWindow 2 j α 0 * (1 : G)⁻¹,
       (1 : G) * MPSTensor.extractWindow 2 j α 1] : Fin 2 → G) =
       MPSTensor.extractWindow 2 j α := by
@@ -98,15 +98,15 @@ theorem chainLabelAction_one (hN : 2 ≤ N) (j : Fin N) (α : Fin N → G) :
 Gauss leg actions do. -/
 theorem chainLabelAction_chainLabelAction (hN : 2 ≤ N) (j : Fin N) (g h : G)
     (α : Fin N → G) :
-    chainLabelAction hN j g (chainLabelAction hN j h α) =
-      chainLabelAction hN j (g * h) α := by
-  have hvec : (![MPSTensor.extractWindow 2 j (chainLabelAction hN j h α) 0 * g⁻¹,
-      g * MPSTensor.extractWindow 2 j (chainLabelAction hN j h α) 1] : Fin 2 → G) =
+    chainLabelAction j g (chainLabelAction j h α) =
+      chainLabelAction j (g * h) α := by
+  have hvec : (![MPSTensor.extractWindow 2 j (chainLabelAction j h α) 0 * g⁻¹,
+      g * MPSTensor.extractWindow 2 j (chainLabelAction j h α) 1] : Fin 2 → G) =
       ![MPSTensor.extractWindow 2 j α 0 * (g * h)⁻¹,
         g * h * MPSTensor.extractWindow 2 j α 1] := by
     funext k
     fin_cases k <;>
-      simp [extractWindow_chainLabelAction_zero, extractWindow_chainLabelAction_one,
+      simp [extractWindow_chainLabelAction_zero hN, extractWindow_chainLabelAction_one hN,
         mul_assoc, mul_inv_rev]
   rw [chainLabelAction, hvec, chainLabelAction,
     MPSTensor.replaceWindow_replaceWindow_same, chainLabelAction]
@@ -117,17 +117,17 @@ bijection `T_{j,g}` used to reindex the sum over gauge-label configurations in
 FBC25 (arXiv:2502.20257, lines 4325--4335). -/
 def chainLabelActionEquiv (hN : 2 ≤ N) (j : Fin N) (g : G) :
     (Fin N → G) ≃ (Fin N → G) where
-  toFun := chainLabelAction hN j g
-  invFun := chainLabelAction hN j g⁻¹
+  toFun := chainLabelAction j g
+  invFun := chainLabelAction j g⁻¹
   left_inv α := by
-    rw [chainLabelAction_chainLabelAction, inv_mul_cancel, chainLabelAction_one]
+    rw [chainLabelAction_chainLabelAction hN, inv_mul_cancel, chainLabelAction_one]
   right_inv α := by
-    rw [chainLabelAction_chainLabelAction, mul_inv_cancel, chainLabelAction_one]
+    rw [chainLabelAction_chainLabelAction hN, mul_inv_cancel, chainLabelAction_one]
 
 @[simp]
 theorem chainLabelActionEquiv_apply (hN : 2 ≤ N) (j : Fin N) (g : G)
     (α : Fin N → G) :
-    chainLabelActionEquiv hN j g α = chainLabelAction hN j g α :=
+    chainLabelActionEquiv hN j g α = chainLabelAction j g α :=
   rfl
 
 end LabelAction
@@ -161,26 +161,26 @@ theorem gaugedLabel_extractWindow (L : ℕ) {M : ℕ} (i : Fin M)
   rfl
 
 private theorem comp_replaceWindow {α β : Type*} (f : α → β) (L : ℕ) {M : ℕ}
-    (hLM : L ≤ M) (i : Fin M) (σ : Fin M → α) (τ : Fin L → α) :
-    (fun k ↦ f (MPSTensor.replaceWindow L hLM i σ τ k)) =
-      MPSTensor.replaceWindow L hLM i (fun k ↦ f (σ k)) (fun k ↦ f (τ k)) := by
+    (i : Fin M) (σ : Fin M → α) (τ : Fin L → α) :
+    (fun k ↦ f (MPSTensor.replaceWindow L i σ τ k)) =
+      MPSTensor.replaceWindow L i (fun k ↦ f (σ k)) (fun k ↦ f (τ k)) := by
   funext k
   unfold MPSTensor.replaceWindow
   by_cases h : (k.val + M - i.val) % M < L <;> simp [h]
 
-theorem gaugedMatter_replaceWindow (L : ℕ) {M : ℕ} (hLM : L ≤ M) (i : Fin M)
+theorem gaugedMatter_replaceWindow (L : ℕ) {M : ℕ} (i : Fin M)
     (σ : Fin M → Fin (Fintype.card (Fin d × G)))
     (τ : Fin L → Fin (Fintype.card (Fin d × G))) :
-    gaugedMatter d G (MPSTensor.replaceWindow L hLM i σ τ) =
-      MPSTensor.replaceWindow L hLM i (gaugedMatter d G σ) (gaugedMatter d G τ) :=
-  comp_replaceWindow (fun s ↦ ((Fintype.equivFin (Fin d × G)).symm s).1) L hLM i σ τ
+    gaugedMatter d G (MPSTensor.replaceWindow L i σ τ) =
+      MPSTensor.replaceWindow L i (gaugedMatter d G σ) (gaugedMatter d G τ) :=
+  comp_replaceWindow (fun s ↦ ((Fintype.equivFin (Fin d × G)).symm s).1) L i σ τ
 
-theorem gaugedLabel_replaceWindow (L : ℕ) {M : ℕ} (hLM : L ≤ M) (i : Fin M)
+theorem gaugedLabel_replaceWindow (L : ℕ) {M : ℕ} (i : Fin M)
     (σ : Fin M → Fin (Fintype.card (Fin d × G)))
     (τ : Fin L → Fin (Fintype.card (Fin d × G))) :
-    gaugedLabel d G (MPSTensor.replaceWindow L hLM i σ τ) =
-      MPSTensor.replaceWindow L hLM i (gaugedLabel d G σ) (gaugedLabel d G τ) :=
-  comp_replaceWindow (fun s ↦ ((Fintype.equivFin (Fin d × G)).symm s).2) L hLM i σ τ
+    gaugedLabel d G (MPSTensor.replaceWindow L i σ τ) =
+      MPSTensor.replaceWindow L i (gaugedLabel d G σ) (gaugedLabel d G τ) :=
+  comp_replaceWindow (fun s ↦ ((Fintype.equivFin (Fin d × G)).symm s).2) L i σ τ
 
 end Configurations
 
@@ -261,11 +261,11 @@ theorem gaugedVector_apply (Ψ : (Fin N → G) → (Fin N → Fin d) → ℂ)
 lies in the defect subspace of the two labels adjacent to that window. This is
 the local support hypothesis on the matter defect states of FBC25
 (arXiv:2502.20257, lines 4325--4335). -/
-def HasDefectSupport (hN : 2 ≤ N)
+def HasDefectSupport
     (Dd : GaussLaw.DefectMaps G (Fin 2 → Fin d))
     (Ψ : (Fin N → G) → (Fin N → Fin d) → ℂ) : Prop :=
   ∀ (α : Fin N → G) (j : Fin N) (x : Fin N → Fin d),
-    (fun m ↦ Ψ α (MPSTensor.replaceWindow 2 hN j x m)) ∈
+    (fun m ↦ Ψ α (MPSTensor.replaceWindow 2 j x m)) ∈
       Dd.domain (MPSTensor.extractWindow 2 j α 0)
         (MPSTensor.extractWindow 2 j α 1)
 
@@ -285,7 +285,7 @@ def HasPrescribedDefectCovariance (hN : 2 ≤ N)
       ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.ringWindow hN j)
         (Dd.prescribed (MPSTensor.extractWindow 2 j α 0 * g⁻¹)
           (g * MPSTensor.extractWindow 2 j α 1)) *ᵥ
-        Ψ (chainLabelAction hN j g α)
+        Ψ (chainLabelAction j g α)
 
 end GaugedVector
 
@@ -298,10 +298,10 @@ theorem placeAlong_ringWindow_mulVec_replaceWindow {D' : ℕ} (L : ℕ) (M : ℕ
     (B : Matrix (Fin L → Fin D') (Fin L → Fin D') ℂ)
     (v : (Fin M → Fin D') → ℂ) (x : Fin M → Fin D') (r : Fin L → Fin D') :
     (ManyBody.placeAlong (X := fun _ ↦ Fin D') (ManyBody.ringWindow hLM i) B *ᵥ v)
-        (MPSTensor.replaceWindow L hLM i x r) =
-      (B *ᵥ fun m ↦ v (MPSTensor.replaceWindow L hLM i x m)) r := by
+        (MPSTensor.replaceWindow L i x r) =
+      (B *ᵥ fun m ↦ v (MPSTensor.replaceWindow L i x m)) r := by
   rw [ManyBody.placeAlong_mulVec_apply_of (ManyBody.ringWindow hLM i) B v _
-    (MPSTensor.replaceWindow L hLM i (MPSTensor.replaceWindow L hLM i x r))
+    (MPSTensor.replaceWindow L i (MPSTensor.replaceWindow L i x r))
     (MPSTensor.replaceWindow_ringWindow hLM i _)
     (fun τ _ hv ↦ MPSTensor.replaceWindow_of_forall_ringWindow_ne hLM i _ τ hv)]
   simp only [MPSTensor.replaceWindow_ringWindow,
@@ -321,7 +321,7 @@ theorem placedGaussOperator_mulVec_gaugedVector (hN : 2 ≤ N)
     {Dd : GaussLaw.DefectMaps G (Fin 2 → Fin d)}
     {R : G → G → Matrix.unitaryGroup (Fin 2 → Fin d) ℂ}
     (hR : Dd.IsCompletion R) {Ψ : (Fin N → G) → (Fin N → Fin d) → ℂ}
-    (hsupp : HasDefectSupport d G hN Dd Ψ)
+    (hsupp : HasDefectSupport d G Dd Ψ)
     (hcov : HasPrescribedDefectCovariance d G hN Dd Ψ) (j : Fin N) (g : G) :
     placedGaussOperator d G N hN j R g *ᵥ gaugedVector d G Ψ =
       gaugedVector d G Ψ := by
@@ -331,18 +331,18 @@ theorem placedGaussOperator_mulVec_gaugedVector (hN : 2 ≤ N)
   set α : Fin N → G := gaugedLabel d G σ with hαdef
   set a : G := MPSTensor.extractWindow 2 j α 0 with hadef
   set b : G := MPSTensor.extractWindow 2 j α 1 with hbdef
-  set β : Fin N → G := chainLabelAction hN j g⁻¹ α with hβdef
+  set β : Fin N → G := chainLabelAction j g⁻¹ α with hβdef
   have hβ0 : MPSTensor.extractWindow 2 j β 0 = a * g := by
-    rw [hβdef, extractWindow_chainLabelAction_zero, inv_inv]
+    rw [hβdef, extractWindow_chainLabelAction_zero hN, inv_inv]
   have hβ1 : MPSTensor.extractWindow 2 j β 1 = g⁻¹ * b := by
-    rw [hβdef, extractWindow_chainLabelAction_one]
-  have hβα : chainLabelAction hN j g β = α := by
-    rw [hβdef, chainLabelAction_chainLabelAction, mul_inv_cancel,
+    rw [hβdef, extractWindow_chainLabelAction_one hN]
+  have hβα : chainLabelAction j g β = α := by
+    rw [hβdef, chainLabelAction_chainLabelAction hN, mul_inv_cancel,
       chainLabelAction_one]
   set ξ : (Fin 2 → Fin d) → ℂ :=
-    fun m ↦ Ψ β (MPSTensor.replaceWindow 2 hN j x m) with hξdef
+    fun m ↦ Ψ β (MPSTensor.replaceWindow 2 j x m) with hξdef
   set η : (Fin 2 → Fin d) → ℂ :=
-    fun m ↦ Ψ α (MPSTensor.replaceWindow 2 hN j x m) with hηdef
+    fun m ↦ Ψ α (MPSTensor.replaceWindow 2 j x m) with hηdef
   have hmemξ : ξ ∈ Dd.domain (a * g) (g⁻¹ * b) := by
     have h := hsupp β j x
     rwa [hβ0, hβ1] at h
@@ -355,7 +355,7 @@ theorem placedGaussOperator_mulVec_gaugedVector (hN : 2 ≤ N)
     have hright : g * (g⁻¹ * b) = b := by group
     rw [hleft, hright] at h
     funext r
-    have hr := congrFun h (MPSTensor.replaceWindow 2 hN j x r)
+    have hr := congrFun h (MPSTensor.replaceWindow 2 j x r)
     rw [placeAlong_ringWindow_mulVec_replaceWindow,
       placeAlong_ringWindow_mulVec_replaceWindow] at hr
     exact hr
@@ -379,7 +379,7 @@ theorem placedGaussOperator_mulVec_gaugedVector (hN : 2 ≤ N)
       gaussWindowOperator d G R g (MPSTensor.extractWindow 2 j σ)
           (gaussLocalCoordinateEquiv d G (m, pq)) *
         gaugedVector d G Ψ
-          (MPSTensor.replaceWindow 2 hN j σ
+          (MPSTensor.replaceWindow 2 j σ
             (gaussLocalCoordinateEquiv d G (m, pq))) =
       if pq = (a * g, g⁻¹ * b) then
         (Matrix.unitaryFactorizationComparison R (a * g) (g⁻¹ * b) a b :
@@ -404,12 +404,12 @@ theorem placedGaussOperator_mulVec_gaugedVector (hN : 2 ≤ N)
       rw [hentry, ite_eq_left rfl]
       congr 1
       have hmatter : gaugedMatter d G
-          (MPSTensor.replaceWindow 2 hN j σ
+          (MPSTensor.replaceWindow 2 j σ
             (gaussLocalCoordinateEquiv d G (m, ((a * g, g⁻¹ * b) : G × G)))) =
-          MPSTensor.replaceWindow 2 hN j x m := by
+          MPSTensor.replaceWindow 2 j x m := by
         rw [gaugedMatter_replaceWindow, gaugedMatter_gaussLocalCoordinateEquiv]
       have hlabel : gaugedLabel d G
-          (MPSTensor.replaceWindow 2 hN j σ
+          (MPSTensor.replaceWindow 2 j σ
             (gaussLocalCoordinateEquiv d G (m, ((a * g, g⁻¹ * b) : G × G)))) =
           β := by
         rw [gaugedLabel_replaceWindow, gaugedLabel_gaussLocalCoordinateEquiv,
@@ -425,12 +425,12 @@ theorem placedGaussOperator_mulVec_gaugedVector (hN : 2 ≤ N)
       rw [GaussLaw.gaussOperator_apply_of_ne R g _ _ hne]
       simp [hpq]
   rw [placedGaussOperator, ManyBody.placeAlong_mulVec_apply_of (ManyBody.ringWindow hN j) _ _ σ
-      (MPSTensor.replaceWindow 2 hN j σ) (MPSTensor.replaceWindow_ringWindow hN j σ)
+      (MPSTensor.replaceWindow 2 j σ) (MPSTensor.replaceWindow_ringWindow hN j σ)
       (fun τ _ hv ↦ MPSTensor.replaceWindow_of_forall_ringWindow_ne hN j σ τ hv),
     ← MPSTensor.extractWindow_eq_comp_ringWindow hN,
     ← Equiv.sum_comp (gaussLocalCoordinateEquiv d G)
       (fun τ ↦ gaussWindowOperator d G R g (MPSTensor.extractWindow 2 j σ) τ *
-        gaugedVector d G Ψ (MPSTensor.replaceWindow 2 hN j σ τ)),
+        gaugedVector d G Ψ (MPSTensor.replaceWindow 2 j σ τ)),
     Fintype.sum_prod_type]
   simp only [hterm, Fintype.sum_ite_eq']
   have hsum : ∑ m : Fin 2 → Fin d,
@@ -467,7 +467,7 @@ theorem placedGaussProjector_mulVec_gaugedVector (hN : 2 ≤ N)
     {Dd : GaussLaw.DefectMaps G (Fin 2 → Fin d)}
     {R : G → G → Matrix.unitaryGroup (Fin 2 → Fin d) ℂ}
     (hR : Dd.IsCompletion R) {Ψ : (Fin N → G) → (Fin N → Fin d) → ℂ}
-    (hsupp : HasDefectSupport d G hN Dd Ψ)
+    (hsupp : HasDefectSupport d G Dd Ψ)
     (hcov : HasPrescribedDefectCovariance d G hN Dd Ψ) (j : Fin N) :
     placedGaussProjector d G N hN j R *ᵥ gaugedVector d G Ψ =
       gaugedVector d G Ψ := by
@@ -498,7 +498,7 @@ theorem gaugedVector_mem_gaugeInvariantSubspace (hN : 2 ≤ N)
     {Dd : GaussLaw.DefectMaps G (Fin 2 → Fin d)}
     {R : G → G → Matrix.unitaryGroup (Fin 2 → Fin d) ℂ}
     (hR : Dd.IsCompletion R) {Ψ : (Fin N → G) → (Fin N → Fin d) → ℂ}
-    (hsupp : HasDefectSupport d G hN Dd Ψ)
+    (hsupp : HasDefectSupport d G Dd Ψ)
     (hcov : HasPrescribedDefectCovariance d G hN Dd Ψ) :
     gaugedVector d G Ψ ∈ gaugeInvariantSubspace d G N hN R := by
   rw [gaugeInvariantSubspace, LinearMap.mem_commonFixedSubmodule_iff]
@@ -512,7 +512,7 @@ theorem one_le_finrank_gaugeInvariantSubspace (hN : 2 ≤ N)
     {Dd : GaussLaw.DefectMaps G (Fin 2 → Fin d)}
     {R : G → G → Matrix.unitaryGroup (Fin 2 → Fin d) ℂ}
     (hR : Dd.IsCompletion R) {Ψ : (Fin N → G) → (Fin N → Fin d) → ℂ}
-    (hsupp : HasDefectSupport d G hN Dd Ψ)
+    (hsupp : HasDefectSupport d G Dd Ψ)
     (hcov : HasPrescribedDefectCovariance d G hN Dd Ψ)
     (hne : gaugedVector d G Ψ ≠ 0) :
     1 ≤ Module.finrank ℂ (gaugeInvariantSubspace d G N hN R) :=

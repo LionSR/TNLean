@@ -38,20 +38,20 @@ theorem ofFn_eq_boundary_crossing_tail_append_head {α : Type*} {L N : ℕ}
 
 omit [DecidableEq α] [Fintype α] in
 /-- A site at cyclic offset \(o<L\) from \(i\) carries the window letter \(\sigma_o\). -/
-private theorem cyclicCfg_apply_of_offset {N L : ℕ} (hN : 0 < N) (i k : Fin N)
+private theorem replaceWindow_apply_of_offset {N L : ℕ} (i k : Fin N)
     (σ : Fin L → α) (τ : Fin N → α) {o : ℕ}
     (ho : (k.val + N - i.val) % N = o) (hoL : o < L) :
-    cyclicCfg hN L i σ τ k = σ ⟨o, hoL⟩ := by
+    replaceWindow L i τ σ k = σ ⟨o, hoL⟩ := by
   subst ho
-  simp [cyclicCfg, hoL]
+  simp [replaceWindow, hoL]
 
 omit [DecidableEq α] [Fintype α] in
 /-- A site at cyclic offset at least \(L\) from \(i\) carries the outside letter. -/
-private theorem cyclicCfg_apply_of_le_offset {N L : ℕ} (hN : 0 < N) (i k : Fin N)
+private theorem replaceWindow_apply_of_le_offset {N L : ℕ} (i k : Fin N)
     (σ : Fin L → α) (τ : Fin N → α)
     (ho : L ≤ (k.val + N - i.val) % N) :
-    cyclicCfg hN L i σ τ k = τ k := by
-  simp [cyclicCfg, not_lt.mpr ho]
+    replaceWindow L i τ σ k = τ k := by
+  simp [replaceWindow, not_lt.mpr ho]
 
 omit [DecidableEq α] [Fintype α] in
 /-- Coefficients of a boundary-crossing cyclic restriction.
@@ -85,7 +85,7 @@ theorem blockDiagonal_boundary_cyclicRestrict_component_apply_crossing [Finite �
       τ ⟨i.val + L - N + k.val, by omega⟩
     let tailWord : List α := List.ofFn fun k : Fin (N - i.val) =>
       σ ⟨k.val, by omega⟩
-    cyclicRestrictₗ hN L i τ
+    cyclicRestrictₗ L i τ
         (groundSpaceMap (A j) N ((μ j) ^ N • X j)) σ =
       Matrix.trace
         (((Kraus.evalWord (A j) headWord * Kraus.evalWord (A j) middleWord) *
@@ -101,18 +101,18 @@ theorem blockDiagonal_boundary_cyclicRestrict_component_apply_crossing [Finite �
   let tailWord : List α := List.ofFn fun k : Fin (N - i.val) =>
     σ ⟨k.val, by omega⟩
   have hcfg :
-      List.ofFn (cyclicCfg hN L i σ τ) = headWord ++ (middleWord ++ tailWord) := by
+      List.ofFn (replaceWindow L i τ σ) = headWord ++ (middleWord ++ tailWord) := by
     rw [List.ofFn_congr (show N = (i.val + L - N) + ((N - L) + (N - i.val)) by omega),
       List.ofFn_add, List.ofFn_add]
     refine congrArg₂ (· ++ ·) (List.ofFn_inj.mpr (funext fun k => ?_))
       (congrArg₂ (· ++ ·) (List.ofFn_inj.mpr (funext fun k => ?_))
         (List.ofFn_inj.mpr (funext fun k => ?_)))
-    · refine cyclicCfg_apply_of_offset hN i _ σ τ (Nat.mod_eq_of_lt ?_ |>.trans ?_) _ <;>
+    · refine replaceWindow_apply_of_offset i _ σ τ (Nat.mod_eq_of_lt ?_ |>.trans ?_) _ <;>
         simp <;> omega
-    · rw [cyclicCfg_apply_of_le_offset hN i _ σ τ]
+    · rw [replaceWindow_apply_of_le_offset i _ σ τ]
       · rfl
       · rw [Nat.mod_eq_of_lt] <;> simp <;> omega
-    · refine cyclicCfg_apply_of_offset hN i _ σ τ ?_ _
+    · refine replaceWindow_apply_of_offset i _ σ τ ?_ _
       have hwrap : ∀ x : ℕ, x = k.val + N → x % N = k.val := fun x hx => by
         rw [hx, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
       exact hwrap _ (by simp; omega)
@@ -153,7 +153,7 @@ theorem blockDiagonal_boundary_cyclicRestrict_component_mem_groundSpace_of_cross
             Kraus.evalWord (A j) (List.ofFn fun k : Fin (N - L) =>
               τ ⟨i.val + L - N + k.val, by omega⟩) =
           Kraus.evalWord (A j) (List.ofFn β) * E) :
-    cyclicRestrictₗ hN L i τ
+    cyclicRestrictₗ L i τ
         (groundSpaceMap (A j) N ((μ j) ^ N • X j)) ∈
       groundSpace (A j) L := by
   have : Fintype α := Fintype.ofFinite α
@@ -230,7 +230,7 @@ theorem blockDiagonal_boundary_cyclicRestrict_component_mem_groundSpace_of_bound
       ∀ β : Fin (i.val + L - N) → α,
         ((μ j) ^ N • X j) * Kraus.evalWord (A j) (List.ofFn β) =
           Kraus.evalWord (A j) (List.ofFn β) * Y) :
-    cyclicRestrictₗ hN L i τ
+    cyclicRestrictₗ L i τ
         (groundSpaceMap (A j) N ((μ j) ^ N • X j)) ∈
       groundSpace (A j) L := by
   classical
@@ -292,7 +292,7 @@ theorem blockDiagonal_boundary_component_chainGroundSpace_of_boundary_identities
   classical
   have : Fintype α := Fintype.ofFinite α
   exact blockDiagonal_boundary_component_chainGroundSpace_of_crossing_windows
-    μ A hN hLN X fun j i τ hi =>
+    μ A hLN X fun j i τ hi =>
       blockDiagonal_boundary_cyclicRestrict_component_mem_groundSpace_of_boundary_identity
         μ A hN hLN X j i τ hi (hBoundary j i τ hi)
 

@@ -240,12 +240,12 @@ theorem term_two_three_zero_eq_leftPairLift_parentInteraction
   have hPi :
       (fun τ : (Fin 2 → α) =>
           (Pi.single ω (1 : ℂ) : NSiteSpace α 3)
-            (replaceWindow 2 (by decide : 2 ≤ 3) (0 : Fin 3) σ τ)) =
+            (replaceWindow 2 (0 : Fin 3) σ τ)) =
         (fun γ : (Fin 2 → α) =>
           ((Pi.single ω (1 : ℂ) : NSiteSpace α 3) (replaceAXCfg σ γ))) := by
     funext τ
     have hWindow :
-        replaceWindow 2 (by decide : 2 ≤ 3) (0 : Fin 3) σ τ =
+        replaceWindow 2 (0 : Fin 3) σ τ =
           replaceAXCfg σ τ := by
       funext k
       fin_cases k <;> rfl
@@ -267,12 +267,12 @@ theorem term_two_three_one_eq_rightPairLift_parentInteraction
   have hPi :
       (fun τ : (Fin 2 → α) =>
           (Pi.single ω (1 : ℂ) : NSiteSpace α 3)
-            (replaceWindow 2 (by decide : 2 ≤ 3) (1 : Fin 3) σ τ)) =
+            (replaceWindow 2 (1 : Fin 3) σ τ)) =
         (fun β : (Fin 2 → α) =>
           ((Pi.single ω (1 : ℂ) : NSiteSpace α 3) (replaceXBCfg σ β))) := by
     funext τ
     have hWindow :
-        replaceWindow 2 (by decide : 2 ≤ 3) (1 : Fin 3) σ τ =
+        replaceWindow 2 (1 : Fin 3) σ τ =
           replaceXBCfg σ τ := by
       funext k
       fin_cases k <;> rfl

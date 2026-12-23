@@ -897,7 +897,6 @@ theorem local_stage_circuits_of_logarithmic_separation
     omega
   have hfour : 4 * (20 * w) ≤ L :=
     (Nat.le_div_iff_mul_le (by omega : 0 < 20 * w)).1 hdiv
-  have hgeometry : 3 * (20 * w) ≤ L := by omega
   obtain ⟨hRem, hBlock, hBoundary⟩ :=
     hstage L hLs h hh hhJ Ω E₀ hΩ hgap hspan w hw hwidthStage k
   have hleftOwners := left_band_owners hw k

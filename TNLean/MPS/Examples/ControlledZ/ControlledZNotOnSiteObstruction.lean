@@ -338,13 +338,6 @@ theorem isClosed_fusionDataBlockFin {G : Type} [Group G] {d : ℕ}
     omega
   exact evalWord_eq_mul_of_isClosed (fd.isReduction g h).mul_eq_one (hfd g h) hne
 
-private theorem isInjective_reindexPhysical_equiv {α β : Type*} {D : ℕ}
-    (e : α ≃ β) {A : MPTensor β (Fin D)} (hA : Kraus.IsInjective A) :
-    Kraus.IsInjective (Kraus.reindexPhysical e A) := by
-  unfold Kraus.IsInjective at hA ⊢
-  change Submodule.span ℂ (Set.range (A ∘ e)) = ⊤
-  rw [e.surjective.range_comp]; exact hA
-
 /-- **Normal finite-group closed fusion forces bond dimension one and on-site action.**
 Blocking a normal finite-group family to a common injectivity length preserves closed fusion
 (`isClosed_fusionDataBlockFin`) and the bond dimensions verbatim, upgrading
@@ -371,7 +364,8 @@ theorem bondDim_eq_one_and_isOnSite_of_normal_closed_fusion {G : Type} [Group G]
         (Kraus.isNBlkInjective_of_le (hL₀pos g) (hL₀inj g) hle)
     change Kraus.IsInjective (Kraus.reindexPhysical _ ((F.tensor g).blockOp L))
     rw [MPTensor.blockOp_eq_reindexPhysical_block]
-    exact isInjective_reindexPhysical_equiv _ (isInjective_reindexPhysical_equiv _ hinjL)
+    exact (MPSTensor.isInjective_reindexPhysical_equiv _ _).2
+      ((MPSTensor.isInjective_reindexPhysical_equiv _ _).2 hinjL)
   have honeBlk : ∀ N, 0 < N → mpo ((groupFamilyBlockFin F L).tensor 1) N = 1 := fun N hN ↦ by
     simp only [groupFamilyBlockFin, mpo_reindexPhysical_prodCongr, mpo_blockOp,
       hone (N * L) (Nat.mul_pos hN hL), reindex_one]

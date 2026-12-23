@@ -198,7 +198,7 @@ theorem chainGroundSpace_toTensorFromBlocks_le_iSup_groundSpace_of_wordTupleSpan
   classical
   obtain ⟨c, hId⟩ := hOne.exists_one_letter_identity_coefficients
   apply chainGroundSpace_toTensorFromBlocks_le_iSup_groundSpace
-    μ A hμ (by omega) (by omega) (by omega)
+    μ A hμ (by omega) (by omega)
   intro M hM
   obtain ⟨q, hq⟩ := Nat.exists_eq_add_of_le hM
   have hMq : M = q + 2 := by omega
@@ -265,7 +265,7 @@ theorem exists_blockDiagonal_boundary_chainGroundSpace_of_wordTupleSpanTop_one [
       cyclicTranslateState s ψ ∈
         chainGroundSpace (toTensorFromBlocks (μ := μ) A) 2 N :=
     cyclicTranslateState_mem_chainGroundSpace
-      (toTensorFromBlocks (μ := μ) A) (by omega) (by omega) s hψ
+      (toTensorFromBlocks (μ := μ) A) (by omega) s hψ
   obtain ⟨Y, hψY⟩ :=
     exists_blockDiagonal_boundary_of_chainGroundSpace_of_wordTupleSpanTop_one
       μ A hμ hOne hN hTranslate
@@ -351,7 +351,7 @@ theorem chainGroundSpace_toTensorFromBlocks_eq_iSup_of_wordTupleSpanTop_one [Fin
         exists_blockDiagonal_boundary_chainGroundSpace_of_wordTupleSpanTop_one
           μ A hμ hOne hN hψ)
   exact chainGroundSpace_toTensorFromBlocks_eq_iSup_chainGroundSpace_of_boundary_closing
-    μ A hμ (by omega) (by omega) hClose
+    μ A hμ (by omega) hClose
 
 /-- A simultaneous one-letter span gives the nearest-neighbor
 parent-Hamiltonian ground-space equation for a weighted direct sum of the

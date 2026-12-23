@@ -59,14 +59,14 @@ theorem
     (hBlk : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) L₀)
     (hL₀ : 0 < L₀)
     (hUnital : ∀ j : Fin r, ∑ a : α, A j a * (A j a)ᴴ = 1)
-    [Nonempty α] (hN : 0 < N) (hL : 0 < L) (hLN : L ≤ N)
+    [Nonempty α] (hL : 0 < L) (hLN : L ≤ N)
     (hRange :
       (r - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))) + 1 ≤ L) :
     chainGroundSpace (toTensorFromBlocks (μ := μ) A) L N ≤
       ⨆ j : Fin r, groundSpace (A j) N := by
   classical
   apply chainGroundSpace_toTensorFromBlocks_le_iSup_groundSpace
-    (μ := μ) (A := A) hμ hN hL hLN
+    (μ := μ) (A := A) hμ hL hLN
   intro M hM
   have hMpos : 0 < M := lt_of_lt_of_le hL hM
   have hbound :
@@ -102,7 +102,7 @@ theorem
     (hBlk : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) L₀)
     (hL₀ : 0 < L₀)
     (hUnital : ∀ j : Fin r, ∑ a : α, A j a * (A j a)ᴴ = 1)
-    [Nonempty α] (hN : 0 < N) (hL : 0 < L) (hLN : L ≤ N)
+    [Nonempty α] (hL : 0 < L) (hLN : L ≤ N)
     (hRange :
       (r - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))) + 1 ≤ L)
     {ψ : NSiteSpace α N}
@@ -115,7 +115,7 @@ theorem
   classical
   have hOpen : ψ ∈ ⨆ j : Fin r, groundSpace (A j) N :=
     chainGroundSpace_toTensorFromBlocks_le_iSup_groundSpace_of_ge_of_bnt_directSum_unital_c1_pgvwc07
-      μ A hr hμ hIrr hLeft hOverlap hBlocks hBlk hL₀ hUnital hN hL hLN hRange hψ
+      μ A hr hμ hIrr hLeft hOverlap hBlocks hBlk hL₀ hUnital hL hLN hRange hψ
   exact BlockSumGroundSpace.exists_blockDiagonal_boundary_of_mem_iSup_groundSpace
     μ A hμ hOpen
 
@@ -135,15 +135,15 @@ The boundary matrix remains outside the window, so the restricted vector is
 theorem blockDiagonal_boundary_cyclicRestrict_component_mem_groundSpace_of_nonwrapping [Finite α]
     {r : ℕ} {dim : Fin r → ℕ}
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
-    {L N : ℕ} (hN : 0 < N) (hLN : L ≤ N)
+    {L N : ℕ}
     (X : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
     (j : Fin r) (i : Fin N) (τ : Fin N → α)
     (hi : i.val + L ≤ N) :
-    cyclicRestrictₗ hN L i τ
+    cyclicRestrictₗ L i τ
         (groundSpaceMap (A j) N ((μ j) ^ N • X j)) ∈
       groundSpace (A j) L := by
   have : Fintype α := Fintype.ofFinite α
-  rw [cyclicRestrictₗ_eq_contiguousRestrictₗ hN hLN hi]
+  rw [cyclicRestrictₗ_eq_contiguousRestrictₗ hi]
   exact contiguousRestrictₗ_groundSpaceMap_mem_groundSpace (A := A j) (s := i.val)
     (L := L) (N := N) (by omega) τ ((μ j) ^ N • X j)
 
@@ -159,11 +159,11 @@ so it remains only to verify the windows with \(N<i+L\). -/
 theorem blockDiagonal_boundary_component_chainGroundSpace_of_crossing_windows [Finite α]
     {r : ℕ} {dim : Fin r → ℕ}
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
-    {L N : ℕ} (hN : 0 < N) (hLN : L ≤ N)
+    {L N : ℕ} (hLN : L ≤ N)
     (X : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
     (hCrossing : ∀ (j : Fin r) (i : Fin N) (τ : Fin N → α),
       N < i.val + L →
-        cyclicRestrictₗ hN L i τ
+        cyclicRestrictₗ L i τ
             (groundSpaceMap (A j) N ((μ j) ^ N • X j)) ∈
           groundSpace (A j) L) :
     ∀ j : Fin r,
@@ -171,12 +171,12 @@ theorem blockDiagonal_boundary_component_chainGroundSpace_of_crossing_windows [F
   classical
   have : Fintype α := Fintype.ofFinite α
   intro j
-  rw [chainGroundSpace, dite_eq_left ⟨hN, hLN⟩]
+  rw [chainGroundSpace, ite_eq_left hLN]
   simp only [Submodule.mem_iInf, Submodule.mem_comap]
   intro i τ
   by_cases hi : i.val + L ≤ N
   · exact blockDiagonal_boundary_cyclicRestrict_component_mem_groundSpace_of_nonwrapping
-      μ A hN hLN X j i τ hi
+      μ A X j i τ hi
   · exact hCrossing j i τ (Nat.lt_of_not_ge hi)
 
 omit [DecidableEq α] [Fintype α] in

@@ -107,12 +107,12 @@ theorem chainGroundSpace_threeLetterTensor_seven_eq_bot {ζ : ℂ}
     (hζ : IsPrimitiveRoot ζ 5) : chainGroundSpace (threeLetterTensor ζ) 7 7 = ⊥ := by
   apply (Submodule.eq_bot_iff _).mpr
   intro f hf
-  rw [chainGroundSpace, dite_eq_left (by decide : 0 < 7 ∧ 7 ≤ 7)] at hf
+  rw [chainGroundSpace, ite_eq_left (le_refl 7)] at hf
   simp only [Submodule.mem_iInf, Submodule.mem_comap] at hf
-  have hcfg₀ (σ : Cfg 3 7) : cyclicCfg (by decide : 0 < 7) 7 0 σ 0 = σ := by
+  have hcfg₀ (σ : Cfg 3 7) : replaceWindow 7 0 0 σ = σ := by
     funext k
     fin_cases k <;> rfl
-  have hcfg₁ (σ : Cfg 3 7) : cyclicCfg (by decide : 0 < 7) 7 1 σ 0 =
+  have hcfg₁ (σ : Cfg 3 7) : replaceWindow 7 1 0 σ =
       Fin.cons (σ (Fin.last 6)) (Fin.init σ) := by
     funext k
     fin_cases k <;> rfl

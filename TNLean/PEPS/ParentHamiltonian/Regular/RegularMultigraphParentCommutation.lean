@@ -906,7 +906,7 @@ theorem IsGIsometricMPS.isNNCPH_regularMPSTensor_two {d : ℕ} {A : Fin d → En
     LinearMap.ext fun _ => funext fun σ => by
       rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply,
         MPSTensor.parentRingInteraction_term_mulVec_apply_of_le B 2 2 le_rfl]
-      simp [show ∀ τ, MPSTensor.replaceWindow 2 le_rfl (0 : Fin 2) σ τ = τ from fun _ =>
+      simp [show ∀ τ, MPSTensor.replaceWindow 2 (0 : Fin 2) σ τ = τ from fun _ =>
           funext fun k => by fin_cases k <;> rfl,
         show MPSTensor.extractWindow 2 (0 : Fin 2) σ = σ from
           funext fun k => by fin_cases k <;> rfl]
@@ -915,7 +915,7 @@ theorem IsGIsometricMPS.isNNCPH_regularMPSTensor_two {d : ℕ} {A : Fin d → En
     LinearMap.ext fun _ => funext fun σ => by
       rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply,
         MPSTensor.parentRingInteraction_term_mulVec_apply_of_le B 2 2 le_rfl]
-      simp only [show ∀ τ, MPSTensor.replaceWindow 2 le_rfl (1 : Fin 2) σ τ = sw τ from
+      simp only [show ∀ τ, MPSTensor.replaceWindow 2 (1 : Fin 2) σ τ = sw τ from
           fun _ => funext fun k => by fin_cases k <;> rfl,
         show MPSTensor.extractWindow 2 (1 : Fin 2) σ = sw σ from
           funext fun k => by fin_cases k <;> rfl, LinearMap.comp_apply]; rfl

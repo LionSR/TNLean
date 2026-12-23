@@ -142,9 +142,9 @@ theorem ker_parentHamiltonian_toTensorFromBlocks_eq_of_wordTupleSpanTop_of_trace
     intro φ hφ
     apply contiguous_mem_groundSpace_toTensorFromBlocks μ A hμ hTP hSpans hSL hLN
     intro k hk τ
-    rw [chainGroundSpace, dite_eq_left ⟨by omega, hLN⟩] at hφ
+    rw [chainGroundSpace, ite_eq_left hLN] at hφ
     simp only [Submodule.mem_iInf, Submodule.mem_comap] at hφ
-    rw [← cyclicRestrictₗ_eq_contiguousRestrictₗ (by omega : 0 < N) hLN
+    rw [← cyclicRestrictₗ_eq_contiguousRestrictₗ
       (show (⟨k, by omega⟩ : Fin N).val + L ≤ N from hk)]
     exact hφ ⟨k, by omega⟩ τ
   refine le_antisymm ?_
@@ -154,7 +154,7 @@ theorem ker_parentHamiltonian_toTensorFromBlocks_eq_of_wordTupleSpanTop_of_trace
     (hSpans (N - 1) (by omega)) ψ
   intro i
   have hcyclic := cyclicTranslateState_mem_chainGroundSpace
-    (toTensorFromBlocks (μ := μ) A) (by omega) hLN i
+    (toTensorFromBlocks (μ := μ) A) hLN i
     (ker_hamiltonian_parentRingInteraction_le_chainGroundSpace _ (by omega) hLN hψ)
   obtain ⟨X, hX⟩ := hOpen hcyclic
   refine ⟨fun j ↦ (μ j) ^ N • Matrix.finSigmaDiagonalBlock X j, ?_⟩

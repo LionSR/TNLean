@@ -438,7 +438,7 @@ upward because of them; each can move when its module is next changed.
 
 | Declarations | Module | Belong to |
 |---|---|---|
-| `contiguousCfg`, `cyclicCfg`, `cyclicForwardSite`, `cyclicWindowSupport`, `cyclicWindowsOverlap`, `cyclicRestrictₗ` and the other statements about sites | `CyclicWindow`, `CyclicTranslation`, `RestrictTransport` (`MPS/Tensor/GroundSpace`) | QICLean, sites |
+| `contiguousCfg`, `replaceWindow`, `cyclicForwardSite`, `cyclicWindowSupport`, `cyclicWindowsOverlap`, `cyclicRestrictₗ` and the other statements about sites | `CyclicWindow`, `CyclicTranslation`, `RestrictTransport` (`MPS/Tensor/GroundSpace`) | QICLean, sites |
 | `unitaryGL`, `coisometryExtendGL`; `zeroPad`; `spans_eq_top_of_rank_mul_eq_card`; `rank_regroup_left`, `rank_regroup_right`; `physicalIdMatrix` | `CoisometryGauge`, `VaryingBondOBC`, `AffineFactorizationRank`, `CutMatrixGrowth`, `PhysicalAncillaLeftMul` | QICLean, matrices |
 | `hasDerivAt_idKron_entries`, `hasDerivAt_kronId_entries`, `hasDerivAt_const_entries` | `BoundaryActionLMatrixPath` | QICLean, analysis |
 | `tripartiteSplitEquiv`, `ssa_cast_ineq` | `MutualInfoMonotone` | QICLean, entropy |

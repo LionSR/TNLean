@@ -39,7 +39,7 @@ theorem ker_hamiltonian_parentRingInteraction_le_chainGroundSpace
       chainGroundSpace A L N := by
   have : NeZero N := ⟨by omega⟩
   intro ψ hψ
-  rw [chainGroundSpace, dite_eq_left ⟨hN, hLN⟩]
+  rw [chainGroundSpace, ite_eq_left hLN]
   simp only [Submodule.mem_iInf, Submodule.mem_comap]
   intro i τ
   have hH : (parentRingInteraction A L N).hamiltonian.mulVec ψ = 0 := by

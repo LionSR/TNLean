@@ -290,11 +290,11 @@ private lemma placeAlong_clusterStabilizer_eq {N : ℕ} [NeZero N] (hN : 3 ≤ N
   refine LinearMap.ext fun ψ => funext fun σ => ?_
   rw [Matrix.toLin'_apply', Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix',
     Matrix.mulVecLin_apply,
-    ManyBody.placeAlong_mulVec_apply_of _ _ ψ σ (replaceWindow 3 hN i σ)
+    ManyBody.placeAlong_mulVec_apply_of _ _ ψ σ (replaceWindow 3 i σ)
       (replaceWindow_ringWindow hN i σ)
       (fun τ _ hv => replaceWindow_of_forall_ringWindow_ne hN i σ τ hv)]
   change (Matrix.toLin' (LinearMap.toMatrix' clusterStabilizer))
-      (fun τ => ψ (replaceWindow 3 hN i σ τ)) (extractWindow 3 i σ) = _
+      (fun τ => ψ (replaceWindow 3 i σ τ)) (extractWindow 3 i σ) = _
   rw [Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix', clusterStabilizer_apply,
     clusterChainStabilizer_apply]
   have h0 : extractWindow 3 i σ 0 = σ i := by
@@ -305,8 +305,7 @@ private lemma placeAlong_clusterStabilizer_eq {N : ℕ} [NeZero N] (hN : 3 ≤ N
   rw [h0, h1, h2]
   congr 2
   funext k
-  have hNpos : 0 < N := by omega
-  have hcfg : replaceWindow 3 hN i σ ![σ i, σ (cyclicForwardSite i 1) + 1,
+  have hcfg : replaceWindow 3 i σ ![σ i, σ (cyclicForwardSite i 1) + 1,
       σ (cyclicForwardSite i 2)] =
       Function.update σ (cyclicForwardSite i 1) (σ (cyclicForwardSite i 1) + 1) := by
     have hwin : ![σ i, σ (cyclicForwardSite i 1) + 1, σ (cyclicForwardSite i 2)] =
@@ -317,10 +316,10 @@ private lemma placeAlong_clusterStabilizer_eq {N : ℕ} [NeZero N] (hN : 3 ≤ N
       · simp [h1]
       · simpa using h2.symm
     rw [hwin]
-    change cyclicCfg hNpos 3 i (Function.update (extractWindow 3 i σ) 1
-        (extractWindow 3 i σ 1 + 1)) σ = _
-    rw [← update_cyclicCfg hNpos hN i (extractWindow 3 i σ) σ 1 (extractWindow 3 i σ 1 + 1),
-      cyclicCfg_extractWindow hNpos hN, h1, Fin.val_one]
+    change replaceWindow 3 i σ (Function.update (extractWindow 3 i σ) 1
+        (extractWindow 3 i σ 1 + 1)) = _
+    rw [← update_replaceWindow hN i σ (extractWindow 3 i σ) 1 (extractWindow 3 i σ 1 + 1),
+      replaceWindow_extractWindow, h1, Fin.val_one]
   exact congrFun hcfg k
 
 /-- On a ring of \(N \ge 3\) qubits, the \(i\)-th term of the periodic cluster

@@ -225,16 +225,15 @@ theorem toEuclideanLin_pvbsMultiRingInteraction_term_apply (hη : IsPVBSExchange
       (v σ) (v (σ ∘ swap i (cyclicForwardSite i 1))) := by
   let : NeZero N := ⟨by omega⟩; change ((Hring q η N).term i *ᵥ v.ofLp) σ = _
   rw [Interaction.translationInvariant_term_of_le _ hN i, placeAlong_mulVec_apply_of _ _ v.ofLp σ
-    (replaceWindow 2 hN i σ) (replaceWindow_ringWindow hN i σ)
+    (replaceWindow 2 i σ) (replaceWindow_ringWindow hN i σ)
     (fun τ _ hv => replaceWindow_of_forall_ringWindow_ne hN i σ τ hv)]
-  have h1 : replaceWindow 2 hN i σ (extractWindow 2 i σ) = σ :=
-    cyclicCfg_extractWindow (by omega) hN i σ
-  have h2 : replaceWindow 2 hN i σ (extractWindow 2 i σ ∘ swap 0 1) =
+  have h1 : replaceWindow 2 i σ (extractWindow 2 i σ) = σ :=
+    replaceWindow_extractWindow 2 i σ
+  have h2 : replaceWindow 2 i σ (extractWindow 2 i σ ∘ swap 0 1) =
       σ ∘ swap i (cyclicForwardSite i 1) := by
-    change cyclicCfg (by omega) 2 i (extractWindow 2 i σ ∘ swap 0 1) σ = _
-    rw [cyclicCfg_extractWindow_comp_swap_of_le (by omega) hN i σ 0 1]
+    rw [replaceWindow_extractWindow_comp_swap hN i σ 0 1]
     simp [cyclicForwardSite, Nat.mod_eq_of_lt i.isLt]
-  change (pvbsMultiLocalMatrix q η *ᵥ fun τ => v.ofLp (replaceWindow 2 hN i σ τ))
+  change (pvbsMultiLocalMatrix q η *ᵥ fun τ => v.ofLp (replaceWindow 2 i σ τ))
     (fun u => σ (ringWindow hN i u)) = _
   rw [show (fun u : Fin 2 => σ (ringWindow hN i u)) = extractWindow 2 i σ from funext fun u => by
       simp [ringWindow_apply, extractWindow]; rfl, pvbsMultiLocalMatrix_mulVec_apply q hη, h1, h2]

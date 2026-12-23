@@ -213,7 +213,7 @@ private theorem hasParentHamiltonianGroundSpaceSpanning_toTensorFromBlocks_of_le
   rw [ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace
     (toTensorFromBlocks μ C) hNpos hL'N] at hψ
   exact chainGroundSpace_le_chainGroundSpace_of_le
-    (toTensorFromBlocks μ C) hNpos hLL' hL'N hψ
+    (toTensorFromBlocks μ C) hLL' hL'N hψ
 
 omit [DecidableEq α] in
 /-- The positive-length local MPS space of literal CPSV canonical-form data is
@@ -560,7 +560,7 @@ theorem _root_.MPTensor.IsCanonicalForm.exists_bnt_hasParentHamiltonianGroundSpa
       rw [ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace
         (toTensorFromBlocks (fun _ => 1) C) hNpos hRN]
       exact chainGroundSpace_le_chainGroundSpace_of_le
-        (toTensorFromBlocks (fun _ => 1) C) hNpos hRleL hLN hψ
+        (toTensorFromBlocks (fun _ => 1) C) hRleL hLN hψ
     have hPredLe : data.phaseClasses.g - 1 ≤ D - 1 :=
       Nat.sub_le_sub_right hCountLe 1
     have hBaseLe : base ≤

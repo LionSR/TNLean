@@ -268,53 +268,52 @@ private lemma update_one_eq (s : Fin 3 → Fin 2) :
 
 /-- The three-site stabilizer on a cyclic window is the restriction of the
 translated stabilizer. -/
-private lemma clusterStabilizer_cyclicRestrictₗ {N : ℕ} (hN : 0 < N) (hN3 : 3 ≤ N)
+private lemma clusterStabilizer_cyclicRestrictₗ {N : ℕ} (hN3 : 3 ≤ N)
     (i : Fin N) (τ : Fin N → Fin 2) (ψ : NSiteSpace (Fin 2) N) :
-    clusterStabilizer (cyclicRestrictₗ hN 3 i τ ψ) =
-      cyclicRestrictₗ hN 3 i τ (clusterChainStabilizer i ψ) := by
+    clusterStabilizer (cyclicRestrictₗ 3 i τ ψ) =
+      cyclicRestrictₗ 3 i τ (clusterChainStabilizer i ψ) := by
   ext s
   rw [clusterStabilizer_apply, cyclicRestrictₗ_apply, cyclicRestrictₗ_apply,
     clusterChainStabilizer_apply]
-  have h0 : cyclicCfg hN 3 i s τ i = s 0 := by
-    have := cyclicCfg_cyclicForwardSite_apply hN hN3 i s τ 0
+  have h0 : replaceWindow 3 i τ s i = s 0 := by
+    have := replaceWindow_cyclicForwardSite hN3 i τ s 0
     rwa [Fin.val_zero, cyclicForwardSite_zero] at this
-  have h1 : cyclicCfg hN 3 i s τ (cyclicForwardSite i 1) = s 1 :=
-    cyclicCfg_cyclicForwardSite_apply hN hN3 i s τ 1
-  have h2 : cyclicCfg hN 3 i s τ (cyclicForwardSite i 2) = s 2 :=
-    cyclicCfg_cyclicForwardSite_apply hN hN3 i s τ 2
+  have h1 : replaceWindow 3 i τ s (cyclicForwardSite i 1) = s 1 :=
+    replaceWindow_cyclicForwardSite hN3 i τ s 1
+  have h2 : replaceWindow 3 i τ s (cyclicForwardSite i 2) = s 2 :=
+    replaceWindow_cyclicForwardSite hN3 i τ s 2
   rw [h0, h1, h2]
   congr 2
   rw [← update_one_eq]
-  exact (update_cyclicCfg hN hN3 i s τ 1 (s 1 + 1)).symm
+  exact (update_replaceWindow hN3 i τ s 1 (s 1 + 1)).symm
 
 /-- A periodic vector has stabilizer eigenvalue \(\mu\) exactly when all its
 cyclic windows have that eigenvalue for the three-site stabilizer. -/
-private lemma mem_eigenspace_clusterChainStabilizer_iff {N : ℕ} (hN : 0 < N) (hN3 : 3 ≤ N)
+private lemma mem_eigenspace_clusterChainStabilizer_iff {N : ℕ} (hN3 : 3 ≤ N)
     (i : Fin N) (ψ : NSiteSpace (Fin 2) N) (μ : ℂ) :
     ψ ∈ Module.End.eigenspace (clusterChainStabilizer i) μ ↔
       ∀ τ : Fin N → Fin 2,
-        cyclicRestrictₗ hN 3 i τ ψ ∈ Module.End.eigenspace clusterStabilizer μ := by
+        cyclicRestrictₗ 3 i τ ψ ∈ Module.End.eigenspace clusterStabilizer μ := by
   simp only [Module.End.mem_eigenspace_iff]
   constructor
   · intro hψ τ
-    rw [clusterStabilizer_cyclicRestrictₗ hN hN3, hψ, map_smul]
+    rw [clusterStabilizer_cyclicRestrictₗ hN3, hψ, map_smul]
   · intro hτ
     ext σ
     have hσ := congrFun (hτ σ) (extractWindow 3 i σ)
-    rw [clusterStabilizer_cyclicRestrictₗ hN hN3] at hσ
-    simpa only [Pi.smul_apply, cyclicRestrictₗ_apply, cyclicCfg_extractWindow hN hN3] using hσ
+    rw [clusterStabilizer_cyclicRestrictₗ hN3] at hσ
+    simpa only [Pi.smul_apply, cyclicRestrictₗ_apply, replaceWindow_extractWindow] using hσ
 
 /-- **The common \(+1\) eigenspace of the translated stabilizers is the periodic
 three-site chain ground space** of the cluster tensor, for \(N\ge3\). -/
 theorem cluster_iInf_eigenspace_eq_chainGroundSpace {N : ℕ} (hN : 3 ≤ N) :
     (⨅ i : Fin N, Module.End.eigenspace (clusterChainStabilizer i) 1) =
       chainGroundSpace clusterTensor 3 N := by
-  have hNpos : 0 < N := by omega
-  rw [chainGroundSpace, dite_eq_left ⟨hNpos, hN⟩]
+  rw [chainGroundSpace, ite_eq_left hN]
   ext ψ
   simp only [Submodule.mem_iInf, Submodule.mem_comap,
     cluster_groundSpace_three_eq_eigenspace]
-  exact forall_congr' fun i => mem_eigenspace_clusterChainStabilizer_iff hNpos hN i ψ 1
+  exact forall_congr' fun i => mem_eigenspace_clusterChainStabilizer_iff hN i ψ 1
 
 /-- For the cluster matrices printed in Pérez-García--Verstraete--Wolf--Cirac
 2007 (arXiv:quant-ph/0608197, local TeX lines 374--387), the periodic three-site
@@ -322,12 +321,11 @@ ground space is the common \(-1\) eigenspace of the translated stabilizers. -/
 theorem clusterSource_iInf_eigenspace_eq_chainGroundSpace {N : ℕ} (hN : 3 ≤ N) :
     (⨅ i : Fin N, Module.End.eigenspace (clusterChainStabilizer i) (-1)) =
       chainGroundSpace clusterSourceTensor 3 N := by
-  have hNpos : 0 < N := by omega
-  rw [chainGroundSpace, dite_eq_left ⟨hNpos, hN⟩]
+  rw [chainGroundSpace, ite_eq_left hN]
   ext ψ
   simp only [Submodule.mem_iInf, Submodule.mem_comap,
     clusterSource_groundSpace_three_eq_eigenspace_neg_one]
-  exact forall_congr' fun i => mem_eigenspace_clusterChainStabilizer_iff hNpos hN i ψ (-1)
+  exact forall_congr' fun i => mem_eigenspace_clusterChainStabilizer_iff hN i ψ (-1)
 
 /-- **The cluster state spans the common \(+1\) eigenspace of the stabilizers**
 \(K_i = \sigma^z_i\sigma^x_{i+1}\sigma^z_{i+2}\): on a periodic chain of

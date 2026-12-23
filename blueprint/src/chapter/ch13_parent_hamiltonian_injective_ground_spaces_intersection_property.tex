@@ -230,67 +230,48 @@ only through the choice of the matrices $R_j$ in the second one.
 \end{remark}
 
 \begin{remark}[Cyclic interval restrictions]\label{rem:cyclic_window_operators}
-    \lean{MPSTensor.cyclicCfg}
     \lean{MPSTensor.cyclicRestrictₗ}
     \lean{MPSTensor.cyclicRestrictₗ_apply}
     \lean{MPSTensor.cyclicRestrictₗ_congr_outside}
-    \lean{MPSTensor.cyclicRestrictₗ_cyclicCfg_outside}
-    \lean{MPSTensor.cyclicCfg_cyclicForwardSite}
+    \lean{MPSTensor.cyclicRestrictₗ_replaceWindow_outside}
+    \lean{MPSTensor.replaceWindow_cyclicForwardSite}
     \lean{MPSTensor.eq_cyclic_site_of_offset_eq}
-    \lean{MPSTensor.cyclicCfg_cyclicForwardSite_apply}
-    \lean{MPSTensor.cyclicCfg_extractWindow}
-    \lean{MPSTensor.update_cyclicCfg}
+    \lean{MPSTensor.update_replaceWindow}
     \lean{MPSTensor.cyclicForwardSite_one_offset}
     \lean{MPSTensor.cyclicRestrictₗ_restrictLast}
     \lean{MPSTensor.cyclicRestrictₗ_restrictFirst}
-    \lean{MPSTensor.cyclicCfg_eq_contiguousCfg}
+    \lean{MPSTensor.replaceWindow_eq_contiguousCfg}
     \lean{MPSTensor.cyclicRestrictₗ_eq_contiguousRestrictₗ}
     \leanok
-    On the periodic chain, for a full configuration $\rho$ specifying the
-    complementary values, the relative site index and cyclic configuration are
-    \begin{align}
-        \delta_i(k)
-         & := (k+N-i)\bmod N,
-        \notag                \\
-        \rho^{\mathrm{cyc}}_{i,L,\omega}(k)
-         & :=
-        \begin{cases}
-            \omega(\delta_i(k)), & \delta_i(k)<L,    \\
-            \rho(k),             & \delta_i(k)\ge L.
-        \end{cases}
-        \notag
-    \end{align}
-    The restriction to the cyclic interval beginning at $i$ is
+    \uses{def:replace_window}
+    On the periodic chain, let $\delta_i(k):=(k+N-i)\bmod N$ be the position of
+    the site $k$ relative to $i$, and let $\rho$ be a full configuration
+    specifying the complementary values. The configuration
+    $\rho^{[i,i+L-1]\leftarrow\omega}$ of Definition~\ref{def:replace_window} has
+    the value $\omega(\delta_i(k))$ at $k$ if $\delta_i(k)<L$, and $\rho(k)$
+    otherwise. The restriction to the cyclic interval beginning at $i$ is
     \begin{align}
         (\Res^\rho_{i,L}\psi)(\omega)
-         & = \psi\!\left(\rho^{\mathrm{cyc}}_{i,L,\omega}\right),
+         & = \psi\!\left(\rho^{[i,i+L-1]\leftarrow\omega}\right),
         \notag
     \end{align}
-    with all site labels read modulo $N$. If $L\le N$, this is the same
-    configuration as $\rho^{[i,i+L-1]\leftarrow\omega}$. If two boundary
+    with all site labels read modulo $N$. If two boundary
     conditions agree whenever $\delta_i(k)\ge L$, their restrictions are equal.
     In particular, filling the interval inside the outside configuration leaves
     the restriction unchanged:
     \begin{align}
-        \Res^{\rho^{\mathrm{cyc}}_{i,L,\omega}}_{i,L}\psi
+        \Res^{\rho^{[i,i+L-1]\leftarrow\omega}}_{i,L}\psi
          & = \Res^\rho_{i,L}\psi.
         \notag
     \end{align}
-    For every $r<L$, the inserted word is recovered as
-    $\rho^{\mathrm{cyc}}_{i,L,\omega}(i+r)=\omega(r)$ with site labels taken modulo $N$.
-    Reconstructing a configuration from its local restriction returns the original configuration:
-    taking $\rho=\sigma$ and $\omega(r)=\sigma(i+r)$ for $r<L$,
-    \begin{align}
-        \sigma^{\mathrm{cyc}}_{i,L,\omega}
-         & = \sigma.
-        \notag
-    \end{align}
-    Modifying a single inserted site commutes with the cyclic extension: for $r<L$ and a
+    For every $r<L\le N$, the inserted word is recovered as
+    $\rho^{[i,i+L-1]\leftarrow\omega}(i+r)=\omega(r)$ with site labels taken modulo $N$.
+    Modifying a single inserted site commutes with the cyclic extension: for $r<L\le N$ and a
     letter $x$, writing $\omega[r\mapsto x]$ for the word $\omega$ with its
     value at $r$ replaced by $x$,
     \begin{align}
-        \rho^{\mathrm{cyc}}_{i,L,\omega}[\,i+r\mapsto x\,]
-         & = \rho^{\mathrm{cyc}}_{i,L,\omega[r\mapsto x]}.
+        \rho^{[i,i+L-1]\leftarrow\omega}[\,i+r\mapsto x\,]
+         & = \rho^{[i,i+L-1]\leftarrow\omega[r\mapsto x]}.
         \notag
     \end{align}
     Deleting the final site of an $(L+1)$-interval gives the $L$-interval

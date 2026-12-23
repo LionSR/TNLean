@@ -57,8 +57,8 @@ theorem groundSpace_restriction_intersection_threeLetterTensor {ζ : ℂ}
 boundary space. The one-step intersection is derived internally. -/
 theorem mem_groundSpace_of_seven_contiguous_constraints {ζ : ℂ}
     (hζ : IsPrimitiveRoot ζ 5) {N : ℕ} (hN : 7 ≤ N) {ψ : NSiteSpace (Fin 3) N}
-    (hwindow : ∀ (s : ℕ) (hs : s + 7 ≤ N) (τ : Cfg 3 N),
-      contiguousRestrictₗ s 7 hs τ ψ ∈ groundSpace (threeLetterTensor ζ) 7) :
+    (hwindow : ∀ s : ℕ, s + 7 ≤ N → ∀ τ : Cfg 3 N,
+      contiguousRestrictₗ s 7 τ ψ ∈ groundSpace (threeLetterTensor ζ) 7) :
     ψ ∈ groundSpace (threeLetterTensor ζ) N := by
   exact contiguous_mem_of_restriction_intersection_submodules
     (fun M ↦ groundSpace (threeLetterTensor ζ) M) (by omega) hN
@@ -71,7 +71,7 @@ theorem chainGroundSpace_seven_le_groundSpace_threeLetterTensor {ζ : ℂ}
     chainGroundSpace (threeLetterTensor ζ) 7 N ≤ groundSpace (threeLetterTensor ζ) N := by
   exact chainGroundSpace_le_of_local_le_restriction_intersection_submodules
     (threeLetterTensor ζ) (fun M ↦ groundSpace (threeLetterTensor ζ) M)
-    (by omega) (by omega) hN le_rfl
+    (by omega) hN le_rfl
     (groundSpace_restriction_intersection_threeLetterTensor hζ)
 
 private theorem cyclicTranslateCfg_last_snoc {n : ℕ} (i : Fin 3) (σ : Cfg 3 n) :
@@ -93,7 +93,7 @@ theorem chainGroundSpace_seven_threeLetterTensor_eq_mpvSubmodule {ζ : ℂ}
     let s : Fin (n + 1) := ⟨n, by omega⟩
     have hlocal := chainGroundSpace_seven_le_groundSpace_threeLetterTensor hζ hN hψ
     have htranslated := cyclicTranslateState_mem_chainGroundSpace
-      (threeLetterTensor ζ) (by omega) hN s hψ
+      (threeLetterTensor ζ) hN s hψ
     have hother := chainGroundSpace_seven_le_groundSpace_threeLetterTensor hζ hN htranslated
     obtain ⟨c, hc⟩ := exists_smul_mpv_of_cyclic_agreement hζ (by omega) ψ
       (cyclicTranslateState s ψ) hlocal hother (fun i σ ↦ by
@@ -105,7 +105,7 @@ theorem chainGroundSpace_seven_threeLetterTensor_eq_mpvSubmodule {ζ : ℂ}
     rw [mpvSubmodule, Submodule.mem_span_singleton] at hψ
     obtain ⟨c, rfl⟩ := hψ
     exact Submodule.smul_mem _ c
-      (mpv_mem_chainGroundSpace (threeLetterTensor ζ) 7 N (by omega) hN)
+      (mpv_mem_chainGroundSpace (threeLetterTensor ζ) 7 N hN)
 
 /-- The actual periodic trace vector is nonzero at every length at least eight. -/
 theorem mpvState_threeLetterTensor_ne_zero {ζ : ℂ} (hζ : IsPrimitiveRoot ζ 5)

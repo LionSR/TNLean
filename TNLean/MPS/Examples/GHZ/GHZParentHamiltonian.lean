@@ -202,11 +202,11 @@ private lemma extractWindow_two_eq {N : ℕ} (i : Fin N)
   ext k
   fin_cases k <;> simp [extractWindow, cyclicForwardSite, Nat.mod_eq_of_lt]
 
-private lemma cyclicCfg_extractWindow_eq {N : ℕ} (hN : 2 ≤ N) (i : Fin N)
+private lemma replaceWindow_extractWindow_eq {N : ℕ} (hN : 2 ≤ N) (i : Fin N)
     (σ : Fin N → Fin 2) :
-    cyclicCfg (by omega : 0 < N) 2 i (extractWindow 2 i σ) σ = σ := by
+    replaceWindow 2 i σ (extractWindow 2 i σ) = σ := by
   ext k
-  simp only [cyclicCfg]
+  simp only [replaceWindow]
   by_cases hk : (k.val + N - i.val) % N < 2
   · rw [dite_eq_left hk]
     have hsite :
@@ -223,15 +223,14 @@ private lemma ghz_chainGroundSpace_apply_eq_zero_of_adjacent_ne {N : ℕ} (hN : 
     {σ : Fin N → Fin 2} {i : Fin N}
     (hne : σ i ≠ σ (cyclicForwardSite i 1)) :
     ψ σ = 0 := by
-  have hNpos : 0 < N := by omega
-  rw [chainGroundSpace, dite_eq_left ⟨hNpos, hN⟩] at hψ
+  rw [chainGroundSpace, ite_eq_left hN] at hψ
   simp only [Submodule.mem_iInf, Submodule.mem_comap] at hψ
   have hv := hψ i σ
   rw [ghz_groundSpace_two_eq_span] at hv
   have hzero := mem_ghz_two_span_apply_mixed hv hne
   have hwindow := extractWindow_two_eq i σ
   rw [← hwindow] at hzero
-  have hcfg := cyclicCfg_extractWindow_eq hN i σ
+  have hcfg := replaceWindow_extractWindow_eq hN i σ
   simpa [cyclicRestrictₗ_apply, hcfg] using hzero
 
 private lemma exists_adjacent_ne_of_not_constant {N : ℕ} (hN : 2 ≤ N)
@@ -280,8 +279,7 @@ private lemma exists_adjacent_ne_of_not_constant {N : ℕ} (hN : 2 ≤ N)
 constraints. -/
 theorem constantKet_mem_ghz_chainGroundSpace {N : ℕ} (hN : 2 ≤ N) (a : Fin 2) :
     constantKet a N ∈ chainGroundSpace ghzTensor 2 N := by
-  have hNpos : 0 < N := by omega
-  rw [chainGroundSpace, dite_eq_left ⟨hNpos, hN⟩]
+  rw [chainGroundSpace, ite_eq_left hN]
   simp only [Submodule.mem_iInf, Submodule.mem_comap]
   intro i τ
   rw [ghz_groundSpace_two_eq_span]
@@ -289,16 +287,16 @@ theorem constantKet_mem_ghz_chainGroundSpace {N : ℕ} (hN : 2 ≤ N) (a : Fin 2
   intro b c hbc
   rw [cyclicRestrictₗ_apply, constantKet]
   have hstart :
-      cyclicCfg hNpos 2 i (fun k : Fin 2 => if k = 0 then b else c) τ i = b := by
-    simp [cyclicCfg]
+      replaceWindow 2 i τ (fun k : Fin 2 => if k = 0 then b else c) i = b := by
+    simp [replaceWindow]
   have hnext :
-      cyclicCfg hNpos 2 i (fun k : Fin 2 => if k = 0 then b else c) τ
+      replaceWindow 2 i τ (fun k : Fin 2 => if k = 0 then b else c)
         (cyclicForwardSite i 1) = c := by
     have hoff : ((cyclicForwardSite i 1).val + N - i.val) % N = 1 := by
       simp [cyclicForwardSite, offset_mod_eq i.isLt (by omega : 1 < N)]
-    simp [cyclicCfg, hoff]
+    simp [replaceWindow, hoff]
   have hne :
-      cyclicCfg hNpos 2 i (fun k : Fin 2 => if k = 0 then b else c) τ ≠
+      replaceWindow 2 i τ (fun k : Fin 2 => if k = 0 then b else c) ≠
         (fun _ : Fin N => a) := by
     intro hcfg
     have hb : b = a := by

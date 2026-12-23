@@ -137,12 +137,11 @@ theorem majumdarGhosh_parentHamiltonian_three_apply {N : ℕ} (hN3 : 3 ≤ N)
       (1 / 3) * ∑ i : Fin N, (ψ (σ ∘ Equiv.swap i (cyclicForwardSite i 1)) +
         ψ (σ ∘ Equiv.swap (cyclicForwardSite i 1) (cyclicForwardSite i 2)) +
           ψ (σ ∘ Equiv.swap i (cyclicForwardSite i 2))) := by
-  have hN : 0 < N := by omega
   have : NeZero N := ⟨by omega⟩
   have hw : ∀ (i : Fin N) (a b : Fin 3),
-      replaceWindow 3 hN3 i σ (extractWindow 3 i σ ∘ Equiv.swap a b) =
+      replaceWindow 3 i σ (extractWindow 3 i σ ∘ Equiv.swap a b) =
         σ ∘ Equiv.swap (cyclicForwardSite i a.val) (cyclicForwardSite i b.val) :=
-    fun i a b => cyclicCfg_extractWindow_comp_swap hN hN3 i σ a b
+    fun i a b => replaceWindow_extractWindow_comp_swap hN3 i σ a b
   simp only [ManyBody.Interaction.hamiltonian, map_sum, LinearMap.sum_apply, Finset.sum_apply,
     Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ => ?_

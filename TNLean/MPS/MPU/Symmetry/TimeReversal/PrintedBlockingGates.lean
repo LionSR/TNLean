@@ -62,7 +62,6 @@ theorem printedPairGate_apply {d : ℕ} (n p : ℕ) (h : p + 2 ≤ n)
     · intro hxy i hi
       apply hxy i
       by_contra hout
-      have hr : p ≤ i.val ∧ i.val < p + 2 := by omega
       let j : Fin 2 := ⟨i.val - p, by omega⟩
       apply hi j
       apply Fin.ext
@@ -389,7 +388,6 @@ theorem printedInputCircuit_succ {d : ℕ} (k : ℕ) (hk : 0 < k)
     (by omega) (by omega) (Or.inr (by omega)) v v
   unfold printedInputCircuit
   rw [ManyBody.placeAlong_mul, hc, hv]
-  have hlen : k + 1 - 1 = k := by omega
   have hlinks : printedLinkLayer (k + 1) 0 (k + 1 - 1) (by omega) v =
       printedLinkLayer (k + 1) 0 k (by omega) v := by congr 1
   rw [hlinks, hlink, printedCellLayer_succ_last, ← hcomm.eq]

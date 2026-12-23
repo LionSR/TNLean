@@ -6,6 +6,7 @@ Authors: TNLean contributors
 import QICLean.Algebra.Combinatorics.TupleEquiv
 import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshDimer
 import TNLean.MPS.Examples.Spin.SpinHalf
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.CyclicWindowPermutation
 import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
 
 /-!
@@ -107,9 +108,9 @@ theorem majumdarGhosh_pairCoveringEven_mem_chainGroundSpace {N L : ℕ} (hN : Ev
     (hNpos : 0 < N) (hLN : L ≤ N) :
     (pairCoveringEven majumdarGhoshSinglet : NSiteSpace (Fin 2) N) ∈
       chainGroundSpace majumdarGhoshTensor L N := by
-  have hsum := Submodule.add_mem _ (mpv_mem_chainGroundSpace majumdarGhoshTensor L N hNpos hLN)
+  have hsum := Submodule.add_mem _ (mpv_mem_chainGroundSpace majumdarGhoshTensor L N hLN)
     (twistedMPV_mem_chainGroundSpace majumdarGhoshTensor majumdarGhoshGrading (-1)
-      majumdarGhoshGrading_mul L N hNpos hLN)
+      majumdarGhoshGrading_mul L N hLN)
   have h := Submodule.smul_mem _ (1 / 2 : ℂ) hsum
   convert h using 1
   ext σ
@@ -124,9 +125,9 @@ theorem majumdarGhosh_pairCoveringOdd_mem_chainGroundSpace {N L : ℕ} (hN : Eve
     (hNpos : 0 < N) (hLN : L ≤ N) :
     (pairCoveringOdd majumdarGhoshSinglet : NSiteSpace (Fin 2) N) ∈
       chainGroundSpace majumdarGhoshTensor L N := by
-  have hsub := Submodule.sub_mem _ (mpv_mem_chainGroundSpace majumdarGhoshTensor L N hNpos hLN)
+  have hsub := Submodule.sub_mem _ (mpv_mem_chainGroundSpace majumdarGhoshTensor L N hLN)
     (twistedMPV_mem_chainGroundSpace majumdarGhoshTensor majumdarGhoshGrading (-1)
-      majumdarGhoshGrading_mul L N hNpos hLN)
+      majumdarGhoshGrading_mul L N hLN)
   have h := Submodule.smul_mem _ (1 / 2 : ℂ) hsub
   convert h using 1
   ext σ
@@ -290,16 +291,6 @@ private lemma cyclicForwardSite_one_bijective {N : ℕ} :
   rw [← key i, ← key j]
   exact congrArg (fun k => cyclicForwardSite k (N - 1)) h
 
-/-- Filling a window with a transposed copy of its own content transposes the two
-corresponding sites of the chain configuration. -/
-lemma cyclicCfg_extractWindow_comp_swap {N : ℕ} (hN : 0 < N) (hN3 : 3 ≤ N)
-    (i : Fin N) (σ : Cfg 2 N) (a b : Fin 3) :
-    cyclicCfg hN 3 i (extractWindow 3 i σ ∘ Equiv.swap a b) σ =
-      σ ∘ Equiv.swap (cyclicForwardSite i a.val) (cyclicForwardSite i b.val) := by
-  rw [Equiv.comp_swap_eq_update, Equiv.comp_swap_eq_update, ← update_cyclicCfg hN hN3,
-    ← update_cyclicCfg hN hN3, cyclicCfg_extractWindow hN hN3]
-  rfl
-
 /-- Every vector of the periodic three-site chain ground space satisfies, in every
 window, the three-site condition of `majumdarGhoshTerm_eigen_iff`. -/
 private lemma window_swap_sum_eq_zero {N : ℕ} (hN3 : 3 ≤ N) {ψ : NSiteSpace (Fin 2) N}
@@ -307,14 +298,13 @@ private lemma window_swap_sum_eq_zero {N : ℕ} (hN3 : 3 ≤ N) {ψ : NSiteSpace
     ψ (σ ∘ Equiv.swap i (cyclicForwardSite i 1)) +
       ψ (σ ∘ Equiv.swap (cyclicForwardSite i 1) (cyclicForwardSite i 2)) +
         ψ (σ ∘ Equiv.swap i (cyclicForwardSite i 2)) = 0 := by
-  have hN : 0 < N := by omega
-  rw [chainGroundSpace, dite_eq_left ⟨hN, hN3⟩] at hψ
+  rw [chainGroundSpace, ite_eq_left hN3] at hψ
   simp only [Submodule.mem_iInf, Submodule.mem_comap] at hψ
   have hmem := hψ i σ
   rw [majumdarGhosh_groundSpace_three_eq_eigenspace, Module.End.mem_eigenspace_iff,
     majumdarGhoshTerm_eigen_iff] at hmem
   have := hmem (extractWindow 3 i σ)
-  simp only [cyclicRestrictₗ_apply, cyclicCfg_extractWindow_comp_swap hN hN3] at this
+  simp only [cyclicRestrictₗ_apply, replaceWindow_extractWindow_comp_swap hN3] at this
   simpa using this
 
 /-- On a periodic chain of \(N\ge3\) sites, the Majumdar-Ghosh Hamiltonian is a
@@ -383,7 +373,7 @@ theorem majumdarGhoshHamiltonian_mpv {N : ℕ} (hN3 : 3 ≤ N) :
     majumdarGhoshHamiltonian N (mpv majumdarGhoshTensor) =
       (-(3 * N / 8) : ℂ) • (mpv majumdarGhoshTensor : NSiteSpace (Fin 2) N) :=
   majumdarGhoshHamiltonian_apply_of_mem_chainGroundSpace hN3
-    (mpv_mem_chainGroundSpace majumdarGhoshTensor 3 N (by omega) hN3)
+    (mpv_mem_chainGroundSpace majumdarGhoshTensor 3 N hN3)
 
 end MPSTensor
 

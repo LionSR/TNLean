@@ -183,7 +183,7 @@ theorem closure_property_boundary_block_window_trace_eq_of_groundSpaceMap [Finit
     {ψ : NSiteSpace α (M + 1)} {X : Matrix (Fin D) (Fin D) ℂ}
     (hψX : ψ = groundSpaceMap A (M + 1) X)
     (hLocal : ∀ (i : Fin (M + 1)) (τ : Fin (M + 1) → α),
-      cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1) i τ ψ ∈
+      cyclicRestrictₗ (L₀ + 1) i τ ψ ∈
         groundSpace A (L₀ + 1)) :
     ∃ Y : (Fin (M + 1 - (L₀ + 1)) → α) → Matrix (Fin D) (Fin D) ℂ,
       ∀ (ω : Fin L₀ → α) (ν : Fin (M + 1 - (L₀ + 1)) → α) (j : α),
@@ -203,7 +203,7 @@ theorem closure_property_boundary_block_window_trace_eq_of_groundSpaceMap [Finit
   have hLocalWitness :
       ∀ ν : Fin (M + 1 - (L₀ + 1)) → α,
         ∃ Y : Matrix (Fin D) (Fin D) ℂ,
-          cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1)
+          cyclicRestrictₗ (L₀ + 1)
               (⟨M, by omega⟩ : Fin (M + 1)) (τOfComplement ν) ψ =
             groundSpaceMap A (L₀ + 1) Y := by
     intro ν
@@ -214,12 +214,12 @@ theorem closure_property_boundary_block_window_trace_eq_of_groundSpaceMap [Finit
   intro ω ν j
   have hTrace :
       Matrix.trace
-          (Kraus.evalWord A (List.ofFn (cyclicCfg (by omega : 0 < M + 1) (L₀ + 1)
-            (⟨M, by omega⟩ : Fin (M + 1)) (Fin.cons j ω) (τOfComplement ν))) * X) =
+          (Kraus.evalWord A (List.ofFn (replaceWindow (L₀ + 1)
+            (⟨M, by omega⟩ : Fin (M + 1)) (τOfComplement ν) (Fin.cons j ω))) * X) =
         Matrix.trace (Kraus.evalWord A (List.ofFn (Fin.cons j ω)) * Y ν) := by
     simpa [cyclicRestrictₗ_apply, groundSpaceMap_apply, hψX] using
       congr_fun (hY ν) (Fin.cons j ω)
-  have hSnoc := evalWord_cyclicCfg_snoc (A := A) (M := M) (L := L₀ + 1)
+  have hSnoc := evalWord_replaceWindow_snoc (A := A) (M := M) (L := L₀ + 1)
     (show 1 ≤ M by omega) (show L₀ + 1 ≤ M + 1 by omega)
     (show 1 < L₀ + 1 by omega) (Fin.cons j ω) (τOfComplement ν)
   rw [hSnoc] at hTrace
@@ -280,7 +280,7 @@ theorem closure_property_boundary_block_window_equation_of_groundSpaceMap_of_isI
     {ψ : NSiteSpace α (M + 1)} {X : Matrix (Fin D) (Fin D) ℂ}
     (hψX : ψ = groundSpaceMap A (M + 1) X)
     (hLocal : ∀ (i : Fin (M + 1)) (τ : Fin (M + 1) → α),
-      cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1) i τ ψ ∈
+      cyclicRestrictₗ (L₀ + 1) i τ ψ ∈
         groundSpace A (L₀ + 1)) :
     ∃ Y : (Fin (M + 1 - (L₀ + 1)) → α) → Matrix (Fin D) (Fin D) ℂ,
       ∀ (ω : Fin L₀ → α) (ν : Fin (M + 1 - (L₀ + 1)) → α),
@@ -341,7 +341,7 @@ theorem closure_property_boundary_block_window_trace_evalWord_mul_eq_of_groundSp
     {ψ : NSiteSpace α (M + 1)} {X : Matrix (Fin D) (Fin D) ℂ}
     (hψX : ψ = groundSpaceMap A (M + 1) X)
     (hLocal : ∀ (i : Fin (M + 1)) (τ : Fin (M + 1) → α),
-      cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1) i τ ψ ∈
+      cyclicRestrictₗ (L₀ + 1) i τ ψ ∈
         groundSpace A (L₀ + 1)) :
     ∃ Y : (Fin (M + 1 - (L₀ + 1)) → α) → Matrix (Fin D) (Fin D) ℂ,
       ∀ (ω : Fin L₀ → α) (ν : Fin (M + 1 - (L₀ + 1)) → α)
@@ -356,7 +356,7 @@ theorem closure_property_boundary_block_window_trace_evalWord_mul_eq_of_groundSp
   have hLocalWitness :
       ∀ (i : Fin (M + 1)) (τ : Fin (M + 1) → α),
         ∃ Y : Matrix (Fin D) (Fin D) ℂ,
-          cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1) i τ ψ =
+          cyclicRestrictₗ (L₀ + 1) i τ ψ =
             groundSpaceMap A (L₀ + 1) Y := by
     intro i τ
     obtain ⟨Y, hY⟩ := hLocal i τ
@@ -414,7 +414,6 @@ theorem closure_property_boundary_block_window_trace_evalWord_mul_eq_of_groundSp
     have hHeadρ :
         (fun r : Fin (L₀ - 1) => ρ ⟨r.val + 1, by omega⟩) = αTail := by
       ext r
-      have hzero : ¬ r.val + 1 = 0 := by omega
       have hlt : r.val + 1 < M := by omega
       simp [ρ, γ, αTail, hlt]
     have hα_eval :
@@ -555,7 +554,7 @@ theorem closure_property_boundary_block_window_equation_of_groundSpaceMap [Finit
     {ψ : NSiteSpace α (M + 1)} {X : Matrix (Fin D) (Fin D) ℂ}
     (hψX : ψ = groundSpaceMap A (M + 1) X)
     (hLocal : ∀ (i : Fin (M + 1)) (τ : Fin (M + 1) → α),
-      cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1) i τ ψ ∈
+      cyclicRestrictₗ (L₀ + 1) i τ ψ ∈
         groundSpace A (L₀ + 1)) :
     ∃ Y : (Fin (M + 1 - (L₀ + 1)) → α) → Matrix (Fin D) (Fin D) ℂ,
       ∀ (ω : Fin L₀ → α) (ν : Fin (M + 1 - (L₀ + 1)) → α),

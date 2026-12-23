@@ -88,10 +88,10 @@ omit [DecidableEq α] [Fintype α] in
 /-- Transport `contiguousRestrictₗ` across an equality of window lengths
 \(M = M'\). -/
 theorem contiguousRestrictₗ_reindex_window
-    {N : ℕ} {s M M' : ℕ} (hM : M = M') (hsM : s + M ≤ N) (hsM' : s + M' ≤ N)
+    {N : ℕ} {s M M' : ℕ} (hM : M = M') (hsM' : s + M' ≤ N)
     (τ : Fin N → α) (ψ : NSiteSpace α N) :
-    reindexSites hM (contiguousRestrictₗ s M hsM τ ψ) =
-      contiguousRestrictₗ s M' hsM' τ ψ := by
+    reindexSites hM (contiguousRestrictₗ s M τ ψ) =
+      contiguousRestrictₗ s M' τ ψ := by
   subst hM; rfl
 
 omit [DecidableEq α] [Fintype α] in
@@ -99,10 +99,10 @@ omit [DecidableEq α] [Fintype α] in
 contiguous \(L\)-window that starts at \(s + K\), with the fixed prefix inserted into
 the outside configuration. -/
 theorem tailRestrictₗ_contiguousRestrictₗ
-    {N s K L : ℕ} (hsKL : s + (K + L) ≤ N)
+    {N s K L : ℕ}
     (u : Fin K → α) (τ : Fin N → α) (ψ : NSiteSpace α N) :
-    tailRestrictₗ u (contiguousRestrictₗ s (K + L) hsKL τ ψ) =
-      contiguousRestrictₗ (s + K) L (by omega)
+    tailRestrictₗ u (contiguousRestrictₗ s (K + L) τ ψ) =
+      contiguousRestrictₗ (s + K) L
         (fun k => if h : s ≤ k.val ∧ k.val < s + K
           then u ⟨k.val - s, by omega⟩ else τ k) ψ := by
   ext σ

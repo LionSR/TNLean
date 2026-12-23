@@ -267,15 +267,14 @@ lemma aklt_parentRingInteraction_term_two_apply {N : ℕ} (hN2 : 2 ≤ N) (i : F
       (1 / 2) * (spinExchange spinOneOperator i (cyclicForwardSite i 1) ψ σ +
         (1 / 3) * spinExchange spinOneOperator i (cyclicForwardSite i 1)
           (spinExchange spinOneOperator i (cyclicForwardSite i 1) ψ) σ + (2 / 3) * ψ σ) := by
-  have hN : 0 < N := by omega
   have : NeZero N := ⟨by omega⟩
   rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, parentRingInteraction_term_mulVec_apply_of_le
     _ 2 N hN2 i]
   rw [← akltBondTerm_shift_eq_parentInteraction]
-  change 𝐐 (cyclicRestrictₗ hN 2 i σ ψ) (extractWindow 2 i σ) = _
+  change 𝐐 (cyclicRestrictₗ 2 i σ ψ) (extractWindow 2 i σ) = _
   simp only [akltBondTerm, LinearMap.smul_apply, LinearMap.add_apply, LinearMap.comp_apply,
-    LinearMap.id_apply, ← cyclicRestrictₗ_spinExchange spinOneOperator hN hN2, Pi.smul_apply,
-    Pi.add_apply, smul_eq_mul, cyclicRestrictₗ_apply, cyclicCfg_extractWindow hN hN2]
+    LinearMap.id_apply, ← cyclicRestrictₗ_spinExchange spinOneOperator hN2, Pi.smul_apply,
+    Pi.add_apply, smul_eq_mul, cyclicRestrictₗ_apply, replaceWindow_extractWindow]
 
 /-- Bridge: on a periodic chain of \(N\ge2\) sites,
 \(H+\tfrac{2N}3=2H^{(2)}_{\mathrm{parent}}\), where \(H\) is the AKLT Hamiltonian of

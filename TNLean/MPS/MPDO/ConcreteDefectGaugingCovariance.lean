@@ -539,7 +539,7 @@ private theorem trace_list_ofFn_rotate_split_two {V : Type*} [Fintype V] [Decida
 
 private lemma replaceWindow_two_outside {α : Type*} {N : ℕ} (hN : 2 ≤ N) (j : Fin N)
     (σ : Fin N → α) (τ : Fin 2 → α) (r : Fin (N - 2)) :
-    MPSTensor.replaceWindow 2 hN j σ τ ⟨(j.val + (r.val + 2)) % N, Nat.mod_lt _ (by omega)⟩ =
+    MPSTensor.replaceWindow 2 j σ τ ⟨(j.val + (r.val + 2)) % N, Nat.mod_lt _ (by omega)⟩ =
       σ ⟨(j.val + (r.val + 2)) % N, Nat.mod_lt _ (by omega)⟩ := by
   have hoff : (((j.val + (r.val + 2)) % N) + N - j.val) % N = r.val + 2 :=
     MPSTensor.offset_mod_eq j.isLt (by omega : r.val + 2 < N)
@@ -559,7 +559,7 @@ def windowEnvironment {N : ℕ} (hN : 2 ≤ N) (j : Fin N) (α : Fin N → G) (x
 matrix unchanged. -/
 theorem windowEnvironment_chainLabelAction {N : ℕ} (hN : 2 ≤ N) (j : Fin N) (g : G)
     (α : Fin N → G) (x : Fin N → Fin d) :
-    S.windowEnvironment hN j (chainLabelAction hN j g α) x = S.windowEnvironment hN j α x := by
+    S.windowEnvironment hN j (chainLabelAction j g α) x = S.windowEnvironment hN j α x := by
   unfold windowEnvironment
   exact congrArg List.prod (List.ofFn_inj.mpr (funext fun r ↦ by
     rw [chainLabelAction, replaceWindow_two_outside hN j α _ r]))
@@ -569,12 +569,12 @@ as an explicit linear combination of the two-site defect vectors `v(a_j, a_{j+1}
 the complementary environment matrix. -/
 theorem matterDefectState_replaceWindow_eq_sum {N : ℕ} (hN : 2 ≤ N) (j : Fin N)
     (α : Fin N → G) (x : Fin N → Fin d) :
-    (fun m : Fin 2 → Fin d ↦ S.matterDefectState N α (MPSTensor.replaceWindow 2 hN j x m)) =
+    (fun m : Fin 2 → Fin d ↦ S.matterDefectState N α (MPSTensor.replaceWindow 2 j x m)) =
       ∑ u : Σ z : X, Fin (dim z), ∑ v : Σ z : X, Fin (dim z),
         S.windowEnvironment hN j α x v u •
           S.defectVec (MPSTensor.extractWindow 2 j α 0) (MPSTensor.extractWindow 2 j α 1) u v := by
   funext m
-  set x' : Fin N → Fin d := MPSTensor.replaceWindow 2 hN j x m
+  set x' : Fin N → Fin d := MPSTensor.replaceWindow 2 j x m
   rw [matterDefectState, trace_list_ofFn_rotate_split_two hN
     (fun k : Fin N ↦ S.defectMat (α k) (x' k)) j]
   have h0 : x' ⟨(j.val + 0) % N, Nat.mod_lt _ (by omega)⟩ = m 0 := by
@@ -603,7 +603,7 @@ theorem matterDefectState_replaceWindow_eq_sum {N : ℕ} (hN : 2 ≤ N) (j : Fin
 configuration `α`, every window `(j, j + 1)`, and every exterior matter configuration `x`, the
 two-site matter slice of `|Ψ_α⟩` lies in the concrete defect subspace `K_{a_j, a_{j+1}}`. -/
 theorem hasDefectSupport {N : ℕ} (hN : 2 ≤ N) :
-    HasDefectSupport d G hN S.defectMaps (S.matterDefectState N) := by
+    HasDefectSupport d G S.defectMaps (S.matterDefectState N) := by
   intro α j x
   rw [S.matterDefectState_replaceWindow_eq_sum hN j α x]
   exact Submodule.sum_mem _ fun u _ ↦ Submodule.sum_mem _ fun v _ ↦
@@ -616,23 +616,23 @@ theorem hasPrescribedDefectCovariance {N : ℕ} (hN : 2 ≤ N) :
     HasPrescribedDefectCovariance d G hN S.defectMaps (S.matterDefectState N) := by
   intro α j g
   funext x
-  have hrep : x = MPSTensor.replaceWindow 2 hN j x (MPSTensor.extractWindow 2 j x) :=
-    (MPSTensor.replaceWindow_extractWindow 2 hN j x).symm
+  have hrep : x = MPSTensor.replaceWindow 2 j x (MPSTensor.extractWindow 2 j x) :=
+    (MPSTensor.replaceWindow_extractWindow 2 j x).symm
   conv_lhs => rw [hrep]
   conv_rhs => rw [hrep]
   rw [placeAlong_ringWindow_mulVec_replaceWindow, placeAlong_ringWindow_mulVec_replaceWindow]
   have hslice :
       S.defectMaps.prescribed (MPSTensor.extractWindow 2 j α 0)
           (MPSTensor.extractWindow 2 j α 1) *ᵥ
-          (fun m ↦ S.matterDefectState N α (MPSTensor.replaceWindow 2 hN j x m)) =
+          (fun m ↦ S.matterDefectState N α (MPSTensor.replaceWindow 2 j x m)) =
         S.defectMaps.prescribed (MPSTensor.extractWindow 2 j α 0 * g⁻¹)
           (g * MPSTensor.extractWindow 2 j α 1) *ᵥ
-          (fun m ↦ S.matterDefectState N (chainLabelAction hN j g α)
-            (MPSTensor.replaceWindow 2 hN j x m)) := by
+          (fun m ↦ S.matterDefectState N (chainLabelAction j g α)
+            (MPSTensor.replaceWindow 2 j x m)) := by
     rw [S.matterDefectState_replaceWindow_eq_sum hN j α x,
-      S.matterDefectState_replaceWindow_eq_sum hN j (chainLabelAction hN j g α) x,
+      S.matterDefectState_replaceWindow_eq_sum hN j (chainLabelAction j g α) x,
       S.windowEnvironment_chainLabelAction hN j g α x,
-      extractWindow_chainLabelAction_zero, extractWindow_chainLabelAction_one]
+      extractWindow_chainLabelAction_zero hN, extractWindow_chainLabelAction_one hN]
     set a : G := MPSTensor.extractWindow 2 j α 0
     set b : G := MPSTensor.extractWindow 2 j α 1
     have hab : a * g⁻¹ * (g * b) = a * b := by group

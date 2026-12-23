@@ -221,7 +221,7 @@ theorem chainGroundSpace_le_groundSpace_of_isGInjective
     rw [this]
     exact zero_mem _
   have : NeZero d := ⟨hd.ne'⟩
-  rw [chainGroundSpace, dite_eq_left ⟨hN0, hLN⟩] at hψ
+  rw [chainGroundSpace, ite_eq_left hLN] at hψ
   simp only [Submodule.mem_iInf, Submodule.mem_comap] at hψ
   refine contiguous_mem_of_restriction_intersection_submodules (groundSpace A) (L := L)
     (by omega) hLN (fun M hM => le_antisymm ?_ ?_) fun s hs τ => ?_
@@ -232,7 +232,7 @@ theorem chainGroundSpace_le_groundSpace_of_isGInjective
   · intro φ hφ
     simp only [Submodule.mem_inf, Submodule.mem_iInf, Submodule.mem_comap]
     exact ⟨groundSpace_inLeftGround A M hφ, groundSpace_inRightGround A M hφ⟩
-  · rw [← cyclicRestrictₗ_eq_contiguousRestrictₗ hN0 hLN
+  · rw [← cyclicRestrictₗ_eq_contiguousRestrictₗ
       (show (⟨s, by omega⟩ : Fin N).val + L ≤ N from hs)]
     exact hψ ⟨s, by omega⟩ τ
 
@@ -299,10 +299,10 @@ omit [Finite G] [Fintype G] in
 /-- The MPS `|𝓜(A|U_g)⟩` with closure `U_g` lies in the chain ground space. -/
 theorem groundSpaceMap_rep_mem_chainGroundSpace
     (hA : IsGInjective (linHom ρ ρ) (mpsSiteMap fun i => Matrix.toLin' (A i))) (g : G)
-    {L N : ℕ} (hN : 0 < N) (hLN : L ≤ N) :
+    {L N : ℕ} (hLN : L ≤ N) :
     groundSpaceMap A N (LinearMap.toMatrix' (ρ g)) ∈ chainGroundSpace A L N := by
   have h := twistedMPV_mem_chainGroundSpace A (LinearMap.toMatrix' (ρ g)) 1
-    (fun i => by rw [one_smul, toMatrix'_rep_mul_of_isGInjective hA g i]) L N hN hLN
+    (fun i => by rw [one_smul, toMatrix'_rep_mul_of_isGInjective hA g i]) L N hLN
   convert h using 1
   funext σ
   rw [groundSpaceMap_apply]
@@ -321,19 +321,18 @@ theorem chainGroundSpace_eq_span_closure_of_isGInjective
     chainGroundSpace A L N =
       Submodule.span ℂ (Set.range fun g => groundSpaceMap A N (LinearMap.toMatrix' (ρ g))) := by
   have := Fintype.ofFinite G
-  have hN0 : 0 < N := by omega
   apply le_antisymm
   · intro ψ hψ
     obtain ⟨X, hX⟩ := chainGroundSpace_le_groundSpace_of_isGInjective hA hL hLN hψ
     obtain ⟨K, rfl⟩ : ∃ K, N = K + 1 := ⟨N - 1, by omega⟩
-    have hψ' := cyclicTranslateState_mem_chainGroundSpace A hN0 hLN ⟨K, by omega⟩ hψ
+    have hψ' := cyclicTranslateState_mem_chainGroundSpace A hLN ⟨K, by omega⟩ hψ
     obtain ⟨Y, hY⟩ := chainGroundSpace_le_groundSpace_of_isGInjective hA hL hLN hψ'
     rw [← hX]
     refine groundSpaceMap_mem_span_closure_of_isGInjective hA (Y := Y) (by omega) fun a => ?_
     exact groundSpaceMap_mul_eq_of_cyclicTranslate_groundSpaceMap_eq X Y (by rw [hX, hY]) a
   · rw [Submodule.span_le]
     rintro _ ⟨g, rfl⟩
-    exact groundSpaceMap_rep_mem_chainGroundSpace hA g hN0 hLN
+    exact groundSpaceMap_rep_mem_chainGroundSpace hA g hLN
 
 attribute [local instance] Representation.invertibleFintypeCardComplex
 

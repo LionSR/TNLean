@@ -440,9 +440,9 @@ theorem majumdarGhosh_parentRingInteraction_three_term_apply {N : ℕ} (hN : 3 �
         u (σ ∘ Equiv.swap (cyclicForwardSite k 1) (cyclicForwardSite k 2)) +
         u (σ ∘ Equiv.swap k (cyclicForwardSite k 2))) := by
   have hw (a b : Fin 3) :
-      replaceWindow 3 hN k σ (extractWindow 3 k σ ∘ Equiv.swap a b) =
+      replaceWindow 3 k σ (extractWindow 3 k σ ∘ Equiv.swap a b) =
         σ ∘ Equiv.swap (cyclicForwardSite k a.val) (cyclicForwardSite k b.val) :=
-    cyclicCfg_extractWindow_comp_swap (by omega) hN k σ a b
+    replaceWindow_extractWindow_comp_swap hN k σ a b
   rw [Matrix.toLpLin_apply, WithLp.ofLp_toLp,
     parentRingInteraction_term_mulVec_apply_of_le _ 3 N hN,
     ← majumdarGhoshTerm_shift_eq_parentInteraction, majumdarGhoshTerm_shift_apply]

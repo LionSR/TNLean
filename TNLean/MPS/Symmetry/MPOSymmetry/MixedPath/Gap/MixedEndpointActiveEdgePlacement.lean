@@ -334,14 +334,14 @@ theorem mixedEndpointActivePhysicalCfg_edgeReplacement
     (p : MixedEndpointActiveEdgeSite N)
     (ξ : endpointActiveCfg (Fin D₀ ⊕ Fin D₁) D₀ (N + 1))
     (η : mixedEndpointEdgeCfg D₀ D₁ (mixedEndpointActiveEdgePosition p)) :
-    cyclicCfg (Fin.pos (mixedEndpointActiveEdgeStart p).val) 2
+    replaceWindow 2
         (mixedEndpointActiveEdgeStart p).val
-        (mixedEndpointEdgePhysicalCfg (mixedEndpointActiveEdgePosition p) η)
-        (mixedEndpointActivePhysicalCfg ξ) =
+        (mixedEndpointActivePhysicalCfg ξ)
+        (mixedEndpointEdgePhysicalCfg (mixedEndpointActiveEdgePosition p) η) =
       mixedEndpointActivePhysicalCfg
         ((mixedEndpointActiveEdgeConfigEquiv D₀ D₁ p).symm
           (η, (mixedEndpointActiveEdgeConfigEquiv D₀ D₁ p ξ).2)) := by
-  rw [cyclicCfg_eq_contiguousCfg _ (by omega) (mixedEndpointActiveEdgeStart p).property]
+  rw [replaceWindow_eq_contiguousCfg (mixedEndpointActiveEdgeStart p).property]
   cases p with
   | first => exact firstEdge_contiguousReplacement ξ η
   | last => exact lastEdge_contiguousReplacement ξ η
@@ -358,17 +358,17 @@ theorem mixedEndpointActivePhysicalCfg_edgeReplacement
         (cyclicActiveBlockConfigEquiv (α := Fin (D₀ * D₀)) 2 hbulk i.val).symm
             (η, (cyclicActiveBlockConfigEquiv (α := Fin (D₀ * D₀)) 2 hbulk i.val σ).2) =
           contiguousCfg i.val.val 2 η σ :=
-      (cyclicCfg_eq_join_cyclicActiveBlock hbulk i.val η σ).symm.trans
-        (cyclicCfg_eq_contiguousCfg (Fin.pos i.val) hbulk i.property η σ)
+      (replaceWindow_eq_join_cyclicActiveBlock hbulk i.val η σ).symm.trans
+        (replaceWindow_eq_contiguousCfg i.property η σ)
     exact (interiorEdge_contiguousReplacement i a e b c σ η).trans
       (congrArg (fun τ : Cfg (D₀ * D₀) (N + 1) =>
         mixedEndpointActivePhysicalCfg (a, (b, τ, c), e)) hjoin.symm)
 
-private theorem extractWindow_cyclicCfg_two {d L : ℕ} (hL : 2 ≤ L)
+private theorem extractWindow_replaceWindow_two {d L : ℕ} (hL : 2 ≤ L)
     (i : Fin L) (ω : Cfg d 2) (τ : Cfg d L) :
-    extractWindow 2 i (cyclicCfg (Fin.pos i) 2 i ω τ) = ω := by
+    extractWindow 2 i (replaceWindow 2 i τ ω) = ω := by
   funext r
-  exact cyclicCfg_cyclicForwardSite_apply (Fin.pos i) hL i ω τ r
+  exact replaceWindow_cyclicForwardSite hL i τ ω r
 
 /-- Extracting an actual physical edge reads exactly the edge coordinate
 of the explicit active configuration split. -/
@@ -382,7 +382,7 @@ theorem extractWindow_mixedEndpointActivePhysicalCfg
     (mixedEndpointActiveEdgeConfigEquiv D₀ D₁ p ξ).1
   simp only [Prod.mk.eta, Equiv.symm_apply_apply] at h
   have he := congrArg (extractWindow 2 (mixedEndpointActiveEdgeStart p).val) h
-  rw [extractWindow_cyclicCfg_two (by omega)] at he
+  rw [extractWindow_replaceWindow_two (by omega)] at he
   exact he.symm
 
 /-- A physical replacement outside the cropped edge encoding cannot be an
@@ -395,14 +395,14 @@ theorem not_active_edgeReplacement_of_not_mem_range
     (hω : ω ∉ Set.range (mixedEndpointEdgePhysicalCfg
       (D₀ := D₀) (D₁ := D₁) (mixedEndpointActiveEdgePosition p))) :
     ¬ MixedEndpointOpenInnerActive
-      (cyclicCfg (Fin.pos (mixedEndpointActiveEdgeStart p).val) 2
-        (mixedEndpointActiveEdgeStart p).val ω (mixedEndpointActivePhysicalCfg ξ)) := by
+      (replaceWindow 2
+        (mixedEndpointActiveEdgeStart p).val (mixedEndpointActivePhysicalCfg ξ) ω) := by
   intro hactive
   obtain ⟨ζ, hζ⟩ := (mem_range_mixedEndpointActivePhysicalCfg_iff _).mpr hactive
   apply hω
   refine ⟨(mixedEndpointActiveEdgeConfigEquiv D₀ D₁ p ζ).1, ?_⟩
   rw [← extractWindow_mixedEndpointActivePhysicalCfg, hζ,
-    extractWindow_cyclicCfg_two (by omega)]
+    extractWindow_replaceWindow_two (by omega)]
 
 /-- The original physical two-site fiber of the zero-extended active vector
 is the smaller-edge isometry applied to the explicit active edge fiber. -/
@@ -410,7 +410,7 @@ theorem mixedEndpointActive_edgeFiber_eq_edgeIsometry
     (p : MixedEndpointActiveEdgeSite N)
     (v : mixedEndpointActiveSpace D₀ D₁ (N + 1))
     (ξ : endpointActiveCfg (Fin D₀ ⊕ Fin D₁) D₀ (N + 1)) :
-    LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos (mixedEndpointActiveEdgeStart p).val) 2
+    LinearMap.withLpMap 2 (cyclicRestrictₗ 2
         (mixedEndpointActiveEdgeStart p).val (mixedEndpointActivePhysicalCfg ξ))
         (mixedEndpointActiveLinearIsometry D₀ D₁ (N + 1) v) =
       mixedEndpointEdgeLinearIsometry D₀ D₁ (mixedEndpointActiveEdgePosition p)
@@ -419,8 +419,8 @@ theorem mixedEndpointActive_edgeFiber_eq_edgeIsometry
   apply PiLp.ext
   intro ω
   change mixedEndpointActiveLinearIsometry D₀ D₁ (N + 1) v
-    (cyclicCfg (Fin.pos (mixedEndpointActiveEdgeStart p).val) 2
-      (mixedEndpointActiveEdgeStart p).val ω (mixedEndpointActivePhysicalCfg ξ)) = _
+    (replaceWindow 2
+      (mixedEndpointActiveEdgeStart p).val (mixedEndpointActivePhysicalCfg ξ) ω) = _
   by_cases hω : ω ∈ Set.range (mixedEndpointEdgePhysicalCfg
       (D₀ := D₀) (D₁ := D₁) (mixedEndpointActiveEdgePosition p))
   · obtain ⟨η, rfl⟩ := hω

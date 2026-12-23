@@ -393,7 +393,7 @@ private theorem pigeonhole_block_kill {m q R : ℕ} (hR : 0 < R) {dim : Fin m �
     obtain ⟨L, Rmat, hLR⟩ := pathProd_split_at Pmat hPmatIdem Mσ path i₀
     let u := path i₀.castSucc
     have hrestr (ωCfg : Cfg d R) :
-        contiguousRestrictₗ (i₀.val * R) R (by nlinarith [i₀.isLt]) σ ψ ωCfg =
+        contiguousRestrictₗ (i₀.val * R) R σ ψ ωCfg =
           Matrix.trace (Kraus.evalWord (B u) (List.ofFn ωCfg) *
             ((V u)ᴴ * Rmat * Z * L * V u)) := by
       change ψ (contiguousCfg (i₀.val * R) R ωCfg σ) = _
@@ -447,13 +447,13 @@ private theorem pigeonhole_block_kill {m q R : ℕ} (hR : 0 < R) {dim : Fin m �
               ((V u)ᴴ * Rmat * Z * L * V u)) := by
               rw [Matrix.trace_mul_comm]
               simp only [Matrix.mul_assoc]
-    have hKillVec : h *ᵥ contiguousRestrictₗ (i₀.val * R) R (by nlinarith [i₀.isLt]) σ ψ = 0 := by
+    have hKillVec : h *ᵥ contiguousRestrictₗ (i₀.val * R) R σ ψ = 0 := by
       by_cases hnz : ∃ s, B u s ≠ 0
       · refine hKillDiag u hnz _ ⟨(V u)ᴴ * Rmat * Z * L * V u, ?_⟩
         funext ωCfg
         exact (hrestr ωCfg).symm
       · push Not at hnz
-        have hzero_f : contiguousRestrictₗ (i₀.val * R) R (by nlinarith [i₀.isLt]) σ ψ = 0 := by
+        have hzero_f : contiguousRestrictₗ (i₀.val * R) R σ ψ = 0 := by
           funext ωCfg
           rw [hrestr, evalWord_zero_eq_zero (B u) hnz]
           · simp

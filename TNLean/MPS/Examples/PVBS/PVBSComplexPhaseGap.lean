@@ -120,9 +120,9 @@ theorem toEuclideanLin_parentRingInteraction_term_pvbs_complex_apply (q : ℂ) {
   rw [toEuclideanLin_parentRingInteraction_term_apply _ hN,
     toEuclideanLin_toMatrix'_parentInteraction]
   change parentInteraction (pvbsTensor q) 2
-    (fun τ => v (cyclicCfg (Fin.pos i) 2 i τ σ)) (extractWindow 2 i σ) = _
-  rw [parentInteraction_pvbs_complex_two_apply, cyclicCfg_extractWindow (Fin.pos i) hN,
-    cyclicCfg_extractWindow_comp_swap_of_le (Fin.pos i) hN]
+    (fun τ => v (replaceWindow 2 i σ τ)) (extractWindow 2 i σ) = _
+  rw [parentInteraction_pvbs_complex_two_apply, replaceWindow_extractWindow,
+    replaceWindow_extractWindow_comp_swap hN]
   simp [extractWindow, cyclicForwardSite, Nat.mod_eq_of_lt i.isLt]
 
 private theorem sum_cyclicForwardSite_val {N : ℕ} [NeZero N] (σ : Cfg 2 N) :

@@ -156,7 +156,7 @@ theorem reindex_piKronecker_windowComplement
     (L N : ℕ) (hLN : L ≤ N) (i : Fin N)
     (σ : Fin N → Fin d) (τ : Fin L → Fin d) :
     windowComplementEquiv (d := d) L N hLN i
-        (MPSTensor.replaceWindow L hLN i σ τ) =
+        (MPSTensor.replaceWindow L i σ τ) =
       (τ, (windowComplementEquiv (d := d) L N hLN i σ).2) := by
   apply Prod.ext
   · exact MPSTensor.extractWindow_replaceWindow L hLN i σ τ
