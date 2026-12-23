@@ -22,7 +22,7 @@
 - A fourth pass removed superseded and abandoned developments and about 140 unused hypotheses.
 - A fifth pass removed second routes to theorems on closed chains and on the torus, and
   examples that refute constructions no longer used.
-- Net change in Lean sources: 1,603 files, +22,870/−64,580 lines, a reduction of 41,710.
+- Net change in Lean sources: 1,634 files, +25,494/−73,864 lines, a reduction of 48,370.
 
 ## Weakened hypotheses
 
@@ -147,7 +147,7 @@ audits, the reorganization plans and the credit table of `README.md`.
 Passages whose content was out of date were rewritten or removed:
 
 - `CommonBlockedCyclicSectorConstruction.lean` listed as open the comparison of two arbitrary
-  tensors, which is `fundamentalTheorem_equal_afterBlocking_unconditional`.
+  tensors, which is `fundamentalTheorem_equal_afterBlocking`.
 - Four modules on the PEPS Fundamental Theorem described the per-edge gauge of a blocked region
   as not yet formalized; it is `exists_regionEdgeGauge_of_blockingData`.
 - `VerticalMapTransport.lean` described as missing a composition made in
@@ -292,6 +292,26 @@ construction that has since been replaced are gone.
   `PositiveLinearExtensionCounterexample`, and the obstructions in
   `ConjugationRealCircuitObstruction` to the first conjugation path. None of them refutes a claim
   of a source.
+
+## Sixth pass
+
+The fundamental theorems for sector decompositions are stated once, over an arbitrary finite
+alphabet, and each variant which another theorem implies is gone.
+
+- **Non-periodic theorem.** The comparisons with normalized power sums, in unblocked periodic
+  form, and through coordinates of the matched sectors followed from the theorem for bases of
+  normal tensors. The theorems after blocking are `fundamentalTheorem_equal_afterBlocking` and
+  `fundamentalTheorem_proportional_afterBlocking`, without the suffix `unconditional`.
+- **Periodic theorem.** The variants with hypotheses on overlaps, the module for scalar
+  Z-gauges, the intermediate blockwise and global Z-gauge theorems, and the specializations to
+  irreducible form II are gone. The proportional theorems assume proportionality at large lengths
+  only.
+- **Gauge-phase equivalence.** Symmetry and transitivity are proved once.
+- **Notes.** Nine notes on the non-periodic theorem were merged into
+  `rmp_nonperiodic_bnt_comparison_inputs`, `cpsv16_fixed_block_cancellation` and
+  `tnlean_bnt_ft_theorem_surface`; their published addresses lead there. The note on the periodic
+  route was condensed from 1,066 to about 200 lines, the one on normalization from 658 to 110.
+  Five entries on constructions internal to the project left `docs/counterexamples.md`.
 
 ## Kept although unused
 
