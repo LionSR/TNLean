@@ -228,7 +228,6 @@ private theorem pivotal_L_intertwine (hd : MultiBlockWeakHopfData Nf M e dual F 
         simp only [Finset.mul_sum, Finset.sum_mul]
         exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
           Finset.sum_congr rfl fun _ _ ↦ by ring
-    simp_rw [hexp]
     have hpull_l : ∀ (j : Fin (M b w z)),
         (∑ l : Fin (M (dual a) x z), ∑ μ : Fin (Nf b (dual c) (dual a)),
           ∑ i : Fin (M a z x), ∑ n : Fin (M c w x), ∑ η : Fin (Nf a b c),
@@ -262,7 +261,9 @@ private theorem pivotal_L_intertwine (hd : MultiBlockWeakHopfData Nf M e dual F 
           Finset.sum_comm.trans (Finset.sum_congr rfl fun _ _ ↦
             Finset.sum_comm.trans (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm)))).trans ?_
         simp_rw [← Finset.sum_mul]
-    simp_rw [hpull_l, hGinv]
+    refine (Finset.sum_congr rfl fun j _ ↦ (Finset.sum_congr rfl fun l _ ↦
+      Finset.sum_congr rfl fun μ _ ↦ hexp j l μ).trans (hpull_l j)).trans ?_
+    simp_rw [hGinv]
     rw [Finset.sum_comm, Finset.mul_sum]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun j _ ↦ ?_
@@ -278,8 +279,7 @@ private theorem pivotal_L_intertwine (hd : MultiBlockWeakHopfData Nf M e dual F 
       hd.Ci (dual c) w x (multiBlockDualCast hd.hN c w x n₀) k *
         multiBlockPairC hd.hN hd.hMe L c x w n k) =
       hd.lam w * (hd.lam x)⁻¹ * hd.pivotalMat c w x n n₀ := fun n ↦ by
-    dsimp only [pivotalMat]
-    rw [Matrix.smul_apply, Matrix.mul_apply]
+    dsimp only [pivotalMat]; rw [Matrix.smul_apply, Matrix.mul_apply]
     simp only [Matrix.transpose_apply, smul_eq_mul, pairCDualInv]
     have hlam : hd.lam w * (hd.lam x)⁻¹ * (hd.lam x * (hd.lam w)⁻¹) = 1 := by
       field_simp [hd.hlam w, hd.hlam x]
@@ -321,7 +321,6 @@ private theorem pivotal_L_intertwine (hd : MultiBlockWeakHopfData Nf M e dual F 
     exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
       Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
         Finset.sum_congr rfl fun _ _ ↦ by ring
-  simp_rw [hre]
   have hpull1 : ∀ {α β γ δ ε ι : Type} [Fintype α] [Fintype β] [Fintype γ] [Fintype δ]
       [Fintype ε] [Fintype ι] (g : ι → α → β → γ → δ → ε → ℂ),
       (∑ t, ∑ a, ∑ b, ∑ c, ∑ d, ∑ e, g t a b c d e) =
@@ -352,7 +351,6 @@ private theorem pivotal_L_intertwine (hd : MultiBlockWeakHopfData Nf M e dual F 
     simp only [← Finset.mul_sum]; congr 1
     dsimp only [doubleDualPhi]
     rw [Matrix.mul_apply]; simp_rw [Matrix.mul_apply, Finset.sum_mul]; exact Finset.sum_comm
-  simp_rw [hpull_ν]
   have hpull_m : ∀ k, (∑ m, ∑ i, ∑ j, ∑ n, ∑ η,
       (hd.lam x * (hd.lam z)⁻¹ * hd.pivotalMatInv a z x i₀ i * L a b w x ⟨z, i, j⟩ ⟨c, n, η⟩) *
       (hd.Ci (dual c) w x (multiBlockDualCast hd.hN c w x n₀) k *
@@ -372,7 +370,8 @@ private theorem pivotal_L_intertwine (hd : MultiBlockWeakHopfData Nf M e dual F 
     refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦
       Finset.sum_congr rfl fun n _ ↦ Finset.sum_congr rfl fun η _ ↦ ?_
     simp only [← Finset.sum_mul, ← Finset.mul_sum, hGb j]
-  simp_rw [hpull_m]
+  refine (Finset.sum_congr rfl fun k _ ↦ (Finset.sum_congr rfl fun m _ ↦
+    (Finset.sum_congr rfl fun ν _ ↦ hre k m ν).trans (hpull_ν k m)).trans (hpull_m k)).trans ?_
   refine (Finset.sum_comm.trans (Finset.sum_congr rfl fun _ _ ↦
     Finset.sum_comm.trans (Finset.sum_congr rfl fun _ _ ↦
       Finset.sum_comm.trans (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm)))).trans ?_

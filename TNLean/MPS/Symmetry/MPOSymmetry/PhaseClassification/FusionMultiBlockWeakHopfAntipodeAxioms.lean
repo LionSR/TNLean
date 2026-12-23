@@ -166,7 +166,7 @@ private theorem antipode_right_axiom_lhs (hd : MultiBlockWeakHopfData Nf M e dua
       simp_rw [Finset.mul_sum]
       exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
         Finset.sum_congr rfl fun _ _ ↦ by ring
-  simp_rw [h1]
+  refine (Finset.sum_congr rfl fun p _ ↦ Finset.sum_congr rfl fun q _ ↦ h1 p q).trans ?_
   rw [sum_pull_pq]
   simp_rw [← Finset.sum_mul, hd.sum_coprodCoeff_unit_mul, Fintype.sum_sigma]
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
@@ -218,14 +218,15 @@ private theorem antipode_right_axiom_re (hd : MultiBlockWeakHopfData Nf M e dual
       simp only [coprod, ↓reduceDIte, Finset.mul_sum, Finset.sum_mul]
       exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
         Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
-    simp_rw [hinner]
-    refine (Finset.sum_comm.trans (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm.trans
+    refine ((Finset.sum_congr rfl fun j _ ↦ hinner j).trans <|
+      Finset.sum_comm.trans (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm.trans
       (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm.trans
         (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm)))).trans ?_
     refine Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
       Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ ?_
     simp only [← Finset.sum_mul, ← Finset.mul_sum]
-  simp_rw [hstep]
+  refine (Finset.sum_congr rfl fun u _ ↦ Finset.sum_congr rfl fun m _ ↦
+    Finset.sum_congr rfl fun j₁ _ ↦ hstep u m j₁).trans ?_
   rw [sum_pull3_1]; refine Finset.sum_congr rfl fun f _ ↦ ?_
   rw [sum_pull3_1]; refine Finset.sum_congr rfl fun μ _ ↦ ?_
   rw [sum_pull3_1]; refine Finset.sum_congr rfl fun l₁ _ ↦ ?_
@@ -258,7 +259,6 @@ theorem antipode_right_axiom (hd : MultiBlockWeakHopfData Nf M e dual F L K)
           have := l₂.isLt; have h1 : M f v v = 1 := (by simp [hd.hMe]); omega)
         simp [hl₂]
       · simp [hf]
-    simp_rw [hKL_c]
     have he_only : ∀ v : Fin s,
         (∑ f, ∑ μ, ∑ l₁ : Fin (M f y₂ y₁), ∑ l₂ : Fin (M f v v),
           hd.lam v * (hd.lam y₂)⁻¹ * X f ⟨y₂, y₁, l₁⟩ ⟨v, v, l₂⟩ *
@@ -292,7 +292,9 @@ theorem antipode_right_axiom (hd : MultiBlockWeakHopfData Nf M e dual F L K)
         refine Finset.sum_eq_zero fun l₁ _ ↦ ?_
         have h0 : M e y₂ y₁ = 0 := by rw [hd.hMe]; simp [Ne.symm hy]
         exact absurd l₁.isLt (by omega)
-    simp_rw [he_only]
+    refine (Finset.sum_congr rfl fun v _ ↦ (Finset.sum_congr rfl fun f _ ↦
+      Finset.sum_congr rfl fun μ _ ↦ Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun l₂ _ ↦
+        congrArg _ (hKL_c v f μ l₂)).trans (he_only v)).trans ?_
     simp only [counitLeft, counitLeftCoeff, Finset.sum_apply, Matrix.sum_apply, Pi.smul_apply,
       Matrix.smul_apply, smul_eq_mul, mbWeakHopfTgtProj]
     by_cases hy : y₁ = y₂
@@ -343,7 +345,7 @@ private theorem antipode_left_axiom_lhs (hd : MultiBlockWeakHopfData Nf M e dual
       simp only [Finset.mul_sum, Finset.sum_mul]
       exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
         Finset.sum_congr rfl fun _ _ ↦ by ring
-  simp_rw [h1]
+  refine (Finset.sum_congr rfl fun p _ ↦ Finset.sum_congr rfl fun q _ ↦ h1 p q).trans ?_
   rw [sum_pull_pq]
   simp_rw [← Finset.sum_mul, hd.sum_coprodCoeff_unit_mul, Fintype.sum_sigma]
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
@@ -405,14 +407,14 @@ private theorem antipode_left_axiom_re (hd : MultiBlockWeakHopfData Nf M e dual 
       simp only [coprod, ↓reduceDIte, Finset.mul_sum]
       exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
         Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
-    simp_rw [hinner]
-    refine (Finset.sum_comm.trans (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm.trans
+    refine ((Finset.sum_congr rfl fun j _ ↦ hinner j).trans <|
+      Finset.sum_comm.trans (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm.trans
       (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm.trans
         (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm)))).trans ?_
     refine Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
       Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ ?_
     simp only [← Finset.sum_mul, ← Finset.mul_sum]
-  simp_rw [hstep]
+  refine (Finset.sum_congr rfl fun v _ ↦ Finset.sum_congr rfl fun m _ ↦ hstep v m).trans ?_
   rw [sum_pull3_1]; refine Finset.sum_congr rfl fun f _ ↦ ?_
   rw [sum_pull3_1]; refine Finset.sum_congr rfl fun μ _ ↦ ?_
   rw [sum_pull3_1]; refine Finset.sum_congr rfl fun l₁ _ ↦ ?_
@@ -453,7 +455,6 @@ theorem antipode_left_axiom (hd : MultiBlockWeakHopfData Nf M e dual F L K)
           have := l₁.isLt; have h1 : M f u u = 1 := (by simp [hd.hMe]); omega)
         simp [hl₁, eq_comm]
       · simp [hf, Ne.symm hf]
-    simp_rw [hKL_dual]
     have he_only : ∀ u : Fin s,
         (∑ f, ∑ μ, ∑ l₁ : Fin (M f u u), ∑ l₂ : Fin (M f x₂ x₁),
           hd.lam y₁ * (hd.lam u)⁻¹ * (hd.γ a)⁻¹ * X f ⟨u, u, l₁⟩ ⟨x₂, x₁, l₂⟩ *
@@ -491,7 +492,9 @@ theorem antipode_left_axiom (hd : MultiBlockWeakHopfData Nf M e dual F L K)
         refine Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun l₂ _ ↦ ?_
         have h0 : M e x₂ x₁ = 0 := by rw [hd.hMe]; simp [Ne.symm hx]
         exact absurd l₂.isLt (by omega)
-    simp_rw [he_only]
+    refine (Finset.sum_congr rfl fun u _ ↦ (Finset.sum_congr rfl fun f _ ↦
+      Finset.sum_congr rfl fun μ _ ↦ Finset.sum_congr rfl fun l₁ _ ↦ Finset.sum_congr rfl fun _ _ ↦
+        congrArg _ (hKL_dual u f μ l₁)).trans (he_only u)).trans ?_
     simp only [counitRight, counitRightCoeff, Finset.sum_apply, Matrix.sum_apply, Pi.smul_apply,
       Matrix.smul_apply, smul_eq_mul, mbWeakHopfSrcProj]
     by_cases hx : x₁ = x₂
