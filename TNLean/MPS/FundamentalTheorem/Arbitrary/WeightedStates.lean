@@ -537,20 +537,6 @@ private theorem nonempty_multiBlockCompression_toTensor (P : SectorDecomposition
       rw [trace_evalWord_smul])
   exact ⟨Q⟩
 
-/-- A gauge relation with a phase is a repeated-block relation. -/
-private theorem hetRepeatedBlocks_of_isGaugeRelated_smul {D₁ D₂ : ℕ} {A : MPSTensor d D₁}
-    {B : MPSTensor d D₂} {c : ℂ} (hc : ‖c‖ = 1) (h : IsGaugeRelated A (c • B)) :
-    HetRepeatedBlocks A B := by
-  have hdim : D₁ = D₂ := h.dim_eq
-  subst hdim
-  obtain ⟨G, hG⟩ := isGaugeRelated_iff_gaugeEquiv.mp h
-  have hc0 : c ≠ 0 := Complex.ne_zero_of_norm_eq_one hc
-  refine ⟨rfl, UnitGaugePhaseEquiv.of_norm_eq_one G (by rw [norm_inv, hc, inv_one]) fun i => ?_⟩
-  simp only [cast_eq]
-  have hi : c • B i = (G : Matrix (Fin D₁) (Fin D₁) ℂ) * A i *
-      ((G⁻¹ : GL (Fin D₁) ℂ) : Matrix (Fin D₁) (Fin D₁) ℂ) := hG i
-  rw [← hi, inv_smul_smul₀ hc0]
-
 /-- Under dependent states, every basis block of one decomposition is a repeated block of a basis
 block of the other, when all gauge scalars between basis blocks have modulus one. -/
 private theorem forall_exists_hetRepeatedBlocks_of_statesDependent
@@ -582,7 +568,7 @@ private theorem forall_exists_hetRepeatedBlocks_of_statesDependent
     have hg' : IsGaugeRelated (P.basis j) ((μ⁻¹ * (c * Q.weight t.1 t.2)) • Q.basis t.1) := by
       have := hg.smul μ⁻¹
       simpa [smul_smul, inv_mul_cancel₀ hμ0] using this
-    exact ⟨t.1, hetRepeatedBlocks_of_isGaugeRelated_smul (hnorm _ _ _ hg') hg'⟩
+    exact ⟨t.1, hetRepeatedBlocks_iff_exists_isGaugeRelated_smul.2 ⟨_, hnorm _ _ _ hg', hg'⟩⟩
   · intro k
     obtain ⟨s, -, c, hc, hg⟩ := h2 ⟨k, ⟨0, Q.copies_pos k⟩⟩ (Finset.mem_univ _)
     set ν := Q.weight k ⟨0, Q.copies_pos k⟩ with hν
@@ -593,7 +579,7 @@ private theorem forall_exists_hetRepeatedBlocks_of_statesDependent
       rw [smul_smul c (P.weight s.1 s.2) (P.basis s.1), smul_smul (c * P.weight s.1 s.2)⁻¹,
         inv_mul_cancel₀ hμ0, one_smul, smul_smul] at this
       exact this
-    exact ⟨s.1, hetRepeatedBlocks_of_isGaugeRelated_smul (hnorm _ _ _ hg') hg'⟩
+    exact ⟨s.1, hetRepeatedBlocks_iff_exists_isGaugeRelated_smul.2 ⟨_, hnorm _ _ _ hg', hg'⟩⟩
 
 /-- **De las Cuevas et al., proportional case, with dependent states.** Two tensors in irreducible
 form with bases of periodic tensors, both nonempty, whose states are linearly dependent at all
@@ -624,7 +610,6 @@ theorem fundamentalTheorem_irreducibleForm_of_statesDependent
       (∀ j, IsSpectrallyPeriodic (periodP j) (P.basis j)) ∧
       (∀ k, IsSpectrallyPeriodic (periodQ k) (Q.basis k)) ∧
       PeriodicBasisMatchingWitness P.basis Q.basis periodP periodQ := by
-  classical
   choose periodP hPerP using fun j =>
     exists_isSpectrallyPeriodic_of_irreducible_of_spectralRadius_one (hIrrP j) (hRadP j)
   choose periodQ hPerQ using fun k =>
@@ -635,25 +620,10 @@ theorem fundamentalTheorem_irreducibleForm_of_statesDependent
     (fun k => Kraus.isIrreducibleAction_of_isIrreducibleFamily _ (hIrrQ k))
     (fun k => exists_ne_zero_of_spectralRadius_eq_one (hRadQ k)) hP0 hQ0
     (fun j k _ h => norm_eq_one_of_isGaugeRelated_smul (hRadP j) (hRadQ k) h) hdep
-  choose f hf using hf
-  choose g hg using hg
-  have hfinj : Function.Injective f := fun j₁ j₂ hj => by
-    by_contra hne
-    have h₂ : HetRepeatedBlocks (Q.basis (f j₁)) (P.basis j₂) := hj ▸ (hf j₂).symm
-    exact hNonRepP j₁ j₂ hne ((hf j₁).trans h₂)
-  have hginj : Function.Injective g := fun k₁ k₂ hk => by
-    by_contra hne
-    have h₂ : HetRepeatedBlocks (P.basis (g k₁)) (Q.basis k₂) := hk ▸ hg k₂
-    exact hNonRepQ k₁ k₂ hne ((hg k₁).symm.trans h₂)
-  have hcard : P.basisCount = Q.basisCount := by
-    have h1 := Fintype.card_le_of_injective f hfinj
-    have h2 := Fintype.card_le_of_injective g hginj
-    simp only [Fintype.card_fin] at h1 h2
-    omega
-  have hfbij : Function.Bijective f :=
-    (Fintype.bijective_iff_injective_and_card f).2 ⟨hfinj, by simp [hcard]⟩
-  refine ⟨periodP, periodQ, hPerP, hPerQ, hcard, Equiv.ofBijective f hfbij, fun j => ?_⟩
-  exact ⟨IsSpectrallyPeriodic.period_eq_of_hetRepeatedBlocks (hPerP j) (hPerQ _) (hf j), hf j⟩
+  obtain ⟨perm, hperm⟩ := exists_equiv_of_forall_exists_hetRepeatedBlocks hNonRepP hNonRepQ hf
+    fun k => (hg k).imp fun _ => HetRepeatedBlocks.symm
+  exact ⟨periodP, periodQ, hPerP, hPerQ, perm, fun j =>
+    ⟨(hPerP j).period_eq_of_hetRepeatedBlocks (hPerQ _) (hperm j), hperm j⟩⟩
 
 end MPSTensor
 

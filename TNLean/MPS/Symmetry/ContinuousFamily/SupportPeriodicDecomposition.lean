@@ -611,8 +611,8 @@ private theorem exists_gaugePhase_of_unit_overlap_of_faithful_adjoint_fixedPoint
   subst E
   have hCore := gaugePhaseEquiv_of_overlap_norm_tendsto_one_of_irreducible_TP
     A' C' hAIrr hCIrr hATP hCTP hOverlap'
-  exact ⟨rfl, gaugePhaseEquiv_trans_same_dim hGaugeA.toGaugePhaseEquiv
-    (gaugePhaseEquiv_trans_same_dim hCore hGaugeC.symm.toGaugePhaseEquiv)⟩
+  exact ⟨rfl, GaugePhaseEquiv.trans hGaugeA.toGaugePhaseEquiv
+    (hCore.trans hGaugeC.symm.toGaugePhaseEquiv)⟩
 
 /-- A norm-vanishing periodic remainder can be removed before the rectangular
 fundamental theorem identifies the actual retained tensors and bond dimensions.

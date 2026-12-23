@@ -1,41 +1,8 @@
-\section{Matched phases and coefficient extraction}
+\section{Phases of matched sectors}
 \label{sec:app_ft_matched_phases}
 
-Sector pairings in both directions determine a finite bijection between BNT
-canonical forms, and normalization forces every intertwining gauge scalar to be
-a unit phase.
-
-\begin{lemma}[Bijective matching under eventual proportionality]
-    \label{thm:sector_bnt_proportional_bijective_match}
-    \lean{MPSTensor.bijective_match_of_eventuallyProportional}
-    \leanok
-    \uses{def:sector_bnt_cf,thm:sector_bnt_proportional_full_basis_match,lem:sector_bnt_bijection_from_matches}
-    Let $P$ and $Q$ be BNT canonical forms whose total MPV families are
-    eventually nonzero and proportional. There is a bijection
-    $\beta:J(Q)\simeq J(P)$ such that every $Q_k$ has an equal-dimensional,
-    gauge-phase-equivalent partner $P_{\beta(k)}$ satisfying
-    \begin{align}
-        O_{P_{\beta(k)}Q_k}(N)
-         & \not\longrightarrow 0.
-        \notag
-    \end{align}
-\end{lemma}
-
-\begin{proof}\leanok
-    Applying the full-basis matching theorem first from $Q$ to $P$ and then to
-    the reverse proportionality from $P$ to $Q$ produces partner maps in both
-    directions. If $P_j$ and $P_{j'}$ had the same partner $Q_k$, then symmetry
-    and transitivity would give
-    \begin{align}
-        P_j\sim_{\mathrm{gp}}Q_k\sim_{\mathrm{gp}}P_{j'}
-         & \Longrightarrow P_j\sim_{\mathrm{gp}}P_{j'},
-        \notag
-    \end{align}
-    contradicting BNT basis separation. Both partner maps are therefore
-    injective. The two finite sector sets have equal cardinality, so the forward
-    map is bijective and retains the displayed overlap limit together with the
-    dimension and gauge data.
-\end{proof}
+The normalization of the basis tensors forces the scalar between two matched
+sectors to be a phase of modulus one.
 
 \begin{lemma}[Unit phase from matched normalized BNT blocks]%
     \label{lem:sector_bnt_norm_phase_of_matched_mpv}
@@ -67,44 +34,6 @@ a unit phase.
 \end{proof}
 
 
-\section{Coefficient identities from gauge-phase equalities}
-\label{sec:app_ft_coefficient_identities}
-
-Gauge-phase equivalences select unit phases for each sector, allowing eventual
-coefficient identification from the linear independence of the BNT basis.
-
-\begin{lemma}[Full-basis coefficient identity from matched sectors]%
-    \label{lem:sector_bnt_coeff_identity_via_global_gauge}
-    \lean{MPSTensor.coeff_identity_via_global_gauge}
-    \leanok
-    \uses{def:sector_bnt_cf,def:gauge_phase_equiv}
-    Following the equal-MPV coefficient comparison of
-    \cite[Appendix MPV proof, lines~1187--1188]{Cirac2016MPDO_arXiv}, let $P$
-    and $Q$ be BNT canonical forms with the same MPV family at every positive
-    length, matched by a bijection $\beta:J(Q)\simeq J(P)$ with bond-dimension
-    equalities and a gauge-phase equivalence between $Q_k$ and $P_{\beta(k)}$
-    for every $k$. Then each sector carries a unit-modulus phase $\zeta_k$, and
-    eventually
-    \begin{align}
-        c_N^{(\beta(k))}(P)
-         & = \zeta_k^N\,c_N^{(k)}(Q).
-        \label{eq:ft_coeff_identity}
-    \end{align}
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{lem:sector_bnt_norm_phase_of_matched_mpv,lem:sector_bnt_coeff_identity_via_matched_mpv_phase}
-    For each matched sector, the gauge-phase equivalence gives
-    $V^{(N)}(Q_k)_\sigma=\zeta_k^NV^{(N)}(P_{\beta(k)})_\sigma$.
-    Lemma~\ref{lem:sector_bnt_norm_phase_of_matched_mpv} gives
-    $|\zeta_k|=1$. Applying
-    Lemma~\ref{lem:sector_bnt_coeff_identity_via_matched_mpv_phase} to the
-    same phases gives
-    $c_N^{(\beta(k))}(P)=\zeta_k^Nc_N^{(k)}(Q)$ for all sufficiently
-    large $N$.
-\end{proof}
-
-
 \section{The scalar-weighted proportional identity}
 \label{sec:app_ft_proportional_scalar}
 
@@ -114,45 +43,35 @@ it does not imply the scalar-free identity needed to recover copy weights; the
 counterexample in Remark~\ref{rem:proportional_length_scalar_gap} shows that no
 such implication is possible.
 
-\begin{lemma}[Proportional matched-phase coefficient identity, scalar-weighted]%
+\begin{lemma}[Coefficient identity for proportional vectors]%
     \label{lem:sector_bnt_coeff_identity_via_matched_mpv_phase_proportional}
     \lean{MPSTensor.coeff_identity_via_matched_mpv_phase_proportional}
     \leanok
-    \uses{def:sector_bnt_cf,lem:eventual_coeff_eq_of_eventual_li}
+    \uses{def:sector_bnt_cf,def:eventually_nonzero_proportional_mpv}
     Let $P$ be a BNT canonical form and $Q$ a sector decomposition whose total
     tensors generate eventually nonzero proportional MPV families. Suppose a
     bijection $\beta:J(Q)\simeq J(P)$ and scalars $\zeta_k$ satisfy the matched
-    MPV phase identities (\ref{eq:ft_phase_relation_hyp}) for every sector $k$.
-    Then there is a single eventually-nonzero scalar sequence $c_N$ and a
-    threshold $N_0$ such that, for all $N>N_0$ and every $k\in J(Q)$,
+    MPV phase identities (\ref{eq:ft_phase_relation_hyp}) for every sector $k$
+    at every length.
+    Then there is a sequence $c_N$, nonzero for all sufficiently large $N$, such
+    that, for all sufficiently large $N$ and every $k\in J(Q)$,
     \begin{align}
         c_N^{(\beta(k))}(P)
          & = c_N\,\zeta_k^N\,c_N^{(k)}(Q).
         \label{eq:ft_coeff_identity_threaded}
     \end{align}
-    Here $c_N$, the global proportionality scalar of
-    \cite[Theorem~\texttt{thm1}, lines~1167--1170]%
-    {Cirac2016MPDO_arXiv}, is common to every sector $k$ at length $N$.
+    Here $c_N$ is the proportionality scalar of the two total vectors at length
+    $N$ (\cite[Theorem~\texttt{thm1}, lines~1167--1170]%
+    {Cirac2016MPDO_arXiv}); it is common to all sectors.
 \end{lemma}
 
 \begin{proof}\leanok
-    For each $N$ on the proportionality tail, expanding both total MPVs in
-    their sector bases with the global proportionality scalar $c_N$ gives
-    \begin{align}
-        \sum_{j\in J(P)} c_N^{(j)}(P)\ket{V^{(N)}(P_j)}
-         & =
-        c_N\sum_{k\in J(Q)} c_N^{(k)}(Q)\ket{V^{(N)}(Q_k)}.
-        \notag
-    \end{align}
-    The matched phase identities (\ref{eq:ft_phase_relation_hyp}) give
-    $\ket{V^{(N)}(Q_k)}=\zeta_k^N\ket{V^{(N)}(P_{\beta(k)})}$; because every
-    sector is matched, reindexing the $Q$-sum by $\beta$ rewrites the right-hand
-    side entirely in the $P$-basis. The BNT eventual linear independence of the
-    $P$-basis and Lemma~\ref{lem:eventual_coeff_eq_of_eventual_li} then extract
-    the coefficient identities (\ref{eq:ft_coeff_identity_threaded}) for all
-    sufficiently large $N$.
+    \uses{lem:sector_bnt_single_witness_comparison}
+    At every sufficiently large length the vectors $\ket{V^{(N)}(P_j)}$ are
+    linearly independent and the total vectors are proportional with a nonzero
+    scalar $c_N$. Lemma~\ref{lem:sector_bnt_single_witness_comparison} applies at
+    each of these lengths.
 \end{proof}
-
 
 \section{Direct-sum conjugation}
 \label{sec:app_ft_direct_sum_conjugation}
@@ -167,25 +86,6 @@ transformation on the direct-sum tensor (Section~\ref{sec:ft_equal_global_gauge}
     A unitary matrix $U$ determines an invertible matrix whose inverse is
     $U^\dagger$.
 \end{definition}
-
-\begin{lemma}[Unitary block-diagonal gauges]
-    \label{lem:unitary_global_gauge_of_blocks}
-    \lean{MPSTensor.globalGaugeOfBlocks_unitaryGL_mem}
-    \leanok
-    \uses{def:unitary_gl,def:global_gauge_of_blocks}
-    If every block gauge $U_k$ is unitary, then the flattened block-diagonal
-    gauge $U=\bigoplus_k U_k$ is unitary.
-\end{lemma}
-\begin{proof}\leanok
-    The products are computed blockwise:
-    \begin{align}
-        U U^\dagger
-         & = \bigoplus_k U_kU_k^\dagger
-        = \bigoplus_k\mathbb 1
-        = \mathbb 1.
-        \notag
-    \end{align}
-\end{proof}
 
 \begin{lemma}[Direct-sum conjugation by the flattened gauge]%
     \label{lem:tensor_from_blocks_globalGauge_conj}
@@ -212,92 +112,38 @@ transformation on the direct-sum tensor (Section~\ref{sec:ft_equal_global_gauge}
     preserves products and inverses.
 \end{proof}
 
-\begin{lemma}[Global gauge from a copy-weight matching]%
-    \label{thm:sector_bnt_global_gauge_of_copy_weight_matching}
-    \lean{MPSTensor.sector_bnt_global_gauge_of_copy_weight_matching}
-    \leanok
-    \uses{def:sector_bnt_copy_weight_matching,thm:sector_bnt_global_gauge_of_matched_weights}
-    Reformulating Lemma~\ref{thm:sector_bnt_global_gauge_of_matched_weights}
-    in terms of copy-weight matchings, suppose that the sectors of $P$ and $Q$
-    are matched, with bond-dimension equalities, nonzero phases, and block
-    gauges satisfying $Q_k^i=\zeta_k X_kP_{\beta(k)}^iX_k^{-1}$. If the same
-    phases also give a copy-weight matching, then the flattened $Q$-tensor is
-    obtained from the matched-coordinate $P$-tensor by the direct-sum gauge
-    $X=\bigoplus_k(\mathbf{1}_{r_k}\otimes X_k)$.
-\end{lemma}
-
-\begin{proof}\leanok
-    The copy-weight matching gives
-    $\nu_{k,q}=\zeta_k^{-1}\mu_{\beta(k),\tau_k(q)}$. Together with
-    $Q_k^i=\zeta_kX_kP_{\beta(k)}^iX_k^{-1}$, these are exactly the two
-    hypotheses (\ref{eq:ft_matched_weights_hypotheses}) of
-    Lemma~\ref{thm:sector_bnt_global_gauge_of_matched_weights}.
-\end{proof}
-
-
-\section{Additional proportional consequences}
+\section{A sufficient condition in the proportional case}
 \label{sec:app_ft_conditional_proportional}
 
-The following implications are useful when copy weights satisfy extra
-relations. They are not conclusions of CPSV16 Theorem~2.10. In particular,
-their additional hypotheses fail for the proportional BNT forms in
+The following implication is not a conclusion of
+\cite[Theorem~2.10]{Cirac2016MPDO_arXiv}: its hypothesis on the coefficients
+fails for the proportional BNT forms of
 Remark~\ref{rem:proportional_length_scalar_gap}.
 
-\begin{lemma}[Additional proportional global gauge under copy-weight matching]%
-    \label{thm:sector_bnt_proportional_global_gauge_of_copy_weight_matching}
-    \lean{MPSTensor.ft_sector_bnt_proportional_global_gauge_of_copy_weight_matching}
-    \leanok
-    \uses{def:sector_bnt_copy_weight_matching,thm:sector_bnt_proportional_sector_match_witnesses,thm:sector_bnt_global_gauge_of_copy_weight_matching}
-    Let $P$ and $Q$ be BNT canonical forms whose total tensors generate
-    eventually nonzero proportional MPV families.
-    Then the proportional sector-matching theorem gives $\beta$, the
-    bond-dimension equalities, the unit phases $\zeta_k$, and the block gauges
-    $X_k$. If one further assumes a copy-weight matching for these same phases, then the flattened
-    $Q$-tensor is obtained from the matched-coordinate $P$-tensor by the
-    direct-sum gauge $X=\bigoplus_k(\mathbf{1}_{r_k}\otimes X_k)$.
-    % Per-sector unit-modulus restriction eliminated by the exact matcher;
-    % closure recorded in
-    % docs/paper-gaps/cpsv16_global_vs_persector_unit_witness.tex.
-\end{lemma}
-
-\begin{proof}\leanok
-    The proportional sector-matching theorem gives $\beta$, $X_k$, and
-    unit phases $\zeta_k$ satisfying
-    $Q_k^i=\zeta_kX_kP_{\beta(k)}^iX_k^{-1}$. Since $|\zeta_k|=1$, each
-    $\zeta_k$ is nonzero. A copy-weight matching gives
-    $\nu_{k,q}=\zeta_k^{-1}\mu_{\beta(k),\tau_k(q)}$, so
-    Lemma~\ref{thm:sector_bnt_global_gauge_of_copy_weight_matching} gives the
-    direct-sum gauge.
-\end{proof}
-
-\begin{lemma}[Additional proportional global gauge under coefficient identities]%
+\begin{lemma}[Global gauge of proportional forms with equal coefficients]%
     \label{thm:sector_bnt_proportional_global_gauge_of_coeff_identity}
     \lean{MPSTensor.ft_sector_bnt_proportional_global_gauge_of_coeff_identity}
     \leanok
-    \uses{def:sector_bnt_copy_weight_matching_of_coeff_identity,thm:sector_bnt_proportional_global_gauge_of_copy_weight_matching}
+    \uses{def:sector_bnt_cf,def:eventually_nonzero_proportional_mpv}
     Let $P$ and $Q$ be BNT canonical forms whose total tensors generate
     eventually nonzero proportional MPV families.
     Then there are a bijection $\beta:J(Q)\simeq J(P)$, bond-dimension
     equalities, unit-modulus phases $\zeta_k$, and block gauges $X_k$ such that
     $Q_k^i=\zeta_k X_kP_{\beta(k)}^iX_k^{-1}$ for every sector $k$ and physical
-    index $i$. If one further assumes that these same phases satisfy the matched-sector coefficient
-    identities $c_N^{(\beta(k))}(P)=\zeta_k^N\,c_N^{(k)}(Q)$ for all
-    sufficiently large $N$, then they determine a copy-weight matching and
-    hence the flattened $Q$-tensor is obtained from the matched-coordinate
-    $P$-tensor by the direct-sum gauge
-    $X=\bigoplus_k(\mathbf{1}_{r_k}\otimes X_k)$.
+    index $i$. If, for these phases,
+    $c_N^{(\beta(k))}(P)=\zeta_k^N\,c_N^{(k)}(Q)$ for every $k$ and all
+    sufficiently large $N$, then the total bond dimensions agree and one
+    similarity relates $P_{\mathrm{tot}}$ to $Q_{\mathrm{tot}}$.
     % Per-sector unit-modulus restriction eliminated by the exact matcher;
     % closure recorded in
     % docs/paper-gaps/cpsv16_global_vs_persector_unit_witness.tex.
 \end{lemma}
 
 \begin{proof}\leanok
-    The sector-matching theorem gives $\beta$, $X_k$, and $|\zeta_k|=1$ with
-    $Q_k^i=\zeta_kX_kP_{\beta(k)}^iX_k^{-1}$. Since $\zeta_k\ne0$, the
-    coefficient identities
-    $c_N^{(\beta(k))}(P)=\zeta_k^Nc_N^{(k)}(Q)$ produce
-    $\nu_{k,q}=\zeta_k^{-1}\mu_{\beta(k),\tau_k(q)}$ by
-    Definition~\ref{def:sector_bnt_copy_weight_matching_of_coeff_identity}.
-    Lemma~\ref{thm:sector_bnt_proportional_global_gauge_of_copy_weight_matching}
-    then applies to this copy-weight matching.
+    \uses{thm:cpgsv_multiblock_ft_left_canonical,lem:sector_bnt_copy_matching_of_coeff_identity,thm:sector_bnt_global_gauge_of_matched_weights}
+    Theorem~\ref{thm:cpgsv_multiblock_ft_left_canonical} gives $\beta$, $X_k$ and
+    $\zeta_k$. Under the additional hypothesis,
+    Lemma~\ref{lem:sector_bnt_copy_matching_of_coeff_identity} matches the copy
+    weights, and Lemma~\ref{thm:sector_bnt_global_gauge_of_matched_weights} gives
+    the similarity.
 \end{proof}

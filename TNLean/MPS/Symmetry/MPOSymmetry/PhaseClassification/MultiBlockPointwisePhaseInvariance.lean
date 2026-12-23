@@ -738,10 +738,10 @@ theorem exists_unital_normal_exact_action_of_periodicAdjoint {d r s : ℕ} {χ :
           (cast (congrArg (MPSTensor d) h) T) := by rintro _ _ rfl _ _ h; exact h
     have hcx : ((ρ x)⁻¹ : ℂ) ≠ 0 := by exact_mod_cast (inv_ne_zero (hρ x).ne')
     have hcy : ((ρ y)⁻¹ : ℂ) ≠ 0 := by exact_mod_cast (inv_ne_zero (hρ y).ne')
-    exact gaugePhaseEquiv_trans_same_dim
+    exact GaugePhaseEquiv.trans
       (hcast hdim (C x) (B x) ⟨X x, ((ρ x)⁻¹ : ℂ), hcx, fun i ↦ by simpa using hBeq x i⟩)
-      (gaugePhaseEquiv_trans_same_dim hGP
-        (gaugePhaseEquiv_symm_same_dim ⟨X y, ((ρ y)⁻¹ : ℂ), hcy, fun i ↦ by simpa using hBeq y i⟩))
+      (GaugePhaseEquiv.trans hGP
+        (GaugePhaseEquiv.symm ⟨X y, ((ρ y)⁻¹ : ℂ), hcy, fun i ↦ by simpa using hBeq y i⟩))
   let G : ℕ → Matrix (Fin s) (Fin s) ℂ :=
     fun N ↦ Matrix.of fun y z ↦ ⟪mpvState (B y) N, mpvState (B z) N⟫_ℂ
   have hG : ∀ y z, Tendsto (fun N ↦ G N y z) atTop

@@ -6,7 +6,7 @@ Authors: TNLean contributors
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicCyclicWordSpan
 import TNLean.MPS.CanonicalForm.Periodic.Overlap.Dichotomy
 import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
-import TNLean.MPS.FundamentalTheorem.SectorBNT.UnblockedPeriodicExpansion
+import TNLean.MPS.FundamentalTheorem.Periodic.RepeatedBlocks
 import QICLean.Kraus.IrreducibleAction
 import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
 

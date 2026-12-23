@@ -3,7 +3,6 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.FinSum
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 import TNLean.MPS.CanonicalForm.BNT.PhaseClassSectorData
 import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
@@ -62,156 +61,50 @@ theorem SectorDecomposition.exists_phase_match_of_isBasisOfNormalTensors
     (hBNT : IsBasisOfNormalTensors P.toTensor (fun j => ⟨dimB j, B j⟩))
     (j₀ : Fin P.basisCount) :
     ∃ k : Fin g, MPVBlockPhaseEquiv (P.basis j₀) (B k) := by
-  classical
-  have hBDistinct : BlocksNotGaugePhaseEquiv (α := α) B :=
-    hBNT.blocks_not_gaugePhaseEquiv
-  have hPPhaseDistinct : ∀ i j : Fin P.basisCount, i ≠ j →
-      ¬ MPVBlockPhaseEquiv (P.basis i) (P.basis j) := by
-    intro i j hij hPhase
-    obtain ⟨hdim, hGPE⟩ :=
-      hPhase.dim_eq_and_gaugePhaseEquiv_of_isNormalTensor
-        (hPNormal i) (hPNormal j)
-    exact hPDistinct i j hij hdim hGPE
-  have hBPhaseDistinct : ∀ i j : Fin g, i ≠ j →
-      ¬ MPVBlockPhaseEquiv (B i) (B j) := by
-    intro i j hij hPhase
-    obtain ⟨hdim, hGPE⟩ :=
-      hPhase.dim_eq_and_gaugePhaseEquiv_of_isNormalTensor
-        (hBNormal i) (hBNormal j)
-    exact hBDistinct i j hij hdim hGPE
-  by_contra hNo
-  push Not at hNo
-  let T : Finset (Fin P.basisCount) :=
-    Finset.univ.filter fun j : Fin P.basisCount =>
-      ∀ k : Fin g, ¬ MPVBlockPhaseEquiv (P.basis j) (B k)
-  have hj₀T : j₀ ∈ T := by
-    simp [T, hNo]
-  have hTNotPhase : ∀ (j : Fin P.basisCount), j ∈ T → ∀ k : Fin g,
-      ¬ MPVBlockPhaseEquiv (P.basis j) (B k) := by
-    intro j hj k
-    exact (Finset.mem_filter.mp hj).2 k
-  have hNotTPhase : ∀ j : Fin P.basisCount, j ∉ T →
-      ∃ k : Fin g, MPVBlockPhaseEquiv (P.basis j) (B k) := by
-    intro j hj
-    have hnot : ¬ (∀ k : Fin g, ¬ MPVBlockPhaseEquiv (P.basis j) (B k)) := by
-      intro hall
-      exact hj (by simp [T, hall])
-    push Not at hnot
-    exact hnot
-  have hScalar : ∀ c : {j : Fin P.basisCount // j ∉ T},
-      ∃ k : Fin g, ∃ w : ℕ → ℂ, ∀ N : ℕ, 0 < N →
-        mpvState (P.basis c.val) N =
-          w N • mpvState (B k) N := by
-    intro c
-    obtain ⟨k, ζ, hζ, hmpv⟩ := hNotTPhase c.val c.property
-    refine ⟨k, fun N => (ζ ^ N)⁻¹, ?_⟩
-    intro N hN
-    apply PiLp.ext
-    intro σ
-    have hB_mpv : mpv (B k) σ = ζ ^ N * mpv (P.basis c.val) σ :=
-      hmpv N hN σ
-    have hζN : ζ ^ N ≠ 0 := pow_ne_zero N hζ
-    simp only [mpvState_apply, PiLp.smul_apply, smul_eq_mul]
-    calc
-      mpv (P.basis c.val) σ = (ζ ^ N)⁻¹ * (ζ ^ N * mpv (P.basis c.val) σ) := by
-        rw [inv_mul_cancel_left₀ hζN]
-      _ = (ζ ^ N)⁻¹ * mpv (B k) σ := by rw [← hB_mpv]
-  choose kOf αOf hStateOf using hScalar
-  let : Fintype {j : Fin P.basisCount // j ∈ T} := Subtype.fintype (fun j => j ∈ T)
-  let : Fintype {j : Fin P.basisCount // j ∉ T} := Subtype.fintype (fun j => j ∉ T)
-  let C :
-      (x : Sum {j : Fin P.basisCount // j ∈ T} (Fin g)) →
-        MPTensor α (Fin
-          (Sum.elim
-            (fun j : {j : Fin P.basisCount // j ∈ T} => P.basisDim j.val)
-            dimB x)) :=
-    Sum.rec
-      (motive := fun x => MPTensor α (Fin
-        (Sum.elim
-          (fun j : {j : Fin P.basisCount // j ∈ T} => P.basisDim j.val)
-          dimB x)))
-      (fun j => P.basis j.val) B
-  have hSelf : ∀ x,
-      Tendsto (fun N => mpvOverlap (α := α) (C x) (C x) N) atTop
-        (𝓝 (1 : ℂ)) := by
-    intro x
-    cases x with
-    | inl j => simpa [C] using (hPNormal j.val).selfOverlap_tendsto_one
-    | inr k => simpa [C] using (hBNormal k).selfOverlap_tendsto_one
-  have hCross : ∀ x y, x ≠ y →
-      Tendsto (fun N => mpvOverlap (α := α) (C x) (C y) N) atTop
-        (𝓝 (0 : ℂ)) := by
-    intro x y hxy
-    cases x with
-    | inl i =>
-        cases y with
-        | inl j =>
-            have hij : i.val ≠ j.val := by
-              intro h
-              exact hxy (congrArg Sum.inl (Subtype.ext h))
-            simpa [C] using
-              overlap_tendsto_zero_of_not_mpvBlockPhaseEquiv
-                (hPNormal i.val) (hPNormal j.val) (hPPhaseDistinct i.val j.val hij)
-        | inr k =>
-            simpa [C] using
-              overlap_tendsto_zero_of_not_mpvBlockPhaseEquiv
-                (hPNormal i.val) (hBNormal k) (hTNotPhase i.val i.property k)
-    | inr k =>
-        cases y with
-        | inl i =>
-            simpa [C] using tendsto_mpvOverlap_zero_swap
-              (P.basis i.val) (B k)
-              (overlap_tendsto_zero_of_not_mpvBlockPhaseEquiv
-                (hPNormal i.val) (hBNormal k) (hTNotPhase i.val i.property k))
-        | inr l =>
-            have hkl : k ≠ l := by
-              intro h
-              exact hxy (congrArg Sum.inr h)
-            simpa [C] using
-              overlap_tendsto_zero_of_not_mpvBlockPhaseEquiv
-                (hBNormal k) (hBNormal l) (hBPhaseDistinct k l hkl)
-  have hLI : ∀ᶠ N in atTop,
-      LinearIndependent ℂ
-        (Sum.elim
-          (fun j : {j : Fin P.basisCount // j ∈ T} =>
-            mpvState (α := α) (P.basis j.val) N)
-          (fun k : Fin g => mpvState (α := α) (B k) N)) :=
-    (eventually_linearIndependent_of_finite_overlap_tendsto_orthonormal
-      C hSelf hCross).mono (fun N hN => by
-        have key :
-            (fun x : Sum {j : Fin P.basisCount // j ∈ T} (Fin g) =>
-              mpvState (α := α) (C x) N) =
-              Sum.elim
-                (fun j : {j : Fin P.basisCount // j ∈ T} =>
-                  mpvState (α := α) (P.basis j.val) N)
-                (fun k : Fin g => mpvState (α := α) (B k) N) := by
-          funext x
-          cases x <;> rfl
-        rw [← key]
-        exact hN)
-  have hCoeffEventuallyZero : ∀ᶠ N : ℕ in atTop, P.coeff N j₀ = 0 := by
-    refine (hLI.and (Filter.eventually_atTop.mpr ⟨1, fun N hN => hN⟩)).mono ?_
-    intro N hN
-    rcases hN with ⟨hLIN, hNpos⟩
-    obtain ⟨cB, hcB⟩ := hBNT.spans_mpv N hNpos
-    have hPstate := P.mpvState_toTensor_eq_sum_coeff N
-    have hBstate :
-        mpvState (α := α) P.toTensor N =
-          ∑ k : Fin g, cB k • mpvState (α := α) (B k) N :=
-      mpvState_eq_sum_of_decomp (α := α) P.toTensor B cB (hcB)
-    have hPBsum :
-        (∑ j : Fin P.basisCount, P.coeff N j •
-            mpvState (α := α) (P.basis j) N) =
-          ∑ k : Fin g, cB k • mpvState (α := α) (B k) N :=
-      hPstate.symm.trans hBstate
-    exact LinearIndependent.coefficient_eq_zero_of_sum_eq_of_complement_smul
-      (T := T) (a := fun j => P.coeff N j)
-      (u := fun j => mpvState (α := α) (P.basis j) N)
-      (b := cB) (v := fun k => mpvState (α := α) (B k) N)
-      (kOf := kOf) (α := fun c => αOf c N)
-      (hComplement := fun c => hStateOf c N hNpos)
-      (hSum := hPBsum) (hLI := hLIN) (i₀ := j₀) hj₀T
-  exact (P.coeff_not_eventually_zero j₀) hCoeffEventuallyZero
+  have hCross : ∀ {D₁ D₂ : ℕ} [NeZero D₁] [NeZero D₂] {A : MPTensor α (Fin D₁)}
+      {A' : MPTensor α (Fin D₂)}, IsNormalTensor A → IsNormalTensor A' →
+      (∀ h : D₁ = D₂, ¬ GaugePhaseEquiv (cast (congr_arg (fun n => MPTensor α (Fin n)) h) A) A') →
+      Tendsto (fun N => mpvOverlap A A' N) atTop (𝓝 0) := fun hA hA' h =>
+    overlap_tendsto_zero_of_not_mpvBlockPhaseEquiv hA hA' fun hPhase =>
+      let ⟨hdim, hGPE⟩ := hPhase.dim_eq_and_gaugePhaseEquiv_of_isNormalTensor hA hA'
+      h hdim hGPE
+  refine P.exists_rel_of_mpvState_eq_sum (p := 1)
+    (fun j k => MPVBlockPhaseEquiv (P.basis j) (B k)) (fun N k => mpvState (B k) N)
+    (fun j k ⟨ζ, hζ, hmpv⟩ N hN => ⟨(ζ ^ N)⁻¹, PiLp.ext fun σ => ?_⟩) one_pos ?_ ?_ j₀
+  · simp only [mpvState_apply, PiLp.smul_apply, smul_eq_mul, hmpv N hN σ,
+      inv_mul_cancel_left₀ (pow_ne_zero N hζ)]
+  · exact (eventually_linearIndependent_of_two_family_overlap_tendsto_orthonormal
+      (fun j : {j // ∀ k, ¬ MPVBlockPhaseEquiv (P.basis j) (B k)} => P.basis j) B
+      (fun j => (hPNormal j).selfOverlap_tendsto_one)
+      (fun i j hij => hCross (hPNormal i) (hPNormal j)
+        (hPDistinct i j fun h => hij (Subtype.ext h)))
+      (fun k => (hBNormal k).selfOverlap_tendsto_one)
+      (fun k l hkl => hCross (hBNormal k) (hBNormal l) (hBNT.blocks_not_gaugePhaseEquiv k l hkl))
+      (fun j k => overlap_tendsto_zero_of_not_mpvBlockPhaseEquiv (hPNormal j) (hBNormal k)
+        (j.property k))).mono fun _ h _ => h
+  · filter_upwards [eventually_gt_atTop 0] with N hN
+    obtain ⟨c, hc⟩ := hBNT.spans_mpv N hN
+    exact ⟨c, mpvState_eq_sum_of_decomp P.toTensor B c hc⟩
+
+/-- Two families of pairwise inequivalent normal tensors, in which every member of either family is
+phase equivalent to a member of the other, are matched by a bijection. -/
+theorem exists_equiv_of_forall_exists_mpvBlockPhaseEquiv
+    {r s : ℕ} {dimA : Fin r → ℕ} {dimB : Fin s → ℕ}
+    [∀ j, NeZero (dimA j)] [∀ k, NeZero (dimB k)]
+    {A : (j : Fin r) → MPTensor α (Fin (dimA j))} {B : (k : Fin s) → MPTensor α (Fin (dimB k))}
+    (hA : ∀ j, IsNormalTensor (A j)) (hB : ∀ k, IsNormalTensor (B k))
+    (hAd : BlocksNotGaugePhaseEquiv A) (hBd : BlocksNotGaugePhaseEquiv B)
+    (hAB : ∀ j, ∃ k, MPVBlockPhaseEquiv (A j) (B k))
+    (hBA : ∀ k, ∃ j, MPVBlockPhaseEquiv (B k) (A j)) :
+    ∃ e : Fin r ≃ Fin s, ∀ j, MPVBlockPhaseEquiv (A j) (B (e j)) := by
+  refine exists_equiv_of_forall_exists_rel hAB (fun k => (hBA k).imp fun _ h => h.symm)
+    (fun {i j k} hi hj => ?_) (fun {i k l} hk hl => ?_) <;> by_contra hne
+  · obtain ⟨hdim, h⟩ :=
+      (hi.trans hj.symm).dim_eq_and_gaugePhaseEquiv_of_isNormalTensor (hA i) (hA j)
+    exact hAd i j hne hdim h
+  · obtain ⟨hdim, h⟩ :=
+      (hk.symm.trans hl).dim_eq_and_gaugePhaseEquiv_of_isNormalTensor (hB k) (hB l)
+    exact hBd k l hne hdim h
 
 /-- Characterization of a basis of normal tensors by coverage of the normal
 canonical-form summands and minimality under gauge-phase equivalence.

@@ -3,7 +3,8 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Sectors.FundamentalCoord
+import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+import TNLean.MPS.Tensor.Gauge.CoisometryGauge
 import TNLean.MPS.Operator.Product.BlockOp
 import TNLean.MPS.Operator.DensityOperator.PureAreaLaw
 import TNLean.MPS.RFP.PhaseOscillation
@@ -75,7 +76,7 @@ coordinates of `cubePhaseTensor`.
 Source: arXiv:1606.00608, Appendix D, equation `RFP-gauge`, lines 2091--2110. -/
 noncomputable def cubeSwapGauge :
     GL (Fin (∑ k : Fin 2, cubePhaseBondDim k)) ℂ :=
-  permGL cubeCoordinateSwap
+  unitaryGL ⟨cubeCoordinateSwap.permMatrix ℂ, cubeCoordinateSwap.permMatrix_mem_unitaryGroup⟩
 
 private lemma primitiveCubeRoot_pow_three : primitiveCubeRoot ^ 3 = 1 :=
   primitiveCubeRoot_isPrimitiveRoot.pow_eq_one
@@ -302,8 +303,7 @@ theorem cube_phase_blocked_gauge_identity (i : Fin 1) :
   subst i
   rw [block_cubePhaseTensor_two]
   ext a b
-  rw [cubeSwapGauge, permGL_val, permGL_inv_val]
-  rw [permMatrix_conj_eq_submatrix]
+  rw [cubeSwapGauge, unitaryGL_val, unitaryGL_inv_val, permMatrix_mul_mul_conjTranspose]
   simp only [Matrix.smul_apply, smul_eq_mul, Matrix.submatrix_apply]
   rcases ha : finSigmaFinEquiv.symm a with ⟨ka, aa⟩
   rcases hb : finSigmaFinEquiv.symm b with ⟨kb, bb⟩

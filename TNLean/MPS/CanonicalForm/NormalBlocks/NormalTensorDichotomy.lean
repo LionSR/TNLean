@@ -79,11 +79,7 @@ theorem _root_.MPTensor.IsNormalTensor.overlap_dichotomy
       have hζnorm : ‖ζ‖ = 1 :=
         norm_eq_one_of_gaugePhase_cast_of_isNormalTensor hA hB hdim hrel
       have hmpv : ∀ (N : ℕ) (w : Fin N → α),
-          mpv B w = ζ ^ N * mpv A w := by
-        intro N w
-        rw [mpv_eq_pow_mul_of_gaugePhase
-          (A := cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) A) (B := B) X ζ hrel N w,
-          mpv_cast_dim hdim A N w]
+          mpv B w = ζ ^ N * mpv A w := fun _ => mpv_eq_pow_mul_of_cast_gaugePhase hdim hrel
       have hCrossEq : ∀ N,
           mpvOverlap A B N = (star ζ) ^ N * mpvOverlap A A N :=
         mpvOverlap_eq_star_pow_mul_self_of_mpv_eq_pow_mul hmpv

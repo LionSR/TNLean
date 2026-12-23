@@ -224,9 +224,9 @@ The distinction between this common-period statement and the complete
 source consequence is recorded in
 `docs/paper-gaps/dccsp17_periodic_overlap_route_alignment.tex`. -/
 theorem periodicBasis_eventuallyLinearlyIndependent
-    {r : ℕ} {dim : Fin r → ℕ}
-    (A : (k : Fin r) → MPTensor α (Fin (dim k)))
-    (period : Fin r → ℕ)
+    {ι : Type*} [Finite ι] {dim : ι → ℕ}
+    (A : (k : ι) → MPTensor α (Fin (dim k)))
+    (period : ι → ℕ)
     (hPer : ∀ k, IsPeriodic (period k) (A k))
     (p : ℕ) [NeZero p]
     (hDiv : ∀ k, period k ∣ p)
@@ -302,54 +302,54 @@ quotient is past that subfamily's own threshold.
 Source: arXiv:1708.00029, proposition `equal-or-orthogonal-generalized`,
 lines 604--608; used at lines 677--679. -/
 theorem periodicBasis_nonzero_subfamily_eventuallyLinearlyIndependent
-    {g : ℕ} {dim : Fin g → ℕ}
-    (A : (j : Fin g) → MPTensor α (Fin (dim j)))
-    (period : Fin g → ℕ)
+    {ι : Type*} [Finite ι] {dim : ι → ℕ}
+    (A : (j : ι) → MPTensor α (Fin (dim j)))
+    (period : ι → ℕ)
     (hPer : ∀ j, IsPeriodic (period j) (A j))
     (hNonrep : ∀ i j, i ≠ j →
       ∀ (hdim : dim i = dim j),
         ¬ UnitGaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) (A i)) (A j)) :
     ∃ N₀ : ℕ, ∀ N ≥ N₀,
       LinearIndependent ℂ
-        (fun j : {j : Fin g // period j ∣ N} => mpvState (α := α) (A ↑j) N) := by
+        (fun j : {j : ι // period j ∣ N} => mpvState (α := α) (A ↑j) N) := by
   classical
-  -- Positive bond dimensions, needed as instances by the overlap dichotomy.
+  let : Fintype ι := Fintype.ofFinite ι
   -- Every period is positive, so every least common multiple of periods is.
-  have hlcmPos : ∀ S : Finset (Fin g), 0 < S.lcm period := by
+  have hlcmPos : ∀ S : Finset (ι), 0 < S.lcm period := by
     intro S
     refine Nat.pos_of_ne_zero fun h0 => ?_
     obtain ⟨x, _, hx⟩ := Finset.lcm_eq_zero_iff.mp h0
     exact (hPer x).period_pos.ne' hx
   -- One threshold per subfamily, from the common-multiple statement.
-  have key : ∀ S : Finset (Fin g), ∃ M : ℕ, ∀ n ≥ M,
+  have key : ∀ S : Finset (ι), ∃ M : ℕ, ∀ n ≥ M,
       LinearIndependent ℂ
-        (fun k : {j : Fin g // j ∈ S} =>
+        (fun k : {j : ι // j ∈ S} =>
           mpvState (α := α) (A ↑k) (S.lcm period * n)) := by
     intro S
     have : NeZero (S.lcm period) := ⟨(hlcmPos S).ne'⟩
     refine periodicFamily_eventuallyLinearlyIndependent_of_cross_overlap_tendsto_zero
-      (fun k : {j : Fin g // j ∈ S} => A ↑k) (fun k => period ↑k)
+      (fun k : {j : ι // j ∈ S} => A ↑k) (fun k => period ↑k)
       (fun k => hPer ↑k) (S.lcm period) (fun k => Finset.dvd_lcm k.property) ?_
     intro i j hij
-    have hij' : (i : Fin g) ≠ (j : Fin g) := fun h => hij (Subtype.ext h)
+    have hij' : (i : ι) ≠ (j : ι) := fun h => hij (Subtype.ext h)
     rcases periodicOverlapDichotomy (A ↑i) (A ↑j) (hPer ↑i) (hPer ↑j) with
       hdecay | ⟨hdim, hrep⟩
     · exact hdecay
     · exact absurd hrep (hNonrep ↑i ↑j hij' hdim)
   choose M hM using key
-  have hLPos : 0 < (Finset.univ : Finset (Fin g)).lcm period := hlcmPos _
-  refine ⟨(Finset.univ : Finset (Finset (Fin g))).sup
-    (fun S => (Finset.univ : Finset (Fin g)).lcm period * M S), fun N hN => ?_⟩
-  set S : Finset (Fin g) := {j | period j ∣ N} with hSdef
-  have hmem : ∀ x : Fin g, x ∈ S ↔ period x ∣ N := by
+  have hLPos : 0 < (Finset.univ : Finset (ι)).lcm period := hlcmPos _
+  refine ⟨(Finset.univ : Finset (Finset (ι))).sup
+    (fun S => (Finset.univ : Finset (ι)).lcm period * M S), fun N hN => ?_⟩
+  set S : Finset (ι) := {j | period j ∣ N} with hSdef
+  have hmem : ∀ x : ι, x ∈ S ↔ period x ∣ N := by
     intro x; simp [hSdef]
   obtain ⟨n, hn⟩ : S.lcm period ∣ N := Finset.lcm_dvd fun b hb => (hmem b).mp hb
-  have hple : S.lcm period ≤ (Finset.univ : Finset (Fin g)).lcm period :=
+  have hple : S.lcm period ≤ (Finset.univ : Finset (ι)).lcm period :=
     Nat.le_of_dvd hLPos (Finset.lcm_mono (Finset.subset_univ S))
   have hMS : M S ≤ n := by
-    have h1 : (Finset.univ : Finset (Fin g)).lcm period * M S ≤ N :=
-      le_trans (Finset.le_sup (f := fun S : Finset (Fin g) =>
-        (Finset.univ : Finset (Fin g)).lcm period * M S) (Finset.mem_univ S)) hN
+    have h1 : (Finset.univ : Finset (ι)).lcm period * M S ≤ N :=
+      le_trans (Finset.le_sup (f := fun S : Finset (ι) =>
+        (Finset.univ : Finset (ι)).lcm period * M S) (Finset.mem_univ S)) hN
     rw [hn] at h1
     exact Nat.le_of_mul_le_mul_left
       (le_trans h1 (Nat.mul_le_mul_right n hple)) hLPos

@@ -416,8 +416,8 @@ The blocked-word relabeling and the common primitive irreducible nonzero-block
 decompositions above are the structural reduction. The comparison of two arbitrary
 tensors `A, B` with `SameMPV₂Pos A B` by bases of normal tensors, including the block
 injectivity, the sector matching and the global gauge, is
-`fundamentalTheorem_equal_afterBlocking_unconditional` in
-`TNLean.MPS.FundamentalTheorem.Sectors.AfterBlockingUnconditional`.
+`fundamentalTheorem_equal_afterBlocking` in
+`TNLean.MPS.FundamentalTheorem.Sectors.AfterBlocking`.
 -/
 
 end FundamentalTheoremAfterBlocking

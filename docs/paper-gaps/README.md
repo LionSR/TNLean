@@ -497,68 +497,30 @@ restriction are recorded separately.
   $\mathbb{Z}^s$ in every dimension $s$, eliminated in
   `TNLean/QCA/SupportAlgebra/CubicLatticeSupportCovariance.lean`.
 
-For the present non-periodic MPS Fundamental Theorem work, the repeated-copy and
-equal-modulus comparison has these current reference points.
+For the non-periodic Fundamental Theorem of arXiv:1606.00608 and arXiv:2011.12127:
 
-- `blueprint/src/chapter/ch10_bnt.tex` records the SectorBNT canonical-form
-  surface, the repeated-copy sector coefficients, and the Newton--Girard
-  power-sum recovery.
-- [cpsv16_global_vs_persector_unit_witness.tex](https://sirui-lu.com/QICLean/paper-gaps/cpsv16_global_vs_persector_unit_witness.pdf) records the earlier
-  global-versus-per-sector unit-witness gap and its elimination by the exact
-  linear-independence matcher, together with the unitary equal-case assembly
-  of CPSV16 Source Corollary A.6 (`thm:Fundamental-CFII`). It is now a closure
-  record, not a live restriction.
-- `blueprint/src/chapter/ch11_fundamental_theorem_proof.tex` records how the
-  Chapter 10 comparison is used in the equal-MPV and proportional-MPV
-  Fundamental Theorem arguments.
-- GitHub issue #2150 records the verification request. The outcome now
-  recorded in the paper-gap note is that neither a strictly-decreasing-moduli
-  hypothesis nor a per-sector unit-witness hypothesis survives in the SectorBNT
-  declaration path. The remaining unit-modulus normalization is exactly the
-  single global witness stated in CPSV16 line 246.
-
-The global-versus-per-sector unit-witness restriction has one closed paper-gap
-note.
-
-- [cpsv16_global_vs_persector_unit_witness.tex](https://sirui-lu.com/QICLean/paper-gaps/cpsv16_global_vs_persector_unit_witness.pdf) records that earlier
-  full-basis matching theorems assumed a unit-modulus copy in every sector,
-  while CPSV16 line 246 gives only one global unit-weight witness. The current
-  SectorBNT matching and global-gauge theorems use only that global witness.
+- `tnlean_bnt_ft_theorem_surface.tex` (clarification, resolved) lists the formal
+  statements of Theorem 2.10 and Corollary 2.11, explains how the
+  left-canonical gauge of the basis tensors is removed, and how the finite
+  range of the power-sum lemma is reached.
+- `rmp_nonperiodic_bnt_comparison_inputs.tex` (clarification, resolved) lists the
+  steps between an arbitrary tensor and a block-injective basis of normal
+  tensors which the sources compress, and the theorems that contain them.
+- `cpsv16_fixed_block_cancellation.tex` (local correction, resolved) completes
+  the step in the proof of Theorem 2.10 that rules out a basis tensor with
+  decaying overlaps: the independence of one tensor with the other basis is not
+  enough, and a larger independent family is used.
 - `cpsv16_cf_normalization_and_proportional_comparison.tex` (unfaithful,
-  resolved) records the discarded convergence-to-nonzero-limit proportional
-  comparison, its incompatibility with sub-unit weights under the CPSV16
-  line-246 normalization, and its resolution by finite-range and shifted
-  tail power-sum recovery (`QICLean/Algebra/Polynomial/ScalarPowerSumIdentity.lean`
-  and `QICLean/Algebra/Polynomial/TailPowerSumUniqueness.lean`, consumed via
-  `MPSTensor.matched_sector_weight_equiv` and
-  `MPSTensor.SectorBNTCopyWeightMatching.of_coeff_identity`), the
-  single-witness-length strict-weight ($r_j=1$) root-of-unity comparison,
-  and two-sided line-246 normalized BNT comparisons after common blocking in
-  `TNLean/MPS/FundamentalTheorem/SectorBNT/NormalizedPowerSumComparison.lean`
-  (giving unitary sector matching under eventual proportionality,
-  $m_A=|c|^p m_B$ and copy-weight matching under geometric proportionality
-  $c^N$, and $m_A=m_B$ together with a global unitary gauge under
-  `SameMPV₂Pos`).
-
-The following proportional-FT notes are historical proof archaeology, not live
-formalization gaps:
-
-- `cpsv16_fixed_block_cancellation.tex` records the source's fixed-block
-  sentence and the lower-bound obstruction in the abandoned discharge plan.
-- `cpsv16_bnt_rate_quantification.tex` records the extra geometric-rate
-  hypothesis that the retired non-dominant projection argument would have
-  required.
-- `cpsv16_nondominant_per_block_projection.tex` records why projection onto a
-  non-dominant block can send both sides to zero. It is retained as a warning
-  against reviving that proof route.
-- `cpsv16_two_layer_sector_refinement.tex` records the mismatch between the
-  retired strict-modulus specialization and the repeated-copy source
-  decomposition, together with its resolution by the SectorBNT surface.
-
-These notes are discoverable for proof archaeology, but none indexes a current
-obligation. The unreferenced strict-modulus removal record was deleted because
-its useful content is already preserved in the non-dominant projection and
-two-layer refinement notes.
+  resolved) records the discarded comparison through nonzero limits of the
+  coefficients, which is incompatible with weights of modulus less than one, and
+  its replacement by power sums.
+- `cpsv16_proportional_length_scalar_gap.tex` (clarification, resolved) shows that
+  the factor between two proportional families need not be a power of a phase, so
+  the weights and a similarity of the total tensors are recovered in the equal
+  case only.
+- [cpsv16_global_vs_persector_unit_witness.tex](https://sirui-lu.com/QICLean/paper-gaps/cpsv16_global_vs_persector_unit_witness.pdf) (resolved) records the former
+  assumption that every basis tensor occurs with a weight of modulus one; the
+  source gives only one such weight for the whole tensor.
 
 For the normal-PEPS Fundamental Theorem of arXiv:1804.04964:
 
@@ -818,29 +780,6 @@ For the non-periodic MPS Fundamental Theorem background:
   the line-1148 uniqueness sentence, Theorem 2.10, Corollaries 2.11, 3.12,
   and A.6, and Lemma A.5 are formalized as stated, and the note lists the
   blueprint node for each.
-- `tnlean_bnt_ft_theorem_surface.tex` separates paper-level theorem
-  statements from auxiliary formal declarations.
-- `rmp_conditional_after_blocking_ft_statement.tex` (open gap, resolved)
-  recorded the auxiliary comparison hypotheses previously needed by the
-  after-blocking Fundamental Theorem without invoking the periodic Fundamental
-  Theorem. Resolved in
-  `TNLean/MPS/FundamentalTheorem/Sectors/AfterBlockingUnconditional.lean`, which
-  proves the unconditional proportional and equal after-blocking Fundamental
-  Theorems (`fundamentalTheorem_proportional_afterBlocking_unconditional`,
-  `fundamentalTheorem_equal_afterBlocking_unconditional`, and their nonzero-MPV
-  `IsLeftCanonicalBNTPresentation` specializations) directly for arbitrary
-  tensors with simultaneous one-site block injectivity, pairwise trace
-  separation, unitary block gauges, matched copy weights, and a global unitary
-  gauge.
-- `rmp_nonperiodic_bnt_comparison_inputs.tex` (open gap, resolved) compared the
-  nonperiodic canonical-form/BNT/after-blocking proof boundary against
-  arXiv:1606.00608, arXiv:2011.12127, and arXiv:quant-ph/0608197. All three
-  named formal gaps (representative-level BNT cover with power-sum comparison,
-  homogeneous pairwise trace separation from exact-length direct-sum span, and
-  transport through period-removal blocking, injectivity blocking, and
-  nested-to-flat word reindexing) are now discharged without the periodic
-  Fundamental Theorem in
-  `TNLean/MPS/FundamentalTheorem/Sectors/AfterBlockingUnconditional.lean`.
 - `pgvwc07_direct_sum_input.tex` (local correction, resolved) explains the
   older MPS representation paper's direct-sum input behind block-injective
   canonical form, and records the convention that its pairwise different
@@ -1010,15 +949,12 @@ For the periodic (irreducible-form) MPS Fundamental Theorem of
 arXiv:1708.00029, the overlap-dichotomy development has one route-alignment
 note.
 
-- `dccsp17_periodic_overlap_route_alignment.tex` records where the Lean
-  development of the periodic overlap dichotomy (`MPS/Periodic/Overlap/`)
-  substitutes a mathematically equivalent proof route for the Appendix-A
-  argument: the different-period decay via the peripheral spectrum (Case 1),
-  the sector non-repetition via the blocked fixed-point structure of
-  Lemma bdcf (SelfOverlap), and the sector-match propagation plus the
-  load-bearing κ/θ/φ phase assembly (Case 3). It also records the scope
-  restriction of `periodicBasis_eventuallyLinearlyIndependent` (independence
-  half only, no spanning clause).
+- `dccsp17_periodic_overlap_route_alignment.tex` compares the formal proofs of
+  the overlap dichotomy and of Theorems 3.4 and 3.8 with the source: blocks of
+  different periods are separated by their peripheral spectra, the match of two
+  sectors is transported along one-site corners, the contraction needs `m`
+  right inverses where the source displays `m - 1`, and the proportional
+  theorem follows from linear independence of the nonzero periodic vectors.
 - `dccsp17_thm41_forward_trace_preservation.tex` records that the forward
   implication of Theorem 4.1 is false as printed: a positive rescaling of a
   $p$-refinable tensor in irreducible form II stays in irreducible form II and

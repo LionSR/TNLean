@@ -7,7 +7,6 @@ import QICLean.Kraus.Wielandt.QuantumWielandt
 import TNLean.MPS.CanonicalForm.Periodic.Blocking.IrreducibleFormBlocking
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.PeriodicSectorDecomposition
 import QICLean.Channel.KrausMap.KrausGauge
-import TNLean.MPS.Tensor.DirectSum.BlockGauge
 import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
 import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Channel.Peripheral.Spectrum.SpectralRadius
@@ -26,20 +25,14 @@ import QICLean.Algebra.Combinatorics.ZModCyclicSums
 import QICLean.Channel.Peripheral.Spectrum.Conjugation
 
 /-!
-# Sectorwise Perron normalization of periodic blocks
+# Perron normalization and period of irreducible blocks
 
-This file applies the pure Perron normalization to every representative of a
-sector decomposition.  The replacement leaves the multiplicities and their
-weights unchanged.  Repeating each representative gauge over all its copies
-then gives a block-diagonal similarity of the assembled tensors.
+An irreducible block of spectral radius one has a period, and a pure Perron
+similarity makes it left-canonical. Hence every tensor has the matrix product
+vectors of a direct sum of left-canonical periodic blocks with positive weights.
 
 ## Main results
 
-* `SectorDecomposition.gaugeEquiv_toTensor_replaceBasis`: representativewise
-  pure gauges assemble to a gauge of the full multiplicity-bearing tensor.
-* `SectorDecomposition.exists_isPeriodic_replaceBasis`: every spectrally
-  periodic representative family has a left-canonical periodic replacement
-  with the same multiplicity data.
 * `MPSTensor.exists_isPeriodic_of_irreducible_of_isLeftCanonical`,
   `MPSTensor.exists_periodic_blockDecomposition`: positive-weight periodic blocks for an arbitrary
   tensor.
@@ -122,136 +115,28 @@ theorem IsSpectrallyPeriodic.exists_isPeriodic_tpGauge
   refine ⟨σ, hσ, hσfix, hGauge, ?_⟩
   exact ⟨hIrr, hLeft, hA.period_pos, hPeripheral.trans hA.peripheral_eq⟩
 
+/-- Left-canonical periodic blocks have spectral radius one, as used in
+arXiv:1708.00029, lines 248–261 and 313–332. -/
+theorem IsPeriodic.isSpectrallyPeriodic {A : MPTensor α (Fin D)} (hA : IsPeriodic m A) :
+    IsSpectrallyPeriodic m A := by
+  let : NeZero D := ⟨hA.bondDim_ne_zero⟩
+  have hC := Kraus.isChannel_mapLM A hA.leftCanonical
+  exact ⟨hA.irreducible, hC.pos.spectralRadius_eq_one_of_tracePreserving hC.tp,
+    hA.period_pos, hA.peripheral_eq⟩
+
+/-- A spectrally periodic block generates the zero vector at every length that its period does not
+divide.
+
+Source: arXiv:1708.00029, theorem `thm:bdequal`, lines 660--661. -/
+theorem IsSpectrallyPeriodic.mpv_eq_zero_of_not_dvd {A : MPTensor α (Fin D)}
+    (hA : IsSpectrallyPeriodic m A) {N : ℕ} (hN : ¬ m ∣ N) (σ : Fin N → α) : mpv A σ = 0 := by
+  obtain ⟨_, -, -, hG, hB⟩ := hA.exists_isPeriodic_tpGauge
+  rw [GaugeEquiv.sameMPV hG N σ]
+  exact pgvwc07_stateVector_eq_zero_of_not_dvd _ hB hN σ
+
 end MPSTensor
 
 end Normalization
-
-section SectorNormalization
-
-open scoped Matrix BigOperators
-
-namespace MPSTensor
-
-variable {α : Type*} [Fintype α]
-
-namespace SectorDecomposition
-
-/-- Replace the representative tensors of a sector decomposition without
-changing their bond dimensions, multiplicities, or weights.
-
-The source normalizes each representative in
-$A^i = \bigoplus_j (R_j \otimes A_j^i)$ by a pure similarity, leaving every
-diagonal entry of $R_j$ unchanged.
-
-Source: arXiv:1708.00029, equation `eq:bdnr`, lines 286--305, and the
-blockwise similarities at lines 313--332. -/
-def replaceBasis {α : Type*} (P : SectorDecomposition α)
-    (B : (j : Fin P.basisCount) → MPTensor α (Fin (P.basisDim j))) :
-    SectorDecomposition α where
-  basisCount := P.basisCount
-  basisDim := P.basisDim
-  basis := B
-  sectors := P.sectors
-
-/-- The representative indexed by $j$ in the replaced family is $B_j$.
-
-Source context: arXiv:1708.00029, equation `eq:bdnr`, lines 286--305,
-with the representativewise similarities at lines 313--332. -/
-@[simp]
-theorem replaceBasis_basis {α : Type*} (P : SectorDecomposition α)
-    (B : (j : Fin P.basisCount) → MPTensor α (Fin (P.basisDim j)))
-    (j : Fin P.basisCount) :
-    (P.replaceBasis B).basis j = B j :=
-  rfl
-
-/-- Replacing the representatives leaves every multiplicity coefficient
-$\sum_q \mu_{j,q}^N$ unchanged.
-
-Source: arXiv:1708.00029, equation `eq:bdnr`, lines 286--305, and the pure
-blockwise similarities at lines 313--332. -/
-@[simp]
-theorem replaceBasis_coeff {α : Type*} (P : SectorDecomposition α)
-    (B : (j : Fin P.basisCount) → MPTensor α (Fin (P.basisDim j)))
-    (N : ℕ) (j : Fin P.basisCount) :
-    (P.replaceBasis B).coeff N j = P.coeff N j :=
-  rfl
-
-/-- Pure gauges of all representatives assemble to a pure gauge of the full
-multiplicity-bearing tensor, with every multiplicity weight unchanged.
-
-The global gauge is the flattened block diagonal
-$\bigoplus_j (I_{r_j} \otimes X_j)$.  Thus no scalar power is introduced into
-the coefficients $\sum_q \mu_{j,q}^N$.
-
-Source: arXiv:1708.00029, equation `eq:bdnr`, lines 286--305, and the
-block-diagonal similarity at lines 313--332. -/
-theorem gaugeEquiv_toTensor_replaceBasis {α : Type*} (P : SectorDecomposition α)
-    (B : (j : Fin P.basisCount) → MPTensor α (Fin (P.basisDim j)))
-    (hGauge : ∀ j, GaugeEquiv (P.basis j) (B j)) :
-    GaugeEquiv P.toTensor (P.replaceBasis B).toTensor := by
-  classical
-  choose X hX using hGauge
-  let Xflat := matched_block_gauge (Q := P) X
-  have hXflat : ∀ (s : Fin P.totalCopies) (i : α),
-      (P.replaceBasis B).flatBasis s i =
-        (Xflat s : Matrix (Fin (P.flatDim s)) (Fin (P.flatDim s)) ℂ) *
-          P.flatBasis s i *
-          (((Xflat s)⁻¹ : GL (Fin (P.flatDim s)) ℂ) :
-            Matrix (Fin (P.flatDim s)) (Fin (P.flatDim s)) ℂ) := by
-    intro s i
-    change B (P.flatIndexEquiv.symm s).1 i =
-      (X (P.flatIndexEquiv.symm s).1 : Matrix _ _ ℂ) *
-        P.basis (P.flatIndexEquiv.symm s).1 i *
-        (((X (P.flatIndexEquiv.symm s).1)⁻¹ : GL _ ℂ) : Matrix _ _ ℂ)
-    exact hX (P.flatIndexEquiv.symm s).1 i
-  refine ⟨globalGaugeOfBlocks Xflat, ?_⟩
-  change ∀ i : α,
-    toTensorFromBlocks (α := α) (P.flatWeight)
-        (P.replaceBasis B).flatBasis i =
-      (globalGaugeOfBlocks Xflat : Matrix _ _ ℂ) *
-        toTensorFromBlocks (α := α) (P.flatWeight) P.flatBasis i *
-        (((globalGaugeOfBlocks Xflat)⁻¹ : GL _ ℂ) : Matrix _ _ ℂ)
-  exact toTensorFromBlocks_eq_globalGaugeOfBlocks_conj
-    (P.flatWeight) P.flatBasis (P.replaceBasis B).flatBasis Xflat hXflat
-
-/-- A spectrally periodic representative family has a left-canonical periodic
-replacement with the same multiplicities and weights, and the resulting full
-tensor is gauge-equivalent to the original one.
-
-Each representative is normalized by its positive-definite adjoint Perron
-fixed point.  Since its spectral radius is already one, this is a pure
-similarity rather than a scalar rescaling.  Consequently all diagonal entries
-of the multiplicity matrices, and hence all their power-sum coefficients, are
-unchanged.
-
-Source: arXiv:1708.00029, lines 313--332, applied to the multiplicity-bearing
-form `eq:bdnr` at lines 286--305. -/
-theorem exists_isPeriodic_replaceBasis (P : SectorDecomposition α)
-    (period : Fin P.basisCount → ℕ)
-    (hP : ∀ j, IsSpectrallyPeriodic (period j) (P.basis j)) :
-    ∃ B : (j : Fin P.basisCount) → MPTensor α (Fin (P.basisDim j)),
-      (∀ j, GaugeEquiv (P.basis j) (B j)) ∧
-      (∀ j, IsPeriodic (period j) (B j)) ∧
-      GaugeEquiv P.toTensor (P.replaceBasis B).toTensor := by
-  classical
-  choose sigma _hsigma _hfixed hGauge hPeriodic using
-    fun j ↦ (hP j).exists_isPeriodic_tpGauge
-  let B : (j : Fin P.basisCount) → MPTensor α (Fin (P.basisDim j)) :=
-    fun j ↦ Kraus.tpGauge (P.basis j) (sigma j)
-  have hGaugeB : ∀ j, GaugeEquiv (P.basis j) (B j) := by
-    intro j
-    simpa [B] using hGauge j
-  have hPeriodicB : ∀ j, IsPeriodic (period j) (B j) := by
-    intro j
-    simpa [B] using hPeriodic j
-  exact ⟨B, hGaugeB, hPeriodicB,
-    P.gaugeEquiv_toTensor_replaceBasis B hGaugeB⟩
-
-end SectorDecomposition
-
-end MPSTensor
-
-end SectorNormalization
 
 section PeriodExistence
 

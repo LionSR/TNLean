@@ -131,9 +131,9 @@ theorem exists_positive_wordTupleSpanTop_of_isNormal_blocks {d s : ℕ} {D : Fin
         GaugePhaseEquiv X Y →
         GaugePhaseEquiv (cast (congrArg (MPSTensor d) h) X)
           (cast (congrArg (MPSTensor d) h) Y) := by rintro n₁ _ rfl X Y h; exact h
-    exact gaugePhaseEquiv_trans_same_dim (hcast hdim (B x) (Bu x) ⟨Xu x, cu x, hcu x, hBuEq x⟩)
-      (gaugePhaseEquiv_trans_same_dim hGP
-        (gaugePhaseEquiv_symm_same_dim ⟨Xu y, cu y, hcu y, hBuEq y⟩))
+    exact GaugePhaseEquiv.trans (hcast hdim (B x) (Bu x) ⟨Xu x, cu x, hcu x, hBuEq x⟩)
+      (GaugePhaseEquiv.trans hGP
+        (GaugePhaseEquiv.symm ⟨Xu y, cu y, hcu y, hBuEq y⟩))
   obtain ⟨Lspan, hLspanPos, hSpanBu⟩ :=
     MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal hBuNT hD hBuSep
   refine ⟨Lspan, hLspanPos, ?_⟩
@@ -580,8 +580,8 @@ private theorem mb_blocksNotGaugePhaseEquiv_of_gaugePhaseEquiv {d s : ℕ} {D : 
         GaugePhaseEquiv X Y →
         GaugePhaseEquiv (cast (congrArg (MPSTensor d) h') X)
           (cast (congrArg (MPSTensor d) h') Y) := by rintro _ _ rfl _ _ h'; exact h'
-    exact gaugePhaseEquiv_trans_same_dim (hcast hdim (A x) (A' x) (hAA' x))
-      (gaugePhaseEquiv_trans_same_dim hGP (gaugePhaseEquiv_symm_same_dim (hAA' y)))
+    exact GaugePhaseEquiv.trans (hcast hdim (A x) (A' x) (hAA' x))
+      (hGP.trans (hAA' y).symm)
 
 /-- Two tensors that are gauge-phase equivalent, after transport along dimension equalities, to a
 common tensor are gauge-phase equivalent to each other. -/
@@ -590,13 +590,7 @@ private theorem mb_gaugePhaseEquiv_cast_of_common {d a₁ a₂ b : ℕ} (ha : a�
     (h₁ : GaugePhaseEquiv (cast (congrArg (MPSTensor d) ha) X₁) Y)
     (h₂ : GaugePhaseEquiv (cast (congrArg (MPSTensor d) hb) X₂) Y) :
     GaugePhaseEquiv (cast (congrArg (MPSTensor d) (ha.trans hb.symm)) X₁) X₂ := by
-  subst ha hb; exact gaugePhaseEquiv_trans_same_dim h₁ (gaugePhaseEquiv_symm_same_dim h₂)
-
-/-- Gauge-phase equivalence after transport along a dimension equality is symmetric. -/
-private theorem mb_gaugePhaseEquiv_cast_symm {d n₁ n₂ : ℕ} (h : n₁ = n₂) {X : MPSTensor d n₁}
-    {Y : MPSTensor d n₂} (hXY : GaugePhaseEquiv (cast (congrArg (MPSTensor d) h) X) Y) :
-    GaugePhaseEquiv (cast (congrArg (MPSTensor d) h.symm) Y) X := by
-  subst h; exact gaugePhaseEquiv_symm_same_dim hXY
+  subst ha hb; exact h₁.trans h₂.symm
 
 /-- If `m₁ = m₀ (γx / γy) ^ N` for all large `N`, with `γx` and `γy` nonzero, then `m₁ = m₀`, and
 `γx = γy` whenever `m₀` is positive. -/
@@ -687,7 +681,7 @@ theorem actionLMatrixPermGaugeEquiv_of_same_multiBlockGroundSpace
     by_contra! hno
     have hInner0 : ∀ y, Tendsto (fun N ↦ ⟪mpvState (Au y) N, mpvState (B x) N⟫_ℂ) atTop (𝓝 0) :=
       fun y ↦ mpvOverlap_tendsto_zero_of_not_gaugePhase_unital (hAuN y) (hAuU y) (hBNorm x) (hBU x)
-        fun hdim hGP ↦ hno y hdim.symm (mb_gaugePhaseEquiv_cast_symm hdim hGP)
+        fun hdim hGP ↦ hno y hdim.symm (gaugePhaseEquiv_swap_cast hdim.symm hGP)
     let coeff : ℕ → Fin s → ℂ := fun N ↦ (GA N)⁻¹ *ᵥ fun z ↦ ⟪mpvState (Au z) N, mpvState (B x) N⟫_ℂ
     have hcoeff0 : ∀ y, Tendsto (fun N ↦ coeff N y) atTop (𝓝 0) := fun y ↦ by
       dsimp only [coeff, Matrix.mulVec, dotProduct]
@@ -732,7 +726,7 @@ theorem actionLMatrixPermGaugeEquiv_of_same_multiBlockGroundSpace
   have hRelA : ∀ x : Fin s, ∃ (γ : ℂ) (X : GL (Fin (D₀ (σ x))) ℂ), γ ≠ 0 ∧
       ∀ i, cast (congrArg (MPSTensor d) (hdim' x)) (B x) i =
         γ • ((X : Matrix _ _ ℂ) * A (σ x) i * ((X⁻¹ : GL _ ℂ) : Matrix _ _ ℂ)) := fun x ↦ by
-    obtain ⟨Z, ω, hω, hZ⟩ := gaugePhaseEquiv_symm_same_dim (hGP x)
+    obtain ⟨Z, ω, hω, hZ⟩ := (hGP x).symm
     refine ⟨ω * cu (f x), Z * Xu (f x), mul_ne_zero hω (hcu (f x)), fun i ↦ ?_⟩
     change cast (congrArg (MPSTensor d) (hdim x)) (B x) i =
       (ω * cu (f x)) • ((Z * Xu (f x)).val * A (f x) i * (((Z * Xu (f x))⁻¹ : GL _ ℂ).val))

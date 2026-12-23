@@ -92,7 +92,7 @@ theorem blocks_not_gaugePhaseEquiv {α : Type*} [Fintype α] {D₀ : ℕ} {A₀ 
   rw [← map_smul]
   congr 1
   funext σ
-  rw [Pi.smul_apply, smul_eq_mul, mpv_eq_pow_mul_of_gaugePhase _ _ X ζ hConj, mpv_cast_dim hdim]
+  rw [Pi.smul_apply, smul_eq_mul, mpv_eq_pow_mul_of_cast_gaugePhase hdim hConj]
 
 /-- Transport a presentation along equality of all positive-length matrix-product vectors.
 
@@ -181,49 +181,15 @@ theorem equiv_of_sameMPV₂Pos
       _ = mpv P.toTensor σ := hP.sameMPV₂Pos N hN σ
       _ = ∑ j : Fin P.basisCount, P.coeff N j * mpv (P.basis j) σ :=
         P.mpv_toTensor_eq_sum_coeff σ
-  have hForwardMatch : ∀ j : Fin P.basisCount,
-      ∃ k : Fin Q.basisCount, MPVBlockPhaseEquiv (P.basis j) (Q.basis k) := by
-    intro j
-    exact P.exists_phase_match_of_isBasisOfNormalTensors Q.basis
-      hP.basis_normal hP.blocks_not_gaugePhaseEquiv hQ.basis_normal hQBNTOnP j
-  have hReverseMatch : ∀ k : Fin Q.basisCount,
-      ∃ j : Fin P.basisCount, MPVBlockPhaseEquiv (Q.basis k) (P.basis j) := by
-    intro k
-    exact Q.exists_phase_match_of_isBasisOfNormalTensors P.basis
-      hQ.basis_normal hQ.blocks_not_gaugePhaseEquiv hP.basis_normal hPBNTOnQ k
-  choose f hfPhase using hForwardMatch
-  choose q hqPhase using hReverseMatch
-  have hfInjective : Function.Injective f := by
-    intro j₁ j₂ hEq
-    by_contra hNe
-    have h₂ : MPVBlockPhaseEquiv (P.basis j₂) (Q.basis (f j₁)) := by
-      rw [hEq]
-      exact hfPhase j₂
-    have hPhase := (hfPhase j₁).trans h₂.symm
-    obtain ⟨hDim, hGauge⟩ :=
-      hPhase.dim_eq_and_gaugePhaseEquiv_of_isNormalTensor
-        (hP.basis_normal j₁) (hP.basis_normal j₂)
-    exact hP.blocks_not_gaugePhaseEquiv j₁ j₂ hNe hDim hGauge
-  have hqInjective : Function.Injective q := by
-    intro k₁ k₂ hEq
-    by_contra hNe
-    have h₂ : MPVBlockPhaseEquiv (Q.basis k₂) (P.basis (q k₁)) := by
-      rw [hEq]
-      exact hqPhase k₂
-    have hPhase := (hqPhase k₁).trans h₂.symm
-    obtain ⟨hDim, hGauge⟩ :=
-      hPhase.dim_eq_and_gaugePhaseEquiv_of_isNormalTensor
-        (hQ.basis_normal k₁) (hQ.basis_normal k₂)
-    exact hQ.blocks_not_gaugePhaseEquiv k₁ k₂ hNe hDim hGauge
-  have hCard : Fintype.card (Fin P.basisCount) = Fintype.card (Fin Q.basisCount) :=
-    Nat.le_antisymm (Fintype.card_le_of_injective f hfInjective)
-      (Fintype.card_le_of_injective q hqInjective)
-  have hfBijective : Function.Bijective f :=
-    (Fintype.bijective_iff_injective_and_card f).2 ⟨hfInjective, hCard⟩
-  let e : Fin P.basisCount ≃ Fin Q.basisCount := Equiv.ofBijective f hfBijective
+  obtain ⟨e, he⟩ := exists_equiv_of_forall_exists_mpvBlockPhaseEquiv hP.basis_normal hQ.basis_normal
+    hP.blocks_not_gaugePhaseEquiv hQ.blocks_not_gaugePhaseEquiv
+    (P.exists_phase_match_of_isBasisOfNormalTensors Q.basis
+      hP.basis_normal hP.blocks_not_gaugePhaseEquiv hQ.basis_normal hQBNTOnP)
+    (Q.exists_phase_match_of_isBasisOfNormalTensors P.basis
+      hQ.basis_normal hQ.blocks_not_gaugePhaseEquiv hP.basis_normal hPBNTOnQ)
   refine ⟨e, fun j => ?_⟩
   obtain ⟨hdim, X, ζ, _, hrel⟩ :=
-    (hfPhase j).dim_eq_and_gaugePhaseEquiv_of_isNormalTensor
+    (he j).dim_eq_and_gaugePhaseEquiv_of_isNormalTensor
       (hP.basis_normal j) (hQ.basis_normal (e j))
   have hζnorm : ‖ζ‖ = 1 :=
     norm_eq_one_of_gaugePhase_cast_of_isNormalTensor

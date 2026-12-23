@@ -437,7 +437,7 @@ private theorem isTransferIdempotent_of_mpvBlockPhaseEquiv
     (isNormalTensor_cast_iff hdim B).2 hB
   have hCastRFP :
       IsTransferIdempotent (cast (congr_arg (MPSTensor d) hdim) B) :=
-    (gaugePhaseEquiv_symm_same_dim hGauge).isTransferIdempotent hC hCastNormal hCRFP
+    hGauge.symm.isTransferIdempotent hC hCastNormal hCRFP
   exact (isTransferIdempotent_cast_iff hdim B).1 hCastRFP
 
 /-- All-chain nearest-neighbor commuting parent-Hamiltonian ground spaces imply transfer

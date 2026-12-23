@@ -797,8 +797,8 @@ theorem exists_uniform_unital_transfer_bound_of_multiBlock_gapped_path {d : ℕ}
     have haux : ∀ {Dy Dw : ℕ} (By Cy : MPSTensor d Dy) (h : Dy = Dw), GaugeEquiv By Cy →
         GaugeEquiv (cast (congrArg (MPSTensor d) h) By)
           (cast (congrArg (MPSTensor d) h) Cy) := by rintro Dy _ By Cy rfl hg; exact hg
-    exact gaugePhaseEquiv_trans_same_dim (haux (B y) (C y) hdim (hGauge y)).toGaugePhaseEquiv
-      (gaugePhaseEquiv_trans_same_dim hGP (hGauge w).symm.toGaugePhaseEquiv)
+    exact GaugePhaseEquiv.trans (haux (B y) (C y) hdim (hGauge y)).toGaugePhaseEquiv
+      (hGP.trans (hGauge w).symm.toGaugePhaseEquiv)
   have hCgs : IsMultiBlockGroundSpace (h γ) C :=
     isMultiBlockGroundSpace_of_samePositiveMpvRay hBgs fun y N _ ↦ by
       rw [show (mpv (B y) : Cfg d N → ℂ) = mpv (C y) from funext fun σ ↦ hmpv y N σ]

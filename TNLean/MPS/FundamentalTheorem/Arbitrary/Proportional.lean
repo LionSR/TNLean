@@ -246,18 +246,6 @@ private theorem norm_eq_one_of_coe_nnnorm_sq_eq_one {c : ℂ} (h : (‖c‖₊ :
     rw [← coe_nnNorm, ← NNReal.coe_pow, h', NNReal.coe_one]
   exact (pow_eq_one_iff_of_nonneg (norm_nonneg c) two_ne_zero).mp h''
 
-/-- A unit gauge-phase relation, read across an equality of bond dimensions, is a gauge relation
-with a nonzero scalar. -/
-private theorem exists_ne_zero_isGaugeRelated_smul_of_unitGaugePhaseEquiv_cast {D₁ D₂ : ℕ}
-    (hdim : D₁ = D₂) {A : MPSTensor d D₁} {B : MPSTensor d D₂}
-    (h : UnitGaugePhaseEquiv (cast (congr_arg (MPSTensor d) hdim) A) B) :
-    ∃ ξ : ℂ, ξ ≠ 0 ∧ IsGaugeRelated A (ξ • B) := by
-  subst hdim
-  obtain ⟨X, ζ, hζ, hX⟩ := h.toGaugePhaseEquiv
-  simp only [cast_eq] at hX
-  refine ⟨ζ⁻¹, inv_ne_zero hζ, isGaugeRelated_iff_gaugeEquiv.mpr ⟨X, fun i => ?_⟩⟩
-  rw [Pi.smul_apply, hX i, inv_smul_smul₀ hζ]
-
 /-- **Class decomposition.** A finite family of admissible blocks is written, up to gauge and a
 nonzero scalar for each block, over a pairwise non-repeated family of periodic blocks; blocks
 written over the same periodic block are gauge related up to a nonzero scalar. -/
@@ -267,8 +255,7 @@ theorem exists_periodic_class_decomposition {U : Type*} [Finite U] {DU : U → �
     ∃ (g : ℕ) (dim : Fin g → ℕ) (R : ∀ j, MPSTensor d (dim j)) (per : Fin g → ℕ)
       (cls : U → Fin g) (lam : U → ℂ),
       (∀ j, IsPeriodic (per j) (R j)) ∧
-      (∀ i j, i ≠ j → ∀ hdim : dim i = dim j,
-        ¬ UnitGaugePhaseEquiv (cast (congr_arg (MPSTensor d) hdim) (R i)) (R j)) ∧
+      (∀ i j, i ≠ j → ¬ HetRepeatedBlocks (R i) (R j)) ∧
       (∀ u, lam u ≠ 0) ∧
       (∀ u N (σ : Fin N → Fin d), mpv (CU u) σ = lam u ^ N * mpv (R (cls u)) σ) ∧
       (∀ u v, cls u = cls v → ∃ c : ℂ, c ≠ 0 ∧ IsGaugeRelated (CU u) (c • CU v)) := by
@@ -313,9 +300,9 @@ theorem exists_periodic_class_decomposition {U : Type*} [Finite U] {DU : U → �
   choose c hc hcrel using hrel_rep
   refine ⟨_, fun j => DU (rep j), R, per, cls, fun u => c u / ζ (cls u), hper, ?_,
     fun u => div_ne_zero (hc u) (hζ _), ?_, ?_⟩
-  · intro i j hij hdim hrep
-    obtain ⟨ξ, hξ, hRR⟩ :=
-      exists_ne_zero_isGaugeRelated_smul_of_unitGaugePhaseEquiv_cast hdim hrep
+  · intro i j hij hrep
+    obtain ⟨ξ, hξ, hRR⟩ := hetRepeatedBlocks_iff_exists_isGaugeRelated_smul.1 hrep
+    have hξ := Complex.ne_zero_of_norm_eq_one hξ
     have hi : IsGaugeRelated (ζ i • CU (rep i)) (R i) :=
       isGaugeRelated_iff_gaugeEquiv.mpr (hgauge i)
     have hj : IsGaugeRelated (R j) (ζ j • CU (rep j)) :=
@@ -352,36 +339,6 @@ theorem sum_fiber_pow_mul_mpv_eq_sum {V : Type*} [Fintype V] {g : ℕ} {dim : Fi
   rw [Finset.sum_mul]
   refine Finset.sum_congr rfl fun v hv => ?_
   rw [hmpv, (Finset.mem_filter.mp hv).2]
-
-/-- **Coefficient extraction.** At a length where the states of the periodic blocks whose period
-divides it are linearly independent, a vanishing combination of all the block states has zero
-coefficient at each of those blocks. -/
-theorem coeff_eq_zero_of_forall_sum_mul_mpv_eq_zero {g : ℕ} {dim : Fin g → ℕ}
-    (R : ∀ j, MPSTensor d (dim j)) (per : Fin g → ℕ) (hper : ∀ j, IsPeriodic (per j) (R j))
-    {N : ℕ} (hLI : LinearIndependent ℂ
-      (fun j : {j : Fin g // per j ∣ N} => mpvState (α := Fin d) (R ↑j) N))
-    (a : Fin g → ℂ) (h : ∀ σ : Fin N → Fin d, ∑ j, a j * mpv (R j) σ = 0)
-    (j : Fin g) (hj : per j ∣ N) : a j = 0 := by
-  classical
-  have hSum : ∑ j, a j • mpvState (α := Fin d) (R j) N = 0 := by
-    ext σ
-    simpa using h σ
-  have hFilter : ∀ x : Fin g, x ∈ Finset.univ.filter (fun x => per x ∣ N) ↔ per x ∣ N := by
-    intro x; simp
-  have hDrop : ∑ x ∈ Finset.univ.filter (fun x => per x ∣ N),
-      a x • mpvState (α := Fin d) (R x) N = 0 := by
-    rw [Finset.sum_subset (Finset.filter_subset _ _)]
-    · exact hSum
-    · intro x _ hx
-      have hnd : ¬ per x ∣ N := by simpa using hx
-      have hzero : mpvState (α := Fin d) (R x) N = 0 := by
-        ext σ
-        simpa using pgvwc07_stateVector_eq_zero_of_not_dvd (R x) (hper x) hnd σ
-      rw [hzero, smul_zero]
-  have hSubtype : ∑ k : {x : Fin g // per x ∣ N}, a ↑k • mpvState (α := Fin d) (R ↑k) N = 0 :=
-    (Finset.sum_subtype (Finset.univ.filter (fun x => per x ∣ N)) hFilter
-      (fun x => a x • mpvState (α := Fin d) (R x) N)).symm.trans hDrop
-  exact Fintype.linearIndependent_iff.mp hLI (fun k => a ↑k) hSubtype ⟨j, hj⟩
 
 /-- The states of a tensor at a positive length are the sums of the states of the blocks of a
 reduction, summed over the subtype of the block set. -/
@@ -429,8 +386,8 @@ private theorem forall_exists_isGaugeRelated_smul_of_eventually_core {DA DB : �
     exacts [hlet s.val s.property, hlet' t.val t.property]
   obtain ⟨g, dim, R, per, cls, lam, hper, hnonrep, hlam, hmpv, hcls⟩ :=
     exists_periodic_class_decomposition CU hirrU hletU
-  obtain ⟨N₁, hN₁⟩ := periodicBasis_nonzero_subfamily_eventuallyLinearlyIndependent R per hper
-    hnonrep
+  obtain ⟨N₁, hN₁⟩ := exists_forall_coeff_eq_zero_of_isSpectrallyPeriodic R
+    (fun j => (hper j).isSpectrallyPeriodic) hnonrep
   obtain ⟨N₀, hN₀⟩ := Filter.eventually_atTop.mp h
   set j0 := cls (Sum.inl ⟨s0, hs0⟩) with hj0
   set p := per j0 with hp
@@ -473,8 +430,7 @@ private theorem forall_exists_isGaugeRelated_smul_of_eventually_core {DA DB : �
             (fun t : {t // t ∈ T} => cls (Sum.inr t) = j), lam (Sum.inr t) ^ N) *
               mpv (R j) σ = 0
       rw [hA', hB', hAB σ, sub_self]
-    have h0 := coeff_eq_zero_of_forall_sum_mul_mpv_eq_zero R per hper (hN₁ N (by omega))
-      (fun j => F j - c * G j) hcomb j0 (dvd_mul_right p m)
+    have h0 := hN₁ N (by omega) (fun j => F j - c * G j) hcomb j0 (dvd_mul_right p m)
     have hG : G j0 = 0 := by
       refine Finset.sum_eq_zero fun t ht => ?_
       exact absurd (Finset.mem_filter.mp ht).2 (hnoT t)

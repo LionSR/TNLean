@@ -173,48 +173,6 @@ mathematical obstruction.
 - Relevance: block separation needs canonical-form normalization or a stronger
   selector theorem.
 
-### Whole-tensor SameMPV does not identify equal-norm blocks
-
-- Location: `docs/audits/2026-04-21_issue652_gap1_blocker.md`
-- Statement refuted: total `SameMPV₂` data alone determines same-norm primitive
-  blocks on one side.
-- Witness: two scalar bond-dimension-`1` blocks over two physical letters, with
-  equal weights, whose assembled tensor agrees with itself but whose individual
-  blocks already disagree at length `1`.
-
-### Same assembled MPVs determine gauge phases, not exact block MPVs
-
-- Statement refuted: assembled `SameMPV₂` forces exact per-block `SameMPV₂`.
-- Witness: replace one block by `zeta * (X * A * X^-1)` with `|zeta| = 1` and
-  `zeta != 1`, and compensate the assembly weight by `muB = muA / zeta`.
-- Replacement target: per-block `GaugePhaseEquiv`.
-
-### Equal-norm blocks need not be gauge-phase equivalent
-
-- Location: `dim_and_gaugePhase_of_nondecaying_overlap` in
-  `TNLean/MPS/FundamentalTheorem/Sectors/MatchAux.lean`
-- Statement refuted: equal BNT-level norms plus the full-tensor MPV hypothesis
-  force non-decaying cross-overlaps, hence gauge-phase equivalence.
-- Relevance: issue #299 records the counterexample; the theorem keeps the
-  required non-decay hypothesis explicit.
-
-### Supported compression preserves positive lengths, not length zero
-
-- Location: `TNLean/MPS/CanonicalForm/Periodic/CyclicSectors/FixedAdjoint.lean`
-- Statement refuted: supported-projection compression gives heterogeneous
-  `SameMPV₂` at all lengths.
-- Witness: the length-zero coefficient changes from `trace 1 = D` to
-  `trace P`, so only positive-length MPVs are preserved.
-
-### All-zero scalar blocks must be excluded before TP gauging
-
-- Location: `TNLean/MPS/CanonicalForm/NormalBlocks/TPGauge.lean`
-- Statement refuted: the blockwise Perron-Frobenius TP-gauge step has an
-  unconditional arbitrary-input theorem under the current `SameMPV₂`
-  interface.
-- Witness: the all-zero scalar block; the theorem therefore requires a
-  nonzero Kraus operator in each input block.
-
 ## Multiplicative Domain
 
 ### Corner support does not imply multiplicative-domain membership

@@ -384,12 +384,11 @@ so a renamed or deleted declaration must be updated here in the same change.
 - **Sanctioned bridge:**
   `MPSTensor.IsSpectrallyPeriodic.exists_isPeriodic_tpGauge` in
   `TNLean/MPS/CanonicalForm/Periodic/SectorNormalization.lean` gives a pure-similarity
-  trace-preserving representative. For a multiplicity-bearing sector
-  decomposition, `MPSTensor.SectorDecomposition.exists_isPeriodic_replaceBasis`
-  applies these gauges simultaneously and leaves all multiplicities and weights
-  unchanged;
-  `MPSTensor.PeriodicOverlapHypothesis.ofSpectrallyPeriodicSectorDecompositions`
-  is the corresponding overlap-hypothesis bridge.
+  trace-preserving representative. The independence of the vectors of
+  non-repeated blocks
+  (`MPSTensor.eventually_linearIndependent_of_isSpectrallyPeriodic`) and the
+  periodic fundamental theorems are stated for `IsSpectrallyPeriodic` blocks
+  and use this representative only in their proofs.
 - **Caveat:** general invertible similarities do not preserve
   left-canonicality. The bridge is therefore one-way into `IsPeriodic`, not an
   equivalence between the two predicates.
@@ -441,16 +440,17 @@ so a renamed or deleted declaration must be updated here in the same change.
 
 ### `MPSTensor.UnitaryScalarGaugeEquiv`
 
-- **Declaration:** `MPSTensor.UnitaryScalarGaugeEquiv {α : Type*} [Fintype α] {D₁ D₂ : ℕ} (ζ : ℂ) (A : MPTensor α (Fin D₁)) (B : MPTensor α (Fin D₂)) : Prop`.
-- **Defined in:** `TNLean/MPS/FundamentalTheorem/Periodic/IrreducibleFormII.lean`.
-- **Meaning:** `D₁ = D₂` and there exists a unitary matrix `U` such that `A i = ζ • (U * B i * Uᴴ)`
-  for every physical index `i` (up to the dimension cast).
+- **Declaration:** `MPSTensor.UnitaryScalarGaugeEquiv {α : Type*} {D₁ D₂ : ℕ} (ζ : ℂ) (A : MPTensor α (Fin D₁)) (B : MPTensor α (Fin D₂)) : Prop`.
+- **Defined in:** `TNLean/MPS/FundamentalTheorem/Periodic/RepeatedBlocks.lean`.
+- **Meaning:** there is a matrix `U` with `U * Uᴴ = 1` and `Uᴴ * U = 1` (so `D₁ = D₂`) such that
+  `A i = ζ • (U * B i * Uᴴ)` for every physical index `i`.
 - **Source:** unitary block similarity in Theorems 3.4 and 3.8 of arXiv:1708.00029,
   lines 613--693.
-- **Sanctioned bridges:** `MPSTensor.fundamentalTheorem_periodic_proportional_isIrreducibleFormII`
-  and `MPSTensor.fundamentalTheorem_periodic_equalCase_isIrreducibleFormII` strengthen the
-  invertible similarity of the general-gauge theorems to `UnitaryScalarGaugeEquiv` whenever
-  both decompositions are left-canonical / in irreducible form II.
+- **Sanctioned bridges:** `MPSTensor.HetRepeatedBlocks.exists_unitaryScalarGaugeEquiv` replaces the
+  similarity between trace-preserving blocks by a unitary one;
+  `MPSTensor.fundamentalTheorem_periodic_proportional_leftCanonical` and
+  `MPSTensor.fundamentalTheorem_periodic_equalCase_leftCanonical` are the fundamental theorems in
+  this form.
 - **Caveat:** stricter than `ScalarGaugeEquiv` (which allows arbitrary invertible gauges);
   unitarity holds only after normalizing to trace-preserving (or irreducible form II) blocks.
 
@@ -1456,7 +1456,7 @@ model different levels of data and different sources.
   `MPSTensor.exists_isLeftCanonicalBNTPresentation_afterBlocking_pos_normalized`.
 - **Caveat:** the Fundamental Theorem comparisons stated on this predicate
   (`fundamentalTheorem_proportional_canonicalForm`,
-  `fundamentalTheorem_equal_canonicalForm`) are scope-restricted variants of
+  `fundamentalTheorem_equal_canonicalForm_unitary`) are scope-restricted variants of
   arXiv:1606.00608, Theorem 2.10 and Corollary 2.11; the source-faithful
   statements on presentations with no gauge condition are
   `MPSTensor.fundamentalTheorem_proportional_of_isBNTSectorPresentation` and

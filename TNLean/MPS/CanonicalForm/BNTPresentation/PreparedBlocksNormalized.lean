@@ -73,7 +73,7 @@ private lemma exists_trace_pow_mul_ne_zero {D : ℕ}
 omit [Fintype α] in
 /-- A nonzero positive-length matrix product coefficient remains nonzero at some positive
 length after every physical blocking. -/
-private lemma exists_mpv_block_ne_zero [Finite α] {D : ℕ} (A : MPTensor α (Fin D))
+lemma exists_mpv_block_ne_zero [Finite α] {D : ℕ} (A : MPTensor α (Fin D))
     (hNZ : ∃ N : ℕ, 0 < N ∧ ∃ σ : Fin N → α, mpv A σ ≠ 0)
     (p : ℕ) :
     ∃ N : ℕ, 0 < N ∧ ∃ σ : Fin N → Fin p → α, mpv (Kraus.block A p) σ ≠ 0 := by

@@ -62,7 +62,7 @@ theorem MPSTensor.fundamentalTheorem_singleBlock {A B : MPSTensor d D}
     (hA : Kraus.IsInjective A) (hAB : SameMPV A B) : GaugeEquiv A B
 ```
 
-- **General multi-block and canonical-form case:** decomposition of arbitrary MPS tensors into normal blocks, bases of normal tensors (BNT), uniqueness of canonical form, and the multi-block equal and proportional theorems (`fundamentalTheorem_equal_canonicalForm`, `fundamentalTheorem_proportional_canonicalForm`), together with periodic-sector and fixed-length algebraic theorems.
+- **General multi-block and canonical-form case:** decomposition of arbitrary MPS tensors into normal blocks, bases of normal tensors (BNT), uniqueness of canonical form, and the multi-block equal and proportional theorems (`fundamentalTheorem_equal_of_isBNTSectorPresentation`, `fundamentalTheorem_proportional_of_isBNTSectorPresentation`; for arbitrary tensors after blocking, `fundamentalTheorem_equal_afterBlocking` and `fundamentalTheorem_proportional_afterBlocking`), together with periodic-sector and fixed-length algebraic theorems.
 - **Sharp quantum Wielandt spanning bounds** (`TNLean/MPS/Tensor/Words/WordSpan.lean`, consuming QICLean's channel-generic Wielandt theory):
 
 ```lean

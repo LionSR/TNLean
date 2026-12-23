@@ -47,7 +47,7 @@ open Filter Topology
 
 namespace MPSTensor
 
-variable {d : ℕ}
+variable {α : Type*}
 
 namespace SectorDecomposition
 
@@ -57,7 +57,7 @@ CPSV16 lines 287–301 and CPSV21 lines 1864–1884 specify the BNT sector
 coefficient as the raw power sum `∑_q (μ_{j,q})^N` over the copies of
 the `j`-th basis block.  In our formalisation `P.coeff N j` is exactly
 this sum, so the identity is by `rfl` after unfolding the abbreviations. -/
-lemma coeff_eq_sum_weight_pow {α : Type*} (P : SectorDecomposition α)
+lemma coeff_eq_sum_weight_pow (P : SectorDecomposition α)
     (N : ℕ) (j : Fin P.basisCount) :
     P.coeff N j = ∑ q : Fin (P.copies j), (P.weight j q) ^ N := rfl
 
@@ -65,7 +65,7 @@ end SectorDecomposition
 
 namespace IsLeftCanonicalBNTPresentation
 
-variable {P Q : SectorDecomposition (Fin d)}
+variable [Fintype α] {P Q : SectorDecomposition α}
 
 /-- **Cross-overlap between distinct basis blocks decays.**
 
@@ -85,7 +85,7 @@ dichotomy):
   (CPSV16 lines 264–279 gauge-phase sector grouping). -/
 lemma cross_overlap_basis_tendsto_zero
     (h : IsLeftCanonicalBNTPresentation P) {j k : Fin P.basisCount} (hjk : j ≠ k) :
-    Tendsto (fun N : ℕ => mpvOverlap (α := Fin d) (P.basis j) (P.basis k) N)
+    Tendsto (fun N : ℕ => mpvOverlap (P.basis j) (P.basis k) N)
       atTop (𝓝 0) := by
   have hjpos : NeZero (P.basisDim j) := ⟨(h.basis_dim_pos j).ne'⟩
   have hkpos : NeZero (P.basisDim k) := ⟨(h.basis_dim_pos k).ne'⟩
@@ -103,37 +103,28 @@ lemma cross_overlap_basis_tendsto_zero
       (h.basis_left_canonical j) (h.basis_left_canonical k)
       hdim
 
-/-- **Combined-family eventual linear independence** for two BNT canonical
-forms with mutually vanishing cross-overlaps.
+/-- **Combined-family eventual linear independence**: if the overlaps of the basis tensors
+`P.basis (f i)`, for distinct indices `f i`, with all basis tensors of `Q` tend to zero, then their
+MPV states and those of the basis of `Q` are together linearly independent for all sufficiently
+large lengths.
 
-This is the instantiation of corollary Lem1 (CPSV16 lines 1121–1132): once the
-cross-overlaps between the two BNT families vanish, the union of basis MPV
-states is linearly independent for all sufficiently large lengths.  CPSV21
-line 1850 states the same linear-independence input as part of the BNT
-definition.
-
-The proof feeds the per-family normalised self-overlaps, the
-within-family cross-decay from `cross_overlap_basis_tendsto_zero`, and
-the inter-family decay hypothesis into
-`eventually_linearIndependent_of_two_family_overlap_tendsto_orthonormal`
-(`TNLean.MPS.CanonicalForm.BNT.Basic`). -/
+This is the instantiation of corollary Lem1 (CPSV16 lines 1121–1132).  CPSV21 line 1850 states the
+same linear-independence input as part of the BNT definition. -/
 lemma combined_family_eventually_li
     (hP : IsLeftCanonicalBNTPresentation P) (hQ : IsLeftCanonicalBNTPresentation Q)
-    (hAB : ∀ (j : Fin P.basisCount) (k : Fin Q.basisCount),
-      Tendsto (fun N : ℕ =>
-        mpvOverlap (α := Fin d) (P.basis j) (Q.basis k) N) atTop (𝓝 0)) :
+    {ι : Type*} [Finite ι] {f : ι → Fin P.basisCount} (hf : Function.Injective f)
+    (hAB : ∀ (i : ι) (k : Fin Q.basisCount),
+      Tendsto (fun N : ℕ => mpvOverlap (P.basis (f i)) (Q.basis k) N) atTop (𝓝 0)) :
     ∀ᶠ N in atTop,
       LinearIndependent ℂ
-        (Sum.elim
-          (fun j : Fin P.basisCount => mpvState (α := Fin d) (P.basis j) N)
-          (fun k : Fin Q.basisCount => mpvState (α := Fin d) (Q.basis k) N)) :=
+        (Sum.elim (fun i => mpvState (P.basis (f i)) N) (fun k => mpvState (Q.basis k) N)) :=
   eventually_linearIndependent_of_two_family_overlap_tendsto_orthonormal
-    (A := P.basis) (B := Q.basis)
-    (hA_self := hP.basis_normalized_self_overlap)
-    (hA_off := fun _ _ hij => hP.cross_overlap_basis_tendsto_zero hij)
-    (hB_self := hQ.basis_normalized_self_overlap)
-    (hB_off := fun _ _ hk => hQ.cross_overlap_basis_tendsto_zero hk)
-    (hAB := hAB)
+    (fun i => P.basis (f i)) Q.basis
+    (fun i => hP.basis_normalized_self_overlap (f i))
+    (fun _ _ hij => hP.cross_overlap_basis_tendsto_zero (hf.ne hij))
+    hQ.basis_normalized_self_overlap
+    (fun _ _ hk => hQ.cross_overlap_basis_tendsto_zero hk)
+    hAB
 
 end IsLeftCanonicalBNTPresentation
 
