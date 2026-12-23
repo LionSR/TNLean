@@ -27,8 +27,9 @@ jobs:
       - id: setup
         uses: ./.github/actions/setup-lean
 
+      # Challenge and Solution are the area-law comparison in verification/area-law.
       - name: Build
-        run: lake build
+        run: lake build TNLean Challenge Solution
 
       # The paths are those of setup-lean.
       - name: Save Lean build cache

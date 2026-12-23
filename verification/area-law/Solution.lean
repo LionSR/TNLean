@@ -3,7 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.Hastings.GappedAreaLaw
+import TNLean.MPS.AreaLaw.ProjectorFactorization.AreaLaw
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.Matrix.PosDef
 import Mathlib.Analysis.Matrix.Spectrum
@@ -91,13 +91,13 @@ quantitative constant, so the changes of constants recorded in
 The challenge module is deliberately not imported here.
 -/
 
-open TNLean.MPS.AreaLaw
+open ManyBody TNLean.MPS.AreaLaw
 
 private theorem entropy_eq {L q : ℕ} (A : Finset (Fin L))
     (Ω : EuclideanSpace ℂ (Fin L → Fin q)) :
-    AreaLawComparator.entropy A Ω = Entropy.regionEntropy A Ω :=
-  (vonNeumannEntropy_eq_charpoly_roots (Entropy.regionState A Ω)
-    (Entropy.regionState_isHermitian A Ω)).symm
+    AreaLawComparator.entropy A Ω = regionEntropy (X := fun _ ↦ Fin q) Ω A :=
+  (vonNeumannEntropy_eq_charpoly_roots (regionState (X := fun _ ↦ Fin q) Ω A)
+    (regionState_isHermitian (X := fun _ ↦ Fin q) A Ω)).symm
 
 /-- The qualitative area law of Hastings, arXiv:0705.2024v4, eq. (entbd). -/
 theorem hastings_area_law : AreaLawComparator.Statement := by
@@ -107,6 +107,8 @@ theorem hastings_area_law : AreaLawComparator.Statement := by
     (max (K * lemmaOneEndpointLength R J Δ ^ 3) 1) q) 0, le_max_right _ _,
     fun L term hs hh hn E₀ Ω hΩ heig hgap i ↦ ?_⟩
   have : NeZero q := ⟨Nat.ne_of_gt (lt_of_lt_of_le Nat.zero_lt_one hq)⟩
+  let h : ChainInteraction L q R := ⟨term, hs⟩
+  obtain ⟨_, _, hgapped, hspan⟩ :=
+    (isGapped_and_groundSpace_eq_span_iff (H := h.hamiltonian) hΔ Ω).mp ⟨hΩ, heig, hgap⟩
   simpa only [entropy_eq, interval, Nat.zero_le, true_and] using
-    (hK hJ hΔ (⟨term, hs, hh, hn⟩ : ChainHamiltonian L q R J)
-      ⟨hΩ, heig, hgap⟩ i).trans (le_max_left _ 0)
+    (hK hJ hΔ h hh hn hΩ hgapped hspan i).trans (le_max_left _ 0)
