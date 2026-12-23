@@ -248,7 +248,7 @@ private theorem sum_collarBlock {N L q : ℕ} (a : ℕ)
     by_cases hη : collarRestrict (L := L) a σ = η
     · simp only [hη, ↓reduceIte, Finset.sum_ite_eq, Finset.mem_univ]
     · simp only [hη, ↓reduceIte, Finset.sum_const_zero]
-  simp [hinner]
+  simp only [hinner, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
 
 /-- Every collar block is the two-sided projection `Π_η Ψ Π_θ`. Supporting ALVV,
 arXiv:1602.08828v2, Proposition 5.7, lines 1324–1333. -/
