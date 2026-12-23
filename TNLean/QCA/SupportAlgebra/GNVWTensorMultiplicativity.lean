@@ -88,6 +88,8 @@ end SiteDependentChain
 
 namespace SpinChain
 
+open SpinSystem hiding LocalAlgebra AlgebraicLocalAlgebra QuasiLocalAlgebra
+  localObservable quasiLocalObservable matrixToQuasiLocalObservable PropagatesWithin
 open SiteDependentChain (complHom complHom_eq starRange_comp
   map_complHom_symm_map starAlgEquiv_continuous homogQuasiLocalEquiv
   homogQuasiLocalEquiv_range propagatesWithin_homogConjugate gnvwIndex_homogConjugate_eq
@@ -126,7 +128,7 @@ private lemma localTensorMap_compatible {Λ Γ : Finset ℤ} (hΛΓ : Λ ⊆ Γ)
       localObservable (α × β) (regionSumset Λ N) (localTensorMap h₁ h₂ Λ A) := by
   have hA := DFunLike.congr_fun (stackLocal_starAlgHom_ext α β Λ
     (F := ((quasiLocalObservable (α × β) (regionSumset Γ N)).comp
-      (localTensorMap h₁ h₂ Γ)).comp (localInclusion hΛΓ))
+      (localTensorMap h₁ h₂ Γ)).comp (localInclusion (X := fun _ : ℤ ↦ α × β) hΛΓ))
     (G := (quasiLocalObservable (α × β) (regionSumset Λ N)).comp (localTensorMap h₁ h₂ Λ))
     (fun a ↦ by simp only [comp_apply]; rw [← stackLeftLocalHom_localInclusion,
       localTensorMap_left, localTensorMap_left, ← stackLeftHom_obs, ← stackLeftHom_obs,
