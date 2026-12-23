@@ -251,6 +251,36 @@ theorem HasFinitePropagation.tensor (hω₁ : HasFinitePropagation ω₁)
   have ⟨N₁, h₁⟩ := hω₁; have ⟨N₂, h₂⟩ := hω₂
   exact ⟨N₁ ∪ N₂, tensorAutomorphism_propagatesWithin hω₁ hω₂
     (h₁.mono Finset.subset_union_left) (h₂.mono Finset.subset_union_right)⟩
+/-- Local algebras carried by a site identification `K`, in `Fin`-valued site coordinates. -/
+private theorem range_quasiLocalObservable_blocking {γ α : Type*} [Fintype γ] [DecidableEq γ]
+    [Nonempty γ] [Fintype α] [DecidableEq α] [Nonempty α]
+    (K : QuasiLocalAlgebra γ ≃⋆ₐ[ℂ] QuasiLocalAlgebra α) {Λ Λ' : Finset ℤ}
+    (hK : ((complHom K).comp (quasiLocalObservable γ Λ)).range =
+      (quasiLocalObservable α Λ').range) :
+    (quasiLocalObservable α Λ').range =
+      ((SiteDependentChain.quasiLocalObservable (fun _ ↦ Fintype.card γ) Λ).range).map
+        ((complHom K).comp (complHom (homogQuasiLocalEquiv γ).symm)) := by
+  rw [← hK, starRange_comp, ← homogQuasiLocalEquiv_symm_map γ Λ, map_map]
+/-- The inverse description of `range_quasiLocalObservable_blocking`. -/
+private theorem range_quasiLocalObservable_fin_blocking {γ α : Type*} [Fintype γ] [DecidableEq γ]
+    [Nonempty γ] [Fintype α] [DecidableEq α] [Nonempty α]
+    (K : QuasiLocalAlgebra γ ≃⋆ₐ[ℂ] QuasiLocalAlgebra α) {Λ Λ' : Finset ℤ}
+    (hK : ((complHom K).comp (quasiLocalObservable γ Λ)).range =
+      (quasiLocalObservable α Λ').range) :
+    (SiteDependentChain.quasiLocalObservable (fun _ ↦ Fintype.card γ) Λ).range =
+      ((quasiLocalObservable α Λ').range).map
+        ((complHom (homogQuasiLocalEquiv γ)).comp (complHom K.symm)) := by
+  rw [← homogQuasiLocalEquiv_range γ Λ, ← complHom_eq (homogQuasiLocalEquiv γ),
+    ← map_complHom_symm_map K (quasiLocalObservable γ Λ).range,
+    ← starRange_comp (complHom K), hK, map_map]
+/-- A map that intertwines `f` with `F` still does so after both are conjugated. -/
+private theorem conjugated_apply_eq {A X G P W Q : Type*} {s : A → X} {f : A → A} {F : X → X}
+    {k : G → A} {k' : A → G} {h : G → P} {h' : P → G} {l : W → X} {l' : X → W} {t : W → Q}
+    {t' : Q → W} (ht : ∀ w, t' (t w) = w) (hl : ∀ x, l (l' x) = x) (hs : ∀ a, F (s a) = s (f a))
+    (hh : ∀ g, h' (h g) = g) (hk : ∀ a, k (k' a) = a) (p : P) :
+    t (l' (F (l (t' (t (l' (s (k (h' p))))))))) =
+      t (l' (s (k (h' (h (k' (f (k (h' p))))))))) := by
+  rw [ht, hl, hs, hh, hk]
 private lemma gnvwIndex_tensor_of_blocking {γ₁ γ₂ γ₁₂ : Type*}
     [Fintype γ₁] [DecidableEq γ₁] [Nonempty γ₁] [Fintype γ₂] [DecidableEq γ₂] [Nonempty γ₂]
     [Fintype γ₁₂] [DecidableEq γ₁₂] [Nonempty γ₁₂]
@@ -280,19 +310,9 @@ private lemma gnvwIndex_tensor_of_blocking {γ₁ γ₂ γ₁₂ : Type*}
       (SiteDependentChain.quasiLocalObservable (fun _ ↦ Fintype.card γ₁₂) Λ).range =
         ((SiteDependentChain.quasiLocalObservable (fun _ ↦ Fintype.card γ₁) Λ).range).map jL ⊔
         ((SiteDependentChain.quasiLocalObservable (fun _ ↦ Fintype.card γ₂) Λ).range).map jR := by
-    have h1 : (quasiLocalObservable α (exp Λ)).range =
-        ((SiteDependentChain.quasiLocalObservable (fun _ ↦ Fintype.card γ₁) Λ).range).map
-          ((complHom K₁).comp (complHom H₁.symm)) := by
-      rw [← hK₁ Λ, starRange_comp, ← homogQuasiLocalEquiv_symm_map γ₁ Λ, map_map]
-    have h2 : (quasiLocalObservable β (exp Λ)).range =
-        ((SiteDependentChain.quasiLocalObservable (fun _ ↦ Fintype.card γ₂) Λ).range).map
-          ((complHom K₂).comp (complHom H₂.symm)) := by
-      rw [← hK₂ Λ, starRange_comp, ← homogQuasiLocalEquiv_symm_map γ₂ Λ, map_map]
-    have h12 : (SiteDependentChain.quasiLocalObservable (fun _ ↦ Fintype.card γ₁₂) Λ).range =
-        ((quasiLocalObservable (α × β) (exp Λ)).range).map g12 := by
-      rw [← homogQuasiLocalEquiv_range γ₁₂ Λ, ← complHom_eq H₁₂,
-        ← map_complHom_symm_map K₁₂ (quasiLocalObservable γ₁₂ Λ).range,
-        ← starRange_comp (complHom K₁₂), hK₁₂ Λ, map_map]
+    have h1 := range_quasiLocalObservable_blocking K₁ (hK₁ Λ)
+    have h2 := range_quasiLocalObservable_blocking K₂ (hK₂ Λ)
+    have h12 := range_quasiLocalObservable_fin_blocking K₁₂ (hK₁₂ Λ)
     have hLm : (((quasiLocalObservable α (exp Λ)).range).map (stackLeftHom α β)).map g12 =
         ((SiteDependentChain.quasiLocalObservable (fun _ ↦ Fintype.card γ₁) Λ).range).map jL := by
       rw [map_map, h1, map_map]
@@ -310,18 +330,10 @@ private lemma gnvwIndex_tensor_of_blocking {γ₁ γ₂ γ₁₂ : Type*}
       (K₂.injective.comp H₂.symm.injective))
     (fun x y ↦ ((commute_stackLeftHom_stackRightHom α β (K₁ (H₁.symm x))
       (K₂ (H₂.symm y))).map K₁₂.symm).map H₁₂) hRng
-    (StarAlgHom.ext fun x ↦ by
-      change H₁₂ (K₁₂.symm (Ω (K₁₂ (H₁₂.symm (H₁₂ (K₁₂.symm
-        (stackLeftHom α β (K₁ (H₁.symm x))))))))) =
-        H₁₂ (K₁₂.symm (stackLeftHom α β (K₁ (H₁.symm (H₁ (K₁.symm (ω₁ (K₁ (H₁.symm x)))))))))
-      rw [H₁₂.symm_apply_apply, K₁₂.apply_symm_apply, hL, H₁.symm_apply_apply,
-        K₁.apply_symm_apply])
-    (StarAlgHom.ext fun y ↦ by
-      change H₁₂ (K₁₂.symm (Ω (K₁₂ (H₁₂.symm (H₁₂ (K₁₂.symm
-        (stackRightHom α β (K₂ (H₂.symm y))))))))) =
-        H₁₂ (K₁₂.symm (stackRightHom α β (K₂ (H₂.symm (H₂ (K₂.symm (ω₂ (K₂ (H₂.symm y)))))))))
-      rw [H₁₂.symm_apply_apply, K₁₂.apply_symm_apply, hR, H₂.symm_apply_apply,
-        K₂.apply_symm_apply]) hcard
+    (StarAlgHom.ext fun x ↦ conjugated_apply_eq H₁₂.symm_apply_apply K₁₂.apply_symm_apply hL
+      H₁.symm_apply_apply K₁.apply_symm_apply x)
+    (StarAlgHom.ext fun y ↦ conjugated_apply_eq H₁₂.symm_apply_apply K₁₂.apply_symm_apply hR
+      H₂.symm_apply_apply K₂.apply_symm_apply y) hcard
 /-- Stacked-chain (tensor-product) multiplicativity of the GNVW index:
 \(\operatorname{ind}(\omega_1 \otimes \omega_2) =
 \operatorname{ind}(\omega_1)\operatorname{ind}(\omega_2)\) (GNVW, arXiv:0910.3675v2, Thm 6). -/
