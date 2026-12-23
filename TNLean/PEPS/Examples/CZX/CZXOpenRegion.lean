@@ -36,8 +36,6 @@ namespace TNLean.PEPS
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 private theorem czx_component_eq_one_of_ne_zero (v : TorusVertex width height)
     (η : IncidentEdge (torusGraph width height) v → Fin 4) (s : Fin 16)

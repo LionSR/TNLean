@@ -58,10 +58,6 @@ namespace TNLean.PEPS
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance fluxDensityWidthOne : Fact (1 < width) :=
-  ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance fluxDensityHeightOne : Fact (1 < height) :=
-  ⟨by have := Fact.out (p := 2 < height); omega⟩
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 local instance fluxDensityQuiver : Quiver X := torusDualQuiver width height

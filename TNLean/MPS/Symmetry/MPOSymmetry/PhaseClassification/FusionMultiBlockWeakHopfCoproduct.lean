@@ -32,9 +32,6 @@ open scoped BigOperators
 
 namespace MPSTensor.MPOSymmetry
 
-local macro:70 lhs:term:70 " *ₘ " rhs:term:71 : term =>
-  `(@HMul.hMul _ _ _ Matrix.instHMulOfFintypeOfMulOfAddCommMonoid $lhs $rhs)
-
 /-! ### Weak-Hopf algebra types, matrix-unit basis, and block projections -/
 
 section WeakHopfAlgebraDefs

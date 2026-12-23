@@ -179,9 +179,6 @@ private theorem cut_rank_relabel_physical {Phys Out : Type*}
     split_ifs <;> rfl
   rw [hmat, Matrix.rank_submatrix]
 
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
-
 private theorem rank_canonical_cut_of_isSimplyConnected
     (R : Finset X)
     (hR : ((torusGraph width height).induce (R : Set X)).Connected)

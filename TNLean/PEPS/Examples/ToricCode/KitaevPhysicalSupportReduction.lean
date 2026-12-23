@@ -173,10 +173,6 @@ theorem kitaevColorSupportIsometry_isIsometry :
 section Native
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance kitaevSupportWidthOne : Fact (1 < width) :=
-  ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance kitaevSupportHeightOne : Fact (1 < height) :=
-  ⟨by have := Fact.out (p := 2 < height); omega⟩
 local notation "TV" => TorusVertex width height
 private abbrev Physical (v : TV) :=
   {w : TV // w ∈ torusPlaquetteRegion v} → KitaevBit

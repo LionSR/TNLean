@@ -347,8 +347,6 @@ section SimpleGraphAgreement
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 local notation "TV" => TorusVertex width height
 local notation "TB" => TorusLabelledBond width height
 local notation "Γₜ" => torusGraph width height

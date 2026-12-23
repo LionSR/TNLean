@@ -27,7 +27,8 @@ open scoped BigOperators Matrix Kronecker
 
 namespace MPSTensor.MPOSymmetry
 
-local macro:70 lhs:term:70 " *ₘ " rhs:term:71 : term =>
+/-- The product of matrices, for types that unfold to matrices but are not displayed as such. -/
+scoped macro:70 lhs:term:70 " *ₘ " rhs:term:71 : term =>
   `(@HMul.hMul _ _ _ Matrix.instHMulOfFintypeOfMulOfAddCommMonoid $lhs $rhs)
 
 section CoproductDefs

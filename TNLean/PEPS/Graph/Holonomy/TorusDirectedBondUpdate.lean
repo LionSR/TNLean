@@ -19,10 +19,6 @@ noncomputable section
 namespace TNLean.PEPS
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance directedUpdateWidthOne : Fact (1 < width) :=
-  ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance directedUpdateHeightOne : Fact (1 < height) :=
-  ⟨by have := Fact.out (p := 2 < height); omega⟩
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 variable {G : Type*} [Group G]

@@ -38,15 +38,12 @@ open scoped BigOperators Matrix
 namespace TNLean.PEPS
 
 variable {width height : ℕ} [NeZero width] [NeZero height] [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-- The three-site L-shape `{(0, 0), (1, 0), (0, 1)}` on the discrete torus. -/
 def czxLShape : Finset (TorusVertex width height) :=
   {(0, 0), (1, 0), (0, 1)}
 
 private theorem zmod_zero_ne_one {n : ℕ} [Fact (2 < n)] : (0 : ZMod n) ≠ 1 := by
-  have : Fact (1 < n) := ⟨by have := Fact.out (p := 2 < n); omega⟩
   exact zero_ne_one
 
 private theorem zmod_zero_ne_two {n : ℕ} [Fact (2 < n)] : (0 : ZMod n) ≠ 2 := by

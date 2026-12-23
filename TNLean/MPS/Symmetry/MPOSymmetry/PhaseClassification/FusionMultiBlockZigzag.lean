@@ -36,9 +36,6 @@ open scoped BigOperators Matrix
 
 namespace MPSTensor.MPOSymmetry
 
-local macro:70 lhs:term:70 " *ₘ " rhs:term:71 : term =>
-  `(@HMul.hMul _ _ _ Matrix.instHMulOfFintypeOfMulOfAddCommMonoid $lhs $rhs)
-
 /-! ### Unit-channel scalars and zigzag identity -/
 
 section UnitScalarsAndZigzag

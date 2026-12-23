@@ -34,11 +34,7 @@ namespace MPSTensor
 
 variable {n : ℕ}
 
-local notation "MSpace" => fun n N => EuclideanSpace ℂ (Cfg (n + 1) N)
-local notation "extP" => pvbsMultiExtParam
-local notation "extE" => pvbsMultiExtPhase
-local notation "wt" => pvbsMultiWeight
-local notation "ψOpen" => pvbsMultiOpenGroundState
+open scoped PVBS
 
 /-! ### Section 1: Cross phases, append/snoc vector identities, and block-splitting identities -/
 

@@ -57,8 +57,6 @@ namespace TNLean.PEPS
 
 variable {width height d Dh Dv : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-- Index every actual torus edge by its horizontal or vertical direction and
 native outgoing vertex. False means rightward, true means downward.
@@ -240,8 +238,6 @@ namespace TNLean.PEPS
 
 variable {width height d Dh Dv : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-- The outgoing edge has native endpoints p and its right/down neighbor,
 independently of its stored endpoint order.
@@ -328,8 +324,6 @@ namespace TNLean.PEPS
 
 variable {width height d : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-- The canonical actual-star coordinates, reorganized as horizontal/vertical
 incoming/outgoing ports. Supporting coordinates for arXiv:1804.04964,

@@ -90,8 +90,6 @@ theorem rectanglePerimeterEnd_eq_corner_add_one (w h : ℕ)
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-- Native horizontal or vertical bond coordinates in clockwise rectangle
 order. Bottom and left bonds use the preceding row or column, including

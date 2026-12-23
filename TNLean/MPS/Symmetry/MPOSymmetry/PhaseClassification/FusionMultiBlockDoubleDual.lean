@@ -29,9 +29,6 @@ noncomputable section
 
 namespace MPSTensor.MPOSymmetry
 
-local macro:70 lhs:term:70 " *ₘ " rhs:term:71 : term =>
-  `(@HMul.hMul _ _ _ Matrix.instHMulOfFintypeOfMulOfAddCommMonoid $lhs $rhs)
-
 section DoubleDualDefs
 
 variable {r : ℕ} {Nf : Fin r → Fin r → Fin r → ℕ} {e : Fin r} {dual : Fin r → Fin r}

@@ -31,8 +31,6 @@ namespace TNLean.PEPS
 
 variable {width height d : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-- An injective translation-invariant state has one actual invertible bond
 factor per direction in the common origin-tensor representation. The global
@@ -153,8 +151,6 @@ namespace TNLean.PEPS
 
 variable {width height d : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-- Put the transposed directional bond matrices on right and down and
 identity matrices on top and left. Supporting construction for

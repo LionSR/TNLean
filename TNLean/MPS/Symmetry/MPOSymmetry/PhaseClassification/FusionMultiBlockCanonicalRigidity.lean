@@ -43,9 +43,6 @@ open Filter Topology MPOTensor
 open scoped BigOperators Matrix
 namespace MPSTensor.MPOSymmetry
 
-local macro:70 lhs:term:70 " *ₘ " rhs:term:71 : term =>
-  `(@HMul.hMul _ _ _ Matrix.instHMulOfFintypeOfMulOfAddCommMonoid $lhs $rhs)
-
 /-! ### Nonzero canonical global dimension and invariance under gauge/block permutations -/
 
 section NonzeroDimDefs

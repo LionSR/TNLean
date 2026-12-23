@@ -47,9 +47,6 @@ open scoped BigOperators Matrix ComplexOrder MatrixOrder Kronecker
 
 namespace MPSTensor.MPOSymmetry
 
-local macro:70 lhs:term:70 " *ₘ " rhs:term:71 : term =>
-  `(@HMul.hMul _ _ _ Matrix.instHMulOfFintypeOfMulOfAddCommMonoid $lhs $rhs)
-
 /-! ### Fusion-ring multiplicities and automatic unitary gauge upgrade -/
 
 section FusionRingAndUnitaryUpgrade

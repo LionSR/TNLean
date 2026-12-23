@@ -551,8 +551,6 @@ section FourLegForm
 
 variable {width height d : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-- At every torus site `p` (interior or seam), `gaugeVertex A (torusEdgeGaugeOfHV A hU X Y)`
 in canonical four-leg coordinates `(north, east, south, west)` is the local four-leg action

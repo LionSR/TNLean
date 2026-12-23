@@ -56,14 +56,6 @@ theorem card_sweptPatchCoordinate : Fintype.card SweptPatchCoordinate = 20 := by
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (6 < width)] [Fact (5 < height)]
-local instance sweptPatchWidthOne : Fact (1 < width) :=
-  ⟨by have := Fact.out (p := 6 < width); omega⟩
-local instance sweptPatchHeightOne : Fact (1 < height) :=
-  ⟨by have := Fact.out (p := 5 < height); omega⟩
-local instance sweptPatchWidthTwo : Fact (2 < width) :=
-  ⟨by have := Fact.out (p := 6 < width); omega⟩
-local instance sweptPatchHeightTwo : Fact (2 < height) :=
-  ⟨by have := Fact.out (p := 5 < height); omega⟩
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 

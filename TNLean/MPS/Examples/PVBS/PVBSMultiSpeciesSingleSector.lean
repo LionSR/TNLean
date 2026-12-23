@@ -31,8 +31,7 @@ open scoped BigOperators InnerProductSpace ComplexOrder Matrix
 open ManyBody
 open Finset (univ)
 
-local notation "MSpace" => fun n N => EuclideanSpace ℂ (Cfg (n + 1) N)
-local notation "ψOpen" => pvbsMultiOpenGroundState
+open scoped PVBS
 
 variable {n : ℕ}
 

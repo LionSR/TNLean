@@ -25,8 +25,6 @@ namespace TNLean.PEPS
 
 variable {width height d : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-- The canonical reference size of an arbitrary actual incidence.
 Supporting coordinates for arXiv:1804.04964, lines 1891–1894. -/
@@ -126,13 +124,10 @@ private theorem prod_torusIncidentKernelOfFourLeg
 
 end TNLean.PEPS
 
-
 namespace TNLean.PEPS
 
 variable {width height d : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-- Absorb a common matrix on each virtual leg of a physical tensor.
 Supporting construction for arXiv:1804.04964, lines 1891–1894. -/
@@ -211,13 +206,10 @@ theorem fourLegKernelApply_eq_sum_incident
 
 end TNLean.PEPS
 
-
 namespace TNLean.PEPS
 
 variable {width height d : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-- The leg index of a horizontal/vertical incoming/outgoing port.
 Source convention for arXiv:1804.04964, lines 1891–1894: top, right,
@@ -403,8 +395,6 @@ namespace TNLean.PEPS
 
 variable {width height d : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-- Uniform local scaling of the actual repeated tensor has degree equal
 to the number of torus vertices. Supporting normalization for

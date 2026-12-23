@@ -121,9 +121,6 @@ private theorem mem_torusContiguousRectangle_iff_and
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
 
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
-
 private theorem boundary_torusRightEdge_rectangle_iff
     (xStart yStart xLen yLen : ℕ) (hxPos : 0 < xLen)
     (hxBound : xStart + xLen ≤ width) (hxLen : xLen < width)

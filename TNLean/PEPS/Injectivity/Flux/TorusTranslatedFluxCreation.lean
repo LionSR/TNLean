@@ -140,12 +140,6 @@ open scoped Matrix BigOperators
 namespace TNLean.PEPS
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (3 < width)] [Fact (2 < height)]
-local instance translatedFluxCreationWidthTwo : Fact (2 < width) :=
-  ⟨by have := Fact.out (p := 3 < width); omega⟩
-local instance translatedFluxCreationWidthOne : Fact (1 < width) :=
-  ⟨by have := Fact.out (p := 3 < width); omega⟩
-local instance translatedFluxCreationHeightOne : Fact (1 < height) :=
-  ⟨by have := Fact.out (p := 2 < height); omega⟩
 variable {G : Type*} [Group G]
 private theorem shared_side_insertion (v : TorusVertex width height) (g : G) :
     torusPlaquetteSideInsertion v 1 g =

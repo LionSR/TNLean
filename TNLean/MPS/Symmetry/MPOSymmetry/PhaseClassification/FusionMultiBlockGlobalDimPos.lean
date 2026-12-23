@@ -35,9 +35,6 @@ noncomputable section
 
 namespace MPSTensor.MPOSymmetry
 
-local macro:70 lhs:term:70 " *ₘ " rhs:term:71 : term =>
-  `(@HMul.hMul _ _ _ Matrix.instHMulOfFintypeOfMulOfAddCommMonoid $lhs $rhs)
-
 section SignedFusionDimensions
 
 /-- The trace of an idempotent complex matrix equals the rank of its column space. -/

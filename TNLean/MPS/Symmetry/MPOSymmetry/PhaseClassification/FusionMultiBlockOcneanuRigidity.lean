@@ -30,9 +30,6 @@ open Filter Topology MPOTensor MPSTensor MPTensor
 open scoped BigOperators Matrix Kronecker
 namespace MPSTensor.MPOSymmetry
 
-local macro:70 lhs:term:70 " *ₘ " rhs:term:71 : term =>
-  `(@HMul.hMul _ _ _ Matrix.instHMulOfFintypeOfMulOfAddCommMonoid $lhs $rhs)
-
 private theorem hasStrictFDerivAt_congr_deriv_mb {E F : Type*}
     [NormedAddCommGroup E] [NormedSpace ℂ E] [NormedAddCommGroup F] [NormedSpace ℂ F]
     {f g : E → F} {f' g' : E →L[ℂ] F} {x : E}

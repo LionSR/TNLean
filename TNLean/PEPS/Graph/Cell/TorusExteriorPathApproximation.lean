@@ -204,9 +204,6 @@ private theorem exists_integerExteriorWalk (R : Finset (TorusVertex width height
 
 variable [NeZero width] [NeZero height] [Fact (2 < width)] [Fact (2 < height)]
 
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
-
 private theorem integerLatticeGraph_adj_cases {a b : ℤ × ℤ}
     (hab : integerLatticeGraph.Adj a b) :
     a + (1, 0) = b ∨ a = b + (1, 0) ∨ a + (0, 1) = b ∨ a = b + (0, 1) := by

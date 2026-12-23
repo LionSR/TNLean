@@ -22,9 +22,6 @@ noncomputable section
 namespace MPSTensor.MPOSymmetry
 namespace MultiBlockWeakHopfData
 
-local macro:70 lhs:term:70 " *ₘ " rhs:term:71 : term =>
-  `(@HMul.hMul _ _ _ Matrix.instHMulOfFintypeOfMulOfAddCommMonoid $lhs $rhs)
-
 variable {r s : ℕ} {Nf : Fin r → Fin r → Fin r → ℕ} {M : Fin r → Fin s → Fin s → ℕ}
 variable {e : Fin r} {dual : Fin r → Fin r} {F : FusionFSymbols Nf}
 variable {L : MultiBlockLSymbols Nf M} {K : MultiBlockLSymbolInv Nf M}

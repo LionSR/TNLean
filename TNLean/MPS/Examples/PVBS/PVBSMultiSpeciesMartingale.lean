@@ -33,9 +33,7 @@ open Matrix (toEuclideanLin)
 open LinearMap (ker)
 open Finset (univ)
 
-local notation "MSpace" => fun n N => EuclideanSpace ℂ (Cfg (n + 1) N)
-local notation "Hopen" => pvbsMultiOpenInteraction
-local notation "ψOpen" => pvbsMultiOpenGroundState
+open scoped PVBS
 
 variable {n : ℕ}
 

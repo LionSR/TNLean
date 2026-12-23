@@ -40,9 +40,6 @@ namespace TNLean.PEPS
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
 
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
-
 /-- The crossing numbers of an actual region walk are the differences of its
 endpoint deck coordinates. Source: SCP10, seam deformation and complement path
 argument, lines 1622–1647 and 1935–1990. -/

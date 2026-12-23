@@ -39,9 +39,6 @@ namespace TNLean.PEPS
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
 
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
-
 /-- Oriented seam crossing numbers of an edge from its ordered tail to its
 ordered head. Native rightward and upward seam edges have the reverse ordered
 orientation. Source: SCP10, `eq:2d:peps-with-ug-uh`. -/
