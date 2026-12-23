@@ -134,7 +134,7 @@ private lemma martingale_coefficient_le_one (L : ℕ) (hL : 1 < L) :
     exact_mod_cast Nat.zero_lt_of_lt hL
   have hLge_one : (1 : ℝ) ≤ (L : ℝ) := by
     exact_mod_cast Nat.le_of_lt hL
-  exact (div_le_one (mul_pos (by norm_num) hLpos)).2 (by nlinarith [hLge_one])
+  exact (div_le_one (mul_pos (by norm_num) hLpos)).2 (by linarith [hLge_one])
 
 /-- Fixed-chain martingale quadratic-form estimate from a finite-overlap
 anticommutator estimate.

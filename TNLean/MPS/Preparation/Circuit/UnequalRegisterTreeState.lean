@@ -796,7 +796,7 @@ theorem exists_rounds_blockLayerOp_treeUnitaryOp (d s c : ℕ) [NeZero d] [NeZer
     ?_, hall, ?_⟩
   · have hu : u.toCircuit.depth ≤ ∑ n, Kl n := hud
     refine (Circuit.depth_comp _ _).trans ?_
-    nlinarith
+    nlinarith only [hR₁d, hu]
   · exact fun m => hall.exists_smul_of_isometry
       (E := zeroOnSubmodule (treeCentralSites h s hN w))
       (Matrix.mem_unitaryGroup_iff'.mp hunitary) m

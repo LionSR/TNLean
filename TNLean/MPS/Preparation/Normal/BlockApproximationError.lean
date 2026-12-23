@@ -138,7 +138,7 @@ theorem exists_norm_trace_prod_transferMatrix_sub_one_le_sq (A : MPSTensor d D)
     rw [hαre, ← Complex.ofReal_one, ← Complex.ofReal_sub, Complex.norm_real,
       Real.norm_eq_abs, abs_of_nonneg (sub_nonneg.2 (hgeom j).1), (hgeom j).2]
     have h2 := pow_le_pow_left₀ (norm_nonneg _) (hιd j) 2
-    nlinarith only [h2, sq_nonneg δ]
+    linarith only [h2, sq_nonneg δ]
   have hy : (M : ℝ) * δ ^ 2 = K ^ 2 * y := by
     simp only [δ, y]
     rw [mul_pow, ← pow_mul, ← pow_mul, mul_comm q 2]

@@ -186,7 +186,7 @@ theorem positive_dimensions_of_sum_sq_eq_six {I : Type*} [Fintype I]
         _ ≤ ∑ k ∈ Finset.univ.erase j, d k ^ 2 :=
           Finset.single_le_sum (f := fun k => d k ^ 2) (fun _ _ => Nat.zero_le _) hi_mem
         _ = 2 := herase
-    nlinarith [hd i]
+    nlinarith only [hi_le, hd i]
   have hsum : ∑ i ∈ Finset.univ.erase j, d i = 2 := by
     calc
       _ = ∑ i ∈ Finset.univ.erase j, d i ^ 2 := by
