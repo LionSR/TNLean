@@ -413,11 +413,11 @@ theorem density_and_vector_precision_of_separate_bounds {L : ℕ} (hL : 0 < L)
   have hεscaled : 24 * L * ε ≤ Δ / 4056 := by
     apply (le_div_iff₀ (by norm_num : (0 : ℝ) < 4056)).2
     have hε' := (le_div_iff₀ (mul_pos (by norm_num) hLreal)).1 hε
-    nlinarith only [hε']
+    linarith only [hε']
   have hζscaled : 4 * L * ζ ≤ Δ / 4056 := by
     apply (le_div_iff₀ (by norm_num : (0 : ℝ) < 4056)).2
     have hζ' := (le_div_iff₀ (mul_pos (by norm_num) hLreal)).1 hζ
-    nlinarith only [hζ']
+    linarith only [hζ']
   linarith only [hεscaled, hζscaled]
 
 /-- The same density precision leaves exactly half of the unused LVV overlap margin for
@@ -432,7 +432,7 @@ theorem density_and_rationalization_overlap_budget {L : ℕ} (hL : 0 < L)
   have hεscaled : 24 * L * ε ≤ Δ / 4056 := by
     apply (le_div_iff₀ (by norm_num : (0 : ℝ) < 4056)).2
     have hε' := (le_div_iff₀ (mul_pos (by norm_num) hLreal)).1 hε
-    nlinarith only [hε']
+    linarith only [hε']
   have hratio : (24 * L * ε) / Δ ≤ 1 / 4056 := by
     apply (div_le_iff₀ hΔ).2
     nlinarith only [hεscaled]

@@ -300,7 +300,7 @@ theorem exists_uniform_sampled_block_column
       hσ, herror, hlow, hhigh, hdim, hinc, hcommon⟩ := hmember
   have hdegree : ∀ j,
       (incidentDistributedLinks Finset.univ participants root j).card ≤ 2 * b * (a - 1) := by
-    simpa using hinc
+    simpa only [Sum.forall] using hinc
   have hcross : ∀ r', (prefixCrossingLinks Finset.univ participants root r').card ≤ χ := by
     intro r'
     exact (prefixCrossingLinks_card_le_of_originalCircuit
@@ -336,7 +336,7 @@ theorem exists_uniform_sampled_block_column
       Fintype.card (alphabet Finset.univ participants root Label k e)) ≤ D ^ χ := by
     calc
       _ ≤ ∏ _e : Ecut, D := Finset.prod_le_prod fun e _ ↦ halphabet e.val
-      _ = D ^ Fintype.card Ecut := by simp
+      _ = D ^ Fintype.card Ecut := by simp only [Finset.prod_const, Finset.card_univ]
       _ ≤ D ^ χ := pow_le_pow_right' hD hcard
   dsimp only [D, Ecut] at hproduct
   exact ⟨(hrank S).1, (hrank S).2, hproduct, by
@@ -446,7 +446,8 @@ private theorem exact_isOpenMPS_of_length_le {L q N : ℕ}
     (cutMatrix (interval L 0 k) Ω).rank ≤
         Fintype.card ((v : {v : Fin L // v ∈ interval L 0 k}) → Fin q) :=
       Matrix.rank_le_card_height _
-    _ = q ^ Fintype.card {v : Fin L // v ∈ interval L 0 k} := by simp
+    _ = q ^ Fintype.card {v : Fin L // v ∈ interval L 0 k} := by simp only [ManyBody.mem_interval,
+        zero_le, true_and, Fintype.card_pi, Fintype.card_fin, Finset.prod_const, Finset.card_univ]
     _ ≤ q ^ N := Nat.pow_le_pow_right (by omega : 0 < q)
       ((Fintype.card_subtype_le _).trans (by simpa using hLN))
 
@@ -566,7 +567,8 @@ theorem exists_protocol_isOpenMPS_norm_sub_phase_le
         _ ≤ Cfinal := le_max_right _ _
         _ ≤ Cfinal * (L : ℝ) ^ n :=
           le_mul_of_one_le_right hCfinal.le (one_le_pow₀ hLreal)
-    · simp
+    · simp only [Complex.ofReal_zero, zero_mul, Complex.exp_zero, one_smul, sub_self, norm_zero,
+        one_div, inv_nonneg, Nat.cast_nonneg]
 
 end TNLean.MPS.AreaLaw.ChainSweep
 

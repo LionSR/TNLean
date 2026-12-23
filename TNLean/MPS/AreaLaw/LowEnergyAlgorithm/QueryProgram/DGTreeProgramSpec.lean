@@ -356,7 +356,8 @@ theorem valid_oracle_dg_tree_good {L q : ℕ} {γ beta : ℝ}
     let W₀ := adjacentIntervalMerge L q a k b hak hkb left right
     have hW₀_viab : Submodule.IsViable (3 / 100 : ℝ) W₀
         (G.map (Entropy.regionTensorCoordinates q (interval L a b)).toLinearEquiv.toLinearMap) := by
-      have hmerge := isViable_adjacentIntervalMerge hak hkb G left right hS1 hS2
+      with_reducible_and_instances
+        have hmerge := isViable_adjacentIntervalMerge hak hkb G left right hS1 hS2
       rwa [show (3 / 200 : ℝ) + 3 / 200 = 3 / 100 by norm_num] at hmerge
     have hleft_dim : Module.finrank ℂ left ≤ D * s :=
       finrank_balancedIntervalSpace_dgFactorDTreeOperation_le hwidth o hq Φ h0 w etaLD D Bop c s
@@ -489,15 +490,17 @@ theorem exists_dgAlgorithmProgram_valid_oracle_spec :
   have hK2' : K2 ≤ K' := (le_max_right _ _).trans hKK'
   have hw : 0 < w := lt_min zero_lt_one (by positivity)
   have heta0 : 0 ≤ etaLD := by dsimp only [etaLD]; positivity
-  obtain ⟨hDref, Uref, _, hUG, hGU, hUMPS⟩ :=
-    href K' hK1' L q (by omega) Φ h0 h1 γ hγ hgap (1 / 10000) (by norm_num) (by norm_num)
+  with_reducible_and_instances
+    obtain ⟨hDref, Uref, _, hUG, hGU, hUMPS⟩ :=
+      href K' hK1' L q (by omega) Φ h0 h1 γ hγ hgap (1 / 10000) (by norm_num) (by norm_num)
   replace hDref : 1 ≤ dgReferenceBond K' L q rG γ (1 / 10000) := by convert hDref using 0
   change 1 ≤ Dref at hDref
   replace hUMPS : ∀ y ∈ Uref, IsOpenMPS L q Dref (fun z ↦ y z) := by
     convert hUMPS using 0
-  obtain ⟨hwidth, ⟨hell100, hD20, hs2, hDs1, hleaf, hc_le, hxi, _⟩, _, _, _, _⟩ :=
-    valid_oracle_dg_tree_good hq hγ hbeta hbeta1 hlogb Φ h0 h1 hgap hDref ⟨Uref, hGU, hUG, hUMPS⟩
-      (ALVVQuery.isValidOracle_honestOracle L q)
+  with_reducible_and_instances
+    obtain ⟨hwidth, ⟨hell100, hD20, hs2, hDs1, hleaf, hc_le, hxi, _⟩, _, _, _, _⟩ :=
+      valid_oracle_dg_tree_good hq hγ hbeta hbeta1 hlogb Φ h0 h1 hgap hDref ⟨Uref, hGU, hUG, hUMPS⟩
+        (ALVVQuery.isValidOracle_honestOracle L q)
   replace hs2 : 2 ≤ s := by convert hs2 using 0
   replace hDs1 : 1 ≤ D * s := by convert hDs1 using 0
   replace hc_le : c + 1 ≤ L + rG + 10 := by convert hc_le using 0

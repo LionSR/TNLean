@@ -44,7 +44,7 @@ theorem toEuclideanCLM_regionalProjectionMatrix
         (fun i ↦ (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q)) (h i)) s m := by
   classical
   induction m with
-  | zero => simp [regionalProjectionMatrix, regionalProjection]
+  | zero => simp only [regionalProjectionMatrix, map_one, regionalProjection, complementProd_zero]
   | succ m ih =>
     rw [regionalProjectionMatrix, map_mul, ih]
     change _ = (1 - restrictedTerm _ s m) * _

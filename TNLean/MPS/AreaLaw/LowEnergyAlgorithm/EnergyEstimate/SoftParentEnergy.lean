@@ -513,8 +513,7 @@ theorem exists_native_soft_parent_energy_bound {L q l u v r ell : ℕ}
         exact hGenergy g (by convert hg using 0)
       rw [Matrix.re_inner_toEuclideanCLM_sub_ofReal_smul_one P eP g] at horiginal hform
       rw [← hLift]
-      nlinarith only [hform, horiginal,
-        mul_le_mul_of_nonneg_right hrho (sq_nonneg ‖g‖)]
+      linarith only [mul_le_mul_of_nonneg_right hrho (sq_nonneg ‖g‖), hrho, hform, horiginal]
 
 end TNLean.MPS.AreaLaw.ALVV
 
@@ -738,7 +737,7 @@ theorem exists_native_soft_word_compressed_energy_estimate_of_precision
     change (inner ℂ (toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q)
       (R - (eSoft : ℂ) • 1) z) z).re ≤ 3 * ‖z‖ ^ 2 at hzenergy
     rw [Matrix.re_inner_toEuclideanCLM_sub_ofReal_smul_one R eSoft z] at hzenergy
-    nlinarith only [hzenergy]
+    linarith only [hzenergy]
   have hConj := Entropy.regionTensorCoordinates_conjugation_localLift q J Kraw
   have hTA : coords (toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q) R z) =
       TensorProduct.mapL (toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q) Kraw)

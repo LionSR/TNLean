@@ -156,7 +156,7 @@ theorem softLDTree_cluster_order_and_bond {q N : ℕ} {w etaMax : ℝ}
         5 * (2 * Real.log ((N : ℝ) + 2) + 20 * S) := by
       rw [div_le_iff₀ (by linarith only [hbase_neg])]
       have hnonneg : 0 ≤ 2 * Real.log ((N : ℝ) + 2) + 20 * S := by linarith only [hlogN_pos, hS20]
-      nlinarith only [hnum_le, hbase_neg, hnonneg]
+      linarith only [hbase_neg, hnum_le, hnonneg, mul_nonneg (sub_nonneg.2 hbase_neg) hnonneg]
     dsimp only [order]; rw [Nat.cast_max, Nat.cast_one]
     refine max_le (by linarith only [hlogN_pos, hS20]) ?_
     by_cases hpos : 0 ≤ (Real.log (max 1 ((N : ℝ) ^ 2)) -
@@ -195,7 +195,7 @@ theorem softLDTree_cluster_order_and_bond {q N : ℕ} {w etaMax : ℝ}
   have h1 := mul_le_mul_of_nonneg_left hlogB2 (by positivity : (0 : ℝ) ≤ (ell : ℝ) ^ 2)
   have h2 := mul_le_mul_of_nonneg_left horder_le
     (by positivity : (0 : ℝ) ≤ 11 * (ell : ℝ) ^ 2 * Real.log (q : ℝ))
-  nlinarith only [h1, h2]
+  linarith only [h1, h2]
 
 /-- Shared single-base parameter summary (`100 ≤ ℓ`, `2 ≤ Dc`, `2 ≤ D_single = Dc²`, `0 < ξ`,
 `log D_single ≤ 1162 ℓ S`, `Msoft + ξ ≤ 31 ℓ`, and open-MPO member bond bound at chain length `L`).
@@ -342,7 +342,7 @@ theorem softWindowPerturbationLoss_tight_le {R xi w c M etaMax : ℝ}
         field_simp [hg.ne', hM8]; ring
     _ ≤ 1 / 50000 := by
         rw [div_le_div_iff₀ (by linarith only [hM, hetaMax]) (by norm_num)]
-        have hg2' : g ^ 2 ≤ 1 := by nlinarith only [hg, hg1]
+        have hg2' : g ^ 2 ≤ 1 := by linarith only [hg, hg1, mul_nonneg hg.le (sub_nonneg.2 hg1)]
         have hpos : 0 ≤ M + etaMax + 39 := by linarith only [hM, hetaMax]
         nlinarith only [hg2', hpos, hM, hetaMax]
 
@@ -531,7 +531,8 @@ theorem softLDTree_shrinking_asymptotics (etaMax : ℝ) (hetaMax : 0 ≤ etaMax)
         linarith only [this, hcancel]
       have h1 : 12 * LL / μ ≤ (etaMax + 12) * (LL / μ) := by
         have hpos : 0 ≤ LL / μ := by positivity
-        nlinarith only [hetaMax, hpos, show 12 * LL / μ = 12 * (LL / μ) by ring]
+        linarith only [show 12 * LL / μ = 12 * (LL / μ) by ring, hetaMax, hpos,
+          mul_nonneg hetaMax hpos]
       exact hwinv.trans h1
     · change (min w 1)⁻¹ ≤ (etaMax + 12) * (LL / μ)
       rw [h, inv_one]
@@ -539,7 +540,7 @@ theorem softLDTree_shrinking_asymptotics (etaMax : ℝ) (hetaMax : 0 ≤ etaMax)
         rw [show etaMax * (LL / μ) = (etaMax / μ) * LL by ring]
         exact one_le_mul_of_one_le_of_one_le ((one_le_div hμ).mpr hμMax) hLL1
       have hpos : 0 ≤ 12 * (LL / μ) := by positivity
-      nlinarith only [h1, hpos]
+      linarith only [h1, hpos]
   have hell_L : (ell : ℝ) ≤ K * (LL / μ) * S ^ 2 := by
     calc (ell : ℝ)
         ≤ (2000000000000 : ℝ) * (etaMax + 3) ^ 2 * S ^ 2 * g⁻¹ := by

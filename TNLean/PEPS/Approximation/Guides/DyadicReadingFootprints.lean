@@ -199,8 +199,8 @@ theorem HasLineWalls.eventually_eq_of_sameSide {𝒩 : Set (ℝ × ℝ)} {ι : T
         have : α ≠ 0 := by rintro h; rw [h, zero_mul] at hαβ; exact lt_irrefl _ hαβ
         positivity
       rcases le_total (α * β) (α ^ 2) with h | h
-      · nlinarith only [mul_nonneg (sub_nonneg.2 h1) (sub_nonneg.2 h), hαβ, h1, hsq, h]
-      · nlinarith only [mul_nonneg h0 (sub_nonneg.2 h), h0, hsq, hα, h]
+      · linarith only [mul_nonneg (sub_nonneg.2 h1) (sub_nonneg.2 h), hαβ, h1, hsq, h]
+      · linarith only [mul_nonneg h0 (sub_nonneg.2 h), h0, hsq, hα, h]
     · exact (hε a ha).2 L hL hp hm
   let _ : TopologicalSpace ι := ⊥
   have _ : DiscreteTopology ι := ⟨rfl⟩
@@ -364,7 +364,7 @@ theorem floor_div_le_floor_div_add_one {s x y : ℝ} (hs : 0 < s) (h : x - y < s
   have hy := Int.lt_floor_add_one (y / s)
   rw [le_div_iff₀ hs] at hx
   rw [div_lt_iff₀ hs] at hy
-  nlinarith
+  linarith only [hs, h, h2, hx, hy, mul_nonneg hs.le (sub_nonneg.2 h2)]
 
 /-- For two points in adjacent block columns, the distance of the first to the grid line between
 them is at most their distance.
@@ -384,10 +384,10 @@ theorem abs_sub_max_floor_mul_le {s x y : ℝ} (hs : 0 < s) (hne : ⌊x / s⌋ �
   rcases (by omega : ⌊x / s⌋ = ⌊y / s⌋ + 1 ∨ ⌊y / s⌋ = ⌊x / s⌋ + 1) with e | e
   · rw [max_eq_left (by omega), abs_le]
     have e' : (⌊x / s⌋ : ℝ) = ⌊y / s⌋ + 1 := by exact_mod_cast e
-    constructor <;> nlinarith
+    constructor <;> nlinarith only [hx, hxy, hyx, hs, hy', e']
   · rw [max_eq_right (by omega), abs_le]
     have e' : (⌊y / s⌋ : ℝ) = ⌊x / s⌋ + 1 := by exact_mod_cast e
-    constructor <;> nlinarith
+    constructor <;> nlinarith only [hy, hyx, hs, hx', hxy, e']
 
 /-- A reading of a block guide carries the label of a block on its open interior.
 
@@ -403,8 +403,8 @@ theorem IsDisplacedReading.blockGuide_eq_of_mem {ι : Type*} {s : ℝ} (hs : 0 <
   simp only [blockGuide, blockIndex]
   congr 1
   refine Prod.ext ?_ ?_ <;> simp only [] <;> rw [Int.floor_eq_iff, le_div_iff₀ hs, div_lt_iff₀ hs]
-  · constructor <;> linarith
-  · constructor <;> linarith
+  · constructor <;> linarith only [h1, h2]
+  · constructor <;> linarith only [h3, h4]
 
 /-- A grid corner lies in the closure of the label of each of its four blocks in a reading of a
 block guide.
@@ -475,7 +475,7 @@ private theorem blockReading_diagonal_false {ι : Type*} {s r : ℝ} (hs : 0 < s
   have hpz : dist z p < r ∧ dist z p ≤ s := by
     have := dist_triangle p q₁ z
     rw [dist_comm z p]
-    constructor <;> linarith
+    constructor <;> linarith only [hr, hz, this, hps]
   have hmem (q : ℝ × ℝ) (h₁ : A - 1 ≤ ⌊q.1 / s⌋) (h₂ : ⌊q.1 / s⌋ ≤ A) (h₃ : B - 1 ≤ ⌊q.2 / s⌋)
       (h₄ : ⌊q.2 / s⌋ ≤ B) : z ∈ closure (g' ⁻¹' {lab (blockIndex s q)}) :=
     hg'.blockCorner_mem_closure hs h₁ h₂ h₃ h₄
@@ -587,8 +587,9 @@ theorem exists_blockGuide_footprintRatio_reading {ρ r₀ r₁ : ℝ} (hr₀ : 0
       ⟨c, ⟨closedBall_subset_closedBall (by linarith) hc, htv⟩, mem_ball_self hr₀⟩)
   refine ⟨ν, hν, fun {v} hv {ι s} hs lab Q r hr g' hg' => ?_⟩
   set σ : BlockSlot M → ι := blockSlotLabel (fun R => lab (Q + R)) (lab Q)
-  obtain ⟨T', hT'⟩ :=
-    ((isRayConstant_blockGuide 1 (blockSlot M)).comp (classRep σ)).exists_isDisplacedReading v
+  with_reducible_and_instances
+    obtain ⟨T', hT'⟩ :=
+      ((isRayConstant_blockGuide 1 (blockSlot M)).comp (classRep σ)).exists_isDisplacedReading v
   have hinj : InjOn σ (range T') :=
     (injOn_range_classRep σ).mono (hT'.range_subset.trans
       (by rintro _ ⟨w, rfl⟩; exact mem_range_self _))

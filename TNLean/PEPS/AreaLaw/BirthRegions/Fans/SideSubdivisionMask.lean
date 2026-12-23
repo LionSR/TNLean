@@ -63,7 +63,8 @@ theorem fineLayerSplitMask_eq_true_iff (o : ℝ × ℝ) (k₀ k : ℕ)
         (cellFanStart o (fineScaleIndex k) z (fun _ ↦ false) ⟨s, 0⟩)
         (cellFanEnd o (fineScaleIndex k) z (fun _ ↦ false) ⟨s, 0⟩) := by
   classical
-  simp [fineLayerSplitMask]
+  simp only [fineLayerSplitMask, ge_iff_le, Bool.false_eq_true, ↓dreduceIte, Fin.isValue,
+    Prod.exists, Fin.exists_fin_two, decide_eq_true_eq]
 
 private theorem side_interpolation (c : ℝ × ℝ) (r : ℝ) (s : Fin 4) (u : ℝ) :
     c + r • cellFanSideVector s u =

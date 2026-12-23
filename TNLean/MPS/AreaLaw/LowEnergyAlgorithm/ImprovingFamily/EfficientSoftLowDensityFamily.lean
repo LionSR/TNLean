@@ -203,12 +203,13 @@ theorem exists_soft_low_density_polynomial_core
   intro Msoft D Sbulk cuts A crossings Y Ksites eK J eJ
     beta midConfig extConfig split heatWeight clusterBase order bond
   have ht : 0 < t := lt_of_lt_of_le (by positivity : 0 < 3 * (m : ℝ)) hscale
-  obtain ⟨hJ, e, x, z0, E, hx, hxe, he, hz0, hHz0, hE, hE0, hEC, _hH, bH, aH, hEigH,
-      hfamily⟩ :=
-    exists_five_region_soft_representation (N := N) (q := q)
-      (k1 := a + 1) (k2 := a + 2 * ell) (k3 := b + 1) (k4 := b + 2 * ell)
-      (by omega) (by omega) (by omega) (by omega) (by omega) Φ h0 h1
-  have hE4 : E ≤ 4 := hEC.trans (by exact_mod_cast hJ)
+  with_reducible_and_instances
+    obtain ⟨hJ, e, x, z0, E, hx, hxe, he, hz0, hHz0, hE, hE0, hEC, _hH, bH, aH, hEigH,
+        hfamily⟩ :=
+      exists_five_region_soft_representation (N := N) (q := q)
+        (k1 := a + 1) (k2 := a + 2 * ell) (k3 := b + 1) (k4 := b + 2 * ell)
+        (by omega) (by omega) (by omega) (by omega) (by omega) Φ h0 h1
+  with_reducible_and_instances have hE4 : E ≤ 4 := hEC.trans (by exact_mod_cast hJ)
   have hlo : (e 2 : ℂ) • 1 ≤ ∑ i ∈ Finset.univ.filter
       (fun i : Fin N ↦ a + 2 * ell ≤ i.val ∧ i.val + 1 < b + 1), Φ.term i := by
     exact Matrix.le_iff.mpr (he 2)
@@ -223,10 +224,11 @@ theorem exists_soft_low_density_polynomial_core
       (interval (N + 1) (a + r.val) (a + r.val + 2)) := Φ.mem ⟨a + r.val, by omega⟩
   have hWR (r : Fin (2 * ell)) : ManyBody.IsSupportedOn (WR r)
       (interval (N + 1) (b + r.val) (b + r.val + 2)) := Φ.mem ⟨b + r.val, by omega⟩
-  obtain ⟨n, W, hn, hWbond, hWpoly⟩ :=
-    exists_common_physical_polynomial_closing_family_fin
-      (L := N + 1) (q := q) (ell := ell) (a := a) (b := b) (B := bond) (k := k)
-      WL WR hWL hWR hab (by simpa using hb) hell hq hk Acore C hZopen
+  with_reducible_and_instances
+    obtain ⟨n, W, hn, hWbond, hWpoly⟩ :=
+      exists_common_physical_polynomial_closing_family_fin
+        (L := N + 1) (q := q) (ell := ell) (a := a) (b := b) (B := bond) (k := k)
+        WL WR hWL hWR hab (by simpa using hb) hell hq hk Acore C hZopen
   have hnD : n ≤ D := by
     convert hn using 1
     dsimp only [D]
@@ -237,9 +239,10 @@ theorem exists_soft_low_density_polynomial_core
   intro Z Zphys
   refine ⟨n, W, hnD, hWbond, ?_⟩
   intro p hpl hpu z Fraw G Ghat
-  obtain ⟨mu, w, hG, _hBpos, _hGH, hw, hGw, hGlow, hmuD, hmuE, _hmuC,
-      bG, aG, hEigG, _hforward, _hreverse, hwindows, _hmpo⟩ :=
-    hfamily Sbulk p t m hpl hpu ht hm
+  with_reducible_and_instances
+    obtain ⟨mu, w, hG, _hBpos, _hGH, hw, hGw, hGlow, hmuD, hmuE, _hmuC,
+        bG, aG, hEigG, _hforward, _hreverse, hwindows, _hmpo⟩ :=
+      hfamily Sbulk p t m hpl hpu ht hm
   change G.IsHermitian at hG
   have hGnorm : ‖G‖ ≤ Msoft :=
     norm_five_region_soft_three_bulk_le (L := N + 1) (q := q)
@@ -439,9 +442,10 @@ theorem exists_efficient_soft_low_density_family
   unfold resultType
   intro Msoft D Sbulk cuts A crossings Y Ksites eK J eJ
     beta midConfig extConfig split Tm heatWeight clusterBase order bond
-  obtain ⟨e, x, E, hx, hxe, he, hE0, hE4, hground, bH, aH, hEigH, Acore, C, hrest⟩ :=
-    exists_soft_low_density_polynomial_core q ell m k t xi hq hell hm hk hscale hxi
-      N a b hab hb Φ h0 h1
+  with_reducible_and_instances
+    obtain ⟨e, x, E, hx, hxe, he, hE0, hE4, hground, bH, aH, hEigH, Acore, C, hrest⟩ :=
+      exists_soft_low_density_polynomial_core q ell m k t xi hq hell hm hk hscale hxi
+        N a b hab hb Φ h0 h1
   refine ⟨e, x, E, hx, hxe, he, hE0, hE4, hground, bH, aH, hEigH, Acore, C, ?_⟩
   intro Z Zphys
   obtain ⟨n, W, hnD, hWbond, hcenter⟩ := hrest
@@ -479,8 +483,9 @@ theorem exists_efficient_soft_low_density_family
     dsimp only [c1]
     linarith only [hxi, hE4, hmuE, hw, h3w, hUt, hC0, hMs]
   refine ⟨Submodule.spectralSpanLE_mono_cutoff _ _ hsep.le, hHi, hLo, ?_⟩
-  exact soft_low_density_chebyshev_viability split Ghat hGhat W hpoly c0 c1 (Msoft + xi)
-    hsep hupper hNorm
+  with_reducible_and_instances
+    exact soft_low_density_chebyshev_viability split Ghat hGhat W hpoly c0 c1 (Msoft + xi)
+      hsep hupper hNorm
 
 end EfficientSoftLowDensityFamily
 
@@ -550,11 +555,12 @@ theorem global_groundEnergy_error_of_five_region_soft_approximant
       |E - muHat| ≤ rho + xi := by
   let _ : Nonempty (Fin (N + 1) → Fin q) := ⟨fun _ ↦ ⟨0, by omega⟩⟩
   have ht : 0 < t := by linarith only [ht88]
-  obtain ⟨hJ, e', x', z', E', hx', hxe', he', hz', hHz', hE', _hE0', _hEC', _hH',
-      _bH', _aH', _hEigH', hfamily⟩ :=
-    exists_five_region_soft_representation (N := N) (q := q)
-      (k1 := a + 1) (k2 := a + 2 * ell) (k3 := b + 1) (k4 := b + 2 * ell)
-      (by omega) (by omega) (by omega) (by omega) (by omega) Φ h0 h1
+  with_reducible_and_instances
+    obtain ⟨hJ, e', x', z', E', hx', hxe', he', hz', hHz', hE', _hE0', _hEC', _hH',
+        _bH', _aH', _hEigH', hfamily⟩ :=
+      exists_five_region_soft_representation (N := N) (q := q)
+        (k1 := a + 1) (k2 := a + 2 * ell) (k3 := b + 1) (k4 := b + 2 * ell)
+        (by omega) (by omega) (by omega) (by omega) (by omega) Φ h0 h1
   have he_eq : e' = e := by
     funext j
     exact Matrix.groundEnergy_eq_of_normalized_eigenvectors _ (e' j) (e j) x' x
@@ -564,9 +570,10 @@ theorem global_groundEnergy_error_of_five_region_soft_approximant
     Matrix.groundEnergy_eq_of_normalized_eigenvectors _ E' E z' z hHz' hz' hHz hz hE' hE
   subst hE_eq
   let Sbulk : Finset (Fin 5) := {0, 2, 4}
-  obtain ⟨mu, w, hG, _hBpos, _hGH, hw, hGw, hGlow, _hmuD, _hmuE, _hmuC,
-      _bG, _aG, _hEigG, _hfwd, _hrev, hwins, _hmpo⟩ :=
-    hfamily Sbulk p t m hp0 hp1 ht hm
+  with_reducible_and_instances
+    obtain ⟨mu, w, hG, _hBpos, _hGH, hw, hGw, hGlow, _hmuD, _hmuE, _hmuC,
+        _bG, _aG, _hEigG, _hfwd, _hrev, hwins, _hmpo⟩ :=
+      hfamily Sbulk p t m hp0 hp1 ht hm
   have hSbulk : (Sbulk.card : ℝ) = 3 := by norm_num [Sbulk]
   have hC4 : ((Finset.univ.filter (fun i : Fin N ↦ i.val + 1 ∈
       ({a + 1, a + 2 * ell, b + 1, b + 2 * ell} : Finset ℕ))).card : ℝ) ≤ 4 := by

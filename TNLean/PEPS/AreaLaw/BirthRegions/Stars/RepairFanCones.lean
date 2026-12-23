@@ -362,14 +362,14 @@ theorem pos_of_mem_interior_repairCross {a c x : ℝ × ℝ} (ha : a ≠ 0)
       ring
     rw [hw']
     rcases this with h | h
-    · nlinarith [sq_pos_of_ne_zero h, sq_nonneg a.2]
-    · nlinarith [sq_pos_of_ne_zero h, sq_nonneg a.1]
+    · linarith only [sq_pos_of_ne_zero h, sq_nonneg a.2, h]
+    · linarith only [sq_pos_of_ne_zero h, sq_nonneg a.1, h]
   set t := ε / (2 * (‖w‖ + 1))
   have ht : 0 < t := by positivity
   have hmem : x - t • w ∈ Metric.ball x ε := by
     rw [Metric.mem_ball, dist_eq_norm, sub_sub_cancel_left, norm_neg, norm_smul,
       Real.norm_of_nonneg ht.le]
-    calc t * ‖w‖ ≤ t * (‖w‖ + 1) := by nlinarith [norm_nonneg w]
+    calc t * ‖w‖ ≤ t * (‖w‖ + 1) := by linarith only [norm_nonneg w, ht]
       _ = ε / 2 := by simp only [t]; field_simp
       _ < ε := by linarith
   have h := interior_subset (hball hmem)
@@ -379,7 +379,7 @@ theorem pos_of_mem_interior_repairCross {a c x : ℝ × ℝ} (ha : a ≠ 0)
       smul_eq_mul]
     ring
   rw [hlin] at h
-  nlinarith only [hw, ht, h]
+  linarith only [hw, ht, h, mul_pos hw ht]
 
 /-- The interior of a closed triangle of half-side `r > 0` is the set of
 points `x` with `x - c` in the open cone and `‖x - c‖ < r`.
@@ -441,7 +441,7 @@ theorem mem_closure_openCone_inter {c x : ℝ × ℝ} {s : RepairFanSlot} {N : S
   have hdist : dist x (x + t • m) < min ε δ := by
     rw [dist_eq_norm, sub_add_cancel_left, norm_neg, norm_smul, Real.norm_of_nonneg ht.le]
     have hpos : 0 < min ε δ := lt_min hε hδ
-    calc t * ‖m‖ ≤ t * (‖m‖ + 1) := by nlinarith only [norm_nonneg m, ht]
+    calc t * ‖m‖ ≤ t * (‖m‖ + 1) := by linarith only [norm_nonneg m, ht]
       _ = min ε δ / 2 := by simp only [t]; field_simp
       _ < min ε δ := by linarith only [hpos]
   refine ⟨x + t • m, ⟨?_, hball ?_⟩, hdist.trans_le (min_le_left _ _)⟩
@@ -450,7 +450,7 @@ theorem mem_closure_openCone_inter {c x : ℝ × ℝ} {s : RepairFanSlot} {N : S
     simp only [repairFanOpenCone, Set.mem_ofPred_eq, m]
     simp only [repairCross, Prod.fst_sub, Prod.snd_sub, Prod.fst_add, Prod.snd_add,
       Prod.smul_fst, Prod.smul_snd, smul_eq_mul] at h1 hx₁ hx₂ ⊢
-    constructor <;> nlinarith
+    constructor <;> nlinarith only [ht, h1, hx₁, hx₂]
   · rw [Metric.mem_ball, dist_comm]
     exact hdist.trans_le (min_le_right _ _)
 

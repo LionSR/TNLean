@@ -333,7 +333,8 @@ theorem resize_hasSourceBoundedChange_of_le {ε₀ : ℝ} (hε : 0 < ε₀) (hε
     classical
     unfold resizeRadius
     split_ifs
-    · have := holeRadius_le_mul (n := n) (t := t) hε.le; nlinarith only [hε, hn, this]
+    · have := holeRadius_le_mul (n := n) (t := t) hε.le; linarith only [hε, hn, this,
+        mul_pos hε hn]
     · exact holeRadius_le_mul hε.le
   have h4 : 4 * (ε₀ * (2 : ℝ) ^ (J.1 : ℕ)) < (2 : ℝ) ^ (J.1 : ℕ) := by
     have := hc.ε₀_lt

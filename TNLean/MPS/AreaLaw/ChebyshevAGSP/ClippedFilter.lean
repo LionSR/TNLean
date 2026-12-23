@@ -596,9 +596,10 @@ theorem exists_aklv_physical_product_initialization :
   have hψΩ : ‖ψ - Ω‖ ^ 2 ≤ 1 / 16 := by
     have hsquare := norm_sub_sq_le_two_mul_add ψ φ Ω
     nlinarith only [htrade, hψclose, hφΩ, hsquare]
-  exact ⟨hq, hg1, hs, hlogD, e, E0, E, φ, p, hregional, hEeq, hE0, hE6,
-    hBpos, hBnorm, hE, hφ, heigen, hprojector, hclose, hdegree, hpE, hfix, hrank,
-    χ, vL, vR, c, hχ, hproduct, hoverlap, hKχ, hc, hψ, hψrank, hψφ, hψΩ⟩
+  with_reducible_and_instances
+    exact ⟨hq, hg1, hs, hlogD, e, E0, E, φ, p, hregional, hEeq, hE0, hE6,
+      hBpos, hBnorm, hE, hφ, heigen, hprojector, hclose, hdegree, hpE, hfix, hrank,
+      χ, vL, vR, c, hχ, hproduct, hoverlap, hKχ, hc, hψ, hψrank, hψφ, hψΩ⟩
 
 end TNLean.MPS.AreaLaw
 

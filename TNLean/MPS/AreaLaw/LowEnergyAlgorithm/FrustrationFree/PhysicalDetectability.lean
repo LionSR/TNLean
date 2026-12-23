@@ -464,7 +464,7 @@ theorem norm_sq_physicalDetectability_le_of_gappedGroundState
   rw [le_div_iff₀ (show 0 < 4 + gamma by linarith only [hgamma])]
   rw [← Matrix.coe_toEuclideanCLM_eq_toEuclideanLin] at hgap
   simp only [ContinuousLinearMap.coe_coe] at hgap
-  nlinarith only [hgap, henergy]
+  linarith only [hgap, henergy]
 
 end TNLean.MPS.AreaLaw
 
@@ -506,7 +506,7 @@ theorem norm_sq_physicalDetectability_le_of_spectral_gap
       Φ.hamiltonian y⟫_ℂ).re ≤ 4 * (‖x‖ ^ 2 - ‖y‖ ^ 2) :=
     re_inner_physicalDetectability_le Φ hp x
   rw [div_mul_eq_mul_div, le_div_iff₀ (show 0 < 4 + gamma by linarith only [hgamma])]
-  nlinarith only [hlo, henergy]
+  linarith only [hlo, henergy]
 
 end TNLean.MPS.AreaLaw
 
@@ -576,7 +576,7 @@ theorem norm_sq_physicalDetectability_supportProj_le
     exact sub_nonneg.mp (by
       simpa only [_root_.sub_apply, inner_sub_right, map_sub, RCLike.re_to_complex] using hc)
   rw [div_mul_eq_mul_div, le_div_iff₀ (show 0 < 4 + gamma by linarith only [hgamma])]
-  nlinarith only [hlo, henergy, hcomparison]
+  linarith only [hlo, henergy, hcomparison]
 
 end TNLean.MPS.AreaLaw
 
