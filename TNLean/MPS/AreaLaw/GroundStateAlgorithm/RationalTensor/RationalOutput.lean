@@ -53,7 +53,7 @@ theorem RationalStructuredCompressedSDPInputEncoding.boundarySupportMatrix_hasRa
 family of height-bounded rational open-chain states. -/
 theorem boundarySupportMatrixOfCoordinates_hasRationalEntriesOfHeight
     (S : Finset (LeftBlockVector L q k)) (m : ℕ) {n b Hc Hv : ℕ}
-    (hHv : 0 < Hv) (hk : k ≤ L)
+    (hk : k ≤ L)
     (c : Fin n → Fin m → S → ℂ)
     (hc : ∀ j a s, HasRationalComplexCoordinatesOfHeight Hc (c j a s))
     (hS : ∀ s : S, RationalLeftOpenMPSRepresentationOfHeight Hv b s.val) :
@@ -66,7 +66,7 @@ theorem boundarySupportMatrixOfCoordinates_hasRationalEntriesOfHeight
   rw [boundarySupportMatrixOfCoordinates]
   simpa using HasRationalComplexCoordinatesOfHeight.finset_sum
     (s := Finset.univ) (fun s _hs ↦
-      (hc j p.2 s).mul <| (hS s).coordinate_height_le hHv hk
+      (hc j p.2 s).mul <| (hS s).coordinate_height_le hk
         ((ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
           (interval_mono (le_refl 0) (Nat.sub_le k 1))).symm p.1))
 
@@ -77,13 +77,13 @@ theorem RationalStructuredCompressedSDPInputEncoding.boundarySupportMatrix_heigh
     {c : Fin n → Fin m → S → ℂ} {K : Matrix (Fin n) (Fin n) ℂ}
     {X : Matrix (Fin r) (Fin r) ℂ} {ε εb : ℝ}
     (h : RationalStructuredCompressedSDPInputEncoding S m n r c K X ε εb)
-    (hHv : 0 < Hv) (hk : k ≤ L)
+    (hk : k ≤ L)
     (hS : ∀ s : S, RationalLeftOpenMPSRepresentationOfHeight Hv b s.val) :
     let HV := RationalLeftOpenMPSRepresentationOfHeight.coordinateHeightBound Hv b k
     let HM := 2 * (h.height * HV) * (h.height * HV)
     Matrix.HasRationalEntriesOfHeight ((2 * HM) ^ S.card)
       (boundarySupportMatrixOfCoordinates S m c) :=
-  boundarySupportMatrixOfCoordinates_hasRationalEntriesOfHeight S m hHv hk c
+  boundarySupportMatrixOfCoordinates_hasRationalEntriesOfHeight S m hk c
     h.coefficient_height hS
 
 /-- The support coefficients stored in a structured compressed input directly define
@@ -106,7 +106,7 @@ theorem RationalStructuredCompressedSDPInputEncoding.spanFamilyBitSizeBound_le
     RationalSpanFamilyEncodingOfHeight.coefficientBitSizeBound h.height S
         (spanColumnFamily S m c) ≤
       2 * (n * m) * S.card * (Nat.log2 h.height + 1) := by
-  exact h.spanFamilyEncoding.coefficientBitSizeBound_le le_rfl
+  exact RationalSpanFamilyEncodingOfHeight.coefficientBitSizeBound_le le_rfl
     (spanColumnFamily_card_le S m c)
 
 /-- Once certificate soundness proves viability of the decoded columns, a structured

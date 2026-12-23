@@ -386,7 +386,7 @@ private lemma not_gaugePhaseEquiv_of_orthogonal_cyclicSector_traces
     (hEmbed : ∀ k (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
       (φ k X).val = V k * X * (V k)ᴴ)
     (hNondeg : ∀ k, dim k ≠ 0)
-    {u v : Fin m} (_huv : u ≠ v) (hdim : dim v = dim u)
+    {u v : Fin m} (hdim : dim v = dim u)
     (hOrth : P u * P v = 0) :
     ¬ GaugePhaseEquiv
       (cast (congr_arg (fun n ↦ MPTensor (Fin m → α) (Fin n)) hdim.symm) (blocks u))
@@ -493,7 +493,7 @@ lemma sectorBlocks_not_gaugePhaseEquiv_of_ne
   exact
     not_gaugePhaseEquiv_of_orthogonal_cyclicSector_traces
       A hP blocks hBlocks_lc hBlocks_mpv hPproj hPsum hCyclicP hComm hTrace
-      hIntertwine hMul hStar hLetter hV_iso hV_range hEmbed hNondeg huv hdim.symm hOrth
+      hIntertwine hMul hStar hLetter hV_iso hV_range hEmbed hNondeg hdim.symm hOrth
 
 /-- Sector-asymptotic step for the self-overlap proof.
 

@@ -58,7 +58,7 @@ private theorem z3_unique_z {x y z z' : Fin 3} (hxy : 0 < repS3Z3 1 x y)
     | exact absurd h2 (by decide)
 
 private theorem z3_unique_c {x y c' : Fin 3} (hxy : 0 < repS3Z3 1 x y)
-    (h1 : 0 < repS3Z3 c' x y) (_h2 : 0 < repS3Fusion 1 1 c') : c' = 1 := by
+    (h1 : 0 < repS3Z3 c' x y) : c' = 1 := by
   rcases fin3_eq x with rfl | rfl | rfl <;> rcases fin3_eq y with rfl | rfl | rfl <;>
     rcases fin3_eq c' with rfl | rfl | rfl
   all_goals first
@@ -125,7 +125,7 @@ theorem repS3Z3_L12_eq_neg_one {L : MultiBlockLSymbols repS3Fusion repS3Z3}
   rw [Fin.sum_univ_three] at h
   have hq_ne : repS3Z3Entry L 1 1 x y z 1 hzy hxz hxy (by decide) ≠ 0 :=
     repS3Entry_ne_zero_of_unique repS3Z3_le_one hL.1 hzy hxz hxy (by decide)
-      (fun _ h1 h2 ↦ z3_unique_z hxy hxz hzy h1 h2) (fun _ h1 h2 ↦ z3_unique_c hxy h1 h2)
+      (fun _ h1 h2 ↦ z3_unique_z hxy hxz hzy h1 h2) (fun _ h1 _ ↦ z3_unique_c hxy h1)
   have h' : -(repS3Z3Entry L 1 1 x y z 1 hzy hxz hxy (by decide)) =
       repS3Z3Entry L 1 2 x z x 1 hxz (z3_d2 x) hxz (by decide) *
         repS3Z3Entry L 1 1 x y z 1 hzy hxz hxy (by decide) := by
@@ -151,7 +151,7 @@ theorem repS3Z3_L21_eq_L12 {L : MultiBlockLSymbols repS3Fusion repS3Z3}
   rw [Fin.sum_univ_three] at h
   have hq_ne : repS3Z3Entry L 1 1 x y z 1 hzy hxz hxy (by decide) ≠ 0 :=
     repS3Entry_ne_zero_of_unique repS3Z3_le_one hL.1 hzy hxz hxy (by decide)
-      (fun _ h1 h2 ↦ z3_unique_z hxy hxz hzy h1 h2) (fun _ h1 h2 ↦ z3_unique_c hxy h1 h2)
+      (fun _ h1 h2 ↦ z3_unique_z hxy hxz hzy h1 h2) (fun _ h1 _ ↦ z3_unique_c hxy h1)
   have h' : repS3Z3Entry L 1 2 z y z 1 hzy (z3_d2 z) hzy (by decide) *
         repS3Z3Entry L 1 1 x y z 1 hzy hxz hxy (by decide) =
       repS3Z3Entry L 2 1 x z z 1 (z3_d2 z) hxz hxz (by decide) *

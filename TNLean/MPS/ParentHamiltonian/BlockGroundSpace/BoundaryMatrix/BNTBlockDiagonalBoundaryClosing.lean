@@ -547,7 +547,7 @@ theorem
           hRange hNlarge
     intro j
     exact le_of_eq (chainGroundSpace_eq_mpvSubmodule_normal
-      ⟨L₀, hL₀, hBlk j⟩ (hBlk j) hL₀ hNtwo hL hLN (le_of_lt hNstrict))
+      (hBlk j) hL₀ hNtwo hL hLN (le_of_lt hNstrict))
   · exact bntMPSVectorSpan_le_ker_parentHamiltonian_toTensorFromBlocks
       μ A hμ hN hLN
 
@@ -681,8 +681,6 @@ theorem ker_parentHamiltonian_toTensorFromBlocks_eq_bntMPSVectorSpan_of_global_c
     (hr : 2 ≤ r)
     (hIrr : ∀ k, Kraus.IsIrreducibleFamily (A k))
     (hLeft : ∀ k, ∑ i : α, (A k i)ᴴ * (A k i) = 1)
-    (_hOverlap : ∀ k, Filter.Tendsto (fun N => mpvOverlap (A k) (A k) N)
-      Filter.atTop (nhds (1 : ℂ)))
     (hBlocks : BlocksNotGaugePhaseEquiv A)
     (hBlk : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) L₀)
     (hL₀ : 0 < L₀)

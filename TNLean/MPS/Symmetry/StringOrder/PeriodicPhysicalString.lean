@@ -60,7 +60,7 @@ theorem canonical_trace_mul_transfer_pow_le_geometric
     ((LinearMap.trace ℂ Mat).comp
       ((LinearMap.mulLeft ℂ F).comp (ContinuousLinearMap.coeLM ℂ))).toContinuousLinearMap
   obtain ⟨M, hM, hℓ⟩ := ℓ.bound
-  let P := fnwLimitMap Λ (by simp [hΛtr])
+  let P := fnwLimitMap Λ
   have htrace : LinearMap.trace ℂ Mat (F * P) = Matrix.trace (Λ * F 1) := by
     let φ : Mat →ₗ[ℂ] ℂ := (Matrix.traceLinearMap (Fin D) ℂ ℂ).comp
       (LinearMap.mulLeft ℂ Λ)

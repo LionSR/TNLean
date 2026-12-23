@@ -127,7 +127,7 @@ theorem parentHamiltonian_unique_gs {A : MPTensor α (Fin D)} [NeZero D]
   have hNlarge : L₀ + 1 ≤ N := by omega
   refine ⟨?_, mpvState_ne_zero_of_isNBlkInjective hInj hL₀ hNlarge⟩
   rw [groundSpace_hamiltonian_parentRingInteraction_eq_map_chainGroundSpace A (by omega) hLN,
-    chainGroundSpace_eq_mpvSubmodule_normal hNormal hInj hL₀ (by omega) hL hLN hNlarge,
+    chainGroundSpace_eq_mpvSubmodule_normal hInj hL₀ (by omega) hL hLN hNlarge,
     mpvSubmodule, Submodule.map_span, Set.image_singleton]
   rfl
 
@@ -154,21 +154,5 @@ theorem parentHamiltonian_unique_gs_injective {A : MPTensor α (Fin D)} [NeZero 
         ℂ ∙ mpvState A N ∧
       mpvState A N ≠ 0 :=
   parentHamiltonian_unique_gs hA hL₀ (by omega) hN
-
-/-- Unique ground state for normal tensors at range \(L₀+1\) on every ring
-with \(L₀+1\le N\): the periodic MPS vector is nonzero and spans the ground space at energy
-\(0\) of the parent Hamiltonian on the ring. This is arXiv:2011.12127, Section IV.C, lines
-2086--2094.
-
-The normality hypothesis is redundant because positive-length block injectivity already
-implies normality; it is retained in this specialization. -/
-theorem parentHamiltonian_unique_gs_normal {A : MPTensor α (Fin D)} [NeZero D]
-    {L₀ : ℕ} (_hA : Kraus.IsNormal A) (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀)
-    {N : ℕ} (hN : L₀ + 1 ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
-    ManyBody.groundSpace (parentRingInteraction A (L₀ + 1) N).hamiltonian 0 =
-        ℂ ∙ mpvState A N ∧
-      mpvState A N ≠ 0 :=
-  parentHamiltonian_unique_gs hInj hL₀ (by omega) hN
 
 end MPSTensor

@@ -42,7 +42,7 @@ theorem cyclicCfg_last_eq {N L : ℕ} (hN : 2 ≤ N) (hLN : L ≤ N) (hL : 1 < L
 
 /-- At the wrapping position \(N-1\), sites \(0,\ldots,L-2\) get
 \(\sigma_w(1),\ldots,\sigma_w(L-1)\). -/
-theorem cyclicCfg_window_site {N L : ℕ} (hN : 2 ≤ N) (_hLN : L ≤ N) (hL : 1 < L)
+theorem cyclicCfg_window_site {N L : ℕ} (hN : 2 ≤ N) (hLN : L ≤ N) (hL : 1 < L)
     (σ_w : Fin L → α) (τ : Fin N → α)
     {k : ℕ} (hk : k < L - 1) :
     cyclicCfg (by omega : 0 < N) L ⟨N - 1, by omega⟩ σ_w τ ⟨k, by omega⟩ =
@@ -55,7 +55,7 @@ theorem cyclicCfg_window_site {N L : ℕ} (hN : 2 ≤ N) (_hLN : L ≤ N) (hL : 
   congr 1; ext; simp [hoffset]
 
 /-- At the wrapping position \(N-1\), complement sites get \(\tau\) values. -/
-theorem cyclicCfg_complement_site {N L : ℕ} (hN : 2 ≤ N) (_hLN : L ≤ N) (hL : 1 < L)
+theorem cyclicCfg_complement_site {N L : ℕ} (hN : 2 ≤ N) (hL : 1 < L)
     (σ_w : Fin L → α) (τ : Fin N → α)
     {k : ℕ} (hk1 : L - 1 ≤ k) (hk2 : k < N - 1) :
     cyclicCfg (by omega : 0 < N) L ⟨N - 1, by omega⟩ σ_w τ ⟨k, by omega⟩ =
@@ -117,8 +117,8 @@ theorem init_evalWord_split [Finite α] {A : MPTensor α (Fin D)}
     List.ofFn_congr (show M = (L - 1) + (M + 1 - L) by omega), List.ofFn_add]
   refine congrArg _ (congrArg₂ (· ++ ·) (List.ofFn_inj.mpr (funext fun k => ?_))
     (List.ofFn_inj.mpr (funext fun k => ?_)))
-  · exact cyclicCfg_window_site (by omega) (by omega) hL σ_w τ k.isLt
-  · have h := cyclicCfg_complement_site (by omega : 2 ≤ M + 1) hLN hL σ_w τ
+  · exact cyclicCfg_window_site (by omega) hLN hL σ_w τ k.isLt
+  · have h := cyclicCfg_complement_site (by omega : 2 ≤ M + 1) hL σ_w τ
       (show L - 1 ≤ L - 1 + k.val by omega) (show L - 1 + k.val < M by omega)
     convert h using 2 <;> ext <;> simp
     omega

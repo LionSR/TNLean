@@ -781,7 +781,7 @@ theorem exists_hamiltonian_chainTranslates_gap_of_periodic_family_of_eventual_ke
   obtain ⟨R₀, hR₀, hCanonical⟩ := exists_hamiltonian_parentChainInteraction_gap_of_periodic_family
     μ A hμ m hPeriodic
   exact exists_toEuclideanLin_hamiltonian_chainTranslates_gap_of_canonical_gaps_of_eventual_kernel
-    (toTensorFromBlocks μ A) hR₀ hCanonical h hh hKernel
+    (toTensorFromBlocks μ A) hCanonical h hh hKernel
 
 /-- One supplied positive interaction with eventual periodic-family open
 kernels has both an all-length finite gap and a common literal infinite-volume

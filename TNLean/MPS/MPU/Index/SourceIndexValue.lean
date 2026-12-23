@@ -67,7 +67,7 @@ $$
 This is the numerical expression in arXiv:1703.09188, Definition IV.1, lines
 681--686. It makes no choice of a simple blocking. -/
 noncomputable def sourceIndexValue (U : MPTensor (α × α) (Fin D))
-    (_hr : 0 < r[U]) (_hℓ : 0 < ℓ[U]) : ℝ :=
+    : ℝ :=
   (1 / 2 : ℝ) * (Real.logb 2 r[U] - Real.logb 2 ℓ[U])
 
 omit [Fintype α] in
@@ -76,9 +76,9 @@ omit [Fintype α] in
 This is the arithmetic of arXiv:1703.09188, Definition IV.1, lines 681--686, at
 $r=\ell$. -/
 theorem sourceIndexValue_eq_zero_of_rightRank_eq_leftRank
-    (U : MPTensor (α × α) (Fin D)) (hr : 0 < r[U]) (hℓ : 0 < ℓ[U])
+    (U : MPTensor (α × α) (Fin D))
     (h : r[U] = ℓ[U]) :
-    sourceIndexValue U hr hℓ = 0 := by
+    sourceIndexValue U = 0 := by
   simp only [sourceIndexValue, h, sub_self, mul_zero]
 
 omit [Fintype α] [Fintype β] in
@@ -92,8 +92,8 @@ theorem sourceIndexValue_eq_of_common_rank_scale
     (U : MPTensor (α × α) (Fin D)) (V : MPTensor (β × β) (Fin E)) (c : ℕ) (hc : 0 < c)
     (hrU : 0 < r[U]) (hℓU : 0 < ℓ[U])
     (hr : r[V] = c * r[U]) (hℓ : ℓ[V] = c * ℓ[U]) :
-    sourceIndexValue V (hr.symm ▸ Nat.mul_pos hc hrU) (hℓ.symm ▸ Nat.mul_pos hc hℓU) =
-      sourceIndexValue U hrU hℓU := by
+    sourceIndexValue V =
+      sourceIndexValue U := by
   rw [sourceIndexValue, sourceIndexValue, hr, hℓ, Nat.cast_mul, Nat.cast_mul]
   have hcReal : (c : ℝ) ≠ 0 := by exact_mod_cast hc.ne'
   have hrReal : (r[U] : ℝ) ≠ 0 := by exact_mod_cast hrU.ne'
@@ -124,11 +124,9 @@ theorem sourceIndexValue_blockOp_eq_of_products (U : MPTensor (α × α) (Fin D)
     (hprod₀ : r[U.blockOp k₀] * ℓ[U.blockOp k₀] = Fintype.card α ^ (2 * k₀))
     (hprod : r[U.blockOp k] * ℓ[U.blockOp k] = Fintype.card α ^ (2 * k)) :
     sourceIndexValue (U.blockOp k)
-        (Nat.pos_of_mul_pos_right (hprod.symm ▸ Nat.pow_pos hd))
-        (Nat.pos_of_mul_pos_left (hprod.symm ▸ Nat.pow_pos hd)) =
+        =
       sourceIndexValue (U.blockOp k₀)
-        (Nat.pos_of_mul_pos_right (hprod₀.symm ▸ Nat.pow_pos hd))
-        (Nat.pos_of_mul_pos_left (hprod₀.symm ▸ Nat.pow_pos hd)) := by
+        := by
   have hr : 0 < r[U.blockOp k] :=
     Nat.pos_of_mul_pos_right (hprod.symm ▸ Nat.pow_pos hd)
   have hℓ : 0 < ℓ[U.blockOp k] :=
@@ -137,8 +135,8 @@ theorem sourceIndexValue_blockOp_eq_of_products (U : MPTensor (α × α) (Fin D)
     Nat.pos_of_mul_pos_right (hprod₀.symm ▸ Nat.pow_pos hd)
   have hℓ₀ : 0 < ℓ[U.blockOp k₀] :=
     Nat.pos_of_mul_pos_left (hprod₀.symm ▸ Nat.pow_pos hd)
-  change sourceIndexValue (U.blockOp k) hr hℓ =
-    sourceIndexValue (U.blockOp k₀) hr₀ hℓ₀
+  change sourceIndexValue (U.blockOp k) =
+    sourceIndexValue (U.blockOp k₀)
   obtain ⟨hrScale, hℓScale⟩ :=
     blockingRanks_eq_pow_mul_of_products U h hd hprod₀ hprod
   exact sourceIndexValue_eq_of_common_rank_scale
@@ -163,10 +161,9 @@ theorem sourceIndexValue_eq_add_of_common_rank_product
     (c : ℕ) (hc : 0 < c)
     (hrU : 0 < r[U]) (hℓU : 0 < ℓ[U])
     (hrV : 0 < r[V]) (hℓV : 0 < ℓ[V])
-    (hrW : 0 < r[W]) (hℓW : 0 < ℓ[W])
     (hr : r[W] = c * r[U] * r[V]) (hℓ : ℓ[W] = c * ℓ[U] * ℓ[V]) :
-    sourceIndexValue W hrW hℓW =
-      sourceIndexValue U hrU hℓU + sourceIndexValue V hrV hℓV := by
+    sourceIndexValue W =
+      sourceIndexValue U + sourceIndexValue V := by
   rw [sourceIndexValue, sourceIndexValue, sourceIndexValue, hr, hℓ,
     Nat.cast_mul, Nat.cast_mul, Nat.cast_mul, Nat.cast_mul]
   have hcReal : (c : ℝ) ≠ 0 := by exact_mod_cast hc.ne'
@@ -189,7 +186,7 @@ IV.1, lines 686--688. -/
 theorem sourceIndexValue_eq_logb_rightRank_div (U : MPTensor (α × α) (Fin D))
     (hr : 0 < r[U]) (hℓ : 0 < ℓ[U]) {d : ℕ} (hd : 0 < d)
     (hprod : r[U] * ℓ[U] = d ^ 2) :
-    sourceIndexValue U hr hℓ = Real.logb 2 ((r[U] : ℝ) / d) := by
+    sourceIndexValue U = Real.logb 2 ((r[U] : ℝ) / d) := by
   have hdReal : (d : ℝ) ≠ 0 := by exact_mod_cast hd.ne'
   have hrReal : (r[U] : ℝ) ≠ 0 := by exact_mod_cast hr.ne'
   have hℓReal : (ℓ[U] : ℝ) ≠ 0 := by exact_mod_cast hℓ.ne'
@@ -209,7 +206,7 @@ IV.1, lines 686--688. -/
 theorem sourceIndexValue_eq_neg_logb_leftRank_div (U : MPTensor (α × α) (Fin D))
     (hr : 0 < r[U]) (hℓ : 0 < ℓ[U]) {d : ℕ} (hd : 0 < d)
     (hprod : r[U] * ℓ[U] = d ^ 2) :
-    sourceIndexValue U hr hℓ = -Real.logb 2 ((ℓ[U] : ℝ) / d) := by
+    sourceIndexValue U = -Real.logb 2 ((ℓ[U] : ℝ) / d) := by
   have hdReal : (d : ℝ) ≠ 0 := by exact_mod_cast hd.ne'
   have hrReal : (r[U] : ℝ) ≠ 0 := by exact_mod_cast hr.ne'
   have hℓReal : (ℓ[U] : ℝ) ≠ 0 := by exact_mod_cast hℓ.ne'
@@ -232,7 +229,7 @@ rank-product identity and vanishing of the source-index value are explicit
 hypotheses; no finite-order or blocking-independent index statement is asserted. -/
 theorem sourceRanks_eq_physDim_of_sourceIndexValue_eq_zero [Finite α]
     (U : MPTensor (α × α) (Fin D)) (hr : 0 < r[U]) (hℓ : 0 < ℓ[U]) {d : ℕ} (hd : 0 < d)
-    (hprod : r[U] * ℓ[U] = d ^ 2) (hindex : sourceIndexValue U hr hℓ = 0) :
+    (hprod : r[U] * ℓ[U] = d ^ 2) (hindex : sourceIndexValue U = 0) :
     r[U] = d ∧ ℓ[U] = d := by
   have hlog : Real.logb 2 ((r[U] : ℝ) / d) = 0 := by
     rw [← sourceIndexValue_eq_logb_rightRank_div U hr hℓ hd hprod]

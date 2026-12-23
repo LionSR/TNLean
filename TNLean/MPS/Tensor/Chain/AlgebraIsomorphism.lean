@@ -62,8 +62,8 @@ theorem chainCombinedTensor_isInjective {α β : Type*} {n : ℕ} (A : MPSChainT
 
 /-- **Virtual bond gauge** (Lemma 1 of arXiv:1804.04964).
 
-For two 3-site injective periodic MPS chains `A = (A₀, A₁, A₂)` and
-`B = (B₀, B₁, B₂)` whose combined tensors generate the same MPV family,
+For two 3-site periodic MPS chains `A = (A₀, A₁, A₂)` and `B = (B₀, B₁, B₂)`,
+with every `Aₖ` injective, whose combined tensors generate the same MPV family,
 there exists `Z ∈ GL(D, ℂ)` such that for all `X ∈ M_D(ℂ)` and all
 physical configurations `σ : Fin 3 → α`,
 $$
@@ -75,7 +75,7 @@ where the hypothesis `SameMPV (chainCombinedTensor A) (chainCombinedTensor B)`
 is trace agreement for all mixed-site words of all lengths. -/
 theorem virtual_bond_gauge {α : Type*} [Finite α] {D : ℕ} [NeZero D]
     (A B : MPSChainTensor α (Fin D) 3)
-    (hA : ∀ k, Kraus.IsInjective (A k)) (_hB : ∀ k, Kraus.IsInjective (B k))
+    (hA : ∀ k, Kraus.IsInjective (A k))
     (hEq : SameMPV (chainCombinedTensor A) (chainCombinedTensor B)) :
     ∃ Z : GL (Fin D) ℂ, ∀ (X : Matrix (Fin D) (Fin D) ℂ) (σ : Fin 3 → α),
       virtualInsertCoeff (A 0) (A 1) (A 2) σ X =

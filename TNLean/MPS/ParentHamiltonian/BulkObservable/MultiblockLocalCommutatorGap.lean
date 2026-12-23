@@ -102,7 +102,7 @@ theorem multiblock_commutator_gap_of_bulkObservable_energy_limit
     (H : (n : ℕ) → EuclideanSpace ℂ (Fin ((ℓ n + k) + r n) → α) →ₗ[ℂ]
       EuclideanSpace ℂ (Fin ((ℓ n + k) + r n) → α))
     (ψ : (n : ℕ) → EuclideanSpace ℂ (Fin ((ℓ n + k) + r n) → α))
-    {γ e : ℝ} (_hγ : 0 ≤ γ)
+    {γ e : ℝ}
     (hPos : ∀ᶠ n in atTop, (H n).IsPositive)
     (hGap : ∀ᶠ n in atTop, ∀ μ : ℂ, Module.End.HasEigenvalue (H n) μ →
       μ = 0 ∨ (γ : ℂ) ≤ μ)
@@ -181,7 +181,7 @@ theorem multiblock_localCommutator_gap_of_openInteraction_gap
     ω X hcenter (ℓ := fun n : ℕ => n + (R - 1)) (r := fun n => (R - 1) + n)
     (tendsto_add_atTop_nat (R - 1))
     (tendsto_atTop_mono (fun n => Nat.le_add_left n (R - 1)) tendsto_id)
-    H ψ hγ (Eventually.of_forall fun n => Matrix.isPositive_toEuclideanLin_iff.mpr
+    H ψ (Eventually.of_forall fun n => Matrix.isPositive_toEuclideanLin_iff.mpr
       (ManyBody.Interaction.posSemidef_hamiltonian_chainTranslates hh (N n)))
     hGap
     hKernel hGround hUnit hEnergy

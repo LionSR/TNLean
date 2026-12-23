@@ -104,7 +104,7 @@ theorem exists_compatible_density_family {d D N : ℕ} [NeZero D]
 chain Gram error by the number of complete windows. The final shorter block uses only
 trace preservation and complete positivity. Window-dependent minorizers are allowed. -/
 theorem norm_gram_block_sub_transport_le_of_window_domination
-    {d D N : ℕ} (A : MPSChainTensor (Fin d) (Fin D) N) (s : ℕ) (_hs : 0 < s) (δ : ℝ)
+    {d D N : ℕ} (A : MPSChainTensor (Fin d) (Fin D) N) (s : ℕ) (δ : ℝ)
     (htp : ∀ i, IsTracePreservingMap (Kraus.mapLM (A i)))
     (hwindow : ∀ a (ha : a + s ≤ N), ∃ τ : Matrix (Fin D) (Fin D) ℂ,
       τ.PosSemidef ∧ τ.trace = 1 ∧
@@ -218,7 +218,7 @@ theorem exists_norm_transferMatrix_interval_sub_le_of_window_domination
     dsimp only [B]
     rw [MPSChainTensor.interval_interval]
     exact hwindow (a + b) (by omega)
-  have hg := norm_gram_block_sub_transport_le_of_window_domination B s hs δ hBtp
+  have hg := norm_gram_block_sub_transport_le_of_window_domination B s δ hBtp
     hBwindow (σ (a + n)) (hσ _).1 (hσ _).2
   change ‖(physicalMatrix (MPSChainTensor.eval B))ᴴ *
       physicalMatrix (MPSChainTensor.eval B) -
@@ -269,7 +269,7 @@ theorem exists_isPreparedInDepth_inhomogeneous_le_log_eventually_of_window_domin
   have := Matrix.neZero_of_trace_eq_one hτ₀tr
   have hη1 : η ≤ 1 := by
     have hg := norm_gram_block_sub_transport_le_of_window_domination
-      (A s) s hs η (htp s) (hwindow s) τ₀ hτ₀ hτ₀tr
+      (A s) s η (htp s) (hwindow s) τ₀ hτ₀ hτ₀tr
     have hD : (0 : ℝ) < D := Nat.cast_pos.mpr (Nat.pos_of_ne_zero (NeZero.ne D))
     have hp : 0 ≤ 2 * D * (1 - η) :=
       (norm_nonneg _).trans (by simpa only [Nat.div_self hs, pow_one] using hg)

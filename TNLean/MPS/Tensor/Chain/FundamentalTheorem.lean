@@ -54,7 +54,7 @@ tensors on `Fin n × α`. The proof produces a uniform gauge (the same
 equivalence. -/
 theorem fundamentalTheorem_injective_chain
     (A B : MPSChainTensor α (Fin D) n)
-    (hn : 0 < n) (_hD : 0 < D)
+    (hn : 0 < n)
     (hA : IsInjective A)
     (hMPV : MPTensor.SameMPV (MPSTensor.chainCombinedTensor A)
       (MPSTensor.chainCombinedTensor B)) :
@@ -78,7 +78,7 @@ $$
 for all sites `k` and physical indices `i`. -/
 theorem fundamentalTheorem_injective_chain_gaugePhase
     (A B : MPSChainTensor α (Fin D) n)
-    (hn : 0 < n) (hD : 0 < D)
+    (hn : 0 < n)
     (hA : IsInjective A)
     (hGauge : MPTensor.GaugePhaseEquiv
       (MPSTensor.chainCombinedTensor A)
@@ -116,7 +116,7 @@ theorem fundamentalTheorem_injective_chain_gaugePhase
         (MPSTensor.chainCombinedTensor A)
         (MPSTensor.chainCombinedTensor B') :=
     MPTensor.GaugeEquiv.sameMPV hCombinedGauge
-  obtain ⟨Z, hZ⟩ := fundamentalTheorem_injective_chain A B' hn hD hA hSame
+  obtain ⟨Z, hZ⟩ := fundamentalTheorem_injective_chain A B' hn hA hSame
   refine ⟨Z, ζ, hζ, ?_⟩
   intro k i
   calc

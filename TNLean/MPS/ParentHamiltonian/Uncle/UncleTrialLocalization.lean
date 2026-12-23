@@ -283,7 +283,7 @@ private theorem uncleConfigSegment_last_outside
         s n (by omega) = uncleConfigSegment τ s n (by omega) := by
   apply congrArg List.ofFn
   funext j
-  exact cyclicCfg_complement_site (by omega) (by omega) (by omega) σ τ
+  exact cyclicCfg_complement_site (by omega) (by omega) σ τ
     (show 2 - 1 ≤ s + j.val by omega) (show s + j.val < 6 * N + 1 - 1 by omega)
 
 omit [DecidableEq α] [Fintype α] in
@@ -306,7 +306,7 @@ private theorem uncleConfigSegment_last_prefix
     simp only [Fin.val_cast, Fin.val_natAdd, Nat.zero_add]
     change cyclicCfg (by omega) 2 (⟨6 * N, by omega⟩ : Fin (6 * N + 1)) σ τ
       ⟨1 + j.val, by omega⟩ = τ ⟨1 + j.val, by omega⟩
-    exact cyclicCfg_complement_site (by omega) (by omega) (by omega) σ τ
+    exact cyclicCfg_complement_site (by omega) (by omega) σ τ
       (show 2 - 1 ≤ 1 + j.val by omega) (show 1 + j.val < 6 * N + 1 - 1 by omega)
 
 omit [DecidableEq α] [Fintype α] in
@@ -323,7 +323,7 @@ private theorem uncleConfigSegment_last_suffix
     funext j
     change cyclicCfg (by omega) 2 (⟨6 * N, by omega⟩ : Fin (6 * N + 1)) σ τ
       ⟨5 * N + 1 + j.val, by omega⟩ = τ ⟨5 * N + 1 + j.val, by omega⟩
-    exact cyclicCfg_complement_site (by omega) (by omega) (by omega) σ τ
+    exact cyclicCfg_complement_site (by omega) (by omega) σ τ
       (show 2 - 1 ≤ 5 * N + 1 + j.val by omega)
       (show 5 * N + 1 + j.val < 6 * N + 1 - 1 by omega)
   · simp only [List.ofFn_succ, List.ofFn_zero]

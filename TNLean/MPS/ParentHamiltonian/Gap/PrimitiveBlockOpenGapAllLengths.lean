@@ -104,11 +104,11 @@ private theorem open_gap_at_all_large_lengths (A : MPTensor α (Fin D)) {p : ℕ
       (2 * p) (p * (N / p) + N % p) (p * (N / p)) (2 * p + N % p)
       (lt_min hγ hη).le ?_ ?_ ?_
     · exact ManyBody.forall_hasEigenvalue_mono (min_le_left γ η)
-        (hamiltonian_prefix_parentChainInteraction_gap_of_local_gap A hγ
+        (hamiltonian_prefix_parentChainInteraction_gap_of_local_gap A
           (hLong (N / p) (by omega)))
     · exact ManyBody.forall_hasEigenvalue_mono (min_le_right γ η)
         (hamiltonian_restrict_parentChainInteraction_gap_of_local_gap A
-          (by omega) (by omega) (by omega) le_rfl hη (hShort (2 * p + N % p) (by omega)))
+          (by omega) (by omega) (by omega) le_rfl (hShort (2 * p + N % p) (by omega)))
     · have hlen : p * (N / p) - 2 * p + 2 * p = p * (N / p) := by omega
       rw [← hlen]
       rw [hKernel _ (by omega),

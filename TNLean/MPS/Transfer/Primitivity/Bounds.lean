@@ -254,7 +254,7 @@ theorem wordSpan_eq_top_of_isNormal_of_mem_wordSpan_one_of_noninvertible_eigenve
   have hNotInvB : ¬ IsUnit (toLin' (B (none : Option α))) := by
     simpa [B, Kraus.oneStepAugment_none] using hNotInv
   have hCum : Kraus.cumulativeVectorSpan B φ (D - 1) = ⊤ :=
-    eigenvector_spreading B φ hφ (none : Option α) μ hμ heigB hNB
+    eigenvector_spreading B φ hφ hNB
   have hVec : Kraus.vectorSpreadSpan B φ (D - 1) = ⊤ :=
     Kraus.vectorSpreadSpan_eq_top_of_cumulativeVectorSpan_eq_top_of_eigenvector
       B φ (D - 1) (none : Option α) μ hμ heigB hCum

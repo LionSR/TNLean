@@ -28,9 +28,6 @@ of the project example motivated by arXiv:1606.00608, Theorem 4.14 and lines
   for any $s > 0$;
 * `R_isMPDO` — the closed operator family `mpo R N` is positive
   semidefinite for every positive chain length `N` (`R` is an MPDO);
-* `wMat_eigenvalue_eq_oneLabelChi_entry` — the two entries of `oneLabelChi`
-  are eigenvalues of the local factor `wMat` of the `R_isMPDO`
-  factorization, exhibited by explicit eigenvectors;
 * `transferMap_A_eigen` — the per-site transfer map `φ(Y) = Σ_a A^a Y (A^a)^†`
   has the explicit eigenvalues `{1, lambda, 0, 0}` used in the completed
   canonical-form analysis (identity fixed, `diag(1,-1)` scaled by `lambda`,
@@ -477,47 +474,6 @@ lemma wMat_posSemidef : wMat.PosSemidef := by
     refine Matrix.PosSemidef.smul hI h7
   · have h9 : (0 : ℂ) ≤ (9/25 : ℂ) := by positivity
     refine Matrix.PosSemidef.smul hJ h9
-
-/-- The uniform Walsh–Hadamard vector `![1, 1]` is a fixed point of `wMat`
-(eigenvalue `1`). -/
-lemma wMat_mulVec_ones : wMat.mulVec ![1, 1] = (1 : ℂ) • ![1, 1] := by
-  ext i
-  fin_cases i <;> simp [Matrix.mulVec, dotProduct, wMat, Fin.sum_univ_two] <;> norm_num
-
-/-- The alternating Walsh–Hadamard vector `![1, -1]` is an eigenvector of
-`wMat` with eigenvalue `lambda = 7/25`. -/
-lemma wMat_mulVec_alt : wMat.mulVec ![1, -1] = (lambda : ℂ) • ![1, -1] := by
-  ext i
-  fin_cases i <;>
-    simp [Matrix.mulVec, dotProduct, wMat, Fin.sum_univ_two, lambda] <;> norm_num
-
-/-- **The two entries of `oneLabelChi` are eigenvalues of `wMat`, exhibited
-by explicit eigenvectors.** For each `k : Fin 2`, `oneLabelChi.entry 0 0 0 k`
-(`1` at `k = 0`, `lambda` at `k = 1`) is an eigenvalue of `wMat`, witnessed
-by the Walsh–Hadamard eigenvectors `![1, 1]` and `![1, -1]`.  This
-identifies the local factor `wMat` of the `R_isMPDO` factorization with the
-one-label `χ` block `oneLabelChi` declared independently in this file.
-
-This eigenvector-only link is superseded by the exact diagonalization
-identity `wMat_eq_conj_diagonal_oneLabelChi`, which identifies `wMat` itself
-(not only its spectral data) with `oneLabelChi` via the Walsh–Hadamard
-change of basis.
-
-**Scope restriction (spectral link only):** neither this lemma nor
-`wMat_eq_conj_diagonal_oneLabelChi` alone proves the uniform BNT-label
-structure-coefficient statement of arXiv:1606.00608, Theorem 4.14(ii).
-The module `TNLean.MPS.Examples.Dimer.RescalingStableExplicitVerticalBNT` supplies that
-statement for the normalized vertical component and `oneLabelCoeffs`. It does
-not identify the component operator with the original horizontal operator
-`mpo R L` or attach arbitrary uniform rescalings of `oneLabelChi`.
-Documented in `docs/paper-gaps/cpgsv17_blocked_chi_uniformity.tex`. -/
-theorem wMat_eigenvalue_eq_oneLabelChi_entry (k : Fin 2) :
-    ∃ v : Fin 2 → ℂ, v ≠ 0 ∧
-      wMat.mulVec v = (oneLabelChi.entry 0 0 0 k) • v := by
-  fin_cases k
-  · exact ⟨![1, 1], by simp, by simpa [oneLabelChi] using wMat_mulVec_ones⟩
-  · refine ⟨![1, -1], by simp, ?_⟩
-    simpa [oneLabelChi] using wMat_mulVec_alt
 
 /-- **The per-site transfer map `φ(Y) = Σ_a A^a Y (A^a)^†` is unital.**
 `φ` is `Kraus.mapLM A`, viewing the letter family `A` as an

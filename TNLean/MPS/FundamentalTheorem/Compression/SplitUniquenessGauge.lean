@@ -397,8 +397,7 @@ theorem blockEntry_eq_zero_of_notMem_gaugeClass_of_mem (hP : P.remainder = 0)
 (blueprint `prop:asym_uniq_split`, *Uniqueness of split compressions, bare form*): for two split
 reductions and `t, t'` in the class of `s₀`, $h_{t't} = \mu_{t't}\, Y_{t'} Y_t^{-1}$. -/
 theorem blockEntry_relativeGauge_eq_classMatrix_smul (hP : P.remainder = 0)
-    (hQ : Q.remainder = 0) (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C s)) (_hlet : ∀ s ∈ S,
-    ∃ i, C s i ≠ 0)
+    (hQ : Q.remainder = 0) (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C s))
     (s₀ : {s // s ∈ S}) (t' t : gaugeClass C s₀) :
     blockEntry (P.relativeGauge Q) (Sum.inl t'.val) (Sum.inl t.val) =
       P.classMatrix Q s₀ t' t • (classIntertwiner C s₀ t' * classIntertwinerInv C s₀ t) :=

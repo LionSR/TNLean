@@ -17,7 +17,6 @@ that are renormalization fixed points, following arXiv:1606.00608 Section 3.4
 ## Main results
 
 * `rfp_nt_structural`: a normal RFP tensor is already injective
-* `rfp_nt_structural_of_leftCanonical`: left-canonical normal RFP tensors are injective
 * `rfp_nt_cfii_diagonal_fixedPoint`: Appendix B / CFII reduction step — after unitary
   conjugation, a left-canonical normal RFP tensor has a diagonal positive-definite fixed point
 
@@ -112,19 +111,6 @@ theorem rfp_nt_structural {α : Type*} [Fintype α] (A : MPTensor α (Fin D))
     exact List.ne_nil_of_length_pos (by simpa using hNpos)
   exact le_antisymm le_top htop_le
 
-/-- Appendix B precursor without a separate nonzero side condition:
-for a left-canonical normal RFP tensor, the one-site Kraus span is already all of `M_D(ℂ)`.
-
-The left-canonical hypothesis is retained because this is the specialization stated in
-arXiv:1606.00608, Appendix B. The stronger theorem `rfp_nt_structural` shows that the
-normalization is not needed for this implication. -/
-theorem rfp_nt_structural_of_leftCanonical
-    (A : MPSTensor d D)
-    (hNT : Kraus.IsNormal A) (hRFP : IsTransferIdempotent A)
-    (_hLeft : ∑ i : Fin d, (A i)ᴴ * A i = 1) :
-    Kraus.IsInjective A :=
-  rfp_nt_structural A hNT hRFP
-
 /-- Appendix B / CFII reduction step:
 after unitary conjugation, a left-canonical normal RFP tensor has a diagonal
 positive-definite fixed point for its transfer map. -/
@@ -139,7 +125,7 @@ theorem rfp_nt_cfii_diagonal_fixedPoint [NeZero D]
                       * ((↑U : Matrix _ _ ℂ)ᴴ * A i * (↑U : Matrix _ _ ℂ)) = 1) ∧
         Kraus.mapLM (ι := Fin d) (n := Fin D)
           (fun i => (↑U : Matrix _ _ ℂ)ᴴ * A i * (↑U : Matrix _ _ ℂ)) Λ = Λ := by
-  have hInj : Kraus.IsInjective A := rfp_nt_structural_of_leftCanonical A hNT hRFP hLeft
+  have hInj : Kraus.IsInjective A := rfp_nt_structural A hNT hRFP
   have hIrrMap : IsIrreducibleMap (Kraus.mapLM (ι := Fin d) (n := Fin D) A) :=
     Kraus.injective_implies_irreducibleCP A hInj
   have hIrrTensor : Kraus.IsIrreducibleFamily (ι := Fin d) (n := Fin D) A :=

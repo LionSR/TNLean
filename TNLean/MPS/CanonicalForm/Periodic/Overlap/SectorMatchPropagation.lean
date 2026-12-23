@@ -743,7 +743,7 @@ theorem periodicOverlap_gaugeEquiv_of_sector_match
   -- Stage 3: contract the (reindexed) per-sector matches into a unitary global gauge.
   obtain ⟨ξ, Uglob, hξ, hUUstar, hUstarU, hconj⟩ :=
     sectorTensor_proportional_of_blockedMatch A B hA_lc hB_lc blocksA blocksB
-      hA_blocks_lc hB_blocks_lc hA_mpv hB_mpv hA_cyclic hB_cyclic hA_letter
+      hA_blocks_lc hB_blocks_lc hA_cyclic hB_cyclic hA_letter
       hB_letter (v₀ - u₀) (by
         -- Reindex `hprop` from `(u₀ + l, v₀ + l)` to
         -- `(u, u + (v₀ - u₀))` by taking `l = u - u₀`.

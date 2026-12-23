@@ -73,7 +73,7 @@ Source: arXiv:1703.09188, lines 2039--2041. This is a value for the displayed
 tensor, not the blocking-independent MPU index. -/
 theorem sourceIndexValue_rightShiftTensor (d : ℕ) [NeZero d] :
     sourceIndexValue (rightShiftTensor d)
-      (sourceRanks_pos_rightShiftTensor d).1 (sourceRanks_pos_rightShiftTensor d).2 =
+      =
         Real.logb 2 d := by
   have hd : (d : ℝ) ≠ 0 := by exact_mod_cast NeZero.ne d
   rw [sourceIndexValue, rightRank_rightShiftTensor, leftRank_rightShiftTensor,
@@ -87,7 +87,7 @@ Source: arXiv:1703.09188, lines 2039--2041. This is a value for the displayed
 tensor, not the blocking-independent MPU index. -/
 theorem sourceIndexValue_leftShiftTensor (d : ℕ) [NeZero d] :
     sourceIndexValue (leftShiftTensor d)
-      (sourceRanks_pos_leftShiftTensor d).1 (sourceRanks_pos_leftShiftTensor d).2 =
+      =
         -Real.logb 2 d := by
   have hd : (d : ℝ) ≠ 0 := by exact_mod_cast NeZero.ne d
   rw [sourceIndexValue, rightRank_leftShiftTensor, leftRank_leftShiftTensor,
@@ -100,7 +100,7 @@ theorem sourceIndexValue_leftShiftTensor (d : ℕ) [NeZero d] :
 Source: arXiv:1703.09188, lines 2037--2039. -/
 theorem sourceIndexValue_identityMPUTensor (d : ℕ) [NeZero d] :
     sourceIndexValue (identityMPUTensor d)
-      (sourceRanks_pos_identityMPUTensor d).1 (sourceRanks_pos_identityMPUTensor d).2 = 0 := by
+      = 0 := by
   apply sourceIndexValue_eq_zero_of_rightRank_eq_leftRank
   rw [rightRank_identityMPUTensor, leftRank_identityMPUTensor]
 
@@ -109,7 +109,7 @@ theorem sourceIndexValue_identityMPUTensor (d : ℕ) [NeZero d] :
 Source: arXiv:1703.09188, lines 2037--2039. -/
 theorem sourceIndexValue_shiftExampleU₁ (d : ℕ) [NeZero d] :
     sourceIndexValue (shiftExampleU₁ d)
-      (sourceRanks_pos_shiftExampleU₁ d).1 (sourceRanks_pos_shiftExampleU₁ d).2 = 0 := by
+      = 0 := by
   apply sourceIndexValue_eq_zero_of_rightRank_eq_leftRank
   simp only [shiftExampleU₁, rightRank_tensorProduct, leftRank_tensorProduct,
     rightRank_identityMPUTensor, leftRank_identityMPUTensor]
@@ -119,7 +119,7 @@ theorem sourceIndexValue_shiftExampleU₁ (d : ℕ) [NeZero d] :
 Source: arXiv:1703.09188, lines 2037--2039. -/
 theorem sourceIndexValue_shiftExampleU₂ (d : ℕ) [NeZero d] :
     sourceIndexValue (shiftExampleU₂ d)
-      (sourceRanks_pos_shiftExampleU₂ d).1 (sourceRanks_pos_shiftExampleU₂ d).2 = 0 := by
+      = 0 := by
   apply sourceIndexValue_eq_zero_of_rightRank_eq_leftRank
   simp only [shiftExampleU₂, rightRank_tensorProduct, leftRank_tensorProduct,
     rightRank_leftShiftTensor, rightRank_rightShiftTensor,
@@ -130,7 +130,7 @@ theorem sourceIndexValue_shiftExampleU₂ (d : ℕ) [NeZero d] :
 Source: arXiv:1703.09188, lines 2037--2039. -/
 theorem sourceIndexValue_shiftExampleU₃ (d : ℕ) [NeZero d] :
     sourceIndexValue (shiftExampleU₃ d)
-      (sourceRanks_pos_shiftExampleU₃ d).1 (sourceRanks_pos_shiftExampleU₃ d).2 = 0 := by
+      = 0 := by
   apply sourceIndexValue_eq_zero_of_rightRank_eq_leftRank
   simp only [shiftExampleU₃, rightRank_tensorProduct, leftRank_tensorProduct,
     rightRank_rightShiftTensor, rightRank_leftShiftTensor,

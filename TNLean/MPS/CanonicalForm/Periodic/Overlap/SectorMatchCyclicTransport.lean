@@ -694,12 +694,6 @@ lemma sectorTensor_proportional_of_blockedMatch
     (hB_blocks_lc :
       ∀ k, ∑ i : (Fin m → α),
         (blocksB k i)ᴴ * blocksB k i = 1)
-    (_hA_mpv :
-      SameMPV (Kraus.block A m)
-        (toTensorFromBlocks (μ := fun _ => 1) blocksA))
-    (_hB_mpv :
-      SameMPV (Kraus.block B m)
-        (toTensorFromBlocks (μ := fun _ => 1) blocksB))
     {PA PB : Fin m → MatrixAlg D}
     {φA : (k : Fin m) →
       Matrix (Fin (dimA k)) (Fin (dimA k)) ℂ ≃ₗ[ℂ] cornerSubmodule (PA k)}

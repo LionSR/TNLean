@@ -522,7 +522,7 @@ theorem _root_.MPTensor.IsCanonicalForm.exists_bnt_hasParentHamiltonianGroundSpa
             exact (hChainSup N).symm
       · intro N hN j
         exact chainGroundSpace_eq_mpvSubmodule_normal
-          (hNormal j).isNormal (hBlk j) hL₀ (by omega) (by omega) (by omega) (by omega)
+          (hBlk j) hL₀ (by omega) (by omega) (by omega) (by omega)
     have hLBound : L ≤ Lmax := by
       simpa [L, L₀, Lmax] using
         pow_four_add_one_le_three_mul_pow_five (NeZero.pos D)

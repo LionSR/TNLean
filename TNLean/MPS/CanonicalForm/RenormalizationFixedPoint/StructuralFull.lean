@@ -21,7 +21,7 @@ The proof is self-contained and contains the full appendix argument in the main
 ## Proof strategy
 
 The proof assembles the following ingredients:
-* `rfp_nt_structural_of_leftCanonical` — left-canonical normal RFP ⟹ injective
+* `rfp_nt_structural` — normal RFP ⟹ injective
 * `rfp_nt_cfii_diagonal_fixedPoint` — after unitary conjugation, a diagonal
   positive-definite fixed point for the transfer map exists
 * `transferMap_eq_fixedPointProj_of_isTransferIdempotent_injective` — for an injective
@@ -261,7 +261,7 @@ theorem rfp_nt_structural_full_sqSum (A : MPSTensor d D) [NeZero D]
       (∀ i, A i = X * Matrix.diagonal (fun k => (Λ k : ℂ)) * U i * X⁻¹) := by
   classical
   have hInjA : Kraus.IsInjective A :=
-    rfp_nt_structural_of_leftCanonical A hNT hRFP hLeft
+    rfp_nt_structural A hNT hRFP
   obtain ⟨U₀, ρ, hρ_pd, hρ_diag, hB_left, hB_fix⟩ :=
     rfp_nt_cfii_diagonal_fixedPoint A hNT hRFP hLeft
   let X : Mat := ↑U₀

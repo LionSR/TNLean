@@ -314,7 +314,7 @@ Source: arXiv:1606.00608, proof of Proposition 4.13, lines 1903--1921. -/
 theorem grouped_sector_gram_eq_pos_smul_one_of_dressing
     {M : MPOTensor d D} (hDressing : HasGroupedCornerGramDressing M)
     (μ : Fin r → ℂ) (V : (k : Fin r) → Matrix (Fin d) (Fin (dim k)) ℂ)
-    (_hDimPos : ∀ k, 0 < dim k)
+    (hDimPos : ∀ k, 0 < dim k)
     (hdim : ∀ j q, dim ((C).repr j) = dim ((C).enum j q))
     (hNormal : ∀ j q, Kraus.IsNormal
       (cast (congrArg (MPOTensor D) (hdim j q))
@@ -338,7 +338,7 @@ theorem grouped_sector_gram_eq_pos_smul_one_of_dressing
       (X j q : Matrix (Fin (dim ((C).enum j q)))
         (Fin (dim ((C).enum j q))) ℂ)ᴴ * X j q = (ω : ℂ) • 1 := by
   let : NeZero (dim ((C).enum j q)) :=
-    ⟨(_hDimPos ((C).enum j q)).ne'⟩
+    ⟨(hDimPos ((C).enum j q)).ne'⟩
   let A := cast (congrArg (MPOTensor D) (hdim j q))
     (blocks ((C).repr j))
   have hNormalA : Kraus.IsNormal A := hNormal j q

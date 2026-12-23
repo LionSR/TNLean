@@ -539,7 +539,7 @@ theorem pvbsPartitionFn_union_decouple {q : Fin n → ℂ} (hq0 : ∀ i, q i ≠
           mul_nonneg (by positivity) (pvbsPartitionFn_nonneg q l _)
         calc _ ≤ ((‖q i‖ ^ 2) ^ x.val * pvbsPartitionFn q l (A.erase i)) *
               ((‖q j‖ ^ 2) ^ x.val * pvbsPartitionFn q l (C.erase j)) :=
-            mul_le_mul (sum_wtSq_at_site_le q l A hi x) (sum_wtSq_at_site_le q l C hj x)
+            mul_le_mul (sum_wtSq_at_site_le q l A x) (sum_wtSq_at_site_le q l C x)
               (Finset.sum_nonneg fun _ _ => by
                 split_ifs
                 · exact Finset.prod_nonneg fun _ _ => by positivity

@@ -188,12 +188,12 @@ theorem majumdarGhosh_parentChainInteraction_three_gap {N : ℕ} (hN : 3 ≤ N) 
       simpa only [hval] using forall_hasEigenvalue_of_two_sub_hamiltonians hPL hPR hLL hLR
         majumdarGhoshEvenOpenGap_pos.le (by norm_num : (1 / 2 : ℝ) < 1)
         (hamiltonian_prefix_parentChainInteraction_gap_of_local_gap A
-          (R := 3) (n := 2 * r + 4) (q := 1) majumdarGhoshEvenOpenGap_pos
+          (R := 3) (n := 2 * r + 4) (q := 1)
           (majumdarGhosh_parentChainInteraction_three_gap_even ⟨r + 2, by omega⟩ (by omega)))
         (ManyBody.forall_hasEigenvalue_mono hle_23
           (hamiltonian_restrict_parentChainInteraction_gap_of_local_gap A
             (R := 3) (W := 4) (N := 2 * r + 5) (n := 2 * r + 5) (by omega) (by omega) (by omega)
-            le_rfl (κ := 2 / 3) (by norm_num) majumdarGhosh_parentChainInteraction_four_gap))
+            le_rfl (κ := 2 / 3) majumdarGhosh_parentChainInteraction_four_gap))
         hDefect
 
 /-- The open-chain range-three Majumdar–Ghosh parent Hamiltonian is uniformly gapped above `0`

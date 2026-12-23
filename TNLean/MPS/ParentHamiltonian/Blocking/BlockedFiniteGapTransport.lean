@@ -53,7 +53,7 @@ arXiv:cond-mat/9410110, Section 3, equations (3.12)--(3.14). -/
 theorem hamiltonian_chainTranslates_gap_of_blocked_gap
     (h : Matrix (Fin R → α) (Fin R → α) ℂ) (hh : h.PosSemidef)
     (hKN : K ≤ N) (hcover : R + L ≤ K * L + 1)
-    {γ : ℝ} (_hγ : 0 < γ)
+    {γ : ℝ}
     (hGap : ∀ z : ℂ, Module.End.HasEigenvalue
       (Matrix.toEuclideanLin
         ((chainTranslates K N (blockedInteractionMatrix h L K)).hamiltonian)) z →
@@ -140,7 +140,7 @@ theorem exists_aligned_hamiltonian_chainTranslates_gap_of_blocked_primitive_fami
       (ManyBody.Interaction.posSemidef_hamiltonian_chainTranslates hh (N * L)))
     (M := K) (δ := γ / (K * L + 1 - R : ℕ)) (div_pos hγ hM) ?_
   intro N hKN
-  exact hamiltonian_chainTranslates_gap_of_blocked_gap h hh hKN hcover hγ (hGap N)
+  exact hamiltonian_chainTranslates_gap_of_blocked_gap h hh hKN hcover (hGap N)
 
 /-- A periodic tensor and the eventual original open-chain kernel identity
 derive a uniform gap above the kernel at every period-divisible volume. No primitive

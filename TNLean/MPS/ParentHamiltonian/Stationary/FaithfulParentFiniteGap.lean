@@ -252,7 +252,7 @@ theorem exists_given_interaction_gap_of_leftCanonical_of_posDef_fixedPoint
   obtain ⟨R₀, hR₀, hCanonical⟩ :=
     exists_hamiltonian_parentChainInteraction_gap_of_leftCanonical_of_posDef_fixedPoint A hA hρ hFix
   exact exists_toEuclideanLin_hamiltonian_chainTranslates_gap_of_canonical_gaps_of_eventual_kernel
-    A hR₀ hCanonical h hh hKernel
+    A hCanonical h hh hKernel
 
 /-- The same given positive interaction has a uniform finite gap above the kernel and
 one literal infinite-volume commutator gap in every pure zero-energy state.

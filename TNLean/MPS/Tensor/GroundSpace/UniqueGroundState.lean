@@ -111,7 +111,6 @@ theorem closure_property_boundary_closing_product_eq_of_chainGroundSpace [Finite
     {A : MPTensor α (Fin D)} [NeZero D] {L₀ M : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) (hM : L₀ < M)
     {ψ : NSiteSpace α (M + 1)} {X : Matrix (Fin D) (Fin D) ℂ}
-    (_hψ : ψ ∈ chainGroundSpace A (L₀ + 1) (M + 1))
     (hψX : ψ = groundSpaceMap A (M + 1) X)
     (YAt : (i : Fin (M + 1)) → (Fin (M + 1) → α) →
       Matrix (Fin D) (Fin D) ℂ)
@@ -141,7 +140,6 @@ theorem closure_property_boundary_right_products_eq_of_chainGroundSpace [Finite 
     {A : MPTensor α (Fin D)} [NeZero D] {L₀ M : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) (hM : L₀ < M)
     {ψ : NSiteSpace α (M + 1)} {X : Matrix (Fin D) (Fin D) ℂ}
-    (hψ : ψ ∈ chainGroundSpace A (L₀ + 1) (M + 1))
     (hψX : ψ = groundSpaceMap A (M + 1) X)
     (YAt : (i : Fin (M + 1)) → (Fin (M + 1) → α) →
       Matrix (Fin D) (Fin D) ℂ)
@@ -163,7 +161,7 @@ theorem closure_property_boundary_right_products_eq_of_chainGroundSpace [Finite 
         Kraus.evalWord A (List.ofFn σ) = 0 :=
     fun σ => by
       have hprod := closure_property_boundary_closing_product_eq_of_chainGroundSpace
-        (A := A) hInj hL₀ hM hψ hψX YAt hYAt η μ j σ
+        (A := A) hInj hL₀ hM hψX YAt hYAt η μ j σ
       simpa [sub_mul, sub_eq_zero] using hprod
   have hsub :
       YAt ⟨M, by omega⟩ (wrappedMiddleBackground L₀ (M + 1) η μ) * A j -
@@ -209,7 +207,7 @@ theorem closure_property_fixed_boundary_letter_eq_of_chainGroundSpace [Finite α
     (mirrorMiddleBackground L₀ (M + 1) η μ) ψ
     (hYAt ⟨M + 1 - L₀, by omega⟩ (mirrorMiddleBackground L₀ (M + 1) η μ)) j
   have hProd := closure_property_boundary_right_products_eq_of_chainGroundSpace
-    (A := A) hInj hL₀ hM hψ hψX YAt hYAt η μ j
+    (A := A) hInj hL₀ hM hψX YAt hYAt η μ j
   exact hLeft.trans ((congrArg (fun Y => groundSpaceMap A L₀ Y) hProd).trans hRight.symm)
 
 /-- Restriction equality \(B^+_{\eta,\mu}=B^-_{\eta,\mu}\) for the two
@@ -242,7 +240,7 @@ theorem closure_property_boundary_restriction_eq_of_chainGroundSpace [Finite α]
     (hYAt ⟨M + 1 - L₀, by omega⟩
       (mirrorMiddleBackground L₀ (M + 1) η μ)) ?_
   exact closure_property_boundary_right_products_eq_of_chainGroundSpace
-    (A := A) hInj hL₀ hM hψ hψX YAt hYAt η μ
+    (A := A) hInj hL₀ hM hψX YAt hYAt η μ
 
 /-- Boundary matrices agree once their right-products with every \(A^j\) agree:
 \(Y^+_{\tau^+_\eta(\mu)}A^j=Y^-_{\tau^-_\eta(\mu)}A^j\Rightarrow
@@ -308,7 +306,7 @@ theorem wrapped_mirror_witness_agree_of_chainGroundSpace [Finite α]
       (fun a => (hMirror a τm).symm.trans (hMirrorAt a τm))
   rw [hYwrap_eq, hYmirror_eq]
   exact closure_property_boundary_right_products_eq_of_chainGroundSpace
-    (A := A) hInj hL₀ (by omega : L₀ < M) hψred hψX YAt hYAt η μ j
+    (A := A) hInj hL₀ (by omega : L₀ < M) hψX YAt hYAt η μ j
 
 /-- At the source-minimal length \(N=L₀+1\), the full-ring cyclic
 change-of-cut argument proves the containment of the chain ground space in
@@ -357,7 +355,7 @@ theorem chainGroundSpace_le_mpvSubmodule_of_isNBlkInjective_full_ring [Finite α
 The equality case uses the full-ring cyclic change-of-cut argument above. -/
 theorem chainGroundSpace_le_mpvSubmodule_of_normal_range_reduction [Finite α]
     {A : MPTensor α (Fin D)} [NeZero D]
-    (_hA : Kraus.IsNormal A) {L₀ : ℕ} (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀)
+    {L₀ : ℕ} (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀)
     {L N : ℕ} (hN : 2 ≤ N) (hL : L₀ < L) (hLN : L ≤ N)
     (hNlarge : L₀ + 1 ≤ N) :
     chainGroundSpace A L N ≤ mpvSubmodule A N := by
@@ -379,7 +377,7 @@ theorem chainGroundSpace_le_mpvSubmodule_of_normal_range_reduction [Finite α]
 \(L>L₀\) and \(L₀+1\le N\), by arXiv:2011.12127, Section IV.C,
 lines 2078--2090. -/
 theorem chainGroundSpace_eq_mpvSubmodule_normal [Finite α] {A : MPTensor α (Fin D)} [NeZero D]
-    (hA : Kraus.IsNormal A) {L₀ : ℕ} (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀)
+    {L₀ : ℕ} (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀)
     {L N : ℕ} (hN : 2 ≤ N) (hL : L₀ < L) (hLN : L ≤ N)
     (hNlarge : L₀ + 1 ≤ N) :
     chainGroundSpace A L N = mpvSubmodule A N := by
@@ -387,7 +385,7 @@ theorem chainGroundSpace_eq_mpvSubmodule_normal [Finite α] {A : MPTensor α (Fi
   have : Fintype α := Fintype.ofFinite α
   apply le_antisymm
   · exact chainGroundSpace_le_mpvSubmodule_of_normal_range_reduction
-      hA hInj hL₀ hN hL hLN hNlarge
+      hInj hL₀ hN hL hLN hNlarge
   · intro ψ hψ
     rw [mpvSubmodule, Submodule.mem_span_singleton] at hψ
     obtain ⟨c, rfl⟩ := hψ

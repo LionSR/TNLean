@@ -554,7 +554,7 @@ theorem verticalCF_of_grouping_and_gramDressing (M : MPOTensor d D)
           X j q = (omega : ℂ) • 1 := by
     intro j q
     apply grouped_sector_gram_eq_pos_smul_one_of_dressing blocks
-      (M := M) (μ := mu) (V := V) (_hDimPos := hDimPos) (hdim := hdim)
+      (M := M) (μ := mu) (V := V) (hDimPos := hDimPos) (hdim := hdim)
         (X := X) (ζ := zeta) (hXDist := hXDist) (hCoeffPos := hCoeffPos)
         (hCorner := hGroupedCorner) (j := j) (q := q)
     · exact hDressing

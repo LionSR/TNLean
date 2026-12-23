@@ -186,7 +186,7 @@ This is the full-ring closure-property comparison in arXiv:2011.12127,
 Section IV.C, lines 2078--2079. -/
 theorem full_ring_boundary_intertwines_of_cyclicTranslate_groundSpaceMap_eq [Finite α]
     {A : MPTensor α (Fin D)} {L₀ : ℕ} (hInj : Kraus.IsNBlkInjective A L₀)
-    (_hL₀ : 0 < L₀) (X Y : Matrix (Fin D) (Fin D) ℂ)
+    (X Y : Matrix (Fin D) (Fin D) ℂ)
     (hEq : cyclicTranslateState (⟨L₀, by omega⟩ : Fin (L₀ + 1))
         (groundSpaceMap A (L₀ + 1) X) = groundSpaceMap A (L₀ + 1) Y) :
     ∀ a : α, X * A a = A a * Y := by
@@ -233,7 +233,7 @@ theorem full_ring_boundary_intertwines_of_chainGroundSpace [Finite α]
       Y i * A a = A a * Y (s + i) := by
     intro i a
     apply full_ring_boundary_intertwines_of_cyclicTranslate_groundSpaceMap_eq
-      hInj hL₀
+      hInj
     rw [← hY i, ← hY (s + i), cyclicTranslateState_add]
   have hPath : ∀ (w : List α) (i : Fin (L₀ + 1)),
       Y i * Kraus.evalWord A w =

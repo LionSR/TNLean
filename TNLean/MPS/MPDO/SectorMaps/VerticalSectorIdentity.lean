@@ -322,7 +322,7 @@ theorem fixedPointProductSpan_finrank_le_of_densityBlocks
     (hSchwarz : Matrix.IsSchwarzDirectSumMap
       (Matrix.directSumTraceAdjointMap F))
     {ρ : VerticalSectorAlgebra dim} (hρ : ∀ k, (ρ k).PosDef)
-    (hρfix : F ρ = ρ) (L : ℕ) (_hL : 0 < L) :
+    (hρfix : F ρ = ρ) (L : ℕ) :
     Module.finrank ℂ (fixedPointProductSpan L F) ≤
       Module.finrank ℂ F.fixedSubmodule := by
   let s := (k : Fin g) × Fin (dim k)
@@ -506,7 +506,7 @@ theorem eq_id_of_weightedVerticalBondContractions_fixed_of_traceAdjointSchwarz
   apply eq_id_of_weightedVerticalBondContractions_fixed_of_productSpan_finrank_le
     m A F hSpan hFixed
   exact fixedPointProductSpan_finrank_le_of_densityBlocks
-    hF hTP hSchwarz hρ hρFixed L hL
+    hF hTP hSchwarz hρ hρFixed L
 
 end MPOTensor
 end

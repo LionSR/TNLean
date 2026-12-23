@@ -129,7 +129,7 @@ Kronecker product: for every positive $N$,
 $\rho^{(N)}(M)=I^{\otimes N}+\sigma_z^{\otimes N}$.
 
 Source: CPSV16, arXiv:1606.00608, Example 4.12, lines 933--936. -/
-theorem rho_eq_piKronecker (N : ℕ) (_hN : 0 < N) :
+theorem rho_eq_piKronecker (N : ℕ) :
     mpo M N =
       Matrix.piKronecker (fun _ : Fin N => (1 : Matrix (Fin 2) (Fin 2) ℂ)) +
       Matrix.piKronecker (fun _ : Fin N => sigmaZ) := by

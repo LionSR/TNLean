@@ -133,14 +133,14 @@ theorem isViableMPS
 iteration invariant. -/
 theorem ofRationalViableMPSData
     {H : ℕ} {Γ : EuclideanSpace ℂ (Fin L → Fin q)} {s b : ℕ} {δ : ℝ} {i : ℕ}
-    {S : Finset (LeftBlockVector L q i)} (hH : 0 < H) (hiL : i ≤ L)
+    {S : Finset (LeftBlockVector L q i)} (hiL : i ≤ L)
     (D : RationalViableMPSDataOfHeight H Γ s b δ S) :
     RationalCoordinateViableMPSDataOfHeight
       (RationalLeftOpenMPSRepresentationOfHeight.coordinateHeightBound H b i)
       Γ s b δ S where
   card_le := D.card_le
   isLeftOpenMPS v := (D.representation v).data.isLeftOpenMPS
-  coordinate_height v x := (D.representation v).coordinate_height_le hH hiL x
+  coordinate_height v x := (D.representation v).coordinate_height_le hiL x
   viable := D.viable
 
 /-- The one-site LVV extension preserves a uniform rational physical-coordinate

@@ -471,7 +471,6 @@ arXiv:0802.0447).  The proof identifies `V A_i V†` as an alternative
 Kraus family for the same channel and applies rectangular Kraus
 freedom. -/
 theorem condC2_imp_condC1_of_injective
-    (_hA : Kraus.IsInjective A)
     (hV : V * Vᴴ = 1)
     (hC2 : CondC2 A V) :
     ∃ u : Matrix (Fin d) (Fin d) ℂ, u * uᴴ = 1 ∧ CondC1 A u V := by

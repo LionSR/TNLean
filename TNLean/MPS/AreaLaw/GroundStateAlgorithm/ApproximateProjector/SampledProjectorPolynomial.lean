@@ -194,20 +194,6 @@ theorem exists_sampledProjectorWordCount_polynomial_explicit_degree {q : ℕ}
   push_cast
   nlinarith only [hceil, hbound, hLpown]
 
-/-- Existential-degree form of
-`exists_sampledProjectorWordCount_polynomial_explicit_degree`, retained for
-applications that only require polynomial growth. -/
-theorem exists_sampledProjectorWordCount_polynomial {q : ℕ} (hq : 1 ≤ q) (s : ℕ)
-    {c Δ B : ℝ} (hc : 0 < c) (hc1 : c ≤ 1) (hΔ : 0 < Δ) :
-    ∃ (C : ℝ) (p : ℕ), 1 ≤ C ∧ ∀ (L : ℕ) (E₀ : ℝ), 1 ≤ L →
-      0 ≤ E₀ → E₀ + 1 ≤ L → E₀ / Δ ≤ B →
-      (sampledProjectorWordCount q L E₀ (c / (L : ℝ) ^ s)
-        ⌈((L - E₀) / Δ) * Real.log (1 / (c / (L : ℝ) ^ s))⌉₊ : ℝ) ≤ C * (L : ℝ) ^ p := by
-  obtain ⟨C, hC, hcount⟩ :=
-    exists_sampledProjectorWordCount_polynomial_explicit_degree hq s hc hc1 hΔ
-  exact ⟨C, sampledProjectorWordDegree s B, hC, hcount⟩
-
-
 /-- The simultaneous letter bound grows logarithmically in the length with
 the explicit slope `sampledProjectorLetterSlope s Δ B`. LVV13, Corollary
 `c:agsp`, lines 626–649. -/

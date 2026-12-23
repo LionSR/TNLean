@@ -826,13 +826,13 @@ private theorem pvbsBoundPairCfg_of_two_le {N : ℕ} {a b : Fin n} {x : Fin N} (
     pvbsBoundPairCfg a b x = 0 := by
   simp [pvbsBoundPairCfg, show x.val ≠ 0 by omega, show x.val ≠ 1 by omega]
 /-- Normalized bosonic adjacent two-species bound pair `(|1,2,0⋯0⟩ + |2,1,0⋯0⟩) / √2`. -/
-noncomputable def pvbsMultiBoundPair {N : ℕ} (hn : 2 ≤ n) (_hN : 3 ≤ N) : MSpace n N :=
+noncomputable def pvbsMultiBoundPair {N : ℕ} (hn : 2 ≤ n) : MSpace n N :=
   ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ • (single (pvbsBoundPairCfg ⟨0, by omega⟩ ⟨1, by omega⟩) (1 : ℂ) +
     single (pvbsBoundPairCfg ⟨1, by omega⟩ ⟨0, by omega⟩) (1 : ℂ))
 /-- Exact norm (`1`), particle number (`2`), and periodic energy (`1`) of `pvbsMultiBoundPair`
 for `n ≥ 2`, `N ≥ 3`, equal nonzero `q i = c`, and `η = 1`. -/
 theorem pvbsMultiBoundPair_energy {N : ℕ} (hn : 2 ≤ n) (hN : 3 ≤ N) {c : ℂ} (hc : c ≠ 0) :
-    haveI : NeZero N := ⟨by omega⟩; let φ := pvbsMultiBoundPair (N := N) hn hN
+    haveI : NeZero N := ⟨by omega⟩; let φ := pvbsMultiBoundPair (N := N) hn
     ‖φ‖ = 1 ∧ (⟪φ, toEuclideanLin (pvbsTotalNumberMatrix n N) φ⟫_ℂ).re = 2 ∧
       (⟪φ, toEuclideanLin (Hring (fun _ : Fin n => c) (fun _ _ => 1) N).hamiltonian φ⟫_ℂ).re = 1 :=
   by
@@ -841,7 +841,7 @@ theorem pvbsMultiBoundPair_energy {N : ℕ} (hn : 2 ≤ n) (hN : 3 ≤ N) {c : �
   let sp0 : Fin n := ⟨0, by omega⟩; let sp1 : Fin n := ⟨1, by omega⟩
   let s01 := pvbsBoundPairCfg (N := N) sp0 sp1; let s10 := pvbsBoundPairCfg (N := N) sp1 sp0
   let e0 : Fin N := ⟨0, by omega⟩; let e1 : Fin N := ⟨1, by omega⟩
-  let eL : Fin N := ⟨N - 1, by omega⟩; let φ := pvbsMultiBoundPair (N := N) hn hN
+  let eL : Fin N := ⟨N - 1, by omega⟩; let φ := pvbsMultiBoundPair (N := N) hn
   let u : MSpace n N := single s01 1 + single s10 1
   have hne : s01 ≠ s10 := fun h => by
     simpa [s01, s10, pvbsBoundPairCfg, sp0, sp1, e0, Fin.ext_iff] using congrFun h e0
@@ -932,7 +932,7 @@ theorem not_linear_number_lower_bound_pvbsMultiRing {N : ℕ} (hn : 2 ≤ n) (hN
       (⟪v, toEuclideanLin (Hring (fun _ : Fin n => c) (fun _ _ => 1) N).hamiltonian v⟫_ℂ).re := by
   let : NeZero N := ⟨by omega⟩; intro hbound
   obtain ⟨_, hnum, henergy⟩ := pvbsMultiBoundPair_energy hn hN hc
-  have h1 := hbound (pvbsMultiBoundPair hn hN); rw [hnum, henergy] at h1
+  have h1 := hbound (pvbsMultiBoundPair hn); rw [hnum, henergy] at h1
   have hlt : 1 < 2 * ((‖c‖ - 1) ^ 2 / (1 + ‖c‖ ^ 2)) := by
     rw [← mul_div_assoc, one_lt_div (by positivity)]
     have := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)

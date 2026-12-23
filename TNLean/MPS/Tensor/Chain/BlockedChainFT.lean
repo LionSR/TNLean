@@ -43,7 +43,7 @@ the blocked chains are gauge equivalent. -/
 theorem fundamentalTheorem_blockedChain
     {α : Type*} [Finite α] {D : ℕ}
     (A B : MPTensor α (Fin D)) (L n : ℕ)
-    (hn : 0 < n) (hD : 0 < D)
+    (hn : 0 < n)
     (hA_block : Kraus.IsNBlkInjective A L)
     (hMPV : MPTensor.SameMPV
       (MPSTensor.chainCombinedTensor (blockedChain A L n))
@@ -52,7 +52,7 @@ theorem fundamentalTheorem_blockedChain
   fundamentalTheorem_injective_chain
     (blockedChain A L n)
     (blockedChain B L n)
-    hn hD
+    hn
     (blockedChain_isInjective A L n hA_block)
     hMPV
 

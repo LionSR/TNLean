@@ -329,7 +329,7 @@ theorem aklt_chainGroundSpace_two_eq_mpvSubmodule {N : ℕ} (hN : 3 ≤ N) :
     chainGroundSpace akltTensor 2 N = mpvSubmodule akltTensor N := by
   apply le_antisymm
   · refine (aklt_chainGroundSpace_two_le_chainGroundSpace_three hN).trans ?_
-    rw [chainGroundSpace_eq_mpvSubmodule_normal aklt_isNormal aklt_isNBlkInjective_two
+    rw [chainGroundSpace_eq_mpvSubmodule_normal aklt_isNBlkInjective_two
       (by norm_num) (by omega) (by norm_num) hN (by omega)]
   · intro ψ hψ
     rw [mpvSubmodule, Submodule.mem_span_singleton] at hψ

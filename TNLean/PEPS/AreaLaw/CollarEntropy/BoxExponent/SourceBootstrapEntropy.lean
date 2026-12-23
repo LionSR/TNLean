@@ -105,7 +105,7 @@ private theorem restored_entropy_le_of_selected_rough_comparisons
   have htyp := regionEntropy_le_of_rough_typical_comparisons
     Ωt hΩt X E w hz hE (C := 3) (τ := τ) (a := a) (Edef := Edef)
     (Bsh := Bsh) (Bexc := Bexc) (F := values) (d := defects)
-    (by norm_num) hτ hτhalf ha hEdef
+    (by norm_num) hτ hEdef
     (by simpa only [show 2 * (3 : ℝ) = 6 by norm_num] using hsmall)
     hrU hrL hrE (hpicked.mono fun _ hk ↦ hk.1)
     (hpicked.mono fun _ hk ↦ hk.2.1)

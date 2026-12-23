@@ -45,7 +45,7 @@ theorem norm_inner_fnwBoundaryMapCLM_sub_rhoWeighted_le_fnwMixingQuantity
     weighted_matrix_norm_instances (Fin D) ρ hρ in
     ‖inner ℂ (fnwBoundaryMapCLM ρ hρ A N B)
         (fnwBoundaryMapCLM ρ hρ A N C) - inner ℂ B C‖ ≤
-      fnwMixingQuantity ρ hρ A htr N * ‖B‖ * ‖C‖ := by
+      fnwMixingQuantity ρ hρ A N * ‖B‖ * ‖C‖ := by
   classical
   weighted_matrix_norm_instances (Fin D) ρ hρ
   simpa only [fnwMixingQuantity, fnwTraceInverseFactor] using
@@ -59,7 +59,7 @@ theorem abs_fnwBoundaryMapCLM_norm_sq_sub_rhoWeighted_norm_sq_le
     (A : MPTensor α (Fin D)) (N : ℕ) (B : Mat) :
     weighted_matrix_norm_instances (Fin D) ρ hρ in
     |‖fnwBoundaryMapCLM ρ hρ A N B‖ ^ 2 - ‖B‖ ^ 2| ≤
-      fnwMixingQuantity ρ hρ A htr N * ‖B‖ ^ 2 := by
+      fnwMixingQuantity ρ hρ A N * ‖B‖ ^ 2 := by
   classical
   weighted_matrix_norm_instances (Fin D) ρ hρ
   have hbound :=
@@ -74,8 +74,8 @@ theorem abs_fnwBoundaryMapCLM_norm_sq_sub_rhoWeighted_norm_sq_le
       rw [inner_self_eq_norm_sq_to_K, inner_self_eq_norm_sq_to_K]
       congr 1
       norm_cast
-    _ ≤ fnwMixingQuantity ρ hρ A htr N * ‖B‖ * ‖B‖ := hbound
-    _ = fnwMixingQuantity ρ hρ A htr N * ‖B‖ ^ 2 := by ring
+    _ ≤ fnwMixingQuantity ρ hρ A N * ‖B‖ * ‖B‖ := hbound
+    _ = fnwMixingQuantity ρ hρ A N * ‖B‖ ^ 2 := by ring
 
 omit [DecidableEq α] in
 /-- Equation (5.9) gives the quadratic lower estimate
@@ -85,7 +85,7 @@ theorem one_sub_fnwMixingQuantity_mul_norm_sq_le_fnwBoundaryMapCLM_norm_sq
     (ρ : Mat) (hρ : ρ.PosDef) (htr : Matrix.trace ρ = 1)
     (A : MPTensor α (Fin D)) (N : ℕ) (B : Mat) :
     weighted_matrix_norm_instances (Fin D) ρ hρ in
-    (1 - fnwMixingQuantity ρ hρ A htr N) * ‖B‖ ^ 2 ≤
+    (1 - fnwMixingQuantity ρ hρ A N) * ‖B‖ ^ 2 ≤
       ‖fnwBoundaryMapCLM ρ hρ A N B‖ ^ 2 := by
   classical
   weighted_matrix_norm_instances (Fin D) ρ hρ
@@ -344,7 +344,7 @@ omit [DecidableEq α] in
 theorem one_sub_fnwMixingQuantity_le_fnwLowerBoundaryConstant [NeZero D]
     (ρ : Mat) (hρ : ρ.PosDef) (htr : Matrix.trace ρ = 1)
     (A : MPTensor α (Fin D)) (N : ℕ) :
-    1 - fnwMixingQuantity ρ hρ A htr N ≤
+    1 - fnwMixingQuantity ρ hρ A N ≤
       fnwLowerBoundaryConstant ρ hρ A N := by
   classical
   rw [le_fnwLowerBoundaryConstant_iff]
@@ -357,7 +357,7 @@ quantity is strictly below one. -/
 theorem fnwLowerBoundaryConstant_pos [NeZero D]
     (ρ : Mat) (hρ : ρ.PosDef) (htr : Matrix.trace ρ = 1)
     (A : MPTensor α (Fin D)) (N : ℕ)
-    (ha : fnwMixingQuantity ρ hρ A htr N < 1) :
+    (ha : fnwMixingQuantity ρ hρ A N < 1) :
     0 < fnwLowerBoundaryConstant ρ hρ A N := by
   classical
   exact lt_of_lt_of_le (sub_pos.mpr ha)

@@ -49,7 +49,7 @@ variable {α : Type*} [Fintype α]
 some trace in that subsequence is nonzero. -/
 private lemma exists_trace_pow_mul_ne_zero {D : ℕ}
     (M : Matrix (Fin D) (Fin D) ℂ) (hM : Matrix.trace M ≠ 0)
-    (p : ℕ) (_hp : 0 < p) :
+    (p : ℕ) :
     ∃ q : ℕ, 0 < q ∧ Matrix.trace (M ^ (p * q)) ≠ 0 := by
   classical
   by_contra h
@@ -75,7 +75,7 @@ omit [Fintype α] in
 length after every physical blocking. -/
 private lemma exists_mpv_block_ne_zero [Finite α] {D : ℕ} (A : MPTensor α (Fin D))
     (hNZ : ∃ N : ℕ, 0 < N ∧ ∃ σ : Fin N → α, mpv A σ ≠ 0)
-    (p : ℕ) (hp : 0 < p) :
+    (p : ℕ) :
     ∃ N : ℕ, 0 < N ∧ ∃ σ : Fin N → Fin p → α, mpv (Kraus.block A p) σ ≠ 0 := by
   have : Fintype α := Fintype.ofFinite α
   classical
@@ -84,7 +84,7 @@ private lemma exists_mpv_block_ne_zero [Finite α] {D : ℕ} (A : MPTensor α (F
   let M := Kraus.evalWord A w
   have hM : Matrix.trace M ≠ 0 := by
     simpa [mpv, coeff, M, w] using hσ₀
-  obtain ⟨q, hq, htrace⟩ := exists_trace_pow_mul_ne_zero M hM p hp
+  obtain ⟨q, hq, htrace⟩ := exists_trace_pow_mul_ne_zero M hM p
   have heval : ∀ r : ℕ, Kraus.evalWord A (List.replicate r w).flatten = M ^ r := by
     intro r
     induction r with
@@ -219,7 +219,7 @@ theorem exists_isLeftCanonicalBNTPresentation_afterBlocking_pos_normalized
   have hr : 0 < r := by
     rcases Nat.eq_zero_or_pos r with hr0 | hpos
     · exfalso
-      obtain ⟨N, hN, σ, hσ⟩ := exists_mpv_block_ne_zero A hNZ p hp
+      obtain ⟨N, hN, σ, hσ⟩ := exists_mpv_block_ne_zero A hNZ p
       apply hσ
       rw [hSamePos N hN σ, mpv_toTensorFromBlocks_eq_sum]
       subst hr0

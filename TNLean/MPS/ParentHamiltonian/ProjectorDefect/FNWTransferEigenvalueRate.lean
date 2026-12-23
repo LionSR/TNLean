@@ -60,17 +60,17 @@ theorem fnwTransfer_hasEigenvalue_of_remainder [NeZero D]
     {A : MPTensor α (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hP : Kraus.HasComplementaryFixedPointGap A ρ) {ν : ℂ} (hν0 : ν ≠ 0)
     (hν : Module.End.HasEigenvalue
-      (fnwTransferMap A - fnwLimitMap ρ hP.trace_ne_zero) ν) :
+      (fnwTransferMap A - fnwLimitMap ρ) ν) :
     Module.End.HasEigenvalue (fnwTransferMap A) ν := by
   classical
   obtain ⟨X, hX⟩ := hν.exists_hasEigenvector
-  have hzero : fnwLimitMap ρ hP.trace_ne_zero *
-      (fnwTransferMap A - fnwLimitMap ρ hP.trace_ne_zero) = 0 := by
-    rw [mul_sub, fnwLimitMap_mul_fnwTransferMap A ρ hP.trace_ne_zero
-      hP.fixedPoint_is_fixed, fnwLimitMap_mul_self, sub_self]
-  have hPX : fnwLimitMap ρ hP.trace_ne_zero X = 0 := by
+  have hzero : fnwLimitMap ρ *
+      (fnwTransferMap A - fnwLimitMap ρ) = 0 := by
+    rw [mul_sub, fnwLimitMap_mul_fnwTransferMap A ρ
+      hP.fixedPoint_is_fixed, fnwLimitMap_mul_self ρ hP.trace_ne_zero, sub_self]
+  have hPX : fnwLimitMap ρ X = 0 := by
     apply (smul_eq_zero.mp
-      (show ν • fnwLimitMap ρ hP.trace_ne_zero X = 0 from ?_)).resolve_left hν0
+      (show ν • fnwLimitMap ρ X = 0 from ?_)).resolve_left hν0
     simpa only [mul_apply_eq_comp, hX.apply_eq_smul, _root_.map_smul, LinearMap.zero_apply]
       using LinearMap.congr_fun hzero X
   exact Module.End.hasEigenvalue_of_hasEigenvector
@@ -87,13 +87,13 @@ theorem fnwWeightedRemainderSpectralRadius_lt_of_transfer_eigenvalues
     (hrate : 0 < rate)
     (hEigen : ∀ ν : ℂ, Module.End.HasEigenvalue (fnwTransferMap A) ν →
       ν ≠ 1 → ‖ν‖ < (rate : ℝ)) :
-    fnwWeightedRemainderSpectralRadius ρ hρ A hP.trace_ne_zero < (rate : ℝ≥0∞) := by
+    fnwWeightedRemainderSpectralRadius ρ hρ A < (rate : ℝ≥0∞) := by
   classical
   weighted_matrix_norm_instances (Fin D) ρ hρ
   apply spectrum.spectralRadius_lt_of_forall_lt
   intro ν hν
   have hEig : Module.End.HasEigenvalue
-      (fnwTransferMap A - fnwLimitMap ρ hP.trace_ne_zero) ν :=
+      (fnwTransferMap A - fnwLimitMap ρ) ν :=
     Module.End.hasEigenvalue_iff_mem_spectrum.mpr
       (by simpa only [AlgEquiv.spectrum_eq] using hν)
   by_cases hν0 : ν = 0
@@ -109,14 +109,14 @@ rate, with a positive rate-dependent prefactor. The dimension-only constant
 in the source projector estimate is not asserted. -/
 theorem exists_fnwMixingQuantity_le_geometric_of_transfer_eigenvalues
     [NeZero D] {A : MPTensor α (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ}
-    (hP : Kraus.HasComplementaryFixedPointGap A ρ) (hρ : ρ.PosDef) (htr : Matrix.trace ρ = 1)
+    (hP : Kraus.HasComplementaryFixedPointGap A ρ) (hρ : ρ.PosDef)
     (rate : ℝ≥0) (hrate : 0 < rate)
     (hEigen : ∀ ν : ℂ, Module.End.HasEigenvalue (fnwTransferMap A) ν →
       ν ≠ 1 → ‖ν‖ < (rate : ℝ)) :
     ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 1 ≤ n →
-      fnwMixingQuantity ρ hρ A htr n ≤ C * (rate : ℝ) ^ n := by
+      fnwMixingQuantity ρ hρ A n ≤ C * (rate : ℝ) ^ n := by
   classical
-  exact hP.exists_fnwMixingQuantity_le_geometric hρ htr rate
+  exact hP.exists_fnwMixingQuantity_le_geometric hρ rate
       (hP.fnwWeightedRemainderSpectralRadius_lt_of_transfer_eigenvalues hρ rate hrate hEigen)
 
 end Kraus.HasComplementaryFixedPointGap
@@ -139,16 +139,16 @@ version of Nachtergaele's `boundAm` with the rate-dependent onset specified
 in the module's scope-restriction statement. -/
 theorem _root_.Kraus.HasComplementaryFixedPointGap.eventually_fnwMixingQuantity_le_of_pos_prefactor
     [NeZero D] {A : MPTensor α (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ}
-    (hP : Kraus.HasComplementaryFixedPointGap A ρ) (hρ : ρ.PosDef) (htr : Matrix.trace ρ = 1)
+    (hP : Kraus.HasComplementaryFixedPointGap A ρ) (hρ : ρ.PosDef)
     (rate : ℝ≥0) (hrate : 0 < rate)
     (hEigen : ∀ ν : ℂ, Module.End.HasEigenvalue (fnwTransferMap A) ν →
       ν ≠ 1 → ‖ν‖ < (rate : ℝ)) {c : ℝ} (hc : 0 < c) :
-    ∀ᶠ n : ℕ in atTop, fnwMixingQuantity ρ hρ A htr n ≤ c * (rate : ℝ) ^ n := by
+    ∀ᶠ n : ℕ in atTop, fnwMixingQuantity ρ hρ A n ≤ c * (rate : ℝ) ^ n := by
   classical
   obtain ⟨μ, hμ, hμrate⟩ := ENNReal.lt_iff_exists_nnreal_btwn.mp
     (hP.fnwWeightedRemainderSpectralRadius_lt_of_transfer_eigenvalues hρ rate hrate hEigen)
   obtain ⟨C, hC, hbound⟩ :=
-    hP.exists_fnwMixingQuantity_le_geometric hρ htr μ hμ
+    hP.exists_fnwMixingQuantity_le_geometric hρ μ hμ
   have hsmall := (isLittleO_pow_pow_of_lt_left μ.coe_nonneg
     (show (μ : ℝ) < (rate : ℝ) by exact_mod_cast hμrate)).bound (div_pos hc hC)
   filter_upwards [hsmall, eventually_ge_atTop (1 : ℕ)] with n hn hn1
@@ -156,7 +156,7 @@ theorem _root_.Kraus.HasComplementaryFixedPointGap.eventually_fnwMixingQuantity_
     simpa only [Real.norm_of_nonneg (pow_nonneg μ.coe_nonneg n),
       Real.norm_of_nonneg (pow_nonneg rate.coe_nonneg n)] using hn
   calc
-    fnwMixingQuantity ρ hρ A htr n ≤ C * (μ : ℝ) ^ n := hbound n hn1
+    fnwMixingQuantity ρ hρ A n ≤ C * (μ : ℝ) ^ n := hbound n hn1
     _ ≤ C * (c / C * (rate : ℝ) ^ n) := mul_le_mul_of_nonneg_left hn' hC.le
     _ = c * (rate : ℝ) ^ n := by field_simp
 
@@ -185,12 +185,12 @@ theorem _root_.Kraus.HasComplementaryFixedPointGap.eventually_projector_defect_l
       (tendsto_pow_atTop_nhds_zero_of_lt_one rate.coe_nonneg
         (show (rate : ℝ) < 1 by exact_mod_cast hrate1))
   filter_upwards [hP.eventually_fnwMixingQuantity_le_of_pos_prefactor
-    hρ htr rate hrate hEigen hc, eventually_ge_atTop L,
+    hρ rate hrate hEigen hc, eventually_ge_atTop L,
     hdecay.eventually (eventually_lt_nhds (show (0 : ℝ) < 1 by norm_num))]
     with m hmix hLm hsmall
   exact ⟨hsmall, fun r ℓ hℓ ↦
     wholeIncrement_groundProjection_defect_le_fnw_geometric ρ hρ htr A hP.norm
-      hP.fixedPoint_is_fixed hInj hL hLm hmix hsmall r ℓ hℓ⟩
+      hP.fixedPoint_is_fixed hInj hLm hmix hsmall r ℓ⟩
 
 end MPSTensor
 

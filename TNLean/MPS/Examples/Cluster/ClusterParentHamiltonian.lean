@@ -346,7 +346,7 @@ theorem cluster_iInf_eigenspace_eq_mpvSubmodule {N : ℕ} (hN : 3 ≤ N) :
     (⨅ i : Fin N, Module.End.eigenspace (clusterChainStabilizer i) 1) =
       mpvSubmodule clusterTensor N := by
   rw [cluster_iInf_eigenspace_eq_chainGroundSpace hN]
-  exact chainGroundSpace_eq_mpvSubmodule_normal cluster_isNormal cluster_isNBlkInjective_two
+  exact chainGroundSpace_eq_mpvSubmodule_normal cluster_isNBlkInjective_two
     (by norm_num) (by omega) (by norm_num) hN (by omega)
 
 end MPSTensor

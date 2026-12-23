@@ -71,26 +71,26 @@ theorem wholeIncrement_groundProjection_defect_le_fnw_geometric [NeZero D]
     (ρ : Mat) (hρ : ρ.PosDef) (htr : Matrix.trace ρ = 1)
     (A : MPTensor α (Fin D)) (hA : IsLeftCanonical A)
     (hρfix : Kraus.mapLM A ρ = ρ) {L m : ℕ}
-    (hInj : Kraus.IsNBlkInjective A L) (hL : 0 < L) (hLm : L ≤ m)
+    (hInj : Kraus.IsNBlkInjective A L) (hLm : L ≤ m)
     {c lam : ℝ}
-    (hmix : fnwMixingQuantity ρ hρ A htr m ≤ c * lam ^ m)
+    (hmix : fnwMixingQuantity ρ hρ A m ≤ c * lam ^ m)
     (hsmall : c * lam ^ m < 1)
-    (r ℓ : ℕ) (hℓ : 0 < ℓ) :
+    (r ℓ : ℕ) :
     ‖(reassocTailBoundaryMapES A r m ℓ).range.starProjection ∘L
           (leftBoundaryMapES A (r + m) ℓ).range.starProjection -
         ((groundSpace A (r + m + ℓ)).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap).starProjection‖ ≤
       c * lam ^ m * (1 + c * lam ^ m) / (1 - c * lam ^ m) := by
   classical
-  have ha0 : 0 ≤ fnwMixingQuantity ρ hρ A htr m :=
-    fnwMixingQuantity_nonneg ρ hρ A htr m
-  have ha1 : fnwMixingQuantity ρ hρ A htr m < 1 := lt_of_le_of_lt hmix hsmall
-  have h59 : 1 - fnwMixingQuantity ρ hρ A htr m ≤ fnwLowerBoundaryConstant ρ hρ A m :=
+  have ha0 : 0 ≤ fnwMixingQuantity ρ hρ A m :=
+    fnwMixingQuantity_nonneg ρ hρ A m
+  have ha1 : fnwMixingQuantity ρ hρ A m < 1 := lt_of_le_of_lt hmix hsmall
+  have h59 : 1 - fnwMixingQuantity ρ hρ A m ≤ fnwLowerBoundaryConstant ρ hρ A m :=
     one_sub_fnwMixingQuantity_le_fnwLowerBoundaryConstant ρ hρ htr A m
   have hdenpos : 0 < 1 - c * lam ^ m := sub_pos.mpr hsmall
   have hden : 1 - c * lam ^ m ≤ fnwLowerBoundaryConstant ρ hρ A m := by linarith
   have ht0 : 0 ≤ c * lam ^ m := ha0.trans hmix
-  have hnum : fnwMixingQuantity ρ hρ A htr m * (1 + fnwMixingQuantity ρ hρ A htr m) ≤
+  have hnum : fnwMixingQuantity ρ hρ A m * (1 + fnwMixingQuantity ρ hρ A m) ≤
       c * lam ^ m * (1 + c * lam ^ m) := by nlinarith
   have hnum0 : 0 ≤ c * lam ^ m * (1 + c * lam ^ m) := by nlinarith
   calc
@@ -98,10 +98,10 @@ theorem wholeIncrement_groundProjection_defect_le_fnw_geometric [NeZero D]
           (leftBoundaryMapES A (r + m) ℓ).range.starProjection -
         ((groundSpace A (r + m + ℓ)).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap).starProjection‖ ≤
-        fnwMixingQuantity ρ hρ A htr m * (1 + fnwMixingQuantity ρ hρ A htr m) /
+        fnwMixingQuantity ρ hρ A m * (1 + fnwMixingQuantity ρ hρ A m) /
           fnwLowerBoundaryConstant ρ hρ A m :=
       wholeIncrement_groundProjection_defect_le_fnw_factored
-        ρ hρ htr A hA hρfix hInj hL hLm r ℓ hℓ
+        ρ hρ htr A hA hρfix hInj hLm r ℓ
     _ ≤ c * lam ^ m * (1 + c * lam ^ m) / (1 - c * lam ^ m) := by gcongr
 
 end
@@ -147,7 +147,7 @@ theorem exists_wholeIncrement_groundProjection_defect_le_fnw_geometric
   obtain ⟨rate, hrate, hrate_one⟩ :=
     ENNReal.lt_iff_exists_nnreal_btwn.mp (hPσ.fnwWeightedRemainder_spectralRadius_lt_one hσ)
   obtain ⟨c, hc, hbound⟩ :=
-    hPσ.exists_fnwMixingQuantity_le_geometric hσ htr rate hrate
+    hPσ.exists_fnwMixingQuantity_le_geometric hσ rate hrate
   have hrate_pos : 0 < (rate : ℝ) := by
     rcases eq_or_ne rate 0 with rfl | hne
     · exact absurd hrate (by simp)
@@ -157,7 +157,7 @@ theorem exists_wholeIncrement_groundProjection_defect_le_fnw_geometric
   refine ⟨c, (rate : ℝ), L, hc, hrate_pos, hrate_lt, hL, hInj,
     fun m hLm hsmall r ℓ hℓ ↦ ?_⟩
   exact wholeIncrement_groundProjection_defect_le_fnw_geometric σ hσ htr A hP.norm
-    hPσ.fixedPoint_is_fixed hInj hL hLm (hbound m (le_trans hL hLm)) hsmall r ℓ hℓ
+    hPσ.fixedPoint_is_fixed hInj hLm (hbound m (le_trans hL hLm)) hsmall r ℓ
 
 end Kraus.HasComplementaryFixedPointGap
 

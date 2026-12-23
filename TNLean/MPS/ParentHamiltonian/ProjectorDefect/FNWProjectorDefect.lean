@@ -70,20 +70,20 @@ private theorem norm_fnwOverlapRange_projector_defect_le [NeZero D]
     ‖(LinearMap.range (fnwLeftOverlapMap ρ hρ A ℓ m r)).starProjection ∘L
           (LinearMap.range (fnwRightOverlapMap ρ hρ A ℓ m r)).starProjection -
         (fnwBoundaryRange ρ hρ A ((ℓ + m) + r)).starProjection‖ ≤
-      fnwMixingQuantity ρ hρ A htr m /
+      fnwMixingQuantity ρ hρ A m /
           fnwLowerBoundaryConstant ρ hρ A m +
-        fnwMixingQuantity ρ hρ A htr m ^ 2 /
+        fnwMixingQuantity ρ hρ A m ^ 2 /
           fnwLowerBoundaryConstant ρ hρ A m := by
   classical
   weighted_matrix_instances (Fin D) ρ hρ
   let U := LinearMap.range (fnwLeftOverlapMap ρ hρ A ℓ m r)
   let V := LinearMap.range (fnwRightOverlapMap ρ hρ A ℓ m r)
   let W := fnwBoundaryRange ρ hρ A ((ℓ + m) + r)
-  let η := fnwMixingQuantity ρ hρ A htr m /
+  let η := fnwMixingQuantity ρ hρ A m /
       fnwLowerBoundaryConstant ρ hρ A m +
-    fnwMixingQuantity ρ hρ A htr m ^ 2 /
+    fnwMixingQuantity ρ hρ A m ^ 2 /
       fnwLowerBoundaryConstant ρ hρ A m
-  have ha : 0 ≤ fnwMixingQuantity ρ hρ A htr m :=
+  have ha : 0 ≤ fnwMixingQuantity ρ hρ A m :=
     mul_nonneg (fnwTraceInverseFactor_pos hρ).le (norm_nonneg _)
   have hη : 0 ≤ η := by
     dsimp only [η]
@@ -469,15 +469,15 @@ theorem wholeIncrement_groundProjection_defect_le_fnw [NeZero D]
     (ρ : Mat) (hρ : ρ.PosDef) (htr : Matrix.trace ρ = 1)
     (A : MPTensor α (Fin D)) (hA : IsLeftCanonical A)
     (hρfix : Kraus.mapLM A ρ = ρ) {L m : ℕ}
-    (hInj : Kraus.IsNBlkInjective A L) (_hL : 0 < L) (hLm : L ≤ m)
-    (r ℓ : ℕ) (_hℓ : 0 < ℓ) :
+    (hInj : Kraus.IsNBlkInjective A L) (hLm : L ≤ m)
+    (r ℓ : ℕ) :
     ‖(reassocTailBoundaryMapES A r m ℓ).range.starProjection ∘L
           (leftBoundaryMapES A (r + m) ℓ).range.starProjection -
         ((groundSpace A (r + m + ℓ)).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap).starProjection‖ ≤
-      fnwMixingQuantity ρ hρ A htr m /
+      fnwMixingQuantity ρ hρ A m /
           fnwLowerBoundaryConstant ρ hρ A m +
-        fnwMixingQuantity ρ hρ A htr m ^ 2 /
+        fnwMixingQuantity ρ hρ A m ^ 2 /
           fnwLowerBoundaryConstant ρ hρ A m := by
   classical
   weighted_matrix_instances (Fin D) ρ hρ
@@ -493,25 +493,25 @@ theorem wholeIncrement_groundProjection_defect_le_fnw_factored [NeZero D]
     (ρ : Mat) (hρ : ρ.PosDef) (htr : Matrix.trace ρ = 1)
     (A : MPTensor α (Fin D)) (hA : IsLeftCanonical A)
     (hρfix : Kraus.mapLM A ρ = ρ) {L m : ℕ}
-    (hInj : Kraus.IsNBlkInjective A L) (hL : 0 < L) (hLm : L ≤ m)
-    (r ℓ : ℕ) (hℓ : 0 < ℓ) :
+    (hInj : Kraus.IsNBlkInjective A L) (hLm : L ≤ m)
+    (r ℓ : ℕ) :
     ‖(reassocTailBoundaryMapES A r m ℓ).range.starProjection ∘L
           (leftBoundaryMapES A (r + m) ℓ).range.starProjection -
         ((groundSpace A (r + m + ℓ)).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap).starProjection‖ ≤
-      fnwMixingQuantity ρ hρ A htr m *
-          (1 + fnwMixingQuantity ρ hρ A htr m) /
+      fnwMixingQuantity ρ hρ A m *
+          (1 + fnwMixingQuantity ρ hρ A m) /
         fnwLowerBoundaryConstant ρ hρ A m := by
   classical
-  rw [show fnwMixingQuantity ρ hρ A htr m *
-      (1 + fnwMixingQuantity ρ hρ A htr m) /
+  rw [show fnwMixingQuantity ρ hρ A m *
+      (1 + fnwMixingQuantity ρ hρ A m) /
         fnwLowerBoundaryConstant ρ hρ A m =
-      fnwMixingQuantity ρ hρ A htr m /
+      fnwMixingQuantity ρ hρ A m /
           fnwLowerBoundaryConstant ρ hρ A m +
-        fnwMixingQuantity ρ hρ A htr m ^ 2 /
+        fnwMixingQuantity ρ hρ A m ^ 2 /
           fnwLowerBoundaryConstant ρ hρ A m by ring]
   exact wholeIncrement_groundProjection_defect_le_fnw
-    ρ hρ htr A hA hρfix hInj hL hLm r ℓ hℓ
+    ρ hρ htr A hA hρfix hInj hLm r ℓ
 
 end
 
@@ -537,15 +537,15 @@ theorem exists_wholeIncrement_groundProjection_defect_le_fnw
             (leftBoundaryMapES A (r + m) ℓ).range.starProjection -
           ((groundSpace A (r + m + ℓ)).map (WithLp.linearEquiv 2 ℂ
               _).symm.toLinearMap).starProjection‖ ≤
-        fnwMixingQuantity ρ hρ A htr m /
+        fnwMixingQuantity ρ hρ A m /
             fnwLowerBoundaryConstant ρ hρ A m +
-          fnwMixingQuantity ρ hρ A htr m ^ 2 /
+          fnwMixingQuantity ρ hρ A m ^ 2 /
             fnwLowerBoundaryConstant ρ hρ A m := by
   classical
   obtain ⟨L, hL, hInj⟩ := isNormal_of_hasComplementaryFixedPointGap_with_posDef hP hρ
   refine ⟨L, hL, hInj, fun m hLm r ℓ hℓ ↦ ?_⟩
   exact wholeIncrement_groundProjection_defect_le_fnw
-    ρ hρ htr A hP.norm hP.fixedPoint_is_fixed hInj hL hLm r ℓ hℓ
+    ρ hρ htr A hP.norm hP.fixedPoint_is_fixed hInj hLm r ℓ
 
 end Kraus.HasComplementaryFixedPointGap
 

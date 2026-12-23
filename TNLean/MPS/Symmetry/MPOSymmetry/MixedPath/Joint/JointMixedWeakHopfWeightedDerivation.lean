@@ -450,7 +450,7 @@ def ofBlockScalarGram (B : JointMixedFusionBase r s d₀ d₁ D₀ D₁) {γ₀ 
     fun a y x ↦ weightedSliceAdjointM (U₁ a) (B.WA₁ a) (B.VA₁ (B.dual a)) y x
   have hM₀_mul (a y x) : M₀ a y x * (M₀ a y x)ᴴ = 1 :=
     weightedSliceAdjointM_mul_conjTranspose B.hD₀ hGram₀ (hO₀_col a) (hO₀_col (B.dual a))
-      (hU₀_mul a) (hU₀_hmul a) (hT₀ a) (B.hA₀ a) (B.hA₀ (B.dual a)) (hIsoA₀ a)
+      (hT₀ a) (B.hA₀ a) (B.hA₀ (B.dual a)) (hIsoA₀ a)
       (hIsoA₀ (B.dual a)) y x
   have hM₀_hmul (a y x) : (M₀ a y x)ᴴ * M₀ a y x = 1 :=
     weightedSliceAdjointM_conjTranspose_mul B.hD₀ hGram₀ (hO₀_col a) (hO₀_col (B.dual a))

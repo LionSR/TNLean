@@ -122,48 +122,6 @@ theorem regionInsertedCoeff_identity (A : Tensor G d) (R : Finset V)
     · rfl
   · intro hμ; exact absurd (Finset.mem_univ μ) hμ
 
-/-! ### Vertex-injective specialization of the normal Fundamental Theorem
-
-The general normal theorem of arXiv:1804.04964, Section 3 (theorem labelled
-`normal`, lines 1576--1583) replaces single-vertex injectivity by region
-injectivity: blocking into three injective regions around every edge and
-comparing one-site-different injective regions with injective complements. The
-per-edge gauge in that setting comes from applying the source insertion-algebra
-isomorphism (`lem:inj_isomorph`) to the *blocked-region* three-site chain; it is
-`exists_regionEdgeGauge_of_blockingData`, and the general theorem is
-`fundamentalTheorem_normalPEPS` (see
-`docs/paper-gaps/peps_normal_ft_section3_route.tex`).
-
-The statement below records the vertex-injective specialization. When the two
-tensors are already vertex injective, the injective Fundamental Theorem
-(`fundamentalTheorem_PEPS`) supplies the gauge directly, so the normal blocking
-hypotheses are not used in the proof; they document the normal framing of the
-hypothesis bundle. -/
-
-/-- **Vertex-injective specialization of the normal-PEPS Fundamental Theorem.**
-
-For injective PEPS tensors `A`, `B` (`Tensor.IsInjective`) on a connected
-graph, if `A` satisfies the normal blocking hypotheses and the two tensors
-generate the same state, then their defining tensors are gauge equivalent.
-
-**Scope restriction (vertex injectivity):** This is the vertex-injective
-specialization of the general normal theorem of arXiv:1804.04964, Section 3
-(theorem labelled `normal`, lines 1576--1583 of
-`Papers/1804.04964/paper_normal.tex`). The general theorem assumes only region
-injectivity (blocking into three injective regions around every edge, and
-one-site-different injective regions with injective complements), not
-single-vertex injectivity. Under vertex injectivity the gauge follows from the
-injective Fundamental Theorem `fundamentalTheorem_PEPS`. The region-injective
-comparison is `TNLean.PEPS.fundamentalTheorem_normalPEPS_with_vertex_scalars`.
-See `docs/paper-gaps/peps_normal_ft_section3_route.tex`. -/
-theorem fundamentalTheorem_normalPEPS_of_vertexInjective (A B : Tensor G d)
-    (hA : A.IsInjective) (hB : B.IsInjective)
-    (hAB : SameState A B)
-    (hconn : G.Connected)
-    (_h : NormalPEPSBlockingHypotheses (regionInjectivityDataOf (G := G) A) G) :
-    GaugeEquiv A B :=
-  fundamentalTheorem_PEPS A B hA hB hAB hconn
-
 /-! ### The boundary-agreement form of the identity region insertion
 
 Summing the product of the blocked-region weight on `R` against the blocked-region

@@ -244,7 +244,7 @@ private theorem sum_wtSq_first_site_le (q : Fin n → ℂ) (hq1 : ∀ i, ‖q i�
   have hr1 : r < 1 := pvbsMultiDecayRate_lt_one hq1
   have hr0 : 0 ≤ r := pvbsMultiDecayRate_nonneg q
   have hqb0 : 0 < ‖q b‖ := zero_lt_one.trans hqb1
-  have hsite := sum_wtSq_at_site_le q N S hbS ⟨0, by omega⟩
+  have hsite := sum_wtSq_at_site_le q N S (a := b) ⟨0, by omega⟩
   simp only [pow_zero, one_mul] at hsite
   have hZ := pvbsPartitionFn_insert_ge_right (Finset.notMem_erase b S) hqb1 hnN
   rw [Finset.insert_erase hbS] at hZ
@@ -289,7 +289,7 @@ private theorem sum_wtSq_last_site_le {q : Fin n → ℂ} (hq0 : ∀ i, q i ≠ 
           hZ (mul_nonneg (by positivity) (pvbsPartitionFn_nonneg q N _))
           (pvbsBoundaryScale_pos q).le
   calc _ ≤ (‖q b‖ ^ 2) ^ (N - 1) * pvbsPartitionFn q N (S.erase b) :=
-        sum_wtSq_at_site_le q N S hbS ⟨N - 1, by omega⟩
+        sum_wtSq_at_site_le q N S ⟨N - 1, by omega⟩
     _ ≤ (r ^ 2) ^ (N - 1) * (B * pvbsPartitionFn q N S) :=
         mul_le_mul (pow_le_pow_left₀ (sq_nonneg _) (pow_le_pow_left₀ (norm_nonneg _)
           (norm_le_pvbsMultiDecayRate q hqb1) 2) _) hZle (pvbsPartitionFn_nonneg q N _)

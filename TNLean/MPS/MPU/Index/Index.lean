@@ -69,11 +69,9 @@ theorem IsMPUCanonicalFormII.rightRank_mul_leftRank_blockOp
 private theorem sourceIndexValue_blockOp_eq_of_le
     (hU : IsMPUCanonicalFormII U) {k₀ k : ℕ}
     (hk₀ : 0 < k₀) (hk : 0 < k) (hle : k₀ ≤ k)
-    (hS₀ : IsMPUSimple (U.blockOp k₀)) (hS : IsMPUSimple (U.blockOp k))
-    (hr₀ : 0 < r[U.blockOp k₀]) (hℓ₀ : 0 < ℓ[U.blockOp k₀])
-    (hr : 0 < r[U.blockOp k]) (hℓ : 0 < ℓ[U.blockOp k]) :
-    sourceIndexValue (U.blockOp k) hr hℓ =
-      sourceIndexValue (U.blockOp k₀) hr₀ hℓ₀ := by
+    (hS₀ : IsMPUSimple (U.blockOp k₀)) (hS : IsMPUSimple (U.blockOp k)) :
+    sourceIndexValue (U.blockOp k) =
+      sourceIndexValue (U.blockOp k₀) := by
   have := hU.nonempty_phys
   exact sourceIndexValue_blockOp_eq_of_products U hle
     (Fintype.card_pos (α := α))
@@ -87,14 +85,12 @@ theorem IsMPUCanonicalFormII.sourceIndexValue_blockOp_eq
     (hU : IsMPUCanonicalFormII U) {k₀ k : ℕ}
     (hk₀ : 0 < k₀) (hk : 0 < k)
     (hS₀ : IsMPUSimple (U.blockOp k₀))
-    (hS : IsMPUSimple (U.blockOp k))
-    (hr₀ : 0 < r[U.blockOp k₀]) (hℓ₀ : 0 < ℓ[U.blockOp k₀])
-    (hr : 0 < r[U.blockOp k]) (hℓ : 0 < ℓ[U.blockOp k]) :
-    sourceIndexValue (U.blockOp k) hr hℓ =
-      sourceIndexValue (U.blockOp k₀) hr₀ hℓ₀ := by
+    (hS : IsMPUSimple (U.blockOp k)) :
+    sourceIndexValue (U.blockOp k) =
+      sourceIndexValue (U.blockOp k₀) := by
   exact (le_total k₀ k).elim
-    (fun hle => sourceIndexValue_blockOp_eq_of_le hU hk₀ hk hle hS₀ hS hr₀ hℓ₀ hr hℓ)
-    (fun hle => (sourceIndexValue_blockOp_eq_of_le hU hk hk₀ hle hS hS₀ hr hℓ hr₀ hℓ₀).symm)
+    (fun hle => sourceIndexValue_blockOp_eq_of_le hU hk₀ hk hle hS₀ hS)
+    (fun hle => (sourceIndexValue_blockOp_eq_of_le hU hk hk₀ hle hS hS₀).symm)
 
 /-- Both source ranks of a positive simple block are positive.
 Source: arXiv:1703.09188, `ThmFund1` and `def:index`, lines 681--688. -/
@@ -112,22 +108,15 @@ theorem IsMPUCanonicalFormII.sourceRanks_blockOp_pos
 $\frac12(\log_2 r-\log_2\ell)$.
 Source: arXiv:1703.09188, Definition `def:index`, lines 681--688. -/
 noncomputable def IsMPUCanonicalFormII.index (hU : IsMPUCanonicalFormII U) : ℝ :=
-  let p := hU.exists_sourceV_blockOp_isIsometry.choose
-  let hp := hU.exists_sourceV_blockOp_isIsometry.choose_spec
-  sourceIndexValue (U.blockOp p)
-    (hU.sourceRanks_blockOp_pos hp.1 hp.2.2.1).1
-    (hU.sourceRanks_blockOp_pos hp.1 hp.2.2.1).2
+  sourceIndexValue (U.blockOp hU.exists_sourceV_blockOp_isIsometry.choose)
 
 /-- Every positive simple block computes the index, independently of its
 length. Source: arXiv:1703.09188, Proposition `index-well-defined`, lines 690--704. -/
 theorem IsMPUCanonicalFormII.sourceIndexValue_eq_index (hU : IsMPUCanonicalFormII U)
-    {k : ℕ} (hk : 0 < k) (hS : IsMPUSimple (U.blockOp k))
-    (hr : 0 < r[U.blockOp k]) (hℓ : 0 < ℓ[U.blockOp k]) :
-    sourceIndexValue (U.blockOp k) hr hℓ = hU.index := by
+    {k : ℕ} (hk : 0 < k) (hS : IsMPUSimple (U.blockOp k)) :
+    sourceIndexValue (U.blockOp k) = hU.index := by
   exact let hp := hU.exists_sourceV_blockOp_isIsometry.choose_spec
     hU.sourceIndexValue_blockOp_eq hp.1 hk hp.2.2.1 hS
-      (hU.sourceRanks_blockOp_pos hp.1 hp.2.2.1).1
-      (hU.sourceRanks_blockOp_pos hp.1 hp.2.2.1).2 hr hℓ
 
 /-- The index is the half-difference of the base-two logarithms of the two
 source ranks of any positive simple block. Rank positivity follows from the
@@ -137,10 +126,8 @@ theorem IsMPUCanonicalFormII.index_eq_logb_of_isMPUSimple_blockOp
     (hU : IsMPUCanonicalFormII U) {k : ℕ} (hk : 0 < k)
     (hS : IsMPUSimple (U.blockOp k)) :
     hU.index = (1 / 2 : ℝ) * (Real.logb 2 r[U.blockOp k] -
-      Real.logb 2 ℓ[U.blockOp k]) := by
-  exact (hU.sourceIndexValue_eq_index hk hS
-    (hU.sourceRanks_blockOp_pos hk hS).1
-    (hU.sourceRanks_blockOp_pos hk hS).2).symm
+      Real.logb 2 ℓ[U.blockOp k]) :=
+  (hU.sourceIndexValue_eq_index hk hS).symm
 
 /-- Two canonical-form-II presentations of the same tensor give the same
 index. This follows by computing both values at one simple block.
@@ -148,9 +135,8 @@ Source: arXiv:1703.09188, `def:index` and `index-well-defined`, lines 681--704. 
 theorem IsMPUCanonicalFormII.index_eq (hU hV : IsMPUCanonicalFormII U) :
     hU.index = hV.index := by
   exact let hp := hU.exists_sourceV_blockOp_isIsometry.choose_spec
-    let hr := hU.sourceRanks_blockOp_pos hp.1 hp.2.2.1
-    (hU.sourceIndexValue_eq_index hp.1 hp.2.2.1 hr.1 hr.2).symm.trans
-      (hV.sourceIndexValue_eq_index hp.1 hp.2.2.1 hr.1 hr.2)
+    (hU.sourceIndexValue_eq_index hp.1 hp.2.2.1).symm.trans
+      (hV.sourceIndexValue_eq_index hp.1 hp.2.2.1)
 
 /-- Positive physical blocking preserves the index.
 Source: arXiv:1703.09188, Proposition `index-well-defined`, lines 690--704. -/
@@ -174,7 +160,7 @@ theorem IsMPUCanonicalFormII.index_eq_logb_rightRank_div
     hU.index = Real.logb 2 ((r[U.blockOp k] : ℝ) / (Fintype.card α ^ k : ℕ)) := by
   have := hU.nonempty_phys
   have hpos := hU.sourceRanks_blockOp_pos hk hS
-  refine (hU.sourceIndexValue_eq_index hk hS hpos.1 hpos.2).symm.trans ?_
+  refine (hU.sourceIndexValue_eq_index hk hS).symm.trans ?_
   exact sourceIndexValue_eq_logb_rightRank_div _ hpos.1 hpos.2
     (Nat.pow_pos (Fintype.card_pos (α := α)))
     (by
@@ -188,7 +174,7 @@ theorem IsMPUCanonicalFormII.index_eq_neg_logb_leftRank_div
     hU.index = -Real.logb 2 ((ℓ[U.blockOp k] : ℝ) / (Fintype.card α ^ k : ℕ)) := by
   have := hU.nonempty_phys
   have hpos := hU.sourceRanks_blockOp_pos hk hS
-  refine (hU.sourceIndexValue_eq_index hk hS hpos.1 hpos.2).symm.trans ?_
+  refine (hU.sourceIndexValue_eq_index hk hS).symm.trans ?_
   exact sourceIndexValue_eq_neg_logb_leftRank_div _ hpos.1 hpos.2
     (Nat.pow_pos (Fintype.card_pos (α := α)))
     (by

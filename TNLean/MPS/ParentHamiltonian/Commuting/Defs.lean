@@ -264,7 +264,7 @@ theorem IsCommutingParentHam.symm {A : MPTensor α (Fin D)} {L N : ℕ}
 /-- If the parent Hamiltonian commutes, then the Hamiltonian commutes with
 each local term. -/
 theorem IsCommutingParentHam.ham_comm_parentRingInteraction_term {A : MPTensor α (Fin D)} {L N : ℕ}
-    (_h : IsCommutingParentHam A L N) (i : Fin N) :
+    (h : IsCommutingParentHam A L N) (i : Fin N) :
     haveI : NeZero N := NeZero.of_pos i.pos;
     Matrix.toLin' (parentRingInteraction A L N).hamiltonian *
         Matrix.toLin' ((parentRingInteraction A L N).term i) =
@@ -272,6 +272,6 @@ theorem IsCommutingParentHam.ham_comm_parentRingInteraction_term {A : MPTensor �
         Matrix.toLin' (parentRingInteraction A L N).hamiltonian := by
   have : NeZero N := NeZero.of_pos i.pos
   simp only [ManyBody.Interaction.hamiltonian, map_sum, Finset.sum_mul, Finset.mul_sum]
-  exact Finset.sum_congr rfl fun j _ => _h j i
+  exact Finset.sum_congr rfl fun j _ => h j i
 
 end MPSTensor
