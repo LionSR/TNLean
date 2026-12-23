@@ -836,13 +836,6 @@ theorem arcEval_eq_mpsChainArcEval {d D : ℕ} (A : MPSChainTensor (Fin d) (Fin 
         MPSChainTensor.arcEval_nil, Matrix.mul_one]
       congr 1; rw [shiftSite_eq_add, Nat.cast_add, Fin.cast_val_eq_self]
 
-/-- On a constant chain, varying-dimension arc evaluation agrees with `Kraus.evalWord`. -/
-theorem arcEval_const {d D : ℕ} (B : MPSTensor d D) (s : Fin n) (m : ℕ)
-    (w : ArcWord (fun _ : Fin n => d) s m) :
-    arcEval (d := fun _ => d) (D := fun _ => D) (fun _ : Fin n => B) s m w =
-      Kraus.evalWord B (List.ofFn w) := by
-  rw [arcEval_eq_mpsChainArcEval, MPSChainTensor.arcEval_const]
-
 theorem coeff_eq_mpsChainCoeff {d D : ℕ} (A : MPSChainTensor (Fin d) (Fin D) n)
     (σ : Fin n → Fin d) :
     coeff (d := fun _ => d) (D := fun _ => D) A σ = MPSChainTensor.coeff A σ := by

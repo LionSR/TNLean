@@ -33,6 +33,10 @@ entry families over the boundary pairs is the nondegeneracy of the trace
 pairing against the spanning word products
 (`matrix_eq_zero_of_isNBlkInjective`).
 
+At a single site the same identification shows that the cycle tensor is vertex
+injective if and only if the matrix tensor is injective
+(`isVertexInjective_cycleTensorOfMPS_iff`).
+
 ## References
 
 * [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected
@@ -537,6 +541,62 @@ theorem regionBlockedTensorInjective_cycleTensorOfMPS (hn : 3 ≤ n) {L : ℕ} (
   exact hentry
 
 end ArcInjectivity
+
+section VertexInjectivity
+
+variable [NeZero n]
+
+/-- Reading a bond-pair assignment at the bond entering the site. -/
+theorem cycleIncidentPairEquiv_symm_left (hn : 3 ≤ n) (v : Fin n) (p : Fin D × Fin D) :
+    (cycleIncidentPairEquiv (D := D) hn v).symm p (cycleLeftIncident hn v) = p.1 :=
+  ite_eq_left rfl
+
+/-- Reading a bond-pair assignment at the bond leaving the site. -/
+theorem cycleIncidentPairEquiv_symm_right (hn : 3 ≤ n) (v : Fin n) (p : Fin D × Fin D) :
+    (cycleIncidentPairEquiv (D := D) hn v).symm p (cycleRightIncident hn v) = p.2 :=
+  ite_eq_right (cycleLeftIncident_ne_cycleRightIncident hn v).symm
+
+/-- The component of the cycle tensor at a bond-pair assignment is the matrix
+entry at the pair. -/
+theorem cycleTensorOfMPS_component_pair (hn : 3 ≤ n) (B : MPSTensor d D) (v : Fin n)
+    (p : Fin D × Fin D) (σ : Fin d) :
+    (cycleTensorOfMPS hn B).component v ((cycleIncidentPairEquiv (D := D) hn v).symm p) σ =
+      B σ p.1 p.2 := by
+  rw [cycleTensorOfMPS_component, cycleIncidentPairEquiv_symm_left,
+    cycleIncidentPairEquiv_symm_right]
+
+/-- **MPS injectivity is vertex injectivity on the cycle graph.** The cycle-graph tensor
+carrying one copy of `A` at every site is vertex injective iff `A` is injective, with no
+hypothesis beyond `3 ≤ n`, which is needed to form the cycle tensor. Source:
+arXiv:1804.04964, injective MPS (`Papers/1804.04964/paper_normal.tex:196-205`) and
+injective PEPS (`:979-981`). -/
+theorem isVertexInjective_cycleTensorOfMPS_iff (hn : 3 ≤ n) (A : MPSTensor d D) :
+    IsVertexInjective (cycleTensorOfMPS hn A) ↔ Kraus.IsInjective A := by
+  have key : ∀ v : Fin n,
+      LinearIndependent ℂ ((cycleTensorOfMPS hn A).component v) ↔ Kraus.IsInjective A := by
+    intro v
+    let q := cycleIncidentPairEquiv (D := D) hn v
+    let f : Fin D × Fin D → Fin d → ℂ := fun p σ => A σ p.1 p.2
+    have hf : (cycleTensorOfMPS hn A).component v ∘ q.symm = f := by
+      funext p σ
+      exact cycleTensorOfMPS_component_pair hn A v p σ
+    let e : Matrix (Fin D) (Fin D) ℂ ≃ₗ[ℂ] ((Fin D × Fin D) → ℂ) :=
+      (LinearEquiv.curry ℂ ℂ (Fin D) (Fin D)).symm
+    have hcomp :
+        (⇑(e : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] ((Fin D × Fin D) → ℂ))) ∘ A = flip f := by
+      funext i p
+      rfl
+    have h1 : LinearIndependent ℂ ((cycleTensorOfMPS hn A).component v) ↔
+        LinearIndependent ℂ f := by
+      rw [← hf]
+      exact (linearIndependent_equiv
+        (f := (cycleTensorOfMPS hn A).component v) q.symm).symm
+    rw [h1, ← span_flip_eq_top_iff_linearIndependent,
+      Kraus.IsInjective, ← Submodule.map_eq_top_iff (e := e), Submodule.map_span,
+      ← Set.range_comp, hcomp]
+  exact ⟨fun h => (key 0).1 (h 0), fun h v => (key v).2 h⟩
+
+end VertexInjectivity
 
 end PEPS
 end TNLean

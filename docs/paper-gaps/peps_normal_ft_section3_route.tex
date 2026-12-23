@@ -179,18 +179,17 @@ graphs. The bound $n\geq2L+1$ of Section \path{normal_alt} uses Lemma~5 (lines
 common state come from a single matrix on the bond. It is formalized for chains whose
 physical and bond dimensions depend on the site
 (\leanid{VaryingChainTensor.overlapWindow_exists_bondOperator}). The resulting theorem
-is \leanid{TNLean.PEPS.fundamentalTheorem_varyingNormalMPSChain_of_overlap}, with
-special cases \leanid{TNLean.PEPS.fundamentalTheorem_normalMPSChain_of_overlap} for
-uniform dimensions, and
-\leanid{TNLean.PEPS.fundamentalTheorem_normalMPS_of_overlap} and
-\leanid{TNLean.PEPS.fundamentalTheorem_normalMPS_translationInvariant_of_overlap} for
-one tensor repeated on all sites.
+is \leanid{TNLean.PEPS.fundamentalTheorem_varyingNormalMPSChain_of_overlap}, with the
+special case \leanid{TNLean.PEPS.fundamentalTheorem_normalMPSChain_of_overlap} for
+uniform dimensions. The gauges are unique up to one constant
+(\leanid{TNLean.PEPS.fundamentalTheorem_varyingNormalMPSChain_gauge_unique}).
 
-For repeated tensors the source passes from the comparison of insertions to the
-tensors with the words ``similar to the injective case'' (line 2256). The step needs
-an argument: two tensors with injective windows of length $L$ and equal word products
-of one length $n\geq2L+1$ are proportional by an $n$-th root of unity
-(\leanid{MPSTensor.proportional_of_evalWord_eq}).
+For repeated tensors the source passes from the comparison of insertions to one gauge
+$Z$ and one constant $\lambda$ with the words ``similar to the injective case'' (line
+2256). The step follows from the uniqueness of the gauges: the family $(Z_{i+1})_i$ is a
+second family of gauges between the same two tensors, so $Z_{i+1}=c\,Z_i$ with one
+constant $c$, and going once around the chain gives $c^n=1$
+(\leanid{TNLean.PEPS.fundamentalTheorem_normalMPS_translationInvariant}).
 
 The torus corollary at $n\geq2L+1$, $m\geq2K+1$ is treated in
 \path{docs/paper-gaps/peps_normal_ft_2d_overlap.tex}.

@@ -2937,7 +2937,6 @@ import TNLean.PEPS.FundamentalTheorem.Cycle.CycleBlockingData
 import TNLean.PEPS.FundamentalTheorem.Cycle.CycleFundamentalTheorem
 import TNLean.PEPS.FundamentalTheorem.Cycle.CycleMPSConstantDescription
 import TNLean.PEPS.FundamentalTheorem.Cycle.CycleMPSFundamentalTheorem
-import TNLean.PEPS.FundamentalTheorem.Cycle.CycleMPSOverlapGauge
 import TNLean.PEPS.FundamentalTheorem.Cycle.CycleShiftBondUniformity
 import TNLean.PEPS.FundamentalTheorem.Cycle.VaryingChainOverlapGauge
 import TNLean.PEPS.FundamentalTheorem.Cycle.VaryingChainOverlapWindow
@@ -3414,7 +3413,6 @@ import TNLean.PEPS.ParentHamiltonian.Torus.TorusSectorLocalGroundSpace
 import TNLean.PEPS.ParentHamiltonian.Torus.TorusSectorSupport
 import TNLean.PEPS.Tensor.Cycle.CycleMPSTensor
 import TNLean.PEPS.Tensor.Cycle.CycleMPSTwoSiteCounterexample
-import TNLean.PEPS.Tensor.Cycle.CycleMPSWordTransport
 import TNLean.PEPS.Tensor.GraphState.GraphBondContraction
 import TNLean.PEPS.Tensor.GraphState.GraphDependentCutCoordinates
 import TNLean.PEPS.Tensor.GraphState.GraphOpenRegionContraction

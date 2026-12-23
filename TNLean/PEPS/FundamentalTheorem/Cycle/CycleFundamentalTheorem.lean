@@ -49,13 +49,10 @@ their Fundamental Theorem (from arXiv:1606.00608) produces one global
 similarity.  The present corollary is a different statement, at a *fixed*
 chain length `n` with site-dependent tensors and one gauge per bond, and is
 obtained from the PEPS theorem rather than from the transfer-matrix route of
-the MPS chapters.  A dictionary between site-independent `MPSTensor` families
-and cycle-graph tensors would let the fixed-length statement be compared with
-the all-lengths one; it is not part of this file.  The source's second
-corollary (the translation-invariant form with a single gauge `Z` and a root
-of unity `λ`, lines 1624--1661) is likewise not delivered here: the
-development's translation-invariant setting is the torus
-(`fundamentalTheorem_normalTorusArcWindowPEPS`).
+the MPS chapters.  The same corollary at `n ≥ 2L + 1`, for chains of matrix tensors,
+is `fundamentalTheorem_varyingNormalMPSChain_of_overlap`, and the source's
+translation-invariant corollary (lines 1624--1661) is
+`fundamentalTheorem_normalMPS_translationInvariant`.
 
 ## References
 
