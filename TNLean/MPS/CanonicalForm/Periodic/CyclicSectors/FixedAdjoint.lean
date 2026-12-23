@@ -147,10 +147,6 @@ theorem exists_compressedTensor_of_supported_projection_with_letter_and_isometry
 
 end Compression
 
-section CompressionPositiveMPV
-
-end CompressionPositiveMPV
-
 end MPSTensor
 
 end PeriodicBlockingAndCompression

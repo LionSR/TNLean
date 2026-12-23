@@ -80,12 +80,11 @@ For the SPT fixed points of arXiv:2011.12127, Section III.A:
   realizes the prescribed class and gives the blocked cluster tensor for
   `Z₂ × Z₂`.
 - `spc11_uniform_gap_injective_scope.tex` (scope restriction, resolved) records
-  that the uniform parent-Hamiltonian gap of arXiv:1010.3732, Appendix A, was
-  first formalized only for continuous compact families of one-site injective
-  tensors with the canonical two-site interaction, and that compact multiblock
-  families, continuous positive interactions, and the source's blocked
-  isometric deformation now cover the source path, using finite-range Knabe
-  windows in place of Nachtergaele's estimate.
+  that the uniform parent-Hamiltonian gap of arXiv:1010.3732, Appendix A, holds
+  for the source's blocked isometric deformation with several blocks and
+  continuous positive interactions, proved with finite-range Knabe windows in
+  place of Nachtergaele's estimate; other compact families need a common
+  simultaneous spanning length or a sufficient range.
 - `spc11_spt_classification_continuous_realization.tex` (scope restriction,
   resolved) compares the exact MPS phase condition and the injective endpoint
   domain with the classification of arXiv:1010.3732, Section II.F. The former
@@ -872,45 +871,33 @@ non-periodic FT cleanup loop unless explicitly brought back into scope.
   note also shows that the vanishing of the martingale differences below the
   threshold is the minimal repair, and that repaired theorem is formalized.
 - `nachtergaele96_infinite_volume_ground_projection.tex` (open gap, resolved)
-  records both the finite-volume ground-space projection subtraction in
-  Nachtergaele's infinite-volume gap argument and the passage from an arbitrary
-  raw GVBS boundary-limit presentation to normalized minimal faithful
-  stationary generating data (`GVBSBoundaryPresentation.lean`,
-  `BoundaryLimitNormalization.lean`, `MinimalAuxiliaryAlgebra.lean`,
-  `GVBSMinimalGenerators.lean`), discharging the supplied-generator hypotheses
-  while preserving the non-faithful support-corner range distinction.
+  completes two steps of Nachtergaele's infinite-volume gap theorem: the decay
+  of the projection onto a degenerate finite-volume ground space, which
+  centering an observable does not remove, and the passage from an arbitrary
+  GVBS boundary limit to minimal faithful stationary generators. It also
+  explains why a state with non-faithful stationary matrix has the ground spaces
+  of the compressed generators as its local supports.
 - `cpgsv21_block_parent_interaction_range.tex` records that the overlap
   argument for block-injective parent Hamiltonians first constructs a gapped
   range chosen by the argument, and the two-range comparison that transfers
   the gap to every range allowed by the printed interaction condition.
 - `cpgsv21_martingale_overlap.tex` (false source claim, resolved) records the
-  spectral-gap martingale comparison, including the lower-endpoint mismatch in
-  the printed proof of Nachtergaele's Theorem 2.1(i), whose resolution is in
-  the note above. The exact coefficient is formalized under full-range C1--C3
-  hypotheses, while the source starts the C1 sum at the window length and
-  assumes C2 and C3 only beyond their thresholds. The same note records the
-  finite-row cyclic-window reduction, the injective primitive bond-dimension-four
-  refutation of the printed $k^2$ projector estimate, and the refutation of the
-  unrestricted range-free parent-Hamiltonian gap claim of CPGSV21 Section IV.C
-  with exact sharpness of the simultaneous-spanning threshold $R\ge S+1$ at
-  $S=2$ for both periodic and open chains in
-  `TNLean/MPS/Preparation/BlockSum/ShortRangeGaplessCounterexample.lean`: the
-  three-block canonical-form qubit tensor $|0\rangle\oplus|1\rangle\oplus|+\rangle$
-  is vacuously gapped at $R=1$ ($h_1=0$), uniformly gapped at every $R\ge 3$ on
-  both periodic and open chains, and gapless at $R=S=2$ ($h_2=(I-F)/2\neq 0$)
-  via the periodic Fourier mode $1-\cos(2\pi/N)\to 0$ and the open-chain
-  Neumann cosine mode $1-\cos(\pi/N)\to 0$.
+  martingale argument for the gap of matrix product parent Hamiltonians: the
+  injective primitive tensor of bond dimension four that refutes the projector
+  estimate with prefactor $k^2$ at every admissible rate, the valid estimate
+  with a rate-dependent prefactor or an additional onset, and why the lower
+  endpoint missing in Nachtergaele's Theorem 2.1(i) (see the note above) is
+  harmless for matrix product states.
 - `cpgsv21_short_range_parent_gap.tex` (false source claim, resolved) records
   the refutation of the unrestricted range-free parent-Hamiltonian gap claim in
   arXiv:2011.12127, Section IV.C, by an explicit canonical-form qubit tensor
   `B = A^0 ⊕ A^1 ⊕ A^+` with three inequivalent normalized bond-one normal
   blocks, nonzero weights, simultaneous injectivity length `S = 2`, and exact
   nonzero range-two singlet parent interaction `h_2 = (I - F)/2` (isotropic
-  ferromagnetic Heisenberg chain), whose periodic one-magnon Fourier mode has
-  eigenvalue `1 - cos(2π/N) → 0` (`ShortRangeHeisenbergTensor.lean`,
-  `ShortRangeHeisenbergGap.lean`), leaving intact the proved gap theorem at
-  every range `R ≥ S + 1` (see `cpgsv21_block_parent_interaction_range.tex` and
-  `cpgsv21_martingale_overlap.tex`).
+  ferromagnetic Heisenberg chain), whose one-magnon modes have eigenvalues
+  `1 - cos(2π/N)` on rings and `1 - cos(π/N)` on open chains, leaving intact
+  the proved gap theorem at every range `R ≥ S + 1` (see
+  `cpgsv21_block_parent_interaction_range.tex`).
 - `cpsv16_nncph_ground_state_scope.tex` records the separation between the
   zero-energy ground-vector predicate and the source ground-space spanning
   predicates for CPSV16 Theorem 3.10(iii). The finite Beigi sector graph and

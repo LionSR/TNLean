@@ -395,59 +395,11 @@ tensors.
     $N$.
 \end{proof}
 
-\begin{lemma}[Gap bound from a cyclic anticommutator estimate]
-    \label{thm:anticommutator_gap_bound}
-    \leanok
-    \uses{lem:parent_hamiltonian_cyclic_overlap_anticommutator_gap}
-    Let $L>1$. Suppose that for every $N\ge2L$ and every overlapping
-    off-diagonal pair of cyclic length-$L$ windows,
-    \begin{align}
-        h_{i,\mathrm{ES}}h_{j,\mathrm{ES}}
-        +h_{j,\mathrm{ES}}h_{i,\mathrm{ES}}
-         & \ge
-        -\left(1-\frac{1}{4L}\right)\frac{1}{2(L-1)}
-        (h_{i,\mathrm{ES}}+h_{j,\mathrm{ES}})
-        \notag
-    \end{align}
-    in quadratic form. Then the parent Hamiltonian has the explicit gap
-    constant $\gamma_L:=1/(4L)>0$.
-    Concretely, if $N\ge2L$ and
-    $v\in(\ker H_{N,L}^{\mathrm{ES}}(A))^\perp$, then
-    $\gamma_L\|v\| \le \|H_{N,L}^{\mathrm{ES}}(A)v\|$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    The finite-overlap martingale reduction applies with the cyclic overlap
-    relation: at most $2(L-1)$ off-diagonal neighbours per row; for
-    non-overlapping pairs the disjoint-window estimate
-    $\re\langle h_{i,\mathrm{ES}}v,h_{j,\mathrm{ES}}v\rangle\ge 0$ holds;
-    and the anticommutator inequality is retained as an explicit hypothesis.
-\end{proof}
-
-\begin{lemma}[Conditional spectral gap for MPS parent Hamiltonians]
-    \label{thm:parent_hamiltonian_gapped}
-    \lean{MPSTensor.hamiltonian_parentRingInteraction_gapped_of_anticommutator}
-    \leanok
-    \uses{thm:anticommutator_gap_bound}
-    For a tensor $A$ and a range $L>1$, assume the cyclic-window
-    anticommutator estimate of Lemma~\ref{thm:anticommutator_gap_bound}.
-    Then there exists $\gamma>0$
-    such that, for every $N\ge2L$, every nonzero eigenvalue of
-    $H_{N,L}^{\mathrm{ES}}(A)$ is at least $\gamma$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    This follows immediately from the corresponding explicit theorem by taking
-    $\gamma$ to be the constant produced there.
-\end{proof}
-
 \begin{definition}[Grouped prefix and interval projections]
     \label{def:grouped_open_ground_projections}
     \lean{MPSTensor.groupedNestedGroundProjectionsES,MPSTensor.groupedIntervalGroundProjectionES}
     \leanok
-    \uses{def:fixed-volume-prefix-ground-projections,def:open_suffix_parent_hamiltonian_es}
+    \uses{def:fixed-volume-prefix-ground-projections}
     Fix $p\geq1$, $M\geq2$, and an open chain of length $N=pM$.
     For $0\leq n\leq M$, let $G_n$ be the ground projection of the range-$2p$ parent
     Hamiltonian on $[0,pn)$, extended by the identity on the remaining
@@ -531,7 +483,7 @@ tensors.
     \label{thm:grouped_open_parent_c1}
     \lean{MPSTensor.grouped_hamiltonian_parentChainInteraction_C1}
     \leanok
-    \uses{def:open_suffix_parent_hamiltonian_es,def:open_parent_hamiltonian_es}
+    \uses{def:open_parent_hamiltonian_es}
     Let $p\geq1$, $M\geq0$, and $N=pM$. For every vector $v$ on the
     $N$-site chain,
     \begin{align}
@@ -552,8 +504,7 @@ tensors.
     \label{thm:grouped_open_suffix_c2}
     \lean{MPSTensor.grouped_hamiltonian_restrict_parentChainInteraction_C2}
     \leanok
-    \uses{def:open_suffix_parent_hamiltonian_es}
-    Let $p\geq1$, $0\leq n<M$, and $N=pM$. Write $Q_n$ for the
+        Let $p\geq1$, $0\leq n<M$, and $N=pM$. Write $Q_n$ for the
     orthogonal projection onto the kernel of
     $H^{\mathrm{suffix}}_{N,2p;2p,p(n+1)}(A)$. Then
     \begin{align}
@@ -676,7 +627,7 @@ tensors.
     \label{thm:grouped_spectator_norm}
     \lean{MPSTensor.norm_suffixGroundProjection_comp_prefixDifference_le_active}
     \leanok
-    \uses{def:fixed-volume-prefix-ground-projections,def:open_suffix_parent_hamiltonian_es}
+    \uses{def:fixed-volume-prefix-ground-projections}
     Let the interaction range satisfy $R>0$, let $p\leq n$, and add
     $r\geq0$ sites to the right of an active interval of length $n$.
     In each ambient volume $s\in\{n,n+r\}$, write $P^{(s)}_a$ for the
@@ -887,7 +838,6 @@ tensors.
     \begin{align}
         a(n)\leq C_\lambda\lambda^n.
     \end{align}
-    % The dimension-only constant in the source projector estimate remains separate.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:fnw-transfer-eigenvalue-from-remainder,thm:fnw_remainder_eigenvalue_gap,thm:fnw_mixing_quantity_geometric}
@@ -1491,10 +1441,7 @@ tensors.
 
 \begin{lemma}[Open gaps for fixed positive parent interactions]
     \label{thm:open_positive_parent_gap}
-    \lean{MPSTensor.IsParentInteraction.exists_pos_hamiltonian_chainTranslates_comparison,
-        MPSTensor.IsParentInteraction.exists_hamiltonian_chainTranslates_uniform_gap_of_canonical_gap,
-        MPTensor.CanonicalFormData.%
-        exists_openInteraction_uniform_gap_of_wordTupleSpanTop}
+    \lean{MPSTensor.IsParentInteraction.exists_pos_hamiltonian_chainTranslates_comparison}
     \leanok
     Let $h\geq0$ be a matrix on $R$ sites with kernel $G_R(A)$.
     There are $\kappa,C>0$, independent of $N$, such that
@@ -1508,12 +1455,9 @@ tensors.
     Hamiltonian $H^{\mathrm{open}}_{N,R}(A)$ is at least $\gamma>0$ for
     every $N\geq R$, then every nonzero eigenvalue of
     $H^{\mathrm{open}}_N(h)$ is at least $\kappa\gamma$ for those $N$.
-    In particular, this applies to every fixed positive
-    parent interaction of a canonical tensor when its normal representatives
-    are simultaneously injective at $S>0$ and $R\geq S+1$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:open_local_interaction_sum_properties,thm:canonical_open_gap_all_lengths}
+    \uses{lem:open_local_interaction_sum_properties}
     Finite-dimensional positivity and the prescribed local kernel give
     $\kappa h_R(A)\leq h\leq C h_R(A)$, and summing the translated
     comparisons yields the two-sided operator bounds. Because the two positive
@@ -1524,10 +1468,7 @@ tensors.
 \begin{lemma}[Compact comparison for open parent interactions]
     \label{thm:compact_open_positive_parent_gap}
     \lean{MPSTensor.%
-        exists_uniform_hamiltonian_chainTranslates_gap_of_compact_canonical_gap,
-        MPTensor.CanonicalFormData.exists_uniform_openInteraction_gap_of_compact,
-        MPTensor.IsCanonicalForm.%
-        exists_uniform_openInteraction_gap_of_compact_of_bounded_range}
+        exists_uniform_hamiltonian_chainTranslates_gap_of_compact_canonical_gap}
     \leanok
     Let $K$ be a compact parameter set. Suppose the local ground projections
     of $A_x$ are continuous, and let $h_x$ be a continuous family of positive
@@ -1536,67 +1477,15 @@ tensors.
     every $x\in K$ and every $N\geq N_0$, then every nonzero eigenvalue of
     the interaction sums $H^{\mathrm{open}}_N(h_x)$ is at least one positive
     constant for those parameters and lengths.
-
-    For a fixed canonical tensor $A$, this conclusion requires no given
-    canonical gap: simultaneous injectivity at $S>0$ and $R\geq S+1$
-    give one positive lower bound on the nonzero eigenvalues, uniform over
-    $x\in K$ and every $N\geq R$.
-    When its bond dimension $D$ is positive, $R\geq3D^5$ suffices without
-    a given injectivity length.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:open_positive_parent_gap,thm:canonical_open_gap_all_lengths}
+    \uses{thm:open_positive_parent_gap}
     Compactness and continuity give a single $\kappa>0$ with
     $\kappa h_R(A_x)\leq h_x$ for every $x\in K$. Each interaction also
     has a finite positive upper comparison constant. The preceding proof
     transfers the given gap with the common lower constant; the upper
     constants identify the kernels and do not affect the resulting gap.
-    For a fixed canonical tensor, the all-length open gap theorem provides the
-    required canonical gap.
 \end{proof}
-
-\begin{lemma}[Compact gaps on bounded open intervals]
-    \label{thm:compact_bounded_open_interval_gap}
-    \lean{MPSTensor.%
-        exists_uniform_hamiltonian_parentChainInteraction_toTensorFromBlocks_gap_fixed_volume,
-        MPSTensor.%
-        exists_uniform_hamiltonian_parentChainInteraction_toTensorFromBlocks_gap_bounded_volumes}
-    \leanok
-    Let $K$ be a compact parameter set, and let $A_x^j$ be continuous
-    block tensors with positive physical and bond dimensions. Suppose that
-    their length-$S$ word tuples span the product matrix algebra for every
-    parameter, where $S>0$. Set $B_x=\bigoplus_j\mu_j(x)A_x^j$, with
-    all weights nonzero; the weights need not be continuous.
-    Fix $R\geq S+1$ and a finite upper length $M$.
-    There is $\delta>0$ such that, for every $x\in K$ and every
-    $R\leq N\leq M$, every nonzero eigenvalue of
-    $H^{\mathrm{open}}_{N,R}(B_x)$ is at least $\delta$.
-    The constant may depend on $M$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:ph_tp_block_open_ground_space,thm:block_word_span_propagation}
-    At each fixed $N\geq R$, simultaneous injectivity gives continuous
-    local ground projections at lengths $R$ and $N$. The open Hamiltonian
-    depends continuously on the first projection, and its kernel is $G_N$.
-    The compact finite-dimensional norm-gap theorem gives one positive
-    bound at this $N$; for the positive operator
-    $H^{\mathrm{open}}_{N,R}(B_x)$ a norm bound on the complement of the
-    kernel is a lower bound on the nonzero eigenvalues. Taking the minimum over $R\leq N\leq M$ gives the
-    claim. Nonzero weights preserve every local ground space.
-\end{proof}
-
-\begin{definition}[Zero-padded open interactions]
-    \label{def:open_knabe_padding}
-    \lean{MPSTensor.zeroPaddedOpenParentTerm}
-    \leanok
-    \uses{def:open_parent_hamiltonian_es}
-    Let $R,P>0$. On the Hilbert space of an $N$-site chain, index the
-    nonwrapping canonical interactions by $s\in\Z/P\Z$. Writing $\bar s$
-    for the representative in $\{0,\ldots,P-1\}$, let $\widetilde h_s$ be
-    the sum of the interactions of the open chain whose window starts at
-    $\bar s$; there is at most one. The period indexes the interactions; the
-    physical chain still has $N$ sites.
-\end{definition}
 
 \begin{lemma}[Projection, sum, and separation of padded interactions]
     \label{thm:open_knabe_padding_properties}
@@ -1605,8 +1494,7 @@ tensors.
         MPSTensor.commute_hamiltonian_restrict_parentChainInteraction_of_oriented_separation,
         MPSTensor.sum_hamiltonian_restrict_parentChainInteraction_val_eq}
     \leanok
-    \uses{def:open_knabe_padding}
-    The padded interactions are
+        The padded interactions are
     \begin{align}
         \widetilde h_s & =
         \begin{cases}
@@ -1621,7 +1509,7 @@ tensors.
     $\sum_s\widetilde h_s=H^{\mathrm{open}}_{N,R}(A)$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{def:open_knabe_padding,lem:transported_es_local_projections,lem:transported_es_nonoverlap_positive,thm:physical-outside-window-martingale-cancellation}
+    \uses{lem:transported_es_local_projections,lem:transported_es_nonoverlap_positive,thm:physical-outside-window-martingale-cancellation}
     Each term is a local projection or zero. At the stated separation,
     either $\bar s+R\leq\overline{s+e}$ or
     $\overline{s+e}+R\leq\bar s$. When both terms are active, their
@@ -1635,8 +1523,7 @@ tensors.
     \lean{MPSTensor.cyclicWindowSum_hamiltonian_restrict_parentChainInteraction_eq_zero_or_interval,
         MPSTensor.cyclicWindowSum_hamiltonian_restrict_parentChainInteraction_quadraticForm_gap}
     \leanok
-    \uses{def:open_knabe_padding}
-    Let $m>0$, $N\geq R>0$, and $P=N+2m$. Put
+        Let $m>0$, $N\geq R>0$, and $P=N+2m$. Put
     $A_s=\sum_{q=0}^{m-1}\widetilde h_{s+q}$. Each $A_s$ is zero or the
     range-$R$ open Hamiltonian on an interval $[n-W,n)$, extended by the
     identity on the remaining sites, with
@@ -1646,7 +1533,7 @@ tensors.
     $A_s^2\geq\gamma A_s$ for every $s$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{def:open_knabe_padding,thm:open_interval_gap_transport}
+    \uses{thm:open_interval_gap_transport}
     The active starts are $0,\ldots,N-R$. Padding by $2m$ zeros prevents
     a cyclic window of $m$ starts from meeting two separated parts of this
     interval. Its active starts therefore form one interval $[a,b)$, or
@@ -1757,46 +1644,22 @@ tensors.
     minimum of its finitely many bounds give $\delta>0$.
 \end{proof}
 
-\begin{lemma}[Compact dimension-bound open gaps for normal blocks]
-    \label{thm:compact_normal_block_open_gap}
-    \lean{MPSTensor.exists_uniform_block_hamiltonian_parentChainInteraction_gap_of_compact_isNormalTensor}
-    \leanok
-    Let $A_x^j$ be continuous normalized normal blocks, pairwise inequivalent
-    under virtual similarity and phase at every parameter, with physical
-    dimension $d\geq1$ and fixed bond dimensions $D_j$.
-    Put $D_* =\max\{\sum_jD_j,1\}$ and
-    $B_x=\bigoplus_j\mu_j(x)A_x^j$, with every weight nonzero.
-    For every compact $K$ and every fixed $R\geq3D_*^5$, one positive
-    constant bounds below the nonzero eigenvalues of
-    $H^{\mathrm{open}}_{N,R}(B_x)$ uniformly for $x\in K$ and all $N\geq R$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:block_word_span_propagation,thm:compact_block_open_gap}
-    The dimension-bound span theorem gives, at each parameter, a positive
-    simultaneous injectivity length $L_x$ with $L_x+1\leq3D_*^5$.
-    Propagation gives the common length $S=3D_*^5-1>0$, so the compact
-    open-gap theorem applies at every $R\geq S+1$.
-\end{proof}
-
 \begin{lemma}[Compact uniform open gaps for positive parent interactions]
     \label{thm:compact_block_open_positive_gap}
-    \lean{MPSTensor.exists_uniform_block_openParentInteraction_gap_of_compact,
-        MPSTensor.exists_uniform_block_openParentInteraction_gap_of_compact_isNormalTensor}
+    \lean{MPSTensor.exists_uniform_block_openParentInteraction_gap_of_compact}
     \leanok
     Under the hypotheses of Lemma~\ref{thm:compact_block_open_gap},
     let $h_x$ be a continuous family of positive range-$R$ interactions
     with $\ker h_x=G_R(B_x)$. Then there is $\delta>0$ such that
     $\delta\|v\|\leq\|H^{\mathrm{open}}_N(h_x)v\|$ for every $x\in K$,
     every $N\geq R$, and every $v\perp\ker H^{\mathrm{open}}_N(h_x)$.
-    The same conclusion holds under the normalized normal-block hypotheses
-    of Lemma~\ref{thm:compact_normal_block_open_gap} at $R\geq3D_*^5$.
     Nonzero weights need not be continuous.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:compact_block_open_gap,thm:compact_normal_block_open_gap,thm:block_ground_space_continuity,thm:block_word_span_propagation,thm:compact_open_positive_parent_gap}
+    \uses{thm:compact_block_open_gap,thm:block_ground_space_continuity,thm:block_word_span_propagation,thm:compact_open_positive_parent_gap}
     The local ground projections are continuous at range $R$.
     The canonical open gaps are uniform on $K$ and all $N\geq R$ by
-    the two preceding compact results. Compact positive comparison gives
+    Lemma~\ref{thm:compact_block_open_gap}. Compact positive comparison gives
     one $\kappa>0$ with $\kappa h_R(B_x)\leq h_x$ on $K$.
     Summing translates transfers the canonical gap with factor $\kappa$.
     A pointwise upper comparison identifies the kernels.
@@ -2230,7 +2093,7 @@ shorter interaction range.
     Thus the unrestricted assertion in
     \cite[Section~IV.C, lines~2183--2187]{Cirac2021Matrix} is false.
     The sufficient-range theorems remain valid, since this example
-    has $R=S=2$. See \cite{gap:cpgsv21_martingale_overlap,gap:cpgsv21_short_range_parent_gap}.
+    has $R=S=2$. See \cite{gap:cpgsv21_short_range_parent_gap}.
 \end{lemma}
 
 \begin{proof}
@@ -2397,7 +2260,7 @@ shorter interaction range.
     for canonical-form tensors even when restricted to nonzero positive-range parent
     interactions. This settles the unrestricted gap claim of
     \cite[Section~IV.C, lines~2183--2187]{Cirac2021Matrix}; see
-    \cite{gap:cpgsv21_martingale_overlap,gap:cpgsv21_short_range_parent_gap}.
+    \cite{gap:cpgsv21_short_range_parent_gap}.
 \end{theorem}
 
 \begin{proof}

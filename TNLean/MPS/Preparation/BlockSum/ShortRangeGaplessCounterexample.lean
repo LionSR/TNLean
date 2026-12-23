@@ -30,8 +30,7 @@ sufficient threshold `R ≥ S + 1` for both periodic and open canonical parent H
 
 This refutes the unrestricted range-free gap claim of CPGSV21, arXiv:2011.12127,
 Section IV.C, lines 2183--2187, and proves that `R ≥ S + 1` cannot be lowered to `R = S`.
-Documented in `docs/paper-gaps/cpgsv21_martingale_overlap.tex` and
-`docs/paper-gaps/cpgsv21_short_range_parent_gap.tex`.
+Documented in `docs/paper-gaps/cpgsv21_short_range_parent_gap.tex`.
 -/
 
 open MPTensor

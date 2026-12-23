@@ -23,15 +23,12 @@ kernel, divided by that multiplicity: every nonzero eigenvalue is bounded below.
 The generic finite-volume comparison requires no tensor or state data.
 An exact blocked primitive representation and the eventual original kernel
 identity give one gap for every volume divisible by the block length.
-For a periodic tensor, that representation is derived from the period.
 
 **Scope restriction (period-divisible volumes):** These uniform conclusions
 concern the original volumes whose lengths are multiples of the blocking
-length. The gap for all original residue lengths and for general GVBS
-presentations remains separate; see
+length. The gap at every original length, and for general GVBS presentations, is
+described in
 docs/paper-gaps/nachtergaele96_infinite_volume_ground_projection.tex.
-The representation hypothesis belongs only to the primitive-family result;
-the periodic-tensor result derives its primitive witnesses internally.
 
 Source: Nachtergaele, arXiv:cond-mat/9410110, Section 3,
 equations (3.12)--(3.14), lines 1547--1570, and Theorem 1.2.
@@ -142,26 +139,4 @@ theorem exists_aligned_hamiltonian_chainTranslates_gap_of_blocked_primitive_fami
   intro N hKN
   exact hamiltonian_chainTranslates_gap_of_blocked_gap h hh hKN hcover (hGap N)
 
-/-- A periodic tensor and the eventual original open-chain kernel identity
-derive a uniform gap above the kernel at every period-divisible volume. No primitive
-sector witnesses are supplied. Source: Nachtergaele,
-arXiv:cond-mat/9410110, Theorem 1.2 and the regrouping at lines 825--836. -/
-theorem IsPeriodic.exists_aligned_hamiltonian_chainTranslates_gap_of_eventual_kernel
-    {m : ℕ} {A : MPTensor α (Fin D)} (hA : IsPeriodic m A)
-    (h : Matrix (Fin R → α) (Fin R → α) ℂ) (hh : h.PosSemidef)
-    (hker : ∀ᶠ n in Filter.atTop,
-      LinearMap.ker (Matrix.toEuclideanLin (chainTranslates R n h).hamiltonian) =
-        ((groundSpace A n).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)) :
-    ∃ γ : ℝ, 0 < γ ∧ ∀ N,
-      ∀ z : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin ((chainTranslates R (N * m) h).hamiltonian)) z →
-          z = 0 ∨ (γ : ℂ) ≤ z := by
-  let : NeZero m := ⟨Nat.ne_of_gt hA.period_pos⟩
-  obtain ⟨g, _hg, dim, hdim, B, ρ, hP, hρ, hDistinct, hJoint⟩ :=
-    hA.exists_inequivalent_primitive_groundStatePresentation
-  let : ∀ j, NeZero (dim j) := fun j => ⟨Nat.ne_of_gt (hdim j)⟩
-  exact exists_aligned_hamiltonian_chainTranslates_gap_of_blocked_primitive_family
-    (K := R + 1) A (fun _ => 1) B (fun _ => one_ne_zero)
-    ρ hP hρ hDistinct hJoint h hh
-    (by nlinarith [hA.period_pos]) hker
 end MPSTensor

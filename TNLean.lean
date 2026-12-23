@@ -1539,12 +1539,10 @@ import TNLean.MPS.Operator.Unitary.SourceFactors
 import TNLean.MPS.Operator.Unitary.SourceUV
 import TNLean.MPS.Operator.Unitary.StaircaseGates
 import TNLean.MPS.Operator.Unitary.StandardForm
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockBoundaryTraceDuality
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockDiagonalChainGroundSpace
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockDiagonalNormalization
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockGroundSpaceAtInjectivityLength
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockGroundSpaceContinuity
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockGroundSpaceMapContinuity
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
@@ -1609,13 +1607,9 @@ import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiSectorGraph
 import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiSectorGraphConstruction
 import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiSpatialDecomposition
 import TNLean.MPS.ParentHamiltonian.Continuity.BlockPeriodicGroundSpaceContinuity
-import TNLean.MPS.ParentHamiltonian.Continuity.CompactBlockBoundaryInjectivity
 import TNLean.MPS.ParentHamiltonian.Continuity.CompactBlockParentGap
-import TNLean.MPS.ParentHamiltonian.Continuity.CompactNormalParentGap
 import TNLean.MPS.ParentHamiltonian.Continuity.CompactOpenParentGap
-import TNLean.MPS.ParentHamiltonian.Continuity.CompactParentGap
 import TNLean.MPS.ParentHamiltonian.Continuity.CompactParentInteractionGap
-import TNLean.MPS.ParentHamiltonian.Continuity.NormalOpenGapAtWielandtRange
 import TNLean.MPS.ParentHamiltonian.Continuity.OpenGapContinuity
 import TNLean.MPS.ParentHamiltonian.Continuity.OpenParentInteractionGap
 import TNLean.MPS.ParentHamiltonian.Continuity.PeriodicShortGapContinuity
@@ -1634,8 +1628,6 @@ import TNLean.MPS.ParentHamiltonian.Gap.Comparison.FiniteRangeKnabeGap
 import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenFiniteRangeKnabeGap
 import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenKnabePadding
 import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenRangeComparison
-import TNLean.MPS.ParentHamiltonian.Gap.Filtration.AdjacentLocalTerms
-import TNLean.MPS.ParentHamiltonian.Gap.Filtration.BlockedGap
 import TNLean.MPS.ParentHamiltonian.Gap.Filtration.FixedAmbient
 import TNLean.MPS.ParentHamiltonian.Gap.Filtration.FixedAmbientMartingaleBound
 import TNLean.MPS.ParentHamiltonian.Gap.Filtration.GroupedOpenGap
@@ -1652,7 +1644,6 @@ import TNLean.MPS.ParentHamiltonian.Interaction.FiniteVolumeConstraintPropagatio
 import TNLean.MPS.ParentHamiltonian.Interaction.LocalEquivalenceBounds
 import TNLean.MPS.ParentHamiltonian.Interaction.ParentInteractionGap
 import TNLean.MPS.ParentHamiltonian.Interaction.PeriodicInteractionSections
-import TNLean.MPS.ParentHamiltonian.Interaction.PeriodicOriginalIntersection
 import TNLean.MPS.ParentHamiltonian.Interaction.PhysicalSectorKernelSupport
 import TNLean.MPS.ParentHamiltonian.Interaction.PhysicalSectorProjectorTransport
 import TNLean.MPS.ParentHamiltonian.Interaction.PrimeLengthBondDimensionDichotomy
@@ -1685,13 +1676,11 @@ import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.PhysicalDeformation
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.PhysicalEmbedding
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.Reduction
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.ShiftedParentHamiltonian
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicBlockFamilyOpenParentGap
 import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicBlockFamilyParentInteractionGap
 import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicFamilyInteractionCriterion
-import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicOpenParentGap
 import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicSectorExpectations
 import TNLean.MPS.ParentHamiltonian.ProjectorDefect.BlockIntervalDefectDecay
 import TNLean.MPS.ParentHamiltonian.ProjectorDefect.C3Threshold
@@ -1727,7 +1716,6 @@ import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowRight
 import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowRightSectorSum
 import TNLean.MPS.ParentHamiltonian.QuasiLocalState.BlockedQuasiLocalSupport
 import TNLean.MPS.ParentHamiltonian.QuasiLocalState.IntervalStateProjection
-import TNLean.MPS.ParentHamiltonian.QuasiLocalState.MultiblockQuasiLocalGroundStates
 import TNLean.MPS.ParentHamiltonian.QuasiLocalState.MultiblockQuasiLocalSupport
 import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
 import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalCommutatorLocality

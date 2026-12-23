@@ -2033,7 +2033,6 @@ block. All virtual matrix families below use the $\rho$-weighted norm from
     (\ref{eq:fnw_overlap_linear_family_estimate}) yields the estimate.
 \end{proof}
 
-
 \subsection{The quadratic aggregate contribution in FNW Lemma 6.2}
 \label{subsec:fnw_quadratic_aggregate_estimate}
 
@@ -2282,7 +2281,6 @@ space.
     canonicity and the fixed-point equation, so
     Lemma~\ref{thm:fnw_projector_defect_unfactored} gives the bound.
 \end{proof}
-
 
 \section{The geometric form of the FNW projector estimate}
 
@@ -2836,110 +2834,6 @@ below perturb around $\mathscr R(P_\rho)$ rather than around the identity.
     $\lVert TS_T\rVert$ and $\lVert S_TT^\dagger\rVert$.
 \end{proof}
 
-For a positive-definite fixed point $\rho$,
-Lemma~\ref{thm:primitive_ground_space_gram_geometric_inverse_bounds} provides
-quantitative inverse bounds for the limiting metric $\mathscr R(P_\rho)$.
-
-\begin{lemma}[Pointwise geometric Gram inverse bounds]
-    \label{thm:primitive_ground_space_gram_geometric_inverse_bounds}
-    \lean{Kraus.HasComplementaryFixedPointGap.groundSpaceGram_geometric_inverse_bounds}
-    \leanok
-    \uses{def:primitive_mps}
-    Let $A$ be a primitive MPS tensor of nonzero bond dimension whose
-    fixed-point matrix $\rho$ is positive definite.  Put
-    \begin{align}
-        \mathcal K_\infty & =\mathscr R(P_\rho),     &
-        \mathcal I_\infty & =\mathcal K_\infty^{-1}.
-    \end{align}
-    There are constants $g,c,r>0$ with $r<1$ and
-    $c=\lVert\mathcal I_\infty\rVert g$ such that, for every $n\geq1$,
-    \begin{align}
-        \lVert\mathcal K_n-\mathcal K_\infty\rVert
-         & \leq gr^n.
-        \label{eq:primitive_ground_space_gram_geometric_bound}
-    \end{align}
-    Whenever $cr^n<1$, the operator $\mathcal K_n$ is invertible and
-    \begin{align}
-        \lVert\mathcal K_n^{-1}\rVert
-         & \leq\frac{\lVert\mathcal I_\infty\rVert}{1-cr^n},
-        \label{eq:primitive_ground_space_gram_geometric_inverse_norm} \\
-        \lVert\mathcal K_n^{-1}-\mathcal I_\infty\rVert
-         & \leq\frac{cr^n}{1-cr^n}\,
-        \lVert\mathcal I_\infty\rVert.
-        \label{eq:primitive_ground_space_gram_geometric_inverse_displacement}
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:primitive_ground_space_gram_geometric_fixed_point,thm:fixed_point_gram_metric_is_unit,thm:arbitrary_base_neumann_inverse_bound,thm:arbitrary_base_neumann_inverse_displacement}
-    Taking square roots in the squared estimate
-    $\lVert\mathcal K_n-\mathcal K_\infty\rVert^2
-        \leq D^3(Cr^n)^2$
-    gives (\ref{eq:primitive_ground_space_gram_geometric_bound}) with
-    $g=\sqrt{D^3}\,C$ and no additional dimension loss.  Positive
-    definiteness makes $\mathcal K_\infty$ invertible.  The relative error is
-    at most $\lVert\mathcal I_\infty\rVert gr^n=cr^n$, so the two
-    arbitrary-base Neumann estimates give
-    (\ref{eq:primitive_ground_space_gram_geometric_inverse_norm}) and
-    (\ref{eq:primitive_ground_space_gram_geometric_inverse_displacement}).
-\end{proof}
-
-\begin{lemma}[Pointwise geometric inverse-Gram bounds]
-    \label{thm:primitive_ground_space_map_geometric_inverse_gram_bounds}
-    \lean{Kraus.HasComplementaryFixedPointGap.groundSpaceMapES_geometric_inverseGram_bounds}
-    \leanok
-    \uses{def:ground_space_map_es,def:inverse_gram,thm:primitive_ground_space_gram_geometric_inverse_bounds,thm:inverse_gram_identities}
-    Under the hypotheses of
-    Lemma~\ref{thm:primitive_ground_space_gram_geometric_inverse_bounds},
-    there are constants $g,c,r>0$ with $r<1$ and
-    $c=\lVert\mathcal I_\infty\rVert g$ such that
-    (\ref{eq:primitive_ground_space_gram_geometric_bound}) holds for every
-    $n\geq1$.  If $cr^n<1$, then the physical boundary map
-    $\Gamma_n^{\mathrm{ES}}$ is injective, its inverse Gram operator equals
-    $\mathcal K_n^{-1}$, and
-    \begin{align}
-        \lVert S_{\Gamma_n^{\mathrm{ES}}}\rVert
-         & \leq\frac{\lVert\mathcal I_\infty\rVert}{1-cr^n}, \\
-        \lVert S_{\Gamma_n^{\mathrm{ES}}}-\mathcal I_\infty\rVert
-         & \leq\frac{cr^n}{1-cr^n}\,
-        \lVert\mathcal I_\infty\rVert.
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:primitive_ground_space_gram_geometric_inverse_bounds,thm:inverse_gram_identities}
-    Invertibility of
-    $(\Gamma_n^{\mathrm{ES}})^\dagger\Gamma_n^{\mathrm{ES}}=\mathcal K_n$
-    implies injectivity of $\Gamma_n^{\mathrm{ES}}$. The inverse-Gram
-    identities of Lemma~\ref{thm:inverse_gram_identities}
-    identify $S_{\Gamma_n^{\mathrm{ES}}}$ with $\mathcal K_n^{-1}$, so the
-    pointwise bounds of
-    Lemma~\ref{thm:primitive_ground_space_gram_geometric_inverse_bounds} apply
-    unchanged.
-\end{proof}
-
-\begin{lemma}[Geometric smallness at the C3 correction lengths]
-    \label{thm:geometric_smallness_at_c3_lengths}
-    \lean{MPSTensor.geometric_smallness_at_c3_lengths}
-    \leanok
-    Let $c>0$, let $0<r<1$, and let $l,K\in\mathbb N$.  If $cr^l<1$,
-    then
-    \begin{align}
-        cr^{l+1}   & <1, \\
-        cr^{K+l}   & <1, \\
-        cr^{K+l+1} & <1.
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    Since $0<r<1$, the sequence $r^m$ is nonincreasing.  Each of
-    $l+1$, $K+l$, and $K+l+1$ is at least $l$, so every displayed inequality
-    follows from $cr^l<1$.
-\end{proof}
-
 \begin{lemma}[Eventual inverse-Gram control in the limiting metric]
     \label{thm:primitive_ground_space_gram_eventual_inverse_bound}
     \lean{Kraus.HasComplementaryFixedPointGap.eventually_groundSpaceGram_isUnit_and_inverse_bound}
@@ -3078,33 +2972,6 @@ quantitative inverse bounds for the limiting metric $\mathscr R(P_\rho)$.
     $Q_{\Gamma_L^{\mathrm{ES}}}$ with the orthogonal projector onto
     $\range(\Gamma_L^{\mathrm{ES}})$.  The exact-range theorem identifies
     this range with $G_L^{\mathrm{ES}}(A)$.
-\end{proof}
-
-\begin{lemma}[Physical ground-space inverse-Gram projector formula]
-    \label{thm:ground_space_es_projection_inverse_gram}
-    \lean{MPSTensor.map_groundSpace_starProjection_eq_groundSpaceMapES_comp_inverseGram_comp_adjoint}
-    \leanok
-    \uses{def:ground_space_es,def:ground_space_map_es,def:inverse_gram,thm:ground_space_map_es_injective_block_of_le}
-    Suppose that $L_0>0$, that $A$ is $L_0$-block injective, and that
-    $L\ge L_0$.  Then the physical orthogonal projector onto the local ground
-    space is
-    \begin{align}
-        P_{G_L^{\mathrm{ES}}(A)}
-         & =\Gamma_L^{\mathrm{ES}}
-        \left((\Gamma_L^{\mathrm{ES}})^\dagger
-        \Gamma_L^{\mathrm{ES}}\right)^{-1}
-        (\Gamma_L^{\mathrm{ES}})^\dagger.
-    \end{align}
-    Thus the displayed operator is the physical range projector on
-    $\ell^2(\Fin{d}^{L})$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:ground_space_map_es_injective_range_projector,thm:wordspan_blk_inj_succ}
-    Positive-length propagation makes $A$ block injective at length $L$, so
-    the physical range-projector identity at that length and its inverse-Gram
-    expression give the formula.
 \end{proof}
 
 \begin{lemma}[Neumann inverse estimate]
@@ -3447,7 +3314,6 @@ Hamiltonian is its Hamiltonian, the sum of these terms.
 \end{proof}
 
 \section{Intersection property and unique ground state}\label{sec:intersection_unique}
-
 
 \subsection{Restriction maps}
 

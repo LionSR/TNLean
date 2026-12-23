@@ -30,9 +30,8 @@ has the same support. Extremality in the full state space then identifies
 the pure supported states. No interaction or translation invariance is assumed.
 
 **Scope restriction (primitive sector families):** The two classification
-theorems concern primitive sectors with faithful invariant matrices. Identifying
-an arbitrary periodic GVBS presentation with such a family after blocking is
-separate; see
+theorems concern primitive sectors with faithful invariant matrices. The passage
+from a general GVBS presentation to such a family after blocking is described in
 docs/paper-gaps/nachtergaele96_infinite_volume_ground_projection.tex.
 The joint projection-expectation identity does not require primitivity.
 

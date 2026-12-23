@@ -10,7 +10,7 @@ import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
 import QICLean.ManyBody.Hamiltonian.KernelGap
 import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 import QICLean.Spectral.Gap.PositiveComparisonGap
-import TNLean.MPS.ParentHamiltonian.Continuity.CompactParentGap
+import TNLean.MPS.ParentHamiltonian.Continuity.CompactBlockParentGap
 import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
 
@@ -169,7 +169,7 @@ theorem exists_uniform_isGapped_hamiltonian_translationInvariant_of_three_compar
       ManyBody.IsGapped (translationInvariant N h').hamiltonian 0 δ := by
   obtain ⟨δ, hδ, hGap⟩ :=
     exists_uniform_hamiltonian_parentRingInteraction_gap_of_compact_isInjective_all_lengths
-      (fun _ : Unit => B) continuous_const (fun _ => hB) (S := Set.univ) isCompact_univ
+      (fun _ : Unit => B) continuous_const (fun _ => hB) (K := Set.univ) isCompact_univ
   refine ⟨δ / 3, div_pos hδ (by norm_num), fun N hN => ?_⟩
   have : NeZero N := ⟨by omega⟩
   have hC := hamiltonian_translationInvariant_three_comparison B h' hPos hLower hN (hTerm N hN)

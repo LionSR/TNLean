@@ -30,7 +30,8 @@ of a compact parameter set gives a common positive gap for sufficiently
 long rings. Continuity of the periodic block span treats the finitely many
 remaining lengths, giving a gap for every ring containing the interaction.
 A dimension bound supplies a common simultaneous injectivity length for
-pairwise inequivalent normal blocks. The nonzero block weights do not enter
+pairwise inequivalent normal blocks, and one block gives the two-site
+interaction of a family of one-site injective tensors. The nonzero block weights do not enter
 the local ground spaces and need not vary continuously.
 
 This gives the compactness step of arXiv:1010.3732, Appendix A, through
@@ -58,6 +59,7 @@ namespace MPSTensor
 variable {α : Type*} [Fintype α] [DecidableEq α] {r : ℕ} {dim : Fin r → ℕ} [Nonempty α]
     [∀ j, NeZero (dim j)]
 
+omit [∀ j, NeZero (dim j)] in
 /-- A strict finite-range open Knabe window for a block tensor persists on a
 parameter neighborhood, giving one periodic gap at all sufficiently large
 lengths. Source: arXiv:1010.3732, Appendix A, lines 2475--2580. -/
@@ -223,5 +225,33 @@ theorem exists_uniform_block_hamiltonian_parentRingInteraction_gap_of_compact_is
     exact wordTupleSpanTop_of_ge (A x) hL hSpanL (by dsimp only [S]; omega)
   exact exists_uniform_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_all_lengths
     μ A hμ hA hS hSpan (by dsimp only [S]; omega) hK
+
+omit [Nonempty α] in
+/-- A compact continuous family of one-site injective tensors has one positive gap valid on every
+ring of at least two sites: the Hamiltonian of the two-site parent interaction is gapped above its
+zero ground energy. Source: arXiv:1010.3732, Appendix A. -/
+theorem exists_uniform_hamiltonian_parentRingInteraction_gap_of_compact_isInjective_all_lengths
+    {X : Type*} [TopologicalSpace X] {D : ℕ} [NeZero D]
+    (A : X → MPTensor α (Fin D)) (hA : Continuous A)
+    (hInj : ∀ x, Kraus.IsInjective (A x)) {K : Set X} (hK : IsCompact K) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ K, ∀ (N : ℕ) (hN : 2 ≤ N), haveI : NeZero N := ⟨by omega⟩;
+      ManyBody.IsGapped (parentRingInteraction (A x) 2 N).hamiltonian 0 δ := by
+  rcases isEmpty_or_nonempty α with hα | hα
+  · refine ⟨1, one_pos, fun x _ ↦ absurd (hInj x).span_eq_top ?_⟩
+    rw [Set.range_eq_empty, Submodule.span_empty]
+    exact bot_ne_top
+  obtain ⟨δ, hδ, hGap⟩ :=
+    exists_uniform_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_all_lengths
+      (fun _ _ ↦ 1) (fun x (_ : Fin 1) ↦ A x) (fun _ _ ↦ one_ne_zero) (fun _ ↦ hA) one_pos
+      (fun x ↦ wordTupleSpanTop_const_of_isNBlkInjective
+        (Kraus.isNBlkInjective_one_of_isInjective (hInj x))) le_rfl hK
+  refine ⟨δ, hδ, fun x hx N hN ↦ ?_⟩
+  have : NeZero N := ⟨by omega⟩
+  have hGS : groundSpace (toTensorFromBlocks (fun _ : Fin 1 ↦ (1 : ℂ)) fun _ ↦ A x) 2 =
+      groundSpace (A x) 2 := by
+    rw [groundSpace_toTensorFromBlocks_eq_iSup _ _ fun _ ↦ one_ne_zero, iSup_unique]
+  exact ManyBody.isGapped_zero_iff.mpr
+    ⟨groundSpace_hamiltonian_parentRingInteraction_two_ne_bot (A x) (hInj x) hN, by
+      simpa only [parentRingInteraction, parentInteraction, hGS] using hGap x hx N hN⟩
 
 end MPSTensor

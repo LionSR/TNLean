@@ -45,8 +45,8 @@ states, local observables, filters, and margins. No translation invariance
 of a classified state is assumed.
 
 **Scope restriction (tensor presentation):** These results concern finite
-weighted families of normalized periodic tensors. The passage from general
-GVBS data to such tensor presentations remains separate; see
+weighted families of normalized periodic tensors. The passage from a general
+GVBS presentation to such a family is described in
 docs/paper-gaps/nachtergaele96_infinite_volume_ground_projection.tex.
 
 Source: Nachtergaele, arXiv:cond-mat/9410110, Theorems 1.1--1.2,
@@ -74,8 +74,7 @@ lines 933--947, condition C1, and Section 6, lines 2593--2675.
 
 It also contains the following results.
 
-* `MPSTensor.exists_aligned_hamiltonian_chainTranslates_gap_of_periodic_family_of_dvd`,
-  `MPSTensor.exists_aligned_hamiltonian_chainTranslates_gap_of_periodic_family`: aligned
+* `MPSTensor.exists_aligned_hamiltonian_chainTranslates_gap_of_periodic_family_of_dvd`: aligned
   finite-chain gaps for periodic block families.
 * `residual_cover_projection_defect_tendsto_zero_of_primitive_resolution`,
   `exists_pos_hamiltonian_parentChainInteraction_gap_of_aligned_gap_of_primitive_resolution`
@@ -190,7 +189,8 @@ theorem IsPeriodic.exists_powered_cyclic_primitive_sector_resolution
   have hSepBlocked : BlocksNotGaugePhaseEquiv fun j => Kraus.block (B j) q := by
     intro j k hjk e hGauge
     have hNo := (hOne k).not_gaugePhaseEquiv_of_primitive_corners (hOne j)
-      (hDistinct.forall_ne_transport k j hjk.symm) hq (Kraus.block (B k) q) (Kraus.block (B j) q) 1 1
+      (hDistinct.forall_ne_transport k j hjk.symm) hq (Kraus.block (B k) q)
+      (Kraus.block (B j) q) 1 1
       ((hP k).block (hρ k) hq) (hρ k) (by simp) (by simp)
       (fun i => by simp) (fun i => by simp) e
     exact hNo (by simpa only [eqRec_eq_cast] using hGauge)
@@ -386,9 +386,8 @@ lines 1547--1570; DCCSP17, arXiv:1708.00029,
 Lemma lem:blocking-arbitrary, lines 434--451.
 
 **Scope restriction (common-period divisible lengths):** The conclusions
-concern lengths divisible by the chosen common blocking length. Uniform gaps
-for the other original residue lengths and identification of general GVBS
-presentations remain separate. See
+concern lengths divisible by the chosen common blocking length. The gap at
+every length, and the passage from a general GVBS presentation, are described in
 docs/paper-gaps/nachtergaele96_infinite_volume_ground_projection.tex.
 -/
 
@@ -426,29 +425,6 @@ theorem exists_aligned_hamiltonian_chainTranslates_gap_of_periodic_family_of_dvd
     (K := R + 1) (toTensorFromBlocks μ A) (fun _ => 1) B (fun _ => one_ne_zero)
     ρ hP hρ hDistinct hJoint h hh hcover hker
 
-/-- A finite periodic weighted family and eventual original open-chain kernels
-have a positive blocking length with one gap on every aligned volume.
-No faithful fixed-point witnesses or original sector inequivalence are supplied.
-The family may be empty. Source: Nachtergaele, arXiv:cond-mat/9410110,
-Theorem 1.2, site grouping at lines 825--836, and Section 3;
-DCCSP17, arXiv:1708.00029, Lemma lem:blocking-arbitrary, lines 434--451. -/
-theorem exists_aligned_hamiltonian_chainTranslates_gap_of_periodic_family
-    (μ : Fin r → ℂ) (A : ∀ j, MPSTensor d (dim j)) (hμ : ∀ j, μ j ≠ 0)
-    (m : Fin r → ℕ) (hPeriodic : ∀ j, IsPeriodic (m j) (A j))
-    (h : Matrix (Cfg d R) (Cfg d R) ℂ) (hh : h.PosSemidef)
-    (hker : ∀ᶠ n in Filter.atTop,
-      LinearMap.ker (Matrix.toEuclideanLin (chainTranslates R n h).hamiltonian) =
-        ((groundSpace (toTensorFromBlocks μ A) n).map (WithLp.linearEquiv 2 ℂ
-            _).symm.toLinearMap)) :
-    ∃ L : ℕ, 0 < L ∧ ∃ γ : ℝ, 0 < γ ∧ ∀ N,
-      ∀ z : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin ((chainTranslates R (N * L) h).hamiltonian)) z →
-          z = 0 ∨ (γ : ℂ) ≤ z := by
-  have hL : 0 < ∏ j, m j := Finset.prod_pos fun j _ => (hPeriodic j).period_pos
-  exact ⟨∏ j, m j, hL,
-    exists_aligned_hamiltonian_chainTranslates_gap_of_periodic_family_of_dvd
-      μ A hμ m hPeriodic _ hL (fun j => Finset.dvd_prod_of_mem m (Finset.mem_univ j))
-      h hh hker⟩
 end MPSTensor
 
 end PeriodicBlockFamilyGap

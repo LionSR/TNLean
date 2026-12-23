@@ -26,9 +26,8 @@ state spaces, not only their translation-invariant subsets.
 
 **Scope restriction (exact blocked representation):** The classification
 assumes the displayed equality of every blocked finite-chain space with the
-joint primitive-sector space. Existence of this representation from periodic
-tensor data is a separate result. Identification with an arbitrary GVBS
-construction in the source remains separate; see
+joint primitive-sector space. The passage from a general GVBS presentation, and
+from periodic tensors, to such a representation is described in
 docs/paper-gaps/nachtergaele96_infinite_volume_ground_projection.tex.
 The first two support-transport results require no primitive-sector hypothesis.
 

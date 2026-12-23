@@ -16,8 +16,7 @@ aggregate estimates before any lower-boundary conversion. The one-sided square
 root estimates convert these to the sharp coefficient
 \(a(m)/\sqrt{a_-(m)}\), whose product is \(a(m)^2/a_-(m)\).
 
-The quadratic contribution remains separate from equation (6.5) until the final
-theorem in this module, where the two coefficients are added without factoring.
+The final theorem of this module adds it to the coefficient of equation (6.5).
 -/
 
 open MPTensor

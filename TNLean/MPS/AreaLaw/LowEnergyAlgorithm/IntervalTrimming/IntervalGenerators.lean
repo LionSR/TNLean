@@ -125,18 +125,6 @@ end
 
 section
 
-open ManyBody (interval)
-
-open scoped Matrix.Norms.L2Operator
-
-namespace TNLean.MPS.AreaLaw
-
-end TNLean.MPS.AreaLaw
-
-end
-
-section
-
 open ManyBody (card_interval_le interval)
 
 namespace TNLean.MPS.AreaLaw

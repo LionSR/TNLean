@@ -21,8 +21,8 @@ intersection. No divisibility condition on the original interval length is
 imposed.
 
 **Scope restriction (periodic tensor presentation):** The statements concern
-an explicitly supplied normalized periodic tensor. The passage from arbitrary
-GVBS states to this tensor presentation is separate; see
+an explicitly supplied normalized periodic tensor. The passage from a general
+GVBS presentation to such tensors is described in
 docs/paper-gaps/nachtergaele96_infinite_volume_ground_projection.tex.
 
 Source: Nachtergaele, arXiv:cond-mat/9410110, equations (3.10)--(3.11) and

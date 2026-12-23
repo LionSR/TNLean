@@ -46,14 +46,6 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
-/-- The range-`L` open parent Hamiltonian on the last `l` sites of the
-prefix of length `n`, acting in the physical space of the `N`-site chain.
-See Nachtergaele, arXiv:cond-mat/9410110, condition C1, lines 1030–1041. -/
-noncomputable abbrev openSuffixParentHamiltonian
-    (A : MPTensor α (Fin D)) (L N l n : ℕ) :
-    Matrix (Fin N → α) (Fin N → α) ℂ :=
-  ((parentChainInteraction A L N).restrict fun i ↦ n - l ≤ i.val ∧ i.val + L ≤ n).hamiltonian
-
 /-- The Hamiltonian of an interval of exactly the interaction length vanishes before its window
 fits. This supplies the early-index part of the full-range C1 and C2 hypotheses. -/
 theorem hamiltonian_restrict_parentChainInteraction_eq_zero_of_lt

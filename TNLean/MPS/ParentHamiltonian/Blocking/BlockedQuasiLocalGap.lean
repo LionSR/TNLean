@@ -51,9 +51,8 @@ transported sector. Translation invariance of a competing state is unnecessary.
 The primitive family may be empty, in which case the state face is empty.
 
 **Scope restriction (exact blocked primitive presentation):** The finite-space
-representation is supplied here. Its derivation from periodic tensor data is
-separate, as is identification of a general GVBS construction with these tensor
-boundary spaces. See
+representation is supplied here. The passage from a general GVBS presentation, and
+from periodic tensors, to such a representation is described in
 docs/paper-gaps/nachtergaele96_infinite_volume_ground_projection.tex.
 No finite-volume gap in unaligned residue classes is asserted.
 

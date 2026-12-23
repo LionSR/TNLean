@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointEdgeCompression
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointRightPeriodicGap
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockBoundaryTraceDuality
 import QICLean.Spectral.Gap.PositiveComparisonGap
 
 /-!

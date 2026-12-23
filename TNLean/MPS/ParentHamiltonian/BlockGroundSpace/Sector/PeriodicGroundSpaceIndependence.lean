@@ -76,28 +76,6 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
-omit [DecidableEq α] in
-/-- Distinct primitive tensors with faithful invariant matrices have
-independent boundary spaces at every sufficiently large length.
-Source: Nachtergaele, arXiv:cond-mat/9410110, Lemma disjoint,
-lines 1744--1820, combined with Lemma overlapestimate, lines 2109--2175.
-The primitive faithful generating data and their inequivalence are supplied. -/
-theorem eventually_map_groundSpace_iSupIndep_of_primitive
-    {ι : Type*} [Finite ι] {dim : ι → ℕ} [∀ j, NeZero (dim j)]
-    (B : ∀ j, MPTensor α (Fin (dim j)))
-    (ρ : ∀ j, Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
-    (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (B j) (ρ j)) (hρ : ∀ j, (ρ j).PosDef)
-    (hDistinct : BlocksNotGaugePhaseEquiv B) :
-    ∀ᶠ N in atTop, iSupIndep (fun j => ((groundSpace (B j) N).map (WithLp.linearEquiv 2 ℂ
-        _).symm.toLinearMap)) := by
-  apply Submodule.eventually_iSupIndep_of_pairwise_overlap
-  intro ε hε
-  filter_upwards [Filter.eventually_all.2 fun i =>
-    Filter.eventually_all.2 fun j => Filter.eventually_all.2 fun hij =>
-      (hP i).eventually_norm_inner_map_groundSpace_le_of_inequivalent
-        (hP j) (hρ i) (hρ j) (hDistinct.forall_ne_transport i j hij) hε] with N hN
-  exact fun i j hij => hN i j hij
-
 end MPSTensor
 
 end
@@ -230,7 +208,8 @@ private theorem exists_eventually_boundary_lift_of_residual_resolution
     Filter.eventually_all.2 fun i => Filter.eventually_all.2 fun j =>
       Filter.eventually_all.2 fun hij =>
         (hP i).eventually_norm_inner_blockedResidualBoundaryMapES_le_of_inequivalent
-          A A (V i) (V j) (hP j) (hρ i) (hρ j) (hDistinct.forall_ne_transport i j hij) hε] with N hI hO
+          A A (V i) (V j) (hP j) (hρ i) (hρ j) (hDistinct.forall_ne_transport i j hij) hε]
+    with N hI hO
   intro r x hx
   let S (j : ι) := blockedResidualBoundaryMapES A L (B j) (V j) N r
   let H (j : ι) := residualBoundaryGramInverse A (B j) (V j) (ρ j) (Q j r) N r

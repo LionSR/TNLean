@@ -1095,27 +1095,6 @@
     equals $\omega_A$ by primitive supported-state uniqueness.
 \end{proof}
 
-\begin{lemma}[Positivity of a locally supported commutator expectation]
-    \label{thm:local_commutator_expectation_positive}
-    \lean{MPSTensor.observableInsertionExpectation_adjoint_commutator_nonneg}
-    \leanok
-    Let $A$ be a tensor, let $\rho\geq0$ be a virtual matrix, and let $H\geq0$
-    act on $N$ physical sites with $G_N(A)\subseteq\ker H$. For every $N$-site
-    matrix $B$,
-    \begin{align}
-        \eta_{A,\rho}(B^*[H,B])\geq0.
-        \notag
-    \end{align}
-    In particular, the commutator expectation is real. Neither primitivity nor a
-    spectral gap is needed.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:mps_state_local_support,thm:primitive_insertion_local_state}
-    The matrix $B^*BH$ annihilates $G_N(A)$, so its expectation vanishes.
-    The remaining matrix $B^*HB$ is positive, and the insertion expectation is a
-    positive linear functional.
-\end{proof}
-
 \begin{lemma}[Joint compression from sector column limits]
     \label{thm:sector_observable_decomposition_from_columns}
     \lean{Submodule.tendsto_norm_joint_compression_sub_sector_sum_zero}
@@ -1468,26 +1447,6 @@
     on the completed algebra.
 \end{proof}
 
-\begin{lemma}[Sector zero energy from a finite open kernel]
-    \label{thm:sector_local_zero_from_open_kernel}
-    \lean{MPSTensor.quasiLocalExpectation_interval_eq_zero_of_open_map_groundSpace_le_ker}
-    \leanok
-    Let $T=\bigoplus_j\mu_jA_j$ with every $\mu_j\neq0$, and let $A_\alpha$
-    be a trace-preserving block with positive invariant density
-    $\rho_\alpha$ of nonzero trace, and let $\omega_\alpha$ be its constructed
-    quasi-local state. Let $h$ act on $R>0$ sites. Suppose that, for some
-    $N\geq R$, the joint MPS space $G_N(T)$ is contained in $\ker H_N$, where $H_N$ is
-    the open-chain sum of $h$. Then $\omega_\alpha(j_{a,R}(h))=0$ for every
-    interval position $a$. Positivity of $h$ is unnecessary.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:quasi_local_open_interaction_zero_expectation,thm:mps_state_local_support,thm:block_ground_space_le_joint,thm:mps_quasi_local_interval_expectation}
-    The sector space is contained in the joint MPS space, so
-    $\omega_\alpha(j_{a,N}(H_N))=0$. Exact interval evaluation gives the
-    same expectation $\eta_\alpha(h)$ for each translate of $h$. Thus
-    $(N-R+1)\eta_\alpha(h)=0$. Since $N\geq R$, the coefficient is positive.
-\end{proof}
-
 \begin{lemma}[Block spaces inside the joint space]
     \label{thm:block_ground_space_le_joint}
     \lean{MPSTensor.map_groundSpace_block_le_toTensorFromBlocks}
@@ -1500,24 +1459,6 @@
     \uses{thm:block_sum_local_ground_space}
     With nonzero weights, the joint boundary space is the sum of the block
     boundary spaces.
-\end{proof}
-
-\begin{lemma}[Sector membership from eventual open kernels]
-    \label{thm:sector_local_zero_from_eventual_open_kernel}
-    \lean{MPSTensor.quasiLocalExpectation_interval_eq_zero_of_eventually_ker_hamiltonian_chainTranslates}
-    \leanok
-    Under the same sector-state assumptions, suppose that
-    $\ker H_N=\mathcal G_N$ for every sufficiently large $N$, where
-    $\mathcal G_N$ is the joint open-boundary MPS space. Then
-    $\omega_\alpha(j_{a,R}(h))=0$ for every $a$ and every sector $\alpha$.
-    No injectivity condition at the interaction range is required.
-    This is the sector-membership consequence of the finite-volume kernel
-    hypothesis in \cite[Theorem~1.2]{Nachtergaele1996Spectral}.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:sector_local_zero_from_open_kernel,def:finite_open_interaction_matrix}
-    Choose a volume $N\geq R$ at which the kernel equality holds, and apply
-    the finite-volume statement.
 \end{proof}
 
 \begin{lemma}[Subwindows in active-block coordinates]
@@ -1558,7 +1499,7 @@
     is required. This is the finite-chain conclusion of
     \cite[Theorem~1.2]{Nachtergaele1996Spectral}, under its eventual
     finite-interval kernel hypothesis, for the primitive-sector representation;
-    the passage from more general periodic presentations is separate
+    for general presentations see
     \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 \end{lemma}
 \begin{proof}\leanok
@@ -1577,81 +1518,6 @@
     $\kappa\delta/(W-R+1)$. Taking a minimum with the positive gaps
     on the kernel complements at the finitely many volumes $N<W$
     gives one constant for every volume.
-\end{proof}
-
-\begin{theorem}[Classification of the zero-energy state face for primitive sectors]
-    \label{thm:primitive_multiblock_quasi_local_ground_state_classification}
-    \lean{MPSTensor.mem_parentGroundStateFace_iff_convex_combination_of_eventually_open_kernel}
-    \leanok
-    \uses{def:quasi_local_parent_ground_state_face}
-    Let $T=\bigoplus_{j=0}^{b-1}\mu_jA_j$, with $\mu_j\ne0$, be a finite
-    weighted sum of inequivalent trace-preserving primitive tensors with
-    faithful invariant density matrices. Write $\omega_j$ for their
-    constructed quasi-local states. Let $h\geq0$ have range $R\geq1$,
-    and suppose $\ker H_N^{\mathrm{open}}(h)=G_N(T)$ for all sufficiently
-    large $N$. Then, for every normalized positive state $\varphi$,
-    \begin{align}
-        \varphi\in\mathcal F_h
-        \quad\Longleftrightarrow\quad
-        \exists (w_j)_j:\ w_j\geq0,\quad\sum_jw_j=1,\quad
-        \varphi=\sum_j w_j\omega_j.
-        \notag
-    \end{align}
-    No translation invariance of $\varphi$ is assumed. This is the
-    ground-state classification associated with
-    \cite[Theorems~1.1--1.2]{Nachtergaele1996Spectral} for the stated
-    primitive sector family. More general periodic presentations remain
-    separate \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
-\end{theorem}
-\begin{proof}\leanok
-    \uses{thm:quasi_local_zero_energy_support_eventual_kernel,thm:multiblock_supported_quasi_local_state_convex_combination,thm:quasi_local_parent_ground_state_face_properties,thm:sector_local_zero_from_eventual_open_kernel}
-    Zero local energy and the eventual kernel identity give expectation
-    one on the joint support projections of sufficiently large intervals.
-    The supported-state decomposition gives the convex coefficients.
-    Conversely, each sector state has zero local interaction expectation:
-    its expectation of a sufficiently long open sum is zero, and every
-    summand has the same expectation. Convexity preserves this property.
-\end{proof}
-
-\begin{corollary}[Pure ground states are precisely the primitive sectors]
-    \label{thm:primitive_multiblock_pure_ground_state_classification}
-    \lean{MPSTensor.isPure_mem_parentGroundStateFace_iff_sector_of_eventually_open_kernel}
-    \leanok
-    Under the preceding hypotheses, a state $\varphi$ is a pure element of
-    $\mathcal F_h$ if and only if $\varphi=\omega_j$ for some $j$.
-    Purity is extremality among all states of the quasi-local algebra.
-\end{corollary}
-\begin{proof}\leanok
-    \uses{thm:primitive_multiblock_quasi_local_ground_state_classification,thm:finite_pure_state_decomposition,thm:primitive_quasi_local_purity}
-    A pure state in a finite convex combination equals one of the
-    constituent states. Each constructed primitive sector state is pure
-    and has zero local energy.
-\end{proof}
-
-\begin{lemma}[Positive commutator expectation from eventual joint support]
-    \label{thm:eventual_kernel_sector_commutator_positive}
-    \lean{MPSTensor.quasiLocalExpectation_localCommutatorObservable_nonneg_of_eventual_kernel}
-    \leanok
-    Let $h\geq0$ have range $R>0$, and suppose that the kernels of its
-    sufficiently long open-chain Hamiltonians equal the joint boundary spaces
-    of a weighted tensor family with nonzero weights. Let $\omega_\alpha$ be
-    a constructed sector state, with a trace-preserving tensor and a positive
-    invariant matrix of nonzero trace. For $X$ on $k>0$ sites,
-    \begin{align}
-        \omega_\alpha\bigl(j_{a-(R-1),\,2(R-1)+k}
-        (X^*[H_{\mathrm{patch}},X])\bigr)\geq0.
-        \notag
-    \end{align}
-    Neither primitivity nor faithfulness of the invariant matrix is needed
-    for this assertion. The local commutator patch has real expectation.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:local_commutator_expectation_positive,thm:quasi_local_commutator_locality,thm:mps_quasi_local_interval_expectation}
-    Choose one sufficiently large volume containing both interaction
-    margins. Its Hamiltonian annihilates the sector boundary space and is
-    positive. The expectation of $B^*[H,B]$ therefore equals that of
-    $B^*HB$ and is nonnegative. The quasi-local commutator identity identifies
-    this expectation with the fixed local patch.
 \end{proof}
 
 \begin{lemma}[One finite-chain and local commutator gap for all primitive sectors]
@@ -1689,196 +1555,4 @@
     equality along growing buffered volumes. Apply the full joint-ground
     projection decay and the finite-volume commutator estimate in each sector.
     Evaluation on consecutive intervals is the insertion expectation.
-\end{proof}
-
-\begin{lemma}[A common finite-chain and infinite-volume sector gap]
-    \label{thm:eventual_kernel_sector_literal_gap}
-    \lean{MPSTensor.exists_pos_multiblock_quasiLocalCommutator_limit_gap_of_eventual_kernel}
-    \leanok
-    Under the primitive-family hypotheses of
-    Lemma~\ref{thm:eventual_kernel_sector_local_gap}, choose the same
-    $\gamma>0$ for the finite-chain bound. Let $\ell,r$ tend to infinity
-    along any filter. For every constructed sector state and centered local
-    $X$ on $k>0$ sites, the finite-volume energies
-    \begin{align}
-        \omega_\alpha\bigl(X^*[H_{[a-\ell,\,a+k+r)}(h),X]\bigr)
-        \notag
-    \end{align}
-    converge to a real number $e$ satisfying
-    $\gamma\omega_\alpha(X^*X)\leq e$. Thus one constant gives both the
-    all-volume finite-chain norm gap and the infinite-volume sector bound.
-    This states the primitive-sector case explicitly; classification of all
-    pure zero-energy states is a separate assertion.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:eventual_kernel_sector_local_gap,thm:eventual_kernel_sector_commutator_positive,thm:quasi_local_commutator_locality}
-    Once both margins exceed $R-1$, locality makes the commutator observable
-    equal to its fixed patch. Its expectation is real and nonnegative by
-    eventual support. Combine this finite-volume limit with the local bound using
-    the same finite-chain constant.
-\end{proof}
-
-\begin{lemma}[Ground-state classification after primitive normalization]
-    \label{thm:normalized_quasi_local_ground_state_classification}
-    \lean{MPSTensor.%
-        exists_normalized_parentGroundStateFace_classification_of_eventually_open_kernel}
-    \leanok
-    Let $A_j$ be a finite family with positive bond dimensions whose
-    word tuples at some length $S>0$ span the full product matrix algebra.
-    This is the simultaneous spanning condition of
-    \cite[Section~IV.C]{Cirac2021Matrix}.
-    Let $T_A=\bigoplus_j\mu_jA_j$, with every $\mu_j\ne0$.
-    Suppose that $h\geq0$ has range $R\geq1$ and that
-    $\ker H^{\mathrm{open}}_{h,N}=G_N(T_A)$ for all sufficiently large $N$.
-    There exist primitive trace-preserving tensors $B_j$ with faithful
-    invariant matrices $\rho_j$ such that their word tuples still span the
-    full product algebra at length $S$. Write $T_B=\bigoplus_j\mu_jB_j$. Then
-    \begin{align}
-        G_N(A_j) & =G_N(B_j), &
-        G_N(T_A) & =G_N(T_B).
-        \notag
-    \end{align}
-    These equalities hold for every block $j$ and every length $N$.
-    Let $\omega_j$ be the quasi-local state constructed from $B_j,\rho_j$.
-    For every continuous complex-linear functional $\varphi$ on the
-    quasi-local algebra,
-    \begin{align}
-        \varphi\in\mathcal F_h
-         & \quad\Longleftrightarrow\quad
-        \exists (w_j)_j:\ w_j\geq0,\quad\sum_jw_j=1,\quad
-        \varphi=\sum_jw_j\omega_j,\notag \\
-        \varphi\in\mathcal F_h\ \text{and }\varphi\text{ is pure}
-         & \quad\Longleftrightarrow\quad
-        \exists j:\ \varphi=\omega_j.\notag
-    \end{align}
-    The original interaction range need not exceed $S$.
-    This combines the normalization in
-    \cite[equations~(3.1)--(3.2b)]{Nachtergaele1996Spectral}
-    with the ground-state classification of
-    \cite[Theorems~1.1--1.2]{Nachtergaele1996Spectral}, for the original
-    simultaneously spanning family. The passage from more general periodic
-    presentations is separate
-    \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:ph_block_replacement_parent_equality,thm:primitive_multiblock_quasi_local_ground_state_classification,thm:primitive_multiblock_pure_ground_state_classification}
-    Normalize each block by a nonzero rescaling and a virtual gauge.
-    These operations preserve every block ground space and the simultaneous
-    word span. The weighted joint ground spaces therefore coincide at every
-    length, and the eventual kernel identity transfers to $T_B$.
-    Simultaneous spanning excludes gauge-phase equivalence between distinct
-    normalized blocks. Apply the convex-combination and pure-sector
-    classifications to this normalized family and the unchanged interaction.
-\end{proof}
-
-\begin{theorem}[Finite and infinite-volume gaps in every pure ground state]
-    \label{thm:eventual_kernel_pure_ground_state_gap}
-    \lean{MPSTensor.exists_pos_pure_ground_state_commutator_limit_gap_of_eventual_kernel}
-    \leanok
-    Let $T=\bigoplus_j\mu_jA_j$ be a finite weighted family of inequivalent
-    trace-preserving primitive tensors with faithful invariant density matrices
-    and nonzero coefficients. Let $h\geq0$ have range $R\geq1$, and suppose
-    $\ker H_N^{\mathrm{open}}(h)=G_N(T)$ for every sufficiently large $N$.
-    Let both free margins tend to infinity. Then there is one $\gamma>0$
-    such that
-    \begin{align}
-        \gamma\|v\|\leq\|H_N^{\mathrm{open}}(h)v\|
-        \qquad\bigl(N\geq0,\ v\perp\ker H_N^{\mathrm{open}}(h)\bigr),
-        \notag
-    \end{align}
-    and, for every pure $\eta\in\mathcal F_h$ and every local observable
-    $X$ with $\eta(X)=0$, the finite-volume limit exists and satisfies
-    \begin{align}
-        \lim_{M\to-\infty,\,N\to+\infty}
-        \eta\bigl(X^*[H_{[M,N]}(h),X]\bigr)
-        \geq\gamma\eta(X^*X).
-        \notag
-    \end{align}
-    The margins may diverge along an arbitrary filter. This is the pair
-    of conclusions in \cite[Theorem~1.2]{Nachtergaele1996Spectral} for
-    the stated primitive family; the original range has no injectivity
-    lower bound. General periodic presentations remain separate
-    \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
-\end{theorem}
-\begin{proof}\leanok
-    \uses{thm:eventual_kernel_sector_literal_gap,thm:primitive_multiblock_pure_ground_state_classification}
-    The sector gap theorem gives one constant for both conclusions.
-    The pure-state classification identifies each pure zero-energy state
-    with a constructed sector, to which the same finite-volume limit and bound apply.
-\end{proof}
-
-\begin{lemma}[The pure ground-state gap from an original spanning family]
-    \label{thm:original_family_eventual_kernel_pure_ground_state_gap}
-    \lean{MPSTensor.exists_pos_pure_ground_state_commutator_limit_gap_of_wordTupleSpanTop}
-    \leanok
-    The preceding finite and infinite-volume conclusions also hold when
-    the original blocks are only assumed to have full simultaneous word
-    span at some positive length $S$. Their normalization and invariant
-    density matrices are derived internally. No condition $R\geq S+1$
-    is required; positivity and the eventual open-chain kernel identity
-    remain the hypotheses on the original interaction.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:normalized_quasi_local_ground_state_classification,thm:eventual_kernel_pure_ground_state_gap}
-    Normalize the blocks, preserving every block ground space and every
-    weighted joint ground space. The eventual kernel condition transfers
-    to this family. Its simultaneous span excludes gauge-and-phase
-    equivalence of different blocks. Apply the preceding theorem.
-\end{proof}
-
-\begin{lemma}[Existence of a positive interaction for a primitive family]
-    \label{thm:primitive_ground_state_interaction_exists}
-    \lean{MPSTensor.exists_positive_parent_interaction_of_hasComplementaryFixedPointGap}
-    \leanok
-    \uses{def:open_local_interaction_sum}
-    Let $T=\bigoplus_{j=0}^{b-1}\mu_jA_j$, with nonzero weights, be a finite
-    family of pairwise gauge-phase inequivalent trace-preserving primitive
-    tensors of positive bond dimensions. Suppose each tensor has a faithful
-    invariant matrix. There exist $R>0$ and a positive interaction $h$ on
-    $R$ sites such that, for every $N\geq R$,
-    \begin{align}
-        \ker H_N^{\mathrm{open}}(h)=G_N(T).
-        \notag
-    \end{align}
-    Neither $R$ nor a simultaneous injectivity length is given.
-    The inequality $N\geq R$ is stronger than the inclusive-interval bound
-    $N\geq R+1$ in
-    \cite[Theorem~1.1]{Nachtergaele1996Spectral}.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{rem:euclidean_local_projector_ingredients}
-    Choose the positive open-kernel threshold $R$ and let $h$ be the
-    orthogonal projection onto $G_R(T)^\perp$. Its open sum is the canonical
-    range-$R$ parent Hamiltonian. The threshold theorem gives the stated
-    kernel equality, including the single-window volume $N=R$.
-\end{proof}
-
-\begin{lemma}[An interaction realizing the entire primitive-sector ground-state face]
-    \label{thm:primitive_ground_state_face_interaction_exists}
-    \lean{MPSTensor.exists_positive_parent_interaction_groundStateFace_of_hasComplementaryFixedPointGap}
-    \leanok
-    For the primitive family of the preceding theorem, one can choose a
-    single $R>0$ and $h\geq0$ such that the open kernels equal $G_N(T)$
-    for every $N\geq R$, and hence for all sufficiently large $N$, and
-    \begin{align}
-        \mathcal F_h
-        =\left\{\sum_{j=0}^{b-1} w_j\omega_j:
-        w_j\geq0,\ \sum_jw_j=1\right\}.
-        \notag
-    \end{align}
-    Here $\omega_j$ is the constructed quasi-local state of $A_j$.
-    The pure states in $\mathcal F_h$ are precisely the states $\omega_j$.
-    Purity is extremality among all normalized positive quasi-local states;
-    no translation invariance of a state being classified is assumed.
-    This is the stated primitive-family case of the existence assertion in
-    \cite[Theorem~1.1 and its finite-family consequence]{Nachtergaele1996Spectral}.
-    More general periodic GVBS presentations remain separate
-    \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:primitive_ground_state_interaction_exists,thm:primitive_multiblock_quasi_local_ground_state_classification,thm:primitive_multiblock_pure_ground_state_classification}
-    The all-volume kernel bound implies the eventual kernel hypothesis.
-    Apply the two classification theorems to the same positive canonical
-    interaction. They characterize the entire zero-energy face and its pure
-    states without an invariance assumption on the state.
 \end{proof}

@@ -360,10 +360,6 @@ theorem isCanonicalFormII {α : Type*} [Fintype α] {A : MPTensor α (Fin D)}
 
 end CanonicalFormIIData
 
-namespace IsCanonicalFormII
-
-end IsCanonicalFormII
-
 /-! ## Basis of normal tensors (BNT) -/
 
 /--

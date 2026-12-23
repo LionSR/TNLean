@@ -180,10 +180,6 @@ end WeightTransport
 
 /-! ## Iterated blocking -/
 
-section IteratedBlocking
-
-end IteratedBlocking
-
 /-!
 ## Part B: Primitivity under multiples
 

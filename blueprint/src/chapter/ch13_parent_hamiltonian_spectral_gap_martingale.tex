@@ -331,35 +331,27 @@
     $\operatorname{ran}G_m^{(N)}=\ker H_m^{(N)}$.
 \end{proof}
 
-\begin{lemma}[Physical outside-window commutation and cancellation]%
+\begin{lemma}[Commutation outside the window]%
     \label{thm:physical-outside-window-martingale-cancellation}
     \lean{LinearMap.IsSymmetric.kernelProjection_commute_of_commute,
         Submodule.starProjection_commute_of_le,
-        MPSTensor.cyclicWindowsDisjoint_of_nonwrapping_ordered,
         MPSTensor.hamiltonian_prefix_parentChainInteraction_commute_restrict,
         MPSTensor.openPrefixGroundProjectionES_commute_openIntervalGroundProjectionES_of_le,
         MPSTensor.ker_hamiltonian_prefix_parentChainInteraction_le_ker_restrict,
         MPSTensor.openPrefixGroundProjectionES_commute_openIntervalGroundProjectionES_of_lt,
-        MPSTensor.fixedAmbient_martingaleDifference_commute_openIntervalGroundProjectionES,
-        MPSTensor.inner_sum_fixedAmbient_martingaleDifference_openIntervalGroundProjectionES_eq_Icc}
+        MPSTensor.fixedAmbient_martingaleDifference_commute_openIntervalGroundProjectionES}
     \leanok
-    \uses{def:fixed-volume-prefix-ground-projections,lem:fixed-volume-hamiltonians-positive,thm:fixed-volume-prefix-ground-projections-nested,thm:outside-window-martingale-cancellation}
+    \uses{def:fixed-volume-prefix-ground-projections,lem:fixed-volume-hamiltonians-positive,thm:fixed-volume-prefix-ground-projections-nested}
     Assume $L\leq N$ and let $E_m=G_m^{(N)}-G_{m+1}^{(N)}$.  Then
     \begin{align}
         E_mQ_n & =Q_nE_m
                &         & \text{if }m<n-l\text{ or }n<m.
     \end{align}
-    Consequently, for $n<N$ and every vector $v$,
-    \begin{align}
-        \left\langle v,
-        \sum_{m=0}^{N-1}E_mQ_nE_nv\right\rangle
-         & =\left\langle\sum_{m=n-l}^{n}E_mv,Q_nE_nv\right\rangle.
-    \end{align}
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{def:fixed-volume-prefix-ground-projections,lem:fixed-volume-hamiltonians-positive,thm:fixed-volume-prefix-ground-projections-nested,thm:outside-window-martingale-cancellation}
+    \uses{def:fixed-volume-prefix-ground-projections,lem:fixed-volume-hamiltonians-positive,thm:fixed-volume-prefix-ground-projections-nested}
     If $m<n-l$, the supports of every summand of $H_m^{(N)}$ and every
     summand of $H_{[n-l,n+1)}$ are disjoint.  Their local interactions commute,
     hence the two symmetric Hamiltonians commute.  More generally, suppose
@@ -380,9 +372,7 @@
         \ker H_m^{(N)} & \subseteq\ker H_{[n-l,n+1)},
     \end{align}
     and the corresponding nested orthogonal projections commute.  Subtracting
-    the two prefix identities gives $E_mQ_n=Q_nE_m$ in both index ranges.  The
-    abstract outside-window cancellation theorem now restricts the full sum to
-    $m\in[n-l,n]$.
+    the two prefix identities gives $E_mQ_n=Q_nE_m$ in both index ranges.
 \end{proof}
 
 \begin{lemma}[Kernel and gap preservation under an isometric conjugacy]
@@ -1002,45 +992,6 @@ linear maps on the same ambient space to compare their orthogonal projectors.
     gives the two factorization identities.
 \end{proof}
 
-\begin{lemma}[Injectivity of the left spectator boundary map]
-    \label{thm:left_boundary_map_es_injective}
-    \lean{MPSTensor.leftBoundaryMapES_injective_of_groundSpaceMapES_injective}
-    \leanok
-    \uses{def:ground_space_map_es,def:spectator_boundary_maps_es}
-    If the length-$K$ ground-space map is injective, then the left boundary map
-    with any spectator length $L$ is injective.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{def:ground_space_map_es,def:spectator_boundary_maps_es,thm:ground_space_map_es_frobenius,def:prefix_restrict}
-    Restricting to each fixed suffix recovers the corresponding spectator
-    fiber, and injectivity of the length-$K$ ground-space map then forces each
-    fiber to vanish.
-\end{proof}
-
-\begin{lemma}[Direct-sum spectator Gram operators]%
-    \label{thm:spectator_boundary_direct_sum_gram}
-    \lean{MPSTensor.tailBoundaryMapES_adjoint_comp_self_eq_fiberwise_groundSpaceGram}
-    \lean{MPSTensor.leftBoundaryMapES_adjoint_comp_self_eq_fiberwise_groundSpaceGram}
-    \lean{MPSTensor.inverseGram_tailBoundaryMapES_eq_fiberwise_inverseGram}
-    \lean{MPSTensor.inverseGram_leftBoundaryMapES_eq_fiberwise_inverseGram}
-    \leanok
-    The tail Gram is the direct sum over prefix configurations of copies of
-    $\mathcal K_L$, and the left Gram is the direct sum over suffix
-    configurations of copies of $\mathcal K_K$.  Whenever the
-    corresponding local boundary map is injective, the inverse Gram is the
-    direct sum of the local inverse Grams.  These identities include empty
-    spectator index types and assert no norm estimate.
-\end{lemma}
-\begin{proof}
-    \leanok
-    Reindexing the physical inner product by prefix--suffix configurations and
-    evaluating each fiber gives the direct-sum Gram identities, and composing
-    fiberwise with the local inverse Gram on either side gives the stated
-    inverse formulas.
-\end{proof}
-
 \begin{lemma}[Norm of a fiberwise boundary operator]%
     \label{thm:boundary_fiberwise_map_norm}
     \lean{MPSTensor.norm_boundaryFiberwiseMap_le}
@@ -1061,46 +1012,12 @@ linear maps on the same ambient space to compare their orthogonal projectors.
     and applying the Euclidean direct-sum norm identity yield the bound.
 \end{proof}
 
-\begin{lemma}[Exact C3 projector residual identity]%
-    \label{thm:c3_spectator_projector_residual}
-    \lean{MPSTensor.c3_injectiveRangeProjector_residual_eq}
-    \leanok
-    \uses{thm:spectator_boundary_hilbert_factorization}
-    Fix $K,L_0\in\mathbb N$.  Suppose that the tail boundary map for
-    $(K,L_0+1)$, the left boundary map for $(K+L_0,1)$, and
-    $\Gamma_{K+L_0+1}$ are injective.  The difference between the product of
-    the first two inverse-Gram range projectors and the third inverse-Gram range
-    projector is exactly the common-factorization residual obtained from the
-    tail and left virtual maps.  Their ranges are, respectively,
-    $\mathcal V_{K,L_0+1}(A)$, $\mathcal U_{K+L_0}(A)$, and
-    $\mathcal G_{K+L_0+1}(A)$.  This identity asserts no numerical contraction
-    estimate.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:spectator_boundary_hilbert_factorization}
-    Applying the common-factorization projector identity to the two spectator
-    boundary maps, the full boundary map, and their tail and left virtual maps
-    gives the residual formula, and their range equalities identify the three
-    physical ranges.
-\end{proof}
-
-\begin{lemma}[Limiting metric inverse and virtual-map adjoints]%
+\begin{lemma}[Inverse of the limiting metric]%
     \label{thm:limiting_metric_inverse_virtual_adjoints}
     \lean{Matrix.inverse_gramReshuffle_fixedPointProj_frobeniusEquivEuclidean_apply}
-    \lean{MPSTensor.tailVirtualMapES_adjoint_apply}
-    \lean{MPSTensor.leftVirtualMapES_adjoint_apply}
     \leanok
-    \uses{def:gram_reshuffle,thm:spectator_boundary_hilbert_factorization}
-    For arbitrary virtual dimension, the adjoints of the tail and left virtual
-    maps are
-    \begin{align}
-        (J^{\mathrm{tail}}_K)^\dagger(X_u)_u
-         & =U\!\left(\sum_u X_u(A^u)^\dagger\right),          &
-        (J^{\mathrm{left}}_L)^\dagger(Z_\tau)_\tau
-         & =U\!\left(\sum_\tau(A^\tau)^\dagger Z_\tau\right).
-    \end{align}
-    If, in addition, $D>0$ and $\rho\in\MN{D}$ is positive definite, set
+    \uses{def:gram_reshuffle}
+    Let $D>0$, let $\rho\in\MN{D}$ be positive definite, and set
     $\mathcal K_\infty=\mathscr R(P_\rho)$ and
     $S_\infty=\mathcal K_\infty^{-1}$.  Then
     \begin{align}
@@ -1113,18 +1030,7 @@ linear maps on the same ambient space to compare their orthogonal projectors.
 \begin{proof}
     \leanok
     \uses{thm:fixed_point_gram_metric_exact,thm:fixed_point_gram_metric_is_unit}
-    Testing against an arbitrary matrix $Y$ with the Hilbert--Schmidt trace
-    pairing fiberwise gives, for the tail adjoint,
-    \begin{align}
-        \sum_u\langle U(YA^u),U(X_u)\rangle
-        =\left\langle U(Y),
-        U\!\left(\sum_uX_u(A^u)^\dagger\right)\right\rangle.
-    \end{align}
-    The left formula follows in the same way from
-    $\langle U(A^\tau Y),U(Z_\tau)\rangle
-        =\langle U(Y),U((A^\tau)^\dagger Z_\tau)\rangle$.
-
-    Under the additional positive-definiteness hypothesis, the forward action
+    The forward action
     of $\mathcal K_\infty$ is the exact limiting-metric formula and the
     operator is invertible.  Applying the forward formula to
     $U((\tr\rho)X\rho^{-1})$ cancels both scalar factors and the two right
@@ -1611,11 +1517,12 @@ linear maps on the same ambient space to compare their orthogonal projectors.
     criterion bounds every nonzero eigenvalue of $H$ below by $\kappa$.
 \end{proof}
 
+% Source: arXiv:2011.12127, Section IV.C, the martingale condition.
 \begin{lemma}[Martingale criterion for a finite family of projections]
     \label{thm:martingale_criterion}
-    \lean{FrustrationFree.spectralGap_of_martingale_anticommutator_rowCol_of_finiteDimensional}
+    \lean{ProjectionGeometry.quadraticForm_sum_projections_of_anticommutator_rowCol,
+        FrustrationFree.spectralGap_of_martingale_anticommutator_rowCol_of_finiteDimensional}
     \leanok
-    \uses{lem:anticommutator_projection_rowsum_reduction,lem:quadratic_form_to_norm_bound}
     Let $P_i$ be a finite family of symmetric projections on a
     finite-dimensional complex Hilbert space, let $H=\sum_iP_i$, and let
     $0<\gamma\le1$.  Suppose that a real coefficient matrix $(c_{ij})$ has row
@@ -1637,17 +1544,37 @@ linear maps on the same ambient space to compare their orthogonal projectors.
         \notag
     \end{align}
     for every $v$.  Consequently, every eigenvalue of $H$ other than $0$ is
-    at least $\gamma$.
+    at least $\gamma$. This is the martingale condition of
+    \cite[Section~IV.C]{Cirac2021Matrix}.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{lem:anticommutator_projection_rowsum_reduction,lem:quadratic_form_to_norm_bound}
-    The row-and-column reduction gives the quadratic-form inequality.  The sum
-    of symmetric projections is positive, so the abstract martingale criterion
-    converts that inequality into the lower bound $\gamma$ on the nonzero
-    eigenvalues of $H$.
+    \uses{lem:quadratic_form_to_norm_bound,rem:projection_geometry_rowsum_identities}
+    Expanding $\re\langle Hv,Hv\rangle$ as an ordered double sum, the
+    hypothesis controls the sum of each ordered term with its reversed term.
+    The row and column estimates bound the coefficient-weighted diagonal
+    contribution by twice $\sum_i\re\langle P_i v,v\rangle$; dividing by two
+    yields the quadratic-form inequality.  The sum of symmetric projections is
+    positive, so Lemma~\ref{lem:quadratic_form_to_norm_bound} converts that
+    inequality into the lower bound $\gamma$ on the nonzero eigenvalues of
+    $H$.
 \end{proof}
+
+\begin{definition}[Friedrichs overlap bound]
+    \label{def:friedrichs_overlap_bound}
+    \lean{Submodule.IsFriedrichsBound}
+    \leanok
+    Let $U$ and $V$ be subspaces of a finite-dimensional complex Hilbert space.
+    Their Friedrichs overlap is at most $\eta$ when
+    \begin{align}
+        |\langle x,y\rangle|
+         & \le \eta\|x\|\|y\| \notag
+    \end{align}
+    for every
+    $x\in U\cap(U\cap V)^\perp$ and
+    $y\in V\cap(U\cap V)^\perp$.
+\end{definition}
 
 \begin{lemma}[Reduced ground-space overlap bounds the excitation anticommutator]%
     \label{thm:friedrichs_ground_space_excitation_anticommutator}
@@ -1766,19 +1693,10 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
 
 \begin{lemma}[Unit gap at the full-window volume]
     \label{thm:open_parent_hamiltonian_full_window_unit_gap}
-    \lean{MPSTensor.norm_toEuclideanLin_hamiltonian_parentChainInteraction_self_of_mem_orthogonal_ker,
-        MPSTensor.unit_gap_hamiltonian_parentChainInteraction_self}
+    \lean{MPSTensor.unit_gap_hamiltonian_parentChainInteraction_self}
     \leanok
     \uses{thm:open_parent_hamiltonian_full_window}
-    If $L>0$ and
-    $v\in(\ker H^{\mathrm{open}}_{L,L}(A))^\perp$, then
-    \begin{align}
-        \lVert H^{\mathrm{open}}_{L,L}(A)v\rVert
-         & =\lVert v\rVert.
-        \label{eq:open_parent_hamiltonian_full_window_norm}
-    \end{align}
-    In particular, every nonzero eigenvalue of $H^{\mathrm{open}}_{L,L}(A)$
-    is at least $1$; this last assertion also holds for $L=0$.
+    Every nonzero eigenvalue of $H^{\mathrm{open}}_{L,L}(A)$ is at least $1$.
     In \cite[Theorem~2.1(i)]{Nachtergaele1996Spectral}, this gives
     $\gamma_{l+1}=1$ at the full-window volume $N=L=l+1$, without asserting
     that the excited subspace is nonzero or giving a gap for any $N>L$.
@@ -1787,23 +1705,9 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
 \begin{proof}
     \leanok
     \uses{thm:open_parent_hamiltonian_full_window,lem:parent_interaction_es_kernel}
-    The full-window identity and the local kernel formula give
-    \begin{align}
-        \ker H^{\mathrm{open}}_{L,L}(A)
-         & =\ker P_L^{\mathrm{ES}}(A)=G_L^{\mathrm{ES}}(A).
-    \end{align}
-    Hence $v$ belongs to $(G_L^{\mathrm{ES}}(A))^\perp$, where the orthogonal
-    projector $P_L^{\mathrm{ES}}(A)$ acts as the identity. Thus
-    \begin{align}
-        \left\lVert H^{\mathrm{open}}_{L,L}(A)v\right\rVert
-         & =\left\lVert P_L^{\mathrm{ES}}(A)v\right\rVert
-        =\lVert v\rVert.
-    \end{align}
-    Consequently,
-    \begin{align}
-        \lVert v\rVert
-         & \leq\left\lVert H^{\mathrm{open}}_{L,L}(A)v\right\rVert.
-    \end{align}
+    For $L=0$ the Hamiltonian vanishes. For $L>0$ the full-window identity
+    says that $H^{\mathrm{open}}_{L,L}(A)$ is the orthogonal projection onto
+    $(G_L^{\mathrm{ES}}(A))^\perp$, whose only eigenvalues are $0$ and $1$.
 \end{proof}
 
 \begin{lemma}[Positivity of the compatible open-chain Hamiltonian]
@@ -1821,22 +1725,6 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
     positive. Positivity is preserved by finite sums.
 \end{proof}
 
-\begin{definition}[Compatible suffix Hamiltonian]
-    \label{def:open_suffix_parent_hamiltonian_es}
-    \lean{MPSTensor.openSuffixParentHamiltonian}
-    \leanok
-    \uses{def:open_parent_hamiltonian_es,def:interval_bond_restriction}
-    For $L,l,n,N\in\N$, the Hamiltonian on the last $l$ sites of the prefix
-    $[0,n)$, regarded as an operator on the $N$-site chain, is
-    \begin{align}
-        H^{\mathrm{suffix}}_{N,L;l,n}(A)
-         & =\sum_{\substack{i\in I_{L,N} \\ n-l\leq i,\ i+L\leq n}}
-        h_{i,\mathrm{ES}}(A,L).
-        \label{eq:open_suffix_parent_hamiltonian_es}
-    \end{align}
-    Its local windows lie in the nonwrapping interval $[n-l,n)$.
-\end{definition}
-
 % Source: References/cond-mat_9410110/main.tex, condition C1,
 % lines 1030--1041.  The vanishing terms give the indices below the
 % source lower endpoint when L=l+1.
@@ -1844,8 +1732,7 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
     \label{thm:open_suffix_parent_hamiltonian_zero_before_window}
     \lean{MPSTensor.hamiltonian_restrict_parentChainInteraction_eq_zero_of_lt}
     \leanok
-    \uses{def:open_suffix_parent_hamiltonian_es}
-    If $n<L$, then
+        If $n<L$, then
     \begin{align}
         H^{\mathrm{suffix}}_{N,L;L,n}(A) & =0.
         \label{eq:open_suffix_parent_hamiltonian_zero_before_window}
@@ -1854,8 +1741,7 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
 
 \begin{proof}
     \leanok
-    \uses{def:open_suffix_parent_hamiltonian_es}
-    A summand would require a starting site $i$ satisfying both $n-L\leq i$
+        A summand would require a starting site $i$ satisfying both $n-L\leq i$
     and $i+L\leq n$.  The latter inequality is impossible when $n<L$ and
     $i\geq0$, so the defining sum is empty.
 \end{proof}
@@ -1866,7 +1752,7 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
     \label{thm:open_suffix_parent_hamiltonian_range_shift}
     \lean{MPSTensor.sum_range_hamiltonian_restrict_parentChainInteraction_succ_eq_Icc}
     \leanok
-    \uses{def:open_suffix_parent_hamiltonian_es,thm:open_suffix_parent_hamiltonian_zero_before_window}
+    \uses{thm:open_suffix_parent_hamiltonian_zero_before_window}
     If $L>0$, then
     \begin{align}
         \sum_{n=0}^{N-1}H^{\mathrm{suffix}}_{N,L;L,n+1}(A)
@@ -1888,7 +1774,7 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
     \label{thm:open_parent_hamiltonian_es_c1}
     \lean{MPSTensor.parentChainInteraction_C1}
     \leanok
-    \uses{def:open_parent_hamiltonian_es,def:open_suffix_parent_hamiltonian_es}
+    \uses{def:open_parent_hamiltonian_es}
     If $L\leq l$, then
     \begin{align}
         0
@@ -1962,7 +1848,7 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
         MPSTensor.norm_toEuclideanLin_hamiltonian_restrict_parentChainInteraction_of_mem_orthogonal_ker,
         MPSTensor.unit_gap_hamiltonian_restrict_parentChainInteraction}
     \leanok
-    \uses{def:open_suffix_parent_hamiltonian_es,thm:open_parent_hamiltonian_es_c1,lem:transported_es_local_projections}
+    \uses{thm:open_parent_hamiltonian_es_c1,lem:transported_es_local_projections}
     Let $L>0$ and $L\leq m\leq N$. The suffix of length $L$ ending at $m$
     contains one interaction:
     \begin{align}
@@ -2021,7 +1907,7 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
 
 \begin{proof}
     \leanok
-    \uses{def:open_suffix_parent_hamiltonian_es,thm:open_parent_hamiltonian_es_c1,lem:transported_es_local_projections}
+    \uses{thm:open_parent_hamiltonian_es_c1,lem:transported_es_local_projections}
     % The interval calculation specializes the compatible open-chain sum to
     % L=l+1. Source lines 1240--1248 then use C2 with gamma_{l+1}.
     An admissible start $i$ satisfies
@@ -2423,42 +2309,6 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
     identity.
 \end{proof}
 
-\begin{lemma}[Nachtergaele open-chain projector defect]
-    \label{thm:nachtergaele_open_chain_projector_defect}
-    \lean{MPSTensor.re_inner_openChain_anticommutator_ge_neg_of_groundProjection_defect}
-    \leanok
-    \uses{def:open_chain_ground_subspaces_es,def:ground_space_es,def:l_blk_injective}
-    Assume $D\ge1$ and let $A$ be $L_0$-block-injective with $L_0>0$. Set
-    $n=K+L_0$ and $l=L_0$, and write
-    \begin{align}
-        S & =\mathcal U_{K+L_0}(A),          &
-        T & =\mathcal V_{K,L_0+1}(A). \notag
-    \end{align}
-    Thus $S$ and $T$ are the left and tail ground spaces in the Hilbert space
-    on $\Lambda_{n+1}$. Let $q_S=P_{S^\perp}$ and $q_T=P_{T^\perp}$ be the
-    complementary excitation projections. If
-    \begin{align}
-        \|G_{\Lambda_{n+1}\setminus\Lambda_{n-l}}G_{\Lambda_n}
-        -G_{\Lambda_{n+1}}\| & \le\eta, \notag
-    \end{align}
-    then every vector $v$ in the Hilbert space on $\Lambda_{n+1}$ satisfies
-    \begin{align}
-        -\eta\bigl(
-        \re\langle q_Tv,v\rangle+\re\langle q_Sv,v\rangle\bigr)
-         & \le
-        \re\langle q_Tv,q_Sv\rangle+\re\langle q_Sv,q_Tv\rangle. \notag
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:open_chain_left_tail_ground_intersection,thm:projector_defect_to_friedrichs,thm:friedrichs_ground_space_excitation_anticommutator}
-    The open-chain intersection theorem identifies $S\cap T$ with the ground
-    space on $\Lambda_{n+1}$. The projector-defect adapter gives a Friedrichs
-    overlap bound, and the reduced two-projection theorem gives the stated
-    anticommutator inequality.
-\end{proof}
-
 \begin{lemma}[Left-canonical normalization of fixed-length words]
     \label{thm:word_left_canonical_normalization}
     \lean{Kraus.sum_evalWord_conjTranspose_mul_evalWord}
@@ -2478,29 +2328,6 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
     first letter and its remaining suffix, applying the induction hypothesis
     to the suffix sum, and invoking left-canonicity for the outer one-site sum
     yield the identity.
-\end{proof}
-
-\begin{lemma}[Whole-increment left virtual norm]
-    \label{thm:whole_increment_left_virtual_norm}
-    \lean{MPSTensor.leftVirtualMapES_norm_map_of_leftCanonical}
-    \lean{MPSTensor.leftVirtualMapES_norm_le_one_of_leftCanonical}
-    \leanok
-    \uses{thm:word_left_canonical_normalization}
-    If $A$ is left-canonical, then the length-$Q$ left virtual map
-    $J_Q^{\mathrm{left}}$ preserves the Hilbert--Schmidt norm.  In particular,
-    \begin{align}
-        \lVert J_Q^{\mathrm{left}}X\rVert & =\lVert X\rVert, \\
-        \lVert J_Q^{\mathrm{left}}\rVert  & \leq1.
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:word_left_canonical_normalization}
-    Expanding the squared norm as a sum over $j\in\Omega_Q$ and applying
-    Lemma~\ref{thm:word_left_canonical_normalization} reduce the sum to the
-    Hilbert--Schmidt norm of $X$, from which the operator-norm bound follows
-    immediately.
 \end{proof}
 
 \begin{definition}[Physical reassociation]
@@ -2623,28 +2450,6 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
     establish the identity.
 \end{proof}
 
-\begin{lemma}[Whole-increment inverse-Gram projector residual]
-    \label{thm:whole_increment_projector_residual}
-    \lean{MPSTensor.whole_increment_injectiveRangeProjector_residual_eq}
-    \leanok
-    \uses{def:reassociated_tail_boundary_map,thm:reassociated_tail_boundary_factorization,thm:spectator_boundary_hilbert_factorization}
-    Let $T=\widetilde\Gamma^{\mathrm{tail}}_{K;L,Q}$,
-    $S=\Gamma^{\mathrm{left}}_{K+L,Q}$, and
-    $C=\Gamma_{K+L+Q}^{\mathrm{ES}}$.  Assume separately that $T$, $S$, and
-    $C$ are injective.  Since
-    $TJ_K^{\mathrm{tail}}=C=SJ_Q^{\mathrm{left}}$, the difference
-    $P_TP_S-P_C$ equals the exact inverse-Gram residual obtained from these two
-    factorizations.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:reassociated_tail_boundary_factorization,thm:spectator_boundary_hilbert_factorization}
-    Applying the common-factorization range-projector identity to $T$, $S$, and
-    $C$ with the two displayed factorizations yields the residual formula
-    without any canonicality or norm estimate.
-\end{proof}
-
 \begin{lemma}[Fiberwise subtraction]
     \label{thm:boundary_fiberwise_map_sub}
     \lean{MPSTensor.boundaryFiberwiseMap_sub}
@@ -2687,59 +2492,9 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
     on $K$ or $Q$.
 \end{proof}
 
-\begin{lemma}[Uniform whole-increment defect at the coefficient $7/16$]
-    \label{thm:uniform_whole_increment_defect_seven_sixteenths}
-    \lean{Kraus.HasComplementaryFixedPointGap.exists_uniform_wholeIncrement_defect_le_seven_sixteenths}
-    \leanok
-    \uses{def:primitive_mps,def:l_blk_injective,def:reassociated_tail_boundary_map,def:spectator_boundary_maps_es,def:ground_space_es}
-    Let $A$ be primitive with positive-definite fixed point $\rho$ and nonzero
-    bond dimension.  There is an integer $p>0$, measured in sites of $A$, such
-    that $A$ is $p$-block injective and, for every prefix length $K$,
-    \begin{align}
-        \left\lVert
-        P^{\mathrm{tail}}_{K;p,p}P^{\mathrm{left}}_{K+p,p}
-        -P_{\mathcal G_{K+2p}^{\mathrm{ES}}(A)}
-        \right\rVert
-         & \leq \frac{7}{16}.
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:primitive_whole_increment_defect_decay,thm:normal_from_primitive_posdef,thm:wordspan_blk_inj_succ}
-    Primitivity provides a positive injective length; for $p$ above that
-    length and large enough for the uniform decay estimate with tolerance
-    $7/16$, block injectivity propagates to $p$, and setting the suffix length
-    equal to $p$ in that estimate leaves the prefix length unrestricted.
-\end{proof}
-
-\begin{lemma}[Three-block whole-increment defect at the coefficient $7/16$]
-    \label{thm:three_block_whole_increment_defect_seven_sixteenths}
-    \lean{Kraus.HasComplementaryFixedPointGap.exists_threeBlock_wholeIncrement_defect_le_seven_sixteenths}
-    \leanok
-    \uses{thm:uniform_whole_increment_defect_seven_sixteenths}
-    Under the same hypotheses, there is an integer $p>0$, measured in sites of
-    $A$, such that $A$ is $p$-block injective and
-    \begin{align}
-        \left\lVert
-        P^{\mathrm{tail}}_{p;p,p}P^{\mathrm{left}}_{2p,p}
-        -P_{\mathcal G_{3p}^{\mathrm{ES}}(A)}
-        \right\rVert
-         & \leq \frac{7}{16}.
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:uniform_whole_increment_defect_seven_sixteenths}
-    Specializing the prefix-uniform theorem at $K=p$ gives three consecutive
-    regions that each contain $p$ sites of the input tensor.
-\end{proof}
-
 \begin{lemma}[Uniform open-chain projector-defect threshold]
     \label{thm:nachtergaele_c3_blocked_length}
     \lean{Kraus.HasComplementaryFixedPointGap.exists_openChain_groundProjection_defect_lt_c3_threshold}
-    \lean{Kraus.HasComplementaryFixedPointGap.exists_re_inner_openChain_anticommutator_ge_c3_threshold}
     \leanok
     \uses{def:primitive_mps,def:l_blk_injective,def:open_chain_ground_subspaces_es,def:ground_space_es}
     Let $A$ be a primitive MPS tensor with nonzero bond dimension and a
@@ -2751,20 +2506,17 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
         \epsilon_l & <\frac{1}{\sqrt{l+1}}.
         \notag
     \end{align}
-    Nachtergaele's projector-defect identity following condition C3
-    \cite[Eq.~(2.4)]{Nachtergaele1996Spectral}, together with the two-projection
-    estimate, gives the corresponding anticommutator bound for every $K$.  If
+    This is condition C3 of \cite{Nachtergaele1996Spectral} at overlap length
+    $l$.  If
     $A$ is already a blocked representative, one site of $A$ is one
     blocked-chain filtration step.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:primitive-prescribed-projector-defect,thm:nachtergaele_open_chain_projector_defect}
+    \uses{thm:primitive-prescribed-projector-defect}
     Specializing Lemma~\ref{thm:primitive-prescribed-projector-defect} to
     $a=1$ provides a sufficiently large length $l$; since $\sqrt{l+1}>0$, the
-    inequality $\epsilon_l\sqrt{l+1}<1$ gives $\epsilon_l<1/\sqrt{l+1}$, and
-    the open-chain projector-defect identity gives the anticommutator
-    statement.
+    inequality $\epsilon_l\sqrt{l+1}<1$ gives $\epsilon_l<1/\sqrt{l+1}$.
 \end{proof}
 
 % Source: References/cond-mat_9410110/main.tex, condition C3, lines 1083--1094.
@@ -2949,74 +2701,6 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
         \left(1-\epsilon_l\sqrt{l+1}\right)^2
          & =\left(1-\epsilon_l\sqrt{l+1}\right)^2.
     \end{align}
-\end{proof}
-
-\begin{lemma}[Blocked three-site projector and adjacent-pair reindexing]
-    \label{lem:blocked_to_cyclic_ground_projector_comparison}
-    \lean{MPSTensor.blockTensor_threeSite_openChain_defect_norm_eq}
-    \leanok
-    Let $A$ be an MPS tensor with nonzero physical dimension, let $p$ be any
-    blocking length, and set $B=\operatorname{block}_p(A)$.  Then
-    \begin{align}
-        \left\lVert
-        P^{\mathrm{tail}}_{1,2}(B)P^{\mathrm{left}}_2(B)
-        -P_{\mathcal G_3^{\mathrm{ES}}(B)}
-        \right\rVert
-         & =\left\lVert
-        P^{\mathrm{tail}}_{p;p,p}P^{\mathrm{left}}_{2p,p}
-        -P_{\mathcal G_{3p}^{\mathrm{ES}}(A)}
-        \right\rVert.
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    Concatenating the three physical block words gives an isometric
-    relabeling to the space on $3p$ sites. It carries the two window spaces
-    and the whole-chain ground space to the three spaces on the right.
-    Conjugating their orthogonal projections by this isometry preserves
-    products, differences and operator norms.
-\end{proof}
-
-For an injective $B$, the bound
-\begin{align}
-    \left\lVert
-    P^{\mathrm{tail}}_{1,2}(B)P^{\mathrm{left}}_2(B)
-    -P_{\mathcal G_3^{\mathrm{ES}}(B)}
-    \right\rVert
-     & \leq \frac{7}{16}
-\end{align}
-gives the adjacent three-site anticommutator inequality of
-Lemma~\ref{thm:friedrichs_ground_space_excitation_anticommutator}
-\begin{align}
-    h_0h_1+h_1h_0 & \geq-\frac{7}{16}(h_0+h_1).
-\end{align}
-The same quadratic-form inequality holds for every forward or backward
-adjacent pair of cyclic range-two terms on every chain of length at least
-three, including pairs crossing the periodic cut, by
-Lemma~\ref{thm:three_site_anticommutator_cyclic_transport}.
-
-\begin{lemma}[Uniform gap for a blocked primitive MPS parent Hamiltonian]
-    \label{thm:martingale_mps}
-    \lean{Kraus.HasComplementaryFixedPointGap.exists_blockTensor_hamiltonian_parentRingInteraction_gap_eighth,
-        Kraus.HasComplementaryFixedPointGap.exists_blockTensor_hamiltonian_parentRingInteraction_gapped}
-    \leanok
-    \uses{def:primitive_mps,def:l_blk_injective,def:blocked_tensor,def:parent_hamiltonian}
-    Let $A$ be a primitive MPS tensor with nonzero physical and bond dimensions,
-    and suppose that its fixed point is positive definite.  There is a blocking
-    length $p>0$ such that $A$ is $p$-block injective and, with
-    $B=\operatorname{block}_p(A)$, for every $N\geq4$, every nonzero
-    eigenvalue of $H_{N,2}(B)$ is at least $\tfrac18$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{lem:blocked_to_cyclic_ground_projector_comparison,lem:parent_hamiltonian_cyclic_overlap_anticommutator_gap}
-    For $p$ chosen so that the three-block projector defect is at most $7/16$,
-    Lemma~\ref{lem:blocked_to_cyclic_ground_projector_comparison} gives the same
-    coefficient for every overlapping cyclic pair.  For range two each row has
-    at most two such pairs, so the martingale estimate gives
-    $1-2(7/16)=1/8$.
 \end{proof}
 
 \begin{lemma}[Anticommutator bound for two projections]
@@ -3354,14 +3038,12 @@ Lemma~\ref{thm:three_site_anticommutator_cyclic_transport}.
 \begin{lemma}[Oriented separation of cyclic interactions]
     \label{thm:cyclic_parent_oriented_separation}
     \lean{MPSTensor.finEquiv_symm_add_eq_cyclicForwardSite,
-        MPSTensor.cyclicWindowsDisjoint_cyclicForwardSite_of_oriented_separation,
         ManyBody.Interaction.commute_translationInvariant_term_finEquiv_symm_add_of_le}
     \leanok
-    \uses{def:cyclic_parent_local_coordinates,rem:cyclic_window_operators,lem:cyclic_window_nonoverlap_positive}
+    \uses{def:cyclic_parent_local_coordinates,rem:cyclic_window_operators}
     Let $R\leq e$ and $e+R\leq N$.  Addition by $e$ in
     $\mathbb Z/N\mathbb Z$ moves the standard representative forward by $e$
-    sites.  The two length-$R$ cyclic windows beginning at $s$ and $s+e$ are
-    disjoint.  Consequently,
+    sites, and the local terms beginning at $s$ and $s+e$ commute:
     \begin{align}
         h_s^{(N,R)}h_{s+e}^{(N,R)}
          & =h_{s+e}^{(N,R)}h_s^{(N,R)}.
@@ -3371,7 +3053,7 @@ Lemma~\ref{thm:three_site_anticommutator_cyclic_transport}.
 
 \begin{proof}
     \leanok
-    \uses{def:cyclic_parent_local_coordinates,rem:cyclic_window_operators,lem:cyclic_window_nonoverlap_positive}
+    \uses{def:cyclic_parent_local_coordinates,rem:cyclic_window_operators}
     Measuring every site from the first window's initial site in the forward
     cyclic order, membership in both windows would give an offset smaller
     than $R$ and also an offset of the form $e+b$ with $b<R$.  The inequalities

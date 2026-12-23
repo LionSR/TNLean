@@ -14,9 +14,7 @@ import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalParentGroundStateF
 A normalized tensor with a faithful stationary matrix has a finite periodic
 presentation of every boundary space. The periodic family intersection
 therefore constructs an exact canonical parent interaction for the original
-tensor. The same interaction has a common positive infinite-volume commutator
-gap in every pure zero-energy state. Neither an interaction nor an eventual
-kernel identity is supplied.
+tensor. Neither an interaction nor an eventual kernel identity is supplied.
 
 **Scope restriction (supplied stationary generators):** The theorems in this
 module take a normalized tensor and a faithful stationary matrix as input.
@@ -61,59 +59,6 @@ theorem exists_ker_hamiltonian_parentChainInteraction_of_leftCanonical_of_posDef
   refine ⟨R₀, hR₀, fun R N hR hN => ?_⟩
   rw [hamiltonian_parentChainInteraction_eq_of_map_groundSpace_eq (hGS R) N, hKernel R N hR hN]
   exact (hGS N).symm
-
-/-- One constructed positive parent interaction has exact open kernels and
-a common literal infinite-volume commutator gap in every pure zero-energy
-state. The interaction and kernel property are derived from the normalized
-faithful stationary generators. Source: Nachtergaele,
-arXiv:cond-mat/9410110, Theorems 1.1--1.2 and Section 6, lines 2649--2675,
-in the supplied generating-data setting. -/
-theorem exists_positive_parent_interaction_quasiLocal_gap_of_leftCanonical_of_posDef_fixedPoint
-    [NeZero D] (A : MPSTensor d D) (hA : IsLeftCanonical A)
-    {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef)
-    (hFix : Kraus.map A ρ = ρ) :
-    let _ : NeZero d := ⟨hA.physDim_ne_zero⟩
-    ∃ R : ℕ, 0 < R ∧ ∃ h : Matrix (Cfg d R) (Cfg d R) ℂ,
-      h.PosSemidef ∧
-      (∀ N, R ≤ N → LinearMap.ker
-        (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) = ((groundSpace A N).map
-            (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)) ∧
-      quasiLocalExpectation A hA hρ.posSemidef hFix (ne_of_gt hρ.trace_pos) ∈
-        parentGroundStateFace h ∧
-      ∃ γ : ℝ, 0 < γ ∧
-      ∀ φ : QuasiLocalAlgebra (Fin d) →L[ℂ] ℂ,
-        φ ∈ parentGroundStateFace h → IsPureQuasiLocalState (Fin d) φ →
-        ∀ (a : ℤ) {k : ℕ} (X : Matrix (Cfg d k) (Cfg d k) ℂ),
-          0 < k → φ (quasiLocalIntervalObservable (Fin d) a k X) = 0 →
-          ∀ {ι : Type*} {f : Filter ι} {ℓ r : ι → ℕ},
-            Tendsto ℓ f atTop → Tendsto r f atTop →
-          ∃ e : ℂ, Tendsto (fun n => φ
-            (star (quasiLocalIntervalObservable (Fin d) a k X) *
-              (quasiLocalIntervalObservable (Fin d) (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
-                  ((chainTranslates R ((ℓ n + k) + r n) h).hamiltonian) *
-                quasiLocalIntervalObservable (Fin d) a k X -
-                quasiLocalIntervalObservable (Fin d) a k X *
-                  quasiLocalIntervalObservable (Fin d) (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
-                    ((chainTranslates R ((ℓ n + k) + r n) h).hamiltonian)))) f (𝓝 e) ∧
-            (γ : ℂ) * φ (star (quasiLocalIntervalObservable (Fin d) a k X) *
-              quasiLocalIntervalObservable (Fin d) a k X) ≤ e := by
-  let _ : NeZero d := ⟨hA.physDim_ne_zero⟩
-  change (∑ i, (A i)ᴴ * A i) = 1 at hA
-  obtain ⟨R, hR, hCanonicalKernel⟩ :=
-    exists_ker_hamiltonian_parentChainInteraction_of_leftCanonical_of_posDef_fixedPoint A hA hρ hFix
-  let h := LinearMap.toMatrix' (parentInteraction A R)
-  have hh : h.PosSemidef := posSemidef_toMatrix'_parentInteraction A R
-  have hKernel : ∀ N, R ≤ N → LinearMap.ker
-      (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) = ((groundSpace A N).map
-          (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
-    intro N hN
-    exact hCanonicalKernel R N le_rfl hN
-  obtain ⟨γ, hγ, hGap⟩ :=
-    exists_pos_quasiLocalCommutator_limit_gap_of_leftCanonical_of_posDef_fixedPoint
-      A hA hρ hFix h hR hh ((eventually_ge_atTop R).mono fun N hN => hKernel N hN)
-  exact ⟨R, hR, h, hh, hKernel,
-    quasiLocalExpectation_mem_parentGroundStateFace_canonicalParentInteraction
-      A hA hρ.posSemidef hFix (ne_of_gt hρ.trace_pos) R, γ, hγ, hGap⟩
 
 /-! ### The open-chain interaction Hamiltonians -/
 

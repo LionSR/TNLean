@@ -231,31 +231,6 @@ section
 
 open ManyBody (interval)
 
-open MeasureTheory
-open scoped Matrix.Norms.L2Operator
-
-namespace TNLean.MPS.AreaLaw
-
-end TNLean.MPS.AreaLaw
-
-end
-
-section
-
-open ManyBody (interval)
-
-open scoped Matrix.Norms.L2Operator
-
-namespace TNLean.MPS.AreaLaw
-
-end TNLean.MPS.AreaLaw
-
-end
-
-section
-
-open ManyBody (interval)
-
 open scoped InnerProductSpace
 
 namespace TNLean.MPS.AreaLaw

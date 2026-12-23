@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import QICLean.ManyBody.Hamiltonian.KernelGap
 import TNLean.MPS.ParentHamiltonian.Deformation.ParentHamiltonianSymmetry
-import TNLean.MPS.ParentHamiltonian.Continuity.CompactParentGap
+import TNLean.MPS.ParentHamiltonian.Continuity.CompactBlockParentGap
 import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
 import TNLean.MPS.FundamentalTheorem.InjectivePhase
 

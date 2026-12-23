@@ -335,7 +335,8 @@ theorem PGVWC07CanonicalFormData.lt_of_mpv_eq_smul_wIndicator {D : ℕ} {A : MPS
     (hDistinct : BlocksNotGaugePhaseEquiv (α := Fin 2) h.blocks)
     {N : ℕ} {c : ℂ} (hc : c ≠ 0) (hW : ∀ σ : Cfg 2 N, mpv A σ = c * wIndicator N σ) :
     N < 2 * max L₀ (3 * (h.r - 1) * (L₀ + 1)) :=
-  lt_of_sum_mpv_eq_smul_wIndicator h.blocks h.dim_pos hL₀ hC1 hDistinct (fun k => (h.weight k : ℂ) ^ N)
+  lt_of_sum_mpv_eq_smul_wIndicator h.blocks h.dim_pos hL₀ hC1 hDistinct
+    (fun k => (h.weight k : ℂ) ^ N)
     (fun k => pow_ne_zero _ (Complex.ofReal_ne_zero.mpr (h.weight_pos k).ne')) hc
     (fun σ => by rw [← hW, h.mpv_eq_sum])
 

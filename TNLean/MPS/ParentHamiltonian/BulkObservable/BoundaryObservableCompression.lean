@@ -30,8 +30,7 @@ arXiv:cond-mat/9410110, lines 933--947 and 2649--2675. No uniqueness of the
 finite open-chain ground space is assumed.
 
 **Scope restriction (one primitive sector):** The results concern one primitive
-sector. Mixed-sector decay and identification with an infinite-volume state
-remain separate, as documented in
+sector. The decay for several sectors is `MultiblockLocalCommutatorGap`; see
 docs/paper-gaps/nachtergaele96_infinite_volume_ground_projection.tex.
 
 ## Centered observables and the full multiblock ground projection
@@ -56,10 +55,6 @@ section
 
 open Filter
 open scoped Matrix Topology ComplexOrder
-
-namespace MPSTensor
-
-end MPSTensor
 
 namespace Kraus.HasComplementaryFixedPointGap
 

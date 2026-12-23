@@ -31,9 +31,7 @@ the kernel required by the source definition. Its tensor is in canonical
 form, with three inequivalent normalized normal blocks of positive bond
 dimension and nonzero weights. Nevertheless its positive excitation
 energies approach zero as the ring length tends to infinity.
-The counterexample is verified by the declarations listed below: the local
-parent kernel, the normalized normal-block data, the periodic Fourier
-eigenvector, and failure of an eventual uniform gap are all proved.
+The same happens on open chains.
 
 \section{Three normal product-state blocks}
 
@@ -155,30 +153,45 @@ $\gamma\|v_N\|\leq\|H_Nv_N\|=\varepsilon_N\|v_N\|$.
 Since $v_N\neq0$, this forces $\gamma\leq\varepsilon_N$ for every
 $N\geq3$, a contradiction.
 
+\section{Open chains}
+
+On the open chain of $N\geq2$ sites the sum of the $N-1$ interactions acts on
+$\sum_jf(j)|j\rangle$ through the path Laplacian
+\begin{align}
+    (L_Nf)(j)
+     & =\frac12\Bigl(\mathbf 1_{j+1<N}\bigl(f(j)-f(j+1)\bigr)
+    +\mathbf 1_{j>0}\bigl(f(j)-f(j-1)\bigr)\Bigr),
+    \label{eq:short_range_parent_path_laplacian}
+\end{align}
+which is \cite[Lemma~4, equation~(3.13)]{Koma1997Spectral}. The amplitudes
+$f(j)=\cos(\pi(2j+1)/(2N))$ satisfy the boundary conditions of
+(\ref{eq:short_range_parent_path_laplacian}), do not all vanish, and give the
+eigenvalue $1-\cos(\pi/N)$. It is positive and tends to zero, so the open chains
+have no uniform gap either.
+
 \section{Formal verification}
 
-The normal-block data and exact simultaneous injectivity length two are
-formally proved.\footnote{Formal declarations:
+The canonical form, the normal blocks, and the exact simultaneous injectivity
+length two are formally proved.\footnote{Formal declarations:
+    \leanid{MPSTensor.shortRangeHeisenbergTensor_isCanonicalForm},
+    \leanid{MPSTensor.shortRangeHeisenbergTensor_isCanonicalFormII},
     \leanid{MPSTensor.isBasisOfNormalTensors_shortRangeHeisenbergTensor},
     \leanid{MPSTensor.wordTupleSpanTop_shortRangeHeisenbergBlock_two}, and
-    \leanid{MPSTensor.not_wordTupleSpanTop_shortRangeHeisenbergBlock_one}
-    in \doclink{TNLean/MPS/Preparation/BlockSum/ShortRangeHeisenbergTensor}.}
-The two-site ground-space criterion is equality of the $01$ and $10$
-coefficients, and the parent interaction is the singlet projection.\footnote{Formal declarations:
+    \leanid{MPSTensor.not_wordTupleSpanTop_shortRangeHeisenbergBlock_one}.}
+The parent interaction of range two is the singlet
+projection.\footnote{Formal declarations:
     \leanid{MPSTensor.mem_map_groundSpace_shortRangeHeisenbergTensor_two_iff} and
-    \leanid{MPSTensor.toEuclideanLin_toMatrix'_parentInteraction_shortRangeHeisenbergTensor_two_apply}
-    in the same module.}
-
-The Fourier eigenvector, its positive eigenvalue limit, and failure of an
-eventual uniform gap are formally proved.\footnote{Formal declarations:
-    \leanid{SpinChain.oneMagnon_edge_sum},
-    \leanid{ZMod.cycleLaplacian_stdAddChar},
-    \leanid{ZMod.cycleFourierGap_pos},
+    \leanid{MPSTensor.toEuclideanLin_toMatrix'_parentInteraction_shortRangeHeisenbergTensor_two_apply}.}
+The eigenvectors, the limits of their eigenvalues, and the failure of an
+eventual uniform gap are formally proved on rings and on open
+chains.\footnote{Formal declarations:
+    \leanid{MPSTensor.toEuclideanLin_hamiltonian_parentRingInteraction_shortRangeHeisenbergMagnon},
     \leanid{ZMod.tendsto_cycleFourierGap_zero},
-    \leanid{MPSTensor.toEuclideanLin_hamiltonian_parentRingInteraction_shortRangeHeisenbergMagnon}, and
-    \leanid{MPSTensor.not_exists_eventual_uniform_gap_shortRangeHeisenbergTensor_two}.
-    The final two declarations are in
-    \doclink{TNLean/MPS/Preparation/BlockSum/ShortRangeHeisenbergGap}.}
+    \leanid{MPSTensor.not_exists_eventual_uniform_gap_shortRangeHeisenbergTensor_two}, and
+    \leanid{MPSTensor.not_exists_eventual_uniform_gap_parentChainInteraction_shortRangeHeisenbergTensor_two}.
+    The refutations of the unrestricted assertion are
+    \leanid{MPSTensor.not_forall_canonicalForm_parentRingInteraction_uniform_gap} and
+    \leanid{MPSTensor.not_forall_canonicalForm_parentChainInteraction_uniform_gap}.}
 
 \section{The range-qualified theorem remains valid}
 
@@ -186,7 +199,13 @@ This example has interaction range $R=2$ and simultaneous injectivity
 length $S=2$. It does not satisfy the sufficient condition $R\geq S+1$.
 It therefore leaves intact the proved gap theorem at every range
 $R\geq S+1$, as well as the automatic sufficient dimension bound
-$R\geq3D^5$ for canonical tensors. The corresponding prescribed-range
+$R\geq3D^5$ for canonical tensors. The condition $R\geq S+1$ is sharp for this
+tensor among the ranges with a nonzero interaction: every range $R\geq3$ is
+gapped, range two is not, and the interaction of range one vanishes, because the
+letters $|0\rangle$ and $|1\rangle$ already span the one-site
+space.\footnote{Formal declarations:
+    \leanid{MPSTensor.exists_canonicalForm_wordTupleSpanTop_sharp_parentGap} and
+    \leanid{MPSTensor.parentInteraction_shortRangeHeisenbergTensor_one_eq_zero}.} The corresponding prescribed-range
 comparison is documented in
 \path{docs/paper-gaps/cpgsv21_block_parent_interaction_range.tex}.
 That note resolves the passage from a chosen large range to the specified

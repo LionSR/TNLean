@@ -212,26 +212,4 @@ theorem _root_.Kraus.HasComplementaryFixedPointGap.openInteraction_commutator_en
     ← bulkObservable_eq_placeAlong_chainWindow X (n + (R - 1)) (R - 1 + n)]
   rfl
 
-/-- Positivity and local ground-space support make the commutator expectation
-real and nonnegative. Source: Nachtergaele, arXiv:cond-mat/9410110,
-lines 2649--2675, the finite-volume commutator energy. -/
-theorem observableInsertionExpectation_adjoint_commutator_nonneg
-    (A : MPTensor α (Fin D)) {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosSemidef)
-    {N : ℕ} (H B : Matrix (Fin N → α) (Fin N → α) ℂ) (hH : H.PosSemidef)
-    (hker : ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) ≤ LinearMap.ker
-        (Matrix.toEuclideanLin H)) :
-    0 ≤ observableInsertionExpectation A ρ (Bᴴ * (H * B - B * H)) := by
-  have hsecond : ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ
-      _).symm.toLinearMap) ≤ LinearMap.ker (Matrix.toEuclideanLin ((Bᴴ * B) * H)) := by
-    rw [Matrix.toEuclideanLin, Matrix.toLpLin_mul_same]
-    exact hker.trans (LinearMap.ker_le_ker_comp _ _)
-  have hzero := observableInsertionExpectation_eq_zero_of_map_groundSpace_le_ker
-    A ρ ((Bᴴ * B) * H) hsecond
-  change 0 ≤ observableInsertionExpectationₗ A ρ N (Bᴴ * (H * B - B * H))
-  rw [Matrix.mul_sub, ← Matrix.mul_assoc, ← Matrix.mul_assoc, map_sub]
-  change 0 ≤ observableInsertionExpectation A ρ (Bᴴ * H * B) -
-    observableInsertionExpectation A ρ (Bᴴ * B * H)
-  simpa only [hzero, sub_zero] using
-    observableInsertionExpectation_nonneg A hρ (hH.conjTranspose_mul_mul_same B)
-
 end MPSTensor

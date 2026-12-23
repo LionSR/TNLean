@@ -209,10 +209,11 @@ theorem exists_uniform_isometricDeformation_interaction_gap
     (fun _ => 1) (by simp) (leftPolarPhysicalFactor A) (leftPolarPhysicalFactor_posDef A)
 
 omit [DecidableEq α] [Nonempty α] in
+omit [Fintype α] in
 /-- Pairwise inequivalent normal blocks become simultaneously injective after blocking \(L>0\)
 sites, with \(L+1\leq3\max(\sum_jD_j,1)^5\).
 Source: arXiv:1606.00608, lines 317--345. -/
-theorem exists_block_wordTupleSpanTop_one_of_isNormal
+theorem exists_block_wordTupleSpanTop_one_of_isNormal [Finite α]
     (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     (hNormal : ∀ j, Kraus.IsNormal (A j)) (hDistinct : BlocksNotGaugePhaseEquiv A) :
     ∃ L : ℕ, 0 < L ∧ L + 1 ≤ 3 * (max (∑ j, dim j) 1) ^ 5 ∧

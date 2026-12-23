@@ -24,16 +24,14 @@ restricted to $2p$ sites. The last quantity has a uniform lower bound
     traceability: \path{Papers/1010.3732/paper_v3.tex}, lines 2475--2580; the
     continuity step is lines 2575--2578.}
 
-\section{The earlier restriction}
-The first compact-family result applied only to one-site injective tensors
-and the canonical two-site interaction. It did not cover normal forms with
-several blocks, or the positive non-projector interactions of the source.
-That restriction is removed by the results below. The proof uses finite-range
-Knabe windows in place of the source's Nachtergaele estimate; this changes
-the argument, not the uniform-gap conclusion. Compact families of normal
-forms other than the source path are covered below only under a common
-simultaneous spanning length or at the stated sufficient ranges; this is
-not part of the source's statement.
+\section{Comparison}
+The results below cover the source path, including several blocks and positive
+interactions that are not projections. The proof uses finite-range Knabe
+windows in place of the source's Nachtergaele estimate; this changes the
+argument, not the uniform-gap conclusion. Compact families of normal forms
+other than the source path are covered only under a common simultaneous
+spanning length or at the stated sufficient ranges; this is not part of the
+source's statement.
 
 \section{Compact normal-form families}
 Let $x\mapsto(A_x^j)_j$ be continuous, with fixed positive block dimensions
@@ -55,13 +53,12 @@ subcover supply the common gap for all longer rings.
 
 For pairwise inequivalent normalized normal blocks, a common simultaneous
 spanning length is derived from the dimension bound. Any
-$R\geq3\max(\sum_jD_j,1)^5$ suffices. For a single normal tensor, without a
-normalization hypothesis, quantum Wielandt gives the sharper sufficient
-range $D^4+1$. These bounds are sufficient, not asserted to be optimal.
+$R\geq3\max(\sum_jD_j,1)^5$ suffices. This bound is not asserted to be optimal.
+For a family of one-site injective tensors, $S=1$ and $R=2$ are allowed.
 \footnote{Formal declarations:
     \leanid{MPSTensor.exists_uniform_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_all_lengths},
     \leanid{MPSTensor.exists_uniform_block_hamiltonian_parentRingInteraction_gap_of_compact_isNormalTensor}, and
-    \leanid{MPSTensor.exists_uniform_hamiltonian_parentRingInteraction_gap_of_compact_isNormal_all_lengths}.
+    \leanid{MPSTensor.exists_uniform_hamiltonian_parentRingInteraction_gap_of_compact_isInjective_all_lengths}.
     They state the gap in the equivalent form that every eigenvalue of the
     positive operator $H_{N,R}(A_x)$ is $0$ or at least $\delta$.}
 
@@ -80,9 +77,7 @@ The source first blocks the tensor so that the joint one-site boundary map
 is injective. Along its isometric deformation, this map is multiplied on
 the physical space by the invertible map $Q_\gamma$. Simultaneous spanning
 therefore persists with $S=1$. The preceding result applies at $R=2$ to the
-source's continuous positive interactions. Thus the absence of several
-blocks and non-projector interactions in the earlier result is no longer
-a restriction.
+source's continuous positive interactions.
 
 The particular isometric deformation is also constructed from the original
 block tensor. Let $P_{i,(j,a,b)}=A_i^j(a,b)$ and let $E$ be the orthogonal
@@ -115,58 +110,45 @@ Section~II.C.\footnote{Formal declaration:
     \leanid{MPSTensor.exists_uniform_hamiltonian_parentRingInteraction_gap_polarDeformation}.}
 
 The canonical parent projections along any continuous one-site injective
-path with fixed on-site symmetry now also give a symmetric gapped
+path with fixed on-site symmetry also give a symmetric gapped
 interaction path on the common physical space. The norm-gap estimate
 gives a spectral gap above zero, since the periodic MPS vector is a
 nonzero zero eigenvector. Applied to the polar path in unitary virtual
 gauge, this joins the canonical parents of the original tensor and
 its isometric form. It does not perform the different-dimension
-endpoint embeddings in the classification theorem.\footnote{Affected
+endpoint embeddings in the classification theorem.\footnote{Formal
     declarations: \leanid{MPSTensor.canonicalInjectiveGappedPath} and
     \leanid{MPSTensor.polarGappedInteractionPath}.}
 
-Normalization and unitary virtual covariance are now obtained from the
+Normalization and unitary virtual covariance are obtained from the
 original one-site injective on-site symmetric tensor. Perron normalization
 uses only nonzero rescaling and virtual gauge, which preserve all canonical
 parent interactions. The positive definite adjoint fixed point is derived
 from unitality by trace duality, and the virtual gauges are made unitary.
 Thus the path to the isometric parent requires neither an assumed
-normalization nor supplied virtual unitary matrices.\footnote{Affected
+normalization nor supplied virtual unitary matrices.\footnote{Formal
     declaration:
     \leanid{MPSTensor.exists_prepared_polarGappedInteractionPath_of_isOnSiteSymmetric}.}
 
-The prepared path now also retains the virtual cohomology class of the
+The prepared path also retains the virtual cohomology class of the
 original tensor. A bond change of basis conjugates all virtual matrices
 without changing their factor system. Unitary covariance choices for the
 prepared tensor assemble into a single projective representation, which
 implements symmetry at every point of the polar path. Gauge independence
-then identifies the class with any endpoint choice.\footnote{Affected
+then identifies the class with any endpoint choice.\footnote{Formal
     declaration:
     \leanid{MPSTensor.exists_prepared_polarGappedInteractionPath_with_virtual_class}.}
 
-\section{General compact joint boundary inputs}
-The joint boundary map is injective exactly when the homogeneous word tuples
-span the product of the block matrix algebras. At a positive initial length,
-this property persists at every larger length without normalization or
-nonzero block-dimension assumptions. Openness and compactness therefore give
-one positive threshold for a compact continuous family with pointwise
-positive-length spanning. Trace preservation also allows an initial length
-of zero by adjoining one letter. For normalized primitive blocks that are
-pairwise inequivalent under similarity and phase, the pointwise hypothesis
-follows without requiring continuous fixed-point matrices.
-
-These continuity results supplement the gap conclusions above.
-The compact normal-form gap statements remain unchanged.
-The weighted block family's local ground projection, canonical interaction,
-and fixed-volume Hamiltonians are continuous at a common injectivity length.
-Nonzero block weights need not vary continuously.
+\section{The joint boundary map}
+The joint boundary map of the blocks is injective exactly when the word tuples
+of the given length span the product of the block matrix algebras. At a
+positive initial length, this property persists at every larger length. The
+projection onto the local ground space of the weighted block family is then
+continuous, although the block weights need not be.
 \footnote{Formal declarations:
-    \leanid{MPSTensor.exists_uniform_wordTupleSpanTop_of_compact},
     \leanid{MPSTensor.wordTupleSpanTop_of_ge},
-    \leanid{MPSTensor.exists_uniform_blockGroundSpaceMapES_injective_of_compact_isNormal},
-    \leanid{MPSTensor.continuous_iSup_map_groundSpace_starProjection_of_injective_family},
-    \leanid{MPSTensor.continuous_hamiltonian_parentChainInteraction_toTensorFromBlocks_family}, and
-    \leanid{MPSTensor.continuous_hamiltonian_parentRingInteraction_toTensorFromBlocks_family}.}
+    \leanid{MPSTensor.continuous_iSup_map_groundSpace_starProjection_family}, and
+    \leanid{MPSTensor.continuous_map_groundSpace_toTensorFromBlocks_starProjection_family}.}
 
 \bibliographystyle{alpha}
 \bibliography{references}

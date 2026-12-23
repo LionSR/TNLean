@@ -26,8 +26,7 @@ the usual window multiplicity, and the finitely many shorter chains have their o
 ## Main statements
 
 * `IsParentInteraction.exists_uniform_gap_of_canonical_gap`: the transfer on rings.
-* `MPTensor.CanonicalFormData.exists_parentInteraction_gap_of_wordTupleSpanTop`,
-  `MPTensor.IsCanonicalForm.exists_parentInteraction_gap_of_three_bondDim_pow_five_le`:
+* `MPTensor.IsCanonicalForm.exists_parentInteraction_gap_of_three_bondDim_pow_five_le`:
   the gap on rings for a canonical tensor.
 * `exists_toEuclideanLin_hamiltonian_chainTranslates_gap_of_canonical_gaps_of_eventual_kernel`:
   the transfer on open chains.
@@ -42,8 +41,7 @@ the usual window multiplicity, and the finitely many shorter chains have their o
   lines 2593--2675.
 
 **Scope restriction (sufficient interaction range):** the statements for canonical tensors assume a
-range \(R\ge S+1\), for a supplied length \(S\) at which the words of the normal representatives
-span the product of the matrix algebras, or \(R\ge3D^5\). The gap theorem of arXiv:2011.12127,
+range \(R\ge3D^5\). The gap theorem of arXiv:2011.12127,
 lines 2183--2187, is stated without a range hypothesis and fails at some shorter ranges. Documented
 in `docs/paper-gaps/cpgsv21_block_parent_interaction_range.tex` and
 `docs/paper-gaps/cpgsv21_short_range_parent_gap.tex`.
@@ -102,23 +100,6 @@ theorem IsParentInteraction.exists_uniform_gap_of_canonical_gap
       (ManyBody.Interaction.posSemidef_hamiltonian_translationInvariant
         (Matrix.isPositive_toEuclideanLin_iff.mp hh.isPositive))
       hκ hC (hComp N).1 (hComp N).2 (hGap N)⟩
-
-/-- Every fixed positive parent interaction of a canonical tensor, of range at least the supplied
-simultaneous injectivity length plus one, has a uniform gap on rings.
-Source: CPGSV21, Section IV.C, lines 2114--2129 and 2170--2187. -/
-theorem _root_.MPTensor.CanonicalFormData.exists_parentInteraction_gap_of_wordTupleSpanTop
-    {D : ℕ} [Nonempty α] {A : MPTensor α (Fin D)}
-    (data : CanonicalFormData A) {S R : ℕ} (hS : 0 < S)
-    (hSpan : WordTupleSpanTop
-      (fun j ↦ data.blocks (data.representativeIndex j)) S)
-    (hR : S + 1 ≤ R)
-    {h : Matrix (Fin R → α) (Fin R → α) ℂ}
-    (hh : IsParentInteraction A R (Matrix.toEuclideanLin h)) :
-    ∃ γ : ℝ, 0 < γ ∧ ∀ (N : ℕ) [NeZero N], ∀ μ : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (ManyBody.Interaction.translationInvariant N h).hamiltonian) μ →
-        μ = 0 ∨ (γ : ℂ) ≤ μ :=
-  have ⟨_, hγ, hGap⟩ := data.exists_parentRingInteraction_gap_of_wordTupleSpanTop hS hSpan hR
-  hh.exists_uniform_gap_of_canonical_gap hγ hGap
 
 /-- Every fixed positive parent interaction of a canonical tensor at range \(R\geq 3D^5\) has a
 uniform gap on rings. Source: arXiv:1606.00608, lines 317--345, and arXiv:2011.12127,
