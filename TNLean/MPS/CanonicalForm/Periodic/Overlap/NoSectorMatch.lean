@@ -205,9 +205,6 @@ lemma sectorBlocked_isNormal_of_isPeriodic
     (hBlocks_lc :
       ∀ k, ∑ i : (Fin m → α),
         (blocks k i)ᴴ * blocks k i = 1)
-    (hBlocks_mpv :
-      SameMPV (Kraus.block A m)
-        (toTensorFromBlocks (μ := fun _ => 1) blocks))
     (hCyclic : IsCyclicSectorDecomp A blocks)
     (u : Fin m) (hNonzero : dim u ≠ 0) :
     Kraus.IsNormal (blocks u) := by

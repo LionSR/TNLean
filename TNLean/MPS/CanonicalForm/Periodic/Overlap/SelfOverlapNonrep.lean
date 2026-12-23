@@ -353,9 +353,6 @@ private lemma not_gaugePhaseEquiv_of_orthogonal_cyclicSector_traces
     (hBlocks_lc :
       ∀ k, ∑ i : (Fin m → α),
         (blocks k i)ᴴ * blocks k i = 1)
-    (hBlocks_mpv :
-      SameMPV (Kraus.block A m)
-        (toTensorFromBlocks (μ := fun _ => 1) blocks))
     {P : Fin m → MatrixAlg D}
     (hPproj : ∀ k, IsOrthogonalProjection (P k))
     (hPsum : ∑ k : Fin m, P k = 1)
@@ -450,9 +447,6 @@ lemma sectorBlocks_not_gaugePhaseEquiv_of_ne
     (hBlocks_lc :
       ∀ k, ∑ i : (Fin m → α),
         (blocks k i)ᴴ * blocks k i = 1)
-    (hBlocks_mpv :
-      SameMPV (Kraus.block A m)
-        (toTensorFromBlocks (μ := fun _ => 1) blocks))
     {P : Fin m → MatrixAlg D}
     {φ : (k : Fin m) →
       Matrix (Fin (dim k)) (Fin (dim k)) ℂ ≃ₗ[ℂ] cornerSubmodule (P k)}
@@ -492,7 +486,7 @@ lemma sectorBlocks_not_gaugePhaseEquiv_of_ne
   have hOrth : P u * P v = 0 := hPairwise huv
   exact
     not_gaugePhaseEquiv_of_orthogonal_cyclicSector_traces
-      A hP blocks hBlocks_lc hBlocks_mpv hPproj hPsum hCyclicP hComm hTrace
+      A hP blocks hBlocks_lc hPproj hPsum hCyclicP hComm hTrace
       hIntertwine hMul hStar hLetter hV_iso hV_range hEmbed hNondeg hdim.symm hOrth
 
 /-- Sector-asymptotic step for the self-overlap proof.
@@ -512,9 +506,6 @@ private theorem sectorOverlap_tendsto_delta_of_cyclicSectorDecomp
     (hBlocks_lc :
       ∀ k, ∑ i : (Fin m → α),
         (blocks k i)ᴴ * blocks k i = 1)
-    (hBlocks_mpv :
-      SameMPV (Kraus.block A m)
-        (toTensorFromBlocks (μ := fun _ => 1) blocks))
     {P : Fin m → MatrixAlg D}
     {φ : (k : Fin m) →
       Matrix (Fin (dim k)) (Fin (dim k)) ℂ ≃ₗ[ℂ] cornerSubmodule (P k)}
@@ -584,7 +575,7 @@ private theorem sectorOverlap_tendsto_delta_of_cyclicSectorDecomp
             (cast (congr_arg (fun n ↦ MPTensor (Fin m → α) (Fin n)) hdim) (blocks u))
             (blocks v) :=
         sectorBlocks_not_gaugePhaseEquiv_of_ne
-          A hP blocks hBlocks_lc hBlocks_mpv hPproj hPsum hCyclicP hComm hTrace
+          A hP blocks hBlocks_lc hPproj hPsum hCyclicP hComm hTrace
           hIntertwine hMul hStar hLetter hV_iso hV_range hEmbed hNondeg huv hdim
       have hZero :
           Tendsto
@@ -679,7 +670,7 @@ private theorem blockTensor_selfOverlap_tendsto_of_cyclicSectorDecomp
     intro u
     exact tendsto_finsetSum (s := Finset.univ) fun v _ =>
       sectorOverlap_tendsto_delta_of_cyclicSectorDecomp
-        A hP blocks hBlocks_lc hBlocks_mpv hPproj hPsum hCyclicP hComm hTrace
+        A hP blocks hBlocks_lc hPproj hPsum hCyclicP hComm hTrace
         hIntertwine hMul hStar hLetter hV_iso hV_range hEmbed hNondeg u v
   have hSum :
       Tendsto

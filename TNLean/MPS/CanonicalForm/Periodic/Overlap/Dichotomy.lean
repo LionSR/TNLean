@@ -114,7 +114,7 @@ theorem periodicOverlapDichotomy
       · refine Or.inr ⟨rfl, ?_⟩
         simpa using
           periodicOverlap_gaugeEquiv_of_sector_match A B hA hB blocksA blocksB
-            hA_blocks_lc hB_blocks_lc hA_mpv hB_mpv hA_cyclic_with
+            hA_blocks_lc hB_blocks_lc hA_cyclic_with
             hB_cyclic_with hA_letter hB_letter hNondegA hmatch
       · refine Or.inl ?_
         refine periodicOverlap_tendsto_zero_of_no_sector_match A B hA hB blocksA blocksB
