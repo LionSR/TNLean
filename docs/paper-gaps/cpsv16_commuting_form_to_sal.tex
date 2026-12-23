@@ -470,38 +470,12 @@ two-step coefficient.
 \subsection{Cyclic-active sectors and the two-step coefficient}
 
 Primitivity cannot be assumed for an arbitrary selected spatial
-factorization. The theorem
-\leanid{MPOTensor.CommutingBondTraceMatrixObstruction.%
-normal_sourceZCL_fixed_commutingBond_does_not_force_traceMatrix_primitive}
-gives an injective, normal, bond-dimension-one product MPDO with source ZCL and
-one exact fixed positive commuting-bond presentation. Its selected two-sector
-factorization has positive neighboring operators and trace matrix
-\begin{align}
-    T
-        &=
-        \begin{pmatrix}
-            1&0\\
-            0&0
-        \end{pmatrix}.
-    \label{eq:cpsv16_commuting_form_to_sal_nonprimitive_selected_trace_matrix}
-\end{align}
-The second physical summand is inactive but retained by the nonminimal
-middle-space decomposition, so the full matrix is not primitive. The same
-product tensor has a one-sector factorization with primitive trace matrix
-\begin{align}
-    T_{\mathrm{min}}
-        &=
-        \begin{pmatrix}
-            1
-        \end{pmatrix}.
-    \label{eq:cpsv16_commuting_form_to_sal_primitive_minimal_trace_matrix}
-\end{align}
-This example does not exclude a primitive spatial factorization. It shows that
-the direct-sum tensor-factor decomposition must be supplemented by a
-source-faithful minimal or visible-sector selection before primitivity can be
-used.
+factorization, because the factorization may contain sectors that do not
+contribute. The product tensor $\mathcal K^{0,0}=1$ of bond dimension one on
+$\mathbb C^2$, with one sector for each basis vector, has the trace matrix
+$\operatorname{diag}(1,0)$. Sectors of this kind must be deleted first.
 
-Such a selection is available without SAL. A sector is cyclic-active if it has
+This is possible without SAL. A sector is cyclic-active if it has
 an outgoing nonzero neighboring operator followed by a possibly empty return
 path. The explicit first edge excludes the empty reflexive walk. This is
 \leanid{MPOTensor.PhysicalSectorFactorization.IsCyclicActiveSector}. Every

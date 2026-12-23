@@ -683,7 +683,6 @@ import TNLean.MPS.Examples.KramersWannier.KramersWannierSource
 import TNLean.MPS.Examples.KramersWannier.KramersWannierTensor
 import TNLean.MPS.Examples.MPDOCounterexamples
 import TNLean.MPS.Examples.MPDOCounterexamples.CaseIIAbsorptionCounterexample
-import TNLean.MPS.Examples.MPDOCounterexamples.CommutingBondTraceMatrixObstruction
 import TNLean.MPS.Examples.MPDOCounterexamples.KatoDeformedRFPObstruction
 import TNLean.MPS.Examples.MPDOCounterexamples.PositiveLinearExtensionCounterexample
 import TNLean.MPS.Examples.MPDOCounterexamples.PositiveMinimalRealizationCounterexample
@@ -1237,7 +1236,6 @@ import TNLean.MPS.MPU.Circuit.Gates.PositiveDefectRankGrowth
 import TNLean.MPS.MPU.Circuit.Gates.ProjectionPhaseIsometries
 import TNLean.MPS.MPU.Circuit.Gates.RankTwoSchmidtSectors
 import TNLean.MPS.MPU.Circuit.Gates.SineDistanceMatrix
-import TNLean.MPS.MPU.Circuit.Gates.SpinOneSchmidtObstruction
 import TNLean.MPS.MPU.Circuit.Interval.BasisEncodingCoordinates
 import TNLean.MPS.MPU.Circuit.Interval.EncodedJointColumns
 import TNLean.MPS.MPU.Circuit.Interval.IntervalInputRegrouping
