@@ -65,7 +65,7 @@ private theorem restored_entropy_le_of_selected_rough_comparisons
         (ManyBody.regionState_isHermitian X Ωt).eigenvalues i ∧
       (ManyBody.regionState_isHermitian X Ωt).eigenvalues i ≤
         Real.exp (-ManyBody.regionEntropy Ωt X + w))
-    (hτ : 0 < τ) (hτhalf : τ < 1 / 2) (ha : 0 < a) (hEdef : 0 ≤ Edef)
+    (hτ : 0 < τ) (hEdef : 0 ≤ Edef)
     (hsmall : 6 * (τ + Edef / τ) ≤ 1)
     (rU rL rE : ℕ → ℝ)
     (hrU : Tendsto rU atTop (𝓝 0)) (hrL : Tendsto rL atTop (𝓝 0))
@@ -121,7 +121,7 @@ private theorem sourceBootstrap_entropy_le_of_rough_points
     (he₀ : (Exponents.boxError : ℝ) < e₀) (he₀₁ : e₀ < 1)
     (hCe : 0 ≤ Ce) (hη : (Exponents.boxError : ℝ) < η) (hηe₀ : η ≤ e₀)
     (hC₁ : 0 < C₁) (hg : 0 < g) (hC : 0 ≤ C) (hCt : 0 ≤ Ct)
-    {n m D K : ℕ} (hK : 0 < K) (hnpos : (0 : ℝ) < n)
+    {n m D K : ℕ} (hnpos : (0 : ℝ) < n)
     (Ω Ωt : EuclideanSpace ℂ (↥Λ → Fin q)) (hΩt : ‖Ωt‖ = 1) (X : Finset ↥Λ)
     (eigen G : ℝ) (he : eigen ≤ (n : ℝ) ^ (-1000 : ℝ)) (hG : G ≤ Ct * Real.log (n : ℝ) ^ Clt)
     (htargetEntropy : ManyBody.regionEntropy Ω X ≤ Ce * (n : ℝ) ^ (1 + η))
@@ -255,9 +255,8 @@ private theorem sourceBootstrap_entropy_le_of_rough_points
       exact hδcap.trans hb
     · dsimp only [Brough] at hu
       simpa only [mul_add, mul_div_assoc, add_assoc] using hu
-  have ha : 0 < a := div_pos (by norm_num) (Nat.cast_pos.mpr hK)
   have hrestored := restored_entropy_le_of_selected_rough_comparisons Ω Ωt hΩt X E w τ a Edef Bsh
-    (1 + 3 * (n : ℝ) * D * Real.log q) ((n : ℝ) ^ (-247 : ℝ)) hzPos hEeigs hτ hτhalf ha
+    (1 + 3 * (n : ℝ) * D * Real.log q) ((n : ℝ) ^ (-247 : ℝ)) hzPos hEeigs hτ
     (by positivity) hsmallLoss rU rL (fun k ↦ rem k / (g / 2)) hrU hrL hrE hcont hselectedP
   change ManyBody.regionEntropy Ω X ≤
     7 * (w - Real.log z) - Real.log z + 4 * Bsh / z +
@@ -405,7 +404,7 @@ theorem sourceBootstrap_entropy_improvement_explicit
     -Real.log (Transport.filteredNormSq
       ((S.actualChargeData hm hM s.val).rootPath dims (a / 2) k p) (pre k)) / (k : ℝ)
   refine sourceBootstrap_entropy_le_of_rough_points hq he₀ he₀₁ hCe hη hηe₀ hC₁ hg
-    (zero_le_one.trans hC) (zero_le_one.trans hCt) (by omega) hnpos Ω Ωt htrgs.1 X eigen
+    (zero_le_one.trans hC) (zero_le_one.trans hCt) hnpos Ω Ωt htrgs.1 X eigen
     (Cent * logdim ^ eent) (he.trans (min_le_left _ _)) hG htargetEntropy hcont
     (Real.bellOverlapRemainder d cU S.K)
     (roughLowerRemainder S.K cL Cf ell _)

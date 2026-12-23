@@ -219,7 +219,7 @@ theorem card_action_dual_eq_of_blockScalarGram (hD : ∀ x, 0 < D x)
     (hGram : IsBlockScalarPhysicalGram A γ) {T : MPOTensor d χ} {T' : MPOTensor d χ'}
     (hT_col : ∀ i j, ∑ k, (T (k, i))ᴴ * T (k, j) = if i = j then 1 else 0)
     (hT'_col : ∀ i j, ∑ k, (T' (k, i))ᴴ * T' (k, j) = if i = j then 1 else 0)
-    {U : Matrix (Fin χ) (Fin χ') ℂ} (hU_mul : U * Uᴴ = 1) (hU_hmul : Uᴴ * U = 1)
+    {U : Matrix (Fin χ) (Fin χ') ℂ} (hU_hmul : Uᴴ * U = 1)
     (hT : ∀ i j, physicalAdjointTensor T (i, j) = U * T' (i, j) * Uᴴ)
     {V : ∀ y x, Fin (M y x) → Matrix (Fin (D x)) (Fin (χ * D y)) ℂ}
     {W : ∀ y x, Fin (M y x) → Matrix (Fin (χ * D y)) (Fin (D x)) ℂ}

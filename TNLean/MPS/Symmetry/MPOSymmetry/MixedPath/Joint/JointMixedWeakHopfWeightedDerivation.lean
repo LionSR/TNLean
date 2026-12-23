@@ -460,8 +460,7 @@ def ofBlockScalarGram (B : JointMixedFusionBase r s d₀ d₁ D₀ D₁) {γ₀ 
       (hU₁_hmul a) (hT₁ a) (B.hA₁ a) (B.hA₁ (B.dual a)) (hIsoA₁ a) (hIsoA₁ (B.dual a)) y x
   have hM_dual (a y x) : B.M a y x = B.M (B.dual a) x y :=
     card_action_dual_eq_of_blockScalarGram B.hD₀ hGram₀ (hO₀_col a) (hO₀_col (B.dual a))
-      (hU₀_mul a) (hU₀_hmul a) (hT₀ a) (B.hA₀ a) (B.hA₀ (B.dual a)) (hIsoA₀ a)
-      (hIsoA₀ (B.dual a)) y x
+      (hU₀_hmul a) (hT₀ a) (B.hA₀ a) (B.hA₀ (B.dual a)) (hIsoA₀ a) (hIsoA₀ (B.dual a)) y x
   let m_e (x : Fin s) : Fin (B.M B.unit x x) := ⟨0, by simp [B.hM_unit x x]⟩
   have hL_rel (a : Fin r) (y x : Fin s) :
       (κ₁ a * ((Real.sqrt ((D₁ y : ℝ) / (D₁ x : ℝ)) : ℝ) : ℂ)) • M₁ a y x =

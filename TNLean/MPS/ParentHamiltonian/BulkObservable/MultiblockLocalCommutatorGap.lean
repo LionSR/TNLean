@@ -156,7 +156,7 @@ theorem multiblock_localCommutator_gap_of_openInteraction_gap
     (X : Matrix (Fin k → α) (Fin k → α) ℂ) (hR : 0 < R)
     (hcenter : observableInsertionExpectation (A ω) (ρ ω) X = 0)
     (ψ : (n : ℕ) → EuclideanSpace ℂ ((Fin ((n + (R - 1) + k) + (R - 1 + n)) → α)))
-    {γ : ℝ} (hγ : 0 ≤ γ)
+    {γ : ℝ}
     (hKernel : ∀ᶠ n in atTop,
       LinearMap.ker (Matrix.toEuclideanLin (ManyBody.Interaction.chainTranslates R
         ((n + (R - 1) + k) + (R - 1 + n)) h).hamiltonian) =
@@ -234,7 +234,7 @@ theorem exists_pos_multiblock_localCommutator_gap_of_isParentInteraction
   obtain ⟨ψ, hg, hu⟩ := (hP ω).exists_eventually_unit_map_groundSpace (hρ ω) N hN
   apply multiblock_localCommutator_gap_of_openInteraction_gap
     A ρ hP hρ hDistinct ω h (Matrix.isPositive_toEuclideanLin_iff.mp hh.isPositive) X hRpos
-    hcenter ψ hγ.le
+    hcenter ψ
   · exact Eventually.of_forall fun n => by
       rw [hh.ker_hamiltonian_chainTranslates_eq_ker_parentChainInteraction,
         hKernel (N n) (by dsimp [N]; omega), map_groundSpace_toTensorFromBlocks_eq_iSup μ A hμ]
