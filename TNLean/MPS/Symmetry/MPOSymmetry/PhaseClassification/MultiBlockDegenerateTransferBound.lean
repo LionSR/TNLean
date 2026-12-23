@@ -887,7 +887,11 @@ theorem exists_uniform_unital_transfer_bound_of_multiBlock_gapped_path {d : ℕ}
     have hNormX := norm_placeAlong_le (X := fun _ ↦ Fin d) wX X
     have hNormY := norm_placeAlong_le (X := fun _ ↦ Fin d) wY Y
     have hCard : (F.card : ℝ) ≤ L x := by exact_mod_cast card_window_le_mb N 0 (L x)
-    exact hEst.trans (by gcongr)
+    refine hEst.trans (mul_le_mul_of_nonneg_right ?_ (Real.exp_pos _).le)
+    have h1 : K * ((F.card : ℝ) + 1) ≤ K * ((L x : ℝ) + 1) :=
+      mul_le_mul_of_nonneg_left (by linarith) hK.le
+    exact mul_le_mul (mul_le_mul h1 hNormX (norm_nonneg _) (by positivity)) hNormY
+      (norm_nonneg _) (by positivity)
   simpa only [← Real.exp_natCast_mul, mul_comm (t : ℝ) (-κ)] using hle
 
 end UniformTransferBound
