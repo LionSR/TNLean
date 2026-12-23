@@ -87,20 +87,6 @@ omit [DecidableEq α] [Fintype α] in
   funext k
   fin_cases k <;> rfl
 
-omit [DecidableEq α] [Fintype α] in
-@[simp] theorem replaceAXCfg_replaceAXCfg
-    (σ : (Fin 3 → α)) (ω ω' : (Fin 2 → α)) :
-    replaceAXCfg (replaceAXCfg σ ω) ω' = replaceAXCfg σ ω' := by
-  funext k
-  fin_cases k <;> rfl
-
-omit [DecidableEq α] [Fintype α] in
-@[simp] theorem replaceXBCfg_replaceXBCfg
-    (σ : (Fin 3 → α)) (β β' : (Fin 2 → α)) :
-    replaceXBCfg (replaceXBCfg σ β) β' = replaceXBCfg σ β' := by
-  funext k
-  fin_cases k <;> rfl
-
 /-! ### Lifting two-site operators to the overlapping three-site window -/
 
 /-- Embed a two-site operator as acting on the \(AX\) face of \(A,X,B\). -/
@@ -168,24 +154,6 @@ omit [DecidableEq α] [Fintype α] in
 omit [DecidableEq α] [Fintype α] in
 @[simp] theorem rightPairLift_one [Finite α] :
     rightPairLift (1 : NSiteSpace α 2 →ₗ[ℂ] NSiteSpace α 2) = 1 := by
-  classical
-  have : Fintype α := Fintype.ofFinite α
-  ext ψ σ
-  simp
-
-omit [DecidableEq α] [Fintype α] in
-@[simp] theorem leftPairLift_mul [Finite α]
-    (Q R : NSiteSpace α 2 →ₗ[ℂ] NSiteSpace α 2) :
-    leftPairLift (Q * R) = leftPairLift Q * leftPairLift R := by
-  classical
-  have : Fintype α := Fintype.ofFinite α
-  ext ψ σ
-  simp
-
-omit [DecidableEq α] [Fintype α] in
-@[simp] theorem rightPairLift_mul [Finite α]
-    (Q R : NSiteSpace α 2 →ₗ[ℂ] NSiteSpace α 2) :
-    rightPairLift (Q * R) = rightPairLift Q * rightPairLift R := by
   classical
   have : Fintype α := Fintype.ofFinite α
   ext ψ σ
@@ -287,9 +255,8 @@ on one tripartite window.
 In arXiv:1606.00608, Definition D.2, the projectors \(Q_{AX}\) and \(Q_{XB}\)
 act on the two overlapping tensor factors \(AX\) and \(XB\).  Here the two
 projectors are represented as two-site endomorphisms and then lifted to the
-three-site coefficient space.  Orthogonality and the kernel-intersection
-condition are separate source hypotheses, not included in this algebraic
-commutation predicate. -/
+three-site coefficient space.  The full source condition, with self-adjoint terms
+and the kernel-intersection equation, is `ManyBody.HasCommutingParentHamiltonian`. -/
 structure HasOverlappingTwoSiteCommutation
     (QAX QXB : NSiteSpace α 2 →ₗ[ℂ] NSiteSpace α 2) : Prop where
   left_idempotent : QAX * QAX = QAX
@@ -297,21 +264,6 @@ structure HasOverlappingTwoSiteCommutation
   commute_lifts :
     leftPairLift QAX * rightPairLift QXB =
       rightPairLift QXB * leftPairLift QAX
-
-/-- A coefficient-space condition modeled on arXiv:1606.00608, Definition D.2,
-for one three-site window.
-
-It requires two idempotent two-site maps whose lifts commute and a three-site
-subspace equal to the intersection of their lifted kernels. It does not assert
-self-adjointness or identify these maps with the source projectors on
-\(\mathcal H_A\otimes\mathcal H_X\) and
-\(\mathcal H_X\otimes\mathcal H_B\). -/
-structure HasAppendixD2ParentCommutingHamiltonian
-    (KAXB : Submodule ℂ (NSiteSpace α 3))
-    (QAX QXB : NSiteSpace α 2 →ₗ[ℂ] NSiteSpace α 2) : Prop extends
-    HasOverlappingTwoSiteCommutation QAX QXB where
-  kernel_intersection :
-    KAXB = LinearMap.ker (leftPairLift QAX) ⊓ LinearMap.ker (rightPairLift QXB)
 
 omit [DecidableEq α] [Fintype α] in
 /-- The left complementary projector in arXiv:1606.00608, Appendix D.2, is
@@ -364,10 +316,8 @@ theorem HasOverlappingTwoSiteCommutation.complement [Finite α]
 two-site commutation predicate on the \(AX\) and \(XB\) faces, then the first two
 translated parent terms on the three-site chain commute.
 
-This identifies the first two translated terms with the lifted \(AX\) and
-\(XB\) actions of the canonical two-site parent interaction. It does not
-construct the source projectors associated with the Appendix B basic-vector
-form. -/
+The first two translated terms are the lifted \(AX\) and \(XB\) actions of the
+canonical two-site parent interaction. -/
 theorem term_two_three_zero_one_commute_of_overlapping_two_site_commutation
     (A : MPTensor α (Fin D))
     (h : HasOverlappingTwoSiteCommutation
@@ -379,92 +329,5 @@ theorem term_two_three_zero_one_commute_of_overlapping_two_site_commutation
   rw [term_two_three_zero_eq_leftPairLift_parentInteraction,
     term_two_three_one_eq_rightPairLift_parentInteraction]
   exact h.commute_lifts
-
-/-- If the two-site parent interaction is identified with the Appendix D.2
-projectors \(Q_{AX}\) and \(Q_{XB}\) before lifting, then the first two
-translated parent terms on the three-site chain commute. -/
-theorem term_two_three_zero_one_commute_of_overlapping_two_site_projectors
-    (A : MPTensor α (Fin D)) {QAX QXB : NSiteSpace α 2 →ₗ[ℂ] NSiteSpace α 2}
-    (h : HasOverlappingTwoSiteCommutation QAX QXB)
-    (hAX : parentInteraction A 2 = QAX)
-    (hXB : parentInteraction A 2 = QXB) :
-    Matrix.toLin' ((parentRingInteraction A 2 3).term (0 : Fin 3)) *
-        Matrix.toLin' ((parentRingInteraction A 2 3).term (1 : Fin 3)) =
-      Matrix.toLin' ((parentRingInteraction A 2 3).term (1 : Fin 3)) *
-          Matrix.toLin' ((parentRingInteraction A 2 3).term (0 : Fin 3)) := by
-  rw [term_two_three_zero_eq_leftPairLift_parentInteraction,
-    term_two_three_one_eq_rightPairLift_parentInteraction]
-  have hLeft : leftPairLift (parentInteraction A 2) = leftPairLift QAX := by
-    rw [hAX]
-  have hRight : rightPairLift (parentInteraction A 2) = rightPairLift QXB := by
-    rw [hXB]
-  rw [hLeft, hRight]
-  exact h.commute_lifts
-
-/-- The Definition D.2 local projector condition gives commutation of the first
-two translated parent terms, once the canonical two-site parent interaction is
-identified with the projectors \(Q_{AX}\) and \(Q_{XB}\) themselves. -/
-theorem term_two_three_zero_one_commute_of_appendixD2
-    (A : MPTensor α (Fin D)) {KAXB : Submodule ℂ (NSiteSpace α 3)}
-    {QAX QXB : NSiteSpace α 2 →ₗ[ℂ] NSiteSpace α 2}
-    (h : HasAppendixD2ParentCommutingHamiltonian KAXB QAX QXB)
-    (hAX : parentInteraction A 2 = QAX)
-    (hXB : parentInteraction A 2 = QXB) :
-    Matrix.toLin' ((parentRingInteraction A 2 3).term (0 : Fin 3)) *
-        Matrix.toLin' ((parentRingInteraction A 2 3).term (1 : Fin 3)) =
-      Matrix.toLin' ((parentRingInteraction A 2 3).term (1 : Fin 3)) *
-          Matrix.toLin' ((parentRingInteraction A 2 3).term (0 : Fin 3)) :=
-  term_two_three_zero_one_commute_of_overlapping_two_site_projectors A
-    h.toHasOverlappingTwoSiteCommutation hAX hXB
-
-/-- If the two-site parent interaction is identified with the complementary
-Appendix D.2 projectors \(P_{AX}=1-Q_{AX}\) and \(P_{XB}=1-Q_{XB}\), then the
-first two translated parent terms on the three-site chain commute. -/
-theorem term_two_three_zero_one_commute_of_overlapping_two_site_complement
-    (A : MPTensor α (Fin D)) {QAX QXB : NSiteSpace α 2 →ₗ[ℂ] NSiteSpace α 2}
-    (h : HasOverlappingTwoSiteCommutation QAX QXB)
-    (hAX : parentInteraction A 2 = 1 - QAX)
-    (hXB : parentInteraction A 2 = 1 - QXB) :
-    Matrix.toLin' ((parentRingInteraction A 2 3).term (0 : Fin 3)) *
-        Matrix.toLin' ((parentRingInteraction A 2 3).term (1 : Fin 3)) =
-      Matrix.toLin' ((parentRingInteraction A 2 3).term (1 : Fin 3)) *
-          Matrix.toLin' ((parentRingInteraction A 2 3).term (0 : Fin 3)) := by
-  rw [term_two_three_zero_eq_leftPairLift_parentInteraction,
-    term_two_three_one_eq_rightPairLift_parentInteraction]
-  have hLeft : leftPairLift (parentInteraction A 2) = leftPairLift (1 - QAX) := by
-    rw [hAX]
-  have hRight : rightPairLift (parentInteraction A 2) = rightPairLift (1 - QXB) := by
-    rw [hXB]
-  rw [hLeft, hRight]
-  exact h.commute_complement_lifts
-
-/-- The Definition D.2 local projector condition gives commutation of the first
-two translated parent terms, once the canonical two-site parent interaction is
-identified with the complementary projectors \(1-Q_{AX}\) and \(1-Q_{XB}\). -/
-theorem term_two_three_zero_one_commute_of_appendixD2_complement
-    (A : MPTensor α (Fin D)) {KAXB : Submodule ℂ (NSiteSpace α 3)}
-    {QAX QXB : NSiteSpace α 2 →ₗ[ℂ] NSiteSpace α 2}
-    (h : HasAppendixD2ParentCommutingHamiltonian KAXB QAX QXB)
-    (hAX : parentInteraction A 2 = 1 - QAX)
-    (hXB : parentInteraction A 2 = 1 - QXB) :
-    Matrix.toLin' ((parentRingInteraction A 2 3).term (0 : Fin 3)) *
-        Matrix.toLin' ((parentRingInteraction A 2 3).term (1 : Fin 3)) =
-      Matrix.toLin' ((parentRingInteraction A 2 3).term (1 : Fin 3)) *
-          Matrix.toLin' ((parentRingInteraction A 2 3).term (0 : Fin 3)) :=
-  term_two_three_zero_one_commute_of_overlapping_two_site_complement A
-    h.toHasOverlappingTwoSiteCommutation hAX hXB
-
-/-! ### Adjacent cyclic two-site supports -/
-
-/-- The two adjacent nearest-neighbor windows share their middle site. -/
-theorem adjacent_twoSite_cyclicWindowsOverlap {N : ℕ} (i : Fin N) :
-    cyclicWindowsOverlap N 2 i (cyclicForwardSite i 1) := by
-  refine ⟨cyclicForwardSite i 1, ?_, ?_⟩
-  · rw [cyclicWindowSupport]
-    exact Finset.mem_image.mpr ⟨1, by simp, rfl⟩
-  · rw [cyclicWindowSupport]
-    refine Finset.mem_image.mpr ⟨0, by simp, ?_⟩
-    ext
-    simp [cyclicForwardSite]
 
 end MPSTensor
