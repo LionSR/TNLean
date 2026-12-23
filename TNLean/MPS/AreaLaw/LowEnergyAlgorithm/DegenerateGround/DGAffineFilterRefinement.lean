@@ -109,7 +109,7 @@ private lemma dgReferenceLogBound_mono_K {K1 K2 γ ε : ℝ} {L q r : ℕ}
   have hnn := dgReferenceLogBound_nonneg (L := L) hK1 hq hr hγ hε0 hε1
   have hfac : dgReferenceLogBound K2 L q r γ ε =
       (K2 / K1) * dgReferenceLogBound K1 L q r γ ε := by
-    unfold dgReferenceLogBound; field_simp [hK1.ne']
+    simp only [dgReferenceLogBound, ← mul_assoc, div_mul_cancel₀ K2 hK1.ne']
   rw [hfac]
   exact le_mul_of_one_le_left hnn ((one_le_div hK1).2 hK12)
 

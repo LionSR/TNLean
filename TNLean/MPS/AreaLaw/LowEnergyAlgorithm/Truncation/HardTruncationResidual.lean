@@ -72,6 +72,20 @@ open ManyBody.BondInteraction (five_region_original_bond_data)
 
 noncomputable section
 
+namespace TNLean.MPS.AreaLaw
+
+/-- Adding a scalar to a matrix adds that scalar to its Euclidean action. The index type is
+arbitrary, so that shifts of Hamiltonians on spin configurations need no comparison of algebraic
+structures. Supporting the energy shifts of ALVV, arXiv:1602.08828v2, lines 873–921. -/
+theorem toEuclideanCLM_add_smul_one_apply {n : Type*} [Fintype n] [DecidableEq n]
+    (A : Matrix n n ℂ) (c : ℂ) (v : EuclideanSpace ℂ n) :
+    toEuclideanCLM (n := n) (𝕜 := ℂ) (A + c • 1) v =
+      toEuclideanCLM (n := n) (𝕜 := ℂ) A v + c • v :=
+  congrArg (WithLp.toLp 2) (by rw [add_mulVec, smul_mulVec, one_mulVec] :
+    (A + c • 1) *ᵥ v.ofLp = A *ᵥ v.ofLp + c • v.ofLp)
+
+end TNLean.MPS.AreaLaw
+
 namespace TNLean.MPS.AreaLaw.ALVV
 
 open Classical in

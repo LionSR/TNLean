@@ -328,11 +328,17 @@ theorem soft_ld_tree_window_closeness_and_viability
       Submodule.spectralSpanLE hGhat.eigenvectorBasis hGhat.eigenvalues c0,
       (2 * Real.exp (-2 * (k : ℝ) * Real.sqrt ((c1 - c0) / (Msoft + xi - c0)))) ^ 2,
       sq_nonneg _, Submodule.spectralSpanLE_mono_cutoff _ _ hsep.le,
-      by rw [← hraw_eq eta]; exact hHi_raw.of_le (by linarith only [hL2, hP1]),
-      by rw [← hraw_eq (eta - 3 * w)]; exact hLo_raw.of_le (by linarith only [hL1, hP0]),
-      hstrict,
-      soft_low_density_chebyshev_word_power_viability split Ghat hGhat W hpoly c0 c1
-        (Msoft + xi) hsep hend hNorm⟩
+      by
+        rw [← hraw_eq eta]
+        exact hHi_raw.of_le ((mul_le_mul_of_nonneg_left (add_le_add hL2 hP1) two_pos.le).trans
+          (by norm_num)),
+      by
+        rw [← hraw_eq (eta - 3 * w)]
+        exact hLo_raw.of_le ((mul_le_mul_of_nonneg_left (add_le_add hP0 hL1) two_pos.le).trans
+          (by norm_num)),
+      hstrict, ?_⟩
+    exact soft_low_density_chebyshev_word_power_viability split Ghat hGhat W hpoly c0 c1
+      (Msoft + xi) hsep hend hNorm
   · push Not at h3w
     exact trivial_word_window_of_lt_three_w (Dsingle := Dsingle) hRaw h3w Tm W
 
@@ -465,10 +471,11 @@ theorem exists_long_interval_fourthOrder_soft_ld_word_family
           (ManyBody.placeAlong (X := fun _ ↦ Fin q) eK.toEquiv.toEmbedding
             (MPOTensor.traceChainOperator Acore
               (∑ j : Fin (m + 1), (Real.exp ((pc 2 - e 2) / t) : ℂ) ^ j.val • C j)))
-    refine ⟨Ghat, hGhat, hError, hNorm, hNorm.trans hMxi, fun eta heta0 hetaMax_le ↦
+    refine ⟨Ghat, hGhat, hError, hNorm, hNorm.trans hMxi, ?_⟩
+    exact fun eta heta0 hetaMax_le ↦
       soft_ld_tree_window_closeness_and_viability hq hw hetaMax hRaw hraw_eq hE4 hmu30 hmuE
         (Nat.cast_nonneg _) hCc4 hG hGhat W hError hNorm (fun Q hQ ↦
           (hTransfer (Polynomial.aeval Ghat Q) (hpoly0 Q hQ)).imp fun _ h ↦ h.1)
-        hwindows heta0 hetaMax_le⟩
+        hwindows heta0 hetaMax_le
 
 end TNLean.MPS.AreaLaw.ALVV

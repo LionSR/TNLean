@@ -293,9 +293,7 @@ theorem norm_simultaneous_soft_reverse_residual
       abel
     change toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ)
       ((B + (D : ℂ) • 1) + Y) (basis v) = _
-    rw [hid, map_add, map_smul, _root_.add_apply,
-      _root_.smul_apply, map_one, one_apply_eq_self,
-      hEigen v, Complex.ofReal_add, add_smul]
+    rw [hid, toEuclideanCLM_add_smul_one_apply, hEigen v, Complex.ofReal_add, add_smul]
   have hW : Submodule.spectralSpanLE basis
       (fun v ↦ a v + D) (mu + eta + D) = W := by
     simpa only [sub_neg_eq_add] using Submodule.spectralSpanLE_sub

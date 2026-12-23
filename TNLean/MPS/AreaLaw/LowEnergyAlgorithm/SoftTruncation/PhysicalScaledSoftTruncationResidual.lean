@@ -326,11 +326,10 @@ theorem exists_interval_physical_scaled_soft_reverse_residual
         (a j : ℂ) • hHsc.eigenvectorBasis j := by
     intro j
     have heq : Xs + (alpha : ℂ) • 1 + Y = Hsc + (alpha : ℂ) • 1 := by rw [← hsplit]; abel
-    rw [heq, map_add, map_smul, map_one]
-    simp only [_root_.add_apply, _root_.smul_apply,
-      one_apply_eq_self, hHsc.toEuclideanCLM_eigenvectorBasis j, a,
-      Complex.ofReal_add, add_smul]
-    rfl
+    rw [heq, toEuclideanCLM_add_smul_one_apply]
+    exact (congrArg (· + (alpha : ℂ) • hHsc.eigenvectorBasis j)
+      (hHsc.toEuclideanCLM_eigenvectorBasis j)).trans
+        (by rw [← add_smul]; exact congrArg (· • _) (Complex.ofReal_add _ _).symm)
   have hGeq : Submodule.spectralSpanLE hHsc.eigenvectorBasis a (Es + alpha + eta) = G := by
     apply Submodule.ext
     intro v
