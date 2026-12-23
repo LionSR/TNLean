@@ -10,7 +10,13 @@ import TNLean.MPS.Examples.MPDOCounterexamples.PositiveLinearExtensionCounterexa
 import TNLean.MPS.Examples.MPDOCounterexamples.PositiveMinimalRealizationCounterexample
 import TNLean.MPS.Examples.MPDOCounterexamples.Theorem49RepeatedCopyCounterexample
 import TNLean.MPS.Examples.MPDOCounterexamples.ThermodynamicLimitCounterexample
-import TNLean.MPS.Examples.MPDOCounterexamples.VerticalCoefficientPresentationCounterexample
+import TNLean.MPS.MPDO.Coefficients.BNTAlgebraTensorClause
+import TNLean.MPS.MPDO.Coefficients.LengthIndependentCoefficients
+import TNLean.MPS.Operator.Product.OperatorProduct
+import TNLean.MPS.MPDO.SectorMaps.VerticalSectorCoordinates
+import TNLean.MPS.Transfer.Scaling
+import TNLean.MPS.Operator.PairAlphabet
+import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
 
 /-!
 # Counterexamples to statements about matrix product density operators
@@ -23,10 +29,9 @@ thermodynamic limit of Proposition 4.5 (lines 801–806); one sector with two co
 two-sector example where absorbing a weight destroys normality, against an intermediate
 inference of the Case II proof (lines 1646–1782); a nonminimal commuting-bond factorization with
 non-primitive trace matrix (Appendix C.2, lines 1603–1613); Kato's example at `p = 1/2`, a
-renormalization flow that changes the tensor and fails Definition 4.1; a nonunitary
+renormalization flow that changes the tensor and fails Definition 4.1; and a nonunitary
 similarity `diag(2, 1)` between injective normal tensors (Appendix C.4, lines 2048–2057, and
-Proposition 4.13, lines 1898–1921); and two horizontally gauge equivalent tensors with different
-vertical coefficients `1` and `(4/5)^L`. Each module states which source statement it does and
+Proposition 4.13, lines 1898–1921). Each module states which source statement it does and
 does not contradict.
 
 ## General statements whose hypotheses are shown necessary
@@ -37,9 +42,6 @@ does not contradict.
 * `MPTensor.SameMPV₂Pos` (equal closed vectors): it determines neither an isometric
   realization of a normal representative nor a positive per-block extension, so these need a
   common physical tensor.
-* `MPOTensor.BNTAlgebraTensorClause` (vertical algebra clauses, Theorem 4.14(ii)): its
-  coefficients depend on the presentation, not only on the horizontal tensor, outside the
-  horizontal canonical form assumed by Proposition 4.13 and Theorem 4.14.
 * `MPOTensor.PhysicalSectorFactorization` (physical-sector factorizations, Appendix C.2): a
   chosen factorization of a normal tensor with zero correlation length may keep an inactive
   sector, so primitivity of the trace matrix requires deleting it.

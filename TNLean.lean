@@ -689,7 +689,6 @@ import TNLean.MPS.Examples.MPDOCounterexamples.PositiveLinearExtensionCounterexa
 import TNLean.MPS.Examples.MPDOCounterexamples.PositiveMinimalRealizationCounterexample
 import TNLean.MPS.Examples.MPDOCounterexamples.Theorem49RepeatedCopyCounterexample
 import TNLean.MPS.Examples.MPDOCounterexamples.ThermodynamicLimitCounterexample
-import TNLean.MPS.Examples.MPDOCounterexamples.VerticalCoefficientPresentationCounterexample
 import TNLean.MPS.Examples.MPUPhases
 import TNLean.MPS.Examples.MPUPhases.CZXSymmetryGauges
 import TNLean.MPS.Examples.MPUPhases.ConjugationPhaseRepresentatives
