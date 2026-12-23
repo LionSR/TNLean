@@ -4,7 +4,7 @@ We follow the chronological expansion in
 \cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS},
 \texttt{04-compression.tex}, lines 342--434. Each gate has its own
 participating parties and the common source data constructed above.
-The following statements establish the exact partial expansion and
+This section establishes the exact partial expansion and
 its scalar cost. The estimate for corrected source operators requires
 the subsequent separation and second-moment arguments.
 
@@ -22,22 +22,6 @@ the subsequent separation and second-moment arguments.
     a contraction; its complete operator $W:\mathcal H_a\to\mathcal H_b$
     evaluates the aggregate operator at each nonprivate gate.
 \end{definition}
-
-\begin{lemma}[Norm of the complete composition]
-    \label{thm:peps_source_circuit_norm}
-    \lean{QuantumCircuit.Party.PartyCircuit.norm_op_le_one}
-    \leanok
-    \uses{def:peps_source_circuit}
-    Every allowed chronological composition satisfies $\|W\|\leq1$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:peps_grouped_gate_sum}
-    By Lemma~\ref{thm:peps_grouped_gate_sum} and the remark after it, each gate is a contraction,
-    and composition, identity extension, and register swaps preserve
-    $\|\cdot\|\le1$.
-\end{proof}
 
 \begin{definition}[Gate occurrences and source positions]
     \label{def:peps_source_circuit_positions}

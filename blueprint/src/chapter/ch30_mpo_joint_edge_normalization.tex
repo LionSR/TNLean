@@ -242,32 +242,3 @@ No sum of edge operators is asserted here.
     are $e(S)=T$ and $e^{-1}(T)=S$. Orthogonal projection onto their
     complements gives the asserted equalities.
 \end{proof}
-
-\begin{definition}[Isometric compression]
-    \label{def:mpo_rectangular_compression}
-    \lean{LinearIsometry.compression}
-    \leanok
-    For finite-dimensional complex Hilbert spaces $E,F$, an isometry
-    $U:E\to F$, and an operator $H:F\to F$, define $K=U^*HU$ on $E$.
-\end{definition}
-
-\begin{lemma}[A norm gap restricts without loss]
-    \label{thm:mpo_rectangular_compression_gap}
-    \lean{LinearIsometry.norm_gap_compression_of_commute}
-    \leanok
-    \uses{def:mpo_rectangular_compression}
-    Suppose that $UU^*H=HUU^*$ and that $\delta\in\R$ satisfies
-    $\delta\lVert w\rVert\le\lVert Hw\rVert$ for every
-    $w\in(\ker H)^\perp$. Then
-    $\delta\lVert v\rVert\le\lVert Kv\rVert$ for every
-    $v\in(\ker K)^\perp$. The assertion includes zero-dimensional
-    domain or codomain.
-\end{lemma}
-\begin{proof}
-    \leanok
-    For $v\perp\ker K$, applying the given estimate to $Uv$ and using
-    $HUv=UKv$ gives, since $U$ preserves norms,
-    $\delta\lVert v\rVert=\delta\lVert Uv\rVert
-        \le\lVert HUv\rVert=\lVert Kv\rVert$.
-    See also \cite[Norm gap under compression to a reducing image]{QICLean2026Blueprint}.
-\end{proof}

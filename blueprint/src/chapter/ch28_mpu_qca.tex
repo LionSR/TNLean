@@ -206,36 +206,6 @@ suffice.
     star-algebra closure.
 \end{proof}
 
-\begin{lemma}[Reconstruction from left coefficients]
-    \label{thm:qca_left_coefficient_reconstruction}
-    \lean{Matrix.eq_sum_left_coefficient_kronecker_single}
-    \leanok
-    For every $X\in M_{I\times J}(\mathbb C)$,
-    \begin{align}
-        X & =\sum_{r,s\in J}X^{\mathrm L}_{rs}\otimes E_{rs}.
-    \end{align}
-\end{lemma}
-
-\begin{proof}\leanok
-    At the entry $((i,r),(j,s))$, only the matrix unit $E_{rs}$ contributes,
-    and its coefficient is $X^{\mathrm L}_{rs}(i,j)=X((i,r),(j,s))$.
-\end{proof}
-
-\begin{lemma}[Reconstruction from right coefficients]
-    \label{thm:qca_right_coefficient_reconstruction}
-    \lean{Matrix.eq_sum_single_kronecker_right_coefficient}
-    \leanok
-    For every $X\in M_{I\times J}(\mathbb C)$,
-    \begin{align}
-        X & =\sum_{i,j\in I}E_{ij}\otimes X^{\mathrm R}_{ij}.
-    \end{align}
-\end{lemma}
-
-\begin{proof}\leanok
-    At the entry $((i,r),(j,s))$, only the matrix unit $E_{ij}$ contributes,
-    and its coefficient is $X^{\mathrm R}_{ij}(r,s)=X((i,r),(j,s))$.
-\end{proof}
-
 \begin{lemma}[Minimality of the left support algebra]
     \label{thm:qca_left_support_minimality}
     \lean{Matrix.left_support_algebra_le_iff}
@@ -321,48 +291,6 @@ suffice.
     coordinate functionals to those blocks produces matrices in $S$ from the
     left-slice hypothesis, and the resulting finite sum reconstructs $X$ as a
     sum of Kronecker products from $S$ and $T$.
-\end{proof}
-
-\begin{lemma}[Kronecker-submodule criterion for left support]
-    \label{thm:qca_left_support_tensor_submodule}
-    \lean{Matrix.left_support_algebra_le_iff_le_kronecker_submodule}
-    \leanok
-    \uses{def:qca_left_support_algebra,def:qca_kronecker_submodule}
-    For every star-subalgebra $\mathcal B\subseteq M_I(\mathbb C)$,
-    \begin{align}
-        \operatorname{Spp}_{\mathrm L}(\mathcal A)\subseteq\mathcal B
-        \quad\Longleftrightarrow\quad
-        \mathcal A & \subseteq
-        \mathcal B\boxtimes M_J(\mathbb C).
-    \end{align}
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:qca_left_support_minimality,thm:qca_mem_kronecker_submodule_iff}
-    By Lemma~\ref{thm:qca_mem_kronecker_submodule_iff} with the right
-    submodule the full matrix space, membership in the Kronecker span is
-    exactly membership of every left coefficient in $\mathcal B$, so
-    Lemma~\ref{thm:qca_left_support_minimality} gives the equivalence.
-\end{proof}
-
-\begin{lemma}[Kronecker-submodule criterion for right support]
-    \label{thm:qca_right_support_kronecker_submodule}
-    \lean{Matrix.right_support_algebra_le_iff_le_kronecker_submodule}
-    \leanok
-    \uses{def:qca_right_support_algebra,def:qca_kronecker_submodule}
-    For every star-subalgebra $\mathcal C\subseteq M_J(\mathbb C)$,
-    \begin{align}
-        \operatorname{Spp}_{\mathrm R}(\mathcal A)\subseteq\mathcal C
-        \quad\Longleftrightarrow\quad
-        \mathcal A & \subseteq M_I(\mathbb C)\boxtimes\mathcal C.
-    \end{align}
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:qca_right_support_minimality,thm:qca_mem_kronecker_submodule_iff}
-    The coefficient criterion reduces the right-hand containment to membership
-    of every right block in $\mathcal C$.  This is equivalent to the left-hand
-    inclusion by Lemma~\ref{thm:qca_right_support_minimality}.
 \end{proof}
 
 \begin{lemma}[Two-sided support-algebra containment]
@@ -1259,25 +1187,6 @@ exact local support via the Weyl twirl.
     Splitting $M$ into $C\times C$ blocks indexed by $S$ shows that the Weyl average sends
     each block $B$ to $(\operatorname{tr}B/n)\mathbf 1_C$, so its block trace is
     the corresponding entry of $\operatorname{tr}_C(M)$.
-\end{proof}
-
-\begin{lemma}[Norm estimate for the complementary-factor twirl]
-    \label{lem:qca_complementary_weyl_twirl_norm}
-    \lean{Matrix.norm_complementaryWeylTwirl_le,
-        Matrix.norm_complementaryWeylTwirl_sub_le}
-    \leanok
-    \uses{def:qca_complementary_weyl_twirl}
-    Let $S$ be a nonempty finite set.  The average is contractive in the
-    operator norm; if every complementary Weyl conjugation fixes $X$, then
-    \begin{align}
-        \lVert\mathcal E_C(M)-X\rVert
-         & \le \lVert M-X\rVert.
-    \end{align}
-\end{lemma}
-
-\begin{proof}\leanok
-    Unitary conjugation preserves the operator norm, and the coefficients of the
-    finite average sum to one; applying this contraction to $M-X$ gives the bound.
 \end{proof}
 
 \begin{lemma}[Exact support from outside commutation]

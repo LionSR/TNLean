@@ -32,22 +32,6 @@ With the notation of Definition~\ref{def:peps_source_substitution}, write $\math
     Orthonormal coordinates give $\|z_{e,\alpha}\|=\|\nu_{e,\alpha}\|=1$, and the finite Schmidt decomposition yields (\ref{eq:peps_local_schmidt_source}) for each $(e,\alpha)$. Since a retained partial slot evaluates $\nu_{e,\xi_g}$ at its original gate label $\xi_g$, the vector and outer-product identities follow by substitution.
 \end{proof}
 
-\begin{lemma}[Finite Schmidt support in arbitrary endpoint spaces]
-    \label{thm:peps_tensor_schmidt_isometries}
-    \lean{Matrix.exists_schmidtFrames_of_norm_eq_one}
-    \leanok
-    Let $U,V$ be complex inner-product spaces and let
-    $z\in U\otimes V$ satisfy $\|z\|=1$
-    (cf.~\cite[Proposition~1.1]{Wolf2012Quantum}). There exist $r\in\N$, weights $\lambda_t\ge 0$ with $\sum_{t=1}^r\lambda_t=1$, and linear isometries $f:\C^r\to U$, $g:\C^r\to V$ such that
-    \begin{align}
-        z=\sum_{t=1}^{r}\sqrt{\lambda_t}\,f|t\rangle\otimes g|t\rangle.
-    \end{align}
-\end{lemma}
-
-\begin{proof}\leanok
-    Since $z\in U_0\otimes V_0$ for finite-dimensional subspaces $U_0\subseteq U$ and $V_0\subseteq V$, applying the finite Schmidt decomposition in orthonormal coordinates on $U_0,V_0$ and composing the Schmidt frames with the isometric inclusions $U_0\hookrightarrow U$, $V_0\hookrightarrow V$ gives the decomposition.
-\end{proof}
-
 \begin{definition}[A single law indexed by original sources]
     \label{def:peps_source_gaussian_law}
     \lean{QuantumCircuit.Party.SourceCircuit.SourceGaussianSamples}

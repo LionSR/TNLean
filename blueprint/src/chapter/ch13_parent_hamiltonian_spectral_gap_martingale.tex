@@ -21,51 +21,6 @@
     Cyclicity of the trace gives the displayed formula.
 \end{proof}
 
-\begin{lemma}[Weighted norm formula]%
-    \label{thm:weighted-virtual-norm-formula}
-    \lean{Matrix.rhoWeighted_norm_sq}
-    \leanok
-    \uses{thm:weighted-virtual-inner-product}
-    For every $X\in M_D(\C)$,
-    \begin{align}
-        \lVert X\rVert_\rho^2
-         & =\operatorname{Re}\tr\!\left(\rho X^\dagger X\right).
-    \end{align}
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:weighted-virtual-inner-product}
-    By Lemma~\ref{thm:weighted-virtual-inner-product} with $Y=X$,
-    \begin{align}
-        \lVert X\rVert_\rho^2
-         & =\operatorname{Re}\langle X,X\rangle_\rho             \\
-         & =\operatorname{Re}\tr\!\left(\rho X^\dagger X\right).
-    \end{align}
-\end{proof}
-
-\begin{definition}[Euclidean realization of the weighted matrix space]%
-    \label{def:weighted-virtual-euclidean-realization}
-    \lean{Matrix.rhoWeightedEquivEuclidean}
-    \lean{Matrix.rhoWeightedEquivEuclidean_apply}
-    \lean{Matrix.rhoWeightedEquivEuclidean_symm_apply}
-    \leanok
-    \uses{thm:weighted-virtual-inner-product}
-    The map
-    \begin{align}
-        \Phi_\rho\colon M_D(\C) & \longrightarrow\C^{D^2},
-                                &
-        \Phi_\rho(X)            & =\operatorname{vec}\!\left(X\sqrt\rho\right)
-    \end{align}
-    is a complex linear isometric isomorphism.  Its inverse is
-    \begin{align}
-        \Phi_\rho^{-1}(z)
-         & =\operatorname{unvec}(z)\,(\sqrt\rho)^{-1}.
-    \end{align}
-    Thus the weighted matrix space has complex Hilbert dimension $D^2$.
-    This Euclidean realization is not asserted as a result of Fannes,
-    Nachtergaele, and Werner.
-\end{definition}
-
 \subsection{Nested ground projections and martingale differences}%
 \label{subsec:nested-ground-projection-differences}
 
@@ -911,31 +866,6 @@ linear maps on the same ambient space to compare their orthogonal projectors.
     Squaring both sides of the pointwise estimate
     $\lVert Gx_s\rVert\leq\lVert G\rVert\lVert x_s\rVert$, summing over $s\in S$,
     and applying the Euclidean direct-sum norm identity yield the bound.
-\end{proof}
-
-\begin{lemma}[Inverse of the limiting metric]%
-    \label{thm:limiting_metric_inverse_virtual_adjoints}
-    \lean{Matrix.inverse_gramReshuffle_fixedPointProj_frobeniusEquivEuclidean_apply}
-    \leanok
-    \uses{def:gram_reshuffle}
-    Let $D>0$, let $\rho\in\MN{D}$ be positive definite, and set
-    $\mathcal K_\infty=\mathscr R(P_\rho)$ and
-    $S_\infty=\mathcal K_\infty^{-1}$.  Then
-    \begin{align}
-        \mathcal K_\infty U(X)
-         & =U\!\left((\tr\rho)^{-1}X\rho\right), &
-        S_\infty U(X)
-         & =U\!\left((\tr\rho)X\rho^{-1}\right).
-    \end{align}
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:fixed_point_gram_metric_exact,thm:fixed_point_gram_metric_is_unit}
-    The forward action
-    of $\mathcal K_\infty$ is the exact limiting-metric formula and the
-    operator is invertible.  Applying the forward formula to
-    $U((\tr\rho)X\rho^{-1})$ cancels both scalar factors and the two right
-    matrix factors, which gives the displayed inverse action.
 \end{proof}
 
 \subsection{Martingale gap consequences}\label{subsec:spectral_gap_martingale}
@@ -1995,27 +1925,6 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
     to $G_{\Lambda_{n+1}}$ by
     Lemma~\ref{lem:reverse_c3_projector_composition} gives the displayed
     identity.
-\end{proof}
-
-\begin{lemma}[Left-canonical normalization of fixed-length words]
-    \label{thm:word_left_canonical_normalization}
-    \lean{Kraus.sum_evalWord_conjTranspose_mul_evalWord}
-    \leanok
-    \uses{def:eval_word}
-    If $A$ is left-canonical, then for every $Q\in\N$,
-    \begin{align}
-        \sum_{j\in\Omega_Q}(A^j)^\dagger A^j & =\mathbf 1,
-    \end{align}
-    where $\Omega_Q=\Fin(d^Q)$ is the set of physical words of length $Q$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{def:eval_word}
-    Proceeding by induction on $Q$, splitting a word of length $Q+1$ into its
-    first letter and its remaining suffix, applying the induction hypothesis
-    to the suffix sum, and invoking left-canonicity for the outer one-site sum
-    yield the identity.
 \end{proof}
 
 \begin{definition}[Physical reassociation]

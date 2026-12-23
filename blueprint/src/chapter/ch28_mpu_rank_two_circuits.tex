@@ -2752,89 +2752,6 @@ left multiplication, right vector $b$ and left functional the trace.
     slice gives the site identities and the endpoint normalizations.
 \end{proof}
 
-\begin{definition}[A reversible prefix zero test]
-    \label{def:mpu_reversible_zero_conjunction}
-    \lean{QuantumCircuit.zeroPrefixTest, QuantumCircuit.zeroPrefixBit, QuantumCircuit.zeroConjunctionPrev, QuantumCircuit.zeroConjunctionIncrement, QuantumCircuit.zeroConjunctionStep, QuantumCircuit.zeroConjunctionPerm, QuantumCircuit.zeroConjunctionState, QuantumCircuit.zeroConjunctionStepSites, QuantumCircuit.zeroConjunctionStepGateCount}
-    \leanok
-    For $a$ data qudits, use $a$ temporary qudits initialized in zero.
-    At step $j$, increment temporary coordinate $j$ modulo $d$ when
-    data coordinate $j$ is zero and either $j=0$ or the preceding
-    temporary coordinate is one. This is a reversible permutation
-    on the full register. Put $c_d=6(d^3)^4$; a step is a product of
-    at most $c_d$ gates on pairs of sites, gates on one site being
-    free.
-\end{definition}
-
-\begin{lemma}[Conjunction on the entire logical space]
-    \label{thm:mpu_reversible_zero_conjunction}
-    \lean{QuantumCircuit.zeroConjunctionPerm_apply_clean,
-        QuantumCircuit.zeroConjunctionPerm_apply_clean_last_eq_one_iff,
-        QuantumCircuit.zeroConjunctionIncrement_update,
-        QuantumCircuit.zeroConjunctionStep_apply, QuantumCircuit.zeroPrefixBit_eq_one,
-        QuantumCircuit.zeroConjunctionStep_state,
-        QuantumCircuit.permMatrix_zeroConjunctionStep_mem_supportedOperators,
-        QuantumCircuit.card_zeroConjunctionStepSites_le,
-        QuantumCircuit.IsGateProduct.sitesAndPairs_of_mem_supportedOperators,
-        QuantumCircuit.isGateProduct_zeroConjunctionStep,
-        QuantumCircuit.isGateProduct_zeroConjunctionPerm}
-    \leanok
-    \uses{def:mpu_reversible_zero_conjunction,thm:mpu_quantitative_unitary_synthesis,thm:mpu_arbitrary_circuit_placement}
-    For $d\geq2$ and every logical configuration $x$, the conjunction
-    keeps $x$ and writes in temporary coordinate $j$ whether its
-    first $j+1$ data coordinates are all zero. Each step acts on
-    at most three sites. The full conjunction is a product of at
-    most $c_da$ gates on pairs of sites.
-\end{lemma}
-\begin{proof}\leanok
-    By induction on the completed prefix, at the next step its temporary
-    coordinate is still zero, and the previous Boolean value records
-    the earlier prefix test. The controlled increment is independent
-    of its target and supported on at most three sites, so synthesizing
-    that finite permutation on its sites and concatenating the steps gives the circuit.
-\end{proof}
-
-\begin{definition}[Reflection using a temporary zero-test register]
-    \label{def:mpu_clean_zero_register_reflection}
-    \lean{QuantumCircuit.zeroRegisterReflection, QuantumCircuit.zeroScratchPhase,
-        QuantumCircuit.zeroRegisterReflectionGateCount}
-    \leanok
-    \uses{def:mpu_reversible_zero_conjunction}
-    For $a\geq1$, compute the prefix conjunction, change the phase
-    by minus one when the final temporary coordinate is one, and
-    undo the conjunction. Its gate bound on pairs of sites is
-    $K(d,a)=2c_da=12(d^3)^4a$.
-\end{definition}
-
-\begin{lemma}[Exact initialized-register reflections]
-    \label{thm:mpu_clean_zero_register_reflection}
-    \lean{Matrix.diagonal_ite_neg_one_mem_unitaryGroup,
-        QuantumCircuit.zeroScratchPhase_mem_supportedOperators,
-        QuantumCircuit.isGateProduct_zeroRegisterReflection,
-        QuantumCircuit.isGateProduct_pathGraph_zeroRegisterReflection,
-        QuantumCircuit.zeroRegisterReflection_mem_unitaryGroup,
-        QuantumCircuit.zeroRegisterReflection_eq_diagonal,
-        QuantumCircuit.zeroRegisterReflection_apply_clean}
-    \leanok
-    \uses{def:mpu_clean_zero_register_reflection,thm:mpu_reversible_zero_conjunction}
-    Let the local dimension satisfy $d\geq2$.
-    The constructed circuit is unitary on the full register and,
-    for every logical input, returns the temporary register to zero
-    while applying $I-2|0\rangle\langle0|$ to the tested register.
-    This is an exact equality of linear maps and costs at most
-    $K(d,a)$ gates on pairs of sites, hence at most $4aK(d,a)$
-    neighboring-pair gates on the chain of its $2a$ sites. For an
-    empty tested register the reflection is the global phase $-I$.
-\end{lemma}
-\begin{proof}\leanok
-    On a clean temporary register the final Boolean value tests
-    exactly whether the entire data register is zero. The diagonal
-    phase changes no coordinate, so the inverse permutation erases
-    every temporary value. Linear extension gives the complete
-    initialized-subspace identity. The costs add the forward and
-    inverse conjunctions, the one-site phase being free; on the chain
-    every gate on a pair is routed by swaps.
-\end{proof}
-
 \begin{lemma}[Products in padded bond coordinates]
     \label{thm:mpu_padded_bond_products}
     \lean{Matrix.zeroPad_mul, Matrix.zeroPad_mulVec}
@@ -2903,55 +2820,6 @@ left multiplication, right vector $b$ and left functional the trace.
     first-copy action formula gives the stated properties.
 \end{proof}
 
-\begin{definition}[Quantitative finite-register synthesis]
-    \label{def:mpu_quantitative_unitary_synthesis}
-    \lean{QuantumCircuit.unitaryGateCount}
-    \leanok
-    Set
-    \begin{align}
-        G(d,n)=3(d^n)^2(2n-1)(2^n-2).
-    \end{align}
-\end{definition}
-
-\begin{lemma}[Exact synthesis with a dimension bound]
-    \label{thm:mpu_quantitative_unitary_synthesis}
-    \lean{QuantumCircuit.isGateProduct_pathGraph_unitaryGateCount, QuantumCircuit.isGateProduct_ctrlOp_twoLevel, QuantumCircuit.isGateProduct_twoLevel, QuantumCircuit.unitaryGateCount_le, QuantumCircuit.isGateProduct_pathGraph_le_card_pow, QuantumCircuit.exists_isGateProduct_pathGraph_apply_embedding_eq}
-    \leanok
-    \uses{def:mpu_quantitative_unitary_synthesis}
-    Every unitary on $n\geq1$ qudits of dimension $d$
-    has an exact neighboring-pair circuit of at most
-    $2nG(d,n)$ gates, including its global phase, one-site unitaries
-    being free; for $d\geq2$, $2nG(d,n)\leq12(d^n)^5$.
-    An isometry together with an injective placement of its input
-    basis extends to such a circuit with the prescribed columns.
-    Call a two-level gate special if its two-by-two block is a real
-    rotation $\begin{pmatrix}c&-s\\s&c\end{pmatrix}$ with $c^2+s^2=1$
-    or a phase $\operatorname{diag}(\nu,\overline\nu)$ with $|\nu|=1$.
-    A special two-level gate with $k$ controls has cost at most
-    $(2^{k+1}-2)\,2n$; a special two-level gate between arbitrary configurations
-    has cost at most $(2n-1)(2^n-2)\,2n$.
-\end{lemma}
-\begin{proof}\leanok
-    Eliminate matrix entries by two-level unitaries, express each
-    by controlled one-site gates, and route its two-site factors.
-    A separate one-site phase preserves exact matrix equality.
-    Extension of orthonormal columns gives the isometry assertion.
-\end{proof}
-
-\begin{lemma}[Arbitrary placement of a circuit]
-    \label{thm:mpu_arbitrary_circuit_placement}
-    \lean{QuantumCircuit.IsGateProduct.of_sitesAndPairs,
-        QuantumCircuit.IsGateProduct.isUnitaryCircuitOn_of_hom}
-    \leanok
-    On a chain of $n$ sites,
-    injectively placing a circuit of $K$ gates on pairs of sites
-    requires at most $2nK$ neighboring-pair gates.
-\end{lemma}
-\begin{proof}\leanok
-    Each placed gate acts on two distinct sites. Swaps bring them
-    together and restore their positions at cost at most $2n$.
-\end{proof}
-
 \begin{definition}[The attenuation of an inverse-rank amplitude]
     \label{def:mpu_exact_uniform_merging}
     \lean{MPUCircuit.mergingAttenuation}
@@ -2978,27 +2846,6 @@ left multiplication, right vector $b$ and left functional the trace.
     The attenuated amplitude is $t_r/r=\sin\theta(r)$.
     Exact amplification gives its normalized successful part.
     The two scalar normalizations cancel to leave $rPV$.
-\end{proof}
-
-\begin{lemma}[Circuits for image reflections]
-    \label{thm:mpu_image_reflection_circuits}
-    \lean{Matrix.subspaceReflection_image, QuantumCircuit.IsGateProduct.subspaceReflection_image, QuantumCircuit.IsGateProduct.pow, QuantumCircuit.IsGateProduct.postselectionAmplificationStep}
-    \leanok
-    If a unitary $U$ has a $K$-gate circuit and reflection about
-    $EE^\dagger$ has an $L$-gate circuit, then reflection about
-    $(UE)(UE)^\dagger$ has a $(2K+L)$-gate circuit, since
-    \begin{align}
-        I-2(UE)(UE)^\dagger=U(I-2EE^\dagger)U^\dagger.
-    \end{align}
-    A $K$-gate circuit repeated $k$ times costs at most $kK$.
-    On $n\geq1$ sites, an
-    amplification round with reflection
-    costs $K,L$ costs at most $K+L$, including its phase.
-\end{lemma}
-\begin{proof}\leanok
-    Unitary conjugation gives the identity. Concatenate the forward
-    circuit, the reflection, and the inverse circuit. Repetition
-    concatenates copies; the prescribed global phase is a one-site phase and costs nothing.
 \end{proof}
 
 \begin{lemma}[Balanced recursion with polynomial overhead]
@@ -3107,67 +2954,6 @@ left multiplication, right vector $b$ and left functional the trace.
     the displayed estimate.
 \end{proof}
 
-\begin{definition}[Initialized basis inclusion]
-    \label{def:mpu_initialized_basis_inclusion}
-    \lean{Matrix.basisInclusion, QuantumCircuit.workspaceEmbedding}
-    \leanok
-    For an injection of logical basis vectors into a larger basis,
-    let $J$ be its inclusion matrix. Appending a temporary register
-    in a fixed configuration, such as the all-zero one, gives the
-    workspace inclusion as a special case.
-\end{definition}
-
-\begin{definition}[Implementation with a reusable initialized workspace]
-    \label{def:mpu_clean_unitary_implementation}
-    \lean{QuantumCircuit.IsCleanImplementation}
-    \leanok
-    The ambient operator $U$ implements the logical operator $Z$
-    with reusable initialized workspace when $UJ=JZ$. This identity
-    applies to the entire logical space.
-\end{definition}
-
-\begin{lemma}[Composition and inverse calls with one workspace]
-    \label{thm:mpu_clean_unitary_composition}
-    \lean{QuantumCircuit.IsCleanImplementation.mul, QuantumCircuit.IsCleanImplementation.one, QuantumCircuit.IsCleanImplementation.pow, QuantumCircuit.IsCleanImplementation.conjTranspose, QuantumCircuit.IsCleanImplementation.inv, QuantumCircuit.IsCleanImplementation.mulVec, QuantumCircuit.IsCleanImplementation.logical_mem_unitaryGroup,QuantumCircuit.IsCleanImplementation.conjTranspose_of_isometry, QuantumCircuit.IsCleanImplementation.kronecker_one}
-    \leanok
-    \uses{def:mpu_clean_unitary_implementation}
-    Initialized-workspace implementations compose and repeat using
-    the same workspace. If $J^\dagger J=I$ and $U$ is unitary,
-    $UJ=JZ$ forces $Z$ to be unitary and gives
-    $U^\dagger J=JZ^\dagger$. Thus inverse calls also return the
-    workspace to its initialized state on every logical input.
-    The identities persist after tensoring with an arbitrary
-    finite reference identity.
-\end{lemma}
-\begin{proof}\leanok
-    Multiplying the two intertwining identities and taking the Gram
-    of $UJ=JZ$ gives $Z^\dagger Z=I$; ambient and logical unitarity
-    then give the inverse identity. Tensor multiplication preserves
-    the intertwining identity with a reference system.
-\end{proof}
-
-\begin{lemma}[Encoding and implementing isometric columns]
-    \label{thm:mpu_initialized_isometry_synthesis}
-    \lean{QuantumCircuit.exists_isGateProduct_mul_basisInclusion_eq, Matrix.basisInclusion_isIsometry, Matrix.mul_basisInclusion_apply, QuantumCircuit.exists_isGateProduct_isCleanImplementation, QuantumCircuit.isCleanImplementation_zeroRegisterReflection}
-    \leanok
-    \uses{def:mpu_initialized_basis_inclusion,thm:mpu_quantitative_unitary_synthesis,thm:mpu_clean_zero_register_reflection}
-    A basis inclusion is an isometry, and multiplication by it selects
-    the corresponding columns. For an isometry $V$, injective input
-    and output encodings in a register of $n\geq1$ qudits of
-    dimension $d\geq2$ give an exact
-    circuit $U$ with $UJ_{\rm in}=J_{\rm out}V$ and at most
-    $12(d^n)^5$ gates. When $V$ is a logical unitary and the two
-    inclusions coincide, this is an initialized-workspace implementation.
-    The constructed zero-register reflection also satisfies this
-    complete logical-space identity.
-\end{lemma}
-\begin{proof}\leanok
-    Encoded columns remain orthonormal. Extend them to a unitary
-    with their prescribed input columns and synthesize that finite
-    unitary. The zero-register assertion is its already proved
-    exact clean-input matrix identity.
-\end{proof}
-
 \begin{definition}[Intervals in minimal cut coordinates]
     \label{def:mpu_minimal_cut_intervals}
     \lean{MPSPreparation.joinCutPrefix, MPSPreparation.joinCutSuffix, MPSPreparation.cutPrefixIntervalConfigEquiv, MPSPreparation.cutIntervalSliceLinearMap, MPSPreparation.cutIntervalSlice, MPSPreparation.cutIntervalMatrix, MPSPreparation.joinCutInterval, MPUCircuit.minimalOperatorInterval}
@@ -3259,18 +3045,6 @@ left multiplication, right vector $b$ and left functional the trace.
     vector with zero, and extending the encoded logical unitary to the
     whole packet allows quantitative unitary synthesis to produce the circuit.
 \end{proof}
-
-\begin{definition}[Reflections on selected initialized flags]
-    \label{def:mpu_selected_flag_reflection}
-    \lean{QuantumCircuit.selectedZeroRegisterSites, QuantumCircuit.selectedZeroRegisterLogical,
-        QuantumCircuit.selectedZeroRegisterReflection, QuantumCircuit.sitesAndPairsHom}
-    \leanok
-    An injective choice of $a$ sites in an $n$-site logical register
-    defines the diagonal reflection with phase $-1$ precisely when
-    those sites are all zero. A common pool of $A\geq a$ initialized
-    scratch sites gives its reversible conjunction circuit.
-    Denote the zero-register gate bound by $K_d(a)$.
-\end{definition}
 
 \begin{lemma}[Selected flags with one common scratch pool]
     \label{thm:mpu_selected_flag_reflection}
@@ -3459,16 +3233,6 @@ left multiplication, right vector $b$ and left functional the trace.
     the normalized successful columns with their phase retained.
 \end{proof}
 
-\begin{definition}[Placement of a circuit and its initialized workspace]
-    \label{def:mpu_clean_circuit_placement}
-    \lean{QuantumCircuit.cleanImplementationSites}
-    \leanok
-    Choose injective placements of the local logical sites in the
-    full logical register and of the local scratch sites in the
-    common scratch pool. Their disjoint union places the entire
-    local circuit, preserving the logical and scratch blocks.
-\end{definition}
-
 \begin{lemma}[Clean placement into a larger shared pool]
     \label{thm:mpu_clean_circuit_placement}
     \lean{QuantumCircuit.cleanImplementationSites_castAdd, QuantumCircuit.cleanImplementationSites_natAdd, QuantumCircuit.basisInclusion_workspaceEmbedding_mul_apply, QuantumCircuit.IsGateProduct.placeAlong_pathGraph, QuantumCircuit.IsCleanImplementation.placeAlong, QuantumCircuit.isGateProduct_isCleanImplementation_placeAlong}
@@ -3595,49 +3359,6 @@ left multiplication, right vector $b$ and left functional the trace.
     the stated union. The explicit leaf placement has the same range.
     Disjoint support implies commutation, and the partition of
     interior auxiliary sites gives the initialization equivalence.
-\end{proof}
-
-\begin{definition}[The inclusion with selected flags initialized]
-    \label{def:mpu_initialized_flag_inclusion}
-    \lean{QuantumCircuit.zeroFlagEmbedding}
-    \leanok
-    Given an injective selection of qudit flags, include arbitrary
-    configurations on the remaining sites by assigning zero to each
-    selected flag. Denote its basis-inclusion matrix by $E$.
-\end{definition}
-
-\begin{lemma}[The constructed reflection is the initialized-range reflection]
-    \label{thm:mpu_initialized_flag_projection}
-    \lean{Matrix.basisInclusion_mul_conjTranspose,
-        QuantumCircuit.zeroFlagEmbedding_apply_selected,
-        QuantumCircuit.zeroFlagEmbedding_apply_of_notMem,
-        QuantumCircuit.mem_range_zeroFlagEmbedding_iff,
-        QuantumCircuit.zeroFlagEmbedding_range_projection,
-        QuantumCircuit.isStarProjection_zeroFlagEmbedding_range,
-        QuantumCircuit.selectedZeroRegisterLogical_eq_subspaceReflection,
-        QuantumCircuit.exists_isGateProduct_isCleanImplementation_zeroFlagReflection}
-    \leanok
-    For any injective basis encoding, its range projection is the
-    diagonal indicator of its encoded configurations. Consequently,
-    the selected-flag inclusion has
-    \begin{align}
-        EE^\dagger=\operatorname{diag}
-        \bigl(\mathbf 1_{\text{all selected flags zero}}\bigr).
-    \end{align}
-    This is an orthogonal projection, and the reversible selected-zero
-    circuit reflects it exactly. For $d\geq2$, an $n\geq1$ logical
-    register and a scratch pool of size $A$ at least the number of
-    selected flags, a circuit implements $I-2EE^\dagger$
-    with the selected-reflection gate bound and returns the whole
-    pool to zero on every logical input. No reflection identity or
-    circuit decomposition is assumed.
-\end{lemma}
-\begin{proof}\leanok
-    Multiplying an injective basis inclusion by its adjoint sums
-    orthogonal basis projections over its image. The image of the
-    selected-flag inclusion is the stated zero-flag set.
-    Substituting this projection identity into the already constructed
-    shared-pool selected-reflection circuit gives the reflection.
 \end{proof}
 
 \begin{definition}[Bond encodings at the endpoint cuts]
@@ -4007,21 +3728,6 @@ remain separate assertions.
     $\lceil\log_2(4D+2)\rceil\leq\lceil\log_2D\rceil+3$ gives the polynomial bound.
 \end{proof}
 
-\begin{lemma}[Selected-zero reflections act only on their flags]
-    \label{thm:mpu_selected_reflection_support}
-    \lean{QuantumCircuit.selectedZeroRegisterLogical_mem_supportedOperators}
-    \leanok
-    The reflection which changes sign precisely when a selected set
-    of qudits is zero is supported on those qudits. All states of
-    the remaining logical qudits are allowed. This includes the empty
-    selection, whose reflection is the scalar minus identity.
-\end{lemma}
-\begin{proof}\leanok
-    The reflection is a diagonal operator whose entries depend only on
-    the configuration of the selected qudits, and such a diagonal
-    operator is supported on them.
-\end{proof}
-
 \begin{lemma}[Exact amplification preserves interval support]
     \label{thm:mpu_amplification_support}
     \lean{MPSPreparation.subspaceReflection_mem_supportedOperators, MPSPreparation.pow_mem_supportedOperators, MPSPreparation.subspaceReflection_image_mem_supportedOperators, MPSPreparation.postselectionAmplificationStep_mem_supportedOperators, MPSPreparation.postselectionAmplification_mem_supportedOperators, MPSPreparation.postselectionAmplification_mem_supportedOperators_of_projection_support}
@@ -4136,15 +3842,6 @@ remain separate assertions.
     Recover the local identity by taking a fixed diagonal spectator
     entry, and apply the disjoint-child product-column theorem.
 \end{proof}
-
-\begin{definition}[Logical site permutations fixing the workspace]
-    \label{def:mpu_workspace_fixed_site_permutation}
-    \lean{QuantumCircuit.workspaceFixedSitePerm}
-    \leanok
-    Extend a permutation of the logical sites by the identity on
-    the appended workspace sites, carrying the disjoint sum to
-    the consecutive site coordinates.
-\end{definition}
 
 \begin{lemma}[Coordinate regrouping has additive circuit cost]
     \label{thm:mpu_quantitative_site_permutation}

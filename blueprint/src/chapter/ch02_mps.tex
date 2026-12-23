@@ -503,32 +503,6 @@ volume~\cite[``Positive map'' and ``Quantum channel'']{QICLean2026Blueprint}.
     is the case $c_N = 1$.
 \end{proof}
 
-\begin{lemma}[Coefficient isolation after complementary matching]
-    \label{lem:finite_coefficient_isolation}
-    \lean{LinearIndependent.coefficient_eq_zero_of_sum_eq_of_complement_smul}
-    \leanok
-    Let $R$ be a ring, let $V$ be an $R$-module, and let $I$ and $K$ be
-    finite index sets. Let $T\subseteq I$, and let
-    $\{u_i\}_{i\in I}$ and $\{v_k\}_{k\in K}$ be vectors in $V$. Suppose
-    that, for every $i\notin T$, there are a scalar $\alpha_i$ and an index
-    $\phi(i)\in K$ such that $u_i=\alpha_i v_{\phi(i)}$. If
-    \begin{align}
-        \sum_{i\in I}a_i u_i=\sum_{k\in K}b_k v_k
-        \notag
-    \end{align}
-    and the coproduct-indexed family $w\colon T\amalg K\to V$, defined by
-    $w(\operatorname{inl}(i))=u_i$ and
-    $w(\operatorname{inr}(k))=v_k$, is linearly independent, then
-    $a_i=0$ for every $i\in T$.
-\end{lemma}
-\begin{proof}\leanok
-    Substituting $u_i=\alpha_i v_{\phi(i)}$ for $i\notin T$ and collecting the
-    resulting coefficients over the fibres of $\phi$ rewrites the given
-    equality as a linear relation in the combined family, and linear
-    independence makes every coefficient vanish, in particular each $a_i$ with
-    $i\in T$.
-\end{proof}
-
 \begin{lemma}[Scaling of word evaluation]\label{lem:eval_word_smul}
     \lean{Kraus.evalWord_smul}
     \leanok
@@ -775,51 +749,12 @@ $A^{-1}A=\Id$.
 
 \section{Block-diagonal tensors}
 
-\begin{definition}[Block projection]\label{def:block_projection}
-    \lean{Matrix.blockProjection}
-    \leanok
-    For a finite direct sum $\bigoplus_k \C^{D_k}$, the block projection $P_j$
-    is the matrix that is the identity on the $j$-th summand and zero on all
-    other summands.
-\end{definition}
-
 \begin{definition}[Block-diagonal matrix]\label{def:block_diagonal_matrix}
     \lean{Matrix.IsBlockDiagonal'}
     \leanok
     A matrix on $\bigoplus_k \C^{D_k}$ is block diagonal if it is a direct sum
     of square matrices, one on each summand.
 \end{definition}
-
-\begin{lemma}[Off-block characterization]\label{lem:block_diagonal_iff_off_block_zero}
-    \lean{Matrix.isBlockDiagonal'_iff_offBlock_zero}
-    \leanok
-    \uses{def:block_diagonal_matrix}
-    A matrix on $\bigoplus_k \C^{D_k}$ is block diagonal if and only if every
-    entry from one summand to a distinct summand is zero.
-\end{lemma}
-
-\begin{proof}\leanok
-    The forward direction follows from the definition of a direct sum of
-    matrices. Conversely, if all off-block entries vanish, the diagonal blocks
-    reconstruct the original matrix.
-\end{proof}
-
-\begin{lemma}[Commutation with block projections]
-    \label{lem:block_diagonal_of_commutes_block_projection}
-    \lean{Matrix.isBlockDiagonal'_of_commutes_blockProjection}
-    \leanok
-    \uses{def:block_projection,def:block_diagonal_matrix,lem:block_diagonal_iff_off_block_zero}
-    If a matrix on $\bigoplus_k \C^{D_k}$ commutes with every block projection
-    $P_j$, then it is block diagonal.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{lem:block_diagonal_iff_off_block_zero}
-    Comparing the $(i,j)$ block of the identity $XP_j=P_jX$ for $i\ne j$,
-    right multiplication by $P_j$ keeps that block while left multiplication
-    by $P_j$ kills it. Hence every off-block entry is zero,
-    and Lemma~\ref{lem:block_diagonal_iff_off_block_zero} applies.
-\end{proof}
 
 \begin{definition}[Block-diagonal tensor from blocks]\label{def:block_diagonal_tensor}
     \lean{MPTensor.toTensorFromBlocks}

@@ -318,37 +318,6 @@ tensors.
     now with nonnegative weights $1-w_i\geq0$, hence positive.
 \end{proof}
 
-\begin{lemma}[Gap transfer through a positively weighted sum]
-    \label{thm:weighted_sum_gap_transfer}
-    \lean{WeightedPositiveKernel.norm_gap_sum_of_weighted_sum}
-    \leanok
-    Let $(P_i)_{i\in I}$ be a finite family of positive operators on a
-    finite-dimensional complex inner product space, with real weights
-    $0<w_i\leq1$, and let $\gamma\geq0$.  If
-    \begin{align}
-        \gamma\lVert v\rVert
-         & \leq\Bigl\lVert\Bigl(\sum_{i\in I}w_iP_i\Bigr)v\Bigr\rVert
-    \end{align}
-    for every $v\in\bigl(\ker\sum_{i\in I}w_iP_i\bigr)^\perp$, then
-    \begin{align}
-        \gamma\lVert v\rVert
-         & \leq\Bigl\lVert\Bigl(\sum_{i\in I}P_i\Bigr)v\Bigr\rVert
-    \end{align}
-    for every $v\in\bigl(\ker\sum_{i\in I}P_i\bigr)^\perp$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:weighted_sum_kernel,thm:weighted_sum_loewner,lem:positive_gap_transfer_loewner}
-    The weighted sum is positive and, by
-    Lemma~\ref{thm:weighted_sum_loewner}, dominated by the unweighted
-    sum; by the kernel equality~(\ref{eq:ph_weighted_sum_kernel}) of
-    Lemma~\ref{thm:weighted_sum_kernel}, the two sums have the same
-    kernel.  Lemma~\ref{lem:positive_gap_transfer_loewner} transfers the
-    norm gap from the smaller weighted sum to the larger unweighted sum.
-    See also \cite[Gap transfer from a positively weighted sum]{QICLean2026Blueprint}.
-\end{proof}
-
 \begin{lemma}[Positive gap at a fixed length]
     \label{thm:parent_hamiltonian_fixed_length_gap}
     \lean{ManyBody.exists_pos_forall_hasEigenvalue}

@@ -126,44 +126,6 @@ $E^\dagger$, so their coefficients are complex conjugated as in
     penalties $B_i$ have been required to commute.
 \end{proof}
 
-\subsection{Orthogonal decomposition along an isometry}
-
-Let $U:\mathcal E\to\mathcal F$ be an isometry between finite-dimensional
-complex inner-product spaces. Suppose $K$ and $L$ are linear operators
-on $\mathcal E$ and $\mathcal F$, respectively, with $LU=UK$.
-Write $q_L(v)=\operatorname{Re}\langle Lv,v\rangle$ and
-$q_K(x)=\operatorname{Re}\langle Kx,x\rangle$.
-Every $v\in\mathcal F$ has the orthogonal decomposition
-\begin{align}
-    x       & =U^\dagger v,     & y & =v-Ux, & U^\dagger y & =0,
-    \label{eq:mpo_isometry_decomposition}                        \\
-    \|v\|^2 & =\|x\|^2+\|y\|^2.
-    \label{eq:mpo_isometry_norm_split}
-\end{align}
-
-\begin{lemma}[Combining an eigenvalue gap with a complementary energy bound]
-    \label{thm:mpo_isometry_abstract_norm}
-    \lean{LinearIsometry.forall_hasEigenvalue_of_intertwines}
-    \leanok
-    Suppose $L$ is self-adjoint, $\delta,c\in\R$, and every eigenvalue
-    of $K$ other than $0$ is at least $\delta$.
-    If $c\|y\|^2\leq q_L(y)$ whenever $U^\dagger y=0$, then every
-    eigenvalue of $L$ other than $0$ is at least $\min\{\delta,c\}$.
-    No positivity of $K$ or $L$ and no sign assumption on $\delta$ or $c$
-    is required.
-\end{lemma}
-\begin{proof}\leanok
-    Since $U$ is an isometry and $LU=UK$,
-    $\langle Kx,x'\rangle=\langle LUx,Ux'\rangle$ for all $x,x'$, so $K$
-    is self-adjoint because $L$ is. For a self-adjoint operator, the
-    eigenvalue bound gives $q_K(x)\geq\delta\|x\|^2$ on the kernel
-    complement. Lemma~\cite[``Combining quadratic-form bounds'']{QICLean2026Blueprint} then yields
-    $\min\{\delta,c\}\|v\|^2\leq q_L(v)$ for $v\perp\ker L$.
-    An eigenvector $v$ of $L$ with eigenvalue $\mu\neq0$ is orthogonal to
-    $\ker L$ and satisfies $q_L(v)=\mu\|v\|^2$, hence
-    $\mu\geq\min\{\delta,c\}$.
-\end{proof}
-
 \subsection{Periodic ground spaces and gap bounds}
 
 \begin{lemma}[Exact ground-space image for positive interactions]
@@ -212,8 +174,9 @@ Every $v\in\mathcal F$ has the orthogonal decomposition
     $\delta\|x\|^2\leq\operatorname{Re}\langle H_Nx,x\rangle$ on
     $(\ker H_N)^\perp$, by expanding $x$ in an eigenbasis. Combining
     $H'_NW_N=W_NH_N$ with (\ref{eq:mpo_isometry_inactive_energy}) and
-    applying the abstract quadratic-form theorem with $U=W_N$ and $c=1$
-    gives
+    applying
+    Lemma~\cite[``Combining quadratic-form bounds'']{QICLean2026Blueprint}
+    with $U=W_N$ and $c=1$ gives
     $\min\{\delta,1\}\|v\|^2\leq\operatorname{Re}\langle H'_Nv,v\rangle$
     for $v\perp\ker H'_N$, which is the eigenvalue condition for $H'_N$
     with constant $\min\{\delta,1\}$.

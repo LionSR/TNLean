@@ -12,21 +12,6 @@ For $d\in\N$, write $[d]=\{0,\ldots,d-1\}$ (with $[0]=\varnothing$). With local 
     For finite $A\subseteq P$, the physical configurations of $A$ are $\mathcal X_A:=\prod_{p\in A}[d_p]$ (with $d_p=d$ in the constant-dimension case). They index the standard orthonormal basis of the physical space $\bigotimes_{p\in A}\C^{d_p}$ of $A$.
 \end{definition}
 
-\begin{lemma}[Physical dimensions of regions]
-    \label{thm:peps_basis_physical_dimensions}
-    \lean{QuantumCircuit.Party.card_regionConfig_fin,
-        QuantumCircuit.Party.card_regionConfig_fin_le}
-    \leanok
-    For $d_p\in\N$ and finite $A\subseteq P$, $\#\prod_{p\in A}[d_p]=\prod_{p\in A}d_p$, so the physical space of $A$ has dimension $\prod_{p\in A}d_p$.
-    In particular, this dimension is $d^{|A|}$ when $d_p=d$, and at most $D^{|A|}$ when $d_p\le D$ on $A$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{def:peps_family_physical_output,def:peps_basis_region_coordinates}
-    The basis of Definition~\ref{def:peps_basis_region_coordinates} has cardinality $\#\prod_{p\in A}[d_p]=\prod_{p\in A}d_p\le D^{|A|}$.
-\end{proof}
-
 \begin{definition}[Physical and regional coordinate isometries]
     \label{def:peps_basis_physical_readouts}
     \uses{def:peps_party_partition,def:peps_physical_component}
@@ -79,7 +64,6 @@ These are the tensor-coordinate identities used in
 \cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS},
 \texttt{04-compression.tex}, lines 137--151, 233--267, 383--450 and
 565--588.
-
 
 \begin{lemma}[Matrix entries of party restrictions]
     \label{thm:peps_actual_party_word_entries}

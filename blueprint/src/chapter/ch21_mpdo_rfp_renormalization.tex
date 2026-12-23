@@ -38,48 +38,8 @@ of the oriented involution must be proved separately before applying
 the criterion; preservation of the physical adjoint alone does not
 establish it.
 
-
 % The concrete dependent-sum equivalences for T_0, S_0, T_2, and S_2 are
 % stated in ch21_mpdo_rfp_simple_local_normalized_preparations.tex after the eta preparations.
-
-
-\begin{lemma}[Tensor extension preserves trace-preserving complete positivity]
-    \label{thm:mpdo_tensor_map_id_cptp}
-    \lean{Matrix.tensorMapIdLM_isChannel}
-    \lean{Matrix.idTensorMapLM_isChannel}
-    \leanok
-
-    Let $\mathcal S:\End_{\C}(H)\to
-        \End_{\C}(K)$ be trace-preserving and completely positive,
-    and let $R$ be another finite-dimensional space. Then
-    \begin{align}
-        \mathcal S\otimes\id_R:
-        \End_{\C}(H\otimes R) & \longrightarrow
-        \End_{\C}(K\otimes R),
-        \notag                                  \\
-        \id_R\otimes\mathcal S:
-        \End_{\C}(R\otimes H) & \longrightarrow
-        \End_{\C}(R\otimes K)
-        \notag
-    \end{align}
-    are trace-preserving and completely positive.
-\end{lemma}
-\begin{proof}
-    \leanok
-    The first assertion is the tensor-extension closure theorem. For the
-    second, let $\tau_H:R\otimes H\simeq H\otimes R$ and
-    $\tau_K:K\otimes R\simeq R\otimes K$ be the canonical factor swaps. Then
-    \begin{align}
-        \id_R\otimes\mathcal S
-         & =\mathcal R_{\tau_K}\circ
-        (\mathcal S\otimes\id_R)\circ\mathcal R_{\tau_H},
-        \notag
-    \end{align}
-    where $\mathcal R_\tau$ denotes reindexing both matrix coordinates along
-    $\tau$. Both reindexing maps are trace-preserving and completely positive,
-    so closure under composition proves the claim.
-\end{proof}
-
 
 \begin{lemma}[Compressed sums of completely positive maps]
     \label{lem:mpdo_compressed_cp_sum}
@@ -124,13 +84,11 @@ establish it.
 
 % Projection-first channel construction in CPSV16, Appendix C.2, lines 1810--1817.
 
-
 The state-preparation map $\mathcal P_\rho(X)=X\otimes\rho$ from operators on
 $A$ to operators on $A\otimes B$, used in the maps $\mathcal T_1$ and
 $\mathcal S_1$ of
 \cite[Appendix~C.2, lines~1527--1533 and~1551--1555]{Cirac2016MPDO_arXiv},
 is stated in \cite[``State-preparation map'']{QICLean2026Blueprint}.
-
 
 \begin{definition}[Physical closure maps]
     \label{def:phys_close}

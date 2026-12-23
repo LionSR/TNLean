@@ -244,23 +244,6 @@ direct.
     for the transfer map.
 \end{proof}
 
-\begin{lemma}[Positive square-root gauging preserves irreducibility]
-    \label{lem:tp_gauge_preserves_irreducibility}
-    \lean{Kraus.isIrreducibleFamily_tpGauge_of_isIrreducibleMap}
-    \leanok
-    \uses{def:irreducible_tensor}
-    Let $A$ have positive bond dimension and irreducible transfer map. If
-    $\Lambda>0$, then the square-root-gauged tensor
-    $\Lambda^{1/2}A\Lambda^{-1/2}$ is irreducible.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    The square-root gauge conjugates the transfer map by an invertible
-    similarity. Invariant faces therefore correspond bijectively before and
-    after gauging.
-\end{proof}
-
 \begin{lemma}[Product span makes the sum of local spaces direct]
     \label{lem:product_span_block_image_direct_sum}
     \lean{MPSTensor.groundSpace_iSupIndep_of_wordTupleSpanTop}

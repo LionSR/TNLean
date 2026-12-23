@@ -552,26 +552,6 @@
     This is~\cite[``Pullback of scalar cohomology'']{QICLean2026Blueprint}.
 \end{definition}
 
-\begin{lemma}[Restriction is the inhomogeneous restriction map]
-    \label{lem:mpug_restriction_inhomogeneous}
-    \lean{ScalarCohomology.scalarRepresentationRes,
-        groupCohomology.cochainsMap_f_4_comp_cochainsIso₄,
-        groupCohomology.cocyclesMap_comp_isoCocycles₃_hom}
-    \leanok
-    \uses{def:mpug_h2_pullback,def:mpug_cochain_restriction,def:mpug_h3_group_cohomology}
-    Let $f:K\to G$ be a group homomorphism. Under the identification of tuple
-    $n$-cochains and $3$-cocycles with inhomogeneous cochains and cocycles,
-    the pullback $f^*$ along $f$ with coefficient morphism $\varphi$ (in
-    particular, the identity on $\C^\times_{\mathrm{triv}}$ for scalar
-    coefficients) agrees with the inhomogeneous restriction map
-    $x\mapsto \varphi\circ x\circ(f\times\cdots\times f)$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:mpug_h2_pullback,def:mpug_cochain_restriction,def:mpug_h3_group_cohomology}
-    Both sides send a cochain $x$ to $(g_1,\dots,g_n)\mapsto x(f(g_1),\dots,f(g_n))$.
-\end{proof}
-
 % Partial support for #7361 (child #7754), not the full prop:BI_psi criterion.
 % No U(1) restriction naturality or tensor-level block-independence claim.
 

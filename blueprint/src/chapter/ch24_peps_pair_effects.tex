@@ -7,67 +7,9 @@ selection and rescaling in the proof of
 \cite[Theorem~5.2]{OpenAI2026PolynomialPEPS} (lines 201--212), replaces each
 pair effect by a cyclic insertion into a fresh register stack.
 
-\begin{lemma}[Elimination of normalized pair effects]
-    \label{lem:peps_pair_effects_source}
-    \lean{QuantumCircuit.Party.WeightedGate.partyPairEffectElimination_with_grouped_sources}
-    \leanok
-    \uses{def:peps_party_monomial}
-    Let $G=\sum_\xi c_\xi M_\xi$ be a contraction expanded into $K$ allowed
-    monomials on a fixed set of parties, each with at most $r$ pair effects.
-    For every integer $m\ge1$ there exist a gate $\widetilde G_m$ with
-    additional garbage registers owned by the original participating parties
-    and a unit garbage vector $\Gamma_m$ such that
-    \begin{align}
-        \bigl\|\widetilde G_m-G\otimes|\Gamma_m\rangle\bigr\|
-        \le\frac r{\sqrt m}\sum_\xi|c_\xi|,
-        \label{eq:peps_pair_effects_source_error}
-    \end{align}
-    where $\widetilde G_m$ expands into at most $Km^r$ monomials of local
-    contractions and normalized pair sources (at most one per unordered party
-    pair) with absolute coefficient sum at most $\sum_\xi|c_\xi|$, as in
-    \cite[Lemma~5.1]{OpenAI2026PolynomialPEPS}.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:peps_pair_effects_party,thm:peps_grouped_sources}
-    Theorem~\ref{thm:peps_pair_effects_party} gives $\widetilde G_m$ and
-    $\Gamma_m$ satisfying (\ref{eq:peps_pair_effects_source_error}), the
-    $Km^r$ monomial bound, coefficient sum $\sum_\xi|c_\xi|$, and register
-    ownership. Applying Lemma~\ref{thm:peps_grouped_sources} to each monomial
-    combines all sources on each unordered party pair into a single normalized
-    pair source while preserving the monomial operators, count, coefficients,
-    and output space.
-\end{proof}
-
-\begin{theorem}[Elimination of pair effects on parties]
-    \label{thm:peps_pair_effects_party}
-    \lean{QuantumCircuit.Party.WeightedGate.partyPairEffectElimination}
-    \leanok
-    \uses{def:peps_party_monomial}
-    For an expansion $G=\sum_\xi c_\xi M_\xi$ into $K$ allowed monomials on
-    parties, each with at most $r$ pair effects, and $m\ge1$, the vector
-    $\Gamma_m$ is a unit vector prepared by normalized pair sources,
-    \begin{align}
-        \bigl\|\widetilde G_m-G\otimes|\Gamma_m\rangle\bigr\|
-        \le\frac r{\sqrt m}\sum_\xi|c_\xi|,
-        \label{eq:peps_pair_effects_party_error}
-    \end{align}
-    and $\widetilde G_m$ is a weighted sum of at most $Km^r$ allowed
-    source-only compositions with absolute coefficient sum $\sum_\xi|c_\xi|$
-    and additional registers consisting of $m$ registers of $p$ and $m$
-    registers of $q$ for each effect on $(p,q)$, establishing
-    \cite[Lemma~5.1]{OpenAI2026PolynomialPEPS} prior to grouping sources by
-    party pairs.
-\end{theorem}
-
-\begin{proof}\leanok
-    \uses{thm:peps_pair_effects_operator,thm:peps_party_terms_source_only,thm:peps_party_ownership}
-    Lemma~\ref{thm:peps_pair_effects_operator} gives
-    (\ref{eq:peps_pair_effects_party_error}), the monomial count $\le Km^r$, and
-    coefficient sum $\sum_\xi|c_\xi|$; Lemma~\ref{thm:peps_party_terms_source_only}
-    shows that each term is an allowed source-only composition; and
-    Lemma~\ref{thm:peps_party_ownership} gives the stack register ownership.
-\end{proof}
+The elimination itself is Theorem~\cite[``Pair-effect elimination
+on parties with grouped sources'']{QICLean2026Blueprint}. This section fixes
+the insertion maps and the rescaling used later.
 
 Throughout, $\eta\in\mathcal W$ is a unit vector in a finite-dimensional
 Hilbert space (typically $\mathcal W=\mathcal U\otimes\mathcal V$) and $m\ge1$.
@@ -255,93 +197,6 @@ Hilbert space (typically $\mathcal W=\mathcal U\otimes\mathcal V$) and $m\ge1$.
     vectors $\eta_i\in\mathbb C^\alpha\otimes\mathbb C^\beta$, as in
     \cite[Section~5.1]{OpenAI2026PolynomialPEPS}, lines 32--35.
 \end{definition}
-
-\begin{lemma}[Insertion by pair sources]
-    \label{thm:peps_insertion_by_sources}
-    \lean{QuantumCircuit.Party.Word.op_prepWord}
-    \lean{QuantumCircuit.Party.Word.op_insWord}
-    \lean{QuantumCircuit.Party.stackSys}
-    \lean{QuantumCircuit.Party.stackConfigEquiv}
-    \lean{QuantumCircuit.Party.Word.prepWord}
-    \lean{QuantumCircuit.Party.Word.insWord}
-    \leanok
-    \uses{def:peps_cyclic_insertion,def:peps_party_layout}
-    For a unit vector $\eta\in\mathbb C^\alpha\otimes\mathbb C^\beta$ on parties
-    $p\ne q$ and a stack of $m$ pair registers $(\mathbb C^\alpha,\mathbb C^\beta)$,
-    preparing $\eta$ in the $m-1$ positions other than $k$ with the input pair
-    in position $k$ is an allowed source-only composition equal to $I_k$, and
-    preparing $\eta$ in all $m$ positions yields $\eta^{\otimes m}$.
-\end{lemma}
-
-\begin{proof}\leanok
-    Induct on $m$: for $k=0$, prepare $\eta$ in the remaining $m-1$ positions;
-    for $k>0$, prepare $\eta$ in position $0$ and apply $I_{k-1}$ to the rest.
-\end{proof}
-
-\begin{lemma}[The expansion is source-only]
-    \label{thm:peps_party_terms_source_only}
-    \lean{QuantumCircuit.Party.Monomial.op_replaceWord}
-    \lean{QuantumCircuit.Party.WeightedGate.termList_toGate}
-    \lean{QuantumCircuit.Party.WeightedGate.isSourceOnly_termList}
-    \lean{QuantumCircuit.Party.WeightedGate.op_prepGate}
-    \lean{QuantumCircuit.Party.Monomial.replaceWord}
-    \lean{QuantumCircuit.Party.WeightedGate.wordList}
-    \lean{QuantumCircuit.Party.WeightedGate.gateEquiv}
-    \lean{QuantumCircuit.Party.WeightedGate.prepGate}
-    \leanok
-    \uses{def:peps_party_monomial,def:peps_replaced_gate}
-    For an expansion $G=\sum_\xi c_\xi M_\xi$ into allowed monomials on parties,
-    identifying each effect stack on $(p,q)$ with $m$ pair registers owned by
-    $(p,q)$ makes every term of $\widetilde G_m$ an allowed source-only
-    composition and prepares $\Gamma_m$ by normalized pair sources.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:peps_insertion_by_sources}
-    By Lemma~\ref{thm:peps_insertion_by_sources}, each insertion $I_{\kappa_i}$
-    and each idle stack preparation $\eta^{\otimes m}$ is an allowed
-    source-only composition, as is each segment $F_i$ of $M_\xi$.
-\end{proof}
-
-\begin{lemma}[Ownership of the additional registers]
-    \label{thm:peps_party_ownership}
-    \lean{QuantumCircuit.Party.stackSys_of_ne}
-    \lean{QuantumCircuit.Party.Monomial.stackApp_of_notMem_effectParties,
-        QuantumCircuit.Party.card_stackApp}
-    \lean{QuantumCircuit.Party.WeightedGate.gateOut_of_forall_ne,
-        QuantumCircuit.Party.WeightedGate.card_gateOut}
-    \lean{QuantumCircuit.Party.stackApp}
-    \lean{QuantumCircuit.Party.WeightedGate.gateOut}
-    \leanok
-    \uses{def:peps_party_monomial}
-    The output registers of $\widetilde G_m$ consist of the output registers of
-    $G$ together with $m$ registers of $p$ and $m$ registers of $q$ for each
-    effect occurrence on $(p,q)$ across all monomials.
-\end{lemma}
-
-\begin{proof}\leanok
-    By induction on the monomials and their effect chains, concatenating the
-    two-party register stacks of each effect occurrence.
-\end{proof}
-
-\begin{lemma}[Combining pair sources on one pair of parties]
-    \label{thm:peps_party_combine_sources}
-    \lean{QuantumCircuit.Party.Word.op_combineSources}
-    \lean{QuantumCircuit.Party.Word.isAllowed_combineSources}
-    \lean{QuantumCircuit.Party.Word.combineSources}
-    \leanok
-    \uses{def:peps_party_layout}
-    For pair vectors $\eta\in\mathcal U\otimes\mathcal V$ and
-    $\eta'\in\mathcal U'\otimes\mathcal V'$ on $p\ne q$, preparing $\eta'$ and
-    $\eta$ and merging the local registers into $\mathcal U\otimes\mathcal U'$
-    at $p$ and $\mathcal V\otimes\mathcal V'$ at $q$ equals the preparation of
-    $\eta\otimes\eta'$ with $\|\eta\otimes\eta'\|=\|\eta\|\,\|\eta'\|$
-    (Lemma~\cite[``Combining pair vectors'']{QICLean2026Blueprint}).
-\end{lemma}
-
-\begin{proof}\leanok
-    Verify agreement on product vectors under the local regrouping isometry.
-\end{proof}
 
 \begin{lemma}[Stack length and rescaling]
     \label{cor:peps_pair_effects_rescaling}

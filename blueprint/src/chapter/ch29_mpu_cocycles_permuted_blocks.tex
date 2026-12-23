@@ -131,34 +131,6 @@
         two-cochains'']{QICLean2026Blueprint}.
 \end{definition}
 
-\begin{definition}[Restricted scalar gauges]
-    \label{def:mpug_restricted_scalar_gauge}
-    \lean{ScalarCocycle.IsInverseNormalized,
-        RestrictedFusionGauge,
-        RestrictedScalarGauge}
-    \leanok
-    \discussion{7700}
-    \uses{def:mpug_fusion_gauge,def:mpug_l_gauge,def:mpug_l_normalized}
-    A fusion scalar $\beta\colon G^2\to\C^\times$ is
-    \emph{inverse-normalized} when, for every $g\in G$,
-    \begin{align}
-        \beta_{g,e}=\beta_{e,g}=\beta_{g,g^{-1}}
-         & =1.
-        \label{eq:mpug_restricted_fusion_gauge}
-    \end{align}
-    Following the standing restriction imposed at
-    \cite[lines~2050--2054]{FrancoRubio2025MPUGauging} after fixing the
-    fusion and action gauges of Definition~\ref{def:mpug_l_gauge}, a
-    restricted scalar gauge is a pair $(\beta,\gamma)$ in which $\beta$ is
-    inverse-normalized and, for every $x\in\mathsf X$,
-    \begin{align}
-        \gamma^x_e & =1.
-        \label{eq:mpug_restricted_action_gauge}
-    \end{align}
-    % Source anchor: arXiv:2502.20257, unlabelled display at lines 2050--2054,
-    % immediately after eq:zetas_in_gauge.
-\end{definition}
-
 \begin{lemma}[Joint scalar gauges preserve L-symbol compatibility]
     \label{thm:mpug_l_gauge_preservation}
     \lean{PermutationCochains.d₂₃_add_constCochain_sub_d₁₂,
@@ -200,58 +172,6 @@
     equal to $e$ in (\ref{eq:mpug_l_gauge}) gives
     (\ref{eq:mpug_l_gauge_right}) and (\ref{eq:mpug_l_gauge_left}), from which
     the normalization statements follow.
-\end{proof}
-
-\begin{lemma}[Action of the restricted scalar gauge group]
-    \label{thm:mpug_restricted_scalar_gauge_action}
-    \lean{ScalarCocycle.isInverseNormalized_one,
-        ScalarCocycle.IsInverseNormalized.mul,
-        ScalarCocycle.IsInverseNormalized.inv,
-        RestrictedFusionGauge.one,
-        RestrictedFusionGauge.mul,
-        RestrictedFusionGauge.inv,
-        RestrictedScalarGauge.one,
-        RestrictedScalarGauge.mul,
-        RestrictedScalarGauge.inv,
-        RestrictedFusionGauge.d₂₃_one_mul,
-        RestrictedFusionGauge.isNormalized₃_d₂₃_mul,
-        RestrictedFusionGauge.isMulCocycle₃_d₂₃_mul,
-        RestrictedFusionGauge.d₂₃_mul_mul,
-        RestrictedFusionGauge.d₂₃_inv_mul,
-        RestrictedScalarGauge.gauge_one,
-        RestrictedScalarGauge.isNormalized₂_gauge,
-        RestrictedScalarGauge.d₂₃_gauge,
-        RestrictedScalarGauge.gauge_mul,
-        RestrictedScalarGauge.gauge_inv}
-    \leanok
-    \discussion{7700}
-    \uses{def:mpug_restricted_scalar_gauge}
-    Let $\kappa=(\beta,\gamma)$ be a restricted scalar gauge. If $\omega$ is
-    a normalized scalar $3$-cocycle and $L$ is a normalized $L$-symbol
-    compatible with $\omega$, then
-    \begin{align}
-        \omega' & =(d\beta)\omega,                         \\
-        L'      & =(\beta,\gamma)\mathbin{\triangleright}L
-        \label{eq:mpug_restricted_gauge_action}
-    \end{align}
-    are again normalized, $\omega'$ is a scalar $3$-cocycle, and $L'$ is
-    compatible with $\omega'$. The identity gauge acts trivially, successive
-    restricted gauges compose by pointwise multiplication, and applying
-    $\kappa^{-1}$ after $\kappa$ recovers $(\omega,L)$.
-    These are scalar statements only.
-    % The theorem does not choose fusion tensors, action tensors, or
-    % tensor-level gauges satisfying the same normalization. Tensor-level
-    % restricted gauge choices remain issue #7325.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:mpug_restricted_scalar_gauge, thm:mpug_l_gauge_composition,
-        thm:mpug_l_gauge_preservation}
-    The three specified values of $\beta$ and the identity value of $\gamma$
-    remain equal to $1$ under pointwise products and inverses, so the general
-    preservation laws apply to~(\ref{eq:mpug_restricted_gauge_action}).
-    The group laws and the composition formulas for the two gauge actions then
-    give the identity, composition, and inverse assertions.
 \end{proof}
 
 \subsection{An anomaly obstructs invariant normal states}

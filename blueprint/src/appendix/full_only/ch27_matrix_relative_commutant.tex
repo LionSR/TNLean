@@ -53,22 +53,3 @@ $\alpha$ is surjective.
     one, the regular module of a simple Artinian ring is isotypic, so
     $I\cong J$ and composing gives $M\cong N$.
 \end{proof}
-
-\begin{lemma}[Scalar relative commutant forces surjectivity of a star
-        homomorphism]
-    \label{thm:matalg_surjective_star}
-    \lean{Matrix.StarAlgHom.surjective_of_centralizer_range_eq_bot}
-    \leanok
-    Let $p,q\geq1$ and, as in the unital star homomorphisms of
-    \cite[lines~2101--2105]{SchumacherWerner2004QCA}, let
-    $\Phi:\MN{p}\to\MN{q}$ be a homomorphism of complex matrix algebras with
-    $\Phi(A^\dagger)=\Phi(A)^\dagger$ and $\Phi(\Id_p)=\Id_q$.  If
-    $\Phi(\MN{p})^{\prime}\cap\MN{q}=\C\Id_q$, then $\Phi$ is onto.
-\end{lemma}
-
-\begin{proof}\leanok
-    The involution plays no part in the argument, so
-    Theorem~\cite[``Scalar relative commutant forces surjectivity'']{QICLean2026Blueprint}
-    applies to $\Phi$ read as a homomorphism of complex algebras.
-\end{proof}
-

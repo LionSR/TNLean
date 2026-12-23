@@ -372,27 +372,6 @@ Definition~\ref{def:mpug_group_representation}.
         $H^3(G,\C^\times)$'']{QICLean2026Blueprint}.
 \end{definition}
 
-\begin{lemma}[Coboundary-ratio equivalence]
-    \label{thm:mpug_cohomologous_to_equivalence}
-    \lean{ScalarCohomology.isMulCoboundary₃_div_self,
-        ScalarCohomology.isMulCoboundary₃_div_symm,
-        ScalarCohomology.isMulCoboundary₃_div_trans}
-    \leanok
-    \uses{def:mpug_cohomologous_to}
-    The relation that $\omega_1/\omega_2$ is a $3$-coboundary is reflexive,
-    symmetric, and transitive on arbitrary scalar $3$-cochains.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:mpug_cohomologous_to}
-    This is~\cite[``Coboundary-ratio equivalence and classes in
-        $H^3(G,\C^\times)$'']{QICLean2026Blueprint}.
-    By Definition~\ref{def:mpug_cohomologous_to}, the relation holds if and
-    only if $\omega_1$ and $\omega_2$ define the same coset in the quotient of
-    all $3$-cochains by $B^3$, which is immediately reflexive, symmetric, and
-    transitive.
-\end{proof}
-
 \begin{definition}[Three-coboundaries]
     \label{def:mpug_trivial_gauge_class}
     \lean{groupCohomology.coboundaries₃,
@@ -528,46 +507,6 @@ Definition~\ref{def:mpug_group_representation}.
     This is~\cite[``Functoriality and restriction in degree
         three'']{QICLean2026Blueprint}.
 \end{definition}
-
-\begin{lemma}[Restriction preserves cocycles, coboundaries, and classes]
-    \label{thm:mpug_cochain_restriction}
-    \lean{groupCohomology.H3π_comp_map,
-        ScalarCohomology.isMulCocycle₃_comap,
-        ScalarCohomology.isMulCoboundary₃_comap,
-        ScalarCohomology.mapCocycles₃_cocyclesOfIsMulCocycle₃,
-        ScalarCohomology.map_H3π}
-    \leanok
-    \uses{def:mpug_cochain_restriction,def:mpug_three_cocycle,def:mpug_fusion_gauge,def:mpug_trivial_gauge_class,thm:mpug_h3_group_cohomology}
-    For any homomorphism $f\colon H\to G$, pullback along $f$ sends
-    $3$-cocycles to $3$-cocycles and $3$-coboundaries to $3$-coboundaries,
-    and intertwines the tuple-cocycle projection with the restriction map on
-    cohomology: for every scalar $3$-cocycle $\omega$ on $G$,
-    $f^*[\omega]=[f^*\omega]$ in $H^3(H,\C^\times_{\mathrm{triv}})$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:mpug_cochain_restriction,def:mpug_three_cocycle,def:mpug_fusion_gauge,def:mpug_trivial_gauge_class,thm:mpug_h3_group_cohomology}
-    This is~\cite[``Functoriality and restriction in degree
-        three'']{QICLean2026Blueprint}.
-    Since $f(ab)=f(a)f(b)$, for all $a,b,c,d\in H$
-    \begin{align}
-        (f^*\omega)(ab,c,d)\,(f^*\omega)(a,b,cd)
-         & =\omega\bigl(f(a)f(b),f(c),f(d)\bigr)\,
-        \omega\bigl(f(a),f(b),f(c)f(d)\bigr),
-        \notag                                                              \\
-        (d f^*\beta)(a,b,c)
-         & =\frac{\beta\bigl(f(a),f(b)f(c)\bigr)\beta\bigl(f(b),f(c)\bigr)}
-        {\beta\bigl(f(a),f(b)\bigr)\beta\bigl(f(a)f(b),f(c)\bigr)}
-        =(d\beta)\bigl(f(a),f(b),f(c)\bigr).
-        \notag
-    \end{align}
-    The first line and the corresponding expansion of the right-hand side
-    of (\ref{eq:mpug_three_cocycle}) turn the cocycle relation for $f^*\omega$
-    into (\ref{eq:mpug_three_cocycle}) at $f(a),f(b),f(c),f(d)$. The second
-    line gives $d(f^*\beta)=f^*(d\beta)$, so $f^*$ preserves $3$-coboundaries.
-    Naturality of the degree-three short-complex morphism gives
-    $f^*[\omega]=[f^*\omega]$.
-\end{proof}
 
 \subsection{The anomaly three-cocycle from fusion tensors}
 

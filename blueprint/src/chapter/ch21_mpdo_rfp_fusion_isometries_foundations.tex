@@ -292,30 +292,6 @@ reconstruction from full-support isometries.
     the fixed factors accumulate into the matrix power $X_\gamma^L$.
 \end{proof}
 
-\begin{lemma}[Blockwise conjugation and restriction]
-    \label{lem:matrix_block_conjugation_restriction}
-    \lean{Matrix.blockDiagonal'_conj, Matrix.submatrix_left_conj_equiv}
-    \leanok
-    Let $F=\bigoplus_a F_a$ and $G=\bigoplus_a G_a$. Then
-    \begin{align}
-        FGF^\dagger & =\bigoplus_a F_aG_aF_a^\dagger.
-        \label{eq:matrix_block_conjugation}
-    \end{align}
-    If $r$ is a bijective reindexing of the row space of a matrix
-    $A$, then
-    \begin{align}
-        A_rXA_r^\dagger & =(AXA^\dagger)_{r,r},
-        \label{eq:matrix_row_reindexing_conjugation}
-    \end{align}
-    where $A_r$ denotes the
-    corresponding row reindexing.
-\end{lemma}
-\begin{proof}\leanok
-    Identity~(\ref{eq:matrix_block_conjugation}) follows because block-diagonal matrices
-    multiply blockwise. Identity~(\ref{eq:matrix_row_reindexing_conjugation}) follows by commuting bijective row
-    reindexing with multiplication and adjunction.
-\end{proof}
-
 \begin{lemma}[Cancellation of a nonempty identity factor]
     \label{lem:matrix_kronecker_identity_cancellation}
     \lean{Matrix.kronecker_one_injective, Matrix.mul_kronecker_one,

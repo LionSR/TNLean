@@ -35,16 +35,6 @@ original prefix from a viable witness.
     of its single local coordinate.
 \end{proof}
 
-\begin{definition}[Penalties for a product basis vector]
-    \label{def:lvv_product_basis_penalty}
-    \lean{ManyBody.siteBasisPenalty,ManyBody.productBasisPenalty}
-    \leanok
-    On a finite set of $q$-dimensional sites, fix a basis configuration $b$.
-    Let $P_v$ be the on-site matrix diagonal in the standard basis, with
-    diagonal value zero at $b_v$ and one at every other basis level. Define
-    $A_b=\sum_v(P_v)_v$, with each penalty placed on its actual site.
-\end{definition}
-
 \begin{definition}[The padded nearest-neighbour interaction]
     \label{def:lvv_padded_interaction}
     \lean{ManyBody.BondInteraction.padded,

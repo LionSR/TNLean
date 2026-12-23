@@ -153,22 +153,6 @@ for the word $w$ with $i\in F$ appended on the right.
     \end{align}
 \end{proof}
 
-\begin{lemma}[Oscillation bounded by the initial norm]
-    \label{thm:al_channel_word_oscillation}
-    \uses{def:al_channel_word,def:qc_site_oscillation}
-    \lean{ManyBody.siteOscillation_spectatorRootChannelWord_bounds}
-    \leanok
-    If $0\le k_i\le\mathbb 1$ for all $i\in F$, then every finite word $w$,
-    $y\in I$, and $B_0$ satisfy $0\le d_y(B_w)\le2\|B_0\|$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:al_channel_word_norm}
-    Lemmas~\cite[``Bounds for the oscillation supremum'']{QICLean2026Blueprint}
-    and~\ref{thm:al_channel_word_norm} give
-    $0\le d_y(B_w)\le2\|B_w\|\le2\|B_0\|$.
-\end{proof}
-
 If $q>0$ and $(B_0)_{ab}\in\mathcal A_S$ for all $a,b\in J$,
 then~(\ref{eq:al_word_empty}) and
 Lemma~\cite[``Initial oscillation bounded by the support indicator'']{QICLean2026Blueprint} give

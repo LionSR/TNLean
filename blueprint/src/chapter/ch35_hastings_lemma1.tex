@@ -72,25 +72,6 @@ $[H,H_\bullet]$ and $\widetilde H_\bullet-H_\bullet$ unchanged.
     $2c_RJ|t|-d\le-d/\xi_C$.
 \end{proof}
 
-\begin{lemma}[Energy and time rescaling]
-    \label{thm:hastings_energy_time_rescaling}
-    \lean{ManyBody.heisenbergEvolution_smul,
-        ManyBody.heisenbergEvolution_inv_smul_mul}
-    \leanok
-    For every real $c$ and every pair of operators $H,A$,
-    \begin{align}
-        e^{it(cH)}Ae^{-it(cH)}=e^{i(ct)H}Ae^{-i(ct)H}.
-        \label{eq:hastings_energy_time_rescaling}
-    \end{align}
-    In particular, if $\Delta E\ne0$, evolution under $H/\Delta E$ at time
-    $\Delta E\,t$ agrees with evolution under $H$ at time $t$.
-\end{lemma}
-\begin{proof}\leanok
-    Both exponential generators in
-    (\ref{eq:hastings_energy_time_rescaling}) agree by associativity of
-    scalar multiplication.
-\end{proof}
-
 \begin{lemma}[The factorization lengths and admissible velocities]
     \label{thm:hastings_source_lengths}
     \lean{TNLean.MPS.AreaLaw.lemmaOneLength_eq_sourceLength,

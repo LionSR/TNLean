@@ -5,7 +5,6 @@ Section~\ref{sec:app_wielandt_exact_word_support}. The stabilization and
 spectral linear algebra behind the cumulative estimates are collected in
 Section~\ref{sec:app_wielandt_cumulative_support}.
 
-
 \begin{definition}[Word span]\label{def:word_span}
     \lean{Kraus.wordSpan}
     \leanok
@@ -26,7 +25,6 @@ Section~\ref{sec:app_wielandt_cumulative_support}.
     The \emph{cumulative span} at level~$n$ is
     $T_n(A)=S_0(A)+S_1(A)+\cdots+S_n(A)$.
 \end{definition}
-
 
 \begin{definition}[Fixed-length vector span of an MPS tensor]
     \label{def:mps_vector_spread_span}
@@ -139,24 +137,8 @@ normal tensor.
     Lemma~\ref{thm:stochastic_wielandt_indices}.
 \end{proof}
 
-The next three results use the following notation. For nonnegative integers
-$d$ and $D$, let $K=\{K^i\}_{i=0}^{d-1}$ be a finite family of $D\times D$
-matrices, and let $\E_K$ be its Kraus map.
-
-
-\begin{lemma}[Powers of a transfer-map eigenmatrix]
-    \label{thm:transfer-map-eigenmatrix-power}
-    \lean{Module.End.pow_apply_of_mem_eigenspace}
-    \leanok
-    \uses{def:transfer_map}
-    If $\E_A(X)=\mu X$, then $\E_A^n(X)=\mu^nX$ for every $n\geq0$.
-\end{lemma}
-
-\begin{proof}\leanok
-    Specializing the companion quantum-channel result~\cite[``Powers on an eigenspace'']{QICLean2026Blueprint}
-    to the eigenspace of $\mu$ gives $\E_A^n(X)=\mu^nX$.
-\end{proof}
-
+For a finite family $K=\{K^i\}_{i=0}^{d-1}$ of $D\times D$ matrices, let
+$\E_K$ be its Kraus map.
 
 \begin{lemma}[Hermitian power-fixed point from a peripheral eigenvector]
     \label{thm:hermitian-power-fixed-point}
@@ -578,23 +560,6 @@ matrices, and let $\E_K$ be its Kraus map.
     Hence $T_{D^2-d'+1}(A)=\MN{D}$.
 \end{proof}
 
-
-\begin{lemma}[Eigenvector extraction for an MPS tensor]
-    \label{thm:mps_eigenvector_from_full_cumulative_span}
-    \lean{Kraus.exists_eigenvector_of_cumulativeSpan_eq_top}
-    \leanok
-    \uses{def:cumulative_span}
-    The conclusion of
-    Theorem~\cite[``Eigenvector extraction from a full cumulative span'']{QICLean2026Blueprint} holds for the
-    matrix family of an MPS tensor whenever its cumulative span at level $N$
-    is the full matrix algebra.
-\end{lemma}
-
-\begin{proof}\leanok
-    Applying the finite-family theorem to the matrices of $A$ yields the
-    eigenvector.
-\end{proof}
-
 \begin{lemma}[Sharp nonzero trace product of positive length]%
     \label{thm:nonzero_trace_word_primitive_sharp}
     \lean{MPSTensor.exists_nonzero_trace_word_of_isNormal_sharp_pos}
@@ -710,29 +675,6 @@ matrices, and let $\E_K$ be its Kraus map.
     $K_{D^2}(A,\varphi)=\C^D$, contradicting early stabilisation.
     Hence $\dim K_n$ grows by at least~$1$ at each step, reaching~$D$ by
     step $D-1$.
-\end{proof}
-
-
-\begin{lemma}[Fixed-length eigenvector spreading]
-    \label{thm:eigenvector_spreading_primitive}
-    \lean{Kraus.vectorSpreadSpan_eq_top_of_isNormal_of_eigenvector}
-    \leanok
-    \uses{def:normal,thm:eigenvector_spreading,lem:eigenvector_padding}
-    Following~\cite[Lemma~2(a)]{Sanz2010Quantum}, let $D>0$, suppose
-    $\sum_i(A^i)^\dagger A^i=\Id$, and assume that $A$ is normal, which by
-    Lemma~\ref{thm:wielandt_proposition_three} is the source's hypothesis
-    of a primitive channel. If $\varphi\neq0$,
-    $\mu\neq0$, and $A^{i_0}\varphi=\mu\varphi$, then
-    $H_{D-1}(A,\varphi)=\C^D$.
-\end{lemma}
-
-\begin{proof}\leanok
-    The cumulative spaces $K_n(A,\varphi)$ cannot
-    stabilise below $\C^D$, because every matrix eventually lies in an exact
-    word span. Their dimensions therefore reach $D$ by $n=D-1$, giving
-    $K_{D-1}(A,\varphi)=\C^D$. Finally, the eigenvector relation pads every
-    shorter word to length $D-1$ by a nonzero power of $\mu$, so
-    $K_{D-1}(A,\varphi)=H_{D-1}(A,\varphi)$.
 \end{proof}
 
 \section{Quantum Wielandt bounds}

@@ -32,21 +32,6 @@
     lie in the chain because $i+1<L$. Support is preserved by finite sums.
 \end{proof}
 
-\begin{lemma}[The number of internal bonds]
-    \label{thm:internal_bond_card_bound}
-    \lean{ManyBody.card_internal_bonds_le}
-    \leanok
-    \uses{def:five_region_bond_partition}
-    For arbitrary $L,l,h\in\N$, one has
-    $|I(l,h)|\le\max\{h-l-1,0\}$, where subtraction inside the maximum
-    is integer subtraction. Empty and out-of-range intervals are included.
-\end{lemma}
-\begin{proof}
-    \leanok
-    If $h\le l+1$ there are no internal bonds. Otherwise every bond start
-    lies between $l$ and $h-2$, giving at most $h-l-1$ choices.
-\end{proof}
-
 \begin{lemma}[Commutation of consecutive internal sums]
     \label{thm:consecutive_internal_sums_commute}
     \lean{ManyBody.BondInteraction.pairwise_commute_sum_internal_consecutive_regions}
@@ -119,4 +104,3 @@
     The left side is $3t+c_1+c_3+C$, at most
     $3t+2(2\ell-2)+4=3t+4\ell$.
 \end{proof}
-
