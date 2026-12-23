@@ -195,7 +195,8 @@ theorem exists_sampleOnce_root_energy_of_calibrated_words {L q ell Dinner s k : 
       K ∈ balancedIntervalMergeList (4 * ell) hwidth mid r) : K ∈ rootList := by
     apply mem_balancedIntervalMergeList_trans (4 * ell) hwidth hJ
     rw [balancedIntervalMergeList, dite_eq_right (by omega : ¬r - l ≤ 4 * ell)]
-    simp only [List.mem_append, List.mem_singleton]; tauto
+    rw [List.mem_append, List.mem_append]
+    exact hK.elim (fun h ↦ .inl (.inl h)) (fun h ↦ .inl (.inr h))
   have hviable (a b : ℕ) (hcontained : 4 * ell < b - a → (a, b) ∈ rootList) :
       Submodule.IsViable (3 / 200 : ℝ) (balancedIntervalSpace operation (4 * ell) hwidth a b)
         (Gmin.map (Entropy.regionTensorCoordinates q

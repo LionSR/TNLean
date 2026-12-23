@@ -302,7 +302,6 @@ theorem exists_dg_affine_filter_trim_ritz_output :
   intro K' hKK' L q hq Φ h0 h1 γ hγ config hRaw hgap G r count hcount δ hδ hδ1
     delta' A τ Dref1 xiR Bout
   let : Nonempty (Fin L → Fin q) := config
-  have hq0 : 0 < q := by omega
   have hG_eq_half : Submodule.spectralSpanLE hRaw.eigenvectorBasis hRaw.eigenvalues
       (minEigenvalue hRaw + γ / 2) = G := spectralSpanLE_add_half_gap_eq hRaw hγ hgap
   have hG_eq_zero : Submodule.spectralSpanLE hRaw.eigenvectorBasis hRaw.eigenvalues
@@ -355,7 +354,7 @@ theorem exists_dg_affine_filter_trim_ritz_output :
               ((Dref1 : ℝ) * Real.sqrt ((L : ℝ) + 1)) = _
             field_simp [hDR, hsq]
     linarith only [h1]
-  have hRclose_raw := isCloseTo_fullIntervalFilterTrimIterate_affine hq0 hDref1 Φ h0 h1
+  have hRclose_raw := isCloseTo_fullIntervalFilterTrimIterate_affine hq hDref1 Φ h0 h1
     (le_refl 0) (half_pos hγ) (half_lt_self hγ) hd0 hd1 hxiR0 Uref
     (by simpa only [hG_eq_half] using hUG) hUMPS hbudget S₀
     (by simpa only [hG_eq_half] using hS₀)
@@ -375,7 +374,7 @@ theorem exists_dg_affine_filter_trim_ritz_output :
     hi0 ▸ hRaw.eigenvalues_mem_spectrum_real i0
   have hlow : ∀ z ∈ spectrum ℝ Φ.hamiltonian, minEigenvalue hRaw ≤ z := fun z hz ↦
     (hgap z hz).elim (fun h ↦ h.symm.le) (fun h ↦ by linarith only [h, hγ])
-  obtain ⟨hE0, _, heigL⟩ := bond_hamiltonian_eigenvalues_bounds hq0 Φ h0 h1
+  obtain ⟨hE0, _, heigL⟩ := bond_hamiltonian_eigenvalues_bounds hq Φ h0 h1
   have hHnorm_le : ‖Φ.hamiltonian‖ ≤ (L : ℝ) := norm_bond_hamiltonian_le Φ h0 h1
   have hHsub : ‖Φ.hamiltonian‖ - minEigenvalue hRaw ≤ (L : ℝ) + 1 := by
     linarith only [hHnorm_le, hE0]

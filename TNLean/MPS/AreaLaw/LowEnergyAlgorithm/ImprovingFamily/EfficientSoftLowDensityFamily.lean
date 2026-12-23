@@ -296,8 +296,7 @@ theorem exists_soft_low_density_polynomial_core
     simp only [hSbulk, h30] at hwins
     obtain ⟨h1', h2', h3', h4'⟩ := hwins hUt hUT hTorig
     refine ⟨h1', h2', ?_, ?_⟩
-    · rw [← hG']
-      exact h3'
+    · rw [← hG']; exact h3'
     · rw [← hG']
       exact h4'
 

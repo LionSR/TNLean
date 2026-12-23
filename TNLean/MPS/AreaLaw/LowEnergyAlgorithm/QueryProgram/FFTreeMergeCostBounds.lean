@@ -230,6 +230,15 @@ theorem ffMergeNodeCost_le_mul_pow {L q width D Bop power s count : ℕ}
     nlinarith only [one_le_pow₀ hX1 (n := 4), one_le_pow₀ hZ1 (n := 27)]
   have hpow {a b : ℕ} (ha : a ≤ 4) (hb : b ≤ 27) : X ^ a * Z ^ b ≤ X ^ 4 * Z ^ 27 :=
     mul_le_mul (pow_le_pow_right₀ hX1 ha) (pow_le_pow_right₀ hZ1 hb) (by positivity) (by positivity)
+  have bL := natCast_nonneg_le hL
+  have bq := natCast_nonneg_le (le_refl (q : ℝ))
+  have bD := natCast_nonneg_le (le_refl (D : ℝ))
+  have bB := natCast_nonneg_le (le_refl (Bop : ℝ))
+  have bs := natCast_nonneg_le hs
+  have bc := natCast_nonneg_le hcnt
+  have bN := natCast_nonneg_le hBn
+  have bM := natCast_nonneg_le hBm
+  have bW := natCast_nonneg_le hBw
   have hMerge : (mergeSubspacesCost L q count count (ldTreeNodeBond q width count xi)
       (ldTreeNodeBond q width count xi) : ℝ) ≤
       (1 + C1 ^ 2 * (q : ℝ) * Cbn ^ 2) * (X ^ 4 * Z ^ 27) := by
@@ -240,7 +249,9 @@ theorem ffMergeNodeCost_le_mul_pow {L q width D Bop power s count : ℕ}
         (C1 ^ 2 * (q : ℝ) * Cbn ^ 2) * (X ^ 3 * Z ^ 10) := by
       calc (count : ℝ) * (count : ℝ) * (L : ℝ) * (q : ℝ) *
               (ldTreeNodeBond q width count xi : ℝ) ^ 2
-          ≤ (C1 * Z) * (C1 * Z) * X * (q : ℝ) * (Cbn * X * Z ^ 4) ^ 2 := by gcongr
+          ≤ (C1 * Z) * (C1 * Z) * X * (q : ℝ) * (Cbn * X * Z ^ 4) ^ 2 :=
+              (mul_nonneg_le (mul_nonneg_le (mul_nonneg_le (mul_nonneg_le bc bc) bL) bq)
+                (pow_nonneg_le bN 2)).2
         _ = (C1 ^ 2 * (q : ℝ) * Cbn ^ 2) * (X ^ 3 * Z ^ 10) := by ring
     have h2 := h1.trans (mul_le_mul_of_nonneg_left (hpow (by decide) (by decide)) (by positivity))
     linarith only [hXZ1, h2]
@@ -253,14 +264,18 @@ theorem ffMergeNodeCost_le_mul_pow {L q width D Bop power s count : ℕ}
         ((q : ℝ) * Cbm ^ 2 * C1 ^ 6) * (X ^ 3 * Z ^ 18) := by
       calc (L : ℝ) * (q : ℝ) * (ldTreeMergeBond q width count xi : ℝ) ^ 2 *
               ((count : ℝ) * (count : ℝ)) ^ 3
-          ≤ X * (q : ℝ) * (Cbm * X * Z ^ 6) ^ 2 * ((C1 * Z) * (C1 * Z)) ^ 3 := by gcongr
+          ≤ X * (q : ℝ) * (Cbm * X * Z ^ 6) ^ 2 * ((C1 * Z) * (C1 * Z)) ^ 3 :=
+              (mul_nonneg_le (mul_nonneg_le (mul_nonneg_le bL bq) (pow_nonneg_le bM 2))
+                (pow_nonneg_le (mul_nonneg_le bc bc) 3)).2
         _ = ((q : ℝ) * Cbm ^ 2 * C1 ^ 6) * (X ^ 3 * Z ^ 18) := by ring
     have h2 : (s : ℝ) * (L : ℝ) * (q : ℝ) * (ldTreeMergeBond q width count xi : ℝ) ^ 2 *
         ((count : ℝ) * (count : ℝ)) ≤
         (C1 ^ 3 * (q : ℝ) * Cbm ^ 2) * (X ^ 3 * Z ^ 15) := by
       calc (s : ℝ) * (L : ℝ) * (q : ℝ) * (ldTreeMergeBond q width count xi : ℝ) ^ 2 *
               ((count : ℝ) * (count : ℝ))
-          ≤ (C1 * Z) * X * (q : ℝ) * (Cbm * X * Z ^ 6) ^ 2 * ((C1 * Z) * (C1 * Z)) := by gcongr
+          ≤ (C1 * Z) * X * (q : ℝ) * (Cbm * X * Z ^ 6) ^ 2 * ((C1 * Z) * (C1 * Z)) :=
+              (mul_nonneg_le (mul_nonneg_le (mul_nonneg_le (mul_nonneg_le bs bL) bq) (pow_nonneg_le
+                bM 2)) (mul_nonneg_le bc bc)).2
         _ = (C1 ^ 3 * (q : ℝ) * Cbm ^ 2) * (X ^ 3 * Z ^ 15) := by ring
     have h1' := h1.trans (mul_le_mul_of_nonneg_left (hpow (by decide) (by decide)) (by positivity))
     have h2' := h2.trans (mul_le_mul_of_nonneg_left (hpow (by decide) (by decide)) (by positivity))
@@ -272,7 +287,9 @@ theorem ffMergeNodeCost_le_mul_pow {L q width D Bop power s count : ℕ}
     have h1 : (D : ℝ) * (L : ℝ) * (q : ℝ) ^ 2 * (Bop : ℝ) ^ 2 ≤
         ((D : ℝ) * (q : ℝ) ^ 2 * (Bop : ℝ) ^ 2) * (X ^ 1 * Z ^ 0) := by
       calc (D : ℝ) * (L : ℝ) * (q : ℝ) ^ 2 * (Bop : ℝ) ^ 2
-          ≤ (D : ℝ) * X * (q : ℝ) ^ 2 * (Bop : ℝ) ^ 2 := by gcongr
+          ≤ (D : ℝ) * X * (q : ℝ) ^ 2 * (Bop : ℝ) ^ 2 :=
+              (mul_nonneg_le (mul_nonneg_le (mul_nonneg_le bD bL) (pow_nonneg_le bq 2))
+                (pow_nonneg_le bB 2)).2
         _ = ((D : ℝ) * (q : ℝ) ^ 2 * (Bop : ℝ) ^ 2) * (X ^ 1 * Z ^ 0) := by ring
     have h2 := h1.trans (mul_le_mul_of_nonneg_left (hpow (by decide) (by decide)) (by positivity))
     linarith only [hXZ1, h2]
@@ -282,13 +299,16 @@ theorem ffMergeNodeCost_le_mul_pow {L q width D Bop power s count : ℕ}
     simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one]
     have hcntR : (D : ℝ) ^ power * (s : ℝ) = (count : ℝ) := by exact_mod_cast hcnt_eq
     have hBopP' : (Bop : ℝ) ^ power ≤ C1 * Z := by simpa only [Nat.cast_pow] using hBopP
+    have bP := And.intro (pow_nonneg (Nat.cast_nonneg (α := ℝ) Bop) power) hBopP'
     rw [hcntR]
     have h1 : (count : ℝ) * (L : ℝ) * (q : ℝ) ^ 2 * ((Bop : ℝ) ^ power) ^ 2 *
         (ldTreeMergeBond q width count xi : ℝ) ^ 2 ≤
         (C1 ^ 3 * (q : ℝ) ^ 2 * Cbm ^ 2) * (X ^ 3 * Z ^ 15) := by
       calc (count : ℝ) * (L : ℝ) * (q : ℝ) ^ 2 * ((Bop : ℝ) ^ power) ^ 2 *
               (ldTreeMergeBond q width count xi : ℝ) ^ 2
-          ≤ (C1 * Z) * X * (q : ℝ) ^ 2 * (C1 * Z) ^ 2 * (Cbm * X * Z ^ 6) ^ 2 := by gcongr
+          ≤ (C1 * Z) * X * (q : ℝ) ^ 2 * (C1 * Z) ^ 2 * (Cbm * X * Z ^ 6) ^ 2 :=
+              (mul_nonneg_le (mul_nonneg_le (mul_nonneg_le (mul_nonneg_le bc bL) (pow_nonneg_le bq
+                2)) (pow_nonneg_le bP 2)) (pow_nonneg_le bM 2)).2
         _ = (C1 ^ 3 * (q : ℝ) ^ 2 * Cbm ^ 2) * (X ^ 3 * Z ^ 15) := by ring
     have h2 := h1.trans (mul_le_mul_of_nonneg_left (hpow (by decide) (by decide)) (by positivity))
     linarith only [hXZ1, h2]
@@ -302,7 +322,8 @@ theorem ffMergeNodeCost_le_mul_pow {L q width D Bop power s count : ℕ}
         ((q : ℝ) * (C1 * Cbw) ^ 3) * (X ^ 4 * Z ^ 27) := by
       calc (L : ℝ) * (q : ℝ) *
               ((count : ℝ) * (ldTreeWordImageBond q width D Bop power s count xi : ℝ)) ^ 3
-          ≤ X * (q : ℝ) * ((C1 * Z) * (Cbw * X * Z ^ 8)) ^ 3 := by gcongr
+          ≤ X * (q : ℝ) * ((C1 * Z) * (Cbw * X * Z ^ 8)) ^ 3 :=
+              (mul_nonneg_le (mul_nonneg_le bL bq) (pow_nonneg_le (mul_nonneg_le bc bW) 3)).2
         _ = ((q : ℝ) * (C1 * Cbw) ^ 3) * (X ^ 4 * Z ^ 27) := by ring
     linarith only [hXZ1, h1]
   dsimp only [ldMergeNodeCost]
@@ -381,21 +402,25 @@ theorem ffMergeTree_bond_and_cost_le_rpow {K' γ ε : ℝ} {q : ℕ}
         ≤ (1000 * (Cref * Z)) ^ 2 * X := by
           gcongr; dsimp only [X]; linarith only
       _ = Cxi ^ 2 * (X * Z ^ 2) := by dsimp only [Cxi]; ring
+  have bc := natCast_nonneg_le hcnt_le
+  have bX := And.intro (sq_nonneg (1 / xi)) hinv_xi2
   have hBn_XZ : (ldTreeNodeBond q width count xi : ℝ) ≤ Cbn * X * Z ^ 4 := by
     have hdiv : (count : ℝ) / xi ^ 2 ≤ (C1 * Cxi ^ 2) * (X * Z ^ 3) := by
       rw [div_eq_mul_one_div, ← one_div_pow]
-      calc (count : ℝ) * (1 / xi) ^ 2 ≤ (C1 * Z) * (Cxi ^ 2 * (X * Z ^ 2)) := by gcongr
+      calc (count : ℝ) * (1 / xi) ^ 2 ≤ (C1 * Z) * (Cxi ^ 2 * (X * Z ^ 2)) :=
+          (mul_nonneg_le bc bX).2
         _ = (C1 * Cxi ^ 2) * (X * Z ^ 3) := by ring
     have hceil : ((⌈(count : ℝ) / xi ^ 2⌉₊ : ℕ) : ℝ) ≤ (C1 * Cxi ^ 2 + 1) * (X * Z ^ 3) := by
       have h1 : ((⌈(count : ℝ) / xi ^ 2⌉₊ : ℕ) : ℝ) ≤ (count : ℝ) / xi ^ 2 + 1 :=
         (Nat.ceil_lt_add_one (by positivity)).le
       have hXZ : (1 : ℝ) ≤ X * Z ^ 3 := by nlinarith only [hX1, one_le_pow₀ hZ1 (n := 3)]
       linarith only [h1, hdiv, hXZ]
+    have bC := natCast_nonneg_le hceil
     have htrim : ((count * ⌈(count : ℝ) / xi ^ 2⌉₊ : ℕ) : ℝ) ≤
         (C1 * (C1 * Cxi ^ 2 + 1)) * (X * Z ^ 4) := by
       rw [Nat.cast_mul]
       calc (count : ℝ) * ((⌈(count : ℝ) / xi ^ 2⌉₊ : ℕ) : ℝ)
-          ≤ (C1 * Z) * ((C1 * Cxi ^ 2 + 1) * (X * Z ^ 3)) := by gcongr
+          ≤ (C1 * Z) * ((C1 * Cxi ^ 2 + 1) * (X * Z ^ 3)) := (mul_nonneg_le bc bC).2
         _ = (C1 * (C1 * Cxi ^ 2 + 1)) * (X * Z ^ 4) := by ring
     dsimp only [ldTreeNodeBond]; rw [Nat.cast_max]
     have hXZ4 : (1 : ℝ) ≤ X * Z ^ 4 := by nlinarith only [hX1, one_le_pow₀ hZ1 (n := 4)]
@@ -411,18 +436,21 @@ theorem ffMergeTree_bond_and_cost_le_rpow {K' γ ε : ℝ} {q : ℕ}
   refine ⟨hBn_eps, ?_⟩
   have hBn1 : 1 ≤ ldTreeNodeBond q width count xi :=
     (Nat.one_le_pow width q (by omega)).trans (le_max_left _ _)
+  have bN := natCast_nonneg_le hBn_XZ
   have hBm : (ldTreeMergeBond q width count xi : ℝ) ≤ Cbm * X * Z ^ 6 := by
     dsimp only [ldTreeMergeBond]; rw [max_eq_right hBn1, Nat.cast_mul, Nat.cast_mul]
     calc (count : ℝ) * (count : ℝ) * (ldTreeNodeBond q width count xi : ℝ)
-        ≤ (C1 * Z) * (C1 * Z) * (Cbn * X * Z ^ 4) := by gcongr
+        ≤ (C1 * Z) * (C1 * Z) * (Cbn * X * Z ^ 4) := (mul_nonneg_le (mul_nonneg_le bc bc) bN).2
       _ = Cbm * X * Z ^ 6 := by dsimp only [Cbm]; ring
+  have bM := natCast_nonneg_le hBm
+  have bP := natCast_nonneg_le hBopP_le
   have hBw : (ldTreeWordImageBond q width D Bop power s count xi : ℝ) ≤ Cbw * X * Z ^ 8 := by
     dsimp only [ldTreeWordImageBond]; simp only [Nat.cast_mul]
     have hcnt_eq : ((D ^ power : ℕ) : ℝ) * (s : ℝ) = (count : ℝ) := by
       dsimp only [count]; rw [Nat.cast_mul]
     rw [hcnt_eq]
     calc (count : ℝ) * (((Bop ^ power : ℕ) : ℝ) * (ldTreeMergeBond q width count xi : ℝ))
-        ≤ (C1 * Z) * ((C1 * Z) * (Cbm * X * Z ^ 6)) := by gcongr
+        ≤ (C1 * Z) * ((C1 * Z) * (Cbm * X * Z ^ 6)) := (mul_nonneg_le bc (mul_nonneg_le bP bM)).2
       _ = Cbw * X * Z ^ 8 := by dsimp only [Cbw]; ring
   have hL_X : (L : ℝ) ≤ X := by dsimp only [X]; linarith only
   have hnode := ffMergeNodeCost_le_mul_pow hX1 hZ1 hC10 hBn1 rfl hL_X hs_le hcnt_le

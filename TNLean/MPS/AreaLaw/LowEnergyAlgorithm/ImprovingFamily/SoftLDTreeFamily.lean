@@ -472,10 +472,11 @@ theorem exists_long_interval_fourthOrder_soft_ld_word_family
             (MPOTensor.traceChainOperator Acore
               (∑ j : Fin (m + 1), (Real.exp ((pc 2 - e 2) / t) : ℂ) ^ j.val • C j)))
     refine ⟨Ghat, hGhat, hError, hNorm, hNorm.trans hMxi, ?_⟩
-    exact fun eta heta0 hetaMax_le ↦
-      soft_ld_tree_window_closeness_and_viability hq hw hetaMax hRaw hraw_eq hE4 hmu30 hmuE
-        (Nat.cast_nonneg _) hCc4 hG hGhat W hError hNorm (fun Q hQ ↦
-          (hTransfer (Polynomial.aeval Ghat Q) (hpoly0 Q hQ)).imp fun _ h ↦ h.1)
-        hwindows heta0 hetaMax_le
+    intro eta heta0 hetaMax_le
+    have hwindow := soft_ld_tree_window_closeness_and_viability hq hw hetaMax hRaw hraw_eq hE4
+      hmu30 hmuE (Nat.cast_nonneg _) hCc4 hG hGhat W hError hNorm (fun Q hQ ↦
+        (hTransfer (Polynomial.aeval Ghat Q) (hpoly0 Q hQ)).imp fun _ h ↦ h.1)
+      hwindows heta0 hetaMax_le
+    exact hwindow
 
 end TNLean.MPS.AreaLaw.ALVV

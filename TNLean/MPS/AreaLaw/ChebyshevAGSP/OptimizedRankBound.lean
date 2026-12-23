@@ -102,6 +102,51 @@ theorem aklvAccuracyRankBound_log_le_cost {q : ℕ} (hq : 2 ≤ q)
 noncomputable def aklvAccuracyLogCoefficient (A : ℝ) : ℝ :=
   10001 * aklvInitialRankLogCoefficient A + 800000
 
+/-- The fourth-root rank estimate from any bound `X / g` on the initial rank logarithm and any
+bound `y` on the local-dimension logarithm. Common step of the two estimates below. -/
+private theorem aklvAccuracyRankBound_log_le_of_initial {A g rho X y : ℝ}
+    (hA : 1 ≤ A) (hg : 0 < g) (hg1 : g ≤ 1) (hrho : 0 < rho) (hrho1 : rho ≤ 1)
+    {q s0 : ℕ} (hq : 2 ≤ q) (hX : 0 ≤ X) (hy : 1 + log (q : ℝ) ≤ y)
+    (hcost : log (aklvAccuracyRankBound q s0 g rho : ℝ) ≤
+      10001 * log (((q * (s0 ^ 2 + 1)) ^ (32 * (2 * s0 + 1)) : ℕ) : ℝ) +
+        400000 * (aklvAccuracyIncrement g rho : ℝ) *
+          (1 + log (q : ℝ) + log (aklvAccuracyLog rho + 1)))
+    (hinit : log (((q * (s0 ^ 2 + 1)) ^ (32 * (2 * s0 + 1)) : ℕ) : ℝ) ≤
+      aklvInitialRankLogCoefficient A / g * X) :
+    log (aklvAccuracyRankBound q s0 g rho : ℝ) ≤
+      aklvAccuracyLogCoefficient A *
+        (X / g + sqrt (sqrt (aklvAccuracyLog rho ^ 3 / g)) *
+          (y + log (aklvAccuracyLog rho + 1))) := by
+  let z := aklvAccuracyLog rho
+  let r := sqrt (sqrt (z ^ 3 / g))
+  let m := aklvAccuracyIncrement g rho
+  have hz : 1 ≤ z := (aklvAccuracyLog_bounds hrho hrho1).1
+  have hr : 1 ≤ r :=
+    one_le_sqrt.mpr (one_le_sqrt.mpr ((one_le_div hg).mpr (hg1.trans (one_le_pow₀ hz))))
+  have hm : (m : ℝ) ≤ 2 * r := by
+    have h := (aklvAccuracyIncrement_bounds g rho).2
+    change (m : ℝ) < r + 1 at h
+    linarith only [hr, h]
+  have hqlog : 0 ≤ log (q : ℝ) := log_nonneg (by exact_mod_cast (show 1 ≤ q by omega))
+  have hZlog : 0 ≤ log (z + 1) := log_nonneg (by linarith only [hz])
+  have haccuracy : (m : ℝ) * (1 + log (q : ℝ) + log (z + 1)) ≤ 2 * r * (y + log (z + 1)) :=
+    mul_le_mul hm (by linarith only [hy]) (by linarith only [hqlog, hZlog])
+      (by linarith only [hr])
+  have hinit0 : 0 ≤ aklvInitialRankLogCoefficient A := by
+    have hlog : 0 ≤ log (A + 1) := log_nonneg (by linarith only [hA])
+    unfold aklvInitialRankLogCoefficient
+    positivity
+  have hXg : 0 ≤ X / g := div_nonneg hX hg.le
+  have hY : 0 ≤ r * (y + log (z + 1)) :=
+    mul_nonneg (by linarith only [hr]) (by linarith only [hy, hqlog, hZlog])
+  have hinit' : log (((q * (s0 ^ 2 + 1)) ^ (32 * (2 * s0 + 1)) : ℕ) : ℝ) ≤
+      aklvInitialRankLogCoefficient A * (X / g) := hinit.trans_eq (by ring)
+  unfold aklvAccuracyLogCoefficient
+  change _ ≤ (10001 * aklvInitialRankLogCoefficient A + 800000) *
+    (X / g + r * (y + log (z + 1)))
+  change _ ≤ _ + 400000 * (m : ℝ) * (1 + log (q : ℝ) + log (z + 1)) at hcost
+  linarith only [hcost, hinit', haccuracy, mul_nonneg hinit0 hY, hXg]
+
 /-- The exact selected rank budget has the source's fourth-root accuracy
 scale, with its gap and logarithmic dependence explicit. -/
 theorem aklvAccuracyRankBound_log_le_fourthRoot {A g rho : ℝ}
@@ -116,47 +161,10 @@ theorem aklvAccuracyRankBound_log_le_fourthRoot {A g rho : ℝ}
   intro u z s0
   obtain ⟨hu, hs0, hgap, _hloggap, hT, _hupper, hinit⟩ :=
     aklv_initial_width_bounds hA hg hg1 q (by omega)
-  have hcost := aklvAccuracyRankBound_log_le_cost hq hg hg1 hrho hrho1 s0 hs0 hgap hT
-  let D0 : ℕ := (q * (s0 ^ 2 + 1)) ^ (32 * (2 * s0 + 1))
-  change log (D0 : ℝ) ≤ aklvInitialRankLogCoefficient A / g * u ^ 3 at hinit
-  let r := sqrt (sqrt (z ^ 3 / g))
-  let m := aklvAccuracyIncrement g rho
-  let V := 1 + log (q : ℝ) + log (z + 1)
-  have hz : 1 ≤ z := (aklvAccuracyLog_bounds hrho hrho1).1
-  have hr : 1 ≤ r := by
-    exact one_le_sqrt.mpr (one_le_sqrt.mpr ((one_le_div hg).mpr (hg1.trans (one_le_pow₀ hz))))
-  have hm : (m : ℝ) ≤ 2 * r := by
-    have h := (aklvAccuracyIncrement_bounds g rho).2
-    change (m : ℝ) < r + 1 at h
-    linarith only [hr, h]
   have hglog : 0 ≤ log (1 / g) := log_nonneg ((one_le_div hg).mpr hg1)
-  have hqlog : 0 ≤ log (q : ℝ) := log_nonneg (by exact_mod_cast (show 1 ≤ q by omega))
-  have hZlog : 0 ≤ log (z + 1) := log_nonneg (by linarith only [hz])
-  have hV : 0 ≤ V := by dsimp only [V]; linarith only [hqlog, hZlog]
-  have hVu : V ≤ u + log (z + 1) := by dsimp only [V, u]; linarith only [hglog]
-  have haccuracy := mul_le_mul hm hVu hV (show 0 ≤ 2 * r by linarith only [hr])
-  have hinit0 : 0 ≤ aklvInitialRankLogCoefficient A := by
-    have hlog : 0 ≤ log (A + 1) := log_nonneg (by linarith only [hA])
-    unfold aklvInitialRankLogCoefficient
-    positivity
-  have hX : 0 ≤ u ^ 3 / g := by positivity
-  have hY : 0 ≤ r * (u + log (z + 1)) := by positivity
-  unfold aklvAccuracyLogCoefficient
-  change _ ≤ (10001 * aklvInitialRankLogCoefficient A + 800000) *
-    (u ^ 3 / g + r * (u + log (z + 1)))
-  have hinit' := mul_le_mul_of_nonneg_left hinit (by norm_num : (0 : ℝ) ≤ 10001)
-  have haccuracy' := mul_le_mul_of_nonneg_left haccuracy (by norm_num : (0 : ℝ) ≤ 400000)
-  have hsum : log (aklvAccuracyRankBound q s0 g rho : ℝ) ≤
-      10001 * aklvInitialRankLogCoefficient A * (u ^ 3 / g) +
-        800000 * (r * (u + log (z + 1))) := by
-    calc
-      _ ≤ 10001 * log (D0 : ℝ) + 400000 * (m : ℝ) * V := hcost
-      _ ≤ 10001 * (aklvInitialRankLogCoefficient A / g * u ^ 3) +
-          400000 * (2 * r * (u + log (z + 1))) := by
-        linarith only [hinit', haccuracy']
-      _ = _ := by ring
-  nlinarith only [mul_nonneg (show 0 ≤ 10001 * aklvInitialRankLogCoefficient A by positivity) hY,
-    hinit0, hX, hY, hsum]
+  exact aklvAccuracyRankBound_log_le_of_initial hA hg hg1 hrho hrho1 hq
+    (pow_nonneg (zero_le_one.trans hu) 3) (by dsimp only [u]; linarith only [hglog])
+    (aklvAccuracyRankBound_log_le_cost hq hg hg1 hrho hrho1 s0 hs0 hgap hT) hinit
 
 /-- The fourth-root rank estimate with the local-dimension and gap logarithms
 kept separate. Compared with `aklvAccuracyRankBound_log_le_fourthRoot`, the
@@ -177,48 +185,8 @@ theorem aklvAccuracyRankBound_log_le_fourthRoot_separated {A g rho : ℝ}
   intro v w z s0
   obtain ⟨hv, hw, hs0, hgap, hT, _hupper, hinit⟩ :=
     aklv_initial_width_separated_bounds hA hg hg1 q (by omega)
-  have hcost := aklvAccuracyRankBound_log_le_cost hq hg hg1 hrho hrho1 s0 hs0 hgap hT
-  let D0 : ℕ := (q * (s0 ^ 2 + 1)) ^ (32 * (2 * s0 + 1))
-  change log (D0 : ℝ) ≤ aklvInitialRankLogCoefficient A / g *
-    (v ^ 3 + v ^ 2 * w) at hinit
-  let r := sqrt (sqrt (z ^ 3 / g))
-  let m := aklvAccuracyIncrement g rho
-  let V := 1 + log (q : ℝ) + log (z + 1)
-  have hz : 1 ≤ z := (aklvAccuracyLog_bounds hrho hrho1).1
-  have hr : 1 ≤ r := by
-    exact one_le_sqrt.mpr (one_le_sqrt.mpr ((one_le_div hg).mpr (hg1.trans (one_le_pow₀ hz))))
-  have hm : (m : ℝ) ≤ 2 * r := by
-    have h := (aklvAccuracyIncrement_bounds g rho).2
-    change (m : ℝ) < r + 1 at h
-    linarith only [hr, h]
-  have hqlog : 0 ≤ log (q : ℝ) := log_nonneg (by exact_mod_cast (show 1 ≤ q by omega))
-  have hZlog : 0 ≤ log (z + 1) := log_nonneg (by linarith only [hz])
-  have hV : 0 ≤ V := by dsimp only [V]; linarith only [hv, hZlog]
-  have hVv : V = v + log (z + 1) := by dsimp only [V, v]
-  have haccuracy := mul_le_mul hm hVv.le hV (show 0 ≤ 2 * r by linarith only [hr])
-  have hinit0 : 0 ≤ aklvInitialRankLogCoefficient A := by
-    have hlog : 0 ≤ log (A + 1) := log_nonneg (by linarith only [hA])
-    unfold aklvInitialRankLogCoefficient
-    positivity
-  have hX : 0 ≤ (v ^ 3 + v ^ 2 * w) / g := by positivity
-  have hY : 0 ≤ r * (v + log (z + 1)) := by positivity
-  unfold aklvAccuracyLogCoefficient
-  change _ ≤ (10001 * aklvInitialRankLogCoefficient A + 800000) *
-    ((v ^ 3 + v ^ 2 * w) / g + r * (v + log (z + 1)))
-  have hinit' := mul_le_mul_of_nonneg_left hinit (by norm_num : (0 : ℝ) ≤ 10001)
-  have haccuracy' := mul_le_mul_of_nonneg_left haccuracy (by norm_num : (0 : ℝ) ≤ 400000)
-  have hsum : log (aklvAccuracyRankBound q s0 g rho : ℝ) ≤
-      10001 * aklvInitialRankLogCoefficient A * ((v ^ 3 + v ^ 2 * w) / g) +
-        800000 * (r * (v + log (z + 1))) := by
-    calc
-      _ ≤ 10001 * log (D0 : ℝ) + 400000 * (m : ℝ) * V := hcost
-      _ ≤ 10001 * (aklvInitialRankLogCoefficient A / g *
-            (v ^ 3 + v ^ 2 * w)) +
-          400000 * (2 * r * (v + log (z + 1))) := by
-        linarith only [hinit', haccuracy']
-      _ = _ := by ring
-  nlinarith only [mul_nonneg (show 0 ≤ 10001 * aklvInitialRankLogCoefficient A by positivity) hY,
-    hinit0, hX, hY, hsum]
+  exact aklvAccuracyRankBound_log_le_of_initial hA hg hg1 hrho hrho1 hq (by positivity) le_rfl
+    (aklvAccuracyRankBound_log_le_cost hq hg hg1 hrho hrho1 s0 hs0 hgap hT) hinit
 
 /-- The fourth-root accuracy contribution is at most linear in the logarithmic
 accuracy scale. This is the scalar comparison used to pass from the sharp AKLV
