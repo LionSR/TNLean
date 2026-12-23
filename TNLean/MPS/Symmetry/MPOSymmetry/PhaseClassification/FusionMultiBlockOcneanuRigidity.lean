@@ -126,18 +126,36 @@ private abbrev NCLM_MB (E F : Type*) [NormedAddCommGroup E] [NormedSpace ℂ E]
 private def toCLM_MB {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
     [NormedAddCommGroup F] [NormedSpace ℂ F] (f : E →ₗ[ℂ] F) : NCLM_MB E F :=
   f.toContinuousLinearMap
+section
+/-- The Frobenius seminorm, as the one underlying the Frobenius norm. With these two instances the
+evaluations below mention a single normed structure, instead of two whose metrics must be compared
+by unfolding. -/
+private abbrev frobSeminormed_MB {m n : Type} [Fintype m] [Fintype n] :
+    SeminormedAddCommGroup (Matrix m n ℂ) :=
+  Matrix.frobeniusNormedAddCommGroup.toSeminormedAddCommGroup
+attribute [local instance high] frobSeminormed_MB
+private abbrev frobSpace_MB {m n : Type} [Fintype m] [Fintype n] :
+    NormedSpace ℂ (Matrix m n ℂ) := Matrix.frobeniusNormedSpace
+attribute [local instance high] frobSpace_MB
+private def evalPi_MB {ι : Type} [Fintype ι] {E : ι → Type} [∀ i, NormedAddCommGroup (E i)]
+    [∀ i, NormedSpace ℂ (E i)] (i : ι) : NCLM_MB (∀ i, E i) (E i) :=
+  ContinuousLinearMap.proj i
+private def evalEntry_MB {m n : Type} [Fintype m] [Fintype n] (p : m) (q : n) :
+    NCLM_MB (Matrix m n ℂ) ℂ :=
+  toCLM_MB { toFun := fun A ↦ A p q, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
 private def evalMBBlockCLM (d : Fin r) (x y : Fin s) (u v : Fin (M d x y)) :
     NCLM_MB (MultiBlockBlockAlg M) ℂ :=
-  toCLM_MB { toFun := fun g ↦ g d x y u v, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
+  (((evalEntry_MB u v).comp (evalPi_MB y)).comp (evalPi_MB x)).comp (evalPi_MB d)
 private theorem evalMBBlockCLM_apply (d : Fin r) (x y : Fin s) (u v : Fin (M d x y))
     (g : MultiBlockBlockAlg M) : evalMBBlockCLM d x y u v g = g d x y u v := rfl
 private def evalMBLSymCLM (a b : Fin r) (x y : Fin s) (p : SequentialActionMultiplicity M a b x y)
     (q : FusionActionMultiplicity Nf M a b x y) : NCLM_MB (MultiBlockLSymbols Nf M) ℂ :=
-  toCLM_MB
-    { toFun := fun δL ↦ δL a b x y p q, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
+  ((((evalEntry_MB p q).comp (evalPi_MB y)).comp (evalPi_MB x)).comp (evalPi_MB b)).comp
+    (evalPi_MB a)
 private theorem evalMBLSymCLM_apply (a b : Fin r) (x y : Fin s)
     (p : SequentialActionMultiplicity M a b x y) (q : FusionActionMultiplicity Nf M a b x y)
     (δL : MultiBlockLSymbols Nf M) : evalMBLSymCLM a b x y p q δL = δL a b x y p q := rfl
+end
 /-- Infinitesimal multi-block gauge orbit derivative
 `dΦ_L(g)_{a,b,x,y} = (seqGauge g 1 + seqGauge 1 g) L - L fusDiag(g)`. -/
 def multiBlockOrbitDeriv (L : MultiBlockLSymbols Nf M) :
