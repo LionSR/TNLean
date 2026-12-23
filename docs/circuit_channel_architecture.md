@@ -65,11 +65,3 @@ statement (`exists_portRing_of_code` with the port codes) supplies the designate
 data/scratch reset. Source QCcc block decomposition, within-block control restrictions and
 pure-output ancilla requirements need their own witnesses; they do not follow from
 reduced-channel equality alone.
-
-## Migration policy
-
-`TNLean/Circuit` and `TNLean/Lattice` have moved to QICLean, split along the
-layers of [`many_body_circuit_architecture.md`](many_body_circuit_architecture.md);
-the party calculus (`Lattice/PartyCircuit`, `Lattice/Sheet`, `Lattice/Compression`)
-is `QICLean/Circuit/Party`. That document gives the layers and the rules for new
-modules.

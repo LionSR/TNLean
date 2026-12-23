@@ -105,7 +105,7 @@ before working in that area:
 | [`docs/blueprint_style_guide.md`](docs/blueprint_style_guide.md) | LaTeX conventions, `\lean{}`/`\leanok` tags, notation table, `\uses` rules, blueprint build commands |
 | [`docs/ci-automation.md`](docs/ci-automation.md) | CI workflows, what a pull request does and does not check, source policies, the repair and review agents |
 | [`docs/lake_build_cache.md`](docs/lake_build_cache.md) | Local Lake cache reuse and changed-module compilation-time limits |
-| [`docs/many_body_circuit_architecture.md`](docs/many_body_circuit_architecture.md) | Layers between channel theory and tensor networks (sites, dynamics, Hamiltonians, gates, circuits, party calculus), where a declaration goes, the import-layer check, and the move of `TNLean/Circuit` and `TNLean/Lattice` to QICLean |
+| [`docs/many_body_circuit_architecture.md`](docs/many_body_circuit_architecture.md) | Layers between channel theory and tensor networks (sites, dynamics, Hamiltonians, gates, circuits, party calculus), where a declaration goes, and the import-layer check |
 | [`docs/shared_lemmas.md`](docs/shared_lemmas.md) | Shared lemmas, simp sets and tactics, by when to use them |
 | [`docs/tactic_development.md`](docs/tactic_development.md) | When and how to abstract a repeated proof pattern; design rules for tactics and simp sets; `grind` |
 | [`docs/proof_debt.md`](docs/proof_debt.md) | What counts as proof debt and the rules for removing it; the texra-lean-skills `find-simplification` skill, with its TNLean addendum in `.claude/skills/`, is the audit |

@@ -210,19 +210,17 @@ alternate periodicity proof `BlockingPeriodicityCFII2`, whose live counterpart i
 | Directory | Objects |
 |---|---|
 | `MPS/MPDO` | the placed local Gauss projectors of state-level gauging and the gauge-invariant subspace of a completion, for an arbitrary finite group; the CZX modules that sat beside them are the worked example `MPS/Examples/CZX/Gauging` |
-| `MPS/MPDO/AmbientSectorMaps` | one-site and two-site ambient sector maps, two-site multiplicity spectrum and exact sector gauges, their corners, direct-sum unitaries and reflected targets |
 | `MPS/MPDO/BNTSectors` | BNT sectors of a simple tensor: sector probabilities, SAL and ZCL of sectors, separating projectors, coefficient positivity, blocked channels across sectors, boundary decomposition, commuting products and GSNNCH form on the sectors |
-| `MPS/MPDO/Coefficients` | BNT-label structure coefficients and trace scalars (Thm. 4.14(ii)), theorem data and witnesses, associativity, rescaling, length independence, multiplicity normalization, the algebra clause attached to a tensor |
+| `MPS/MPDO/Coefficients` | BNT-label structure coefficients and trace scalars (Thm. 4.14(ii)), associativity, rescaling, length independence, diagonal matrices whose trace powers are the coefficients, multiplicities of the two-site vertical decomposition, the algebra clause attached to a tensor |
 | `MPS/MPDO/CommutingForm` | commuting forms of simple density operators: fixed matrix-product representations from neighbouring operators, retained positive sectors, the four-cycle Markov structure, fixed-length rescaling of commuting sectors |
 | `MPS/MPDO/CyclicActiveSector` | cyclic-active sectors: restriction, retained coordinates, fourth-region marginals, cut coordinates and states, Markov (Hayashi) decomposition, area law, coefficient extraction, Case I of Lemma C.5, visibility of fixed-product sectors |
 | `MPS/MPDO/Entropy` | block entropies, mutual information of a periodic MPDO, saturation of the area law (SAL), source zero correlation length on marginals, two-point correlations, normalized MPOs under proportionality, local orthogonal sums, positive diagonal MPOs as classical distributions |
-| `MPS/MPDO/Fusion` | fusion isometries and coisometries (Thm. 4.14(iii)), triple fusion and final sectors, blocked fusion and complete zipper data from it, fusion tensor clause, vertical product tensors and their positive fusion decomposition |
+| `MPS/MPDO/Fusion` | fusion isometries and coisometries (Thm. 4.14(iii)), blocked fusion and complete zipper data from it, fusion tensor clause, positive fusion decomposition of vertical product tensors, the characterization of renormalization fixed points |
 | `MPS/MPDO/PhysicalSector` | physical-sector factorizations of MPDOs: active factor supports and restrictions, neighbouring operators, trace matrices and their ZCL relations, virtual and gauge transport, directed cuts, sector pairing with the trace transfer, bond-one case, neighbouring-operator preparations |
 | `MPS/MPDO/Purification` | purification renormalization fixed points (Def. 4.3), local purifications, pure MPS inside the MPO formalism, strong and weak symmetries through purifications |
-| `MPS/MPDO/RFP` | the two maps of the renormalization fixed-point condition (Def. 4.1) acting globally, under blocking, positivity, SAL of fixed points, strong fixed points and rank growth, transfer retracts, algebra-structure witnesses |
-| `MPS/MPDO/SectorMaps` | finite products of matrix algebras on retained vertical sectors: normalized embeddings and partial-trace retractions, coordinates, trace loss, generation, complete positivity, identity and relabelling of transported maps, bond contractions and physical maps in vertical coordinates |
+| `MPS/MPDO/RFP` | the two maps of the renormalization fixed-point condition (Def. 4.1) acting globally, SAL of fixed points, strong fixed points and rank growth, transfer retracts and fusion coisometries |
 | `MPS/MPDO/TopologicalForm` | local projectors of the length-independent fusion form, recursive fusion histories, density decomposition, terminal spectral projections, multiplicity energy, commuting Gibbs Hamiltonian (also in physical coordinates) |
-| `MPS/MPDO/Vertical` | vertical canonical form of an MPDO (Prop. 4.13): reducing sectors, cyclic projector, spectral normalization, grouping into a basis of normal tensors, grouped corners and Gram dressing, reflected marked chains, Lemma L, literal source canonical form, two-site blocking |
+| `MPS/MPDO/Vertical` | vertical canonical form of an MPDO (Prop. 4.13): compressions of the vertically viewed tensor, the canonical form, channels between matched vertical decompositions |
 
 ### Matrix product unitaries and cellular automata
 
@@ -457,8 +455,9 @@ One directory per model or small family of models. No library module imports an 
 
 | Directory | Model, and the theorems it instantiates |
 |---|---|
-| `MPS/Examples` | single models: product states, even-parity tensor, Kitaev chain, identity plus `Z`-string MPDO, one-label fixed point, odd-ring unitary, hard-truncation cutoff, scalar-phase string order, periodic full-ring phase |
+| `MPS/Examples` | single models: product states, even-parity tensor, identity plus `Z`-string MPDO, one-label fixed point, odd-ring unitary, hard-truncation cutoff, scalar-phase string order, periodic full-ring phase |
 | `MPS/Examples/AKLT` | AKLT chain: injectivity and normality, parent Hamiltonian (two-site, polynomial form, spin-2 projector), open-boundary fourfold degeneracy and singlet/triplet sectors, correlation length, on-site `SO(3)` and `ℤ₂ × ℤ₂` symmetry with nontrivial cohomology class, string order (virtual and physical), time reversal and reflection; with the cluster state: degenerate entanglement spectrum and periodic symmetry overlaps |
+| `MPS/Examples/AbelianPhases` | second cohomology of small abelian groups and the counts of MPO-symmetric phases for `ℤ₂` and `ℤ₂ × ℤ₂` |
 | `MPS/Examples/BinaryCycle` | binary cycle MPDO (Example 4.11 of arXiv:1606.00608): ambient sectors, binary support, entropy, spectrum, zero correlation length of the source |
 | `MPS/Examples/BondTwoSingleton` | bond-two singleton model: Gram boundary, physical gauge, length-dependent renormalization fixed point |
 | `MPS/Examples/CZX` | CZX matrix product unitary (decorated and undecorated): fusion tensors, anomaly class from L-symbols, domain walls with semionic exchange, no invariant normal state, CZX plus identity; the `ℤ₂` group-cocycle operator as a symmetry of spin-chain Hamiltonians; in `Gauging` (15), the once-blocked decorated CZX unitary of arXiv:2502.20257 and its gauging: dagger gauge, source factors, GHZ action, fusion and action tensors, permuted blocks and anomaly, defect maps, Gauss circuit tuples, gauge-invariant subspace, completions, gauged MPS |
@@ -472,13 +471,15 @@ One directory per model or small family of models. No library module imports an 
 | `MPS/Examples/GHZCluster` | `ℤ₄ × ℤ₂` GHZ–cluster tensor: physical action, L-symbols, failure of the blocked comparison |
 | `MPS/Examples/IdentityPlusZString` | the MPDO `I^{⊗N} + σ_z^{⊗N}` (Example 4.12): strong and weak Pauli symmetries, four-cycle entropy and obstruction, normalized renormalization fixed point |
 | `MPS/Examples/Ising` | Ising anyon chain: three topological-symmetry MPOs, fusion algebra `σ × σ = 1 + ψ`, string-net G-symbols, weighted twist, Frobenius–Perron dimensions, exact letter identities over `ℤ[√2]` |
+| `MPS/Examples/KitaevChain` | Kitaev chain: fermionic graded matrix product states, the bosonic contraction of the fixed point, edge modes, ground space and exact gap of the open Majorana Hamiltonian |
 | `MPS/Examples/KramersWannier` | Kramers–Wannier duality: fusion `D² = 2^L(1+η)T`, action on product and GHZ states, MPO bimodule, circuit, sectors |
-| `MPS/Examples/MPDOCounterexamples` | counterexamples to statements about density operators: algebra fusion, absorption, commuting bond traces, Kato deformation, positive extension and minimal realization, repeated copies, thermodynamic limit, vertical coefficients |
+| `MPS/Examples/MPDOCounterexamples` | counterexamples to statements about density operators: coefficient absorption, Kato deformation, minimal realization, repeated copies, thermodynamic limit |
 | `MPS/Examples/MPUPhases` | Example gates of the classification of symmetric MPUs: conjugation phases and time-reversal classes |
 | `MPS/Examples/MajumdarGhosh` | Majumdar–Ghosh chain: dimer coverings, Hamiltonian, ground space of the parent Hamiltonian, total spin |
 | `MPS/Examples/MultiBlock` | Worked examples and sharpness counterexamples of the fundamental theorem for multi-block and arbitrary tensors: reductions, flags, one-block thresholds, multiplicity, Jordan extensions, periodic irreducible non-normal tensor |
 | `MPS/Examples/NonCartesianSectors` | active sectors that are not Cartesian products: candidates, obstructions, rigidity, blocking-channel and neighbouring-trace counterexamples |
 | `MPS/Examples/PVBS` | Product vacua with boundary states and the W state (its one-particle case): open and periodic ground spaces, parent interaction, exact and uniform gaps, critical gaplessness, localization; W state with open and periodic boundary, isometric blocking, canonical-form length bounds |
+| `MPS/Examples/RepS3` | `Rep(S₃)` symmetry: L-symbols and classification of its four phases |
 | `MPS/Examples/Rings` | Exact rings `ℤ[√2]`, golden integers, Eisenstein integers used to decide letter identities (no tensor network) |
 | `MPS/Examples/Shift` | Shift matrix product unitaries and the physical swap: index at every blocking, source factors and ranks, standard forms, strict and stabilized equivalence, symmetry transport by the swap, conjugation and time-reversal phases |
 | `MPS/Examples/Spin` | Spin operators and the exchange interaction (no tensor network) |
@@ -490,5 +491,7 @@ One directory per model or small family of models. No library module imports an 
 | `PEPS/Examples` | AKLT, GHZ, RVB, classical Gibbs weights as PEPS |
 | `PEPS/Examples/CZX` | CZX PEPS: on-site and boundary symmetry, boundary anomaly, open regions and rectangles |
 | `PEPS/Examples/Cluster` | Two-dimensional and honeycomb cluster states, stabilizers of graph-state circuits |
+| `PEPS/Examples/GaussianFermionic` | a chiral Gaussian fermionic PEPS: Berry curvature, Chern number, gaplessness |
+| `PEPS/Examples/Multigraph` | small tori and the honeycomb lattice as labelled multigraphs: AKLT, RVB, GHZ, cluster, CZX, quantum-double and classical models |
 | `PEPS/Examples/QuantumDouble` | Quantum double models: primal and dual tensors, bond averaging, local and plaquette parent terms, renormalization |
 | `PEPS/Examples/ToricCode` | Toric code: virtual parity, four torus sectors |
