@@ -412,7 +412,7 @@ theorem exists_abs_one_sub_norm_mpvOverlap_polarPosTensor_le_mul (A : MPSTensor 
   have hz : ‖mpvOverlap (polarPosTensor (Kraus.block A q)) (fixedPointTensor σ) M‖ ≤ 1 + B := by
     refine (norm_mpvOverlap_le _ _ M).trans ?_
     rw [hfp, mul_one, norm_mpvState_polarPosTensor_block]
-    nlinarith [hB (q * M), norm_nonneg (mpvState A (q * M))]
+    nlinarith only [hB (q * M)]
   refine le_mul_of_le_mul_exp_of_le hC.le (by linarith) (by positivity) (h q M) ?_
   rw [abs_le]
   constructor <;> linarith [norm_nonneg
@@ -564,8 +564,8 @@ theorem one_sub_norm_inner_smul_inv_norm_le_two_mul {E : Type*} [NormedAddCommGr
   have key : (1 - s / ‖v‖) * ‖v‖ ^ 2 ≤ ‖v‖ ^ 2 - s ^ 2 := by
     rw [sub_mul, one_mul, div_mul_eq_mul_div, sq, ← mul_assoc, mul_div_assoc,
       div_self hc.ne', mul_one]
-    nlinarith
-  nlinarith
+    nlinarith only [h2, hs]
+  nlinarith only [hv, hW0, hW, key]
 
 open scoped Matrix.Norms.L2Operator in
 /-- **Approximation error, normal case, at rate `2γ/ξ`** (arXiv:2307.01696, Lemma 1 and
