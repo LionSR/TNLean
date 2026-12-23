@@ -305,7 +305,7 @@ private theorem mul_fiberDiagMat_apply {ι κ δ : Type*} [Fintype ι] [Fintype 
     mul_eq_zero_of_right _ ((dite_eq_left rfl).trans (ite_eq_right hb))).trans ?_
   exact congrArg _ ((dite_eq_left rfl).trans (ite_eq_left rfl))
 
-private theorem fiberDiagMat_mul {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq κ]
+theorem fiberDiagMat_mul {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq κ]
     {α : ι → κ → Type*} {β : κ → Type*}
     [∀ z c, Fintype (α z c)] [∀ c, Fintype (β c)] [∀ c, DecidableEq (β c)]
     (A B : ∀ c : κ, Matrix ((z : ι) × α z c) ((z : ι) × α z c) ℂ) :
