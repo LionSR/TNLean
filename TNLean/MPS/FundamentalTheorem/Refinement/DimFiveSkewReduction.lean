@@ -84,7 +84,7 @@ private lemma leftMultOfBasis_mulVec {d q n : ℕ}
   have hsum := map_sum bT.equivFun.toLinearMap (fun j ↦ v j •
     (⟨X.val * (bM j).val, (pow_succ' S q).symm ▸ mul_mem_mul X.property (bM j).property⟩ :
       (S ^ (q + 1) : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ)))) Finset.univ
-  simp only [LinearEquiv.coe_coe, LinearEquiv.map_smul] at hsum
+  simp only [LinearEquiv.coe_toLinearMap, LinearEquiv.map_smul] at hsum
   rw [hEq, hsum]; ext i
   simp [Matrix.mulVec, dotProduct, leftMultOfBasis, Finset.sum_apply, mul_comm]
 

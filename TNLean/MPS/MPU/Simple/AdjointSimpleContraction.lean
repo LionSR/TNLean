@@ -147,7 +147,7 @@ private theorem upper_boundary_entries
     ((hU.physicalAdjoint_doubleLayer_boundary_contractions hadjoint i j k l).1)
   simpa only [Matrix.vecMul, dotProduct, Matrix.mul_apply, sum_doubled_bond, Matrix.vec,
     Matrix.one_apply, Equiv.symm_apply_apply, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq',
-    Finset.sum_ite_eq, Finset.mem_univ, if_true, doubleLayerTensor_entry, Pi.smul_apply,
+    Finset.sum_ite_eq, Finset.mem_univ, ite_true, doubleLayerTensor_entry, Pi.smul_apply,
     smul_eq_mul, physicalAdjointTensor_apply, star_star] using h
 
 private theorem lower_boundary_entries

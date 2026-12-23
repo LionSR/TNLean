@@ -481,7 +481,7 @@ theorem blockDiag31One_conj_diag1110 {T Tinv : Matrix (Fin 3) (Fin 3) ℂ} (hTiT
   refine Fin.lastCases ?_ (fun i ↦ ?_) i <;> refine Fin.lastCases ?_ (fun j ↦ ?_) j <;>
     simp only [blockDiag31One_castSucc_castSucc, blockDiag31One_castSucc_last,
       blockDiag31One_last_castSucc, hEntry, Matrix.diagonal_apply, hd, hl, mul_zero, zero_mul,
-      Finset.sum_const_zero, Fin.castSucc_inj, Fin.castSucc_ne_last, if_true, if_false,
+      Finset.sum_const_zero, Fin.castSucc_inj, Fin.castSucc_ne_last, ite_true, ite_false,
       (Fin.castSucc_ne_last _).symm]
 
 /-- If a `3 × 3` submatrix of `M ∈ M_4(ℂ)` has nonzero determinant, then `rank M ≥ 3`. -/

@@ -338,7 +338,7 @@ private theorem leftMulCoordMatrix_mulVec {d n r : ℕ}
     exact Finset.sum_congr rfl fun j _ => by simp
   have hsum := map_sum bT.equivFun.toLinearMap (fun j ↦ v j •
     (⟨X.val * (bM j).val, hSM ▸ mul_mem_mul X.property (bM j).property⟩ : T)) Finset.univ
-  simp only [LinearEquiv.coe_coe, LinearEquiv.map_smul] at hsum
+  simp only [LinearEquiv.coe_toLinearMap, LinearEquiv.map_smul] at hsum
   rw [hEq, hsum]; ext i
   simp [Matrix.mulVec, dotProduct, leftMulCoordMatrix, Finset.sum_apply, mul_comm]
 
