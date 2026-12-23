@@ -256,7 +256,8 @@ private theorem norm_degenerate_ground_commutator_le_gaussian
     calc ‖⟪ψ, L (F ε * B - B * F ε) ψ⟫_ℂ‖
         ≤ ‖ψ‖ * (‖F ε * B - B * F ε‖ * ‖ψ‖) :=
           (norm_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_left (hnorm _) (norm_nonneg ψ))
-      _ ≤ ‖ψ‖ * (K * ‖ψ‖) := by gcongr
+      _ ≤ ‖ψ‖ * (K * ‖ψ‖) := mul_le_mul_of_nonneg_left
+          (mul_le_mul_of_nonneg_right hcomm (norm_nonneg ψ)) (norm_nonneg ψ)
       _ = K * ‖ψ‖ ^ 2 := by ring
   rw [← hz₀_eq]
   have htri : ‖z₀‖ ≤ ‖z₀ - z‖ + ‖z‖ := by
@@ -337,7 +338,9 @@ theorem exists_degenerate_gaussianNegativeFrequency_ground_bound {Δ : ℝ} (hΔ
     refine add_le_add le_rfl (mul_le_mul_of_nonneg_left (add_le_add ?_ le_rfl) (Real.sqrt_nonneg _))
     have hDec : Real.exp (-1 * D_XY) ≤ Real.exp (-ℓ) := Real.exp_le_exp.mpr (by linarith)
     calc (2 * (X.card : ℝ) * Real.exp (-1 * D_XY)) * v * Real.exp (v * T)
-        ≤ (2 * (X.card : ℝ) * Real.exp (-ℓ)) * v * Real.exp (v * T) := by gcongr
+        ≤ (2 * (X.card : ℝ) * Real.exp (-ℓ)) * v * Real.exp (v * T) :=
+          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
+            (mul_le_mul_of_nonneg_left hDec (by positivity)) hv.le) (Real.exp_pos _).le
       _ = (2 * X.card * v) * (Real.exp (-ℓ) * Real.exp (ℓ / 2)) := by rw [htime]; ring
       _ = 2 * X.card * v * Real.exp (-ℓ / 2) := by
           rw [← Real.exp_add, show -ℓ + ℓ / 2 = -ℓ / 2 by ring]
@@ -347,7 +350,9 @@ theorem exists_degenerate_gaussianNegativeFrequency_ground_bound {Δ : ℝ} (hΔ
   calc _ = ‖A‖ * ‖B‖ * (2 * Real.exp (-q / 2) + kernel s⁻¹ 0 *
             ((2 * X.card * Real.exp (-1 * D_XY)) * v * Real.exp (v * T) +
               (2 / T) * Real.exp (-T ^ 2 / (2 * (s : ℝ))))) * ‖ψ‖ ^ 2 := by ring
-    _ ≤ ‖A‖ * ‖B‖ * (C * ((X.card : ℝ) + 1) * Real.exp (-κ * ℓ)) * ‖ψ‖ ^ 2 := by gcongr
+    _ ≤ ‖A‖ * ‖B‖ * (C * ((X.card : ℝ) + 1) * Real.exp (-κ * ℓ)) * ‖ψ‖ ^ 2 :=
+        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hBracket
+          (mul_nonneg (norm_nonneg A) (norm_nonneg B))) (sq_nonneg _)
     _ = _ := by ring
 
 end DegenerateHastingsKoma

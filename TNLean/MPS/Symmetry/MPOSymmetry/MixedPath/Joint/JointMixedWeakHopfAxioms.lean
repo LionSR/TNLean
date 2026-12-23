@@ -439,14 +439,14 @@ private theorem jcore_weakUnit_comul (C : JointWordCore Fus ε hε_l hε_r σ) :
       refine ⟨?_, ?_⟩ <;> exact Finset.sum_eq_zero fun w _ ↦ by
         rcases hoff w with h | h <;> simp [h]
   refine ⟨(PreBialgebraDual.weakUnit_comul_left_iff σ).2 fun x y z ↦ ?_,
-    (PreBialgebraDual.weakUnit_comul_right_iff σ).2 fun x y z ↦ ?_⟩ <;>
-    induction y using jword_span_ind with
-    | h0 => simp | hadd _ _ ih₁ ih₂ => simp [map_add, mul_add, add_mul, ih₁, ih₂]
-    | hsmul _ _ ih => simp [map_smul, ih]
-    | hlet u v =>
-      rw [comul_letter, map_sum, map_sum]
-      first | simpa [TensorProduct.map_tmul] using (hlet x z u v).1
-            | simpa [TensorProduct.map_tmul] using (hlet x z u v).2
+    (PreBialgebraDual.weakUnit_comul_right_iff σ).2 fun x y z ↦ ?_⟩
+  all_goals induction y using jword_span_ind with
+    | h0 => simp only [map_zero, mul_zero, zero_mul]
+    | hadd _ _ ih₁ ih₂ => simp only [map_add, mul_add, add_mul, ih₁, ih₂]
+    | hsmul _ _ ih => simp only [map_smul, mul_smul_comm, smul_mul_assoc, ih]
+    | hlet u v => ?_
+  · rw [comul_letter, map_sum, map_sum]; exact (hlet x z u v).1
+  · rw [comul_letter, map_sum, map_sum]; exact (hlet x z u v).2
 private theorem jcore_comul_one_ne_tmul (C : JointWordCore Fus ε hε_l hε_r σ) :
     Coalgebra.comul (R := ℂ) (1 : PreBialgebraDual σ) ≠ 1 ⊗ₜ[ℂ] 1 := by
   let eB := toBoundarySpaceAlgEquiv (Fus := Fus) (ε := ε) (hε_l := hε_l) (hε_r := hε_r)

@@ -206,8 +206,9 @@ private theorem trace_mul_bondTransfer_sub_smul_one_eq_zero {d k : ℕ}
     rw [heq]; simp_rw [hU', Matrix.mul_one]; exact hU'
   have hsub : bondTransfer A A 1 (h - c • 1) 1 =
       bondTransfer A A 1 h 1 - c • bondTransfer A A 1 (1 : MPOTensor.ChainOperator d 2) 1 := by
-    ext i j
-    simp [bondTransfer, sub_smul, Finset.sum_sub_distrib, Finset.smul_sum, smul_smul]
+    simp only [bondTransfer, LinearMap.sum_apply, LinearMap.sub_apply, LinearMap.smul_apply,
+      Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, sub_smul, Finset.sum_sub_distrib,
+      Finset.smul_sum, smul_smul]
   rw [hsub, hW1, Matrix.mul_sub, Matrix.mul_smul, Matrix.mul_one, Matrix.trace_sub,
     Matrix.trace_smul, hTr, smul_eq_mul, mul_one, hc, sub_self]
 
