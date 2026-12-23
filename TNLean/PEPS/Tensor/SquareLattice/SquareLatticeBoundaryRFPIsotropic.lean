@@ -863,7 +863,8 @@ theorem exists_isotropic_isPEPSBoundaryRFP_not_isRowTransferFixedPoint :
       Finset.sum_eq_single l]
     · simp only [A, V, B, Matrix.of_apply, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul,
         Finset.univ_unique, Fin.default_eq_zero, Finset.sum_singleton, one_mul, true_and]
-      split_ifs <;> simp_all
+      by_cases h1 : u₁ = b₁ <;> by_cases h2 : u₂ = b₂ <;> by_cases h3 : l = r <;>
+        simp [h1, h2, h3]
     · intro m _ hne; simp [A, Ne.symm hne]
     · intro h; exact (h (Finset.mem_univ _)).elim
   have hRFP : IsPEPSBoundaryRFP A U V B := ⟨by simp [U], fin1_isometry, hB_tr, hblock⟩

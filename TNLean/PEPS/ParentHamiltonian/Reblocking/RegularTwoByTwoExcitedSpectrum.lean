@@ -173,11 +173,14 @@ theorem mem_supportedOperators_fineBlockLift {V FV P : Type*} [Fintype V] [Decid
               ManyBody.cutEquiv_symm_apply_not_mem _ _ hv]⟩⟩
         rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun σ₂D _ ↦ ?_
         rw [Finset.sum_eq_single σC (fun σ₂C _ hne ↦ Finset.sum_eq_zero fun r₂D _ ↦
-          Finset.sum_eq_zero fun r₂C _ ↦ by simp [(hsum_eq σ₂D σ₂C r₂D r₂C).1.not.mpr hne])
-          (by simp)]
+          Finset.sum_eq_zero fun r₂C _ ↦ by
+            rw [ite_eq_right ((hsum_eq σ₂D σ₂C r₂D r₂C).1.not.mpr hne), mul_zero, zero_mul,
+              zero_mul])
+          (fun h ↦ absurd (Finset.mem_univ _) h)]
         rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun r₂D _ ↦ ?_
         rw [Finset.sum_eq_single rC (fun r₂C _ hne ↦ by
-          simp [(hsum_eq σ₂D σC r₂D r₂C).2.not.mpr hne]) (by simp)]
+          rw [ite_eq_right ((hsum_eq σ₂D σC r₂D r₂C).2.not.mpr hne), mul_zero, zero_mul])
+          (fun h ↦ absurd (Finset.mem_univ _) h)]
         have hS_true : ∀ v ∉ D, eS.symm (σD, σC) v = eS.symm (σ₂D, σC) v :=
           (hsum_eq σ₂D σC r₂D rC).1.mpr rfl
         have hR_true : ∀ v ∉ D, eR.symm (rD, rC) v = eR.symm (r₂D, rC) v :=
