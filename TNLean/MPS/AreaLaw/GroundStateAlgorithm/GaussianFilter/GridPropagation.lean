@@ -126,7 +126,7 @@ theorem chainGridPropagator_spec (hq : 1 ≤ q) (hwidth : 2 * r + 2 ≤ w)
       have hv : 0 ≤ chainGridLRVelocity := by unfold chainGridLRVelocity; positivity
       exact (norm_chainGridBoundaryTerm_sub_regionExpectation_le hw Φ hHerm hnorm k r s).trans
         (mul_le_mul_of_nonneg_left
-          (Real.exp_le_exp.mpr (by nlinarith [mul_le_mul_of_nonneg_left hst hv]))
+          (Real.exp_le_exp.mpr (by linarith [mul_le_mul_of_nonneg_left hst hv]))
           chainGridLRPrefactor_pos.le)
     have herr := hcompare t (fun _ ↦ chainGridLRPrefactor *
       Real.exp (chainGridLRVelocity * |t| - (r : ℝ) / 2)) fun k s hs ↦ by

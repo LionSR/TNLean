@@ -537,7 +537,7 @@ theorem exists_isPreparedInDepth_chainBlockIsometryState_of_isInjectiveOn (d D :
       (isUnitaryCircuitOn_pairLayerOp hN hr fun k => hKw (W k) (hWu k))
     refine (hc.mono ?_).isUnitaryCircuit
     have : Kw ≤ Kw * L := Nat.le_mul_of_pos_right _ hL1
-    nlinarith
+    linarith
   · exact chainBlockIsometryState_eq_mulVec hd hN hr hdig A ω
       (fun c hc k τ => hU k _ _ τ (hωS c hc k)) hW s
 

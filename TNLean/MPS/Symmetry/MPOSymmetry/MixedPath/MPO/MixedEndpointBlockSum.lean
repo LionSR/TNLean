@@ -415,13 +415,25 @@ theorem mixedEndpointMPO_unitBlock_apply
   obtain ⟨b, rfl⟩ := finSumFinEquiv.surjective b
   simp only [mixedEndpointMPO_physicalEquiv, Matrix.submatrix_apply, Equiv.symm_apply_apply,
     Equiv.apply_eq_iff_eq, Prod.mk.injEq]
-  rcases r with r | r <;> rcases s with s | s <;> rcases k with k | k <;> rcases l with l | l <;>
+  by_cases h : r.isLeft = k.isLeft ∧ s.isLeft = l.isLeft
+  swap
+  · rw [mixedEndpointMPOLetter_eq_zero _ _ _ _ _ _ r s k l h,
+      ite_eq_right fun h' ↦ h ⟨congrArg _ h'.1, congrArg _ h'.2⟩, Matrix.zero_apply]
+    rfl
+  rcases r with r | r <;> rcases s with s | s <;> rcases k with k | k <;> rcases l with l | l
+  all_goals try (simp at h; done)
+  all_goals
+    simp only [mixedEndpointMPOLetter_inl_inl, mixedEndpointMPOLetter_inl_inr,
+      mixedEndpointMPOLetter_inr_inl, mixedEndpointMPOLetter_inr_inr, Fin.sum_univ_one, hT₀, hT₁,
+      hVA₀, hWA₀, hVA₁, hWA₁, Equiv.apply_eq_iff_eq, Prod.mk.injEq, Sum.inl.injEq, Sum.inr.injEq,
+      unitSectorSide, Matrix.ite_apply, Matrix.single_apply, Matrix.zero_apply]
     rcases a with a | a <;> rcases b with b | b <;>
-    simp only [mixedEndpointMPOLetter, unitSectorSide, Fin.sum_univ_one, hT₀, hT₁, hVA₀, hWA₀,
-      hVA₁, hWA₁, Fin.eq_zero a, Fin.eq_zero b, Equiv.apply_eq_iff_eq, Prod.mk.injEq,
-      Sum.inl.injEq, Sum.inr.injEq, reduceCtorEq, false_and, and_false, ↓reduceIte,
-      Matrix.zero_apply, eq_comm]
-  all_goals split_ifs <;> simp_all [Fin.ext_iff]
+      simp only [Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₁₂, Matrix.fromBlocks_apply₂₁,
+        Matrix.fromBlocks_apply₂₂, Matrix.zero_apply, Matrix.of_apply, Matrix.ite_apply,
+        Matrix.one_apply, reduceCtorEq, false_and, and_false, ite_false, ite_self,
+        Fin.eq_zero, and_self, ite_true, eq_comm (a := k),
+        ite_and, mul_ite, mul_one, mul_zero]
+  all_goals split_ifs <;> rfl
 
 /-- For a singleton family (`r = 1`), simultaneous one-site spanning of the active
 mixed operator follows automatically from endpoint injectivity at `m = 1`. -/
@@ -551,10 +563,14 @@ theorem wordTupleSpanTop_mixedEndpointMPO_of_sliceSpan {r : ℕ} {χ₀ χ₁ : 
       obtain ⟨⟨k, l⟩, hk⟩ := finProdFinEquiv.surjective (w 0).2
       refine htr_sum (fun a => ?_) (htr (mixedEndpointPhysicalEquiv D₀ D₁ (.inl r', .inl s))
         (mixedEndpointPhysicalEquiv D₀ D₁ (.inl k, .inl l)))
-      simp only [Matrix.trace, Matrix.diag_apply]
-      rw [← finSumFinEquiv.sum_comp, Fintype.sum_sum_type]
-      simp [Matrix.mul_apply, Matrix.one_apply, ← finSumFinEquiv.sum_comp, Fintype.sum_sum_type,
-        mixedEndpointMPOLetter, MPSTensor.wordTuple, List.ofFn_succ, hr, hk]
+      have hw : MPSTensor.wordTuple T₀ 1 w a =
+          T₀ a (finProdFinEquiv (r', s), finProdFinEquiv (k, l)) := by
+        simp [MPSTensor.wordTuple, List.ofFn_succ, hr, hk]
+      simp only [hw, Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, ← finSumFinEquiv.sum_comp,
+        Fintype.sum_sum_type, mixedEndpointMPO_physicalEquiv, mixedEndpointMPOLetter_inl_inl,
+        Matrix.submatrix_apply, Equiv.symm_apply_apply, Matrix.fromBlocks_apply₁₁,
+        Matrix.fromBlocks_apply₁₂, Matrix.fromBlocks_apply₂₁, Matrix.fromBlocks_apply₂₂,
+        Matrix.zero_apply, mul_zero, Finset.sum_const_zero, add_zero]
   have h11 := hdiag_zero (fun a α β => Δ a (finSumFinEquiv (.inr α)) (finSumFinEquiv (.inr β)))
     hSpan₁ <| by
       rintro _ ⟨w, rfl⟩
@@ -562,28 +578,36 @@ theorem wordTupleSpanTop_mixedEndpointMPO_of_sliceSpan {r : ℕ} {χ₀ χ₁ : 
       obtain ⟨⟨k, l⟩, hk⟩ := finProdFinEquiv.surjective (w 0).2
       refine htr_sum (fun a => ?_) (htr (mixedEndpointPhysicalEquiv D₀ D₁ (.inr r', .inr s))
         (mixedEndpointPhysicalEquiv D₀ D₁ (.inr k, .inr l)))
-      simp only [Matrix.trace, Matrix.diag_apply]
-      rw [← finSumFinEquiv.sum_comp, Fintype.sum_sum_type]
-      simp [Matrix.mul_apply, Matrix.one_apply, ← finSumFinEquiv.sum_comp, Fintype.sum_sum_type,
-        mixedEndpointMPOLetter, MPSTensor.wordTuple, List.ofFn_succ, hr, hk]
+      have hw : MPSTensor.wordTuple T₁ 1 w a =
+          T₁ a (finProdFinEquiv (r', s), finProdFinEquiv (k, l)) := by
+        simp [MPSTensor.wordTuple, List.ofFn_succ, hr, hk]
+      simp only [hw, Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, ← finSumFinEquiv.sum_comp,
+        Fintype.sum_sum_type, mixedEndpointMPO_physicalEquiv, mixedEndpointMPOLetter_inr_inr,
+        Matrix.submatrix_apply, Equiv.symm_apply_apply, Matrix.fromBlocks_apply₁₁,
+        Matrix.fromBlocks_apply₁₂, Matrix.fromBlocks_apply₂₁, Matrix.fromBlocks_apply₂₂,
+        Matrix.zero_apply, mul_zero, Finset.sum_const_zero, add_zero, zero_add]
   have h10 := hcross_zero (fun a β α => Δ a (finSumFinEquiv (.inr β)) (finSumFinEquiv (.inl α)))
     hW₀ hV₁ <| by
       rintro _ ⟨⟨k, r'⟩, rfl⟩ _ ⟨⟨s, l⟩, rfl⟩
       refine htr_sum (fun a => ?_) (htr (mixedEndpointPhysicalEquiv D₀ D₁ (.inl r', .inr s))
         (mixedEndpointPhysicalEquiv D₀ D₁ (.inl k, .inr l)))
-      simp only [Matrix.trace, Matrix.diag_apply]
-      rw [← finSumFinEquiv.sum_comp, Fintype.sum_sum_type]
-      simp [Matrix.mul_apply, ← finSumFinEquiv.sum_comp, Fintype.sum_sum_type,
-        mixedEndpointMPOLetter]
+      simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, ← finSumFinEquiv.sum_comp,
+        Fintype.sum_sum_type, mixedEndpointMPO_physicalEquiv, mixedEndpointMPOLetter_inl_inr,
+        Matrix.submatrix_apply, Equiv.symm_apply_apply, Matrix.fromBlocks_apply₁₁,
+        Matrix.fromBlocks_apply₁₂, Matrix.fromBlocks_apply₂₁, Matrix.fromBlocks_apply₂₂,
+        Matrix.zero_apply, Matrix.of_apply, Fin.sum_univ_one, mul_zero, Finset.sum_const_zero,
+        add_zero, zero_add]
   have h01 := hcross_zero (fun a α β => Δ a (finSumFinEquiv (.inl α)) (finSumFinEquiv (.inr β)))
     hW₁ hV₀ <| by
       rintro _ ⟨⟨k, r'⟩, rfl⟩ _ ⟨⟨s, l⟩, rfl⟩
       refine htr_sum (fun a => ?_) (htr (mixedEndpointPhysicalEquiv D₀ D₁ (.inr r', .inl s))
         (mixedEndpointPhysicalEquiv D₀ D₁ (.inr k, .inl l)))
-      simp only [Matrix.trace, Matrix.diag_apply]
-      rw [← finSumFinEquiv.sum_comp, Fintype.sum_sum_type]
-      simp [Matrix.mul_apply, ← finSumFinEquiv.sum_comp, Fintype.sum_sum_type,
-        mixedEndpointMPOLetter]
+      simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, ← finSumFinEquiv.sum_comp,
+        Fintype.sum_sum_type, mixedEndpointMPO_physicalEquiv, mixedEndpointMPOLetter_inr_inl,
+        Matrix.submatrix_apply, Equiv.symm_apply_apply, Matrix.fromBlocks_apply₁₁,
+        Matrix.fromBlocks_apply₁₂, Matrix.fromBlocks_apply₂₁, Matrix.fromBlocks_apply₂₂,
+        Matrix.zero_apply, Matrix.of_apply, Fin.sum_univ_one, mul_zero, Finset.sum_const_zero,
+        add_zero, zero_add]
   funext a; ext x y
   obtain ⟨x, rfl⟩ := finSumFinEquiv.surjective x
   obtain ⟨y, rfl⟩ := finSumFinEquiv.surjective y

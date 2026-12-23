@@ -276,7 +276,7 @@ theorem regionEntropy_rectRegion_le_of_children (hq : 1 ≤ q) {Cpad : ℕ} {Cbu
     have h1 := Nat.mod_lt (i.1 : ℕ) hP
     have h2 := Nat.mod_lt (i.2 : ℕ) hP
     simp only [col, N, sq]
-    nlinarith
+    nlinarith only [h1, h2]
   have hsub : ∀ i : ι, (ch i).toFinset ⊆ Q.toFinset := fun i ↦
     IntRect.child_subset hr i.1.isLt i.2.isLt
   have hchsafe : ∀ i : ι, IsSafe Λ A D₀ (ch i) := fun i ↦
@@ -351,7 +351,7 @@ theorem regionEntropy_rectRegion_le_of_children (hq : 1 ≤ q) {Cpad : ℕ} {Cbu
       Fintype.card_fin, Fintype.card_fin]
     have := Nat.mul_le_mul h1 hny
     have := Nat.mul_le_mul hnx h2
-    nlinarith
+    linarith
   -- assemble
   set p : ℝ := 1 / (2 * (N : ℝ))
   have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast Nat.one_le_pow _ _ hP
@@ -515,7 +515,7 @@ theorem initialBoxScale_lt_initialBoxRatio_and_lt_sq (q R : ℕ) (J Δ : ℝ) :
   have hM0 : (0 : ℝ) < M := by linarith
   rw [hlam]
   constructor
-  · nlinarith
+  · nlinarith only [hM', h1]
   · have : (1 - p / 2) * M < M := by nlinarith
     nlinarith
 
@@ -551,10 +551,10 @@ theorem boxEntropy_le_initialBoxRatio_mul (hq : 1 ≤ q) (hJ : 0 ≤ J) (hΔ : 0
   have hB : 2 * (2 * (Cpad : ℝ) + 1) * M ≤ (M : ℝ) ^ 2 / 2 := by
     have : 2 * (2 * (Cpad : ℝ) + 1) ≤ M / 2 := by
       simp only [M, initialBoxScale]; push_cast; linarith
-    nlinarith
+    nlinarith only [this]
   change (1 - p) * M ^ 2 + p * (2 * (2 * Cpad + 1) * M) ≤ initialBoxRatio q R J Δ
   simp only [initialBoxRatio]
-  nlinarith
+  nlinarith only [hp0, hB]
 
 /-- **Proposition 3.3 at the named constants** (`prop:initial-box`, `02-initial.tex`,
 lines 596–669): for every safety parameter `D₀ > 2R + 10` and every `r ≥ 1`,
@@ -726,7 +726,7 @@ theorem initialBoxExponent_gain_bounds (q R : ℕ) (J Δ : ℝ) :
     apply (le_div_iff₀ (by linarith : 0 < 2 - p)).2
     have h := mul_le_mul_of_nonneg_left (Real.one_sub_inv_le_log_of_pos hprob) hprob.le
     have hinv := mul_inv_cancel₀ hprob.ne'
-    nlinarith
+    linarith
   rw [one_sub_initialBoxExponent_eq]
   constructor
   · simpa only [div_div] using div_le_div_of_nonneg_right hlower hlog

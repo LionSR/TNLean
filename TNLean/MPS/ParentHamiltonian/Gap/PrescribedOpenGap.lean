@@ -68,13 +68,13 @@ theorem hamiltonian_parentChainInteraction_gap_of_sparse_grouped_and_terminal
       ((parentChainInteraction A (2 * p) N).restrict fun i ↦ N - 2 * p ≤ i.val ∧ i.val + 2 * p ≤
           N).hamiltonian
   have hMN : p * M ≤ N := by dsimp [N]; omega
-  have hRN : 2 * p ≤ N := by nlinarith
+  have hRN : 2 * p ≤ N := by nlinarith only [hM, hMN]
   have hsqrt : 1 ≤ Real.sqrt 2 := by
-    nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2), Real.sqrt_nonneg 2]
+    nlinarith only [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2), Real.sqrt_nonneg 2]
   have hεs : ε * Real.sqrt 2 < 1 := (lt_div_iff₀ (by positivity)).mp hεlt
   have hκ : 0 ≤ κ := sq_nonneg _
   have hκone : κ ≤ 1 := by dsimp [κ]; nlinarith [mul_nonneg hε (le_trans zero_le_one hsqrt)]
-  have hc : ε < 1 := by nlinarith [mul_le_mul_of_nonneg_left hsqrt hε]
+  have hc : ε < 1 := by linarith [mul_le_mul_of_nonneg_left hsqrt hε]
   have hSparse := sparseGrouped_projection_bound_of_grouped_c3
     A hp hMN hε hεlt
     (grouped_martingaleDifference_norm_le_of_projector_defect_of_le A hp hMN
@@ -111,7 +111,7 @@ theorem hamiltonian_parentChainInteraction_gap_of_sparse_grouped_and_terminal
   · let L := 2 * p - q
     let K := p * M - L
     have hLp : p ≤ L := by dsimp [L]; omega
-    have hpM : 2 * p ≤ p * M := by nlinarith
+    have hpM : 2 * p ≤ p * M := by nlinarith only [hM]
     have hKL : K + L = p * M := by
       exact Nat.sub_add_cancel ((Nat.sub_le (2 * p) q).trans hpM)
     have hLq : L + q = 2 * p := by dsimp [L]; omega
@@ -173,14 +173,14 @@ theorem eventually_toTensorFromBlocks_hamiltonian_parentChainInteraction_gap_ge_
     linarith
   have hcoef : 1 - η / 2 ≤ (1 - ε * Real.sqrt 2) ^ 2 := by
     rw [hεsqrt]
-    nlinarith [sq_nonneg η]
+    linarith [sq_nonneg η]
   have hcoefsharp : 1 - η ≤ (1 - ε * Real.sqrt 2) ^ 2 * (1 - ε) := by
     have hεsmall : ε ≤ η / 4 := by
-      nlinarith [mul_le_mul_of_nonneg_left hsqrtone hε.le]
+      linarith [mul_le_mul_of_nonneg_left hsqrtone hε.le]
     have hκone : (1 - ε * Real.sqrt 2) ^ 2 ≤ 1 := by
       rw [hεsqrt]
-      nlinarith
-    nlinarith [mul_nonneg (sub_nonneg.mpr hκone) hε.le]
+      nlinarith only [hη, hηone]
+    linarith only [hcoef, hεsmall, hκone, mul_nonneg (sub_nonneg.mpr hκone) hε.le]
   obtain ⟨S, hS, hSpan⟩ := exists_positive_wordTupleSpanTop_of_isNormal
     (fun j ↦ isNormal_of_hasComplementaryFixedPointGap_with_posDef (hP j) (hρ j))
     (fun j ↦ NeZero.pos _) hDistinct

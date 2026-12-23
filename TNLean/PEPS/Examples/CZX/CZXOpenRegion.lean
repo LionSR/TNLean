@@ -113,6 +113,9 @@ theorem openRegionWeight_czxPEPS (R : Finset (TorusVertex width height))
       simp [hμ, hz]
     · simp [hμ]
 
+-- Unification of open-region weights must not unfold their defining sums.
+attribute [local irreducible] openRegionWeight
+
 /-- Different boundary basis vectors have disjoint physical supports under the
 actual CZX region map. Source: the plaquette support of CLW11, lines 330–345. -/
 theorem openRegionWeight_czxPEPS_disjoint
@@ -191,7 +194,8 @@ theorem openRegionWeight_czxPlaquettePhysical (R : Finset (TorusVertex width hei
     (fun e => czxPlaquetteBondConfig q e.val) (fun v => czxPlaquettePhysical q v.val)).trans
   apply ite_eq_left
   refine ⟨fun e => czxPlaquetteBondConfig q e.val, rfl, ?_⟩
-  simp [regionIncidentWeight, component_czxPlaquettePhysical]
+  simp only [regionIncidentWeight, component_czxPlaquettePhysical, Finset.prod_const_one, ne_eq,
+    one_ne_zero, not_false_eq_true]
 
 open Classical in
 /-- A global plaquette configuration on the complement selects exactly its
@@ -249,6 +253,6 @@ theorem stateCoeff_czxPlaquetteComplement
     have he : μ ≠ (fun e ↦ czxPlaquetteBondConfig q e.val) := hμ
     rw [ite_eq_right he] at h
     rw [h, mul_zero]
-  · simp
+  · exact fun h ↦ absurd (Finset.mem_univ ν) h
 
 end TNLean.PEPS

@@ -114,7 +114,7 @@ private theorem card_pitchCornerBox_le (o : ℝ × ℝ) (k ℓ p : ℕ)
     apply card_floor_interval_le_two
     apply (div_le_iff₀ hs).mpr
     rw [add_mul, div_mul_cancel₀ _ hs.ne']
-    nlinarith
+    linarith
   dsimp [pitchCornerBox, dyadicCellIndex]
   rw [Finset.card_product]
   exact Nat.mul_le_mul (hc _ _ _) (hc _ _ _)

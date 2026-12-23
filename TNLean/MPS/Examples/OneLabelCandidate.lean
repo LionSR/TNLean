@@ -127,8 +127,12 @@ def oneLabelCoefInt : Fin 2 → ℤ := ![25, 7]
 private theorem oneLabel_letter_int (a : Fin 4 × Fin 4) :
     (2 : ℤ) • oneLabelStackedInt a =
       ∑ s, oneLabelCoefInt s • pairBlockInt (fun _ => oneLabelMInt) s a := by
-  revert a
-  decide +kernel
+  have h : (2 : ℤ) • ∑ j, pairKron (oneLabelAInt j) (oneLabelAInt j) =
+      ∑ s, (oneLabelCoefInt s * 1) • pairProjInt s := by decide +kernel
+  refine (stackedPair_int_identity (oneLabelAInt a.1) (oneLabelAInt a.2) oneLabelAInt oneLabelAInt
+    oneLabelCoefInt (fun _ => 1) h).trans ?_
+  simp only [one_smul]
+  rfl
 
 private theorem oneLabel_scalar (s : Fin 2) :
     (((2 : ℤ) : ℂ)) * (oneLabelWeights s * ((2 : ℂ)⁻¹ * (25 : ℂ)⁻¹)) =

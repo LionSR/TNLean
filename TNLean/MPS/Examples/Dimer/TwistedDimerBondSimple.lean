@@ -83,13 +83,25 @@ theorem sigmaDimer_isInjective : Kraus.IsInjective sigmaDimer := by
 theorem sigmaDimer_sum_conjTranspose_mul :
     (∑ i : Fin 4 × Fin 4, (sigmaDimer i)ᴴ * sigmaDimer i) =
     (25 / 32 : ℂ) • (1 : Matrix (Fin 4) (Fin 4) ℂ) := by
-  simp only [Fintype.sum_prod_type, sigmaDimer,
-    Matrix.conjTranspose_single,
-    Matrix.single_mul_single_same, Complex.star_def, Complex.conj_ofReal]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    norm_num [bondSiteEquiv, finProdFinEquiv, Fin.divNat, Fin.modNat, Cmat,
-      cDiag_eq, cOff_eq, Fin.sum_univ_succ, Matrix.single_apply, Matrix.one_apply]
+  have hsum : ∑ a : Fin 2, ∑ b : Fin 2, (Cmat 0 a b : ℂ) * (Cmat 0 a b : ℂ) = 25 / 32 := by
+    simp [Fin.sum_univ_two, Cmat, cDiag_eq, cOff_eq]
+    norm_num
+  have hterm (a b : Bond) :
+      (sigmaDimer (bondSiteEquiv a, bondSiteEquiv b))ᴴ *
+          sigmaDimer (bondSiteEquiv a, bondSiteEquiv b) =
+        ((Cmat 0 a.1 b.1 : ℂ) * (Cmat 0 a.1 b.1 : ℂ)) •
+          Matrix.single (bondSiteEquiv (a.2, b.2)) (bondSiteEquiv (a.2, b.2)) (1 : ℂ) := by
+    simp only [sigmaDimer, Equiv.symm_apply_apply, Matrix.conjTranspose_single,
+      Matrix.single_mul_single_same, Complex.star_def, Complex.conj_ofReal, Matrix.smul_single,
+      smul_eq_mul, mul_one]
+  have hone : ∑ a : Fin 2, ∑ b : Fin 2,
+      Matrix.single (bondSiteEquiv (a, b)) (bondSiteEquiv (a, b)) (1 : ℂ) = 1 := by
+    rw [← Matrix.diagonal_one, ← Matrix.sum_single_eq_diagonal, ← bondSiteEquiv.sum_comp,
+      Fintype.sum_prod_type]
+  rw [← (bondSiteEquiv.prodCongr bondSiteEquiv).sum_comp, ← hone, ← hsum]
+  simp only [Equiv.prodCongr_apply, Prod.map_apply, hterm, Fintype.sum_prod_type,
+    Fin.sum_univ_two]
+  module
 
 /-- The positive normalizing scalar `4 √2 / 5`, written using the shared
 complex square-root constant. -/

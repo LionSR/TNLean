@@ -169,7 +169,7 @@ theorem typicalProjection_failure_le_stretchedExp (hq : 1 ≤ q) (R : ℕ)
     refine (cutLogBudget_le_edgeBoundary hq R Y).trans ?_
     rw [mul_assoc]
     refine mul_le_mul_of_nonneg_left ?_ (by linarith)
-    nlinarith
+    linarith
   set D := Real.sqrt ((1 + J / Δ) * (tailParameterConstant q R * (1 + C₀)))
   have hD : 0 < D := Real.sqrt_pos.mpr (by positivity)
   have hsqrt : Real.sqrt ((1 + J / Δ) * B) ≤ D * (n : ℝ) ^ ((1 : ℝ) / 2) := by

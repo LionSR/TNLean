@@ -49,34 +49,63 @@ def coordinateInt : Fin 8 → Fin 3 → ℤ :=
 def controlLinearCombination (v : Fin 3 → ℂ) (j : Fin 8) : ℂ :=
   ∑ k, ((coordinateInt j k : ℂ) / 15) * v k
 
+/-- The squared modulus of a coordinate is a quadratic form in the coefficients. -/
+private theorem normSq_controlLinearCombination (v : Fin 3 → ℂ) (j : Fin 8) :
+    225 * Complex.normSq (controlLinearCombination v j) =
+      (coordinateInt j 0 : ℝ) ^ 2 * Complex.normSq (v 0) +
+        (coordinateInt j 1 : ℝ) ^ 2 * Complex.normSq (v 1) +
+        (coordinateInt j 2 : ℝ) ^ 2 * Complex.normSq (v 2) +
+        2 * (coordinateInt j 0 * coordinateInt j 1 *
+              ((v 0).re * (v 1).re + (v 0).im * (v 1).im) +
+            coordinateInt j 0 * coordinateInt j 2 *
+              ((v 0).re * (v 2).re + (v 0).im * (v 2).im) +
+            coordinateInt j 1 * coordinateInt j 2 *
+              ((v 1).re * (v 2).re + (v 1).im * (v 2).im)) := by
+  have h : controlLinearCombination v j =
+      (1 / 15 : ℝ) * ((coordinateInt j 0 : ℝ) * v 0 + (coordinateInt j 1 : ℝ) * v 1 +
+        (coordinateInt j 2 : ℝ) * v 2) := by
+    rw [controlLinearCombination, Fin.sum_univ_three]
+    push_cast
+    ring
+  rw [h, Complex.normSq_mul, Complex.normSq_ofReal]
+  simp only [Complex.normSq_apply, Complex.add_re, Complex.add_im, Complex.re_ofReal_mul,
+    Complex.im_ofReal_mul]
+  ring
+
 /-- No complex linear combination of the three coordinate functions has unit modulus
 at every control label. Source: the rank-three obstruction in Section 2 of
 `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`. -/
 theorem not_forall_normSq_controlLinearCombination (v : Fin 3 → ℂ) :
     ¬ ∀ j, Complex.normSq (controlLinearCombination v j) = 1 := by
   intro hv
-  have h₀ := hv 0
-  have h₁ := hv 1
-  have h₂ := hv 2
-  have h₃ := hv 3
-  have h₄ := hv 4
-  have h₅ := hv 5
-  norm_num [controlLinearCombination, coordinateInt, Fin.sum_univ_three]
-    at h₀ h₁ h₂ h₃ h₄ h₅
-  norm_num [Complex.normSq_apply, Complex.add_re, Complex.add_im,
-    Complex.mul_re, Complex.mul_im, Complex.neg_re, Complex.neg_im] at h₀ h₁ h₂ h₃ h₄ h₅
+  have h (j : Fin 8) := normSq_controlLinearCombination v j
+  simp only [hv, mul_one] at h
+  have h₀ : Complex.normSq (v 0) = 1 := by
+    have := h 0
+    simp [coordinateInt] at this
+    linarith only [this]
+  have h₁ : Complex.normSq (v 1) = 1 := by
+    have := h 1
+    simp [coordinateInt] at this
+    linarith only [this]
+  have h₂ : Complex.normSq (v 2) = 1 := by
+    have := h 2
+    simp [coordinateInt] at this
+    linarith only [this]
+  have h₃ := h 3
+  have h₄ := h 4
+  have h₅ := h 5
+  norm_num [coordinateInt, h₀, h₁, h₂] at h₃ h₄ h₅
   have h₀₁ : (v 0).re * (v 1).re + (v 0).im * (v 1).im = 0 := by
-    linear_combination (25 / 24) * h₃ - (3 / 8) * h₀ - (2 / 3) * h₁
+    linarith only [h₃]
   have h₀₂ : (v 0).re * (v 2).re + (v 0).im * (v 2).im = 0 := by
-    linear_combination (3 / 4) * h₄ + (3 / 2) * h₅ -
-      (3 / 4) * h₀ - (1 / 2) * h₁ - h₂ + h₀₁
+    linarith only [h₄, h₅, h₀₁]
   have h₁₂ : (v 1).re * (v 2).re + (v 1).im * (v 2).im = 0 := by
-    linear_combination (3 / 2) * h₄ + (3 / 4) * h₅ -
-      (1 / 2) * h₀ - (3 / 4) * h₁ - h₂ + h₀₁
-  clear hv h₃ h₄ h₅
+    linarith only [h₄, h₅, h₀₁]
+  clear h hv h₃ h₄ h₅
   have hz : ∀ i, v i ≠ 0 := by
     intro i hi
-    fin_cases i <;> simp_all
+    fin_cases i <;> simp_all only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, map_zero, zero_ne_one]
   have ho : Pairwise (fun i j : Fin 3 => inner ℝ (v i) (v j) = 0) := by
     intro i j hij
     fin_cases i <;> fin_cases j <;>
@@ -108,28 +137,40 @@ theorem controlDiagonal_not_mem_unitaryGroup (v : Fin 3 → ℂ) :
 def pauliCombination (v : Fin 3 → ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
   ∑ k, (v k : ℂ) • SpinCover.pauli k
 
+private theorem pauliCombination_eq (v : Fin 3 → ℝ) :
+    pauliCombination v =
+      !![(v 2 : ℂ), v 0 - v 1 * Complex.I; v 0 + v 1 * Complex.I, -(v 2 : ℂ)] := by
+  rw [pauliCombination, Fin.sum_univ_three]
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [sub_eq_add_neg]
+
 /-- A real Pauli combination squares to its squared Euclidean length times the identity. -/
 theorem pauliCombination_mul_self (v : Fin 3 → ℝ) :
     pauliCombination v * pauliCombination v =
       ((∑ k, v k ^ 2 : ℝ) : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    refine Complex.ext ?_ ?_ <;>
-    simp [pauliCombination, SpinCover.pauli, Matrix.mul_apply,
-      Fin.sum_univ_two, Fin.sum_univ_three, Matrix.smul_apply, smul_eq_mul,
-      Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im, pow_two] <;> ring
+  rw [pauliCombination_eq, Matrix.mul_fin_two, Matrix.one_fin_two, Matrix.smul_of,
+    Fin.sum_univ_three]
+  simp only [Matrix.smul_cons, Matrix.smul_empty, smul_eq_mul, mul_one, mul_zero]
+  push_cast
+  have h₀₀ : (v 2 * v 2 + (v 0 - v 1 * Complex.I) * (v 0 + v 1 * Complex.I) : ℂ) =
+      v 0 ^ 2 + v 1 ^ 2 + v 2 ^ 2 := by linear_combination -(v 1 : ℂ) ^ 2 * Complex.I_sq
+  have h₀₁ : (v 2 * (v 0 - v 1 * Complex.I) + (v 0 - v 1 * Complex.I) * -v 2 : ℂ) = 0 := by ring
+  have h₁₀ : ((v 0 + v 1 * Complex.I) * v 2 + -v 2 * (v 0 + v 1 * Complex.I) : ℂ) = 0 := by ring
+  have h₁₁ : ((v 0 + v 1 * Complex.I) * (v 0 - v 1 * Complex.I) + -v 2 * -v 2 : ℂ) =
+      v 0 ^ 2 + v 1 ^ 2 + v 2 ^ 2 := by linear_combination -(v 1 : ℂ) ^ 2 * Complex.I_sq
+  rw [h₀₀, h₀₁, h₁₀, h₁₁]
 
 /-- Every real Pauli combination is Hermitian. -/
 theorem pauliCombination_conjTranspose (v : Fin 3 → ℝ) :
     (pauliCombination v).conjTranspose = pauliCombination v := by
+  rw [pauliCombination_eq]
   ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [pauliCombination, SpinCover.pauli, Matrix.conjTranspose_apply,
-      Fin.sum_univ_three]
+  fin_cases i <;> fin_cases j <;> simp [Matrix.conjTranspose_apply, sub_eq_add_neg]
 
 /-- Each integer coordinate row has squared Euclidean length `15²`. -/
 theorem coordinateInt_sum_sq (j : Fin 8) : ∑ k, coordinateInt j k ^ 2 = 225 := by
-  revert_decide_kernel j
+  rw [Fin.sum_univ_three]
+  fin_cases j <;> norm_num [coordinateInt]
 
 /-- The one-qubit Hermitian block selected by a control label. -/
 def oneSite (j : Fin 8) : Matrix (Fin 2) (Fin 2) ℂ :=
@@ -326,9 +367,26 @@ private def preparation (b c : Fin 2) (k : Fin 3) : ℂ :=
 private theorem firstControl_mulVec (a b c : Fin 2) (k : Fin 3) :
     (firstControl a *ᵥ preparation b c) k =
       (coordinateInt (controlWordIndex a b c) k : ℂ) / 15 := by
-  fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases k <;>
-    norm_num [firstControl, preparation, twoBits, controlWordIndex, coordinateInt, Matrix.mulVec,
-      dotProduct, Fin.sum_univ_three, Matrix.one_apply, smul_eq_mul]
+  by_cases ha : a = 0
+  · subst ha
+    rw [firstControl, ite_eq_left rfl, Matrix.one_mulVec]
+    rfl
+  have ha₁ : a = 1 := Fin.eq_one_of_ne_zero a ha
+  subst ha₁
+  have h : (3 : ℂ) * coordinateInt (controlWordIndex 1 b c) k =
+      3 * coordinateInt (twoBits b c) k - 2 * (coordinateInt (twoBits b c) 0 +
+        coordinateInt (twoBits b c) 1 + coordinateInt (twoBits b c) 2) := by
+    exact_mod_cast (show ∀ (b c : Fin 2) (k : Fin 3),
+      3 * coordinateInt (controlWordIndex 1 b c) k =
+        3 * coordinateInt (twoBits b c) k - 2 * (coordinateInt (twoBits b c) 0 +
+          coordinateInt (twoBits b c) 1 + coordinateInt (twoBits b c) 2) by decide) b c k
+  have hone : ((Matrix.of fun _ _ ↦ 1 : Matrix (Fin 3) (Fin 3) ℂ) *ᵥ preparation b c) k =
+      preparation b c 0 + preparation b c 1 + preparation b c 2 := by
+    simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three]
+  rw [firstControl, ite_eq_right ha, Matrix.sub_mulVec, Matrix.one_mulVec, Matrix.smul_mulVec,
+    Pi.sub_apply, Pi.smul_apply, hone, smul_eq_mul]
+  simp only [preparation]
+  linear_combination -h / 45
 
 private def physicalPair (s : Fin 4) : Fin 2 × Fin 2 :=
   (finProdFinEquiv (m := 2) (n := 2)).symm s

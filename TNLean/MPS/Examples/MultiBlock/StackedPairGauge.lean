@@ -187,6 +187,52 @@ theorem stackedPair_letter_identity {B : MPTensor α (Fin 16)} {C : Fin 2 → MP
         refine Finset.sum_congr rfl fun s _ => ?_
         rw [smul_smul, hscal s, mul_comm]
 
+/-! ### Letter identities of products of tensor pairs -/
+
+/-- The Kronecker product of two one-bond matrices, in the coordinates `Fin 4` of a pair. -/
+def pairKron (P Q : Matrix (Fin 2) (Fin 2) ℤ) : Matrix (Fin 4) (Fin 4) ℤ :=
+  (P ⊗ₖ Q).submatrix (finProdFinEquiv (m := 2) (n := 2)).symm
+    (finProdFinEquiv (m := 2) (n := 2)).symm
+
+private theorem pairReorder_symm_pair (L₁ R₁ L₂ R₂ : Fin 2) :
+    pairReorder.symm (finProdFinEquiv (m := 4) (n := 4)
+        (finProdFinEquiv (m := 2) (n := 2) (L₁, R₁),
+          finProdFinEquiv (m := 2) (n := 2) (L₂, R₂))) =
+      (finProdFinEquiv (m := 2) (n := 2) (R₁, L₂), finProdFinEquiv (m := 2) (n := 2) (L₁, R₂)) := by
+  revert L₁ R₁ L₂ R₂
+  decide
+
+/-- **The integer letter identity from its inner bond.** If the letters of the two stacked
+tensors are products `P ⊗ U_j` and `V_j ⊗ Q`, the outer factors `P` and `Q` pass through the
+stacked product, and its letter identity reduces to the identity
+`2 ∑_j U_j ⊗ V_j = ∑_s k_s t_s Π_s` between four-by-four matrices on the inner bond. -/
+theorem stackedPair_int_identity {ι : Type*} [Fintype ι] (P Q : Matrix (Fin 2) (Fin 2) ℤ)
+    (U V : ι → Matrix (Fin 2) (Fin 2) ℤ) (k t : Fin 2 → ℤ)
+    (h : (2 : ℤ) • ∑ j, pairKron (U j) (V j) = ∑ s, (k s * t s) • pairProjInt s) :
+    (2 : ℤ) • (∑ j, pairKron P (U j) ⊗ₖ pairKron (V j) Q).submatrix
+        (finProdFinEquiv (m := 4) (n := 4)).symm (finProdFinEquiv (m := 4) (n := 4)).symm =
+      ∑ s, k s • (pairProjInt s ⊗ₖ (t s • pairKron P Q)).submatrix
+        pairReorder.symm pairReorder.symm := by
+  ext x y
+  obtain ⟨⟨x₁, x₂⟩, rfl⟩ := (finProdFinEquiv (m := 4) (n := 4)).surjective x
+  obtain ⟨⟨L₁, R₁⟩, rfl⟩ := (finProdFinEquiv (m := 2) (n := 2)).surjective x₁
+  obtain ⟨⟨L₂, R₂⟩, rfl⟩ := (finProdFinEquiv (m := 2) (n := 2)).surjective x₂
+  obtain ⟨⟨y₁, y₂⟩, rfl⟩ := (finProdFinEquiv (m := 4) (n := 4)).surjective y
+  obtain ⟨⟨L₁', R₁'⟩, rfl⟩ := (finProdFinEquiv (m := 2) (n := 2)).surjective y₁
+  obtain ⟨⟨L₂', R₂'⟩, rfl⟩ := (finProdFinEquiv (m := 2) (n := 2)).surjective y₂
+  have hin := congrFun (congrFun h (finProdFinEquiv (m := 2) (n := 2) (R₁, L₂)))
+    (finProdFinEquiv (m := 2) (n := 2) (R₁', L₂'))
+  simp only [Matrix.smul_apply, Matrix.sum_apply, Matrix.submatrix_apply, pairKron,
+    Matrix.kroneckerMap_apply, Equiv.symm_apply_apply, pairReorder_symm_pair, smul_eq_mul]
+    at hin ⊢
+  calc 2 * ∑ j, P L₁ L₁' * U j R₁ R₁' * (V j L₂ L₂' * Q R₂ R₂')
+      = P L₁ L₁' * Q R₂ R₂' * (2 * ∑ j, U j R₁ R₁' * V j L₂ L₂') := by
+        simp only [Finset.mul_sum]
+        exact Finset.sum_congr rfl fun j _ => by ring
+    _ = _ := by
+        rw [hin, Finset.mul_sum]
+        exact Finset.sum_congr rfl fun s _ => by ring
+
 /-! ### Normality at blocking length one -/
 
 /-- **Normality from a table of scaled matrix units.** A tensor whose letters are rescaled

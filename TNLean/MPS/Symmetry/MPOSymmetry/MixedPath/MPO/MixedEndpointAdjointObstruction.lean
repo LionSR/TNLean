@@ -33,6 +33,9 @@ open scoped Matrix BigOperators ComplexOrder
 
 namespace MPSTensor.MPOSymmetry.MixedEndpointAdjointObstruction
 
+-- `simp` would otherwise search for a nonemptiness instance of every index type it meets.
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero
+
 /-- A non-Hermitian virtual involution, similar to `diag(1,-1)`. -/
 def virtualInvolution : Matrix (Fin 2) (Fin 2) ℂ := !![3, -4; 2, -3]
 
@@ -70,6 +73,21 @@ theorem virtualInvolution_mul_self : virtualInvolution * virtualInvolution = 1 :
   fin_cases i <;> fin_cases j <;>
     norm_num [virtualInvolution, Matrix.mul_apply, Fin.sum_univ_succ]
 
+/-- The four endpoint letters as explicit matrices. -/
+private theorem endpoint_eq (i : Fin 4) :
+    endpoint i = ![!![2, -2; 1, -1], !![-2, 4; -1, 2], !![1, -1; 1, -1], !![-1, 2; -1, 2]] i := by
+  fin_cases i <;> (ext j k; fin_cases j <;> fin_cases k <;> rfl)
+
+/-- Conjugation by the virtual involution multiplies each endpoint letter by its physical sign. -/
+private theorem virtualInvolution_mul_endpoint_mul (i : Fin 4) :
+    virtualInvolution * endpoint i * virtualInvolution =
+      (![1, -1, -1, 1] : Fin 4 → ℂ) i • endpoint i := by
+  rw [endpoint_eq, virtualInvolution]
+  fin_cases i <;>
+    simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Matrix.cons_val, Matrix.mul_fin_two,
+      Matrix.smul_of, Matrix.smul_cons, smul_eq_mul, Matrix.smul_empty] <;>
+    norm_num
+
 /-- The displayed endpoint letters span the full two-by-two matrix algebra. -/
 theorem endpoint_isInjective : Kraus.IsInjective endpoint := by
   let R : Matrix (Fin 4) (Fin 4) ℂ :=
@@ -92,10 +110,19 @@ theorem endpoint_action :
   letter := by
     intro i
     ext j k
-    fin_cases i <;> fin_cases j <;> fin_cases k <;>
-      norm_num [MPOTensor.actTensor, endpointMPO, physicalInvolution, endpoint,
-        endpointCoefficients, virtualInvolution, Matrix.mul_apply, Fin.sum_univ_succ,
-        Matrix.diagonal_apply, finProdFinEquiv, Matrix.vecMul, dotProduct]
+    obtain ⟨⟨α, a⟩, rfl⟩ := finProdFinEquiv.surjective j
+    obtain ⟨⟨β, b⟩, rfl⟩ := finProdFinEquiv.surjective k
+    obtain rfl := Fin.eq_zero α
+    obtain rfl := Fin.eq_zero β
+    rw [MPOTensor.actTensor_apply_finProdFinEquiv, Fin.sum_univ_one]
+    have hidx (c : Fin 2) : finProdFinEquiv ((0 : Fin 1), c) = c := by
+      fin_cases c <;> rfl
+    simp only [endpointMPO, physicalInvolution, Matrix.diagonal_apply, ite_mul, zero_mul,
+      Finset.sum_ite_eq, Finset.mem_univ, ite_true]
+    refine Eq.trans ?_ (congrFun (congrFun (virtualInvolution_mul_endpoint_mul i).symm
+      (finProdFinEquiv ((0 : Fin 1), a))) (finProdFinEquiv ((0 : Fin 1), b)))
+    rw [hidx, hidx]
+    rfl
 
 /-- The scalar endpoint is injective. -/
 theorem scalarEndpoint_isInjective : Kraus.IsInjective scalarEndpoint := by
@@ -181,6 +208,20 @@ theorem scalar_adjoint_closed (X : Matrix (Fin 1) (Fin 1) ℂ) (N : ℕ) :
   refine ⟨X.map (starRingEnd ℂ), ?_⟩
   rw [MPOTensor.conjTranspose_mpoWithBoundary, physicalAdjointTensor_scalarMPO]
 
+/-- The letters of the mixed MPO used below. -/
+theorem mixedMPO_letters :
+    mixedMPO (0, 0) = Matrix.single 0 0 1 ∧ mixedMPO (2, 2) = Matrix.single 0 1 3 ∧
+    mixedMPO (2, 5) = Matrix.single 0 1 2 ∧ mixedMPO (5, 2) = Matrix.single 0 1 (-4) ∧
+    mixedMPO (6, 6) = Matrix.single 1 0 3 ∧ mixedMPO (8, 8) = Matrix.single 1 1 1 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> ext a b <;> fin_cases a <;> fin_cases b <;>
+    first
+    | exact (rfl : (0 : ℂ) = 0)
+    | norm_num [mixedMPO, mixedEndpointMPO,
+        mixedEndpointMPOLetter, mixedEndpointPhysicalEquiv, endpointMPO, scalarMPO,
+        physicalInvolution, virtualInvolution, Matrix.diagonal_apply,
+        Matrix.single_apply, Fin.sum_univ_succ, finSumFinEquiv, finProdFinEquiv,
+        Fin.addCases, Fin.divNat, Fin.modNat, Matrix.one_apply]
+
 /-- The mixed MPO itself is one-site injective as a tensor on the pair alphabet; failure of
 adjoint closure is not caused by redundant MPO bonds. -/
 theorem mixedMPO_isInjective : Kraus.IsInjective mixedMPO := by
@@ -191,13 +232,9 @@ theorem mixedMPO_isInjective : Kraus.IsInjective mixedMPO := by
   let c : ℂ := if i = j then 1 else 1 / 3
   have h : Matrix.single i j (1 : ℂ) =
       c • mixedMPO (r, r) := by
-    ext a b
-    fin_cases i <;> fin_cases j <;> fin_cases a <;> fin_cases b <;>
-      norm_num [r, c, mixedMPO, mixedEndpointMPO,
-        mixedEndpointMPOLetter, mixedEndpointPhysicalEquiv, endpointMPO, scalarMPO,
-        physicalInvolution, virtualInvolution, Matrix.diagonal_apply,
-        Matrix.single_apply, Fin.sum_univ_succ, finSumFinEquiv, finProdFinEquiv,
-        Fin.addCases, Fin.divNat, Fin.modNat, Matrix.one_apply]
+    obtain ⟨h0, h2, _, _, h6, h8⟩ := mixedMPO_letters
+    fin_cases i <;> fin_cases j <;>
+      simp [r, c, h0, h2, h6, h8, Matrix.smul_single]
   rw [h]
   exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨(r, r), rfl⟩)
 
@@ -205,13 +242,11 @@ private theorem mixed_boundary_entries (Y : Matrix (Fin 2) (Fin 2) ℂ) :
     MPOTensor.mpoWithBoundary mixedMPO Y 2 ![0, 2] ![0, 2] = 3 * Y 1 0 ∧
     MPOTensor.mpoWithBoundary mixedMPO Y 2 ![0, 2] ![0, 5] = 2 * Y 1 0 ∧
     MPOTensor.mpoWithBoundary mixedMPO Y 2 ![0, 5] ![0, 2] = -4 * Y 1 0 := by
-  refine ⟨?_, ?_, ?_⟩ <;>
-  norm_num [MPOTensor.mpoWithBoundary, List.ofFn_succ, MPOTensor.evalWord,
-    mixedMPO, mixedEndpointMPO, mixedEndpointMPOLetter, mixedEndpointPhysicalEquiv,
-    endpointMPO, scalarMPO, physicalInvolution, virtualInvolution,
-    Matrix.trace, Matrix.mul_apply, Fin.sum_univ_succ, Matrix.diagonal_apply,
-    finSumFinEquiv, finProdFinEquiv, Fin.addCases, Fin.divNat, Fin.modNat, Matrix.one_apply]
-  <;> ring
+  obtain ⟨h0, h2, h25, h52, _, _⟩ := mixedMPO_letters
+  have h (a b c e : Fin 9) : MPOTensor.mpoWithBoundary mixedMPO Y 2 ![a, b] ![c, e] =
+      (Y * (mixedMPO (a, c) * mixedMPO (b, e))).trace := by
+    simp [MPOTensor.mpoWithBoundary, List.ofFn_succ, MPOTensor.evalWord]
+  simp [h, h0, h2, h25, h52, Matrix.trace_mul_single, mul_comm]
 
 /-- Despite adjoint-closed, unitary endpoint symmetries, the mixed two-site
 boundary range is not adjoint-closed. Its corner entries force incompatible

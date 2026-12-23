@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.ResidualBoundaryGram
 import QICLean.Analysis.Projection.ProjectionProductDefect
-import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowMixedGramDecay
+import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowProjectorCancellation
 import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowLeftSectorSum
 import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowRightSectorSum
 import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowFullSectorSum
@@ -73,11 +73,10 @@ theorem tendsto_norm_residualWindow_joint_projection_comp_sub_zero
     (fun n j => (residualWindowLeftMapES (B j) (K n) (M n) (r n)).range)
     (fun n j => (residualWindowMapES A (B j) (V j) (K n) (M n) (r n)).range)
     ?_ ?_ ?_ ?_ ?_
-  · simpa only [norm_sub_rev] using
-      tendsto_norm_residualWindowRight_sector_projection_sum_sub_iSup_zero
-        A B V ρ hP hρ hDistinct hM
-  · simpa only [norm_sub_rev] using
-      tendsto_norm_residualWindowLeft_sector_projection_sum_sub_iSup_zero B ρ hP hρ hDistinct hM
+  · exact (tendsto_norm_residualWindowRight_sector_projection_sum_sub_iSup_zero
+      A B V ρ hP hρ hDistinct hM).congr fun n => norm_sub_rev _ _
+  · exact (tendsto_norm_residualWindowLeft_sector_projection_sum_sub_iSup_zero
+      B ρ hP hρ hDistinct hM).congr fun n => norm_sub_rev _ _
   · exact tendsto_norm_residualWindow_sector_projection_sum_sub_iSup_zero
       A B V ρ hP hρ hDistinct hM
   · exact fun j => (hP j).residualWindow_projection_comp_sub_tendsto_zero

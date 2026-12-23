@@ -54,7 +54,17 @@ open LinearMap (ker)
 open Equiv (swap)
 open Finset (univ)
 open EuclideanSpace (single)
+
+/-- A cached instance: `map_sum` and `map_zero` for a linear equivalence otherwise repeat a slow
+search for this instance at every use. -/
+private local instance (priority := high) addMonoidHomClass_linearEquiv {E F : Type*}
+    [AddCommMonoid E] [AddCommMonoid F] [Module ℂ E] [Module ℂ F] :
+    AddMonoidHomClass (E ≃ₗ[ℂ] F) E F where
+  map_add f := f.map_add
+  map_zero f := f.map_zero
+
 open scoped PVBS
+
 variable {n : ℕ}
 
 /-! ### Section 1: Conjectured gap and maximum contraction modulus -/
@@ -96,8 +106,8 @@ private theorem gapFn_anti {r s : ℝ} (hr : 0 ≤ r) (hrs : r ≤ s) (hs : s �
   rw [div_le_div_iff₀ (by positivity) (by positivity)]
   have hdiff : (1 - r) ^ 2 * (1 + s ^ 2) - (1 - s) ^ 2 * (1 + r ^ 2) =
       2 * (s - r) * (1 - r * s) := by ring
-  have hprod : r * s ≤ 1 := by nlinarith
-  nlinarith
+  have hprod : r * s ≤ 1 := by nlinarith only [hr, hrs, hs]
+  nlinarith only [hrs, hprod]
 
 /-- The maximum effective contraction modulus is nonnegative. -/
 theorem pvbsMultiDecayMod_nonneg (q : Fin n → ℂ) (hn : 0 < n) : 0 ≤ pvbsMultiDecayMod q hn :=
@@ -139,7 +149,7 @@ theorem pvbsMultiConjecturedGap_pos {q : Fin n → ℂ} (hn : 0 < n) (hq : ∀ i
 theorem pvbsMultiConjecturedGap_le_one (q : Fin n → ℂ) (hn : 0 < n) :
     pvbsMultiConjecturedGap q hn ≤ 1 := by
   rw [pvbsMultiConjecturedGap_eq_decayMod, div_le_one (by positivity)]
-  nlinarith [pvbsMultiDecayMod_nonneg q hn]
+  nlinarith only [pvbsMultiDecayMod_nonneg q hn, hn]
 /-- The conjectured gap is bounded above by the bulk gap of every individual species `i : Fin n`. -/
 theorem pvbsMultiConjecturedGap_le_species (q : Fin n → ℂ) (hn : 0 < n) (i : Fin n) :
     pvbsMultiConjecturedGap q hn ≤ (1 - ‖q i‖) ^ 2 / (1 + ‖q i‖ ^ 2) :=
@@ -157,7 +167,7 @@ private theorem norm_sub_sq_complex (u v : ℂ) :
     ‖u - v‖ ^ 2 = ‖u‖ ^ 2 - 2 * (star u * v).re + ‖v‖ ^ 2 := by
   have h := norm_sub_sq_real u v
   have hin : @inner ℝ ℂ _ u v = (star u * v).re := by rw [Complex.inner, mul_comm]; rfl
-  linarith
+  linarith only [h, hin]
 
 /-- Exact pair-projector Cauchy--Schwarz lower bound: for `0 ≤ l < 1`, `‖z‖ ≤ l`, and `x, y : ℂ`,
 `((1 - l) / (1 + l²)) ‖x‖² - (l(1 - l) / (1 + l²)) ‖y‖² ≤ ‖x - z y‖² / (1 + ‖z‖²)`. -/
@@ -176,15 +186,16 @@ theorem pvbsPair_cauchySchwarz_le {l : ℝ} (hl0 : 0 ≤ l) (hl1 : l < 1) {z : �
     have hc₁_eq : (1 + l ^ 2) * c₁ = l * (1 + r ^ 2) + (l ^ 2 - r ^ 2) := by
       dsimp only [c₁, A]; field_simp [h1l.ne']; ring
     have hc₁_pos : 0 < c₁ := by
-      have : 0 < (1 + l ^ 2) * c₁ := by rw [hc₁_eq]; nlinarith
-      nlinarith
+      have : 0 < (1 + l ^ 2) * c₁ := by rw [hc₁_eq]; nlinarith only [hl0, hz, hr0, hlp]
+      nlinarith only [this]
     have hdisc_eq : (1 + l ^ 2) ^ 2 * (c₁ * c₂ - r ^ 2) =
         (1 - l ^ 2) * (l ^ 2 - r ^ 2) * (1 + r ^ 2) := by
       dsimp only [c₁, c₂, A, B]; field_simp [h1l.ne']; ring
     have hdisc : 0 ≤ c₁ * c₂ - r ^ 2 := by
       have : 0 ≤ (1 + l ^ 2) ^ 2 * (c₁ * c₂ - r ^ 2) := by
-        rw [hdisc_eq]; exact mul_nonneg (mul_nonneg (by nlinarith) (by nlinarith)) h1r.le
-      nlinarith [sq_pos_of_pos h1l]
+        rw [hdisc_eq]; exact mul_nonneg (mul_nonneg (by nlinarith only [hl0,
+          hl1]) (by nlinarith only [hl0, hz, hr0])) h1r.le
+      nlinarith only [sq_pos_of_pos h1l, h1l, this]
     have hsq : 0 ≤ ‖(c₁ : ℂ) * x - z * y‖ ^ 2 + (c₁ * c₂ - r ^ 2) * ‖y‖ ^ 2 :=
       add_nonneg (sq_nonneg _) (mul_nonneg hdisc (sq_nonneg _))
     have hexp : ‖(c₁ : ℂ) * x - z * y‖ ^ 2 + (c₁ * c₂ - r ^ 2) * ‖y‖ ^ 2 =
@@ -197,11 +208,11 @@ theorem pvbsPair_cauchySchwarz_le {l : ℝ} (hl0 : 0 ≤ l) (hl1 : l < 1) {z : �
       change (c₁ * ‖x‖) ^ 2 - 2 * (c₁ * (star x * (z * y)).re) + (r * ‖y‖) ^ 2 +
         (c₁ * c₂ - r ^ 2) * ‖y‖ ^ 2 = _; ring
     have hquad : 0 ≤ c₁ * ‖x‖ ^ 2 - 2 * (star x * (z * y)).re + c₂ * ‖y‖ ^ 2 := by
-      rw [hexp] at hsq; nlinarith
+      rw [hexp] at hsq; nlinarith only [hc₁_pos, hsq]
     rw [le_div_iff₀ h1r, norm_sub_sq_complex, norm_mul]
     change (A * ‖x‖ ^ 2 - B * ‖y‖ ^ 2) * (1 + r ^ 2) ≤
       ‖x‖ ^ 2 - 2 * (star x * (z * y)).re + (r * ‖y‖) ^ 2
-    dsimp only [c₁, c₂] at hquad; nlinarith
+    dsimp only [c₁, c₂] at hquad; nlinarith only [hquad]
 
 /-- On any cyclic Boolean word `f : Fin N → Bool` (`N ≥ 1`), the number of `false → true` cyclic
 transitions equals the number of `true → false` cyclic transitions. -/
@@ -390,7 +401,7 @@ private theorem re_inner_ring_ge_binary_partition {q : Fin n → ℂ} {η : Fin 
           have h1 : (1 : ℝ) ≤ ((univ.filter fun k : Fin N =>
               p (σ k) = false ∧ p (σ (cyclicForwardSite k 1)) = true).card : ℝ) := by
             exact_mod_cast one_le_card_cyclic_false_true (fun k => p (σ k)) ht hf
-          nlinarith [sq_nonneg ‖v σ‖]
+          nlinarith only [sq_nonneg ‖v σ‖, h1]
     _ = _ := by
         rw [Finset.sum_sub_distrib]
         conv_rhs => rw [Finset.sum_comm]
@@ -571,6 +582,9 @@ private theorem re_inner_ring_block_ge_open {q : Fin n → ℂ} {η : Fin n → 
   have hnorm : ‖v‖ ^ 2 = ∑ ρ : Out → Fin (n + 1), ‖slice ρ‖ ^ 2 := by
     rw [PiLp.norm_sq_eq_of_L2, ← Equiv.sum_comp splitCfg.symm, Fintype.sum_prod_type]
     exact Finset.sum_congr rfl fun ρ _ => by rw [PiLp.norm_sq_eq_of_L2]
+  have hemb : Function.Injective fun m : Fin B =>
+      (⟨a + m.val, by have := m.isLt; omega⟩ : Fin N) := fun x y h =>
+    Fin.ext (Nat.add_left_cancel (congrArg Fin.val h))
   have hswap (ρ : Out → Fin (n + 1)) (τ : Cfg (n + 1) B) (j : Fin n) :
       splitCfg.symm (ρ, τ) ∘
           swap (⟨a + j.val, by omega⟩ : Fin N) (⟨a + j.val + 1, by omega⟩ : Fin N) =
@@ -589,8 +603,8 @@ private theorem re_inner_ring_block_ge_open {q : Fin n → ℂ} {η : Fin n → 
       rw [show swap (⟨a + j.val, by omega⟩ : Fin N) (⟨a + j.val + 1, by omega⟩ : Fin N)
           ⟨a + m.val, by omega⟩ =
           ⟨a + (swap (⟨j.val, by omega⟩ : Fin B) (⟨j.val + 1, by omega⟩ : Fin B) m).val, by
-            have := (swap (⟨j.val, by omega⟩ : Fin B) ⟨j.val + 1, by omega⟩ m).isLt; omega⟩ by
-        simp only [Equiv.swap_apply_def, Fin.ext_iff]; split_ifs <;> simp_all <;> omega, hsymm_in]
+            have := (swap (⟨j.val, by omega⟩ : Fin B) ⟨j.val + 1, by omega⟩ m).isLt; omega⟩ from
+        hemb.swap_apply ⟨j.val, by omega⟩ ⟨j.val + 1, by omega⟩ m, hsymm_in]
   have hact (ρ : Out → Fin (n + 1)) (τ : Cfg (n + 1) B) (j : Fin n) :
       toEuclideanLin ((Hring q η N).term ⟨a + j.val, by omega⟩) v (splitCfg.symm (ρ, τ)) =
         toEuclideanLin ((Hopen q η B).term ⟨j.val, by omega⟩) (slice ρ) τ := by
@@ -642,24 +656,25 @@ theorem re_inner_pvbsMultiRing_ge_mul_open_of_zeroVac {q : Fin n → ℂ} {η : 
     (hgap : ManyBody.IsGapped (Hopen q η (n + 1)).hamiltonian 0 γ_open)
     {m N : ℕ} (hm : 1 ≤ m) (hN : m * (n + 1) ≤ N) {v : MSpace n N}
     (hzeroVac : ∀ σ : Cfg (n + 1) N, (∃ x : Fin N, σ x = 0) → v σ = 0) :
-    haveI : NeZero N := ⟨by nlinarith⟩;
+    haveI : NeZero N := ⟨by nlinarith only [hm, hN]⟩;
     (m : ℝ) * γ_open * ‖v‖ ^ 2 ≤
       (⟪v, toEuclideanLin (Hring q η N).hamiltonian v⟫_ℂ).re := by
   classical
-  have hNpos : 0 < N := by nlinarith
+  have hNpos : 0 < N := by nlinarith only [hm, hN]
   let : NeZero N := ⟨by omega⟩
   let bondMap : Fin m × Fin n → Fin N := fun p =>
     ⟨p.1.val * (n + 1) + p.2.val, by
-      have hb : p.1.val + 1 ≤ m := p.1.isLt; have hj : p.2.val < n := p.2.isLt; nlinarith⟩
+      have hb : p.1.val + 1 ≤ m := p.1.isLt; have hj : p.2.val < n := p.2.isLt;
+        nlinarith only [hN, hb, hj]⟩
   have hbond_inj : Function.Injective bondMap := by
     rintro ⟨b₁, j₁⟩ ⟨b₂, j₂⟩ heq
     have hv := congrArg Fin.val heq; dsimp only [bondMap] at hv
     have hj₁ := j₁.isLt; have hj₂ := j₂.isLt
     have hb : b₁.val = b₂.val := by
       by_contra hne; rcases lt_or_gt_of_ne hne with hlt | hgt
-      · have : b₁.val + 1 ≤ b₂.val := hlt; nlinarith
-      · have : b₂.val + 1 ≤ b₁.val := hgt; nlinarith
-    exact Prod.ext (Fin.ext hb) (Fin.ext (by nlinarith))
+      · have : b₁.val + 1 ≤ b₂.val := hlt; nlinarith only [hv, hj₁, hlt]
+      · have : b₂.val + 1 ≤ b₁.val := hgt; nlinarith only [hv, hj₂, hgt]
+    exact Prod.ext (Fin.ext hb) (Fin.ext (by nlinarith only [hv, hb]))
   have hdrop : (∑ b : Fin m, ∑ j : Fin n,
         (⟪v, toEuclideanLin ((Hring q η N).term (bondMap (b, j))) v⟫_ℂ).re) ≤
       (⟪v, toEuclideanLin (Hring q η N).hamiltonian v⟫_ℂ).re := by
@@ -674,7 +689,7 @@ theorem re_inner_pvbsMultiRing_ge_mul_open_of_zeroVac {q : Fin n → ℂ} {η : 
   rw [show (m : ℝ) * γ_open * ‖v‖ ^ 2 = ∑ _b : Fin m, γ_open * ‖v‖ ^ 2 by simp [mul_assoc]]
   exact Finset.sum_le_sum fun b _ =>
     re_inner_ring_block_ge_open hn hη hgap (a := b.val * (n + 1))
-      (by have hb : b.val + 1 ≤ m := b.isLt; nlinarith) hzeroVac
+      (by have hb : b.val + 1 ≤ m := b.isLt; nlinarith only [hN, hb]) hzeroVac
 
 /-! ### Section 5: Exact multi-species periodic-ring thermodynamic spectral gap -/
 
@@ -698,7 +713,7 @@ theorem exists_threshold_isGapped_pvbsMultiRing_conjectured {q : Fin n → ℂ}
     rwa [div_mul_cancel₀ _ hγ_open_pos.ne'] at hmul
   have hc_le : pvbsMultiConjecturedGap q hn ≤ (m : ℝ) * γ_open :=
     (pvbsMultiConjecturedGap_le_one q hn).trans hmγ
-  refine ⟨m * (n + 1), by nlinarith, fun N hN hNN₀ => ?_⟩
+  refine ⟨m * (n + 1), by nlinarith only [hm1], fun N hN hNN₀ => ?_⟩
   let : NeZero N := ⟨by omega⟩
   rw [ManyBody.isGapped_zero_iff_inner (posSemidef_pvbsMultiRingInteraction_hamiltonian q η)]
   refine ⟨groundSpace_pvbsMultiRingInteraction_ne_bot q hη hN, fun v hv => ?_⟩
@@ -739,7 +754,7 @@ theorem pvbsMultiRing_gap_le_periodicMinDispersion (q : Fin n → ℂ) {η : Fin
       field_simp [show (1 + ‖q i‖ ^ 2 : ℝ) ≠ 0 by positivity]; ring] at hc
     rw [pvbsPeriodicDispersion]
     have ha : 0 ≤ 2 * ‖q i‖ / (1 + ‖q i‖ ^ 2) := by positivity
-    nlinarith [Real.cos_le_one (2 * Real.pi * (m.val : ℝ) / (N : ℝ) + (q i).arg)]
+    nlinarith only [Real.cos_le_one (2 * Real.pi * (m.val : ℝ) / (N : ℝ) + (q i).arg), hc, ha]
   rcases hgap.2 _ (Module.End.hasEigenvalue_of_hasEigenvector
       ⟨Module.End.mem_eigenspace_iff.mpr heig, hne⟩) with h0 | hle
   · exact absurd (Complex.ofReal_injective h0) hpos.ne'
@@ -784,12 +799,13 @@ theorem pvbsMultiRing_thermodynamic_gap_exact {q : Fin n → ℂ} {η : Fin n �
     rw [← hi₀, show (1 - ‖q i₀‖) ^ 2 = (‖q i₀‖ - 1) ^ 2 by ring]
     exact tendsto_pvbsPeriodicMinDispersion ‖q i₀‖ (norm_nonneg _) (q i₀).arg
   obtain ⟨N₂, hN₂⟩ := Filter.eventually_atTop.mp (ht.eventually
-    (gt_mem_nhds (by linarith : pvbsMultiConjecturedGap q hn < pvbsMultiConjecturedGap q hn + ε)))
+    (gt_mem_nhds (by linarith only [hn,
+      hε] : pvbsMultiConjecturedGap q hn < pvbsMultiConjecturedGap q hn + ε)))
   refine ⟨max N₀ N₂, hN₀ge.trans (le_max_left _ _), fun N hN hNN₁ => ?_⟩
   let : NeZero N := ⟨by omega⟩
   refine ⟨hN₀ N hN ((le_max_left _ _).trans hNN₁), fun hgap => ?_⟩
-  linarith [pvbsMultiRing_gap_le_periodicMinDispersion q hη hN i₀ (hq i₀) hgap,
-    hN₂ N ((le_max_right _ _).trans hNN₁)]
+  linarith only [pvbsMultiRing_gap_le_periodicMinDispersion q hη hN i₀ (hq i₀) hgap,
+    hN₂ N ((le_max_right _ _).trans hNN₁), hn, hq, hη, hN₂, hN, hNN₁, hgap]
 /-- Finite-ring resonance upper bound: whenever species `i : Fin n` satisfies `‖q i‖ ≠ 1` and
 `q i = 0 ∨ (q i / ‖q i‖)^N = 1` (`N ≥ 2`), any periodic spectral gap `γ` obeys
 `γ ≤ (1 - ‖q i‖)² / (1 + ‖q i‖²)`. -/

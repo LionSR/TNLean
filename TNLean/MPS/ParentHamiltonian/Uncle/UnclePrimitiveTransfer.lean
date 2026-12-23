@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import Mathlib.LinearAlgebra.Matrix.Bilinear
 import TNLean.MPS.Tensor.Defs
 import QICLean.Spectral.Radius.PowerDecay
 import QICLean.Channel.Peripheral.Spectrum.SpectralRadius
@@ -13,7 +14,6 @@ import QICLean.Kraus.Transfer
 import QICLean.Kraus.BlockingTransfer
 import QICLean.Kraus.Wielandt.Primitivity.EasyDirections
 import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
-import Mathlib.LinearAlgebra.Matrix.Bilinear
 
 /-!
 # Exponential transfer convergence for the normalized uncle blocks

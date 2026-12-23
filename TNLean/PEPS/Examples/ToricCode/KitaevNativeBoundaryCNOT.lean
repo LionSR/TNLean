@@ -88,10 +88,33 @@ private theorem edge_injective (v : TV) :
   rintro ⟨i,b⟩ ⟨j,c⟩ h
   have he := congrArg Subtype.val h
   simp only [kitaevNativeBoundaryEdge_val] at he
-  fin_cases i <;> fin_cases j <;> cases b <;> cases c <;>
-    simp_all [torusRightEdge_injective.eq_iff,torusUpEdge_injective.eq_iff,
-      Ne.symm hx,Ne.symm hy,torusRightEdge_ne_torusUpEdge,
-      Ne.symm (torusRightEdge_ne_torusUpEdge _ _)]
+  have hbit {n : ℕ} [Fact (2 < n)] {b c : Bool} (z : ZMod n)
+      (h : z + (if b then 1 else 0) = z + (if c then 1 else 0)) : b = c := by
+    have : Fact (1 < n) := ⟨by have := Fact.out (p := 2 < n); omega⟩
+    cases b <;> cases c <;> simp at h ⊢
+  have hbit' {n : ℕ} [Fact (2 < n)] {b c : Bool} (z : ZMod n)
+      (h : z + (if b then 0 else 1) = z + (if c then 0 else 1)) : b = c := by
+    have : Fact (1 < n) := ⟨by have := Fact.out (p := 2 < n); omega⟩
+    cases b <;> cases c <;> simp at h ⊢
+  have hru := @torusRightEdge_ne_torusUpEdge width height
+  fin_cases i <;> fin_cases j <;>
+    simp only [Fin.zero_eta,Fin.mk_one,Fin.reduceFinMk,Matrix.cons_val] at he
+  · exact Prod.ext rfl (hbit x (Prod.mk.inj (torusUpEdge_injective he)).1)
+  · exact (hru _ _ he.symm).elim
+  · exact (hy (Prod.mk.inj (torusUpEdge_injective he)).2.symm).elim
+  · exact (hru _ _ he.symm).elim
+  · exact (hru _ _ he).elim
+  · exact Prod.ext rfl (hbit' y (Prod.mk.inj (torusRightEdge_injective he)).2)
+  · exact (hru _ _ he).elim
+  · exact (hx (Prod.mk.inj (torusRightEdge_injective he)).1.symm).elim
+  · exact (hy (Prod.mk.inj (torusUpEdge_injective he)).2).elim
+  · exact (hru _ _ he.symm).elim
+  · exact Prod.ext rfl (hbit' x (Prod.mk.inj (torusUpEdge_injective he)).1)
+  · exact (hru _ _ he.symm).elim
+  · exact (hru _ _ he).elim
+  · exact (hx (Prod.mk.inj (torusRightEdge_injective he)).1).elim
+  · exact (hru _ _ he).elim
+  · exact Prod.ext rfl (hbit y (Prod.mk.inj (torusRightEdge_injective he)).2)
 
 private theorem val_lt_two_iff {n : ℕ} [NeZero n] [Fact (2 < n)] (z : ZMod n) :
     z.val < 2 ↔ z = 0 ∨ z = 1 := by
@@ -114,9 +137,15 @@ private theorem origin_region :
     simpa only [Nat.lt_succ_iff] using val_lt_two_iff x
   have hy : y.val ≤ 1 ↔ y = 0 ∨ y = 1 := by
     simpa only [Nat.lt_succ_iff] using val_lt_two_iff y
-  simp [torusPlaquetteRegion,torusPlaquetteWalk,SimpleGraph.Walk.support,
-    mem_torusContiguousRectangle,Prod.mk.injEq]
-  tauto
+  simp only [torusPlaquetteRegion,torusPlaquetteWalk,SimpleGraph.Walk.support_cons,
+    SimpleGraph.Walk.support,zero_add,List.toFinset_cons,List.toFinset_nil,insert_empty_eq,
+    Finset.mem_insert,Prod.mk.injEq,zero_ne_one,and_true,and_self,and_false,
+    Finset.mem_singleton,or_true,Finset.insert_eq_of_mem,mem_torusContiguousRectangle,
+    zero_le,Order.lt_two_iff,true_and]
+  rw [hx,hy]
+  constructor
+  · rintro (⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩) <;> simp
+  · rintro ⟨rfl | rfl,rfl | rfl⟩ <;> simp
 
 private theorem translated_region (v : TV) :
     Region.map (translate v.1 v.2) (torusPlaquetteRegion ((0,0) : TV)) =
@@ -146,7 +175,8 @@ lines 2755–2794. Both periods are at least three, including seam-crossing bloc
 def kitaevNativeBoundaryEdgeEquiv (v : TV) : Fin 4 × Bool ≃ RB v :=
   Equiv.ofBijective (fun p => kitaevNativeBoundaryEdge v p.1 p.2) <|
     (Fintype.bijective_iff_injective_and_card _).mpr
-      ⟨edge_injective v,by simp [boundary_card]⟩
+      ⟨edge_injective v,by
+        rw [boundary_card, Fintype.card_prod, Fintype.card_fin, Fintype.card_bool]⟩
 
 /-- Every native boundary assignment is equivalent to four ordered binary pairs.
 Source: SCP10, boundary registers of the block, lines 2755–2794. -/

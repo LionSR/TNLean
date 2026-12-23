@@ -46,6 +46,11 @@ open scoped Matrix BigOperators ComplexOrder
 
 /-! ## Section 1: Unrestricted multi-block lifting via `wordExpand` -/
 
+/- These `simp` lemmas search for an `IsEmpty` instance on every index type they meet, which
+dominates the elaboration of this file. -/
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero IsEmpty.exists_iff IsEmpty.forall_iff
+  Matrix.trace_eq_zero_of_isEmpty Matrix.dotProduct_of_isEmpty
+
 section MultiFourBlockLifting
 namespace Matrix
 
@@ -399,7 +404,7 @@ theorem choiRank_le_pow_of_faithful_pow_not_irreducible_fin_five
     have hr2 : 2 ≤ r := by
       by_contra hlt; push Not at hlt
       rcases (by omega : r = 0 ∨ r = 1) with rfl | rfl
-      · simp at hsum
+      · simp [Finset.univ_eq_empty] at hsum
       · exact hRed (hOne rfl)
     intro k
     obtain ⟨j, hjk⟩ : ∃ j : Fin r, j ≠ k := by

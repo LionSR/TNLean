@@ -250,7 +250,7 @@ private theorem homogeneous_side {α β : ℤ} (hαβ : |α| + |β| ≤ 2) {t s 
     obtain ⟨e₀, e₁⟩ := homogeneous_endpoints hαβ hm hlt hlt' h
     have hs₁ := hs.1
     have hs₂ : s ≤ ⌊t⌋ + 1 := hc' ▸ hs.2
-    nlinarith [mul_nonneg (sub_nonneg.mpr hs₁) (neg_nonneg.mpr e₁),
+    linarith [mul_nonneg (sub_nonneg.mpr hs₁) (neg_nonneg.mpr e₁),
       mul_nonneg (sub_nonneg.mpr hs₂) (neg_nonneg.mpr e₀)]
 
 /-- A homogeneous axis-and-diagonal inequality valid at a unit direction is
@@ -351,8 +351,8 @@ theorem isQuarterSectorial_intHalfPlane {a b n : ℤ} (hab : |a| + |b| ≤ 2) (i
     · exact Or.inl h
     · refine Or.inr ⟨h, ?_⟩
       simp only [add_sub_cancel_left, Prod.smul_fst, Prod.smul_snd, smul_eq_mul] at h' ⊢
-      have := homogeneous_unitBox hab hd he (by nlinarith)
-      nlinarith
+      have := homogeneous_unitBox hab hd he (by linarith)
+      linarith
 
 /-! ### The contact estimate -/
 

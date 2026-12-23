@@ -177,7 +177,7 @@ private theorem refined_cutoff_le (e g t : ℝ) (he6 : e ≤ 6)
   rw [add_mul, add_mul, div_mul_cancel₀ _ hg.ne']
   have heg := mul_le_mul_of_nonneg_right he6 hg.le
   have hg2 : g ^ 2 ≤ 1 := by nlinarith
-  nlinarith
+  linarith
 
 /-- **Refined AKLV robustness for a normalized chain with its disconnected
 regional blocks.** The local positive contractions imply both the
@@ -218,7 +218,7 @@ theorem exists_robust_ground_twoSidedEnergyTruncation_of_inverse_gap_cutoff {L q
   have hAcap : A ≤ (2 : ℂ) • 1 := by
     simpa only [two_smul] using add_le_add (h1 a) (h1 b)
   have htg : 32768 ≤ t * g := (div_le_iff₀ hg).mp ht
-  have ht0 : 0 < t := by nlinarith
+  have ht0 : 0 < t := by nlinarith only [hg, htg]
   have hcut : e + 3 * g / 2 + 8 / g ≤ t :=
     refined_cutoff_le e g t he6 hg hg1 (by linarith)
   have hH : X + (N + A) + Y = X + N + Y + A := by abel

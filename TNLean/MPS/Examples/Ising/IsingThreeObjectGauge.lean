@@ -157,8 +157,8 @@ private def threeBlockCoord : BlockSpace isingThreeBlockDim (Finset.univ : Finse
   | ⟨Sum.inr t, _⟩ => if ht : t.val < 16 then Sum.inl ⟨8 + t.val, by omega⟩
     else Sum.inr ⟨6 + (t.val - 16), by omega⟩
 
-private theorem threeBlockCoord_bijective : Function.Bijective threeBlockCoord := by
-  decide +kernel
+private theorem threeBlockCoord_bijective : Function.Bijective threeBlockCoord :=
+  (Fintype.bijective_iff_surjective_and_card _).mpr ⟨by decide +kernel, by decide +kernel⟩
 
 private noncomputable def threeBlockEquiv :
     BlockSpace isingThreeBlockDim (Finset.univ : Finset (Fin 4)) 26 ≃ Fin 40 :=

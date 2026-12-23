@@ -55,6 +55,9 @@ open scoped Matrix Kronecker
 
 namespace MPOTensor.CompleteZipperFusionFamily
 
+-- `simp` would otherwise search for a nonemptiness instance of every index type it meets.
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero
+
 universe u v
 
 variable {Λ : Type u} [Fintype Λ] [DecidableEq Λ]

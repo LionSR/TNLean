@@ -237,6 +237,10 @@ section
 open ManyBody (Edge)
 
 namespace TNLean.PEPS
+
+-- Comparing `(applyGauge B X).bondDim` with `B.bondDim` must not unfold the site tensors.
+attribute [local irreducible] gaugeVertex
+
 open scoped Matrix
 variable {width height d L K : ℕ} [NeZero width] [NeZero height]
 variable [Fact (1 < width)] [Fact (1 < height)]

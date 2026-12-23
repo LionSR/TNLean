@@ -318,7 +318,7 @@ private theorem exists_cycleFunction_physicalMeasurement
       funext α
       exact congrFun (congrFun (detector_twistedRegion R T hT htree o f hf C u) α) θ
     rw [hDv, Matrix.mulVec_smul]
-    simp only [Option.some.injEq, eq_comm]
+    simp only [Option.some.injEq, @eq_comm _ C]
     split_ifs <;> simp only [one_smul, zero_smul]
 
 /-- The diagonal projection detecting the conjugacy class of one exposed

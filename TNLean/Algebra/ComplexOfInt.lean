@@ -40,6 +40,10 @@ theorem complexOfInt_one {n : Type*} [DecidableEq n] :
 theorem complexOfInt_zero {m n : Type*} : complexOfInt (0 : Matrix m n ℤ) = 0 :=
   Matrix.complexOfRing_zero (Int.castRingHom ℂ)
 
+theorem complexOfInt_add {m n : Type*} (X Y : Matrix m n ℤ) :
+    complexOfInt (X + Y) = complexOfInt X + complexOfInt Y :=
+  Matrix.complexOfRing_add (Int.castRingHom ℂ) X Y
+
 theorem complexOfInt_neg {m n : Type*} (X : Matrix m n ℤ) :
     complexOfInt (-X) = -complexOfInt X :=
   Matrix.complexOfRing_neg (Int.castRingHom ℂ) X

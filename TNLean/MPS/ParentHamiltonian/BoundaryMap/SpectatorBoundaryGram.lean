@@ -327,8 +327,15 @@ theorem physicalReassocES_comp_groundSpaceMapES
       (Nat.add_assoc K L Q) σ).symm using 1
     ext i
     rfl
-  simp [physicalReassocES, groundSpaceMapES, groundSpaceMap_apply,
-    Function.comp_def, hword]
+  simp only [physicalReassocES, groundSpaceMapES, LinearIsometryEquiv.toLinearEquiv_symm,
+    ContinuousLinearMap.comp_apply, LinearMap.coe_toContinuousLinearMap', LinearMap.coe_comp,
+    LinearEquiv.coe_toLinearMap, LinearIsometryEquiv.coe_symm_toLinearEquiv, Function.comp_def,
+    Function.comp_apply, WithLp.linearEquiv_symm_apply, AddEquiv.toEquiv_eq_coe,
+    Equiv.invFun_as_coe, AddEquiv.coe_toEquiv_symm, WithLp.addEquiv_symm_apply,
+    ContinuousLinearEquiv.coe_coe, LinearIsometryEquiv.coe_toContinuousLinearEquiv,
+    LinearIsometryEquiv.piLpCongrLeft_apply, Equiv.piCongrLeft'_apply, Equiv.arrowCongr_symm,
+    finCongr_symm, Equiv.refl_symm, groundSpaceMap_apply,
+    hword]
 
 /-- The tail window of length \(L+Q\), reassociated into the
 \((K+L)+Q\)-site ambient Euclidean space. -/

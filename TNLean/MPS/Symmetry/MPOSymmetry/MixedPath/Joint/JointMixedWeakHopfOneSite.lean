@@ -33,6 +33,26 @@ noncomputable section
 
 namespace MPSTensor.MPOSymmetry
 
+/-- A sum over a composite index, taken over the pairs with the second component outermost. -/
+theorem sum_finProdFinEquiv {m n : ℕ} (f : Fin (m * n) → ℂ) :
+    ∑ j, f j = ∑ k : Fin n, ∑ α : Fin m, f (finProdFinEquiv (α, k)) := by
+  rw [← finProdFinEquiv.sum_comp, Fintype.sum_prod_type, Finset.sum_comm]
+
+/-- The trace of `(A B)ᴴ (A' B')` written in entries, for `A p μ = w μ p`, `B = v`,
+`A' p ν = w' ν p` and `B' = v'`. It separates the two factors in a sum of products of the
+isometry coefficients of two endpoints. -/
+theorem sum_star_sum_mul_sum {P Q ι κ : Type*} [Fintype P] [Fintype Q] [Fintype ι] [Fintype κ]
+    (w : ι → P → ℂ) (w' : κ → P → ℂ) (v : ι → Q → ℂ) (v' : κ → Q → ℂ) :
+    (∑ p, ∑ q, star (∑ μ, w μ p * v μ q) * ∑ ν, w' ν p * v' ν q) =
+      ∑ μ, ∑ ν, (∑ p, star (w μ p) * w' ν p) * ∑ q, v' ν q * star (v μ q) := by
+  let A : Matrix P ι ℂ := fun p μ ↦ w μ p
+  let A' : Matrix P κ ℂ := fun p ν ↦ w' ν p
+  calc _ = ((A * Matrix.of v)ᴴ * (A' * Matrix.of v')).trace := Finset.sum_comm
+    _ = (Aᴴ * A' * (Matrix.of v' * (Matrix.of v)ᴴ)).trace := by
+      rw [Matrix.conjTranspose_mul, Matrix.mul_assoc, Matrix.trace_mul_comm]
+      simp only [Matrix.mul_assoc]
+    _ = _ := rfl
+
 /-- Splitting a word of length \(m + 1\) into its first letter and the remaining word. -/
 def finSuccFunEquiv (α : Type*) (m : ℕ) : α × (Fin m → α) ≃ (Fin (m + 1) → α) where
   toFun p := Fin.cases p.1 p.2

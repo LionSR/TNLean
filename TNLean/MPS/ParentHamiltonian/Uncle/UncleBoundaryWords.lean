@@ -131,8 +131,11 @@ theorem uncleDomainWallWord_eq_sum (A : MPTensor α (Fin a)) (B : MPTensor α (F
   induction w with
   | nil => simp [uncleDomainWallWord]
   | cons i w ih =>
-      simp [uncleDomainWallWord, ih, Fin.sum_univ_succ, Matrix.mul_sum,
-        Matrix.mul_assoc, add_comm]
+      simp only [uncleDomainWallWord, ih, List.get_eq_getElem, Matrix.mul_assoc, Matrix.mul_sum,
+        add_comm, List.length_cons, List.drop_succ_cons, Fin.sum_univ_succ, Fin.coe_ofNat_eq_mod,
+        Nat.zero_mod, List.take_zero, Kraus.evalWord_nil, List.getElem_cons_zero, List.drop_zero,
+        Matrix.one_mul, Fin.val_succ, List.take_succ_cons, Kraus.evalWord_cons,
+        List.getElem_cons_succ]
 
 omit [DecidableEq α] [Fintype α] in
 /-- The actual four blocks of the source coefficient word. In particular
@@ -239,7 +242,7 @@ noncomputable def uncleBoundaryMap (A : MPTensor α (Fin a)) (B : MPTensor α (F
     (L : α → Matrix (Fin b) (Fin a) ℂ) (n : ℕ) :
     Matrix (Fin (a + b)) (Fin (a + b)) ℂ →ₗ[ℂ] NSiteSpace α n where
   toFun X σ := Matrix.trace (uncleBoundaryWord A B R L (List.ofFn σ) * X)
-  map_add' X Y := by ext σ; simp [Matrix.mul_add, Matrix.trace_add]
+  map_add' X Y := by ext σ; simp only [Matrix.mul_add, Matrix.trace_add, Pi.add_apply]
   map_smul' c X := by ext σ; simp [Matrix.trace_smul]
 
 /-- The actual four-sector source boundary space, equation (Sn-def) of
@@ -592,8 +595,9 @@ theorem uncleBoundaryMap_scalar_blocks [Finite α]
   have : Fintype α := Fintype.ofFinite α
   funext σ
   rw [uncleBoundaryMap_apply, uncleBoundaryWord_block, trace_uncleBlockMatrix_mul]
-  simp [Matrix.scalar_apply, ← Matrix.smul_one_eq_diagonal,
-    Matrix.trace_smul, mpv, coeff, smul_eq_mul]
+  simp only [Matrix.scalar_apply, ← Matrix.smul_one_eq_diagonal, Algebra.mul_smul_comm, mul_one,
+    Matrix.mul_zero, add_zero, Matrix.trace_smul, smul_eq_mul, zero_add, Pi.add_apply,
+    Pi.smul_apply, mpv, coeff]
 
 private theorem cyclicTranslateState_one_mpv [Finite α] (A : MPTensor α (Fin a)) (n : ℕ) :
     cyclicTranslateState (1 : Fin (n + 2)) (mpv A : NSiteSpace α (n + 2)) = mpv A := by

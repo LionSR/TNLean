@@ -271,10 +271,10 @@ private theorem offsetPath_mem_cells (v w : TorusVertex width height) (d : ℝ �
   by_cases ht : (t : ℝ) ≤ 1 / 2
   · left
     refine ⟨((t : ℝ) * d.1, (t : ℝ) * d.2), ?_, rfl⟩
-    constructor <;> constructor <;> nlinarith [hdx.1, hdx.2, hdy.1, hdy.2]
+    constructor <;> constructor <;> nlinarith only [ht0, hdx.1, ht, hdx.2, hdy.1, hdy.2]
   · right
     refine ⟨(((t : ℝ) - 1) * d.1, ((t : ℝ) - 1) * d.2), ?_, ?_⟩
-    · constructor <;> constructor <;> nlinarith [hdx.1, hdx.2, hdy.1, hdy.2]
+    · constructor <;> constructor <;> nlinarith only [ht1, ht, hdx.2, hdx.1, hdy.2, hdy.1]
     · have hd : d + (((t : ℝ) - 1) * d.1, ((t : ℝ) - 1) * d.2) =
           ((t : ℝ) * d.1, (t : ℝ) * d.2) := Prod.ext (by dsimp; ring) (by dsimp; ring)
       dsimp only

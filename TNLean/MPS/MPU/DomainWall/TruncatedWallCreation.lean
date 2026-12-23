@@ -306,8 +306,8 @@ theorem centralActIter_bufferedWindow_peel
       have hbR' : K ≤ bR := (Nat.le_mul_of_pos_left K (Nat.succ_pos r)).trans hbR
       obtain ⟨bL0, rfl⟩ : ∃ bL0, bL = K + bL0 := ⟨bL - K, by omega⟩
       obtain ⟨bR0, rfl⟩ : ∃ bR0, bR = bR0 + K := ⟨bR - K, by omega⟩
-      have hbL0 : r * K ≤ bL0 := by nlinarith
-      have hbR0 : r * K ≤ bR0 := by nlinarith
+      have hbL0 : r * K ≤ bL0 := by linarith
+      have hbR0 : r * K ≤ bR0 := by linarith
       have hKy' : ∀ k < r, F.bondDim g * D (g ^ k • y) ≤ K :=
         fun k hk ↦ hKy k (Nat.lt_succ_of_lt hk)
       have hKz' : ∀ k < r, F.bondDim g * D (g ^ k • z) ≤ K :=
@@ -576,8 +576,8 @@ theorem stringOperator_mulVec_trace_central
   have hbR' : K ≤ bR := (Nat.le_mul_of_pos_left K (Nat.succ_pos r)).trans hbR
   obtain ⟨bL0, rfl⟩ : ∃ bL0, bL = K + bL0 := ⟨bL - K, by omega⟩
   obtain ⟨bR0, rfl⟩ : ∃ bR0, bR = bR0 + K := ⟨bR - K, by omega⟩
-  have hbL0 : r * K ≤ bL0 := by nlinarith
-  have hbR0 : r * K ≤ bR0 := by nlinarith
+  have hbL0 : r * K ≤ bL0 := by linarith
+  have hbR0 : r * K ≤ bR0 := by linarith
   have hKy' : ∀ t < r, F.bondDim g * D (g ^ t • y) ≤ K :=
     fun t ht ↦ hKy t (Nat.le_of_lt ht)
   have hKz' : ∀ t < r, F.bondDim g * D (g ^ t • z) ≤ K :=

@@ -315,7 +315,7 @@ theorem mul_inv_two_pow_clog_natCeil_le {K ε : ℝ} (hε : 0 < ε) :
     exact_mod_cast Nat.le_pow_clog (by norm_num : 1 < 2) ⌈K / ε⌉₊
   apply (mul_inv_le_iff₀ (by positivity : 0 < (2 : ℝ) ^ Nat.clog 2 ⌈K / ε⌉₊)).mpr
   have h := (div_le_iff₀ hε).mp (hceil.trans hpow)
-  nlinarith
+  linarith
 
 /-- A positive-length left-open MPS in the unit ball can be rounded to any positive
 vector error with an explicit dyadic precision. The precision exponent is the

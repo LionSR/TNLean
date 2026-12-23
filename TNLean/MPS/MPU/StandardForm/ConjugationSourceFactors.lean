@@ -229,7 +229,9 @@ theorem sourceU_mapStar {U : MPTensor (α × α) (Fin D)} {ρ : Matrix (Fin D) (
           (finCongr (source_ranks_mapStar U).1.symm)) (Equiv.refl _)
         ((sourceU U S).map (starRingEnd ℂ)) := by
   ext ⟨l, r⟩ ⟨i, j⟩
-  simp [sourceU, mapStar, Matrix.reindex_apply, Matrix.map_apply, map_sum, map_mul]
+  -- explicit proofs: the kernel would otherwise unfold the source ranks to compare casts
+  simp -implicitDefEqProofs [sourceU, mapStar, Matrix.reindex_apply, Matrix.map_apply, map_sum,
+    map_mul]
 
 /-- The shifted gate of the transported factors is the conjugate of the
 actual supplied gate, in the canonical rank coordinates. Source:
@@ -242,7 +244,8 @@ theorem sourceV_mapStar {U : MPTensor (α × α) (Fin D)} {ρ : Matrix (Fin D) (
           (finCongr (source_ranks_mapStar U).2.symm))
         ((sourceV U S).map (starRingEnd ℂ)) := by
   ext ⟨i, j⟩ ⟨r, l⟩
-  simp [sourceV, mapStar, Matrix.reindex_apply, Matrix.map_apply, map_sum, map_mul]
+  simp -implicitDefEqProofs [sourceV, mapStar, Matrix.reindex_apply, Matrix.map_apply, map_sum,
+    map_mul]
 
 end SourceFactors
 

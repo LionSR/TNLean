@@ -504,14 +504,14 @@ private lemma quintic_dim_arith {b wK wS k : ℕ} (hWSge3 : 3 ≤ wS)
   · have hk2 := hKvpLe2 (by omega)
     have hb1 : 1 ≤ b := by omega
     have hCast : ((b + 0 + k : ℕ) : ℤ) ≤ ((0 + wS * b : ℕ) : ℤ) := by
-      push_cast; zify at hWSge3 hb1 hk2; nlinarith
+      push_cast; zify at hWSge3 hb1 hk2; nlinarith only [hWSge3, hb1, hk2]
     simp only [hw0, Nat.sub_zero, mul_zero]; exact_mod_cast hCast
   · by_cases hw1 : wK = 1
     · have hk2 := hKvpLe2 (by omega)
       have hCast : ((b + 1 + k : ℕ) : ℤ) ≤
           ((3 + (wS - 1) * b : ℕ) : ℤ) := by
         push_cast [Nat.cast_sub (by omega : 1 ≤ wS)]
-        zify at hWSge3 hk2; nlinarith
+        zify at hWSge3 hk2; nlinarith only [hWSge3, hk2]
       simp only [hw1, mul_one]; exact_mod_cast hCast
     · by_cases hEq : wK = wS
       · simp only [hEq, Nat.sub_self, zero_mul, add_zero]; omega

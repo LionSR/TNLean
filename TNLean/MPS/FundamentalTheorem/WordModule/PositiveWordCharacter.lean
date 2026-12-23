@@ -352,10 +352,11 @@ theorem nonempty_linearEquiv_semisimplification {U : Type*} [AddCommGroup U] [Mo
   let c₀ := toCoveringChain (chosenSeries ι U) (chosenSeries_head U) (chosenSeries_last U)
   let e : Fin s.length ≃ Fin (chosenSeries ι U).length := c.jumpEquiv c₀
   have he := c.nonempty_subquotEquiv_jumpEquiv c₀
-  exact ⟨((LinearEquiv.piCongrRight fun k => (he k).some).trans
-    (LinearEquiv.piCongrLeft (WordAlgebra ι)
-      (fun l => Submodule.subquot ((chosenSeries ι U) l.castSucc) ((chosenSeries ι U) l.succ))
-      e)).trans (semisimplificationEquivPi U).symm⟩
+  let e₁ := LinearEquiv.piCongrRight fun k => (he k).some
+  let e₂ := LinearEquiv.piCongrLeft (WordAlgebra ι)
+    (fun l => Submodule.subquot ((chosenSeries ι U) l.castSucc) ((chosenSeries ι U) l.succ)) e
+  let e₃ := (semisimplificationEquivPi (ι := ι) U).symm
+  exact ⟨(e₁.trans e₂).trans e₃⟩
 
 /-- The trace character of the semisimplification `U^{\mathrm{ss}}` agrees with the trace character
 of `U` on every element of the word algebra. -/
@@ -528,7 +529,7 @@ private theorem isEmpty_submodule_equiv_zeroModule_of_forall_isEmpty {α : Type*
   have h1 : e.symm oneZ = 0 := Subtype.ext (hf0 oneZ)
   have h2 : oneZ = 0 := by
     have h := congrArg e h1
-    simpa only [LinearEquiv.apply_symm_apply, map_zero] using h
+    rwa [LinearEquiv.apply_symm_apply, LinearEquiv.map_zero] at h
   exact one_ne_zero (show (1 : ℂ) = 0 from h2)
 
 /-- **Positive-word character lemma** (blueprint `lem:asym_character`).

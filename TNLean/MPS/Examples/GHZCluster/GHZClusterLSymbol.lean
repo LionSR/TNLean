@@ -127,22 +127,30 @@ def z4z2XCode (a : ZMod 4) (x : Fin 2) : ZMod 2 := ![![0, 1, 1, 0], ![0, 0, 1, 1
 def z4z2PauliPhase (α β α' β' : ZMod 2) : ℕ :=
   α.val * β.val + α'.val * β'.val + 2 * (β.val * α'.val) + 3 * ((α + α').val * (β + β').val)
 
-private theorem zmod_two_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
+/-- The Pauli words over the Gaussian integers. -/
+private def pauliWordGaussian (α β : ZMod 2) : Matrix (Fin 2) (Fin 2) GaussianInt :=
+  (⟨0, 1⟩ : GaussianInt) ^ (α.val * β.val) • (!![0, 1; 1, 0] ^ α.val * !![1, 0; 0, -1] ^ β.val)
 
-private theorem val_one_two : (1 : ZMod 2).val = 1 := rfl
+private theorem toComplex_I : GaussianInt.toComplex ⟨0, 1⟩ = Complex.I := by
+  simp [GaussianInt.toComplex_def]
 
-private theorem one_add_one_two : (1 + 1 : ZMod 2) = 0 := rfl
+private theorem z4z2PauliWord_eq_complexOfGaussian (α β : ZMod 2) :
+    z4z2PauliWord α β = complexOfGaussian (pauliWordGaussian α β) := by
+  have hpow : ∀ (X : Matrix (Fin 2) (Fin 2) GaussianInt) (n : ℕ),
+      complexOfGaussian (X ^ n) = complexOfGaussian X ^ n :=
+    fun X n => map_pow GaussianInt.toComplex.mapMatrix X n
+  refine Eq.symm ((Matrix.complexOfRing_smul _ _ _).trans ?_)
+  rw [Matrix.complexOfRing_mul, map_pow, toComplex_I, z4z2PauliWord, pauliX_eq_complexOfGaussian,
+    pauliZ_eq_complexOfGaussian, ← hpow, ← hpow]
 
 /-- Every action tensor is a Pauli word. -/
 theorem z4z2ActionMatrix_eq_pauliWord (g : Multiplicative (ZMod 4 × ZMod 2)) (x : Fin 2) :
     z4z2ActionMatrix g x = z4z2PauliWord (z4z2XCode g.toAdd.1 x) g.toAdd.2 := by
-  obtain ⟨⟨a, b⟩, rfl⟩ : ∃ p, Multiplicative.ofAdd p = g := ⟨g.toAdd, rfl⟩
-  rcases zmod_two_cases b with rfl | rfl <;> fin_cases a <;> fin_cases x <;>
-    (ext i j; fin_cases i <;> fin_cases j <;>
-      simp [z4z2ActionMatrix, z4z2GHZClusterVirtual, z4z2PauliWord, z4z2XCode,
-        z4z2GHZClusterPauliY, pauliX_literal, pauliZ, val_one_two])
+  have h : ∀ (g : ZMod 4 × ZMod 2) (x : Fin 2),
+      z4z2GHZClusterVirtualGaussian g x = pauliWordGaussian (z4z2XCode g.1 x) g.2 := by
+    decide_sparse [pauliWordGaussian]
+  rw [z4z2ActionMatrix, z4z2GHZClusterVirtual_eq_complexOfGaussian, h,
+    z4z2PauliWord_eq_complexOfGaussian]
 
 /-- **The multiplication of Pauli words**:
 `(i^{αβ} X^α Z^β)(i^{α'β'} X^{α'} Z^{β'}) = i^{e} · i^{(α+α')(β+β')} X^{α+α'} Z^{β+β'}`, with
@@ -150,18 +158,22 @@ the phase exponent `e = z4z2PauliPhase α β α' β'`. -/
 theorem z4z2PauliWord_mul (α β α' β' : ZMod 2) :
     z4z2PauliWord α β * z4z2PauliWord α' β' =
       Complex.I ^ z4z2PauliPhase α β α' β' • z4z2PauliWord (α + α') (β + β') := by
-  rcases zmod_two_cases α with rfl | rfl <;> rcases zmod_two_cases β with rfl | rfl <;>
-    rcases zmod_two_cases α' with rfl | rfl <;> rcases zmod_two_cases β' with rfl | rfl <;>
-    (ext i j; fin_cases i <;> fin_cases j <;>
-      simp [z4z2PauliWord, z4z2PauliPhase, pauliX_literal, pauliZ, val_one_two,
-        one_add_one_two, Matrix.mul_apply, Fin.sum_univ_two, pow_succ, Complex.I_mul_I])
+  have h : ∀ α β α' β' : ZMod 2, pauliWordGaussian α β * pauliWordGaussian α' β' =
+      (⟨0, 1⟩ : GaussianInt) ^ z4z2PauliPhase α β α' β' •
+        pauliWordGaussian (α + α') (β + β') := by
+    decide_sparse [pauliWordGaussian]
+  simp only [z4z2PauliWord_eq_complexOfGaussian]
+  refine (Matrix.complexOfRing_mul _ _ _).symm.trans ?_
+  rw [h]
+  refine (Matrix.complexOfRing_smul _ _ _).trans ?_
+  rw [map_pow, toComplex_I]
 
 /-- The `X` exponents of the action tensors are additive along the action:
 `α(gh, x) = α(g, h • x) + α(h, x)`. -/
 theorem z4z2XCode_mul (g h : Multiplicative (ZMod 4 × ZMod 2)) (x : Fin 2) :
     z4z2XCode (g * h).toAdd.1 x = z4z2XCode g.toAdd.1 (h • x) + z4z2XCode h.toAdd.1 x := by
   revert g h x
-  decide
+  decide +kernel
 
 /-! ### The L-symbols -/
 

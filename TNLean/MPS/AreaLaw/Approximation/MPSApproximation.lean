@@ -264,7 +264,7 @@ theorem exists_isOpenMPS_norm_sub_le_of_prefix_bounds
     apply (lt_div_iff₀ hε).2
     have hroot := one_lt_tailPrefactorRoot
     have := mul_le_mul_of_nonneg_right hL' tailPrefactorRoot_pos.le
-    nlinarith
+    linarith
   set w : ℝ := 64 * s * Real.log y
   have hw0 : 0 ≤ w := by
     dsimp [w]
@@ -305,7 +305,7 @@ theorem exists_isOpenMPS_norm_sub_le_of_prefix_bounds
     rw [show ((L : ℝ) - 1) * (ε / (2 * (L : ℝ))) =
         ((L : ℝ) - 1) * ε / (2 * (L : ℝ)) by ring,
       div_le_iff₀ (by positivity)]
-    nlinarith
+    linarith
   have hδ' : ε / 2 ≤ 1 / 2 := by linarith
   -- normalization
   have hΦ₀norm : 1 - ε / 2 ≤ ‖Φ₀‖ := by
@@ -355,7 +355,7 @@ theorem exists_isOpenMPS_norm_sub_le_of_error
   have hϑ : 0 ≤ J / Δ := div_nonneg hJ hΔ.le
   have hK := ManyBody.one_le_chainBudgetConst q R
   have hs : 0 < Real.sqrt ((1 + J / Δ) * ManyBody.chainBudgetConst q R) :=
-    Real.sqrt_pos.mpr (by nlinarith)
+    Real.sqrt_pos.mpr (by nlinarith only [hϑ, hK])
   refine exists_isOpenMPS_norm_sub_le_of_prefix_bounds
     (chainIntervalEntropyBound_nonneg hq hJ hΔ) hs hL hΩ hε hε1 ?_ ?_
   · intro k
@@ -400,7 +400,7 @@ theorem exists_isOpenMPS_norm_sub_le_of_error_of_consecutive_terms
   have hB : 1 ≤ B := ManyBody.one_le_windowBudgetConst q R
   have hθ : 0 ≤ J / Δ := div_nonneg hJ hΔ.le
   have hs : 0 < Real.sqrt ((1 + J / Δ) * B) :=
-    Real.sqrt_pos.mpr (by nlinarith)
+    Real.sqrt_pos.mpr (by nlinarith only [hB, hθ])
   refine exists_isOpenMPS_norm_sub_le_of_prefix_bounds
     hC hs hL hΩ hε hε1 ?_ ?_
   · intro k
@@ -446,7 +446,7 @@ theorem exists_isOpenMPS_norm_sub_le_of_error_polynomial
   have hϑ : 0 ≤ J / Δ := div_nonneg hJ hΔ.le
   have hK := ManyBody.one_le_chainBudgetConst q R
   have hs : 0 < Real.sqrt ((1 + J / Δ) * ManyBody.chainBudgetConst q R) :=
-    Real.sqrt_pos.mpr (by nlinarith)
+    Real.sqrt_pos.mpr (by nlinarith only [hϑ, hK])
   have hC : 0 ≤ C_int := by
     have hlog : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by exact_mod_cast hq)
     have hCE : 0 ≤ C_E := by dsimp only [C_E]; positivity
@@ -522,7 +522,7 @@ theorem polynomial_floor_exp_le {C s y b : ℝ} (hs : 0 ≤ s)
     simpa only [Real.log_pow, Nat.cast_ofNat] using
       Real.log_le_log (sq_pos_of_pos hy) hyb
   have hmult : 64 * s * Real.log y ≤ 32 * s * Real.log b := by
-    nlinarith [mul_le_mul_of_nonneg_left hlog (show 0 ≤ 32 * s by positivity)]
+    linarith [mul_le_mul_of_nonneg_left hlog (show 0 ≤ 32 * s by positivity)]
   refine (Nat.floor_le (Real.exp_pos _).le).trans ?_
   refine (Real.exp_le_exp.mpr (show C + 64 * s * Real.log y ≤
     C + 32 * s * Real.log b by linarith only [hmult])).trans_eq ?_
@@ -582,7 +582,7 @@ theorem exists_isOpenMPS_norm_sub_le_polynomial
       polynomial_floor_exp_le (C := C_int) (s := s)
         (Real.sqrt_nonneg _) (by have hroot := tailPrefactorRoot_pos; positivity) hyb
     simp only [u₀, one_div_one_div]
-    nlinarith only [hdim, show 0 ≤ Real.exp C_int *
+    linarith only [hdim, show 0 ≤ Real.exp C_int *
       (32 * Real.exp (Real.exp 1 / 2) * (L : ℝ) ^ 4) ^ (32 * s) by positivity]
 
 /-- **Matrix product state approximation at accuracy `ε` with a polynomial bond bound.**

@@ -35,6 +35,9 @@ open scoped BigOperators Topology ComplexOrder
 
 namespace MPSTensor.MPOSymmetry
 
+-- `simp` would otherwise search for a nonemptiness instance of every index type it meets.
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero
+
 noncomputable section
 
 variable {d₀ d₁ s : ℕ} {D₀ D₁ : Fin s → ℕ}
@@ -297,11 +300,6 @@ theorem continuous_weightedJointMixedEndpointParentInteraction (hw : ∀ x, 0 < 
     (h₀ : WordTupleSpanTop A₀ 1) (h₁ : WordTupleSpanTop A₁ 1)
     (hD₀ : ∀ x, 0 < D₀ x) (hD₁ : ∀ x, 0 < D₁ x) :
     Continuous fun γ : ℝ ↦ weightedJointMixedEndpointParentInteraction w A₀ A₁ γ := by
-  let Φ : (EuclideanSpace ℂ (Cfg (jointMixedPhysicalDim d₀ d₁ D₀ D₁) 2) →L[ℂ]
-      EuclideanSpace ℂ (Cfg (jointMixedPhysicalDim d₀ d₁ D₀ D₁) 2)) →ₗ[ℂ]
-      Matrix (Cfg (jointMixedPhysicalDim d₀ d₁ D₀ D₁) 2)
-        (Cfg (jointMixedPhysicalDim d₀ d₁ D₀ D₁) 2) ℂ :=
-    Matrix.toEuclideanLin.symm.toLinearMap.comp (ContinuousLinearMap.coeLM ℂ)
   have hP := ContinuousLinearMap.continuous_injectiveRangeProjector
     (fun γ : ℝ ↦ blockInsertedBoundaryMap (weightedJointMixedEndpointBase w A₀ A₁)
       (fun x ↦ bondInterpolationMatrix (D₀ x) (D₁ x) γ) 2)
@@ -311,12 +309,8 @@ theorem continuous_weightedJointMixedEndpointParentInteraction (hw : ∀ x, 0 < 
     (fun γ ↦ weightedJointMixedEndpoint_blockInsertedBoundaryMap_injective A₀ A₁ hw h₀ h₁ hD₀ hD₁
       γ (by decide))
   simp only [ContinuousLinearMap.injectiveRangeProjector_eq_starProjection] at hP
-  exact ((LinearMap.continuous_of_finiteDimensional Φ).comp
-    ((continuous_const (y := 1)).sub hP)).congr fun γ ↦ Matrix.toEuclideanLin.injective <| by
-      simp only [Function.comp_apply, Pi.sub_apply, Φ, LinearMap.comp_apply,
-                 LinearEquiv.coe_toLinearMap,
-        ContinuousLinearMap.coeLM_apply, LinearEquiv.apply_symm_apply,
-        toEuclideanLin_weightedJointMixedEndpointParentInteraction]
+  exact continuous_of_toEuclideanLin_eq_one_sub hP fun γ ↦
+    toEuclideanLin_weightedJointMixedEndpointParentInteraction w A₀ A₁ γ
 
 /-- On `(0, 1)`, `weightedJointMixedEndpointParentInteraction w A₀ A₁ γ` equals the canonical
 two-site parent interaction of `toTensorFromBlocks (fun _ ↦ 1) (A_w(γ))`.
@@ -718,7 +712,7 @@ private theorem exists_strict_weightedJointMixedEndpoint_open_window (hw : ∀ x
     let x₀ : Fin s := ⟨0, hs⟩
     let q : JointMixedPhysical d₀ d₁ D₀ D₁ := .inr (.inl ⟨x₀, ⟨0, hD₀ x₀⟩, ⟨0, hD₁ x₀⟩⟩)
     have : Nonempty (Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) :=
-      ⟨⟨0, by simpa [jointMixedPhysicalDim] using Fintype.card_pos_iff.mpr ⟨q⟩⟩⟩
+      ⟨Fintype.equivFin _ q⟩
     obtain ⟨m, hm, η, _, hnum, hgap⟩ :=
       exists_strict_window_of_parentChainInteraction_gap _ one_le_two
         (exists_hamiltonian_parentChainInteraction_toTensorFromBlocks_gap_of_wordTupleSpanTop

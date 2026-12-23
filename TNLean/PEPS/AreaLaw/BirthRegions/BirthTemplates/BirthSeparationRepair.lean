@@ -168,7 +168,7 @@ theorem isRepairBirthSeparated_of_isUniformRepairInduction {c₁ a₀ : ℝ}
       push Not at hle
       exact hwi.2 (Set.mem_iUnion.mpr ⟨P, by
         rw [repairSquare, Metric.mem_closedBall, dist_eq_norm]; exact hle⟩)
-    have h6 : 6 * repairHalfSide ((𝔇 j).scale P) ≤ a₀ * (𝔇 j).scale P := by nlinarith
+    have h6 : 6 * repairHalfSide ((𝔇 j).scale P) ≤ a₀ * (𝔇 j).scale P := by linarith
     let : Nonempty (𝔇 j).regionIndex := ⟨(𝔇 j).dummy⟩
     obtain ⟨t, ht, htrap⟩ := (hstars.2 P).exists_mem_repairExteriorTrapezoid hu0 h6
       hwi.1 hnear hout
@@ -221,7 +221,7 @@ theorem isRepairBirthSeparated_of_isUniformRepairInduction {c₁ a₀ : ℝ}
           _ = _ := add_comm _ _
       have hmax1 := le_max_left ((𝔇 j).scale P) ((𝔇 j).scale P')
       have hmax2 := le_max_right ((𝔇 j).scale P) ((𝔇 j).scale P')
-      nlinarith [mul_le_mul_of_nonneg_left hmax1 ha₀.le,
+      linarith [mul_le_mul_of_nonneg_left hmax1 ha₀.le,
         mul_le_mul_of_nonneg_left hmax2 ha₀.le]
 
 end Core

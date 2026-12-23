@@ -215,7 +215,8 @@ theorem exists_ff_half_scale_scalar_parameters :
   -- Single-base Chebyshev budget `D⁶ · Δ' ≤ 10⁻⁵` from `htrade'` at `1440 ℓ' = 2 · 720 ℓ'`.
   have hbudget : (D : ℝ) ^ 6 * Δ' ≤ 1 / 100000 := by
     have hℓ'pos : (0 : ℝ) < ℓ' := by exact_mod_cast (show 0 < ℓ' by omega)
-    have htr := htrade' (1440 * (ℓ' : ℝ)) (by positivity) (le_of_eq (by ring))
+    with_reducible_and_instances
+      have htr := htrade' (1440 * (ℓ' : ℝ)) (by positivity) (le_of_eq (by ring))
     have hsqrt : Real.sqrt ((4 * g / 5) / (160 * (ℓ' : ℝ))) =
         3 * Real.sqrt ((4 * g / 5) / (1440 * (ℓ' : ℝ))) := by
       have hdiv : (4 * g / 5) / (160 * (ℓ' : ℝ)) = 9 * ((4 * g / 5) / (1440 * (ℓ' : ℝ))) := by
@@ -304,12 +305,13 @@ private theorem exists_supportProj_interaction {L q : ℕ}
   have hH : Φ.hamiltonian.IsHermitian :=
     (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
   have hkerΓ := ker_toEuclideanCLM_eq_span_singleton Γ hΓ huniq
-  have hgapQ : ∀ y ∈ (LinearMap.ker (Matrix.toEuclideanCLM (𝕜 := ℂ)
-      (n := Fin L → Fin q) Φ.hamiltonian).toLinearMap)ᗮ,
-      γ * ‖y‖ ^ 2 ≤ Complex.re ⟪y,
-        Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q) Φ.hamiltonian y⟫_ℂ :=
-    fun y hy ↦ hH.mul_norm_sq_le_re_inner_of_spectral_gap hgap y fun z hz ↦
-      Submodule.inner_right_of_mem_orthogonal (LinearMap.mem_ker.mpr hz) hy
+  with_reducible_and_instances
+    have hgapQ : ∀ y ∈ (LinearMap.ker (Matrix.toEuclideanCLM (𝕜 := ℂ)
+        (n := Fin L → Fin q) Φ.hamiltonian).toLinearMap)ᗮ,
+        γ * ‖y‖ ^ 2 ≤ Complex.re ⟪y,
+          Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q) Φ.hamiltonian y⟫_ℂ :=
+      fun y hy ↦ hH.mul_norm_sq_le_re_inner_of_spectral_gap hgap y fun z hz ↦
+        Submodule.inner_right_of_mem_orthogonal (LinearMap.mem_ker.mpr hz) hy
   have hpsd (i : Fin (L - 1)) : (Φ.term i).PosSemidef := Matrix.nonneg_iff_posSemidef.mp (h0 i)
   let P : Fin (L - 1) → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := fun i ↦ (hpsd i).supportProj
   have hPp : ∀ i, IsStarProjection (P i) := fun i ↦
@@ -351,7 +353,7 @@ private theorem exists_supportProj_interaction {L q : ℕ}
     simp only [_root_.sub_apply, inner_sub_right, map_sub] at this
     change 0 ≤ RCLike.re _ - RCLike.re _ at this
     simp only [RCLike.re_to_complex] at this
-    linarith
+    linarith only [this]
   exact ((mul_le_mul_of_nonneg_right (min_le_left γ 1) (sq_nonneg _)).trans (hgapQ y hy)).trans
     hform
 
@@ -425,7 +427,8 @@ theorem exists_ff_half_scale_improving_family_regionTensorCoordinates :
   obtain ⟨ℓ', hℓ'21, hℓ21, h2ℓ', -, hD2, hD'sq, hlogD, hlogBond, hΔ'pos, hbudget⟩ :=
     hparams d g hd2 hg hg1
   refine ⟨hℓ21, hD2, hlogD, hlogBond, ?_⟩
-  obtain ⟨ΦP, hPp, hkerP, hgapP⟩ := exists_supportProj_interaction Φ h0 h1 Γ hΓ huniq hgap
+  with_reducible_and_instances
+    obtain ⟨ΦP, hPp, hkerP, hgapP⟩ := exists_supportProj_interaction Φ h0 h1 Γ hΓ huniq hgap
   intro J I G cut
   have hℓ'le : ℓ' ≤ ℓ := by
     dsimp only [ℓ, u] at h2ℓ' ⊢
@@ -434,8 +437,9 @@ theorem exists_ff_half_scale_improving_family_regionTensorCoordinates :
     lt_of_le_of_lt (Nat.mul_le_mul_left 4 hℓ'le) J.property.2.2
   obtain ⟨-, -, hab, hb, -, -, -, -, -, -, -, hsub, hcollar⟩ :=
     inward_effective_cuts L ℓ' J.val.1 J.val.2 (by omega) J.property.1 J.property.2.1 hlong'
-  obtain ⟨N, W, hN', hrank', himprove⟩ := exists_long_frustrationFree_family L q J.val.1 J.val.2
-    ℓ' _ _ d hdq hq (by omega) hab hb hsub hcollar ΦP hPp g hg hg1 hgapP (ℂ ∙ Γ) hkerP
+  with_reducible_and_instances
+    obtain ⟨N, W, hN', hrank', himprove⟩ := exists_long_frustrationFree_family L q J.val.1 J.val.2
+      ℓ' _ _ d hdq hq (by omega) hab hb hsub hcollar ΦP hPp g hg hg1 hgapP (ℂ ∙ Γ) hkerP
   refine ⟨N, W, 4 * Real.exp (-(4 * (ℓ' : ℝ) ^ 2 * Real.sqrt ((4 * g / 5) / (160 * ℓ')))),
     hN'.trans hD'sq, hΔ'pos, hbudget, ?_, ?_⟩
   · intro j c

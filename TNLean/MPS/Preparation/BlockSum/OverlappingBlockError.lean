@@ -130,16 +130,17 @@ theorem one_sub_norm_div_le_of_norm_sub_le {S : ℂ} {t δ η : ℝ} (ht : 0 ≤
   have htpos : 0 < t := by
     rcases ht.lt_or_eq with h' | h'
     · exact h'
-    · rw [← h'] at ht2; nlinarith [ht2.1]
+    · rw [← h'] at ht2; linarith [ht2.1]
   have hS' : 1 - δ ≤ ‖S‖ := by
     have := norm_sub_norm_le (1 : ℂ) S
     rw [norm_sub_rev, norm_one] at this
     linarith
-  have hw2 : 2 * t ≤ 1 + t ^ 2 := by nlinarith [sq_nonneg (1 - t)]
+  have hw2 : 2 * t ≤ 1 + t ^ 2 := by linarith [sq_nonneg (1 - t)]
   have hwle : t ≤ 1 + η / 2 := by linarith [ht2.2]
   have : 1 - δ - η ≤ ‖S‖ / t := by
     rw [le_div_iff₀ htpos]
-    nlinarith [mul_le_mul_of_nonneg_right hwle (by linarith : (0 : ℝ) ≤ 1 - δ - η)]
+    nlinarith only [hδ, ht2, hS',
+      mul_le_mul_of_nonneg_right hwle (by linarith : (0 : ℝ) ≤ 1 - δ - η)]
   linarith
 
 end MPSTensor

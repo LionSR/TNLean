@@ -198,7 +198,9 @@ private theorem layerBlockProd_apply {Γ : Geometry (Fin N)} {X : Fin N → Type
   classical
   induction s using Finset.induction_on generalizing y x with
   | empty =>
-    rw [layerBlockProd_empty]; simp [Matrix.one_apply, funext_iff]
+    rw [layerBlockProd_empty, Finset.biUnion_empty, Finset.prod_empty, Matrix.one_apply]
+    exact ite_congr (by simp only [funext_iff, Finset.notMem_empty, not_false_eq_true,
+      true_implies]) (fun _ ↦ rfl) fun _ ↦ rfl
   | insert β s hβ ih =>
     rw [layerBlockProd_insert L i hβ, Matrix.mul_apply]
     have hdisj : Disjoint (L.region β) (s.biUnion L.region) :=
@@ -214,7 +216,9 @@ private theorem layerBlockProd_apply {Γ : Geometry (Fin N)} {X : Fin N → Type
           by_cases hvb : v ∈ L.region β
           · simp [z₀, hvb]
           · simp only [z₀, hvb, ↓reduceIte]
-            exact hout v (by rw [Finset.biUnion_insert]; simp [hvb, hv])
+            refine hout v ?_
+            rw [Finset.biUnion_insert, Finset.mem_union, not_or]
+            exact ⟨hvb, hv⟩
         rw [place_apply, ih, Finset.prod_insert hβ]
         split_ifs
         · congr 1
@@ -251,7 +255,7 @@ private theorem layerBlockProd_univ {Γ : Geometry (Fin N)} {X : Fin N → Type}
   rw [layerBlockProd_apply, L.kraus_apply_eq_prod]
   have hall : ∀ v : Fin N, v ∈ (Finset.univ : Finset L.Block).biUnion L.region := fun v ↦
     Finset.mem_biUnion.mpr ⟨L.blockOf v, Finset.mem_univ _, L.mem_region_blockOf v⟩
-  simp [hall]
+  exact ite_eq_left fun v hv ↦ absurd (hall v) hv
 
 private theorem layerBlockProd_mem_supportedOperators {Γ : Geometry (Fin N)} {X : Fin N → Type}
     [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
@@ -785,8 +789,8 @@ theorem exists_boundaryOperators_truncZ_mul_op [NeZero N] {Γ : Geometry (Fin N)
       set c2 : UnitaryCircuit Γ (fun _ : Fin N ↦ Fin 2) := ⟨Ls, hLs_u, 1, by simp⟩
       have hsep0 : Disjoint (graphNeighborhood (cycleGraph N) {⟨L, by omega⟩} (2 * r))
           (graphNeighborhood (cycleGraph N) {⟨R, by omega⟩} (2 * r)) :=
-        hsep.mono (graphNeighborhood_mono _ _ (by nlinarith))
-          (graphNeighborhood_mono _ _ (by nlinarith))
+        hsep.mono (graphNeighborhood_mono _ _ (Nat.mul_le_mul_right r (by omega)))
+          (graphNeighborhood_mono _ _ (Nat.mul_le_mul_right r (by omega)))
       obtain ⟨i₀⟩ :=
         (Layer.nonempty_unique_index_of_forall_isUnitary hlay_u).map fun u ↦ u.default
       obtain ⟨K1_L, K1_R, hK1L_u, hK1R_u, hK1L_s, hK1R_s, hK1L_sym, hK1R_sym, hK1_eq⟩ :=
@@ -801,7 +805,8 @@ theorem exists_boundaryOperators_truncZ_mul_op [NeZero N] {Γ : Geometry (Fin N)
       let A_R := c1.opᴴ * K2_R * c1.op
       have hrad : ((Ls.map Layer.depth).sum + 2) * r + lay.depth * r ≤
           (((lay :: Ls).map Layer.depth).sum + 2) * r := by
-        simp only [List.map_cons, List.sum_cons]; nlinarith
+        rw [← Nat.add_mul, List.map_cons, List.sum_cons]
+        exact Nat.mul_le_mul_right r (by omega)
       have h2r : 2 * r ≤ (((lay :: Ls).map Layer.depth).sum + 2) * r :=
         Nat.mul_le_mul_right r (Nat.le_add_left 2 _)
       have hAL_s := hball_step c1 (UnitaryCircuit.depth_ofLayer lay hlay_u).le hrad _ hK2L_s
@@ -813,8 +818,8 @@ theorem exists_boundaryOperators_truncZ_mul_op [NeZero N] {Γ : Geometry (Fin N)
             ((((lay :: Ls).map Layer.depth).sum + 2) * r))
           (graphNeighborhood (cycleGraph N) {⟨R, by omega⟩}
             ((((lay :: Ls).map Layer.depth).sum + 2) * r)) :=
-        hsep.mono (graphNeighborhood_mono _ _ (by nlinarith))
-          (graphNeighborhood_mono _ _ (by nlinarith))
+        hsep.mono (graphNeighborhood_mono _ _ (Nat.mul_le_mul_right r (by omega)))
+          (graphNeighborhood_mono _ _ (Nat.mul_le_mul_right r (by omega)))
       have hcomm_AR_K1L : Commute A_R K1_L :=
         commute_of_mem_supportedOperators_of_disjoint hAR_s hK1L_s' hsep_cur.symm
       have hc1_u := c1.op_mem_unitaryGroup
@@ -861,6 +866,9 @@ theorem exists_boundaryOperators_truncZ_mul_op [NeZero N] {Γ : Geometry (Fin N)
       smul_smul, mul_comm (star c.phase), Complex.mul_star_self_of_norm_eq_one c.norm_phase,
       one_smul]
     exact hK_eq
+  have hrad : ((c.layers.map Layer.depth).sum + 2) * r + T * r ≤ (2 * T + 2) * r := by
+    rw [← Nat.add_mul]
+    exact Nat.mul_le_mul_right r (by omega)
   let M_L := c.op * K_L * c.opᴴ
   let M_R := c.op * K_R * c.opᴴ
   have hc_u := c.op_mem_unitaryGroup
@@ -868,12 +876,12 @@ theorem exists_boundaryOperators_truncZ_mul_op [NeZero N] {Γ : Geometry (Fin N)
   have hML_s : M_L ∈ supportedOperators (fun _ : Fin N ↦ Fin 2)
       (graphNeighborhood (cycleGraph N) {⟨L, by omega⟩} ((2 * T + 2) * r)) := by
     have h1 := hball_step c.adjoint (n := (2 * T + 2) * r)
-      (c.depth_adjoint.trans_le hcT) (by nlinarith) _ hKL_s
+      (c.depth_adjoint.trans_le hcT) hrad _ hKL_s
     rwa [c.op_adjoint, Matrix.conjTranspose_conjTranspose] at h1
   have hMR_s : M_R ∈ supportedOperators (fun _ : Fin N ↦ Fin 2)
       (graphNeighborhood (cycleGraph N) {⟨R, by omega⟩} ((2 * T + 2) * r)) := by
     have h1 := hball_step c.adjoint (n := (2 * T + 2) * r)
-      (c.depth_adjoint.trans_le hcT) (by nlinarith) _ hKR_s
+      (c.depth_adjoint.trans_le hcT) hrad _ hKR_s
     rwa [c.op_adjoint, Matrix.conjTranspose_conjTranspose] at h1
   have hc_sym := hsym.commute_op
   refine ⟨M_L, M_R,

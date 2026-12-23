@@ -418,9 +418,10 @@ theorem exists_three_bulk_hard_truncation_spectral_comparison
       hnorm, hres⟩ :=
     TNLean.MPS.AreaLaw.exists_five_region_independent_truncation_residual
       L q a b ell t hq hell ht0 (by omega) (by omega) Φ h0 h1
-  obtain ⟨_, _, hAs, hApos, hYpos, _, _, hHsum⟩ :=
-    ManyBody.BondInteraction.five_region_original_bond_data L q (a + 1) (a + 2 * ell) (b + 1)
-      (b + 2 * ell) (by omega) (by omega) (by omega) (by omega) Φ h0 h1
+  with_reducible_and_instances
+    obtain ⟨_, _, hAs, hApos, hYpos, _, _, hHsum⟩ :=
+      ManyBody.BondInteraction.five_region_original_bond_data L q (a + 1) (a + 2 * ell) (b + 1)
+        (b + 2 * ell) (by omega) (by omega) (by omega) (by omega) Φ h0 h1
   refine ⟨e, E0, x, ?_⟩
   intro S H Ht F
   let ι := Matrix.toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ)
@@ -518,7 +519,7 @@ theorem exists_three_bulk_hard_truncation_spectral_comparison
   have hg1 : E0' ≤ E0 := hlastH ▸ hHt.eigenvalues₀_mono hH hle jmin
   have hg2 : E0 ≤ E0' + ξ := by
     have := hH.eigenvalues₀_le_add_of_norm_domRestrict_low_le hHt (E0 + η) ξ hrF jmin
-      (by linarith)
+      (by linarith only [hHt, hη, hg1])
     rwa [hlastH] at this
   refine ⟨fun i hi ↦ ⟨hHt.eigenvalues₀_mono hH hle i,
     hH.eigenvalues₀_le_add_of_norm_domRestrict_low_le hHt (E0 + η) ξ hrF i hi⟩, hg1, hg2, ?_⟩
@@ -689,8 +690,9 @@ private theorem exists_degree_sq_projector_of_eq_two_window
               (68 * ℓ) := by
   subst hMF
   by_cases h1u : η₁ ≤ u
-  · obtain ⟨p, hdeg, hp0, hK, -, hrank⟩ := exists_two_window_chebyshev_projector_degree_sq F
-      hleft hright hL hM hR hab hb hℓ hq hMh hnorm h01 h1u
+  · with_reducible_and_instances
+      obtain ⟨p, hdeg, hp0, hK, -, hrank⟩ := exists_two_window_chebyshev_projector_degree_sq F
+        hleft hright hL hM hR hab hb hℓ hq hMh hnorm h01 h1u
     exact ⟨p, hdeg, hp0, hK, fun δ ↦ (hrank δ).2⟩
   -- Above the norm bound no eigenvalue reaches `η₁`; take `p = (η₀ + 1 - X) ^ ℓ²`.
   rw [not_le] at h1u
@@ -710,7 +712,7 @@ private theorem exists_degree_sq_projector_of_eq_two_window
   have hlow : ∀ x : ℝ, x ≤ η₀ → 1 ≤ p.eval x := by
     intro x hx
     simp only [hp, eval_pow, eval_sub, eval_C, eval_X]
-    exact one_le_pow₀ (by linarith)
+    exact one_le_pow₀ (by linarith only [hx])
   have hhigh : ∀ j, η₁ ≤ hS.eigenvalues finrank_euclideanSpace j →
       (p.eval (hS.eigenvalues finrank_euclideanSpace j)) ^ 2 ≤
         4 * Real.exp (-4 * ((ℓ * ℓ : ℕ) : ℝ) * Real.sqrt ((η₁ - η₀) / (u - η₀))) :=
@@ -721,7 +723,9 @@ private theorem exists_degree_sq_projector_of_eq_two_window
       aeval (Matrix.toEuclideanCLM (𝕜 := ℂ) (∑ α, F α)) (p.map (algebraMap ℝ ℂ)) :=
     (aeval_algHom_apply (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q)) _
       (p.map (algebraMap ℝ ℂ))).symm
-  refine ⟨p, hdeg, by simp [hp], hcomm ▸ hK, fun δ ↦ ?_⟩
+  rw [← hcomm] at hK
+  refine ⟨p, hdeg, ?_, hK, fun δ ↦ ?_⟩
+  · rw [hp, eval_pow, eval_sub, eval_C, eval_X, add_sub_cancel_left, one_pow]
   · have h := operatorSchmidtRank_aeval_two_window_le_pow F hleft hright hL hM hR hab hb hℓ
       (ℓ * ℓ) hk _ hmapdeg δ
     convert h.trans (two_cut_rank_degree_sq_le hq hℓ)
@@ -818,11 +822,13 @@ theorem exists_three_bulk_hard_truncation_good_projector
                 (ManyBody.cutEquiv (fun _ ↦ Fin q) (interval L (a + ell + δ.val) (b + ell + 1)))) ≤
                 (q * ell) ^ (68 * ell)   := by
   intro k I A J Y K jmin
-  obtain ⟨e, E0, x, hrest⟩ := exists_three_bulk_hard_truncation_spectral_comparison
-    L q a b ell t hq hell ht0 hab hbL Φ h0 h1
+  with_reducible_and_instances
+    obtain ⟨e, E0, x, hrest⟩ := exists_three_bulk_hard_truncation_spectral_comparison
+      L q a b ell t hq hell ht0 hab hbL Φ h0 h1
   refine ⟨e, E0, x, ?_⟩
   intro S H Ht F
-  obtain ⟨hx, hxe, hpos, hHtF, hleft, hright, hL0, hM, hR, hH, hHt, hrest⟩ := hrest
+  with_reducible_and_instances
+    obtain ⟨hx, hxe, hpos, hHtF, hleft, hright, hL0, hM, hR, hH, hHt, hrest⟩ := hrest
   obtain ⟨hE0, hE00, hE04, hle, hnorm, hspec⟩ := hrest
   refine ⟨hx, hxe, hpos, hHtF, hleft, hright, hL0, hM, hR, hH, hHt,
     hE0, hE00, hE04, hle, hnorm, hspec, ?_⟩

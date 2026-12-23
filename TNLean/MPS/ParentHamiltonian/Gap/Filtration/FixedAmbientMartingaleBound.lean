@@ -241,7 +241,7 @@ theorem fixedAmbient_martingaleDifference_norm_le_of_openChain
   rcases lt_trichotomy n l with hnl | rfl | hln
   · rw [fixedAmbient_martingaleDifference_eq_zero_of_lt A hnl,
       LinearMap.comp_zero]
-    simpa using hε
+    simpa only [map_zero, norm_zero] using hε
   · rw [openIntervalGroundProjectionES_comp_martingaleDifference_at_endpoint A n N]
     simpa using hε
   · obtain ⟨K, rfl⟩ : ∃ K, n = K + l := ⟨n - l, by omega⟩

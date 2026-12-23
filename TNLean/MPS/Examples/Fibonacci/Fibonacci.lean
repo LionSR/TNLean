@@ -5,6 +5,7 @@ Authors: Sirui Lu
 -/
 import TNLean.MPS.Examples.Rings.GoldenRing
 import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 import TNLean.MPS.Operator.PairAlphabet
 
 /-!
@@ -215,14 +216,14 @@ theorem fibTauMPS_isNormal : Kraus.IsNormal fibTau :=
   isNormal_of_complexOfRing_single goldenToComplex fibTauGolden (fun _ => rfl)
     (by norm_num : 0 < 3)
     (fun i _ k => ![![(0, 1), (1, 0), (1, 1)] i, (1, 1), ![(0, 1), (1, 0), (1, 1)] k])
-    fibTauUnitCoeff (by decide +kernel)
+    fibTauUnitCoeff (by decide_sparse)
 
 /-- **The trivial block is normal.** Its length-three words span the full two-by-two matrix
 algebra (data file §3.2). -/
 theorem fibOneMPS_isNormal : Kraus.IsNormal fibOne :=
   isNormal_of_complexOfRing_single goldenToComplex fibOneGolden (fun _ => rfl)
     (by norm_num : 0 < 3)
-    (fun _ _ k => fibOneWord k) fibOneUnitCoeff (by decide +kernel)
+    (fun _ _ k => fibOneWord k) fibOneUnitCoeff (by decide_sparse)
 
 /-! ### The stacked tensor of the square -/
 
@@ -309,13 +310,16 @@ def fibStackGolden : Fin 2 × Fin 2 → Matrix (Fin 9) (Fin 9) GoldenInt
        ⟨1, 0, 0, 0⟩, ⟨0, 1, 0, 0⟩, ⟨0, 0, -1, 0⟩, ⟨0, 1, 0, 0⟩, ⟨0, 0, 1, 0⟩, ⟨0, 0, 0, -1⟩,
          ⟨0, 0, -1, 0⟩, ⟨0, 0, 0, -1⟩, ⟨1, 0, -1, 0⟩]
 
+/-- The stacked letters over the golden integers are the recorded ones. -/
+theorem mulGoldenTensor_eq_fibStackGolden : ∀ b, mulGoldenTensor fibTauGolden fibTauGolden b =
+    fibStackGolden b := by
+  decide_sparse
+
 theorem fibStack_eq (a : Fin 2 × Fin 2) :
     fibStack a = complexOfGolden (fibStackGolden a) := by
   have h : fibStack a = complexOfGolden (mulGoldenTensor fibTauGolden fibTauGolden a) :=
     mulTensor_complexOfGolden fibTauGolden fibTauGolden a
-  have hgolden : ∀ b, mulGoldenTensor fibTauGolden fibTauGolden b = fibStackGolden b := by
-    decide +kernel
-  rw [h, hgolden]
+  rw [h, mulGoldenTensor_eq_fibStackGolden]
 
 /-! ### The gauge -/
 
@@ -364,9 +368,9 @@ def fibGaugeGolden : Matrix (Fin 9) (Fin 9) GoldenInt :=
      ⟨1, 0, -1, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨-1, 0, 2, 0⟩, ⟨0, 0, 0, -1⟩,
        ⟨0, 0, -1, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩]
 
-theorem fibGauge_mul_inv : fibGaugeGolden * fibGaugeInvGolden = 1 := by decide +kernel
+theorem fibGauge_mul_inv : fibGaugeGolden * fibGaugeInvGolden = 1 := by decide_sparse
 
-theorem fibGaugeInv_mul : fibGaugeInvGolden * fibGaugeGolden = 1 := by decide +kernel
+theorem fibGaugeInv_mul : fibGaugeInvGolden * fibGaugeGolden = 1 := by decide_sparse
 
 /-! ### The blocks, the slots and the block coordinates -/
 
@@ -521,7 +525,7 @@ follow. -/
 theorem fibStack_mul_gaugeInv (i : Fin 2 × Fin 2) :
     fibStackGolden i * fibGaugeInvGolden = fibGaugeInvGolden * fibConjGolden i := by
   revert i
-  decide +kernel
+  decide_sparse
 
 /-! ### The compression datum -/
 
@@ -530,7 +534,7 @@ private theorem fibStack_matched_golden (i : Fin 2 × Fin 2) (s : Fin 2)
     fibConjGolden i (fibCoord ⟨Sum.inl ⟨s, Finset.mem_univ s⟩, p⟩)
         (fibCoord ⟨Sum.inl ⟨s, Finset.mem_univ s⟩, q⟩) = fibTargetsGolden s i p q := by
   revert i
-  fin_cases s <;> revert p q <;> decide +kernel
+  fin_cases s <;> revert p q <;> decide_sparse
 
 private theorem fibStack_unmatched_golden (i : Fin 2 × Fin 2) (t : Fin 4) (p q : Fin 1) :
     fibConjGolden i (fibCoord ⟨Sum.inr t, p⟩) (fibCoord ⟨Sum.inr t, q⟩) = 0 := by
@@ -672,12 +676,12 @@ theorem fibonacci_left_eq (s : {s // s ∈ fibSlots}) :
 private theorem fibStack_mul_fusionRight_golden (i : Fin 2 × Fin 2) (s : Fin 2) :
     fibStackGolden i * fibFusionRight s = fibFusionRight s * fibTargetsGolden s i := by
   revert i
-  fin_cases s <;> decide +kernel
+  fin_cases s <;> decide_sparse
 
 private theorem fusionLeft_mul_fibStack_golden (i : Fin 2 × Fin 2) (s : Fin 2) :
     fibFusionLeft s * fibStackGolden i = fibTargetsGolden s i * fibFusionLeft s := by
   revert i
-  fin_cases s <;> decide +kernel
+  fin_cases s <;> decide_sparse
 
 /-- **The fusion tensors are sitewise right intertwiners** (data file §3.3): each letter of the
 stacked tensor carries the fusion tensor of a block through to the same letter of that block. -/

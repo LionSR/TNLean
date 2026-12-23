@@ -122,8 +122,8 @@ private theorem sidePoint_segment (c : ℝ × ℝ) (r : ℝ) (side : Fin 4)
   constructor
   · rintro ⟨a, ha, rfl⟩
     refine ⟨u + a * (v - u), ⟨?_, ?_⟩, ?_⟩
-    · nlinarith [mul_nonneg ha.1 (sub_nonneg.mpr huv.le)]
-    · nlinarith [mul_nonneg (sub_nonneg.mpr ha.2) (sub_nonneg.mpr huv.le)]
+    · linarith only [mul_nonneg ha.1 (sub_nonneg.mpr huv.le), huv, ha]
+    · linarith only [mul_nonneg (sub_nonneg.mpr ha.2) (sub_nonneg.mpr huv.le), huv, ha]
     · exact haff a
   · rintro ⟨w, hw, rfl⟩
     refine ⟨(w - u) / (v - u), ⟨?_, ?_⟩, ?_⟩
@@ -288,7 +288,7 @@ private theorem radial_join_inter (c : ℝ × ℝ) {r : ℝ} (hr : 0 < r)
         rw [hea', norm_smul, Real.norm_eq_abs, abs_of_nonneg ha.1, hS u hu]
       have hnb : ‖p - c‖ = b * r := by
         rw [heb', norm_smul, Real.norm_eq_abs, abs_of_nonneg hb.1, hT v hv]
-      have hab : a = b := by nlinarith
+      have hab : a = b := by nlinarith only [hr, hna, hnb]
       have ha0 : a ≠ 0 := by
         intro ha0
         apply hpc
@@ -371,7 +371,7 @@ private theorem cell_norm_ball (o : ℝ × ℝ) (ℓ : ℕ) (z : ℤ × ℤ) :
     Set.mem_prod, Set.mem_Icc]
   dsimp [cellFanCenter]
   constructor <;> intro h <;> constructor <;> constructor <;>
-    nlinarith [h.1.1, h.1.2, h.2.1, h.2.2]
+    linarith [h.1.1, h.1.2, h.2.1, h.2.2]
 
 /-- The closed maximum-norm ball about a dyadic cell center is its closure.
 The maximum norm is the usual product norm on `ℝ × ℝ`.
@@ -564,10 +564,10 @@ private theorem radial_triangle_inter_closedBall (c a b : ℝ × ℝ) (r : ℝ)
       exact hd
     have hu' : 2 * u ≤ 1 := by
       apply (mul_le_mul_iff_left₀ hr).mp
-      nlinarith [hd]
+      linarith only [hd]
     refine ⟨AffineMap.lineMap c y (2 * u), ?_, ?_⟩
     · exact mem_convexJoin.mpr ⟨c, by simp, y, hy,
-        lineMap_mem_segment ℝ c y ⟨by linarith [hu.1], hu'⟩⟩
+        lineMap_mem_segment ℝ c y ⟨by linarith only [hu.1, hu], hu'⟩⟩
     · rw [AffineMap.homothety_eq_lineMap, AffineMap.lineMap_lineMap_right]
       congr 1
       ring

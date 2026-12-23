@@ -55,6 +55,29 @@ theorem verticalTensor_gaugeDeformedBaseMPO (X : GL I ℂ) :
     Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
   exact Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
 
+/-- Every letter of the deformed MPO is diagonal, with the entry `X i k * X⁻¹ l j` at the
+doubled virtual symbol `(k, l)`. -/
+private lemma gaugeDeformedBaseMPO_eq_diagonal (X : GL I ℂ) (i j : I) :
+    gaugeDeformedBaseMPO X (i, j) = Matrix.diagonal fun a : Fin 4 ↦
+      (X : Matrix I I ℂ) i (finProdFinEquiv.symm a : I × I).1 *
+        ((X⁻¹ : GL I ℂ) : Matrix I I ℂ) (finProdFinEquiv.symm a : I × I).2 j := by
+  ext a b
+  obtain ⟨⟨k, l⟩, rfl⟩ := (finProdFinEquiv : I × I ≃ Fin 4).surjective a
+  obtain ⟨⟨m, n⟩, rfl⟩ := (finProdFinEquiv : I × I ≃ Fin 4).surjective b
+  simp only [gaugeDeformedBaseMPO, braRightMul, ketLeftMul, baseMPO, Matrix.sum_apply,
+    Matrix.smul_apply, Matrix.single_apply, Matrix.diagonal_apply, Equiv.symm_apply_apply,
+    EmbeddingLike.apply_eq_iff_eq, Prod.mk.injEq, smul_eq_mul]
+  by_cases h : k = m ∧ l = n
+  · obtain ⟨rfl, rfl⟩ := h
+    simp [ite_and, mul_comm]
+  · rw [ite_eq_right h]
+    refine Finset.sum_eq_zero fun c _ ↦ ?_
+    rw [Finset.sum_eq_zero, mul_zero]
+    intro d _
+    rw [ite_eq_right, mul_zero]
+    rintro ⟨⟨rfl, rfl⟩, rfl, rfl⟩
+    exact h ⟨rfl, rfl⟩
+
 /-- After the canonical one-site reindexing, the deformed MPO is the similarity
 of the terminal matrix `terminalJ`.
 
@@ -70,18 +93,12 @@ theorem oneSite_gaugeDeformedBaseMPO_eq_terminalJ (X : GL I ℂ) :
   simp only [Matrix.reindex_apply, Matrix.submatrix_apply,
     Equiv.funUnique_symm_apply]
   change mpo (gaugeDeformedBaseMPO X) 1 (fun _ ↦ i) (fun _ ↦ j) = _
-  rw [mpo_apply]
-  unfold mpoMatrixEntry
-  rw [List.ofFn_succ, List.ofFn_succ]
-  simp only [evalWord_cons]
-  simp [gaugeDeformedBaseMPO, ketLeftMul, braRightMul, baseMPO, Matrix.trace,
-    terminalJ, Matrix.mul_apply, Fin.sum_univ_two, Fin.sum_univ_four,
-    Matrix.single]
-  have h00 : finProdFinEquiv ((0 : I), (0 : I)) = (0 : Fin 4) := by decide
-  have h10 : finProdFinEquiv ((1 : I), (0 : I)) = (2 : Fin 4) := by decide
-  have h01 : finProdFinEquiv ((0 : I), (1 : I)) = (1 : Fin 4) := by decide
-  have h11 : finProdFinEquiv ((1 : I), (1 : I)) = (3 : Fin 4) := by decide
-  simp [h00, h10, h01, h11]
+  rw [mpo_apply, mpoMatrixEntry, List.ofFn_succ, List.ofFn_succ]
+  simp only [evalWord_cons, List.ofFn_zero, evalWord_nil, mul_one,
+    gaugeDeformedBaseMPO_eq_diagonal, Matrix.trace_diagonal]
+  rw [finProdFinEquiv.symm.sum_comp fun x : I × I ↦
+    (X : Matrix I I ℂ) i x.1 * ((X⁻¹ : GL I ℂ) : Matrix I I ℂ) x.2 j]
+  simp [terminalJ, Matrix.mul_apply, Fintype.sum_prod_type, Fin.sum_univ_two]
   ring
 
 /-- After the canonical two-site reindexing, the deformed MPO is the similarity
@@ -96,19 +113,17 @@ theorem twoSite_gaugeDeformedBaseMPO_eq_bellProjector (X : GL I ℂ) :
       ((X : Matrix I I ℂ) ⊗ₖ (X : Matrix I I ℂ)) * bellProjector *
         (((X⁻¹ : GL I ℂ) : Matrix I I ℂ) ⊗ₖ
           ((X⁻¹ : GL I ℂ) : Matrix I I ℂ)) := by
-  ext p q
-  rcases p with ⟨p₀, p₁⟩
-  rcases q with ⟨q₀, q₁⟩
-  fin_cases p₀ <;>
-    fin_cases p₁ <;>
-      fin_cases q₀ <;>
-        fin_cases q₁ <;>
-          simp [Matrix.reindex_apply, mpo_apply, mpoMatrixEntry, evalWord,
-            gaugeDeformedBaseMPO, ketLeftMul, braRightMul, baseMPO, Matrix.trace,
-            bellProjector, bellVector, Matrix.vecMulVec, Matrix.mul_apply,
-            Matrix.kroneckerMap_apply, Fintype.sum_prod_type, Fin.sum_univ_two,
-            Fin.sum_univ_four, finTwoArrowEquiv, piFinTwoEquiv_apply, Matrix.single,
-            finProdFinEquiv] <;> ring
+  ext ⟨p₀, p₁⟩ ⟨q₀, q₁⟩
+  change Matrix.trace (gaugeDeformedBaseMPO X (p₀, q₀) *
+    (gaugeDeformedBaseMPO X (p₁, q₁) * 1)) = _
+  simp only [mul_one, gaugeDeformedBaseMPO_eq_diagonal, Matrix.diagonal_mul_diagonal,
+    Matrix.trace_diagonal]
+  rw [finProdFinEquiv.symm.sum_comp fun x : I × I ↦
+    (X : Matrix I I ℂ) p₀ x.1 * ((X⁻¹ : GL I ℂ) : Matrix I I ℂ) x.2 q₀ *
+      ((X : Matrix I I ℂ) p₁ x.1 * ((X⁻¹ : GL I ℂ) : Matrix I I ℂ) x.2 q₁)]
+  simp [bellProjector, bellVector, Matrix.vecMulVec, Matrix.mul_apply, Fintype.sum_prod_type,
+    Fin.sum_univ_two]
+  ring
 
 /-- If the physically deformed base model is an MPDO, then the physical
 similarity has positive scalar Gram matrix.
@@ -221,49 +236,20 @@ noncomputable def gaugeDeformedBaseMPOBNTAlgebraTensorClause :
         (funext₂ fun L _ ↦ mpo_gaugedNormalizedSingletonTensor L)
     h ▸ normalizedSingletonAlgebraClause
 
-@[simp] private lemma finProdFinEquiv_zero_zero :
-    finProdFinEquiv ((0 : I), (0 : I)) = (0 : Fin 4) := by decide
-
-@[simp] private lemma finProdFinEquiv_zero_one :
-    finProdFinEquiv ((0 : I), (1 : I)) = (1 : Fin 4) := by decide
-
-@[simp] private lemma finProdFinEquiv_one_zero :
-    finProdFinEquiv ((1 : I), (0 : I)) = (2 : Fin 4) := by decide
-
-@[simp] private lemma finProdFinEquiv_one_one :
-    finProdFinEquiv ((1 : I), (1 : I)) = (3 : Fin 4) := by decide
-
+/-- The eigenvalue `G i k * G⁻¹ l j` of the deformed letter `p = (i, j)` at the doubled
+virtual symbol `a = (k, l)`, where `G` is the concrete gauge. -/
 private def gaugeDeformedSymbolCoefficient (p a : Fin 4) : ℂ :=
-  if p = 0 then
-    if a = 0 then 9 / 8 else if a = 1 then -3 / 8 else
-      if a = 2 then 3 / 8 else -1 / 8
-  else if p = 1 then
-    if a = 0 then -3 / 8 else if a = 1 then 9 / 8 else
-      if a = 2 then -1 / 8 else 3 / 8
-  else if p = 2 then
-    if a = 0 then 3 / 8 else if a = 1 then -1 / 8 else
-      if a = 2 then 9 / 8 else -3 / 8
-  else
-    if a = 0 then -1 / 8 else if a = 1 then 3 / 8 else
-      if a = 2 then -3 / 8 else 9 / 8
+  gaugeMatrix (finProdFinEquiv.symm p : I × I).1 (finProdFinEquiv.symm a : I × I).1 *
+    !![3 / 4, -1 / 4; -1 / 4, 3 / 4] (finProdFinEquiv.symm a : I × I).2
+      (finProdFinEquiv.symm p : I × I).2
 
 private theorem gaugeDeformedBaseMPO_apply
     (p : I × I) (x y : Fin 4) :
     gaugeDeformedBaseMPO gauge p x y =
       if x = y then gaugeDeformedSymbolCoefficient (finProdFinEquiv p) x else 0 := by
-  simp only [gaugeDeformedBaseMPO, gauge_inv_val]
-  obtain ⟨pi, pj⟩ := p
-  by_cases hxy : x = y
-  · subst y
-    obtain ⟨⟨xi, xj⟩, rfl⟩ :=
-      (finProdFinEquiv : I × I ≃ Fin 4).surjective x
-    fin_cases pi <;> fin_cases pj <;> fin_cases xi <;> fin_cases xj <;>
-      norm_num [ketLeftMul, braRightMul, baseMPO, gaugeMatrix,
-        gaugeDeformedSymbolCoefficient, Matrix.single, Fin.modNat, Fin.divNat]
-  · simp only [ite_eq_right hxy]
-    simp [ketLeftMul, braRightMul, baseMPO, Matrix.single]
-    aesop
-
+  obtain ⟨i, j⟩ := p
+  rw [gaugeDeformedBaseMPO_eq_diagonal, Matrix.diagonal_apply, gauge_inv_val, gauge_val,
+    gaugeDeformedSymbolCoefficient, Equiv.symm_apply_apply]
 
 /-- The normalized bond-one horizontal block attached to a doubled virtual
 symbol of the concrete deformation. -/
@@ -273,14 +259,17 @@ def gaugeDeformedSymbolTensor (a : Fin 4) : MPSTensor 4 1 :=
 
 private theorem gaugeDeformedSymbolTensor_transferMap (a : Fin 4) :
     Kraus.mapLM (gaugeDeformedSymbolTensor a) = LinearMap.id := by
+  have hsum : ∑ p : Fin 4, star ((4 / 5 : ℂ) * gaugeDeformedSymbolCoefficient p a) *
+      ((4 / 5 : ℂ) * gaugeDeformedSymbolCoefficient p a) = 1 := by
+    obtain ⟨⟨k, l⟩, rfl⟩ := (finProdFinEquiv : I × I ≃ Fin 4).surjective a
+    rw [← (finProdFinEquiv : I × I ≃ Fin 4).sum_comp, Fintype.sum_prod_type]
+    simp only [gaugeDeformedSymbolCoefficient, Equiv.symm_apply_apply, Fin.sum_univ_two]
+    fin_cases k <;> fin_cases l <;> simp [gaugeMatrix] <;> norm_num
   apply LinearMap.ext
   intro X
-  ext x y
-  fin_cases a <;> fin_cases x <;> fin_cases y <;>
-    norm_num [Kraus.transferMap_apply, gaugeDeformedSymbolTensor,
-      gaugeDeformedSymbolCoefficient, Matrix.mul_apply, Fin.sum_univ_four,
-      Matrix.smul_apply, Matrix.one_apply, map_ofNat] <;>
-      simp_all <;> ring
+  simp only [Kraus.transferMap_apply, gaugeDeformedSymbolTensor, Matrix.conjTranspose_smul,
+    Matrix.conjTranspose_one, smul_mul_assoc, one_mul, mul_smul_comm, mul_one, smul_smul,
+    ← Finset.sum_smul, hsum, one_smul, LinearMap.id_apply]
 
 /-- Every displayed horizontal block of the concrete deformation is a CPSV
 normal tensor. -/

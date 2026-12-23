@@ -114,9 +114,9 @@ private lemma prod_tensor_diagonal :
       intro σ
       rw [List.ofFn_succ, List.prod_cons, tensor, ite_eq_left rfl,
         ih (fun i => σ i.succ), Matrix.diagonal_mul_diagonal]
-      ext a b
-      fin_cases a <;> fin_cases b <;>
-        simp [configurationSign, Fin.prod_univ_succ, pow_succ] <;> ring
+      congr 1
+      ext a
+      fin_cases a <;> simp [configurationSign, Fin.prod_univ_succ, pow_succ] <;> ring
 
 /-- The exact closed MPO at every length is diagonal.  Its entry at a physical
 configuration $\sigma$ is
@@ -186,7 +186,7 @@ theorem physTraceTransfer_tensor :
     physTraceTransfer tensor = !![(1 : ℂ), 0; 0, 0] := by
   ext a b
   fin_cases a <;> fin_cases b <;>
-    norm_num [physTraceTransfer, tensor, siteSign, pauliZ, Fin.sum_univ_two]
+    norm_num [physTraceTransfer, Fin.sum_univ_two]
 
 /-- The physical-trace transfer satisfies literal idempotence.
 
@@ -215,6 +215,9 @@ theorem trace_mpo_tensor (N : ℕ) (hN : 0 < N) :
 
 /-! ### One- and two-site physical closures -/
 
+private lemma pauliZ_apply (i j : Fin 2) : pauliZ i j = if i = j then siteSign i else 0 := by
+  fin_cases i <;> fin_cases j <;> simp [pauliZ, siteSign]
+
 /-- The one-site physical closure is
 $X_{00}I/2+X_{11}Z/4$.
 
@@ -226,9 +229,12 @@ theorem physClose1_tensor (X : Matrix (Fin 2) (Fin 2) ℂ) :
       (X 0 0 / 2) • (1 : Matrix (Fin 2) (Fin 2) ℂ) +
         (X 1 1 / 4) • pauliZ := by
   ext i j
-  fin_cases i <;> fin_cases j <;>
-    norm_num [physClose1_apply, tensor, siteSign, pauliZ, Matrix.trace,
-      Matrix.mul_apply, Fin.sum_univ_two] <;> ring
+  rw [physClose1_apply, tensor]
+  by_cases h : i = j
+  · subst h
+    simp [pauliZ_apply, Matrix.trace, Matrix.mul_apply, Fin.sum_univ_two]
+    ring
+  · simp [pauliZ_apply, h]
 
 /-- The two-site physical closure is
 $X_{00}(I\otimes I)/4+X_{11}(Z\otimes Z)/16$.
@@ -240,12 +246,14 @@ theorem physClose2_tensor (X : Matrix (Fin 2) (Fin 2) ℂ) :
     physClose2 tensor X =
       (X 0 0 / 4) • (1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ) +
         (X 1 1 / 16) • pauliZ.kronecker pauliZ := by
-  ext i j
-  rcases i with ⟨i₀, i₁⟩
-  rcases j with ⟨j₀, j₁⟩
-  fin_cases i₀ <;> fin_cases i₁ <;> fin_cases j₀ <;> fin_cases j₁ <;>
-    norm_num [physClose2_apply, tensor, siteSign, pauliZ, Matrix.trace,
-      Matrix.mul_apply, Fin.sum_univ_two, Matrix.kronecker_apply] <;> ring
+  ext ⟨i₀, i₁⟩ ⟨j₀, j₁⟩
+  rw [physClose2_apply]
+  by_cases h₀ : i₀ = j₀ <;> by_cases h₁ : i₁ = j₁
+  · subst h₀ h₁
+    simp [tensor, pauliZ_apply, Matrix.trace, Matrix.diagonal_mul,
+      Fin.sum_univ_two]
+    ring
+  all_goals simp [tensor, pauliZ_apply, h₀, h₁]
 
 /-! ### Fixed-scale channel obstruction -/
 
@@ -278,10 +286,12 @@ theorem physClose2_obstructionBoundary :
       Matrix.diagonal fun p : Fin 2 × Fin 2 => if p.1 = p.2 then 1 else 0 := by
   rw [physClose2_tensor]
   ext p q
-  rcases p with ⟨p₀, p₁⟩
-  rcases q with ⟨q₀, q₁⟩
-  fin_cases p₀ <;> fin_cases p₁ <;> fin_cases q₀ <;> fin_cases q₁ <;>
-    norm_num [obstructionBoundary, pauliZ, Matrix.kronecker_apply]
+  obtain ⟨p₀, p₁⟩ := p
+  obtain ⟨q₀, q₁⟩ := q
+  by_cases h₀ : p₀ = q₀ <;> by_cases h₁ : p₁ = q₁
+  · subst h₀ h₁
+    fin_cases p₀ <;> fin_cases p₁ <;> norm_num [obstructionBoundary, pauliZ_apply, siteSign]
+  all_goals simp [pauliZ_apply, h₀, h₁]
 
 /-- The two-site closure at `obstructionBoundary` is positive semidefinite. -/
 theorem physClose2_obstructionBoundary_posSemidef :

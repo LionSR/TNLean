@@ -205,7 +205,7 @@ private theorem card_eq_one_of_pure_blocked_primitive_family
             quasiLocalIntervalObservable (Fin d) 0 (N * L)
               (Matrix.reindex (Kraus.blockConfigEquiv (Fin d) N L)
                 (Kraus.blockConfigEquiv (Fin d) N L) X) := by
-          simpa [zero_mul] using
+          simpa only [quasiLocalIntervalObservable_apply, Matrix.reindex_apply, zero_mul] using
             (quasiLocalBlocking_quasiLocalIntervalObservable (Fin d) L 0 N X)
         rw [hBlkObs, quasiLocalExpectation_quasiLocalIntervalObservable] at hObs
         simpa [observableInsertionExpectation, physicalObservableTransfer_block_reindex] using hObs
@@ -216,7 +216,8 @@ private theorem card_eq_one_of_pure_blocked_primitive_family
         change Matrix.toEuclideanCLM (n := Fin N → Fin L → Fin d) (𝕜 := ℂ) X v = 0
         dsimp only [X, P₀]
         rw [map_sub, map_one]
-        simp [groundSpaceProjectionMatrix, Submodule.starProjection_eq_self_iff.mpr hv]
+        simp only [groundSpaceProjectionMatrix, StarAlgEquiv.apply_symm_apply, sub_apply,
+          one_apply_eq_self, Submodule.starProjection_eq_self_iff.mpr hv, sub_self]
       have hBlkLeKer :
           ((groundSpace (Kraus.block A L) N).map
               (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) ≤
@@ -254,7 +255,7 @@ private theorem card_eq_one_of_pure_blocked_primitive_family
         apply LinearMap.ext; intro x
         have hx : Matrix.toEuclideanLin σ x ∈ LinearMap.range (Matrix.toEuclideanLin σ) := ⟨x, rfl⟩
         rw [hbot] at hx
-        simpa using hx
+        simpa only [map_zero, LinearMap.zero_apply, Submodule.mem_bot] using hx
       rw [hσ0, Matrix.trace_zero] at hσtr
       exact zero_ne_one hσtr
     obtain ⟨v, hvMem, hvNe⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hNonBot
@@ -262,7 +263,7 @@ private theorem card_eq_one_of_pure_blocked_primitive_family
     have hnormPos : 0 < ‖v‖ := norm_pos_iff.mpr hvNe
     have hinnerEq : ‖inner ℂ v v‖ = ‖v‖ * ‖v‖ := by simp [inner_self_eq_norm_sq_to_K, sq]
     rw [hinnerEq] at hbound
-    nlinarith
+    nlinarith only [hbound, hnormPos]
   simpa using Fintype.card_eq_one_iff.mpr ⟨i₀, hSub⟩
 
 private theorem single_block_proj_eq_one_of_common_isometries
@@ -434,7 +435,7 @@ private theorem single_block_proj_eq_one_of_common_isometries
       rw [Matrix.trace_mul_comm, hWiso j, Matrix.trace_one, Fintype.card_fin]
     simp_rw [hterm, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at htr
     exact Nat.cast_injective (R := ℂ) (by simpa [Nat.cast_mul] using htr)
-  have hr1 : r = 1 := by nlinarith
+  have hr1 : r = 1 := by nlinarith only [hr, hD₀pos, hDleD₀, hDeq]
   have huniq : ∀ j : Fin r, j = s₀ := fun j => Fin.ext (by omega)
   simpa [Finset.sum_eq_single s₀ (fun j _ hj => absurd (huniq j) hj)
     (fun h => absurd (Finset.mem_univ s₀) h)] using hSum
@@ -515,7 +516,7 @@ theorem isPureQuasiLocalState_iff_hasComplementaryFixedPointGap_of_isMinimalAuxi
       obtain ⟨k, _, _⟩ := hCover ⟨0, hr⟩
       exact Nat.pos_of_ne_zero fun h => by subst h; exact Fin.elim0 k
     have hsumPer : ∑ j : Fin g₀, per₀ j = 1 := by
-      simpa [Fintype.card_sigma, Fintype.card_fin, hsCard1] using hCardEq
+      simpa only [Fintype.card_sigma, Fintype.card_fin, hsCard1] using hCardEq
     have hg₀1 : g₀ = 1 := by
       have hge : g₀ ≤ ∑ j : Fin g₀, per₀ j := by
         calc

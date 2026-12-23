@@ -549,7 +549,7 @@ theorem exists_sharp_fourthOrder_gapped_family
     · change (min 1 (gamma / 4))⁻¹ ≤ 1 + 4 / gamma
       rw [h, inv_one]; linarith only [(by positivity : 0 < 4 / gamma)]
     · change (min 1 (gamma / 4))⁻¹ ≤ 1 + 4 / gamma
-      rw [h, inv_div]; linarith
+      rw [h, inv_div]; linarith only
   let K : ℝ := (20000000000 : ℝ) * (etaMax + 3) ^ 2
   have hell_g : (ell : ℝ) ≤ K * (1 + 4 / gamma) * S ^ 2 := by
     calc (ell : ℝ)

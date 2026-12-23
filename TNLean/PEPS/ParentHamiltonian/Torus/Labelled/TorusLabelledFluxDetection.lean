@@ -632,7 +632,8 @@ private theorem plaquette_slice_orthogonal_of_holonomy_ne_one
   have hcol : Q C₀ *ᵥ (fun σ ↦ torusLabelledNetworkState a
       (torusLabelledBondMatrix (leftRegularMatrix G) p) (assembleRegionσ (PR q) σ τ)) = 0 :=
     funext fun σ ↦ by
-      simpa [Matrix.mul_apply, Matrix.mulVec, dotProduct, torusLabelledRegularPhysicalCutMatrix]
+      simpa only [Matrix.mulVec, dotProduct, Pi.zero_apply, Matrix.mul_apply,
+        torusLabelledRegularPhysicalCutMatrix, Matrix.zero_apply]
         using congrFun (congrFun hQ0 σ) τ
   calc star v ⬝ᵥ _
       = star (Q C₀ *ᵥ v) ⬝ᵥ _ := by rw [hQgnd v hv]

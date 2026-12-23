@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.Examples.Fibonacci.FibonacciActionDecomposition
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
 import TNLean.MPS.Operator.Fusion.BoundaryFusionFMatrix
 
@@ -118,6 +119,26 @@ private theorem sequentialSynthesis_eq (a b x : Fin 2)
   rw [sequentialActionSynthesis_apply]
   simp [sequentialSynthesisGolden, actionSynthesis, map_sum, map_mul]
 
+private theorem fusionAna_tab (a b c : Fin 2) (μ : Fin (fibMult a b c)) :
+    fusionAnalysisGolden a b c μ =
+      Matrix.tabulate (channelGauge a b c • fibFusionAnalysisGolden a b c) :=
+  (Matrix.tabulate_eq _).symm
+
+private theorem fusionSyn_tab (a b c : Fin 2) (μ : Fin (fibMult a b c)) :
+    fusionSynthesisGolden a b c μ =
+      Matrix.tabulate (channelGaugeInv a b c • fibFusionSynthesisGolden a b c) :=
+  (Matrix.tabulate_eq _).symm
+
+private theorem actionAna_tab (a b c : Fin 2) (μ : Fin (fibMult a b c)) :
+    actionAnalysisGolden a b c μ =
+      Matrix.tabulate (channelGauge a b c • fibActAnalysisGolden a b c) :=
+  (Matrix.tabulate_eq _).symm
+
+private theorem actionSyn_tab (a b c : Fin 2) (μ : Fin (fibMult a b c)) :
+    actionSynthesisGolden a b c μ =
+      Matrix.tabulate (channelGaugeInv a b c • fibActSynthesisGolden a b c) :=
+  (Matrix.tabulate_eq _).symm
+
 private theorem action_crossGolden : ∀ (a b x y : Fin 2)
     (p : SequentialActionMultiplicity fibMult a b x y)
     (q : FusionActionMultiplicity fibMult fibMult a b x y),
@@ -125,10 +146,8 @@ private theorem action_crossGolden : ∀ (a b x y : Fin 2)
         fusionActionSynthesisGolden a b x ⟨⟨q.1, q.2.2⟩, y, q.2.1⟩ =
       fibFSymbolGolden a b x y q.1 p.1 •
         (1 : Matrix (Fin (fibNimDim y)) (Fin (fibNimDim y)) GoldenInt) := by
-  intro a b x y
-  fin_cases a <;> fin_cases b <;> fin_cases x <;> fin_cases y <;>
-    intro p q
-  all_goals fin_cases p <;> fin_cases q <;> decide +kernel
+  delta sequentialAnalysisGolden fusionActionSynthesisGolden
+  decide_sparse [fusionSyn_tab, actionAna_tab, actionSyn_tab]
 
 private theorem action_inverseCrossGolden : ∀ (a b x y : Fin 2)
     (q : FusionActionMultiplicity fibMult fibMult a b x y)
@@ -137,10 +156,8 @@ private theorem action_inverseCrossGolden : ∀ (a b x y : Fin 2)
         sequentialSynthesisGolden a b x ⟨⟨p.1, p.2.2⟩, y, p.2.1⟩ =
       fibFSymbolGolden a b x y q.1 p.1 •
         (1 : Matrix (Fin (fibNimDim y)) (Fin (fibNimDim y)) GoldenInt) := by
-  intro a b x y
-  fin_cases a <;> fin_cases b <;> fin_cases x <;> fin_cases y <;>
-    intro q p
-  all_goals fin_cases q <;> fin_cases p <;> decide +kernel
+  delta fusionActionAnalysisGolden sequentialSynthesisGolden
+  decide_sparse [fusionAna_tab, actionAna_tab, actionSyn_tab]
 
 private theorem action_crossFinalGolden : ∀ (a b x y v : Fin 2), y ≠ v →
     ∀ (p : SequentialActionMultiplicity fibMult a b x y)
@@ -149,12 +166,9 @@ private theorem action_crossFinalGolden : ∀ (a b x y v : Fin 2), y ≠ v →
         fusionActionSynthesisGolden a b x ⟨⟨q.1, q.2.2⟩, v, q.2.1⟩ = 0 ∧
       fusionActionAnalysisGolden a b x ⟨⟨q.1, q.2.2⟩, v, q.2.1⟩ *
         sequentialSynthesisGolden a b x ⟨⟨p.1, p.2.2⟩, y, p.2.1⟩ = 0 := by
-  intro a b x y v
-  fin_cases a <;> fin_cases b <;> fin_cases x <;> fin_cases y <;> fin_cases v <;>
-    intro h p q
-  all_goals first
-    | exact (h rfl).elim
-    | fin_cases p <;> fin_cases q <;> decide +kernel
+  delta sequentialAnalysisGolden sequentialSynthesisGolden
+    fusionActionAnalysisGolden fusionActionSynthesisGolden
+  decide_sparse [fusionAna_tab, fusionSyn_tab, actionAna_tab, actionSyn_tab]
 
 /-- Both actual action-tree cross contractions vanish between distinct final
 blocks. Source: GLM23, `1Fsymbol`, for the displayed two-block construction. -/
@@ -260,9 +274,7 @@ def printedInverseLGolden (a b x y : Fin 2) :
 private theorem printedL_inverseGolden : ∀ a b x y : Fin 2,
     printedLGolden a b x y * printedInverseLGolden a b x y = 1 ∧
       printedInverseLGolden a b x y * printedLGolden a b x y = 1 := by
-  intro a b x y
-  fin_cases a <;> fin_cases b <;> fin_cases x <;> fin_cases y <;>
-    constructor <;> ext p q <;> fin_cases p <;> fin_cases q <;> decide +kernel
+  decide_sparse [Matrix.mul_eq_sum_sparseMulEntry]
 
 /-- The actual double-action comparison matrices are inverse in every sector,
 including the empty multiplicity spaces. Source: GLM23, `1Fsymbol`. -/
@@ -309,10 +321,8 @@ private theorem fusion_crossGolden : ∀ (a b x y : Fin 2)
     fusionLeftAnalysisGolden a b x y q * fusionRightSynthesisGolden a b x y p =
       fibFSymbolGolden a b x y q.1 p.1 •
         (1 : Matrix (Fin (fibBlockDim y)) (Fin (fibBlockDim y)) GoldenInt) := by
-  intro a b x y
-  fin_cases a <;> fin_cases b <;> fin_cases x <;> fin_cases y <;>
-    intro q p
-  all_goals fin_cases q <;> fin_cases p <;> decide +kernel
+  delta fusionLeftAnalysisGolden fusionRightSynthesisGolden
+  decide_sparse [fusionAna_tab, fusionSyn_tab, Matrix.mul_eq_sum_sparseMulEntry]
 
 /-- The same fusion gauge gives the printed Fibonacci F symbols, using
 `fusionFMatrix`'s left-analysis/right-synthesis orientation. -/

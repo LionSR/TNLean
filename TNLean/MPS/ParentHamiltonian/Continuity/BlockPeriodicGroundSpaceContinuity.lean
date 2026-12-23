@@ -58,7 +58,12 @@ theorem blockPeriodicMpvMapES_apply
     (A : (j : Fin r) → MPTensor α (Fin (dim j))) (N : ℕ)
     (c : EuclideanSpace ℂ (Fin r)) (σ : (Fin N → α)) :
     blockPeriodicMpvMapES A N c σ = ∑ j, c j * mpv (A j) σ := by
-  simp [blockPeriodicMpvMapES, Fintype.linearCombination, Finset.sum_apply]
+  simp only [blockPeriodicMpvMapES, Fintype.linearCombination, LinearMap.coe_toContinuousLinearMap',
+    LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, LinearMap.coe_mk, AddHom.coe_mk,
+    Function.comp_apply, WithLp.linearEquiv_apply, AddEquiv.toEquiv_eq_coe, Equiv.toFun_as_coe,
+    EquivLike.coe_coe, WithLp.addEquiv_apply, map_sum, map_smul, WithLp.linearEquiv_symm_apply,
+    Equiv.invFun_as_coe, AddEquiv.coe_toEquiv_symm, WithLp.addEquiv_symm_apply, WithLp.ofLp_sum,
+    WithLp.ofLp_smul, Finset.sum_apply, Pi.smul_apply, mpv_eq, coeff_eq, smul_eq_mul]
 
 omit [DecidableEq α] in
 /-- The periodic linear combination map is the joint boundary map
@@ -141,7 +146,12 @@ theorem continuous_blockPeriodicMpvMapES_family
       (continuous_mpvES_family (fun x => A x j) (hA j) N).const_smul (c j)
   convert h using 1
   ext x σ
-  simp [blockPeriodicMpvMapES, Fintype.linearCombination, Finset.sum_apply]
+  simp only [blockPeriodicMpvMapES, Fintype.linearCombination, LinearMap.coe_toContinuousLinearMap',
+    LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, LinearMap.coe_mk, AddHom.coe_mk,
+    Function.comp_apply, WithLp.linearEquiv_apply, AddEquiv.toEquiv_eq_coe, Equiv.toFun_as_coe,
+    EquivLike.coe_coe, WithLp.addEquiv_apply, map_sum, map_smul, WithLp.linearEquiv_symm_apply,
+    Equiv.invFun_as_coe, AddEquiv.coe_toEquiv_symm, WithLp.addEquiv_symm_apply, WithLp.ofLp_sum,
+    WithLp.ofLp_smul, Finset.sum_apply, Pi.smul_apply, mpv_eq, coeff_eq, smul_eq_mul]
 
 /-! ### The parent interaction on the ring -/
 

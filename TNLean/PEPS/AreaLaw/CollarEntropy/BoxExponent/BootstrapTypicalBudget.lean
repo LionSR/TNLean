@@ -62,20 +62,20 @@ theorem bootstrap_restored_entropy_budget_of_threshold_le
   intro ell L m K D a e he hee₀ S z τ hz hmass hτ hτ1 hS
   have hn2 : 2 ≤ n := (le_max_left _ _).trans hthr
   have hn2r : (2 : ℝ) ≤ n := by exact_mod_cast hn2
-  have hn1 : (1 : ℝ) ≤ n := by linarith
-  have hnpos : (0 : ℝ) < n := by linarith
+  have hn1 : (1 : ℝ) ≤ n := by linarith only [hn2r]
+  have hnpos : (0 : ℝ) < n := by linarith only [hn2r]
   obtain ⟨hK, ha, hcost⟩ := bootstrap_comparison_budget_bound_of_threshold_le he₀ he₀₁ hthr
   have htail : (n : ℝ) ^ (-100 : ℝ) ≤ 1 / 2 := by
     calc
       _ ≤ (n : ℝ) ^ (-1 : ℝ) := Real.rpow_le_rpow_of_exponent_le hn1 (by norm_num)
       _ = (n : ℝ)⁻¹ := Real.rpow_neg_one _
       _ ≤ 1 / 2 := by rw [one_div]; exact inv_anti₀ (by norm_num) hn2r
-  have hzh : 1 / 2 ≤ z := by linarith
+  have hzh : 1 / 2 ≤ z := by linarith only [hmass, htail]
   have hinvz : z⁻¹ ≤ 2 := by
     rw [inv_le_comm₀ hz (by norm_num)]
-    linarith
+    linarith only [hmass, htail]
   have hlogz : -1 ≤ Real.log z := by
-    linarith [Real.one_sub_inv_le_log_of_pos hz]
+    linarith only [Real.one_sub_inv_le_log_of_pos hz, hz, hinvz]
   have hsmall : (n : ℝ) ^ (-247 : ℝ) ≤ 1 :=
     Real.rpow_le_one_of_one_le_of_nonpos hn1 (by norm_num)
   have hBz : (Ce * ((n : ℝ) * (L : ℝ) ^ e + n) + (n : ℝ) ^ (-247 : ℝ)) / z ≤
@@ -84,7 +84,7 @@ theorem bootstrap_restored_entropy_budget_of_threshold_le
     calc
       _ ≤ (Ce * ((n : ℝ) * (L : ℝ) ^ e + n) + (n : ℝ) ^ (-247 : ℝ)) * 2 :=
         mul_le_mul_of_nonneg_left hinvz (by positivity)
-      _ ≤ _ := by nlinarith
+      _ ≤ _ := by nlinarith only [hsmall]
   have hD : 1 ≤ D := Nat.one_le_iff_ne_zero.mpr (Nat.ceil_pos.mpr (by positivity)).ne'
   have hDr : (1 : ℝ) ≤ D := by exact_mod_cast hD
   have hnD : (n : ℝ) ≤ (n : ℝ) * D := le_mul_of_one_le_right hnpos.le hDr
@@ -94,18 +94,18 @@ theorem bootstrap_restored_entropy_budget_of_threshold_le
       (8 * Ce + 12 * Real.log q) * ((n : ℝ) * D) +
       7 * (n : ℝ) ^ (3 / 5 : ℝ) + 6 * (Real.binEntropy τ / a) + 21 := by
     simp only [mul_div_assoc] at hS
-    nlinarith [mul_le_mul_of_nonneg_left hnD hCe]
+    nlinarith only [mul_le_mul_of_nonneg_left hnD hCe, hCe, hlogz, hsmall, hBz, hnD, hS]
   have hsum : S ≤ Cb * ((n : ℝ) * (L : ℝ) ^ e + (n : ℝ) * D +
       (n : ℝ) ^ (3 / 5 : ℝ) + Real.binEntropy τ / a + 1) := by
-    have h1 := mul_nonneg (show 0 ≤ Cb - 8 * Ce by linarith)
+    have h1 := mul_nonneg (show 0 ≤ Cb - 8 * Ce by linarith only [hlq, hCbdef])
       (show 0 ≤ (n : ℝ) * (L : ℝ) ^ e by positivity)
     have h2 := mul_nonneg (show 0 ≤ Cb - (8 * Ce + 12 * Real.log q) by
-      linarith) (show 0 ≤ (n : ℝ) * D by positivity)
-    have h3 := mul_nonneg (show 0 ≤ Cb - 7 by linarith)
+      linarith only [hCbdef]) (show 0 ≤ (n : ℝ) * D by positivity)
+    have h3 := mul_nonneg (show 0 ≤ Cb - 7 by linarith only [hCe, hlq, hCbdef])
       (Real.rpow_nonneg hnpos.le (3 / 5 : ℝ))
-    have h4 := mul_nonneg (show 0 ≤ Cb - 6 by linarith) htau
-    have h5 : 21 ≤ Cb := by linarith
-    nlinarith only [hpre, h1, h2, h3, h4, h5]
+    have h4 := mul_nonneg (show 0 ≤ Cb - 6 by linarith only [hCe, hlq, hCbdef]) htau
+    have h5 : 21 ≤ Cb := by linarith only [hCe, hlq, hCbdef]
+    linarith only [hpre, h1, h2, h3, h4, h5]
   calc
     S ≤ Cb * ((n : ℝ) * (L : ℝ) ^ e + (n : ℝ) * D +
         (n : ℝ) ^ (3 / 5 : ℝ) + Real.binEntropy τ / a + 1) := hsum

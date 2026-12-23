@@ -74,7 +74,7 @@ theorem finalSharp_source_entropy_bounds {n L : ℕ} (hn : 1 ≤ n)
   have hnlarge : (n : ℝ) ≤ (n : ℝ) ^ (1 + (Exponents.boxError : ℝ)) := by
     simpa only [Real.rpow_one] using
       Real.rpow_le_rpow_of_exponent_le hn1 (show (1 : ℝ) ≤ 1 +
-        (Exponents.boxError : ℝ) by linarith)
+        (Exponents.boxError : ℝ) by linarith only [he])
   have hLpower : (L : ℝ) ^ (Exponents.boxError : ℝ) ≤
       (n : ℝ) ^ (Exponents.boxError : ℝ) :=
     Real.rpow_le_rpow (Nat.cast_nonneg L) (Nat.cast_le.mpr hL) he
@@ -83,9 +83,9 @@ theorem finalSharp_source_entropy_bounds {n L : ℕ} (hn : 1 ≤ n)
     have hmul := mul_le_mul_of_nonneg_left hLpower hnpos.le
     rw [Real.rpow_add hnpos, Real.rpow_one]
     rw [Real.rpow_add hnpos, Real.rpow_one] at hnlarge
-    linarith
-  refine ⟨by nlinarith, ?_⟩
-  nlinarith [mul_le_mul_of_nonneg_left hshell hCe]
+    linarith only [hnlarge, hmul]
+  refine ⟨by linarith only [hSt, hsmall, hlarge], ?_⟩
+  nlinarith only [mul_le_mul_of_nonneg_left hshell hCe, hCe, hBsh, hsmall, hlarge, hshell]
 
 /-- The actual source budgets bound every term of the final entropy error.
 The only per-band premises are the two quantitative consequences of its
@@ -126,15 +126,15 @@ theorem finalSharpError_le_powerEnvelope
     Real.rpow_le_rpow_of_exponent_le hn1 (by norm_num [Exponents.boxError])
   have hsmallw : (n : ℝ) ^ (-100 : ℝ) ≤ (n : ℝ) ^ (3 / 5 : ℝ) :=
     Real.rpow_le_rpow_of_exponent_le hn1 (by norm_num)
-  have hc : c ≤ 3 * (n : ℝ) ^ (3 / 5 : ℝ) := by dsimp only [c]; linarith
-  have hcN : c ≤ 3 * N := hc.trans (by linarith)
+  have hc : c ≤ 3 * (n : ℝ) ^ (3 / 5 : ℝ) := by dsimp only [c]; linarith only [hlogz, hsmallw]
+  have hcN : c ≤ 3 * N := hc.trans (by linarith only [hwN])
   have hD : (D : ℝ) ≤ 2 * (n : ℝ) ^ (Exponents.scannerKappa : ℝ) := by
     have hceil := Nat.ceil_lt_add_one
       (Real.rpow_nonneg (Nat.cast_nonneg n) (Exponents.scannerKappa : ℝ))
     have hone : 1 ≤ (n : ℝ) ^ (Exponents.scannerKappa : ℝ) :=
       Real.one_le_rpow hn1 (by norm_num [Exponents.scannerKappa])
     dsimp only [D]
-    linarith
+    linarith only [hceil, hone]
   have hnD : (n : ℝ) * (D : ℝ) ≤ 2 * N := by
     have hpow : (n : ℝ) ^ (Exponents.scannerKappa : ℝ) ≤
         (n : ℝ) ^ (Exponents.boxError : ℝ) :=
@@ -223,7 +223,7 @@ theorem finalSharpError_le_powerEnvelope
         norm_num
   have hdlog' : dlog ≤ (1 + Cdim) * (n : ℝ) ^ (2 : ℝ) := by
     rw [Real.rpow_two]
-    nlinarith [one_le_pow₀ hn1 (n := 2)]
+    linarith only [one_le_pow₀ hn1 (n := 2), hdlog, hn1]
   have htrace : 16 * Real.sqrt t * dlog ≤
       (16 * Real.sqrt Ctr * (1 + Cdim)) * (n : ℝ) ^ (-248 : ℝ) := by
     calc

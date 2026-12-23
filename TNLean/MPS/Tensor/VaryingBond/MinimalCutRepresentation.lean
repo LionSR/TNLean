@@ -305,7 +305,7 @@ private theorem sum_conjTranspose_mul_cutSite {k : ℕ} (hk : k < N) :
     simp only [cutSite, Submodule.coe_inner, RCLike.star_def, inner_conj_symm]
     rfl
   simp only [hi, sum_inner_sliceLast hk]
-  rw [← Submodule.coe_inner, orthonormal_iff_ite.mp (cutBasis ψ (k + 1)).orthonormal,
+  rw [← Submodule.coe_inner, (cutBasis ψ (k + 1)).inner_eq_ite,
     Matrix.one_apply]
 
 variable {ψ}
@@ -318,7 +318,7 @@ private noncomputable def cutPhase (hψ : ψ ≠ 0) : ℂ :=
   (cutBasis ψ 0 ⟨0, by rw [finrank_cutSpace_zero hψ]; exact one_pos⟩).val default
 
 private theorem star_cutPhase_mul_self (hψ : ψ ≠ 0) : star (cutPhase hψ) * cutPhase hψ = 1 := by
-  have h := (orthonormal_iff_ite.mp (cutBasis ψ 0).orthonormal)
+  have h := (cutBasis ψ 0).inner_eq_ite
     ⟨0, by rw [finrank_cutSpace_zero hψ]; exact one_pos⟩
     ⟨0, by rw [finrank_cutSpace_zero hψ]; exact one_pos⟩
   simp only [↓reduceIte, Submodule.coe_inner, PiLp.inner_apply, Fintype.sum_unique,
@@ -473,7 +473,7 @@ theorem exists_coeff_eq_of_cutRank_le {D n : ℕ} {ψ : (Fin (n + 1) → Fin d) 
     simp only [hp, ↓reduceIte]
     exact sum_conjTranspose_mul_cutSite ψ p.isLt
   · have he : ∑ σ, star (e (ρ σ)) * e (ρ σ) = 1 := by
-      have h := (orthonormal_iff_ite.mp (cutBasis ψ (n + 1)).orthonormal) ⟨0, h1⟩ ⟨0, h1⟩
+      have h := (cutBasis ψ (n + 1)).inner_eq_ite ⟨0, h1⟩ ⟨0, h1⟩
       simp only [↓reduceIte, Submodule.coe_inner, PiLp.inner_apply, RCLike.inner_apply] at h
       rw [← h]
       exact (ρ.sum_comp fun x => star (e x) * e x).trans
@@ -486,9 +486,11 @@ theorem exists_coeff_eq_of_cutRank_le {D n : ℕ} {ψ : (Fin (n + 1) → Fin d) 
         exact Finset.sum_congr rfl fun σ _ => by ring
       simp only [c, star_mul']
       linear_combination (star c₀ * c₀) * star_cutPhase_mul_self hψ + hn'
-    change ∑ i, (if Fin.last n = Fin.last n then c • cutSite ψ n i else cutSite ψ n i)ᴴ *
-      (if Fin.last n = Fin.last n then c • cutSite ψ n i else cutSite ψ n i) = 1
-    simp only [↓reduceIte, Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul,
+    have hlast (i : Fin d) : ((cutChain hψ hD).smulSite (Fin.last n) c).tensor (Fin.last n) i =
+        c • cutSite ψ n i := ite_eq_left rfl
+    simp only [hlast]
+    change ∑ i, (c • cutSite ψ n i)ᴴ * (c • cutSite ψ n i) = 1
+    simp only [Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul,
       smul_smul, ← Finset.smul_sum, sum_conjTranspose_mul_cutSite ψ (Nat.lt_succ_self n)]
     rw [mul_comm, hcc, one_smul]
 

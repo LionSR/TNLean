@@ -129,13 +129,17 @@ private theorem contact_offsets (A B r : ℝ) (hr : 0 < r) (m a b : ℤ)
   obtain ⟨x, hx, y, hy, hxy⟩ := hcontact
   simp only [Set.mem_inter_iff, Set.mem_prod, Set.mem_Icc] at hx hy
   have ha0 : (-1 : ℤ) ≤ a := by
-    exact_mod_cast (show (-1 : ℝ) ≤ a by nlinarith [hx.1.1.2, hx.2.1.1])
+    exact_mod_cast le_of_mul_le_mul_left
+      (show r * (-1 : ℝ) ≤ r * a by linarith only [hx.1.1.2, hx.2.1.1]) hr
   have ham : a ≤ m := by
-    exact_mod_cast (show (a : ℝ) ≤ m by nlinarith [hx.1.1.1, hx.2.1.2])
+    exact_mod_cast le_of_mul_le_mul_left
+      (show r * (a : ℝ) ≤ r * m by linarith only [hx.1.1.1, hx.2.1.2]) hr
   have hb0 : (-1 : ℤ) ≤ b := by
-    exact_mod_cast (show (-1 : ℝ) ≤ b by nlinarith [hx.1.2.2, hx.2.2.1])
+    exact_mod_cast le_of_mul_le_mul_left
+      (show r * (-1 : ℝ) ≤ r * b by linarith only [hx.1.2.2, hx.2.2.1]) hr
   have hbm : b ≤ m := by
-    exact_mod_cast (show (b : ℝ) ≤ m by nlinarith [hx.1.2.1, hx.2.2.2])
+    exact_mod_cast le_of_mul_le_mul_left
+      (show r * (b : ℝ) ≤ r * m by linarith only [hx.1.2.1, hx.2.2.2]) hr
   have hedge : a = -1 ∨ a = m ∨ b = -1 ∨ b = m := by
     by_contra! h
     have ha : 0 ≤ a ∧ a < m := by omega
@@ -146,11 +150,14 @@ private theorem contact_offsets (A B r : ℝ) (hr : 0 < r) (m a b : ℤ)
         Set.Ico (A + r * a) (A + r * (a + 1)) ×ˢ
           Set.Ico (B + r * b) (B + r * (b + 1)) := by
       simp only [Set.mem_prod, Set.mem_Ico]
-      constructor <;> constructor <;> nlinarith
+      exact ⟨⟨le_rfl, by linarith only [hr]⟩, le_rfl, by linarith only [hr]⟩
     have hl : (A + r * a, B + r * b) ∈
         Set.Ico A (A + r * m) ×ˢ Set.Ico B (B + r * m) := by
       simp only [Set.mem_prod, Set.mem_Ico]
-      constructor <;> constructor <;> nlinarith [ha'.1, ha'.2, hb'.1, hb'.2]
+      exact ⟨⟨le_add_of_nonneg_right (mul_nonneg hr.le ha'.1),
+          add_lt_add_right (mul_lt_mul_of_pos_left ha'.2 hr) A⟩,
+        le_add_of_nonneg_right (mul_nonneg hr.le hb'.1),
+          add_lt_add_right (mul_lt_mul_of_pos_left hb'.2 hr) B⟩
     exact Set.disjoint_left.mp hdisj hs hl
   have hcorner : ¬ ((a = -1 ∨ a = m) ∧ (b = -1 ∨ b = m)) := by
     rintro ⟨ha, hb⟩
@@ -158,14 +165,18 @@ private theorem contact_offsets (A B r : ℝ) (hr : 0 < r) (m a b : ℤ)
     apply Prod.ext
     · rcases ha with ha | ha
       · have ha' : (a : ℝ) = -1 := by exact_mod_cast ha
-        nlinarith [hx.1.1.2, hx.2.1.1, hy.1.1.2, hy.2.1.1]
+        rw [ha'] at hx hy
+        linarith only [hx.1.1.2, hx.2.1.1, hy.1.1.2, hy.2.1.1]
       · have ha' : (a : ℝ) = m := by exact_mod_cast ha
-        nlinarith [hx.1.1.1, hx.2.1.2, hy.1.1.1, hy.2.1.2]
+        rw [ha'] at hx hy
+        linarith only [hx.1.1.1, hx.2.1.2, hy.1.1.1, hy.2.1.2]
     · rcases hb with hb | hb
       · have hb' : (b : ℝ) = -1 := by exact_mod_cast hb
-        nlinarith [hx.1.2.2, hx.2.2.1, hy.1.2.2, hy.2.2.1]
+        rw [hb'] at hx hy
+        linarith only [hx.1.2.2, hx.2.2.1, hy.1.2.2, hy.2.2.1]
       · have hb' : (b : ℝ) = m := by exact_mod_cast hb
-        nlinarith [hx.1.2.1, hx.2.2.2, hy.1.2.1, hy.2.2.2]
+        rw [hb'] at hx hy
+        linarith only [hx.1.2.1, hx.2.2.2, hy.1.2.1, hy.2.2.2]
   rcases hedge with ha | ha | hb | hb
   · exact Or.inl ⟨ha, by omega, by omega⟩
   · exact Or.inr (Or.inl ⟨ha, by omega, by omega⟩)
@@ -186,9 +197,24 @@ private theorem rectangles_contact (a b r A B R : ℝ) (hr : 0 < r) (hR : 0 < R)
     | 1 => Set.Icc a (a + r) ×ˢ {b + r}
     | 2 => {a} ×ˢ Set.Icc b (b + r)
     | _ => Set.Icc a (a + r) ×ˢ {b} := by
-  fin_cases s <;> norm_num at hpos ⊢ <;> obtain ⟨he, hl, hu⟩ := hpos <;> ext ⟨x, y⟩ <;>
-    simp only [Set.mem_inter_iff, Set.mem_prod, Set.mem_Icc, Set.mem_singleton_iff,
-      Prod.mk_le_mk] <;> constructor <;> intro h <;> grind
+  rw [Set.prod_inter_prod, Set.Icc_inter_Icc, Set.Icc_inter_Icc]
+  fin_cases s <;> obtain ⟨he, hl, hu⟩ := hpos <;> dsimp only
+  · rw [← he, sup_eq_right.2 (le_add_of_nonneg_right hr.le),
+      inf_eq_left.2 (le_add_of_nonneg_right hR.le), Set.Icc_self,
+      sup_eq_left.2 hl, inf_eq_left.2 hu]
+    rfl
+  · rw [← he, sup_eq_right.2 (le_add_of_nonneg_right hr.le),
+      inf_eq_left.2 (le_add_of_nonneg_right hR.le), Set.Icc_self,
+      sup_eq_left.2 hl, inf_eq_left.2 hu]
+    rfl
+  · rw [he, sup_eq_left.2 (le_add_of_nonneg_right hR.le),
+      inf_eq_right.2 (le_add_of_nonneg_right hr.le), Set.Icc_self,
+      sup_eq_left.2 hl, inf_eq_left.2 hu]
+    rfl
+  · rw [he, sup_eq_left.2 (le_add_of_nonneg_right hR.le),
+      inf_eq_right.2 (le_add_of_nonneg_right hr.le), Set.Icc_self,
+      sup_eq_left.2 hl, inf_eq_left.2 hu]
+    rfl
 
 private theorem cells_contact_offsets (o : ℝ × ℝ) (ℓ j : ℕ) (z w : ℤ × ℤ)
     (m : ℤ) (hm : 0 < m) (hp : (2 : ℝ) ^ j = 2 ^ ℓ * m)
@@ -254,7 +280,8 @@ private theorem midpoint_endpoints (o : ℝ × ℝ) (ℓ : ℕ) (z : ℤ × ℤ)
     | _ => ((o.1 + 2 ^ ℓ * z.1 + 2 ^ ℓ / 2 * j.val, o.2 + 2 ^ ℓ * z.2),
         (o.1 + 2 ^ ℓ * z.1 + 2 ^ ℓ / 2 * (j.val + 1), o.2 + 2 ^ ℓ * z.2)) := by
   fin_cases s <;> apply Prod.ext <;> apply Prod.ext <;>
-    simp [cellFanStart_eq, cellFanEnd_eq, cellFanCenter, cellFanSideVector] <;> ring
+    simp only [cellFanStart_eq, cellFanEnd_eq, cellFanCenter, cellFanSideVector, ite_true,
+      Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, smul_eq_mul] <;> ring
 
 private theorem midpoint_side_rectangle (o : ℝ × ℝ) (ℓ : ℕ) (z : ℤ × ℤ)
     (s : Fin 4) (j : Fin 2) :
@@ -304,7 +331,7 @@ private theorem cells_contact_side (o : ℝ × ℝ) (ℓ j : ℕ) (z w : ℤ × 
       fin_cases s <;> norm_num at hpos ⊢
       all_goals
         rcases hpos with ⟨he, hl, hu⟩
-        refine ⟨?_, ?_, ?_⟩ <;> nlinarith only [he, hl, hu])
+        refine ⟨?_, ?_, ?_⟩ <;> linarith only [he, hl, hu])
   rw [closure_dyadicCell, closure_dyadicCell]
   simp only [mul_add, mul_one, ← add_assoc]
   rw [hrect, whole_side_rectangle]

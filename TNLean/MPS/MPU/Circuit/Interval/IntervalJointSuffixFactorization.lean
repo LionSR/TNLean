@@ -353,7 +353,8 @@ theorem exists_regroupedIntervalJointOutput_product_coordinates
   have hsuffix : ∀ p, E' p ∘ Fin.natAdd a = e p.2 := by
     intro p
     funext i
-    change E p (τ (Fin.cast hn (Fin.natAdd a i))) = e p.2 i
+    dsimp only [Function.comp_apply, E', pullbackBasisEmbedding_apply]
+    change E p (τ (Fin.cast hn (Fin.natAdd a i))) = _
     rw [hτ i]
     have hh := congrFun (intervalJointOutputEmbedding_joiningPacket_active hd c j k
       hjm hmk em ej ek p.1.1 p.2.2 p.2.1 p.1.2) i

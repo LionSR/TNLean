@@ -74,7 +74,7 @@ theorem quasiLocalState_left_apply_eq_zero_of_convex_decomposition
     Complex.add_re, Complex.smul_re, smul_eq_mul, hzero, Complex.zero_re] at heq
   apply Complex.ext
   · change (φ (star X * X)).re = 0
-    nlinarith [mul_nonneg ht₀.le hψre]
+    nlinarith only [ht₁, hφre, heq, mul_nonneg ht₀.le hψre]
   · exact hφpos.2.symm
 
 /-- A projection of expectation one in a nontrivial convex combination of

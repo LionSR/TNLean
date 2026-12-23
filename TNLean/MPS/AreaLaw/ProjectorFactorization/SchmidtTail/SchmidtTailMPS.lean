@@ -119,7 +119,7 @@ theorem one_sub_kyFanNorm_le_of_factorization (hq : 1 ≤ q)
     rw [hPdef0, hψ0, Entropy.norm_sq_toEuclideanLin_localLift_eq_trace hE]
     exact hspec.2.2.2.2.1
   have hP2 : 1 / 2 ≤ P := hPk ▸ hlead
-  have hP : 0 < P := by linarith
+  have hP : 0 < P := by linarith only [hρ, hlead, hPk]
   have hPP : Eᴴ * E = E := by
     have h := hE.isSelfAdjoint.star_eq
     rw [star_eq_conjTranspose] at h
@@ -136,10 +136,10 @@ theorem one_sub_kyFanNorm_le_of_factorization (hq : 1 ≤ q)
   swap
   · push Not at hs
     have hc : 2 * C₁ ^ 2 / P ≤ 4 * C₁ ^ 2 := by
-      rw [div_le_iff₀ hP]; nlinarith [sq_nonneg C₁]
+      rw [div_le_iff₀ hP]; nlinarith only [sq_nonneg C₁, hρ, hlead, hPk]
     have hK0 : 0 ≤ hρ.kyFanNorm n := hρpsd.kyFanNorm_nonneg n
     rw [he'] at hs
-    nlinarith [Real.exp_pos (-(2 * m) / ξ')]
+    nlinarith only [Real.exp_pos (-(2 * m) / ξ'), hρ, hs, hc, hK0]
   obtain ⟨r', w', ψ', hw', hrank', hpos', hov'⟩ :=
     exists_mixture_rank_cutMatrix_le_overlap_of_factorization hq hΩ j hfact hk
       (fun _ : Fin 1 ↦ 1 / P) (fun _ ↦ ψ0) (fun _ ↦ by positivity)
@@ -174,9 +174,9 @@ theorem one_sub_kyFanNorm_le_of_factorization (hq : 1 ≤ q)
       (schmidtCoeffMatrix (cv Ω))).isHermitian.kyFanNorm (k * q ^ (2 * m)) :=
     hkf hρeq _ _
   have hc : 2 * C₁ ^ 2 / P ≤ 4 * C₁ ^ 2 := by
-    rw [div_le_iff₀ hP]; nlinarith [sq_nonneg C₁]
+    rw [div_le_iff₀ hP]; nlinarith only [sq_nonneg C₁, hρ, hlead, hPk]
   rw [he'] at htail
-  nlinarith [Real.exp_pos (-(2 * m) / ξ')]
+  nlinarith only [Real.exp_pos (-(2 * m) / ξ'), hρ, hmono, htail, hkey, hc]
 
 /-- **Hastings' Schmidt-tail constraint from the entropy.** Under the approximate factorization
 of Lemma 1, if `k ≥ exp(2 S)/2` for the entropy `S` of the first `j` sites, then the mass of

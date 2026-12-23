@@ -101,9 +101,7 @@ private theorem weighted_coordinates
         ((regularRegionCoordinatesEquiv R T hT htree o).symm c) θ := by
   rw [regularProjectorWeightedTwistedRegionMatrix_internalCharge_coordinates,
     regularProjectorWeightedTwistedRegionMatrix_internalCharge_coordinates]
-  congr 1
-  apply Finset.sum_congr rfl
-  intro x _
+  refine congrArg (_ * ·) (Finset.sum_congr rfl fun x _ ↦ ?_)
   simp only [regularChargeMoveCoordinatePermutation, Equiv.coe_fn_mk,
     Equiv.swap_apply_right]
   split_ifs

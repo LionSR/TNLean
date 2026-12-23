@@ -78,14 +78,15 @@ private theorem exists_orthonormal_mps_basis_of_single_vector_mps
       (targetBasis i : EuclideanSpace ℂ (Fin L → Fin q))‖ ^ 2) ≤ delta / 16 := by
     calc
       _ ≤ ∑ _i : Fin r, eps / 2 := Finset.sum_le_sum fun i _ ↦ herr i
-      _ = (r : ℝ) * (eps / 2) := by simp
+      _ = (r : ℝ) * (eps / 2) := by simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+          nsmul_eq_mul]
       _ = ((r : ℝ) * delta) / (16 * ((r : ℝ) + 1)) := by
         dsimp only [eps]
         field_simp
         ring
       _ ≤ delta / 16 := by
         apply (div_le_iff₀ (by positivity : 0 < 16 * ((r : ℝ) + 1))).mpr
-        nlinarith only [hdelta]
+        linarith only [hdelta]
   obtain ⟨hinj, hdim, hspan, hVG, hGV⟩ :=
     OrthonormalBasis.range_constr_isCloseTo_of_sum_norm_sq_le G
       targetBasis phi (delta / 16) (by linarith only [hdelta1]) hsum
@@ -105,7 +106,7 @@ private theorem exists_orthonormal_mps_basis_of_single_vector_mps
       rw [Fintype.card_fin, sq, mul_assoc]
     rw [hcard] at hmpsx
     exact hmpsx
-  refine ⟨hinj, hdim, hspan, hforward, hback, hall, ?_⟩
+  with_reducible_and_instances refine ⟨hinj, hdim, hspan, hforward, hback, hall, ?_⟩
   intro basis i
   exact hall (basis i) (basis i).property
 
@@ -168,9 +169,10 @@ theorem exists_physical_dg_orthonormal_mps_basis :
     ring
   rw [hscale] at hlogB
   with_reducible refine ⟨B, hB, hlogB, ?_⟩
-  exact exists_orthonormal_mps_basis_of_single_vector_mps G hdelta hdelta1 fun ψ hψG hψ ↦ by
-    obtain ⟨φ, hφ, hmps, _hoverlap, hdist⟩ := hvec ψ (by with_reducible exact hψG) hψ
-    with_reducible exact ⟨φ, hφ, hmps, hdist⟩
+  with_reducible_and_instances
+    exact exists_orthonormal_mps_basis_of_single_vector_mps G hdelta hdelta1 fun ψ hψG hψ ↦ by
+      obtain ⟨φ, hφ, hmps, _hoverlap, hdist⟩ := hvec ψ (by with_reducible exact hψG) hψ
+      with_reducible exact ⟨φ, hφ, hmps, hdist⟩
 
 /-- **Single orthonormal MPS basis for a degenerate ground space (uncapped gap).**
 Retains the uncapped gap `gamma` up to the multiplier `max gamma 1 ≤ 1 + log r / log q` in the
@@ -214,7 +216,8 @@ theorem exists_physical_dg_orthonormal_mps_basis_uncapped :
       ∀ i, IsOpenMPS L q (r ^ 2 * B)
         (fun w ↦ (basis i : EuclideanSpace ℂ (Fin L → Fin q)) w) := by
   classical
-  obtain ⟨K, hK, hunc⟩ := ALVV.exists_physical_dg_normalized_isOpenMPS_approximation_uncapped
+  with_reducible_and_instances
+    obtain ⟨K, hK, hunc⟩ := ALVV.exists_physical_dg_normalized_isOpenMPS_approximation_uncapped
   refine ⟨K, hK, ?_⟩
   intro L q Φ h0 h1 mu nu gamma hgamma H hH hmu hnu hmunu hgap G r g u
   obtain ⟨hmax, hglobal⟩ := hunc L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
@@ -232,9 +235,10 @@ theorem exists_physical_dg_orthonormal_mps_basis_uncapped :
     ring
   rw [hscale] at hlogB
   with_reducible refine ⟨B, hB, hlogB, ?_⟩
-  exact exists_orthonormal_mps_basis_of_single_vector_mps G hdelta hdelta1 fun ψ hψG hψ ↦ by
-    obtain ⟨φ, hφ, hmps, _hoverlap, hdist⟩ := hvec ψ (by with_reducible exact hψG) hψ
-    with_reducible exact ⟨φ, hφ, hmps, hdist⟩
+  with_reducible_and_instances
+    exact exists_orthonormal_mps_basis_of_single_vector_mps G hdelta hdelta1 fun ψ hψG hψ ↦ by
+      obtain ⟨φ, hφ, hmps, _hoverlap, hdist⟩ := hvec ψ (by with_reducible exact hψG) hψ
+      with_reducible exact ⟨φ, hφ, hmps, hdist⟩
 
 /-- **Single orthonormal MPS basis for a frustration-free degenerate ground space (uncapped gap).**
 Uses the sharp frustration-free gap bound `gamma ≤ 2` to remove the multiplier `max gamma 1` from
@@ -277,8 +281,9 @@ theorem exists_physical_dg_orthonormal_mps_basis_of_isFrustrationFree :
       ∀ i, IsOpenMPS L q (r ^ 2 * B)
         (fun w ↦ (basis i : EuclideanSpace ℂ (Fin L → Fin q)) w) := by
   classical
-  obtain ⟨K, hK, hffGlobal⟩ :=
-    ALVV.exists_physical_dg_normalized_isOpenMPS_approximation_of_isFrustrationFree
+  with_reducible_and_instances
+    obtain ⟨K, hK, hffGlobal⟩ :=
+      ALVV.exists_physical_dg_normalized_isOpenMPS_approximation_of_isFrustrationFree
   refine ⟨K, hK, ?_⟩
   intro L q Φ h0 h1 hff mu nu gamma hgamma H hH hmu hnu hmunu hgap G r g u
     delta hdelta hdelta1 eps a
@@ -287,16 +292,18 @@ theorem exists_physical_dg_orthonormal_mps_basis_of_isFrustrationFree :
     apply (div_le_iff₀ (by positivity : 0 < 8 * ((r : ℝ) + 1))).mpr
     have hr : 0 ≤ (r : ℝ) := Nat.cast_nonneg r
     linarith only [hdelta1, hr]
-  obtain ⟨B, hB, hlogB, hvec⟩ :=
-    hffGlobal L q Φ h0 h1 hff mu nu gamma hgamma hmu hnu hmunu hgap eps heps heps1
+  with_reducible_and_instances
+    obtain ⟨B, hB, hlogB, hvec⟩ :=
+      hffGlobal L q Φ h0 h1 hff mu nu gamma hgamma hmu hnu hmunu hgap eps heps heps1
   have hscale : 16 * ((L : ℝ) + 1) / eps = 128 * ((L : ℝ) + 1) * ((r : ℝ) + 1) / delta := by
     dsimp only [eps]
     field_simp
     ring
   rw [hscale] at hlogB
   with_reducible refine ⟨B, hB, hlogB, ?_⟩
-  exact exists_orthonormal_mps_basis_of_single_vector_mps G hdelta hdelta1 fun ψ hψG hψ ↦ by
-    obtain ⟨φ, hφ, hmps, _hoverlap, hdist⟩ := hvec ψ (by with_reducible exact hψG) hψ
-    with_reducible exact ⟨φ, hφ, hmps, hdist⟩
+  with_reducible_and_instances
+    exact exists_orthonormal_mps_basis_of_single_vector_mps G hdelta hdelta1 fun ψ hψG hψ ↦ by
+      obtain ⟨φ, hφ, hmps, _hoverlap, hdist⟩ := hvec ψ (by with_reducible exact hψG) hψ
+      with_reducible exact ⟨φ, hφ, hmps, hdist⟩
 
 end TNLean.MPS.AreaLaw

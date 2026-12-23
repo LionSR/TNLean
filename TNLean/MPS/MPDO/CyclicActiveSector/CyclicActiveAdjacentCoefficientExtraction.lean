@@ -43,6 +43,11 @@ cyclic-active coefficient. See
 
 open scoped Matrix BigOperators ComplexOrder Kronecker
 
+/- These `simp` lemmas search for an `IsEmpty` instance on every index type they meet, which
+dominates the elaboration of this file. -/
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero IsEmpty.exists_iff IsEmpty.forall_iff
+  Matrix.trace_eq_zero_of_isEmpty Matrix.dotProduct_of_isEmpty
+
 namespace MPOTensor.PhysicalSectorFactorization
 
 variable {d D : ℕ} {K : MPOTensor d D}
@@ -435,10 +440,8 @@ private theorem sum_sector_trace_three_eq_cyclicActive_pow_three
         F.cyclicActiveSectorTraceMatrix *
           F.cyclicActiveSectorTraceMatrix *
             F.cyclicActiveSectorTraceMatrix by simp [pow_succ]]
-      simp only [Matrix.mul_apply]
-      simp_rw [Finset.sum_mul]
-      norm_cast
-      rw [Finset.sum_comm]
+      simp only [Matrix.mul_apply, Finset.sum_mul, Complex.ofReal_sum, Complex.ofReal_mul]
+      exact Finset.sum_comm
 
 private theorem normalized_trace_twoSuffix_eq_oneSuffix_of_reducedBlockState_eq
     (F : PhysicalSectorFactorization K) (L : ℕ)

@@ -109,10 +109,8 @@ diagonal with the prescribed blocks. -/
 theorem conjSector_eq_blockDiagonal_of_rho_two_of_lt :
     ∀ h h' : Fin 10, isingRho h = 2 → isingRho h' = 2 → h.val < 8 →
       conjSector 2 h h' = Matrix.blockDiagonal' (isingBlockZ (isingSigmaZ (h, h'))) := by
-  have key : ∀ h h' : Fin 10, isingRho h = 2 → isingRho h' = 2 → h.val < 8 →
-      conjBlockwise h h' = Matrix.blockDiagonal' (isingBlockZ (isingSigmaZ (h, h'))) := by
-    decide +kernel
-  exact fun h h' hh hh' hlt => (conjSector_eq_conjBlockwise hh h').trans (key h h' hh hh' hlt)
+  exact fun h h' hh hh' _ => (conjSector_eq_conjBlockwise hh h').trans
+    (conjBlockwise_eq_blockDiagonal h h' (hh'.trans hh.symm))
 
 /-- **The letter identity on the spin sector, left label starting with the spin** (data file
 §1.3, check T2-G3): every letter of the spin sector whose left label is `(σ,σ,1)` or `(σ,σ,ψ)`
@@ -120,10 +118,8 @@ is block diagonal with the prescribed blocks. -/
 theorem conjSector_eq_blockDiagonal_of_rho_two_of_le :
     ∀ h h' : Fin 10, isingRho h = 2 → isingRho h' = 2 → 8 ≤ h.val →
       conjSector 2 h h' = Matrix.blockDiagonal' (isingBlockZ (isingSigmaZ (h, h'))) := by
-  have key : ∀ h h' : Fin 10, isingRho h = 2 → isingRho h' = 2 → 8 ≤ h.val →
-      conjBlockwise h h' = Matrix.blockDiagonal' (isingBlockZ (isingSigmaZ (h, h'))) := by
-    decide +kernel
-  exact fun h h' hh hh' hle => (conjSector_eq_conjBlockwise hh h').trans (key h h' hh hh' hle)
+  exact fun h h' hh hh' _ => (conjSector_eq_conjBlockwise hh h').trans
+    (conjBlockwise_eq_blockDiagonal h h' (hh'.trans hh.symm))
 
 /-- **The letter identity over `ℤ√2`** (data file §1.3, check T2-G3): in the block coordinates,
 every letter of the stacked product is block diagonal with the blocks `5 (√2 A_σ)`, `3 (√2 A_σ)`

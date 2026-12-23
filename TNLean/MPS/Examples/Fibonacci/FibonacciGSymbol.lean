@@ -4,10 +4,11 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
 import QICLean.Analysis.Real.ComplexSqrt
+import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
 import TNLean.MPS.Examples.Fibonacci.FibonacciDimension
 import TNLean.MPS.Examples.Fibonacci.FibonacciFSymbol
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 import TNLean.MPS.Operator.Periodic.BondSimilarity
-import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
 
 /-!
 # Fibonacci string-net: the source's G-symbol tensor and the F-symbol blocks
@@ -142,7 +143,7 @@ def fibGSymbol (a b c d e f : Fin 2) : ℂ := goldenToComplex (fibGSymbolGolden 
 /-- The Fibonacci G-symbols have the tetrahedral symmetry `G^{abc}_{def} = G^{fce}_{abd}`. -/
 theorem fibGSymbolGolden_tetrahedral :
     ∀ a b c d e f : Fin 2, fibGSymbolGolden a b c d e f = fibGSymbolGolden f c e a b d := by
-  decide
+  decide_sparse [fibGSymbolGolden, Matrix.mul_eq_sparseMulEntry]
 
 /-! ### The source's tensor -/
 
@@ -207,7 +208,7 @@ theorem fibOneGolden_eq_fSymbol (x' x : Fin 2) :
       if fibBondLetter 0 p = (x', x) then
         fibFSymbolGolden 0 x 1 (fibBondLetter 0 q).1 x' (fibBondLetter 0 q).2
       else 0 := by
-  fin_cases x' <;> fin_cases x <;> decide
+  fin_cases x' <;> fin_cases x <;> decide_sparse
 
 /-- The entrywise form of `fibOneGolden_eq_fSymbol`. -/
 theorem fibOneGolden_apply_eq_fSymbol (x' x p q : Fin 2) :
@@ -430,7 +431,7 @@ theorem fibGSymbolGolden_edgeOne :
       fibGSymbolGolden (fibBondLetter f q).1 b c (fibBondLetter f q).2 0 f =
         if q = p then fibQuantumDimInvSqrt b * fibQuantumDimInvSqrt c else 0 := by
   intro f
-  fin_cases f <;> decide
+  fin_cases f <;> decide_sparse
 
 /-- Bridge: on edge label `1` the diagonal bond similarity `h` leaves the letters of the source's
 tensor (arXiv:1511.08090, `AnyonsPEPS.tex` lines 1262–1266, eq. `StringnetMPO`) unchanged, and

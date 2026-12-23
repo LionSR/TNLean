@@ -795,8 +795,9 @@ def squareExtendedPhysBoundaryEquiv (W H : ℕ) :
 theorem squareExtendedGraph_edge_incident_phys {W H : ℕ} (e : Edge (squareExtendedGraph W H)) :
     ManyBody.IsRegionIncidentEdge (squareExtendedPhysRegion W H) e := by
   obtain ⟨f | ℓ, rfl⟩ := (squareExtendedEdgeEquiv W H).symm.surjective e <;>
-    exact Or.inl (by simp [squareExtendedEdgeEquiv, squareExtendedInternalEdge,
-      squareExtendedPerimeterEdge, squareExtendedPhysRegion])
+    exact Or.inl (by simp only [squareExtendedPhysRegion, squareExtendedEdgeEquiv,
+      squareExtendedInternalEdge, squareExtendedPerimeterEdge, Equiv.symm_mk, Equiv.coe_fn_mk,
+      Finset.mem_image, Finset.mem_univ, Sum.inl.injEq, true_and, exists_eq])
 
 /-- A region with interior margin contains no perimeter site. -/
 theorem squareExtendedGraph_no_perim_of_margin {W H : ℕ}

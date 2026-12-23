@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 import TNLean.MPS.Tensor.Reduction.Reduction
 import TNLean.MPS.Examples.ControlledZ.ControlledZCombinedSymmetry
 
@@ -53,23 +54,36 @@ def combinedFusionW : (q r : Fin 2) →
   | 1, 0 => (1 : Matrix (Fin 2) (Fin 2) ℚ)
   | 1, 1 => !![1; 1; 1; 1]
 
+private theorem ratCast_combinedLabelRational (p : Fin 2) : ∀ (q i j : Fin 2)
+    (l r : Fin (czBondDim q)), ((combinedLabelRational p q i j l r : ℚ) : ℂ) =
+      (-1) ^ (p.val * j.val) * czRepTensor q (i, j) l r
+  | 0, i, j, l, r => by
+    obtain rfl : l = r := Subsingleton.elim (α := Fin 1) l r
+    have hid : czRepTensor 0 (i, j) l l = if i = j then 1 else 0 :=
+      (apply_ite (fun M : Matrix (Fin 1) (Fin 1) ℂ => M l l) (i = j) 1 0).trans
+        (ite_congr rfl (fun _ => Matrix.one_apply_eq (n := Fin 1) l) fun _ => rfl)
+    change ((if i = j then (-1) ^ (p.val * j.val) else 0 : ℚ) : ℂ) = _
+    rw [hid]
+    by_cases h : i = j <;> simp [h]
+  | 1, i, j, (l : Fin 2), (r : Fin 2) => by
+    change ((if i = j ∧ r.val = j.val then (-1) ^ (p.val * j.val + l.val * j.val) else 0 : ℚ) : ℂ) =
+      _ * (if i = j ∧ r = j then (-1) ^ (l.val * j.val) else 0)
+    simp only [← Fin.ext_iff]
+    split_ifs
+    · rw [← pow_add]
+      norm_num
+    · norm_num
+
 /-- The rational tensor is exactly the previously constructed complex MPO tensor. -/
 theorem complexOfRing_combinedRationalTensor (g : Multiplicative (ZMod 2 × ZMod 2))
     (i j : Fin 2) :
     Matrix.complexOfRing (Rat.castHom ℂ) (combinedRationalTensor g i j) =
       combinedFamily.tensor g (i, j) := by
-  -- The pinned ZMod 2 is semireducibly Fin 2. This coefficient proof needs backward
-  -- elaboration to unfold that identification throughout its dependent matrix indices.
-  set_option backward.isDefEq.respectTransparency false in
-    ext l r
-    change (Rat.castHom ℂ) (combinedLabelRational g.toAdd.1 g.toAdd.2 i j l r) =
-      (combinedZCharacter g j : ℂ) * czRepTensor g.toAdd.2 (i, j) l r
-    revert g
-    refine Multiplicative.forall_zmod_two_prod ?_ ?_ ?_ ?_ <;>
-      dsimp only [toAdd_ofAdd] <;> intro l r <;>
-      fin_cases i <;> fin_cases j <;> fin_cases l <;> fin_cases r <;>
-      norm_num [combinedLabelRational, combinedZCharacter, czRepTensor,
-        czMPUTensor, czSign, idTensor, Matrix.one_apply, ZMod.val, czBondDim]
+  ext l r
+  refine (ratCast_combinedLabelRational g.toAdd.1 g.toAdd.2 i j l r).trans ?_
+  change _ = (((-1) ^ (g.toAdd.1.val * j.val) : ℂˣ) : ℂ) * czRepTensor g.toAdd.2 (i, j) l r
+  rw [Units.val_pow_eq_pow_val, Units.val_neg, Units.val_one]
+  rfl
 
 /-- The rational stacked product maps to the actual product of the complex MPO tensors. -/
 theorem complexOfRing_combinedRationalProduct
@@ -87,6 +101,7 @@ private theorem combinedFusion_local : ∀ g h : Multiplicative (ZMod 2 × ZMod 
     let A := fun a : Fin 2 × Fin 2 ↦ combinedRationalTensor (g * h) a.1 a.2
     V * W = 1 ∧ (∀ i, V * B i * W = A i) ∧
       ∀ i j, B i * W * V * B j = B i * B j := by
+  sparse_matrix_form [combinedRationalProduct]
   refine Multiplicative.forall_zmod_two_prod ?_ ?_ ?_ ?_
   all_goals refine Multiplicative.forall_zmod_two_prod ?_ ?_ ?_ ?_ <;> decide +kernel
 

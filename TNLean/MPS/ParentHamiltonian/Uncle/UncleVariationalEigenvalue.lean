@@ -76,7 +76,7 @@ private theorem norm_span_pair_projection_sq_le
     have hα := mul_le_mul_of_nonneg_left hu (sq_nonneg ‖ω‖)
     have hβ := mul_le_mul_of_nonneg_left hv (sq_nonneg ‖β‖)
     have hlow := (abs_le.mp hcross).1
-    nlinarith [sq_nonneg (‖ω‖ - ‖β‖)]
+    linarith only [hexpand, hα, hβ, hlow, sq_nonneg (‖ω‖ - ‖β‖)]
   have hinner : ‖w‖ ^ 2 ≤
       ‖ω‖ * ‖inner ℂ u φ‖ + ‖β‖ * ‖inner ℂ v φ‖ := by
     calc
@@ -88,7 +88,7 @@ private theorem norm_span_pair_projection_sq_le
           norm_add_le (star ω * inner ℂ u φ) (star β * inner ℂ v φ)
   have hCS : (‖ω‖ * ‖inner ℂ u φ‖ + ‖β‖ * ‖inner ℂ v φ‖) ^ 2 ≤
       (‖ω‖ ^ 2 + ‖β‖ ^ 2) * (‖inner ℂ u φ‖ ^ 2 + ‖inner ℂ v φ‖ ^ 2) := by
-    nlinarith [sq_nonneg (‖ω‖ * ‖inner ℂ v φ‖ - ‖β‖ * ‖inner ℂ u φ‖)]
+    linarith only [sq_nonneg (‖ω‖ * ‖inner ℂ v φ‖ - ‖β‖ * ‖inner ℂ u φ‖)]
   have hsquare : (‖w‖ ^ 2) ^ 2 ≤
       4 * ‖w‖ ^ 2 * (‖inner ℂ u φ‖ ^ 2 + ‖inner ℂ v φ‖ ^ 2) := by
     calc
@@ -101,7 +101,7 @@ private theorem norm_span_pair_projection_sq_le
     positivity
   have hwpos : 0 < ‖w‖ ^ 2 := lt_of_le_of_ne (sq_nonneg _) (Ne.symm hwzero)
   apply (mul_le_mul_iff_left₀ hwpos).mp
-  nlinarith only [hsquare]
+  linarith only [hsquare]
 
 /-- The two periodic MPS sectors give a controlled ground-space
 projection once their Gram matrix is close to the identity. The hypotheses
@@ -242,7 +242,7 @@ theorem eventually_exists_pos_eigenvalue_hamiltonian_uncleInteraction_lt_of_tria
         (v N)‖ ^ 2 := by
     have hlinear : 0 ≤ c * (N : ℝ) := mul_nonneg hc.le hNpos.le
     have hquadratic : 0 ≤ c * (N : ℝ) ^ 2 := mul_nonneg hc.le (sq_nonneg _)
-    nlinarith only [hNormN', hProjN.le, hc, hlinear, hquadratic]
+    linarith only [hNormN', hProjN.le, hc, hlinear, hquadratic]
   have hLarge : C < k * (N : ℝ) := by
     have hdiv : C / k < (N : ℝ) := hM.trans_le (Nat.cast_le.mpr hMN)
     simpa only [mul_comm] using (div_lt_iff₀ hk).mp hdiv

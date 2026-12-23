@@ -125,7 +125,7 @@ theorem max_two_mul_roughSelectedDensityCoefficient_le {q : ℕ} (hq : 1 ≤ q) 
       (6 * weakRectangleSourceEntropyCoefficient (Exponents.boxError : ℝ) 1 +
         C * (13 + 6 * Real.log q + 2 * transportLogCoefficient q Ctr Cent eent Cen een)) :=
     mul_nonneg (by linarith) (add_nonneg (by linarith) (mul_nonneg hC (by linarith)))
-  exact max_le (by nlinarith [mul_nonneg hP hC]) (by nlinarith [mul_nonneg hP hC])
+  exact max_le (by linarith [mul_nonneg hP hC]) (by linarith [mul_nonneg hP hC])
 
 /-- Two maxima of natural numbers differ by at most `t` when their entries do. -/
 theorem max_le_max_add {a b a' b' t : ℕ} (ha : a ≤ a' + t) (hb : b ≤ b' + t) :
@@ -172,7 +172,7 @@ theorem bootstrapRestoredBudgetCoefficient_weak_le {q : ℕ} (hq : 1 ≤ q) {C :
       (8 * weakRectangleSourceEntropyCoefficient (Exponents.boxError : ℝ) 1 +
         C * (12 * Real.log q + 30)) :=
     mul_nonneg hc (add_nonneg (by linarith) (mul_nonneg hC (by linarith)))
-  nlinarith
+  linarith
 
 /-- The restored rough-budget coefficient at the safe-box constant `1` is nonnegative. -/
 theorem bootstrapRestoredBudgetCoefficient_weak_one_nonneg {q : ℕ} (hq : 1 ≤ q) :
@@ -253,7 +253,7 @@ theorem boxBootstrapStep_le_boxStepPrefactor {q : ℕ} (hq : 1 ≤ q) (R : ℕ) 
         (boxStepScale q R Ctr Cent eent Cen een * (1 + C)) ^ boxStepExponent e₀ := by
     have hNT := hN.trans (add_le_add le_rfl hT)
     unfold boxStepExponent at hy ⊢
-    nlinarith [mul_le_mul_of_nonneg_left hy hN0]
+    linarith [mul_le_mul_of_nonneg_left hy hN0]
   have hN2 : (boxImprovementThreshold q R he₀ he₀₁ J Δ Ctr ct Cent eent Cen een C : ℝ) ^ 2 ≤
       ((boxImprovementThreshold q R he₀ he₀₁ J Δ Ctr ct Cent eent Cen een 0 : ℝ) + 2) ^ 2 *
         boxStepScale q R Ctr Cent eent Cen een ^ (2 * boxStepExponent e₀) *
@@ -272,13 +272,13 @@ theorem boxBootstrapStep_le_boxStepPrefactor {q : ℕ} (hq : 1 ≤ q) (R : ℕ) 
         (weakRectangleSourceEntropyCoefficient (Exponents.boxError : ℝ) 1) *
           (1 + C) ^ (2 * boxStepExponent e₀) := by
     have := bootstrapRestoredBudgetCoefficient_weak_le hq hC
-    nlinarith [mul_le_mul_of_nonneg_left hp hβ]
+    linarith [mul_le_mul_of_nonneg_left hp hβ]
   have e₂ := mul_le_mul_of_nonneg_right hN2 hlq
   have e₃ : Real.log q ≤ Real.log q * (1 + C) ^ (2 * boxStepExponent e₀) :=
     le_mul_of_one_le_right hlq hp1
   simp only [boxBootstrapStep, boxImprovementConstant, boxStepPrefactor, Nat.cast_one, one_pow,
     mul_one]
-  nlinarith
+  linarith
 
 /-- **A closed-form bound for the physical safe-box constant.** For `q ≥ 1`, an initial
 constant `C₀ ≥ 0` and every `M` at least the round count `boxBootstrapRounds e₀ e_* ℓ`, the

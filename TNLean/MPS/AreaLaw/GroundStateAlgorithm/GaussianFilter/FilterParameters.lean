@@ -66,7 +66,7 @@ theorem huangFilterEta_bounds {c : ℝ} (hc : 0 < c) (L : ℕ) :
   · exact div_pos hc hden
   · dsimp only [huangFilterEta]
     rw [div_lt_div_iff₀ hden (by norm_num : (0 : ℝ) < 64)]
-    nlinarith
+    linarith
 
 /-- The logarithmic spectral scale is at least eight; Huang, Section 5.4, equation (19). -/
 theorem huangFilterScale_ge_eight {c : ℝ} (hc : 0 < c) (L : ℕ) :
@@ -118,7 +118,7 @@ theorem huangFilterTime_tail_le {c Delta : ℝ} (hc : 0 < c) (hDelta : 0 < Delta
     apply Real.exp_le_exp.mpr
     rw [div_le_iff₀ (by positivity : 0 < 2 * v)]
     dsimp only [huangFilterTime] at *
-    nlinarith
+    linarith
   have hη := huangFilterEta_bounds hc L
   calc
     _ ≤ 2 * Real.exp (-s) := mul_le_mul_of_nonneg_left hexp (by norm_num)
@@ -179,7 +179,7 @@ theorem huangEnergyMesh_accuracy {c Delta E E₀ : ℝ} (hc : 0 < c) (hDelta : 0
     field_simp
   rw [heq]
   apply (div_le_one (by positivity : 0 < (huangFilterScale c L + 1) ^ 2)).mpr
-  nlinarith
+  nlinarith only
 
 /-- The final overlap loss fits the prescribed inverse-length precision.
 Huang, Section 5.4, supporting error budget for Lemmas 18--19. -/

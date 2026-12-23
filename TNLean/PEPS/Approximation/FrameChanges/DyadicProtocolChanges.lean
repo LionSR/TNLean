@@ -234,7 +234,7 @@ theorem IsProtocolConstants.lt_one_div_four_thousand {K₀ ε₀ ν a D B₀ : �
   have h := hc.ε₀_small
   have h0 := hc.ε₀_pos
   rw [angularConstant] at h
-  nlinarith
+  linarith
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {q : ℕ} [NeZero q] {pos : ι → ℝ × ℝ}
   {Party : Type} [Fintype Party] [DecidableEq Party] {Ω : EuclideanSpace ℂ (ι → Fin q)}

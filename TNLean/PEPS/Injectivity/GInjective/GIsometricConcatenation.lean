@@ -192,7 +192,9 @@ theorem basisCoordinates_invariant_iff (bX : Basis ι ℂ X) (bY : Basis κ ℂ 
     apply LinearMap.ext
     intro x
     have hx := LinearMap.congr_fun (h g) (bX.equivFun.symm x)
-    simpa [basisCoordinates] using congrArg bY.equivFun hx
+    simpa only [basisCoordinates, coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply,
+      basisRepresentation_apply, Basis.equivFun_symm_apply, map_sum, map_smul, Basis.equivFun_apply,
+      Basis.sum_repr] using congrArg bY.equivFun hx
 
 omit [DecidableEq ι] [DecidableEq κ] in
 @[simp]
@@ -201,7 +203,9 @@ theorem basisCoordinates_smul (bX : Basis ι ℂ X) (bY : Basis κ ℂ Y)
     basisCoordinates bX bY (r • T) = r • basisCoordinates bX bY T := by
   apply LinearMap.ext
   intro x
-  simp [basisCoordinates]
+  simp only [basisCoordinates, coe_comp, LinearEquiv.coe_toLinearMap, coe_smul, Function.comp_apply,
+    Basis.equivFun_symm_apply, Pi.smul_apply, map_sum, map_smul, Basis.equivFun_apply,
+    LinearMap.smul_apply]
 
 @[simp]
 theorem basisCoordinates_basisAdjoint (bX : Basis ι ℂ X) (bY : Basis κ ℂ Y)

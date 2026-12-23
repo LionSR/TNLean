@@ -59,7 +59,7 @@ theorem front_speed (g r a b : ℕ) (side : Bool) (hn : 0 < S.n) (hab : a ≤ b)
   have haZ : (0 : ℤ) ≤ (fillCount a side % S.n : ℕ) := by positivity
   have hnZ : (0 : ℤ) < S.n := by exact_mod_cast hn
   simp only [front, nominalFront]
-  nlinarith
+  linarith
 
 omit [DecidableEq V] [Fintype I] [LinearOrder I] in
 private theorem ball_depth_step (side : Bool) (i : I) (x y : V)
@@ -140,7 +140,7 @@ theorem ChargeAncestry.bad_length_and_time {g r k : ℕ}
   have ht₀ := h.time_lt S e₀ (by simp)
   have hm := S.front_mono g r side (Nat.succ_le_of_lt ht₀)
   simp only [ancestryFront] at hd
-  refine ⟨by simp, by nlinarith, ?_⟩
+  refine ⟨by simp, by linarith, ?_⟩
   intro e he
   have ht := h.time_lt S e he
   have horder : e₀.1 ≤ e.1 := by
@@ -155,7 +155,7 @@ theorem ChargeAncestry.bad_length_and_time {g r k : ℕ}
       2 * S.r₀ * (e₀ :: es).length := by omega
   have hmul := mul_le_mul_of_nonneg_left hdelta (show (0 : ℤ) ≤ 2 * S.n by positivity)
   push_cast at hs
-  nlinarith
+  linarith
 
 end CollarScan
 

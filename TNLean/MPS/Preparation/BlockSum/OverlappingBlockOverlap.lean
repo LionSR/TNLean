@@ -274,7 +274,8 @@ theorem trace_of_apply_eq_trace_smul
     LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ) T = (Q * σ).trace := by
   have e : T = ((Matrix.traceLinearMap (Fin D) ℂ ℂ) ∘ₗ LinearMap.mulLeft ℂ Q).smulRight σ := by
     ext1 ρ
-    simp [hT]
+    simp only [hT, LinearMap.coe_smulRight, LinearMap.coe_comp, Function.comp_apply,
+      LinearMap.mulLeft_apply, traceLinearMap_apply]
   rw [e, LinearMap.trace_smulRight]
   simp
 

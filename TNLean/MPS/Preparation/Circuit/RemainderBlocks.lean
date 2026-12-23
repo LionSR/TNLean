@@ -40,7 +40,7 @@ theorem sum_remainderBlockLengths {q N : ℕ} (hq : 0 < q) (hqN : q ≤ N) :
     Fintype.card_fin, smul_eq_mul]
   have := Nat.div_add_mod N q
   rw [hm] at this
-  nlinarith
+  linarith
 
 /-- Each remainder-absorbing block has at least the prescribed number of sites. -/
 theorem le_remainderBlockLengths (q N : ℕ) (j : Fin (N / q)) :

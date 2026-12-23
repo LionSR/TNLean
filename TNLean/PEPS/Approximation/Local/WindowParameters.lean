@@ -41,7 +41,7 @@ theorem windowScale_bounds {w : ℕ} (hw : 1 ≤ w) {ε : ℝ} (hε : 0 < ε) (h
       Nat.ceil_natCast]
     apply (le_div_iff₀ hε).mpr
     push_cast
-    nlinarith [mul_le_mul_of_nonneg_left hε₁ (by positivity : 0 ≤ 8 * (w : ℝ))]
+    linarith [mul_le_mul_of_nonneg_left hε₁ (by positivity : 0 ≤ 8 * (w : ℝ))]
   · rw [max_eq_right (le_of_not_ge h)]
     apply (Nat.ceil_lt_add_one (by positivity : 0 ≤ 6 * (w : ℝ) / ε)).le.trans
     have hw' : 1 ≤ (w : ℝ) := by exact_mod_cast hw
@@ -101,7 +101,7 @@ theorem logb_window_bond_budget {w q : ℕ} (hw : 1 ≤ w) (hq : 2 ≤ q)
   rw [Real.logb_mul hpos.ne' (by positivity), Real.logb_pow, Real.logb_self_eq_one hq', mul_one]
   have hm' : 2 ≤ (m : ℝ) := by exact_mod_cast hm
   calc
-    _ ≤ 5 * (m : ℝ) ^ 2 := by nlinarith [mul_nonneg hpos.le (sub_nonneg.mpr hm')]
+    _ ≤ 5 * (m : ℝ) ^ 2 := by linarith [mul_nonneg hpos.le (sub_nonneg.mpr hm')]
     _ ≤ 5 * (8 * w / ε) ^ 2 := by gcongr
     _ = _ := by ring
 

@@ -5,6 +5,7 @@ Authors: Sirui Lu
 -/
 import TNLean.MPS.Examples.CZX.CZXTensor
 import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 
 /-!
 # CZX plus identity: a non-simple fusion with length-oscillating integer coefficients
@@ -125,7 +126,7 @@ theorem czxPlusIdentity_eq (a : Fin 2 × Fin 2) :
   have h : czxPlusIdentity a = complexOfInt (mulIntTensor plusIntTensor plusIntTensor a) :=
     mulTensor_complexOfRing _ plusIntTensor plusIntTensor a
   have hint : ∀ b, mulIntTensor plusIntTensor plusIntTensor b = czxPlusIdentityInt b := by
-    decide
+    decide_sparse
   rw [h, hint]
 
 /-! ### The four target blocks -/
@@ -185,9 +186,9 @@ def plusGaugeInvInt : Matrix (Fin 9) (Fin 9) ℤ :=
      0, 0, 0, 0, 0, 0, -1, 0, 0;
      0, 0, 0, 0, 0, -1, -1, 0, 0]
 
-theorem plusGauge_mul_inv : plusGaugeInt * plusGaugeInvInt = 1 := by decide
+theorem plusGauge_mul_inv : plusGaugeInt * plusGaugeInvInt = 1 := by decide_sparse
 
-theorem plusGaugeInv_mul : plusGaugeInvInt * plusGaugeInt = 1 := by decide
+theorem plusGaugeInv_mul : plusGaugeInvInt * plusGaugeInt = 1 := by decide_sparse
 
 theorem plusGaugeComplex_mul_inv :
     complexOfInt plusGaugeInt * complexOfInt plusGaugeInvInt = 1 :=
@@ -212,8 +213,8 @@ def plusOrd : BlockIndex plusSlots 3 ≃ Fin 7 where
     | 4 => Sum.inl ⟨1, Finset.mem_univ 1⟩
     | 5 => Sum.inr 1
     | 6 => Sum.inr 2
-  left_inv := by decide
-  right_inv := by decide
+  left_inv := by decide +kernel
+  right_inv := by decide +kernel
 
 /-- The position in the flag of the first coordinate of each block of Example E. -/
 def plusOffset : BlockIndex plusSlots 3 → ℕ :=
@@ -224,7 +225,7 @@ def plusCoordNat (x : BlockSpace plusBlockDim plusSlots 3) : ℕ := plusOffset x
 
 theorem plusCoordNat_lt (x : BlockSpace plusBlockDim plusSlots 3) : plusCoordNat x < 9 := by
   revert x
-  decide
+  decide_sparse
 
 /-- The labelling of the nine bond coordinates of Example E by the graded block space. -/
 def plusTau : BlockSpace plusBlockDim plusSlots 3 ≃ Fin 9 where
@@ -239,8 +240,8 @@ def plusTau : BlockSpace plusBlockDim plusSlots 3 ≃ Fin 9 where
     | 6 => ⟨Sum.inl ⟨1, Finset.mem_univ 1⟩, ⟨0, by decide⟩⟩
     | 7 => ⟨Sum.inr 1, ⟨0, by decide⟩⟩
     | 8 => ⟨Sum.inr 2, ⟨0, by decide⟩⟩
-  left_inv := by decide
-  right_inv := by decide
+  left_inv := by decide +kernel
+  right_inv := by decide +kernel
 
 /-- The gauge of Example E. -/
 def plusGauge : (Fin 9 → ℂ) ≃ₗ[ℂ] (BlockSpace plusBlockDim plusSlots 3 → ℂ) :=
@@ -294,7 +295,7 @@ def plusConjInt : Fin 2 × Fin 2 → Matrix (Fin 9) (Fin 9) ℤ
 theorem czxPlusIdentity_conj_int (i : Fin 2 × Fin 2) :
     plusGaugeInt * czxPlusIdentityInt i * plusGaugeInvInt = plusConjInt i := by
   revert i
-  decide
+  decide_sparse
 
 theorem czxPlusIdentity_conjMatrix (i : Fin 2 × Fin 2) :
     conjMatrix plusGauge (czxPlusIdentity i) =
@@ -308,19 +309,19 @@ private theorem czxPlusIdentity_triangular_int (i : Fin 2 × Fin 2)
     (x y : BlockSpace plusBlockDim plusSlots 3) (h : plusOrd y.1 < plusOrd x.1) :
     plusConjInt i (plusTau x) (plusTau y) = 0 := by
   revert i x y
-  decide
+  decide_sparse
 
 private theorem czxPlusIdentity_matched_int (i : Fin 2 × Fin 2) (s : Fin 4)
     (p q : Fin (plusBlockDim s)) :
     plusConjInt i (plusTau ⟨Sum.inl ⟨s, Finset.mem_univ s⟩, p⟩)
         (plusTau ⟨Sum.inl ⟨s, Finset.mem_univ s⟩, q⟩) = plusTargetsInt s i p q := by
   revert i
-  fin_cases s <;> revert p q <;> decide
+  fin_cases s <;> revert p q <;> decide_sparse
 
 private theorem czxPlusIdentity_unmatched_int (i : Fin 2 × Fin 2) (t : Fin 3) (p q : Fin 1) :
     plusConjInt i (plusTau ⟨Sum.inr t, p⟩) (plusTau ⟨Sum.inr t, q⟩) = 0 := by
   revert i t p q
-  decide
+  decide_sparse
 
 /-- **The multi-block asymmetric compression datum of Example E** (P5 note, Theorem 7.7,
 clauses (i)–(iii), for `ex:p5ft-oscillating`). -/

@@ -54,12 +54,12 @@ theorem hamiltonian_parentRingInteraction_gap_ge_one_sub_of_open_gap
   have hmpos : (0 : ℝ) < m := lt_of_lt_of_le zero_lt_one (hR'.trans hmR')
   have hden : 0 < (m : ℝ) - R + 1 := by linarith
   have hnum : ((R : ℝ) - 1) ^ 2 < (m : ℝ) * (1 - η / 2) := by
-    nlinarith [mul_pos hmpos (sub_pos.mpr hηone)]
+    linarith [mul_pos hmpos (sub_pos.mpr hηone)]
   have hcoef : 1 - η ≤
       ((m : ℝ) * (1 - η / 2) - ((R : ℝ) - 1) ^ 2) /
         ((m : ℝ) - R + 1) := by
     apply (le_div_iff₀ hden).2
-    nlinarith [mul_nonneg (sub_pos.mpr hηone).le (sub_nonneg.mpr hR')]
+    linarith [mul_nonneg (sub_pos.mpr hηone).le (sub_nonneg.mpr hR')]
   obtain ⟨_, hGap⟩ :=
     hamiltonian_parentRingInteraction_gap_of_hamiltonian_parentChainInteraction_gap
       A hR hmR hnum hOpen
@@ -87,7 +87,7 @@ theorem _root_.Kraus.HasComplementaryFixedPointGap.eventually_parentRingInteract
     apply (lt_div_iff₀ hsqrt).2
     linarith
   have hcoef : 1 - η / 2 ≤ (1 - ε * Real.sqrt ((l + 1 : ℕ) : ℝ)) ^ 2 := by
-    nlinarith [sq_nonneg (ε * Real.sqrt ((l + 1 : ℕ) : ℝ))]
+    linarith [sq_nonneg (ε * Real.sqrt ((l + 1 : ℕ) : ℝ))]
   have hC3 : ∀ (K : ℕ) (hK : 0 < K),
       ‖openChainTailGroundProjectionES A K (l + 1) ∘L
         openChainMartingaleDifferenceES A K l‖ ≤ ε := by

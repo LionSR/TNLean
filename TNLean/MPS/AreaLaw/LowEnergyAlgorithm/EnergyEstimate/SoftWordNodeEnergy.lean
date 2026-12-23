@@ -107,7 +107,7 @@ theorem exists_adjacent_interval_energy_merge {L q l m r : ℕ}
     simp only [Finset.sum_filter, ← Finset.sum_add_distrib]
     apply Finset.sum_congr rfl
     intro i _
-    split_ifs <;> simp_all <;> omega
+    split_ifs <;> first | (exfalso; omega) | simp only [add_zero, zero_add]
   rw [hsplit]
   exact ManyBody.exists_disjoint_regional_energy_merge hq (interval L l m) (interval L m r)
     (hR (show (1 : Fin 5) ≠ 3 by decide)) A B Y (hregion 1) (hregion 3)

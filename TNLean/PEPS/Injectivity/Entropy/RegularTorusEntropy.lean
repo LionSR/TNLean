@@ -77,12 +77,7 @@ theorem IsGIsometric.isGIsometric_torusIncidentSite
     apply LinearMap.ext
     intro x
     funext s
-    change ((fun s η => torusIncidentSite a v η s) *ᵥ
-      (regularLegRepresentation (IncidentEdge (torusGraph width height) v) g x)) s =
-        ((fun s η => torusIncidentSite a v η s) *ᵥ x) s
-    simp only [Matrix.mulVec, dotProduct, regularLegRepresentation_apply]
-    change (∑ η, torusIncidentSite a v η s * x (g⁻¹ • η)) =
-      ∑ η, torusIncidentSite a v η s * x η
+    simp only [LinearMap.comp_apply, regularSiteMap_apply, regularLegRepresentation_apply]
     rw [← Equiv.sum_comp (MulAction.toPermHom G
       (IncidentEdge (torusGraph width height) v → G) g)]
     simp only [MulAction.toPermHom_apply, MulAction.toPerm_apply, inv_smul_smul,

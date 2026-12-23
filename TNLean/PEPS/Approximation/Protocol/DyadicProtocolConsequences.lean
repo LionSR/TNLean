@@ -326,7 +326,7 @@ theorem largeSizeDyadicProtocol_of_angularScale {q : ℕ} (hq : 2 ≤ q)
       ε₀_pos := hε
       ε₀_small := by rw [hε₀_def, ha₀]; norm_num [protocolHoleRatio]
       ν_pos := hν
-      ν_small := by rw [hε₀_def, protocolHoleRatio]; linarith [hν6]
+      ν_small := by rw [hε₀_def, protocolHoleRatio]; linarith only [hν6]
       a_pos := ha
       a_le := le_rfl
       D_pos := hDpos
@@ -398,7 +398,7 @@ theorem largeSizeDyadicProtocol_of_angularScale {q : ℕ} (hq : 2 ≤ q)
     have hsum := List.sum_le_length_nsmul _ 2 h2
     rw [List.length_map, nsmul_eq_mul] at hsum
     have hL3 : (0 : ℝ) ≤ (L : ℝ) ^ 3 := by positivity
-    nlinarith
+    nlinarith only [ha₀, ha_def, ha, hCE10080, hr, P, hlen, hsum]
   obtain ⟨D', hD'⟩ := H₁ ν hν hνν₁ hc H₃ P hL hkL hk2 hΩ1 rank R₀
     (protocolFrozen P rank hr) protocolAuxOwner (C' := C') (c' := c') (kK := kK) (C_N := C_N)
     (C_K := C_K) (C_E := C_E)

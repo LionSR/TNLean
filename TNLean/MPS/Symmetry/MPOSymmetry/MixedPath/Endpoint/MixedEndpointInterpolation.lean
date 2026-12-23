@@ -6,6 +6,7 @@ Authors: TNLean contributors
 import TNLean.MPS.Tensor.Defs
 import QICLean.Algebra.Matrix.MatrixSingleSpan
 import TNLean.MPS.Symmetry.FixedPoint.BondInterpolation
+import TNLean.MPS.Symmetry.MPOSymmetry.OperatorInstances
 import Mathlib.LinearAlgebra.Matrix.Reindex
 
 /-!

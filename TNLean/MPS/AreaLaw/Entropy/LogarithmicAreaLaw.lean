@@ -244,7 +244,7 @@ theorem chainAreaLawConst_le_mul_log_cube (hq : 2 ≤ q) :
     128 * ManyBody.chainBudgetConst 2 R
   have hC : chainShellConst q R ≤ C₁' * t ^ 2 := by
     rw [chainShellConst, cutShellConst, cutBudgetConst_chainCrossConst]
-    nlinarith only [hE, hB, ht2]
+    linarith only [hE, hB, ht2]
   have hC0 : 0 ≤ chainShellConst q R := cutShellConst_nonneg _ q R
   have hpre : 8 * R * Real.log (q : ℝ) + Real.log 2 ≤ (8 * R * Real.log 2 + Real.log 2) * t := by
     rw [hlog]
@@ -309,7 +309,7 @@ private theorem consecutive_window_budget_le_range_log_sq (c y r : ℝ)
     simpa only [div_eq_mul_inv, mul_comm] using (one_le_div hc).mpr hcx
   have hr0 : 0 ≤ r := zero_le_one.trans hr
   have hlin : 1 + (r + 1) * y ≤ (c⁻¹ + 2) * (r * y) := by
-    nlinarith only [hu, mul_nonneg (sub_nonneg.mpr hr) hy0]
+    linarith only [hu, mul_nonneg (sub_nonneg.mpr hr) hy0]
   have hsq : (1 + (r + 1) * y) ^ 2 ≤ ((c⁻¹ + 2) * (r * y)) ^ 2 :=
     (sq_le_sq₀ (by positivity) (by positivity)).mpr hlin
   have hu2 : 1 ≤ (c⁻¹) ^ 2 * (r * y) ^ 2 := by

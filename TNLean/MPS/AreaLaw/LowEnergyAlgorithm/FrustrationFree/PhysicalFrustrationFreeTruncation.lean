@@ -357,7 +357,7 @@ theorem physicalFrustrationFreeTruncation_energy_ge_of_spectral_gap
     simpa only [hx, one_pow, mul_one] using hD
   have hmul := (le_div_iff₀ hden).mp (hconv.trans hDunit)
   apply (div_le_iff₀ (mul_pos (by norm_num : (0 : ℝ) < 3) hden)).mpr
-  nlinarith only [hmul]
+  linarith only [hmul]
 
 /-- The actual regional frustration-free truncation retains a nonzero spectral
 gap of at least `gamma / (3 * (4 + gamma))`. This proves the spectral

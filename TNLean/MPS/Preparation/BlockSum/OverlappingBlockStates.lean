@@ -118,7 +118,8 @@ private theorem physicalMatrix_block_blockSum_single
     · rw [Pi.single_eq_same, one_pow, one_smul]
     · intro k _ hk
       rw [Pi.single_eq_of_ne hk, zero_pow hq, zero_smul]
-    · simp
+    · simp only [Finset.mem_univ, not_true_eq_false, Pi.single_eq_same, one_pow, one_smul,
+        IsEmpty.forall_iff]
   rw [hL, physicalMatrix_block_blockSum_one hι hdisj hq, Matrix.sum_mul,
     Finset.sum_eq_single j]
   · rw [Matrix.mul_assoc, ← Matrix.mul_assoc (pairEmbedding (ι j))ᴴ,
@@ -126,7 +127,7 @@ private theorem physicalMatrix_block_blockSum_single
   · intro k _ hk
     rw [Matrix.mul_assoc, ← Matrix.mul_assoc (pairEmbedding (ι k))ᴴ,
       conjTranspose_pairEmbedding_mul_eq_zero (hdisj k j hk), Matrix.zero_mul, Matrix.mul_zero]
-  · simp
+  · simp only [Finset.mem_univ, not_true_eq_false, IsEmpty.forall_iff]
 
 /-- **The blocked tensor of one block through the isometry of the direct sum.** For `q ≥ 1`,
 the `q`-site blocked tensor of block `j`, placed along `ι_j`, is `V` applied to the tensor
@@ -172,7 +173,8 @@ theorem mpvState_eq_blockIsoVector (hι : ∀ j, Function.Injective (ι j))
         (blockPosTensor ι (Kraus.block (blockSum Aj ι fun _ => 1) (ℓ k)) j) from
       funext fun k => block_blockSum_single hι hdisj j (hℓ k),
     mpvFamily_rotatePhysical]
-  simp [EuclideanSpace.equiv, PiLp.toLp_apply]
+  simp only [MPSPreparation.blockCfgEquiv_apply, EuclideanSpace.equiv,
+    PiLp.continuousLinearEquiv_symm_apply, PiLp.toLp_apply]
 
 /-- A configuration of bond pairs on which the product of the pairs `ω` of block `j`, placed
 along `ι_j`, does not vanish lies in the bond pairs of the blocks. -/
@@ -314,17 +316,18 @@ private theorem blockSumPosLimit_mul_pairEmbedding
       pairEmbedding (ι j') * ((CFC.sqrt (σ j'))ᵀ ⊗ₖ (1 : Matrix (Fin (Dj j')) (Fin (Dj j')) ℂ)) *
         (pairEmbedding (ι j'))ᴴ := by
     rw [blockSumPosLimit, Finset.sum_eq_single j']
-    · simp
+    · simp only [Pi.single_eq_same, one_pow, Complex.ofReal_one, one_smul]
     · intro k _ hk
       simp [Pi.single_eq_of_ne hk]
-    · simp
+    · simp only [Finset.mem_univ, not_true_eq_false, Pi.single_eq_same, one_pow, Complex.ofReal_one,
+        one_smul, IsEmpty.forall_iff]
   rw [hR, blockSumPosLimit, Matrix.sum_mul, Finset.sum_eq_single j']
   · rw [Matrix.mul_assoc, ← Matrix.mul_assoc (pairEmbedding (ι j'))ᴴ,
       conjTranspose_pairEmbedding_mul_self (hι j'), Matrix.one_mul]
   · intro k _ hk
     rw [Matrix.mul_assoc, ← Matrix.mul_assoc (pairEmbedding (ι k))ᴴ,
       conjTranspose_pairEmbedding_mul_eq_zero (hdisj k j' hk), Matrix.zero_mul, Matrix.mul_zero]
-  · simp
+  · simp only [Finset.mem_univ, not_true_eq_false, IsEmpty.forall_iff]
 
 /-- **The mixed transfer maps of the limit.** The mixed transfer map of `P_∞ K_{j'} K_{j'}ᴴ`
 against the fixed-point tensor of block `j`, placed along `ι_j`, is `ρ ↦ Tr(Π_j ρ) σ'_j` for
@@ -469,7 +472,8 @@ theorem exists_norm_trace_prod_blockPosTensor_sub_le (hι : ∀ j, Function.Inje
         Real.exp ((K * c ^ 2 * (K₃ * K₁) + c * (K₃ * K₁) + 1) * (M * x ^ q)) := by
         have h1 : 0 ≤ K * c ^ 2 * (K₃ * K₁) := by positivity
         have h2 : 0 ≤ c * (K₃ * K₁) := by positivity
-        gcongr <;> linarith
+        exact mul_mul_exp_mul_le (add_nonneg (add_nonneg h1 h2) zero_le_one) hu
+          (by linarith only [h2]) (by linarith only [h1])
 
 /-! ### The error -/
 
@@ -521,7 +525,7 @@ theorem exists_one_sub_norm_inner_sum_blockIsometryState_le (hι : ∀ j, Functi
   simp_rw [hxq]
   have htriv : ∀ (C : ℝ), 1 ≤ C → ∀ (M : ℕ) (q : ℕ), 1 ≤ (M : ℝ) * x ^ q → ∀ v : ℂ,
       1 - ‖v‖ ≤ C * (M * x ^ q) := fun C hC M q hu v => by
-    nlinarith [norm_nonneg v]
+    nlinarith only [hC, hu, norm_nonneg v]
   rcases le_or_gt 1 ‖lam₂‖ with hl | hl
   · -- For `|λ₂| ≥ 1` the rate is at least `1` and the bound is trivial.
     have hx1 : 1 ≤ x := by
@@ -529,7 +533,7 @@ theorem exists_one_sub_norm_inner_sum_blockIsometryState_le (hι : ∀ j, Functi
       exact Real.one_le_exp (mul_nonneg hγ0.le (Real.log_nonneg hl))
     refine ⟨1, one_pos, fun β _ M _ ℓ N hNs q _ _ φ _ => htriv 1 le_rfl M q ?_ _⟩
     have hM : (1 : ℝ) ≤ M := by exact_mod_cast Nat.one_le_iff_ne_zero.2 (NeZero.ne M)
-    nlinarith [one_le_pow₀ hx1 (n := q)]
+    nlinarith only [hM, one_le_pow₀ hx1 (n := q)]
   have hx0 : 0 ≤ x := (Real.exp_pos _).le
   have hx1 : x ≤ 1 := exp_neg_div_correlationLength_le_one hγ0.le hl.le
   have hz := fun j j' => exists_norm_trace_prod_blockPosTensor_sub_le (Aj := Aj) hι hdisj hN hA hσ
@@ -545,7 +549,7 @@ theorem exists_one_sub_norm_inner_sum_blockIsometryState_le (hι : ∀ j, Functi
     hmix hγ0 hγ
   set C' := (b : ℝ) ^ 2 * Cs + Cs + Kt + 1
   have hC' : 1 ≤ C' := by have : 0 ≤ (b : ℝ) ^ 2 * Cs := by positivity
-                          linarith
+                          linarith only [hCs0, hKt, this]
   refine ⟨C' * Real.exp C' + 1, by positivity, fun β hβ M _ ℓ N hNs q hℓ hinj φ hφ => ?_⟩
   have hM : (1 : ℝ) ≤ M := by exact_mod_cast Nat.one_le_iff_ne_zero.2 (NeZero.ne M)
   set u := (M : ℝ) * x ^ q
@@ -555,7 +559,7 @@ theorem exists_one_sub_norm_inner_sum_blockIsometryState_le (hι : ∀ j, Functi
   have hle1 : 1 - ‖⟪ψ, ((‖φ‖ : ℂ)⁻¹) • φ⟫_ℂ‖ ≤ 1 := by
     linarith [norm_nonneg ⟪ψ, ((‖φ‖ : ℂ)⁻¹) • φ⟫_ℂ]
   rcases Nat.eq_zero_or_pos q with rfl | hq
-  · exact htriv _ (by nlinarith [Real.exp_pos C', Real.add_one_le_exp C']) M 0
+  · exact htriv _ (by nlinarith only [hC', Real.add_one_le_exp C']) M 0
       (by simp [hM]) _
   -- The overlaps of the blocks.
   have hℓ0 : ∀ k, ℓ k ≠ 0 := fun k => by have := hℓ k; omega
@@ -567,9 +571,7 @@ theorem exists_one_sub_norm_inner_sum_blockIsometryState_le (hι : ∀ j, Functi
       rw [inner_blockIsometryState_embedPair_mpvState hι hdisj (fun j => (hσ j).posSemidef) j j'
         hNs hℓ0 hinj]
       refine (hzb j j' M ℓ q hq.ne' hℓ).trans ?_
-      gcongr
-      · exact hCs j j'
-      · exact hCs j j'
+      exact mul_mul_exp_mul_le hCs0 hu (hCs j j') (hCs j j')
   -- The overlap with the unnormalized target.
   set bb : ℝ := ∑ l, ‖β l‖ ^ 2
   have hbb : 0 < bb := sum_norm_sq_pos_of_ne_zero hβ
@@ -661,14 +663,14 @@ theorem exists_one_sub_norm_inner_sum_blockIsometryState_le (hι : ∀ j, Functi
       rw [← mul_assoc, ← mul_assoc]
       gcongr
       have : 0 ≤ (b : ℝ) ^ 2 * Cs := by positivity
-      simp only [C']; linarith
+      simp only [C']; linarith only [hKt, this]
     have h2 : Kt * u ≤ Kt * u * Real.exp (C' * u) :=
       le_mul_of_one_le_right (by positivity) (Real.one_le_exp (by positivity))
     have h3 : C' * u * Real.exp (C' * u) =
         (b : ℝ) ^ 2 * Cs * u * Real.exp (C' * u) + Kt * u * Real.exp (C' * u) +
           (Cs + 1) * u * Real.exp (C' * u) := by simp only [C']; ring
     have h4 : 0 ≤ (Cs + 1) * u * Real.exp (C' * u) := by positivity
-    linarith
-  exact le_mul_of_le_mul_exp_of_le (by linarith) zero_le_one hu hcomb hle1
+    linarith only [h1, h2, h4]
+  exact le_mul_of_le_mul_exp_of_le (by linarith only [hC']) zero_le_one hu hcomb hle1
 
 end MPSTensor

@@ -279,7 +279,7 @@ theorem disjoint_repairSquare (j : ℕ) (p q : (𝔇 j).markIndex) (hpq : p ≠ 
   have h2 : a₀ / 1000 * (𝔇 j).scale q ≤ a₀ / 1000 * max ((𝔇 j).scale p) ((𝔇 j).scale q) :=
     mul_le_mul_of_nonneg_left (le_max_right _ _) (by linarith [h.pos])
   have h3 := mul_pos h.pos hM
-  nlinarith
+  linarith
 
 /-- A descendant of positive generation, together with its scale, stays within
 `2 d(S)` of its ancestor `(v, S)`.

@@ -85,7 +85,7 @@ theorem exists_threshold_three_mul_le_of_log (D : ℕ) {c : ℝ} (hc : 0 < c) :
   have hlog := (Real.le_log_iff_exp_le hNpos).2 hN'.le
   have hbound : (3 * D : ℝ) ≤ c * Real.log N := by
     have := (div_le_iff₀ hc).1 hlog
-    nlinarith
+    linarith only [this]
   exact_mod_cast hbound.trans hq
 
 /-- Every vector on one site is a product vector, so no gates are needed. -/
@@ -382,7 +382,7 @@ theorem exists_isPreparedInDepth_inhomogeneous_le_log_of_uniform_rate_from
     Real.log_le_log two_pos (hN2.trans (le_div_self (by positivity) hε hε1))
   have hlog0 : 0 ≤ Real.log (N / ε) := hl2.le.trans hlog
   let Q := a * Real.log (N / ε) + b
-  have hQ1 : 1 ≤ Q := by dsimp [Q]; nlinarith
+  have hQ1 : 1 ≤ Q := by dsimp [Q]; nlinarith only [ha, hb, hlog0]
   have hQc : Q ≤ c₀ * Real.log (N / ε) := by
     have hbl : b ≤ b / Real.log 2 * Real.log (N / ε) := by
       rw [div_mul_eq_mul_div, le_div_iff₀ hl2]
@@ -402,7 +402,7 @@ theorem exists_isPreparedInDepth_inhomogeneous_le_log_of_uniform_rate_from
         have : 0 ≤ max (Real.log K) 0 / r := by positivity
         dsimp [b]
         linarith
-      have hDq : (3 * D : ℝ) ≤ q := by dsimp [Q] at hQq; nlinarith
+      have hDq : (3 * D : ℝ) ≤ q := by dsimp [Q] at hQq; nlinarith only [ha, hlog0, hQq, hbD]
       exact_mod_cast hDq
     obtain ⟨ψ, hψ, hprep, herr⟩ := hCb ℓ hsum (A N) (2 * q)
       (K * ((N : ℝ) ^ k * Real.exp (-(r * q))))
@@ -411,9 +411,10 @@ theorem exists_isPreparedInDepth_inhomogeneous_le_log_of_uniform_rate_from
     · push_cast
       have hCb0 : (0 : ℝ) ≤ Cb := Nat.cast_nonneg _
       have hCe : 0 ≤ Ce * c₀ * Real.log (N / ε) := by positivity
-      calc (Cb : ℝ) * (2 * q) ≤ 4 * Cb * Q := by nlinarith
+      calc (Cb : ℝ) * (2 * q) ≤ Cb * (2 * (2 * Q)) := by gcongr; linarith
+        _ = 4 * Cb * Q := by ring
         _ ≤ 4 * Cb * (c₀ * Real.log (N / ε)) := by gcongr
-        _ ≤ (4 * Cb * c₀ + Ce * c₀) * Real.log (N / ε) := by nlinarith
+        _ ≤ (4 * Cb * c₀ + Ce * c₀) * Real.log (N / ε) := by linarith
     · exact mul_pow_mul_exp_neg_le_of_le hK hr (by linarith) hε hε1
         (le_refl a) (by dsimp [b]; have := Nat.cast_nonneg (α := ℝ) D; linarith) hQq
   · obtain ⟨T, hT, hprep⟩ := hCe N (zeroPad (A N)) (by
@@ -427,7 +428,7 @@ theorem exists_isPreparedInDepth_inhomogeneous_le_log_of_uniform_rate_from
       calc (T : ℝ) ≤ Ce * N := hT'
         _ ≤ Ce * Q := by gcongr
         _ ≤ Ce * (c₀ * Real.log (N / ε)) := by gcongr
-        _ ≤ (4 * Cb * c₀ + Ce * c₀) * Real.log (N / ε) := by nlinarith
+        _ ≤ (4 * Cb * c₀ + Ce * c₀) * Real.log (N / ε) := by linarith
     · simpa only [← state_eq_chainState] using hprep
 
 /-- **Depth `O(log(N/ε))` under a uniform exponential pair-approximation rate.**

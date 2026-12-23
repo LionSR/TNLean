@@ -84,7 +84,7 @@ theorem exists_unit_mem_roundedPeriodicProjection {M ℓ d : ℕ} (hℓ : 0 < �
   have hresj := residual_roundedPeriodicOperator_le hℓ a ψ
     (mul_nonneg hJ.le (Real.exp_pos _).le) hres j
   push_cast at hresj
-  nlinarith [mul_nonneg (mul_nonneg hℓr.le hJ.le) (Real.exp_pos (-r)).le]
+  linarith [mul_nonneg (mul_nonneg hℓr.le hJ.le) (Real.exp_pos (-r)).le]
 
 /-- The physical count uses the small error between the full Gaussian-filtered
 terms and their truncated approximations; the unfiltered physical terms need not be close.
@@ -135,14 +135,14 @@ theorem card_le_two_mul_re_trace_of_roundedPeriodicProjection {M ℓ d : ℕ} (h
   have hMbound : (M : ℝ) ≤ (N : ℝ) * (4 * (ℓ : ℝ)) := by
     have hNpos : 1 ≤ N := roundedPeriodicBlockCount_pos M ℓ
     have hMhi : M < (N + 1) * (2 * ℓ) := roundedPeriodicBlockCount_upper hℓ
-    have hMb : M ≤ N * (4 * ℓ) := by nlinarith
+    have hMb : M ≤ N * (4 * ℓ) := by nlinarith only [hNpos, hMhi]
     exact_mod_cast hMb
   have hcoeff : (M : ℝ) * J ≤ (2 : ℝ) ^ h * Jeff * r := by
     have hc := mul_le_mul_of_nonneg_right hNreal hK.le
     have hm := mul_le_mul_of_nonneg_right hMbound hJ.le
     rw [mul_assoc ((2 : ℝ) ^ h) Jeff r, ← hKr]
     dsimp [K] at hc ⊢
-    nlinarith [mul_nonneg (Nat.cast_nonneg (α := ℝ) N) (mul_nonneg hℓr.le hJ.le)]
+    linarith [mul_nonneg (Nat.cast_nonneg (α := ℝ) N) (mul_nonneg hℓr.le hJ.le)]
   have happrox : ‖(∑ i, g i) - ∑ j ∈ Finset.range (2 ^ h), extendFiniteEdges b j‖ ≤
       (2 : ℝ) ^ h * Jeff * r * Real.exp (-r) := by
     rw [sum_extendFiniteEdges_of_le b (le_two_pow_finiteHierarchyDepth N)]

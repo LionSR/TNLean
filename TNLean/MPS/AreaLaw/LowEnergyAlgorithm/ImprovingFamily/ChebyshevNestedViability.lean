@@ -57,6 +57,20 @@ theorem spectralSpanLE_eigenvectorBasis_congr {E : Type*} [NormedAddCommGroup E]
   subst h
   rfl
 
+/-- A polynomial of a matrix operator commutes with conjugation by a linear isometric
+equivalence. The target space is arbitrary, so the proof never unfolds tensor coordinates. -/
+theorem aeval_toEuclideanCLM_conj {σ F : Type*} [Fintype σ] [DecidableEq σ]
+    [NormedAddCommGroup F] [InnerProductSpace ℂ F] (B : Matrix σ σ ℂ)
+    (Tm : EuclideanSpace ℂ σ ≃ₗᵢ[ℂ] F) (Q : Polynomial ℂ) :
+    Polynomial.aeval (Tm.toContinuousLinearEquiv.toContinuousLinearMap ∘L
+        Matrix.toEuclideanCLM (𝕜 := ℂ) (n := σ) B ∘L
+        Tm.symm.toContinuousLinearEquiv.toContinuousLinearMap) Q =
+      Tm.toContinuousLinearEquiv.toContinuousLinearMap ∘L
+        Matrix.toEuclideanCLM (𝕜 := ℂ) (n := σ) (Polynomial.aeval B Q) ∘L
+        Tm.symm.toContinuousLinearEquiv.toContinuousLinearMap := by
+  rw [← Matrix.aeval_toEuclideanCLM]
+  exact Polynomial.aeval_algHom_apply
+    Tm.toContinuousLinearEquiv.conjContinuousAlgEquiv.toAlgEquiv.toAlgHom _ Q
 
 /-- A common polynomial family gives one actual Chebyshev filter and its
 finite tensor decomposition before any viable subspace is chosen. It
@@ -107,8 +121,9 @@ theorem exists_chebyshev_nested_viability_of_polynomial_family
               (Delta / (1 - delta) ^ 2) grow lower := by
   intro A lower higher Delta
   -- Coincident endpoints obtain only the canonical coordinates, without a gap.
-  obtain ⟨hK, _htrivial, hupper, hmap⟩ :=
-    Matrix.exists_canonical_isometric_spectral_data B hB v lam hv eta0 eta0 upper rfl hnorm Tm
+  with_reducible_and_instances
+    obtain ⟨hK, _htrivial, hupper, hmap⟩ :=
+      Matrix.exists_canonical_isometric_spectral_data B hB v lam hv eta0 eta0 upper rfl hnorm Tm
   let Hm : (EuclideanSpace ℂ m ⊗[ℂ] EuclideanSpace ℂ e) →L[ℂ]
       (EuclideanSpace ℂ m ⊗[ℂ] EuclideanSpace ℂ e) :=
     Tm.toContinuousLinearEquiv.toContinuousLinearMap ∘L
@@ -124,24 +139,17 @@ theorem exists_chebyshev_nested_viability_of_polynomial_family
     (hmap eta0).trans (spectralSpanLE_eigenvectorBasis_congr hK hHm rfl rfl eta0)
   obtain ⟨p, hdegree, hp0, hp⟩ :=
     Submodule.exists_isSpectralProjector_chebyshev Hm hHm rfl degree hsep hend hupper
-  obtain ⟨M, hM⟩ := hdecomp (p.map (algebraMap ℝ ℂ))
-    (Polynomial.natDegree_map_le.trans hdegree.le)
-  have hfilter (Q : Polynomial ℂ) : Polynomial.aeval Hm Q =
-      Tm.toContinuousLinearEquiv.conjContinuousAlgEquiv
-        (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := σ) (Polynomial.aeval B Q)) :=
-    (Polynomial.aeval_algHom_apply
-      Tm.toContinuousLinearEquiv.conjContinuousAlgEquiv.toAlgEquiv.toAlgHom
-      (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := σ) B) Q).trans
-      (congrArg Tm.toContinuousLinearEquiv.conjContinuousAlgEquiv.toAlgEquiv.toAlgHom
-        (Polynomial.aeval_algHom_apply
-          (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := σ)).toAlgEquiv.toAlgHom B Q))
+  with_reducible_and_instances
+    obtain ⟨M, hM⟩ := hdecomp (p.map (algebraMap ℝ ℂ))
+      (Polynomial.natDegree_map_le.trans hdegree.le)
+  have hfilter := (aeval_toEuclideanCLM_conj B Tm (p.map (algebraMap ℝ ℂ))).trans hM
   refine ⟨p, hdegree, hp0, M, hM, fun S delta hS hdelta ↦ ?_⟩
   rw [hhigher] at hS
   simpa only [hlower, Fintype.card_fin] using
     (Submodule.IsViable.spectralProjector_between_cutoffs
       (𝕜 := ℂ) (M := EuclideanSpace ℂ m) (R := EuclideanSpace ℂ e) hp hsep.le A
       (fun r ↦ Matrix.toEuclideanCLM (𝕜 := ℂ) (n := e) (M r))
-      ((hfilter _).trans hM) hS hdelta (sq_nonneg _))
+      hfilter hS hdelta (sq_nonneg _))
 
 private theorem exists_chebyshev_nested_word_viability_aux
     {σ ι M R : Type*}
@@ -198,13 +206,7 @@ private theorem exists_chebyshev_nested_word_viability_aux
     (Polynomial.natDegree_map_le.trans hdegree.le)).elim fun Bops hBops ↦ ?_
   have hfilter : Polynomial.aeval Hm (p.map (algebraMap ℝ ℂ)) =
       ∑ r, TensorProduct.mapL (A r) (Bops r) :=
-    ((Polynomial.aeval_algHom_apply
-      Tm.toContinuousLinearEquiv.conjContinuousAlgEquiv.toAlgEquiv.toAlgHom
-      (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := σ) B) (p.map (algebraMap ℝ ℂ))).trans
-      (congrArg Tm.toContinuousLinearEquiv.conjContinuousAlgEquiv.toAlgEquiv.toAlgHom
-        (Polynomial.aeval_algHom_apply
-          (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := σ)).toAlgEquiv.toAlgHom B
-          (p.map (algebraMap ℝ ℂ))))).trans hBops
+    (aeval_toEuclideanCLM_conj B Tm _).trans hBops
   refine ⟨p, hdegree, hp0, fun a S delta hS hdelta ↦ ?_⟩
   have hS' : Submodule.IsViable (F := R) delta S
       (Submodule.span ℂ (hHm.eigenvectorBasis rfl '' {j | hHm.eigenvalues rfl j ≤ eta1})) :=
@@ -213,12 +215,13 @@ private theorem exists_chebyshev_nested_word_viability_aux
       ∑ w : Fin a → Fin N, TensorProduct.mapL (List.ofFn (fun j ↦ A (w j))).prod
         (List.ofFn (fun j ↦ Bops (w j))).prod :=
     (congrArg (· ^ a) hfilter).trans (TensorProduct.pow_sum_mapL_eq_sum_words A Bops a)
-  have hspec :=
-    Submodule.IsViable.spectralProjector_between_cutoffs
-      (𝕜 := ℂ) (M := M) (R := R) (hp.pow a) hsep.le
-      (fun w : Fin a → Fin N ↦ (List.ofFn (fun j ↦ A (w j))).prod)
-      (fun w : Fin a → Fin N ↦ (List.ofFn (fun j ↦ Bops (w j))).prod)
-      hpower hS' hdelta (pow_nonneg (sq_nonneg _) a)
+  with_reducible_and_instances
+    have hspec :=
+      Submodule.IsViable.spectralProjector_between_cutoffs
+        (𝕜 := ℂ) (M := M) (R := R) (hp.pow a) hsep.le
+        (fun w : Fin a → Fin N ↦ (List.ofFn (fun j ↦ A (w j))).prod)
+        (fun w : Fin a → Fin N ↦ (List.ofFn (fun j ↦ Bops (w j))).prod)
+        hpower hS' hdelta (pow_nonneg (sq_nonneg _) a)
   refine ⟨?_, hlower.symm ▸ hspec.2⟩
   simpa only [Fintype.card_fun, Fintype.card_fin] using hspec.1
 
@@ -274,10 +277,11 @@ theorem exists_chebyshev_nested_word_viability_of_polynomial_family
             Submodule.IsViable (F := EuclideanSpace ℂ e)
               (Delta ^ a / (1 - delta) ^ 2) grow lower := by
   intro A lower higher Delta
-  refine (exists_chebyshev_nested_word_viability_aux B hB v lam hv A Tm
-    (fun Q hQ ↦ (hdecomp Q hQ).elim fun M hM ↦
-      ⟨fun r ↦ Matrix.toEuclideanCLM (𝕜 := ℂ) (n := e) (M r), hM⟩)
-    eta0 eta1 upper hsep hend hnorm).elim fun p hp ↦ ?_
+  with_reducible_and_instances
+    refine (exists_chebyshev_nested_word_viability_aux B hB v lam hv A Tm
+      (fun Q hQ ↦ (hdecomp Q hQ).elim fun M hM ↦
+        ⟨fun r ↦ Matrix.toEuclideanCLM (𝕜 := ℂ) (n := e) (M r), hM⟩)
+      eta0 eta1 upper hsep hend hnorm).elim fun p hp ↦ ?_
   refine (hdecomp (p.map (algebraMap ℝ ℂ))
     (Polynomial.natDegree_map_le.trans hp.1.le)).elim fun M hM ↦ ?_
   exact ⟨p, hp.1, hp.2.1, M, hM, hp.2.2⟩
@@ -477,5 +481,58 @@ theorem exists_sharp_regional_family_of_scalar_budgets
   apply mul_le_mul_of_nonneg_left _ (by norm_num : (0 : ℝ) ≤ 2)
   apply Real.exp_le_exp.mpr
   nlinarith only [mul_nonneg (sq_nonneg (ell : ℝ)) (sub_nonneg.mpr hsqrt)]
+
+namespace ALVV
+
+section WordPowerViability
+
+open scoped Kronecker
+
+/-- Multi-round (`∀ pow : ℕ`) ordered-word viability improvement between nested spectral windows
+`Tlo ≤ Thi` from a common degree-`k` Kronecker polynomial decomposition of a Hermitian matrix `B`.
+This is `exists_chebyshev_nested_word_viability_of_polynomial_family` for the coordinates given
+by `split`, with the decomposition read on matrices. ALVV, arXiv:1602.08828v2, Theorems
+`t:aisgapless` (lines 1037–1041) and `t:alg1` (lines 1777–1817). -/
+theorem soft_low_density_chebyshev_word_power_viability
+    {σ e m : Type*} [Fintype σ] [DecidableEq σ] [Fintype e]
+    [Fintype m] [DecidableEq m] {n k : ℕ}
+    (split : σ ≃ e × m) (B : Matrix σ σ ℂ) (hB : B.IsHermitian)
+    (W : Fin n → Matrix m m ℂ)
+    (hpoly : ∀ Q : Polynomial ℂ, Q.natDegree ≤ k →
+      ∃ M : Fin n → Matrix e e ℂ,
+        Polynomial.aeval B Q = (∑ i, M i ⊗ₖ W i).submatrix split split)
+    (c0 c1 upper : ℝ) (hsep : c0 < c1) (hend : c1 ≤ upper) (hNorm : ‖B‖ ≤ upper) :
+    let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ split
+    let Phi := ((EuclideanSpace.basisFun e ℂ).tensorProduct
+      (EuclideanSpace.basisFun m ℂ)).repr
+    let Tm := (U.trans Phi.symm).trans (TensorProduct.commIsometry ℂ
+      (EuclideanSpace ℂ e) (EuclideanSpace ℂ m))
+    let A : Fin n → EuclideanSpace ℂ m →L[ℂ] EuclideanSpace ℂ m :=
+      fun r ↦ Matrix.toEuclideanCLM (𝕜 := ℂ) (n := m) (W r)
+    let lower := (Submodule.spectralSpanLE hB.eigenvectorBasis hB.eigenvalues c0).map
+      Tm.toLinearEquiv.toLinearMap
+    let higher := (Submodule.spectralSpanLE hB.eigenvectorBasis hB.eigenvalues c1).map
+      Tm.toLinearEquiv.toLinearMap
+    let Delta := (2 * Real.exp (-2 * (k : ℝ) * Real.sqrt ((c1 - c0) / (upper - c0)))) ^ 2
+    ∀ (pow : ℕ) (S : Submodule ℂ (EuclideanSpace ℂ m)) (delta : ℝ),
+      Submodule.IsViable (F := EuclideanSpace ℂ e) delta S higher → delta < 1 →
+      let grow := ⨆ w : Fin pow → Fin n,
+        S.map ((List.ofFn (fun j ↦ A (w j))).prod : _ →ₗ[ℂ] _)
+      Module.finrank ℂ grow ≤ n ^ pow * Module.finrank ℂ S ∧
+        Submodule.IsViable (F := EuclideanSpace ℂ e)
+          (Delta ^ pow / (1 - delta) ^ 2) grow lower := by
+  classical
+  intro U Phi Tm A lower higher Delta pow S delta hS hdelta
+  obtain ⟨_, _, _, _, _, hwords⟩ :=
+    exists_chebyshev_nested_word_viability_of_polynomial_family B hB hB.eigenvectorBasis
+      hB.eigenvalues hB.toEuclideanCLM_eigenvectorBasis W Tm
+      (fun Q hQ ↦ (hpoly Q hQ).imp fun M hM ↦
+        Matrix.toEuclideanCLM_middleFirst_conjugation_of_kronecker_sum split M W _ hM)
+      c0 c1 upper hsep hend hNorm
+  exact hwords pow S delta hS hdelta
+
+end WordPowerViability
+
+end ALVV
 
 end TNLean.MPS.AreaLaw

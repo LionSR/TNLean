@@ -60,6 +60,10 @@ open scoped BigOperators Matrix MatrixOrder ComplexOrder Kronecker ScalarCohomol
 
 namespace ControlledZGauging
 
+-- This simplification lemma would search for an `IsEmpty` instance at every sum over an index
+-- type of the tensors below.
+attribute [-simp] Finset.univ_eq_empty
+
 /-! ### Isometric MPO-intertwining embeddings and `L`-symbol transport -/
 
 private lemma isMPOIntertwiningEmbedding_refl {G : Type} [Group G] {d : ℕ}
@@ -397,8 +401,9 @@ private lemma isMPOIntertwiningEmbedding_blockFin3Perm {G : Type} [Group G] {d :
 private lemma ker_sub_eq_groundSpace {n : Type*} [Fintype n] [DecidableEq n]
     (H : Matrix n n ℂ) (E : ℝ) :
     LinearMap.ker (Matrix.toEuclideanLin (H - (E : ℂ) • 1)) = ManyBody.groundSpace H E := by
-  ext ψ; rw [LinearMap.mem_ker, ManyBody.mem_groundSpace_iff, map_sub, map_smul,
-    LinearMap.sub_apply, LinearMap.smul_apply, Matrix.toLpLin_one, LinearMap.id_apply, sub_eq_zero]
+  ext ψ; rw [LinearMap.mem_ker, ManyBody.mem_groundSpace_iff, map_sub,
+    LinearEquiv.map_smul, LinearMap.sub_apply, LinearMap.smul_apply, Matrix.toLpLin_one,
+    LinearMap.id_apply, sub_eq_zero]
 
 private lemma uniqueGroundLine_edgeConj3 {m D D' : ℕ} (ed : EdgeMPUData m)
     {h : MPOTensor.ChainOperator m 2} {A : MPSTensor m D} {B : MPSTensor (m ^ 3) D'}

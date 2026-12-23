@@ -92,7 +92,7 @@ theorem one_sub_fnwMixingQuantity_mul_norm_sq_le_fnwBoundaryMapCLM_norm_sq
   have hbound := abs_le.mp
     (abs_fnwBoundaryMapCLM_norm_sq_sub_rhoWeighted_norm_sq_le
       ρ hρ htr A N B)
-  nlinarith only [hbound.1]
+  linarith only [hbound.1]
 
 /-- The nonzero boundary norm-square ratio whose infimum is the source constant
 \(a_-(N)\). -/

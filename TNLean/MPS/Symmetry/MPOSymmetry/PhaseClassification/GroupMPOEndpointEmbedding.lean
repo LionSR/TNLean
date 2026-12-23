@@ -32,6 +32,9 @@ open scoped BigOperators Matrix MatrixOrder ComplexOrder ScalarCohomology
 
 namespace MPSTensor.MPOSymmetry
 
+-- `simp` would otherwise search for a nonemptiness instance of every index type it meets.
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero
+
 private def unitEquivFinOne : Unit ≃ Fin 1 :=
   ⟨fun _ => 0, fun _ => (), fun _ => rfl, fun x => (Fin.eq_zero x).symm⟩
 

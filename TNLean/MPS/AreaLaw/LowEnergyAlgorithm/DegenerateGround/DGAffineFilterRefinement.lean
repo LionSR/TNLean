@@ -109,7 +109,7 @@ private lemma dgReferenceLogBound_mono_K {K1 K2 γ ε : ℝ} {L q r : ℕ}
   have hnn := dgReferenceLogBound_nonneg (L := L) hK1 hq hr hγ hε0 hε1
   have hfac : dgReferenceLogBound K2 L q r γ ε =
       (K2 / K1) * dgReferenceLogBound K1 L q r γ ε := by
-    unfold dgReferenceLogBound; field_simp [hK1.ne']
+    simp only [dgReferenceLogBound, ← mul_assoc, div_mul_cancel₀ K2 hK1.ne']
   rw [hfac]
   exact le_mul_of_one_le_left hnn ((one_le_div hK1).2 hK12)
 
@@ -217,7 +217,8 @@ private theorem norm_bond_hamiltonian_le {L q : ℕ} (Φ : ManyBody.BondInteract
     _ ≤ ∑ i : Fin (L - 1), ‖Φ.term i‖ := norm_sum_le _ _
     _ ≤ ∑ _i : Fin (L - 1), (1 : ℝ) := Finset.sum_le_sum fun i _ ↦
           (CStarAlgebra.norm_le_one_iff_of_nonneg (Φ.term i) (h0 i)).mpr (h1 i)
-    _ = ((L - 1 : ℕ) : ℝ) := by simp
+    _ = ((L - 1 : ℕ) : ℝ) := by simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+        nsmul_eq_mul, mul_one]
     _ ≤ (L : ℝ) := by exact_mod_cast Nat.sub_le L 1
 
 /-- The trial energy `(‖H‖ - μ) δ' / (1 - δ')` is at most `2 min (δγ/4, δ/4)` once
@@ -301,7 +302,6 @@ theorem exists_dg_affine_filter_trim_ritz_output :
   intro K' hKK' L q hq Φ h0 h1 γ hγ config hRaw hgap G r count hcount δ hδ hδ1
     delta' A τ Dref1 xiR Bout
   let : Nonempty (Fin L → Fin q) := config
-  have hq0 : 0 < q := by omega
   have hG_eq_half : Submodule.spectralSpanLE hRaw.eigenvectorBasis hRaw.eigenvalues
       (minEigenvalue hRaw + γ / 2) = G := spectralSpanLE_add_half_gap_eq hRaw hγ hgap
   have hG_eq_zero : Submodule.spectralSpanLE hRaw.eigenvectorBasis hRaw.eigenvalues
@@ -354,7 +354,7 @@ theorem exists_dg_affine_filter_trim_ritz_output :
               ((Dref1 : ℝ) * Real.sqrt ((L : ℝ) + 1)) = _
             field_simp [hDR, hsq]
     linarith only [h1]
-  have hRclose_raw := isCloseTo_fullIntervalFilterTrimIterate_affine hq0 hDref1 Φ h0 h1
+  have hRclose_raw := isCloseTo_fullIntervalFilterTrimIterate_affine hq hDref1 Φ h0 h1
     (le_refl 0) (half_pos hγ) (half_lt_self hγ) hd0 hd1 hxiR0 Uref
     (by simpa only [hG_eq_half] using hUG) hUMPS hbudget S₀
     (by simpa only [hG_eq_half] using hS₀)
@@ -374,7 +374,7 @@ theorem exists_dg_affine_filter_trim_ritz_output :
     hi0 ▸ hRaw.eigenvalues_mem_spectrum_real i0
   have hlow : ∀ z ∈ spectrum ℝ Φ.hamiltonian, minEigenvalue hRaw ≤ z := fun z hz ↦
     (hgap z hz).elim (fun h ↦ h.symm.le) (fun h ↦ by linarith only [h, hγ])
-  obtain ⟨hE0, _, heigL⟩ := bond_hamiltonian_eigenvalues_bounds hq0 Φ h0 h1
+  obtain ⟨hE0, _, heigL⟩ := bond_hamiltonian_eigenvalues_bounds hq Φ h0 h1
   have hHnorm_le : ‖Φ.hamiltonian‖ ≤ (L : ℝ) := norm_bond_hamiltonian_le Φ h0 h1
   have hHsub : ‖Φ.hamiltonian‖ - minEigenvalue hRaw ≤ (L : ℝ) + 1 := by
     linarith only [hHnorm_le, hE0]
@@ -407,10 +407,11 @@ theorem exists_dg_affine_filter_trim_ritz_output :
         (Φ.hamiltonian - minEigenvalue hRaw • 1)).toLinearMap.IsSymmetric :=
       Matrix.isSymmetric_toEuclideanLin_iff.mpr
         (hRaw.sub (Matrix.isHermitian_one.smul (by simp [IsSelfAdjoint])))
-    obtain ⟨hVle, hVdim, hVenergy⟩ := hRclose.map_starProjection_energy_le hd0.le hd1
-      (Matrix.toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ)
-        (Φ.hamiltonian - minEigenvalue hRaw • 1)) hCsym
-      (hRaw.sub_ground_smul_one_eq_zero_on_spectralSpanLE hlow) hCnorm
+    with_reducible_and_instances
+      obtain ⟨hVle, hVdim, hVenergy⟩ := hRclose.map_starProjection_energy_le hd0.le hd1
+        (Matrix.toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ)
+          (Φ.hamiltonian - minEigenvalue hRaw • 1)) hCsym
+        (hRaw.sub_ground_smul_one_eq_zero_on_spectralSpanLE hlow) hCnorm
     let V : Submodule ℂ W := (G.map W.starProjection.toLinearMap).comap W.subtype
     have hdimV : Module.finrank ℂ V = r := by
       rw [← Submodule.finrank_map_subtype_eq W V,
@@ -441,7 +442,7 @@ theorem exists_dg_affine_filter_trim_ritz_output :
       (y : EuclideanSpace ℂ (Fin L → Fin q))).re -
         minEigenvalue hRaw * ‖(y : EuclideanSpace ℂ (Fin L → Fin q))‖ ^ 2 ≤
         eps_trial * ‖(y : EuclideanSpace ℂ (Fin L → Fin q))‖ ^ 2 at hh
-    nlinarith only [hh]
+    linarith only [hh]
   refine ⟨hRdim, hRclose, hRMPS, hdim_le, fun ψ hψ hψmem ↦ ?_⟩
   have hspan_le : Submodule.span ℂ (Set.range ψ) ≤ Ritz :=
     Submodule.span_le.mpr (by rintro _ ⟨i, rfl⟩; exact hψmem i)
@@ -576,7 +577,7 @@ theorem dg_reference_bond_le_rpow {K γ C_r C_ε α : ℝ} {q p_r p_ε : ℕ}
       have hsum : u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * b ^ (3 / 4 : ℝ) * u ≤
           (u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * u) * b ^ (3 / 4 : ℝ) := by
         have hpos1 : 0 ≤ u ^ 3 / g := by positivity
-        nlinarith only [hb34, hpos1]
+        linarith only [hb34, hpos1, mul_nonneg (sub_nonneg.2 hb34) hpos1]
       have hpow : b ^ (3 / 4 : ℝ) * b ^ (1 / 8 : ℝ) = b ^ (7 / 8 : ℝ) := by
         rw [← Real.rpow_add (by linarith only [hb_ge1])]; norm_num
       have hM_mul : ∀ (k a x y : ℝ), k * (a * x) * (9 * y) = (9 * k * a) * (x * y) := by
@@ -663,7 +664,7 @@ theorem inv_dgStep3TargetCloseness_le_poly {γ C_δ δ : ℝ} {L p_δ : ℕ}
         linarith only [hmul, hle2]
     have h2 : 1 / min (δ * γ / 4) (δ / 4) ≤ (4 * C_δ * max (1 / γ) 1) * ((L : ℝ) + 2) ^ p_δ :=
       h1.trans ((mul_le_mul_of_nonneg_left hinv_delta (by positivity)).trans_eq (by ring))
-    have hL12 : (L : ℝ) + 1 ≤ (L : ℝ) + 2 := by linarith
+    have hL12 : (L : ℝ) + 1 ≤ (L : ℝ) + 2 := by linarith only
     calc ((L : ℝ) + 1) * (1 / min (δ * γ / 4) (δ / 4))
         ≤ ((L : ℝ) + 2) * ((4 * C_δ * max (1 / γ) 1) * ((L : ℝ) + 2) ^ p_δ) := by gcongr
       _ = (4 * C_δ * max (1 / γ) 1) * ((L : ℝ) + 2) ^ (p_δ + 1) := by rw [pow_succ]; ring

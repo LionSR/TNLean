@@ -50,12 +50,18 @@ coordinates of the five-dimensional physical space. -/
 def physicalInclusion : Matrix (Fin 5) (Fin 4) ℂ :=
   fun i p ↦ if i.val = p.val then 1 else 0
 
+private lemma physicalInclusion_apply (i : Fin 5) (p : Fin 4) :
+    physicalInclusion i p = if i = p.castSucc then 1 else 0 := by
+  simp only [physicalInclusion, Fin.ext_iff, Fin.val_castSucc]
+
 /-- The literal coordinate inclusion is an isometry. -/
 theorem physicalInclusion_isometry :
     physicalInclusionᴴ * physicalInclusion = 1 := by
   ext p q
-  fin_cases p <;> fin_cases q <;>
-    norm_num [physicalInclusion, Matrix.mul_apply, Fin.sum_univ_five]
+  simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, physicalInclusion_apply,
+    apply_ite (star : ℂ → ℂ), star_one, star_zero, ite_mul, one_mul, zero_mul,
+    Finset.sum_ite_eq', Finset.mem_univ, ite_true, Matrix.one_apply,
+    (Fin.castSucc_injective 4).eq_iff]
 
 /-- The projection onto the first four ambient physical coordinates. -/
 def obstructionPhysicalSupport : Matrix (Fin 5) (Fin 5) ℂ :=
@@ -69,9 +75,10 @@ theorem tensor_physicalSupportProj_eq_one :
   have hSlice : physicalSlice tensor (0 : Fin 2) (0 : Fin 2) =
       (1 / 4 : ℂ) • (1 : Matrix (Fin 4) (Fin 4) ℂ) := by
     ext i j
-    fin_cases i <;> fin_cases j <;>
-      norm_num [physicalSlice, tensor, sectorMatrix, leftPairing, rightPairing,
-        Matrix.vecMulVec]
+    by_cases h : i = j
+    · subst h
+      fin_cases i <;> simp [physicalSlice, tensor, sectorMatrix, leftPairing, rightPairing]
+    · simp [physicalSlice, tensor, h]
   have hFix := physicalSupportProj_mul_physicalSlice tensor
     (0 : Fin 2) (0 : Fin 2)
   rw [hSlice, Matrix.mul_smul, Matrix.mul_one] at hFix
@@ -362,32 +369,53 @@ theorem terminalBlock_physicalSupportProj :
     terminalSource_physicalSupportProj]
   simp [terminalPhysicalSupport]
 
+/-- The obstruction physical support is the projection onto the coordinates other than `4`. -/
+private lemma obstructionPhysicalSupport_eq_diagonal :
+    obstructionPhysicalSupport = Matrix.diagonal fun i ↦ if i = 4 then 0 else 1 := by
+  ext i j
+  rw [obstructionPhysicalSupport, Matrix.mul_apply, Matrix.diagonal_apply]
+  have h : ∀ i j : Fin 5, (∑ p : Fin 4,
+      (if i = p.castSucc then 1 else 0) * (if j = p.castSucc then 1 else 0) : ℕ) =
+        if i = j then if i = 4 then 0 else 1 else 0 := by
+    decide
+  simp only [Matrix.conjTranspose_apply, physicalInclusion_apply, apply_ite (star : ℂ → ℂ),
+    star_one, star_zero]
+  exact_mod_cast h i j
+
+/-- The terminal physical support is the projection onto the coordinate `4`. -/
+private lemma terminalPhysicalSupport_eq_diagonal :
+    terminalPhysicalSupport = Matrix.diagonal fun i ↦ if i = 4 then 1 else 0 := by
+  ext i j
+  rw [terminalPhysicalSupport, Matrix.mul_apply, Matrix.diagonal_apply]
+  by_cases hi : i = 4 <;> by_cases hj : j = 4 <;>
+    simp [terminalPhysicalInclusion, hi, hj, eq_comm (a := (4 : Fin 5))]
+
 /-- The obstruction and terminal physical supports are orthogonal, in this order. -/
 theorem obstructionPhysicalSupport_mul_terminalPhysicalSupport :
     obstructionPhysicalSupport * terminalPhysicalSupport = 0 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    norm_num [obstructionPhysicalSupport, terminalPhysicalSupport, physicalInclusion,
-      terminalPhysicalInclusion, Matrix.mul_apply, Fin.sum_univ_one,
-      Fin.sum_univ_four, Fin.sum_univ_five]
+  rw [obstructionPhysicalSupport_eq_diagonal, terminalPhysicalSupport_eq_diagonal,
+    Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_zero]
+  congr 1
+  ext i
+  by_cases h : i = 4 <;> simp [h]
 
 /-- The terminal and obstruction physical supports are orthogonal, in the reverse order. -/
 theorem terminalPhysicalSupport_mul_obstructionPhysicalSupport :
     terminalPhysicalSupport * obstructionPhysicalSupport = 0 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    norm_num [obstructionPhysicalSupport, terminalPhysicalSupport, physicalInclusion,
-      terminalPhysicalInclusion, Matrix.mul_apply, Fin.sum_univ_one,
-      Fin.sum_univ_four, Fin.sum_univ_five]
+  rw [obstructionPhysicalSupport_eq_diagonal, terminalPhysicalSupport_eq_diagonal,
+    Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_zero]
+  congr 1
+  ext i
+  by_cases h : i = 4 <;> simp [h]
 
 /-- The obstruction and terminal physical supports resolve the ambient identity. -/
 theorem obstructionPhysicalSupport_add_terminalPhysicalSupport :
     obstructionPhysicalSupport + terminalPhysicalSupport = 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    norm_num [obstructionPhysicalSupport, terminalPhysicalSupport, physicalInclusion,
-      terminalPhysicalInclusion, Matrix.mul_apply, Fin.sum_univ_one,
-      Fin.sum_univ_four, Fin.sum_univ_five]
+  rw [obstructionPhysicalSupport_eq_diagonal, terminalPhysicalSupport_eq_diagonal,
+    Matrix.diagonal_add, ← Matrix.diagonal_one]
+  congr 1
+  ext i
+  by_cases h : i = 4 <;> simp [h]
 
 /-! ## The two-block BNT canonical form -/
 

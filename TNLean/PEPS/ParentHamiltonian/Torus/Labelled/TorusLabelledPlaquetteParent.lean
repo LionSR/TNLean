@@ -187,7 +187,8 @@ def torusLabelledPlaquetteCorner (q : TV) :
 omit [NeZero width] [NeZero height] in
 /-- For all `width, height ≥ 2`, every plaquette has four distinct corner sites. -/
 theorem torusLabelledPlaquetteRegion_card (q : TV) : (torusLabelledPlaquetteRegion q).card = 4 :=
-  by simpa using (Fintype.card_congr (torusLabelledPlaquetteCorner q)).symm
+  by simpa only [Fintype.card_coe,
+    Fintype.card_fin] using (Fintype.card_congr (torusLabelledPlaquetteCorner q)).symm
 
 omit [NeZero width] [NeZero height] [Fact (1 < width)] [Fact (1 < height)] in
 /-- The four internal labelled bonds of plaquette `q = (x, y)` (excluding wraparound bonds at
@@ -306,7 +307,9 @@ theorem torusLabelledPlaquetteProjector_mulVec_eq_self_of_orthogonal
   classical
   have hmem : WithLp.toLp 2 w ∈ (plaquetteGroundSpaceES a q)ᗮ := by
     rw [Submodule.mem_orthogonal]; rintro u ⟨v, hv, rfl⟩
-    simpa [EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm, mul_comm] using hw v hv
+    simpa only [LinearEquiv.coe_toLinearMap, WithLp.linearEquiv_symm_apply, AddEquiv.toEquiv_eq_coe,
+      Equiv.invFun_as_coe, AddEquiv.coe_toEquiv_symm, WithLp.addEquiv_symm_apply,
+      EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm] using hw v hv
   exact congrArg WithLp.ofLp ((toLp_plaquetteProjector_mulVec a q w).trans
     (Submodule.starProjection_eq_self_iff.mpr hmem))
 
@@ -617,13 +620,15 @@ theorem exists_torusLabelledBondGauge_plaquette_eq_one {G : Type*} [Group G]
   rcases q with ⟨x, y⟩; have hx : x + 1 ≠ x := by simp
   have hy : y + 1 ≠ y := by simp
   refine ⟨labelledPlaquetteGauge p (x, y), fun w hw ↦ ?_, fun e he ↦ ?_⟩
-  · simp [labelledPlaquetteGauge, show w ≠ (x + 1, y) from fun h ↦ hw (by simp [h,
-      torusLabelledPlaquetteRegion]), show w ≠ (x, y + 1) from fun h ↦ hw (by simp [h,
-      torusLabelledPlaquetteRegion]), show w ≠ (x + 1, y + 1) from fun h ↦ hw (by simp [h,
-      torusLabelledPlaquetteRegion])]
+  · simp only [labelledPlaquetteGauge,
+      show w ≠ (x + 1, y) from fun h ↦ hw (by simp [h, torusLabelledPlaquetteRegion]), ↓reduceIte,
+      show w ≠ (x, y + 1) from fun h ↦ hw (by simp [h, torusLabelledPlaquetteRegion]),
+      show w ≠ (x + 1, y + 1) from fun h ↦ hw (by simp [h, torusLabelledPlaquetteRegion])]
   · simp only [torusLabelledPlaquetteBonds, Finset.mem_insert, Finset.mem_singleton] at he
     rcases he with rfl | rfl | rfl | rfl
-    · simp [torusBondGauge, labelledPlaquetteGauge, Ne.symm hx, Ne.symm hy]
+    · simp only [Bool.false_eq_true, ↓reduceIte, torusBondGauge, labelledPlaquetteGauge,
+        Prod.mk.injEq, add_left_inj, ite_mul, one_mul, and_self, inv_mul_cancel, Ne.symm hx,
+        and_true, Ne.symm hy, and_false, inv_one, mul_one]
     · simpa [torusBondGauge, labelledPlaquetteGauge, torusBondPlaquetteHolonomy,
         hx, hy, Ne.symm hx, Ne.symm hy, mul_assoc] using hp
     · simp [torusBondGauge, labelledPlaquetteGauge, hx, hy, Ne.symm hx, mul_assoc]

@@ -58,11 +58,11 @@ theorem trimming_energy_fraction_le_six_mul_sqrt {c : ℝ} (hc0 : 0 ≤ c)
   have hr : √c ≤ 1 / 40 := by nlinarith
   have hs : √(2 * c) ≤ 17 / 12 * √c := by
     apply Real.sqrt_le_iff.mpr
-    exact ⟨mul_nonneg (by norm_num) hr0, by nlinarith⟩
+    exact ⟨mul_nonneg (by norm_num) hr0, by linarith⟩
   have hcr : 8 * c ≤ 1 / 5 * √c := by
-    nlinarith [mul_nonneg hr0 (sub_nonneg.mpr hr)]
+    linarith [mul_nonneg hr0 (sub_nonneg.mpr hr)]
   have hdenr : 597 / 100 * √c ≤ 6 * √c * (1 - 8 * c) := by
-    nlinarith [mul_nonneg hr0 (sub_nonneg.mpr hc)]
+    linarith [mul_nonneg hr0 (sub_nonneg.mpr hc)]
   apply (div_le_iff₀ hden).mpr
   calc
     8 * c + 4 * √(2 * c) ≤ 88 / 15 * √c := by linarith
@@ -79,8 +79,8 @@ theorem lvv_trimming_constant_bounds {Δ : ℝ} (hΔ0 : 0 < Δ) (hΔ4 : Δ ≤ 4
       14 * √((Δ / 169) ^ 2) / Δ < 1 / 12 ∧
       84 * (Δ / 169) ^ 2 / Δ < 1 / 2 := by
   have hΔsq : Δ ^ 2 ≤ 16 := by
-    nlinarith [mul_nonneg hΔ0.le (sub_nonneg.mpr hΔ4)]
-  have hsmall : (Δ / 169) ^ 2 ≤ 1 / 1600 := by nlinarith
+    linarith [mul_nonneg hΔ0.le (sub_nonneg.mpr hΔ4)]
+  have hsmall : (Δ / 169) ^ 2 ≤ 1 / 1600 := by linarith
   have hratio : (Δ / 169) ^ 2 / Δ = Δ / 28561 := by
     apply (div_eq_iff hΔ0.ne').mpr
     ring
@@ -88,7 +88,7 @@ theorem lvv_trimming_constant_bounds {Δ : ℝ} (hΔ0 : 0 < Δ) (hΔ4 : Δ ≤ 4
     Real.sqrt_sq (div_nonneg hΔ0.le (by norm_num))
   refine ⟨pow_pos (div_pos hΔ0 (by norm_num)) 2, hsmall, ?_, ?_, ?_⟩
   · rw [mul_add, mul_one, mul_one_div, hratio]
-    nlinarith
+    linarith
   · rw [hsqrt]
     apply (div_lt_iff₀ hΔ0).mpr
     linarith
@@ -357,7 +357,7 @@ theorem _root_.ManyBody.ChainInteraction.exists_boundary_minimizer_leading_vecto
     nlinarith only [hBτ, hcr]
   have hgood : 14 * √c < Δ / 12 := by
     have hh := (div_lt_iff₀ hΔ).mp hnum
-    nlinarith only [hh]
+    linarith only [hh]
   have h4 : 4 * (6 * √c + ‖B‖ * (2 * η)) < Δ := by
     nlinarith only [htwo, hgood, hΔ]
   have hHC : (HL + B).IsHermitian := by rw [← hsplit]; exact

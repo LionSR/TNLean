@@ -207,7 +207,7 @@ theorem current_disjoint_earlierTerminalSquares (j : ℕ) (i : (𝔇 j).regionIn
       by_cases htj : t < j
       · have hd : repairHalfSide ((𝔇 j).scale r.2.1.val) ≤
             a₀ * (𝔇 j).scale r.2.1.val := by
-          nlinarith [h.halfSide_le j r.2.1.val,
+          linarith [h.halfSide_le j r.2.1.val,
             mul_pos h.pos (h.scale_pos j r.2.1.val)]
         exact Set.disjoint_left.mp (h.disjoint_earlierTerminalSquares j r.2.1.val)
           (Metric.closedBall_subset_closedBall hd hxp)

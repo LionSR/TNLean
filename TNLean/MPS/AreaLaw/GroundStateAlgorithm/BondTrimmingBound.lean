@@ -78,7 +78,7 @@ theorem exists_bond_trimming_reference (hq : 1 ≤ q) (hΔ : 0 < Δ) (hL : 1 ≤
   have hε1 : ε ≤ 1 := by
     dsimp only [ε]
     apply (div_le_one (by positivity)).mpr
-    nlinarith
+    linarith
   obtain ⟨v, hv, hvMPS, hvdist⟩ :=
     exists_isOpenMPS_norm_sub_le_of_error hq (by norm_num) hΔ hL h hh hhJ hΩ hgap hspan hε hε1
   have heq : 2 * (L : ℝ) * tailPrefactorRoot / ε =
@@ -91,7 +91,7 @@ theorem exists_bond_trimming_reference (hq : 1 ≤ q) (hΔ : 0 < Δ) (hL : 1 ≤
   have hε48 : ε ≤ 1 / 48 := by
     dsimp only [ε]
     apply (div_le_iff₀ (by positivity)).mpr
-    nlinarith
+    linarith
   have hin : ‖⟪Γ, v - Γ⟫_ℂ‖ ≤ ε := by
     refine (norm_inner_le_norm (𝕜 := ℂ) Γ (v - Γ)).trans ?_
     rw [hΩ, one_mul]

@@ -115,7 +115,7 @@ theorem exponential_convergence_of_primitive [NeZero D]
   intro n X
   have hC₀_le_C : C₀ ≤ C := by
     dsimp [C]
-    nlinarith [norm_nonneg P']
+    linarith [norm_nonneg P']
   have hPnorm : ‖P X‖ ≤ ‖P'‖ * ‖X‖ := by
     change ‖(Φ P) X‖ ≤ ‖Φ P‖ * ‖X‖
     exact ContinuousLinearMap.le_opNorm (Φ P) X

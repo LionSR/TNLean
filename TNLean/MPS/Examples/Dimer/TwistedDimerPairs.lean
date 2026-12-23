@@ -102,28 +102,12 @@ open MPOTensor.TwistedDimer (bitF)
 
 /-! ### The letter identity -/
 
-private theorem dimerZeroOne_letter_int_even : ∀ a : Fin 8 × Fin 8,
-    bitF a.1 = 0 →
-      bitF a.2 = 0 →
-        (2 : ℤ) • dimerStackEven 0 1 a.1
-            a.2 =
-          ∑ s, dimerCoefInt s • pairBlockInt (dimerBlockInt 0 1) s a := by
-  decide +kernel
-
-private theorem dimerZeroOne_letter_int_odd : ∀ a : Fin 8 × Fin 8,
-    bitF a.1 = 1 →
-      bitF a.2 = 1 →
-        (2 : ℤ) • dimerStackOdd 0 1 a.1
-            a.2 =
-          ∑ s, dimerCoefInt s • pairBlockInt (dimerBlockInt 0 1) s a := by
-  decide +kernel
-
 /-- **The integer letter identity of the fusion of the zero sector with the one sector**
 (`p6_examples_compression_data.md`, §1.3). -/
 theorem dimerZeroOne_letter_int (a : Fin 8 × Fin 8) :
     (2 : ℤ) • dimerStackedInt 0 1 a =
       ∑ s, dimerCoefInt s • pairBlockInt (dimerBlockInt 0 1) s a :=
-  dimer_letter_int_of_halves 0 1 dimerZeroOne_letter_int_even dimerZeroOne_letter_int_odd a
+  dimer_letter_int_zero 1 a
 
 end TwistedDimerPairZeroOne
 

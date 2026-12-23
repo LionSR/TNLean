@@ -180,7 +180,7 @@ theorem blockIndex_ne_of_notMem_closedSquare {n : ℝ} (hn : 0 < n) {p : ℝ × 
   rw [Int.floor_eq_iff, le_div_iff₀ hn, div_lt_iff₀ hn] at h1 h2
   apply hp
   rw [mem_closedSquare]
-  refine ⟨?_, ?_, ?_, ?_⟩ <;> nlinarith [h1.1, h1.2, h2.1, h2.2]
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> linarith [h1.1, h1.2, h2.1, h2.2]
 
 /-- The starting guide of the repainting of the block `S` to the label `B`, moved to the origin:
 the block guide with labels `lab`, which is `lab S` on the open block and `lab` of the

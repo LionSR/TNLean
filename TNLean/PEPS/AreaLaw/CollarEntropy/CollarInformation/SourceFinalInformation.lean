@@ -350,7 +350,7 @@ theorem sourceTarget_finalScale_mutualInformation_explicit
   let C₀ := 512 * Real.exp 1 * (2 / g)
   have hg : 0 < g := div_pos hΔ (positiveNormalization_pos 1 (Δ / 2) J)
   have hC₀ : 0 ≤ C₀ := by dsimp only [C₀]; positivity
-  have hCvol : 0 ≤ C_T + 1 := by linarith
+  have hCvol : 0 ≤ C_T + 1 := by linarith only [hC_T]
   have htarget := fun n (hn : truncationEntropyThreshold q g (C_T + 1) ≤ n) =>
     abs_regionEntropy_sub_le_of_truncationEntropyThreshold_le q hq g (C_T + 1) hg hn
   have hsmall := fun n (hn : finalSharpTransportThreshold q Ctr ct ≤ n) =>
@@ -405,7 +405,7 @@ theorem sourceTarget_finalScale_mutualInformation_explicit
       (S.n : ℝ) ^ (-247 : ℝ) := by
     have h := le_abs_self (ManyBody.regionEntropy Ωt X - ManyBody.regionEntropy Ω X)
     dsimp only [St]
-    linarith
+    linarith only [htargetEntropy, htargetCont, h]
   have hdlog : dlog ≤ 1 + ((C_T + 1) * Real.log q) * (S.n : ℝ) ^ 2 :=
     log_exp_configuration_card_le_of_card hq X hXcard
   have herrorN := herror S.n hnE

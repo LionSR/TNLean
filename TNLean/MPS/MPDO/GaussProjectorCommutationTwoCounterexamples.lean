@@ -318,7 +318,7 @@ private theorem lgMatInt_orth : ∀ a b : Bool, (lgMatInt a b)ᵀ * lgMatInt a b
 private theorem lgMatInt_assoc :
     ∀ a b c : Bool, lgRightInt (lgMatInt a (xor b c)) * lgLeftInt (lgMatInt a false) *
       lgRightInt (lgMatInt b c) = (if a && b && c then (-1 : ℤ) else 1) •
-        (lgRightInt (lgMatInt (xor a b) c) * lgLeftInt (lgMatInt a b)) := by decide
+        (lgRightInt (lgMatInt (xor a b) c) * lgLeftInt (lgMatInt a b)) := by decide +kernel
 private theorem lgMatInt_noncomm_entry :
     let R0 := lgMatInt true false
     (Matrix.submatrix R0ᵀ (· ∘ swapTwoSiteEquiv) (· ∘ swapTwoSiteEquiv) * R0ᵀ) ![0, 0] ![1, 1] ≠
@@ -328,7 +328,7 @@ private theorem lgMatInt_noncomm_entry :
 private theorem lgSwapSS_symm_inv :
     let W := lgMatInt true true *
       Matrix.submatrix (lgMatInt true true)ᵀ (· ∘ swapTwoSiteEquiv) (· ∘ swapTwoSiteEquiv)
-    Wᵀ = W ∧ W * W = 1 := by decide
+    Wᵀ = W ∧ W * W = 1 := by decide +kernel
 
 private theorem map_intCast_lgLeftInt (M : Matrix (Fin 2 → Fin 2) (Fin 2 → Fin 2) ℤ) :
     (lgLeftInt M).map (Int.castRingHom ℂ) = leftTwoSiteMatter (M.map (Int.castRingHom ℂ)) := by

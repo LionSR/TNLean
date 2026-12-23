@@ -423,6 +423,7 @@ theorem jointEndpointNormalizedSum_norm_gap_iff_enlarged
       Fin (D₀ q.1 + D₁ q.1) × Fin (D₀ q.2 + D₁ q.2)) G).toLinearMap
     (jointEndpointNormalizedSum_conj_coreSpectators A
       (fun x ↦ D₀ x + D₁ x) (fun x ↦ D₀ x + D₁ x) n) δ
+  simp only [ContinuousLinearMap.coe_coe] at hcanonical henlarged
   exact hcanonical.trans ((jointMixedEndpoint_spectatorGap_iff D₀ D₁ hD₀ G hδ).trans
     henlarged.symm)
 

@@ -175,7 +175,7 @@ theorem _root_.ManyBody.ChainInteraction.one_sub_le_re_inner_chainTrim {R : ℕ}
   have hspos : 0 < s := by
     have h1 := ManyBody.one_le_chainBudgetConst q R
     have h2 : 0 ≤ J / Δ := div_nonneg hJ hΔ.le
-    exact Real.sqrt_pos.mpr (by nlinarith)
+    exact Real.sqrt_pos.mpr (by nlinarith only [h1, h2])
   have hcδ : 1 ≤ c / δ := by rw [le_div_iff₀ hδ0]; linarith
   have hw0 : 0 ≤ w := by
     have := Real.log_nonneg hcδ
@@ -210,7 +210,7 @@ theorem _root_.ManyBody.ChainInteraction.one_sub_le_re_inner_chainTrim {R : ℕ}
   have hκ : 1 - δ ≤ κ := by linarith
   rw [inner_normalized_chainTrim hP, Complex.ofReal_re]
   refine Real.le_sqrt_of_sq_le ?_
-  nlinarith
+  nlinarith only [hδ0, hδ1, hmassδ, hKF]
 
 /-! ### The energy after trimming -/
 
@@ -431,7 +431,7 @@ theorem _root_.ManyBody.ChainInteraction.exists_rank_cutMatrix_le_constantCutBon
   calc
     _ ≤ 6 * √(min δ (1 / 12)) := by
       apply (div_le_iff₀ (by have := min_le_right δ (1 / 12 : ℝ); linarith)).mpr
-      nlinarith [mul_le_mul_of_nonneg_right (min_le_right δ (1 / 12 : ℝ))
+      linarith [mul_le_mul_of_nonneg_right (min_le_right δ (1 / 12 : ℝ))
         (Real.sqrt_nonneg (min δ (1 / 12)))]
     _ ≤ _ := mul_le_mul_of_nonneg_left
       (Real.sqrt_le_sqrt (min_le_left _ _)) (by norm_num)

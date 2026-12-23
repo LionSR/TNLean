@@ -176,7 +176,9 @@ private theorem ancillaEmbed_conjTranspose_mul (ι : (Fin 4 → G) ↪ (Fin 3 �
   rw [Finset.sum_eq_single (ι (torusSurplusFinFourEquiv v τ₁))]
   · simp [ι.injective.eq_iff, (torusSurplusFinFourEquiv v).injective.eq_iff]
   · exact fun r _ hr ↦ by simp [hr]
-  · simp
+  · simp only [Finset.mem_univ, not_true_eq_false, ↓reduceIte, star_one,
+      EmbeddingLike.apply_eq_iff_eq, mul_ite, mul_one, mul_zero, ite_eq_right_iff, one_ne_zero,
+      imp_false, IsEmpty.forall_iff]
 
 omit [Group G] [Fintype G] in
 private theorem regionAncillaEmbed_conjTranspose_mul (ι : (Fin 4 → G) ↪ (Fin 3 → P))
@@ -364,7 +366,8 @@ private theorem place_singleBondBell_eq_piKronecker (e : TB) :
   classical
   rw [ManyBody.piKronecker_eq_place (D := {e}) _ fun e' he' ↦ by
     simp [show e' ≠ e by simpa using he']]
-  congr 1; ext x y; simp [Matrix.reindex_apply, Matrix.submatrix_apply, Matrix.piKronecker_apply]
+  refine congrArg (ManyBody.place _) ?_
+  ext x y; simp [Matrix.reindex_apply, Matrix.submatrix_apply, Matrix.piKronecker_apply]
 
 omit [Group G] in
 private theorem commute_place_bondBellProjector (e₁ e₂ : TB) :
@@ -378,7 +381,8 @@ private theorem commute_place_bondBellProjector (e₁ e₂ : TB) :
     place_singleBondBell_eq_piKronecker, place_singleBondBell_eq_piKronecker]
   change Matrix.reindex _ _ _ * Matrix.reindex _ _ _ = Matrix.reindex _ _ _ * Matrix.reindex _ _ _
   rw [← Matrix.reindex_mul, ← Matrix.reindex_mul, Matrix.piKronecker_mul, Matrix.piKronecker_mul]
-  congr 2; funext e'; by_cases h1 : e' = e₁ <;> by_cases h2 : e' = e₂ <;> simp [h1, h2]
+  refine congrArg (fun K ↦ Matrix.reindex _ _ (Matrix.piKronecker K)) (funext fun e' ↦ ?_)
+  by_cases h1 : e' = e₁ <;> by_cases h2 : e' = e₂ <;> simp [h1, h2]
 
 /-- Local term of `twoByTwoLocalAncillaInteraction ι`: 1-site embedding penalty `1 - E_v E_v†` on
 `{v}` or 2-site Bell penalty `E_{D_e} (1 - Π_Bell(e)) E_{D_e}†` on `D_e = {tail e, head e}`.
@@ -460,7 +464,8 @@ private theorem one_sub_term_inl_eq_piKronecker
     ManyBody.piKronecker_eq_place (D := {v}) _ fun u hu ↦ by simp [show u ≠ v by simpa using hu]]
   refine congrArg (ManyBody.place (X := AX) {v}) ?_
   rw [twoByTwoRegionAncillaEmbed, Matrix.conjTranspose_piKronecker, Matrix.piKronecker_mul]
-  congr 1; funext u; simp [Finset.mem_singleton.mp u.property]
+  refine congrArg Matrix.piKronecker (funext fun u ↦ ?_)
+  simp [Finset.mem_singleton.mp u.property]
 
 /-- All terms of `twoByTwoLocalAncillaInteraction ι` pairwise commute. Source: SCP10, 6.5–6.6. -/
 theorem commute_twoByTwoLocalAncillaInteraction_term
@@ -484,12 +489,14 @@ theorem commute_twoByTwoLocalAncillaInteraction_term
   let mask (S : Finset TV) : Matrix (TV → Fin 3 → P) (TV → Fin 3 → P) ℂ :=
     Matrix.piKronecker fun u : TV ↦ if u ∈ S then J u else 1
   have hmask_mul (R S : Finset TV) : mask R * mask S = mask (R ∪ S) := by
-    dsimp only [mask]; rw [Matrix.piKronecker_mul]; congr 1; funext u
+    dsimp only [mask]; rw [Matrix.piKronecker_mul]
+    refine congrArg Matrix.piKronecker (funext fun u ↦ ?_)
     by_cases hR : u ∈ R <;> by_cases hS : u ∈ S <;> simp [hR, hS, hJ_idem]
   have hmask_place (R : Finset TV) :
       mask R = ManyBody.place (X := AX) R (Matrix.piKronecker fun w : R ↦ J w.val) := by
     dsimp only [mask]; rw [ManyBody.piKronecker_eq_place (D := R) _ fun u hu ↦ by simp [hu]]
-    congr 1; congr 1; funext w; simp [w.property]
+    refine congrArg (ManyBody.place _ <| Matrix.piKronecker ·) (funext fun w ↦ ?_)
+    simp [w.property]
   have hmask_comm_T (e : TB) (S : Finset TV) :
       Commute ((twoByTwoLocalAncillaInteraction ι).term (Sum.inr e)) (mask S) := by
     let De : Finset TV := {tT e, tH e}
@@ -498,7 +505,8 @@ theorem commute_twoByTwoLocalAncillaInteraction_term
     have hL : Matrix.piKronecker (fun w : De ↦ if w.val ∈ S then J w.val else 1) * A = A := by
       have h1 : Matrix.piKronecker (fun w : De ↦ if w.val ∈ S then J w.val else 1) *
           twoByTwoRegionAncillaEmbed ι De = twoByTwoRegionAncillaEmbed ι De := by
-        rw [twoByTwoRegionAncillaEmbed, Matrix.piKronecker_mul]; congr 1; funext w
+        rw [twoByTwoRegionAncillaEmbed, Matrix.piKronecker_mul]
+        refine congrArg Matrix.piKronecker (funext fun w ↦ ?_)
         split_ifs
         · exact hJ_mul_E w.val
         · exact Matrix.one_mul _
@@ -508,7 +516,8 @@ theorem commute_twoByTwoLocalAncillaInteraction_term
           Matrix.piKronecker (fun w : De ↦ if w.val ∈ S then J w.val else 1) =
           (twoByTwoRegionAncillaEmbed ι De)ᴴ := by
         rw [twoByTwoRegionAncillaEmbed, Matrix.conjTranspose_piKronecker, Matrix.piKronecker_mul]
-        congr 1; funext w; split_ifs
+        refine congrArg Matrix.piKronecker (funext fun w ↦ ?_)
+        split_ifs
         · simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, hJ_herm] using
             congrArg Matrix.conjTranspose (hJ_mul_E w.val)
         · simp
@@ -525,7 +534,7 @@ theorem commute_twoByTwoLocalAncillaInteraction_term
         Matrix.piKronecker (fun w : ({tT e, tH e} : Finset TV) ↦ J w.val) =
         (twoByTwoRegionAncillaEmbed ι {tT e, tH e})ᴴ := by
       rw [twoByTwoRegionAncillaEmbed, Matrix.conjTranspose_piKronecker, Matrix.piKronecker_mul]
-      congr 1; funext w
+      refine congrArg Matrix.piKronecker (funext fun w ↦ ?_)
       simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, hJ_herm] using
         congrArg Matrix.conjTranspose (hJ_mul_E w.val)
     rw [Matrix.mul_assoc, h1]
@@ -547,7 +556,8 @@ theorem commute_twoByTwoLocalAncillaInteraction_term
         rw [one_sub_term_inl_eq_piKronecker, one_sub_term_inl_eq_piKronecker]
         change Matrix.piKronecker _ * Matrix.piKronecker _ =
           Matrix.piKronecker _ * Matrix.piKronecker _
-        rw [Matrix.piKronecker_mul, Matrix.piKronecker_mul]; congr 1; funext w
+        rw [Matrix.piKronecker_mul, Matrix.piKronecker_mul]
+        refine congrArg Matrix.piKronecker (funext fun w ↦ ?_)
         by_cases hu : w = u <;> by_cases hv : w = v <;> simp [hu, hv]
       have h2 := (Commute.one_left _).sub_left ((Commute.one_right _).sub_right h1)
       simpa [sub_sub_cancel] using h2
@@ -707,7 +717,7 @@ private theorem prod_one_sub_ancilla_terms (ι : (Fin 4 → G) ↪ (Fin 3 → P)
       | cons a t ih =>
         rw [List.map_cons, List.prod_cons, ih, one_sub_term_inl_eq_piKronecker,
           Matrix.piKronecker_mul]
-        congr 1; funext u
+        refine congrArg Matrix.piKronecker (funext fun u ↦ ?_)
         by_cases ha : u = a
         · subst ha; by_cases ht : u ∈ t
           · simp only [↓reduceIte, List.mem_toFinset, ht, List.mem_cons, true_or]
@@ -717,7 +727,8 @@ private theorem prod_one_sub_ancilla_terms (ι : (Fin 4 → G) ↪ (Fin 3 → P)
     rw [List.map_map]; dsimp only [Function.comp_def]
     rw [hlist, Finset.toList_toFinset]
     rw [Matrix.conjTranspose_piKronecker, Matrix.piKronecker_mul]
-    congr 1; funext v; simp [J]
+    refine congrArg Matrix.piKronecker (funext fun v ↦ ?_)
+    simp [J]
   have hstepE (e : TB) :
       ((1 : Matrix (TV → Fin 3 → P) (TV → Fin 3 → P) ℂ) -
         (twoByTwoLocalAncillaInteraction ι).term (Sum.inr e)) * Eall =

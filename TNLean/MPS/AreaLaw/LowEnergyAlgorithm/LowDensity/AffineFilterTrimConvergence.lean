@@ -84,7 +84,7 @@ private theorem affine_ratio_bounds {L : ℕ} {etaLD E0 c₀ c₁ delta' : ℝ}
     linarith only [hE0L, hc₀, hsep, hc₁, Nat.cast_nonneg (α := ℝ) L]
   have hM1 : 1 ≤ M := (one_le_div hlam0).mpr (by
     have := div_le_div_of_nonneg_right (show E0 ≤ E0 + c₀ by linarith only [hc₀]) hApos.le
-    dsimp only [lam0, lamMax]; linarith)
+    dsimp only [lam0, lamMax]; linarith only [this])
   have hM_le : M ≤ 1 + 2 * c₀ / A := by
     dsimp only [M]; rw [div_le_iff₀ hlam0]
     have hdiff : lamMax - lam0 = c₀ / A := by dsimp only [lam0, lamMax]; ring
@@ -102,7 +102,7 @@ private theorem affine_ratio_bounds {L : ℕ} {etaLD E0 c₀ c₁ delta' : ℝ}
     dsimp only [ρ]; rw [div_le_iff₀ hlam0]
     have hlam0_le1 : lam0 ≤ 1 := by
       have : 0 ≤ (E0 + c₀) / A := div_nonneg (by linarith only [hE0, hc₀]) hApos.le
-      dsimp only [lam0]; linarith
+      dsimp only [lam0]; linarith only [this]
     have hdiff : lam0 - lam1 = (c₁ - c₀) / A := by dsimp only [lam0, lam1]; ring
     have hgap := mul_le_mul_of_nonneg_left hlam0_le1
       (div_nonneg (sub_nonneg.mpr hsep.le) hApos.le)
@@ -112,7 +112,7 @@ private theorem affine_ratio_bounds {L : ℕ} {etaLD E0 c₀ c₁ delta' : ℝ}
     linarith only [hρ_le, this]
   refine ⟨hlam0, hlam1, hlamMax, hM1, hM2, hρ0, hρ1, ?_, ?_⟩
   · have hexp1 : M ≤ Real.exp (2 * c₀ / A) :=
-      hM_le.trans (by linarith [Real.add_one_le_exp (2 * c₀ / A)])
+      hM_le.trans (by linarith only [Real.add_one_le_exp (2 * c₀ / A)])
     calc M ^ τ ≤ (Real.exp (2 * c₀ / A)) ^ τ := pow_le_pow_left₀ (by positivity) hexp1 τ
       _ = Real.exp ((τ : ℝ) * (2 * c₀ / A)) := (Real.exp_natCast_mul τ (2 * c₀ / A)).symm
       _ = ldAffineAmplificationBound L etaLD c₀ c₁ delta' := by

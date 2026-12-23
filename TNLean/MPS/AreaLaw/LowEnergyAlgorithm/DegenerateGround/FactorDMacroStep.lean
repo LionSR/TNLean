@@ -214,7 +214,7 @@ theorem viable_factorD_sampling_failure_le_exp {D r sCur Q : ℕ} {beta' : ℝ}
       dsimp only [x]
       rw [div_le_div_iff₀ (by positivity) (by positivity)]
       have hdimR : (Q : ℝ) ≤ (D : ℝ) ^ 2 * (sCur : ℝ) := by exact_mod_cast hdim
-      nlinarith only [hdimR]
+      linarith only [hdimR]
     have hx0 : 0 < x := lt_of_lt_of_le (by positivity) hx_lo
     have hsqrt_x : 1 / (4 * (D : ℝ)) ≤ Real.sqrt x := by
       refine Real.le_sqrt_of_sq_le (le_trans ?_ hx_lo)
@@ -312,7 +312,7 @@ theorem rankUnitaryHaar_not_isViable_factorD_sample_le {L q p r D rDim sCur : �
       rw [canonicalIntervalRangeSample_eq_self_of_finrank_le W hQs u]
       have hD2 : (4 : ℝ) ≤ (D : ℝ) ^ 2 := by exact_mod_cast (show 4 ≤ D ^ 2 by nlinarith only [hD])
       have hfrac : 3 / (32 * (D : ℝ) ^ 2) ≤ 3 / 4 := by
-        rw [div_le_div_iff₀ (by positivity) (by norm_num)]; nlinarith only [hD2]
+        rw [div_le_div_iff₀ (by positivity) (by norm_num)]; linarith only [hD2]
       exact hWT.of_le (by linarith only [hfrac])
     rw [hempty, measure_empty]; exact zero_le
   · have hmin : min sCur Q = sCur := min_eq_left (by omega)
@@ -321,7 +321,7 @@ theorem rankUnitaryHaar_not_isViable_factorD_sample_le {L q p r D rDim sCur : �
         (1 - (1 / 4 : ℝ)) * ((min sCur Q : ℕ) : ℝ) / (8 * (Q : ℝ)) := by
       rw [hmin, div_le_div_iff₀ (by positivity) (by positivity)]
       have hdimR : (Q : ℝ) ≤ (D : ℝ) ^ 2 * (sCur : ℝ) := by exact_mod_cast hWdim
-      nlinarith only [hdimR]
+      linarith only [hdimR]
     have hsub : {u | ¬Submodule.IsViable (1 - 3 / (32 * (D : ℝ) ^ 2))
           (canonicalIntervalRangeSample L q p r sCur W u) T} ⊆
         {u | ¬Submodule.IsViable (1 - (1 - (1 / 4 : ℝ)) * ((min sCur Q : ℕ) : ℝ) / (8 * (Q : ℝ)))

@@ -274,14 +274,14 @@ private theorem range_close_of_subtype_error
   have hsmall (x : T) : ‖F x - (x : E)‖ ^ 2 ≤ ‖x‖ ^ 2 / 4 := by
     have h := mul_le_mul_of_nonneg_right
       (by linarith only [hepsilon1] : epsilon / 4 ≤ 1 / 4) (sq_nonneg ‖x‖)
-    exact (herror x).trans (by nlinarith only [h])
+    exact (herror x).trans (by linarith only [h])
   have hinj : Function.Injective F := by
     rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
     intro x hx
     have h := hsmall x
     rw [hx, zero_sub, norm_neg] at h
     change ‖x‖ ^ 2 ≤ ‖x‖ ^ 2 / 4 at h
-    have hs : ‖x‖ ^ 2 = 0 := by nlinarith only [h, sq_nonneg ‖x‖]
+    have hs : ‖x‖ ^ 2 = 0 := by linarith only [h, sq_nonneg ‖x‖]
     exact norm_eq_zero.mp (sq_eq_zero_iff.mp hs)
   have hforward : Submodule.IsCloseTo epsilon F.range T := by
     rw [Submodule.isCloseTo_iff]
@@ -294,7 +294,7 @@ private theorem range_close_of_subtype_error
     rw [norm_sub_rev] at herr
     have hpy := Submodule.norm_sq_eq_add_norm_sq_starProjection x F.range
     rw [Submodule.starProjection_orthogonal_val] at hpy
-    nlinarith only [hsq, herr, hpy, mul_nonneg hepsilon (sq_nonneg ‖x‖)]
+    linarith only [hsq, herr, hpy, mul_nonneg hepsilon (sq_nonneg ‖x‖)]
   refine ⟨LinearMap.finrank_range_of_inj hinj, hforward, ?_⟩
   rw [Submodule.isCloseTo_iff]
   rintro _ ⟨x, rfl⟩
@@ -306,7 +306,7 @@ private theorem range_close_of_subtype_error
   have hsq := pow_le_pow_left₀ (norm_nonneg x) hnorm 2
   have hscale := mul_le_mul_of_nonneg_left hsq hepsilon
   have herr : ‖F x - (x : E)‖ ^ 2 ≤ epsilon * ‖F x‖ ^ 2 := by
-    nlinarith only [herror x, hscale]
+    linarith only [herror x, hscale]
   have hbest := norm_sub_starProjection_le_of_mem T (F x) (x : E) x.property
   have hproj := pow_le_pow_left₀ (norm_nonneg _) hbest 2
   have hpy := Submodule.norm_sq_eq_add_norm_sq_starProjection (F x) T

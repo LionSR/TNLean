@@ -315,6 +315,6 @@ theorem unitary_error_le {ε : ℝ} (h0 : 0 ≤ ε) (h1 : ε ≤ 1) :
       rw [Real.sqrt_mul (by norm_num), show √(25 : ℝ) = 5 by
         rw [show (25 : ℝ) = 5 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]]]
     exact Real.sqrt_le_sqrt (by nlinarith)
-  nlinarith
+  linarith
 
 end TNLean.PEPS.AreaLaw

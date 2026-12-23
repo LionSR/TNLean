@@ -212,7 +212,7 @@ private theorem unsplit_geometry (o : ℝ × ℝ) (ℓ : ℕ) (z : ℤ × ℤ) (
       have he₁ := congrArg Prod.fst he
       have he₂ := congrArg Prod.snd he
       dsimp only at he₁ he₂
-      nlinarith
+      linarith
   · fin_cases s <;> norm_num at ha hb <;> rw [ha, hb]
     · exact Or.inl ⟨rfl, Or.inr (by simp [dyadicCellCorner])⟩
     · exact Or.inr ⟨rfl, Or.inr (by simp [dyadicCellCorner])⟩

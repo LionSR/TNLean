@@ -117,13 +117,14 @@ theorem exists_independent_long_middle_actual_dg_filter_family :
   obtain ⟨_haEnd, _hbEnd, hab, hb, _hpp, _hpq, _hqq, _hlen,
     _hleft, _hright, _htotal, hsub, hcollar⟩ :=
     inward_effective_cuts L ell p r hell hpr hrL hlong
-  obtain ⟨e, E0, _hground, _horigin, hE0, hE4, hnorm,
-    v, lam, heigen, hclosed, _hband, hdim, hTG, hGT, _hnewgap⟩ :=
-    exists_five_region_independent_scaled_low_cluster L q a b ell t
-      (by omega) hell ht
-      (hab.trans (Nat.le_succ b)) (hb.trans (Nat.sub_le L 1))
-      Φ h0 h1 mu g (epsilon * g / 1000000) epsilon hg hg1 hepsilon hepsilon1
-      htail le_rfl hmu hgap
+  with_reducible_and_instances
+    obtain ⟨e, E0, _hground, _horigin, hE0, hE4, hnorm,
+      v, lam, heigen, hclosed, _hband, hdim, hTG, hGT, _hnewgap⟩ :=
+      exists_five_region_independent_scaled_low_cluster L q a b ell t
+        (by omega) hell ht
+        (hab.trans (Nat.le_succ b)) (hb.trans (Nat.sub_le L 1))
+        Φ h0 h1 mu g (epsilon * g / 1000000) epsilon hg hg1 hepsilon hepsilon1
+        htail le_rfl hmu hgap
   let k : Fin 6 → ℕ := ![0, a + 1, a + 2 * ell, b + 1, b + 2 * ell, L]
   let Areg : Fin 5 → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := fun j ↦
     ∑ i ∈ Finset.univ.filter
@@ -156,15 +157,16 @@ theorem exists_independent_long_middle_actual_dg_filter_family :
   have hcontract := hfilter (upper - eta0) hR0 hRbudget
   rw [← hwidth] at hcontract
   have hB : B.IsHermitian := by
-    have hterm (j : Fin 5) : IsSelfAdjoint
-        ((if j ∈ K then
-          cfc (fun x : ℝ ↦ min x (e j + t)) (Areg j) else Areg j) -
-            (e j : ℂ) • (1 : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)) := by
-      apply IsSelfAdjoint.sub
-      · split_ifs
-        · exact IsSelfAdjoint.cfc
-        · exact IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)
-      · exact IsSelfAdjoint.smul (by simp [IsSelfAdjoint]) (by simp [IsSelfAdjoint])
+    with_reducible_and_instances
+      have hterm (j : Fin 5) : IsSelfAdjoint
+          ((if j ∈ K then
+            cfc (fun x : ℝ ↦ min x (e j + t)) (Areg j) else Areg j) -
+              (e j : ℂ) • (1 : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)) := by
+        apply IsSelfAdjoint.sub
+        · split_ifs
+          · exact IsSelfAdjoint.cfc
+          · exact IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)
+        · exact IsSelfAdjoint.smul (by simp [IsSelfAdjoint]) (by simp [IsSelfAdjoint])
     exact ((isSelfAdjoint_sum Finset.univ fun j _ ↦ hterm j).add
       (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i))).isHermitian
   have hdegree : 1 ≤ ell ^ 2 := by
@@ -172,9 +174,10 @@ theorem exists_independent_long_middle_actual_dg_filter_family :
     simpa only [Nat.one_mul] using Nat.mul_le_mul hell hell
   let J0 := interval L (a + ell) (b + ell + 1)
   let D0 := (q * ell ^ 2) ^ (18 * ell + 2 * (ell ^ 2 / ell))
-  obtain ⟨N, W, hNraw, hdecomp⟩ :=
-    exists_actual_regional_clipped_polynomial_family_fin
-      L q a b ell (ell ^ 2) hell hq hdegree hab hb Φ e t Jtarget
+  with_reducible_and_instances
+    obtain ⟨N, W, hNraw, hdecomp⟩ :=
+      exists_actual_regional_clipped_polynomial_family_fin
+        L q a b ell (ell ^ 2) hell hq hdegree hab hb Φ e t Jtarget
   change N ≤ D0 ^ 2 * q ^
     (2 * (J0 \ Jtarget).card + 2 * (Jtarget \ J0).card) at hNraw
   have hdiff : J0 \ Jtarget = ∅ := Finset.sdiff_eq_empty_iff_subset.mpr hsub
@@ -187,8 +190,11 @@ theorem exists_independent_long_middle_actual_dg_filter_family :
     Matrix.exists_chebyshev_tensor_family_of_actual_cluster
     B hB v lam heigen W Tm (by
       intro Q hQ
-      obtain ⟨M, _hmatrix, hconj⟩ := hdecomp Q hQ
-      exact ⟨M, hconj⟩)
+      obtain ⟨M, hmatrix, -⟩ := hdecomp Q hQ
+      have hconj := Matrix.toEuclideanCLM_middleFirst_conjugation_of_kronecker_sum
+        tau M W _ hmatrix
+      refine ⟨M, ?_⟩
+      exact hconj)
     (D ^ 2) hN eta0 eta1 upper hsep hendpoint hclosed hnorm
   let CW := fun i : Fin N ↦ Matrix.toEuclideanCLM (𝕜 := ℂ)
     (n := Jtarget → Fin q) (W i)
@@ -196,8 +202,9 @@ theorem exists_independent_long_middle_actual_dg_filter_family :
       (2 * Real.exp (-2 * ((ell ^ 2 : ℕ) : ℝ) *
         Real.sqrt ((eta1 - eta0) / (upper - eta0)))) ^ 2 ≤ Delta := by
     simpa only [Nat.cast_pow] using hcontract
-  refine ⟨T, N, CW, hN, hTG, hGT, by convert hdim using 0, Kphys, Rop,
-    hdecK, hKT, hKTo, hlow, ?_, ?_⟩
+  with_reducible_and_instances
+    refine ⟨T, N, CW, hN, hTG, hGT, by convert hdim using 0, Kphys, Rop,
+      hdecK, hKT, hKTo, hlow, ?_, ?_⟩
   · intro z hz
     exact (hhigh z hz).trans (mul_le_mul_of_nonneg_right hcontract' (sq_nonneg ‖z‖))
   intro power S δ hS hδ grow
@@ -264,12 +271,15 @@ theorem exists_independent_long_middle_actual_dg_word_family :
   intro m q ell t g epsilon Delta hq hqm hell ht hg hg1 hepsilon hepsilon1
     htail hfilter D L p r hpr hrL hlong Jtarget β tau U Phi Tcoord Tm
     Φ h0 h1 mu H hH G hmu hgap
-  obtain ⟨T, N, F, hN, hTG, hGT, hdim, _Kphys, _Rop,
-    _hdec, _hKT, _hKTo, _hlow, _hhigh, hwords⟩ :=
-    exists_independent_long_middle_actual_dg_filter_family m q ell t g epsilon Delta
-      hq hqm hell ht hg hg1 hepsilon hepsilon1 htail hfilter
-      L p r hpr hrL hlong Φ h0 h1 mu hmu hgap
-  exact ⟨T, N, F, hN, hTG, hGT, by convert hdim using 0, hwords⟩
+  with_reducible_and_instances
+    obtain ⟨T, N, F, hN, hTG, hGT, hdim, _Kphys, _Rop,
+      _hdec, _hKT, _hKTo, _hlow, _hhigh, hwords⟩ :=
+      exists_independent_long_middle_actual_dg_filter_family m q ell t g epsilon Delta
+        hq hqm hell ht hg hg1 hepsilon hepsilon1 htail hfilter
+        L p r hpr hrL hlong Φ h0 h1 mu hmu hgap
+  with_reducible_and_instances
+    refine ⟨T, N, F, hN, hTG, hGT, by convert hdim using 0, ?_⟩
+    exact hwords
 
 end TNLean.MPS.AreaLaw
 
@@ -348,7 +358,7 @@ theorem exists_independent_long_middle_actual_dg_family :
       (by simpa only [Fintype.card_fin] using hN) CW
   refine ⟨T, F, hTG, hGT, by convert hdim using 0, ?_⟩
   intro S δ hS hδ grow
-  obtain ⟨hdimension, hviable⟩ := hpower 1 S δ hS hδ
+  with_reducible_and_instances obtain ⟨hdimension, hviable⟩ := hpower 1 S δ hS hδ
   have hwordspan :
       (⨆ w : Fin 1 → Fin N,
         S.map (List.ofFn (fun j ↦ CW (w j))).prod.toLinearMap) =
@@ -396,169 +406,6 @@ These results support ALVV, arXiv:1602.08828v2,
 
 open ManyBody (card_interval_le interval)
 
-
-section
-
-open scoped BigOperators Kronecker TensorProduct ComplexOrder MatrixOrder
-  Matrix.Norms.L2Operator InnerProductSpace
-
-namespace TNLean.MPS.AreaLaw
-
-/-- Long-middle existence of a common viable-space enlargement for an actual
-nearest-neighbour Hamiltonian. One universal parameter precedes the local
-dimension, normalized gap, chain and original bonds. The target interval may
-meet either chain endpoint. Its inward effective cuts, central trace core,
-regional energies, spectral cluster, polynomial decomposition and operator
-count are derived internally. Auxiliary long-middle case of ALVV,
-arXiv:1602.08828v2, Assumption (DG), lines 267–280, and Theorem `t:ais`,
-lines 1010–1024. This auxiliary has `0 < g ≤ 1` and middle length `> 4 ell`;
-it does not assert the arbitrary-gap or short-middle conclusion, an efficient
-central bond, or a running-time estimate. -/
-theorem exists_long_middle_actual_dg_family :
-    ∃ A : ℝ, 1 ≤ A ∧ 21 ≤ A ∧
-      ∀ (q : ℕ) (g : ℝ), 2 ≤ q → 0 < g → g ≤ 1 →
-      let u : ℝ := 1 + Real.log (q : ℝ) + Real.log (1 / g)
-      let ell : ℕ := ⌈A * u ^ 2 / g⌉₊
-      let D : ℕ := (q * ell ^ 2) ^ (22 * ell)
-      let cA : ℝ := 6 + 2 * Real.log (A + 1)
-      21 ≤ ell ∧ 2 ≤ D ∧
-      Real.log (D : ℝ) ≤ 22 * (A + 1) * cA / g * u ^ 3 ∧
-      ∀ (L p r : ℕ), p ≤ r → r ≤ L → 4 * ell < r - p →
-      let Jtarget := interval L p r
-      let β := fun _ : Fin L ↦ Fin q
-      let tau := (ManyBody.cutEquiv β Jtarget).trans (Equiv.prodComm _ _)
-      let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ tau
-      let Phi := ((EuclideanSpace.basisFun (ManyBody.ComplConfig β Jtarget) ℂ).tensorProduct
-        (EuclideanSpace.basisFun (ManyBody.RegionConfig β Jtarget) ℂ)).repr
-      let Tcoord := U.trans Phi.symm
-      let Tm := Tcoord.trans (TensorProduct.commIsometry ℂ
-        (EuclideanSpace ℂ (ManyBody.ComplConfig β Jtarget))
-        (EuclideanSpace ℂ (ManyBody.RegionConfig β Jtarget)))
-      ∀ (Φ : ManyBody.BondInteraction L q)
-        (h0 : ∀ i, 0 ≤ Φ.term i) (_h1 : ∀ i, Φ.term i ≤ 1) (mu : ℝ),
-      let H : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := Φ.hamiltonian
-      let hH : H.IsHermitian :=
-        (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
-      let G := Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues mu
-      mu ∈ spectrum ℝ H →
-      (∀ x ∈ spectrum ℝ H, x = mu ∨ mu + g ≤ x) →
-      ∃ (T : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q))) (Delta : ℝ)
-        (F : Fin (D ^ 2) → EuclideanSpace ℂ (Jtarget → Fin q) →L[ℂ]
-          EuclideanSpace ℂ (Jtarget → Fin q)),
-        Submodule.IsCloseTo (1 / 200 : ℝ) T G ∧
-        Submodule.IsCloseTo (1 / 200 : ℝ) G T ∧
-        0 < Delta ∧ (D : ℝ) ^ 12 * Delta ≤ 1 / 100000 ∧
-        ∀ (S : Submodule ℂ (EuclideanSpace ℂ (Jtarget → Fin q))) (δ : ℝ),
-          Submodule.IsViable (𝕜 := ℂ) (E := EuclideanSpace ℂ (Jtarget → Fin q))
-            (F := EuclideanSpace ℂ ({v // v ∉ Jtarget} → Fin q)) δ S
-            (T.map (Tm.toLinearEquiv : EuclideanSpace ℂ (Fin L → Fin q) →ₗ[ℂ]
-              (EuclideanSpace ℂ (Jtarget → Fin q) ⊗[ℂ]
-                EuclideanSpace ℂ ({v // v ∉ Jtarget} → Fin q)))) → δ < 1 →
-          let grow := ⨆ i : Fin (D ^ 2), S.map (F i : _ →ₗ[ℂ] _)
-          Module.finrank ℂ grow ≤ D ^ 2 * Module.finrank ℂ S ∧
-            Submodule.IsViable (𝕜 := ℂ) (E := EuclideanSpace ℂ (Jtarget → Fin q))
-              (F := EuclideanSpace ℂ ({v // v ∉ Jtarget} → Fin q))
-              (Delta / (1 - δ) ^ 2) grow
-              (T.map (Tm.toLinearEquiv : EuclideanSpace ℂ (Fin L → Fin q) →ₗ[ℂ]
-                (EuclideanSpace ℂ (Jtarget → Fin q) ⊗[ℂ]
-                  EuclideanSpace ℂ ({v // v ∉ Jtarget} → Fin q)))) := by
-  classical
-  obtain ⟨A, hA, hA21, hall⟩ := exists_five_region_dg_cluster_parameters
-  refine ⟨A, hA, hA21, ?_⟩
-  intro q g hq hg hg1 u ell D cA
-  obtain ⟨hell, hD, hlogD, hphysical⟩ := hall q g hq hg hg1
-  refine ⟨hell, hD, hlogD, ?_⟩
-  intro L p r hpr hrL hlong Jtarget β tau U Phi Tcoord Tm Φ h0 h1 mu H hH G hmu hgap
-  have hell1 : 1 ≤ ell := Nat.le_trans (by decide : 1 ≤ 21) hell
-  let a := max p ell - ell
-  let b := min r (L - ell) - ell - 1
-  obtain ⟨_haEnd, _hbEnd, hab, hb, _hpp, _hpq, _hqq, _hlen,
-    _hleft, _hright, _htotal, hsub, hcollar⟩ :=
-    inward_effective_cuts L ell p r hell1 hpr hrL hlong
-  obtain ⟨e, E0, _hground, _horigin, _hE0, _hE4, hnorm, hsep, hendpoint,
-    _hR0, _hR8, hDelta0, hsmall, v, lam, heigen, hclosed,
-    _hband, _hdim, hTG, hGT, _hnewgap⟩ :=
-    hphysical L a b (hab.trans (Nat.le_succ b)) (hb.trans (Nat.sub_le L 1))
-      Φ h0 h1 mu hmu hgap
-  let k : Fin 6 → ℕ := ![0, a + 1, a + 2 * ell, b + 1, b + 2 * ell, L]
-  let Areg : Fin 5 → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := fun j ↦
-    ∑ i ∈ Finset.univ.filter
-      (fun i : Fin (L - 1) ↦ k j.castSucc ≤ i.val ∧ i.val + 1 < k j.succ), Φ.term i
-  let Cross : Finset (Fin (L - 1)) := Finset.univ.filter
-    (fun i ↦ i.val + 1 ∈
-      ({a + 1, a + 2 * ell, b + 1, b + 2 * ell} : Finset ℕ))
-  let Y := ∑ i ∈ Cross, Φ.term i
-  let K : Finset (Fin 5) := {0, 2, 4}
-  let B : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ :=
-    (∑ j, ((if j ∈ K then
-      cfc (fun x : ℝ ↦ min x (e j + (ell : ℝ))) (Areg j) else Areg j) -
-        (e j : ℂ) • 1)) + Y
-  let eta0 := E0 + g / 10
-  let eta1 := E0 + 9 * g / 10
-  let upper := 7 * (ell : ℝ)
-  let Delta : ℝ := (2 * Real.exp
-    (-2 * (ell : ℝ) ^ 2 * Real.sqrt ((eta1 - eta0) / (upper - eta0)))) ^ 2
-  let T := Submodule.spectralSpanLE v lam eta0
-  have hB : B.IsHermitian := by
-    have hterm (j : Fin 5) : IsSelfAdjoint
-        ((if j ∈ K then
-          cfc (fun x : ℝ ↦ min x (e j + (ell : ℝ))) (Areg j) else Areg j) -
-            (e j : ℂ) • (1 : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)) := by
-      apply IsSelfAdjoint.sub
-      · split_ifs
-        · exact IsSelfAdjoint.cfc
-        · exact IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)
-      · exact IsSelfAdjoint.smul (by simp [IsSelfAdjoint]) (by simp [IsSelfAdjoint])
-    exact ((isSelfAdjoint_sum Finset.univ fun j _ ↦ hterm j).add
-      (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i))).isHermitian
-  have hdegree : 1 ≤ ell ^ 2 := by
-    rw [pow_two]
-    simpa only [Nat.one_mul] using Nat.mul_le_mul hell1 hell1
-  let J0 := interval L (a + ell) (b + ell + 1)
-  let D0 := (q * ell ^ 2) ^ (18 * ell + 2 * (ell ^ 2 / ell))
-  obtain ⟨N, W, hNraw, hdecomp⟩ :=
-    exists_actual_regional_clipped_polynomial_family_fin
-      L q a b ell (ell ^ 2) hell1 hq hdegree hab hb Φ e (ell : ℝ) Jtarget
-  change N ≤ D0 ^ 2 * q ^
-    (2 * (J0 \ Jtarget).card + 2 * (Jtarget \ J0).card) at hNraw
-  have hdiff : J0 \ Jtarget = ∅ := Finset.sdiff_eq_empty_iff_subset.mpr hsub
-  have hN : N ≤ D ^ 2 := by
-    have hN' : N ≤ D0 ^ 2 * q ^ (2 * (Jtarget \ J0).card) := by
-      simpa only [hdiff, Finset.card_empty, Nat.mul_zero, Nat.zero_add] using hNraw
-    exact hN'.trans (Nat.collar_card_le_square_at_square_degree
-      q ell (Jtarget \ J0).card (D0 ^ 2) hq hell1 hcollar le_rfl)
-  have hcheb := Matrix.chebyshev_viability_of_actual_cluster_polynomial_family
-    B hB v lam heigen W Tm (by
-      intro Q hQ
-      obtain ⟨M, _hmatrix, hconj⟩ := hdecomp Q hQ
-      exact ⟨M, hconj⟩)
-    (D ^ 2) hN eta0 eta1 upper hsep hendpoint hclosed hnorm
-  let CW := fun i : Fin N ↦ Matrix.toEuclideanCLM (𝕜 := ℂ)
-    (n := Jtarget → Fin q) (W i)
-  obtain ⟨_f, F, _hF, _hzero, hspan⟩ :=
-    Submodule.exists_clm_family_extension_of_card_le
-      (by simpa only [Fintype.card_fin] using hN) CW
-  refine ⟨T, Delta, F, hTG, hGT, hDelta0, hsmall, ?_⟩
-  intro S δ hS hδ grow
-  obtain ⟨hdimension, hviable⟩ := hcheb S δ hS hδ
-  constructor
-  · change Module.finrank ℂ
-        (↥((⨆ i : Fin (D ^ 2), S.map ((F i).toLinearMap)) :
-          Submodule ℂ (EuclideanSpace ℂ (Jtarget → Fin q)))) ≤
-      D ^ 2 * Module.finrank ℂ S
-    rw [hspan S]
-    exact hdimension
-  · change Submodule.IsViable (𝕜 := ℂ)
-      (E := EuclideanSpace ℂ (Jtarget → Fin q))
-      (F := EuclideanSpace ℂ ({v // v ∉ Jtarget} → Fin q))
-      (Delta / (1 - δ) ^ 2)
-      ((⨆ i : Fin (D ^ 2), S.map ((F i).toLinearMap)) :
-        Submodule ℂ (EuclideanSpace ℂ (Jtarget → Fin q)))
-      (T.map Tm.toLinearEquiv.toLinearMap)
-    rw [hspan S]
-    simpa only [Nat.cast_pow] using hviable
-end TNLean.MPS.AreaLaw
-end
 
 section
 
@@ -635,118 +482,111 @@ theorem exists_accuracy_long_middle_actual_dg_family :
     hlogD, htrade, htail⟩ := hall m g (hq.trans hqm) hg hg1
   refine ⟨hell, hmD, hD, hlogD, ?_⟩
   intro L p r hpr hrL hlong Jtarget β tau U Phi Tcoord Tm Φ h0 h1 mu H hH G hmu hgap
-  have hell1 : 1 ≤ ell := Nat.le_trans (by decide : 1 ≤ 21) hell
-  let a := max p ell - ell
-  let b := min r (L - ell) - ell - 1
-  obtain ⟨_haEnd, _hbEnd, hab, hb, _hpp, _hpq, _hqq, _hlen,
-    _hleft, _hright, _htotal, hsub, hcollar⟩ :=
-    inward_effective_cuts L ell p r hell1 hpr hrL hlong
-  let xi : ℝ := g / (1000000 * (m : ℝ))
-  let scale : ℝ := 1 / (m : ℝ)
+  have hellR : (21 : ℝ) ≤ (ell : ℝ) := by exact_mod_cast hell
   have hmR : (2 : ℝ) ≤ (m : ℝ) := by exact_mod_cast (hq.trans hqm)
   have hmRpos : 0 < (m : ℝ) := by linarith only [hmR]
-  have hscale0 : 0 < scale := one_div_pos.mpr hmRpos
-  have hscale1 : scale ≤ 1 := (div_le_iff₀ hmRpos).2 (by linarith only [hmR])
-  have hxi : xi = scale * g / 1000000 := by
-    dsimp only [xi, scale]
-    rw [div_mul_eq_mul_div, one_mul, div_div, mul_comm (m : ℝ) 1000000]
-  obtain ⟨e, E0, _hground, _horigin, hE0, hE4, hnorm,
-    v, lam, heigen, hclosed, _hband, hdim, hTG, hGT, _hnewgap⟩ :=
-    exists_five_region_physical_scaled_low_cluster L q a b ell (by omega) hell
-      (hab.trans (Nat.le_succ b)) (hb.trans (Nat.sub_le L 1))
-      Φ h0 h1 mu g xi scale hg hg1 hscale0 hscale1 htail hxi.le hmu hgap
-  have herror : scale / 200 = 1 / (200 * (m : ℝ)) := by
-    dsimp only [scale]
-    rw [div_div, mul_comm (m : ℝ) 200]
-  rw [herror] at hTG hGT
-  let k : Fin 6 → ℕ := ![0, a + 1, a + 2 * ell, b + 1, b + 2 * ell, L]
-  let Areg : Fin 5 → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := fun j ↦
-    ∑ i ∈ Finset.univ.filter
-      (fun i : Fin (L - 1) ↦ k j.castSucc ≤ i.val ∧ i.val + 1 < k j.succ), Φ.term i
-  let Cross : Finset (Fin (L - 1)) := Finset.univ.filter
-    (fun i ↦ i.val + 1 ∈
-      ({a + 1, a + 2 * ell, b + 1, b + 2 * ell} : Finset ℕ))
-  let Y := ∑ i ∈ Cross, Φ.term i
-  let K : Finset (Fin 5) := {0, 2, 4}
-  let B : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ :=
-    (∑ j, ((if j ∈ K then
-      cfc (fun x : ℝ ↦ min x (e j + (ell : ℝ))) (Areg j) else Areg j) -
-        (e j : ℂ) • 1)) + Y
-  let eta0 := E0 + g / 10
-  let eta1 := E0 + 9 * g / 10
-  let upper := 7 * (ell : ℝ)
-  let Delta : ℝ := (2 * Real.exp
-    (-2 * (ell : ℝ) ^ 2 * Real.sqrt ((eta1 - eta0) / (upper - eta0)))) ^ 2
-  let T := Submodule.spectralSpanLE v lam eta0
-  obtain ⟨hsep, hendpoint, hR0, hR8, _hwidth, hsquare⟩ :=
-    Real.physical_chebyshev_endpoints ell E0 g hell hE0 hE4 hg hg1
-  have hDelta0 : 0 < Delta := by
-    change 0 < (2 * Real.exp
-      (-2 * (ell : ℝ) ^ 2 * Real.sqrt ((eta1 - eta0) / (upper - eta0)))) ^ 2
-    exact sq_pos_of_pos (mul_pos (by norm_num) (Real.exp_pos _))
-  have hDelta : Delta = 4 * Real.exp
-      (-4 * (ell : ℝ) ^ 2 * Real.sqrt ((4 * g / 5) / (upper - eta0))) := hsquare
+  have hR : 0 < 7 * (ell : ℝ) := by linarith only [hellR]
+  let Delta : ℝ :=
+    (2 * Real.exp (-2 * (ell : ℝ) ^ 2 * Real.sqrt ((4 * g / 5) / (7 * (ell : ℝ))))) ^ 2
+  have hDelta : Delta =
+      4 * Real.exp (-(4 * (ell : ℝ) ^ 2 * Real.sqrt ((4 * g / 5) / (7 * (ell : ℝ))))) := by
+    dsimp only [Delta]
+    rw [mul_pow, ← Real.exp_natCast_mul]
+    congr 2 <;> push_cast <;> ring
   have hsmall : (D : ℝ) ^ 12 * Delta ≤ 1 / 100000 := by
     rw [hDelta]
-    simpa only [neg_mul] using htrade (upper - eta0) hR0 hR8
-  have hB : B.IsHermitian := by
-    have hterm (j : Fin 5) : IsSelfAdjoint
-        ((if j ∈ K then
-          cfc (fun x : ℝ ↦ min x (e j + (ell : ℝ))) (Areg j) else Areg j) -
-            (e j : ℂ) • (1 : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)) := by
-      apply IsSelfAdjoint.sub
-      · split_ifs
-        · exact IsSelfAdjoint.cfc
-        · exact IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)
-      · exact IsSelfAdjoint.smul (by simp [IsSelfAdjoint]) (by simp [IsSelfAdjoint])
-    exact ((isSelfAdjoint_sum Finset.univ fun j _ ↦ hterm j).add
-      (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i))).isHermitian
-  have hdegree : 1 ≤ ell ^ 2 := by
-    rw [pow_two]
-    simpa only [Nat.one_mul] using Nat.mul_le_mul hell1 hell1
-  let J0 := interval L (a + ell) (b + ell + 1)
-  let D0 := (q * ell ^ 2) ^ (18 * ell + 2 * (ell ^ 2 / ell))
-  obtain ⟨N, W, hNraw, hdecomp⟩ :=
-    exists_actual_regional_clipped_polynomial_family_fin
-      L q a b ell (ell ^ 2) hell1 hq hdegree hab hb Φ e (ell : ℝ) Jtarget
-  change N ≤ D0 ^ 2 * q ^
-    (2 * (J0 \ Jtarget).card + 2 * (Jtarget \ J0).card) at hNraw
-  have hdiff : J0 \ Jtarget = ∅ := Finset.sdiff_eq_empty_iff_subset.mpr hsub
-  have hN : N ≤ D ^ 2 := by
-    have hN' : N ≤ D0 ^ 2 * q ^ (2 * (Jtarget \ J0).card) := by
-      simpa only [hdiff, Finset.card_empty, Nat.mul_zero, Nat.zero_add] using hNraw
-    exact hN'.trans (Nat.collar_card_le_square_of_larger_count_base
-      q m ell (Jtarget \ J0).card (D0 ^ 2) hq hqm hell1 hcollar le_rfl)
-  have hcheb := Matrix.chebyshev_viability_of_actual_cluster_polynomial_family
-    B hB v lam heigen W Tm (by
-      intro Q hQ
-      obtain ⟨M, _hmatrix, hconj⟩ := hdecomp Q hQ
-      exact ⟨M, hconj⟩)
-    (D ^ 2) hN eta0 eta1 upper hsep hendpoint hclosed hnorm
-  let CW := fun i : Fin N ↦ Matrix.toEuclideanCLM (𝕜 := ℂ)
-    (n := Jtarget → Fin q) (W i)
-  obtain ⟨_f, F, _hF, _hzero, hspan⟩ :=
-    Submodule.exists_clm_family_extension_of_card_le
-      (by simpa only [Fintype.card_fin] using hN) CW
-  refine ⟨T, Delta, F, hTG, hGT, by convert hdim using 0, hDelta0, hsmall, ?_⟩
-  intro S δ hS hδ grow
-  obtain ⟨hdimension, hviable⟩ := hcheb S δ hS hδ
-  constructor
-  · change Module.finrank ℂ
-        (↥((⨆ i : Fin (D ^ 2), S.map ((F i).toLinearMap)) :
-          Submodule ℂ (EuclideanSpace ℂ (Jtarget → Fin q)))) ≤
-      D ^ 2 * Module.finrank ℂ S
-    rw [hspan S]
-    exact hdimension
-  · change Submodule.IsViable (𝕜 := ℂ)
-      (E := EuclideanSpace ℂ (Jtarget → Fin q))
-      (F := EuclideanSpace ℂ ({v // v ∉ Jtarget} → Fin q))
-      (Delta / (1 - δ) ^ 2)
-      ((⨆ i : Fin (D ^ 2), S.map ((F i).toLinearMap)) :
-        Submodule ℂ (EuclideanSpace ℂ (Jtarget → Fin q)))
-      (T.map Tm.toLinearEquiv.toLinearMap)
-    rw [hspan S]
-    simpa only [Nat.cast_pow] using hviable
+    exact htrade _ hR (by linarith only [hellR])
+  obtain ⟨T, F, hTG, hGT, hdim, himprove⟩ :=
+    exists_independent_long_middle_actual_dg_family m q ell (ell : ℝ) g (1 / (m : ℝ)) Delta
+      hq hqm ((by decide : 1 ≤ 21).trans hell) hellR hg hg1 (one_div_pos.mpr hmRpos)
+      ((div_le_iff₀ hmRpos).2 (by linarith only [hmR]))
+      (htail.trans_eq (by rw [div_mul_eq_mul_div, one_mul, div_div, mul_comm (m : ℝ) 1000000]))
+      (fun R hR0 hR7 ↦ by
+        have hsqrt := Real.sqrt_le_sqrt (div_le_div_of_nonneg_left
+          (by linarith only [hg] : 0 ≤ 4 * g / 5) hR0 (hR7.trans_eq (by ring : _ = 7 * (ell : ℝ))))
+        apply pow_le_pow_left₀ (by positivity)
+        apply mul_le_mul_of_nonneg_left _ (by norm_num : (0 : ℝ) ≤ 2)
+        apply Real.exp_le_exp.mpr
+        linarith only [mul_nonneg (sq_nonneg (ell : ℝ)) (sub_nonneg.mpr hsqrt)])
+      L p r hpr hrL hlong Φ h0 h1 mu hmu hgap
+  have herror : 1 / (m : ℝ) / 200 = 1 / (200 * (m : ℝ)) := by
+    rw [div_div, mul_comm (m : ℝ) 200]
+  rw [herror] at hTG hGT
+  refine ⟨T, Delta, F, hTG, hGT, hdim, by positivity, hsmall, ?_⟩
+  exact himprove
+
+/-- Long-middle existence of a common viable-space enlargement for an actual
+nearest-neighbour Hamiltonian. One universal parameter precedes the local
+dimension, normalized gap, chain and original bonds. The target interval may
+meet either chain endpoint. Its inward effective cuts, central trace core,
+regional energies, spectral cluster, polynomial decomposition and operator
+count are derived internally. Auxiliary long-middle case of ALVV,
+arXiv:1602.08828v2, Assumption (DG), lines 267–280, and Theorem `t:ais`,
+lines 1010–1024. This auxiliary has `0 < g ≤ 1` and middle length `> 4 ell`;
+it does not assert the arbitrary-gap or short-middle conclusion, an efficient
+central bond, or a running-time estimate. -/
+theorem exists_long_middle_actual_dg_family :
+    ∃ A : ℝ, 1 ≤ A ∧ 21 ≤ A ∧
+      ∀ (q : ℕ) (g : ℝ), 2 ≤ q → 0 < g → g ≤ 1 →
+      let u : ℝ := 1 + Real.log (q : ℝ) + Real.log (1 / g)
+      let ell : ℕ := ⌈A * u ^ 2 / g⌉₊
+      let D : ℕ := (q * ell ^ 2) ^ (22 * ell)
+      let cA : ℝ := 6 + 2 * Real.log (A + 1)
+      21 ≤ ell ∧ 2 ≤ D ∧
+      Real.log (D : ℝ) ≤ 22 * (A + 1) * cA / g * u ^ 3 ∧
+      ∀ (L p r : ℕ), p ≤ r → r ≤ L → 4 * ell < r - p →
+      let Jtarget := interval L p r
+      let β := fun _ : Fin L ↦ Fin q
+      let tau := (ManyBody.cutEquiv β Jtarget).trans (Equiv.prodComm _ _)
+      let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ tau
+      let Phi := ((EuclideanSpace.basisFun (ManyBody.ComplConfig β Jtarget) ℂ).tensorProduct
+        (EuclideanSpace.basisFun (ManyBody.RegionConfig β Jtarget) ℂ)).repr
+      let Tcoord := U.trans Phi.symm
+      let Tm := Tcoord.trans (TensorProduct.commIsometry ℂ
+        (EuclideanSpace ℂ (ManyBody.ComplConfig β Jtarget))
+        (EuclideanSpace ℂ (ManyBody.RegionConfig β Jtarget)))
+      ∀ (Φ : ManyBody.BondInteraction L q)
+        (h0 : ∀ i, 0 ≤ Φ.term i) (_h1 : ∀ i, Φ.term i ≤ 1) (mu : ℝ),
+      let H : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := Φ.hamiltonian
+      let hH : H.IsHermitian :=
+        (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
+      let G := Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues mu
+      mu ∈ spectrum ℝ H →
+      (∀ x ∈ spectrum ℝ H, x = mu ∨ mu + g ≤ x) →
+      ∃ (T : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q))) (Delta : ℝ)
+        (F : Fin (D ^ 2) → EuclideanSpace ℂ (Jtarget → Fin q) →L[ℂ]
+          EuclideanSpace ℂ (Jtarget → Fin q)),
+        Submodule.IsCloseTo (1 / 200 : ℝ) T G ∧
+        Submodule.IsCloseTo (1 / 200 : ℝ) G T ∧
+        0 < Delta ∧ (D : ℝ) ^ 12 * Delta ≤ 1 / 100000 ∧
+        ∀ (S : Submodule ℂ (EuclideanSpace ℂ (Jtarget → Fin q))) (δ : ℝ),
+          Submodule.IsViable (𝕜 := ℂ) (E := EuclideanSpace ℂ (Jtarget → Fin q))
+            (F := EuclideanSpace ℂ ({v // v ∉ Jtarget} → Fin q)) δ S
+            (T.map (Tm.toLinearEquiv : EuclideanSpace ℂ (Fin L → Fin q) →ₗ[ℂ]
+              (EuclideanSpace ℂ (Jtarget → Fin q) ⊗[ℂ]
+                EuclideanSpace ℂ ({v // v ∉ Jtarget} → Fin q)))) → δ < 1 →
+          let grow := ⨆ i : Fin (D ^ 2), S.map (F i : _ →ₗ[ℂ] _)
+          Module.finrank ℂ grow ≤ D ^ 2 * Module.finrank ℂ S ∧
+            Submodule.IsViable (𝕜 := ℂ) (E := EuclideanSpace ℂ (Jtarget → Fin q))
+              (F := EuclideanSpace ℂ ({v // v ∉ Jtarget} → Fin q))
+              (Delta / (1 - δ) ^ 2) grow
+              (T.map (Tm.toLinearEquiv : EuclideanSpace ℂ (Fin L → Fin q) →ₗ[ℂ]
+                (EuclideanSpace ℂ (Jtarget → Fin q) ⊗[ℂ]
+                  EuclideanSpace ℂ ({v // v ∉ Jtarget} → Fin q)))) := by
+  obtain ⟨A, hA, hA21, hall⟩ := exists_accuracy_long_middle_actual_dg_family
+  refine ⟨A, hA, hA21, ?_⟩
+  intro q g hq hg hg1 u ell D cA
+  obtain ⟨hell, _hqD, hD, hlogD, hfamily⟩ := hall q q g hq le_rfl hg hg1
+  refine ⟨hell, hD, hlogD, ?_⟩
+  intro L p r hpr hrL hlong Jtarget β tau U Phi Tcoord Tm Φ h0 h1 mu H hH G hmu hgap
+  obtain ⟨T, Delta, F, hTG, hGT, _hdim, hDelta, hsmall, himprove⟩ :=
+    hfamily L p r hpr hrL hlong Φ h0 h1 mu hmu hgap
+  have hq1 : (1 : ℝ) ≤ (q : ℝ) := by exact_mod_cast (by decide : 1 ≤ 2).trans hq
+  have herror : 1 / (200 * (q : ℝ)) ≤ 1 / 200 :=
+    one_div_le_one_div_of_le (by norm_num) (by linarith only [hq1])
+  refine ⟨T, Delta, F, hTG.of_le herror, hGT.of_le herror, hDelta, hsmall, ?_⟩
+  exact himprove
+
 end TNLean.MPS.AreaLaw
 end
 

@@ -54,9 +54,28 @@ private def finsetUnionEquivSum {α : Type*} [DecidableEq α] {s t : Finset α} 
   left_inv x := by by_cases hx : x.val ∈ s <;> simp [hx]
   right_inv | Sum.inl x => by simp [x.property]
             | Sum.inr x => by simp [Finset.disjoint_right.mp h x.property]
+
+/- Unification of spin configurations over these plaquette sets must not unfold the sets, and
+unification of open-region weights must not unfold their defining sums. -/
+attribute [local irreducible] czxInteriorPlaquettes czxBoundaryPlaquettes czxTouchedPlaquettes
+  openRegionWeight
+
+-- These simplification lemmas search for side conditions at every explicit finite set and at every
+-- existential statement below.
+attribute [-simp] Finset.insert_eq_of_mem IsEmpty.exists_iff
+
 /-! ### Pure torus geometry and paired-boundary cylinder operators -/
 section PureGeometry
 variable {width height : ℕ}
+private theorem coords_of_mem_czxPlaquetteCorners {p v : TorusVertex width height}
+    (hv : v ∈ czxPlaquetteCorners p) :
+    (v.1 = p.1 - 1 ∨ v.1 = p.1) ∧ (v.2 = p.2 - 1 ∨ v.2 = p.2) := by
+  simp only [czxPlaquetteCorners, Finset.mem_insert, Finset.mem_singleton] at hv
+  rcases hv with rfl | rfl | rfl | rfl
+  · exact ⟨Or.inl rfl, Or.inl rfl⟩
+  · exact ⟨Or.inr rfl, Or.inl rfl⟩
+  · exact ⟨Or.inl rfl, Or.inr rfl⟩
+  · exact ⟨Or.inr rfl, Or.inr rfl⟩
 theorem not_isCheckerboardPlaquette_czxPlaquetteCorners (p q : TorusVertex width height) :
     ¬ IsCheckerboardPlaquette (czxPlaquetteCorners p) q := by
   have hm (v : TorusVertex width height) : v ∈ czxPlaquetteCorners p ↔
@@ -220,13 +239,21 @@ theorem mem_czxBoundaryPlaquettes_czxCylinder (y₀ : ZMod height) {k : ℕ}
       p.2 = y₀ ∨ p.2 = y₀ + (k : ZMod height) := by
   rw [mem_czxBoundaryPlaquettes, ← cyl_row_bottom_iff y₀ p.2 hk0 hk,
     ← cyl_row_top_iff y₀ p.2 hk0 hk]
-  simp only [czxPlaquetteCorners, Finset.mem_insert, Finset.mem_singleton, mem_czxCylinder_iff]
+  simp only [mem_czxCylinder_iff]
   constructor
   · rintro ⟨⟨u, hu, huR⟩, ⟨v, hv, hvR⟩⟩
-    rcases hu with rfl | rfl | rfl | rfl <;> rcases hv with rfl | rfl | rfl | rfl <;> tauto
+    rcases (coords_of_mem_czxPlaquetteCorners hu).2 with h | h <;>
+      rcases (coords_of_mem_czxPlaquetteCorners hv).2 with h' | h' <;>
+      rw [h] at huR <;> rw [h'] at hvR
+    · exact absurd huR hvR
+    · exact Or.inr ⟨huR, hvR⟩
+    · exact Or.inl ⟨huR, hvR⟩
+    · exact absurd huR hvR
   · rintro (⟨h1, h2⟩ | ⟨h1, h2⟩)
-    · exact ⟨⟨p, by simp, h1⟩, ⟨(p.1, p.2 - 1), by simp, h2⟩⟩
-    · exact ⟨⟨(p.1, p.2 - 1), by simp, h1⟩, ⟨p, by simp, h2⟩⟩
+    · exact ⟨⟨p, by simp [czxPlaquetteCorners], h1⟩,
+        ⟨(p.1, p.2 - 1), by simp [czxPlaquetteCorners], h2⟩⟩
+    · exact ⟨⟨(p.1, p.2 - 1), by simp [czxPlaquetteCorners], h1⟩,
+        ⟨p, by simp [czxPlaquetteCorners], h2⟩⟩
 theorem mem_czxInteriorPlaquettes_czxCylinder (y₀ : ZMod height) {k : ℕ}
     (hk0 : 0 < k) (hk : k < height) (p : TorusVertex width height) :
     p ∈ czxInteriorPlaquettes (czxCylinder (width := width) y₀ k) ↔
@@ -682,19 +709,22 @@ theorem card_czxBoundaryPlaquettes_czxCheckerboardCorner :
         rcases hv with rfl | rfl | rfl | rfl <;>
         simp [show (1 : ZMod width) + 1 = 2 by ring, show (1 : ZMod height) + 1 = 2 by ring]
     · have hmk (u w : TorusVertex width height) (hu : u ∈ czxPlaquetteCorners p)
-          (huR : u = (0, 0) ∨ u = (1, 1)) (hw : w ∈ czxPlaquetteCorners p)
+          (hw : w ∈ czxPlaquetteCorners p) (huR : u = (0, 0) ∨ u = (1, 1))
           (hwR : ¬ (w = (0, 0) ∨ w = (1, 1))) :
           (∃ v ∈ czxPlaquetteCorners p, v = (0, 0) ∨ v = (1, 1)) ∧
           (∃ v ∈ czxPlaquetteCorners p, ¬ (v = (0, 0) ∨ v = (1, 1))) := ⟨⟨u, hu, huR⟩, ⟨w, hw, hwR⟩⟩
-      simp only [czxPlaquetteCorners] at hmk
+      have hp₀₀ : p ∈ czxPlaquetteCorners p := by simp [czxPlaquetteCorners]
+      have hp₁₀ : (p.1 - 1, p.2) ∈ czxPlaquetteCorners p := by simp [czxPlaquetteCorners]
+      have hp₀₁ : (p.1, p.2 - 1) ∈ czxPlaquetteCorners p := by simp [czxPlaquetteCorners]
+      have hp₁₁ : (p.1 - 1, p.2 - 1) ∈ czxPlaquetteCorners p := by simp [czxPlaquetteCorners]
       rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-      · exact hmk (0, 0) (-1, 0) (by simp) (Or.inl rfl) (by simp) (by simp)
-      · exact hmk (0, 0) (1, 0) (by simp) (Or.inl rfl) (by simp) (by simp)
-      · exact hmk (0, 0) (0, 1) (by simp) (Or.inl rfl) (by simp) (by simp)
-      · exact hmk (1, 1) (0, 1) (by simp) (Or.inr rfl) (by simp) (by simp)
-      · exact hmk (1, 1) (2, 1) (by simp [hs]) (Or.inr rfl) (by simp) (by simp [h2W, h21W])
-      · exact hmk (1, 1) (1, 2) (by simp [hs]) (Or.inr rfl) (by simp) (by simp [h2H, h21H])
-      · exact hmk (1, 1) (2, 2) (by simp [hs]) (Or.inr rfl) (by simp) (by simp [h2W, h21W])]
+      · exact hmk _ _ hp₀₀ hp₁₀ (Or.inl rfl) (by simp)
+      · exact hmk _ _ hp₁₀ hp₀₀ (Or.inl (by simp)) (by simp)
+      · exact hmk _ _ hp₀₁ hp₀₀ (Or.inl (by simp)) (by simp)
+      · exact hmk _ _ hp₀₀ hp₁₀ (Or.inr rfl) (by simp)
+      · exact hmk _ _ hp₁₀ hp₀₀ (Or.inr (by simp [hs])) (by simp [h21W])
+      · exact hmk _ _ hp₀₁ hp₀₀ (Or.inr (by simp [hs])) (by simp [h21H])
+      · exact hmk _ _ hp₁₁ hp₀₀ (Or.inr (by simp [hs])) (by simp [h2W, h21W])]
   simp [Finset.card_insert_of_notMem, h21W, Ne.symm h2W, Ne.symm h2H, Ne.symm h21W, Ne.symm h21H]
 /-- **Strict checkerboard separation:** on `czxCheckerboardCorner = {(0, 0), (1, 1)}`, the
 reduced-state support `ran ρ^norm = im F_R` (dimension `2 ^ 7`) is strictly smaller than
@@ -778,13 +808,14 @@ theorem czxInteriorPlaquettes_czxPlaquetteCorners (p : TorusVertex width height)
   refine ⟨fun hsub ↦ ?_, fun h ↦ by subst h; exact Finset.Subset.rfl⟩
   have h1 := hsub (by simp [czxPlaquetteCorners] : q ∈ czxPlaquetteCorners q)
   have h2 := hsub (by simp [czxPlaquetteCorners] : (q.1 - 1, q.2 - 1) ∈ czxPlaquetteCorners q)
-  simp only [czxPlaquetteCorners, Finset.mem_insert, Finset.mem_singleton, Prod.ext_iff] at h1 h2
   have hc {n : ℕ} [NeZero n] [Fact (2 < n)] {a b : ZMod n}
       (ha : a = b - 1 ∨ a = b) (ha' : a - 1 = b - 1 ∨ a - 1 = b) : a = b :=
     ha.elim (fun h ↦ ha'.elim
       (fun h' ↦ absurd (by linear_combination h - h' : (1 : ZMod n) = 0) one_ne_zero)
       (fun h' ↦ absurd (by linear_combination h - h' : (2 : ZMod n) = 0) zmod_two_ne_zero)) id
-  exact Prod.ext (hc (by tauto) (by tauto)) (hc (by tauto) (by tauto))
+  obtain ⟨h11, h12⟩ := coords_of_mem_czxPlaquetteCorners h1
+  obtain ⟨h21, h22⟩ := coords_of_mem_czxPlaquetteCorners h2
+  exact Prod.ext (hc h11 h21) (hc h12 h22)
 /-- **Parent-Hamiltonian ground-space completeness for the 2D CZX PEPS:** the common kernel of all
 `2 × 2` plaquette parent interactions on the torus is uniquely spanned by
 `stateCoeff (czxPEPS width height)`. Source: arXiv:1106.4752, §III; arXiv:2011.12127, §IV.C.1. -/

@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeProgram
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.LDFilterTrimRefinement
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.SoftLDPrintedNodeTree
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.MergeRounds
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.CanonicalWordTrimTree
 
@@ -103,137 +104,19 @@ theorem valid_oracle_soft_ld_tree_good {L q : ℕ} {K' etaLD w beta : ℝ}
   classical
   intro config hRaw G rG ell width D Bop Etree Dref xi s power count
   let : Nonempty (Fin L → Fin q) := config
-  obtain ⟨hell100, hDc2, hD2, _, _, _, _, _⟩ :=
-    softLDTree_parameter_summary (L := L) hq hw hLD.le
-  change 2 ≤ D at hD2
+  obtain ⟨hell100, _, hD2, _⟩ := softLDTree_parameter_summary (L := L) hq hw hLD.le
   have hwidth : 1 ≤ width := by dsimp only [width]; omega
-  obtain ⟨hDref, hUrefM⟩ := hUref
-  replace hDref : 1 ≤ Dref := by with_reducible exact hDref
-  replace hUrefM : ∀ m : ℕ, 1 ≤ m → m ≤ Nat.clog 2 L →
-      ∃ U : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q)),
-        Submodule.IsCloseTo (1 / 10000 : ℝ) (G (etaLD - 3 * w * (m : ℝ))) U ∧
-        Submodule.IsCloseTo (1 / 10000 : ℝ) U (G (etaLD - 3 * w * (m : ℝ))) ∧
-        ∀ y ∈ U, IsOpenMPS L q Dref (fun z ↦ y z) := by
-    with_reducible exact hUrefM
-  have hrG : 1 ≤ rG := Submodule.one_le_finrank_iff.mpr (spectralSpanLE_ne_bot_nonneg hRaw hLD.le)
-  obtain ⟨hs, _, htail, hfailure⟩ := Real.viable_node_uniform_sampling_size hD2 hrG hbeta hbeta1.le
-  have hs2 : 2 ≤ s := by
-    have h1r : 0 ≤ Real.log (rG : ℝ) := Real.log_nonneg (by exact_mod_cast hrG)
-    have h2r : 0 ≤ Real.log (D : ℝ) := Real.log_nonneg (by exact_mod_cast (show 1 ≤ D by omega))
-    have h3r : 0 ≤ Real.log (1 / beta) := Real.log_nonneg ((one_le_div hbeta).2 hbeta1.le)
-    have hrGR : (1 : ℝ) ≤ rG := by exact_mod_cast hrG
-    have hA : 1 ≤ 1 + Real.log (rG : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta) := by linarith
-    have hceil : 4096 * (rG : ℝ) *
-        (1 + Real.log (rG : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta)) ≤ (s : ℝ) :=
-      Nat.le_ceil _
-    exact_mod_cast (show (2 : ℝ) ≤ s by nlinarith only [hrGR, hA, hceil])
-  obtain ⟨hc1, hsc, hcountPrinted, hcountsq⟩ := merge_single_base_printed_node_bounds hD2 hs2
-  have hcount1 : 1 ≤ count := Nat.mul_pos (pow_pos (by omega) power) (by omega)
-  have hleaf : q ^ width ≤ count := by
-    have hk1 : 1 ≤ ell ^ 2 := Nat.one_le_pow 2 ell (by omega)
-    have hq4 : q ^ width ≤ (4 * ell ^ 2 + 1) * (q * ell ^ 2) ^ (36 * ell + 4 * (ell ^ 2 / ell)) :=
-      (Nat.pow_le_pow_right (by omega) (show width ≤ 8 * ell by dsimp only [width]; omega)).trans
-        (precenter_count_ge_collar_factor q 4 (ell ^ 2) ell (by omega) hk1)
-    have hqD : q ^ width ≤ D :=
-      hq4.trans (by dsimp only [D, softLDGenerateCount]; nlinarith only [hDc2])
-    exact (hqD.trans (Nat.le_self_pow (by omega) D)).trans (Nat.le_mul_of_pos_right _ (by omega))
-  have hxi :=
-    (Real.viable_node_trimming_radius_budget (L := L) (cuts := 0) (Nat.zero_le L) hDref).1
-  have hxi1 : xi ≤ 1 := treeTrimRadius_le_one hDref
   refine ⟨hwidth, ?_⟩
   intro N F target Good
-  have hN : ∀ J : LongIntervalIndex L width, N J ≤ D := fun J ↦
-    (ho.generateMPOFamily J.val.1 J.val.2 J.property.1 J.property.2.1 hq Φ h0 w etaLD D Bop
-      hw hLD.le J.property.2.2 h1 le_rfl le_rfl).1
-  have hpre : ∀ J : LongIntervalIndex L width,
-      IsSoftLDLongIntervalWordFamily hq w etaLD J.val.1 J.val.2 Φ h0
-        (oracleFamilyW width o hq Φ h0 w etaLD D Bop J) := fun J ↦
-    (ho.generateMPOFamily J.val.1 J.val.2 J.property.1 J.property.2.1 hq Φ h0 w etaLD D Bop
-      hw hLD.le J.property.2.2 h1 le_rfl le_rfl).2.2
-  have hGmono {u v : ℝ} (huv : u ≤ v) : G u ≤ G v :=
-    Submodule.spectralSpanLE_mono_cutoff hRaw.eigenvectorBasis hRaw.eigenvalues (by linarith)
-  have hGoodMeas : MeasurableSet Good :=
-    measurableSet_canonicalWordTrimTreeGoodOfTargets hwidth N F power s xi target (3 / 200)
-  have hGoodCompl : intervalSamplingMeasure L q Goodᶜ ≤
-      ((L - 1 : ℕ) : ℝ≥0∞) * ENNReal.ofReal beta := by
-    apply intervalSamplingMeasure_canonicalWordTrimTreeGoodOfTargets_compl_le_of_bound hwidth
-      (by omega) N F hN hxi.le hxi1 hleaf le_rfl target (by norm_num)
-    intro J
-    obtain ⟨⟨p, r⟩, hpr, hrL, hlongJ⟩ := J
-    dsimp only
-    intro hpk hkr S1 S2 hS1 hS2 hd1 hd2
-    obtain ⟨hleft, hright⟩ := clog_two_half_add_one_le (n := r - p) (by omega)
-    obtain ⟨Klev, hKlev⟩ : ∃ Klev, Nat.clog 2 (r - p) = Klev + 1 :=
-      ⟨Nat.clog 2 (r - p) - 1, by omega⟩
-    have hKL' : Klev + 1 ≤ Nat.clog 2 L := by
-      have := Nat.clog_mono_right 2 (show r - p ≤ L by omega); omega
-    let etaJ := etaLD - 3 * w * Klev
-    have hbuffer : 3 * w ≤ etaJ := by
-      have hmul : 3 * w * ((Klev : ℝ) + 1) ≤ 3 * w * (Nat.clog 2 L : ℝ) :=
-        mul_le_mul_of_nonneg_left (by exact_mod_cast hKL') (by positivity)
-      dsimp only [etaJ]; linarith only [hdepth, hmul]
-    have hetaLD : etaJ ≤ etaLD := by
-      have h0K : 0 ≤ 3 * w * (Klev : ℝ) := by positivity
-      dsimp only [etaJ]; linarith only [h0K]
-    have hchild (u v : ℕ) (huv : Nat.clog 2 (v - u) + 1 ≤ Nat.clog 2 (r - p)) :
-        G etaJ ≤ target u v := hGmono (by
-      have hmul : 3 * w * (Nat.clog 2 (v - u) : ℝ) ≤ 3 * w * (Klev : ℝ) :=
-        mul_le_mul_of_nonneg_left (by exact_mod_cast (by omega : _ ≤ Klev)) (by positivity)
-      dsimp only [etaJ]; linarith only [hmul])
-    have hS1' := hS1.of_target_le (Submodule.map_mono (hchild p (p + (r - p) / 2)
-      (by simpa only [Nat.add_sub_cancel_left] using hleft)))
-    have hS2' := hS2.of_target_le (Submodule.map_mono (hchild (p + (r - p) / 2) r
-      (by simpa only [show r - (p + (r - p) / 2) = (r - p) - (r - p) / 2 by omega]
-        using hright)))
-    let Jidx : LongIntervalIndex L width := ⟨(p, r), hpr, hrL, hlongJ⟩
-    obtain ⟨_, _, _, _, e, _, _, _, _, _, _, _, hpc⟩ := hpre Jidx
-    obtain ⟨_, _, _, _, _, heta⟩ := hpc e (fun _ _ ↦ by linarith) (fun _ _ ↦ le_rfl)
-    obtain ⟨Thi, Tlo, Delta, hDelta, _, hupper, hlower, htrade, himprove⟩ :=
-      heta etaJ (by linarith only [hbuffer, hw]) hetaLD
-    let RC := Entropy.regionTensorCoordinates q (interval L p r)
-    have hbad := rankUnitaryHaar_canonical_interval_word_image_failure_le_of_nested_base
-      hpk hkr hD2 hs hc1 hsc (G etaJ) (G (etaJ - 3 * w)) Thi Tlo
-      (spectralSpanLE_ne_bot_nonneg hRaw (by linarith only [hbuffer, hw]))
-      le_rfl hupper hlower hDelta htrade.le (F Jidx)
-      (fun pow Ssub delta hS hdelta ↦ by
-        rw [Entropy.regionTensorCoordinates_eq_exteriorFirst] at hS ⊢
-        exact (himprove pow Ssub delta hS hdelta).2) S1 S2 hS1' hS2' hd1 hd2
-    have hdimThi : Module.finrank ℂ (Thi.map RC.toLinearEquiv.toLinearMap) ≤ rG := by
-      rw [LinearEquiv.finrank_map_eq]
-      have hThi := hupper.finrank_le (by norm_num)
-      replace hThi : Module.finrank ℂ Thi ≤ Module.finrank ℂ (G etaJ) := by
-        with_reducible exact hThi
-      exact hThi.trans (Submodule.finrank_mono (hGmono hetaLD))
-    have hQ : Module.finrank ℂ (adjacentIntervalMerge L q p (p + (r - p) / 2) r hpk hkr S1 S2) ≤
-        D ^ 12 * s ^ 6 :=
-      ((finrank_adjacentIntervalMerge_le hpk hkr S1 S2).trans
-        (Nat.mul_le_mul hd1 hd2)).trans hcountsq
-    refine (measure_mono ?_).trans (hbad.trans (ENNReal.ofReal_le_ofReal
-      (((samplingFailureBound_mono_dim hdimThi).trans (hfailure _ hQ)).trans htail)))
-    intro u hfail himage
-    apply hfail
-    obtain ⟨Uref, hGU, hUG, hUMPS⟩ := hUrefM (Klev + 1) (by omega) hKL'
-    rw [show etaLD - 3 * w * ((Klev + 1 : ℕ) : ℝ) = etaJ - 3 * w by
-      dsimp only [etaJ]; push_cast; ring] at hGU hUG
-    have hsmall : Submodule.IsViable (1 / 400 : ℝ)
-        (⨆ i, (canonicalIntervalRangeSample L q p r s
-          (adjacentIntervalMerge L q p (p + (r - p) / 2) r hpk hkr S1 S2) u).map
-            (wordFamily (F Jidx) power i).toLinearMap)
-        ((G (etaJ - 3 * w)).map RC.toLinearEquiv.toLinearMap) := by
-      rw [iSup_map_wordFamily]
-      exact Submodule.IsCloseTo.of_le himage (by norm_num)
-    have hT : G (etaJ - 3 * w) = target p r :=
-      congrArg G (by dsimp only [etaJ]; rw [hKlev]; push_cast; ring)
-    unfold canonicalSampledIntervalWordTrim intervalFamilyTrimStep
-    dsimp only
-    rw [← hT]
-    exact Submodule.IsCloseTo.of_le (isViable_intervalTrimSubspace_of_reference hDref
-      (by norm_num : (0 : ℝ) ≤ 1 / 10000) (by norm_num : (0 : ℝ) ≤ 1 / 400) hxi hGU hUG
-      hUMPS _ hsmall) (by linarith only [(Real.viable_node_trimming_radius_budget (L := L)
-        (D := Dref) (show r - p - 1 ≤ L by omega) hDref).2])
-  refine ⟨⟨hell100, hD2, hcount1, hcountPrinted, hleaf, hxi, hxi1⟩, hGoodMeas, hGoodCompl,
-    fun U ↦ finrank_balancedIntervalSpace_canonicalWordTrimOperation_le_of_bound hwidth (by omega)
-      N F hN hxi.le hxi1 hleaf le_rfl U 0 L (Nat.zero_le L) le_rfl,
+  obtain ⟨⟨hcount1, hcountPrinted, hleaf, hxi, hxi1⟩, hGoodMeas, hGoodCompl, hfinrank⟩ :=
+    soft_ld_tree_good_of_word_families hLD hq hw hdepth hbeta hbeta1 Φ h0 hUref.1 hUref.2 hwidth
+      (N := N) (oracleFamilyW width o hq Φ h0 w etaLD D Bop)
+      (fun J ↦ (ho.generateMPOFamily J.val.1 J.val.2 J.property.1 J.property.2.1 hq Φ h0 w etaLD
+        D Bop hw hLD.le J.property.2.2 h1 le_rfl le_rfl).1)
+      (fun J ↦ (ho.generateMPOFamily J.val.1 J.val.2 J.property.1 J.property.2.1 hq Φ h0 w etaLD
+        D Bop hw hLD.le J.property.2.2 h1 le_rfl le_rfl).2.2)
+  exact ⟨⟨hell100, hD2, hcount1, hcountPrinted, hleaf, hxi, hxi1⟩, hGoodMeas, hGoodCompl,
+    fun U ↦ hfinrank U 0 L (Nat.zero_le L) le_rfl,
     fun U hU ↦ (isViable_fullInterval_iff_isCloseTo _ _).mp
       (by simpa only [Nat.sub_zero, target] using hU.1)⟩
 

@@ -83,6 +83,11 @@ variable {ι} {κ : Type*} [Fintype κ]
 def regularSiteMap (a : (ι → G) → κ → ℂ) : ((ι → G) → ℂ) →ₗ[ℂ] (κ → ℂ) :=
   Matrix.mulVecLin (fun s η => a η s)
 
+omit [Group G] [DecidableEq G] [Fintype κ] in
+/-- The coefficient of the site map is its finite contraction over the incident labels. -/
+theorem regularSiteMap_apply (a : (ι → G) → κ → ℂ) (x : (ι → G) → ℂ) (s : κ) :
+    regularSiteMap a x s = ∑ η, a η s * x η := rfl
+
 omit [Group G] [Fintype κ] in
 @[simp]
 theorem toMatrix_regularSiteMap (a : (ι → G) → κ → ℂ) :

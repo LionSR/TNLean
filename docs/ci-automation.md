@@ -7,7 +7,7 @@ Lean and the blueprint tools.
 |----------|------|--------------|
 | `pr-ci.yml` | every push to a pull request | The checks below. |
 | `pr-review.yml` | PR CI passed | One model review: `.github/prompts/review.md`. |
-| `nightly.yml` | 19:23 UTC on `main`; on dispatch, any branch | `lake build`, `checkdecls` for every cited declaration, the source policies, and `blueprint.yml`. |
+| `nightly.yml` | 19:23 UTC on `main`; on dispatch, any branch | `lake build` with the comparison in `verification/area-law`, `checkdecls` for every cited declaration, the source policies, and `blueprint.yml`. |
 | `nightly-fix.yml` | Nightly CI failed on `main` | The agent repairs `main` through one pull request: `.github/prompts/nightly-fix.md`. |
 | `blueprint.yml` | called by `nightly.yml`; on dispatch | Web pages, a browser check of every page, print volumes, paper-gap PDFs, badges, publication. |
 | `docgen.yml` | weekly; on dispatch | API documentation. |

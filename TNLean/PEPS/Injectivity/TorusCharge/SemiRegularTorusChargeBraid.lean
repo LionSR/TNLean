@@ -294,11 +294,12 @@ theorem thetaMatrix_sq_mul_eq_blockDiagonal (U : G →* Matrix X X ℂ) {K : ℕ
         · rw [Fintype.sum_prod_type]; simp only [Matrix.blockDiagonal'_apply_eq,
             Matrix.kronecker_apply, Matrix.one_apply, ↓reduceDIte]
           by_cases heb : e = b
-          · subst e; simp
+          · subst e; simp only [↓reduceIte, mul_ite, mul_one, mul_zero, ite_mul, zero_mul,
+              Finset.sum_ite_eq', Finset.mem_univ]
           · simp [heb]
         · exact fun k _ hki => Finset.sum_eq_zero fun _ _ => by
             rw [Matrix.blockDiagonal'_apply_ne _ _ _ (Ne.symm hki), zero_mul]
-        · simp
+        · exact fun h => (h (Finset.mem_univ _)).elim
       · rw [dite_eq_right hji, Fintype.sum_sigma]
         refine (Finset.sum_eq_zero fun k _ => Finset.sum_eq_zero fun _ _ => ?_).symm
         by_cases hkj : j = k
@@ -325,10 +326,11 @@ theorem thetaMatrix_sq_mul_eq_blockDiagonal (U : G →* Matrix X X ℂ) {K : ℕ
         · simp [emb, hji], Matrix.mulVec_single_one]⟩
     have hchar := (Representation.char_iso eS).symm
     rw [show F.range.toRepresentation.character 1 = (d i : ℂ) by
-      rw [hchar, Representation.char_one]; simp, hchar, hmult i] at hsq
+      rw [hchar, Representation.char_one, Module.finrank_fin_fun], hchar, hmult i] at hsq
     rw [show thetaMatrix U ^ 2 = LinearMap.toMatrix' (Representation.thetaOperator ρ ^ 2) by
       rw [pow_two, pow_two, thetaMatrix, ← LinearMap.toMatrix'_comp]; rfl,
-      LinearMap.toMatrix'_mulVec, hsq]; simp
+      LinearMap.toMatrix'_mulVec, hsq]; simp only [Complex.natCast_re, Nat.cast_nonneg,
+        Real.sqrt_div, Complex.ofReal_div]
   have hthetaQ : thetaMatrix U ^ 2 * Q = Q * Matrix.blockDiagonal' (fun i =>
       (Real.sqrt ((d i : ℝ) / (m i : ℝ)) : ℂ) •
         (1 : Matrix (Fin (d i) × Fin (m i)) (Fin (d i) × Fin (m i)) ℂ)) := by
@@ -340,7 +342,7 @@ theorem thetaMatrix_sq_mul_eq_blockDiagonal (U : G →* Matrix X X ℂ) {K : ℕ
         Pi.smul_apply, Matrix.col_apply]; ring
     · exact fun k _ hki => Finset.sum_eq_zero fun _ _ => by
         rw [Matrix.blockDiagonal'_apply_ne _ _ _ hki, mul_zero]
-    · simp
+    · exact fun h => (h (Finset.mem_univ _)).elim
   rw [hreg g, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hthetaQ, Matrix.mul_assoc Q]
   congr 2; simp only [blockMultiplicityRepresentation, MonoidHom.coe_mk, OneHom.coe_mk,
     ← Matrix.blockDiagonal'_mul]; congr 1; funext i; rw [Matrix.smul_mul, Matrix.one_mul]
@@ -724,7 +726,7 @@ theorem norm_character_eq_finrank_of_mem_center {G : Type*} [Group G]
   have hd : (0 : ℝ) < Module.finrank ℂ H :=
     Nat.cast_pos.mpr (Representation.finrank_pos_of_isIrreducible σ)
   rw [norm_div, Complex.norm_natCast, div_pow, div_eq_one_iff_eq (pow_ne_zero 2 hd.ne')] at h1
-  nlinarith [norm_nonneg (σ.character k)]
+  nlinarith only [h1, norm_nonneg (σ.character k)]
 
 section MainBraidTheorems
 variable {G X : Type*} [Group G] [Fintype G] [DecidableEq G] [Fintype X] [DecidableEq X]
@@ -959,12 +961,12 @@ theorem exists_semiRegular_torusChargeFluxBraidExperiment_regimes
   · intro hdim k
     have h1 := (norm_character_div_finrank_sq_eq_one_of_finrank_eq_one σ hσ hdim k).1
     rw [norm_div, Complex.norm_natCast, hdim, Nat.cast_one, div_one] at h1
-    rw [hdim, Nat.cast_one]; nlinarith [norm_nonneg (σ.character k)]
+    rw [hdim, Nat.cast_one]; nlinarith only [h1, norm_nonneg (σ.character k)]
   · intro k hlt ψ₀ ψf
     obtain ⟨_, _, _, _, _, _, _, _, _, _, hprob, hrejp, _, _⟩ := hexp k
     have hsq_lt : ‖σ.character k / (Module.finrank ℂ H : ℂ)‖ ^ 2 < 1 := by
       rw [norm_div, Complex.norm_natCast, div_pow, div_lt_one (pow_pos hd_pos 2)]
-      nlinarith [norm_nonneg (σ.character k)]
+      exact pow_lt_pow_left₀ hlt (norm_nonneg _) two_ne_zero
     have hrp :
         0 < ‖WithLp.toLp 2 (P.measOp false *ᵥ ψf)‖ ^ 2 / ‖WithLp.toLp 2 ψ₀‖ ^ 2 :=
       hrejp ▸ by linarith
@@ -973,7 +975,7 @@ theorem exists_semiRegular_torusChargeFluxBraidExperiment_regimes
     have hlt_sq :=
       norm_character_div_finrank_sq_lt_one_of_injective_not_mem_center σ hσ hfaith hnc
     rw [norm_div, Complex.norm_natCast, div_pow, div_lt_one (pow_pos hd_pos 2)] at hlt_sq
-    nlinarith [norm_nonneg (σ.character k)]
+    exact lt_of_pow_lt_pow_left₀ 2 hd_pos.le hlt_sq
 
 end MainBraidTheorems
 end SemiRegularBraidExperiment

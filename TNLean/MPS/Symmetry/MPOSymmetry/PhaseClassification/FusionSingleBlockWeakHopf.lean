@@ -36,6 +36,9 @@ open scoped BigOperators Matrix
 
 namespace MPSTensor.MPOSymmetry
 
+-- `simp` would otherwise search for a nonemptiness instance of every index type it meets.
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero
+
 section SingleBlockWeakHopfHelpers
 
 variable {r : ℕ} {m : Fin r → ℕ}

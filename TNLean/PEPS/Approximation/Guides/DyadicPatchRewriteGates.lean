@@ -356,11 +356,11 @@ theorem exists_junctionResize (party : ℕ × ℕ × ℕ → ι) (ph : ι) (M : 
       have h2 := mem_closedBall.1 hy
       refine mem_ball.2 ?_
       have := dist_triangle4 z (blockCorner (ν * m) k) y o
-      nlinarith
+      nlinarith only [hc, hm0, hrm, hky, h1, h2, this]
     · obtain ⟨c, hc', hz⟩ := mem_iUnion₂.1 hz
       rw [Finset.mem_singleton] at hc'
       subst hc'
-      exact mem_ball.2 ((mem_closedBall.1 hz).trans_lt (by nlinarith))
+      exact mem_ball.2 ((mem_closedBall.1 hz).trans_lt (by nlinarith only [hc, hm0, hrm, hum]))
   · calc ((s.image (blockCorner (ν * m))).card : ℝ) ≤ s.card := by
           exact_mod_cast Finset.card_image_le
       _ ≤ _ := hcard
@@ -426,13 +426,13 @@ theorem exists_directRepainting (party : ℕ × ℕ × ℕ → ι) (ph : ι) (M 
   set K : Set (ℝ × ℝ) := B ∪ ⋃ h ∈ corners, closedBall h (2 * R)
   have hK : K ⊆ closedBall o ((1 / 2 + 2 * ε₀) * n) := by
     rintro y (hy | hy)
-    · exact mem_closedBall.2 ((hBo y hy).trans (by nlinarith))
+    · exact mem_closedBall.2 ((hBo y hy).trans (by linarith))
     · obtain ⟨h, hh, hy⟩ := mem_iUnion₂.1 hy
       refine mem_closedBall.2 ?_
       have := dist_triangle y h o
       have := hBo h (hcornersB h hh).1
       have := mem_closedBall.1 hy
-      nlinarith
+      linarith
   obtain ⟨net, hcard, hcov, hnear⟩ := exists_netCover hun (by positivity) hK
   let G : GuidePatchRewrite ι :=
     { old := blockGuide n (levelLabels M (oldParty party j') (newParty party j') ph done)
@@ -457,7 +457,7 @@ theorem exists_directRepainting (party : ℕ × ℕ × ℕ → ι) (ph : ι) (M 
       refine ⟨b, hb, ?_⟩
       have h1 := mem_closedBall.1 hz
       have := dist_triangle4 z (blockCorner (ν * n) k) y b
-      nlinarith
+      nlinarith only [hc, hn0, hRn, hky, hyb, h1, this]
     · obtain ⟨h, hh, hz⟩ := mem_iUnion₂.1 hz
       refine ⟨h, (hcornersB h hh).1, (mem_closedBall.1 hz).trans_lt (by nlinarith)⟩
   · intro Q hQ

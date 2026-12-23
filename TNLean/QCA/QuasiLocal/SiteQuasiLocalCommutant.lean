@@ -226,6 +226,7 @@ theorem range_localObservable_union (X : V → Type*) [∀ v, Fintype (X v)] [�
       U.map (bipartiteLocalAlgebraEquiv hΛΓ).toStarAlgHom := by
     rw [StarSubalgebra.map_le_iff_le_comap]
     intro A _
+    rw [StarSubalgebra.mem_comap]
     refine StarSubalgebra.mem_map.mpr
       ⟨localInclusion (X := X) Finset.subset_union_left (CStarMatrix.ofMatrix A), ?_,
         bipartiteLocalAlgebraEquiv_localInclusion_left hΛΓ (CStarMatrix.ofMatrix A)⟩
@@ -237,6 +238,7 @@ theorem range_localObservable_union (X : V → Type*) [∀ v, Fintype (X v)] [�
       U.map (bipartiteLocalAlgebraEquiv hΛΓ).toStarAlgHom := by
     rw [StarSubalgebra.map_le_iff_le_comap]
     intro B _
+    rw [StarSubalgebra.mem_comap]
     refine StarSubalgebra.mem_map.mpr
       ⟨localInclusion (X := X) Finset.subset_union_right (CStarMatrix.ofMatrix B), ?_,
         bipartiteLocalAlgebraEquiv_localInclusion_right hΛΓ (CStarMatrix.ofMatrix B)⟩
@@ -436,9 +438,10 @@ private lemma reindex_kronecker_one_eq_localInclusion {Λ Δ : Finset V} (h : Λ
   apply CStarMatrix.ext
   intro x y
   change CStarMatrix.ofMatrix.symm B (restrictConfig h x) (restrictConfig h y) *
-      (if (splitConfigEquiv h x).2 = (splitConfigEquiv h y).2 then 1 else 0) =
-    CStarMatrix.ofMatrix.symm (localInclusion h B) x y
-  rw [localInclusion_apply_split]
+      (1 : Matrix (ManyBody.RegionConfig X (Δ \ Λ)) (ManyBody.RegionConfig X (Δ \ Λ)) ℂ)
+        (splitConfigEquiv h x).2 (splitConfigEquiv h y).2 = _
+  rw [Matrix.one_apply]
+  exact (localInclusion_apply_split h B x y).symm
 
 /-- A quasi-local observable has exact support in `Λ` if and only if it commutes with every
 observable supported in a finite region disjoint from `Λ`. -/

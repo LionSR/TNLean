@@ -582,6 +582,9 @@ noncomputable def czxRectangleSimpleDualBoundary (xStart yStart w h : ℕ)
 
 /-! ### Bounded coordinate rectangle specializations -/
 
+-- Unification of open-region weights must not unfold their defining sums.
+attribute [local irreducible] openRegionWeight
+
 section BoundedRectangleCorollaries
 
 variable (xStart yStart w h : ℕ) (hw : 0 < w) (hh : 0 < h)

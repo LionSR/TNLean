@@ -58,6 +58,11 @@ $$
 
 open scoped Matrix Kronecker BigOperators ComplexOrder
 
+/- These `simp` lemmas search for an `IsEmpty` instance on every index type they meet, which
+dominates the elaboration of this file. -/
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero IsEmpty.exists_iff IsEmpty.forall_iff
+  Matrix.trace_eq_zero_of_isEmpty Matrix.dotProduct_of_isEmpty
+
 namespace MPOTensor
 
 /-! ### Bundled factor-and-gate transport datum -/
@@ -777,7 +782,7 @@ theorem IsMPU.exists_twoSided_raw_sourceFactor_transport_to_canonicalFormII_of_t
       (twoSidedSourceFactorsOf S₁ S₂ L R hG₁ hG₂) hR.supportProj
       (sourceFactors (V.blockOp k) hV.ρ hV.ρ_posDef)) := by
   obtain ⟨hr, hℓ⟩ := hU.sandwiched_sourceRanks_blockOp_eq_raw_of_three_sq_le hk hT
-  exact core_twoSided_raw_sourceFactor_transport hU (by nlinarith) hL hR hT hr hℓ
+  exact core_twoSided_raw_sourceFactor_transport hU (by linarith) hL hR hT hr hℓ
     S₁ S₂ hG₁ hG₂ hV hmpo
 
 /-- **Unconditional two-sided raw blocked source-factor and gate transport at $k = D^4$.**

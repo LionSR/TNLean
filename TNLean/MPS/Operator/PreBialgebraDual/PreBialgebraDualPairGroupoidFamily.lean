@@ -67,6 +67,15 @@ theorem lift_mul (M N : Matrix (Fin 2) (Fin 2) ℂ) :
 theorem lift_one : lift 1 = 1 := by
   simp only [lift, ← Matrix.blockDiagonal'_one]; congr 1; funext _; simp
 
+/-- The matrix `W` carried to the diagonal `{(a, a)}` of the product bond by the fusion
+isometry has entry `W a c` at `((a, a), (c, c))` and vanishes elsewhere. -/
+theorem embed_mul_lift_mul_conjTranspose_apply (W : Matrix (Fin 2) (Fin 2) ℂ) (a b c e : Fin 2) :
+    (embed * lift W * embedᴴ) (a, b) (c, e) = if a = b ∧ c = e then W a c else 0 := by
+  simp only [Matrix.mul_apply, embed, lift, Matrix.blockDiagonal'_apply,
+    Matrix.conjTranspose_apply, Fintype.sum_sigma, Fintype.sum_prod_type, Finset.univ_unique,
+    Fin.default_eq_zero, Finset.sum_singleton, Matrix.one_apply, Matrix.kroneckerMap_apply]
+  fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases e <;> simp [Fin.sum_univ_two]
+
 end PairGroupoid
 
 section PairGroupoidModel
@@ -96,13 +105,14 @@ private theorem pgConj_rec {U V : Matrix (Fin 2) (Fin 2) ℂ} (hVU : V * U = 1) 
     by_cases hik : i = k
     · subst hik; rw [Finset.sum_eq_single i]
       · ext ⟨a, b⟩ ⟨c, e⟩
-        simp only [unit, ↓reduceIte, Matrix.kroneckerMap_apply, Matrix.mul_apply, embed, lift,
-          Matrix.blockDiagonal'_apply, Matrix.conjTranspose_apply, Fintype.sum_sigma,
-          Finset.univ_unique, Fin.default_eq_zero, Finset.sum_singleton, Fintype.sum_prod_type,
-          Matrix.one_apply, Matrix.single_apply]
-        rcases pair i with ⟨p, q⟩
-        fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases e <;>
-          fin_cases p <;> fin_cases q <;> simp
+        rw [embed_mul_lift_mul_conjTranspose_apply, Matrix.kroneckerMap_apply]
+        simp only [unit, ↓reduceIte, Matrix.single_apply]
+        rw [← ite_and, ite_zero_mul_ite_zero, mul_one]
+        refine if_congr ⟨?_, ?_⟩ rfl rfl
+        · rintro ⟨⟨ha, hc⟩, hb, he⟩
+          exact ⟨⟨ha.symm.trans hb, hc.symm.trans he⟩, ha, hc⟩
+        · rintro ⟨⟨hab, hce⟩, ha, hc⟩
+          exact ⟨⟨ha, hc⟩, ha.trans hab, hc.trans hce⟩
       · intro j _ hji; simp [unit, hji.symm]
       · intro h; exact absurd (Finset.mem_univ i) h
     · have hl : ∑ j : Fin 4, unit (i, j) ⊗ₖ unit (j, k) = 0 :=

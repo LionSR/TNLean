@@ -59,6 +59,9 @@ noncomputable section
 
 namespace MPSTensor.MPOSymmetry
 
+-- `simp` would otherwise search for a nonemptiness instance of every index type it meets.
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero
+
 section VirtualBondGaugeTransport
 
 variable {d r s : ℕ} {χ : Fin r → ℕ} {D : Fin s → ℕ}

@@ -128,7 +128,7 @@ theorem pow_ceil_mul_le {θ M₀ : ℝ} (hθ0 : 0 < θ) (hθ1 : θ < 1) (hM : 0 
     rw [Real.exp_neg, Real.exp_add, Real.exp_log hM, ← Real.log_pow, Real.exp_log (by positivity)]
   calc θ ^ t * M₀ ≤ Real.exp (-x) * M₀ := by
         rw [hθt]
-        exact mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr (by linarith)) hM.le
+        exact mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr (by linarith only [htx])) hM.le
     _ = ((n : ℝ) ^ K)⁻¹ := by
         rw [hx, mul_inv, mul_comm, ← mul_assoc, mul_inv_cancel₀ hM.ne', one_mul]
 
@@ -164,13 +164,13 @@ theorem radius_le_frustrationFreeRadiusConstant {R : ℕ} {J Δ C₀ : ℝ} (hJ 
   have hn0 : (0 : ℝ) ≤ n := by positivity
   have hpow : ∀ a : ℝ, a ≤ ρ → (n : ℝ) ^ a ≤ (n : ℝ) ^ ρ := fun a ha ↦
     Real.rpow_le_rpow_of_exponent_le hn1 ha
-  have hnρ : 1 ≤ (n : ℝ) ^ ρ := Real.one_le_rpow hn1 (by linarith)
+  have hnρ : 1 ≤ (n : ℝ) ^ ρ := Real.one_le_rpow hn1 (by linarith only [hρε', hε35])
   have hlog : Real.log n ≤ 2 * (n : ℝ) ^ ρ := by
     have h := Real.log_le_rpow_div hn0 (show (0 : ℝ) < 3 / 5 by norm_num)
     have h2 : (n : ℝ) ^ ((3 : ℝ) / 5) / (3 / 5) ≤ 2 * (n : ℝ) ^ ((3 : ℝ) / 5) := by
       have : (0 : ℝ) ≤ (n : ℝ) ^ ((3 : ℝ) / 5) := by positivity
-      linarith
-    linarith [hpow _ hρ]
+      linarith only [this]
+    linarith only [hpow _ hρ, hρ, hpow, hnρ, h]
   set x := Real.log (Real.exp ((I + 3 * (n : ℝ) ^ ((3 : ℝ) / 5)) / 2)) + K * Real.log n
   have hxeq : x = (I + 3 * (n : ℝ) ^ ((3 : ℝ) / 5)) / 2 + K * Real.log n := by
     simp only [x, Real.log_exp]
@@ -185,14 +185,14 @@ theorem radius_le_frustrationFreeRadiusConstant {R : ℕ} {J Δ C₀ : ℝ} (hJ 
     have h2 := hpow _ hρ
     have h3 : (K : ℝ) * Real.log n ≤ K * (2 * (n : ℝ) ^ ρ) :=
       mul_le_mul_of_nonneg_left hlog (Nat.cast_nonneg K)
-    nlinarith
+    nlinarith only [h1, h2, h3]
   have hC₀' : 0 ≤ C₀ / 2 + 3 / 2 + 2 * K := by positivity
   have ht : (⌈x / lam⌉₊ : ℝ) ≤ ((C₀ / 2 + 3 / 2 + 2 * K) / lam + 1) * (n : ℝ) ^ ρ := by
     have h1 : (⌈x / lam⌉₊ : ℝ) ≤ x / lam + 1 := (Nat.ceil_lt_add_one (by positivity)).le
     have h2 : x / lam ≤ (C₀ / 2 + 3 / 2 + 2 * K) / lam * (n : ℝ) ^ ρ := by
       rw [div_mul_eq_mul_div]
       exact div_le_div_of_nonneg_right hxle hlam.le
-    nlinarith [div_nonneg hC₀' hlam.le]
+    linarith only [div_nonneg hC₀' hlam.le, hnρ, h1, h2]
   rw [frustrationFreeRadiusConstant, Nat.cast_mul, mul_assoc]
   exact mul_le_mul_of_nonneg_left ht (Nat.cast_nonneg _)
 
@@ -247,7 +247,8 @@ private lemma norm_sweepOp_kronecker_excited_le {q R : ℕ} {J Δ : ℝ} (hJ : 0
     rw [sub_dotProduct, smul_dotProduct, dotProduct_comm (WithLp.ofLp Ω)]
     have hΩΩ : WithLp.ofLp Ω ⬝ᵥ star (WithLp.ofLp Ω) = 1 := by
       have := EuclideanSpace.inner_eq_star_dotProduct Ω Ω
-      rw [inner_self_eq_norm_sq_to_K, hΩ] at this; simpa using this.symm
+      rw [inner_self_eq_norm_sq_to_K, hΩ] at this; simpa only [Complex.coe_algebraMap,
+          Complex.ofReal_one, one_pow] using this.symm
     rw [dotProduct_comm] at hΩΩ
     rw [hΩΩ, smul_eq_mul, mul_one, dotProduct_comm, sub_self]
   simpa only [Matrix.toEuclideanCLM_toLp] using hff.norm_sweepOp_pow_apply_le hJ hΔ c t horth

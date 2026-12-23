@@ -112,7 +112,8 @@ lemma A_apply_aRow_aCol (a : Fin 4) : A a (aRow a) (aCol a) = sVal a := by
 units supported at four pairwise-distinct positions. -/
 lemma A_apply_ne_zero (a a' : Fin 4) (h : a ≠ a') :
     A a' (aRow a) (aCol a) = 0 := by
-  fin_cases a <;> fin_cases a' <;> simp_all [A, aRow, aCol]
+  revert h
+  fin_cases a <;> fin_cases a' <;> simp [A, aRow, aCol]
 
 /-- Every letter's nonzero value is nonzero. -/
 lemma sVal_ne_zero (a : Fin 4) : sVal a ≠ 0 := by fin_cases a <;> norm_num [sVal]
@@ -162,69 +163,53 @@ lemma R_isInjective : Kraus.IsInjective R := by
 
 /-! ### The rank-one closed form of `transferMap R` -/
 
-/-- Conjugating a matrix by a rank-one operator gives another rank-one operator, scaled
-by the bilinear pairing of the second factor against the conjugated matrix. -/
-private lemma vecMulVec_conj (n : Type*) [Fintype n]
-    (u v : n → ℂ) (X : Matrix n n ℂ) :
-    Matrix.vecMulVec u v * X * (Matrix.vecMulVec u v)ᴴ =
-      (v ⬝ᵥ (X.mulVec (star v))) • Matrix.vecMulVec u (star u) := by
-  ext i j
-  simp only [Matrix.mul_apply, Matrix.vecMulVec_apply, Matrix.conjTranspose_apply,
-    Matrix.smul_apply, smul_eq_mul, Matrix.mulVec, dotProduct, Pi.star_apply,
-    Finset.mul_sum, Finset.sum_mul, star_mul']
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr₂ fun k _ x _ ↦ ?_
-  ring
+/-- The letters of `R` are indexed bijectively by the target matrix units of
+`R_eq_single`. -/
+private lemma letterIndex_bijective : Function.Bijective fun x : Fin 4 × Fin 4 =>
+    (bondEquiv (aRow x.1, aRow x.2), bondEquiv (aCol x.1, aCol x.2)) := by
+  have hinj : ∀ a b : Fin 4, aRow a = aRow b → aCol a = aCol b → a = b := by decide
+  refine Finite.injective_iff_bijective.mp fun x y h => ?_
+  obtain ⟨hrow, hcol⟩ := Prod.ext_iff.mp h
+  have hr := Prod.ext_iff.mp (bondEquiv.injective hrow)
+  have hc := Prod.ext_iff.mp (bondEquiv.injective hcol)
+  exact Prod.ext (hinj _ _ hr.1 hc.1) (hinj _ _ hr.2 hc.2)
+
+/-- Every nonzero value of a letter is real. -/
+private lemma star_sVal (a : Fin 4) : star (sVal a) = sVal a := by
+  rw [← A_apply_aRow_aCol]
+  exact A_star_eq a (aRow a) (aCol a)
 
 /-- The fixed diagonal matrix spanning the rank-one image of `transferMap R`
 (`transferMap_R_eq`). -/
 def fixedDiag : Matrix (Fin 4) (Fin 4) ℂ := Matrix.diagonal (fun a => (sVal a) ^ 2)
 
 /-- **The closed form of `transferMap R`.** Every image is a scalar
-multiple of the fixed matrix `fixedDiag`: the outer-product structure of `R p q`
-(`R_eq_vecMulVec`, via `vecMulVec_conj`) reduces the doubled sum over the `16` letters
-to a product of two single-letter Frobenius pairings, one contracting against
-`fixedDiag` and the other against `X`'s diagonal entries. -/
+multiple of the fixed matrix `fixedDiag`: the letters of `R` are the scaled matrix units
+`((25/32) * sVal a * sVal b) • single a b 1` (`R_eq_single`), and the conjugate of `X` by
+`single a b 1` is `X b b • single a a 1`. -/
 lemma transferMap_R_eq (X : Matrix (Fin 4) (Fin 4) ℂ) :
     Kraus.mapLM R X =
       ((25/32 : ℂ) ^ 2 * ∑ b : Fin 4, (sVal b) ^ 2 * X b b) • fixedDiag := by
-  rw [Kraus.transferMap_apply, Fintype.sum_prod_type]
-  have hterm : ∀ p q : Fin 4,
-      R (p, q) * X * (R (p, q))ᴴ =
-      (25/32 : ℂ) ^ 2 •
-        ((fun b => A b (bondBit2 p) (bondBit2 q)) ⬝ᵥ
-          (X.mulVec (fun b => A b (bondBit2 p) (bondBit2 q)))) •
-        Matrix.vecMulVec (fun a => A a (bondBit1 p) (bondBit1 q))
-          (fun a => A a (bondBit1 p) (bondBit1 q)) := by
-    intro p q
-    rw [R_eq_vecMulVec p q, Matrix.conjTranspose_smul]
-    simp only [smul_mul_assoc, mul_smul_comm, smul_smul]
-    rw [vecMulVec_conj (Fin 4) (fun a => A a (bondBit1 p) (bondBit1 q))
-      (fun b => A b (bondBit2 p) (bondBit2 q)) X]
-    have hstarv : star (fun b => A b (bondBit2 p) (bondBit2 q)) =
-        fun b => A b (bondBit2 p) (bondBit2 q) := by
-      funext b
-      exact A_star_eq b (bondBit2 p) (bondBit2 q)
-    have hstaru : star (fun a => A a (bondBit1 p) (bondBit1 q)) =
-        fun a => A a (bondBit1 p) (bondBit1 q) := by
-      funext a
-      exact A_star_eq a (bondBit1 p) (bondBit1 q)
-    rw [hstarv, hstaru, smul_smul]
+  have h25 : star (25/32 : ℂ) = 25/32 := by
+    rw [show (25/32 : ℂ) = ((25/32 : ℝ) : ℂ) by norm_num]
+    exact Complex.conj_ofReal _
+  have hterm (a b : Fin 4) :
+      R (bondEquiv (aRow a, aRow b), bondEquiv (aCol a, aCol b)) * X *
+          (R (bondEquiv (aRow a, aRow b), bondEquiv (aCol a, aCol b)))ᴴ =
+        Matrix.single a a ((25/32 : ℂ) ^ 2 * (sVal b ^ 2 * X b b) * sVal a ^ 2) := by
+    rw [R_eq_single, Matrix.conjTranspose_smul, Matrix.conjTranspose_single, star_one,
+      star_mul', star_mul', h25, star_sVal, star_sVal, smul_mul_assoc, smul_mul_assoc,
+      mul_smul_comm, Matrix.single_mul_mul_single, Matrix.smul_single, Matrix.smul_single]
     congr 1
-    have hstar25 : star (25/32 : ℂ) = 25/32 := by
-      rw [show (25/32 : ℂ) = ((25/32 : ℝ) : ℂ) by norm_num]
-      exact Complex.conj_ofReal _
-    rw [hstar25]
+    simp only [smul_eq_mul]
     ring
-  simp_rw [hterm]
-  ext a a'
-  simp only [Fin.sum_univ_four, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul,
-    dotProduct, Matrix.mulVec, bondBit1, bondBit2, fixedDiag, Matrix.diagonal_apply,
-    A, sVal, Matrix.single_apply, Matrix.vecMulVec]
-  by_cases h : a = a'
-  · subst a'
-    fin_cases a <;> norm_num <;> ring
-  · fin_cases a <;> fin_cases a' <;> simp_all
+  rw [Kraus.transferMap_apply, ← letterIndex_bijective.sum_comp, Fintype.sum_prod_type]
+  simp only [hterm]
+  rw [fixedDiag, ← Matrix.sum_single_eq_diagonal, Finset.smul_sum]
+  refine Finset.sum_congr rfl fun a _ => ?_
+  rw [Matrix.smul_single, smul_eq_mul, Finset.mul_sum, Finset.sum_mul]
+  exact (map_sum (Matrix.singleAddMonoidHom (α := ℂ) a a)
+    (fun b => (25/32 : ℂ) ^ 2 * (sVal b ^ 2 * X b b) * sVal a ^ 2) Finset.univ).symm
 
 /-- The rank-one image scalar, evaluated at the fixed matrix `fixedDiag` itself, is
 exactly `337/512`: `transferMap R` is idempotent up to this scalar

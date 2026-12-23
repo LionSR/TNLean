@@ -147,7 +147,7 @@ private theorem unit_mass {A : Type*} [Fintype A] (f : EuclideanSpace ℂ A) (hf
     ∑ a, f a * star (f a) = 1 := by
   change f.ofLp ⬝ᵥ star f.ofLp = 1
   rw [← EuclideanSpace.inner_eq_star_dotProduct, inner_self_eq_norm_sq_to_K, hf]
-  simp
+  simp only [Complex.coe_algebraMap, Complex.ofReal_one, one_pow]
 
 private theorem trace_out_unit_factor {A P C : Type*} [Fintype P] [Fintype C]
     (f : A × P → ℂ) (g : C → ℂ) (hg : ∑ r, g r * star (g r) = 1) :
@@ -193,14 +193,17 @@ theorem regionState_tileProduct_data (hL : 3 * m ≤ L) (hw : w < m) (hq : 2 ≤
     · simp [g]
     · intro b _ hb
       simp [g, hb]
-    · simp
+    · simp only [Finset.mem_univ, not_true_eq_false, RCLike.star_def, mul_eq_zero, map_eq_zero,
+        or_self, IsEmpty.forall_iff]
   have coeff (σ) : Ψ σ = u k ((e σ).1, (e σ).2.1) * g (e σ).2.2 := by
     let δ := (cutEquiv _ (unmarked L t) σ).2
     let a := freeCoords hL hw q t ((cutEquiv _ (unmarked L t) σ).1)
-    change (if δ = markerBasis hq t then ∏ l, u l (a l) else 0) =
-      u k (a k) * (if δ = markerBasis hq t then ∏ l : {l : Idx L t // l ≠ k}, u l (a l) else 0)
-    rw [Fintype.prod_eq_mul_prod_subtype_ne _ k]
-    split <;> simp
+    by_cases hδ : δ = markerBasis hq t
+    · refine (ite_eq_left hδ).trans
+        ((Fintype.prod_eq_mul_prod_subtype_ne (fun l ↦ u l (a l)) k).trans ?_)
+      exact congrArg (u k (a k) * ·) (ite_eq_left hδ).symm
+    · refine (ite_eq_right hδ).trans ((mul_zero (u k (a k))).symm.trans ?_)
+      exact congrArg (u k (a k) * ·) (ite_eq_right hδ).symm
   have he : Ψ.ofLp ∘ e.symm = fun x ↦ u k (x.1,x.2.1) * g x.2.2 := by
     funext x
     simpa only [Function.comp_apply, Equiv.apply_symm_apply] using coeff (e.symm x)

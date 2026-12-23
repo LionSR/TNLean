@@ -95,6 +95,36 @@ def traceProjector : Matrix (Fin 4) (Fin 4) ℂ :=
      0, 0, 0, 0;
      1 / 2, 0, 0, 1 / 2]
 
+/-- A scaled matrix unit doubled with its complex conjugate. -/
+private lemma kroneckerMap_smul_single_conj {c w : ℂ} (h : c * starRingEnd ℂ c = w)
+    (a b : Fin 2) :
+    Matrix.kroneckerMap (fun x y : ℂ ↦ x * y) (c • Matrix.single a b (1 : ℂ))
+        ((c • Matrix.single a b (1 : ℂ)).map (starRingEnd ℂ)) =
+      w • Matrix.single (a, a) (b, b) (1 : ℂ) := by
+  rw [Matrix.smul_single, Matrix.map_single _ _ _ (starRingEnd ℂ),
+    Matrix.kroneckerMap_single_single _ _ _ _ _ (fun _ ↦ zero_mul _) (fun _ ↦ mul_zero _),
+    Matrix.smul_single, smul_eq_mul, smul_eq_mul, mul_one, mul_one, h]
+
+/-- The matrix unit on the doubled bond given by one spin value and its conjugate. -/
+private def bondUnit (i : Fin 4) : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ :=
+  Matrix.single ((pairEquiv i).1, (pairEquiv i).1) ((pairEquiv i).2, (pairEquiv i).2) 1
+
+private lemma purifierTerm_self_zero (i : Fin 4) :
+    purifierTerm i i 0 = (3 / 8 : ℂ) • bondUnit i := by
+  refine kroneckerMap_smul_single_conj ?_ _ _
+  rw [channelCoeff, ite_eq_left rfl]
+  norm_cast
+  rw [Complex.conj_ofReal, ← Complex.ofReal_mul, div_mul_div_comm, div_mul_div_comm,
+    Real.mul_self_sqrt (by norm_num), Real.mul_self_sqrt (by norm_num)]
+  norm_num
+
+private lemma purifierTerm_self_one (i : Fin 4) :
+    purifierTerm i i 1 = (1 / 8 : ℂ) • bondUnit (correlatedFlip i) := by
+  refine kroneckerMap_smul_single_conj ?_ _ _
+  rw [channelCoeff, ite_eq_right one_ne_zero, map_div₀, Complex.conj_ofReal, div_mul_div_comm,
+    ← Complex.ofReal_mul, Real.mul_self_sqrt (by norm_num)]
+  norm_num [map_ofNat]
+
 /-- Closing the physical legs of the corrected tensor gives the Bell-pair rank-one projector.
 CPSV16 Example 4.10, lines 897--905. -/
 theorem physTraceTransfer_M : physTraceTransfer M = traceProjector := by
@@ -102,23 +132,21 @@ theorem physTraceTransfer_M : physTraceTransfer M = traceProjector := by
   have h1 : (finProdFinEquiv (m := 2) (n := 2)).symm (1 : Fin 4) = (0, 1) := by decide
   have h2 : (finProdFinEquiv (m := 2) (n := 2)).symm (2 : Fin 4) = (1, 0) := by decide
   have h3 : (finProdFinEquiv (m := 2) (n := 2)).symm (3 : Fin 4) = (1, 1) := by decide
-  have hsqrtTwoSq : ((↑(Real.sqrt 2) : ℂ) ^ 2) = 2 :=
-    Complex.ofReal_sqrt_sq 2 (by positivity)
-  have hsqrtThreeSq : ((↑(Real.sqrt 3) : ℂ) ^ 2) = 3 :=
-    Complex.ofReal_sqrt_sq 3 (by positivity)
-  have hsqrtTwoNe : (↑(Real.sqrt 2) : ℂ) ≠ 0 := by
-    exact_mod_cast ne_of_gt (Real.sqrt_pos.2 (by norm_num : (0 : ℝ) < 2))
+  have hflip : Function.Bijective correlatedFlip := by decide +kernel
+  have hsum : ∑ i : Fin 4, ∑ k : Fin 2, purifierTerm i i k =
+      (1 / 2 : ℂ) • ∑ i : Fin 4, bondUnit i := by
+    simp only [Fin.sum_univ_two, purifierTerm_self_zero, purifierTerm_self_one,
+      Finset.sum_add_distrib, ← Finset.smul_sum]
+    rw [hflip.sum_comp bondUnit, ← add_smul]
+    norm_num
+  have hM : physTraceTransfer M =
+      (∑ i : Fin 4, ∑ k : Fin 2, purifierTerm i i k).submatrix pairEquiv pairEquiv := by
+    ext a b
+    simp only [physTraceTransfer, M, Matrix.sum_apply, Matrix.submatrix_apply]
+  rw [hM, hsum]
   ext a b
   fin_cases a <;> fin_cases b <;>
-    simp [physTraceTransfer, M, purifierTerm, purifier, channelCoeff, correlatedFlip,
-      pairEquiv, traceProjector, Matrix.submatrix_apply, Matrix.kroneckerMap_apply,
-      h0, h1, h2, h3, Fin.sum_univ_two, Fin.sum_univ_four, map_ofNat] <;>
-    norm_num [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3),
-      Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)] <;>
-    field_simp <;>
-    ring_nf at hsqrtTwoSq hsqrtThreeSq ⊢ <;>
-    rw [hsqrtTwoSq, hsqrtThreeSq] <;>
-    norm_num
+    simp [bondUnit, pairEquiv, traceProjector, h0, h1, h2, h3, Fin.sum_univ_four]
 
 /-- The virtual closure of the corrected CPSV16 Example 4.10 tensor is idempotent; see lines
 897--905. -/

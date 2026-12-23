@@ -433,7 +433,7 @@ theorem initialBeltRun_birth_separation :
   have hnorm (p q : ℝ × ℝ) : ‖N p - N q‖ = 4 / u * dist p q := by
     rw [norm_beltNormalize_sub, dist_eq_norm]
   by_cases hfar : u ≤ dist p w
-  · nlinarith
+  · linarith
   push Not at hfar
   -- the atom of the belt tile
   obtain ⟨t, ht, hpt⟩ := Set.mem_iUnion₂.mp hp
@@ -461,7 +461,7 @@ theorem initialBeltRun_birth_separation :
     have : η * u ≤ 4 * dist p w := by
       have := mul_le_mul_of_nonneg_right hd hu0.le
       rwa [show 4 / u * dist p w * u = 4 * dist p w by field_simp] at this
-    nlinarith
+    nlinarith only [hη, hρ, this]
   · -- near a contact, which is a mark of the cell
     obtain ⟨i, j, rfl⟩ := hAB q hqA hqB
     have hvx : N.symm ((i : ℝ), (j : ℝ)) ∈
@@ -475,7 +475,7 @@ theorem initialBeltRun_birth_separation :
     rw [hq, hnorm, hnorm] at hang
     have : dist w (N.symm ((i : ℝ), (j : ℝ))) / 2 ≤ dist p w := by
       have h4 : 0 < 4 / u := by positivity
-      nlinarith
+      nlinarith only [hang, h4]
     linarith
 
 /-- **Birth separation of an initial belt tile from its comparison regions.**
@@ -556,7 +556,7 @@ private theorem quarter_rpow_le_repairHalfSide {u S : ℝ} (hu : 1 ≤ u) (hS : 
   have h₅ : 0 < (2 : ℝ) ^ (Exponents.rho : ℝ) := by positivity
   have h₆ : u ^ (Exponents.rho : ℝ) / 2 ≤ (u / 2) ^ (Exponents.rho : ℝ) := by
     rw [h₄, div_le_div_iff₀ (by norm_num) h₅]
-    nlinarith [Real.rpow_nonneg hu0.le (Exponents.rho : ℝ)]
+    nlinarith only [h₃, Real.rpow_nonneg hu0.le (Exponents.rho : ℝ)]
   linarith
 
 /-- **Birth-template separation of the initial belt tiles.** With

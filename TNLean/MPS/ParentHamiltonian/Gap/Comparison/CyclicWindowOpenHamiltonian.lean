@@ -219,7 +219,7 @@ theorem replaceWindow_join_cyclicActiveBlock [Finite α] {N W R : ℕ}
           ((cyclicForwardSite s (W + r.val)).val + N -
             (cyclicForwardSite s q.val).val) % N = W + r.val - q.val := by
         rw [hEq]
-        simpa [cyclicForwardSite] using
+        simpa only [cyclicForwardSite, Nat.mod_add_mod] using
           offset_mod_eq (cyclicForwardSite s q.val).isLt hdist
       rw [hOffset] at hoff
       omega

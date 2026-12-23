@@ -327,7 +327,7 @@ theorem exists_log_depth_sectorEncoder_conversion_of_block_approximation
     have hT' : (T : ℝ) ≤ C * q := by exact_mod_cast hT
     calc (T : ℝ) ≤ C * q := hT'
       _ ≤ C * (c₀ * Real.log (N / ε)) := by gcongr
-      _ ≤ (C + 1) * c₀ * Real.log (N / ε) := by nlinarith
+      _ ≤ (C + 1) * c₀ * Real.log (N / ε) := by linarith
   by_cases hqN : q ≤ N
   · set t := (N : ℝ) * Real.exp (-(r / 2 * q))
     have ht0 : 0 ≤ t := by positivity
@@ -346,9 +346,9 @@ theorem exists_log_depth_sectorEncoder_conversion_of_block_approximation
       dsimp [t]
       rw [mul_pow, hexp]
       gcongr
-      nlinarith
+      nlinarith only [hN2]
     have hsmall : (N : ℝ) * Real.exp (-(r * q)) ≤ 1 :=
-      hy.trans (by nlinarith)
+      hy.trans (by nlinarith only [ht0, ht1])
     obtain ⟨U, T, hU, hT, herr⟩ := happrox N hN q hqL hqN hsmall
     refine ⟨U, T, hU, hdepth T hT, herr.trans ?_⟩
     exact (mul_le_mul_of_nonneg_left ((Real.sqrt_le_left ht0).mpr hy) hK0.le).trans hKt

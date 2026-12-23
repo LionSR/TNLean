@@ -207,7 +207,7 @@ theorem exists_blockShiftUnitary (hr₁ : 1 ≤ r₁) :
         (fun p p' h ↦ by simp only [coe_windowEquiv, Function.Embedding.coeFn_mk, eL]; omega)
         (hK₀ X₀ (Equiv.Perm.permMatrix_mem_unitaryGroup _))
     refine ((h1.mul h2).mul h1).mono ?_
-    nlinarith
+    nlinarith only [hr₁, hq]
   · have hτv : ∀ p : Fin q, (τ p).val = if p.val < r₁ then a + p.val
         else if a ≤ p.val ∧ p.val < a + r₁ then p.val - a else p.val :=
       routePerm_apply (n := q) (a := a) r₁ (by omega) (by omega)

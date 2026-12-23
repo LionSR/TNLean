@@ -246,7 +246,7 @@ theorem rank_cutMatrix_le_of_partyPrefix_bounds
       have hd := Nat.div_add_mod k t
       have hm := Nat.mod_lt k ht
       dsimp [r]
-      nlinarith
+      linarith
     have hbL : (r + 1) * t ≤ L :=
       (Nat.mul_le_mul_right t (Nat.succ_le_of_lt hr)).trans hmL
     have hwidth : (r + 1) * t - r * t ≤ 80 * w := by
@@ -303,7 +303,7 @@ theorem polynomial_bond_bound_of_ceil_width
     have h₁ := mul_le_mul_of_nonneg_right hwidth
       (mul_nonneg (by norm_num : (0 : ℝ) ≤ 40) hlogq)
     have h₂ := mul_le_mul_of_nonneg_right hu hlogL
-    nlinarith
+    linarith
   have hLpower : (1 : ℝ) ≤ (L : ℝ) ^ α :=
     hLR.trans (le_self_pow₀ hLR hα.ne')
   have hceil : (⌈Cp * (L : ℝ) ^ α⌉₊ : ℝ) ≤ Cp * (L : ℝ) ^ α + 1 :=
@@ -312,8 +312,8 @@ theorem polynomial_bond_bound_of_ceil_width
     dsimp only [N]
     rw [Nat.cast_max, Nat.cast_one]
     apply max_le
-    · nlinarith [mul_nonneg hCp (pow_nonneg hL0.le α)]
-    · nlinarith
+    · linarith [mul_nonneg hCp (pow_nonneg hL0.le α)]
+    · linarith
   have hNpower := pow_le_pow_left₀ (Nat.cast_nonneg N) hN χ
   simp only [Nat.cast_mul, Nat.cast_pow]
   calc

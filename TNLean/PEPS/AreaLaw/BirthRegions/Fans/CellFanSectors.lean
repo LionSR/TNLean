@@ -92,6 +92,23 @@ private def slopeFunctional (j : Fin 4) : (ℝ × ℝ) →L[ℝ] ℝ :=
   | 2 => ContinuousLinearMap.fst ℝ ℝ ℝ + ContinuousLinearMap.snd ℝ ℝ ℝ
   | _ => ContinuousLinearMap.fst ℝ ℝ ℝ - ContinuousLinearMap.snd ℝ ℝ ℝ
 
+/-- The half-plane alternative for all four direction functionals, in coordinates. -/
+private theorem slopeFunctional_same_side (c a b : ℝ × ℝ)
+    (h0 : (c.1 ≤ a.1 ∧ c.1 ≤ b.1) ∨ (a.1 ≤ c.1 ∧ b.1 ≤ c.1))
+    (h1 : (c.2 ≤ a.2 ∧ c.2 ≤ b.2) ∨ (a.2 ≤ c.2 ∧ b.2 ≤ c.2))
+    (h2 : (c.1 + c.2 ≤ a.1 + a.2 ∧ c.1 + c.2 ≤ b.1 + b.2) ∨
+      (a.1 + a.2 ≤ c.1 + c.2 ∧ b.1 + b.2 ≤ c.1 + c.2))
+    (h3 : (c.1 - c.2 ≤ a.1 - a.2 ∧ c.1 - c.2 ≤ b.1 - b.2) ∨
+      (a.1 - a.2 ≤ c.1 - c.2 ∧ b.1 - b.2 ≤ c.1 - c.2)) (j : Fin 4) :
+    (slopeFunctional j c ≤ slopeFunctional j a ∧ slopeFunctional j c ≤ slopeFunctional j b) ∨
+      (slopeFunctional j a ≤ slopeFunctional j c ∧
+        slopeFunctional j b ≤ slopeFunctional j c) :=
+  match j with
+  | 0 => h0
+  | 1 => h1
+  | 2 => h2
+  | 3 => h3
+
 /-- Each prescribed direction functional is surjective.
 Auxiliary to Section 11, `geometry:initial-stars`, lines 352–363. -/
 private theorem slopeFunctional_surjective (j : Fin 4) :
@@ -140,20 +157,20 @@ private theorem fan_vertices_same_functional_side (o : ℝ × ℝ) (ℓ : ℕ)
   · contradiction
   all_goals
     rw [hs, he]
-    fin_cases s <;> fin_cases j <;> norm_num at ha hb
+    clear hs he hcoords
+    dsimp only at ha hb ⊢
+    have hmid (p q : ℝ × ℝ) :
+        midpoint ℝ p q = ((p.1 + q.1) / 2, (p.2 + q.2) / 2) := by
+      ext <;> simp only [midpoint_eq_smul_add, invOf_eq_inv, Prod.smul_fst, Prod.smul_snd,
+        Prod.fst_add, Prod.snd_add, smul_eq_mul] <;> ring
+    rw [hmid, ha, hb]
+    dsimp only [cellFanCenter]
+    generalize (2 : ℝ) ^ ℓ = T at ht
+    fin_cases s <;> simp only
   all_goals
-    rw [ha, hb]
-    norm_num [slopeFunctional, cellFanCenter, midpoint_eq_smul_add,
-      invOf_eq_inv, smul_eq_mul]; first
-    | nlinarith
-    | left
-      first
-      | nlinarith
-      | apply And.intro <;> nlinarith
-    | right
-      first
-      | nlinarith
-      | apply And.intro <;> nlinarith
+    apply slopeFunctional_same_side <;> first
+      | left; constructor <;> linarith only [ht]
+      | right; constructor <;> linarith only [ht]
 
 /-- The interior of each of the eight actual midpoint-subdivided fan triangles
 avoids every allowed direction from the cell center.

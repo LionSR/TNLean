@@ -43,6 +43,9 @@ open scoped BigOperators Matrix Kronecker
 
 namespace MPSTensor.MPOSymmetry
 
+-- `simp` would otherwise search for a nonemptiness instance of every index type it meets.
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero
+
 /-! ### Matrix-weighted and scalar-weighted partial traces and Haar definitions -/
 
 section WeightedHaarDefs
@@ -164,6 +167,25 @@ private theorem sum_pull_dep4_wh {κ α : Type*} {β γ δ : α → Type*}
     (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm.trans
       (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm)))
 
+/-- A weighted trace over one pair of legs passes through a sandwich acting on other legs. -/
+private theorem sum_weight_mul_sum_sandwich_wh {γ δ α : Type*} [Fintype γ] [Fintype δ] [Fintype α]
+    {κ : γ → δ → Type*} [∀ c w, Fintype (κ c w)] {β ν ν' : α → Type*} [∀ v, Fintype (β v)]
+    [∀ v, Fintype (ν v)] [∀ v, Fintype (ν' v)] (U : ∀ c w, κ c w → κ c w → ℂ)
+    (A : ∀ v, β v → ν v → ℂ) (T : ∀ v c w, κ c w → κ c w → ν v → ν' v → ℂ)
+    (B : ∀ v, β v → ν' v → ℂ) :
+    (∑ c, ∑ w, ∑ k₁, ∑ k₂, U c w k₂ k₁ *
+        ∑ v, ∑ η, ∑ n, ∑ n', A v η n * T v c w k₁ k₂ n n' * B v η n') =
+      ∑ v, ∑ η, ∑ n, ∑ n', A v η n * (∑ c, ∑ w, ∑ k₁, ∑ k₂, U c w k₂ k₁ * T v c w k₁ k₂ n n') *
+        B v η n' := by
+  simp only [Finset.mul_sum, Finset.sum_mul]
+  rw [Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
+    (Finset.sum_congr rfl fun _ _ ↦ sum_pull_dep4_wh _).trans (sum_pull_dep4_wh _),
+    Finset.sum_congr rfl fun _ _ ↦ sum_pull_dep4_wh _, sum_pull_dep4_wh]
+  exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
+    Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
+      Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
+        Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
+
 /-- Intertwining of the matrix-weighted third-leg partial trace with `(Δ^{ext} ⊗ id)` for every
 weight matrix family `U : MultiBlockBlockAlg M`. -/
 theorem multiBlockMatTriplePartialTraceRight_coprodLeft (U : MultiBlockBlockAlg M)
@@ -172,17 +194,10 @@ theorem multiBlockMatTriplePartialTraceRight_coprodLeft (U : MultiBlockBlockAlg 
       multiBlockExtCoprod L K (multiBlockMatPartialTraceRight U P) := by
   funext a b x; ext ⟨y, ⟨z, i, j⟩⟩ ⟨y', ⟨z', i', j'⟩⟩
   rw [multiBlockExtCoprod_apply]
-  simp only [multiBlockMatTriplePartialTraceRight, multiBlockExtCoprodLeft,
-    multiBlockMatPartialTraceRight]
-  simp_rw [Finset.mul_sum]
-  rw [Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
-    (Finset.sum_congr rfl fun _ _ ↦ sum_pull_dep4_wh _).trans (sum_pull_dep4_wh _)]
-  rw [Finset.sum_congr rfl fun _ _ ↦ sum_pull_dep4_wh _, sum_pull_dep4_wh]
-  exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
-    Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by
-      simp only [Finset.sum_mul]
-      exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
-        Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
+  exact sum_weight_mul_sum_sandwich_wh (fun c w k₂ k₁ ↦ U c w x k₂ k₁)
+    (fun v η n ↦ L a b x y ⟨z, i, j⟩ ⟨v, n, η⟩)
+    (fun v c w k₁ k₂ n n' ↦ P v c w ⟨y, ⟨x, n, k₁⟩⟩ ⟨y', ⟨x, n', k₂⟩⟩)
+    (fun v η n' ↦ K a b x y' ⟨v, n', η⟩ ⟨z', i', j'⟩)
 
 theorem multiBlockMatPartialTraceRight_scalarBlockWeight (w : Fin r → Fin s → Fin s → ℝ)
     (P : MultiBlockExtPairAlg M) :
@@ -193,6 +208,18 @@ theorem multiBlockMatPartialTraceRight_scalarBlockWeight (w : Fin r → Fin s �
   refine Finset.sum_congr rfl fun c _ ↦ Finset.sum_congr rfl fun x _ ↦
     Finset.sum_congr rfl fun k₁ _ ↦ ?_
   rw [Fintype.sum_eq_single k₁ fun k₂ hk ↦ by simp [hk]]; simp
+
+private theorem multiBlockMatTriplePartialTraceRight_scalarBlockWeight
+    (w : Fin r → Fin s → Fin s → ℝ) (T : MultiBlockExtTripleAlg M) :
+    multiBlockMatTriplePartialTraceRight (scalarBlockWeight w) T =
+      weightedTriplePartialTraceRight w T := by
+  funext a b x; ext p q
+  refine Finset.sum_congr rfl fun c _ ↦ Finset.sum_congr rfl fun u _ ↦
+    (Finset.sum_congr rfl fun k₁ _ ↦ Fintype.sum_eq_single k₁ fun k₂ hk ↦ ?_).trans ?_
+  · rw [scalarBlockWeight, Matrix.smul_apply, Matrix.one_apply_ne hk, smul_zero, zero_mul]
+  · rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl fun k _ ↦ by
+      rw [scalarBlockWeight, Matrix.smul_apply, Matrix.one_apply_eq, smul_eq_mul, mul_one]
 
 theorem multiBlockMatBlockTrace_scalarBlockWeight (w : Fin r → Fin s → Fin s → ℝ)
     (z : Fin s) (X : MultiBlockExtAlg M) :
@@ -346,21 +373,9 @@ theorem weightedTriplePartialTraceRight_coprodLeft (w : Fin r → Fin s → Fin 
     (L : MultiBlockLSymbols Nf M) (K : MultiBlockLSymbolInv Nf M) (P : MultiBlockExtPairAlg M) :
     weightedTriplePartialTraceRight w (multiBlockExtCoprodLeft L K P) =
       multiBlockExtCoprod L K (weightedPartialTraceRight w P) := by
-  funext a b x; ext ⟨y, ⟨z, i, j⟩⟩ ⟨y', ⟨z', i', j'⟩⟩
-  rw [multiBlockExtCoprod_apply]
-  simp only [weightedTriplePartialTraceRight, multiBlockExtCoprodLeft, weightedPartialTraceRight]
-  have h1 : ∀ (c : Fin r) (u : Fin s), (w c u x : ℂ) * ∑ k : Fin (M c u x),
-      ∑ v, ∑ η, ∑ n, ∑ n', L a b x y ⟨z, i, j⟩ ⟨v, n, η⟩ *
-        P v c u ⟨y, ⟨x, n, k⟩⟩ ⟨y', ⟨x, n', k⟩⟩ * K a b x y' ⟨v, n', η⟩ ⟨z', i', j'⟩ =
-      ∑ v, ∑ η, ∑ n, ∑ n', (w c u x : ℂ) * ∑ k : Fin (M c u x),
-        L a b x y ⟨z, i, j⟩ ⟨v, n, η⟩ * P v c u ⟨y, ⟨x, n, k⟩⟩ ⟨y', ⟨x, n', k⟩⟩ *
-          K a b x y' ⟨v, n', η⟩ ⟨z', i', j'⟩ := fun _ _ ↦ by
-    rw [sum_pull_dep4_wh]; simp_rw [Finset.mul_sum]
-  simp_rw [h1]; rw [Finset.sum_congr rfl fun _ _ ↦ sum_pull_dep4_wh _, sum_pull_dep4_wh]
-  exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
-    Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by
-      simp_rw [Finset.mul_sum, Finset.sum_mul]; exact Finset.sum_congr rfl fun _ _ ↦
-        Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
+  rw [← multiBlockMatTriplePartialTraceRight_scalarBlockWeight,
+    multiBlockMatTriplePartialTraceRight_coprodLeft,
+    multiBlockMatPartialTraceRight_scalarBlockWeight]
 
 theorem weightedPartialTraceRight_triplePartialTraceRight_coprodRight
     {w : Fin r → Fin s → Fin s → ℝ}
@@ -397,32 +412,43 @@ private theorem weightedPartialTraceRight_conjTranspose (w : Fin r → Fin s →
   simp only [weightedPartialTraceRight, Matrix.conjTranspose_apply, star_sum, star_mul',
     Complex.star_def, Complex.conj_ofReal]
 
+private theorem sum_weight_mul_sum_mul_wh {γ δ ι : Type*} [Fintype γ] [Fintype δ] [Fintype ι]
+    {κ : γ → δ → Type*} [∀ c x, Fintype (κ c x)] (w : γ → δ → ℂ)
+    (A : ∀ c x, κ c x → ι → ℂ) (B : ι → ℂ) :
+    (∑ c, ∑ x, w c x * ∑ k, ∑ q, A c x k q * B q) =
+      ∑ q, (∑ c, ∑ x, w c x * ∑ k, A c x k q) * B q := by
+  simp only [Finset.mul_sum, Finset.sum_mul]
+  refine Eq.trans ?_ Finset.sum_comm
+  refine Finset.sum_congr rfl fun c _ ↦ Eq.trans ?_ Finset.sum_comm
+  refine Finset.sum_congr rfl fun x _ ↦ Eq.trans ?_ Finset.sum_comm
+  exact Finset.sum_congr rfl fun k _ ↦ Finset.sum_congr rfl fun q _ ↦ (mul_assoc _ _ _).symm
+
+/-- A column of `P * (Z ⊗ 1)` only involves the columns of `P` with the same second leg. -/
+private theorem mul_leftEmbed_apply {κ : Type*} (b c : Fin r) (x : Fin s)
+    (P : Matrix κ (MultiBlockExtSeqIdx M b c x) ℂ) (Z : MultiBlockExtAlg M)
+    (p : κ) (z₂ t : Fin s) (j₂ : Fin (M b t z₂)) (k : Fin (M c x t)) :
+    (P * multiBlockExtLeftEmbed Z b c x) p ⟨z₂, ⟨t, j₂, k⟩⟩ =
+      ∑ q : MultiBlockExtIdx M b t, P p ⟨q.1, ⟨t, q.2, k⟩⟩ * Z b t q ⟨z₂, j₂⟩ := by
+  rw [Matrix.mul_apply, Fintype.sum_sigma, Fintype.sum_sigma]
+  refine Finset.sum_congr rfl fun z' _ ↦ ?_
+  rw [Fintype.sum_sigma]
+  refine (Fintype.sum_eq_single t fun t' h ↦ Finset.sum_eq_zero fun _ _ ↦ ?_).trans ?_
+  · exact mul_eq_zero_of_right _ (dite_eq_right h)
+  rw [Fintype.sum_prod_type]
+  refine Finset.sum_congr rfl fun j' _ ↦ (Fintype.sum_eq_single k fun k' h ↦ ?_).trans ?_
+  · exact mul_eq_zero_of_right _ ((dite_eq_left rfl).trans (ite_eq_right h))
+  · exact congrArg _ ((dite_eq_left rfl).trans (ite_eq_left rfl))
+
 private theorem weightedPartialTraceRight_mul_leftEmbed (w : Fin r → Fin s → Fin s → ℝ)
     (P : MultiBlockExtPairAlg M) (Z : MultiBlockExtAlg M) (b : Fin r) (t : Fin s) :
     weightedPartialTraceRight w (fun a c x ↦ P a c x * multiBlockExtLeftEmbed Z a c x) b t =
       weightedPartialTraceRight w P b t * Z b t := by
   ext ⟨z₁, j₁⟩ ⟨z₂, j₂⟩
-  simp only [weightedPartialTraceRight, Matrix.mul_apply, multiBlockExtLeftEmbed,
-    Fintype.sum_sigma, Fintype.sum_prod_type]
-  simp_rw [show ∀ (c : Fin r) (x : Fin s) (k : Fin (M c x t)),
-      (∑ z', ∑ t', ∑ j', ∑ k', P b c x ⟨z₁, ⟨t, j₁, k⟩⟩ ⟨z', ⟨t', j', k'⟩⟩ * if ht : t' = t then
-          if k' = ht ▸ k then Z b t' ⟨z', j'⟩ ⟨z₂, ht ▸ j₂⟩ else 0 else 0) =
-      ∑ z', ∑ j', P b c x ⟨z₁, ⟨t, j₁, k⟩⟩ ⟨z', ⟨t, j', k⟩⟩ * Z b t ⟨z', j'⟩ ⟨z₂, j₂⟩ from
-    fun _ _ k ↦ Finset.sum_congr rfl fun _ _ ↦ by
-      rw [Fintype.sum_eq_single t fun _ h ↦ by simp [h]]; simp only [↓reduceDIte]
-      exact Finset.sum_congr rfl fun _ _ ↦ by
-        rw [Fintype.sum_eq_single k fun _ h ↦ by simp [h]]; simp,
-    show ∀ (c : Fin r) (x : Fin s),
-      (w c x t : ℂ) * ∑ k : Fin (M c x t), ∑ z', ∑ j',
-        P b c x ⟨z₁, ⟨t, j₁, k⟩⟩ ⟨z', ⟨t, j', k⟩⟩ * Z b t ⟨z', j'⟩ ⟨z₂, j₂⟩ =
-      ∑ z', ∑ j', ((w c x t : ℂ) * ∑ k : Fin (M c x t),
-        P b c x ⟨z₁, ⟨t, j₁, k⟩⟩ ⟨z', ⟨t, j', k⟩⟩) * Z b t ⟨z', j'⟩ ⟨z₂, j₂⟩ from fun _ _ ↦ by
-      rw [Finset.sum_comm]; simp_rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦
-        Finset.sum_comm.trans (Finset.sum_congr rfl fun _ _ ↦ by
-          rw [Finset.sum_mul]; exact Finset.sum_congr rfl fun _ _ ↦ by ring)]
-  refine ((Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm).trans Finset.sum_comm).trans
-    (Finset.sum_congr rfl fun _ _ ↦ ((Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm).trans
-      Finset.sum_comm).trans (Finset.sum_congr rfl fun _ _ ↦ by simp_rw [← Finset.sum_mul]))
+  refine Eq.trans ?_ (sum_weight_mul_sum_mul_wh (fun c x ↦ (w c x t : ℂ))
+    (fun c x (k : Fin (M c x t)) (q : MultiBlockExtIdx M b t) ↦
+      P b c x ⟨z₁, ⟨t, j₁, k⟩⟩ ⟨q.1, ⟨t, q.2, k⟩⟩) fun q ↦ Z b t q ⟨z₂, j₂⟩)
+  exact Finset.sum_congr rfl fun c _ ↦ Finset.sum_congr rfl fun x _ ↦ congrArg _
+    (Finset.sum_congr rfl fun k _ ↦ mul_leftEmbed_apply b c x _ Z _ z₂ t j₂ k)
 
 private theorem weightedPartialTraceRight_leftEmbed_mul (w : Fin r → Fin s → Fin s → ℝ)
     (Z : MultiBlockExtAlg M) (P : MultiBlockExtPairAlg M) (b : Fin r) (t : Fin s) :
@@ -448,6 +474,25 @@ private theorem weightedPartialTraceRight_leftEmbed {w : Fin r → Fin s → Fin
   simp only [weightedPartialTraceRight, multiBlockExtLeftEmbed, ↓reduceDIte, ↓reduceIte,
     Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
   simp_rw [← mul_assoc, ← Finset.sum_mul, hnorm, one_mul]
+
+private theorem sum_combination_wh {ι : Type*} [Fintype ι] {f f₁ f₂ f₃ f₄ : ι → ℂ}
+    (h : ∀ i, f i = f₁ i - f₂ i - f₃ i + f₄ i) :
+    ∑ i, f i = ∑ i, f₁ i - ∑ i, f₂ i - ∑ i, f₃ i + ∑ i, f₄ i := by
+  simp only [h, Finset.sum_add_distrib, Finset.sum_sub_distrib]
+
+private theorem mul_combination_wh (c : ℂ) {a a₁ a₂ a₃ a₄ : ℂ} (h : a = a₁ - a₂ - a₃ + a₄) :
+    c * a = c * a₁ - c * a₂ - c * a₃ + c * a₄ := by
+  rw [h]; ring
+
+private theorem weightedPairGlobalState_combination (w : Fin r → Fin s → Fin s → ℝ)
+    (v : Fin s → ℝ) (P₁ P₂ P₃ P₄ : MultiBlockExtPairAlg M) :
+    weightedPairGlobalState w v (fun b c x ↦ P₁ b c x - P₂ b c x - P₃ b c x + P₄ b c x) =
+      weightedPairGlobalState w v P₁ - weightedPairGlobalState w v P₂ -
+        weightedPairGlobalState w v P₃ + weightedPairGlobalState w v P₄ :=
+  mul_combination_wh _ (sum_combination_wh fun _ ↦ mul_combination_wh _
+    (sum_combination_wh fun _ ↦ sum_combination_wh fun _ ↦ mul_combination_wh _
+      (sum_combination_wh fun _ ↦ sum_combination_wh fun _ ↦ mul_combination_wh _
+        (sum_combination_wh fun _ ↦ sum_combination_wh fun _ ↦ rfl))))
 
 private theorem kadisonSchwarz_diff_zero_wh {w : Fin r → Fin s → Fin s → ℝ} {v : Fin s → ℝ}
     (htr1 : ∀ t : Fin s, weightedBlockTrace w (M := M) t 1 = 1)
@@ -486,19 +531,17 @@ private theorem kadisonSchwarz_diff_zero_wh {w : Fin r → Fin s → Fin s → �
       simp only [g, T1, weightedPairGlobalState, weightedGlobalState,
         weightedPairBlockTrace_coprod hC hKL]
     have h2 : weightedPairGlobalState w v T2 = g := by
-      rw [← weightedGlobalState_partialTraceRight]; congr 1; funext b t
+      rw [← weightedGlobalState_partialTraceRight]
+      refine congrArg (weightedGlobalState w v) (funext fun b ↦ funext fun t ↦ ?_)
       rw [weightedPartialTraceRight_mul_leftEmbed, congrFun (congrFun hPZh b) t]; rfl
     have h3 : weightedPairGlobalState w v T3 = g := by
-      rw [← weightedGlobalState_partialTraceRight]; congr 1; funext b t
+      rw [← weightedGlobalState_partialTraceRight]
+      refine congrArg (weightedGlobalState w v) (funext fun b ↦ funext fun t ↦ ?_)
       rw [weightedPartialTraceRight_leftEmbed_mul, congrFun (congrFun hPZ b) t]; rfl
     have h4 : weightedPairGlobalState w v T4 = g := by
       rw [← weightedGlobalState_partialTraceRight, weightedPartialTraceRight_leftEmbed htr1]
-    rw [show weightedPairGlobalState w v (fun b c x ↦ (C b c x - E b c x)ᴴ * (C b c x - E b c x))
-        = weightedPairGlobalState w v T1 - weightedPairGlobalState w v T2 -
-          weightedPairGlobalState w v T3 + weightedPairGlobalState w v T4 by
-        simp only [weightedPairGlobalState, weightedPairBlockTrace, hDexp, Matrix.add_apply,
-          Matrix.sub_apply, Finset.sum_add_distrib, Finset.sum_sub_distrib, mul_add, mul_sub],
-      h1, h2, h3, h4]; ring
+    rw [funext fun b ↦ funext fun c ↦ funext fun x ↦ hDexp b c x,
+      weightedPairGlobalState_combination, h1, h2, h3, h4]; ring
   have h0 := weightedPairGlobalState_faithful hv hw_nn hw_pos hD_norm
   funext b c x; exact sub_eq_zero.mp (congrFun (congrFun (congrFun h0 b) c) x)
 

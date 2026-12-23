@@ -188,7 +188,7 @@ theorem information_reset_of_card_le (hq : 1 ≤ q) (hJ : 0 ≤ J) {Δ p : ℝ} 
       (mul_nonneg hK.le (by linarith : (0 : ℝ) ≤ 1 + b + Real.log L))
     have hR0 : (0 : ℝ) ≤ R := Nat.cast_nonneg R
     rw [rangeResetWidth]
-    nlinarith
+    nlinarith only [hB1, this]
   have hent := mutualInformation_cores_le_of_sites_reset_unitary hΩ hAC hA₀ hC₀ _
     (notMem_rangeResetSupport hAC hA₀ hC₀ hℓ hAw hCw) hUu hUs hUerr
   refine hent.trans ?_

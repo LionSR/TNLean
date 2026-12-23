@@ -58,7 +58,7 @@ theorem le_K_of_bandCountThreshold_le (X : ScannerExponents) (B : ℕ) {n : ℕ}
   have hreal : (B : ℝ) * (8 * X.m n) ≤ X.L n := by
     have h1 : (B : ℝ) * (8 * X.m n) ≤ (B : ℝ) * (8 * (n : ℝ) ^ X.mu) := by gcongr
     have h2 := mul_le_mul_of_nonneg_right hB hμn
-    nlinarith
+    linarith
   unfold ScannerExponents.K
   rw [Nat.le_div_iff_mul_le (by omega)]
   exact_mod_cast hreal

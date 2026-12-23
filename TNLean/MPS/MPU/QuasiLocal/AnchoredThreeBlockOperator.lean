@@ -6,6 +6,7 @@ Authors: TNLean contributors
 import TNLean.MPS.MPU.QuasiLocal.AnchoredResidualCoordinates
 import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormResidualWord
 import QICLean.Algebra.Kronecker.KroneckerSandwich
+import Mathlib.Data.FinEnum -- for a small `DecidableEq` instance on large products
 
 /-!
 # A three-block operator on an anchored finite chain

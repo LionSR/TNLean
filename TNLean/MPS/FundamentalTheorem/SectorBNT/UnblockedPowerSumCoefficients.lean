@@ -41,6 +41,11 @@ open MPTensor
 
 open scoped Matrix BigOperators
 
+/- These `simp` lemmas search for an `IsEmpty` instance on every index type they meet, which
+dominates the elaboration of this file. -/
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero IsEmpty.exists_iff IsEmpty.forall_iff
+  Matrix.trace_eq_zero_of_isEmpty Matrix.dotProduct_of_isEmpty
+
 namespace MPSTensor
 
 /-- **Power-sum coefficients without blocking** (`t1_unblocked.tex`, Theorem `moa-t1:theorem`).

@@ -355,7 +355,7 @@ theorem repairBirth_separation {ι : Type*} (ξ : ι → Fin 2) (σ : RepairFanS
       have := norm_sub_norm_le (y - v) (u • x')
       rw [show y - v - u • x' = -(v + u • x' - y) by abel, norm_neg] at this
       linarith
-    nlinarith [mul_le_mul_of_nonneg_right hc hρ0]
+    linarith [mul_le_mul_of_nonneg_right hc hρ0]
   push Not at hfar
   set y' := u⁻¹ • (y - v)
   have hyy : y = v + u • y' := by
@@ -379,7 +379,7 @@ theorem repairBirth_separation {ι : Type*} (ξ : ι → Fin 2) (σ : RepairFanS
     rw [hnorm]
     have : u * (‖y' - ((i : ℝ), (j : ℝ))‖ / 2) ≤ u * ‖x' - y'‖ :=
       mul_le_mul_of_nonneg_left hang hu0.le
-    nlinarith
+    nlinarith only [hη4, hρ0, hout, hd, this]
 
 /-- **Birth separation of a replacement from its local comparison regions.**
 There is one fixed `c₁ > 0` with the following property. Let a replacement run

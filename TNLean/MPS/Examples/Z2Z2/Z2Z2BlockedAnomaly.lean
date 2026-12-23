@@ -173,11 +173,13 @@ def blockedXyFusionData :
 
 private theorem xCube_int (a : Fin 4 × Fin 4) :
     mulIntTensor xXInt xIntTensor a = (-1 : ℤ) ^ (a.2.val % 2) • kxCubeInt a := by
-  revert_decide_kernel a
+  revert a
+  decide_sparse
 
 private theorem xyCube_int (a : Fin 4 × Fin 4) :
     mulIntTensor xyXyInt xyIntTensor a = -((-1 : ℤ) ^ (a.2.val % 2) • kxyCubeInt a) := by
-  revert_decide_kernel a
+  revert a
+  decide_sparse
 
 -- Only the sixteen raw letters are checked, never the 256 blocked letters.
 private theorem raw_x_tree_letter (a : Fin 4 × Fin 4) :
@@ -193,7 +195,8 @@ private theorem raw_x_tree_letter (a : Fin 4 × Fin 4) :
     ← complexOfInt_mul, ← complexOfInt_mul, one_smul]
   clear htriple
   congr 1
-  revert_decide_kernel a
+  revert a
+  decide_sparse
 
 private theorem raw_xy_tree_letter (a : Fin 4 × Fin 4) :
     kronId xyXyLeft 2 * mulTensor (mulTensor xyTensor xyTensor) xyTensor a =
@@ -208,7 +211,8 @@ private theorem raw_xy_tree_letter (a : Fin 4 × Fin 4) :
     ← complexOfInt_mul, ← complexOfInt_mul, neg_one_smul, ← complexOfInt_neg]
   clear htriple
   congr 1
-  revert_decide_kernel a
+  revert a
+  decide_sparse
 
 private theorem block_tree {D m : ℕ} (T : MPOTensor 4 D)
     (L R : Matrix (Fin m) (Fin D) ℂ) (z : ℂ)

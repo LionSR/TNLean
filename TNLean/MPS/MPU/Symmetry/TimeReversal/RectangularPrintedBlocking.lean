@@ -37,6 +37,11 @@ square-gate or canonical-ambient hypotheses.
 open scoped Matrix Kronecker BigOperators
 open Matrix
 
+/- These `simp` lemmas search for an `IsEmpty` instance on every index type they meet, which
+dominates the elaboration of this file. -/
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero IsEmpty.exists_iff IsEmpty.forall_iff
+  Matrix.trace_eq_zero_of_isEmpty Matrix.dotProduct_of_isEmpty
+
 namespace MPOTensor
 
 section RectangularCoordinates
@@ -389,7 +394,8 @@ private theorem evalWord_eq_rectangularOpenGateContraction {m : ℕ}
   | zero =>
     ext a c
     simp [rectangularOpenGateContraction, Matrix.sum_fin_cons, List.ofFn_succ,
-      evalWord_cons, evalWord_nil, Fintype.sum_prod_type, S.W_apply, finTwoArrowEquiv_symm_apply]
+      evalWord_cons, evalWord_nil, Fintype.sum_prod_type, S.W_apply, finTwoArrowEquiv_symm_apply,
+      Finset.univ_eq_empty]
   | succ m ih =>
     have hi : (List.ofFn fun p ↦ (finTwoArrowEquiv α).symm (i p)) =
         (finTwoArrowEquiv α).symm (i 0) ::

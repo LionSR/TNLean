@@ -318,11 +318,11 @@ theorem tapered_clearance_of_center {X : Type*} [PseudoMetricSpace X] {g h : X �
       linarith [le_max_right t (min n (h c))]
   have htQ : t ≤ max t (min n (h x)) := le_max_left _ _
   have h1 := hg x c
-  have h2 : a * max t (min n (h x)) ≤ a * max t (min n (h c)) + a * δ := by nlinarith
+  have h2 : a * max t (min n (h x)) ≤ a * max t (min n (h c)) + a * δ := by nlinarith only [ha, hQ]
   have h3 : (a + 1) * δ ≤ (a + 1) * (2 * ε * t) := mul_le_mul_of_nonneg_left hx (by linarith)
   have h4 : (a + 1) * (2 * ε * t) ≤ a / 2 * t := by nlinarith
   have h5 : a / 2 * t ≤ a / 2 * max t (min n (h x)) := mul_le_mul_of_nonneg_left htQ (by linarith)
-  nlinarith
+  linarith
 
 /-- **The Lipschitz step, instantiated.** If a hole center `c` has clearance
 `a max(t, min(n, d_V(c)))` from every point of the lens boundary, then so, with `a / 2`, does every

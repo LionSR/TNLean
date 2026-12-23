@@ -158,7 +158,7 @@ def honeycombPlaquetteGraph (hm : 2 ≤ m) (hn : 3 ≤ n) :
     exact honeycombPlaquetteNeighbor_ne_self m n hm hn c i hi.symm⟩
 
 instance (hm : 2 ≤ m) (hn : 3 ≤ n) : DecidableRel (honeycombPlaquetteGraph m n hm hn).Adj :=
-  fun _ _ => inferInstanceAs (Decidable (∃ _ : Fin 6, _))
+  fun c d => (inferInstance : Decidable (∃ i : Fin 6, d = honeycombPlaquetteNeighbor m n c i))
 
 /-- The quotient triangular-torus plaquette graph is connected. -/
 theorem honeycombPlaquetteGraph_connected (hm : 2 ≤ m) (hn : 3 ≤ n) :
@@ -546,6 +546,9 @@ noncomputable def honeycombPlaquettePEPS (hm : 2 ≤ m) (hn : 3 ≤ n) :
     openRegionWeight (honeycombClusterPEPS (6 * m) (2 * n)) (honeycombPlaquetteRegion m n c)
       (fun b => η ((plaquetteIncidentToBoundaryEquiv hm hn c).symm b))
       (fun w => bits6EquivFin64.symm s ((honeycombPlaquetteFace hm hn c).rowEquiv.symm w))
+
+-- Unification of open-region weights must not unfold their defining sums.
+attribute [local irreducible] openRegionWeight
 
 /-- **Exact contraction equality between the plaquette-blocked and honeycomb cluster PEPS.**
 Contracting `honeycombPlaquettePEPS` over the quotient triangular torus produces the exact same

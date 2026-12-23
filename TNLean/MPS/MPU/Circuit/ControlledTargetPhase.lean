@@ -321,13 +321,13 @@ theorem norm_componentPhaseAngleWord_sub_le (p : ℕ) (a b : BitVec (2 * p + 15)
   have hpiWidth : 2 * halfPi.toNat < 2 ^ (2 * p + 15) := by
     rw [hhalf]
     have h := (arctanHalfPiNat_bounds S).2
-    nlinarith
+    nlinarith only [hs, hw', h]
   have hden : 2 * (p + 1) + 1 < 2 ^ (2 * p + 15) :=
     (show 2 * (p + 1) + 1 ≤ 2 * p + 15 by omega).trans_lt Nat.lt_two_pow_self
   have hratio : S * min a.toNat b.toNat < 2 ^ (2 * p + 15) := by
     have hmag' : max a.toNat b.toNat ≤ 4 * S := hmag
     have h := Nat.mul_le_mul_left S ((min_le_max (a := a.toNat) (b := b.toNat)).trans hmag')
-    nlinarith
+    linarith
   dsimp only [v]
   rw [toNat_componentPhaseAngleWord negRe hpi hpiWidth hw hden hratio, hhalf]
   refine (norm_componentPhaseAngleNat_sub_le hs hne _ negRe negIm).trans ?_

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.Examples.Fibonacci.FibonacciActionTrees
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 import TNLean.MPS.Operator.BoundaryActionTreeEntries
 
 /-!
@@ -101,40 +102,36 @@ noncomputable def actionSynthesis (a x y : Fin 2)
 private theorem fusion_retractGolden : ∀ (a b : Fin 2)
     (q : (c : Fin 2) × Fin (fibMult a b c)),
     fusionAnalysisGolden a b q.1 q.2 * fusionSynthesisGolden a b q.1 q.2 = 1 := by
-  intro a b
-  fin_cases a <;> fin_cases b <;> decide +kernel
+  decide_sparse [fusionAnalysisGolden, fusionSynthesisGolden]
 
 private theorem fusion_orthogonalGolden : ∀ (a b : Fin 2)
     (q t : (c : Fin 2) × Fin (fibMult a b c)), q ≠ t →
     fusionAnalysisGolden a b q.1 q.2 * fusionSynthesisGolden a b t.1 t.2 = 0 := by
-  intro a b
-  fin_cases a <;> fin_cases b <;> decide +kernel
+  decide_sparse [fusionAnalysisGolden, fusionSynthesisGolden]
 
 private theorem action_retractGolden : ∀ (a x : Fin 2)
     (q : (y : Fin 2) × Fin (fibMult a x y)),
     actionAnalysisGolden a x q.1 q.2 * actionSynthesisGolden a x q.1 q.2 = 1 := by
-  intro a x
-  fin_cases a <;> fin_cases x <;> decide +kernel
+  decide_sparse [actionAnalysisGolden, actionSynthesisGolden]
 
 private theorem action_orthogonalGolden : ∀ (a x : Fin 2)
     (q t : (y : Fin 2) × Fin (fibMult a x y)), q ≠ t →
     actionAnalysisGolden a x q.1 q.2 * actionSynthesisGolden a x t.1 t.2 = 0 := by
-  intro a x
-  fin_cases a <;> fin_cases x <;> decide +kernel
+  decide_sparse [actionAnalysisGolden, actionSynthesisGolden]
 
 private theorem fusion_letterGolden : ∀ (a b : Fin 2) (p : Fin 2 × Fin 2),
     mulGoldenTensor (fibBlockGolden a) (fibBlockGolden b) p =
       ∑ q : (c : Fin 2) × Fin (fibMult a b c),
         fusionSynthesisGolden a b q.1 q.2 * fibBlockGolden q.1 p *
           fusionAnalysisGolden a b q.1 q.2 := by
-  decide +kernel
+  decide_sparse [fusionAnalysisGolden, fusionSynthesisGolden]
 
 private theorem action_letterGolden : ∀ (a x i : Fin 2),
     actTensorR (fibBlockGolden a) (fibNimTargetsGolden x) i =
       ∑ q : (y : Fin 2) × Fin (fibMult a x y),
         actionSynthesisGolden a x q.1 q.2 * fibNimTargetsGolden q.1 i *
           actionAnalysisGolden a x q.1 q.2 := by
-  decide +kernel
+  decide_sparse [actionAnalysisGolden, actionSynthesisGolden]
 
 /-- The standard-gauge fusion maps remain exact at the unblocked letter level.
 Source: GLM23, `fusiontensors` and `eq:orthoW`. -/

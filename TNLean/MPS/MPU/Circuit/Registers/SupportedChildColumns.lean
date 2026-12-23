@@ -30,6 +30,10 @@ noncomputable def placedBasisEmbedding {d a n : ℕ} {α τ : Type*}
     (α × τ) ↪ Cfg d n :=
   (g.prodMap t).trans (placedConfigEquiv d e).symm.toEmbedding
 
+theorem placedBasisEmbedding_apply {d a n : ℕ} {α τ : Type*}
+    (e : Fin a ↪ Fin n) (g : α ↪ Cfg d a) (t : τ ↪ OutsidePlacedConfig d e) (p : α × τ) :
+    placedBasisEmbedding e g t p = (placedConfigEquiv d e).symm (g p.1, t p.2) := rfl
+
 open scoped Classical in
 /-- The placed initialized inclusion is the tensor product of its two component inclusions.
 

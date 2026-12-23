@@ -136,38 +136,6 @@ private theorem czxLShapeEdge_isBoundary (i : Fin 8) :
     rw [isRegionBoundaryEdge_torusUpEdge_iff]
     exact Or.inr ⟨by simp [czxLShape, ZMod.neg_one_ne_one], by simp [czxLShape]⟩
 
-private theorem czxLShapeEdge_injective :
-    Function.Injective (czxLShapeEdge (width := width) (height := height)) := by
-  intro i j h
-  fin_cases i <;> fin_cases j <;>
-    simp only [czxLShapeEdge] at h
-  all_goals first
-    | rfl
-    | exact absurd h (torusRightEdge_ne_torusUpEdge _ _)
-    | exact absurd h.symm (torusRightEdge_ne_torusUpEdge _ _)
-    | (have hv := torusRightEdge_injective h
-       simp only [Prod.mk.injEq] at hv
-       rcases hv with ⟨h1, h2⟩
-       first
-         | exact absurd h1 zmod_neg_one_ne_zero
-         | exact absurd h1 ZMod.neg_one_ne_one
-         | exact absurd h1.symm zmod_neg_one_ne_zero
-         | exact absurd h1.symm ZMod.neg_one_ne_one
-         | exact absurd h1 zmod_zero_ne_one
-         | exact absurd h1.symm zmod_zero_ne_one
-         | exact absurd h2 zmod_zero_ne_one
-         | exact absurd h2.symm zmod_zero_ne_one)
-    | (have hv := torusUpEdge_injective h
-       simp only [Prod.mk.injEq] at hv
-       rcases hv with ⟨h1, h2⟩
-       first
-         | exact absurd h1 zmod_zero_ne_one
-         | exact absurd h1.symm zmod_zero_ne_one
-         | exact absurd h2 zmod_neg_one_ne_zero
-         | exact absurd h2.symm zmod_neg_one_ne_zero
-         | exact absurd h2 ZMod.neg_one_ne_one
-         | exact absurd h2.symm ZMod.neg_one_ne_one)
-
 private theorem czxLShapeEdge_surjective
     (e : {e : Edge (torusGraph width height) //
       ManyBody.IsRegionBoundaryEdge (czxLShape (width := width) (height := height)) e}) :
@@ -223,28 +191,38 @@ private theorem czxLShapeEdge_surjective
           Prod.ext h1 (by rw [← add_sub_cancel_right v.2 1, h2]; ring)
         exact absurd (by rw [hv_eq]; simp [czxLShape]) hv
 
+/-- The coordinates of the eight boundary plaquettes as natural numbers below three. -/
+private def czxLShapeCoord : Fin 8 → ℕ × ℕ :=
+  ![(0, 0), (0, 1), (0, 2), (1, 2), (1, 1), (2, 1), (2, 0), (1, 0)]
+
 omit [NeZero width] [NeZero height] in
 private theorem czxLShapePlaquette_injective :
     Function.Injective (czxLShapePlaquette (width := width) (height := height)) := by
+  have hcoord (i : Fin 8) : czxLShapePlaquette (width := width) (height := height) i =
+      (((czxLShapeCoord i).1 : ZMod width), ((czxLShapeCoord i).2 : ZMod height)) := by
+    fin_cases i <;> simp [czxLShapePlaquette, czxLShapeCoord]
+  have hlt : ∀ i, (czxLShapeCoord i).1 ≤ 2 ∧ (czxLShapeCoord i).2 ≤ 2 := by decide
+  have hcast {n a b : ℕ} [Fact (2 < n)] (ha : a ≤ 2) (hb : b ≤ 2)
+      (h : (a : ZMod n) = (b : ZMod n)) : a = b := by
+    have hn : 2 < n := Fact.out
+    have := congrArg ZMod.val h
+    rwa [ZMod.val_natCast_of_lt (by omega), ZMod.val_natCast_of_lt (by omega)] at this
+  have hinj : Function.Injective czxLShapeCoord := by decide
   intro i j h
-  fin_cases i <;> fin_cases j <;>
-    simp only [czxLShapePlaquette, Prod.mk.injEq] at h
-  all_goals first
-    | rfl
-    | (rcases h with ⟨h1, h2⟩
-       first
-         | exact absurd h1 zmod_zero_ne_one
-         | exact absurd h1.symm zmod_zero_ne_one
-         | exact absurd h1 zmod_zero_ne_two
-         | exact absurd h1.symm zmod_zero_ne_two
-         | exact absurd h1 zmod_one_ne_two
-         | exact absurd h1.symm zmod_one_ne_two
-         | exact absurd h2 zmod_zero_ne_one
-         | exact absurd h2.symm zmod_zero_ne_one
-         | exact absurd h2 zmod_zero_ne_two
-         | exact absurd h2.symm zmod_zero_ne_two
-         | exact absurd h2 zmod_one_ne_two
-         | exact absurd h2.symm zmod_one_ne_two)
+  rw [hcoord, hcoord, Prod.mk.injEq] at h
+  exact hinj (Prod.ext (hcast (hlt i).1 (hlt j).1 h.1) (hcast (hlt i).2 (hlt j).2 h.2))
+
+private theorem czxLShape_tail_eq (i : Fin 8) :
+    czxBoundaryTailPlaquette (czxLShape (width := width) (height := height)) (czxLShapeEdge i) =
+      czxLShapePlaquette i := by
+  fin_cases i <;>
+    simp [czxLShapeEdge, czxLShapePlaquette, czxLShape, one_add_one_eq_two, ZMod.neg_one_ne_one]
+
+/-- The edges are distinct because their tail plaquettes are. -/
+private theorem czxLShapeEdge_injective :
+    Function.Injective (czxLShapeEdge (width := width) (height := height)) := fun i j h ↦
+  czxLShapePlaquette_injective (width := width) (height := height)
+    (by rw [← czxLShape_tail_eq, h, czxLShape_tail_eq])
 
 /-- Explicit `SimpleDualBoundary` of perimeter `8` for the nonrectangular three-site L-shape
 `czxLShape = {(0, 0), (1, 0), (0, 1)}` on every torus with `width, height ≥ 3`, exercising
@@ -258,10 +236,7 @@ def czxLShapeSimpleDualBoundary :
         obtain ⟨i, hi⟩ := czxLShapeEdge_surjective e
         exact ⟨i, Subtype.ext hi⟩⟩
   plaquette := ⟨czxLShapePlaquette, czxLShapePlaquette_injective⟩
-  tail_eq i := by
-    change czxBoundaryTailPlaquette czxLShape (czxLShapeEdge i) = czxLShapePlaquette i
-    fin_cases i <;>
-      simp [czxLShapeEdge, czxLShapePlaquette, czxLShape, one_add_one_eq_two, ZMod.neg_one_ne_one]
+  tail_eq i := czxLShape_tail_eq i
   head_eq i := by
     change czxBoundaryHeadPlaquette czxLShape (czxLShapeEdge i) = czxLShapePlaquette (i + 1)
     fin_cases i <;>

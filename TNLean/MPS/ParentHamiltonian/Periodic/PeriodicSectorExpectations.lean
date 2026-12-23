@@ -82,6 +82,11 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α] {r R : ℕ} {dim : Fin r → ℕ}
 
+private theorem sum_smul_mem_quasiLocalStateSpace {g : ℕ} {w : Fin g → ℝ}
+    {ω : Fin g → (QuasiLocalAlgebra α →L[ℂ] ℂ)} (hw : ∀ j, 0 ≤ w j) (hsum : ∑ j, w j = 1)
+    (hω : ∀ j, ω j ∈ quasiLocalStateSpace α) : ∑ j, w j • ω j ∈ quasiLocalStateSpace α :=
+  convex_quasiLocalStateSpace.sum_mem (fun j _ => hw j) hsum (fun j _ => hω j)
+
 /-- A finite periodic family determines, after blocking by any positive common
 multiple `L` of the periods, primitive faithful inequivalent sectors that
 classify the whole zero-energy state face
@@ -143,7 +148,7 @@ theorem exists_parentGroundStateFace_classification_of_periodic_family
               (toTensorFromBlocks μ A) h hR hh hker φ).mp hφ).2
     · rintro ⟨w, hw, hsum, hdecomp⟩
       have hφ : φ ∈ quasiLocalStateSpace α := hdecomp.symm ▸
-        convex_quasiLocalStateSpace.sum_mem (fun j _ => hw j) hsum (fun j _ => hState j)
+        sum_smul_mem_quasiLocalStateSpace hw hsum hState
       exact (mem_parentGroundStateFace_iff_groundSpace_support_of_eventual_kernel
         (toTensorFromBlocks μ A) h hR hh hker φ).mpr ⟨hφ,
           (groundSpace_supported_iff_convex_combination_of_blocked_primitive_family

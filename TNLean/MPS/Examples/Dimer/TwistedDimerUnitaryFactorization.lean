@@ -63,13 +63,44 @@ def localV : Matrix Cell Cell ℂ :=
   (1 - bellProjector 1) ⊗ₖ (1 : Matrix (Fin 2) (Fin 2) ℂ) +
     bellProjector 1 ⊗ₖ flagFlip
 
+/-- The two Bell projectors are orthogonal idempotents. -/
+private lemma bellProjector_mul (ε δ : Fin 2) :
+    bellProjector ε * bellProjector δ = if ε = δ then bellProjector ε else 0 := by
+  ext a b
+  rw [Matrix.mul_apply]
+  by_cases ha : a.1 = a.2 <;> by_cases hb : b.1 = b.2 <;>
+    fin_cases ε <;> fin_cases δ <;>
+      simp [bellProjector, ha, hb, Fintype.sum_prod_type, Fin.sum_univ_two, tau]
+  ring
+
+private lemma bellProjector_conjTranspose (ε : Fin 2) :
+    (bellProjector ε)ᴴ = bellProjector ε := by
+  ext a b
+  by_cases ha : a.1 = a.2 <;> by_cases hb : b.1 = b.2 <;>
+    simp [bellProjector, ha, hb, mul_right_comm]
+
+private lemma flagFlip_conjTranspose : flagFlipᴴ = flagFlip := by
+  ext f g
+  fin_cases f <;> fin_cases g <;> simp [flagFlip]
+
+private lemma flagFlip_mul_self : flagFlip * flagFlip = 1 := by
+  ext f g
+  fin_cases f <;> fin_cases g <;> simp [flagFlip, Matrix.mul_apply]
+
+private lemma flagFlip_mul_flagMatrix (k : Fin 2) :
+    flagFlip * flagMatrix k = (tau k 1 : ℂ) • (flagMatrix k * flagFlip) := by
+  ext f g
+  fin_cases k <;> fin_cases f <;> fin_cases g <;> simp [flagFlip, flagMatrix, tau]
+
 private lemma localV_laws : localVᴴ = localV ∧ localV * localV = 1 := by
-  constructor <;> apply Matrix.ext <;> intro a b <;> revert a b <;>
-    simp only [Prod.forall, Fin.forall_fin_two] <;>
-    norm_num [localV,
-      bellProjector, flagFlip, tau, Matrix.conjTranspose_apply, Matrix.mul_apply,
-      Fintype.sum_prod_type, Fin.sum_univ_two, Matrix.kronecker_apply,
-      Matrix.one_apply, Matrix.diagonal_apply]
+  have hP : bellProjector 1 * bellProjector 1 = bellProjector 1 := by simp [bellProjector_mul]
+  constructor
+  · simp only [localV, Matrix.conjTranspose_add, Matrix.conjTranspose_kronecker,
+      Matrix.conjTranspose_sub, Matrix.conjTranspose_one, bellProjector_conjTranspose,
+      flagFlip_conjTranspose]
+  · simp only [localV, add_mul, mul_add, ← Matrix.mul_kronecker_mul, sub_mul, mul_sub, one_mul,
+      mul_one, hP, flagFlip_mul_self, sub_self, sub_zero, Matrix.zero_kronecker, add_zero, zero_add]
+    rw [← Matrix.add_kronecker, sub_add_cancel, Matrix.one_kronecker_one]
 
 /-- The local controlled flag flip is self-adjoint on the whole eight-dimensional cell. -/
 theorem localV_conjTranspose : localVᴴ = localV := localV_laws.1
@@ -79,14 +110,15 @@ theorem localV_mul_self : localV * localV = 1 := localV_laws.2
 
 private lemma localV_intertwine (k : Fin 2) :
     localV * (sigma ⊗ₖ flagMatrix k) = (bondState k ⊗ₖ flagMatrix k) * localV := by
-  apply Matrix.ext
-  intro a b
-  simp only [localV, sigma, bondState, Matrix.mul_apply, Fintype.sum_prod_type,
-    Fin.sum_univ_two, Matrix.add_apply]
-  revert a b
-  fin_cases k <;> simp only [Prod.forall, Fin.forall_fin_two] <;>
-    norm_num [bellProjector, flagFlip, flagMatrix, tau, x, y,
-      Matrix.one_apply, Matrix.diagonal_apply]
+  have hP : bellProjector 1 * bellProjector 1 = bellProjector 1 := by simp [bellProjector_mul]
+  have h01 : bellProjector 0 * bellProjector 1 = 0 := by simp [bellProjector_mul]
+  have h10 : bellProjector 1 * bellProjector 0 = 0 := by simp [bellProjector_mul]
+  have htau : tau 0 1 = 1 := by simp [tau]
+  simp only [localV, sigma, bondState, htau, add_mul, mul_add, ← Matrix.mul_kronecker_mul,
+    sub_mul, mul_sub, one_mul, mul_one, smul_mul_assoc, mul_smul_comm, hP, h01, h10,
+    sub_zero, sub_self, flagFlip_mul_flagMatrix, Matrix.kronecker_smul, Matrix.smul_kronecker,
+    Matrix.add_kronecker, Matrix.zero_kronecker, Complex.ofReal_mul]
+  module
 
 /-- Both local conjugation identities, with the identity flag at label zero and Z at one. -/
 theorem localV_conjugate (k : Fin 2) :
@@ -99,8 +131,11 @@ lemma bondState_apply (k : Fin 2) (a b : Bond) :
     bondState k a b = if a.1 = a.2 ∧ b.1 = b.2 then (Cmat k a.2 b.2 : ℂ) else 0 := by
   obtain ⟨r, l⟩ := a
   obtain ⟨r', l'⟩ := b
-  fin_cases k <;> fin_cases r <;> fin_cases l <;> fin_cases r' <;> fin_cases l' <;>
-    norm_num [bondState, bellProjector, tau, Cmat, cDiag_eq, cOff_eq, x, y]
+  by_cases h : r = l ∧ r' = l'
+  · obtain ⟨rfl, rfl⟩ := h
+    fin_cases k <;> fin_cases r <;> fin_cases r' <;>
+      norm_num [bondState, bellProjector, tau, Cmat, cDiag_eq, cOff_eq, x, y]
+  · simp [bondState, bellProjector, h]
 
 /-- Regroup sites into incoming bonds and their flags. This equivalence also exists
 at length zero; only the operator identity requires positive length. -/

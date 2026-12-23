@@ -81,7 +81,7 @@ theorem SquareEntropyAreaLawAt.closedSquareSample_entropy_le
     linarith [ManyBody.card_edgeBoundary_closedSquareSample_le
       (ManyBody.rectangularDomain L L) z hr]
   refine (hbound.trans (mul_le_mul_of_nonneg_left hedge hCA)).trans ?_
-  nlinarith [mul_le_mul_of_nonneg_right (le_max_right (1 : ℝ) (16 * C_A))
+  linarith [mul_le_mul_of_nonneg_right (le_max_right (1 : ℝ) (16 * C_A))
     (show 0 ≤ 1 + u by positivity)]
 
 /-- The original-state entropy of every selected nested square is at most

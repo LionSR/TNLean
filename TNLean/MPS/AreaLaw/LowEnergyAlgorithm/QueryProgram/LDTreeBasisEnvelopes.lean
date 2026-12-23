@@ -63,6 +63,20 @@ theorem add_le_exp_of_le_exp {a b c1 c2 Q : ℝ} (hQ : 1 ≤ Q)
         mul_le_mul_of_nonneg_right h2e (Real.exp_pos _).le
     _ = Real.exp ((1 + max c1 c2) * Q) := by rw [← Real.exp_add]; congr 1; ring
 
+/-- An upper bound on a natural number, together with its nonnegativity. -/
+theorem natCast_nonneg_le {n : ℕ} {b : ℝ} (h : (n : ℝ) ≤ b) : 0 ≤ (n : ℝ) ∧ (n : ℝ) ≤ b :=
+  ⟨n.cast_nonneg, h⟩
+
+/-- Products of two-sided bounds: if `0 ≤ a ≤ b` and `0 ≤ c ≤ d` then `0 ≤ a * c ≤ b * d`.
+Carrying both inequalities avoids proving nonnegativity again for every factor. -/
+theorem mul_nonneg_le {a b c d : ℝ} (h : 0 ≤ a ∧ a ≤ b) (k : 0 ≤ c ∧ c ≤ d) :
+    0 ≤ a * c ∧ a * c ≤ b * d :=
+  ⟨mul_nonneg h.1 k.1, mul_le_mul h.2 k.2 k.1 (h.1.trans h.2)⟩
+
+/-- Powers of two-sided bounds: if `0 ≤ a ≤ b` then `0 ≤ a ^ n ≤ b ^ n`. -/
+theorem pow_nonneg_le {a b : ℝ} (h : 0 ≤ a ∧ a ≤ b) (n : ℕ) : 0 ≤ a ^ n ∧ a ^ n ≤ b ^ n :=
+  ⟨pow_nonneg h.1 n, pow_le_pow_left₀ h.1 h.2 n⟩
+
 /-- Multiplying two exponential envelopes adds their exponent coefficients. -/
 theorem mul_le_exp_of_le_exp {a b c1 c2 Q : ℝ} (hb0 : 0 ≤ b)
     (ha : a ≤ Real.exp (c1 * Q)) (hb : b ≤ Real.exp (c2 * Q)) :

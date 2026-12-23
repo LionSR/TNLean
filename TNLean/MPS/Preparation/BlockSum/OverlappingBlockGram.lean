@@ -94,6 +94,13 @@ attribute [local instance 1001]
   ContinuousLinearMap.toNormedRing
   ContinuousLinearMap.toNormedAlgebra
 
+/-- An error bound of the form `a u e^{b u}` is increasing in its two constants. -/
+theorem mul_mul_exp_mul_le {a b c u : ℝ} (hc : 0 ≤ c) (hu : 0 ≤ u) (hac : a ≤ c) (hbc : b ≤ c) :
+    a * u * Real.exp (b * u) ≤ c * u * Real.exp (c * u) :=
+  mul_le_mul (mul_le_mul_of_nonneg_right hac hu)
+    (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right hbc hu)) (Real.exp_nonneg _)
+    (mul_nonneg hc hu)
+
 /-! ### Mixed transfer maps of blocked tensors -/
 
 open scoped Matrix.Norms.L2Operator in

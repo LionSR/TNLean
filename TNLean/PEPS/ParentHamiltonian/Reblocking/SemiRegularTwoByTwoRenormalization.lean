@@ -69,10 +69,12 @@ private theorem torusBondRegrouping_twistedDressedAveragingSite {w h : ℕ} [NeZ
   rw [torusBondRegrouping_apply, torusGClosure, ← hgauge,
     show (fun v ↦ W * torusHorizontalClosure U h' v * W) =
       fun v ↦ W ^ 2 * U (if v.1 + 1 = 0 then h' else 1) from
-        funext fun v ↦ by simpa [torusHorizontalClosure] using hHV (v.1 + 1 = 0) h',
+        funext fun v ↦ by simpa only [torusHorizontalClosure, mul_ite, mul_one,
+          ite_mul] using hHV (v.1 + 1 = 0) h',
     show (fun v ↦ W * torusVerticalClosure U g v * W) =
       fun v ↦ W ^ 2 * U (if v.2 + 1 = 0 then g else 1) from
-        funext fun v ↦ by simpa [torusVerticalClosure] using hHV (v.2 + 1 = 0) g,
+        funext fun v ↦ by simpa only [torusVerticalClosure, mul_ite, mul_one,
+          ite_mul] using hHV (v.2 + 1 = 0) g,
     torusBondNetwork_averagingSite]
   simp only [torusSiteBondEndpointEquiv_symm_apply, add_sub_cancel_right, Prod.mk.eta]
   congr 1; refine Finset.sum_congr rfl fun q _ ↦ ?_
@@ -111,9 +113,8 @@ theorem torusBondRegrouping_twistedRegularAveragingSite [DecidableEq G] {w h : �
     (leftRegularMatrix G) 1 (fun _ ↦ Commute.one_left _) g h' β
   have hK1 : torusLegKernel (1 : Matrix G G ℂ) 1 = 1 := by
     ext ⟨a, b, c, d⟩ ⟨a', b', c', d'⟩
-    simp only [torusLegKernel_apply, Matrix.one_apply, Prod.mk.injEq]
-    by_cases h1 : a = a' <;> by_cases h2 : b = b' <;> by_cases h3 : c = c' <;>
-      by_cases h4 : d = d' <;> simp_all [eq_comm]
+    simp only [torusLegKernel_apply, Matrix.one_apply, Prod.mk.injEq, ite_zero_mul_ite_zero,
+      one_mul, eq_comm (a := b'), eq_comm (a := c'), and_assoc]
   have hdress : (fun t r b l s ↦ torusDress (1 : Matrix G G ℂ) 1
       (fun c ↦ averagingSite (leftRegularMatrix G) c.1 c.2.1 c.2.2.1 c.2.2.2 s) (t, r, b, l)) =
       averagingSite (leftRegularMatrix G) := by
@@ -157,18 +158,12 @@ private theorem norm_mulVec_le_of_gram_proj {α β γ : Type*} [Fintype α] [Fin
     ‖WithLp.toLp 2 (V *ᵥ v.ofLp)‖ ≤ ‖v‖ := by
   classical
   have h1 : ‖Vᴴ * V‖ ≤ 1 := by
-    simpa [bondConjugate] using
+    simpa only [bondConjugate, Matrix.mul_one] using
       (bondConjugate_partialIsometry_props hJ hgram).2.2.2.1 (1 : Matrix β β ℂ) (one_mem _)
   have hV : ‖V‖ ≤ 1 := by
     have hsq : ‖V‖ ^ 2 ≤ 1 := by rwa [sq, ← Matrix.l2_opNorm_conjTranspose_mul_self]
-    nlinarith [norm_nonneg V]
-  calc ‖WithLp.toLp 2 (V *ᵥ v.ofLp)‖
-      = ‖((Matrix.toEuclideanLin ≪≫ₗ LinearMap.toContinuousLinearMap) V) v‖ := rfl
-    _ ≤ ‖(Matrix.toEuclideanLin ≪≫ₗ LinearMap.toContinuousLinearMap) V‖ * ‖v‖ :=
-        ContinuousLinearMap.le_opNorm _ v
-    _ = ‖V‖ * ‖v‖ := by rw [← Matrix.l2_opNorm_def]
-    _ ≤ 1 * ‖v‖ := mul_le_mul_of_nonneg_right hV (norm_nonneg v)
-    _ = ‖v‖ := one_mul _
+    nlinarith only [hsq]
+  exact (Matrix.l2_opNorm_mulVec V v).trans (mul_le_of_le_one_left (norm_nonneg v) hV)
 
 private theorem reindex_piKronecker_isIsometry {ι α β α' : Type*} [Fintype ι]
     [Fintype α] [DecidableEq β] [Fintype α']
@@ -342,7 +337,7 @@ theorem isGIsometric_regularAveragingFourLegSite :
       simp only [mul_eq_zero, not_or, ite_eq_right_iff, one_ne_zero, imp_false, not_not] at hne
       have ht : t = g⁻¹ * c.1 := eq_inv_mul_iff_mul_eq.mpr hne.1.1.1.symm
       have hl : l = g⁻¹ * c.2.2.2 := eq_inv_mul_iff_mul_eq.mpr hne.2.symm
-      simp [θ₀, ht, hne.1.1.2, hne.1.2, hl]
+      simp only [ht, hne.1.1.2, hne.1.2, hl, θ₀]
     · simp
   · change (∑ η : Fin 4 → G, regularAveragingFourLegSite G η (regularFourTupleFinEquiv G s) *
         x η) = ∑ c : G × G × G × G,
@@ -509,7 +504,8 @@ private theorem regularAveraging_scale_eq_one {w h : ℕ} [NeZero w] [NeZero h]
           t.1 t.2.1 t.2.2.1 t.2.2.2 (σ v)) 1 1 :=
       funext fun σ ↦ by simp only [torusGClosure, hH, hV]
     rw [hψeq]
-    simpa [TorusVertex, ZMod.card, ← Complex.ofReal_natCast, ← Complex.ofReal_pow] using hre
+    simpa only [TorusVertex, ← Complex.ofReal_natCast, Fintype.card_prod, ZMod.card,
+      ← Complex.ofReal_pow, Complex.ofReal_re] using hre
   rw [hnf, hnf] at hnormEq
   have hGpos : (0 : ℝ) < Fintype.card G := Nat.cast_pos.mpr Fintype.card_pos
   have hexp : 0 < 3 * (w * h) := by have := NeZero.pos w; have := NeZero.pos h; positivity
@@ -520,7 +516,7 @@ private theorem regularAveraging_scale_eq_one {w h : ℕ} [NeZero w] [NeZero h]
     rw [hGpow, mul_pow, mul_assoc] at hnormEq
     have hne : (Fintype.card G : ℝ) ^ (3 * (w * h)) * (Fintype.card G : ℝ) ^ (w * h + 1) ≠ 0 :=
       by positivity
-    exact mul_right_cancel₀ hne (by linarith)
+    exact mul_right_cancel₀ hne (by linarith only [hnormEq])
   by_contra hne
   rcases lt_or_gt_of_ne hne with hlt | hgt
   · exact absurd hpow (ne_of_lt (pow_lt_one₀ hc.le hlt hexp.ne'))
@@ -800,7 +796,8 @@ theorem exists_semiRegularTwoByTwoRenormalization_torus {w h : ℕ} [NeZero w] [
       rw [← (hLc_cl g h').1, congrArg WithLp.ofLp h0, WithLp.ofLp_zero, Matrix.mulVec_zero]; rfl))
   refine ⟨B, ι, Uloc, hM_n, hMh_n, hω, fun g h' ↦ ?_, fun z ↦ ?_, hiso⟩
   · have hn : ‖ψf g h'‖ = R * ‖ψc g h'‖ := by
-      simpa [Pi.single_apply] using hnorm_coh (Pi.single (g, h') 1)
+      simpa only [Pi.single_apply, ite_smul, one_smul, zero_smul, Finset.sum_ite_eq',
+        Finset.mem_univ, ↓reduceIte] using hnorm_coh (Pi.single (g, h') 1)
     have hnormF : WithLp.toLp 2 (M *ᵥ ((‖ψf g h'‖ : ℂ)⁻¹ • ψf g h').ofLp) =
         physicalStateProduct ((‖ψc g h'‖ : ℂ)⁻¹ • ψc g h') Ω := by
       rw [WithLp.ofLp_smul, Matrix.mulVec_smul, WithLp.toLp_smul, hfwd g h', smul_smul, hn,

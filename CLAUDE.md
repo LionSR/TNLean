@@ -37,7 +37,6 @@ python3 scripts/tenkz/fetch_tenkz.py
 - **Lean**: v4.37.0-rc2 (pinned in `lean-toolchain`)
 - **Mathlib**: v4.37.0-rc2
 - **checkdecls**: Blueprint declaration checker (PatrickMassot/checkdecls)
-- **Gametheory**: Custom Brouwer fixed-point theorem library (LionSR/Brouwer)
 - **CSLib**: query-complexity framework for the running-time statements of the
   ground-state algorithm (leanprover/cslib, pinned at the commit that moved it
   to Lean v4.37.0-rc2; only `Cslib/Algorithms/Lean/Query/` is imported; move

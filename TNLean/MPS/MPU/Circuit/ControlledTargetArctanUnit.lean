@@ -63,9 +63,9 @@ theorem norm_arctanReducedNat_sub_le {S a : ℕ} (hS : 0 < S) (ha : a ≤ S) :
   have hDd : 0 ≤ D - d ∧ D - d ≤ 1 := by
     dsimp [D, d]
     push_cast
-    constructor <;> linarith [hroot.1, hroot.2]
-  have hD : 0 < D := by linarith [hDd.1]
-  have hSD : (S : ℝ) ≤ D := by linarith [hDd.1]
+    constructor <;> linarith only [hroot.1, hroot.2]
+  have hD : 0 < D := by linarith only [hDd.1, hd']
+  have hSD : (S : ℝ) ≤ D := by linarith only [hDd.1, hsd]
   have hsqrt : Real.sqrt (1 + ((a : ℝ) / S) ^ 2) = Real.sqrt q / S := by
     have hq : (q : ℝ) = (S : ℝ) ^ 2 + (a : ℝ) ^ 2 := by simp [q]
     have heq : 1 + ((a : ℝ) / S) ^ 2 = (q : ℝ) / (S : ℝ) ^ 2 := by
@@ -97,7 +97,7 @@ theorem norm_arctanReducedNat_sub_le {S a : ℕ} (hS : 0 < S) (ha : a ≤ S) :
   rw [hx]
   change ‖(↑(S * a / d) : ℝ) / S - (a : ℝ) / D‖ ≤ _
   rw [Real.norm_eq_abs, abs_le, show 2 / (S : ℝ) = 2 * (S : ℝ)⁻¹ from div_eq_mul_inv _ _]
-  constructor <;> linarith [hround.1, hround.2, hδ.1, hδ.2]
+  constructor <;> linarith only [hround.1, hround.2, hδ.1, hδ.2]
 
 /-- Fixed-point approximation of arctangent on a nonnegative input
 `a / S ≤ 1`, with `n` terms of the reduced series. -/
@@ -126,7 +126,7 @@ theorem norm_arctanUnitNat_sub_le {S a : ℕ} (hS : 0 < S) (ha : a ≤ S) (n : �
   have hz' : z ≤ 1 / 2 := by
     have hh : 2 * (r : ℝ) ≤ S := by exact_mod_cast hr
     rw [show z = (r : ℝ) / S from rfl, div_le_iff₀ hs]
-    linarith
+    linarith only [hh]
   have hx : ‖x‖ ≤ 1 := by
     change ‖(a : ℝ) / S‖ ≤ 1
     rw [Real.norm_of_nonneg (by positivity), div_le_one hs]
@@ -137,12 +137,16 @@ theorem norm_arctanUnitNat_sub_le {S a : ℕ} (hS : 0 < S) (ha : a ≤ S) (n : �
     rwa [Real.norm_of_nonneg he] at hh
   have ht : ‖e ^ 2‖ ≤ 1 / 4 := by
     rw [Real.norm_of_nonneg (sq_nonneg _)]
-    nlinarith [mul_le_mul he' he' he (by norm_num : (0 : ℝ) ≤ 1 / 2)]
+    exact (pow_le_pow_left₀ he he' 2).trans_eq (by norm_num)
   have hm : 4 * m ≤ S := by
     have hm' : m * S ≤ r * r := Nat.div_mul_le_self _ _
     have hh := Nat.mul_le_mul hr hr
-    apply Nat.le_of_mul_le_mul_right _ hS
-    nlinarith
+    refine Nat.le_of_mul_le_mul_right ?_ hS
+    calc
+      4 * m * S = 4 * (m * S) := Nat.mul_assoc _ _ _
+      _ ≤ 4 * (r * r) := Nat.mul_le_mul_left 4 hm'
+      _ = 2 * r * (2 * r) := by ring
+      _ ≤ S * S := hh
   have hre : ‖z - e‖ ≤ 2 / S := norm_arctanReducedNat_sub_le hS ha
   have hmul := scaled_nat_div_error (r * r) S S hS hs
   rw [sub_div] at hmul
@@ -159,7 +163,7 @@ theorem norm_arctanUnitNat_sub_le {S a : ℕ} (hS : 0 < S) (ha : a ≤ S) (n : �
     have h₂ : ‖z ^ 2 - e ^ 2‖ ≤ 2 / S := by
       rw [show z ^ 2 - e ^ 2 = (z - e) * (z + e) by ring, norm_mul,
         Real.norm_of_nonneg (add_nonneg hz he)]
-      have hsum : z + e ≤ 1 := by linarith
+      have hsum : z + e ≤ 1 := by linarith only [hz', he']
       exact (mul_le_mul_of_nonneg_left hsum (norm_nonneg _)).trans (by simpa using hre)
     calc
       _ ≤ ‖(m : ℝ) / S - z ^ 2‖ + ‖z ^ 2 - e ^ 2‖ := norm_sub_le_norm_sub_add_norm_sub _ _ _
@@ -189,7 +193,7 @@ theorem norm_arctanUnitNat_sub_le {S a : ℕ} (hS : 0 < S) (ha : a ≤ S) (n : �
       _ ≤ 1 * ((20 / 3) / S) + 2 * (2 / S) * (4 / 3) := by
         simp only [norm_mul, Real.norm_of_nonneg (show (0 : ℝ) ≤ 2 by norm_num),
           Real.norm_of_nonneg hz]
-        exact add_le_add (mul_le_mul (by linarith) hY (norm_nonneg _) zero_le_one)
+        exact add_le_add (mul_le_mul (by linarith only [hz']) hY (norm_nonneg _) zero_le_one)
           (mul_le_mul (mul_le_mul_of_nonneg_left hre (by norm_num)) hH
             (norm_nonneg _) (by positivity))
       _ = _ := by ring
@@ -249,17 +253,20 @@ theorem toNat_arctanUnitWord {w f n : ℕ} {a : BitVec w}
   have hS0 : 0 < S := by dsimp [S]; positivity
   have hhi : 2 ^ (f + 1) = 2 * S := by simp [S, pow_succ, Nat.mul_comm]
   have hW : (2 * S) ^ 2 < 2 ^ w := hhi ▸ hw
-  have hS : S < 2 ^ w := by nlinarith
-  have hSS : S * S < 2 ^ w := by nlinarith
-  have htwo : 2 < 2 ^ w := by nlinarith
-  have hhiW : 2 ^ (f + 1) < 2 ^ w := by rw [hhi]; nlinarith
+  have hsq : (2 * S) ^ 2 = 4 * (S * S) := by ring
+  rw [hsq] at hW
+  have hle : S ≤ S * S := Nat.le_mul_self S
+  have hS : S < 2 ^ w := by omega
+  have hSS : S * S < 2 ^ w := by omega
+  have htwo : 2 < 2 ^ w := by omega
+  have hhiW : 2 ^ (f + 1) < 2 ^ w := by rw [hhi]; omega
   have hs : s.toNat = S := by simp [s, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hS]
   have hq : q < (2 ^ (f + 1)) ^ 2 := by
-    rw [hhi]
+    rw [hhi, hsq]
     have ha' : a.toNat ≤ S := ha
     have haa := Nat.mul_le_mul ha' ha'
-    dsimp [q]
-    nlinarith [Nat.mul_pos hS0 hS0]
+    simp only [q, sq]
+    omega
   have hv : v.toNat = q := by
     have haa : a.toNat * a.toNat < 2 ^ w :=
       (Nat.mul_le_mul ha ha).trans_lt hSS
@@ -273,7 +280,7 @@ theorem toNat_arctanUnitWord {w f n : ℕ} {a : BitVec w}
     rw [toNat_sqrtBisectWord htwo v 0 hi (by simp) (by rwa [hhiNat]), hv, hhiNat]
     exact sqrtBisect_word_eq_sqrt q (f + 1) hq
   have hroot : q.sqrt < 2 * S := hhi ▸ Nat.sqrt_lt'.2 hq
-  have hd : S + q.sqrt < 2 ^ w := by nlinarith
+  have hd : S + q.sqrt < 2 ^ w := by omega
   have hr' : r'.toNat = r := by
     have hSa : S * a.toNat < 2 ^ w := (Nat.mul_le_mul_left S ha).trans_lt hSS
     change (s * a / (s + b)).toNat = _

@@ -3,6 +3,7 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 import QICLean.Algebra.Combinatorics.GeneralizeDecide
 import TNLean.MPS.Examples.CZY.CZYReduced
 
@@ -58,17 +59,20 @@ theorem czyY11_eq_submatrix : czyY11 = czyX11.submatrix Fin.castSucc id := by rf
 private theorem czyY11Int_fusion (i k : Fin 2) :
     czyY11Int * mulIntTensor czyIntTensor czyIntTensor (i, k) =
     czyReducedIntTensor (i, k) * czyY11Int := by
-  revert_decide_kernel i k
+  revert i k
+  decide_sparse
 
 private theorem czyY01Int_fusion (i k : Fin 2) :
     czyY01Int * mulIntTensor czyReducedIntTensor czyIntTensor (i, k) =
     czyIntTensor (i, k) * czyY01Int := by
-  revert_decide_kernel i k
+  revert i k
+  decide_sparse
 
 private theorem czyY10Int_fusion (i k : Fin 2) :
     czyY10Int * mulIntTensor czyIntTensor czyReducedIntTensor (i, k) =
     czyIntTensor (i, k) * czyY10Int := by
-  revert_decide_kernel i k
+  revert i k
+  decide_sparse
 
 /-- The two printed fusions at `(1,1,1)` differ by a minus sign
 (arXiv:2509.03600, Section II, main.tex lines 283–294). This is an equality on the full
@@ -78,11 +82,15 @@ theorem czyFusion_nontrivial_triple :
       finProdFinEquiv.symm finProdFinEquiv.symm =
     -(czyY10 * ((1 : Matrix (Fin 2) (Fin 2) ℂ) ⊗ₖ czyY11).submatrix
       finProdFinEquiv.symm finProdFinEquiv.symm) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    norm_num [czyY01, czyY10, czyY11, czyY01Int, czyY10Int, czyY11Int, czyX11Int,
-      complexOfInt, Matrix.complexOfRing, Matrix.mul_apply, Fin.sum_univ_succ,
-      Matrix.kroneckerMap_apply, finProdFinEquiv, Fin.divNat, Fin.modNat, Matrix.one_apply]
+  have h : czyY01Int * (czyY11Int ⊗ₖ (1 : Matrix (Fin 2) (Fin 2) ℤ)).submatrix
+      finProdFinEquiv.symm finProdFinEquiv.symm =
+      -(czyY10Int * ((1 : Matrix (Fin 2) (Fin 2) ℤ) ⊗ₖ czyY11Int).submatrix
+        finProdFinEquiv.symm finProdFinEquiv.symm) := by decide_sparse
+  have h' := congrArg (fun M => Complex.invSqrtTwo • complexOfInt M) h
+  simp only [Matrix.complexOfRing_mul, Matrix.complexOfRing_neg, Matrix.complexOfRing_submatrix,
+    Matrix.complexOfRing_kronecker, Matrix.complexOfRing_one, smul_neg, ← Matrix.mul_smul] at h'
+  simp only [czyY01, czyY10, czyY11, Matrix.smul_kronecker, Matrix.kronecker_smul]
+  exact h'
 
 /-- No scalar relates the printed fusions at `(0,0,0)`: the entry `(0,24)` is two on the
 left and zero on the right. This refutes the unrestricted relation in arXiv:2509.03600,
