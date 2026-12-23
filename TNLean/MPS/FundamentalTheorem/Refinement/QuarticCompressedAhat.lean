@@ -301,13 +301,11 @@ private lemma nVecPoly_ne_zero_of_left {A B : Mat4} {k : Fin 3} (h : nVec A k �
 
 private lemma nVecPoly_ne_zero_of_right {A B : Mat4} {k : Fin 3} (h : nVec B k ≠ 0) :
     nVecPoly A B k ≠ 0 := fun h0 => h <| by
-  have he (t : ℂ) : nVec (A + t • B) k = 0 := by
-    rw [← nVecPoly_eval, h0, Polynomial.eval_zero]
-  have hB : nVec (A + (1 : ℂ) • B) k + nVec (A + (-1 : ℂ) • B) k - 2 * nVec (A + (0 : ℂ) • B) k =
-      2 * nVec B k := by
-    fin_cases k <;> simp [nVec, cross3, ahat, bhat] <;> ring
-  rw [he, he, he] at hB
-  linear_combination -hB / 2
+  have he := congrArg (fun p : Polynomial ℂ => p.coeff 2) h0
+  fin_cases k <;>
+    (simp [nVecPoly, linPoly, nVec, cross3, ahat, bhat, Polynomial.coeff_sub, Polynomial.coeff_mul,
+       Finset.Nat.sum_antidiagonal_succ, Polynomial.coeff_C, Polynomial.coeff_X] at he ⊢;
+     linear_combination he)
 
 /-- **`S * S` invertibility when `dim â(S) ≥ 2`**: for every normalized
 `(2, 1)`-compressed subspace `S ≤ M_4(ℂ)` with `v(S) = ℂ²`, `f(S) = ℂ`, trivial common left

@@ -92,7 +92,7 @@ it identifies with the pair of its values on those two super-edges. -/
 
 /-- A red super-site leg assignment is the pair of its `r-b` and `r-c` values. -/
 noncomputable def legPair0 {cbd : Edge coarseGraph → ℕ} :
-    ((ie : IncidentEdge coarseGraph 0) → Fin (cbd ie.1)) ≃
+    ((ie : IncidentEdge coarseGraph 0) → Fin (cbd ie.val)) ≃
       (Fin (cbd coarseEdgeRB) × Fin (cbd coarseEdgeRC)) where
   toFun legs := (legs incidentRB0, legs incidentRC0)
   invFun p := fun ie =>
@@ -105,8 +105,8 @@ noncomputable def legPair0 {cbd : Edge coarseGraph → ℕ} :
     · rw [dite_eq_right (show incidentRC0 ≠ incidentRB0 by decide)]
   right_inv p := by
     obtain ⟨a, b⟩ := p
-    let a' : Fin (cbd incidentRB0.1) := ⟨a.1, a.2⟩
-    let b' : Fin (cbd incidentRC0.1) := ⟨b.1, b.2⟩
+    let a' : Fin (cbd incidentRB0.val) := ⟨a.val, a.isLt⟩
+    let b' : Fin (cbd incidentRC0.val) := ⟨b.val, b.isLt⟩
     refine Prod.ext ?_ ?_
     · change (if h : incidentRB0 = incidentRB0 then h ▸ a' else (h rfl).elim) = a'
       rw [dite_eq_left rfl]
@@ -116,7 +116,7 @@ noncomputable def legPair0 {cbd : Edge coarseGraph → ℕ} :
 
 /-- A blue super-site leg assignment is the pair of its `r-b` and `b-c` values. -/
 noncomputable def legPair1 {cbd : Edge coarseGraph → ℕ} :
-    ((ie : IncidentEdge coarseGraph 1) → Fin (cbd ie.1)) ≃
+    ((ie : IncidentEdge coarseGraph 1) → Fin (cbd ie.val)) ≃
       (Fin (cbd coarseEdgeRB) × Fin (cbd coarseEdgeBC)) where
   toFun legs := (legs incidentRB1, legs incidentBC1)
   invFun p := fun ie =>
@@ -129,8 +129,8 @@ noncomputable def legPair1 {cbd : Edge coarseGraph → ℕ} :
     · rw [dite_eq_right (show incidentBC1 ≠ incidentRB1 by decide)]
   right_inv p := by
     obtain ⟨a, b⟩ := p
-    let a' : Fin (cbd incidentRB1.1) := ⟨a.1, a.2⟩
-    let b' : Fin (cbd incidentBC1.1) := ⟨b.1, b.2⟩
+    let a' : Fin (cbd incidentRB1.val) := ⟨a.val, a.isLt⟩
+    let b' : Fin (cbd incidentBC1.val) := ⟨b.val, b.isLt⟩
     refine Prod.ext ?_ ?_
     · change (if h : incidentRB1 = incidentRB1 then h ▸ a' else (h rfl).elim) = a'
       rw [dite_eq_left rfl]
@@ -140,7 +140,7 @@ noncomputable def legPair1 {cbd : Edge coarseGraph → ℕ} :
 
 /-- A complement super-site leg assignment is the pair of its `r-c` and `b-c` values. -/
 noncomputable def legPair2 {cbd : Edge coarseGraph → ℕ} :
-    ((ie : IncidentEdge coarseGraph 2) → Fin (cbd ie.1)) ≃
+    ((ie : IncidentEdge coarseGraph 2) → Fin (cbd ie.val)) ≃
       (Fin (cbd coarseEdgeRC) × Fin (cbd coarseEdgeBC)) where
   toFun legs := (legs incidentRC2, legs incidentBC2)
   invFun p := fun ie =>
@@ -153,8 +153,8 @@ noncomputable def legPair2 {cbd : Edge coarseGraph → ℕ} :
     · rw [dite_eq_right (show incidentBC2 ≠ incidentRC2 by decide)]
   right_inv p := by
     obtain ⟨a, b⟩ := p
-    let a' : Fin (cbd incidentRC2.1) := ⟨a.1, a.2⟩
-    let b' : Fin (cbd incidentBC2.1) := ⟨b.1, b.2⟩
+    let a' : Fin (cbd incidentRC2.val) := ⟨a.val, a.isLt⟩
+    let b' : Fin (cbd incidentBC2.val) := ⟨b.val, b.isLt⟩
     refine Prod.ext ?_ ?_
     · change (if h : incidentRC2 = incidentRC2 then h ▸ a' else (h rfl).elim) = a'
       rw [dite_eq_left rfl]
@@ -181,20 +181,20 @@ theorem not_crossing_rb_and_rc (hP : F.IsPartition) {g : Edge G}
     ¬ IsCrossingEdge (G := G) A F.red F.complement g := by
   intro hrc
   rcases hrb.1 with ⟨h1r, _⟩ | ⟨_, h2r⟩
-  · have hb2 : g.1.2 ∈ F.blue := by
+  · have hb2 : g.val.2 ∈ F.blue := by
       rcases hrb.2 with ⟨ha, _⟩ | ⟨_, hb⟩
       · exact absurd ha (Finset.disjoint_left.mp hP.red_disjoint_blue h1r)
       · exact hb
-    have hc2 : g.1.2 ∈ F.complement := by
+    have hc2 : g.val.2 ∈ F.complement := by
       rcases hrc.2 with ⟨ha, _⟩ | ⟨_, hb⟩
       · exact absurd ha (Finset.disjoint_left.mp hP.red_disjoint_complement h1r)
       · exact hb
     exact Finset.disjoint_left.mp hP.blue_disjoint_complement hb2 hc2
-  · have hb1 : g.1.1 ∈ F.blue := by
+  · have hb1 : g.val.1 ∈ F.blue := by
       rcases hrb.2 with ⟨ha, _⟩ | ⟨_, hb⟩
       · exact ha
       · exact absurd hb (Finset.disjoint_left.mp hP.red_disjoint_blue h2r)
-    have hc1 : g.1.1 ∈ F.complement := by
+    have hc1 : g.val.1 ∈ F.complement := by
       rcases hrc.2 with ⟨ha, _⟩ | ⟨_, hb⟩
       · exact ha
       · exact absurd hb (Finset.disjoint_left.mp hP.red_disjoint_complement h2r)
@@ -208,20 +208,20 @@ theorem not_crossing_rb_and_bc (hP : F.IsPartition) {g : Edge G}
     ¬ IsCrossingEdge (G := G) A F.blue F.complement g := by
   intro hbc
   rcases hrb.1 with ⟨h1r, _⟩ | ⟨_, h2r⟩
-  · have hb2 : g.1.2 ∈ F.blue := by
+  · have hb2 : g.val.2 ∈ F.blue := by
       rcases hrb.2 with ⟨ha, _⟩ | ⟨_, hb⟩
       · exact absurd ha (Finset.disjoint_left.mp hP.red_disjoint_blue h1r)
       · exact hb
-    have hc2 : g.1.2 ∈ F.complement := by
+    have hc2 : g.val.2 ∈ F.complement := by
       rcases hbc.2 with ⟨ha, _⟩ | ⟨_, hb⟩
       · exact absurd ha (Finset.disjoint_left.mp hP.red_disjoint_complement h1r)
       · exact hb
     exact Finset.disjoint_left.mp hP.blue_disjoint_complement hb2 hc2
-  · have hb1 : g.1.1 ∈ F.blue := by
+  · have hb1 : g.val.1 ∈ F.blue := by
       rcases hrb.2 with ⟨ha, _⟩ | ⟨_, hb⟩
       · exact ha
       · exact absurd hb (Finset.disjoint_left.mp hP.red_disjoint_blue h2r)
-    have hc1 : g.1.1 ∈ F.complement := by
+    have hc1 : g.val.1 ∈ F.complement := by
       rcases hbc.2 with ⟨ha, _⟩ | ⟨_, hb⟩
       · exact ha
       · exact absurd hb (Finset.disjoint_left.mp hP.red_disjoint_complement h2r)
@@ -235,20 +235,20 @@ theorem not_crossing_rc_and_bc (hP : F.IsPartition) {g : Edge G}
     ¬ IsCrossingEdge (G := G) A F.blue F.complement g := by
   intro hbc
   rcases hrc.1 with ⟨h1r, _⟩ | ⟨_, h2r⟩
-  · have hc2 : g.1.2 ∈ F.complement := by
+  · have hc2 : g.val.2 ∈ F.complement := by
       rcases hrc.2 with ⟨ha, _⟩ | ⟨_, hb⟩
       · exact absurd ha (Finset.disjoint_left.mp hP.red_disjoint_complement h1r)
       · exact hb
-    have hb2 : g.1.2 ∈ F.blue := by
+    have hb2 : g.val.2 ∈ F.blue := by
       rcases hbc.1 with ⟨ha, _⟩ | ⟨_, hb⟩
       · exact absurd ha (Finset.disjoint_left.mp hP.red_disjoint_blue h1r)
       · exact hb
     exact Finset.disjoint_left.mp hP.blue_disjoint_complement hb2 hc2
-  · have hc1 : g.1.1 ∈ F.complement := by
+  · have hc1 : g.val.1 ∈ F.complement := by
       rcases hrc.2 with ⟨ha, _⟩ | ⟨_, hb⟩
       · exact ha
       · exact absurd hb (Finset.disjoint_left.mp hP.red_disjoint_complement h2r)
-    have hb1 : g.1.1 ∈ F.blue := by
+    have hb1 : g.val.1 ∈ F.blue := by
       rcases hbc.1 with ⟨ha, _⟩ | ⟨_, hb⟩
       · exact ha
       · exact absurd hb (Finset.disjoint_left.mp hP.red_disjoint_blue h2r)
@@ -274,10 +274,10 @@ theorem crossing_red_blue_or_red_complement
     {g : Edge G} (hg : ManyBody.IsRegionBoundaryEdge (G := G) red g) :
     IsCrossingEdge (G := G) A red blue g ∨ IsCrossingEdge (G := G) A red complement g := by
   rcases hg with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · have h1nb : g.1.1 ∉ blue := Finset.disjoint_left.mp hrb h1
-    have h1nc : g.1.1 ∉ complement := Finset.disjoint_left.mp hrc h1
-    have hmem : g.1.2 ∈ blue ∨ g.1.2 ∈ complement := by
-      have : g.1.2 ∈ red ∪ blue ∪ complement := by rw [hcover]; exact Finset.mem_univ _
+  · have h1nb : g.val.1 ∉ blue := Finset.disjoint_left.mp hrb h1
+    have h1nc : g.val.1 ∉ complement := Finset.disjoint_left.mp hrc h1
+    have hmem : g.val.2 ∈ blue ∨ g.val.2 ∈ complement := by
+      have : g.val.2 ∈ red ∪ blue ∪ complement := by rw [hcover]; exact Finset.mem_univ _
       rcases Finset.mem_union.mp this with hrb' | hc
       · rcases Finset.mem_union.mp hrb' with hr | hbl
         · exact absurd hr h2
@@ -286,10 +286,10 @@ theorem crossing_red_blue_or_red_complement
     rcases hmem with hb | hc
     · exact Or.inl ⟨Or.inl ⟨h1, h2⟩, Or.inr ⟨h1nb, hb⟩⟩
     · exact Or.inr ⟨Or.inl ⟨h1, h2⟩, Or.inr ⟨h1nc, hc⟩⟩
-  · have h2nb : g.1.2 ∉ blue := Finset.disjoint_left.mp hrb h2
-    have h2nc : g.1.2 ∉ complement := Finset.disjoint_left.mp hrc h2
-    have hmem : g.1.1 ∈ blue ∨ g.1.1 ∈ complement := by
-      have : g.1.1 ∈ red ∪ blue ∪ complement := by rw [hcover]; exact Finset.mem_univ _
+  · have h2nb : g.val.2 ∉ blue := Finset.disjoint_left.mp hrb h2
+    have h2nc : g.val.2 ∉ complement := Finset.disjoint_left.mp hrc h2
+    have hmem : g.val.1 ∈ blue ∨ g.val.1 ∈ complement := by
+      have : g.val.1 ∈ red ∪ blue ∪ complement := by rw [hcover]; exact Finset.mem_univ _
       rcases Finset.mem_union.mp this with hrb' | hc
       · rcases Finset.mem_union.mp hrb' with hr | hbl
         · exact absurd hr h1
@@ -306,10 +306,10 @@ theorem crossing_red_blue_or_blue_complement
     {g : Edge G} (hg : ManyBody.IsRegionBoundaryEdge (G := G) blue g) :
     IsCrossingEdge (G := G) A red blue g ∨ IsCrossingEdge (G := G) A blue complement g := by
   rcases hg with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · have h1nr : g.1.1 ∉ red := Finset.disjoint_right.mp hrb h1
-    have h1nc : g.1.1 ∉ complement := Finset.disjoint_left.mp hbc h1
-    have hmem : g.1.2 ∈ red ∨ g.1.2 ∈ complement := by
-      have : g.1.2 ∈ red ∪ blue ∪ complement := by rw [hcover]; exact Finset.mem_univ _
+  · have h1nr : g.val.1 ∉ red := Finset.disjoint_right.mp hrb h1
+    have h1nc : g.val.1 ∉ complement := Finset.disjoint_left.mp hbc h1
+    have hmem : g.val.2 ∈ red ∨ g.val.2 ∈ complement := by
+      have : g.val.2 ∈ red ∪ blue ∪ complement := by rw [hcover]; exact Finset.mem_univ _
       rcases Finset.mem_union.mp this with hrb' | hc
       · rcases Finset.mem_union.mp hrb' with hr | hbl
         · exact Or.inl hr
@@ -318,10 +318,10 @@ theorem crossing_red_blue_or_blue_complement
     rcases hmem with hr | hc
     · exact Or.inl ⟨Or.inr ⟨h1nr, hr⟩, Or.inl ⟨h1, h2⟩⟩
     · exact Or.inr ⟨Or.inl ⟨h1, h2⟩, Or.inr ⟨h1nc, hc⟩⟩
-  · have h2nr : g.1.2 ∉ red := Finset.disjoint_right.mp hrb h2
-    have h2nc : g.1.2 ∉ complement := Finset.disjoint_left.mp hbc h2
-    have hmem : g.1.1 ∈ red ∨ g.1.1 ∈ complement := by
-      have : g.1.1 ∈ red ∪ blue ∪ complement := by rw [hcover]; exact Finset.mem_univ _
+  · have h2nr : g.val.2 ∉ red := Finset.disjoint_right.mp hrb h2
+    have h2nc : g.val.2 ∉ complement := Finset.disjoint_left.mp hbc h2
+    have hmem : g.val.1 ∈ red ∨ g.val.1 ∈ complement := by
+      have : g.val.1 ∈ red ∪ blue ∪ complement := by rw [hcover]; exact Finset.mem_univ _
       rcases Finset.mem_union.mp this with hrb' | hc
       · rcases Finset.mem_union.mp hrb' with hr | hbl
         · exact Or.inl hr
@@ -338,10 +338,10 @@ theorem crossing_red_complement_or_blue_complement
     {g : Edge G} (hg : ManyBody.IsRegionBoundaryEdge (G := G) complement g) :
     IsCrossingEdge (G := G) A red complement g ∨ IsCrossingEdge (G := G) A blue complement g := by
   rcases hg with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · have h1nr : g.1.1 ∉ red := Finset.disjoint_right.mp hrc h1
-    have h1nb : g.1.1 ∉ blue := Finset.disjoint_right.mp hbc h1
-    have hmem : g.1.2 ∈ red ∨ g.1.2 ∈ blue := by
-      have : g.1.2 ∈ red ∪ blue ∪ complement := by rw [hcover]; exact Finset.mem_univ _
+  · have h1nr : g.val.1 ∉ red := Finset.disjoint_right.mp hrc h1
+    have h1nb : g.val.1 ∉ blue := Finset.disjoint_right.mp hbc h1
+    have hmem : g.val.2 ∈ red ∨ g.val.2 ∈ blue := by
+      have : g.val.2 ∈ red ∪ blue ∪ complement := by rw [hcover]; exact Finset.mem_univ _
       rcases Finset.mem_union.mp this with hrb' | hc
       · rcases Finset.mem_union.mp hrb' with hr | hbl
         · exact Or.inl hr
@@ -350,10 +350,10 @@ theorem crossing_red_complement_or_blue_complement
     rcases hmem with hr | hb
     · exact Or.inl ⟨Or.inr ⟨h1nr, hr⟩, Or.inl ⟨h1, h2⟩⟩
     · exact Or.inr ⟨Or.inr ⟨h1nb, hb⟩, Or.inl ⟨h1, h2⟩⟩
-  · have h2nr : g.1.2 ∉ red := Finset.disjoint_right.mp hrc h2
-    have h2nb : g.1.2 ∉ blue := Finset.disjoint_right.mp hbc h2
-    have hmem : g.1.1 ∈ red ∨ g.1.1 ∈ blue := by
-      have : g.1.1 ∈ red ∪ blue ∪ complement := by rw [hcover]; exact Finset.mem_univ _
+  · have h2nr : g.val.2 ∉ red := Finset.disjoint_right.mp hrc h2
+    have h2nb : g.val.2 ∉ blue := Finset.disjoint_right.mp hbc h2
+    have hmem : g.val.1 ∈ red ∨ g.val.1 ∈ blue := by
+      have : g.val.1 ∈ red ∪ blue ∪ complement := by rw [hcover]; exact Finset.mem_univ _
       rcases Finset.mem_union.mp this with hrb' | hc
       · rcases Finset.mem_union.mp hrb' with hr | hbl
         · exact Or.inl hr
@@ -376,7 +376,7 @@ disjoint from `red`, then the out-of-red endpoint of `g` lies in `S`. -/
 theorem partner_mem_of_crossing {S : Finset V} (hrS : Disjoint red S) {g : Edge G}
     (hred : ManyBody.IsRegionBoundaryEdge (G := G) red g) (hS : ManyBody.IsRegionBoundaryEdge
       (G := G) S g) :
-    (g.1.1 ∉ red ∧ g.1.1 ∈ S) ∨ (g.1.2 ∉ red ∧ g.1.2 ∈ S) := by
+    (g.val.1 ∉ red ∧ g.val.1 ∈ S) ∨ (g.val.2 ∉ red ∧ g.val.2 ∈ S) := by
   rcases hred with ⟨hr1, hr2⟩ | ⟨hr1, hr2⟩
   · -- g.1.1 ∈ red, g.1.2 ∉ red: the out-of-red endpoint is g.1.2.
     refine Or.inr ⟨hr2, ?_⟩
@@ -398,14 +398,14 @@ theorem not_crossing_red_blue_red_complement
   -- The out-of-red endpoint of `g`, fixed by the red-boundary structure, lies in
   -- blue (from `h1`) and in complement (from `h2`).
   rcases h1.1 with ⟨hr1, hr2⟩ | ⟨hr1, hr2⟩
-  · have hb : g.1.2 ∈ blue :=
+  · have hb : g.val.2 ∈ blue :=
       ((partner_mem_of_crossing hrb h1.1 h1.2).resolve_left (fun hh => hh.1 hr1)).2
-    have hc : g.1.2 ∈ complement :=
+    have hc : g.val.2 ∈ complement :=
       ((partner_mem_of_crossing hrc h2.1 h2.2).resolve_left (fun hh => hh.1 hr1)).2
     exact Finset.disjoint_left.mp hbc hb hc
-  · have hb : g.1.1 ∈ blue :=
+  · have hb : g.val.1 ∈ blue :=
       ((partner_mem_of_crossing hrb h1.1 h1.2).resolve_right (fun hh => hh.1 hr2)).2
-    have hc : g.1.1 ∈ complement :=
+    have hc : g.val.1 ∈ complement :=
       ((partner_mem_of_crossing hrc h2.1 h2.2).resolve_right (fun hh => hh.1 hr2)).2
     exact Finset.disjoint_left.mp hbc hb hc
 
@@ -416,14 +416,14 @@ theorem not_crossing_red_blue_blue_complement
     {g : Edge G} (h1 : IsCrossingEdge (G := G) A red blue g)
     (h2 : IsCrossingEdge (G := G) A blue complement g) : False := by
   rcases h1.2 with ⟨hb1, hb2⟩ | ⟨hb1, hb2⟩
-  · have hr : g.1.2 ∈ red :=
+  · have hr : g.val.2 ∈ red :=
       ((partner_mem_of_crossing hrb.symm h1.2 h1.1).resolve_left (fun hh => hh.1 hb1)).2
-    have hc : g.1.2 ∈ complement :=
+    have hc : g.val.2 ∈ complement :=
       ((partner_mem_of_crossing hbc h2.1 h2.2).resolve_left (fun hh => hh.1 hb1)).2
     exact Finset.disjoint_left.mp hrc hr hc
-  · have hr : g.1.1 ∈ red :=
+  · have hr : g.val.1 ∈ red :=
       ((partner_mem_of_crossing hrb.symm h1.2 h1.1).resolve_right (fun hh => hh.1 hb2)).2
-    have hc : g.1.1 ∈ complement :=
+    have hc : g.val.1 ∈ complement :=
       ((partner_mem_of_crossing hbc h2.1 h2.2).resolve_right (fun hh => hh.1 hb2)).2
     exact Finset.disjoint_left.mp hrc hr hc
 
@@ -434,14 +434,14 @@ theorem not_crossing_red_complement_blue_complement
     {g : Edge G} (h1 : IsCrossingEdge (G := G) A red complement g)
     (h2 : IsCrossingEdge (G := G) A blue complement g) : False := by
   rcases h1.2 with ⟨hc1, hc2⟩ | ⟨hc1, hc2⟩
-  · have hr : g.1.2 ∈ red :=
+  · have hr : g.val.2 ∈ red :=
       ((partner_mem_of_crossing hrc.symm h1.2 h1.1).resolve_left (fun hh => hh.1 hc1)).2
-    have hb : g.1.2 ∈ blue :=
+    have hb : g.val.2 ∈ blue :=
       ((partner_mem_of_crossing hbc.symm h2.2 h2.1).resolve_left (fun hh => hh.1 hc1)).2
     exact Finset.disjoint_left.mp hrb hr hb
-  · have hr : g.1.1 ∈ red :=
+  · have hr : g.val.1 ∈ red :=
       ((partner_mem_of_crossing hrc.symm h1.2 h1.1).resolve_right (fun hh => hh.1 hc2)).2
-    have hb : g.1.1 ∈ blue :=
+    have hb : g.val.1 ∈ blue :=
       ((partner_mem_of_crossing hbc.symm h2.2 h2.1).resolve_right (fun hh => hh.1 hc2)).2
     exact Finset.disjoint_left.mp hrb hr hb
 
@@ -458,21 +458,22 @@ noncomputable def redBoundaryEquivOf
     (hbc : Disjoint blue complement) (hcover : red ∪ blue ∪ complement = Finset.univ) :
     RegionBoundaryConfig (G := G) A red ≃
       (CrossingConfig (G := G) A red blue × CrossingConfig (G := G) A red complement) where
-  toFun μ := (fun g => μ ⟨g.1, g.2.1⟩, fun g => μ ⟨g.1, g.2.1⟩)
+  toFun μ := (fun g => μ ⟨g.val, g.property.1⟩, fun g => μ ⟨g.val, g.property.1⟩)
   invFun p := fun b =>
-    if hb : IsCrossingEdge (G := G) A red blue b.1 then p.1 ⟨b.1, hb⟩
-    else p.2 ⟨b.1, (crossing_red_blue_or_red_complement hrb hrc hcover b.2).resolve_left hb⟩
+    if hb : IsCrossingEdge (G := G) A red blue b.val then p.1 ⟨b.val, hb⟩
+    else p.2 ⟨b.val,
+      (crossing_red_blue_or_red_complement hrb hrc hcover b.property).resolve_left hb⟩
   left_inv μ := by
     funext b; dsimp only
-    by_cases hb : IsCrossingEdge (G := G) A red blue b.1
+    by_cases hb : IsCrossingEdge (G := G) A red blue b.val
     · rw [dite_eq_left hb]
     · rw [dite_eq_right hb]
   right_inv p := by
     obtain ⟨a, b⟩ := p
     refine Prod.ext ?_ ?_
-    · funext g; dsimp only; rw [dite_eq_left g.2]
+    · funext g; dsimp only; rw [dite_eq_left g.property]
     · funext g; dsimp only
-      rw [dite_eq_right fun hb => not_crossing_red_blue_red_complement hrb hrc hbc hb g.2]
+      rw [dite_eq_right fun hb => not_crossing_red_blue_red_complement hrb hrc hbc hb g.property]
 
 open scoped Classical in
 /-- The blue boundary configuration splits into its `r-b` and `b-c` crossing
@@ -482,21 +483,22 @@ noncomputable def blueBoundaryEquivOf
     (hbc : Disjoint blue complement) (hcover : red ∪ blue ∪ complement = Finset.univ) :
     RegionBoundaryConfig (G := G) A blue ≃
       (CrossingConfig (G := G) A red blue × CrossingConfig (G := G) A blue complement) where
-  toFun μ := (fun g => μ ⟨g.1, g.2.2⟩, fun g => μ ⟨g.1, g.2.1⟩)
+  toFun μ := (fun g => μ ⟨g.val, g.property.2⟩, fun g => μ ⟨g.val, g.property.1⟩)
   invFun p := fun b =>
-    if hb : IsCrossingEdge (G := G) A red blue b.1 then p.1 ⟨b.1, hb⟩
-    else p.2 ⟨b.1, (crossing_red_blue_or_blue_complement hrb hbc hcover b.2).resolve_left hb⟩
+    if hb : IsCrossingEdge (G := G) A red blue b.val then p.1 ⟨b.val, hb⟩
+    else p.2 ⟨b.val,
+      (crossing_red_blue_or_blue_complement hrb hbc hcover b.property).resolve_left hb⟩
   left_inv μ := by
     funext b; dsimp only
-    by_cases hb : IsCrossingEdge (G := G) A red blue b.1
+    by_cases hb : IsCrossingEdge (G := G) A red blue b.val
     · rw [dite_eq_left hb]
     · rw [dite_eq_right hb]
   right_inv p := by
     obtain ⟨a, b⟩ := p
     refine Prod.ext ?_ ?_
-    · funext g; dsimp only; rw [dite_eq_left g.2]
+    · funext g; dsimp only; rw [dite_eq_left g.property]
     · funext g; dsimp only
-      rw [dite_eq_right fun hb => not_crossing_red_blue_blue_complement hrb hrc hbc hb g.2]
+      rw [dite_eq_right fun hb => not_crossing_red_blue_blue_complement hrb hrc hbc hb g.property]
 
 open scoped Classical in
 /-- The complement boundary configuration splits into its `r-c` and `b-c` crossing
@@ -506,21 +508,23 @@ noncomputable def complementBoundaryEquivOf
     (hbc : Disjoint blue complement) (hcover : red ∪ blue ∪ complement = Finset.univ) :
     RegionBoundaryConfig (G := G) A complement ≃
       (CrossingConfig (G := G) A red complement × CrossingConfig (G := G) A blue complement) where
-  toFun μ := (fun g => μ ⟨g.1, g.2.2⟩, fun g => μ ⟨g.1, g.2.2⟩)
+  toFun μ := (fun g => μ ⟨g.val, g.property.2⟩, fun g => μ ⟨g.val, g.property.2⟩)
   invFun p := fun b =>
-    if hb : IsCrossingEdge (G := G) A red complement b.1 then p.1 ⟨b.1, hb⟩
-    else p.2 ⟨b.1, (crossing_red_complement_or_blue_complement hrc hbc hcover b.2).resolve_left hb⟩
+    if hb : IsCrossingEdge (G := G) A red complement b.val then p.1 ⟨b.val, hb⟩
+    else p.2 ⟨b.val,
+      (crossing_red_complement_or_blue_complement hrc hbc hcover b.property).resolve_left hb⟩
   left_inv μ := by
     funext b; dsimp only
-    by_cases hb : IsCrossingEdge (G := G) A red complement b.1
+    by_cases hb : IsCrossingEdge (G := G) A red complement b.val
     · rw [dite_eq_left hb]
     · rw [dite_eq_right hb]
   right_inv p := by
     obtain ⟨a, b⟩ := p
     refine Prod.ext ?_ ?_
-    · funext g; dsimp only; rw [dite_eq_left g.2]
+    · funext g; dsimp only; rw [dite_eq_left g.property]
     · funext g; dsimp only
-      rw [dite_eq_right fun hc => not_crossing_red_complement_blue_complement hrb hrc hbc hc g.2]
+      rw [dite_eq_right fun hc =>
+        not_crossing_red_complement_blue_complement hrb hrc hbc hc g.property]
 
 /-! ### The canonical coarse bond dimensions and bond models
 
@@ -537,7 +541,7 @@ the super-edge's two endpoints through `![red, blue, complement]`. -/
 noncomputable def coarseBondDimOf (red blue complement : Finset V) :
     Edge coarseGraph → ℕ :=
   fun f => Fintype.card (CrossingConfig (G := G) A
-    (![red, blue, complement] f.1.1) (![red, blue, complement] f.1.2))
+    (![red, blue, complement] f.val.1) (![red, blue, complement] f.val.2))
 
 /-- The canonical coarse bond dimensions are positive under positive bond
 dimensions: a crossing configuration always exists (assign the zero index on every
@@ -545,14 +549,14 @@ crossing edge). -/
 theorem coarseBondDimOf_pos (red blue complement : Finset V)
     (hpos : ∀ e : Edge G, 0 < A.bondDim e) (f : Edge coarseGraph) :
     0 < coarseBondDimOf (A := A) red blue complement f :=
-  Fintype.card_pos_iff.mpr ⟨fun g => ⟨0, hpos g.1⟩⟩
+  Fintype.card_pos_iff.mpr ⟨fun g => ⟨0, hpos g.val⟩⟩
 
 /-- The canonical bond model on a super-edge: the fintype enumeration of the
 crossing configurations between the two incident regions. -/
 noncomputable def bondModelOf (red blue complement : Finset V) (f : Edge coarseGraph) :
     Fin (coarseBondDimOf (A := A) red blue complement f) ≃
       CrossingConfig (G := G) A
-        (![red, blue, complement] f.1.1) (![red, blue, complement] f.1.2) :=
+        (![red, blue, complement] f.val.1) (![red, blue, complement] f.val.2) :=
   (Fintype.equivFin _).symm
 
 /-! ### The coarse blocking frame of a partition
@@ -681,16 +685,17 @@ variable
 /-- The red super-site reads its `r-b` boundary edges through the `r-b` bond model. -/
 theorem coarseFrameOfRegions_factor_red
     (legs : (ie : IncidentEdge coarseGraph 0) →
-      Fin ((coarseFrameOfRegions hRed hBlue hCompl hd hpos hrb hrc hbc hcover).coarseBondDim ie.1))
+      Fin ((coarseFrameOfRegions hRed hBlue hCompl hd hpos hrb hrc hbc hcover).coarseBondDim
+        ie.val))
     (b : {b : Edge G // ManyBody.IsRegionBoundaryEdge (G := G)
       (coarseFrameOfRegions hRed hBlue hCompl hd hpos hrb hrc hbc hcover).red b})
     (hf : IsCrossingEdge (G := G) A
       (coarseFrameOfRegions hRed hBlue hCompl hd hpos hrb hrc hbc hcover).red
-      (coarseFrameOfRegions hRed hBlue hCompl hd hpos hrb hrc hbc hcover).blue b.1)
-    (ie : IncidentEdge coarseGraph 0) (hie : ie.1 = coarseEdgeRB) :
+      (coarseFrameOfRegions hRed hBlue hCompl hd hpos hrb hrc hbc hcover).blue b.val)
+    (ie : IncidentEdge coarseGraph 0) (hie : ie.val = coarseEdgeRB) :
     (coarseFrameOfRegions hRed hBlue hCompl hd hpos hrb hrc hbc hcover).legEquivRed legs b =
       (coherentBondModel hRed hBlue hCompl hd hpos hrb hrc hbc hcover coarseEdgeRB
-        (hie ▸ legs ie) ⟨b.1, hf⟩ : Fin (A.bondDim b.1)) := by
+        (hie ▸ legs ie) ⟨b.val, hf⟩ : Fin (A.bondDim b.val)) := by
   have hieEq : ie = incidentRB0 := Subtype.ext hie
   subst hieEq
   rw [coherentBondModel_rb]
@@ -699,22 +704,23 @@ theorem coarseFrameOfRegions_factor_red
       ((bondModelOf red blue complement coarseEdgeRB).prodCongr
         (bondModelOf red blue complement coarseEdgeRC)) legs)) b = _
   rw [redBoundaryEquivOf, Equiv.coe_fn_symm_mk,
-    dite_eq_left (show IsCrossingEdge (G := G) A red blue b.1 from hf)]
+    dite_eq_left (show IsCrossingEdge (G := G) A red blue b.val from hf)]
   rfl
 
 /-- The red super-site reads its `r-c` boundary edges through the `r-c` bond model. -/
 theorem coarseFrameOfRegions_factor_red_rc
     (legs : (ie : IncidentEdge coarseGraph 0) →
-      Fin ((coarseFrameOfRegions hRed hBlue hCompl hd hpos hrb hrc hbc hcover).coarseBondDim ie.1))
+      Fin ((coarseFrameOfRegions hRed hBlue hCompl hd hpos hrb hrc hbc hcover).coarseBondDim
+        ie.val))
     (b : {b : Edge G // ManyBody.IsRegionBoundaryEdge (G := G)
       (coarseFrameOfRegions hRed hBlue hCompl hd hpos hrb hrc hbc hcover).red b})
     (hf : IsCrossingEdge (G := G) A
       (coarseFrameOfRegions hRed hBlue hCompl hd hpos hrb hrc hbc hcover).red
-      (coarseFrameOfRegions hRed hBlue hCompl hd hpos hrb hrc hbc hcover).complement b.1)
-    (ie : IncidentEdge coarseGraph 0) (hie : ie.1 = coarseEdgeRC) :
+      (coarseFrameOfRegions hRed hBlue hCompl hd hpos hrb hrc hbc hcover).complement b.val)
+    (ie : IncidentEdge coarseGraph 0) (hie : ie.val = coarseEdgeRC) :
     (coarseFrameOfRegions hRed hBlue hCompl hd hpos hrb hrc hbc hcover).legEquivRed legs b =
       (coherentBondModel hRed hBlue hCompl hd hpos hrb hrc hbc hcover coarseEdgeRC
-        (hie ▸ legs ie) ⟨b.1, hf⟩ : Fin (A.bondDim b.1)) := by
+        (hie ▸ legs ie) ⟨b.val, hf⟩ : Fin (A.bondDim b.val)) := by
   have hieEq : ie = incidentRC0 := Subtype.ext hie
   subst hieEq
   rw [coherentBondModel_rc]
@@ -723,23 +729,24 @@ theorem coarseFrameOfRegions_factor_red_rc
       ((bondModelOf red blue complement coarseEdgeRB).prodCongr
         (bondModelOf red blue complement coarseEdgeRC)) legs)) b = _
   rw [redBoundaryEquivOf, Equiv.coe_fn_symm_mk,
-    dite_eq_right (show ¬ IsCrossingEdge (G := G) A red blue b.1 from
+    dite_eq_right (show ¬ IsCrossingEdge (G := G) A red blue b.val from
       fun h => not_crossing_red_blue_red_complement hrb hrc hbc h hf)]
   rfl
 
 /-- The blue super-site reads its `r-b` boundary edges through the `r-b` bond model. -/
 theorem coarseFrameOfRegions_factor_blue_rb
     (legs : (ie : IncidentEdge coarseGraph 1) →
-      Fin ((coarseFrameOfRegions hRed hBlue hCompl hd hpos hrb hrc hbc hcover).coarseBondDim ie.1))
+      Fin ((coarseFrameOfRegions hRed hBlue hCompl hd hpos hrb hrc hbc hcover).coarseBondDim
+        ie.val))
     (b : {b : Edge G // ManyBody.IsRegionBoundaryEdge (G := G)
       (coarseFrameOfRegions hRed hBlue hCompl hd hpos hrb hrc hbc hcover).blue b})
     (hf : IsCrossingEdge (G := G) A
       (coarseFrameOfRegions hRed hBlue hCompl hd hpos hrb hrc hbc hcover).red
-      (coarseFrameOfRegions hRed hBlue hCompl hd hpos hrb hrc hbc hcover).blue b.1)
-    (ie : IncidentEdge coarseGraph 1) (hie : ie.1 = coarseEdgeRB) :
+      (coarseFrameOfRegions hRed hBlue hCompl hd hpos hrb hrc hbc hcover).blue b.val)
+    (ie : IncidentEdge coarseGraph 1) (hie : ie.val = coarseEdgeRB) :
     (coarseFrameOfRegions hRed hBlue hCompl hd hpos hrb hrc hbc hcover).legEquivBlue legs b =
       (coherentBondModel hRed hBlue hCompl hd hpos hrb hrc hbc hcover coarseEdgeRB
-        (hie ▸ legs ie) ⟨b.1, hf⟩ : Fin (A.bondDim b.1)) := by
+        (hie ▸ legs ie) ⟨b.val, hf⟩ : Fin (A.bondDim b.val)) := by
   have hieEq : ie = incidentRB1 := Subtype.ext hie
   subst hieEq
   rw [coherentBondModel_rb]
@@ -748,22 +755,23 @@ theorem coarseFrameOfRegions_factor_blue_rb
       ((bondModelOf red blue complement coarseEdgeRB).prodCongr
         (bondModelOf red blue complement coarseEdgeBC)) legs)) b = _
   rw [blueBoundaryEquivOf, Equiv.coe_fn_symm_mk,
-    dite_eq_left (show IsCrossingEdge (G := G) A red blue b.1 from hf)]
+    dite_eq_left (show IsCrossingEdge (G := G) A red blue b.val from hf)]
   rfl
 
 /-- The blue super-site reads its `b-c` boundary edges through the `b-c` bond model. -/
 theorem coarseFrameOfRegions_factor_blue_bc
     (legs : (ie : IncidentEdge coarseGraph 1) →
-      Fin ((coarseFrameOfRegions hRed hBlue hCompl hd hpos hrb hrc hbc hcover).coarseBondDim ie.1))
+      Fin ((coarseFrameOfRegions hRed hBlue hCompl hd hpos hrb hrc hbc hcover).coarseBondDim
+        ie.val))
     (b : {b : Edge G // ManyBody.IsRegionBoundaryEdge (G := G)
       (coarseFrameOfRegions hRed hBlue hCompl hd hpos hrb hrc hbc hcover).blue b})
     (hf : IsCrossingEdge (G := G) A
       (coarseFrameOfRegions hRed hBlue hCompl hd hpos hrb hrc hbc hcover).blue
-      (coarseFrameOfRegions hRed hBlue hCompl hd hpos hrb hrc hbc hcover).complement b.1)
-    (ie : IncidentEdge coarseGraph 1) (hie : ie.1 = coarseEdgeBC) :
+      (coarseFrameOfRegions hRed hBlue hCompl hd hpos hrb hrc hbc hcover).complement b.val)
+    (ie : IncidentEdge coarseGraph 1) (hie : ie.val = coarseEdgeBC) :
     (coarseFrameOfRegions hRed hBlue hCompl hd hpos hrb hrc hbc hcover).legEquivBlue legs b =
       (coherentBondModel hRed hBlue hCompl hd hpos hrb hrc hbc hcover coarseEdgeBC
-        (hie ▸ legs ie) ⟨b.1, hf⟩ : Fin (A.bondDim b.1)) := by
+        (hie ▸ legs ie) ⟨b.val, hf⟩ : Fin (A.bondDim b.val)) := by
   have hieEq : ie = incidentBC1 := Subtype.ext hie
   subst hieEq
   rw [coherentBondModel_bc]
@@ -772,7 +780,7 @@ theorem coarseFrameOfRegions_factor_blue_bc
       ((bondModelOf red blue complement coarseEdgeRB).prodCongr
         (bondModelOf red blue complement coarseEdgeBC)) legs)) b = _
   rw [blueBoundaryEquivOf, Equiv.coe_fn_symm_mk,
-    dite_eq_right (show ¬ IsCrossingEdge (G := G) A red blue b.1 from
+    dite_eq_right (show ¬ IsCrossingEdge (G := G) A red blue b.val from
       fun h => not_crossing_red_blue_blue_complement hrb hrc hbc h hf)]
   rfl
 
@@ -780,17 +788,18 @@ theorem coarseFrameOfRegions_factor_blue_bc
 model. -/
 theorem coarseFrameOfRegions_factor_compl_rc
     (legs : (ie : IncidentEdge coarseGraph 2) →
-      Fin ((coarseFrameOfRegions hRed hBlue hCompl hd hpos hrb hrc hbc hcover).coarseBondDim ie.1))
+      Fin ((coarseFrameOfRegions hRed hBlue hCompl hd hpos hrb hrc hbc hcover).coarseBondDim
+        ie.val))
     (b : {b : Edge G // ManyBody.IsRegionBoundaryEdge (G := G)
       (coarseFrameOfRegions hRed hBlue hCompl hd hpos hrb hrc hbc hcover).complement b})
     (hf : IsCrossingEdge (G := G) A
       (coarseFrameOfRegions hRed hBlue hCompl hd hpos hrb hrc hbc hcover).red
-      (coarseFrameOfRegions hRed hBlue hCompl hd hpos hrb hrc hbc hcover).complement b.1)
-    (ie : IncidentEdge coarseGraph 2) (hie : ie.1 = coarseEdgeRC) :
+      (coarseFrameOfRegions hRed hBlue hCompl hd hpos hrb hrc hbc hcover).complement b.val)
+    (ie : IncidentEdge coarseGraph 2) (hie : ie.val = coarseEdgeRC) :
     (coarseFrameOfRegions hRed hBlue hCompl hd hpos hrb hrc hbc hcover).legEquivComplement
         legs b =
       (coherentBondModel hRed hBlue hCompl hd hpos hrb hrc hbc hcover coarseEdgeRC
-        (hie ▸ legs ie) ⟨b.1, hf⟩ : Fin (A.bondDim b.1)) := by
+        (hie ▸ legs ie) ⟨b.val, hf⟩ : Fin (A.bondDim b.val)) := by
   have hieEq : ie = incidentRC2 := Subtype.ext hie
   subst hieEq
   rw [coherentBondModel_rc]
@@ -799,24 +808,25 @@ theorem coarseFrameOfRegions_factor_compl_rc
       ((bondModelOf red blue complement coarseEdgeRC).prodCongr
         (bondModelOf red blue complement coarseEdgeBC)) legs)) b = _
   rw [complementBoundaryEquivOf, Equiv.coe_fn_symm_mk,
-    dite_eq_left (show IsCrossingEdge (G := G) A red complement b.1 from hf)]
+    dite_eq_left (show IsCrossingEdge (G := G) A red complement b.val from hf)]
   rfl
 
 /-- The complement super-site reads its `b-c` boundary edges through the `b-c` bond
 model. -/
 theorem coarseFrameOfRegions_factor_compl_bc
     (legs : (ie : IncidentEdge coarseGraph 2) →
-      Fin ((coarseFrameOfRegions hRed hBlue hCompl hd hpos hrb hrc hbc hcover).coarseBondDim ie.1))
+      Fin ((coarseFrameOfRegions hRed hBlue hCompl hd hpos hrb hrc hbc hcover).coarseBondDim
+        ie.val))
     (b : {b : Edge G // ManyBody.IsRegionBoundaryEdge (G := G)
       (coarseFrameOfRegions hRed hBlue hCompl hd hpos hrb hrc hbc hcover).complement b})
     (hf : IsCrossingEdge (G := G) A
       (coarseFrameOfRegions hRed hBlue hCompl hd hpos hrb hrc hbc hcover).blue
-      (coarseFrameOfRegions hRed hBlue hCompl hd hpos hrb hrc hbc hcover).complement b.1)
-    (ie : IncidentEdge coarseGraph 2) (hie : ie.1 = coarseEdgeBC) :
+      (coarseFrameOfRegions hRed hBlue hCompl hd hpos hrb hrc hbc hcover).complement b.val)
+    (ie : IncidentEdge coarseGraph 2) (hie : ie.val = coarseEdgeBC) :
     (coarseFrameOfRegions hRed hBlue hCompl hd hpos hrb hrc hbc hcover).legEquivComplement
         legs b =
       (coherentBondModel hRed hBlue hCompl hd hpos hrb hrc hbc hcover coarseEdgeBC
-        (hie ▸ legs ie) ⟨b.1, hf⟩ : Fin (A.bondDim b.1)) := by
+        (hie ▸ legs ie) ⟨b.val, hf⟩ : Fin (A.bondDim b.val)) := by
   have hieEq : ie = incidentBC2 := Subtype.ext hie
   subst hieEq
   rw [coherentBondModel_bc]
@@ -825,7 +835,7 @@ theorem coarseFrameOfRegions_factor_compl_bc
       ((bondModelOf red blue complement coarseEdgeRC).prodCongr
         (bondModelOf red blue complement coarseEdgeBC)) legs)) b = _
   rw [complementBoundaryEquivOf, Equiv.coe_fn_symm_mk,
-    dite_eq_right (show ¬ IsCrossingEdge (G := G) A red complement b.1 from
+    dite_eq_right (show ¬ IsCrossingEdge (G := G) A red complement b.val from
       fun h => not_crossing_red_complement_blue_complement hrb hrc hbc h hf)]
   rfl
 

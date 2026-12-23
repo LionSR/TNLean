@@ -196,7 +196,7 @@ noncomputable def sectorTargets : Fin 4 → MPSTensor 10 1 :=
 
 /-- The block ordering: the four weighted slots, then the six zero slots. -/
 def sectorOrd : BlockIndex sectorSlots 6 ≃ Fin 10 where
-  toFun := Sum.elim (fun s => Fin.castLE (by norm_num) s.1) fun t => ⟨t.val + 4, by omega⟩
+  toFun := Sum.elim (fun s => Fin.castLE (by norm_num) s.val) fun t => ⟨t.val + 4, by omega⟩
   invFun i :=
     if h : i.val < 4 then Sum.inl ⟨⟨i.val, h⟩, Finset.mem_univ _⟩
     else Sum.inr ⟨i.val - 4, by omega⟩
@@ -206,7 +206,7 @@ def sectorOrd : BlockIndex sectorSlots 6 ≃ Fin 10 where
 /-- The bond coordinate of each block: the slot coordinates `e_2, e_5, e_8, e_9` and the zero
 slots at `e_0, e_1, e_3, e_4, e_6, e_7` (data file §2). -/
 def sectorCoord : BlockIndex sectorSlots 6 → Fin 10 :=
-  Sum.elim (fun s => ![2, 5, 8, 9] s.1) ![0, 1, 3, 4, 6, 7]
+  Sum.elim (fun s => ![2, 5, 8, 9] s.val) ![0, 1, 3, 4, 6, 7]
 
 /-- The labelling of the ten bond coordinates by the graded block space. -/
 def sectorTau : BlockSpace sectorBlockDim sectorSlots 6 ≃ Fin 10 where
@@ -226,7 +226,8 @@ noncomputable def sectorGauge :
 
 theorem conjMatrix_sectorGauge (A : Matrix (Fin 10) (Fin 10) ℂ) :
     conjMatrix sectorGauge A = A.submatrix sectorTau sectorTau := by
-  rw [sectorGauge, conjMatrix_apply, toMatrix'_conj_funCongrLeft, LinearMap.toMatrix'_toLin']
+  rw [sectorGauge, conjMatrix_apply, toMatrix'_conj_funCongrLeft, Matrix.toLin'_apply',
+    Matrix.toMatrix'_mulVecLin]
 
 /-- The prescribed diagonal blocks over `ℤ√2` at the letter `h`: the weighted product-state
 letter on each slot and the `1 × 1` zero matrix on every zero slot. -/
@@ -235,7 +236,7 @@ def sectorBlockZ (h : Fin 10) :
       Matrix (Fin (slotSize sectorBlockDim b)) (Fin (slotSize sectorBlockDim b)) (ℤ√2) :=
   Sum.rec (motive := fun b =>
       Matrix (Fin (slotSize sectorBlockDim b)) (Fin (slotSize sectorBlockDim b)) (ℤ√2))
-    (fun s => sectorWeightsZ s.1 • productStateZ (sectorLabel s.1) h) fun _ => 0
+    (fun s => sectorWeightsZ s.val • productStateZ (sectorLabel s.val) h) fun _ => 0
 
 private theorem sectorActionZ_submatrix :
     ∀ h, (sectorActionZ h).submatrix sectorTau sectorTau =

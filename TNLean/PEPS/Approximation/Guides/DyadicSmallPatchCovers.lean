@@ -150,7 +150,7 @@ theorem exists_footprint_two_owners_guide {ι : Type*} {f : ℝ × ℝ → ι} (
   have : Finite (range f) := hfin.to_subtype
   set O := ⋃ h ∈ H, ball h r
   have hO : IsOpen O := isOpen_biUnion fun _ _ => isOpen_ball
-  let F : range f → Set (ℝ × ℝ) := fun c => closure (f ⁻¹' {c.1}) ∩ W ∩ Oᶜ
+  let F : range f → Set (ℝ × ℝ) := fun c => closure (f ⁻¹' {c.val}) ∩ W ∩ Oᶜ
   have hF : ∀ c, IsCompact (F c) := fun c =>
     (hW.inter_left isClosed_closure).inter_right hO.isClosed_compl
   have h3 : ∀ c₁ c₂ c₃ : range f, c₁ ≠ c₂ → c₁ ≠ c₃ → c₂ ≠ c₃ →
@@ -158,7 +158,7 @@ theorem exists_footprint_two_owners_guide {ι : Type*} {f : ℝ × ℝ → ι} (
     intro c₁ c₂ c₃ h12 h13 h23
     refine eq_empty_of_forall_notMem ?_
     rintro y ⟨⟨⟨⟨hy₁, hyW⟩, hyO⟩, ⟨⟨hy₂, -⟩, -⟩⟩, ⟨⟨hy₃, -⟩, -⟩⟩
-    obtain ⟨h, hh, hyh⟩ := hH y hyW ⟨c₁.1, c₂.1, c₃.1, Subtype.coe_ne_coe.2 h12,
+    obtain ⟨h, hh, hyh⟩ := hH y hyW ⟨c₁.val, c₂.val, c₃.val, Subtype.coe_ne_coe.2 h12,
       Subtype.coe_ne_coe.2 h13, Subtype.coe_ne_coe.2 h23, hy₁, hy₂, hy₃⟩
     exact hyO (mem_biUnion hh hyh)
   obtain ⟨δ, hδ, Hδ⟩ := exists_footprint_two_owners hF h3

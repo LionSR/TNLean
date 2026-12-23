@@ -350,7 +350,7 @@ theorem ker_hamiltonian_restrict_parentChainInteraction_eq_of_local_kernel (A : 
         ContinuousLinearMap.rightFiberwiseMap (S := (Fin (N - W) → α))
           (Matrix.toEuclideanLin (parentChainInteraction A T W).hamiltonian).toContinuousLinearMap
               (U v) := by
-    simpa only [U, LinearMap.comp_apply, LinearEquiv.coe_coe, ContinuousLinearMap.coe_coe,
+    simpa only [U, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, ContinuousLinearMap.coe_coe,
       LinearIsometryEquiv.coe_toLinearEquiv, LinearIsometryEquiv.symm_apply_apply] using
       LinearMap.congr_fun (hamiltonian_restrict_parentChainInteraction_conj_cyclicActiveBlock
         A hT hTW hWn hnN) (U v)

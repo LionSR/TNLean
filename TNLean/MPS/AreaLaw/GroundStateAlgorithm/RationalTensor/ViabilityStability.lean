@@ -313,11 +313,11 @@ theorem isViable_spanColumnFamily_of_close
     (hunit : ‖physicalRightApply W u‖ = 1)
     (hoverlap : 1 - δ ≤ ‖⟪physicalRightApply W u, Γ⟫_ℂ‖)
     (hclose : ∀ a,
-      ‖WithLp.toLp 2 (fun x ↦ u (x, a)) - ∑ s : S, c j a s • s.1‖ ≤ θ) :
+      ‖WithLp.toLp 2 (fun x ↦ u (x, a)) - ∑ s : S, c j a s • s.val‖ ≤ θ) :
     IsViable Γ (δ + 2 * (Real.sqrt m * θ))
       (spanColumnFamily S m c : Set (LeftBlockVector L q k)) := by
   apply isViable_of_close_leftColumns hΓ hθ hsmall W hW u hunit hoverlap
-    (fun a ↦ ∑ s : S, c j a s • s.1)
+    (fun a ↦ ∑ s : S, c j a s • s.val)
   · intro a
     exact Submodule.subset_span (sum_mem_spanColumnFamily S m c j a)
   · exact hclose
@@ -386,12 +386,12 @@ theorem isViable_spanColumnFamily_of_close_linearCombination
     (hoverlap : 1 - δ ≤ ‖⟪physicalRightApply W u, Γ⟫_ℂ‖)
     (v : Fin n → Fin m → LeftBlockVector L q k)
     (hu : ∀ a, WithLp.toLp 2 (fun x ↦ u (x, a)) = ∑ j, z j • v j a)
-    (hclose : ∀ j a, ‖v j a - ∑ s : S, c j a s • s.1‖ ≤ θ) :
+    (hclose : ∀ j a, ‖v j a - ∑ s : S, c j a s • s.val‖ ≤ θ) :
     IsViable Γ (δ + 2 * (Real.sqrt m * (n * θ)))
       (spanColumnFamily S m c : Set (LeftBlockVector L q k)) := by
   apply isViable_of_close_leftColumns hΓ (mul_nonneg (Nat.cast_nonneg n) hθ)
     hsmall W hW u hunit hoverlap
-    (fun a ↦ ∑ j, z j • ∑ s : S, c j a s • s.1)
+    (fun a ↦ ∑ j, z j • ∑ s : S, c j a s • s.val)
   · intro a
     apply Submodule.sum_mem
     intro j _hj
@@ -400,7 +400,7 @@ theorem isViable_spanColumnFamily_of_close_linearCombination
   · intro a
     rw [hu a]
     exact norm_sum_smul_sub_sum_smul_le z hz (fun j ↦ v j a)
-      (fun j ↦ ∑ s : S, c j a s • s.1) (fun j ↦ hclose j a)
+      (fun j ↦ ∑ s : S, c j a s • s.val) (fun j ↦ hclose j a)
 
 /-- Specialization of the preceding stability theorem to the compressed vector `Z z`.
 It removes the coordinate bookkeeping between matrix-vector multiplication and the
@@ -424,7 +424,7 @@ theorem isViable_spanColumnFamily_of_close_mulVec
     (hclose : ∀ j a,
       ‖WithLp.toLp 2 (fun x ↦
           gluingLeftCoordinates L q k m (WithLp.toLp 2 (Z.col j)) (x, a)) -
-        ∑ s : S, c j a s • s.1‖ ≤ θ) :
+        ∑ s : S, c j a s • s.val‖ ≤ θ) :
     IsViable Γ (δ + 2 * (Real.sqrt m * (Real.sqrt n * θ)))
       (spanColumnFamily S m c : Set (LeftBlockVector L q k)) := by
   let u := gluingLeftCoordinates L q k m
@@ -434,7 +434,7 @@ theorem isViable_spanColumnFamily_of_close_mulVec
       gluingLeftCoordinates L q k m (WithLp.toLp 2 (Z.col j)) (x, a))
   apply isViable_of_close_leftColumns hΓ
     (mul_nonneg (Real.sqrt_nonneg n) hθ) hsmall W hW u hunit hoverlap
-    (fun a ↦ ∑ j, z j • ∑ s : S, c j a s • s.1)
+    (fun a ↦ ∑ j, z j • ∑ s : S, c j a s • s.val)
   · intro a
     apply Submodule.sum_mem
     intro j _hj
@@ -445,6 +445,6 @@ theorem isViable_spanColumnFamily_of_close_mulVec
       ext x
       simp [u, v, gluingLeftCoordinates, Matrix.mulVec, dotProduct, mul_comm]]
     exact norm_sum_smul_sub_sum_smul_le_sqrt z hz (fun j ↦ v j a)
-      (fun j ↦ ∑ s : S, c j a s • s.1) hθ (fun j ↦ hclose j a)
+      (fun j ↦ ∑ s : S, c j a s • s.val) hθ (fun j ↦ hclose j a)
 
 end TNLean.MPS.AreaLaw

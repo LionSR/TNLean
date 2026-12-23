@@ -65,11 +65,12 @@ private theorem finrank_groundSpace_eq_one_exists_unit_span {n : Type*} [Fintype
     {H : Matrix n n ℂ} {E₀ : ℝ} (hdim : Module.finrank ℂ (groundSpace H E₀) = 1) :
     ∃ Γ : EuclideanSpace ℂ n, ‖Γ‖ = 1 ∧ groundSpace H E₀ = Submodule.span ℂ {Γ} := by
   obtain ⟨v, hv0⟩ := Module.finrank_pos_iff_exists_ne_zero.mp (hdim.symm ▸ one_pos)
-  have hv := (finrank_eq_one_iff_of_nonzero' v hv0).mp hdim
+  have hv := (finrank_eq_one_iff_of_ne_zero' v hv0).mp hdim
   have hvn : 0 < ‖(v : EuclideanSpace ℂ n)‖ := norm_pos_iff.mpr (by simpa using hv0)
   let Γ : EuclideanSpace ℂ n := ((‖(v : EuclideanSpace ℂ n)‖⁻¹ : ℝ) : ℂ) • (v : EuclideanSpace ℂ n)
   refine ⟨Γ, by simp [Γ, norm_smul, inv_mul_cancel₀ hvn.ne'], le_antisymm (fun w hw ↦ ?_)
-    (Submodule.span_le.mpr (Set.singleton_subset_iff.mpr ((groundSpace H E₀).smul_mem _ v.2)))⟩
+    (Submodule.span_le.mpr (Set.singleton_subset_iff.mpr
+        ((groundSpace H E₀).smul_mem _ v.property)))⟩
   obtain ⟨c, hc⟩ := hv ⟨w, hw⟩
   refine Submodule.mem_span_singleton.mpr ⟨c * (‖(v : EuclideanSpace ℂ n)‖ : ℂ), ?_⟩
   dsimp only [Γ]; rw [smul_smul, mul_assoc, ← Complex.ofReal_mul, mul_inv_cancel₀ hvn.ne',

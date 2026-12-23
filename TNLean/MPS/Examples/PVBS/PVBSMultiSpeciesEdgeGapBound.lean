@@ -201,7 +201,7 @@ private theorem pvbsMultiSiteReverseEquiv_conj_apply (N : ℕ) (T : MSpace n N �
     (v : MSpace n N) (σ : Cfg (n + 1) N) :
     ((pvbsMultiSiteReverseEquiv n N).toLinearEquiv.conj T v) σ =
       T ((pvbsMultiSiteReverseEquiv n N).symm v) (σ ∘ Fin.rev) := by
-  simp only [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+  simp only [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     LinearIsometryEquiv.coe_toLinearEquiv, ← LinearIsometryEquiv.coe_symm_toLinearEquiv]
   rw [pvbsMultiSiteReverseEquiv, LinearIsometryEquiv.piLpCongrLeft_apply]; rfl
 private theorem extP_inv (q : Fin n → ℂ) (a : Fin (n + 1)) :

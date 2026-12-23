@@ -144,7 +144,7 @@ private theorem log_le_five_of_le {y : ℝ} (hy0 : 0 < y) (hy : y ≤ 136) : Rea
   rw [Real.log_le_iff_le_exp hy0]
   have h := Real.exp_one_gt_d9
   have : (136 : ℝ) ≤ Real.exp 5 := by
-    have : Real.exp 5 = Real.exp 1 ^ 5 := by rw [← Real.exp_nat_mul]; norm_num
+    have : Real.exp 5 = Real.exp 1 ^ 5 := by rw [← Real.exp_natCast_mul]; norm_num
     rw [this]
     linarith [pow_le_pow_left₀ (by norm_num : (0:ℝ) ≤ 2.7182818283) h.le 5]
   linarith

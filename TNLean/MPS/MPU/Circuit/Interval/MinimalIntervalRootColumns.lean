@@ -48,7 +48,7 @@ See `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, §5. -/
 theorem outsidePlacedConfig_full_subsingleton (d D N : ℕ) :
     Subsingleton (OutsidePlacedConfig d (intervalPacketSites d D N 0 N)) := by
   refine ⟨fun x y ↦ funext fun s ↦ ?_⟩
-  exact False.elim (s.2 (by simp only [intervalPacketSites_full_range, Set.mem_univ]))
+  exact False.elim (s.property (by simp only [intervalPacketSites_full_range, Set.mem_univ]))
 
 private theorem intervalPhysicalZeroConfig_full {d D N : ℕ} [NeZero d]
     (x : Cfg d N) (s : LogicalSite d D N) :

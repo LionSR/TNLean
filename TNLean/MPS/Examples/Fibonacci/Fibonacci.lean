@@ -399,7 +399,7 @@ abbrev fibSlots : Finset (Fin 2) := Finset.univ
 
 /-- The block ordering: the trivial block, the `τ` block, then the four zero slots. -/
 def fibOrd : BlockIndex fibSlots 4 ≃ Fin 6 where
-  toFun := Sum.elim (fun s => ![0, 1] s.1) ![2, 3, 4, 5]
+  toFun := Sum.elim (fun s => ![0, 1] s.val) ![2, 3, 4, 5]
   invFun
     | 0 => Sum.inl ⟨0, Finset.mem_univ 0⟩
     | 1 => Sum.inl ⟨1, Finset.mem_univ 1⟩
@@ -412,7 +412,7 @@ def fibOrd : BlockIndex fibSlots 4 ≃ Fin 6 where
 
 /-- The position of the first bond coordinate of each block. -/
 def fibOffset : BlockIndex fibSlots 4 → ℕ :=
-  Sum.elim (fun s => ![0, 2] s.1) ![5, 6, 7, 8]
+  Sum.elim (fun s => ![0, 2] s.val) ![5, 6, 7, 8]
 
 /-- The bond coordinate attached to a graded coordinate. -/
 def fibCoordNat (x : BlockSpace fibBlockDim fibSlots 4) : ℕ := fibOffset x.1 + (x.2 : ℕ)
@@ -646,7 +646,7 @@ def fibFusionLeft : (s : Fin 2) → Matrix (Fin (fibBlockDim s)) (Fin 9) GoldenI
        ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨1, 0, -1, 0⟩]
 
 theorem fibonacci_right_eq (s : {s // s ∈ fibSlots}) :
-    fibonacci_compression.right s = complexOfGolden (fibFusionRight s.1) := by
+    fibonacci_compression.right s = complexOfGolden (fibFusionRight s.val) := by
   have hgolden : ∀ t : Fin 2, fibGaugeInvGolden.submatrix id
       (fun j => fibCoord ⟨Sum.inl ⟨t, Finset.mem_univ t⟩, j⟩) = fibFusionRight t := by
     decide +kernel
@@ -659,7 +659,7 @@ theorem fibonacci_right_eq (s : {s // s ∈ fibSlots}) :
   rfl
 
 theorem fibonacci_left_eq (s : {s // s ∈ fibSlots}) :
-    fibonacci_compression.left s = complexOfGolden (fibFusionLeft s.1) := by
+    fibonacci_compression.left s = complexOfGolden (fibFusionLeft s.val) := by
   have hgolden : ∀ t : Fin 2, fibGaugeGolden.submatrix
       (fun i => fibCoord ⟨Sum.inl ⟨t, Finset.mem_univ t⟩, i⟩) id = fibFusionLeft t := by
     decide +kernel
@@ -668,7 +668,7 @@ theorem fibonacci_left_eq (s : {s // s ∈ fibSlots}) :
     fibonacci_compression.left_gaugeOfMatrix (hG := Matrix.complexOfRing_mul_eq_one _
         fibGauge_mul_inv)
       (hG' := Matrix.complexOfRing_mul_eq_one _ fibGaugeInv_mul) rfl s
-  rw [h, ← hgolden s.1]
+  rw [h, ← hgolden s.val]
   rfl
 
 private theorem fibStack_mul_fusionRight_golden (i : Fin 2 × Fin 2) (s : Fin 2) :
@@ -685,14 +685,14 @@ private theorem fusionLeft_mul_fibStack_golden (i : Fin 2 × Fin 2) (s : Fin 2) 
 stacked tensor carries the fusion tensor of a block through to the same letter of that block. -/
 theorem fibStack_mul_fusionRight (i : Fin 2 × Fin 2) (s : {s // s ∈ fibSlots}) :
     fibStack i * fibonacci_compression.right s =
-      fibonacci_compression.right s * fibTargets s.1 i := by
+      fibonacci_compression.right s * fibTargets s.val i := by
   rw [fibonacci_right_eq, fibStack_eq, fibTargets_eq, ← complexOfGolden_mul,
     ← complexOfGolden_mul, fibStack_mul_fusionRight_golden]
 
 /-- **The compression maps are sitewise left intertwiners** (data file §3.3). -/
 theorem fusionLeft_mul_fibStack (i : Fin 2 × Fin 2) (s : {s // s ∈ fibSlots}) :
     fibonacci_compression.left s * fibStack i =
-      fibTargets s.1 i * fibonacci_compression.left s := by
+      fibTargets s.val i * fibonacci_compression.left s := by
   rw [fibonacci_left_eq, fibStack_eq, fibTargets_eq, ← complexOfGolden_mul,
     ← complexOfGolden_mul, fusionLeft_mul_fibStack_golden]
 

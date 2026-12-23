@@ -42,7 +42,7 @@ section RealizationAndComplement
 
 /-- Embed finite square-lattice coordinates into `ℤ × ℤ`. -/
 def squareToInt {m n : ℕ} (v : SquareLatticeVertex m n) : ℤ × ℤ :=
-  ((v.1.1 : ℤ), (v.2.1 : ℤ))
+  ((v.1.val : ℤ), (v.2.val : ℤ))
 
 /-- Coordinate embedding `squareToInt` is injective. -/
 theorem squareToInt_injective {m n : ℕ} :
@@ -58,13 +58,13 @@ def squareRegionRealization {m n : ℕ} (F : Finset (SquareLatticeVertex m n)) :
 /-- A finite vertex set `F` on the `m × n` square lattice stays at least one step away from all
 four boundary sides, ensuring its entire exterior collar lies inside the lattice. -/
 def IsSquareInteriorMargin {m n : ℕ} (F : Finset (SquareLatticeVertex m n)) : Prop :=
-  ∀ v ∈ F, 0 < v.1.1 ∧ v.1.1 + 1 < m ∧ 0 < v.2.1 ∧ v.2.1 + 1 < n
+  ∀ v ∈ F, 0 < v.1.val ∧ v.1.val + 1 < m ∧ 0 < v.2.val ∧ v.2.val + 1 < n
 
 /-- A bulk physical region on the open `(W + 1) × (H + 1)` square lattice stays at least two
 primal steps from the outer perimeter, so both the region and its four-corner dual plaquette
 neighborhood have an interior margin. Source: SCP10, lines 2166–2168. -/
 def IsSquareBulkRegion {W H : ℕ} (R : Finset (SquareLatticeVertex (W + 1) (H + 1))) : Prop :=
-  ∀ v ∈ R, 1 < v.1.1 ∧ v.1.1 + 1 < W ∧ 1 < v.2.1 ∧ v.2.1 + 1 < H
+  ∀ v ∈ R, 1 < v.1.val ∧ v.1.val + 1 < W ∧ 1 < v.2.val ∧ v.2.val + 1 < H
 
 /-- Interior dual plaquettes of the open `(W + 1) × (H + 1)` square lattice that have at least
 one physical corner in `R`. Source: SCP10, Definition 6.13, lines 2181–2197. -/
@@ -110,15 +110,15 @@ theorem connected_squareLatticeGraph {m n : ℕ} (hm : 0 < m) (hn : 0 < n) :
       intro hy
       exact (ih (by omega)).trans (squareLatticeGraph_adj_up x ⟨y, by omega⟩ hy).reachable
   refine { preconnected := fun u v => ?_, nonempty := ⟨(⟨0, hm⟩, ⟨0, hn⟩)⟩ }
-  exact ((hrow u.1.1 u.1.2).trans (hcol u.1 u.2.1 u.2.2)).symm.trans
-    ((hrow v.1.1 v.1.2).trans (hcol v.1 v.2.1 v.2.2))
+  exact ((hrow u.1.val u.1.isLt).trans (hcol u.1 u.2.val u.2.isLt)).symm.trans
+    ((hrow v.1.val v.1.isLt).trans (hcol v.1 v.2.val v.2.isLt))
 
 private theorem walk_reaches_crossing {V : Type*} [Fintype V] [DecidableEq V]
     (Γ : SimpleGraph V) (F : Finset V) {u v : V} (p : Γ.Walk u v) (hu : u ∉ F) (hv : v ∈ F) :
     ∃ w : {x // x ∈ Finset.univ \ F},
       (Γ.induce ((Finset.univ \ F : Finset V) : Set V)).Reachable
         ⟨u, Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, hu⟩⟩ w ∧
-      ∃ r : {x // x ∈ F}, Γ.Adj r.1 w.1 := by
+      ∃ r : {x // x ∈ F}, Γ.Adj r.val w.val := by
   induction p with
   | nil => exact (hu hv).elim
   | @cons u z v h p ih =>
@@ -133,8 +133,8 @@ private theorem walk_reaches_crossing {V : Type*} [Fintype V] [DecidableEq V]
 
 private theorem squareBand_bounds {m n : ℕ} {F : Finset (SquareLatticeVertex m n)}
     (hF : IsSquareInteriorMargin F) (q : integerExteriorBand (F.image squareToInt)) :
-    0 ≤ q.1.1 ∧ q.1.1 < m ∧ 0 ≤ q.1.2 ∧ q.1.2 < n := by
-  obtain ⟨a, ha, h1, h2⟩ := q.2.2
+    0 ≤ q.val.1 ∧ q.val.1 < m ∧ 0 ≤ q.val.2 ∧ q.val.2 < n := by
+  obtain ⟨a, ha, h1, h2⟩ := q.property.2
   obtain ⟨v, hv, rfl⟩ := Finset.mem_image.mp ha
   obtain ⟨_, _, _, _⟩ := hF v hv
   rw [abs_le] at h1 h2; dsimp only [squareToInt] at h1 h2; omega
@@ -143,10 +143,10 @@ private def squareBandToCompl {m n : ℕ} {F : Finset (SquareLatticeVertex m n)}
     (hF : IsSquareInteriorMargin F) (q : integerExteriorBand (F.image squareToInt)) :
     {v : SquareLatticeVertex m n // v ∈ Finset.univ \ F} :=
   let hb := squareBand_bounds hF q
-  ⟨(⟨q.1.1.toNat, by omega⟩, ⟨q.1.2.toNat, by omega⟩), by
-    refine Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, fun hmem => q.2.1 ?_⟩
+  ⟨(⟨q.val.1.toNat, by omega⟩, ⟨q.val.2.toNat, by omega⟩), by
+    refine Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, fun hmem => q.property.1 ?_⟩
     have hq : squareToInt (m := m) (n := n)
-        (⟨q.1.1.toNat, by omega⟩, ⟨q.1.2.toNat, by omega⟩) = q.1 := by
+        (⟨q.val.1.toNat, by omega⟩, ⟨q.val.2.toNat, by omega⟩) = q.val := by
       apply Prod.ext <;> simp [squareToInt] <;> omega
     exact hq ▸ Finset.mem_image_of_mem squareToInt hmem⟩
 
@@ -157,41 +157,41 @@ private theorem squareBandToCompl_hom {m n : ℕ} {F : Finset (SquareLatticeVert
       ((Finset.univ \ F : Finset (SquareLatticeVertex m n)) : Set (SquareLatticeVertex m n))).Adj
       (squareBandToCompl hF q) (squareBandToCompl hF r) := by
   have hbq := squareBand_bounds hF q; have hbr := squareBand_bounds hF r
-  have hq1 : (q.1.1.toNat : ℤ) = q.1.1 := Int.toNat_of_nonneg hbq.1
-  have hq2 : (q.1.2.toNat : ℤ) = q.1.2 := Int.toNat_of_nonneg hbq.2.2.1
-  have hr1 : (r.1.1.toNat : ℤ) = r.1.1 := Int.toNat_of_nonneg hbr.1
-  have hr2 : (r.1.2.toNat : ℤ) = r.1.2 := Int.toNat_of_nonneg hbr.2.2.1
-  obtain ⟨_, d, hd, he⟩ := (SimpleGraph.addCayley_adj' _ q.1 r.1).mp hqr.1
+  have hq1 : (q.val.1.toNat : ℤ) = q.val.1 := Int.toNat_of_nonneg hbq.1
+  have hq2 : (q.val.2.toNat : ℤ) = q.val.2 := Int.toNat_of_nonneg hbq.2.2.1
+  have hr1 : (r.val.1.toNat : ℤ) = r.val.1 := Int.toNat_of_nonneg hbr.1
+  have hr2 : (r.val.2.toNat : ℤ) = r.val.2 := Int.toNat_of_nonneg hbr.2.2.1
+  obtain ⟨_, d, hd, he⟩ := (SimpleGraph.addCayley_adj' _ q.val r.val).mp hqr.1
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hd
   rcases hd with rfl | rfl
   · left
     rcases he with he | he <;>
       (have h1 := congrArg Prod.fst he; have h2 := congrArg Prod.snd he;
         dsimp only [Prod.fst_add, Prod.snd_add] at h1 h2)
-    · exact ⟨Fin.ext (by change q.1.2.toNat = r.1.2.toNat; omega),
-        Or.inl (by change q.1.1.toNat + 1 = r.1.1.toNat; omega)⟩
-    · exact ⟨Fin.ext (by change q.1.2.toNat = r.1.2.toNat; omega),
-        Or.inr (by change r.1.1.toNat + 1 = q.1.1.toNat; omega)⟩
+    · exact ⟨Fin.ext (by change q.val.2.toNat = r.val.2.toNat; omega),
+        Or.inl (by change q.val.1.toNat + 1 = r.val.1.toNat; omega)⟩
+    · exact ⟨Fin.ext (by change q.val.2.toNat = r.val.2.toNat; omega),
+        Or.inr (by change r.val.1.toNat + 1 = q.val.1.toNat; omega)⟩
   · right
     rcases he with he | he <;>
       (have h1 := congrArg Prod.fst he; have h2 := congrArg Prod.snd he;
         dsimp only [Prod.fst_add, Prod.snd_add] at h1 h2)
-    · exact ⟨Fin.ext (by change q.1.1.toNat = r.1.1.toNat; omega),
-        Or.inl (by change q.1.2.toNat + 1 = r.1.2.toNat; omega)⟩
-    · exact ⟨Fin.ext (by change q.1.1.toNat = r.1.1.toNat; omega),
-        Or.inr (by change r.1.2.toNat + 1 = q.1.2.toNat; omega)⟩
+    · exact ⟨Fin.ext (by change q.val.1.toNat = r.val.1.toNat; omega),
+        Or.inl (by change q.val.2.toNat + 1 = r.val.2.toNat; omega)⟩
+    · exact ⟨Fin.ext (by change q.val.1.toNat = r.val.1.toNat; omega),
+        Or.inr (by change r.val.2.toNat + 1 = q.val.2.toNat; omega)⟩
 
 private theorem adj_mem_squareBand {m n : ℕ} {F : Finset (SquareLatticeVertex m n)}
     {w : {v : SquareLatticeVertex m n // v ∈ Finset.univ \ F}}
     {r : {v : SquareLatticeVertex m n // v ∈ F}}
-    (hrw : (squareLatticeGraph m n).Adj r.1 w.1) :
-    squareToInt w.1 ∈ integerExteriorBand (F.image squareToInt) := by
-  refine ⟨fun hmem => ?_, squareToInt r.1, Finset.mem_image_of_mem squareToInt r.2, ?_⟩
+    (hrw : (squareLatticeGraph m n).Adj r.val w.val) :
+    squareToInt w.val ∈ integerExteriorBand (F.image squareToInt) := by
+  refine ⟨fun hmem => ?_, squareToInt r.val, Finset.mem_image_of_mem squareToInt r.property, ?_⟩
   · obtain ⟨v, hv, hvw⟩ := Finset.mem_image.mp hmem
-    exact (Finset.mem_sdiff.mp w.2).2 (squareToInt_injective hvw ▸ hv)
+    exact (Finset.mem_sdiff.mp w.property).2 (squareToInt_injective hvw ▸ hv)
   · rcases hrw with ⟨hy, hx | hx⟩ | ⟨hx, hy | hy⟩ <;>
-      (try have hy' : r.1.2.1 = w.1.2.1 := congrArg Fin.val hy) <;>
-      (try have hx' : r.1.1.1 = w.1.1.1 := congrArg Fin.val hx) <;>
+      (try have hy' : r.val.2.val = w.val.2.val := congrArg Fin.val hy) <;>
+      (try have hx' : r.val.1.val = w.val.1.val := congrArg Fin.val hx) <;>
       (constructor <;> rw [abs_le] <;> dsimp [squareToInt] <;> omega)
 
 /-- **Open-square complement connectivity:** if a finite set `F` of vertices on the open `m × n`
@@ -219,15 +219,15 @@ theorem squareLatticeGraph_compl_connected_of_isSimplyConnected {m n : ℕ}
   obtain ⟨q₀⟩ := hcollar.nonempty
   refine { preconnected := ?_, nonempty := ⟨φ q₀⟩ }
   intro u v
-  obtain ⟨pu⟩ := hamb.preconnected u.1 r₀; obtain ⟨pv⟩ := hamb.preconnected v.1 r₀
+  obtain ⟨pu⟩ := hamb.preconnected u.val r₀; obtain ⟨pv⟩ := hamb.preconnected v.val r₀
   obtain ⟨w₁, huw, _, hr₁⟩ := walk_reaches_crossing (squareLatticeGraph m n) F pu
-    (Finset.mem_sdiff.mp u.2).2 hr₀
+    (Finset.mem_sdiff.mp u.property).2 hr₀
   obtain ⟨w₂, hvw, _, hr₂⟩ := walk_reaches_crossing (squareLatticeGraph m n) F pv
-    (Finset.mem_sdiff.mp v.2).2 hr₀
+    (Finset.mem_sdiff.mp v.property).2 hr₀
   let q₁ : integerExteriorBand (F.image squareToInt) :=
-    ⟨squareToInt w₁.1, adj_mem_squareBand hr₁⟩
+    ⟨squareToInt w₁.val, adj_mem_squareBand hr₁⟩
   let q₂ : integerExteriorBand (F.image squareToInt) :=
-    ⟨squareToInt w₂.1, adj_mem_squareBand hr₂⟩
+    ⟨squareToInt w₂.val, adj_mem_squareBand hr₂⟩
   have hq₁ : φ q₁ = w₁ := Subtype.ext (Prod.ext (Fin.ext (by simp [φ, squareBandToCompl,
     q₁, squareToInt])) (Fin.ext (by simp [φ, squareBandToCompl, q₁, squareToInt])))
   have hq₂ : φ q₂ = w₂ := Subtype.ext (Prod.ext (Fin.ext (by simp [φ, squareBandToCompl,
@@ -312,8 +312,8 @@ theorem exists_squareDualPath_simple_of_avoids {F : Finset (SquarePlaquette W H)
         ∀ v ∈ (squareDualPathGraphWalk q).support, v ∉ F := by
   classical
   let w := (squareDualPathGraphWalk p).toPath
-  obtain ⟨q, hq⟩ := exists_squareDualPath_of_walk w.1
-  exact ⟨q, hq ▸ w.2, fun v hv =>
+  obtain ⟨q, hq⟩ := exists_squareDualPath_of_walk w.val
+  exact ⟨q, hq ▸ w.property, fun v hv =>
     hp v (SimpleGraph.Walk.support_toPath_subset_support _ (hq ▸ hv))⟩
 
 /-- **Open-square simply connected avoiding detour:** if a forbidden plaquette set `F` has an
@@ -336,12 +336,12 @@ theorem exists_squareDualPath_avoiding_of_isSimplyConnected
       ((Finset.univ \ F : Finset (SquarePlaquette W H)) : Set (SquarePlaquette W H)) →g
       squareLatticeGraph W H := ⟨Subtype.val, fun h => h⟩
   let w := (r.map f).toPath
-  obtain ⟨q, hq⟩ := exists_squareDualPath_of_walk w.1
-  refine ⟨q, hq ▸ w.2, fun v hv => ?_⟩
+  obtain ⟨q, hq⟩ := exists_squareDualPath_of_walk w.val
+  refine ⟨q, hq ▸ w.property, fun v hv => ?_⟩
   have hv' := SimpleGraph.Walk.support_toPath_subset_support _ (hq ▸ hv)
   rw [SimpleGraph.Walk.support_map] at hv'
   obtain ⟨u, _, rfl⟩ := List.mem_map.mp hv'
-  exact (Finset.mem_sdiff.mp u.2).2
+  exact (Finset.mem_sdiff.mp u.property).2
 
 end DualWalkAvoidance
 
@@ -354,10 +354,10 @@ local instance : Quiver (SquarePlaquette W H) := squareDualQuiver W H
 dual step. Source: SCP10, Definition 6.13, lines 2181–2197. -/
 def squareDualStepCrossedEdge {a b : SquarePlaquette W H} :
     SquareDualStep W H a b → Edge (squareLatticeGraph (W + 1) (H + 1))
-  | .east x hx y => squareLatticeUpEdge (x + 1) y.1 (by omega) (by omega)
-  | .west x hx y => squareLatticeUpEdge (x + 1) y.1 (by omega) (by omega)
-  | .north x y hy => squareLatticeRightEdge x.1 (y + 1) (by omega) (by omega)
-  | .south x y hy => squareLatticeRightEdge x.1 (y + 1) (by omega) (by omega)
+  | .east x hx y => squareLatticeUpEdge (x + 1) y.val (by omega) (by omega)
+  | .west x hx y => squareLatticeUpEdge (x + 1) y.val (by omega) (by omega)
+  | .north x y hy => squareLatticeRightEdge x.val (y + 1) (by omega) (by omega)
+  | .south x y hy => squareLatticeRightEdge x.val (y + 1) (by omega) (by omega)
 
 /-- The finite set of primal edges crossed at least once by an open-square dual path. -/
 def squareDualPathCrossedEdges {a : SquarePlaquette W H} :
@@ -384,10 +384,10 @@ theorem squareDualUncrossedGraph_le {a b : SquarePlaquette W H} (p : SquareDualP
 theorem squareDualPathCrossings_eq_zero_of_not_mem_crossedEdges
     {a b : SquarePlaquette W H} (p : SquareDualPath a b) :
     (∀ e : SquareHorizBond W H,
-      squareLatticeRightEdge e.1.1 e.2.1 (by omega) e.2.2 ∉ squareDualPathCrossedEdges p →
+      squareLatticeRightEdge e.1.val e.2.val (by omega) e.2.isLt ∉ squareDualPathCrossedEdges p →
         (squareDualPathCrossings p).1 e = 0) ∧
     (∀ e : SquareVertBond W H,
-      squareLatticeUpEdge e.1.1 e.2.1 e.1.2 (by omega) ∉ squareDualPathCrossedEdges p →
+      squareLatticeUpEdge e.1.val e.2.val e.1.isLt (by omega) ∉ squareDualPathCrossedEdges p →
         (squareDualPathCrossings p).2 e = 0) := by
   induction p with
   | nil => exact ⟨fun _ _ => rfl, fun _ _ => rfl⟩
@@ -488,50 +488,50 @@ private theorem upEdge_ne_rightEdge {x₁ y₁ x₂ y₂ : ℕ} {hx₁ : x₁ < 
 private theorem step_crossedEdge_ne_plaquette_edges
     {s t : SquarePlaquette W H} (f : SquareDualStep W H s t)
     (c : SquarePlaquette W H) (hcs : c ≠ s) (hct : c ≠ t) :
-    squareDualStepCrossedEdge f ≠ squareLatticeRightEdge c.1.1 c.2.1 (by omega) (by omega) ∧
+    squareDualStepCrossedEdge f ≠ squareLatticeRightEdge c.1.val c.2.val (by omega) (by omega) ∧
     squareDualStepCrossedEdge f ≠
-      squareLatticeRightEdge c.1.1 (c.2.1 + 1) (by omega) (by omega) ∧
-    squareDualStepCrossedEdge f ≠ squareLatticeUpEdge c.1.1 c.2.1 (by omega) (by omega) ∧
+      squareLatticeRightEdge c.1.val (c.2.val + 1) (by omega) (by omega) ∧
+    squareDualStepCrossedEdge f ≠ squareLatticeUpEdge c.1.val c.2.val (by omega) (by omega) ∧
     squareDualStepCrossedEdge f ≠
-      squareLatticeUpEdge (c.1.1 + 1) c.2.1 (by omega) (by omega) := by
+      squareLatticeUpEdge (c.1.val + 1) c.2.val (by omega) (by omega) := by
   cases f with
   | east x hx y =>
     refine ⟨upEdge_ne_rightEdge, upEdge_ne_rightEdge, fun h => ?_, fun h => ?_⟩
-    · exact hct (Prod.ext (Fin.ext (congrArg (fun e => e.1.1.1.1) h).symm)
-        (Fin.ext (congrArg (fun e => e.1.1.2.1) h).symm))
-    · have h1 : x + 1 = c.1.1 + 1 := congrArg (fun e => e.1.1.1.1) h
-      have h2 : y.1 = c.2.1 := congrArg (fun e => e.1.1.2.1) h
-      exact hcs (Prod.ext (Fin.ext (by change c.1.1 = x; omega)) (Fin.ext h2.symm))
+    · exact hct (Prod.ext (Fin.ext (congrArg (fun e => e.val.1.1.val) h).symm)
+        (Fin.ext (congrArg (fun e => e.val.1.2.val) h).symm))
+    · have h1 : x + 1 = c.1.val + 1 := congrArg (fun e => e.val.1.1.val) h
+      have h2 : y.val = c.2.val := congrArg (fun e => e.val.1.2.val) h
+      exact hcs (Prod.ext (Fin.ext (by change c.1.val = x; omega)) (Fin.ext h2.symm))
   | west x hx y =>
     refine ⟨upEdge_ne_rightEdge, upEdge_ne_rightEdge, fun h => ?_, fun h => ?_⟩
-    · exact hcs (Prod.ext (Fin.ext (congrArg (fun e => e.1.1.1.1) h).symm)
-        (Fin.ext (congrArg (fun e => e.1.1.2.1) h).symm))
-    · have h1 : x + 1 = c.1.1 + 1 := congrArg (fun e => e.1.1.1.1) h
-      have h2 : y.1 = c.2.1 := congrArg (fun e => e.1.1.2.1) h
-      exact hct (Prod.ext (Fin.ext (by change c.1.1 = x; omega)) (Fin.ext h2.symm))
+    · exact hcs (Prod.ext (Fin.ext (congrArg (fun e => e.val.1.1.val) h).symm)
+        (Fin.ext (congrArg (fun e => e.val.1.2.val) h).symm))
+    · have h1 : x + 1 = c.1.val + 1 := congrArg (fun e => e.val.1.1.val) h
+      have h2 : y.val = c.2.val := congrArg (fun e => e.val.1.2.val) h
+      exact hct (Prod.ext (Fin.ext (by change c.1.val = x; omega)) (Fin.ext h2.symm))
   | north x y hy =>
     refine ⟨fun h => ?_, fun h => ?_, upEdge_ne_rightEdge.symm, upEdge_ne_rightEdge.symm⟩
-    · exact hct (Prod.ext (Fin.ext (congrArg (fun e => e.1.1.1.1) h).symm)
-        (Fin.ext (congrArg (fun e => e.1.1.2.1) h).symm))
-    · have h1 : x.1 = c.1.1 := congrArg (fun e => e.1.1.1.1) h
-      have h2 : y + 1 = c.2.1 + 1 := congrArg (fun e => e.1.1.2.1) h
-      exact hcs (Prod.ext (Fin.ext h1.symm) (Fin.ext (by change c.2.1 = y; omega)))
+    · exact hct (Prod.ext (Fin.ext (congrArg (fun e => e.val.1.1.val) h).symm)
+        (Fin.ext (congrArg (fun e => e.val.1.2.val) h).symm))
+    · have h1 : x.val = c.1.val := congrArg (fun e => e.val.1.1.val) h
+      have h2 : y + 1 = c.2.val + 1 := congrArg (fun e => e.val.1.2.val) h
+      exact hcs (Prod.ext (Fin.ext h1.symm) (Fin.ext (by change c.2.val = y; omega)))
   | south x y hy =>
     refine ⟨fun h => ?_, fun h => ?_, upEdge_ne_rightEdge.symm, upEdge_ne_rightEdge.symm⟩
-    · exact hcs (Prod.ext (Fin.ext (congrArg (fun e => e.1.1.1.1) h).symm)
-        (Fin.ext (congrArg (fun e => e.1.1.2.1) h).symm))
-    · have h1 : x.1 = c.1.1 := congrArg (fun e => e.1.1.1.1) h
-      have h2 : y + 1 = c.2.1 + 1 := congrArg (fun e => e.1.1.2.1) h
-      exact hct (Prod.ext (Fin.ext h1.symm) (Fin.ext (by change c.2.1 = y; omega)))
+    · exact hcs (Prod.ext (Fin.ext (congrArg (fun e => e.val.1.1.val) h).symm)
+        (Fin.ext (congrArg (fun e => e.val.1.2.val) h).symm))
+    · have h1 : x.val = c.1.val := congrArg (fun e => e.val.1.1.val) h
+      have h2 : y + 1 = c.2.val + 1 := congrArg (fun e => e.val.1.2.val) h
+      exact hct (Prod.ext (Fin.ext h1.symm) (Fin.ext (by change c.2.val = y; omega)))
 
 private theorem plaquette_edges_not_mem_crossedEdges {a b : SquarePlaquette W H}
     (p : SquareDualPath a b) (c : SquarePlaquette W H)
     (hc : c ∉ (squareDualPathGraphWalk p).support) :
-    squareLatticeRightEdge c.1.1 c.2.1 (by omega) (by omega) ∉ squareDualPathCrossedEdges p ∧
-    squareLatticeRightEdge c.1.1 (c.2.1 + 1) (by omega) (by omega) ∉
+    squareLatticeRightEdge c.1.val c.2.val (by omega) (by omega) ∉ squareDualPathCrossedEdges p ∧
+    squareLatticeRightEdge c.1.val (c.2.val + 1) (by omega) (by omega) ∉
       squareDualPathCrossedEdges p ∧
-    squareLatticeUpEdge c.1.1 c.2.1 (by omega) (by omega) ∉ squareDualPathCrossedEdges p ∧
-    squareLatticeUpEdge (c.1.1 + 1) c.2.1 (by omega) (by omega) ∉
+    squareLatticeUpEdge c.1.val c.2.val (by omega) (by omega) ∉ squareDualPathCrossedEdges p ∧
+    squareLatticeUpEdge (c.1.val + 1) c.2.val (by omega) (by omega) ∉
       squareDualPathCrossedEdges p := by
   induction p with
   | nil => simp [squareDualPathCrossedEdges]
@@ -557,8 +557,8 @@ private theorem uncrossed_cons_eq_deleteEdges
     {R : Finset (SquareLatticeVertex (W + 1) (H + 1))}
     {a b c : SquarePlaquette W H} (p : SquareDualPath a b) (e : SquareDualStep W H b c)
     (u v : {x : SquareLatticeVertex (W + 1) (H + 1) // x ∈ Finset.univ \ R})
-    (hu : u.1 = (squareDualStepCrossedEdge e).1.1)
-    (hv : v.1 = (squareDualStepCrossedEdge e).1.2) :
+    (hu : u.val = (squareDualStepCrossedEdge e).val.1)
+    (hv : v.val = (squareDualStepCrossedEdge e).val.2) :
     (squareDualUncrossedGraph (p.cons e)).induce
         ((Finset.univ \ R : Finset (SquareLatticeVertex (W + 1) (H + 1))) :
           Set (SquareLatticeVertex (W + 1) (H + 1))) =
@@ -586,9 +586,9 @@ private theorem uncrossed_cons_eq_deleteEdges
 
 private theorem uncrossed_adj_of_edge {a b : SquarePlaquette W H} (p : SquareDualPath a b)
     (e : Edge (squareLatticeGraph (W + 1) (H + 1))) (he : e ∉ squareDualPathCrossedEdges p)
-    {u v : SquareLatticeVertex (W + 1) (H + 1)} (hu : u = e.1.1) (hv : v = e.1.2) :
+    {u v : SquareLatticeVertex (W + 1) (H + 1)} (hu : u = e.val.1) (hv : v = e.val.2) :
     (squareDualUncrossedGraph p).Adj u v := by
-  have hadj : (squareLatticeGraph (W + 1) (H + 1)).Adj u v := hu.symm ▸ hv.symm ▸ e.2.2
+  have hadj : (squareLatticeGraph (W + 1) (H + 1)).Adj u v := hu.symm ▸ hv.symm ▸ e.property.2
   refine ⟨hadj, ?_⟩
   rwa [ManyBody.Edge.ofAdj_eq_of_endpoints hadj e (Or.inl ⟨hu, hv⟩)]
 
@@ -699,9 +699,11 @@ abbrev SquareExtendedVertex (W H : ℕ) :=
 
 private def squareExtendedKey {W H : ℕ} :
     SquareExtendedVertex W H → Lex (ℕ × Lex (ℕ × ℕ))
-  | .inl (x, y) => toLex (0, toLex (x.1, y.1))
-  | .inr (.left y) => toLex (1, toLex (0, y.1))   | .inr (.right y) => toLex (1, toLex (1, y.1))
-  | .inr (.top x) => toLex (1, toLex (2, x.1))    | .inr (.bottom x) => toLex (1, toLex (3, x.1))
+  | .inl (x, y) => toLex (0, toLex (x.val, y.val))
+  | .inr (.left y) => toLex (1, toLex (0, y.val))
+  | .inr (.right y) => toLex (1, toLex (1, y.val))
+  | .inr (.top x) => toLex (1, toLex (2, x.val))
+  | .inr (.bottom x) => toLex (1, toLex (3, x.val))
 
 private theorem squareExtendedKey_injective {W H : ℕ} :
     Function.Injective (squareExtendedKey (W := W) (H := H)) := by
@@ -779,7 +781,8 @@ def squareExtendedPhysVertexEquiv (W H : ℕ) :
 /-- Internal square-lattice edge embedded into `squareExtendedGraph W H`. -/
 def squareExtendedInternalEdge {W H : ℕ} (e : Edge (squareLatticeGraph (W + 1) (H + 1))) :
     Edge (squareExtendedGraph W H) :=
-  ⟨(.inl e.1.1, .inl e.1.2), (extended_inl_lt_inl_iff e.1.1 e.1.2).mpr e.2.1, e.2.2⟩
+  ⟨(.inl e.val.1, .inl e.val.2), (extended_inl_lt_inl_iff e.val.1 e.val.2).mpr e.property.1,
+      e.property.2⟩
 
 /-- Dangling perimeter edge attached to a perimeter leg in `squareExtendedGraph W H`. -/
 def squareExtendedPerimeterEdge {W H : ℕ} (ℓ : SquarePerimeterLeg W H) :
@@ -887,8 +890,8 @@ theorem squareExtendedGraph_joining_iff {W H : ℕ}
     (e : Edge (squareExtendedGraph W H)) :
     let rE : Finset (SquareExtendedVertex W H) := R.image Sum.inl
     let sE : Finset (SquareExtendedVertex W H) := (Finset.univ \ R).image Sum.inl
-    ((e.1.1 ∈ rE ∪ sE ∧ e.1.2 ∈ rE ∪ sE) ∧
-      ¬ (e.1.1 ∈ rE ∧ e.1.2 ∈ rE) ∧ ¬ (e.1.1 ∈ sE ∧ e.1.2 ∈ sE)) ↔
+    ((e.val.1 ∈ rE ∪ sE ∧ e.val.2 ∈ rE ∪ sE) ∧
+      ¬ (e.val.1 ∈ rE ∧ e.val.2 ∈ rE) ∧ ¬ (e.val.1 ∈ sE ∧ e.val.2 ∈ sE)) ↔
     ManyBody.IsRegionBoundaryEdge rE e := by
   intro rE sE; constructor
   · rintro ⟨⟨h1, h2⟩, hnr, hns⟩
@@ -920,14 +923,15 @@ def squareExtendedComplBoundaryEquiv {W H : ℕ}
       {f : Edge (squareExtendedGraph W H) //
         ManyBody.IsRegionBoundaryEdge (R.image Sum.inl) f} ⊕ SquarePerimeterLeg W H where
   toFun f :=
-    if hRb : ManyBody.IsRegionBoundaryEdge (R.image Sum.inl) f.1 then .inl ⟨f.1, hRb⟩
-    else .inr (squareExtendedPhysBoundaryEquiv W H ⟨f.1, by
-      obtain ⟨ℓ, he⟩ := (squareExtendedGraph_boundary_compl_cases R f.1 f.2).resolve_left hRb
-      exact he ▸ ((squareExtendedPhysBoundaryEquiv W H).symm ℓ).2⟩)
+    if hRb : ManyBody.IsRegionBoundaryEdge (R.image Sum.inl) f.val then .inl ⟨f.val, hRb⟩
+    else .inr (squareExtendedPhysBoundaryEquiv W H ⟨f.val, by
+      obtain ⟨ℓ, he⟩ := (squareExtendedGraph_boundary_compl_cases R f.val f.property).resolve_left
+          hRb
+      exact he ▸ ((squareExtendedPhysBoundaryEquiv W H).symm ℓ).property⟩)
   invFun
-    | .inl f => ⟨f.1, by
-        obtain ⟨⟨h1, h2⟩, _, _⟩ := (squareExtendedGraph_joining_iff hR f.1).mpr f.2
-        rcases f.2 with ⟨hr1, hr2⟩ | ⟨hr1, hr2⟩
+    | .inl f => ⟨f.val, by
+        obtain ⟨⟨h1, h2⟩, _, _⟩ := (squareExtendedGraph_joining_iff hR f.val).mpr f.property
+        rcases f.property with ⟨hr1, hr2⟩ | ⟨hr1, hr2⟩
         · exact Or.inr ⟨fun hs1 => Finset.disjoint_left.mp (squareExtendedGraph_disjoint_compl R)
             hr1 hs1, (Finset.mem_union.mp h2).resolve_left hr2⟩
         · exact Or.inl ⟨(Finset.mem_union.mp h1).resolve_left hr1, fun hs2 =>
@@ -942,7 +946,7 @@ def squareExtendedComplBoundaryEquiv {W H : ℕ}
       obtain ⟨ℓ, rfl⟩ := (squareExtendedGraph_boundary_compl_cases R f hf).resolve_left hRb
       exact Subtype.ext (by simp [squareExtendedPhysBoundaryEquiv, squareExtendedPerimeterEdge])
   right_inv
-    | .inl f => by simp [f.2]
+    | .inl f => by simp [f.property]
     | .inr ℓ => by
       have hnot : ¬ ManyBody.IsRegionBoundaryEdge (R.image Sum.inl)
           (squareExtendedPerimeterEdge ℓ) := by
@@ -963,7 +967,7 @@ theorem squareExtendedGraph_connected_image_inl {W H : ℕ}
     (hS : (Γ₀.induce (S : Set (SquareLatticeVertex (W + 1) (H + 1)))).Connected) :
     (Δ.induce ((S.image Sum.inl : Finset (SquareExtendedVertex W H)) : Set _)).Connected := by
   refine hS.map
-    ⟨fun v => ⟨.inl v.1, Finset.mem_image_of_mem Sum.inl v.2⟩, fun h => hmap _ _ h⟩ ?_
+    ⟨fun v => ⟨.inl v.val, Finset.mem_image_of_mem Sum.inl v.property⟩, fun h => hmap _ _ h⟩ ?_
   rintro ⟨x | ℓ, hv⟩
   · exact ⟨⟨x, by simpa using hv⟩, rfl⟩
   · simp at hv

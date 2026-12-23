@@ -310,13 +310,13 @@ Source: the note, Theorem A for intervals, Section 5, with the energy estimate o
 private theorem regionEntropy_interval_le_of_family_budget (hq : 1 ≤ q) (hJ : 0 ≤ J)
     (hΔ : 0 < Δ) {ι : Type*} [Fintype ι]
     (g : ι → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ) (σ : ι → ChainSupport L R)
-    (hsupp : ∀ i, ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) (g i) (σ i).1)
+    (hsupp : ∀ i, ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) (g i) (σ i).val)
     (hherm : ∀ i, (g i).IsHermitian) (hnorm : ∀ i, ‖g i‖ ≤ J) (N : ℕ) {B : ℝ} (hB : 1 ≤ B)
     (hcross : ∀ a b,
-      (ManyBody.crossingTerms (fun i ↦ (σ i).1) (interval L a b)).card ≤ N)
+      (ManyBody.crossingTerms (fun i ↦ (σ i).val) (interval L a b)).card ≤ N)
     (hbudget : ∀ a b, Entropy.cutLogBudget
-      (ManyBody.crossingTerms (fun i ↦ (σ i).1) (interval L a b))
-        (Entropy.supportDim (fun _ : Fin L ↦ q) ∘ fun i ↦ (σ i).1) ≤ B)
+      (ManyBody.crossingTerms (fun i ↦ (σ i).val) (interval L a b))
+        (Entropy.supportDim (fun _ : Fin L ↦ q) ∘ fun i ↦ (σ i).val) ≤ B)
     {E₀ : ℝ} {Ω : EuclideanSpace ℂ (Fin L → Fin q)}
     (hΩ : ‖Ω‖ = 1) (hgap : IsGapped (∑ i, g i) E₀ Δ)
     (hspan : groundSpace (∑ i, g i) E₀ = Submodule.span ℂ {Ω}) (l r : ℕ) :
@@ -417,7 +417,7 @@ theorem chainAreaLaw_of_consecutive_terms
     ∃ C : ℝ, 0 ≤ C ∧ C = windowAreaLawConst q R * (1 + J / Δ) ∧
       ∀ L : ℕ, ∀ h : ChainInteraction L q R, (∀ X, (h.term X).IsHermitian) → (∀ X, ‖h.term X‖ ≤ J) →
         (∀ X : ChainSupport L R, h.term X ≠ 0 →
-          ∃ a : ℕ, a + R + 1 ≤ L ∧ X.1 = interval L a (a + R + 1)) →
+          ∃ a : ℕ, a + R + 1 ≤ L ∧ X.val = interval L a (a + R + 1)) →
         ∀ E₀ : ℝ, ∀ Ω : EuclideanSpace ℂ (Fin L → Fin q),
           ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
           groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
@@ -518,7 +518,7 @@ theorem _root_.ManyBody.DomainInteraction.regionEntropy_neighborhood_biUnion_int
           (s.card : ℝ) * chainIntervalEntropyBound q R J Δ := by
   let hc : ManyBody.ChainInteraction Λ.card q R :=
     h.extend ManyBody.DomainSupport.toChainSupport
-      ManyBody.DomainSupport.toChainSupport_injective (fun Y ↦ Y.1) fun _ ↦ subset_rfl
+      ManyBody.DomainSupport.toChainSupport_injective (fun Y ↦ Y.val) fun _ ↦ subset_rfl
   have hext : hc.hamiltonian = h.hamiltonian := ManyBody.Interaction.hamiltonian_extend
   exact ManyBody.regionEntropy_domainNeighborhood_biUnion_intervals_le hΩ
     (fun u v ↦ regionEntropy_interval_le hq hJ hΔ hc

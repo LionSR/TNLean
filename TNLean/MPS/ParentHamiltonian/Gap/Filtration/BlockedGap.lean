@@ -142,7 +142,7 @@ private theorem blockedThreeConfigLinearIsometryEquiv_leftBoundaryMapES
       Kraus.blockConfigEquiv, Equiv.arrowCongr, Equiv.curry,
       Function.comp_def,
       finProdFinEquiv]
-  apply congrArg x.1
+  apply congrArg x.ofLp
   congr 1
   funext k
   unfold Function.curry

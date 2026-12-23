@@ -88,8 +88,8 @@ theorem IsGIsometric.isGIsometric_torusIncidentSite
   obtain ⟨c, hc, hgram⟩ := ha.exists_torusIncidentSiteGram (width := width) (height := height)
   apply isGIsometric_of_coordinateAdjoint_comp hinv hc
   apply LinearMap.toMatrix'.injective
-  simp only [LinearMap.toMatrix'_comp, coordinateAdjoint, LinearMap.toMatrix'_toLin',
-    toMatrix_regularSiteMap, map_smul]
+  simp only [LinearMap.toMatrix'_comp, coordinateAdjoint, Matrix.toLin'_apply',
+    Matrix.toMatrix'_mulVecLin, toMatrix_regularSiteMap, map_smul]
   ext η θ
   change (∑ s : Fin d, star (torusIncidentSite a v η s) * torusIncidentSite a v θ s) =
     (c : ℂ) * regularLegProjector (IncidentEdge (torusGraph width height) v) η θ
@@ -100,15 +100,15 @@ omit [Fintype G] [DecidableEq G] in
 /-- The closure assignment is trivial on every nonseam graph edge. -/
 theorem torusClosureEdgeAssignment_eq_one_of_nonseam (g h : G)
     (f : Edge (torusGraph width height))
-    (hf : (torusNonseamGraph width height).Adj f.1.1 f.1.2) :
+    (hf : (torusNonseamGraph width height).Adj f.val.1 f.val.2) :
     torusClosureEdgeAssignment g h f = 1 := by
   obtain ⟨z, rfl⟩ := torusEdgeEquiv.surjective f
   rcases z with v | v
   · change torusClosureEdgeAssignment g h (torusRightEdge v) = 1
     rw [torusClosureEdgeAssignment_right]
     change (torusNonseamGraph width height).Adj
-      (ManyBody.Edge.ofAdj (torusGraph_adj_right v.1 v.2)).1.1
-      (ManyBody.Edge.ofAdj (torusGraph_adj_right v.1 v.2)).1.2 at hf
+      (ManyBody.Edge.ofAdj (torusGraph_adj_right v.1 v.2)).val.1
+      (ManyBody.Edge.ofAdj (torusGraph_adj_right v.1 v.2)).val.2 at hf
     by_cases hw : v.1 + 1 = 0
     · have hv : (torusNonseamGraph width height).Adj v (v.1 + 1, v.2) := by
         rcases ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_right v.1 v.2) with ⟨h1, h2⟩ | ⟨h1, h2⟩
@@ -119,8 +119,8 @@ theorem torusClosureEdgeAssignment_eq_one_of_nonseam (g h : G)
   · change torusClosureEdgeAssignment g h (torusUpEdge v) = 1
     rw [torusClosureEdgeAssignment_up]
     change (torusNonseamGraph width height).Adj
-      (ManyBody.Edge.ofAdj (torusGraph_adj_up v.1 v.2)).1.1
-      (ManyBody.Edge.ofAdj (torusGraph_adj_up v.1 v.2)).1.2 at hf
+      (ManyBody.Edge.ofAdj (torusGraph_adj_up v.1 v.2)).val.1
+      (ManyBody.Edge.ofAdj (torusGraph_adj_up v.1 v.2)).val.2 at hf
     by_cases hw : v.2 + 1 = 0
     · have hv : (torusNonseamGraph width height).Adj v (v.1, v.2 + 1) := by
         rcases ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_up v.1 v.2) with ⟨h1, h2⟩ | ⟨h1, h2⟩
@@ -242,8 +242,8 @@ theorem exists_normalization_torusClosureSuperpositionCut_rectangle
     intro hzero
     apply hne
     funext σ
-    have h := congrFun hzero ((fun v => σ v.1), (fun v => σ v.1))
-    have hglue : assembleRegionσ R (fun v => σ v.1) (fun v => σ v.1) = σ := by
+    have h := congrFun hzero ((fun v => σ v.val), (fun v => σ v.val))
+    have hglue : assembleRegionσ R (fun v => σ v.val) (fun v => σ v.val) = σ := by
       funext v
       simp only [assembleRegionσ]
       split_ifs <;> rfl

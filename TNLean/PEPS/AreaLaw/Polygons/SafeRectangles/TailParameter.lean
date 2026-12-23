@@ -65,20 +65,20 @@ of range `R` meet both a region `A` and its complement, where `v_R = 1 + 2R(R + 
 `01-preliminaries.tex`, lines 81–102. -/
 theorem card_crossingTerms_le_edgeBoundary (Λ : Finset (ℤ × ℤ)) (R : ℕ)
     (A : Finset ↥Λ) :
-    (ManyBody.crossingTerms (fun X : AdmissibleSupport Λ R ↦ X.1) A).card ≤
+    (ManyBody.crossingTerms (fun X : AdmissibleSupport Λ R ↦ X.val) A).card ≤
       (edgeBoundary (planeDomainGraph Λ) A).card *
         ((1 + 2 * R * (R + 1)) * 2 ^ ((1 + 2 * R * (R + 1)) - 1)) := by
   classical
   -- the supports with a site within distance `R` of the endpoint of `e` inside `A`
   set near : Sym2 ↥Λ → Finset (AdmissibleSupport Λ R) := fun e ↦
-    Finset.univ.filter fun X ↦ ∃ z ∈ e, z ∈ A ∧ ∃ v ∈ X.1,
+    Finset.univ.filter fun X ↦ ∃ z ∈ e, z ∈ A ∧ ∃ v ∈ X.val,
       ∃ p : (planeDomainGraph Λ).Walk z v, p.length ≤ R
-  have hcover : ManyBody.crossingTerms (fun X : AdmissibleSupport Λ R ↦ X.1) A ⊆
+  have hcover : ManyBody.crossingTerms (fun X : AdmissibleSupport Λ R ↦ X.val) A ⊆
       (edgeBoundary (planeDomainGraph Λ) A).biUnion near := by
     intro X hX
     simp only [ManyBody.crossingTerms, Finset.mem_filter, Finset.mem_univ, true_and] at hX
     obtain ⟨⟨v, hvX, hvA⟩, w, hwX, hwA⟩ := hX
-    obtain ⟨p, hp⟩ := X.2.2 v hvX w hwX
+    obtain ⟨p, hp⟩ := X.property.2 v hvX w hwX
     obtain ⟨u, u', huA, -, he, p', hp'⟩ := ManyBody.exists_edgeBoundary_of_walk p hvA hwA
     exact Finset.mem_biUnion.mpr ⟨s(u, u'), he, Finset.mem_filter.mpr ⟨Finset.mem_univ _, u,
       Sym2.mem_mk_left _ _, huA, v, hvX, p'.reverse, by simpa using hp'.trans hp⟩⟩
@@ -127,16 +127,16 @@ Lemma 3.1 satisfies `ℬ_A ≤ C (1 + |∂_Λ A|)` for every cut `A` of a finite
 with `C = tailParameterConstant q R`.
 Source: `02-initial.tex`, lines 202–206, `eq:initial-local-tail-parameter`. -/
 theorem cutLogBudget_le_edgeBoundary (hq : 1 ≤ q) (R : ℕ) (A : Finset ↥Λ) :
-    ManyBody.cutLogBudget (fun X : AdmissibleSupport Λ R ↦ X.1) (fun _ ↦ q) A ≤
+    ManyBody.cutLogBudget (fun X : AdmissibleSupport Λ R ↦ X.val) (fun _ ↦ q) A ≤
       tailParameterConstant q R * (1 + (edgeBoundary (planeDomainGraph Λ) A).card) := by
   have hC := one_le_tailParameterConstant hq R
-  have hcard : ((ManyBody.crossingTerms (fun X : AdmissibleSupport Λ R ↦ X.1) A).card : ℝ) ≤
+  have hcard : ((ManyBody.crossingTerms (fun X : AdmissibleSupport Λ R ↦ X.val) A).card : ℝ) ≤
       (edgeBoundary (planeDomainGraph Λ) A).card *
         ((1 + 2 * R * (R + 1)) * 2 ^ ((1 + 2 * R * (R + 1)) - 1) : ℕ) := by
     exact_mod_cast card_crossingTerms_le_edgeBoundary Λ R A
   have hb : (0 : ℝ) ≤ (edgeBoundary (planeDomainGraph Λ) A).card := Nat.cast_nonneg _
-  calc ManyBody.cutLogBudget (fun X : AdmissibleSupport Λ R ↦ X.1) (fun _ ↦ q) A
-      ≤ 1 + (ManyBody.crossingTerms (fun X : AdmissibleSupport Λ R ↦ X.1) A).card *
+  calc ManyBody.cutLogBudget (fun X : AdmissibleSupport Λ R ↦ X.val) (fun _ ↦ q) A
+      ≤ 1 + (ManyBody.crossingTerms (fun X : AdmissibleSupport Λ R ↦ X.val) A).card *
           Real.log (Real.exp 1 * (q : ℝ) ^ (1 + 2 * R * (R + 1))) ^ 2 :=
         cutLogBudget_le_card hq _
     _ ≤ 1 + (edgeBoundary (planeDomainGraph Λ) A).card * tailParameterConstant q R := by
@@ -158,7 +158,7 @@ Source: `02-initial.tex`, lines 207–212. -/
 theorem concentrationWidth_le (hq : 1 ≤ q) (R : ℕ) (hJ : 0 ≤ J) {Δ : ℝ} (hΔ : 0 < Δ)
     (A : Finset ↥Λ) (n : ℕ) {M : ℝ} (hM : 0 ≤ M) :
     Entropy.concentrationWidth (J / Δ)
-        (ManyBody.cutLogBudget (fun X : AdmissibleSupport Λ R ↦ X.1) (fun _ ↦ q) A) n M ≤
+        (ManyBody.cutLogBudget (fun X : AdmissibleSupport Λ R ↦ X.val) (fun _ ↦ q) A) n M ≤
       typicalWidthConstant q R J Δ M *
         Real.sqrt (1 + (edgeBoundary (planeDomainGraph Λ) A).card) * Real.log (n + 2) := by
   have hϑ : 0 ≤ J / Δ := div_nonneg hJ hΔ.le
@@ -167,7 +167,7 @@ theorem concentrationWidth_le (hq : 1 ≤ q) (R : ℕ) (hJ : 0 ≤ J) {Δ : ℝ}
     Real.log_le_log two_pos (by linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)])
   have hc : 0 < Real.exp 1 / 2 + Real.log 2 := by positivity
   have hsqrt : Real.sqrt ((1 + J / Δ) *
-      ManyBody.cutLogBudget (fun X : AdmissibleSupport Λ R ↦ X.1) (fun _ ↦ q) A) ≤
+      ManyBody.cutLogBudget (fun X : AdmissibleSupport Λ R ↦ X.val) (fun _ ↦ q) A) ≤
       Real.sqrt ((1 + J / Δ) * tailParameterConstant q R) *
         Real.sqrt (1 + (edgeBoundary (planeDomainGraph Λ) A).card) := by
     rw [← Real.sqrt_mul (by have := one_le_tailParameterConstant hq R; positivity), mul_assoc]
@@ -184,9 +184,9 @@ theorem concentrationWidth_le (hq : 1 ≤ q) (R : ℕ) (hJ : 0 ≤ J) {Δ : ℝ}
     have := mul_nonneg hM (hlog2.le.trans hL)
     linarith
   calc Entropy.concentrationWidth (J / Δ)
-        (ManyBody.cutLogBudget (fun X : AdmissibleSupport Λ R ↦ X.1) (fun _ ↦ q) A) n M
+        (ManyBody.cutLogBudget (fun X : AdmissibleSupport Λ R ↦ X.val) (fun _ ↦ q) A) n M
       = 32 * Real.sqrt ((1 + J / Δ) *
-          ManyBody.cutLogBudget (fun X : AdmissibleSupport Λ R ↦ X.1) (fun _ ↦ q) A) *
+          ManyBody.cutLogBudget (fun X : AdmissibleSupport Λ R ↦ X.val) (fun _ ↦ q) A) *
           (M * Real.log ((n : ℝ) + 2) + Real.exp 1 / 2 + Real.log 2) := rfl
     _ ≤ 32 * (Real.sqrt ((1 + J / Δ) * tailParameterConstant q R) *
           Real.sqrt (1 + (edgeBoundary (planeDomainGraph Λ) A).card)) *

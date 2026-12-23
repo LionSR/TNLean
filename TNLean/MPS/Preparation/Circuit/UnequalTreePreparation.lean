@@ -185,7 +185,7 @@ end Root
 /-! ### The preparation -/
 
 /-- `D² ≤ d^s` with `s ≥ 2` gives `D ≤ d^{s-1}`: a leg fits in `s - 1` sites. -/
-theorem le_pow_sub_one_of_mul_self_le {d D s : ℕ} (hs : 2 ≤ s) (hd : 0 < d)
+theorem le_pow_sub_one_of_mul_self_le {d D s : ℕ} (hs : 2 ≤ s)
     (h : D * D ≤ d ^ s) : D ≤ d ^ (s - 1) := by
   by_contra hc
   push Not at hc
@@ -228,7 +228,7 @@ theorem exists_isMeasurementConversion_blockIsometryState (d s c : ℕ) [NeZero 
   -- the legs on the first `s - 1` sites of a register, and `ℂ^{D²}` on a register
   have hDD := mul_self_le_pow_of_isInjective_block (hinj s le_rfl)
   obtain ⟨dig₀⟩ : Nonempty (Fin D ↪ Cfg d (s - 1)) :=
-    Function.Embedding.nonempty_of_card_le (by simpa using le_pow_sub_one_of_mul_self_le hs hd hDD)
+    Function.Embedding.nonempty_of_card_le (by simpa using le_pow_sub_one_of_mul_self_le hs hDD)
   obtain ⟨enc⟩ : Nonempty (Fin (D * D) ↪ Cfg d s) :=
     Function.Embedding.nonempty_of_card_le (by simpa using hDD)
   let dig : Fin D → Cfg d s := fun l i => if hi : i.val < s - 1 then dig₀ l ⟨i.val, hi⟩ else 0

@@ -500,8 +500,8 @@ theorem compositionMultiplicity_eq_of_traceChar_eq_on_ker_aug
 /-- Split a dependent product over an index type according to a decidable predicate. -/
 private noncomputable def piEquivProdSubtype {R α : Type*} [Ring R] (P : α → Prop)
     [DecidablePred P] (F : α → Type*) [∀ a, AddCommGroup (F a)] [∀ a, Module R (F a)] :
-    (∀ a, F a) ≃ₗ[R] (∀ a : {x // P x}, F a.1) × (∀ a : {x // ¬ P x}, F a.1) where
-  toFun f := (fun a => f a.1, fun a => f a.1)
+    (∀ a, F a) ≃ₗ[R] (∀ a : {x // P x}, F a.val) × (∀ a : {x // ¬ P x}, F a.val) where
+  toFun f := (fun a => f a.val, fun a => f a.val)
   invFun g a := if h : P a then g.1 ⟨a, h⟩ else g.2 ⟨a, h⟩
   left_inv f := funext fun a => by dsimp only; split_ifs <;> rfl
   right_inv g := Prod.ext (funext fun ⟨a, ha⟩ => by simp [ha]) (funext fun ⟨a, ha⟩ => by simp [ha])
@@ -569,69 +569,69 @@ theorem exists_semisimplification_equiv_prod_zeroModule
   let β := {l : Fin (chosenSeries ι V).length // PV l}
   -- Group nontrivial composition factors of `U` by isomorphism class and match each fiber with `V`.
   let r : Setoid α :=
-    ⟨fun k₁ k₂ => Nonempty (FU k₁.1 ≃ₗ[WordAlgebra ι] FU k₂.1),
+    ⟨fun k₁ k₂ => Nonempty (FU k₁.val ≃ₗ[WordAlgebra ι] FU k₂.val),
       ⟨fun _ => ⟨LinearEquiv.refl _ _⟩, fun ⟨e⟩ => ⟨e.symm⟩, fun ⟨e₁⟩ ⟨e₂⟩ => ⟨e₁.trans e₂⟩⟩⟩
   let Qt := Quotient r
   let : Fintype Qt := Fintype.ofFinite Qt
-  have hmatchV : ∀ l : β, ∃ k : α, Nonempty (FU k.1 ≃ₗ[WordAlgebra ι] FV l.1) := by
+  have hmatchV : ∀ l : β, ∃ k : α, Nonempty (FU k.val ≃ₗ[WordAlgebra ι] FV l.val) := by
     intro l
-    have hposV : 0 < compositionMultiplicity ι V (FV l.1) := by
+    have hposV : 0 < compositionMultiplicity ι V (FV l.val) := by
       rw [compositionMultiplicity, Nat.card_eq_fintype_card, Fintype.card_pos_iff]
-      exact ⟨⟨l.1, ⟨LinearEquiv.refl _ _⟩⟩⟩
-    have hposU : 0 < compositionMultiplicity ι U (FV l.1) := by
-      rwa [compositionMultiplicity_eq_of_traceChar_eq_on_ker_aug h (FV l.1) l.2]
+      exact ⟨⟨l.val, ⟨LinearEquiv.refl _ _⟩⟩⟩
+    have hposU : 0 < compositionMultiplicity ι U (FV l.val) := by
+      rwa [compositionMultiplicity_eq_of_traceChar_eq_on_ker_aug h (FV l.val) l.property]
     rw [compositionMultiplicity, Nat.card_eq_fintype_card, Fintype.card_pos_iff] at hposU
     obtain ⟨⟨k, ⟨e⟩⟩⟩ := hposU
-    exact ⟨⟨k, ⟨fun ez => l.2.false (e.symm.trans ez)⟩⟩, ⟨e⟩⟩
+    exact ⟨⟨k, ⟨fun ez => l.property.false (e.symm.trans ez)⟩⟩, ⟨e⟩⟩
   let f : α → Qt := Quotient.mk r
   let g : β → Qt := fun l => Quotient.mk r (Classical.choose (hmatchV l))
   have hg_spec : ∀ l : β,
-      Nonempty (FU (Classical.choose (hmatchV l)).1 ≃ₗ[WordAlgebra ι] FV l.1) :=
+      Nonempty (FU (Classical.choose (hmatchV l)).val ≃ₗ[WordAlgebra ι] FV l.val) :=
     fun l => Classical.choose_spec (hmatchV l)
   have hfiber : ∀ q : Qt,
       Fintype.card {k : α // f k = q} = Fintype.card {l : β // g l = q} := by
     intro q
     let k₀ : α := q.out
     have hk₀ : Quotient.mk r k₀ = q := Quotient.out_eq q
-    have hUeq : Fintype.card {k : α // f k = q} = compositionMultiplicity ι U (FU k₀.1) := by
+    have hUeq : Fintype.card {k : α // f k = q} = compositionMultiplicity ι U (FU k₀.val) := by
       rw [compositionMultiplicity, Nat.card_eq_fintype_card]
       refine Fintype.card_congr
-        { toFun := fun ⟨k, hk⟩ => ⟨k.1, Quotient.exact (hk.trans hk₀.symm)⟩
+        { toFun := fun ⟨k, hk⟩ => ⟨k.val, Quotient.exact (hk.trans hk₀.symm)⟩
           invFun := fun ⟨k, hk⟩ =>
-            ⟨⟨k, ⟨fun ez => k₀.2.false (hk.some.symm.trans ez)⟩⟩,
+            ⟨⟨k, ⟨fun ez => k₀.property.false (hk.some.symm.trans ez)⟩⟩,
               (Quotient.sound hk).trans hk₀⟩
           left_inv := fun ⟨⟨_, _⟩, _⟩ => rfl
           right_inv := fun ⟨_, _⟩ => rfl }
-    have hVeq : Fintype.card {l : β // g l = q} = compositionMultiplicity ι V (FU k₀.1) := by
+    have hVeq : Fintype.card {l : β // g l = q} = compositionMultiplicity ι V (FU k₀.val) := by
       rw [compositionMultiplicity, Nat.card_eq_fintype_card]
       refine Fintype.card_congr
         { toFun := fun ⟨l, hl⟩ =>
-            ⟨l.1, ⟨(hg_spec l).some.symm.trans (Quotient.exact (hl.trans hk₀.symm)).some⟩⟩
+            ⟨l.val, ⟨(hg_spec l).some.symm.trans (Quotient.exact (hl.trans hk₀.symm)).some⟩⟩
           invFun := fun ⟨l, hl⟩ =>
-            let l' : β := ⟨l, ⟨fun ez => k₀.2.false (hl.some.symm.trans ez)⟩⟩
+            let l' : β := ⟨l, ⟨fun ez => k₀.property.false (hl.some.symm.trans ez)⟩⟩
             ⟨l', (Quotient.sound (s := r) ⟨(hg_spec l').some.trans hl.some⟩).trans hk₀⟩
           left_inv := fun ⟨⟨_, _⟩, _⟩ => rfl
           right_inv := fun ⟨_, _⟩ => rfl }
     rw [hUeq, hVeq]
-    exact compositionMultiplicity_eq_of_traceChar_eq_on_ker_aug h (FU k₀.1) k₀.2
+    exact compositionMultiplicity_eq_of_traceChar_eq_on_ker_aug h (FU k₀.val) k₀.property
   let E : ∀ q : Qt, {k : α // f k = q} ≃ {l : β // g l = q} :=
     fun q => Fintype.equivOfCardEq (hfiber q)
   let τ : α ≃ β :=
     (Equiv.sigmaFiberEquiv f).symm.trans ((Equiv.sigmaCongrRight E).trans (Equiv.sigmaFiberEquiv g))
-  have hτ : ∀ k : α, Nonempty (FU k.1 ≃ₗ[WordAlgebra ι] FV (τ k).1) := by
+  have hτ : ∀ k : α, Nonempty (FU k.val ≃ₗ[WordAlgebra ι] FV (τ k).val) := by
     intro k
-    have hq : g (τ k) = f k := (E (f k) ⟨k, rfl⟩).2
-    have h1 : Nonempty (FU (Classical.choose (hmatchV (τ k))).1 ≃ₗ[WordAlgebra ι] FU k.1) :=
+    have hq : g (τ k) = f k := (E (f k) ⟨k, rfl⟩).property
+    have h1 : Nonempty (FU (Classical.choose (hmatchV (τ k))).val ≃ₗ[WordAlgebra ι] FU k.val) :=
       Quotient.exact hq
     exact ⟨h1.some.symm.trans (hg_spec (τ k)).some⟩
   -- Assemble the `ZeroModule ι`-free semisimple module `M` and the two decompositions.
-  let M : Type u := ∀ k : α, FU k.1
+  let M : Type u := ∀ k : α, FU k.val
   let a := Fintype.card {k : Fin (chosenSeries ι U).length // ¬ PU k}
   let b := Fintype.card {l : Fin (chosenSeries ι V).length // ¬ PV l}
   have hUzero : ∀ k : {k : Fin (chosenSeries ι U).length // ¬ PU k},
-      Nonempty (FU k.1 ≃ₗ[WordAlgebra ι] ZeroModule ι) := fun k => not_isEmpty_iff.1 k.2
+      Nonempty (FU k.val ≃ₗ[WordAlgebra ι] ZeroModule ι) := fun k => not_isEmpty_iff.1 k.property
   have hVzero : ∀ l : {l : Fin (chosenSeries ι V).length // ¬ PV l},
-      Nonempty (FV l.1 ≃ₗ[WordAlgebra ι] ZeroModule ι) := fun l => not_isEmpty_iff.1 l.2
+      Nonempty (FV l.val ≃ₗ[WordAlgebra ι] ZeroModule ι) := fun l => not_isEmpty_iff.1 l.property
   let eU : Semisimplification ι U ≃ₗ[WordAlgebra ι] M × (Fin a → ZeroModule ι) :=
     (semisimplificationEquivPi U).trans
       ((piEquivProdSubtype (R := WordAlgebra ι) PU FU).trans
@@ -639,8 +639,8 @@ theorem exists_semisimplification_equiv_prod_zeroModule
           ((LinearEquiv.piCongrRight fun k => (hUzero k).some).trans
             (LinearEquiv.piCongrLeft (WordAlgebra ι) (fun _ => ZeroModule ι)
               (Fintype.equivFin {k : Fin (chosenSeries ι U).length // ¬ PU k})))))
-  let eVnon : (∀ l : β, FV l.1) ≃ₗ[WordAlgebra ι] M :=
-    (LinearEquiv.piCongrLeft (WordAlgebra ι) (fun l : β => FV l.1) τ).symm.trans
+  let eVnon : (∀ l : β, FV l.val) ≃ₗ[WordAlgebra ι] M :=
+    (LinearEquiv.piCongrLeft (WordAlgebra ι) (fun l : β => FV l.val) τ).symm.trans
       (LinearEquiv.piCongrRight fun k => (hτ k).some.symm)
   let eV : Semisimplification ι V ≃ₗ[WordAlgebra ι] M × (Fin b → ZeroModule ι) :=
     (semisimplificationEquivPi V).trans
@@ -650,8 +650,8 @@ theorem exists_semisimplification_equiv_prod_zeroModule
             (LinearEquiv.piCongrLeft (WordAlgebra ι) (fun _ => ZeroModule ι)
               (Fintype.equivFin {l : Fin (chosenSeries ι V).length // ¬ PV l})))))
   exact ⟨a, b, M, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
-    inferInstance, isEmpty_submodule_equiv_zeroModule_of_forall_isEmpty (fun k : α => FU k.1)
-      (fun k => k.2), ⟨eU⟩, ⟨eV⟩⟩
+    inferInstance, isEmpty_submodule_equiv_zeroModule_of_forall_isEmpty (fun k : α => FU k.val)
+      (fun k => k.property), ⟨eU⟩, ⟨eV⟩⟩
 
 /-- **Positive-word character lemma (nonempty-word form)** (blueprint `lem:asym_character`).
 If two finite-dimensional `WordAlgebra ι`-modules have equal word traces on every nonempty word,

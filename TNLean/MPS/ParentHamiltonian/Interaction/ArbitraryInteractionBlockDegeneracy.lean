@@ -202,7 +202,7 @@ theorem weighted_boundary_eq_zero_of_toEuclideanLin_translationInvariant_term_eq
     rw [ContinuousLinearMap.rightFiber_rightFiberwiseMap, hfiber, hzeroFiber] at hτ
     simpa only [T, LinearMap.lsum_apply, LinearMap.smul_apply, LinearMap.comp_apply,
       wordTuple, LinearMap.sum_apply, LinearMap.proj_apply, LinearMap.zero_apply,
-      map_sum, map_smul, LinearMap.coe_toContinuousLinearMap', LinearEquiv.coe_coe]
+      map_sum, map_smul, LinearMap.coe_toContinuousLinearMap', LinearEquiv.coe_toLinearMap]
       using hτ
   intro j X
   have hsingle := LinearMap.lsum_piSingle ℂ
@@ -211,7 +211,7 @@ theorem weighted_boundary_eq_zero_of_toEuclideanLin_translationInvariant_term_eq
     j X
   have heq := LinearMap.congr_fun hT (Pi.single j X)
   simpa only [T, hsingle, LinearMap.zero_apply, LinearMap.smul_apply,
-    LinearMap.comp_apply, LinearEquiv.coe_coe] using heq
+    LinearMap.comp_apply, LinearEquiv.coe_toLinearMap] using heq
 
 /-- A term of the translates of a local matrix on the ring killing a weighted sum of periodic
 blocks kills each weighted summand, provided complementary words span the block matrix algebra.

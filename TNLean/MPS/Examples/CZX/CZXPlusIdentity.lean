@@ -204,7 +204,7 @@ abbrev plusSlots : Finset (Fin 4) := Finset.univ
 /-- The block ordering of Example E: the identity block, the two CZX blocks, a zero slot, the
 weighted identity block and two more zero slots. -/
 def plusOrd : BlockIndex plusSlots 3 ≃ Fin 7 where
-  toFun := Sum.elim (fun s => ![0, 4, 1, 2] s.1) ![3, 5, 6]
+  toFun := Sum.elim (fun s => ![0, 4, 1, 2] s.val) ![3, 5, 6]
   invFun
     | 0 => Sum.inl ⟨0, Finset.mem_univ 0⟩
     | 1 => Sum.inl ⟨2, Finset.mem_univ 2⟩
@@ -218,7 +218,7 @@ def plusOrd : BlockIndex plusSlots 3 ≃ Fin 7 where
 
 /-- The position in the flag of the first coordinate of each block of Example E. -/
 def plusOffset : BlockIndex plusSlots 3 → ℕ :=
-  Sum.elim (fun s => ![0, 6, 1, 3] s.1) ![5, 7, 8]
+  Sum.elim (fun s => ![0, 6, 1, 3] s.val) ![5, 7, 8]
 
 /-- The bond coordinate attached to a graded coordinate of Example E. -/
 def plusCoordNat (x : BlockSpace plusBlockDim plusSlots 3) : ℕ := plusOffset x.1 + (x.2 : ℕ)
@@ -329,7 +329,7 @@ def czxPlusIdentity_compression :
     MultiBlockCompression czxPlusIdentity plusSlots plusTargets :=
   MultiBlockCompression.ofRing (Int.castRingHom ℂ) plusOrd plusTau plusGauge plusConjInt
     czxPlusIdentity_conjMatrix plusTargetsInt plusTargets_eq czxPlusIdentity_triangular_int
-    (fun i s p q => czxPlusIdentity_matched_int i s.1 p q) czxPlusIdentity_unmatched_int
+    (fun i s p q => czxPlusIdentity_matched_int i s.val p q) czxPlusIdentity_unmatched_int
 
 /-! ### Consequences -/
 

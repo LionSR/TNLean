@@ -261,7 +261,7 @@ theorem exists_periodic_faithful_stationary_of_periodic_groundSpace_support [NeZ
       have hcard : 0 < g := Fintype.card_pos_iff.mpr ⟨⟨j, hpos⟩⟩
       exact hg0 hcard
     have : (∑ j : Fin g₀, c j) = 0 := Finset.sum_eq_zero fun j _ => hzero j
-    linarith only [this, hcSum]
+    linarith [hcSum]
   let edim : Fin g → ℕ := fun a => dim₀ (eA a).1
   have hedimPos : ∀ a, 0 < edim a := fun a => hdim₀ (eA a).1
   have hedimSum : (∑ a, edim a) ≤ ∑ i, bdim i := by

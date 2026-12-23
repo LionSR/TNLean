@@ -380,8 +380,8 @@ theorem exists_rational_leftFamily_approximation_of_norm_le_one
   classical
   dsimp only
   choose w hrep hclose using fun v : S ↦
-    (hMPS v.1 v.2).exists_dyadic_rational_approximation_at_error_of_norm_le_one
-      hk (hnorm v.1 v.2) hε
+    (hMPS v.val v.property).exists_dyadic_rational_approximation_at_error_of_norm_le_one
+      hk (hnorm v.val v.property) hε
   let T := Finset.univ.image w
   refine ⟨T, ?_, ?_, ?_⟩
   · exact Finset.card_image_le.trans (by simp)

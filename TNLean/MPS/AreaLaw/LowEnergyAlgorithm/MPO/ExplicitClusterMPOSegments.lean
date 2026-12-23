@@ -272,7 +272,7 @@ private theorem noncommProd_clusterSegmentOp_eq_clusterOp_biUnion {N q r : ℕ}
   have hcomm := ManyBody.ClusterExpansion.commute_nearestNeighbor_of_not_adj
     (⟨h, hs⟩ : ManyBody.Interaction (fun _ ↦ Fin q) (chainBond N))
   induction F using Finset.induction_on with
-  | empty => simp only [noncommProd_empty, biUnion_empty, clusterOp_empty]
+  | empty => simp
   | insert I F hI ih =>
     have hF' : IsDisjointSegmentFamily F :=
       hF.mono (Finset.coe_subset.mpr (Finset.subset_insert I F))
@@ -358,7 +358,7 @@ theorem truncatedExp_nearestNeighbor_eq_sum_noncommProd_segments {N q r : ℕ}
       clusters_biUnion_labels_of_disjoint F.2 ▸ (mem_clusters (pathGraph N)).mpr hC
     obtain ⟨I, _, rfl⟩ := Finset.mem_image.mp hCmem
     exact not_le.mpr I.card_labels_lt
-  · intro _ _; with_reducible_and_instances exact Finset.mem_univ _
+  · intro _ _; exact Finset.mem_univ _
   · intro F _
     apply Subtype.ext
     ext I
@@ -377,8 +377,7 @@ theorem truncatedExp_nearestNeighbor_eq_sum_noncommProd_segments {N q r : ℕ}
         ClusterSegment.labels_ofLabelCluster hCl.2.1 hlt⟩
       rwa [ClusterSegment.labels_ofLabelCluster hCl.2.1 hlt]
     have hbi : (segsOf A).biUnion ClusterSegment.labels =
-        ((segsOf A).image ClusterSegment.labels).biUnion id := by ext i; simp only [mem_biUnion,
-            mem_image, id_eq, exists_exists_and_eq_and]
+        ((segsOf A).image ClusterSegment.labels).biUnion id := by ext i; simp
     rw [hbi, himg, biUnion_clusters (pathGraph N) A]
   · intro F _
     exact noncommProd_clusterSegmentOp_eq_clusterOp_biUnion h hs F.1 F.2 β
@@ -745,7 +744,7 @@ theorem clusterPrefixSegmentSum_eq_truncatedExp_apply {N q r : ℕ}
       ∑ F : { F : Finset (ClusterSegment N r) // IsDisjointSegmentFamily F }, g F.1 :=
     Finset.sum_congr rfl fun F _ ↦ noncommProd_clusterSegmentOp_apply h hs F.1 F.2 β σ τ
   rw [hrhs, ← Finset.sum_subtype (Finset.univ.filter IsDisjointSegmentFamily)
-    (fun _ ↦ by simp only [mem_filter, mem_univ, true_and]) g]
+    (fun _ ↦ by simp) g]
   unfold clusterPrefixSegmentSum
   have hfilt : (Finset.univ : Finset (Finset (ClusterSegment N r))).filter
       (fun F ↦ IsDisjointSegmentFamily F ∧ ∀ I ∈ F, I.start + I.width ≤ N + 1) =
@@ -781,8 +780,7 @@ theorem operatorSchmidtRank_cutOperator_le_pow_of_le {s q r : ℕ} (hq : 1 ≤ q
     simp only [Fintype.card_prod, Fintype.card_pi, Finset.prod_const, Fintype.card_fin,
       Finset.card_univ]
     have hcard : Fintype.card { x : Fin s // x ∉ interval s 0 k } = (interval s 0 k)ᶜ.card := by
-      rw [Fintype.card_subtype]; congr 1; ext x; simp only [mem_interval, zero_le, true_and, not_lt,
-          mem_filter, mem_univ, mem_compl]
+      rw [Fintype.card_subtype]; congr 1; ext x; simp
     rw [hcard, ← pow_add]
     exact Nat.pow_le_pow_right hq (by omega)
 

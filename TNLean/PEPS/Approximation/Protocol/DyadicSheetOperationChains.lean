@@ -105,8 +105,8 @@ block next to `R`, possibly `R` itself.
 
 Polynomial-PEPS manuscript, `06-geometry.tex`, lines 585–596. -/
 def IsLocalLabel (R : RepaintedSquare k) (done : Set (ℤ × ℤ)) (l : GuideLabel) : Prop :=
-  l = newParty Sum.inl R.1.1 R.1.index ∨
-    ∃ R' ∈ blockWindow 1, l = protocolLevelLabels k R.1.1 done (R' + R.1.index)
+  l = newParty Sum.inl R.val.1 R.val.index ∨
+    ∃ R' ∈ blockWindow 1, l = protocolLevelLabels k R.val.1 done (R' + R.val.index)
 
 variable {L q : ℕ} [NeZero q] {Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))}
     {B₀ C c : ℝ}
@@ -123,7 +123,7 @@ Polynomial-PEPS manuscript, `06-geometry.tex`, lines 328–339 and 481–505. -/
 def IsPointTreatable {ε₀ t : ℝ} (hr : ∀ _ : ℝ × ℝ, 0 < ε₀ * t ∧ ε₀ * t ≤ B₀ * Real.log L)
     (done : Set (ℤ × ℤ)) (S : Set (ProtocolParty k)) (r K rs : ℕ) (ε : ℝ) : Prop :=
   ∀ {g : ℝ × ℝ → GuideLabel}, (repaintBaseline R done).IsUnmodifiedGuide g →
-    ∀ {M M' : Finset (ℤ × ℤ)} (Q₀ : ℤ × ℤ), IsBlockCornerOf R.1.index Q₀ →
+    ∀ {M M' : Finset (ℤ × ℤ)} (Q₀ : ℤ × ℤ), IsBlockCornerOf R.val.index Q₀ →
       (∀ Q, Q ≠ Q₀ → (Q ∈ M ↔ Q ∈ M')) → ∀ L₀ : GuideLabel,
       IsLocalLabel R done L₀ →
       HasFrameChange Ω (treatedFrame (q := q) P rank R hr M L₀ g)
@@ -144,7 +144,7 @@ theorem isHomogenizing_finalLabel (done : Set (ℤ × ℤ)) :
 theorem isHomogenizing_nbrLabel (done : Set (ℤ × ℤ)) (e : SquareEdge) :
     IsLocalLabel R done ((repaintBaseline R done).nbrLabel e) := by
   refine Or.inr ⟨e.nbrBlock (0, 0), nbrBlock_zero_mem_blockWindow e, ?_⟩
-  change protocolLevelLabels k R.1.1 done (e.nbrBlock R.1.index) = _
+  change protocolLevelLabels k R.val.1 done (e.nbrBlock R.val.index) = _
   congr 1
   cases e <;> simp [SquareEdge.nbrBlock, Prod.ext_iff, add_comm] <;> ring
 
@@ -161,7 +161,7 @@ theorem isStepChain_sheetOperation {ε₀ t : ℝ}
     (hg : (repaintBaseline R done).IsUnmodifiedGuide g)
     (hg' : (repaintBaseline R done).IsUnmodifiedGuide g') {L₀ : GuideLabel}
     (hL₀ : IsLocalLabel R done L₀)
-    (marks : List (ℤ × ℤ)) (hmarks : ∀ Q ∈ marks, IsBlockCornerOf R.1.index Q)
+    (marks : List (ℤ × ℤ)) (hmarks : ∀ Q ∈ marks, IsBlockCornerOf R.val.index Q)
     (hb : HasFrameChange Ω (treatedFrame (q := q) P rank R hr marks.toFinset L₀ g)
       (treatedFrame P rank R hr marks.toFinset L₀ g') S r K rs ε) :
     IsStepChain (fun F F' => HasFrameChange Ω F F' S r K rs ε) (2 * marks.length + 1)

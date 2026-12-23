@@ -49,9 +49,9 @@ matrices cancel: `∑_j X(i,j) · (X⁻¹)ᵀ(j,k) = δ(i,k)`. -/
 noncomputable def edgeGaugeAt (A : Tensor G d)
     (X : (e : Edge G) → GL (Fin (A.bondDim e)) ℂ)
     (v : V) (ie : IncidentEdge G v) :
-    Matrix (Fin (A.bondDim ie.1)) (Fin (A.bondDim ie.1)) ℂ :=
-  if ie.1.1.1 = v then ↑(X ie.1)
-  else (↑((X ie.1)⁻¹))ᵀ
+    Matrix (Fin (A.bondDim ie.val)) (Fin (A.bondDim ie.val)) ℂ :=
+  if ie.val.val.1 = v then ↑(X ie.val)
+  else (↑((X ie.val)⁻¹))ᵀ
 
 /-! ### Gauge action on a vertex tensor -/
 
@@ -64,9 +64,9 @@ incident edge:
 where `M_{ie}` is `X_e` or `(X_e⁻¹)ᵀ` depending on orientation. -/
 noncomputable def gaugeVertex (A : Tensor G d)
     (X : (e : Edge G) → GL (Fin (A.bondDim e)) ℂ)
-    (v : V) (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.1))
+    (v : V) (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val))
     (σ : Fin d) : ℂ :=
-  ∑ η' : (ie : IncidentEdge G v) → Fin (A.bondDim ie.1),
+  ∑ η' : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val),
     (∏ ie : IncidentEdge G v, edgeGaugeAt A X v ie (η ie) (η' ie)) *
       A.component v η' σ
 
@@ -102,7 +102,7 @@ Source: arXiv:1804.04964, Section 3, lines 1037--1038, and lines 1500--1519
 for the normal translationally invariant absorption picture. -/
 theorem absorbEdgeGauges_component (B : Tensor G d)
     (X : (e : Edge G) → GL (Fin (B.bondDim e)) ℂ)
-    (v : V) (η : (ie : IncidentEdge G v) → Fin (B.bondDim ie.1)) (σ : Fin d) :
+    (v : V) (η : (ie : IncidentEdge G v) → Fin (B.bondDim ie.val)) (σ : Fin d) :
     (absorbEdgeGauges B X).component v η σ = gaugeVertex B X v η σ := rfl
 
 /-- Edge-gauge absorption produces a modified tensor family $\widetilde B$ whose local
@@ -116,7 +116,7 @@ equality labelled eq:inj_equal_edge in the paper. -/
 theorem edge_gauge_absorption (B : Tensor G d)
     (X : (e : Edge G) → GL (Fin (B.bondDim e)) ℂ) :
     (absorbEdgeGauges B X).bondDim = B.bondDim ∧
-      ∀ (v : V) (η : (ie : IncidentEdge G v) → Fin (B.bondDim ie.1)) (σ : Fin d),
+      ∀ (v : V) (η : (ie : IncidentEdge G v) → Fin (B.bondDim ie.val)) (σ : Fin d),
         (absorbEdgeGauges B X).component v η σ = gaugeVertex B X v η σ := by
   exact ⟨rfl, absorbEdgeGauges_component B X⟩
 
@@ -130,8 +130,8 @@ global `X ∈ GL(D, ℂ)`, we have one `X_e ∈ GL(D_e, ℂ)` per edge. -/
 def GaugeEquiv (A B : Tensor G d) : Prop :=
   ∃ (hDim : A.bondDim = B.bondDim)
     (X : (e : Edge G) → GL (Fin (A.bondDim e)) ℂ),
-    ∀ (v : V) (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.1)) (σ : Fin d),
-      B.component v (fun ie => Fin.cast (congr_fun hDim ie.1) (η ie)) σ =
+    ∀ (v : V) (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val)) (σ : Fin d),
+      B.component v (fun ie => Fin.cast (congr_fun hDim ie.val) (η ie)) σ =
         gaugeVertex A X v η σ
 
 /-! ### Gauge invariance of PEPS state -/
@@ -141,7 +141,7 @@ imposing any edge compatibility. This is the per-vertex local data summed over i
 the gauged contraction; on the open edge the two endpoints may carry different
 indices. -/
 abbrev OpenLocalConfig (A : Tensor G d) : Type _ :=
-  (v : V) → (ie : IncidentEdge G v) → Fin (A.bondDim ie.1)
+  (v : V) → (ie : IncidentEdge G v) → Fin (A.bondDim ie.val)
 
 /-- Contracting a matrix with its inverse over the shared virtual index gives the
 Kronecker delta on the remaining indices. -/
@@ -167,16 +167,16 @@ lemma gauge_sum_left_right_matrix_inv {n : Type*} [Fintype n] [DecidableEq n]
 /-- The virtual index that a local configuration assigns to an edge at its left
 (lower) endpoint. -/
 def leftIncidentValue (A : Tensor G d)
-    (ξ : (v : V) → (ie : IncidentEdge G v) → Fin (A.bondDim ie.1)) (e : Edge G) :
+    (ξ : (v : V) → (ie : IncidentEdge G v) → Fin (A.bondDim ie.val)) (e : Edge G) :
     Fin (A.bondDim e) :=
-  ξ e.1.1 (edgeLeftIncident (G := G) e)
+  ξ e.val.1 (edgeLeftIncident (G := G) e)
 
 /-- The virtual index that a local configuration assigns to an edge at its right
 (upper) endpoint. -/
 def rightIncidentValue (A : Tensor G d)
-    (ξ : (v : V) → (ie : IncidentEdge G v) → Fin (A.bondDim ie.1)) (e : Edge G) :
+    (ξ : (v : V) → (ie : IncidentEdge G v) → Fin (A.bondDim ie.val)) (e : Edge G) :
     Fin (A.bondDim e) :=
-  ξ e.1.2 (edgeRightIncident (G := G) e)
+  ξ e.val.2 (edgeRightIncident (G := G) e)
 
 /-- The complex-valued Kronecker delta on `Fin n`: one when the two indices agree
 and zero otherwise. -/
@@ -194,34 +194,34 @@ private lemma gauge_sum_over_virtual (A : Tensor G d)
     (ξ : OpenLocalConfig (G := G) A) :
     (∑ η : VirtualConfig A,
       ∏ v : V, ∏ ie : IncidentEdge G v,
-        edgeGaugeAt A X v ie (η ie.1) (ξ v ie)) =
+        edgeGaugeAt A X v ie (η ie.val) (ξ v ie)) =
       ∏ e : Edge G,
         finEqDelta
           (leftIncidentValue A ξ e) (rightIncidentValue A ξ e) := by
   classical
   have hinc : ∀ η : VirtualConfig A,
       (∏ v : V, ∏ ie : IncidentEdge G v,
-        edgeGaugeAt A X v ie (η ie.1) (ξ v ie)) =
+        edgeGaugeAt A X v ie (η ie.val) (ξ v ie)) =
       ∏ e : Edge G,
         (X e : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ)
-            (η e) (ξ e.1.1 (edgeLeftIncident (G := G) e)) *
+            (η e) (ξ e.val.1 (edgeLeftIncident (G := G) e)) *
           ((X e : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ)⁻¹)
-            (ξ e.1.2 (edgeRightIncident (G := G) e)) (η e) := by
+            (ξ e.val.2 (edgeRightIncident (G := G) e)) (η e) := by
     intro η
     rw [prod_incident_eq_prod_edge]
     refine Finset.prod_congr rfl ?_
     intro e he
     rw [← Matrix.GeneralLinearGroup.coe_inv (X e)]
-    have hne : ¬e.1.1 = e.1.2 := ne_of_lt e.2.1
+    have hne : ¬e.val.1 = e.val.2 := ne_of_lt e.property.1
     simp only [edgeGaugeAt, edgeLeftIncident, edgeRightIncident, hne,
       ↓reduceIte, Matrix.transpose_apply]
     rfl
   simp_rw [hinc]
   refine (Fintype.prod_sum fun (e : Edge G) (j : Fin (A.bondDim e)) =>
     (X e : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ)
-        j (ξ e.1.1 (edgeLeftIncident (G := G) e)) *
+        j (ξ e.val.1 (edgeLeftIncident (G := G) e)) *
       ((X e : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ)⁻¹)
-        (ξ e.1.2 (edgeRightIncident (G := G) e)) j).symm.trans ?_
+        (ξ e.val.2 (edgeRightIncident (G := G) e)) j).symm.trans ?_
   refine Finset.prod_congr rfl ?_
   intro e he
   exact (gauge_sum_left_right_matrix_inv _ _ _).trans (finEqDelta_eq _ _).symm
@@ -230,14 +230,14 @@ private lemma gauge_sum_over_virtual (A : Tensor G d)
 reading off the index assigned to each incident edge. -/
 private def localConfigOfGlobal (A : Tensor G d) (η : VirtualConfig A) :
     OpenLocalConfig (G := G) A :=
-  fun _ ie => η ie.1
+  fun _ ie => η ie.val
 
 /-- A local configuration is *consistent* when the two endpoints of every edge
 agree on the virtual index assigned to that edge. -/
 private def IsConsistent (A : Tensor G d) (ξ : OpenLocalConfig (G := G) A) : Prop :=
   ∀ e : Edge G,
-    ξ e.1.1 (edgeLeftIncident (G := G) e) =
-      ξ e.1.2 (edgeRightIncident (G := G) e)
+    ξ e.val.1 (edgeLeftIncident (G := G) e) =
+      ξ e.val.2 (edgeRightIncident (G := G) e)
 
 /-- A global virtual configuration is the same data as a consistent local one:
 the forward direction reads off per-vertex indices, and the inverse recovers
@@ -245,7 +245,7 @@ the global assignment from the lower-endpoint index of each edge. -/
 private noncomputable def virtualConfigEquivConsistentLocal (A : Tensor G d) :
     VirtualConfig A ≃ {ξ : OpenLocalConfig (G := G) A // IsConsistent A ξ} where
   toFun η := ⟨localConfigOfGlobal A η, by intro e; rfl⟩
-  invFun ξ e := ξ.1 e.1.1 (edgeLeftIncident (G := G) e)
+  invFun ξ e := ξ.val e.val.1 (edgeLeftIncident (G := G) e)
   left_inv η := by
     funext e
     rfl
@@ -255,19 +255,19 @@ private noncomputable def virtualConfigEquivConsistentLocal (A : Tensor G d) :
     funext v ie
     rcases ie with ⟨e, hinc⟩
     dsimp [localConfigOfGlobal]
-    by_cases hleft : e.1.1 = v
+    by_cases hleft : e.val.1 = v
     · subst v
-      have hEq : (⟨e, hinc⟩ : IncidentEdge G e.1.1) =
+      have hEq : (⟨e, hinc⟩ : IncidentEdge G e.val.1) =
           edgeLeftIncident (G := G) e :=
         Subtype.ext rfl
       cases hEq
       rfl
-    · have hright : e.1.2 = v := by
+    · have hright : e.val.2 = v := by
         rcases hinc with h | h
         · exact False.elim (hleft h)
         · exact h
       subst v
-      have hEq : (⟨e, hinc⟩ : IncidentEdge G e.1.2) =
+      have hEq : (⟨e, hinc⟩ : IncidentEdge G e.val.2) =
           edgeRightIncident (G := G) e :=
         Subtype.ext rfl
       cases hEq
@@ -288,7 +288,7 @@ private lemma sum_local_with_edge_deltas (A : Tensor G d) (σ : V → Fin d) :
         (∏ e : Edge G,
           finEqDelta
             (leftIncidentValue A ξ e) (rightIncidentValue A ξ e)) * F ξ) =
-        ∑ ξ : {ξ : OpenLocalConfig (G := G) A // IsConsistent A ξ}, F ξ.1 := by
+        ∑ ξ : {ξ : OpenLocalConfig (G := G) A // IsConsistent A ξ}, F ξ.val := by
     calc
       (∑ ξ : OpenLocalConfig (G := G) A,
         (∏ e : Edge G,
@@ -318,45 +318,45 @@ private lemma sum_local_with_edge_deltas (A : Tensor G d) (σ : V → Fin d) :
                 rw [ite_eq_right hne]
             rw [hprod]
             by_cases h : IsConsistent A ξ <;> simp [h]
-      _ = ∑ ξ : {ξ : OpenLocalConfig (G := G) A // IsConsistent A ξ}, F ξ.1 := by
+      _ = ∑ ξ : {ξ : OpenLocalConfig (G := G) A // IsConsistent A ξ}, F ξ.val := by
             rw [← Finset.sum_filter, ← Finset.sum_subtype_eq_sum_filter, Finset.subtype_univ]
   rw [hfilter, stateCoeff]
   symm
   calc
-    (∑ η : VirtualConfig A, ∏ v : V, A.component v (fun ie => η ie.1) (σ v))
-        = ∑ ξ : {ξ : OpenLocalConfig (G := G) A // IsConsistent A ξ}, F ξ.1 := by
+    (∑ η : VirtualConfig A, ∏ v : V, A.component v (fun ie => η ie.val) (σ v))
+        = ∑ ξ : {ξ : OpenLocalConfig (G := G) A // IsConsistent A ξ}, F ξ.val := by
           let e := virtualConfigEquivConsistentLocal (G := G) A
           calc
-            (∑ η : VirtualConfig A, ∏ v : V, A.component v (fun ie => η ie.1) (σ v))
-                = ∑ η : VirtualConfig A, F ((e η).1) := by
+            (∑ η : VirtualConfig A, ∏ v : V, A.component v (fun ie => η ie.val) (σ v))
+                = ∑ η : VirtualConfig A, F ((e η).val) := by
                   rfl
-            _ = ∑ ξ : {ξ : OpenLocalConfig (G := G) A // IsConsistent A ξ}, F ξ.1 := by
+            _ = ∑ ξ : {ξ : OpenLocalConfig (G := G) A // IsConsistent A ξ}, F ξ.val := by
                   exact e.sum_comp
-                    (fun ξ : {ξ : OpenLocalConfig (G := G) A // IsConsistent A ξ} => F ξ.1)
+                    (fun ξ : {ξ : OpenLocalConfig (G := G) A // IsConsistent A ξ} => F ξ.val)
 
 private lemma prod_gaugeVertex_eq_sum_local (A : Tensor G d)
     (X : (e : Edge G) → GL (Fin (A.bondDim e)) ℂ)
     (η : VirtualConfig A) (σ : V → Fin d) :
-    (∏ v : V, gaugeVertex A X v (fun ie => η ie.1) (σ v)) =
+    (∏ v : V, gaugeVertex A X v (fun ie => η ie.val) (σ v)) =
       ∑ ξ : OpenLocalConfig (G := G) A,
         ∏ v : V,
-          (∏ ie : IncidentEdge G v, edgeGaugeAt A X v ie (η ie.1) (ξ v ie)) *
+          (∏ ie : IncidentEdge G v, edgeGaugeAt A X v ie (η ie.val) (ξ v ie)) *
             A.component v (ξ v) (σ v) := by
   classical
   simp_rw [gaugeVertex]
   rw [show
       (∏ v : V,
-        ∑ η' : (ie : IncidentEdge G v) → Fin (A.bondDim ie.1),
-          (∏ ie : IncidentEdge G v, edgeGaugeAt A X v ie (η ie.1) (η' ie)) *
+        ∑ η' : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val),
+          (∏ ie : IncidentEdge G v, edgeGaugeAt A X v ie (η ie.val) (η' ie)) *
             A.component v η' (σ v)) =
         ∑ ξ : OpenLocalConfig (G := G) A,
           ∏ v : V,
-            (∏ ie : IncidentEdge G v, edgeGaugeAt A X v ie (η ie.1) (ξ v ie)) *
+            (∏ ie : IncidentEdge G v, edgeGaugeAt A X v ie (η ie.val) (ξ v ie)) *
               A.component v (ξ v) (σ v) by
     simpa only [Fintype.piFinset_univ, OpenLocalConfig] using
       (Finset.prod_univ_sum (fun v : V => Finset.univ)
         (fun v η' =>
-          (∏ ie : IncidentEdge G v, edgeGaugeAt A X v ie (η ie.1) (η' ie)) *
+          (∏ ie : IncidentEdge G v, edgeGaugeAt A X v ie (η ie.val) (η' ie)) *
             A.component v η' (σ v)))]
 
 /-- Applying a gauge to a PEPS tensor preserves the state coefficients.
@@ -376,25 +376,25 @@ theorem applyGauge_stateCoeff (A : Tensor G d)
   trans ∑ ξ : OpenLocalConfig (G := G) A,
       (∑ η : VirtualConfig A,
         ∏ v : V, ∏ ie : IncidentEdge G v,
-          edgeGaugeAt A X v ie (η ie.1) (ξ v ie)) *
+          edgeGaugeAt A X v ie (η ie.val) (ξ v ie)) *
         ∏ v : V, A.component v (ξ v) (σ v)
   · refine Finset.sum_congr rfl ?_
     intro ξ hξ
     calc
       (∑ η : VirtualConfig A,
         ∏ v : V,
-          (∏ ie : IncidentEdge G v, edgeGaugeAt A X v ie (η ie.1) (ξ v ie)) *
+          (∏ ie : IncidentEdge G v, edgeGaugeAt A X v ie (η ie.val) (ξ v ie)) *
             A.component v (ξ v) (σ v))
           = ∑ η : VirtualConfig A,
               (∏ v : V, ∏ ie : IncidentEdge G v,
-                edgeGaugeAt A X v ie (η ie.1) (ξ v ie)) *
+                edgeGaugeAt A X v ie (η ie.val) (ξ v ie)) *
                 ∏ v : V, A.component v (ξ v) (σ v) := by
             refine Finset.sum_congr rfl ?_
             intro η hη
             rw [Finset.prod_mul_distrib]
       _ = (∑ η : VirtualConfig A,
             ∏ v : V, ∏ ie : IncidentEdge G v,
-              edgeGaugeAt A X v ie (η ie.1) (ξ v ie)) *
+              edgeGaugeAt A X v ie (η ie.val) (ξ v ie)) *
             ∏ v : V, A.component v (ξ v) (σ v) := by
             rw [Finset.sum_mul]
   · simp_rw [gauge_sum_over_virtual]
@@ -421,12 +421,12 @@ noncomputable def insertedOpenConfigEquiv (A : Tensor G d) (e : Edge G) :
     (Σ β : EdgeInsertedBoundaryConfig (G := G) A e,
       EdgeOpenMiddleConfig (G := G) A e β.leftResidual β.rightResidual) ≃
       (Fin (A.bondDim e) × Fin (A.bondDim e) × EdgeComplementConfig (G := G) A e) where
-  toFun x := (x.1.leftEdgeIndex, x.1.rightEdgeIndex, x.2.1)
+  toFun x := (x.1.leftEdgeIndex, x.1.rightEdgeIndex, x.2.val)
   invFun y :=
     ⟨{ leftEdgeIndex := y.1
        rightEdgeIndex := y.2.1
-       leftResidual := fun ie => y.2.2 ⟨ie.1.1, otherLeft_edge_ne (G := G) e ie⟩
-       rightResidual := fun ie => y.2.2 ⟨ie.1.1, otherRight_edge_ne (G := G) e ie⟩ },
+       leftResidual := fun ie => y.2.2 ⟨ie.val.val, otherLeft_edge_ne (G := G) e ie⟩
+       rightResidual := fun ie => y.2.2 ⟨ie.val.val, otherRight_edge_ne (G := G) e ie⟩ },
       ⟨y.2.2, by constructor <;> intro ie <;> rfl⟩⟩
   left_inv x := by
     rcases x with ⟨β, ζ⟩
@@ -450,36 +450,38 @@ theorem edgeInsertedCoeff_eq_sum_complement (A : Tensor G d) (e : Edge G)
     edgeInsertedCoeff (G := G) A e σ N =
       ∑ x : Fin (A.bondDim e) × Fin (A.bondDim e) × EdgeComplementConfig (G := G) A e,
           N x.1 x.2.1 *
-          A.component e.1.1
+          A.component e.val.1
             (edgeInsertedLeftLocalConfig (G := G) A e
               { leftEdgeIndex := x.1, rightEdgeIndex := x.2.1,
-                leftResidual := fun ie => x.2.2 ⟨ie.1.1, otherLeft_edge_ne (G := G) e ie⟩,
-                rightResidual := fun ie => x.2.2 ⟨ie.1.1, otherRight_edge_ne (G := G) e ie⟩ })
-            (σ e.1.1) *
+                leftResidual := fun ie => x.2.2 ⟨ie.val.val, otherLeft_edge_ne (G := G) e ie⟩,
+                rightResidual := fun ie => x.2.2 ⟨ie.val.val, otherRight_edge_ne (G := G) e ie⟩ })
+            (σ e.val.1) *
           (∏ v : {v : V // v ∈ edgeMiddleVertices e},
-            A.component v.1 (fun ie => edgeComplementValue (G := G) A e x.2.2 v.2 ie) (σ v.1)) *
-          A.component e.1.2
+            A.component v.val (fun ie => edgeComplementValue (G := G) A e x.2.2 v.property ie)
+              (σ v.val)) *
+          A.component e.val.2
             (edgeInsertedRightLocalConfig (G := G) A e
               { leftEdgeIndex := x.1, rightEdgeIndex := x.2.1,
-                leftResidual := fun ie => x.2.2 ⟨ie.1.1, otherLeft_edge_ne (G := G) e ie⟩,
-                rightResidual := fun ie => x.2.2 ⟨ie.1.1, otherRight_edge_ne (G := G) e ie⟩ })
-            (σ e.1.2) := by
+                leftResidual := fun ie => x.2.2 ⟨ie.val.val, otherLeft_edge_ne (G := G) e ie⟩,
+                rightResidual := fun ie => x.2.2 ⟨ie.val.val, otherRight_edge_ne (G := G) e ie⟩ })
+            (σ e.val.2) := by
   classical
   rw [edgeInsertedCoeff]
   set F : (Σ β : EdgeInsertedBoundaryConfig (G := G) A e,
       EdgeOpenMiddleConfig (G := G) A e β.leftResidual β.rightResidual) → ℂ := fun p =>
     N p.1.leftEdgeIndex p.1.rightEdgeIndex *
-      A.component e.1.1 (edgeInsertedLeftLocalConfig (G := G) A e p.1) (σ e.1.1) *
+      A.component e.val.1 (edgeInsertedLeftLocalConfig (G := G) A e p.1) (σ e.val.1) *
       (∏ v : {v : V // v ∈ edgeMiddleVertices e},
-        A.component v.1 (fun ie => edgeComplementValue (G := G) A e p.2.1 v.2 ie) (σ v.1)) *
-      A.component e.1.2 (edgeInsertedRightLocalConfig (G := G) A e p.1) (σ e.1.2)
+        A.component v.val (fun ie => edgeComplementValue (G := G) A e p.2.val v.property ie)
+          (σ v.val)) *
+      A.component e.val.2 (edgeInsertedRightLocalConfig (G := G) A e p.1) (σ e.val.2)
     with hF
   have hstep :
       (∑ β : EdgeInsertedBoundaryConfig (G := G) A e,
-        A.component e.1.1 (edgeInsertedLeftLocalConfig (G := G) A e β) (σ e.1.1) *
+        A.component e.val.1 (edgeInsertedLeftLocalConfig (G := G) A e β) (σ e.val.1) *
           N β.leftEdgeIndex β.rightEdgeIndex *
           edgeOpenMiddleWeight (G := G) A e σ β.leftResidual β.rightResidual *
-          A.component e.1.2 (edgeInsertedRightLocalConfig (G := G) A e β) (σ e.1.2)) =
+          A.component e.val.2 (edgeInsertedRightLocalConfig (G := G) A e β) (σ e.val.2)) =
       ∑ p, F p := by
     have hsig : (∑ p, F p) = ∑ β, ∑ ζ, F ⟨β, ζ⟩ :=
       Fintype.sum_sigma' (fun β ζ => F ⟨β, ζ⟩)
@@ -499,9 +501,9 @@ theorem edgeInsertedCoeff_eq_sum_complement (A : Tensor G d) (e : Edge G)
   rcases β with ⟨li, ri, lr, rr⟩
   rcases ζ with ⟨ζ, hζ⟩
   obtain ⟨hL, hR⟩ := hζ
-  have hlr : lr = fun ie => ζ ⟨ie.1.1, otherLeft_edge_ne (G := G) e ie⟩ :=
+  have hlr : lr = fun ie => ζ ⟨ie.val.val, otherLeft_edge_ne (G := G) e ie⟩ :=
     funext fun ie => (hL ie).symm
-  have hrr : rr = fun ie => ζ ⟨ie.1.1, otherRight_edge_ne (G := G) e ie⟩ :=
+  have hrr : rr = fun ie => ζ ⟨ie.val.val, otherRight_edge_ne (G := G) e ie⟩ :=
     funext fun ie => (hR ie).symm
   subst hlr hrr
   rfl
@@ -512,15 +514,15 @@ edge other than `e` agree on its virtual index. -/
 def IsConsistentOff (A : Tensor G d) (e : Edge G)
     (ξ : OpenLocalConfig (G := G) A) : Prop :=
   ∀ f : Edge G, f ≠ e →
-    ξ f.1.1 (edgeLeftIncident (G := G) f) = ξ f.1.2 (edgeRightIncident (G := G) f)
+    ξ f.val.1 (edgeLeftIncident (G := G) f) = ξ f.val.2 (edgeRightIncident (G := G) f)
 
 omit [Fintype V] in
 /-- On any edge other than `e`, a configuration consistent off `e` reads the same
 index at each of its endpoints. -/
 private theorem localConfig_value_eq_left (A : Tensor G d) (e : Edge G)
     (ξ : OpenLocalConfig (G := G) A) (hξ : IsConsistentOff (G := G) A e ξ)
-    {v : V} (ie : IncidentEdge G v) (hne : ie.1 ≠ e) :
-    ξ v ie = ξ ie.1.1.1 (edgeLeftIncident (G := G) ie.1) := by
+    {v : V} (ie : IncidentEdge G v) (hne : ie.val ≠ e) :
+    ξ v ie = ξ ie.val.val.1 (edgeLeftIncident (G := G) ie.val) := by
   obtain ⟨f, hf⟩ := ie
   rcases hf with hL | hR
   · subst hL; rfl
@@ -532,16 +534,16 @@ noncomputable def localOfDoubled (A : Tensor G d) (e : Edge G)
     (i k : Fin (A.bondDim e)) (ζ : EdgeComplementConfig (G := G) A e) :
     OpenLocalConfig (G := G) A :=
   fun v ie =>
-    if h : ie.1 = e then
-      if v = e.1.1 then Fin.cast (by rw [h]) i else Fin.cast (by rw [h]) k
-    else ζ ⟨ie.1, h⟩
+    if h : ie.val = e then
+      if v = e.val.1 then Fin.cast (by rw [h]) i else Fin.cast (by rw [h]) k
+    else ζ ⟨ie.val, h⟩
 
 omit [Fintype V] in
 /-- The rebuilt configuration reads the left open index at the left incidence of
 `e`. -/
 theorem localOfDoubled_left_e (A : Tensor G d) (e : Edge G)
     (i k : Fin (A.bondDim e)) (ζ : EdgeComplementConfig (G := G) A e) :
-    localOfDoubled (G := G) A e i k ζ e.1.1 (edgeLeftIncident (G := G) e) = i := by
+    localOfDoubled (G := G) A e i k ζ e.val.1 (edgeLeftIncident (G := G) e) = i := by
   unfold localOfDoubled edgeLeftIncident; simp
 
 omit [Fintype V] in
@@ -549,9 +551,9 @@ omit [Fintype V] in
 `e`. -/
 theorem localOfDoubled_right_e (A : Tensor G d) (e : Edge G)
     (i k : Fin (A.bondDim e)) (ζ : EdgeComplementConfig (G := G) A e) :
-    localOfDoubled (G := G) A e i k ζ e.1.2 (edgeRightIncident (G := G) e) = k := by
+    localOfDoubled (G := G) A e i k ζ e.val.2 (edgeRightIncident (G := G) e) = k := by
   unfold localOfDoubled edgeRightIncident
-  have hvne : ¬ e.1.2 = e.1.1 := (edgeLeft_ne_edgeRight e).symm
+  have hvne : ¬ e.val.2 = e.val.1 := (edgeLeft_ne_edgeRight e).symm
   simp [hvne]
 
 omit [Fintype V] in
@@ -560,11 +562,11 @@ index at the left incidence. -/
 theorem localOfDoubled_left_ne (A : Tensor G d) (e : Edge G)
     (i k : Fin (A.bondDim e)) (ζ : EdgeComplementConfig (G := G) A e)
     (g : {g : Edge G // g ≠ e}) :
-    localOfDoubled (G := G) A e i k ζ g.1.1.1 (edgeLeftIncident (G := G) g.1) = ζ g := by
+    localOfDoubled (G := G) A e i k ζ g.val.val.1 (edgeLeftIncident (G := G) g.val) = ζ g := by
   unfold localOfDoubled
   split
   · rename_i h
-    exact (g.2 h).elim
+    exact (g.property h).elim
   · rfl
 
 omit [Fintype V] in
@@ -573,11 +575,11 @@ index at the right incidence. -/
 theorem localOfDoubled_right_ne (A : Tensor G d) (e : Edge G)
     (i k : Fin (A.bondDim e)) (ζ : EdgeComplementConfig (G := G) A e)
     (g : {g : Edge G // g ≠ e}) :
-    localOfDoubled (G := G) A e i k ζ g.1.1.2 (edgeRightIncident (G := G) g.1) = ζ g := by
+    localOfDoubled (G := G) A e i k ζ g.val.val.2 (edgeRightIncident (G := G) g.val) = ζ g := by
   unfold localOfDoubled
   split
   · rename_i h
-    exact (g.2 h).elim
+    exact (g.property h).elim
   · rfl
 
 /-- Local configurations consistent off `e` are the same finite data as the two
@@ -585,9 +587,9 @@ open edge indices together with a free configuration on every other edge. -/
 noncomputable def consistentOffEquivDoubled (A : Tensor G d) (e : Edge G) :
     {ξ : OpenLocalConfig (G := G) A // IsConsistentOff (G := G) A e ξ} ≃
       (Fin (A.bondDim e) × Fin (A.bondDim e) × EdgeComplementConfig (G := G) A e) where
-  toFun ξ := (ξ.1 e.1.1 (edgeLeftIncident (G := G) e),
-              ξ.1 e.1.2 (edgeRightIncident (G := G) e),
-              fun f => ξ.1 f.1.1.1 (edgeLeftIncident (G := G) f.1))
+  toFun ξ := (ξ.val e.val.1 (edgeLeftIncident (G := G) e),
+              ξ.val e.val.2 (edgeRightIncident (G := G) e),
+              fun f => ξ.val f.val.val.1 (edgeLeftIncident (G := G) f.val))
   invFun y := ⟨localOfDoubled (G := G) A e y.1 y.2.1 y.2.2, by
     intro f hf
     exact (localOfDoubled_left_ne (G := G) A e y.1 y.2.1 y.2.2 ⟨f, hf⟩).trans
@@ -598,7 +600,7 @@ noncomputable def consistentOffEquivDoubled (A : Tensor G d) (e : Edge G) :
     funext v ie
     change localOfDoubled (G := G) A e _ _ _ v ie = ξ v ie
     unfold localOfDoubled
-    by_cases hie : ie.1 = e
+    by_cases hie : ie.val = e
     · rw [dite_eq_left hie]
       obtain ⟨f, hf⟩ := ie
       simp only at hie ⊢
@@ -608,7 +610,7 @@ noncomputable def consistentOffEquivDoubled (A : Tensor G d) (e : Edge G) :
         rw [ite_eq_left rfl]
         simp [edgeLeftIncident]
       · subst hR
-        have hvne : ¬ f.1.2 = f.1.1 := (edgeLeft_ne_edgeRight f).symm
+        have hvne : ¬ f.val.2 = f.val.1 := (edgeLeft_ne_edgeRight f).symm
         rw [ite_eq_right hvne]
         simp [edgeRightIncident]
     · rw [dite_eq_right hie]
@@ -616,12 +618,12 @@ noncomputable def consistentOffEquivDoubled (A : Tensor G d) (e : Edge G) :
   right_inv y := by
     rcases y with ⟨i, k, ζ⟩
     refine Prod.ext ?_ (Prod.ext ?_ ?_)
-    · change localOfDoubled (G := G) A e i k ζ e.1.1 (edgeLeftIncident (G := G) e) = i
+    · change localOfDoubled (G := G) A e i k ζ e.val.1 (edgeLeftIncident (G := G) e) = i
       exact localOfDoubled_left_e (G := G) A e i k ζ
-    · change localOfDoubled (G := G) A e i k ζ e.1.2 (edgeRightIncident (G := G) e) = k
+    · change localOfDoubled (G := G) A e i k ζ e.val.2 (edgeRightIncident (G := G) e) = k
       exact localOfDoubled_right_e (G := G) A e i k ζ
     · funext f
-      change localOfDoubled (G := G) A e i k ζ f.1.1.1 (edgeLeftIncident (G := G) f.1) = ζ f
+      change localOfDoubled (G := G) A e i k ζ f.val.val.1 (edgeLeftIncident (G := G) f.val) = ζ f
       exact localOfDoubled_left_ne (G := G) A e i k ζ f
 
 /-- The per-edge consistency deltas off `e` collapse to the consistency-off-`e`
@@ -630,32 +632,32 @@ theorem prod_off_delta_eq (A : Tensor G d) (e : Edge G)
     (ξ : OpenLocalConfig (G := G) A) [Decidable (IsConsistentOff (G := G) A e ξ)] :
     (∏ f : {f : Edge G // f ≠ e},
       finEqDelta
-        (leftIncidentValue A ξ f.1) (rightIncidentValue A ξ f.1)) =
+        (leftIncidentValue A ξ f.val) (rightIncidentValue A ξ f.val)) =
       if IsConsistentOff (G := G) A e ξ then 1 else 0 := by
   classical
   have hpred : (∀ f : {f : Edge G // f ≠ e},
-      ξ f.1.1.1 (edgeLeftIncident (G := G) f.1) =
-        ξ f.1.1.2 (edgeRightIncident (G := G) f.1)) ↔ IsConsistentOff (G := G) A e ξ := by
+      ξ f.val.val.1 (edgeLeftIncident (G := G) f.val) =
+        ξ f.val.val.2 (edgeRightIncident (G := G) f.val)) ↔ IsConsistentOff (G := G) A e ξ := by
     constructor
     · intro h f hf; exact h ⟨f, hf⟩
-    · intro h f; exact h f.1 f.2
+    · intro h f; exact h f.val f.property
   by_cases hcons : IsConsistentOff (G := G) A e ξ
   · rw [ite_eq_left hcons]
     apply Finset.prod_eq_one
     intro f hf
-    have heq : leftIncidentValue A ξ f.1 = rightIncidentValue A ξ f.1 :=
-      hcons f.1 f.2
+    have heq : leftIncidentValue A ξ f.val = rightIncidentValue A ξ f.val :=
+      hcons f.val f.property
     unfold finEqDelta
     rw [ite_eq_left heq]
   · rw [ite_eq_right hcons]
     have hn : ¬ ∀ f : {f : Edge G // f ≠ e},
-        ξ f.1.1.1 (edgeLeftIncident (G := G) f.1) =
-          ξ f.1.1.2 (edgeRightIncident (G := G) f.1) :=
+        ξ f.val.val.1 (edgeLeftIncident (G := G) f.val) =
+          ξ f.val.val.2 (edgeRightIncident (G := G) f.val) :=
       mt hpred.mp hcons
     simp only [not_forall] at hn
     obtain ⟨f, hf⟩ := hn
     apply Finset.prod_eq_zero (Finset.mem_univ f)
-    have hne : ¬ leftIncidentValue A ξ f.1 = rightIncidentValue A ξ f.1 := hf
+    have hne : ¬ leftIncidentValue A ξ f.val = rightIncidentValue A ξ f.val := hf
     unfold finEqDelta
     rw [ite_eq_right hne]
 
@@ -669,17 +671,17 @@ theorem sum_off_delta_eq_sum_consistentOff (A : Tensor G d) (e : Edge G)
     (∑ ξ : OpenLocalConfig (G := G) A,
       (∏ f : {f : Edge G // f ≠ e},
         finEqDelta
-          (leftIncidentValue A ξ f.1) (rightIncidentValue A ξ f.1)) *
-        N (ξ e.1.1 (edgeLeftIncident (G := G) e))
-          (ξ e.1.2 (edgeRightIncident (G := G) e)) * H ξ) =
+          (leftIncidentValue A ξ f.val) (rightIncidentValue A ξ f.val)) *
+        N (ξ e.val.1 (edgeLeftIncident (G := G) e))
+          (ξ e.val.2 (edgeRightIncident (G := G) e)) * H ξ) =
       ∑ ξ : {ξ : OpenLocalConfig (G := G) A // IsConsistentOff (G := G) A e ξ},
-        N (ξ.1 e.1.1 (edgeLeftIncident (G := G) e))
-          (ξ.1 e.1.2 (edgeRightIncident (G := G) e)) * H ξ.1 := by
+        N (ξ.val e.val.1 (edgeLeftIncident (G := G) e))
+          (ξ.val e.val.2 (edgeRightIncident (G := G) e)) * H ξ.val := by
   calc
     _ = ∑ ξ : OpenLocalConfig (G := G) A,
           if IsConsistentOff (G := G) A e ξ then
-            N (ξ e.1.1 (edgeLeftIncident (G := G) e))
-              (ξ e.1.2 (edgeRightIncident (G := G) e)) * H ξ
+            N (ξ e.val.1 (edgeLeftIncident (G := G) e))
+              (ξ e.val.2 (edgeRightIncident (G := G) e)) * H ξ
           else 0 := by
           refine Finset.sum_congr rfl ?_
           intro ξ _
@@ -691,8 +693,8 @@ theorem sum_off_delta_eq_sum_consistentOff (A : Tensor G d) (e : Edge G)
           rw [← Finset.sum_subtype_eq_sum_filter
             (s := (Finset.univ : Finset (OpenLocalConfig (G := G) A)))
             (f := fun ξ =>
-              N (ξ e.1.1 (edgeLeftIncident (G := G) e))
-                (ξ e.1.2 (edgeRightIncident (G := G) e)) * H ξ)
+              N (ξ e.val.1 (edgeLeftIncident (G := G) e))
+                (ξ e.val.2 (edgeRightIncident (G := G) e)) * H ξ)
             (p := IsConsistentOff (G := G) A e), Finset.subtype_univ]
 
 omit [Fintype V] in
@@ -702,16 +704,16 @@ private theorem edgeInsertedLeftLocalConfig_eq_localOfDoubled (A : Tensor G d) (
     (i k : Fin (A.bondDim e)) (ζ : EdgeComplementConfig (G := G) A e) :
     edgeInsertedLeftLocalConfig (G := G) A e
       { leftEdgeIndex := i, rightEdgeIndex := k,
-        leftResidual := fun ie => ζ ⟨ie.1.1, otherLeft_edge_ne (G := G) e ie⟩,
-        rightResidual := fun ie => ζ ⟨ie.1.1, otherRight_edge_ne (G := G) e ie⟩ } =
-      localOfDoubled (G := G) A e i k ζ e.1.1 := by
+        leftResidual := fun ie => ζ ⟨ie.val.val, otherLeft_edge_ne (G := G) e ie⟩,
+        rightResidual := fun ie => ζ ⟨ie.val.val, otherRight_edge_ne (G := G) e ie⟩ } =
+      localOfDoubled (G := G) A e i k ζ e.val.1 := by
   funext ie
   by_cases hie : ie = edgeLeftIncident (G := G) e
   · subst hie
     rw [edgeInsertedLeftLocalConfig_edgeIndex]
     unfold localOfDoubled edgeLeftIncident
     simp
-  · have hne : ie.1 ≠ e := fun h => hie (Subtype.ext h)
+  · have hne : ie.val ≠ e := fun h => hie (Subtype.ext h)
     rw [edgeInsertedLeftLocalConfig_residual (G := G) A e _ ⟨ie, hie⟩]
     unfold localOfDoubled
     simp [hne]
@@ -723,17 +725,17 @@ private theorem edgeInsertedRightLocalConfig_eq_localOfDoubled (A : Tensor G d) 
     (i k : Fin (A.bondDim e)) (ζ : EdgeComplementConfig (G := G) A e) :
     edgeInsertedRightLocalConfig (G := G) A e
       { leftEdgeIndex := i, rightEdgeIndex := k,
-        leftResidual := fun ie => ζ ⟨ie.1.1, otherLeft_edge_ne (G := G) e ie⟩,
-        rightResidual := fun ie => ζ ⟨ie.1.1, otherRight_edge_ne (G := G) e ie⟩ } =
-      localOfDoubled (G := G) A e i k ζ e.1.2 := by
+        leftResidual := fun ie => ζ ⟨ie.val.val, otherLeft_edge_ne (G := G) e ie⟩,
+        rightResidual := fun ie => ζ ⟨ie.val.val, otherRight_edge_ne (G := G) e ie⟩ } =
+      localOfDoubled (G := G) A e i k ζ e.val.2 := by
   funext ie
   by_cases hie : ie = edgeRightIncident (G := G) e
   · subst hie
     rw [edgeInsertedRightLocalConfig_edgeIndex]
     unfold localOfDoubled edgeRightIncident
-    have hvne : ¬ e.1.2 = e.1.1 := (edgeLeft_ne_edgeRight e).symm
+    have hvne : ¬ e.val.2 = e.val.1 := (edgeLeft_ne_edgeRight e).symm
     simp [hvne]
-  · have hne : ie.1 ≠ e := fun h => hie (Subtype.ext h)
+  · have hne : ie.val ≠ e := fun h => hie (Subtype.ext h)
     rw [edgeInsertedRightLocalConfig_residual (G := G) A e _ ⟨ie, hie⟩]
     unfold localOfDoubled
     simp [hne]
@@ -742,15 +744,17 @@ private theorem edgeInsertedRightLocalConfig_eq_localOfDoubled (A : Tensor G d) 
 configuration at any middle vertex. -/
 private theorem edgeComplementValue_eq_localOfDoubled (A : Tensor G d) (e : Edge G)
     (i k : Fin (A.bondDim e)) (ζ : EdgeComplementConfig (G := G) A e)
-    (v : {v : V // v ∈ edgeMiddleVertices e}) (ie : IncidentEdge G v.1) :
-    edgeComplementValue (G := G) A e ζ v.2 ie = localOfDoubled (G := G) A e i k ζ v.1 ie := by
+    (v : {v : V // v ∈ edgeMiddleVertices e}) (ie : IncidentEdge G v.val) :
+    edgeComplementValue (G := G) A e ζ v.property ie =
+        localOfDoubled (G := G) A e i k ζ v.val ie := by
   unfold edgeComplementValue localOfDoubled
-  have hvne : v.1 ≠ e.1.1 ∧ v.1 ≠ e.1.2 := (mem_edgeMiddleVertices_iff e v.1).mp v.2
-  have hie_ne : ie.1 ≠ e := by
+  have hvne : v.val ≠ e.val.1 ∧ v.val ≠ e.val.2 :=
+      (mem_edgeMiddleVertices_iff e v.val).mp v.property
+  have hie_ne : ie.val ≠ e := by
     intro h
-    rcases ie.2 with hl | hr
-    · exact hvne.1 (hl.symm.trans (congrArg (fun f : Edge G => f.1.1) h))
-    · exact hvne.2 (hr.symm.trans (congrArg (fun f : Edge G => f.1.2) h))
+    rcases ie.property with hl | hr
+    · exact hvne.1 (hl.symm.trans (congrArg (fun f : Edge G => f.val.1) h))
+    · exact hvne.2 (hr.symm.trans (congrArg (fun f : Edge G => f.val.2) h))
   rw [dite_eq_right hie_ne]
 
 /-- Local-configuration form of the inserted-edge coefficient: a sum over all
@@ -767,30 +771,30 @@ theorem edgeInsertedCoeff_eq_sum_local (A : Tensor G d) (e : Edge G)
       ∑ ξ : OpenLocalConfig (G := G) A,
         (∏ f : {f : Edge G // f ≠ e},
           finEqDelta
-            (leftIncidentValue A ξ f.1) (rightIncidentValue A ξ f.1)) *
-          N (ξ e.1.1 (edgeLeftIncident (G := G) e))
-            (ξ e.1.2 (edgeRightIncident (G := G) e)) *
+            (leftIncidentValue A ξ f.val) (rightIncidentValue A ξ f.val)) *
+          N (ξ e.val.1 (edgeLeftIncident (G := G) e))
+            (ξ e.val.2 (edgeRightIncident (G := G) e)) *
           ∏ v : V, A.component v (ξ v) (σ v) := by
   classical
   rw [edgeInsertedCoeff_eq_sum_complement]
   -- Collapse the delta product to the consistency-off-`e` filter, restrict the
   -- sum to consistent configurations, and reindex them to the doubled data.
   set F : OpenLocalConfig (G := G) A → ℂ := fun ξ =>
-    N (ξ e.1.1 (edgeLeftIncident (G := G) e)) (ξ e.1.2 (edgeRightIncident (G := G) e)) *
+    N (ξ e.val.1 (edgeLeftIncident (G := G) e)) (ξ e.val.2 (edgeRightIncident (G := G) e)) *
       ∏ v : V, A.component v (ξ v) (σ v) with hF
   have hcollapse :
       (∑ ξ : OpenLocalConfig (G := G) A,
         (∏ f : {f : Edge G // f ≠ e},
           finEqDelta
-            (leftIncidentValue A ξ f.1) (rightIncidentValue A ξ f.1)) *
-          N (ξ e.1.1 (edgeLeftIncident (G := G) e))
-            (ξ e.1.2 (edgeRightIncident (G := G) e)) *
+            (leftIncidentValue A ξ f.val) (rightIncidentValue A ξ f.val)) *
+          N (ξ e.val.1 (edgeLeftIncident (G := G) e))
+            (ξ e.val.2 (edgeRightIncident (G := G) e)) *
           ∏ v : V, A.component v (ξ v) (σ v)) =
-        ∑ ξ : {ξ : OpenLocalConfig (G := G) A // IsConsistentOff (G := G) A e ξ}, F ξ.1 :=
+        ∑ ξ : {ξ : OpenLocalConfig (G := G) A // IsConsistentOff (G := G) A e ξ}, F ξ.val :=
     sum_off_delta_eq_sum_consistentOff A e N (fun ξ => ∏ v : V, A.component v (ξ v) (σ v))
   rw [hcollapse]
   symm
-  refine Fintype.sum_equiv (consistentOffEquivDoubled (G := G) A e) (fun ξ => F ξ.1) _ ?_
+  refine Fintype.sum_equiv (consistentOffEquivDoubled (G := G) A e) (fun ξ => F ξ.val) _ ?_
   rintro ⟨ξ, hξ⟩
   set d := consistentOffEquivDoubled (G := G) A e ⟨ξ, hξ⟩ with hd
   obtain ⟨i, k, ζ⟩ := d
@@ -809,7 +813,8 @@ theorem edgeInsertedCoeff_eq_sum_local (A : Tensor G d) (e : Edge G)
       (∏ v ∈ edgeMiddleVertices e,
           A.component v (localOfDoubled (G := G) A e i k ζ v) (σ v)) =
       ∏ v : {v : V // v ∈ edgeMiddleVertices e},
-        A.component v.1 (fun ie => edgeComplementValue (G := G) A e ζ v.2 ie) (σ v.1) := by
+        A.component v.val (fun ie => edgeComplementValue (G := G) A e ζ v.property ie)
+          (σ v.val) := by
     rw [← Finset.prod_coe_sort (edgeMiddleVertices e)
       (fun v => A.component v (localOfDoubled (G := G) A e i k ζ v) (σ v))]
     refine Finset.prod_congr rfl ?_
@@ -838,7 +843,7 @@ lemma prod_gaugeVertex_eq_sum_local_open (A : Tensor G d)
   simp_rw [gaugeVertex]
   rw [show
       (∏ v : V,
-        ∑ η' : (ie : IncidentEdge G v) → Fin (A.bondDim ie.1),
+        ∑ η' : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val),
           (∏ ie : IncidentEdge G v, edgeGaugeAt A X v ie (ω v ie) (η' ie)) *
             A.component v η' (σ v)) =
         ∑ ξ : OpenLocalConfig (G := G) A,

@@ -681,7 +681,7 @@ reproduces the same scalar. -/
 theorem clusterBlocked_transferMap_idempotent :
     IsTransferIdempotent clusterBlocked := by
   ext X i j : 3
-  rw [Module.End.mul_apply, clusterBlocked_transferMap_apply,
+  rw [mul_apply_eq_comp, clusterBlocked_transferMap_apply,
     clusterBlocked_transferMap_apply]
   simp only [Matrix.smul_apply, Matrix.one_apply, smul_eq_mul]
   fin_cases i <;> fin_cases j <;> norm_num

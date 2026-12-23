@@ -304,7 +304,7 @@ private theorem AppendixBStructuralData.twoSiteVirtualBondProjectionES_isSymmetr
     apply LinearMap.ext
     intro v
     simpa [AppendixBStructuralData.twoSiteVirtualBondProjectionES,
-      coefficientEuclideanMap, Module.End.mul_apply] using
+      coefficientEuclideanMap, mul_apply_eq_comp] using
       LinearMap.congr_fun (hStruct.twoSiteVirtualBondProjection_idempotent hφ)
         ((WithLp.linearEquiv 2 ℂ ((Fin 2 → Fin D × Fin D) → ℂ)) v)
   isSymmetric := by
@@ -325,7 +325,7 @@ private theorem AppendixBStructuralData.transportedTwoSiteBondProjectionES_isSym
     apply LinearMap.ext
     intro v
     simpa [AppendixBStructuralData.transportedTwoSiteBondProjectionES,
-      coefficientEuclideanMap, Module.End.mul_apply] using
+      coefficientEuclideanMap, mul_apply_eq_comp] using
       LinearMap.congr_fun (hStruct.transportedTwoSiteBondProjection_idempotent hφ)
         ((WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) 2)) v)
   isSymmetric := by

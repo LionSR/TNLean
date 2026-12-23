@@ -469,7 +469,7 @@ lemma factorization_sectorVirtualMatrixFamily_span_eq_top :
 
 /-- All four sectors are active because their weights are strictly positive. -/
 noncomputable def activeEquiv : factorization.ActiveSector p ≃ Fin 4 where
-  toFun k := k.1
+  toFun k := k.val
   invFun k := ⟨k, by norm_num [p]⟩
   left_inv k := Subtype.ext rfl
   right_inv _ := rfl

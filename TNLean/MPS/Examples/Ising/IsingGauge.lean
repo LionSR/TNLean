@@ -191,7 +191,7 @@ noncomputable def isingTargets : Fin 2 → MPOTensor 10 4 :=
 
 /-- The block ordering: the two weighted slots, then the sixteen zero slots. -/
 def isingOrd : BlockIndex isingSlots 16 ≃ Fin 18 where
-  toFun := Sum.elim (fun s => Fin.castLE (by norm_num) s.1) fun t => ⟨t.val + 2, by omega⟩
+  toFun := Sum.elim (fun s => Fin.castLE (by norm_num) s.val) fun t => ⟨t.val + 2, by omega⟩
   invFun i :=
     if h : i.val < 2 then Sum.inl ⟨⟨i.val, h⟩, Finset.mem_univ _⟩
     else Sum.inr ⟨i.val - 2, by omega⟩
@@ -200,7 +200,7 @@ def isingOrd : BlockIndex isingSlots 16 ≃ Fin 18 where
 
 /-- The position of the first bond coordinate of each block. -/
 def isingOffset : BlockIndex isingSlots 16 → ℕ :=
-  Sum.elim (fun s => 4 * s.1.val) fun t => 8 + t.val
+  Sum.elim (fun s => 4 * s.val.val) fun t => 8 + t.val
 
 /-- The bond coordinate attached to a graded coordinate. -/
 def isingCoordNat (x : BlockSpace isingBlockDim isingSlots 16) : ℕ :=
@@ -234,7 +234,7 @@ def isingBlockZ (X : Matrix (Fin 4) (Fin 4) (ℤ√2)) :
       Matrix (Fin (slotSize isingBlockDim b)) (Fin (slotSize isingBlockDim b)) (ℤ√2) :=
   Sum.rec (motive := fun b =>
       Matrix (Fin (slotSize isingBlockDim b)) (Fin (slotSize isingBlockDim b)) (ℤ√2))
-    (fun s => isingWeightsZ s.1 • X) fun _ => 0
+    (fun s => isingWeightsZ s.val • X) fun _ => 0
 
 theorem isingBlockZ_zero : isingBlockZ 0 = 0 := by
   funext b

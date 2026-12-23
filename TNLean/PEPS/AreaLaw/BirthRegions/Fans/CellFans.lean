@@ -181,21 +181,21 @@ private theorem sidePoint_of_sphere (c : ℝ × ℝ) {r : ℝ} (hr : 0 < r)
     · have he' : x.1 - c.1 = r := by rwa [abs_of_nonneg hs] at he
       refine ⟨0, (x.2 - c.2) / r, hparam hsnd, ?_⟩
       apply Prod.ext <;> simp [sidePoint, cellFanSideVector, smul_eq_mul, hcancel]
-      all_goals linarith
+      linarith
     · have he' : -(x.1 - c.1) = r := by rwa [abs_of_neg (lt_of_not_ge hs)] at he
       refine ⟨2, -(x.2 - c.2) / r, hparam (by simpa only [abs_neg] using hsnd), ?_⟩
       apply Prod.ext <;> simp [sidePoint, cellFanSideVector, smul_eq_mul, hcancel]
-      all_goals linarith
+      linarith
   · have he : |x.2 - c.2| = r := by rwa [max_eq_right (le_of_not_ge hd)] at hmax
     by_cases hs : 0 ≤ x.2 - c.2
     · have he' : x.2 - c.2 = r := by rwa [abs_of_nonneg hs] at he
       refine ⟨1, -(x.1 - c.1) / r, hparam (by simpa only [abs_neg] using hfst), ?_⟩
       apply Prod.ext <;> simp [sidePoint, cellFanSideVector, smul_eq_mul, hcancel]
-      all_goals linarith
+      linarith
     · have he' : -(x.2 - c.2) = r := by rwa [abs_of_neg (lt_of_not_ge hs)] at he
       refine ⟨3, (x.1 - c.1) / r, hparam hfst, ?_⟩
       apply Prod.ext <;> simp [sidePoint, cellFanSideVector, smul_eq_mul, hcancel]
-      all_goals linarith
+      linarith
 
 private theorem outerSegments_cover (o : ℝ × ℝ) (ℓ : ℕ) (z : ℤ × ℤ)
     (split : Fin 4 → Bool) :

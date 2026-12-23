@@ -280,7 +280,7 @@ theorem starProjection_tailGroundSpace_appendVec {q : Fin n → ℂ} {η : Fin n
   refine Finset.sum_eq_zero fun u _ => ?_
   have hzu : WithLp.toLp 2 (fun τ => z (Fin.append u τ)) ∈
       Submodule.span ℂ (Set.range fun S : {S : Finset (Fin n) // S.card ≤ L} =>
-        ψOpen q η L S.1) := ker_pvbsMultiOpenInteraction_eq_span hq hη L ▸ hz u
+        ψOpen q η L S.val) := ker_pvbsMultiOpenInteraction_eq_span hq hη L ▸ hz u
   have hinner : ∑ τ : Cfg (n + 1) L,
       pvbsMultiAppendVec f r (Fin.append u τ) * (starRingEnd ℂ) (z (Fin.append u τ)) =
       f u * ⟪WithLp.toLp 2 (fun τ => z (Fin.append u τ)), r⟫_ℂ := by
@@ -293,7 +293,7 @@ theorem starProjection_tailGroundSpace_appendVec {q : Fin n → ℂ} {η : Fin n
     refine Submodule.span_induction (p := fun y _ => ⟪y, r⟫_ℂ = 0) ?_ (by simp)
       (fun _ _ _ _ hx hy => by simp [inner_add_left, hx, hy])
       (fun _ _ _ hx => by simp [inner_smul_left, hx]) hzu
-    rintro _ ⟨C, rfl⟩; exact hr_orth C.1
+    rintro _ ⟨C, rfl⟩; exact hr_orth C.val
   rw [hzr, mul_zero]
 
 /-- Exact suffix projection of `pvbsMultiSnocVec (ψOpen q η (K + l) S) 0`. -/

@@ -261,12 +261,12 @@ theorem honeycombPlaquette_exterior_eq (c : TorusVertex (2 * m) n) (i : Fin 6) :
       · dsimp only
         try rw [haddX]
         try rw [hsubX]
-        try ring
+        first | done | ring
       · dsimp only
         try simp only [Nat.cast_add, Nat.cast_one]
         try rw [haddY]
         try rw [hsubY]
-        try ring
+        first | done | ring
 
 /-- The `HexFace` structure for plaquette cell `c` on the `(6 * m) × (2 * n)` torus. -/
 def honeycombPlaquetteFace (hm : 2 ≤ m) (hn : 3 ≤ n) (c : TorusVertex (2 * m) n) :
@@ -339,7 +339,7 @@ noncomputable def plaquetteIncidentDirEquiv (hm : 2 ≤ m) (hn : 3 ≤ n)
     have hadj_i : (honeycombPlaquetteGraph m n hm hn).Adj c
         (honeycombPlaquetteNeighbor m n c (plaquetteIncidentDir hm hn ie)) :=
       ⟨plaquetteIncidentDir hm hn ie, rfl⟩
-    refine ManyBody.Edge.ofAdj_eq_of_endpoints hadj_i ie.1 ?_
+    refine ManyBody.Edge.ofAdj_eq_of_endpoints hadj_i ie.val ?_
     have hoth := plaquetteNeighbor_incidentDir hm hn ie
     rcases ie with ⟨⟨⟨a, b⟩, hab, hadj⟩, hc⟩
     unfold IncidentEdge.other at hoth
@@ -376,12 +376,12 @@ noncomputable def plaquetteIncidentToBoundaryEquiv (hm : 2 ≤ m) (hn : 3 ≤ n)
 its two endpoint plaquettes. -/
 noncomputable def interPlaquetteEdge (hm : 2 ≤ m) (hn : 3 ≤ n)
     (e : Edge (honeycombPlaquetteGraph m n hm hn)) : Edge (honeycombGraph (6 * m) (2 * n)) :=
-  (honeycombPlaquetteFace hm hn e.1.1).outer e.2.2.choose
+  (honeycombPlaquetteFace hm hn e.val.1).outer e.property.2.choose
 
 theorem interPlaquetteEdge_eq_outer_of_incident (hm : 2 ≤ m) (hn : 3 ≤ n)
     {c : TorusVertex (2 * m) n}
     (ie : IncidentEdge (honeycombPlaquetteGraph m n hm hn) c) :
-    interPlaquetteEdge hm hn ie.1 =
+    interPlaquetteEdge hm hn ie.val =
       (honeycombPlaquetteFace hm hn c).outer (plaquetteIncidentDir hm hn ie) := by
   have hoth := plaquetteNeighbor_incidentDir hm hn ie
   rcases ie with ⟨e, hc⟩
@@ -420,28 +420,28 @@ private theorem cell_of_mem_plaquetteFace (hm : 2 ≤ m) (hn : 3 ≤ n)
 private theorem interPlaquetteEdge_cells (hm : 2 ≤ m) (hn : 3 ≤ n)
     (e : Edge (honeycombPlaquetteGraph m n hm hn)) :
     let siteEquiv := honeycombPlaquetteSiteEquiv (m := m) (n := n) (by omega) (by omega)
-    ((siteEquiv.symm (interPlaquetteEdge hm hn e).1.1).1 = e.1.1 ∧
-      (siteEquiv.symm (interPlaquetteEdge hm hn e).1.2).1 = e.1.2) ∨
-    ((siteEquiv.symm (interPlaquetteEdge hm hn e).1.1).1 = e.1.2 ∧
-      (siteEquiv.symm (interPlaquetteEdge hm hn e).1.2).1 = e.1.1) := by
+    ((siteEquiv.symm (interPlaquetteEdge hm hn e).val.1).1 = e.val.1 ∧
+      (siteEquiv.symm (interPlaquetteEdge hm hn e).val.2).1 = e.val.2) ∨
+    ((siteEquiv.symm (interPlaquetteEdge hm hn e).val.1).1 = e.val.2 ∧
+      (siteEquiv.symm (interPlaquetteEdge hm hn e).val.2).1 = e.val.1) := by
   let siteEquiv := honeycombPlaquetteSiteEquiv (m := m) (n := n) (by omega) (by omega)
   dsimp only [interPlaquetteEdge]
-  set j := e.2.2.choose
-  have h1 := (honeycombPlaquetteFace hm hn e.1.1).outer_endpoints j
-  have hext : (honeycombPlaquetteFace hm hn e.1.1).exterior j = siteEquiv (e.1.2, j + 3) := by
+  set j := e.property.2.choose
+  have h1 := (honeycombPlaquetteFace hm hn e.val.1).outer_endpoints j
+  have hext : (honeycombPlaquetteFace hm hn e.val.1).exterior j = siteEquiv (e.val.2, j + 3) := by
     rw [honeycombPlaquetteFace_exterior, honeycombPlaquette_exterior_eq]
-    have hb : e.1.2 = honeycombPlaquetteNeighbor m n e.1.1 j := e.2.2.choose_spec
+    have hb : e.val.2 = honeycombPlaquetteNeighbor m n e.val.1 j := e.property.2.choose_spec
     rw [← hb]
     rfl
   rcases h1 with ⟨ha, hb⟩ | ⟨ha, hb⟩
   · refine Or.inl ⟨?_, ?_⟩
-    · exact cell_of_mem_plaquetteFace hm hn e.1.1 _
-        (ha ▸ (honeycombPlaquetteFace hm hn e.1.1).vertex_mem_region j)
+    · exact cell_of_mem_plaquetteFace hm hn e.val.1 _
+        (ha ▸ (honeycombPlaquetteFace hm hn e.val.1).vertex_mem_region j)
     · rw [hb, hext, Equiv.symm_apply_apply]
   · refine Or.inr ⟨?_, ?_⟩
     · rw [ha, hext, Equiv.symm_apply_apply]
-    · exact cell_of_mem_plaquetteFace hm hn e.1.1 _
-        (hb ▸ (honeycombPlaquetteFace hm hn e.1.1).vertex_mem_region j)
+    · exact cell_of_mem_plaquetteFace hm hn e.val.1 _
+        (hb ▸ (honeycombPlaquetteFace hm hn e.val.1).vertex_mem_region j)
 
 private theorem inner_ne_interPlaquetteEdge (hm : 2 ≤ m) (hn : 3 ≤ n)
     (c : TorusVertex (2 * m) n) (i : Fin 6)
@@ -454,8 +454,8 @@ private theorem inner_ne_interPlaquetteEdge (hm : 2 ≤ m) (hn : 3 ≤ n)
     ((honeycombPlaquetteFace hm hn c).inner_mem_region i).2
   rw [h] at h1 h2
   rcases interPlaquetteEdge_cells hm hn e with ⟨ha, hb⟩ | ⟨ha, hb⟩
-  · exact e.2.1.ne ((ha.symm.trans h1).trans (h2.symm.trans hb))
-  · exact e.2.1.ne ((hb.symm.trans h2).trans (h1.symm.trans ha))
+  · exact e.property.1.ne ((ha.symm.trans h1).trans (h2.symm.trans hb))
+  · exact e.property.1.ne ((hb.symm.trans h2).trans (h1.symm.trans ha))
 
 /-- Global decomposition of the edges of `honeycombGraph (6 * m) (2 * n)` into internal plaquette
 bonds `(c, i)` and inter-plaquette edges `Edge (honeycombPlaquetteGraph m n hm hn)`. -/
@@ -481,8 +481,8 @@ noncomputable def honeycombEdgeEquiv (hm : 2 ≤ m) (hn : 3 ≤ n) :
           ((honeycombPlaquetteFace hm hn c₁).inner_injective h)
       · exact (inner_ne_interPlaquetteEdge hm hn c₁ i₁ e₂ h).elim
       · exact (inner_ne_interPlaquetteEdge hm hn c₂ i₂ e₁ h.symm).elim
-      · have hcells : (e₁.1.1 = e₂.1.1 ∧ e₁.1.2 = e₂.1.2) ∨
-            (e₁.1.1 = e₂.1.2 ∧ e₁.1.2 = e₂.1.1) := by
+      · have hcells : (e₁.val.1 = e₂.val.1 ∧ e₁.val.2 = e₂.val.2) ∨
+            (e₁.val.1 = e₂.val.2 ∧ e₁.val.2 = e₂.val.1) := by
           rcases interPlaquetteEdge_cells hm hn e₁ with ⟨a1, b1⟩ | ⟨a1, b1⟩ <;>
             rcases interPlaquetteEdge_cells hm hn e₂ with ⟨a2, b2⟩ | ⟨a2, b2⟩
           · rw [h] at a1 b1; exact Or.inl ⟨a1.symm.trans a2, b1.symm.trans b2⟩
@@ -492,34 +492,34 @@ noncomputable def honeycombEdgeEquiv (hm : 2 ≤ m) (hn : 3 ≤ n) :
         rcases hcells with ⟨h1, h2⟩ | ⟨h1, h2⟩
         · exact congrArg Sum.inr (Subtype.ext (Prod.ext h1 h2))
         · exfalso
-          have hlt1 := e₁.2.1
-          have hlt2 := e₂.2.1
+          have hlt1 := e₁.property.1
+          have hlt2 := e₂.property.1
           rw [h1, h2] at hlt1
           exact lt_asymm hlt1 hlt2, by
       intro g
       let siteEquiv := honeycombPlaquetteSiteEquiv (m := m) (n := n) (by omega) (by omega)
-      set p₁ := siteEquiv.symm g.1.1
-      set p₂ := siteEquiv.symm g.1.2
-      have hg1 : g.1.1 ∈ (honeycombPlaquetteFace hm hn p₁.1).region := by
+      set p₁ := siteEquiv.symm g.val.1
+      set p₂ := siteEquiv.symm g.val.2
+      have hg1 : g.val.1 ∈ (honeycombPlaquetteFace hm hn p₁.1).region := by
         rw [(honeycombPlaquetteFace hm hn p₁.1).mem_region_iff]
-        exact ⟨p₁.2, siteEquiv.apply_symm_apply g.1.1⟩
+        exact ⟨p₁.2, siteEquiv.apply_symm_apply g.val.1⟩
       by_cases hc : p₁.1 = p₂.1
-      · have hg2 : g.1.2 ∈ (honeycombPlaquetteFace hm hn p₁.1).region := by
+      · have hg2 : g.val.2 ∈ (honeycombPlaquetteFace hm hn p₁.1).region := by
           rw [(honeycombPlaquetteFace hm hn p₁.1).mem_region_iff]
           refine ⟨p₂.2, ?_⟩
-          change siteEquiv (p₁.1, p₂.2) = g.1.2
+          change siteEquiv (p₁.1, p₂.2) = g.val.2
           rw [hc]
-          exact siteEquiv.apply_symm_apply g.1.2
+          exact siteEquiv.apply_symm_apply g.val.2
         obtain ⟨i, hi⟩ := (honeycombPlaquetteFace hm hn p₁.1).eq_inner_of_internal g hg1 hg2
         exact ⟨.inl (p₁.1, i), hi⟩
-      · have hg2 : g.1.2 ∉ (honeycombPlaquetteFace hm hn p₁.1).region := by
+      · have hg2 : g.val.2 ∉ (honeycombPlaquetteFace hm hn p₁.1).region := by
           intro hmem
-          exact hc (cell_of_mem_plaquetteFace hm hn p₁.1 g.1.2 hmem).symm
+          exact hc (cell_of_mem_plaquetteFace hm hn p₁.1 g.val.2 hmem).symm
         obtain ⟨i, hi⟩ := (honeycombPlaquetteFace hm hn p₁.1).eq_outer_of_boundary g
           (Or.inl ⟨hg1, hg2⟩)
         let ie := (plaquetteIncidentDirEquiv hm hn p₁.1).symm i
-        refine ⟨.inr ie.1, ?_⟩
-        change interPlaquetteEdge hm hn ie.1 = g
+        refine ⟨.inr ie.val, ?_⟩
+        change interPlaquetteEdge hm hn ie.val = g
         rw [interPlaquetteEdge_eq_outer_of_incident hm hn ie]
         change (honeycombPlaquetteFace hm hn p₁.1).outer
           ((plaquetteIncidentDirEquiv hm hn p₁.1) ie) = g
@@ -576,24 +576,24 @@ theorem stateCoeff_honeycombPlaquettePEPS (hm : 2 ≤ m) (hn : 3 ≤ n)
       ((Equiv.curry (TorusVertex (2 * m) n) (Fin 6) (Fin 2)).prodCongr (Equiv.refl _))
   have hcomp_eq : ∀ (c : TorusVertex (2 * m) n)
       (η_ext : VirtualConfig (honeycombPlaquettePEPS hm hn)),
-      (honeycombPlaquettePEPS hm hn).component c (fun ie => η_ext ie.1) (σ c) =
+      (honeycombPlaquettePEPS hm hn).component c (fun ie => η_ext ie.val) (σ c) =
         ∑ x : Fin 6 → Fin 2,
           ∏ i : Fin 6,
             (honeycombClusterPEPS (6 * m) (2 * n)).component (siteEquiv (c, i))
               (fun ie =>
                 (honeycombPlaquetteFace hm hn c).configEquiv.symm
-                  (x, fun j => η_ext ((plaquetteIncidentDirEquiv hm hn c).symm j).1)
-                  ⟨ie.1, isRegionIncidentEdge_of_regionVertex _
+                  (x, fun j => η_ext ((plaquetteIncidentDirEquiv hm hn c).symm j).val)
+                  ⟨ie.val, isRegionIncidentEdge_of_regionVertex _
                     ((honeycombPlaquetteFace hm hn c).rowEquiv i) ie⟩)
               (bits6EquivFin64.symm (σ c) i) := by
     intro c η_ext
     let F := honeycombPlaquetteFace hm hn c
     let bdry : RegionBoundaryConfig (honeycombClusterPEPS (6 * m) (2 * n)) F.region :=
-      fun b => η_ext ((plaquetteIncidentToBoundaryEquiv hm hn c).symm b).1
+      fun b => η_ext ((plaquetteIncidentToBoundaryEquiv hm hn c).symm b).val
     have hbdry (j : Fin 6) :
-        bdry (F.boundaryEquiv j) = η_ext ((plaquetteIncidentDirEquiv hm hn c).symm j).1 := by
+        bdry (F.boundaryEquiv j) = η_ext ((plaquetteIncidentDirEquiv hm hn c).symm j).val := by
       change η_ext (((plaquetteIncidentDirEquiv hm hn c).trans F.boundaryEquiv).symm
-        (F.boundaryEquiv j)).1 = _
+        (F.boundaryEquiv j)).val = _
       rw [Equiv.symm_trans_apply, Equiv.symm_apply_apply]
     change openRegionWeight (honeycombClusterPEPS (6 * m) (2 * n)) F.region bdry
         (fun w => bits6EquivFin64.symm (σ c) (F.rowEquiv.symm w)) = _
@@ -613,11 +613,11 @@ theorem stateCoeff_honeycombPlaquettePEPS (hm : 2 ≤ m) (hn : 3 ≤ n)
   rw [← siteEquiv.prod_comp]
   rw [show (∏ p : TorusVertex (2 * m) n × Fin 6,
       (honeycombClusterPEPS (6 * m) (2 * n)).component (siteEquiv p)
-        (fun ie => configEquiv.symm (η_int, η_ext) ie.1)
+        (fun ie => configEquiv.symm (η_int, η_ext) ie.val)
         (unpackPlaquetteSpin hm hn σ (siteEquiv p))) =
       ∏ c : TorusVertex (2 * m) n, ∏ i : Fin 6,
         (honeycombClusterPEPS (6 * m) (2 * n)).component (siteEquiv (c, i))
-          (fun ie => configEquiv.symm (η_int, η_ext) ie.1)
+          (fun ie => configEquiv.symm (η_int, η_ext) ie.val)
           (unpackPlaquetteSpin hm hn σ (siteEquiv (c, i))) from Fintype.prod_prod_type _]
   refine Finset.prod_congr rfl fun c _ => Finset.prod_congr rfl fun i _ => ?_
   have hspin : unpackPlaquetteSpin hm hn σ (siteEquiv (c, i)) = bits6EquivFin64.symm (σ c) i := by
@@ -627,40 +627,40 @@ theorem stateCoeff_honeycombPlaquettePEPS (hm : 2 ≤ m) (hn : 3 ≤ n)
   funext ie
   let F := honeycombPlaquetteFace hm hn c
   let eInc : {e : Edge (honeycombGraph (6 * m) (2 * n)) // IsRegionIncidentEdge F.region e} :=
-    ⟨ie.1, isRegionIncidentEdge_of_regionVertex _ (F.rowEquiv i) ie⟩
+    ⟨ie.val, isRegionIncidentEdge_of_regionVertex _ (F.rowEquiv i) ie⟩
   obtain ⟨j | j, hj⟩ := F.incidentEquiv.surjective eInc
   · have hleft : F.configEquiv.symm
-        (η_int c, fun k => η_ext ((plaquetteIncidentDirEquiv hm hn c).symm k).1) eInc =
+        (η_int c, fun k => η_ext ((plaquetteIncidentDirEquiv hm hn c).symm k).val) eInc =
         η_int c j := by
       rw [← hj]
       change Sum.elim (η_int c) _ (F.incidentEquiv.symm (F.incidentEquiv (.inl j))) = η_int c j
       rw [Equiv.symm_apply_apply]; rfl
-    have hright : configEquiv.symm (η_int, η_ext) ie.1 = η_int c j := by
-      have he : ie.1 = edgeEquiv (.inl (c, j)) := (congrArg Subtype.val hj).symm
+    have hright : configEquiv.symm (η_int, η_ext) ie.val = η_int c j := by
+      have he : ie.val = edgeEquiv (.inl (c, j)) := (congrArg Subtype.val hj).symm
       rw [he]
       change Sum.elim (Function.uncurry η_int) η_ext (edgeEquiv.symm (edgeEquiv (.inl (c, j)))) =
         η_int c j
       rw [Equiv.symm_apply_apply]; rfl
     exact hleft.trans hright.symm
   · have hleft : F.configEquiv.symm
-        (η_int c, fun k => η_ext ((plaquetteIncidentDirEquiv hm hn c).symm k).1) eInc =
-        η_ext ((plaquetteIncidentDirEquiv hm hn c).symm j).1 := by
+        (η_int c, fun k => η_ext ((plaquetteIncidentDirEquiv hm hn c).symm k).val) eInc =
+        η_ext ((plaquetteIncidentDirEquiv hm hn c).symm j).val := by
       rw [← hj]
       change Sum.elim (η_int c) _ (F.incidentEquiv.symm (F.incidentEquiv (.inr j))) = _
       rw [Equiv.symm_apply_apply]; rfl
-    have hright : configEquiv.symm (η_int, η_ext) ie.1 =
-        η_ext ((plaquetteIncidentDirEquiv hm hn c).symm j).1 := by
+    have hright : configEquiv.symm (η_int, η_ext) ie.val =
+        η_ext ((plaquetteIncidentDirEquiv hm hn c).symm j).val := by
       let ieQ := (plaquetteIncidentDirEquiv hm hn c).symm j
-      have he : ie.1 = edgeEquiv (.inr ieQ.1) := by
-        have h1 : ie.1 = F.outer j := (congrArg Subtype.val hj).symm
-        have h2 : edgeEquiv (.inr ieQ.1) = F.outer j := by
-          change interPlaquetteEdge hm hn ieQ.1 = F.outer j
+      have he : ie.val = edgeEquiv (.inr ieQ.val) := by
+        have h1 : ie.val = F.outer j := (congrArg Subtype.val hj).symm
+        have h2 : edgeEquiv (.inr ieQ.val) = F.outer j := by
+          change interPlaquetteEdge hm hn ieQ.val = F.outer j
           rw [interPlaquetteEdge_eq_outer_of_incident hm hn ieQ]
           change F.outer ((plaquetteIncidentDirEquiv hm hn c) ieQ) = F.outer j
           simp [ieQ]
         exact h1.trans h2.symm
       rw [he]
-      change Sum.elim (Function.uncurry η_int) η_ext (edgeEquiv.symm (edgeEquiv (.inr ieQ.1))) = _
+      change Sum.elim (Function.uncurry η_int) η_ext (edgeEquiv.symm (edgeEquiv (.inr ieQ.val))) = _
       rw [Equiv.symm_apply_apply]; rfl
     exact hleft.trans hright.symm
 

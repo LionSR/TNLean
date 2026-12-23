@@ -267,10 +267,10 @@ theorem exists_scalar_of_normalArcWindows_absorbedGauge
         (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbond e)) N)) :
     ∃ lam : ℂ,
       (∀ (v : TorusVertex width height)
-        (η : (ie : IncidentEdge (torusGraph width height) v) → Fin (A.bondDim ie.1))
+        (η : (ie : IncidentEdge (torusGraph width height) v) → Fin (A.bondDim ie.val))
         (σ : Fin d),
         A.component v η σ =
-          lam * gaugeVertex B X v (fun ie => Fin.cast (congr_fun hbond ie.1) (η ie)) σ) ∧
+          lam * gaugeVertex B X v (fun ie => Fin.cast (congr_fun hbond ie.val) (η ie)) σ) ∧
       lam ^ (width * height) = 1 := by
   let R : Finset (TorusVertex width height) := windowCornerRegion L K
   let S : Finset (TorusVertex width height) := windowCornerRectangle L K

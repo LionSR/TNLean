@@ -100,30 +100,30 @@ theorem notMem_resetSupport {L : ℕ} {R C R₀ C₀ : Finset (SquareLatticeVert
     let a := rectangleSiteEquiv L L
     let boundary : Finset (Edge (squareLatticeGraph L L)) :=
       Finset.univ.filter (ManyBody.IsRegionBoundaryEdge R)
-    let Z := boundary.biUnion fun x ↦ ({x.1.1, x.1.2} : Finset (SquareLatticeVertex L L))
+    let Z := boundary.biUnion fun x ↦ ({x.val.1, x.val.2} : Finset (SquareLatticeVertex L L))
     ∀ v ∈ R₀ ∪ C₀,
       a v ∉ graphNeighborhood (planeDomainGraph (rectangularDomain L L))
         ((R ∪ C)ᶜ.image a ∪ Z.image a) ℓ := by
   intro a boundary Z v hv hB
   classical
   obtain ⟨x, hx, p, hp⟩ := ManyBody.mem_graphNeighborhood_iff_exists_walk.mp hB
-  have hd : (supDist (rectangleEmbedding v) (x.1) : ℝ) ≤ ℓ := by
+  have hd : (supDist (rectangleEmbedding v) (x.val) : ℝ) ≤ ℓ := by
     rw [supDist_comm]
     have := supDist_le_of_walk p hp
     simp only [a, rectangleSiteEquiv_val] at this
     exact_mod_cast this
   -- A site at sup-distance at most one from `v'` lies at sup-distance at most `ℓ + 1` from `v`.
   have hnear (v' : SquareLatticeVertex L L)
-      (h1 : supDist x.1 (rectangleEmbedding v') ≤ 1) :
+      (h1 : supDist x.val (rectangleEmbedding v') ≤ 1) :
       (supDist (rectangleEmbedding v) (rectangleEmbedding v') : ℝ) ≤ ℓ + 1 := by
-    have := supDist_triangle (rectangleEmbedding v) x.1 (rectangleEmbedding v')
+    have := supDist_triangle (rectangleEmbedding v) x.val (rectangleEmbedding v')
     have h' : (supDist (rectangleEmbedding v) (rectangleEmbedding v') : ℝ) ≤
-        supDist (rectangleEmbedding v) x.1 + supDist x.1 (rectangleEmbedding v') := by
+        supDist (rectangleEmbedding v) x.val + supDist x.val (rectangleEmbedding v') := by
       exact_mod_cast this
-    have h1' : (supDist x.1 (rectangleEmbedding v') : ℝ) ≤ 1 := by exact_mod_cast h1
+    have h1' : (supDist x.val (rectangleEmbedding v') : ℝ) ≤ 1 := by exact_mod_cast h1
     linarith
   -- Every candidate site is within distance one of a site outside the relevant region.
-  have hfar : ∀ v' : SquareLatticeVertex L L, supDist x.1 (rectangleEmbedding v') ≤ 1 →
+  have hfar : ∀ v' : SquareLatticeVertex L L, supDist x.val (rectangleEmbedding v') ≤ 1 →
       (v ∈ R₀ → v' ∉ R) → (v ∈ C₀ → v' ∉ C) → False := by
     intro v' h1 hR hC
     have hle := hnear v' h1
@@ -137,13 +137,13 @@ theorem notMem_resetSupport {L : ℕ} {R C R₀ C₀ : Finset (SquareLatticeVert
   · obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp hx
     obtain ⟨f, hf, hyf⟩ := Finset.mem_biUnion.mp hy
     have hfR : ManyBody.IsRegionBoundaryEdge R f := (Finset.mem_filter.mp hf).2
-    have hadj := f.2.2
-    have hy₁ : supDist (a y).1 (rectangleEmbedding f.1.1) ≤ 1 := by
+    have hadj := f.property.2
+    have hy₁ : supDist (a y).val (rectangleEmbedding f.val.1) ≤ 1 := by
       rcases Finset.mem_insert.mp hyf with rfl | hy
       · simp [a, supDist]
       · rw [Finset.mem_singleton.mp hy, rectangleSiteEquiv_val, supDist_comm]
         exact supDist_rectangleEmbedding_le_one_of_adj hadj
-    have hy₂ : supDist (a y).1 (rectangleEmbedding f.1.2) ≤ 1 := by
+    have hy₂ : supDist (a y).val (rectangleEmbedding f.val.2) ≤ 1 := by
       rcases Finset.mem_insert.mp hyf with rfl | hy
       · rw [rectangleSiteEquiv_val]
         exact supDist_rectangleEmbedding_le_one_of_adj hadj

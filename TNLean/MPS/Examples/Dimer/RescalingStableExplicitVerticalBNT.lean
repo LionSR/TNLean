@@ -439,7 +439,7 @@ private theorem transferMap_A_pow_single_diag (N : ℕ) (i : Fin 2) :
       fin_cases i <;> fin_cases j <;> fin_cases k <;>
         simp [Matrix.single, Matrix.one_apply]
   | succ N ih =>
-      rw [pow_succ', Module.End.mul_apply, ih, transferMap_A_diagonal]
+      rw [pow_succ', mul_apply_eq_comp, ih, transferMap_A_diagonal]
       ext j k
       by_cases hjk : j = k
       · subst k
@@ -461,7 +461,7 @@ private theorem transferMap_A_pow_single_offdiag
     (L : ℕ) (hL : 0 < L) (i j : Fin 2) (hij : i ≠ j) :
     (Kraus.mapLM A ^ L) (Matrix.single i j 1) = 0 := by
   obtain ⟨N, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hL.ne'
-  rw [pow_succ, Module.End.mul_apply, transferMap_A_single_offdiag i j hij, map_zero]
+  rw [pow_succ, mul_apply_eq_comp, transferMap_A_single_offdiag i j hij, map_zero]
 
 /-- The self-overlap of `A` is the trace of the explicit two-dimensional local factor. -/
 theorem mpvOverlap_A_eq_wMat_pow_trace (L : ℕ) (hL : 0 < L) :

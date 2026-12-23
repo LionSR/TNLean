@@ -102,8 +102,8 @@ theorem mul_map_star_eq_of_eq_smul (X Y : Matrix.unitaryGroup (Fin D) ℂ) [NeZe
     (h : (X : Matrix (Fin D) (Fin D) ℂ) = u • (Y : Matrix (Fin D) (Fin D) ℂ)) :
     (X : Matrix (Fin D) (Fin D) ℂ) * (X : Matrix (Fin D) (Fin D) ℂ).map (starRingEnd ℂ) =
       (Y : Matrix (Fin D) (Fin D) ℂ) * (Y : Matrix (Fin D) (Fin D) ℂ).map (starRingEnd ℂ) := by
-  have hXX := Matrix.mem_unitaryGroup_iff.mp X.2
-  have hYY := Matrix.mem_unitaryGroup_iff.mp Y.2
+  have hXX := Matrix.mem_unitaryGroup_iff.mp X.property
+  have hYY := Matrix.mem_unitaryGroup_iff.mp Y.property
   have hu : u * starRingEnd ℂ u = 1 := by
     rw [h, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_smul, Matrix.smul_mul,
       Matrix.mul_smul, smul_smul, ← Matrix.star_eq_conjTranspose, hYY] at hXX

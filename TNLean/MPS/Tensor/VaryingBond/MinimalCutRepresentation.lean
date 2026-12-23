@@ -223,7 +223,7 @@ variable {d N : ℕ} (ψ : (Fin N → Fin d) → ℂ)
 
 /-- No site lies before the cut `0`. -/
 private instance isEmpty_interval_zero : IsEmpty {v : Fin N // v ∈ interval N 0 0} :=
-  ⟨fun v ↦ absurd (mem_interval.mp v.2).2 (Nat.not_lt_zero _)⟩
+  ⟨fun v ↦ absurd (mem_interval.mp v.property).2 (Nat.not_lt_zero _)⟩
 
 /-- The column space of the cut matrix at `k`, `MPSPreparation.cutColumnSpace`, read in the
 Euclidean space of the left block. -/
@@ -259,21 +259,21 @@ private noncomputable abbrev cutBasis (k : ℕ) := stdOrthonormalBasis ℂ (cutS
 private noncomputable def cutSite (k : ℕ) (i : Fin d) :
     Matrix (Fin (Module.finrank ℂ (cutSpace ψ k))) (Fin (Module.finrank ℂ (cutSpace ψ (k + 1))))
       ℂ :=
-  fun β β' => inner ℂ (cutBasis ψ k β).1 (sliceLast i (cutBasis ψ (k + 1) β').1)
+  fun β β' => inner ℂ (cutBasis ψ k β).val (sliceLast i (cutBasis ψ (k + 1) β').val)
 
 /-- Expansion of a basis vector at `k + 1` in the basis at `k`. -/
 private theorem cutBasis_extendCutPrefix (k : ℕ) (i : Fin d)
     (β' : Fin (Module.finrank ℂ (cutSpace ψ (k + 1))))
     (σ : ManyBody.RegionConfig (fun _ : Fin N ↦ Fin d) (interval N 0 k)) :
-    (cutBasis ψ (k + 1) β').1 (extendCutPrefix k σ i) =
-      ∑ β, (cutBasis ψ k β).1 σ * cutSite ψ k i β β' := by
-  let x : cutSpace ψ k := ⟨sliceLast i (cutBasis ψ (k + 1) β').1,
-    sliceLast_mem ψ i (cutBasis ψ (k + 1) β').2⟩
-  have h := congrArg (fun w : cutSpace ψ k => w.1 σ) ((cutBasis ψ k).sum_repr' x)
+    (cutBasis ψ (k + 1) β').val (extendCutPrefix k σ i) =
+      ∑ β, (cutBasis ψ k β).val σ * cutSite ψ k i β β' := by
+  let x : cutSpace ψ k := ⟨sliceLast i (cutBasis ψ (k + 1) β').val,
+    sliceLast_mem ψ i (cutBasis ψ (k + 1) β').property⟩
+  have h := congrArg (fun w : cutSpace ψ k => w.val σ) ((cutBasis ψ k).sum_repr' x)
   simp only [Submodule.coe_sum, Submodule.coe_smul, Submodule.coe_inner] at h
   rw [WithLp.ofLp_sum, Finset.sum_apply] at h
-  calc (cutBasis ψ (k + 1) β').1 (extendCutPrefix k σ i)
-      = x.1 σ := rfl
+  calc (cutBasis ψ (k + 1) β').val (extendCutPrefix k σ i)
+      = x.val σ := rfl
     _ = _ := h.symm
     _ = _ := Finset.sum_congr rfl fun β _ => by simp [cutSite, x, mul_comm]
 
@@ -293,11 +293,11 @@ private theorem sum_conjTranspose_mul_cutSite {k : ℕ} (hk : k < N) :
   ext β' β''
   simp only [Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply]
   have hi : ∀ i, ∑ β, star (cutSite ψ k i β β') * cutSite ψ k i β β'' =
-      inner ℂ (sliceLast i (cutBasis ψ (k + 1) β').1)
-        (sliceLast i (cutBasis ψ (k + 1) β'').1) := by
+      inner ℂ (sliceLast i (cutBasis ψ (k + 1) β').val)
+        (sliceLast i (cutBasis ψ (k + 1) β'').val) := by
     intro i
-    let x' : cutSpace ψ k := ⟨_, sliceLast_mem ψ i (cutBasis ψ (k + 1) β').2⟩
-    let x'' : cutSpace ψ k := ⟨_, sliceLast_mem ψ i (cutBasis ψ (k + 1) β'').2⟩
+    let x' : cutSpace ψ k := ⟨_, sliceLast_mem ψ i (cutBasis ψ (k + 1) β').property⟩
+    let x'' : cutSpace ψ k := ⟨_, sliceLast_mem ψ i (cutBasis ψ (k + 1) β'').property⟩
     have h := (cutBasis ψ k).sum_inner_mul_inner x' x''
     rw [Submodule.coe_inner] at h
     rw [← h]
@@ -315,7 +315,7 @@ private theorem finrank_cutSpace_zero (hψ : ψ ≠ 0) : Module.finrank ℂ (cut
 
 /-- The value of the unit basis vector of the one-dimensional column space at the cut `0`. -/
 private noncomputable def cutPhase (hψ : ψ ≠ 0) : ℂ :=
-  (cutBasis ψ 0 ⟨0, by rw [finrank_cutSpace_zero hψ]; exact one_pos⟩).1 default
+  (cutBasis ψ 0 ⟨0, by rw [finrank_cutSpace_zero hψ]; exact one_pos⟩).val default
 
 private theorem star_cutPhase_mul_self (hψ : ψ ≠ 0) : star (cutPhase hψ) * cutPhase hψ = 1 := by
   have h := (cutBasis ψ 0).inner_eq_ite
@@ -346,7 +346,7 @@ private theorem cutChain_prefix {D n : ℕ} {ψ : (Fin (n + 1) → Fin d) → �
       (List.ofFn fun p : Fin k => OBCChainTensor.zeroPad (cutChain hψ hD) (Fin.castLE hk p)
           (σ (Fin.castLE hk p))).prod ⟨0, (cutChain hψ hD).bondBound_pos⟩ γ =
         if h : γ.val < Module.finrank ℂ (cutSpace ψ k) then
-          star (cutPhase hψ) * (cutBasis ψ k ⟨γ.val, h⟩).1 fun v => σ v.1
+          star (cutPhase hψ) * (cutBasis ψ k ⟨γ.val, h⟩).val fun v => σ v.val
         else 0
   | 0, hk, γ => by
     have h1 := finrank_cutSpace_zero hψ
@@ -364,15 +364,16 @@ private theorem cutChain_prefix {D n : ℕ} {ψ : (Fin (n + 1) → Fin d) → �
   | k + 1, hk, γ' => by
     have ih := cutChain_prefix hψ hD σ k (by omega)
     rw [List.ofFn_succ', List.prod_concat, Matrix.mul_apply]
-    have hσ : (fun v : {v // v ∈ interval (n + 1) 0 (k + 1)} => σ v.1) =
-        extendCutPrefix k (fun v : {v // v ∈ interval (n + 1) 0 k} => σ v.1) (σ ⟨k, by omega⟩) := by
+    have hσ : (fun v : {v // v ∈ interval (n + 1) 0 (k + 1)} => σ v.val) =
+        extendCutPrefix k (fun v : {v // v ∈ interval (n + 1) 0 k} => σ v.val)
+          (σ ⟨k, by omega⟩) := by
       funext v
       simp only [extendCutPrefix]
       split_ifs with h
       · rfl
       · exact congrArg σ (Fin.ext (by
-          have := (mem_interval.mp v.2).2
-          change v.1.val = k
+          have := (mem_interval.mp v.property).2
+          change v.val.val = k
           omega))
     have ih' : ∀ γ : Fin D, (List.ofFn fun p : Fin k => OBCChainTensor.zeroPad (cutChain hψ hD)
         (Fin.castLE hk p.castSucc) (σ (Fin.castLE hk p.castSucc))).prod
@@ -422,14 +423,14 @@ theorem exists_coeff_eq_of_cutRank_le {D n : ℕ} {ψ : (Fin (n + 1) → Fin d) 
   -- The configurations of `n + 1` sites are the configurations of the full left block.
   let ρ : (Fin (n + 1) → Fin d) ≃
       ManyBody.RegionConfig (fun _ : Fin (n + 1) ↦ Fin d) (interval (n + 1) 0 (n + 1)) :=
-    { toFun := fun σ v => σ v.1
+    { toFun := fun σ v => σ v.val
       invFun := fun x p => x ⟨p, mem_interval.mpr ⟨Nat.zero_le _, p.isLt⟩⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
   have hr : Module.finrank ℂ (cutSpace ψ (n + 1)) = 1 :=
     (finrank_cutSpace ψ (n + 1)).trans (cutRank_self_eq_one hψ)
   have h1 : 0 < Module.finrank ℂ (cutSpace ψ (n + 1)) := by omega
-  let e := (cutBasis ψ (n + 1) ⟨0, h1⟩).1
+  let e := (cutBasis ψ (n + 1) ⟨0, h1⟩).val
   -- The coefficient of the chain of successive Schmidt decompositions.
   have hC : ∀ σ, (cutChain hψ hD).coeff σ = star (cutPhase hψ) * e (ρ σ) := fun σ => by
     have h := cutChain_prefix hψ hD σ (n + 1) le_rfl ⟨0, (cutChain hψ hD).bondBound_pos⟩
@@ -438,7 +439,7 @@ theorem exists_coeff_eq_of_cutRank_le {D n : ℕ} {ψ : (Fin (n + 1) → Fin d) 
     exact h
   -- The vector is a multiple of the unit vector spanning the column space at the cut `n + 1`.
   let τ₀ : ManyBody.ComplConfig (fun _ : Fin (n + 1) ↦ Fin d) (interval (n + 1) 0 (n + 1)) :=
-    fun v => absurd (mem_interval.mpr ⟨Nat.zero_le _, v.1.isLt⟩) v.2
+    fun v => absurd (mem_interval.mpr ⟨Nat.zero_le _, v.val.isLt⟩) v.property
   let ψ' : EuclideanSpace ℂ
       (ManyBody.RegionConfig (fun _ : Fin (n + 1) ↦ Fin d) (interval (n + 1) 0 (n + 1))) :=
     WithLp.toLp 2 fun σ =>
@@ -452,7 +453,7 @@ theorem exists_coeff_eq_of_cutRank_le {D n : ℕ} {ψ : (Fin (n + 1) → Fin d) 
       (mem_interval.mpr ⟨Nat.zero_le _, p.isLt⟩)).symm
   let c₀ : ℂ := inner ℂ e ψ'
   have hψσ : ∀ σ, ψ' σ = c₀ * e σ := fun σ => by
-    have h := congrArg (fun w : cutSpace ψ (n + 1) => w.1 σ)
+    have h := congrArg (fun w : cutSpace ψ (n + 1) => w.val σ)
       ((cutBasis ψ (n + 1)).sum_repr' ⟨ψ', hmem⟩)
     simp only [Submodule.coe_sum, Submodule.coe_smul, Submodule.coe_inner] at h
     rw [WithLp.ofLp_sum, Finset.sum_apply, Finset.sum_eq_single ⟨0, h1⟩] at h

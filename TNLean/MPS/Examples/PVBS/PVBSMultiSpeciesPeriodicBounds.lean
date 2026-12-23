@@ -43,14 +43,6 @@ open LinearMap (ker)
 open Finset (univ)
 open EuclideanSpace (single)
 
-/-- A cached instance: `map_sum` and `map_zero` for a linear equivalence otherwise repeat a slow
-search for this instance at every use. -/
-private local instance (priority := high) addMonoidHomClass_linearEquiv {E F : Type*}
-    [AddCommMonoid E] [AddCommMonoid F] [Module ℂ E] [Module ℂ F] :
-    AddMonoidHomClass (E ≃ₗ[ℂ] F) E F where
-  map_add f := f.map_add
-  map_zero f := f.map_zero
-
 local notation "MSpace" => fun n N => EuclideanSpace ℂ (Cfg (n + 1) N)
 local notation "Hring" => pvbsMultiRingInteraction
 local notation "Hopen" => pvbsMultiOpenInteraction
@@ -201,7 +193,7 @@ theorem re_inner_pvbsMultiRingInteraction_ge_zeroParamCount (q : Fin n → ℂ)
         ∑ σ : Cfg (n + 1) N, if extP q (σ xk) = 0 then ‖v σ‖ ^ 2 else 0 := by
       rw [PiLp.norm_sq_eq_of_L2]
       exact Finset.sum_congr rfl fun σ _ => by dsimp only [v₁]; split_ifs <;> simp
-    linarith only [this, hsplit, hnn, hn₁]
+    linarith
   have hsum_le : (∑ k : Fin N, ∑ σ : Cfg (n + 1) N,
         if extP q (σ (cyclicForwardSite k 1)) = 0 then ‖v σ‖ ^ 2 else 0) ≤
       (⟪v, toEuclideanLin (Hring q η N).hamiltonian v⟫_ℂ).re := by
@@ -234,7 +226,7 @@ theorem re_inner_pvbsMultiRingInteraction_ge_norm_sq_of_zeroParam_support (q : F
     obtain ⟨x₀, hx₀⟩ := hall
     have h1 : (1 : ℝ) ≤ ((univ.filter fun x : Fin N => extP q (σ x) = 0).card : ℝ) := by
       exact_mod_cast Finset.card_pos.mpr ⟨x₀, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hx₀⟩⟩
-    nlinarith only [sq_nonneg ‖v σ‖, h1]
+    nlinarith [sq_nonneg ‖v σ‖]
 
 /-- Reduction of periodic vacuum uniqueness and periodic spectral gaps to the nonzero-parameter
 submodel obtained by restricting `q` and `η` to `{i : Fin n // q i ≠ 0}`. -/
@@ -394,7 +386,7 @@ theorem pvbsMultiRing_zeroParam_reduction (q : Fin n → ℂ) {η : Fin n → Fi
       refine (inner_self_eq_norm_sq_to_K (𝕜 := ℂ) (splitNZ v)).symm.trans ?_
       rw [← hpush_pull v, hinner_push, hpull_push, inner_self_eq_norm_sq_to_K (𝕜 := ℂ)]
       rfl
-    linarith only [hpy, hnz]
+    linarith
   have hvNZ_of_Z0 (v : MSpace n N) (hZ0 : splitZ v = 0) : v = push (pull v) := by
     rw [hpush_pull]; ext σ
     have hσ := congrArg (fun w : MSpace n N => w σ) hZ0
@@ -412,8 +404,7 @@ theorem pvbsMultiRing_zeroParam_reduction (q : Fin n → ℂ) {η : Fin n → Fi
       have hNZnn : 0 ≤ (⟪pull v, toEuclideanLin (Hring q' η' N).hamiltonian (pull v)⟫_ℂ).re :=
         (Matrix.isPositive_toEuclideanLin_iff.mpr
           (posSemidef_pvbsMultiRingInteraction_hamiltonian q' η')).re_inner_nonneg_right (pull v)
-      have hZ0 : splitZ v = 0 := norm_eq_zero.mp (by nlinarith only [norm_nonneg (splitZ v), hN,
-        this, h0, hZge, hNZnn])
+      have hZ0 : splitZ v = 0 := norm_eq_zero.mp (by nlinarith [norm_nonneg (splitZ v)])
       exact ⟨hZ0, LinearMap.mem_ker.mpr (by
         ext ρ; rw [← hH_pull, ← hpush_pull, ← hvNZ_of_Z0 v hZ0, LinearMap.mem_ker.mp hv]; rfl)⟩
     · rw [hvNZ_of_Z0 v hZ0, LinearMap.mem_ker, hH_push, LinearMap.mem_ker.mp hpull]
@@ -639,7 +630,7 @@ private theorem closingBond_psiOpen_ne_zero {q : Fin n → ℂ} {η : Fin n → 
     exact Finset.prod_pos fun x _ => pow_pos (norm_pos_iff.mpr
       (show extP q (σ x) ≠ 0 from Fin.cases one_ne_zero hq0 (σ x))) _
   exact hq1 a ((pow_left_inj₀ (norm_nonneg _) zero_le_one (by omega : N ≠ 0)).mp
-    (by rw [one_pow]; nlinarith only [hnorm_rel, hwt_pos]))
+    (by rw [one_pow]; nlinarith))
 
 /-- Orthogonal expansion of any open-chain PVBS ground state (`n ≤ N`, `∀ i, q i ≠ 0`) in the
 orthogonal basis `{pvbsMultiOpenGroundState q η N S}` indexed by species subsets `S ⊆ Fin n`. -/
@@ -711,8 +702,8 @@ private theorem ker_ring_eq_vacuum_of_ne_zero {q : Fin n → ℂ} {η : Fin n �
       (fun _ _ => by positivity) (Finset.mem_univ S)
     have h0 : ‖c S • toEuclideanLin ((Hring q η N).term ⟨N - 1, by omega⟩)
         (ψOpen q η N S)‖ = 0 := by
-      nlinarith only [norm_nonneg (c S • toEuclideanLin ((Hring q η N).term ⟨N - 1, by omega⟩)
-        (ψOpen q η N S)), hN, this, hPnorm, hle]
+      nlinarith [norm_nonneg (c S • toEuclideanLin ((Hring q η N).term ⟨N - 1, by omega⟩)
+        (ψOpen q η N S))]
     rw [norm_smul, mul_eq_zero] at h0
     exact norm_eq_zero.mp (h0.resolve_right (norm_ne_zero_iff.mpr
       (closingBond_psiOpen_ne_zero hq0 hq1 hη hN hnN (Finset.nonempty_iff_ne_empty.mpr hS))))

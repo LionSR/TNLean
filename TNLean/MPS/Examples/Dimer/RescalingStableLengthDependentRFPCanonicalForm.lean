@@ -313,10 +313,7 @@ lemma retainedBlock_isTransferIdempotent :
   rw [MPSTensor.IsTransferIdempotent, IsIdempotentElem]
   apply LinearMap.ext
   intro X
-  rw [Module.End.mul_apply]
-  change Kraus.mapLM retainedBlock (Kraus.mapLM retainedBlock X) =
-    Kraus.mapLM retainedBlock X
-  rw [retainedBlock_transferMap, retainedBlock_transferMap, map_smul,
+  rw [mul_apply_eq_comp, retainedBlock_transferMap, retainedBlock_transferMap, map_smul,
     transferMap_R_idem, smul_smul, smul_smul]
   congr 1
   have hw : (weight : ℂ) ≠ 0 := by exact_mod_cast weight_ne

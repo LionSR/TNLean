@@ -80,7 +80,7 @@ theorem ker_hamiltonian_prefix_parentChainInteraction_eq_range_leftBoundaryMapES
             (Matrix.toEuclideanLin
                 ((parentChainInteraction A R n).restrict fun i ↦ i.val + R ≤ n).hamiltonian))
         (rightSpectatorConfigLinearIsometryEquiv n r v) := by
-    simpa only [LinearMap.comp_apply, LinearEquiv.coe_coe, ContinuousLinearMap.coe_coe,
+    simpa only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, ContinuousLinearMap.coe_coe,
       LinearIsometryEquiv.coe_toLinearEquiv, LinearIsometryEquiv.symm_apply_apply] using
       LinearMap.congr_fun
         (hamiltonian_prefix_parentChainInteraction_conj_rightSpectatorConfigLinearIsometryEquiv

@@ -274,7 +274,7 @@ theorem exists_phase_rankOne_orthogonalProjection_of_normSq_trace_pow_eq_one
       one_pow, one_mul] at h3
   let U : Matrix (Fin D) (Fin D) ℂ := ↑hH_herm.eigenvectorUnitary
   have hU : Uᴴ * U = 1 := by
-    have h := hH_herm.eigenvectorUnitary.2; rwa [Matrix.mem_unitaryGroup_iff'] at h
+    have h := hH_herm.eigenvectorUnitary.property; rwa [Matrix.mem_unitaryGroup_iff'] at h
   let ev : Fin D → ℝ := hH_herm.eigenvalues
   have hspec : H = U * Matrix.diagonal (fun i : Fin D ↦ (ev i : ℂ)) * Uᴴ := by
     simpa [U, ev, Unitary.conjStarAlgAut_apply, Function.comp_def,

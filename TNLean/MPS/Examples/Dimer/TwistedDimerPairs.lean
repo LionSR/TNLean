@@ -155,7 +155,7 @@ theorem dimerFusion_trace_evalWord (f f' : Fin 2) (w : List (Fin 8 × Fin 8)) (h
 /-- **Biorthogonal compression onto each fusion channel of every fusion** (P5 note,
 Theorem 7.7(iv)–(v)). -/
 theorem dimerFusion_isReduction (f f' : Fin 2) (s : {s // s ∈ pairSlots}) :
-    IsReduction (dimerStacked f f') (dimerWeights s.1 • dimerBlocks f f' s.1)
+    IsReduction (dimerStacked f f') (dimerWeights s.val • dimerBlocks f f' s.val)
       ((dimerFusionCompression f f').left s) ((dimerFusionCompression f f').right s) :=
   (dimerFusionCompression f f').isReduction s
 
@@ -170,7 +170,7 @@ theorem dimerFusion_left_mul_right_of_ne (f f' : Fin 2) {s t : {s // s ∈ pairS
 theorem dimerFusion_mul_right_eq_right_mul (f f' : Fin 2) (a : Fin 8 × Fin 8)
     (s : {s // s ∈ pairSlots}) :
     dimerStacked f f' a * (dimerFusionCompression f f').right s =
-      (dimerFusionCompression f f').right s * (dimerWeights s.1 • dimerBlocks f f' s.1) a :=
+      (dimerFusionCompression f f').right s * (dimerWeights s.val • dimerBlocks f f' s.val) a :=
   (dimerFusionCompression f f').mul_right_eq_right_mul (dimerFusion_remainder f f') a s
 
 /-- **The sitewise left intertwiner of each channel of every fusion**:
@@ -178,7 +178,7 @@ theorem dimerFusion_mul_right_eq_right_mul (f f' : Fin 2) (a : Fin 8 × Fin 8)
 theorem dimerFusion_left_mul_eq_mul_left (f f' : Fin 2) (a : Fin 8 × Fin 8)
     (s : {s // s ∈ pairSlots}) :
     (dimerFusionCompression f f').left s * dimerStacked f f' a =
-      (dimerWeights s.1 • dimerBlocks f f' s.1) a * (dimerFusionCompression f f').left s :=
+      (dimerWeights s.val • dimerBlocks f f' s.val) a * (dimerFusionCompression f f').left s :=
   (dimerFusionCompression f f').left_mul_eq_mul_left (dimerFusion_remainder f f') a s
 
 /-- Every fusion has eight zero slots. -/

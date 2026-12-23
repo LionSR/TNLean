@@ -136,7 +136,7 @@ theorem exists_isUnit_mem_sq_dim_ahat_full_d_zero {m : ℕ}
     · have hEq : Z.submatrix (idxW m).succAbove (idxE m).succAbove =
           s • (Af * Mb).submatrix (idxW m).succAbove (idxE m).succAbove +
           Z₁.submatrix (idxW m).succAbove (idxE m).succAbove := by
-        ext i j; exact add_comm _ _
+        ext i j; simp [Z, add_comm]
       rw [hEq]; simpa [pM, polyDetLinear_eval] using hs 1 (Finset.mem_univ 1)
   let e1 := finSumFinEquiv (m := m) (n := 1)
   have hAfV_entries (i₀ : Fin m) :
@@ -543,7 +543,7 @@ theorem exists_isUnit_mem_sq_dim_ahat_full_b_prop_f {m : ℕ}
     · have hEq : Z.submatrix (idxW m).succAbove (idxE m).succAbove =
           s • (M₂ * Af).submatrix (idxW m).succAbove (idxE m).succAbove +
           Z₁.submatrix (idxW m).succAbove (idxE m).succAbove := by
-        ext i j; exact add_comm _ _
+        ext i j; simp [Z, add_comm]
       rw [hEq]; simpa [pM, polyDetLinear_eval] using hs 1 (Finset.mem_univ 1)
   · push Not at hM2Ex
     have hKappa : c2vLM m Af ⬝ᵥ c2bLM m Af ≠ 0 := by

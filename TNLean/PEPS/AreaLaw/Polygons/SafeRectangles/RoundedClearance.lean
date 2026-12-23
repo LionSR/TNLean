@@ -150,7 +150,7 @@ theorem exists_safe_shell_cells_of_rounded_scales (X : ScannerExponents)
       let r₀ := ⌈Cr * Real.log n ^ 2⌉₊
       1 ≤ L ∧ L ≤ Q.size ∧
       (∀ e ∈ ManyBody.edgeBoundary (ManyBody.planeDomainGraph Λ) A, ∀ z ∈ e, ∀ p ∈ Q.toFinset,
-        2 * L + 10 * r₀ < supDist p z.1) ∧
+        2 * L + 10 * r₀ < supDist p z.val) ∧
       ∀ j Kcap : ℕ, j ≤ L → 2 ^ Kcap ≤ L → ∀ k z,
         (k, z) ∈ cappedDyadicPartition ((Q.dilate j).toFinset \ Q.toFinset) Kcap →
         IsSafe Λ A D₀ (latticeDyadicRect k z) := by

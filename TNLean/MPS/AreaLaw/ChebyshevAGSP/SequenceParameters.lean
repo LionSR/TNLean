@@ -76,7 +76,7 @@ theorem exp_neg_sequenceThreshold_div_le {g : ℝ} (hg : 0 < g) (hg1 : g ≤ 1) 
       -aklvLogarithmicThreshold g / 16 - (i : ℝ) * log 2 := by
     unfold aklvSequenceThreshold
     ring
-  rw [heq, exp_sub, exp_nat_mul, exp_log (by norm_num : (0 : ℝ) < 2)]
+  rw [heq, exp_sub, exp_natCast_mul, exp_log (by norm_num : (0 : ℝ) < 2)]
   have hexp : exp (-aklvLogarithmicThreshold g / 16) ≤ 1 :=
     exp_le_one_iff.mpr (by linarith)
   simpa only [aklvSequenceWeight, one_div] using
@@ -116,7 +116,7 @@ theorem aklvSequenceDegree_shrink_le {g : ℝ} (hg : 0 < g) (hg1 : g ≤ 1) (s i
     have htwo : (2 : ℝ) ≤ exp 1 := by linarith [add_one_le_exp (1 : ℝ)]
     have hten : (1024 : ℝ) ≤ exp 10 := by
       have hp := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 2) htwo 10
-      rw [← exp_nat_mul] at hp
+      rw [← exp_natCast_mul] at hp
       norm_num at hp ⊢
       exact hp
     rw [exp_neg, ← one_div]
@@ -124,7 +124,7 @@ theorem aklvSequenceDegree_shrink_le {g : ℝ} (hg : 0 < g) (hg1 : g ≤ 1) (s i
   change (2 * exp (-2 * (ell : ℝ) * sqrt ((9 * g / 10) / W))) ^ 2 ≤ _
   calc
     _ = 4 * exp (-(4 * (ell : ℝ) * sqrt ((9 * g / 10) / W))) := by
-      rw [mul_pow, ← exp_nat_mul]
+      rw [mul_pow, ← exp_natCast_mul]
       congr 2 <;> norm_num
       ring
     _ ≤ 4 * exp (-10) := by

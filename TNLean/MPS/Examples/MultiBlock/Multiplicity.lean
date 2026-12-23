@@ -328,7 +328,7 @@ theorem tensorB_eq_complexOfRing (i : Fin 2) :
 /-- The order of the two copies: copy `j` at position `j`. -/
 def ordM : BlockIndex labels 0 ≃ Fin 2 where
   toFun
-    | Sum.inl s => s.1
+    | Sum.inl s => s.val
     | Sum.inr t => t.elim0
   invFun n := Sum.inl ⟨n, Finset.mem_univ n⟩
   left_inv := by decide
@@ -337,7 +337,7 @@ def ordM : BlockIndex labels 0 ≃ Fin 2 where
 /-- The bond coordinates: copy `j`, block index `b` at `2j + b`. -/
 def tauM : BlockSpace dims labels 0 ≃ Fin 4 where
   toFun
-    | ⟨Sum.inl s, p⟩ => ⟨(2 * s.1.val + p.val) % 4, Nat.mod_lt _ (by norm_num)⟩
+    | ⟨Sum.inl s, p⟩ => ⟨(2 * s.val.val + p.val) % 4, Nat.mod_lt _ (by norm_num)⟩
     | ⟨Sum.inr t, _⟩ => t.elim0
   invFun
     | 0 => ⟨Sum.inl ⟨0, Finset.mem_univ _⟩, ⟨0, by decide⟩⟩
@@ -396,13 +396,14 @@ noncomputable def splitRed (A Ainv : Matrix (Fin 2) (Fin 2) ℂ) (h1 : A * Ainv 
   unmatched _ t := t.elim0
 
 theorem kronMat_tauM_row (A : Matrix (Fin 2) (Fin 2) ℂ) (s : {s // s ∈ labels})
-    (p : Fin (dims s.1)) (k : Fin 4) : kronMat A (tauM ⟨Sum.inl s, p⟩) k = kronRow (A s.1) p k := by
+    (p : Fin (dims s.val)) (k : Fin 4) : kronMat A (tauM ⟨Sum.inl s, p⟩) k =
+        kronRow (A s.val) p k := by
   obtain ⟨s, hs⟩ := s
   fin_cases s <;> fin_cases p <;> fin_cases k <;> rfl
 
 theorem kronMat_tauM_col (A : Matrix (Fin 2) (Fin 2) ℂ) (s : {s // s ∈ labels})
-    (p : Fin (dims s.1)) (k : Fin 4) :
-    kronMat A k (tauM ⟨Sum.inl s, p⟩) = kronCol (fun a => A a s.1) k p := by
+    (p : Fin (dims s.val)) (k : Fin 4) :
+    kronMat A k (tauM ⟨Sum.inl s, p⟩) = kronCol (fun a => A a s.val) k p := by
   obtain ⟨s, hs⟩ := s
   fin_cases s <;> fin_cases p <;> fin_cases k <;> rfl
 

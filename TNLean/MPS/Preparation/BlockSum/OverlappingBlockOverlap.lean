@@ -290,7 +290,7 @@ theorem isIdempotentElem_of_apply_eq_trace_smul
     {T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)} {Q σ : Matrix (Fin D) (Fin D) ℂ}
     (hT : ∀ ρ, T ρ = (Q * ρ).trace • σ) (h1 : (Q * σ).trace = 1) : IsIdempotentElem T := by
   ext1 ρ
-  simp only [Module.End.mul_apply, hT, Matrix.mul_smul, Matrix.trace_smul, h1, smul_eq_mul,
+  simp only [mul_apply_eq_comp, hT, Matrix.mul_smul, Matrix.trace_smul, h1, smul_eq_mul,
     mul_one]
 
 /-- A linear map `ρ ↦ Tr(Q ρ) σ` has trace `Tr(Q σ)`. -/
@@ -425,7 +425,7 @@ theorem exists_norm_mpvOverlap_sub_pow_le_of_norm_sub_blockSumPosLimit_le
     rw [mixedMapLM_blockSumPosLimit_smul_apply hι hdisj hσ t ht, LinearMap.smul_apply, hR]
   have hpow : ∀ (k : ℕ) (ρ : Matrix (Fin D) (Fin D) ℂ), ‖(T ^ k) ρ‖ ≤ c * ‖ρ‖ := fun k ρ => by
     rcases k with _ | k
-    · rw [pow_zero, Module.End.one_apply]
+    · rw [pow_zero, one_apply_eq_self]
       exact le_mul_of_one_le_left (norm_nonneg _) (le_add_of_nonneg_right (norm_nonneg _))
     · rw [hT, smul_pow, hidem.pow_succ_eq, LinearMap.smul_apply, norm_smul, norm_pow,
         Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (ht j)]

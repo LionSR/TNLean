@@ -132,7 +132,7 @@ theorem exists_mixture_rank_cutMatrix_le_overlap_of_factorization (hq : 1 ≤ q)
   · obtain ⟨OB, OL, OR, SB, SL, SR, hOB, hSB, hOL, hSL, hOR, hSR, hO⟩ := hfact s hjs
     set ε := C₁ * Real.exp (-(s / ξ')) with hε
     have hε2 : 2 * ε ^ 2 / P = 2 * C₁ ^ 2 / P * Real.exp (-(2 * s / ξ')) := by
-      rw [hε, mul_pow, ← Real.exp_nat_mul]; push_cast; ring_nf
+      rw [hε, mul_pow, ← Real.exp_natCast_mul]; push_cast; ring_nf
     have hεP : ε < Real.sqrt P := by
       rcases lt_or_ge ε 0 with hneg | hnn
       · exact hneg.trans_le (Real.sqrt_nonneg _)

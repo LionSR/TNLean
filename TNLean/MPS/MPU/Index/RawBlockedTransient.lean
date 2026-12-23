@@ -62,7 +62,7 @@ namespace MPOTensor
 /-! ### Exact rank computation from a factorization and identity submatrix -/
 
 private theorem rank_eq_of_factor_and_selector_one
-    {ι κ ι₀ : Type} [Finite ι] [Fintype κ] [Fintype ι₀] [DecidableEq ι₀]
+    {ι κ ι₀ : Type} [Finite ι] [Finite κ] [Fintype ι₀] [DecidableEq ι₀]
     (M : Matrix ι κ ℂ) (L : Matrix ι ι₀ ℂ) (R : Matrix ι₀ κ ℂ)
     (rSel : ι₀ → ι) (cSel : ι₀ → κ)
     (hLR : ∀ i j, M i j = ∑ p : ι₀, L i p * R p j)
@@ -70,6 +70,7 @@ private theorem rank_eq_of_factor_and_selector_one
     M.rank = Fintype.card ι₀ := by
   classical
   have : Fintype ι := Fintype.ofFinite ι
+  have : Fintype κ := Fintype.ofFinite κ
   have hM : M = L * R := by
     ext i j
     change M i j = ∑ p : ι₀, L i p * R p j
@@ -96,7 +97,7 @@ private theorem rank_eq_of_factor_and_selector_one
       _ ≤ (P * M).rank := Matrix.rank_mul_le_left _ _
       _ ≤ M.rank := Matrix.rank_mul_le_right _ _
 
-private theorem rank_partialPerm {ι κ ι₀ : Type} [Finite ι] [Fintype κ] [Fintype ι₀]
+private theorem rank_partialPerm {ι κ ι₀ : Type} [Finite ι] [Finite κ] [Fintype ι₀]
     [DecidableEq ι] [DecidableEq κ]
     (M : Matrix ι κ ℂ) (rowIdx : ι₀ → ι) (colIdx : ι₀ → κ)
     (hrow : Function.Injective rowIdx) (hcol : Function.Injective colIdx)

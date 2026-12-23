@@ -136,7 +136,7 @@ theorem akltRMPSpinOneState_orthonormal (s t : Fin 3) :
   have h := Complex.invSqrtTwo_mul_self
   fin_cases s <;> fin_cases t <;>
     simp [akltRMPSpinOneState, Matrix.trace_fin_two, Matrix.mul_apply, Fin.sum_univ_two]
-  all_goals linear_combination 2 * h
+  linear_combination 2 * h
 
 /-! ### The review's physical basis
 

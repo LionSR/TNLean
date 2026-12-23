@@ -142,11 +142,11 @@ theorem exists_huangFilter_bond_polynomial {q : ℕ} (hq : 1 ≤ q) {c Delta : �
     linarith only [h1, h2]
   calc
     _ = Real.exp ((n : ℝ) * Real.log q) := by
-      rw [Real.exp_nat_mul, Real.exp_log hqpos, Nat.cast_pow]
+      rw [Real.exp_natCast_mul, Real.exp_log hqpos, Nat.cast_pow]
     _ ≤ Real.exp ((d : ℝ) * (Real.log ((L : ℝ) + 1) + 1)) :=
       Real.exp_le_exp.mpr hexponent
     _ = Real.exp d * ((L : ℝ) + 1) ^ d := by
-      rw [mul_add, mul_one, Real.exp_add, Real.exp_nat_mul,
+      rw [mul_add, mul_one, Real.exp_add, Real.exp_natCast_mul,
         Real.exp_log (by positivity : 0 < (L : ℝ) + 1)]
       ring
 

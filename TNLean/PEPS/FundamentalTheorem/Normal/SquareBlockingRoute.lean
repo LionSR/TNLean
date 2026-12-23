@@ -81,7 +81,7 @@ theorem physicalDim_pos_of_isNormalTorusRectanglePEPS
   have hR : RegionBlockedTensorInjective (G := torusGraph width height) A R :=
     hAn.rect23_injective (xStart := 0) (yStart := 0) (by omega) (by omega)
   have hne : regionBlockedTensorFamily (G := torusGraph width height) A R
-      (fun f => ⟨0, hAn.bondDim_pos f.1⟩) ≠ 0 := hR.ne_zero _
+      (fun f => ⟨0, hAn.bondDim_pos f.val⟩) ≠ 0 := hR.ne_zero _
   by_contra hd
   have hd0 : d = 0 := by omega
   apply hne
@@ -313,7 +313,7 @@ variable {width height d : ℕ} [NeZero width] [NeZero height]
   [Fact (1 < width)] [Fact (1 < height)]
 
 private theorem torusRightEdge_zero_fst :
-    (torusRightEdge (0 : TorusVertex width height)).1.1 = 0 := by
+    (torusRightEdge (0 : TorusVertex width height)).val.1 = 0 := by
   have hlt : (0 : TorusVertex width height) < ((0 : ZMod width) + 1, (0 : ZMod height)) := by
     change toLex ((0 : ZMod width).val, (0 : ZMod height).val) <
       toLex (((0 : ZMod width) + 1).val, (0 : ZMod height).val)
@@ -323,13 +323,13 @@ private theorem torusRightEdge_zero_fst :
       with ⟨h1, _⟩ | ⟨h1, h2⟩
   · exact h1
   · exfalso
-    have hedgelt := (torusRightEdge (0 : TorusVertex width height)).2.1
-    change (torusRightEdge (0 : TorusVertex width height)).1.1 = _ at h1
-    change (torusRightEdge (0 : TorusVertex width height)).1.2 = _ at h2
+    have hedgelt := (torusRightEdge (0 : TorusVertex width height)).property.1
+    change (torusRightEdge (0 : TorusVertex width height)).val.1 = _ at h1
+    change (torusRightEdge (0 : TorusVertex width height)).val.2 = _ at h2
     rw [h1, h2] at hedgelt; exact lt_asymm hlt hedgelt
 
 private theorem torusUpEdge_zero_fst :
-    (torusUpEdge (0 : TorusVertex width height)).1.1 = 0 := by
+    (torusUpEdge (0 : TorusVertex width height)).val.1 = 0 := by
   have hlt : (0 : TorusVertex width height) < ((0 : ZMod width), (0 : ZMod height) + 1) := by
     change toLex ((0 : ZMod width).val, (0 : ZMod height).val) <
       toLex ((0 : ZMod width).val, ((0 : ZMod height) + 1).val)
@@ -339,9 +339,9 @@ private theorem torusUpEdge_zero_fst :
       with ⟨h1, _⟩ | ⟨h1, h2⟩
   · exact h1
   · exfalso
-    have hedgelt := (torusUpEdge (0 : TorusVertex width height)).2.1
-    change (torusUpEdge (0 : TorusVertex width height)).1.1 = _ at h1
-    change (torusUpEdge (0 : TorusVertex width height)).1.2 = _ at h2
+    have hedgelt := (torusUpEdge (0 : TorusVertex width height)).property.1
+    change (torusUpEdge (0 : TorusVertex width height)).val.1 = _ at h1
+    change (torusUpEdge (0 : TorusVertex width height)).val.2 = _ at h2
     rw [h1, h2] at hedgelt; exact lt_asymm hlt hedgelt
 
 open scoped Classical in
@@ -360,13 +360,13 @@ noncomputable def torusEdgeGaugeOfHV
     (e : Edge (torusGraph width height)) → GL (Fin (A.bondDim e)) ℂ :=
   fun e =>
     if he : IsHorizontalTorusEdge e then
-      if e.1.1.1 + 1 = e.1.2.1 then
+      if e.val.1.1 + 1 = e.val.2.1 then
         glReindex (hU.1 e he).symm ((glTranspose X)⁻¹)
       else
         glReindex (hU.1 e he).symm X
     else
       let hv := (torusEdge_horizontal_or_vertical e).resolve_left he
-      if e.1.1.2 + 1 = e.1.2.2 then
+      if e.val.1.2 + 1 = e.val.2.2 then
         glReindex (hU.2 e hv).symm Y
       else
         glReindex (hU.2 e hv).symm ((glTranspose Y)⁻¹)
@@ -377,7 +377,7 @@ private theorem torusEdgeGaugeOfHV_rightEdge (A : Tensor (torusGraph width heigh
     (hw : 2 < width) (X : GL (Fin (A.bondDim (torusRightEdge 0))) ℂ)
     (Y : GL (Fin (A.bondDim (torusUpEdge 0))) ℂ) (p : TorusVertex width height) :
     torusEdgeGaugeOfHV A hU X Y (torusRightEdge p) =
-      if (torusRightEdge p).1.1 = p then
+      if (torusRightEdge p).val.1 = p then
         glReindex (hU.1 (torusRightEdge p) (isHorizontalTorusEdge_torusRightEdge p)).symm
           ((glTranspose X)⁻¹)
       else
@@ -385,7 +385,7 @@ private theorem torusEdgeGaugeOfHV_rightEdge (A : Tensor (torusGraph width heigh
   have he := isHorizontalTorusEdge_torusRightEdge p
   have hiff := torusRightEdge_fst_eq_iff hw p
   rw [torusEdgeGaugeOfHV, dite_eq_left he]
-  by_cases hp : (torusRightEdge p).1.1 = p
+  by_cases hp : (torusRightEdge p).val.1 = p
   · rw [ite_eq_left hp, ite_eq_left (hiff.mp hp)]
   · rw [ite_eq_right hp, ite_eq_right (mt hiff.mpr hp)]
 
@@ -395,7 +395,7 @@ private theorem torusEdgeGaugeOfHV_upEdge (A : Tensor (torusGraph width height) 
     (hh : 2 < height) (X : GL (Fin (A.bondDim (torusRightEdge 0))) ℂ)
     (Y : GL (Fin (A.bondDim (torusUpEdge 0))) ℂ) (p : TorusVertex width height) :
     torusEdgeGaugeOfHV A hU X Y (torusUpEdge p) =
-      if (torusUpEdge p).1.1 = p then
+      if (torusUpEdge p).val.1 = p then
         glReindex (hU.2 (torusUpEdge p) (isVerticalTorusEdge_torusUpEdge p)).symm Y
       else
         glReindex (hU.2 (torusUpEdge p) (isVerticalTorusEdge_torusUpEdge p)).symm
@@ -405,7 +405,7 @@ private theorem torusEdgeGaugeOfHV_upEdge (A : Tensor (torusGraph width height) 
     fun hc => torusEdge_not_horizontal_and_vertical _ ⟨hc, hv⟩
   have hiff := torusUpEdge_fst_eq_iff hh p
   rw [torusEdgeGaugeOfHV, dite_eq_right hnh]
-  by_cases hp : (torusUpEdge p).1.1 = p
+  by_cases hp : (torusUpEdge p).val.1 = p
   · rw [ite_eq_left hp, ite_eq_left (hiff.mp hp)]
   · rw [ite_eq_right hp, ite_eq_right (mt hiff.mpr hp)]
 
@@ -450,10 +450,10 @@ theorem edgeGaugeAt_torusEdgeGaugeOfHV_top (A : Tensor (torusGraph width height)
     (Y : GL (Fin (A.bondDim (torusUpEdge 0))) ℂ) (p : TorusVertex width height) :
     edgeGaugeAt A (torusEdgeGaugeOfHV A hU X Y) p (torusTopLeg p) =
       (glReindex (hU.2 (torusUpEdge p) (isVerticalTorusEdge_torusUpEdge p)).symm Y).val := by
-  change (if (torusUpEdge p).1.1 = p then (torusEdgeGaugeOfHV A hU X Y (torusUpEdge p)).val
+  change (if (torusUpEdge p).val.1 = p then (torusEdgeGaugeOfHV A hU X Y (torusUpEdge p)).val
     else ((torusEdgeGaugeOfHV A hU X Y (torusUpEdge p))⁻¹).valᵀ) = _
   rw [torusEdgeGaugeOfHV_upEdge A hU hh X Y p]
-  by_cases hp : (torusUpEdge p).1.1 = p
+  by_cases hp : (torusUpEdge p).val.1 = p
   · rw [ite_eq_left hp, ite_eq_left hp]
   · rw [ite_eq_right hp, ite_eq_right hp, ← map_inv, inv_inv,
       ← glTranspose_coe, glTranspose_glReindex, glTranspose_glTranspose]
@@ -467,10 +467,10 @@ theorem edgeGaugeAt_torusEdgeGaugeOfHV_right (A : Tensor (torusGraph width heigh
     edgeGaugeAt A (torusEdgeGaugeOfHV A hU X Y) p (torusRightLeg p) =
       (glReindex (hU.1 (torusRightEdge p) (isHorizontalTorusEdge_torusRightEdge p)).symm
           ((glTranspose X)⁻¹)).val := by
-  change (if (torusRightEdge p).1.1 = p then (torusEdgeGaugeOfHV A hU X Y (torusRightEdge p)).val
+  change (if (torusRightEdge p).val.1 = p then (torusEdgeGaugeOfHV A hU X Y (torusRightEdge p)).val
     else ((torusEdgeGaugeOfHV A hU X Y (torusRightEdge p))⁻¹).valᵀ) = _
   rw [torusEdgeGaugeOfHV_rightEdge A hU hw X Y p]
-  by_cases hp : (torusRightEdge p).1.1 = p
+  by_cases hp : (torusRightEdge p).val.1 = p
   · rw [ite_eq_left hp, ite_eq_left hp]
   · rw [ite_eq_right hp, ite_eq_right hp, ← map_inv,
       ← glTranspose_coe, glTranspose_glReindex, glTranspose_inv]
@@ -487,16 +487,16 @@ theorem edgeGaugeAt_torusEdgeGaugeOfHV_down (A : Tensor (torusGraph width height
   set q : TorusVertex width height := (p.1, p.2 - 1) with hq
   have hqp : q ≠ p := fun hc =>
     one_ne_zero (α := ZMod height) (sub_eq_self.mp (congrArg Prod.snd hc))
-  have hinc : (torusUpEdge q).1.1 = p ↔ (torusUpEdge q).1.1 ≠ q := by
+  have hinc : (torusUpEdge q).val.1 = p ↔ (torusUpEdge q).val.1 ≠ q := by
     rcases ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_up q.1 q.2) with ⟨h1, _⟩ | ⟨h1, _⟩
-    · change (torusUpEdge q).1.1 = q at h1; rw [h1]; exact iff_of_false hqp (by simp)
-    · change (torusUpEdge q).1.1 = (q.1, q.2 + 1) at h1
-      have h1' : (torusUpEdge q).1.1 = p := by simpa [hq] using h1
+    · change (torusUpEdge q).val.1 = q at h1; rw [h1]; exact iff_of_false hqp (by simp)
+    · change (torusUpEdge q).val.1 = (q.1, q.2 + 1) at h1
+      have h1' : (torusUpEdge q).val.1 = p := by simpa [hq] using h1
       rw [h1']; exact iff_of_true rfl hqp.symm
-  change (if (torusUpEdge q).1.1 = p then (torusEdgeGaugeOfHV A hU X Y (torusUpEdge q)).val
+  change (if (torusUpEdge q).val.1 = p then (torusEdgeGaugeOfHV A hU X Y (torusUpEdge q)).val
     else ((torusEdgeGaugeOfHV A hU X Y (torusUpEdge q))⁻¹).valᵀ) = _
   rw [torusEdgeGaugeOfHV_upEdge A hU hh X Y q]
-  by_cases hp : (torusUpEdge q).1.1 = p
+  by_cases hp : (torusUpEdge q).val.1 = p
   · rw [ite_eq_left hp, ite_eq_right (hinc.mp hp)]; rfl
   · rw [ite_eq_right hp, ite_eq_left (not_not.mp (mt hinc.mpr hp)), ← map_inv,
       ← glTranspose_coe, glTranspose_glReindex, glTranspose_inv]; rfl
@@ -514,17 +514,17 @@ theorem edgeGaugeAt_torusEdgeGaugeOfHV_left (A : Tensor (torusGraph width height
   set q : TorusVertex width height := (p.1 - 1, p.2) with hq
   have hqp : q ≠ p := fun hc =>
     one_ne_zero (α := ZMod width) (sub_eq_self.mp (congrArg Prod.fst hc))
-  have hinc : (torusRightEdge q).1.1 = p ↔ (torusRightEdge q).1.1 ≠ q := by
+  have hinc : (torusRightEdge q).val.1 = p ↔ (torusRightEdge q).val.1 ≠ q := by
     rcases ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_right q.1 q.2)
         with ⟨h1, _⟩ | ⟨h1, _⟩
-    · change (torusRightEdge q).1.1 = q at h1; rw [h1]; exact iff_of_false hqp (by simp)
-    · change (torusRightEdge q).1.1 = (q.1 + 1, q.2) at h1
-      have h1' : (torusRightEdge q).1.1 = p := by simpa [hq] using h1
+    · change (torusRightEdge q).val.1 = q at h1; rw [h1]; exact iff_of_false hqp (by simp)
+    · change (torusRightEdge q).val.1 = (q.1 + 1, q.2) at h1
+      have h1' : (torusRightEdge q).val.1 = p := by simpa [hq] using h1
       rw [h1']; exact iff_of_true rfl hqp.symm
-  change (if (torusRightEdge q).1.1 = p then (torusEdgeGaugeOfHV A hU X Y (torusRightEdge q)).val
+  change (if (torusRightEdge q).val.1 = p then (torusEdgeGaugeOfHV A hU X Y (torusRightEdge q)).val
     else ((torusEdgeGaugeOfHV A hU X Y (torusRightEdge q))⁻¹).valᵀ) = _
   rw [torusEdgeGaugeOfHV_rightEdge A hU hw X Y q]
-  by_cases hp : (torusRightEdge q).1.1 = p
+  by_cases hp : (torusRightEdge q).val.1 = p
   · rw [ite_eq_left hp, ite_eq_right (hinc.mp hp)]; rfl
   · rw [ite_eq_right hp, ite_eq_left (not_not.mp (mt hinc.mpr hp)), ← map_inv,
       inv_inv, ← glTranspose_coe, glTranspose_glReindex, glTranspose_glTranspose]; rfl
@@ -548,7 +548,7 @@ theorem eq_torusEdgeGaugeOfHV_of_isTranslationCovariant
     have hmap : ManyBody.Edge.map (translate p.1 p.2) (torusRightEdge 0) = torusRightEdge p := by
       rw [← translateEdge_eq_map, translateEdge_torusRightEdge]
       congr 1; apply Prod.ext <;> simp
-    have h0 : translate p.1 p.2 (torusRightEdge (0 : TorusVertex width height)).1.1 = p := by
+    have h0 : translate p.1 p.2 (torusRightEdge (0 : TorusVertex width height)).val.1 = p := by
       rw [torusRightEdge_zero_fst]; apply Prod.ext <;> simp
     rw [torusEdgeGaugeOfHV_rightEdge A hU hw _ _ p, glTranspose_inv, inv_inv,
       glTranspose_glTranspose]
@@ -561,7 +561,7 @@ theorem eq_torusEdgeGaugeOfHV_of_isTranslationCovariant
     have hmap : ManyBody.Edge.map (translate p.1 p.2) (torusUpEdge 0) = torusUpEdge p := by
       rw [← translateEdge_eq_map, translateEdge_torusUpEdge]
       congr 1; apply Prod.ext <;> simp
-    have h0 : translate p.1 p.2 (torusUpEdge (0 : TorusVertex width height)).1.1 = p := by
+    have h0 : translate p.1 p.2 (torusUpEdge (0 : TorusVertex width height)).val.1 = p := by
       rw [torusUpEdge_zero_fst]; apply Prod.ext <;> simp
     rw [torusEdgeGaugeOfHV_upEdge A hU hh _ _ p]
     have hbd : A.bondDim (torusUpEdge 0) =
@@ -579,7 +579,7 @@ private theorem gaugeVertex_applyGauge_inv {V : Type*} [Fintype V] [LinearOrder 
   have hmul : ∀ ie : IncidentEdge G v,
       edgeGaugeAt B (fun e => (Z e)⁻¹) v ie * edgeGaugeAt B Z v ie = 1 := by
     intro ie; unfold edgeGaugeAt
-    by_cases h : ie.1.1.1 = v
+    by_cases h : ie.val.val.1 = v
     · rw [ite_eq_left h, ite_eq_left h, ← Units.val_mul, inv_mul_cancel, Units.val_one]
     · rw [ite_eq_right h, ite_eq_right h, inv_inv, ← Matrix.transpose_mul,
         ← Units.val_mul, inv_mul_cancel, Units.val_one, Matrix.transpose_one]
@@ -627,16 +627,16 @@ private theorem perVertex_gauge_invert
     {μ : ℂ} (hμ : μ ^ (width * height) = 1)
     (hPV : ∀ (v : TorusVertex width height) (η : LocalVirtualConfig A v) (σ : Fin d),
       A.component v η σ =
-        μ * gaugeVertex B Z v (fun ie => Fin.cast (congr_fun hbond ie.1) (η ie)) σ)
+        μ * gaugeVertex B Z v (fun ie => Fin.cast (congr_fun hbond ie.val) (η ie)) σ)
     (v : TorusVertex width height) (η : LocalVirtualConfig A v) (σ : Fin d) :
-    B.component v (fun ie => Fin.cast (congr_fun hbond ie.1) (η ie)) σ =
+    B.component v (fun ie => Fin.cast (congr_fun hbond ie.val) (η ie)) σ =
       μ⁻¹ * gaugeVertex A (fun e => glReindex (congr_fun hbond e).symm (Z e)⁻¹) v η σ := by
   classical
   have hμne : μ ≠ 0 := fun h0 => by
     have hpos : 0 < width * height := Nat.mul_pos (NeZero.pos width) (NeZero.pos height)
     rw [h0, zero_pow hpos.ne'] at hμ; exact zero_ne_one hμ
   let eCast : LocalVirtualConfig A v ≃ LocalVirtualConfig B v :=
-    Equiv.piCongrRight fun ie => finCongr (congr_fun hbond ie.1)
+    Equiv.piCongrRight fun ie => finCongr (congr_fun hbond ie.val)
   have hga : gaugeVertex A (fun e => glReindex (congr_fun hbond e).symm (Z e)⁻¹) v η σ =
       μ * gaugeVertex (applyGauge B Z) (fun e => (Z e)⁻¹) v (eCast η) σ := by
     unfold gaugeVertex
@@ -661,7 +661,7 @@ private theorem perVertex_gauge_invert
           edgeGaugeAt (applyGauge B Z) (fun e => (Z e)⁻¹) v ie (eCast η ie) (eCast η' ie) := by
       refine Finset.prod_congr rfl fun ie _ => ?_
       unfold edgeGaugeAt
-      by_cases h : ie.1.1.1 = v
+      by_cases h : ie.val.val.1 = v
       · rw [ite_eq_left h, ite_eq_left h]; rfl
       · rw [ite_eq_right h, ite_eq_right h, ← map_inv, glReindex_coe]; rfl
     rw [hprod]; exact mul_left_comm _ _ _
@@ -694,7 +694,7 @@ theorem tiNormalGaugeAbsorption
         (absorbEdgeGauges B (torusEdgeGaugeOfHV B hUB X⁻¹ Y⁻¹)) ∧
       lam ^ (width * height) = 1 ∧
       ∀ (v : TorusVertex width height) (η : LocalVirtualConfig A v) (σ : Fin d),
-        B.component v (fun ie => Fin.cast (congr_fun hbond ie.1) (η ie)) σ =
+        B.component v (fun ie => Fin.cast (congr_fun hbond ie.val) (η ie)) σ =
           lam * gaugeVertex A
             (torusEdgeGaugeOfHV A hUA
               (glReindex (congr_fun hbond (torusRightEdge 0)).symm X)
@@ -798,7 +798,7 @@ theorem fundamentalTheorem_normalSquarePEPS
       (lam : ℂ),
       lam ^ (width * height) = 1 ∧
       ∀ (v : TorusVertex width height) (η : LocalVirtualConfig A v) (σ : Fin d),
-        B.component v (fun ie => Fin.cast (congr_fun hbond ie.1) (η ie)) σ =
+        B.component v (fun ie => Fin.cast (congr_fun hbond ie.val) (η ie)) σ =
           lam * gaugeVertex A (torusEdgeGaugeOfHV A hUA X Y) v η σ := by
   intro hUA
   obtain ⟨hbond, XB, YB, lam, _, hlam, hrel⟩ :=
@@ -823,11 +823,11 @@ theorem fundamentalTheorem_normalSquarePEPS_unique
     (Y Y' : GL (Fin (A.bondDim (torusUpEdge 0))) ℂ)
     {lam lam' : ℂ} (hlam : lam ^ (width * height) = 1) (hlam' : lam' ^ (width * height) = 1)
     (hPV : ∀ (v : TorusVertex width height) (η : LocalVirtualConfig A v) (σ : Fin d),
-      B.component v (fun ie => Fin.cast (congr_fun hbond ie.1) (η ie)) σ =
+      B.component v (fun ie => Fin.cast (congr_fun hbond ie.val) (η ie)) σ =
         lam * gaugeVertex A
           (torusEdgeGaugeOfHV A (torusUniformBondDim_of_translationInvariant hA) X Y) v η σ)
     (hPV' : ∀ (v : TorusVertex width height) (η : LocalVirtualConfig A v) (σ : Fin d),
-      B.component v (fun ie => Fin.cast (congr_fun hbond ie.1) (η ie)) σ =
+      B.component v (fun ie => Fin.cast (congr_fun hbond ie.val) (η ie)) σ =
         lam' * gaugeVertex A
           (torusEdgeGaugeOfHV A (torusUniformBondDim_of_translationInvariant hA) X' Y') v η σ) :
     ∃ cx cy : ℂˣ,
@@ -836,17 +836,17 @@ theorem fundamentalTheorem_normalSquarePEPS_unique
   let hUA := torusUniformBondDim_of_translationInvariant hA
   have hcast : ∀ (v : TorusVertex width height) (ζ : LocalVirtualConfig B v),
       (fun ie : IncidentEdge (torusGraph width height) v =>
-        Fin.cast (congr_fun hbond ie.1) (Fin.cast (congr_fun hbond.symm ie.1) (ζ ie))) = ζ :=
+        Fin.cast (congr_fun hbond ie.val) (Fin.cast (congr_fun hbond.symm ie.val) (ζ ie))) = ζ :=
     fun _ _ => funext fun _ => Fin.ext (by simp)
   have hPV_B : ∀ (v : TorusVertex width height) (ζ : LocalVirtualConfig B v) (σ : Fin d),
       B.component v ζ σ = lam * gaugeVertex A (torusEdgeGaugeOfHV A hUA X Y) v
-        (fun ie => Fin.cast (congr_fun hbond.symm ie.1) (ζ ie)) σ := fun v ζ σ => by
-    have h := hPV v (fun ie => Fin.cast (congr_fun hbond.symm ie.1) (ζ ie)) σ
+        (fun ie => Fin.cast (congr_fun hbond.symm ie.val) (ζ ie)) σ := fun v ζ σ => by
+    have h := hPV v (fun ie => Fin.cast (congr_fun hbond.symm ie.val) (ζ ie)) σ
     rwa [hcast v ζ] at h
   have hPV'_B : ∀ (v : TorusVertex width height) (ζ : LocalVirtualConfig B v) (σ : Fin d),
       B.component v ζ σ = lam' * gaugeVertex A (torusEdgeGaugeOfHV A hUA X' Y') v
-        (fun ie => Fin.cast (congr_fun hbond.symm ie.1) (ζ ie)) σ := fun v ζ σ => by
-    have h := hPV' v (fun ie => Fin.cast (congr_fun hbond.symm ie.1) (ζ ie)) σ
+        (fun ie => Fin.cast (congr_fun hbond.symm ie.val) (ζ ie)) σ := fun v ζ σ => by
+    have h := hPV' v (fun ie => Fin.cast (congr_fun hbond.symm ie.val) (ζ ie)) σ
     rwa [hcast v ζ] at h
   obtain ⟨cx, hcx⟩ := torusGauge_unique_scalar_of_perVertex hB hA hBn hAn hw hh
     hbond.symm hAB.symm hd (torusEdgeGaugeOfHV A hUA X Y) (torusEdgeGaugeOfHV A hUA X' Y')
@@ -958,7 +958,7 @@ theorem fundamentalTheorem_normalSquarePEPS_fourLeg
       ∀ (p : TorusVertex width height)
         (η : (i : Fin 4) → Fin (torusFourLegBondDim A i)) (σ : Fin d),
         B.component p
-          (fun ie => Fin.cast (congr_fun hbond ie.1) (torusFourLegConfigEquiv A hUA p η ie)) σ =
+          (fun ie => Fin.cast (congr_fun hbond ie.val) (torusFourLegConfigEquiv A hUA p η ie)) σ =
           lam * ∑ ξ : (i : Fin 4) → Fin (torusFourLegBondDim A i),
             Y.val (η 0) (ξ 0) * (X⁻¹).val (ξ 1) (η 1) *
               (Y⁻¹).val (ξ 2) (η 2) * X.val (η 3) (ξ 3) *

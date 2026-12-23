@@ -42,9 +42,9 @@ variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
 private abbrev RV (R : Finset V) := {v : V // v ∈ R}
-private abbrev RI (R : Finset V) := {e : Edge Γ // e.1.1 ∈ R ∧ e.1.2 ∈ R}
+private abbrev RI (R : Finset V) := {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R}
 private abbrev RC (R : Finset V) (T : SimpleGraph (RV R)) :=
-  {e : RI (Γ := Γ) R // ¬ T.Adj ⟨e.1.1.1, e.2.1⟩ ⟨e.1.1.2, e.2.2⟩}
+  {e : RI (Γ := Γ) R // ¬ T.Adj ⟨e.val.val.1, e.property.1⟩ ⟨e.val.val.2, e.property.2⟩}
 
 variable (R : Finset V) (T : SimpleGraph (RV R)) [DecidableRel T.Adj]
 
@@ -54,16 +54,17 @@ theorem regularTreeCycleAssignment_eq_of_support {V : Type*} [LinearOrder V]
     {Γ : SimpleGraph V} {G : Type*} [Group G] (R : Finset V)
     (T : SimpleGraph {v : V // v ∈ R}) [DecidableRel T.Adj] (u : Edge Γ → G)
     (hs : ∀ e, u e ≠ 1 → ∃ f :
-      {f : {f : Edge Γ // f.1.1 ∈ R ∧ f.1.2 ∈ R} //
-        ¬ T.Adj ⟨f.1.1.1, f.2.1⟩ ⟨f.1.1.2, f.2.2⟩}, f.1.1 = e) :
-    regularTreeCycleAssignment R T (fun f => u f.1.1) = u := by
+      {f : {f : Edge Γ // f.val.1 ∈ R ∧ f.val.2 ∈ R} //
+        ¬ T.Adj ⟨f.val.val.1, f.property.1⟩ ⟨f.val.val.2, f.property.2⟩}, f.val.val = e) :
+    regularTreeCycleAssignment R T (fun f => u f.val.val) = u := by
   classical
   funext e
   by_cases he : u e = 1
   · simp only [regularTreeCycleAssignment, he, dite_eq_ite, ite_self]
   · obtain ⟨f, rfl⟩ := hs e he
-    simp only [regularTreeCycleAssignment, dite_eq_left f.1.2.1, dite_eq_left f.1.2.2,
-      dite_eq_left f.2]
+    simp only [regularTreeCycleAssignment, dite_eq_left f.val.property.1,
+        dite_eq_left f.val.property.2,
+      dite_eq_left f.property]
 
 omit [Fintype G] [DecidableEq G] in
 /-- Extending a two-coordinate cycle assignment by the identity agrees with its
@@ -72,20 +73,20 @@ theorem regularTreeCycleAssignment_twoSupport
     {V : Type*} [LinearOrder V] {Γ : SimpleGraph V}
     (R : Finset V)
     (T : SimpleGraph {v : V // v ∈ R}) [DecidableRel T.Adj]
-    (e₀ e₁ : {e : {e : Edge Γ // e.1.1 ∈ R ∧ e.1.2 ∈ R} //
-      ¬ T.Adj ⟨e.1.1.1, e.2.1⟩ ⟨e.1.1.2, e.2.2⟩})
+    (e₀ e₁ : {e : {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R} //
+      ¬ T.Adj ⟨e.val.val.1, e.property.1⟩ ⟨e.val.val.2, e.property.2⟩})
     (extend : Bool) (g : G) :
     regularTreeCycleAssignment R T
       (fun e => if e = e₀ ∨ (extend = true ∧ e = e₁) then g else 1) =
-      (fun e => if e = e₀.1.1 ∨ (extend = true ∧ e = e₁.1.1) then g else 1) := by
+      (fun e => if e = e₀.val.val ∨ (extend = true ∧ e = e₁.val.val) then g else 1) := by
   classical
   let u := fun e : Edge Γ =>
-    if e = e₀.1.1 ∨ (extend = true ∧ e = e₁.1.1) then g else 1
+    if e = e₀.val.val ∨ (extend = true ∧ e = e₁.val.val) then g else 1
   have hs : ∀ e, u e ≠ 1 → ∃ f :
-      {f : {f : Edge Γ // f.1.1 ∈ R ∧ f.1.2 ∈ R} //
-        ¬ T.Adj ⟨f.1.1.1, f.2.1⟩ ⟨f.1.1.2, f.2.2⟩}, f.1.1 = e := by
+      {f : {f : Edge Γ // f.val.1 ∈ R ∧ f.val.2 ∈ R} //
+        ¬ T.Adj ⟨f.val.val.1, f.property.1⟩ ⟨f.val.val.2, f.property.2⟩}, f.val.val = e := by
     intro e he
-    have hp : e = e₀.1.1 ∨ (extend = true ∧ e = e₁.1.1) := by
+    have hp : e = e₀.val.val ∨ (extend = true ∧ e = e₁.val.val) := by
       by_contra hn
       exact he (by simp only [u, ite_eq_right hn])
     rcases hp with h | ⟨_, h⟩
@@ -96,9 +97,9 @@ theorem regularTreeCycleAssignment_twoSupport
 omit [Fintype V] [DecidableRel Γ.Adj] [Fintype G] [DecidableEq G] in
 private theorem assignment_tree (ω : RC (Γ := Γ) R T → G)
     (e : RI (Γ := Γ) R)
-    (he : T.Adj ⟨e.1.1.1, e.2.1⟩ ⟨e.1.1.2, e.2.2⟩) :
-    regularTreeCycleAssignment R T ω e.1 = 1 := by
-  simp only [regularTreeCycleAssignment, dite_eq_left e.2.1, dite_eq_left e.2.2,
+    (he : T.Adj ⟨e.val.val.1, e.property.1⟩ ⟨e.val.val.2, e.property.2⟩) :
+    regularTreeCycleAssignment R T ω e.val = 1 := by
+  simp only [regularTreeCycleAssignment, dite_eq_left e.property.1, dite_eq_left e.property.2,
     dite_eq_right (not_not.mpr he)]
 
 omit [Fintype V] [DecidableRel Γ.Adj] [DecidableEq G] in
@@ -112,7 +113,8 @@ private theorem assignment_gauge (hT : T ≤ Γ.induce (R : Set V)) (htree : T.I
   change _ = (1 : G) * 1⁻¹
   simp only [inv_one, mul_one]
   exact assignment_tree R T ω
-    ⟨⟨(e.1.1.1,e.1.2.1), e.2.1, hT e.2.2⟩, e.1.1.2, e.1.2.2⟩ e.2.2
+    ⟨⟨(e.val.1.val,e.val.2.val), e.property.1, hT e.property.2⟩, e.val.1.property, e.val.2.property⟩
+        e.property.2
 
 omit [Fintype V] [DecidableRel Γ.Adj] [DecidableEq G] in
 private theorem assignment_residual (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree)
@@ -121,18 +123,18 @@ private theorem assignment_residual (hT : T ≤ Γ.induce (R : Set V)) (htree : 
   funext e
   simp only [regularRegionTreeCycleResidual, assignment_gauge, regularRegionGaugeResidual,
     inv_one, one_mul, mul_one, regularTreeCycleAssignment,
-    dite_eq_left e.1.2.1, dite_eq_left e.1.2.2, dite_eq_left e.2]
+    dite_eq_left e.val.property.1, dite_eq_left e.val.property.2, dite_eq_left e.property]
 
 omit [Fintype V] [DecidableRel Γ.Adj] [DecidableEq G] in
 private theorem assignment_boundary (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree)
     (o : RV R) (ω : RC (Γ := Γ) R T → G)
     (θ : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → G) :
     regularRegionBoundaryTransport R
-      (regularRegionTreeGauge R T hT htree o (regularTreeCycleAssignment R T ω)).1
+      (regularRegionTreeGauge R T hT htree o (regularTreeCycleAssignment R T ω)).val
       (regularTreeCycleAssignment R T ω) θ = θ := by
   funext e
   rw [assignment_gauge]
-  rcases e.2 with h | h
+  rcases e.property with h | h
   · simp [regularRegionBoundaryTransport, h.1]
   · simp only [regularRegionBoundaryTransport, inv_one, regularTreeCycleAssignment, dite_not,
       mul_dite, mul_one, one_mul, dite_eq_ite, Equiv.piCongrRight_apply, Equiv.coe_mulLeft, ite_mul,

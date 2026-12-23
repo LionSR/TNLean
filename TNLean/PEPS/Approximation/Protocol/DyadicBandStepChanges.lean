@@ -222,31 +222,31 @@ theorem bandBirth_hasFrameChange (hD : IsAngularScale q G a A₀ m₀ 60 D L₀'
     (hΩ : G L Ω) (hΩ₁ : ‖Ω‖ = 1) (hm₀ : 2 ≤ m₀) (hA₀ : 1 ≤ A₀)
     (hc : IsProtocolConstants K₀ ε₀ ν a D B₀) (hL : 2 ≤ L) (hk2 : 2 ^ k < 2 * L)
     (P : AdaptivePatchSupply (cellCenterPos L) Ω B₀ C c 60 L) (rank : GuideLabel → ℕ)
-    (R : RepaintedSquare k) (hlarge : K₀ * (D * Real.log L) < (2 : ℝ) ^ (R.1.1 : ℕ))
+    (R : RepaintedSquare k) (hlarge : K₀ * (D * Real.log L) < (2 : ℝ) ^ (R.val.1 : ℕ))
     (done : Set (ℤ × ℤ)) {op : BandOperation GuideLabel} {Q : GuideLabel} (hop : op.InsertsOne Q)
     (hbirth : op.surrounding = op.before) (e : SquareEdge) {g₀ : ℝ × ℝ → GuideLabel}
-    (hgb : (blockBaseline (n := (2 : ℝ) ^ (R.1.1 : ℕ)) (by positivity)
-      (protocolLevelLabels k R.1.1 done) R.1.index
-      (newParty Sum.inl R.1.1 R.1.index)).IsUnmodifiedGuide
-        (bandUpdate ((2 : ℝ) ^ (R.1.1 : ℕ)) e op.before g₀))
-    (hga : (blockBaseline (n := (2 : ℝ) ^ (R.1.1 : ℕ)) (by positivity)
-      (protocolLevelLabels k R.1.1 done) R.1.index
-      (newParty Sum.inl R.1.1 R.1.index)).IsUnmodifiedGuide
-        (bandUpdate ((2 : ℝ) ^ (R.1.1 : ℕ)) e op.after g₀))
+    (hgb : (blockBaseline (n := (2 : ℝ) ^ (R.val.1 : ℕ)) (by positivity)
+      (protocolLevelLabels k R.val.1 done) R.val.index
+      (newParty Sum.inl R.val.1 R.val.index)).IsUnmodifiedGuide
+        (bandUpdate ((2 : ℝ) ^ (R.val.1 : ℕ)) e op.before g₀))
+    (hga : (blockBaseline (n := (2 : ℝ) ^ (R.val.1 : ℕ)) (by positivity)
+      (protocolLevelLabels k R.val.1 done) R.val.index
+      (newParty Sum.inl R.val.1 R.val.index)).IsUnmodifiedGuide
+        (bandUpdate ((2 : ℝ) ^ (R.val.1 : ℕ)) e op.after g₀))
     {S : Set (ProtocolParty k)} (hPS : labelParty R op.label ∈ S) (hQS : labelParty R Q ∈ S)
     {r K rs : ℕ} (hK : 1 ≤ K) (hrs : 1 ≤ rs) :
     HasFrameChange Ω
       (treatedFrame (q := q) P rank R (hc.treatedRadius_bounds hL)
-        (e.endpointBlocks R.1.index) op.label
-        (bandUpdate ((2 : ℝ) ^ (R.1.1 : ℕ)) e op.before g₀))
+        (e.endpointBlocks R.val.index) op.label
+        (bandUpdate ((2 : ℝ) ^ (R.val.1 : ℕ)) e op.before g₀))
       (treatedFrame (q := q) P rank R (hc.treatedRadius_bounds hL)
-        (e.endpointBlocks R.1.index) op.label
-        (bandUpdate ((2 : ℝ) ^ (R.1.1 : ℕ)) e op.after g₀)) S r K rs ((L : ℝ) ^ (-30 : ℤ)) := by
+        (e.endpointBlocks R.val.index) op.label
+        (bandUpdate ((2 : ℝ) ^ (R.val.1 : ℕ)) e op.after g₀)) S r K rs ((L : ℝ) ^ (-30 : ℤ)) := by
   have hr := hc.treatedRadius_bounds hL
   classical
-  set n : ℝ := (2 : ℝ) ^ (R.1.1 : ℕ)
+  set n : ℝ := (2 : ℝ) ^ (R.val.1 : ℕ)
   set t := D * Real.log L with ht_def
-  set d := blockCorner n R.1.index with hd_def
+  set d := blockCorner n R.val.index with hd_def
   have hn : 0 < n := by positivity
   have hℓ : 0 < Real.log L := Real.log_pos (by exact_mod_cast hL)
   have ht : 0 < t := mul_pos hc.D_pos hℓ
@@ -254,13 +254,13 @@ theorem bandBirth_hasFrameChange (hD : IsAngularScale q G a A₀ m₀ 60 D L₀'
   have hε2 : 2 * ε₀ ≤ angularConstant / 2 := by
     have := hc.ε₀_small; have := hc.ε₀_pos; nlinarith [angularConstant_pos]
   obtain ⟨hfb, hmb, hdb, hFb⟩ := treatedFrame_spec (q := q) P rank R hc hL hlarge done hgb
-    (e.endpointBlocks R.1.index) op.label
+    (e.endpointBlocks R.val.index) op.label
   obtain ⟨hfa, hma, hda, hFa⟩ := treatedFrame_spec (q := q) P rank R hc hL hlarge done hga
-    (e.endpointBlocks R.1.index) op.label
+    (e.endpointBlocks R.val.index) op.label
   rw [homogenize_endpointBlocks] at hfb hfa
-  set fb := treatedGuide R.1.1 R.1.index t (e.endpointBlocks R.1.index) op.label
+  set fb := treatedGuide R.val.1 R.val.index t (e.endpointBlocks R.val.index) op.label
     (bandUpdate n e op.before g₀)
-  set fa := treatedGuide R.1.1 R.1.index t (e.endpointBlocks R.1.index) op.label
+  set fa := treatedGuide R.val.1 R.val.index t (e.endpointBlocks R.val.index) op.label
     (bandUpdate n e op.after g₀)
   obtain ⟨hV, hinc, hTfar, hTdiam⟩ := op.treated_frame_facts (ε₀ := ε₀) hop ht htn
     (by linarith [angularConstant_pos]) e g₀ d hfb hfa
@@ -272,8 +272,8 @@ theorem bandBirth_hasFrameChange (hD : IsAngularScale q G a A₀ m₀ 60 D L₀'
     rcases h3 with h3 | h3
     · exact absurd (h1.trans h3.symm) hp
     · exact h3
-  set Vb := treatedVertices k R.1.1 t (e.endpointBlocks R.1.index) fb
-  set Va := treatedVertices k R.1.1 t (e.endpointBlocks R.1.index) fa
+  set Vb := treatedVertices k R.val.1 t (e.endpointBlocks R.val.index) fb
+  set Va := treatedVertices k R.val.1 t (e.endpointBlocks R.val.index) fa
   have hVV : Va = Vb := Finset.ext fun z => by rw [hma, hmb, hV]
   set T : Finset (SquareLatticeVertex L L) :=
     Finset.univ.filter fun x => fb (cellCenterPos L x) ≠ fa (cellCenterPos L x)
@@ -333,31 +333,31 @@ theorem bandDeath_hasFrameChange (hD : IsAngularScale q G a A₀ m₀ 60 D L₀'
     (hΩ : G L Ω) (hΩ₁ : ‖Ω‖ = 1) (hm₀ : 2 ≤ m₀) (hA₀ : 1 ≤ A₀)
     (hc : IsProtocolConstants K₀ ε₀ ν a D B₀) (hL : 2 ≤ L) (hk2 : 2 ^ k < 2 * L)
     (P : AdaptivePatchSupply (cellCenterPos L) Ω B₀ C c 60 L) (rank : GuideLabel → ℕ)
-    (R : RepaintedSquare k) (hlarge : K₀ * (D * Real.log L) < (2 : ℝ) ^ (R.1.1 : ℕ))
+    (R : RepaintedSquare k) (hlarge : K₀ * (D * Real.log L) < (2 : ℝ) ^ (R.val.1 : ℕ))
     (done : Set (ℤ × ℤ)) {op : BandOperation GuideLabel} {Q : GuideLabel} (hop : op.InsertsOne Q)
     (hdeath : op.surrounding = op.after) (e : SquareEdge) {g₀ : ℝ × ℝ → GuideLabel}
-    (hgb : (blockBaseline (n := (2 : ℝ) ^ (R.1.1 : ℕ)) (by positivity)
-      (protocolLevelLabels k R.1.1 done) R.1.index
-      (newParty Sum.inl R.1.1 R.1.index)).IsUnmodifiedGuide
-        (bandUpdate ((2 : ℝ) ^ (R.1.1 : ℕ)) e op.before g₀))
-    (hga : (blockBaseline (n := (2 : ℝ) ^ (R.1.1 : ℕ)) (by positivity)
-      (protocolLevelLabels k R.1.1 done) R.1.index
-      (newParty Sum.inl R.1.1 R.1.index)).IsUnmodifiedGuide
-        (bandUpdate ((2 : ℝ) ^ (R.1.1 : ℕ)) e op.after g₀))
+    (hgb : (blockBaseline (n := (2 : ℝ) ^ (R.val.1 : ℕ)) (by positivity)
+      (protocolLevelLabels k R.val.1 done) R.val.index
+      (newParty Sum.inl R.val.1 R.val.index)).IsUnmodifiedGuide
+        (bandUpdate ((2 : ℝ) ^ (R.val.1 : ℕ)) e op.before g₀))
+    (hga : (blockBaseline (n := (2 : ℝ) ^ (R.val.1 : ℕ)) (by positivity)
+      (protocolLevelLabels k R.val.1 done) R.val.index
+      (newParty Sum.inl R.val.1 R.val.index)).IsUnmodifiedGuide
+        (bandUpdate ((2 : ℝ) ^ (R.val.1 : ℕ)) e op.after g₀))
     {S : Set (ProtocolParty k)} (hPS : labelParty R op.label ∈ S) (hQS : labelParty R Q ∈ S)
     {r K rs : ℕ} (hr1 : 1 ≤ r) (hK : 1 ≤ K) (hrs : 1 ≤ rs) :
     HasFrameChange Ω
       (treatedFrame (q := q) P rank R (hc.treatedRadius_bounds hL)
-        (e.endpointBlocks R.1.index) op.label
-        (bandUpdate ((2 : ℝ) ^ (R.1.1 : ℕ)) e op.before g₀))
+        (e.endpointBlocks R.val.index) op.label
+        (bandUpdate ((2 : ℝ) ^ (R.val.1 : ℕ)) e op.before g₀))
       (treatedFrame (q := q) P rank R (hc.treatedRadius_bounds hL)
-        (e.endpointBlocks R.1.index) op.label
-        (bandUpdate ((2 : ℝ) ^ (R.1.1 : ℕ)) e op.after g₀)) S r K rs ((L : ℝ) ^ (-30 : ℤ)) := by
+        (e.endpointBlocks R.val.index) op.label
+        (bandUpdate ((2 : ℝ) ^ (R.val.1 : ℕ)) e op.after g₀)) S r K rs ((L : ℝ) ^ (-30 : ℤ)) := by
   have hr := hc.treatedRadius_bounds hL
   classical
-  set n : ℝ := (2 : ℝ) ^ (R.1.1 : ℕ)
+  set n : ℝ := (2 : ℝ) ^ (R.val.1 : ℕ)
   set t := D * Real.log L with ht_def
-  set d := blockCorner n R.1.index with hd_def
+  set d := blockCorner n R.val.index with hd_def
   have hn : 0 < n := by positivity
   have hℓ : 0 < Real.log L := Real.log_pos (by exact_mod_cast hL)
   have ht : 0 < t := mul_pos hc.D_pos hℓ
@@ -365,13 +365,13 @@ theorem bandDeath_hasFrameChange (hD : IsAngularScale q G a A₀ m₀ 60 D L₀'
   have hε2 : 2 * ε₀ ≤ angularConstant / 2 := by
     have := hc.ε₀_small; have := hc.ε₀_pos; nlinarith [angularConstant_pos]
   obtain ⟨hfb, hmb, hdb, hFb⟩ := treatedFrame_spec (q := q) P rank R hc hL hlarge done hgb
-    (e.endpointBlocks R.1.index) op.label
+    (e.endpointBlocks R.val.index) op.label
   obtain ⟨hfa, hma, hda, hFa⟩ := treatedFrame_spec (q := q) P rank R hc hL hlarge done hga
-    (e.endpointBlocks R.1.index) op.label
+    (e.endpointBlocks R.val.index) op.label
   rw [homogenize_endpointBlocks] at hfb hfa
-  set fb := treatedGuide R.1.1 R.1.index t (e.endpointBlocks R.1.index) op.label
+  set fb := treatedGuide R.val.1 R.val.index t (e.endpointBlocks R.val.index) op.label
     (bandUpdate n e op.before g₀)
-  set fa := treatedGuide R.1.1 R.1.index t (e.endpointBlocks R.1.index) op.label
+  set fa := treatedGuide R.val.1 R.val.index t (e.endpointBlocks R.val.index) op.label
     (bandUpdate n e op.after g₀)
   obtain ⟨hV, hinc, hTfar, hTdiam⟩ := op.treated_frame_facts (ε₀ := ε₀) hop ht htn
     (by linarith [angularConstant_pos]) e g₀ d hfb hfa
@@ -383,8 +383,8 @@ theorem bandDeath_hasFrameChange (hD : IsAngularScale q G a A₀ m₀ 60 D L₀'
     rcases h2 with h2 | h2
     · exact absurd (h2.trans h1.symm) hp
     · exact h2
-  set Vb := treatedVertices k R.1.1 t (e.endpointBlocks R.1.index) fb
-  set Va := treatedVertices k R.1.1 t (e.endpointBlocks R.1.index) fa
+  set Vb := treatedVertices k R.val.1 t (e.endpointBlocks R.val.index) fb
+  set Va := treatedVertices k R.val.1 t (e.endpointBlocks R.val.index) fa
   have hVV : Vb = Va := Finset.ext fun z => by rw [hma, hmb, hV]
   set T : Finset (SquareLatticeVertex L L) :=
     Finset.univ.filter fun x => fb (cellCenterPos L x) ≠ fa (cellCenterPos L x)

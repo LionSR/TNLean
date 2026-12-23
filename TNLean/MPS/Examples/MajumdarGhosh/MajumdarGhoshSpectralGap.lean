@@ -615,7 +615,8 @@ theorem majumdarGhoshHamiltonian_spectral_gap {N : ℕ} (hN : Even N) (hN4 : 4 �
       ⟨?_, by simpa [WithLp.toLp_eq_zero] using hv.right⟩
     rw [Module.End.mem_eigenspace_iff, Matrix.toLpLin_apply, WithLp.ofLp_toLp]
     ext σ; have hσ := congrFun hid σ
-    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Matrix.toLin'_apply] at hσ
+    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Matrix.toLin'_apply',
+        Matrix.mulVecLin_apply] at hσ
     simp only [PiLp.smul_apply, smul_eq_mul]
     change ((parentRingInteraction majumdarGhoshTensor 3 N).hamiltonian *ᵥ v) σ = _
     linear_combination (4 / 3 : ℂ) * hσ.symm

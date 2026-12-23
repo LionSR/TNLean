@@ -71,11 +71,11 @@ noncomputable def stripPrefixBudgetConst (q R : ℕ) : ℝ :=
 /-- Prefix budgets grow linearly in width, including cuts inside a column. -/
 theorem cutLogBudget_stripSnakePrefix_le {q w : ℕ} (hq : 1 ≤ q) (hw : 1 ≤ w)
     (L R k : ℕ) :
-    ManyBody.cutLogBudget (fun X : AdmissibleSupport (rectangularDomain L w) R ↦ X.1) (fun _ ↦ q)
+    ManyBody.cutLogBudget (fun X : AdmissibleSupport (rectangularDomain L w) R ↦ X.val) (fun _ ↦ q)
         (snakePrefix L w k) ≤
       stripPrefixBudgetConst q R * w := by
   have hc : ((ManyBody.crossingTerms
-      (fun X : AdmissibleSupport (rectangularDomain L w) R ↦ X.1)
+      (fun X : AdmissibleSupport (rectangularDomain L w) R ↦ X.val)
       (snakePrefix L w k)).card : ℝ) ≤
       (((R + 1) * 2 ^ (2 * R * (R + 1))) * w : ℕ) := by
     exact_mod_cast card_crossingTerms_stripPrefix_le (snakePrefix L w k)
@@ -104,8 +104,8 @@ theorem surprisalTail_stripSnakePrefix_le {L w q R : ℕ} {J Δ : ℝ}
         (-(u / (32 * Real.sqrt ((1 + J / Δ) * (stripPrefixBudgetConst q R * w))))) := by
   let A := snakePrefix L w k
   let budget := Entropy.cutLogBudget
-    (ManyBody.crossingTerms (fun X : AdmissibleSupport (rectangularDomain L w) R ↦ X.1) A)
-    (Entropy.supportDim (fun _ : ↥(rectangularDomain L w) ↦ q) ∘ fun X ↦ X.1)
+    (ManyBody.crossingTerms (fun X : AdmissibleSupport (rectangularDomain L w) R ↦ X.val) A)
+    (Entropy.supportDim (fun _ : ↥(rectangularDomain L w) ↦ q) ∘ fun X ↦ X.val)
   have hb : budget ≤ stripPrefixBudgetConst q R * w :=
     cutLogBudget_stripSnakePrefix_le hq hw L R k
   have hb1 : 1 ≤ budget := Entropy.one_le_cutLogBudget _ _
@@ -116,7 +116,7 @@ theorem surprisalTail_stripSnakePrefix_le {L w q R : ℕ} {J Δ : ℝ}
   have hgap := hgap.posSemidef_sub_smul_one
       (ManyBody.Interaction.isHermitian_hamiltonian hh) hΩ hspan
   have ht := Entropy.surprisalTail_cut_le (n := fun _ : ↥(rectangularDomain L w) ↦ q)
-    (h := h.term) (D := fun X ↦ X.1) (B := A)
+    (h := h.term) (D := fun X ↦ X.val) (B := A)
     (fun X ↦ (h.mem X))
     hh hJ hhJ hΩ hΔ heig hgap (ManyBody.regionState_eq_partialTraceRight_cutVector A Ω).symm
     (ManyBody.regionState_isHermitian A Ω) u

@@ -247,13 +247,13 @@ def primaryBirthTemplate (o : ℝ × ℝ) (k ℓ p : ℕ) (Z : Finset (ℤ × �
   pieceCount_pos := Finset.card_pos.mpr hne
   polygon i :=
     let z := (primaryFragmentIndices o k ℓ p Z C a b j).equivFin.symm i
-    fragmentPolygon o k ℓ p a b j z.1 (nonempty_of_mem_primaryFragmentIndices z.2)
+    fragmentPolygon o k ℓ p a b j z.val (nonempty_of_mem_primaryFragmentIndices z.property)
   sample i := fragmentSample o k ℓ p a b j
-    ((primaryFragmentIndices o k ℓ p Z C a b j).equivFin.symm i).1
+    ((primaryFragmentIndices o k ℓ p Z C a b j).equivFin.symm i).val
   mem_sample i x := by
     rw [fragmentPolygon_region, primaryFragment_eq_Icc _ _ _ _ _ _ _ _
       (nonempty_of_mem_primaryFragmentIndices
-        ((primaryFragmentIndices o k ℓ p Z C a b j).equivFin.symm i).2)]
+        ((primaryFragmentIndices o k ℓ p Z C a b j).equivFin.symm i).property)]
     exact mem_fragmentSample_iff _ _ _ _ _ _ _ _ x
   piece_diameter i x hx y hy := by
     rw [fragmentPolygon_region] at hx hy
@@ -275,7 +275,7 @@ def primaryBirthTemplate (o : ℝ × ℝ) (k ℓ p : ℕ) (Z : Finset (ℤ × �
       refine ⟨(primaryFragmentIndices o k ℓ p Z C a b j).equivFin ⟨z, hz⟩, ?_⟩
       simpa using hx
     · rintro ⟨i, hi⟩
-      exact ⟨_, ((primaryFragmentIndices o k ℓ p Z C a b j).equivFin.symm i).2, hi⟩
+      exact ⟨_, ((primaryFragmentIndices o k ℓ p Z C a b j).equivFin.symm i).property, hi⟩
   scale := by
     push_cast
     exact hscale

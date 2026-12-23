@@ -463,7 +463,7 @@ lemma powerNormalization_pow_le_exp [NeZero L] {E₀ : ℝ} (hE₀ : 0 ≤ E₀)
         rw [powerNormalization_eq hE₀L, add_comm]
         exact Real.add_one_le_exp _
     _ = _ := by
-        rw [← Real.exp_nat_mul]
+        rw [← Real.exp_natCast_mul]
         ring_nf
 
 /-- **The size of `C^m` at the logarithmic power.** With `0 ≤ ε₀ ≤ n - 1`, `0 < η ≤ 1` and

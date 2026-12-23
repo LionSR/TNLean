@@ -454,7 +454,7 @@ theorem exists_isMeasurementConversion_inhomogeneousLongRange_tree
   obtain ⟨dig'⟩ : Nonempty (Fin D ↪ Cfg d (s - 1)) :=
     Function.Embedding.nonempty_of_card_le
       (by simpa only [Fintype.card_fin, Fintype.card_pi, Finset.prod_const,
-         Finset.card_univ] using le_pow_sub_one_of_mul_self_le hs hd hdim)
+         Finset.card_univ] using le_pow_sub_one_of_mul_self_le hs hdim)
   obtain ⟨enc⟩ : Nonempty (Fin (D * D) ↪ Cfg d s) :=
     Function.Embedding.nonempty_of_card_le (by simpa only [Fintype.card_fin, Fintype.card_pi,
       Finset.prod_const, Finset.card_univ] using hdim)

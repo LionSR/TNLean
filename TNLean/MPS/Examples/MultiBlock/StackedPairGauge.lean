@@ -114,7 +114,7 @@ def pairJ : Fin 2 → Fin 4 := ![0, 1]
 /-- The labelling of the adapted basis of the inner bond by the two weighted slots and the two
 remaining basis vectors. -/
 def pairRho : {s // s ∈ pairSlots} ⊕ Fin 2 ≃ Fin 4 where
-  toFun := Sum.elim (fun s => pairJ s.1) ![2, 3]
+  toFun := Sum.elim (fun s => pairJ s.val) ![2, 3]
   invFun
     | 0 => Sum.inl ⟨0, Finset.mem_univ 0⟩
     | 1 => Sum.inl ⟨1, Finset.mem_univ 1⟩
@@ -123,7 +123,7 @@ def pairRho : {s // s ∈ pairSlots} ⊕ Fin 2 ≃ Fin 4 where
   left_inv := by decide
   right_inv := by decide
 
-theorem pairRho_inl (s : {s // s ∈ pairSlots}) : pairRho (Sum.inl s) = pairJ s.1 := rfl
+theorem pairRho_inl (s : {s // s ∈ pairSlots}) : pairRho (Sum.inl s) = pairJ s.val := rfl
 
 /-- The two rank-one idempotents of the inner bond, over the integers: twice the Bell
 projectors. -/

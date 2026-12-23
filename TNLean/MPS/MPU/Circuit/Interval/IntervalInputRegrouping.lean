@@ -464,7 +464,7 @@ theorem minimalIntervalJointInitializedChildColumns_of_supported_individual {d D
       (CFC.sqrt (P m)) (CFC.sqrt (dualGramMetric (P k))))
     (by rwa [image_univ_intervalPacketSites])
         (by rwa [image_univ_intervalPacketSites]) hX hY using 1
-  all_goals congr!
+  congr!
 
 
 end MPUCircuit
