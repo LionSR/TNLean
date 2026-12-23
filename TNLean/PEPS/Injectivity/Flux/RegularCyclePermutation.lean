@@ -68,9 +68,7 @@ theorem regularProjectorTwistedRegionMatrix_cyclePermutation
       ((regularRegionCoordinatesEquiv R T hT htree o).symm c) θ := by
   rw [regularProjectorTwistedRegionMatrix_treeCycleAssignment_coordinates,
     regularProjectorTwistedRegionMatrix_treeCycleAssignment_coordinates]
-  congr 1
-  apply Finset.sum_congr rfl
-  intro x hx
+  refine congrArg (_ * ·) (Finset.sum_congr rfl fun x _ ↦ ?_)
   change (if c.1 = (fun e => x * θ e) ∧
       φ c.2.2.2 = (fun e => x * φ ω e * x⁻¹) then 1 else 0) = _
   rw [← hφ]

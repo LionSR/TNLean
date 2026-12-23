@@ -113,7 +113,8 @@ theorem orthogonal_of_isOrthogonalProjection_sum_eq_one {ι : Type*} [Fintype ι
   have hre_sum : ∑ k ∈ Finset.univ.erase i,
       (Matrix.trace ((P k * P i)ᴴ * (P k * P i))).re = 0 := by
     have := congrArg Complex.re htr
-    simpa [Complex.re_sum] using this
+    simpa only [Matrix.conjTranspose_mul, Finset.mem_univ, Finset.sum_erase_eq_sub, Complex.sub_re,
+      Complex.re_sum, Complex.zero_re] using this
   have hterm := (Finset.sum_eq_zero_iff_of_nonneg hnonneg).mp hre_sum j
     (Finset.mem_erase.mpr ⟨hij.symm, Finset.mem_univ j⟩)
   have hzero : P j * P i = 0 := by
@@ -360,7 +361,7 @@ theorem isNBlkInjective_succ_of_cyclicSector_ne {α : Type*} {D m : ℕ} [NeZero
     · intro M₁ M₂ _ _ h₁ h₂
       simpa [Matrix.mul_add, Matrix.add_mul] using Submodule.add_mem _ h₁ h₂
     · intro c M₁ _ h₁
-      simpa [Matrix.mul_smul, Matrix.smul_mul] using Submodule.smul_mem _ c h₁
+      simpa only [Matrix.mul_smul, Matrix.smul_mul] using Submodule.smul_mem _ c h₁
   -- Step 2: Left-spanning and right-spanning of transition vectors from sector `u₀` to sector `u`.
   have hLeftSpan : Submodule.span ℂ {y : Fin (dim u) → ℂ |
       ∃ (w₁ : Fin r → α) (x : Fin (dim u₀) → ℂ), L w₁ *ᵥ x = y} = ⊤ := by
@@ -584,9 +585,9 @@ theorem exists_cyclic_wordSpan_eq_of_isPeriodic {α : Type*} [Fintype α] {D D_j
       refine ⟨Ls, ?_, wordTupleSpanTop_of_card_eq_one_of_isNBlkInjective B hm1 hBlk0⟩
       dsimp only [periodicWordSpanBound, Ls]
       rw [hm1, mul_one]
-      have h1 : 1 ≤ 6 * D ^ 2 := by nlinarith
+      have h1 : 1 ≤ 6 * D ^ 2 := by nlinarith only [hD_pos]
       have h2 : D ^ 2 + 2 * D - 3 ≤ 6 * D ^ 2 := by
-        have hq : D ^ 2 + 2 * D ≤ 6 * D ^ 2 := by nlinarith
+        have hq : D ^ 2 + 2 * D ≤ 6 * D ^ 2 := by nlinarith only []
         omega
       exact max_le h1 h2
     · have hm2 : 2 ≤ m := by omega
@@ -651,8 +652,8 @@ theorem exists_cyclic_wordSpan_eq_of_isPeriodic {α : Type*} [Fintype α] {D D_j
         dsimp only [L₀, kStar]
         rcases eq_or_lt_of_le hsStar_pos with hs1 | hs2
         · rw [← hs1]; decide
-        · have : 3 ≤ sStar ^ 2 + 2 * sStar := by nlinarith
-          have : 2 * sStar ≤ sStar ^ 2 + 1 := by nlinarith
+        · have : 3 ≤ sStar ^ 2 + 2 * sStar := by nlinarith only [hs2]
+          have : 2 * sStar ≤ sStar ^ 2 + 1 := by nlinarith only []
           omega
       refine ⟨(m - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))), ?_,
         wordTupleSpanTop_threeBlock_mul_pred_of_blocksNotGaugePhaseEquiv_c1 B hIrr

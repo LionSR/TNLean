@@ -77,8 +77,9 @@ theorem place_mem_unitaryGroup (R : Finset V)
     ManyBody.place (X := fun _ ↦ Fin _) R W ∈ Matrix.unitaryGroup (V → Fin d) ℂ := by
   classical
   rw [place_eq_regionConfigEquiv]
-  exact Matrix.reindex_mem_unitaryGroup (regionConfigEquiv (d := d) R).symm _
+  have h := Matrix.reindex_mem_unitaryGroup (regionConfigEquiv (d := d) R).symm _
     (Matrix.kronecker_mem_unitary hW (one_mem _))
+  rwa [Matrix.reindex_apply, Equiv.symm_symm] at h
 
 omit [Group G] in
 private theorem openWeight_congr (R : Finset V)

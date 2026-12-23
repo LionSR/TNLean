@@ -41,7 +41,8 @@ theorem graphOrientedIncidentMatrix_one (U : G →* Matrix X X ℂ)
     graphOrientedIncidentMatrix (Γ := Γ) U o v 1 = 1 := by
   classical
   ext σ η
-  simp [graphOrientedIncidentMatrix, Matrix.one_apply, eq_comm, Fintype.prod_boole, ← funext_iff]
+  simp only [graphOrientedIncidentMatrix, inv_one, map_one, Matrix.one_apply, eq_comm, ite_self,
+    Fintype.prod_boole, ← funext_iff]
 
 /-- Transposing the inverse on outgoing legs reverses the inverse product,
 so the full oriented action is multiplicative. -/
@@ -73,16 +74,18 @@ def graphOrientedIncidentRepresentation (U : G →* Matrix X X ℂ)
     (o : Edge Γ → Bool) (v : V) :
     Representation ℂ G ((IncidentEdge Γ v → X) → ℂ) :=
   Matrix.toLinAlgEquiv'.toMonoidHom.comp
-    { toFun := graphOrientedIncidentMatrix U o v
-      map_one' := graphOrientedIncidentMatrix_one U o v
-      map_mul' := graphOrientedIncidentMatrix_mul U o v }
+    ({ toFun := graphOrientedIncidentMatrix U o v
+       map_one' := graphOrientedIncidentMatrix_one U o v
+       map_mul' := graphOrientedIncidentMatrix_mul U o v } :
+      G →* Matrix (IncidentEdge Γ v → X) (IncidentEdge Γ v → X) ℂ)
 
 /-- The incident representation acts by its explicit oriented matrix. -/
 @[simp]
 theorem graphOrientedIncidentRepresentation_apply (U : G →* Matrix X X ℂ)
     (o : Edge Γ → Bool) (v : V)
     (g : G) (x : (IncidentEdge Γ v → X) → ℂ) :
-    graphOrientedIncidentRepresentation U o v g x = graphOrientedIncidentMatrix U o v g *ᵥ x := rfl
+    graphOrientedIncidentRepresentation U o v g x = graphOrientedIncidentMatrix U o v g *ᵥ x :=
+  Matrix.mulVecLin_apply _ _
 
 variable [Fintype G]
 attribute [local instance] Representation.invertibleFintypeCardComplex
@@ -162,7 +165,13 @@ theorem graphOrientedNumberedIncidentRepresentation_apply
     (x : (IncidentEdge Γ v → Fin (Fintype.card X)) → ℂ) :
     graphOrientedNumberedIncidentRepresentation U o v g x =
       (graphNumberedVirtualCoeffEquiv X v).symm
-        (graphOrientedIncidentRepresentation U o v g (graphNumberedVirtualCoeffEquiv X v x)) := rfl
+        (graphOrientedIncidentRepresentation U o v g (graphNumberedVirtualCoeffEquiv X v x)) := by
+  have key (f : Module.End ℂ ((IncidentEdge Γ v → X) → ℂ)) :
+      (graphNumberedVirtualCoeffEquiv X v).symm.conjAlgEquiv ℂ f x =
+        (graphNumberedVirtualCoeffEquiv X v).symm (f (graphNumberedVirtualCoeffEquiv X v x)) :=
+    rfl
+  rw [graphOrientedNumberedIncidentRepresentation, MonoidHom.comp_apply]
+  exact key _
 
 /-- The coefficient map of the actual numbered graph tensor is the incident
 averaging projector, with precisely its virtual and physical coordinate changes.
@@ -181,12 +190,11 @@ theorem localTensorMap_numberedGraphOrientedAveragingTensor_one
   funext s
   simp only [localTensorMap, Fintype.linearCombination_apply, Finset.sum_apply,
     Pi.smul_apply, smul_eq_mul]
-  change (∑ η : IncidentEdge Γ v → Fin (Fintype.card X),
-      x η * graphOrientedAveragingSite U 1 o v
-        (fun f => (Fintype.equivFin X).symm (η f)) ((e v).symm s)) =
-    ∑ ξ : IncidentEdge Γ v → X,
-      graphOrientedAveragingSite U 1 o v ξ ((e v).symm s) *
-        x (fun f => Fintype.equivFin X (ξ f))
+  have key (T : ((IncidentEdge Γ v → X) → ℂ) →ₗ[ℂ] ((IncidentEdge Γ v → X) → ℂ)) :
+      ((graphNumberedPhysicalCoeffEquiv e v).toLinearMap ∘ₗ T ∘ₗ
+        (graphNumberedVirtualCoeffEquiv X v).toLinearMap) x s =
+      T (fun ξ => x fun f => Fintype.equivFin X (ξ f)) ((e v).symm s) := rfl
+  refine Eq.trans ?_ ((key _).trans (regularSiteMap_apply _ _ _)).symm
   have h := Equiv.sum_comp (graphNumberedVirtualConfigEquiv (Γ := Γ) X v).symm
     (fun η : IncidentEdge Γ v → Fin (Fintype.card X) =>
       x η * graphOrientedAveragingSite U 1 o v
@@ -194,7 +202,8 @@ theorem localTensorMap_numberedGraphOrientedAveragingTensor_one
   have hequiv (ξ : IncidentEdge Γ v → X) :
       (graphNumberedVirtualConfigEquiv (Γ := Γ) X v).symm ξ =
         fun f => Fintype.equivFin X (ξ f) := rfl
-  simpa only [hequiv, Equiv.symm_apply_apply, mul_comm] using h.symm
+  simp only [hequiv, Equiv.symm_apply_apply] at h
+  exact h.symm.trans (Finset.sum_congr rfl fun ξ _ => mul_comm _ _)
 
 /-- G-injectivity of the canonical actual graph tensor, stated directly for
 its `LocalVirtualConfig` coefficient map. The representation is the oriented
@@ -211,7 +220,9 @@ theorem isGInjective_numberedGraphOrientedAveragingTensor_one
   rw [regularSiteMap_graphOrientedAveragingSite] at hT
   have h : IsGInjective (graphOrientedNumberedIncidentRepresentation U o v)
       ((graphOrientedIncidentRepresentation U o v).averageMap ∘ₗ E.toLinearMap) :=
-    hT.comp_virtualEquiv E fun _ _ => E.apply_symm_apply _
+    hT.comp_virtualEquiv E fun g x => by
+      rw [graphOrientedNumberedIncidentRepresentation_apply]
+      exact E.apply_symm_apply _
   exact h.comp_equiv (graphNumberedPhysicalCoeffEquiv e v)
 
 end NumberedCoordinates

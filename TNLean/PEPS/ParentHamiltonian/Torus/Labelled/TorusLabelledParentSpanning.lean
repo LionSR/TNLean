@@ -349,8 +349,11 @@ private theorem physicalMapSite_averaging_plaquetteHalfAvgSite (U : G →* Matri
     rw [localSiteMap_representationAveragingSite] at hinv
     exact LinearMap.ext fun x ↦ apply_averageMap_of_forall_comp_eq hinv x
   · ext x s
-    simp [localSiteMap_apply, DependentBondNetwork.physicalMapSite, plaquetteHalfAvgSite, hv,
-      identitySite, LinearMap.toMatrix'_apply, Pi.single_apply]
+    simp only [localSiteMap_representationAveragingSite, Representation.averageMap,
+      LinearMap.coe_comp, LinearMap.coe_single, Function.comp_apply, localSiteMap_apply,
+      DependentBondNetwork.physicalMapSite, LinearMap.toMatrix'_apply, plaquetteHalfAvgSite, hv,
+      ↓reduceIte, identitySite, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq, Finset.mem_univ,
+      Pi.single_apply, Finset.sum_ite_eq']
 
 private theorem plaquetteHalfAvgSite_cut_eq_exposed
     (U : G →* Matrix V V ℂ) (a : V → V → V → V → Fin d → ℂ)
@@ -495,6 +498,11 @@ private theorem plaquetteHalfAvgSite_cut_eq_exposed
         simpa [γ, eS, plaquetteEndpointSplit, eCut, plaquetteOuterEndpoint, hnot,
           Equiv.sumArrowEquivProdArrow] using
           congrArg (fun z ↦ Sum.elim θ (fun p ↦ α p.1 p.2) z) hcut
+      have htuple (v : TV) :
+          torusLocalTupleEquiv v (endpointSiteEquiv tTail tHead (fun _ ↦ V) γ v) =
+            (γ ((v, true), true), γ ((v, false), false), γ (((v.1, v.2 - 1), true), false),
+              γ (((v.1 - 1, v.2), false), true)) := rfl
+      rw [htuple]
       have hsx : q.1 + 1 - 1 = q.1 := add_sub_cancel_right q.1 1
       have hsy : q.2 + 1 - 1 = q.2 := add_sub_cancel_right q.2 1
       fin_cases i

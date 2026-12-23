@@ -103,8 +103,11 @@ theorem torusLabelledPlaquetteProjector_trivialProduct {w h d : ℕ} [NeZero w] 
     · have horth : ∀ v ∈ torusLabelledPlaquetteGroundSpace aC q,
           star v ⬝ᵥ Pi.single σ (1 : ℂ) = 0 := fun v hv ↦
         Submodule.span_induction (fun u hu ↦ by
-          rcases hu with ⟨θ, rfl⟩; rw [hopen θ]; simp [dotProduct, Pi.single_apply, hσ])
-          (by simp) (fun _ _ _ _ hx hy ↦ by rw [star_add, add_dotProduct, hx, hy, add_zero])
+          rcases hu with ⟨θ, rfl⟩; rw [hopen θ]; simp only [dotProduct, Pi.star_apply,
+            Pi.single_apply, RCLike.star_def, MonoidWithZeroHom.map_ite_one_zero, mul_ite, mul_one,
+            mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, hσ])
+          (by simp only [star_zero, dotProduct_single, Pi.zero_apply,
+             mul_one]) (fun _ _ _ _ hx hy ↦ by rw [star_add, add_dotProduct, hx, hy, add_zero])
           (fun _ _ _ hx ↦ by rw [star_smul, smul_dotProduct, hx, smul_zero]) hv
       rw [torusLabelledPlaquetteProjector_mulVec_eq_self_of_orthogonal aC q horth]
       funext x; rw [Matrix.mulVec_diagonal]; by_cases hx : x = σ <;> simp [hx, hσ]
@@ -129,7 +132,9 @@ theorem hamiltonian_trivialProduct_eq_diagonal {w h d : ℕ} [NeZero w] [NeZero 
     by_cases hστ : σ = τ
     · subst hστ; simp only [Matrix.diagonal_apply_eq]
       have hiff : (fun v : {v // v ∈ torusLabelledPlaquetteRegion q} ↦ σ v.1) = 0 ↔
-          ¬ ∃ v ∈ torusLabelledPlaquetteRegion q, σ v ≠ 0 := by simp [funext_iff]
+          ¬ ∃ v ∈ torusLabelledPlaquetteRegion q, σ v ≠ 0 := by simp only [funext_iff,
+            Pi.zero_apply, Subtype.forall, Prod.forall, ne_eq, Prod.exists, not_exists, not_and,
+            Decidable.not_not]
       by_cases h : ∃ v ∈ torusLabelledPlaquetteRegion q, σ v ≠ 0 <;> simp [hiff, h]
     · rw [Matrix.diagonal_apply_ne _ hστ]; split_ifs with hout
       · exact Matrix.diagonal_apply_ne _ fun heq ↦ hστ (funext fun v ↦
@@ -138,7 +143,8 @@ theorem hamiltonian_trivialProduct_eq_diagonal {w h d : ℕ} [NeZero w] [NeZero 
   rw [ManyBody.Interaction.hamiltonian_ofPlace]
   simp_rw [torusLabelledPlaquetteProjector_trivialProduct, hplace]
   ext σ τ; rw [Matrix.sum_apply, Matrix.diagonal_apply]; simp only [Matrix.diagonal_apply]
-  by_cases hστ : σ = τ <;> simp [hστ, plaquetteEnergy]
+  by_cases hστ : σ = τ <;> simp only [hστ, ↓reduceIte, ne_eq, Prod.exists, Finset.sum_boole,
+    plaquetteEnergy, Finset.sum_const_zero]
 
 end TrivialProductWitness
 
@@ -159,14 +165,25 @@ private theorem tensorSum_diagonal_eigenvector {C Anc : Type*} [Fintype C] [Deci
       E σ * (if σ' = σ then 1 else 0) * Ω.ofLp r := by
     simp only [Matrix.mulVec, dotProduct, Matrix.kroneckerMap_apply, Fintype.sum_prod_type,
       Matrix.diagonal_apply, Matrix.one_apply, physicalStateProduct, EuclideanSpace.basisFun_apply]
-    rw [Finset.sum_eq_single σ (fun a _ ha ↦ by simp [ha]) (by simp),
-      Finset.sum_eq_single r (fun b _ hb ↦ by simp [Ne.symm hb]) (by simp)]
+    rw [Finset.sum_eq_single σ (fun a _ ha ↦ by simp only [mul_ite, mul_one, mul_zero, ne_eq, ha,
+      not_false_eq_true, PiLp.single_eq_of_ne, zero_mul,
+      Finset.sum_const_zero]) (by simp only [Finset.mem_univ,
+      not_true_eq_false, mul_ite, mul_one, mul_zero, PiLp.single_eq_same, one_mul, ite_mul,
+      zero_mul, Finset.sum_ite_eq, ↓reduceIte, ite_eq_right_iff, mul_eq_zero, IsEmpty.forall_iff]),
+      Finset.sum_eq_single r (fun b _ hb ↦ by simp only [Ne.symm hb, ↓reduceIte, mul_zero,
+        PiLp.single_eq_same, one_mul, zero_mul]) (by simp only [Finset.mem_univ,
+        not_true_eq_false, ↓reduceIte, mul_one, PiLp.single_eq_same, one_mul, ite_mul, zero_mul,
+        ite_eq_right_iff, mul_eq_zero, IsEmpty.forall_iff])]
     by_cases hss : σ' = σ <;> simp [hss]
   have h2 : (Matrix.kroneckerMap (· * ·) (1 : Matrix C C ℂ) Hanc *ᵥ
       (physicalStateProduct (EuclideanSpace.basisFun C ℂ σ) Ω).ofLp) (σ', r) = 0 := by
     simp only [Matrix.mulVec, dotProduct, Matrix.kroneckerMap_apply, Fintype.sum_prod_type,
       Matrix.one_apply, physicalStateProduct, EuclideanSpace.basisFun_apply]
-    rw [Finset.sum_eq_single σ' (fun a _ ha ↦ by simp [Ne.symm ha]) (by simp)]
+    rw [Finset.sum_eq_single σ' (fun a _ ha ↦ by simp only [Ne.symm ha, ↓reduceIte, zero_mul,
+      PiLp.single_apply, ite_mul, one_mul, mul_ite, mul_zero, ite_self,
+      Finset.sum_const_zero]) (by simp only [Finset.mem_univ,
+      not_true_eq_false, ↓reduceIte, one_mul, PiLp.single_apply, ite_mul, zero_mul, mul_ite,
+      mul_zero, Finset.sum_ite_irrel, Finset.sum_const_zero, ite_eq_right_iff, IsEmpty.forall_iff])]
     by_cases hss : σ' = σ
     · subst hss; simpa [Matrix.mulVec, dotProduct] using congrFun hHancΩ r
     · simp [hss]
@@ -211,7 +228,10 @@ theorem exists_ancillaGroundState_of_unitary_conj_tensorSum
       funext ⟨c, r⟩
       simp only [Matrix.mulVec, dotProduct, Matrix.kroneckerMap_apply, Fintype.sum_prod_type, v,
         Matrix.one_apply, mul_ite, mul_one, mul_zero, ite_mul, zero_mul, Pi.zero_apply]
-      rw [Finset.sum_eq_single c₀ (fun c' _ hc' ↦ by simp [hc']) (by simp),
+      rw [Finset.sum_eq_single c₀ (fun c' _ hc' ↦ by simp only [hc', ↓reduceIte,
+        Finset.sum_const_zero]) (by simp only [Finset.mem_univ,
+        not_true_eq_false, ↓reduceIte, one_mul, Finset.sum_ite_eq, mul_eq_zero,
+        IsEmpty.forall_iff]),
         Finset.sum_eq_single r (fun r' _ hr' ↦ by simp [Ne.symm hr']) (by simp)]
       have hc₀' : Hc c c₀ = 0 := by simpa [Matrix.mulVec_single_one] using congrFun hc₀ c
       simp [hc₀']
@@ -250,8 +270,9 @@ theorem exists_ancillaGroundState_of_unitary_conj_tensorSum
     rwa [hAψ₀, zero_add] at hsum_zero
   have hψ₀_vanish (c : C) (hc : c ≠ c₀) (r : Anc) : ψ₀ (c, r) = 0 :=
     hkerC (fun c' ↦ ψ₀ (c', r)) (funext fun c' ↦ by
-      simpa [Matrix.mulVec, dotProduct, Matrix.kroneckerMap_apply, Fintype.sum_prod_type,
-        Matrix.one_apply, mul_ite, mul_one, mul_zero, ite_mul, zero_mul] using
+      simpa only [Matrix.mulVec, dotProduct, Pi.zero_apply, Matrix.kroneckerMap_apply,
+        Matrix.one_apply, mul_ite, mul_one, mul_zero, ite_mul, zero_mul, Fintype.sum_prod_type,
+        Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte] using
         congrFun hAψ₀ (c', r)) c hc
   let Ω : EuclideanSpace ℂ Anc := WithLp.toLp 2 (fun r ↦ ψ₀ (c₀, r))
   have hψ₀_prod :
@@ -263,17 +284,21 @@ theorem exists_ancillaGroundState_of_unitary_conj_tensorSum
     have h1 : star ψ₀ ⬝ᵥ ψ₀ = 1 := by
       dsimp only [ψ₀]
       rw [Matrix.star_mulVec, ← Matrix.dotProduct_mulVec, Matrix.mulVec_mulVec, hM.1,
-        Matrix.one_mulVec]; simp [dotProduct, Pi.single_apply]
+        Matrix.one_mulVec]; simp only [dotProduct, Pi.star_apply, Pi.single_apply, RCLike.star_def,
+          MonoidWithZeroHom.map_ite_one_zero, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq',
+          Finset.mem_univ, ↓reduceIte]
     have h2 : star ψ₀ ⬝ᵥ ψ₀ = star Ω.ofLp ⬝ᵥ Ω.ofLp := by
       rw [hψ₀_prod]; simp only [dotProduct, Pi.star_apply, Fintype.sum_prod_type,
         physicalStateProduct, EuclideanSpace.basisFun_apply, star_mul']
       rw [Finset.sum_eq_single c₀ (fun c _ hc ↦ by simp [hc]) (by simp)]; simp
     have h3 : RCLike.re (star Ω.ofLp ⬝ᵥ Ω.ofLp) = 1 := by
       simpa using congrArg Complex.re (h2.symm.trans h1)
-    rw [Matrix.re_star_dotProduct_self_eq_norm_sq] at h3; simpa using h3
-  refine ⟨hHanc_psd, Ω, by nlinarith [norm_nonneg Ω], hψ₀_prod, funext fun r ↦ ?_⟩
-  simpa [Matrix.mulVec, dotProduct, Matrix.kroneckerMap_apply, Fintype.sum_prod_type,
-    Matrix.one_apply, ite_mul, one_mul, zero_mul, Ω] using congrFun hBψ₀ (c₀, r)
+    rw [Matrix.re_star_dotProduct_self_eq_norm_sq] at h3; simpa only [sq_eq_one_iff,
+      PiLp.continuousLinearEquiv_symm_apply, WithLp.toLp_ofLp] using h3
+  refine ⟨hHanc_psd, Ω, by nlinarith only [hnorm_sq, norm_nonneg Ω], hψ₀_prod, funext fun r ↦ ?_⟩
+  simpa only [Matrix.mulVec, dotProduct, Pi.zero_apply, Matrix.kroneckerMap_apply, Matrix.one_apply,
+    ite_mul, one_mul, zero_mul, Fintype.sum_prod_type, Finset.sum_ite_irrel, Finset.sum_const_zero,
+    Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte] using congrFun hBψ₀ (c₀, r)
 
 end AncillaPositivity
 
@@ -325,7 +350,8 @@ private theorem plaquetteEnergy_eq_zero_iff {w h d : ℕ} [NeZero w] [NeZero h] 
   refine ⟨fun h0 ↦ funext fun v ↦ ?_, fun h0 ↦ h0 ▸ plaquetteEnergy_zero⟩
   by_contra hv
   have hpos : 0 < plaquetteEnergy w h σ := Finset.card_pos.mpr ⟨v, Finset.mem_filter.mpr
-    ⟨Finset.mem_univ v, v, by simp [torusLabelledPlaquetteRegion], hv⟩⟩
+    ⟨Finset.mem_univ v, v, by simp only [torusLabelledPlaquetteRegion, Prod.mk.eta,
+      Finset.mem_insert, Finset.mem_singleton, true_or], hv⟩⟩
   omega
 
 private theorem plaquetteEnergy_update_single {w h d : ℕ} [NeZero w] [NeZero h]
@@ -362,14 +388,12 @@ private theorem plaquetteEnergy_ge_five_of_two_ne_zero {w h d : ℕ} [NeZero w] 
         exact zmod_natCast_ne_zero (n := n) (k := 2) (by decide) (Fact.out (p := 2 < n)) h2
   have hneP : plaquettesOf p₁ ≠ plaquettesOf p₂ := by
     intro heq; rw [plaquettesOf_eq, plaquettesOf_eq] at heq
-    have hx : ({p₁.1, p₁.1 - 1} : Finset (ZMod w)) = {p₂.1, p₂.1 - 1} := by
-      ext a; have := Finset.ext_iff.mp heq (a, p₁.2); have := Finset.ext_iff.mp heq (a, p₂.2)
-      simp only [Finset.mem_product, Finset.mem_insert, Finset.mem_singleton, true_or,
-        and_true] at *; tauto
-    have hy : ({p₁.2, p₁.2 - 1} : Finset (ZMod h)) = {p₂.2, p₂.2 - 1} := by
-      ext b; have := Finset.ext_iff.mp heq (p₁.1, b); have := Finset.ext_iff.mp heq (p₂.1, b)
-      simp only [Finset.mem_product, Finset.mem_insert, Finset.mem_singleton, true_or,
-        true_and] at *; tauto
+    have hx := congrArg (Finset.image Prod.fst) heq
+    have hy := congrArg (Finset.image Prod.snd) heq
+    rw [Finset.product_image_fst (Finset.insert_nonempty _ _),
+      Finset.product_image_fst (Finset.insert_nonempty _ _)] at hx
+    rw [Finset.product_image_snd (Finset.insert_nonempty _ _),
+      Finset.product_image_snd (Finset.insert_nonempty _ _)] at hy
     exact hne (Prod.ext (hpair_inj p₁.1 p₂.1 hx) (hpair_inj p₁.2 p₂.2 hy))
   obtain ⟨q₂, hq₂, hq₂_not⟩ := Finset.not_subset.mp fun hsub ↦
     hneP (Finset.eq_of_subset_of_card_le hsub (by rw [card_plaquettesOf, card_plaquettesOf])).symm
@@ -409,13 +433,17 @@ private theorem plaquetteEnergy_two_adj_horiz {w h d : ℕ} [NeZero w] [NeZero h
     have hq1 : (∃ v ∈ torusLabelledPlaquetteRegion q, σ v ≠ 0) ↔
         q ∈ plaquettesOf u ∪ plaquettesOf u' := by
       simp only [Finset.mem_union, plaquettesOf, Finset.mem_filter, Finset.mem_univ, true_and]
-      exact ⟨fun ⟨v, hv, hne⟩ ↦ by rcases (hsupp v).mp hne with rfl | rfl <;> tauto,
+      exact ⟨fun ⟨v, hv, hne⟩ ↦ by
+          rcases (hsupp v).mp hne with rfl | rfl
+          · exact Or.inl hv
+          · exact Or.inr hv,
         fun hq ↦ by rcases hq with hu | hu'
                     · exact ⟨u, hu, (hsupp u).mpr (Or.inl rfl)⟩
                     · exact ⟨u', hu', (hsupp u').mpr (Or.inr rfl)⟩⟩
     rw [hq1, plaquettesOf_eq, plaquettesOf_eq]
     simp only [u', Finset.mem_union, Finset.mem_product, Finset.mem_insert, Finset.mem_singleton,
-      add_sub_cancel_right]; tauto
+      add_sub_cancel_right, ← or_and_right]
+    exact and_congr_left fun _ ↦ by clear hsupp hq1; tauto
   have hcard_eq : plaquetteEnergy w h σ =
       ({u.1 - 1, u.1, u.1 + 1} : Finset (ZMod w)).card * 2 := by
     unfold plaquetteEnergy; rw [hfilt, Finset.card_product, Finset.card_pair (zmod_ne_sub_one u.2)]
@@ -592,7 +620,7 @@ theorem not_exists_unitary_conj_plaquetteProjector_two_by_two
     have hcard : Fintype.card nzC = d ^ 4 - 1 := by
       rw [Fintype.card_subtype_compl, Fintype.card_fun, Fintype.card_fin]
       simp [TorusVertex, ZMod.card]
-    simpa [hcard] using hli.fintype_card_le_finrank
+    simpa only [tsub_le_iff_right, ge_iff_le, hcard] using hli.fintype_card_le_finrank
   let S1 := Finset.univ.filter fun τ : TorusVertex 4 4 → Fin d ↦ plaquetteEnergy 4 4 τ = 4
   have hE4_le : Module.finrank ℂ E4 ≤ S1.card := by
     let φ : E4 →ₗ[ℂ] ({τ // τ ∈ S1} → ℂ) :=
@@ -607,7 +635,8 @@ theorem not_exists_unitary_conj_plaquetteProjector_two_by_two
             Matrix.smul_mulVec, Matrix.one_mulVec, Pi.smul_apply, smul_eq_mul] at h0
           exact (mul_eq_zero.mp (by simpa [sub_mul] using h0)).resolve_left
             (sub_ne_zero.mpr (by exact_mod_cast h4))
-    simpa [Module.finrank_pi, Fintype.card_coe] using LinearMap.finrank_le_finrank_of_injective hinj
+    simpa only [ge_iff_le, Module.finrank_fintype_fun_eq_card,
+      Fintype.card_coe] using LinearMap.finrank_le_finrank_of_injective hinj
   have hS1_le : S1.card ≤ 16 * (d - 1) := by
     let f : TorusVertex 4 4 × {s : Fin d // s ≠ 0} → (TorusVertex 4 4 → Fin d) :=
       fun p ↦ Function.update 0 p.1 p.2.1
@@ -626,9 +655,12 @@ theorem not_exists_unitary_conj_plaquetteProjector_two_by_two
       _ = 16 * (d - 1) := by
           rw [Finset.card_univ, Fintype.card_prod, Fintype.card_subtype_compl, Fintype.card_fin]
           simp [TorusVertex, ZMod.card]
-  have hd2 : 9 ≤ d * d := by nlinarith
-  have hd4 : d ^ 4 = (d * d) * (d * d) := by ring
-  have h16 : 16 * d < d ^ 4 := by nlinarith
+  have hd2 : 9 ≤ d * d := Nat.mul_le_mul hd hd
+  have hd3 : 3 * d ≤ d * d := Nat.mul_le_mul_right d hd
+  have h16 : 16 * d < d ^ 4 := by
+    have hd4 := Nat.mul_le_mul_right (d * d) hd2
+    rw [show d ^ 4 = (d * d) * (d * d) by ring]
+    omega
   omega
 
 end ArbitraryUnitaryNoGo
@@ -697,7 +729,8 @@ theorem not_exists_depthOne_conj_plaquetteProjector {d : ℕ} [NeZero d] (hd : 2
         ∏ v : TorusVertex w h, ω v (rA v) := by
       rw [Matrix.mulVec_single_one]
       exact (twoByTwoDepthOneRenormMatrix_apply tile Uloc (0, rA) 0).trans rfl
-    simpa [hL, physicalStateProduct, EuclideanSpace.basisFun_apply] using
+    simpa only [physicalStateProduct, EuclideanSpace.basisFun_apply, PiLp.single_apply, ite_mul,
+      one_mul, zero_mul, ↓reduceIte, hL] using
       (congrFun hM0 (0, rA)).symm
   have hU_mul (v : TorusVertex w h) : (U v)ᴴ * U v = 1 := by
     simpa only [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff'.mp (Uloc v).2
@@ -734,12 +767,12 @@ theorem not_exists_depthOne_conj_plaquetteProjector {d : ℕ} [NeZero d] (hd : 2
         rw [Finset.prod_insert ha]
         exact (mul_le_mul_of_nonneg_right (hω_le a)
           (Finset.prod_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)).trans
-          (by simpa using ih)
+          (by simpa only [one_mul] using ih)
     have hprod_lt : (∏ u : TorusVertex w h, ∑ r : Fin 3 → Fin d, ‖ω u r‖ ^ 2) < 1 := by
       rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ v)]
       exact lt_of_le_of_lt (mul_le_of_le_one_right (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
         (hrest _)) hlt
-    linarith
+    linarith only [hω_prod_one, hprod_lt]
   have hU_zero (v : TorusVertex w h) (α : Fin 4 → Fin d) :
       U v α 0 = (if α 0 = 0 then 1 else 0) * ω v (Fin.tail α) := by
     have hα : α = Fin.cons (α 0) (Fin.tail α) := (Fin.cons_self_tail α).symm
@@ -750,7 +783,7 @@ theorem not_exists_depthOne_conj_plaquetteProjector {d : ℕ} [NeZero d] (hd : 2
           ‖U v (Fin.cons s r) 0‖ ^ 2) = 0 := by
         have hcn := hcol_norm v
         rw [← Finset.add_sum_erase _ _ (Finset.mem_univ (0 : Fin d))] at hcn
-        change (∑ r : Fin 3 → Fin d, ‖ω v r‖ ^ 2) + _ = 1 at hcn; linarith [hω_one v]
+        change (∑ r : Fin 3 → Fin d, ‖ω v r‖ ^ 2) + _ = 1 at hcn; linarith only [hcn, hω_one v]
       have h1 := (Finset.sum_eq_zero_iff_of_nonneg (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦
         sq_nonneg _)).mp hsum0 (α 0) (Finset.mem_erase.mpr ⟨h0, Finset.mem_univ _⟩)
       have h2 := (Finset.sum_eq_zero_iff_of_nonneg (fun _ _ ↦ sq_nonneg _)).mp h1 (Fin.tail α)
@@ -869,7 +902,8 @@ theorem not_exists_depthOne_conj_plaquetteProjector {d : ℕ} [NeZero d] (hd : 2
       by_contra hnot
       have hbad : (kitaevCornerEquiv i₁).1 = 0 ∨ (kitaevCornerEquiv i₂).1 = 1 := by
         have h1 := fin2_eq_zero_or_one (kitaevCornerEquiv i₁).1
-        have h2 := fin2_eq_zero_or_one (kitaevCornerEquiv i₂).1; tauto
+        have h2 := fin2_eq_zero_or_one (kitaevCornerEquiv i₂).1
+        exact h1.imp_right fun h1 ↦ h2.resolve_left fun h2 ↦ hnot ⟨h1, h2⟩
       have hdisj := disjoint_plaquettesOf_tiled_horiz hw3 u i₁ i₂ hbad
       have h8 : 8 ≤ plaquetteEnergy (w * 2) (h * 2) (twoCfg u τ₁ τ₂) := by
         calc 8 = (plaquettesOf (tile (u, i₁))).card +

@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import TNLean.Algebra.InstanceShortcuts
 import TNLean.MPS.Preparation.BlockSum.RepeatedOverlappingBlockWeights
 import TNLean.MPS.Preparation.Polar.PolarCompression
 import QICLean.Analysis.Norm.IdempotentTracePerturbation
@@ -112,7 +113,8 @@ private theorem polar_column_gram [DecidableEq n] [∀ k, DecidableEq (κ k)]
     · rw [Matrix.smul_mul, Matrix.mul_assoc, hiso, Matrix.mul_one]
     · intro k _ hkj
       rw [Matrix.smul_mul, Matrix.mul_assoc, horth k j hkj, Matrix.mul_zero, smul_zero]
-    · simp
+    · simp only [Finset.mem_univ, not_true_eq_false, Complex.coe_smul, Matrix.smul_mul,
+        smul_eq_zero, IsEmpty.forall_iff]
   change ∑ k, (((c j : ℂ)⁻¹) • ((L k)ᴴ * P * L j))ᴴ *
       (((c j : ℂ)⁻¹) • ((L k)ᴴ * P * L j)) = _
   have hG := column_gram L P hQP j (c j)⁻¹
@@ -159,7 +161,7 @@ private theorem trace_transfer_eq_gram {α : Type*} [Fintype α] {D : ℕ} (X : 
 private def weightedGramTraceLM {D : ℕ} (σ : Matrix (Fin D) (Fin D) ℂ) :
     Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ →ₗ[ℂ] ℂ where
   toFun G := ∑ a, ∑ c, ∑ t, σ c t * G (a, t) (a, c)
-  map_add' G H := by simp [Matrix.add_apply, mul_add, Finset.sum_add_distrib]
+  map_add' G H := by simp only [Matrix.add_apply, mul_add, Finset.sum_add_distrib]
   map_smul' z G := by
     simp only [Matrix.smul_apply, smul_eq_mul, RingHom.id_apply]
     simp only [Finset.mul_sum]
@@ -391,7 +393,7 @@ theorem exists_relative_diagonal_deficit_le
   rw [hnormsub, hgeom, hsumv]
   calc
     _ ≤ S * δ ^ 2 / 2 := div_le_div_of_nonneg_right henergy (by norm_num)
-    _ ≤ (1 + S) * δ ^ 2 := by nlinarith [sq_nonneg δ]
+    _ ≤ (1 + S) * δ ^ 2 := by linarith only [hre, hsumv, hgeom, henergy, sq_nonneg δ]
 
 open scoped Matrix.Norms.L2Operator in
 /-- The actual diagonal coefficient has the second-order spectral rate uniformly in the weights. -/
@@ -545,7 +547,7 @@ private theorem exists_norm_diagonal_relative_overlap_sub_one_le_sq
   have htKt : Kt ≤ t := by dsimp only [t]; linarith
   have htCa : Ca ≤ t ^ 2 := by
     dsimp only [t]
-    nlinarith [norm_nonneg (LinearMap.toContinuousLinearMap Ψ), sq_nonneg Ca]
+    nlinarith only [norm_nonneg (LinearMap.toContinuousLinearMap Ψ)]
   let C := C0 * t ^ 2 + 1
   refine ⟨C, by dsimp only [C]; positivity, fun μ q hq δ M hM hrow hsmall => ?_⟩
   let H := relativeRow (repeatedBlockSum Aj ι μ) ι μ q j j
@@ -598,7 +600,9 @@ private theorem exists_norm_diagonal_relative_overlap_sub_one_le_sq
         Real.exp ((C0 * t ^ 2) * (M * δ ^ 2)) := by
       have hy : C0 * (M * (t * δ) ^ 2) = (C0 * t ^ 2) * (M * δ ^ 2) := by ring
       rw [hy]
-    _ ≤ C * (M * δ ^ 2) * Real.exp (C * (M * δ ^ 2)) := by gcongr
+    _ ≤ C * (M * δ ^ 2) * Real.exp (C * (M * δ ^ 2)) :=
+      mul_mul_exp_mul_le ((by positivity : 0 ≤ C0 * t ^ 2).trans hcoeff) (by positivity)
+        hcoeff hcoeff
 
 attribute [local instance 1001]
   ContinuousLinearMap.toNormedAddCommGroup
@@ -643,7 +647,7 @@ private theorem exists_norm_zero_row_overlap_le_sq {D₁ D₂ : ℕ} [NeZero D�
         _ ≤ C * (M * δ ^ 2) := by
           gcongr
           exact le_mul_of_one_le_left (sq_nonneg δ) hM1
-    nlinarith
+    nlinarith only [hsmall, hsq]
   have hpower : ‖(Ψ G) ^ M‖ ≤ Kt ^ 2 * δ ^ 2 := by
     calc
       _ ≤ ‖Ψ G‖ ^ M := norm_pow_le _ _

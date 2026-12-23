@@ -797,16 +797,10 @@ theorem exists_regularMultigraphPhysicalSupportIsometry
   classical
   obtain ⟨c, hc, _, hglobal, hfactor⟩ :=
     exists_regularMultigraphPhysicalDisentangler tail head K A hA
-  let M : Matrix ((v : Vertex) → Phys v)
-      ((v : Vertex) → LocalConfig tail head (fun e => G × (K e → G)) v) ℂ :=
-    Matrix.piKronecker (fun v s η => A v η s)
-  let I0 := coordinateSupportIsometry M.mulVecLin
+  obtain ⟨I, hI⟩ := exists_supportIsometry_mulVecLin
+    (Matrix.piKronecker (fun v s η => A v η s))
     (regularMultigraphPhysicalDisentangler tail head K A c) hglobal
-  have hM : LinearMap.toMatrix' M.mulVecLin = M := Matrix.toMatrix'_mulVecLin M
-  have hEq : (Matrix.toEuclideanLin M).range =
-      (Matrix.toEuclideanLin (LinearMap.toMatrix' M.mulVecLin)).range := by rw [hM]
-  let I := I0.comp (LinearIsometryEquiv.ofEq _ _ hEq).toLinearIsometry
-  refine ⟨c, hc, I, fun x => coordinateSupportIsometry_apply _ _ hglobal _, fun h => ?_⟩
+  refine ⟨c, hc, I, hI, fun h => ?_⟩
   apply WithLp.ofLp_injective 2
   funext σ
   have hApply : (I ⟨WithLp.toLp 2 (network tail head (fun e => G × (K e → G)) A
@@ -814,8 +808,7 @@ theorem exists_regularMultigraphPhysicalSupportIsometry
       network_mem_euclideanRange_piKronecker_siteMap tail head A _⟩).ofLp =
       regularMultigraphPhysicalDisentangler tail head K A c
         (network tail head (fun e => G × (K e → G)) A
-          (fun e => regularBundleMatrix (K e) (h e))) :=
-    coordinateSupportIsometry_apply _ _ hglobal _
+          (fun e => regularBundleMatrix (K e) (h e))) := hI _
   have hσ := congrFun ((hfactor h).2) σ
   simpa only [hApply, WithLp.ofLp_smul, Pi.smul_apply, smul_eq_mul,
     physicalStateProduct, WithLp.ofLp_toLp, mul_assoc] using hσ
@@ -866,7 +859,7 @@ theorem exists_regularMultigraphPhysicalSupportIsometry_coherent {ι : Type*} [F
     (Finset.prod_pos fun e _ => Real.sqrt_pos.mpr (by positivity))
   have hrc : (r : ℂ) = (∏ v, (Real.sqrt (c v) : ℂ)) *
       ∏ e : Edge, (Real.sqrt ((Fintype.card G : ℝ) ^ Fintype.card (K e)) : ℂ) := by
-    simp [r]
+    simp only [Complex.ofReal_mul, Complex.ofReal_prod, r]
   refine LinearIsometry.coherent_physicalStateProduct I
     (fun i => ⟨WithLp.toLp 2 (network tail head (fun e => G × (K e → G)) A
         (fun e => regularBundleMatrix (K e) (H i e))),

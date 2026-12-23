@@ -463,7 +463,8 @@ theorem shortRangeHeisenbergOpenMagnon_ne_zero {N : ℕ} (hN : 2 ≤ N) :
   have hpos : 0 < Real.cos (Real.pi / (2 * (N : ℝ))) := by
     refine Real.cos_pos_of_mem_Ioo ⟨?_, ?_⟩
     · linarith [div_pos Real.pi_pos (mul_pos zero_lt_two hNpos), Real.pi_pos]
-    · exact (div_lt_div_iff₀ (mul_pos zero_lt_two hNpos) zero_lt_two).2 (by nlinarith [Real.pi_pos])
+    · exact (div_lt_div_iff₀ (mul_pos zero_lt_two hNpos) zero_lt_two).2 (by nlinarith only [hN',
+        Real.pi_pos])
   exact hpos.ne' hreal
 
 /-- On an open chain of at least two sites, the Neumann cosine one-magnon vector is an exact
@@ -538,7 +539,10 @@ theorem toEuclideanLin_hamiltonian_parentChainInteraction_shortRangeHeisenbergOp
   simp only [openPathLaplacian]
   convert hcastC using 1
   · by_cases h1 : j.val + 1 < N <;> by_cases h2 : 0 < j.val <;>
-      simp [h1, h2, φ, Complex.ofReal_sub, Complex.ofReal_add, Complex.ofReal_div]
+      simp only [h1, ↓reduceDIte, Complex.ofReal_cos, Complex.ofReal_div, Complex.ofReal_mul,
+        Complex.ofReal_add, Complex.ofReal_ofNat, Complex.ofReal_natCast, Complex.ofReal_one,
+        Nat.cast_add, Nat.cast_one, h2, Nat.cast_pred, Complex.ofReal_sub, φ, add_zero, zero_add,
+        zero_div, Complex.ofReal_zero]
   · simp [φ, Complex.ofReal_mul]
 
 /-- By self-adjointness and positivity of `1 - cos (π / N)`, the open-chain Neumann cosine

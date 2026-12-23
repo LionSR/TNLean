@@ -93,7 +93,7 @@ theorem grouped_martingaleDifference_norm_le_of_projector_defect_of_le
     (Nat.mul_le_mul_left p (by omega : n + 1 ≤ M)).trans hMN
   have hspec := norm_suffixGroundProjection_comp_prefixDifference_le_active A
     (R := 2 * p) (l := 2 * p) (n := p * (n + 1))
-    (r := N - p * (n + 1)) (p := p * n) (by nlinarith)
+    (r := N - p * (n + 1)) (p := p * n) (by linarith only [])
   simp only [groupedIntervalGroundProjectionES,
     FrustrationFree.NestedGroundProjections.martingaleDifference,
     groupedNestedGroundProjectionsES] at hlocal ⊢

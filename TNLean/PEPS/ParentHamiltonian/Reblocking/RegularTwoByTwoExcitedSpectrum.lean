@@ -173,11 +173,14 @@ theorem mem_supportedOperators_fineBlockLift {V FV P : Type*} [Fintype V] [Decid
               ManyBody.cutEquiv_symm_apply_not_mem _ _ hv]⟩⟩
         rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun σ₂D _ ↦ ?_
         rw [Finset.sum_eq_single σC (fun σ₂C _ hne ↦ Finset.sum_eq_zero fun r₂D _ ↦
-          Finset.sum_eq_zero fun r₂C _ ↦ by simp [(hsum_eq σ₂D σ₂C r₂D r₂C).1.not.mpr hne])
-          (by simp)]
+          Finset.sum_eq_zero fun r₂C _ ↦ by
+            rw [ite_eq_right ((hsum_eq σ₂D σ₂C r₂D r₂C).1.not.mpr hne), mul_zero, zero_mul,
+              zero_mul])
+          (fun h ↦ absurd (Finset.mem_univ _) h)]
         rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun r₂D _ ↦ ?_
         rw [Finset.sum_eq_single rC (fun r₂C _ hne ↦ by
-          simp [(hsum_eq σ₂D σC r₂D r₂C).2.not.mpr hne]) (by simp)]
+          rw [ite_eq_right ((hsum_eq σ₂D σC r₂D r₂C).2.not.mpr hne), mul_zero, zero_mul])
+          (fun h ↦ absurd (Finset.mem_univ _) h)]
         have hS_true : ∀ v ∉ D, eS.symm (σD, σC) v = eS.symm (σ₂D, σC) v :=
           (hsum_eq σ₂D σC r₂D rC).1.mpr rfl
         have hR_true : ∀ v ∉ D, eR.symm (rD, rC) v = eR.symm (r₂D, rC) v :=
@@ -469,8 +472,10 @@ private theorem ker_kronecker_tensorSum_of_ker_singleton {C Anc : Type*} [Fintyp
     have hslice (c : C) : ∃ z : ℂ, ∀ r : Anc, ψ.ofLp (c, r) = z * Ω.ofLp r := by
       have hmem : WithLp.toLp 2 (fun r ↦ ψ.ofLp (c, r)) ∈ (Matrix.toEuclideanLin Hanc).ker := by
         rw [LinearMap.mem_ker]; apply WithLp.ofLp_injective 2; funext r
-        simpa [Matrix.mulVec, dotProduct, Matrix.kroneckerMap_apply, Fintype.sum_prod_type,
-          Matrix.one_apply, ite_mul, one_mul, zero_mul] using congrFun hB0 (c, r)
+        simpa only [Matrix.toLpLin_toLp, Matrix.mulVec, dotProduct, PiLp.zero_apply,
+          Matrix.kroneckerMap_apply, Matrix.one_apply, ite_mul, one_mul, zero_mul,
+          Fintype.sum_prod_type, Finset.sum_ite_irrel, Finset.sum_const_zero, Finset.sum_ite_eq,
+          Finset.mem_univ, ↓reduceIte, Pi.zero_apply] using congrFun hB0 (c, r)
       rw [hkerA, Submodule.mem_span_singleton] at hmem
       obtain ⟨z, hz⟩ := hmem
       exact ⟨z, fun r ↦ by

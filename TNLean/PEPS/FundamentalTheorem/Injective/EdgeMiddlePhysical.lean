@@ -432,9 +432,10 @@ theorem regionBlockedWeight_edgeMiddleRegionBoundaryConfig
   rw [regionBlockedWeight, Finset.sum_filter, ← E.symm.sum_comp, Fintype.sum_prod_type]
   simp_rw [key]
   rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-  congr 1
+  refine congrArg (_ * ·) ?_
   rw [edgeMiddleTensorFamily, edgeOpenMiddleWeightOn, ← Finset.sum_filter]
-  exact Finset.sum_subtype _ (fun ζ => by simp) P
+  exact Finset.sum_subtype _
+    (fun ζ => by simp only [Finset.mem_filter, Finset.mem_univ, true_and]) P
 
 /-- The middle tensor of the edge-blocked three-site chain is injective: it is the
 contraction of the injective tensors over $V\setminus\{u,v\}$, a special case of

@@ -349,7 +349,8 @@ private theorem isZeroOn_pairLayerOp_windowGHZState_site {d D b M N s : ℕ}
       ∑ j, α j • Pi.single (registerCfg hN hr (dig₀ j)) 1 := by
     ext x
     rw [windowGHZState_extend hN hr hdig₀]
-    simp [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.single_apply]
+    simp only [mul_ite, mul_one, mul_zero, Finset.sum_apply, Pi.smul_apply, Pi.single_apply,
+      smul_eq_mul]
   change pairLayerOp hN hr W *ᵥ _ ∈ zeroOnSubmodule _
   rw [hseed, Matrix.mulVec_sum]
   apply Submodule.sum_mem
@@ -452,11 +453,14 @@ theorem exists_isMeasurementConversion_inhomogeneousLongRange_tree
   refine ⟨CG + K + CT, fun {D b} hD hdim hb h {M N} _ _ ℓ hN hℓ₁ hℓ₂ A => ?_⟩
   obtain ⟨dig'⟩ : Nonempty (Fin D ↪ Cfg d (s - 1)) :=
     Function.Embedding.nonempty_of_card_le
-      (by simpa using le_pow_sub_one_of_mul_self_le hs hd hdim)
+      (by simpa only [Fintype.card_fin, Fintype.card_pi, Finset.prod_const,
+         Finset.card_univ] using le_pow_sub_one_of_mul_self_le hs hd hdim)
   obtain ⟨enc⟩ : Nonempty (Fin (D * D) ↪ Cfg d s) :=
-    Function.Embedding.nonempty_of_card_le (by simpa using hdim)
+    Function.Embedding.nonempty_of_card_le (by simpa only [Fintype.card_fin, Fintype.card_pi,
+      Finset.prod_const, Finset.card_univ] using hdim)
   obtain ⟨dig₀⟩ : Nonempty (Fin b ↪ Cfg d s) :=
-    Function.Embedding.nonempty_of_card_le (by simpa using hb)
+    Function.Embedding.nonempty_of_card_le (by simpa only [Fintype.card_fin, Fintype.card_pi,
+      Finset.prod_const, Finset.card_univ] using hb)
   let dig : Fin D → Cfg d s := fun l i => if hi : i.val < s - 1 then dig' l ⟨i.val, hi⟩ else 0
   have hdig : Function.Injective dig := fun l l' he => dig'.injective (funext fun i => by
     have := congrFun he ⟨i.val, by omega⟩
@@ -469,7 +473,7 @@ theorem exists_isMeasurementConversion_inhomogeneousLongRange_tree
     have hpow : 4 ≤ 2 ^ (h + 2) := by
       calc 4 = 2 ^ 2 := rfl
         _ ≤ 2 ^ (h + 2) := Nat.pow_le_pow_right two_pos (by omega)
-    nlinarith
+    nlinarith only [hk, hpow]
   have hr : ∀ k, s + s ≤ ℓ k := fun k => by have := hℓ k; omega
   set ι₀ : ∀ k, Fin (D * D) → Cfg d (s + s) := fun k x =>
     blockInputCfg hd (ℓ k) dig (finProdFinEquiv.symm x).1 (finProdFinEquiv.symm x).2 ∘
@@ -504,7 +508,7 @@ theorem exists_isMeasurementConversion_inhomogeneousLongRange_tree
     rw [Set.mem_singleton_iff] at hv
     subst v
     refine (isZeroOn_pairLayerOp_windowGHZState_site hN hr hdig dig₀.injective ω
-      (fun k j => by simpa using hω k j j) hW α).mono ?_
+      (fun k j => by simpa only [RCLike.star_def, ↓reduceIte] using hω k j j) hW α).mono ?_
     intro x hx
     obtain ⟨k, y, hy₁, hy₂, rfl⟩ := mem_treeCentralSites.mp hx
     exact Finset.mem_filter.mpr
@@ -521,7 +525,7 @@ theorem exists_isMeasurementConversion_inhomogeneousLongRange_tree
         fun s => blockMatVector X hN (pairFamilyVector (ω j)) s := by
     intro j
     choose W₀ _ hW₀ using fun k => exists_pairUnitary hd hdig (ω j k)
-      (by simpa using hω k j j)
+      (by simpa only [RCLike.star_def, ↓reduceIte] using hω k j j)
     funext s
     rw [blockMatVector_pairFamilyVector_eq_mulVec hd hN hr hdig X (ω j)
       (fun c _ k τ => hUX k _ _ τ) hW₀ s, ← mulVec_mulVec, ← mulVec_mulVec,
@@ -536,7 +540,7 @@ theorem exists_isMeasurementConversion_inhomogeneousLongRange_tree
     simpa only [WithLp.ofLp_sum, WithLp.ofLp_smul, Finset.sum_apply,
       Pi.smul_apply, smul_eq_mul] using hmul
   rw [hvec] at hprep
-  refine ⟨⟨v, hprep.mono (by nlinarith)⟩, ?_,
+  refine ⟨⟨v, hprep.mono (by nlinarith only [])⟩, ?_,
     inner_blockMatVector_normalizedChainState A hN hX hXE _⟩
   rw [norm_blockMatVector hN hX, norm_sum_pairFamilyVector ω hω α hα]
 
@@ -590,11 +594,12 @@ theorem exists_inhomogeneousLongRange_depth_le_log_log_of_uniform_rate_varying_l
   set bq : ℝ := max (Real.log K) 0 / r + 4 * s + 1 with hb
   have ha0 : 0 < a := by positivity
   have hb0 : 0 ≤ bq := by positivity
-  have hμ : 0 < Real.log (1 + Real.log 2) := Real.log_pos (by linarith)
+  have hμ : 0 < Real.log (1 + Real.log 2) := Real.log_pos (by linarith only [hl2])
   set c₀ : ℝ := (C : ℝ) * ((1 + Real.logb 2 (a + bq + 1)) / Real.log (1 + Real.log 2) +
     1 / Real.log 2)
   have hc₀ : 0 ≤ c₀ := by
-    have : 0 ≤ Real.logb 2 (a + bq + 1) := Real.logb_nonneg one_lt_two (by linarith)
+    have : 0 ≤ Real.logb 2 (a + bq + 1) := Real.logb_nonneg one_lt_two (by linarith only [ha0,
+        hb0])
     positivity
   set c : ℝ := c₀ + Ks / Real.log (1 + Real.log 2)
   have hc0 : 0 ≤ c := by positivity
@@ -621,18 +626,18 @@ theorem exists_inhomogeneousLongRange_depth_le_log_log_of_uniform_rate_varying_l
     have hlog0 : 0 ≤ Real.log (((1 : ℕ) : ℝ) / ε) :=
       Real.log_nonneg ((one_le_div hε).2 (by simpa using hε1))
     have hloglog0 : 0 ≤ Real.log (Real.log (((1 : ℕ) : ℝ) / ε) + 1) :=
-      Real.log_nonneg (by linarith)
+      Real.log_nonneg (by linarith only [hlog0])
     refine ⟨(‖chainState (A 1)‖ : ℂ)⁻¹ • chainState (A 1), 0, hunit, by
       simp only [Nat.cast_zero]
       exact mul_nonneg hc0 hloglog0,
       (isPreparedInDepth_zero_one_site (d := d) _).exists_isMeasurementConversion hne_fun, hself⟩
   have hN2_nat : 2 ≤ N := by omega
   have hN2 : (2 : ℝ) ≤ N := by exact_mod_cast hN2_nat
-  have hN1_real : (1 : ℝ) ≤ N := by linarith
+  have hN1_real : (1 : ℝ) ≤ N := by linarith only [hN2]
   have hlog : Real.log 2 ≤ Real.log (N / ε) :=
     Real.log_le_log two_pos (hN2.trans (le_div_self (by positivity) hε hε1))
   have hLX : Real.log (1 + Real.log 2) ≤ Real.log (Real.log (N / ε) + 1) :=
-    Real.log_le_log (by positivity) (by linarith)
+    Real.log_le_log (by positivity) (by linarith only [hlog])
   have hbound_c : ∀ T : ℕ,
       ((T : ℝ) ≤ c₀ * Real.log (Real.log (N / ε) + 1) ∨ T ≤ Ks) →
       (T : ℝ) ≤ c * Real.log (Real.log (N / ε) + 1) := by
@@ -649,9 +654,9 @@ theorem exists_inhomogeneousLongRange_depth_le_log_log_of_uniform_rate_varying_l
     dsimp only [c]
     rw [add_mul]
     rcases hT with h | h
-    · linarith
+    · linarith only [h3, h]
     · have : (T : ℝ) ≤ Ks := by exact_mod_cast h
-      linarith
+      linarith only [h1, h2, this]
   set Q := a * Real.log (N / ε) + bq with hQ
   set q := ⌈Q⌉₊ with hqdef
   have hQq : Q ≤ q := Nat.le_ceil Q
@@ -662,7 +667,7 @@ theorem exists_inhomogeneousLongRange_depth_le_log_log_of_uniform_rate_varying_l
       push_cast
       have hlog0 : 0 ≤ Real.log (N / ε) := hl2.le.trans hlog
       have : (0 : ℝ) ≤ a * Real.log (N / ε) + max (Real.log K) 0 / r + 1 := by positivity
-      linarith
+      linarith only [hQq, this]
     exact_mod_cast this
   by_cases hqN : q ≤ N
   · have hq0 : 0 < q := by omega
@@ -672,22 +677,22 @@ theorem exists_inhomogeneousLongRange_depth_le_log_log_of_uniform_rate_varying_l
     obtain ⟨h, hh1, hh2⟩ := exists_two_pow_le hs0 h4s
     obtain ⟨_, ω, hω, α, hα, herr⟩ := happ
     obtain ⟨X, -, -, hX⟩ := hC hD hdim hb_le h ℓ hsum
-      (fun j => hh1.trans (hℓq j)) (fun j => (hℓ2q j).trans (by nlinarith)) (A N)
+      (fun j => hh1.trans (hℓq j)) (fun j => (hℓ2q j).trans (by linarith only [hh2])) (A N)
     obtain ⟨hconv, hnorm, hinner⟩ := hX ω hω α hα
     refine ⟨_, C * (h + 1), hnorm, hbound_c _ (Or.inl ?_), hconv, ?_⟩
     · refine natCast_mul_succ_le_mul_log ha0 hb0 hlog ?_
       have : (2 : ℝ) ^ h ≤ q := by
         have : 2 ^ h ≤ q := by
           calc 2 ^ h ≤ 2 ^ (h + 2) * s := by
-                rw [pow_add]; nlinarith [Nat.one_le_two_pow (n := h)]
+                rw [pow_add]; nlinarith only [hs0, Nat.one_le_two_pow (n := h)]
             _ ≤ q := hh1
         exact_mod_cast this
-      linarith
+      linarith only [hqQ, this]
     · rw [hinner]
       refine herr.trans ?_
       have h4s0 : (0 : ℝ) ≤ 4 * s := by positivity
       exact mul_pow_mul_exp_neg_le_of_le hK hr hN1_real hε hε1 (le_refl a)
-        (by dsimp [bq]; linarith) hQq
+        (by dsimp [bq]; linarith only []) hQq
   · have hNQ : (N : ℝ) < Q := Nat.lt_ceil.mp (not_le.mp hqN)
     by_cases hN4 : 4 * s ≤ N
     · have hsum : ∑ _ : Fin 1, N = N := by simp
@@ -719,9 +724,12 @@ theorem exists_inhomogeneousLongRange_depth_le_log_log_of_uniform_rate_varying_l
       obtain ⟨h, hh1, hh2⟩ := exists_two_pow_le hs0 hN4
       have hb1 : 1 ≤ d ^ s := (Nat.mul_pos hD hD).trans_le hdim
       obtain ⟨X, -, hXE, hX⟩ := hC (b := 1) hD hdim hb1 h (fun _ : Fin 1 => N) hsum
-        (fun _ => hh1) (fun _ => by nlinarith) (A N)
+        (fun _ => hh1) (fun _ => by linarith only [hh2]) (A N)
       obtain ⟨hconv, -, -⟩ := hX (fun _ _ => ω₁)
-        (fun _ j j' => by simpa [Subsingleton.elim j j'] using hω₁) (fun _ => 1) (by simp)
+        (fun _ j j' => by simpa only [RCLike.star_def, Subsingleton.elim j j',
+           ↓reduceIte] using hω₁) (fun _ => 1) (by simp only [
+           Finset.univ_unique, Fin.default_eq_zero, Fin.isValue, star_one, mul_one,
+           Finset.sum_const, Finset.card_singleton, one_smul])
       have heq : blockMatVector X hsum
           (∑ _ : Fin 1, (1 : ℂ) • pairFamilyVector (fun _ : Fin 1 => ω₁)) =
           (‖chainState (A N)‖ : ℂ)⁻¹ • chainState (A N) := by
@@ -734,10 +742,10 @@ theorem exists_inhomogeneousLongRange_depth_le_log_log_of_uniform_rate_varying_l
       have : (2 : ℝ) ^ h ≤ N := by
         have : 2 ^ h ≤ N := by
           calc 2 ^ h ≤ 2 ^ (h + 2) * s := by
-                rw [pow_add]; nlinarith [Nat.one_le_two_pow (n := h)]
+                rw [pow_add]; nlinarith only [hs0, Nat.one_le_two_pow (n := h)]
             _ ≤ N := hh1
         exact_mod_cast this
-      linarith
+      linarith only [hNQ, this]
     · refine ⟨(‖chainState (A N)‖ : ℂ)⁻¹ • chainState (A N), Ks, hunit,
         hbound_c _ (Or.inr le_rfl),
         (hKs N hN2_nat (by omega) _ hunit).exists_isMeasurementConversion hne_fun, hself⟩

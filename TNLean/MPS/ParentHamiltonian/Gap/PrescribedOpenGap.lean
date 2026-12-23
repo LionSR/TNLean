@@ -65,7 +65,7 @@ theorem hamiltonian_parentChainInteraction_gap_of_sparse_grouped_and_terminal
       ((parentChainInteraction A (2 * p) N).restrict fun i ↦ N - 2 * p ≤ i.val ∧ i.val + 2 * p ≤
           N).hamiltonian
   have hMN : p * M ≤ N := by dsimp [N]; omega
-  have hRN : 2 * p ≤ N := by nlinarith
+  have hRN : 2 * p ≤ N := by nlinarith only [hM, hMN]
   have hsqrt : 1 ≤ Real.sqrt 2 := by
     nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2), Real.sqrt_nonneg 2]
   have hεs : ε * Real.sqrt 2 < 1 := (lt_div_iff₀ (by positivity)).mp hεlt
@@ -108,7 +108,7 @@ theorem hamiltonian_parentChainInteraction_gap_of_sparse_grouped_and_terminal
   · let L := 2 * p - q
     let K := p * M - L
     have hLp : p ≤ L := by dsimp [L]; omega
-    have hpM : 2 * p ≤ p * M := by nlinarith
+    have hpM : 2 * p ≤ p * M := by nlinarith only [hM]
     have hKL : K + L = p * M := by
       exact Nat.sub_add_cancel ((Nat.sub_le (2 * p) q).trans hpM)
     have hLq : L + q = 2 * p := by dsimp [L]; omega
@@ -178,8 +178,8 @@ theorem eventually_toTensorFromBlocks_hamiltonian_parentChainInteraction_gap_ge_
       nlinarith [mul_le_mul_of_nonneg_left hsqrtone hε.le]
     have hκone : (1 - ε * Real.sqrt 2) ^ 2 ≤ 1 := by
       rw [hεsqrt]
-      nlinarith
-    nlinarith [mul_nonneg (sub_nonneg.mpr hκone) hε.le]
+      nlinarith only [hη, hηone]
+    linarith only [hcoef, hεsmall, hκone, mul_nonneg (sub_nonneg.mpr hκone) hε.le]
   obtain ⟨L₀, _, hKernel⟩ :=
     exists_ker_hamiltonian_parentChainInteraction_toTensorFromBlocks_eq_map_groundSpace
       μ A hμ ρ hP hρ hDistinct

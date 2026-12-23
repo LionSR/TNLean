@@ -112,14 +112,14 @@ theorem exists_norm_trace_prod_transferMatrix_sub_one_le_sq (A : MPSTensor d D)
     calc ‖T j - τ‖ ≤ Kt * x ^ (L j) := hT _
       _ ≤ Kt * x ^ q :=
           mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one hx0 hx1 (hqL j)) hKt
-      _ ≤ δ := by dsimp only [δ, K]; nlinarith [pow_nonneg hx0 q]
+      _ ≤ δ := by dsimp only [δ, K]; nlinarith only [hKι, pow_nonneg hx0 q]
   have hιd : ∀ j, ‖sqrtWeightLM σ (polarPosTensor (Kraus.block A (L j))) -
       sqrtWeightLM σ (fixedPointTensor σ)‖ ≤ δ := fun j => by
     calc ‖sqrtWeightLM σ (polarPosTensor (Kraus.block A (L j))) -
           sqrtWeightLM σ (fixedPointTensor σ)‖ ≤ Kι * x ^ (L j) := hι _
       _ ≤ Kι * x ^ q :=
           mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one hx0 hx1 (hqL j)) hKι
-      _ ≤ δ := by dsimp only [δ, K]; nlinarith [pow_nonneg hx0 q]
+      _ ≤ δ := by dsimp only [δ, K]; nlinarith only [hKt, pow_nonneg hx0 q]
   have hαpos : ∀ j, 0 ≤ α j := fun j =>
     mixedMapLM_polarPosTensor_fixedPointTensor_trace_nonneg _ hσ.posSemidef
   have hgeom : ∀ j, (α j).re ≤ 1 ∧ 1 - (α j).re =
@@ -256,10 +256,10 @@ theorem exists_blockApproximationError_le_mul (A : MPSTensor d D) (hN : Kraus.Is
   set C := 1 + 4 * K₅ ^ 2 + 2 * K₅ + 2 * K₁ + 4 * C₁
   have hCpos : 0 < C := by dsimp only [C]; positivity
   have hCa : 4 * K₅ ^ 2 ≤ C := by dsimp only [C]; linarith
-  have hCb : 2 * K₁ ≤ C := by dsimp only [C]; nlinarith [sq_nonneg K₅]
-  have hCc : C₁ ≤ C := by dsimp only [C]; nlinarith [sq_nonneg K₅]
-  have hCd : 2 * K₅ + 4 * C₁ ≤ C := by dsimp only [C]; nlinarith [sq_nonneg K₅]
-  have hC1 : 1 ≤ C := by dsimp only [C]; nlinarith [sq_nonneg K₅]
+  have hCb : 2 * K₁ ≤ C := by dsimp only [C]; linarith only [hC₁, hK₅, sq_nonneg K₅]
+  have hCc : C₁ ≤ C := by dsimp only [C]; linarith only [hK₁, hK₅, hCb, sq_nonneg K₅]
+  have hCd : 2 * K₅ + 4 * C₁ ≤ C := by dsimp only [C]; linarith only [hK₁, sq_nonneg K₅]
+  have hC1 : 1 ≤ C := by dsimp only [C]; linarith only [hC₁, hK₁, hK₅, sq_nonneg K₅]
   have hCexp : C ≤ C * Real.exp C + 1 := by
     have := le_mul_of_one_le_right hCpos.le (Real.one_le_exp hCpos.le)
     linarith only [this]
