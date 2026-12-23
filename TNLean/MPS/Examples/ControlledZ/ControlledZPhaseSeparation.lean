@@ -3,7 +3,6 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.ControlledZ.ControlledZPathObstruction
 import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsInvariance
 
 /-!
@@ -11,18 +10,16 @@ import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsInvariance
 
 This module specializes the split-index cohomology invariance of
 `ControlledZSimpsInvariance` to the controlled-Z / cluster MPS representative
-`ControlledZGauging.stateTensor` (with split-index tensor `ControlledZGauging.simpsTensor`) and
-packages it alongside the fixed-bond continuous symmetric MPS path obstructions of
-`ControlledZPathObstruction`.
+`ControlledZGauging.stateTensor` (with split-index tensor `ControlledZGauging.simpsTensor`).
 
 Source context: Stephen (`arXiv:2404.15883`, Sections 3.4 and 3.4.4) and Franco-Rubio
 (`arXiv:2502.20257`, lines 3970–4001).
 
 **Scope restriction (arbitrary gapped paths):** the circuit obstructions proved here apply to
-locally `combinedFamily`-symmetric bounded-range finite-depth unitary circuits, and the path
-obstructions in `ControlledZPathObstruction` apply to fixed-bond continuous paths with continuous
-left action caps. Unrestricted arbitrary-varying-bond gapped Hamiltonian paths remain open as
-documented in `docs/paper-gaps/fbc25_controlled_z_split_index_class_scope.tex`.
+locally `combinedFamily`-symmetric bounded-range finite-depth unitary circuits. Gapped Hamiltonian
+paths are treated in `ControlledZSimpsConversePath`, for interior ground states that are exact
+matrix product states; the unrestricted case remains open as documented in
+`docs/paper-gaps/fbc25_controlled_z_split_index_class_scope.tex`.
 
 ## Main results
 

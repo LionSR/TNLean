@@ -559,8 +559,6 @@ import TNLean.MPS.Examples.Cluster.ClusterSourceGroundState
 import TNLean.MPS.Examples.Cluster.ClusterStabilizerOperator
 import TNLean.MPS.Examples.ControlledZ
 import TNLean.MPS.Examples.ControlledZ.ControlledZ
-import TNLean.MPS.Examples.ControlledZ.ControlledZCombinedLSymbol
-import TNLean.MPS.Examples.ControlledZ.ControlledZCombinedPhaseObstruction
 import TNLean.MPS.Examples.ControlledZ.ControlledZCombinedReductions
 import TNLean.MPS.Examples.ControlledZ.ControlledZCombinedSymmetry
 import TNLean.MPS.Examples.ControlledZ.ControlledZEdgeHamiltonianConjugation
@@ -568,7 +566,6 @@ import TNLean.MPS.Examples.ControlledZ.ControlledZEdgeMPU
 import TNLean.MPS.Examples.ControlledZ.ControlledZExtendedFamily
 import TNLean.MPS.Examples.ControlledZ.ControlledZGauging
 import TNLean.MPS.Examples.ControlledZ.ControlledZNotOnSiteObstruction
-import TNLean.MPS.Examples.ControlledZ.ControlledZPathObstruction
 import TNLean.MPS.Examples.ControlledZ.ControlledZPhaseSeparation
 import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsCharge
 import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsConversePath
@@ -2058,7 +2055,6 @@ import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolComputation
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolPathInvariance
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolSequenceStability
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolSpectralReduction
-import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.MPOExactGroundPathClass
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.MPOPointwiseGroundPathClass
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.MixedTransferSpectrum
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.PhysicalTwistAnomaly

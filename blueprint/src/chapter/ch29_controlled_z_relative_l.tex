@@ -22,23 +22,18 @@
     inserting $WV$ between its first two letters.
 \end{proof}
 
-\begin{lemma}[Local determination of an action scalar]
+\begin{lemma}[Determination of an action scalar]
     \label{lem:mpug_action_scalar_local}
-    \lean{MPOTensor.GroupFamily.ActionData.eq_lSymbol_of_isDressedProportional,
-        MPTensor.IsDressedProportional.of_forall_mul,
-        MPTensor.isDressedProportional_complexOfRing_of_forall_mul}
+    \lean{MPOTensor.GroupFamily.ActionData.eq_lSymbol_of_isDressedProportional}
     \leanok
     \uses{thm:mpug_dressed_proportionality,
         thm:mpug_single_block_l_symbol_spec}
-    If two boundaries satisfy $LB^i=zRB^i$ for every letter, then
-    $LB^w=zRB^w$ for every nonempty word. The same conclusion follows from
-    such identities over a coefficient ring mapped to $\C$.
-    If $L,R$ are the two action trees of a normal invariant state of positive
-    bond dimension, their scalar is the state's selected $L$-symbol.
+    Let $L,R$ be the two action trees of a normal invariant state of positive
+    bond dimension. If $LB^w=zRB^w$ for every sufficiently long word $w$, then
+    $z$ is the state's selected $L$-symbol.
 \end{lemma}
 \begin{proof}\leanok
-    Multiply the one-letter identity by the remaining letters. By
-    Lemma~\ref{thm:mpug_single_block_l_symbol_spec}, the selected $L$-symbol
+    By Lemma~\ref{thm:mpug_single_block_l_symbol_spec}, the selected $L$-symbol
     satisfies the same long-word comparison, and the left action tree is a
     reduction onto the normal state, so it is nonzero against arbitrarily long
     words. Lemma~\ref{thm:mpug_dressed_proportionality} gives uniqueness of
@@ -76,15 +71,11 @@
     equations; the common factor $\beta(g,h)$ cancels.
 \end{proof}
 
-\begin{definition}[Rational reduction matrices for the combined family]
+\begin{definition}[Rational fusion matrices for the combined family]
     \label{def:mpug_controlled_z_rational_reductions}
     \lean{ControlledZGauging.combinedLabelRational,
         ControlledZGauging.combinedRationalTensor,
-        ControlledZGauging.stateRational, ControlledZGauging.zeroRational,
-        ControlledZGauging.combinedRationalAction,
         ControlledZGauging.combinedRationalProduct,
-        ControlledZGauging.combinedStateV, ControlledZGauging.combinedStateW,
-        ControlledZGauging.combinedZeroV, ControlledZGauging.combinedZeroW,
         ControlledZGauging.combinedFusionV, ControlledZGauging.combinedFusionW}
     \leanok
     Write $g=(p,q)$, with $p,q\in\{0,1\}$. Over $\mathbb{Q}$, the tensor is
@@ -92,118 +83,28 @@
         T_{p,0}^{ij}        & =\delta_{ij}(-1)^{pj},               \\
         (T_{p,1}^{ij})_{lr} & =\delta_{ij}\delta_{rj}(-1)^{pj+lj}.
     \end{align}
-    The state matrices are the rational forms of $A^i$ and
-    $A_0^i=\delta_{i0}$. Their action and stacked product use the same
-    Kronecker contractions as the complex tensors. Set
-    \begin{align}
-        V_{p,0} & =W_{p,0}=\operatorname{diag}(1,(-1)^p,(-1)^p).
-    \end{align}
-    For $s=(-1)^p$, set
-    \begin{align}
-        V_{p,1} & =\begin{pmatrix}
-                       0 & 2s & 2s & 0  & 0 & 0 \\
-                       1 & 0  & 0  & -1 & 0 & 0 \\
-                       1 & 0  & 0  & 1  & 0 & 0
-                   \end{pmatrix}, \\
-        W_{p,1} & =\frac12\begin{pmatrix}
-                              0  & 1  & 1 \\
-                              s  & 0  & 0 \\
-                              0  & 0  & 0 \\
-                              0  & -1 & 1 \\
-                              -s & 0  & 0 \\
-                              0  & 0  & 0
-                          \end{pmatrix}.
-    \end{align}
-    For the product state the caps are $V_{0}=W_{0}=1$ and
-    $V_{1}=(1\;0)$, $W_{1}=(1\;1)^T$. Fusion caps are the identity unless
-    both controlled-$Z$ bits are one; in that case they are
-    $F^<=(1\;0\;0\;0)$ and $F^>=(1\;1\;1\;1)^T$.
+    The stacked product uses the same Kronecker contraction as the complex
+    tensors. The fusion caps are the identity unless both controlled-$Z$ bits
+    are one; in that case they are $F^<=(1\;0\;0\;0)$ and
+    $F^>=(1\;1\;1\;1)^T$.
 \end{definition}
 
-\begin{lemma}[The displayed matrices are actual action and fusion reductions]
+\begin{lemma}[The displayed matrices are fusion reductions]
     \label{lem:mpug_controlled_z_explicit_reductions}
     \lean{ControlledZGauging.complexOfRing_combinedRationalTensor,
-        ControlledZGauging.complexOfRing_stateRational,
-        ControlledZGauging.complexOfRing_zeroRational,
-        ControlledZGauging.complexOfRing_combinedRationalAction,
         ControlledZGauging.complexOfRing_combinedRationalProduct,
-        ControlledZGauging.combinedStateActionData,
-        ControlledZGauging.combinedZeroActionData,
         ControlledZGauging.combinedFusionData}
     \leanok
     \uses{def:mpug_controlled_z_rational_reductions, lem:mpug_reduction_coefficient_map}
-    The rational tensors map entrywise to the actual combined complex
-    tensors and their contractions. The displayed caps give action
-    reductions for both states and common fusion reductions for the family.
-    Every reduction equation holds on all words.
+    The rational tensors and their stacked products map entrywise to the
+    complex tensors of the combined family and their products. The displayed
+    caps give fusion reductions for the family, and every reduction equation
+    holds on all words.
 \end{lemma}
 \begin{proof}\leanok
     Check the cap, single-letter and projection-insertion identities over
     $\mathbb{Q}$ for all labels and letters. Apply
     Lemma~\ref{lem:mpug_reduction_coefficient_map}.
-\end{proof}
-
-\begin{definition}[The two action trees and their relative factor]
-    \label{def:mpug_controlled_z_relative_factor}
-    \lean{ControlledZGauging.combinedRationalActTree,
-        ControlledZGauging.combinedRationalFuseTree,
-        ControlledZGauging.combinedRationalDoubleAction,
-        ControlledZGauging.combinedStateLValue,
-        ControlledZGauging.combinedRelativeCocycle,
-        ControlledZGauging.combinedLClassGauge,
-        ControlledZGauging.combinedRelativeLSymbol}
-    \leanok
-    The rational action tree is $V_g(I\otimes V_h)\alpha^{-1}$ and the
-    fusion tree is $V_{gh}(F^<_{g,h}\otimes I)$, with $\alpha$ the canonical
-    bond reassociation. They act on $(T_gT_h)\cdot A$.
-    For $g=(p,q)$ and $h=(r,s)$ define
-    \begin{align}
-        \lambda(g,h) & =(-1)^{ps}4^{qs}, \\
-        \phi(g)      & =(-1)^{pq}2^q.
-    \end{align}
-    For arbitrary actual action and common fusion reductions define the
-    relative factor $Q(g,h)=L_A(g,h)/L_0(g,h)$.
-\end{definition}
-
-\begin{lemma}[The reduction-independent relative action class]
-    \label{lem:mpug_controlled_z_relative_l_class}
-    \lean{ControlledZGauging.combinedStateActionData_lSymbol,
-        ControlledZGauging.combinedZeroActionData_lSymbol,
-        ControlledZGauging.combinedRelativeCocycle_eq_lSymbol_div,
-        ControlledZGauging.combinedRelativeCocycle_div_cluster_isMulCoboundary,
-        ControlledZGauging.combinedRelativeCocycle_isCocycle,
-        ControlledZGauging.combinedRelativeCocycle_H2π_eq_cluster,
-        ControlledZGauging.combinedRelativeCocycle_H2π_ne_zero,
-        ControlledZGauging.combinedRelativeLSymbol_div_computed_isMulCoboundary,
-        ControlledZGauging.combinedRelativeLSymbol_isCocycle,
-        ControlledZGauging.combinedRelativeLSymbol_H2π_eq_cluster,
-        ControlledZGauging.combinedRelativeLSymbol_H2π_ne_zero}
-    \leanok
-    \uses{lem:mpug_controlled_z_explicit_reductions, lem:mpug_action_scalar_local,
-        lem:mpug_relative_l_gauge, def:mpug_controlled_z_relative_factor}
-    The explicit reductions give $L_A(g,h)=\lambda(g,h)$ and $L_0(g,h)=1$.
-    For the cluster factor system $\omega(g,h)=(-1)^{qr}$,
-    \begin{align}
-        \lambda(g,h) & =\frac{\phi(g)\phi(h)}{\phi(gh)}\omega(g,h).
-        \label{eq:mpug_relative_l_coboundary}
-    \end{align}
-    Consequently every choice of actual reduction data gives a genuine
-    relative two-cocycle $Q$, with
-    \begin{align}
-        [Q] & =[\lambda]=[\omega]\ne0
-        \quad\hbox{in }H^2(\Z_2\times\Z_2,\C^\times).
-    \end{align}
-    This identifies the action class with the split-index class. Physical
-    gapped-path invariance remains separate; see
-    \cite{gap:fbc25_controlled_z_split_index_class_scope}.
-\end{lemma}
-\begin{proof}\leanok
-    Each one-letter comparison of the two action trees has scalar
-    $\lambda(g,h)$ for $A$ and scalar one for the product state. Apply
-    Lemma~\ref{lem:mpug_action_scalar_local}. Identity~(\ref{eq:mpug_relative_l_coboundary})
-    is checked on the four group elements. The cluster class is
-    nonzero. Lemma~\ref{lem:mpug_relative_l_gauge} then removes all dependence
-    on the chosen action and common fusion reductions.
 \end{proof}
 
 \input{chapter/ch29_action_path_invariance}
@@ -466,6 +367,26 @@
     and dividing by $\gamma(gh)\ne 0$ yields~(\ref{eq:mpug_l_symbol_reduction_transport}).
 \end{proof}
 
+\begin{lemma}[The trivial split-index tensor]
+    \label{lem:mpug_trivial_split_index}
+    \lean{ControlledZGauging.zeroSimpsTensor,
+        ControlledZGauging.trivialZMod2SqProjRep,
+        ControlledZGauging.zeroSimpsTensor_isSplitIndexSymmetric,
+        ControlledZGauging.mpv_zeroState_eq_simpsState_zeroSimpsTensor,
+        ControlledZGauging.H2π_trivialZMod2SqProjRep}
+    \leanok
+    \uses{def:mpug_simps_symmetry_spanning}
+    The one-dimensional tensor $S_0^{a,b}=\delta_{a,0}$ is split-index
+    symmetric under the trivial representation of $\Z_2\times\Z_2$, whose
+    factor system has class $0$, and
+    $\ket{\psi_{\mathrm{SI}}(S_0,N)}=\ket{0\cdots0}$ for every $N\ge1$.
+\end{lemma}
+\begin{proof}\leanok
+    The link phase $\chi_g(a,b)=(-1)^{pa+qab}$ equals $1$ whenever $a=0$. The
+    trace of a product of $1\times1$ matrices is the product of its factors
+    $\delta_{\sigma_k,0}$.
+\end{proof}
+
 \begin{theorem}[General split-index to MPO $L$-symbol bridge]
     \label{thm:mpug_simps_relative_l_bridge}
     \lean{ControlledZGauging.simps_relativeLSymbol_H2π_eq,
@@ -474,7 +395,7 @@
     \discussion{10521}
     \uses{lem:mpug_simps_to_mps_state_invariance, lem:mpug_simps_action_data,
         lem:mpug_l_symbol_reduction_transport, lem:mpug_relative_l_gauge,
-        lem:mpug_controlled_z_relative_l_class, lem:mpo_sec6_klein_h2}
+        lem:mpug_trivial_split_index, lem:mpo_sec6_klein_h2}
     Following \cite[Section~6.3]{Stephen2024SIMPS} and
     \cite[line~3970]{FrancoRubio2025MPUGauging}, let $S^{a,b}\in\MN{D_S}$
     ($D_S>0$) be any split-index symmetric tensor under a projective
@@ -506,37 +427,40 @@
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:mpug_controlled_z_explicit_reductions}
-    By Lemma~\ref{lem:mpug_relative_l_gauge}, replacing the fusion and
-    $\ket{0\cdots 0}$ action reductions by the explicit ones of
-    Lemma~\ref{lem:mpug_controlled_z_explicit_reductions} leaves $[L_A/L_0]$
-    unchanged and sets $L_0(g,h)=1$ (Lemma~\ref{lem:mpug_controlled_z_relative_l_class}).
-    Applying Lemma~\ref{lem:mpug_l_symbol_reduction_transport} to the canonical
-    lifting $B$ of $S$ with the action reductions and tree scalar
-    $\lambda(g,h)=\omega(h,g)^{-1}$ of Lemma~\ref{lem:mpug_simps_action_data}
-    supplies $\gamma:\Z_2\times\Z_2\to\C^\times$ such that
+    By Lemma~\ref{lem:mpug_relative_l_gauge}, replacing the fusion reductions
+    by the explicit ones of
+    Lemma~\ref{lem:mpug_controlled_z_explicit_reductions} leaves
+    $[L_{A_1}/L_{A_2}]$ unchanged. For $k\in\{1,2\}$, apply
+    Lemma~\ref{lem:mpug_l_symbol_reduction_transport} to the canonical lifting
+    of $S_k$ with the action reductions and tree scalar $\omega_k(h,g)^{-1}$ of
+    Lemma~\ref{lem:mpug_simps_action_data}. This supplies
+    $\gamma_k:\Z_2\times\Z_2\to\C^\times$ such that
     \begin{align}
-        L_A(g,h)
-         & = \frac{\gamma(g)\gamma(h)}{\gamma(gh)}\,\omega(h,g)^{-1}.
+        L_{A_k}(g,h)
+         & = \frac{\gamma_k(g)\gamma_k(h)}{\gamma_k(gh)}\,\omega_k(h,g)^{-1}.
     \end{align}
     Evaluating the commutator phase on the generators $g_1=(1,0)$ and
     $g_2=(0,1)$, the coboundary factors cancel identically because
     $g_1 g_2 = g_2 g_1$:
     \begin{align}
-        \frac{L_A(g_1,g_2)}{L_A(g_2,g_1)}
-         & = \frac{\gamma(g_1)\gamma(g_2)\gamma(g_1 g_2)^{-1}\omega(g_2,g_1)^{-1}}
-        {\gamma(g_2)\gamma(g_1)\gamma(g_2 g_1)^{-1}\omega(g_1,g_2)^{-1}}
+        \frac{L_{A_k}(g_1,g_2)}{L_{A_k}(g_2,g_1)}
+         & = \frac{\gamma_k(g_1)\gamma_k(g_2)\gamma_k(g_1 g_2)^{-1}\omega_k(g_2,g_1)^{-1}}
+        {\gamma_k(g_2)\gamma_k(g_1)\gamma_k(g_2 g_1)^{-1}\omega_k(g_1,g_2)^{-1}}
         \notag                                                                     \\
-         & = \frac{\omega(g_1,g_2)}{\omega(g_2,g_1)}.
+         & = \frac{\omega_k(g_1,g_2)}{\omega_k(g_2,g_1)}
+        =\chi(\omega_k).
         \label{eq:mpug_simps_comm_phase_cancel}
     \end{align}
-    Lemma~\ref{lem:mpo_sec6_klein_h2} therefore yields
-    (\ref{eq:mpug_simps_relative_l_eq_omega}). For two tensors $S_1,S_2$, the
-    commutator phase of $L_{A_1}/L_{A_2}$ equals the quotient of the commutator
-    phases of $L_{A_1}/L_0$ and $L_{A_2}/L_0$, hence equals
-    $\chi(\omega_1)/\chi(\omega_2)$; it equals $1$ if and only if
+    Hence the commutator phase of $L_{A_1}/L_{A_2}$ equals
+    $\chi(\omega_1)/\chi(\omega_2)$. It equals $1$ if and only if
     $\chi(\omega_1)=\chi(\omega_2)$, which by
     Lemma~\ref{lem:mpo_sec6_klein_h2} is equivalent to
-    $[\omega_1]=[\omega_2]$.
+    $[\omega_1]=[\omega_2]$; this proves~(\ref{eq:mpug_simps_pair_relative_l_iff}).
+    For~(\ref{eq:mpug_simps_relative_l_eq_omega}), take $A_2$ to be the
+    product state, which realizes the trivial split-index tensor of
+    Lemma~\ref{lem:mpug_trivial_split_index}. Then $\chi(\omega_2)=1$, so
+    $L_A/L_0$ and $\omega$ have the same commutator phase and hence the same
+    class.
 \end{proof}
 
 \begin{theorem}[Arbitrary-SIMPS blocking-invariant pointwise-normal Hamiltonian-path obstruction]
@@ -595,12 +519,8 @@
     Lemma~\ref{lem:mpug_l_symbol_blocking}).
     Theorem~\ref{thm:mpug_simps_relative_l_bridge} then gives
     $[\omega_1]=[\omega_2]$, contradicting $[\omega_1]\ne[\omega_2]$. For the
-    third claim, note that the one-dimensional split-index tensor
-    $S_0^{a,b}=\delta_{a,0}$ is split-index symmetric under the trivial
-    projective representation (class $0$) and satisfies
-    $\ket{\psi_{\mathrm{SI}}(S_0,N)}=\ket{0\cdots 0}$ for every $N\ge 1$, so
-    applying the second claim in both orders excludes paths in either
-    direction.
+    third claim, apply the second claim in both orders to $S$ and the trivial
+    split-index tensor of Lemma~\ref{lem:mpug_trivial_split_index}.
 \end{proof}
 
 \subsection{Commuting-gate edge unitaries and Toffoli disentangling}
@@ -1254,10 +1174,13 @@
     \label{thm:mpug_simps_pointwise_phase_classification}
     \lean{ControlledZGauging.IsSameCombinedSymmetryPointwiseMPSPhase.of_simps_H2π_eq,
         ControlledZGauging.simps_isSameCombinedSymmetryPointwiseMPSPhase_iff,
-        ControlledZGauging.simps_binary_phase_classification}
+        ControlledZGauging.simps_binary_phase_classification,
+        ControlledZGauging.not_isSameCombinedSymmetryPointwiseMPSPhase_stateTensor_zeroState}
     \leanok
     \discussion{10521}
     \uses{def:mpug_simps_pointwise_phase,
+        lem:mpug_trivial_split_index,
+        lem:mpug_controlled_z_combined_class,
         lem:mpug_simps_pointwise_phase_necessity,
         lem:mpug_edge_mpu_onsite_normal,
         lem:mpug_edge_conj3_properties,
@@ -1284,6 +1207,9 @@
               of the controlled-$Z$ representative $A_{\mathrm{CZ}}$ if and
               only if $[\omega]\ne 0$, and belongs to exactly one of these two
               phases.
+        \item The controlled-$Z$ state generated by $A_{\mathrm{CZ}}$ and the
+              product state $\ket{0\cdots 0}$ lie in different phases, as
+              asserted in \cite[line~3970]{FrancoRubio2025MPUGauging}.
     \end{enumerate}
     Unrestricted non-MPS interior gapped paths remain outside this path class;
     see \cite{gap:fbc25_controlled_z_split_index_class_scope}.
@@ -1337,9 +1263,11 @@
     blocking and $\Pi_{3,L_0}$ embeds the $3L_0$-blocked combined family into
     $\widetilde{F}^{[3]}$, establishing phase equivalence.
 
-    Finally, the trivial split-index tensor $S_0^{a,b}=\delta_{a,0}\delta_{b,0}$
-    has class $0$ and realizes $\ket{0\cdots 0}$, while $S^{a,b}=X^a Z^{ab}$
+    Finally, the trivial split-index tensor of
+    Lemma~\ref{lem:mpug_trivial_split_index} has class $0$ and realizes
+    $\ket{0\cdots 0}$, while $S^{a,b}=X^a Z^{ab}$
     has the unique nonzero class in $H^2(\Z_2\times\Z_2,\C^\times)\simeq\Z_2$
     and realizes $A_{\mathrm{CZ}}$; applying item~(1) against both
-    representatives proves item~(2).
+    representatives proves item~(2), and item~(3) is item~(2) for
+    $A=A_{\mathrm{CZ}}$ (Lemma~\ref{lem:mpug_controlled_z_combined_class}).
 \end{proof}

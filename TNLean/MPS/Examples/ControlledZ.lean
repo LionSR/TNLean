@@ -4,8 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.Examples.ControlledZ.ControlledZ
-import TNLean.MPS.Examples.ControlledZ.ControlledZCombinedLSymbol
-import TNLean.MPS.Examples.ControlledZ.ControlledZCombinedPhaseObstruction
 import TNLean.MPS.Examples.ControlledZ.ControlledZCombinedReductions
 import TNLean.MPS.Examples.ControlledZ.ControlledZCombinedSymmetry
 import TNLean.MPS.Examples.ControlledZ.ControlledZEdgeHamiltonianConjugation
@@ -13,7 +11,6 @@ import TNLean.MPS.Examples.ControlledZ.ControlledZEdgeMPU
 import TNLean.MPS.Examples.ControlledZ.ControlledZExtendedFamily
 import TNLean.MPS.Examples.ControlledZ.ControlledZGauging
 import TNLean.MPS.Examples.ControlledZ.ControlledZNotOnSiteObstruction
-import TNLean.MPS.Examples.ControlledZ.ControlledZPathObstruction
 import TNLean.MPS.Examples.ControlledZ.ControlledZPhaseSeparation
 import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsCharge
 import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsConversePath
@@ -34,9 +31,10 @@ simple, and all four cut ranks equal `4`. The nearest-neighbour symmetry `U = �
 FBC25 (arXiv:2502.20257, subsection `sec:CZ`, lines 3794–3968) is a bond-two tensor squaring to
 the identity, a nonanomalous representation of `ℤ₂`; the modules verify the defect identities
 `eq:Z2_def`, the Gauss law of the gauged tensor, and the split-index factorization of lines
-3970–4209, on whose bond `U` and `∏_j Z_j` are implemented by anticommuting matrices. That this
-nontrivial projective class labels the symmetry-protected phase (arXiv:2404.15883) is a scope
-restriction recorded in `docs/paper-gaps/fbc25_controlled_z_split_index_class_scope.tex`.
+3970–4209, on whose bond `U` and `∏_j Z_j` are implemented by anticommuting matrices. This
+nontrivial projective class labels the symmetry-protected phase (arXiv:2404.15883) along gapped
+paths of exact matrix product ground states; the restriction to such paths is recorded in
+`docs/paper-gaps/fbc25_controlled_z_split_index_class_scope.tex`.
 
 ## General theorems instantiated
 

@@ -4,11 +4,12 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.Examples.AbelianPhases.AbelianGroupH2
-import TNLean.MPS.Examples.ControlledZ.ControlledZCombinedLSymbol
+import TNLean.MPS.Examples.ControlledZ.ControlledZCombinedReductions
 import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsCharge
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolBlocking
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolComputation
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.MPOPointwiseGroundPathClass
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.SingleBlockLSymbolGauge
 
 /-!
 # General split-index MPS to MPO `L`-symbol bridge and gapped-path obstructions
@@ -16,14 +17,14 @@ import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.MPOPointwiseGroundPathClass
 This module establishes the general bridge between the split-index projective symmetry class of
 any split-index matrix product state (SIMPS) and the relative matrix product operator (MPO) action
 `L`-symbol cohomology class in `H²(ℤ₂ × ℤ₂, ℂˣ)` under `combinedFamily` (`∏ Z` and `∏ CZ`),
-upgrading the previously fixed bond-three computation for the controlled-`Z` example's state
-tensor to any normal MPS realizing any split-index symmetric tensor `S`.
+for any normal MPS realizing any split-index symmetric tensor `S`.
 
 * `simpsToMPS`, `mpv_simpsToMPS`: canonical lifting of any split-index tensor `S` to bond
   dimension `2 * D_S` with `mpv (simpsToMPS S) = simpsState S N` for all `N ≥ 1`.
 * `simpsActionData`, `simpsActionData_actV_eq_smul_fuseV`: explicit action caps `(V_g, W_g)` on
   `simpsToMPS S` satisfying `V_g * W_g = 1`, exact right pulling-through, and the exact tree
   identity `actV g h = (ω (h, g))⁻¹ • fuseV combinedFusionData g h`.
+* `zeroSimpsTensor`: the trivial split-index tensor, whose state is `|0⋯0⟩`.
 * `simps_relativeLSymbol_H2π_eq`, `simps_pair_relativeLSymbol_H2π_eq_zero_iff`: reduction
   transport (via `MPOTensor.GroupFamily.ActionData.exists_lSymbol_eq_coboundary_mul_of_sameMPV₂Pos`)
   to any normal MPS realizing `simpsState S`, identifying its relative `L`-symbol class against
@@ -501,7 +502,99 @@ theorem simpsActionData_actV_eq_smul_fuseV {D_S : ℕ}
   rw [hAct, Matrix.smul_apply, smul_eq_mul, hFuse, projRep_inv_mul_inv ρ g h]
   by_cases hc : l₁.val = 0 ∧ l₂.val = 0 ∧ a = b <;> simp [hc]
 
+/-! ### The trivial split-index tensor -/
+
+/-- The trivial split-index tensor `S^{a,b} = δ_{a,0}` of bond dimension one. -/
+def zeroSimpsTensor (a _ : Fin 2) : Matrix (Fin 1) (Fin 1) ℂ := if a = 0 then 1 else 0
+
+/-- The trivial one-dimensional representation of `ℤ₂ × ℤ₂`, with factor system `1`. -/
+def trivialZMod2SqProjRep :
+    ProjectiveRepresentation (D := 1) (1 : ScalarCocycle (Multiplicative (ZMod 2 × ZMod 2))) where
+  X _ := 1
+  map_mul' _ _ := by simp
+
+/-- `zeroSimpsTensor` is split-index symmetric under the trivial representation. -/
+theorem zeroSimpsTensor_isSplitIndexSymmetric :
+    IsSplitIndexSymmetric zeroSimpsTensor trivialZMod2SqProjRep := fun g a b ↦ by
+  by_cases ha : a = 0
+  · subst ha; simp [zeroSimpsTensor, trivialZMod2SqProjRep, splitLegPhase, zSign, czSign]
+  · simp [zeroSimpsTensor, ha]
+
+/-- The split-index state of `zeroSimpsTensor` is the product state `|0⋯0⟩` on every nonempty
+ring. -/
+theorem mpv_zeroState_eq_simpsState_zeroSimpsTensor (N : ℕ) [NeZero N] :
+    (mpv zeroState : (Fin N → Fin 2) → ℂ) = simpsState zeroSimpsTensor N := by
+  funext σ; rw [mpv_zeroState, simpsState]
+  have hstep (m : ℕ) (f : Fin m → Fin 2) :
+      (List.ofFn fun k : Fin m ↦ (if f k = 0 then (1 : Matrix (Fin 1) (Fin 1) ℂ) else 0)).prod =
+        (∏ k : Fin m, if f k = 0 then (1 : ℂ) else 0) • (1 : Matrix (Fin 1) (Fin 1) ℂ) := by
+    induction m with
+    | zero => simp
+    | succ m ih =>
+      rw [List.ofFn_succ, List.prod_cons, Fin.prod_univ_succ, ih (fun k ↦ f k.succ)]
+      by_cases h0 : f 0 = 0 <;> simp [h0]
+  rw [show (List.ofFn fun k : Fin N ↦ zeroSimpsTensor (σ k) (σ (k + 1))).prod = _ from hstep N σ,
+    Matrix.trace_smul, Matrix.trace_one, Fintype.card_fin, Nat.cast_one, smul_eq_mul, mul_one]
+  exact Fintype.prod_equiv (Equiv.addRight (1 : Fin N)) _ _ fun _ ↦ rfl
+
+/-- The factor system of the trivial representation has vanishing class. -/
+theorem H2π_trivialZMod2SqProjRep :
+    groupCohomology.H2π _ (groupCohomology.cocyclesOfIsMulCocycle₂
+      (ScalarCocycle.isMulCocycle₂_of_projRep trivialZMod2SqProjRep one_pos)) = 0 := by
+  have hc0 : groupCohomology.cocyclesOfIsMulCocycle₂
+      (ScalarCocycle.isMulCocycle₂_of_projRep trivialZMod2SqProjRep one_pos) = 0 := by
+    ext p; rfl
+  rw [hc0, map_zero]
+
 /-! ### Reduction transport of `L`-symbols to any normal realization -/
+
+private theorem exists_lSymbol_eq_coboundary_mul_inv {D_S D_A : ℕ} (hDA : 0 < D_A)
+    {S : Fin 2 → Fin 2 → Matrix (Fin D_S) (Fin D_S) ℂ}
+    {ω : ScalarCocycle (Multiplicative (ZMod 2 × ZMod 2))}
+    {ρ : ProjectiveRepresentation (D := D_S) ω} (hS : IsSplitIndexSymmetric S ρ)
+    {A : MPSTensor 2 D_A} (hA : Kraus.IsNormal A)
+    (hEq : ∀ (N : ℕ) [NeZero N], (mpv A : (Fin N → Fin 2) → ℂ) = simpsState S N)
+    (ad : ActionData combinedFamily A) :
+    ∃ γ : Multiplicative (ZMod 2 × ZMod 2) → ℂˣ, ∀ g h,
+      PermutationCochains.twoCochainEquiv.symm (ad.lSymbol combinedFusionData) () g h =
+        γ g * γ h * (γ (g * h))⁻¹ * (ω (h, g))⁻¹ :=
+  ActionData.exists_lSymbol_eq_coboundary_mul_of_sameMPV₂Pos combinedFusionData
+    (simpsActionData hS) (fixesMPV_combinedFamily_of_isSplitIndexSymmetric hS)
+    hA hDA (sameMPV₂Pos_simpsToMPS hEq) ad (fun p ↦ (ω (p.2, p.1))⁻¹)
+    (fun g h ↦ ⟨0, fun w _ ↦ by rw [simpsActionData_actV_eq_smul_fuseV hS g h, Matrix.smul_mul]⟩)
+
+/-- The commutator phase of the relative `L`-symbol of two normal realizations of split-index
+symmetric tensors is the quotient of the commutator phases of their factor systems. -/
+private theorem commPhase_relative_lSymbol {D₁ D₂ D_A₁ D_A₂ : ℕ}
+    (hDA₁ : 0 < D_A₁) (hDA₂ : 0 < D_A₂)
+    {S₁ : Fin 2 → Fin 2 → Matrix (Fin D₁) (Fin D₁) ℂ}
+    {S₂ : Fin 2 → Fin 2 → Matrix (Fin D₂) (Fin D₂) ℂ}
+    {ω₁ ω₂ : ScalarCocycle (Multiplicative (ZMod 2 × ZMod 2))}
+    {ρ₁ : ProjectiveRepresentation (D := D₁) ω₁} {ρ₂ : ProjectiveRepresentation (D := D₂) ω₂}
+    (hS₁ : IsSplitIndexSymmetric S₁ ρ₁) (hS₂ : IsSplitIndexSymmetric S₂ ρ₂)
+    {A₁ : MPSTensor 2 D_A₁} {A₂ : MPSTensor 2 D_A₂}
+    (hA₁ : Kraus.IsNormal A₁) (hA₂ : Kraus.IsNormal A₂)
+    (hEq₁ : ∀ (N : ℕ) [NeZero N], (mpv A₁ : (Fin N → Fin 2) → ℂ) = simpsState S₁ N)
+    (hEq₂ : ∀ (N : ℕ) [NeZero N], (mpv A₂ : (Fin N → Fin 2) → ℂ) = simpsState S₂ N)
+    (fd : FusionData combinedFamily) (ad₁ : ActionData combinedFamily A₁)
+    (ad₂ : ActionData combinedFamily A₂) :
+    ScalarCocycle.commPhase
+        (fun p ↦ PermutationCochains.twoCochainEquiv.symm (ad₁.lSymbol fd) () p.1 p.2 /
+          PermutationCochains.twoCochainEquiv.symm (ad₂.lSymbol fd) () p.1 p.2)
+        zmod2SqGenZ zmod2SqGenCZ =
+      ScalarCocycle.commPhase ω₁ zmod2SqGenZ zmod2SqGenCZ /
+        ScalarCocycle.commPhase ω₂ zmod2SqGenZ zmod2SqGenCZ := by
+  rw [ScalarCocycle.commPhase_eq_of_isMulCoboundary₂_div
+    (ActionData.relative_lSymbol_isMulCoboundary₂_div combinedFamily_isNormalRepresentation
+      hA₁ hA₂ hDA₁ hDA₂ (fixesMPV_combinedFamily_of_eq_simpsState hS₁ hEq₁)
+      (fixesMPV_combinedFamily_of_eq_simpsState hS₂ hEq₂) combinedFusionData fd ad₁ ad₁ ad₂ ad₂)
+    (zmod2Sq_mul_comm _ _)]
+  obtain ⟨γ₁, hγ₁⟩ := exists_lSymbol_eq_coboundary_mul_inv hDA₁ hS₁ hA₁ hEq₁ ad₁
+  obtain ⟨γ₂, hγ₂⟩ := exists_lSymbol_eq_coboundary_mul_inv hDA₂ hS₂ hA₂ hEq₂ ad₂
+  apply Units.ext
+  simp only [ScalarCocycle.commPhase, hγ₁, hγ₂, zmod2Sq_mul_comm zmod2SqGenCZ zmod2SqGenZ,
+    Units.val_mul, Units.val_div_eq_div_val, Units.val_inv_eq_inv_val]
+  field_simp [Units.ne_zero]
 
 /-- **General SIMPS-to-MPO `L`-symbol bridge**: for any split-index symmetric tensor `S` (`0 < D_S`)
 with projective representation `ρ` of factor system `ω` and any normal MPS `A` (`0 < D_A`) realizing
@@ -523,39 +616,10 @@ theorem simps_relativeLSymbol_H2π_eq {D_S D_A : ℕ} (hDS : 0 < D_S) (hDA : 0 <
           fixesMPV_combinedFamily_zeroState fd adA bd)) =
       groupCohomology.H2π _ (groupCohomology.cocyclesOfIsMulCocycle₂
         (ScalarCocycle.isMulCocycle₂_of_projRep ρ hDS)) := by
-  have hinvA := fixesMPV_combinedFamily_of_eq_simpsState hS hEq
-  rw [(H2π_eq_iff_isMulCoboundary₂_div
-    (ActionData.relative_lSymbol_isMulCocycle₂ combinedFamily_isNormalRepresentation
-      hA zeroState_isNormal hDA one_pos hinvA fixesMPV_combinedFamily_zeroState fd adA bd)
-    (ActionData.relative_lSymbol_isMulCocycle₂ combinedFamily_isNormalRepresentation
-      hA zeroState_isNormal hDA one_pos hinvA fixesMPV_combinedFamily_zeroState
-      combinedFusionData adA combinedZeroActionData)).2
-    (ActionData.relative_lSymbol_isMulCoboundary₂_div combinedFamily_isNormalRepresentation
-      hA zeroState_isNormal hDA one_pos hinvA fixesMPV_combinedFamily_zeroState
-      combinedFusionData fd adA adA combinedZeroActionData bd),
-    MPSTensor.MPOSymmetry.H2π_eq_iff_commPhase_klein_eq]
-  obtain ⟨γ, hγ⟩ := ActionData.exists_lSymbol_eq_coboundary_mul_of_sameMPV₂Pos combinedFusionData
-    (simpsActionData hS) (fixesMPV_combinedFamily_of_isSplitIndexSymmetric hS)
-    hA hDA (sameMPV₂Pos_simpsToMPS hEq) adA (fun p ↦ (ω (p.2, p.1))⁻¹)
-    (fun g h ↦ ⟨0, fun w _ ↦ by rw [simpsActionData_actV_eq_smul_fuseV hS g h, Matrix.smul_mul]⟩)
-  have h0 (g h : Multiplicative (ZMod 2 × ZMod 2)) :
-      PermutationCochains.twoCochainEquiv.symm
-        (combinedZeroActionData.lSymbol combinedFusionData) () g h = 1 :=
-    Units.ext (combinedZeroActionData_lSymbol g h)
-  apply Units.ext
-  simp only [ScalarCocycle.commPhase, h0, div_one, hγ, zmod2Sq_mul_comm zmod2SqGenCZ zmod2SqGenZ,
-    Units.val_mul, Units.val_inv_eq_inv_val]
-  field_simp [Units.ne_zero]
-
-private theorem commPhase_div_cancel (f₁ f₂ f₀ :
-    Multiplicative (ZMod 2 × ZMod 2) × Multiplicative (ZMod 2 × ZMod 2) → ℂˣ) :
-    ScalarCocycle.commPhase (fun p ↦ f₁ p / f₂ p) zmod2SqGenZ zmod2SqGenCZ =
-      ScalarCocycle.commPhase (fun p ↦ f₁ p / f₀ p) zmod2SqGenZ zmod2SqGenCZ /
-        ScalarCocycle.commPhase (fun p ↦ f₂ p / f₀ p) zmod2SqGenZ zmod2SqGenCZ := by
-  apply Units.ext
-  simp only [ScalarCocycle.commPhase, Units.val_mul, Units.val_div_eq_div_val,
-    Units.val_inv_eq_inv_val]
-  field_simp [Units.ne_zero]
+  rw [MPSTensor.MPOSymmetry.H2π_eq_iff_commPhase_klein_eq,
+    commPhase_relative_lSymbol hDA one_pos hS zeroSimpsTensor_isSplitIndexSymmetric hA
+      zeroState_isNormal hEq mpv_zeroState_eq_simpsState_zeroSimpsTensor fd adA bd]
+  simp [ScalarCocycle.commPhase]
 
 /-- **Two-SIMPS relative `L`-symbol characterization**: for any two split-index symmetric tensors
 `S₁, S₂` (`0 < D₁, D₂`) with factor systems `ω₁, ω₂` and any normal MPS realizations `A₁, A₂`
@@ -582,27 +646,11 @@ theorem simps_pair_relativeLSymbol_H2π_eq_zero_iff {D₁ D₂ D_A₁ D_A₂ : �
           (ScalarCocycle.isMulCocycle₂_of_projRep ρ₁ hD₁)) =
         groupCohomology.H2π _ (groupCohomology.cocyclesOfIsMulCocycle₂
           (ScalarCocycle.isMulCocycle₂_of_projRep ρ₂ hD₂)) := by
-  have h1 := simps_relativeLSymbol_H2π_eq hD₁ hDA₁ hS₁ hA₁ hEq₁ fd ad₁ combinedZeroActionData
-  have h2 := simps_relativeLSymbol_H2π_eq hD₂ hDA₂ hS₂ hA₂ hEq₂ fd ad₂ combinedZeroActionData
-  have hrel := ActionData.relative_lSymbol_isMulCocycle₂ combinedFamily_isNormalRepresentation
-    hA₁ hA₂ hDA₁ hDA₂ (fixesMPV_combinedFamily_of_eq_simpsState hS₁ hEq₁)
-    (fixesMPV_combinedFamily_of_eq_simpsState hS₂ hEq₂) fd ad₁ ad₂
-  rw [MPSTensor.MPOSymmetry.H2π_eq_iff_commPhase_klein_eq] at h1 h2 ⊢
-  have hdiv := commPhase_div_cancel
-    (fun p ↦ PermutationCochains.twoCochainEquiv.symm (ad₁.lSymbol fd) () p.fst p.snd)
-    (fun p ↦ PermutationCochains.twoCochainEquiv.symm (ad₂.lSymbol fd) () p.fst p.snd)
-    (fun p ↦ PermutationCochains.twoCochainEquiv.symm
-      (combinedZeroActionData.lSymbol fd) () p.fst p.snd)
-  rw [h1, h2] at hdiv
-  constructor
-  · intro h0
-    by_contra hne
-    exact ScalarCocycle.H2π_ne_zero_of_commPhase_ne_one hrel (zmod2Sq_mul_comm _ _)
-      (by rw [hdiv, ne_eq, div_eq_one]; exact hne) h0
-  · intro heq
-    refine (H2π_eq_zero_iff_isMulCoboundary₂ hrel).mpr
-      (MPSTensor.MPOSymmetry.isMulCoboundary₂_klein_of_commPhase_eq_one hrel ?_)
-    rw [hdiv, heq, div_self']
+  rw [← H2π_trivialZMod2SqProjRep, MPSTensor.MPOSymmetry.H2π_eq_iff_commPhase_klein_eq,
+    MPSTensor.MPOSymmetry.H2π_eq_iff_commPhase_klein_eq,
+    commPhase_relative_lSymbol hDA₁ hDA₂ hS₁ hS₂ hA₁ hA₂ hEq₁ hEq₂ fd ad₁ ad₂,
+    show ScalarCocycle.commPhase 1 zmod2SqGenZ zmod2SqGenCZ = 1 by simp [ScalarCocycle.commPhase],
+    div_eq_one]
 
 /-! ### Arbitrary-SIMPS pointwise-normal bounded-bond Hamiltonian-path obstructions -/
 
@@ -688,42 +736,6 @@ theorem not_exists_mpoPointwiseNormalMPSGroundPath_blockFin_of_simps_H2π_ne
     (actionDataBlockFin ad₁ L) (actionDataBlockFin ad₂ L)] at hzero
   exact hne ((simps_pair_relativeLSymbol_H2π_eq_zero_iff hD₁ hD₂ hDA₁ hDA₂ hS₁ hS₂ hA₁ hA₂
     hEq₁ hEq₂ combinedFusionData ad₁ ad₂).mp hzero)
-
-private def zeroSimpsTensor (a _ : Fin 2) : Matrix (Fin 1) (Fin 1) ℂ := if a = 0 then 1 else 0
-
-private def trivialZMod2SqProjRep :
-    ProjectiveRepresentation (D := 1) (1 : ScalarCocycle (Multiplicative (ZMod 2 × ZMod 2))) where
-  X _ := 1
-  map_mul' _ _ := by simp
-
-private theorem zeroSimpsTensor_isSplitIndexSymmetric :
-    IsSplitIndexSymmetric zeroSimpsTensor trivialZMod2SqProjRep := fun g a b ↦ by
-  by_cases ha : a = 0
-  · subst ha; simp [zeroSimpsTensor, trivialZMod2SqProjRep, splitLegPhase, zSign, czSign]
-  · simp [zeroSimpsTensor, ha]
-
-private theorem mpv_zeroState_eq_simpsState_zeroSimpsTensor (N : ℕ) [NeZero N] :
-    (mpv zeroState : (Fin N → Fin 2) → ℂ) = simpsState zeroSimpsTensor N := by
-  funext σ; rw [mpv_zeroState, simpsState]
-  have hstep (m : ℕ) (f : Fin m → Fin 2) :
-      (List.ofFn fun k : Fin m ↦ (if f k = 0 then (1 : Matrix (Fin 1) (Fin 1) ℂ) else 0)).prod =
-        (∏ k : Fin m, if f k = 0 then (1 : ℂ) else 0) • (1 : Matrix (Fin 1) (Fin 1) ℂ) := by
-    induction m with
-    | zero => simp
-    | succ m ih =>
-      rw [List.ofFn_succ, List.prod_cons, Fin.prod_univ_succ, ih (fun k ↦ f k.succ)]
-      by_cases h0 : f 0 = 0 <;> simp [h0]
-  rw [show (List.ofFn fun k : Fin N ↦ zeroSimpsTensor (σ k) (σ (k + 1))).prod = _ from hstep N σ,
-    Matrix.trace_smul, Matrix.trace_one, Fintype.card_fin, Nat.cast_one, smul_eq_mul, mul_one]
-  exact Fintype.prod_equiv (Equiv.addRight (1 : Fin N)) _ _ fun _ ↦ rfl
-
-private theorem H2π_trivialZMod2SqProjRep :
-    groupCohomology.H2π _ (groupCohomology.cocyclesOfIsMulCocycle₂
-      (ScalarCocycle.isMulCocycle₂_of_projRep trivialZMod2SqProjRep one_pos)) = 0 := by
-  have hc0 : groupCohomology.cocyclesOfIsMulCocycle₂
-      (ScalarCocycle.isMulCocycle₂_of_projRep trivialZMod2SqProjRep one_pos) = 0 := by
-    ext p; rfl
-  rw [hc0, map_zero]
 
 /-- **Nontrivial-class SIMPS vs `zeroState` blocking-invariant obstruction (both directions)**:
 for any split-index symmetric tensor `S` (`0 < D_S`) with `[ω] ≠ 0`, any normal MPS realization `A`

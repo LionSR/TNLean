@@ -13,9 +13,7 @@ import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 /-!
 # Relative `L`-symbol path invariance along pointwise normal MPO-symmetric ground paths
 
-This file removes the continuous ambient tensor realization and the length-one
-nonvanishing/ray hypotheses from `MPOExactMPSGroundPath`: along any uniformly
-gapped MPO-symmetric nearest-neighbour interaction path
+Along any uniformly gapped MPO-symmetric nearest-neighbour interaction path
 `P : MPOSymmetricGappedInteractionPath F h₀ h₁` whose unique least-energy
 eigenspace at every parameter `γ ∈ [0, 1]` and every ring length `N ≥ 2` is
 spanned by a pointwise normal MPS tensor of bounded positive bond dimension
@@ -23,7 +21,7 @@ spanned by a pointwise normal MPS tensor of bounded positive bond dimension
 relative action `L`-symbol cohomology class in `H²(G, ℂˣ)` of the normal
 endpoint tensors vanishes.
 
-Compared to `MPOExactGroundPathClass.lean`:
+The proof has three ingredients:
 1. Zero-padding the pointwise normal representatives into the bond bound gives
    a `GappedMPSGroundLinePath`, so Hastings–Koma exponential clustering yields a
    uniform spectral bound `r < 1` on the nonunit transfer spectrum of every

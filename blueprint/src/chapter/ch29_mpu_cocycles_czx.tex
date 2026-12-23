@@ -626,10 +626,10 @@ $s(a,b)$ is the phase of $\mathrm{CZ}\ket{a,b}$.
     $H^2(\Z_2\times\Z_2,\C^\times)$ is nontrivial. This is the invariant
     behind the remark of \cite[line~3970]{FrancoRubio2025MPUGauging} that the
     state lies in the nontrivial symmetry-protected phase of the combined
-    $\Z_2\times\Z_2$ symmetry. That this class labels the phase of a state
-    protected by a symmetry that is not onsite requires a physical phase
-    argument. The circuit obstruction of \cite{Stephen2024SIMPS} and the
-    gapped-path statement are not proved here; see
+    $\Z_2\times\Z_2$ symmetry. That this class labels the phase is proved in
+    Theorem~\ref{thm:mpug_simps_pointwise_phase_classification} for gapped
+    paths whose ground states are exact matrix product states; for the
+    unrestricted statement see
     \cite{gap:fbc25_controlled_z_split_index_class_scope}.
 \end{lemma}
 
@@ -730,9 +730,7 @@ $s(a,b)$ is the phase of $\mathrm{CZ}\ket{a,b}$.
     Both $\ket{\psi_N(A)}$ and $\ket{0\cdots0}$ are invariant. Each state
     admits action reductions for this same family, and the family's anomaly
     class vanishes. Their relative action class is computed in
-    Lemma~\ref{lem:mpug_controlled_z_relative_l_class}. Its identification
-    with a physical gapped-path phase remains to be proved; see
-    \cite{gap:fbc25_controlled_z_split_index_class_scope}.
+    Theorem~\ref{thm:mpug_simps_relative_l_bridge}.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -749,101 +747,14 @@ $s(a,b)$ is the phase of $\mathrm{CZ}\ket{a,b}$.
 
 \input{chapter/ch29_controlled_z_relative_l}
 
-\subsection{Fixed-bond path and locally symmetric circuit obstructions}
+\subsection{Locally symmetric circuit obstructions}
 
-Combining Lemma~\ref{lem:mpug_controlled_z_relative_l_class} with
-Lemma~\ref{lem:mpug_continuous_reduction_path_class} separates the controlled-$Z$
-state from trivial-class states along fixed-bond continuous paths carrying
-continuous left action reductions, both on a single qubit per site and on a
-common-bond-dimension spectator stabilization. Independently, following
-\cite[Sections~3.4 and~3.4.4]{Stephen2024SIMPS}, locally symmetric bounded-range
-finite-depth unitary circuits preserve the split-index cohomology class in
-$H^2(\Z_2\times\Z_2,\C^\times)$ and cannot connect the controlled-$Z$ state to
-$\ket{0\cdots0}$, to any nonzero $\prod_j Z_j$-invariant product state, or to
-any trivial-class uniformly boundary-spanning split-index state at sufficiently
-large ring size. The remaining distinction from unrestricted varying-bond gapped
-Hamiltonian paths is recorded in
-\cite{gap:fbc25_controlled_z_split_index_class_scope}.
-
-\begin{definition}[Spectator-stabilized controlled-$Z$ family and bond-three tensors]
-    \label{def:mpug_controlled_z_spectator_family}
-    \lean{ControlledZGauging.combinedFamilyWithSpectator,
-        ControlledZGauging.stabilizedStateTensor,
-        ControlledZGauging.stabilizedZeroTensor,
-        ControlledZGauging.stabilizedStateTensor_isNormal,
-        ControlledZGauging.stabilizedZeroTensor_isNormal,
-        ControlledZGauging.combinedFamilyWithSpectator_isNormalRepresentation,
-        ControlledZGauging.fixesMPV_combinedFamilyWithSpectator_stabilizedStateTensor,
-        ControlledZGauging.fixesMPV_combinedFamilyWithSpectator_stabilizedZeroTensor}
-    \leanok
-    \uses{lem:mpug_controlled_z_combined_representation}
-    Identify $\{0,1,2,3\}$ with $\{0,1\}\times\{0,1\}$, where the first bit is
-    the symmetric qubit and the second bit is a spectator qubit. Extend the
-    combined $\Z_2\times\Z_2$ family of
-    Lemma~\ref{lem:mpug_controlled_z_combined_representation} trivially to the
-    spectator qubit by setting
-    \begin{align}
-        \widetilde T_g^{(a,b),(c,d)} & =\delta_{bd}T_g^{a,c},
-        \label{eq:mpug_spectator_family}
-    \end{align}
-    and define two normal bond-three tensors on $\{0,1\}\times\{0,1\}$ by
-    \begin{align}
-        A_{\mathrm{st}}^{(a,b)} & =\delta_{b0}A^a, &
-        A_{\mathrm{tr}}^{(a,b)} & =\delta_{a0}A^b,
-        \label{eq:mpug_spectator_tensors}
-    \end{align}
-    representing $\ket{\psi_N(A)}\otimes\ket{0\cdots0}$ and
-    $\ket{0\cdots0}\otimes\ket{\psi_N(A)}$, respectively. Then
-    $\{\widetilde T_g\}$ is an exact normal matrix product operator
-    representation of $\Z_2\times\Z_2$, and both $A_{\mathrm{st}}$ and
-    $A_{\mathrm{tr}}$ are normal and invariant under every $\widetilde O_g^{(N)}$.
-\end{definition}
-
-\begin{theorem}[Fixed-bond continuous symmetric path obstructions]
-    \label{thm:mpug_controlled_z_fixed_bond_path_obstruction}
-    \lean{ControlledZGauging.controlledZ_fixedBond_continuousPath_relativeClass_eq_cluster,
-        ControlledZGauging.not_fixedBond_continuousPath_stateTensor_to_trivialRelativeClass,
-        ControlledZGauging.not_fixedBond_continuousPath_stabilized_stateTensor_to_zeroState}
-    \leanok
-    \uses{lem:mpug_controlled_z_relative_l_class,
-        lem:mpug_continuous_reduction_path_class,
-        lem:mpug_relative_l_gauge,
-        def:mpug_controlled_z_spectator_family}
-    \begin{enumerate}
-        \item Let $t\mapsto A_t$, $t\in[0,1]$, be a continuous path of normal
-              bond-three tensors on $\{0,1\}$ invariant under the combined
-              $\Z_2\times\Z_2$ family, equipped with action reductions whose
-              left caps $V_g(t)$ are continuous in $t$ for every $g$. If
-              $A_0=A$, then the relative action $L$-symbol class of $A_1$
-              against $\ket{0\cdots0}$ equals the nontrivial cluster class
-              $[\omega]\ne0$ in $H^2(\Z_2\times\Z_2,\C^\times)$. In particular,
-              no such path terminates at a tensor of vanishing relative class.
-        \item On the two-qubit physical space $\{0,1\}\times\{0,1\}$ under the
-              spectator-stabilized family~(\ref{eq:mpug_spectator_family}), no
-              continuous path $t\mapsto B_t$ of normal bond-three invariant
-              tensors with continuous left action caps connects
-              $B_0=A_{\mathrm{st}}$ to $B_1=A_{\mathrm{tr}}$.
-    \end{enumerate}
-    These obstructions assume fixed bond dimension and continuous left action
-    caps; unrestricted varying-bond gapped Hamiltonian paths remain open
-    \cite{gap:fbc25_controlled_z_split_index_class_scope}.
-\end{theorem}
-\begin{proof}\leanok
-    For the first statement, apply
-    Lemma~\ref{lem:mpug_continuous_reduction_path_class} to $A_t$ against the
-    constant reference path $\ket{0\cdots0}$, and evaluate at $t=0$ with
-    Lemma~\ref{lem:mpug_controlled_z_relative_l_class}. For the second, lift
-    the fusion and action reductions of
-    Lemma~\ref{lem:mpug_controlled_z_explicit_reductions} to
-    $\{\widetilde T_g\}$ and $A_{\mathrm{st}}$, while equipping
-    $A_{\mathrm{tr}}$ with the rank-three row-zero caps $V_g^{(0)}$ and
-    $W_g^{(0)}$ whose action and fusion trees agree identically, giving
-    $L_{A_{\mathrm{tr}}}=1$ and $L_{A_{\mathrm{st}}}(g,h)=\lambda(g,h)$. By
-    Lemma~\ref{lem:mpug_continuous_reduction_path_class} and
-    Lemma~\ref{lem:mpug_relative_l_gauge}, the relative class of $B_t$ against
-    $A_{\mathrm{tr}}$ is constant, whereas it equals $[\omega]\ne0$ at $t=0$
-    and vanishes at $t=1$, a contradiction.
-\end{proof}
+Following \cite[Sections~3.4 and~3.4.4]{Stephen2024SIMPS}, locally symmetric
+bounded-range finite-depth unitary circuits preserve the split-index
+cohomology class in $H^2(\Z_2\times\Z_2,\C^\times)$ and cannot connect the
+controlled-$Z$ state to $\ket{0\cdots0}$, to any nonzero
+$\prod_j Z_j$-invariant product state, or to any trivial-class uniformly
+boundary-spanning split-index state at sufficiently large ring size.
 
 \begin{definition}[Locally symmetric bounded-range circuits and truncated $Z$-strings]
     \label{def:mpug_locally_symmetric_circuit}

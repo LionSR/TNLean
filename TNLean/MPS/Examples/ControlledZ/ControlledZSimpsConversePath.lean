@@ -28,6 +28,8 @@ split-index matrix product states (SIMPS) under the combined non-on-site symmetr
   Hamiltonian/MPS path), `simps_isSameCombinedSymmetryPointwiseMPSPhase_iff` (two-way
   classification), and `simps_binary_phase_classification` (binary classification against
   `zeroState` and `stateTensor`).
+* `not_isSameCombinedSymmetryPointwiseMPSPhase_stateTensor_zeroState`: the controlled-`Z` state
+  and the product state lie in different phases.
 
 **Scope restriction (interior exact-MPS ground-path hypothesis):**
 `IsSameCombinedSymmetryPointwiseMPSPhase` and the two-way and binary classification theorems
@@ -852,37 +854,6 @@ theorem simps_isSameCombinedSymmetryPointwiseMPSPhase_iff
    IsSameCombinedSymmetryPointwiseMPSPhase.of_simps_H2π_eq
       hD₁ hD₂ hDA₁ hDA₂ hS₁ hS₂ hA₁ hA₂ hEq₁ hEq₂⟩
 
-private def zeroSimpsTensor (a b : Fin 2) : Matrix (Fin 1) (Fin 1) ℂ :=
-  if a = 0 ∧ b = 0 then 1 else 0
-
-private def trivialZMod2SqProjRep :
-    ProjectiveRepresentation (G := Multiplicative (ZMod 2 × ZMod 2)) (D := 1) 1 where
-  X _ := 1
-  map_mul' _ _ := by simp
-
-private lemma isSplitIndexSymmetric_zeroSimpsTensor :
-    IsSplitIndexSymmetric zeroSimpsTensor trivialZMod2SqProjRep := fun g a b ↦ by
-  by_cases h0 : a = 0 ∧ b = 0
-  · rcases h0 with ⟨rfl, rfl⟩
-    simp [zeroSimpsTensor, trivialZMod2SqProjRep, splitLegPhase, zSign, czSign]
-  · simp [zeroSimpsTensor, trivialZMod2SqProjRep, h0]
-
-private lemma mpv_zeroState_eq_simpsState_zeroSimpsTensor (N : ℕ) [NeZero N] :
-    (mpv zeroState : (Fin N → Fin 2) → ℂ) = simpsState zeroSimpsTensor N := by
-  funext σ; rw [mpv_zeroState_eq_prod, simpsState]
-  have hprod : ∀ (k : ℕ) (f : Fin k → Matrix (Fin 1) (Fin 1) ℂ),
-      (List.ofFn f).prod 0 0 = ∏ i : Fin k, f i 0 0 := by
-    intro k; induction k with
-    | zero => intro _; simp [List.ofFn_zero]
-    | succ k ih => intro f; simp [List.ofFn_succ, Matrix.mul_apply, ih, Fin.prod_univ_succ]
-  rw [Matrix.trace_fin_one, hprod]; dsimp only
-  by_cases hall : ∀ k : Fin N, σ k = 0
-  · simp [zeroSimpsTensor, hall]
-  · push Not at hall; obtain ⟨k, hk⟩ := hall
-    rw [Finset.prod_eq_zero (Finset.mem_univ k) (by simp [hk]),
-      Finset.prod_eq_zero (Finset.mem_univ k)
-        (by simp only [zeroSimpsTensor, hk, false_and, ↓reduceIte, Matrix.zero_apply])]
-
 /-- **Binary phase classification of normal `ℤ₂ × ℤ₂` split-index MPS:** every normal MPS
 realization `A` of a split-index symmetric tensor `S` lies in the trivial (`zeroState`) phase iff
 `[ω] = 0`, in the nontrivial (`stateTensor`) phase iff `[ω] ≠ 0`, and in exactly one of the two
@@ -902,17 +873,12 @@ theorem simps_binary_phase_classification
         (ScalarCocycle.isMulCocycle₂_of_projRep ρ hDS)) ≠ 0) ∧
     (IsSameCombinedSymmetryPointwiseMPSPhase A zeroState ↔
       ¬ IsSameCombinedSymmetryPointwiseMPSPhase A stateTensor) := by
-  have htriv_coc := ScalarCocycle.isMulCocycle₂_of_projRep trivialZMod2SqProjRep Nat.zero_lt_one
-  have htriv : groupCohomology.H2π _ (groupCohomology.cocyclesOfIsMulCocycle₂ htriv_coc) = 0 :=
-    (H2π_eq_zero_iff_isMulCoboundary₂ htriv_coc).mpr
-      (MPSTensor.MPOSymmetry.isMulCoboundary₂_klein_of_commPhase_eq_one htriv_coc
-        (by simp [ScalarCocycle.commPhase]))
   have h1 : IsSameCombinedSymmetryPointwiseMPSPhase A zeroState ↔
       groupCohomology.H2π _ (groupCohomology.cocyclesOfIsMulCocycle₂
         (ScalarCocycle.isMulCocycle₂_of_projRep ρ hDS)) = 0 := by
     rw [simps_isSameCombinedSymmetryPointwiseMPSPhase_iff hDS Nat.zero_lt_one hDA Nat.zero_lt_one
-      hS isSplitIndexSymmetric_zeroSimpsTensor hA zeroState_isNormal hEq
-      mpv_zeroState_eq_simpsState_zeroSimpsTensor, htriv]
+      hS zeroSimpsTensor_isSplitIndexSymmetric hA zeroState_isNormal hEq
+      mpv_zeroState_eq_simpsState_zeroSimpsTensor, H2π_trivialZMod2SqProjRep]
   have h2 : IsSameCombinedSymmetryPointwiseMPSPhase A stateTensor ↔
       groupCohomology.H2π _ (groupCohomology.cocyclesOfIsMulCocycle₂
         (ScalarCocycle.isMulCocycle₂_of_projRep ρ hDS)) ≠ 0 := by
@@ -937,5 +903,14 @@ theorem simps_binary_phase_classification
         fun h1 ↦ hne ((H2π_eq_zero_iff_isMulCoboundary₂ hω).mpr
           (MPSTensor.MPOSymmetry.isMulCoboundary₂_klein_of_commPhase_eq_one hω h1))
   exact ⟨h1, h2, by rw [h1, h2, not_not]⟩
+
+/-- **The controlled-`Z` state is not in the phase of the product state.** The bond-three tensor
+`stateTensor` and the product state `zeroState` lie in different pointwise-normal exact-MPS phases
+of the combined `ℤ₂ × ℤ₂` symmetry (`arXiv:2502.20257`, line 3970). -/
+theorem not_isSameCombinedSymmetryPointwiseMPSPhase_stateTensor_zeroState :
+    ¬ IsSameCombinedSymmetryPointwiseMPSPhase stateTensor zeroState := by
+  rw [(simps_binary_phase_classification (by decide) (by decide) clusterProjRep_mul_simpsTensor
+    stateTensor_isNormal fun N _ ↦ (simpsState_simpsTensor_eq_mpv_stateTensor N).symm).1]
+  exact cluster_isNontrivialSPT
 
 end ControlledZGauging
