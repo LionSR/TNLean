@@ -664,7 +664,7 @@ private theorem openRegionCutMap_eq_twisted_network (t : SquareBondLabels W H G)
       (regionInlEquiv R σ)) (funext fun f => by simp)]
   refine Finset.sum_congr rfl fun η _ => ?_; split_ifs
   · refine Finset.prod_congr rfl fun v _ => ?_; dsimp only [regularTwistedSite]
-    refine congrFun (congrArg (squareExtendedSite A v.1) ?_) _
+    refine congrFun (congrArg (squareExtendedSite A _) ?_) _
     funext f; simp [regularTwistedLabels, hu_R f.1 (isRegionIncidentEdge_of_regionVertex _ v f)]
   · rfl
 open scoped Classical in
