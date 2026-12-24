@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Defs
-import TNLean.MPS.Operator.Periodic.LPDO
+module
+
+public import TNLean.MPS.Operator.Defs
+public import TNLean.MPS.Operator.Periodic.LPDO
 
 /-!
 # Local contraction pattern for a square-lattice PEPS boundary tensor
@@ -60,6 +62,8 @@ not a formalization of the RFP-dependent identification with the boundary
 theory. They do not select a row-transfer fixed point or assert the
 under-specified boundary renormalization equations shown later in FigureDavid2.
 -/
+
+@[expose] public section
 
 section
 

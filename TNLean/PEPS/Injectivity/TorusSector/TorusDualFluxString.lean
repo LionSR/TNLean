@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.DualHomotopy.TorusDualHomotopy
-import TNLean.PEPS.Injectivity.TorusSector.TorusGroupGaugeContraction
-import TNLean.PEPS.Graph.DualHomotopy.TorusDualRectangle
+module
+
+public import TNLean.PEPS.Graph.DualHomotopy.TorusDualHomotopy
+public import TNLean.PEPS.Injectivity.TorusSector.TorusGroupGaugeContraction
+public import TNLean.PEPS.Graph.DualHomotopy.TorusDualRectangle
 
 /-!
 # Physical equality under genuine flux-string path deformations
@@ -34,6 +36,8 @@ endpoints inside one rectangle. No arbitrary-region avoidance, change of winding
 class, or vacuum-density equality is asserted. See
 `docs/paper-gaps/scp10_dual_flux_string_deformation.tex`.
 -/
+
+@[expose] public section
 
 section
 

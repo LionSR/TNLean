@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.BondTwoSingleton.BondTwoSingletonBaseModel
+module
+
+public import TNLean.MPS.Examples.BondTwoSingleton.BondTwoSingletonBaseModel
 
 /-!
 # Physical similarities of the bond-two singleton base model
@@ -19,6 +21,8 @@ The calculation is motivated by arXiv:1606.00608, Appendix C.4, lines
 1898--1921.  It is a model-specific necessary-condition calculation, not a
 theorem stated in the source.
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder Matrix Kronecker
 
@@ -202,7 +206,7 @@ private lemma mpo_gaugedNormalizedSingletonTensor
 
 /-- The vertical canonical decomposition of the concrete nonunitary deformation, with the gauged
 normalized singleton as its only normal tensor. -/
-private noncomputable def gaugeDeformedBaseMPOVerticalDecomposition :
+noncomputable def gaugeDeformedBaseMPOVerticalDecomposition :
     CPSVVerticalDecomposition (gaugeDeformedBaseMPO gauge) :=
   .ofNormalTensor gaugedNormalizedSingletonTensor_isNormalTensor
     (ω := (singletonScale : ℂ)⁻¹) (inv_pos.mpr (Complex.zero_lt_real.mpr singletonScale_pos))
@@ -233,12 +237,12 @@ noncomputable def gaugeDeformedBaseMPOBNTAlgebraTensorClause :
         (fun _ ↦ gaugedNormalizedSingletonTensor) =
         verticalBNTOperatorFamily fun _ ↦ normalizedSingletonTensor :=
       congrArg BNTLabelOperatorFamily.mk
-        (funext₂ fun L _ ↦ mpo_gaugedNormalizedSingletonTensor L)
+        (funext₂ fun L _ ↦ by exact mpo_gaugedNormalizedSingletonTensor L)
     h ▸ normalizedSingletonAlgebraClause
 
 /-- The eigenvalue `G i k * G⁻¹ l j` of the deformed letter `p = (i, j)` at the doubled
 virtual symbol `a = (k, l)`, where `G` is the concrete gauge. -/
-private def gaugeDeformedSymbolCoefficient (p a : Fin 4) : ℂ :=
+def gaugeDeformedSymbolCoefficient (p a : Fin 4) : ℂ :=
   gaugeMatrix (finProdFinEquiv.symm p : I × I).1 (finProdFinEquiv.symm a : I × I).1 *
     !![3 / 4, -1 / 4; -1 / 4, 3 / 4] (finProdFinEquiv.symm a : I × I).2
       (finProdFinEquiv.symm p : I × I).2

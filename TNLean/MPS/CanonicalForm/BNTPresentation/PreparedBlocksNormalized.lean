@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.BNTPresentation.PreparedBlocks
-import TNLean.MPS.Transfer.Scaling
+module
+
+public import TNLean.MPS.CanonicalForm.BNTPresentation.PreparedBlocks
+public import TNLean.MPS.Transfer.Scaling
 
 /-!
 # Normalized bases of normal tensors after blocking
@@ -38,6 +40,8 @@ matrix product coefficients.
 * `Papers/1606.00608/MPDO-22-12-17-2.tex`, lines 271-279 — the basis-of-normal-tensors
   definition and the characterization prop:char-BNT.
 -/
+
+@[expose] public section
 
 open MPTensor
 

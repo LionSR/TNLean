@@ -3,21 +3,23 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
-import TNLean.MPS.Tensor.DirectSum.InvariantSubspaceDecomp
-import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
-import QICLean.Channel.KrausMap.KrausCornerCompression
-import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
-import QICLean.Channel.Peripheral.Irreducible.CornerRestriction
-import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
-import QICLean.Channel.Peripheral.Irreducible.LetterShift
-import QICLean.Channel.Peripheral.Irreducible.SchwarzCovariance
-import QICLean.Channel.Peripheral.Irreducible.SectorPrimitivity
-import QICLean.Kraus.Transfer
-import TNLean.MPS.Tensor.Defs
-import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Channel.Semigroup.CPClosure
-import QICLean.Algebra.Hermitian.CornerCompression
+module
+
+public import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
+public import TNLean.MPS.Tensor.DirectSum.InvariantSubspaceDecomp
+public import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
+public import QICLean.Channel.KrausMap.KrausCornerCompression
+public import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
+public import QICLean.Channel.Peripheral.Irreducible.CornerRestriction
+public import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
+public import QICLean.Channel.Peripheral.Irreducible.LetterShift
+public import QICLean.Channel.Peripheral.Irreducible.SchwarzCovariance
+public import QICLean.Channel.Peripheral.Irreducible.SectorPrimitivity
+public import QICLean.Kraus.Transfer
+public import TNLean.MPS.Tensor.Defs
+public import QICLean.Algebra.Matrix.MatrixAux
+public import QICLean.Channel.Semigroup.CPClosure
+public import QICLean.Algebra.Hermitian.CornerCompression
 
 /-!
 # Cyclic-sector decompositions from fixed adjoint projections
@@ -51,6 +53,8 @@ the adjoint transfer map.
 * [De las Cuevas–Cirac–Schuch–Pérez-García, arXiv:1708.00029, eq:Aoffdiag]
 * [Wolf, *Quantum Channels & Operations*, Chapter 6]
 -/
+
+@[expose] public section
 
 open MPTensor
 

@@ -3,16 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Representation.Bell.LabelDimensionRemainder
-import TNLean.PEPS.AreaLaw.Scanner.Rounds.AugmentedReplicaPrevectorProperties
-import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
-import QICLean.ManyBody.Entropy.Template.TwoFamilies
-import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualTerminalPartitions
-import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualScanMeasures
-import TNLean.PEPS.AreaLaw.Scanner.Rounds.AugmentedRootCompression
-import QICLean.Algebra.Hermitian.OrthogonalProjection
-import QICLean.ManyBody.Replica.LowDefect.RegionalRoughLowerNorm
-import QICLean.Analysis.Parameter.RoughLowerCoefficient
+module
+
+public import QICLean.Representation.Bell.LabelDimensionRemainder
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.AugmentedReplicaPrevectorProperties
+public import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
+public import QICLean.ManyBody.Entropy.Template.TwoFamilies
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualTerminalPartitions
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualScanMeasures
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.AugmentedRootCompression
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
+public import QICLean.ManyBody.Replica.LowDefect.RegionalRoughLowerNorm
+public import QICLean.Analysis.Parameter.RoughLowerCoefficient
 
 /-!
 # The same supplied physical sequence in the actual rough lower estimate
@@ -42,6 +44,8 @@ It also contains the following results.
   `TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_actualScan_rough_lower_norm`: the actual rough lower
   comparison at an arbitrary fixed band weight.
 -/
+
+@[expose] public section
 
 noncomputable section
 

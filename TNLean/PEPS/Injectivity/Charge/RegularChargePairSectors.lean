@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Region.RegionBonds
-import QICLean.Representation.Character.SemiRegularGroupAlgebra
-import TNLean.PEPS.Injectivity.Charge.RegularPhysicalChargePairCreation
-import TNLean.PEPS.Injectivity.Charge.RegularTwoSitePhysicalChargeMeasurement
+module
+
+public import TNLean.PEPS.Graph.Region.RegionBonds
+public import QICLean.Representation.Character.SemiRegularGroupAlgebra
+public import TNLean.PEPS.Injectivity.Charge.RegularPhysicalChargePairCreation
+public import TNLean.PEPS.Injectivity.Charge.RegularTwoSitePhysicalChargeMeasurement
 
 /-!
 # The two character slices of the actual correlated charge pair
@@ -22,6 +24,8 @@ It also contains the following results.
   `TNLean.PEPS.exists_regularChargePairEndpointMeasurements`: two-spin charge outcomes of a
   correlated regional pair.
 -/
+
+@[expose] public section
 
 section RegularChargePairSectors
 
@@ -193,9 +197,13 @@ private theorem splitLabels_bond (R : Finset V) (e : RegionInternalEdge Γ R)
     (ξ : {f : RegionIncidentEdge Γ R // f ≠ bondIndex R e} → G) (k : G) :
     splitLabels R e ξ k (bondIndex R e) = k := by
   exact congrArg Prod.fst ((Equiv.funSplitAt (bondIndex R e) G).apply_symm_apply (k,ξ))
-private def tailVertex (R : Finset V) (e : RegionInternalEdge Γ R) : {v // v ∈ R} :=
+
+/-- The first endpoint of an internal bond. -/
+def tailVertex (R : Finset V) (e : RegionInternalEdge Γ R) : {v // v ∈ R} :=
   ⟨e.val.val.1,e.property.1⟩
-private def headVertex (R : Finset V) (e : RegionInternalEdge Γ R) : {v // v ∈ R} :=
+
+/-- The second endpoint of an internal bond. -/
+def headVertex (R : Finset V) (e : RegionInternalEdge Γ R) : {v // v ∈ R} :=
   ⟨e.val.val.2,e.property.2⟩
 private def tailLeg {R : Finset V} (e : RegionInternalEdge Γ R) : IncidentEdge Γ e.val.val.1 :=
     ⟨e.val,Or.inl rfl⟩
@@ -205,7 +213,10 @@ omit [Fintype V] [DecidableRel Γ.Adj] in
 private theorem endpoints_ne (R : Finset V) (e : RegionInternalEdge Γ R) :
     tailVertex R e ≠ headVertex R e :=
   fun h => (ne_of_lt e.val.property.1) (congrArg Subtype.val h)
-private def replacePair (R : Finset V) (e : RegionInternalEdge Γ R)
+
+/-- The physical configuration `s` with the labels at the two ends of the bond `e` replaced by `t`.
+-/
+def replacePair (R : Finset V) (e : RegionInternalEdge Γ R)
     (s : {v // v ∈ R} → Fin d) (t : Fin d × Fin d) : {v // v ∈ R} → Fin d :=
   fun w => if w = tailVertex R e then t.1 else if w = headVertex R e then t.2 else s w
 private def labelsAt (R : Finset V) (η : RegionIncidentEdge Γ R → G)

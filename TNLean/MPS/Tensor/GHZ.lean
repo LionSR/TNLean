@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Defs
+module
+
+public import TNLean.MPS.Tensor.Defs
 
 /-!
 # GHZ tensors and their one-dimensional product sectors
@@ -11,6 +13,8 @@ import TNLean.MPS.Tensor.Defs
 The binary diagonal tensor and its two bond-one sectors, with their word evaluations and
 periodic vectors. Symmetry and transfer-map properties are proved in the GHZ example.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 open Matrix Finset

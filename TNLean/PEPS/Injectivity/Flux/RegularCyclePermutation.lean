@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Region.RegionBonds
-import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleFluxMove
-import TNLean.PEPS.Injectivity.Regular.RegularCycleControlledSupport
+module
+
+public import TNLean.PEPS.Graph.Region.RegionBonds
+public import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleFluxMove
+public import TNLean.PEPS.Injectivity.Regular.RegularCycleControlledSupport
 
 /-!
 # Conjugation-equivariant permutations of accessible cycle coordinates
@@ -22,6 +24,8 @@ Source: SCP10, arXiv:1001.3807, accessible-coordinate construction,
 lines 1765–1920. This is an auxiliary criterion for physical operations; it does
 not identify a permutation with a particular string deformation or braid.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

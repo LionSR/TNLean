@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Unitary.IsometricFrameEmbedding
-import TNLean.MPS.Symmetry.GappedPath.EmbeddedInjectiveGappedPath
+module
+
+public import QICLean.Algebra.Unitary.IsometricFrameEmbedding
+public import TNLean.MPS.Symmetry.GappedPath.EmbeddedInjectiveGappedPath
 
 /-!
 # Physical embeddings selected by the polar frame
@@ -19,6 +21,8 @@ here are the single-block, one-site injective case of arXiv:1010.3732,
 Sections II.C and II.F.2, equation eq:1d-sym:jointsym. The several-block
 case is documented in `docs/paper-gaps/spc11_uniform_gap_injective_scope.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

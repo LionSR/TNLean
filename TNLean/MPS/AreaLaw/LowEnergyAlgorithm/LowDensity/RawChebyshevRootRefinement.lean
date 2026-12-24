@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLDTreeParameters
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.LowDensityOutputParameters
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalMPS
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalViability
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalCollectiveTrimming
-import QICLean.Spectral.LowEnergy.WindowExtraction
-import QICLean.Spectral.Filter.ChebyshevSpectralProjector
-import QICLean.Analysis.Subspace.ViableSubspaceErrorReduction
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLDTreeParameters
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.LowDensityOutputParameters
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalMPS
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalViability
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalCollectiveTrimming
+public import QICLean.Spectral.LowEnergy.WindowExtraction
+public import QICLean.Spectral.Filter.ChebyshevSpectralProjector
+public import QICLean.Analysis.Subspace.ViableSubspaceErrorReduction
 
 /-!
 # Whole-chain raw Chebyshev root refinement with zero generator blowup
@@ -34,6 +36,8 @@ rather than the false-source full-window count `dim G(η_LD)` refuted by
 `exists_chain_no_orthonormal_full_window_energy_le`. See
 `docs/paper-gaps/alvv16_low_energy_family_scope.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 open scoped BigOperators ComplexOrder MatrixOrder ENNReal

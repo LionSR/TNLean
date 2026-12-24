@@ -3,11 +3,13 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Kraus.Injectivity
-import QICLean.Algebra.Matrix.ComplexOfRing
-import QICLean.Algebra.Matrix.MatrixSingleSpan
-import TNLean.MPS.Operator.Product.ActionTensor
-import TNLean.MPS.Operator.Product.OperatorProduct
+module
+
+public import QICLean.Kraus.Injectivity
+public import QICLean.Algebra.Matrix.ComplexOfRing
+public import QICLean.Algebra.Matrix.MatrixSingleSpan
+public import TNLean.MPS.Operator.Product.ActionTensor
+public import TNLean.MPS.Operator.Product.OperatorProduct
 
 /-!
 # Bond-space products and actions over a ring embedded in the complex numbers
@@ -47,6 +49,8 @@ certificate that every worked example over such a ring reads off a decided table
 * `MPSTensor.isNormal_of_complexOfRing_letter_eq_smul_single`: normality of a rescaled tensor
   whose letters realise every matrix unit up to a coefficient with nonzero image.
 -/
+
+@[expose] public section
 
 open MPTensor
 

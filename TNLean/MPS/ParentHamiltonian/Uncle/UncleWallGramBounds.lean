@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Uncle.UncleWallGramAsymptotics
-import QICLean.Analysis.TraceInequality.MatrixTraceInequalities
-import QICLean.Channel.OperatorMean.PowerDerivative
-import QICLean.Channel.KrausMap.KrausCPTP
+module
+
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleWallGramAsymptotics
+public import QICLean.Analysis.TraceInequality.MatrixTraceInequalities
+public import QICLean.Channel.OperatorMean.PowerDerivative
+public import QICLean.Channel.KrausMap.KrausCPTP
 
 /-!
 # Linear bounds for the moving-wall Gram matrix
@@ -20,6 +22,8 @@ Source: arXiv:1210.6613, proof of Lemma lowenergystates, lines 1230–1310.
 These are bounds on the single-wall coefficient matrices used by
 pinned endpoint terms, not assumed estimates on the two-wall trial.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder MatrixOrder TNOperatorSpace Topology
 open Filter

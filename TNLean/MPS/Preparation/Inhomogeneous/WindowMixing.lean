@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousDoeblin
-import TNLean.MPS.Tensor.Chain.Interval
-import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
-import QICLean.Analysis.Real.GeometricOrderPolynomialBound
-import TNLean.MPS.Preparation.Inhomogeneous.VaryingReferencePreparation
+module
+
+public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousDoeblin
+public import TNLean.MPS.Tensor.Chain.Interval
+public import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
+public import QICLean.Analysis.Real.GeometricOrderPolynomialBound
+public import TNLean.MPS.Preparation.Inhomogeneous.VaryingReferencePreparation
 
 /-!
 # Ordered mixing from actual fixed-window minorization
@@ -40,6 +42,8 @@ may vary with the ring and position and may be singular.
 * arXiv:2307.01696, paragraph "Inhomogeneous short-range correlated MPS".
 * Wolf, *Quantum Channels & Operations*, Theorem 8.17 and Eq. (8.86) (the local Choi criterion).
 -/
+
+@[expose] public section
 
 section
 

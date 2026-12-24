@@ -3,22 +3,24 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Parameter.SpectralWindowPrecision
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentFiveRegionResidual
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Data.Fin.VecNotation
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
-import QICLean.Spectral.Filter.EnergyTruncation
-import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
-import QICLean.Spectral.LowEnergy.Cluster
-import QICLean.Analysis.Order.LowEnergyPerturbation
-import QICLean.Analysis.Real.ExplicitThresholds
-import QICLean.ManyBody.Hamiltonian.DisjointRegionalGround
-import QICLean.Analysis.Parameter.PolynomialFilterParameters
-import QICLean.ManyBody.Hamiltonian.Chain.RegionalTruncation
+module
+
+public import QICLean.Analysis.Parameter.SpectralWindowPrecision
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentFiveRegionResidual
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
+public import QICLean.Spectral.Filter.EnergyTruncation
+public import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
+public import QICLean.Spectral.LowEnergy.Cluster
+public import QICLean.Analysis.Order.LowEnergyPerturbation
+public import QICLean.Analysis.Real.ExplicitThresholds
+public import QICLean.ManyBody.Hamiltonian.DisjointRegionalGround
+public import QICLean.Analysis.Parameter.PolynomialFilterParameters
+public import QICLean.ManyBody.Hamiltonian.Chain.RegionalTruncation
 
 /-!
 # Closeness at shifted physical low-energy cutoffs
@@ -37,6 +39,8 @@ It also contains the following results.
   `TNLean.MPS.AreaLaw.exists_five_region_physical_scaled_low_cluster`: the low spectral cluster
   after three-bulk truncation.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 

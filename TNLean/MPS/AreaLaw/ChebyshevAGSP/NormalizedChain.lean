@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.ChebyshevAGSP.Robustness
-import QICLean.Algebra.Hermitian.HermitianPartSum
-import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.ManyBody.Hamiltonian.DisjointRegionalGround
-import QICLean.Spectral.Filter.ExteriorClippingGap
+module
+
+public import TNLean.MPS.AreaLaw.ChebyshevAGSP.Robustness
+public import QICLean.Algebra.Hermitian.HermitianPartSum
+public import QICLean.Algebra.Matrix.MatrixAux
+public import QICLean.ManyBody.Hamiltonian.DisjointRegionalGround
+public import QICLean.Spectral.Filter.ExteriorClippingGap
 
 /-!
 # AKLV robustness on the normalized nearest-neighbour chain
@@ -24,6 +26,8 @@ It also contains the following results.
   `TNLean.MPS.AreaLaw.AKLV.middleCutBlock_le_window`: regional scalar normalization of an original
   nearest-neighbour chain.
 -/
+
+@[expose] public section
 
 section NormalizedChain
 

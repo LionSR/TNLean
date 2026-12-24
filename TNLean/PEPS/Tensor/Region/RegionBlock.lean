@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.Region.VertexComplement
-import TNLean.PEPS.Graph.Region.InjectiveRegion
-import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+module
+
+public import TNLean.PEPS.Tensor.Region.VertexComplement
+public import TNLean.PEPS.Graph.Region.InjectiveRegion
+public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 
 /-!
 # Blocked-region tensor for an arbitrary PEPS region
@@ -40,6 +42,8 @@ dimensions (`regionBlockedWeight_reindexTensor`), and the blocked-region tensor 
   injective tensors is injective) and 1205--1210 (one region against its
   complement).
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

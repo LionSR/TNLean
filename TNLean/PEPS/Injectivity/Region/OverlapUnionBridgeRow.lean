@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Region.OverlapUnionGeometry
+module
+
+public import TNLean.PEPS.Injectivity.Region.OverlapUnionGeometry
 
 /-!
 # The overlapping union lemma: the P₀-outer bridge and the closure
@@ -35,6 +37,8 @@ the same weights, so it vanishes by `overlap_firstStrip`.
   `injective_union`, lines 1324--1400 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

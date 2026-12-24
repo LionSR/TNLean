@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Unitary.SourceUV
+module
+
+public import TNLean.MPS.Operator.Unitary.SourceUV
 
 /-!
 # Scalar transport of the actual normalized source factors
@@ -15,6 +17,8 @@ by the square of the scalar; the shifted source gate is unchanged. A sign
 therefore disappears in the actual two-letter source gate, as needed for the
 even-family comparison in arXiv:1703.09188, `PropChiral`, lines 1237–1252.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Tactic.NormNum
-import QICLean.ManyBody.Sites.Template.Defs
-import QICLean.ManyBody.Sites.Dyadic.CellCounting
-import QICLean.ManyBody.Sites.Lattice.SupDistance
+module
+
+public import Mathlib.Tactic.NormNum
+public import QICLean.ManyBody.Sites.Template.Defs
+public import QICLean.ManyBody.Sites.Dyadic.CellCounting
+public import QICLean.ManyBody.Sites.Lattice.SupDistance
 
 /-!
 # Exact exponents for the final area-law argument
@@ -29,6 +31,8 @@ whose pieces lie in separated templates. It is proved in
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.AreaLaw.Exponents
 

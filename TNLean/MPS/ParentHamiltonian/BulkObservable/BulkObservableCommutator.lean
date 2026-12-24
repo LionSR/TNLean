@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.BulkObservable.BulkObservableAlgebra
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
-import Mathlib.Algebra.BigOperators.Intervals
-import QICLean.ManyBody.Sites.Lattice.Ring
+module
+
+public import TNLean.MPS.ParentHamiltonian.BulkObservable.BulkObservableAlgebra
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+public import Mathlib.Algebra.BigOperators.Intervals
+public import QICLean.ManyBody.Sites.Lattice.Ring
 
 /-!
 # Localization of open-chain commutators
@@ -29,6 +31,8 @@ It also contains the following results.
 * `MPSTensor.hamiltonian_chainTranslates_eq_zero_of_length_lt`: open interaction Hamiltonians on
   chains shorter than the range.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

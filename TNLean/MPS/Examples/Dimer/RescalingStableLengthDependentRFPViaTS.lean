@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFP
-import TNLean.MPS.Operator.DensityOperator.RFPViaTS
+module
+
+public import TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFP
+public import TNLean.MPS.Operator.DensityOperator.RFPViaTS
 
 /-!
 # The renormalization fixed-point maps for the rescaling-stable example
@@ -47,6 +49,8 @@ M X` for all virtual operators `X`.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Definition 4.1, lines 645--659, and Theorem 4.14
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder Kronecker
 

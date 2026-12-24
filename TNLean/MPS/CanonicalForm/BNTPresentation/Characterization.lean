@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-import TNLean.MPS.CanonicalForm.BNT.PhaseClassSectorData
-import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
-import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
+module
+
+public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+public import TNLean.MPS.CanonicalForm.BNT.PhaseClassSectorData
+public import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
+public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
 
 /-!
 # Characterization of a basis of normal tensors
@@ -29,6 +31,8 @@ source's matrix algebras and are made explicit through typeclass assumptions.
 This module constructs a basis of normal tensors from literal CPSV canonical-form data by
 choosing one representative from each MPV phase-equivalence class of the displayed blocks.
 -/
+
+@[expose] public section
 
 open MPTensor
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowGram
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.ResidualBoundaryGramInverse
-import TNLean.Tactic.MatrixReciprocalSmul
+module
+
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowGram
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.ResidualBoundaryGramInverse
+public import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Limiting cancellation for residual window Grams
@@ -20,6 +22,8 @@ arXiv:cond-mat/9410110, Lemma commutation (ii), lines 2442--2531.
 They do not yet assert convergence or a projector estimate, and require
 neither injectivity nor a transfer fixed-point equation.
 -/
+
+@[expose] public section
 
 open scoped Matrix InnerProductSpace Matrix.Norms.Frobenius ComplexOrder
 
@@ -142,4 +146,3 @@ theorem inner_residualWindow_centeredMixedGram_eq_gramError [NeZero E]
   rw [inner_residualWindow_limitingMixedGramIntertwining A B V ρ hρ Q hQ K r hGram]
   simp only [sub_apply, inner_sub_right, Finset.sum_sub_distrib]
 end MPSTensor
-

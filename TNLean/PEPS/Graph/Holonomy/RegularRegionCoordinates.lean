@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Region.RegionBonds
-import TNLean.PEPS.Graph.Region.InjectiveRegion
-import Mathlib.Combinatorics.SimpleGraph.Acyclic
-import Mathlib.Tactic.Group
-import Mathlib.Data.Fintype.EquivFin
-import Mathlib.Data.Subtype
+module
+
+public import TNLean.PEPS.Graph.Region.RegionBonds
+public import TNLean.PEPS.Graph.Region.InjectiveRegion
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Tactic.Group
+public import Mathlib.Data.Fintype.EquivFin
+public import Mathlib.Data.Subtype
 
 /-!
 # Spanning-tree coordinates for regular physical half-edge labels
@@ -28,6 +30,8 @@ region isometry, or entropy formula is assumed.
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -113,33 +117,39 @@ variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
 
 
-private def boundaryVertex (R : Finset V) (e : RegionBoundaryEdge Γ R) : {v // v ∈ R} :=
+/-- The endpoint of a boundary bond in the region. -/
+def boundaryVertex (R : Finset V) (e : RegionBoundaryEdge Γ R) : {v // v ∈ R} :=
   if h : e.val.val.1 ∈ R then ⟨e.val.val.1, h⟩ else
     ⟨e.val.val.2, by
       rcases e.property with h' | h'
       · exact False.elim (h h'.1)
       · exact h'.2⟩
 
-private def boundaryHalfEdge (R : Finset V) (e : RegionBoundaryEdge Γ R) :
+/-- A boundary bond as a half-bond at its endpoint in the region. -/
+def boundaryHalfEdge (R : Finset V) (e : RegionBoundaryEdge Γ R) :
     (v : {v // v ∈ R}) × IncidentEdge Γ v.val :=
   ⟨boundaryVertex R e, e.val, by
     unfold boundaryVertex
     split_ifs <;> simp⟩
 
-private def internalTail (R : Finset V) (e : RegionInternalEdge Γ R) : {v // v ∈ R} :=
+/-- The first endpoint of an internal bond. -/
+def internalTail (R : Finset V) (e : RegionInternalEdge Γ R) : {v // v ∈ R} :=
   ⟨e.val.val.1, e.property.1⟩
 
-private def internalHead (R : Finset V) (e : RegionInternalEdge Γ R) : {v // v ∈ R} :=
+/-- The second endpoint of an internal bond. -/
+def internalHead (R : Finset V) (e : RegionInternalEdge Γ R) : {v // v ∈ R} :=
   ⟨e.val.val.2, e.property.2⟩
 
-private def halfEdgeIndex (R : Finset V) :
+/-- The half-bonds of a region: one for each boundary bond and two for each internal bond. -/
+def halfEdgeIndex (R : Finset V) :
     RegionBoundaryEdge Γ R ⊕ (RegionInternalEdge Γ R ⊕ RegionInternalEdge Γ R) →
       (v : {v // v ∈ R}) × IncidentEdge Γ v.val
   | .inl e => boundaryHalfEdge R e
   | .inr (.inl e) => ⟨internalTail R e, e.val, Or.inl rfl⟩
   | .inr (.inr e) => ⟨internalHead R e, e.val, Or.inr rfl⟩
 
-private def halfEdgeIndexInverse (R : Finset V)
+/-- The boundary bond, or the internal bond with one of its ends, that belongs to a half-bond. -/
+def halfEdgeIndexInverse (R : Finset V)
     (s : (v : {v // v ∈ R}) × IncidentEdge Γ v.val) :
     RegionBoundaryEdge Γ R ⊕ (RegionInternalEdge Γ R ⊕ RegionInternalEdge Γ R) :=
   if h : s.2.val.val.1 ∈ R ∧ s.2.val.val.2 ∈ R then
@@ -201,13 +211,14 @@ private theorem halfEdgeIndex_right_inv (R : Finset V)
       simp only [halfEdgeIndex, boundaryHalfEdge]
       rw [hv])).mpr rfl
 
-private def halfEdgeIndexEquiv (R : Finset V) :
+/-- The half-bonds of a region are the boundary bonds and two copies of the internal bonds. -/
+def halfEdgeIndexEquiv (R : Finset V) :
     RegionBoundaryEdge Γ R ⊕ (RegionInternalEdge Γ R ⊕ RegionInternalEdge Γ R) ≃
       (v : {v // v ∈ R}) × IncidentEdge Γ v.val where
   toFun := halfEdgeIndex R
   invFun := halfEdgeIndexInverse R
-  left_inv := halfEdgeIndex_left_inv R
-  right_inv := halfEdgeIndex_right_inv R
+  left_inv := by exact halfEdgeIndex_left_inv R
+  right_inv := by exact halfEdgeIndex_right_inv R
 
 /-- The native region incidences regroup as boundary registers, internal tail
 registers, and internal head registers. Source: SCP10, regional coordinates,
@@ -281,7 +292,8 @@ Source: SCP10, regional coordinates, lines 1765–1920, and Section 7, lines 297
     change (f.val.1 = (boundaryVertex R e).val ∨ f.val.2 = (boundaryVertex R e).val) ↔ _
     rw [hv])).mpr rfl
 
-private def regionTreeEdgeEquiv (R : Finset V) (T : SimpleGraph {v : V // v ∈ R})
+/-- The bonds of a tree in a region are the internal bonds that belong to the tree. -/
+def regionTreeEdgeEquiv (R : Finset V) (T : SimpleGraph {v : V // v ∈ R})
     (hT : T ≤ Γ.induce (R : Set V)) :
     Edge T ≃ {e : RegionInternalEdge Γ R // T.Adj (internalTail R e) (internalHead R e)} where
   toFun e := ⟨⟨⟨(e.val.1.val, e.val.2.val), e.property.1, hT e.property.2⟩, e.val.1.property,
@@ -290,7 +302,8 @@ private def regionTreeEdgeEquiv (R : Finset V) (T : SimpleGraph {v : V // v ∈ 
   left_inv _ := rfl
   right_inv _ := rfl
 
-private noncomputable def regionTreeGradientEquiv (R : Finset V)
+/-- The vertex labels that are one at the root correspond to the labels of the tree bonds. -/
+noncomputable def regionTreeGradientEquiv (R : Finset V)
     (T : SimpleGraph {v : V // v ∈ R}) [DecidableRel T.Adj]
     (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : {v // v ∈ R}) :
     RootedGroupLabels (G := G) o ≃
@@ -317,7 +330,8 @@ abbrev RegularRegionCoordinates (R : Finset V)
     ({e : {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R} //
       ¬ T.Adj ⟨e.val.val.1, e.property.1⟩ ⟨e.val.val.2, e.property.2⟩} → G)
 
-private noncomputable def decodeCoordinates (R : Finset V)
+/-- The coordinates of a regular region from the labels of its half-bonds. -/
+noncomputable def decodeCoordinates (R : Finset V)
     (T : SimpleGraph {v : V // v ∈ R}) [DecidableRel T.Adj]
     (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : {v // v ∈ R})
     (β : (RegionBoundaryEdge Γ R → G) ×
@@ -330,7 +344,8 @@ private noncomputable def decodeCoordinates (R : Finset V)
     r, fun e => (r.val (internalHead R e.val))⁻¹ * β.2.2 e.val *
       ((r.val (internalTail R e.val))⁻¹ * β.2.1 e.val)⁻¹)
 
-private def encodeCoordinates (R : Finset V)
+/-- The labels of the half-bonds of a regular region from its coordinates. -/
+def encodeCoordinates (R : Finset V)
     (T : SimpleGraph {v : V // v ∈ R}) [DecidableRel T.Adj] (o : {v // v ∈ R})
     (c : RegularRegionCoordinates (Γ := Γ) (G := G) R T o) :
     (RegionBoundaryEdge Γ R → G) ×
@@ -416,8 +431,8 @@ noncomputable def regularRegionCoordinatesEquiv (R : Finset V)
   (regionHalfEdgeLabelEquiv R).trans
     { toFun := decodeCoordinates R T hT htree o
       invFun := encodeCoordinates R T o
-      left_inv := encode_decodeCoordinates R T hT htree o
-      right_inv := decode_encodeCoordinates R T hT htree o }
+      left_inv := by exact encode_decodeCoordinates R T hT htree o
+      right_inv := by exact decode_encodeCoordinates R T hT htree o }
 
 omit [Group G] [Fintype G] [Fintype V] [DecidableRel Γ.Adj] in
 private theorem regionHalfEdgeLabelEquiv_symm_tail (R : Finset V)

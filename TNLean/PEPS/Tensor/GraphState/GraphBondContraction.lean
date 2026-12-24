@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
-import Mathlib.Analysis.InnerProductSpace.PiL2
+module
+
+public import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
 # Actual graph contraction and physical bond coordinates
@@ -21,6 +23,8 @@ These are finite-simple-graph versions of the local bond-coordinate argument;
 no connectedness, valence, or topology assumption is imposed. They make no
 parent-Hamiltonian claim.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

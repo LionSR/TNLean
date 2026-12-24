@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
-import TNLean.MPS.Operator.Boundary.NormalAdjointBoundary
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedMPO
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPO
-import TNLean.MPS.Symmetry.GappedPath.PolarDeformation
+module
+
+public import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
+public import TNLean.MPS.Operator.Boundary.NormalAdjointBoundary
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedMPO
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPO
+public import TNLean.MPS.Symmetry.GappedPath.PolarDeformation
 
 /-!
 # Unitary endpoints need not give an adjoint-closed mixed boundary range
@@ -28,6 +30,8 @@ Source context: arXiv:2203.12563v3, Section 5, lines 1600–1631. This example
 concerns the proposed adjoint-closure implication, not the existence of a
 symmetric path after a different choice of virtual coordinates.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointSupport
-import QICLean.Algebra.Unitary.MatrixCoordinateInclusion
-import QICLean.Algebra.Combinatorics.FinSum
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointSupport
+public import QICLean.Algebra.Unitary.MatrixCoordinateInclusion
+public import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # The embedded first endpoint inside the extended local support
@@ -20,6 +22,8 @@ Source: arXiv:2203.12563, Section 5, `defAgamma`, lines 1586–1601 and
 1690–1692. This inclusion is one direction of the endpoint parent comparison;
 no common kernel or spectral gap is assumed or asserted.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

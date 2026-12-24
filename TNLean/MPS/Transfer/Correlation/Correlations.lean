@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Kraus.Transfer
-import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapInjective
+module
 
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import QICLean.Kraus.Transfer
+public import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapInjective
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
 # Correlations for normal MPS in the thermodynamic limit
@@ -24,6 +26,8 @@ factors, and a geometric bound uses a rate above the complementary spectral
 radius.
 The definitions here are used by the zero-correlation-length results.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

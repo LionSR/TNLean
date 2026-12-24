@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Unitary.SingletMatrix
-import TNLean.PEPS.Examples.Multigraph.SquareSpinModels
-import TNLean.PEPS.Examples.RVB
-import TNLean.PEPS.Graph.Region.OnSiteOperator
-import TNLean.PEPS.Injectivity.Closure.TorusGClosure
+module
+
+public import QICLean.Algebra.Unitary.SingletMatrix
+public import TNLean.PEPS.Examples.Multigraph.SquareSpinModels
+public import TNLean.PEPS.Examples.RVB
+public import TNLean.PEPS.Graph.Region.OnSiteOperator
+public import TNLean.PEPS.Injectivity.Closure.TorusGClosure
 
 /-!
 # RVB PEPS symmetries, odd-area vanishing, and topological flux sectors
@@ -44,6 +46,8 @@ $w, h \ge 3$ (`docs/paper-gaps/rmp_peps_examples_small_torus.tex`); the flux-sec
 invariance, seam-deformation, dimer-expansion, and odd-area vanishing results hold for all
 $w, h \ge 1$.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Kronecker
 open Matrix

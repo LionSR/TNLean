@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockRangeCoincidence
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockRangeCoincidence
 
 /-!
 # Deformed states of a region
@@ -53,6 +55,8 @@ the source's displays around Lemma 5 (the one-dimensional inversions are at
   the filled-in derivation in `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`,
   Step 1.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 

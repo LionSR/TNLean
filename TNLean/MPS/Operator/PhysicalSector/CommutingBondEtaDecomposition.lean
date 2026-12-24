@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.PhysicalSector.CommutingOverlappingCoordinates
+module
+
+public import TNLean.MPS.Operator.PhysicalSector.CommutingOverlappingCoordinates
 
 /-!
 # Neighboring operators from a commuting bond
@@ -24,6 +26,8 @@ finite chain.
 * S. Beigi, J. Phys. A 45 (2012) 025306, Lemma 2.1.
 * arXiv:1606.00608, Appendix C.2, equation sigmaNK2, lines 1581--1605.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder Kronecker Matrix
 
@@ -314,4 +318,3 @@ theorem exists_positive_eta_pairBond_decomposition
     data.pairBond hpair data.overlappingLifts_pairBond_comm
 
 end MPOTensor.CommutingBond
-

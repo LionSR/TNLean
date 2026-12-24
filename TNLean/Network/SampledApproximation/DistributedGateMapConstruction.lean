@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Circuit.Party.Compression.Construction
-import TNLean.Network.SampledApproximation.UniformApproximateSampledNetwork
-import QICLean.Analysis.Real.ExplicitThresholds
+module
+
+public import QICLean.Circuit.Party.Compression.Construction
+public import TNLean.Network.SampledApproximation.UniformApproximateSampledNetwork
+public import QICLean.Analysis.Real.ExplicitThresholds
 
 /-!
 # Compression of the actual density of a distributed construction
@@ -66,6 +68,8 @@ thm:compression and rem:compression-retained-norm; Theorem 5.2 and Remark 5.3.
 Manuscript revision: openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a.
 Independently formalized; no upstream Lean proof text reused.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped Matrix NNReal Matrix.Norms.L2Operator

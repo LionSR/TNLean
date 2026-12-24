@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Examples.CZX.CZXSimpleRegionDensity
-import QICLean.Entropy.Renyi.FlatDensityEntropy
+module
+
+public import TNLean.PEPS.Examples.CZX.CZXSimpleRegionDensity
+public import QICLean.Entropy.Renyi.FlatDensityEntropy
 
 /-!
 # Arbitrary-region reduced density, flat spectrum, and entanglement entropy of the CZX PEPS
@@ -23,6 +25,8 @@ partition into interior `I_R`, boundary `∂_plaq R`, and exterior `E_R`. The ma
 **Local fix (CZX bond orientation):** `docs/paper-gaps/rmp_peps_czx_bond_orientation.tex`.
 Source: arXiv:1106.4752, §§III–IV, lines 283–365; arXiv:2011.12127, Appendix A.
 -/
+
+@[expose] public section
 
 noncomputable section
 open ManyBody (Edge)

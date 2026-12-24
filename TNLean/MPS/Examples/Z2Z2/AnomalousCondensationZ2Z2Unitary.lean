@@ -3,10 +3,12 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Algebra.Matrix.MonomialMatrix
-import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Defect
-import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
-import TNLean.MPS.CanonicalForm.SimpleMPU.GroupRepresentation
+module
+
+public import QICLean.Algebra.Matrix.MonomialMatrix
+public import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Defect
+public import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
+public import TNLean.MPS.CanonicalForm.SimpleMPU.GroupRepresentation
 
 /-!
 # Anomalous `ℤ/2 × ℤ/2` symmetry: physical unitarity of the two-qubit group tensors
@@ -70,6 +72,8 @@ subsection "The two-qubit group tensors" (lines 243–407); it is a verification
 source.
 -/
 
+@[expose] public section
+
 noncomputable section
 open scoped BigOperators Matrix
 namespace Z2Z2Condensation
@@ -81,8 +85,8 @@ private theorem gmul_gmul_self (g a : Fin 4) : gmul g (gmul g a) = a := by decid
 def physicalShift (g : Fin 4) (N : ℕ) : Equiv.Perm (Fin N → Fin 4) where
   toFun t n := gmul g (t n)
   invFun t n := gmul g (t n)
-  left_inv t := funext fun n => gmul_gmul_self g (t n)
-  right_inv t := funext fun n => gmul_gmul_self g (t n)
+  left_inv t := funext fun n => by exact gmul_gmul_self g (t n)
+  right_inv t := funext fun n => by exact gmul_gmul_self g (t n)
 
 /-- The outgoing bond records the second input bit for bond-two tensors. -/
 def physicalBond : (g : Fin 4) → Fin 4 → Fin (bondDim g)

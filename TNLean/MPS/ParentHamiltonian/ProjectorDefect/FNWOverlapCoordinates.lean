@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWLowerBoundary
-import QICLean.Algebra.Combinatorics.FinSumPermutation
+module
+
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWLowerBoundary
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # FNW overlap coordinates
@@ -24,6 +26,8 @@ have the source orientation
   A_\psi=\sum_{\mu^\ell}v(\mu^\ell)\Psi(\mu^\ell).
 \]
 -/
+
+@[expose] public section
 
 open MPTensor
 

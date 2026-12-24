@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.BlockSum.OverlappingBlockGram
-import TNLean.MPS.Preparation.BlockSum.OrthogonalBlockSum
+module
+
+public import TNLean.MPS.Preparation.BlockSum.OverlappingBlockGram
+public import TNLean.MPS.Preparation.BlockSum.OrthogonalBlockSum
 
 /-!
 # Overlaps for a direct sum of blocks with overlapping states
@@ -58,6 +60,8 @@ correlation lengths of the mixed transfer maps, in place of the block form (S5) 
   transformations and phases of matter*,
   arXiv:2103.13367, Supplemental Material, eqs. `final_eq` to `finished`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Flux.TorusThreePlaquetteDoubleExchange
-import TNLean.PEPS.Injectivity.Flux.RegularCycleFluxMeasurement
-import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
+module
 
-import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleGlobalFluxMove
+public import TNLean.PEPS.Injectivity.Flux.TorusThreePlaquetteDoubleExchange
+public import TNLean.PEPS.Injectivity.Flux.RegularCycleFluxMeasurement
+public import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
+
+public import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleGlobalFluxMove
 
 /-!
 # Joint-flux measurement after the literal three-plaquette double exchange
@@ -27,6 +29,8 @@ action is regular. All positions and both seams are included. No prescribed
 physical string crossing, braid, energy, or parent-Hamiltonian membership is
 asserted. See `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

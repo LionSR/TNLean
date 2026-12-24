@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.DependentBlockDiagonal
-import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorActiveSupportData
-import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportRestriction
+module
+
+public import QICLean.Algebra.Matrix.DependentBlockDiagonal
+public import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorActiveSupportData
+public import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportRestriction
 
 /-!
 # Active physical-sector support coordinates
@@ -25,6 +27,8 @@ coordinate construction is auxiliary to the cited factorization. Its status
 is recorded in
 docs/paper-gaps/cpsv16_active_physical_support_compression.tex.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder Kronecker
 

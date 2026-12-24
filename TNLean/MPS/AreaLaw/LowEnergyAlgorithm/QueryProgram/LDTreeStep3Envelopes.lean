@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeBasisEnvelopes
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.LDFilterTrimRefinement
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeBasisEnvelopes
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.LDFilterTrimRefinement
 
 /-!
 # Quasipolynomial Step 3 parameter envelopes for the ALVV low-density algorithm
@@ -24,6 +26,8 @@ precision `1 / δ ≤ C_δ (L + 1)^{p_δ}`, and Step 3 energy margins `μ / (8 L
 Source: ALVV, arXiv:1602.08828v2, Figure `fig:algo1` Step 3 (lines 1634–1640) and
 Theorem 6.3 (`t:alg2`, lines 1869–1878).
 -/
+
+@[expose] public section
 
 namespace TNLean.MPS.AreaLaw.ALVV
 

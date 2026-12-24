@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.CutGram.AffineGramHull
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import QICLean.Algebra.Matrix.MatrixAux
+module
+
+public import TNLean.MPS.Tensor.CutGram.AffineGramHull
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Endpoint normalization for MPU prefix Grams
@@ -19,6 +21,8 @@ metrics used in Section 5 of
 
 This file does not assert the full matrix product unitary circuit theorem.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder

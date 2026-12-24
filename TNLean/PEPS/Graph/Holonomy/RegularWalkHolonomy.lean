@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.Edge
-import Mathlib.Tactic.Group
-import Mathlib.Combinatorics.SimpleGraph.Walk.Operations
+module
+
+public import QICLean.ManyBody.Sites.Lattice.Edge
+public import Mathlib.Tactic.Group
+public import Mathlib.Combinatorics.SimpleGraph.Walk.Operations
 
 /-!
 # Nonabelian transport along native graph walks
@@ -35,6 +37,8 @@ that region has the corresponding endpoint transport. In particular every
 closed walk there has identity holonomy. This elementary group statement has
 no representation, dimension, injectivity, or spanning hypothesis.
 -/
+
+@[expose] public section
 
 section
 

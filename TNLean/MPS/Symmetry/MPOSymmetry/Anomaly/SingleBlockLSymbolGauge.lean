@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.AnomalyObstruction
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorToolkit
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocksGauge
+module
+
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AnomalyObstruction
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorToolkit
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocksGauge
 
 /-!
 # Relative L-symbols of two invariant normal states
@@ -15,6 +17,8 @@ one block. In the ratio of the L-symbols of two states, the common fusion gauge 
 Changing either action reduction therefore changes the relative factor system by a
 two-coboundary. This is the relative version of arXiv:2502.20257, equation `eq:Lsymbgauge`.
 -/
+
+@[expose] public section
 
 open scoped Matrix ScalarCohomology
 open ScalarCohomology

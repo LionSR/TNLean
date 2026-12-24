@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledFluxDetection
-import TNLean.PEPS.Injectivity.CutSpace.DependentCutCoefficientSupport
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledFluxDetection
+public import TNLean.PEPS.Injectivity.CutSpace.DependentCutCoefficientSupport
 
 /-!
 # Spanning of the labelled-bond torus plaquette parent kernel (`width, height ≥ 2`)
@@ -28,6 +30,8 @@ No `width, height ≥ 3` restriction, no `G`-isometry, and no unitarity hypothes
 Source: Schuch, Cirac, and Pérez-García (SCP10), arXiv:1001.3807, Theorems 5.5 and 5.7,
 `Papers/1001.3807/paper_v3.tex`, lines 1421–1560.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix ComplexOrder

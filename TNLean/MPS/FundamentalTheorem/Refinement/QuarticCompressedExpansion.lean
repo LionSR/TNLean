@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.Matrix.Rank
-import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingular
-import TNLean.MPS.FundamentalTheorem.Refinement.QuarticCompressedAhat
-import TNLean.MPS.FundamentalTheorem.Refinement.QuarticCompressedNormForm
-import TNLean.MPS.FundamentalTheorem.Refinement.QuarticKoszulExpansion
-import TNLean.MPS.FundamentalTheorem.Refinement.QuarticSkewExpansion
-import TNLean.MPS.FundamentalTheorem.Refinement.QutritRootRank
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingular
+public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticCompressedAhat
+public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticCompressedNormForm
+public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticKoszulExpansion
+public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticSkewExpansion
+public import TNLean.MPS.FundamentalTheorem.Refinement.QutritRootRank
 
 /-!
 # Full `HasWordExpansion` for all irreducible subspaces of `M_4(ℂ)`
@@ -33,6 +35,8 @@ de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1, lin
 singular nonunital subspaces at `d ≥ 5` remain open. See
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
+
+@[expose] public section
 
 open Module (finrank)
 open Submodule (finrank_mono mem_map mem_map_of_mem mem_sup_left mem_sup_right)

@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.OpenBoundary.VaryingOBCIntersection
-import QICLean.Kraus.RectangularChain
-import Mathlib.Data.List.OfFn
-import QICLean.Algebra.Word.OrderedProduct
+module
+
+public import TNLean.MPS.ParentHamiltonian.OpenBoundary.VaryingOBCIntersection
+public import QICLean.Kraus.RectangularChain
+public import Mathlib.Data.List.OfFn
+public import QICLean.Algebra.Word.OrderedProduct
 
 /-!
 # Reconstruction along a varying-bond open chain
@@ -24,6 +26,8 @@ step; it is not assumed as a completed parent-Hamiltonian uniqueness theorem her
 Source: PGVWC07, arXiv:quant-ph/0608197, Theorem 9 proof,
 `Papers/quant-ph_0608197/MPSarchive.tex`, lines 1212–1237.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

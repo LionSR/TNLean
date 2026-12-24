@@ -3,11 +3,13 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Tensor.Chain.BinaryPhase
-import QICLean.Algebra.Matrix.MonomialMatrix
-import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
-import TNLean.MPS.Examples.CZX.CZXSquare
-import TNLean.MPS.CanonicalForm.SimpleMPU.GroupRepresentation
+module
+
+public import TNLean.MPS.Tensor.Chain.BinaryPhase
+public import QICLean.Algebra.Matrix.MonomialMatrix
+public import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
+public import TNLean.MPS.Examples.CZX.CZXSquare
+public import TNLean.MPS.CanonicalForm.SimpleMPU.GroupRepresentation
 
 /-!
 # CZX: unitarity and the square of the undecorated operator
@@ -73,6 +75,8 @@ The explicit tensor and the operator identity were first recorded in
 `Notes/OpenProblemsTN/strategies/p5_asymmetric_compression_theorem.tex`, Example D
 (`ex:p5ft-czx`, lines 996–1037); that note is a verification record, not the source.
 -/
+
+@[expose] public section
 
 noncomputable section
 

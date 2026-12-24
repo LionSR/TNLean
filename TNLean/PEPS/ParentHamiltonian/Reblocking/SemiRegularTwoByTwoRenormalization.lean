@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Reblocking.NonRegularTwoByTwoRigidity
-import TNLean.PEPS.ParentHamiltonian.Reblocking.MultiplicityRegularTwoByTwoUnitary
-import TNLean.PEPS.Injectivity.TorusCharge.SemiRegularTorusChargeBraid
-import TNLean.PEPS.Injectivity.Multiplicity.TorusWeightedSiteGInjective
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Reblocking.NonRegularTwoByTwoRigidity
+public import TNLean.PEPS.ParentHamiltonian.Reblocking.MultiplicityRegularTwoByTwoUnitary
+public import TNLean.PEPS.Injectivity.TorusCharge.SemiRegularTorusChargeBraid
+public import TNLean.PEPS.Injectivity.Multiplicity.TorusWeightedSiteGInjective
 
 /-!
 # Exact constant-depth local two-by-two RG for arbitrary unitary semi-regular PEPS
@@ -31,6 +33,8 @@ See `docs/paper-gaps/scp10_two_by_two_regular_fixed_point.tex`,
 `docs/paper-gaps/scp10_twisted_two_by_two_regular_fixed_point.tex`, and
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix Kronecker InnerProductSpace Matrix.Norms.L2Operator

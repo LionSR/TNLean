@@ -3,16 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Entropy.VonNeumann.Entropy
-import QICLean.Entropy.Classical.ProbabilityEntropyRankTails
-import QICLean.ManyBody.Entropy.MixedRegionEntropy
-import QICLean.ManyBody.Sites.Lattice.Chain
-import QICLean.Analysis.Subspace.ViableSubspace
-import QICLean.Analysis.Parameter.LowDensityCountParameters
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGViability
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.FrustrationFreeLargeGap
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensity
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensityParameters
+module
+
+public import QICLean.Entropy.VonNeumann.Entropy
+public import QICLean.Entropy.Classical.ProbabilityEntropyRankTails
+public import QICLean.ManyBody.Entropy.MixedRegionEntropy
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import QICLean.Analysis.Subspace.ViableSubspace
+public import QICLean.Analysis.Parameter.LowDensityCountParameters
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGViability
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.FrustrationFreeLargeGap
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensity
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensityParameters
 
 /-!
 # Mixed-state regional entropy and mutual-information area laws
@@ -37,6 +39,8 @@ Supporting ALVV, arXiv:1602.08828v2, Theorems 4.9 (`thm:al-dg`, lines 1048–109
 frustration-free statements eliminate the cap via `gamma ≤ 2`.
 See `docs/paper-gaps/alvv16_approximation_parameters.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 open scoped BigOperators TensorProduct ComplexOrder MatrixOrder InnerProductSpace Matrix Kronecker

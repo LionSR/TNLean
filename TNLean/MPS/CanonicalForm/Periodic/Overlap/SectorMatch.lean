@@ -3,16 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.MatrixAlgebra.SkolemNoetherUnitary
-import QICLean.Channel.Positive.PositiveConditionalExpectationDirectSum
-import TNLean.MPS.CanonicalForm.NormalBlocks.NormalityChain
-import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-import TNLean.MPS.Tensor.Words.OneSidedInverse
-import TNLean.MPS.Tensor.Words.ScaledNormality
-import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
-import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.PeriodicSectorDecomposition
-import TNLean.MPS.CanonicalForm.Periodic.Overlap.SectorContraction
-import QICLean.Algebra.Kronecker.PiTensorProductPhase
+module
+
+public import QICLean.Algebra.MatrixAlgebra.SkolemNoetherUnitary
+public import QICLean.Channel.Positive.PositiveConditionalExpectationDirectSum
+public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalityChain
+public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+public import TNLean.MPS.Tensor.Words.OneSidedInverse
+public import TNLean.MPS.Tensor.Words.ScaledNormality
+public import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.PeriodicSectorDecomposition
+public import TNLean.MPS.CanonicalForm.Periodic.Overlap.SectorContraction
+public import QICLean.Algebra.Kronecker.PiTensorProductPhase
 
 /-!
 # Periodic sector-match contraction foundations
@@ -25,6 +27,8 @@ It also contains the following results.
 * `MPSTensor.piTensorProduct_eq_smul_of_corner_cyclic_products`: cyclic trace separation for
   periodic sector matches.
 -/
+
+@[expose] public section
 
 open MPTensor
 

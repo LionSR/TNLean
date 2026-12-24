@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Kronecker.PiTensorProductPhase
-import TNLean.MPS.Tensor.Words.OneSidedInverse
+module
 
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Data.Matrix.Basis
-import Mathlib.LinearAlgebra.Matrix.StdBasis
+public import QICLean.Algebra.Kronecker.PiTensorProductPhase
+public import TNLean.MPS.Tensor.Words.OneSidedInverse
+
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Data.Matrix.Basis
+public import Mathlib.LinearAlgebra.Matrix.StdBasis
 
 /-!
 # Alternating open tensor networks
@@ -42,6 +44,8 @@ are recorded in
   Arkadiusz Bochniak, and J. Ignacio Cirac, *Symmetry defects and gauging for quantum
   states with matrix product unitary symmetries*
 -/
+
+@[expose] public section
 
 open scoped BigOperators TensorProduct
 

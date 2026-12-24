@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.StringOrder.InfinitesimalPhysicalCovariance
-import QICLean.Analysis.Exponential.KroneckerExponential
-import QICLean.Analysis.Isometry.CoisometricCompression
+module
+
+public import TNLean.MPS.Symmetry.StringOrder.InfinitesimalPhysicalCovariance
+public import QICLean.Analysis.Exponential.KroneckerExponential
+public import QICLean.Analysis.Isometry.CoisometricCompression
 
 /-!
 # Coherent continuous physical covariance
@@ -14,6 +16,8 @@ Source: arXiv:0802.0447, lines 331–359.
 The construction fixes one generator. It does not make unrelated pointwise
 choices of Kraus-unitary extensions and imposes no Kraus-independence condition.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker Matrix.Norms.L2Operator
 open NormedSpace

@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.FinSumPermutation
-import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-import TNLean.MPS.Tensor.Words.OneSidedInverse
-import TNLean.MPS.MPU.CanonicalForm.PhysicalAdjointCanonicalForm
-import TNLean.MPS.MPU.Simple.SourceFactorContraction
-import TNLean.MPS.MPU.Simple.SuppliedFixedWitnesses
+module
+
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
+public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+public import TNLean.MPS.Tensor.Words.OneSidedInverse
+public import TNLean.MPS.MPU.CanonicalForm.PhysicalAdjointCanonicalForm
+public import TNLean.MPS.MPU.Simple.SourceFactorContraction
+public import TNLean.MPS.MPU.Simple.SuppliedFixedWitnesses
 
 /-!
 # The adjoint-simple six-tensor contraction
@@ -31,6 +33,8 @@ identify raw and normalized normality by definitional equality.
 This file does not prove the four normalized source-factor equations
 `eq:MPUnice3` and `eq:MPUnice4`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

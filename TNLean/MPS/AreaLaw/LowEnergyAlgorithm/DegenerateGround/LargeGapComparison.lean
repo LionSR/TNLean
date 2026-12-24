@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.Chain.GapUpperBound
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGSharpApproximation
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGViability
+module
+
+public import QICLean.ManyBody.Hamiltonian.Chain.GapUpperBound
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGSharpApproximation
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGViability
 
 /-!
 # The capped-gap estimates in the printed large-gap form
@@ -34,6 +36,8 @@ remainder; the printed improvement with a single factor `r` is not proved in
 the frustrated regime. Documented in
 `docs/paper-gaps/alvv16_approximation_parameters.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 

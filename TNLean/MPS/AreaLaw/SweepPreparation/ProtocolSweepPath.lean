@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepHistory
+module
+
+public import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepHistory
 
 /-!
 # The sheet lists between the operations of the chain sweep
@@ -30,6 +32,8 @@ actual A and B strips and C-owned exterior. Integer-ended bands are
 half-open. See
 `docs/paper-gaps/tnlean_one_dimensional_band_sweep_corrections.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

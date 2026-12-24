@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.PVBS.WStatePeriodic
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.PGVWC07CutRank
-import QICLean.Kraus.Wielandt.QuantumWielandt
-import TNLean.MPS.CanonicalForm.TranslationInvariant
-import TNLean.MPS.Transfer.Primitivity.ShitovBounds
+module
+
+public import TNLean.MPS.Examples.PVBS.WStatePeriodic
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.PGVWC07CutRank
+public import QICLean.Kraus.Wielandt.QuantumWielandt
+public import TNLean.MPS.CanonicalForm.TranslationInvariant
+public import TNLean.MPS.Transfer.Primitivity.ShitovBounds
 
 /-!
 # W state: the single-length bound from a canonical form with condition C1
@@ -98,6 +100,8 @@ needs both pieces to have at least `L₀` sites to apply condition C1. The bound
 - Yaroslav Shitov, *Growth in Matrix Algebras and a Conjecture of Pérez-García, Verstraete,
   Wolf and Cirac*, Annales Henri Poincaré (2026), DOI 10.1007/s00023-026-01728-6
 -/
+
+@[expose] public section
 
 open MPTensor
 

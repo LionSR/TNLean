@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Continuity.CompactParentInteractionGap
-import TNLean.MPS.ParentHamiltonian.Gap.CanonicalParentGap
-import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
-import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
-import QICLean.Spectral.Gap.PositiveComparisonGap
-import QICLean.ManyBody.Hamiltonian.KernelGap
-import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+module
+
+public import TNLean.MPS.ParentHamiltonian.Continuity.CompactParentInteractionGap
+public import TNLean.MPS.ParentHamiltonian.Gap.CanonicalParentGap
+public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
+public import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
+public import QICLean.Spectral.Gap.PositiveComparisonGap
+public import QICLean.ManyBody.Hamiltonian.KernelGap
+public import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
 
 /-!
 # Uniform open-chain gaps for positive parent interactions
@@ -35,6 +37,8 @@ The statements are for the open-chain translates of the matrix of a parent inter
 (`ManyBody.Interaction.chainTranslates`); each gap is stated above the kernel: every eigenvalue
 of the Hamiltonian is `0` or at least the gap.
 -/
+
+@[expose] public section
 
 open MPTensor
 

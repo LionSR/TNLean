@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.Convex.PathConnected
-import Mathlib.Analysis.Normed.Affine.Convex
-import Mathlib.Analysis.Normed.Module.Convex
-import TNLean.PEPS.Approximation.Guides.DyadicRepaintingSchedule
+module
+
+public import Mathlib.Analysis.Convex.PathConnected
+public import Mathlib.Analysis.Normed.Affine.Convex
+public import Mathlib.Analysis.Normed.Module.Convex
+public import TNLean.PEPS.Approximation.Guides.DyadicRepaintingSchedule
 
 /-!
 # Point treatment of the large-scale dyadic repainting
@@ -38,6 +40,8 @@ Distances are ambient sup distances: `ℝ × ℝ` carries the maximum metric.
   `eq:geometry-scales` (lines 102–117), the point treatment (lines 328–373), and the exchange
   (lines 389–430).
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.Approximation
 

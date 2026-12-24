@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Algebra.Group.Pointwise.Finset.Basic
-import Mathlib.Data.Finset.Image
-import TNLean.QCA.LocalAlgebra.LocalAlgebra
+module
+
+public import Mathlib.Algebra.Group.Pointwise.Finset.Basic
+public import Mathlib.Data.Finset.Image
+public import TNLean.QCA.LocalAlgebra.LocalAlgebra
 
 /-!
 # Finite-region translations for additive spin lattices
@@ -25,6 +27,8 @@ canonical local inclusions. The one-dimensional chain is the case `V = ℤ`.
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1703.09188, Appendix, lines 2292--2298.
 * Schumacher--Werner, quant-ph/0405174, Definition 1, lines 287--293.
 -/
+
+@[expose] public section
 
 open scoped Pointwise
 

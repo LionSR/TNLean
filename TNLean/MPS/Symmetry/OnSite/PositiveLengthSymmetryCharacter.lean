@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Physical.Blocking
-import TNLean.MPS.FundamentalTheorem.InjectivePhase
-import TNLean.MPS.Tensor.Gauge.FiniteLength
+module
+
+public import TNLean.MPS.Tensor.Physical.Blocking
+public import TNLean.MPS.FundamentalTheorem.InjectivePhase
+public import TNLean.MPS.Tensor.Gauge.FiniteLength
 
 /-!
 # Symmetry phases from chain lengths two and three
@@ -18,6 +20,8 @@ and three identifies the phase as the ratio of the two coefficients.
 Source context: Schuch–Pérez-García–Cirac, arXiv:1010.3732, Appendix B,
 lines 2614–2632. No additional chain-length threshold is assumed.
 -/
+
+@[expose] public section
 
 open MPTensor
 

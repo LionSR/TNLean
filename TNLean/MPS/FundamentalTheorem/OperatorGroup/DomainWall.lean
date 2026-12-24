@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocks
+module
+
+public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocks
 
 /-!
 # Domain walls between blocks permuted by a group of matrix product operators
@@ -75,6 +77,8 @@ the source's convention.
 - [arXiv:1706.07329](https://arxiv.org/abs/1706.07329) -- Molnár, Ge, Schuch, Cirac,
   *A generalization of the injectivity condition for projected entangled pair states*
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

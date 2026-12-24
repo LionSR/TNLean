@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.CutDecomposition
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.SampledProjector
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.ErrorReduction
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.CutDecomposition
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.SampledProjector
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.ErrorReduction
 
 /-!
 # The left factors of the sampled projector
@@ -20,6 +22,8 @@ query of the sampled route.
 Source: LVV13, arXiv:1307.5143v1, `algo53.tex`, Definition `d:sagsp`, line 611, and the
 proof of Claim `c:errorreduction`, lines 584--592.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker ComplexOrder MatrixOrder Matrix.Norms.L2Operator

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.QCA.LocalAlgebra.LocalAlgebra
-import Mathlib.Data.Int.Interval
+module
+
+public import TNLean.QCA.LocalAlgebra.LocalAlgebra
+public import Mathlib.Data.Int.Interval
 
 /-!
 # Consecutive interval coordinates for local observables
@@ -27,6 +29,8 @@ constructed here.
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1703.09188, Appendix, lines 2285--2295
   (identity-tensor inclusions) and equation `eq:appendix-1`, lines 2300--2306.
 -/
+
+@[expose] public section
 
 namespace SpinChain
 

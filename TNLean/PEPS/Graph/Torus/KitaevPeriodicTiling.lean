@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Torus.TorusLatticeGraph
-import Mathlib.Data.Fin.VecNotation
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Logic.Equiv.Fin.Basic
-import Mathlib.Logic.Equiv.Prod
-import Mathlib.Tactic.FinCases
+module
+
+public import TNLean.PEPS.Graph.Torus.TorusLatticeGraph
+public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Logic.Equiv.Fin.Basic
+public import Mathlib.Logic.Equiv.Prod
+public import Mathlib.Tactic.FinCases
 
 /-!
 # Disjoint periodic checkerboard tiling
@@ -18,6 +20,8 @@ sites paired with one of the four clockwise corners. The coordinate equivalence
 also respects the actual horizontal and vertical nearest-neighbor steps.
 Source: SCP10, arXiv:1001.3807, Section 7.1, lines 2755–2827.
 -/
+
+@[expose] public section
 
 noncomputable section
 namespace TNLean.PEPS

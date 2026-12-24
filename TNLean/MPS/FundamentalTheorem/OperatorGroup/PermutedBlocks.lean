@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
-import TNLean.MPS.Operator.Product.OperatorProduct
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.Associator
-import TNLean.MPS.Operator.ActionTensorReduction
+module
+
+public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
+public import TNLean.MPS.Operator.Product.OperatorProduct
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.Associator
+public import TNLean.MPS.Operator.ActionTensorReduction
 
 /-!
 # L-symbols of blocks permuted by a group of matrix product operators
@@ -46,6 +48,8 @@ The bond dimensions of the blocks may depend on the block. The hypotheses are we
 sources': operator and state tensors are normal rather than injective, and neither unitarity,
 simplicity, transitivity, nor finiteness is used.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

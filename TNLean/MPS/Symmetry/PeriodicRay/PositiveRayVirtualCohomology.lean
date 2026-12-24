@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
-import TNLean.MPS.FundamentalTheorem.InjectivePhase
-import TNLean.MPS.Symmetry.PeriodicRay.FiniteRingReconstruction
-import TNLean.MPS.Symmetry.OnSite.CompactSupportVirtualTransport
-import TNLean.MPS.Symmetry.OnSite.PhysicalCharacterTwist
+module
+
+public import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
+public import TNLean.MPS.FundamentalTheorem.InjectivePhase
+public import TNLean.MPS.Symmetry.PeriodicRay.FiniteRingReconstruction
+public import TNLean.MPS.Symmetry.OnSite.CompactSupportVirtualTransport
+public import TNLean.MPS.Symmetry.OnSite.PhysicalCharacterTwist
 
 /-!
 # Virtual cohomology of a periodic state ray
@@ -23,6 +25,8 @@ Source: arXiv:1010.3732, Sections II.C.2 and II.F.2, and Appendix C.
 It also includes the nonzero two- and three-site trace normalization helper
 `MPSTensor.exists_nonzero_two_three_trace_scalars_of_samePositiveMpvRay`.
 -/
+
+@[expose] public section
 
 section PositiveRayFiniteTraceData
 

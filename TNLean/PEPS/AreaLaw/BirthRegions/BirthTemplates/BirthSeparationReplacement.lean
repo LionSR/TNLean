@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BeltFacetSeparation
-import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationFan
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BeltFacetSeparation
+public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationFan
 
 /-!
 # Birth separation of a replacement from its local comparison regions
@@ -46,6 +48,8 @@ September 24, 2026, Section 11, `geometry:birth-separation`, lines 573–659.
 Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 noncomputable section
 

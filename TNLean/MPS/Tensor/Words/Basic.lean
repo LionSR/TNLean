@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Kraus.Word
-import Mathlib.LinearAlgebra.Matrix.Reindex
-import TNLean.MPS.Tensor.Defs
-import TNLean.MPS.Tensor.Physical.Blocking
+module
+
+public import QICLean.Kraus.Word
+public import Mathlib.LinearAlgebra.Matrix.Reindex
+public import TNLean.MPS.Tensor.Defs
+public import TNLean.MPS.Tensor.Physical.Blocking
 
 /-!
 # Word evaluation under a reindexing of the bond
@@ -30,6 +32,8 @@ to a nonempty physical word.
 
 ## Moving a scalar grading through a matrix word
 -/
+
+@[expose] public section
 
 open MPTensor
 

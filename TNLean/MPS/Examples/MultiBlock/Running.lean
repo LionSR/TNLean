@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.MultiBlock.FlagVectors
-import TNLean.MPS.Examples.MultiBlock.Periodic
+module
+
+public import TNLean.MPS.Examples.MultiBlock.FlagVectors
+public import TNLean.MPS.Examples.MultiBlock.Periodic
 
 /-!
 # The running example
@@ -38,6 +40,8 @@ the factorization and the density theorem for one letter are in
 *The asymmetric fundamental theorem of matrix product states*, Examples 1.2, 3.4 and 6.14; blueprint
 `thm:asym_uniq_all`, *The set of all compressions*.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

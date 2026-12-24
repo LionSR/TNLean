@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.FrameChanges.DyadicGuideOwners
-import TNLean.PEPS.Approximation.Frames.SheetStackEndpoints
+module
+
+public import TNLean.PEPS.Approximation.FrameChanges.DyadicGuideOwners
+public import TNLean.PEPS.Approximation.Frames.SheetStackEndpoints
 
 /-!
 # Switching the party map between events
@@ -47,6 +49,8 @@ and after the repainting of `R`, and the party map may be switched there
   the placeholder (lines 82–100), the canonical tag holder (lines 119–125), and the retired
   placeholder (lines 627–630).
 -/
+
+@[expose] public section
 
 open ManyBody (SquareLatticeVertex)
 

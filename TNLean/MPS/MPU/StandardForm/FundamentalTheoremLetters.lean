@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.CanonicalForm.VirtualUnitaryGauge
-import TNLean.MPS.Operator.Unitary.Simple
-import TNLean.MPS.Operator.Periodic.BondSimilarity
+module
+
+public import TNLean.MPS.MPU.CanonicalForm.VirtualUnitaryGauge
+public import TNLean.MPS.Operator.Unitary.Simple
+public import TNLean.MPS.Operator.Periodic.BondSimilarity
 
 /-!
 # The fundamental theorem of matrix product unitaries at the level of letters
@@ -24,6 +26,8 @@ Sources: CPSV17, arXiv:1703.09188, Theorem `FundamentalMPU` (lines 624--648) and
 $z$ is unitary because both tensors are in canonical form II; Sahinoglu, Shukla, Bi, Chen,
 arXiv:1704.01943, Corollary 1 of section III (pulling through).
 -/
+
+@[expose] public section
 
 open scoped Matrix
 open Matrix

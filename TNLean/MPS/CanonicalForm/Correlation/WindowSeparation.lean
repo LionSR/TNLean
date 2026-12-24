@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Norm.MatrixToEuclidean
-import QICLean.Circuit.Model.UnitaryRing
-import TNLean.MPS.Tensor.VarianceOfAverages
-import TNLean.MPS.CanonicalForm.Correlation.WindowOperatorSupport
+module
+
+public import QICLean.Analysis.Norm.MatrixToEuclidean
+public import QICLean.Circuit.Model.UnitaryRing
+public import TNLean.MPS.Tensor.VarianceOfAverages
+public import TNLean.MPS.CanonicalForm.Correlation.WindowOperatorSupport
 
 /-!
 # Averages over separated windows in a state prepared by a shallow circuit
@@ -30,6 +32,8 @@ that "every connected correlation for operators at a distance larger than `2T` v
 * `MPSPreparation.inner_toLp_toEuclideanLin`: the inner-product form of `star ψ ⬝ᵥ (A *ᵥ ψ)`.
 * `MPSPreparation.norm_sub_inner_smul_sq_le_of_isPreparedInDepth`: the variance bound.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators InnerProductSpace
 open QuantumCircuit

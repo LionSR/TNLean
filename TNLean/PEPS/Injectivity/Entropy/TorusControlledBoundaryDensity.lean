@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Regular.RegularReferenceBoundaryDensity
-import TNLean.PEPS.Injectivity.Entropy.TorusControlledBoundaryFactor
-import TNLean.PEPS.Injectivity.Regular.RegularPhysicalCutTransfer
+module
+
+public import TNLean.PEPS.Injectivity.Regular.RegularReferenceBoundaryDensity
+public import TNLean.PEPS.Injectivity.Entropy.TorusControlledBoundaryFactor
+public import TNLean.PEPS.Injectivity.Regular.RegularPhysicalCutTransfer
 
 /-!
 # Common canonical torus boundary density
@@ -28,6 +30,8 @@ Source: arXiv:1001.3807, lines 1935–1990 and 2027–2072.
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

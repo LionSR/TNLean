@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.AbelianPhases.AbelianGroupH2
-import TNLean.MPS.Examples.KramersWannier.KramersWannierSectors
-import QICLean.Algebra.Cohomology.CocycleRestriction
-import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicClass
-import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicTwo
-import QICLean.Algebra.Cohomology.StabilizerCocycleReconstruction
+module
+
+public import TNLean.MPS.Examples.AbelianPhases.AbelianGroupH2
+public import TNLean.MPS.Examples.KramersWannier.KramersWannierSectors
+public import QICLean.Algebra.Cohomology.CocycleRestriction
+public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicClass
+public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicTwo
+public import QICLean.Algebra.Cohomology.StabilizerCocycleReconstruction
 
 /-!
 # Abelian MPO phases, `ℤ₂` exact phase counts, and the transverse-field Ising model
@@ -39,6 +41,8 @@ bijection on every admissible subgroup fiber, and the complete GLM23 §6.1.1 ana
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §6.1.1
 (`Papers/2203.12563/REsubmission.tex`, lines 1819–1843).
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -97,9 +101,11 @@ def abelianMPOPhase_equiv_of_H3π_eq {G : Type} [CommGroup G] {ω₁ ω₂ : G �
       groupCohomology.H3π (Rep.ofMulDistribMulAction G ℂˣ)
         (groupCohomology.cocyclesOfIsMulCocycle₃ h₂)) :
     AbelianMPOPhase G ω₁ ≃ AbelianMPOPhase G ω₂ where
-  toFun p := ⟨⟨p.1.val, (isMulCoboundary₃_comap_iff_of_H3π_eq h₁ h₂ heq p.1.val).mp p.1.property⟩,
+  toFun p := ⟨⟨p.1.val, by
+      exact (isMulCoboundary₃_comap_iff_of_H3π_eq h₁ h₂ heq p.1.val).mp p.1.property⟩,
     p.2⟩
-  invFun p := ⟨⟨p.1.val, (isMulCoboundary₃_comap_iff_of_H3π_eq h₁ h₂ heq p.1.val).mpr p.1.property⟩,
+  invFun p := ⟨⟨p.1.val, by
+      exact (isMulCoboundary₃_comap_iff_of_H3π_eq h₁ h₂ heq p.1.val).mpr p.1.property⟩,
     p.2⟩
   left_inv _ := rfl
   right_inv _ := rfl

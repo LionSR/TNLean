@@ -3,24 +3,26 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.LowEnergy.ChebyshevViability
-import QICLean.Spectral.LowEnergy.Coordinates
-import QICLean.Probability.Sampling.ViableSubspaceBootstrap
-import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
-import QICLean.Analysis.Subspace.ViableSubspace
-import QICLean.Entropy.Classical.ProbabilityEntropyRankTails
-import QICLean.ManyBody.Entropy.ViableSubspaceEntropy
-import QICLean.ManyBody.Entropy.RegionEntropy
-import QICLean.ManyBody.Entropy.SupportedMarginalTails
-import QICLean.ManyBody.Entropy.RegionEntropyInequalities
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalPolynomialTensorFamily
-import QICLean.ManyBody.Sites.Lattice.Chain
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.PhysicalLowEnergyCloseness
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
-import QICLean.Analysis.Parameter.PolynomialFilterParameters
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ShortRegionViableFamily
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.IndependentPhysicalDGPower
-import TNLean.Algebra.RegionTensorCoordinates
+module
+
+public import QICLean.Spectral.LowEnergy.ChebyshevViability
+public import QICLean.Spectral.LowEnergy.Coordinates
+public import QICLean.Probability.Sampling.ViableSubspaceBootstrap
+public import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
+public import QICLean.Analysis.Subspace.ViableSubspace
+public import QICLean.Entropy.Classical.ProbabilityEntropyRankTails
+public import QICLean.ManyBody.Entropy.ViableSubspaceEntropy
+public import QICLean.ManyBody.Entropy.RegionEntropy
+public import QICLean.ManyBody.Entropy.SupportedMarginalTails
+public import QICLean.ManyBody.Entropy.RegionEntropyInequalities
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalPolynomialTensorFamily
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.PhysicalLowEnergyCloseness
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
+public import QICLean.Analysis.Parameter.PolynomialFilterParameters
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ShortRegionViableFamily
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.IndependentPhysicalDGPower
+public import TNLean.Algebra.RegionTensorCoordinates
 
 /-!
 # A common viable-space enlargement for a gapped chain
@@ -46,6 +48,8 @@ Applies to `exists_physical_dg_viable_family`,
 `exists_physical_dg_interval_probability_entropy_bound`, and
 `exists_physical_dg_interval_entropy_bound`.
 -/
+
+@[expose] public section
 
 open ManyBody (card_interval_le interval)
 

@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.BNT.PhaseClassSectorData
-import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CommonBlockedCyclicSectorConstruction
-import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
-import TNLean.MPS.Transfer.Spectrum.GaugePhase
-import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
-import TNLean.MPS.Tensor.DirectSum.BlockGauge
-import TNLean.MPS.Transfer.Spectrum.PrimitiveOverlap
+module
+
+public import TNLean.MPS.CanonicalForm.BNT.PhaseClassSectorData
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CommonBlockedCyclicSectorConstruction
+public import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
+public import TNLean.MPS.Transfer.Spectrum.GaugePhase
+public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
+public import TNLean.MPS.Tensor.DirectSum.BlockGauge
+public import TNLean.MPS.Transfer.Spectrum.PrimitiveOverlap
 
 /-!
 # Bases of normal tensors from prepared blocks
@@ -48,6 +50,8 @@ This module consumes both canonical-form data
 (`CanonicalForm.BNT.PhaseClassSectorData`) and the presentation in left-canonical
 gauge (`CanonicalForm.BNTPresentation.LeftCanonical`).
 -/
+
+@[expose] public section
 
 open MPTensor
 

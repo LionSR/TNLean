@@ -3,20 +3,22 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Entropy.MovementEtaRegional
-import QICLean.ManyBody.Sites.Relabel
-import QICLean.ManyBody.Entropy.SupportedMarginalTails
-import QICLean.Entropy.Surprisal.FilterMoment
-import QICLean.ManyBody.Sites.RegionState
-import QICLean.ManyBody.Hamiltonian.RectangleInteraction
-import TNLean.PEPS.Tensor.SquareLattice.Basic
-import QICLean.ManyBody.Sites.Template.AmbientBoundary
-import TNLean.PEPS.AreaLaw.RegionalStates.Regions.TheoremStatements
-import QICLean.ManyBody.Entropy.PlaneBoundaryEntropy
-import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
-import QICLean.ManyBody.Entropy.Template.TwoFamilies
-import TNLean.PEPS.Tensor.Region.RegionBlock
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+module
+
+public import QICLean.ManyBody.Entropy.MovementEtaRegional
+public import QICLean.ManyBody.Sites.Relabel
+public import QICLean.ManyBody.Entropy.SupportedMarginalTails
+public import QICLean.Entropy.Surprisal.FilterMoment
+public import QICLean.ManyBody.Sites.RegionState
+public import QICLean.ManyBody.Hamiltonian.RectangleInteraction
+public import TNLean.PEPS.Tensor.SquareLattice.Basic
+public import QICLean.ManyBody.Sites.Template.AmbientBoundary
+public import TNLean.PEPS.AreaLaw.RegionalStates.Regions.TheoremStatements
+public import QICLean.ManyBody.Entropy.PlaneBoundaryEntropy
+public import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
+public import QICLean.ManyBody.Entropy.Template.TwoFamilies
+public import TNLean.PEPS.Tensor.Region.RegionBlock
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # The square-grid entropy area law at range one
@@ -51,6 +53,8 @@ specialization itself is proved as `TNLean.PEPS.AreaLaw.squareEntropyAreaLaw`.
 
 Independently formalized from the manuscripts; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits)
 open scoped Matrix.Norms.L2Operator

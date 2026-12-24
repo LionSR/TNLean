@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.TwoWindowSum
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.SoftTruncation.SoftClusterPrecision
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.UniformSoftMiddleMPO
-import QICLean.Spectral.LowEnergy.ChebyshevViability
-import QICLean.Analysis.Parameter.SoftFamilyCalibration
-import QICLean.Analysis.Real.GeometricOrderPolynomialBound
-import TNLean.Algebra.RegionTensorCoordinates
+module
+
+public import QICLean.Algebra.Combinatorics.TwoWindowSum
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.SoftTruncation.SoftClusterPrecision
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.UniformSoftMiddleMPO
+public import QICLean.Spectral.LowEnergy.ChebyshevViability
+public import QICLean.Analysis.Parameter.SoftFamilyCalibration
+public import QICLean.Analysis.Real.GeometricOrderPolynomialBound
+public import TNLean.Algebra.RegionTensorCoordinates
 
 /-!
 # An actual soft improving family before all estimated centers
@@ -41,6 +43,8 @@ It also contains the following results.
 * `TNLean.MPS.AreaLaw.ALVV.exists_uniform_physical_soft_filter_family`: a physical soft filter
   family without native tensor witnesses.
 -/
+
+@[expose] public section
 
 section UniformPhysicalSoftImprovingFamilySection
 

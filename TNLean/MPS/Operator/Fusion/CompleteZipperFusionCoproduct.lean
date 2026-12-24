@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Fusion.CompleteZipperFusionDefs
+module
+
+public import TNLean.MPS.Operator.Fusion.CompleteZipperFusionDefs
 
 /-!
 # The coproduct of a complete zipper fusion family
@@ -54,6 +56,8 @@ letters says that the letters span the boundary space, which is injectivity of $
 * arXiv:2204.05940, `mpo.tex`, lines 1409--1419, 1655, 1708, and 2003--2006.
 * arXiv:1511.08090, `AnyonsPEPS.tex`, lines 161--200 and 269--277.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker
 open Matrix

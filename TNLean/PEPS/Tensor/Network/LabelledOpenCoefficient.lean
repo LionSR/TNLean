@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.Network.DependentBond.DependentBondNetwork
-import Mathlib.Logic.Equiv.Prod
-import Mathlib.Data.Matrix.Diagonal
+module
+
+public import TNLean.Network.DependentBond.DependentBondNetwork
+public import Mathlib.Logic.Equiv.Prod
+public import Mathlib.Data.Matrix.Diagonal
 
 /-!
 # Open coefficients on labelled bonds
@@ -17,6 +19,8 @@ contraction. Parallel bonds and both incidences of self bonds are retained.
 This finite-coordinate identity serves the collared specialization of SCP10,
 arXiv:1001.3807v3, Lemma 6.14; no vacuum-density assertion is made.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators

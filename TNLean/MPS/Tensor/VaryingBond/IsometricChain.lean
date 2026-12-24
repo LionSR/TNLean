@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.FinSum
-import QICLean.Algebra.Word.OrderedProduct
-import QICLean.Algebra.Combinatorics.FinSumPermutation
-import QICLean.Circuit.Gate.PartialIsometryDilation
-import TNLean.MPS.Tensor.VaryingBond.VaryingBondOBC
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.LinearAlgebra.UnitaryGroup
+module
+
+public import QICLean.Algebra.Combinatorics.FinSum
+public import QICLean.Algebra.Word.OrderedProduct
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
+public import QICLean.Circuit.Gate.PartialIsometryDilation
+public import TNLean.MPS.Tensor.VaryingBond.VaryingBondOBC
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.LinearAlgebra.UnitaryGroup
 
 /-!
 # Isometric open-boundary chains by successive decompositions
@@ -62,6 +64,8 @@ products along a chain are `MPSChainTensor.eval`.
   arXiv:quant-ph/0608197, lines 1525--1578 of
   `Papers/quant-ph_0608197/MPSarchive.tex` (sequential generation with ancilla).
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix ComplexConjugate
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Commuting.AppendixBStructuralData
-import QICLean.Algebra.Combinatorics.FinSumPermutation
+module
+
+public import TNLean.MPS.ParentHamiltonian.Commuting.AppendixBStructuralData
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Appendix B virtual-bond support
@@ -13,6 +15,8 @@ This file constructs the rank-one virtual bond projector, its adjacent
 three-site placements, and the corresponding two-site bond insertion and
 contraction maps from arXiv:1606.00608, equations (3.17)--(3.18).
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators InnerProductSpace
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Gauge.FiniteLength
-import TNLean.MPS.Tensor.Words.OneSidedInverse
-import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
-import TNLean.MPS.Tensor.Physical.Blocking
+module
+
+public import TNLean.MPS.Tensor.Gauge.FiniteLength
+public import TNLean.MPS.Tensor.Words.OneSidedInverse
+public import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
+public import TNLean.MPS.Tensor.Physical.Blocking
 
 /-!
 # Gauge uniqueness for injective MPS tensors
@@ -20,6 +22,8 @@ arXiv:2011.12127 (`Papers/2011.12127/TN-Review-main.tex` lines 1085–1086), is 
 for injective tensors (`gauge_phase_unique`) and for normal tensors
 (`gauge_phase_unique_of_isNormal`).
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

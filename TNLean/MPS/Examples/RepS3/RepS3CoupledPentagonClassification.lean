@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.RepS3.RepS3Z3Uniqueness
-import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.RepS3Classification
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockFrobeniusReciprocity
+module
+
+public import TNLean.MPS.Examples.RepS3.RepS3Z3Uniqueness
+public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.RepS3Classification
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockFrobeniusReciprocity
 
 /-!
 # Complete four-phase coupled-pentagon classification for `Rep(S₃)`
@@ -30,6 +32,8 @@ Combines the four single-orbit `GL`-gauge uniqueness theorems for the four subgr
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §6.1 (`sec:examples`, `Rep(S₃)`,
 lines 1933–1989).
 -/
+
+@[expose] public section
 
 noncomputable section
 

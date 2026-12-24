@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.Dual.Lemmas
-import TNLean.MPS.CanonicalForm.BlockSeparation.FirstSiteInsertion
-import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
-import TNLean.MPS.Operator.Periodic.FirstSite
+module
+
+public import Mathlib.LinearAlgebra.Dual.Lemmas
+public import TNLean.MPS.CanonicalForm.BlockSeparation.FirstSiteInsertion
+public import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
+public import TNLean.MPS.Operator.Periodic.FirstSite
 
 /-!
 # First-site slices of a matrix product operator
@@ -30,6 +32,8 @@ diagrams with one marked site.
 * Cirac, Pérez-García, Schuch, Verstraete, arXiv:1606.00608, Proposition 4.13 (lines 1863--1921)
   and Appendix C.3 (lines 1835--1858).
 -/
+
+@[expose] public section
 
 open MPTensor
 

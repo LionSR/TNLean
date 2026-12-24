@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Zipper.CompleteZipperFusionBlocked
-import TNLean.MPS.Operator.Fusion.ZipperUniqueness
+module
+
+public import TNLean.MPS.FundamentalTheorem.Zipper.CompleteZipperFusionBlocked
+public import TNLean.MPS.Operator.Fusion.ZipperUniqueness
 
 /-!
 # Multiplicities and zipper uniqueness for exact boundary decompositions
@@ -24,6 +26,8 @@ support. No unitary gauge or ambient completeness is inferred.
   the fusion and action gauge freedoms at lines 415--424 and 595--602.
 * arXiv:1511.08090, `AnyonsPEPS.tex`, lines 164--166 and 181--200.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

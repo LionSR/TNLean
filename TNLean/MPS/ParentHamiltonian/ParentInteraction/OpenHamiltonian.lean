@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
-import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
-import QICLean.Algebra.Combinatorics.FinSum
-import QICLean.ManyBody.Hamiltonian.FrustrationFree
-import QICLean.ManyBody.Dynamics.InteractionOperations
-import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
-import QICLean.Spectral.Gap.EigenvalueGap
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.PhysicalDeformation
+module
+
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+public import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
+public import QICLean.Algebra.Combinatorics.FinSum
+public import QICLean.ManyBody.Hamiltonian.FrustrationFree
+public import QICLean.ManyBody.Dynamics.InteractionOperations
+public import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+public import QICLean.Spectral.Gap.EigenvalueGap
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.PhysicalDeformation
 
 /-!
 # The nonwrapping open-chain parent Hamiltonian
@@ -49,6 +51,8 @@ criteria; no injectivity or tensor normalization is assumed.
 Source: Nachtergaele, arXiv:cond-mat/9410110, equations (3.10)--(3.13),
 Lemma existenceinteraction; PGVWC07, arXiv:quant-ph/0608197, Theorem 12.
 -/
+
+@[expose] public section
 
 section OpenHamiltonian
 

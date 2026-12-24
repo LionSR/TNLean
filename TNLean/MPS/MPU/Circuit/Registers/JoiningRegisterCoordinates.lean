@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.Registers.IntervalRegisterLayout
-import Mathlib.Data.Fin.Tuple.Embedding
-import Mathlib.Logic.Equiv.Fintype
+module
+
+public import TNLean.MPS.MPU.Circuit.Registers.IntervalRegisterLayout
+public import Mathlib.Data.Fin.Tuple.Embedding
+public import Mathlib.Logic.Equiv.Fintype
 
 /-!
 # Coordinates of the actual joining registers
@@ -26,6 +28,8 @@ support.
 
 See `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, §5.
 -/
+
+@[expose] public section
 
 section
 

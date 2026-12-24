@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.Data.Fintype.Sigma
-import Mathlib.Data.Fintype.Prod
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import TNLean.PEPS.Approximation.DyadicHierarchy.DyadicAnchors
+module
+
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.Data.Fintype.Sigma
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import TNLean.PEPS.Approximation.DyadicHierarchy.DyadicAnchors
 
 /-!
 # Counting the padded dyadic hierarchy
@@ -43,6 +45,8 @@ This file proves the geometric counts behind Proposition 7.1 (`prop:protocol`), 
   `prop:protocol` (lines 12–53), the hierarchy (lines 62–67), the addresses
   `eq:geometry-addresses` (lines 633–647), and the counts (lines 649–652).
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.Approximation
 

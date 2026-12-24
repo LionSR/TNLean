@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
-import QICLean.ManyBody.Hamiltonian.RingGaussianFilter
-import TNLean.MPS.CanonicalForm.Correlation.FiniteRingCorrelationLimit
-import TNLean.MPS.CanonicalForm.Correlation.WindowSeparation
-import TNLean.MPS.ParentHamiltonian.Continuity.BlockPeriodicGroundSpaceContinuity
-import TNLean.MPS.ParentHamiltonian.LocalExpectation.MixedObservableInsertion
-import TNLean.MPS.Symmetry.GroundPath.InjectiveTracePreservingGauge
-import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
+module
+
+public import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+public import QICLean.ManyBody.Hamiltonian.RingGaussianFilter
+public import TNLean.MPS.CanonicalForm.Correlation.FiniteRingCorrelationLimit
+public import TNLean.MPS.CanonicalForm.Correlation.WindowSeparation
+public import TNLean.MPS.ParentHamiltonian.Continuity.BlockPeriodicGroundSpaceContinuity
+public import TNLean.MPS.ParentHamiltonian.LocalExpectation.MixedObservableInsertion
+public import TNLean.MPS.Symmetry.GroundPath.InjectiveTracePreservingGauge
+public import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
 
 /-!
 # Degenerate Hastings–Koma clustering and uniform multi-block transfer spectral bound
@@ -32,6 +34,8 @@ Source: Hastings–Koma, `arXiv:math-ph/0507008`, §3 (Lemma 3.1, eqs. (3.7)–(
 Schuch–Pérez-García–Cirac, `arXiv:1010.3732`, §II.F (lines 929–953);
 Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §5.
 -/
+
+@[expose] public section
 
 noncomputable section
 

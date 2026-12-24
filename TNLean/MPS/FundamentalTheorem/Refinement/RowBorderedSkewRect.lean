@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Refinement.RectRankThreeSkewBranch
+module
+
+public import TNLean.MPS.FundamentalTheorem.Refinement.RectRankThreeSkewBranch
 
 /-!
 # Row-bordered `Skew_3(ℂ)` rectangular subspaces and `dim v = 2` classification
@@ -26,6 +28,8 @@ arXiv:1708.00029, Theorem 4.1, lines 715--818:
 form, column-span, and `dim v = 2` classification lemmas feeding `dim S ≥ 5 ⇒ dim (S ^ p) ≥ 5`
 for arXiv:1708.00029, Theorem 4.1; see `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
+
+@[expose] public section
 
 open Module (finrank)
 open Submodule (finrank_mono)

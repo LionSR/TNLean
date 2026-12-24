@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointActiveEdgeNormalization
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointZeroSectorGap
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointActiveHamiltonian
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointCoreHamiltonianSpectators
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointRightOpenTransport
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointPeriodicStateContinuity
-import QICLean.Spectral.Gap.PositiveComparisonGap
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointActiveEdgeNormalization
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointZeroSectorGap
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointActiveHamiltonian
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointCoreHamiltonianSpectators
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointRightOpenTransport
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointPeriodicStateContinuity
+public import QICLean.Spectral.Gap.PositiveComparisonGap
 
 /-!
 # A derived uniform open gap at the first mixed endpoint
@@ -34,6 +36,8 @@ It also contains the following results.
   (`exists_uniform_isGapped_mixedEndpoint_hamiltonian_translationInvariant_path` in
   `MPSTensor.MPOSymmetry`).
 -/
+
+@[expose] public section
 
 section MixedEndpointOpenGap
 

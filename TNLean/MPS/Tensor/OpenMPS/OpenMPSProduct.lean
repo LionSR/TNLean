@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Sites.Placement.PlaceAlong
-import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-import TNLean.MPS.Tensor.VaryingBond.OpenMPS
-import Mathlib.Logic.Equiv.Fin.Basic
+module
+
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
+public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
+public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+public import Mathlib.Logic.Equiv.Fin.Basic
 
 /-!
 # Site products and bond-one open-boundary representations
@@ -23,6 +25,8 @@ in particular every operator supported on a singleton, have bond bound one.
 These are elementary supporting facts for ALVV, arXiv:1602.08828v2,
 Proposition 5.7, lines 1316–1333; no general MPO bond bound is asserted here.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

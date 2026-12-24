@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.TraceFormDuality
-import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
-import TNLean.MPS.Tensor.Gauge.WordTupleGauge
-import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
-import TNLean.MPS.Tensor.Words.TracePairing
+module
+
+public import QICLean.Algebra.Matrix.TraceFormDuality
+public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+public import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
+public import TNLean.MPS.Tensor.Words.TracePairing
 
 /-!
 # Directness of the sum of local ground spaces
@@ -44,6 +46,8 @@ No normalization of the tensors is assumed.
 * Pérez-García, Verstraete, Wolf, Cirac, quant-ph/0608197, Lemma `lem:direct-sum`.
 * Cirac, Pérez-García, Schuch, Verstraete, arXiv:1606.00608, lines 317--345.
 -/
+
+@[expose] public section
 
 open MPTensor
 

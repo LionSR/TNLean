@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairBirthRank
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairBirthRank
 
 /-!
 # Rank-zero identifiers under retention
@@ -23,6 +25,8 @@ Section 11, `10-geometry.tex`, retention and replacement creation,
 lines 398–409, and the ordering and dummy exclusion, lines 565–571.
 Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open ManyBody (boundaryEndpoints)
 

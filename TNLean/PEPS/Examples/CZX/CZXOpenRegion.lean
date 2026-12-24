@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Examples.CZX.CZXOnSiteSymmetry
-import TNLean.PEPS.Tensor.Torus.TorusIncidentCoordinates
-import TNLean.PEPS.Tensor.Region.RegionPhysicalMap
-import TNLean.PEPS.ParentHamiltonian.Region.RegionReducedDensity
+module
+
+public import TNLean.PEPS.Examples.CZX.CZXOnSiteSymmetry
+public import TNLean.PEPS.Tensor.Torus.TorusIncidentCoordinates
+public import TNLean.PEPS.Tensor.Region.RegionPhysicalMap
+public import TNLean.PEPS.ParentHamiltonian.Region.RegionReducedDensity
 
 /-!
 # Actual open-region coefficients of the CZX tensor
@@ -27,6 +29,8 @@ see `docs/paper-gaps/rmp_peps_examples_small_torus.tex`.
 - [arXiv:1106.4752](https://arxiv.org/abs/1106.4752), region boundary, lines 330–345.
 - [arXiv:2011.12127](https://arxiv.org/abs/2011.12127), Appendix A, CZX tensor.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

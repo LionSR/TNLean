@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Boundary.NonunitalWeakHopfRepresentation
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedWeakHopfParent
+module
+
+public import TNLean.MPS.Operator.Boundary.NonunitalWeakHopfRepresentation
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedWeakHopfParent
 
 /-!
 # Nonunital enlarged-space weak-Hopf realization of `arbitraryPhysicalMixedMPO`
@@ -36,6 +38,8 @@ module specializes `WeakHopfRepresentation.isometricLift` along
   1584--1692; Appendix B, lines 2463--2466.
 * `docs/paper-gaps/glm23_mixed_weak_hopf_realization.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 

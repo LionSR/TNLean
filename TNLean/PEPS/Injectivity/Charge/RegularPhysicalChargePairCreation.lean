@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Region.RegionBonds
-import TNLean.PEPS.Injectivity.Charge.RegularRegionChargePairCreation
-import TNLean.PEPS.Injectivity.Charge.RegularChargeCompleteMeasurement
-import TNLean.PEPS.Injectivity.Regular.RegularPhysicalUnitaryTransport
-import TNLean.PEPS.Injectivity.Charge.RegularWeightedOpenContraction
-import QICLean.Algebra.Hermitian.BinaryProjectionFamily
+module
+
+public import TNLean.PEPS.Graph.Region.RegionBonds
+public import TNLean.PEPS.Injectivity.Charge.RegularRegionChargePairCreation
+public import TNLean.PEPS.Injectivity.Charge.RegularChargeCompleteMeasurement
+public import TNLean.PEPS.Injectivity.Regular.RegularPhysicalUnitaryTransport
+public import TNLean.PEPS.Injectivity.Charge.RegularWeightedOpenContraction
+public import QICLean.Algebra.Hermitian.BinaryProjectionFamily
 
 /-!
 # Literal correlated charge-pair columns on original spins
@@ -24,6 +26,8 @@ It also contains the following results.
 * `TNLean.PEPS.exists_regularPhysicalChargePairReturnMeasurement`: return measurement on the
   original physical charge-pair block.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

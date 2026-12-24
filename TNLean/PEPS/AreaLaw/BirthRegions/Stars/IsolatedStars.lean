@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairStage
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFanCycle
-import Mathlib.Analysis.Convex.Combination
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairStage
+public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFanCycle
+public import Mathlib.Analysis.Convex.Combination
 
 /-!
 # Isolated radial stars
@@ -38,6 +40,8 @@ Manuscript file:
 `build/sections/10-geometry.tex`.
 Independently proved from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 noncomputable section
 

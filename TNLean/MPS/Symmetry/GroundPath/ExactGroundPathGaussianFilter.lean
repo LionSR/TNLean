@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
-import QICLean.ManyBody.Hamiltonian.RingGaussianFilter
-import QICLean.ManyBody.Hamiltonian.GaussianFilter
-import QICLean.ManyBody.Hamiltonian.NegativeFrequency
-import QICLean.Analysis.Calculus.CauchyTransform
+module
+
+public import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
+public import QICLean.ManyBody.Hamiltonian.RingGaussianFilter
+public import QICLean.ManyBody.Hamiltonian.GaussianFilter
+public import QICLean.ManyBody.Hamiltonian.NegativeFrequency
+public import QICLean.Analysis.Calculus.CauchyTransform
 
 /-!
 # Gaussian ground estimates derived from an exact physical path
@@ -72,6 +74,8 @@ Source: Hastings–Koma, arXiv:math-ph/0507008, Section 3,
 equations (3.1)–(3.6); applied to the physical-path argument of
 Schuch–Pérez-García–Cirac, arXiv:1010.3732, Section II.F, lines 929–953.
 -/
+
+@[expose] public section
 
 section
 

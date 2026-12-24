@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Regular.RegularRegionEntropyBound
-import TNLean.PEPS.Graph.Torus.TorusSingletonRegion
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Regular.RegularRegionEntropyBound
+public import TNLean.PEPS.Graph.Torus.TorusSingletonRegion
 
 /-!
 # Physical supports of regular G-injective torus regions
@@ -36,6 +38,8 @@ Theorem; no factorization into individual bond gauges is asserted.
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

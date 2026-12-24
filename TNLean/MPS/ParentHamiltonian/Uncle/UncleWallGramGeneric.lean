@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Module.QuadraticFormRadical
-import TNLean.MPS.ParentHamiltonian.Uncle.UncleWallGramQuadratic
-import Mathlib.LinearAlgebra.Prod
-import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
-import Mathlib.Analysis.Matrix.MeasurableSpace
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Complex
+module
+
+public import QICLean.Algebra.Module.QuadraticFormRadical
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleWallGramQuadratic
+public import Mathlib.LinearAlgebra.Prod
+public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+public import Mathlib.Analysis.Matrix.MeasurableSpace
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Complex
 
 /-!
 # Generic positivity of the one-wall norm coefficient
@@ -22,6 +24,8 @@ Source: arXiv:1210.6613, proof of Lemma lowenergystates, lines 1250–1265.
 These are the one-wall coefficients. The two-wall norm estimate
 still needs the separating-transfer factorization error bound.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder TNOperatorSpace Topology
 open MeasureTheory Filter

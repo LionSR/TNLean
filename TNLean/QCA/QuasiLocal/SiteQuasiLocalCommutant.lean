@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Algebra.Central.Basic
-import QICLean.Algebra.Kronecker.SupportAlgebraCommutant
-import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
-import QICLean.Channel.Twirl.ComplementaryWeylTwirl
-import TNLean.QCA.QuasiLocal.SiteQuasiLocal
+module
+
+public import Mathlib.Algebra.Central.Basic
+public import QICLean.Algebra.Kronecker.SupportAlgebraCommutant
+public import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
+public import QICLean.Channel.Twirl.ComplementaryWeylTwirl
+public import TNLean.QCA.QuasiLocal.SiteQuasiLocal
 
 /-!
 # Finite generation, relative commutants, and scalar center for general spin systems
@@ -32,6 +34,8 @@ For a site type `V` with site-dependent finite on-site alphabets `X : V → Type
 * Schumacher--Werner, quant-ph/0405174, Lemma `lem:localrule`, lines 341--364.
 * Gross--Nesme--Vogts--Werner, arXiv:0910.3675v2, Sections 5.2 and 7.2 (line 1279).
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.L2Operator ComplexOrder Kronecker
 open Matrix

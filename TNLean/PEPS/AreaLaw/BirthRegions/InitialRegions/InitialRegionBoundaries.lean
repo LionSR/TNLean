@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFans
-import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.InitialRegions
-import QICLean.ManyBody.Sites.Dyadic.DyadicOrigin
-import TNLean.PEPS.AreaLaw.BirthRegions.Layers.NonbeltPrimaries
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRunContacts
-import TNLean.PEPS.AreaLaw.BirthRegions.Layers.MeshGeometry
-import Mathlib.Analysis.Convex.Topology
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellContacts
-import QICLean.ManyBody.Sites.Template.Defs
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFans
+public import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.InitialRegions
+public import QICLean.ManyBody.Sites.Dyadic.DyadicOrigin
+public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.NonbeltPrimaries
+public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRunContacts
+public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.MeshGeometry
+public import Mathlib.Analysis.Convex.Topology
+public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellContacts
+public import QICLean.ManyBody.Sites.Template.Defs
 
 /-!
 # Initial region boundaries avoid the integer lattice
@@ -50,6 +52,8 @@ September 24, 2026, Section 11, `prop:two-families`, lines 154–177,
 Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Independently proved from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (IsAllowedSlope dyadicCell dyadicNeighborhood dyadicOrigin
   dyadicOrigin_supporting_lines_avoid_lattice fineLayerIndices integerPoint occupiedCellIndices)

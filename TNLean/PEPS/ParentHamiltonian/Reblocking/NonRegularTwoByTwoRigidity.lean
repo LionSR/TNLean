@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Unitary.MatrixGramUnitary
-import TNLean.PEPS.Injectivity.SemiRegular.RegularFourierCommutativity
+module
+
+public import QICLean.Algebra.Unitary.MatrixGramUnitary
+public import TNLean.PEPS.Injectivity.SemiRegular.RegularFourierCommutativity
 
 /-!
 # Character rigidity for two-by-two PEPS virtual fixed points
@@ -39,6 +41,8 @@ lives in `SemiRegularTwoByTwoRenormalization`; see
 `docs/paper-gaps/scp10_two_by_two_regular_fixed_point.tex` and
 `docs/paper-gaps/scp10_twisted_two_by_two_regular_fixed_point.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix Kronecker ComplexOrder DirectSum

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Holonomy.TorusRegionLiftGauge
-import TNLean.PEPS.Graph.Walk.TorusWalkWinding
-import Mathlib.Tactic.Abel
+module
+
+public import TNLean.PEPS.Graph.Holonomy.TorusRegionLiftGauge
+public import TNLean.PEPS.Graph.Walk.TorusWalkWinding
+public import Mathlib.Tactic.Abel
 
 /-!
 # Crossing numbers of projected integer unit steps
@@ -26,6 +28,8 @@ three, as recorded in `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS
 

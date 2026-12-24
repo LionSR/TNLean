@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CyclicSectorRelation
-import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CommonBlockedCyclicSectorFamily
-import QICLean.Channel.Peripheral.Spectrum.Conjugation
-import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.HLift
-import QICLean.Channel.Peripheral.Irreducible.SectorPrimitivity
+module
+
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CyclicSectorRelation
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CommonBlockedCyclicSectorFamily
+public import QICLean.Channel.Peripheral.Spectrum.Conjugation
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.HLift
+public import QICLean.Channel.Peripheral.Irreducible.SectorPrimitivity
 
 /-!
 # Period removal (cyclic-sector decomposition) after blocking
@@ -45,6 +47,8 @@ It also contains the following results.
 * [Cirac–Pérez-García–Schuch–Verstraete, arXiv:2011.12127, §IV]
 * [Wolf, Quantum Channels & Operations (2012), §6.5–6.6]
 -/
+
+@[expose] public section
 
 open MPTensor
 

@@ -10,6 +10,18 @@ How the layers were chosen, and the division of each into subdirectories, is rec
 [`library_layers.md`](library_layers.md); the boundary to the circuit theory of QICLean is
 described in [`circuit_channel_architecture.md`](circuit_channel_architecture.md).
 
+## The module system
+
+Every file of the library begins, after the copyright comment, with `module`, then `public import`
+lines, the module docstring, and `@[expose] public section`. Three rules follow from this:
+
+* Statements, and the bodies of definitions, may not mention a `private` declaration. Proofs may.
+  When only a proof inside the body of a definition uses a private lemma, write it `by exact …`.
+* `@[no_expose]` on a definition hides its body from the importing modules. An edit of such a body
+  does not rebuild them.
+* An edit of a proof or of a docstring rebuilds only the module itself. An edit of a statement or
+  of the body of an exposed definition rebuilds every module that imports it.
+
 ## Layers
 
 TNLean depends on QICLean, which owns general matrix analysis and topology; quantum channels,

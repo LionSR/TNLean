@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Region.RegionBonds
-import TNLean.PEPS.Injectivity.TorusCharge.TorusCorrelatedChargeFluxCrossing
-import TNLean.PEPS.Injectivity.TorusCharge.TorusPhysicalChargeMotion
-import TNLean.PEPS.Injectivity.TorusCharge.TorusPhysicalChargePairCreation
-import TNLean.PEPS.Injectivity.TorusCharge.TorusPhysicalChargePairInterference
-import TNLean.PEPS.Injectivity.Charge.RegularTwistedStateNonzero
-import QICLean.Algebra.Matrix.MatrixAux
+module
+
+public import TNLean.PEPS.Graph.Region.RegionBonds
+public import TNLean.PEPS.Injectivity.TorusCharge.TorusCorrelatedChargeFluxCrossing
+public import TNLean.PEPS.Injectivity.TorusCharge.TorusPhysicalChargeMotion
+public import TNLean.PEPS.Injectivity.TorusCharge.TorusPhysicalChargePairCreation
+public import TNLean.PEPS.Injectivity.TorusCharge.TorusPhysicalChargePairInterference
+public import TNLean.PEPS.Injectivity.Charge.RegularTwistedStateNonzero
+public import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Chronological closed-torus charge–flux braid experiment and return probability
@@ -28,6 +30,8 @@ least five and the vertical period at least four, with regular `G`-isometric sit
 all translations and periodic seams included. See
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 noncomputable section

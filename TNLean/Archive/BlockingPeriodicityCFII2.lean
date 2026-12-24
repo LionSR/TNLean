@@ -3,16 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
-import TNLean.MPS.Tensor.Physical.BlockingTransfer
-import TNLean.MPS.Transfer.Irreducible.FixedPointProjection
-import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
-import QICLean.Channel.Peripheral.Spectrum.Spectrum
-import QICLean.Channel.Peripheral.Spectrum.Conjugation
+module
 
-import Mathlib.Analysis.Complex.Order
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+public import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
+public import TNLean.MPS.Tensor.Physical.BlockingTransfer
+public import TNLean.MPS.Transfer.Irreducible.FixedPointProjection
+public import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+public import QICLean.Channel.Peripheral.Spectrum.Conjugation
+
+public import Mathlib.Analysis.Complex.Order
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 /-!
 # Blocking periodicity removal in the CFII setting (diagonal √-gauge)
@@ -43,6 +45,8 @@ exactly. We keep the full file as a checked alternate proof instead of
 replacing it by an older reformulation, but its auxiliary lemmas are
 archival implementation details rather than supported library API.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder BigOperators
 

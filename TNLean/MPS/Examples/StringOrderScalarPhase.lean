@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.StringOrder.PhysicalStringPhase
-import QICLean.Algebra.SpinCover.Basic
-import QICLean.Kraus.Wielandt.Primitivity.EasyDirections
-import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-import TNLean.MPS.Symmetry.StringOrder.PeriodicFullRingString
+module
+
+public import TNLean.MPS.Symmetry.StringOrder.PhysicalStringPhase
+public import QICLean.Algebra.SpinCover.Basic
+public import QICLean.Kraus.Wielandt.Primitivity.EasyDirections
+public import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+public import TNLean.MPS.Symmetry.StringOrder.PeriodicFullRingString
 
 /-!
 # A four-letter tensor with scalar-only unphased physical symmetry
@@ -34,6 +36,8 @@ It also contains the following results.
 * Wolf, *Quantum Channels & Operations*, Theorems 6.4 and 6.7.
 -/
 
+@[expose] public section
+
 section StringOrderScalarPhase
 
 open scoped Matrix BigOperators ComplexOrder MatrixOrder
@@ -42,9 +46,11 @@ noncomputable section
 
 namespace MPSTensor
 
-private def phaseExampleWeight : Fin 4 → ℝ := ![1 / 2, 1 / 8, 1 / 12, 1 / 24]
+/-- The four weights of the example, with sum less than one. -/
+def phaseExampleWeight : Fin 4 → ℝ := ![1 / 2, 1 / 8, 1 / 12, 1 / 24]
 
-private def phaseExampleRaw : Fin 4 → Matrix (Fin 2) (Fin 2) ℂ :=
+/-- The four unnormalized matrices of the example. -/
+def phaseExampleRaw : Fin 4 → Matrix (Fin 2) (Fin 2) ℂ :=
   ![1, !![1, -Complex.I; -Complex.I, 1], !![1, -1; 1, 1],
     !![1 - Complex.I, 0; 0, 1 + Complex.I]]
 

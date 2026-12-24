@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.QCA.LocalAlgebra.IntervalCoordinates
-import TNLean.QCA.QuasiLocal.QuasiLocalTranslation
+module
+
+public import TNLean.QCA.LocalAlgebra.IntervalCoordinates
+public import TNLean.QCA.QuasiLocal.QuasiLocalTranslation
 
 /-!
 # Translation in consecutive interval coordinates
@@ -16,6 +18,8 @@ observables, without choosing a transport between equal matrix types.
 Source context: arXiv:1703.09188, Appendix local observables and lattice
 translations, lines 2292--2306.
 -/
+
+@[expose] public section
 
 namespace SpinChain
 

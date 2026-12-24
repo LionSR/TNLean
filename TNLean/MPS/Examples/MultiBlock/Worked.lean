@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.MultiBlock.Multiplicity
-import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
+module
+
+public import TNLean.MPS.Examples.MultiBlock.Multiplicity
+public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 
 /-!
 # The worked example
@@ -35,6 +37,8 @@ printed there; the numbers are those of `check/worked_example_normal.py` and
 `check/example-2x2-normal.tex`. Blueprint `prop:asym_uniq_matching`, *The matching*, and
 `thm:asym_uniq_different_flags`, *Two compressions with different flags*.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -265,7 +269,8 @@ theorem conjGt_eq (i : Fin 2) : gtInt * tensorBInt i * gtInvInt = conjGt i := by
 matrix product states*, Example 6.16). -/
 noncomputable def redG : MultiBlockCompression tensorB labels blocks :=
   MultiBlockCompression.ofRing (Int.castRingHom ℂ) ordG tauG
-    (gaugeOfRingMatrix _ tauG g0Int g0InvInt (by decide +kernel) (by decide +kernel)) conjG
+    (gaugeOfRingMatrix (Int.castRingHom ℂ) tauG g0Int g0InvInt
+      (by decide +kernel) (by decide +kernel)) conjG
     (fun i => by
       rw [conjMatrix_gaugeOfRingMatrix (Int.castRingHom ℂ) tauG (by decide +kernel)
         (by decide +kernel) (tensorB_eq_complexOfRing i), conjG_eq])
@@ -281,7 +286,8 @@ noncomputable def redG : MultiBlockCompression tensorB labels blocks :=
 asymmetric fundamental theorem of matrix product states*, Example 6.16). -/
 noncomputable def redGt : MultiBlockCompression tensorB labels blocks' :=
   MultiBlockCompression.ofRing (Int.castRingHom ℂ) ordGt tauGt
-    (gaugeOfRingMatrix _ tauGt gtInt gtInvInt (by decide +kernel) (by decide +kernel)) conjGt
+    (gaugeOfRingMatrix (Int.castRingHom ℂ) tauGt gtInt gtInvInt
+      (by decide +kernel) (by decide +kernel)) conjGt
     (fun i => by
       rw [conjMatrix_gaugeOfRingMatrix (Int.castRingHom ℂ) tauGt (by decide +kernel)
         (by decide +kernel) (tensorB_eq_complexOfRing i), conjGt_eq])

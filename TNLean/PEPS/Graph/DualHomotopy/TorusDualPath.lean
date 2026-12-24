@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Torus.TorusLatticeGraph
-import Mathlib.Combinatorics.Quiver.Symmetric
-import Mathlib.Tactic.Abel
+module
+
+public import TNLean.PEPS.Graph.Torus.TorusLatticeGraph
+public import Mathlib.Combinatorics.Quiver.Symmetric
+public import Mathlib.Tactic.Abel
 
 /-!
 # Oriented dual-lattice paths and flux-string crossing numbers
@@ -19,6 +21,8 @@ and the separately labelled bonds of small tori.
 Source: SCP10, arXiv:1001.3807, Definition 6.13, equation
 `eq:anyons:fluxon-def`, and Lemma 6.14, local source lines 2181–2214.
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS
 

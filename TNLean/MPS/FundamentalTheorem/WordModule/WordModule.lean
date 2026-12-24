@@ -3,12 +3,14 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import Mathlib.LinearAlgebra.Matrix.ToLin
-import Mathlib.RepresentationTheory.Basic
-import QICLean.Spectral.Eigenvalue.WordAlgebra
-import TNLean.MPS.Tensor.Defs
-import TNLean.MPS.Tensor.Words.TracePairing
-import QICLean.Algebra.Module.FinSpanOfFinrank
+module
+
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import Mathlib.RepresentationTheory.Basic
+public import QICLean.Spectral.Eigenvalue.WordAlgebra
+public import TNLean.MPS.Tensor.Defs
+public import TNLean.MPS.Tensor.Words.TracePairing
+public import QICLean.Algebra.Module.FinSpanOfFinrank
 
 /-!
 # The word-algebra module of a tensor
@@ -32,6 +34,8 @@ coefficients, and proves that normal tensors define simple modules (Lemma 7.4 of
 * `MPSTensor.isSimpleModule_wordModule_of_isNormal`: a normal tensor of positive bond dimension
   defines a simple module.
 -/
+
+@[expose] public section
 
 namespace MPSTensor
 

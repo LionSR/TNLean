@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PingPongCoreLowerBound
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
-import QICLean.ManyBody.Sites.Placement.PlaceAlong
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PingPongCoreLowerBound
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
 
 /-!
 # Full-chain ALVV16 embedding and exact bond certification for the Ping-Pong MPO
@@ -31,6 +33,8 @@ Supporting the `B ≥ 2` exponential refutation of ALVV, arXiv:1602.08828v2, Pro
 (`prop:Cheby-AGSP-eff`, lines 1311–1333); documented in
 `docs/paper-gaps/alvv16_chebyshev_middle_bond.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (interval mem_interval)
 open Matrix

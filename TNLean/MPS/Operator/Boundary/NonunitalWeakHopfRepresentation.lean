@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Boundary.BoundaryClosedness
-import TNLean.MPS.Operator.Boundary.WeakHopfRepresentation
-import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
+module
+
+public import TNLean.MPS.Operator.Boundary.BoundaryClosedness
+public import TNLean.MPS.Operator.Boundary.WeakHopfRepresentation
+public import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
 
 /-!
 # Isometric physical lifting of weak-Hopf representations
@@ -38,6 +40,8 @@ lifts along any isometry `J : Matrix (Fin d_enl) (Fin d_act) ℂ` (`Jᴴ * J = 1
 * `docs/paper-gaps/glm23_mixed_weak_hopf_realization.tex`.
 -/
 
+@[expose] public section
+
 open scoped Matrix TensorProduct BigOperators
 open WithConv
 open MPOTensor.PhysicalSectorFactorization (changePhysicalBasis)
@@ -56,7 +60,7 @@ namespace WeakHopfRepresentation
 variable [StarRing H] [StarModule ℂ H]
 
 /-- The physical conjugation linear map `x ↦ J * W.phys x * Jᴴ` for a matrix `J`. -/
-private def conjPhysLinearMap (W : WeakHopfRepresentation H d_act D)
+def conjPhysLinearMap (W : WeakHopfRepresentation H d_act D)
     (J : Matrix (Fin d_enl) (Fin d_act) ℂ) :
     H →ₗ[ℂ] Matrix (Fin d_enl) (Fin d_enl) ℂ where
   toFun x := J * W.phys x * Jᴴ

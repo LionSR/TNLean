@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Region.RegionBonds
-import TNLean.PEPS.Graph.Holonomy.RegularRegionCoordinates
-import TNLean.PEPS.Graph.Holonomy.RegularRegionConnectivity
+module
+
+public import TNLean.PEPS.Graph.Region.RegionBonds
+public import TNLean.PEPS.Graph.Holonomy.RegularRegionCoordinates
+public import TNLean.PEPS.Graph.Holonomy.RegularRegionConnectivity
 
 /-!
 # Removing regular bond operators on a spanning tree
@@ -31,6 +33,8 @@ outside a spanning tree and the identity on every other bond.
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 
 namespace TNLean.PEPS
@@ -38,7 +42,8 @@ namespace TNLean.PEPS
 variable {V : Type*} [LinearOrder V] {Γ : SimpleGraph V}
 variable {G : Type*} [Group G] [Fintype G]
 
-private def ambientTreeEdge (R : Finset V) (T : SimpleGraph {v : V // v ∈ R})
+/-- A bond of a tree in a region as a bond of the whole graph. -/
+def ambientTreeEdge (R : Finset V) (T : SimpleGraph {v : V // v ∈ R})
     (hT : T ≤ Γ.induce (R : Set V)) (e : Edge T) : Edge Γ :=
   ⟨(e.val.1.val, e.val.2.val), e.property.1, hT e.property.2⟩
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Plaquette.TorusThreePlaquetteFluxGeometry
-import TNLean.PEPS.Injectivity.Flux.RegularThreePlaquetteDoubleExchange
-import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
+module
+
+public import TNLean.PEPS.Graph.Plaquette.TorusThreePlaquetteFluxGeometry
+public import TNLean.PEPS.Injectivity.Flux.RegularThreePlaquetteDoubleExchange
+public import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
 
 /-!
 # A double exchange on an actual eight-spin torus strip
@@ -23,6 +25,8 @@ period at least three, with regular four-leg G-isometry. All starting positions 
 are included. This constructed operation realizes the double Hurwitz exchange of the three
 plaquette coordinates. See `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

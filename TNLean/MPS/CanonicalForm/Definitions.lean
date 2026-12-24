@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
-import TNLean.MPS.Tensor.Defs
-import QICLean.Kraus.Transfer
-import TNLean.MPS.Tensor.Overlap
-import TNLean.MPS.Tensor.DirectSum.BlockAssembly
-import QICLean.Channel.Peripheral.Spectrum.Spectrum
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.LinearAlgebra.Matrix.IsDiag
+module
+
+public import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
+public import TNLean.MPS.Tensor.Defs
+public import QICLean.Kraus.Transfer
+public import TNLean.MPS.Tensor.Overlap
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.LinearAlgebra.Matrix.IsDiag
 
 /-!
 # CPSV canonical forms and normal tensors
@@ -81,6 +83,8 @@ coordinates.
 
 Source: arXiv:1606.00608, Appendix A, lines 1054–1077.
 -/
+
+@[expose] public section
 
 open MPTensor
 

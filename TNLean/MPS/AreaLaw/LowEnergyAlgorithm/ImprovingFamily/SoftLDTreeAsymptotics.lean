@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeCalibration
-import QICLean.Spectral.LowEnergy.ChebyshevViability
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeCalibration
+public import QICLean.Spectral.LowEnergy.ChebyshevViability
 
 /-!
 # Cluster bond, tight window losses, and shrinking-buffer asymptotics
@@ -39,6 +41,8 @@ outside scope and soft-truncation centers satisfy the one-sided lower-estimate c
   depending only on `η_max` yielding the sharp Theorem 5.9 bounds for all `L ≥ 2, q ≥ 2`,
   `0 < μ ≤ η_max`, and `w ≥ μ / (12 log(L + 2))`.
 -/
+
+@[expose] public section
 
 open Matrix
 

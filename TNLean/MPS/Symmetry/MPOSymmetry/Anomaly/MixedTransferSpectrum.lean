@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.Normed.Ring.Units
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
-import Mathlib.LinearAlgebra.Vandermonde
-import QICLean.Algebra.Polynomial.NewtonGirard
-import QICLean.Spectral.Eigenvalue.EigenspaceMap
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.AnomalyObstruction
-import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+module
+
+public import Mathlib.Analysis.Normed.Ring.Units
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
+public import Mathlib.LinearAlgebra.Vandermonde
+public import QICLean.Algebra.Polynomial.NewtonGirard
+public import QICLean.Spectral.Eigenvalue.EigenspaceMap
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AnomalyObstruction
+public import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
 
 /-!
 # Mixed transfer spectrum and continuous simple fixed points
@@ -29,6 +31,8 @@ forcing normalized fixed points to converge continuously to the limiting fixed p
 
 Source context: arXiv:2203.12563, Section 4, lines 1361--1390; arXiv:2502.20257, line 3970.
 -/
+
+@[expose] public section
 
 noncomputable section
 

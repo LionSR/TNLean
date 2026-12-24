@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
-import TNLean.PEPS.FundamentalTheorem.Cycle.VaryingChainOverlapGauge
+module
+
+public import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
+public import TNLean.PEPS.FundamentalTheorem.Cycle.VaryingChainOverlapGauge
 
 /-!
 # Uniqueness of the closed-chain gauges and the translation-invariant corollaries
@@ -36,6 +38,8 @@ the chain gives `c^n = 1`.
   `normal_alt`, lines 2256--2295 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open scoped Matrix
 open scoped Fin.NatCast

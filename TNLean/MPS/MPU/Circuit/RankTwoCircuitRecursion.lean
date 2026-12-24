@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Isometry.UnitaryKronecker
-import TNLean.MPS.MPU.Circuit.Bounds.BalancedIntervalTree
-import TNLean.MPS.MPU.Circuit.Gates.RankTwoSchmidtSectors
-import TNLean.MPS.MPU.Circuit.RankTwoCircuitHelpers
+module
+
+public import QICLean.Analysis.Isometry.UnitaryKronecker
+public import TNLean.MPS.MPU.Circuit.Bounds.BalancedIntervalTree
+public import TNLean.MPS.MPU.Circuit.Gates.RankTwoSchmidtSectors
+public import TNLean.MPS.MPU.Circuit.RankTwoCircuitHelpers
 
 /-!
 # Balanced-tree controlled circuit recursion at cut rank two
@@ -23,6 +25,8 @@ using `3` reusable clean auxiliary qubits per recursion level.
 
 Source: `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, Section 3.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.Projection.EigenvectorProjection
-import QICLean.Algebra.Combinatorics.FinSum
-import TNLean.MPS.MPDO.TopologicalForm.TopologicalDensityDecomposition
-import TNLean.MPS.MPDO.Vertical.VerticalCompression
+module
+
+public import QICLean.Spectral.Projection.EigenvectorProjection
+public import QICLean.Algebra.Combinatorics.FinSum
+public import TNLean.MPS.MPDO.TopologicalForm.TopologicalDensityDecomposition
+public import TNLean.MPS.MPDO.Vertical.VerticalCompression
 
 /-!
 # Terminal spectral projections in the recursive MPDO form
@@ -32,6 +34,8 @@ by the one-site positivity theorem for the original MPDO.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   lines 999--1012
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 

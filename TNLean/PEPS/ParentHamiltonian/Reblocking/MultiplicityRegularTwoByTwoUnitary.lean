@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Kronecker.PiKroneckerRange
-import TNLean.PEPS.ParentHamiltonian.Reblocking.NonRegularTwoByTwoRigidity
-import TNLean.PEPS.ParentHamiltonian.Reblocking.TwoByTwoTilingGeometry
-import TNLean.PEPS.Injectivity.Regular.TwoByTwoTensorIsometry
-import TNLean.PEPS.Injectivity.Regular.TorusTwoByTwoTwistedGeometry
-import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusSectors
+module
+
+public import QICLean.Algebra.Kronecker.PiKroneckerRange
+public import TNLean.PEPS.ParentHamiltonian.Reblocking.NonRegularTwoByTwoRigidity
+public import TNLean.PEPS.ParentHamiltonian.Reblocking.TwoByTwoTilingGeometry
+public import TNLean.PEPS.Injectivity.Regular.TwoByTwoTensorIsometry
+public import TNLean.PEPS.Injectivity.Regular.TorusTwoByTwoTwistedGeometry
+public import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusSectors
 
 /-!
 # Depth-1 ambient unitary two-by-two RG for multiplicity-r regular fixed points
@@ -47,6 +49,8 @@ Definition 5.6, Theorem 5.9 (`Papers/1001.3807/paper_v3.tex`, lines 1515–1621,
 `docs/paper-gaps/scp10_two_by_two_regular_fixed_point.tex` and
 `docs/paper-gaps/scp10_twisted_two_by_two_regular_fixed_point.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix Kronecker InnerProductSpace

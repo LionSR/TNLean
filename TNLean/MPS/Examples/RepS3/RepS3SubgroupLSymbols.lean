@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.FusionRing
-import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.RepS3SU24NIMRep
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockCoupledPentagon
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.RepS3SingleBlockUniqueness
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.FusionRing
+public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.RepS3SU24NIMRep
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockCoupledPentagon
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.RepS3SingleBlockUniqueness
 
 /-!
 # Canonical coupled-pentagon `L`-symbols for all four `Rep(S₃)` subgroup phases
@@ -30,6 +32,8 @@ Each canonical solution is proved to belong to `MultiBlockCoupledPentagonLocus r
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §6.1 (`sec:examples`, `Rep(S₃)`,
 lines 1933–1989).
 -/
+
+@[expose] public section
 
 noncomputable section
 

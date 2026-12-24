@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Region.RegionBonds
-import TNLean.PEPS.Injectivity.Charge.RegularCorrelatedChargeGlobalTransport
-import TNLean.PEPS.Injectivity.Charge.RegularPhysicalChargePairCreation
-import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleGlobalFluxMove
-import TNLean.PEPS.Injectivity.Charge.RegularTwistedStateNonzero
+module
+
+public import TNLean.PEPS.Graph.Region.RegionBonds
+public import TNLean.PEPS.Injectivity.Charge.RegularCorrelatedChargeGlobalTransport
+public import TNLean.PEPS.Injectivity.Charge.RegularPhysicalChargePairCreation
+public import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleGlobalFluxMove
+public import TNLean.PEPS.Injectivity.Charge.RegularTwistedStateNonzero
 
 /-!
 # Preparing a literal correlated charge pair in the closed contraction
@@ -23,6 +25,8 @@ background, a complete geometric charge–flux braid, or the subsequent reunion
 measurement of lines 2560–2615. See
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 noncomputable section

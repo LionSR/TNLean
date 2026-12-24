@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Protocol.DyadicCentralBirthChange
-import TNLean.PEPS.Approximation.Protocol.DyadicSheetOperationChains
+module
+
+public import TNLean.PEPS.Approximation.Protocol.DyadicCentralBirthChange
+public import TNLean.PEPS.Approximation.Protocol.DyadicSheetOperationChains
 
 /-!
 # The central birth and the births and deaths along an edge as chains of changes
@@ -76,6 +78,8 @@ changes of the memory. This file assembles them, conditional on Proposition 3.4 
   (lines 142–221), the point treatment (lines 328–339) and the changes of the memory
   (lines 572–583).
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits SquareLatticeVertex)
 

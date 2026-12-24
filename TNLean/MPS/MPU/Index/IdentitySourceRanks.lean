@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Unitary.Identity
-import TNLean.MPS.Operator.Unitary.SourceCuts
-import Mathlib.LinearAlgebra.Matrix.Reindex
-import Mathlib.LinearAlgebra.Matrix.Rank
+module
+
+public import TNLean.MPS.Operator.Unitary.Identity
+public import TNLean.MPS.Operator.Unitary.SourceCuts
+public import Mathlib.LinearAlgebra.Matrix.Reindex
+public import Mathlib.LinearAlgebra.Matrix.Rank
 
 /-!
 # Source cuts and ranks of the identity tensor
@@ -14,6 +16,8 @@ import Mathlib.LinearAlgebra.Matrix.Rank
 Both source cuts are identity matrices after removing the unique bond coordinate. Their
 ranks equal the physical dimension, including when that dimension is zero.
 -/
+
+@[expose] public section
 
 namespace MPOTensor
 

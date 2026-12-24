@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalIsometricEmbedding
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
-import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
-import TNLean.MPS.Operator.Fusion.DensityOperatorSymmetry
-import TNLean.MPS.Operator.Boundary.BoundaryRepresentationClosedness
-import QICLean.Algebra.Kronecker.PiKroneckerProducts
+module
+
+public import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalIsometricEmbedding
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
+public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
+public import TNLean.MPS.Operator.Fusion.DensityOperatorSymmetry
+public import TNLean.MPS.Operator.Boundary.BoundaryRepresentationClosedness
+public import QICLean.Algebra.Kronecker.PiKroneckerProducts
 
 /-!
 # Strong and weak on-site symmetry of the vectorized density operator
@@ -59,6 +61,8 @@ vectors, and weak symmetry becomes on-site symmetry of `M` on the pair alphabet.
 - [arXiv:2504.16985](https://arxiv.org/abs/2504.16985) -- X.-Q. Sun, *Anomalous matrix
   product operator symmetries and 1D mixed-state phases*
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker
 

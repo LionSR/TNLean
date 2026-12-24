@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Torus.TorusLatticeGraph
-import Mathlib.Data.Matrix.Basic
-import Mathlib.Tactic.Group
-import Mathlib.Basic.Complex.BigOperators
+module
+
+public import TNLean.PEPS.Graph.Torus.TorusLatticeGraph
+public import Mathlib.Data.Matrix.Basic
+public import Mathlib.Tactic.Group
+public import Mathlib.Basic.Complex.BigOperators
 
 /-!
 # Group-label compatibility across torus closure seams
@@ -36,6 +38,8 @@ elements on the ordered torus edges.
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS
 

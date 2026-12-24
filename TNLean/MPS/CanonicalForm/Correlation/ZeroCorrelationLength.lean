@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.Definitions
-import TNLean.MPS.Transfer.Correlation.Correlations
-import TNLean.MPS.Transfer.ObservableTransfer
-import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
+module
+
+public import TNLean.MPS.CanonicalForm.Definitions
+public import TNLean.MPS.Transfer.Correlation.Correlations
+public import TNLean.MPS.Transfer.ObservableTransfer
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
 
 /-!
 # Zero correlation length (ZCL) for MPS tensors
@@ -50,6 +52,8 @@ Definitions 3.3 and 3.6 and lines 498--502. The missing physical-realization ste
 1250--1258) is recorded in `docs/paper-gaps/cpsv16_pure_zcl_local_orthogonality_scope.tex`.
 Applies to `IsVirtualCID`, `IsBNTZCL`, `isVirtualCID_implies_isTransferIdempotent`.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 

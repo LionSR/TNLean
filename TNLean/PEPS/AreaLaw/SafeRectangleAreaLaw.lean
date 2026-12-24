@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.AreaLawTheorem
-import QICLean.ManyBody.Sites.Template.CutBoundary
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.ManyBody.Entropy.Filter.BufferedRectangleEntropy
-import QICLean.ManyBody.Sites.Dyadic.CellCounting
+module
+
+public import TNLean.PEPS.AreaLaw.AreaLawTheorem
+public import QICLean.ManyBody.Sites.Template.CutBoundary
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.ManyBody.Entropy.Filter.BufferedRectangleEntropy
+public import QICLean.ManyBody.Sites.Dyadic.CellCounting
 
 /-!
 # Linear entropy bounds for safe rectangles
@@ -30,6 +32,8 @@ the safe-box entropy at lines 590–594, and the recurrence
 Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Independently formalized; no upstream Lean proof text reused.
 -/
+
+@[expose] public section
 
 section InitialBufferReal
 

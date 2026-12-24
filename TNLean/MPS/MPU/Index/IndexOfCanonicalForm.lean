@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Simple.VirtualSandwichBlocking
-import TNLean.MPS.MPU.CanonicalForm.MPUCanonicalForm
-import TNLean.MPS.MPU.Index.Index
-import TNLean.MPS.MPU.Index.RepresentativeIndex
-import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
-import TNLean.MPS.MPU.Index.BlockingRanks
+module
+
+public import TNLean.MPS.MPU.Simple.VirtualSandwichBlocking
+public import TNLean.MPS.MPU.CanonicalForm.MPUCanonicalForm
+public import TNLean.MPS.MPU.Index.Index
+public import TNLean.MPS.MPU.Index.RepresentativeIndex
+public import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
+public import TNLean.MPS.MPU.Index.BlockingRanks
 
 /-!
 # The index of an MPU tensor in canonical form from its own cuts
@@ -36,6 +38,8 @@ operator unchanged, so the canonical-form-II statements for `V` transfer to `U`.
 simple blocking; the product is $d^{2k}$. See
 `docs/paper-gaps/mpu_blocking_rank_product_exponent.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

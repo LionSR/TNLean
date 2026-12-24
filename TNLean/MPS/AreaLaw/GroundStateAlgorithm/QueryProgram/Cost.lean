@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.NatPolynomialBound
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.GroundStateProgram
+module
+
+public import QICLean.Algebra.Combinatorics.NatPolynomialBound
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.GroundStateProgram
 
 /-!
 # The polynomial cost of the ground-state program
@@ -35,6 +37,8 @@ Source: LVV13, arXiv:1307.5143v1, `algo53.tex`, lines 213--219 (Theorem 1) and 6
 (the polynomial number of steps); the cost model is recorded in
 `docs/paper-gaps/lvv13_cost_model.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (interval ChainInteraction ChainSupport)
 

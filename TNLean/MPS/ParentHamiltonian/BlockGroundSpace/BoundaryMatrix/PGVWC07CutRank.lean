@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
-import TNLean.MPS.CanonicalForm.TranslationInvariant
+module
+
+public import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+public import TNLean.MPS.CanonicalForm.TranslationInvariant
 
 /-!
 # Cut rank of a translation-invariant canonical form
@@ -36,6 +38,8 @@ holds at every length at least \(\max(L_0, 3(b-1)(L_0+1))\) by the direct-sum le
 - [arXiv:quant-ph/0608197](https://arxiv.org/abs/quant-ph/0608197) -- Pérez-García,
   Verstraete, Wolf, Cirac, *Matrix Product State Representations*
 -/
+
+@[expose] public section
 
 open MPTensor
 

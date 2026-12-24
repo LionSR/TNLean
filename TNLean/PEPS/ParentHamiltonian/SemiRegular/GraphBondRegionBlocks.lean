@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Region.RegionBonds
-import TNLean.PEPS.Graph.Holonomy.RegularRegionCoordinates
-import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBoundaryTransport
-import TNLean.PEPS.ParentHamiltonian.GInjective.MixedPhysicalProductMap
-import TNLean.PEPS.ParentHamiltonian.Region.RegionOperatorBlocks
+module
+
+public import TNLean.PEPS.Graph.Region.RegionBonds
+public import TNLean.PEPS.Graph.Holonomy.RegularRegionCoordinates
+public import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBoundaryTransport
+public import TNLean.PEPS.ParentHamiltonian.GInjective.MixedPhysicalProductMap
+public import TNLean.PEPS.ParentHamiltonian.Region.RegionOperatorBlocks
 
 /-!
 # Regional blocks of the actual graph bond transformation
@@ -20,6 +22,8 @@ from the coefficients of the global operator.
 
 Source: SCP10, arXiv:1001.3807, Section 7, lines 2977–3019.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

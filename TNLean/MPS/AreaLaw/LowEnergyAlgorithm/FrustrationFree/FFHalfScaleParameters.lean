@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Entropy.Cut.RegionalViability
-import QICLean.Spectral.LowEnergy.RitzGroundSpaceCloseness
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FrustrationFreeImprovingFamily
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.BalancedIntervalTree
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.MergeRounds
+module
+
+public import QICLean.ManyBody.Entropy.Cut.RegionalViability
+public import QICLean.Spectral.LowEnergy.RitzGroundSpaceCloseness
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FrustrationFreeImprovingFamily
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.BalancedIntervalTree
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.MergeRounds
 
 /-!
 # Half-scale frustration-free parameters and improving family for the printed `D s²` node bound
@@ -36,6 +38,8 @@ give norm up to `4 ℓ' + 6` and cutwise operator Schmidt rank at most
 `δ < 1`, where it is defined; see
 https://sirui-lu.com/QICLean/paper-gaps/alvv16_spectral_projector_boundary.pdf.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 open Matrix

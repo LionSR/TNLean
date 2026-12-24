@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Shift.SwapSymmetryTransport
-import TNLean.MPS.MPU.Equivalence.PhysicalMatrixBlocking
+module
+
+public import TNLean.MPS.Examples.Shift.SwapSymmetryTransport
+public import TNLean.MPS.MPU.Equivalence.PhysicalMatrixBlocking
 
 /-!
 # Swap symmetry transport after common blocking
@@ -26,6 +28,8 @@ The blocked comparisons here use the one-sided transformation of the defining
 equation. See `docs/paper-gaps/mpu_swap_symmetry_one_sided.tex`.
 Source: arXiv:1703.09188, Lemma `lemma:sym-trafo-swap`, lines 2065--2085.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

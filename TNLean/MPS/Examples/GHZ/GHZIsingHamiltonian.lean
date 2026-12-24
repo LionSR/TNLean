@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.TupleEquiv
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
-import TNLean.MPS.Examples.GHZ.GHZParentHamiltonian
-import TNLean.MPS.Examples.Spin.SpinOperator
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.ShiftedParentHamiltonian
-import TNLean.Algebra.CyclicSuccessor
+module
+
+public import QICLean.Algebra.Combinatorics.TupleEquiv
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+public import TNLean.MPS.Examples.GHZ.GHZParentHamiltonian
+public import TNLean.MPS.Examples.Spin.SpinOperator
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.ShiftedParentHamiltonian
+public import TNLean.Algebra.CyclicSuccessor
 
 /-!
 # GHZ state: the ferromagnetic Ising parent Hamiltonian and spectral gap
@@ -80,6 +82,8 @@ lines 432--455.
   Wolf, Sanz, Pérez-García, *Frustration free gapless Hamiltonians for matrix
   product states*, Section 3, lines 432--455.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators InnerProductSpace ComplexConjugate ComplexOrder
 open Matrix Finset

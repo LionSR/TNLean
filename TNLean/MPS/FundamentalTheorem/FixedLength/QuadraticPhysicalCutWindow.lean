@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.FixedLength.InjectivePeriodicCuts
-import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentation
+module
+
+public import TNLean.MPS.FundamentalTheorem.FixedLength.InjectivePeriodicCuts
+public import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentation
 
 /-!
 # A quadratic solution from actual physical cut bases
@@ -24,6 +26,8 @@ this file does not assume that construction as a conclusion-shaped input.
 Source: PGVWC07, arXiv:quant-ph/0608197, first clause of Theorem 8,
 MPSarchive.tex lines 1139--1169.
 -/
+
+@[expose] public section
 
 open ManyBody (interval cutMatrix cutRank RegionConfig ComplConfig)
 

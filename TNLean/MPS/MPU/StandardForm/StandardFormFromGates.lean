@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGates
-import QICLean.Analysis.Isometry.UnitaryKronecker
-import QICLean.Analysis.Topology.MatrixGroupJoined
+module
+
+public import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGates
+public import QICLean.Analysis.Isometry.UnitaryKronecker
+public import QICLean.Analysis.Topology.MatrixGroupJoined
 
 /-!
 # Constructing a standard-form MPU from its two gates
@@ -27,6 +29,8 @@ lines 532--543 and 603--622; Appendix, line 2308. The gate input comes
 from Schumacher--Werner, arXiv:quant-ph/0405174, equations bruleU and bruleV.
 -/
 
+@[expose] public section
+
 open Matrix
 open scoped BigOperators Kronecker
 
@@ -34,15 +38,18 @@ namespace MPOTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {ℓ r : ℕ}
 
-private noncomputable def gateBondEquiv (α : Type*) [Fintype α] (r : ℕ) :
+/-- An enumeration of the pairs of a physical label and a bond label. -/
+noncomputable def gateBondEquiv (α : Type*) [Fintype α] (r : ℕ) :
     α × Fin r ≃ Fin (Fintype.card α * r) :=
   (Equiv.prodCongr (Fintype.equivFin α) (Equiv.refl (Fin r))).trans finProdFinEquiv
 
-private noncomputable def gateHalfRight :
+/-- The right half of a gate: it copies its bond label together with the physical label. -/
+noncomputable def gateHalfRight :
     Matrix (α × Fin (Fintype.card α * r)) (Fin r) ℂ :=
   fun p s => if p.2 = gateBondEquiv α r (p.1, s) then 1 else 0
 
-private noncomputable def gateHalfLeft
+/-- The left half of a gate: the entries of `v` with one physical label carried by the bond. -/
+noncomputable def gateHalfLeft
     (v : Matrix (α × α) (Fin r × Fin ℓ) ℂ) :
     Matrix (Fin (Fintype.card α * r) × α) (Fin ℓ) ℂ :=
   fun p t => v (((gateBondEquiv α r).symm p.1).1, p.2)

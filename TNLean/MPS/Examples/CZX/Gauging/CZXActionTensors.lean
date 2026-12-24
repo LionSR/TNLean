@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Reduction.ReductionBlocking
-import TNLean.MPS.Examples.CZX.Gauging.CZXGHZAction
+module
+
+public import TNLean.MPS.Tensor.Reduction.ReductionBlocking
+public import TNLean.MPS.Examples.CZX.Gauging.CZXGHZAction
 
 /-!
 # The printed CZX action tensors on blocked GHZ sectors
@@ -21,6 +23,8 @@ The exterior equation `eq:action_exterior`
 (lines 1788–1838) is proved with nonempty buffers and nonempty middle.
 No claim about unbuffered defect formulas or action existence is made.
 -/
+
+@[expose] public section
 
 noncomputable section
 

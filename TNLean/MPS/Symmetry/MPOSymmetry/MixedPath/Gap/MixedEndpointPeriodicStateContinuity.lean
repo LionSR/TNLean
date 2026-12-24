@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.RingEndpointRightComparison
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointOpenGapContinuity
-import TNLean.MPS.ParentHamiltonian.Continuity.PeriodicShortGapContinuity
-import QICLean.Kraus.Word
-import Mathlib.Topology.UnitInterval
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.RingEndpointRightComparison
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointOpenGapContinuity
+public import TNLean.MPS.ParentHamiltonian.Continuity.PeriodicShortGapContinuity
+public import QICLean.Kraus.Word
+public import Mathlib.Topology.UnitInterval
 
 /-!
 # Periodic state and kernel continuity through the mixed endpoints
@@ -28,6 +30,8 @@ on the length and is not a thermodynamic uniform-gap assertion.
 Source: Garre-Rubio–Lootens–Molnár, arXiv:2203.12563, Section 5,
 `defAgamma`, lines 1586–1601 and 1687–1692.
 -/
+
+@[expose] public section
 
 open MPTensor
 

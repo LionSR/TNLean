@@ -3,10 +3,12 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.Rings.GoldenRing
-import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
-import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
-import TNLean.MPS.Operator.PairAlphabet
+module
+
+public import TNLean.MPS.Examples.Rings.GoldenRing
+public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
+public import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
+public import TNLean.MPS.Operator.PairAlphabet
 
 /-!
 # Example F: the Fibonacci fusion `τ ⊗ τ = 1 ⊕ τ`
@@ -116,6 +118,8 @@ datum and its exact-arithmetic verification are recorded in §3.2–§3.3 of tha
 `Notes/OpenProblemsTN/checks/p5_more_examples_verify.py`. These are verification records, not the
 source.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -554,8 +558,8 @@ def fibonacci_compression : MultiBlockCompression fibStack fibSlots fibTargets :
   MultiBlockCompression.ofGolden 4 fibOrd fibCoord fibStackGolden fibStack_eq fibTargetsGolden
     fibTargets_eq fibGaugeGolden fibGaugeInvGolden fibGauge_mul_inv fibGaugeInv_mul fibConjGolden
     fibStack_mul_gaugeInv
-    (fun i => MultiBlockCompression.triangular_of_offDiag (fibStack_offDiagonal_golden i))
-    (fun i s _ p q => fibStack_matched_golden i s p q) fibStack_unmatched_golden
+    (fun i => MultiBlockCompression.triangular_of_offDiag (by exact fibStack_offDiagonal_golden i))
+    (fun i s _ p q => by exact fibStack_matched_golden i s p q) (by exact fibStack_unmatched_golden)
 
 /-! ### Consequences -/
 

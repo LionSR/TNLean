@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ChebyshevNestedViability
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeAsymptotics
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.EfficientSoftLowDensityFamily
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ShortRegionViableFamily
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.IntervalMPOTransfer
-import QICLean.Spectral.LowEnergy.ShiftedLowEnergyCoordinates
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ChebyshevNestedViability
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeAsymptotics
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.EfficientSoftLowDensityFamily
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ShortRegionViableFamily
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.IntervalMPOTransfer
+public import QICLean.Spectral.LowEnergy.ShiftedLowEnergyCoordinates
 
 /-!
 # Long-interval fourth-order soft-truncated `Generate` MPO word family for the low-density tree
@@ -40,6 +42,8 @@ satisfy the one-sided lower-estimate convention `e_j - 10 ≤ pc_j ≤ e_j`. See
 `docs/paper-gaps/alvv16_efficient_low_density_agsp.tex` and
 `docs/paper-gaps/alvv16_low_energy_family_scope.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 open Matrix TNLean.MPS.AreaLaw

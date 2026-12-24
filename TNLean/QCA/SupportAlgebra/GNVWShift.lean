@@ -3,18 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.QCA.SupportAlgebra.SiteChainGNVWIndex
-import Mathlib.Algebra.Star.Subalgebra
-import Mathlib.LinearAlgebra.Basis.VectorSpace
-import Mathlib.LinearAlgebra.Dimension.Free
-import QICLean.Algebra.Matrix.KroneckerEmbed
-import QICLean.Algebra.OperatorSchmidt.Basic
-import QICLean.Algebra.Kronecker.TensorMap
-import QICLean.Algebra.StarSubalgebra.CommutingProduct
-import QICLean.Algebra.Kronecker.CommutingDecomposition
-import QICLean.Algebra.Kronecker.SupportAlgebra
-import QICLean.Algebra.Kronecker.SupportAlgebraCommutant
-import TNLean.QCA.QuasiLocal.QuasiLocalTranslation
+module
+
+public import TNLean.QCA.SupportAlgebra.SiteChainGNVWIndex
+public import Mathlib.Algebra.Star.Subalgebra
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
+public import Mathlib.LinearAlgebra.Dimension.Free
+public import QICLean.Algebra.Matrix.KroneckerEmbed
+public import QICLean.Algebra.OperatorSchmidt.Basic
+public import QICLean.Algebra.Kronecker.TensorMap
+public import QICLean.Algebra.StarSubalgebra.CommutingProduct
+public import QICLean.Algebra.Kronecker.CommutingDecomposition
+public import QICLean.Algebra.Kronecker.SupportAlgebra
+public import QICLean.Algebra.Kronecker.SupportAlgebraCommutant
+public import TNLean.QCA.QuasiLocal.QuasiLocalTranslation
 
 /-!
 # Direct GNVW normalization of the two one-site translations
@@ -37,6 +39,8 @@ shift example is the odd support; line 1268 repeats the even subscript.
 The correction is recorded in
 `docs/paper-gaps/gnvw12_shift_example_subscript.tex`.
 -/
+
+@[expose] public section
 
 namespace SpinChain
 

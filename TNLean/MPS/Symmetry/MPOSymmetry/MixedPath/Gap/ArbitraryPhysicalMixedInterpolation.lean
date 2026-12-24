@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Physical.BlockedPolar
-import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalFixedPointGroundPath
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointPeriodicStateContinuity
+module
+
+public import TNLean.MPS.Tensor.Physical.BlockedPolar
+public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalFixedPointGroundPath
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointPeriodicStateContinuity
 
 /-!
 # Mixed interpolation for arbitrary physical alphabets
@@ -24,6 +26,8 @@ Source: Garre-Rubio–Lootens–Molnár, arXiv:2203.12563, Section 5,
 `defAgamma`, lines 1586–1601 and 1687–1692. The polar-factor construction is
 the tensor polar decomposition of arXiv:2307.01696, `eq:key_approximation`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

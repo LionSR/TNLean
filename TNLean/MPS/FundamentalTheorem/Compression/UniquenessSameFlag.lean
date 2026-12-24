@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
-import TNLean.MPS.FundamentalTheorem.Compression.LabelledFlag
-import QICLean.Kraus.BlockTriangularWord
+module
+
+public import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
+public import TNLean.MPS.FundamentalTheorem.Compression.LabelledFlag
+public import QICLean.Kraus.BlockTriangularWord
 
 /-!
 # Two multi-block reductions with the same flag
@@ -71,6 +73,8 @@ Blueprint chapter *The Multi-Block Asymmetric Fundamental Theorem* (`ch:asymmetr
 `thm:asym_uniq_same_flag`, *Two compressions with the same flag*, and `thm:asym_uniq_torsor`, *The
 compressions with one labelled flag form a torsor*.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

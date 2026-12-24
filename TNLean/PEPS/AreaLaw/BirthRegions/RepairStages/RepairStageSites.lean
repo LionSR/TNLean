@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairStage
-import Mathlib.Data.Set.Finite.Lattice
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRuns
-import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.InitialRegions
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDescendantCounts
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairStage
+public import Mathlib.Data.Set.Finite.Lattice
+public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRuns
+public import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.InitialRegions
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDescendantCounts
 
 /-!
 # Lattice sites in the actual repair regions
@@ -41,6 +43,8 @@ September 24, 2026, Section 11, replacement instructions, lines 393–417;
 meeting the cut, lines 777–789.
 Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open ManyBody (boundaryEndpoints integerPoint)
 

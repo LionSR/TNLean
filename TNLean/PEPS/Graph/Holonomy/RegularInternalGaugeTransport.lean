@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Holonomy.RegularWalkHolonomy
+module
+
+public import TNLean.PEPS.Graph.Holonomy.RegularWalkHolonomy
 
 /-!
 # Directed transport of reconstructed internal operators
@@ -16,6 +18,8 @@ construction of SCP10, arXiv:1001.3807, lines 1765–1920.
 The bond assignment `regularRegionBondExtension` prescribes operators on the internal
 bonds of a region and keeps a common assignment on all other bonds.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

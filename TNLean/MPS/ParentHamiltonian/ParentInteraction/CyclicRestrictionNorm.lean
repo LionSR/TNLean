@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
-import TNLean.MPS.Tensor.CyclicWindowIndex
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
-import QICLean.Algebra.Combinatorics.FinSumPermutation
+module
+
+public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
+public import TNLean.MPS.Tensor.CyclicWindowIndex
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # The norm partition for actual cyclic restrictions
@@ -16,6 +18,8 @@ Summing all squared restriction norms therefore counts each full coefficient
 exactly \(d^L\) times. Dividing by that multiplicity gives the actual normalized
 restriction identity used by the finite parent and uncle Hamiltonians.
 -/
+
+@[expose] public section
 
 noncomputable section
 

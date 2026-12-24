@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.Basic
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.Basic
 
 /-!
 # Classification of the dual nonnegative integer representations of `Rep(S₃)`
@@ -49,6 +51,8 @@ multiplicities. Documented in `docs/paper-gaps/glm23_reps3_su24_module_list.tex`
   A. Molnár, *Classifying phases protected by matrix product operator symmetries using matrix
   product states*
 -/
+
+@[expose] public section
 
 namespace MPOTensor
 

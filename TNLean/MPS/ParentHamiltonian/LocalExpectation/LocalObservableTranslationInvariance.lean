@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableQuasiLocalState
-import TNLean.QCA.QuasiLocal.IntervalTranslation
+module
+
+public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableQuasiLocalState
+public import TNLean.QCA.QuasiLocal.IntervalTranslation
 
 /-!
 # Translation invariance of the quasi-local MPS state
@@ -18,6 +20,8 @@ Source: Nachtergaele, arXiv:cond-mat/9410110, Section 3,
 equations (3.1)--(3.2b), translation-invariant GVBS expectations.
 No purity assertion is made.
 -/
+
+@[expose] public section
 
 namespace SpinChain
 

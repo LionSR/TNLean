@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Sites.OneMagnon
-import QICLean.Analysis.Real.CycleLaplacianFourier
-import TNLean.MPS.Preparation.BlockSum.ShortRangeHeisenbergTensor
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+module
+
+public import QICLean.ManyBody.Sites.OneMagnon
+public import QICLean.Analysis.Real.CycleLaplacianFourier
+public import TNLean.MPS.Preparation.BlockSum.ShortRangeHeisenbergTensor
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 
 /-!
 # A gapless short-range parent Hamiltonian of three normal blocks
@@ -23,6 +25,8 @@ injectivity length two, whereas the sufficient-range theorems require a
 range strictly larger than that length. See
 `docs/paper-gaps/cpgsv21_short_range_parent_gap.tex`.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace ComplexOrder
 

@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowMixedGramDecay
+module
+
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowMixedGramDecay
 
 /-!
 # Supported cancellation for residual window projections
@@ -19,6 +21,8 @@ and the boundary-word estimate A_m, boundAm, lines 2394--2409.
 The algebraic statement records the precise inverse identities required for
 cancellation. Primitivity supplies them in the subsequent convergence result.
 -/
+
+@[expose] public section
 
 open scoped Matrix InnerProductSpace Matrix.Norms.Frobenius ComplexOrder
 

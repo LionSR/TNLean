@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Local.AssembledWindows
-import Mathlib.Analysis.SpecialFunctions.Log.Base
+module
+
+public import TNLean.PEPS.Approximation.Local.AssembledWindows
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
 
 /-!
 # Window scale and the finite-square cases
@@ -13,6 +15,8 @@ Use the exact target on a square too small for the tiling. Otherwise use the ass
 state at the chosen scale. The last lemma converts the proposed snake bond budget into
 an explicit bound on its base-`q` logarithm.
 -/
+
+@[expose] public section
 
 open ManyBody Matrix
 

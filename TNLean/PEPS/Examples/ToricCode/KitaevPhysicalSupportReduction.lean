@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Examples.ToricCode.KitaevNativeBoundaryCNOT
-import QICLean.Analysis.Real.ComplexSqrt
-import Mathlib.Tactic.Abel
+module
+
+public import TNLean.PEPS.Examples.ToricCode.KitaevNativeBoundaryCNOT
+public import QICLean.Analysis.Real.ComplexSqrt
+public import Mathlib.Tactic.Abel
 
 /-!
 # Physical support reduction of the actual checkerboard block
@@ -20,6 +22,8 @@ actual translated four-site block. The tiling of the torus is in
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 noncomputable section
 open scoped BigOperators Matrix
@@ -29,7 +33,8 @@ namespace TNLean.PEPS
 lines 2809–2827; explicit support coordinates for the physical RG footnote. -/
 abbrev KitaevReducedSpins := Fin 3 → KitaevBit
 
-private def physicalParity (σ : KitaevBlockSpins) : KitaevBlockSpins :=
+/-- The change of the four spins of a block that replaces the last one by their parity. -/
+def physicalParity (σ : KitaevBlockSpins) : KitaevBlockSpins :=
   ![σ 0, σ 1, σ 2, σ 0 + σ 1 + σ 2 + σ 3]
 
 private theorem physicalParity_involutive : Function.Involutive physicalParity := by
@@ -44,8 +49,8 @@ Source: SCP10, physical RG footnote in lines 2772–2776. -/
 def kitaevPhysicalParity : Equiv.Perm KitaevBlockSpins :=
   { toFun := physicalParity
     invFun := physicalParity
-    left_inv := physicalParity_involutive
-    right_inv := physicalParity_involutive }
+    left_inv := by exact physicalParity_involutive
+    right_inv := by exact physicalParity_involutive }
 
 /-- The physical parity transformation is unitary on the entire four-spin space.
 Source: SCP10, physical RG footnote in lines 2772–2776. -/
@@ -116,7 +121,8 @@ theorem kitaevPhysicalParity_mul_colorMatrix :
   simp [kitaevBlockColorMatrix, he, Matrix.mul_apply, Matrix.coordinateInclusion,
     kitaevReducedColorMatrix]
 
-private def reconstructColors (s : KitaevReducedSpins) (t : KitaevBit) :
+/-- The four colours of a block from the colour `t` of the first plaquette and three spins. -/
+def reconstructColors (s : KitaevReducedSpins) (t : KitaevBit) :
     Fin 4 → KitaevBit := ![t, t + s 0, t + s 0 + s 1, t + s 0 + s 1 + s 2]
 
 private theorem differences_reconstruct (s : KitaevReducedSpins) (t : KitaevBit) :
@@ -136,7 +142,7 @@ color. Source: SCP10, `eq:ex:kitaev-colordiff-rep`, lines 2809–2827. -/
 def kitaevColorSupportEquiv : (Fin 4 → KitaevBit) ≃ KitaevReducedSpins × KitaevBit where
   toFun p := (kitaevReducedColorSpins p, p 0)
   invFun st := reconstructColors st.1 st.2
-  left_inv := reconstruct_differences
+  left_inv := by exact reconstruct_differences
   right_inv := by
     intro st
     exact Prod.ext (differences_reconstruct st.1 st.2) rfl
@@ -174,32 +180,36 @@ section Native
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
 local notation "TV" => TorusVertex width height
-private abbrev Physical (v : TV) :=
+
+/-- The spin configurations of the four sites of a plaquette. -/
+abbrev KitaevPlaquetteSpins (v : TV) :=
   {w : TV // w ∈ torusPlaquetteRegion v} → KitaevBit
-private abbrev Boundary (v : TV) :=
+
+/-- The labels of the bonds that leave the plaquette at `v`. -/
+abbrev KitaevPlaquetteBoundaryLabels (v : TV) :=
   {e : Edge (torusGraph width height) //
     ManyBody.IsRegionBoundaryEdge (torusPlaquetteRegion v) e} → KitaevBit
 
 /-- The original four spins of the actual translated block, in clockwise order.
 Source: SCP10, lines 2755–2827, original physical spins of the blocking diagram. -/
-def kitaevNativePhysicalEquiv (v : TV) : Physical v ≃ KitaevBlockSpins :=
+def kitaevNativePhysicalEquiv (v : TV) : KitaevPlaquetteSpins v ≃ KitaevBlockSpins :=
   (kitaevNativeBlockVertexEquiv v).symm.arrowCongr (Equiv.refl KitaevBit)
 
 /-- The physical parity unitary on the original spins of the actual torus block.
 Source: SCP10, physical RG footnote in lines 2772–2776. -/
-def kitaevNativePhysicalParity (v : TV) : Equiv.Perm (Physical v) :=
+def kitaevNativePhysicalParity (v : TV) : Equiv.Perm (KitaevPlaquetteSpins v) :=
   ((kitaevNativePhysicalEquiv v).trans kitaevPhysicalParity).trans
     (kitaevNativePhysicalEquiv v).symm
 
 /-- The native parity operation is unitary on the full original four-spin space.
 Source: SCP10, physical RG footnote in lines 2772–2776. -/
 theorem kitaevNativePhysicalParity_permMatrix_mem_unitaryGroup (v : TV) :
-    (kitaevNativePhysicalParity v).permMatrix ℂ ∈ Matrix.unitaryGroup (Physical v) ℂ :=
+    (kitaevNativePhysicalParity v).permMatrix ℂ ∈ Matrix.unitaryGroup (KitaevPlaquetteSpins v) ℂ :=
   (kitaevNativePhysicalParity v).permMatrix_mem_unitaryGroup
 
 /-- The actual physical support inclusion fixes the extracted parity spin at zero.
 Source: SCP10, physical support of the RG step, lines 2772–2830. -/
-def kitaevNativePhysicalZeroEmbedding (v : TV) : KitaevReducedSpins ↪ Physical v :=
+def kitaevNativePhysicalZeroEmbedding (v : TV) : KitaevReducedSpins ↪ KitaevPlaquetteSpins v :=
   { toFun := fun s => (kitaevNativePhysicalEquiv v).symm (kitaevPhysicalZeroEmbedding s)
     inj' := (kitaevNativePhysicalEquiv v).symm.injective.comp
       kitaevPhysicalZeroEmbedding.injective }
@@ -249,7 +259,7 @@ theorem kitaevNativePhysicalParity_mul_checkerboard_boundaryCNOT (v : TV) :
 its common-color orbit and its four zero registers. Source: SCP10, physical RG
 footnote, lines 2772–2776. -/
 def kitaevNativeTransformedSupport (v : TV) :
-    Matrix (Boundary v) KitaevReducedSpins ℂ :=
+    Matrix (KitaevPlaquetteBoundaryLabels v) KitaevReducedSpins ℂ :=
   Matrix.coordinateInclusion (kitaevNativeBoundaryZeroEmbedding v) * kitaevColorSupportIsometry
 
 /-- The derived transformed virtual support is isometric. Source: SCP10,

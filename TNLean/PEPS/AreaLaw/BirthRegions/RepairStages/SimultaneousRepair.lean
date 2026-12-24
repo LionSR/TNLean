@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Real.ExplicitThresholds
-import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
-import Mathlib.Analysis.SpecialFunctions.Log.Base
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.Topology.MetricSpace.Pseudo.Constructions
+module
+
+public import QICLean.Analysis.Real.ExplicitThresholds
+public import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+public import Mathlib.Topology.MetricSpace.Pseudo.Constructions
 
 /-!
 # Removal squares and repair children
@@ -42,6 +44,8 @@ It also contains the following results.
   lines 506–524 and 538–541, and `geometry:birth-separation`, lines 584–591.
   Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 section SimultaneousRepair
 

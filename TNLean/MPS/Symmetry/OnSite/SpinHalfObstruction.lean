@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.UnitaryGroup
-import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
-import TNLean.MPS.FundamentalTheorem.TimeReversalIndex
-import TNLean.MPS.Tensor.Words.WordSpan
+module
+
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
+public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
+public import TNLean.MPS.FundamentalTheorem.TimeReversalIndex
+public import TNLean.MPS.Tensor.Words.WordSpan
 
 /-!
 # No normal spin-`1/2` MPS is invariant under on-site `SU(2)`
@@ -53,6 +55,8 @@ only the anticommuting pair `iσ_x`, `iσ_z` inside `SU(2)`.
   Schuch, Verstraete, *Matrix product states and projected entangled pair states:
   Concepts, symmetries, theorems*
 -/
+
+@[expose] public section
 
 open MPTensor
 

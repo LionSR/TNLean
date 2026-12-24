@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.BlockSum.ShortRangeHeisenbergGap
-import TNLean.MPS.ParentHamiltonian.Gap.BlockParentGap
+module
+
+public import TNLean.MPS.Preparation.BlockSum.ShortRangeHeisenbergGap
+public import TNLean.MPS.ParentHamiltonian.Gap.BlockParentGap
 
 /-!
 # Sharpness of the simultaneous-spanning range for canonical parent Hamiltonians
@@ -32,6 +34,8 @@ This refutes the unrestricted range-free gap claim of CPGSV21, arXiv:2011.12127,
 Section IV.C, lines 2183--2187, and proves that `R ≥ S + 1` cannot be lowered to `R = S`.
 Documented in `docs/paper-gaps/cpgsv21_short_range_parent_gap.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

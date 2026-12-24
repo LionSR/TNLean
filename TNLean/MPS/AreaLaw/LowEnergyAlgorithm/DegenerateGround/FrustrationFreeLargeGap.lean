@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.FrustrationFree
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.LargeGapComparison
+module
+
+public import QICLean.ManyBody.Hamiltonian.FrustrationFree
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.LargeGapComparison
 
 /-!
 # Sharp frustration-free gap bound and rank-independent uncapped area law
@@ -33,6 +35,8 @@ von Neumann entropy conclusions of Theorem 4.9 (`thm:al-dg`, source lines
 1048–1099) for every frustration-free chain. Documented in
 `docs/paper-gaps/alvv16_approximation_parameters.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (cutMatrix interval)
 

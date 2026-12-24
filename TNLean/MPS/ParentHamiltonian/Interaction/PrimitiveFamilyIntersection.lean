@@ -3,17 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.JointGroundSpaceIntersection
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicGroundSpaceIndependence
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicOpenIntersection
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
-import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
-import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
-import QICLean.Spectral.Gap.PositiveComparisonGap
-import QICLean.ManyBody.Hamiltonian.KernelGap
-import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+module
+
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.JointGroundSpaceIntersection
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicGroundSpaceIndependence
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicOpenIntersection
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
+public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
+public import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
+public import QICLean.Spectral.Gap.PositiveComparisonGap
+public import QICLean.ManyBody.Hamiltonian.KernelGap
+public import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 
 /-!
 # Joint intersections from support-space independence
@@ -37,6 +39,8 @@ It also contains the following results.
   (in `MPSTensor`):
   the positive canonical interaction from exact open kernels.
 -/
+
+@[expose] public section
 
 open MPTensor
 

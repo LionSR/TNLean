@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.NormalBlocks.TPGauge
+module
+
+public import TNLean.MPS.CanonicalForm.NormalBlocks.TPGauge
 
 /-!
 # Positive-weight normalization for the PGVWC07 witness
@@ -26,6 +28,8 @@ of nonzero blocks is empty, so that no positive-length nonzero MPV coefficient
 remains to normalize.  The convention is recorded in
 `docs/paper-gaps/pgvwc07_ti_canonical_form_scope.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

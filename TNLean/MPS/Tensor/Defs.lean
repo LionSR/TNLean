@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Basic.Complex.Basic
-import Mathlib.Data.List.OfFn
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.Order.Filter.AtTopBot.Basic
-import QICLean.Algebra.Matrix.MatrixKernelRigidity
-import QICLean.Kraus.Word
-import QICLean.Kraus.Injectivity
-import TNLean.MPS.Tensor
+module
+
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Data.List.OfFn
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.Order.Filter.AtTopBot.Basic
+public import QICLean.Algebra.Matrix.MatrixKernelRigidity
+public import QICLean.Kraus.Word
+public import QICLean.Kraus.Injectivity
+public import TNLean.MPS.Tensor
 
 /-!
 # Basic definitions for matrix product state tensors
@@ -43,6 +45,8 @@ On a nonzero bond space, trace-preserving normalization excludes an empty
 physical alphabet. Source: DCCSP17, arXiv:1708.00029, Section 2.1,
 left-canonical normalization.
 -/
+
+@[expose] public section
 
 universe u u' v v₁ v₂ v₃
 

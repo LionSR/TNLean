@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.FiniteCauchySchwarz
-import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowCoordinates
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockGroundSpaceOverlap
-import QICLean.Analysis.Projection.TwoProjectionCompression
+module
+
+public import QICLean.Algebra.Combinatorics.FiniteCauchySchwarz
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowCoordinates
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockGroundSpaceOverlap
+public import QICLean.Analysis.Projection.TwoProjectionCompression
+
 /-!
 # Cross-sector overlaps of residual windows
 
@@ -29,6 +32,8 @@ lines 1744--1820, and Lemma commutation (ii), lines 2442--2531;
 the residual coordinates follow DCCSP17, arXiv:1708.00029,
 Lemma lem:blocking-arbitrary, lines 434--451.
 -/
+
+@[expose] public section
 
 open MPTensor
 

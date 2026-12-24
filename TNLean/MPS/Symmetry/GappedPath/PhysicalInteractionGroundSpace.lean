@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.GappedPath.PhysicalInteractionGap
-import QICLean.Channel.KrausMap.SingleKrausMap
+module
+
+public import TNLean.MPS.Symmetry.GappedPath.PhysicalInteractionGap
+public import QICLean.Channel.KrausMap.SingleKrausMap
 
 /-!
 # Ground spaces under isometric physical inclusions
@@ -19,6 +21,8 @@ and II.F.2, equation eq:1d-sym:jointsym. The finite support calculation also
 appears in arXiv:1606.00608, Appendix C.2, equations PjKiPj and generateMPDO,
 lines 1733–1770.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder Kronecker
 

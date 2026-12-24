@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.QCA.QuasiLocal.QuasiLocal
-import Mathlib.Topology.Algebra.LinearMapCompletion
+module
+
+public import TNLean.QCA.QuasiLocal.QuasiLocal
+public import Mathlib.Topology.Algebra.LinearMapCompletion
 
 /-!
 # Extension of compatible finite-region states
@@ -26,6 +28,8 @@ makes no assertion that a particular tensor supplies such a family.
 * Nachtergaele, *The spectral gap for some spin chains with discrete symmetry breaking*, Commun.
   Math. Phys. 175 (1996), arXiv:cond-mat/9410110, lines 854--887: state conventions.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder
 

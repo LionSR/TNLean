@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Guides.DyadicTrueVertices
+module
+
+public import TNLean.PEPS.Approximation.Guides.DyadicTrueVertices
 
 /-!
 # Small-patch covers of the dyadic distribution protocol
@@ -43,6 +45,8 @@ Distances are ambient sup distances: `ℝ × ℝ` carries the maximum metric.
   (lines 102–133), the choice of `K₀` (lines 341–351), the small-patch covers (lines 447–570), and
   the final level (lines 669–673).
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.Approximation
 

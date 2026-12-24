@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.KernelGap
-import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
-import QICLean.Spectral.Gap.PositiveComparisonGap
-import TNLean.MPS.ParentHamiltonian.Gap.CanonicalParentGap
+module
+
+public import QICLean.ManyBody.Hamiltonian.KernelGap
+public import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+public import QICLean.Spectral.Gap.PositiveComparisonGap
+public import TNLean.MPS.ParentHamiltonian.Gap.CanonicalParentGap
 
 /-!
 # Uniform gaps of positive parent interactions
@@ -46,6 +48,8 @@ lines 2183--2187, is stated without a range hypothesis and fails at some shorter
 in `docs/paper-gaps/cpgsv21_block_parent_interaction_range.tex` and
 `docs/paper-gaps/cpgsv21_short_range_parent_gap.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

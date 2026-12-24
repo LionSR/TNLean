@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Kraus.Transfer
-import QICLean.Kraus.PrimitiveFixedPoint
-import QICLean.Kraus.PrimitiveFixedPoint.Basic
-import TNLean.MPS.Tensor
+module
+
+public import QICLean.Kraus.Transfer
+public import QICLean.Kraus.PrimitiveFixedPoint
+public import QICLean.Kraus.PrimitiveFixedPoint.Basic
+public import TNLean.MPS.Tensor
 
 /-!
 # Primitivity consequences for MPS transfer maps
@@ -33,6 +35,8 @@ with an additional positive-definite fixed point hypothesis is assembled in
 - [Sanz, Pérez-García, Wolf, Cirac, *A quantum version of Wielandt's inequality*,
   arXiv:0909.5347](https://arxiv.org/abs/0909.5347), Proposition 3
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators
 open Matrix Filter

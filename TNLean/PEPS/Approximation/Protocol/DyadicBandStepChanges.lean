@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Protocol.DyadicBulkFrames
+module
+
+public import TNLean.PEPS.Approximation.Protocol.DyadicBulkFrames
 
 /-!
 # Births and deaths along an edge as changes of a treated sheet
@@ -27,6 +29,8 @@ guides before and after it, conditional on Proposition 3.4 through `IsAngularSca
   point treatment and the bulk operations (lines 328–387 and 440–445); Lemma 6.5 `lem:birth`,
   `05-frames.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits)
 open ManyBody (SquareLatticeVertex)

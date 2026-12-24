@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockZigzag
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockZigzag
 
 /-!
 # Full multi-block weak-Hopf algebra, coproduct, coassociativity, and counits
@@ -24,6 +26,8 @@ Source: Etingof–Nikshych–Ostrik 2005, *Ann. of Math.* 162, Thm. 2.3;
 Böhm–Nill–Szlachányi 1999, *J. Algebra* 221, §2;
 Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §3 (`coupledpent`, lines 517–605).
 -/
+
+@[expose] public section
 
 noncomputable section
 

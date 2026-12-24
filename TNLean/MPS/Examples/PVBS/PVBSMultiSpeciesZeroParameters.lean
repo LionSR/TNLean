@@ -3,7 +3,9 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.PVBS.PVBSMultiSpecies
+module
+
+public import TNLean.MPS.Examples.PVBS.PVBSMultiSpecies
 
 /-!
 # Zero-parameter species of the multi-species PVBS model
@@ -23,6 +25,8 @@ model with arbitrary parameters reduces to that of its nonzero-parameter species
 - S. Bachmann and B. Nachtergaele, "Product Vacua with Boundary States and the Classification of
   Gapped Phases", Comm. Math. Phys. 329, 509-544 (2014), arXiv:1212.3718, Theorem 3.1.
 -/
+
+@[expose] public section
 
 noncomputable section
 

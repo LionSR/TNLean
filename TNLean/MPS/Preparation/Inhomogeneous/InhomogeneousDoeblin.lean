@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Chain.BlockTensor
-import QICLean.Channel.Choi.JamiolkowskiSpectrum
-import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
-import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockIsometryState
-import TNLean.MPS.CanonicalForm.FixedPointApproximation.SecondOrderOverlap
-import QICLean.Channel.Semigroup.CPClosure
-import QICLean.Channel.KrausMap.ChoiResidual
+module
+
+public import TNLean.MPS.Tensor.Chain.BlockTensor
+public import QICLean.Channel.Choi.JamiolkowskiSpectrum
+public import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockIsometryState
+public import TNLean.MPS.CanonicalForm.FixedPointApproximation.SecondOrderOverlap
+public import QICLean.Channel.Semigroup.CPClosure
+public import QICLean.Channel.KrausMap.ChoiResidual
 
 /-!
 # Uniform contraction along an inhomogeneous chain
@@ -75,6 +77,8 @@ are not a replacement for this hypothesis.
 * Wolf, *Quantum Channels & Operations*, Theorem 8.17 (quantum Doeblin).
 * arXiv:2103.13367, Supplemental Material, equations (19), (21), and (26).
 -/
+
+@[expose] public section
 
 section
 

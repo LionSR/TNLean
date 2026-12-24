@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleLatticeGauge
-import TNLean.PEPS.Graph.Plaquette.TwoPlaquetteGeometry
-import QICLean.ManyBody.Hamiltonian.FrustrationFree
-import QICLean.ManyBody.Sites.Placement.Basic
+module
+
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleLatticeGauge
+public import TNLean.PEPS.Graph.Plaquette.TwoPlaquetteGeometry
+public import QICLean.ManyBody.Hamiltonian.FrustrationFree
+public import QICLean.ManyBody.Sites.Placement.Basic
 
 /-!
 # Full-lattice quantum-double Hamiltonian on the periodic torus
@@ -36,6 +38,8 @@ is required for projector normalization.
 See `docs/paper-gaps/scp10_quantum_double_local_hamiltonian.tex` and
 `docs/paper-gaps/rmp_peps_examples_small_torus.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 open scoped BigOperators Matrix ComplexOrder MatrixOrder
@@ -214,10 +218,10 @@ def quantumDoubleKPlaquetteRegionEquiv (v : TV) :
     ManyBody.RegionConfig (fun _ : TV => G × G × G × G) (torusPlaquetteRegion v) ≃
       QuantumDoubleKPlaquetteConfig G where
   toFun σ :=
-    ((σ ⟨(v.1, v.2 + 1), (mem_torusPlaquetteRegion_corners v).2.2.2⟩,
-      σ ⟨(v.1 + 1, v.2 + 1), (mem_torusPlaquetteRegion_corners v).2.2.1⟩),
-     (σ ⟨(v.1 + 1, v.2), (mem_torusPlaquetteRegion_corners v).2.1⟩,
-      σ ⟨v, (mem_torusPlaquetteRegion_corners v).1⟩))
+    ((σ ⟨(v.1, v.2 + 1), by exact (mem_torusPlaquetteRegion_corners v).2.2.2⟩,
+      σ ⟨(v.1 + 1, v.2 + 1), by exact (mem_torusPlaquetteRegion_corners v).2.2.1⟩),
+     (σ ⟨(v.1 + 1, v.2), by exact (mem_torusPlaquetteRegion_corners v).2.1⟩,
+      σ ⟨v, by exact (mem_torusPlaquetteRegion_corners v).1⟩))
   invFun s w :=
     if w.val = (v.1, v.2 + 1) then s.1.1
     else if w.val = (v.1 + 1, v.2 + 1) then s.1.2
@@ -440,7 +444,7 @@ def quantumDoubleKHorizontalBondEquiv (v : TV) :
         have hi := torusRightEdge_incident v
         simp only [quantumDoubleKBondSupport, Finset.mem_insert, Finset.mem_singleton]
         tauto⟩,
-     σ ⟨(v.1 + 1, v.2), right_mem_bondSupport v⟩)
+     σ ⟨(v.1 + 1, v.2), by exact right_mem_bondSupport v⟩)
   invFun s w := if w.val = v then s.1 else s.2
   left_inv σ := by
     funext ⟨w, hw⟩

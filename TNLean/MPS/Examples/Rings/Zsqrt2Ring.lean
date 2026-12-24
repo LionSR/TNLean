@@ -3,10 +3,12 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import Mathlib.NumberTheory.Zsqrtd.ToReal
-import QICLean.Algebra.Matrix.MatrixSingleSpan
-import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
-import QICLean.Algebra.Matrix.ComplexOfRing
+module
+
+public import Mathlib.NumberTheory.Zsqrtd.ToReal
+public import QICLean.Algebra.Matrix.MatrixSingleSpan
+public import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
+public import QICLean.Algebra.Matrix.ComplexOfRing
 
 /-!
 # Exact arithmetic for the Ising twist: matrices over `ℤ[√2]` and their complex images
@@ -48,6 +50,8 @@ instances at this embedding of the general statements of
   D. J. Williamson, M. B. Sahinoglu, J. Haegeman, F. Verstraete, *Anyons and matrix product
   operator algebras*
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

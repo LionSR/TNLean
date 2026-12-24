@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.BulkObservable.BoundaryObservableCompression
-import TNLean.MPS.ParentHamiltonian.BulkObservable.BulkObservableCommutator
-import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalParentExpectation
+module
+
+public import TNLean.MPS.ParentHamiltonian.BulkObservable.BoundaryObservableCompression
+public import TNLean.MPS.ParentHamiltonian.BulkObservable.BulkObservableCommutator
+public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalParentExpectation
 
 /-!
 # Limits of local commutator energies in one primitive sector
@@ -20,6 +22,8 @@ nonnegative.
 Source: Nachtergaele, arXiv:cond-mat/9410110, Theorem 1.2, lines 933--947, and Section 6, lines
 2649--2675.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Matrix Topology ComplexOrder InnerProductSpace

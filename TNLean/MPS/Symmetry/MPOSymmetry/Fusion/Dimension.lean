@@ -3,8 +3,10 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Spectral.Radius.NonnegativeSpectralRadius
-import TNLean.MPS.Operator.Fusion.MPOSymmetry
+module
+
+public import QICLean.Spectral.Radius.NonnegativeSpectralRadius
+public import TNLean.MPS.Operator.Fusion.MPOSymmetry
 
 /-!
 # Perron–Frobenius dimensions of fusion rings
@@ -46,6 +48,8 @@ determines every dimension.
   D. Pérez-García, N. Schuch, J. I. Cirac, *Matrix product operator algebras I: representations
   of weak Hopf algebras and projected entangled pair states*
 -/
+
+@[expose] public section
 
 open scoped Matrix ENNReal NNReal
 

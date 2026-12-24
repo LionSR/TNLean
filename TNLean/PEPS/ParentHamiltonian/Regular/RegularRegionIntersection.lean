@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Regular.RegularMultigraphParentCommutation
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Regular.RegularMultigraphParentCommutation
 
 /-!
 # Intersection for regular regions meeting at one vertex on directed multigraphs
@@ -18,6 +20,8 @@ This upgrades the regular-coordinate intersection step for SCP10, arXiv:1001.380
 Theorem 5.4, from simple graphs to arbitrary finite directed multigraphs (allowing
 parallel edges and self-loops).
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 open Matrix TNLean.Network.DependentBondNetwork

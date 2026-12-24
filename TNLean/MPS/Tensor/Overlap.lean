@@ -3,11 +3,13 @@ Copyright (c) 2025 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.TensorProduct.EuclideanExtendByZero
-import TNLean.MPS.Tensor.Defs
+module
 
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Algebra.Star.BigOperators
+public import QICLean.Analysis.TensorProduct.EuclideanExtendByZero
+public import TNLean.MPS.Tensor.Defs
+
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Algebra.Star.BigOperators
 
 /-!
 # MPV overlaps
@@ -28,6 +30,8 @@ on the first factor, `∑ σ, mpv A σ * star (mpv B σ)`. We define this as `mp
 it differs from Lean's inner product by a complex conjugation. Everything is stated for tensors
 `MPTensor α (Fin D)` over an arbitrary finite physical alphabet `α`.
 -/
+
+@[expose] public section
 
 open MPTensor
 open scoped BigOperators InnerProductSpace

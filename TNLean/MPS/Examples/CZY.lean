@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.CZY.CZYFusion
-import TNLean.MPS.Examples.CZY.CZYFusionAssociativity
-import TNLean.MPS.Examples.CZY.CZYReduced
-import TNLean.MPS.Examples.CZY.CZYSquare
-import TNLean.MPS.Examples.CZY.CZYTensor
+module
+
+public import TNLean.MPS.Examples.CZY.CZYFusion
+public import TNLean.MPS.Examples.CZY.CZYFusionAssociativity
+public import TNLean.MPS.Examples.CZY.CZYReduced
+public import TNLean.MPS.Examples.CZY.CZYSquare
+public import TNLean.MPS.Examples.CZY.CZYTensor
 
 /-!
 # The CZY symmetry of the Levin–Gu edge

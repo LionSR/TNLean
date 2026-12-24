@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Entropy.VonNeumann.EntropyDecomposition
-import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-import TNLean.MPS.Operator.DensityOperator.MutualInfoMonotone
-import TNLean.MPS.Operator.Periodic.FirstSite
+module
+
+public import QICLean.Entropy.VonNeumann.EntropyDecomposition
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+public import TNLean.MPS.Operator.DensityOperator.MutualInfoMonotone
+public import TNLean.MPS.Operator.Periodic.FirstSite
 
 /-!
 # Saturated area law for local orthogonal sums
@@ -30,6 +32,8 @@ law for each normal sector.
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1606.00608,
   Appendix C.2, Proposition `prop4to2`, lines 1801--1808.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 

@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixBoundary
-import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualScanMeasures
-import TNLean.PEPS.AreaLaw.Scanner.Rounds.AugmentedEnergyCoordinates
-import QICLean.Representation.Bell.ReplicaPrevector
-import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualSharpComparison
-import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualEndpointRoughBudget
-import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceSelectedEnergy
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+module
+
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixBoundary
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualScanMeasures
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.AugmentedEnergyCoordinates
+public import QICLean.Representation.Bell.ReplicaPrevector
+public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualSharpComparison
+public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualEndpointRoughBudget
+public import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceSelectedEnergy
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # The scanner estimate and four norm comparisons
@@ -66,6 +68,8 @@ lines 399–533; scales and geometry, lines 21–59; Proposition 8.1
 (`prop:comparators`), `07-comparators.tex`, lines 125–214. Source revision:
 `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open ManyBody (card_anchor_fiber_le designatedSupport)
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.ActionLMatrixGaugeEquiv
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MPOSymmetricGappedPath
+module
+
+public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.ActionLMatrixGaugeEquiv
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MPOSymmetricGappedPath
 
 /-!
 # Phase classification of injective MPO-symmetric MPS
@@ -40,6 +42,8 @@ Hamiltonian paths. See `docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex` and
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, `REsubmission.tex`,
 Section 5 (`defphase`, lines 1240–1331, 1387–1551, and 1582–1692).
 -/
+
+@[expose] public section
 
 open MPTensor ManyBody
 open scoped Matrix MatrixOrder ComplexOrder BigOperators Matrix.Norms.L2Operator

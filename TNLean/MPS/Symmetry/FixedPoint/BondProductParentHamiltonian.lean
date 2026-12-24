@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.FixedPoint.BondInterpolation
-import TNLean.MPS.Operator.Interaction.PhysicalGibbsEmbedding
-import QICLean.Analysis.Projection.CommutingProjectionProduct
+module
+
+public import Mathlib.Algebra.Module.LinearMap.DivisionRing
+public import QICLean.Analysis.Projection.CommutingProjectionProduct
+public import TNLean.MPS.Operator.Interaction.PhysicalGibbsEmbedding
+public import TNLean.MPS.Symmetry.FixedPoint.BondInterpolation
 
 /-!
 # Parent Hamiltonian of independent bonds
@@ -20,6 +23,8 @@ arXiv:1010.3732, Sections II.D.2 and II.F.2.
 The theorem concerns the regrouped bond Hilbert space. Identifying it with
 the original physical chain and transporting symmetry are separate steps.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators InnerProductSpace
 

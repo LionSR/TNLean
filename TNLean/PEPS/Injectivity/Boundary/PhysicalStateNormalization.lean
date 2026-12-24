@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.InnerProductSpace.PiL2
+module
+
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
 # Normalizing a scalar-correct physical factorization
@@ -18,6 +20,8 @@ A single isometry and a single positive scalar transport every coherent sum
 with one fixed unit ancillary state. Source: SCP10, arXiv:1001.3807,
 Observation 6.6 and the closure span in Theorem 5.9.
 -/
+
+@[expose] public section
 
 section
 

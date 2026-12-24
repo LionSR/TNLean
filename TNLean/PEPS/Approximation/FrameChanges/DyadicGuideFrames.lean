@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.NestedPatches.AdaptivePatchSupply
-import TNLean.PEPS.Approximation.Guides.DyadicSmallPatchCovers
+module
+
+public import TNLean.PEPS.Approximation.NestedPatches.AdaptivePatchSupply
+public import TNLean.PEPS.Approximation.Guides.DyadicSmallPatchCovers
 
 /-!
 # Encoded frames of guides
@@ -51,6 +53,8 @@ every sheet.
   at `n = 1` (lines 669–672). Definition 6.1 `def:frame` and `eq:frame-norm`,
   `05-frames.tex`, lines 71–94.
 -/
+
+@[expose] public section
 
 open Set Metric Matrix
 

@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Collar.Scales.RadiusAsymptotics
+module
+
+public import TNLean.PEPS.AreaLaw.Collar.Scales.RadiusAsymptotics
 
 /-!
 # Literal rounded scales for the physical status estimates
@@ -19,6 +21,8 @@ positive exponent gaps is asserted. The thresholds are given explicitly by
 Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 `08-scanner.tex`, lines 32–58, at `openai/math@adc7f124`.
 -/
+
+@[expose] public section
 
 open Filter
 

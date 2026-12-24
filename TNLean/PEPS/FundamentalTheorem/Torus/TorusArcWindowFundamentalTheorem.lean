@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Torus.Window.CrossTensorTransfer
-import TNLean.PEPS.FundamentalTheorem.Torus.TorusEdgeWitnessFamilies
-import TNLean.PEPS.FundamentalTheorem.Torus.Window.CornerRegion
-import TNLean.PEPS.FundamentalTheorem.Torus.TorusGaugeUniqueness
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Torus.Window.CrossTensorTransfer
+public import TNLean.PEPS.FundamentalTheorem.Torus.TorusEdgeWitnessFamilies
+public import TNLean.PEPS.FundamentalTheorem.Torus.Window.CornerRegion
+public import TNLean.PEPS.FundamentalTheorem.Torus.TorusGaugeUniqueness
 
 /-!
 # The Fundamental Theorem and gauge uniqueness from normal arc windows
@@ -35,6 +37,8 @@ this among the corollary's hypotheses. The theorems here take the tensor hypothe
 `IsNormalTorusArcWindowPEPS`, whose field `bondDim_pos` carries the convention, and state no
 separate positivity hypothesis. See `docs/paper-gaps/peps_injective_ft_section3_route.tex`.
 -/
+
+@[expose] public section
 
 section
 

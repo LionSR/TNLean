@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.Correlation.ZeroCorrelationLength
-import TNLean.MPS.Transfer.Scaling
+module
+
+public import TNLean.MPS.CanonicalForm.Correlation.ZeroCorrelationLength
+public import TNLean.MPS.Transfer.Scaling
 
 /-!
 # Cross-block orthogonality of the renormalization fixed-point isometry
@@ -40,6 +42,8 @@ idempotent operator with spectral radius `< 1` is `0`.  The diagonal lemma
 `transferMap_eq_fixedPointProj_of_isTransferIdempotent_injective` does *not* compose across
 blocks and is not used here.
 -/
+
+@[expose] public section
 
 open MPTensor
 

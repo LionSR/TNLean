@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.BlockSum.OrthogonalBlockSum
-import TNLean.MPS.Preparation.BlockSum.RepeatedBlockCounterexample
+module
+
+public import TNLean.MPS.Preparation.BlockSum.OrthogonalBlockSum
+public import TNLean.MPS.Preparation.BlockSum.RepeatedBlockCounterexample
 
 /-!
 # The approximating state fails for weights with a phase
@@ -70,6 +72,8 @@ carries the phase. Documented in `docs/paper-gaps/mswc24_block_form_mixed_overla
   *Preparation of matrix product states with log-depth quantum circuits*,
   arXiv:2307.01696, Supplemental Material, eqs. (S2)–(S7) and Lemma 1'(ii).
 -/
+
+@[expose] public section
 
 open MPTensor
 

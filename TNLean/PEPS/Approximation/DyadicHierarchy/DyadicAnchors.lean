@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Data.Nat.Log
-import Mathlib.NumberTheory.Padics.PadicVal.Basic
+module
+
+public import Mathlib.Data.Nat.Log
+public import Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 /-!
 # Dyadic anchors and the reflection fold
@@ -26,6 +28,8 @@ most two preimages.
 * Polynomial-PEPS manuscript (Sept 24 2026), §8.3, equation `eq:anchors` and the proof of
   Lemma 8.2 `lem:routing`, `07-assembly.tex:102–161`.
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.Approximation
 

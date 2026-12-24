@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.RepS3.RepS3Z2Uniqueness
+module
+
+public import TNLean.MPS.Examples.RepS3.RepS3Z2Uniqueness
 
 /-!
 # Coupled-pentagon sign equations for the `ℤ₃` phase of `Rep(S₃)`
@@ -26,6 +28,8 @@ Establishes the first stage of single-orbit `GL`-gauge uniqueness for the 3-bloc
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §6.1 (`sec:examples`, `Rep(S₃)`,
 lines 1959–1972).
 -/
+
+@[expose] public section
 
 noncomputable section
 

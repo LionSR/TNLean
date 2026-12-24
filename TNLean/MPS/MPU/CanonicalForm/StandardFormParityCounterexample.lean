@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Defs
-import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
-import TNLean.MPS.Operator.Unitary.Simple
-import TNLean.MPS.Operator.Unitary.SourceUV
-import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
+module
+
+public import TNLean.MPS.Operator.Defs
+public import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
+public import TNLean.MPS.Operator.Unitary.Simple
+public import TNLean.MPS.Operator.Unitary.SourceUV
+public import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
 
 /-!
 # A parity obstruction for two-site standard forms
@@ -51,6 +53,8 @@ $X_1,X_2$ instead; the gates are the identity for either choice.
 * `MPOTensor.sourceU_parity_eq`, `MPOTensor.sourceV_parity_eq`: the gates of the two tensors
   coincide entry by entry.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 
@@ -203,12 +207,12 @@ theorem leftRank_parityNegativeIdentityTensor : ℓ[parityNegativeIdentityTensor
 
 /-- The factor `δ_{q,i}` from the `(physical, virtual)` product index to a rank index, read
 through the value of the rank index. -/
-private def parityLegPV (n : ℕ) : Matrix (Fin 2 × Fin 1) (Fin n) ℂ :=
+def parityLegPV (n : ℕ) : Matrix (Fin 2 × Fin 1) (Fin n) ℂ :=
   fun p q ↦ if (q : ℕ) = (p.1 : ℕ) then 1 else 0
 
 /-- The factor `δ_{q,i}` from the `(virtual, physical)` product index to a rank index, read
 through the value of the rank index. -/
-private def parityLegVP (n : ℕ) : Matrix (Fin 1 × Fin 2) (Fin n) ℂ :=
+def parityLegVP (n : ℕ) : Matrix (Fin 1 × Fin 2) (Fin n) ℂ :=
   fun p q ↦ if (q : ℕ) = (p.2 : ℕ) then 1 else 0
 
 private theorem parityLegPV_mul_transpose {n : ℕ} (hn : n = 2) :
@@ -282,9 +286,9 @@ noncomputable def parityIdentitySourceFactors :
   X₁_weighted_isometry := by
     rw [parity_sourceWeight_one, Matrix.mul_one,
       parityLegPV_conjTranspose_mul rightRank_parityIdentityTensor]
-  X₂_isometry := parityLegVP_conjTranspose_mul leftRank_parityIdentityTensor
-  Y₁_mul_Z₁ := parityLegVP_transpose_mul rightRank_parityIdentityTensor
-  Y₂_mul_Z₂ := parityLegPV_transpose_mul leftRank_parityIdentityTensor
+  X₂_isometry := by exact parityLegVP_conjTranspose_mul leftRank_parityIdentityTensor
+  Y₁_mul_Z₁ := by exact parityLegVP_transpose_mul rightRank_parityIdentityTensor
+  Y₂_mul_Z₂ := by exact parityLegPV_transpose_mul leftRank_parityIdentityTensor
 
 /-- The displayed source factors of the negative identity tensor for the weight `ρ = 1`:
 $X_1=X_2=I$ and $Y_1=Y_2=Z_1=Z_2=-I$, with entries read through the value of the rank index
@@ -310,7 +314,7 @@ noncomputable def parityNegativeSourceFactors :
   X₁_weighted_isometry := by
     rw [parity_sourceWeight_one, Matrix.mul_one,
       parityLegPV_conjTranspose_mul rightRank_parityNegativeIdentityTensor]
-  X₂_isometry := parityLegVP_conjTranspose_mul leftRank_parityNegativeIdentityTensor
+  X₂_isometry := by exact parityLegVP_conjTranspose_mul leftRank_parityNegativeIdentityTensor
   Y₁_mul_Z₁ := by
     rw [Matrix.neg_mul, Matrix.mul_neg, neg_neg,
       parityLegVP_transpose_mul rightRank_parityNegativeIdentityTensor]

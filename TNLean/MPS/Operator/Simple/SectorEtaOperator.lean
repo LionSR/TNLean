@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.TupleEquiv
-import TNLean.MPS.Operator.Simple.SectorEtaContraction
+module
+
+public import QICLean.Algebra.Combinatorics.TupleEquiv
+public import TNLean.MPS.Operator.Simple.SectorEtaContraction
 
 /-!
 # Sector-chain coordinates for neighboring operators
@@ -25,6 +27,8 @@ No positivity is imposed on the neighboring operators.
 - [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Appendix C.2, lines 1441--1464
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 
@@ -66,7 +70,7 @@ noncomputable def conjugatePhysical (K : MPOTensor d D)
     (U : Matrix (Fin d) (Fin d) ℂ) : MPOTensor d D :=
   fun (i, j) β α => (U * physicalSlice K β α * Uᴴ) i j
 
-@[simp] private lemma conjugatePhysical_apply (K : MPOTensor d D)
+@[simp] lemma conjugatePhysical_apply (K : MPOTensor d D)
     (U : Matrix (Fin d) (Fin d) ℂ) (i j : Fin d) (β α : Fin D) :
     conjugatePhysical K U (i, j) β α =
       (U * physicalSlice K β α * Uᴴ) i j :=
@@ -133,7 +137,7 @@ noncomputable def cyclicEtaTensorProduct
       ((x n).2, (x (n + 1)).1)
       ((y n).2, (y (n + 1)).1)
 
-@[simp] private lemma cyclicEtaTensorProduct_apply
+@[simp] lemma cyclicEtaTensorProduct_apply
     [NeZero N] (hη : EtaStructure ρ) (eta : etaOperators hη)
     (k : Fin N → Fin hη.m) (x y : SectorFiber hη k) :
     cyclicEtaTensorProduct hη eta k x y =

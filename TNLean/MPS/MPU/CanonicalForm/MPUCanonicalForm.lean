@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
-import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
-import TNLean.MPS.CanonicalForm.RetainedBlockReconstruction
-import TNLean.MPS.CanonicalForm.Definitions
-import TNLean.MPS.MPU.CanonicalForm.VirtualSandwich
-import TNLean.MPS.Operator.Periodic.BondSimilarity
-import TNLean.MPS.Tensor.Gauge.TPGauge
-import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-import TNLean.MPS.CanonicalForm.NormalBlocks.IrreducibleDecomposition
+module
+
+public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
+public import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
+public import TNLean.MPS.CanonicalForm.RetainedBlockReconstruction
+public import TNLean.MPS.CanonicalForm.Definitions
+public import TNLean.MPS.MPU.CanonicalForm.VirtualSandwich
+public import TNLean.MPS.Operator.Periodic.BondSimilarity
+public import TNLean.MPS.Tensor.Gauge.TPGauge
+public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+public import TNLean.MPS.CanonicalForm.NormalBlocks.IrreducibleDecomposition
 
 /-!
 # Canonical form for matrix product unitaries
@@ -54,6 +56,8 @@ transfer spectral radius one, so the same blocks, with weights multiplied by
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1703.09188, canonical form,
   lines 259--267, and canonical form II, lines 269--281 and 344--356.
 -/
+
+@[expose] public section
 
 open MPTensor
 

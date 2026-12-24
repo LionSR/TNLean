@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixReindex
-import QICLean.Circuit.Party.Compression.SamplingTheorem
-import TNLean.Network.IncidentFactor.OriginalGateSamplePhysicalSum
-import TNLean.Network.DistributedContraction.SourceSampleIndices
-import TNLean.Network.DistributedContraction.DistributedOperatorContraction
-import QICLean.Algebra.Combinatorics.FinSum
-import Mathlib.Data.Fintype.BigOperators
+module
+
+public import QICLean.Algebra.Matrix.MatrixReindex
+public import QICLean.Circuit.Party.Compression.SamplingTheorem
+public import TNLean.Network.IncidentFactor.OriginalGateSamplePhysicalSum
+public import TNLean.Network.DistributedContraction.SourceSampleIndices
+public import TNLean.Network.DistributedContraction.DistributedOperatorContraction
+public import QICLean.Algebra.Combinatorics.FinSum
+public import Mathlib.Data.Fintype.BigOperators
 
 /-!
 # Sampled distributed approximation from local gate expansions
@@ -38,6 +40,8 @@ It also contains the following results.
   (in `QuantumCircuit.Party.SourceCircuit`):
   the exact distributed contraction of the sampled physical density.
 -/
+
+@[expose] public section
 
 namespace TNLean.Network.DistributedOperatorContraction
 

@@ -3,14 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Holonomy.TorusDirectedBondUpdate
-import TNLean.PEPS.Injectivity.FluxString.TorusSweptPhysicalEndpointRoute
-import TNLean.PEPS.Injectivity.FluxString.TorusSweptStringDeformation
-import TNLean.PEPS.Injectivity.Flux.TorusPlaquetteFluxMeasurement
-import QICLean.Algebra.Combinatorics.ZModIntCast
-import TNLean.PEPS.Graph.Holonomy.RegularConnectorHolonomy
-import QICLean.Algebra.MonoidAux
-import Mathlib.GroupTheory.Commutator.Basic
+module
+
+public import TNLean.PEPS.Graph.Holonomy.TorusDirectedBondUpdate
+public import TNLean.PEPS.Injectivity.FluxString.TorusSweptPhysicalEndpointRoute
+public import TNLean.PEPS.Injectivity.FluxString.TorusSweptStringDeformation
+public import TNLean.PEPS.Injectivity.Flux.TorusPlaquetteFluxMeasurement
+public import QICLean.Algebra.Combinatorics.ZModIntCast
+public import TNLean.PEPS.Graph.Holonomy.RegularConnectorHolonomy
+public import QICLean.Algebra.MonoidAux
+public import Mathlib.GroupTheory.Commutator.Basic
+
 /-!
 # Literal ordered-bond assignments along the twelve-step endpoint route
 
@@ -24,6 +27,8 @@ eight and the height at least seven. Every position and both periodic seams
 are allowed. The results concern the displayed endpoint route and its original
 physical contractions. See `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 noncomputable section

@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Physical.BlockingTransfer
-import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
-import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
-import QICLean.Channel.Peripheral.Irreducible.LetterShift
-import QICLean.Kraus.Transfer
-import QICLean.Channel.Peripheral.Spectrum.AdjointSpectrum
-import QICLean.Channel.Peripheral.Spectrum.Spectrum
+module
 
-import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import TNLean.MPS.Tensor.Physical.BlockingTransfer
+public import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
+public import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
+public import QICLean.Channel.Peripheral.Irreducible.LetterShift
+public import QICLean.Kraus.Transfer
+public import QICLean.Channel.Peripheral.Spectrum.AdjointSpectrum
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
 
 /-!
 # Periodicity removal by blocking
@@ -22,6 +24,9 @@ The general adjoint-eigenvalue and primitivity lemmas live in
 (induced by the identity matrix) and to MPS transfer maps, and records the
 word-level cyclic projection shift (`evalWord_mul_cyclicProj`).
 -/
+
+@[expose] public section
+
 open scoped Matrix ComplexOrder MatrixOrder BigOperators
 
 namespace MPSTensor

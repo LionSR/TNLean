@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.VaryingBond.VaryingBondOBC
-import TNLean.MPS.Tensor.Overlap
+module
+
+public import TNLean.MPS.Tensor.VaryingBond.VaryingBondOBC
+public import TNLean.MPS.Tensor.Overlap
 
 /-!
 # Unused bond coordinates in periodic MPS representations
@@ -17,6 +19,8 @@ Source: the finite-size, size-independent dimension comparison in SPWC10,
 arXiv:0909.5347, Theorem 5, lines 850--880; finite-dimensional trace-MPS
 conventions in PGVWC07, arXiv:quant-ph/0608197, lines 400--429.
 -/
+
+@[expose] public section
 
 open MPTensor
 

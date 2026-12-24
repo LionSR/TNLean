@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRuns
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.SimultaneousRepair
-import Mathlib.Topology.Algebra.ConstMulAction
-import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.InitialRegions
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDepth
-import Mathlib.Data.Set.Disjoint
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRuns
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.SimultaneousRepair
+public import Mathlib.Topology.Algebra.ConstMulAction
+public import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.InitialRegions
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDepth
+public import Mathlib.Data.Set.Disjoint
 
 /-!
 # Replacement sectors from a current wedge assignment
@@ -74,6 +76,8 @@ September 24, 2026, Section 11, replacement instructions, lines 393–417;
 births and current open regions, lines 558–561.
 Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 section
 

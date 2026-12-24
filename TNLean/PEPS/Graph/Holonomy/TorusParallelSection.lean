@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Tactic.Group
-import TNLean.PEPS.Graph.Torus.TorusLatticeGraph
+module
+
+public import Mathlib.Tactic.Group
+public import TNLean.PEPS.Graph.Torus.TorusLatticeGraph
 
 /-!
 # Group-valued transports on the torus and their parallel sections
@@ -42,6 +44,8 @@ holonomy, arXiv:1001.3807, Section "Examples", "The double models",
   trivial holonomy around the row and the column through the origin.
 * `TNLean.PEPS.card_isTorusParallelSection`: the number of parallel sections is `|G|` or `0`.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

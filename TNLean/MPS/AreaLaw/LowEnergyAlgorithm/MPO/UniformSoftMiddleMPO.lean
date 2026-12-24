@@ -3,26 +3,28 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOAccuracy
-import TNLean.MPS.Tensor.OpenMPS.IntervalSlice
-import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
-import TNLean.MPS.Operator.Periodic.TraceChainHermitian
-import QICLean.ManyBody.Sites.Twirl
-import QICLean.Spectral.Filter.SoftTruncationHeatExpansion
-import QICLean.Analysis.Exponential.TraceExponentialPerturbation
-import Mathlib.Tactic.Module
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalPolynomialTensorFamily
-import TNLean.MPS.Operator.Periodic.TraceChainLinearCombination
-import QICLean.ManyBody.Sites.Placement.PlaceAlong
-import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-import QICLean.Algebra.Polynomial.MatrixPolynomialDegree
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.IntervalMPOTransfer
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.RetainedCoreFamilies
-import TNLean.MPS.Operator.Periodic.TraceChainOperator
-import QICLean.Algebra.OperatorSchmidt.MatrixFactorExchange
-import TNLean.Algebra.RegionTensorCoordinates
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOAccuracy
+public import TNLean.MPS.Tensor.OpenMPS.IntervalSlice
+public import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
+public import TNLean.MPS.Operator.Periodic.TraceChainHermitian
+public import QICLean.ManyBody.Sites.Twirl
+public import QICLean.Spectral.Filter.SoftTruncationHeatExpansion
+public import QICLean.Analysis.Exponential.TraceExponentialPerturbation
+public import Mathlib.Tactic.Module
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalPolynomialTensorFamily
+public import TNLean.MPS.Operator.Periodic.TraceChainLinearCombination
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
+public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
+public import QICLean.Algebra.Polynomial.MatrixPolynomialDegree
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.IntervalMPOTransfer
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.RetainedCoreFamilies
+public import TNLean.MPS.Operator.Periodic.TraceChainOperator
+public import QICLean.Algebra.OperatorSchmidt.MatrixFactorExchange
+public import TNLean.Algebra.RegionTensorCoordinates
 
 /-!
 # A common middle approximation before the estimated energy
@@ -41,6 +43,8 @@ corrected interaction-label cluster estimate and its lower-energy
 normalization. See `docs/paper-gaps/alvv16_cluster_approximation.tex`.
 The physical lower-estimate convention remains that of `def:soft-trunc`.
 -/
+
+@[expose] public section
 
 section UniformSoftMiddleMPO
 

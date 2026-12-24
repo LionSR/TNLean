@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Scanner.Histories.SplitIntervals
-import TNLean.PEPS.AreaLaw.Scanner.Histories.BandNesting
-import TNLean.PEPS.AreaLaw.Scanner.Histories.BandMargins
-import TNLean.PEPS.AreaLaw.Scanner.Histories.DesignatedSampling
+module
+
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.SplitIntervals
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.BandNesting
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.BandMargins
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.DesignatedSampling
 
 /-!
 # Deterministic prefixes for actual scan statuses
@@ -34,6 +36,8 @@ It also contains the following results.
   `TNLean.PEPS.AreaLaw.Scan.positiveDepthPrefix_mem_range_fin_of_le`: a fixed finite family of
   positive-depth prefixes.
 -/
+
+@[expose] public section
 
 section PrefixComparison
 

@@ -3,20 +3,22 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Real.ComplexSqrt
-import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
-import TNLean.MPS.CanonicalForm.BNT.Separation
-import TNLean.MPS.CanonicalForm.BNT.Basic
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockGroundSpaceContinuity
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockDiagonalNormalization
-import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.BlockIntersectionBoundaryDecomposition
-import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
-import TNLean.MPS.Tensor.BondReindex
-import TNLean.MPS.Transfer.Spectrum.GaugePhase
-import TNLean.MPS.ParentHamiltonian.Commuting.FrameOperator
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
-import TNLean.MPS.Preparation.BlockSum.OneDimensionalBlocks
+module
+
+public import QICLean.Analysis.Real.ComplexSqrt
+public import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import TNLean.MPS.CanonicalForm.BNT.Basic
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockGroundSpaceContinuity
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockDiagonalNormalization
+public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.BlockIntersectionBoundaryDecomposition
+public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
+public import TNLean.MPS.Tensor.BondReindex
+public import TNLean.MPS.Transfer.Spectrum.GaugePhase
+public import TNLean.MPS.ParentHamiltonian.Commuting.FrameOperator
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+public import TNLean.MPS.Preparation.BlockSum.OneDimensionalBlocks
 
 /-!
 # Three normal blocks with the ferromagnetic Heisenberg parent interaction
@@ -35,6 +37,8 @@ injectivity length plus one and the sufficient ranges is essential here.
 The example and the resulting failure of the unrestricted assertion are
 documented in `docs/paper-gaps/cpgsv21_short_range_parent_gap.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

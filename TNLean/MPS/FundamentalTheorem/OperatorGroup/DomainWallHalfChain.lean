@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWallStringGroup
+module
+
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWallStringGroup
 
 /-!
 # Open-leg half-chain domain-wall operators and their exchange relation
@@ -76,6 +78,8 @@ nilpotency bound rather than one fixed-point site; documented in
 - [arXiv:1706.07329](https://arxiv.org/abs/1706.07329) -- Molnár, Ge, Schuch, Cirac,
   *A generalization of the injectivity condition for projected entangled pair states*
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

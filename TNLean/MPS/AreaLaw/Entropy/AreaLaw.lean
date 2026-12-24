@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.Entropy.BufferDiscount
-import QICLean.ManyBody.Sites.Lattice.Chain
-import QICLean.ManyBody.Entropy.ChainInterval
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.ManyBody.Entropy.RegionEntropyInequalities
-import QICLean.ManyBody.Entropy.InformationReset
-import QICLean.ManyBody.Entropy.ConditionalTwoFamilies
+module
+
+public import TNLean.MPS.AreaLaw.Entropy.BufferDiscount
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import QICLean.ManyBody.Entropy.ChainInterval
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.ManyBody.Entropy.RegionEntropyInequalities
+public import QICLean.ManyBody.Entropy.InformationReset
+public import QICLean.ManyBody.Entropy.ConditionalTwoFamilies
 
 /-!
 # The one-dimensional area law from a global gap
@@ -50,6 +52,8 @@ in `TNLean.MPS.AreaLaw.Entropy.LogarithmicAreaLaw`.
   gap* (`gapped-2d-notes/one_dimensional_area_law_and_mps`), Theorem A, Section 5 (`sec:closing`),
   and Section 2 (reductions).
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

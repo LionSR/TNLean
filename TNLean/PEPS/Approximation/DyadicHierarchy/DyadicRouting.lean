@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.DyadicHierarchy.DyadicAnchors
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Data.Nat.Dist
-import Mathlib.Data.Fintype.Sigma
-import Mathlib.Order.Interval.Finset.Nat
-import TNLean.Network.DistributedContraction.DistributedOperatorContraction
+module
+
+public import TNLean.PEPS.Approximation.DyadicHierarchy.DyadicAnchors
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Data.Nat.Dist
+public import Mathlib.Data.Fintype.Sigma
+public import Mathlib.Order.Interval.Finset.Nat
+public import TNLean.Network.DistributedContraction.DistributedOperatorContraction
 
 /-!
 # Horizontal-then-vertical routing on dyadic anchors
@@ -68,6 +70,8 @@ Source: polynomial-PEPS manuscript, Theorem 5.2, `04-compression.tex`,
 lines 581–588, and Section 8.1, `07-assembly.tex`, lines 61–62; revision
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 section
 

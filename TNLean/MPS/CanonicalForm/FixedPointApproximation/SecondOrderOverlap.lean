@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Norm.IdempotentTracePerturbation
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import QICLean.Analysis.Real.PowerExponential
-import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
-import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
-import QICLean.Analysis.Norm.UnitNormalizationDistance
+module
+
+public import QICLean.Analysis.Norm.IdempotentTracePerturbation
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import QICLean.Analysis.Real.PowerExponential
+public import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
+public import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+public import QICLean.Analysis.Norm.UnitNormalizationDistance
 
 /-!
 # The overlap of the positive part with the fixed point, to second order
@@ -49,6 +51,8 @@ the residual.
 * arXiv:2307.01696, eq. (5) and Supplemental Material, eq. (S9).
 * arXiv:2606.24475, App. B4, eq. (S52).
 -/
+
+@[expose] public section
 
 open MPTensor
 

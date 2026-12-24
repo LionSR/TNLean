@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Symmetry.Phases.ConjugationStrictEquivalence
-import TNLean.MPS.MPU.Symmetry.Phases.ConjugationEvenRankEquivalence
-import TNLean.MPS.MPU.StandardForm.StandardFormCanonicalRepresentative
-import TNLean.MPS.MPU.Symmetry.Phases.ConjugationDeterminantInvariant
+module
+
+public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationStrictEquivalence
+public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationEvenRankEquivalence
+public import TNLean.MPS.MPU.StandardForm.StandardFormCanonicalRepresentative
+public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationDeterminantInvariant
 
 /-!
 # Invariants of the example gates for the phases under conjugation
@@ -38,6 +40,8 @@ input of `v'`, as in Corollary `cor:sympl-to-orthogonal`. Documented in
   `MPOTensor.ConjugationExamples.conjugation_oddRank_two_phases`: the two phases under conjugation
   when one rank is odd.
 -/
+
+@[expose] public section
 
 section ConjugationPhaseRepresentatives
 

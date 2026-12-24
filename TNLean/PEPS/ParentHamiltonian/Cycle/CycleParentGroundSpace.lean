@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Cycle.CycleGroundSpace
-import TNLean.PEPS.ParentHamiltonian.Region.RegionPhysicalGroundSpaceTransport
-import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Cycle.CycleGroundSpace
+public import TNLean.PEPS.ParentHamiltonian.Region.RegionPhysicalGroundSpaceTransport
+public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
 
 /-!
 # The full parent space of proper arcs on a cycle
@@ -23,6 +25,8 @@ constructions at source lines 1987–2011.
 `0<L<n`. The full-ring region has a different boundary prescription;
 see `docs/paper-gaps/cpgsv21_physical_deformation_general_graph.tex`.
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS
 

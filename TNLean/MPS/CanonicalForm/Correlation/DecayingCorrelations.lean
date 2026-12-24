@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.FixedPoint.MeanErgodic.FixedPointProjection
-import TNLean.MPS.CanonicalForm.Correlation.ZeroCorrelationLength
-import Mathlib.Algebra.Order.Archimedean.Basic
+module
+
+public import QICLean.Channel.FixedPoint.MeanErgodic.FixedPointProjection
+public import TNLean.MPS.CanonicalForm.Correlation.ZeroCorrelationLength
+public import Mathlib.Algebra.Order.Archimedean.Basic
 
 /-!
 # Ingredients of the decaying-correlation estimate
@@ -58,6 +60,8 @@ trace-preserving gauge. No such physical implication is claimed here.
   2653–2717: the SPT separation argument for which a uniform transfer rate
   is required.
 -/
+
+@[expose] public section
 
 section
 

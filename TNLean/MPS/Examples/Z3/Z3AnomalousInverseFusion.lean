@@ -3,8 +3,10 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.Z3.Z3AnomalousFusion
-import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
+module
+
+public import TNLean.MPS.Examples.Z3.Z3AnomalousFusion
+public import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 
 /-!
 # Anomalous `ℤ/3` example: the inverse fusion blocks `U ⊗ U†` and `U† ⊗ U`
@@ -69,6 +71,8 @@ The compression data and the exact-arithmetic certificates were first recorded i
 by `Notes/OpenProblemsTN/checks/asym_z3_anomalous_verify.py`; they are verification records, not
 the source.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -208,7 +212,7 @@ zero slots. -/
 def ud_compression : MultiBlockCompression udStack oneSlot udTarget :=
   MultiBlockCompression.ofEisenstein udStackEis udStack_eq (fun _ => identityEis)
     udTarget_eq 3 scalarOrd scalarCoord udGaugeEis udGaugeInvEis udGauge_mul_inv udGaugeInv_mul
-    ud_triangular
+    (by exact ud_triangular)
     (fun i s p q => by
       rw [ud_conj_eq]
       obtain ⟨⟨⟩, _⟩ := s
@@ -463,7 +467,7 @@ zero slots. -/
 def du_compression : MultiBlockCompression duStack oneSlot duTarget :=
   MultiBlockCompression.ofEisenstein duStackEis duStack_eq (fun _ => identityEis)
     duTarget_eq 3 scalarOrd scalarCoord duGaugeEis duGaugeInvEis duGauge_mul_inv duGaugeInv_mul
-    du_triangular
+    (by exact du_triangular)
     (fun i s p q => by
       rw [du_conj_eq]
       obtain ⟨⟨⟩, _⟩ := s

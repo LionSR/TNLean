@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Hermitian.BinaryProjectionFamily
-import TNLean.PEPS.Injectivity.Charge.RegularTwoSiteChargeDetector
-import TNLean.PEPS.Injectivity.Charge.RegularChargeCompleteMeasurement
+module
+
+public import QICLean.Algebra.Hermitian.BinaryProjectionFamily
+public import TNLean.PEPS.Injectivity.Charge.RegularTwoSiteChargeDetector
+public import TNLean.PEPS.Injectivity.Charge.RegularChargeCompleteMeasurement
 
 /-!
 # Original-spin charge measurement for two regular isometric sites
@@ -24,6 +26,8 @@ the actual regular representation. No nonzero column assertion is made when ther
 remaining boundary leg, and no six-spin creation or parent-Hamiltonian conclusion is asserted.
 See `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix Kronecker ComplexOrder

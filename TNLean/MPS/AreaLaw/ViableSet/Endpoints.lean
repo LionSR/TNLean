@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.ViableSet.Basic
+module
+
+public import TNLean.MPS.AreaLaw.ViableSet.Basic
 
 /-!
 # Initial and final cuts of a viable-set construction
@@ -17,6 +19,8 @@ These are the endpoint statements used in the induction of Landau, Vazirani and 
 arXiv:1307.5143v1, `algo53.tex`, lines 652–678. They do not supply the intermediate
 size trimming, bond trimming or sampled error reduction.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace
 open ManyBody (interval mem_interval)

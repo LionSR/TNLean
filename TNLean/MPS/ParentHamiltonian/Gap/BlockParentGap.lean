@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Gap.Comparison.FiniteRangeKnabeGap
-import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenRangeComparison
-import TNLean.MPS.ParentHamiltonian.Gap.PrescribedOpenGap
+module
+
+public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.FiniteRangeKnabeGap
+public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenRangeComparison
+public import TNLean.MPS.ParentHamiltonian.Gap.PrescribedOpenGap
 
 /-!
 # Uniform gaps of the parent Hamiltonians of a block sum
@@ -50,6 +52,8 @@ at some shorter ranges. Documented in
 `docs/paper-gaps/cpgsv21_block_parent_interaction_range.tex` and
 `docs/paper-gaps/cpgsv21_short_range_parent_gap.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor Filter
 

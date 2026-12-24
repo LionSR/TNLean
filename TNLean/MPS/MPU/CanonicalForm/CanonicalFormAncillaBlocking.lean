@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.CanonicalForm.MPUCanonicalForm
-import TNLean.MPS.MPU.CanonicalForm.PhysicalAncilla
-import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
-import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
-import TNLean.MPS.CanonicalForm.PhysicalReindex
+module
+
+public import TNLean.MPS.MPU.CanonicalForm.MPUCanonicalForm
+public import TNLean.MPS.MPU.CanonicalForm.PhysicalAncilla
+public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
+public import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
+public import TNLean.MPS.CanonicalForm.PhysicalReindex
 
 /-!
 # Canonical form after attaching an ancilla and blocking
@@ -42,6 +44,8 @@ with one block filling the bond space.
   `def:strictly-equivalent-tensors` and `def:equivalent-tensors`,
   lines 706--724.
 -/
+
+@[expose] public section
 
 open MPTensor
 

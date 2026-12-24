@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Unitary.MatrixIsometryEntries
-import TNLean.MPS.MPDO.Fusion.BlockedBNTFusionIsometries
-import TNLean.MPS.Operator.Fusion.CompleteZipperFusionPentagon
+module
+
+public import QICLean.Algebra.Unitary.MatrixIsometryEntries
+public import TNLean.MPS.MPDO.Fusion.BlockedBNTFusionIsometries
+public import TNLean.MPS.Operator.Fusion.CompleteZipperFusionPentagon
 
 /-!
 # Complete zipper data from blocked BNT fusion isometries
@@ -28,6 +30,8 @@ The common block length is strictly positive.
   simultaneous inverse at lines 269--277, and common blocking at lines
   427--431.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker
 open Matrix

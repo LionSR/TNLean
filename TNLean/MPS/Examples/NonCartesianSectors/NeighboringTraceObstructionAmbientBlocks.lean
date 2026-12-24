@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.BNT.Basic
-import TNLean.MPS.CanonicalForm.BNTPresentation.Examples
-import TNLean.MPS.MPDO.Coefficients.BNTAlgebraTensorClause
-import TNLean.MPS.Examples.NonCartesianSectors.NonCartesianActiveSectorCounterexample
-import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalIsometricEmbedding
-import TNLean.MPS.MPDO.Purification.PureRFPSAL
-import TNLean.MPS.Operator.PairAlphabet
-import QICLean.Kraus.BlockingTransfer
+module
+
+public import TNLean.MPS.CanonicalForm.BNT.Basic
+public import TNLean.MPS.CanonicalForm.BNTPresentation.Examples
+public import TNLean.MPS.MPDO.Coefficients.BNTAlgebraTensorClause
+public import TNLean.MPS.Examples.NonCartesianSectors.NonCartesianActiveSectorCounterexample
+public import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalIsometricEmbedding
+public import TNLean.MPS.MPDO.Purification.PureRFPSAL
+public import TNLean.MPS.Operator.PairAlphabet
+public import QICLean.Kraus.BlockingTransfer
 
 /-!
 # Ambient blocks for the rank-one neighboring-trace obstruction
@@ -35,6 +37,8 @@ lines 1484--1499, and used in Proposition `prop2to3` at lines 1740--1782.
 Lines 217--246 and 1628--1665 provide only the normal-block, coefficient, and
 simple-biCF context.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 
@@ -233,10 +237,10 @@ theorem terminalPhysicalInclusion_isometry :
   norm_num [terminalPhysicalInclusion, Matrix.mul_apply, Fin.sum_univ_five]
 
 /-- The scalar product-state MPO before inclusion into the ambient coordinate. -/
-private noncomputable def terminalSource : MPOTensor 1 1 :=
+noncomputable def terminalSource : MPOTensor 1 1 :=
   doubledTensor (MPSTensor.scalarUnitTensor (α := Fin 1))
 
-@[simp] private theorem terminalSource_apply (i j : Fin 1) :
+@[simp] theorem terminalSource_apply (i j : Fin 1) :
     terminalSource (i, j) = 1 := by
   fin_cases i
   fin_cases j

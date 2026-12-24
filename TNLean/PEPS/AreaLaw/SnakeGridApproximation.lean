@@ -3,18 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.SnakeOrder
-import TNLean.MPS.Tensor.VaryingBond.RectangularIntervals
-import TNLean.MPS.Tensor.VaryingBond.SequentialTruncation
-import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.TailParameter
-import TNLean.PEPS.AreaLaw.RegionalStates.Regions.TheoremStatements
-import QICLean.ManyBody.Entropy.PlaneBoundaryEntropy
-import QICLean.ManyBody.Sites.Relabel
-import QICLean.ManyBody.Entropy.SupportedMarginalTails
-import QICLean.Entropy.Surprisal.FilterMoment
-import QICLean.ManyBody.Sites.RegionState
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import TNLean.PEPS.AreaLaw.AreaLawTheorem
+module
+
+public import QICLean.ManyBody.Sites.Lattice.SnakeOrder
+public import TNLean.MPS.Tensor.VaryingBond.RectangularIntervals
+public import TNLean.MPS.Tensor.VaryingBond.SequentialTruncation
+public import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.TailParameter
+public import TNLean.PEPS.AreaLaw.RegionalStates.Regions.TheoremStatements
+public import QICLean.ManyBody.Entropy.PlaneBoundaryEntropy
+public import QICLean.ManyBody.Sites.Relabel
+public import QICLean.ManyBody.Entropy.SupportedMarginalTails
+public import QICLean.Entropy.Surprisal.FilterMoment
+public import QICLean.ManyBody.Sites.RegionState
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.PEPS.AreaLaw.AreaLawTheorem
 
 /-!
 # Snake-order matrix product approximation on an open square
@@ -40,6 +42,8 @@ Source: the square-grid comparison in the polynomial-PEPS manuscript,
 Section 1; the threshold and normalization argument is
 `part2a_mps_information.tex`, `sec:shortcut`, `thm:Bshort`, lines 73–92.
 -/
+
+@[expose] public section
 
 section
 

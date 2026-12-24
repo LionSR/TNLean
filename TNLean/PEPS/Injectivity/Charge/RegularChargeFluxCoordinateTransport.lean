@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Region.RegionBonds
-import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionProjectorCoordinates
-import TNLean.PEPS.Injectivity.Regular.RegularCycleControlledSupport
-import TNLean.PEPS.Injectivity.Charge.RegularWeightedOpenContraction
+module
+
+public import TNLean.PEPS.Graph.Region.RegionBonds
+public import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionProjectorCoordinates
+public import TNLean.PEPS.Injectivity.Regular.RegularCycleControlledSupport
+public import TNLean.PEPS.Injectivity.Charge.RegularWeightedOpenContraction
+
 /-!
 # Charge parameter transport in actual accessible block coordinates
 
@@ -26,6 +29,8 @@ charge bond and one non-tree flux bond are chosen. These auxiliary coordinate
 identities and the local original-spin unitary are not the full geometric
 charge–flux braid; see `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 noncomputable section

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.Normed.Group.Real
-import Mathlib.Analysis.Normed.Group.Uniform
-import TNLean.PEPS.Approximation.Guides.DyadicRepaintingSchedule
+module
+
+public import Mathlib.Analysis.Normed.Group.Real
+public import Mathlib.Analysis.Normed.Group.Uniform
+public import TNLean.PEPS.Approximation.Guides.DyadicRepaintingSchedule
 
 /-!
 # Repainting the squares of one level of the dyadic hierarchy
@@ -46,6 +48,8 @@ Distances are ambient sup distances: `ℝ × ℝ` carries the maximum metric.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.Approximation
 

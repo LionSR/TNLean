@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.Network.DependentBond.DependentBondNetwork
-import TNLean.PEPS.Examples.Cluster.HoneycombCluster
+module
+
+public import TNLean.Network.DependentBond.DependentBondNetwork
+public import TNLean.PEPS.Examples.Cluster.HoneycombCluster
 
 /-!
 # The honeycomb brick-wall cluster state on a labelled multigraph
@@ -50,6 +52,8 @@ $-\sum_i X_i Z_j Z_k Z_l$ rather than $+\sum_i X_i Z_j Z_k Z_l$. Documented in
   N. Schuch, F. Verstraete, *Matrix product states and projected entangled pair states:
   Concepts, symmetries, theorems*, Section IV, line 1445
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 open ManyBody (Edge)

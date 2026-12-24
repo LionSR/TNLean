@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.Network.DistributedContraction.SourceSampleAssignmentIndices
-import TNLean.Network.DistributedContraction.IncidentGateLabels
-import QICLean.Circuit.Party.Compression.SourceSampling.ExteriorFactor
-import QICLean.Circuit.Party.Compression.SourceSampling.PhysicalSum
-import TNLean.Network.IncidentFactor.IncidentSourceWordComparison
-import TNLean.Network.IncidentFactor.IncidentSampledEndpointWord
+module
+
+public import TNLean.Network.DistributedContraction.SourceSampleAssignmentIndices
+public import TNLean.Network.DistributedContraction.IncidentGateLabels
+public import QICLean.Circuit.Party.Compression.SourceSampling.ExteriorFactor
+public import QICLean.Circuit.Party.Compression.SourceSampling.PhysicalSum
+public import TNLean.Network.IncidentFactor.IncidentSourceWordComparison
+public import TNLean.Network.IncidentFactor.IncidentSampledEndpointWord
 
 /-! # The actual physical sum in original distributed indices
 
@@ -35,6 +37,8 @@ It also contains the following results.
   `QuantumCircuit.Party.SourceCircuit.sampledPhysicalFactor_eq_incidentSampledPhysicalFactor`: the
   sampled physical matrix determined by incident labels.
 -/
+
+@[expose] public section
 
 section IncidentSampledPhysicalFactor
 

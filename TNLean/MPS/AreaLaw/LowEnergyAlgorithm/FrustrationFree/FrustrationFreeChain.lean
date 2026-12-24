@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.Gap.RegionalReplacementGap
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FrustrationFreeRank
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.PhysicalFrustrationFreeTruncation
-import QICLean.ManyBody.Hamiltonian.FrustrationFreeSweep
+module
+
+public import QICLean.Spectral.Gap.RegionalReplacementGap
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FrustrationFreeRank
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.PhysicalFrustrationFreeTruncation
+public import QICLean.ManyBody.Hamiltonian.FrustrationFreeSweep
 
 /-!
 # The regional replacement on a nearest-neighbor chain
@@ -24,6 +26,8 @@ quadratic-form gap and its prefix and suffix rank bound.
 is `d²+3` for interior regions and `d²+2` for prefix/suffix regions. Squared norms
 are used in the gap comparison. See `docs/paper-gaps/alvv16_ff_rank.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (interval mem_interval)
 

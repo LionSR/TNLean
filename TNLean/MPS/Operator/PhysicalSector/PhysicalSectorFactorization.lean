@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Simple.HayashiSectorComparison
-import QICLean.Algebra.Matrix.MatrixReindex
+module
+
+public import TNLean.MPS.Operator.Simple.HayashiSectorComparison
+public import QICLean.Algebra.Matrix.MatrixReindex
 
 /-!
 # Physical-sector factorizations of simple MPO tensors
@@ -32,6 +34,8 @@ arbitrary virtual matrix against the two outer tensors.
   Appendix C.2, equation `AppUkU=rl`, lines 1381--1388, and equation `etarl`,
   lines 1441--1445
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker
 

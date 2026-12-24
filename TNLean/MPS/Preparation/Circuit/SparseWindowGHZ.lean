@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.Circuit.SparseRegisterPadding
-import QICLean.Circuit.Model.Measurement
+module
+
+public import TNLean.MPS.Preparation.Circuit.SparseRegisterPadding
+public import QICLean.Circuit.Model.Measurement
 
 /-!
 # Constant-depth coherent GHZ preparation on sparse registers
@@ -26,6 +28,8 @@ arXiv:2307.01696, paragraph "Long-range MPS using measurements".
   "Long-range MPS using measurements".
 * arXiv:2103.13367, Example 1.
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor QuantumCircuit
 open scoped BigOperators

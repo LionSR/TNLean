@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
-import Mathlib.Data.Fin.Tuple.Basic
-import TNLean.MPS.Tensor.Words.Basic
+module
+
+public import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
+public import Mathlib.Data.Fin.Tuple.Basic
+public import TNLean.MPS.Tensor.Words.Basic
 
 /-!
 # Suffix-window restrictions for parent-Hamiltonian ground spaces
@@ -34,6 +36,8 @@ Section IV.C, lines 2049--2094].
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2021] arXiv:2011.12127,
   Section IV.C, lines 2049--2078
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

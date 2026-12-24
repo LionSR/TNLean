@@ -3,22 +3,24 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.ProjectorFactorization.CutoffPair
-import QICLean.Analysis.Norm.ApproximateProjector
-import QICLean.Analysis.Projection.MatrixStarProjection
-import QICLean.ManyBody.Hamiltonian.InteractionPicture
-import TNLean.MPS.AreaLaw.ProjectorFactorization.ChainLocalizedParts
-import TNLean.MPS.AreaLaw.ProjectorFactorization.FactorizationBudget
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.ManyBody.Entropy.SupportedMarginalTails
-import QICLean.Entropy.Surprisal.FilterMoment
-import QICLean.ManyBody.Sites.RegionState
-import QICLean.ManyBody.Dynamics.InteractionOperations
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-import TNLean.MPS.AreaLaw.ProjectorFactorization.PositiveFactorization
-import QICLean.Analysis.Real.PowerExponential
+module
+
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.CutoffPair
+public import QICLean.Analysis.Norm.ApproximateProjector
+public import QICLean.Analysis.Projection.MatrixStarProjection
+public import QICLean.ManyBody.Hamiltonian.InteractionPicture
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.ChainLocalizedParts
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.FactorizationBudget
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.ManyBody.Entropy.SupportedMarginalTails
+public import QICLean.Entropy.Surprisal.FilterMoment
+public import QICLean.ManyBody.Sites.RegionState
+public import QICLean.ManyBody.Dynamics.InteractionOperations
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.PositiveFactorization
+public import QICLean.Analysis.Real.PowerExponential
 
 /-!
 # Lemma 1 of Hastings' area law on the chain
@@ -102,6 +104,8 @@ restrictions of `exists_projectorFactorization` are unchanged. Documented in
 * `lemmaOneLength_div`: `lemmaOneLength R (J/ΔE) 1 = 16 (1 + (v₀ − 1)/ΔE)`.
 * `exists_projectorFactorization_div`: Lemma 1 with the length `lemmaOneLength R (J/ΔE) 1`.
 -/
+
+@[expose] public section
 
 section DecaySlack
 

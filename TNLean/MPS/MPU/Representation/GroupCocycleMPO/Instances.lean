@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicExamples
-import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicTwo
-import TNLean.MPS.Tensor.Chain.BinaryPhase
-import TNLean.MPS.MPU.Representation.GroupCocycleMPO
+module
+
+public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicExamples
+public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicTwo
+public import TNLean.MPS.Tensor.Chain.BinaryPhase
+public import TNLean.MPS.MPU.Representation.GroupCocycleMPO
 
 /-!
 # Group matrix product operators from a three-cocycle: cyclic and Klein instances
@@ -54,6 +56,8 @@ print them.
 - [arXiv:2405.00439](https://arxiv.org/abs/2405.00439) -- Garre-Rubio, Schuch,
   *Fractional domain wall statistics in spin chains with anomalous symmetries*
 -/
+
+@[expose] public section
 
 noncomputable section
 

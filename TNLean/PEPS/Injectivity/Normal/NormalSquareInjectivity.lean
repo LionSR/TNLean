@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Region.OverlapUnion
-import TNLean.PEPS.Injectivity.Region.UnionClosure
-import QICLean.ManyBody.Sites.Lattice.Square
-import TNLean.PEPS.Injectivity.Normal.NormalBlocking
-import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
+module
+
+public import TNLean.PEPS.Injectivity.Region.OverlapUnion
+public import TNLean.PEPS.Injectivity.Region.UnionClosure
+public import QICLean.ManyBody.Sites.Lattice.Square
+public import TNLean.PEPS.Injectivity.Normal.NormalBlocking
+public import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
 
 /-!
 # Square-lattice region injectivity from the overlapping union lemma
@@ -46,6 +48,8 @@ can make every relevant local domain empty, so injectivity holds vacuously.  The
   Theorem 3, lines 1322--1471 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 section
 

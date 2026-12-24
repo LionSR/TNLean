@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Region.RegionBonds
-import TNLean.PEPS.Injectivity.Multiplicity.BondCoordinateTransport
-import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphOrientedAveragingBondState
-import QICLean.Algebra.Combinatorics.FinSumPermutation
+module
+
+public import TNLean.PEPS.Graph.Region.RegionBonds
+public import TNLean.PEPS.Injectivity.Multiplicity.BondCoordinateTransport
+public import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphOrientedAveragingBondState
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Fourier transport for arbitrary graph edge orientations
@@ -18,6 +20,8 @@ acts on each retained virtual boundary label.
 
 Source: SCP10, arXiv:1001.3807, Section 7, lines 2938–3019.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

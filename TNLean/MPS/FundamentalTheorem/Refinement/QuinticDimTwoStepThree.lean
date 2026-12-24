@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoDimOneStepThree
+module
+
+public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoDimOneStepThree
 
 /-!
 # Quintic dimension-2 `â` normal form, step-3 expansion, and `(2 + 3)` row gauge
@@ -27,6 +29,8 @@ Theorem 4.1, lines 715--818.
 step-3 expansion, and `(2 + 3)` block gauge for `d = 5`, `m = 3`, `dim â(S) = 2`; see
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
+
+@[expose] public section
 
 open Module (finrank)
 open Submodule (mem_map mem_map_of_mem mul_mem_mul)

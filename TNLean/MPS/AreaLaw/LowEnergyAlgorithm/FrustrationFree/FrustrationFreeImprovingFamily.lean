@@ -3,27 +3,29 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.LowEnergy.ChebyshevViability
-import QICLean.Analysis.TensorProduct.OperatorPower
-import QICLean.Spectral.LowEnergy.Coordinates
-import QICLean.Analysis.TensorProduct.MatrixTensorCoordinates
-import QICLean.Analysis.Support.ProjectionOrder
-import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
-import QICLean.Analysis.Projection.WeightedProjection
-import QICLean.ManyBody.Hamiltonian.Models
-import QICLean.ManyBody.Sites.OperatorSchmidtRank
-import QICLean.ManyBody.Hamiltonian.KernelGap
-import QICLean.ManyBody.Sites.Twirl
-import QICLean.Analysis.Norm.MatrixToEuclidean
-import QICLean.Algebra.OperatorSchmidt.Bounds
-import QICLean.Spectral.Gap.RegionalReplacementGap
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FrustrationFreeThreeRegion
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ChebyshevNestedViability
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
-import QICLean.Analysis.Parameter.PolynomialFilterParameters
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ShortRegionViableFamily
-import TNLean.MPS.AreaLaw.Spectral.TwoWindowPolynomialCutRank
-import TNLean.Algebra.RegionTensorCoordinates
+module
+
+public import QICLean.Spectral.LowEnergy.ChebyshevViability
+public import QICLean.Analysis.TensorProduct.OperatorPower
+public import QICLean.Spectral.LowEnergy.Coordinates
+public import QICLean.Analysis.TensorProduct.MatrixTensorCoordinates
+public import QICLean.Analysis.Support.ProjectionOrder
+public import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
+public import QICLean.Analysis.Projection.WeightedProjection
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.ManyBody.Sites.OperatorSchmidtRank
+public import QICLean.ManyBody.Hamiltonian.KernelGap
+public import QICLean.ManyBody.Sites.Twirl
+public import QICLean.Analysis.Norm.MatrixToEuclidean
+public import QICLean.Algebra.OperatorSchmidt.Bounds
+public import QICLean.Spectral.Gap.RegionalReplacementGap
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FrustrationFreeThreeRegion
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ChebyshevNestedViability
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
+public import QICLean.Analysis.Parameter.PolynomialFilterParameters
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ShortRegionViableFamily
+public import TNLean.MPS.AreaLaw.Spectral.TwoWindowPolynomialCutRank
+public import TNLean.Algebra.RegionTensorCoordinates
 
 /-!
 # The improving family for a frustration-free chain
@@ -65,6 +67,8 @@ https://sirui-lu.com/QICLean/paper-gaps/alvv16_spectral_projector_boundary.pdf. 
 `exists_long_frustrationFree_family`, `exists_frustrationFree_improving_family_words`,
 `exists_frustrationFree_improving_family`.
 -/
+
+@[expose] public section
 
 open ManyBody (card_interval_le interval interval_mono mem_interval)
 

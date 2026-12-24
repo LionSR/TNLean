@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Cell.TorusRegionRealization
-import TNLean.PEPS.Graph.Plaquette.TwoPlaquetteGeometry
+module
+
+public import TNLean.PEPS.Graph.Cell.TorusRegionRealization
+public import TNLean.PEPS.Graph.Plaquette.TwoPlaquetteGeometry
 
 /-!
 # Topology of native torus plaquettes
@@ -15,6 +17,8 @@ identifies its realization with that of the origin two-by-two rectangle.
 These are auxiliary geometric facts for the parent Hamiltonian in SCP10,
 arXiv:1001.3807, Theorem 5.5.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set

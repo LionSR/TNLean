@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointEdgeProjectors
-import QICLean.Spectral.Gap.EuclideanSigmaFiberwiseMap
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointEdgeProjectors
+public import QICLean.Spectral.Gap.EuclideanSigmaFiberwiseMap
 
 /-!
 # Joint normalized edge constraints as dependent spectator extensions
@@ -18,6 +20,8 @@ orthogonality assumption on the original blocks.
 
 Source: GLM23, arXiv:2203.12563, Section 5, lines 1695–1777.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

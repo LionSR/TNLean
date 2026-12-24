@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Boundary.NormalAdjointBoundary
-import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.FusionRing
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfWeightedAxioms
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointWeightedSliceAdjoint
+module
+
+public import TNLean.MPS.Operator.Boundary.NormalAdjointBoundary
+public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.FusionRing
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfWeightedAxioms
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointWeightedSliceAdjoint
 
 /-!
 # Derivation of weighted Frobenius reciprocity from raw fusion and action data
@@ -33,6 +35,8 @@ matrices `M`, or endpoint phase factors `c`:
 * Böhm--Nill--Szlachányi, J. Algebra 221 (1999), 385--438, Definitions 2.1 and 3.1.
 * Garre-Rubio--Lootens--Molnár, arXiv:2203.12563v3, Section 5 and Appendix B.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker ComplexOrder
 open MPTensor

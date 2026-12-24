@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockCoalgebraAntipode
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockFrobeniusCointegral
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockCoalgebraAntipode
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockFrobeniusCointegral
 
 /-!
 # Weak-Hopf Cointegrals, Fourier Transform, and Modular Group-Like Element
@@ -26,6 +28,8 @@ Etingof–Nikshych–Ostrik 2005, Thm. 2.3):
   `θ_R(ρ^L_{z, u}) = A_{u → z}` with `A_{a, u, z} = (γ_{ā} / γ_a) G_{a, u, z}²`, and
   group-likeness `Δ_H(A_{u → z}) = ∑_w kron(A_{w → z}, A_{u → w})`.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 

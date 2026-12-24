@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixCyclicPathSum
-import TNLean.MPS.Examples.Dimer.TwistedDimerCoefficients
-import TNLean.MPS.Examples.Dimer.TwistedDimerFlagSectors
+module
+
+public import QICLean.Algebra.Matrix.MatrixCyclicPathSum
+public import TNLean.MPS.Examples.Dimer.TwistedDimerCoefficients
+public import TNLean.MPS.Examples.Dimer.TwistedDimerFlagSectors
 
 /-!
 # The same-length product law of the twisted-dimer flag sectors
@@ -63,6 +65,8 @@ operators at the labels $f + f'$ and $f + f' + 1$.
   Theorem 4.14(ii), lines 972--985 (the same-length product law) and lines
   995--1010 (the length-dependence question motivating this project example)
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockUnconditionalRigidity
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockDualGaugeReduction
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockUnconditionalRigidity
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockDualGaugeReduction
 
 /-!
 # Unconditional multi-block varying-bond fixed-`F` phase classification
@@ -44,6 +46,8 @@ dual/unit/cap data. Beyond-MPS gapped Hamiltonian necessity remains open. See
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §§3 & 5 (`defphase`, lines 517–605,
 1240–1331, and 1551–1777).
 -/
+
+@[expose] public section
 
 noncomputable section
 

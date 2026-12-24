@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.Cost
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.SampledProgram
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.Cost
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.SampledProgram
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # The polynomial cost of the sampled ground-state program
@@ -34,6 +36,8 @@ nothing is proved about how a query is answered; see `docs/paper-gaps/lvv13_cost
 
 Source: LVV13, arXiv:1307.5143v1, `algo53.tex`, lines 213--219 and 652--678.
 -/
+
+@[expose] public section
 
 open ManyBody (ChainSupport interval)
 

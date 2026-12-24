@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Isometry.CoisometricCompression
-import TNLean.MPS.Operator.Interaction.PhysicalGibbsEmbedding
-import TNLean.MPS.MPDO.TopologicalForm.TopologicalGibbsHamiltonian
-import TNLean.MPS.MPDO.Fusion.RFPCharacterization
+module
+
+public import QICLean.Analysis.Isometry.CoisometricCompression
+public import TNLean.MPS.Operator.Interaction.PhysicalGibbsEmbedding
+public import TNLean.MPS.MPDO.TopologicalForm.TopologicalGibbsHamiltonian
+public import TNLean.MPS.MPDO.Fusion.RFPCharacterization
 
 /-!
 # Physical-space topological Gibbs Hamiltonian
@@ -44,6 +46,8 @@ the active output sectors and satisfies exact adjoint reconstruction; no full-sp
 asserted. See `docs/paper-gaps/cpsv16_figure11_fusion_coisometry.tex`. Applies to
 `IsRFPViaTS.exists_topologicalGibbsDecomposition`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 

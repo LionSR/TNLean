@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.PreBialgebraDual.PreBialgebraDualWeakHopf
-import TNLean.MPS.Operator.Fusion.BoundaryZipper
-import TNLean.MPS.Operator.Product.BlockOp
-import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+module
+
+public import TNLean.MPS.Operator.PreBialgebraDual.PreBialgebraDualWeakHopf
+public import TNLean.MPS.Operator.Fusion.BoundaryZipper
+public import TNLean.MPS.Operator.Product.BlockOp
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
 
 /-!
 # Blocked zipper fusion family and boundary star from finite-length word spanning
@@ -29,6 +31,8 @@ representation stack in `PreBialgebraDualWeakHopf`:
 * Molnár et al., arXiv:2204.05940v1, Definitions 3.1, 4.1, and 5.8; Section 4; Proposition 5.4.
 * Garre-Rubio--Lootens--Molnár, arXiv:2203.12563v3, Section 5 and Appendix B, lines 2463--2466.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker TensorProduct
 open WithConv
@@ -69,7 +73,7 @@ private theorem isInjective_blockOp_of_wordTupleSpanTop
       hXc
   simpa [Xc] using hcomp
 
-private theorem exists_blockOp_leftInverse_of_wordTupleSpanTop
+theorem exists_blockOp_leftInverse_of_wordTupleSpanTop
     (hSpan : MPSTensor.WordTupleSpanTop T L) :
     ∃ K : Matrix ((c : Fin r) × (Fin (D c) × Fin (D c)))
         ((Fin L → Fin d) × (Fin L → Fin d)) ℂ,
@@ -128,7 +132,7 @@ Source: GLM23 Appendix A; arXiv:1511.08090, lines 181--200 and 269--277. -/
     (hSpan : MPSTensor.WordTupleSpanTop T L) :
     CompleteZipperFusionFamily (Fin r) (Fin L → Fin d) :=
   CompleteZipperFusionFamily.ofBiorthogonal hD
-    (isInjective_blockOp_of_wordTupleSpanTop hSpan) V W
+    (by exact isInjective_blockOp_of_wordTupleSpanTop hSpan) V W
     (fun a b ↦ (hVW a b).ofWords
       (fun I : (Fin L → Fin d) × (Fin L → Fin d) ↦ List.ofFn fun t ↦ (I.1 t, I.2 t))
       (fun _ ↦ mt List.ofFn_eq_nil_iff.1 hL.ne')
@@ -156,7 +160,9 @@ theorem ofWordSpan_comul_singleLetter (hL : 0 < L) (hD : ∀ c, 0 < D c)
   simp only [Finset.sum_apply, tensorPairEquiv_tmul]
   exact (pairLetter_eq_biorthogonalSynthesis_mul (hVW a b) i k).symm
 
-private def wordBoundaryGaugeSemilinear {D : Fin r → ℕ}
+/-- The conjugate-linear map of block matrices given by complex conjugation, the duality of labels
+and the gauges `G` and `H`. -/
+def wordBoundaryGaugeSemilinear {D : Fin r → ℕ}
     (dual : Fin r → Fin r)
     (G : ∀ c : Fin r, Matrix (Fin (D c)) (Fin (D (dual c))) ℂ)
     (H : ∀ c : Fin r, Matrix (Fin (D (dual c))) (Fin (D c)) ℂ) :
@@ -267,8 +273,8 @@ def boundaryStarOfWordGauge :
       ((ofWordSpan hL hD V W hVW hSpan).WordBoundaryPreBialgebra ε hε_l hε_r) :=
   (ofWordSpan hL hD V W hVW hSpan).boundaryStarOfWordLetter ε hε_l hε_r
     (wordBoundaryGaugeSemilinear dual G H)
-    (wordBoundaryGaugeSemilinear_mul dual G H hHG)
-    (wordBoundaryGaugeSemilinear_blockOp dual G H hHG hAdj hL)
+    (by exact wordBoundaryGaugeSemilinear_mul dual G H hHG)
+    (by exact wordBoundaryGaugeSemilinear_blockOp dual G H hHG hAdj hL)
 
 /-- `boundaryStarOfWordGauge` swaps unblocked length-1 letters. -/
 theorem boundaryStarOfWordGauge_singleLetter (i k : Fin d) :

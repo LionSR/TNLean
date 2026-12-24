@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Region.RegionBonds
-import TNLean.PEPS.Injectivity.Charge.RegularTwoSitePhysicalChargeMeasurement
-import TNLean.PEPS.Tensor.GraphState.GraphOpenRegionContraction
-import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
-import TNLean.PEPS.Tensor.GraphState.GraphOpenRegionGluing
+module
+
+public import TNLean.PEPS.Graph.Region.RegionBonds
+public import TNLean.PEPS.Injectivity.Charge.RegularTwoSitePhysicalChargeMeasurement
+public import TNLean.PEPS.Tensor.GraphState.GraphOpenRegionContraction
+public import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
+public import TNLean.PEPS.Tensor.GraphState.GraphOpenRegionGluing
 
 /-!
 # The literal diagonal charge on an actual graph edge
@@ -31,6 +33,8 @@ It also contains the following results.
   `TNLean.PEPS.graphOpenRegionNetwork_regularEdgeCharacterSite_union`: a diagonal charge on an open
   boundary bond.
 -/
+
+@[expose] public section
 
 section RegularEdgeChargeContraction
 
@@ -103,9 +107,11 @@ def regularEdgeChargeBoundaryLabels (e : Edge Γ)
     (θ : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge (regularEdgeRegion e) f} → G) :
     ({f : IncidentEdge Γ e.val.1 // f ≠ regularEdgeTailLeg e} → G) ×
       ({f : IncidentEdge Γ e.val.2 // f ≠ regularEdgeHeadLeg e} → G) :=
-  (fun f => θ ⟨f.val.val, boundary_of_other e e.val.1 (by simp [regularEdgeRegion]) f.val
+  (fun f => θ ⟨f.val.val, by
+    exact boundary_of_other e e.val.1 (by simp [regularEdgeRegion]) f.val
       (fun h => f.property (Subtype.ext h))⟩,
-   fun f => θ ⟨f.val.val, boundary_of_other e e.val.2 (by simp [regularEdgeRegion]) f.val
+   fun f => θ ⟨f.val.val, by
+    exact boundary_of_other e e.val.2 (by simp [regularEdgeRegion]) f.val
       (fun h => f.property (Subtype.ext h))⟩)
 /-- The two actual original-spin coordinates are their ordered endpoint pair.
 Source: SCP10, two-site charge measurement, lines 2464–2486. -/

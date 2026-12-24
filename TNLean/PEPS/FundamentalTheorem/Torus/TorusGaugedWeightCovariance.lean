@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Torus.TorusAbsorbedCovariance
-import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.GaugeInjectivityBoundaryCoupling
-import TNLean.PEPS.FundamentalTheorem.Torus.TorusFundamentalTheorem
-import TNLean.PEPS.Injectivity.Normal.NormalPairBlocking
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Torus.TorusAbsorbedCovariance
+public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.GaugeInjectivityBoundaryCoupling
+public import TNLean.PEPS.FundamentalTheorem.Torus.TorusFundamentalTheorem
+public import TNLean.PEPS.Injectivity.Normal.NormalPairBlocking
 
 /-!
 # Translation covariance of the gauge-absorbed blocked weights
@@ -45,6 +47,8 @@ comparison, including its scalars, rather than choosing new scalars after transl
 This is the final one-site comparison in arXiv:1804.04964, proof of Theorem 3,
 lines 1544–1571, stated for an arbitrary reference region.
 -/
+
+@[expose] public section
 
 section
 

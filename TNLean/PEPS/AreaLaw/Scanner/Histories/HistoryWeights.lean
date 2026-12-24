@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Data.Fin.Tuple.Basic
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Basic.Real.Basic
-import Mathlib.Tactic.Positivity
+module
+
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Data.Fin.Tuple.Basic
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.Positivity
 
 /-!
 # Classical weights of actual scanner histories
@@ -27,6 +29,8 @@ No state-dependent measure or assumed sampling certificate enters the weights.
 * OpenAI, *A two-dimensional area law from a global spectral gap*, September 24, 2026,
   `08-scanner.tex`, lines 83–154 (offsets, padded charge choices, and history weights).
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.AreaLaw.Scan
 

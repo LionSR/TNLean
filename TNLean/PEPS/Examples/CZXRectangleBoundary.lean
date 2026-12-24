@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Torus.TorusRectangleBoundaryCard
-import TNLean.PEPS.Examples.CZX.CZXSimpleRegionDensity
-import Mathlib.Data.Fintype.EquivFin
+module
+
+public import TNLean.PEPS.Graph.Torus.TorusRectangleBoundaryCard
+public import TNLean.PEPS.Examples.CZX.CZXSimpleRegionDensity
+public import Mathlib.Data.Fintype.EquivFin
 
 /-!
 # Clockwise native boundary and `SimpleDualBoundary` specialization for CZX rectangles
@@ -37,6 +39,8 @@ and both positive rectangle sides are shorter than their periods. See
 - [arXiv:1106.4752](https://arxiv.org/abs/1106.4752), CZX model boundary, lines 330–345.
 - [arXiv:2011.12127](https://arxiv.org/abs/2011.12127), Appendix A, lines 2502–2605.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -577,8 +581,8 @@ noncomputable def czxRectangleSimpleDualBoundary (xStart yStart w h : ℕ)
   edgeEquiv := torusRectanglePerimeterEquiv xStart yStart w h hw hh hx hy hwp hhp
   plaquette := ⟨torusRectanglePerimeterCorner xStart yStart w h,
     torusRectanglePerimeterCorner_injective xStart yStart w h hw hh hwp hhp⟩
-  tail_eq := torusRectanglePerimeter_tail_eq xStart yStart w h hw hh hx hy hwp hhp
-  head_eq := torusRectanglePerimeter_head_eq xStart yStart w h hw hh hx hy hwp hhp
+  tail_eq := by exact torusRectanglePerimeter_tail_eq xStart yStart w h hw hh hx hy hwp hhp
+  head_eq := by exact torusRectanglePerimeter_head_eq xStart yStart w h hw hh hx hy hwp hhp
 
 /-! ### Bounded coordinate rectangle specializations -/
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.Normed.Algebra.MatrixExponential
-import Mathlib.Analysis.SpecialFunctions.Exponential
-import TNLean.MPS.MPDO.TopologicalForm.TopologicalDensityDecomposition
+module
+
+public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+public import Mathlib.Analysis.SpecialFunctions.Exponential
+public import TNLean.MPS.MPDO.TopologicalForm.TopologicalDensityDecomposition
 
 /-!
 # The retained one-site multiplicity energy
@@ -39,6 +41,8 @@ factor and does not construct the many-body Hamiltonian $H_N$.
 * The many-body Gibbs theorem is stated later in the same source, local lines
   1013–1016; it is not formalized in this file.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 

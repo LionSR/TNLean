@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
-import QICLean.Channel.Peripheral.Spectrum.Conjugation
-import QICLean.Channel.Schwarz.Basic
-import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
+module
+
+public import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
+public import QICLean.Channel.Peripheral.Spectrum.Conjugation
+public import QICLean.Channel.Schwarz.Basic
+public import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
 
 /-!
 # Periodic irreducible tensors have traceless letters
@@ -19,6 +21,8 @@ the gauge in which `r^{-1/2} B` is unital there is a unitary `U` with
 This is the content of the cyclic decomposition of the peripheral spectrum (Wolf, Theorem 6.6) that
 the exclusion of periodic vectors in arXiv:1606.00608, Proposition 4.13, lines 1888--1893, needs.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 

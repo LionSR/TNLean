@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.NestedPatches.AdaptivePatchSupply
-import TNLean.PEPS.Tensor.SquareLattice.Basic
-import TNLean.PEPS.Approximation.Guides.DyadicActiveLabelParties
-import TNLean.PEPS.Approximation.Routing.DyadicRoutingPEPS
-import QICLean.Channel.PartialTrace.ProtocolDensityError
-import TNLean.PEPS.Approximation.Frames.SheetStackEndpoints
-import QICLean.Circuit.Party.Original.Density
-import QICLean.Circuit.Party.Original.Sequence
+module
+
+public import TNLean.PEPS.Approximation.NestedPatches.AdaptivePatchSupply
+public import TNLean.PEPS.Tensor.SquareLattice.Basic
+public import TNLean.PEPS.Approximation.Guides.DyadicActiveLabelParties
+public import TNLean.PEPS.Approximation.Routing.DyadicRoutingPEPS
+public import QICLean.Channel.PartialTrace.ProtocolDensityError
+public import TNLean.PEPS.Approximation.Frames.SheetStackEndpoints
+public import QICLean.Circuit.Party.Original.Density
+public import QICLean.Circuit.Party.Original.Sequence
 
 /-!
 # The consequences of Proposition 7.1 used in §8
@@ -138,6 +140,8 @@ module does not construct it.
 -/
 
 /-! ### The copies held by one party -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits SquareLatticeVertex)
 

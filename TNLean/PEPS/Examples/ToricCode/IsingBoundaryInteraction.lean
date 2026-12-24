@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Data.Fin.VecNotation
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import QICLean.ManyBody.Sites.BinarySpinParity
+module
+
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import QICLean.ManyBody.Sites.BinarySpinParity
 
 /-!
 # The four-spin term from an eliminated Ising spin
@@ -21,6 +23,8 @@ spin contributes a log-cosh energy on four exterior neighbors. Its signed sum
 against the product of the four spins is strictly negative for every nonzero
 coupling. Thus no sum of functions on proper subsets can produce this energy.
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS
 

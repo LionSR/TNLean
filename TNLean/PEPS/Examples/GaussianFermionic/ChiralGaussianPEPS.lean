@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.Complex.Order
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
-import Mathlib.Data.Matrix.Block
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import Mathlib.LinearAlgebra.Matrix.PosDef
+module
+
+public import Mathlib.Analysis.Complex.Order
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+public import Mathlib.Data.Matrix.Block
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.LinearAlgebra.Matrix.PosDef
 
 /-!
 # Chiral Gaussian fermionic PEPS
@@ -35,6 +37,8 @@ inverse bond covariance `ω(k) = -G_ω(k)` of arXiv:1405.0447 (`resubmit_v05.tex
 which satisfies `ω(k)ᴴ = -ω(k)` and `ω(k)² = -1` and reproduces the printed Bloch vector. See
 `docs/paper-gaps/rmp_chiral_gaussian_peps_bond_sign.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 open Matrix

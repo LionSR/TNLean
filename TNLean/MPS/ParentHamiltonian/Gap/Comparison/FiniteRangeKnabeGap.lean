@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.Gap.EigenvalueGap
-import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
-import QICLean.Spectral.Gap.EuclideanFiberwiseGap
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+module
+
+public import QICLean.Spectral.Gap.EigenvalueGap
+public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
+public import QICLean.Spectral.Gap.EuclideanFiberwiseGap
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
 
 /-!
 # Finite-range Knabe gap for MPS parent Hamiltonians
@@ -31,6 +33,8 @@ the positive gaps at the finitely many shorter lengths gives one for all rings.
 The arbitrary finite-range coefficient is the TNLean derivation recorded in
 `docs/paper-gaps/knabe88_finite_range_coefficient.tex`.
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder InnerProductSpace
 

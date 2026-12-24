@@ -3,8 +3,10 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.KramersWannier.KramersWannierSource
-import QICLean.Analysis.Projection.PosSemidefSupport
+module
+
+public import TNLean.MPS.Examples.KramersWannier.KramersWannierSource
+public import QICLean.Analysis.Projection.PosSemidefSupport
 
 /-!
 # Kramers–Wannier duality: sectors, partial isometry, and coupling exchange
@@ -55,6 +57,8 @@ the sources do print.
   *Majorana chain and Ising model -- (non-invertible) translations, anomalies, and emanant
   symmetries*
 -/
+
+@[expose] public section
 
 noncomputable section
 

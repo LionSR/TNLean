@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorClosureGlobal
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
+module
+
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorClosureGlobal
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
 
 /-!
 # Positive two-site bond from physical sectors
@@ -32,6 +34,8 @@ The positivity proofs use only positivity of the neighboring operators.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Appendix C.2, Proposition C.8, lines 1581--1593
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder Kronecker
 

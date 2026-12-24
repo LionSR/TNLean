@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.AKLT.AKLTOpenBoundary
-import TNLean.MPS.Examples.AKLT.AKLTPolynomialHamiltonian
+module
+
+public import TNLean.MPS.Examples.AKLT.AKLTOpenBoundary
+public import TNLean.MPS.Examples.AKLT.AKLTPolynomialHamiltonian
 
 /-!
 # The open bilinear-biquadratic AKLT Hamiltonian
@@ -20,6 +22,8 @@ The Hamiltonian polynomial is printed in arXiv:quant-ph/0608197,
 ground-space theorems assume `2 ≤ N`; the one-site chain is outside these
 classification results. See `docs/paper-gaps/rmp_example_parent_hamiltonian_scope.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 

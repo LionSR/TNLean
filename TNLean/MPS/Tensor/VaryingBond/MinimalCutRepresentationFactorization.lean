@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentation
-import TNLean.MPS.Tensor.CutGram.AffineFactorizationRank
+module
+
+public import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentation
+public import TNLean.MPS.Tensor.CutGram.AffineFactorizationRank
 
 /-!
 # Spanning factors of the minimal physical cuts
@@ -22,6 +24,8 @@ and an upper bound on its physical cut ranks, with no supplied spanning data.
 Source: the minimal representation step in Section 5 of
 `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (interval cutMatrix cutRank RegionConfig ComplConfig)
 

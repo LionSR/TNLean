@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentGroundSpace
-import TNLean.PEPS.Injectivity.Entropy.TorusStripeLocalEquivalence
-import TNLean.PEPS.Injectivity.Entropy.RegularGInjectiveSimplyConnectedEntropy
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentGroundSpace
+public import TNLean.PEPS.Injectivity.Entropy.TorusStripeLocalEquivalence
+public import TNLean.PEPS.Injectivity.Entropy.RegularGInjectiveSimplyConnectedEntropy
 
 /-!
 # Local observables and entropy of every regular torus parent ground state
@@ -31,6 +33,8 @@ Source: Schuch, Cirac, and Pérez-García, arXiv:1001.3807v3, Theorem 5.7,
 Theorem 6.7, Corollary 6.8, Theorem 6.9, and Corollary 6.10;
 local source lines 1995–2090 for the observable and entropy conclusions.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

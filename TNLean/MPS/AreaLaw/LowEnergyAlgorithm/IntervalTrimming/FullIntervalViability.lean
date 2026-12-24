@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalMPS
-import QICLean.ManyBody.Entropy.Cut.RegionalViability
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalGenerators
-import QICLean.Analysis.Parameter.ViableRefinementParameters
-import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
-import QICLean.Analysis.Subspace.ViableSubspace
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Analysis.InnerProductSpace.PiL2
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalMPS
+public import QICLean.ManyBody.Entropy.Cut.RegionalViability
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalGenerators
+public import QICLean.Analysis.Parameter.ViableRefinementParameters
+public import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
+public import QICLean.Analysis.Subspace.ViableSubspace
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
 # Viability on the whole chain
@@ -33,6 +35,8 @@ and final refinement, lines 1809–1817. The finite-span argument is LVV,
 arXiv:1307.5143v1, Claim `c:2`, lines 520–527.
 -/
 
+@[expose] public section
+
 section FullIntervalViability
 
 section
@@ -41,7 +45,8 @@ open ManyBody (interval mem_interval)
 
 namespace TNLean.MPS.AreaLaw
 
-private def fullIntervalConfigurationEquiv (L q : ℕ) :
+/-- Configurations of the interval `[0, L)` are the configurations of the whole chain. -/
+def fullIntervalConfigurationEquiv (L q : ℕ) :
     (interval L 0 L → Fin q) ≃ (Fin L → Fin q) where
   toFun a v := a ⟨v, mem_interval.mpr ⟨Nat.zero_le _, v.isLt⟩⟩
   invFun a v := a v.val

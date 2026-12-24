@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.Chain
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.AdjacentIntervalMerge
-import Mathlib.Logic.Function.DependsOn
+module
+
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.AdjacentIntervalMerge
+public import Mathlib.Logic.Function.DependsOn
 
 /-!
 # Balanced recursive interval spaces
@@ -73,6 +75,8 @@ This is a choice-based auxiliary for ALVV, arXiv:1602.08828v2, the merge
 construction, lines 1662–1677, and its induction, lines 1777–1817. It asserts
 neither measurable dependence on the children nor an adaptive probability.
 -/
+
+@[expose] public section
 
 section
 

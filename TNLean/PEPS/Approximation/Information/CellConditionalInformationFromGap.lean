@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Information.CoarseInformationFromGap
-import TNLean.PEPS.Approximation.Information.SquareCellConditionalInformation
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+module
+
+public import TNLean.PEPS.Approximation.Information.CoarseInformationFromGap
+public import TNLean.PEPS.Approximation.Information.SquareCellConditionalInformation
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # Cell information from the original spectral gap
@@ -28,6 +30,8 @@ and 304–311, revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits SquareLatticeVertex)
 open scoped Matrix.Norms.L2Operator

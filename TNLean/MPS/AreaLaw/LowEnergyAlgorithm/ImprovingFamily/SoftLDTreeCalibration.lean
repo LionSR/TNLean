@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.Complex.ExponentialBounds
+module
+
+public import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # Parameterized fourth-order soft-truncation scalar calibration (ALVV)
@@ -50,6 +52,8 @@ outside scope and soft-truncation centers satisfy the one-sided lower-estimate c
 * `TNLean.MPS.AreaLaw.ALVV.fourthOrder_cluster_order_and_bond_of_scale`: parameterized sharp
   cluster-expansion truncation order and member MPO bond bound.
 -/
+
+@[expose] public section
 
 namespace TNLean.MPS.AreaLaw.ALVV
 

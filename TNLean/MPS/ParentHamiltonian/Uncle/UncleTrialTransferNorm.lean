@@ -3,17 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Uncle.UncleWallGram
-import QICLean.Algebra.Matrix.MatrixTracePairing
-import QICLean.Channel.KrausMap.KrausCPTP
-import QICLean.Kraus.Wielandt.KrausRectangularComposition
-import QICLean.Channel.Schwarz.RussoDye
-import Mathlib.Logic.Equiv.Fin.Basic
-import TNLean.MPS.ParentHamiltonian.Uncle.UnclePrimitiveTransfer
-import TNLean.MPS.ParentHamiltonian.Uncle.UncleWallGramBounds
-import QICLean.Analysis.TraceInequality.TraceMulBound
-import QICLean.Analysis.Norm.MatrixOperatorSpace
-import QICLean.Channel.Choi.TraceNormNet
+module
+
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleWallGram
+public import QICLean.Algebra.Matrix.MatrixTracePairing
+public import QICLean.Channel.KrausMap.KrausCPTP
+public import QICLean.Kraus.Wielandt.KrausRectangularComposition
+public import QICLean.Channel.Schwarz.RussoDye
+public import Mathlib.Logic.Equiv.Fin.Basic
+public import TNLean.MPS.ParentHamiltonian.Uncle.UnclePrimitiveTransfer
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleWallGramBounds
+public import QICLean.Analysis.TraceInequality.TraceMulBound
+public import QICLean.Analysis.Norm.MatrixOperatorSpace
+public import QICLean.Channel.Choi.TraceNormNet
 
 /-!
 # The exact finite transfer contraction of a two-wall trial
@@ -36,6 +38,8 @@ It also contains the following results.
   `MPSTensor.norm_uncleTwoWallTrial_second_wall_sq_le_mul`: linear norm bounds for an actual trial
   with one pinned wall.
 -/
+
+@[expose] public section
 
 section UncleTrialTransferNorm
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Region.RegionBonds
-import TNLean.PEPS.Tensor.GraphState.GraphDependentCutCoordinates
-import TNLean.PEPS.Injectivity.CutSpace.DependentLiftedCutIntersection
-import TNLean.PEPS.ParentHamiltonian.Region.RegionParentInteraction
+module
+
+public import TNLean.PEPS.Graph.Region.RegionBonds
+public import TNLean.PEPS.Tensor.GraphState.GraphDependentCutCoordinates
+public import TNLean.PEPS.Injectivity.CutSpace.DependentLiftedCutIntersection
+public import TNLean.PEPS.ParentHamiltonian.Region.RegionParentInteraction
 
 /-!
 # Existing regional parent constraints give genuine dependent cut witnesses
@@ -27,6 +29,8 @@ Source: SCP10, arXiv:1001.3807, the regional parent conditions in Theorem 5.4.
 This is the coordinate passage preceding rectangle growth, not the subsequent
 microscopic-parent to four-seam intersection theorem.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators

@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Word.OrderedProduct
-import QICLean.Analysis.Isometry.UnitaryMulVecInner
-import TNLean.MPS.Preparation.Sequential.Sequential
-import Mathlib.LinearAlgebra.Matrix.Kronecker
+module
+
+public import QICLean.Algebra.Word.OrderedProduct
+public import QICLean.Analysis.Isometry.UnitaryMulVecInner
+public import TNLean.MPS.Preparation.Sequential.Sequential
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
 
 /-!
 # The deterministic transition scheme for sequential generation
@@ -66,6 +68,8 @@ around arXiv:quant-ph/0501096, eq. `IsofromT`.
   multiqubit states*, arXiv:quant-ph/0501096, eq. `IsofromT` and the paragraph
   around it, and lines 412--415 of `References/quant-ph_0501096/PhotoMPS.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

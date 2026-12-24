@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockLimitBlockMatching
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockDomainWallEnergy
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockLimitBlockMatching
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockDomainWallEnergy
 
 /-!
 # Anti-translation-invariant domain-wall block non-collision and bijective limit matching
@@ -25,6 +27,8 @@ collide in the limit:
 Source: Schuch–Pérez-García–Cirac, `arXiv:1010.3732`, §II.F & Appendix C;
 Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §5.
 -/
+
+@[expose] public section
 
 noncomputable section
 

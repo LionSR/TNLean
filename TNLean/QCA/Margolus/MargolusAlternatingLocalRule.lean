@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.QCA.Margolus.MargolusUnitaryGates
-import TNLean.QCA.Automorphism.TranslationCovariance
-import Mathlib.Data.Matrix.Basis
-import QICLean.Algebra.Combinatorics.FinSumPermutation
+module
+
+public import TNLean.QCA.Margolus.MargolusUnitaryGates
+public import TNLean.QCA.Automorphism.TranslationCovariance
+public import Mathlib.Data.Matrix.Basis
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # The actual alternating rule on every even-pair observable
@@ -26,6 +28,8 @@ positive integer. See
 The finite local identities here use position-dependent prescribed
 factor coordinates and no translation-covariance premise.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker BigOperators
 

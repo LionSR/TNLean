@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.StandardForm.RawBlockedSourceFactorTransport
+module
+
+public import TNLean.MPS.MPU.StandardForm.RawBlockedSourceFactorTransport
 
 /-!
 # Unconditional two-site standard form, cross-bond gate transport, and composition transport
@@ -52,6 +54,8 @@ for arbitrary, possibly nonminimal, matrix product unitaries:
   (`StandardForm`, Theorem `FundamentalMPU`).
 * `docs/paper-gaps/mpu_canonical_form_full_support.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker ComplexOrder
 

@@ -3,19 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.SoftWordNodeEnergy
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.BalancedIntervalTree
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.HardTruncationResidual
-import QICLean.ManyBody.Entropy.RegionEntropy
-import QICLean.Analysis.Order.QuadraticScalarShift
-import QICLean.ManyBody.Entropy.Cut.RegionalViability
-import QICLean.Spectral.Eigenvalue.CompressionEnergyBounds
-import QICLean.Analysis.TensorProduct.MatrixTensorCoordinates
-import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
-import QICLean.ManyBody.Sites.RegionMatrix
-import QICLean.ManyBody.Entropy.Filter.Optimizer
-import QICLean.ManyBody.Replica.RelativePin
-import TNLean.Algebra.RegionTensorCoordinates
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.SoftWordNodeEnergy
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.BalancedIntervalTree
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.HardTruncationResidual
+public import QICLean.ManyBody.Entropy.RegionEntropy
+public import QICLean.Analysis.Order.QuadraticScalarShift
+public import QICLean.ManyBody.Entropy.Cut.RegionalViability
+public import QICLean.Spectral.Eigenvalue.CompressionEnergyBounds
+public import QICLean.Analysis.TensorProduct.MatrixTensorCoordinates
+public import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
+public import QICLean.ManyBody.Sites.RegionMatrix
+public import QICLean.ManyBody.Entropy.Filter.Optimizer
+public import QICLean.ManyBody.Replica.RelativePin
+public import TNLean.Algebra.RegionTensorCoordinates
 
 /-!
 # Recursive energy estimates on a fixed interval tree
@@ -34,6 +36,8 @@ minima. The family is not identified with literal soft Generate; no
 running-time conclusion follows. See
 `docs/paper-gaps/alvv16_soft_regional_energy_centering.tex`.
 -/
+
+@[expose] public section
 
 section BalancedRegionalEnergy
 

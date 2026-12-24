@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Region.RegionBonds
-import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphOrientedCopyTransport
-import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphOrientedBondRangeSupport
-import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphBondPhysicalCoordinates
-import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondRetraction
+module
+
+public import TNLean.PEPS.Graph.Region.RegionBonds
+public import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphOrientedCopyTransport
+public import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphOrientedBondRangeSupport
+public import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphBondPhysicalCoordinates
+public import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondRetraction
 
 /-!
 # Canonical parent equivalence for arbitrarily oriented copy restoration
@@ -19,6 +21,8 @@ positive copy counts and arbitrary native edge orientations.
 
 Source: SCP10, arXiv:1001.3807, Theorem 5.7 and Section 7, lines 2977–3019.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

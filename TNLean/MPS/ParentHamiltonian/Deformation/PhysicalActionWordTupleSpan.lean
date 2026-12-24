@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Physical.PhysicalRotation
-import TNLean.MPS.ParentHamiltonian.Continuity.CompactBlockParentGap
+module
+
+public import TNLean.MPS.Tensor.Physical.PhysicalRotation
+public import TNLean.MPS.ParentHamiltonian.Continuity.CompactBlockParentGap
 
 /-!
 # Simultaneous word spanning under physical transformations
@@ -18,6 +20,8 @@ of the blocks does not replace its hypothesis.
 
 Source: arXiv:1010.3732, the isometric deformation and Appendix A.
 -/
+
+@[expose] public section
 
 open MPTensor
 

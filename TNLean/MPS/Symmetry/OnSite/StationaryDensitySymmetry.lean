@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.KrausMap.KrausFreedom
-import TNLean.MPS.Tensor.Physical.BlockedPolar
-import QICLean.Algebra.Cohomology.ProjectiveRepresentation
+module
+
+public import QICLean.Channel.KrausMap.KrausFreedom
+public import TNLean.MPS.Tensor.Physical.BlockedPolar
+public import QICLean.Algebra.Cohomology.ProjectiveRepresentation
 
 /-!
 # Symmetry of a unique stationary matrix
@@ -25,6 +27,8 @@ Source context: Cirac, Pérez-García, Schuch and Verstraete, arXiv:2011.12127,
 matrix inherits the virtual symmetry by uniqueness. The normalization used
 here places the density matrix in the fixed space of the adjoint transfer map.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

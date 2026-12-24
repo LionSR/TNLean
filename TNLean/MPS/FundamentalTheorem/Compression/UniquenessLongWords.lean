@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Compression.LongWords
-import TNLean.MPS.FundamentalTheorem.Compression.UniquenessDifferentFlags
+module
+
+public import TNLean.MPS.FundamentalTheorem.Compression.LongWords
+public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessDifferentFlags
 
 /-!
 # Long words and the one-block theorem
@@ -49,6 +51,8 @@ Blueprint `lem:asym_uniq_long_words`, *Long words in a triangular form*, and blu
 asymmetric fundamental theorem of matrix product states*, Lemma 6.7 and Corollaries 6.8, 6.9 and
 6.11.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.DensityOperator.ZCL
+module
+
+public import TNLean.MPS.Operator.DensityOperator.ZCL
 
 /-!
 # Positive-gap length and distance independence for matrix product density operators
@@ -37,6 +39,8 @@ exponents.
   equation `Corr`, lines 490--496, and Definition `DefinitionZCL` with the
   following prose, lines 735--742
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

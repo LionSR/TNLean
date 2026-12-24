@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.Circuit.GHZSeedCircuit
-import TNLean.MPS.Preparation.Circuit.WindowGHZ
-import TNLean.MPS.Preparation.Inhomogeneous.PartialIsometryPreparation
+module
+
+public import TNLean.MPS.Preparation.Circuit.GHZSeedCircuit
+public import TNLean.MPS.Preparation.Circuit.WindowGHZ
+public import TNLean.MPS.Preparation.Inhomogeneous.PartialIsometryPreparation
 
 /-!
 # Inhomogeneous coherent sums of pair products
@@ -24,6 +26,8 @@ are established in `InhomogeneousLongRangeClass` and `InhomogeneousLongRangeWind
 source's concluding remark does not itself state a formal definition of that class.
 See `docs/paper-gaps/mswc24_inhomogeneous_long_range.tex`.
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor QuantumCircuit
 open scoped BigOperators InnerProductSpace

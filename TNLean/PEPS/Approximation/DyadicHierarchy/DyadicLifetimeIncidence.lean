@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Data.Finset.Sum
-import TNLean.PEPS.Approximation.DyadicHierarchy.DyadicHierarchyCounts
+module
+
+public import Mathlib.Data.Finset.Sum
+public import TNLean.PEPS.Approximation.DyadicHierarchy.DyadicHierarchyCounts
 
 /-!
 # Bounded lifetime incidence in the padded dyadic hierarchy
@@ -46,6 +48,8 @@ constructed here; the guide part of the invariant is in
 * Polynomial-PEPS manuscript (Sept 24 2026), §7, `06-geometry.tex`: Proposition 7.1
   `prop:protocol`, item 2 (lines 24–32), and the lifetime argument (lines 572–631).
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.Approximation
 

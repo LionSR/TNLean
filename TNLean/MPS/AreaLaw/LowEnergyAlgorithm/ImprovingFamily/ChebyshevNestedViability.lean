@@ -3,17 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.LowEnergy.ChebyshevViability
-import QICLean.Spectral.LowEnergy.ShiftedLowEnergyCoordinates
-import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
-import QICLean.Analysis.TensorProduct.OperatorPower
-import QICLean.Analysis.Parameter.PolynomialFilterParameters
-import QICLean.Analysis.Parameter.LowDensityCountParameters
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalPolynomialTensorFamily
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.PhysicalLowEnergyCloseness
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentFiveRegionResidual
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.IndependentLowDensityBufferedTargets
-import TNLean.Algebra.RegionTensorCoordinates
+module
+
+public import QICLean.Spectral.LowEnergy.ChebyshevViability
+public import QICLean.Spectral.LowEnergy.ShiftedLowEnergyCoordinates
+public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+public import QICLean.Analysis.TensorProduct.OperatorPower
+public import QICLean.Analysis.Parameter.PolynomialFilterParameters
+public import QICLean.Analysis.Parameter.LowDensityCountParameters
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalPolynomialTensorFamily
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.PhysicalLowEnergyCloseness
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentFiveRegionResidual
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.IndependentLowDensityBufferedTargets
+public import TNLean.Algebra.RegionTensorCoordinates
 
 /-!
 # A Chebyshev filter between nested spectral spaces
@@ -37,6 +39,8 @@ in `exists_sharp_regional_family_of_scalar_budgets` are explicit; boundary and
 short regions require the subsequent interval argument. See
 `docs/paper-gaps/alvv16_low_energy_family_scope.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 

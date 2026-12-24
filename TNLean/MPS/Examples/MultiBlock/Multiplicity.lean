@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.MultiBlock.Running
-import TNLean.MPS.FundamentalTheorem.Compression.RingEmbedding
+module
+
+public import TNLean.MPS.Examples.MultiBlock.Running
+public import TNLean.MPS.FundamentalTheorem.Compression.RingEmbedding
 
 /-!
 # Two copies of one block
@@ -38,6 +40,8 @@ index of the second factor (the block).
 
 *The asymmetric fundamental theorem of matrix product states*, Example 6.13.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

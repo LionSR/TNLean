@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Weyl.PeriodicKernel
-import TNLean.MPS.Examples.PVBS.PVBSPureWindowMatchingVolume
-import TNLean.MPS.ParentHamiltonian.Interaction.PhysicalSectorProjectorTransport
-import Mathlib.RingTheory.RootsOfUnity.Complex
-import TNLean.MPS.Operator.DensityOperator.PeriodicFiniteRepresentation
-import TNLean.MPS.Tensor.Overlap
+module
+
+public import TNLean.MPS.Examples.Weyl.PeriodicKernel
+public import TNLean.MPS.Examples.PVBS.PVBSPureWindowMatchingVolume
+public import TNLean.MPS.ParentHamiltonian.Interaction.PhysicalSectorProjectorTransport
+public import Mathlib.RingTheory.RootsOfUnity.Complex
+public import TNLean.MPS.Operator.DensityOperator.PeriodicFiniteRepresentation
+public import TNLean.MPS.Tensor.Overlap
 
 /-!
 # A fixed interaction with an exceptional short-volume ground line
@@ -28,6 +30,8 @@ conclusion or to general site-dependent matrix product representations.
 Source context: SPWC10, arXiv:0909.5347, Theorem 5, main.tex lines 790--793,
 850--880; PGVWC07, MPSarchive.tex lines 663--671 and 2244--2265.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder MatrixOrder
 open ManyBody.Interaction (translationInvariant)

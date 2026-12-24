@@ -3,8 +3,10 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.Ising.IsingFusionAlgebra
-import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
+module
+
+public import TNLean.MPS.Examples.Ising.IsingFusionAlgebra
+public import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 
 /-!
 # Ising anyon chain: the fusion rule `σ × σ = 1 + ψ`
@@ -60,6 +62,8 @@ over `ℤ[√2]`, sector by sector of the middle label `ρ`.
 The change of bond coordinates was found by solving the intertwiner equations numerically; this
 is a verification record, not the source.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

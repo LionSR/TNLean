@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Representation.Character.UnitaryAlgebra
-import QICLean.Representation.Character.DeltaPositive
-import QICLean.Representation.Character.SemiRegularGroupAlgebra
-import TNLean.PEPS.Injectivity.SemiRegular.BlockMultiplicityRepresentation
+module
+
+public import QICLean.Representation.Character.UnitaryAlgebra
+public import QICLean.Representation.Character.DeltaPositive
+public import QICLean.Representation.Character.SemiRegularGroupAlgebra
+public import TNLean.PEPS.Injectivity.SemiRegular.BlockMultiplicityRepresentation
 
 /-!
 # Matrix blocks of arbitrary semi-regular representations
@@ -20,6 +22,8 @@ representation is semi-regular, retaining one copy of each sector is also semi-r
 Source: SCP10, arXiv:1001.3807, Section 4.1, Definition 4.5, and Section 7,
 lines 2977–3019.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped Matrix Kronecker

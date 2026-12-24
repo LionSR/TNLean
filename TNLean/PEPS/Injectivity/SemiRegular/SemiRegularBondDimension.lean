@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.SemiRegular.TorusSemiRegularEquivalence
-import TNLean.PEPS.Injectivity.SemiRegular.RegularMinimalRepresentation
-import TNLean.PEPS.Injectivity.SemiRegular.TorusSemiRegularStateNorm
+module
+
+public import TNLean.PEPS.Injectivity.SemiRegular.TorusSemiRegularEquivalence
+public import TNLean.PEPS.Injectivity.SemiRegular.RegularMinimalRepresentation
+public import TNLean.PEPS.Injectivity.SemiRegular.TorusSemiRegularStateNorm
 
 /-!
 # Dimensions of the Fourier and single-copy virtual spaces
@@ -24,6 +26,8 @@ finite tori with positive periods. The source treats the lattice geometry more
 generally; see `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 The Fourier cardinal identities themselves have no lattice hypothesis.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 namespace TNLean.PEPS

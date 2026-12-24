@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Cells.AngularAnnularLayers
-import TNLean.PEPS.Approximation.Cells.AngularCellGeometry
+module
+
+public import TNLean.PEPS.Approximation.Cells.AngularAnnularLayers
+public import TNLean.PEPS.Approximation.Cells.AngularCellGeometry
 
 /-!
 # Uniform cell bounds for the literal annular layers
@@ -20,6 +22,8 @@ states*, September 24, 2026, Proposition 3.4, `02-information.tex`, lines
 All Lean proofs are original; no upstream Lean proof text was reused.
 The conditional-information estimate and information reset remain separate.
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.Approximation
 

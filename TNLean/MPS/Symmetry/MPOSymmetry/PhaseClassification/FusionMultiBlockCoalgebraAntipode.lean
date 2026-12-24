@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockWeakHopfAntipodeAxioms
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockWeakHopfAntipodeAxioms
 
 /-!
 # Coalgebra Anti-Homomorphism of the Multi-Block Weak-Hopf Antipode
@@ -19,6 +21,8 @@ Thm. 2.3):
 * `MultiBlockWeakHopfData.antipodeSwapCoprod` and `MultiBlockWeakHopfData.coprod_antipode`:
   `Δ_H(S(X)) = ∑ c^X_{p,q} kron(S(E_q), S(E_p))`, established via convolution associativity.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolSpectralReduction
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.ActionLMatrixGaugeEquiv
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolSpectralReduction
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.ActionLMatrixGaugeEquiv
 
 /-!
 # Multiplicity-`m` spectral fixed-point bases and single-block `L`-symbol gauge algebra
@@ -30,6 +32,8 @@ under general finite fusion-category MPO symmetries with arbitrary fusion multip
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, Sections 3 and 5 (lines 517–605 and
 1551); Schuch–Pérez-García–Cirac, `arXiv:1010.3732`, Section II.F.2.
 -/
+
+@[expose] public section
 
 noncomputable section
 

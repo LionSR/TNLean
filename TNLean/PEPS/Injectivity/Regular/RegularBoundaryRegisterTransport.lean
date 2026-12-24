@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Region.RegionBonds
-import TNLean.PEPS.Injectivity.Regular.RegularCycleControlledSupport
-import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionProjectorCoordinates
+module
+
+public import TNLean.PEPS.Graph.Region.RegionBonds
+public import TNLean.PEPS.Injectivity.Regular.RegularCycleControlledSupport
+public import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionProjectorCoordinates
 
 /-!
 # Independent physical transport of accessible boundary registers
@@ -20,6 +22,8 @@ and the independent two-column swaps in `eq:anyons:chargeon-move-setting`,
 lines 2489–2507. This is the local transport step; no gluing identity or
 factorization of the four-spin charge-motion operation is asserted here.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

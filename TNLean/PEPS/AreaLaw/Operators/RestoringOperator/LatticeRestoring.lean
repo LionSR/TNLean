@@ -3,16 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.TypicalProjectors
-import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
-import QICLean.ManyBody.Entropy.Template.TwoFamilies
-import QICLean.Channel.Dilation.RestoringNorm
-import QICLean.Channel.Dilation.RestoringGroundComponent
-import QICLean.Analysis.Isometry.RestoringVectors
-import QICLean.ManyBody.Entropy.Filter.SchmidtPinning
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.Algebra.PartialTrace
-import QICLean.Entropy.Typical.Density
+module
+
+public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.TypicalProjectors
+public import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
+public import QICLean.ManyBody.Entropy.Template.TwoFamilies
+public import QICLean.Channel.Dilation.RestoringNorm
+public import QICLean.Channel.Dilation.RestoringGroundComponent
+public import QICLean.Analysis.Isometry.RestoringVectors
+public import QICLean.ManyBody.Entropy.Filter.SchmidtPinning
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Entropy.Typical.Density
 
 /-!
 # The restoring operator of the amplification proposition on the lattice
@@ -65,6 +67,8 @@ correction and the final entropy comparison are not treated here.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker ComplexOrder MatrixOrder InnerProductSpace Matrix.Norms.L2Operator

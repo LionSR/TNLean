@@ -3,7 +3,9 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Operator.Product.ActionTensor
+module
+
+public import TNLean.MPS.Operator.Product.ActionTensor
 
 /-!
 # Matrix product operator symmetries: definitions
@@ -55,6 +57,8 @@ from it for injective, scalar-gauge-separated blocks. See
   A. Molnár, *Classifying phases protected by matrix product operator symmetries using matrix
   product states*
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

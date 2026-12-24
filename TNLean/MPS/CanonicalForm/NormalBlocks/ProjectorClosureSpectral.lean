@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.DependentBlockDiagonal
-import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureDecomposition
-import TNLean.MPS.CanonicalForm.Definitions
-import QICLean.Channel.Irreducible.InvariantProjection
-import QICLean.Kraus.Transfer
-import TNLean.MPS.Transfer.Scaling
-import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
-import QICLean.Channel.Irreducible.CollatzWielandt
-import QICLean.Channel.Irreducible.SpectralRadius
+module
+
+public import QICLean.Algebra.Matrix.DependentBlockDiagonal
+public import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureDecomposition
+public import TNLean.MPS.CanonicalForm.Definitions
+public import QICLean.Channel.Irreducible.InvariantProjection
+public import QICLean.Kraus.Transfer
+public import TNLean.MPS.Transfer.Scaling
+public import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
+public import QICLean.Channel.Irreducible.CollatzWielandt
+public import QICLean.Channel.Irreducible.SpectralRadius
 
 /-!
 # Spectral steps of the canonical-form sufficient condition
@@ -41,6 +43,8 @@ retains only the nonzero corners and the structural dimension bound `∑ₖ Dₖ
 The positive-length convention is recorded in
 `docs/paper-gaps/cpsv16_projector_closure_canonical_form.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTensor
-import Mathlib.Algebra.Group.TypeTags.Basic
-import Mathlib.Data.ZMod.Defs
-import Mathlib.LinearAlgebra.Matrix.Permutation
-import Mathlib.Tactic.Group
-import TNLean.Algebra.GInjective
-import TNLean.PEPS.Tensor.Torus.TorusOperatorString
-import TNLean.PEPS.Graph.Holonomy.TorusParallelSection
-import TNLean.PEPS.Tensor.Torus.TorusVirtualString
+module
+
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTensor
+public import Mathlib.Algebra.Group.TypeTags.Basic
+public import Mathlib.Data.ZMod.Defs
+public import Mathlib.LinearAlgebra.Matrix.Permutation
+public import Mathlib.Tactic.Group
+public import TNLean.Algebra.GInjective
+public import TNLean.PEPS.Tensor.Torus.TorusOperatorString
+public import TNLean.PEPS.Graph.Holonomy.TorusParallelSection
+public import TNLean.PEPS.Tensor.Torus.TorusVirtualString
 
 /-!
 # Quantum double models: the primal and dual PEPS tensors
@@ -116,6 +118,8 @@ the whole state; it is proved on tori of width and height at least three. Docume
   N. Schuch, F. Verstraete, *Matrix product states and projected entangled pair states:
   Concepts, symmetries, theorems*
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

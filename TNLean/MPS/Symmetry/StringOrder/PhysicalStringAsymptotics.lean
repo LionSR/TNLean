@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.StringOrder.PureTwistedSpectrum
-import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWTransferDecay
-import QICLean.Channel.Peripheral.Spectrum.AdjointSpectrum
+module
+
+public import TNLean.MPS.Symmetry.StringOrder.PureTwistedSpectrum
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWTransferDecay
+public import QICLean.Channel.Peripheral.Spectrum.AdjointSpectrum
 
 /-!
 # Phase-retaining asymptotics of the physical string correlator
@@ -33,6 +35,8 @@ symmetry branch, the phase-adjusted string differs from the product of its
 physical endpoint coefficients by a geometrically decaying error. These bounds
 retain Jordan blocks and the length-dependent peripheral phase.
 -/
+
+@[expose] public section
 
 section
 

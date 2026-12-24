@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.DoubledHamiltonian.SupportedPhysicalBufferGaussian
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.ManyBody.Sites.SupportedUnitary
+module
+
+public import TNLean.PEPS.Approximation.DoubledHamiltonian.SupportedPhysicalBufferGaussian
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.ManyBody.Sites.SupportedUnitary
 
 /-!
 # The supported unitary of the information reset
@@ -61,6 +63,8 @@ on two replicas, read on the two sheets by
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits)
 open ManyBody (Edge SquareLatticeVertex squareLatticeGraph SquareInteraction)

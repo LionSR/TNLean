@@ -3,14 +3,16 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Algebra.Matrix.MatrixSingleSpan
-import TNLean.MPS.Examples.KramersWannier.KramersWannierSource
-import TNLean.MPS.FundamentalTheorem.OperatorProduct.MPOProduct
-import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
-import TNLean.MPS.Operator.Product.OperatorProduct
-import TNLean.MPS.Operator.Fusion.MPOSymmetry
-import TNLean.MPS.Operator.PairAlphabet
-import QICLean.Kraus.BlockingTransfer
+module
+
+public import QICLean.Algebra.Matrix.MatrixSingleSpan
+public import TNLean.MPS.Examples.KramersWannier.KramersWannierSource
+public import TNLean.MPS.FundamentalTheorem.OperatorProduct.MPOProduct
+public import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
+public import TNLean.MPS.Operator.Product.OperatorProduct
+public import TNLean.MPS.Operator.Fusion.MPOSymmetry
+public import TNLean.MPS.Operator.PairAlphabet
+public import QICLean.Kraus.BlockingTransfer
 
 /-!
 # Kramers–Wannier duality as a matrix product operator bimodule
@@ -79,6 +81,8 @@ with no zero slot (`KWExample.kwSquare_compression`).
   F. Verstraete, *Dualities in one-dimensional quantum lattice models: symmetric Hamiltonians and
   matrix product operator intertwiners*
 -/
+
+@[expose] public section
 
 noncomputable section
 

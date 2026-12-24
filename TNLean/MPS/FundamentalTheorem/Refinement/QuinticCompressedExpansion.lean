@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Refinement.QuinticDimTwoLeftComp
-import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedHighAhat
-import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoDimOneExpansion
-import TNLean.MPS.FundamentalTheorem.Refinement.QutritRootRank
-import TNLean.MPS.FundamentalTheorem.Refinement.RectRankThreeCompression
+module
+
+public import TNLean.MPS.FundamentalTheorem.Refinement.QuinticDimTwoLeftComp
+public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedHighAhat
+public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoDimOneExpansion
+public import TNLean.MPS.FundamentalTheorem.Refinement.QutritRootRank
+public import TNLean.MPS.FundamentalTheorem.Refinement.RectRankThreeCompression
 
 /-!
 # Quintic `(3, 1)`- and `(4, 2)`-compressed word expansion
@@ -31,6 +33,8 @@ de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1, lin
 `(3, 1)`- and `(4, 2)`-compressed subspaces of `M_5(ℂ)`; see
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
+
+@[expose] public section
 
 open Module (finrank)
 open Submodule (mem_map mem_map_of_mem mul_mem_mul)

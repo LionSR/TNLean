@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Region.RegionBonds
-import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphBondPhysicalCoordinates
+module
+
+public import TNLean.PEPS.Graph.Region.RegionBonds
+public import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphBondPhysicalCoordinates
 
 /-!
 # Regional blocks of edge-dependent graph bond transformations
@@ -16,6 +18,8 @@ coefficients of the global operator.
 
 Source: SCP10, arXiv:1001.3807, Section 7, lines 2977–3019.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Transfer.Correlation.StringOrderAux
-import TNLean.MPS.Tensor.Physical.PhysicalRotation
-import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
-import QICLean.Channel.Peripheral.Spectrum.SpectralRadius
-import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
-import Mathlib.Analysis.SpecialFunctions.Complex.Arg
-import TNLean.MPS.Transfer.Correlation.StationaryPhysicalOverlap
-import TNLean.MPS.Symmetry.StringOrder.PhysicalStringEndpoints
+module
+
+public import TNLean.MPS.Transfer.Correlation.StringOrderAux
+public import TNLean.MPS.Tensor.Physical.PhysicalRotation
+public import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
+public import QICLean.Channel.Peripheral.Spectrum.SpectralRadius
+public import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
+public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+public import TNLean.MPS.Transfer.Correlation.StationaryPhysicalOverlap
+public import TNLean.MPS.Symmetry.StringOrder.PhysicalStringEndpoints
 
 /-!
 # Twisted transfer spectrum of pure canonical finitely correlated states
@@ -26,6 +28,8 @@ It also contains the following results.
 * `MPSTensor.stationaryBlockDensity_invariant_iff_spectralRadius_eq_one`: local symmetry of the
   stationary physical density family.
 -/
+
+@[expose] public section
 
 section PureTwistedSpectrum
 

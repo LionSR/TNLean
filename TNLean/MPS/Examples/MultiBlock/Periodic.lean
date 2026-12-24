@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
-import QICLean.Kraus.Injectivity
+module
+
+public import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
+public import QICLean.Kraus.Injectivity
 
 /-!
 # The periodic tensor: irreducible but not normal
@@ -27,6 +29,8 @@ the irreducible tensors from the normal ones.
 
 *The asymmetric fundamental theorem of matrix product states*, equation (1.1).
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

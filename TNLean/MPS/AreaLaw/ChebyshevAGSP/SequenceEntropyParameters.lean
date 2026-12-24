@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.ChebyshevAGSP.SequenceParameters
-import TNLean.MPS.AreaLaw.ChebyshevAGSP.OptimizedInitialScale
-import QICLean.Entropy.Classical.ProbabilityEntropyRankTails
+module
+
+public import TNLean.MPS.AreaLaw.ChebyshevAGSP.SequenceParameters
+public import TNLean.MPS.AreaLaw.ChebyshevAGSP.OptimizedInitialScale
+public import QICLean.Entropy.Classical.ProbabilityEntropyRankTails
 
 /-!
 # Logarithmic rank costs for the actual AKLV sequence
@@ -29,6 +31,8 @@ bound entropy by a universal multiple of the initial logarithmic rank.
 Source: AKLV, arXiv:1301.1162v1, lines 1059--1075. The multiplicative rank
 product is retained, correcting the additive rank summary at line 1053.
 -/
+
+@[expose] public section
 
 section
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.DualHomotopy.SquareDualHomotopy
-import TNLean.PEPS.Tensor.Network.LabelledOpenCoefficient
-import TNLean.PEPS.Tensor.Torus.TorusOperatorString
+module
+
+public import TNLean.PEPS.Graph.DualHomotopy.SquareDualHomotopy
+public import TNLean.PEPS.Tensor.Network.LabelledOpenCoefficient
+public import TNLean.PEPS.Tensor.Torus.TorusOperatorString
 
 /-!
 # Open-boundary flux-string deformation on the finite square lattice
@@ -26,6 +28,8 @@ is assumed, and boundary site tensors need not even be `G`-invariant.
 Source: Schuch, Cirac, and Pérez-García (SCP10), arXiv:1001.3807v3, Definition 6.13
 and Lemma 6.14, local source lines 2166–2214 (bulk open-boundary geometry).
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix
@@ -349,7 +353,8 @@ def squareOpenHead : SquareOpenBond W H → Option (SquareLatticeVertex (W + 1) 
 def squareOpenSiteSet (W H : ℕ) : Set (Option (SquareLatticeVertex (W + 1) (H + 1))) :=
   Set.range some
 
-private def squareTopEndpoint (v : SquareLatticeVertex (W + 1) (H + 1)) :
+/-- The end at `v` of the bond above it. -/
+def squareTopEndpoint (v : SquareLatticeVertex (W + 1) (H + 1)) :
     IncidentEndpoint (squareOpenTail (W := W) (H := H)) squareOpenHead (some v) :=
   if h : v.2.val < H then
     ⟨(.vert (v.1, ⟨v.2.val, h⟩), true), by
@@ -362,7 +367,8 @@ private def squareTopEndpoint (v : SquareLatticeVertex (W + 1) (H + 1)) :
       have hEq : (Fin.last H : Fin (H + 1)) = ⟨y, hy⟩ := Fin.ext (by simp [Fin.last]; omega)
       simp [endpointVertex, squareOpenHead, hEq]⟩
 
-private def squareRightEndpoint (v : SquareLatticeVertex (W + 1) (H + 1)) :
+/-- The end at `v` of the bond to its right. -/
+def squareRightEndpoint (v : SquareLatticeVertex (W + 1) (H + 1)) :
     IncidentEndpoint (squareOpenTail (W := W) (H := H)) squareOpenHead (some v) :=
   if h : v.1.val < W then
     ⟨(.horiz (⟨v.1.val, h⟩, v.2), false), by
@@ -375,7 +381,8 @@ private def squareRightEndpoint (v : SquareLatticeVertex (W + 1) (H + 1)) :
       have hEq : (Fin.last W : Fin (W + 1)) = ⟨x, hx⟩ := Fin.ext (by simp [Fin.last]; omega)
       simp [endpointVertex, squareOpenTail, hEq]⟩
 
-private def squareDownEndpoint (v : SquareLatticeVertex (W + 1) (H + 1)) :
+/-- The end at `v` of the bond below it. -/
+def squareDownEndpoint (v : SquareLatticeVertex (W + 1) (H + 1)) :
     IncidentEndpoint (squareOpenTail (W := W) (H := H)) squareOpenHead (some v) :=
   if h : 0 < v.2.val then
     ⟨(.vert (v.1, ⟨v.2.val - 1, by omega⟩), false), by
@@ -390,7 +397,8 @@ private def squareDownEndpoint (v : SquareLatticeVertex (W + 1) (H + 1)) :
       have hEq : (0 : Fin (H + 1)) = ⟨y, hy⟩ := Fin.ext (by simp; omega)
       simp [endpointVertex, squareOpenTail, hEq]⟩
 
-private def squareLeftEndpoint (v : SquareLatticeVertex (W + 1) (H + 1)) :
+/-- The end at `v` of the bond to its left. -/
+def squareLeftEndpoint (v : SquareLatticeVertex (W + 1) (H + 1)) :
     IncidentEndpoint (squareOpenTail (W := W) (H := H)) squareOpenHead (some v) :=
   if h : 0 < v.1.val then
     ⟨(.horiz (⟨v.1.val - 1, by omega⟩, v.2), true), by

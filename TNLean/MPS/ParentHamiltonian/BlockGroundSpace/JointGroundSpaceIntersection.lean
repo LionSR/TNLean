@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
-import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
-import Mathlib.LinearAlgebra.DFinsupp
-import QICLean.Analysis.Projection.OverlapMatrix
+module
+
+public import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+public import Mathlib.LinearAlgebra.DFinsupp
+public import QICLean.Analysis.Projection.OverlapMatrix
 
 /-!
 # Joint intersection from independent middle support spaces
@@ -27,6 +29,8 @@ finite family of periodic tensors.
 Source: Nachtergaele, arXiv:cond-mat/9410110, Section 4, Proposition
 forintersection and Lemma intersectionequivalence, equations (4.4).
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

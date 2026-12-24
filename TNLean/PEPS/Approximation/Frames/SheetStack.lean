@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Circuit.Party.Sheet.Initialization
-import TNLean.PEPS.Approximation.Frames.FrameRegisters
+module
+
+public import QICLean.Circuit.Party.Sheet.Initialization
+public import TNLean.PEPS.Approximation.Frames.FrameRegisters
 
 /-!
 # The memory of several encoded frames
@@ -49,6 +51,8 @@ reference error on the frames it acts on, because the spectator factors have nor
   658–667 (initialization and the reference vectors); encoded frames, `05-frames.tex`,
   lines 71–96.
 -/
+
+@[expose] public section
 
 noncomputable section
 

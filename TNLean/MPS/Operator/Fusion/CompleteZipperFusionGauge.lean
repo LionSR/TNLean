@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.FinSumPermutation
-import TNLean.MPS.Operator.Fusion.CompleteZipperFusionInverse
+module
+
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
+public import TNLean.MPS.Operator.Fusion.CompleteZipperFusionInverse
 
 /-!
 # Gauge covariance of the complete zipper F-matrices
@@ -47,6 +49,8 @@ in the local mirror of arXiv:1511.08090v2.
 * arXiv:2203.12563, `REsubmission.tex`, lines 415--422 (the induced transformation of the
   $F$-symbols).
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker
 open Matrix

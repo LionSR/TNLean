@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Charge.RegularChargeDetectorMatrix
-import TNLean.PEPS.Injectivity.Regular.RegularSiteGram
-import Mathlib.Logic.Equiv.Prod
-import QICLean.Algebra.Combinatorics.FinSumPermutation
+module
+
+public import TNLean.PEPS.Injectivity.Charge.RegularChargeDetectorMatrix
+public import TNLean.PEPS.Injectivity.Regular.RegularSiteGram
+public import Mathlib.Logic.Equiv.Prod
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Actual shared-leg charge coordinates
@@ -23,6 +25,8 @@ source's original-spin detector is supplied by physical transport separately;
 no six-spin creation or parent-Hamiltonian conclusion is asserted.
 See `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix ComplexOrder

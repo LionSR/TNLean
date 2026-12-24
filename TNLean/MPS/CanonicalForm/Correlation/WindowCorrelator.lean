@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixTracePairing
-import QICLean.Kraus.Transfer
-import TNLean.MPS.Operator.Simple.CommutingForm
-import TNLean.MPS.Tensor.Overlap
-import TNLean.MPS.CanonicalForm.Correlation.ZeroCorrelationLength
-import QICLean.ManyBody.Sites.Placement.PlaceAlong
-import QICLean.ManyBody.Sites.Lattice.Chain
+module
+
+public import QICLean.Algebra.Matrix.MatrixTracePairing
+public import QICLean.Kraus.Transfer
+public import TNLean.MPS.Operator.Simple.CommutingForm
+public import TNLean.MPS.Tensor.Overlap
+public import TNLean.MPS.CanonicalForm.Correlation.ZeroCorrelationLength
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
+public import QICLean.ManyBody.Sites.Lattice.Chain
 
 /-!
 # Correlators of block observables in a translation-invariant matrix product state
@@ -33,6 +35,8 @@ on virtual matrices.
   tensor product of block observables is the composition of the two maps.
 * `inner_mpvState_placeAlong_chainWindow_mul`: the two-window trace formula.
 -/
+
+@[expose] public section
 
 open MPTensor
 

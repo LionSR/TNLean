@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.BNT.Basic
-import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
+module
+
+public import TNLean.MPS.CanonicalForm.BNT.Basic
+public import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
 
 /-!
 # Coefficients of matched sectors
@@ -26,6 +28,8 @@ Let `β` match the basis tensors of two sector decompositions, with
 * arXiv:1606.00608, Appendix MPV, lines 1182--1188.
 * arXiv:2011.12127, Definition 4.2, lines 1846--1850, and lines 1864--1884.
 -/
+
+@[expose] public section
 
 open MPTensor
 

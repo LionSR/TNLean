@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Symmetry.Phases.SameMPOSetReduction
-import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
-import TNLean.MPS.Operator.Product.OperatorProduct
+module
+
+public import TNLean.MPS.MPU.Symmetry.Phases.SameMPOSetReduction
+public import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
+public import TNLean.MPS.Operator.Product.OperatorProduct
 
 /-!
 # Case I even-rank sign-flip path under complex conjugation
@@ -16,6 +18,8 @@ bond-`ℓ²` real unitary commutator path (`exists_caseISignFlipPath`) that flip
 (`caseISignFlip_strictlyEquivalent`).
 See `docs/paper-gaps/mpu_symmetry_path_criterion_blocking.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker BigOperators
 

@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.SourceActualTerminalEntropy
-import TNLean.PEPS.AreaLaw.CollarEntropy.CollarInformation.CollarInformation
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
-import QICLean.ManyBody.Entropy.Typical.CompressedTypicalSiteCoordinates
+module
+
+public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.SourceActualTerminalEntropy
+public import TNLean.PEPS.AreaLaw.CollarEntropy.CollarInformation.CollarInformation
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Ring
+public import QICLean.ManyBody.Entropy.Typical.CompressedTypicalSiteCoordinates
 
 /-!
 # The mutual information measured by the actual sharp entropy expression
@@ -39,6 +41,8 @@ Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 `08-scanner.tex`, lines 900--911 and 936--941, revision
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open ManyBody (abs_log_card_and_selectedSchmidtEntropy_sub_le)
 

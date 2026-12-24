@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointActiveFrame
-import QICLean.Analysis.Norm.MatrixToEuclidean
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointActiveFrame
+public import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Boundary normalization and spectator-core identification on the open chain
@@ -27,6 +29,8 @@ This module proves:
 
 Source: Garre-Rubio–Lootens–Molnár, arXiv:2203.12563v3, Section 5, lines 1695–1777.
 -/
+
+@[expose] public section
 
 open MPTensor ManyBody ManyBody.Interaction
 

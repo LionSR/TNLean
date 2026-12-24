@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixSubspaceFactorization
-import TNLean.MPS.FundamentalTheorem.Compression.UniquenessBlocks
+module
+
+public import QICLean.Algebra.Matrix.MatrixSubspaceFactorization
+public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessBlocks
 
 /-!
 # Two reductions with different flags
@@ -47,6 +49,8 @@ Blueprint chapter *The Multi-Block Asymmetric Fundamental Theorem* (`ch:asymmetr
 `thm:asym_uniq_different_flags`, *Two compressions with different flags*; *The asymmetric
 fundamental theorem of matrix product states*, Theorem 2.2(c).
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

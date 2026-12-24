@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Injective.InsertionRealization
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Injective.InsertionRealization
 
 /-!
 # Coefficient realizations for edge virtual insertions
@@ -17,6 +19,8 @@ algebra comparison.
 Source: arXiv:1804.04964, Section 3, Lemma \(\mathrm{inj\_isomorph}\), lines
 254--582 of `Papers/1804.04964/paper_normal.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

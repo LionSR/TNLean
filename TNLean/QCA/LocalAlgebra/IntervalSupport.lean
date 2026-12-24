@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.QCA.LocalAlgebra.IntervalCoordinates
-import QICLean.ManyBody.Sites.PlacedConfiguration
-import QICLean.ManyBody.Sites.Placement.PlaceAlong
+module
+
+public import TNLean.QCA.LocalAlgebra.IntervalCoordinates
+public import QICLean.ManyBody.Sites.PlacedConfiguration
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
 
 /-!
 # Finite local inclusions in numbered support coordinates
@@ -19,6 +21,8 @@ retained sites. No interval shape of the retained region is required.
 Source: arXiv:1703.09188, Appendix, identity-tensor inclusions,
 lines 2285–2295.
 -/
+
+@[expose] public section
 
 namespace SpinChain
 

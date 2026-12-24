@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockGlobalDimPos
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionHaarCointegral
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockGlobalDimPos
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionHaarCointegral
 
 /-!
 # Single-Block (`s = 1`) Specialization of `MultiBlockWeakHopfData`
@@ -28,6 +30,8 @@ trace collapse directly from ENO Theorem 2.3 global-dimension positivity
 Source: Etingof–Nikshych–Ostrik 2005, Thm. 2.3; Larson–Radford 1988, §§2–3;
 Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §3.
 -/
+
+@[expose] public section
 
 noncomputable section
 

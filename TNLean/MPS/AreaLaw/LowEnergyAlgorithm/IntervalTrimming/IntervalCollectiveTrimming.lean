@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.Chain
-import TNLean.MPS.Tensor.OpenMPS.CutReducedState
-import QICLean.ManyBody.Entropy.Cut.RegionalViability
-import QICLean.Probability.Sampling.ViableSubspaceBootstrap
-import QICLean.ManyBody.Subspace.Trimming
-import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
-import QICLean.ManyBody.Subspace.Sampling.CanonicalHalfSamplingParent
-import QICLean.ManyBody.Subspace.Sampling.StoppedHalfSamplingSeed
+module
+
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import TNLean.MPS.Tensor.OpenMPS.CutReducedState
+public import QICLean.ManyBody.Entropy.Cut.RegionalViability
+public import QICLean.Probability.Sampling.ViableSubspaceBootstrap
+public import QICLean.ManyBody.Subspace.Trimming
+public import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
+public import QICLean.ManyBody.Subspace.Sampling.CanonicalHalfSamplingParent
+public import QICLean.ManyBody.Subspace.Sampling.StoppedHalfSamplingSeed
 
 /-!
 # Collective trimming on an arbitrary interval
@@ -66,6 +68,8 @@ proof of `t:alg1`, lines 1801–1813.
 `2 ξ √(m b)`; see
 https://sirui-lu.com/QICLean/paper-gaps/alvv16_trimming_constant.pdf.
 -/
+
+@[expose] public section
 
 section
 

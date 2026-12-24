@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Stationary.UpperTriangularDecomp
-import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
-import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalOpenInteractionExpectation
-import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
-import TNLean.QCA.QuasiLocal.IntervalTranslation
+module
+
+public import TNLean.MPS.ParentHamiltonian.Stationary.UpperTriangularDecomp
+public import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalOpenInteractionExpectation
+public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
+public import TNLean.QCA.QuasiLocal.IntervalTranslation
 
 /-!
 # Diagonal periodic support of translation-invariant GVBS boundary states
@@ -27,6 +29,8 @@ Source: Fannes--Nachtergaele--Werner (1992), Lemma 3.5 and Proposition 3.7;
 Nachtergaele, arXiv:cond-mat/9410110, Section 3, equations (3.1)--(3.5),
 lines 1387--1451.
 -/
+
+@[expose] public section
 
 open MPTensor SpinChain
 open SpinSystem (quasiLocalTranslation)

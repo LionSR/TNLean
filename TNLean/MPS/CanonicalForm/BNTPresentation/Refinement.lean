@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.BNTPresentation.Characterization
-import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
-import TNLean.MPS.Transfer.Scaling
+module
+
+public import TNLean.MPS.CanonicalForm.BNTPresentation.Characterization
+public import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
+public import TNLean.MPS.Transfer.Scaling
 
 /-!
 # BNT refinements of CPSV canonical form
@@ -18,6 +20,8 @@ representatives, in which a copy has its original weight times its phase.
 The phase classes follow arXiv:1606.00608, lines 265--301 and 1135--1146; the gauge witnesses
 follow lines 1080--1117.
 -/
+
+@[expose] public section
 
 open MPTensor
 open scoped Matrix BigOperators

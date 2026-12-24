@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
-import TNLean.MPS.RFP.AppendixBTwoSiteBasicSupport
-import TNLean.MPS.RFP.ResidualWordSpan
-import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
+module
+
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
+public import TNLean.MPS.RFP.AppendixBTwoSiteBasicSupport
+public import TNLean.MPS.RFP.ResidualWordSpan
+public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
 
 /-!
 # Two-site support of a residual-isometry family
@@ -21,6 +23,8 @@ source isometry equation.
 Source: arXiv:1606.00608, equations `III_CFI_RFP` and `eq:III_isometry`, lines
 543--555, and equations (3.16)--(3.18), lines 549--578.
 -/
+
+@[expose] public section
 
 open MPTensor
 

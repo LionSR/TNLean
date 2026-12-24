@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Kraus.Wielandt.SpanGrowth.InvertibleWordSpan
-import QICLean.Kraus.Wielandt.QuantumWielandt
-import TNLean.MPS.Transfer.Primitivity.Definitions
-import Mathlib.LinearAlgebra.Dimension.Finrank
-import TNLean.MPS.Tensor
+module
+
+public import QICLean.Kraus.Wielandt.SpanGrowth.InvertibleWordSpan
+public import QICLean.Kraus.Wielandt.QuantumWielandt
+public import TNLean.MPS.Transfer.Primitivity.Definitions
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import TNLean.MPS.Tensor
 
 /-!
 # Invertible-element word span growth for MPS tensors
@@ -17,6 +19,8 @@ word-span growth. The underlying algebra is stated in `namespace Kraus` and
 uses `Kraus.IsNormal` directly. The MPS-specific rank,
 normality, and index consequences remain here.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators
 open Matrix

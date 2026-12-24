@@ -3,7 +3,9 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
+module
+
+public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 
 /-!
 # Example C: a repeated block with a nontrivial extension
@@ -41,15 +43,17 @@ source.
   direct sum `A ⊕ A`.
 -/
 
+@[expose] public section
+
 open scoped Matrix
 
 namespace MPSTensor
 
 /-- The target slots of Example C: both copies of the repeated block. -/
-private abbrev RepS : Finset (Fin 2) := Finset.univ
+abbrev RepS : Finset (Fin 2) := Finset.univ
 
 /-- The bond dimension of each copy: the scalar target is one-dimensional. -/
-private abbrev RepD : Fin 2 → ℕ := fun _ => 1
+abbrev RepD : Fin 2 → ℕ := fun _ => 1
 
 /-- The scalar normal target of Example C: `A^1 = (1)`, `A^2 = (2)` (P5 note, Example C,
 `ex:p5ft-jordan`). -/

@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Uncle.UncleGroundSpace
+module
+
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleGroundSpace
 
 /-!
 # Two-domain-wall trial vectors and interior local cancellation
@@ -21,6 +23,8 @@ lines 1196–1296. The source asymptotic argument additionally uses the
 normalized standard form in lines 254–282 and 773–787. No norm growth,
 energy asymptotic or gaplessness conclusion is asserted here.
 -/
+
+@[expose] public section
 
 noncomputable section
 

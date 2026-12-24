@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.GeneralizeDecide
-import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Instance
-import TNLean.MPS.Operator.Product.DiagonalDressing
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.Associator
+module
+
+public import QICLean.Algebra.Combinatorics.GeneralizeDecide
+public import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Instance
+public import TNLean.MPS.Operator.Product.DiagonalDressing
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.Associator
 
 /-!
 # Anomalous `ℤ₂ × ℤ₂` symmetry: an exact representation by normal tensors
@@ -60,6 +62,8 @@ type-II class, recorded with their exact checks in
 `Notes/OpenProblemsTN/checks/asym_z2z2_typeIII_data.md`, Sections 1--3; these are verification
 records, not the source.
 -/
+
+@[expose] public section
 
 noncomputable section
 

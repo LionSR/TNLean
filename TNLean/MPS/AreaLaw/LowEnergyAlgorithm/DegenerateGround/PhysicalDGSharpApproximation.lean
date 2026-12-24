@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.SharpApproximationParameters
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGViability
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.IndependentPhysicalDGPower
-import QICLean.Channel.Schmidt.ViableSubspaceSchmidtRank
-import TNLean.MPS.Tensor.OpenMPS.NormalizedSequentialApproximation
-import QICLean.Analysis.Real.LogRankRounding
-import QICLean.ManyBody.Entropy.ViableSubspaceEntropy
-import QICLean.Channel.Schmidt.MaximalOverlap
-import QICLean.Analysis.TraceNorm.PureStateTraceDistance
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.SharpApproximationParameters
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGViability
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.IndependentPhysicalDGPower
+public import QICLean.Channel.Schmidt.ViableSubspaceSchmidtRank
+public import TNLean.MPS.Tensor.OpenMPS.NormalizedSequentialApproximation
+public import QICLean.Analysis.Real.LogRankRounding
+public import QICLean.ManyBody.Entropy.ViableSubspaceEntropy
+public import QICLean.Channel.Schmidt.MaximalOverlap
+public import QICLean.Analysis.TraceNorm.PureStateTraceDistance
 
 /-!
 # The explicit sharp logarithmic-rank estimate
@@ -51,6 +53,8 @@ It also contains the following results.
 * `TNLean.MPS.AreaLaw.exists_physical_dg_designated_isOpenMPS_approximation`: one physical matrix
   product approximant with a sharper designated cut, strict overlap, and trace-distance accuracy.
 -/
+
+@[expose] public section
 
 section PhysicalDGApproximation
 

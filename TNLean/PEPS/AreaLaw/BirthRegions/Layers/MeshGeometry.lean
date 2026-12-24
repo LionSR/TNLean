@@ -3,16 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.Layers.BeltMarks
-import QICLean.ManyBody.Sites.Template.Defs
-import Mathlib.LinearAlgebra.AffineSpace.AffineSubspace.Basic
-import Mathlib.Topology.MetricSpace.Pseudo.Constructions
-import Mathlib.Analysis.Convex.Between
-import Mathlib.Analysis.Normed.Affine.Convex
-import TNLean.PEPS.AreaLaw.BirthRegions.Layers.LocalLayers
-import QICLean.ManyBody.Sites.Template.DistanceLayers
-import TNLean.PEPS.AreaLaw.BirthRegions.Layers.AdjacentScales
-import QICLean.ManyBody.Sites.Dyadic.LayerPartition
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.BeltMarks
+public import QICLean.ManyBody.Sites.Template.Defs
+public import Mathlib.LinearAlgebra.AffineSpace.AffineSubspace.Basic
+public import Mathlib.Topology.MetricSpace.Pseudo.Constructions
+public import Mathlib.Analysis.Convex.Between
+public import Mathlib.Analysis.Normed.Affine.Convex
+public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.LocalLayers
+public import QICLean.ManyBody.Sites.Template.DistanceLayers
+public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.AdjacentScales
+public import QICLean.ManyBody.Sites.Dyadic.LayerPartition
 
 /-!
 # Separation on the quarter mesh
@@ -55,6 +57,8 @@ It also contains the following results.
   `TNLean.PEPS.AreaLaw.Geometry.dyadicNeighborhood_dist_later_layer_fineScale`: actual layers and
   meshes near a fine-cell mark.
 -/
+
+@[expose] public section
 
 open ManyBody (IsAllowedSlope dyadicCell dyadicCell_subset_dyadicLayer_of_mem_fineLayerIndices
   dyadicLayer dyadicLayer_dist_lower dyadicNeighborhood dyadicNeighborhood_exists_dist_le

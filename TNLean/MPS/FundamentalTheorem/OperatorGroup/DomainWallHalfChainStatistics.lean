@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWallHalfChain
+module
+
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWallHalfChain
 
 /-!
 # Triple-exchange statistics of open-leg half-chain domain-wall operators
@@ -45,6 +47,8 @@ this resolves `docs/paper-gaps/gs24_domain_wall_half_string_gluing.tex`.
 - [arXiv:2405.00439](https://arxiv.org/abs/2405.00439) -- Garre-Rubio, Schuch,
   *Fractional domain wall statistics in spin chains with anomalous symmetries*
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

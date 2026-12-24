@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfRepS3
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockWeightedCanonicalParentPath
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfRepS3
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockWeightedCanonicalParentPath
 
 /-!
 # Unequal-bond bidirectional multi-block fixed-`F` phase classification and `Rep(S₃)` corollary
@@ -45,6 +47,8 @@ necessity without pointwise bounded-bond exact-MPS ground lines remain open. Doc
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §§3 & 5 (`defphase`, lines 517–605,
 1240–1331, 1551–1777) and Appendix B (lines 2463–2466).
 -/
+
+@[expose] public section
 
 noncomputable section
 

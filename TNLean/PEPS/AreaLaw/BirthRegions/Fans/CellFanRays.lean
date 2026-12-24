@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFanCycle
-import Mathlib.Analysis.Normed.Affine.Convex
-import Mathlib.Analysis.Normed.Module.Ray
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRunContacts
-import Mathlib.Analysis.Convex.Between
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFanCycle
+public import Mathlib.Analysis.Normed.Affine.Convex
+public import Mathlib.Analysis.Normed.Module.Ray
+public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRunContacts
+public import Mathlib.Analysis.Convex.Between
 
 /-!
 # Directed rays and radial restrictions of actual cell fans
@@ -38,6 +40,8 @@ Manuscript file:
 `build/sections/10-geometry.tex`.
 Independently proved from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.AreaLaw.Geometry
 
@@ -125,7 +129,7 @@ Source: Section 11, `prop:two-families`, lines 299–323, and
 noncomputable def cellFanRay (o : ℝ × ℝ) (ℓ : ℕ) (z : ℤ × ℤ)
     (split : Fin 4 → Bool) (s : CellFanSlot split) : Module.Ray ℝ (ℝ × ℝ) :=
   rayOfNeZero ℝ (cellFanEnd o ℓ z split s - cellFanCenter o ℓ z)
-    (end_ne_zero o ℓ z split s)
+    (by exact end_ne_zero o ℓ z split s)
 
 /-- Distinct actual fan slots determine distinct directed rays.
 Source: Section 11, `prop:two-families`, lines 299–323, and

@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicFamilyInteractionCriterion
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicSectorRepresentatives
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicGroundSpaceIndependence
-import TNLean.MPS.ParentHamiltonian.Interaction.PrimitiveFamilyIntersection
+module
+
+public import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicFamilyInteractionCriterion
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicSectorRepresentatives
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicGroundSpaceIndependence
+public import TNLean.MPS.ParentHamiltonian.Interaction.PrimitiveFamilyIntersection
 
 /-!
 # Canonical interactions for periodic families
@@ -29,6 +31,8 @@ Source: Nachtergaele, arXiv:cond-mat/9410110, Section 4, Proposition
 forintersection, Lemma existenceinteraction, Theorems 1.1--1.2, and
 Section 6, lines 2649--2675.
 -/
+
+@[expose] public section
 
 open MPTensor
 

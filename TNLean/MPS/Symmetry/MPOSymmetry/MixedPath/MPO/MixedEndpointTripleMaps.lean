@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPO
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPO
 
 /-!
 # Matching-sector maps on three virtual legs
@@ -17,6 +19,8 @@ These elementary contractions serve the actual action and fusion trees in
 GLM23, `REsubmission.tex`, lines 1667--1685. They do not assume a comparison
 matrix, scalarity, injectivity, or equality of endpoint symbols.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

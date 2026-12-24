@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedUnitaryGauge
-import TNLean.MPS.Operator.Boundary.BoundaryClosedness
-import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedUnitaryGauge
+public import TNLean.MPS.Operator.Boundary.BoundaryClosedness
+public import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
 
 /-!
 # Sharp necessity of unitary action gauges on the arbitrary-alphabet mixed path
@@ -39,17 +41,17 @@ This file settles the sharpness of that unitary-gauge hypothesis:
    the two-site boundary ranges of the common operators cannot be closed under
    conjugate transposition.
 
-The canonical-form counterexample showing that non-unitary representations need
-not have unitary-up-to-scalar gauges lives in
-`CanonicalNonunitaryGaugeCounterexample`.
+A canonical-form counterexample with a non-unitary representation, whose gauges are not unitary up
+to scalars, is in `CanonicalNonunitaryGaugeCounterexample`.
 
 Source context: Garre-Rubio–Lootens–Molnár, arXiv:2203.12563v3, Section 5,
 `REsubmission.tex`, lines 1240–1246, 1600–1631, and 1687–1692;
 see `docs/paper-gaps/glm23_mixed_path_parent_commutation.tex`.
 -/
 
-open scoped Matrix BigOperators ComplexOrder
+@[expose] public section
 
+open scoped Matrix BigOperators ComplexOrder
 open ManyBody
 open MPOTensor.PhysicalSectorFactorization
 

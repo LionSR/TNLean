@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Data.Matrix.Block
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Topology.Instances.Matrix
+module
+
+public import Mathlib.Data.Matrix.Block
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Topology.Instances.Matrix
 
 /-!
 # Interpolation of two maximally entangled bonds
@@ -22,6 +24,8 @@ Section II.F.2, equation `eq:sym:omega-gamma`.
 This module establishes the nonvanishing of the interpolating bond. The
 commuting parent Hamiltonian and its uniform gap require separate arguments.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

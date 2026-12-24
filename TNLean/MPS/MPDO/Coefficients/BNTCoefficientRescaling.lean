@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPDO.Coefficients.BNTCoefficients
-import QICLean.Algebra.Combinatorics.FinSumPermutation
+module
+
+public import TNLean.MPS.MPDO.Coefficients.BNTCoefficients
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Representative rescaling of BNT coefficients
@@ -22,6 +24,8 @@ Source: `Notes/OpenProblemsTN/followup/asymmetric_mpoa/sections/rfp_symmetry_bri
 equation `bridge:rescaling`, using the coefficients of arXiv:1606.00608,
 Theorem IV.13(ii).
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder
 

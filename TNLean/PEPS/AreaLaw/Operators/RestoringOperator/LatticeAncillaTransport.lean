@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.AncillaTransport
-import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.LatticeRestoring
-import QICLean.Algebra.PartialTrace
-import QICLean.Analysis.Isometry.RestoringVectors
-import QICLean.Entropy.Typical.Density
-import QICLean.Analysis.Norm.MatrixKroneckerContraction
-import QICLean.Analysis.Norm.RootChannel
+module
+
+public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.AncillaTransport
+public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.LatticeRestoring
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Analysis.Isometry.RestoringVectors
+public import QICLean.Entropy.Typical.Density
+public import QICLean.Analysis.Norm.MatrixKroneckerContraction
+public import QICLean.Analysis.Norm.RootChannel
 
 /-!
 # The restoring operator with the two ancillary copies as spectators
@@ -58,6 +60,8 @@ read on `e'` and a blank on the physical target.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker ComplexOrder MatrixOrder InnerProductSpace Matrix.Norms.L2Operator

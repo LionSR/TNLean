@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Circuit.Model.Measurement
-import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
+module
+
+public import QICLean.Circuit.Model.Measurement
+public import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
 
 /-!
 # Exact preparation of the periodic state on short chains
@@ -26,6 +28,8 @@ exactly, in depth linear in `N`.
 The source does not treat chains shorter than the block length: its proof of Theorem 1 takes
 `N` "such that we have a large number of blocks".
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor
 open scoped BigOperators ComplexOrder InnerProductSpace

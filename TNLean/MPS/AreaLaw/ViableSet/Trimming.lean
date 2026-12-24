@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.VaryingBond.SequentialTruncation
-import TNLean.MPS.Tensor.OpenMPS.SupportedCutRank
-import QICLean.Channel.Schmidt.Trimming
-import QICLean.ManyBody.Entropy.Cut.RightLocalLift
+module
+
+public import TNLean.MPS.Tensor.VaryingBond.SequentialTruncation
+public import TNLean.MPS.Tensor.OpenMPS.SupportedCutRank
+public import QICLean.Channel.Schmidt.Trimming
+public import QICLean.ManyBody.Entropy.Cut.RightLocalLift
 
 /-!
 # Trimming a chain vector across one cut
@@ -53,6 +55,8 @@ every vector vanishes, and the statements hold trivially.
   decomposition across a cut, lines 322–323; trimming, lines 330–333; Lemma `l:trim1`,
   lines 531–542; Lemma `l:trim2` and its proof, lines 544–553.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker

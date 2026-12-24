@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveThreeBoundaryTrace
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductRealization
-import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportSALTransport
-import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
+module
+
+public import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveThreeBoundaryTrace
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductRealization
+public import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportSALTransport
+public import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
 
 /-!
 # Retained coordinates for cyclic-active fourth-region marginals
@@ -36,6 +38,8 @@ hold for arbitrary sector words over `Fin F.sectorCount`. See
 
 * arXiv:1606.00608, Appendix C.2, Proposition 4to2, lines 1606--1617.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder Kronecker
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Guides.DyadicBlockFootprints
-import TNLean.PEPS.Approximation.Guides.DyadicConicalFootprints
+module
+
+public import TNLean.PEPS.Approximation.Guides.DyadicBlockFootprints
+public import TNLean.PEPS.Approximation.Guides.DyadicConicalFootprints
 
 /-!
 # Footprint ratios of the sampled guides
@@ -56,6 +58,8 @@ Distances are ambient sup distances: `ℝ × ℝ` carries the maximum metric.
   481–505), the direct repainting (lines 507–527), the resizing (lines 529–541) and the order of
   the constants (lines 559–563).
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.Approximation
 

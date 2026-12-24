@@ -3,11 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Region.RegionBonds
-import TNLean.PEPS.Injectivity.Flux.TorusTranslatedFluxMove
-import TNLean.PEPS.Injectivity.Flux.RegularCyclePhysicalFluxCreation
-import TNLean.PEPS.Injectivity.Regular.RegularCoherentGlobalTransport
-import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleGlobalFluxMove
+module
+
+public import TNLean.PEPS.Graph.Region.RegionBonds
+public import TNLean.PEPS.Injectivity.Flux.TorusTranslatedFluxMove
+public import TNLean.PEPS.Injectivity.Flux.RegularCyclePhysicalFluxCreation
+public import TNLean.PEPS.Injectivity.Regular.RegularCoherentGlobalTransport
+public import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleGlobalFluxMove
+
 /-!
 # Creating an opposite flux pair at every torus position
 
@@ -45,6 +48,8 @@ covering every translated position including both seams. All statements
 concern actual contractions without an energy or parent-Hamiltonian
 membership assertion, as recorded in the same paper-gap note.
 -/
+
+@[expose] public section
 
 section
 
@@ -250,7 +255,7 @@ theorem IsGIsometric.exists_unitary_torusTranslatedPhysicalFluxCreation
     split_ifs
     · rfl
     · exact centralizer_inv g
-  refine ⟨W,hW,fun θ => ?_⟩
+  refine ⟨W, by convert hW, fun θ => ?_⟩
   have h := hact θ
   rw [hone,hc] at h
   have hi (z : G) : regularTreeCycleAssignment (R v) (T v)
@@ -308,7 +313,7 @@ theorem IsGIsometric.exists_unitary_torusTranslatedGlobalFluxCreation
     split_ifs
     · rfl
     · exact centralizer_inv g
-  refine ⟨W,hW,hglobal,fun u => ?_⟩
+  refine ⟨W, by convert hW, by convert hglobal, fun u => ?_⟩
   have h := hact u
   rw [hone,hc] at h
   have hi (z : G) : regularTreeCycleAssignment (R v) (T v)

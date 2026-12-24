@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Gap.Filtration.WholeIncrementSpectatorTransport
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.EmbeddedC2
+module
+
+public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.WholeIncrementSpectatorTransport
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.EmbeddedC2
 
 /-!
 # Sparse grouped open-chain energy bounds
@@ -19,6 +21,8 @@ These are quantitative consequences of Nachtergaele,
 arXiv:cond-mat/9410110, Theorem 2.1(ii), lines 1131--1136, and the
 three-interval projector estimate of Section 6, Lemma `commutation` (ii).
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder InnerProductSpace MatrixOrder
 

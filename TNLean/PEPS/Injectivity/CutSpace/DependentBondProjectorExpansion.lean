@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.Network.DependentBond.DependentBondNetwork
-import TNLean.Algebra.GInjective
-import QICLean.Representation.Character.TensorProduct
+module
+
+public import TNLean.Network.DependentBond.DependentBondNetwork
+public import TNLean.Algebra.GInjective
+public import QICLean.Representation.Character.TensorProduct
 
 /-!
 # Canonical projector contractions with different bond dimensions
@@ -23,6 +25,8 @@ endpoint incidences throughout.
 Source: Schuch, Cirac, Pérez-García, arXiv:1001.3807, Definition 5.1 and the
 projector contraction in Theorem 5.9, lines 1582–1621.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix

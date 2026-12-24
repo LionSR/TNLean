@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Region.RegionBonds
-import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphOrientedAveragingBondState
-import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBoundaryTransport
-import TNLean.PEPS.ParentHamiltonian.GInjective.MixedPhysicalProductMap
-import TNLean.PEPS.Injectivity.SemiRegular.BlockMultiplicityRepresentation
+module
+
+public import TNLean.PEPS.Graph.Region.RegionBonds
+public import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphOrientedAveragingBondState
+public import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBoundaryTransport
+public import TNLean.PEPS.ParentHamiltonian.GInjective.MixedPhysicalProductMap
+public import TNLean.PEPS.Injectivity.SemiRegular.BlockMultiplicityRepresentation
 
 /-!
 # Arbitrary-copy transport for arbitrarily oriented open regions
@@ -20,6 +22,8 @@ arbitrary virtual boundary data in both directions.
 Source: SCP10, arXiv:1001.3807, Section 4.1 and Section 7,
 lines 2977–3019, extended to arbitrary positive copy multiplicities.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

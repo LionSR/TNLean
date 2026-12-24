@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.Inhomogeneous.PartialIsometryPreparation
-import TNLean.MPS.Preparation.Circuit.ShortChainPreparation
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import QICLean.Analysis.Real.PowerExponential
+module
+
+public import TNLean.MPS.Preparation.Inhomogeneous.PartialIsometryPreparation
+public import TNLean.MPS.Preparation.Circuit.ShortChainPreparation
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import QICLean.Analysis.Real.PowerExponential
 
 /-!
 # Inhomogeneous preparation with finitely many short rings
@@ -63,6 +65,8 @@ finite set `N < 3D`, not for arbitrarily long chains.
 * arXiv:2307.01696, paragraphs "The sequential-RG circuit" (including its footnote on
   non-injective tensors) and "Inhomogeneous short-range correlated MPS".
 -/
+
+@[expose] public section
 
 section InhomogeneousSequence
 

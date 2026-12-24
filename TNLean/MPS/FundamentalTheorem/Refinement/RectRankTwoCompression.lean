@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularLowRank
-import TNLean.MPS.FundamentalTheorem.Refinement.QuarticWordExpansion
+module
+
+public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularLowRank
+public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticWordExpansion
 
 /-!
 # Rectangular rank-at-most-two compression
@@ -29,6 +31,8 @@ lines 715--818:
 rank-`≤ 2` compression foundation for arXiv:1708.00029, Theorem 4.1; see
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
+
+@[expose] public section
 
 open Module (finrank)
 open Submodule (finrank_mono mem_map mem_map_of_mem)

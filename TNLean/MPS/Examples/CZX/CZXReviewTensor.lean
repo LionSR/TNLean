@@ -3,9 +3,11 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.CZX.CZXUnitary
-import TNLean.MPS.Examples.CZX.CZXSquare
-import TNLean.MPS.Examples.CZX.CZXNormalizationAudit
+module
+
+public import TNLean.MPS.Examples.CZX.CZXUnitary
+public import TNLean.MPS.Examples.CZX.CZXSquare
+public import TNLean.MPS.Examples.CZX.CZXNormalizationAudit
 
 /-!
 # The CZX matrix product unitary of the review: the tensor and its square
@@ -67,6 +69,8 @@ exchanged, of the tensor `CZXCompression.czxTensor` of `CZXTensor`, whose operat
   *Two-dimensional symmetry-protected topological orders and their protected gapless edge
   excitations*
 -/
+
+@[expose] public section
 
 noncomputable section
 

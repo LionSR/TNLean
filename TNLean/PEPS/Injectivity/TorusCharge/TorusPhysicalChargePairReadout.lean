@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Charge.RegularChargePairSectors
-import TNLean.PEPS.Injectivity.TorusCharge.TorusPhysicalChargePairCreation
-import TNLean.PEPS.Graph.Plaquette.VerticalTwoPlaquetteGeometry
-import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
+module
+
+public import TNLean.PEPS.Injectivity.Charge.RegularChargePairSectors
+public import TNLean.PEPS.Injectivity.TorusCharge.TorusPhysicalChargePairCreation
+public import TNLean.PEPS.Graph.Plaquette.VerticalTwoPlaquetteGeometry
+public import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
 
 /-!
 # Two-spin charge readout of the actual prepared six-spin pair
@@ -25,6 +27,8 @@ lower and middle chords with its top and middle internal references.
 See `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 noncomputable section
 open scoped BigOperators Matrix ComplexOrder
@@ -36,8 +40,8 @@ local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 
 local notation "R" => verticalTwoPlaquetteRegion
-private abbrev e₀ (v : X) := (verticalTwoPlaquetteCycleBond v 0).val
-private abbrev e₁ (v : X) := (verticalTwoPlaquetteCycleBond v 1).val
+local notation:max "e₀" v:max => Subtype.val (verticalTwoPlaquetteCycleBond v 0)
+local notation:max "e₁" v:max => Subtype.val (verticalTwoPlaquetteCycleBond v 1)
 local notation "A" => torusIncidentSite (width := width) (height := height)
 
 open scoped Classical in

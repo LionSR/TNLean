@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Calculus.MatrixEntrywiseDeriv
-import QICLean.Analysis.Calculus.MatrixFrameDeriv
-import QICLean.Analysis.Calculus.MatrixLinearODE
-import TNLean.MPS.Symmetry.MPOSymmetry.Action.BoundaryActionLMatrixGauge
-import QICLean.Analysis.Exponential.UnitaryEvolution
+module
+
+public import QICLean.Analysis.Calculus.MatrixEntrywiseDeriv
+public import QICLean.Analysis.Calculus.MatrixFrameDeriv
+public import QICLean.Analysis.Calculus.MatrixLinearODE
+public import TNLean.MPS.Symmetry.MPOSymmetry.Action.BoundaryActionLMatrixGauge
+public import QICLean.Analysis.Exponential.UnitaryEvolution
 
 /-!
 # The L-symbols along a differentiable symmetric path
@@ -82,6 +84,8 @@ This is a scope restriction of GLM23, arXiv:2203.12563v3, Section 5.2,
 line 1551: the source does not state boundedness or continuous
 differentiability of the generators.
 -/
+
+@[expose] public section
 
 section
 

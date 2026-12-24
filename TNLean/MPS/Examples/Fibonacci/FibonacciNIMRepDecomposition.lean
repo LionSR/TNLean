@@ -3,8 +3,10 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.Fibonacci.FibonacciNIMRepClassification
-import Mathlib.LinearAlgebra.Matrix.Block
+module
+
+public import TNLean.MPS.Examples.Fibonacci.FibonacciNIMRepClassification
+public import Mathlib.LinearAlgebra.Matrix.Block
 
 /-!
 # Fibonacci representations as direct sums of the regular representation
@@ -43,6 +45,8 @@ their gauge equivalence to the Fibonacci F-symbols.
 **Scope restriction (periodic boundary):** the input is the periodic symmetry condition
 of lines 567--568, as documented in `docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

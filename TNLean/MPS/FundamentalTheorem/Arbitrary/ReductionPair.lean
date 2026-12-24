@@ -3,21 +3,23 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Order.JordanHolder
-import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
-import QICLean.Algebra.Module.Subquotient
-import QICLean.Spectral.Eigenvalue.WordAlgebra
-import TNLean.MPS.Tensor.Reduction.ReductionResidual
-import TNLean.MPS.Tensor.Words.TracePairing
-import TNLean.MPS.FundamentalTheorem.Compression.AdmissibleBlock
-import TNLean.MPS.FundamentalTheorem.Arbitrary.ArbitraryTensor
-import TNLean.MPS.FundamentalTheorem.Arbitrary.Basic
-import TNLean.MPS.FundamentalTheorem.Arbitrary.FlagExistence
-import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
-import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
-import TNLean.MPS.FundamentalTheorem.WordModule.ReachableSubspace
-import TNLean.MPS.FundamentalTheorem.Compression.UniquenessAllReductions
-import TNLean.MPS.FundamentalTheorem.Compression.LabelledFlag
+module
+
+public import Mathlib.Order.JordanHolder
+public import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
+public import QICLean.Algebra.Module.Subquotient
+public import QICLean.Spectral.Eigenvalue.WordAlgebra
+public import TNLean.MPS.Tensor.Reduction.ReductionResidual
+public import TNLean.MPS.Tensor.Words.TracePairing
+public import TNLean.MPS.FundamentalTheorem.Compression.AdmissibleBlock
+public import TNLean.MPS.FundamentalTheorem.Arbitrary.ArbitraryTensor
+public import TNLean.MPS.FundamentalTheorem.Arbitrary.Basic
+public import TNLean.MPS.FundamentalTheorem.Arbitrary.FlagExistence
+public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
+public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
+public import TNLean.MPS.FundamentalTheorem.WordModule.ReachableSubspace
+public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessAllReductions
+public import TNLean.MPS.FundamentalTheorem.Compression.LabelledFlag
 
 /-!
 # Reduction pairs onto arbitrary targets and onto one block
@@ -54,6 +56,8 @@ letter of `C`; when `C` is irreducible these are the nonzero scalars by Schur's 
   `MPTensor.IsReduction.exists_multiBlockCompression_map_flag_eq_and_left_eq_and_right_eq`,
   `IsReduction.exists_multiBlockCompression_map_flag_eq_and_leftRow_inr_eq_and_rightCol_inr_eq`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

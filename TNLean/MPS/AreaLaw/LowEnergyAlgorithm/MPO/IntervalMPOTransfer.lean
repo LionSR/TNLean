@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.RegionalMiddleFactors
-import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
-import TNLean.MPS.Tensor.OpenMPS.IntervalSlice
-import QICLean.Algebra.OperatorSchmidt.MatrixFactorExchange
-import Mathlib.Data.Matrix.Basis
-import QICLean.Analysis.TensorProduct.MatrixTensorCoordinates
-import TNLean.Algebra.RegionTensorCoordinates
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.RegionalMiddleFactors
+public import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
+public import TNLean.MPS.Tensor.OpenMPS.IntervalSlice
+public import QICLean.Algebra.OperatorSchmidt.MatrixFactorExchange
+public import Mathlib.Data.Matrix.Basis
+public import QICLean.Analysis.TensorProduct.MatrixTensorCoordinates
+public import TNLean.Algebra.RegionTensorCoordinates
 
 /-!
 # Matrix product bounds under a change of interval
@@ -40,6 +42,8 @@ This is supporting algebra for ALVV, arXiv:1602.08828v2,
 Proposition 5.7, lines 1332–1333. It asserts no runtime or printed sharp
 bond estimate.
 -/
+
+@[expose] public section
 
 section
 

@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ViableLeadingVector
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.Gluing
-import QICLean.Channel.Gluing.LeadingEigenvectorBounds
-import QICLean.Spectral.LowEnergy.HierarchyLevels
-import QICLean.Spectral.Eigenvalue.DominantEigenvectorUniqueness
-import QICLean.Spectral.LowEnergy.DominantEigenvector
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ViableLeadingVector
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.Gluing
+public import QICLean.Channel.Gluing.LeadingEigenvectorBounds
+public import QICLean.Spectral.LowEnergy.HierarchyLevels
+public import QICLean.Spectral.Eigenvalue.DominantEigenvectorUniqueness
+public import QICLean.Spectral.LowEnergy.DominantEigenvector
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # Every minimizing boundary state and its top eigenvector
@@ -29,6 +31,8 @@ AKLV bound; see `docs/paper-gaps/lvv13_nontrivial_chain.tex` and
 space. No finite-net cardinality assertion is made; see
 `docs/paper-gaps/lvv13_leading_net_point.tex`.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped InnerProductSpace ComplexOrder Kronecker Matrix.Norms.L2Operator

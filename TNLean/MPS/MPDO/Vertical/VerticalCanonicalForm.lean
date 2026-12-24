@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
-import TNLean.MPS.CanonicalForm.PhysicalReindex
-import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
-import TNLean.MPS.MPDO.Vertical.VerticalCompression
-import TNLean.MPS.Operator.Product.BlockOp
+module
+
+public import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
+public import TNLean.MPS.CanonicalForm.PhysicalReindex
+public import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
+public import TNLean.MPS.MPDO.Vertical.VerticalCompression
+public import TNLean.MPS.Operator.Product.BlockOp
 
 /-!
 # Vertical canonical form of matrix product density operators
@@ -33,6 +35,8 @@ matrices and the coisometry.
 
 * Cirac, Pérez-García, Schuch, Verstraete, arXiv:1606.00608, Proposition 4.13, lines 1863--1921.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 

@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Refinement.QuarticWordExpansion
+module
+
+public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticWordExpansion
 
 /-!
 # Normal form and gauge symmetries for `(m, 1)`-compressed subspaces in `M_{m+2}(ℂ)`
@@ -25,6 +27,8 @@ Theorem 4.1, lines 715--818:
 Supplies the shared general-`m` normal form and gauge layer for codimension-2 compressed
 subspaces; see `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
+
+@[expose] public section
 
 open Module (finrank)
 open Submodule (mem_map mem_map_of_mem)
@@ -352,7 +356,9 @@ private theorem conjByMat_preserve_kernels {d : ℕ} {S : Submodule ℂ (Matrix 
 def c2ShearExt {m : ℕ} (u : Fin (m + 1) → ℂ) (i : Fin (m + 2)) : ℂ :=
   if hi : (i : ℕ) ≤ m then u ⟨i.val, by omega⟩ else 0
 
-private def c2ShearNilp {m : ℕ} (u : Fin (m + 1) → ℂ) : Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ :=
+/-- The nilpotent matrix whose last column is the shear vector `u` and whose other columns vanish.
+-/
+def c2ShearNilp {m : ℕ} (u : Fin (m + 1) → ℂ) : Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ :=
   Matrix.of fun i j => if j = idxE m then c2ShearExt u i else 0
 
 /-- Shear matrix `G = I + (u, 0) e_{m+1}ᵀ` on `M_{m+2}(ℂ)`. -/

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.GroundSpace.BoundaryOverlap
-import TNLean.MPS.Tensor.GroundSpace.WrappingWindow
+module
+
+public import TNLean.MPS.Tensor.GroundSpace.BoundaryOverlap
+public import TNLean.MPS.Tensor.GroundSpace.WrappingWindow
 
 /-!
 # Boundary-restriction matrix comparisons for the closure property
@@ -14,6 +16,8 @@ the sites outside a cyclic window determine the same boundary-restriction
 matrix. These independence facts let one choose a representative outside
 configuration for the periodic-boundary closure-property comparison.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

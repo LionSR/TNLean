@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.FixedPoint.EmbeddedFixedPointTensor
-import TNLean.MPS.Symmetry.SPTClassification.WeightedMatrixUnitParentPath
+module
+
+public import TNLean.MPS.Symmetry.FixedPoint.EmbeddedFixedPointTensor
+public import TNLean.MPS.Symmetry.SPTClassification.WeightedMatrixUnitParentPath
 
 /-!
 # Gapped canonical parents of the embedded fixed-point endpoints
@@ -23,6 +25,8 @@ the on-site action with trivial scalar character; see
 second block with indices `D₀+1, …, D₀+D₁`, not the printed upper limit
 `D₁`; see `docs/paper-gaps/spc11_spt_interpolation_upper_range.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix MatrixOrder ComplexOrder
 

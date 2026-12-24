@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.TupleEquiv
-import TNLean.MPS.Operator.Simple.PlaceAlongRingWindowTwoSite
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorPositiveBond
-import TNLean.MPS.Operator.Simple.CommutingForm
+module
+
+public import QICLean.Algebra.Combinatorics.TupleEquiv
+public import TNLean.MPS.Operator.Simple.PlaceAlongRingWindowTwoSite
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorPositiveBond
+public import TNLean.MPS.Operator.Simple.CommutingForm
 
 /-!
 # Commutativity of adjacent physical-sector bonds
@@ -24,6 +26,8 @@ subsequent step.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Appendix C.2, Proposition C.8, lines 1589--1593
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

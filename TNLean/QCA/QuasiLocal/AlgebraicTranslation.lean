@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.QCA.LocalAlgebra.Translation
-import TNLean.QCA.QuasiLocal.QuasiLocal
+module
+
+public import TNLean.QCA.LocalAlgebra.Translation
+public import TNLean.QCA.QuasiLocal.QuasiLocal
 
 /-!
 # Translations of algebraic-local observables
@@ -23,6 +25,8 @@ additive action by norm-preserving star-algebra equivalences on
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1703.09188, Appendix, lines 2292--2306.
 * Schumacher--Werner, quant-ph/0405174, Definition 1, lines 287--293.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder
 
@@ -90,7 +94,7 @@ noncomputable def algebraicLocalTranslation (a : V) :
     AlgebraicLocalAlgebra (fun _ : V ↦ α) ≃⋆ₐ[ℂ] AlgebraicLocalAlgebra (fun _ : V ↦ α) where
   __ := algebraicLocalTranslationHom V α a
   invFun := algebraicLocalTranslationHom V α (-a)
-  left_inv := algebraicLocalTranslationHom_cancel V α a
+  left_inv := by exact algebraicLocalTranslationHom_cancel V α a
   right_inv A := by
     change algebraicLocalTranslationHom V α a (algebraicLocalTranslationHom V α (-a) A) = A
     simpa only [neg_neg] using algebraicLocalTranslationHom_cancel V α (-a) A

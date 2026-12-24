@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.SoftLDPrintedNodeTree
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.RawChebyshevRootRefinement
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.SoftLDPrintedNodeTree
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.RawChebyshevRootRefinement
 
 /-!
 # High-probability Ritz output for the soft-`Generate` `D s²`-bounded merge tree
@@ -42,6 +44,8 @@ bound; every long node carries explicit open-boundary soft-truncated MPO familie
 `docs/paper-gaps/alvv16_efficient_low_density_agsp.tex`, and
 `docs/paper-gaps/alvv16_approximation_parameters.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 open scoped MatrixOrder ENNReal

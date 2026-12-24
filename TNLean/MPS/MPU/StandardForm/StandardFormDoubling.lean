@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Isometry.UnitaryKronecker
-import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
+module
+
+public import QICLean.Analysis.Isometry.UnitaryKronecker
+public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
 
 /-!
 # The standard form of the doubled block
@@ -22,6 +24,8 @@ and right rank `d r`. In the indices of arXiv:1703.09188, lines 1456--1458 and
 * `MPOTensor.TwoSiteStandardFormData.doubled`: the standard form of `W.blockOp 2` with
   these gates.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

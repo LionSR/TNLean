@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Real.ComplexSqrt
-import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
-import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
-import TNLean.MPS.Examples.GHZ.GHZ
+module
+
+public import QICLean.Analysis.Real.ComplexSqrt
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
+public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
+public import TNLean.MPS.Examples.GHZ.GHZ
 
 /-!
 # Even-parity (Z₂ group-algebra) MPS tensor
@@ -35,6 +37,8 @@ lies in a non-trivial SPT phase.
 * `evenParity_not_isInjective` : the tensor is not injective
 * `evenParity_isOnSiteSymmetric_Z2` : the tensor is on-site symmetric under Z₂
 -/
+
+@[expose] public section
 
 open MPTensor
 

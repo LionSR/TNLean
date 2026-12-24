@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Region.RegionBonds
-import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionProjectorCoordinates
-import TNLean.PEPS.Injectivity.Charge.RegularEdgeChargeContraction
+module
+
+public import TNLean.PEPS.Graph.Region.RegionBonds
+public import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionProjectorCoordinates
+public import TNLean.PEPS.Injectivity.Charge.RegularEdgeChargeContraction
 
 /-!
 # Actual character-weighted open contractions in original physical coordinates
@@ -21,6 +23,8 @@ identities; no decomposition of a diagonal weight into group insertions is used.
 Source: SCP10, arXiv:1001.3807, diagonal charge insertion, lines 2432–2453,
 and `eq:anyons:chargeon-move-setting`, lines 2489–2507.
 -/
+
+@[expose] public section
 
 section
 

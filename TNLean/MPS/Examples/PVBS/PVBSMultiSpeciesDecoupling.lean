@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesPartition
+module
+
+public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesPartition
 
 /-!
 # Left-right species decoupling for multi-species PVBS partition functions
@@ -18,6 +20,8 @@ left-right decoupling estimate `pvbsPartitionFn_union_decouple`: for right-local
 
 * Bachmann and Nachtergaele, arXiv:1212.3718 (CMP 2014), Theorem 3.1.
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder
 open ManyBody

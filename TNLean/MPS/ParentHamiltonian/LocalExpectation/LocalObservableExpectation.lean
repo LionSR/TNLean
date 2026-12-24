@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.Matrix.Order
-import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableInsertion
+module
+
+public import Mathlib.Analysis.Matrix.Order
+public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableInsertion
 
 /-!
 # Positivity and normalization of local MPS expectations
@@ -21,6 +23,8 @@ These are the local state properties of the GVBS expectation in Nachtergaele,
 arXiv:cond-mat/9410110, equations (3.1)--(3.2b), used in the local expectation
 limit in lines 2649--2675. No completion to an infinite-chain algebra is asserted.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker ComplexOrder
 

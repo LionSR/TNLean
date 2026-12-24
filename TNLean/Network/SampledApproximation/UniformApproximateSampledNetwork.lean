@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Circuit.Party.Compression.Construction
-import QICLean.Circuit.Party.Compression.GateExpansion.CoefficientBounds
-import QICLean.Circuit.Party.Compression.GateExpansion.MessageGateLists
-import QICLean.Circuit.Party.Compression.GateExpansion.Reexpansion
-import TNLean.Network.SampledApproximation.UniformApproximateNetworkBounds
-import TNLean.Network.DistributedContraction.DistributedOperatorContraction
-import QICLean.Algebra.Combinatorics.FinSumPermutation
-import QICLean.Algebra.Kronecker.PiKronecker
+module
+
+public import QICLean.Circuit.Party.Compression.Construction
+public import QICLean.Circuit.Party.Compression.GateExpansion.CoefficientBounds
+public import QICLean.Circuit.Party.Compression.GateExpansion.MessageGateLists
+public import QICLean.Circuit.Party.Compression.GateExpansion.Reexpansion
+public import TNLean.Network.SampledApproximation.UniformApproximateNetworkBounds
+public import TNLean.Network.DistributedContraction.DistributedOperatorContraction
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
+public import QICLean.Algebra.Kronecker.PiKronecker
 
 /-!
 # Uniform operator networks from approximate expansions of original gates
@@ -37,6 +39,8 @@ nonempty-party convention, a degenerate-case reading of the source recorded in
 Source: polynomial-PEPS Theorem 5.2, `04-compression.tex`, lines 137–175,
 199–229, 565–588 and 590–600.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped Matrix ComplexConjugate NNReal

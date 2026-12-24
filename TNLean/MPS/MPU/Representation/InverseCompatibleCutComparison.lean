@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Isometry.UnitaryKronecker
-import TNLean.MPS.MPU.Representation.InverseCompatibleFirstCut
-import QICLean.Algebra.Combinatorics.FinSumPermutation
-import TNLean.MPS.Operator.Unitary.SourceUV
-import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
+module
+
+public import QICLean.Analysis.Isometry.UnitaryKronecker
+public import TNLean.MPS.MPU.Representation.InverseCompatibleFirstCut
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
+public import TNLean.MPS.Operator.Unitary.SourceUV
+public import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
 
 /-!
 # Inverse comparison for the first inverse-compatible cut
@@ -81,6 +83,8 @@ at line 1547. No scalar relation, adjoint simplicity, additional positivity,
 or new virtual gauge is required. Only ranks and their coordinates are
 identified here, not physical composition or the complementary relation.
 -/
+
+@[expose] public section
 
 section
 

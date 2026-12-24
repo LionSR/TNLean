@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.TranslationInvariant
-import TNLean.MPS.CanonicalForm.Periodic.Overlap.PeriodicMPSNormLowerBound
-import TNLean.MPS.CanonicalForm.HalfChainCanonicalSpectrum
-import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
-import QICLean.Analysis.Norm.L2OpNormReindex
-import Mathlib.LinearAlgebra.Eigenspace.Zero
-import TNLean.MPS.Tensor.HalfChain.HalfChainPhysicalStability
+module
+
+public import TNLean.MPS.CanonicalForm.TranslationInvariant
+public import TNLean.MPS.CanonicalForm.Periodic.Overlap.PeriodicMPSNormLowerBound
+public import TNLean.MPS.CanonicalForm.HalfChainCanonicalSpectrum
+public import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
+public import QICLean.Analysis.Norm.L2OpNormReindex
+public import Mathlib.LinearAlgebra.Eigenspace.Zero
+public import TNLean.MPS.Tensor.HalfChain.HalfChainPhysicalStability
 
 /-!
 # Disappearance of subleading weighted canonical blocks
@@ -62,6 +64,8 @@ Source: PGVWC07, arXiv:quant-ph/0608197, Condition C2 and Theorem 6,
 lines 954–993. The multiplicity, normalization and indexing conventions
 are recorded in `docs/paper-gaps/pgvwc07_half_chain_spectrum_conventions.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

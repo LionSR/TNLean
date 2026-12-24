@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPDO.Coefficients.DiagonalChiFamily
+module
+
+public import TNLean.MPS.MPDO.Coefficients.DiagonalChiFamily
 
 /-!
 # BNT-label coefficient statements and algebra clause for MPDO structures
@@ -24,6 +26,8 @@ The source comparison for these coefficient objects is recorded in
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Theorem IV.13(ii) and Appendix C.3--C.4
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder
 

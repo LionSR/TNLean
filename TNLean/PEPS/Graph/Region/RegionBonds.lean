@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.Edge
+module
+
+public import QICLean.ManyBody.Sites.Lattice.Edge
 
 /-!
 # Vertices and bonds of a region of a graph
@@ -14,6 +16,8 @@ outside bonds, with no endpoint in `R`. The incident bonds are the first two kin
 A spanning tree of the region leaves the cycle bonds: the internal bonds that are not in the
 tree.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

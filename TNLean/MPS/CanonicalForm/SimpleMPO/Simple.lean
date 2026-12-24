@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
-import TNLean.MPS.CanonicalForm.BNTPresentation.SectorBlocking
-import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleTensor
-import TNLean.MPS.CanonicalForm.PhysicalReindex
+module
+
+public import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
+public import TNLean.MPS.CanonicalForm.BNTPresentation.SectorBlocking
+public import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleTensor
+public import TNLean.MPS.CanonicalForm.PhysicalReindex
 
 /-!
 # Definition 4.7 simplicity
@@ -34,6 +36,8 @@ a defining clause.
   canonical-block convention at lines 217--246 and Definition 4.7 at lines
   815--822
 -/
+
+@[expose] public section
 
 namespace MPSTensor
 

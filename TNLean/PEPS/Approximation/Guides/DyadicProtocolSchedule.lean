@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Data.Fintype.Fin
-import TNLean.PEPS.Approximation.Guides.DyadicEdgeBands
-import TNLean.PEPS.Approximation.DyadicHierarchy.DyadicHierarchyCounts
+module
+
+public import Mathlib.Data.Fintype.Fin
+public import TNLean.PEPS.Approximation.Guides.DyadicEdgeBands
+public import TNLean.PEPS.Approximation.DyadicHierarchy.DyadicHierarchyCounts
 
 /-!
 # The event and operation schedule of the dyadic distribution protocol
@@ -61,6 +63,8 @@ the squares with `n > K₀ t` (line 137). The guides and patch data of each chan
   the point treatment (lines 330–339, 481–505), direct repaintings and resizes (lines 507–541),
   and the counts (lines 572–579, 649–656).
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.Approximation
 

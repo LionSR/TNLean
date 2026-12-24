@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceRoughBudgetPower
-import TNLean.PEPS.AreaLaw.Collar.Scales.Budgets
+module
+
+public import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceRoughBudgetPower
+public import TNLean.PEPS.AreaLaw.Collar.Scales.Budgets
 
 /-!
 # Principal density at the unchanged rough-selected point
@@ -20,6 +22,8 @@ is `ScannerExponents.scaleFactsThreshold`.
 Source: OpenAI area-law manuscript, `08-scanner.tex`, lines 457--490 and
 693--755, revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Filter

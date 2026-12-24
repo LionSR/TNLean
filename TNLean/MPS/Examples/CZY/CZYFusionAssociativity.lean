@@ -3,8 +3,10 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
-import TNLean.MPS.Examples.CZY.CZYFusion
+module
+
+public import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
+public import TNLean.MPS.Examples.CZY.CZYFusion
 
 /-!
 # Associativity of the CZY fusion maps on the physical images
@@ -17,6 +19,8 @@ and complexes and extends to all nonempty physical words; the scalar is `-1` exa
 `(1,1,1)`. The source assertion, counterexample and corrected formulation are recorded in
 `docs/paper-gaps/lmsvkl25_czy_associator.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

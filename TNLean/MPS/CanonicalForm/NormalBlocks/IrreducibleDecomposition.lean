@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
-import TNLean.MPS.Transfer.Irreducible.PerronGauge
-import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
-import TNLean.MPS.Transfer.Spectrum.PrimitiveOverlap
-import TNLean.MPS.Transfer.Primitivity.Definitions
+module
+
+public import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
+public import TNLean.MPS.Transfer.Irreducible.PerronGauge
+public import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
+public import TNLean.MPS.Transfer.Spectrum.PrimitiveOverlap
+public import TNLean.MPS.Transfer.Primitivity.Definitions
 
 /-!
 # Canonical form existence reductions from the source proofs
@@ -94,6 +96,8 @@ completely positive maps (Wolf Chapter 6), formalized in
 The complementary transfer-map gap connection to peripheral primitivity is supplied by
 `QICLean.Kraus.PrimitiveFixedPoint.FromPeripheral` (Wolf Proposition 6.8).
 -/
+
+@[expose] public section
 
 open MPTensor
 open scoped Matrix BigOperators ComplexOrder MatrixOrder

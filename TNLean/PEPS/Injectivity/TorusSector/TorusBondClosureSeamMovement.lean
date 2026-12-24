@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.TorusSector.TorusBondFlatConnection
-import TNLean.PEPS.Injectivity.Closure.TorusClosureSeams
-import TNLean.PEPS.Graph.Torus.TorusLabelledBondGeometry
+module
+
+public import TNLean.PEPS.Injectivity.TorusSector.TorusBondFlatConnection
+public import TNLean.PEPS.Injectivity.Closure.TorusClosureSeams
+public import TNLean.PEPS.Graph.Torus.TorusLabelledBondGeometry
 
 /-!
 # Moving commuting closures on native labelled torus bonds
@@ -20,6 +22,8 @@ The same reductions are restated on the native labelled torus edges of
 `TNLean/PEPS/Graph/Torus/TorusLabelledBondGeometry.lean`
 (`exists_torusLabelledClosureGauge`, `exists_torusLabelledBondGauge_eq_closure`).
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.Circuit.RemainderBlocks
-import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRangeOverlap
-import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRangeTree
+module
+
+public import TNLean.MPS.Preparation.Circuit.RemainderBlocks
+public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRangeOverlap
+public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRangeTree
 
 /-!
 # An intrinsic inhomogeneous long-range MPS class with a uniform coherent-pair rate
@@ -50,6 +52,8 @@ no class definition or uniform rate. See `docs/paper-gaps/mswc24_inhomogeneous_l
   and Supplemental Material, eqs. (S2)–(S12).
 * arXiv:2103.13367, Supplemental Material, eq. (26) and proof of Theorem MPS_classification.
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor QuantumCircuit
 open scoped BigOperators InnerProductSpace ComplexOrder MatrixOrder Kronecker

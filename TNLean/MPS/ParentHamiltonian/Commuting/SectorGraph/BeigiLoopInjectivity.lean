@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiLoopSchmidtSupport
+module
+
+public import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiLoopSchmidtSupport
 
 /-!
 # Injectivity of the minimal Beigi loop tensor
@@ -23,6 +25,8 @@ tensor.
   Hamiltonians*, J. Phys. A 45 (2012) 025306, Section III, p. 4 (MPS observation), and
   Section IV, equation (10) and the paragraph following it.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Kronecker Matrix
 

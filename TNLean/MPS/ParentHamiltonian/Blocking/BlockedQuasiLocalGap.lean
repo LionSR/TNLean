@@ -3,17 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Blocking.BlockedInteractionKernel
-import TNLean.MPS.ParentHamiltonian.Blocking.BlockedInteractionWindow
-import Mathlib.Analysis.CStarAlgebra.GelfandNaimarkSegal
-import Mathlib.Analysis.Matrix.Order
-import QICLean.Analysis.Order.PosSemidefCommute
-import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
-import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalOpenInteractionExpectation
-import TNLean.QCA.State.BlockingStateTransport
-import TNLean.MPS.ParentHamiltonian.Blocking.BlockedQuasiLocalFace
-import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalGroundStateSupport
-import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalEventualKernelGap
+module
+
+public import TNLean.MPS.ParentHamiltonian.Blocking.BlockedInteractionKernel
+public import TNLean.MPS.ParentHamiltonian.Blocking.BlockedInteractionWindow
+public import Mathlib.Analysis.CStarAlgebra.GelfandNaimarkSegal
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Analysis.Order.PosSemidefCommute
+public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
+public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalOpenInteractionExpectation
+public import TNLean.QCA.State.BlockingStateTransport
+public import TNLean.MPS.ParentHamiltonian.Blocking.BlockedQuasiLocalFace
+public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalGroundStateSupport
+public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalEventualKernelGap
 
 /-!
 # Infinite-volume commutator gaps under blocking
@@ -59,6 +61,8 @@ No finite-volume gap in unaligned residue classes is asserted.
 Source: Nachtergaele, arXiv:cond-mat/9410110, Theorem 1.2, lines 933--947,
 the site grouping at lines 825--836, and Section 6, lines 2649--2675.
 -/
+
+@[expose] public section
 
 open MPTensor
 

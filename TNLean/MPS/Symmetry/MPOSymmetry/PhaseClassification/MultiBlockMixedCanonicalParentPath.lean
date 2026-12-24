@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedParentCommutation
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.BlockInjectivePhaseClassification
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockFusionEndpointEmbedding
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockPointwisePhaseInvariance
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedParentCommutation
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.BlockInjectivePhaseClassification
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockFusionEndpointEmbedding
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockPointwisePhaseInvariance
 
 /-!
 # Three-stage canonical parent path on `JointMixedPhysical`
@@ -32,6 +34,8 @@ the left and right embedded multi-block endpoints directly on `JointMixedPhysica
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §5 (`defphase`, lines 1240–1331,
 1690–1777).
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -386,7 +390,9 @@ private theorem mb_attachment_right_conj {d₀ d₁ s : ℕ} {D₀ D₁ : Fin s 
   simp only [jointMixedEndpointAttachment, ↓reduceIte, Bool.false_eq_true, map_add, map_smul,
     hExt, hCan, U]
 
-private def mb_convex_path {r d : ℕ} {χ : Fin r → ℕ}
+/-- The straight line between two positive interactions of norm at most one, with a uniform gap and
+commuting symmetries, as a symmetric gapped path. -/
+def multiBlockConvexPath {r d : ℕ} {χ : Fin r → ℕ}
     (J : ∀ a : Fin r, MPOTensor d (χ a)) (h₀ h₁ : MPOTensor.ChainOperator d 2)
     (f : ℝ → MPOTensor.ChainOperator d 2)
     (hf : ∀ t, f t = ((1 - t : ℝ) : ℂ) • h₀ + (t : ℂ) • h₁)
@@ -438,7 +444,7 @@ def jointMixedEndpointAttachmentLeftPath {r s d₀ d₁ : ℕ} {D₀ D₁ : Fin 
     MPOSymmetricGappedPath J (jointMixedEndpointParentInteraction A₀ A₁ 0)
       (LinearMap.toMatrix' (parentInteraction (toTensorFromBlocks (μ := fun _ ↦ 1)
         (fun x ↦ rotatePhysical (jointMixedPhysicalEmbeddingLeft d₀ d₁ D₀ D₁) (A₀ x))) 2)) :=
-  mb_convex_path J _ _ (jointMixedEndpointAttachment A₀ A₁ false)
+  multiBlockConvexPath J _ _ (jointMixedEndpointAttachment A₀ A₁ false)
     (fun _ ↦ by simp [jointMixedEndpointAttachment])
     (posSemidef_jointMixedEndpointParentInteraction A₀ A₁ 0)
     (posSemidef_toMatrix'_parentInteraction _ 2)
@@ -473,7 +479,7 @@ def jointMixedEndpointAttachmentRightPath {r s d₀ d₁ : ℕ} {D₀ D₁ : Fin
     MPOSymmetricGappedPath J (jointMixedEndpointParentInteraction A₀ A₁ 1)
       (LinearMap.toMatrix' (parentInteraction (toTensorFromBlocks (μ := fun _ ↦ 1)
         (fun x ↦ rotatePhysical (jointMixedPhysicalEmbeddingRight d₀ d₁ D₀ D₁) (A₁ x))) 2)) :=
-  mb_convex_path J _ _ (jointMixedEndpointAttachment A₀ A₁ true)
+  multiBlockConvexPath J _ _ (jointMixedEndpointAttachment A₀ A₁ true)
     (fun _ ↦ by simp [jointMixedEndpointAttachment])
     (posSemidef_jointMixedEndpointParentInteraction A₀ A₁ 1)
     (posSemidef_toMatrix'_parentInteraction _ 2)

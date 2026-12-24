@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.StandardForm.VirtualSourceFactorTransport
+module
+
+public import TNLean.MPS.MPU.StandardForm.VirtualSourceFactorTransport
 
 /-!
 # Selected source gates under a virtual unitary gauge
@@ -26,6 +28,9 @@ $Y_2(V)=W_2^\dagger Y_2(U)(I_d\otimes z^\dagger)$.
   `SFuu` and `SFvv` (lines 624–648).
 * FBC25, arXiv:2502.20257, equation `eq:uv` (lines 704–760).
 -/
+
+@[expose] public section
+
 open scoped Matrix Kronecker BigOperators
 open Matrix
 

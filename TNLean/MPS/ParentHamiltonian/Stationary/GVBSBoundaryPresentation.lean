@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalFaithfulSupport
-import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
-import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableTranslationInvariance
-import QICLean.Channel.KrausMap.KrausMap
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+module
+
+public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalFaithfulSupport
+public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
+public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableTranslationInvariance
+public import QICLean.Channel.KrausMap.KrausMap
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 
 /-!
 # Raw GVBS boundary-limit presentations and normalized coordinate forms
@@ -38,6 +40,8 @@ boundary matrices.
 Source: Nachtergaele, arXiv:cond-mat/9410110, Section 1, lines 789--840, and
 Section 3, equations (3.1)--(3.5) and (defEA), lines 1387--1451.
 -/
+
+@[expose] public section
 
 open MPTensor SpinChain Filter
 open scoped Matrix BigOperators Kronecker ComplexOrder MatrixOrder Topology

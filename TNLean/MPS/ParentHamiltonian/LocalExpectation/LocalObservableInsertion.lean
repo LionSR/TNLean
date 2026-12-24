@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.GramConvergence
-import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
-import QICLean.Kraus.PrimitiveFixedPoint.Basic
+module
+
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GramConvergence
+public import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
+public import QICLean.Kraus.PrimitiveFixedPoint.Basic
 
 /-!
 # Local observable insertions in the MPS transfer map
@@ -25,6 +27,8 @@ The identities below identify the virtual insertion with the physical
 boundary-map compression. Norm compression onto the full physical ground
 space additionally uses the inverse-Gram estimates, developed separately.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped BigOperators Matrix Topology Matrix.Norms.Operator
@@ -245,4 +249,3 @@ theorem _root_.TNLean.MPS.ParentHamiltonian.groundSpaceMapES_bulkObservable_comp
   simpa only [adjoint_groundSpaceMapES_bulkObservable_groundSpaceMapES] using hreshaped
 
 end Kraus.HasComplementaryFixedPointGap
-

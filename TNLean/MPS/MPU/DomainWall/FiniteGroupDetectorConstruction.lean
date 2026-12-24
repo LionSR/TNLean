@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.DomainWall.FiniteGroupDetectorCircuit
-import TNLean.MPS.MPU.DomainWall.FiniteGroupDetectorTensor
+module
+
+public import TNLean.MPS.MPU.DomainWall.FiniteGroupDetectorCircuit
+public import TNLean.MPS.MPU.DomainWall.FiniteGroupDetectorTensor
 
 /-!
 # A single retained circuit realizing the even cyclic obstruction
@@ -18,6 +20,8 @@ This is the explicit family in the endpoint audit of arXiv:2405.00439,
 Section V, lines 2081–2087 and `detectG`, lines 2108–2117. It is not a proof
 of the source's anomaly detection claim for arbitrary circuit truncations.
 -/
+
+@[expose] public section
 
 open Matrix
 
@@ -90,7 +94,8 @@ theorem detectorCircuitWord_eq_tensorWord (u w : unitary (Matrix (Fin d) (Fin d)
     detectorRetainedInterval_eq_intervalTensor u w 0 (2 * m + 1) (by omega) hN,
     detectorRetainedInterval_eq_intervalTensor u w 0 (m + 1) (by omega) (by omega)]
 
-private noncomputable def detectorFinReindex (m : ℕ) [NeZero m] :
+/-- Relabelling a unitary matrix over `ZMod m` by `Fin m`. -/
+noncomputable def detectorFinReindex (m : ℕ) [NeZero m] :
     unitary (Matrix (ZMod m) (ZMod m) ℂ) →* unitary (Matrix (Fin m) (Fin m) ℂ) where
   toFun u := ⟨Matrix.reindex (ZMod.finEquiv m).toEquiv.symm (ZMod.finEquiv m).toEquiv.symm u,
     Matrix.reindex_mem_unitaryGroup (ZMod.finEquiv m).toEquiv.symm _ u.property⟩

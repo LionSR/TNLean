@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.FrameChanges.GuideFrameRewriteCircuit
+module
+
+public import TNLean.PEPS.Approximation.FrameChanges.GuideFrameRewriteCircuit
 
 /-!
 # Patch data of small-patch rewrites from the adaptive patch constraint
@@ -45,6 +47,8 @@ error on a unit vector is `1 > L^{-p}`.
   outer square, `06-geometry.tex`, lines 123–124, and `05-frames.tex`, lines 67–69; the
   `L^{-60}` patch tests of the protocol gates, `06-geometry.tex`, lines 574–583.
 -/
+
+@[expose] public section
 
 noncomputable section
 

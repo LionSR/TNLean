@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Defs
-import TNLean.MPS.CanonicalForm.Correlation.ZeroCorrelationLength
-import QICLean.Channel.Dilation.Stinespring
-import QICLean.Algebra.Combinatorics.FinSumPermutation
-import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
+module
+
+public import TNLean.MPS.Tensor.Defs
+public import TNLean.MPS.CanonicalForm.Correlation.ZeroCorrelationLength
+public import QICLean.Channel.Dilation.Stinespring
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
+public import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
 
 /-!
 # One-site insertion coordinates for a supplied physical isometry
@@ -37,6 +39,8 @@ construction of normalized minimal generators from an arbitrary raw GVBS
 boundary limit is formalized in `BoundaryLimitNormalization`,
 `MinimalAuxiliaryAlgebra`, and `GVBSMinimalGenerators`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

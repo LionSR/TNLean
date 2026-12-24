@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Region.RegionBonds
-import TNLean.PEPS.Injectivity.Flux.TorusTranslatedFluxMove
-import TNLean.PEPS.Injectivity.Flux.TorusVerticalFluxMove
-import TNLean.PEPS.Injectivity.Flux.RegularGaugedCyclePhysicalPermutation
+module
+
+public import TNLean.PEPS.Graph.Region.RegionBonds
+public import TNLean.PEPS.Injectivity.Flux.TorusTranslatedFluxMove
+public import TNLean.PEPS.Injectivity.Flux.TorusVerticalFluxMove
+public import TNLean.PEPS.Injectivity.Flux.RegularGaugedCyclePhysicalPermutation
 
 /-!
 # All four elementary original-spin route operations
@@ -27,6 +29,8 @@ crossing presentations or establish the prescribed four-endpoint braid. See
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 
 noncomputable section
@@ -45,7 +49,9 @@ def torusRouteStepRegion (horizontal : Bool) (p : X) : Finset X :=
 
 local notation "R" => torusRouteStepRegion
 
-private def gaugedRegionAssignment (S : Finset X) (base : Edge Γₜ → G)
+/-- The bond labels `base` inside the region `S`, transformed by the vertex labels `k`, and one
+outside. -/
+def gaugedRegionAssignment (S : Finset X) (base : Edge Γₜ → G)
     (k : {x : X // x ∈ S} → G) (e : Edge Γₜ) : G :=
   if h : e.val.1 ∈ S ∧ e.val.2 ∈ S then
     k ⟨e.val.2, h.right⟩ * base e * (k ⟨e.val.1, h.left⟩)⁻¹

@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Norm.ExpectationOverlap
-import TNLean.MPS.Preparation.Correlations.BlockVariance
-import QICLean.Circuit.Model.UnitaryRing
-import QICLean.Analysis.Norm.MatrixToEuclidean
+module
+
+public import QICLean.Analysis.Norm.ExpectationOverlap
+public import TNLean.MPS.Preparation.Correlations.BlockVariance
+public import QICLean.Circuit.Model.UnitaryRing
+public import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # The averaging step of the depth lower bound
@@ -34,6 +36,8 @@ the standard deviations of such averages in both states
 * `MPSTensor.exists_norm_sub_inner_smul_add_le_div_sqrt`: standard deviations of averages.
 * `MPSTensor.norm_mpvConnectedCorrelator_le_of_overlap`: the bound `|G_N| ≤ 6S/√n`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators InnerProductSpace Matrix.Norms.Operator ComplexOrder
 

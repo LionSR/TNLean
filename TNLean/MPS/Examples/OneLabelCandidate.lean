@@ -3,8 +3,10 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.MultiBlock.StackedPairGauge
-import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
+module
+
+public import TNLean.MPS.Examples.MultiBlock.StackedPairGauge
+public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 
 /-!
 # The one-label renormalization fixed point at `λ = 7/25`
@@ -69,6 +71,8 @@ they are verification records, not the source.
 * `P6Compression.oneLabel_dim_eq`: the dimension count `16 = 4 + 4 + 8`.
 * `P6Compression.oneLabelTarget_isNormal`: the target is normal at blocking length one.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 
@@ -154,7 +158,7 @@ noncomputable def oneLabelCompression :
     MultiBlockCompression (D := fun _ : Fin 2 => 4) oneLabelStacked pairSlots
       fun s => oneLabelWeights s • oneLabelBlocks s :=
   MultiBlockCompression.ofProjectorSum (zz := 2) pairU_mul_pairUinv pairUinv_mul_pairU
-    pairRho pairReorder pairRho_inl oneLabel_hB
+    pairRho pairReorder pairRho_inl (by exact oneLabel_hB)
 
 /-- **The remainder of the one-label compression vanishes** (P5 note, Theorem 7.7(vi)): the
 conjugated tensor is block diagonal, so the extension splits. -/

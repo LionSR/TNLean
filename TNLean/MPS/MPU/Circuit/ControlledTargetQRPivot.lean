@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.ControlledTargetQRWordCircuit
+module
+
+public import TNLean.MPS.MPU.Circuit.ControlledTargetQRWordCircuit
 
 /-!
 # Pivot selection from represented entries
@@ -17,6 +19,8 @@ This realizes the numerical pivot selection in Proposition
 `prop:controlled-approx` of
 `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`.
 -/
+
+@[expose] public section
 
 namespace MPUCircuit
 

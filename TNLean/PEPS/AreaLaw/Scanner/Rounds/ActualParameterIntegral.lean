@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualEntropySampling
-import QICLean.ManyBody.Replica.BandMetric.OldLeafIntegral
+module
+
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualEntropySampling
+public import QICLean.ManyBody.Replica.BandMetric.OldLeafIntegral
 
 /-!
 # Derived parameter regularity of actual charge defects
@@ -17,6 +19,8 @@ scalar charge defect, for every supplied pre-vector and replica count.
 The scalar integrals follow from the transport-expectation theorems. This does not
 construct scanner leaf measures, the other scanner fields, or a physical common vector.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 open TensorPower TensorPower.ReplicaTransport MeasureTheory

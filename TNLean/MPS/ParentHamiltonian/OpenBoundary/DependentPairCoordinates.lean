@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.OpenBoundary.PhysicalAlphabetEmbedding
-import Mathlib.Logic.Equiv.Prod
+module
+
+public import TNLean.MPS.ParentHamiltonian.OpenBoundary.PhysicalAlphabetEmbedding
+public import Mathlib.Logic.Equiv.Prod
 
 /-!
 # Pair and outside coordinates for dependent physical spaces
@@ -18,6 +20,8 @@ These identities retain the differently sized physical spaces after arbitrary
 consecutive blocking in PGVWC07, arXiv:quant-ph/0608197, Theorem 9,
 source lines 1195–1220.
 -/
+
+@[expose] public section
 
 namespace Matrix
 

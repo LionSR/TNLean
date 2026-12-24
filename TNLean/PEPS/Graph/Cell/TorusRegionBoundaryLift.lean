@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Cell.IntegerCellExteriorCollar
-import TNLean.PEPS.Graph.Walk.TorusIntegerStepWinding
-import TNLean.PEPS.Graph.Cell.TorusRegionWalkWinding
-import TNLean.PEPS.Graph.Walk.TorusComplementCycleWords
-import TNLean.PEPS.Graph.Cell.TorusRegionExteriorCollar
+module
+
+public import TNLean.PEPS.Graph.Cell.IntegerCellExteriorCollar
+public import TNLean.PEPS.Graph.Walk.TorusIntegerStepWinding
+public import TNLean.PEPS.Graph.Cell.TorusRegionWalkWinding
+public import TNLean.PEPS.Graph.Walk.TorusComplementCycleWords
+public import TNLean.PEPS.Graph.Cell.TorusRegionExteriorCollar
 
 /-!
 # Integer endpoints at the boundary of a torus region
@@ -31,6 +33,8 @@ positive periods. See `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 noncomputable section
 open Set

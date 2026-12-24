@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockHaarCointegral
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockHaarCointegral
 
 /-!
 # Yang–Lee Fibonacci non-Haar multi-block coupled-pentagon counterexample
@@ -31,6 +33,8 @@ Haar-cointegral and unitarizable loci:
 Source: Etingof–Nikshych–Ostrik, *On fusion categories* (2005), §2; Garre-Rubio–Lootens–Molnár,
 `arXiv:2203.12563v3`, §3 (lines 517–605).
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -82,7 +86,9 @@ theorem yangLeeGoldenRatio_sq :
     nlinarith
   exact_mod_cast hreal
 
-private def ylCoeff (a b c d u v : Fin 2) : ℤ × ℤ :=
+/-- The associator entries of the Yang–Lee fusion data as pairs of integer coefficients of `1` and
+the golden ratio. -/
+def ylCoeff (a b c d u v : Fin 2) : ℤ × ℤ :=
   if a = 1 ∧ b = 1 ∧ c = 1 ∧ d = 1 then
     match u.val, v.val with
     | 0, 0 => (0, -1)
@@ -91,7 +97,8 @@ private def ylCoeff (a b c d u v : Fin 2) : ℤ × ℤ :=
     | _, _ => (0, 1)
   else (1, 0)
 
-private def ylEval (p : ℤ × ℤ) : ℂ := (p.1 : ℂ) + (p.2 : ℂ) * (yangLeeGoldenRatio : ℂ)
+/-- The value of a pair of coefficients of `1` and the golden ratio. -/
+def ylEval (p : ℤ × ℤ) : ℂ := (p.1 : ℂ) + (p.2 : ℂ) * (yangLeeGoldenRatio : ℂ)
 
 private def ylAdd (p q : ℤ × ℤ) : ℤ × ℤ := (p.1 + q.1, p.2 + q.2)
 

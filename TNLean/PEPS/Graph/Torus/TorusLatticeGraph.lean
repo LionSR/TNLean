@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Order.Prod.Lex.Basic
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Data.Fin.VecNotation
-import Mathlib.Tactic.FinCases
+module
 
-import TNLean.PEPS.Graph.Region.EdgeMapSubgraph
+public import Mathlib.Order.Prod.Lex.Basic
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Tactic.FinCases
+
+public import TNLean.PEPS.Graph.Region.EdgeMapSubgraph
 
 /-!
 # The periodic (torus) lattice graph for the translation-invariant normal PEPS proof
@@ -62,6 +64,8 @@ four legs (`torusIncidentLegEquiv`).
   Theorem 3, lines 1407--1572 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

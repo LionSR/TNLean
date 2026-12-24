@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Scanner.Histories.HistoryMeanTree
-import TNLean.PEPS.AreaLaw.Scanner.Rounds.PhysicalBandCommutation
-import QICLean.ManyBody.Replica.BandMetric.SymmetricMetricFloor
+module
+
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.HistoryMeanTree
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.PhysicalBandCommutation
+public import QICLean.ManyBody.Replica.BandMetric.SymmetricMetricFloor
 
 /-!
 # Actual deterministic fill transport
@@ -35,6 +37,8 @@ It also contains the following results.
   `TNLean.PEPS.AreaLaw.Scan.CollarScan.actualChargeData_isAdmissible`: admissible transport data for
   the actual charge trees.
 -/
+
+@[expose] public section
 
 section FillTransport
 

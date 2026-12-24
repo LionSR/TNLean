@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.BlockSum.OverlappingBlockStates
-import TNLean.MPS.Preparation.SectorEncoder.SectorEncoder
-import TNLean.MPS.Preparation.SectorEncoder.ExactSectorEncoder
-import TNLean.MPS.Preparation.BlockSum.BlockSumUnitary
-import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
-import TNLean.MPS.Preparation.Circuit.RemainderBlocks
-import QICLean.Circuit.Compile.ImageReflection
+module
+
+public import TNLean.MPS.Preparation.BlockSum.OverlappingBlockStates
+public import TNLean.MPS.Preparation.SectorEncoder.SectorEncoder
+public import TNLean.MPS.Preparation.SectorEncoder.ExactSectorEncoder
+public import TNLean.MPS.Preparation.BlockSum.BlockSumUnitary
+public import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
+public import TNLean.MPS.Preparation.Circuit.RemainderBlocks
+public import QICLean.Circuit.Compile.ImageReflection
 
 /-!
 # Phase-sensitive rates for complete sector encoders
@@ -41,6 +43,8 @@ seed is only an intermediate isometry; no product-state preparation cost is assi
 * Malz, Styliaris, Wei, and Cirac, arXiv:2307.01696, equation (25),
   "Long-range MPS using measurements", and discussion and outlook.
 -/
+
+@[expose] public section
 
 open MPTensor
 

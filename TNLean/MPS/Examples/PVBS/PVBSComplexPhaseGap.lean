@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.PVBS.PVBSEnergyGap
-import QICLean.ManyBody.Sites.OneMagnon
+module
+
+public import QICLean.ManyBody.Sites.OneMagnon
+public import TNLean.Algebra.InstanceShortcuts
+public import TNLean.MPS.Examples.PVBS.PVBSEnergyGap
 
 /-!
 # Complex-phase periodic PVBS gap, one-particle dispersion, and open-chain one-particle spectrum
@@ -35,17 +38,11 @@ multi-particle open-chain and general multi-species analyses are recorded in
   dispersion following equation (8).
 -/
 
+@[expose] public section
+
 open scoped Matrix BigOperators InnerProductSpace ComplexOrder ComplexConjugate Topology
 
 namespace MPSTensor
-
-/-- A cached instance: `map_sum` and `map_zero` for a linear equivalence otherwise repeat a slow
-search for this instance at every use. -/
-private local instance (priority := high) addMonoidHomClass_linearEquiv {E F : Type*}
-    [AddCommMonoid E] [AddCommMonoid F] [Module ℂ E] [Module ℂ F] :
-    AddMonoidHomClass (E ≃ₗ[ℂ] F) E F where
-  map_add f := f.map_add
-  map_zero f := f.map_zero
 
 /-! ### Section 1: Complex-phase local projector, periodic decomposition, and uniform gap bound -/
 

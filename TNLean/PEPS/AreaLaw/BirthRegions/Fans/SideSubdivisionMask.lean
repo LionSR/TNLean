@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.SideSubdivision
-import QICLean.ManyBody.Sites.Dyadic.DyadicClosure
-import Mathlib.Analysis.Convex.Between
-import Mathlib.Analysis.Normed.Affine.Convex
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellContacts
-import QICLean.ManyBody.Sites.Template.DistanceLayers
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.SideSubdivision
+public import QICLean.ManyBody.Sites.Dyadic.DyadicClosure
+public import Mathlib.Analysis.Convex.Between
+public import Mathlib.Analysis.Normed.Affine.Convex
+public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellContacts
+public import QICLean.ManyBody.Sites.Template.DistanceLayers
 
 /-!
 # Side subdivisions determined by actual opposing corners
@@ -33,6 +35,8 @@ Manuscript file:
 `build/sections/10-geometry.tex`.
 Independently proved from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (dyadicCell dyadicCellCorner fineLayerIndices)
 

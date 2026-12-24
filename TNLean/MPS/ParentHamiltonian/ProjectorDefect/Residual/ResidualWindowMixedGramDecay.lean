@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowCoordinates
-import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Analysis.Norm.NormedRingTelescoping
-import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowOverlapFactors
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.GramInverseConvergence
-import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowRightSectorSum
-import QICLean.Analysis.Projection.SupportedRangeProjector
+module
+
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowCoordinates
+public import QICLean.Algebra.Matrix.MatrixAux
+public import QICLean.Analysis.Norm.NormedRingTelescoping
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowOverlapFactors
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GramInverseConvergence
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowRightSectorSum
+public import QICLean.Analysis.Projection.SupportedRangeProjector
 
 /-!
 # A uniform bound for the virtual prefix map
@@ -44,6 +46,8 @@ projection comparison are separate steps.
 The cancellation for the window projections is in
 `TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowProjectorCancellation`.
 -/
+
+@[expose] public section
 
 section ResidualWindowMixedGramDecay
 

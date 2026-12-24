@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.DualHomotopy.TorusDualRectangle
-import Mathlib.GroupTheory.PresentedGroup
-import Mathlib.GroupTheory.FreeGroup.Reduce
-import Mathlib.Algebra.Group.End
+module
+
+public import TNLean.PEPS.Graph.DualHomotopy.TorusDualRectangle
+public import Mathlib.GroupTheory.PresentedGroup
+public import Mathlib.GroupTheory.FreeGroup.Reduce
+public import Mathlib.Algebra.Group.End
 
 /-!
 # Locally flat transports, finite presentation, and empty-support normal form
@@ -41,6 +43,8 @@ decider require `0 < width` and `0 < height` (including periods one and two,
 where labelled steps remain distinct). See
 `docs/paper-gaps/scp10_dual_flux_string_deformation.tex`.
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS
 

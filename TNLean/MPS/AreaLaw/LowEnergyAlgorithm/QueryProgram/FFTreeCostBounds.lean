@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.FFTreeMergeCostBounds
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.FFTreeMergeCostBounds
 
 /-!
 # Universal-degree polynomial declared-cost bounds for `ffAlgorithmProgram`
@@ -26,6 +28,8 @@ and `docs/paper-gaps/alvv16_unique_ground_state_tree.tex`.
 
 Source: ALVV, arXiv:1602.08828v2, Theorem `t:unique`, lines 1829–1855.
 -/
+
+@[expose] public section
 
 namespace TNLean.MPS.AreaLaw.ALVV
 

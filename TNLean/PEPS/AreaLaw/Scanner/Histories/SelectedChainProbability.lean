@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Scanner.Histories.ActualHistory
-import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
+module
+
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.ActualHistory
+public import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 
 /-!
 # Probability of prescribed labelled charge hits
@@ -23,6 +25,8 @@ choice coordinates are used in this upper bound.
 Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 `08-scanner.tex`, lines 286–321, at `openai/math@adc7f124`.
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.AreaLaw.Scan
 

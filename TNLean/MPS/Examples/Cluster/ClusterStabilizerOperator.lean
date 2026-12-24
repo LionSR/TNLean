@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
-import TNLean.MPS.Examples.Cluster.ClusterParentHamiltonian
-import TNLean.MPS.Examples.Cluster.ClusterSourceGroundState
-import TNLean.MPS.Examples.Spin.SpinOperator
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.ShiftedParentHamiltonian
+module
+
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+public import TNLean.MPS.Examples.Cluster.ClusterParentHamiltonian
+public import TNLean.MPS.Examples.Cluster.ClusterSourceGroundState
+public import TNLean.MPS.Examples.Spin.SpinOperator
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.ShiftedParentHamiltonian
 
 /-!
 # Cluster state: stabilizer operator identities and exact spectral gap
@@ -76,6 +78,8 @@ eigenvalue \(-1\), giving \(H_{ZXZ} = +\sum_i Z_i X_{i+1} Z_{i+2}\).
   Schuch, Verstraete, *Matrix product states and projected entangled pair
   states: Concepts, symmetries, theorems*, lines 2364--2369.
 -/
+
+@[expose] public section
 
 open MPTensor
 open scoped Matrix BigOperators InnerProductSpace ComplexConjugate ComplexOrder

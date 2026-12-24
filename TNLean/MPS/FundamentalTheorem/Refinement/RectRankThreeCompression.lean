@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Refinement.RectRankTwoCompression
+module
+
+public import TNLean.MPS.FundamentalTheorem.Refinement.RectRankTwoCompression
 
 /-!
 # Rectangular rank-at-most-three compression
@@ -34,6 +36,8 @@ normalizations, and invertible left-right equivalence helpers shared with
 (minors and transpose duality hold for all `m, n`); see
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
+
+@[expose] public section
 
 open Module (finrank)
 open Submodule (finrank_mono mem_map mem_map_of_mem)

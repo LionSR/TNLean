@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.TraceFormDuality
-import TNLean.MPS.Tensor.Chain.Defs
-import TNLean.MPS.Tensor.VaryingBond.VaryingBondChain
+module
+
+public import QICLean.Algebra.Matrix.TraceFormDuality
+public import TNLean.MPS.Tensor.Chain.Defs
+public import TNLean.MPS.Tensor.VaryingBond.VaryingBondChain
 
 /-!
 # Varying-dimension periodic chains, arc spanning, and overlapping-window Lemma 5
@@ -29,6 +31,8 @@ site-dependent physical dimensions `d : Fin n → ℕ` and positive bond dimensi
 * `VaryingChainTensor.overlapWindow_exists_bondOperator`: Lemma 5 of arXiv:1804.04964 for
   varying-dimension site-dependent closed chains on `n ≥ 2L + 1` sites.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Fin.NatCast
 

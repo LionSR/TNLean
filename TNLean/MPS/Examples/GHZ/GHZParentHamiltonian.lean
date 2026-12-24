@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.GHZ.GHZ
-import TNLean.MPS.Tensor.GroundSpace.GroundSpace
-import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
+module
+
+public import TNLean.MPS.Examples.GHZ.GHZ
+public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
+public import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
 
 /-!
 # GHZ parent-Hamiltonian local ground space
@@ -20,6 +22,8 @@ the periodic nearest-neighbour chain ground-space equation.
 * Cirac--Pérez-García--Schuch--Verstraete 2021, arXiv:2011.12127,
   lines 1194--1196 and line 2205.
 -/
+
+@[expose] public section
 
 namespace MPSTensor
 

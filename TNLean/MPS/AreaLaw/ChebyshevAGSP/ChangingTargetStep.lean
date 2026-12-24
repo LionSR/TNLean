@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.ChebyshevAGSP.SequenceParameters
-import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
-import QICLean.Algebra.Combinatorics.IndexInduction
-import TNLean.MPS.AreaLaw.ChebyshevAGSP.ClippedFilter
+module
+
+public import TNLean.MPS.AreaLaw.ChebyshevAGSP.SequenceParameters
+public import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
+public import QICLean.Algebra.Combinatorics.IndexInduction
+public import TNLean.MPS.AreaLaw.ChebyshevAGSP.ClippedFilter
 
 /-!
 # A dyadic step for the actual changing-target AKLV sequence
@@ -46,6 +48,8 @@ It also contains the following results.
   `TNLean.MPS.AreaLaw.exists_aklv_variable_window_filtered_output`: refinement by an actual clipped
   filter with a variable window.
 -/
+
+@[expose] public section
 
 section VariableWindowRefinement
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.UnitaryGroup
-import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
-import TNLean.MPS.Operator.PairAlphabet
+module
+
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
+public import TNLean.MPS.Operator.PairAlphabet
 
 /-!
 # Matrix product unitary group representations
@@ -48,6 +50,8 @@ operators act on nonempty chains.
 Source: arXiv:2502.20257, Section "MPU group representations", beginning at
 lines 1403--1407.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

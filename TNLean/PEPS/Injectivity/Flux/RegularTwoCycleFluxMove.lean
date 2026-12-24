@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Region.RegionBonds
-import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionProjectorCoordinates
-import TNLean.PEPS.Injectivity.Boundary.RegularBoundaryUntwisting
+module
+
+public import TNLean.PEPS.Graph.Region.RegionBonds
+public import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionProjectorCoordinates
+public import TNLean.PEPS.Injectivity.Boundary.RegularBoundaryUntwisting
 
 /-!
 # A fixed two-cycle operation on the actual regular block contraction
@@ -30,6 +32,8 @@ lines 2270–2301, using the controlled permutation of lines 1961–1966.
 and two distinct non-tree internal bonds. These auxiliary statements are not the full physical
 flux-moving theorem; see `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

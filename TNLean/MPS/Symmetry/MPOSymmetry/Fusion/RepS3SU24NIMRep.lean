@@ -3,7 +3,9 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Operator.Fusion.MPOSymmetry
+module
+
+public import TNLean.MPS.Operator.Fusion.MPOSymmetry
 
 /-!
 # Nonnegative integer representations of `Rep(S₃)` and `su(2)₄`
@@ -65,6 +67,8 @@ a module category (`MPOTensor.exists_isNIMRepSummand_repS3`,
   A. Molnár, *Classifying phases protected by matrix product operator symmetries using matrix
   product states*
 -/
+
+@[expose] public section
 
 namespace MPOTensor
 

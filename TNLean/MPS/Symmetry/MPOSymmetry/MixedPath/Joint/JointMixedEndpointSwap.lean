@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointCornerSupport
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointSwap
-import QICLean.Algebra.Matrix.MatrixReindex
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointCornerSupport
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointSwap
+public import QICLean.Algebra.Matrix.MatrixReindex
 
 /-!
 # Exchanging the endpoints of the actual joint mixed family
@@ -21,6 +23,8 @@ change of the two sector labels, not a transpose of each matrix letter.
 No block orthogonality, span, or positive-dimension assumption is needed.
 Source: GLM23, arXiv:2203.12563, Section 5, lines 1695–1777.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

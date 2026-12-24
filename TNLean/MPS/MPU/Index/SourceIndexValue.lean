@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Index.BlockingRanks
-import Mathlib.Analysis.SpecialFunctions.Log.Base
+module
+
+public import TNLean.MPS.MPU.Index.BlockingRanks
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
 
 /-!
 # Source-index value of a specified MPU tensor
@@ -53,6 +55,8 @@ of the chosen simple blocking, is not asserted here.
 * `MPOTensor.sourceRanks_eq_physDim_of_sourceIndexValue_eq_zero`: vanishing of the
   source-index value forces both source ranks to equal the physical dimension.
 -/
+
+@[expose] public section
 
 namespace MPOTensor
 

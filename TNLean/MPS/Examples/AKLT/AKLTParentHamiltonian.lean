@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.TupleEquiv
-import TNLean.MPS.Examples.AKLT.AKLT
-import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
+module
+
+public import QICLean.Algebra.Combinatorics.TupleEquiv
+public import TNLean.MPS.Examples.AKLT.AKLT
+public import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
 
 /-!
 # AKLT two-site parent Hamiltonian
@@ -61,6 +63,8 @@ theorem identifies with the span of the AKLT state.
   tensor used here reproduces up to the overall factor \(\sqrt{2/3}\) and a
   unitary change of the physical basis).
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

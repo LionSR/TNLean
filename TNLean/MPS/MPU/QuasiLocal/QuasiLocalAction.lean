@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.CanonicalForm.ReducedCanonicalRepresentative
-import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
-import Mathlib.Analysis.CStarAlgebra.Spectrum
-import TNLean.MPS.MPU.QuasiLocal.TwoSiteSurjectivity
-import TNLean.MPS.MPU.Simple.AdjointSimpleContraction
-import TNLean.MPS.MPU.QuasiLocal.FiniteChainAdjoint
-import TNLean.MPS.MPU.QuasiLocal.TwoSiteQuasiLocalAction
-import TNLean.MPS.MPU.QuasiLocal.TwoSiteTranslationCovariance
-import TNLean.QCA.Automorphism.IsQCA
+module
+
+public import TNLean.MPS.MPU.CanonicalForm.ReducedCanonicalRepresentative
+public import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
+public import Mathlib.Analysis.CStarAlgebra.Spectrum
+public import TNLean.MPS.MPU.QuasiLocal.TwoSiteSurjectivity
+public import TNLean.MPS.MPU.Simple.AdjointSimpleContraction
+public import TNLean.MPS.MPU.QuasiLocal.FiniteChainAdjoint
+public import TNLean.MPS.MPU.QuasiLocal.TwoSiteQuasiLocalAction
+public import TNLean.MPS.MPU.QuasiLocal.TwoSiteTranslationCovariance
+public import TNLean.QCA.Automorphism.IsQCA
 
 /-!
 # The actual quasi-local QCA of a matrix product unitary
@@ -43,6 +45,8 @@ It also contains the following results.
 * `SpinChain.exists_isQCA_of_isMPUCanonicalFormII`: actual quasi-local automorphism of a
   canonical-form-II MPU.
 -/
+
+@[expose] public section
 
 section CanonicalQuasiLocalAction
 

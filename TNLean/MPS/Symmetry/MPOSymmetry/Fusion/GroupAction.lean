@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Algebra.Group.Action.End
-import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.Character
+module
+
+public import Mathlib.Algebra.Group.Action.End
+public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.Character
 
 /-!
 # The group action determined by a nonnegative integer representation
@@ -35,6 +37,8 @@ nonnegative integer representation has no boundary restriction.
 * `MPOTensor.exists_mulAction_mpo_mulVec_eq_of_isMPOSymmetricFamily`: one coherent group action
   permutes the periodic vectors at every positive length.
 -/
+
+@[expose] public section
 
 open MPTensor
 

@@ -3,16 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableTranslationInvariance
-import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalCommutatorLocality
-import TNLean.QCA.QuasiLocal.BlockingIntervalCoordinates
-import TNLean.QCA.State.BlockingStateTransport
-import TNLean.QCA.QuasiLocal.BlockingTranslation
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicBlockFamilyPresentation
-import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalGroundStateSupport
-import TNLean.MPS.ParentHamiltonian.Blocking.BlockedQuasiLocalFace
-import TNLean.MPS.CanonicalForm.BNT.Separation
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGroundSpace
+module
+
+public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableTranslationInvariance
+public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalCommutatorLocality
+public import TNLean.QCA.QuasiLocal.BlockingIntervalCoordinates
+public import TNLean.QCA.State.BlockingStateTransport
+public import TNLean.QCA.QuasiLocal.BlockingTranslation
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicBlockFamilyPresentation
+public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalGroundStateSupport
+public import TNLean.MPS.ParentHamiltonian.Blocking.BlockedQuasiLocalFace
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGroundSpace
 
 /-!
 # Local expectations of periodic ground-state components
@@ -41,6 +43,8 @@ It also contains the following results.
 * `MPSTensor.exists_parentGroundStateFace_classification_of_periodic_family`:
   quasi-local ground states of finite periodic block families.
 -/
+
+@[expose] public section
 
 open MPTensor
 

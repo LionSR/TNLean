@@ -3,10 +3,12 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Analysis.Real.ComplexSqrt
-import TNLean.MPS.Examples.CZY.CZYSquare
-import TNLean.MPS.Operator.PairAlphabet
-import QICLean.Kraus.BlockingTransfer
+module
+
+public import QICLean.Analysis.Real.ComplexSqrt
+public import TNLean.MPS.Examples.CZY.CZYSquare
+public import TNLean.MPS.Operator.PairAlphabet
+public import QICLean.Kraus.BlockingTransfer
 
 /-!
 # CZY: the reduced bond-three tensor `A_0`
@@ -56,6 +58,8 @@ The printed `Y_{0,0}` satisfies the one-sided fusion identity.
   F. Verstraete, K. Kato, L. Lootens, *Trading Mathematical for Physical Simplicity:
   Bialgebraic Structures in Matrix Product Operator Symmetries*
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -193,11 +197,11 @@ theorem). -/
 def czyReduced_compression : MultiBlockCompression czyReducedTensor oneSlot czySquareTarget :=
   MultiBlockCompression.ofRing (Int.castRingHom ℂ) czyReducedOrd czyReducedTau czyReducedGauge
     czyReducedIntTensor czyReduced_conjMatrix (fun _ => identityIntTensor) czySquareTarget_eq
-    czyReduced_triangular_int
+    (by exact czyReduced_triangular_int)
     (fun i s p q => by
       obtain rfl := eq_oneSlotMem s
       exact czyReduced_matched_int i p q)
-    czyReduced_unmatched_int
+    (by exact czyReduced_unmatched_int)
 
 /-- **Nilpotency of the remainder of `A_0`**: every word of length at least `1 + 2 = 3` in the
 remainder vanishes. -/

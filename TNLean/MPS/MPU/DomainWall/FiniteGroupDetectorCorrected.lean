@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Isometry.UnitaryMulVecInner
-import TNLean.MPS.MPU.DomainWall.FiniteGroupDetectorForward
-import TNLean.MPS.MPU.DomainWall.FiniteGroupDetectorTransport
+module
+
+public import QICLean.Analysis.Isometry.UnitaryMulVecInner
+public import TNLean.MPS.MPU.DomainWall.FiniteGroupDetectorForward
+public import TNLean.MPS.MPU.DomainWall.FiniteGroupDetectorTransport
 
 /-!
 # Unconditional finite-group anomaly detector under the line-2108 prose ordering
@@ -34,6 +36,8 @@ See `docs/paper-gaps/gs24_truncation_detector_endpoint_dependence.tex`.
 * `MPOTensor.GroupFamily.BlockActionData.exists_correctedZ2Detector_mulVec_eq_inv_cyclicInvariant`:
   the `m = 2` (six-operator) unconditional `ℤ₂` anomaly detector corollary when `g * g = 1`.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Matrix BigOperators

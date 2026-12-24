@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.SemiRegular.ArbitraryOrientedSemiRegularParentTransport
-import TNLean.PEPS.ParentHamiltonian.Injective.GInjectiveParentTransport
-import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphOrientedGInjective
+module
+
+public import TNLean.PEPS.ParentHamiltonian.SemiRegular.ArbitraryOrientedSemiRegularParentTransport
+public import TNLean.PEPS.ParentHamiltonian.Injective.GInjectiveParentTransport
+public import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphOrientedGInjective
 
 /-!
 # Arbitrary semi-regular G-injective physical tensors
@@ -22,6 +24,8 @@ coverage. No assumed parent-space comparison is used.
 
 Source: SCP10, arXiv:1001.3807, Definition 5.1 and Theorems 5.7 and 5.9.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

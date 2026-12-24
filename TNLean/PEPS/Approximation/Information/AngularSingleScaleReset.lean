@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Information.AngularWholeCellInformation
-import TNLean.PEPS.Approximation.Information.AngularResetWidthFromCellInformation
-import TNLean.PEPS.Approximation.Information.AngularInformationReset
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+module
+
+public import TNLean.PEPS.Approximation.Information.AngularWholeCellInformation
+public import TNLean.PEPS.Approximation.Information.AngularResetWidthFromCellInformation
+public import TNLean.PEPS.Approximation.Information.AngularInformationReset
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # Uniform information reset at a single annular scale
@@ -25,6 +27,8 @@ lines 692–778, revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits SquareLatticeVertex)
 open scoped Matrix.Norms.L2Operator

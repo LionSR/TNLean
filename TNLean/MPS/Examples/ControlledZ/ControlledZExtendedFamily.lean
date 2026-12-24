@@ -3,24 +3,28 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.ControlledZ.ControlledZEdgeMPU
-import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsLSymbol
-import TNLean.MPS.Examples.ControlledZ.ControlledZToffoliDisentangling
+module
+
+public import TNLean.MPS.Examples.ControlledZ.ControlledZEdgeMPU
+public import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsLSymbol
+public import TNLean.MPS.Examples.ControlledZ.ControlledZToffoliDisentangling
+public import TNLean.MPS.Examples.ControlledZ.MPOIntertwiningEmbedding
 
 /-!
-# Isometric MPO-intertwining embeddings and extended `ℤ₂ × ℤ₂` symmetry family
+# The extended `ℤ₂ × ℤ₂` symmetry family on a common physical space
 
-Constructs the isometric MPO-intertwining embedding predicate `IsMPOIntertwiningEmbedding`
-(with `isMPOIntertwiningEmbedding_isNormal`) and the extended common-space `ℤ₂ × ℤ₂` MPO
-representation (`extOp`, `extEdgeData`, `extFamily`, `extFusionData`, `mpo_extFamily_eq_conj`,
-`isMPOIntertwiningEmbedding_extFamily`, `extFamily_isNormalRepresentation`) on `im E₁ ⊕ im E₂`
-used by `ControlledZSimpsConversePath`.
+Constructs the extended common-space `ℤ₂ × ℤ₂` MPO representation (`extOp`, `extEdgeData`,
+`extFamily`, `extFusionData`, `mpo_extFamily_eq_conj`, `isMPOIntertwiningEmbedding_extFamily`,
+`extFamily_isNormalRepresentation`) on `im E₁ ⊕ im E₂` used by `ControlledZSimpsConversePath`.
+The predicate of an isometric MPO-intertwining embedding is in `MPOIntertwiningEmbedding`.
 
 ## References
 * Stephen, arXiv:2404.15883, §§3.4, 6.3; Franco Rubio–Bochniak–Cirac, arXiv:2502.20257,
   line 3970.
 * Garre-Rubio–Lootens–Molnár, arXiv:2203.12563, §§4–5.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -34,74 +38,11 @@ namespace ControlledZGauging
 -- `Finset.univ_eq_empty` searches for an `IsEmpty` instance at every sum.
 attribute [-simp] Finset.univ_eq_empty
 
-/-! ### Isometric MPO-intertwining embeddings and normality transport -/
-
-/-- Isometric physical embedding `E : Fin d₀ → Fin d` intertwining `(F₀, fd₀)` and `(F, fd)`
-letterwise on `im E` with shared virtual bond dimensions and fusion caps, transporting
-`FixesMPV`, `ActionData`, and exact `L`-symbols without closed-fusion or closed-action premises
-(`arXiv:2203.12563v3`, §5; `arXiv:2404.15883`, §6.3). -/
-def IsMPOIntertwiningEmbedding {G : Type} [Group G] {d₀ d : ℕ}
-    (F₀ : GroupFamily G (Fin d₀)) (fd₀ : F₀.FusionData)
-    (F : GroupFamily G (Fin d)) (fd : F.FusionData) (E : Matrix (Fin d) (Fin d₀) ℂ) : Prop :=
-  Eᴴ * E = 1 ∧ ∃ hbd : F.bondDim = F₀.bondDim,
-    (∀ g i j, (∑ k : Fin d, E k j • F.tensor g (i, k)) =
-      (∑ j' : Fin d₀, E i j' • F₀.tensor g (j', j)).submatrix
-        (finCongr (congrFun hbd g)) (finCongr (congrFun hbd g))) ∧
-    (∀ g h, fd.V g h = (fd₀.V g h).submatrix (finCongr (congrFun hbd (g * h)))
-      (finProdFinEquiv.symm.trans ((Equiv.prodCongr (finCongr (congrFun hbd g))
-        (finCongr (congrFun hbd h))).trans finProdFinEquiv)))
-
-/-- An MPO-intertwining embedding transports `Kraus.IsNormal` forward. -/
-theorem isMPOIntertwiningEmbedding_isNormal {G : Type} [Group G] {d₀ d : ℕ}
-    {F₀ : GroupFamily G (Fin d₀)} {fd₀ : F₀.FusionData} {F : GroupFamily G (Fin d)}
-    {fd : F.FusionData} {E : Matrix (Fin d) (Fin d₀) ℂ}
-    (hemb : IsMPOIntertwiningEmbedding F₀ fd₀ F fd E) (g : G)
-    (hN₀ : Kraus.IsNormal (F₀.tensor g)) : Kraus.IsNormal (F.tensor g) := by
-  rcases F with ⟨bd, hbd_pos, T⟩; rcases hemb with ⟨hE, hbd, hT, -⟩
-  dsimp only at hbd; subst hbd
-  have hT' (i j) : ∑ k, E k j • T g (i, k) = ∑ j', E i j' • F₀.tensor g (j', j) := by
-    simpa using hT g i j
-  have h1 (i' j : Fin d₀) : F₀.tensor g (i', j) ∈ Kraus.wordSpan (T g) 1 := by
-    have hsum : F₀.tensor g (i', j) = ∑ i, ∑ k, (star (E i i') * E k j) • T g (i, k) := by
-      simp_rw [mul_smul, ← Finset.smul_sum, hT', Finset.smul_sum, ← mul_smul]
-      rw [Finset.sum_comm]
-      have hent (j') : (∑ i, star (E i i') * E i j') = if i' = j' then 1 else 0 := by
-        simpa [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.one_apply] using
-          congrFun (congrFun hE i') j'
-      simp_rw [← Finset.sum_smul, hent, ite_smul, one_smul, zero_smul, Finset.sum_ite_eq,
-        Finset.mem_univ, ite_true]
-    rw [hsum]; refine Submodule.sum_mem _ fun i _ ↦ Submodule.sum_mem _ fun k _ ↦
-      Submodule.smul_mem _ _ (by
-        simpa [Kraus.evalWord_cons] using Kraus.evalWord_mem_wordSpan (T g) [(i, k)])
-  have hmul_span {L : ℕ} {x y : Matrix (Fin (F₀.bondDim g)) (Fin (F₀.bondDim g)) ℂ}
-      (hx : x ∈ Kraus.wordSpan (T g) 1) (hy : y ∈ Kraus.wordSpan (T g) L) :
-      x * y ∈ Kraus.wordSpan (T g) (L + 1) := by
-    induction hx using Submodule.span_induction with
-    | mem _ hx =>
-      rcases hx with ⟨a, rfl⟩
-      induction hy using Submodule.span_induction with
-      | mem _ hy =>
-        rcases hy with ⟨b, rfl⟩; rw [← Kraus.evalWord_append]
-        simpa [Nat.add_comm] using Kraus.evalWord_mem_wordSpan (T g) (List.ofFn a ++ List.ofFn b)
-      | zero => simp
-      | add _ _ _ _ h1 h2 => rw [Matrix.mul_add]; exact Submodule.add_mem _ h1 h2
-      | smul _ _ _ h1 => rw [Matrix.mul_smul]; exact Submodule.smul_mem _ _ h1
-    | zero => simp
-    | add _ _ _ _ h1 h2 => rw [Matrix.add_mul]; exact Submodule.add_mem _ h1 h2
-    | smul _ _ _ h1 => rw [Matrix.smul_mul]; exact Submodule.smul_mem _ _ h1
-  have hle (L : ℕ) : Kraus.wordSpan (F₀.tensor g) L ≤ Kraus.wordSpan (T g) L := by
-    rw [Kraus.wordSpan, Submodule.span_le]; rintro _ ⟨s, rfl⟩
-    induction L with
-    | zero => exact Kraus.evalWord_mem_wordSpan (T g) []
-    | succ L ih =>
-      dsimp only; rw [List.ofFn_succ, Kraus.evalWord_cons]
-      exact hmul_span (h1 (s 0).1 (s 0).2) (ih fun k ↦ s k.succ)
-  obtain ⟨L, hL, hInj⟩ := hN₀
-  exact ⟨L, hL, eq_top_iff.mpr (hInj.symm.le.trans (hle L))⟩
-
 /-! ### Isometric subspace extension of boundary operators -/
 
-private def extOp1 {m : ℕ} {α : Type*} [Fintype α] [DecidableEq α]
+/-- The operator `X` on the range of the isometry `E`, extended by the scalar `c` on the orthogonal
+complement. -/
+def extOp1 {m : ℕ} {α : Type*} [Fintype α] [DecidableEq α]
     (E : Matrix (Fin m) α ℂ) (X : Matrix α α ℂ) (c : ℂ) : Matrix (Fin m) (Fin m) ℂ :=
   E * X * Eᴴ + c • (1 - E * Eᴴ)
 
@@ -259,7 +200,9 @@ private lemma extOp_conj_U {m n : ℕ} {E₁ E₂ : Matrix (Fin m) (Fin n) ℂ}
 
 /-! ### Extended common-space `ℤ₂ × ℤ₂` MPO representation and fusion data -/
 
-private def extEdgeDataOf {m n : ℕ} {E₁ E₂ : Matrix (Fin m) (Fin n) ℂ}
+/-- Edge data on a space containing two orthogonal copies of a smaller one, extended from the
+smaller space. -/
+def extEdgeDataOf {m n : ℕ} {E₁ E₂ : Matrix (Fin m) (Fin n) ℂ}
     (hE₁ : E₁ᴴ * E₁ = 1) (hE₂ : E₂ᴴ * E₂ = 1) (horth : E₁ᴴ * E₂ = 0)
     (ed : EdgeMPUData n) : EdgeMPUData m where
   Q₀ := extOp E₁ E₂ ed.Q₀ 1
@@ -364,7 +307,9 @@ private lemma combinedFusion_entries (g h : Multiplicative (ZMod 2 × ZMod 2)) :
     fun hc ↦ ⟨fun a x ↦ (congrArg (Rat.cast : ℚ → ℂ) ((h₂ hc).1 a x)).trans (hite _),
       fun x a ↦ (congrArg (Rat.cast : ℚ → ℂ) ((h₂ hc).2 x a)).trans (hite _)⟩⟩
 
-private def extMat {m L₀ : ℕ} (hL₀ : 0 < L₀)
+/-- The site matrices of the extended family: the blocked edge matrices on the two embedded copies,
+multiplied by the action `U`. -/
+def extMat {m L₀ : ℕ} (hL₀ : 0 < L₀)
     (E₁ E₂ : Matrix (Fin m) (Fin (4 ^ L₀)) ℂ)
     (U : Multiplicative (ZMod 2 × ZMod 2) →* Matrix.unitaryGroup (Fin m) ℂ)
     (g : Multiplicative (ZMod 2 × ZMod 2)) (l r : Fin (combinedFamily.bondDim g)) :

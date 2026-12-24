@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.NestedPatches.AdaptivePatchSupply
-import TNLean.PEPS.Approximation.Protocol.DyadicProtocol
-import TNLean.PEPS.Approximation.Guides.DyadicProtocolParties
-import TNLean.PEPS.Approximation.Frames.SheetStackRawInitial
+module
+
+public import TNLean.PEPS.Approximation.NestedPatches.AdaptivePatchSupply
+public import TNLean.PEPS.Approximation.Protocol.DyadicProtocol
+public import TNLean.PEPS.Approximation.Guides.DyadicProtocolParties
+public import TNLean.PEPS.Approximation.Frames.SheetStackRawInitial
 
 /-!
 # The initial step of the dyadic protocol
@@ -39,6 +41,8 @@ not fixed.
 * Polynomial-PEPS manuscript (September 24, 2026), Proposition 7.1 `prop:protocol`, item 1,
   `06-geometry.tex`, lines 21–23, and its proof, lines 576, 649–652 and 658–667.
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits SquareLatticeVertex)
 

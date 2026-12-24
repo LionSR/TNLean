@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Nilpotent.NilMatrixSubalgebra
-import TNLean.MPS.Tensor.Reduction.Reduction
+module
+
+public import QICLean.Algebra.Nilpotent.NilMatrixSubalgebra
+public import TNLean.MPS.Tensor.Reduction.Reduction
 
 /-!
 # Residual data for a rectangular MPS reduction
@@ -18,6 +20,8 @@ printed weak-range expansion is false.  The strict-window definitions below
 use a pure residual term and a nonempty central window, as documented in
 `docs/paper-gaps/mgsc18_residual_expansion_empty_word_error.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

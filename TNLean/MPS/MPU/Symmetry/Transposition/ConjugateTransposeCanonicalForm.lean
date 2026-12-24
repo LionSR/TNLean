@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.CanonicalForm.MPUCanonicalForm
-import TNLean.MPS.MPU.CanonicalForm.PhysicalAdjointCanonicalForm
-import TNLean.MPS.MPU.Index.RepresentativeIndex
-import TNLean.MPS.MPU.StandardForm.ConjugationSourceFactors
-import TNLean.MPS.MPU.Symmetry.Transposition.PhysicalTransposeSourceFactors
+module
+
+public import TNLean.MPS.MPU.CanonicalForm.MPUCanonicalForm
+public import TNLean.MPS.MPU.CanonicalForm.PhysicalAdjointCanonicalForm
+public import TNLean.MPS.MPU.Index.RepresentativeIndex
+public import TNLean.MPS.MPU.StandardForm.ConjugationSourceFactors
+public import TNLean.MPS.MPU.Symmetry.Transposition.PhysicalTransposeSourceFactors
 
 /-!
 # Canonical form and index under entrywise conjugation and physical transposition
@@ -43,6 +45,8 @@ the accompanying canonical-form, simplicity, blocking, and MPU-index identities:
   lines 1008--1033), and physical transposition (`prop:local-char-transposition`,
   lines 1258--1288).
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 

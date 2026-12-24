@@ -3,7 +3,9 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.Ising.IsingFusionAlgebra
+module
+
+public import TNLean.MPS.Examples.Ising.IsingFusionAlgebra
 
 /-!
 # The Ising sector letters, read off block by block
@@ -44,6 +46,8 @@ decided in `IsingWeightedTwist`.
   D. J. Williamson, M. B. Sahinoglu, J. Haegeman, F. Verstraete, *Anyons and matrix product
   operator algebras*
 -/
+
+@[expose] public section
 
 namespace IsingTwist
 

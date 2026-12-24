@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceGram
+module
+
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceGram
 
 /-!
 # Mixed Gram operators for MPS boundary maps
@@ -13,6 +15,8 @@ rectangular mixed transfer map. This is the boundary-coordinate calculation
 in Nachtergaele, arXiv:cond-mat/9410110, Lemma `disjoint`, used in
 equation `limitepsilonm` (local source lines 1661--1691).
 -/
+
+@[expose] public section
 
 open scoped Matrix InnerProductSpace
 

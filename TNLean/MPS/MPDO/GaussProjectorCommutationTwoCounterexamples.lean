@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPDO.GaussProjectorCommutationTwo
+module
+
+public import TNLean.MPS.MPDO.GaussProjectorCommutationTwo
 
 /-!
 # Counterexamples to the wrapped `N = 2` Gauss-projector commutation converses
@@ -34,6 +36,8 @@ by exhibiting four explicit counterexamples on the wrapped periodic chain of len
 
 See `docs/paper-gaps/fbc25_gauss_law_commuting_projector_source_audit.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

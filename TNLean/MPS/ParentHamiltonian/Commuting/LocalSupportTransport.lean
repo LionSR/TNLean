@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
-import TNLean.MPS.ParentHamiltonian.Commuting.LocalSupport
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.CyclicRestrictionNorm
-import TNLean.MPS.Tensor.CyclicWindowIndex
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+module
+
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+public import TNLean.MPS.ParentHamiltonian.Commuting.LocalSupport
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.CyclicRestrictionNorm
+public import TNLean.MPS.Tensor.CyclicWindowIndex
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 
 /-!
 # Three-site local support and cyclic transport
@@ -35,6 +37,8 @@ arXiv:1606.00608, Theorem 3.10 and the local relation
 * arXiv:2011.12127, Section IV.C.
 * arXiv:1606.00608, Definition 3.9 and Appendix D, Definition D.2.
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder InnerProductSpace
 

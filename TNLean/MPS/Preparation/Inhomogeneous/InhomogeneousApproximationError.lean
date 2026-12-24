@@ -3,16 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousPreparation
-import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
-import TNLean.MPS.Tensor.Chain.BlockTensor
-import TNLean.MPS.Preparation.Circuit.RemainderBlocks
-import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousSequence
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import QICLean.Analysis.Real.PowerExponential
-import TNLean.MPS.CanonicalForm.FixedPointApproximation.SecondOrderOverlap
-import QICLean.Analysis.Norm.NormedRingTelescoping
+module
+
+public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousPreparation
+public import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
+public import TNLean.MPS.Tensor.Chain.BlockTensor
+public import TNLean.MPS.Preparation.Circuit.RemainderBlocks
+public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousSequence
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import QICLean.Analysis.Real.PowerExponential
+public import TNLean.MPS.CanonicalForm.FixedPointApproximation.SecondOrderOverlap
+public import QICLean.Analysis.Norm.NormedRingTelescoping
 
 /-!
 # Normalized pair approximation from ordered transfer mixing
@@ -74,6 +76,8 @@ assumption. A nonzero periodic target is required.
   the inhomogeneous short-range correlated MPS discussion.
   The uniform ordered-mixing estimate is an additional quantitative hypothesis.
 -/
+
+@[expose] public section
 
 open MPTensor
 

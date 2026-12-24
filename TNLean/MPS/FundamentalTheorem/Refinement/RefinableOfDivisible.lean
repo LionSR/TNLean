@@ -3,16 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.KrausMap.KrausRank
-import TNLean.MPS.FundamentalTheorem.Refinement.IsometryTensor
-import QICLean.Channel.PSDConeAutomorphism.InjectivePositiveMapRank
-import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
-import QICLean.Channel.KrausMap.KrausMap
-import QICLean.Channel.Schwarz.Closure
-import QICLean.Kraus.Wielandt.KrausIterateChoi
-import QICLean.Kraus.Wielandt.SpanGrowth.InvertibleWordSpan
-import QICLean.Kraus.WordSpan
-import QICLean.Algebra.Matrix.MatrixRankBaseChange
+module
+
+public import QICLean.Channel.KrausMap.KrausRank
+public import TNLean.MPS.FundamentalTheorem.Refinement.IsometryTensor
+public import QICLean.Channel.PSDConeAutomorphism.InjectivePositiveMapRank
+public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
+public import QICLean.Channel.KrausMap.KrausMap
+public import QICLean.Channel.Schwarz.Closure
+public import QICLean.Kraus.Wielandt.KrausIterateChoi
+public import QICLean.Kraus.Wielandt.SpanGrowth.InvertibleWordSpan
+public import QICLean.Kraus.WordSpan
+public import QICLean.Algebra.Matrix.MatrixRankBaseChange
 
 /-!
 # Theorem 4.1, reverse direction
@@ -34,6 +36,8 @@ of arXiv:1708.00029, Theorem 4.1, lines 812--818, for transfer maps that are
 invertible as linear maps. The singular case remains the selection problem
 recorded in `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

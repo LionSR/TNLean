@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointAdjointObstruction
-import TNLean.MPS.Operator.Boundary.WeakHopfRepresentation
-import TNLean.MPS.Operator.Boundary.BlockBoundarySelector
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointAdjointObstruction
+public import TNLean.MPS.Operator.Boundary.WeakHopfRepresentation
+public import TNLean.MPS.Operator.Boundary.BlockBoundarySelector
 
 /-!
 # Active-space weak-Hopf realization obstruction for the mixed `ℤ₂` family
@@ -33,6 +35,8 @@ Documented in `docs/paper-gaps/glm23_mixed_weak_hopf_realization.tex`.
 
 * Garre-Rubio–Lootens–Molnár, arXiv:2203.12563v3, Section 5, lines 1600–1631, and Appendix B.
 -/
+
+@[expose] public section
 
 noncomputable section
 

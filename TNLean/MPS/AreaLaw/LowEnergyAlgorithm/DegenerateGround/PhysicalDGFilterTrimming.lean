@@ -3,19 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.Models
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalFilterTrimming
-import QICLean.Spectral.Filter.GroundSpaceAffineFilter
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalFilterIteration
-import QICLean.Analysis.Parameter.QuantitativeFilterIteration
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalViability
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalGroundReference
-import QICLean.Analysis.Parameter.ViableRefinementParameters
-import QICLean.Spectral.LowEnergy.RitzGroundSpaceCloseness
-import QICLean.Analysis.Parameter.RefinementOutputPolynomialBound
-import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
-import QICLean.Spectral.Eigenvalue.RitzCompression
-import QICLean.Analysis.Subspace.ViableSubspace
+module
+
+public import QICLean.ManyBody.Hamiltonian.Models
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalFilterTrimming
+public import QICLean.Spectral.Filter.GroundSpaceAffineFilter
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalFilterIteration
+public import QICLean.Analysis.Parameter.QuantitativeFilterIteration
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalViability
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalGroundReference
+public import QICLean.Analysis.Parameter.ViableRefinementParameters
+public import QICLean.Spectral.LowEnergy.RitzGroundSpaceCloseness
+public import QICLean.Analysis.Parameter.RefinementOutputPolynomialBound
+public import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
+public import QICLean.Spectral.Eigenvalue.RitzCompression
+public import QICLean.Analysis.Subspace.ViableSubspace
 
 /-!
 # The physical full-ground filter at the same root
@@ -91,6 +93,8 @@ It also contains the following results.
 * `TNLean.MPS.AreaLaw.flat_ground_same_root_ritz_exact`: exact Ritz extraction from the same root in
   the flat case.
 -/
+
+@[expose] public section
 
 section PhysicalFlatGroundRitz
 

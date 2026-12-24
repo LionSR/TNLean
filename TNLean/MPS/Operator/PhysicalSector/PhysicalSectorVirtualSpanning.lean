@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorSupportRecurrence
-import QICLean.Algebra.Combinatorics.FinSumPermutation
+module
+
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorSupportRecurrence
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Spanning by physical-sector virtual matrices
@@ -22,6 +24,8 @@ sector virtual matrices span the full virtual matrix algebra.
   Appendix C.2, equations `AppUkU=rl` and `formK`, lines 1383--1387 and
   1434--1439
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.CutGram.AffineIntervalIsometry
-import TNLean.MPS.Tensor.CutGram.PrefixGramNormalizer
+module
+
+public import TNLean.MPS.Tensor.CutGram.AffineIntervalIsometry
+public import TNLean.MPS.Tensor.CutGram.PrefixGramNormalizer
 
 /-!
 # Balanced interval isometries from a globally isometric factorization
@@ -20,6 +22,8 @@ This is the boundary-to-interval argument in Section 5 of
 `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`. No interval-isometry or
 boundary-normalizer witness is assumed.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator

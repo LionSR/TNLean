@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointProjectorComparison
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.PhysicalReindexProjection
-import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
-import QICLean.Algebra.Matrix.MatrixReindex
-import QICLean.Algebra.Combinatorics.FinSum
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointProjectorComparison
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.PhysicalReindexProjection
+public import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
+public import QICLean.Algebra.Matrix.MatrixReindex
+public import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Exchanging the two mixed endpoint sectors
@@ -19,6 +21,8 @@ isometry, without a second independent projector argument.
 
 Source: arXiv:2203.12563, Section 5, lines 1586–1601 and 1690–1692.
 -/
+
+@[expose] public section
 
 open scoped Matrix InnerProductSpace ComplexOrder
 

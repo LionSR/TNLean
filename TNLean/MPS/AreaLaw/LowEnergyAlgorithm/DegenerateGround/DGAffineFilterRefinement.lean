@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalGroundReference
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.AffineFilterTrimConvergence
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalMPS
-import QICLean.Spectral.LowEnergy.RitzGroundSpaceCloseness
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalGroundReference
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.AffineFilterTrimConvergence
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalMPS
+public import QICLean.Spectral.LowEnergy.RitzGroundSpaceCloseness
 
 /-!
 # Step 3 affine filter-and-trim refinement and subpolynomial reference bounds for gapped chains
@@ -34,6 +36,8 @@ Theorem 6.2 (`t:unique`):
 **Scope restriction (gap dependence):** The reference bond envelope uses the clipped gap
 `min γ 1`; see `docs/paper-gaps/alvv16_approximation_parameters.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 open scoped MatrixOrder Matrix.Norms.L2Operator

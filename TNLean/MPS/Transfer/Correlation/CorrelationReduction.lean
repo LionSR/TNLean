@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Transfer.Correlation.Correlations
+module
+
+public import TNLean.MPS.Transfer.Correlation.Correlations
 
 /-!
 # Traceless reduction of connected correlations
@@ -17,6 +19,8 @@ iterated transfer map applied to that matrix.
 The identity is the algebraic reduction in
 [Cirac et al., arXiv:2011.12127, Section II.B.3][Cirac2021Matrix].
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

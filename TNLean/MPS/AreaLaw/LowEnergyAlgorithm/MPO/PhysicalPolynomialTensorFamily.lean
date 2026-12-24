@@ -3,17 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.TwoWindowPolynomialMPOFamily
-import QICLean.Analysis.TensorProduct.MatrixTensorCoordinates
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Data.Fin.VecNotation
-import QICLean.Algebra.OperatorSchmidt.MatrixFactorExchange
-import QICLean.Algebra.Combinatorics.TwoWindowSum
-import QICLean.ManyBody.Sites.Twirl
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.RegionalMiddleFactors
-import QICLean.Spectral.LowEnergy.ChebyshevViability
-import TNLean.Algebra.RegionTensorCoordinates
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.TwoWindowPolynomialMPOFamily
+public import QICLean.Analysis.TensorProduct.MatrixTensorCoordinates
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Data.Fin.VecNotation
+public import QICLean.Algebra.OperatorSchmidt.MatrixFactorExchange
+public import QICLean.Algebra.Combinatorics.TwoWindowSum
+public import QICLean.ManyBody.Sites.Twirl
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.RegionalMiddleFactors
+public import QICLean.Spectral.LowEnergy.ChebyshevViability
+public import TNLean.Algebra.RegionTensorCoordinates
 
 /-!
 # Tensor decompositions of a common physical polynomial family
@@ -40,6 +42,8 @@ It also contains the following results.
 
 Supporting ALVV, arXiv:1602.08828v2, Proposition 5.7, lines 1311–1333.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 

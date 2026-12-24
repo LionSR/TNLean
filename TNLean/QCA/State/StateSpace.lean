@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.QCA.QuasiLocal.QuasiLocal
-import Mathlib.Analysis.Convex.Extreme
-import Mathlib.Analysis.Convex.Combination
+module
+
+public import TNLean.QCA.QuasiLocal.QuasiLocal
+public import Mathlib.Analysis.Convex.Extreme
+public import Mathlib.Analysis.Convex.Combination
 
 /-!
 # States and pure states of the quasi-local observable algebra
@@ -30,6 +32,8 @@ It also contains the following results.
   Math. Phys. 175 (1996), arXiv:cond-mat/9410110, lines 854--887 and 1469--1482: state and
   purity conventions.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder
 

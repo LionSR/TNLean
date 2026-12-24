@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceMapContinuity
-import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
-import QICLean.ManyBody.Hamiltonian.NegativeFrequency
-import QICLean.Analysis.Norm.MatrixToEuclidean
+module
+
+public import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceMapContinuity
+public import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
+public import QICLean.ManyBody.Hamiltonian.NegativeFrequency
+public import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Normalized correlations depend only on the periodic MPS rays
@@ -22,6 +24,8 @@ states are rays and the minimal tensor representative may change.
 
 It also contains the periodic-line limit lemma `MPSTensor.mpv_span_eq_of_tendsto`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

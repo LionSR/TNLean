@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.BNT.Separation
-import TNLean.MPS.CanonicalForm.BNT.Basic
-import TNLean.MPS.CanonicalForm.BNT.PhaseCover
-import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
-import TNLean.MPS.Tensor.BondReindex
-import TNLean.MPS.Transfer.Spectrum.PrimitiveOverlap
-import TNLean.MPS.Transfer.Spectrum.GaugePhase
-import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
+module
+
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import TNLean.MPS.CanonicalForm.BNT.Basic
+public import TNLean.MPS.CanonicalForm.BNT.PhaseCover
+public import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
+public import TNLean.MPS.Tensor.BondReindex
+public import TNLean.MPS.Transfer.Spectrum.PrimitiveOverlap
+public import TNLean.MPS.Transfer.Spectrum.GaugePhase
+public import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
 
 /-!
 # Phase-class BNT sector data
@@ -19,6 +21,8 @@ This file builds a sector decomposition by quotienting a family of blocks by pha
 their matrix product vectors, and proves that the decomposition has the same vectors as the direct
 sum of the blocks at every positive length.
 -/
+
+@[expose] public section
 
 open MPTensor
 open scoped Matrix BigOperators

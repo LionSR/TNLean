@@ -3,9 +3,11 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.KramersWannier.KramersWannierTensor
-import TNLean.MPS.Tensor.Words.CyclicTrace
-import QICLean.Algebra.Combinatorics.BinaryCharacterSum
+module
+
+public import TNLean.MPS.Examples.KramersWannier.KramersWannierTensor
+public import TNLean.MPS.Tensor.Words.CyclicTrace
+public import QICLean.Algebra.Combinatorics.BinaryCharacterSum
 
 /-!
 # The periodic Kramers–Wannier kernel and spin flip
@@ -24,6 +26,8 @@ Aasen–Mong–Fendley, arXiv:1601.07185, with the dual output at site `j + 1/2`
 identified with output site `j`. The local tensor is the one recorded in
 `Notes/OpenProblemsTN/checks/p5_more_examples_data.md`, §1.1.
 -/
+
+@[expose] public section
 
 noncomputable section
 

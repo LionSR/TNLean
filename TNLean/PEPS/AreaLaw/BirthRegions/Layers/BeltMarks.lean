@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.Layers.FineBelts
-import QICLean.ManyBody.Sites.Dyadic.DyadicClosure
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.FineBelts
+public import QICLean.ManyBody.Sites.Dyadic.DyadicClosure
 
 /-!
 # The nine initial marks of each belt cell
@@ -24,6 +26,8 @@ Independently proved from the manuscript; no upstream Lean proof text is reused.
 The minimum incident scale of a coincident mark, the fan coloring and the
 isolated-star properties are not part of these definitions or estimates.
 -/
+
+@[expose] public section
 
 open ManyBody (boundaryEndpoints closure_dyadicCell dyadicCell fineLayerIndices)
 

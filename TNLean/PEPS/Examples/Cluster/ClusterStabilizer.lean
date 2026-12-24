@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Examples.Cluster.Cluster
+module
+
+public import TNLean.PEPS.Examples.Cluster.Cluster
 
 /-!
 # Stabilizers of graph-state circuits
@@ -20,6 +22,8 @@ of every incident bond.
   N. Schuch, F. Verstraete, *Matrix product states and projected entangled pair states:
   Concepts, symmetries, theorems*, Appendix A
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

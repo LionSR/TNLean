@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTOrthogonality
-import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
+module
+
+public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTOrthogonality
+public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
 
 /-!
 # BNT basis data for the unit-weight direct sum
@@ -21,6 +23,8 @@ remain outside this scope. See
 `docs/paper-gaps/cpsv16_pure_zcl_local_orthogonality_scope.tex`. Applies to
 `isCanonicalForm_basisDirectSum`, `isBasisOfNormalTensors_basisDirectSum`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

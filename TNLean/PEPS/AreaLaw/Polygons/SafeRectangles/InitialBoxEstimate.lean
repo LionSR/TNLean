@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Entropy.Filter.BufferedRectangleEntropy
-import QICLean.ManyBody.Entropy.RegionEntropyInequalities
-import QICLean.ManyBody.Sites.Lattice.RectangleChildren
-import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
-import QICLean.ManyBody.Entropy.Template.TwoFamilies
-import QICLean.Analysis.Real.ScaleRecurrence
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+module
+
+public import QICLean.ManyBody.Entropy.Filter.BufferedRectangleEntropy
+public import QICLean.ManyBody.Entropy.RegionEntropyInequalities
+public import QICLean.ManyBody.Sites.Lattice.RectangleChildren
+public import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
+public import QICLean.ManyBody.Entropy.Template.TwoFamilies
+public import QICLean.Analysis.Real.ScaleRecurrence
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # The initial safe-box estimate
@@ -79,6 +81,8 @@ is explained in `docs/paper-gaps/arealaw2d_safe_box_collar_scope.tex`; the
 real-clearance physical conclusion is proved in `PhysicalSafeBox.lean`.
 Original formalization from the manuscript; no upstream Lean proof text reused.
 -/
+
+@[expose] public section
 
 open ManyBody (regionEntropy_biUnion_le_rotations regionEntropy_nonneg)
 

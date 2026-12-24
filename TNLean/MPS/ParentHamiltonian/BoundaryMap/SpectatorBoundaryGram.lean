@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Physical.Blocking
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceGram
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundary
+module
+
+public import TNLean.MPS.Tensor.Physical.Blocking
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceGram
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundary
 
 /-!
 # Hilbert-space spectator boundary maps
@@ -38,6 +40,8 @@ The left and right boundary maps for overlapping intervals are evaluated in
 one physical configuration space. These coordinates are used in FNW Lemma 6.2
 and Nachtergaele, arXiv:cond-mat/9410110, Lemma `commutation`.
 -/
+
+@[expose] public section
 
 section
 
@@ -147,7 +151,7 @@ theorem range_leftBoundaryMapES_one (A : MPTensor α (Fin D)) (K : ℕ) :
 /-! ### Virtual factorizations -/
 
 /-- The virtual tail family before flattening, with fibers \(X A^u\). -/
-private noncomputable def tailVirtualFamilyMap (A : MPTensor α (Fin D)) (K : ℕ) :
+noncomputable def tailVirtualFamilyMap (A : MPTensor α (Fin D)) (K : ℕ) :
     EuclideanSpace ℂ (Fin D × Fin D) →ₗ[ℂ]
       ((Fin K → α) → Matrix (Fin D) (Fin D) ℂ) where
   toFun x u := (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)).symm x *
@@ -168,7 +172,7 @@ noncomputable def tailVirtualMapES (A : MPTensor α (Fin D)) (K : ℕ) :
       (tailVirtualFamilyMap A K)
 
 /-- The virtual left family before flattening, with fibers \(A^\tau X\). -/
-private noncomputable def leftVirtualFamilyMap (A : MPTensor α (Fin D)) (L : ℕ) :
+noncomputable def leftVirtualFamilyMap (A : MPTensor α (Fin D)) (L : ℕ) :
     EuclideanSpace ℂ (Fin D × Fin D) →ₗ[ℂ]
       ((Fin L → α) → Matrix (Fin D) (Fin D) ℂ) where
   toFun x τ := Kraus.evalWord A (List.ofFn τ) *
@@ -427,7 +431,7 @@ theorem boundaryFiberwiseMap_apply_apply (S : Type*) [Fintype S]
 /-- The fiber of a fiberwise map is the original fiber acted on by the
 virtual endomorphism. -/
 @[simp]
-private theorem boundaryFamilyFiber_boundaryFiberwiseMap
+theorem boundaryFamilyFiber_boundaryFiberwiseMap
     (S : Type*) [Fintype S]
     (G : EuclideanSpace ℂ (Fin D × Fin D) →L[ℂ]
       EuclideanSpace ℂ (Fin D × Fin D))

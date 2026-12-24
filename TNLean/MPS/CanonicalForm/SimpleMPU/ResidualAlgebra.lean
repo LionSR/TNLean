@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Nilpotent.NilMatrixSubalgebra
-import QICLean.Algebra.Word.OrderedProduct
-import TNLean.MPS.CanonicalForm.SimpleMPU.DoubleLayerContraction
-import TNLean.MPS.Tensor.Reduction.Reduction
+module
+
+public import QICLean.Algebra.Nilpotent.NilMatrixSubalgebra
+public import QICLean.Algebra.Word.OrderedProduct
+public import TNLean.MPS.CanonicalForm.SimpleMPU.DoubleLayerContraction
+public import TNLean.MPS.Tensor.Reduction.Reduction
 
 /-!
 # Residual nonunital algebra of a matrix product unitary
@@ -21,6 +23,8 @@ nil-matrix theorem shows that every product of exactly `D²` residual matrices v
 The source claims a strict intermediate bound.  We use the corrected exact
 length `D²`; see <https://sirui-lu.com/QICLean/paper-gaps/mpu_nil_matrix_bound.pdf>.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

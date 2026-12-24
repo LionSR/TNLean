@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.EntropyScaling.VonNeumannObstruction
-import TNLean.MPS.AreaLaw.Approximation.MPSApproximation
-import QICLean.Entropy.Renyi.FlatDensityEntropy
-import QICLean.Entropy.Renyi.Tail
-import QICLean.Entropy.Renyi.Smooth
-import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import QICLean.Spectral.Eigenvalue.TailTraceNorm
+module
+
+public import TNLean.MPS.AreaLaw.EntropyScaling.VonNeumannObstruction
+public import TNLean.MPS.AreaLaw.Approximation.MPSApproximation
+public import QICLean.Entropy.Renyi.FlatDensityEntropy
+public import QICLean.Entropy.Renyi.Tail
+public import QICLean.Entropy.Renyi.Smooth
+public import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+public import QICLean.Spectral.Eigenvalue.TailTraceNorm
 
 /-!
 # Matrix product state approximation from Rényi entropy bounds
@@ -31,6 +33,8 @@ It also contains the following results.
 * `TNLean.MPS.AreaLaw.norm_sequentialTruncation_leadingEigenprojection_sub_sq_le_of_smoothing`:
   approximation from separately smoothed marginal states.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 

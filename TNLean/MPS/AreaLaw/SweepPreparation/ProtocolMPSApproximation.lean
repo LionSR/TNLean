@@ -3,17 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolPhysicalPreparation
-import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolCutCoordinates
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Data.Fintype.BigOperators
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepPlacement
-import TNLean.Network.SampledApproximation.DistributedGateMapConstruction
-import TNLean.Network.DistributedContraction.IdentityBondCutRank
-import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.Order.Floor.Semiring
+module
+
+public import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolPhysicalPreparation
+public import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolCutCoordinates
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Data.Fintype.BigOperators
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepPlacement
+public import TNLean.Network.SampledApproximation.DistributedGateMapConstruction
+public import TNLean.Network.DistributedContraction.IdentityBondCutRank
+public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.Floor.Semiring
 
 /-!
 # Physical matrix product state approximation by the chain-sweep protocol
@@ -44,6 +46,8 @@ It also contains the following results.
   `TNLean.MPS.AreaLaw.ChainSweep.exists_uniform_sampled_block_column`: useful columns and block cut
   ranks after uniform compression.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 

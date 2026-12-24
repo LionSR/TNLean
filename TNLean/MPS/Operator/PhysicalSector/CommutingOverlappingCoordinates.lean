@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Kronecker.CommutingDecomposition
-import QICLean.Algebra.Combinatorics.TupleEquiv
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorBondTwoSite
+module
+
+public import QICLean.Algebra.Kronecker.CommutingDecomposition
+public import QICLean.Algebra.Combinatorics.TupleEquiv
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorBondTwoSite
 
 /-!
 # Three-site coordinates for overlapping translates of a commuting bond
@@ -41,6 +43,8 @@ identification and the two Hermitian block actions.
 * [Beigi 2012] J. Phys. A 45 (2012) 025306, Lemma 2.1 (`lem:comm`), pages 2--3
 -/
 
+@[expose] public section
+
 open scoped Matrix ComplexOrder Kronecker
 
 open ManyBody
@@ -48,8 +52,6 @@ open ManyBody
 namespace MPOTensor
 
 variable {d D : ℕ}
-
-private theorem two_le_three : 2 ≤ 3 := by decide
 
 /-- The common left-associated coordinates for three consecutive physical sites.  The
 equivalence sends a configuration `x` to `((x 0, x 1), x 2)`, which is the index order
@@ -78,11 +80,11 @@ theorem reindex_placeAlong_ringWindow_zero_eq_leftOverlappingLift
     (B : Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ) :
     Matrix.reindex (threeSiteOverlappingEquiv (Fin d))
         (threeSiteOverlappingEquiv (Fin d))
-        (placeAlong (X := fun _ ↦ Fin d) (ringWindow two_le_three (0 : Fin 3)) B) =
+        (placeAlong (X := fun _ ↦ Fin d) (ringWindow (by decide : 2 ≤ 3) (0 : Fin 3)) B) =
       Matrix.leftOverlappingLift (pairBondMatrix B) := by
   ext ⟨⟨i, j⟩, k⟩ ⟨⟨i', j'⟩, k'⟩
   have hAgree :
-      (∀ v, (∀ u, ringWindow two_le_three (0 : Fin 3) u ≠ v) →
+      (∀ v, (∀ u, ringWindow (by decide : 2 ≤ 3) (0 : Fin 3) u ≠ v) →
           (threeSiteOverlappingEquiv (Fin d)).symm ((i, j), k) v =
             (threeSiteOverlappingEquiv (Fin d)).symm ((i', j'), k') v) ↔
         k' = k := by
@@ -101,8 +103,8 @@ theorem reindex_placeAlong_ringWindow_zero_eq_leftOverlappingLift
   · have ha := hAgree.mpr h
     simp only [Matrix.reindex_apply, Matrix.submatrix_apply]
     rw [placeAlong_apply, ite_eq_left ha,
-      ← MPSTensor.extractWindow_eq_comp_ringWindow two_le_three,
-      ← MPSTensor.extractWindow_eq_comp_ringWindow two_le_three]
+      ← MPSTensor.extractWindow_eq_comp_ringWindow (by decide : 2 ≤ 3),
+      ← MPSTensor.extractWindow_eq_comp_ringWindow (by decide : 2 ≤ 3)]
     subst k'
     simp only [MPSTensor.extractWindow, threeSiteOverlappingEquiv,
       Equiv.symm_trans, Equiv.symm_symm, Fin.isValue,
@@ -121,7 +123,7 @@ theorem reindex_placeAlong_ringWindow_zero_eq_leftOverlappingLift
       funext r
       fin_cases r <;> rfl
     rw [hx, hy]
-  · have ha : ¬ ∀ v, (∀ u, ringWindow two_le_three (0 : Fin 3) u ≠ v) →
+  · have ha : ¬ ∀ v, (∀ u, ringWindow (by decide : 2 ≤ 3) (0 : Fin 3) u ≠ v) →
         (threeSiteOverlappingEquiv (Fin d)).symm ((i, j), k) v =
           (threeSiteOverlappingEquiv (Fin d)).symm ((i', j'), k') v :=
       fun ha ↦ h (hAgree.mp ha)
@@ -140,11 +142,11 @@ theorem reindex_placeAlong_ringWindow_one_eq_rightOverlappingLift
     (B : Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ) :
     Matrix.reindex (threeSiteOverlappingEquiv (Fin d))
         (threeSiteOverlappingEquiv (Fin d))
-        (placeAlong (X := fun _ ↦ Fin d) (ringWindow two_le_three (1 : Fin 3)) B) =
+        (placeAlong (X := fun _ ↦ Fin d) (ringWindow (by decide : 2 ≤ 3) (1 : Fin 3)) B) =
       Matrix.rightOverlappingLift (pairBondMatrix B) := by
   ext ⟨⟨i, j⟩, k⟩ ⟨⟨i', j'⟩, k'⟩
   have hAgree :
-      (∀ v, (∀ u, ringWindow two_le_three (1 : Fin 3) u ≠ v) →
+      (∀ v, (∀ u, ringWindow (by decide : 2 ≤ 3) (1 : Fin 3) u ≠ v) →
           (threeSiteOverlappingEquiv (Fin d)).symm ((i, j), k) v =
             (threeSiteOverlappingEquiv (Fin d)).symm ((i', j'), k') v) ↔
         i' = i := by
@@ -163,8 +165,8 @@ theorem reindex_placeAlong_ringWindow_one_eq_rightOverlappingLift
   · have ha := hAgree.mpr h
     simp only [Matrix.reindex_apply, Matrix.submatrix_apply]
     rw [placeAlong_apply, ite_eq_left ha,
-      ← MPSTensor.extractWindow_eq_comp_ringWindow two_le_three,
-      ← MPSTensor.extractWindow_eq_comp_ringWindow two_le_three]
+      ← MPSTensor.extractWindow_eq_comp_ringWindow (by decide : 2 ≤ 3),
+      ← MPSTensor.extractWindow_eq_comp_ringWindow (by decide : 2 ≤ 3)]
     subst i'
     simp only [MPSTensor.extractWindow, threeSiteOverlappingEquiv,
       Equiv.symm_trans, Equiv.symm_symm, Fin.isValue,
@@ -183,7 +185,7 @@ theorem reindex_placeAlong_ringWindow_one_eq_rightOverlappingLift
       funext r
       fin_cases r <;> rfl
     rw [hx, hy]
-  · have ha : ¬ ∀ v, (∀ u, ringWindow two_le_three (1 : Fin 3) u ≠ v) →
+  · have ha : ¬ ∀ v, (∀ u, ringWindow (by decide : 2 ≤ 3) (1 : Fin 3) u ≠ v) →
         (threeSiteOverlappingEquiv (Fin d)).symm ((i, j), k) v =
           (threeSiteOverlappingEquiv (Fin d)).symm ((i', j'), k') v :=
       fun ha ↦ h (hAgree.mp ha)
@@ -220,7 +222,7 @@ theorem reindex_bondAt_zero_eq_leftOverlappingLift
     (data : CommutingBond d) :
     Matrix.reindex (threeSiteOverlappingEquiv (Fin d))
         (threeSiteOverlappingEquiv (Fin d))
-        (data.bondAt two_le_three (0 : Fin 3)) =
+        (data.bondAt (by decide) (0 : Fin 3)) =
       Matrix.leftOverlappingLift data.pairBond := by
   exact reindex_placeAlong_ringWindow_zero_eq_leftOverlappingLift data.bond
 
@@ -233,7 +235,7 @@ theorem reindex_bondAt_one_eq_rightOverlappingLift
     (data : CommutingBond d) :
     Matrix.reindex (threeSiteOverlappingEquiv (Fin d))
         (threeSiteOverlappingEquiv (Fin d))
-        (data.bondAt two_le_three (1 : Fin 3)) =
+        (data.bondAt (by decide) (1 : Fin 3)) =
       Matrix.rightOverlappingLift data.pairBond := by
   exact reindex_placeAlong_ringWindow_one_eq_rightOverlappingLift data.bond
 
@@ -251,23 +253,23 @@ theorem overlappingLifts_pairBond_comm (data : CommutingBond d) :
     ← data.reindex_bondAt_one_eq_rightOverlappingLift]
   change (Matrix.reindexLinearEquiv ℂ ℂ (threeSiteOverlappingEquiv (Fin d))
       (threeSiteOverlappingEquiv (Fin d)))
-        (data.bondAt two_le_three 0) *
+        (data.bondAt (by decide) 0) *
       (Matrix.reindexLinearEquiv ℂ ℂ (threeSiteOverlappingEquiv (Fin d))
         (threeSiteOverlappingEquiv (Fin d)))
-          (data.bondAt two_le_three 1) =
+          (data.bondAt (by decide) 1) =
     (Matrix.reindexLinearEquiv ℂ ℂ (threeSiteOverlappingEquiv (Fin d))
       (threeSiteOverlappingEquiv (Fin d)))
-        (data.bondAt two_le_three 1) *
+        (data.bondAt (by decide) 1) *
       (Matrix.reindexLinearEquiv ℂ ℂ (threeSiteOverlappingEquiv (Fin d))
         (threeSiteOverlappingEquiv (Fin d)))
-          (data.bondAt two_le_three 0)
+          (data.bondAt (by decide) 0)
   rw [Matrix.reindexLinearEquiv_mul ℂ ℂ (threeSiteOverlappingEquiv (Fin d))
       (threeSiteOverlappingEquiv (Fin d)) (threeSiteOverlappingEquiv (Fin d)),
     Matrix.reindexLinearEquiv_mul ℂ ℂ (threeSiteOverlappingEquiv (Fin d))
       (threeSiteOverlappingEquiv (Fin d)) (threeSiteOverlappingEquiv (Fin d))]
   exact congrArg (Matrix.reindex (threeSiteOverlappingEquiv (Fin d))
     (threeSiteOverlappingEquiv (Fin d)))
-    (data.bond_comm two_le_three (0 : Fin 3) (1 : Fin 3))
+    (data.bond_comm (by decide) (0 : Fin 3) (1 : Fin 3))
 
 /-- The pair-indexed fixed bond admits the explicit unitary
 block-action decomposition of Beigi's lemma.

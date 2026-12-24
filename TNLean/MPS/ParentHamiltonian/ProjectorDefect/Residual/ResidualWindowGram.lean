@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
-import QICLean.Algebra.Combinatorics.FinSumPermutation
-import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowCoordinates
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.ResidualBoundaryGram
+module
+
+public import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowCoordinates
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.ResidualBoundaryGram
 
 /-!
 # Gram operators of the two residual windows
@@ -29,6 +31,8 @@ Source: Nachtergaele, arXiv:cond-mat/9410110, Lemma commutation (ii),
 lines 2442--2531; DCCSP17, arXiv:1708.00029,
 Lemma lem:blocking-arbitrary, lines 434--451.
 -/
+
+@[expose] public section
 
 open scoped Matrix InnerProductSpace Matrix.Norms.Frobenius
 namespace MPSTensor

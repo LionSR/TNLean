@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.FixedLength.QuadraticPrescribedOBCWindow
-import TNLean.MPS.CanonicalForm.OpenBoundary.OBCCanonicalPhysicalRanks
-import TNLean.MPS.Operator.Unitary.PeriodicOperatorCutRank
+module
+
+public import TNLean.MPS.FundamentalTheorem.FixedLength.QuadraticPrescribedOBCWindow
+public import TNLean.MPS.CanonicalForm.OpenBoundary.OBCCanonicalPhysicalRanks
+public import TNLean.MPS.Operator.Unitary.PeriodicOperatorCutRank
 
 /-!
 # The quadratic solution for an arbitrary prescribed canonical OBC tensor
@@ -26,6 +28,8 @@ Source: PGVWC07, arXiv:quant-ph/0608197, Theorem thm:OBC-Vidal,
 MPSarchive.tex lines 431--458, and the first clause of Theorem 8,
 lines 1139--1169.
 -/
+
+@[expose] public section
 
 open MPTensor
 

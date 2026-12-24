@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
-import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
-import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.CyclicWindowPermutation
-import QICLean.Analysis.Projection.Geometry
-import QICLean.Analysis.TraceNorm.TraceNormAbs
-import TNLean.MPS.Operator.Simple.CommutingForm
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.InnerProductSpace.Adjoint
+module
+
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.CyclicWindowPermutation
+public import QICLean.Analysis.Projection.Geometry
+public import QICLean.Analysis.TraceNorm.TraceNormAbs
+public import TNLean.MPS.Operator.Simple.CommutingForm
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
 
 /-!
 # Cyclic restrictions, the local parent interaction and the parent interaction on the ring
@@ -49,6 +51,8 @@ It also contains the following results.
   `MPSTensor.toEuclideanLin_hamiltonian_parentRingInteraction_apply_of_singlet_parentInteraction`:
   coordinate identities on periodic chains with the two-qubit singlet parent interaction.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -98,7 +102,7 @@ theorem CyclicWindowsDisjoint.of_not_cyclicWindowsOverlap {N L : ℕ}
 attribute [local instance] Classical.propDecidable
 
 omit [DecidableEq α] [Fintype α] in
-@[simp] private theorem withLpMap_cyclicRestrictₗ_apply {N : ℕ} (L : ℕ)
+@[simp] theorem withLpMap_cyclicRestrictₗ_apply {N : ℕ} (L : ℕ)
     (i : Fin N) (τ : (Fin N → α)) (v : EuclideanSpace ℂ (Fin N → α)) (ω : (Fin L → α)) :
     LinearMap.withLpMap 2 (cyclicRestrictₗ L i τ) v ω = v (replaceWindow L i τ ω) := rfl
 

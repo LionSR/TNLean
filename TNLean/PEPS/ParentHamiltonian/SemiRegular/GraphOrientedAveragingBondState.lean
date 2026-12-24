@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Region.RegionBonds
-import QICLean.Algebra.MonoidAux
-import TNLean.PEPS.Tensor.GraphState.GraphOpenRegionContraction
-import TNLean.PEPS.Injectivity.Multiplicity.GraphAveragingBondState
-import TNLean.PEPS.Injectivity.Regular.RegularProjectorTwistedRegion
-import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphBondRegionBlocks
+module
+
+public import TNLean.PEPS.Graph.Region.RegionBonds
+public import QICLean.Algebra.MonoidAux
+public import TNLean.PEPS.Tensor.GraphState.GraphOpenRegionContraction
+public import TNLean.PEPS.Injectivity.Multiplicity.GraphAveragingBondState
+public import TNLean.PEPS.Injectivity.Regular.RegularProjectorTwistedRegion
+public import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphBondRegionBlocks
 
 /-!
 # Open averaging contractions with arbitrary native edge orientations
@@ -27,6 +29,8 @@ not introduce link-dependent representations or require a symmetric weight.
 **Local fix (group-average normalization):** Each site average is divided by
 |G|, as documented in `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

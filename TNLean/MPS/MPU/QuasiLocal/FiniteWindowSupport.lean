@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.QuasiLocal.TwoSiteBufferedAction
-import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
-import QICLean.ManyBody.Sites.Placement.PlaceAlong
-import QICLean.ManyBody.Sites.Lattice.Chain
+module
+
+public import TNLean.MPS.MPU.QuasiLocal.TwoSiteBufferedAction
+public import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
+public import QICLean.ManyBody.Sites.Lattice.Chain
 
 /-!
 # Actual finite MPU windows in the supported-operator algebra
@@ -42,6 +44,8 @@ Source: arXiv:1703.09188, StandardForm and eq:appendix-1,
 lines 603–622 and 2292–2306; the four-site output in the Appendix index
 comparison, lines 2313–2334.
 -/
+
+@[expose] public section
 
 section
 

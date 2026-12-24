@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.QCA.LocalAlgebra.Translation
+module
+
+public import TNLean.QCA.LocalAlgebra.Translation
 
 /-!
 # Sumsets of finite spin-chain regions
@@ -32,6 +34,8 @@ observable algebras, or quantum cellular automata.
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1703.09188, Appendix, lines 2292--2298.
 * Schumacher--Werner, quant-ph/0405174, Definition 1.
 -/
+
+@[expose] public section
 
 open scoped Pointwise
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Refinement.QuarticRootRank
-import TNLean.MPS.FundamentalTheorem.Refinement.LowDimWordExpansion
-import TNLean.MPS.FundamentalTheorem.Refinement.QuinticCompressedExpansion
+module
+
+public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticRootRank
+public import TNLean.MPS.FundamentalTheorem.Refinement.LowDimWordExpansion
+public import TNLean.MPS.FundamentalTheorem.Refinement.QuinticCompressedExpansion
 
 /-!
 # Quintic rank-at-most-three, `(3, 1)`-, and `(4, 2)`-compressed root-rank bounds
@@ -48,6 +50,8 @@ to irreducible all-singular nonunital roots of Choi rank `≥ 5` containing a ra
 not `(4, 1)`-, `(3, 1)`-, `(4, 2)`-compressed, or skew-equivalent. See
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
+
+@[expose] public section
 
 open Module (finrank)
 open LinearMap (range)

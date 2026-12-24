@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.ChebyshevAGSP.Normalization
-import TNLean.MPS.AreaLaw.ChebyshevAGSP.SchmidtRank.PolynomialRank
-import TNLean.MPS.AreaLaw.ChebyshevAGSP.NormalizedChain
-import QICLean.ManyBody.Hamiltonian.FrustrationFree
-import QICLean.ManyBody.Hamiltonian.Chain.GapUpperBound
-import QICLean.Spectral.LowEnergy.Coordinates
-import QICLean.Spectral.Gap.PositiveGapUniqueness
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+module
+
+public import TNLean.MPS.AreaLaw.ChebyshevAGSP.Normalization
+public import TNLean.MPS.AreaLaw.ChebyshevAGSP.SchmidtRank.PolynomialRank
+public import TNLean.MPS.AreaLaw.ChebyshevAGSP.NormalizedChain
+public import QICLean.ManyBody.Hamiltonian.FrustrationFree
+public import QICLean.ManyBody.Hamiltonian.Chain.GapUpperBound
+public import QICLean.Spectral.LowEnergy.Coordinates
+public import QICLean.Spectral.Gap.PositiveGapUniqueness
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # A physical Chebyshev filter for the original frustration-free ground vector
@@ -37,6 +39,8 @@ It also contains the following results.
 * `TNLean.MPS.AreaLaw.AKLV.frustrationFree_twoSidedEnergyTruncation_ground_gap`: exact ground-vector
   preservation for frustration-free clipping.
 -/
+
+@[expose] public section
 
 section FrustrationFreeFilterSection
 

@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepPath
-import TNLean.MPS.AreaLaw.SweepPreparation.ChainStageIncidence
-import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepFrames
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import TNLean.MPS.AreaLaw.SweepPreparation.BandDissolution
-import TNLean.MPS.AreaLaw.Entropy.AreaLaw
-import Mathlib.Data.Nat.Dist
+module
+
+public import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepPath
+public import TNLean.MPS.AreaLaw.SweepPreparation.ChainStageIncidence
+public import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepFrames
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.MPS.AreaLaw.SweepPreparation.BandDissolution
+public import TNLean.MPS.AreaLaw.Entropy.AreaLaw
+public import Mathlib.Data.Nat.Dist
 
 /-!
 # Conditional circuits on the actual eighteen-operation stage path
@@ -64,6 +66,8 @@ Part II, `con:sweep`, lines 330–343, and `prop:sweep`, lines 365–378.
 The selected constant gives information at exponent 24 and local circuit
 error at exponent 12.
 -/
+
+@[expose] public section
 
 noncomputable section BandInformation
 

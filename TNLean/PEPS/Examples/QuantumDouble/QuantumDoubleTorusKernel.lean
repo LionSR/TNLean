@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTorusHolonomy
-import TNLean.PEPS.Injectivity.Closure.TorusGClosure
+module
+
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTorusHolonomy
+public import TNLean.PEPS.Injectivity.Closure.TorusGClosure
 
 /-!
 # Common kernel, topological sectors, and degeneracy of the quantum double
@@ -23,6 +25,8 @@ renders the interaction frustration free.
 See `docs/paper-gaps/scp10_quantum_double_local_hamiltonian.tex` and
 `docs/paper-gaps/rmp_peps_examples_small_torus.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 open scoped BigOperators Matrix

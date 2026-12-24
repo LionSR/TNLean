@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Data.Nat.Choose.Bounds
-import TNLean.PEPS.Approximation.Local.TilePurification
+module
+
+public import Mathlib.Data.Nat.Choose.Bounds
+public import TNLean.PEPS.Approximation.Local.TilePurification
 
 /-!
 # Purify all small data marginals on a shifted tile
@@ -14,6 +16,8 @@ On a tile with data set `B`, impose the marginals only at cardinality
 measurements give a rank bound that fits on the actual `k(m-1)` register sites, even
 when the data set is smaller than the test size.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Matrix ComplexOrder

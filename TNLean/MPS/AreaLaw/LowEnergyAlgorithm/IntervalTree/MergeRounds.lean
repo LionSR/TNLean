@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Data.Nat.Log
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+module
+
+public import Mathlib.Data.Nat.Log
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # The number of rounds and the error of a sampled merge
@@ -20,6 +22,8 @@ with `D^{2k} ≥ s`, the overlap of the sample, and the error of the filtered sa
 `D^{2k} ≥ s` gives `s ≤ D^{2k} ≤ D² s`, one factor of `D` above the source's `D^{2k} ≤ D s` in
 that case. See `docs/paper-gaps/alvv16_unique_ground_state_tree.tex`.
 -/
+
+@[expose] public section
 
 namespace TNLean.MPS.AreaLaw.ALVV
 

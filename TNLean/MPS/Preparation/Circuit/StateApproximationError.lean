@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.InnerProductSpace.PiL2
+module
+
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
 # The normalized overlap error
@@ -11,6 +13,8 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 The error of arXiv:2307.01696, eq. (1), is not a metric. The squared
 phase-aligned distance gives the triangle bound used for circuit conversion.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder InnerProductSpace
 namespace MPSPreparation

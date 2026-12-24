@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointBoundaryColumns
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointInsertedBoundary
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import QICLean.Algebra.Combinatorics.FinSum
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointBoundaryColumns
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointInsertedBoundary
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Actual joint edge coefficients with the original bulk tensor
@@ -28,6 +30,8 @@ Hamiltonian stays well behaved along the whole path (line 1777). The
 boundary columns, their polar factors and the compression below are not in
 the source; they are this library's proof of that assertion.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker
 

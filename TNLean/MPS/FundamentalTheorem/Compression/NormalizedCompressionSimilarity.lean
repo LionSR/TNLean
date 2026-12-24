@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Defs
-import TNLean.MPS.FundamentalTheorem.Compression.ProjectorWeightedSum
-import TNLean.MPS.FundamentalTheorem.Compression.StationarySplitting
+module
+
+public import TNLean.MPS.Tensor.Defs
+public import TNLean.MPS.FundamentalTheorem.Compression.ProjectorWeightedSum
+public import TNLean.MPS.FundamentalTheorem.Compression.StationarySplitting
 
 /-!
 # Similarity from a normalized split compression
@@ -22,6 +24,8 @@ stationary_semisimplicity.tex`, Corollary 2. Normalization and zero remainder
 are explicit additional hypotheses, rather than conclusions of the
 unrestricted asymmetric compression theorem (P5, Theorem 7.7).
 -/
+
+@[expose] public section
 
 open MPTensor
 

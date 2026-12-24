@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorFactorization
+module
+
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorFactorization
 
 /-!
 # Matrix spaces separated by a directed sector cut
@@ -23,6 +25,8 @@ graph are asserted here.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Appendix C.2, equation `P1KP2` and lines 1463--1470
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

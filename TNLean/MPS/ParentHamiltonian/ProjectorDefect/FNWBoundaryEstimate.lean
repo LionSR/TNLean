@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Norm.FrobeniusHilbert
-import QICLean.Kraus.Transfer
-import QICLean.Algebra.Word.OrderedProduct
-import TNLean.Algebra.InstanceShortcuts
-import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWBoundaryConvention
-import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWTransferDecay
-import QICLean.Algebra.Combinatorics.FinSumPermutation
+module
+
+public import QICLean.Analysis.Norm.FrobeniusHilbert
+public import QICLean.Kraus.Transfer
+public import QICLean.Algebra.Word.OrderedProduct
+public import TNLean.Algebra.InstanceShortcuts
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWBoundaryConvention
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWTransferDecay
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # FNW boundary scalar-product identities
@@ -26,6 +28,8 @@ recursion follows directly from the boundary formula (5.5) and is the recursion
 used in the proof of Lemma 5.3. Physical-site reversal remains explicit through
 `FNWBoundaryConvention`.
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexConjugate ComplexOrder Matrix
 

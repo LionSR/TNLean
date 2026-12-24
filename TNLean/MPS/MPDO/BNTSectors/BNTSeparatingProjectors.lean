@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.SimpleMPO.BNTProjectorSelection
+module
+
+public import TNLean.MPS.CanonicalForm.SimpleMPO.BNTProjectorSelection
 
 /-!
 # Separating projectors for a simple tensor satisfying saturation of the area law
@@ -34,6 +36,8 @@ retains them and assigns them to one BNT label, as documented in
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Appendix C.2, equations `Pis` and `PjKiPj`, lines 1680--1737
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

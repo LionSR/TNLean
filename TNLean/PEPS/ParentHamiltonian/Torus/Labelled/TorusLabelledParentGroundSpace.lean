@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentSpanning
-import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusSectorCount
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentSpanning
+public import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusSectorCount
 
 /-!
 # Full labelled-bond torus plaquette parent ground space and dimension (`width, height ≥ 2`)
@@ -26,6 +28,8 @@ projector Hamiltonian `torusLabelledPlaquetteProjector` are provided directly.
 Source: Schuch, Cirac, and Pérez-García (SCP10), arXiv:1001.3807, Theorems 5.5, 5.7, and 5.9,
 `Papers/1001.3807/paper_v3.tex`, lines 1421–1621.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix ComplexOrder

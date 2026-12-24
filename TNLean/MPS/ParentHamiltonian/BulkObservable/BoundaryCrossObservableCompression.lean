@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.Algebra.InstanceShortcuts
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockGroundSpaceOverlap
-import TNLean.MPS.ParentHamiltonian.BulkObservable.BulkObservableCommutator
-import QICLean.Analysis.Projection.TwoProjectionCompression
+module
+
+public import TNLean.Algebra.InstanceShortcuts
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockGroundSpaceOverlap
+public import TNLean.MPS.ParentHamiltonian.BulkObservable.BulkObservableCommutator
+public import QICLean.Analysis.Projection.TwoProjectionCompression
 
 /-!
 # Decay of cross-sector compression by prefix locality
@@ -25,6 +27,8 @@ of the sector-overlap estimate in Nachtergaele, arXiv:cond-mat/9410110,
 proof of Lemma disjoint, lines 1744--1820. It is an intermediate statement
 for the ground-projection subtraction in lines 2649--2675.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Topology Matrix ComplexOrder InnerProductSpace

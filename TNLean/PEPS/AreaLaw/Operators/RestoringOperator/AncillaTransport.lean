@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Isometry.RestoringVectors
+module
+
+public import QICLean.Analysis.Isometry.RestoringVectors
 
 /-!
 # Physical coordinates for the two ancillary copies of the target
@@ -53,6 +55,8 @@ same basis change on `e'`. It is a unitary between the two coordinate systems. U
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker

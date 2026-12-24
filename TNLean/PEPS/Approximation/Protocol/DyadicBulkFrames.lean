@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.FrameChanges.DyadicTreatedFrameDescriptions
-import TNLean.PEPS.Approximation.Protocol.DyadicTreatedFrames
-import TNLean.PEPS.Approximation.Protocol.DyadicProtocolStateTransitions
+module
+
+public import TNLean.PEPS.Approximation.FrameChanges.DyadicTreatedFrameDescriptions
+public import TNLean.PEPS.Approximation.Protocol.DyadicTreatedFrames
+public import TNLean.PEPS.Approximation.Protocol.DyadicProtocolStateTransitions
 
 /-!
 # The frames of a bulk birth or death
@@ -28,6 +30,8 @@ sampled guides of the protocol:
   sampling (lines 69–80), the holes and tags (lines 109–125), and the bulk recoloring without
   changed true vertices (lines 375–387).
 -/
+
+@[expose] public section
 
 open ManyBody (SquareLatticeVertex)
 

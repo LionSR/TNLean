@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Protocol.DyadicProtocolFromEvents
+module
+
+public import TNLean.PEPS.Approximation.Protocol.DyadicProtocolFromEvents
 
 /-!
 # The frames of a large-scale repainting and its point treatments
@@ -28,6 +30,8 @@ raw owners and tags are read through the party map of the repainting.
   (lines 102–125), the point treatment (lines 328–355), the point homogenization and removal
   (lines 481–505), and the parties of a repainting (lines 585–596).
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits SquareLatticeVertex)
 

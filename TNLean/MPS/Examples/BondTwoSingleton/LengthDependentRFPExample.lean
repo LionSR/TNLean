@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPDO.Fusion.RFPCharacterization
-import TNLean.MPS.Examples.BondTwoSingleton.BondTwoSingletonBaseModel
-import TNLean.MPS.MPDO.Coefficients.LengthIndependentCoefficients
+module
+
+public import TNLean.MPS.MPDO.Fusion.RFPCharacterization
+public import TNLean.MPS.Examples.BondTwoSingleton.BondTwoSingletonBaseModel
+public import TNLean.MPS.MPDO.Coefficients.LengthIndependentCoefficients
 
 /-!
 # An RFP MPDO with length-dependent BNT coefficients
@@ -32,6 +34,8 @@ BNT presentation of the same tensor.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Theorem 4.14 and lines 995--1010
 -/
+
+@[expose] public section
 
 namespace MPOTensor.BondTwoSingletonBaseModel
 

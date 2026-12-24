@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Index.RepresentativeIndex
-import TNLean.MPS.MPU.Index.TensorProductIndex
+module
+
+public import TNLean.MPS.MPU.Index.RepresentativeIndex
+public import TNLean.MPS.MPU.Index.TensorProductIndex
 
 /-!
 # Tensor products and the representative MPU index
@@ -32,6 +34,8 @@ canonical-form-II companion. See `docs/paper-gaps/mpu_canonical_form_full_suppor
 * CPSV17, arXiv:1703.09188, finite identity factors in
   Definition `def:equivalent-tensors`, lines 706–720.
 -/
+
+@[expose] public section
 
 namespace MPOTensor
 

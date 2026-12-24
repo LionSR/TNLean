@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Unitary.MatrixIsometryEntries
-import QICLean.Channel.KrausMap.KrausRepresentation
-import QICLean.Kraus.MixedMap.Basic
-import QICLean.Kraus.Transfer
-import TNLean.MPS.Tensor.Physical.PhysicalRotation
-import TNLean.MPS.Tensor.Gauge.FiniteLength
-import TNLean.MPS.Transfer.Irreducible.Periodic
-import QICLean.Algebra.Combinatorics.FinSumPermutation
+module
+
+public import QICLean.Algebra.Unitary.MatrixIsometryEntries
+public import QICLean.Channel.KrausMap.KrausRepresentation
+public import QICLean.Kraus.MixedMap.Basic
+public import QICLean.Kraus.Transfer
+public import TNLean.MPS.Tensor.Physical.PhysicalRotation
+public import TNLean.MPS.Tensor.Gauge.FiniteLength
+public import TNLean.MPS.Transfer.Irreducible.Periodic
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 Copyright (c) 2026 TNLean contributors. All rights reserved.
@@ -27,6 +29,8 @@ The symmetry corollary of arXiv:1708.00029, Section 4.2, lines 834--845, is
 `exists_diagonal_unitary_of_irreducibleForm_physical_symmetry` in
 `TNLean/MPS/FundamentalTheorem/Refinement/PhysicalSymmetry.lean`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixRankBaseChange
-import QICLean.Channel.KrausMap.SingleKrausPositivity
-import TNLean.MPS.MPDO.RFP.RFPViaTSGlobal
-import TNLean.MPS.MPDO.RFP.StrongRFP
+module
+
+public import QICLean.Algebra.Matrix.MatrixRankBaseChange
+public import QICLean.Channel.KrausMap.SingleKrausPositivity
+public import TNLean.MPS.MPDO.RFP.RFPViaTSGlobal
+public import TNLean.MPS.MPDO.RFP.StrongRFP
 
 /-!
 # Periodic rank growth of a strong renormalization fixed point
@@ -22,6 +24,8 @@ multiplied by \(\operatorname{rank} P\).
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1606.00608, Appendix D,
   lines 2109--2117 (labels `Strong-RFP` and the paragraph following it).
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker ComplexOrder
 

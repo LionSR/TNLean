@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Defs
-import Mathlib.Data.List.OfFn
-import Mathlib.Data.Fin.Tuple.Basic
-import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
-import Mathlib.Data.Matrix.Basic
-import Mathlib.LinearAlgebra.Matrix.Trace
+module
+
+public import TNLean.MPS.Operator.Defs
+public import Mathlib.Data.List.OfFn
+public import Mathlib.Data.Fin.Tuple.Basic
+public import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
+public import Mathlib.Data.Matrix.Basic
+public import Mathlib.LinearAlgebra.Matrix.Trace
 
 /-!
 # Trace contraction of a site-dependent operator chain
@@ -21,6 +23,8 @@ This is the site-dependent trace formula supporting the operator products in
 CPSV17, arXiv:1606.00608, Section 4.5, lines 986–993, and the explicit stacked
 cores in ALVV, arXiv:1602.08828v2, Proposition 5.7, lines 1311–1333.
 -/
+
+@[expose] public section
 
 namespace MPOTensor
 

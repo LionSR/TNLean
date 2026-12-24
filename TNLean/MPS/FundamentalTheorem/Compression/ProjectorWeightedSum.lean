@@ -3,8 +3,10 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
-import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
+module
+
+public import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
+public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 
 /-!
 # Projector-weighted direct sums as multi-block compressions
@@ -48,6 +50,8 @@ weights (`Notes/OpenProblemsTN/strategies/p6_round46_mechanism_and_positioning.t
   `MPSTensor.MultiBlockCompression.left_mul_eq_mul_left`: the sitewise intertwining relations
   available whenever the remainder vanishes.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 
@@ -289,7 +293,7 @@ noncomputable def MultiBlockCompression.ofProjectorSum
   ord := Fintype.equivFinOfCardEq (by simp)
   gauge := projGauge S ρ σ hU hU'
   triangular i x y hxy :=
-    conjMatrix_projGauge_eq_zero hU hU' ρ σ hj hB i x y fun h => absurd hxy (by simp [h])
+    by exact conjMatrix_projGauge_eq_zero hU hU' ρ σ hj hB i x y fun h => absurd hxy (by simp [h])
   matched i s := by
     ext p q
     rw [Matrix.blockDiag'_apply, conjMatrix_projGauge hU hU' ρ σ hB i]

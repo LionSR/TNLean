@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.FourthOrderSharpSoftCalibration
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.FourthOrderSharpSoftCalibration
 
 /-!
 # Fourth-order sharp efficient soft improving families (ALVV Theorems 5.8 and 5.9)
@@ -33,6 +35,8 @@ one-sided estimate `e_j - 10 ≤ p_j ≤ e_j` of Definition `def:soft-trunc`. Se
 `docs/paper-gaps/alvv16_soft_regional_residuals.tex` and
 `docs/paper-gaps/alvv16_efficient_low_density_agsp.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 open Matrix QuantumCircuit

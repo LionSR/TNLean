@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.StandardForm.EvenFamilySourceGauges
-import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
-import TNLean.MPS.Operator.Unitary.StaircaseGates
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import TNLean.MPS.MPU.Index.Index
-import TNLean.MPS.MPU.Index.RepresentativeIndex
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+module
+
+public import TNLean.MPS.MPU.StandardForm.EvenFamilySourceGauges
+public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
+public import TNLean.MPS.Operator.Unitary.StaircaseGates
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import TNLean.MPS.MPU.Index.Index
+public import TNLean.MPS.MPU.Index.RepresentativeIndex
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 /-!
 # Source cuts of an actual supplied two-site standard form
@@ -37,6 +39,8 @@ half factors. See `docs/paper-gaps/mpu_canonical_form_full_support.tex`.
 Source: arXiv:1703.09188, proof of `PropChiral`, `eq:block-twosites`,
 lines 1237–1252; cut conventions are `eq:sf-svd`, lines 479–506.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker BigOperators
 
@@ -286,7 +290,7 @@ theorem IsMPUCanonicalFormII.isMPUSimple_blockOp_two
     exact hsimple.reindexPhysical _
   exact hU.isMPU.blockOp_isMPUSimple_of_le (by decide) (by decide) hSone
 
-private theorem exists_right_inverse_of_rank_eq_card
+theorem exists_right_inverse_of_rank_eq_card
     {a b : Type*} [Fintype a] [Fintype b] [DecidableEq a]
     (M : Matrix a b ℂ) (hM : M.rank = Fintype.card a) :
     ∃ Z : Matrix b a ℂ, M * Z = 1 := by

@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.CutMetrics.NormalizedBondDilation
-import TNLean.MPS.MPU.Circuit.Registers.BondRegisterBounds
-import QICLean.Circuit.Compile.ChainUniversality
-import QICLean.Circuit.Model.CleanWorkspace
-import TNLean.MPS.Tensor.VaryingBond.BlockUnitary
+module
+
+public import TNLean.MPS.MPU.Circuit.CutMetrics.NormalizedBondDilation
+public import TNLean.MPS.MPU.Circuit.Registers.BondRegisterBounds
+public import QICLean.Circuit.Compile.ChainUniversality
+public import QICLean.Circuit.Model.CleanWorkspace
+public import TNLean.MPS.Tensor.VaryingBond.BlockUnitary
 
 /-!
 # Bond dilation circuits compatible with the child register encodings
@@ -33,6 +35,8 @@ and finite-dimensional merger argument in Section 5 of
 `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`. This is a local packet
 construction, separate from the complete recursive circuit theorem.
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor MPSPreparation QuantumCircuit
 open scoped Matrix Kronecker ComplexOrder MatrixOrder

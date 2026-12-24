@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.GInjective.GInjectiveRangeEquivalence
-import Mathlib.Algebra.Module.Submodule.Equiv
+module
+
+public import TNLean.PEPS.Injectivity.GInjective.GInjectiveRangeEquivalence
+public import Mathlib.Algebra.Module.Submodule.Equiv
 
 /-!
 # Comparing invariant virtual spaces with the same physical range
@@ -25,6 +27,8 @@ individual bond maps or an isomorphism between the groups.
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicBlockedGroundSpace
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
+module
+
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicBlockedGroundSpace
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
 
 /-!
 # Residual boundary spaces after physical blocking
@@ -32,6 +34,8 @@ local support spaces and intersection property at lines 1504--1538.
 \(m/\gcd(m,L)\). The peripheral-root correction used in its derivation is
 recorded in docs/paper-gaps/dccsp17_blocking_peripheral_roots.tex.
 -/
+
+@[expose] public section
 
 open MPTensor
 

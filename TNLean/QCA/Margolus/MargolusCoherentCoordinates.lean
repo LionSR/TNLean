@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.QCA.Margolus.MargolusAlternatingLocalRule
-import TNLean.QCA.SupportAlgebra.CubicLatticeSupportCovariance
+module
+
+public import TNLean.QCA.Margolus.MargolusAlternatingLocalRule
+public import TNLean.QCA.SupportAlgebra.CubicLatticeSupportCovariance
 
 /-!
 # Shared intermediate coordinates for constant Margolus gates
@@ -26,6 +28,8 @@ positive integer. See
 Actual translation covariance of the given QCA is used explicitly.
 -/
 
+@[expose] public section
+
 open scoped Matrix Kronecker
 
 namespace SpinChain.PropagatesWithin
@@ -37,7 +41,8 @@ variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
   {ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α}
   (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (hcov : TranslationCovariant ω)
 
-private noncomputable def evenTranslationEquiv :
+/-- The translation by two sites identifies the even support algebra at `0` with that at `1`. -/
+noncomputable def evenTranslationEquiv :
     embeddedEvenSupportAlgebra hω 0 ≃⋆ₐ[ℂ] embeddedEvenSupportAlgebra hω 1 :=
   ((embeddedEvenSupportAlgebra hω 0).equivMapOfInjective
     (quasiLocalTranslation ℤ α 2).toStarAlgHom (quasiLocalTranslation ℤ α 2).injective).trans

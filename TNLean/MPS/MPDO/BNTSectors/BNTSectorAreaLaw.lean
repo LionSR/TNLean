@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.FinSum
-import TNLean.MPS.MPDO.BNTSectors.BNTSectorAnalyticProperties
-import TNLean.MPS.MPDO.Entropy.LocalOrthogonalSumAreaLaw
-import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportRestriction
-import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
-import TNLean.MPS.Operator.Simple.SimpleLocalStructure
-import TNLean.MPS.Operator.PairAlphabet
+module
+
+public import QICLean.Algebra.Combinatorics.FinSum
+public import TNLean.MPS.MPDO.BNTSectors.BNTSectorAnalyticProperties
+public import TNLean.MPS.MPDO.Entropy.LocalOrthogonalSumAreaLaw
+public import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportRestriction
+public import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
+public import TNLean.MPS.Operator.Simple.SimpleLocalStructure
+public import TNLean.MPS.Operator.PairAlphabet
 
 /-!
 # Saturated area law for the BNT sectors
@@ -26,6 +28,8 @@ sector.
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1606.00608,
   Appendix C.2, lines 1760--1780.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.TorusSector.RegularTorusGram
-import TNLean.PEPS.Injectivity.SemiRegular.TorusSemiRegularEquivalence
+module
+
+public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusGram
+public import TNLean.PEPS.Injectivity.SemiRegular.TorusSemiRegularEquivalence
 
 /-!
 # Exact normalization of the Section 7 torus states
@@ -23,6 +25,8 @@ with positive periods and the chosen block construction with its Fourier
 intertwiner. The broader lattice geometry of Section 7 is documented in
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 namespace TNLean.PEPS

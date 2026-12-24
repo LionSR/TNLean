@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Multiplicity.GraphInsertedBondState
-import TNLean.PEPS.Injectivity.Charge.RegularWeightedOpenContraction
-import TNLean.PEPS.Injectivity.Regular.RegularRegionGaugeContraction
-import TNLean.PEPS.Tensor.GraphState.RegularTwistedRegion
-import TNLean.PEPS.Injectivity.Regular.RegularSweptPatchDeformation
+module
+
+public import TNLean.PEPS.Injectivity.Multiplicity.GraphInsertedBondState
+public import TNLean.PEPS.Injectivity.Charge.RegularWeightedOpenContraction
+public import TNLean.PEPS.Injectivity.Regular.RegularRegionGaugeContraction
+public import TNLean.PEPS.Tensor.GraphState.RegularTwistedRegion
+public import TNLean.PEPS.Injectivity.Regular.RegularSweptPatchDeformation
 
 /-!
 # Actual regular contractions with arbitrary diagonal bond weights
@@ -30,6 +32,8 @@ Source: SCP10, arXiv:1001.3807, charge–flux string deformation, lines 2560–2
 These are auxiliary gauge-presentation identities. A physical crossing or
 braiding route is not inferred from equality of gauge presentations.
 -/
+
+@[expose] public section
 
 section
 

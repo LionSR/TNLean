@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Word.FunctionalWordComparison
-import TNLean.MPS.ParentHamiltonian.Deformation.IsometricDeformationSymmetry
-import TNLean.MPS.ParentHamiltonian.Deformation.PhysicalActionWordTupleSpan
-import TNLean.MPS.CanonicalForm.BlockPermutation
-import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
-import TNLean.MPS.Transfer.Irreducible.PeriodicRotation
-import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
+module
+
+public import QICLean.Algebra.Word.FunctionalWordComparison
+public import TNLean.MPS.ParentHamiltonian.Deformation.IsometricDeformationSymmetry
+public import TNLean.MPS.ParentHamiltonian.Deformation.PhysicalActionWordTupleSpan
+public import TNLean.MPS.CanonicalForm.BlockPermutation
+public import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
+public import TNLean.MPS.Transfer.Irreducible.PeriodicRotation
+public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
 
 /-!
 # Symmetry of the isometric deformation for several normal blocks
@@ -47,6 +49,8 @@ condition \(\operatorname{tr}_{\mathrm{left}}(P^\dagger P)=I\) at line 653
 for the block-diagonal \(P\). The symmetry is a symmetry of the state, so it holds only
 up to a phase (lines 655--657, 1313--1314 and 2590--2593).
 -/
+
+@[expose] public section
 
 open MPTensor
 

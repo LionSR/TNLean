@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Cluster.ClusterReview
-import QICLean.Algebra.SpinCover.Basic
+module
+
+public import TNLean.MPS.Examples.Cluster.ClusterReview
+public import QICLean.Algebra.SpinCover.Basic
 
 /-!
 # Physical string order in the cluster state
@@ -26,6 +28,8 @@ The blocked physical alphabet is little-endian: `i = s₀ + 2s₁` represents
 This restriction is recorded in
 `docs/paper-gaps/pgwsvc08_string_order_virtual_boundary.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder MatrixOrder
 

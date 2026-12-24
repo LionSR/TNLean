@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Region.RegionBonds
-import TNLean.PEPS.Graph.Plaquette.VerticalTwoPlaquetteGeometry
-import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleGlobalFluxMove
-import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
-import TNLean.PEPS.Injectivity.Flux.TorusPlaquetteFluxMeasurement
-import QICLean.Algebra.Combinatorics.ZModIntCast
+module
+
+public import TNLean.PEPS.Graph.Region.RegionBonds
+public import TNLean.PEPS.Graph.Plaquette.VerticalTwoPlaquetteGeometry
+public import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleGlobalFluxMove
+public import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
+public import TNLean.PEPS.Injectivity.Flux.TorusPlaquetteFluxMeasurement
+public import QICLean.Algebra.Combinatorics.ZModIntCast
 
 /-!
 # Vertical movement of a flux on the original six spins
@@ -26,6 +28,8 @@ parent-Hamiltonian conclusion is asserted. See
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 
 noncomputable section
@@ -38,7 +42,9 @@ local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 variable {G : Type*} [Group G]
 
-private def verticalFluxInsertionElement (v : X) (g : G) : G :=
+/-- The element inserted on the bond from `v` to the east, inverted if the bond has the opposite
+orientation. -/
+def verticalFluxInsertionElement (v : X) (g : G) : G :=
   if v.1.val < (v.1+1).val then g else g⁻¹
 
 /-- Literal rightward insertion on the lower horizontal bond, optionally extended

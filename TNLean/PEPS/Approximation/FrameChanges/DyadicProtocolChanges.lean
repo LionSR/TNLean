@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.FrameChanges.DyadicDirectRepaintingStep
-import TNLean.PEPS.Approximation.FrameChanges.DyadicPointTreatmentStep
-import TNLean.PEPS.Approximation.FrameChanges.DyadicProtocolOwners
-import TNLean.PEPS.Approximation.Frames.SheetStackEndpoints
+module
+
+public import TNLean.PEPS.Approximation.FrameChanges.DyadicDirectRepaintingStep
+public import TNLean.PEPS.Approximation.FrameChanges.DyadicPointTreatmentStep
+public import TNLean.PEPS.Approximation.FrameChanges.DyadicProtocolOwners
+public import TNLean.PEPS.Approximation.Frames.SheetStackEndpoints
 
 /-!
 # The changes of the dyadic protocol as bounded changes
@@ -49,6 +51,8 @@ this file does not construct them.
   operations), 572–596 (bounded gates and the parties of each change); Lemmas 6.3, 6.5 and 6.6,
   `05-frames.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

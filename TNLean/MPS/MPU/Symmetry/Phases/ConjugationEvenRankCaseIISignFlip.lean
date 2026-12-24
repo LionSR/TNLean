@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Kronecker.MaximallyEntangled
-import QICLean.Algebra.Unitary.SymplecticOrthogonalFour
-import TNLean.MPS.MPU.Symmetry.Phases.ConjugationEvenRankCaseISignFlip
+module
+
+public import QICLean.Algebra.Kronecker.MaximallyEntangled
+public import QICLean.Algebra.Unitary.SymplecticOrthogonalFour
+public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationEvenRankCaseISignFlip
 
 /-!
 # Case II even-rank sign-flip path under complex conjugation
@@ -17,6 +19,8 @@ Constructs the symplectic-orthogonal intertwiner `sympR`, the single-block swap 
 and `r` are even (`caseIISignFlip_strictlyEquivalent`).
 See `docs/paper-gaps/mpu_symmetry_path_criterion_blocking.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker BigOperators
 
@@ -31,13 +35,15 @@ section CaseIISignFlip
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {ℓ r : ℕ}
 
-private def rPhase (x y : Fin 2) : ℂ := if x = y then -Complex.I else 1
+/-- The phase `-i` on the diagonal and `1` off the diagonal. -/
+def rPhase (x y : Fin 2) : ℂ := if x = y then -Complex.I else 1
 
 private def pauliX : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; 1, 0]
 
 private def pauliZ : Matrix (Fin 2) (Fin 2) ℂ := !![1, 0; 0, -1]
 
-private noncomputable def sigmaYUnitary : Matrix (Fin 2) (Fin 2) ℂ :=
+/-- The unitary matrix whose columns are the normalized eigenvectors of `σ_y`. -/
+noncomputable def sigmaYUnitary : Matrix (Fin 2) (Fin 2) ℂ :=
   ((Real.sqrt 2 : ℂ)⁻¹) • !![1, 1; Complex.I, -Complex.I]
 
 private theorem swapMatrix_comm_kronecker_self {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ) :
@@ -99,7 +105,9 @@ private theorem sigmaYUnitary_props :
   · rw [Matrix.symplecticOrthogonalR, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_add,
       Matrix.add_mul, Matrix.mul_one, Matrix.one_mul, Matrix.mul_smul, Matrix.smul_mul, hswY]
 
-private def regroupLift (hℓ : Even ℓ) (hr : Even r)
+/-- A two-bit matrix acting on the pair of parities of the regrouped labels, with the identity on
+the halves. -/
+def regroupLift (hℓ : Even ℓ) (hr : Even r)
     (M : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ) : Matrix (Fin ℓ × Fin r) (Fin ℓ × Fin r) ℂ :=
   Matrix.reindex (Matrix.evenPairRegroupEquiv hℓ hr).symm (Matrix.evenPairRegroupEquiv hℓ hr).symm
     ((1 : Matrix (Fin (ℓ / 2) × Fin (r / 2)) _ ℂ) ⊗ₖ M)
@@ -181,7 +189,8 @@ theorem sympR_props (hℓ : Even ℓ) (hr : Even r) :
     · exact Or.inl (Even.neg_one_pow he)
     · exact Or.inr (Odd.neg_one_pow ho)
 
-private noncomputable def Usite (hℓ : Even ℓ) (hr : Even r) :
+/-- The local unitary with `σ_y`-diagonalizing factors on both parities. -/
+noncomputable def Usite (hℓ : Even ℓ) (hr : Even r) :
     Matrix (Fin ℓ × Fin r) (Fin ℓ × Fin r) ℂ :=
   regroupLift hℓ hr (sigmaYUnitary ⊗ₖ sigmaYUnitary)
 
@@ -193,10 +202,12 @@ private def flipPair (hℓ : Even ℓ) (hr : Even r) : Equiv.Perm (Fin ℓ × Fi
     ((Equiv.swap (0 : Fin 2) 1).prodCongr (Equiv.swap (0 : Fin 2) 1)))).trans
     (Matrix.evenPairRegroupEquiv hℓ hr).symm
 
-private def finZero {n : ℕ} [NeZero n] (hn : Even n) : Fin (n / 2) :=
+/-- The first index of the half of a positive even dimension. -/
+def finZero {n : ℕ} [NeZero n] (hn : Even n) : Fin (n / 2) :=
   ⟨0, by obtain ⟨k, rfl⟩ := hn; have := NeZero.pos (k + k); omega⟩
 
-private def swapBit0 [NeZero ℓ] [NeZero r] (hℓ : Even ℓ) (hr : Even r) :
+/-- The exchange of the parities `(0, 1)` and `(1, 0)` at the first pair of half labels. -/
+def swapBit0 [NeZero ℓ] [NeZero r] (hℓ : Even ℓ) (hr : Even r) :
     Equiv.Perm (Fin ℓ × Fin r) :=
   Equiv.swap ((Matrix.evenPairRegroupEquiv hℓ hr).symm ((finZero hℓ, finZero hr), (0, 1)))
     ((Matrix.evenPairRegroupEquiv hℓ hr).symm ((finZero hℓ, finZero hr), (1, 0)))

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.BlockIntersectionBoundaryDecomposition
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+module
+
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.BlockIntersectionBoundaryDecomposition
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
 
 /-!
 # Open-chain ground spaces for a direct sum of blocks
@@ -31,6 +33,8 @@ matrices \(R_b\) with \(\sum_bR_bA_b=\mathbb 1\).
 * `MPSTensor.ker_hamiltonian_parentChainInteraction_toTensorFromBlocks_eq_of_wordTupleSpanTop`:
   the kernel of the open-chain parent Hamiltonian.
 -/
+
+@[expose] public section
 
 open MPTensor
 

@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.Models
-import QICLean.ManyBody.Sites.Lattice.Chain
-import QICLean.Entropy.Surprisal.TailRadiusWeights
-import QICLean.ManyBody.Entropy.Filter.BufferDiscount
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.Algebra.Hermitian.HermitianPartSum
+module
+
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import QICLean.Entropy.Surprisal.TailRadiusWeights
+public import QICLean.ManyBody.Entropy.Filter.BufferDiscount
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.Algebra.Hermitian.HermitianPartSum
 
 /-!
 # The buffered discount with a constant-width buffer
@@ -63,6 +65,8 @@ constants and propagate to `C_int` and `C₀` in `TNLean.MPS.AreaLaw.Entropy.Are
   with the constants of the local fix above, and Remark 6.3 (`rem:sharper`) for the logarithmic
   energy estimate.
 -/
+
+@[expose] public section
 
 open ManyBody (ChainSupport card_interval_le interval interval_mono mem_interval ChainInteraction)
 

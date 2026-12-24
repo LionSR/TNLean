@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Collar.PhysicalPartition
-import QICLean.ManyBody.Replica.BandMetric.Setup
-import Mathlib.Data.Fintype.Sum
+module
+
+public import TNLean.PEPS.AreaLaw.Collar.PhysicalPartition
+public import QICLean.ManyBody.Replica.BandMetric.Setup
+public import Mathlib.Data.Fintype.Sum
 
 /-!
 # Auxiliary factors and physical scanner partitions
@@ -15,6 +17,8 @@ The near side retains the target X: this is the physical partition P=CXU of
 Section 9, not the smaller entropy region U. No replica parameter or quantum
 state enters the partition or its moves.
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.AreaLaw.Scan
 

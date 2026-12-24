@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Norm.UnitNormalizationDistance
-import QICLean.ManyBody.Entropy.ChainInterval
-import TNLean.MPS.AreaLaw.Entropy.AreaLaw
-import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
-import TNLean.MPS.Tensor.OpenMPS.NormalizedSequentialApproximation
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+module
+
+public import QICLean.Analysis.Norm.UnitNormalizationDistance
+public import QICLean.ManyBody.Entropy.ChainInterval
+public import TNLean.MPS.AreaLaw.Entropy.AreaLaw
+public import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
+public import TNLean.MPS.Tensor.OpenMPS.NormalizedSequentialApproximation
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # Polynomial matrix product state approximation on a chain
@@ -34,6 +36,8 @@ produces the matrix product state.
   gap* (`gapped-2d-notes/one_dimensional_area_law_and_mps`), Theorem B, Section 7 (the two-line
   route), Proposition 7.1 and Theorem 7.2.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

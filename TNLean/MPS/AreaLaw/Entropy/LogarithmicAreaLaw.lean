@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Entropy.ChainInterval
-import QICLean.ManyBody.Sites.Lattice.Line
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.ManyBody.Entropy.RegionEntropy
-import TNLean.MPS.AreaLaw.Entropy.AreaLaw
-import Mathlib.Combinatorics.SimpleGraph.Metric
+module
+
+public import QICLean.ManyBody.Entropy.ChainInterval
+public import QICLean.ManyBody.Sites.Lattice.Line
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.ManyBody.Entropy.RegionEntropy
+public import TNLean.MPS.AreaLaw.Entropy.AreaLaw
+public import Mathlib.Combinatorics.SimpleGraph.Metric
 
 /-!
 # Logarithmic dimension dependence and polynomial range dependence
@@ -32,6 +34,8 @@ interaction occupies a full window of `R + 1` consecutive sites contained in the
 domain; recorded in `docs/paper-gaps/tnlean_one_dimensional_discount_constants.tex`,
 section "Full consecutive windows".
 -/
+
+@[expose] public section
 
 section
 

@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Torus.TorusNativeFluxHolonomy
-import TNLean.PEPS.Injectivity.Flux.RegularCycleFluxMeasurement
-import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
-import TNLean.PEPS.Injectivity.Charge.RegularTwistedStateNonzero
-import TNLean.PEPS.Injectivity.TorusSector.TorusDualFluxString
-import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.AbsorbedEquality
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Torus.TorusNativeFluxHolonomy
+public import TNLean.PEPS.Injectivity.Flux.RegularCycleFluxMeasurement
+public import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
+public import TNLean.PEPS.Injectivity.Charge.RegularTwistedStateNonzero
+public import TNLean.PEPS.Injectivity.TorusSector.TorusDualFluxString
+public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.AbsorbedEquality
 
 /-!
 # Closed-walk holonomy and annular obstructions to vacuum reduced density
@@ -40,6 +42,8 @@ and `IsGIsometric.torusAnnularFlux_normalized_density_ne_vacuum` is an explicit
 `7 × 7` counterexample. See
 `docs/paper-gaps/scp10_dual_flux_string_deformation.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped Matrix ComplexOrder

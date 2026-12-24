@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixCyclicTracePower
-import TNLean.MPS.Operator.DensityOperator.AreaLaw
-import TNLean.MPS.Operator.Periodic.CyclicEdgeWeightTensor
+module
+
+public import QICLean.Algebra.Matrix.MatrixCyclicTracePower
+public import TNLean.MPS.Operator.DensityOperator.AreaLaw
+public import TNLean.MPS.Operator.Periodic.CyclicEdgeWeightTensor
 
 /-!
 # Effective binary-support model for CPSV16 Example 4.11
@@ -58,6 +60,8 @@ SAL, ZCL, or ambient-tensor equivalence is asserted here.
 * `reducedBlockState_apply_eq_internal_mul_pow`: the exact normalized path formula.
 * `reducedBlockState_apply`: the closed finite-ring block probability.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 
@@ -123,7 +127,7 @@ def complementPathWeight (a b : Fin 2) : {K : ℕ} → (Fin K → Fin 2) → ℂ
   | K + 1, w => weightMatrix a (w 0) *
       complementPathWeight (w 0) b (fun i : Fin K ↦ w i.succ)
 
-@[simp] private theorem complementPathWeight_zero (a b : Fin 2) (w : Fin 0 → Fin 2) :
+@[simp] theorem complementPathWeight_zero (a b : Fin 2) (w : Fin 0 → Fin 2) :
     complementPathWeight a b w = weightMatrix a b := rfl
 
 /-- The endpoint-augmented vertex list of a complementary path. -/

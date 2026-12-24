@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Normal.NormalBlocking
+module
+
+public import TNLean.PEPS.Injectivity.Normal.NormalBlocking
 
 /-!
 # Rectangular injectivity does not give a blocking around a boundary edge
@@ -22,6 +24,8 @@ Theorem `normal` assumes the blocking around every edge. See
   entangled pair states generating the same state*, arXiv:1804.04964,
   Section 3, Theorem 3]
 -/
+
+@[expose] public section
 
 open ManyBody (SquareLatticeVertex squareLatticeGraph squareLatticeRightEdge)
 

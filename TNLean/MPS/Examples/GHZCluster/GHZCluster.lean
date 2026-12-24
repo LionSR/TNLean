@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.BondReindex
-import TNLean.MPS.Tensor.Physical.TensorProductSpan
-import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
-import TNLean.MPS.Examples.Cluster.Cluster
-import TNLean.MPS.Examples.GHZ.GHZ
-import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTOrthogonality
+module
+
+public import TNLean.MPS.Tensor.BondReindex
+public import TNLean.MPS.Tensor.Physical.TensorProductSpan
+public import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
+public import TNLean.MPS.Examples.Cluster.Cluster
+public import TNLean.MPS.Examples.GHZ.GHZ
+public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTOrthogonality
 
 /-!
 # The Z4 × Z2 GHZ-cluster tensor
@@ -39,6 +41,8 @@ fusion operators, and gauging.
 * `z4z2GHZClusterDirectSum_eq_tensor` identifies the direct sum with the source
   tensor.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker
 open Matrix Finset
@@ -111,7 +115,7 @@ private theorem z4z2GHZCluster_totalDim :
 `finSigmaFinEquiv` internally and then the canonical equality of its total bond
 dimension with four. -/
 def z4z2GHZClusterDirectSum : MPSTensor 8 4 :=
-  reindex z4z2GHZCluster_totalDim
+  reindex (by exact z4z2GHZCluster_totalDim)
     (directSumTensor (dim := fun _ : Fin 2 => 2) z4z2GHZClusterBlock)
 
 private theorem z4z2GHZCluster_bondCoordinate (x a : Fin 2) :

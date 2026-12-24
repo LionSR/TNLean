@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.CoefficientPairing
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+module
+
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.CoefficientPairing
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 
 /-!
 # Hamiltonians that are a shifted multiple of a parent Hamiltonian
@@ -27,6 +29,8 @@ eigenspace of \(H\) for \(-c\) is the kernel of the parent Hamiltonian.
 * `MPSTensor.hasEigenvalue_of_eigenspace_finrank_ne_zero` : a scalar whose
   eigenspace has nonzero finite dimension is an eigenvalue
 -/
+
+@[expose] public section
 
 open scoped ComplexConjugate ComplexOrder
 

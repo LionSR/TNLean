@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Word.OrderedProduct
-import TNLean.MPS.Examples.Weyl.LocalSpace
-import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
+module
+
+public import QICLean.Algebra.Word.OrderedProduct
+public import TNLean.MPS.Examples.Weyl.LocalSpace
+public import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
 
 /-!
 # Cyclic phase comparison for charged local spaces
@@ -29,6 +31,8 @@ coefficient agreement or global boundary-space membership is assumed.
 Source context: SPWC10, arXiv:0909.5347, Theorem 5, main.tex lines 850--880;
 see `docs/audits/2026-10-29_weyl_short_volume_candidate.md`.
 -/
+
+@[expose] public section
 
 section
 

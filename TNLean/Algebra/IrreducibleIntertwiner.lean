@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
+module
+
+public import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
 
 /-!
 # Schur's lemma for irreducible families of matrices
@@ -14,6 +16,8 @@ An intertwiner `X * C i = C' i * X` of two irreducible families of matrices is z
 
 * `Matrix.IsIrreducibleAction.eq_zero_or_exists_inverse_of_intertwines`
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

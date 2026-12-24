@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.Filter.ExteriorClippingGap
-import QICLean.Spectral.Gap.CodimensionOneGap
-import QICLean.ManyBody.Hamiltonian.Models
-import QICLean.ManyBody.Hamiltonian.Chain.RegionalTruncation
-import QICLean.Spectral.Projection.ExponentialDrop
+module
+
+public import QICLean.Spectral.Filter.ExteriorClippingGap
+public import QICLean.Spectral.Gap.CodimensionOneGap
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.ManyBody.Hamiltonian.Chain.RegionalTruncation
+public import QICLean.Spectral.Projection.ExponentialDrop
 
 /-!
 # Robustness of the ground vector and gap under two-sided truncation
@@ -25,6 +27,8 @@ It also contains the following results.
   `TNLean.MPS.AreaLaw.AKLV.norm_clipped_lowProjection_residual_le_exp`: projected approximate ground
   vectors.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator InnerProductSpace

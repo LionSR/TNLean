@@ -3,16 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
-import TNLean.MPS.FundamentalTheorem.Refinement.PhysicalSymmetry
-import TNLean.MPS.Tensor.DirectSum.BlockAssembly
-import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
-import TNLean.MPS.CanonicalForm.Periodic.Blocking.IrreducibleFormBlocking
-import TNLean.MPS.FundamentalTheorem.Periodic.PhaseClassGrouping
-import TNLean.MPS.FundamentalTheorem.Refinement.RefinableOfDivisible
-import TNLean.MPS.CanonicalForm.Definitions
-import TNLean.MPS.FundamentalTheorem.Periodic.EqualCase
-import TNLean.MPS.CanonicalForm.Periodic.Blocking.SectorPhaseWord
+module
+
+public import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
+public import TNLean.MPS.FundamentalTheorem.Refinement.PhysicalSymmetry
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
+public import TNLean.MPS.CanonicalForm.Periodic.Blocking.IrreducibleFormBlocking
+public import TNLean.MPS.FundamentalTheorem.Periodic.PhaseClassGrouping
+public import TNLean.MPS.FundamentalTheorem.Refinement.RefinableOfDivisible
+public import TNLean.MPS.CanonicalForm.Definitions
+public import TNLean.MPS.FundamentalTheorem.Periodic.EqualCase
+public import TNLean.MPS.CanonicalForm.Periodic.Blocking.SectorPhaseWord
 
 /-!
 # Refinability implies divisibility for a block form with unit weights
@@ -62,6 +64,8 @@ makes `𝔼_B` trace preserving. Documented in
   `lem:blocking-arbitrary`, lines 432--456; `thm:bdequal`, lines 643--693;
   Theorem 4.1, lines 715--810.
 -/
+
+@[expose] public section
 
 open MPTensor
 

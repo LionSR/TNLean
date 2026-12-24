@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularSmallU
+module
+
+public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularSmallU
 
 /-!
 # Rank-3 all-singular subspaces of `M_4(ℂ)` with 2D border column and row
@@ -24,6 +26,8 @@ arXiv:1708.00029, Theorem 4.1, lines 715--818:
 classification branch on `M_4(ℂ)` feeding the unconditional `D = 4` root-rank proof; see
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
+
+@[expose] public section
 
 open Module (finrank)
 open scoped Matrix BigOperators

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.SweepProgram
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.SuccessiveConstruction
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.SweepProgram
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.SuccessiveConstruction
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # The ground-state program
@@ -33,6 +35,8 @@ bounds; see `docs/paper-gaps/lvv13_constant_bond.tex`.
 
 Source: LVV13, arXiv:1307.5143v1, `algo53.tex`, proof of Theorem 1, lines 652--678.
 -/
+
+@[expose] public section
 
 open ManyBody (interval IsGapped groundSpace)
 

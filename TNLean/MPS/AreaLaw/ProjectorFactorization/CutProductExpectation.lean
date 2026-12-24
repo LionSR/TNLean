@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.ProjectorFactorization.CutProductState
-import QICLean.Analysis.Norm.ApproximateProjector
-import QICLean.Analysis.Norm.MatrixToEuclidean
-import QICLean.ManyBody.Entropy.Filter.ChainEnergy
-import QICLean.ManyBody.Entropy.Filter.Optimizer
-import QICLean.ManyBody.Entropy.Filter.Stationarity
+module
+
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.CutProductState
+public import QICLean.Analysis.Norm.ApproximateProjector
+public import QICLean.Analysis.Norm.MatrixToEuclidean
+public import QICLean.ManyBody.Entropy.Filter.ChainEnergy
+public import QICLean.ManyBody.Entropy.Filter.Optimizer
+public import QICLean.ManyBody.Entropy.Filter.Stationarity
 
 /-!
 # Expectations in the product of the two marginals across a cut
@@ -30,6 +32,8 @@ factorizes as `⟨O_L⟩ ⟨O_R⟩`.
 * M. B. Hastings, *An area law for one-dimensional quantum systems*, J. Stat. Mech. (2007)
   P08024, arXiv:0705.2024v4, `References/0705.2024/law16.tex`, lines 440–446.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder InnerProductSpace Kronecker Matrix.Norms.L2Operator MatrixOrder

@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.SpecialFunctions.Complex.Arg
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
-import QICLean.Analysis.Norm.MatrixToEuclidean
-import QICLean.Circuit.Gate.TwoLevel
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+public import QICLean.Analysis.Norm.MatrixToEuclidean
+public import QICLean.Circuit.Gate.TwoLevel
 
 /-!
 # Error propagation in Givens elimination
@@ -22,12 +24,15 @@ Source: Proposition `prop:controlled-approx` of
 between exact and approximate elimination using the same pivot rows.
 -/
 
+@[expose] public section
+
 open Matrix QuantumCircuit
 open scoped Matrix.Norms.L2Operator
 
 namespace MPUCircuit
 
-private def givensNumerator (a b : ℂ) : Matrix (Fin 2) (Fin 2) ℂ :=
+/-- The unnormalized Givens matrix that sends `(a, b)` to a multiple of the first basis vector. -/
+def givensNumerator (a b : ℂ) : Matrix (Fin 2) (Fin 2) ℂ :=
   !![star a, star b; -b, a]
 
 private theorem givensNumerator_gram (a b : ℂ) :

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.IntervalSamplingChoices
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.BalancedIntervalTree
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.IntervalSamplingChoices
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.BalancedIntervalTree
 
 /-!
 # Joint measurability and coordinate dependence of the actual sampled tree
@@ -27,6 +29,8 @@ or overlapping intervals. Its measurability follows from that of each
 literal retained space. Supporting ALVV, arXiv:1602.08828v2,
 Figure `fig:algo1`, lines 1777–1817.
 -/
+
+@[expose] public section
 
 section
 

@@ -3,11 +3,13 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Algebra.Combinatorics.GeneralizeDecide
-import TNLean.MPS.Tensor.Words.ScaledNormality
-import TNLean.MPS.Examples.MultiBlock.StackedPairGauge
-import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
-import TNLean.MPS.Examples.Dimer.TwistedDimerVerticalCF
+module
+
+public import QICLean.Algebra.Combinatorics.GeneralizeDecide
+public import TNLean.MPS.Tensor.Words.ScaledNormality
+public import TNLean.MPS.Examples.MultiBlock.StackedPairGauge
+public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
+public import TNLean.MPS.Examples.Dimer.TwistedDimerVerticalCF
 
 /-!
 # The graded quantum-dimer twist at `x = 7/8`
@@ -94,6 +96,8 @@ The construction and its exact data were first recorded in
 `Notes/OpenProblemsTN/checks/p6_examples_compression_data.md`, §1, with the exact-arithmetic
 check `checks/round44_p6_z2_twisted_dimer.py`; they are verification records, not the source.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -365,7 +369,7 @@ noncomputable def dimerCompressionOfLetterIdentity (f f' : Fin 2)
     MultiBlockCompression (D := fun _ : Fin 2 => 4) (dimerStacked f f') pairSlots
       fun s => dimerWeights s • dimerBlocks f f' s :=
   MultiBlockCompression.ofProjectorSum (zz := 2) pairU_mul_pairUinv pairUinv_mul_pairU
-    pairRho pairReorder pairRho_inl (dimer_hB_of_letter_int f f' hint)
+    pairRho pairReorder pairRho_inl (by exact dimer_hB_of_letter_int f f' hint)
 
 /-- **The remainder of a dimer compression vanishes** (P5 note, Theorem 7.7(vi)): the conjugated
 tensor is block diagonal, so the extension splits. -/

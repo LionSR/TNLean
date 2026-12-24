@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.OpenBoundary.VaryingPhysicalParentHamiltonian
-import QICLean.Spectral.Gap.WeightedPositiveKernel
-import TNLean.MPS.ParentHamiltonian.OpenBoundary.VaryingOBCParentUniqueness
+module
+
+public import TNLean.MPS.ParentHamiltonian.OpenBoundary.VaryingPhysicalParentHamiltonian
+public import QICLean.Spectral.Gap.WeightedPositiveKernel
+public import TNLean.MPS.ParentHamiltonian.OpenBoundary.VaryingOBCParentUniqueness
 
 /-!
 # Physical support forced by the actual open parent kernel
@@ -25,6 +27,8 @@ It also contains the following results.
 * `Matrix.varyingPhysicalParentHamiltonian_uniform_apply_eq_zero_iff`: the common-alphabet
   specialization of the dependent parent.
 -/
+
+@[expose] public section
 
 namespace Matrix
 

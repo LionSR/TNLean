@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.SimpleMPO.BNTProjectorSelection
-import TNLean.MPS.Operator.DensityOperator.PhysicalClosure
-import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
-import TNLean.MPS.Tensor.DirectSum.BoundaryDecomposition
+module
+
+public import TNLean.MPS.CanonicalForm.SimpleMPO.BNTProjectorSelection
+public import TNLean.MPS.Operator.DensityOperator.PhysicalClosure
+public import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
+public import TNLean.MPS.Tensor.DirectSum.BoundaryDecomposition
 
 /-!
 # Virtual boundaries of canonical BNT sums
@@ -22,6 +24,8 @@ transformation applies at every chain length.
   gauge-matrix similarity convention at lines 186--195, and Appendix C.2,
   lines 1646--1665 and 1810--1825.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

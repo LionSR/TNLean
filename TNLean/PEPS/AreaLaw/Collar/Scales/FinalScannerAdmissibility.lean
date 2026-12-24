@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Collar.Scales.StatusScaleSeparation
-import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
+module
+
+public import TNLean.PEPS.AreaLaw.Collar.Scales.StatusScaleSeparation
+public import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
 
 /-!
 # Automatic admissibility of the final rounded scanner scales
@@ -21,6 +23,8 @@ Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 Independently proved from the manuscript using existing TNLean results;
 no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.AreaLaw.Scan
 

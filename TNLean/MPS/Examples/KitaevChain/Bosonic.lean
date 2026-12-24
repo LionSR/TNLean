@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Irreducible.InvariantProjection
-import TNLean.MPS.Examples.EvenParity
+module
+
+public import QICLean.Channel.Irreducible.InvariantProjection
+public import TNLean.MPS.Examples.EvenParity
 
 /-!
 # Kitaev chain: the fixed-point matrices and their bosonic contraction
@@ -65,6 +67,8 @@ stacked Kitaev chains; see `docs/paper-gaps/rmp_kitaev_chain_bosonic_scope.tex`.
 - [arXiv:cond-mat/0010440](https://arxiv.org/abs/cond-mat/0010440) -- Kitaev,
   *Unpaired Majorana fermions in quantum wires*
 -/
+
+@[expose] public section
 
 open MPTensor
 

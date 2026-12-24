@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
-import TNLean.MPS.ParentHamiltonian.Deformation.IsometricDeformation
-import QICLean.Analysis.FunctionalCalculus.LeftPolar
-import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
+module
+
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+public import TNLean.MPS.ParentHamiltonian.Deformation.IsometricDeformation
+public import QICLean.Analysis.FunctionalCalculus.LeftPolar
+public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
 
 /-!
 # Covariance of the constructed isometric deformation
@@ -21,6 +23,8 @@ This is the polar-decomposition step of the symmetry argument. The virtual
 unitary is supplied here; deriving it from a symmetry of the matrix product
 state is a separate assertion.
 -/
+
+@[expose] public section
 
 open scoped Matrix MatrixOrder ComplexOrder
 

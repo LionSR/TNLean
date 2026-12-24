@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Boundary.BoundaryClosedness
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
-import QICLean.Algebra.StarSubalgebra.Isotypic
+module
+
+public import TNLean.MPS.Operator.Boundary.BoundaryClosedness
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+public import QICLean.Algebra.StarSubalgebra.Isotypic
 
 /-!
 # Canonical local parents for star-closed arbitrary-boundary MPO symmetries
@@ -30,6 +32,8 @@ if the averaging map sends the ambient identity to a proper support projection,
 the two operations differ by its complementary projection. See the accompanying
 `docs/paper-gaps/glm23_wha_parent_completion.tex` source review.
 -/
+
+@[expose] public section
 
 open scoped Matrix Pointwise
 

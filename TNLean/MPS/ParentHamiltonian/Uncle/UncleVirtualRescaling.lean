@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
-import Mathlib.Data.Matrix.Block
-import Mathlib.Logic.Equiv.Fin.Basic
-import QICLean.Algebra.Combinatorics.FinSumPermutation
+module
+
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+public import Mathlib.Data.Matrix.Block
+public import Mathlib.Logic.Equiv.Fin.Basic
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Virtual rescaling for two-block uncle Hamiltonians
@@ -18,6 +20,8 @@ not in general a similarity gauge.
 
 Source: arXiv:1210.6613, proof of Theorem `thm:unclehamiltonian`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

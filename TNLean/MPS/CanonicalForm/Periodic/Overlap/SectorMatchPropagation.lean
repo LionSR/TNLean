@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Kraus.PrimitiveFixedPoint.FromPeripheral
-import QICLean.Algebra.Combinatorics.IndexInduction
-import TNLean.MPS.Transfer.Spectrum.GaugePhase
-import TNLean.MPS.CanonicalForm.Periodic.Overlap.SectorMatchCyclicTransport
-import TNLean.MPS.CanonicalForm.Periodic.Overlap.NoSectorMatch
+module
+
+public import QICLean.Kraus.PrimitiveFixedPoint.FromPeripheral
+public import QICLean.Algebra.Combinatorics.IndexInduction
+public import TNLean.MPS.Transfer.Spectrum.GaugePhase
+public import TNLean.MPS.CanonicalForm.Periodic.Overlap.SectorMatchCyclicTransport
+public import TNLean.MPS.CanonicalForm.Periodic.Overlap.NoSectorMatch
 
 /-!
 # Periodic sector-match propagation
@@ -29,6 +31,8 @@ whole periodic orbit.
   *Irreducible forms of Matrix Product States: Theory and Applications*,
   arXiv:1708.00029, Appendix A.
 -/
+
+@[expose] public section
 
 open MPTensor
 

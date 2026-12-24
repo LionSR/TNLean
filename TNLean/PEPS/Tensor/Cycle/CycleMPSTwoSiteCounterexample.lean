@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.LinearAlgebra.StdBasis
-import Mathlib.Tactic.FinCases
+module
+
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.LinearAlgebra.StdBasis
+public import Mathlib.Tactic.FinCases
 
 /-!
 # The two-site cyclic MPS bond-uniformity claim is false
@@ -41,6 +43,8 @@ that standing hypothesis at line 145.
   Applications-section corollary and proof, lines 1803--1890 of the local
   source.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

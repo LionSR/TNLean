@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.DomainWall.TruncatedWallCreation
+module
+
+public import TNLean.MPS.MPU.DomainWall.TruncatedWallCreation
 
 /-!
 # Line-2108 detector geometry, list slices, and intermediate states
@@ -16,6 +18,8 @@ operators (`correctedForwardOp`, `correctedUndoOp`), non-dependent list-slice op
 `undoFinalState`) used to prove the unconditional line-2108 anomaly detection theorem in
 `FiniteGroupDetectorCorrected`.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Matrix BigOperators

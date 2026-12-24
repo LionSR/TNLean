@@ -3,7 +3,9 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Unitary
+module
+
+public import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Unitary
 
 /-!
 # Anomalous `ℤ/2 × ℤ/2` symmetry: the adjoint of the condensation defect
@@ -36,6 +38,8 @@ not self-adjoint, since `A_L^† - A_L = -2 U_{xy,L}` and `U_{xy,L}` is unitary.
 - [arXiv:2204.02407](https://arxiv.org/abs/2204.02407) -- K. Roumpedakis, S. Seifnashri,
   S.-H. Shao, *Higher Gauging and Non-invertible Condensation Defects*
 -/
+
+@[expose] public section
 
 noncomputable section
 

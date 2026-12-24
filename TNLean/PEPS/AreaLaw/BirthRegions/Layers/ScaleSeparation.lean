@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.Layers.DyadicScales
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
-import Mathlib.Algebra.Order.Floor.Ring
-import Mathlib.Tactic.Linarith
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.DyadicScales
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Algebra.Order.Floor.Ring
+public import Mathlib.Tactic.Linarith
 
 /-!
 # Uniform separation of the three dyadic scales
@@ -21,6 +23,8 @@ Source: Section 11, `prop:two-families`, lines 200–207 of OpenAI,
 with the fixed values in `geometry:exponents`, lines 70–78.
 Independently proved from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 noncomputable section
 

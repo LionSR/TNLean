@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Shift.ShiftIndex
-import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
-import TNLean.MPS.MPU.Index.SimpleTensorProduct
+module
+
+public import TNLean.MPS.Examples.Shift.ShiftIndex
+public import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
+public import TNLean.MPS.MPU.Index.SimpleTensorProduct
 
 /-!
 # Shift MPUs: source ranks and index values at every blocking
@@ -78,6 +80,8 @@ are proved in `TNLean.MPS.Examples.Shift.ShiftPublicIndex`, resolving
   States: Concepts, Symmetries, and Theorems*
 -/
 
+@[expose] public section
+
 open scoped Matrix
 
 namespace MPOTensor
@@ -131,7 +135,7 @@ theorem blockOp_rightShiftTensor_apply (k : ℕ)
 /-- The bijection of source-cut indices that carries the first source cut of the
 blocked right shift to the identity: a row $(\sigma,\beta)$ goes to the column
 $(\sigma_0,\ \sigma_1\cdots\sigma_k\beta)$. -/
-private def rightShiftCutEquiv (d k : ℕ) :
+def rightShiftCutEquiv (d k : ℕ) :
     (Fin (k + 1) → Fin d) × Fin d ≃ Fin d × (Fin (k + 1) → Fin d) where
   toFun p := (p.1 0, Fin.snoc (Fin.tail p.1) p.2)
   invFun q := (Fin.cons q.1 (Fin.init q.2), q.2 (Fin.last k))

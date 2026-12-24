@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Cohomology.LSymbolDomainWall
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWall
-import TNLean.MPS.Operator.Product.BlockOp
-import TNLean.MPS.Tensor.Reduction.ReductionUniqueness
+module
+
+public import QICLean.Algebra.Cohomology.LSymbolDomainWall
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWall
+public import TNLean.MPS.Operator.Product.BlockOp
+public import TNLean.MPS.Tensor.Reduction.ReductionUniqueness
 
 /-!
 # Central-window cyclic fusion for the finite-group anomaly detector
@@ -35,6 +37,8 @@ In particular:
 * arXiv:2405.00439, Section V, `Papers/2405.00439/MPU-DW.tex`, lines 2108--2118.
 * arXiv:1706.07329v2, Theorem 22 (two-sided uniqueness of reductions).
 -/
+
+@[expose] public section
 
 open Matrix PermutationCochains
 open scoped Matrix Kronecker BigOperators

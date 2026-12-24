@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
-import TNLean.MPS.Tensor.Words.ScaledNormality
-import Mathlib.Analysis.Complex.Basic
+module
+
+public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
+public import TNLean.MPS.Tensor.Words.ScaledNormality
+public import Mathlib.Analysis.Complex.Basic
 
 /-!
 # Scalar character changes of physical symmetry
@@ -15,6 +17,8 @@ representation. This is the endpoint phase-gauge freedom allowed in
 Schuch–Pérez-García–Cirac, arXiv:1010.3732, Section II.C.2,
 lines 440–453, and Appendix B, lines 2614–2632.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -37,7 +41,7 @@ noncomputable def physicalCharacterTwist {G : Type} [Group G] {d : ℕ}
     G →* Matrix.unitaryGroup (Fin d) ℂ := by
   refine {
     toFun := fun g => ⟨χ g • (U g : Matrix (Fin d) (Fin d) ℂ),
-      Unitary.smul_mem_of_mem (scalar_mem_unitary_of_norm_eq_one _ (hχ g))
+      Unitary.smul_mem_of_mem (by exact scalar_mem_unitary_of_norm_eq_one _ (hχ g))
         (SetLike.coe_mem (U g))⟩
     map_one' := ?_
     map_mul' := ?_

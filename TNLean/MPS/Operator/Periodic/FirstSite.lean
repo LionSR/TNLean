@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.Trace
-import TNLean.MPS.Operator.Defs
+module
+
+public import Mathlib.LinearAlgebra.Trace
+public import TNLean.MPS.Operator.Defs
 
 /-!
 # First-site actions on matrix product density operators
@@ -24,6 +26,8 @@ and sector-trace arguments and require no canonical-form hypotheses.
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1606.00608,
   Proposition 4.13, lines 1874--1902.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

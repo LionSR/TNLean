@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.BNT.Basic
-import TNLean.MPS.CanonicalForm.BNT.PhaseCover
-import TNLean.MPS.CanonicalForm.BNT.Separation
-import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+module
+
+public import TNLean.MPS.CanonicalForm.BNT.Basic
+public import TNLean.MPS.CanonicalForm.BNT.PhaseCover
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 
 /-!
 # Separation of normal tensors
@@ -42,6 +44,8 @@ many lengths are related by a gauge and a scalar.
   Lemma A.2 (equalMPS) and Corollary A.3 (eqV), lines 1080--1132, and
   Proposition `prop:char-BNT`, lines 1135--1148.
 -/
+
+@[expose] public section
 
 open MPTensor
 

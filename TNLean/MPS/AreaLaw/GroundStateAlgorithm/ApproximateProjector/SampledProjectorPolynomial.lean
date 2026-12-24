@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.SampledProjector
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.SampledProjector
 
 /-!
 # Polynomial bounds for the sampled power projector
@@ -21,6 +23,8 @@ bound without this ratio; the retained ground-energy dependence is recorded in
 Source: Landau, Vazirani and Vidick, arXiv:1307.5143v1, `algo53.tex`, Corollary
 `c:agsp`, lines 626–649. The normalization dependence is retained explicitly.
 -/
+
+@[expose] public section
 
 namespace TNLean.MPS.AreaLaw
 

@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.FinSumPermutation
-import QICLean.Channel.KrausMap.SupportCompletion
-import QICLean.Kraus.Transfer
-import TNLean.MPS.Operator.DensityOperator.PureAreaLaw
-import TNLean.MPS.Operator.DensityOperator.RFPViaTS
-import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
-import TNLean.MPS.Transfer.ObservableTransfer
+module
+
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
+public import QICLean.Channel.KrausMap.SupportCompletion
+public import QICLean.Kraus.Transfer
+public import TNLean.MPS.Operator.DensityOperator.PureAreaLaw
+public import TNLean.MPS.Operator.DensityOperator.RFPViaTS
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
+public import TNLean.MPS.Transfer.ObservableTransfer
 
 /-!
 # Renormalization fixed points saturate the area law
@@ -27,6 +29,8 @@ This file also identifies Definition 4.1 of arXiv:1606.00608 on the doubled
 tensor of a pure MPS with the pure-state transfer-idempotence condition
 (`MPSTensor.doubledTensor_isRFPViaTS_iff_isTransferIdempotent`, lines 675--687).
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 open Matrix

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocksGauge
-import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.TimeReversalAnomaly
+module
+
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocksGauge
+public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.TimeReversalAnomaly
 
 /-!
 # Time reversal and the L-symbols of permuted blocks
@@ -81,6 +83,8 @@ and L-symbols are boundary-dressed (`docs/paper-gaps/fbc25_boundary_dressed_l_sy
 * Garre-Rubio, Lootens, Molnár, arXiv:2203.12563v3, `REsubmission.tex`, Section `sec:TRS`,
   lines 865--958.
 -/
+
+@[expose] public section
 
 open MPTensor
 

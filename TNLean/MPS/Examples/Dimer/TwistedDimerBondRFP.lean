@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Dimer.TwistedDimerFactorStates
-import TNLean.MPS.Operator.DensityOperator.RFPViaTS
-import QICLean.Algebra.Matrix.MatrixCyclicPathSum
+module
+
+public import TNLean.MPS.Examples.Dimer.TwistedDimerFactorStates
+public import TNLean.MPS.Operator.DensityOperator.RFPViaTS
+public import QICLean.Algebra.Matrix.MatrixCyclicPathSum
 
 /-!
 # The mixed-Bell bond dimer
@@ -17,6 +19,8 @@ motivated by arXiv:1606.00608, lines 995--1010, not a tensor printed there.
 Only the bond state and its renormalization channels are considered here;
 no assertion about canonical coefficients or simplicity is made.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix Kronecker ComplexOrder
 

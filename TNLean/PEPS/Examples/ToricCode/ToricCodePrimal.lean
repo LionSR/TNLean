@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Data.ZMod.Basic
-import Mathlib.LinearAlgebra.Matrix.ConjTranspose
-import Mathlib.LinearAlgebra.Matrix.DotProduct
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.NormNum
-import TNLean.PEPS.Examples.QuantumDouble.QuantumDouble
+module
+
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+public import Mathlib.LinearAlgebra.Matrix.DotProduct
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.NormNum
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDouble
 
 /-!
 # The primal toric-code tensor and its virtual parity
@@ -47,9 +49,13 @@ is identified with `toricCodePrimalParityMatrix.mulVecLin`.
 toric code, PEPS, quantum double, virtual symmetry, isometry
 -/
 
+@[expose] public section
+
 open scoped BigOperators Kronecker Matrix ComplexOrder
 namespace TNLean.PEPS
-private def signCharacter : ToricCodeGroup →* ℂ where
+
+/-- The sign character of the group of order two. -/
+def signCharacter : ToricCodeGroup →* ℂ where
   toFun g := (-1) ^ (Multiplicative.toAdd g).val
   map_one' := by simp
   map_mul' g h := by

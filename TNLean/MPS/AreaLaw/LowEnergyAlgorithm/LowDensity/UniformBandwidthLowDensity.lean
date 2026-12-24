@@ -3,24 +3,26 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Parameter.PolynomialFilterCounts
-import QICLean.Analysis.Parameter.PolynomialFilterParameters
-import QICLean.Analysis.Parameter.LowDensityCountParameters
-import QICLean.Spectral.LowEnergy.ShiftedLowEnergyCoordinates
-import QICLean.Analysis.Subspace.ViableSubspace
-import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
-import QICLean.Probability.Sampling.ViableSubspaceBootstrap
-import QICLean.Probability.Sampling.ViableSubspaceNestedSampling
-import QICLean.Entropy.Classical.ProbabilityEntropyRankTails
-import QICLean.ManyBody.Entropy.ViableSubspaceEntropy
-import QICLean.ManyBody.Entropy.RegionEntropyInequalities
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.IndependentLowDensityBufferedTargets
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ShortRegionViableFamily
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalPolynomialTensorFamily
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ChebyshevNestedViability
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensityParameters
-import TNLean.Algebra.RegionTensorCoordinates
+module
+
+public import QICLean.Analysis.Parameter.PolynomialFilterCounts
+public import QICLean.Analysis.Parameter.PolynomialFilterParameters
+public import QICLean.Analysis.Parameter.LowDensityCountParameters
+public import QICLean.Spectral.LowEnergy.ShiftedLowEnergyCoordinates
+public import QICLean.Analysis.Subspace.ViableSubspace
+public import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
+public import QICLean.Probability.Sampling.ViableSubspaceBootstrap
+public import QICLean.Probability.Sampling.ViableSubspaceNestedSampling
+public import QICLean.Entropy.Classical.ProbabilityEntropyRankTails
+public import QICLean.ManyBody.Entropy.ViableSubspaceEntropy
+public import QICLean.ManyBody.Entropy.RegionEntropyInequalities
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.IndependentLowDensityBufferedTargets
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ShortRegionViableFamily
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalPolynomialTensorFamily
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ChebyshevNestedViability
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensityParameters
+public import TNLean.Algebra.RegionTensorCoordinates
 
 /-!
 # Bandwidth-uniform low-density improving families, dimension, and entropy
@@ -49,6 +51,8 @@ Proposition `prop:albootstrap-ld` (lines 1107–1128), and the entropy conclusio
 * `TNLean.MPS.AreaLaw.exists_uniform_bandwidth_low_density_regional_entropy`: bandwidth-uniform
   regional entropy area law in every positive local dimension.
 -/
+
+@[expose] public section
 
 open ManyBody (card_interval_le interval)
 open scoped BigOperators ComplexOrder MatrixOrder Matrix.Norms.L2Operator TensorProduct

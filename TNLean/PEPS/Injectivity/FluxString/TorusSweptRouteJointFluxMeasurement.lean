@@ -3,11 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.FluxString.TorusSweptRouteBondAssignments
-import TNLean.PEPS.Graph.Plaquette.TorusJointFluxGeometry
-import TNLean.PEPS.Injectivity.Flux.RegularCycleFluxMeasurement
-import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
-import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleGlobalFluxMove
+module
+
+public import TNLean.PEPS.Injectivity.FluxString.TorusSweptRouteBondAssignments
+public import TNLean.PEPS.Graph.Plaquette.TorusJointFluxGeometry
+public import TNLean.PEPS.Injectivity.Flux.RegularCycleFluxMeasurement
+public import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
+public import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleGlobalFluxMove
+
 /-!
 # Actual commutator-class measurement after the literal endpoint route
 
@@ -22,6 +25,8 @@ eight and the height at least seven. Every position and both periodic seams
 are allowed. The results concern the displayed endpoint route and its original
 physical contractions. See `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 noncomputable section

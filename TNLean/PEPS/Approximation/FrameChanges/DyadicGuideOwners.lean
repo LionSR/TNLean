@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.FrameChanges.DyadicGuideFrames
-import TNLean.PEPS.Approximation.Guides.DyadicGuideReadings
-import TNLean.PEPS.Approximation.FrameChanges.DyadicProtocolOwners
+module
+
+public import TNLean.PEPS.Approximation.FrameChanges.DyadicGuideFrames
+public import TNLean.PEPS.Approximation.Guides.DyadicGuideReadings
+public import TNLean.PEPS.Approximation.FrameChanges.DyadicProtocolOwners
 
 /-!
 # Owners of the treated and directly repainted guides
@@ -41,6 +43,8 @@ faithfully from the labels (`06-geometry.tex`, lines 82–100, 328–339 and 507
   `06-geometry.tex`: the level schedule and the placeholder (lines 82–100), point treatment
   (lines 328–339), direct repainting (lines 507–527) and the active labels (lines 585–609).
 -/
+
+@[expose] public section
 
 noncomputable section
 

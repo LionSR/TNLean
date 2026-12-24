@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWGeometricDefect
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.OpenChain
-import TNLean.MPS.Transfer.Primitivity.Definitions
+module
+
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWGeometricDefect
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.OpenChain
+public import TNLean.MPS.Transfer.Primitivity.Definitions
 
 /-!
 # The open-chain C3 threshold
@@ -42,6 +44,8 @@ interaction range.
 * M. Fannes, B. Nachtergaele and R. F. Werner, *Communications in Mathematical
   Physics* 144 (1992), Lemma 5.2, eq. (5.9), and Lemma 6.2.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped ComplexOrder InnerProductSpace Topology
@@ -230,4 +234,3 @@ theorem exists_openChain_martingaleDifference_norm_lt_c3_threshold
   exact hDefect K
 
 end Kraus.HasComplementaryFixedPointGap
-

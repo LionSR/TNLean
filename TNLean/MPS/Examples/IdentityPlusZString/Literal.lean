@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
-import QICLean.Algebra.SpinCover.Basic
-import TNLean.MPS.Operator.DensityOperator.MutualInfoMonotone
-import TNLean.MPS.Examples.IdentityPlusZString.BinaryConfigurationSign
-import TNLean.MPS.Operator.DensityOperator.RFPViaTS
+module
+
+public import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+public import QICLean.Algebra.SpinCover.Basic
+public import TNLean.MPS.Operator.DensityOperator.MutualInfoMonotone
+public import TNLean.MPS.Examples.IdentityPlusZString.BinaryConfigurationSign
+public import TNLean.MPS.Operator.DensityOperator.RFPViaTS
 
 /-!
 # CPSV16 Example 4.12: the printed tensor generating $I^{\otimes N}+\sigma_z^{\otimes N}$
@@ -70,6 +72,8 @@ Documented in
   Renormalization fixed points and boundary theories*
 -/
 
+@[expose] public section
+
 open scoped Matrix BigOperators ComplexOrder
 
 namespace MPOTensor.CPSVExample412Literal
@@ -81,7 +85,7 @@ Source: CPSV16, arXiv:1606.00608, Example 4.12, lines 935--937. -/
 noncomputable def sigmaZ : Matrix (Fin 2) (Fin 2) ℂ :=
   SpinCover.pauli 2
 
-@[simp] private lemma sigmaZ_apply_ne {i j : Fin 2} (h : i ≠ j) : sigmaZ i j = 0 := by
+@[simp] lemma sigmaZ_apply_ne {i j : Fin 2} (h : i ≠ j) : sigmaZ i j = 0 := by
   fin_cases i <;> fin_cases j <;> simp_all [sigmaZ, SpinCover.pauli]
 
 /-- The literal $d=D=2$ tensor $M$ printed in CPSV16 Example 4.12:

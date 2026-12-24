@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Symmetry.Transposition.PhysicalTransposeSourceFactors
-import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalLocalNecessity
-import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+module
+
+public import TNLean.MPS.MPU.Symmetry.Transposition.PhysicalTransposeSourceFactors
+public import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalLocalNecessity
+public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 
 /-!
 # Local transposition phase from the actual even periodic family
@@ -17,6 +19,8 @@ Specializes `TNLean.MPS.MPU.Symmetry.AntiInvolutionLocalCriterion` to
 factors):** Reduced canonical presentation and recorded boundary; see
 `docs/paper-gaps/mpu_canonical_form_full_support.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Region.RegionBonds
-import TNLean.PEPS.Injectivity.Regular.RegularBoundaryRegisterTransport
-import TNLean.PEPS.Injectivity.Charge.RegularEdgeChargeContraction
-import TNLean.PEPS.Injectivity.Flux.TorusPlaquetteFluxMeasurement
-import Mathlib.LinearAlgebra.Matrix.Kronecker
+module
+
+public import TNLean.PEPS.Graph.Region.RegionBonds
+public import TNLean.PEPS.Injectivity.Regular.RegularBoundaryRegisterTransport
+public import TNLean.PEPS.Injectivity.Charge.RegularEdgeChargeContraction
+public import TNLean.PEPS.Injectivity.Flux.TorusPlaquetteFluxMeasurement
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
 
 /-!
 # Charge movement by the two original column operations
@@ -29,6 +31,8 @@ below assume both periods are at least three. The actual two-column
 factorization includes either periodic seam; no claim about other lattice
 geometries is made. See `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
+
+@[expose] public section
 
 section
 

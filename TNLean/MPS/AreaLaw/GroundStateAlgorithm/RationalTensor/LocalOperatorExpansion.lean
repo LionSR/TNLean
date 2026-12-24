@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-import QICLean.ManyBody.Entropy.SupportedMarginalTails
+module
+
+public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
+public import QICLean.ManyBody.Entropy.SupportedMarginalTails
 
 /-!
 # Two-site operators as finite sums of product operators
@@ -14,6 +16,8 @@ power of the local dimension many products of single-site matrix units.
 This reduces its matrix elements between matrix product states to the
 weighted product-operator contractions used for local energies.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped BigOperators

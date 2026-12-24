@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Region.RegionBonds
-import TNLean.PEPS.Injectivity.Charge.RegularEdgeChargeContraction
-import TNLean.PEPS.Tensor.GraphState.GraphBondContraction
-import TNLean.PEPS.Injectivity.Regular.RegularCoherentGlobalTransport
-import TNLean.PEPS.Injectivity.Charge.RegularWeightedOpenContraction
+module
+
+public import TNLean.PEPS.Graph.Region.RegionBonds
+public import TNLean.PEPS.Injectivity.Charge.RegularEdgeChargeContraction
+public import TNLean.PEPS.Tensor.GraphState.GraphBondContraction
+public import TNLean.PEPS.Injectivity.Regular.RegularCoherentGlobalTransport
+public import TNLean.PEPS.Injectivity.Charge.RegularWeightedOpenContraction
 
 /-!
 # Actual correlated charge coefficients across a physical cut
@@ -18,6 +20,8 @@ replacing the character pair with independent character insertions.
 
 Source: SCP10, arXiv:1001.3807, lines 2505–2535 and 2560–2581.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 noncomputable section

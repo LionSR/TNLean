@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Region.RegionBonds
-import TNLean.PEPS.Tensor.GraphState.GraphOpenRegionContraction
-import QICLean.Algebra.Combinatorics.FinSumPermutation
+module
+
+public import TNLean.PEPS.Graph.Region.RegionBonds
+public import TNLean.PEPS.Tensor.GraphState.GraphOpenRegionContraction
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Joining two actual open regions with fixed external labels
@@ -15,6 +17,8 @@ and the independent column contractions in `eq:anyons:chargeon-move-setting`,
 lines 2489–2507. Only labels on bonds joining the two disjoint regions are
 summed; every label on the external boundary remains fixed.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 noncomputable section

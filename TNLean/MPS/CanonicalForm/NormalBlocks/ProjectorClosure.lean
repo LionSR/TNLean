@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
-import TNLean.MPS.Tensor.Defs
-import QICLean.Channel.FixedPoint.Algebra.Algebra
-import QICLean.Channel.KrausMap.KrausMap
+module
+
+public import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
+public import TNLean.MPS.Tensor.Defs
+public import QICLean.Channel.FixedPoint.Algebra.Algebra
+public import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Invariant-projector closure
@@ -27,6 +29,8 @@ spectral-radius-one blocks is not proved here.  Its missing spectral statement
 is recorded in
 `docs/paper-gaps/cpsv16_projector_closure_canonical_form.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

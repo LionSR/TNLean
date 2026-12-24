@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Region.RegionBonds
-import TNLean.PEPS.Injectivity.Multiplicity.GraphAveragingBondState
-import TNLean.PEPS.Tensor.GraphState.RegularTwistedRegion
-import QICLean.Algebra.MonoidAux
-import QICLean.Algebra.Combinatorics.FinSumPermutation
-import TNLean.PEPS.Tensor.GraphState.GraphOpenRegionContraction
-import TNLean.PEPS.Tensor.Region.RegionGroundSpace
+module
+
+public import TNLean.PEPS.Graph.Region.RegionBonds
+public import TNLean.PEPS.Injectivity.Multiplicity.GraphAveragingBondState
+public import TNLean.PEPS.Tensor.GraphState.RegularTwistedRegion
+public import QICLean.Algebra.MonoidAux
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
+public import TNLean.PEPS.Tensor.GraphState.GraphOpenRegionContraction
+public import TNLean.PEPS.Tensor.Region.RegionGroundSpace
 
 /-!
 # Closed contractions with inserted oriented bond matrices
@@ -41,6 +43,8 @@ It also contains the following results.
 * `TNLean.PEPS.graphInsertedBondNetwork_slice_mem_regionGroundSpace_of_internal_eq_one`: regional
   support of contractions with exterior bond insertions.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

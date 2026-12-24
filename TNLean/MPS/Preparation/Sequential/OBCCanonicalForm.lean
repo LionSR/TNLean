@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.OpenBoundary.OBCCanonicalRecurrences
-import TNLean.MPS.CanonicalForm.OpenBoundary.OBCCanonicalPhysicalRanks
-import TNLean.MPS.Preparation.Sequential.SequentialResources
+module
+
+public import TNLean.MPS.CanonicalForm.OpenBoundary.OBCCanonicalRecurrences
+public import TNLean.MPS.CanonicalForm.OpenBoundary.OBCCanonicalPhysicalRanks
+public import TNLean.MPS.Preparation.Sequential.SequentialResources
 
 /-!
 # Canonical form of open-boundary matrix product states
@@ -42,6 +44,8 @@ Pérez-García, Verstraete, Wolf, and Cirac (arXiv:quant-ph/0608197, lines 431--
   arXiv:quant-ph/0608197, Theorem `thm:OBC-Vidal` and following remarks, lines 431--459 of
   `Papers/quant-ph_0608197/MPSarchive.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (interval cutMatrix cutRank RegionConfig ComplConfig regionState)
 open Matrix

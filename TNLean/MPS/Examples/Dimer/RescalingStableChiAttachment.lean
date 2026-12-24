@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFP
+module
+
+public import TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFP
 
 /-!
 # Closed-operator factorization and local diagonalization for `R`
@@ -52,6 +54,8 @@ horizontal closed MPO. See `docs/paper-gaps/cpgsv17_blocked_chi_uniformity.tex`.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   lines 995--1010
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder Kronecker
 

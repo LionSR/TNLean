@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.MPDOCounterexamples.CaseIIAbsorptionCounterexample
-import TNLean.MPS.Examples.MPDOCounterexamples.KatoDeformedRFPObstruction
-import TNLean.MPS.Examples.MPDOCounterexamples.PositiveMinimalRealizationCounterexample
-import TNLean.MPS.Examples.MPDOCounterexamples.Theorem49RepeatedCopyCounterexample
-import TNLean.MPS.Examples.MPDOCounterexamples.ThermodynamicLimitCounterexample
+module
+
+public import TNLean.MPS.Examples.MPDOCounterexamples.CaseIIAbsorptionCounterexample
+public import TNLean.MPS.Examples.MPDOCounterexamples.KatoDeformedRFPObstruction
+public import TNLean.MPS.Examples.MPDOCounterexamples.PositiveMinimalRealizationCounterexample
+public import TNLean.MPS.Examples.MPDOCounterexamples.Theorem49RepeatedCopyCounterexample
+public import TNLean.MPS.Examples.MPDOCounterexamples.ThermodynamicLimitCounterexample
 
 /-!
 # Counterexamples to statements about matrix product density operators

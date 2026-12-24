@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.Network.Defs
-import TNLean.PEPS.Graph.Region.InjectiveRegion
+module
+
+public import TNLean.PEPS.Tensor.Network.Defs
+public import TNLean.PEPS.Graph.Region.InjectiveRegion
 
 /-!
 # One-edge blocking data for the normal PEPS proof
@@ -18,6 +20,8 @@ normal square-lattice construction is translated around every edge.
   entangled pair states generating the same state*, arXiv:1804.04964,
   Section 3, Theorem 3]
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

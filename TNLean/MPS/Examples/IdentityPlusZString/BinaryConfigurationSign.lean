@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.SpinCover.Basic
-import Mathlib.Algebra.BigOperators.Fin
+module
+
+public import QICLean.Algebra.SpinCover.Basic
+public import Mathlib.Algebra.BigOperators.Fin
 
 /-!
 # The binary $Z$-string sign calculus
@@ -42,6 +44,8 @@ reduced state of a proper block into a maximally mixed state.
 * K. Kato, *Exact renormalization group flow for matrix product density
   operators*, arXiv:2410.22696, lines 712--721.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

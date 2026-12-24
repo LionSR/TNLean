@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPDO.Fusion.BNTFusionIsometries
+module
+
+public import TNLean.MPS.MPDO.Fusion.BNTFusionIsometries
 
 /-!
 # Fusion coisometries onto the active product sectors
@@ -44,6 +46,8 @@ It permits an empty retained sum when the product tensor is zero.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Theorem 4.14(iii), lines 986--993, and Appendix C.4, lines 2020--2029
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder Kronecker
 

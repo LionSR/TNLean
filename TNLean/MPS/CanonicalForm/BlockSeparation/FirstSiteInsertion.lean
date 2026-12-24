@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Polynomial.ScalarPowerSumIdentity
-import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
-import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+module
+
+public import QICLean.Algebra.Polynomial.ScalarPowerSumIdentity
+public import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
+public import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 
 /-!
 # Operators on the first site of a tensor in canonical form
@@ -32,6 +34,8 @@ of its representative under a gauge and a scalar, hence `∑_z c_z A^z = 0`.
 
 * Cirac, Pérez-García, Schuch, Verstraete, arXiv:1606.00608, Appendix C.3, lines 1835--1858.
 -/
+
+@[expose] public section
 
 open MPTensor
 

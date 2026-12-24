@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Sites.Block
-import TNLean.PEPS.Approximation.Local.SparseGeometry
-import TNLean.PEPS.Approximation.Local.SparsePurification
-import TNLean.PEPS.Approximation.Local.WindowPEPS
+module
+
+public import QICLean.ManyBody.Sites.Block
+public import TNLean.PEPS.Approximation.Local.SparseGeometry
+public import TNLean.PEPS.Approximation.Local.SparsePurification
+public import TNLean.PEPS.Approximation.Local.WindowPEPS
 
 /-!
 # Physical branches for disconnected tests
@@ -14,6 +16,8 @@ import TNLean.PEPS.Approximation.Local.WindowPEPS
 A marked tile product factors across the nonempty tile pieces of a sparse test.
 On a surviving shift the pieces are data, so each factor is the target marginal.
 -/
+
+@[expose] public section
 
 open ManyBody Matrix
 open scoped BigOperators Kronecker InnerProductSpace

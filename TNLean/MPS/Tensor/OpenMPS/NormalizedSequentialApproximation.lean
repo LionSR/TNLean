@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.Chain
-import TNLean.MPS.Tensor.VaryingBond.SequentialTruncation
-import TNLean.Algebra.RegionTensorCoordinates
-import QICLean.Channel.Schmidt.MaximalOverlap
+module
+
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import TNLean.MPS.Tensor.VaryingBond.SequentialTruncation
+public import QICLean.Channel.Schmidt.MaximalOverlap
+public import TNLean.Algebra.RegionTensorCoordinates
 
 /-!
 # One normalized sequential MPS from actual marginal tails
@@ -32,6 +34,8 @@ their coefficient matrix has rank at most one.
 This supplies the simultaneous approximation reading of ALVV,
 arXiv:1602.08828v2, Theorem `thm:al-ld`, lines 1096–1105.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 

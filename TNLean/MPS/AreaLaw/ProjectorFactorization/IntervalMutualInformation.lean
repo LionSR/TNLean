@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.ProjectorFactorization.CutProductExpectation
-import QICLean.ManyBody.Sites.Lattice.Chain
-import QICLean.ManyBody.Entropy.RegionEntropy
-import QICLean.ManyBody.Entropy.Filter.Optimizer
-import QICLean.ManyBody.Entropy.Filter.ChainEnergy
-import QICLean.Entropy.MutualInformation.EffectMutualInformation
-import QICLean.ManyBody.Entropy.MovementEtaRegional
-import QICLean.Analysis.Optimization.SemidefiniteProgram
+module
+
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.CutProductExpectation
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import QICLean.ManyBody.Entropy.RegionEntropy
+public import QICLean.ManyBody.Entropy.Filter.Optimizer
+public import QICLean.ManyBody.Entropy.Filter.ChainEnergy
+public import QICLean.Entropy.MutualInformation.EffectMutualInformation
+public import QICLean.ManyBody.Entropy.MovementEtaRegional
+public import QICLean.Analysis.Optimization.SemidefiniteProgram
 
 /-!
 # The mutual information of two adjacent intervals and one effect
@@ -42,6 +44,8 @@ marginals gives positive probability to every effect on `A ∪ B` that the groun
 * M. B. Hastings, *An area law for one-dimensional quantum systems*, J. Stat. Mech. (2007)
   P08024, arXiv:0705.2024v4, `References/0705.2024/law16.tex`, lines 427–477.
 -/
+
+@[expose] public section
 
 open ManyBody (interval mem_interval)
 

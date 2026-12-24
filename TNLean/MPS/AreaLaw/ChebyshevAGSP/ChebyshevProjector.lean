@@ -3,20 +3,22 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.ChebyshevAGSP.NormalizedChain
-import TNLean.MPS.AreaLaw.Spectral.TwoWindowPolynomialCutRank
-import Mathlib.Data.Finset.NoncommProd
-import QICLean.Algebra.Combinatorics.DyadicBlock
-import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-import QICLean.Analysis.Norm.MatrixToEuclidean
-import QICLean.ManyBody.Sites.Hierarchy.SupportedHierarchy
-import QICLean.ManyBody.Sites.Product.ProductOperatorTrace
-import QICLean.ManyBody.Sites.Product.ProductVector
-import QICLean.ManyBody.Sites.Twirl
-import QICLean.Spectral.LowEnergy.HierarchyLevels
-import QICLean.Spectral.Filter.ChebyshevSpectralFilter
-import QICLean.Spectral.Filter.Gaussian.SpectralGap
-import QICLean.ManyBody.Hamiltonian.FrustrationFree
+module
+
+public import TNLean.MPS.AreaLaw.ChebyshevAGSP.NormalizedChain
+public import TNLean.MPS.AreaLaw.Spectral.TwoWindowPolynomialCutRank
+public import Mathlib.Data.Finset.NoncommProd
+public import QICLean.Algebra.Combinatorics.DyadicBlock
+public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
+public import QICLean.Analysis.Norm.MatrixToEuclidean
+public import QICLean.ManyBody.Sites.Hierarchy.SupportedHierarchy
+public import QICLean.ManyBody.Sites.Product.ProductOperatorTrace
+public import QICLean.ManyBody.Sites.Product.ProductVector
+public import QICLean.ManyBody.Sites.Twirl
+public import QICLean.Spectral.LowEnergy.HierarchyLevels
+public import QICLean.Spectral.Filter.ChebyshevSpectralFilter
+public import QICLean.Spectral.Filter.Gaussian.SpectralGap
+public import QICLean.ManyBody.Hamiltonian.FrustrationFree
 
 /-!
 # Chebyshev filters of a truncated chain
@@ -31,6 +33,8 @@ https://sirui-lu.com/QICLean/paper-gaps/alvv16_chebyshev_filter_positivity.pdf.
 The favorable parameter optimization in the source is not asserted here;
 the explicit rank certificate retains its logarithmic degree dependence.
 -/
+
+@[expose] public section
 
 open ManyBody (interval interval_mono)
 

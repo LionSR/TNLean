@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.StandardForm.StandardFormInterpolation
-import TNLean.MPS.Operator.Periodic.BondSimilarity
-import TNLean.MPS.MPU.Symmetry.Phases.StandardFormPathContinuity
+module
+
+public import TNLean.MPS.MPU.StandardForm.StandardFormInterpolation
+public import TNLean.MPS.Operator.Periodic.BondSimilarity
+public import TNLean.MPS.MPU.Symmetry.Phases.StandardFormPathContinuity
 
 /-!
 # Discarding the off-diagonal blocks of a block-triangular tensor
@@ -36,6 +38,8 @@ such a path at the endpoints.
 * `MPOTensor.joinedIn_sameMPOSet_padBond_of_levelDiag_eq`: the same, when the level-diagonal part
   is the padding of a smaller tensor.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 open Matrix

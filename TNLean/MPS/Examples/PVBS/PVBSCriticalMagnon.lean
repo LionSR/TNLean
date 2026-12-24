@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.PVBS.PVBSHamiltonian
-import QICLean.ManyBody.Sites.OneMagnon
+module
+
+public import TNLean.MPS.Examples.PVBS.PVBSHamiltonian
+public import QICLean.ManyBody.Sites.OneMagnon
 
 /-!
 # Critical PVBS dynamics in the one-particle sector
@@ -18,6 +20,8 @@ exchange, so the actual periodic parent Hamiltonian acts by the cycle Laplacian.
 Bachmann–Nachtergaele, arXiv:1112.4097, Section II, the one-particle
 dispersion after equation (8), specialized to one species and zero phase.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators InnerProductSpace
 

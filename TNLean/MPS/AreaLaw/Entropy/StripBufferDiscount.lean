@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Entropy.Filter.BufferedRectangleEntropy
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.ManyBody.Entropy.RegionEntropyInequalities
+module
+
+public import QICLean.ManyBody.Entropy.Filter.BufferedRectangleEntropy
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.ManyBody.Entropy.RegionEntropyInequalities
 
 /-!
 # Buffered discount and entropy bound for a strip
@@ -21,6 +23,8 @@ and Remark `rem:sharper`, lines 405–409, 648–679, and 702–748. The strip c
 extends the note. The gap is the unique-ground-vector projector gap of the note's
 preamble, lines 193–206; a degenerate ground-space gap is not sufficient here.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Matrix.Norms.L2Operator

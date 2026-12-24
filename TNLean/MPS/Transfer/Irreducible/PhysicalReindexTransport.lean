@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
-import QICLean.Kraus.BlockingTransfer
+module
+
+public import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
+public import QICLean.Kraus.BlockingTransfer
 
 /-!
 # Physical reindexing along alphabet equivalences
@@ -30,6 +32,8 @@ basic tensor properties used by blocking and canonical-form arguments.
   `linearIndependent_mpvState_reindexPhysical_equiv` — closed overlaps and
   linear independence of MPV states are preserved.
 -/
+
+@[expose] public section
 
 open MPTensor
 

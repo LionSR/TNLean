@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.InitialBoxEstimate
-import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.ExponentBootstrap
-import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.PhysicalBoxBootstrap
+module
+
+public import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.InitialBoxEstimate
+public import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.ExponentBootstrap
+public import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.PhysicalBoxBootstrap
 
 /-!
 # An upper bound for the number of entropy bootstrap rounds
@@ -38,6 +40,8 @@ proof of Proposition 9.5, `08-scanner.tex`, lines 788–805, revision
 This is an auxiliary quantitative deduction using the cyclic-color initial
 constants. Independently proved; no upstream Lean proof text reused.
 -/
+
+@[expose] public section
 
 open ManyBody (latticeTruncationRadiusConstant)
 

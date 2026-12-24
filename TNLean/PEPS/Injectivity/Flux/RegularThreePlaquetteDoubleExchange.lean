@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Region.RegionBonds
-import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleGlobalFluxMove
-import QICLean.Algebra.MonoidAux
+module
+
+public import TNLean.PEPS.Graph.Region.RegionBonds
+public import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleGlobalFluxMove
+public import QICLean.Algebra.MonoidAux
 
 /-!
 # A double exchange in three plaquette coordinates
@@ -33,6 +35,8 @@ bonds, and their common orientation flag. It does not assert a prescribed
 lattice braid or a parent-Hamiltonian interpretation; see
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

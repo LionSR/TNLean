@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Stationary.MinimalAuxiliaryAlgebra
-import TNLean.MPS.ParentHamiltonian.Stationary.FaithfulParentFiniteGap
-import TNLean.MPS.ParentHamiltonian.Stationary.FaithfulParentGroundStates
-import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalFaithfulSupport
-import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
-import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
+module
+
+public import TNLean.MPS.ParentHamiltonian.Stationary.MinimalAuxiliaryAlgebra
+public import TNLean.MPS.ParentHamiltonian.Stationary.FaithfulParentFiniteGap
+public import TNLean.MPS.ParentHamiltonian.Stationary.FaithfulParentGroundStates
+public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalFaithfulSupport
+public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
+public import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
 
 /-!
 # Exact purity characterization and minimal GVBS generators
@@ -44,6 +46,8 @@ Source: Fannes--Nachtergaele--Werner (1992), Lemma 3.5, Proposition 3.7, and
 Proposition 5.9; Nachtergaele, arXiv:cond-mat/9410110, Section 3, equations
 (3.1)--(3.5), lines 1387--1484, and Section 4, lines 1703--1738.
 -/
+
+@[expose] public section
 
 open MPTensor SpinChain Filter
 open ManyBody.Interaction (chainTranslates)

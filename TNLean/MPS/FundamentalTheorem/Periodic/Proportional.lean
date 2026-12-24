@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
-import TNLean.MPS.FundamentalTheorem.Periodic.RepeatedBlocks
+module
+
+public import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
+public import TNLean.MPS.FundamentalTheorem.Periodic.RepeatedBlocks
 
 /-!
 # The fundamental theorem for tensors in irreducible form, proportional case
@@ -32,6 +34,8 @@ multiplicities are nonzero.
   *Irreducible forms of Matrix Product States: Theory and Applications*,
   arXiv:1708.00029, theorem `thm:bd`, lines 613--631.
 -/
+
+@[expose] public section
 
 open MPTensor
 

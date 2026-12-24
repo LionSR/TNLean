@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.Complex.Basic
+module
+
+public import Mathlib.Analysis.Complex.Basic
 
 /-!
 # Direct instances for operators on finite-dimensional coordinate spaces
@@ -15,6 +17,8 @@ continuity of scalar multiplication, then unfolds the large index types `ι` and
 more each time. The instances below give the short derivations first. They are propositions, so
 they create no second structure, and they are active only in the namespace `MPSTensor.MPOSymmetry`.
 -/
+
+@[expose] public section
 
 namespace MPSTensor.MPOSymmetry
 

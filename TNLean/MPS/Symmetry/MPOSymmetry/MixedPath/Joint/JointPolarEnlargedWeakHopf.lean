@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Boundary.NonunitalWeakHopfRepresentation
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.PhysicalEmbedding
-import TNLean.MPS.Symmetry.GappedPath.PhysicalIsometricGapTransport
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointNonunitalEnlargedWeakHopf
+module
+
+public import TNLean.MPS.Operator.Boundary.NonunitalWeakHopfRepresentation
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.PhysicalEmbedding
+public import TNLean.MPS.Symmetry.GappedPath.PhysicalIsometricGapTransport
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointNonunitalEnlargedWeakHopf
 
 /-!
 # Polar-to-original ambient nonunital weak-Hopf realization for multi-block `jointMixedMPO`
@@ -45,6 +47,8 @@ documented in `docs/paper-gaps/glm23_block_injective_mixed_path.tex` and
 Source: Garre-Rubio--Lootens--Molnár, `arXiv:2203.12563v3`, Section 5 (`REsubmission.tex`,
 lines 1584--1586 and 1695--1777) and Appendix B (lines 2463--2466).
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 open ManyBody ManyBody.Interaction MPTensor

@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.Normed.Group.Constructions
-import Mathlib.Analysis.Normed.Module.Basic
-import Mathlib.Algebra.Order.Round
-import Mathlib.Tactic.IntervalCases
+module
+
+public import Mathlib.Analysis.Normed.Group.Constructions
+public import Mathlib.Analysis.Normed.Module.Basic
+public import Mathlib.Algebra.Order.Round
+public import Mathlib.Tactic.IntervalCases
 
 /-!
 # Angular separation at an integer contact mark
@@ -46,6 +48,8 @@ Manuscript file:
 `build/sections/10-geometry.tex`.
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 noncomputable section
 

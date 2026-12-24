@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Commuting.LocalSupportTransport
-import TNLean.MPS.ParentHamiltonian.Commuting.OverlapReduction
-import QICLean.Algebra.Combinatorics.FinSumPermutation
-import QICLean.Algebra.Combinatorics.TupleEquiv
+module
+
+public import TNLean.MPS.ParentHamiltonian.Commuting.LocalSupportTransport
+public import TNLean.MPS.ParentHamiltonian.Commuting.OverlapReduction
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
+public import QICLean.Algebra.Combinatorics.TupleEquiv
 
 /-!
 # The frame operator of the local ground space
@@ -51,6 +53,8 @@ Pérez-García (arXiv:1001.3807, `Papers/1001.3807/paper_v3.tex` lines 2098–21
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

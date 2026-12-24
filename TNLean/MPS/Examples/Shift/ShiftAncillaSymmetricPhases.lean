@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Kronecker.MaximallyEntangled
-import TNLean.MPS.Examples.Shift.ShiftConjugationPhases
-import TNLean.MPS.Examples.Shift.ShiftTildeSymmetricPhases
-import TNLean.MPS.Examples.Shift.SwapSymmetryStabilization
-import TNLean.MPS.MPU.CanonicalForm.CanonicalFormAncillaBlocking
-import TNLean.MPS.MPU.Symmetry.Phases.LevelTriangularReduction
-import TNLean.MPS.MPU.Symmetry.Phases.SymmetryPathCriterion
+module
+
+public import QICLean.Algebra.Kronecker.MaximallyEntangled
+public import TNLean.MPS.Examples.Shift.ShiftConjugationPhases
+public import TNLean.MPS.Examples.Shift.ShiftTildeSymmetricPhases
+public import TNLean.MPS.Examples.Shift.SwapSymmetryStabilization
+public import TNLean.MPS.MPU.CanonicalForm.CanonicalFormAncillaBlocking
+public import TNLean.MPS.MPU.Symmetry.Phases.LevelTriangularReduction
+public import TNLean.MPS.MPU.Symmetry.Phases.SymmetryPathCriterion
 
 /-!
 # Time-reversal and transposition ancilla equivalence of `U1Tilde` and `U2Tilde`
@@ -54,6 +56,8 @@ landing directly on $\widetilde U_2 \otimes I_d$.
   `MPOTensor.shiftExampleU₁_exists_ancillaSwapTranspose_equiv`: the corresponding stabilized
   swap-combined equivalences for `U₁` and `U₂`.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker BigOperators
 open Matrix
@@ -224,7 +228,8 @@ private theorem finProdFin_div_mod {m n : ℕ} (x : Fin (m * n)) :
     finProdFinEquiv (x.divNat, x.modNat) = x :=
   finProdFinEquiv.apply_symm_apply x
 
-private def tripleEquiv (d : ℕ) : (Fin d × Fin d) × Fin d ≃ Fin (d * d * d) :=
+/-- A triple of labels in `Fin d` as one label. -/
+def tripleEquiv (d : ℕ) : (Fin d × Fin d) × Fin d ≃ Fin (d * d * d) :=
   (Equiv.prodCongr finProdFinEquiv (Equiv.refl (Fin d))).trans finProdFinEquiv
 
 private theorem tripleEquiv_symm_eq {d : ℕ} (x : Fin (d * d * d)) :
@@ -243,7 +248,9 @@ private def configTripleEquiv (N d : ℕ) :
   left_inv p := by ext n <;> simp [tripleEquiv]
   right_inv σ := funext fun n ↦ tripleEquiv_symm_eq (σ n)
 
-private def crossPairEquiv (N d : ℕ) :
+/-- Physical configurations of the triple shift, regrouped into the middle factors and the pairs
+that cross a bond. -/
+def crossPairEquiv (N d : ℕ) :
     (Fin N → Fin (d * d * d)) ≃ (Fin N → Fin d) × (Fin N → Fin d × Fin d) where
   toFun σ :=
     (fun n ↦ (σ n).divNat.modNat,

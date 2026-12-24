@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.GroundStateProgram
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.SampledSuccessiveConstruction
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.GroundStateProgram
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.SampledSuccessiveConstruction
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # The sampled ground-state program and its success probability
@@ -44,6 +46,8 @@ printed quantitative bounds.
 Source: LVV13, arXiv:1307.5143v1, `algo53.tex`, lines 213--216 (Theorem 1), 611
 (`d:sagsp`), 626--649 (`c:agsp`), 652--678 (the induction and the success probability).
 -/
+
+@[expose] public section
 
 open ManyBody (ChainSupport interval IsGapped groundSpace)
 

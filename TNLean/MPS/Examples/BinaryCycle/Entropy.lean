@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.BinaryCycle.Spectrum
-import TNLean.MPS.Examples.CorrelatedFlip.EntropyArithmetic
-import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportSALTransport
+module
+
+public import TNLean.MPS.Examples.BinaryCycle.Spectrum
+public import TNLean.MPS.Examples.CorrelatedFlip.EntropyArithmetic
+public import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportSALTransport
 
 /-!
 # Finite-ring entropy obstruction for CPSV16 Example 4.11
@@ -29,6 +31,8 @@ See `docs/paper-gaps/cpsv16_examples_4_10_4_11_entropy.tex`.
 * `M_not_isSAL`: the effective binary tensor does not satisfy saturation of the area law.
 * `ambientM_not_isSAL`: neither does its isometric inclusion into the two-qubit site space.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Information.AngularInformationFromCollar
-import TNLean.PEPS.Approximation.Information.CellConditionalInformationFromGap
-import TNLean.PEPS.Approximation.Information.RangeInformationReset
-import TNLean.PEPS.AreaLaw.RangeSquareGroundState
+module
+
+public import TNLean.PEPS.Approximation.Information.AngularInformationFromCollar
+public import TNLean.PEPS.Approximation.Information.CellConditionalInformationFromGap
+public import TNLean.PEPS.Approximation.Information.RangeInformationReset
+public import TNLean.PEPS.AreaLaw.RangeSquareGroundState
 
 /-!
 # Information under angular separation at interaction range `R`
@@ -48,6 +50,8 @@ with `angularScale` and `angularThresholdClosed`, are unchanged.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (rectangleConfigurationEquiv)
 open ManyBody (Config Qudits)

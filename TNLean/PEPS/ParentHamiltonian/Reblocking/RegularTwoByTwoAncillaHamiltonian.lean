@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.FrustrationFree
-import QICLean.ManyBody.Sites.Placement.RegionPlacement
-import TNLean.PEPS.ParentHamiltonian.Reblocking.MultiplicityRegularTwoByTwoUnitary
-import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularMultigraphPhysicalBlocking
-import TNLean.PEPS.Tensor.Torus.TorusLabelledOpenCoefficient
+module
+
+public import QICLean.ManyBody.Hamiltonian.FrustrationFree
+public import QICLean.ManyBody.Sites.Placement.RegionPlacement
+public import TNLean.PEPS.ParentHamiltonian.Reblocking.MultiplicityRegularTwoByTwoUnitary
+public import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularMultigraphPhysicalBlocking
+public import TNLean.PEPS.Tensor.Torus.TorusLabelledOpenCoefficient
 
 /-!
 # Local commuting-projector ancilla Hamiltonian for `2 × 2` regular PEPS renormalization
@@ -28,6 +30,8 @@ of `width`, `height`, `G`, and `P`.
 Source: SCP10, arXiv:1001.3807, Observations 6.5–6.6 (`Papers/1001.3807/paper_v3.tex`,
 lines 1865–1915); see `docs/paper-gaps/scp10_two_by_two_regular_fixed_point.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix InnerProductSpace ComplexOrder MatrixOrder

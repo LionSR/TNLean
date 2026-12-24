@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Kraus.PrimitiveFixedPoint.FromPeripheral
-import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
-import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
-import TNLean.MPS.CanonicalForm.BNT.Separation
-import TNLean.MPS.CanonicalForm.BNT.Basic
+module
+
+public import QICLean.Kraus.PrimitiveFixedPoint.FromPeripheral
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
+public import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import TNLean.MPS.CanonicalForm.BNT.Basic
 
 /-!
 # Structural form of RFP tensors
@@ -29,6 +31,8 @@ The full Appendix B decomposition `A i = X * Λ * U i * X⁻¹` is in
 span-collapse step: `E² = E` implies every nonempty blocked word lies in the one-site Kraus
 span, so a normal RFP tensor is automatically injective.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder Kraus
 

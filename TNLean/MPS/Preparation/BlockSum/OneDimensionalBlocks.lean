@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.BlockSum.DiagonalPolar
-import TNLean.MPS.CanonicalForm.Definitions
-import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
-import TNLean.MPS.Transfer.Spectrum.PrimitiveOverlap
+module
+
+public import TNLean.MPS.Preparation.BlockSum.DiagonalPolar
+public import TNLean.MPS.CanonicalForm.Definitions
+public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
+public import TNLean.MPS.Transfer.Spectrum.PrimitiveOverlap
 
 /-!
 # One-dimensional normal blocks in a canonical form
@@ -51,6 +53,8 @@ assembled tensor with a displayed tensor, coordinate by coordinate.
   *Preparation of matrix product states with log-depth quantum circuits*,
   arXiv:2307.01696, Supplemental Material, eqs. (S2) and `eq:Ek_decomp`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.TupleEquiv
-import TNLean.MPS.Operator.PhysicalSector.CommutingBondEtaDecomposition
-import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
-import TNLean.Algebra.CyclicSuccessor
+module
+
+public import QICLean.Algebra.Combinatorics.TupleEquiv
+public import TNLean.MPS.Operator.PhysicalSector.CommutingBondEtaDecomposition
+public import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
+public import TNLean.Algebra.CyclicSuccessor
 
 /-!
 # Cyclic transport of neighboring operators
@@ -20,6 +22,8 @@ trace factorization, a Markov decomposition, nor saturation of the area law.
 * arXiv:1606.00608, Appendix C.2, equation expression, lines 1571--1576,
   and equation sigmaNK2, lines 1581--1605.
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder Kronecker Matrix
 
@@ -127,7 +131,7 @@ theorem singleKrausMap_sitewise_conjTranspose_two_eq
 
 /-- The product on a chosen set of cyclic edges.  Edges outside the set carry the
 identity matrix. -/
-private noncomputable def etaEdgePartialProduct {K N : ℕ} [NeZero N]
+noncomputable def etaEdgePartialProduct {K N : ℕ} [NeZero N]
     (dl dr : Fin K → ℕ)
     (η : (q h : Fin K) →
       Matrix (Matrix.EtaEdgeIndex dl dr q h) (Matrix.EtaEdgeIndex dl dr q h) ℂ)
@@ -138,7 +142,7 @@ private noncomputable def etaEdgePartialProduct {K N : ℕ} [NeZero N]
     if n ∈ s then η (k n) (k (n + 1)) (x n) (y n)
     else if x n = y n then 1 else 0
 
-@[simp] private theorem etaEdgePartialProduct_empty {K N : ℕ} [NeZero N]
+@[simp] theorem etaEdgePartialProduct_empty {K N : ℕ} [NeZero N]
     (dl dr : Fin K → ℕ)
     (η : (q h : Fin K) →
       Matrix (Matrix.EtaEdgeIndex dl dr q h) (Matrix.EtaEdgeIndex dl dr q h) ℂ)
@@ -151,7 +155,7 @@ private noncomputable def etaEdgePartialProduct {K N : ℕ} [NeZero N]
   congr 1
   exact propext funext_iff.symm
 
-@[simp] private theorem etaEdgePartialProduct_univ {K N : ℕ} [NeZero N]
+@[simp] theorem etaEdgePartialProduct_univ {K N : ℕ} [NeZero N]
     (dl dr : Fin K → ℕ)
     (η : (q h : Fin K) →
       Matrix (Matrix.EtaEdgeIndex dl dr q h) (Matrix.EtaEdgeIndex dl dr q h) ℂ)

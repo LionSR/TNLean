@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.BlockSum.OverlappingBlockOverlap
+module
+
+public import TNLean.MPS.Preparation.BlockSum.OverlappingBlockOverlap
 
 /-!
 # Overlaps after the partial isometry, and the final estimate of Lemma 1'(ii)
@@ -35,6 +37,8 @@ with the norm of the target. The error bound itself is
   arXiv:2307.01696, Supplemental Material, eqs. (S2)–(S12) and Lemma 1'(ii)
   (`eq:fid_err_gen_non_normal`).
 -/
+
+@[expose] public section
 
 open MPTensor
 

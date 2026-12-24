@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPDO.Fusion.BNTFusionIsometries
-import TNLean.MPS.Operator.PairAlphabet
-import TNLean.MPS.Operator.Product.BlockOp
-import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
-import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
+module
+
+public import TNLean.MPS.MPDO.Fusion.BNTFusionIsometries
+public import TNLean.MPS.Operator.PairAlphabet
+public import TNLean.MPS.Operator.Product.BlockOp
+public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
+public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
 
 /-!
 # Blocking the length-independent BNT fusion isometries
@@ -33,6 +35,8 @@ basis of normal tensors span the product of the matrix algebras.
   181--191, 247--252, 269--277, and 427--431.
 
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder Kronecker
 open Matrix

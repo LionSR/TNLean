@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.BinaryCycle.Ambient
-import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
+module
+
+public import TNLean.MPS.Examples.BinaryCycle.Ambient
+public import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
 
 /-!
 # Source zero-correlation-length obstruction for CPSV16 Example 4.11
@@ -46,6 +48,8 @@ binary entry, not from a statement about entropy or the area law.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Example 4.11, lines 907--924
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

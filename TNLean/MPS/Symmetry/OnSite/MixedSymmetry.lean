@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Cohomology.SymmetryParity
-import QICLean.Algebra.Word.OrderedProduct
-import TNLean.MPS.Tensor.Words.CyclicTrace
+module
+
+public import QICLean.Algebra.Cohomology.SymmetryParity
+public import QICLean.Algebra.Word.OrderedProduct
+public import TNLean.MPS.Tensor.Words.CyclicTrace
 
 /-!
 # Mixed on-site, time-reversal and reflection actions
@@ -18,6 +20,8 @@ whereas the virtual matrices compose at the sum of the two parities.
 Source: arXiv:2011.12127, Section III.A, `Papers/2011.12127/TN-Review-main.tex`
 lines 1120–1130 and 1147–1157.
 -/
+
+@[expose] public section
 
 open MPTensor
 

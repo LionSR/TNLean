@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusMarginalBudget
-import TNLean.PEPS.AreaLaw.Scanner.Statuses.ActualMarginalTails
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import TNLean.PEPS.AreaLaw.Collar.Scales.StatusScaleSeparation
-import QICLean.ManyBody.Sites.Lattice.SupDistance
-import TNLean.PEPS.AreaLaw.Collar.PhysicalPartition
-import TNLean.PEPS.AreaLaw.Scanner.Histories.BadHistoryAsymptotics
+module
+
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusMarginalBudget
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.ActualMarginalTails
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.PEPS.AreaLaw.Collar.Scales.StatusScaleSeparation
+public import QICLean.ManyBody.Sites.Lattice.SupDistance
+public import TNLean.PEPS.AreaLaw.Collar.PhysicalPartition
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.BadHistoryAsymptotics
 
 /-!
 # Common marginal moment input at every physical status
@@ -52,6 +54,8 @@ Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 `07-comparators.tex`, lines 70–85, revision
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open ManyBody (designatedSupport)
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Algebra.Combinatorics.NatPolynomialBound
-import TNLean.MPS.Examples.Fibonacci.FibonacciAction
-import TNLean.MPS.Examples.Fibonacci.FibonacciUnit
-import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.Character
+module
+
+public import QICLean.Algebra.Combinatorics.NatPolynomialBound
+public import TNLean.MPS.Examples.Fibonacci.FibonacciAction
+public import TNLean.MPS.Examples.Fibonacci.FibonacciUnit
+public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.Character
 
 /-!
 # Fibonacci anomaly: no single normal state carries the Fibonacci symmetry
@@ -77,6 +79,8 @@ and the absence of a rank-one representation by nonnegative integer matrices) wa
 in `Notes/OpenProblemsTN/checks/asym_fibonacci_categorical_data.md`, §0, §5 and §6.5. This is a
 verification record, not the source.
 -/
+
+@[expose] public section
 
 open MPTensor
 

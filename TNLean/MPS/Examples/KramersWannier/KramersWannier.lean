@@ -3,13 +3,15 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import Mathlib.Data.Matrix.Basis
-import QICLean.Kraus.Injectivity
-import QICLean.Algebra.Matrix.MatrixSingleSpan
-import TNLean.MPS.Examples.KramersWannier.KramersWannierTensor
-import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
-import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
-import TNLean.MPS.Operator.Product.OperatorProduct
+module
+
+public import Mathlib.Data.Matrix.Basis
+public import QICLean.Kraus.Injectivity
+public import QICLean.Algebra.Matrix.MatrixSingleSpan
+public import TNLean.MPS.Examples.KramersWannier.KramersWannierTensor
+public import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
+public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
+public import TNLean.MPS.Operator.Product.OperatorProduct
 
 /-!
 # Kramers–Wannier fusion `D~² = 2^L (1 + η) T` on the periodic Ising chain
@@ -94,6 +96,8 @@ datum instantiates Theorem 7.7 (`thm:p5-asymmetric-compression`) of
 "construction note" of the declaration docstrings); these are verification records, not the
 source.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -308,8 +312,8 @@ Theorem 7.7, clauses (i)–(iii)). There are no zero slots: `D~²` is fully spli
 def kwSquare_compression : MultiBlockCompression kwSquare kwSquareSlots kwSquareTargets :=
   MultiBlockCompression.ofRing (Int.castRingHom ℂ) kwSquareOrd kwSquareTau kwSquareGauge
     kwSquareConjInt kwSquare_conjMatrix kwSquareTargetsInt kwSquareTargets_eq
-    (fun a => MultiBlockCompression.triangular_of_offDiag (kwSquare_offDiag_int a))
-    (fun a s p q => kwSquare_matched_int a s.val p q) fun _ t => t.elim0
+    (fun a => MultiBlockCompression.triangular_of_offDiag (by exact kwSquare_offDiag_int a))
+    (fun a s p q => by exact kwSquare_matched_int a s.val p q) fun _ t => t.elim0
 
 /-! ### Consequences -/
 

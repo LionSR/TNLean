@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Boundary.BoundaryClosedness
-import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
-import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
+module
+
+public import TNLean.MPS.Operator.Boundary.BoundaryClosedness
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+public import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
 
 /-!
 # A boundary unit fixes the MPS support
@@ -36,6 +38,8 @@ identity, a projection, or an adjoint-preserving representation at every length.
 * `docs/paper-gaps/glm23_wha_parent_completion.tex` records the remaining
   weak-Hopf realization and averaging obligations.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

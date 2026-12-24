@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Choi.OperatorNormFrobenius
-import QICLean.Spectral.Radius.PowerDecay
-import QICLean.Channel.KrausMap.KrausMap
-import QICLean.Kraus.Transfer
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceGram
-import QICLean.Kraus.PrimitiveFixedPoint
-import TNLean.MPS.Tensor
-import QICLean.Kraus.PrimitiveFixedPoint.Basic
+module
+
+public import QICLean.Channel.Choi.OperatorNormFrobenius
+public import QICLean.Spectral.Radius.PowerDecay
+public import QICLean.Channel.KrausMap.KrausMap
+public import QICLean.Kraus.Transfer
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceGram
+public import QICLean.Kraus.PrimitiveFixedPoint
+public import TNLean.MPS.Tensor
+public import QICLean.Kraus.PrimitiveFixedPoint.Basic
 
 /-!
 # Convergence of MPS ground-space Gram operators
@@ -25,6 +27,8 @@ reshuffling identity with geometric decay of the complementary transfer map.
 - `Kraus.HasComplementaryFixedPointGap.groundSpaceGram_sub_fixedPointProj_norm_sq_le_geometric`
 - `Kraus.HasComplementaryFixedPointGap.groundSpaceGram_tendsto_gramReshuffle_fixedPointProj`
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.L2Operator NNReal ENNReal Kraus
 open Matrix
@@ -165,4 +169,3 @@ theorem groundSpaceGram_tendsto_gramReshuffle_fixedPointProj
     hP.complementary_transfer_map_gap
 
 end Kraus.HasComplementaryFixedPointGap
-

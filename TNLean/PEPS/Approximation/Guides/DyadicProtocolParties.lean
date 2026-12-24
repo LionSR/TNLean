@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Guides.DyadicLargeRepaintingGates
-import TNLean.PEPS.Approximation.Guides.DyadicProtocolSchedule
-import TNLean.PEPS.Approximation.Routing.DyadicRoutingPEPS
+module
+
+public import TNLean.PEPS.Approximation.Guides.DyadicLargeRepaintingGates
+public import TNLean.PEPS.Approximation.Guides.DyadicProtocolSchedule
+public import TNLean.PEPS.Approximation.Routing.DyadicRoutingPEPS
 
 /-!
 # The parties of the dyadic distribution protocol
@@ -58,6 +60,8 @@ conclusion of the small-patch rewrite, birth and exchange lemmas for the constru
   `prop:protocol` (lines 12–53), the placeholder (lines 91–100), the party lifetimes and
   locality (lines 585–631), the addresses (lines 633–647), and the counts (lines 649–652).
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.Approximation
 

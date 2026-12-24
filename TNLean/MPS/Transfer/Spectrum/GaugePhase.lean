@@ -3,14 +3,16 @@ Copyright (c) 2025 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Defs
-import TNLean.MPS.Tensor.Overlap
-import TNLean.MPS.Transfer.Spectrum.PrimitiveOverlap
-import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapInjective
-import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
-import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Topology.Algebra.GroupWithZero
+module
+
+public import TNLean.MPS.Tensor.Defs
+public import TNLean.MPS.Tensor.Overlap
+public import TNLean.MPS.Transfer.Spectrum.PrimitiveOverlap
+public import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapInjective
+public import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
+public import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Topology.Algebra.GroupWithZero
 
 /-!
 # Shared gauge-phase lemmas for MPS tensors
@@ -20,6 +22,8 @@ Conversely, a gauge-phase relation is recovered from overlaps that do not decay:
 left-canonical tensors, matrix product vectors that agree up to phases force the tensors to be
 related by an invertible gauge and a phase.
 -/
+
+@[expose] public section
 
 open MPTensor
 

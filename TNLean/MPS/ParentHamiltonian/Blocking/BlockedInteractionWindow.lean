@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalCommutatorLocality
-import TNLean.QCA.QuasiLocal.BlockingIntervalCoordinates
-import Mathlib.Analysis.Matrix.Order
+module
+
+public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalCommutatorLocality
+public import TNLean.QCA.QuasiLocal.BlockingIntervalCoordinates
+public import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Nonwrapping interaction windows under physical blocking
@@ -42,6 +44,8 @@ invariance is assumed.
 Source: Nachtergaele, arXiv:cond-mat/9410110, site regrouping at lines
 825--836 and the local observable convention in Section 3.
 -/
+
+@[expose] public section
 
 section
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Scanner.Rounds.AugmentedEnergyCoordinates
-import QICLean.Representation.Bell.ReplicaPrevector
-import QICLean.ManyBody.Replica.Configuration.RegionalFiveFactorCoordinates
-import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectProjection
+module
+
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.AugmentedEnergyCoordinates
+public import QICLean.Representation.Bell.ReplicaPrevector
+public import QICLean.ManyBody.Replica.Configuration.RegionalFiveFactorCoordinates
+public import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectProjection
 
 /-!
 # Symmetry and supplied labels of the augmented initial vector
@@ -22,6 +24,8 @@ Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 `07-comparators.tex`, lines 130–153, `comparator:prevector`, revision
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Matrix TensorPower TensorPower.ReplicaTransport PermutationRepresentation

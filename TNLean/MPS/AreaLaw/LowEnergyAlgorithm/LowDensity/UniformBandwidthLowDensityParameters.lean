@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Real.LogPowerAbsorption
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentTruncationParameters
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.SharpApproximationParameters
+module
+
+public import QICLean.Analysis.Real.LogPowerAbsorption
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentTruncationParameters
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.SharpApproximationParameters
 
 /-!
 # Bandwidth-uniform scalar parameters for low-density filters and approximation
@@ -36,6 +38,8 @@ arXiv:1602.08828v2, Theorems `t:aisgapless` (lines 1027–1041) and `thm:al-ld` 
 * `Real.sharp_uniform_bandwidth_log_count`: logarithmic polynomial-family count bound at the
   bandwidth-uniform sharp window scale.
 -/
+
+@[expose] public section
 
 namespace Real
 

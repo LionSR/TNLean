@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
-import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.StateVectorDecomposition
-import TNLean.MPS.CanonicalForm.Periodic.Blocking.Spectrum
-import TNLean.MPS.CanonicalForm.Periodic.Blocking.FixedSpace
-import TNLean.MPS.CanonicalForm.Periodic.Blocking.StepOrbitSectors
+module
+
+public import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.StateVectorDecomposition
+public import TNLean.MPS.CanonicalForm.Periodic.Blocking.Spectrum
+public import TNLean.MPS.CanonicalForm.Periodic.Blocking.FixedSpace
+public import TNLean.MPS.CanonicalForm.Periodic.Blocking.StepOrbitSectors
 
 /-!
 # Positive blocking of an irreducible-form presentation
@@ -32,6 +34,8 @@ It also contains the following results.
 * `MPSTensor.IsPeriodic.exists_stepOrbit_blockDecomposition`: prescribed blocking of a periodic
   tensor.
 -/
+
+@[expose] public section
 
 open MPTensor
 

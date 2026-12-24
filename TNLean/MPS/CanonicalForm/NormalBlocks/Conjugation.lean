@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Peripheral.Spectrum.AntilinearConjugation
-import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+module
+
+public import QICLean.Channel.Peripheral.Spectrum.AntilinearConjugation
+public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 
 /-!
 # MPS canonical-form conjugation
@@ -27,6 +29,8 @@ and the transfer-map fixed-point equations used in canonical forms.
 * `Kraus.IsIrreducibleFamily.mapStar`: conjugation preserves irreducibility.
 * `MPTensor.IsNormalTensor.mapStar`: conjugation preserves normalized normal tensors.
 -/
+
+@[expose] public section
 
 open MPTensor
 

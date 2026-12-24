@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.Jordan.BlockPower
-import QICLean.Analysis.Real.ComplexSqrt
-import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
-import TNLean.MPS.Preparation.BlockSum.OneDimensionalBlocks
+module
+
+public import QICLean.Spectral.Jordan.BlockPower
+public import QICLean.Analysis.Real.ComplexSqrt
+public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
+public import TNLean.MPS.Preparation.BlockSum.OneDimensionalBlocks
 
 /-!
 # The approximating state fails for blocks of multiplicity one
@@ -80,6 +82,8 @@ the approximating state of eq. (S7) even when every multiplicity is one. Documen
   *Preparation of matrix product states with log-depth quantum circuits*,
   arXiv:2307.01696, Supplemental Material, eqs. (S2)–(S7) and Lemma 1'(ii).
 -/
+
+@[expose] public section
 
 open MPTensor
 

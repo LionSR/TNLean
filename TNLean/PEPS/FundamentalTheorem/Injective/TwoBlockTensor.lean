@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Data.Matrix.Basis
-import QICLean.Algebra.Module.BipartiteSumUniqueness
+module
+
+public import Mathlib.Data.Matrix.Basis
+public import QICLean.Algebra.Module.BipartiteSumUniqueness
 
 /-!
 # Two-injective-tensor comparison for PEPS
@@ -25,6 +27,8 @@ lines 2213--2252 of the same source: equality of the two end contractions and
 linear independence of the two genuine families determine one unique matrix
 on their common bond.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 

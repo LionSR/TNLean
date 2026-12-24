@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.FluxString.SquareOpenFluxDeformation
-import TNLean.PEPS.Injectivity.Flux.RegularCycleFluxMeasurement
-import TNLean.PEPS.Injectivity.FluxString.RegularFluxTwistDensity
-import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
-import TNLean.PEPS.Injectivity.Charge.RegularTwistedStateNonzero
-import Mathlib.Logic.Equiv.Option
+module
+
+public import TNLean.PEPS.Injectivity.FluxString.SquareOpenFluxDeformation
+public import TNLean.PEPS.Injectivity.Flux.RegularCycleFluxMeasurement
+public import TNLean.PEPS.Injectivity.FluxString.RegularFluxTwistDensity
+public import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
+public import TNLean.PEPS.Injectivity.Charge.RegularTwistedStateNonzero
+public import Mathlib.Logic.Equiv.Option
 
 /-!
 # Open-square graph flux detection, endpoint immobility, and vacuum reduced densities
@@ -56,6 +58,8 @@ and arbitrary-perimeter-boundary reduced-density equality and boundary independe
 are proved in `TNLean.PEPS.Injectivity.FluxString.SquareOpenBoundaryDensity`.
 See `docs/paper-gaps/scp10_dual_flux_string_deformation.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix ComplexOrder
@@ -601,7 +605,8 @@ theorem squareAvoidingFlux_normalized_density_eq_vacuum
 
 section OpenAnnularObstruction
 
-private abbrev Sq7 := squareLatticeGraph 7 7
+/-- The square lattice with seven vertices on each side. -/
+abbrev Sq7 := squareLatticeGraph 7 7
 local instance : Quiver (SquarePlaquette 6 6) := squareDualQuiver 6 6
 
 /-- Twelve-edge counterclockwise perimeter of `[0, 3] × [0, 3]` on the open

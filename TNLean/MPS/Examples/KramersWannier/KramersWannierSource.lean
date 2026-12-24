@@ -3,11 +3,13 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.KramersWannier.KramersWannierPhysical
-import QICLean.Algebra.Combinatorics.BinaryCharacterSum
-import QICLean.Analysis.Real.ComplexSqrt
-import QICLean.Algebra.Combinatorics.GeneralizeDecide
-import QICLean.Algebra.Combinatorics.IndexInduction
+module
+
+public import TNLean.MPS.Examples.KramersWannier.KramersWannierPhysical
+public import QICLean.Algebra.Combinatorics.BinaryCharacterSum
+public import QICLean.Analysis.Real.ComplexSqrt
+public import QICLean.Algebra.Combinatorics.GeneralizeDecide
+public import QICLean.Algebra.Combinatorics.IndexInduction
 
 /-!
 # Kramers–Wannier duality: the relations of the source
@@ -95,6 +97,8 @@ relations and algebra in the rotated basis.
   *Majorana chain and Ising model -- (non-invertible) translations, anomalies, and emanant
   symmetries*
 -/
+
+@[expose] public section
 
 noncomputable section
 

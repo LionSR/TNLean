@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.CanonicalBlockGroundSpaceAtInjectivityLength
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockedGroundSpaceTransport
-import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
-import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
+module
+
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.CanonicalBlockGroundSpaceAtInjectivityLength
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockedGroundSpaceTransport
+public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
+public import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
 
 /-!
 # Uniform interaction range for canonical tensors on short rings
@@ -35,6 +37,8 @@ The two parent-Hamiltonian statements of arXiv:1606.00608, line 527, follow:
 * `MPTensor.IsCanonicalForm.exists_bnt_blocked_hasNearestNeighborParentHamiltonian`:
   after blocking at most \(3D^5\) sites, a nearest-neighbor parent Hamiltonian.
 -/
+
+@[expose] public section
 
 open MPTensor
 

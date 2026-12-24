@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Region.RegionBonds
-import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
+module
+
+public import TNLean.PEPS.Graph.Region.RegionBonds
+public import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
 
 /-!
 # Actual open graph coefficients with dependent physical alphabets
@@ -22,6 +24,8 @@ contraction identities. No boundary-state equivalence, Gram identity, energy,
 or parent-Hamiltonian membership statement is asserted.
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 
 noncomputable section
@@ -31,7 +35,8 @@ variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
 variable {X : Type*} [Fintype X]
 
-private def incidentSplit (R : Finset V) : RegionIncidentEdge Γ R ≃ RegionInternalEdge Γ R ⊕
+/-- The bonds that touch a region are its internal bonds and its boundary bonds. -/
+def incidentSplit (R : Finset V) : RegionIncidentEdge Γ R ≃ RegionInternalEdge Γ R ⊕
     RegionBoundaryEdge Γ R where
   toFun e := if h : e.val.val.1 ∈ R ∧ e.val.val.2 ∈ R then .inl ⟨e.val, h⟩ else
     .inr ⟨e.val, ManyBody.IsRegionIncidentEdge.isRegionBoundaryEdge e.property h⟩

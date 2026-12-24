@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LocalSolution.CoordinateSliceHierarchy
-import TNLean.MPS.AreaLaw.LocalSolution.FiniteHierarchyApproximation
+module
+
+public import TNLean.MPS.AreaLaw.LocalSolution.CoordinateSliceHierarchy
+public import TNLean.MPS.AreaLaw.LocalSolution.FiniteHierarchyApproximation
 
 /-!
 # The coordinate-slice approximation from physical local terms
@@ -23,6 +25,8 @@ recorded in `docs/paper-gaps/hastings05_hierarchical_projection.tex` and
 `docs/paper-gaps/hastings05_hierarchical_energy.tex`. The precise coordinate-box scope is
 recorded in `docs/paper-gaps/hastings05_coordinate_slices.tex`.
 -/
+
+@[expose] public section
 
 open Matrix QuantumCircuit
 open scoped Matrix.Norms.L2Operator InnerProductSpace

@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.CutSpace.DependentLiftedCutReconstruction
+module
+
+public import TNLean.PEPS.Injectivity.CutSpace.DependentLiftedCutReconstruction
 
 /-!
 # Intersections of actual lifted regional ranges
@@ -16,6 +18,8 @@ site and retaining the complete correlated boundary at every cut.
 
 Source: SCP10, arXiv:1001.3807, Theorem 5.4.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix

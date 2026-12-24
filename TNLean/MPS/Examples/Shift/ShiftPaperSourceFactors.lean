@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Tactic.Positivity
-import QICLean.Algebra.Hermitian.MatrixScalarIdentity
+module
+
+public import Mathlib.Tactic.Positivity
+public import QICLean.Algebra.Hermitian.MatrixScalarIdentity
 
 /-!
 # Trace-normalized weights for paper-facing shift source factors
@@ -27,6 +29,8 @@ A tensor product of two shifts has product bond dimension $d^2$, so the
 corresponding scalar trace-one matrix is
 $\rho_{d^2} = (d^2)^{-1} I_{d^2}$.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder
 

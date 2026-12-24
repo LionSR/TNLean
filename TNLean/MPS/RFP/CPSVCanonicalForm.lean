@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.StructuralFull
-import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
-import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTDirectSumBasis
-import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.ResidualIsometry
+module
+
+public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.StructuralFull
+public import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
+public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTDirectSumBasis
+public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.ResidualIsometry
 
 /-!
 # Isometry characterization of normal renormalization fixed points
@@ -30,6 +32,8 @@ This file proves the first part of arXiv:1606.00608, Corollary 3.12
 normal-tensor block of a renormalization fixed point is itself a
 renormalization fixed point.
 -/
+
+@[expose] public section
 
 open MPTensor
 

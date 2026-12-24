@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.CutGram.BalancedGramMetrics
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import Mathlib.LinearAlgebra.Matrix.Vec
+module
+
+public import TNLean.MPS.Tensor.CutGram.BalancedGramMetrics
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import Mathlib.LinearAlgebra.Matrix.Vec
 
 /-!
 # Contraction of balanced MPU bond metrics
@@ -18,6 +20,8 @@ bond dimension. This is the contraction estimate in Section 5 of
 
 These finite matrix identities do not assert a complete circuit construction.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder MatrixOrder

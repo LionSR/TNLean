@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.SpecialFunctions.Log.Base
-import Mathlib.Data.Nat.Log
-import TNLean.MPS.Preparation.Circuit.UnequalRegisterTreeState
-import TNLean.MPS.Preparation.Tree.PolarMerge
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import Mathlib.Data.Nat.Log
+public import TNLean.MPS.Preparation.Circuit.UnequalRegisterTreeState
+public import TNLean.MPS.Preparation.Tree.PolarMerge
 
 /-!
 # The state of blocks of unequal lengths with measurements in depth `O(log q)`
@@ -55,6 +57,8 @@ an even number of sites apart. After every sequence of outcomes the output is a 
 * arXiv:2307.01696 (Malz, Styliaris, Wei, Cirac), eqs. (10)–(12) and (16), the paragraph
   "Tree-RG circuit with measurements", and Supplemental Material, proof of Theorem 1.
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor
 open scoped BigOperators

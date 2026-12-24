@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Entropy.Cut.RegionSplit
-import QICLean.ManyBody.Sites.Product.ProductVector
-import TNLean.PEPS.Approximation.Local.ShiftRecords
-import TNLean.PEPS.Approximation.Local.TilePurification
-import TNLean.PEPS.Approximation.Local.NestedMarginals
+module
+
+public import QICLean.ManyBody.Entropy.Cut.RegionSplit
+public import QICLean.ManyBody.Sites.Product.ProductVector
+public import TNLean.PEPS.Approximation.Local.ShiftRecords
+public import TNLean.PEPS.Approximation.Local.TilePurification
+public import TNLean.PEPS.Approximation.Local.NestedMarginals
 
 /-!
 # Assemble the physical tile branches
@@ -18,6 +20,8 @@ inserting the physical marker configuration, the marginal on the data of one til
 the partial trace of that tile's vector over its own register.
 -/
 
+@[expose] public section
+
 open ManyBody Matrix QuantumCircuit
 open scoped BigOperators ComplexConjugate InnerProductSpace
 
@@ -25,9 +29,11 @@ namespace TNLean.PEPS.Approximation.ShiftedTiling
 
 variable {L m w q : ℕ} [NeZero m]
 
-private abbrev Idx (L : ℕ) (t : ZMod m) := AxisIndex L t × AxisIndex L t
+/-- The indices of the tiles for the shift `t`. -/
+abbrev Idx (L : ℕ) (t : ZMod m) := AxisIndex L t × AxisIndex L t
 
-private def owner (hL : 3 * m ≤ L) (t : ZMod m) (v : SquareLatticeVertex L L) : Idx L t :=
+/-- The tile that contains the site `v`. -/
+def owner (hL : 3 * m ≤ L) (t : ZMod m) (v : SquareLatticeVertex L L) : Idx L t :=
   (locate hL t v.1, locate hL t v.2)
 
 private theorem data_owner (hL : 3 * m ≤ L) (hw : w < m) {t : ZMod m} {k : Idx L t}
@@ -47,13 +53,16 @@ private theorem reg_free (hw : w < m) {t : ZMod m} {k : Idx L t} {v : SquareLatt
   obtain ⟨hx, _, _, _, hy⟩ := register_residues hw hv
   exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hx, hy⟩
 
-private abbrev Coords (hw : w < m) (q : ℕ) (t : ZMod m) (k : Idx L t) :=
+/-- The labels of the data sites and of the register sites of tile `k`. -/
+abbrev Coords (hw : w < m) (q : ℕ) (t : ZMod m) (k : Idx L t) :=
   (dataSites hw t k.1 k.2 → Fin q) × (register hw t k.1 k.2 → Fin q)
 
-private def fiberCoords (hL : 3 * m ≤ L) (hw : w < m) (q : ℕ) (t : ZMod m) (k : Idx L t) :
+/-- The labels of the unmarked sites of tile `k`, split into data and register sites. -/
+def fiberCoords (hL : 3 * m ≤ L) (hw : w < m) (q : ℕ) (t : ZMod m) (k : Idx L t) :
     ({v : unmarked L t // owner hL t v.val = k} → Fin q) ≃ Coords hw q t k where
-  toFun σ := (fun v ↦ σ ⟨⟨v.val, data_free hw v.property⟩, data_owner hL hw v.property⟩,
-    fun v ↦ σ ⟨⟨v.val, reg_free hw v.property⟩, reg_owner hL hw v.property⟩)
+  toFun σ := (fun v ↦ σ ⟨⟨v.val, by exact data_free hw v.property⟩, by
+      exact data_owner hL hw v.property⟩,
+    fun v ↦ σ ⟨⟨v.val, by exact reg_free hw v.property⟩, by exact reg_owner hL hw v.property⟩)
   invFun p v := if h : v.val.val ∈ register hw t k.1 k.2 then p.2 ⟨_, h⟩ else
     p.1 ⟨v.val.val, Finset.mem_sdiff.mpr ⟨Finset.mem_inter.mpr
       ⟨(mem_tile_iff hL ..).mpr (Prod.ext_iff.mp v.property), v.val.property⟩, h⟩⟩
@@ -65,7 +74,8 @@ private def fiberCoords (hL : 3 * m ≤ L) (hw : w < m) (q : ℕ) (t : ZMod m) (
     · funext v
       exact dite_eq_left v.property
 
-private def freeCoords (hL : 3 * m ≤ L) (hw : w < m) (q : ℕ) (t : ZMod m) :
+/-- The labels of all unmarked sites, tile by tile, split into data and register sites. -/
+def freeCoords (hL : 3 * m ≤ L) (hw : w < m) (q : ℕ) (t : ZMod m) :
     (unmarked L t → Fin q) ≃ ((k : Idx L t) → Coords hw q t k) :=
   Equiv.piCongrFiberwise (fiberCoords hL hw q t)
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.BondTwoSingleton.BondTwoSingletonGramBoundary
-import TNLean.MPS.Operator.Periodic.CyclicEdgeWeightTensor
-import TNLean.MPS.MPDO.Coefficients.BNTAlgebraTensorClause
-import TNLean.MPS.CanonicalForm.PhysicalReindex
+module
+
+public import TNLean.MPS.Examples.BondTwoSingleton.BondTwoSingletonGramBoundary
+public import TNLean.MPS.Operator.Periodic.CyclicEdgeWeightTensor
+public import TNLean.MPS.MPDO.Coefficients.BNTAlgebraTensorClause
+public import TNLean.MPS.CanonicalForm.PhysicalReindex
 
 /-!
 # An all-length positive base model for the bond-two singleton
@@ -24,6 +26,8 @@ their trace remembers the bond dimension.  Consequently the ambient and
 retained formulas below are stated for positive lengths; explicit zero-length
 theorems record the resulting factors four and two.
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder Matrix
 

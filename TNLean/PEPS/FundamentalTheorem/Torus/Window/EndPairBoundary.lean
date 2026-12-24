@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Torus.Window.EndPairCrossing
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Torus.Window.EndPairCrossing
 
 /-!
 # The boundary of the staircase end pair is the windows' external legs
@@ -44,6 +46,8 @@ windows, so the partition is genuine.
   2296--2445 of `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964); the
   filled-in derivation in `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`, Step 4.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -196,7 +200,9 @@ abbrev HorizontalStaircaseRightExternalBoundaryConfig
   (f : HorizontalStaircaseRightExternalBoundaryEdge (width := width) (height := height)
     (L := L) (K := K) s) → Fin (A.bondDim f.val.val)
 
-private noncomputable def horizontalStaircaseLeftExternalBoundaryEdgeEquiv
+/-- The boundary bonds of the left staircase window other than the reference bond are the boundary
+bonds of the end pair at that window. -/
+noncomputable def horizontalStaircaseLeftExternalBoundaryEdgeEquiv
     (A : Tensor (torusGraph width height) d) {L K a b : ℕ}
     (hL : 0 < L) (hK : 0 < K) (ha0 : 1 ≤ a)
     (haw : a + 2 * L ≤ width) (hbh : b + 2 * K - 1 ≤ height) :
@@ -218,7 +224,9 @@ private noncomputable def horizontalStaircaseLeftExternalBoundaryEdgeEquiv
   left_inv _ := rfl
   right_inv _ := rfl
 
-private noncomputable def horizontalStaircaseRightExternalBoundaryEdgeEquiv
+/-- The boundary bonds of the right staircase window other than the reference bond are the boundary
+bonds of the end pair at that window. -/
+noncomputable def horizontalStaircaseRightExternalBoundaryEdgeEquiv
     (A : Tensor (torusGraph width height) d) {L K a b : ℕ}
     (hL : 0 < L) (hK : 0 < K) (ha0 : 1 ≤ a)
     (haw : a + 2 * L ≤ width) (hbh : b + 2 * K - 1 ≤ height) :
@@ -240,7 +248,9 @@ private noncomputable def horizontalStaircaseRightExternalBoundaryEdgeEquiv
   left_inv _ := rfl
   right_inv _ := rfl
 
-private noncomputable def horizontalStaircaseLeftAwayConfigEquiv
+/-- The labels of the boundary bonds of the left staircase window other than the reference bond, as
+labels of the end pair. -/
+noncomputable def horizontalStaircaseLeftAwayConfigEquiv
     (A : Tensor (torusGraph width height) d) {L K a b : ℕ}
     (hL : 0 < L) (hK : 0 < K) (ha0 : 1 ≤ a)
     (haw : a + 2 * L ≤ width) (hbh : b + 2 * K - 1 ≤ height) :
@@ -255,7 +265,9 @@ private noncomputable def horizontalStaircaseLeftAwayConfigEquiv
   Equiv.piCongrLeft' (fun f => Fin (A.bondDim f.val.val))
     (horizontalStaircaseLeftExternalBoundaryEdgeEquiv A hL hK ha0 haw hbh)
 
-private noncomputable def horizontalStaircaseRightAwayConfigEquiv
+/-- The labels of the boundary bonds of the right staircase window other than the reference bond, as
+labels of the end pair. -/
+noncomputable def horizontalStaircaseRightAwayConfigEquiv
     (A : Tensor (torusGraph width height) d) {L K a b : ℕ}
     (hL : 0 < L) (hK : 0 < K) (ha0 : 1 ≤ a)
     (haw : a + 2 * L ≤ width) (hbh : b + 2 * K - 1 ≤ height) :
@@ -336,7 +348,9 @@ noncomputable def horizontalStaircaseRightWindowBoundaryConfigEquiv
   (Equiv.prodCongr (Equiv.refl _)
     (horizontalStaircaseRightAwayConfigEquiv A hL hK ha0 haw hbh))
 
-private noncomputable def horizontalStaircaseNotLeftExternalBoundaryEdgeEquiv
+/-- The boundary bonds of the end pair that are not at the left window are those at the right
+window. -/
+noncomputable def horizontalStaircaseNotLeftExternalBoundaryEdgeEquiv
     (A : Tensor (torusGraph width height) d) {L K a b : ℕ}
     (hL : 0 < L) (hK : 0 < K) (ha0 : 1 ≤ a)
     (haw : a + 2 * L ≤ width) (hbh : b + 2 * K - 1 ≤ height) :
@@ -355,7 +369,9 @@ private noncomputable def horizontalStaircaseNotLeftExternalBoundaryEdgeEquiv
   left_inv _ := rfl
   right_inv _ := rfl
 
-private noncomputable def horizontalStaircaseNotLeftExternalBoundaryConfigEquiv
+/-- The labels of the boundary bonds of the end pair that are not at the left window, as labels at
+the right window. -/
+noncomputable def horizontalStaircaseNotLeftExternalBoundaryConfigEquiv
     (A : Tensor (torusGraph width height) d) {L K a b : ℕ}
     (hL : 0 < L) (hK : 0 < K) (ha0 : 1 ≤ a)
     (haw : a + 2 * L ≤ width) (hbh : b + 2 * K - 1 ≤ height) :

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Flux.RegularGaugedCyclePhysicalPermutation
-import TNLean.PEPS.Graph.Holonomy.RegularInternalGaugeTransport
+module
+
+public import TNLean.PEPS.Injectivity.Flux.RegularGaugedCyclePhysicalPermutation
+public import TNLean.PEPS.Graph.Holonomy.RegularInternalGaugeTransport
 
 /-!
 # Physical cycle operations on an arbitrary actual bond assignment
@@ -33,6 +35,8 @@ Source: SCP10, arXiv:1001.3807, lines 1765–1920 and Theorem 6.16,
 lines 2271–2305. This is an auxiliary chosen-tree statement, not the
 complete prescribed braid or a parent-Hamiltonian assertion.
 -/
+
+@[expose] public section
 
 section
 

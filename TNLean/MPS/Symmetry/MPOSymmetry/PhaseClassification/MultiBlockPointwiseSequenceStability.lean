@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockActionBasisConvergence
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockDomainWallMatching
+module
+
+public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockActionBasisConvergence
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockDomainWallMatching
 
 /-!
 # Multi-block pointwise sequence stability of regauged action `L`-matrices
@@ -30,6 +32,8 @@ normal MPS ground spaces with arbitrary fusion multiplicities `Nf a b c` and act
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §5 (lines 517–605, 1551–1650);
 Schuch–Pérez-García–Cirac, `arXiv:1010.3732`, §II.F.2.
 -/
+
+@[expose] public section
 
 noncomputable section
 

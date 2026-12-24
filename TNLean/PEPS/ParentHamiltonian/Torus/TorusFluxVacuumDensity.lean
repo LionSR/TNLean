@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledFluxDetection
-import TNLean.PEPS.ParentHamiltonian.Torus.TorusFluxCollarAvoidance
-import TNLean.PEPS.Injectivity.Entropy.TorusSimplyConnectedPhysicalDensity
-import TNLean.PEPS.Injectivity.FluxString.RegularFluxTwistDensity
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledFluxDetection
+public import TNLean.PEPS.ParentHamiltonian.Torus.TorusFluxCollarAvoidance
+public import TNLean.PEPS.Injectivity.Entropy.TorusSimplyConnectedPhysicalDensity
+public import TNLean.PEPS.Injectivity.FluxString.RegularFluxTwistDensity
 
 /-!
 # Vacuum reduced densities of native torus flux strings
@@ -48,6 +50,8 @@ exclusion alone; global winding states are not equated with the vacuum, and
 annular Wilson-loop obstructions remain separate. See
 `docs/paper-gaps/scp10_dual_flux_string_deformation.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge IsRegionBoundaryEdge IsRegionIncidentEdge)
 

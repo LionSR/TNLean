@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Polynomial.TailPowerSumUniqueness
-import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
-import TNLean.MPS.FundamentalTheorem.Periodic.PhaseClassGrouping
-import TNLean.MPS.FundamentalTheorem.Periodic.Proportional
+module
+
+public import QICLean.Algebra.Polynomial.TailPowerSumUniqueness
+public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
+public import TNLean.MPS.FundamentalTheorem.Periodic.PhaseClassGrouping
+public import TNLean.MPS.FundamentalTheorem.Periodic.Proportional
 
 /-!
 # Power-sum structure of length-dependent coefficients, without blocking
@@ -36,6 +38,8 @@ Source: `Notes/OpenProblemsTN/followup/asymmetric_mpoa/sections/t1_unblocked.tex
   positive length, the bound `∑ γ, n γ * DM γ ≤ DB`, agreement of any other coefficients with it at
   all large lengths, and uniqueness of the weight multisets.
 -/
+
+@[expose] public section
 
 open MPTensor
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Region.RegionBonds
-import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphOrientedCoordinateTransport
-import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphBondFamilyRegionBlocks
+module
+
+public import TNLean.PEPS.Graph.Region.RegionBonds
+public import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphOrientedCoordinateTransport
+public import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphBondFamilyRegionBlocks
 
 /-!
 # Canonical parent transport with arbitrary edge orientations
@@ -17,6 +19,8 @@ any coverage assumption on that family.
 
 Source: SCP10, arXiv:1001.3807, Theorem 5.7 and Section 7, lines 2938–3019.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

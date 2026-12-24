@@ -3,10 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
 
-import TNLean.PEPS.Approximation.Information.AngularInformationBound
-import TNLean.PEPS.Approximation.Information.AngularSingleScaleReset
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.PEPS.Approximation.Information.AngularInformationBound
+public import TNLean.PEPS.Approximation.Information.AngularSingleScaleReset
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # Angular information from the sublinear collar estimate
@@ -41,6 +42,8 @@ Source: polynomial-PEPS manuscript, Proposition 3.4 (`prop:angular`),
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits)
 open scoped Matrix.Norms.L2Operator

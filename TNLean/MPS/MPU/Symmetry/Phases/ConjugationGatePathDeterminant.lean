@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Symmetry.Phases.ConjugationCaseInvariance
-import TNLean.MPS.MPU.Symmetry.Phases.ConjugationStrictEquivalence
+module
+
+public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationCaseInvariance
+public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationStrictEquivalence
 
 /-!
 # The determinants of conjugation-invariant gates along a gate path
@@ -33,6 +35,8 @@ read off locally from `conj(u) u†`.
   exact equivalence between existence of an unblocked conjugation-invariant gate path and
   equality of the normal-form case and both gate determinants for even ranks.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointOpenKernel
-import QICLean.Spectral.Gap.EigenvalueGap
-import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointOpenKernel
+public import QICLean.Spectral.Gap.EigenvalueGap
+public import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 
 /-!
 # Finite-window gap continuity for the actual mixed interaction
@@ -21,6 +23,8 @@ a strict Knabe window or a uniform many-body gap is a separate assertion.
 Source: arXiv:2203.12563, Section 5, lines 1690–1692; the finite-window
 perturbation argument is arXiv:1010.3732, Appendix A, lines 2575–2578.
 -/
+
+@[expose] public section
 
 open scoped Topology
 

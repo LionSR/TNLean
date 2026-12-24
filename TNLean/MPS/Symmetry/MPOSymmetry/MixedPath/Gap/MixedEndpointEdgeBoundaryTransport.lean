@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointActiveBoundaryTransport
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointActiveBoundaryTransport
 
 /-!
 # Actual first- and last-edge supports in common-core coordinates
@@ -20,6 +22,8 @@ matrix, and the extraction maps are surjective. No many-body kernel or
 spectral estimate is assumed. Source: arXiv:2203.12563, Section 5,
 lines 1690–1692.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Entropy.VonNeumann.EntropyDecomposition
-import QICLean.Channel.KrausMap.SingleKrausPositivity
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import TNLean.MPS.Examples.CorrelatedFlip.FlipWeights
-import TNLean.MPS.Examples.CorrelatedFlip.Operator
-import TNLean.MPS.Operator.Periodic.LPDO
-import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
+module
+
+public import QICLean.Entropy.VonNeumann.EntropyDecomposition
+public import QICLean.Channel.KrausMap.SingleKrausPositivity
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import TNLean.MPS.Examples.CorrelatedFlip.FlipWeights
+public import TNLean.MPS.Examples.CorrelatedFlip.Operator
+public import TNLean.MPS.Operator.Periodic.LPDO
+public import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
 
 /-!
 # Reduced-state spectra of corrected CPSV16 Example 4.10
@@ -40,6 +42,8 @@ weights agree with the entropy values printed at source line 904. See
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1606.00608, Example 4.10,
   lines 897--905.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder Kronecker
 noncomputable section

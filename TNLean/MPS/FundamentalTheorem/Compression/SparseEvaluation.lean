@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Compression.RingEmbedding
+module
+
+public import TNLean.MPS.FundamentalTheorem.Compression.RingEmbedding
 
 /-!
 # Deciding identities between sparse matrices over exact rings
@@ -29,6 +31,8 @@ the tactic `decide_sparse`, which rewrites a goal into that form before calling
 * `sparse_matrix_form [h₁, …]`: rewrite with the sparse forms and the given lemmas.
 * `decide_sparse [h₁, …]`: the same, followed by `decide +kernel`.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

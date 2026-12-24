@@ -3,11 +3,13 @@ Copyright (c) 2025 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
-import TNLean.MPS.Tensor.GroundSpace.BlockStrip
-import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
-import TNLean.MPS.Tensor.Gauge.FiniteLength
-import TNLean.MPS.Tensor.Words.WordSpan
+module
+
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+public import TNLean.MPS.Tensor.GroundSpace.BlockStrip
+public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
+public import TNLean.MPS.Tensor.Gauge.FiniteLength
+public import TNLean.MPS.Tensor.Words.WordSpan
 
 /-!
 # Last-site factorization of a wrapping cyclic window
@@ -15,6 +17,8 @@ import TNLean.MPS.Tensor.Words.WordSpan
 Coordinate and word-product factorizations for the cyclic window beginning at
 the last site of a periodic chain.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

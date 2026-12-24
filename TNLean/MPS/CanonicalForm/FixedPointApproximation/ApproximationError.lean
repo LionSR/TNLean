@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.FixedPointApproximation.SecondOrderOverlap
-import TNLean.MPS.Tensor.Words.WordSpan
+module
+
+public import TNLean.MPS.CanonicalForm.FixedPointApproximation.SecondOrderOverlap
+public import TNLean.MPS.Tensor.Words.WordSpan
 
 /-!
 # The approximation error of the log-depth preparation, normal case
@@ -98,6 +100,8 @@ stays bounded. The variants ending in `_mul` state the `O`-bound itself for all 
 * arXiv:2606.24475, App. B3, eqs. (S27)–(S32), and App. B4, eq. (S52).
 * arXiv:2503.14645, eq. (4).
 -/
+
+@[expose] public section
 
 open MPTensor
 

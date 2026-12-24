@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.FinSumPermutation
-import TNLean.PEPS.ParentHamiltonian.Injective.VertexImageGroundSpace
-import QICLean.ManyBody.Sites.Placement.DependentRegionCoordinates
+module
+
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
+public import TNLean.PEPS.ParentHamiltonian.Injective.VertexImageGroundSpace
+public import QICLean.ManyBody.Sites.Placement.DependentRegionCoordinates
 
 /-!
 # Regional slices after the product site inverse
@@ -23,6 +25,8 @@ CPGSV21, arXiv:2011.12127, Section IV.C.1, lines 2017–2044.
   N. Schuch, F. Verstraete, *Matrix product states and projected entangled pair states:
   Concepts, symmetries, theorems*
 -/
+
+@[expose] public section
 
 open ManyBody (assembleDependentRegionConfig)
 

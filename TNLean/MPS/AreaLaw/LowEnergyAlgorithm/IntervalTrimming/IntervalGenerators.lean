@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalCollectiveTrimming
-import QICLean.ManyBody.Subspace.Sampling.CanonicalHalfSamplingParentProperties
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalCollectiveTrimming
+public import QICLean.ManyBody.Subspace.Sampling.CanonicalHalfSamplingParentProperties
 
 /-!
 # Recorded spanning vectors on an interval
@@ -34,6 +36,8 @@ spanning family. This common leaf argument is shared by the viable-tree
 constructions. Source: ALVV, arXiv:1602.08828v2, initialization,
 lines 1650–1662. No viability premise is required for these size bounds.
 -/
+
+@[expose] public section
 
 section
 

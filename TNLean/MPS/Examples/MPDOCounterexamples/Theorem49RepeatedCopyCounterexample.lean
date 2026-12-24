@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Hermitian.MatrixScalarIdentity
-import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
-import TNLean.MPS.MPDO.PhysicalSector.BondOnePhysicalSectorFactorization
-import TNLean.MPS.Operator.PhysicalSector.NeighboringPreparation
-import TNLean.MPS.Operator.Product.BlockOp
-import TNLean.MPS.Operator.DensityOperator.RFPViaTS
-import TNLean.MPS.Operator.Product.OperatorProduct
-import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+module
+
+public import QICLean.Algebra.Hermitian.MatrixScalarIdentity
+public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
+public import TNLean.MPS.MPDO.PhysicalSector.BondOnePhysicalSectorFactorization
+public import TNLean.MPS.Operator.PhysicalSector.NeighboringPreparation
+public import TNLean.MPS.Operator.Product.BlockOp
+public import TNLean.MPS.Operator.DensityOperator.RFPViaTS
+public import TNLean.MPS.Operator.Product.OperatorProduct
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
 
 /-!
 # Unequal repeated-copy weights obstruct the printed fixed-point implication
@@ -27,6 +29,8 @@ proof of (ii)$\Rightarrow$(iv).
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1606.00608, Theorem 4.9,
   lines 851--893, and Appendix C.2, lines 1381--1403.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder Matrix.Norms.Operator
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.FinsetEnumeration
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.ValidOracle
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.SuccessiveConstruction
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+module
+
+public import QICLean.Algebra.Combinatorics.FinsetEnumeration
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.ValidOracle
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.SuccessiveConstruction
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # The sweep as a program over the linear-algebra queries
@@ -40,6 +42,8 @@ bounds; see `docs/paper-gaps/lvv13_constant_bond.tex`.
 Source: LVV13, arXiv:1307.5143v1, `algo53.tex`, algorithm steps 1--4, lines 379--400,
 456--487, 549--559 and 572--592, and the proof of Theorem 1, lines 652--668.
 -/
+
+@[expose] public section
 
 open ManyBody (interval ChainInteraction ChainSupport IsGapped groundSpace)
 

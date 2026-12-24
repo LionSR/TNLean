@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Guides.DyadicSmallPatchCovers
+module
+
+public import TNLean.PEPS.Approximation.Guides.DyadicSmallPatchCovers
 
 /-!
 # True vertices of the unmodified guides of a repainting
@@ -36,6 +38,8 @@ Distances are ambient sup distances: `ℝ × ℝ` carries the maximum metric.
   (lines 142–241), the separation of unmodified true vertices (lines 321–326), and the choice of
   `K₀` (lines 341–343).
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.Approximation
 

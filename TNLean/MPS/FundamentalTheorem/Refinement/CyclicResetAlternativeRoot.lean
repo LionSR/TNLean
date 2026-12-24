@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Refinement.RootRankCounterexample
-import TNLean.MPS.FundamentalTheorem.Refinement.RefinableOfDivisible
+module
+
+public import TNLean.MPS.FundamentalTheorem.Refinement.RootRankCounterexample
+public import TNLean.MPS.FundamentalTheorem.Refinement.RefinableOfDivisible
 
 /-!
 # A bounded alternative root of the cyclic-reset square
@@ -19,6 +21,8 @@ This resolves the alternative-root calculation in
 bounded-root selection for arbitrary singular transfer maps in the converse
 of arXiv:1708.00029, Theorem 4.1, lines 812--818.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

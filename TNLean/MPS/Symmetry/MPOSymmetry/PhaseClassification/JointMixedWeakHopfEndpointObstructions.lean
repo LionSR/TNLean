@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.JointEndpointUnitaryGaugeTransport
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.JointEndpointUnitaryGaugeTransport
 
 /-!
 # Sharp non-unitarity and adjoint-closure obstructions and the bond-dimension-1 dichotomy
@@ -41,6 +43,8 @@ bond-dimension-1 closure theorem without `IsFusionRing`:
 * Garre-Rubio--Lootens--Molnár, arXiv:2203.12563v3, Section 5 and Appendix B.
 -/
 
+@[expose] public section
+
 open scoped Matrix BigOperators Kronecker TensorProduct
 open MPTensor
 open MPSTensor (BlocksNotGaugePhaseEquiv)
@@ -67,7 +71,7 @@ private theorem isNormal_bondOne_of_eq_one {α : Type*} {A : MPTensor α (Fin 1)
   rw [Fin.eq_zero u, Fin.eq_zero v, Fin.eq_zero p, Fin.eq_zero q, hi₀,
     Matrix.single_apply_same]
 
-private theorem conj_bondOne_apply (X : GL (Fin 1) ℂ) (M : Matrix (Fin 1) (Fin 1) ℂ) :
+theorem conj_bondOne_apply (X : GL (Fin 1) ℂ) (M : Matrix (Fin 1) (Fin 1) ℂ) :
     X.val * M * X⁻¹.val = M := by
   ext u v; rw [Fin.eq_zero u, Fin.eq_zero v]
   have hmul : X.val 0 0 * X⁻¹.val 0 0 = 1 := by
@@ -195,16 +199,20 @@ def projectorFusionBase : JointMixedFusionBase 2 1 2 2 (fun _ ↦ 1) (fun _ ↦ 
   hD₀ := fun _ ↦ Nat.one_pos; hD₁ := fun _ ↦ Nat.one_pos
   χ₀ := fun _ ↦ 1; χ₁ := fun _ ↦ 1; hDim₀ := fun _ ↦ Nat.one_pos
   O₀ := projectorMPO; O₁ := projectorMPO
-  hNorm₀ := fun a ↦ isNormal_bondOne_of_eq_one (0, 0) (by fin_cases a <;> simp [projectorMPO])
-  hNorm₁ := fun a ↦ isNormal_bondOne_of_eq_one (0, 0) (by fin_cases a <;> simp [projectorMPO])
+  hNorm₀ := fun a ↦ by
+    exact isNormal_bondOne_of_eq_one (0, 0) (by fin_cases a <;> simp [projectorMPO])
+  hNorm₁ := fun a ↦ by
+    exact isNormal_bondOne_of_eq_one (0, 0) (by fin_cases a <;> simp [projectorMPO])
   N := projectorFusionN; M := fun _ _ _ ↦ 1
   hM_pos := fun _ ↦ ⟨0, 0, Nat.one_pos⟩
   VF₀ := fun _ _ _ _ ↦ 1; WF₀ := fun _ _ _ _ ↦ 1
   VF₁ := fun _ _ _ _ ↦ 1; WF₁ := fun _ _ _ _ ↦ 1
   VA₀ := fun _ _ _ _ ↦ 1; WA₀ := fun _ _ _ _ ↦ 1
   VA₁ := fun _ _ _ _ ↦ 1; WA₁ := fun _ _ _ _ ↦ 1
-  hF₀ := projectorMPO_fusion; hF₁ := projectorMPO_fusion
-  hA₀ := projectorMPO_action; hA₁ := projectorMPO_action
+  hF₀ := by exact projectorMPO_fusion
+  hF₁ := by exact projectorMPO_fusion
+  hA₀ := by exact projectorMPO_action
+  hA₁ := by exact projectorMPO_action
   hL := fun _ _ _ _ ↦ rfl
   dual := id; unit := 0; hχ₀_unit := rfl; hχ₁_unit := rfl
   hO₀_unit := fun i j ↦ by
@@ -223,7 +231,7 @@ def projectorFusionBase : JointMixedFusionBase 2 1 2 2 (fun _ ↦ 1) (fun _ ↦ 
   hWA₁_unit := fun _ _ α k r' ↦ by
     rw [Fin.eq_zero r', Fin.eq_zero k, Fin.eq_zero α]; rfl
   hDistinct := blocksNotGaugePhaseEquiv_jointMixedMPO_of_left _ _ _ _ _ _
-    (fun a ↦ isNormal_bondOne_of_eq_one (0, 0) (by fin_cases a <;> simp [projectorMPO]))
+    (fun a ↦ by exact isNormal_bondOne_of_eq_one (0, 0) (by fin_cases a <;> simp [projectorMPO]))
     fun a b hab _ hGP ↦ by
     obtain ⟨X, ζ, _, hζ⟩ := hGP
     have h00 := congrFun (congrFun (hζ (0, 0)) 0) 0
@@ -237,7 +245,8 @@ def projectorFusionBase : JointMixedFusionBase 2 1 2 2 (fun _ ↦ 1) (fun _ ↦ 
     · simp [projectorMPO] at h11
     · exact hab rfl
 
-private def projectorDualGauge (w : Fin 1 → ℝ) (hw : ∀ x, 0 < w x) (a : Fin 2) :
+/-- The gauges of the projector example, all equal to the identity. -/
+def projectorDualGauge (w : Fin 1 → ℝ) (hw : ∀ x, 0 < w x) (a : Fin 2) :
     DualBlockEndpointGaugeData (d₀ := 2) (d₁ := 2) (s := 1)
       (χ₀ := 1) (χ₀' := 1) (χ₁ := 1) (χ₁' := 1) (D₀ := fun _ ↦ 1) (D₁ := fun _ ↦ 1)
       (M := fun _ _ ↦ 1) (M' := fun _ _ ↦ 1) w

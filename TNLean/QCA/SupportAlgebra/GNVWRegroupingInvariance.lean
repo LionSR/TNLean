@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.QCA.SupportAlgebra.GNVWRegroupingEquiv
+module
+
+public import TNLean.QCA.SupportAlgebra.GNVWRegroupingEquiv
 
 /-!
 # Arbitrary regrouping invariance and multi-blocking uniqueness of the GNVW index
@@ -16,6 +18,8 @@ Proves one-site shift invariance, arbitrary strictly increasing regrouping invar
 * Gross--Nesme--Vogts--Werner, arXiv:0910.3675v2, Section 7.2, lines 1317--1346.
 * Cirac--Pérez-García--Schuch--Verstraete, arXiv:1703.09188, Appendix, lines 2308--2334.
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder Kronecker
 open SpinSystem hiding LocalAlgebra AlgebraicLocalAlgebra QuasiLocalAlgebra

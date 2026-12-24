@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.KramersWannier.KramersWannier
-import TNLean.MPS.Examples.KramersWannier.KramersWannierAction
-import TNLean.MPS.Examples.KramersWannier.KramersWannierBimodule
-import TNLean.MPS.Examples.KramersWannier.KramersWannierCircuit
-import TNLean.MPS.Examples.KramersWannier.KramersWannierPhysical
-import TNLean.MPS.Examples.KramersWannier.KramersWannierSectors
-import TNLean.MPS.Examples.KramersWannier.KramersWannierSource
-import TNLean.MPS.Examples.KramersWannier.KramersWannierTensor
+module
+
+public import TNLean.MPS.Examples.KramersWannier.KramersWannier
+public import TNLean.MPS.Examples.KramersWannier.KramersWannierAction
+public import TNLean.MPS.Examples.KramersWannier.KramersWannierBimodule
+public import TNLean.MPS.Examples.KramersWannier.KramersWannierCircuit
+public import TNLean.MPS.Examples.KramersWannier.KramersWannierPhysical
+public import TNLean.MPS.Examples.KramersWannier.KramersWannierSectors
+public import TNLean.MPS.Examples.KramersWannier.KramersWannierSource
+public import TNLean.MPS.Examples.KramersWannier.KramersWannierTensor
 
 /-!
 # Kramers–Wannier duality on the periodic Ising chain

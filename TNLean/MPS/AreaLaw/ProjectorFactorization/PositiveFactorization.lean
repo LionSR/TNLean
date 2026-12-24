@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Projection.HermitianFactorRepair
-import QICLean.Analysis.Projection.MatrixStarProjection
-import QICLean.ManyBody.Entropy.SupportedMarginalTails
-import QICLean.Entropy.Surprisal.FilterMoment
-import QICLean.ManyBody.Sites.RegionState
-import QICLean.ManyBody.Sites.Placement.Basic
-import QICLean.ManyBody.Sites.Lattice.Chain
-import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+module
+
+public import QICLean.Analysis.Projection.HermitianFactorRepair
+public import QICLean.Analysis.Projection.MatrixStarProjection
+public import QICLean.ManyBody.Entropy.SupportedMarginalTails
+public import QICLean.Entropy.Surprisal.FilterMoment
+public import QICLean.ManyBody.Sites.RegionState
+public import QICLean.ManyBody.Sites.Placement.Basic
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
 
 /-!
 # The positive version of Hastings' approximate factorization
@@ -42,6 +44,8 @@ unchanged. Documented in `docs/paper-gaps/hastings07_lemma1_positivity_rate.tex`
 * `exists_factorization_of_isFactorizationAt`: the shape of the factorization hypothesis
   used by `entropy_le_of_overlap_schmidtRank_mixture_of_factorization`.
 -/
+
+@[expose] public section
 
 open ManyBody (interval mem_interval)
 

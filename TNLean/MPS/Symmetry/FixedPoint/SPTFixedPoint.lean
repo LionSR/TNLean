@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import QICLean.Analysis.Real.ComplexSqrt
-import QICLean.Algebra.Matrix.MatrixSingleSpan
-import QICLean.Analysis.Cohomology.TwistedRegularProjective
-import QICLean.Algebra.Unitary.IsometricFrameEmbedding
-import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
-import TNLean.MPS.Symmetry.OnSite.OnSiteSymmetry
-import TNLean.MPS.Symmetry.OnSite.VirtualRepresentation
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import QICLean.Analysis.Real.ComplexSqrt
+public import QICLean.Algebra.Matrix.MatrixSingleSpan
+public import QICLean.Analysis.Cohomology.TwistedRegularProjective
+public import QICLean.Algebra.Unitary.IsometricFrameEmbedding
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
+public import TNLean.MPS.Symmetry.OnSite.OnSiteSymmetry
+public import TNLean.MPS.Symmetry.OnSite.VirtualRepresentation
 
 /-!
 # SPT fixed points: the zero-correlation-length MPS of a projective representation
@@ -90,6 +92,8 @@ injective dimer tensor and rank-one transfer map. See
   Schuch, Verstraete, *Matrix product states and projected entangled pair states:
   Concepts, symmetries, theorems*
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker
 

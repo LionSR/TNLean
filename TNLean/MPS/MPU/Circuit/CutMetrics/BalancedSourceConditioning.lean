@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.CutGram.BalancedGramMetrics
-import Mathlib.Analysis.Real.Sqrt
+module
+
+public import TNLean.MPS.Tensor.CutGram.BalancedGramMetrics
+public import Mathlib.Analysis.Real.Sqrt
 
 /-!
 # The source transpose convention for balanced joining metrics
@@ -23,6 +25,8 @@ these results do not assert membership of the balanced metrics in those
 sets or a bound on that restricted infimum. They also do not assert a
 circuit-complexity lower bound.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder

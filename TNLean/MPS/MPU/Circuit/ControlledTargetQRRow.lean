@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Circuit.Gate.Givens
-import TNLean.MPS.MPU.Circuit.ControlledTargetQRArithmetic
-import TNLean.MPS.MPU.Circuit.ControlledTargetFixedPointContraction
-import TNLean.MPS.MPU.Circuit.ControlledTargetGivens
+module
+
+public import QICLean.Circuit.Gate.Givens
+public import TNLean.MPS.MPU.Circuit.ControlledTargetQRArithmetic
+public import TNLean.MPS.MPU.Circuit.ControlledTargetFixedPointContraction
+public import TNLean.MPS.MPU.Circuit.ControlledTargetGivens
 
 /-!
 # Rounded Givens row updates
@@ -20,6 +22,8 @@ step of numerical elimination.
 This realizes the row update in Proposition `prop:controlled-approx`
 of `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`.
 -/
+
+@[expose] public section
 
 open Matrix QuantumCircuit
 open scoped Matrix.Norms.L2Operator

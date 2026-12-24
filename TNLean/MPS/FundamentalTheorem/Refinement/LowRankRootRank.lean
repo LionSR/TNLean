@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Refinement.LowDimWordExpansion
-import TNLean.MPS.FundamentalTheorem.Refinement.QuarticRootRank
+module
+
+public import TNLean.MPS.FundamentalTheorem.Refinement.LowDimWordExpansion
+public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticRootRank
 
 /-!
 # Low-rank arbitrary-dimension channel root-rank bounds
@@ -32,6 +34,8 @@ spans consist of matrices of rank at most `2` across every bond dimension `D ∈
 nonunital roots with target physical dimension `d ≥ 5` and bond dimension `D ≥ 5` remain open; see
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
+
+@[expose] public section
 
 open Module (finrank)
 open Submodule (finrank_mono mul_mem_mul)

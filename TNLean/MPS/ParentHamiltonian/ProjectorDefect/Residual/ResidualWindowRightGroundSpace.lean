@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowRightSectorSum
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
+module
+
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowRightSectorSum
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
 
 /-!
 # The joint right residual window is the terminal ground space
@@ -25,6 +27,8 @@ Source: Nachtergaele, arXiv:cond-mat/9410110, Section 6,
 Lemma commutation (i), lines 2442--2531; DCCSP17, arXiv:1708.00029,
 Lemma lem:blocking-arbitrary, lines 434--451.
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.Frobenius ComplexOrder
 namespace MPSTensor

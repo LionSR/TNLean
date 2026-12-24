@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Flux.RegularActualCyclePhysicalPermutation
-import TNLean.PEPS.Graph.Holonomy.RegularInternalGaugeTransport
-import TNLean.PEPS.Graph.Holonomy.RegularTreeGaugeTransport
+module
+
+public import TNLean.PEPS.Injectivity.Flux.RegularActualCyclePhysicalPermutation
+public import TNLean.PEPS.Graph.Holonomy.RegularInternalGaugeTransport
+public import TNLean.PEPS.Graph.Holonomy.RegularTreeGaugeTransport
 
 /-!
 # Transport in actual derived cycle coordinates
@@ -22,6 +24,8 @@ It also contains the following results.
   `TNLean.PEPS.regularActualTwoChord_reverseTransport`: actual two-chord transport in a vacant
   neighbouring face.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

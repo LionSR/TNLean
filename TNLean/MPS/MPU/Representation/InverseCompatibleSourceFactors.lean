@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Representation.InverseCompatibleComparisonUnitarity
-import TNLean.MPS.MPU.Simple.StaircaseUnitarity
+module
+
+public import TNLean.MPS.MPU.Representation.InverseCompatibleComparisonUnitarity
+public import TNLean.MPS.MPU.Simple.StaircaseUnitarity
 
 /-!
 # The inverse-compatible source factors
@@ -55,6 +57,8 @@ and transport after comparison unitarity at lines 5486–5487. No simplicity
 premise on the physical adjoint is needed. This file does not assert the
 complete inverse-compatible proposition, `eq:UUU`, or transport of $Z_1$.
 -/
+
+@[expose] public section
 
 section
 

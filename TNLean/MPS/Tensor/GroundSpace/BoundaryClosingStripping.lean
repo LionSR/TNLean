@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.GroundSpace.BoundaryClosingTraceReconstruction
+module
+
+public import TNLean.MPS.Tensor.GroundSpace.BoundaryClosingTraceReconstruction
 
 /-!
 # Word-span cancellation reductions for the periodic-boundary comparison
@@ -20,6 +22,8 @@ This file contains the final auxiliary boundary-condition product obtained from
 the boundary-crossing comparison in the periodic-boundary closure step of
 arXiv:2011.12127, Section IV.C.
 -/
+
+@[expose] public section
 
 section
 

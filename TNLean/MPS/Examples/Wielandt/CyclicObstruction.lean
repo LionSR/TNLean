@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Wielandt.CyclicMatrix
-import Mathlib.Tactic.Ring
+module
+
+public import TNLean.MPS.Examples.Wielandt.CyclicMatrix
+public import Mathlib.Tactic.Ring
 
 /-!
 # The two-entry obstruction before the cyclic Wielandt length
@@ -17,6 +19,8 @@ full matrix algebra, so the exact word span is proper.
 This is the lower obstruction in arXiv:0909.5347, source lines 691–700,
 proved without a separate dimension count or a primitivity hypothesis.
 -/
+
+@[expose] public section
 
 noncomputable section
 

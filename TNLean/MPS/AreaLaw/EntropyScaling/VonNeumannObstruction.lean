@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import TNLean.MPS.Tensor.OpenMPS.CutReducedState
-import QICLean.ManyBody.Entropy.RegionEntropy
-import QICLean.ManyBody.Entropy.Cut.RegionTraceNorm
-import Mathlib.Analysis.SpecialFunctions.Log.PosLog
-import TNLean.MPS.Tensor.VaryingBond.OpenMPS
-import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+public import TNLean.MPS.Tensor.OpenMPS.CutReducedState
+public import QICLean.ManyBody.Entropy.RegionEntropy
+public import QICLean.ManyBody.Entropy.Cut.RegionTraceNorm
+public import Mathlib.Analysis.SpecialFunctions.Log.PosLog
+public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+public import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
 
 /-!
 # Linear von Neumann entropy obstructs efficient MPS approximation
@@ -32,6 +34,8 @@ It also contains the following results.
   `TNLean.MPS.AreaLaw.IsOpenMPS.regionEntropy_sdiff_interval_le_two_log_add_half_error`: von
   Neumann entropy bounds from MPS approximation.
 -/
+
+@[expose] public section
 
 section EfficientApproximation
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Unitary.MatrixIsometryEntries
-import TNLean.MPS.Operator.Unitary.Simple
-import TNLean.MPS.Operator.Unitary.SourceFactors
+module
+
+public import QICLean.Algebra.Unitary.MatrixIsometryEntries
+public import TNLean.MPS.Operator.Unitary.Simple
+public import TNLean.MPS.Operator.Unitary.SourceFactors
 
 /-!
 # Source-factor and physical-adjoint contraction identities
@@ -32,6 +34,8 @@ no Gram formula for the paper gate $u$.
 * `sourceY₂_eq_sourceX₂_conjTranspose_mul_sourceCutM₂` -- unweighted recovery of `Y₂`.
 * `mpo_physicalAdjointTensor_eq_conjTranspose` -- periodic MPO conjugate-transpose identity.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder Kronecker
 open Matrix

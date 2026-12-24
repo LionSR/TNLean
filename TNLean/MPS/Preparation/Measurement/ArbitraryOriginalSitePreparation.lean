@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.Circuit.RingUnblock
-import TNLean.MPS.Preparation.Measurement.OverlappingMeasurementPreparation
-import TNLean.MPS.Preparation.Measurement.CoherentBlockTreePreparation
-import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
-import TNLean.MPS.CanonicalForm.BNTPresentation.RepresentativeAfterBlocking
+module
+
+public import TNLean.MPS.Preparation.Circuit.RingUnblock
+public import TNLean.MPS.Preparation.Measurement.OverlappingMeasurementPreparation
+public import TNLean.MPS.Preparation.Measurement.CoherentBlockTreePreparation
+public import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
+public import TNLean.MPS.CanonicalForm.BNTPresentation.RepresentativeAfterBlocking
 
 /-!
 # Measurement preparation of arbitrary translation-invariant MPS on original sites
@@ -47,6 +49,8 @@ normalization of the source presupposes. See
 * arXiv:1606.00608, Section II.C and Appendix A.
 * PGVWC07, Theorem 5 (periodic block decomposition).
 -/
+
+@[expose] public section
 
 open MPTensor Matrix MPSTensor QuantumCircuit
 open scoped BigOperators ComplexOrder InnerProductSpace

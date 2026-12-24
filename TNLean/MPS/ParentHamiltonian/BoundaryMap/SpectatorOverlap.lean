@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.FiniteCauchySchwarz
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
+module
+
+public import QICLean.Algebra.Combinatorics.FiniteCauchySchwarz
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
 
 /-!
 # Overlap bounds with spectator sites
@@ -14,6 +16,8 @@ outside that interval are allowed to vary. This supplies the overlap bounds
 used for the extended block spaces in Nachtergaele,
 arXiv:cond-mat/9410110, proof of Lemma `commutation` (ii), lines 2533--2577.
 -/
+
+@[expose] public section
 
 open scoped BigOperators InnerProductSpace
 

@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.Network.DependentBond.WholeGroupContraction
+module
+
+public import TNLean.Network.DependentBond.WholeGroupContraction
 
 /-!
 # Simultaneous truncation of whole open-leg groups
@@ -33,6 +35,8 @@ most `1 / √k`, and groups with a one-point configuration space contribute noth
 * Polynomial-PEPS manuscript (Sept 24 2026), Lemma 6.2 `lem:group-tensor`,
   05-frames.tex:125–179.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix InnerProductSpace Matrix.Norms.Frobenius
 
@@ -140,13 +144,13 @@ def groupFlattening (Z : ((v : V) → P v) → ℂ) (w : V) :
 
 omit [Fintype V] [∀ v, Fintype (P v)] [∀ v, DecidableEq (P v)] in
 @[simp]
-private theorem piSplitAt_symm_apply_self (w : V) (p : P w) (x : (v : {v // v ≠ w}) → P v) :
+theorem piSplitAt_symm_apply_self (w : V) (p : P w) (x : (v : {v // v ≠ w}) → P v) :
     (Equiv.piSplitAt w P).symm (p, x) w = p := by
   simp [Equiv.piSplitAt_symm_apply]
 
 omit [Fintype V] [∀ v, Fintype (P v)] [∀ v, DecidableEq (P v)] in
 @[simp]
-private theorem piSplitAt_symm_apply_ne (w : V) (p : P w) (x : (v : {v // v ≠ w}) → P v)
+theorem piSplitAt_symm_apply_ne (w : V) (p : P w) (x : (v : {v // v ≠ w}) → P v)
     (v : {v // v ≠ w}) : (Equiv.piSplitAt w P).symm (p, x) v = x v := by
   simp [Equiv.piSplitAt_symm_apply, v.property]
 
@@ -369,20 +373,20 @@ variable {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
 
 /-- The complement of the complement of a singleton has exactly one element. -/
 @[instance_reducible]
-private def uniqueComplSingletonCompl (w : V) : Unique {v // v ∉ ({w} : Finset V)ᶜ} where
+def uniqueComplSingletonCompl (w : V) : Unique {v // v ∉ ({w} : Finset V)ᶜ} where
   default := ⟨w, by simp⟩
   uniq v := Subtype.ext (by simpa using v.property)
 
 omit [∀ v, Fintype (P v)] [∀ v, DecidableEq (P v)] in
 variable (P) in
 /-- The group space of `w`, seen as configurations on the complement of the complement of `w`. -/
-private def groupEquiv (w : V) : P w ≃ ((v : {v // v ∉ ({w} : Finset V)ᶜ}) → P v) :=
+def groupEquiv (w : V) : P w ≃ ((v : {v // v ∉ ({w} : Finset V)ᶜ}) → P v) :=
   (@Equiv.piUnique _ (uniqueComplSingletonCompl w) fun v ↦ P v).symm
 
 omit [∀ v, Fintype (P v)] [∀ v, DecidableEq (P v)] in
 variable (P) in
 /-- The configurations away from `w`, seen on the complement of the singleton `{w}`. -/
-private def awayEquiv (w : V) :
+def awayEquiv (w : V) :
     ((v : {v // v ≠ w}) → P v) ≃ ((v : {v // v ∈ ({w} : Finset V)ᶜ}) → P v) :=
   piSubtypeCongr P _ _ fun v ↦ by simp
 

@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.ProjectorFactorization.AreaLaw
-import TNLean.MPS.AreaLaw.ProjectorFactorization.LiebRobinson
-import TNLean.MPS.AreaLaw.Approximation.MPSApproximation
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import TNLean.MPS.AreaLaw.ProjectorFactorization.PositiveFactorization
-import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.SchmidtTailMPS
+module
+
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.AreaLaw
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.LiebRobinson
+public import TNLean.MPS.AreaLaw.Approximation.MPSApproximation
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.PositiveFactorization
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.SchmidtTailMPS
 
 /-!
 # Matrix product state approximation of a gapped ground state
@@ -49,6 +51,8 @@ It also contains the following results.
   `TNLean.MPS.AreaLaw.Hastings.isOpenMPS_norm_sub_sq_le_of_isFactorizationAt_of_entropy`: matrix
   product state approximation from the entropy of the cuts.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 

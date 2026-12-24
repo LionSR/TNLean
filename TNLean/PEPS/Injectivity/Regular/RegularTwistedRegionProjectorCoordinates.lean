@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Region.RegionBonds
-import QICLean.Analysis.Real.ComplexSqrt
-import TNLean.PEPS.Graph.Holonomy.RegularRegionTreeGauge
-import TNLean.PEPS.Injectivity.Regular.RegularProjectorTwistedRegion
-import QICLean.Algebra.Combinatorics.FinSumPermutation
+module
+
+public import TNLean.PEPS.Graph.Region.RegionBonds
+public import QICLean.Analysis.Real.ComplexSqrt
+public import TNLean.PEPS.Graph.Holonomy.RegularRegionTreeGauge
+public import TNLean.PEPS.Injectivity.Regular.RegularProjectorTwistedRegion
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Actual twisted block coefficients in spanning-tree coordinates
@@ -32,6 +34,8 @@ It also contains the following results.
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 open scoped BigOperators Matrix

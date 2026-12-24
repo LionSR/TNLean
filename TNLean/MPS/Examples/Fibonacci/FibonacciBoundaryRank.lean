@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.TupleEquiv
-import TNLean.MPS.Tensor.Defs
-import Mathlib.LinearAlgebra.Matrix.Rank
-import Mathlib.NumberTheory.Real.GoldenRatio
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.LinearCombination
+module
+
+public import QICLean.Algebra.Combinatorics.TupleEquiv
+public import TNLean.MPS.Tensor.Defs
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.NumberTheory.Real.GoldenRatio
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.LinearCombination
 
 /-!
 # Fibonacci boundary transition calculation
@@ -28,6 +30,8 @@ not established here, so the golden-ratio formula remains a transition-count the
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Appendix D, lines 2116--2176.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 open Matrix Finset

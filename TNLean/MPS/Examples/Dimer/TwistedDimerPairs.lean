@@ -3,7 +3,9 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.Dimer.TwistedDimer
+module
+
+public import TNLean.MPS.Examples.Dimer.TwistedDimer
 
 /-!
 # The fusion rule of the graded quantum-dimer twist
@@ -48,6 +50,8 @@ line 995 on structure coefficients of Theorem 4.14 (lines 972--993) that depend 
 The fusion rule and its exact data were first recorded in the notes cited above under
 `Notes/OpenProblemsTN/`; they are verification records, not the source.
 -/
+
+@[expose] public section
 
 open MPTensor
 

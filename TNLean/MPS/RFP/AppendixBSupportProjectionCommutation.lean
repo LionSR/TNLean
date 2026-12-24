@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.RFP.AppendixBVirtualPairCommutation
+module
+
+public import TNLean.MPS.RFP.AppendixBVirtualPairCommutation
 
 /-!
 # Appendix B support-projection commutation
@@ -12,6 +14,8 @@ This file transports virtual-pair commutation through the physical isometry,
 identifies the transported projector with the canonical two-site support, and
 proves the overlapping support and parent-interaction commutation relations.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators InnerProductSpace Kronecker
 

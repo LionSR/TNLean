@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Regular.RegionEntanglementBound
-import TNLean.PEPS.Graph.Torus.TorusRectangleBoundaryCard
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Regular.RegionEntanglementBound
+public import TNLean.PEPS.Graph.Torus.TorusRectangleBoundaryCard
 
 /-!
 # The rectangular PEPS area law on a native torus
@@ -29,6 +31,8 @@ Source: CPGSV21, arXiv:2011.12127, Section II.A.3, PEPS area law,
   N. Schuch, F. Verstraete, *Matrix product states and projected entangled pair states:
   Concepts, symmetries, theorems*
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS
 

@@ -3,19 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.LowEnergy.ChebyshevViability
-import QICLean.Spectral.LowEnergy.Coordinates
-import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
-import QICLean.Probability.Sampling.ViableSubspaceBootstrap
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalPolynomialTensorFamily
-import QICLean.ManyBody.Sites.Lattice.Chain
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentFiveRegionResidual
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
-import QICLean.Analysis.Parameter.PolynomialFilterParameters
-import QICLean.Analysis.Subspace.ViableSubspace
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.PhysicalLowEnergyCloseness
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ShortRegionViableFamily
-import TNLean.Algebra.RegionTensorCoordinates
+module
+
+public import QICLean.Spectral.LowEnergy.ChebyshevViability
+public import QICLean.Spectral.LowEnergy.Coordinates
+public import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
+public import QICLean.Probability.Sampling.ViableSubspaceBootstrap
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalPolynomialTensorFamily
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentFiveRegionResidual
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
+public import QICLean.Analysis.Parameter.PolynomialFilterParameters
+public import QICLean.Analysis.Subspace.ViableSubspace
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.PhysicalLowEnergyCloseness
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ShortRegionViableFamily
+public import TNLean.Algebra.RegionTensorCoordinates
 
 /-!
 # Actual operator-word powers and improving families at independent physical scales
@@ -30,6 +32,8 @@ arXiv:1602.08828v2, Theorem 4.7 (`t:ais`, from Corollary 4.6 `c:goodagsphardtrun
 retained as documented at
 https://sirui-lu.com/QICLean/paper-gaps/alvv16_spectral_projector_boundary.pdf.
 -/
+
+@[expose] public section
 
 section IndependentPhysicalDGPower
 

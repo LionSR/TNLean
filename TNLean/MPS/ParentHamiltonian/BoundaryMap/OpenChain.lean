@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Projection.TwoProjectionCompression
-import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
-import TNLean.MPS.Tensor.GroundSpace.SuffixWindow
+module
+
+public import QICLean.Analysis.Projection.TwoProjectionCompression
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+public import TNLean.MPS.Tensor.GroundSpace.SuffixWindow
 
 /-!
 # Open-chain ground-projector geometry
@@ -33,6 +35,8 @@ eq. (2.4), the two spaces are the ground conditions on \(\Lambda_n\) and on the 
 * B. Nachtergaele, arXiv:cond-mat/9410110, eqs. (2.4)--(2.5), Theorem 3,
   and Section 6.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace
 

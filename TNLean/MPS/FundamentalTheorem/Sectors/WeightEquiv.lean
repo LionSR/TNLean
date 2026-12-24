@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
+module
+
+public import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
 
 /-!
 # Copy weights of matched sectors
@@ -24,6 +26,8 @@ a period, used for periodic tensors.
 * arXiv:1708.00029, Theorem `thm:bdequal`, lines 681--684, and Lemma `lem:momentsN0`, lines
   537--569.
 -/
+
+@[expose] public section
 
 open MPTensor
 

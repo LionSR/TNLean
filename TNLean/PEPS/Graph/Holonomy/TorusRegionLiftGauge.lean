@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Holonomy.RegularTorusCompatibility
-import TNLean.PEPS.Graph.Holonomy.RegularRegionTreeGauge
-import Mathlib.Algebra.Group.Commute.Basic
+module
+
+public import TNLean.PEPS.Graph.Holonomy.RegularTorusCompatibility
+public import TNLean.PEPS.Graph.Holonomy.RegularRegionTreeGauge
+public import Mathlib.Algebra.Group.Commute.Basic
 
 /-!
 # Native torus closure gauges on integer-lifted regions
@@ -30,6 +32,8 @@ as required by the existing simple-graph realization of the native bonds.
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

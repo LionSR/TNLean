@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.JointNonisometricWeakHopfRealization
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.JointNonisometricWeakHopfRealization
 
 /-!
 # Virtual-bond gauge transport to unitary endpoint canonical form
@@ -48,6 +50,8 @@ transport. Documented in `docs/paper-gaps/glm23_mixed_weak_hopf_realization.tex`
   lines 517--605 and 1580--1777).
 -/
 
+@[expose] public section
+
 open scoped Matrix BigOperators Kronecker
 open MPTensor
 open MPSTensor (BlocksNotGaugePhaseEquiv)
@@ -67,7 +71,8 @@ section VirtualBondGaugeTransport
 variable {d r s : ℕ} {χ : Fin r → ℕ} {D : Fin s → ℕ}
   {N : Fin r → Fin r → Fin r → ℕ} {M : Fin r → Fin s → Fin s → ℕ}
 
-private def kronMat {m n : ℕ} (A : Matrix (Fin m) (Fin m) ℂ) (B : Matrix (Fin n) (Fin n) ℂ) :
+/-- The Kronecker product of two matrices with enumerated indices. -/
+def kronMat {m n : ℕ} (A : Matrix (Fin m) (Fin m) ℂ) (B : Matrix (Fin n) (Fin n) ℂ) :
     Matrix (Fin (m * n)) (Fin (m * n)) ℂ :=
   (A ⊗ₖ B).submatrix finProdFinEquiv.symm finProdFinEquiv.symm
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Shift.ShiftSourceFactors
-import TNLean.MPS.Examples.Shift.ShiftSourceRanks
-import TNLean.MPS.MPU.Index.SourceIndexValue
+module
+
+public import TNLean.MPS.Examples.Shift.ShiftSourceFactors
+public import TNLean.MPS.Examples.Shift.ShiftSourceRanks
+public import TNLean.MPS.MPU.Index.SourceIndexValue
 
 /-!
 # Specified-tensor source-index values of the shift examples
@@ -20,6 +22,8 @@ are proved in `TNLean.MPS.Examples.Shift.ShiftPublicIndex`, resolving
 
 Source: arXiv:1703.09188, lines 2037--2041.
 -/
+
+@[expose] public section
 
 namespace MPOTensor
 

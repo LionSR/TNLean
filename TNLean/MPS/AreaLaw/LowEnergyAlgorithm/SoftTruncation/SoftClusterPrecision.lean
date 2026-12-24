@@ -3,22 +3,24 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Parameter.SpectralWindowPrecision
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Tactic.Module
-import QICLean.Spectral.Filter.SoftTruncationHighProjection
-import QICLean.Spectral.Filter.ShiftedSoftHardTruncation
-import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.SoftTruncation.SoftFamilyResiduals
-import QICLean.Analysis.Subspace.ViableSubspace
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOAccuracy
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.RetainedCoreFamilies
-import QICLean.ManyBody.Sites.Placement.PlaceAlong
-import QICLean.ManyBody.Sites.Twirl
-import TNLean.MPS.Operator.Periodic.TraceChainHermitian
-import QICLean.Analysis.Norm.PrincipalSubmatrixNorm
-import QICLean.Analysis.Parameter.SoftRegionalEnergyParameters
+module
+
+public import QICLean.Analysis.Parameter.SpectralWindowPrecision
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Tactic.Module
+public import QICLean.Spectral.Filter.SoftTruncationHighProjection
+public import QICLean.Spectral.Filter.ShiftedSoftHardTruncation
+public import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.SoftTruncation.SoftFamilyResiduals
+public import QICLean.Analysis.Subspace.ViableSubspace
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOAccuracy
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.RetainedCoreFamilies
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
+public import QICLean.ManyBody.Sites.Twirl
+public import TNLean.MPS.Operator.Periodic.TraceChainHermitian
+public import QICLean.Analysis.Norm.PrincipalSubmatrixNorm
+public import QICLean.Analysis.Parameter.SoftRegionalEnergyParameters
 
 /-!
 # Scalar budgets for physical soft clusters
@@ -38,6 +40,8 @@ It also contains the following results.
 * `TNLean.MPS.AreaLaw.ALVV.exists_five_region_soft_uniform_clusters`: physical soft clusters with
   uniform numerical precision.
 -/
+
+@[expose] public section
 
 section SoftClusterPrecisionSection
 

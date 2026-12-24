@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceMapContinuity
-import TNLean.MPS.Tensor.GroundSpace.RingBoundaryCommutation
-import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
-import TNLean.MPS.ParentHamiltonian.Gap.Comparison.FiniteRangeKnabeGap
-import QICLean.Spectral.Gap.EigenvalueGap
+module
+
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceMapContinuity
+public import TNLean.MPS.Tensor.GroundSpace.RingBoundaryCommutation
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
+public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.FiniteRangeKnabeGap
+public import QICLean.Spectral.Gap.EigenvalueGap
 
 /-!
 # The periodic ground line of an injective tensor
@@ -17,6 +19,8 @@ For an injective one-site tensor and every periodic chain of length at least
 two, the ground space of the two-site parent interaction is the line spanned
 by the nonzero matrix product vector.
 -/
+
+@[expose] public section
 
 open MPTensor
 

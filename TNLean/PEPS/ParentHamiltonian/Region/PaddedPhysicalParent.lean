@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.CutSpace.GraphPhysicalPadding
-import TNLean.PEPS.ParentHamiltonian.Region.RegionParentDependentCut
-import TNLean.PEPS.Injectivity.CutSpace.DependentOpenCutIntersection
+module
+
+public import TNLean.PEPS.Injectivity.CutSpace.GraphPhysicalPadding
+public import TNLean.PEPS.ParentHamiltonian.Region.RegionParentDependentCut
+public import TNLean.PEPS.Injectivity.CutSpace.DependentOpenCutIntersection
 
 /-!
 # No spurious physical vectors in a zero-padded graph parent
@@ -16,6 +18,8 @@ product of the original independent physical spaces. Explicit restriction and
 zero extension therefore recover the entire physical vector, with no assumed
 local-image condition and no discarded part of the ambient kernel.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

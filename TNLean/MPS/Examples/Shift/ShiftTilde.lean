@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
-import TNLean.MPS.Examples.Shift.Shift
-import TNLean.MPS.MPU.CanonicalForm.PhysicalAncillaLeftMul
+module
+
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
+public import TNLean.MPS.Examples.Shift.Shift
+public import TNLean.MPS.MPU.CanonicalForm.PhysicalAncillaLeftMul
 
 /-!
 # Swap-transformed shift matrix product unitaries
@@ -18,6 +20,8 @@ proves their exact finite-chain formulas, and proves that they remain MPUs.
 
 No symmetry-phase classification is asserted here.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

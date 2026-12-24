@@ -3,21 +3,23 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Overlap
-import TNLean.MPS.Tensor.BondReindex
-import TNLean.MPS.Transfer.Spectrum.GaugePhase
-import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapInjective
-import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
-import QICLean.Analysis.Topology.MatrixRankClosed
+module
 
-import Mathlib.Analysis.InnerProductSpace.l2Space
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Data.Fintype.Card
-import Mathlib.Topology.Algebra.Star
-import Mathlib.Topology.Instances.Matrix
-import Mathlib.LinearAlgebra.Dimension.Constructions
-import Mathlib.LinearAlgebra.Finsupp.LinearCombination
-import QICLean.Analysis.Subspace.FamilyImage
+public import TNLean.MPS.Tensor.Overlap
+public import TNLean.MPS.Tensor.BondReindex
+public import TNLean.MPS.Transfer.Spectrum.GaugePhase
+public import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapInjective
+public import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
+public import QICLean.Analysis.Topology.MatrixRankClosed
+
+public import Mathlib.Analysis.InnerProductSpace.l2Space
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Topology.Algebra.Star
+public import Mathlib.Topology.Instances.Matrix
+public import Mathlib.LinearAlgebra.Dimension.Constructions
+public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+public import QICLean.Analysis.Subspace.FamilyImage
 
 /-!
 # Basis of normal tensors (BNT) and matching theory
@@ -79,6 +81,8 @@ Accordingly, `eventually_exists_invertible_changeBasis`,
 rather than equality at every length; see
 `docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

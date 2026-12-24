@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.MultiBlock.FlagVectors
+module
+
+public import TNLean.MPS.Examples.MultiBlock.FlagVectors
 
 /-!
 # Sharpness of the one-block bound for every number of zero slots
@@ -31,6 +33,8 @@ of the one-block theorem cannot be lowered for any `z ≥ 1`.
 *The asymmetric fundamental theorem of matrix product states*, Example 6.10; blueprint
 `cor:asym_uniq_one_block`, *Bare uniqueness at the ends of the flag; the one-block theorem*.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

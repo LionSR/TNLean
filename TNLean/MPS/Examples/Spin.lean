@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Spin.SpinHalf
-import TNLean.MPS.Examples.Spin.SpinOne
-import TNLean.MPS.Examples.Spin.SpinOperator
+module
+
+public import TNLean.MPS.Examples.Spin.SpinHalf
+public import TNLean.MPS.Examples.Spin.SpinOne
+public import TNLean.MPS.Examples.Spin.SpinOperator
 
 /-!
 # Spin operators on chains

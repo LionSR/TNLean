@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Order.ComplexPhasePositivity
-import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
-import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
-import TNLean.MPS.Tensor.Physical.Blocking
-import TNLean.MPS.Tensor.Defs
-import QICLean.Channel.Peripheral.Spectrum.Spectrum
-import Mathlib.RingTheory.RootsOfUnity.Complex
+module
+
+public import QICLean.Analysis.Order.ComplexPhasePositivity
+public import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
+public import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
+public import TNLean.MPS.Tensor.Physical.Blocking
+public import TNLean.MPS.Tensor.Defs
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+public import Mathlib.RingTheory.RootsOfUnity.Complex
 
 /-!
 # Periodic MPS definitions
@@ -26,6 +28,8 @@ It also contains the following result.
 * `MPSTensor.IsPeriodic.physDim_ne_zero`: positive physical dimension of a normalized periodic
   tensor.
 -/
+
+@[expose] public section
 
 open MPTensor
 

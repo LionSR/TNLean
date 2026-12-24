@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
-import TNLean.MPS.Transfer.Irreducible.BlockingViaAdjoint
-import TNLean.MPS.CanonicalForm.NormalBlocks.NormalityChain
-import TNLean.MPS.CanonicalForm.Periodic.Overlap.SelfOverlapNonrep
-import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
-import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
-import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
-import TNLean.MPS.Tensor.Overlap
-import TNLean.MPS.CanonicalForm.PhysicalReindex
+module
+
+public import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
+public import TNLean.MPS.Transfer.Irreducible.BlockingViaAdjoint
+public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalityChain
+public import TNLean.MPS.CanonicalForm.Periodic.Overlap.SelfOverlapNonrep
+public import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
+public import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
+public import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
+public import TNLean.MPS.Tensor.Overlap
+public import TNLean.MPS.CanonicalForm.PhysicalReindex
 
 /-!
 # Presentations by a basis of normal tensors in left-canonical gauge
@@ -50,6 +52,8 @@ line 246) is imposed.
 * arXiv:1606.00608, lines 217--301, 1093--1117 and 1135--1148.
 * arXiv:2011.12127, lines 1815--1884.
 -/
+
+@[expose] public section
 
 open MPTensor
 

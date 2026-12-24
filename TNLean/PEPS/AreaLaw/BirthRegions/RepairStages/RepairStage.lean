@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.Layers.InitialMarkFamily
-import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.InitialRegions
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairCurrentAssignments
-import Mathlib.Algebra.BigOperators.Finprod
-import TNLean.PEPS.AreaLaw.BirthRegions.Layers.PolynomialBudget
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.InitialMarkFamily
+public import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.InitialRegions
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairCurrentAssignments
+public import Mathlib.Algebra.BigOperators.Finprod
+public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.PolynomialBudget
 
 /-!
 # The recursive repair family
@@ -56,6 +58,8 @@ It also contains the following results.
   `TNLean.PEPS.AreaLaw.Geometry.exists_uniform_initialRepairStage_weighted_sum_bound`: uniform
   weighted sums over the actual initial repair marks.
 -/
+
+@[expose] public section
 
 open ManyBody (boundaryEndpoints fineLayerIndices)
 

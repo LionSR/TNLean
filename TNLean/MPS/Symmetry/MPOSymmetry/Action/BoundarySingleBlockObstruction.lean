@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.Action.BoundaryActionLMatrixGauge
-import TNLean.MPS.Symmetry.MPOSymmetry.Action.MixedPentagon
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.Action.BoundaryActionLMatrixGauge
+public import TNLean.MPS.Symmetry.MPOSymmetry.Action.MixedPentagon
 
 /-!
 # Injective matrix product states cannot be invariant under non-trivial MPOs
@@ -50,6 +52,8 @@ is vacuous for a single block.
   subsection `nonuniqueGS`, lines 607--636, using `rawrels` and
   `coupledpent`, lines 491--562.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

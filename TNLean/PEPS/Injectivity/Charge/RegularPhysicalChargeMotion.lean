@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Region.RegionBonds
-import TNLean.PEPS.Injectivity.Charge.RegularChargeFluxCoordinateTransport
-import TNLean.PEPS.Injectivity.Charge.RegularWeightedOpenContraction
+module
+
+public import TNLean.PEPS.Graph.Region.RegionBonds
+public import TNLean.PEPS.Injectivity.Charge.RegularChargeFluxCoordinateTransport
+public import TNLean.PEPS.Injectivity.Charge.RegularWeightedOpenContraction
 
 /-!
 # Moving a literal electric charge by an original-spin unitary
@@ -25,6 +27,8 @@ without asserting that it is a product of the two column operations drawn in
 the source. Native four-site geometry is separate; see
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

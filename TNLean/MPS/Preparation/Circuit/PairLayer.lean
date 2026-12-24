@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockSites
-import TNLean.MPS.Tensor.VaryingBond.BlockUnitary
-import QICLean.ManyBody.Sites.PlacedConfiguration
-import TNLean.MPS.Transfer.RenormalizationFixedPoint.FixedPointPairState
+module
+
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockSites
+public import TNLean.MPS.Tensor.VaryingBond.BlockUnitary
+public import QICLean.ManyBody.Sites.PlacedConfiguration
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.FixedPointPairState
 
 /-!
 # Pair windows and the layer of entangled pairs
@@ -27,6 +29,8 @@ of its action on the all-`|0⟩` state with the product of the pairs, with all o
 `TNLean.MPS.Preparation.Circuit.BlockStatePreparation`; the unitaries form a circuit of constant
 depth.
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor
 open scoped BigOperators

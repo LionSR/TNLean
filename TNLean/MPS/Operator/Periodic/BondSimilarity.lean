@@ -3,9 +3,11 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Algebra.Matrix.MatrixCyclicPathSum
-import TNLean.MPS.Operator.Defs
-import QICLean.Algebra.Matrix.MatrixCongruence
+module
+
+public import QICLean.Algebra.Matrix.MatrixCyclicPathSum
+public import TNLean.MPS.Operator.Defs
+public import QICLean.Algebra.Matrix.MatrixCongruence
 
 /-!
 # Bond similarities and periodic operators of matrix-unit tensors
@@ -28,6 +30,8 @@ the matrix elements of the periodic operator are read off from the cyclic chaini
 * `MPOTensor.mpo_apply_of_eq_smul_single`: the periodic operator of a tensor whose letters are
   scaled matrix units.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.SimpleMPO.BNTProjectorSelection
-import TNLean.MPS.Operator.PhysicalSector.GSNNCHSectorSum
+module
+
+public import TNLean.MPS.CanonicalForm.SimpleMPO.BNTProjectorSelection
+public import TNLean.MPS.Operator.PhysicalSector.GSNNCHSectorSum
 
 /-!
 # Orthogonal sector construction of the GSNNCH form
@@ -41,6 +43,8 @@ and positive proportional sector-product identities rather than deriving them
 from those five identities. See
 `docs/paper-gaps/cpsv16_gsnnch_sector_decomposition.tex`.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder
 

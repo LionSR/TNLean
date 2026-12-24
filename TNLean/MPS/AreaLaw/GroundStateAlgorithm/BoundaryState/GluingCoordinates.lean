@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.Gluing
-import TNLean.MPS.AreaLaw.ViableSet.Basic
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.Gluing
+public import TNLean.MPS.AreaLaw.ViableSet.Basic
 
 /-!
 # Left-block coordinates for gluing
@@ -19,6 +21,8 @@ by the size-trimming program of Landau, Vazirani and Vidick, arXiv:1307.5143v1,
 `References/1307.5143/algo53.tex`, lines 472–478, and Lemma `l:leading`, lines 493–505.
 They hold for all natural cut positions, with each left block intersected with the chain.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker

@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.GraphState.RegularBoundary
-import QICLean.Representation.Character.TensorProduct
-import QICLean.Analysis.Real.ComplexSqrt
-import Mathlib.LinearAlgebra.Matrix.ToLin
-import Mathlib.LinearAlgebra.Matrix.Rank
-import Mathlib.LinearAlgebra.Matrix.Trace
-import QICLean.Channel.Schmidt.MaximalOverlap
+module
+
+public import TNLean.PEPS.Tensor.GraphState.RegularBoundary
+public import QICLean.Representation.Character.TensorProduct
+public import QICLean.Analysis.Real.ComplexSqrt
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import QICLean.Channel.Schmidt.MaximalOverlap
 
 /-!
 # The bipartite regular boundary state
@@ -28,6 +30,8 @@ across a cut requires the separate tensor-contraction and local-isometry argumen
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix ComplexOrder
 open Module Representation

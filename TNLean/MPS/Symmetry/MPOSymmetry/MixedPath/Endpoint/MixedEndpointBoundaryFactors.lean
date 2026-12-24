@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointExtendedBoundary
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointEmbedding
-import Mathlib.Data.Matrix.ColumnRowPartitioned
-import TNLean.MPS.Tensor.Words.SquarePhysicalCoordinates
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointExtendedBoundary
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointEmbedding
+public import Mathlib.Data.Matrix.ColumnRowPartitioned
+public import TNLean.MPS.Tensor.Words.SquarePhysicalCoordinates
 
 /-!
 # Rectangular boundary factors of the actual zero-parameter chain
@@ -40,6 +42,8 @@ Source: arXiv:2203.12563, Section 5, lines 1690–1692. These local algebraic
 identities do not themselves assert a global Hamiltonian comparison or a
 uniform spectral gap.
 -/
+
+@[expose] public section
 
 section
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Projection.InjectiveRangeProjector
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceGram
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+module
+
+public import QICLean.Analysis.Projection.InjectiveRangeProjector
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceGram
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
 
 /-!
 # Continuity of finite-window MPS ground-space maps
@@ -24,6 +26,8 @@ The continuity statements are for the matrices: the local parent interaction, th
 Hamiltonian of the parent interaction on the ring, and the Hamiltonian of the parent interaction
 on the open chain.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.Perturbation.ClusterNormPerturbation
-import QICLean.Spectral.LowEnergy.ChebyshevViability
-import QICLean.Analysis.TensorProduct.MatrixTensorCoordinates
-import QICLean.Analysis.Subspace.ViableSubspaceErrorReduction
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.EfficientSoftLowDensityParameters
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.SoftTruncation.SoftFamilyResiduals
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.UniformPhysicalSoftImprovingFamily
-import QICLean.Spectral.Perturbation.ResidualComparison
-import TNLean.Algebra.RegionTensorCoordinates
+module
+
+public import QICLean.Spectral.Perturbation.ClusterNormPerturbation
+public import QICLean.Spectral.LowEnergy.ChebyshevViability
+public import QICLean.Analysis.TensorProduct.MatrixTensorCoordinates
+public import QICLean.Analysis.Subspace.ViableSubspaceErrorReduction
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.EfficientSoftLowDensityParameters
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.SoftTruncation.SoftFamilyResiduals
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.UniformPhysicalSoftImprovingFamily
+public import QICLean.Spectral.Perturbation.ResidualComparison
+public import TNLean.Algebra.RegionTensorCoordinates
 
 /-!
 # An efficient soft improving family for low-density spectra
@@ -47,6 +49,8 @@ It also contains the following results.
   ground-energy approximation for any Hermitian operator within `ξ` of the five-region soft
   Hamiltonian.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 open Matrix QuantumCircuit

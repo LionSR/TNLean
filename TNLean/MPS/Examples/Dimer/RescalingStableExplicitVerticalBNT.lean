@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixTracePairing
-import QICLean.Channel.Entanglement.Separable
-import TNLean.MPS.MPDO.Coefficients.BNTAlgebraTensorClause
-import TNLean.MPS.Operator.DensityOperator.PureAreaLaw
-import TNLean.MPS.Examples.Dimer.RescalingStableChiUniformity
-import TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFPCanonicalForm
-import TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFPViaTS
+module
+
+public import QICLean.Algebra.Matrix.MatrixTracePairing
+public import QICLean.Channel.Entanglement.Separable
+public import TNLean.MPS.MPDO.Coefficients.BNTAlgebraTensorClause
+public import TNLean.MPS.Operator.DensityOperator.PureAreaLaw
+public import TNLean.MPS.Examples.Dimer.RescalingStableChiUniformity
+public import TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFPCanonicalForm
+public import TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFPViaTS
 
 /-!
 # Explicit vertical BNT clause for the rescaling-stable example
@@ -55,6 +57,8 @@ a normalization-free variant of the question after Theorem 4.14 of CPSV16.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Theorem 4.14 and the question at lines 995--997.
 -/
+
+@[expose] public section
 
 section
 
@@ -102,7 +106,7 @@ theorem verticalComponent_apply (a b : Fin 4) :
     Matrix.single_kronecker_single]
   simp only [mul_one, bondEquiv]
   change (sVal a * sVal b) •
-      (Matrix.single (aRow a, aRow b) (aCol a, aCol b) 1).submatrix
+      (Matrix.single (aRow a, aRow b) (aCol a, aCol b) (1 : ℂ)).submatrix
         finProdFinEquiv.symm finProdFinEquiv.symm = _
   rw [Matrix.submatrix_single_equiv]
   simp only [Equiv.symm_symm]
@@ -294,13 +298,14 @@ private theorem oneLabel_idempotent :
   rw [oneLabelCoeffs_coeff]
   norm_num [lambda]
 
-private noncomputable def R_oneLabelAlgebraClause :
+/-- The algebra clause of the one-label fusion data of the rescaling-stable tensor. -/
+noncomputable def R_oneLabelAlgebraClause :
     BNTAlgebraClause oneLabelCoeffs
       (verticalBNTOperatorFamily fun _ : Fin 1 ↦ verticalComponent)
       (verticalBNTTraceScalarFamily fun _ (_ : Fin 1) ↦ (25 / 32 : ℂ)) where
   positiveChi := oneLabelChiTracePowerForm
-  sameLengthProduct := oneLabel_sameLengthProduct
-  idempotent := oneLabel_idempotent
+  sameLengthProduct := by exact oneLabel_sameLengthProduct
+  idempotent := by exact oneLabel_idempotent
 
 /-- The complete explicit one-label BNT algebra tensor clause for `R`. -/
 noncomputable def R_oneLabelBNTAlgebraTensorClause : BNTAlgebraTensorClause R where

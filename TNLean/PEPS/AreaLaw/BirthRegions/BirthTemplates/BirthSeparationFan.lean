@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationAngular
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairReplacementRegions
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationAngular
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairReplacementRegions
 
 /-!
 # The normalized replacement fan and its exterior bound
@@ -30,6 +32,8 @@ lines 573–659.
 Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 noncomputable section
 

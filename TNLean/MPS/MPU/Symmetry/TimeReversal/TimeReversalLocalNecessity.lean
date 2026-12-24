@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormSourceCuts
-import TNLean.MPS.MPU.Symmetry.AntiInvolutionLocalCriterion
+module
+
+public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormSourceCuts
+public import TNLean.MPS.MPU.Symmetry.AntiInvolutionLocalCriterion
 
 /-!
 # Deriving the local time-reversal certificate from the actual coarse factors
@@ -22,6 +24,8 @@ from a simple reduced canonical source tensor at even standard-form lengths; see
 Source: arXiv:1703.09188, `PropChiral`, `eq:block-twosites`, and
 `UUdaggertrick`, lines 1201--1252.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker BigOperators
 
@@ -55,7 +59,8 @@ private theorem four_spin_gate_reindex
   refine ⟨?_, by apply Matrix.ext; rintro ⟨⟨a, b⟩, c, e⟩ ⟨⟨a', b'⟩, c', e'⟩; rfl⟩
   rw [hmid, Matrix.kroneckerMap_reindex (fun a b : ℂ ↦ a * b) (Equiv.prodCongr el er) (Equiv.refl _)
     (Equiv.prodCongr el er) (Equiv.refl _) u u]
-  exact Matrix.reindexLinearEquiv_mul ℂ ℂ F E (Equiv.refl _) _ _
+  simpa only [Matrix.coe_reindexLinearEquiv, Equiv.prodCongr_refl_refl] using
+    Matrix.reindexLinearEquiv_mul ℂ ℂ F E (Equiv.refl _) _ _
 
 /-- The normalized coarse source gates are the literal four-spin matrices under the
 physical-pair and source-rank identifications. Source: CPSV17, `eq:block-twosites`,

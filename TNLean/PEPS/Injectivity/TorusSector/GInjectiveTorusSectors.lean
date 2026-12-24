@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusProjector
-import TNLean.PEPS.Injectivity.Closure.PairConjugacyOperators
-import TNLean.PEPS.Injectivity.TorusSector.TorusProjectorExtraction
+module
+
+public import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusProjector
+public import TNLean.PEPS.Injectivity.Closure.PairConjugacyOperators
+public import TNLean.PEPS.Injectivity.TorusSector.TorusProjectorExtraction
 
 /-!
 # Independent torus closures for semi-regular G-injective tensors
@@ -28,6 +30,8 @@ algebraic extensions. No parent-Hamiltonian ground-space assertion is made here;
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 

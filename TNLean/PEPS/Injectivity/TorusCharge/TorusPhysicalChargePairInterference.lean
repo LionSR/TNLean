@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Charge.RegularPhysicalChargePairCreation
-import TNLean.PEPS.Injectivity.TorusCharge.TorusPhysicalChargePairCreation
+module
+
+public import TNLean.PEPS.Injectivity.Charge.RegularPhysicalChargePairCreation
+public import TNLean.PEPS.Injectivity.TorusCharge.TorusPhysicalChargePairCreation
 
 /-!
 # The return measurement on six original torus spins
@@ -22,6 +24,8 @@ that a prescribed complete geometric braid produces that sum. See
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 noncomputable section
 open scoped BigOperators Matrix ComplexOrder
@@ -32,8 +36,8 @@ variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {d : ℕ}
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 local notation "R" => verticalTwoPlaquetteRegion
-private abbrev e₀ (v : X) := (verticalTwoPlaquetteCycleBond v 0).val
-private abbrev e₁ (v : X) := (verticalTwoPlaquetteCycleBond v 1).val
+local notation:max "e₀" v:max => Subtype.val (verticalTwoPlaquetteCycleBond v 0)
+local notation:max "e₁" v:max => Subtype.val (verticalTwoPlaquetteCycleBond v 1)
 
 /-- A complete original-spin measurement is chosen before the flux and every
 native crossing label. The six sites, tree and two distinct reference bonds are

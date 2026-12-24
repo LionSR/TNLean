@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixTracePairing
-import QICLean.Spectral.Radius.PowerDecay
-import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWLimitMap
-import QICLean.Analysis.Norm.FrobeniusHilbert
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+module
+
+public import QICLean.Algebra.Matrix.MatrixTracePairing
+public import QICLean.Spectral.Radius.PowerDecay
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWLimitMap
+public import QICLean.Analysis.Norm.FrobeniusHilbert
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 
 /-!
 # FNW transfer-remainder decay
@@ -27,6 +29,8 @@ with an existential rate-dependent prefactor.
 
 No dimension-only value of the prefactor is asserted.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder ENNReal Matrix NNReal
 

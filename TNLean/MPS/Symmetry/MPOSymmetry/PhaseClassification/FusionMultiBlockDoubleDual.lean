@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockModularGroupLike
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockModularGroupLike
 
 /-!
 # Double-Dual Intertwiner `Φ_{a,b}^c` and Spectral Involution for Multi-Block Data
@@ -21,6 +23,8 @@ normalization, or pentagon assumption on `F`; Etingof–Nikshych–Ostrik 2005, 
   `(Φ_{a,b}^c)² = ((γ_a / γ_{a*})(γ_b / γ_{b*}) / (γ_c / γ_{c*})) • 1`.
 * `trace_doubleDualPhi_cyclic`: cyclic invariance `Tr(Φ_{a,b}^c) = Tr(Φ_{b,c*}^{a*})`.
 -/
+
+@[expose] public section
 
 open MPOTensor
 open scoped BigOperators

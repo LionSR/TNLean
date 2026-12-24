@@ -3,16 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.LowEnergy.HierarchyEnergy
-import Mathlib.Data.Finset.NoncommProd
-import QICLean.Algebra.Combinatorics.DyadicBlock
-import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-import QICLean.Analysis.Norm.MatrixToEuclidean
-import QICLean.ManyBody.Sites.Hierarchy.SupportedHierarchy
-import QICLean.ManyBody.Sites.Product.ProductOperatorTrace
-import QICLean.ManyBody.Sites.Product.ProductVector
-import QICLean.ManyBody.Sites.Twirl
-import QICLean.Spectral.LowEnergy.HierarchyLevels
+module
+
+public import QICLean.Spectral.LowEnergy.HierarchyEnergy
+public import Mathlib.Data.Finset.NoncommProd
+public import QICLean.Algebra.Combinatorics.DyadicBlock
+public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
+public import QICLean.Analysis.Norm.MatrixToEuclidean
+public import QICLean.ManyBody.Sites.Hierarchy.SupportedHierarchy
+public import QICLean.ManyBody.Sites.Product.ProductOperatorTrace
+public import QICLean.ManyBody.Sites.Product.ProductVector
+public import QICLean.ManyBody.Sites.Twirl
+public import QICLean.Spectral.LowEnergy.HierarchyLevels
 
 /-!
 # The final states of the hierarchy on supersites
@@ -53,6 +55,8 @@ the final states are those kept by one further window for the link `(N, 1)`, whi
 does not state, so eq. `hchy` and the count hold for this corrected construction. Documented in
 `docs/paper-gaps/hastings05_hierarchical_energy.tex`.
 -/
+
+@[expose] public section
 
 open Matrix QuantumCircuit
 open scoped Matrix.Norms.L2Operator ComplexOrder InnerProductSpace

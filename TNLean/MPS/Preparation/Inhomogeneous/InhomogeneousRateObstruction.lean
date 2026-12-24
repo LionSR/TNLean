@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.CfcConjugation
-import QICLean.Analysis.Isometry.UnitaryExpectation
-import QICLean.Circuit.Model.UnitaryRing
-import QICLean.Circuit.Protocol.WeightedGHZ
-import QICLean.ManyBody.Sites.Lattice.Ring
-import TNLean.MPS.Preparation.Circuit.StateApproximationError
-import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousPreparation
+module
+
+public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+public import QICLean.Analysis.Isometry.UnitaryExpectation
+public import QICLean.Circuit.Model.UnitaryRing
+public import QICLean.Circuit.Protocol.WeightedGHZ
+public import QICLean.ManyBody.Sites.Lattice.Ring
+public import TNLean.MPS.Preparation.Circuit.StateApproximationError
+public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousPreparation
 
 /-!
 # Rate obstruction for inhomogeneous matrix product state preparation
@@ -52,6 +54,8 @@ is genuinely required. See `docs/paper-gaps/mswc24_inhomogeneous_scope.tex`.
   Material, proof of Theorem 1 (vanishing connected correlations beyond ring distance `2T`).
 * `docs/paper-gaps/mswc24_inhomogeneous_scope.tex`.
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor QuantumCircuit VaryingBondChain
 open scoped BigOperators InnerProductSpace MatrixOrder ComplexOrder

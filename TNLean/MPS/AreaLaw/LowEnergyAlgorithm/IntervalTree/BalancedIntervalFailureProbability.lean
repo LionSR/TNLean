@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.BalancedIntervalTree
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.BalancedIntervalFailure
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.IntervalSamplingChoices
-import QICLean.Probability.Measure.FiniteProductSectionProbability
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.BalancedIntervalTree
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.BalancedIntervalFailure
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.IntervalSamplingChoices
+public import QICLean.Probability.Measure.FiniteProductSectionProbability
 
 /-!
 # Root failure from guarded coordinate sections
@@ -23,6 +25,8 @@ arXiv:1602.08828v2, Figure `fig:algo1` and lines 1777–1817. The section
 bounds and measurability of the listed guarded events are explicit
 premises. They are not asserted here for a physical sampled operation.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 

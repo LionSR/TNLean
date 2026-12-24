@@ -3,8 +3,10 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Operator.Fusion.MPOSymmetry
-import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.IntegerFusion
+module
+
+public import TNLean.MPS.Operator.Fusion.MPOSymmetry
+public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.IntegerFusion
 
 /-!
 # Integer matrix form of a NIM-representation
@@ -17,6 +19,8 @@ The unit condition below is additional to the current `IsNIMRep` predicate.
 The zero action satisfies that predicate and need not preserve the unit.
 This module does not construct a Ring instance on integer combinations.
 -/
+
+@[expose] public section
 
 noncomputable section
 

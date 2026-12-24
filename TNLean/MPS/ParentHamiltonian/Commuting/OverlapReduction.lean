@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Commuting.Defs
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+module
+
+public import TNLean.MPS.ParentHamiltonian.Commuting.Defs
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 
 /-!
 # Overlap reduction for commuting parent-Hamiltonian local terms
@@ -14,6 +16,8 @@ supports commute by locality.  Hence the source commutation condition for
 interacting translates reduces the all-pairs commuting condition to the pairs
 whose cyclic supports overlap.
 -/
+
+@[expose] public section
 
 namespace MPSTensor
 

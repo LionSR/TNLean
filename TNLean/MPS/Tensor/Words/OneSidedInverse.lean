@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Defs
-import Mathlib.LinearAlgebra.Basis.VectorSpace
-import Mathlib.LinearAlgebra.Finsupp.LinearCombination
-import QICLean.Kraus.NormalCommutant
-import TNLean.MPS.Tensor.Words.TracePairing
-import Mathlib.Algebra.Algebra.Bilinear
-import Mathlib.Algebra.Module.Submodule.Range
-import Mathlib.Data.Matrix.Basis
-import QICLean.Kraus.Injectivity
+module
+
+public import TNLean.MPS.Tensor.Defs
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
+public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+public import QICLean.Kraus.NormalCommutant
+public import TNLean.MPS.Tensor.Words.TracePairing
+public import Mathlib.Algebra.Algebra.Bilinear
+public import Mathlib.Algebra.Module.Submodule.Range
+public import Mathlib.Data.Matrix.Basis
+public import QICLean.Kraus.Injectivity
 
 /-!
 # One-sided inverse of an injective MPS tensor
@@ -42,6 +44,8 @@ rigidity `Kraus.IsInjective.eq_smul_of_cross_mul_eq`, `Kraus.IsNormal.eq_smul_of
 
 * [arXiv:1804.04964](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open MPTensor
 

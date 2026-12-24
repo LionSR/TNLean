@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.Measurement.OverlappingMeasurementPreparation
-import TNLean.MPS.Preparation.Measurement.CoherentBlockTreePreparation
-import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
-import TNLean.MPS.CanonicalForm.BNTPresentation.RepresentativeAfterBlocking
-import QICLean.Circuit.Model.Measurement
+module
+
+public import TNLean.MPS.Preparation.Measurement.OverlappingMeasurementPreparation
+public import TNLean.MPS.Preparation.Measurement.CoherentBlockTreePreparation
+public import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
+public import TNLean.MPS.CanonicalForm.BNTPresentation.RepresentativeAfterBlocking
+public import QICLean.Circuit.Model.Measurement
 
 /-!
 # Non-normal canonical states in double-logarithmic measurement depth
@@ -54,6 +56,8 @@ Preparation on the original sites at every length `N ≥ 2` is
 * arXiv:2307.01696, "Long-range MPS using measurements", eqs. (S2)--(S4).
 * arXiv:1606.00608, Section II.C and Appendix A, canonical reduction after blocking.
 -/
+
+@[expose] public section
 
 open MPTensor
 

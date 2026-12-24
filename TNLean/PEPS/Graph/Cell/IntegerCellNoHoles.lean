@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Cell.TorusRegionLiftRealization
-import Mathlib.Analysis.SpecialFunctions.Complex.Arg
-import Mathlib.Combinatorics.SimpleGraph.Cayley
-import Mathlib.Algebra.Order.Star.Real
-import Mathlib.Analysis.CStarAlgebra.Classes
-import Mathlib.Analysis.InnerProductSpace.Basic
-import Mathlib.Topology.Algebra.Module.ModuleTopology
+module
+
+public import TNLean.PEPS.Graph.Cell.TorusRegionLiftRealization
+public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+public import Mathlib.Combinatorics.SimpleGraph.Cayley
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Topology.Algebra.Module.ModuleTopology
 
 /-!
 # No finite holes in simply connected integer cell domains
@@ -41,6 +43,8 @@ It also contains the following results.
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 section IntegerCellNoHoles
 

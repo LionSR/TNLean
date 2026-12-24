@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.TensorProduct.Basis
-import TNLean.PEPS.Injectivity.GInjective.BasisRepresentation
-import TNLean.PEPS.Injectivity.GInjective.GIsometric
+module
+
+public import Mathlib.LinearAlgebra.TensorProduct.Basis
+public import TNLean.PEPS.Injectivity.GInjective.BasisRepresentation
+public import TNLean.PEPS.Injectivity.GInjective.GIsometric
 
 /-!
 # G-isometry under contraction of a two-dimensional link
@@ -34,6 +36,8 @@ Source: Schuch, Cirac, Pérez-García, arXiv:1001.3807, Lemma 6.2
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open Module LinearMap Representation TensorProduct
 open scoped Matrix

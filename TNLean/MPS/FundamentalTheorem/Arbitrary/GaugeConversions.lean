@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Compression.UniquenessBlocks
-import TNLean.MPS.FundamentalTheorem.Periodic.RepeatedBlocks
+module
+
+public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessBlocks
+public import TNLean.MPS.FundamentalTheorem.Periodic.RepeatedBlocks
 
 /-!
 # From gauge relations to the library's gauge equivalences
@@ -21,6 +23,8 @@ conversions.
 * `MPSTensor.scalarGaugeEquiv_iff_isGaugeRelated_smul`: a named scalar.
 * `MPSTensor.hetRepeatedBlocks_iff_exists_isGaugeRelated_smul`: a scalar of modulus one.
 -/
+
+@[expose] public section
 
 open MPTensor
 

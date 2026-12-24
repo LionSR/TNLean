@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.InnerProductSpace.Rayleigh
-import Mathlib.Analysis.InnerProductSpace.SingularValues
-import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWBoundaryEstimate
-import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Rayleigh
+public import Mathlib.Analysis.InnerProductSpace.SingularValues
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWBoundaryEstimate
+public import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
 
 /-!
 # FNW lower boundary constant
@@ -25,6 +27,8 @@ least squared singular value indexed by the finite virtual domain. Stationarity
 of the faithful density and the exact boundary recursion show that \(a_-(N)\)
 is nondecreasing. No coordinate Gram or periodic-chain estimate is used here.
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder Matrix
 

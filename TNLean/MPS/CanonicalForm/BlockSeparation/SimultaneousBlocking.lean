@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
-import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
-import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
+module
+
+public import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
+public import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+public import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
 
 /-!
 # Simultaneous block injectivity of a basis of normal tensors
@@ -26,6 +28,8 @@ bond dimension `D` this length can be chosen at most `3 * D ^ 5`, which is Propo
 
 * arXiv:1606.00608, lines 227--231, 271--274 and 317--345.
 -/
+
+@[expose] public section
 
 open MPTensor
 

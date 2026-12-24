@@ -3,28 +3,30 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Order.ComplexPhasePositivity
-import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Channel.Irreducible.SpectralRadius
-import TNLean.MPS.CanonicalForm.Definitions
-import QICLean.Channel.KrausMap.KrausMap
-import QICLean.Kraus.Transfer
-import TNLean.MPS.Transfer.Irreducible.PerronGauge
-import TNLean.MPS.CanonicalForm.BNT.PhaseCover
-import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
-import TNLean.MPS.CanonicalForm.NormalBlocks.NormalityChain
-import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
-import TNLean.MPS.CanonicalForm.BNT.Separation
-import TNLean.MPS.CanonicalForm.BNT.Basic
-import TNLean.MPS.Transfer.Spectrum.GaugePhase
-import QICLean.Channel.Irreducible.KrausGauge
-import TNLean.MPS.Tensor.Words.ScaledNormality
-import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
-import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
-import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
-import TNLean.MPS.Transfer.Primitivity.Equivalence
-import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
-import QICLean.Channel.Peripheral.Spectrum.Conjugation
+module
+
+public import QICLean.Analysis.Order.ComplexPhasePositivity
+public import QICLean.Algebra.Matrix.MatrixAux
+public import QICLean.Channel.Irreducible.SpectralRadius
+public import TNLean.MPS.CanonicalForm.Definitions
+public import QICLean.Channel.KrausMap.KrausMap
+public import QICLean.Kraus.Transfer
+public import TNLean.MPS.Transfer.Irreducible.PerronGauge
+public import TNLean.MPS.CanonicalForm.BNT.PhaseCover
+public import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
+public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalityChain
+public import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import TNLean.MPS.CanonicalForm.BNT.Basic
+public import TNLean.MPS.Transfer.Spectrum.GaugePhase
+public import QICLean.Channel.Irreducible.KrausGauge
+public import TNLean.MPS.Tensor.Words.ScaledNormality
+public import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
+public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+public import TNLean.MPS.Transfer.Primitivity.Equivalence
+public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
+public import QICLean.Channel.Peripheral.Spectrum.Conjugation
 
 /-!
 # Normal tensors: eventual injectivity and normalization
@@ -68,6 +70,8 @@ by transport through this gauge.
 
 Source context: arXiv:1606.00608, lines 318–344, and quantum Wielandt theory.
 -/
+
+@[expose] public section
 
 open MPTensor
 

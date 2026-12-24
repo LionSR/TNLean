@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Arbitrary.Proportional
-import QICLean.Algebra.Word.OrderedProduct
-import TNLean.MPS.FundamentalTheorem.Periodic.RepeatedBlocks
-import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
+module
+
+public import TNLean.MPS.FundamentalTheorem.Arbitrary.Proportional
+public import QICLean.Algebra.Word.OrderedProduct
+public import TNLean.MPS.FundamentalTheorem.Periodic.RepeatedBlocks
+public import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
 
 /-!
 # Weighted states and dependent states
@@ -34,6 +36,8 @@ fundamental theorem for equal states:
 * `MPSTensor.fundamentalTheorem_irreducibleForm_of_statesDependent`: the classical proportional
   theorems from dependent states.
 -/
+
+@[expose] public section
 
 open MPTensor
 

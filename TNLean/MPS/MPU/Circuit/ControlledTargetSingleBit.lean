@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Circuit.Core.Qudit
-import QICLean.Circuit.Protocol.ZeroRegister.GateCount
-import QICLean.ManyBody.Sites.Placement.PlaceAlong
+module
+
+public import QICLean.Circuit.Core.Qudit
+public import QICLean.Circuit.Protocol.ZeroRegister.GateCount
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
 
 /-!
 # A target gate selected by one qubit
@@ -17,13 +19,16 @@ individual selected operation in Proposition `prop:controlled-approx`
 of `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`.
 -/
 
+@[expose] public section
+
 open Matrix ManyBody QuantumCircuit
 
 namespace MPUCircuit
 
 variable {T C : Type} [Fintype T] [Fintype C] [DecidableEq T] [DecidableEq C]
 
-private def targetAndControl (b : C) : T ⊕ Unit ↪ T ⊕ C where
+/-- The target wires together with the single control wire `b`. -/
+def targetAndControl (b : C) : T ⊕ Unit ↪ T ⊕ C where
   toFun := Sum.elim Sum.inl (fun _ ↦ Sum.inr b)
   inj' := by
     intro x y h
@@ -33,7 +38,9 @@ private def targetAndControl (b : C) : T ⊕ Unit ↪ T ⊕ C where
     · contradiction
     · rfl
 
-private def targetAndControlEquiv : (T ⊕ Unit → Bool) ≃ Fin 2 × (T → Bool) :=
+/-- Configurations of the target wires and one control wire, as a control label and a target
+configuration. -/
+def targetAndControlEquiv : (T ⊕ Unit → Bool) ≃ Fin 2 × (T → Bool) :=
   ((Equiv.sumArrowEquivProdArrow T Unit Bool).trans (Equiv.prodComm _ _)).trans
     (((Equiv.funUnique Unit Bool).trans finTwoEquiv.symm).prodCongr (Equiv.refl _))
 

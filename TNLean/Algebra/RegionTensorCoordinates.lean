@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.TensorProduct.MatrixTensorCoordinates
-import QICLean.ManyBody.Entropy.Cut.RegionalViability
-import QICLean.ManyBody.Entropy.ViableSubspaceEntropy
+module
+
+public import QICLean.Analysis.TensorProduct.MatrixTensorCoordinates
+public import QICLean.ManyBody.Entropy.Cut.RegionalViability
+public import QICLean.ManyBody.Entropy.ViableSubspaceEntropy
 
 /-!
 # Operators and states in the tensor coordinates of a region
@@ -19,6 +21,8 @@ these coordinates has `C * Cᴴ` equal to its regional state on `J`
 (`Entropy.schmidtCoeffMatrix_regionConfigurationSplit_mul_conjTranspose`), so the entropy of
 `C * Cᴴ` is the regional entropy (`Entropy.vonNeumannEntropy_regionTensorCoordinates`).
 -/
+
+@[expose] public section
 
 open scoped Kronecker TensorProduct Matrix ComplexOrder
 

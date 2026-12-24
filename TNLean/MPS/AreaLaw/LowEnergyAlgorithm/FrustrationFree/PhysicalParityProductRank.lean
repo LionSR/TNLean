@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.PhysicalFrustrationFreeTruncation
-import TNLean.MPS.Tensor.VaryingBond.OpenMPS
-import QICLean.Algebra.OperatorSchmidt.Bounds
-import QICLean.ManyBody.Entropy.Cut.SupportedOperatorSchmidtWords
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.PhysicalFrustrationFreeTruncation
+public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+public import QICLean.Algebra.OperatorSchmidt.Bounds
+public import QICLean.ManyBody.Entropy.Cut.SupportedOperatorSchmidtWords
 
 /-!
 # Cut ranks of the actual physical parity products
@@ -23,6 +25,8 @@ It also contains the following results.
 * `TNLean.MPS.AreaLaw.operatorSchmidtRank_physicalFrustrationFreeTruncation_le`: corrected cut rank
   of the actual regional truncation.
 -/
+
+@[expose] public section
 
 open ManyBody (card_interval_le interval mem_interval)
 open Matrix

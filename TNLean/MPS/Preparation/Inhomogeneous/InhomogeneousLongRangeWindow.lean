@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Real.GeometricOrderPolynomialBound
-import QICLean.Channel.KrausMap.KrausRepresentation
-import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRangeClass
-import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousRateObstruction
-import TNLean.MPS.Preparation.Inhomogeneous.WindowMixing
+module
+
+public import QICLean.Analysis.Real.GeometricOrderPolynomialBound
+public import QICLean.Channel.KrausMap.KrausRepresentation
+public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRangeClass
+public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousRateObstruction
+public import TNLean.MPS.Preparation.Inhomogeneous.WindowMixing
 
 /-!
 # Local fixed-window criterion and concrete witness for inhomogeneous long-range MPS
@@ -43,6 +45,8 @@ arXiv:2307.01696. See `docs/paper-gaps/mswc24_inhomogeneous_long_range.tex`.
 * arXiv:2307.01696v2, eq. (19) and concluding remark of "Long-range MPS using measurements".
 * Wolf, *Quantum Channels & Operations*, Theorem 8.17 and eq. (8.86).
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor QuantumCircuit
 open scoped BigOperators InnerProductSpace ComplexOrder MatrixOrder Kronecker

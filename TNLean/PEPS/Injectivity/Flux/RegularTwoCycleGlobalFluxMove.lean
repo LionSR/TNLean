@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Region.RegionBonds
-import TNLean.PEPS.Injectivity.Flux.RegularTwoCyclePhysicalFluxMove
-import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleConjugation
-import TNLean.PEPS.Injectivity.Regular.RegularCoherentGlobalTransport
-import TNLean.PEPS.Tensor.Region.RegionConfigSplit
-import TNLean.PEPS.Injectivity.Regular.RegularRegionGaugeContraction
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import TNLean.PEPS.Graph.Holonomy.RegularBoundaryRoute
-import TNLean.PEPS.Graph.Holonomy.RegularInternalGaugeTransport
+module
+
+public import TNLean.PEPS.Graph.Region.RegionBonds
+public import TNLean.PEPS.Injectivity.Flux.RegularTwoCyclePhysicalFluxMove
+public import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleConjugation
+public import TNLean.PEPS.Injectivity.Regular.RegularCoherentGlobalTransport
+public import TNLean.PEPS.Tensor.Region.RegionConfigSplit
+public import TNLean.PEPS.Injectivity.Regular.RegularRegionGaugeContraction
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import TNLean.PEPS.Graph.Holonomy.RegularBoundaryRoute
+public import TNLean.PEPS.Graph.Holonomy.RegularInternalGaugeTransport
 
 /-!
 # The global contraction consequence of the two-cycle flux operation
@@ -47,6 +49,8 @@ Replacing exterior and crossing operators does not change an actual walk
 entirely inside a region. This elementary restriction identity supports the
 closed-walk measurement of SCP10, Section 6.6, lines 2380–2415.
 -/
+
+@[expose] public section
 
 section
 

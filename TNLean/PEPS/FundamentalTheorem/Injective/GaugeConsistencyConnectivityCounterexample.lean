@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Injective.GaugeAction
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Injective.GaugeAction
 
 /-!
 # `gaugeConsistency` and `fundamentalTheorem_PEPS` are false without connectivity
@@ -37,6 +39,8 @@ transformations"). The source's injective PEPS are implicitly connected; the
 absorption step is invalid on a disconnected graph. Documented in
 `docs/paper-gaps/peps_gaugeConsistency_connectivity_gap.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

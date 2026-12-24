@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.Chain
-import QICLean.Probability.Sampling.RankUnitaryProductHaar
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.BalancedIntervalTree
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.CanonicalSampledIntervalInterleaved
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalGenerators
+module
+
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import QICLean.Probability.Sampling.RankUnitaryProductHaar
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.BalancedIntervalTree
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.CanonicalSampledIntervalInterleaved
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalGenerators
 
 /-!
 # Independent Haar choices for interval endpoints
@@ -38,6 +40,8 @@ lines 1777–1817, and Figure `fig:merge-prime`, lines 1668–1670.
 The bounds concern recorded spanning vectors. Joint viability probability,
 all-span MPS bounds and runtime are separate conclusions.
 -/
+
+@[expose] public section
 
 section
 

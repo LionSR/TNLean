@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.MPOPointwiseGroundPathClass
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.GroupMPOEndpointEmbedding
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.MPOPointwiseGroundPathClass
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.GroupMPOEndpointEmbedding
 
 /-!
 # Pointwise exact-MPS phase classification for finite-group MPO symmetries
@@ -42,6 +44,8 @@ Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §5 (`defphase`, 
 1582–1692); Schuch–Pérez-García–Cirac, `arXiv:1010.3732`, §II.F.2; Fechisin–Bultinck–Cirac,
 `arXiv:2502.20257`, §`sec:CZ`, line 3970.
 -/
+
+@[expose] public section
 
 noncomputable section
 

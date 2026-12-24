@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Guides.DyadicFootprintScaling
-import TNLean.PEPS.Approximation.Guides.DyadicSmallPatchCovers
-import TNLean.PEPS.Approximation.FrameChanges.GuideFrameRewrite
-import TNLean.PEPS.Approximation.Guides.DyadicRimPatterns
-import TNLean.PEPS.Approximation.Guides.DyadicSampledGuides
+module
+
+public import TNLean.PEPS.Approximation.Guides.DyadicFootprintScaling
+public import TNLean.PEPS.Approximation.Guides.DyadicSmallPatchCovers
+public import TNLean.PEPS.Approximation.FrameChanges.GuideFrameRewrite
+public import TNLean.PEPS.Approximation.Guides.DyadicRimPatterns
+public import TNLean.PEPS.Approximation.Guides.DyadicSampledGuides
 
 /-!
 # Local small-patch rewrites between frames of guides
@@ -61,6 +63,8 @@ in the local rewrite (`exists_local_planeConditions`), with `ρ₀ = ρ₁ = t` 
   (lines 328–339), the rim patterns (lines 341–351), the point-treatment covers (lines 481–505);
   Lemma 6.3 `lem:small-rewrite`, `05-frames.tex`, lines 188–218.
 -/
+
+@[expose] public section
 
 section
 

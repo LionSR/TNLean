@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.PartialTrace.ProductReferenceDensityError
-import TNLean.PEPS.Tensor.SquareLattice.Basic
-import QICLean.Analysis.TraceNorm.ColumnSelection
-import TNLean.Network.Party.PartyColumnInput
-import TNLean.PEPS.Approximation.Routing.DyadicRoutingPEPS
-import TNLean.Network.DistributedContraction.DistributedOperatorContraction
+module
+
+public import QICLean.Channel.PartialTrace.ProductReferenceDensityError
+public import TNLean.PEPS.Tensor.SquareLattice.Basic
+public import QICLean.Analysis.TraceNorm.ColumnSelection
+public import TNLean.Network.Party.PartyColumnInput
+public import TNLean.PEPS.Approximation.Routing.DyadicRoutingPEPS
+public import TNLean.Network.DistributedContraction.DistributedOperatorContraction
 
 /-!
 # A column of the party network, routed onto the square
@@ -63,6 +65,8 @@ Auxiliary to polynomial-PEPS Theorem 5.2, `04-compression.tex`, lines 565–579,
 and Lemma 8.2, `07-assembly.tex`, lines 96–177. Source revision:
 `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits SquareLatticeVertex)
 

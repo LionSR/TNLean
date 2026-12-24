@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Normal.NormalBlocking
-import TNLean.PEPS.Injectivity.Region.UnionClosure
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+module
+
+public import TNLean.PEPS.Injectivity.Normal.NormalBlocking
+public import TNLean.PEPS.Injectivity.Region.UnionClosure
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 
 /-!
 # Shared blocking data for two normal PEPS tensors
@@ -50,6 +52,8 @@ independence (`regionBoundaryConfigCastEquiv`,
   Section 3, proof of Theorem 3 and theorem labelled `normal`, lines
   1519--1583 of `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

@@ -3,12 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.FinSumPermutation
-import QICLean.Analysis.Real.ComplexSqrt
-import Mathlib.GroupTheory.Subgroup.Centralizer
-import QICLean.Algebra.Unitary.UnitaryVectorSwap
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+module
 
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
+public import QICLean.Analysis.Real.ComplexSqrt
+public import Mathlib.GroupTheory.Subgroup.Centralizer
+public import QICLean.Algebra.Unitary.UnitaryVectorSwap
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 
 /-!
 # Normalized conjugacy-class creation on accessible group registers
@@ -35,6 +36,8 @@ Hilbert-space operations. Their implementation on an actual PEPS block and
 transport to the original G-isometric physical tensors are separate assertions;
 see `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix Kronecker
@@ -250,7 +253,8 @@ theorem regularFluxCreationMatrix_commute_conjugation (g x : G) :
     exact normalizedRegularFluxClassVector_conjugation g x t
 
 
-private def fluxPairRelativeEquiv : (G × G) ≃ (G × G) where
+/-- A pair of group elements replaced by their quotient and the second one. -/
+def fluxPairRelativeEquiv : (G × G) ≃ (G × G) where
   toFun p := (p.1 * p.2⁻¹, p.2)
   invFun p := (p.1 * p.2, p.2)
   left_inv p := by simp

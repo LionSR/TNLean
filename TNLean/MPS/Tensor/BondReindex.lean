@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixReindex
-import TNLean.MPS.Tensor.Defs
-import QICLean.Channel.Irreducible.InvariantProjection
-import TNLean.MPS.Tensor.Overlap
+module
+
+public import QICLean.Algebra.Matrix.MatrixReindex
+public import TNLean.MPS.Tensor.Defs
+public import QICLean.Channel.Irreducible.InvariantProjection
+public import TNLean.MPS.Tensor.Overlap
 
 /-!
 # Bond-dimension reindexing of matrix product tensors
@@ -28,6 +30,8 @@ matrix product vectors, overlaps, injectivity, irreducibility, the left-canonica
 trace-preserving condition `∑ Aᵢ† Aᵢ = I`, and gauge-phase equivalence.
 
 -/
+
+@[expose] public section
 
 open MPTensor
 

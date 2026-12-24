@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.MatrixAlgebra.SkolemNoether
-import TNLean.MPS.CanonicalForm.TraceQuotient.FiniteRingTraceAlgebra
-import TNLean.MPS.Symmetry.GappedPath.ExactMPSPhaseGaugeInvariance
+module
+
+public import QICLean.Algebra.MatrixAlgebra.SkolemNoether
+public import TNLean.MPS.CanonicalForm.TraceQuotient.FiniteRingTraceAlgebra
+public import TNLean.MPS.Symmetry.GappedPath.ExactMPSPhaseGaugeInvariance
 
 /-!
 # Reconstruction of injective tensors from two finite rings
@@ -28,6 +30,8 @@ Section II.F.2, lines 953–993. The classification along paths does not use con
 canonical realization through a changing minimal bond dimension; see
 `docs/paper-gaps/spc11_spt_interpolation_upper_range.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

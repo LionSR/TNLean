@@ -3,18 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.ProjectorFactorization.LiebRobinson
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import TNLean.MPS.AreaLaw.ProjectorFactorization.AreaLaw
-import QICLean.Analysis.Norm.MatrixL2Contraction
-import QICLean.Analysis.Norm.ContractionChain
-import QICLean.Analysis.Norm.ApproximateProjector
-import QICLean.Channel.Schmidt.Decomposition
-import QICLean.Analysis.Norm.RootChannel
-import QICLean.Analysis.TraceInequality.TraceMulBound
-import QICLean.ManyBody.Entropy.Filter.Stationarity
-import TNLean.MPS.Tensor.VaryingBond.OpenMPS
-import Mathlib.Analysis.Complex.ExponentialBounds
+module
+
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.LiebRobinson
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.AreaLaw
+public import QICLean.Analysis.Norm.MatrixL2Contraction
+public import QICLean.Analysis.Norm.ContractionChain
+public import QICLean.Analysis.Norm.ApproximateProjector
+public import QICLean.Channel.Schmidt.Decomposition
+public import QICLean.Analysis.Norm.RootChannel
+public import QICLean.Analysis.TraceInequality.TraceMulBound
+public import QICLean.ManyBody.Entropy.Filter.Stationarity
+public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+public import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # Hastings' entropy bound with an interaction-proportional velocity
@@ -43,6 +45,8 @@ It also contains the following results.
 * `TNLean.MPS.AreaLaw.Hastings.exists_regionEntropy_prefix_le_printed`: the entropy bound for an
   enlarged Lieb–Robinson length.
 -/
+
+@[expose] public section
 
 section PrintedAreaLaw
 

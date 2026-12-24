@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import TNLean.MPS.Tensor.Defs
-import QICLean.Algebra.Matrix.KroneckerEmbed
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import TNLean.MPS.Tensor.Defs
+public import QICLean.Algebra.Matrix.KroneckerEmbed
 
 /-!
 # Quadratic reconstruction system for the translation-invariant canonical form
@@ -56,6 +58,8 @@ theorem `thm-uniq`, the two lemmas formalized below: the chain-combination lemma
   the internal chain of intertwiners comparing two solutions of system (S),
   the first step of the reconstruction proof (lines 1167-1176).
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

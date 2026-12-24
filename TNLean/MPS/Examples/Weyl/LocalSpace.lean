@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Weyl.WeylWords
-import TNLean.MPS.Tensor.GroundSpace.GroundSpace
+module
+
+public import TNLean.MPS.Examples.Weyl.WeylWords
+public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
 
 /-!
 # The local Weyl boundary space
@@ -18,6 +20,8 @@ intersection and all-volume uniqueness remain separate obligations.
 Source context: SPWC10, arXiv:0909.5347, Theorem 5, main.tex lines 850--880;
 see `docs/audits/2026-10-29_weyl_short_volume_candidate.md`.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped BigOperators

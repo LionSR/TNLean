@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.OperatorProduct.CompleteZipperFusionOfCompression
-import TNLean.MPS.Operator.Product.BlockOp
-import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
-import TNLean.MPS.Operator.Boundary.BoundaryBlockFusion
-import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
+module
+
+public import TNLean.MPS.FundamentalTheorem.OperatorProduct.CompleteZipperFusionOfCompression
+public import TNLean.MPS.Operator.Product.BlockOp
+public import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+public import TNLean.MPS.Operator.Boundary.BoundaryBlockFusion
+public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
 
 /-!
 # Complete zipper fusion families after blocking
@@ -62,6 +64,8 @@ This is the common-blocking step in Garre-Rubio, Lootens and Molnár,
 arXiv:2203.12563v3, Appendix A, using the block-injectivity theorem of
 arXiv:1606.00608, lines 317--345.
 -/
+
+@[expose] public section
 
 open MPTensor
 

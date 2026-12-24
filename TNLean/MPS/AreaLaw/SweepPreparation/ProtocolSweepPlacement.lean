@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepMiddle
-import TNLean.Network.DistributedContraction.DistributedOperatorContraction
-import Mathlib.Data.Nat.Dist
-import Mathlib.Data.Fintype.Card
-import Mathlib.Tactic.NormNum
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import TNLean.Network.SampledApproximation.DistributedGateMapConstruction
+module
+
+public import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepMiddle
+public import TNLean.Network.DistributedContraction.DistributedOperatorContraction
+public import Mathlib.Data.Nat.Dist
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import TNLean.Network.SampledApproximation.DistributedGateMapConstruction
 
 /-!
 # Placement of the actual compressed middle links on the chain
@@ -45,6 +47,8 @@ as a premise.
 Source: one-dimensional note, Part II, proof of Theorem B,
 part2b_mps_protocol.tex:594–614 and order of constants:626–632.
 -/
+
+@[expose] public section
 
 section
 

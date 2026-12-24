@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Symmetry.Phases.ConjugationGaugeSign
-import TNLean.MPS.MPU.Symmetry.Phases.SymmetryPathCriterion
+module
+
+public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationGaugeSign
+public import TNLean.MPS.MPU.Symmetry.Phases.SymmetryPathCriterion
 
 /-!
 # Equivalence under conjugation is the case of `corconj`
@@ -48,6 +50,8 @@ When one of the ranks is odd, only Case I occurs and all such MPUs are equivalen
 (Corollary `cor:all-equivalent-under-conjugation`), so the proposition needs no
 parity hypothesis.
 -/
+
+@[expose] public section
 
 section
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.FixedAdjoint
-import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
+module
+
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.FixedAdjoint
+public import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
 
 /-!
 # Cyclic-sector relations for blocked tensors
@@ -35,6 +37,8 @@ iteration lemmas below.
 
 matrix product states, cyclic sectors, peripheral spectrum, blocking
 -/
+
+@[expose] public section
 
 open MPTensor
 open scoped Matrix BigOperators ComplexOrder MatrixOrder

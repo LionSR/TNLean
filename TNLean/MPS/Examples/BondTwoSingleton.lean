@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.BondTwoSingleton.BondTwoSingletonBaseModel
-import TNLean.MPS.Examples.BondTwoSingleton.BondTwoSingletonGramBoundary
-import TNLean.MPS.Examples.BondTwoSingleton.BondTwoSingletonPhysicalGauge
-import TNLean.MPS.Examples.BondTwoSingleton.LengthDependentRFPExample
+module
+
+public import TNLean.MPS.Examples.BondTwoSingleton.BondTwoSingletonBaseModel
+public import TNLean.MPS.Examples.BondTwoSingleton.BondTwoSingletonGramBoundary
+public import TNLean.MPS.Examples.BondTwoSingleton.BondTwoSingletonPhysicalGauge
+public import TNLean.MPS.Examples.BondTwoSingleton.LengthDependentRFPExample
 
 /-!
 # The bond-two singleton model

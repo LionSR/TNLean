@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Uncle.UncleKernelConditions
-import TNLean.MPS.Tensor.Overlap
-import Mathlib.Analysis.InnerProductSpace.Spectrum
-import TNLean.MPS.ParentHamiltonian.Uncle.UncleTrialOverlap
-import QICLean.Spectral.Eigenvalue.PositiveRayleighEigenvalue
+module
+
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleKernelConditions
+public import TNLean.MPS.Tensor.Overlap
+public import Mathlib.Analysis.InnerProductSpace.Spectrum
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleTrialOverlap
+public import QICLean.Spectral.Eigenvalue.PositiveRayleighEigenvalue
 
 /-!
 # The finite variational spectral step for the uncle Hamiltonian
@@ -39,6 +41,8 @@ estimates remain explicit inputs here.
 
 Source: arXiv:1210.6613, proof of Theorem thm:gapless, lines 1302–1314.
 -/
+
+@[expose] public section
 
 section
 

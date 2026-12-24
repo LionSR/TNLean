@@ -3,13 +3,15 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2NonSplit
-import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Split
-import TNLean.MPS.Tensor.Words.ScaledNormality
-import TNLean.MPS.Operator.Product.DirectSum
-import TNLean.MPS.Operator.Product.OperatorProduct
-import TNLean.MPS.Operator.PairAlphabet
-import QICLean.Kraus.BlockingTransfer
+module
+
+public import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2NonSplit
+public import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Split
+public import TNLean.MPS.Tensor.Words.ScaledNormality
+public import TNLean.MPS.Operator.Product.DirectSum
+public import TNLean.MPS.Operator.Product.OperatorProduct
+public import TNLean.MPS.Operator.PairAlphabet
+public import QICLean.Kraus.BlockingTransfer
 
 /-!
 # Anomalous `ℤ/2 × ℤ/2` symmetry: the condensation defect and its stacked compression
@@ -85,6 +87,8 @@ The fusion signs, the defect identity and the stacked compression datum were fir
 `Notes/OpenProblemsTN/checks/asym_z2z2_typeIII_verify.py`; they are verification records, not
 the source.
 -/
+
+@[expose] public section
 
 noncomputable section
 

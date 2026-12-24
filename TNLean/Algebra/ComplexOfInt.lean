@@ -3,7 +3,9 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Algebra.Matrix.ComplexOfRing
+module
+
+public import QICLean.Algebra.Matrix.ComplexOfRing
 
 /-!
 # Integer matrices over the complex numbers
@@ -15,6 +17,8 @@ arithmetic are the instances at that homomorphism of the general statements of
 with,
 two of them phrased through the integer cast.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.Correlation.DecayingCorrelations
-import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
-import TNLean.MPS.FundamentalTheorem.SectorBNT.NormalGauge
-import TNLean.MPS.CanonicalForm.Correlation.PhysicalCorrelationDecay
-import TNLean.MPS.CanonicalForm.Correlation.PhysicalCorrelationJordan
+module
+
+public import TNLean.MPS.CanonicalForm.Correlation.DecayingCorrelations
+public import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
+public import TNLean.MPS.FundamentalTheorem.SectorBNT.NormalGauge
+public import TNLean.MPS.CanonicalForm.Correlation.PhysicalCorrelationDecay
+public import TNLean.MPS.CanonicalForm.Correlation.PhysicalCorrelationJordan
 
 /-!
 # Physical correlations with left and right fixed matrices
@@ -43,6 +45,8 @@ factors. The decay bound uses a strictly larger rate without assuming diagonaliz
 Jordan expansions retain polynomial weights and finite zero-eigenvalue transients; see
 `docs/paper-gaps/cpgsv21_correlator_diagonalizable_expansion.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

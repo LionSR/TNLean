@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Replica.BandMetric.LeafMeasure
-import QICLean.ManyBody.Replica.BandMetric.Energy
-import QICLean.ManyBody.Replica.BandMetric.OldLeafIntegral
-import QICLean.ManyBody.Replica.BandMetric.SplitEntropy
-import TNLean.PEPS.AreaLaw.Collar.Defs
+module
+
+public import QICLean.ManyBody.Replica.BandMetric.LeafMeasure
+public import QICLean.ManyBody.Replica.BandMetric.Energy
+public import QICLean.ManyBody.Replica.BandMetric.OldLeafIntegral
+public import QICLean.ManyBody.Replica.BandMetric.SplitEntropy
+public import TNLean.PEPS.AreaLaw.Collar.Defs
 
 /-!
 # A scan round on the literal coherent sphere
@@ -22,6 +24,8 @@ No parameter-continuity or comparator assertion follows from fixed-parameter fin
 Source: *A two-dimensional area law from a global spectral gap*, Proposition 7.4,
 `06-transport.tex`, lines 364–434, and `08-scanner.tex`, lines 416–451.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix unitInterval
 open Matrix MeasureTheory Set

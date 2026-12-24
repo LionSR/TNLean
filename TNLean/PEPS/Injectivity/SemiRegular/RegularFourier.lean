@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Representation.Character.UnitaryAlgebra
-import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
-import QICLean.Representation.Character.DeltaPositive
+module
+
+public import QICLean.Representation.Character.UnitaryAlgebra
+public import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
+public import QICLean.Representation.Character.DeltaPositive
 
 /-!
 # Orthonormal Fourier rows of the finite regular representation
@@ -16,6 +18,8 @@ The proof transports the regular character identity from Mathlib’s group algeb
 representation and applies the unitary matrix-block decomposition.
 Source: SCP10, Section 4.1 and Section 7, lines 2992–3019.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 namespace TNLean.PEPS

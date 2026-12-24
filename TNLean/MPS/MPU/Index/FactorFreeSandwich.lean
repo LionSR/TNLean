@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.SimpleMPU.DoubleLayerContraction
-import TNLean.MPS.MPU.CanonicalForm.VirtualSandwich
+module
+
+public import TNLean.MPS.CanonicalForm.SimpleMPU.DoubleLayerContraction
+public import TNLean.MPS.MPU.CanonicalForm.VirtualSandwich
 
 /-!
 # Factor-free virtual sandwiching
@@ -29,6 +31,8 @@ continuous in $W$ without any continuity assumption on the chosen factors.
 The results do not deduce positivity from arbitrary factors, construct reduced
 representatives, or assert rank constancy.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalFilterTrimming
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalFilterTrimming
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
 
 /-!
 # Core spectral and trimming estimates for the 2-local affine filter
@@ -23,6 +25,8 @@ refinement of ALVV, arXiv:1602.08828v2, Figure `fig:algo1` (lines 1634–1640):
 4. `affineFilter_spectral_properties`: spectral invariance, projection commutation, norm bounds,
    and normalized reverse trajectory `h_0, …, h_τ ∈ G(c₀)` for `K = 1 - A⁻¹ • H`.
 -/
+
+@[expose] public section
 
 open ManyBody (interval mem_interval)
 open scoped BigOperators ComplexOrder MatrixOrder

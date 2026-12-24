@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Schmidt.Rank
-import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiLoopTensor
+module
+
+public import QICLean.Channel.Schmidt.Rank
+public import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiLoopTensor
 
 /-!
 # Schmidt-support realization of a positive Beigi loop
@@ -30,6 +32,8 @@ minimal virtual space is therefore its Schmidt support. This point is recorded i
 `minimalLoopCoordinateTensor`, `minimalLoopTensor`, `mpv_minimalLoopCoordinateTensor`,
 `mpv_minimalLoopTensor`.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -122,7 +126,7 @@ Source: Beigi, J. Phys. A 45 (2012) 025306, Section III, p. 4 (MPS observation),
 Section IV, equation (10) and the paragraph following it, with the
 Schmidt-support refinement recorded in
 `docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`. -/
-private noncomputable def loopSchmidtBridge (F : BeigiSectorGraphData A)
+noncomputable def loopSchmidtBridge (F : BeigiSectorGraphData A)
     (l : Loop F.edgeWeight) (i : Fin d) :
     Matrix (Fin (F.leftDim l.val)) (Fin (F.loopSchmidtRank l)) ℂ :=
   fun a α ↦

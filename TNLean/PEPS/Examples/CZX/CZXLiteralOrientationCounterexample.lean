@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Examples.CZX.CZX
+module
+
+public import TNLean.PEPS.Examples.CZX.CZX
 
 /-!
 # Literal printed bond orientation of the CZX PEPS fails to produce the plaquette state
@@ -59,6 +61,8 @@ torus graph has four distinct incident edges at every site; documented in
   *Two-dimensional symmetry-protected topological orders and their protected gapless edge
   excitations* (lines 317–321)
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

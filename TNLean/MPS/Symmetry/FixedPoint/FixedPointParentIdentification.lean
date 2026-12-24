@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.FixedPoint.BondProductEndpointGroundSpace
-import TNLean.MPS.Symmetry.FixedPoint.TwoSiteBondContraction
+module
+
+public import TNLean.MPS.Symmetry.FixedPoint.BondProductEndpointGroundSpace
+public import TNLean.MPS.Symmetry.FixedPoint.TwoSiteBondContraction
 
 /-!
 # The canonical parent interaction of the matrix-unit fixed point
@@ -22,6 +24,8 @@ penalty in Schuch--Pérez-García--Cirac, arXiv:1010.3732, Section II.D.2,
   Pérez-García, Cirac, *Classifying quantum phases using matrix product
   states and projected entangled pair states*, Section II.D.2
 -/
+
+@[expose] public section
 
 open scoped Matrix InnerProductSpace
 

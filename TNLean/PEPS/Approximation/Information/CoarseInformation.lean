@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Cells.CoarseRectangleTemplates
-import TNLean.PEPS.AreaLaw.SquareAreaLawSpecialization
-import TNLean.PEPS.AreaLaw.AmplificationProof
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+module
+
+public import TNLean.PEPS.Approximation.Cells.CoarseRectangleTemplates
+public import TNLean.PEPS.AreaLaw.SquareAreaLawSpecialization
+public import TNLean.PEPS.AreaLaw.AmplificationProof
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # Coarse information outside a sublinear collar
@@ -58,6 +60,8 @@ Proposition 3.4 of the polynomial-PEPS manuscript.
 
 Independently formalized from the manuscripts; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits SquareLatticeVertex)
 open scoped Matrix.Norms.L2Operator

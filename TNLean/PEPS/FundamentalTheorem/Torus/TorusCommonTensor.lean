@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import QICLean.Algebra.Combinatorics.DependentProducts
-import TNLean.PEPS.FundamentalTheorem.Torus.TorusFourLegTransformation
+module
+
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import QICLean.Algebra.Combinatorics.DependentProducts
+public import TNLean.PEPS.FundamentalTheorem.Torus.TorusFourLegTransformation
 
 /-!
 # A repeated injective tensor for a translation-invariant PEPS state
@@ -22,6 +24,8 @@ fixed torus size, gives exact equality of the represented vectors.
 
 Source: arXiv:1804.04964, lines 1207–1212 and 1891–1899.
 -/
+
+@[expose] public section
 
 noncomputable section
 

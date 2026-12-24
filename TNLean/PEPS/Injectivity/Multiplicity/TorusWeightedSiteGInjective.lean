@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Multiplicity.TorusBlockMultiplicityState
+module
+
+public import TNLean.PEPS.Injectivity.Multiplicity.TorusBlockMultiplicityState
 
 /-!
 # G-injectivity of the actual fourth-root-weighted site
@@ -20,6 +22,8 @@ the block dimensions are positive. This local assertion needs neither
 irreducibility nor unitarity; constructing the source's multiplicity-one
 semi-regular blocks remains the separate finite-group existence theorem.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix Kronecker

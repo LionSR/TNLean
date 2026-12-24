@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.HalfChain.HalfChainSpectrum
-import TNLean.MPS.CanonicalForm.Definitions
-import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
-import QICLean.Channel.Schwarz.Closure
-import QICLean.Channel.Irreducible.InvariantProjection
-import TNLean.MPS.CanonicalForm.TranslationInvariant
+module
+
+public import TNLean.MPS.Tensor.HalfChain.HalfChainSpectrum
+public import TNLean.MPS.CanonicalForm.Definitions
+public import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
+public import QICLean.Channel.Schwarz.Closure
+public import QICLean.Channel.Irreducible.InvariantProjection
+public import TNLean.MPS.CanonicalForm.TranslationInvariant
 
 /-!
 # Half-chain spectrum in the unital canonical convention
@@ -50,6 +52,8 @@ Source: PGVWC07, arXiv:quant-ph/0608197, Theorem 4 (lines 742–759),
 Condition C2 and its one-block context (lines 954–969), and Theorem 6
 (lines 987–993). The dual fixed point is normalized to trace one.
 -/
+
+@[expose] public section
 
 open MPTensor
 

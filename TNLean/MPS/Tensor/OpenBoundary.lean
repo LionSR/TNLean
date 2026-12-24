@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Defs
-import TNLean.MPS.Tensor.Overlap
+module
 
-import Mathlib.Data.Matrix.Mul
+public import TNLean.MPS.Tensor.Defs
+public import TNLean.MPS.Tensor.Overlap
+
+public import Mathlib.Data.Matrix.Mul
 
 /-!
 # Open-boundary matrix product states
@@ -45,6 +47,8 @@ real boundary vectors, so the bilinear and sesquilinear pairings agree there.
 * Cirac--Pérez-García--Schuch--Verstraete 2021, arXiv:2011.12127, lines
   2348--2362 (the open-boundary contraction `(l| A^{i_1} … A^{i_N} |r)`).
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

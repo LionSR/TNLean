@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Data.Nat.Log
-import QICLean.Circuit.Compile.SwapRouting
-import TNLean.MPS.MPU.Circuit.Bounds.PolynomialOverheadBounds
-import TNLean.MPS.MPU.Circuit.RankTwoCircuitRecursion
+module
+
+public import Mathlib.Analysis.Complex.ExponentialBounds
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Data.Nat.Log
+public import QICLean.Circuit.Compile.SwapRouting
+public import TNLean.MPS.MPU.Circuit.Bounds.PolynomialOverheadBounds
+public import TNLean.MPS.MPU.Circuit.RankTwoCircuitRecursion
 
 /-!
 # Exact circuits for qubit unitaries of consecutive operator cut rank at most two
@@ -33,6 +35,8 @@ with the same auxiliary space.
 Source: `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, Section 3
 (Theorem `thm:circuits`, following `RankTwoMPUCircuits2026`).
 -/
+
+@[expose] public section
 
 noncomputable section
 

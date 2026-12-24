@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.SemiRegular.TorusOrientedIncidentGInjectivity
-import TNLean.PEPS.Injectivity.Multiplicity.GraphInsertedBondState
-import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
-import TNLean.PEPS.Injectivity.TorusSector.TorusProjectorExpansion
+module
+
+public import TNLean.PEPS.ParentHamiltonian.SemiRegular.TorusOrientedIncidentGInjectivity
+public import TNLean.PEPS.Injectivity.Multiplicity.GraphInsertedBondState
+public import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
+public import TNLean.PEPS.Injectivity.TorusSector.TorusProjectorExpansion
 
 /-!
 # Actual native torus contractions as inserted graph contractions
@@ -16,6 +18,8 @@ ordered graph edge transposes its inserted matrix. Reindexing all virtual
 endpoint labels identifies the two actual contraction formulas.
 Source: SCP10, arXiv:1001.3807, equation `eq:2d:peps-with-ug-uh`.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 noncomputable section

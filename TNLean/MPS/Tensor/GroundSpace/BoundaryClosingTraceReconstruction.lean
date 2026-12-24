@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.GroundSpace.BoundaryClosing
-import TNLean.MPS.Tensor.GroundSpace.WrappingWindow
+module
+
+public import TNLean.MPS.Tensor.GroundSpace.BoundaryClosing
+public import TNLean.MPS.Tensor.GroundSpace.WrappingWindow
 
 /-!
 # Boundary block-window trace reconstruction
@@ -22,6 +24,8 @@ It also contains the following results.
   commutation and comparison of the two boundary-crossing restrictions; see
   `docs/paper-gaps/cpgsv21_normal_range_reduction.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

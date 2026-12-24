@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentationCuts
-import TNLean.MPS.CanonicalForm.OpenBoundary.OBCCanonicalConfigurations
-import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentationFactorization
-import Mathlib.LinearAlgebra.Basis.VectorSpace
+module
+
+public import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentationCuts
+public import TNLean.MPS.CanonicalForm.OpenBoundary.OBCCanonicalConfigurations
+public import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentationFactorization
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
 
 /-!
 # Actual prefix factors of an arbitrary open-boundary representation
@@ -31,6 +33,8 @@ Source: PGVWC07, arXiv:quant-ph/0608197, Theorem free-OBC and
 Eq. eq.lem.II.9, lines 461--522.
 -/
 
+@[expose] public section
+
 open ManyBody (interval cutMatrix cutRank RegionConfig ComplConfig)
 
 section
@@ -44,7 +48,8 @@ open MPSPreparation
 
 variable {d D N : ℕ} (B : OBCChainTensor d D N)
 
-private def prefixProduct (k : Fin (N + 1)) (u : RegionConfig (fun _ : Fin N ↦ Fin d)
+/-- The product of the site matrices of the first `k` sites at the configuration `u`. -/
+def prefixProduct (k : Fin (N + 1)) (u : RegionConfig (fun _ : Fin N ↦ Fin d)
     (interval N 0 k.val)) :
     Matrix (Fin D) (Fin D) ℂ :=
   (List.ofFn fun p : Fin k.val ↦ B.zeroPad (Fin.castLE (Nat.lt_succ_iff.mp k.isLt) p)

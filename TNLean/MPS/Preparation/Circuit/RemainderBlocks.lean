@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Tactic.Linarith
+module
+
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Tactic.Linarith
 
 /-!
 # Remainder-absorbing blocks
@@ -16,6 +18,8 @@ last block, as in arXiv:2307.01696, Supplemental Material, proof of Theorem 1.
 
 * [arXiv:2307.01696](https://arxiv.org/abs/2307.01696), Supplemental Material, proof of Theorem 1.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

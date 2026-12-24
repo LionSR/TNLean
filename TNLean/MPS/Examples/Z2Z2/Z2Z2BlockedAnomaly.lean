@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
-import TNLean.MPS.Tensor.Reduction.ReductionBlocking
-import TNLean.MPS.Examples.Z2Z2.Z2Z2AnomalyClass
-import TNLean.MPS.Operator.Product.BlockOp
-import TNLean.MPS.Transfer.Primitivity.RectangularSpan
+module
+
+public import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
+public import TNLean.MPS.Tensor.Reduction.ReductionBlocking
+public import TNLean.MPS.Examples.Z2Z2.Z2Z2AnomalyClass
+public import TNLean.MPS.Operator.Product.BlockOp
+public import TNLean.MPS.Transfer.Primitivity.RectangularSpan
 
 /-!
 # The original condensation symmetry after two-site blocking
@@ -36,6 +38,8 @@ fusion choice, and `KleinCocycleCompleteness` identifies the class.
 * `not_isMulCoboundary₃_omega_blockedFamily`: nontriviality of that class.
 * `raw_odd_square_ne_identity`: the retained obstruction on raw odd rings.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -156,19 +160,19 @@ private theorem block_neg (A : MPOTensor 4 1) :
 def blockedXFusionData :
     (GroupFamily.orderTwoFamily (eTensor.blockOp 2) (xTensor.blockOp 2)).FusionData :=
   GroupFamily.FusionData.orderTwo _ _ xXLeft xXRight
-    (block_pair_eq _ _ _ mulTensor_eTensor_eTensor)
-    (block_pair_eq _ _ _ (funext eXStacked_eq))
-    (block_pair_eq _ _ _ (funext xEStacked_eq))
-    (block_reduction _ _ _ xX_isReduction)
+    (by exact block_pair_eq _ _ _ mulTensor_eTensor_eTensor)
+    (by exact block_pair_eq _ _ _ (funext eXStacked_eq))
+    (by exact block_pair_eq _ _ _ (funext xEStacked_eq))
+    (by exact block_reduction _ _ _ xX_isReduction)
 
 /-- Explicit fusion witnesses for the blocked restriction to `{e,xy}`.
 The original square reduces to `−M_e`; its two-site block reduces to `M_e`. -/
 def blockedXyFusionData :
     (GroupFamily.orderTwoFamily (eTensor.blockOp 2) (xyTensor.blockOp 2)).FusionData :=
   GroupFamily.FusionData.orderTwo _ _ xyXyLeft xyXyRight
-    (block_pair_eq _ _ _ mulTensor_eTensor_eTensor)
-    (block_pair_eq _ _ _ (funext eXyStacked_eq))
-    (block_pair_eq _ _ _ (funext xyEStacked_eq))
+    (by exact block_pair_eq _ _ _ mulTensor_eTensor_eTensor)
+    (by exact block_pair_eq _ _ _ (funext eXyStacked_eq))
+    (by exact block_pair_eq _ _ _ (funext xyEStacked_eq))
     (by simpa only [block_neg] using block_reduction _ _ _ xyXy_isReduction)
 
 private theorem xCube_int (a : Fin 4 × Fin 4) :

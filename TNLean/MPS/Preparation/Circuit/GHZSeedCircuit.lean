@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
-import TNLean.MPS.Preparation.Circuit.GHZSeedRegisters
+module
+
+public import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
+public import TNLean.MPS.Preparation.Circuit.GHZSeedRegisters
 
 /-!
 # Coherent circuits from encoded GHZ sectors
@@ -21,6 +23,8 @@ unreported ancillary state or trace-out.
 
 * arXiv:2307.01696, eqs. (11), (16), and "Long-range MPS using measurements".
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor
 open scoped BigOperators ComplexOrder InnerProductSpace

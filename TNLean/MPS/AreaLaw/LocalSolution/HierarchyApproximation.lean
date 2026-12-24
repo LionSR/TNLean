@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LocalSolution.HierarchyRadius
-import TNLean.MPS.AreaLaw.LocalSolution.HierarchyEdges
-import TNLean.MPS.AreaLaw.LocalSolution.SupersiteFinalState
-import QICLean.Spectral.LowEnergy.HierarchyEnergy
+module
+
+public import TNLean.MPS.AreaLaw.LocalSolution.HierarchyRadius
+public import TNLean.MPS.AreaLaw.LocalSolution.HierarchyEdges
+public import TNLean.MPS.AreaLaw.LocalSolution.SupersiteFinalState
+public import QICLean.Spectral.LowEnergy.HierarchyEnergy
 
 /-!
 # The quantitative periodic hierarchy
@@ -26,6 +28,8 @@ These corrections are documented in
 `docs/paper-gaps/hastings05_hierarchical_projection.tex` and
 `docs/paper-gaps/hastings05_hierarchical_energy.tex`.
 -/
+
+@[expose] public section
 
 open Matrix QuantumCircuit
 open scoped Matrix.Norms.L2Operator InnerProductSpace

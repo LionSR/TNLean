@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Unitary.MatrixIsometryEntries
-import TNLean.MPS.Examples.NonCartesianSectors.NonCartesianActiveSectorCandidate
+module
+
+public import QICLean.Algebra.Unitary.MatrixIsometryEntries
+public import TNLean.MPS.Examples.NonCartesianSectors.NonCartesianActiveSectorCandidate
 
 /-!
 # Rigidity of the non-Cartesian sector tensor
@@ -15,6 +17,8 @@ physical-sector decomposition of the candidate to be one-dimensional.
 This construction concerns arXiv:1606.00608, Appendix C.2,
 Proposition `prop2to3`, lines 1740--1782.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder Matrix.Norms.Operator
 

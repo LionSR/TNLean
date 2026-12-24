@@ -3,17 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.SideSubdivision
-import QICLean.ManyBody.Sites.Dyadic.DyadicClosure
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.SideSubdivisionMask
-import Mathlib.Analysis.Convex.Topology
-import Mathlib.Analysis.Normed.Operator.Banach
-import Mathlib.Topology.Order.DenselyOrdered
-import Mathlib.Analysis.Convex.Combination
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFans
-import Mathlib.Analysis.Normed.Affine.AddTorsorBases
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.SideSubdivision
+public import QICLean.ManyBody.Sites.Dyadic.DyadicClosure
+public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.SideSubdivisionMask
+public import Mathlib.Analysis.Convex.Topology
+public import Mathlib.Analysis.Normed.Operator.Banach
+public import Mathlib.Topology.Order.DenselyOrdered
+public import Mathlib.Analysis.Convex.Combination
+public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFans
+public import Mathlib.Analysis.Normed.Affine.AddTorsorBases
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+public import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
 
 /-!
 # The eight open sectors of a midpoint-subdivided fan
@@ -40,6 +42,8 @@ It also contains the following results.
 * `TNLean.PEPS.AreaLaw.Geometry.cellFanPolygon_interior_nonempty_and_closure_eq`: nonempty interiors
   of dyadic fan triangles.
 -/
+
+@[expose] public section
 
 open ManyBody (IsAllowedSlope TemplatePolygon)
 

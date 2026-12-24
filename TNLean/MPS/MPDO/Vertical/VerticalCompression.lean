@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Kraus.NormalCommutant
-import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
-import TNLean.MPS.CanonicalForm.NormalBlocks.PeripheralTrace
-import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
-import TNLean.MPS.CanonicalForm.VerticalForm.FirstSiteSlice
+module
+
+public import QICLean.Kraus.NormalCommutant
+public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
+public import TNLean.MPS.CanonicalForm.NormalBlocks.PeripheralTrace
+public import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
+public import TNLean.MPS.CanonicalForm.VerticalForm.FirstSiteSlice
 
 /-!
 # Compressions of the vertically viewed tensor of a density operator
@@ -36,6 +38,8 @@ transferred to the letters by Lemma L.
 
 * Cirac, Pérez-García, Schuch, Verstraete, arXiv:1606.00608, Proposition 4.13, lines 1863--1921.
 -/
+
+@[expose] public section
 
 open MPSTensor
 

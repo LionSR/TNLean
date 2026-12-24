@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockIsometryState
-import TNLean.MPS.Preparation.BlockSum.OverlappingBlockError
-import QICLean.Analysis.Norm.NormedRingTelescoping
+module
+
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockIsometryState
+public import TNLean.MPS.Preparation.BlockSum.OverlappingBlockError
+public import QICLean.Analysis.Norm.NormedRingTelescoping
 
 /-!
 # Overlapping blocks of unequal lengths with arbitrary weights
@@ -80,6 +82,8 @@ Documented in `docs/paper-gaps/mswc24_measurement_preparation_scope.tex`.
   transformations and phases of matter*,
   arXiv:2103.13367, Supplemental Material, eqs. `final_eq` to `finished`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

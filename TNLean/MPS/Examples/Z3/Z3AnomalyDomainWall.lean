@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicClass
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorCohomology
-import TNLean.MPS.Examples.Z3.Z3AnomalyClass
+module
+
+public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicClass
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorCohomology
+public import TNLean.MPS.Examples.Z3.Z3AnomalyClass
 
 /-!
 # The `ℤ₃` representation `{1, U, U†}`: domain-wall phase and cocycle class
@@ -38,6 +40,8 @@ on the same side.
 - [arXiv:2405.00439](https://arxiv.org/abs/2405.00439) -- Garre-Rubio, Schuch,
   *Fractional domain wall statistics in spin chains with anomalous symmetries*
 -/
+
+@[expose] public section
 
 noncomputable section
 

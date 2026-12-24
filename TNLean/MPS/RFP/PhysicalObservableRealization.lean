@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTOrthogonality
-import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
+module
+
+public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTOrthogonality
+public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
 
 /-!
 # Physical observables from simultaneous block injectivity
@@ -15,6 +17,8 @@ argument of arXiv:1606.00608, lines 1250--1258. A simultaneous word span allows
 one physical observable to select one BNT basis sector and one virtual matrix
 unit on both sides of the inserted transfer map.
 -/
+
+@[expose] public section
 
 open MPTensor
 

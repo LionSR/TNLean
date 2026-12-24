@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Word.OrderedProduct
-import QICLean.Algebra.Combinatorics.TupleEquiv
-import TNLean.MPS.MPDO.Fusion.BNTFusionTensorClause
-import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
-import TNLean.MPS.MPDO.TopologicalForm.TopologicalProjectorRecursion
+module
+
+public import QICLean.Algebra.Word.OrderedProduct
+public import QICLean.Algebra.Combinatorics.TupleEquiv
+public import TNLean.MPS.MPDO.Fusion.BNTFusionTensorClause
+public import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
+public import TNLean.MPS.MPDO.TopologicalForm.TopologicalProjectorRecursion
 
 /-!
 # Density decomposition by recursive fusion histories
@@ -43,6 +45,8 @@ separate exact reconstruction requires the discarded complement to be a zero sec
 `singleKrausMap_conjTranspose_verticalCoisometry_topologicalDensityOperatorSucc_eq_mpo`,
 `HasTopologicalDensityDecomposition`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker ComplexOrder
 

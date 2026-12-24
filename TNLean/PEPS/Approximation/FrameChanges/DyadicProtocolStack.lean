@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Guides.DyadicSampledGuides
-import TNLean.PEPS.Approximation.Frames.SheetStackEndpoints
+module
+
+public import TNLean.PEPS.Approximation.Guides.DyadicSampledGuides
+public import TNLean.PEPS.Approximation.Frames.SheetStackEndpoints
 
 /-!
 # The sheets of the dyadic protocol and the sampled guides
@@ -27,6 +29,8 @@ defined for every labelling, and it is the reading of every labelling that has o
 * Polynomial-PEPS manuscript (September 24, 2026), Proposition 7.1 `prop:protocol`,
   `06-geometry.tex`, lines 21–23, 39–41, 69–80, 183–186 and 658–667.
 -/
+
+@[expose] public section
 
 noncomputable section
 

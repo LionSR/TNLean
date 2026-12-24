@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.MultiBlock.Running
-import TNLean.MPS.Examples.MultiBlock.SharpnessOneBlockGeneral
-import TNLean.MPS.FundamentalTheorem.Compression.UniquenessAllReductions
+module
+
+public import TNLean.MPS.Examples.MultiBlock.Running
+public import TNLean.MPS.Examples.MultiBlock.SharpnessOneBlockGeneral
+public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessAllReductions
 
 /-!
 # Two flags with one block
@@ -37,6 +39,8 @@ the first is not.
 
 *The asymmetric fundamental theorem of matrix product states*, Example 6.15.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

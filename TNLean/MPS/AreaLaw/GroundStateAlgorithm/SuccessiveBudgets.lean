@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.SizeBondTrimming
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BondTrimmingBound
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.FilterPolynomial
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.SizeBondTrimming
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BondTrimmingBound
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.FilterPolynomial
 
 /-!
 # Uniform budgets for successive viable sets
@@ -24,6 +26,8 @@ the conservative quantitative scope of Huang, arXiv:1406.6355v6, Section 5.4.
 Source: LVV13, arXiv:1307.5143v1, `algo53.tex`, Claims `c:2`, `c:trim`,
 `c:errorreduction`, lines 520--592, and the final induction, lines 652--678.
 -/
+
+@[expose] public section
 
 namespace TNLean.MPS.AreaLaw
 

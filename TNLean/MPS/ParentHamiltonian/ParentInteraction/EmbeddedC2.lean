@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+module
+
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
 
 /-!
 # Embedded fixed-window condition C2
@@ -23,6 +25,8 @@ The statements remain generic in \(L\). Setting \(L = l + 1\) and
 * Nachtergaele, arXiv:cond-mat/9410110, condition C2, lines 1043--1058;
   Theorem 2.1(i), lines 1119--1130; proof lines 1240--1248.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace MatrixOrder ComplexOrder
 

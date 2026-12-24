@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.Query
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.Query
 
 /-!
 # Valid oracles
@@ -21,6 +23,8 @@ every valid oracle; the cost model is recorded in `docs/paper-gaps/lvv13_cost_mo
 Source: LVV13, arXiv:1307.5143v1, `algo53.tex`, lines 219 and 484--487 (the solver is any
 polynomial-time solver of the convex programs), and the proof of Theorem 1, lines 652--678.
 -/
+
+@[expose] public section
 
 open ManyBody (interval ChainInteraction ChainSupport)
 

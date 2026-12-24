@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPO
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPO
 
 /-!
 # Bond-weight transport through the mixed endpoint action maps
@@ -17,6 +19,8 @@ one or both endpoint weights vanish.
 Source: Garre-Rubio–Lootens–Molnár, arXiv:2203.12563v3,
 `defAgamma` and `Agammasym`, lines 1584–1665.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.Chain
-import QICLean.ManyBody.Subspace.RegionalTensorMerge
+module
+
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import QICLean.ManyBody.Subspace.RegionalTensorMerge
 
 /-!
 # Merging viable spaces on adjacent physical intervals
@@ -24,6 +26,8 @@ true viability event retains the same fixed global target and the whole
 exterior of the parent interval. Source: ALVV, arXiv:1602.08828v2,
 Lemma `l:t`, lines 500–523. No adaptive probability conclusion is asserted.
 -/
+
+@[expose] public section
 
 section
 

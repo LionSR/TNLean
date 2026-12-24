@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Region.RegionBonds
-import TNLean.PEPS.Injectivity.Flux.RegularCyclePermutation
-import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleGlobalFluxMove
+module
+
+public import TNLean.PEPS.Graph.Region.RegionBonds
+public import TNLean.PEPS.Injectivity.Flux.RegularCyclePermutation
+public import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleGlobalFluxMove
 
 /-!
 # Physical cycle operations with a common tree background
@@ -22,6 +24,8 @@ and 2361–2415. This auxiliary chosen-tree statement does not identify a
 prescribed four-endpoint string braid or compare different crossing
 presentations. No coefficient, Gram or parent-Hamiltonian hypothesis is used.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.PreBialgebraDual.PreBialgebraDualWeakHopfAxioms
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfRealization
+module
+
+public import TNLean.MPS.Operator.PreBialgebraDual.PreBialgebraDualWeakHopfAxioms
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfRealization
 
 /-!
 # Böhm–Nill–Szlachányi C*-weak-Hopf axioms for multi-block `JointMixedFusionData`
@@ -35,6 +37,8 @@ and the first and second antipode axioms for unweighted `S(X) = (σ X)ᴴ` are e
 * Garre-Rubio--Lootens--Molnár, arXiv:2203.12563v3, Section 5 and Appendix B.
 * Molnár et al., arXiv:2204.05940v1, Sections 4 and 6.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker TensorProduct ComplexOrder
 open MPOTensor (PreBialgebraBoundaryStar PreBialgebraDual CompleteZipperFusionFamily

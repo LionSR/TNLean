@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.Registers.RegisterLayout
-import TNLean.MPS.MPU.Circuit.Bounds.TreeAmplificationGateBounds
-import QICLean.Circuit.Protocol.ZeroRegister.GateCount
-import TNLean.MPS.MPU.Circuit.Merging.EncodedUniformMergingCircuit
+module
+
+public import TNLean.MPS.MPU.Circuit.Registers.RegisterLayout
+public import TNLean.MPS.MPU.Circuit.Bounds.TreeAmplificationGateBounds
+public import QICLean.Circuit.Protocol.ZeroRegister.GateCount
+public import TNLean.MPS.MPU.Circuit.Merging.EncodedUniformMergingCircuit
 
 /-!
 # Uniform resource bounds for the exact interval construction
@@ -30,6 +32,8 @@ multiplier at most twice the bond bound plus one.
 Source: the resource calculation in §5 of
 `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`.
 -/
+
+@[expose] public section
 
 section
 

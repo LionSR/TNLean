@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentFiveRegionResidual
-import QICLean.Analysis.Order.LowEnergyPerturbation
-import QICLean.Analysis.Parameter.SpectralWindowPrecision
-import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
-import Mathlib.Algebra.Order.Floor.Semiring
-import Mathlib.Tactic.GCongr
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentFiveRegionResidual
+public import QICLean.Analysis.Order.LowEnergyPerturbation
+public import QICLean.Analysis.Parameter.SpectralWindowPrecision
+public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+public import Mathlib.Algebra.Order.Floor.Semiring
+public import Mathlib.Tactic.GCongr
 
 /-!
 # Buffered original low-energy targets at an independent clipping threshold
@@ -43,6 +45,8 @@ arXiv:1602.08828v2, Theorem `t:aisgapless`, lines 1027–1041.
 The fixed-bandwidth scalar theorem discharges its explicit residual budget.
 There is no assumption on a global spectral gap.
 -/
+
+@[expose] public section
 
 section
 

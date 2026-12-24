@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedUnitaryGauge
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointAdjointObstruction
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedUnitaryGauge
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointAdjointObstruction
 
 /-!
 # Canonical form with a non-unitary `ℤ₂` representation and non-unitary gauge
@@ -28,6 +30,8 @@ lines 1240–1246; Pérez-García–Wolf–Sanz–Verstraete–Cirac, arXiv:0802
 Lemma 1 and Theorem 2; see
 `docs/paper-gaps/glm23_mixed_path_parent_commutation.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 

@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.ViableSet.Basic
-import TNLean.MPS.Tensor.OpenMPS.SupportedCutRank
-import QICLean.Analysis.FunctionalCalculus.ModularExpectation
-import Mathlib.Analysis.Matrix.Hermitian
-import QICLean.Channel.Schmidt.Rank
-import QICLean.Analysis.Norm.ExpectationOverlap
-import QICLean.Analysis.Norm.MatrixToEuclidean
-import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
+module
+
+public import TNLean.MPS.AreaLaw.ViableSet.Basic
+public import TNLean.MPS.Tensor.OpenMPS.SupportedCutRank
+public import QICLean.Analysis.FunctionalCalculus.ModularExpectation
+public import Mathlib.Analysis.Matrix.Hermitian
+public import QICLean.Channel.Schmidt.Rank
+public import QICLean.Analysis.Norm.ExpectationOverlap
+public import QICLean.Analysis.Norm.MatrixToEuclidean
+public import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
 
 /-!
 # The error-reduction step for viable sets
@@ -81,6 +83,8 @@ overlap loss `4 η / c`. The theorem
   step 4, lines 568–575; Claim `c:errorreduction`, lines 580–581, and its proof, lines 583–592;
   the properties of `A` and the bound `e:cutdown`, lines 602–604.
 -/
+
+@[expose] public section
 
 open Matrix
 open ManyBody (interval)

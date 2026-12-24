@@ -3,17 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Sites.Dyadic.DyadicClosure
-import QICLean.ManyBody.Sites.Template.Defs
-import Mathlib.Topology.MetricSpace.HausdorffDistance
-import TNLean.PEPS.AreaLaw.BirthRegions.Layers.ScaleSeparation
-import QICLean.ManyBody.Sites.Dyadic.DyadicLayers
-import QICLean.ManyBody.Sites.Dyadic.DyadicRefinement
-import Mathlib.Data.Nat.Find
-import Mathlib.Order.Monotone.Basic
-import TNLean.PEPS.AreaLaw.BirthRegions.Layers.DyadicScales
-import QICLean.ManyBody.Sites.Template.DistanceLayers
-import QICLean.ManyBody.Sites.Dyadic.LayerPartition
+module
+
+public import QICLean.ManyBody.Sites.Dyadic.DyadicClosure
+public import QICLean.ManyBody.Sites.Template.Defs
+public import Mathlib.Topology.MetricSpace.HausdorffDistance
+public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.ScaleSeparation
+public import QICLean.ManyBody.Sites.Dyadic.DyadicLayers
+public import QICLean.ManyBody.Sites.Dyadic.DyadicRefinement
+public import Mathlib.Data.Nat.Find
+public import Mathlib.Order.Monotone.Basic
+public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.DyadicScales
+public import QICLean.ManyBody.Sites.Template.DistanceLayers
+public import QICLean.ManyBody.Sites.Dyadic.LayerPartition
 
 /-!
 # Neighbouring dyadic layers and fine cells
@@ -39,6 +41,8 @@ of the later layers. The distances and partitions of the layers themselves are
 
 Independently proved from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (dyadicLayer dyadicLayer_dist_nonadjacent)
 

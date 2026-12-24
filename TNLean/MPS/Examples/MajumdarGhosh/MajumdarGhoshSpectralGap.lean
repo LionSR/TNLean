@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshOpenGap
+module
+
+public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshOpenGap
 
 /-!
 # Uniform spectral gap of the Majumdar–Ghosh chain and ring
@@ -27,6 +29,8 @@ Lifts the uniform even open-chain spectral gap `majumdarGhoshEvenOpenGap` from
   antiferromagnets*, Comm. Math. Phys. 115 (1988), 477–528.
 * Cirac, Pérez-García, Schuch, Verstraete, arXiv:2011.12127, Appendix A, lines 2397–2405.
 -/
+
+@[expose] public section
 
 open scoped Matrix MatrixOrder BigOperators InnerProductSpace ComplexOrder ComplexConjugate
 open Matrix Finset
@@ -240,7 +244,8 @@ private lemma isPositive_conj {E : Type*} [NormedAddCommGroup E] [InnerProductSp
     change 0 ≤ (⟪e (A (e.symm x)), x⟫_ℂ).re
     rw [← e.symm.inner_map_map, e.symm_apply_apply]; exact hA.2 _⟩
 
-private def cyclicShiftTwoEquiv (N : ℕ) [NeZero N] :
+/-- Translation of a periodic chain by two sites as a unitary map of its states. -/
+def cyclicShiftTwoEquiv (N : ℕ) [NeZero N] :
     EuclideanSpace ℂ (Cfg 2 N) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Cfg 2 N) :=
   LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ
     { toFun := fun σ j => σ (j - 2), invFun := fun σ j => σ (j + 2)

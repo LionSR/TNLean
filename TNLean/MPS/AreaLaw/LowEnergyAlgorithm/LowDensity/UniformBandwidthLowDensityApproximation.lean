@@ -3,17 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensityParameters
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensity
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ChebyshevNestedViability
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
-import TNLean.MPS.Tensor.OpenMPS.NormalizedSequentialApproximation
-import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
-import QICLean.Channel.Schmidt.ViableSubspaceSchmidtRank
-import QICLean.Analysis.Real.LogRankRounding
-import QICLean.Spectral.LowEnergy.ShiftedLowEnergyCoordinates
-import QICLean.Probability.Sampling.ViableSubspaceMinimum
-import QICLean.Analysis.Subspace.ViableSubspace
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensityParameters
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensity
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ChebyshevNestedViability
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
+public import TNLean.MPS.Tensor.OpenMPS.NormalizedSequentialApproximation
+public import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
+public import QICLean.Channel.Schmidt.ViableSubspaceSchmidtRank
+public import QICLean.Analysis.Real.LogRankRounding
+public import QICLean.Spectral.LowEnergy.ShiftedLowEnergyCoordinates
+public import QICLean.Probability.Sampling.ViableSubspaceMinimum
+public import QICLean.Analysis.Subspace.ViableSubspace
 
 /-!
 # Bandwidth-uniform sharp low-density fixed-cut and MPS approximation
@@ -41,6 +43,8 @@ and line 288. See `docs/paper-gaps/alvv16_low_energy_family_scope.tex`.
 * `TNLean.MPS.AreaLaw.exists_uniform_bandwidth_low_density_orthonormal_mps_basis`:
   bandwidth-uniform orthonormal MPS basis approximating the inner low-energy band.
 -/
+
+@[expose] public section
 
 open ManyBody (card_interval_le cutMatrix interval)
 open scoped BigOperators TensorProduct ComplexOrder MatrixOrder InnerProductSpace

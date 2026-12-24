@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Kraus.Blocking
-import QICLean.Kraus.Transfer
-import QICLean.Kraus.IrreducibleAction
-import TNLean.MPS.FundamentalTheorem.FixedLength.FixedLengthIntertwiner
-import TNLean.MPS.CanonicalForm.TranslationInvariant
-import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
-import TNLean.MPS.Transfer.Scaling
+module
+
+public import QICLean.Kraus.Blocking
+public import QICLean.Kraus.Transfer
+public import QICLean.Kraus.IrreducibleAction
+public import TNLean.MPS.FundamentalTheorem.FixedLength.FixedLengthIntertwiner
+public import TNLean.MPS.CanonicalForm.TranslationInvariant
+public import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
+public import TNLean.MPS.Transfer.Scaling
 
 /-!
 # Uniqueness of the translation-invariant canonical form at a fixed ring length
@@ -76,6 +78,8 @@ printed proof treats only this single-block case, since it uses
 * MPSTensor.pgvwc07_uniqueness_of_canonical_form_unitGaugePhaseEquiv - the
   same conclusion as a unit-modulus gauge-phase equivalence.
 -/
+
+@[expose] public section
 
 open MPTensor
 

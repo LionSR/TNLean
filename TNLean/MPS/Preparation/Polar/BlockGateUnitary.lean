@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Circuit.Gate.PartialIsometryDilation
-import TNLean.MPS.Tensor.VaryingBond.BlockUnitary
-import QICLean.Circuit.Compile.ChainUniversality
-import QICLean.Circuit.Model.UnitaryPlacement
+module
+
+public import QICLean.Circuit.Gate.PartialIsometryDilation
+public import TNLean.MPS.Tensor.VaryingBond.BlockUnitary
+public import QICLean.Circuit.Compile.ChainUniversality
+public import QICLean.Circuit.Model.UnitaryPlacement
 
 /-!
 # The unitary of one block after a change of basis of its input
@@ -39,6 +41,8 @@ product of at most `C q` gates on neighbouring sites, with
   derivation remains valid also for non-injective tensors `B`. In that case `P⁻¹` is understood
   as pseudo-inverse."), and Fig. 1.
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor
 open MPSChainTensor (eval)

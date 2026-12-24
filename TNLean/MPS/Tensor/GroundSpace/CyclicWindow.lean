@@ -3,8 +3,10 @@ Copyright (c) 2025 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
-import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
+module
+
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+public import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
 
 /-!
 # Cyclic window restrictions for periodic MPS chains
@@ -23,6 +25,8 @@ L consecutive sites, with the cyclic-window support and overlap relation.
 * `MPSTensor.cyclicWindowsOverlap_twoSite_cases` — two length-two windows
   overlap only when their starting sites agree or are cyclic neighbors.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 
