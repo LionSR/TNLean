@@ -37,7 +37,9 @@ phases and `Rep(S₃)` exactly the four listed ones rest on the classification o
 categories that it cites. Completeness is formalized at the level of the multiplicities: on one
 block here, and on any number of blocks for representations with the duality `M_{a*} = M_aᵀ` of
 a module category (`MPOTensor.exists_isNIMRepSummand_repS3`,
-`MPOTensor.exists_isNIMRepSummand_su24`). Documented in
+`MPOTensor.exists_isNIMRepSummand_su24`). The statements for the `L`-symbols, without the duality
+hypothesis, are `MPSTensor.MPOSymmetry.exists_permGaugeEquiv_repS3_of_isIndecomposable` and
+`MPSTensor.MPOSymmetry.exists_permGaugeEquiv_su24_of_isIndecomposable`. Documented in
 `docs/paper-gaps/glm23_reps3_su24_module_list.tex`.
 
 ## Main definitions

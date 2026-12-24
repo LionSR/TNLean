@@ -26,7 +26,6 @@ public import TNLean.MPS.Examples.Dimer.TwistedDimerMPDO
 public import TNLean.MPS.Examples.Dimer.TwistedDimerNotSimple
 public import TNLean.MPS.Examples.Dimer.TwistedDimerPairs
 public import TNLean.MPS.Examples.Dimer.TwistedDimerProductLaw
-public import TNLean.MPS.Examples.Dimer.TwistedDimerRefine
 public import TNLean.MPS.Examples.Dimer.TwistedDimerSymmetry
 public import TNLean.MPS.Examples.Dimer.TwistedDimerUnitaryFactorization
 public import TNLean.MPS.Examples.Dimer.TwistedDimerVerticalCF
@@ -47,9 +46,10 @@ symmetries are those of Sun 2025 (arXiv:2504.16985, line 182).
 
 ## General theorems instantiated
 
-* `MPOTensor.IsRFPViaTS` (density-operator renormalization fixed points): both `R` and `T`, and
-  the mixed-Bell bond factor of `T`, satisfy it through explicit Kraus channels;
-  arXiv:1606.00608, Definition 4.1.
+* `MPOTensor.isRFPViaTS_of_physClose2_eq_conj` (fixed points by insertion of a state): `R`, `T`
+  and the mixed-Bell bond factor of `T` are renormalization fixed points, since two sites are one
+  site with a bond state (and, for `T`, a uniform flag) inserted; arXiv:1606.00608,
+  Definition 4.1.
 * `MPTensor.IsCanonicalForm` and `MPSTensor.IsBasisOfNormalTensors` (canonical forms):
   the doubled-index tensors are in literal canonical form, and the flag sectors of `T` are a
   vertical basis of normal tensors; arXiv:1606.00608, eq. `II_CF1` and Proposition 4.13.

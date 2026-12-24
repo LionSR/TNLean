@@ -1274,35 +1274,62 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     gives $\tr H(X)=0$ for every $X\in\MD$.
 \end{proof}
 
-\begin{lemma}[Refinement from a supported Choi-face perturbation direction]
-    \label{lem:periodic_refinement_supported_choi_direction}
-    \lean{MPSTensor.isPRefinable_of_supported_annihilating_root_direction,
-        MPSTensor.isPRefinable_of_supported_anticommuting_root_direction}
+A root of small Kraus rank can be selected whenever sufficiently many roots lie on
+a common linear family. The reason is a dimension count in the positive cone.
+
+\begin{lemma}[Low-rank points of affine sections of the positive cone]
+    \label{lem:affine_section_low_rank}
+    \lean{Matrix.PosSemidef.exists_add_mem_rank_sq_le}
     \leanok
-    \uses{def:p_refinable}
+    Let $G\in\MN{r}$ be positive semidefinite and let $\mathcal V$ be a real
+    vector space of traceless Hermitian matrices in $\MN{r}$. Some $G+H$ with
+    $H\in\mathcal V$ is positive semidefinite with
+    $(\operatorname{rank}(G+H))^2\le r^2-\dim_{\R}\mathcal V$.
+\end{lemma}
+
+\begin{proof}\leanok
+    The matrices with the trace of $G$ whose class modulo
+    $\mathcal V\oplus\R\,\Id_r$ is that of $G$ form $G+\mathcal V$. These are
+    $1+(r^2-\dim_{\R}\mathcal V-1)$ real linear constraints on Hermitian
+    matrices, and a positive semidefinite solution of minimal rank $m$ satisfies
+    $m^2\le r^2-\dim_{\R}\mathcal V$
+    (Lemma~\ref{lem:peps_local_rank_reduction}): otherwise a traceless Hermitian matrix supported on
+    its range lies in $\mathcal V$, and one moves along it to the boundary of the
+    cone.
+\end{proof}
+
+\begin{lemma}[Root selection in a linear family]
+    \label{lem:periodic_refinement_null_family}
+    \lean{MPSTensor.isPRefinable_of_affine_root_family,
+        MPSTensor.isPRefinable_of_null_family}
+    \leanok
+    \uses{def:p_refinable,lem:affine_section_low_rank}
     Let $B$ have physical dimension $d$ and positive bond dimension $D$, let
-    $p\ge2$, and let $\mathcal F$ be a channel on $\MD$ with $\E_B=\mathcal F^p$
-    and $\operatorname{rank}C_{\mathcal F}\le d+1$. Let $\mathcal K$ be a
-    complex-linear endomorphism of $\MD$ with $\tr\mathcal K(X)=0$ for every
-    $X$, and suppose $C_{\mathcal F}=VGV^\dagger$ and
-    $C_{\mathcal K}=VJV^\dagger$ for an isometry $V^\dagger V=\Id_r$, a
-    positive definite $G\in\MN{r}$, and a nonzero Hermitian $J\in\MN{r}$. If
-    either $\mathcal F\mathcal K=\mathcal K\mathcal F=\mathcal K^2=0$, or else
-    $\mathcal F\mathcal K+\mathcal K\mathcal F=0$, $\mathcal K^2=0$, and
-    $\mathcal F^2\mathcal K=0$, then $B$ is $p$-refinable.
+    $p>0$, and let $\mathcal F$ be a completely positive map on $\MD$ with
+    $\E_B=\mathcal F^p$. Let $V$ be an isometry from $\C^r$ with
+    $C_{\mathcal F}\in V\MN{r}V^\dagger$, and let $\mathcal V$ be a real vector
+    space of complex-linear endomorphisms $\mathcal H$ of $\MD$ with
+    $C_{\mathcal H}=VJV^\dagger$ for a traceless Hermitian $J$. If
+    \begin{align}
+        (\mathcal F+\mathcal H)^p & =\E_B\quad(\mathcal H\in\mathcal V),
+        \qquad r^2<(d+1)^2+\dim_{\R}\mathcal V,
+        \notag
+    \end{align}
+    then $B$ is $p$-refinable. For $p\ge2$ the first condition holds if every
+    $\mathcal H\in\mathcal V$ satisfies
+    $\mathcal F\mathcal H+\mathcal H\mathcal F=0$, $\mathcal H^2=0$ and
+    $\mathcal F^2\mathcal H=0$.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:periodic_refinement_from_bounded_root}
-    In the annihilating case~\cite[``Channel rank reduction inside a supported Choi face'']{QICLean2026Blueprint},
-    and in the anticommuting case~\cite[``Channel rank reduction along a coupled direction'']{QICLean2026Blueprint},
-    yield a nonzero real $t$ such that $\mathcal F+t\mathcal K$ is a channel
-    with $(\mathcal F+t\mathcal K)^p=\mathcal F^p=\E_B$ and
-    $\operatorname{rank}C_{\mathcal F+t\mathcal K}<\operatorname{rank}C_{\mathcal F}\le d+1$.
-    Hence $\operatorname{rank}C_{\mathcal F+t\mathcal K}\le d$, so choosing a
-    minimal Kraus representation of $\mathcal F+t\mathcal K$ and applying
-    Lemma~\ref{thm:periodic_refinement_from_bounded_root} proves
-    $p$-refinability of $B$.
+    Apply Lemma~\ref{lem:affine_section_low_rank} to
+    $V^\dagger C_{\mathcal F}V$ and the matrices $J$. The resulting
+    $\mathcal F+\mathcal H$ is a completely positive root of $\E_B$ of Choi rank
+    at most $d$, and Lemma~\ref{thm:periodic_refinement_from_bounded_root}
+    applies. For the last assertion, expand $(\mathcal F+\mathcal H)^p$: the
+    square is $\mathcal F^2$, and $\mathcal F^2\mathcal H=0$ and
+    $\mathcal H\mathcal F^2=0$ remove $\mathcal H$ from all higher powers.
 \end{proof}
 
 \begin{definition}[Diagonal classical-channel endomorphism]
@@ -1691,48 +1718,27 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     $B$ is $2$-refinable.
 \end{proof}
 
-\begin{remark}
-    Lemmas~\ref{lem:periodic_qubit_refinement},
-    \ref{lem:periodic_single_block_subspace_product_expansion},
-    \ref{lem:periodic_quartic_and_reducible_quintic_root_rank},
-    \ref{lem:periodic_refinement_unital_root},
-    \ref{lem:periodic_refinement_irreducible_unital_transfer},
-    \ref{lem:periodic_refinement_projected_semigroup}, and
-    \ref{lem:periodic_refinement_supported_choi_direction}, together with
-    Theorem~\ref{thm:periodic_quartic_refinement_equivalence} and
-    Corollary~\ref{cor:periodic_multiblock_quartic_and_reducible_quintic_refinement},
-    establish the converse (and for all single- and multi-block targets of
-    bond dimension $D\le 4$, the full unconditional equivalence) of
-    \cite[Theorem~4.1]{DeLasCuevas2017Irreducible} across all qubit targets,
-    all faithful $D\le 4$ targets, all reducible faithful quintic roots, all
-    faithful multi-block roots of arbitrary bond dimension whose irreducible
-    blocks each have dimension at most four (showing that block-mixing
-    irreducibility of the root in
-    Lemma~\ref{lem:periodic_multiblock_dim_six_obstruction} is essential), and
-    explicit structural classes in higher dimension.
-    In the opposite direction,
-    Lemmas~\ref{lem:periodic_anticommuting_second_order_perturbation},
-    \ref{lem:periodic_multiblock_trace_rigidity_counterexample},
-    \ref{lem:periodic_nilpotent_deletion_positivity_obstruction},
-    \ref{lem:periodic_primitive_self_loop_rank_reduction},
-    \ref{lem:periodic_nonfaithful_qutrit_obstruction}, and
-    \ref{lem:periodic_multiblock_dim_six_obstruction} record the quadratic
-    obstruction to tangent deformations, the failure of trace-preservation
-    rigidity for multi-block targets, the failure of positivity under nilpotent
-    zero-eigenspace deletion, the persistence of rank-reducing alternative
-    roots for primitive unequal-reset families, the necessity of faithfulness
-    for supplied-root rank bounds at $D=3$, and the minimal multi-block
-    irreducible-form-II supplied-root rank drop at $D=6$. The
-    underlying channel-root rank bounds, irreducible-power rigidity theorems,
-    sparse positive-marginal couplings, connected word-space and orthogonal
-    noise decompositions, isolated- and coupled-corner perturbations, and
-    positive-pencil boundary reductions are formalized in the companion
-    quantum-channel blueprint~\cite{QICLean2026Blueprint}. The unrestricted
-    singular nonunital root-selection problem now remains open strictly for
-    irreducible channel roots at bond dimension $D\ge 4$ outside the
-    $(d-1,1)$-compressed class and for multi-block roots containing an
-    irreducible block of dimension at least four; see
-    \cite{gap:dccsp17_root_kraus_rank_thm41}.
+\begin{remark}[Bounding a root and selecting a root]
+    The converse of \cite[Theorem~4.1]{DeLasCuevas2017Irreducible} needs one root
+    with at most $d$ Kraus operators. The positive results fall into two groups.
+    Either \emph{every} root is bounded, as for invertible, irreducible unital and
+    small-dimensional targets, where $\mathcal F\mapsto\mathcal F^p$ cannot lower
+    the Choi rank; or a root is \emph{selected}, as in
+    Lemmas~\ref{lem:periodic_refinement_projected_semigroup}
+    and~\ref{lem:periodic_refinement_null_family}. The first route has a definite
+    limit: Lemma~\ref{lem:periodic_multiblock_dim_six_obstruction} gives an
+    eight-letter target in irreducible form~II with a root of rank nine, so a
+    bound for every root cannot hold beyond physical dimension seven. In all the
+    examples above in which the rank drops, another root of small rank exists.
+
+    Selection cannot proceed by discarding the action on the generalized zero
+    eigenspace, which may destroy positivity
+    (Lemma~\ref{lem:periodic_nilpotent_deletion_positivity_obstruction}), nor by
+    following an arbitrary tangent direction, since a solution of the linearized
+    equation may be obstructed at second order
+    (Lemma~\ref{lem:periodic_anticommuting_second_order_perturbation}). Whether a
+    bounded root always exists is open for $d\ge5$;
+    see~\cite{gap:dccsp17_root_kraus_rank_thm41}.
 \end{remark}
 
 \begin{lemma}[Arbitrarily large divisibility orders without a positive square root]
@@ -2165,6 +2171,19 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
         =\rho. \notag
     \end{align}
 \end{proof}
+
+The results on small dimension rest on one property of the Kraus span
+$S\subseteq\MN{D}$ of a root. The ranks of $\mathcal F$ and $\mathcal F^p$ are
+$\dim S$ and $\dim S^p$, so one wants $\dim S\le\dim S^p$. This inequality for the
+irreducible blocks of a root does not imply it for their direct sum. The remedy is
+to ask for more: every subspace $K\subseteq S$, not only $S$, should have at least
+as many dimensions after being multiplied by $p-1$ further factors of $S$ in all
+positions. This relative property passes to direct sums by induction on the number
+of blocks (Lemma~\ref{lem:periodic_multiblock_word_expansion_lifting}). For one
+irreducible block it follows once some power $S^q$ contains an invertible matrix
+and the finitely many powers $p\le q$ have been checked
+(Lemma~\ref{lem:periodic_word_expansion_criteria}). The dimension enters only
+through the lists of spaces of singular matrices for which an invertible matrix must be found in $S^2$ or $S^3$.
 
 \begin{definition}[Linearized word expansion and word-expanding subspaces]
     \label{def:periodic_word_expand_and_has_word_expansion}

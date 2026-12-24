@@ -65,9 +65,10 @@ The printed inequality is false on nondegenerate data. Replacing its plus
 sign by a minus sign gives (\ref{eq:swvc08_renyi_corrected}). For fixed
 $\alpha>1$ and $\delta<1$, the subtracted term is independent of chain
 length, so super-logarithmic entropy growth still rules out polynomial bond
-dimension. This note resolves the sign discrepancy, not the formalization
-of that approximation obstruction, which remains tracked in issue
-\href{https://github.com/LionSR/TNLean/issues/9857}{\#9857}.
+dimension. The corrected inequality for a block at the boundary of the chain
+is \leanid{TNLean.MPS.AreaLaw.IsOpenMPS.renyiEntropy_interval_add_log_error_le_log},
+and the exclusion of polynomial bond dimension is
+\leanid{TNLean.MPS.AreaLaw.not_isEfficientlyApproximableByMPS_of_superlogarithmic_renyi}.
 
 \bibliographystyle{alpha}
 \bibliography{references}

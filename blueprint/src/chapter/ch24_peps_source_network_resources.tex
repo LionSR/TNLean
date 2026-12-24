@@ -100,21 +100,21 @@ gate occurrences $G$, participant sets $C_g$, and roots $r_g\in C_g$.
     \lean{QuantumCircuit.Party.SourceCircuit.card_incidentSourceDensityLinks_le}
     \leanok
     \uses{def:peps_source_gate_root,def:compression_distributed_links,thm:peps_nonempty_gate_participation}
-    In \cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS}, if $b\in\N$,
-    $|C_g|\le b$ for all $g\in G$, and every party participates in at most $b$
-    gate occurrences, then at most $2b(b-1)$ density-network links are incident
+    In \cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS}, if $a,b\in\N$,
+    $|C_g|\le a$ for all $g\in G$, and every party participates in at most $b$
+    gate occurrences, then at most $2b(a-1)$ density-network links are incident
     to any party $p\in P$.
     % Source: 04-compression.tex, lines 581--588.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{thm:peps_source_gate_root_mem,thm:peps_nonempty_gate_participation,thm:compression_distributed_incidence_bound}
+    \uses{thm:peps_source_gate_root_mem,thm:peps_nonempty_gate_participation,thm:peps_separate_arity_incidence}
     By Lemmas~\ref{thm:peps_source_gate_root_mem}
     and~\ref{thm:peps_nonempty_gate_participation}, $r_g\in C_g$ and
     $|\{g\in G:p\in C_g\}|\le b$, so
-    Lemma~\ref{thm:compression_distributed_incidence_bound} gives the bound
-    $2b(b-1)$.
+    Lemma~\ref{thm:peps_separate_arity_incidence} gives the bound
+    $2b(a-1)$.
 \end{proof}
 
 \section{Finite coordinates for the local memories}
@@ -249,11 +249,11 @@ gate occurrences $G$, roots $r_g\in C_g$, and tagged star and sample links.
     \leanok
     \uses{thm:peps_actual_density_link_incidence,def:peps_physical_first_original_locality,thm:peps_physical_first_original_locality,thm:peps_source_only_resources}
     For an original circuit $W$ with expansion bound $(r,S)$, gate arity at most
-    $b$, and party participation at most $b$, the physical-first source
+    $a$, and party participation at most $b$, the physical-first source
     replacement $R$ at any tolerance $\delta>0$ in
     \cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS}
     (\texttt{04-compression.tex}, lines 140--142 and 581--588) has at most
-    $2b(b-1)$ density-network links incident to any party.
+    $2b(a-1)$ density-network links incident to any party.
 \end{lemma}
 
 \begin{proof}
@@ -262,9 +262,9 @@ gate occurrences $G$, roots $r_g\in C_g$, and tagged star and sample links.
     By Definition~\ref{def:peps_physical_first_original_locality} and
     Lemmas~\ref{thm:peps_physical_first_original_locality}
     and~\ref{thm:peps_source_only_resources},
-    $R$ inherits the gate arity and party participation bounds $\le b$, so
+    $R$ inherits the gate arity and party participation bounds, so
     Lemma~\ref{thm:peps_actual_density_link_incidence} gives the bound
-    $2b(b-1)$.
+    $2b(a-1)$.
 \end{proof}
 
 \begin{lemma}[A common original gate for the contraction endpoints]

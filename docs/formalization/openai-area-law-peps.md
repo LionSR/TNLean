@@ -106,7 +106,7 @@ one predicate `IsPlaneGroundState`; the outputs of the first two propositions fo
    `badHistory_power_le`) and shows that on good histories every ball is sampled with a fixed
    probability (`GoodSampling`). `Statuses/` bounds the regional entropies and sizes at each
    stage. `Rounds/` transports the replicated state through one round, at the cost
-   `FiniteFamilyTransportBound`.
+   `TensorPower.ReplicaTransport.transport_finite_family_explicit`.
 3. **Comparison of norms** (`CollarEntropy/NormComparisons/`, `ChargePoints/`): an upper and a
    lower estimate of the same replicated vector differ by the entropy at a selected charge minus
    its energy. The gap bounds the energy, and the scan's sampling bounds the entropy. This is the

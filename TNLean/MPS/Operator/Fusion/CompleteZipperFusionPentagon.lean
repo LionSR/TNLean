@@ -349,17 +349,6 @@ noncomputable def twoEdgeInversePrintedFMatrix (a b c d e : Λ) :
   Fus.pairToLeftAssocInversePrintedFMatrix a b c d e *
     Fus.rightAssocToPairInversePrintedFMatrix a b c d e
 
-private theorem rectangular_inverse_unique {l m : Type*}
-    [Fintype l] [Fintype m] [DecidableEq l] [DecidableEq m]
-    (A C : Matrix l m ℂ) (B : Matrix m l ℂ) (hAB : A * B = 1) (hBC : B * C = 1) :
-    A = C := by
-  calc
-    A = A * 1 := (Matrix.mul_one A).symm
-    _ = A * (B * C) := congrArg (A * ·) hBC.symm
-    _ = (A * B) * C := (Matrix.mul_assoc A B C).symm
-    _ = 1 * C := congrArg (· * C) hAB
-    _ = C := Matrix.one_mul C
-
 private theorem rightAssocToMiddleInverse_mul_middleToRightAssoc
     (a b c d e : Λ) :
     Fus.rightAssocToMiddleInversePrintedFMatrix a b c d e *
@@ -846,7 +835,7 @@ theorem threeEdgeInversePrintedFMatrix_eq_twoEdgeInversePrintedFMatrix
         Fus.twoEdgeInversePrintedFMatrix a b c d e = 1 := by
     rw [Fus.threeEdgePrintedFMatrix_eq_twoEdgePrintedFMatrix]
     exact hTwoRight
-  exact rectangular_inverse_unique _ _ _ hThreeLeft hThreeRight
+  exact (Matrix.right_inv_eq_left_inv hThreeRight hThreeLeft).symm
 
 /-- An entry of a product of two reindexed block-diagonal matrices.  The blocks of the first factor
 act on the second of its two multiplicity labels, those of the second factor on the first one.  If

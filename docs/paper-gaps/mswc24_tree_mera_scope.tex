@@ -29,68 +29,35 @@ polar decomposition of a two-site blocked map; it is an isometry exactly when
 that map is injective. For $d^2<D^2$ the lowest layer, a map from $\mathbb{C}^{D^2}$ to
 $(\mathbb{C}^d)^{\otimes2}$, cannot be an isometry at all.
 
-\section{The restrictions formerly adopted}
-The earliest formal statements (retired in Wave~T-13a once the all-length
-unequal-block network below was proved) assumed two things.
-\begin{enumerate}
-    \item The two-site blocked tensor of $A$ is injective. Then every layer
-          $V^{(i)}$ is an isometry: blocking the two-site blocked tensor
-          $V^{(1)}T_1$ twice gives $(V^{(1)})^{\otimes2}$ applied to $T_1$
-          blocked twice, so the two-site blocked tensor of $T_1$ is injective,
-          and so on up the tree.
-    \item The chain length is $N=M2^{k+1}$, so that the $M$ blocks of the
-          approximating state of eq.~(10) all have $q=2^{k+1}$ sites and the
-          tree of each block is complete.
-\end{enumerate}
-Under these assumptions the approximating state of eq.~(10) is exactly the state
-of the network with $k+1$ isometry layers, and its error against $\ket{\phi_N}$
-is at most $\varepsilon$ once $2^{k+1}\ge\xi\log(CN/\varepsilon)$, with
-$\xi=-1/\log t$ for a bound $0<t<1$ on the moduli of the subleading
-eigenvalues of the transfer map and $C$ depending on $A$ and $t$. For every
-number $M$ of blocks such a $k$ exists, and the least one satisfies
-$k\le\log_2\max(1,\xi\log(CN/\varepsilon))$.
+Trees of equal blocks give the source's network only when the two-site blocked
+tensor of $A$ is injective and $N=M2^{k+1}$ for the number $M$ of blocks. If one
+groups $s$ sites first, so that the blocked tensor is injective, the length must be
+$N=Ms2^{k+1}$, and the accuracy requires
+$2^{k+1}s\ge\xi\log(CN/\varepsilon)$ with $\xi$ the correlation length. For $N=2p$
+with $p$ odd only $k=0$ is then available, and the dimension $d^s$ of a grouped
+site grows with $N/\varepsilon$. Blocks of unequal length avoid both restrictions.
 
-\section{Intermediate equal-register construction (retired)}
-An intermediate stage grouped sites into \emph{registers} of $s$ sites, where
-$A$ blocked over $s$ sites is injective, removing the two-site injectivity
-restriction while retaining complete binary trees of equal registers on chain
-lengths $N=Ms2^{k+1}$. That equal-register precursor was retired once the
-all-length unequal-block construction below superseded it on every chain length.
-
-\section{The former chain-length restriction}
-The chain length is $N=Ms2^{k+1}$ with $k$ given by the threshold: the network
-consists of $M$ complete binary trees on equal registers. The layer count holds
-along the chain lengths so obtained, not for every fixed $N$ and $\varepsilon$
-with registers of bounded length: for $N=2p$ with $p$ odd only $k=0$ is
-available, so the threshold forces $s\ge\xi\log(CN/\varepsilon)/2$, and the
-dimension $d^s$ of the sites of the network grows with $N/\varepsilon$.
-
-\section{Resolution for every positive chain length}
-A sibling construction uses unequal positive blocks and distinct isometries
-at each vertex. Its tensors are actual binary trees:
-a leaf is an isometry from $\mathbb{C}^{D'^2}$ to a physical interval of at most
-$R$ sites, and a binary vertex is an isometry from $\mathbb{C}^{D'^2}$ to two
-copies of that space. A top unitary prepares the pair joining neighboring roots;
-all lower disentanglers are identities. Thus the state is an explicit tensor
-contraction, with internal dimensions at most $D^2$ and physical leaf dimensions
-at most $d^R$.\footnote{Formal declarations:
-    \leanid{MPSPreparation.IsometryTree},
-    \leanid{MPSPreparation.IsometryTree.matrix}, and
-    \leanid{MPSPreparation.IsometryTree.isIsometry_matrix}
-    in \doclink{TNLean/MPS/Preparation/Tree/IsometryTree};
-    \leanid{MPSPreparation.UnequalMERA},
-    \leanid{MPSPreparation.UnequalMERA.state}, and
-    \leanid{MPSPreparation.UnequalMERA.norm_state}
-    in \doclink{TNLean/MPS/Preparation/Tree/UnequalMERA}.}
+\section{Every positive chain length}
+The isometries now differ from vertex to vertex. The network consists of binary
+trees: a leaf is an isometry from $\mathbb{C}^{D'^2}$ to a physical interval of at
+most $R$ sites, and a binary vertex is an isometry from $\mathbb{C}^{D'^2}$ to two
+copies of that space. A top unitary prepares the pair joining neighbouring roots;
+all lower disentanglers are identities. The internal dimensions are at most $D^2$
+and the physical leaf dimensions at most $d^R$.\footnote{%
+    \leanid{MPSPreparation.IsometryTree} in
+    \doclink{TNLean/MPS/Preparation/Tree/IsometryTree} and
+    \leanid{MPSPreparation.UnequalMERA} in
+    \doclink{TNLean/MPS/Preparation/Tree/UnequalMERA}.}
 
 For every normal $A$ there are constants $R\ge1$ and $C\ge2$, chosen before
 $N$ and $\varepsilon$, such that, for every $\varepsilon>0$ and every positive
 $N$ with nonzero unnormalized periodic vector, there is a unit network with
 some $1\le D'\le D$,
 error at most $\varepsilon$, and total layer count bounded by
-\[
-    h+2\le C\bigl(1+\log(1+\max\{0,\log(N/\varepsilon)\})\bigr).
-\]
+\begin{align}
+    h+2 & \le C\bigl(1+\log(1+\max\{0,\log(N/\varepsilon)\})\bigr).
+    \label{eq:mswc24_tree_mera_layers}
+\end{align}
 The regularization makes the bound meaningful also for $N=1$ or
 $\varepsilon\ge1$; it is $O(\log\log(N/\varepsilon))$ in the large-size,
 small-error regime. For $D\ge1$, normality gives nonvanishing for all sufficiently large
@@ -100,7 +67,7 @@ hypothesis.\footnote{Formal declarations:
     \leanid{MPSPreparation.exists_unequalMERA_of_normal}
     in \doclink{TNLean/MPS/Preparation/Normal/TreeMERARegisters}.}
 The nonzero-state qualification is intrinsic to normalization, as recorded
-in the note on the nonzero-state condition.
+in \cite{gap:mswc24_depth_upper_bound_nonzero_state}.
 
 Choose a left-canonical representative and an injectivity length $s$, and set
 $R=4s$. Repeated floor/ceiling halving constructs a polar tree of coarse depth
@@ -112,8 +79,8 @@ isometry of that block.\footnote{Formal declaration:
 For the accuracy-selected logarithmic scale $q\le N$, take all but the last
 block of length $q$, with the last of length $q+N\bmod q<2q$.
 One common $h$ gives the fixed leaf bound $R$ for every tree.
-The contraction is the existing unequal-block approximating state, so its
-second-order error estimate applies. That estimate has rate
+The contraction is the approximating state of eq.~(10) for these unequal blocks,
+so its second-order error estimate applies. That estimate has rate
 $\exp(-2\gamma q/\xi)$ for every fixed $0<\gamma<1$; the proof uses
 $\gamma=1/2$.
 For $s\le N<q$, use one polar tree over $N$ and the normalized trace pair
@@ -123,8 +90,6 @@ on $N$; it is not required to be the fixed-point pair in this exact branch.
 For $N<s$, a single bounded leaf with $D'=1$ represents the state exactly.
 This finite set of short lengths does not enlarge $R$ with either $N$ or
 $\varepsilon$. For $\varepsilon>1$, a normalized product-state network suffices.
-These branches remove the restriction for every positive admissible length,
-including lengths below the accuracy-selected scale.
 
 \bibliographystyle{alpha}
 \bibliography{references}

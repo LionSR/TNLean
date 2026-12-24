@@ -166,9 +166,9 @@ theorem hamiltonian_parentChainInteraction_gap_of_fixedAmbient_c3
       ‖LinearMap.toContinuousLinearMap
         ((openIntervalGroundProjectionES A (l + 1) l N n).comp
           ((fixedAmbientNestedGroundProjectionsES A (l + 1) N).martingaleDifference n))‖ ≤ ε) :
-    ∀ μ : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (parentChainInteraction A (l + 1) N).hamiltonian) μ →
-        μ = 0 ∨ (((1 - ε * Real.sqrt ((l + 1 : ℕ) : ℝ)) ^ 2 : ℝ) : ℂ) ≤ μ := by
+    HasGapAboveKernel
+      (parentChainInteraction A (l + 1) N).hamiltonian ((1 - ε * Real.sqrt ((l + 1 : ℕ) : ℝ)) ^ 2)
+        := by
   let G := fixedAmbientNestedGroundProjectionsES A (l + 1) N
   let Q := fun n ↦ openIntervalGroundProjectionES A (l + 1) l N n
   let localHamiltonian := fun n ↦ Matrix.toEuclideanLin
@@ -218,9 +218,9 @@ theorem _root_.Kraus.HasComplementaryFixedPointGap.exists_hamiltonian_parentChai
     (hP : Kraus.HasComplementaryFixedPointGap A ρ) (hρ : ρ.PosDef) :
     ∃ l : ℕ, ∃ ε : ℝ, ∃ _hl : 1 < l, ∃ _hInj : Kraus.IsNBlkInjective A l,
       0 ≤ ε ∧ ε < 1 / Real.sqrt ((l + 1 : ℕ) : ℝ) ∧
-      ∀ N : ℕ, l + 1 ≤ N → ∀ μ : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin (parentChainInteraction A (l + 1) N).hamiltonian) μ →
-          μ = 0 ∨ (((1 - ε * Real.sqrt ((l + 1 : ℕ) : ℝ)) ^ 2 : ℝ) : ℂ) ≤ μ := by
+      ∀ N : ℕ, l + 1 ≤ N → HasGapAboveKernel
+        (parentChainInteraction A (l + 1) N).hamiltonian ((1 - ε * Real.sqrt ((l + 1 : ℕ) : ℝ)) ^ 2)
+          := by
   obtain ⟨l, ε, hl, hInj, hε, hεlt, hC3⟩ :=
     hP.exists_fixedAmbient_martingaleDifference_norm_lt_c3_threshold hρ
   exact ⟨l, ε, hl, hInj, hε, hεlt, fun N _ ↦

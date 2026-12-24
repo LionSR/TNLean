@@ -160,6 +160,23 @@ theorem mixedTransferSpectralRadius₂_lt_one_of_dim_ne_of_irreducible_TP
     (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily B hB_irr)
     hA_left hB_left hD
 
+/-- The mixed transfer map of two inequivalent irreducible left-canonical tensors has spectral
+radius less than one. Inequivalence is a condition only when the bond dimensions agree. -/
+theorem mixedMapSpectralRadius_lt_one_of_inequivalent_of_irreducible_TP
+    [NeZero D₁] [NeZero D₂]
+    (A : MPTensor α (Fin D₁)) (B : MPTensor α (Fin D₂))
+    (hA_irr : Kraus.IsIrreducibleFamily A) (hB_irr : Kraus.IsIrreducibleFamily B)
+    (hA_left : ∑ i : α, (A i)ᴴ * A i = 1)
+    (hB_left : ∑ i : α, (B i)ᴴ * B i = 1)
+    (hAB : ∀ h : D₁ = D₂, ¬ GaugePhaseEquiv (h ▸ A) B) :
+    Kraus.mixedMapSpectralRadius A B < 1 := by
+  by_cases hD : D₁ = D₂
+  · subst D₁
+    exact spectralRadius_mixedTransfer_lt_one_of_irreducible_TP
+      A B hA_irr hB_irr hA_left hB_left (hAB rfl)
+  · exact mixedTransferSpectralRadius₂_lt_one_of_dim_ne_of_irreducible_TP
+      A B hA_irr hB_irr hA_left hB_left hD
+
 /-- Overlap decay for irreducible left-canonical blocks of different bond dimensions. -/
 theorem mpvOverlap_tendsto_zero_of_dim_ne_of_irreducible_TP
     [NeZero D₁] [NeZero D₂]
@@ -275,17 +292,10 @@ theorem mixedMap_eigenvalue_norm_lt_one_of_normal_inequivalent
     (hAleft : IsLeftCanonical A) (hBleft : IsLeftCanonical B)
     (hneq : ∀ h : D₁ = D₂, ¬ GaugePhaseEquiv (h ▸ A) B) {μ : ℂ}
     (hμ : Module.End.HasEigenvalue (Kraus.mixedMapLM A B) μ) : ‖μ‖ < 1 := by
-  apply mixedMap_eigenvalue_norm_lt_one_of_spectralRadius_lt_one A B _ hμ
-  have hAi := Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A
-    (isIrreducibleFamily_of_isNormal A hA)
-  have hBi := Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily B
-    (isIrreducibleFamily_of_isNormal B hB)
-  by_cases hD : D₁ = D₂
-  · subst D₁
-    exact Kraus.mixedMapSpectralRadius_lt_one_of_irreducible_TP A B hAi hBi hAleft hBleft
-      (fun h => hneq rfl (gaugePhaseEquiv_of_krausGaugePhaseEquiv h))
-  · exact Kraus.mixedMapSpectralRadius_lt_one_of_dim_ne_of_irreducible_TP
-      A B hAi hBi hAleft hBleft hD
+  exact mixedMap_eigenvalue_norm_lt_one_of_spectralRadius_lt_one A B
+    (mixedMapSpectralRadius_lt_one_of_inequivalent_of_irreducible_TP A B
+      (isIrreducibleFamily_of_isNormal A hA) (isIrreducibleFamily_of_isNormal B hB)
+      hAleft hBleft hneq) hμ
 
 end MPSTensor
 

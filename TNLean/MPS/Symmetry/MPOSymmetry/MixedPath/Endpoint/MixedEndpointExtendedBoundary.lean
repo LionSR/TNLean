@@ -402,20 +402,6 @@ theorem mixedEndpoint_insertedBoundaryMap_injective
   insertedBoundaryMap_injective _ (isInjective_mixedEndpointBase A₀ A₁ h₀ h₁) _
     (bondInterpolationMatrix_ne_zero hD₀ hD₁ γ) hN
 
-/-- The extended mixed endpoint support has dimension `(D₀ + D₁)²` at every
-positive chain length. All real parameters are permitted, so in particular
-the whole closed interpolation interval is covered.
-Source: arXiv:2203.12563, Section 5, lines 1687–1692. -/
-theorem finrank_mixedEndpoint_extendedBoundarySupport
-    (A₀ : MPSTensor (D₀ * D₀) D₀) (A₁ : MPSTensor (D₁ * D₁) D₁)
-    (h₀ : Kraus.IsInjective A₀) (h₁ : Kraus.IsInjective A₁)
-    (hD₀ : 0 < D₀) (hD₁ : 0 < D₁) (γ : ℝ)
-    {N : ℕ} (hN : 0 < N) :
-    Module.finrank ℂ (insertedBoundaryMap (mixedEndpointBase A₀ A₁)
-      (bondInterpolationMatrix D₀ D₁ γ) N).range = (D₀ + D₁) * (D₀ + D₁) :=
-  finrank_range_insertedBoundaryMap _ (isInjective_mixedEndpointBase A₀ A₁ h₀ h₁) _
-    (bondInterpolationMatrix_ne_zero hD₀ hD₁ γ) hN
-
 /-- The actual extended mixed endpoint boundary maps vary continuously
 through both endpoints at every fixed chain length.
 Source: arXiv:2203.12563, Section 5, lines 1687–1692. -/
@@ -425,22 +411,6 @@ theorem continuous_mixedEndpoint_insertedBoundaryMap
       (bondInterpolationMatrix D₀ D₁ γ) N :=
   continuous_insertedBoundaryMap_family (fun _ => mixedEndpointBase A₀ A₁)
     continuous_const _ (continuous_bondInterpolationMatrix D₀ D₁) N
-
-/-- Orthogonal projection onto the extended mixed endpoint support is
-continuous at every positive chain length, including at the endpoints.
-The constant-rank assertion is derived from the endpoint tensors.
-Source: arXiv:2203.12563, Section 5, lines 1687–1692. -/
-theorem continuous_mixedEndpoint_extendedBoundarySupport_starProjection
-    (A₀ : MPSTensor (D₀ * D₀) D₀) (A₁ : MPSTensor (D₁ * D₁) D₁)
-    (h₀ : Kraus.IsInjective A₀) (h₁ : Kraus.IsInjective A₁)
-    (hD₀ : 0 < D₀) (hD₁ : 0 < D₁) {N : ℕ} (hN : 0 < N) :
-    Continuous fun γ : ℝ => (insertedBoundaryMap (mixedEndpointBase A₀ A₁)
-      (bondInterpolationMatrix D₀ D₁ γ) N).range.starProjection :=
-  continuous_range_insertedBoundaryMap_starProjection
-    (fun _ => mixedEndpointBase A₀ A₁) continuous_const _
-    (continuous_bondInterpolationMatrix D₀ D₁)
-    (fun _ => isInjective_mixedEndpointBase A₀ A₁ h₀ h₁)
-    (bondInterpolationMatrix_ne_zero hD₀ hD₁) hN
 
 end MPOSymmetry
 end MPSTensor

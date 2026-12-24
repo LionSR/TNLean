@@ -137,6 +137,23 @@ blocks.
     normalization of a CPSV normal tensor.
 \end{proof}
 
+\begin{lemma}[Unit modulus of the phase between matrix product vectors]
+    \label{lem:mpv_phase_unit_modulus}
+    \lean{MPSTensor.norm_eq_one_of_mpv_eq_pow_mul}
+    \leanok
+    \uses{def:mpv,def:mpv_overlap}
+    Let $A$ and $B$ be tensors of possibly different bond dimensions, and let
+    $\zeta\in\C$ satisfy $\ket{V^{(N)}(B)}=\zeta^N\ket{V^{(N)}(A)}$ for every
+    $N>0$. If $|O_{AA}(N)|$ and $|O_{BB}(N)|$ converge to the same nonzero
+    limit, then $|\zeta|=1$.
+\end{lemma}
+
+\begin{proof}\leanok
+    For $N>0$, $|O_{BB}(N)|=|\zeta|^{2N}|O_{AA}(N)|$. The quotient of the two
+    self-overlaps tends to one, so $(|\zeta|^2)^N\to1$, which forces
+    $|\zeta|^2=1$.
+\end{proof}
+
 \begin{lemma}[Phase-equivalent normal tensors are gauge-phase equivalent]
     \label{thm:cpsv_normal_mpv_phase_gauge}
     \lean{MPTensor.IsNormalTensor.selfOverlap_tendsto_one}
@@ -155,10 +172,10 @@ blocks.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:cpsv_normal_tp_gauge,thm:rect_overlap_norm_one_dim_eq,thm:nt_overlap_norm_one_gauge}
+    \uses{lem:mpv_phase_unit_modulus,thm:cpsv_normal_tp_gauge,thm:rect_overlap_norm_one_dim_eq,thm:nt_overlap_norm_one_gauge}
     Applying Lemma~\ref{thm:cpsv_normal_tp_gauge} to both tensors, gauge
-    invariance of matrix product vectors preserves the phase relation, whose
-    self-overlap identities imply unit modulus for the phase. The resulting
+    invariance of matrix product vectors preserves the phase relation, and the
+    phase has unit modulus by Lemma~\ref{lem:mpv_phase_unit_modulus}. The resulting
     rectangular cross-overlap has norm tending to one. If the bond dimensions
     differed, Lemma~\ref{thm:rect_overlap_norm_one_dim_eq} would give a
     contradiction. Thus the bond dimensions agree, and the

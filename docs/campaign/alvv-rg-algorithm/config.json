@@ -94,18 +94,8 @@
     ]
   },
   "leanDirs": [
-    "TNLean/MPS/AreaLaw/ALVV",
-    "TNLean/MPS/AreaLaw/PhysicalDGEntropy.lean",
-    "TNLean/MPS/AreaLaw/PhysicalDGViability.lean",
-    "TNLean/MPS/AreaLaw/DGEntropyParameters.lean",
-    "TNLean/MPS/AreaLaw/PhysicalChebyshevViability.lean",
-    "TNLean/MPS/AreaLaw/FiveRegionHamiltonian.lean",
-    "TNLean/MPS/AreaLaw/FiveRegionTruncationResidual.lean",
-    "TNLean/MPS/AreaLaw/RegionalTruncationResidual.lean",
-    "TNLean/MPS/AreaLaw/ShortRegionViableFamily.lean",
-    "TNLean/MPS/AreaLaw/PolynomialFilterParameters.lean",
-    "TNLean/MPS/AreaLaw/TwoWindowPolynomialRank.lean",
-    "TNLean/MPS/AreaLaw/TwoWindowPolynomialMPOFamily.lean",
+    "TNLean/MPS/AreaLaw/LowEnergyAlgorithm",
+    "TNLean/MPS/AreaLaw/Spectral",
     "TNLean/MPS/AreaLaw/ViableSet/CollectiveTrimming.lean"
   ],
   "routes": [

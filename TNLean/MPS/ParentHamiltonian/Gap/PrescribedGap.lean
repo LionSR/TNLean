@@ -9,6 +9,7 @@ public import QICLean.Kraus.PrimitiveFixedPoint
 public import TNLean.MPS.CanonicalForm.BNT.Separation
 public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
 public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+public import TNLean.Algebra.HasGapAboveKernel
 import TNLean.MPS.ParentHamiltonian.Gap.PrescribedOpenGap
 import TNLean.MPS.ParentHamiltonian.Gap.Comparison.FiniteRangeKnabeGap
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
@@ -55,14 +56,11 @@ theorem hamiltonian_parentRingInteraction_gap_ge_one_sub_of_open_gap
     (A : MPTensor α (Fin D)) {R m : ℕ} (hR : 1 ≤ R) (hmR : R ≤ m)
     {η : ℝ} (hη : 0 < η) (hηone : η < 1)
     (hmη : 2 * ((R : ℝ) - 1) ^ 2 ≤ (m : ℝ) * η)
-    (hOpen : ∀ z : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (parentChainInteraction A R (m + R - 1)).hamiltonian) z →
-        z = 0 ∨ (((1 - η / 2 : ℝ)) : ℂ) ≤ z)
+    (hOpen : HasGapAboveKernel
+      (parentChainInteraction A R (m + R - 1)).hamiltonian ((1 - η / 2 : ℝ)))
     (N : ℕ) (hN : 2 * m ≤ N) :
     haveI : NeZero N := ⟨by omega⟩;
-    ∀ z : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (parentRingInteraction A R N).hamiltonian) z →
-        z = 0 ∨ (((1 - η) : ℝ) : ℂ) ≤ z := by
+    HasGapAboveKernel (parentRingInteraction A R N).hamiltonian (1 - η) := by
   have hR' : (1 : ℝ) ≤ R := by exact_mod_cast hR
   have hmR' : (R : ℝ) ≤ m := by exact_mod_cast hmR
   have hmpos : (0 : ℝ) < m := lt_of_lt_of_le zero_lt_one (hR'.trans hmR')
@@ -90,9 +88,7 @@ theorem _root_.Kraus.HasComplementaryFixedPointGap.eventually_parentRingInteract
     ∀ᶠ l : ℕ in atTop, ∀ (m : ℕ) (hm : l + 1 ≤ m),
       2 * (l : ℝ) ^ 2 ≤ (m : ℝ) * η →
       ∀ (N : ℕ) (hN : 2 * m ≤ N), haveI : NeZero N := ⟨by omega⟩;
-      ∀ z : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin (parentRingInteraction A (l + 1) N).hamiltonian) z →
-          z = 0 ∨ (((1 - η) : ℝ) : ℂ) ≤ z := by
+      HasGapAboveKernel (parentRingInteraction A (l + 1) N).hamiltonian (1 - η) := by
   filter_upwards [hP.eventually_openChain_groundProjection_defect_mul_sqrt_lt hρ
     (div_pos hη (by norm_num : (0 : ℝ) < 4))] with l hl
   obtain ⟨hl, hInj, ε, hε, hsmall, hDefect⟩ := hl
@@ -125,9 +121,7 @@ theorem eventually_hamiltonian_parentRingInteraction_gap_ge_one_sub_of_isNormal
     ∀ᶠ l : ℕ in atTop, ∀ (m : ℕ) (hm : l + 1 ≤ m),
       2 * (l : ℝ) ^ 2 ≤ (m : ℝ) * η →
       ∀ (N : ℕ) (hN : 2 * m ≤ N), haveI : NeZero N := ⟨by omega⟩;
-      ∀ z : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin (parentRingInteraction A (l + 1) N).hamiltonian) z →
-          z = 0 ∨ (((1 - η) : ℝ) : ℂ) ≤ z := by
+      HasGapAboveKernel (parentRingInteraction A (l + 1) N).hamiltonian (1 - η) := by
   obtain ⟨B, _, ρ, _, _, _, hP, hρ, hGS, _, _⟩ :=
     exists_hasComplementaryFixedPointGap_gauge_of_isNormal hA
   filter_upwards [hP.eventually_parentRingInteraction_gap_ge_one_sub hρ hη hηone]
@@ -150,11 +144,8 @@ theorem eventually_toTensorFromBlocks_hamiltonian_parentRingInteraction_gap_ge_o
     (hDistinct : BlocksNotGaugePhaseEquiv A)
     {η : ℝ} (hη : 0 < η) (hηone : η < 1) :
     ∀ᶠ p : ℕ in atTop, ∀ᶠ N : ℕ in atTop, ∀ [NeZero N],
-      ∀ z : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin
-          (parentRingInteraction
-            (toTensorFromBlocks (μ := μ) A) (2 * p) N).hamiltonian) z →
-          z = 0 ∨ (((1 - η) : ℝ) : ℂ) ≤ z := by
+      HasGapAboveKernel
+        (parentRingInteraction (toTensorFromBlocks (μ := μ) A) (2 * p) N).hamiltonian (1 - η) := by
   filter_upwards [eventually_ge_atTop 1,
     eventually_toTensorFromBlocks_hamiltonian_parentChainInteraction_gap_ge_one_sub_of_isNormal
       μ A hμ hNormal hDistinct (half_pos hη) (by linarith)] with p hp hOpen

@@ -6,9 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.PVBS.PVBS
-public import TNLean.MPS.Examples.PVBS.PVBSComplexPhaseGap
-public import TNLean.MPS.Examples.PVBS.PVBSCriticalGap
-public import TNLean.MPS.Examples.PVBS.PVBSCriticalMagnon
+public import TNLean.MPS.Examples.PVBS.PVBSOpenOneParticle
+public import TNLean.MPS.Examples.PVBS.PVBSPeriodicDispersion
 public import TNLean.MPS.Examples.PVBS.PVBSEnergyGap
 public import TNLean.MPS.Examples.PVBS.PVBSGroundSpace
 public import TNLean.MPS.Examples.PVBS.PVBSHamiltonian
@@ -58,8 +57,9 @@ open-chain phase-diagram dichotomy via Nachtergaele's martingale method and zero
 reduction, and the general multi-species periodic zero-parameter elimination, exact periodic vacuum
 uniqueness for all `N > n`, uniform multi-particle periodic spectral gap across all `N ≥ 2`, and
 complete periodic phase-diagram dichotomy for every `n`, every admissible exchange phase `η`, and
-every `q : Fin n → ℂ`; only the conjectured exact thermodynamic gap value
-`min_i (‖q i‖ - 1)² / (1 + ‖q i‖²)` for `n ≥ 2` remains a recorded scope restriction). For the W
+every `q : Fin n → ℂ`; the conjectured gap value `min_i (‖q i‖ - 1)² / (1 + ‖q i‖²)` is exact on
+long rings and false on open chains for `n ≥ 2`, `docs/paper-gaps/bn12_pvbs_periodic_gap.tex`).
+For the W
 state they prove the
 open-boundary representation and the failure of its periodic closure (arXiv:2011.12127, Appendix A,
 lines 2348–2362), and the bond-dimension bounds of arXiv:quant-ph/0608197, lines 2182–2225, with

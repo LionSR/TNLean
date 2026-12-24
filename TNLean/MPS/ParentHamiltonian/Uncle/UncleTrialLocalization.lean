@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.Uncle.UncleTwoWallTrial
-import TNLean.MPS.Tensor.GroundSpace.WrappingWindowLastSiteFactorization
 import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
 import TNLean.MPS.ParentHamiltonian.Uncle.UncleGroundSpaceInclusion
 

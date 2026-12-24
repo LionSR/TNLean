@@ -275,7 +275,7 @@ state the two models separately following
 \begin{proof}
     \leanok
     \uses{thm:area_law_closed_constant}
-    Corollary~\ref{thm:area_law_closed_constant} proves the bound with
+    Theorem~\ref{thm:area_law_closed_constant} proves the bound with
     $C=C_{\rm AL}(q,R,J,\Delta)$ assembled as follows. Write
     $I_\Omega(B:C)=S_\Omega(B)+S_\Omega(C)-S_\Omega(B\cup C)$ for disjoint
     $B,C\subseteq\Lambda$, and let $Z$ be the endpoints of $\partial_\Lambda A$.
@@ -1321,18 +1321,16 @@ subregion gap assumption.
     bounds with $C=\max(C_m/2,10)$.
 \end{proof}
 
-\begin{lemma}[Sublinear collar bound at given transport constants]
+\begin{lemma}[Sublinear collar bound at explicit constants]
     \label{thm:area_law_sublinear_collar_explicit}
     \lean{TNLean.PEPS.AreaLaw.sublinearCollarBound_real_explicit}
     \leanok
     \uses{def:area_law_collar_bound}
     Fix $q,R,J,\Delta,D_0,C_{\mathrm{tpl}}$ as in
-    Lemma~\ref{thm:area_law_sublinear_collar} and transport constants
-    $c_0,C_{\rm ent},e_{\rm ent},C_{\rm en},e_{\rm en}$ ($c_0>0$) satisfying the
-    step-error bound of Lemma~\ref{thm:al_scan_actual_round_transport}. With
+    Lemma~\ref{thm:area_law_sublinear_collar}. With
     $C_{\rm box}$ the safe-box constant of
     Theorem~\ref{thm:arealaw-physical-box-fixed-exponent} at truncation factor
-    $2$, the conclusions of Lemma~\ref{thm:area_law_sublinear_collar} hold
+    $2$ and the transport constants~(\ref{eq:area_law_transport_explicit_values}), the conclusions of Lemma~\ref{thm:area_law_sublinear_collar} hold
     with the collar constant $C_1$ and threshold $N_1$ at $C_{\rm box}$ and
     truncation factor $10$.
 \end{lemma}
