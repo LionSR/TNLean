@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Data.Fintype.Fin
-import Mathlib.Tactic.FinCases
-import TNLean.PEPS.Tensor.Torus.TorusIncidentCoordinates
-import TNLean.PEPS.Graph.Torus.TorusSingletonRegion
-import TNLean.PEPS.FundamentalTheorem.Torus.TorusStateTranslationInvariant
+module
+
+public import Mathlib.Data.Fintype.Fin
+public import Mathlib.Tactic.FinCases
+public import TNLean.PEPS.Tensor.Torus.TorusIncidentCoordinates
+public import TNLean.PEPS.Graph.Torus.TorusSingletonRegion
+public import TNLean.PEPS.FundamentalTheorem.Torus.TorusStateTranslationInvariant
 
 /-!
 # Four-leg coordinates, repeated tensors and the local translation orbit
@@ -22,6 +24,8 @@ array. Both torus periods are at least three.
 Source: arXiv:1804.04964, Theorem 2, lines 1207–1212, and Applications,
 lines 1891–1894.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

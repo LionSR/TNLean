@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Plaquette.ThreePlaquetteGeometry
-import TNLean.PEPS.Graph.Plaquette.TorusJointFluxGeometry
-import TNLean.PEPS.Graph.Holonomy.RegularRegionTreeGauge
+module
+
+public import TNLean.PEPS.Graph.Plaquette.ThreePlaquetteGeometry
+public import TNLean.PEPS.Graph.Plaquette.TorusJointFluxGeometry
+public import TNLean.PEPS.Graph.Holonomy.RegularRegionTreeGauge
 
 /-!
 # Literal transports and holonomies in a three-plaquette strip
@@ -26,6 +28,8 @@ including both seams. No identity with a physical string-crossing braid or
 parent-Hamiltonian assertion is made. See
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

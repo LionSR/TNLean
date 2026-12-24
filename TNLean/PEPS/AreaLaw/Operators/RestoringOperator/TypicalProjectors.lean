@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Real.ExplicitThresholds
-import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.TailParameter
-import QICLean.ManyBody.Entropy.PlaneBoundaryEntropy
-import QICLean.ManyBody.Sites.RegionState
-import QICLean.Entropy.Typical.Density
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+module
+
+public import QICLean.Analysis.Real.ExplicitThresholds
+public import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.TailParameter
+public import QICLean.ManyBody.Entropy.PlaneBoundaryEntropy
+public import QICLean.ManyBody.Sites.RegionState
+public import QICLean.Entropy.Typical.Density
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # Typical projectors of the amplification proposition
@@ -52,6 +54,8 @@ invertibility of a marginal is assumed.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

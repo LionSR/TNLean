@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.FixedPoint.BondProductParentHamiltonian
-import TNLean.MPS.Symmetry.FixedPoint.BondProductContinuity
-import TNLean.MPS.Symmetry.FixedPoint.BondRegrouping
-import TNLean.MPS.Symmetry.FixedPoint.BondProductHamiltonianSymmetry
+module
+
+public import TNLean.MPS.Symmetry.FixedPoint.BondProductParentHamiltonian
+public import TNLean.MPS.Symmetry.FixedPoint.BondProductContinuity
+public import TNLean.MPS.Symmetry.FixedPoint.BondRegrouping
+public import TNLean.MPS.Symmetry.FixedPoint.BondProductHamiltonianSymmetry
 
 /-!
 # Independent-bond parent Hamiltonian in physical coordinates
@@ -27,6 +29,8 @@ physical on-site action. Consequently, invariance of the normalized bond
 vector implies invariance of every finite-chain parent Hamiltonian.
 Source: Schuch--Pérez-García--Cirac, arXiv:1010.3732, Section II.F.2.
 -/
+
+@[expose] public section
 
 section
 

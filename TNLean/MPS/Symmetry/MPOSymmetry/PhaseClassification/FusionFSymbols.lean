@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Zipper.CompleteZipperFusionBlocked
-import TNLean.MPS.Operator.Fusion.BoundaryFusionFMatrix
+module
+
+public import TNLean.MPS.FundamentalTheorem.Zipper.CompleteZipperFusionBlocked
+public import TNLean.MPS.Operator.Fusion.BoundaryFusionFMatrix
 
 /-!
 # Fusion `F`-symbols and synthesis `F`-move
@@ -22,6 +24,8 @@ with left-tree rows `(v, η, χ')` and right-tree columns `(f, μ, ν)`, matchin
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §3 (`Fsymbolsdef`);
 arXiv:1511.08090, `Fmove` (lines 248–277).
 -/
+
+@[expose] public section
 
 noncomputable section
 

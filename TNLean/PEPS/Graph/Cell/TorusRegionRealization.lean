@@ -3,20 +3,22 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Topology.Connected.LocallyPathConnected
-import Mathlib.Topology.Separation.Hausdorff
-import TNLean.PEPS.Graph.Holonomy.TorusRegionLiftGauge
-import Mathlib.Topology.Covering.AddCircle
-import Mathlib.Topology.Instances.AddCircle.Real
-import Mathlib.Analysis.Convex.PathConnected
-import Mathlib.Topology.Algebra.Module.LocallyConvex
-import Mathlib.Topology.Homotopy.Lifting
-import TNLean.PEPS.Graph.Torus.TorusRectangleConnectivity
-import Mathlib.Analysis.Convex.Contractible
-import Mathlib.Algebra.Order.Star.Real
-import Mathlib.Analysis.InnerProductSpace.Basic
-import Mathlib.Analysis.Normed.Group.AddCircle
-import Mathlib.Topology.Algebra.Module.ModuleTopology
+module
+
+public import Mathlib.Topology.Connected.LocallyPathConnected
+public import Mathlib.Topology.Separation.Hausdorff
+public import TNLean.PEPS.Graph.Holonomy.TorusRegionLiftGauge
+public import Mathlib.Topology.Covering.AddCircle
+public import Mathlib.Topology.Instances.AddCircle.Real
+public import Mathlib.Analysis.Convex.PathConnected
+public import Mathlib.Topology.Algebra.Module.LocallyConvex
+public import Mathlib.Topology.Homotopy.Lifting
+public import TNLean.PEPS.Graph.Torus.TorusRectangleConnectivity
+public import Mathlib.Analysis.Convex.Contractible
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.Normed.Group.AddCircle
+public import Mathlib.Topology.Algebra.Module.ModuleTopology
 
 /-!
 # Local path connectedness of finite compact cell images
@@ -58,6 +60,8 @@ or entropy assertion is introduced. See
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 section TorusRegionRealization
 
@@ -117,7 +121,8 @@ theorem continuous_torusRealProjection : Continuous (torusRealProjection width h
   ((AddCircle.continuous_mk' (width : ℝ)).comp continuous_fst).prodMk
     ((AddCircle.continuous_mk' (height : ℝ)).comp continuous_snd)
 
-private def coordinatePoint (n : ℕ) : ZMod n →+ AddCircle (n : ℝ) :=
+/-- The residue classes modulo `n` as points of the circle of length `n`. -/
+def coordinatePoint (n : ℕ) : ZMod n →+ AddCircle (n : ℝ) :=
   ZMod.lift n ⟨AddMonoidHom.mk' (fun j : ℤ => ((j : ℝ) : AddCircle (n : ℝ)))
     (by intro a b; simp), by simp⟩
 

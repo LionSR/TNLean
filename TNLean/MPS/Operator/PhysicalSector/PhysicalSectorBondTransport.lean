@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Unitary.MatrixIsometryEntries
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorBondCommutativity
-import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
-import QICLean.Algebra.Combinatorics.FinSumPermutation
+module
+
+public import QICLean.Algebra.Unitary.MatrixIsometryEntries
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorBondCommutativity
+public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Transport of adjacent physical-sector bonds
@@ -20,6 +22,8 @@ three-site physical coordinates.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Appendix C.2, Proposition C.8, lines 1589--1593
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 
@@ -66,7 +70,7 @@ the expected two-site outer and neighboring coordinates.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition C.8 (`3to4`), lines
 1589--1593. -/
-@[simp] private theorem twoSiteGlobalRegroupEquiv_firstTwo_threeSiteGlobalRegroupEquiv_symm
+@[simp] theorem twoSiteGlobalRegroupEquiv_firstTwo_threeSiteGlobalRegroupEquiv_symm
     (F : PhysicalSectorFactorization K)
     (k l h : Fin F.sectorCount)
     (x : BoundaryIndex F k h ×
@@ -85,7 +89,7 @@ of the last neighboring left factor and the outer right factor.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition C.8 (`3to4`), lines
 1589--1593. -/
-@[simp] private theorem threeSiteGlobalRegroupEquiv_symm_third
+@[simp] theorem threeSiteGlobalRegroupEquiv_symm_third
     (F : PhysicalSectorFactorization K)
     (k l h : Fin F.sectorCount)
     (x : BoundaryIndex F k h ×
@@ -100,7 +104,7 @@ the expected two-site outer and neighboring coordinates.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition C.8 (`3to4`), lines
 1589--1593. -/
-@[simp] private theorem twoSiteGlobalRegroupEquiv_lastTwo_threeSiteGlobalRegroupEquiv_symm
+@[simp] theorem twoSiteGlobalRegroupEquiv_lastTwo_threeSiteGlobalRegroupEquiv_symm
     (F : PhysicalSectorFactorization K)
     (k l h : Fin F.sectorCount)
     (x : BoundaryIndex F k h ×
@@ -119,7 +123,7 @@ of the outer left factor and the first neighboring right factor.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition C.8 (`3to4`), lines
 1589--1593. -/
-@[simp] private theorem threeSiteGlobalRegroupEquiv_symm_first_apply
+@[simp] theorem threeSiteGlobalRegroupEquiv_symm_first_apply
     (F : PhysicalSectorFactorization K)
     (k l h : Fin F.sectorCount)
     (x : BoundaryIndex F k h ×

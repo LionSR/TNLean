@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableRegionExpectation
-import TNLean.MPS.ParentHamiltonian.BulkObservable.BulkObservableAlgebra
-import TNLean.QCA.QuasiLocal.QuasiLocalInterval
-import TNLean.MPS.ParentHamiltonian.BulkObservable.BulkObservableCommutator
+module
+
+public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableRegionExpectation
+public import TNLean.MPS.ParentHamiltonian.BulkObservable.BulkObservableAlgebra
+public import TNLean.QCA.QuasiLocal.QuasiLocalInterval
+public import TNLean.MPS.ParentHamiltonian.BulkObservable.BulkObservableCommutator
 
 /-!
 # Quasi-local coordinates of a finite observable window
@@ -30,6 +32,8 @@ Source: Nachtergaele, arXiv:cond-mat/9410110, Section 3 and lines 2649--2675.
 These are locality identities for arbitrary finite matrices; they do not
 require a tensor, a state, or a spectral-gap assumption.
 -/
+
+@[expose] public section
 
 section
 

@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
-import QICLean.Representation.Character.TensorProduct
-import QICLean.Representation.Character.TranslatedOrthogonality
-import QICLean.Algebra.Hermitian.BinaryProjectionFamily
-import QICLean.Algebra.Unitary.UnitaryVectorSwap
-import QICLean.Algebra.Matrix.MonomialMatrix
+module
+
+public import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
+public import QICLean.Representation.Character.TensorProduct
+public import QICLean.Representation.Character.TranslatedOrthogonality
+public import QICLean.Algebra.Hermitian.BinaryProjectionFamily
+public import QICLean.Algebra.Unitary.UnitaryVectorSwap
+public import QICLean.Algebra.Matrix.MonomialMatrix
 
 /-!
 # Charge-pair coefficients and the interferometric return measurement
@@ -33,6 +35,8 @@ It also contains the following results.
   `TNLean.PEPS.regularChargePairReturnProjection_commute`: symmetric preparation on the two internal
   reference labels.
 -/
+
+@[expose] public section
 
 section RegularChargePair
 

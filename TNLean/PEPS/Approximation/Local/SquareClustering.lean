@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.BoundarySDP.Basic
-import QICLean.Channel.Choi.OperatorNormFrobenius
-import QICLean.ManyBody.Dynamics.GraphGrowth
-import QICLean.ManyBody.Dynamics.GraphPropagation
-import QICLean.ManyBody.Hamiltonian.NegativeFrequency
-import QICLean.ManyBody.Sites.Lattice.Square
-import QICLean.ManyBody.Sites.RegionState
-import QICLean.ManyBody.Sites.Template.AmbientBoundary
+module
+
+public import QICLean.Channel.BoundarySDP.Basic
+public import QICLean.Channel.Choi.OperatorNormFrobenius
+public import QICLean.ManyBody.Dynamics.GraphGrowth
+public import QICLean.ManyBody.Dynamics.GraphPropagation
+public import QICLean.ManyBody.Hamiltonian.NegativeFrequency
+public import QICLean.ManyBody.Sites.Lattice.Square
+public import QICLean.ManyBody.Sites.RegionState
+public import QICLean.ManyBody.Sites.Template.AmbientBoundary
 
 /-!
 # Clustering for arbitrary supports on the open square
@@ -20,6 +22,8 @@ finite supports. The ground-line gap and Gaussian filter turn it into exponentia
 of the connected correlation. The constants are fixed before the side length, the
 Hamiltonian and the two test supports. Neither support needs to be connected.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody GaussianFilter
 open scoped Matrix.Norms.L2Operator InnerProductSpace NNReal Kronecker

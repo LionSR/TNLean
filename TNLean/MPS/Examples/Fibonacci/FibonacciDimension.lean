@@ -3,9 +3,11 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import Mathlib.NumberTheory.Real.GoldenRatio
-import TNLean.MPS.Examples.Fibonacci.FibonacciAnomaly
-import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.Dimension
+module
+
+public import Mathlib.NumberTheory.Real.GoldenRatio
+public import TNLean.MPS.Examples.Fibonacci.FibonacciAnomaly
+public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.Dimension
 
 /-!
 # The Perron–Frobenius dimensions of the Fibonacci fusion ring
@@ -42,6 +44,8 @@ Fibonacci matrix product operators realize at every length
   D. Pérez-García, N. Schuch, J. I. Cirac, *Matrix product operator algebras I: representations
   of weak Hopf algebras and projected entangled pair states*
 -/
+
+@[expose] public section
 
 open scoped goldenRatio
 

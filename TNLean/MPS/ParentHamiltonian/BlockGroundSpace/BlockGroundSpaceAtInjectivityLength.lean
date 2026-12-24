@@ -3,17 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.GroundSpace.BoundaryOverlap
-import Mathlib.GroupTheory.OrderOfElement
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockDiagonalChainGroundSpace
-import TNLean.MPS.ParentHamiltonian.Commuting.Defs
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
-import TNLean.MPS.Tensor.GroundSpace.BoundaryClosingTraceReconstruction
-import TNLean.MPS.Tensor.GroundSpace.CyclicTranslation
-import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
-import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
-import QICLean.Spectral.Gap.WeightedPositiveKernel
+module
+
+public import TNLean.MPS.Tensor.GroundSpace.BoundaryOverlap
+public import Mathlib.GroupTheory.OrderOfElement
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockDiagonalChainGroundSpace
+public import TNLean.MPS.ParentHamiltonian.Commuting.Defs
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
+public import TNLean.MPS.Tensor.GroundSpace.BoundaryClosingTraceReconstruction
+public import TNLean.MPS.Tensor.GroundSpace.CyclicTranslation
+public import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
+public import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+public import QICLean.Spectral.Gap.WeightedPositiveKernel
 
 /-!
 # Cyclic propagation of boundary intertwiners
@@ -47,6 +49,8 @@ arXiv:2011.12127, Section IV.C, lines 2114--2129. Its interaction range is
 specified by the preceding intersection argument, lines 2044--2094; the
 simultaneous injectivity length need not equal an individual block's C1 length.
 -/
+
+@[expose] public section
 
 open MPTensor
 

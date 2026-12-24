@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockHaarCointegral
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockHaarCointegral
 
 /-!
 # Automatic multi-block Frobenius reciprocity and pairing-block invertibility
@@ -31,6 +33,8 @@ Haar-cointegral assumption:
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §3 (`coupledpent`, lines 517–605);
 Etingof–Nikshych–Ostrik 2005, Thm. 2.28.
 -/
+
+@[expose] public section
 
 noncomputable section
 open MPOTensor

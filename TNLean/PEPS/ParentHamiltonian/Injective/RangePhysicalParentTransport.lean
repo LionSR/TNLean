@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Injective.RegionVertexImageSupport
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Injective.RegionVertexImageSupport
 
 /-!
 # Parent ground spaces under physical maps injective on the site images
@@ -19,6 +21,8 @@ Source: consequence of the physical changes of coordinates and site inverses
 in SCP10, arXiv:1001.3807, Definition 5.1 and Theorems 5.5–5.7,
 lines 1278–1296 and 1360–1588. No change of virtual representation is asserted.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 

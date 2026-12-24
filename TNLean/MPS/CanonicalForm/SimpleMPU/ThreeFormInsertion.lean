@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.SimpleMPU.ThreeFormSpan
+module
+
+public import TNLean.MPS.CanonicalForm.SimpleMPU.ThreeFormSpan
 
 /-!
 # Projector insertion on the three-form span
@@ -25,6 +27,8 @@ the contractions `simple1` and `simple2` of arXiv:1703.09188, Proposition
 unsupported strict intermediate bound; see
 <https://sirui-lu.com/QICLean/paper-gaps/mpu_nil_matrix_bound.pdf>.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 open Matrix

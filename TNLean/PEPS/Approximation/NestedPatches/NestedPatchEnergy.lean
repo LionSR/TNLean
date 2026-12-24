@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.MatrixPowers
-import TNLean.PEPS.Approximation.GroundState.SquareInteractionTerms
-import QICLean.ManyBody.Sites.Lattice.NestedPatches
-import QICLean.ManyBody.Entropy.Filter.Regularized.ListCoordinates
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.ManyBody.Entropy.MutualInformationPerturbation
-import QICLean.Analysis.Parameter.PatchFilterParameters
+module
+
+public import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+public import TNLean.PEPS.Approximation.GroundState.SquareInteractionTerms
+public import QICLean.ManyBody.Sites.Lattice.NestedPatches
+public import QICLean.ManyBody.Entropy.Filter.Regularized.ListCoordinates
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.ManyBody.Entropy.MutualInformationPerturbation
+public import QICLean.Analysis.Parameter.PatchFilterParameters
 
 /-!
 # Energy of minimizing nested patch filters
@@ -44,6 +46,8 @@ Independently formalized from the manuscript; no upstream Lean text is reused.
 The choice follows from the energy bound for the same minimizing output and
 the marginal trace-norm estimate for the original full-system spectral gap.
 -/
+
+@[expose] public section
 
 open ManyBody (dependentGlobalFinIsometry dependentRegionFinEquiv
   exists_clipped_filter_of_isMinOn_regularizedPatchObjective

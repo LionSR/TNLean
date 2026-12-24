@@ -3,10 +3,12 @@ Copyright (c) 2025 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Transfer.Irreducible.Periodic
-import TNLean.MPS.Transfer.Scaling
-import TNLean.MPS.CanonicalForm.Periodic.Overlap.Dichotomy
-import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
+module
+
+public import TNLean.MPS.Transfer.Irreducible.Periodic
+public import TNLean.MPS.Transfer.Scaling
+public import TNLean.MPS.CanonicalForm.Periodic.Overlap.Dichotomy
+public import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
 
 /-!
 # Repeated periodic blocks
@@ -31,6 +33,8 @@ period does not divide the length are left out.
 * De las Cuevas, Cirac, Schuch, Perez-Garcia,
   *Irreducible forms of Matrix Product States: Theory and Applications*, arXiv:1708.00029.
 -/
+
+@[expose] public section
 
 open MPTensor
 open scoped Matrix BigOperators

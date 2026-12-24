@@ -3,12 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.TorusCharge.TorusCorrelatedChargeFluxCrossing
-import TNLean.PEPS.Injectivity.TorusCharge.TorusPhysicalChargeMotion
-import TNLean.PEPS.Injectivity.TorusCharge.TorusPhysicalChargePairCreation
-import TNLean.PEPS.Injectivity.TorusCharge.TorusPhysicalChargePairInterference
-import TNLean.PEPS.Injectivity.Charge.RegularTwistedStateNonzero
-import QICLean.Algebra.Matrix.MatrixAux
+module
+
+public import TNLean.PEPS.Graph.Region.RegionBonds
+public import TNLean.PEPS.Injectivity.TorusCharge.TorusCorrelatedChargeFluxCrossing
+public import TNLean.PEPS.Injectivity.TorusCharge.TorusPhysicalChargeMotion
+public import TNLean.PEPS.Injectivity.TorusCharge.TorusPhysicalChargePairCreation
+public import TNLean.PEPS.Injectivity.TorusCharge.TorusPhysicalChargePairInterference
+public import TNLean.PEPS.Injectivity.Charge.RegularTwistedStateNonzero
+public import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Chronological closed-torus charge–flux braid experiment and return probability
@@ -28,6 +31,8 @@ all translations and periodic seams included. See
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 noncomputable section
 open scoped BigOperators Matrix ComplexOrder
@@ -38,8 +43,6 @@ section FlatRegionLifting
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {d : ℕ}
-private abbrev RI (R : Finset V) := {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R}
-private abbrev RB (R : Finset V) := {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}
 private abbrev SiteFn (Γ : SimpleGraph V) (G : Type*) (d : ℕ) :=
   (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ
 
@@ -48,7 +51,7 @@ private theorem regularWeighted_eq_untwisted_of_internal_one
     (hflat : ∀ e : Edge Γ, e.val.1 ∈ R → e.val.2 ∈ R → u e = 1)
     (F : ({e : Edge Γ // ManyBody.IsRegionIncidentEdge R e} → G) → ℂ)
     (hF : ∀ η, F (regularRegionGaugeIncidentLabels R (fun _ => 1) u η) = F η)
-    (θ : RB (Γ := Γ) R → G) :
+    (θ : RegionBoundaryEdge Γ R → G) :
     regularWeightedOpenRegionWeight a R u F θ = regularWeightedOpenRegionWeight a R (fun _ => 1) F
       (regularRegionBoundaryTransport R (fun _ => 1) u θ) := by
   classical
@@ -67,8 +70,8 @@ private theorem regularWeighted_eq_untwisted_of_internal_one
   · rfl
 
 private theorem sum_openRegionWeight_correlated_twisted
-    (a : SiteFn Γ G d) (R : Finset V) (u : Edge Γ → G) (e₀ e₁ : RI (Γ := Γ) R)
-    (χ : G → ℂ) (p z : G) (θ : RB (Γ := Γ) R → G) :
+    (a : SiteFn Γ G d) (R : Finset V) (u : Edge Γ → G) (e₀ e₁ : RegionInternalEdge Γ R)
+    (χ : G → ℂ) (p z : G) (θ : RegionBoundaryEdge Γ R → G) :
     (∑ q : G, openRegionWeight (groupBondTensor (regularEdgeCharacterSite
       (regularEdgeCharacterSite (regularTwistedSite a u) e₀.val
         (fun t => χ (p * q⁻¹ * z * t)) 1)
@@ -82,7 +85,7 @@ private theorem sum_openRegionWeight_correlated_twisted
   unfold graphOpenRegionNetwork regularWeightedOpenRegionWeight
   rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun η _ => ?_
   split_ifs
-  · have hp (e : RI (Γ := Γ) R) (b : SiteFn Γ G d) (f : G → ℂ) :
+  · have hp (e : RegionInternalEdge Γ R) (b : SiteFn Γ G d) (f : G → ℂ) :
         (∏ w : {v : V // v ∈ R}, regularEdgeCharacterSite b e.val f 1 w.val
           (fun j => η ⟨j.val, isRegionIncidentEdge_of_regionVertex R w j⟩) (σ w)) =
         f (η ⟨e.val, Or.inl e.property.1⟩) * ∏ w : {v : V // v ∈ R},
@@ -105,7 +108,7 @@ omit [DecidableEq G] in
 private theorem place_mulVec_sum_stateCoeff_of_openColumns {I : Type*} [Fintype I]
     (R : Finset V) (a₀ : SiteFn Γ G d) (b₁ b₂ : I → SiteFn Γ G d) (c : ℂ)
     (M : Matrix (RegionPhysicalConfig (d := d) R) (RegionPhysicalConfig (d := d) R) ℂ)
-    (hcols : ∀ μ : RB (Γ := Γ) R → Fin (Fintype.card G),
+    (hcols : ∀ μ : RegionBoundaryEdge Γ R → Fin (Fintype.card G),
       M *ᵥ (∑ i, openRegionWeight (groupBondTensor (b₁ i)) R μ) =
         c • (∑ i, openRegionWeight (groupBondTensor (b₂ i)) R μ))
     (hout₁ : ∀ i v, v ∉ R → b₁ i v = a₀ v)
@@ -115,12 +118,12 @@ private theorem place_mulVec_sum_stateCoeff_of_openColumns {I : Type*} [Fintype 
   classical
   have hexp (b : I → SiteFn Γ G d) (ho : ∀ i v, v ∉ R → b i v = a₀ v) (σ τ) :
       (∑ i, stateCoeff (groupBondTensor (b i))) (assembleRegionσ R σ τ) =
-        ∑ μ : RB (Γ := Γ) R → Fin (Fintype.card G),
+        ∑ μ : RegionBoundaryEdge Γ R → Fin (Fintype.card G),
           (∑ i, openRegionWeight (groupBondTensor (b i)) R μ) σ *
           openRegionWeight (groupBondTensor a₀) (Finset.univ \ R)
             (regionComplementBoundaryConfig (groupBondTensor a₀) R μ) τ := by
     have hs (i : I) : stateCoeff (groupBondTensor (b i)) (assembleRegionσ R σ τ) =
-        ∑ μ : RB (Γ := Γ) R → Fin (Fintype.card G),
+        ∑ μ : RegionBoundaryEdge Γ R → Fin (Fintype.card G),
           openRegionWeight (groupBondTensor (b i)) R μ σ *
           openRegionWeight (groupBondTensor a₀) (Finset.univ \ R)
             (regionComplementBoundaryConfig (groupBondTensor a₀) R μ) τ := by
@@ -145,10 +148,10 @@ into the global closed contraction for any background `u` trivial on internal bo
 Covers both pair preparation and binary return measurement. Source: SCP10, lines 2505–2615. -/
 theorem place_mulVec_regularCorrelatedChargeState_of_internal_one
     (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ) (R : Finset V) (u : Edge Γ → G)
-    (hflat : ∀ e : Edge Γ, e.val.1 ∈ R → e.val.2 ∈ R → u e = 1) (e₀ e₁ : RI (Γ := Γ) R)
+    (hflat : ∀ e : Edge Γ, e.val.1 ∈ R → e.val.2 ∈ R → u e = 1) (e₀ e₁ : RegionInternalEdge Γ R)
     (χ₁ χ₂ : G → ℂ) (p₁ z₁ p₂ z₂ : G) (c : ℂ)
     (M : Matrix ({v : V // v ∈ R} → Fin d) ({v : V // v ∈ R} → Fin d) ℂ)
-    (hcols : ∀ θ : RB (Γ := Γ) R → G,
+    (hcols : ∀ θ : RegionBoundaryEdge Γ R → G,
       M *ᵥ regularWeightedOpenRegionWeight a R (fun _ => 1) (fun η =>
           χ₁ (p₁ * (η ⟨e₁.val, Or.inl e₁.property.1⟩)⁻¹ * z₁ *
             η ⟨e₀.val, Or.inl e₀.property.1⟩)) θ =
@@ -168,7 +171,7 @@ theorem place_mulVec_regularCorrelatedChargeState_of_internal_one
       show v ≠ e₁.val.val.1 from fun h => hv (h.symm ▸ e₁.property.1), ↓reduceDIte]
   apply place_mulVec_sum_stateCoeff_of_openColumns R (regularTwistedSite a u) _ _ c M
     (fun μ => ?_) (hout χ₁ p₁ z₁) (hout χ₂ p₂ z₂)
-  let θ : RB (Γ := Γ) R → G := fun f => (Fintype.equivFin G).symm (μ f)
+  let θ : RegionBoundaryEdge Γ R → G := fun f => (Fintype.equivFin G).symm (μ f)
   rw [show μ = fun f => Fintype.equivFin G (θ f) from
       funext fun f => ((Fintype.equivFin G).apply_symm_apply (μ f)).symm,
     sum_openRegionWeight_correlated_twisted, sum_openRegionWeight_correlated_twisted,
@@ -185,9 +188,9 @@ Source: SCP10, lines 2489–2507 and 2560–2615. -/
 theorem place_mulVec_regularCorrelatedChargeState_move_of_internal_one
     (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ) (R : Finset V) (u : Edge Γ → G)
     (hflat : ∀ e : Edge Γ, e.val.1 ∈ R → e.val.2 ∈ R → u e = 1)
-    (e_from e_to : RI (Γ := Γ) R) (e_partner : Edge Γ) (hpartner : e_partner.val.1 ∉ R)
+    (e_from e_to : RegionInternalEdge Γ R) (e_partner : Edge Γ) (hpartner : e_partner.val.1 ∉ R)
     (W : Matrix ({v : V // v ∈ R} → Fin d) ({v : V // v ∈ R} → Fin d) ℂ)
-    (hcols : ∀ (χ : G → ℂ) (p : G) (θ : RB (Γ := Γ) R → G),
+    (hcols : ∀ (χ : G → ℂ) (p : G) (θ : RegionBoundaryEdge Γ R → G),
       W *ᵥ openRegionWeight (groupBondTensor (regularEdgeCharacterSite a e_from.val χ p)) R
           (fun f => Fintype.equivFin G (θ f)) =
         openRegionWeight (groupBondTensor (regularEdgeCharacterSite a e_to.val χ p)) R
@@ -200,14 +203,14 @@ theorem place_mulVec_regularCorrelatedChargeState_move_of_internal_one
   unfold regularCorrelatedChargeState; rw [Matrix.mulVec_sum]
   refine Finset.sum_congr rfl fun q _ => ?_
   let f : G → ℂ := fun t => χ (p * q⁻¹ * z * t)
-  let mk (e : RI (Γ := Γ) R) := regularEdgeCharacterSite
+  let mk (e : RegionInternalEdge Γ R) := regularEdgeCharacterSite
     (regularEdgeCharacterSite (regularTwistedSite a u) e.val f 1) e_partner
     (fun t => if t = q then 1 else 0) 1
   change ManyBody.place (X := fun _ ↦ Fin _) R W *ᵥ stateCoeff (groupBondTensor (mk e_from)) =
     stateCoeff (groupBondTensor (mk e_to))
   apply place_mulVec_stateCoeff_of_openColumns R (mk e_from) (mk e_to) W
-  · intro μ; let θ : RB (Γ := Γ) R → G := fun g => (Fintype.equivFin G).symm (μ g)
-    have hred (e : RI (Γ := Γ) R) : openRegionWeight (groupBondTensor (mk e)) R μ =
+  · intro μ; let θ : RegionBoundaryEdge Γ R → G := fun g => (Fintype.equivFin G).symm (μ g)
+    have hred (e : RegionInternalEdge Γ R) : openRegionWeight (groupBondTensor (mk e)) R μ =
         openRegionWeight (groupBondTensor (regularEdgeCharacterSite a e.val f 1)) R
           (fun g => Fintype.equivFin G (regularRegionBoundaryTransport R (fun _ => 1) u θ g)) := by
       rw [openRegionWeight_groupBondTensor_congr_on R (mk e)
@@ -227,7 +230,7 @@ theorem place_mulVec_regularCorrelatedChargeState_move_of_internal_one
       show v ≠ e_to.val.val.1 from fun h => hv (h.symm ▸ e_to.property.1), ↓reduceDIte]
 
 private theorem weighted_eq_pairOpenMatrix (a : SiteFn Γ G d) (R : Finset V)
-    (e₀ e₁ : RI (Γ := Γ) R) (χ : G → ℂ) (p : G) (θ : RB (Γ := Γ) R → G) :
+    (e₀ e₁ : RegionInternalEdge Γ R) (χ : G → ℂ) (p : G) (θ : RegionBoundaryEdge Γ R → G) :
     (fun s => regularChargePairOpenRegionMatrix a R e₀ e₁ χ p s θ) =
       regularWeightedOpenRegionWeight a R (fun _ => 1) (fun η =>
         χ (p * (η ⟨e₁.val, Or.inl e₁.property.1⟩)⁻¹ * 1 *

@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+module
+
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
 
 /-!
 # Simultaneous left inverses of a family of tensors
@@ -25,6 +27,8 @@ physical indices.
 * arXiv:1606.00608, lines 317--345, and Appendix C.2, lines 1666--1676.
 * arXiv:1511.08090, lines 269--277 and 427--431.
 -/
+
+@[expose] public section
 
 open MPTensor
 

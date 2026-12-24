@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.Network.Blocking
+module
+
+public import TNLean.PEPS.Tensor.Network.Blocking
 
 /-!
 # Identity edge insertions for PEPS coefficients
@@ -27,6 +29,8 @@ diagonal part is equivalent to the ordinary edge-boundary data.
 - [Molnár, Schuch, Verstraete, Cirac, *Fundamental Theorem for injective PEPS*,
   arXiv:1804.04964, Section 3](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

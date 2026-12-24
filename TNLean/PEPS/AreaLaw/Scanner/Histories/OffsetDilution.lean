@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Scanner.Histories.ActualHistory
-import Mathlib.Data.Int.Interval
-import Mathlib.Tactic.Linarith
-import QICLean.Algebra.Combinatorics.FinSumPermutation
+module
+
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.ActualHistory
+public import Mathlib.Data.Int.Interval
+public import Mathlib.Tactic.Linarith
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Uniform-offset dilution for actual scanner fronts
@@ -21,6 +23,8 @@ on the entire physical history; no independence of that event is required.
 Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 `08-scanner.tex`, lines 83–154, at `openai/math@adc7f124`.
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.AreaLaw.Scan
 

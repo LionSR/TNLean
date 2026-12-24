@@ -3,16 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Entropy.RegionalReset
-import QICLean.ManyBody.Sites.ReplicaSwap
-import QICLean.ManyBody.Dynamics.SwappedDoubledInteraction
-import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
-import TNLean.PEPS.Approximation.DoubledHamiltonian.SwappedSquareHamiltonian
-import QICLean.ManyBody.Hamiltonian.PlaneLocalization
-import QICLean.ManyBody.Sites.Lattice.Plane
-import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.TailParameter
-import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-import QICLean.ManyBody.Sites.ConfigurationMap
+module
+
+public import QICLean.ManyBody.Entropy.RegionalReset
+public import QICLean.ManyBody.Sites.ReplicaSwap
+public import QICLean.ManyBody.Dynamics.SwappedDoubledInteraction
+public import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
+public import TNLean.PEPS.Approximation.DoubledHamiltonian.SwappedSquareHamiltonian
+public import QICLean.ManyBody.Hamiltonian.PlaneLocalization
+public import QICLean.ManyBody.Sites.Lattice.Plane
+public import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.TailParameter
+public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
+public import QICLean.ManyBody.Sites.ConfigurationMap
 
 /-!
 # The partially swapped doubled Hamiltonian at interaction range `R`
@@ -68,6 +70,8 @@ This is a finite-range extension of the polynomial-PEPS manuscript,
 from the area-law manuscript, `02-initial.tex`, lines 202–206.
 The whole-domain estimate in `SwappedPlaneInteraction` remains available.
 -/
+
+@[expose] public section
 
 open ManyBody (reindex_physicalBuffer_eq_place)
 

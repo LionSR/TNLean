@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.OrbitSum
-import QICLean.Channel.Schwarz.Basic
-import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
-import QICLean.Channel.Irreducible.Growth.KernelDescent
-import QICLean.Channel.Peripheral.Irreducible.SectorPrimitivity
+module
+
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.OrbitSum
+public import QICLean.Channel.Schwarz.Basic
+public import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
+public import QICLean.Channel.Irreducible.Growth.KernelDescent
+public import QICLean.Channel.Peripheral.Irreducible.SectorPrimitivity
 
 /-!
 # Sector irreducibility: the `hLift` construction
@@ -44,6 +46,8 @@ of fixed elements supported on cyclic sectors.
 
 matrix product states, cyclic sectors, irreducibility
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder MatrixOrder
 open Matrix Finset Complex

@@ -3,8 +3,10 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.Z3.Z3AnomalousTensor
-import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
+module
+
+public import TNLean.MPS.Examples.Z3.Z3AnomalousTensor
+public import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 
 /-!
 # Anomalous `ℤ/3` example: the group-law fusion blocks `U ⊗ U` and `U† ⊗ U†`
@@ -71,6 +73,8 @@ The compression data and the exact-arithmetic certificates were first recorded i
 by `Notes/OpenProblemsTN/checks/asym_z3_anomalous_verify.py`; they are verification records, not
 the source.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -209,7 +213,7 @@ zero slots. -/
 def uu_compression : MultiBlockCompression uuStack oneSlot uuTarget :=
   MultiBlockCompression.ofEisenstein uuStackEis uuStack_eq (fun _ => uDagEis)
     uuTarget_eq 2 pairOrd pairCoord uuGaugeEis uuGaugeInvEis uuGauge_mul_inv uuGaugeInv_mul
-    uu_triangular
+    (by exact uu_triangular)
     (fun i s p q => by
       rw [uu_conj_eq]
       obtain ⟨⟨⟩, _⟩ := s
@@ -475,7 +479,7 @@ private theorem dd_unmatched (i : Fin 3 × Fin 3) (t : Fin 2) :
 def dd_compression : MultiBlockCompression ddStack oneSlot ddTarget :=
   MultiBlockCompression.ofEisenstein ddStackEis ddStack_eq (fun _ => uEis)
     ddTarget_eq 2 pairOrd pairCoord ddGaugeEis ddGaugeInvEis ddGauge_mul_inv ddGaugeInv_mul
-    dd_triangular
+    (by exact dd_triangular)
     (fun i s p q => by
       rw [dd_conj_eq]
       obtain ⟨⟨⟩, _⟩ := s

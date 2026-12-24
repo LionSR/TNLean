@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockWeakHopfAntipode
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockWeakHopfAntipode
 
 /-!
 # Weak-Hopf Antipode Axioms and Projection Identities for Multi-Block Data
@@ -19,6 +21,8 @@ Etingof–Nikshych–Ostrik 2005, Thm. 2.3):
 * `MultiBlockWeakHopfData.antipode_right_axiom` and `antipode_left_axiom`:
   `∑ c^X_{p,q} E_p * S(E_q) = ε_L(X)` and `∑ c^X_{p,q} S(E_p) * E_q = ε_R(X)`.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

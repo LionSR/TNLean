@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
-import TNLean.MPS.Tensor.GroundSpace.SuffixWindow
+module
+
+public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
+public import TNLean.MPS.Tensor.GroundSpace.SuffixWindow
 
 /-!
 # Boundary overlaps for cyclic parent-Hamiltonian windows
@@ -15,6 +17,8 @@ site to \(A^jY\). Iterating adjacent overlaps yields the word-product identity
 between the two endpoint matrices, used in the closure-property comparison for
 normal parent-Hamiltonian uniqueness.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

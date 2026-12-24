@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Unitary.StandardForm
-import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormSourceCuts
-import TNLean.MPS.MPU.Simple.StaircaseUnitarity
+module
+
+public import TNLean.MPS.Operator.Unitary.StandardForm
+public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormSourceCuts
+public import TNLean.MPS.MPU.Simple.StaircaseUnitarity
 
 /-!
 # The literal two-block standard form
@@ -23,15 +25,19 @@ Source: arXiv:1703.09188, `prop:sigma1-and-sigma2-equal`, lines 1657--1674,
 and `eq:block-twosites`, lines 1237--1244.
 -/
 
+@[expose] public section
+
 open scoped Matrix Kronecker BigOperators
 
 namespace MPOTensor
 
-private def twoBlockGateRankEquiv (d : ℕ) :
+/-- The bond labels of the two-block gate as a pair of enumerated pairs. -/
+def twoBlockGateRankEquiv (d : ℕ) :
     ((Fin d × Fin d) × (Fin d × Fin d)) ≃ (Fin (d * d) × Fin (d * d)) :=
   finProdFinEquiv.prodCongr finProdFinEquiv
 
-private def twoBlockGatePhysEquiv (d : ℕ) :
+/-- The physical labels of the two-block gate as two functions on two sites. -/
+def twoBlockGatePhysEquiv (d : ℕ) :
     ((Fin d × Fin d) × (Fin d × Fin d)) ≃ ((Fin 2 → Fin d) × (Fin 2 → Fin d)) :=
   (finTwoArrowEquiv (Fin d)).symm.prodCongr (finTwoArrowEquiv (Fin d)).symm
 

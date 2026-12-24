@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.Projection.TwoForms
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfWeightedDerivation
+module
+
+public import QICLean.Spectral.Projection.TwoForms
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfWeightedDerivation
 
 /-!
 # Fusion Gram-square-root whitening for column-unitary normal MPOs
@@ -32,6 +34,8 @@ Eliminates the pre-isometric fusion hypothesis (`VF = WFᴴ`) from multi-block f
 * Garre-Rubio--Lootens--Molnár, arXiv:2203.12563v3, Sections 3 and 5 (`REsubmission.tex`,
   lines 517--605 and 1580--1777).
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker ComplexOrder
 open MPTensor

@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.SpecialFunctions.Complex.Log
-import QICLean.Spectral.Radius.PowerDecay
-import TNLean.MPS.Symmetry.ContinuousFamily.CompactMinimalClassStability
-import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolPathInvariance
-import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.MixedTransferSpectrum
-import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.SingleBlockLSymbolGauge
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Complex.Log
+public import QICLean.Spectral.Radius.PowerDecay
+public import TNLean.MPS.Symmetry.ContinuousFamily.CompactMinimalClassStability
+public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolPathInvariance
+public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.MixedTransferSpectrum
+public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.SingleBlockLSymbolGauge
 
 /-!
 # Discrete finite-group cohomology, gauge transport, and spectral action reductions
@@ -30,6 +32,8 @@ across varying minimal bond dimensions:
 
 Source context: arXiv:2203.12563, Section 4, lines 1361--1390; arXiv:2502.20257, line 3970.
 -/
+
+@[expose] public section
 
 noncomputable section
 

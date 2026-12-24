@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.GHZ
-import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
-import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
-import QICLean.Representation.ZMod2Representation
+module
+
+public import TNLean.MPS.Tensor.GHZ
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
+public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
+public import QICLean.Representation.ZMod2Representation
 
 /-!
 # GHZ state as a Matrix Product State
@@ -38,6 +40,8 @@ proves its key properties.
 * RMP review (arXiv:2011.12127) Example III.1
 * Perez-Garcia et al. (arXiv:quant-ph/0608197) Section 4.1
 -/
+
+@[expose] public section
 
 open MPTensor
 

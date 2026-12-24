@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.RectangleInteraction
-import TNLean.PEPS.Tensor.SquareLattice.Basic
-import QICLean.ManyBody.Sites.Lattice.NearestNeighborCrossing
-import TNLean.PEPS.Tensor.Network.IsoTransport
-import QICLean.ManyBody.Entropy.Filter.ZeroFloorEnergy
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+module
+
+public import QICLean.ManyBody.Hamiltonian.RectangleInteraction
+public import TNLean.PEPS.Tensor.SquareLattice.Basic
+public import QICLean.ManyBody.Sites.Lattice.NearestNeighborCrossing
+public import TNLean.PEPS.Tensor.Network.IsoTransport
+public import QICLean.ManyBody.Entropy.Filter.ZeroFloorEnergy
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # Original interaction supports in the integer rectangle
@@ -31,6 +33,8 @@ Source: polynomial-PEPS manuscript, `00-introduction.tex`, `eq:model`, and
 `03-patches.tex`, lines 213–336; revision
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 section
 

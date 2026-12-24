@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.Gap.EigenvalueGap
-import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
-import TNLean.MPS.ParentHamiltonian.Gap.BlockParentGap
-import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenFiniteRangeKnabeGap
-import TNLean.MPS.ParentHamiltonian.Continuity.OpenGapContinuity
-import TNLean.MPS.ParentHamiltonian.Continuity.OpenParentInteractionGap
+module
+
+public import QICLean.Spectral.Gap.EigenvalueGap
+public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
+public import TNLean.MPS.ParentHamiltonian.Gap.BlockParentGap
+public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenFiniteRangeKnabeGap
+public import TNLean.MPS.ParentHamiltonian.Continuity.OpenGapContinuity
+public import TNLean.MPS.ParentHamiltonian.Continuity.OpenParentInteractionGap
 
 /-!
 # Compact uniform gaps for open multiblock parent Hamiltonians
@@ -41,6 +43,8 @@ It also contains the following results.
 * `MPSTensor.exists_uniform_block_openParentInteraction_gap_of_compact`: compact
   open-chain gaps for positive parent interactions.
 -/
+
+@[expose] public section
 
 open MPTensor
 

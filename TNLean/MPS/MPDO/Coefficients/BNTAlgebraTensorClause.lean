@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
-import TNLean.MPS.MPDO.Coefficients.BNTCoefficients
+module
+
+public import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
+public import TNLean.MPS.MPDO.Coefficients.BNTCoefficients
 
 /-!
 # The BNT algebra clause attached to an MPO tensor
@@ -29,6 +31,8 @@ multiplicity-spectrum comparison, fusion isometries, or renormalization maps.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Theorem 4.14(ii), lines 972--993, and Appendix C.4, lines 2046--2064
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder Matrix
 

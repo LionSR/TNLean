@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicResidualGroundSpace
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockGroundSpaceOverlap
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.LinearAlgebra.DFinsupp
-import QICLean.Analysis.Projection.OverlapMatrix
-import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
-import Mathlib.Analysis.SpecificLimits.Basic
-import QICLean.Analysis.Projection.ProjectorSumConvergence
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGroundSpace
+module
+
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicResidualGroundSpace
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockGroundSpaceOverlap
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.LinearAlgebra.DFinsupp
+public import QICLean.Analysis.Projection.OverlapMatrix
+public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import QICLean.Analysis.Projection.ProjectorSumConvergence
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGroundSpace
 
 /-!
 # Overlaps of correlated residual boundary spaces
@@ -57,6 +59,8 @@ and Lemma lem:blocking-arbitrary, lines 434--451; Nachtergaele,
 arXiv:cond-mat/9410110, Lemma disjoint, lines 1744--1820, and
 Lemma commutation (i), lines 2442--2531.
 -/
+
+@[expose] public section
 
 open MPTensor
 

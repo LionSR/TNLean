@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Unitary
-import TNLean.MPS.MPU.Representation.GroupCocycleMPO.Instances
+module
+
+public import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Unitary
+public import TNLean.MPS.MPU.Representation.GroupCocycleMPO.Instances
 
 /-!
 # Anomalous `ℤ₂ × ℤ₂` symmetry: the two-qubit tensors against the cocycle construction
@@ -56,6 +58,8 @@ type-II class, recorded with their exact checks in
 `Notes/OpenProblemsTN/checks/asym_z2z2_typeIII_data.md`, Sections 1–3; these are verification
 records, not the source.
 -/
+
+@[expose] public section
 
 noncomputable section
 

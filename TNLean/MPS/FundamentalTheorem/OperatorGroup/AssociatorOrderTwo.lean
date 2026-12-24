@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorComap
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorToolkit
+module
+
+public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorComap
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorToolkit
 
 /-!
 # Order-two families with a bond-two generator
@@ -37,6 +39,8 @@ Source: arXiv:2502.20257, equations `eq:fusion_1` and `eq:fusion_2`, `main.tex`
 lines 1403--1497, for the fusion tensors, and the display preceding `eq:3-cocycle`,
 lines 1506--1535, for the anomaly three-cochain.
 -/
+
+@[expose] public section
 
 noncomputable section
 

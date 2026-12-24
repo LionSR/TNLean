@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Product.ActionTensor
-import TNLean.MPS.Operator.Boundary.BoundaryTransport
+module
+
+public import TNLean.MPS.Operator.Product.ActionTensor
+public import TNLean.MPS.Operator.Boundary.BoundaryTransport
 
 /-!
 # Triangular physical padding of operator and state tensors
@@ -30,6 +32,8 @@ These are coordinate transports of the fusion and action decompositions in
 Garre-Rubio--Lootens--Molnár, arXiv:2203.12563v3, `fusiontensors`,
 `eq:orthoW`, `fusiontensors2`, and `eq:orthoV`.
 -/
+
+@[expose] public section
 
 section
 

@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.Algebra.OrthogonalSectors
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGroundSpace
-import TNLean.MPS.CanonicalForm.Periodic.CyclicBlockedWordSpan
-import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
-import TNLean.MPS.Transfer.Primitivity.ShitovBounds
-import TNLean.MPS.Transfer.Spectrum.PrimitiveOverlap
-import TNLean.MPS.Tensor.GroundSpace.GroundSpace
-import QICLean.Kraus.IrreducibleAction
+module
+
+public import TNLean.Algebra.OrthogonalSectors
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGroundSpace
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicBlockedWordSpan
+public import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+public import TNLean.MPS.Transfer.Primitivity.ShitovBounds
+public import TNLean.MPS.Transfer.Spectrum.PrimitiveOverlap
+public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
+public import QICLean.Kraus.IrreducibleAction
 
 /-!
 # Quantitative cyclic word-span threshold and open-chain intersection for periodic blocks
@@ -43,6 +45,8 @@ From this cyclic word-span equality and left-canonical normalization, we establi
 * Shitov, *Growth in Matrix Algebras and a Conjecture of Pérez-García, Verstraete, Wolf and
   Cirac*, Annales Henri Poincaré (2026), DOI 10.1007/s00023-026-01728-6.
 -/
+
+@[expose] public section
 
 noncomputable section
 

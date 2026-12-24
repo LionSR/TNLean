@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Z3.Z3AnomalousUnitary
-import TNLean.MPS.MPU.Representation.GroupCocycleMPO.Instances
+module
+
+public import TNLean.MPS.Examples.Z3.Z3AnomalousUnitary
+public import TNLean.MPS.MPU.Representation.GroupCocycleMPO.Instances
 
 /-!
 # Anomalous `ℤ₃` symmetry: the representation `{1, U, U†}` as a group family
@@ -65,6 +67,8 @@ their exact-arithmetic checks in `Notes/OpenProblemsTN/checks/asym_z3_anomalous_
 §1–§2, where the class `j = 1` of `ω_j` is certified in two independent ways; these are
 verification records, not the source.
 -/
+
+@[expose] public section
 
 noncomputable section
 

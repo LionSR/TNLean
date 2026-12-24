@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.HardTruncationResidual
-import QICLean.Analysis.Real.SoftTruncation
-import QICLean.Analysis.FunctionalCalculus.CfcConjugation
-import QICLean.Analysis.Subspace.ViableSubspace
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.HardTruncationResidual
+public import QICLean.Analysis.Real.SoftTruncation
+public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+public import QICLean.Analysis.Subspace.ViableSubspace
 
 /-!
 # Counterexample to the literal restricted regional energy estimate of ALVV Theorem 5.9
@@ -63,6 +65,8 @@ See `docs/paper-gaps/alvv16_efficient_low_density_agsp.tex`.
 * `TNLean.MPS.AreaLaw.ALVV.ground_restricted_regional_energy_bounds`: sharp general restricted
   regional energy bounds `ε_M - ρ ≤ ⟨g, Htilde_M g⟩ ≤ ε_M + 2 + ρ` for unit ground vectors `g ∈ G`.
 -/
+
+@[expose] public section
 
 open ManyBody (interval mem_interval)
 open Matrix

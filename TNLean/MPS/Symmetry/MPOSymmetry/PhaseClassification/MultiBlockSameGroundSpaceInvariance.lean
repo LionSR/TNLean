@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.GappedPath.ExactMPSPhaseGaugeInvariance
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockOcneanuRigidity
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockPointwiseSequenceStability
+module
+
+public import TNLean.MPS.Symmetry.GappedPath.ExactMPSPhaseGaugeInvariance
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockOcneanuRigidity
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockPointwiseSequenceStability
 
 /-!
 # Same-ground-space invariance and Schur uniqueness of multi-block `actionLMatrix`
@@ -26,6 +28,8 @@ invariance (`MultiBlockPointwisePhaseInvariance`) and multi-block phase classifi
 
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §§3 & 5 (lines 517–605, 1551–1650).
 -/
+
+@[expose] public section
 
 noncomputable section
 

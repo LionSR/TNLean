@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Chain.BlockTensor
-import TNLean.MPS.Tensor.Physical.BlockedPolar
-import TNLean.MPS.Tensor.VaryingBond.IsometricChain
-import TNLean.MPS.Tensor.Physical.SupportedPolar
+module
+
+public import TNLean.MPS.Tensor.Chain.BlockTensor
+public import TNLean.MPS.Tensor.Physical.BlockedPolar
+public import TNLean.MPS.Tensor.VaryingBond.IsometricChain
+public import TNLean.MPS.Tensor.Physical.SupportedPolar
 
 /-!
 # Sequential factorization of the isometry of a blocked tensor
@@ -70,6 +72,8 @@ on the first column of `T` breaks. Documented in
   between them, the paragraph "Inhomogeneous short-range correlated MPS", and Supplemental
   Material, "Proof of Lemma 1 and extension to non-normal tensors".
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix Kronecker ComplexOrder
 

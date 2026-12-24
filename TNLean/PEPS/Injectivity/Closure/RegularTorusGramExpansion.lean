@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.Torus.TorusOperatorString
-import TNLean.PEPS.Graph.Holonomy.RegularTorusBondCounting
-import QICLean.Algebra.Combinatorics.FinSumPermutation
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.LinearAlgebra.Matrix.Permutation
+module
+
+public import TNLean.PEPS.Tensor.Torus.TorusOperatorString
+public import TNLean.PEPS.Graph.Holonomy.RegularTorusBondCounting
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.LinearAlgebra.Matrix.Permutation
 
 /-!
 # Local Gram expansion of a torus PEPS with bond operators
@@ -31,6 +33,8 @@ and Definition 6.1 (`def:iso:isopeps`), lines 1692–1702. The orientation is th
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 

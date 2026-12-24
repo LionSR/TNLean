@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.PreBialgebraDual.PreBialgebraDualAntipode
+module
+
+public import Mathlib.RingTheory.TensorProduct.Finite
+public import TNLean.MPS.Operator.PreBialgebraDual.PreBialgebraDualAntipode
 
 /-!
 # Böhm–Nill–Szlachányi weak-Hopf axioms by duality
@@ -26,6 +29,8 @@ verify all axioms directly on matrix-unit generators.
 * Böhm--Nill--Szlachányi, J. Algebra 221 (1999), 385--438, Definition 2.1.
 * Molnár et al., arXiv:2204.05940v1, Section 4.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker TensorProduct
 open WithConv

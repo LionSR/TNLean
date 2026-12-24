@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.TorusCharge.TorusChargeFluxBraidExperiment
-import TNLean.PEPS.Injectivity.SemiRegular.TorusSemiRegularEquivalence
-import TNLean.PEPS.Injectivity.SemiRegular.TorusSemiRegularStateNorm
-import TNLean.PEPS.Injectivity.SemiRegular.SemiRegularMatrixBlocks
-import TNLean.PEPS.Injectivity.SemiRegular.SemiRegularRegularComparison
-import TNLean.PEPS.Injectivity.Multiplicity.GraphInsertedBondState
-import TNLean.PEPS.Injectivity.Multiplicity.TorusThetaBondState
-import TNLean.PEPS.Injectivity.TorusSector.TorusIncidentGInjectivity
-import TNLean.PEPS.Injectivity.GInjective.GIsometricSupportCoordinates
+module
+
+public import TNLean.PEPS.Injectivity.TorusCharge.TorusChargeFluxBraidExperiment
+public import TNLean.PEPS.Injectivity.SemiRegular.TorusSemiRegularEquivalence
+public import TNLean.PEPS.Injectivity.SemiRegular.TorusSemiRegularStateNorm
+public import TNLean.PEPS.Injectivity.SemiRegular.SemiRegularMatrixBlocks
+public import TNLean.PEPS.Injectivity.SemiRegular.SemiRegularRegularComparison
+public import TNLean.PEPS.Injectivity.Multiplicity.GraphInsertedBondState
+public import TNLean.PEPS.Injectivity.Multiplicity.TorusThetaBondState
+public import TNLean.PEPS.Injectivity.TorusSector.TorusIncidentGInjectivity
+public import TNLean.PEPS.Injectivity.GInjective.GIsometricSupportCoordinates
 
 /-!
 # Semi-regular closed-torus charge–flux braiding protocol
@@ -24,6 +26,9 @@ Source: SCP10, arXiv:1001.3807, §§6.6 & 7 (`paper_v3.tex`, lines 2560–2615, 
 `height ≥ 4` on `Θ`-weighted semi-regular states; see
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
+
+@[expose] public section
+
 noncomputable section
 open scoped BigOperators Matrix Kronecker Matrix.Norms.L2Operator ComplexOrder
 open ManyBody (Edge)

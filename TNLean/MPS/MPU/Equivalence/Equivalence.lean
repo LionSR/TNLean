@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Topology.Connected.PathConnected
-import TNLean.MPS.MPU.CanonicalForm.MPUCanonicalForm
-import TNLean.MPS.MPU.CanonicalForm.PhysicalAncilla
-import TNLean.MPS.MPU.CanonicalForm.BondPadding
-import TNLean.MPS.Operator.Product.BlockOp
+module
+
+public import Mathlib.Topology.Connected.PathConnected
+public import TNLean.MPS.MPU.CanonicalForm.MPUCanonicalForm
+public import TNLean.MPS.MPU.CanonicalForm.PhysicalAncilla
+public import TNLean.MPS.MPU.CanonicalForm.BondPadding
+public import TNLean.MPS.Operator.Product.BlockOp
 
 /-!
 # Equivalence of matrix product unitary tensors
@@ -44,6 +46,8 @@ configuration equivalence.
 * `MPOTensor.StrictlyEquivalentUnderSymmetry`: strict equivalence through invariant MPUs.
 * `MPOTensor.EquivalentUnderSymmetry`: stabilized equivalence through invariant MPUs.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

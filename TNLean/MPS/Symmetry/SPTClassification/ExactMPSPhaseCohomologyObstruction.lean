@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.SPTClassification.PointwiseExactMPSPhase
+module
+
+public import TNLean.MPS.Symmetry.SPTClassification.PointwiseExactMPSPhase
 
 /-!
 # Cohomology obstruction to an independent exact MPS gapped phase
@@ -37,6 +39,8 @@ assumes. These theorems are therefore the source classification only for
 such paths; see
 `docs/paper-gaps/spc11_spt_classification_continuous_realization.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ScalarCohomology
 open TNLean.Algebra

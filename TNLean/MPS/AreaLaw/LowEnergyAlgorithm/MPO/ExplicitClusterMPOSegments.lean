@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
-import TNLean.MPS.Tensor.VaryingBond.VaryingBondOBC
-import QICLean.Analysis.ClusterExpansion.Path
-import QICLean.ManyBody.Hamiltonian.ClusterExpansion.NearestNeighbor
-import QICLean.ManyBody.Sites.Placement.PlaceAlong
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
+public import TNLean.MPS.Tensor.VaryingBond.VaryingBondOBC
+public import QICLean.Analysis.ClusterExpansion.Path
+public import QICLean.ManyBody.Hamiltonian.ClusterExpansion.NearestNeighbor
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
 
 /-!
 # Connected-component segment factorization and local segment MPOs
@@ -55,6 +57,8 @@ not the source's minimal physical-support selector; see
 * `TNLean.MPS.AreaLaw.exists_segmentMPOTensor`: existence of a local open-boundary MPO of bond
   `q ^ r` for any operator on `1 ≤ s ≤ r` sites.
 -/
+
+@[expose] public section
 
 open Finset Matrix SimpleGraph ClusterExpansion
 open scoped Function
@@ -383,6 +387,21 @@ theorem truncatedExp_nearestNeighbor_eq_sum_noncommProd_segments {N q r : ℕ}
   · intro F _
     exact noncommProd_clusterSegmentOp_eq_clusterOp_biUnion h hs F.val F.property β
 
+/-- A cluster-segment operator is supported on the window of the segment, so it is the placement of
+an operator on that window. -/
+theorem exists_placeAlong_eq_clusterSegmentOp {N q r : ℕ}
+    (h : Fin N → Matrix (Fin (N + 1) → Fin q) (Fin (N + 1) → Fin q) ℂ)
+    (hs : ∀ i, ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) (h i) {i.castSucc, i.succ})
+    (I : ClusterSegment N r) (β : ℝ) :
+    ∃ K : Matrix (Fin I.width → Fin q) (Fin I.width → Fin q) ℂ,
+      placeAlong (X := fun _ ↦ Fin q) I.window K = clusterSegmentOp h I β := by
+  obtain ⟨K, hK⟩ := ManyBody.exists_eq_placeAlong_of_mem_supportedOperators
+    (X := fun _ ↦ Fin q) (A := clusterSegmentOp h I β) I.window (by
+    rw [I.map_window, ← I.biUnion_chainBond_labels]
+    exact ManyBody.ClusterExpansion.clusterOp_mem_supportedOperators
+      (⟨h, hs⟩ : ManyBody.Interaction (fun _ ↦ Fin q) (chainBond N)) I.labels β)
+  exact ⟨K, hK.symm⟩
+
 /-- The reduced operator on `Fin I.width → Fin q` whose placement along `I.window` equals
 `clusterSegmentOp h I β`. ALVV, arXiv:1602.08828v2, `eq:rho-expansion`, lines 1998–2008. -/
 noncomputable def clusterSegmentReducedOp {N q r : ℕ}
@@ -390,10 +409,7 @@ noncomputable def clusterSegmentReducedOp {N q r : ℕ}
     (hs : ∀ i, ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) (h i) {i.castSucc, i.succ})
     (I : ClusterSegment N r) (β : ℝ) :
     Matrix (Fin I.width → Fin q) (Fin I.width → Fin q) ℂ :=
-  (ManyBody.exists_eq_placeAlong_of_mem_supportedOperators (X := fun _ ↦ Fin q) I.window (by
-    rw [I.map_window, ← I.biUnion_chainBond_labels]
-    exact ManyBody.ClusterExpansion.clusterOp_mem_supportedOperators
-      (⟨h, hs⟩ : ManyBody.Interaction (fun _ ↦ Fin q) (chainBond N)) I.labels β)).choose
+  (exists_placeAlong_eq_clusterSegmentOp h hs I β).choose
 
 theorem placeAlong_clusterSegmentReducedOp {N q r : ℕ}
     (h : Fin N → Matrix (Fin (N + 1) → Fin q) (Fin (N + 1) → Fin q) ℂ)
@@ -401,10 +417,7 @@ theorem placeAlong_clusterSegmentReducedOp {N q r : ℕ}
     (I : ClusterSegment N r) (β : ℝ) :
     placeAlong (X := fun _ ↦ Fin q) I.window (clusterSegmentReducedOp h hs I β) =
       clusterSegmentOp h I β :=
-  ((ManyBody.exists_eq_placeAlong_of_mem_supportedOperators (X := fun _ ↦ Fin q) I.window (by
-    rw [I.map_window, ← I.biUnion_chainBond_labels]
-    exact ManyBody.ClusterExpansion.clusterOp_mem_supportedOperators
-      (⟨h, hs⟩ : ManyBody.Interaction (fun _ ↦ Fin q) (chainBond N)) I.labels β)).choose_spec).symm
+  (exists_placeAlong_eq_clusterSegmentOp h hs I β).choose_spec
 
 /-- Entrywise evaluation of the commuting product of segment operators on pairwise disjoint
 physical segments: it acts as the identity outside `⋃_{I ∈ F} I.sites` and as the product of

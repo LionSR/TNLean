@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Kronecker.MaximallyEntangled
-import QICLean.Algebra.Unitary.SymplecticOrthogonalFour
-import TNLean.MPS.MPU.Symmetry.Phases.PointwiseStandardFormPath
-import QICLean.Algebra.Matrix.MatrixReindex
+module
+
+public import QICLean.Algebra.Kronecker.MaximallyEntangled
+public import QICLean.Algebra.Unitary.SymplecticOrthogonalFour
+public import TNLean.MPS.MPU.Symmetry.Phases.PointwiseStandardFormPath
+public import QICLean.Algebra.Matrix.MatrixReindex
 
 /-!
 # Conjugation phases on the pointwise-standard-form locus
@@ -25,6 +27,8 @@ proves:
 `StrictlyEquivalentUnderSymmetryPointwiseStandardForm`. See
 `docs/paper-gaps/mpu_symmetry_path_criterion_blocking.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker BigOperators
 open Matrix

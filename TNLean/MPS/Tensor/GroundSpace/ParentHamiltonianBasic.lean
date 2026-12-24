@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Words.Basic
-import TNLean.MPS.Tensor.Words.WordSpan
-import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+module
+
+public import TNLean.MPS.Tensor.Words.Basic
+public import TNLean.MPS.Tensor.Words.WordSpan
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
 
 /-!
 # Basic parent-Hamiltonian properties
@@ -19,6 +21,8 @@ This module also establishes nonvanishing of the periodic MPS vector of a
 block-injective tensor on every chain longer than the injectivity length, via
 a descent argument on word lengths.
 -/
+
+@[expose] public section
 
 open MPTensor
 

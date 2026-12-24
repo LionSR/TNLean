@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundarySDP.InputEncoding
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundarySDP.SupportCoordinates
-import QICLean.Analysis.Norm.MatrixL2Contraction
-import QICLean.Analysis.Norm.MatrixToEuclidean
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundarySDP.InputEncoding
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundarySDP.SupportCoordinates
+public import QICLean.Analysis.Norm.MatrixL2Contraction
+public import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Structured rational input from orthonormal support coordinates
@@ -14,6 +16,8 @@ import QICLean.Analysis.Norm.MatrixToEuclidean
 This is part of the finite-precision analysis of the boundary optimization in
 Landau, Vazirani and Vidick, arXiv:1307.5143v1, equation `eq:conv`.
 -/
+
+@[expose] public section
 
 open Matrix BoundarySDP
 open scoped Kronecker ComplexOrder InnerProductSpace MatrixOrder Matrix.Norms.L2Operator

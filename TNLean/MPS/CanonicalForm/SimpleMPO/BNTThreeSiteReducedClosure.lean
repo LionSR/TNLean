@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.FinSum
-import QICLean.Algebra.Combinatorics.TupleEquiv
-import TNLean.MPS.CanonicalForm.SimpleMPO.BNTClosingSelection
-import TNLean.MPS.CanonicalForm.SimpleMPO.BNTThreeSiteCollapse
-import TNLean.MPS.Operator.DensityOperator.MutualInfoMonotone
-import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
-import TNLean.MPS.Operator.DensityOperator.ZCL
+module
+
+public import QICLean.Algebra.Combinatorics.FinSum
+public import QICLean.Algebra.Combinatorics.TupleEquiv
+public import TNLean.MPS.CanonicalForm.SimpleMPO.BNTClosingSelection
+public import TNLean.MPS.CanonicalForm.SimpleMPO.BNTThreeSiteCollapse
+public import TNLean.MPS.Operator.DensityOperator.MutualInfoMonotone
+public import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
+public import TNLean.MPS.Operator.DensityOperator.ZCL
 
 /-!
 # Three-site reduced states from BNT closing matrices
@@ -31,6 +33,8 @@ positive-length matrix-product-vector families.
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1606.00608,
   Appendix C.2, lines 1660--1665 and 1714--1732.
 -/
+
+@[expose] public section
 
 open MPTensor
 

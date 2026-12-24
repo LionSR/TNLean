@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesBlocked
-import TNLean.MPS.MPU.StandardForm.RawBlockedReducedCFII
-import TNLean.MPS.MPU.StandardForm.SelectedSourceGateVirtualGauge
+module
+
+public import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesBlocked
+public import TNLean.MPS.MPU.StandardForm.RawBlockedReducedCFII
+public import TNLean.MPS.MPU.StandardForm.SelectedSourceGateVirtualGauge
 
 /-!
 # Raw blocked two-sided $(L, R)$-weighted source-factor and gate transport
@@ -55,6 +57,8 @@ $$
   (`eq:sf-svd`--`StandardForm`, Theorem `FundamentalMPU`, Proposition IV.5).
 * `docs/paper-gaps/mpu_canonical_form_full_support.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker BigOperators ComplexOrder
 
@@ -118,7 +122,7 @@ section WeightedFactorComparison
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
-private theorem reindex_mul_right {ι : Type*} {a b : ℕ} (e : Fin a ≃ Fin b)
+theorem reindex_mul_right {ι : Type*} {a b : ℕ} (e : Fin a ≃ Fin b)
     (A : Matrix ι (Fin a) ℂ) (M : Matrix (Fin a) (Fin a) ℂ) :
     Matrix.reindex (Equiv.refl ι) e (A * M) =
       Matrix.reindex (Equiv.refl ι) e A * Matrix.reindex e e M := by
@@ -126,7 +130,7 @@ private theorem reindex_mul_right {ι : Type*} {a b : ℕ} (e : Fin a ≃ Fin b)
     Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl ι) e A * Matrix.reindexLinearEquiv ℂ ℂ e e M
   exact (Matrix.reindexLinearEquiv_mul ℂ ℂ (Equiv.refl ι) e e A M).symm
 
-private theorem reindex_mul_left {κ : Type*} {a b : ℕ} (e : Fin a ≃ Fin b)
+theorem reindex_mul_left {κ : Type*} {a b : ℕ} (e : Fin a ≃ Fin b)
     (M : Matrix (Fin a) (Fin a) ℂ) (A : Matrix (Fin a) κ ℂ) :
     Matrix.reindex e (Equiv.refl κ) (M * A) =
       Matrix.reindex e e M * Matrix.reindex e (Equiv.refl κ) A := by
@@ -569,14 +573,12 @@ private theorem transport_to_reduced_cfii
     funext ⟨i, j⟩
     rw [red.tensor_eq i j, Matrix.mul_assoc red.Lf Q, red.absorb_left]
   have hfacB₁ : Xt₁ * Yt₁ = sourceCutM₁ red.B := by
-    change Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl _) erB _ *
-        Matrix.reindexLinearEquiv ℂ ℂ erB (Equiv.refl _) _ = sourceCutM₁ red.B
+    simp only [Xt₁, Yt₁, ← Matrix.coe_reindexLinearEquiv ℂ ℂ]
     rw [Matrix.reindexLinearEquiv_mul, Matrix.reindexLinearEquiv_refl_refl,
       hBQ, sourceCutM₁_rectangularSandwich, F.sourceCutM₁_eq]
     simp only [Matrix.mul_assoc]; rfl
   have hfacB₂ : Xt₂ * Yt₂ = sourceCutM₂ red.B := by
-    change Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl _) elB _ *
-        Matrix.reindexLinearEquiv ℂ ℂ elB (Equiv.refl _) _ = sourceCutM₂ red.B
+    simp only [Xt₂, Yt₂, ← Matrix.coe_reindexLinearEquiv ℂ ℂ]
     rw [Matrix.reindexLinearEquiv_mul, Matrix.reindexLinearEquiv_refl_refl,
       hBQ, sourceCutM₂_rectangularSandwich, F.sourceCutM₂_eq]
     simp only [Matrix.mul_assoc]; rfl

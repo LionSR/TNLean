@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointCoreEdges
-import QICLean.Spectral.Gap.IsometricConjugationGap
-import QICLean.Spectral.Gap.EuclideanSigmaFiberwiseMap
-import TNLean.MPS.Tensor.Overlap
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointCoreEdges
+public import QICLean.Spectral.Gap.IsometricConjugationGap
+public import QICLean.Spectral.Gap.EuclideanSigmaFiberwiseMap
+public import TNLean.MPS.Tensor.Overlap
 
 /-!
 # The common ordered-pair core of the normalized joint constraint sum
@@ -32,6 +34,8 @@ It also contains the following results.
 * `MPSTensor.MPOSymmetry.jointMixedEndpoint_spectatorGap_iff`: dependent spectators for the joint
   mixed endpoint boundary coordinates.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -191,7 +195,8 @@ def jointEndpointCoreBulkEquiv (d n : ℕ) (D₀ : Fin r → ℕ) (q : Fin r × 
   left_inv := fun _ ↦ rfl
   right_inv := fun _ ↦ rfl
 
-private def place {J I S : Type*} [Fintype J] [Fintype I] [Fintype S]
+/-- An operator on the first factor of a product decomposition `e` of the index set. -/
+def onFirstFactor {J I S : Type*} [Fintype J] [Fintype I] [Fintype S]
     (e : J ≃ I × S) (T : EuclideanSpace ℂ I →ₗ[ℂ] EuclideanSpace ℂ I) :
     EuclideanSpace ℂ J →ₗ[ℂ] EuclideanSpace ℂ J :=
   (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ e).symm.toLinearEquiv.conj
@@ -200,13 +205,13 @@ private def place {J I S : Type*} [Fintype J] [Fintype I] [Fintype S]
 private theorem place_apply {J I S : Type*} [Fintype J] [Fintype I] [Fintype S]
     (e : J ≃ I × S) (T : EuclideanSpace ℂ I →ₗ[ℂ] EuclideanSpace ℂ I)
     (v : EuclideanSpace ℂ J) (j : J) :
-    place e T v j = T (WithLp.toLp 2 fun i ↦ v (e.symm (i, (e j).2))) (e j).1 := by
+    onFirstFactor e T v j = T (WithLp.toLp 2 fun i ↦ v (e.symm (i, (e j).2))) (e j).1 := by
   have hRF (x : EuclideanSpace ℂ (I × S)) (z : I × S) :
       rightFiberwiseMap (S := S) T.toContinuousLinearMap x z =
         T (rightFiber x z.2) z.1 := by
     rcases z with ⟨i, s⟩
     exact rightFiberwiseMap_apply_apply _ x i s
-  simp [place, LinearEquiv.conj_apply, LinearIsometryEquiv.piLpCongrLeft_symm,
+  simp [onFirstFactor, LinearEquiv.conj_apply, LinearIsometryEquiv.piLpCongrLeft_symm,
     LinearIsometryEquiv.piLpCongrLeft_apply, hRF, rightFiber]
 
 /-- The placed first normalized constraint is the actual Φ_L range-complement
@@ -215,7 +220,7 @@ def jointEndpointNormalizedFirstTerm
     (A : (x : Fin r) → MPSTensor d (D₀ x)) (E F : Fin r → ℕ) (n : ℕ) :
     EuclideanSpace ℂ (JointEndpointChainCfg d (n + 1) D₀ E F) →ₗ[ℂ]
       EuclideanSpace ℂ (JointEndpointChainCfg d (n + 1) D₀ E F) :=
-  place (jointEndpointChainFirstEquiv d n D₀ E F)
+  onFirstFactor (jointEndpointChainFirstEquiv d n D₀ E F)
     (jointEndpointFirstEdgeCoreSupportES A E)ᗮ.starProjection.toLinearMap
 
 /-- The placed last normalized constraint uses the actual Φ_R support. -/
@@ -223,7 +228,7 @@ def jointEndpointNormalizedLastTerm
     (A : (x : Fin r) → MPSTensor d (D₀ x)) (E F : Fin r → ℕ) (n : ℕ) :
     EuclideanSpace ℂ (JointEndpointChainCfg d (n + 1) D₀ E F) →ₗ[ℂ]
       EuclideanSpace ℂ (JointEndpointChainCfg d (n + 1) D₀ E F) :=
-  place (jointEndpointChainLastEquiv d n D₀ E F)
+  onFirstFactor (jointEndpointChainLastEquiv d n D₀ E F)
     (jointEndpointLastEdgeCoreSupportES A F)ᗮ.starProjection.toLinearMap
 
 /-- The whole original joint canonical middle-chain interaction sum. In
@@ -232,7 +237,7 @@ def jointEndpointNormalizedBulkTerm
     (A : (x : Fin r) → MPSTensor d (D₀ x)) (E F : Fin r → ℕ) (n : ℕ) :
     EuclideanSpace ℂ (JointEndpointChainCfg d n D₀ E F) →ₗ[ℂ]
       EuclideanSpace ℂ (JointEndpointChainCfg d n D₀ E F) :=
-  place (jointEndpointChainBulkEquiv d n D₀ E F)
+  onFirstFactor (jointEndpointChainBulkEquiv d n D₀ E F)
     (Matrix.toEuclideanLin
         (parentChainInteraction (toTensorFromBlocks (fun _ ↦ 1) A) 2 n).hamiltonian)
 
@@ -252,14 +257,14 @@ def jointEndpointCoreFirstTerm
     (A : (x : Fin r) → MPSTensor d (D₀ x)) (n : ℕ) (q : Fin r × Fin r) :
     EuclideanSpace ℂ (JointEndpointCoreCfg d (n + 1) D₀ q) →ₗ[ℂ]
       EuclideanSpace ℂ (JointEndpointCoreCfg d (n + 1) D₀ q) :=
-  place (jointEndpointCoreFirstEquiv d n D₀ q) (endpointLeftCoreConstraintES (A q.1))
+  onFirstFactor (jointEndpointCoreFirstEquiv d n D₀ q) (endpointLeftCoreConstraintES (A q.1))
 
 /-- The last operator on an ordered-pair core uses the original right block. -/
 def jointEndpointCoreLastTerm
     (A : (x : Fin r) → MPSTensor d (D₀ x)) (n : ℕ) (q : Fin r × Fin r) :
     EuclideanSpace ℂ (JointEndpointCoreCfg d (n + 1) D₀ q) →ₗ[ℂ]
       EuclideanSpace ℂ (JointEndpointCoreCfg d (n + 1) D₀ q) :=
-  place (jointEndpointCoreLastEquiv d n D₀ q) (endpointRightCoreConstraintES (A q.2))
+  onFirstFactor (jointEndpointCoreLastEquiv d n D₀ q) (endpointRightCoreConstraintES (A q.2))
 
 /-- Every core has the same original joint bulk interaction, retaining all
 physical directions and all original block overlaps. -/
@@ -267,7 +272,7 @@ def jointEndpointCoreBulkTerm
     (A : (x : Fin r) → MPSTensor d (D₀ x)) (n : ℕ) (q : Fin r × Fin r) :
     EuclideanSpace ℂ (JointEndpointCoreCfg d n D₀ q) →ₗ[ℂ]
       EuclideanSpace ℂ (JointEndpointCoreCfg d n D₀ q) :=
-  place (jointEndpointCoreBulkEquiv d n D₀ q)
+  onFirstFactor (jointEndpointCoreBulkEquiv d n D₀ q)
     (Matrix.toEuclideanLin
         (parentChainInteraction (toTensorFromBlocks (fun _ ↦ 1) A) 2 n).hamiltonian)
 

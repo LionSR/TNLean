@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Examples.Cluster.HoneycombPlaquette
-import TNLean.PEPS.Tensor.Region.OpenRegionContraction
+module
+
+public import TNLean.PEPS.Examples.Cluster.HoneycombPlaquette
+public import TNLean.PEPS.Tensor.Region.OpenRegionContraction
 
 /-!
 # Graph-generic six-site hexagonal face of the graph-state PEPS
@@ -28,6 +30,8 @@ These graph-generic results are instantiated on brick-wall honeycomb tori in
   Concepts, symmetries, theorems*, Section IV, lines 1445--1452
 - `docs/paper-gaps/rmp_honeycomb_cluster_injectivity.tex`
 -/
+
+@[expose] public section
 
 open ManyBody (Edge IsRegionBoundaryEdge IsRegionIncidentEdge isRegionBoundaryEdge_touches)
 open scoped BigOperators
@@ -176,15 +180,16 @@ theorem eq_outer_of_boundary (e : Edge G) (hb : IsRegionBoundaryEdge F.region e)
 /-- Bijection between `Fin 6` and the crossing boundary edges of `F.region`. -/
 noncomputable def boundaryEquiv :
     Fin 6 ≃ {e : Edge G // IsRegionBoundaryEdge F.region e} :=
-  Equiv.ofBijective (fun i => ⟨F.outer i, F.outer_isBoundary i⟩)
-    ⟨fun _ _ h => F.outer_injective (congrArg Subtype.val h),
+  Equiv.ofBijective (fun i => ⟨F.outer i, by exact F.outer_isBoundary i⟩)
+    ⟨fun _ _ h => by exact F.outer_injective (congrArg Subtype.val h),
      fun ⟨e, hb⟩ => by
        obtain ⟨i, hi⟩ := F.eq_outer_of_boundary e hb
        exact ⟨i, Subtype.ext hi⟩⟩
 
-private def incidentIndex : Fin 6 ⊕ Fin 6 → {e : Edge G // IsRegionIncidentEdge F.region e}
+/-- The six inner and the six outer bonds of a hexagonal face as bonds incident to it. -/
+def incidentIndex : Fin 6 ⊕ Fin 6 → {e : Edge G // IsRegionIncidentEdge F.region e}
   | .inl i => ⟨F.inner i, Or.inl (F.inner_mem_region i).1⟩
-  | .inr i => ⟨F.outer i, isRegionBoundaryEdge_touches _ (F.outer_isBoundary i)⟩
+  | .inr i => ⟨F.outer i, isRegionBoundaryEdge_touches _ (by exact F.outer_isBoundary i)⟩
 
 /-- Bijection between `Fin 6 ⊕ Fin 6` and all edges incident to `F.region`. -/
 noncomputable def incidentEquiv :

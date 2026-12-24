@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Cell.IntegerCellExteriorCollar
-import TNLean.PEPS.Graph.Cell.TorusSimplyConnectedComplement
-import TNLean.PEPS.Graph.DualHomotopy.TorusDualHomotopyAvoidance
-import TNLean.PEPS.Injectivity.TorusSector.TorusDualFluxString
-import TNLean.PEPS.ParentHamiltonian.Torus.TorusNativeFluxHolonomy
-import Mathlib.Tactic.Tauto
+module
+
+public import TNLean.PEPS.Graph.Cell.IntegerCellExteriorCollar
+public import TNLean.PEPS.Graph.Cell.TorusSimplyConnectedComplement
+public import TNLean.PEPS.Graph.DualHomotopy.TorusDualHomotopyAvoidance
+public import TNLean.PEPS.Injectivity.TorusSector.TorusDualFluxString
+public import TNLean.PEPS.ParentHamiltonian.Torus.TorusNativeFluxHolonomy
+public import Mathlib.Tactic.Tauto
 
 /-!
 # Untwisted exterior collar and boundary component for avoiding flux paths
@@ -34,6 +36,8 @@ region's closed-cell realization; constructing the avoiding detour and deducing
 vacuum reduced density are proved in `TorusFluxVacuumDensity`. See
 `docs/paper-gaps/scp10_dual_flux_string_deformation.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge IsRegionIncidentEdge)
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.MPU.Representation.GroupCocycleMPO.Instances
-import TNLean.MPS.Examples.CZX.CZXUnitary
-import TNLean.Algebra.CyclicSuccessor
+module
+
+public import TNLean.MPS.MPU.Representation.GroupCocycleMPO.Instances
+public import TNLean.MPS.Examples.CZX.CZXUnitary
+public import TNLean.Algebra.CyclicSuccessor
 
 /-!
 # The `ℤ₂` group-cocycle operator as a symmetry of spin-chain Hamiltonians
@@ -71,6 +73,8 @@ reduces to one parity computation: flipping bit `j` changes `∑_i s_i s_{i+1}` 
   Verstraete, *Matrix product states and projected entangled pair states: Concepts, symmetries,
   theorems*
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 

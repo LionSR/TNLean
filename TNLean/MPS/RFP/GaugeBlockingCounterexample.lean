@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import TNLean.MPS.Tensor.Gauge.CoisometryGauge
-import TNLean.MPS.Operator.Product.BlockOp
-import TNLean.MPS.Operator.DensityOperator.PureAreaLaw
-import TNLean.MPS.RFP.PhaseOscillation
+module
+
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import TNLean.MPS.Tensor.Gauge.CoisometryGauge
+public import TNLean.MPS.Operator.Product.BlockOp
+public import TNLean.MPS.Operator.DensityOperator.PureAreaLaw
+public import TNLean.MPS.RFP.PhaseOscillation
 
 /-!
 # A counterexample to blocking up to virtual gauge implying an RFP
@@ -28,6 +30,8 @@ virtually gauge equivalent to the original tensor with the orientation printed i
 source diagram for one physical letter. It does not decide the mixed-state continuation.
 See `docs/paper-gaps/cpsv16_rfp_gauge_pure_equivalence_false.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -65,7 +69,7 @@ noncomputable def doubledVirtualGauge {D : ℕ} (X : GL (Fin D) ℂ) : GL (Fin (
 
 /-- The virtual-coordinate permutation exchanging the $1$ and $\omega$ blocks of
 `cubePhaseTensor`. -/
-private noncomputable def cubeCoordinateSwap :
+noncomputable def cubeCoordinateSwap :
     Equiv.Perm (Fin (∑ k : Fin 2, cubePhaseBondDim k)) :=
   finSigmaFinEquiv.symm.trans
     ((Equiv.sigmaCongr (Equiv.swap 0 1) fun _ ↦ Equiv.refl _ :

@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.SpinCover.Basic
-import QICLean.Algebra.Matrix.MatrixSingleSpan
-import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-import TNLean.MPS.CanonicalForm.Correlation.ZeroCorrelationLength
+module
+
+public import QICLean.Algebra.SpinCover.Basic
+public import QICLean.Algebra.Matrix.MatrixSingleSpan
+public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+public import TNLean.MPS.CanonicalForm.Correlation.ZeroCorrelationLength
 
 /-!
 # The Bell-pair chain: adjacent regions obstruct the unrestricted CID forward implication
@@ -56,6 +58,8 @@ entangled pair `|φ⟩ = (|00⟩ + |11⟩)/√2` is shared between `bₙ` and `a
 See `docs/paper-gaps/cpsv16_pure_zcl_adjacent_gap_cid_scope.tex`.
 -/
 
+@[expose] public section
+
 open MPTensor
 
 open scoped Matrix
@@ -67,7 +71,7 @@ variable {d D : ℕ}
 /-! ### The tensor and its transfer map -/
 
 /-- The letter coefficient `√(Λ_α) = √(1/2)` of the Bell-pair chain tensor. -/
-private noncomputable def bellCoeff : ℂ := Real.sqrt (1 / 2)
+noncomputable def bellCoeff : ℂ := Real.sqrt (1 / 2)
 
 private lemma bellCoeff_mul_star : bellCoeff * star bellCoeff = 1 / 2 := by
   have hstar : star (Real.sqrt (1 / 2 : ℝ) : ℂ) = (Real.sqrt (1 / 2 : ℝ) : ℂ) := by
@@ -214,7 +218,7 @@ theorem bellPairChainTensor_isTransferIdempotent :
 /-! ### The two single-spin `Z` observables -/
 
 /-- The Pauli `Z` eigenvalue sign on a basis spin state. -/
-private def zSign : Fin 2 → ℂ := fun a => if a = 0 then 1 else -1
+def zSign : Fin 2 → ℂ := fun a => if a = 0 then 1 else -1
 
 private lemma diagonal_zSign : Matrix.diagonal zSign = SpinCover.pauli 2 := by
   ext i j

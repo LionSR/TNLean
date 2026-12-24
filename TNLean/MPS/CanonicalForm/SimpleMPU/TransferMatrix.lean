@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Peripheral.Spectrum.Spectrum
-import TNLean.MPS.Operator.Unitary.Basic
-import TNLean.MPS.CanonicalForm.VerticalForm.Purity
-import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
-import TNLean.MPS.Operator.PairAlphabet
-import QICLean.Kraus.BlockingTransfer
-import TNLean.MPS.Tensor.Overlap
-import TNLean.MPS.Tensor.Reduction.Reduction
+module
+
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+public import TNLean.MPS.Operator.Unitary.Basic
+public import TNLean.MPS.CanonicalForm.VerticalForm.Purity
+public import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+public import TNLean.MPS.Operator.PairAlphabet
+public import QICLean.Kraus.BlockingTransfer
+public import TNLean.MPS.Tensor.Overlap
+public import TNLean.MPS.Tensor.Reduction.Reduction
 
 /-!
 # Normalized transfer matrix of a Matrix Product Unitary
@@ -42,6 +44,8 @@ Cirac--Perez-Garcia--Schuch--Verstraete.
 * Cirac--Perez-Garcia--Schuch--Verstraete, "Matrix Product Unitaries: Structure,
   Symmetries, and Topological Invariants", Proposition `prop:normal-tensor`, lines 344--354.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 open Polynomial

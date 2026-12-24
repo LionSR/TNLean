@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.BootstrapParameters
-import TNLean.PEPS.AreaLaw.Collar.Scales.Budgets
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+module
+
+public import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.BootstrapParameters
+public import TNLean.PEPS.AreaLaw.Collar.Scales.Budgets
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
 # The numerical energy expression at the fixed bootstrap scales
@@ -35,6 +37,8 @@ It also contains the following results.
   `TNLean.PEPS.AreaLaw.Scan.exists_bootstrap_selected_energy_bound`: bootstrap energy at the same
   rough-selected interpolation.
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.AreaLaw.Scan
 

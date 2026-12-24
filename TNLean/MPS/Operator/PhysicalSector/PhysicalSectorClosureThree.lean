@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorFactorization
-import TNLean.MPS.Operator.DensityOperator.PhysicalClosure
+module
+
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorFactorization
+public import TNLean.MPS.Operator.DensityOperator.PhysicalClosure
 
 /-!
 # Three-site closure in fixed physical sectors
@@ -25,6 +27,8 @@ normalization, or quantum-channel assertion is made.
   Appendix C.2, equations `AppUkU=rl` and `etarl`, lines 1381--1450, and the
   three-site contraction in Proposition C.7, lines 1510--1516
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker
 

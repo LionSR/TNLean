@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.AKLT.AKLTParentHamiltonian
-import TNLean.MPS.Examples.Spin.SpinOne
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.ShiftedParentHamiltonian
+module
+
+public import TNLean.MPS.Examples.AKLT.AKLTParentHamiltonian
+public import TNLean.MPS.Examples.Spin.SpinOne
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.ShiftedParentHamiltonian
 
 /-!
 # AKLT: the polynomial Hamiltonian and the spin-2 projector
@@ -76,6 +78,8 @@ triplet for every \(N\ge2\). See
   Affleck, Kennedy, Lieb, Tasaki, *Rigorous results on valence-bond ground states in
   antiferromagnets*
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators InnerProductSpace ComplexConjugate ComplexOrder
 open Matrix Finset

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Plaquette.TranslatedTwoPlaquetteGeometry
-import QICLean.Algebra.Combinatorics.ZModIntCast
+module
+
+public import TNLean.PEPS.Graph.Plaquette.TranslatedTwoPlaquetteGeometry
+public import QICLean.Algebra.Combinatorics.ZModIntCast
 
 /-!
 # The outer walk and joint flux of two adjacent torus plaquettes
@@ -23,6 +25,8 @@ least four and vertical periods at least three. The result is the geometric
 joint-measurement step; it asserts neither braiding nor parent-Hamiltonian
 membership. See `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -87,7 +91,10 @@ theorem torusTwoPlaquetteOuterWalk_support (v : X) :
     fin_cases i <;> simp
 
 variable {G : Type*} [Group G]
-private def orderedUp (v : X) (g : G) : G :=
+
+/-- The element `g` on the bond from `v` to the north, inverted if the bond has the opposite
+orientation. -/
+def orderedUp (v : X) (g : G) : G :=
   if v.2.val < (v.2 + 1).val then g else g⁻¹
 
 /-- The literal routed assignment with upward transports `(a * b)⁻¹` and

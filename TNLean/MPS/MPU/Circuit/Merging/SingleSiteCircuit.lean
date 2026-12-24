@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Overlap
-import QICLean.Algebra.Combinatorics.FinSum
-import QICLean.Circuit.Geometry.Graph
-import QICLean.Circuit.Model.CleanWorkspace
+module
+
+public import TNLean.MPS.Tensor.Overlap
+public import QICLean.Algebra.Combinatorics.FinSum
+public import QICLean.Circuit.Geometry.Graph
+public import QICLean.Circuit.Model.CleanWorkspace
 
 /-!
 # A single-site unitary with one clean padding qudit
@@ -20,6 +22,8 @@ Source: the single-site endpoint of Section 5 of
 `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`; the arbitrary two-qudit
 model is specified in arXiv:2508.08160, local `main.tex`, line 820.
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor QuantumCircuit
 

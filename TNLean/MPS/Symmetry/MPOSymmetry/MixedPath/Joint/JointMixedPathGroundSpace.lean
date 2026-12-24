@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointEdgeCompression
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointRightPeriodicGap
-import QICLean.Spectral.Gap.PositiveComparisonGap
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointEdgeCompression
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointRightPeriodicGap
+public import QICLean.Spectral.Gap.PositiveComparisonGap
 
 /-!
 # Closed-interval ground space and continuity for arbitrary-alphabet joint mixed paths
@@ -35,6 +37,8 @@ spanning (`WordTupleSpanTop A₀ 1`, `WordTupleSpanTop A₁ 1`):
 Source: Garre-Rubio–Lootens–Molnár, arXiv:2203.12563v3, `REsubmission.tex`, Section 5,
 lines 1690–1777.
 -/
+
+@[expose] public section
 
 open MPTensor ManyBody ManyBody.Interaction
 

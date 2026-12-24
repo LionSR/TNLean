@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorActiveFactorSupport
+module
+
+public import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorActiveFactorSupport
 
 /-!
 # Factor-support coordinates for active physical sectors
@@ -25,6 +27,8 @@ coordinates to inactive sectors, is a project-derived auxiliary construction
 between Lemma `propSN` and Proposition `prop3to4`.  It is recorded in
 `docs/paper-gaps/cpsv16_active_physical_support_compression.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder Kronecker
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.SquareLattice.Basic
-import Mathlib.Topology.Instances.Real.Lemmas
+module
+
+public import TNLean.PEPS.Tensor.SquareLattice.Basic
+public import Mathlib.Topology.Instances.Real.Lemmas
 
 /-!
 # The minimizing phase in the polynomial-PEPS error
@@ -28,6 +30,8 @@ error bound for the infimum over all phases.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits SquareLatticeVertex)
 open ManyBody (squareLatticeGraph)

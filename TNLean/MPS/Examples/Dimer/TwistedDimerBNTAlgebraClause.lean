@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Dimer.TwistedDimerProductLaw
-import TNLean.MPS.Examples.Dimer.TwistedDimerVerticalCF
+module
+
+public import TNLean.MPS.Examples.Dimer.TwistedDimerProductLaw
+public import TNLean.MPS.Examples.Dimer.TwistedDimerVerticalCF
 
 /-!
 # The tensor-attached algebra clause of the $\mathbb Z_2$-twisted quantum dimer
@@ -42,6 +44,8 @@ No fusion isometry or renormalization map is constructed here.
   lines 995--1010 (the length-dependence question motivating this project
   example)
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix ComplexOrder
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointActiveHamiltonian
-import TNLean.MPS.ParentHamiltonian.Gap.BlockParentGap
-import QICLean.Spectral.Gap.IsometricConjugationGap
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointActiveHamiltonian
+public import TNLean.MPS.ParentHamiltonian.Gap.BlockParentGap
+public import QICLean.Spectral.Gap.IsometricConjugationGap
 
 /-!
 # The zero second-sector comparator and its intrinsic open gap
@@ -26,6 +28,8 @@ Source: arXiv:2203.12563, Section 5, lines 1690–1692; the ordinary open-gap
 input is the one-site-injective two-site parent theorem developed from
 Nachtergaele, arXiv:cond-mat/9410110, Theorem 2.1.
 -/
+
+@[expose] public section
 
 open scoped Matrix InnerProductSpace BigOperators ComplexOrder
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Stationary.UpperTriangularSupport
-import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicBlockFamilyOpenParentGap
-import TNLean.MPS.ParentHamiltonian.Blocking.BlockedQuasiLocalFace
-import QICLean.Channel.Irreducible.Ergodicity
+module
+
+public import TNLean.MPS.ParentHamiltonian.Stationary.UpperTriangularSupport
+public import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicBlockFamilyOpenParentGap
+public import TNLean.MPS.ParentHamiltonian.Blocking.BlockedQuasiLocalFace
+public import QICLean.Channel.Irreducible.Ergodicity
 
 /-!
 # Translation averages of cyclic primitive sectors and periodic direct sums
@@ -34,6 +36,8 @@ Source: Fannes--Nachtergaele--Werner (1992), Lemma 3.5 and Proposition 3.7;
 Nachtergaele, arXiv:cond-mat/9410110, Section 3, equations (3.1)--(3.5), and
 Section 6, lines 2649--2675; DCCSP17, arXiv:1708.00029, Lemma bdcf.
 -/
+
+@[expose] public section
 
 open MPTensor SpinChain
 open SpinSystem (localInclusion quasiLocalObservable_localInclusion quasiLocalTranslation

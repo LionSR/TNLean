@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Overlap
-import QICLean.Circuit.Compile.ImageReflection
-import QICLean.ManyBody.Sites.Support
-import QICLean.Circuit.Geometry.Graph
-import QICLean.Circuit.Model.CleanWorkspace
+module
+
+public import TNLean.MPS.Tensor.Overlap
+public import QICLean.Circuit.Compile.ImageReflection
+public import QICLean.ManyBody.Sites.Support
+public import QICLean.Circuit.Geometry.Graph
+public import QICLean.Circuit.Model.CleanWorkspace
 
 /-!
 # Logical support is preserved by amplification
@@ -28,6 +30,8 @@ It also contains the following results.
 * `MPUCircuit.exists_exact_clean_amplification_circuit`: exact amplification circuits with a shared
   initialized workspace.
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor QuantumCircuit
 

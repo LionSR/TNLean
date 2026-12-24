@@ -3,22 +3,24 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.Gap.EigenvalueGap
-import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockGroundSpaceContinuity
-import TNLean.MPS.ParentHamiltonian.Continuity.BlockPeriodicGroundSpaceContinuity
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockDiagonalNormalization
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.BlockIntersectionBoundaryDecomposition
-import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
-import TNLean.MPS.Tensor.BondReindex
-import TNLean.MPS.Transfer.Spectrum.GaugePhase
-import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
-import TNLean.MPS.ParentHamiltonian.Gap.BlockParentGap
-import TNLean.MPS.ParentHamiltonian.ProjectorDefect.BlockIntervalDefectDecay
-import TNLean.MPS.ParentHamiltonian.Gap.Filtration.WholeIncrementSpectatorTransport
-import TNLean.MPS.ParentHamiltonian.Gap.Comparison.FiniteRangeKnabeGap
-import QICLean.ManyBody.Hamiltonian.KernelGap
+module
+
+public import QICLean.Spectral.Gap.EigenvalueGap
+public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockGroundSpaceContinuity
+public import TNLean.MPS.ParentHamiltonian.Continuity.BlockPeriodicGroundSpaceContinuity
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockDiagonalNormalization
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.BlockIntersectionBoundaryDecomposition
+public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
+public import TNLean.MPS.Tensor.BondReindex
+public import TNLean.MPS.Transfer.Spectrum.GaugePhase
+public import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+public import TNLean.MPS.ParentHamiltonian.Gap.BlockParentGap
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.BlockIntervalDefectDecay
+public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.WholeIncrementSpectatorTransport
+public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.FiniteRangeKnabeGap
+public import QICLean.ManyBody.Hamiltonian.KernelGap
 
 /-!
 # Compact uniform gaps for several simultaneously injective blocks
@@ -49,6 +51,8 @@ hypothesis with \(S=1\) after its initial blocking, which is proved in
 `IsometricDeformation`; documented in
 `docs/paper-gaps/spc11_uniform_gap_injective_scope.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

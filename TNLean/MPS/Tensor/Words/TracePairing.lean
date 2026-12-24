@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixTracePairing
-import TNLean.MPS.Tensor.Defs
+module
+
+public import QICLean.Algebra.Matrix.MatrixTracePairing
+public import TNLean.MPS.Tensor.Defs
 
 /-!
 # Trace pairing tools for MPS
@@ -26,6 +28,8 @@ trace pairing on square matrices.
 * `MPSTensor.ker_bot_of_range_le` — auxiliary finrank transfer:
   range inclusion + injectivity ⟹ injectivity
 -/
+
+@[expose] public section
 
 open MPTensor
 

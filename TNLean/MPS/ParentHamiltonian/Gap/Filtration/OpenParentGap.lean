@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.EmbeddedC2
-import TNLean.MPS.ParentHamiltonian.Gap.Filtration.FixedAmbientMartingaleBound
-import QICLean.ManyBody.Hamiltonian.Martingale.NachtergaeleFullRangeEstimate
+module
+
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.EmbeddedC2
+public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.FixedAmbientMartingaleBound
+public import QICLean.ManyBody.Hamiltonian.Martingale.NachtergaeleFullRangeEstimate
 
 /-!
 # Uniform gap for the nonwrapping open MPS parent Hamiltonian
@@ -39,6 +41,8 @@ discharge is recorded in
 * Nachtergaele, arXiv:cond-mat/9410110, Theorem 2.1(i), lines 1119--1130,
   and proof lines 1195--1259.
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder InnerProductSpace
 

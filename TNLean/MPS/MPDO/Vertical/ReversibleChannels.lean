@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.FixedPoint.DirectSum.DirectSumBlockPermutation
-import QICLean.Kraus.BlockTriangularWord
-import TNLean.Algebra.DirectSumFixedPoints
-import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
-import TNLean.MPS.MPDO.Vertical.MatchedSectors
-import TNLean.MPS.MPDO.Vertical.VerticalCompression
+module
+
+public import QICLean.Channel.FixedPoint.DirectSum.DirectSumBlockPermutation
+public import QICLean.Kraus.BlockTriangularWord
+public import TNLean.Algebra.DirectSumFixedPoints
+public import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+public import TNLean.MPS.MPDO.Vertical.MatchedSectors
+public import TNLean.MPS.MPDO.Vertical.VerticalCompression
 
 /-!
 # Vertical tensors exchanged by channels have matched decompositions
@@ -38,6 +40,8 @@ unitaries. The scalars `tr μ_i / tr ν_i` are equal to one, since both tensors 
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608, Appendix C.4,
   lines 1955--2010
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 open MPTensor MPSTensor

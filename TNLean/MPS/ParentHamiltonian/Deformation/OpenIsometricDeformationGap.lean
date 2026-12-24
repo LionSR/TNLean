@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Deformation.IsometricDeformation
-import TNLean.MPS.ParentHamiltonian.Continuity.CompactOpenParentGap
+module
+
+public import TNLean.MPS.ParentHamiltonian.Deformation.IsometricDeformation
+public import TNLean.MPS.ParentHamiltonian.Continuity.CompactOpenParentGap
 
 /-!
 # Uniform open-chain gaps along the isometric deformation
@@ -25,6 +27,8 @@ The open-chain estimates use Nachtergaele, arXiv:cond-mat/9410110, Theorem 1.2
 and Section 6. The initial joint one-site span is supplied or derived by
 blocking; normality alone is not identified with one-site injectivity.
 -/
+
+@[expose] public section
 
 open MPTensor
 

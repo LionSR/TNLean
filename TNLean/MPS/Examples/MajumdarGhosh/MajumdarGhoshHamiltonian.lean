@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.TupleEquiv
-import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshDimer
-import TNLean.MPS.Examples.Spin.SpinHalf
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.CyclicWindowPermutation
-import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
+module
+
+public import QICLean.Algebra.Combinatorics.TupleEquiv
+public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshDimer
+public import TNLean.MPS.Examples.Spin.SpinHalf
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.CyclicWindowPermutation
+public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
 
 /-!
 # Majumdar-Ghosh: the Hamiltonian and the dimer coverings
@@ -55,6 +57,8 @@ states, is proved in `TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshLowerBound`
   Schuch, Verstraete, *Matrix product states and projected entangled pair
   states: Concepts, symmetries, theorems*
 -/
+
+@[expose] public section
 
 open MPTensor
 

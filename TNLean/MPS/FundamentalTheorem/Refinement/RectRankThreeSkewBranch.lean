@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularSmallU
-import TNLean.MPS.FundamentalTheorem.Refinement.RectRankThreeCompression
+module
+
+public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularSmallU
+public import TNLean.MPS.FundamentalTheorem.Refinement.RectRankThreeCompression
 
 /-!
 # Skew-Symmetric Intertwining Rigidity and the `dim v(L) = 3` Branch
@@ -27,6 +29,8 @@ This module establishes the `3 × 3` skew-symmetric intertwining rigidity lemma 
 
 - `arXiv:1708.00029`, Theorem 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
+
+@[expose] public section
 
 open Module Submodule LinearMap
 

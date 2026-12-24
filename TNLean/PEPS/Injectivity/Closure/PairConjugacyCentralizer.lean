@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Closure.PairConjugacy
-import Mathlib.Algebra.Group.ConjFinite
-import Mathlib.Logic.Equiv.Sum
-import Mathlib.Data.Fintype.Sigma
+module
+
+public import TNLean.PEPS.Injectivity.Closure.PairConjugacy
+public import Mathlib.Algebra.Group.ConjFinite
+public import Mathlib.Logic.Equiv.Sum
+public import Mathlib.Data.Fintype.Sigma
 
 /-!
 # Centralizer conjugacy classes and commuting torus closures
@@ -28,6 +30,8 @@ parent-Hamiltonian ground space requires the separate ground-space theorem.
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS
 
@@ -108,8 +112,8 @@ def centralizerConjClassEquivCommutingPairFiber (g : G) :
     ConjClasses (Subgroup.centralizer ({g} : Set G)) ≃
       {C : CommutingPairConjugacyClass G // C.val.firstConjClass = ConjClasses.mk g} :=
   Equiv.ofBijective (centralizerConjClassToCommutingPair g)
-    ⟨centralizerConjClassToCommutingPair_injective g,
-      centralizerConjClassToCommutingPair_surjective g⟩
+    ⟨by exact centralizerConjClassToCommutingPair_injective g,
+      by exact centralizerConjClassToCommutingPair_surjective g⟩
 
 /-- For any choice of representatives, commuting pair classes are conjugacy
 classes together with centralizer conjugacy classes. Source: SCP10, following

@@ -3,23 +3,25 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Irreducible.KrausGauge
-import QICLean.Kraus.IrreducibleAction
-import TNLean.MPS.Transfer.Irreducible.PerronGauge
-import TNLean.MPS.Tensor.Physical.Blocking
-import TNLean.MPS.Transfer.Scaling
-import TNLean.MPS.CanonicalForm.NormalBlocks.IrreducibleDecomposition
-import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
-import TNLean.MPS.CanonicalForm.BNT.Separation
-import TNLean.MPS.CanonicalForm.BNT.Basic
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
-import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
-import TNLean.MPS.Tensor.Physical.BlockingTransfer
-import TNLean.MPS.Transfer.Spectrum.PrimitiveOverlap
-import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
-import TNLean.MPS.Tensor.Words.WordSpan
-import TNLean.MPS.Transfer.Primitivity.RectangularSpan
-import TNLean.MPS.Transfer.Primitivity.Definitions
+module
+
+public import QICLean.Channel.Irreducible.KrausGauge
+public import QICLean.Kraus.IrreducibleAction
+public import TNLean.MPS.Transfer.Irreducible.PerronGauge
+public import TNLean.MPS.Tensor.Physical.Blocking
+public import TNLean.MPS.Transfer.Scaling
+public import TNLean.MPS.CanonicalForm.NormalBlocks.IrreducibleDecomposition
+public import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import TNLean.MPS.CanonicalForm.BNT.Basic
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+public import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
+public import TNLean.MPS.Tensor.Physical.BlockingTransfer
+public import TNLean.MPS.Transfer.Spectrum.PrimitiveOverlap
+public import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
+public import TNLean.MPS.Tensor.Words.WordSpan
+public import TNLean.MPS.Transfer.Primitivity.RectangularSpan
+public import TNLean.MPS.Transfer.Primitivity.Definitions
 
 /-!
 # TP-gauge reduction for normal canonical-form construction
@@ -68,6 +70,8 @@ and have primitive transfer maps.
 
 matrix product states, canonical form, blocking, primitive transfer maps
 -/
+
+@[expose] public section
 
 open MPTensor
 

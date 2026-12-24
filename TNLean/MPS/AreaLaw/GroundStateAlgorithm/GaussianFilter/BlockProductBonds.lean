@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.Chain
-import TNLean.MPS.Tensor.VaryingBond.OpenMPS
-import QICLean.ManyBody.Entropy.Cut.SupportedOperatorSchmidtWords
+module
+
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+public import QICLean.ManyBody.Entropy.Cut.SupportedOperatorSchmidtWords
 
 /-!
 # Simultaneous bond bounds for two layers of interval operators
@@ -23,6 +25,8 @@ arXiv:quant-ph/0508031v2, Figure 2 and the decomposition preceding equation (1),
 the finite propagator sum of Huang, arXiv:1406.6355v6, Section 5.4, Lemma 19, equation (22).
 The analytic approximation of time evolution by such a product is a separate theorem.
 -/
+
+@[expose] public section
 
 open ManyBody (card_interval_le interval mem_interval)
 

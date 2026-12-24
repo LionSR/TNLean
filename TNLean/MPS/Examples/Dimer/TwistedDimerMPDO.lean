@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Data.Matrix.Basis
-import Mathlib.LinearAlgebra.Matrix.Trace
-import TNLean.MPS.Operator.DensityOperator.PhysicalClosure
-import TNLean.MPS.Operator.DensityOperator.ZCL
+module
+
+public import Mathlib.Data.Matrix.Basis
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import TNLean.MPS.Operator.DensityOperator.PhysicalClosure
+public import TNLean.MPS.Operator.DensityOperator.ZCL
 
 /-!
 # The $\mathbb Z_2$-twisted quantum dimer
@@ -81,6 +83,8 @@ records, not the source.
   Definition 4.1, Definition 4.7, Theorem 4.14 and lines 995--1010 (project
   example, not a tensor stated in the source)
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 

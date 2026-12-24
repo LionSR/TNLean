@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Kraus.NormalCommutant
-import QICLean.Algebra.Matrix.MatrixSingleSpan
-import TNLean.MPS.MPDO.Vertical.VerticalCompression
-import TNLean.MPS.Tensor.Tactic
+module
+
+public import QICLean.Kraus.NormalCommutant
+public import QICLean.Algebra.Matrix.MatrixSingleSpan
+public import TNLean.MPS.MPDO.Vertical.VerticalCompression
+public import TNLean.MPS.Tensor.Tactic
 
 /-!
 # Closed matrix product vectors do not determine an isometric realization
@@ -34,6 +36,8 @@ Appendix C.4, lines 2048--2057, and Proposition 4.13, lines 1898--1921.
 * `sameMPV₂Pos_does_not_force_positive_isometric_realization`: the explicit
   nonunitary-similarity counterexample.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -65,8 +69,8 @@ private lemma gaugeMatrix_mul_inv :
 def gauge : GL (Fin 2) ℂ where
   val := gaugeMatrix
   inv := !![1 / 2, 0; 0, 1]
-  val_inv := gaugeMatrix_mul_inv
-  inv_val := mul_eq_one_comm.mp gaugeMatrix_mul_inv
+  val_inv := by exact gaugeMatrix_mul_inv
+  inv_val := mul_eq_one_comm.mp (by exact gaugeMatrix_mul_inv)
 
 @[simp]
 lemma gauge_val : (gauge : Matrix (Fin 2) (Fin 2) ℂ) = gaugeMatrix := rfl
@@ -128,24 +132,24 @@ lemma tensor_sameMPV₂Pos_gaugedTensor : SameMPV₂Pos tensor gaugedTensor := b
   exact GaugeEquiv.sameMPV tensor_gaugeEquiv_gaugedTensor N σ
 
 @[simp]
-private lemma tensor_zero : tensor (0, 0) = 1 := by
+lemma tensor_zero : tensor (0, 0) = 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [tensor]
 
 @[simp]
-private lemma tensor_three : tensor (1, 1) = !![0, 0; 1, 0] := by
+lemma tensor_three : tensor (1, 1) = !![0, 0; 1, 0] := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [tensor]
 
 @[simp]
-private lemma gaugedTensor_zero : gaugedTensor (0, 0) = 1 := by
+lemma gaugedTensor_zero : gaugedTensor (0, 0) = 1 := by
   rw [gaugedTensor, tensor_zero, Matrix.mul_one]
   change ((gauge * gauge⁻¹ : GL (Fin 2) ℂ) :
     Matrix (Fin 2) (Fin 2) ℂ) = 1
   simp
 
 @[simp]
-private lemma gaugedTensor_three : gaugedTensor (1, 1) = !![0, 0; 1 / 2, 0] := by
+lemma gaugedTensor_three : gaugedTensor (1, 1) = !![0, 0; 1 / 2, 0] := by
   rw [gaugedTensor, tensor_three, gauge_val, gauge_inv_val]
   ext i j
   fin_cases i <;> fin_cases j <;>

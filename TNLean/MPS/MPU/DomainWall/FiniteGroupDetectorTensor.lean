@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.DomainWall.FiniteGroupDetectorClock
-import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-import QICLean.Algebra.Kronecker.PiKroneckerProducts
+module
+
+public import TNLean.MPS.MPU.DomainWall.FiniteGroupDetectorClock
+public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
+public import QICLean.Algebra.Kronecker.PiKroneckerProducts
 
 /-!
 # The complete tensor detector at every even cyclic order
@@ -17,6 +19,8 @@ is dressed. This module lifts the spatial calculation through the actual
 tensor products and instantiates the result with QICLean's clock and shift.
 The circuit realization is handled separately in `FiniteGroupDetectorCircuit`.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped BigOperators

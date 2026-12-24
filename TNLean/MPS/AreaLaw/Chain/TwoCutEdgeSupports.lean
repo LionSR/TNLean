@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.Chain
-import QICLean.ManyBody.Hamiltonian.Models
-import QICLean.ManyBody.Sites.ThreeRegion.Cut
+module
+
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.ManyBody.Sites.ThreeRegion.Cut
 
 /-!
 # Nearest-neighbour edges at two cuts of a finite chain
@@ -49,6 +51,8 @@ windows touch, the middle bulk support is a singleton.
 ALVV, arXiv:1602.08828v2, `eq:H-mid-cut`, lines 810–821, and
 Proposition 5.7 (`prop:Cheby-AGSP-eff`), lines 1324–1332.
 -/
+
+@[expose] public section
 
 section
 

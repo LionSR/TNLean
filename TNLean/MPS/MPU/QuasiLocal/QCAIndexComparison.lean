@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Index.RepresentativeIndex
-import TNLean.MPS.MPU.QuasiLocal.QuasiLocalAction
-import TNLean.MPS.MPU.QuasiLocal.TwoSiteCanonicalPairImage
-import TNLean.MPS.MPU.StandardForm.StandardFormFromGates
-import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormOpenWord
-import TNLean.QCA.Margolus.MargolusConstantGates
-import TNLean.QCA.QuasiLocal.QuasiLocal
-import TNLean.QCA.QuasiLocal.QuasiLocalTranslation
+module
+
+public import TNLean.MPS.MPU.Index.RepresentativeIndex
+public import TNLean.MPS.MPU.QuasiLocal.QuasiLocalAction
+public import TNLean.MPS.MPU.QuasiLocal.TwoSiteCanonicalPairImage
+public import TNLean.MPS.MPU.StandardForm.StandardFormFromGates
+public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormOpenWord
+public import TNLean.QCA.Margolus.MargolusConstantGates
+public import TNLean.QCA.QuasiLocal.QuasiLocal
+public import TNLean.QCA.QuasiLocal.QuasiLocalTranslation
 
 /-!
 # The logarithmic MPU index and the actual QCA index
@@ -37,6 +39,8 @@ lines 681--688, and Appendix `eq:original-index`, lines 2308--2334;
 Schumacher--Werner, quant-ph/0405174, `bruleU`/`bruleV` and `locMarg`,
 lines 980--1008 and 1033--1041.
 -/
+
+@[expose] public section
 
 namespace SpinChain
 

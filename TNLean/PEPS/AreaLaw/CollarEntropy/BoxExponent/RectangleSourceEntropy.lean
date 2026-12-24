@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.SafeRectangleDilation
-import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixBoundary
-import Mathlib.Data.Nat.Log
+module
+
+public import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.SafeRectangleDilation
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixBoundary
+public import Mathlib.Data.Nat.Log
 
 /-!
 # Current-exponent source entropy on a weakly safe rectangle
@@ -19,6 +21,8 @@ unchanged.
 Source: OpenAI area-law manuscript, `08-scanner.tex`, lines 705--729,
 revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open ManyBody (IntRect IsSafe rectRegion ambientDepth)
 

@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Defs
-import Mathlib.Data.Matrix.Basis
-import Mathlib.Data.Fin.Basic
-import Mathlib.Algebra.Group.Fin.Basic
-import QICLean.Kraus.WordSpan
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.Linarith
+module
+
+public import TNLean.MPS.Tensor.Defs
+public import Mathlib.Data.Matrix.Basis
+public import Mathlib.Data.Fin.Basic
+public import Mathlib.Algebra.Group.Fin.Basic
+public import QICLean.Kraus.WordSpan
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.Linarith
 
 /-!
 # Matrices in the cyclic quantum Wielandt example
@@ -27,6 +29,8 @@ where `k,l<D`. Its exact length is `1+k+l+n(D-1)+mD`: return blocks
 contribute `D-1` letters and full turns contribute `D` letters.
 This is the constraint in arXiv:0909.5347, source lines 697–700.
 -/
+
+@[expose] public section
 
 section
 

@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.TupleEquiv
-import QICLean.Channel.KrausMap.LocalizedKrausCPTP
-import TNLean.MPS.Operator.DensityOperator.RFPViaTS
-import TNLean.MPS.CanonicalForm.VerticalForm.FirstSiteSlice
-import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
-import TNLean.MPS.Operator.DensityOperator.ZCL
+module
+
+public import QICLean.Algebra.Combinatorics.TupleEquiv
+public import QICLean.Channel.KrausMap.LocalizedKrausCPTP
+public import TNLean.MPS.Operator.DensityOperator.RFPViaTS
+public import TNLean.MPS.CanonicalForm.VerticalForm.FirstSiteSlice
+public import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
+public import TNLean.MPS.Operator.DensityOperator.ZCL
 
 /-!
 # Global action of the MPDO renormalization maps
@@ -57,6 +59,8 @@ positive length. Thus the global MPDO positivity condition reduces to one
 matrix inequality in this class. The refinement channel supplies the proof;
 this reduction does not apply to tensors without the channel identities.
 -/
+
+@[expose] public section
 
 section RFPViaTSGlobal
 

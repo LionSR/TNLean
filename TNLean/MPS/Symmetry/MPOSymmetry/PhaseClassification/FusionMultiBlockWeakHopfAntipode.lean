@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockWeakHopfCoproduct
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockWeakHopfCoproduct
 
 /-!
 # Antipode Algebra and Pivotal Conjugation for Multi-Block Coupled-Pentagon Data
@@ -22,6 +24,8 @@ associated with any invertible solution `L` of `MultiBlockCoupledPentagon F` ove
   element `G`, conjugation relations with `C_{a,y,x}`, and inverse antipode
   `S⁻¹(X) = G⁻¹ * S(X) * G`.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 

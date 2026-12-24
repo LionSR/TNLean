@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Peripheral.Projection.SpectralProjection
-import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
-import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockIsometryState
-import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
-import TNLean.MPS.Preparation.Circuit.RemainderBlocks
+module
+
+public import QICLean.Channel.Peripheral.Projection.SpectralProjection
+public import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockIsometryState
+public import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
+public import TNLean.MPS.Preparation.Circuit.RemainderBlocks
 
 /-!
 # Exact transfer stabilization when the subleading spectrum vanishes
@@ -40,6 +42,8 @@ exact positive polar factor and injectivity of any tensor whose transfer map
 is `X ↦ Tr(X) σ` (`MPSTensor.polarPosTensor_eq_fixedPointTensor_of_transferMap_eq_trace_smul`,
 `MPSTensor.isInjective_of_transferMap_eq_trace_smul`).
 -/
+
+@[expose] public section
 
 open MPTensor
 

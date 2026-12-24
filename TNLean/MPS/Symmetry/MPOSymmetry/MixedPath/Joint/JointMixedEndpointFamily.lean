@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Gauge.JointOneSiteSpan
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointInterpolation
-import Mathlib.LinearAlgebra.Pi
-import QICLean.Algebra.Unitary.MatrixCoordinateInclusion
+module
+
+public import TNLean.MPS.Tensor.Gauge.JointOneSiteSpan
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointInterpolation
+public import Mathlib.LinearAlgebra.Pi
+public import QICLean.Algebra.Unitary.MatrixCoordinateInclusion
 
 /-!
 # The actual mixed block family with shared physical alphabets
@@ -22,6 +24,8 @@ overlap between distinct block labels within either endpoint alphabet.
 
 Source: GLM23, arXiv:2203.12563, Section 5, lines 1695–1777.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LocalSolution.FiniteHierarchyEdges
-import TNLean.MPS.AreaLaw.LocalSolution.HierarchyApproximation
-import TNLean.MPS.AreaLaw.LocalSolution.HierarchyNesting
+module
+
+public import TNLean.MPS.AreaLaw.LocalSolution.FiniteHierarchyEdges
+public import TNLean.MPS.AreaLaw.LocalSolution.HierarchyApproximation
+public import TNLean.MPS.AreaLaw.LocalSolution.HierarchyNesting
 
 /-!
 # The quantitative hierarchy from finite physical inputs
@@ -22,6 +24,8 @@ and one extra closing-link window, as recorded in
 
 Source: Hastings, arXiv:cond-mat/0508554v3, Section II, lines 609–730.
 -/
+
+@[expose] public section
 
 open Matrix QuantumCircuit
 open scoped Matrix.Norms.L2Operator InnerProductSpace

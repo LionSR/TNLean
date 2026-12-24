@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.Region.RegionConfigSplit
+module
+
+public import TNLean.PEPS.Tensor.Region.RegionConfigSplit
 
 /-!
 # Piecewise calculus for PEPS virtual configurations
@@ -28,6 +30,8 @@ boundary (`regionInteriorBondProd`, `stateCoeff_eq_regionComplement`,
 `sum_regionBlockedWeight_mul_complement`). Source: arXiv:1804.04964, Section 3,
 Lemma `inj_isomorph`, lines 254--582 of `Papers/1804.04964/paper_normal.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

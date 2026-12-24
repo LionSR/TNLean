@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.Network.DependentBond.GroupTruncation
-import TNLean.Network.DependentBond.DependentBondNetwork
+module
+
+public import TNLean.Network.DependentBond.GroupTruncation
+public import TNLean.Network.DependentBond.DependentBondNetwork
 
 /-!
 # Whole-group contractions as edge-dependent networks
@@ -36,6 +38,8 @@ edge-dependent networks with identity edge matrices.
 * Polynomial-PEPS manuscript (Sept 24 2026), Lemma 6.2 `lem:group-tensor`,
   05-frames.tex:125–141.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix InnerProductSpace
 

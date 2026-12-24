@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableState
-import TNLean.QCA.LocalAlgebra.IntervalCoordinates
-import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableInsertion
+module
+
+public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableState
+public import TNLean.QCA.LocalAlgebra.IntervalCoordinates
+public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableInsertion
 
 /-!
 # Local MPS expectations on arbitrary finite integer regions
@@ -25,6 +27,8 @@ It also contains the following results.
 * `SpinChain.intervalCoordinates_localInclusion_eq_bulkObservable`: interval inclusions as interior
   observable placements.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 
@@ -185,7 +189,7 @@ noncomputable def localObservableExpectation (A : MPTensor α (Fin D))
     (((intervalCoordinates α (-((Λ.sup Int.natAbs : ℕ) : ℤ))
       (2 * Λ.sup Int.natAbs + 1)).toAlgEquiv.toLinearEquiv.toLinearMap).comp
         (localInclusion (X := fun _ : ℤ ↦ α)
-          (region_subset_centered_interval Λ)).toAlgHom.toLinearMap)
+          (by exact region_subset_centered_interval Λ)).toAlgHom.toLinearMap)
 
 /-- Evaluating a finite-region observable in any containing interval gives the
 same local expectation. Source: Nachtergaele, arXiv:cond-mat/9410110,

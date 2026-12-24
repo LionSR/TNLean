@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Choi.OperatorNormFrobenius
-import TNLean.Algebra.InstanceShortcuts
-import TNLean.MPS.Preparation.BlockSum.OverlappingBlockError
-import TNLean.MPS.Preparation.Inhomogeneous.VaryingReferenceOverlap
-import TNLean.MPS.Tensor.Chain.Interval
+module
+
+public import QICLean.Channel.Choi.OperatorNormFrobenius
+public import TNLean.Algebra.InstanceShortcuts
+public import TNLean.MPS.Preparation.BlockSum.OverlappingBlockError
+public import TNLean.MPS.Preparation.Inhomogeneous.VaryingReferenceOverlap
+public import TNLean.MPS.Tensor.Chain.Interval
 
 /-!
 # Site-dependent multi-sector direct sums and ordered overlap estimates
@@ -30,6 +32,8 @@ inhomogeneous long-range class in `InhomogeneousLongRangeClass`:
   Supplemental Material, eqs. (S2)–(S12).
 * arXiv:2103.13367, Supplemental Material, eq. (26) and proof of Theorem MPS_classification.
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor QuantumCircuit
 open scoped BigOperators InnerProductSpace ComplexOrder MatrixOrder Kronecker

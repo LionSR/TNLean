@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Scanner.Rounds.FillTransport
-import TNLean.PEPS.AreaLaw.Scanner.Statuses.ActualEnergyTerms
-import TNLean.PEPS.AreaLaw.Scanner.Rounds.SupportCompatibility
-import TNLean.PEPS.AreaLaw.Scanner.Rounds.TransportDimension
-import TNLean.PEPS.AreaLaw.Collar.Defs
-import QICLean.ManyBody.Replica.BandMetric.Transport
+module
+
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.FillTransport
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.ActualEnergyTerms
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.SupportCompatibility
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.TransportDimension
+public import TNLean.PEPS.AreaLaw.Collar.Defs
+public import QICLean.ManyBody.Replica.BandMetric.Transport
 
 /-!
 # Common transport errors for the actual finite sequence of rounds
@@ -33,6 +35,8 @@ Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 Proposition 7.4, `06-transport.tex`, lines 377–434, and the interleaved actual
 scanner in `08-scanner.tex`, lines 83–154, at `openai/math@adc7f124`.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 open Matrix Set Filter Topology MeasureTheory PermutationRepresentation Entropy

@@ -3,9 +3,11 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Kraus.Injectivity
-import QICLean.Algebra.Matrix.MatrixSingleSpan
-import TNLean.MPS.FundamentalTheorem.Compression.ProjectorWeightedSum
+module
+
+public import QICLean.Kraus.Injectivity
+public import QICLean.Algebra.Matrix.MatrixSingleSpan
+public import TNLean.MPS.FundamentalTheorem.Compression.ProjectorWeightedSum
 
 /-!
 # The adapted inner-bond basis shared by stacked pair products
@@ -47,6 +49,8 @@ The two examples are examples 1 (lines 94–203) and 4 (lines 463–532) of
 `Notes/OpenProblemsTN/checks/p6_examples_compression_data.md`, and the shared adapted basis is
 its §1.3, lines 146–176; these are verification records, not a source.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

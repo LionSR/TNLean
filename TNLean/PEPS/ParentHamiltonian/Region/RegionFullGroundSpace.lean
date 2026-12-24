@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Region.RegionPhysicalGroundSpaceTransport
-import TNLean.PEPS.ParentHamiltonian.Region.RegionParentComparison
-import Mathlib.FieldTheory.IsAlgClosed.Spectrum
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Region.RegionPhysicalGroundSpaceTransport
+public import TNLean.PEPS.ParentHamiltonian.Region.RegionParentComparison
+public import Mathlib.FieldTheory.IsAlgClosed.Spectrum
 
 /-!
 # The full-region PEPS ground space
@@ -25,6 +27,8 @@ is a term on the entire graph; no nearest-neighbour uniqueness theorem is assert
   N. Schuch, F. Verstraete, *Matrix product states and projected entangled pair states:
   Concepts, symmetries, theorems*
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

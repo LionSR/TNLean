@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LocalSolution.FiniteHierarchyEdges
-import QICLean.Spectral.LowEnergy.HierarchyEnergy
-import Mathlib.Data.Nat.Dist
-import Mathlib.Topology.Instances.Nat
-import Mathlib.Topology.MetricSpace.Pseudo.Pi
+module
+
+public import TNLean.MPS.AreaLaw.LocalSolution.FiniteHierarchyEdges
+public import QICLean.Spectral.LowEnergy.HierarchyEnergy
+public import Mathlib.Data.Nat.Dist
+public import Mathlib.Topology.Instances.Nat
+public import Mathlib.Topology.MetricSpace.Pseudo.Pi
 
 /-!
 # Coordinate slices for the local hierarchy
@@ -19,6 +21,8 @@ local terms, in any spatial dimension.
 
 Source: Hastings, arXiv:cond-mat/0508554v3, lines 609–628 and 745–756.
 -/
+
+@[expose] public section
 
 open Matrix QuantumCircuit
 open scoped Matrix.Norms.L2Operator InnerProductSpace

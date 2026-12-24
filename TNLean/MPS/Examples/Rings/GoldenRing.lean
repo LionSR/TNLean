@@ -3,12 +3,14 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.NumberTheory.Real.GoldenRatio
-import Mathlib.RingTheory.AdjoinRoot
-import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
-import TNLean.MPS.Operator.Product.OperatorProduct
-import QICLean.Algebra.Matrix.GoldenInt
+module
+
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.NumberTheory.Real.GoldenRatio
+public import Mathlib.RingTheory.AdjoinRoot
+public import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
+public import TNLean.MPS.Operator.Product.OperatorProduct
+public import QICLean.Algebra.Matrix.GoldenInt
 
 /-!
 # Golden integers: the ring `ℤ[σ]` with `σ = φ^{-1/2}`
@@ -103,6 +105,8 @@ is decided in exact arithmetic. The datum is the ring-generic
   D. J. Williamson, M. B. Sahinoglu, J. Haegeman, F. Verstraete, *Anyons and matrix product
   operator algebras*
 -/
+
+@[expose] public section
 
 section
 

@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.Models
-import QICLean.ManyBody.Sites.Lattice.ChainBlocks
-import QICLean.ManyBody.Sites.PlacedConfiguration
-import QICLean.ManyBody.Sites.Product.ProductVector
-import QICLean.ManyBody.Entropy.Filter.Optimizer
-import QICLean.Algebra.Hermitian.HermitianPartSum
+module
+
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.ManyBody.Sites.Lattice.ChainBlocks
+public import QICLean.ManyBody.Sites.PlacedConfiguration
+public import QICLean.ManyBody.Sites.Product.ProductVector
+public import QICLean.ManyBody.Entropy.Filter.Optimizer
+public import QICLean.Algebra.Hermitian.HermitianPartSum
 
 /-!
 # The Hamiltonian decomposition associated with the uniform grid
@@ -21,6 +23,8 @@ by exactly the omitted edges.
 This is the physical decomposition in Osborne, arXiv:quant-ph/0508031v2, Figures 1--2
 and equations (2)--(3), used in Huang, arXiv:1406.6355v6, Section 5.4, Lemma 19.
 -/
+
+@[expose] public section
 
 open ManyBody (interval mem_interval)
 

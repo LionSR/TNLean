@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
-import TNLean.MPS.CanonicalForm.BNT.Separation
-import TNLean.MPS.CanonicalForm.BNT.Basic
-import TNLean.MPS.Transfer.Spectrum.QuantitativeGap
-import QICLean.Channel.TransferMatrix.Basic
-import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
-import QICLean.Analysis.Topology.NewtonIdempotent
-import QICLean.Channel.Irreducible.Ergodicity
+module
+
+public import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import TNLean.MPS.CanonicalForm.BNT.Basic
+public import TNLean.MPS.Transfer.Spectrum.QuantitativeGap
+public import QICLean.Channel.TransferMatrix.Basic
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
+public import QICLean.Analysis.Topology.NewtonIdempotent
+public import QICLean.Channel.Irreducible.Ergodicity
 
 /-!
 # Transfer-map convergence for primitive canonical-form blocks
@@ -76,6 +78,8 @@ canonical forms is separate and is not claimed here.
 * [Cirac--Pérez-García--Schuch--Verstraete 2017], arXiv:1606.00608,
   Theorem 3.1, lines 382--405, and its proof at lines 1205--1209.
 -/
+
+@[expose] public section
 
 section
 

@@ -3,17 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
-import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
-import TNLean.MPS.Tensor.Overlap
-import QICLean.Spectral.Gap.WeightedPositiveKernel
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockGroundSpaceContinuity
-import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
-import QICLean.Spectral.Gap.PositiveComparisonGap
-import QICLean.ManyBody.Hamiltonian.KernelGap
-import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.PGVWC07CutRank
+module
+
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
+public import TNLean.MPS.Tensor.Overlap
+public import QICLean.Spectral.Gap.WeightedPositiveKernel
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockGroundSpaceContinuity
+public import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+public import QICLean.Spectral.Gap.PositiveComparisonGap
+public import QICLean.ManyBody.Hamiltonian.KernelGap
+public import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.PGVWC07CutRank
 
 /-!
 # Periodic MPS vectors in cyclic active-block coordinates
@@ -59,6 +61,8 @@ Source: PGVWC07, arXiv:quant-ph/0608197, Theorem 11 (`2blocks.1`),
 lines 1407–1422 and its standing hypotheses at lines 1314–1330 of
 `Papers/quant-ph_0608197/MPSarchive.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

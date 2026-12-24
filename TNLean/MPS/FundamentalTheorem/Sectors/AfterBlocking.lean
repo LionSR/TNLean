@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.BNTPresentation.PreparedBlocksNormalized
-import TNLean.MPS.CanonicalForm.BNTPresentation.SectorBlocking
-import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
-import TNLean.MPS.FundamentalTheorem.Sectors.Fundamental
+module
+
+public import TNLean.MPS.CanonicalForm.BNTPresentation.PreparedBlocksNormalized
+public import TNLean.MPS.CanonicalForm.BNTPresentation.SectorBlocking
+public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
+public import TNLean.MPS.FundamentalTheorem.Sectors.Fundamental
 
 /-!
 # The Fundamental Theorem for arbitrary tensors, after blocking
@@ -28,6 +30,8 @@ is presented by the empty basis.
 * `MPSTensor.fundamentalTheorem_proportional_afterBlocking`
 * `MPSTensor.fundamentalTheorem_equal_afterBlocking`
 -/
+
+@[expose] public section
 
 open MPTensor
 open scoped Matrix BigOperators

@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
-import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
-import TNLean.Algebra.IrreducibleIntertwiner
-import TNLean.MPS.FundamentalTheorem.WordModule.SimpleSeparation
-import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
-import TNLean.MPS.FundamentalTheorem.Compression.LabelledFlag
+module
+
+public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+public import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
+public import TNLean.Algebra.IrreducibleIntertwiner
+public import TNLean.MPS.FundamentalTheorem.WordModule.SimpleSeparation
+public import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
+public import TNLean.MPS.FundamentalTheorem.Compression.LabelledFlag
 
 /-!
 # Irreducible tensors: Schur's lemma, density and independence of traces
@@ -71,6 +73,8 @@ the gauge relation.
 
 * `MPSTensor.eq_zero_or_isGaugeRelated_of_intertwines_of_isIrreducibleAction`.
 -/
+
+@[expose] public section
 
 section
 

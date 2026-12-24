@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
-import QICLean.Analysis.Projection.ProductOverlapReplacement
-import QICLean.Channel.Dilation.ChronologicalGarbage
-import TNLean.MPS.Tensor.OpenMPS.SupportedCutRank
-import QICLean.ManyBody.Entropy.Cut.RightLocalLift
-import QICLean.Channel.Schmidt.Rank
+module
+
+public import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
+public import QICLean.Analysis.Projection.ProductOverlapReplacement
+public import QICLean.Channel.Dilation.ChronologicalGarbage
+public import TNLean.MPS.Tensor.OpenMPS.SupportedCutRank
+public import QICLean.ManyBody.Entropy.Cut.RightLocalLift
+public import QICLean.Channel.Schmidt.Rank
 
 /-!
 # Product replacement without increasing the MPS bond dimension
@@ -40,6 +42,8 @@ Source: Schuch, Wolf, Verstraete, and Cirac, arXiv:0705.0292v2,
 `paper_v2.tex`, lines 421–470. This is the finite iteration of the product
 replacement argument, before specializing to identical copies.
 -/
+
+@[expose] public section
 
 open ManyBody (interval mem_interval)
 

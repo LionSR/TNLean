@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.GHZ
-import TNLean.MPS.Examples.CZX.Gauging.CZXTensor
+module
+
+public import TNLean.MPS.Tensor.GHZ
+public import TNLean.MPS.Examples.CZX.Gauging.CZXTensor
 
 /-!
 # The exact CZX operator preserves the blocked GHZ state
@@ -16,6 +18,8 @@ existing two-site index equivalence to the CZX alphabet ordered as $2a+b$.
 The exact CZX operator interchanges the two constant configurations with
 phase one. No on-site symmetry, fusion, or classification assertion is made.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.Torus.TorusTwoByTwoBlocking
-import TNLean.PEPS.Tensor.Torus.TorusIncidentCoordinates
-import TNLean.PEPS.Tensor.GraphState.GraphBondContraction
+module
+
+public import TNLean.PEPS.Tensor.Torus.TorusTwoByTwoBlocking
+public import TNLean.PEPS.Tensor.Torus.TorusIncidentCoordinates
+public import TNLean.PEPS.Tensor.GraphState.GraphBondContraction
 
 /-!
 # Site-dependent torus contractions in incident graph coordinates
@@ -17,6 +19,8 @@ are essential only to this graph comparison, not to geometric reblocking.
 
 Source: SCP10, arXiv:1001.3807, Observations 6.5–6.6, lines 1818–1915.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix

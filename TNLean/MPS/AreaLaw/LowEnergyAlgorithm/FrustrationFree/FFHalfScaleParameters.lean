@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Entropy.Cut.RegionalViability
-import QICLean.Spectral.LowEnergy.RitzGroundSpaceCloseness
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FrustrationFreeImprovingFamily
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.BalancedIntervalTree
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.MergeRounds
+module
+
+public import QICLean.ManyBody.Entropy.Cut.RegionalViability
+public import QICLean.Spectral.LowEnergy.RitzGroundSpaceCloseness
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FrustrationFreeImprovingFamily
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.BalancedIntervalTree
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.MergeRounds
 
 /-!
 # Half-scale frustration-free parameters and improving family for the printed `D s²` node bound
@@ -36,6 +38,8 @@ give norm up to `4 ℓ' + 6` and cutwise operator Schmidt rank at most
 `δ < 1`, where it is defined; see
 https://sirui-lu.com/QICLean/paper-gaps/alvv16_spectral_projector_boundary.pdf.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 open Matrix
@@ -357,19 +361,6 @@ private theorem exists_supportProj_interaction {L q : ℕ}
   exact ((mul_le_mul_of_nonneg_right (min_le_left γ 1) (sq_nonneg _)).trans (hgapQ y hy)).trans
     hform
 
-/-- Identification of the exterior-first tensor isometry of `exists_long_frustrationFree_family`
-with `Entropy.regionTensorCoordinates`. -/
-private theorem exteriorFirst_eq_regionTensorCoordinates {L q : ℕ} (I : Finset (Fin L)) :
-    ((LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ
-        ((ManyBody.cutEquiv (fun _ : Fin L ↦ Fin q) I).trans
-          (Equiv.prodComm (I → Fin q) ({v // v ∉ I} → Fin q)))).trans
-      ((EuclideanSpace.basisFun ({v // v ∉ I} → Fin q) ℂ).tensorProduct
-        (EuclideanSpace.basisFun (I → Fin q) ℂ)).repr.symm).trans
-      (TensorProduct.commIsometry ℂ (EuclideanSpace ℂ ({v // v ∉ I} → Fin q))
-        (EuclideanSpace ℂ (I → Fin q))) =
-    Entropy.regionTensorCoordinates q I :=
-  (Entropy.regionTensorCoordinates_eq_exteriorFirst q I).symm
-
 /-- **The half-scale frustration-free improving family in region coordinates on long intervals.**
 Under the hypotheses of ALVV, arXiv:1602.08828v2, Theorem `t:unique`, lines 1829–1855, with local
 dimension `q ≥ 2` and universal constant `A ≥ 1`, let `g = min γ 1`, `d = max q 2`,
@@ -448,7 +439,6 @@ theorem exists_ff_half_scale_improving_family_regionTensorCoordinates :
       have : ℓ' ^ 2 ≤ ℓ ^ 2 := Nat.pow_le_pow_left hℓ'le 2
       omega
     exact (hrank' j c).trans hpow
-  · rw [exteriorFirst_eq_regionTensorCoordinates I] at himprove
-    exact himprove
+  · exact himprove
 
 end TNLean.MPS.AreaLaw.ALVV

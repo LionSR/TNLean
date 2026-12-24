@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDescendantCounts
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairStageSites
-import QICLean.ManyBody.Sites.Template.DistanceLayers
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDescendantCounts
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairStageSites
+public import QICLean.ManyBody.Sites.Template.DistanceLayers
 
 /-!
 # Current regions and closed removal sets
@@ -36,6 +38,8 @@ September 24, 2026, Section 11, initial dummy region, lines 172–177, and
 `geometry:bad-sites`, lines 694–707.
 Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open ManyBody (boundaryEndpoints card_ambientDilation_le card_boundaryEndpoints_le
   dyadicNeighborhood dyadicNeighborhood_exists_dist_le integerPoint mem_ambientDilation_iff)

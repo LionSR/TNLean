@@ -3,13 +3,15 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.CZX.CZXSquare
-import TNLean.MPS.Examples.CZY.CZYTensor
-import TNLean.MPS.FundamentalTheorem.Compression.Splitting
-import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
-import TNLean.MPS.Operator.Defs
-import TNLean.MPS.Operator.PairAlphabet
-import QICLean.Kraus.BlockingTransfer
+module
+
+public import TNLean.MPS.Examples.CZX.CZXSquare
+public import TNLean.MPS.Examples.CZY.CZYTensor
+public import TNLean.MPS.FundamentalTheorem.Compression.Splitting
+public import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
+public import TNLean.MPS.Operator.Defs
+public import TNLean.MPS.Operator.PairAlphabet
+public import QICLean.Kraus.BlockingTransfer
 
 /-!
 # CZY: the stacked square as a nonsplit compression onto the identity
@@ -55,6 +57,8 @@ nonsplitting content of the source's indecomposability claim; the associator
   F. Verstraete, K. Kato, L. Lootens, *Trading Mathematical for Physical Simplicity:
   Bialgebraic Structures in Matrix Product Operator Symmetries*
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -150,11 +154,11 @@ asymmetric compression theorem). -/
 def czySquare_compression : MultiBlockCompression czySquare oneSlot czySquareTarget :=
   MultiBlockCompression.ofRing (Int.castRingHom ℂ) czxSquareOrd czxSquareTau czySquareGauge
     czySquareConjInt czySquare_conjMatrix (fun _ => identityIntTensor) czySquareTarget_eq
-    czySquare_triangular_int
+    (by exact czySquare_triangular_int)
     (fun i s p q => by
       obtain rfl := eq_oneSlotMem s
       exact czySquare_matched_int i p q)
-    czySquare_unmatched_int
+    (by exact czySquare_unmatched_int)
 
 /-! ### The periodic operator -/
 

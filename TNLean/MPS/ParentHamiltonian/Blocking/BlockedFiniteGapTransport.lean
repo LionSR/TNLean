@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Blocking.BlockedInteractionKernel
-import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
-import TNLean.MPS.ParentHamiltonian.Interaction.ParentInteractionGap
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGroundSpace
-import TNLean.MPS.CanonicalForm.BNT.Separation
+module
+
+public import TNLean.MPS.ParentHamiltonian.Blocking.BlockedInteractionKernel
+public import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
+public import TNLean.MPS.ParentHamiltonian.Interaction.ParentInteractionGap
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGroundSpace
+public import TNLean.MPS.CanonicalForm.BNT.Separation
 
 /-!
 # Finite-chain gap transfer through physical blocking
@@ -33,6 +35,8 @@ docs/paper-gaps/nachtergaele96_infinite_volume_ground_projection.tex.
 Source: Nachtergaele, arXiv:cond-mat/9410110, Section 3,
 equations (3.12)--(3.14), lines 1547--1570, and Theorem 1.2.
 -/
+
+@[expose] public section
 
 open MPTensor
 

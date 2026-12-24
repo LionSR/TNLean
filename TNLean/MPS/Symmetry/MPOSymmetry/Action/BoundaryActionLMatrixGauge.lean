@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
-import TNLean.MPS.Operator.Fusion.BoundaryFusionFMatrix
-import TNLean.MPS.Operator.PairAlphabet
-import QICLean.Kraus.BlockingTransfer
+module
+
+public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
+public import TNLean.MPS.Operator.Fusion.BoundaryFusionFMatrix
+public import TNLean.MPS.Operator.PairAlphabet
+public import QICLean.Kraus.BlockingTransfer
 
 /-!
 # Gauge transformations of the multiplicity L and F matrices
@@ -49,6 +51,8 @@ related by the source's gauge transformation.
   lines 415--422 (fusion-tensor gauge and the F-symbols) and 593--605
   (action-tensor gauge and the L-symbols).
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

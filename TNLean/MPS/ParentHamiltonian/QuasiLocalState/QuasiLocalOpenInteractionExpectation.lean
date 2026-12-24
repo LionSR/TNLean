@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalCommutatorLocality
-import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalParentExpectation
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
+module
+
+public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalCommutatorLocality
+public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalParentExpectation
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
 
 /-!
 # Finite open-chain expectations from local zero energy
@@ -20,6 +22,8 @@ This is the finite-volume zero-energy consequence used in the ground-state
 face argument of Nachtergaele, arXiv:cond-mat/9410110, Theorem 1.1,
 equation (3.12), and lines 1469--1482.
 -/
+
+@[expose] public section
 
 open MPTensor
 

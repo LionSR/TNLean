@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Data.Finset.Basic
+module
+
+public import Mathlib.Data.Finset.Basic
 
 /-!
 # Finite kernel descent for PEPS blocking arguments
@@ -31,6 +33,8 @@ contracted is the middle block $V\setminus\{u,v\}$ of the edge blocking
 - `Papers/1804.04964/paper_normal.tex`, lines 205--250 (a contraction of
   injective tensors is injective) and 981--1009 (`eq:block_to_mps`).
 -/
+
+@[expose] public section
 
 namespace TNLean
 namespace PEPS

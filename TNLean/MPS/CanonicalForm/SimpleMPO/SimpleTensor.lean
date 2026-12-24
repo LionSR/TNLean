@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
-import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
-import TNLean.MPS.Operator.DensityOperator.ZCL
-import TNLean.MPS.Operator.Product.BlockOp
-import Mathlib.RingTheory.Nilpotent.Basic
+module
+
+public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
+public import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
+public import TNLean.MPS.Operator.DensityOperator.ZCL
+public import TNLean.MPS.Operator.Product.BlockOp
+public import Mathlib.RingTheory.Nilpotent.Basic
 
 /-!
 # Simple MPO tensors and copy-independent sector weights
@@ -44,6 +46,8 @@ independent of the copy index $q$ (Appendix C.2, lines 1646--1661).
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Section 4.3 and Appendix C.2
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

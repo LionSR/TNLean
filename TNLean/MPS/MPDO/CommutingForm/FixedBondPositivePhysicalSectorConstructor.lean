@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.PhysicalSector.CommutingBondEtaDecomposition
-import TNLean.MPS.MPDO.CommutingForm.FixedBondProductTensor
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductTransport
+module
+
+public import TNLean.MPS.Operator.PhysicalSector.CommutingBondEtaDecomposition
+public import TNLean.MPS.MPDO.CommutingForm.FixedBondProductTensor
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductTransport
 
 /-!
 # Positive physical sectors retained by the fixed-product constructor
@@ -29,6 +31,8 @@ matrices in the commuting-bond decomposition.
 * arXiv:1606.00608, Appendix C.2, equation `sigmaNK2`, lines 1581--1605.
 * S. Beigi, J. Phys. A 45 (2012) 025306, Lemma 2.1 and Section III.
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder Kronecker Matrix
 

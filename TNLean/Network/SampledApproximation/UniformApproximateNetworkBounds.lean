@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Circuit.Party.Compression.GateExpansion.DensityError
-import TNLean.Network.SampledApproximation.ApproximateSampledNetworkApproximation
-import TNLean.Network.SampledApproximation.ActualNetworkResourceCoupling
+module
+
+public import QICLean.Circuit.Party.Compression.GateExpansion.DensityError
+public import TNLean.Network.SampledApproximation.ApproximateSampledNetworkApproximation
+public import TNLean.Network.SampledApproximation.ActualNetworkResourceCoupling
 
 /-!
 # Uniform bounds for sampled approximations supplied at a fixed precision
@@ -26,6 +28,8 @@ is a separate algebraic identity.
 Source: polynomial-PEPS Theorem 5.2, `04-compression.tex`, lines 137–175,
 199–229, 565–588 and 590–600.
 -/
+
+@[expose] public section
 
 noncomputable section
 open QICLean.ComplexGaussian

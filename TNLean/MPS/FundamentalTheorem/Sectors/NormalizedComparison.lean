@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.BNTPresentation.PreparedBlocksNormalized
-import TNLean.MPS.CanonicalForm.BNTPresentation.SectorBlocking
-import TNLean.MPS.FundamentalTheorem.Sectors.Fundamental
+module
+
+public import TNLean.MPS.CanonicalForm.BNTPresentation.PreparedBlocksNormalized
+public import TNLean.MPS.CanonicalForm.BNTPresentation.SectorBlocking
+public import TNLean.MPS.FundamentalTheorem.Sectors.Fundamental
 
 /-!
 # Comparison of normalized presentations by bases of normal tensors
@@ -30,6 +32,8 @@ copy weights; see
   349--361, 1155--1163, 1167--1199.
 * `docs/paper-gaps/cpsv16_cf_normalization_and_proportional_comparison.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

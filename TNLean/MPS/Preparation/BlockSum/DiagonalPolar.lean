@@ -3,16 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
-import TNLean.MPS.Preparation.BlockSum.NonNormalCanonicalForm
-import QICLean.Entropy.StrongSubadditivity.TripartiteDecorrelation
-import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import QICLean.Analysis.FunctionalCalculus.MatrixPolar
-import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
-import QICLean.Algebra.Unitary.IsometricFrameEmbedding
+module
+
+public import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
+public import TNLean.MPS.Preparation.BlockSum.NonNormalCanonicalForm
+public import QICLean.Entropy.StrongSubadditivity.TripartiteDecorrelation
+public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
+public import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
+public import QICLean.Algebra.Unitary.IsometricFrameEmbedding
 
 /-!
 # The approximating state of a diagonal tensor
@@ -52,6 +54,8 @@ The overlap of the approximating state with the target reduces to entries of `P`
   *Preparation of matrix product states with log-depth quantum circuits*,
   arXiv:2307.01696, Supplemental Material, eqs. (S2)–(S7).
 -/
+
+@[expose] public section
 
 open MPTensor
 

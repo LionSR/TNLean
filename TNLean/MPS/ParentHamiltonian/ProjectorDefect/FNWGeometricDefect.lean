@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWProjectorDefect
+module
+
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWProjectorDefect
 
 /-!
 # Geometric form of the FNW projector estimate
@@ -48,6 +50,8 @@ This correction is documented in `docs/paper-gaps/cpgsv21_martingale_overlap.tex
 * `HasComplementaryFixedPointGap.exists_wholeIncrement_groundProjection_defect_le_fnw_geometric`
 * `Kraus.HasComplementaryFixedPointGap.exists_openChain_groundProjection_defect_le_fnw_geometric`
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -223,4 +227,3 @@ theorem exists_openChain_groundProjection_defect_le_fnw_geometric
   exact hDefect l hLl hsmall K 1 one_pos
 
 end Kraus.HasComplementaryFixedPointGap
-

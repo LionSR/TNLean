@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Unitary.Basic
-import TNLean.QCA.LocalAlgebra.IntervalCoordinates
-import TNLean.QCA.QuasiLocal.QuasiLocal
+module
+
+public import TNLean.MPS.Operator.Unitary.Basic
+public import TNLean.QCA.LocalAlgebra.IntervalCoordinates
+public import TNLean.QCA.QuasiLocal.QuasiLocal
 
 /-!
 # Finite-chain conjugation by a matrix product unitary
@@ -25,6 +27,8 @@ automorphism, or QCA is asserted here.
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1703.09188,
   equation `eq:appendix-1`, lines 2300--2306.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

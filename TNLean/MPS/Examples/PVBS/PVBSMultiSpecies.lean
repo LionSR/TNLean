@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.PVBS.PVBSComplexPhaseGap
-import QICLean.Analysis.Projection.MatrixStarProjection
+module
+
+public import QICLean.Analysis.Projection.MatrixStarProjection
+public import TNLean.Algebra.InstanceShortcuts
+public import TNLean.MPS.Examples.PVBS.PVBSComplexPhaseGap
 
 /-!
 # Multi-species product vacua with boundary states
@@ -21,6 +24,8 @@ and the exact periodic-ring thermodynamic gap (`PVBSMultiSpeciesPeriodicExactGap
 resolved note `docs/paper-gaps/bn12_pvbs_periodic_gap.tex`.
 -/
 
+@[expose] public section
+
 open scoped Matrix InnerProductSpace ComplexOrder Topology
 open ManyBody
 open Matrix (toEuclideanLin)
@@ -29,13 +34,6 @@ open Equiv (swap)
 open Finset (univ)
 open EuclideanSpace (single)
 namespace MPSTensor
-/-- A cached instance: `map_sum` and `map_zero` for a linear equivalence otherwise repeat a slow
-search for this instance at every use. -/
-private local instance (priority := high) addMonoidHomClass_linearEquiv {E F : Type*}
-    [AddCommMonoid E] [AddCommMonoid F] [Module ℂ E] [Module ℂ F] :
-    AddMonoidHomClass (E ≃ₗ[ℂ] F) E F where
-  map_add f := f.map_add
-  map_zero f := f.map_zero
 
 variable {n : ℕ}
 

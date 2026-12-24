@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Interaction.ArbitraryInteractionBlockDegeneracy
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.PGVWC07CutRank
+module
+
+public import TNLean.MPS.ParentHamiltonian.Interaction.ArbitraryInteractionBlockDegeneracy
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.PGVWC07CutRank
 
 /-!
 # A finite-ring constraint determines the local MPS kernel
@@ -19,6 +21,8 @@ Source: SPWC10, arXiv:0909.5347, Theorem 5 proof, lines 869–880 of
 `Papers/0909.5347/main.tex`; PGVWC07, Theorem 11, `2blocks.1`, proof
 lines 1418–1422 of `Papers/quant-ph_0608197/MPSarchive.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 

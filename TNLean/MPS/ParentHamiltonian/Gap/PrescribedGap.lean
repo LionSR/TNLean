@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Gap.PrescribedOpenGap
-import TNLean.MPS.ParentHamiltonian.Gap.Comparison.FiniteRangeKnabeGap
+module
+
+public import TNLean.MPS.ParentHamiltonian.Gap.PrescribedOpenGap
+public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.FiniteRangeKnabeGap
 
 /-!
 # Prescribed gaps for sufficiently long parent interactions
@@ -23,6 +25,8 @@ with the finite-range comparison in
 increases with the requested lower bound; no improvement at a fixed shorter
 range is asserted.
 -/
+
+@[expose] public section
 
 open MPTensor
 

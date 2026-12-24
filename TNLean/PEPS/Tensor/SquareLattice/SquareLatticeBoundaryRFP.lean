@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import TNLean.MPS.Operator.DensityOperator.RFPViaTS
-import TNLean.PEPS.Tensor.SquareLattice.SquareLatticeBoundaryMPO
+module
+
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import TNLean.MPS.Operator.DensityOperator.RFPViaTS
+public import TNLean.PEPS.Tensor.SquareLattice.SquareLatticeBoundaryMPO
 
 /-!
 # PEPS boundary renormalization fixed points on the square lattice
@@ -75,6 +77,8 @@ its two axes, up to a unitary; see
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608, Section 4.2,
   lines 709--729 (`PEPSTransfer`, `FigureDavid0`, `FigureDavid1`, `FigureDavid2`).
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker ComplexOrder
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.BNTPresentation.PreparedReconstruction
-import TNLean.MPS.FundamentalTheorem.Sectors.CoeffIdentity
-import TNLean.MPS.FundamentalTheorem.Sectors.WeightEquiv
-import TNLean.MPS.Tensor.DirectSum.MatchedBlocks
+module
+
+public import TNLean.MPS.CanonicalForm.BNTPresentation.PreparedReconstruction
+public import TNLean.MPS.FundamentalTheorem.Sectors.CoeffIdentity
+public import TNLean.MPS.FundamentalTheorem.Sectors.WeightEquiv
+public import TNLean.MPS.Tensor.DirectSum.MatchedBlocks
 
 /-!
 # The Fundamental Theorem on presentations by bases of normal tensors
@@ -29,6 +31,8 @@ the copies and their weights.
 * `MPTensor.CanonicalFormData.fundamentalTheorem_equal_ambient_canonicalForm`: the equal case for
   two canonical forms in a common ambient bond dimension.
 -/
+
+@[expose] public section
 
 open MPTensor
 

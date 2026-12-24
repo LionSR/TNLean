@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.QCA.LocalAlgebra.Blocking
-import TNLean.QCA.QuasiLocal.QuasiLocal
+module
+
+public import TNLean.QCA.LocalAlgebra.Blocking
+public import TNLean.QCA.QuasiLocal.QuasiLocal
 
 /-!
 # Blocking algebraic-local observables
@@ -29,6 +31,8 @@ automata.
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1703.09188, Appendix, lines 2308 and
   2313--2320.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder
 
@@ -287,7 +291,7 @@ noncomputable def algebraicLocalBlocking (α : Type*) [Fintype α] [DecidableEq 
     (L : ℕ) [NeZero L] :
     AlgebraicLocalAlgebra (Fin L → α) ≃⋆ₐ[ℂ] AlgebraicLocalAlgebra α :=
   StarAlgEquiv.ofBijective (algebraicLocalBlockingHom α L) ⟨
-    algebraicLocalBlockingHom_injective α L,
+    by exact algebraicLocalBlockingHom_injective α L,
     fun A ↦ ⟨algebraicLocalUnblockingHom α L A, by
       rw [← StarAlgHom.comp_apply, algebraicLocalBlockingHom_comp_unblockingHom]
       rfl⟩⟩

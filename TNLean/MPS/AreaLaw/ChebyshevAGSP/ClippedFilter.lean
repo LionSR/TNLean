@@ -3,18 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.ChebyshevAGSP.Normalization
-import TNLean.MPS.AreaLaw.ChebyshevAGSP.PhysicalRobustness
-import TNLean.MPS.AreaLaw.ChebyshevAGSP.SchmidtRank.PolynomialRank
-import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
-import QICLean.Spectral.Gap.PositiveGapUniqueness
-import QICLean.Analysis.Order.LowEnergyPerturbation
-import QICLean.Analysis.TraceNorm.OptimizedPureStateTraceError
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.Analysis.Norm.ExpectationOverlap
-import QICLean.Channel.Schmidt.ProductOverlapBootstrap
-import QICLean.ManyBody.Entropy.Filter.Prefix
-import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
+module
+
+public import TNLean.MPS.AreaLaw.ChebyshevAGSP.Normalization
+public import TNLean.MPS.AreaLaw.ChebyshevAGSP.PhysicalRobustness
+public import TNLean.MPS.AreaLaw.ChebyshevAGSP.SchmidtRank.PolynomialRank
+public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+public import QICLean.Spectral.Gap.PositiveGapUniqueness
+public import QICLean.Analysis.Order.LowEnergyPerturbation
+public import QICLean.Analysis.TraceNorm.OptimizedPureStateTraceError
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.Analysis.Norm.ExpectationOverlap
+public import QICLean.Channel.Schmidt.ProductOverlapBootstrap
+public import QICLean.ManyBody.Entropy.Filter.Prefix
+public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
 
 /-!
 # The actual clipped AKLV Chebyshev filter
@@ -74,6 +76,8 @@ It also contains the following results.
   `TNLean.MPS.AreaLaw.exists_aklv_physical_product_initialization`: physical product-overlap
   initialization for AKLV.
 -/
+
+@[expose] public section
 
 section ClippedFilter
 

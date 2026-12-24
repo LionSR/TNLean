@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Gap.Filtration.SpectatorTransport
-import TNLean.MPS.ParentHamiltonian.Gap.Filtration.GroupedOpenGap
+module
+
+public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.SpectatorTransport
+public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.GroupedOpenGap
 
 /-!
 # Spectator transport for whole interval increments
@@ -22,6 +24,8 @@ It also contains the following results.
 * `MPSTensor.norm_suffixGroundProjection_comp_prefixDifference_le_active`: spectator extension of a
   grouped martingale error.
 -/
+
+@[expose] public section
 
 section WholeIncrementSpectatorTransport
 

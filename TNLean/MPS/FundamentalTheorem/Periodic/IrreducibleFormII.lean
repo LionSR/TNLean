@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Periodic.PhaseClassGrouping
-import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
-import QICLean.Channel.Irreducible.CollatzWielandt
-import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
+module
+
+public import TNLean.MPS.FundamentalTheorem.Periodic.PhaseClassGrouping
+public import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
+public import QICLean.Channel.Irreducible.CollatzWielandt
+public import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
 
 /-!
 # Irreducible form II and unitary periodic Fundamental Theorems
@@ -42,6 +44,8 @@ and the unitary refinements of the proportional and equal-case Fundamental Theor
   *Irreducible forms of matrix product states: Theory and applications*,
   `arXiv:1708.00029`, Section 2.1 (lines 266--332) and Section 3 (lines 613--693).
 -/
+
+@[expose] public section
 
 open MPTensor
 

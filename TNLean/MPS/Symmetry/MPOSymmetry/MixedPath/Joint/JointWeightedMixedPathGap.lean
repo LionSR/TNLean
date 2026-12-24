@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedParentCommutation
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedParentCommutation
 
 /-!
 # Physically weighted joint mixed path, endpoint parent equality, and uniform `[0, 1]` gap
@@ -28,6 +30,8 @@ continuous extended two-site parent interaction `weightedJointMixedEndpointParen
 Source: Garre-Rubio–Lootens–Molnár, arXiv:2203.12563v3, Section 5, lines 1690–1777; finite-window
 compactness follows arXiv:1010.3732, Appendix A, lines 2575–2578.
 -/
+
+@[expose] public section
 
 open MPTensor ManyBody ManyBody.Interaction
 

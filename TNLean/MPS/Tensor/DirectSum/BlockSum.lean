@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Physical.Blocking
-import TNLean.MPS.Tensor.Physical.PhysicalMatrix
-import Mathlib.LinearAlgebra.Matrix.Kronecker
+module
+
+public import TNLean.MPS.Tensor.Physical.Blocking
+public import TNLean.MPS.Tensor.Physical.PhysicalMatrix
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
 
 /-!
 # Embedded direct sums of matrix product tensors
@@ -20,6 +22,8 @@ These identities do not assume orthogonality of physical sector states.
 * Malz, Styliaris, Wei, and Cirac, arXiv:2307.01696, Supplemental Material,
   equations (S2)–(S4), with one retained copy of each labelled tensor.
 -/
+
+@[expose] public section
 
 open MPTensor
 

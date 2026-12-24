@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LocalSolution.SupersiteFinalState
-import QICLean.Spectral.LowEnergy.HierarchyLevels
+module
+
+public import TNLean.MPS.AreaLaw.LocalSolution.SupersiteFinalState
+public import QICLean.Spectral.LowEnergy.HierarchyLevels
 
 /-!
 # Constructing the spectral projections of the hierarchy
@@ -26,6 +28,8 @@ The resulting majorant has coefficient `3^h - 1`, rather than the printed
 `2^h - 1`, and decay exponent `1/4`. The corrected recurrence is documented in
 `docs/paper-gaps/hastings05_hierarchical_projection.tex`.
 -/
+
+@[expose] public section
 
 open Matrix QuantumCircuit
 open scoped Matrix.Norms.L2Operator InnerProductSpace

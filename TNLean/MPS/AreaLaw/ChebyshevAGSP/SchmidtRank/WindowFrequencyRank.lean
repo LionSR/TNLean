@@ -3,18 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Sites.OperatorSchmidtRank
-import QICLean.Algebra.Word.OneMarkerFullCounts
-import QICLean.Algebra.Word.LowFrequencyWordPartition
-import Mathlib.Algebra.BigOperators.Fin
-import QICLean.ManyBody.Entropy.RegionEntropy
-import Mathlib.Data.Nat.Sqrt
-import QICLean.Algebra.Combinatorics.TwoWindowCounts
-import Mathlib.Algebra.Polynomial.AlgebraMap
-import QICLean.ManyBody.Sites.Lattice.Chain
-import TNLean.MPS.Tensor.VaryingBond.OpenMPS
-import QICLean.Algebra.OperatorSchmidt.WeightedFrequencySchmidtRank
-import Mathlib.LinearAlgebra.Matrix.Reindex
+module
+
+public import QICLean.ManyBody.Sites.OperatorSchmidtRank
+public import QICLean.Algebra.Word.OneMarkerFullCounts
+public import QICLean.Algebra.Word.LowFrequencyWordPartition
+public import Mathlib.Algebra.BigOperators.Fin
+public import QICLean.ManyBody.Entropy.RegionEntropy
+public import Mathlib.Data.Nat.Sqrt
+public import QICLean.Algebra.Combinatorics.TwoWindowCounts
+public import Mathlib.Algebra.Polynomial.AlgebraMap
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+public import QICLean.Algebra.OperatorSchmidt.WeightedFrequencySchmidtRank
+public import Mathlib.LinearAlgebra.Matrix.Reindex
 
 /-!
 # The physical window family in the AKLV frequency argument
@@ -92,6 +94,8 @@ It also contains the following results.
 * `TNLean.MPS.AreaLaw.operatorSchmidtRank_one_marker_of_chain_supports_le`: the one-marker frequency
   rank estimate from actual chain supports.
 -/
+
+@[expose] public section
 
 section OneMarkerRank
 

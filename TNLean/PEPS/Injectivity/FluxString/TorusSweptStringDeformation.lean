@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Regular.RegularSweptPatchDeformation
-import TNLean.PEPS.Injectivity.TorusSector.RegularTorusCut
+module
+
+public import TNLean.PEPS.Injectivity.Regular.RegularSweptPatchDeformation
+public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusCut
 
 /-!
 # Literal swept-string assignments on a translated torus patch
@@ -26,6 +28,8 @@ not identified here. Crossing coefficients change under the sweep; no
 boundary-preserving action is asserted. See
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

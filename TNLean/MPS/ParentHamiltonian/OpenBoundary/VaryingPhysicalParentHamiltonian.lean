@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.OpenBoundary.DependentPairCoordinates
-import Mathlib.Analysis.InnerProductSpace.Positive
+module
+
+public import TNLean.MPS.ParentHamiltonian.OpenBoundary.DependentPairCoordinates
+public import Mathlib.Analysis.InnerProductSpace.Positive
 
 /-!
 # The open parent on genuinely varying physical spaces
@@ -19,6 +21,8 @@ Source: PGVWC07, arXiv:quant-ph/0608197, Theorem 9 and equation unique-OBC,
 source lines 1195–1220. No chain record, local annihilation condition or
 Hamiltonian transport identity is supplied as an additional hypothesis.
 -/
+
+@[expose] public section
 
 namespace Matrix
 
@@ -78,10 +82,12 @@ theorem physicalPairParentTerm_extend_physical (β γ : ι → Type*)
     pair_parent_localTerm_extend_physical, pairConfigurationReindex_extendByZero,
     physicalPairParentTerm_in_coordinates]
 
-private def adjacentLeft {N : ℕ} (j : Fin (N - 1)) : Fin N :=
+/-- The left site of the bond `j`. -/
+def adjacentLeft {N : ℕ} (j : Fin (N - 1)) : Fin N :=
   ⟨j.val, by have := j.isLt; omega⟩
 
-private def adjacentRight {N : ℕ} (j : Fin (N - 1)) : Fin N :=
+/-- The right site of the bond `j`. -/
+def adjacentRight {N : ℕ} (j : Fin (N - 1)) : Fin N :=
   ⟨j.val + 1, by have := j.isLt; omega⟩
 
 private theorem adjacentRight_ne_left {N : ℕ} (j : Fin (N - 1)) :
@@ -101,7 +107,7 @@ noncomputable def varyingPhysicalParentHamiltonian {N : ℕ}
     EuclideanSpace ℂ ((k : Fin N) → β k) →ₗ[ℂ]
       EuclideanSpace ℂ ((k : Fin N) → β k) :=
   ∑ j : Fin (N - 1), physicalPairParentTerm β (adjacentLeft j) (adjacentRight j)
-    (adjacentRight_ne_left j) (A (adjacentLeft j)) (A (adjacentRight j))
+    (by exact adjacentRight_ne_left j) (A (adjacentLeft j)) (A (adjacentRight j))
 
 /-- Positivity of the actual open sum requires no canonical or spanning
 hypothesis. Source: PGVWC07, Theorem 9 proof, lines 1213–1217. -/

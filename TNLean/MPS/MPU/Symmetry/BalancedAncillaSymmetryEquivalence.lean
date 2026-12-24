@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Equivalence.EquivalenceIndex
-import TNLean.MPS.MPU.Equivalence.PhysicalMatrixEquivalence
-import TNLean.MPS.MPU.Symmetry.Phases.TimeReversalEquivalence
-import TNLean.MPS.MPU.Symmetry.Phases.ConjugationCaseEquivalence
+module
+
+public import TNLean.MPS.MPU.Equivalence.EquivalenceIndex
+public import TNLean.MPS.MPU.Equivalence.PhysicalMatrixEquivalence
+public import TNLean.MPS.MPU.Symmetry.Phases.TimeReversalEquivalence
+public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationCaseEquivalence
 
 /-!
 # Unrestricted balanced-ancilla stabilized equivalence under symmetry
@@ -27,6 +29,8 @@ the three canonical global actions, `BalancedAncillaEquivalentUnderSymmetry` tak
 `FiniteChainOperatorSymmetryFamily` as data (the ancilla embedding is non-surjective for `x > 1`).
 See `docs/paper-gaps/mpu_symmetry_ancilla_transport.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker BigOperators
 

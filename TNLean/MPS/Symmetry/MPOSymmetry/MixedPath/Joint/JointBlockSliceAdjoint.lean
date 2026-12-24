@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointFusionAdjoint
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedParentCommutation
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointPolarSupport
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointFusionAdjoint
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedParentCommutation
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointPolarSupport
 
 /-!
 # Multi-block slice-adjoint derivation from joint scalar physical Gram and action L-matrices
@@ -42,6 +44,8 @@ multiplicity Gram matrices plus unit-channel fusion-cap compatibility. Documente
 Source context: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, Section 5, `REsubmission.tex`,
 lines 517–552, 1600–1631, and 1690–1777.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 
@@ -534,15 +538,18 @@ private theorem complexOrthogonalTwo_mul_transpose :
     complexOrthogonalTwo * complexOrthogonalTwoᵀ = 1 :=
   mul_eq_one_comm.mp complexOrthogonalTwo_transpose_mul
 
-private abbrev multTwoχ : Fin 2 → ℕ
+/-- The bond dimensions `1` and `2` of the two blocks. -/
+abbrev multTwoχ : Fin 2 → ℕ
   | ⟨0, _⟩ => 1
   | ⟨1, _⟩ => 2
 
-private abbrev multTwoN : Fin 2 → Fin 2 → Fin 2 → ℕ
+/-- The fusion multiplicities: two copies of label `1` fuse to label `0` once. -/
+abbrev multTwoN : Fin 2 → Fin 2 → Fin 2 → ℕ
   | ⟨1, _⟩, ⟨1, _⟩, ⟨0, _⟩ => 1
   | _, _, _ => 0
 
-private abbrev multTwoM : Fin 2 → Fin 1 → Fin 1 → ℕ
+/-- The action multiplicities `1` and `2` of the two labels. -/
+abbrev multTwoM : Fin 2 → Fin 1 → Fin 1 → ℕ
   | ⟨0, _⟩, _, _ => 1
   | ⟨1, _⟩, _, _ => 2
 

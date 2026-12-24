@@ -3,23 +3,25 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Ising.IsingDimension
-import TNLean.MPS.Examples.Ising.IsingFusion
-import TNLean.MPS.Examples.Ising.IsingFusionAlgebra
-import TNLean.MPS.Examples.Ising.IsingFusionAlgebraOnePsi
-import TNLean.MPS.Examples.Ising.IsingFusionAlgebraOneSigma
-import TNLean.MPS.Examples.Ising.IsingFusionAlgebraPsiSigma
-import TNLean.MPS.Examples.Ising.IsingFusionAlgebraSigma
-import TNLean.MPS.Examples.Ising.IsingGSymbol
-import TNLean.MPS.Examples.Ising.IsingGauge
-import TNLean.MPS.Examples.Ising.IsingLetterBlockwise
-import TNLean.MPS.Examples.Ising.IsingSectorAction
-import TNLean.MPS.Examples.Ising.IsingSigmaProduct
-import TNLean.MPS.Examples.Ising.IsingTensors
-import TNLean.MPS.Examples.Ising.IsingThreeObjectGauge
-import TNLean.MPS.Examples.Ising.IsingThreeObjectTwist
-import TNLean.MPS.Examples.Ising.IsingWeightedTwist
-import TNLean.MPS.Examples.Ising.Zsqrt2OperatorFusion
+module
+
+public import TNLean.MPS.Examples.Ising.IsingDimension
+public import TNLean.MPS.Examples.Ising.IsingFusion
+public import TNLean.MPS.Examples.Ising.IsingFusionAlgebra
+public import TNLean.MPS.Examples.Ising.IsingFusionAlgebraOnePsi
+public import TNLean.MPS.Examples.Ising.IsingFusionAlgebraOneSigma
+public import TNLean.MPS.Examples.Ising.IsingFusionAlgebraPsiSigma
+public import TNLean.MPS.Examples.Ising.IsingFusionAlgebraSigma
+public import TNLean.MPS.Examples.Ising.IsingGSymbol
+public import TNLean.MPS.Examples.Ising.IsingGauge
+public import TNLean.MPS.Examples.Ising.IsingLetterBlockwise
+public import TNLean.MPS.Examples.Ising.IsingSectorAction
+public import TNLean.MPS.Examples.Ising.IsingSigmaProduct
+public import TNLean.MPS.Examples.Ising.IsingTensors
+public import TNLean.MPS.Examples.Ising.IsingThreeObjectGauge
+public import TNLean.MPS.Examples.Ising.IsingThreeObjectTwist
+public import TNLean.MPS.Examples.Ising.IsingWeightedTwist
+public import TNLean.MPS.Examples.Ising.Zsqrt2OperatorFusion
 
 /-!
 # The Ising matrix product operator algebra

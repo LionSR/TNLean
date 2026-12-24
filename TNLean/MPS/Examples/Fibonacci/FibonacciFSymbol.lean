@@ -3,9 +3,11 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import Mathlib.NumberTheory.Real.GoldenRatio
-import TNLean.MPS.Examples.Fibonacci.FibonacciAnomaly
-import TNLean.MPS.Operator.Product.DirectSum
+module
+
+public import Mathlib.NumberTheory.Real.GoldenRatio
+public import TNLean.MPS.Examples.Fibonacci.FibonacciAnomaly
+public import TNLean.MPS.Operator.Product.DirectSum
 
 /-!
 # Fibonacci string-net: the operator tensor from the F-symbols
@@ -84,6 +86,8 @@ The placement of the F-symbols in the `τ` block was fixed by the search recorde
 `Notes/OpenProblemsTN/checks/p5_more_examples_data.md`, §3.1, and the resulting entries are
 recorded in §3.2; these are verification records, not the source.
 -/
+
+@[expose] public section
 
 noncomputable section
 

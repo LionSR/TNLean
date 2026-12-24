@@ -3,8 +3,10 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.FundamentalTheorem.OperatorProduct.IntegralRankOneAction
-import TNLean.MPS.Operator.Fusion.MPOSymmetry
+module
+
+public import TNLean.MPS.FundamentalTheorem.OperatorProduct.IntegralRankOneAction
+public import TNLean.MPS.Operator.Fusion.MPOSymmetry
 
 /-!
 # Matrix product operator symmetries: integrality and the representation of the fusion ring
@@ -44,6 +46,8 @@ subspace (lines 431–434), the form evaluated at lines 567–568; documented in
   A. Molnár, *Classifying phases protected by matrix product operator symmetries using matrix
   product states*
 -/
+
+@[expose] public section
 
 open MPTensor
 

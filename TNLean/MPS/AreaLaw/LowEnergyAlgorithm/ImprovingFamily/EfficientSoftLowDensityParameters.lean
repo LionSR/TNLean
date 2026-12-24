@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.LowEnergy.ChebyshevViability
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOAccuracy
-import QICLean.Analysis.Parameter.SoftFamilyCalibration
-import QICLean.Analysis.Real.GeometricOrderPolynomialBound
+module
+
+public import QICLean.Spectral.LowEnergy.ChebyshevViability
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOAccuracy
+public import QICLean.Analysis.Parameter.SoftFamilyCalibration
+public import QICLean.Analysis.Real.GeometricOrderPolynomialBound
 
 /-!
 # Scalar budgets for the calibrated efficient low-density family
@@ -19,6 +21,8 @@ perturbation loss at most `1 / 1000`, and the contraction at the calibrated gap 
 dominates the contraction between the two windows. Numerical auxiliaries to ALVV,
 arXiv:1602.08828v2, `t:aisgaplessefficient`, lines 1424–1437.
 -/
+
+@[expose] public section
 
 open Matrix
 

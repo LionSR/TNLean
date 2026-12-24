@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Lean.Elab.Tactic.Omega
-import TNLean.QCA.LocalAlgebra.SiteLocalAlgebra
+module
+
+public import Lean.Elab.Tactic.Omega
+public import TNLean.QCA.LocalAlgebra.SiteLocalAlgebra
 
 /-!
 # Finite-region observable algebras for one-dimensional spin chains
@@ -25,6 +27,8 @@ names the local observable C⋆-algebras of `SpinSystem` for `V = ℤ` and
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1703.09188, Appendix, lines 2285--2300.
 * Schumacher--Werner, quant-ph/0405174, Definition 1.
 -/
+
+@[expose] public section
 
 section LocalAlgebra
 

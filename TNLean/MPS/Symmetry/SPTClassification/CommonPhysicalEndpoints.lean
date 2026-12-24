@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Unitary.IsometricFrameEmbedding
-import TNLean.MPS.Symmetry.GappedPath.PolarFrameEmbedding
-import TNLean.MPS.Symmetry.GappedPath.PolarFixedPointEmbedding
-import TNLean.MPS.Symmetry.SPTClassification.FixedPointGappedPathWitness
+module
+
+public import QICLean.Algebra.Unitary.IsometricFrameEmbedding
+public import TNLean.MPS.Symmetry.GappedPath.PolarFrameEmbedding
+public import TNLean.MPS.Symmetry.GappedPath.PolarFixedPointEmbedding
+public import TNLean.MPS.Symmetry.SPTClassification.FixedPointGappedPathWitness
 
 /-!
 # Two polar embeddings in one physical space
@@ -26,6 +28,8 @@ It also contains the following results.
 * `MPSTensor.commonPhysicalEmbeddingLeft_conjTranspose_mul_right_eq_zero`: orthogonal original
   physical spaces in the common representation.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

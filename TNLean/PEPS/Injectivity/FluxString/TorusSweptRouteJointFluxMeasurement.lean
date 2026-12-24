@@ -3,11 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.FluxString.TorusSweptRouteBondAssignments
-import TNLean.PEPS.Graph.Plaquette.TorusJointFluxGeometry
-import TNLean.PEPS.Injectivity.Flux.RegularCycleFluxMeasurement
-import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
-import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleGlobalFluxMove
+module
+
+public import TNLean.PEPS.Injectivity.FluxString.TorusSweptRouteBondAssignments
+public import TNLean.PEPS.Graph.Plaquette.TorusJointFluxGeometry
+public import TNLean.PEPS.Injectivity.Flux.RegularCycleFluxMeasurement
+public import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
+public import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleGlobalFluxMove
+
 /-!
 # Actual commutator-class measurement after the literal endpoint route
 
@@ -23,6 +26,8 @@ are allowed. The results concern the displayed endpoint route and its original
 physical contractions. See `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 noncomputable section
 open scoped BigOperators Matrix ComplexOrder
@@ -34,7 +39,7 @@ local notation "Γₜ" => torusGraph width height
 /-- The actual six-site block supporting the final two neighbouring B loops.
 Source: SCP10, joint-flux measurement after reunion, lines 2387–2415. -/
 def torusSweptRouteReunionRegion (v : X) := translatedTwoPlaquetteRegion (v.1,v.2-2)
-private abbrev R (v : X) := torusSweptRouteReunionRegion v
+local notation "R" => torusSweptRouteReunionRegion
 private theorem reunion_support (v : X) :
     ∀ x ∈ (torusSweptPhysicalRouteBReunionLoop v).support, x ∈ (R v : Set X) := by
   intro x hx

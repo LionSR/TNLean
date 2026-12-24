@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.PrimaryBirthTemplates
-import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BeltReplacementTemplates
-import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.DescendantCutClearance
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairBirthRank
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.TwoFamilyExplicitThresholds
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.PrimaryBirthTemplates
+public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BeltReplacementTemplates
+public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.DescendantCutClearance
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairBirthRank
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.TwoFamilyExplicitThresholds
 
 /-!
 # Templates for remembered birth regions
@@ -22,6 +24,8 @@ September 24, 2026, Section 11, `10-geometry.tex`, lines 709–750, with creatio
 at lines 393–417 and retention at lines 565–568.
 Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open ManyBody (Template boundaryEndpoints dyadicLayer_dist_lower integerPoint)
 

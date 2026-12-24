@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
-import TNLean.MPS.Tensor.Physical.PhysicalRotation
-import QICLean.Kraus.Word
+module
+
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+public import TNLean.MPS.Tensor.Physical.PhysicalRotation
+public import QICLean.Kraus.Word
 
 /-!
 # Boundary vectors under isometric bond compression
@@ -17,6 +19,8 @@ positive-length periodic vectors also agree. These are the compression
 identities used at the endpoints of the direct-sum interpolation in
 arXiv:1010.3732, Section II.F.2, equation `eq:sym:omega-gamma`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

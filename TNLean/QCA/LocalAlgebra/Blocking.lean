@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Logic.Equiv.Fin.Basic
-import TNLean.QCA.LocalAlgebra.LocalAlgebra
+module
+
+public import Mathlib.Logic.Equiv.Fin.Basic
+public import TNLean.QCA.LocalAlgebra.LocalAlgebra
 
 /-!
 # Blocking sites in a one-dimensional spin chain
@@ -29,6 +31,8 @@ transport of QCA predicates are deliberately left to the next layer.
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1703.09188, Appendix, lines 2308 and
   2313--2320.
 -/
+
+@[expose] public section
 
 namespace SpinChain
 

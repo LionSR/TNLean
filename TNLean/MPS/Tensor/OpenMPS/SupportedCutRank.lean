@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.OpenMPS.CutMatrixGrowth
-import QICLean.Entropy.Surprisal.GapSurprisal
-import QICLean.Channel.Schmidt.UhlmannIsometry
-import QICLean.Analysis.Norm.MatrixToEuclidean
-import QICLean.Channel.Schmidt.Rank
+module
+
+public import TNLean.MPS.Tensor.OpenMPS.CutMatrixGrowth
+public import QICLean.Entropy.Surprisal.GapSurprisal
+public import QICLean.Channel.Schmidt.UhlmannIsometry
+public import QICLean.Analysis.Norm.MatrixToEuclidean
+public import QICLean.Channel.Schmidt.Rank
 
 /-!
 # Cut rank under supported operators
@@ -34,6 +36,8 @@ most `D^{2m}`.
   operators on the chain.
 * `TNLean.MPS.AreaLaw.rank_cutMatrix_toEuclideanLin_le_pow`: the growth bound `q^{2m}`.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker

@@ -3,7 +3,9 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.Rings.Zsqrt2Ring
+module
+
+public import TNLean.MPS.Examples.Rings.Zsqrt2Ring
 
 /-!
 # The three topological-symmetry tensors of the Ising anyon chain
@@ -31,6 +33,8 @@ one. The weighted bond object built from them and its compression are in `IsingG
 * `IsingTwist.isingSigma_isNormal`, `IsingTwist.isingOne_isNormal`,
   `IsingTwist.isingPsi_isNormal`: the three tensors are normal at blocking length one.
 -/
+
+@[expose] public section
 
 namespace IsingTwist
 

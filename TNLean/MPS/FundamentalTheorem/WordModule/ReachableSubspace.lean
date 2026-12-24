@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.Quotient.Basic
-import TNLean.MPS.Tensor.Reduction.Reduction
-import TNLean.MPS.FundamentalTheorem.WordModule.WordModule
+module
+
+public import Mathlib.LinearAlgebra.Quotient.Basic
+public import TNLean.MPS.Tensor.Reduction.Reduction
+public import TNLean.MPS.FundamentalTheorem.WordModule.WordModule
 
 /-!
 # The reachable subspace of a reduction pair
@@ -31,6 +33,8 @@ letters is isomorphic, through `P`, to the word module of `C`. No hypothesis on 
 * `MPTensor.IsReduction.exists_surjective_wordModule_ker_eq`
 * `MPTensor.IsReduction.exists_quotient_linearEquiv_wordModule`
 -/
+
+@[expose] public section
 
 open MPTensor
 

@@ -3,17 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.Complex.ExponentialBounds
-import TNLean.MPS.AreaLaw.ProjectorFactorization.IntervalMutualInformation
-import TNLean.MPS.AreaLaw.ProjectorFactorization.CutProductExpectation
-import QICLean.Analysis.TraceInequality.TraceMulBound
-import QICLean.Analysis.Norm.ApproximateProjector
-import QICLean.ManyBody.Entropy.RegionEntropyInequalities
-import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.ChainBootstrap
-import TNLean.MPS.AreaLaw.ProjectorFactorization.PositiveFactorization
-import TNLean.MPS.AreaLaw.ProjectorFactorization.LiebRobinson
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.ManyBody.Entropy.RegionStrongSubadditivity
+module
+
+public import Mathlib.Analysis.Complex.ExponentialBounds
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.IntervalMutualInformation
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.CutProductExpectation
+public import QICLean.Analysis.TraceInequality.TraceMulBound
+public import QICLean.Analysis.Norm.ApproximateProjector
+public import QICLean.ManyBody.Entropy.RegionEntropyInequalities
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.ChainBootstrap
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.PositiveFactorization
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.LiebRobinson
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.ManyBody.Entropy.RegionStrongSubadditivity
 
 /-!
 # The entropy gain across a cut: from eq. `LU` to eq. `relent`
@@ -116,6 +118,8 @@ version is proved in `TNLean/MPS/AreaLaw/ProjectorFactorization/SourceConsequenc
 `docs/paper-gaps/hastings07_lemma1_decay_length.tex` for this distinction
 and the reciprocal-length convention.
 -/
+
+@[expose] public section
 
 section
 

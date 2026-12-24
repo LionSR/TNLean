@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.BalancedIntervalTree
-import QICLean.Probability.Measure.FiniteProductSectionProbability
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.BalancedIntervalTree
+public import QICLean.Probability.Measure.FiniteProductSectionProbability
 
 /-!
 # Failure ancestry in the actual balanced interval tree
@@ -54,6 +56,8 @@ history-to-parent implication are explicit inputs, not a physical sampling
 conclusion. The bound concerns outer measure, so no additional measurability
 premise on the joint failure event is necessary.
 -/
+
+@[expose] public section
 
 section
 

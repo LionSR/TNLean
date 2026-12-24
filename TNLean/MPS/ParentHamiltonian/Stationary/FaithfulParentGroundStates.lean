@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicSectorExpectations
-import TNLean.MPS.Tensor.Defs
-import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosure
-import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureDecomposition
-import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicBlockedGroundSpace
-import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
+module
+
+public import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicSectorExpectations
+public import TNLean.MPS.Tensor.Defs
+public import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosure
+public import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureDecomposition
+public import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicBlockedGroundSpace
+public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
 
 /-!
 # Ground states of parent interactions for faithful stationary generators
@@ -40,6 +42,8 @@ lines 907--925, Theorem 1.2, lines 933--947, Section 3, lines 1394--1483, and
 the finite support spaces at lines 1724--1738; Wolf, Proposition 6.11 and
 Theorem 6.13; DCCSP17, arXiv:1708.00029, Section 2.1.
 -/
+
+@[expose] public section
 
 open MPTensor
 

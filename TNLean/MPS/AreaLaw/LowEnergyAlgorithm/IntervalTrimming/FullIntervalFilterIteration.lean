@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalFilterTrimming
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalFilterTrimming
 
 /-!
 # Actual finite filter-and-trim iterates of the same root
@@ -18,6 +20,8 @@ Figure `fig:algo1`, lines 1634–1640. No independent approximation space
 replaces an iterate. Error convergence, physical parameter selection and
 final spectral extraction are separate consequences.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 

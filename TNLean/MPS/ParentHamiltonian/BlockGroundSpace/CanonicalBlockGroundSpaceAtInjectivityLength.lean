@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockGroundSpaceAtInjectivityLength
-import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
-import TNLean.MPS.CanonicalForm.NormalBlocks.TPGauge
-import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
-import TNLean.MPS.Tensor.Gauge.CoisometryGauge
+module
+
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockGroundSpaceAtInjectivityLength
+public import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
+public import TNLean.MPS.CanonicalForm.NormalBlocks.TPGauge
+public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
+public import TNLean.MPS.Tensor.Gauge.CoisometryGauge
 
 /-!
 # Canonical tensors at a supplied simultaneous injectivity length
@@ -34,6 +36,8 @@ injectivity length plus one, as in the preceding intersection argument.
 * `MPTensor.CanonicalFormData.ker_parentHamiltonian_eq_of_wordTupleSpanTop`: the
   periodic kernel at a supplied simultaneous injectivity length.
 -/
+
+@[expose] public section
 
 open MPTensor
 

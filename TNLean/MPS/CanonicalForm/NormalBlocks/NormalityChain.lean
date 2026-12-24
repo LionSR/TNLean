@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
-import TNLean.MPS.CanonicalForm.BNT.Separation
-import TNLean.MPS.CanonicalForm.BNT.Basic
-import TNLean.MPS.CanonicalForm.NormalBlocks.TPGauge
-import TNLean.MPS.Transfer.Primitivity.Bounds
+module
+
+public import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import TNLean.MPS.CanonicalForm.BNT.Basic
+public import TNLean.MPS.CanonicalForm.NormalBlocks.TPGauge
+public import TNLean.MPS.Transfer.Primitivity.Bounds
 
 /-!
 # Normality consequences of TP-primitive irreducible blocks
@@ -45,6 +47,8 @@ shows that blocking keeps normality.
 
 matrix product states, canonical form, normality, blocking
 -/
+
+@[expose] public section
 
 open MPTensor
 

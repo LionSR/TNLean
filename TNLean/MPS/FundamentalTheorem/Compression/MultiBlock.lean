@@ -3,14 +3,16 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Kraus.BlockTriangularWord
-import QICLean.Algebra.Module.Subquotient
-import TNLean.MPS.Tensor.Words.Basic
-import TNLean.MPS.Tensor.Reduction.Reduction
-import TNLean.MPS.FundamentalTheorem.WordModule.Flag
-import TNLean.MPS.Tensor.Words.TracePairing
-import TNLean.MPS.Tensor.Words.ScaledNormality
-import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
+module
+
+public import QICLean.Kraus.BlockTriangularWord
+public import QICLean.Algebra.Module.Subquotient
+public import TNLean.MPS.Tensor.Words.Basic
+public import TNLean.MPS.Tensor.Reduction.Reduction
+public import TNLean.MPS.FundamentalTheorem.WordModule.Flag
+public import TNLean.MPS.Tensor.Words.TracePairing
+public import TNLean.MPS.Tensor.Words.ScaledNormality
+public import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
 
 /-!
 # The multi-block asymmetric compression data
@@ -75,6 +77,8 @@ number of blocks is `1 + z = D_B - D_A + 1`.
   positive-length periodic vectors as a normal tensor of positive bond dimension admits a
   rectangular reduction onto it whose residual is nilpotent of length `D_B - D_A + 1`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

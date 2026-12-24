@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Cell.TorusRegionRealization
-import TNLean.PEPS.Injectivity.Entropy.TorusRegionLiftGram
+module
+
+public import TNLean.PEPS.Graph.Cell.TorusRegionRealization
+public import TNLean.PEPS.Injectivity.Entropy.TorusRegionLiftGram
 
 /-!
 # Actual closure-region rank from geometric simple connectedness
@@ -31,6 +33,8 @@ calculation in Theorem 6.9, local source lines 1935–1990 and 2027–2037.
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

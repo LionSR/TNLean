@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import QICLean.Analysis.Isometry.UnitaryKronecker
-import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
-import TNLean.MPS.Operator.Unitary.StaircaseGates
+module
+
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import QICLean.Analysis.Isometry.UnitaryKronecker
+public import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
+public import TNLean.MPS.Operator.Unitary.StaircaseGates
 
 /-!
 # Unitarity of the staircase gates
@@ -21,6 +23,8 @@ The source unitaries are supplied by arXiv:1703.09188, Theorem `ThmFund1`,
 using the recorded positive fixed point of canonical form II. All cut-rank
 nonemptiness needed for scalar extraction follows from $r\ell=d^2$.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker BigOperators ComplexOrder
 open Matrix

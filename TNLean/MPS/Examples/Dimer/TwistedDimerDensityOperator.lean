@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.IndexInduction
-import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-import TNLean.MPS.Examples.Dimer.TwistedDimerMPDO
-import Mathlib.Analysis.Matrix.Order
+module
+
+public import QICLean.Algebra.Combinatorics.IndexInduction
+public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
+public import TNLean.MPS.Examples.Dimer.TwistedDimerMPDO
+public import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Positivity of the $\mathbb Z_2$-twisted quantum dimer
@@ -67,6 +69,8 @@ therefore proves the two statements simultaneously.
   operators) and lines 995--1010 (the length-dependence question motivating this
   project example)
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix ComplexOrder
 

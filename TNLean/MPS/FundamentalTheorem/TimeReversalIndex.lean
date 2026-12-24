@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Isometry.UnitaryEntrywiseConjugation
-import TNLean.MPS.Tensor.Physical.Blocking
-import TNLean.MPS.FundamentalTheorem.InjectivePhase
-import TNLean.MPS.Tensor.Gauge.CoisometryGauge
-import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
+module
+
+public import QICLean.Analysis.Isometry.UnitaryEntrywiseConjugation
+public import TNLean.MPS.Tensor.Physical.Blocking
+public import TNLean.MPS.FundamentalTheorem.InjectivePhase
+public import TNLean.MPS.Tensor.Gauge.CoisometryGauge
+public import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
 
 /-!
 # Time-reversal and reflection indices of normal MPS; the Kramers obstruction
@@ -51,6 +53,8 @@ symmetric states; the index statements here start from the gauge relations.
   Schuch, Verstraete, *Matrix product states and projected entangled pair states:
   Concepts, symmetries, theorems*
 -/
+
+@[expose] public section
 
 open MPTensor
 

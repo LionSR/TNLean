@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfRepS3
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointNonunitalEnlargedWeakHopf
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfRepS3
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointNonunitalEnlargedWeakHopf
 
 /-!
 # Completed, enlarged, and zero-padded weak-Hopf parent Hamiltonians on `Rep(S₃)`
@@ -32,6 +34,8 @@ extensions (`JointNonunitalEnlargedWeakHopf`) on the concrete non-invertible une
 * Böhm--Nill--Szlachányi, J. Algebra 221 (1999), 385--438, Definitions 2.1 and 3.1.
 * Garre-Rubio--Lootens--Molnár, arXiv:2203.12563v3, Section 5 and Appendix B.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker ComplexOrder
 open ManyBody MPOTensor Interaction

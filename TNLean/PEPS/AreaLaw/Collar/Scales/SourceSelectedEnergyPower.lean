@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Collar.Scales.SharpMomentScale
+module
+
+public import TNLean.PEPS.AreaLaw.Collar.Scales.SharpMomentScale
 
 /-!
 # Power decay of the selected charge energy bound
@@ -35,6 +37,8 @@ The rate `8ν` is an explicit sufficient density hypothesis for this numerical
 corollary. Independently formalized from the manuscript; no upstream Lean
 proof text is reused.
 -/
+
+@[expose] public section
 
 open Filter
 

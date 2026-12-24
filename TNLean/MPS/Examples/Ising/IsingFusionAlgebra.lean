@@ -3,10 +3,12 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Analysis.Real.ComplexSqrt
-import TNLean.MPS.Examples.Ising.IsingGauge
-import TNLean.MPS.Examples.Ising.Zsqrt2OperatorFusion
-import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
+module
+
+public import QICLean.Analysis.Real.ComplexSqrt
+public import TNLean.MPS.Examples.Ising.IsingGauge
+public import TNLean.MPS.Examples.Ising.Zsqrt2OperatorFusion
+public import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
 
 /-!
 # Ising anyon chain: closed-path kernels and the gauges of the fusion products
@@ -81,6 +83,8 @@ The tensors were first recorded in `Notes/OpenProblemsTN/checks/asym_ising_actio
 the signed permutations were found by solving the intertwiner equations numerically. These are
 verification records, not the source.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

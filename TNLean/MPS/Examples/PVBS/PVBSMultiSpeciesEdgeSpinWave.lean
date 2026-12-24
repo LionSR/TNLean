@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesEdgeGapBound
+module
+
+public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesEdgeGapBound
 
 /-!
 # General Multi-Species PVBS Neumann Spin-Wave Edge Bound States and Asymptotic Gap Collapse
@@ -35,6 +37,8 @@ occurring once.
 - S. Bachmann and B. Nachtergaele, "Product Vacua with Boundary States",
   Phys. Rev. B 86, 035149 (2012), arXiv:1112.4097, Section II, eqs. (1)–(8).
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -257,7 +261,9 @@ private theorem pvbsLocalStep_unitWeight {q : Fin n → ℂ} {η : Fin n → Fin
   simp only [pvbsLocalStep, hne, ↓reduceIte, hqa, hqb, hq ia, hq ib, hd]
   push_cast; field_simp [hdc]; linear_combination -2 * c₂ * hrel
 
-private def IsSpinWaveCfg {N : ℕ} (hn : 2 ≤ n) (σ : Cfg (n + 1) N) : Prop :=
+/-- A configuration supported on the first `n + 1` sites with the first species twice and every
+other species once. -/
+def IsSpinWaveCfg {N : ℕ} (hn : 2 ≤ n) (σ : Cfg (n + 1) N) : Prop :=
   (∀ s : Fin N, n + 1 ≤ s.val → σ s = 0) ∧
     (univ.filter fun s : Fin N => σ s = (⟨0, by omega⟩ : Fin n).succ).card = 2 ∧
     (∀ k : Fin n, k.val ≠ 0 → (univ.filter fun s : Fin N => σ s = k.succ).card = 1)
@@ -327,7 +333,9 @@ private theorem not_noDuplicateSpecies_of_isSpinWaveCfg {N : ℕ} (hn : 2 ≤ n)
   exact hxy (hnd x y (hx' ▸ Fin.succ_ne_zero _) (hx'.trans hy'.symm))
 
 open Classical in
-private def pvbsSpinWaveAmp {N : ℕ} (hn : 2 ≤ n) (σ : Cfg (n + 1) N) : ℝ :=
+/-- The amplitude of a spin-wave configuration: the difference of the Neumann cosines at the two
+positions of the first species. -/
+def pvbsSpinWaveAmp {N : ℕ} (hn : 2 ≤ n) (σ : Cfg (n + 1) N) : ℝ :=
   let F := univ.filter fun s : Fin N => σ s = (⟨0, by omega⟩ : Fin n).succ
   if hne : F.Nonempty then
     pvbsNeumannCos n (F.min' hne).val - pvbsNeumannCos n (F.max' hne).val

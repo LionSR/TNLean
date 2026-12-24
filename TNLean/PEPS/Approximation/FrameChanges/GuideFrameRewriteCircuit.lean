@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.FrameChanges.GuideFrameRewrite
-import TNLean.PEPS.Approximation.PatchRewrite.PatchRewriteCircuit
-import TNLean.PEPS.Approximation.Frames.FrameBoundedChanges
+module
+
+public import TNLean.PEPS.Approximation.FrameChanges.GuideFrameRewrite
+public import TNLean.PEPS.Approximation.PatchRewrite.PatchRewriteCircuit
+public import TNLean.PEPS.Approximation.Frames.FrameBoundedChanges
 
 /-!
 # A small-patch rewrite between frames of guides as one gate
@@ -35,6 +37,8 @@ the canonical identification of tag orderings of the source.
   `05-frames.tex`, lines 188–218; the canonical identification of tag orderings, lines 74–75 and
   84–85; the gates of Proposition 7.1, `06-geometry.tex`, lines 574–583.
 -/
+
+@[expose] public section
 
 open Set Metric
 

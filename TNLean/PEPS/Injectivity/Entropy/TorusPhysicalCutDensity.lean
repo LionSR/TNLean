@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Entropy.Renyi.FlatDensityEntropy
-import TNLean.PEPS.Injectivity.Regular.RegularPhysicalDensity
-import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
-import TNLean.PEPS.Injectivity.Entropy.TorusControlledBoundaryDensity
+module
+
+public import QICLean.Entropy.Renyi.FlatDensityEntropy
+public import TNLean.PEPS.Injectivity.Regular.RegularPhysicalDensity
+public import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
+public import TNLean.PEPS.Injectivity.Entropy.TorusControlledBoundaryDensity
 
 /-!
 # Reduced density of original torus closure superpositions
@@ -29,6 +31,8 @@ Source: SCP10, arXiv:1001.3807, lines 1765–1820 and 1935–2072.
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.BulkObservable.BoundaryObservableCompression
-import TNLean.MPS.ParentHamiltonian.BulkObservable.LocalCommutatorLimit
-import QICLean.ManyBody.Hamiltonian.Martingale.GroundExpectationGap
+module
+
+public import TNLean.MPS.ParentHamiltonian.BulkObservable.BoundaryObservableCompression
+public import TNLean.MPS.ParentHamiltonian.BulkObservable.LocalCommutatorLimit
+public import QICLean.ManyBody.Hamiltonian.Martingale.GroundExpectationGap
 
 /-!
 # Local commutator inequalities for primitive sectors of a multiblock tensor
@@ -22,6 +24,8 @@ CPGSV21, arXiv:2011.12127, lines 2170--2172.
 finite-interval expectations of normalized primitive sectors; see
 docs/paper-gaps/nachtergaele96_infinite_volume_ground_projection.tex.
 -/
+
+@[expose] public section
 
 open MPTensor
 

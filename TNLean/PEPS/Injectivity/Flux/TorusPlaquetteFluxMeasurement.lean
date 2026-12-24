@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Flux.RegularCycleFluxMeasurement
-import TNLean.PEPS.Graph.Plaquette.TwoPlaquetteGeometry
-import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
-import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph
+module
+
+public import TNLean.PEPS.Injectivity.Flux.RegularCycleFluxMeasurement
+public import TNLean.PEPS.Graph.Plaquette.TwoPlaquetteGeometry
+public import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
+public import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph
 
 /-!
 # Detecting a flux class on four original torus spins
@@ -39,6 +41,8 @@ sides; the general detector measures arbitrary inserted plaquette holonomies. Se
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

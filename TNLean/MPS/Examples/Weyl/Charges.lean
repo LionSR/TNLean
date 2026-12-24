@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Data.List.Count
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
-import Lean.Elab.Tactic.Omega
+module
+
+public import Mathlib.Data.List.Count
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
+public import Lean.Elab.Tactic.Omega
 
 /-!
 # Degree and charge for the three-letter fifth-root Weyl example
@@ -24,6 +26,8 @@ Source context: the finite-prefix obligation in SPWC10, arXiv:0909.5347,
 Theorem 5, main.tex lines 850--880. The candidate construction is audited in
 `docs/audits/2026-10-29_weyl_short_volume_candidate.md`.
 -/
+
+@[expose] public section
 
 namespace MPSTensor.ShortMomentum
 

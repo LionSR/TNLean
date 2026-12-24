@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Real.ComplexSqrt
-import TNLean.MPS.Examples.AKLT.AKLT
-import TNLean.MPS.Transfer.Correlation.Correlations
+module
+
+public import QICLean.Analysis.Real.ComplexSqrt
+public import TNLean.MPS.Examples.AKLT.AKLT
+public import TNLean.MPS.Transfer.Correlation.Correlations
 
 /-!
 # AKLT correlation length
@@ -43,6 +45,8 @@ decaying connected correlations with decay rate `(1/3)ⁿ`.
   `ξ = 1/log 3`.
 * Affleck, Kennedy, Lieb, Tasaki (1987) — original AKLT construction.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 open Matrix MPSTensor

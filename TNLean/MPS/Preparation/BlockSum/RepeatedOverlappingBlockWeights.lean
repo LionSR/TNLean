@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.BlockSum.RelativePositivePart
-import TNLean.MPS.Preparation.BlockSum.RepeatedBlockSum
-import TNLean.MPS.Preparation.BlockSum.OverlappingBlockError
+module
+
+public import TNLean.MPS.Preparation.BlockSum.RelativePositivePart
+public import TNLean.MPS.Preparation.BlockSum.RepeatedBlockSum
+public import TNLean.MPS.Preparation.BlockSum.OverlappingBlockError
 
 /-!
 # Overlaps of the corrected state for repeated blocks with overlapping states
@@ -60,6 +62,8 @@ in `docs/paper-gaps/mswc24_repeated_block_corrected_state.tex`.
   arXiv:2307.01696, Supplemental Material, eqs. (S2)–(S12) and Lemma 1'(ii)
   (`eq:fid_err_gen_non_normal`).
 -/
+
+@[expose] public section
 
 open MPTensor
 

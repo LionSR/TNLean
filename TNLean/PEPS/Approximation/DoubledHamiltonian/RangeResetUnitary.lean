@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.DoubledHamiltonian.SwappedPlaneInteraction
-import TNLean.PEPS.Approximation.DoubledHamiltonian.SupportedPhysicalBufferGaussian
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.ManyBody.Sites.SupportedUnitary
+module
+
+public import TNLean.PEPS.Approximation.DoubledHamiltonian.SwappedPlaneInteraction
+public import TNLean.PEPS.Approximation.DoubledHamiltonian.SupportedPhysicalBufferGaussian
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.ManyBody.Sites.SupportedUnitary
 
 /-!
 # The supported unitary of the information reset at interaction range `R`
@@ -48,6 +50,8 @@ unchanged.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open Matrix QuantumCircuit
 

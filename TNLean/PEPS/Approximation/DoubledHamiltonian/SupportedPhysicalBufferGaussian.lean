@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Parameter.LocalizationParameters
-import QICLean.ManyBody.Entropy.RegionalReset
-import QICLean.Analysis.Norm.MatrixKroneckerContraction
-import TNLean.PEPS.Approximation.DoubledHamiltonian.SwappedSquareHamiltonian
-import QICLean.ManyBody.Hamiltonian.PlaneLocalization
-import QICLean.Spectral.Perturbation.ResidualComparison
-import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
+module
+
+public import QICLean.Analysis.Parameter.LocalizationParameters
+public import QICLean.ManyBody.Entropy.RegionalReset
+public import QICLean.Analysis.Norm.MatrixKroneckerContraction
+public import TNLean.PEPS.Approximation.DoubledHamiltonian.SwappedSquareHamiltonian
+public import QICLean.ManyBody.Hamiltonian.PlaneLocalization
+public import QICLean.Spectral.Perturbation.ResidualComparison
+public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
 
 /-!
 # A supported Gaussian buffer operator for the square Hamiltonian
@@ -24,6 +26,8 @@ September 24, 2026, `02-information.tex`, lines 498–564,
 `eq:info-operator-localization` and `eq:info-local-two-sided`, revision
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge SquareLatticeVertex squareLatticeGraph SquareInteraction)
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointOpenKernel
-import QICLean.Spectral.Gap.ReducingProjectionGap
-import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
-import QICLean.Analysis.Norm.MatrixToEuclidean
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointOpenKernel
+public import QICLean.Spectral.Gap.ReducingProjectionGap
+public import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+public import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Inner physical-sector penalties on the open mixed chain
@@ -24,6 +26,8 @@ statements do not require injectivity and do not assert a whole-path gap.
 
 Source: arXiv:2203.12563, Section 5, lines 1690–1692.
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder InnerProductSpace Matrix
 
@@ -174,7 +178,7 @@ def MixedEndpointOpenInnerActive
       bondInterpolationWeight D₀ D₁ 0
         (finProdFinEquiv.symm (extractWindow 2 i.val σ 1)).1 = 1
 
-private noncomputable local instance
+noncomputable local instance
     (σ : Cfg ((D₀ + D₁) * (D₀ + D₁)) N) :
     Decidable (MixedEndpointOpenInnerActive σ) := Classical.propDecidable _
 

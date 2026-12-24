@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Symmetry.Phases.ConjugationStrictEquivalence
-import TNLean.MPS.Operator.Unitary.Simple
-import QICLean.Spectral.Eigenvalue.ShiftedZeroTraceNilpotent
+module
+
+public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationStrictEquivalence
+public import TNLean.MPS.Operator.Unitary.Simple
+public import QICLean.Spectral.Eigenvalue.ShiftedZeroTraceNilpotent
 
 /-!
 # The determinant invariant of conjugation symmetry
@@ -51,6 +53,8 @@ hypotheses; the "only if" direction does not use that one rank is odd.
   the unblocked (`k = 1`) Lemma `lem:equivalent-symmetry` for complex conjugation when one rank
   is odd.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

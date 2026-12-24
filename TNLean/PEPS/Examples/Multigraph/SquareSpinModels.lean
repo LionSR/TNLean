@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Examples.AKLT
-import TNLean.PEPS.Examples.Multigraph.SquareSimpleModels
-import TNLean.PEPS.Examples.QuantumDouble.QuantumDouble
-import TNLean.PEPS.Examples.RVB
+module
+
+public import TNLean.PEPS.Examples.AKLT
+public import TNLean.PEPS.Examples.Multigraph.SquareSimpleModels
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDouble
+public import TNLean.PEPS.Examples.RVB
 
 /-!
 # Small-torus multigraph PEPS: AKLT, RVB, and dual quantum-double models
@@ -60,6 +62,8 @@ is `Y ⊕ 1` rather than `Y ⊕ 0`. Documented in `docs/paper-gaps/rmp_peps_rvb_
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 open Matrix

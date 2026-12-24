@@ -3,7 +3,10 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesSingleSector
+module
+
+public import TNLean.Algebra.InstanceShortcuts
+public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesSingleSector
 
 /-!
 # Active-Volume Martingale C3 Bound for Multi-Species PVBS
@@ -23,6 +26,8 @@ noncritical parameter vector `q : Fin n → ℂ` and admissible exchange phase `
   Gapped Phases", Comm. Math. Phys. 329, 509-544 (2014), arXiv:1212.3718, Theorem 3.1.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 namespace MPSTensor
@@ -32,14 +37,6 @@ open ManyBody
 open Matrix (toEuclideanLin)
 open LinearMap (ker)
 open Finset (univ)
-
-/-- A cached instance: `map_sum` and `map_zero` for a linear equivalence otherwise repeat a slow
-search for this instance at every use. -/
-private local instance (priority := high) addMonoidHomClass_linearEquiv {E F : Type*}
-    [AddCommMonoid E] [AddCommMonoid F] [Module ℂ E] [Module ℂ F] :
-    AddMonoidHomClass (E ≃ₗ[ℂ] F) E F where
-  map_add f := f.map_add
-  map_zero f := f.map_zero
 
 open scoped PVBS
 

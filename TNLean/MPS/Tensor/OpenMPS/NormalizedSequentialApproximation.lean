@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.Chain
-import TNLean.MPS.Tensor.VaryingBond.SequentialTruncation
-import QICLean.ManyBody.Entropy.ViableSubspaceEntropy
-import QICLean.Channel.Schmidt.MaximalOverlap
+module
+
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import TNLean.MPS.Tensor.VaryingBond.SequentialTruncation
+public import QICLean.Channel.Schmidt.MaximalOverlap
+public import TNLean.Algebra.RegionTensorCoordinates
 
 /-!
 # One normalized sequential MPS from actual marginal tails
@@ -33,6 +35,8 @@ This supplies the simultaneous approximation reading of ALVV,
 arXiv:1602.08828v2, Theorem `thm:al-ld`, lines 1096–1105.
 -/
 
+@[expose] public section
+
 open ManyBody (interval)
 
 section
@@ -44,28 +48,19 @@ open scoped BigOperators TensorProduct ComplexOrder MatrixOrder InnerProductSpac
 namespace TNLean.MPS.AreaLaw
 
 /-- The actual normalized regional rank approximant controls the original
-marginal's missing leading mass. The coordinate map is constructed internally.
+marginal's missing leading mass.
 This is the Ky Fan step in ALVV, arXiv:1602.08828v2, proof of Theorem 4.9,
 source lines 1080–1086. -/
 theorem one_sub_regional_kyFanNorm_le_twice_error
     {L q : ℕ} (J : Finset (Fin L))
     (ψ φ : EuclideanSpace ℂ (Fin L → Fin q)) (hφ : ‖φ‖ = 1)
     (delta : ℝ) (hdelta1 : delta ≤ 1) (D : ℕ) :
-    let beta := fun _ : Fin L ↦ Fin q
-    let tau := (ManyBody.cutEquiv beta J).trans (Equiv.prodComm _ _)
-    let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ tau
-    let Phi := ((EuclideanSpace.basisFun (ManyBody.ComplConfig beta J) ℂ).tensorProduct
-      (EuclideanSpace.basisFun (ManyBody.RegionConfig beta J) ℂ)).repr
-    let Tm := (U.trans Phi.symm).trans (TensorProduct.commIsometry ℂ
-      (EuclideanSpace ℂ (ManyBody.ComplConfig beta J))
-      (EuclideanSpace ℂ (ManyBody.RegionConfig beta J)))
-    let e := Tm.trans
-      (Submodule.euclideanTensorEquiv (J → Fin q) ({v // v ∉ J} → Fin q)).symm
+    let e := Entropy.regionConfigurationSplit q J
     Matrix.schmidtRank (WithLp.ofLp (e φ)) ≤ D →
     1 - delta ≤ ‖⟪φ, ψ⟫_ℂ‖ →
     1 - (ManyBody.regionState_isHermitian (X := fun _ ↦ Fin q) J ψ).kyFanNorm D ≤
       2 * delta := by
-  intro beta tau U Phi Tm e hrank hoverlap
+  intro e hrank hoverlap
   have hφe : ‖e φ‖ = 1 := by simpa only [LinearIsometryEquiv.norm_map] using hφ
   have hinner : ‖⟪e ψ, e φ⟫_ℂ‖ = ‖⟪φ, ψ⟫_ℂ‖ := by
     rw [e.inner_map_map, norm_inner_symm]
@@ -73,7 +68,7 @@ theorem one_sub_regional_kyFanNorm_le_twice_error
   rw [hinner] at hmass
   have hactual : Matrix.schmidtCoeffMatrix (WithLp.ofLp (e ψ)) *
       (Matrix.schmidtCoeffMatrix (WithLp.ofLp (e ψ)))ᴴ = ManyBody.regionState ψ J :=
-    (Submodule.actualRegionSplit_marginal_and_entropy (n := fun _ : Fin L ↦ q) J ψ).1
+    Entropy.schmidtCoeffMatrix_regionConfigurationSplit_mul_conjTranspose J ψ
   have hmass' : ‖⟪φ, ψ⟫_ℂ‖ ^ 2 ≤
       (ManyBody.regionState_isHermitian (X := fun _ ↦ Fin q) J ψ).kyFanNorm D := by
     simpa only [hactual] using hmass

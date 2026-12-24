@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.SoftParentEnergy
-import QICLean.Analysis.Subspace.ViableSubspace
-import QICLean.Spectral.Eigenvalue.CompressionEnergyBounds
-import QICLean.ManyBody.Entropy.Cut.RegionalViability
-import QICLean.ManyBody.Hamiltonian.DisjointRegionalGround
-import QICLean.ManyBody.Hamiltonian.Chain.RegionalTruncation
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.SoftParentEnergy
+public import QICLean.Analysis.Subspace.ViableSubspace
+public import QICLean.Spectral.Eigenvalue.CompressionEnergyBounds
+public import QICLean.ManyBody.Entropy.Cut.RegionalViability
+public import QICLean.ManyBody.Hamiltonian.DisjointRegionalGround
+public import QICLean.ManyBody.Hamiltonian.Chain.RegionalTruncation
 
 /-!
 # One-sided energy updates on the same word family
@@ -35,6 +37,8 @@ It also contains the following results.
 * `TNLean.MPS.AreaLaw.exists_regional_central_energy_estimate`: a one-sided
   center for the middle of a parent interval.
 -/
+
+@[expose] public section
 
 section RegionalEnergyMergePhysical
 

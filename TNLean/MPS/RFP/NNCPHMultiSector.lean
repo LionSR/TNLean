@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockGroundSpaceAtInjectivityLength
-import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTDirectSumBasis
-import TNLean.MPS.RFP.ResidualWordSpan
-import TNLean.MPS.RFP.ResidualFamilyCommutation
+module
+
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockGroundSpaceAtInjectivityLength
+public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTDirectSumBasis
+public import TNLean.MPS.RFP.ResidualWordSpan
+public import TNLean.MPS.RFP.ResidualFamilyCommutation
 
 /-!
 # Nearest-neighbor ground spaces for multiplicity-one RFP sectors
@@ -33,6 +35,8 @@ statements; see `docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`.
 * Perez-Garcia--Verstraete--Wolf--Cirac, arXiv:quant-ph/0608197, Theorem 12,
   proof lines 1430--1456.
 -/
+
+@[expose] public section
 
 section
 

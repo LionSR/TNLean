@@ -3,20 +3,22 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import QICLean.Channel.KrausMap.KrausSupportAbsorption
-import QICLean.Kraus.Word
-import TNLean.MPS.Operator.PairAlphabet
-import TNLean.MPS.MPU.Index.FactorFreeSandwich
-import QICLean.Analysis.Topology.MatrixRankClosed
-import TNLean.MPS.Operator.Product.BlockOp
-import TNLean.MPS.MPU.Index.IndexOfCanonicalForm
-import TNLean.MPS.MPU.Index.ReducedToHatTransport
-import TNLean.MPS.MPU.Simple.RectangularSourceRanks
-import TNLean.MPS.MPU.CanonicalForm.ReducedRepresentative
-import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
-import QICLean.Kraus.Transfer
+module
+
+public import QICLean.Algebra.Matrix.MatrixAux
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import QICLean.Channel.KrausMap.KrausSupportAbsorption
+public import QICLean.Kraus.Word
+public import TNLean.MPS.Operator.PairAlphabet
+public import TNLean.MPS.MPU.Index.FactorFreeSandwich
+public import QICLean.Analysis.Topology.MatrixRankClosed
+public import TNLean.MPS.Operator.Product.BlockOp
+public import TNLean.MPS.MPU.Index.IndexOfCanonicalForm
+public import TNLean.MPS.MPU.Index.ReducedToHatTransport
+public import TNLean.MPS.MPU.Simple.RectangularSourceRanks
+public import TNLean.MPS.MPU.CanonicalForm.ReducedRepresentative
+public import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
+public import QICLean.Kraus.Transfer
 
 /-!
 # Constancy of the MPU index along arbitrary continuous paths
@@ -61,6 +63,8 @@ continuous path of tensors generating matrix product unitaries.
 Cirac--Pérez-García--Schuch--Verstraete, arXiv:1703.09188,
 Proposition `prop:continuity-index`, lines 733--818.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators MatrixOrder
 

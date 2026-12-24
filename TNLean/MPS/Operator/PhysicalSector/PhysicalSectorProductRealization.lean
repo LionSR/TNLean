@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorChainDecomposition
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorPositiveBond
-import TNLean.MPS.Operator.Simple.CommutingForm
-import TNLean.MPS.Operator.PhysicalSector.CommutingBondEtaCyclicCore
-import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
+module
+
+public import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorChainDecomposition
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorPositiveBond
+public import TNLean.MPS.Operator.Simple.CommutingForm
+public import TNLean.MPS.Operator.PhysicalSector.CommutingBondEtaCyclicCore
+public import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
 
 /-!
 # Product realization from physical-sector coordinates
@@ -23,6 +25,8 @@ hypothesis is imposed.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Appendix C.2, Proposition C.8, lines 1581--1593
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder Matrix BigOperators Kronecker
 
@@ -314,7 +318,7 @@ noncomputable def sectorBond (F : PhysicalSectorFactorization K) :
     (finTwoArrowEquiv (Fin (Fintype.card (SectorSiteIndex F)))).symm
     F.sectorCoordinateBond
 
-@[simp] private theorem twoSiteGlobalRegroupEquiv_twoSiteSectorEmbedding
+@[simp] theorem twoSiteGlobalRegroupEquiv_twoSiteSectorEmbedding
     (F : PhysicalSectorFactorization K) (k h : Fin F.sectorCount)
     (x : SectorIndex F k × SectorIndex F h) :
     F.twoSiteGlobalRegroupEquiv (F.twoSiteSectorEmbedding k h x) =

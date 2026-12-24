@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
-import TNLean.MPS.Tensor.GHZ
-import TNLean.MPS.Examples.CZX.CZXAnomalyClass
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorToolkit
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocks
+module
+
+public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
+public import TNLean.MPS.Tensor.GHZ
+public import TNLean.MPS.Examples.CZX.CZXAnomalyClass
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorToolkit
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocks
 
 /-!
 # The CZX anomaly from the L-symbols of the two product states
@@ -46,6 +48,8 @@ The conclusion `L_0 / L_1 = -1` of line 1335 is unchanged. Documented in
 * `CZXCompression.czx_lSymbol_ratio_eq_neg_one`: for the explicit fusion tensors that ratio
   is `-1`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

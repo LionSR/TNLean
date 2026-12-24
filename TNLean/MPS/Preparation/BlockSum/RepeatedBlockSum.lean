@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.BlockSum.OrthogonalBlockSum
+module
+
+public import TNLean.MPS.Preparation.BlockSum.OrthogonalBlockSum
 
 /-!
 # Direct sums of blocks with multiplicities
@@ -86,6 +88,8 @@ unnormalized overlap divided by the two norms (`copyApproxOverlap_eq`). The erro
   *Preparation of matrix product states with log-depth quantum circuits*,
   arXiv:2307.01696, Supplemental Material, Lemma 1'(ii) (`eq:fid_err_gen_non_normal`).
 -/
+
+@[expose] public section
 
 open MPTensor
 

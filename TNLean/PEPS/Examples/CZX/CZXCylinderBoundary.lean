@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Examples.CZX.CZXArbitraryRegionDensity
-import TNLean.PEPS.ParentHamiltonian.Region.RegionParentInteraction
+module
+
+public import TNLean.PEPS.Examples.CZX.CZXArbitraryRegionDensity
+public import TNLean.PEPS.ParentHamiltonian.Region.RegionParentInteraction
 
 /-!
 # CZX PEPS: cylinders, disjoint factorization, checkerboard separation, and parent completeness
@@ -27,6 +29,8 @@ On any `width × height` torus (`width, height ≥ 3`):
 Source: arXiv:1106.4752, §§III–IV (Fig. 4(c)); arXiv:2011.12127, §IV.C.1 and Appendix A.
 -/
 
+@[expose] public section
+
 noncomputable section
 open ManyBody (Edge)
 open MPOTensor MPOTensor.GroupFamily
@@ -41,7 +45,9 @@ private theorem fin_add_one_natCast_zmod {n : ℕ} [NeZero n] (i : Fin n) :
     (((i + 1 : Fin n).val : ℕ) : ZMod n) = (i.val : ZMod n) + 1 := by
   change (((i.val + 1 % n) % n : ℕ) : ZMod n) = _
   rw [ZMod.natCast_mod, Nat.cast_add, ZMod.natCast_mod, Nat.cast_one]
-private def finsetUnionEquivSum {α : Type*} [DecidableEq α] {s t : Finset α} (h : Disjoint s t) :
+
+/-- The elements of a disjoint union of finite sets, as a sum of the two sets. -/
+def finsetUnionEquivSum {α : Type*} [DecidableEq α] {s t : Finset α} (h : Disjoint s t) :
     {x // x ∈ s ∪ t} ≃ {x // x ∈ s} ⊕ {x // x ∈ t} where
   toFun x := if hx : x.val ∈ s then Sum.inl ⟨x.val, hx⟩
     else Sum.inr ⟨x.val, (Finset.mem_union.mp x.property).resolve_left hx⟩
@@ -202,7 +208,7 @@ private theorem cyl_bottom_ne_top (y₀ : ZMod height) {k : ℕ} (hk0 : 0 < k) (
   have := (small_natCast_eq_iff (Nat.zero_lt_of_lt hk) hk).mp
     (by have := congrArg (· - y₀) h; simpa using this); omega
 omit [NeZero height] in
-private theorem cyl_row_bottom_iff (y₀ y : ZMod height) {k : ℕ} (hk0 : 0 < k) (hk : k < height) :
+theorem cyl_row_bottom_iff (y₀ y : ZMod height) {k : ℕ} (hk0 : 0 < k) (hk : k < height) :
     ((∃ j : Fin k, y = y₀ + (j.val : ZMod height)) ∧
       ¬ ∃ j : Fin k, y - 1 = y₀ + (j.val : ZMod height)) ↔ y = y₀ := by
   constructor
@@ -216,7 +222,7 @@ private theorem cyl_row_bottom_iff (y₀ y : ZMod height) {k : ℕ} (hk0 : 0 < k
     have := (small_natCast_eq_iff (by omega : j.val + 1 < height) (Nat.zero_lt_of_lt hk)).mp
       (by have := congrArg (fun x ↦ x - y₀ + 1) hj; push_cast; linear_combination -this); omega
 omit [NeZero height] in
-private theorem cyl_row_top_iff (y₀ y : ZMod height) {k : ℕ} (hk0 : 0 < k) (hk : k < height) :
+theorem cyl_row_top_iff (y₀ y : ZMod height) {k : ℕ} (hk0 : 0 < k) (hk : k < height) :
     ((∃ j : Fin k, y - 1 = y₀ + (j.val : ZMod height)) ∧
       ¬ ∃ j : Fin k, y = y₀ + (j.val : ZMod height)) ↔ y = y₀ + (k : ZMod height) := by
   constructor
@@ -279,8 +285,8 @@ noncomputable def czxCylinderBoundaryPlaquetteEquiv (y₀ : ZMod height) {k : �
             (mem_czxBoundaryPlaquettes_czxCylinder y₀ hk0 hk _).mpr (Or.inr rfl)⟩)
     ⟨by rintro (i₁ | i₁) (i₂ | i₂) h <;> simp only [Subtype.mk.injEq, Prod.mk.injEq] at h
         · exact congrArg Sum.inl (Fin.ext ((small_natCast_eq_iff i₁.isLt i₂.isLt).mp h.1))
-        · exact absurd h.2 (cyl_bottom_ne_top y₀ hk0 hk)
-        · exact absurd h.2.symm (cyl_bottom_ne_top y₀ hk0 hk)
+        · exact absurd h.2 (by exact cyl_bottom_ne_top y₀ hk0 hk)
+        · exact absurd h.2.symm (by exact cyl_bottom_ne_top y₀ hk0 hk)
         · exact congrArg Sum.inr (Fin.ext ((small_natCast_eq_iff i₁.isLt i₂.isLt).mp h.1)),
      by rintro ⟨⟨x, y⟩, hp⟩; let xi : Fin width := ⟨x.val, x.val_lt⟩
         rcases (mem_czxBoundaryPlaquettes_czxCylinder y₀ hk0 hk (x, y)).mp hp with hy | hy

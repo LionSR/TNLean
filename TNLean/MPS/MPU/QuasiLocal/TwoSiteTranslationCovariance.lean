@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.QuasiLocal.TwoSiteQuasiLocalAction
-import TNLean.QCA.QuasiLocal.IntervalTranslation
+module
+
+public import TNLean.MPS.MPU.QuasiLocal.TwoSiteQuasiLocalAction
+public import TNLean.QCA.QuasiLocal.IntervalTranslation
 
 /-!
 # Translation of actual finite MPU conjugations
@@ -23,6 +25,8 @@ identities require only actual MPU unitarity. A general matrix product unitary i
 `SpinChain.exists_isQCA_of_isMPU`; see
 `docs/paper-gaps/mpu_qca_complete_block_heisenberg_scope.tex`.
 -/
+
+@[expose] public section
 
 namespace SpinChain
 

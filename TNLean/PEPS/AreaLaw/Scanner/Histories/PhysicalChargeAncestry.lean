@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Scanner.Histories.AncestryLead
-import TNLean.PEPS.AreaLaw.Scanner.Histories.GoodSampling
+module
+
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.AncestryLead
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.GoodSampling
 
 /-!
 # Actual charge ancestry in the physical domain graph
@@ -17,6 +19,8 @@ ancestry or ball-containment certificate is supplied as a hypothesis.
 Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 `08-scanner.tex`, lines 286–311, at `openai/math@adc7f124`.
 -/
+
+@[expose] public section
 
 open ManyBody (planeDomainGraph ambientDepth supDist)
 

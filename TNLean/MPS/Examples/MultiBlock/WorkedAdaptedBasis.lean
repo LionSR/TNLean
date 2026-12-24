@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.MultiBlock.Worked
+module
+
+public import TNLean.MPS.Examples.MultiBlock.Worked
 
 /-!
 # The worked example: the dimension matrix and a basis adapted to both flags
@@ -27,6 +29,8 @@ printed there; the numbers are those of `check/worked_example_normal.py` and
 `check/example-2x2-normal.tex`. Blueprint `thm:asym_uniq_common_basis`, *A basis adapted to both
 flags*.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

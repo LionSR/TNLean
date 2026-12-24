@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Norm.FrobeniusHilbert
-import QICLean.Kraus.Injectivity
-import Mathlib.Analysis.Normed.Operator.Banach
-import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
-import Mathlib.Analysis.Normed.Ring.Units
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.GCongr
-import TNLean.MPS.Tensor
+module
+
+public import QICLean.Analysis.Norm.FrobeniusHilbert
+public import QICLean.Kraus.Injectivity
+public import Mathlib.Analysis.Normed.Operator.Banach
+public import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
+public import Mathlib.Analysis.Normed.Ring.Units
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Tactic.Abel
+public import Mathlib.Tactic.GCongr
+public import TNLean.MPS.Tensor
 
 /-!
 # Uniform dependence of virtual adjoint actions on an injective tensor
@@ -35,6 +37,8 @@ symmetry argument in arXiv:1010.3732, Section II.F.2, equation
 `eq:1d-sym:jointsym`, and Appendix C. They do not infer continuous injective
 representatives from a physical gapped path.
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.Frobenius
 open Filter Topology

@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.FrameChanges.DyadicPointTreatmentReadingStep
-import TNLean.PEPS.Approximation.FrameChanges.DyadicResizeStep
-import TNLean.PEPS.Approximation.FrameChanges.GuideFramePatchData
-import TNLean.PEPS.Approximation.Frames.SheetStack
+module
+
+public import TNLean.PEPS.Approximation.FrameChanges.DyadicPointTreatmentReadingStep
+public import TNLean.PEPS.Approximation.FrameChanges.DyadicResizeStep
+public import TNLean.PEPS.Approximation.FrameChanges.GuideFramePatchData
+public import TNLean.PEPS.Approximation.Frames.SheetStack
 
 /-!
 # Resizes and point treatments with supplied patches
@@ -30,6 +32,8 @@ their errors on `Ω` and the existence of a tag. This file chooses these familie
   `03-patches.tex`, lines 26–49; `06-geometry.tex`, lines 109–133, 328–339, 481–505, 529–541 and
   574–583.
 -/
+
+@[expose] public section
 
 noncomputable section
 

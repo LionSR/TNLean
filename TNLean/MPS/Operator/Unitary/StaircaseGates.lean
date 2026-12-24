@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.FinSumPermutation
-import TNLean.MPS.Operator.Unitary.StandardForm
+module
+
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
+public import TNLean.MPS.Operator.Unitary.StandardForm
 
 /-!
 # Staircase gates and the first network identity
@@ -19,6 +21,8 @@ the two source factorizations alone. Cancelling its bottom middle gate
 requires only $uu^\dagger=I$, already part of the source theorem's unitary
 claim. This file does not establish the second network or scalar normalization.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker BigOperators
 open Matrix

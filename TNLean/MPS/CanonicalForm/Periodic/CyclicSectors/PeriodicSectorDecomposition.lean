@@ -3,21 +3,23 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Transfer.Irreducible.Periodic
-import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
-import TNLean.MPS.Tensor.Gauge.FiniteLength
-import TNLean.MPS.Tensor.Words.OneSidedInverse
-import TNLean.MPS.Tensor.Physical.Blocking
-import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CyclicSectorDecomposition
-import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CommonBlockedCyclicSectorConstruction
-import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CyclicSectorRelation
-import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
-import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
-import TNLean.MPS.Tensor.DirectSum.BlockAssembly
-import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
-import QICLean.Analysis.Topology.MatrixRankClosed
-import QICLean.Channel.Peripheral.Irreducible.SectorPrimitivity
-import Mathlib.Analysis.InnerProductSpace.l2Space
+module
+
+public import TNLean.MPS.Transfer.Irreducible.Periodic
+public import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
+public import TNLean.MPS.Tensor.Gauge.FiniteLength
+public import TNLean.MPS.Tensor.Words.OneSidedInverse
+public import TNLean.MPS.Tensor.Physical.Blocking
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CyclicSectorDecomposition
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CommonBlockedCyclicSectorConstruction
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CyclicSectorRelation
+public import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
+public import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
+public import QICLean.Analysis.Topology.MatrixRankClosed
+public import QICLean.Channel.Peripheral.Irreducible.SectorPrimitivity
+public import Mathlib.Analysis.InnerProductSpace.l2Space
 
 /-!
 # Periodic overlap dichotomy: cyclic-sector setup
@@ -56,6 +58,8 @@ only \(m\le D^2\).
 * arXiv:quant-ph/0608197, Theorem 5, for the cyclic projections and the vanishing of the
   periodic vector at lengths not divisible by the period.
 -/
+
+@[expose] public section
 
 open MPTensor
 

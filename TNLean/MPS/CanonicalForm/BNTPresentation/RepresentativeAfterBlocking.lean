@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CommonBlockedCyclicSectorConstruction
-import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
-import TNLean.MPS.CanonicalForm.BNTPresentation.SectorBlocking
-import QICLean.Channel.Irreducible.Ergodicity
-import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
+module
+
+public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CommonBlockedCyclicSectorConstruction
+public import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
+public import TNLean.MPS.CanonicalForm.BNTPresentation.SectorBlocking
+public import QICLean.Channel.Irreducible.Ergodicity
+public import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
 
 /-!
 # CPSV canonical-form representative after blocking
@@ -36,6 +38,8 @@ arXiv:1606.00608, lines 249--251.
 
 matrix product states, canonical form, blocking, normal tensor
 -/
+
+@[expose] public section
 
 open MPTensor
 

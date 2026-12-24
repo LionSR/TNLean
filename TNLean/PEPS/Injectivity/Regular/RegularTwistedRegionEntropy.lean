@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Boundary.BoundaryNormalization
-import TNLean.PEPS.Injectivity.Boundary.RegularClosureSuperposition
-import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
-import TNLean.PEPS.Tensor.GraphState.RegularTwistedRegionGram
-import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionProjectorCoordinates
+module
+
+public import TNLean.PEPS.Injectivity.Boundary.BoundaryNormalization
+public import TNLean.PEPS.Injectivity.Boundary.RegularClosureSuperposition
+public import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
+public import TNLean.PEPS.Tensor.GraphState.RegularTwistedRegionGram
+public import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionProjectorCoordinates
 
 /-!
 # Entropy, isometry, and G-injectivity of finite regular PEPS regions
@@ -32,6 +34,8 @@ proof of Theorem 6.9 (`Papers/1001.3807/paper_v3.tex`, lines 1318–1358, 1704�
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

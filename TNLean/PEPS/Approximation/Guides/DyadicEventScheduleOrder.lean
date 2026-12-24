@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Guides.DyadicProtocolSchedule
+module
+
+public import TNLean.PEPS.Approximation.Guides.DyadicProtocolSchedule
 
 /-!
 # The order of the events of the dyadic protocol
@@ -28,6 +30,8 @@ The first- and last-rank results are proved in `DyadicProtocolStateTransitions`.
 * Polynomial-PEPS manuscript (September 24, 2026), §7, `06-geometry.tex`, lines 82–100 and
   127–131.
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.Approximation
 

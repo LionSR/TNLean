@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Guides.DyadicLevelSchedule
-import TNLean.PEPS.Approximation.Guides.DyadicPointTreatment
+module
+
+public import TNLean.PEPS.Approximation.Guides.DyadicLevelSchedule
+public import TNLean.PEPS.Approximation.Guides.DyadicPointTreatment
 
 /-!
 # True vertices and tags of the large-scale dyadic repainting
@@ -40,6 +42,8 @@ Distances are ambient sup distances: `ℝ × ℝ` carries the maximum metric.
   vertices (lines 375–387), the exchange (lines 389–419), and the active labels and tags
   (lines 597–631).
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.Approximation
 

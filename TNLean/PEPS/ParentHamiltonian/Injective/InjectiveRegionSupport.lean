@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Region.RegionReducedDensity
-import TNLean.PEPS.Injectivity.Region.RegionKernelDescent
-import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockedRegionLeftInverse
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Region.RegionReducedDensity
+public import TNLean.PEPS.Injectivity.Region.RegionKernelDescent
+public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockedRegionLeftInverse
 
 /-!
 # Regional supports of ordinary injective PEPS
@@ -39,6 +41,8 @@ theorem does not need it. Documented in
 - [arXiv:1804.04964](https://arxiv.org/abs/1804.04964) -- *Normal projected entangled pair
   states generating the same state*
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

@@ -3,16 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceSelectedSharpEnergy
-import TNLean.PEPS.AreaLaw.CollarEntropy.CollarInformation.ActualCollarInformation
-import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.SourceActualTerminalEntropy
-import TNLean.PEPS.AreaLaw.Collar.Scales.SharpInformationScalar
-import TNLean.PEPS.AreaLaw.Collar.Scales.FinalSharpErrorPower
-import TNLean.PEPS.AreaLaw.Scanner.Rounds.FinalSharpTransportSmallness
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import TNLean.PEPS.AreaLaw.CollarEntropy.CollarInformation.CollarInformation
-import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
-import QICLean.ManyBody.Entropy.Template.TwoFamilies
+module
+
+public import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceSelectedSharpEnergy
+public import TNLean.PEPS.AreaLaw.CollarEntropy.CollarInformation.ActualCollarInformation
+public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.SourceActualTerminalEntropy
+public import TNLean.PEPS.AreaLaw.Collar.Scales.SharpInformationScalar
+public import TNLean.PEPS.AreaLaw.Collar.Scales.FinalSharpErrorPower
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.FinalSharpTransportSmallness
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.PEPS.AreaLaw.CollarEntropy.CollarInformation.CollarInformation
+public import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
+public import QICLean.ManyBody.Entropy.Template.TwoFamilies
 
 /-!
 # Conditional final-scale information for the concrete physical source
@@ -37,6 +39,8 @@ It also contains the following results.
 * `TNLean.PEPS.AreaLaw.Scan.log_exp_configuration_card_le_of_card`: the physical dimension in the
   collar information continuity cost.
 -/
+
+@[expose] public section
 
 open ManyBody (abs_log_card_and_selectedSchmidtEntropy_sub_le designatedSupport
   latticeTruncationRadiusConstant latticeTruncationRadiusConstant_pos regionEntropy_nonneg)

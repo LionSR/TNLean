@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Boundary.BoundaryClosedness
-import TNLean.MPS.Operator.Boundary.BoundaryRepresentation
-import TNLean.MPS.Operator.PairAlphabet
+module
+
+public import TNLean.MPS.Operator.Boundary.BoundaryClosedness
+public import TNLean.MPS.Operator.Boundary.BoundaryRepresentation
+public import TNLean.MPS.Operator.PairAlphabet
 
 /-!
 # Representations from boundary closedness and compatibility
@@ -21,6 +23,8 @@ acted-on letter, with no nilpotent remainder and no star assumption.
 * Garre-Rubio--Lootens--Molnár, arXiv:2203.12563v3, `algcond`,
   `eq:compatible`, and Appendix A, lines 2305--2455.
 -/
+
+@[expose] public section
 
 open MPTensor
 

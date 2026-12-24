@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.CStarAlgebra.PositiveLinearMap
-import Mathlib.Analysis.CStarAlgebra.PositiveLinearFunctional
-import Mathlib.Analysis.CStarAlgebra.CStarMatrix
-import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableExpectation
+module
+
+public import Mathlib.Analysis.CStarAlgebra.PositiveLinearMap
+public import Mathlib.Analysis.CStarAlgebra.PositiveLinearFunctional
+public import Mathlib.Analysis.CStarAlgebra.CStarMatrix
+public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableExpectation
 
 /-!
 # Bounded local MPS states
@@ -21,6 +23,8 @@ These are consequences of the local GVBS expectation in Nachtergaele,
 arXiv:cond-mat/9410110, equations (3.1)--(3.2b). The construction in this file
 is finite dimensional; it does not assert purity of an infinite-volume state.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder Matrix MatrixOrder
 

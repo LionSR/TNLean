@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosure
-import TNLean.MPS.FundamentalTheorem.Compression.Splitting
-import QICLean.Analysis.Projection.MatrixStarProjection
+module
+
+public import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosure
+public import TNLean.MPS.FundamentalTheorem.Compression.Splitting
+public import QICLean.Analysis.Projection.MatrixStarProjection
 
 /-!
 # Stationary splitting in the asymmetric fundamental theorem
@@ -21,6 +23,8 @@ They do not restate the unrestricted asymmetric theorem with those hypotheses
 silently added. The analytic converse and the exclusion of zero factors are
 proved separately in the stationary-semisimplicity note cited below.
 -/
+
+@[expose] public section
 
 open MPTensor
 

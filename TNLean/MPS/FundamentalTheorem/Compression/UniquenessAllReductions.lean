@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Compression.UniquenessCommonBasis
+module
+
+public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessCommonBasis
 
 /-!
 # Unipotent changes of two reductions, and the set of all reductions
@@ -49,6 +51,8 @@ Blueprint `thm:asym_uniq_unipotent_change`, *Unipotent changes of two compressio
 all reductions*; *The asymmetric fundamental theorem of matrix product states*, Theorem 6.5 (last
 sentence) and Theorem 6.6.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

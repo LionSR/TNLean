@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
-import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
-import TNLean.MPS.CanonicalForm.PhysicalReindex
-import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
-import TNLean.MPS.Operator.DensityOperator.ZCL
-import TNLean.MPS.CanonicalForm.SimpleMPO.Simple
-import TNLean.MPS.Examples.Dimer.TwistedDimerHorizontalCF
+module
+
+public import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
+public import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
+public import TNLean.MPS.CanonicalForm.PhysicalReindex
+public import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
+public import TNLean.MPS.Operator.DensityOperator.ZCL
+public import TNLean.MPS.CanonicalForm.SimpleMPO.Simple
+public import TNLean.MPS.Examples.Dimer.TwistedDimerHorizontalCF
 
 /-!
 # The twisted quantum dimer is not simple
@@ -41,6 +43,8 @@ with only nonnilpotent representatives, at every positive blocking length.
   Definition 4.7, lines 815--822, and lines 995--1010 (project example, not a
   tensor stated in the source)
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 

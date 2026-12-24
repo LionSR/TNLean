@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.Interval.MinimalIntervalLeafColumns
-import TNLean.MPS.MPU.Circuit.Interval.MinimalIntervalRootColumns
-import TNLean.MPS.MPU.Circuit.Interval.MinimalIntervalCircuit
-import TNLean.MPS.MPU.Circuit.Bounds.UniformCircuitResourceBounds
-import TNLean.MPS.MPU.Circuit.SingleSiteCompleteCircuit
-import TNLean.MPS.Operator.Unitary.PeriodicOperatorCutRank
-import Mathlib.Analysis.CStarAlgebra.Matrix
+module
+
+public import TNLean.MPS.MPU.Circuit.Interval.MinimalIntervalLeafColumns
+public import TNLean.MPS.MPU.Circuit.Interval.MinimalIntervalRootColumns
+public import TNLean.MPS.MPU.Circuit.Interval.MinimalIntervalCircuit
+public import TNLean.MPS.MPU.Circuit.Bounds.UniformCircuitResourceBounds
+public import TNLean.MPS.MPU.Circuit.SingleSiteCompleteCircuit
+public import TNLean.MPS.Operator.Unitary.PeriodicOperatorCutRank
+public import Mathlib.Analysis.CStarAlgebra.Matrix
 
 /-!
 # Exact neighboring-pair circuits for bounded operator cut ranks
@@ -37,6 +39,8 @@ The gates are arbitrary neighboring two-qudit unitaries. There is no finite
 alphabet or efficient classical parameter-computation assertion. Source:
 §5 of `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (interval cutMatrix cutRank RegionConfig ComplConfig)
 

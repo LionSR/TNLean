@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointBoundaryColumns
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.BlockMixedMPO
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedMPO
-import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointBoundaryColumns
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.BlockMixedMPO
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedMPO
+public import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
 
 /-!
 # Joint polar support compression for block-injective MPS families
@@ -45,6 +47,8 @@ action, fusion, ground space, and endpoint gaps) is constructed directly on `Joi
 Source: Garre-Rubio–Lootens–Molnár, arXiv:2203.12563v3, `REsubmission.tex`, lines 1584–1586 and
 1695–1777; see `docs/paper-gaps/glm23_block_injective_mixed_path.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

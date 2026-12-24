@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Z3.Z3AnomalousTensor
-import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
+module
+
+public import TNLean.MPS.Examples.Z3.Z3AnomalousTensor
+public import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 
 /-!
 # Fusion-tree data of the `ℤ₃` representation
@@ -16,6 +18,8 @@ the two fusion trees of the triples `(g,g,g)` and `(g,g²,g)` and the letters of
 triple products. The finitely many identities between them are checked by
 `decide_sparse` in `Z3AnomalyTreeUUU` and `Z3AnomalyTreeUDU`.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 open MPSTensor EisensteinInt

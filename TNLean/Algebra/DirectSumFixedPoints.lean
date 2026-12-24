@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.FixedPoint.Algebra.AbstractAlgebra
-import QICLean.Channel.FixedPoint.DirectSum.DirectSumKraus
-import QICLean.Channel.FixedPoint.DirectSum.TraceNonincreasingDirectSum
-import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicAdjoint
+module
+
+public import QICLean.Channel.FixedPoint.Algebra.AbstractAlgebra
+public import QICLean.Channel.FixedPoint.DirectSum.DirectSumKraus
+public import QICLean.Channel.FixedPoint.DirectSum.TraceNonincreasingDirectSum
+public import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicAdjoint
 
 /-!
 # Channels whose fixed points generate the algebra
@@ -32,6 +34,8 @@ dimension is at most `dim B = dim V`.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608, Appendix C.4,
   lines 1980--1995.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 

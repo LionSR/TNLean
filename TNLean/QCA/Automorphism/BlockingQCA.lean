@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.QCA.QuasiLocal.BlockingTranslation
-import TNLean.QCA.Automorphism.IsQCA
+module
+
+public import TNLean.QCA.QuasiLocal.BlockingTranslation
+public import TNLean.QCA.Automorphism.IsQCA
 
 /-!
 # Transporting quantum cellular automata through site blocking
@@ -35,6 +37,8 @@ translation.
 
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1703.09188, Appendix, line 2308.
 -/
+
+@[expose] public section
 
 namespace SpinChain
 

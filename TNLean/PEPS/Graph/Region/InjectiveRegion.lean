@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Data.Finset.Basic
-import Mathlib.Data.Finset.SDiff
-import Mathlib.Data.Finset.Union
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Tactic.FinCases
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-import Mathlib.Order.Sym2
-import TNLean.PEPS.Graph.Region.EdgeMapSubgraph
+module
+
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.Finset.SDiff
+public import Mathlib.Data.Finset.Union
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+public import Mathlib.Order.Sym2
+public import TNLean.PEPS.Graph.Region.EdgeMapSubgraph
 
 /-!
 # Region decompositions for PEPS injectivity arguments
@@ -44,6 +46,8 @@ unordered edges).
   entangled pair states generating the same state*, arXiv:1804.04964,
   Section 3, Lemma lem:injective_union](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 namespace TNLean
 namespace PEPS
@@ -317,8 +321,8 @@ def orderedEdgeEquivEdgeSet : Edge Γ ≃ Γ.edgeSet where
   toFun e := ⟨s(e.val.1, e.val.2), e.property.2⟩
   invFun e := ⟨(e.val.inf, e.val.sup),
     lt_of_le_of_ne (Sym2.inf_le_sup e.val)
-      (Γ.ne_of_adj (adj_inf_sup_of_mem_edgeSet e.val e.property)),
-    adj_inf_sup_of_mem_edgeSet e.val e.property⟩
+      (Γ.ne_of_adj (by exact adj_inf_sup_of_mem_edgeSet e.val e.property)),
+    by exact adj_inf_sup_of_mem_edgeSet e.val e.property⟩
   left_inv e := by
     apply Subtype.ext
     simp [e.property.1.le]

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Sites.RegionState
-import QICLean.ManyBody.Sites.Subregion
+module
+
+public import QICLean.ManyBody.Sites.RegionState
+public import QICLean.ManyBody.Sites.Subregion
 
 /-!
 # Reading a local test inside a data region
@@ -12,6 +14,8 @@ import QICLean.ManyBody.Sites.Subregion
 A test on a subset can be evaluated in the reduced data matrix. This identifies the
 subtype coordinates used in the tile constraints with the original physical sites.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Kronecker InnerProductSpace

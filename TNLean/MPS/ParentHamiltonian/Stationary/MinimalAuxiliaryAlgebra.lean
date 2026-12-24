@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.Algebra.OrthogonalSectors
-import TNLean.MPS.ParentHamiltonian.Stationary.BoundaryLimitNormalization
-import TNLean.MPS.ParentHamiltonian.Stationary.StationarySupportCompression
-import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+module
+
+public import TNLean.Algebra.OrthogonalSectors
+public import TNLean.MPS.ParentHamiltonian.Stationary.BoundaryLimitNormalization
+public import TNLean.MPS.ParentHamiltonian.Stationary.StationarySupportCompression
+public import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 
 /-!
 # Minimal auxiliary-algebra representations of stationary MPS generators
@@ -43,6 +45,8 @@ Source: Fannes--Nachtergaele--Werner (1992), Lemma 2.5 and Theorem 1.3;
 Nachtergaele, arXiv:cond-mat/9410110, Section 3, equations (3.1)--(3.5), lines
 1457--1484, and Section 4, lines 1703--1738.
 -/
+
+@[expose] public section
 
 open MPTensor SpinChain Filter
 open SpinSystem (quasiLocalTranslation)

@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Defs
-import Mathlib.LinearAlgebra.Finsupp.LinearCombination
-import QICLean.Algebra.Matrix.TraceFormDuality
-import QICLean.Kraus.Blocking
+module
+
+public import TNLean.MPS.Tensor.Defs
+public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+public import QICLean.Algebra.Matrix.TraceFormDuality
+public import QICLean.Kraus.Blocking
 
 /-!
 # Simultaneous word spans of a block family
@@ -39,6 +41,8 @@ of the blocks.
 * Pérez-García, Verstraete, Wolf, Cirac, quant-ph/0608197, lines 742--763 and 1424--1456.
 * Cirac, Pérez-García, Schuch, Verstraete, arXiv:1606.00608, lines 317--345.
 -/
+
+@[expose] public section
 
 open MPTensor
 

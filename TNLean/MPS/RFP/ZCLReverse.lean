@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Irreducible.Ergodicity
-import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
-import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTDirectSumBasis
-import TNLean.MPS.RFP.PhysicalObservableRealization
-import QICLean.Algebra.Combinatorics.FinSumPermutation
+module
+
+public import QICLean.Channel.Irreducible.Ergodicity
+public import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTDirectSumBasis
+public import TNLean.MPS.RFP.PhysicalObservableRealization
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Converse from zero correlation length to a renormalization fixed point
@@ -20,6 +22,8 @@ nondegeneracy, so the converse proved here needs no spectral hypothesis. The
 source's printed spectral step survives as the two-point contradiction argument for
 an assumed normalized nonzero subleading eigenpair.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 

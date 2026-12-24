@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryZipperUniqueness
-import TNLean.MPS.FundamentalTheorem.OperatorProduct.MPOProduct
-import TNLean.MPS.FundamentalTheorem.OperatorProduct.NIMRep
+module
+
+public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryZipperUniqueness
+public import TNLean.MPS.FundamentalTheorem.OperatorProduct.MPOProduct
+public import TNLean.MPS.FundamentalTheorem.OperatorProduct.NIMRep
 
 /-!
 # Fusion and action multiplicities from arbitrary-boundary tensors
@@ -26,6 +28,8 @@ All coefficient identities concern the original unblocked tensors.
   `fusiontensors`, `eq:compatible`, `fusiontensors2`, Appendix A,
   and the multiplicity equations at lines 564--568.
 -/
+
+@[expose] public section
 
 open MPTensor
 

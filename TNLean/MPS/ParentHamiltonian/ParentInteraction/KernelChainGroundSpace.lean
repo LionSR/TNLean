@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
-import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+module
+
+public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
+public import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 
 /-!
 # Kernels of finite parent Hamiltonians and chain constraints
@@ -20,6 +22,8 @@ these two submodules are equal. With the description of the chain ground space o
 block-injective tensor as the line through the periodic MPS vector, this gives the unique
 ground state of the parent Hamiltonian on the ring.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

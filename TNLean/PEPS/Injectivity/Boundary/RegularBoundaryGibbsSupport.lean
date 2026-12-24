@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.GraphState.RegularBoundaryState
-import TNLean.PEPS.Injectivity.GInjective.GInjectiveRangeEquivalence
-import Mathlib.Analysis.Normed.Algebra.MatrixExponential
-import Mathlib.Analysis.SpecialFunctions.Exponential
+module
+
+public import TNLean.PEPS.Tensor.GraphState.RegularBoundaryState
+public import TNLean.PEPS.Injectivity.GInjective.GInjectiveRangeEquivalence
+public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+public import Mathlib.Analysis.SpecialFunctions.Exponential
 
 /-!
 # Gibbs operators and the invariant regular boundary support
@@ -31,6 +33,8 @@ uniform bulk spectral gap.
 - [arXiv:1903.09439](https://arxiv.org/abs/1903.09439) -- J. I. Cirac, J. Garre-Rubio,
   D. Pérez-García, *Mathematical open problems in Projected Entangled Pair States*
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 

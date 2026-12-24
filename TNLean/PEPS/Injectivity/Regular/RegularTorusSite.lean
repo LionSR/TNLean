@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.TupleEquiv
-import QICLean.Analysis.Real.ComplexSqrt
-import TNLean.PEPS.Injectivity.Regular.RegularSiteGram
-import TNLean.PEPS.Tensor.Torus.TorusOperatorString
-import QICLean.Representation.Character.SemiRegular
+module
+
+public import QICLean.Algebra.Combinatorics.TupleEquiv
+public import QICLean.Analysis.Real.ComplexSqrt
+public import TNLean.PEPS.Injectivity.Regular.RegularSiteGram
+public import TNLean.PEPS.Tensor.Torus.TorusOperatorString
+public import QICLean.Representation.Character.SemiRegular
 
 /-!
 # Regular isometric sites in torus coordinates
@@ -44,6 +46,8 @@ specialization of Theorem 5.9, lines 1582–1621.
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 section
 

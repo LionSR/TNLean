@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.BlockSum.NonNormalFixedPoint
-import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
+module
+
+public import TNLean.MPS.Preparation.BlockSum.NonNormalFixedPoint
+public import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
 
 /-!
 # The fixed-point state of a tensor in canonical form
@@ -93,6 +95,8 @@ and proves the exact physical-vector identity for the assembled canonical tensor
   *Preparation of matrix product states with log-depth quantum circuits*,
   arXiv:2307.01696, eqs. (19), (S2), (S4), (S5), (S7).
 -/
+
+@[expose] public section
 
 open MPTensor
 

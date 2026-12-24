@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionProjectorCoordinates
-import TNLean.PEPS.Injectivity.Boundary.RegularBoundaryUntwisting
+module
+
+public import TNLean.PEPS.Graph.Region.RegionBonds
+public import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionProjectorCoordinates
+public import TNLean.PEPS.Injectivity.Boundary.RegularBoundaryUntwisting
 
 /-!
 # A fixed two-cycle operation on the actual regular block contraction
@@ -30,6 +33,8 @@ and two distinct non-tree internal bonds. These auxiliary statements are not the
 flux-moving theorem; see `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 
 noncomputable section
@@ -38,12 +43,8 @@ namespace TNLean.PEPS
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
-private abbrev RV (R : Finset V) := {v : V // v ∈ R}
-private abbrev RI (R : Finset V) := {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R}
-private abbrev RC (R : Finset V) (T : SimpleGraph (RV R)) :=
-  {e : RI (Γ := Γ) R // ¬ T.Adj ⟨e.val.val.1, e.property.1⟩ ⟨e.val.val.2, e.property.2⟩}
 
-variable (R : Finset V) (T : SimpleGraph (RV R)) [DecidableRel T.Adj]
+variable (R : Finset V) (T : SimpleGraph (RegionVertex R)) [DecidableRel T.Adj]
 
 /-- A native assignment supported on the selected non-tree bonds is recovered
 by restricting it to those coordinates. Auxiliary to SCP10, lines 1765–1920. -/
@@ -92,8 +93,8 @@ theorem regularTreeCycleAssignment_twoSupport
   simpa only [u, Subtype.ext_iff] using regularTreeCycleAssignment_eq_of_support R T u hs
 
 omit [Fintype V] [DecidableRel Γ.Adj] [Fintype G] [DecidableEq G] in
-private theorem assignment_tree (ω : RC (Γ := Γ) R T → G)
-    (e : RI (Γ := Γ) R)
+private theorem assignment_tree (ω : RegionCycleEdge Γ R T → G)
+    (e : RegionInternalEdge Γ R)
     (he : T.Adj ⟨e.val.val.1, e.property.1⟩ ⟨e.val.val.2, e.property.2⟩) :
     regularTreeCycleAssignment R T ω e.val = 1 := by
   simp only [regularTreeCycleAssignment, dite_eq_left e.property.1, dite_eq_left e.property.2,
@@ -101,7 +102,7 @@ private theorem assignment_tree (ω : RC (Γ := Γ) R T → G)
 
 omit [Fintype V] [DecidableRel Γ.Adj] [DecidableEq G] in
 private theorem assignment_gauge (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree)
-    (o : RV R) (ω : RC (Γ := Γ) R T → G) :
+    (o : RegionVertex R) (ω : RegionCycleEdge Γ R T → G) :
     regularRegionTreeGauge R T hT htree o (regularTreeCycleAssignment R T ω) =
       ⟨fun _ => 1, rfl⟩ := by
   apply (rootedTreeGradientEquiv T htree o).injective
@@ -115,7 +116,7 @@ private theorem assignment_gauge (hT : T ≤ Γ.induce (R : Set V)) (htree : T.I
 
 omit [Fintype V] [DecidableRel Γ.Adj] [DecidableEq G] in
 private theorem assignment_residual (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree)
-    (o : RV R) (ω : RC (Γ := Γ) R T → G) :
+    (o : RegionVertex R) (ω : RegionCycleEdge Γ R T → G) :
     regularRegionTreeCycleResidual R T hT htree o (regularTreeCycleAssignment R T ω) = ω := by
   funext e
   simp only [regularRegionTreeCycleResidual, assignment_gauge, regularRegionGaugeResidual,
@@ -124,7 +125,7 @@ private theorem assignment_residual (hT : T ≤ Γ.induce (R : Set V)) (htree : 
 
 omit [Fintype V] [DecidableRel Γ.Adj] [DecidableEq G] in
 private theorem assignment_boundary (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree)
-    (o : RV R) (ω : RC (Γ := Γ) R T → G)
+    (o : RegionVertex R) (ω : RegionCycleEdge Γ R T → G)
     (θ : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → G) :
     regularRegionBoundaryTransport R
       (regularRegionTreeGauge R T hT htree o (regularTreeCycleAssignment R T ω)).val
@@ -141,8 +142,8 @@ private theorem assignment_boundary (hT : T ≤ Γ.induce (R : Set V)) (htree : 
 untwisted boundary labels and simultaneously conjugated cycle coordinates.
 Source: SCP10, accessible-coordinate argument, lines 1765–1920, and Theorem 6.16. -/
 theorem regularProjectorTwistedRegionMatrix_treeCycleAssignment_coordinates
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R)
-    (ω : RC (Γ := Γ) R T → G) (c : RegularRegionCoordinates (Γ := Γ) (G := G) R T o)
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
+    (ω : RegionCycleEdge Γ R T → G) (c : RegularRegionCoordinates (Γ := Γ) (G := G) R T o)
     (θ : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → G) :
     regularProjectorTwistedRegionMatrix R (regularTreeCycleAssignment R T ω)
       ((regularRegionCoordinatesEquiv R T hT htree o).symm c) θ =
@@ -188,8 +189,8 @@ theorem regularTwoCycleMove_conjugation
 
 /-- Apply the two-cycle operation while retaining the boundary, internal reference,
 and root-normalized vertex coordinates. Source: SCP10, Theorem 6.16, lines 2270–2301. -/
-def regularRegionTwoCycleMove (o : RV R)
-    (e₀ e₁ : RC (Γ := Γ) R T) (hne : e₀ ≠ e₁) :
+def regularRegionTwoCycleMove (o : RegionVertex R)
+    (e₀ e₁ : RegionCycleEdge Γ R T) (hne : e₀ ≠ e₁) :
     Equiv.Perm (RegularRegionCoordinates (Γ := Γ) (G := G) R T o) :=
   Equiv.prodCongr (Equiv.refl _) (Equiv.prodCongr (Equiv.refl _)
     (Equiv.prodCongr (Equiv.refl _) (regularTwoCycleMove e₀ e₁ hne)))
@@ -198,9 +199,9 @@ def regularRegionTwoCycleMove (o : RV R)
 contractions, retaining every boundary column. Source: SCP10, Theorem 6.16,
 lines 2270–2301. -/
 theorem regularProjectorTwistedRegionMatrix_twoCycleMove
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R)
-    (e₀ e₁ : RC (Γ := Γ) R T) (hne : e₀ ≠ e₁)
-    (ω : RC (Γ := Γ) R T → G) (c : RegularRegionCoordinates (Γ := Γ) (G := G) R T o)
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
+    (e₀ e₁ : RegionCycleEdge Γ R T) (hne : e₀ ≠ e₁)
+    (ω : RegionCycleEdge Γ R T → G) (c : RegularRegionCoordinates (Γ := Γ) (G := G) R T o)
     (θ : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → G) :
     regularProjectorTwistedRegionMatrix R
       (regularTreeCycleAssignment R T (regularTwoCycleMove e₀ e₁ hne ω))
@@ -220,8 +221,8 @@ theorem regularProjectorTwistedRegionMatrix_twoCycleMove
 /-- Transport the fixed cycle permutation to the original native physical half-edge
 coordinates. Source: SCP10, the accessible physical operation in Theorem 6.16. -/
 def regularRegionTwoCyclePhysicalMove
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R)
-    (e₀ e₁ : RC (Γ := Γ) R T) (hne : e₀ ≠ e₁) :
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
+    (e₀ e₁ : RegionCycleEdge Γ R T) (hne : e₀ ≠ e₁) :
     Equiv.Perm (RegionHalfEdgeConfig (Γ := Γ) G R) :=
   (regularRegionCoordinatesEquiv R T hT htree o).trans
     ((regularRegionTwoCycleMove R T o e₀ e₁ hne).trans
@@ -230,8 +231,8 @@ def regularRegionTwoCyclePhysicalMove
 /-- The two-cycle operation is a unitary on the entire canonical physical block space.
 Source: SCP10, the local unitary construction in Theorem 6.16, lines 2270–2301. -/
 theorem regularRegionTwoCyclePhysicalMove_matrix_mem_unitaryGroup
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R)
-    (e₀ e₁ : RC (Γ := Γ) R T) (hne : e₀ ≠ e₁) :
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
+    (e₀ e₁ : RegionCycleEdge Γ R T) (hne : e₀ ≠ e₁) :
     Matrix.permMatrixHom (R := ℂ)
       (regularRegionTwoCyclePhysicalMove R T hT htree o e₀ e₁ hne) ∈
       Matrix.unitaryGroup (RegionHalfEdgeConfig (Γ := Γ) G R) ℂ :=
@@ -241,9 +242,9 @@ theorem regularRegionTwoCyclePhysicalMove_matrix_mem_unitaryGroup
 /-- One fixed native physical unitary gives the actual two-cycle coefficient identity,
 uniformly in all cycle operators and boundary labels. Source: SCP10, Theorem 6.16. -/
 theorem regularProjectorTwistedRegionMatrix_twoCyclePhysicalMove
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R)
-    (e₀ e₁ : RC (Γ := Γ) R T) (hne : e₀ ≠ e₁)
-    (ω : RC (Γ := Γ) R T → G)
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
+    (e₀ e₁ : RegionCycleEdge Γ R T) (hne : e₀ ≠ e₁)
+    (ω : RegionCycleEdge Γ R T → G)
     (θ : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → G) :
     Matrix.permMatrixHom (R := ℂ)
         (regularRegionTwoCyclePhysicalMove R T hT htree o e₀ e₁ hne) *ᵥ
@@ -280,8 +281,8 @@ uniformly in its group element and boundary configuration. Source: SCP10,
 Theorem 6.16, lines 2270–2301. The conclusion concerns the actual canonical
 region contraction; no coefficient identity or G-injectivity hypothesis is supplied. -/
 theorem exists_unitary_regularTwoCycleFluxMove
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R)
-    (e₀ e₁ : RC (Γ := Γ) R T) (hne : e₀ ≠ e₁) :
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
+    (e₀ e₁ : RegionCycleEdge Γ R T) (hne : e₀ ≠ e₁) :
     ∃ Q : Matrix (RegionHalfEdgeConfig (Γ := Γ) G R) (RegionHalfEdgeConfig (Γ := Γ) G R) ℂ,
       Q ∈ Matrix.unitaryGroup (RegionHalfEdgeConfig (Γ := Γ) G R) ℂ ∧
       ∀ (g : G) (θ : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → G),

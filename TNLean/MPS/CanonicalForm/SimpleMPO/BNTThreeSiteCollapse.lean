@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
-import TNLean.MPS.Operator.Defs
-import QICLean.Algebra.Combinatorics.FinSumPermutation
+module
+
+public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
+public import TNLean.MPS.Operator.Defs
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Three-site contraction of a basis of normal tensors
@@ -57,6 +59,8 @@ single-sector display at arXiv:1606.00608, lines 1422--1438; see
 `isMPOBlockLeftInverse_outer_inverse_threeSite_collapse`,
 `exists_isMPOBlockLeftInverse_outer_inverse_threeSite_collapse`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

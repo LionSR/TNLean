@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Scanner.Rounds.TransportRoundEnergy
-import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualEntropySampling
-import TNLean.PEPS.AreaLaw.Scanner.Rounds.FillTransport
-import TNLean.PEPS.AreaLaw.Scanner.Statuses.ActualEnergyTerms
-import TNLean.PEPS.AreaLaw.Scanner.Rounds.AugmentedEnergyCoordinates
-import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectMass
+module
+
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.TransportRoundEnergy
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualEntropySampling
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.FillTransport
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.ActualEnergyTerms
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.AugmentedEnergyCoordinates
+public import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectMass
 
 /-!
 # Literal measures for actual fill and charge rounds
@@ -36,6 +38,8 @@ It also contains the following results.
   `TNLean.PEPS.AreaLaw.Scan.CollarScan.actualChargeScanRound_globalLowDefectProjection_mass_ge`: the
   gap estimate for the actual charge filtered vector.
 -/
+
+@[expose] public section
 
 section ActualScanMeasures
 

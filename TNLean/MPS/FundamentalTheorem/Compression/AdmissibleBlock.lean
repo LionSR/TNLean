@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
+module
+
+public import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
 
 /-!
 # Admissible blocks
@@ -31,6 +33,8 @@ irreducibility and nonzero-letter facts is `isIrreducibleAction_of_isNormal` tog
 * `MPSTensor.isIrreducibleAction_transpose_of_isIrreducibleAction`,
   `MPSTensor.exists_transpose_ne_zero`.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

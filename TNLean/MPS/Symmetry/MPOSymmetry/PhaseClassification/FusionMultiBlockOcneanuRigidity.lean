@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.Calculus.Implicit
-import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
-import Mathlib.Analysis.LocallyConvex.HahnBanach
-import Mathlib.Analysis.Matrix.Normed
-import Mathlib.Analysis.SpecialFunctions.Exponential
-import Mathlib.Topology.UnitInterval
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockPentagonDeriv
+module
+
+public import Mathlib.Analysis.Calculus.Implicit
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
+public import Mathlib.Analysis.LocallyConvex.HahnBanach
+public import Mathlib.Analysis.Matrix.Normed
+public import Mathlib.Analysis.SpecialFunctions.Exponential
+public import Mathlib.Topology.UnitInterval
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockPentagonDeriv
 
 /-!
 # Multi-block fusion-category local Ocneanu rigidity on the Haar coupled-pentagon locus
@@ -26,6 +28,8 @@ clopenness theorems of this module that name the Haar locus require membership i
 solutions); `FusionMultiBlockUnconditionalRigidity` removes this restriction for every fusion ring.
 Documented in `docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Filter Topology MPOTensor MPSTensor MPTensor
@@ -82,7 +86,9 @@ private theorem exists_open_nhds_subset_range_of_ker_eq_range
     (inter_mem hV (ρ.continuous.continuousAt.preimage_mem_nhds himg))
   refine ⟨U, hUo, h0, fun y hy hPy ↦ ?_⟩
   obtain ⟨hyV, a, haV, ha⟩ := hU hy
-  refine ⟨a, G.toOpenPartialHomeomorph.injOn haV hyV (Prod.ext ?_ ha)⟩
+  refine ⟨a, G.toOpenPartialHomeomorph.injOn haV hyV ?_⟩
+  simp only [G.toOpenPartialHomeomorph_apply]
+  refine Prod.ext ?_ ha
   change π (P (Φ a)) = π (P y)
   rw [hPΦ, hPy]
 end AbstractIFT

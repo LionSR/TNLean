@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Data.Tree.Basic
-import Mathlib.Data.Nat.Log
-import Mathlib.Data.List.Range
+module
+
+public import Mathlib.Data.Tree.Basic
+public import Mathlib.Data.Nat.Log
+public import Mathlib.Data.List.Range
 
 /-!
 # Balanced binary partitions of finite physical intervals
@@ -21,6 +23,8 @@ The construction reuses Mathlib's `BinaryTree`; no tree or partition is
 supplied as an assumption. This is the finite recursive geometry used in
 Section 5 of `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`.
 -/
+
+@[expose] public section
 
 namespace MPUCircuit
 

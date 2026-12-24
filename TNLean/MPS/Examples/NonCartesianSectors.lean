@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.NonCartesianSectors.CPSVBlockingChannelAmbientCounterexample
-import TNLean.MPS.Examples.NonCartesianSectors.CPSVBlockingChannelEmbeddedCounterexample
-import TNLean.MPS.Examples.NonCartesianSectors.NeighboringTraceObstructionAmbientBlocks
-import TNLean.MPS.Examples.NonCartesianSectors.NeighboringTraceObstructionAmbientCounterexample
-import TNLean.MPS.Examples.NonCartesianSectors.NonCartesianActiveSectorCandidate
-import TNLean.MPS.Examples.NonCartesianSectors.NonCartesianActiveSectorCounterexample
-import TNLean.MPS.Examples.NonCartesianSectors.NonCartesianActiveSectorObstruction
-import TNLean.MPS.Examples.NonCartesianSectors.NonCartesianActiveSectorRigidity
+module
+
+public import TNLean.MPS.Examples.NonCartesianSectors.CPSVBlockingChannelAmbientCounterexample
+public import TNLean.MPS.Examples.NonCartesianSectors.CPSVBlockingChannelEmbeddedCounterexample
+public import TNLean.MPS.Examples.NonCartesianSectors.NeighboringTraceObstructionAmbientBlocks
+public import TNLean.MPS.Examples.NonCartesianSectors.NeighboringTraceObstructionAmbientCounterexample
+public import TNLean.MPS.Examples.NonCartesianSectors.NonCartesianActiveSectorCandidate
+public import TNLean.MPS.Examples.NonCartesianSectors.NonCartesianActiveSectorCounterexample
+public import TNLean.MPS.Examples.NonCartesianSectors.NonCartesianActiveSectorObstruction
+public import TNLean.MPS.Examples.NonCartesianSectors.NonCartesianActiveSectorRigidity
 
 /-!
 # Non-Cartesian active sectors and the printed CPSV16 Theorem 4.9

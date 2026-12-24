@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.UnitaryGroup
-import QICLean.Analysis.Isometry.UnitaryMulVecInner
-import TNLean.PEPS.Injectivity.GInjective.GInjectiveConcatenation
-import TNLean.PEPS.Injectivity.GInjective.GInjectiveMPS
+module
+
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import QICLean.Analysis.Isometry.UnitaryMulVecInner
+public import TNLean.PEPS.Injectivity.GInjective.GInjectiveConcatenation
+public import TNLean.PEPS.Injectivity.GInjective.GInjectiveMPS
 
 /-!
 # G-isometric tensors: stability under concatenation and virtual unitaries
@@ -225,6 +227,8 @@ itself; the concatenation has factor `c_A c_B`. Documented in
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open Module LinearMap Representation TensorProduct
 open scoped Matrix

@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Fusion.CompleteZipperFusion
+module
+
+public import TNLean.MPS.Operator.Fusion.CompleteZipperFusion
 
 /-!
 # Inverse of the printed F-move
@@ -33,6 +35,8 @@ left-tree multiplicities are rows and right-tree multiplicities are columns.
   `coupledpent`; the index correction is recorded in
   `docs/paper-gaps/glm23_multiplicity_l_indices.tex`.
 -/
+
+@[expose] public section
 
 section
 
@@ -68,7 +72,7 @@ private theorem leftLetter_mul_fullInverse (a b c : Λ) (i k : α) :
       simp only [Matrix.mul_assoc]
     _ = _ := by rw [Fus.fullPrintedFMatrix_mul_fullInversePrintedFMatrix, Matrix.mul_one]
 
-private theorem exists_inverseCorner_eq_kronecker_one (a b c d : Λ) :
+theorem exists_inverseCorner_eq_kronecker_one (a b c d : Λ) :
     ∃ G : Matrix (Fus.LeftTripleMultiplicity a b c d)
         (Fus.RightTripleMultiplicity a b c d) ℂ,
       (Fus.fullInversePrintedFMatrix a b c).submatrix

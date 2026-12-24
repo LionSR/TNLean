@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixReindex
-import TNLean.MPS.ParentHamiltonian.Uncle.UncleParentLimit
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
-import TNLean.MPS.ParentHamiltonian.Interaction.PeriodicInteractionSections
+module
+
+public import QICLean.Algebra.Matrix.MatrixReindex
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleParentLimit
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
+public import TNLean.MPS.ParentHamiltonian.Interaction.PeriodicInteractionSections
 
 /-!
 # The two parent sectors lie in the actual uncle kernel
@@ -21,6 +23,8 @@ This is the containment step in arXiv:1210.6613, Theorem
 thm:gs-subspace-uncle, lines 1050–1065. The reverse containment requires
 the source's intersection and closure properties and is not asserted here.
 -/
+
+@[expose] public section
 
 open MPTensor
 

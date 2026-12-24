@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Dimer.TwistedDimerRefine
+module
+
+public import TNLean.MPS.Examples.Dimer.TwistedDimerRefine
 
 /-!
 # The twisted quantum dimer is a renormalization fixed point
@@ -47,6 +49,8 @@ their recombination is exactly the flag sign $\tau_1$ of the twisted dimer.
   Definition 4.1 (lines 645--659) and Theorem 4.14 with lines 995--1010
   (the twisted dimer is a project example, not a tensor stated in the source)
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Data.Matrix.Block
-import Mathlib.LinearAlgebra.Matrix.ConjTranspose
-import QICLean.Algebra.Hermitian.OrthogonalProjection
+module
+
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Data.Matrix.Block
+public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
 
 /-!
 # Coordinates of a family of orthogonal isometries
@@ -29,6 +31,8 @@ Appendix C.4 (lines 2020--2029).
 * `Matrix.conjTranspose_sectorCoordinates_mul_mul`: `Uᴴ (⨁ B k) U = ∑ k, W k * B k * (W k)ᴴ`.
 * `Matrix.exists_sectorCoordinates_eq`: every coisometry onto a direct sum arises in this way.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

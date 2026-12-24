@@ -3,7 +3,9 @@ Copyright (c) 2025 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.GroundSpace.RingBoundaryCommutation
+module
+
+public import TNLean.MPS.Tensor.GroundSpace.RingBoundaryCommutation
 
 /-!
 # Unique ground state for injective MPS parent Hamiltonians
@@ -38,6 +40,8 @@ conclusion after blocking.
 * [FNW92] Sections 3–4.
 * [PGVWC07] arXiv:quant-ph/0608197, Sections 5–6.
 -/
+
+@[expose] public section
 
 open MPTensor
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.ThreeBlock.ThreeBlockPhysicalExtension
-import TNLean.PEPS.ParentHamiltonian.ThreeBlock.ThreeBlockOpenBoundaryRegional
-import TNLean.PEPS.Injectivity.CutSpace.DependentLiftedCutIntersection
+module
+
+public import TNLean.PEPS.ParentHamiltonian.ThreeBlock.ThreeBlockPhysicalExtension
+public import TNLean.PEPS.ParentHamiltonian.ThreeBlock.ThreeBlockOpenBoundaryRegional
+public import TNLean.PEPS.Injectivity.CutSpace.DependentLiftedCutIntersection
 
 /-!
 # The three-block G-injective intersection with open exterior legs
@@ -19,6 +21,8 @@ finite alphabet, and each matched bond representation may be semi-regular.
 Source: SCP10, arXiv:1001.3807, Theorem 5.4, `thm:2d:intersection`,
 lines 1373–1420 and `figs3/grow-N`, `figs3/grow-M`, `figs3/grow-intersect`.
 -/
+
+@[expose] public section
 
 universe u
 noncomputable section

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Examples.CZX.CZXSimpleRegionSupport
-import TNLean.PEPS.Examples.CZX.CZXBoundaryAnomaly
+module
+
+public import TNLean.PEPS.Examples.CZX.CZXSimpleRegionSupport
+public import TNLean.PEPS.Examples.CZX.CZXBoundaryAnomaly
 
 /-!
 # Reduced density and anomalous boundary MPU for simple-dual-boundary CZX regions
@@ -43,6 +45,8 @@ see `docs/paper-gaps/rmp_peps_czx_boundary_chain.tex`.
 * [arXiv:2011.12127](https://arxiv.org/abs/2011.12127), Appendix A, CZX PEPS and CZX MPU,
   lines 2502–2605.
 -/
+
+@[expose] public section
 
 noncomputable section
 

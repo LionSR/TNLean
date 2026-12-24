@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.TranslationInvariant
-import TNLean.MPS.ParentHamiltonian.Interaction.FiniteVolumeConstraintPropagation
-import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
-import TNLean.MPS.Operator.DensityOperator.PeriodicFiniteRepresentation
-import TNLean.MPS.Tensor.VaryingBond.PeriodicBondPadding
+module
+
+public import TNLean.MPS.CanonicalForm.TranslationInvariant
+public import TNLean.MPS.ParentHamiltonian.Interaction.FiniteVolumeConstraintPropagation
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+public import TNLean.MPS.Operator.DensityOperator.PeriodicFiniteRepresentation
+public import TNLean.MPS.Tensor.VaryingBond.PeriodicBondPadding
 
 /-!
 # A quantitative prime-length bond-dimension dichotomy
@@ -49,6 +51,8 @@ hypothesis. See
 
 Source: SPWC10, arXiv:0909.5347, Theorem 5 and proof, lines 850--880.
 -/
+
+@[expose] public section
 
 section
 

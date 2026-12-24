@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousSequence
-import TNLean.MPS.Preparation.Inhomogeneous.PartialIsometryPreparation
+module
+
+public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousSequence
+public import TNLean.MPS.Preparation.Inhomogeneous.PartialIsometryPreparation
 
 /-!
 # Optimal block-length threshold for inhomogeneous MPS preparation
@@ -60,6 +62,8 @@ remaining open block-length restrictions in `docs/paper-gaps/mswc24_inhomogeneou
 * `docs/paper-gaps/mswc24_inhomogeneous_scope.tex`.
 -/
 
+@[expose] public section
+
 open Matrix MPSTensor
 open MPSChainTensor (eval)
 open scoped BigOperators InnerProductSpace
@@ -73,7 +77,7 @@ variable {d D : ℕ}
 
 /-- The cyclic permutation moving site `i` right by `s` steps to `i + s` and shifting
 `i + 1, …, i + s` left by one step, built as a product of `s` adjacent transpositions. -/
-private def slideOne (q i : ℕ) : (s : ℕ) → i + s < q → Equiv.Perm (Fin q)
+def slideOne (q i : ℕ) : (s : ℕ) → i + s < q → Equiv.Perm (Fin q)
   | 0, _ => 1
   | s + 1, h =>
       Equiv.swap ⟨i + s, by omega⟩ ⟨i + s + 1, h⟩ * slideOne q i s (by omega)
@@ -130,7 +134,7 @@ private theorem isGateProduct_sitePermOp_slideOne {q i : ℕ} :
 
 /-- The cyclic shift moving `[0, k)` right by `m` steps onto `[m, k + m)` and `[k, k + m)` left
 by `k` steps onto `[0, m)`, fixing `[k + m, q)` pointwise. -/
-private def slideLeftAux (q m : ℕ) : (k : ℕ) → k + m ≤ q → Equiv.Perm (Fin q)
+def slideLeftAux (q m : ℕ) : (k : ℕ) → k + m ≤ q → Equiv.Perm (Fin q)
   | 0, _ => 1
   | k + 1, h => slideLeftAux q m k (by omega) * slideOne q k m (by omega)
 

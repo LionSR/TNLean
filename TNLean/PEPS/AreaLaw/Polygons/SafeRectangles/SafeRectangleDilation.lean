@@ -3,19 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
-import QICLean.ManyBody.Sites.Template.LatticeDyadicRect
-import QICLean.ManyBody.Entropy.Template.CappedDyadicEntropyCover
-import QICLean.ManyBody.Sites.Template.RectangleShellCounts
-import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.InitialBoxEstimate
-import Mathlib.Data.Nat.Log
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.ManyBody.Sites.Template.Layers
-import QICLean.ManyBody.Entropy.RegionEntropy
-import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
-import QICLean.ManyBody.Entropy.Template.TwoFamilies
-import QICLean.ManyBody.Entropy.RegionEntropyInequalities
-import QICLean.ManyBody.Entropy.Template.TemplateEntropy
+module
+
+public import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
+public import QICLean.ManyBody.Sites.Template.LatticeDyadicRect
+public import QICLean.ManyBody.Entropy.Template.CappedDyadicEntropyCover
+public import QICLean.ManyBody.Sites.Template.RectangleShellCounts
+public import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.InitialBoxEstimate
+public import Mathlib.Data.Nat.Log
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.ManyBody.Sites.Template.Layers
+public import QICLean.ManyBody.Entropy.RegionEntropy
+public import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
+public import QICLean.ManyBody.Entropy.Template.TwoFamilies
+public import QICLean.ManyBody.Entropy.RegionEntropyInequalities
+public import QICLean.ManyBody.Entropy.Template.TemplateEntropy
 
 /-!
 # Safety inside a dilated parent rectangle
@@ -79,6 +81,8 @@ and the rectangle-shell entropy input in the proof of Proposition 9.5
 `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Original formalization from the manuscript; no upstream Lean proof text reused.
 -/
+
+@[expose] public section
 
 open ManyBody (IntRect IsSafe rectRegion supDist)
 

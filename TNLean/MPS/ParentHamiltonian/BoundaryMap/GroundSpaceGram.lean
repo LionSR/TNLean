@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Norm.FrobeniusHilbert
-import QICLean.Channel.Choi.RectangularChoi
-import QICLean.Analysis.Projection.InjectiveRangeProjector
-import QICLean.Kraus.Transfer
-import TNLean.Algebra.InstanceShortcuts
-import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
-import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
-import TNLean.MPS.Tensor.Words.WordSpan
-import QICLean.Kraus.MixedMap.Basic
+module
+
+public import QICLean.Analysis.Norm.FrobeniusHilbert
+public import QICLean.Channel.Choi.RectangularChoi
+public import QICLean.Analysis.Projection.InjectiveRangeProjector
+public import QICLean.Kraus.Transfer
+public import TNLean.Algebra.InstanceShortcuts
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+public import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
+public import TNLean.MPS.Tensor.Words.WordSpan
+public import QICLean.Kraus.MixedMap.Basic
 
 /-!
 # Gram operators for MPS ground-space maps
@@ -20,6 +22,8 @@ This file realizes the boundary map \(\Gamma_L\) between finite-dimensional
 Hilbert spaces and identifies its Gram operator with the exact reshuffling of
 the Choi matrix of the iterated transfer map.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

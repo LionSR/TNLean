@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.MixedBoundaryGram
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.GramInverseConvergence
-import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
+module
+
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.MixedBoundaryGram
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GramInverseConvergence
+public import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
 
 /-!
 # Decay of overlaps between block ground spaces
@@ -15,6 +17,8 @@ operators give a uniform bound on inner products of ground-space vectors.
 This follows Nachtergaele, arXiv:cond-mat/9410110, proof of Lemma `disjoint`,
 equations `C1C2` and `limP12`.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -118,4 +122,3 @@ theorem eventually_norm_inner_map_groundSpace_le_of_inequivalent
       hB.norm hA.norm hD
 
 end Kraus.HasComplementaryFixedPointGap
-

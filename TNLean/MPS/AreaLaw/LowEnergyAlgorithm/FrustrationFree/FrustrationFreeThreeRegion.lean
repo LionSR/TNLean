@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Sites.PlacedConfiguration
-import QICLean.ManyBody.Sites.Product.ProductVector
-import QICLean.ManyBody.Entropy.Filter.Optimizer
-import QICLean.Spectral.Gap.RegionalReplacementGap
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FrustrationFreeChain
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.RegionalSlices
+module
+
+public import QICLean.ManyBody.Sites.PlacedConfiguration
+public import QICLean.ManyBody.Sites.Product.ProductVector
+public import QICLean.ManyBody.Entropy.Filter.Optimizer
+public import QICLean.Spectral.Gap.RegionalReplacementGap
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FrustrationFreeChain
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.RegionalSlices
 
 /-!
 # The frustration-free replacement on three regions at once
@@ -29,6 +31,8 @@ The replacement is written as the two-window family of `eq:H-mid-cut`, lines 813
 polynomial rank bounds for that family apply. Each regional term has operator Schmidt rank at most
 `q² + 2` at a cut inside its region.
 -/
+
+@[expose] public section
 
 open ManyBody (interval mem_interval)
 

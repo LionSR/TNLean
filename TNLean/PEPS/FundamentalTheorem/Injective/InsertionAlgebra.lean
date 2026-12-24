@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Injective.EdgeMiddlePhysical
-import TNLean.PEPS.Tensor.Network.IdentityInsertion
-import TNLean.PEPS.FundamentalTheorem.Injective.InsertionCoefficientRealization
-import Mathlib.Algebra.Algebra.Equiv
-import Mathlib.LinearAlgebra.Matrix.Reindex
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Injective.EdgeMiddlePhysical
+public import TNLean.PEPS.Tensor.Network.IdentityInsertion
+public import TNLean.PEPS.FundamentalTheorem.Injective.InsertionCoefficientRealization
+public import Mathlib.Algebra.Algebra.Equiv
+public import Mathlib.LinearAlgebra.Matrix.Reindex
 
 /-!
 # Edge-blocked insertion algebra for PEPS
@@ -21,6 +23,8 @@ Molnar--Schuch--Verstraete--Cirac, arXiv:1804.04964, Section 3, lines
 virtual insertions and the converse physical-to-virtual recovery produce an
 algebra isomorphism between the matrix algebras on the chosen bond.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

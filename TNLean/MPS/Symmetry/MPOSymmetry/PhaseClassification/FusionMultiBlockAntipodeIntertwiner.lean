@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockCoalgebraAntipode
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockCoalgebraAntipode
 
 /-!
 # Antipode Intertwiner for Multi-Block Fusion Multiplicities
@@ -13,6 +15,8 @@ intertwiner `antipodeIntertwiner` between the fusion multiplicities `(a, b → c
 `(b*, a* → c*)` and proves it commutes with all multiplicity-space endomorphisms
 (`antipode_intertwiner_comm`; Etingof–Nikshych–Ostrik 2005, Thm. 2.3).
 -/
+
+@[expose] public section
 
 open MPOTensor
 noncomputable section

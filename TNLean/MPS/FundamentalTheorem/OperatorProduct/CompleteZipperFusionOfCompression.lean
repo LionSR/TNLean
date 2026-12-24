@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
-import TNLean.MPS.FundamentalTheorem.Compression.Splitting
-import TNLean.MPS.Operator.Fusion.CompleteZipperFusionDefs
-import TNLean.MPS.Operator.PairAlphabet
-import QICLean.Kraus.BlockingTransfer
+module
+
+public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
+public import TNLean.MPS.FundamentalTheorem.Compression.Splitting
+public import TNLean.MPS.Operator.Fusion.CompleteZipperFusionDefs
+public import TNLean.MPS.Operator.PairAlphabet
+public import QICLean.Kraus.BlockingTransfer
 
 /-!
 # Complete zipper fusion families from split compressions
@@ -52,6 +54,8 @@ associativity analysis (lines 193--200 and 247).  The star-closed case supplies 
 * arXiv:1511.08090, `AnyonsPEPS.tex`, lines 156--200.
 * arXiv:2203.12563, `REsubmission.tex`, lines 361--391 (fusion tensors and their orthogonality).
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker
 open Matrix

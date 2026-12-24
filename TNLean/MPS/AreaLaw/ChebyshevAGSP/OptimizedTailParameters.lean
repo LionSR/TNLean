@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.ChebyshevAGSP.SequenceParameters
-import TNLean.MPS.AreaLaw.ChebyshevAGSP.ChangingTargetStep
-import TNLean.MPS.AreaLaw.ChebyshevAGSP.CenteredWindow
+module
+
+public import TNLean.MPS.AreaLaw.ChebyshevAGSP.SequenceParameters
+public import TNLean.MPS.AreaLaw.ChebyshevAGSP.ChangingTargetStep
+public import TNLean.MPS.AreaLaw.ChebyshevAGSP.CenteredWindow
 
 /-!
 # Accuracy-dependent window and polynomial parameters
@@ -36,6 +38,8 @@ its uniform fourth-root logarithmic comparison and final sequential MPS
 assembly remain separate. See
 `docs/paper-gaps/aklv13_two_block_robustness.tex`.
 -/
+
+@[expose] public section
 
 section
 

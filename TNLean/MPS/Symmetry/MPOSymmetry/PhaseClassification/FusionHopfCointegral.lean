@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionSingleBlockWeakHopf
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionUnconditionalPhaseClassification
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionSingleBlockWeakHopf
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionUnconditionalPhaseClassification
 
 /-!
 # Unconditional Haar cointegral and local Ocneanu rigidity on every fusion ring
@@ -27,6 +29,8 @@ Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §§3 & 5; Larson
 *Amer. J. Math.* 110, §§2–3; Etingof–Nikshych–Ostrik 2005, Thm. 2.3;
 `docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

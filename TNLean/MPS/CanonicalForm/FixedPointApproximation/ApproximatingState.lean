@@ -3,25 +3,27 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Isometric
-import QICLean.Analysis.FunctionalCalculus.CfcConjugation
-import QICLean.Circuit.Gate.PartialIsometryDilation
-import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-import TNLean.MPS.Tensor.Physical.PhysicalMatrix
-import TNLean.MPS.Tensor.Physical.BlockedPolar
-import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockIsometryState
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import QICLean.Spectral.Radius.PowerDecay
-import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
-import QICLean.Channel.FixedPoint.MeanErgodic.FixedPointProjection
-import QICLean.Channel.Irreducible.InvariantProjection
-import QICLean.Algebra.Matrix.MatrixCyclicPathSum
-import TNLean.MPS.Tensor.Physical.BlockingTransfer
-import TNLean.MPS.Tensor.Defs
-import TNLean.MPS.Tensor.Words.CyclicTrace
-import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
-import TNLean.MPS.Transfer.RenormalizationFixedPoint.FixedPointPairState
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Isometric
+public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+public import QICLean.Circuit.Gate.PartialIsometryDilation
+public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+public import TNLean.MPS.Tensor.Physical.PhysicalMatrix
+public import TNLean.MPS.Tensor.Physical.BlockedPolar
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockIsometryState
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import QICLean.Spectral.Radius.PowerDecay
+public import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
+public import QICLean.Channel.FixedPoint.MeanErgodic.FixedPointProjection
+public import QICLean.Channel.Irreducible.InvariantProjection
+public import QICLean.Algebra.Matrix.MatrixCyclicPathSum
+public import TNLean.MPS.Tensor.Physical.BlockingTransfer
+public import TNLean.MPS.Tensor.Defs
+public import TNLean.MPS.Tensor.Words.CyclicTrace
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.FixedPointPairState
 
 /-!
 # The approximating state of the log-depth preparation
@@ -59,6 +61,8 @@ This file proves these three steps.
   paragraph "Preparing the approximate state" (eqs. (10), (11), and (12)), and Supplemental
   Material, "Proof of Lemma 1 and extension to non-normal tensors" and proof of Lemma 1'(i).
 -/
+
+@[expose] public section
 
 open MPTensor
 

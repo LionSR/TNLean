@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.GridEvolution
-import QICLean.ManyBody.Sites.Lattice.ChainBlocks
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.GridLocalization
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.BlockProductBonds
-import QICLean.ManyBody.Dynamics.DisjointRelativeEvolution
-import QICLean.ManyBody.Sites.PlacedConfiguration
-import QICLean.ManyBody.Sites.Product.ProductVector
-import QICLean.ManyBody.Entropy.Filter.Optimizer
-import QICLean.ManyBody.Dynamics.GraphLocalization
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.GridEvolution
+public import QICLean.ManyBody.Sites.Lattice.ChainBlocks
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.GridLocalization
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.BlockProductBonds
+public import QICLean.ManyBody.Dynamics.DisjointRelativeEvolution
+public import QICLean.ManyBody.Sites.PlacedConfiguration
+public import QICLean.ManyBody.Sites.Product.ProductVector
+public import QICLean.ManyBody.Entropy.Filter.Optimizer
+public import QICLean.ManyBody.Dynamics.GraphLocalization
 
 /-!
 # A physical two-layer approximation to chain propagation
@@ -24,6 +26,8 @@ an operator-norm error estimated from the derived Lieb--Robinson generator error
 Source: Osborne, arXiv:quant-ph/0508031v2, Figure 2 and equations (2)--(13);
 Huang, arXiv:1406.6355v6, Section 5.4, Lemma 19.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 

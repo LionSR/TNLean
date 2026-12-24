@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Charge.RegularTwoSitePhysicalChargeMeasurement
-import TNLean.PEPS.Tensor.GraphState.GraphOpenRegionContraction
-import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
-import TNLean.PEPS.Tensor.GraphState.GraphOpenRegionGluing
+module
+
+public import TNLean.PEPS.Graph.Region.RegionBonds
+public import TNLean.PEPS.Injectivity.Charge.RegularTwoSitePhysicalChargeMeasurement
+public import TNLean.PEPS.Tensor.GraphState.GraphOpenRegionContraction
+public import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
+public import TNLean.PEPS.Tensor.GraphState.GraphOpenRegionGluing
 
 /-!
 # The literal diagonal charge on an actual graph edge
@@ -30,6 +33,8 @@ It also contains the following results.
   `TNLean.PEPS.graphOpenRegionNetwork_regularEdgeCharacterSite_union`: a diagonal charge on an open
   boundary bond.
 -/
+
+@[expose] public section
 
 section RegularEdgeChargeContraction
 
@@ -102,9 +107,11 @@ def regularEdgeChargeBoundaryLabels (e : Edge Γ)
     (θ : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge (regularEdgeRegion e) f} → G) :
     ({f : IncidentEdge Γ e.val.1 // f ≠ regularEdgeTailLeg e} → G) ×
       ({f : IncidentEdge Γ e.val.2 // f ≠ regularEdgeHeadLeg e} → G) :=
-  (fun f => θ ⟨f.val.val, boundary_of_other e e.val.1 (by simp [regularEdgeRegion]) f.val
+  (fun f => θ ⟨f.val.val, by
+    exact boundary_of_other e e.val.1 (by simp [regularEdgeRegion]) f.val
       (fun h => f.property (Subtype.ext h))⟩,
-   fun f => θ ⟨f.val.val, boundary_of_other e e.val.2 (by simp [regularEdgeRegion]) f.val
+   fun f => θ ⟨f.val.val, by
+    exact boundary_of_other e e.val.2 (by simp [regularEdgeRegion]) f.val
       (fun h => f.property (Subtype.ext h))⟩)
 /-- The two actual original-spin coordinates are their ordered endpoint pair.
 Source: SCP10, two-site charge measurement, lines 2464–2486. -/
@@ -304,24 +311,22 @@ namespace TNLean.PEPS
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {d : ℕ}
-private abbrev RV (R : Finset V) := {v : V // v ∈ R}
-private abbrev RB (R : Finset V) := {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}
 
 omit [Fintype V] [DecidableRel Γ.Adj] [Fintype G] [DecidableEq G] in
 private theorem prod_charge_at_tail
     (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ)
     (R : Finset V) (e : Edge Γ) (ht : e.val.1 ∈ R) (χ : G → ℂ) (p : G)
-    (α : (v : RV R) → IncidentEdge Γ v.val → G) (σ : RV R → Fin d) :
-    (∏ v : RV R, regularEdgeCharacterSite a e χ p v.val (α v) (σ v)) =
+    (α : (v : RegionVertex R) → IncidentEdge Γ v.val → G) (σ : RegionVertex R → Fin d) :
+    (∏ v : RegionVertex R, regularEdgeCharacterSite a e χ p v.val (α v) (σ v)) =
       χ (p * α ⟨e.val.1,ht⟩ (edgeLeftIncident e)) *
-        ∏ v : RV R, a v.val (α v) (σ v) := by
+        ∏ v : RegionVertex R, a v.val (α v) (σ v) := by
   classical
-  let o : RV R := ⟨e.val.1,ht⟩
+  let o : RegionVertex R := ⟨e.val.1,ht⟩
   rw [Fintype.prod_eq_mul_prod_subtype_ne _ o,
-    Fintype.prod_eq_mul_prod_subtype_ne (fun v : RV R => a v.val (α v) (σ v)) o]
-  have hr : (∏ v : {v : RV R // v ≠ o},
+    Fintype.prod_eq_mul_prod_subtype_ne (fun v : RegionVertex R => a v.val (α v) (σ v)) o]
+  have hr : (∏ v : {v : RegionVertex R // v ≠ o},
       regularEdgeCharacterSite a e χ p v.val.val (α v.val) (σ v.val)) =
-      ∏ v : {v : RV R // v ≠ o}, a v.val.val (α v.val) (σ v.val) := by
+      ∏ v : {v : RegionVertex R // v ≠ o}, a v.val.val (α v.val) (σ v.val) := by
     apply Finset.prod_congr rfl
     intro v _
     have hv : v.val.val ≠ e.val.1 := fun h => v.property (Subtype.ext h)
@@ -334,8 +339,8 @@ omit [DecidableEq G] in
 at the tail endpoint of a crossing bond. Source: SCP10, lines 2489–2507. -/
 theorem graphOpenRegionNetwork_regularEdgeCharacterSite_boundary
     (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ)
-    (R : Finset V) (e : RB (Γ := Γ) R) (χ : G → ℂ) (p : G)
-    (θ : RB (Γ := Γ) R → G) (σ : RV R → Fin d) :
+    (R : Finset V) (e : RegionBoundaryEdge Γ R) (χ : G → ℂ) (p : G)
+    (θ : RegionBoundaryEdge Γ R → G) (σ : RegionVertex R → Fin d) :
     graphOpenRegionNetwork (regularEdgeCharacterSite a e.val χ p) R θ σ =
       (if e.val.val.1 ∈ R then χ (p * θ e) else 1) * graphOpenRegionNetwork a R θ σ := by
   classical
@@ -356,15 +361,14 @@ theorem graphOpenRegionNetwork_regularEdgeCharacterSite_boundary
     have hv : v.val ≠ e.val.val.1 := fun h => ht (h ▸ v.property)
     simp only [regularEdgeCharacterSite, dite_eq_right hv]
 
-
 omit [DecidableEq G] in
 /-- The charge-inserted union is the actual joined contraction with precisely one
 character weight on its shared bond label. Source: SCP10, lines 2489–2507. -/
 theorem graphOpenRegionNetwork_regularEdgeCharacterSite_union
     (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ)
     (L S : Finset V) (hd : Disjoint L S) (e : RegionJoiningEdge (Γ := Γ) L S)
-    (χ : G → ℂ) (p : G) (θ : RB (Γ := Γ) (L ∪ S) → G)
-    (σ : RV (L ∪ S) → Fin d) :
+    (χ : G → ℂ) (p : G) (θ : RegionBoundaryEdge Γ (L ∪ S) → G)
+    (σ : RegionVertex (L ∪ S) → Fin d) :
     graphOpenRegionNetwork (regularEdgeCharacterSite a e.val χ p) (L ∪ S) θ σ =
       ∑ μ : RegionJoiningEdge (Γ := Γ) L S → G, χ (p * μ e) *
         (graphOpenRegionNetwork a L (regionGluingBoundary L S L μ θ)

@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesPeriodicBounds
+module
+
+public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesPeriodicBounds
 
 /-!
 # General Multi-Species PVBS Periodic Uniform Spectral Gap and Phase-Diagram Dichotomy
@@ -39,6 +41,8 @@ The exact periodic-ring thermodynamic gap value `min_i (1 - ‖q i‖)² / (1 + 
 - S. Bachmann and B. Nachtergaele, "Product Vacua with Boundary States and the Classification of
   Gapped Phases", Comm. Math. Phys. 329, 509–544 (2014), arXiv:1212.3718, Sections 2–3.
 -/
+
+@[expose] public section
 
 noncomputable section
 

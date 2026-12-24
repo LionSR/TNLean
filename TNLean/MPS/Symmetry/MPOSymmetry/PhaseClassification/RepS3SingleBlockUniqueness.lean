@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.RepS3SU24NIMRep
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.SingleBlockCoupledPentagon
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.RepS3SU24NIMRep
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.SingleBlockCoupledPentagon
 
 /-!
 # The single-block `L`-symbols of `Rep(S₃)` form one gauge orbit
@@ -17,6 +19,8 @@ for every fusion ring; see `FusionHopfCointegral`.
 
 Source: GLM23, `arXiv:2203.12563v3`, §§3, 5, `sec:examples` (`Rep(S₃)`, lines 554–605, 1933–1941).
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -44,7 +48,9 @@ Source: GLM23, `arXiv:2203.12563v3`, §`sec:examples` (`Rep(S₃)`, lines 1933�
 def repS3FSymbols : FusionFSymbols repS3Fusion :=
   fun a b c e q t ↦ (repS3FInt a b c e q.1 t.1 : ℂ) / 2
 
-private def repS3CanInt (a b : Fin 3) (i j : ℕ) (c : Fin 3) (k : ℕ) : ℤ :=
+/-- The integer entries of the canonical fusion tensors of the representations of the symmetric
+group on three letters. -/
+def repS3CanInt (a b : Fin 3) (i j : ℕ) (c : Fin 3) (k : ℕ) : ℤ :=
   match a.val, b.val, c.val, i, j, k with
   | 0, 0, 0, 0, 0, 0 | 0, 1, 1, 0, 0, 0 | 0, 1, 1, 0, 1, 1 | 0, 2, 2, 0, 0, 0
   | 1, 0, 1, 0, 0, 0 | 1, 0, 1, 1, 0, 1 | 2, 0, 2, 0, 0, 0 | 2, 2, 0, 0, 0, 0

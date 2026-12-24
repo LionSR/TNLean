@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Product.BlockOp
-import TNLean.MPS.Operator.Unitary.SourceUV
-import QICLean.Algebra.Combinatorics.FinSumPermutation
+module
+
+public import TNLean.MPS.Operator.Product.BlockOp
+public import TNLean.MPS.Operator.Unitary.SourceUV
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Two-site source-gate equations
@@ -19,6 +21,8 @@ Source: arXiv:1703.09188, equations `uuvv`, `uu`, and `vdagger`
 (lines 532--543), used by the standard form of Definition `SF`
 (lines 603--622).
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 open Matrix

@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
+module
+
+public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
 
 /-!
 # Cyclic translation of periodic-chain states
@@ -13,6 +15,8 @@ the sites of a periodic chain. It supplies the change of cut used in the
 periodic boundary comparison of arXiv:quant-ph/0608197, Theorem 12, proof lines
 1276--1289 and 1454--1456.
 -/
+
+@[expose] public section
 
 namespace MPSTensor
 

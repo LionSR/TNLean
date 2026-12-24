@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Charge.RegularChargeCoordinates
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
+module
+
+public import TNLean.PEPS.Injectivity.Charge.RegularChargeCoordinates
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
 
 /-!
 # Orthogonal accessible charge subspaces
@@ -20,6 +22,8 @@ Source: SCP10, arXiv:1001.3807, charge detection, lines 2470–2486.
 These are auxiliary accessible-coordinate statements. No measurement on the
 original physical spins is asserted here.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 noncomputable section

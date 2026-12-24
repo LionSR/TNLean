@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.ActionLMatrixGaugeEquiv
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionFSymbols
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.ActionLMatrixGaugeEquiv
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionFSymbols
 
 /-!
 # Multi-block coupled pentagon locus, gauge invariance, and exact-action realization
@@ -29,6 +31,8 @@ with left-tree rows `(v, η, χ')` and right-tree columns `(f, μ, ν)`, matchin
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §3 (`eq:F_symbol2`, `1Fsymbol`,
 `coupledpent`, lines 517–605).
 -/
+
+@[expose] public section
 
 noncomputable section
 

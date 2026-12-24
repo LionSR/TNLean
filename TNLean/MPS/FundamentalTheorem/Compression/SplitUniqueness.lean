@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Compression.AdmissibleBlock
-import TNLean.MPS.FundamentalTheorem.Compression.UniquenessBlocks
-import TNLean.MPS.Operator.Fusion.ZipperUniqueness
-import QICLean.Kraus.BlockTriangularWord
+module
+
+public import TNLean.MPS.FundamentalTheorem.Compression.AdmissibleBlock
+public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessBlocks
+public import TNLean.MPS.Operator.Fusion.ZipperUniqueness
+public import QICLean.Kraus.BlockTriangularWord
 
 /-!
 # Uniqueness of split multi-block reductions
@@ -64,6 +66,8 @@ Blueprint chapter *The Multi-Block Asymmetric Fundamental Theorem* (`ch:asymmetr
 `prop:asym_uniq_split`, *Uniqueness of split compressions, bare form*; *The asymmetric fundamental
 theorem of matrix product states*, Proposition 6.12.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

@@ -3,21 +3,23 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-import QICLean.ManyBody.Hamiltonian.DisjointRegionalGround
-import QICLean.Algebra.Combinatorics.FinSum
-import QICLean.ManyBody.Hamiltonian.Chain.RegionalTruncation
-import QICLean.Spectral.Filter.EnergyTruncation
-import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
-import QICLean.Analysis.Order.LowEnergyPerturbation
-import QICLean.Analysis.Projection.ProjectedPositiveEnergy
-import QICLean.Analysis.Subspace.ViableSubspace
-import QICLean.Spectral.LowEnergy.RelativeLowEnergyCloseness
-import QICLean.Spectral.Filter.SoftTruncationHardResidual
-import QICLean.Spectral.Filter.ShiftedSoftHardTruncation
-import QICLean.Spectral.LowEnergy.WeightedLowRestriction
-import QICLean.Spectral.LowEnergy.ExponentialWeightRestriction
-import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+module
+
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+public import QICLean.ManyBody.Hamiltonian.DisjointRegionalGround
+public import QICLean.Algebra.Combinatorics.FinSum
+public import QICLean.ManyBody.Hamiltonian.Chain.RegionalTruncation
+public import QICLean.Spectral.Filter.EnergyTruncation
+public import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
+public import QICLean.Analysis.Order.LowEnergyPerturbation
+public import QICLean.Analysis.Projection.ProjectedPositiveEnergy
+public import QICLean.Analysis.Subspace.ViableSubspace
+public import QICLean.Spectral.LowEnergy.RelativeLowEnergyCloseness
+public import QICLean.Spectral.Filter.SoftTruncationHardResidual
+public import QICLean.Spectral.Filter.ShiftedSoftHardTruncation
+public import QICLean.Spectral.LowEnergy.WeightedLowRestriction
+public import QICLean.Spectral.LowEnergy.ExponentialWeightRestriction
+public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 
 /-!
 # Actual residuals for one regional hard truncation
@@ -54,6 +56,8 @@ It also contains the following results.
 * `TNLean.MPS.AreaLaw.ALVV.exists_single_region_hard_truncation_spectral_comparison`: physical hard
   truncation: ordered energies and relative low-energy spaces.
 -/
+
+@[expose] public section
 
 section HardTruncationResidualSection
 

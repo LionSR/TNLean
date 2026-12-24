@@ -3,20 +3,22 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Real.ExplicitThresholds
-import TNLean.PEPS.AreaLaw.Scanner.Statuses.ActualMarginalTails
-import QICLean.ManyBody.Entropy.PlaneBoundaryEntropy
-import QICLean.ManyBody.Sites.RegionState
-import QICLean.Analysis.Real.TypicalTailScales
-import QICLean.Entropy.Typical.PureState
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import TNLean.PEPS.AreaLaw.Scanner.Histories.BadHistoryAsymptotics
-import QICLean.ManyBody.Sites.Lattice.SupDistance
-import TNLean.PEPS.AreaLaw.Collar.Defs
-import TNLean.PEPS.AreaLaw.Scanner.Histories.DesignatedSampling
-import TNLean.PEPS.AreaLaw.Collar.Scales.Budgets
-import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixBoundary
-import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixComparison
+module
+
+public import QICLean.Analysis.Real.ExplicitThresholds
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.ActualMarginalTails
+public import QICLean.ManyBody.Entropy.PlaneBoundaryEntropy
+public import QICLean.ManyBody.Sites.RegionState
+public import QICLean.Analysis.Real.TypicalTailScales
+public import QICLean.Entropy.Typical.PureState
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.BadHistoryAsymptotics
+public import QICLean.ManyBody.Sites.Lattice.SupDistance
+public import TNLean.PEPS.AreaLaw.Collar.Defs
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.DesignatedSampling
+public import TNLean.PEPS.AreaLaw.Collar.Scales.Budgets
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixBoundary
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixComparison
 
 /-!
 # The target typical window of the actual truncated ground vector
@@ -45,6 +47,8 @@ It also contains the following results.
   `TNLean.PEPS.AreaLaw.Scan.CollarScan.source_target_geometry`: source geometry for the target
   marginal.
 -/
+
+@[expose] public section
 
 open ManyBody (designatedSupport latticeCutBudgetConstant latticeCutBudget_le_log
   latticeTruncationRadiusConstant latticeTruncationRadiusConstant_pos)

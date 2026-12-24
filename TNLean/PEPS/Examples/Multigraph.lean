@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Examples.Multigraph.HoneycombBrickWall
-import TNLean.PEPS.Examples.Multigraph.SquareSimpleModels
-import TNLean.PEPS.Examples.Multigraph.SquareSpinModels
+module
+
+public import TNLean.PEPS.Examples.Multigraph.HoneycombBrickWall
+public import TNLean.PEPS.Examples.Multigraph.SquareSimpleModels
+public import TNLean.PEPS.Examples.Multigraph.SquareSpinModels
 
 /-!
 # Small-torus multigraph PEPS examples and honeycomb brick wall

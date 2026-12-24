@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Multiplicity.TorusBlockMultiplicityState
+module
+
+public import TNLean.PEPS.Injectivity.Multiplicity.TorusBlockMultiplicityState
 
 /-!
 # Arbitrary positive multiplicities of matrix representation blocks
@@ -16,6 +18,8 @@ mᵢ-copy bond isometry. At mᵢ=dᵢ this is the Section 7 construction.
 Source: SCP10, arXiv:1001.3807, the semi-regular block decomposition in
 Section 4.1 and the bond isometry of Section 7, lines 2977–3019.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped Matrix Kronecker

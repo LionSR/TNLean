@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.OpenBoundary.VaryingOBCReconstruction
-import QICLean.ManyBody.Hamiltonian.FrustrationFree
-import QICLean.ManyBody.Hamiltonian.Models
-import Mathlib.Analysis.InnerProductSpace.PiL2
+module
+
+public import TNLean.MPS.ParentHamiltonian.OpenBoundary.VaryingOBCReconstruction
+public import QICLean.ManyBody.Hamiltonian.FrustrationFree
+public import QICLean.ManyBody.Hamiltonian.Models
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
 # Local projector kernels on a varying-bond open chain
@@ -25,6 +27,8 @@ No injectivity or canonical normalization is needed for this kernel identificati
 Source: PGVWC07, arXiv:quant-ph/0608197, Theorem 9 and the first step of its proof,
 `Papers/quant-ph_0608197/MPSarchive.tex`, lines 1195–1222.
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder Matrix InnerProductSpace
 

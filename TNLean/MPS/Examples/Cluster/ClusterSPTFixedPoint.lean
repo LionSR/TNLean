@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Cluster.Cluster
-import TNLean.MPS.Symmetry.FixedPoint.SPTFixedPoint
+module
+
+public import TNLean.MPS.Examples.Cluster.Cluster
+public import TNLean.MPS.Symmetry.FixedPoint.SPTFixedPoint
 
 /-!
 # Cluster state as the `Z₂ × Z₂` SPT fixed point
@@ -47,6 +49,8 @@ comparison here uses the dimer fixed point `D^{-1/2} |a⟩⟨b|` of
   Schuch, Verstraete, *Matrix product states and projected entangled pair states:
   Concepts, symmetries, theorems*
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

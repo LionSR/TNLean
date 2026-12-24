@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalFixedPointGroundPath
-import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
-import QICLean.ManyBody.Hamiltonian.KernelGap
+module
+
+public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalFixedPointGroundPath
+public import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
+public import QICLean.ManyBody.Hamiltonian.KernelGap
 
 /-!
 # Exact MPS ground states along the canonical fixed-point path
@@ -19,6 +21,8 @@ Section II.F.2, `eq:sym:omega-gamma` and `eq:1d-sym:jointsym`.
 fixed-point constructors below use trivial endpoint characters, as recorded
 in `docs/paper-gaps/rmp_spt_fixed_point_trivial_character.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

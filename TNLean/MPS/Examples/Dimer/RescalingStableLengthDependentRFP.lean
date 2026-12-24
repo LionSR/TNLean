@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.IndexInduction
-import TNLean.MPS.MPDO.Coefficients.LengthIndependentCoefficients
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.RingTheory.Nilpotent.Basic
-import TNLean.MPS.Operator.DensityOperator.ZCL
+module
+
+public import QICLean.Algebra.Combinatorics.IndexInduction
+public import TNLean.MPS.MPDO.Coefficients.LengthIndependentCoefficients
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.RingTheory.Nilpotent.Basic
+public import TNLean.MPS.Operator.DensityOperator.ZCL
 
 /-!
 # A rescaling-stable length-dependent coefficient family
@@ -99,6 +101,8 @@ letters entangle bra- and ket-side labels, so no purification tensor exists.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Theorem 4.14 and lines 995--1010
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder Kronecker
 

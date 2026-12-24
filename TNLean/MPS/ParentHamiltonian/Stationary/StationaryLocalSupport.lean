@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Stationary.StationarySupportCompression
-import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalFaithfulSupport
-import TNLean.MPS.Tensor.IsometricBondCompression
+module
+
+public import TNLean.MPS.ParentHamiltonian.Stationary.StationarySupportCompression
+public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalFaithfulSupport
+public import TNLean.MPS.Tensor.IsometricBondCompression
 
 /-!
 # Local supports of stationary generating data
@@ -40,6 +42,8 @@ generators is formalized in `BoundaryLimitNormalization`,
 `MinimalAuxiliaryAlgebra`, and `GVBSMinimalGenerators`; see
 docs/paper-gaps/nachtergaele96_infinite_volume_ground_projection.tex.
 -/
+
+@[expose] public section
 
 open MPTensor
 

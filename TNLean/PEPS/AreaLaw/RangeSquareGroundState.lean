@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.OriginalNestedPatchEntropy
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+module
+
+public import TNLean.PEPS.AreaLaw.OriginalNestedPatchEntropy
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # Ground states of range-`R` Hamiltonians on the square
@@ -33,6 +35,8 @@ Source: OpenAI, *Polynomial PEPS approximation of gapped square-grid ground stat
 revision `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Independently formalized from the manuscripts; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits SquareLatticeVertex)
 open scoped Matrix.Norms.L2Operator

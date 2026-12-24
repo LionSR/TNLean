@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Protocol.DyadicLargeRepaintingChain
-import TNLean.PEPS.Approximation.Protocol.DyadicProtocolFromEvents
+module
+
+public import TNLean.PEPS.Approximation.Protocol.DyadicLargeRepaintingChain
+public import TNLean.PEPS.Approximation.Protocol.DyadicProtocolFromEvents
 
 /-!
 # The memory through a large-scale repainting
@@ -26,6 +28,8 @@ are held by the parties of the labels across the edges.
   levels (lines 82–100), the edge construction (lines 142–221) and the memory (lines 572–583 and
   653–667).
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits SquareLatticeVertex)
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.FinSumPermutation
-import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
-import TNLean.MPS.MPDO.Coefficients.BNTAlgebraTensorClause
-import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
+module
+
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
+public import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
+public import TNLean.MPS.MPDO.Coefficients.BNTAlgebraTensorClause
+public import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
 
 /-!
 # The multiplicities of the two-site vertical decomposition
@@ -34,6 +36,8 @@ and comparison of power sums. In particular
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608, Theorem 4.14 and
   Appendix C.4, lines 2030--2064
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 open Filter MPTensor MPSTensor

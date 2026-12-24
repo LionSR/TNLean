@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.DependentBlockDiagonal
-import QICLean.Kraus.IrreducibleAction
-import TNLean.Algebra.IrreducibleIntertwiner
-import TNLean.MPS.MPDO.Coefficients.DiagonalChiFamily
-import TNLean.MPS.MPDO.Vertical.MatchedSectors
-import TNLean.MPS.MPDO.Vertical.VerticalCanonicalForm
+module
+
+public import QICLean.Algebra.Matrix.DependentBlockDiagonal
+public import QICLean.Kraus.IrreducibleAction
+public import TNLean.Algebra.IrreducibleIntertwiner
+public import TNLean.MPS.MPDO.Coefficients.DiagonalChiFamily
+public import TNLean.MPS.MPDO.Vertical.MatchedSectors
+public import TNLean.MPS.MPDO.Vertical.VerticalCanonicalForm
 
 /-!
 # Positive fusion decompositions of vertical product tensors
@@ -42,6 +44,8 @@ possible common zero corner. Documented in `docs/paper-gaps/cpsv16_figure11_fusi
 
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608, Appendix C.4, lines 2009--2029
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder Kronecker
 

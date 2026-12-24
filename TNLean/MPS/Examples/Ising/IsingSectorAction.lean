@@ -3,8 +3,10 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Tensor.Words.ScaledNormality
-import TNLean.MPS.Examples.Ising.IsingWeightedTwist
+module
+
+public import TNLean.MPS.Tensor.Words.ScaledNormality
+public import TNLean.MPS.Examples.Ising.IsingWeightedTwist
 
 /-!
 # Weighted Ising twist: the bond object acting on a fusion-tree product state
@@ -77,6 +79,8 @@ point of the P6 numerics. The exact data are recorded in
 `checks/asym_ising_action_verify.py`, checks 2a–2g. These files are verification records, not
 the source.
 -/
+
+@[expose] public section
 
 open MPTensor
 

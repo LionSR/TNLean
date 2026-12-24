@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Kraus.NormalCommutant
-import TNLean.MPS.Operator.Boundary.BoundaryDecompositionIntertwining
-import TNLean.MPS.Operator.Product.ActionTensor
-import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
+module
+
+public import QICLean.Kraus.NormalCommutant
+public import TNLean.MPS.Operator.Boundary.BoundaryDecompositionIntertwining
+public import TNLean.MPS.Operator.Product.ActionTensor
+public import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
 
 /-!
 # Uniqueness of zipper fusion and action tensors up to the multiplicity gauge
@@ -68,6 +70,8 @@ of all pairs, so the comparison there is not made here.
 * `MPOTensor.exists_unique_zipperFusionGauge`,
   `MPOTensor.exists_unique_zipperActionGauge`: the fusion-tensor and action-tensor readings.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

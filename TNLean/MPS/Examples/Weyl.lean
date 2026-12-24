@@ -3,17 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Weyl.Charges
-import TNLean.MPS.Examples.Weyl.CyclicChargeDetection
-import TNLean.MPS.Examples.Weyl.CyclicPhases
-import TNLean.MPS.Examples.Weyl.LetterRelations
-import TNLean.MPS.Examples.Weyl.LocalSpace
-import TNLean.MPS.Examples.Weyl.PeriodicKernel
-import TNLean.MPS.Examples.Weyl.SectorModel
-import TNLean.MPS.Examples.Weyl.SevenCyclicObstruction
-import TNLean.MPS.Examples.Weyl.ShortOverlapBridges
-import TNLean.MPS.Examples.Weyl.WeylSpans
-import TNLean.MPS.Examples.Weyl.WeylWords
+module
+
+public import TNLean.MPS.Examples.Weyl.Charges
+public import TNLean.MPS.Examples.Weyl.CyclicChargeDetection
+public import TNLean.MPS.Examples.Weyl.CyclicPhases
+public import TNLean.MPS.Examples.Weyl.LetterRelations
+public import TNLean.MPS.Examples.Weyl.LocalSpace
+public import TNLean.MPS.Examples.Weyl.PeriodicKernel
+public import TNLean.MPS.Examples.Weyl.SectorModel
+public import TNLean.MPS.Examples.Weyl.SevenCyclicObstruction
+public import TNLean.MPS.Examples.Weyl.ShortOverlapBridges
+public import TNLean.MPS.Examples.Weyl.WeylSpans
+public import TNLean.MPS.Examples.Weyl.WeylWords
 
 /-!
 # Fifth-root Weyl example

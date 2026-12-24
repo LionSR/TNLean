@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.QCA.QuasiLocal.QuasiLocalTranslation
+module
+
+public import TNLean.QCA.QuasiLocal.QuasiLocalTranslation
 
 /-!
 # Translation covariance of quasi-local automorphisms
@@ -30,6 +32,8 @@ identity and forward composition.
 
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1703.09188, Appendix, line 2298.
 -/
+
+@[expose] public section
 
 namespace SpinChain
 

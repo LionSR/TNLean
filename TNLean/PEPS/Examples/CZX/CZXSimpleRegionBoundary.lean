@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Examples.CZX.CZXOpenRegion
-import TNLean.PEPS.Graph.Region.EdgeScalarSolve
-import TNLean.PEPS.Tensor.Region.RegionTransport
+module
+
+public import TNLean.PEPS.Examples.CZX.CZXOpenRegion
+public import TNLean.PEPS.Graph.Region.EdgeScalarSolve
+public import TNLean.PEPS.Tensor.Region.RegionTransport
 
 /-!
 # Simple dual boundaries on the discrete torus for the CZX PEPS
@@ -53,6 +55,8 @@ pairs; see `docs/paper-gaps/rmp_peps_czx_bond_orientation.tex`.
 * [arXiv:2011.12127](https://arxiv.org/abs/2011.12127), Appendix A, CZX PEPS and CZX MPU,
   lines 2502–2605.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 open scoped BigOperators

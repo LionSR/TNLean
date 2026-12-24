@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Plaquette.TranslatedTwoPlaquetteGeometry
+module
+
+public import TNLean.PEPS.Graph.Plaquette.TranslatedTwoPlaquetteGeometry
 
 /-!
 # The translated vertical two-plaquette block
@@ -18,6 +20,8 @@ This auxiliary finite-torus realization assumes width at least three and
 height at least four. Both periodic seams are included; no Hamiltonian
 statement is made. See `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -49,7 +53,7 @@ Source: SCP10, Theorem 6.16, lines 2271–2305. -/
 def verticalTwoPlaquetteIso (v : X) :
     twoPlaquetteGraph ≃g (Γₜ).induce (verticalTwoPlaquetteRegion v : Set X) :=
   (translatedTwoPlaquetteIso (width := height) (height := width) v.swap).trans
-    (torusCoordinateSwap.induce (swap_bijOn v))
+    (torusCoordinateSwap.induce (by exact swap_bijOn v))
 
 /-- The fixed five-edge spanning path in the actual induced vertical region.
 Source: SCP10, Theorem 6.16, lines 2271–2305. -/

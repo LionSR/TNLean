@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Product.OperatorProduct
+module
+
+public import TNLean.MPS.Operator.Product.OperatorProduct
 
 /-!
 # Operator tensors on the pair alphabet
@@ -37,6 +39,8 @@ ket word and a bra word, and the periodic operator `MPOTensor.mpo`).
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608, Section 4, lines 962--967:
   the operator `O_L(M)` of a matrix product operator tensor.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

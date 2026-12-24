@@ -3,10 +3,12 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import Mathlib.Analysis.Real.Sqrt
-import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
-import TNLean.MPS.Operator.Product.OperatorProduct
-import QICLean.Algebra.Matrix.EisensteinInt
+module
+
+public import Mathlib.Analysis.Real.Sqrt
+public import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
+public import TNLean.MPS.Operator.Product.OperatorProduct
+public import QICLean.Algebra.Matrix.EisensteinInt
 
 /-!
 # The ring of Eisenstein integers
@@ -60,6 +62,8 @@ Word evaluation and bond-space products over `ℤ[ω]` are the general `MPSTenso
 `MPSTensor.mulTensorR`, transported by `MPSTensor.evalWord_complexOfRing` and
 `MPSTensor.mulTensor_complexOfRing`.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

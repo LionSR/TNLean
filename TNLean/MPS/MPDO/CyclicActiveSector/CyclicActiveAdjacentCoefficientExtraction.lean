@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.PerronFrobenius.Idempotent
-import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveFourthRegionContraction
-import TNLean.MPS.MPDO.CyclicActiveSector.SelectedFixedProductSectorVisibility
-import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveRetainedCoordinates
+module
+
+public import QICLean.Algebra.PerronFrobenius.Idempotent
+public import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveFourthRegionContraction
+public import TNLean.MPS.MPDO.CyclicActiveSector.SelectedFixedProductSectorVisibility
+public import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveRetainedCoordinates
 
 /-!
 # Coefficients of adjacent cyclic-active suffix marginals
@@ -40,6 +42,8 @@ cyclic-active coefficient. See
 
 * arXiv:1606.00608, Appendix C.2, Proposition 4to2, lines 1606--1617.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder Kronecker
 

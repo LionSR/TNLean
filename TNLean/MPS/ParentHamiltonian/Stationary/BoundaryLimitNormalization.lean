@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Stationary.GVBSBoundaryPresentation
-import TNLean.MPS.ParentHamiltonian.Stationary.UpperTriangularSupport
-import TNLean.MPS.ParentHamiltonian.Stationary.PeriodicTranslationAverage
-import TNLean.MPS.ParentHamiltonian.Blocking.BlockedQuasiLocalFace
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicSectorRepresentatives
+module
+
+public import TNLean.MPS.ParentHamiltonian.Stationary.GVBSBoundaryPresentation
+public import TNLean.MPS.ParentHamiltonian.Stationary.UpperTriangularSupport
+public import TNLean.MPS.ParentHamiltonian.Stationary.PeriodicTranslationAverage
+public import TNLean.MPS.ParentHamiltonian.Blocking.BlockedQuasiLocalFace
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicSectorRepresentatives
 
 /-!
 # Boundary-limit normalization of general GVBS presentations
@@ -39,6 +41,8 @@ Source: Fannes--Nachtergaele--Werner (1992), Lemma 3.5 and Proposition 3.7;
 Nachtergaele, arXiv:cond-mat/9410110, Section 1, equation (1.1), and
 Section 3, equations (3.1)--(3.5), lines 1387--1451.
 -/
+
+@[expose] public section
 
 open MPTensor SpinChain
 open SpinSystem (quasiLocalTranslation)

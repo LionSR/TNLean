@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.QuasiLocal.TwoSiteLocalAction
-import TNLean.QCA.QuasiLocal.QuasiLocal
-import TNLean.QCA.Automorphism.FinitePropagation
+module
+
+public import TNLean.MPS.MPU.QuasiLocal.TwoSiteLocalAction
+public import TNLean.QCA.QuasiLocal.QuasiLocal
+public import TNLean.QCA.Automorphism.FinitePropagation
 
 /-!
 # Completed actual forward MPU action
@@ -30,6 +32,8 @@ It also contains the following results.
   `SpinChain.bufferedMPUQuasiLocalAction_supportedIn`: actual forward propagation of a supplied MPU
   standard form.
 -/
+
+@[expose] public section
 
 section TwoSiteQuasiLocalAction
 

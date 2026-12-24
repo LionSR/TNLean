@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Order.ComplexPhasePositivity
-import TNLean.MPS.CanonicalForm.SimpleMPO.BNTThreeSiteReducedClosure
-import TNLean.MPS.Operator.Simple.CommutingForm
-import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportRestriction
-import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
+module
+
+public import QICLean.Analysis.Order.ComplexPhasePositivity
+public import TNLean.MPS.CanonicalForm.SimpleMPO.BNTThreeSiteReducedClosure
+public import TNLean.MPS.Operator.Simple.CommutingForm
+public import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportRestriction
+public import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
 
 /-!
 # Positivity of orthogonally supported BNT coefficients
@@ -21,6 +23,8 @@ This is the compression argument for the BNT sum in CPSV16, Appendix C.2,
 equation `sigmaNKj`, lines 1753--1760, used here to repair Proposition
 `prop3to4`, lines 1786--1796.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 

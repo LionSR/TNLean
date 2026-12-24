@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-import TNLean.MPS.Tensor.Physical.Blocking
-import TNLean.MPS.Tensor.Physical.PhysicalRotation
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.PhysicalEmbedding
-import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
+module
+
+public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
+public import TNLean.MPS.Tensor.Physical.Blocking
+public import TNLean.MPS.Tensor.Physical.PhysicalRotation
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.PhysicalEmbedding
+public import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
 
 /-!
 # Ground-space correspondence under an invertible on-site map
@@ -48,6 +50,8 @@ the periodic chain.
 * `MPSTensor.chainGroundSpace_rotatePhysical_eq_span` — uniqueness of the
   ground state transfers along the correspondence.
 -/
+
+@[expose] public section
 
 open MPTensor
 

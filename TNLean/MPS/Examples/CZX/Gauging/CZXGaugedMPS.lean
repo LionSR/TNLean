@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.NumberTheory.Zsqrtd.GaussianInt
-import TNLean.MPS.Tensor.Words.CyclicTraceForcedBond
-import TNLean.MPS.Examples.CZX.Gauging.CZXGHZAction
-import TNLean.MPS.Examples.CZX.Gauging.CZXGaussInvariantSubspace
+module
+
+public import Mathlib.NumberTheory.Zsqrtd.GaussianInt
+public import TNLean.MPS.Tensor.Words.CyclicTraceForcedBond
+public import TNLean.MPS.Examples.CZX.Gauging.CZXGHZAction
+public import TNLean.MPS.Examples.CZX.Gauging.CZXGaussInvariantSubspace
 
 /-!
 # The gauged CZX matrix product state and its modified Gauss law
@@ -53,6 +55,8 @@ an identity of these factors on one window, decided over the Gaussian integers.
 * `MPOTensor.CZX.not_commute_placedGaussProjector`: neighbouring modified projectors do not
   commute.
 -/
+
+@[expose] public section
 
 noncomputable section
 

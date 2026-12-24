@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolRetiredAuxiliary
-import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolTerminalReference
+module
+
+public import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolRetiredAuxiliary
+public import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolTerminalReference
 
 /-!
 # The labelled auxiliary sheets at successive chain stages
@@ -29,6 +31,8 @@ their actual A and B strips and their C-owned exterior. The existing
 half-open convention and physical/private distinction are recorded in
 `docs/paper-gaps/tnlean_one_dimensional_band_sweep_corrections.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

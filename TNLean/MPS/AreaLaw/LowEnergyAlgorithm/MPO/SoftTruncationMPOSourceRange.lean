@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOAccuracy
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOAccuracy
 
 /-!
 # The soft-truncation MPO on the full scale range of the source
@@ -20,6 +22,8 @@ estimate in place of the false printed one, and the bond also grows polynomially
 which the printed bound `poly(t′ 2^{t′} n / ξ)` omits; no computational running time is asserted.
 See `docs/paper-gaps/alvv16_cluster_approximation.tex`.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Matrix.Norms.L2Operator MatrixOrder ComplexOrder

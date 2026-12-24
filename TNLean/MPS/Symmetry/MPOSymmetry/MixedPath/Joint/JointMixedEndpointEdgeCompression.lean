@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointEdgeProjectors
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointFrameReduction
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointProjectorComparison
-import QICLean.Algebra.Hermitian.ProjectionMatrixRange
-import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
-import QICLean.ManyBody.Sites.Placement.PlaceAlong
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointEdgeProjectors
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointFrameReduction
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointProjectorComparison
+public import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+public import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
 
 /-!
 # Termwise two-site edge compressions for the arbitrary-alphabet joint endpoint
@@ -32,6 +34,8 @@ inequalities of the boundary and interior site projections against
 
 Source: Garre-Rubio–Lootens–Molnár, arXiv:2203.12563v3, Section 5, lines 1695–1777.
 -/
+
+@[expose] public section
 
 open MPTensor ManyBody
 

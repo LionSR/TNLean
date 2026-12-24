@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Periodic.LPDO
-import TNLean.MPS.RFP.CPSVCanonicalForm
-import TNLean.MPS.RFP.ResidualFamilySupport
-import TNLean.MPS.Tensor.Words.CyclicTrace
-import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
+module
+
+public import TNLean.MPS.Operator.Periodic.LPDO
+public import TNLean.MPS.RFP.CPSVCanonicalForm
+public import TNLean.MPS.RFP.ResidualFamilySupport
+public import TNLean.MPS.Tensor.Words.CyclicTrace
+public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
 
 /-!
 # Density operators of canonical purification fixed points
@@ -23,12 +25,16 @@ The physical routing in the printed formulas is discussed in
 `docs/paper-gaps/cpsv16_purification_rfp_definition.tex`.
 -/
 
+@[expose] public section
+
 open Matrix MPTensor MPSTensor
 open scoped Matrix BigOperators
 
 namespace MPOTensor
 
-private noncomputable def sectorPurificationAmplitude {d dK D : ℕ}
+/-- The amplitudes of the purification, with physical configurations as rows and environment
+configurations as columns. -/
+noncomputable def sectorPurificationAmplitude {d dK D : ℕ}
     (B : MPSTensor (d * dK) D) (N : ℕ) :
     Matrix (Fin N → Fin d) (Fin N → Fin dK) ℂ :=
   Matrix.of fun σ κ ↦ mpv B (fun n ↦ finProdFinEquiv (σ n, κ n))
@@ -73,7 +79,8 @@ theorem purificationDensity_eq_sum_copy_crossDensity {d dK D : ℕ}
   simp only [Matrix.mul_sum, Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul,
     smul_smul, purificationCrossDensity, mul_comm]
 
-private noncomputable def residualPurificationSite {d dK g : ℕ} {dim : Fin g → ℕ}
+/-- The one-site amplitudes of the residual tensor family. -/
+noncomputable def residualPurificationSite {d dK g : ℕ} {dim : Fin g → ℕ}
     (U : (j : Fin g) → MPSTensor (d * dK) (dim j)) :
     Matrix (Fin d × Fin dK) (BlockEntryIndex dim) ℂ :=
   (residualFamilyPhysicalIsometryMatrix U).submatrix finProdFinEquiv id
@@ -85,7 +92,8 @@ private theorem residualPurificationSite_isometry {d dK g : ℕ} {dim : Fin g �
     Matrix.submatrix_id_id]
   exact hU.residualFamilyPhysicalIsometryMatrix_isometry
 
-private noncomputable def residualPurificationKraus {d dK g : ℕ} {dim : Fin g → ℕ}
+/-- The Kraus operator of the residual tensor family for the environment configuration `κ`. -/
+noncomputable def residualPurificationKraus {d dK g : ℕ} {dim : Fin g → ℕ}
     (U : (j : Fin g) → MPSTensor (d * dK) (dim j)) {N : ℕ} (κ : Fin N → Fin dK) :
     Matrix (Fin N → Fin d) (Fin N → BlockEntryIndex dim) ℂ :=
   Matrix.of fun σ x ↦ ∏ n, residualPurificationSite U (σ n, κ n) (x n)

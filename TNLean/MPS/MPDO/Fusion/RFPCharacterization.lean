@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.BNTPresentation.Characterization
-import TNLean.MPS.MPDO.Coefficients.BlockedProductSpectrum
-import TNLean.MPS.MPDO.Fusion.BNTFusionTensorClause
-import TNLean.MPS.MPDO.Fusion.VerticalProductFusionDecomposition
-import TNLean.MPS.MPDO.Vertical.ReversibleChannels
-import TNLean.MPS.Operator.DensityOperator.RFPViaTS
+module
+
+public import TNLean.MPS.CanonicalForm.BNTPresentation.Characterization
+public import TNLean.MPS.MPDO.Coefficients.BlockedProductSpectrum
+public import TNLean.MPS.MPDO.Fusion.BNTFusionTensorClause
+public import TNLean.MPS.MPDO.Fusion.VerticalProductFusionDecomposition
+public import TNLean.MPS.MPDO.Vertical.ReversibleChannels
+public import TNLean.MPS.Operator.DensityOperator.RFPViaTS
 
 /-!
 # Renormalization fixed points of matrix product density operators
@@ -51,6 +53,8 @@ support, and the retained-row fusion map is a coisometry. Documented in
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608, Theorem 4.14, lines 972--993,
   and Appendix C.4, lines 1929--2085
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 open Filter MPTensor MPSTensor

@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.CanonicalWordTrim
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeAsymptotics
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalCollectiveTrimming
-import QICLean.Probability.Measure.FiniteProductSectionProbability
-import QICLean.Analysis.Parameter.ViableNodeSamplingParameters
-import QICLean.Analysis.Parameter.ViableRefinementParameters
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.CanonicalWordTrim
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeAsymptotics
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalCollectiveTrimming
+public import QICLean.Probability.Measure.FiniteProductSectionProbability
+public import QICLean.Analysis.Parameter.ViableNodeSamplingParameters
+public import QICLean.Analysis.Parameter.ViableRefinementParameters
 
 /-!
 # Iterated factor-`D` sample-improve-trim macro-rounds for degenerate ground spaces
@@ -43,6 +45,8 @@ schedule of ALVV, arXiv:1602.08828v2, proof of Theorem 6.1 (`t:alg1`, lines 1801
 `c + 1` fresh factor-`D` sample-improve-trim rounds using `power = 1` soft-`Generate` MPOs; see
 `docs/paper-gaps/alvv16_approximation_parameters.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 open MeasureTheory

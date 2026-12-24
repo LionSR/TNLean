@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.SpecialFunctions.Log.Base
-import Mathlib.Data.Nat.Log
-import QICLean.ManyBody.Hamiltonian.Models
-import QICLean.Spectral.LowEnergy.WindowExtraction
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import Mathlib.Data.Nat.Log
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.Spectral.LowEnergy.WindowExtraction
 
 /-!
 # Buffer shortening and state-count obstruction for the low-density algorithm
@@ -22,6 +24,8 @@ state count `r = dim G(η_LD)` (lines 1869–1870).
 * `TNLean.MPS.AreaLaw.ALVV.exists_chain_no_orthonormal_full_window_energy_le`: two-qubit
   obstruction showing that the printed state count `r = dim G(η_LD)` cannot in general hold.
 -/
+
+@[expose] public section
 
 section LowDensityOutputParameters
 

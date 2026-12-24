@@ -3,19 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
-import QICLean.Analysis.Norm.MatrixToEuclidean
-import QICLean.Analysis.Projection.MatrixStarProjection
-import QICLean.ManyBody.Entropy.Filter.Optimizer
-import QICLean.ManyBody.Entropy.RegionEntropyInequalities
-import QICLean.ManyBody.Entropy.RegionEntropy
-import QICLean.Entropy.VonNeumann.SpectralTail
-import QICLean.Spectral.Eigenvalue.KyFanNorm
-import QICLean.ManyBody.Replica.RelativePin
-import QICLean.ManyBody.Entropy.MovementEtaRegional
-import QICLean.ManyBody.Entropy.RegionStrongSubadditivity
-import QICLean.Analysis.Norm.UnitNormalizationDistance
-import QICLean.ManyBody.Sites.RegionState
+module
+
+public import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
+public import QICLean.Analysis.Norm.MatrixToEuclidean
+public import QICLean.Analysis.Projection.MatrixStarProjection
+public import QICLean.ManyBody.Entropy.Filter.Optimizer
+public import QICLean.ManyBody.Entropy.RegionEntropyInequalities
+public import QICLean.ManyBody.Entropy.RegionEntropy
+public import QICLean.Entropy.VonNeumann.SpectralTail
+public import QICLean.Spectral.Eigenvalue.KyFanNorm
+public import QICLean.ManyBody.Replica.RelativePin
+public import QICLean.ManyBody.Entropy.MovementEtaRegional
+public import QICLean.ManyBody.Entropy.RegionStrongSubadditivity
+public import QICLean.Analysis.Norm.UnitNormalizationDistance
+public import QICLean.ManyBody.Sites.RegionState
 
 /-!
 # Sequential truncation of a chain vector
@@ -64,6 +66,8 @@ for arbitrary vectors. Empty and one-site chains have no internal projections.
   global gap* (`gapped-2d-notes/one_dimensional_area_law_and_mps`), Section 7, Proposition 7.1
   (sequential truncation).
 -/
+
+@[expose] public section
 
 open ManyBody (interval interval_mono)
 

@@ -3,18 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Examples.ToricCode.IsingBoundaryInteraction
-import TNLean.PEPS.Examples.ToricCode.KitaevCheckerboardBlocking
-import TNLean.PEPS.Examples.ToricCode.KitaevGlobalCheckerboardBlocking
-import TNLean.PEPS.Examples.ToricCode.KitaevGlobalPhysicalSupportTiling
-import TNLean.PEPS.Examples.ToricCode.KitaevNativeBoundaryCNOT
-import TNLean.PEPS.Examples.ToricCode.KitaevNativeCheckerboardBlocking
-import TNLean.PEPS.Examples.ToricCode.KitaevNativeGlobalBlocking
-import TNLean.PEPS.Examples.ToricCode.KitaevPhysicalSupportReduction
-import TNLean.PEPS.Examples.ToricCode.ToricCodeFluxBasis
-import TNLean.PEPS.Examples.ToricCode.ToricCodePrimal
-import TNLean.PEPS.Examples.ToricCode.ToricCodeTorusAmplitudes
-import TNLean.PEPS.Examples.ToricCode.ToricCodeTorusSectors
+module
+
+public import TNLean.PEPS.Examples.ToricCode.IsingBoundaryInteraction
+public import TNLean.PEPS.Examples.ToricCode.KitaevCheckerboardBlocking
+public import TNLean.PEPS.Examples.ToricCode.KitaevGlobalCheckerboardBlocking
+public import TNLean.PEPS.Examples.ToricCode.KitaevGlobalPhysicalSupportTiling
+public import TNLean.PEPS.Examples.ToricCode.KitaevNativeBoundaryCNOT
+public import TNLean.PEPS.Examples.ToricCode.KitaevNativeCheckerboardBlocking
+public import TNLean.PEPS.Examples.ToricCode.KitaevNativeGlobalBlocking
+public import TNLean.PEPS.Examples.ToricCode.KitaevPhysicalSupportReduction
+public import TNLean.PEPS.Examples.ToricCode.ToricCodeFluxBasis
+public import TNLean.PEPS.Examples.ToricCode.ToricCodePrimal
+public import TNLean.PEPS.Examples.ToricCode.ToricCodeTorusAmplitudes
+public import TNLean.PEPS.Examples.ToricCode.ToricCodeTorusSectors
 
 /-!
 # The toric code

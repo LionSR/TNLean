@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.CollarEntropy.CollarInformation.SourceFinalInformation
-import TNLean.PEPS.AreaLaw.Collar.Scales.FinalScannerAdmissibility
-import TNLean.PEPS.AreaLaw.CollarEntropy.CollarInformation.TemplateSourceEntropy
-import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
-import Mathlib.Data.Fintype.EquivFin
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import TNLean.PEPS.AreaLaw.Scanner.Histories.DesignatedSampling
-import QICLean.ManyBody.Sites.Lattice.SupDistance
-import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
+module
+
+public import TNLean.PEPS.AreaLaw.CollarEntropy.CollarInformation.SourceFinalInformation
+public import TNLean.PEPS.AreaLaw.Collar.Scales.FinalScannerAdmissibility
+public import TNLean.PEPS.AreaLaw.CollarEntropy.CollarInformation.TemplateSourceEntropy
+public import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
+public import Mathlib.Data.Fintype.EquivFin
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.DesignatedSampling
+public import QICLean.ManyBody.Sites.Lattice.SupDistance
+public import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
 
 /-!
 # Original-template information from the uniform safe-box estimate
@@ -38,6 +40,8 @@ It also contains the following results.
   `TNLean.PEPS.AreaLaw.Scan.finalTemplateScanner_truncationSet`: the literal physical scanner of an
   ambient template.
 -/
+
+@[expose] public section
 
 open ManyBody (Template boundaryEndpoints card_anchor_fiber_le latticeTruncationRadiusConstant
   latticeTruncationRadiusConstant_pos template_card_le template_layer_card_le)

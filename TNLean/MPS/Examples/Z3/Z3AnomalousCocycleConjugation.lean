@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicDomainWall
-import TNLean.MPS.Examples.Z3.Z3AnomalyClass
-import TNLean.MPS.MPU.Representation.GroupCocycleMPO.FusionTensors
+module
+
+public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicDomainWall
+public import TNLean.MPS.Examples.Z3.Z3AnomalyClass
+public import TNLean.MPS.MPU.Representation.GroupCocycleMPO.FusionTensors
 
 /-!
 # Anomalous `ℤ₃` symmetry: the representation `{1, U, U†}` against the cocycle construction
@@ -83,6 +85,8 @@ The tensors `U` and `U†` are representatives constructed in this development, 
 `Notes/OpenProblemsTN/checks/asym_z3_anomalous_data.md`, §1–§2; that file is a verification
 record, not the source.
 -/
+
+@[expose] public section
 
 noncomputable section
 

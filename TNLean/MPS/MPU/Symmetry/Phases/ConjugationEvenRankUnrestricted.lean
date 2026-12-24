@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Symmetry.Phases.ConjugationDeterminantInvariant
-import TNLean.MPS.MPU.Symmetry.Phases.ConjugationEvenRankCaseIISignFlip
-import TNLean.MPS.MPU.Symmetry.Phases.PointwiseStandardFormPath
+module
+
+public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationDeterminantInvariant
+public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationEvenRankCaseIISignFlip
+public import TNLean.MPS.MPU.Symmetry.Phases.PointwiseStandardFormPath
 
 /-!
 # Unrestricted even-rank strict conjugation classification
@@ -21,6 +23,8 @@ Even-rank strict conjugation equivalence collapses to **4** phases labelled by `
 determinant obstruction, unblocked conjugation path criterion, and `d = 4k + 2` swap separation all
 fail for unrestricted paths. See `docs/paper-gaps/mpu_symmetry_path_criterion_blocking.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker BigOperators
 

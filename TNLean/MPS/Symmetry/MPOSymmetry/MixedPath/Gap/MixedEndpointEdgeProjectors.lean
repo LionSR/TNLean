@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointEdgeBoundaryTransport
-import QICLean.Spectral.Gap.EigenvalueGap
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
-import QICLean.Spectral.Gap.WeightedPositiveKernel
-import QICLean.Spectral.Gap.PositiveComparisonGap
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointEdgeBoundaryTransport
+public import QICLean.Spectral.Gap.EigenvalueGap
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+public import QICLean.Spectral.Gap.WeightedPositiveKernel
+public import QICLean.Spectral.Gap.PositiveComparisonGap
 
 /-!
 # Canonical deformations of the actual active-edge constraints
@@ -27,6 +29,8 @@ The interior constraint is the ordinary `A₀` two-site parent interaction.
 There is no gap assumption or assertion of a global Hamiltonian equality.
 Source: arXiv:2203.12563, Section 5, lines 1690–1692.
 -/
+
+@[expose] public section
 
 open scoped Matrix InnerProductSpace
 

@@ -3,17 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.Gap.EigenvalueGap
-import TNLean.MPS.ParentHamiltonian.Continuity.CompactBlockParentGap
-import TNLean.MPS.CanonicalForm.NormalBlocks.NormalityChain
-import QICLean.ManyBody.Hamiltonian.KernelGap
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceMapContinuity
-import TNLean.MPS.ParentHamiltonian.Gap.Comparison.FiniteRangeKnabeGap
-import TNLean.MPS.Tensor.Words.WordSpan
-import TNLean.MPS.ParentHamiltonian.Gap.BlockParentGap
-import TNLean.MPS.ParentHamiltonian.Continuity.PeriodicShortGapContinuity
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
-import TNLean.MPS.ParentHamiltonian.Interaction.ParentInteractionGap
+module
+
+public import QICLean.Spectral.Gap.EigenvalueGap
+public import TNLean.MPS.ParentHamiltonian.Continuity.CompactBlockParentGap
+public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalityChain
+public import QICLean.ManyBody.Hamiltonian.KernelGap
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceMapContinuity
+public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.FiniteRangeKnabeGap
+public import TNLean.MPS.Tensor.Words.WordSpan
+public import TNLean.MPS.ParentHamiltonian.Gap.BlockParentGap
+public import TNLean.MPS.ParentHamiltonian.Continuity.PeriodicShortGapContinuity
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
+public import TNLean.MPS.ParentHamiltonian.Interaction.ParentInteractionGap
 
 /-!
 # Compact families of positive parent interactions
@@ -28,6 +30,8 @@ This is the comparison needed for the non-projector interactions in
 arXiv:1010.3732, Appendix A, lines 2477--2480. The local positive comparison
 is the projector reduction in arXiv:2011.12127, lines 2170--2172.
 -/
+
+@[expose] public section
 
 open MPTensor
 

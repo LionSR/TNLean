@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Chain.Defs
+module
+
+public import TNLean.MPS.Tensor.Chain.Defs
 
 /-!
 # Arc products and window injectivity for site-dependent closed chains
@@ -43,6 +45,8 @@ Documented in `docs/paper-gaps/peps_normal_ft_section3_route.tex`.
   Section `normal_alt`, lines 1915--2295 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open scoped Matrix
 open scoped Fin.NatCast

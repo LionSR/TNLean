@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Scanner.Statuses.TargetTypicalWindow
-import TNLean.PEPS.AreaLaw.Collar.Scales.BandCountGrowth
-import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualRoughLowerPrevector
-import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.GenericChargeEnergy
-import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.RoughSelectionBudget
-import QICLean.ManyBody.Replica.LowDefect.GlobalSchmidtBell
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+module
+
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.TargetTypicalWindow
+public import TNLean.PEPS.AreaLaw.Collar.Scales.BandCountGrowth
+public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualRoughLowerPrevector
+public import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.GenericChargeEnergy
+public import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.RoughSelectionBudget
+public import QICLean.ManyBody.Replica.LowDefect.GlobalSchmidtBell
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # A rough-only physical source selection at arbitrary scanner exponents
@@ -35,6 +37,8 @@ Original formalization from the manuscript; no upstream Lean proof text reused.
 Validation and inherited-dependency scope:
 `docs/paper-gaps/arealaw2d_safe_box_collar_scope.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (designatedSupport exists_global_schmidtBellPrevector
   latticeTruncationRadiusConstant latticeTruncationRadiusConstant_pos)
@@ -427,4 +431,3 @@ theorem exists_sourceTarget_selected_actualCharge_rough_comparison
       (le_max_left _ _).trans (le_max_left _ _), hall F⟩⟩
 
 end TNLean.PEPS.AreaLaw.Scan.CollarScan
-

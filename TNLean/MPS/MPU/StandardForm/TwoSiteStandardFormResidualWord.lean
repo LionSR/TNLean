@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Product.BlockOp
-import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormOpenWord
+module
+
+public import TNLean.MPS.Operator.Product.BlockOp
+public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormOpenWord
 
 /-!
 # Original-site residual words and the two-site blocked tensor
@@ -23,6 +25,8 @@ conjugations.
 * arXiv:1703.09188, lines 603--622 and 2300--2306.
 * arXiv:1606.00608, Appendix C.4, lines 1952--2017.
 -/
+
+@[expose] public section
 
 namespace MPOTensor
 

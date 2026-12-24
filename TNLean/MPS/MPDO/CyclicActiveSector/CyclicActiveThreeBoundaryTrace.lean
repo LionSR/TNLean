@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveSectorRestriction
+module
+
+public import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveSectorRestriction
 
 /-!
 # Three-boundary trace on cyclic-active sectors
@@ -41,6 +43,8 @@ Beigi trace matrix. See `docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`.
 
 * arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines 1606--1617.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder Kronecker
 

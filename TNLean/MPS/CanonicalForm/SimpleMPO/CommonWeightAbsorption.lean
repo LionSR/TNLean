@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleTensor
-import TNLean.MPS.Transfer.Scaling
+module
+
+public import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleTensor
+public import TNLean.MPS.Transfer.Scaling
 
 /-!
 # Absorbing copy-independent weights into BNT representatives
@@ -24,6 +26,8 @@ sectors used later to construct the physical projectors.
   Appendix C.2, equation CFK, lines 1660--1665, and equation sigmaNKj,
   lines 1756--1759.
 -/
+
+@[expose] public section
 
 open MPTensor
 

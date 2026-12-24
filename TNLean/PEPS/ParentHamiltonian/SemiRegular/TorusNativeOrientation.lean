@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.Torus.TorusIncidentCoordinates
-import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphOrientedAveragingBondState
+module
+
+public import TNLean.PEPS.Tensor.Torus.TorusIncidentCoordinates
+public import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphOrientedAveragingBondState
 
 /-!
 # Native torus edge orientation
@@ -16,6 +18,8 @@ used to store the finite simple graph edges.
 
 Source: SCP10, Definition 5.1, equation `eq:2d-ug-sym`.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

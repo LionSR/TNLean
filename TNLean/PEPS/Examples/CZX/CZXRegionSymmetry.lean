@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Examples.CZX.CZXOpenRegion
-import TNLean.PEPS.Graph.Region.EdgeScalarSolve
+module
+
+public import TNLean.PEPS.Examples.CZX.CZXOpenRegion
+public import TNLean.PEPS.Graph.Region.EdgeScalarSolve
 
 /-!
 # Physical symmetry of an actual CZX region
@@ -23,6 +25,8 @@ see `docs/paper-gaps/rmp_peps_examples_small_torus.tex`.
 
 - [arXiv:1106.4752](https://arxiv.org/abs/1106.4752), boundary symmetry, lines 330–345.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowCoordinates
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockGroundSpaceOverlap
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.LinearAlgebra.DFinsupp
-import QICLean.Analysis.Projection.OverlapMatrix
-import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
-import Mathlib.Analysis.SpecificLimits.Basic
-import QICLean.Analysis.Projection.ProjectorSumConvergence
-import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
+module
+
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowCoordinates
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockGroundSpaceOverlap
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.LinearAlgebra.DFinsupp
+public import QICLean.Analysis.Projection.OverlapMatrix
+public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import QICLean.Analysis.Projection.ProjectorSumConvergence
+public import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
 
 /-!
 # Sector projection sums for the aligned left residual window
@@ -31,6 +33,8 @@ zero lengths and empty sector families. This is the aligned left-window
 part of Nachtergaele, arXiv:cond-mat/9410110, Lemma commutation (i),
 lines 2442--2531; the remaining within-sector projector defect is separate.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -156,6 +160,3 @@ theorem tendsto_norm_residualWindowLeft_sector_projection_sum_sub_iSup_zero
         B ρ hP hρ hDistinct (half_pos hε))] with n hn
     exact (hn (K n) (r n)).trans_lt (half_lt_self hε)
 end MPSTensor
-
-
-

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.Tactic.Linarith
-import QICLean.Analysis.Real.ExplicitThresholds
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+public import Mathlib.Tactic.Linarith
+public import QICLean.Analysis.Real.ExplicitThresholds
 
 /-!
 # Uniform reset-width estimates
@@ -30,6 +32,8 @@ Pinned source:
 All declarations below have original Lean proofs; no upstream Lean proof
 text was reused.
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.Approximation
 

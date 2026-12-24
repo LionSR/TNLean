@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.PhysicalSector.NeighboringPreparation
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorClosureTwo
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorClosureThree
+module
+
+public import TNLean.MPS.Operator.PhysicalSector.NeighboringPreparation
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorClosureTwo
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorClosureThree
 
 /-!
 # Partial traces of physical-sector closures
@@ -20,6 +22,8 @@ boundary operator by the trace of the neighboring operator.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Appendix C.2, lines 1518--1522
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

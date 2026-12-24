@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Fibonacci.FibonacciActionDecomposition
-import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
-import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
-import TNLean.MPS.Operator.Fusion.BoundaryFusionFMatrix
+module
+
+public import TNLean.MPS.Examples.Fibonacci.FibonacciActionDecomposition
+public import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
+public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
+public import TNLean.MPS.Operator.Fusion.BoundaryFusionFMatrix
 
 /-!
 # The multiplicity L matrix of the Fibonacci regular module equals F
@@ -23,6 +25,9 @@ these are the existing explicit tensors of this development. The MPO-entry
 provenance restriction is recorded in
 `docs/paper-gaps/bmwshv17_fibonacci_block_entries_provenance.tex`.
 -/
+
+@[expose] public section
+
 open scoped Matrix BigOperators Kronecker
 open MPSTensor MPOTensor GoldenInt
 namespace FibonacciCompression.Boundary

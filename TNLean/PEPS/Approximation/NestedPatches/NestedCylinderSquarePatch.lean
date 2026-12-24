@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.NestedPatches.AdaptivePatchSupply
-import QICLean.ManyBody.Sites.Placement.DependentRegionCoordinates
-import QICLean.ManyBody.Sites.Lattice.Rectangle
-import TNLean.PEPS.Injectivity.Normal.NormalBlocking
-import QICLean.ManyBody.Sites.Lattice.ClosedSquare
+module
+
+public import TNLean.PEPS.Approximation.NestedPatches.AdaptivePatchSupply
+public import QICLean.ManyBody.Sites.Placement.DependentRegionCoordinates
+public import QICLean.ManyBody.Sites.Lattice.Rectangle
+public import TNLean.PEPS.Injectivity.Normal.NormalBlocking
+public import QICLean.ManyBody.Sites.Lattice.ClosedSquare
 
 /-!
 # Square patches from nested cylinder spaces
@@ -45,6 +47,8 @@ lines 53–54, revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (coordinateRangeProjector_dependentRegionCylinder dependentRegionCylinder
   mem_dependentRegionCylinder nestedCylinderInnovation

@@ -3,19 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Projection.DetectabilityLemma
-import QICLean.Analysis.Projection.Geometry
-import QICLean.ManyBody.Hamiltonian.Models
-import QICLean.Algebra.Hermitian.HermitianPartSum
-import QICLean.ManyBody.Sites.PlacedConfiguration
-import QICLean.ManyBody.Sites.Product.ProductVector
-import QICLean.ManyBody.Entropy.Filter.Optimizer
-import QICLean.ManyBody.Sites.Lattice.Chain
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.Spectral.Gap.EigenvalueGap
-import QICLean.ManyBody.Sites.Twirl
-import QICLean.Analysis.Projection.WeightedProjection
-import QICLean.Analysis.Norm.MatrixToEuclidean
+module
+
+public import QICLean.Analysis.Projection.DetectabilityLemma
+public import QICLean.Analysis.Projection.Geometry
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.Algebra.Hermitian.HermitianPartSum
+public import QICLean.ManyBody.Sites.PlacedConfiguration
+public import QICLean.ManyBody.Sites.Product.ProductVector
+public import QICLean.ManyBody.Entropy.Filter.Optimizer
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.Spectral.Gap.EigenvalueGap
+public import QICLean.ManyBody.Sites.Twirl
+public import QICLean.Analysis.Projection.WeightedProjection
+public import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Detectability for a physical nearest-neighbour projection chain
@@ -49,6 +51,8 @@ It also contains the following results.
   positive contractions by range projections.
 -/
 
+@[expose] public section
+
 section PhysicalDetectability
 
 section
@@ -64,7 +68,8 @@ namespace TNLean.MPS.AreaLaw
 
 variable {L q : ℕ}
 
-private noncomputable def parityTerm
+/-- The interaction term on bond `k` if that bond exists and has parity `p`, and zero otherwise. -/
+noncomputable def parityTerm
     (Φ : ManyBody.BondInteraction L q) (p k : ℕ) :
     EuclideanSpace ℂ (Fin L → Fin q) →L[ℂ] EuclideanSpace ℂ (Fin L → Fin q) :=
   if hk : k < L - 1 then

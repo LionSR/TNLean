@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Guides.DyadicFrozenHoleCount
-import TNLean.PEPS.Approximation.FrameChanges.DyadicProtocolOwners
-import TNLean.PEPS.Approximation.FrameChanges.GuideFramePatchData
-import TNLean.PEPS.Approximation.Protocol.SheetStackReadout
+module
+
+public import TNLean.PEPS.Approximation.Guides.DyadicFrozenHoleCount
+public import TNLean.PEPS.Approximation.FrameChanges.DyadicProtocolOwners
+public import TNLean.PEPS.Approximation.FrameChanges.GuideFramePatchData
+public import TNLean.PEPS.Approximation.Protocol.SheetStackReadout
 
 /-!
 # The final reference vector of the dyadic protocol
@@ -44,6 +46,8 @@ and the final reference vector are arbitrary data satisfying the stated identiti
   (lines 62–67), the guides of a level (lines 82–100), the frozen auxiliary holes (lines 653–656)
   and the final reference (lines 669–681).
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits)
 open ManyBody (SquareLatticeVertex)

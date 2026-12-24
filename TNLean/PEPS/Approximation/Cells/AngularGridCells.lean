@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.Order.Floor.Ring
-import Mathlib.Data.Int.Interval
-import Mathlib.Topology.Instances.Real.Lemmas
-import Mathlib.Topology.MetricSpace.Pseudo.Constructions
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.Order.Floor.Ring
+public import Mathlib.Data.Int.Interval
+public import Mathlib.Topology.Instances.Real.Lemmas
+public import Mathlib.Topology.MetricSpace.Pseudo.Constructions
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 
 /-!
 # Ambient square cells and their uniform local count
@@ -27,6 +29,8 @@ September 24, 2026, source revision
 The Lean construction and proofs are original; no upstream Lean proof text is reused.
 This does not formalize the later recursive cell-count argument.
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.Approximation.AngularGrid
 

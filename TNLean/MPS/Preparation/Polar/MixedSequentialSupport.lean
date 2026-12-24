@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.Polar.MixedSequentialFactorization
-import TNLean.MPS.Tensor.Physical.SupportedPolar
-import QICLean.Algebra.Hermitian.OrthogonalProjection
-import QICLean.Analysis.Real.ComplexSqrt
+module
+
+public import TNLean.MPS.Preparation.Polar.MixedSequentialFactorization
+public import TNLean.MPS.Tensor.Physical.SupportedPolar
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
+public import QICLean.Analysis.Real.ComplexSqrt
 
 /-!
 # Mixed sequential preparation on the polar support
@@ -30,6 +32,8 @@ see `docs/paper-gaps/mswc24_mixed_polar_injectivity_scope.tex`.
 
 * Malz, Styliaris, Wei and Cirac, arXiv:2307.01696, footnotes 3 and 4 to equations (13)–(15).
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker
 

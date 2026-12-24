@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Stationary.StationarySupportCompression
-import TNLean.MPS.ParentHamiltonian.Stationary.FaithfulParentFiniteGap
-import TNLean.MPS.ParentHamiltonian.Stationary.FaithfulParentInteractionGap
-import TNLean.MPS.ParentHamiltonian.LocalExpectation.SuppliedIsometryInsertion
-import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
+module
+
+public import TNLean.MPS.ParentHamiltonian.Stationary.StationarySupportCompression
+public import TNLean.MPS.ParentHamiltonian.Stationary.FaithfulParentFiniteGap
+public import TNLean.MPS.ParentHamiltonian.Stationary.FaithfulParentInteractionGap
+public import TNLean.MPS.ParentHamiltonian.LocalExpectation.SuppliedIsometryInsertion
+public import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
 
 /-!
 # Finite and infinite parent gaps for stationary MPS states
@@ -35,6 +37,8 @@ Source context: Nachtergaele, arXiv:cond-mat/9410110, Theorems 1.1--1.2,
 Section 3, lines 1394--1483, Lemma existenceinteraction, lines 2195--2230,
 and Section 6, lines 2649--2675.
 -/
+
+@[expose] public section
 
 open MPTensor
 

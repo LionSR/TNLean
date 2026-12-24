@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Torus.Window.BondUniform
-import TNLean.PEPS.FundamentalTheorem.Torus.Window.CornerExtensionAdditivity
-import TNLean.PEPS.FundamentalTheorem.Torus.Window.EndPairBoundary
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Torus.Window.BondUniform
+public import TNLean.PEPS.FundamentalTheorem.Torus.Window.CornerExtensionAdditivity
+public import TNLean.PEPS.FundamentalTheorem.Torus.Window.EndPairBoundary
 
 /-!
 # Coupling the highlighted staircase end windows
@@ -33,6 +35,8 @@ open-boundary expressions, exactly as in Lemma 5.
   open-boundary end regions at lines 2415--2444 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964).
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

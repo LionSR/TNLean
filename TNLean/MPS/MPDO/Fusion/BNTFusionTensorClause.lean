@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPDO.Coefficients.BNTAlgebraTensorClause
-import TNLean.MPS.MPDO.Fusion.BNTFusionCoisometries
+module
+
+public import TNLean.MPS.MPDO.Coefficients.BNTAlgebraTensorClause
+public import TNLean.MPS.MPDO.Fusion.BNTFusionCoisometries
 
 /-!
 # Fusion coisometries attached to an MPO tensor
@@ -32,6 +34,8 @@ renormalization fixed-point condition is made here.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Theorem 4.14(ii)--(iii), lines 972--993, and Appendix C.4, lines 1929--1947
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder Kronecker Matrix
 

@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.FinStepOrbit
-import QICLean.Algebra.Hermitian.OrthogonalProjection
-import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.FixedAdjoint
-import TNLean.MPS.Tensor.Defs
-import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.SectorLift
+module
+
+public import QICLean.Algebra.Combinatorics.FinStepOrbit
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.FixedAdjoint
+public import TNLean.MPS.Tensor.Defs
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.SectorLift
 
 /-!
 # Cyclic sectors grouped for a prescribed blocking length
@@ -29,6 +31,8 @@ compressed blocks are separate from these algebraic identities.
 * De las Cuevas, Cirac, Schuch, Pérez-García, *Irreducible forms of Matrix Product
   States: Theory and Applications*, arXiv:1708.00029, Lemma `lem:blocking-arbitrary`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

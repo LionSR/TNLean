@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Choi.OperatorNormFrobenius
-import TNLean.MPS.Preparation.BlockSum.OverlappingBlockOverlap
-import TNLean.MPS.Preparation.BlockSum.RepeatedBlockSum
+module
+
+public import QICLean.Channel.Choi.OperatorNormFrobenius
+public import TNLean.MPS.Preparation.BlockSum.OverlappingBlockOverlap
+public import TNLean.MPS.Preparation.BlockSum.RepeatedBlockSum
 
 /-!
 # The positive part relative to the block weights
@@ -59,6 +61,8 @@ Documented in `docs/paper-gaps/mswc24_block_form_mixed_overlap.tex`.
 * [Li97] R.-C. Li, *Relative perturbation bounds for the unitary polar factor*,
   BIT Numerical Mathematics 37 (1997), 67–75.
 -/
+
+@[expose] public section
 
 open MPTensor
 

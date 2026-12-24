@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.QCA.Automorphism.IsQCA
+module
+
+public import TNLean.QCA.Automorphism.IsQCA
 
 /-!
 # Compatible finite-local actions on the quasi-local algebra
@@ -45,6 +47,8 @@ or MPU-to-QCA construction is asserted.
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1703.09188, Appendix, lines 2292--2306.
 * Schumacher--Werner, quant-ph/0405174, Definition 1.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.MiddleBondOne
-import Mathlib.LinearAlgebra.Matrix.PosDef
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.MiddleBondOne
+public import Mathlib.LinearAlgebra.Matrix.PosDef
 
 /-!
 # Cone-separated matrices, word isolators, and overlap Gram matrices
@@ -28,6 +30,8 @@ the printed `B ^ k` middle-bond bound of ALVV, arXiv:1602.08828v2, Proposition 5
    transition gap `u ∈ A`.
 -/
 
+@[expose] public section
+
 open Matrix
 open scoped BigOperators ComplexOrder Matrix
 
@@ -43,7 +47,8 @@ def coneMatrixReal (b : ℕ) : Matrix (Fin 2) (Fin 2) ℝ :=
   let t : ℝ := (4 * b + 2 : ℕ)
   Matrix.of ![![t ^ 2 + 1, t], ![t, 1]]
 
-private def coneFactorReal (b : ℕ) : Matrix (Fin 2) (Fin 2) ℝ :=
+/-- The real matrix `[[4b + 2, 1], [1, 0]]`, the `b`-th generator of the ping-pong cone. -/
+def coneFactorReal (b : ℕ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of ![![((4 * b + 2 : ℕ) : ℝ), 1], ![1, 0]]
 
 private theorem coneMatrixReal_eq_mul_transpose (b : ℕ) :
@@ -161,12 +166,14 @@ private theorem sum_fin_ge_two {q : ℕ} (hq : 2 ≤ q) (f : Fin q → ℂ)
   have h1 : k.val ≠ 1 := fun h ↦ hk1 (Fin.ext h)
   omega
 
-private def padMat2 {q : ℕ} (_hq : 2 ≤ q) (A : Matrix (Fin 2) (Fin 2) ℂ) :
+/-- A `2 × 2` matrix placed in the upper left corner of a `q × q` matrix. -/
+def padMat2 {q : ℕ} (_hq : 2 ≤ q) (A : Matrix (Fin 2) (Fin 2) ℂ) :
     Matrix (Fin q) (Fin q) ℂ :=
   fun i j ↦
     if hi : i.val < 2 then if hj : j.val < 2 then A ⟨i.val, hi⟩ ⟨j.val, hj⟩ else 0 else 0
 
-private def padVec2 {q : ℕ} (_hq : 2 ≤ q) (v : Fin 2 → ℂ) : Fin q → ℂ :=
+/-- A vector of length two extended by zero to length `q`. -/
+def padVec2 {q : ℕ} (_hq : 2 ≤ q) (v : Fin 2 → ℂ) : Fin q → ℂ :=
   fun i ↦ if hi : i.val < 2 then v ⟨i.val, hi⟩ else 0
 
 private theorem padMat2_mul {q : ℕ} (hq : 2 ≤ q) (A B : Matrix (Fin 2) (Fin 2) ℂ) :
@@ -289,7 +296,8 @@ theorem wordSiteCount_pos (B k : ℕ) : 0 < wordSiteCount B k := by
   have : Nonempty (BoundedWord B k) := ⟨⟨⟨0, Nat.succ_pos k⟩, Fin.elim0⟩⟩
   exact Fintype.card_pos
 
-private def wordSiteEquiv (B k : ℕ) : Fin (wordSiteCount B k) ≃ BoundedWord B k :=
+/-- An enumeration of the words over `Fin B` of length at most `k`. -/
+def wordSiteEquiv (B k : ℕ) : Fin (wordSiteCount B k) ≃ BoundedWord B k :=
   (Fintype.equivFin (BoundedWord B k)).symm
 
 /-- Lagrange dual bra vector at bulk site `site` isolating the word `target`. -/

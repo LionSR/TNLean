@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.SemiRegular.TorusNativeOrientation
-import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphOrientedGInjective
-import TNLean.PEPS.Tensor.Torus.TorusOperatorString
-import QICLean.Algebra.Combinatorics.TupleEquiv
+module
+
+public import TNLean.PEPS.ParentHamiltonian.SemiRegular.TorusNativeOrientation
+public import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphOrientedGInjective
+public import TNLean.PEPS.Tensor.Torus.TorusOperatorString
+public import QICLean.Algebra.Combinatorics.TupleEquiv
 
 /-!
 # Native four-leg symmetry and oriented graph G-injectivity
@@ -16,6 +18,8 @@ incoming top/left and outgoing right/down action for arbitrary matrix
 representations, not just regular permutation matrices.
 Source: SCP10, Definition 5.1 and Theorem 5.7.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped Matrix BigOperators

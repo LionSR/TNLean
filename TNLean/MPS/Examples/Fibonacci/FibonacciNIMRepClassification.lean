@@ -3,7 +3,9 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.Fibonacci.FibonacciAnomaly
+module
+
+public import TNLean.MPS.Examples.Fibonacci.FibonacciAnomaly
 
 /-!
 # Fibonacci: the nonnegative integer representations of rank at most two
@@ -48,6 +50,8 @@ from the one- and two-block classification in this file; see the paper-gap note 
   A. Molnár, *Classifying phases protected by matrix product operator symmetries using matrix
   product states*
 -/
+
+@[expose] public section
 
 open MPTensor
 

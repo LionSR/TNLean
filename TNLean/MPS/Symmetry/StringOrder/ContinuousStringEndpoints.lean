@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.StringOrder.PhysicalStringAsymptotics
-import QICLean.Channel.Irreducible.AdjointFamily
-import TNLean.MPS.Symmetry.StringOrder.ContinuousPhysicalCovariance
+module
+
+public import TNLean.MPS.Symmetry.StringOrder.PhysicalStringAsymptotics
+public import QICLean.Channel.Irreducible.AdjointFamily
+public import TNLean.MPS.Symmetry.StringOrder.ContinuousPhysicalCovariance
 
 /-!
 # Identity endpoints for continuous physical symmetries
@@ -19,6 +21,8 @@ It also contains the following results.
   `MPSTensor.hasPhysicalStringOrder_of_continuous_generator`: continuous effective symmetries give
   physical string order.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder MatrixOrder TNOperatorSpace
 

@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Unitary.Identity
-import Mathlib.LinearAlgebra.Matrix.Permutation
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import TNLean.MPS.Operator.DensityOperator.AreaLaw
-import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
-import TNLean.MPS.Operator.Product.OperatorProduct
-import TNLean.MPS.MPU.Simple.SourceFactorContraction
-import TNLean.MPS.MPU.CanonicalForm.TensorProduct
-import QICLean.Algebra.Kronecker.MaximallyEntangled
+module
+
+public import TNLean.MPS.Operator.Unitary.Identity
+public import Mathlib.LinearAlgebra.Matrix.Permutation
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import TNLean.MPS.Operator.DensityOperator.AreaLaw
+public import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
+public import TNLean.MPS.Operator.Product.OperatorProduct
+public import TNLean.MPS.MPU.Simple.SourceFactorContraction
+public import TNLean.MPS.MPU.CanonicalForm.TensorProduct
+public import QICLean.Algebra.Kronecker.MaximallyEntangled
 
 /-!
 # Shift matrix product unitaries
@@ -40,6 +42,8 @@ The examples in arXiv:1703.09188, lines 1980--2001.
 * `MPOTensor.shiftExampleU₃_physicalSwap_eq_swapMatrix_mul_shiftExampleU₂_mul_swapMatrix`:
   physical-species swap for the shift examples.
 -/
+
+@[expose] public section
 
 section Shift
 

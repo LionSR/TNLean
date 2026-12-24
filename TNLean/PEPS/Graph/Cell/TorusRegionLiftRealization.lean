@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Cell.TorusRegionRealization
-import Mathlib.Topology.Homeomorph.Lemmas
-import Mathlib.Algebra.Order.Star.Real
-import Mathlib.Analysis.RCLike.Basic
-import Mathlib.Topology.Algebra.Module.ModuleTopology
+module
+
+public import TNLean.PEPS.Graph.Cell.TorusRegionRealization
+public import Mathlib.Topology.Homeomorph.Lemmas
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.Analysis.RCLike.Basic
+public import Mathlib.Topology.Algebra.Module.ModuleTopology
 
 /-!
 # Planar closed-cell domains supplied by torus covering lifts
@@ -29,6 +31,8 @@ flatness hypothesis is introduced. See
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
 
+@[expose] public section
+
 noncomputable section
 
 open Set
@@ -37,7 +41,8 @@ namespace TNLean.PEPS
 
 variable {width height : ℕ}
 
-private abbrev CellOffsets := Icc (-1 / 2 : ℝ) (1 / 2) ×ˢ Icc (-1 / 2 : ℝ) (1 / 2)
+/-- The closed unit square around the centre of a cell. -/
+abbrev CellOffsets := Icc (-1 / 2 : ℝ) (1 / 2) ×ˢ Icc (-1 / 2 : ℝ) (1 / 2)
 
 private def regionPoint (R : Finset (TorusVertex width height)) (v : {v // v ∈ R}) :
     torusRegionRealization R :=

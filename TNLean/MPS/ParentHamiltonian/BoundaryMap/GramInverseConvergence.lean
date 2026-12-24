@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Calculus.NeumannInverse
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.GramConvergence
-import QICLean.Channel.FixedPoint.MeanErgodic.LimitingGramMetric
+module
+
+public import QICLean.Analysis.Calculus.NeumannInverse
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GramConvergence
+public import QICLean.Channel.FixedPoint.MeanErgodic.LimitingGramMetric
 
 /-!
 # Convergence of inverse MPS Gram operators
@@ -24,6 +26,8 @@ their `ContinuousLinearMap.inverseGram` operators obey the same bounds.
 * `Kraus.HasComplementaryFixedPointGap.groundSpaceGram_ringInverse_tendsto`
 * `Kraus.HasComplementaryFixedPointGap.eventually_groundSpaceMapES_injective_and_inverseGram_bound`
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder Matrix
 
@@ -164,4 +168,3 @@ theorem eventually_groundSpaceMapES_injective_and_inverseGram_bound
     simpa only [groundSpaceGram] using hn.2
 
 end Kraus.HasComplementaryFixedPointGap
-

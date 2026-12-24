@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenKnabePadding
-import QICLean.Spectral.Gap.EigenvalueGap
-import QICLean.ManyBody.Hamiltonian.Martingale.AbstractCriterion
-import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenRangeComparison
-import QICLean.Spectral.Gap.EuclideanFiberwiseGap
-import TNLean.MPS.ParentHamiltonian.Gap.Filtration.WholeIncrementSpectatorTransport
+module
+
+public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenKnabePadding
+public import QICLean.Spectral.Gap.EigenvalueGap
+public import QICLean.ManyBody.Hamiltonian.Martingale.AbstractCriterion
+public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenRangeComparison
+public import QICLean.Spectral.Gap.EuclideanFiberwiseGap
+public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.WholeIncrementSpectatorTransport
 
 /-!
 # A finite-size gap criterion for open parent Hamiltonians
@@ -30,6 +32,8 @@ It also contains the following results.
   `MPSTensor.ker_hamiltonian_restrict_parentChainInteraction_eq_range_reassocTailBoundaryMapES`:
   terminal interval kernels and boundary spaces.
 -/
+
+@[expose] public section
 
 section IntervalGapTransport
 

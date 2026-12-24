@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Arbitrary.WeightedStates
+module
+
+public import TNLean.MPS.FundamentalTheorem.Arbitrary.WeightedStates
 
 /-!
 # Class weights
@@ -39,6 +41,8 @@ induction on the index set (`exists_modEq_of_pairwise`).
 * De las Cuevas, Cirac, Schuch, Pérez-García, arXiv:1708.00029, Eq. `eq:bdnr`, whose diagonal
   matrices `R_j` are the class weights.
 -/
+
+@[expose] public section
 
 open MPTensor
 

@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
-import TNLean.MPS.Examples.Z3.Z3AnomalousInverseFusion
-import TNLean.MPS.Examples.Z3.Z3AnomalyTreeUDU
-import TNLean.MPS.Examples.Z3.Z3AnomalyTreeUUU
-import TNLean.MPS.Examples.Z3.Z3AnomalousRepresentation
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorCohomology
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorToolkit
+module
+
+public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
+public import TNLean.MPS.Examples.Z3.Z3AnomalousInverseFusion
+public import TNLean.MPS.Examples.Z3.Z3AnomalyTreeUDU
+public import TNLean.MPS.Examples.Z3.Z3AnomalyTreeUUU
+public import TNLean.MPS.Examples.Z3.Z3AnomalousRepresentation
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorCohomology
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorToolkit
 
 /-!
 # The anomaly class of the `ℤ₃` representation `{1, U, U†}`
@@ -43,6 +45,8 @@ three-cochain of arXiv:2502.20257 used here.
 * `Z3Anomalous.family_anomalyClass_ne_zero`: the anomaly class is nonzero in
   the degree-three group cohomology `H³(ℤ₃, ℂˣ)`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

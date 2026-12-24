@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Product.OperatorProduct
+module
+
+public import TNLean.MPS.Operator.Product.OperatorProduct
 
 /-!
 # Physical adjoint of an MPO tensor
@@ -27,6 +29,8 @@ proves the corresponding word and periodic-operator identities.
 * `MPOTensor.evalWord_physicalAdjointTensor` — word evaluation under physical adjoint.
 * `MPOTensor.mpo_physicalAdjointTensor` — the periodic family is conjugate-transposed.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

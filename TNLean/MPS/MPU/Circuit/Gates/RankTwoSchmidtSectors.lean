@@ -3,17 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.InnerProductSpace.JointEigenspace
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.LinearAlgebra.Matrix.Rank
-import QICLean.Algebra.OperatorSchmidt.Basic
-import QICLean.Algebra.PartialTrace
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import QICLean.Analysis.Norm.CStarCompletion
-import QICLean.Analysis.Norm.FrobeniusHilbert
+module
+
+public import Mathlib.Analysis.InnerProductSpace.JointEigenspace
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import QICLean.Algebra.OperatorSchmidt.Basic
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import QICLean.Analysis.Norm.CStarCompletion
+public import QICLean.Analysis.Norm.FrobeniusHilbert
 
 /-!
 # Two-operator simultaneous SVD and bipartite rank-two controlled sectors
@@ -42,6 +44,8 @@ This module proves two structural lemmas for rank-two matrix product unitaries:
 Source: `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, Sections 1--2
 (Lemmas `lem:two-kraus`, `lem:bipartite-diagonal`, `lem:circle`, `lem:two-sectors`).
 -/
+
+@[expose] public section
 
 noncomputable section
 

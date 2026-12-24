@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Word.OrderedProduct
-import TNLean.MPS.Operator.Defs
-import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
+module
+
+public import QICLean.Algebra.Word.OrderedProduct
+public import TNLean.MPS.Operator.Defs
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
 
 /-!
 # Zero correlation length for MPO tensors
@@ -33,6 +35,8 @@ networks, following arXiv:1606.00608, lines 736–741.
 
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608, Section 4.3
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 

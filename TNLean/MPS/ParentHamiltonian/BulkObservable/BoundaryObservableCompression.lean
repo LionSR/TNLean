@@ -3,19 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.Algebra.InstanceShortcuts
-import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableInsertion
-import QICLean.Analysis.Projection.InjectiveRangeProjector
-import Mathlib.Topology.Order.Basic
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.GramInverseConvergence
-import TNLean.MPS.ParentHamiltonian.BulkObservable.BoundaryCrossObservableCompression
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.LinearAlgebra.DFinsupp
-import QICLean.Analysis.Projection.OverlapMatrix
-import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
-import Mathlib.Analysis.SpecificLimits.Basic
-import QICLean.Analysis.Projection.ProjectorSumConvergence
-import TNLean.MPS.CanonicalForm.BNT.Separation
+module
+
+public import TNLean.Algebra.InstanceShortcuts
+public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableInsertion
+public import QICLean.Analysis.Projection.InjectiveRangeProjector
+public import Mathlib.Topology.Order.Basic
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GramInverseConvergence
+public import TNLean.MPS.ParentHamiltonian.BulkObservable.BoundaryCrossObservableCompression
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.LinearAlgebra.DFinsupp
+public import QICLean.Analysis.Projection.OverlapMatrix
+public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import QICLean.Analysis.Projection.ProjectorSumConvergence
+public import TNLean.MPS.CanonicalForm.BNT.Separation
 
 /-!
 # Scalar compression of an interior observable to a primitive MPS ground space
@@ -49,6 +51,8 @@ arXiv:cond-mat/9410110, lines 2649--2675. The theorem concerns the joint
 finite-chain ground space and does not infer finite-chain uniqueness or
 purity of a completed state.
 -/
+
+@[expose] public section
 
 open MPTensor
 

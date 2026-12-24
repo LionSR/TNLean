@@ -3,8 +3,10 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Algebra.Combinatorics.GeneralizeDecide
-import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2
+module
+
+public import QICLean.Algebra.Combinatorics.GeneralizeDecide
+public import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2
 
 /-!
 # Anomalous `ℤ/2 × ℤ/2` symmetry: the twelve split pair blocks of the condensation defect
@@ -85,6 +87,8 @@ The block decomposition and the gauges were first recorded in
 `Notes/OpenProblemsTN/checks/asym_z2z2_typeIII_verify.py`; they are verification records, not
 the source.
 -/
+
+@[expose] public section
 
 noncomputable section
 

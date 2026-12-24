@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Unitary.IsometricFrameEmbedding
-import TNLean.MPS.FundamentalTheorem.Sectors.Presentation
-import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
-import TNLean.MPS.Tensor.DirectSum.MatchedBlocks
+module
+
+public import QICLean.Algebra.Unitary.IsometricFrameEmbedding
+public import TNLean.MPS.FundamentalTheorem.Sectors.Presentation
+public import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
+public import TNLean.MPS.Tensor.DirectSum.MatchedBlocks
 
 /-!
 # The Fundamental Theorem with unitary similarities
@@ -30,6 +32,8 @@ nonzero block coefficients, following the convention documented in
   1167--1199.
 * arXiv:2011.12127, Theorem 4.4 and Corollary 4.5.
 -/
+
+@[expose] public section
 
 open MPTensor
 

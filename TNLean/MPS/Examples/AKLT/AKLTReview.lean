@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Unitary.SingletMatrix
-import TNLean.MPS.Tensor.Physical.PhysicalRotation
-import TNLean.MPS.Tensor.Words.ScaledNormality
-import TNLean.MPS.Examples.AKLT.AKLTParentHamiltonian
-import TNLean.MPS.Examples.AKLT.AKLTRotation
-import TNLean.MPS.Transfer.Scaling
-import TNLean.MPS.Symmetry.OnSite.SymmetricMPS
+module
+
+public import QICLean.Algebra.Unitary.SingletMatrix
+public import TNLean.MPS.Tensor.Physical.PhysicalRotation
+public import TNLean.MPS.Tensor.Words.ScaledNormality
+public import TNLean.MPS.Examples.AKLT.AKLTParentHamiltonian
+public import TNLean.MPS.Examples.AKLT.AKLTRotation
+public import TNLean.MPS.Transfer.Scaling
+public import TNLean.MPS.Symmetry.OnSite.SymmetricMPS
 
 /-!
 # AKLT: the review's singlet-bond tensor and its Pauli form
@@ -74,6 +76,8 @@ for `|+⟩ = -i(|-1⟩+|+1⟩)/√2`. Documented in
 - I. Affleck, T. Kennedy, E. H. Lieb, H. Tasaki, *Rigorous results on valence-bond ground
   states in antiferromagnets*, Phys. Rev. Lett. 59, 799 (1987)
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -235,7 +239,7 @@ theorem rotatePhysical_akltRMPBasisFixed :
 /-! ### Bridge to `akltTensor` -/
 
 /-- The scalar `√3/√2` relating `akltTensor` to the review's normalization. -/
-private def rmpScale : ℂ := ↑(Real.sqrt 3) / ↑(Real.sqrt 2)
+def rmpScale : ℂ := ↑(Real.sqrt 3) / ↑(Real.sqrt 2)
 
 private lemma rmpScale_ne_zero : rmpScale ≠ 0 := div_ne_zero sqrt3_ne_zero sqrt2_ne_zero
 

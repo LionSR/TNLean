@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.NestedPatches.AdaptivePatchConstraintFromAreaLaw
-import TNLean.PEPS.Approximation.NestedPatches.RangeNestedPatchEnergy
-import TNLean.PEPS.AreaLaw.RangeSquareGroundState
+module
+
+public import TNLean.PEPS.Approximation.NestedPatches.AdaptivePatchConstraintFromAreaLaw
+public import TNLean.PEPS.Approximation.NestedPatches.RangeNestedPatchEnergy
+public import TNLean.PEPS.AreaLaw.RangeSquareGroundState
 
 /-!
 # Adaptive square patches at interaction range `R`
@@ -31,6 +33,8 @@ as in *A two-dimensional area law from a global spectral gap*, `eq:hamiltonian`;
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Independently formalized from the manuscripts; no upstream Lean text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (dependentRegionCylinder)
 open Real (regularizedPatchRadiusExponent)

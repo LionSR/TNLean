@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesOpenGap
+module
+
+public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesOpenGap
 
 /-!
 # General Multi-Species Periodic PVBS: Zero-Parameter Elimination and Vacuum Uniqueness
@@ -31,6 +33,8 @@ complex parameter vector `q : Fin n → ℂ`:
 - S. Bachmann and B. Nachtergaele, "Product Vacua with Boundary States and the Classification of
   Gapped Phases", Comm. Math. Phys. 329, 509–544 (2014), arXiv:1212.3718, Sections 2–3.
 -/
+
+@[expose] public section
 
 noncomputable section
 

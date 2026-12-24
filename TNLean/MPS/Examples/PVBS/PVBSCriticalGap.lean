@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.PVBS.PVBSCriticalMagnon
-import QICLean.Analysis.Real.CycleLaplacianFourier
+module
+
+public import TNLean.MPS.Examples.PVBS.PVBSCriticalMagnon
+public import QICLean.Analysis.Real.CycleLaplacianFourier
 
 /-!
 # Thermodynamic gaplessness of the critical PVBS parent
@@ -24,6 +26,8 @@ No vanishing finite-volume gap above the enlarged critical kernel is asserted.
 The Hamiltonian is the Hamiltonian of the parent interaction on the ring
 (`parentRingInteraction`), acting through `Matrix.toEuclideanLin`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators InnerProductSpace ComplexOrder
 

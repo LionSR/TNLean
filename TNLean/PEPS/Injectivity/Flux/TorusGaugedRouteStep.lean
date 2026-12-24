@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Flux.TorusTranslatedFluxMove
-import TNLean.PEPS.Injectivity.Flux.TorusVerticalFluxMove
-import TNLean.PEPS.Injectivity.Flux.RegularGaugedCyclePhysicalPermutation
+module
+
+public import TNLean.PEPS.Graph.Region.RegionBonds
+public import TNLean.PEPS.Injectivity.Flux.TorusTranslatedFluxMove
+public import TNLean.PEPS.Injectivity.Flux.TorusVerticalFluxMove
+public import TNLean.PEPS.Injectivity.Flux.RegularGaugedCyclePhysicalPermutation
 
 /-!
 # All four elementary original-spin route operations
@@ -26,6 +29,8 @@ crossing presentations or establish the prescribed four-endpoint braid. See
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 
 noncomputable section
@@ -42,10 +47,11 @@ Source: SCP10, Theorem 6.16, lines 2271–2305. -/
 def torusRouteStepRegion (horizontal : Bool) (p : X) : Finset X :=
   if horizontal then translatedTwoPlaquetteRegion p else verticalTwoPlaquetteRegion p
 
-private abbrev R (horizontal : Bool) (p : X) := torusRouteStepRegion horizontal p
-private abbrev RV (horizontal : Bool) (p : X) := {x : X // x ∈ R horizontal p}
+local notation "R" => torusRouteStepRegion
 
-private def gaugedRegionAssignment (S : Finset X) (base : Edge Γₜ → G)
+/-- The bond labels `base` inside the region `S`, transformed by the vertex labels `k`, and one
+outside. -/
+def gaugedRegionAssignment (S : Finset X) (base : Edge Γₜ → G)
     (k : {x : X // x ∈ S} → G) (e : Edge Γₜ) : G :=
   if h : e.val.1 ∈ S ∧ e.val.2 ∈ S then
     k ⟨e.val.2, h.right⟩ * base e * (k ⟨e.val.1, h.left⟩)⁻¹
@@ -55,14 +61,14 @@ private def gaugedRegionAssignment (S : Finset X) (base : Edge Γₜ → G)
 Source: SCP10, accessible coordinates and Theorem 6.16,
 lines 1765–1920 and 2271–2305. -/
 def torusRouteStepAssignment (horizontal : Bool) (p : X)
-    (k : RV horizontal p → G) (extend : Bool) (g : G) (e : Edge Γₜ) : G :=
+    (k : RegionVertex (R horizontal p) → G) (extend : Bool) (g : G) (e : Edge Γₜ) : G :=
   gaugedRegionAssignment (R horizontal p)
     (if horizontal then torusTranslatedFluxAssignment p extend g
       else torusVerticalFluxAssignment p extend g) k e
 
 private theorem gaugedRegionAssignment_one_of_treeCycle
     (S : Finset X) (T : SimpleGraph {x : X // x ∈ S}) [DecidableRel T.Adj]
-    (u : Edge Γₜ → G) (ω : RegionCycleEdge (Γ := Γₜ) S T → G)
+    (u : Edge Γₜ → G) (ω : RegionCycleEdge Γₜ S T → G)
     (hu : u = regularTreeCycleAssignment S T ω) :
     gaugedRegionAssignment S u (fun _ => 1) = u := by
   classical
@@ -99,7 +105,7 @@ private theorem exists_unitary_torusGaugedTwoChordMove
     (ha : IsGIsometric (torusLegRep (leftRegularMatrix G)) (siteMap a))
     (S : Finset X) (T : SimpleGraph {x : X // x ∈ S}) [DecidableRel T.Adj]
     (hTle : T ≤ (Γₜ).induce (S : Set X)) (hTtree : T.IsTree) (root : {x : X // x ∈ S})
-    (e₀ e₁ : RegionCycleEdge (Γ := Γₜ) S T) (hne : e₀ ≠ e₁)
+    (e₀ e₁ : RegionCycleEdge Γₜ S T) (hne : e₀ ≠ e₁)
     (base : Bool → G → Edge Γₜ → G) (elem : G → G)
     (hbase : ∀ b g, base b g = regularTreeCycleAssignment S T
       (fun e => if e = e₀ ∨ (b = true ∧ e = e₁) then elem g else 1)) :
@@ -131,7 +137,7 @@ private theorem exists_unitary_torusGaugedTwoChordMove
           (regularRegionBondExtension S
             (gaugedRegionAssignment S (base (!reverse) g) k) u))) := by
   classical
-  let ω := fun (b : Bool) (g : G) (e : RegionCycleEdge (Γ := Γₜ) S T) =>
+  let ω := fun (b : Bool) (g : G) (e : RegionCycleEdge Γₜ S T) =>
     if e = e₀ ∨ (b = true ∧ e = e₁) then elem g else 1
   have hm (g : G) : regularTwoCycleMove e₀ e₁ hne (ω false g) = ω true g := by
     simpa [ω] using regularTwoCycleMove_single e₀ e₁ hne (elem g)
@@ -166,11 +172,11 @@ private theorem exists_unitary_torusRouteStep
     {a : G → G → G → G → Fin d → ℂ}
     (ha : IsGIsometric (torusLegRep (leftRegularMatrix G)) (siteMap a))
     (horizontal : Bool) (p : X) :
-    ∃ W : Matrix (RV horizontal p → Fin d) (RV horizontal p → Fin d) ℂ,
-      W ∈ Matrix.unitaryGroup (RV horizontal p → Fin d) ℂ ∧
+    ∃ W : Matrix (RegionVertex (R horizontal p) → Fin d) (RegionVertex (R horizontal p) → Fin d) ℂ,
+      W ∈ Matrix.unitaryGroup (RegionVertex (R horizontal p) → Fin d) ℂ ∧
       ManyBody.place («X» := fun _ ↦ Fin _) (R horizontal p) W ∈
           Matrix.unitaryGroup (X → Fin d) ℂ ∧
-      (∀ (k : RV horizontal p → G) (reverse : Bool) (g : G) (u : Edge Γₜ → G)
+      (∀ (k : RegionVertex (R horizontal p) → G) (reverse : Bool) (g : G) (u : Edge Γₜ → G)
         (θ : {e : Edge Γₜ // ManyBody.IsRegionBoundaryEdge (R horizontal p) e} → G),
         (if reverse then W.conjTranspose else W) *ᵥ
           openRegionWeight (groupBondTensor (regularTwistedSite
@@ -183,7 +189,7 @@ private theorem exists_unitary_torusRouteStep
           (regularRegionBondExtension (R horizontal p)
             (torusRouteStepAssignment horizontal p k (!reverse) g) u))) (R horizontal p)
           (fun f => Fintype.equivFin G (θ f))) ∧
-      ∀ (k : RV horizontal p → G) (reverse : Bool) (g : G) (u : Edge Γₜ → G),
+      ∀ (k : RegionVertex (R horizontal p) → G) (reverse : Bool) (g : G) (u : Edge Γₜ → G),
         (if reverse then
             (ManyBody.place («X» := fun _ ↦ Fin _) (R horizontal p) W).conjTranspose
           else ManyBody.place («X» := fun _ ↦ Fin _) (R horizontal p) W) *ᵥ
@@ -222,14 +228,14 @@ theorem IsGIsometric.exists_unitary_torusRouteSteps
     {a : G → G → G → G → Fin d → ℂ}
     (ha : IsGIsometric (torusLegRep (leftRegularMatrix G)) (siteMap a)) :
     ∃ W : (horizontal : Bool) → (p : X) →
-        Matrix (RV horizontal p → Fin d)
-          (RV horizontal p → Fin d) ℂ,
+        Matrix (RegionVertex (R horizontal p) → Fin d)
+          (RegionVertex (R horizontal p) → Fin d) ℂ,
       ∀ (horizontal : Bool) (p : X),
         W horizontal p ∈
-        Matrix.unitaryGroup (RV horizontal p → Fin d) ℂ ∧
+        Matrix.unitaryGroup (RegionVertex (R horizontal p) → Fin d) ℂ ∧
       ManyBody.place («X» := fun _ ↦ Fin _) (R horizontal p) (W horizontal p) ∈
           Matrix.unitaryGroup (X → Fin d) ℂ ∧
-      (∀ (k : RV horizontal p → G) (reverse : Bool) (g : G) (u : Edge Γₜ → G)
+      (∀ (k : RegionVertex (R horizontal p) → G) (reverse : Bool) (g : G) (u : Edge Γₜ → G)
         (θ : {e : Edge Γₜ // ManyBody.IsRegionBoundaryEdge (R horizontal p) e} → G),
         (if reverse then (W horizontal p).conjTranspose else W horizontal p) *ᵥ
           openRegionWeight (groupBondTensor (regularTwistedSite
@@ -242,7 +248,7 @@ theorem IsGIsometric.exists_unitary_torusRouteSteps
           (regularRegionBondExtension (R horizontal p)
             (torusRouteStepAssignment horizontal p k (!reverse) g) u))) (R horizontal p)
           (fun f => Fintype.equivFin G (θ f))) ∧
-      ∀ (k : RV horizontal p → G) (reverse : Bool) (g : G) (u : Edge Γₜ → G),
+      ∀ (k : RegionVertex (R horizontal p) → G) (reverse : Bool) (g : G) (u : Edge Γₜ → G),
         (if reverse then
             (ManyBody.place («X» := fun _ ↦ Fin _) (R horizontal p) (W horizontal p)).conjTranspose
           else ManyBody.place («X» := fun _ ↦ Fin _) (R horizontal p) (W horizontal p)) *ᵥ

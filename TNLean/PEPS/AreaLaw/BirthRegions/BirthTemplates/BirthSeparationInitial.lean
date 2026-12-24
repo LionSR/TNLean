@@ -3,18 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationNormalization
-import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationRepair
-import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairInduction
-import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationAtoms
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRunContacts
-import QICLean.ManyBody.Sites.Template.Polygons
-import TNLean.PEPS.AreaLaw.BirthRegions.Layers.AdjacentScales
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellContacts
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.ElementarySideReciprocity
-import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.InitialRegions
-import QICLean.ManyBody.Sites.Template.Rows
-import TNLean.PEPS.AreaLaw.BirthRegions.Stars.InitialStars
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationNormalization
+public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationRepair
+public import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairInduction
+public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationAtoms
+public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRunContacts
+public import QICLean.ManyBody.Sites.Template.Polygons
+public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.AdjacentScales
+public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellContacts
+public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.ElementarySideReciprocity
+public import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.InitialRegions
+public import QICLean.ManyBody.Sites.Template.Rows
+public import TNLean.PEPS.AreaLaw.BirthRegions.Stars.InitialStars
 
 /-!
 # Birth separation of the initial belt tiles
@@ -55,6 +57,8 @@ identifiers, lines 563–571.
 Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (boundaryEndpoints dyadicCell dyadicCell_subset_dyadicLayer_of_mem_fineLayerIndices
   dyadicLayer fineLayerIndices)

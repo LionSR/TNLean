@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockedGroundSpaceTransport
-import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
-import TNLean.QCA.QuasiLocal.BlockingIntervalCoordinates
-import TNLean.QCA.State.BlockingStateTransport
+module
+
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockedGroundSpaceTransport
+public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
+public import TNLean.QCA.QuasiLocal.BlockingIntervalCoordinates
+public import TNLean.QCA.State.BlockingStateTransport
 
 /-!
 # Ground-space projection observables under physical blocking
@@ -30,6 +32,8 @@ arXiv:cond-mat/9410110, lines 825--836 and Section 3. These are exact
 coordinate consequences of site regrouping, not a classification of
 periodic GVBS presentations.
 -/
+
+@[expose] public section
 
 open SpinChain WithLp
 

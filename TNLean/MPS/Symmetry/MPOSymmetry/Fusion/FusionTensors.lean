@@ -3,11 +3,13 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Tensor.Reduction.ReductionUniqueness
-import TNLean.MPS.FundamentalTheorem.OperatorProduct.MPOProduct
-import TNLean.MPS.FundamentalTheorem.OperatorProduct.NIMRep
-import TNLean.MPS.Operator.PairAlphabet
-import QICLean.Kraus.BlockingTransfer
+module
+
+public import TNLean.MPS.Tensor.Reduction.ReductionUniqueness
+public import TNLean.MPS.FundamentalTheorem.OperatorProduct.MPOProduct
+public import TNLean.MPS.FundamentalTheorem.OperatorProduct.NIMRep
+public import TNLean.MPS.Operator.PairAlphabet
+public import QICLean.Kraus.BlockingTransfer
 
 /-!
 # Fusion tensors and action tensors of matrix product operator algebras
@@ -70,6 +72,8 @@ periodic-boundary relation `O_a ψ_{A_x} = ∑_y M_{a,x}^y ψ_{A_y}` (lines 567-
   J. I. Cirac, *A generalization of the injectivity condition for projected entangled pair
   states*
 -/
+
+@[expose] public section
 
 open MPTensor
 

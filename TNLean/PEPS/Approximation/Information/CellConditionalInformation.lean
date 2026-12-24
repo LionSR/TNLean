@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Information.CoarseInformation
-import TNLean.PEPS.Approximation.Cells.CellTwoFamilyPartition
-import TNLean.PEPS.Approximation.Information.ConditionalTwoFamilies
-import QICLean.ManyBody.Sites.Template.OrderedTwoFamilyPartitionComap
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+module
+
+public import TNLean.PEPS.Approximation.Information.CoarseInformation
+public import TNLean.PEPS.Approximation.Cells.CellTwoFamilyPartition
+public import TNLean.PEPS.Approximation.Information.ConditionalTwoFamilies
+public import QICLean.ManyBody.Sites.Template.OrderedTwoFamilyPartitionComap
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # Conditional information of a physical cell
@@ -39,6 +41,8 @@ supplies the range-`R` estimate with any clearance above `2R + 10` and template 
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (OrderedTwoFamilyPartition integerPoint)
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensityParameters
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensityApproximation
-import QICLean.Spectral.LowEnergy.WindowExtraction
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensityParameters
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensityApproximation
+public import QICLean.Spectral.LowEnergy.WindowExtraction
 
 /-!
 # Bandwidth-uniform reference bonds and scalar helpers for low-density trees
@@ -20,6 +22,8 @@ soft-`Generate` merge trees, and the low-density query-program stack.
 Source: ALVV, arXiv:1602.08828v2, Theorems `thm:al-ld` (lines 1096–1105) and `t:alg2`
 (lines 1869–1878).
 -/
+
+@[expose] public section
 
 open scoped BigOperators TensorProduct ComplexOrder MatrixOrder InnerProductSpace
 open scoped Matrix.Norms.L2Operator

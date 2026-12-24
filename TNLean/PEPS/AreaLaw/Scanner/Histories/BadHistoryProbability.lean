@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Scanner.Histories.AncestryCover
-import TNLean.PEPS.AreaLaw.Scanner.Histories.PhysicalChargeAncestry
-import TNLean.PEPS.AreaLaw.Scanner.Histories.SelectedChainProbability
+module
+
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.AncestryCover
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.PhysicalChargeAncestry
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.SelectedChainProbability
 
 /-!
 # A finite bad-endpoint probability bound
@@ -22,6 +24,8 @@ over times and compact endpoints, and quantum transported weights are separate.
 Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 `08-scanner.tex`, lines 286–329, at `openai/math@adc7f124`.
 -/
+
+@[expose] public section
 
 open ManyBody (card_nearbyChargeLabels_planeDomainGraph_le recentChargeTimes)
 

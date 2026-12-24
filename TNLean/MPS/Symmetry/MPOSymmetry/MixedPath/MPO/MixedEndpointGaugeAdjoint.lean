@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Boundary.NormalAdjointBoundary
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedParentCommutation
+module
+
+public import TNLean.MPS.Operator.Boundary.NormalAdjointBoundary
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedParentCommutation
 
 /-!
 # Gauge-covariant adjoint closure and non-self-dual family commutation
@@ -44,6 +46,8 @@ derived from endpoint unitarity or periodic adjoint duality alone; see
 Source context: Garre-Rubio–Lootens–Molnár, arXiv:2203.12563v3, Section 5,
 `REsubmission.tex`, lines 1600–1631 and 1687–1692.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

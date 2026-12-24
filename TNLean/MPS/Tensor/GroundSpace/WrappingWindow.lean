@@ -3,7 +3,9 @@ Copyright (c) 2025 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.GroundSpace.WrappingWindowLastSiteFactorization
+module
+
+public import TNLean.MPS.Tensor.GroundSpace.WrappingWindowLastSiteFactorization
 
 /-!
 # Periodic boundary closure for MPS chains
@@ -55,6 +57,8 @@ comparison.
   Section IV.C, lines 1976--2094
 * [FNW92] Sections 3–4
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

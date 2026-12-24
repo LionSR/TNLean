@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Guides.DyadicEventScheduleOrder
-import TNLean.PEPS.Approximation.Protocol.DyadicLevelEvents
+module
+
+public import TNLean.PEPS.Approximation.Guides.DyadicEventScheduleOrder
+public import TNLean.PEPS.Approximation.Protocol.DyadicLevelEvents
 
 /-!
 # The memory of the dyadic protocol between events
@@ -32,6 +34,8 @@ The holes of a block guide sit at grid corners of the closed root square
   guides (lines 60–100), the holes and their resizes (lines 102–133), and the memory of the
   protocol (lines 653–667).
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits SquareLatticeVertex)
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Torus.TorusTranslation
-import TNLean.PEPS.Tensor.Network.IsoTransport
-import TNLean.PEPS.Tensor.Region.RegionTransport
+module
+
+public import TNLean.PEPS.Graph.Torus.TorusTranslation
+public import TNLean.PEPS.Tensor.Network.IsoTransport
+public import TNLean.PEPS.Tensor.Region.RegionTransport
 
 /-!
 # Translation-invariant PEPS tensors on the torus
@@ -38,6 +40,8 @@ constancy on each orientation class is `TorusUniformBondDim` below.
   Theorem 3, lines 1407--1572 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

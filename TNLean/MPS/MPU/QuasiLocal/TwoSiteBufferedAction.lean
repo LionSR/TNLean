@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.QuasiLocal.FiniteChainConjugation
-import TNLean.MPS.MPU.QuasiLocal.TwoSiteFiniteHeisenberg
-import TNLean.QCA.QuasiLocal.QuasiLocal
-import TNLean.QCA.QuasiLocal.SiteQuasiLocalCommutant
+module
+
+public import TNLean.MPS.MPU.QuasiLocal.FiniteChainConjugation
+public import TNLean.MPS.MPU.QuasiLocal.TwoSiteFiniteHeisenberg
+public import TNLean.QCA.QuasiLocal.QuasiLocal
+public import TNLean.QCA.QuasiLocal.SiteQuasiLocalCommutant
 
 /-!
 # Canonical buffered local action of supplied MPU standard form
@@ -25,6 +27,8 @@ positive block length and supplied two-site standard-form data. They derive forw
 compatibility. A general matrix product unitary is treated in `SpinChain.exists_isQCA_of_isMPU`;
 see `docs/paper-gaps/mpu_qca_complete_block_heisenberg_scope.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

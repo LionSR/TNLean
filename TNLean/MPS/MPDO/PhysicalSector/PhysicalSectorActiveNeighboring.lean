@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.PhysicalSector.NeighboringPreparation
-import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorActiveRestriction
-import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalIsometricEmbedding
-import TNLean.MPS.MPDO.PhysicalSector.PhysicalSupportRestrictionComparison
-import TNLean.MPS.Operator.PairAlphabet
+module
+
+public import TNLean.MPS.Operator.PhysicalSector.NeighboringPreparation
+public import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorActiveRestriction
+public import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalIsometricEmbedding
+public import TNLean.MPS.MPDO.PhysicalSector.PhysicalSupportRestrictionComparison
+public import TNLean.MPS.Operator.PairAlphabet
 
 /-!
 # Neighboring operators after active physical restriction
@@ -55,6 +57,8 @@ role is to test the representativewise conclusion of Theorem 4.9(iv), lines
 864--889, after the physical-support restriction used in Appendix C.2, lines
 1680--1691 and 1733--1770.
 -/
+
+@[expose] public section
 
 section
 

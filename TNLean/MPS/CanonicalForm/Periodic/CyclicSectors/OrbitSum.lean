@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.FixedAdjoint
+module
+
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.FixedAdjoint
 
 /-!
 # Sector irreducibility: orbit-sum lemmas
@@ -26,6 +28,8 @@ sum of a cyclic sector projection is `1`.
 
 matrix product states, cyclic sectors, orbit sums
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder MatrixOrder
 open Matrix Finset Complex

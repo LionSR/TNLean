@@ -3,17 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.LinearAlgebra.DFinsupp
-import QICLean.Analysis.Projection.OverlapMatrix
-import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
-import QICLean.Analysis.Projection.ProjectorSumConvergence
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorOverlap
-import Mathlib.Analysis.SpecificLimits.Basic
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockGroundSpaceOverlap
-import TNLean.MPS.ParentHamiltonian.ProjectorDefect.C3Threshold
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
-import TNLean.MPS.CanonicalForm.BNT.Separation
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.LinearAlgebra.DFinsupp
+public import QICLean.Analysis.Projection.OverlapMatrix
+public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
+public import QICLean.Analysis.Projection.ProjectorSumConvergence
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorOverlap
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockGroundSpaceOverlap
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.C3Threshold
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
+public import TNLean.MPS.CanonicalForm.BNT.Separation
 
 /-!
 # Joint projectors on overlapping MPS intervals
@@ -47,6 +49,8 @@ long. The nonzero block weights do not affect the interval ground spaces.
 This is the estimate from Nachtergaele, arXiv:cond-mat/9410110, Section 6,
 Lemma `commutation` (ii), applied to the ground spaces of the direct sum.
 -/
+
+@[expose] public section
 
 open MPTensor
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Normal.NormalEdgeGauge
-import TNLean.PEPS.FundamentalTheorem.Injective.OneVertexComparison
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Normal.NormalEdgeGauge
+public import TNLean.PEPS.FundamentalTheorem.Injective.OneVertexComparison
 
 /-!
 # Region-level matrix insertion for the normal PEPS Fundamental Theorem
@@ -46,6 +48,8 @@ The development mirrors the edge-level chain piece by piece:
   complement) and lines 1475--1500 (each blocked region compared as an injective
   block).
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

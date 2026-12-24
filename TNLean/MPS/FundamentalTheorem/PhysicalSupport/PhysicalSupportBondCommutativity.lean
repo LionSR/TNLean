@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.KrausMap.SingleKrausPositivity
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import TNLean.MPS.Operator.Simple.PlaceAlongRingWindowTwoSite
-import TNLean.MPS.FundamentalTheorem.PhysicalSupport.PhysicalSupportBondTransport
+module
+
+public import QICLean.Channel.KrausMap.SingleKrausPositivity
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import TNLean.MPS.Operator.Simple.PlaceAlongRingWindowTwoSite
+public import TNLean.MPS.FundamentalTheorem.PhysicalSupport.PhysicalSupportBondTransport
 
 /-!
 # Commuting bonds on an isometric physical support
@@ -29,6 +31,8 @@ It also contains the following results.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Appendix C.2, equations `PjKiPj` and `generateMPDO`, lines 1733--1770
 -/
+
+@[expose] public section
 
 section IsometricAdjacentBondTransport
 

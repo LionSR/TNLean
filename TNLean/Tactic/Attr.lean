@@ -3,13 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Tactic.Attr.Register
+module
+
+public import Mathlib.Tactic.Attr.Register
 
 /-!
 # Simp attributes for tensor-network proofs
 
 This file registers simp sets independently of their rewriting lemmas.
 -/
+
+@[expose] public section
 
 /-- Move scalars out of matrix products and cancel nested reciprocal scalar actions.
 

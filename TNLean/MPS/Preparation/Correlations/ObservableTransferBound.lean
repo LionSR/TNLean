@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Physical.Blocking
-import TNLean.MPS.CanonicalForm.Correlation.CorrelatorFiniteSize
-import QICLean.Analysis.Norm.MatrixOperatorSpace
+module
+
+public import TNLean.MPS.Tensor.Physical.Blocking
+public import TNLean.MPS.CanonicalForm.Correlation.CorrelatorFiniteSize
+public import QICLean.Analysis.Norm.MatrixOperatorSpace
 
 /-!
 # Inserted transfer maps are bounded independently of the block length
@@ -27,6 +29,8 @@ independent of the size of the support".
 * `norm_toContinuousLinearMap_physicalObservableTransfer_le`: `‖E_X‖ ≤ D³ ‖X‖` for the
   `ℓ^∞` operator norm on `D × D` matrices.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators InnerProductSpace Matrix.Norms.Operator
 

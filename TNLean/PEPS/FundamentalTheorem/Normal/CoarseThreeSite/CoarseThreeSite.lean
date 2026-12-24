@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Region.UnionInjectivity
-import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockRangeCoincidence
-import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.CoefficientTransfer
-import TNLean.PEPS.FundamentalTheorem.Injective.EdgeMiddlePhysical
+module
+
+public import TNLean.PEPS.Injectivity.Region.UnionInjectivity
+public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockRangeCoincidence
+public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.CoefficientTransfer
+public import TNLean.PEPS.FundamentalTheorem.Injective.EdgeMiddlePhysical
 
 /-!
 # The coarse three-site tensor for the normal PEPS theorem
@@ -42,6 +44,8 @@ surjection.
   Theorem 3, lines 1449--1500 (the blocking) and lines 254--583 (the injective
   three-site comparison applied to the blocked chain)](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

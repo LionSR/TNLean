@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
-import TNLean.MPS.AreaLaw.ChebyshevAGSP.SpectralCluster
-import QICLean.ManyBody.Hamiltonian.Chain.GapUpperBound
-import QICLean.Spectral.LowEnergy.Coordinates
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+module
+
+public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+public import TNLean.MPS.AreaLaw.ChebyshevAGSP.SpectralCluster
+public import QICLean.ManyBody.Hamiltonian.Chain.GapUpperBound
+public import QICLean.Spectral.LowEnergy.Coordinates
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # The AKLV physical robustness bound at logarithmic and polynomial thresholds
@@ -37,6 +39,8 @@ from its actual aggregate sum. Both corrections are recorded in the same note.
 The spectral comparison also uses the corrected window count documented at
 https://sirui-lu.com/QICLean/paper-gaps/alvv16_hard_truncation_windows.pdf.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 

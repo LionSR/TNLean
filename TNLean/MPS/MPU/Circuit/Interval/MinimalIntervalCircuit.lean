@@ -3,19 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.Interval.MinimalIntervalColumns
-import QICLean.Circuit.Geometry.Graph
-import QICLean.Circuit.Model.CleanWorkspace
-import TNLean.MPS.MPU.Circuit.Bounds.TreeAmplificationGateBounds
-import TNLean.MPS.MPU.Circuit.Interval.IntervalInputRegrouping
-import TNLean.MPS.MPU.Circuit.Interval.MinimalEncodedParentColumns
-import TNLean.MPS.MPU.Circuit.Registers.IntervalMergingSupport
-import TNLean.MPS.MPU.Circuit.Interval.EncodedJointColumns
-import TNLean.MPS.MPU.Circuit.Interval.IntervalJointSuffixFactorization
-import TNLean.MPS.MPU.Circuit.Interval.JoiningSpectatorColumns
-import TNLean.MPS.MPU.Circuit.Interval.MinimalCutJoiningParent
-import TNLean.MPS.MPU.Circuit.Merging.PermutedEncodedMergingCircuit
-import TNLean.MPS.MPU.Circuit.Bounds.UniformCircuitResourceBounds
+module
+
+public import TNLean.MPS.MPU.Circuit.Interval.MinimalIntervalColumns
+public import QICLean.Circuit.Geometry.Graph
+public import QICLean.Circuit.Model.CleanWorkspace
+public import TNLean.MPS.MPU.Circuit.Bounds.TreeAmplificationGateBounds
+public import TNLean.MPS.MPU.Circuit.Interval.IntervalInputRegrouping
+public import TNLean.MPS.MPU.Circuit.Interval.MinimalEncodedParentColumns
+public import TNLean.MPS.MPU.Circuit.Registers.IntervalMergingSupport
+public import TNLean.MPS.MPU.Circuit.Interval.EncodedJointColumns
+public import TNLean.MPS.MPU.Circuit.Interval.IntervalJointSuffixFactorization
+public import TNLean.MPS.MPU.Circuit.Interval.JoiningSpectatorColumns
+public import TNLean.MPS.MPU.Circuit.Interval.MinimalCutJoiningParent
+public import TNLean.MPS.MPU.Circuit.Merging.PermutedEncodedMergingCircuit
+public import TNLean.MPS.MPU.Circuit.Bounds.UniformCircuitResourceBounds
 
 /-!
 # Circuit implementations of the actual minimal intervals
@@ -47,6 +49,8 @@ It also contains the following results.
 * `MPUCircuit.exists_minimalInterval_merging_circuit`: exact circuits merging the actual minimal
   intervals.
 -/
+
+@[expose] public section
 
 open ManyBody (interval cutMatrix cutRank RegionConfig ComplConfig)
 

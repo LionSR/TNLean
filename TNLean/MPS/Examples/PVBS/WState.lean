@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.OpenBoundary
+module
+
+public import TNLean.MPS.Tensor.OpenBoundary
 
 /-!
 # W state: the open-boundary Matrix Product State
@@ -41,6 +43,8 @@ every `N`. The review's remark that this representation is not translationally i
   Verstraete, *Matrix product states and projected entangled pair states: Concepts,
   symmetries, theorems*
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

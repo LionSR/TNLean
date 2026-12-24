@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Arbitrary.ArbitraryTensor
-import TNLean.MPS.Tensor.DirectSum.BlockAssembly
-import TNLean.MPS.FundamentalTheorem.Arbitrary.GaugeConversions
-import TNLean.MPS.Operator.Product.OperatorProduct
+module
+
+public import TNLean.MPS.FundamentalTheorem.Arbitrary.ArbitraryTensor
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import TNLean.MPS.FundamentalTheorem.Arbitrary.GaugeConversions
+public import TNLean.MPS.Operator.Product.OperatorProduct
 
 /-!
 # Block permutations of weighted direct sums, and their complete reducibility
@@ -46,6 +48,8 @@ blockwise structure of `Z` in that theorem is not stated here.
 * De las Cuevas, Cirac, Schuch, Pérez-García, arXiv:1708.00029, Definition (Irreducible form),
   lines 249–262, and `thm:bdequal`, lines 643–656.
 -/
+
+@[expose] public section
 
 open MPTensor
 

@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.SourceBootstrapEntropy
-import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.RectangleSourceEntropy
-import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.RectangleBootstrapGeometry
-import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.ExponentBootstrap
-import QICLean.ManyBody.Sites.Dyadic.CellCounting
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.InitialBoxEstimate
+module
+
+public import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.SourceBootstrapEntropy
+public import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.RectangleSourceEntropy
+public import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.RectangleBootstrapGeometry
+public import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.ExponentBootstrap
+public import QICLean.ManyBody.Sites.Dyadic.CellCounting
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.InitialBoxEstimate
 
 /-!
 # The physical safe-box exponent bootstrap
@@ -33,6 +35,8 @@ It also contains the following results.
 * `TNLean.PEPS.AreaLaw.exists_regionEntropy_safe_rect_le_boxError`: the physical entropy bound for
   safe rectangles.
 -/
+
+@[expose] public section
 
 section BoxEntropySupremum
 

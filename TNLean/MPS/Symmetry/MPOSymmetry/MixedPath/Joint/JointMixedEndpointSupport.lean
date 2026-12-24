@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointFamily
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointInsertedOpenKernel
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointFamily
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointInsertedOpenKernel
 
 /-!
 # Joint supports of the actual mixed block family
@@ -18,6 +20,8 @@ kernels, with continuous orthogonal projectors at every fixed chain length.
 Source: GLM23, arXiv:2203.12563, Section 5, lines 1695–1777.
 These finite-volume statements assert neither a uniform gap nor MPO symmetry.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

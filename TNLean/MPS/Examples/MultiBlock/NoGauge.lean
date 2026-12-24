@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.MultiBlock.Periodic
+module
+
+public import TNLean.MPS.Examples.MultiBlock.Periodic
 
 /-!
 # Same word traces, no gauge
@@ -28,6 +30,8 @@ under both letters of `B` is `ℂ e₁`, while `B'` has the two invariant lines 
 
 *The asymmetric fundamental theorem of matrix product states*, Example 4.5.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

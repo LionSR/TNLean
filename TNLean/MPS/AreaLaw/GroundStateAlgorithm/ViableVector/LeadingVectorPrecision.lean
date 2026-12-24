@@ -3,28 +3,30 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.BoundarySDP.ApproximateCertificates
-import QICLean.Channel.BoundarySDP.Basic
-import QICLean.Channel.BoundarySDP.CanonicalSearch
-import QICLean.Channel.BoundarySDP.CertificateRounding
-import QICLean.Channel.BoundarySDP.CertificateSearch
-import QICLean.Channel.BoundarySDP.ErrorBudgets
-import QICLean.Channel.BoundarySDP.GramMeshes
-import QICLean.Channel.BoundarySDP.InputEncoding
-import QICLean.Channel.BoundarySDP.RationalCertificateTests
-import QICLean.Channel.BoundarySDP.RationalCoordinates
-import QICLean.Channel.BoundarySDP.RationalMatrixCodes
-import QICLean.Channel.BoundarySDP.RationalMatrixHeights
-import QICLean.Channel.BoundarySDP.RationalMatrixMeshes
-import QICLean.Channel.BoundarySDP.SearchCompleteness
-import QICLean.Channel.BoundarySDP.SearchCost
-import QICLean.Channel.BoundarySDP.SearchSoundness
-import QICLean.Channel.BoundarySDP.SemidefiniteRepair
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.LeadingResidual
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ViableLeadingBounds
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalOutput
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ViableVector.CompressedSolutions
+module
+
+public import QICLean.Channel.BoundarySDP.ApproximateCertificates
+public import QICLean.Channel.BoundarySDP.Basic
+public import QICLean.Channel.BoundarySDP.CanonicalSearch
+public import QICLean.Channel.BoundarySDP.CertificateRounding
+public import QICLean.Channel.BoundarySDP.CertificateSearch
+public import QICLean.Channel.BoundarySDP.ErrorBudgets
+public import QICLean.Channel.BoundarySDP.GramMeshes
+public import QICLean.Channel.BoundarySDP.InputEncoding
+public import QICLean.Channel.BoundarySDP.RationalCertificateTests
+public import QICLean.Channel.BoundarySDP.RationalCoordinates
+public import QICLean.Channel.BoundarySDP.RationalMatrixCodes
+public import QICLean.Channel.BoundarySDP.RationalMatrixHeights
+public import QICLean.Channel.BoundarySDP.RationalMatrixMeshes
+public import QICLean.Channel.BoundarySDP.SearchCompleteness
+public import QICLean.Channel.BoundarySDP.SearchCost
+public import QICLean.Channel.BoundarySDP.SearchSoundness
+public import QICLean.Channel.BoundarySDP.SemidefiniteRepair
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.LeadingResidual
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ViableLeadingBounds
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalOutput
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ViableVector.CompressedSolutions
 
 /-!
 # Precision bounds and coordinate-start power iteration for compressed leading vectors
@@ -47,6 +49,8 @@ avoids extending a bond isometry beyond the dimension of the right physical spac
 The boundary nets use the corrected matrix-space exponent recorded in
 https://sirui-lu.com/QICLean/paper-gaps/lvv13_trace_norm_net.pdf.
 -/
+
+@[expose] public section
 
 open Matrix BoundarySDP
 open scoped InnerProductSpace ComplexOrder Kronecker MatrixOrder Matrix.Norms.L2Operator

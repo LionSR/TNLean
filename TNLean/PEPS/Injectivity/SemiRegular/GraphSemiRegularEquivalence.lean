@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Multiplicity.TorusBlockMultiplicityState
-import TNLean.PEPS.Injectivity.Multiplicity.GraphAveragingBondState
-import TNLean.PEPS.Injectivity.Multiplicity.GraphRegularStateNonzero
-import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondSupport
-import TNLean.PEPS.Injectivity.SemiRegular.RegularFourierMatrix
-import TNLean.PEPS.Injectivity.SemiRegular.RegularMinimalRepresentation
-import TNLean.PEPS.Injectivity.Multiplicity.GraphInsertedBondState
-import TNLean.PEPS.Injectivity.Multiplicity.CoherentMultiplicityTransport
+module
+
+public import TNLean.PEPS.Injectivity.Multiplicity.TorusBlockMultiplicityState
+public import TNLean.PEPS.Injectivity.Multiplicity.GraphAveragingBondState
+public import TNLean.PEPS.Injectivity.Multiplicity.GraphRegularStateNonzero
+public import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondSupport
+public import TNLean.PEPS.Injectivity.SemiRegular.RegularFourierMatrix
+public import TNLean.PEPS.Injectivity.SemiRegular.RegularMinimalRepresentation
+public import TNLean.PEPS.Injectivity.Multiplicity.GraphInsertedBondState
+public import TNLean.PEPS.Injectivity.Multiplicity.CoherentMultiplicityTransport
 
 /-!
 # Minimal semi-regular states on finite graphs
@@ -58,6 +60,8 @@ arbitrary matrices mixing sectors, and parent-Hamiltonian claims are excluded.
 The representation data are reused from the existing closed-state existence
 result, without constructing a second Fourier decomposition.
 -/
+
+@[expose] public section
 
 section
 

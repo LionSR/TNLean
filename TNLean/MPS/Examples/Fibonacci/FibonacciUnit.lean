@@ -3,10 +3,12 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.Fibonacci.Fibonacci
-import TNLean.MPS.Examples.Rings.GoldenRing
-import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
-import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
+module
+
+public import TNLean.MPS.Examples.Fibonacci.Fibonacci
+public import TNLean.MPS.Examples.Rings.GoldenRing
+public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
+public import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 
 /-!
 # Fibonacci unit laws: `1 ⊗ 1 = 1` and `1 ⊗ τ = τ ⊗ 1 = τ` as compressions
@@ -71,6 +73,8 @@ The three compression data and their exact-arithmetic verification were first re
 `Notes/OpenProblemsTN/checks/asym_fibonacci_categorical_verify.py`. These are verification
 records, not the source.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -203,8 +207,9 @@ def fibOneOne_compression :
     fibOneOneStack_eq (fun _ => fibOneGolden) (fun _ _ => rfl) fibOneOneGaugeGolden
     fibOneOneGaugeInvGolden fibOneOneGauge_mul_inv fibOneOneGaugeInv_mul fibOneOneConjGolden
     fibOneOneStack_mul_gaugeInv
-    (fun i => MultiBlockCompression.triangular_of_offDiag (fibOneOne_offDiagonal i))
-    (fun i s _ p q => by cases s; exact fibOneOne_matched i p q) fibOneOne_unmatched
+    (fun i => MultiBlockCompression.triangular_of_offDiag (by exact fibOneOne_offDiagonal i))
+    (fun i s _ p q => by cases s; exact fibOneOne_matched i p q)
+    (by exact fibOneOne_unmatched)
 
 /-- **The remainder of the compression of `1 ⊗ 1` vanishes**: the extension splits (data file
 §3.1). -/
@@ -364,8 +369,9 @@ def fibOneTau_compression :
     fibOneTauStack_eq (fun _ => fibTauGolden) (fun _ _ => rfl) fibOneTauGaugeGolden
     fibOneTauGaugeInvGolden fibOneTauGauge_mul_inv fibOneTauGaugeInv_mul fibOneTauConjGolden
     fibOneTauStack_mul_gaugeInv
-    (fun i => MultiBlockCompression.triangular_of_offDiag (fibOneTau_offDiagonal i))
-    (fun i s _ p q => by cases s; exact fibOneTau_matched i p q) fibOneTau_unmatched
+    (fun i => MultiBlockCompression.triangular_of_offDiag (by exact fibOneTau_offDiagonal i))
+    (fun i s _ p q => by cases s; exact fibOneTau_matched i p q)
+    (by exact fibOneTau_unmatched)
 
 /-- **The remainder of the compression of `1 ⊗ τ` vanishes**: the extension splits (data file
 §3.2). -/
@@ -525,8 +531,9 @@ def fibTauOne_compression :
     fibTauOneStack_eq (fun _ => fibTauGolden) (fun _ _ => rfl) fibTauOneGaugeGolden
     fibTauOneGaugeInvGolden fibTauOneGauge_mul_inv fibTauOneGaugeInv_mul fibTauOneConjGolden
     fibTauOneStack_mul_gaugeInv
-    (fun i => MultiBlockCompression.triangular_of_offDiag (fibTauOne_offDiagonal i))
-    (fun i s _ p q => by cases s; exact fibTauOne_matched i p q) fibTauOne_unmatched
+    (fun i => MultiBlockCompression.triangular_of_offDiag (by exact fibTauOne_offDiagonal i))
+    (fun i s _ p q => by cases s; exact fibTauOne_matched i p q)
+    (by exact fibTauOne_unmatched)
 
 /-- **The remainder of the compression of `τ ⊗ 1` vanishes**: the extension splits (data file
 §3.3). -/

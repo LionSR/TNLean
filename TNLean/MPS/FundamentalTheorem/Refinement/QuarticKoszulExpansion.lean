@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularSmallU
-import TNLean.MPS.FundamentalTheorem.Refinement.QuarticWordExpansion
-import TNLean.MPS.FundamentalTheorem.Refinement.RectRankTwoCompression
+module
+
+public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularSmallU
+public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticWordExpansion
+public import TNLean.MPS.FundamentalTheorem.Refinement.RectRankTwoCompression
 
 /-!
 # Word expansion for `D = 4` four-dimensional Koszul subspaces
@@ -27,6 +29,8 @@ de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1, lin
 of the `M_4(ℂ)` all-singular classification; see
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
+
+@[expose] public section
 
 open Module (finrank)
 open Submodule (finrank_mono mul_mem_mul)

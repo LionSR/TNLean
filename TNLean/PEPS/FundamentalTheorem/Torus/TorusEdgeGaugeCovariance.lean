@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Torus.TorusEdgeCoordinates
-import TNLean.PEPS.Injectivity.Region.NormalEdgeBlockingData
-import TNLean.PEPS.Graph.Torus.TorusLatticeGraph
-import TNLean.PEPS.FundamentalTheorem.Normal.NormalEdgeGaugeFamily
-import TNLean.PEPS.FundamentalTheorem.Normal.RegionTransferCovariance
-import TNLean.PEPS.FundamentalTheorem.Injective.EdgeGaugeFamily
-import TNLean.PEPS.FundamentalTheorem.Normal.RegionTransportInsertion
+module
+
+public import TNLean.PEPS.Graph.Torus.TorusEdgeCoordinates
+public import TNLean.PEPS.Injectivity.Region.NormalEdgeBlockingData
+public import TNLean.PEPS.Graph.Torus.TorusLatticeGraph
+public import TNLean.PEPS.FundamentalTheorem.Normal.NormalEdgeGaugeFamily
+public import TNLean.PEPS.FundamentalTheorem.Normal.RegionTransferCovariance
+public import TNLean.PEPS.FundamentalTheorem.Injective.EdgeGaugeFamily
+public import TNLean.PEPS.FundamentalTheorem.Normal.RegionTransportInsertion
 
 /-!
 # Conjugation covariance of the per-edge gauge on the torus
@@ -59,6 +61,8 @@ translation-covariant absorbed family (`edgeAbsorbed_of_edgeCoeffIdentityWitness
   generating the same state*, arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1572 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 section TorusEdgeGaugeCovariance
 

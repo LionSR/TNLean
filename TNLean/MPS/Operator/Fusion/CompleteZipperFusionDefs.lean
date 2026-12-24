@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
-import TNLean.MPS.Operator.Product.OperatorProduct
+module
+
+public import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
+public import TNLean.MPS.Operator.Product.OperatorProduct
 
 /-!
 # Complete zipper fusion and the printed F-move
@@ -42,6 +44,8 @@ matrices of arXiv:1606.00608 is asserted here.
 
 * arXiv:1511.08090, `AnyonsPEPS.tex`, lines 161, 181--200, 237--283.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker
 open Matrix

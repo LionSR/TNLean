@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.QCA.Automorphism.FinitePropagation
-import TNLean.QCA.Automorphism.TranslationCovariance
-import TNLean.QCA.LocalAlgebra.LocalAlgebra
+module
+
+public import TNLean.QCA.Automorphism.FinitePropagation
+public import TNLean.QCA.Automorphism.TranslationCovariance
+public import TNLean.QCA.LocalAlgebra.LocalAlgebra
 
 /-!
 # Finite-region restrictions of finite-propagation automorphisms
@@ -34,6 +36,8 @@ commute with every lattice translation.
 * Schumacher--Werner, quant-ph/0405174, Definition 1 and Lemma `lem:localrule`.
 * Gross--Nesme--Vogts--Werner, arXiv:0910.3675v2, lines 589--600 and 1251--1266.
 -/
+
+@[expose] public section
 
 namespace SpinSystem
 

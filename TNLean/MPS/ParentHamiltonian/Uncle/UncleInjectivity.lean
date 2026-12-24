@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Uncle.UncleParentLimit
-import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+module
+
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleParentLimit
+public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 
 /-!
 # Injective perturbations give injective two-site uncle tensors
@@ -29,6 +31,8 @@ block-injective background with positive block dimensions. The algebraic
 implication proved here needs only the stated full perturbation span and
 also holds for zero-dimensional blocks; no extra hypothesis is imposed.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Topology
 

@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.MultiBlock.Worked
-import TNLean.MPS.FundamentalTheorem.Compression.UniquenessLongWords
-import TNLean.MPS.Transfer.Irreducible.Periodic
-import TNLean.MPS.CanonicalForm.Definitions
-import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+module
+
+public import TNLean.MPS.Examples.MultiBlock.Worked
+public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessLongWords
+public import TNLean.MPS.Transfer.Irreducible.Periodic
+public import TNLean.MPS.CanonicalForm.Definitions
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
 
 /-!
 # Counterexamples for the fundamental theorem for arbitrary tensors
@@ -61,6 +63,8 @@ other than "last in the second reduction" hold.
 *The asymmetric fundamental theorem of matrix product states*, Example 6.16;
 arXiv:1708.00029, `thm:bdequal`.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -290,7 +294,8 @@ theorem conjGtOne_eq (i : Fin 2) : gtOneInt * tensorBInt i * gtOneInvInt = conjG
 `(0, C₂, C₁)`, onto the same family `(C₁, C₂)` as `redG`. -/
 noncomputable def redGtOne : MultiBlockCompression tensorB labels blocks :=
   MultiBlockCompression.ofRing (Int.castRingHom ℂ) ordGt tauGt
-    (gaugeOfRingMatrix _ tauGt gtOneInt gtOneInvInt (by decide +kernel) (by decide +kernel))
+    (gaugeOfRingMatrix (Int.castRingHom ℂ) tauGt gtOneInt gtOneInvInt
+      (by decide +kernel) (by decide +kernel))
     conjGtOne
     (fun i => by
       rw [conjMatrix_gaugeOfRingMatrix (Int.castRingHom ℂ) tauGt (by decide +kernel)

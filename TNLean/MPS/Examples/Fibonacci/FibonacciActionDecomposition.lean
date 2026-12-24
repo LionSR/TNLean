@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Fibonacci.FibonacciActionTrees
-import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
-import TNLean.MPS.Operator.BoundaryActionTreeEntries
+module
+
+public import TNLean.MPS.Examples.Fibonacci.FibonacciActionTrees
+public import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
+public import TNLean.MPS.Operator.BoundaryActionTreeEntries
 
 /-!
 # Exact boundary decompositions for the two Fibonacci states
@@ -22,6 +24,9 @@ example at lines 1991--1993. The explicit states and maps are constructions
 of this development. The MPO-entry provenance restriction is recorded in
 `docs/paper-gaps/bmwshv17_fibonacci_block_entries_provenance.tex`.
 -/
+
+@[expose] public section
+
 open scoped Matrix BigOperators Kronecker
 open MPSTensor MPOTensor GoldenInt
 namespace FibonacciCompression.Boundary

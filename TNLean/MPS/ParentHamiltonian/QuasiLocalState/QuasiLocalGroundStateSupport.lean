@@ -3,25 +3,27 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
-import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalOpenInteractionExpectation
-import TNLean.MPS.ParentHamiltonian.Continuity.OpenParentInteractionGap
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockDiagonalNormalization
-import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.BlockIntersectionBoundaryDecomposition
-import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
-import TNLean.MPS.Tensor.BondReindex
-import TNLean.MPS.Transfer.Spectrum.GaugePhase
-import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
-import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenRangeComparison
-import TNLean.MPS.ParentHamiltonian.ProjectorDefect.BlockIntervalDefectDecay
-import TNLean.MPS.ParentHamiltonian.Gap.Comparison.FiniteRangeKnabeGap
-import TNLean.MPS.ParentHamiltonian.Gap.Filtration.WholeIncrementSpectatorTransport
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
-import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalParentGroundStateFace
-import TNLean.MPS.ParentHamiltonian.QuasiLocalState.BlockedQuasiLocalSupport
-import QICLean.Analysis.Order.PosSemidefCommute
+module
+
+public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
+public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalOpenInteractionExpectation
+public import TNLean.MPS.ParentHamiltonian.Continuity.OpenParentInteractionGap
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockDiagonalNormalization
+public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.BlockIntersectionBoundaryDecomposition
+public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
+public import TNLean.MPS.Tensor.BondReindex
+public import TNLean.MPS.Transfer.Spectrum.GaugePhase
+public import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenRangeComparison
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.BlockIntervalDefectDecay
+public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.FiniteRangeKnabeGap
+public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.WholeIncrementSpectatorTransport
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalParentGroundStateFace
+public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.BlockedQuasiLocalSupport
+public import QICLean.Analysis.Order.PosSemidefCommute
 
 /-!
 # Local zero energy implies finite-interval ground-space support
@@ -51,6 +53,8 @@ It also contains the following results.
   `MPSTensor.mem_parentGroundStateFace_iff_groundSpace_support_of_eventual_kernel`: zero local
   energy and support in every finite MPS interval.
 -/
+
+@[expose] public section
 
 open MPTensor
 

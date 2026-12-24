@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepLocalCircuits
-import QICLean.Channel.PartialTrace.ProtocolDensityError
-import Mathlib.Algebra.Group.Indicator
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Logic.Equiv.Fin.Basic
+module
+
+public import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepLocalCircuits
+public import QICLean.Channel.PartialTrace.ProtocolDensityError
+public import Mathlib.Algebra.Group.Indicator
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Logic.Equiv.Fin.Basic
 
 /-!
 # The conditional chronological middle sweep
@@ -29,6 +31,8 @@ Source: the one-dimensional note, Part II, con:sweep, lines 330–343,
 and prop:sweep, lines 349–378.
 -/
 
+@[expose] public section
+
 noncomputable section
 open scoped BigOperators
 
@@ -41,7 +45,7 @@ variable {L w q : ℕ}
 
 /-- The existing Mathlib finite-product equivalence, in Path's chronological
 order. Source: Part II, con:sweep, lines 330–343. -/
-private def middleSlotEquiv (L w : ℕ) :
+def middleSlotEquiv (L w : ℕ) :
     Fin (sweepOperationCount L w) ≃ Fin (stageCount L w) × Fin 18 :=
   (finCongr (by simp [sweepOperationCount, Nat.mul_comm])).trans finProdFinEquiv.symm
 
@@ -114,7 +118,7 @@ private theorem isBoundedChange_castSystems {P : Type} [DecidableEq P] [Fintype 
     exact h.norm_op_sub_le
 
 /-- The system of the sheets after the first `n` operations. -/
-private abbrev middleSystem (n : ℕ) : Party L w → Type :=
+abbrev middleSystem (n : ℕ) : Party L w → Type :=
   stackSystem (Sheet.system q) (operationFrames L w n) fun _ ↦ Unit
 
 /-- Only a reindexing of the existing prescribed participant sets; after the
@@ -137,9 +141,9 @@ def sweepMiddleStep (n : ℕ) : OriginalCircuit
   if hn : n < sweepOperationCount L w then
     (c (middleSlotEquiv L w ⟨n, hn⟩).1 (middleSlotEquiv L w ⟨n, hn⟩).2).castSystems
       (congrArg (fun Fs ↦ stackSystem (Sheet.system q) Fs fun _ ↦ Unit)
-        (middleSlot_boundaries ⟨n, hn⟩).1.symm)
+        (by exact (middleSlot_boundaries ⟨n, hn⟩).1.symm))
       (congrArg (fun Fs ↦ stackSystem (Sheet.system q) Fs fun _ ↦ Unit)
-        (middleSlot_boundaries ⟨n, hn⟩).2.symm)
+        (by exact (middleSlot_boundaries ⟨n, hn⟩).2.symm))
   else
     (OriginalCircuit.done (middleSystem (L := L) (w := w) (q := q) n)).castSystems rfl
       (congrArg (fun Fs ↦ stackSystem (Sheet.system q) Fs fun _ ↦ Unit)

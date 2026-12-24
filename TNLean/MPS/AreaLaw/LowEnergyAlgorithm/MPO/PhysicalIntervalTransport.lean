@@ -3,20 +3,22 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.RetainedCoreFamilies
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.TraceCoreSlices
-import QICLean.ManyBody.Sites.Lattice.Chain
-import QICLean.ManyBody.Sites.PlacedConfiguration
-import QICLean.ManyBody.Sites.Product.ProductVector
-import QICLean.Entropy.Surprisal.FilterMoment
-import QICLean.ManyBody.Sites.RegionState
-import QICLean.ManyBody.Sites.Placement.Basic
-import QICLean.ManyBody.Entropy.Filter.OutputCovariance
-import Mathlib.Data.List.OfFn
-import Mathlib.Order.Interval.Finset.Nat
-import TNLean.MPS.Operator.Periodic.TraceChainOperator
-import QICLean.ManyBody.Sites.Placement.PlaceAlong
-import QICLean.Analysis.Norm.PrincipalSubmatrixNorm
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.RetainedCoreFamilies
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.TraceCoreSlices
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import QICLean.ManyBody.Sites.PlacedConfiguration
+public import QICLean.ManyBody.Sites.Product.ProductVector
+public import QICLean.Entropy.Surprisal.FilterMoment
+public import QICLean.ManyBody.Sites.RegionState
+public import QICLean.ManyBody.Sites.Placement.Basic
+public import QICLean.ManyBody.Entropy.Filter.OutputCovariance
+public import Mathlib.Data.List.OfFn
+public import Mathlib.Order.Interval.Finset.Nat
+public import TNLean.MPS.Operator.Periodic.TraceChainOperator
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
+public import QICLean.Analysis.Norm.PrincipalSubmatrixNorm
 
 /-!
 # Natural coordinates for physical interval operators
@@ -44,6 +46,8 @@ interval, rather than supplied with a native representation.
 This is operator algebra for ALVV, arXiv:1602.08828v2,
 `lem:exp-approx-eff`, lines 1262–1268.
 -/
+
+@[expose] public section
 
 section
 

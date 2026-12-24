@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.TwoFamilyAssembly
-import TNLean.PEPS.AreaLaw.RectangularSpecialization
-import TNLean.PEPS.AreaLaw.RegionalStates.Regions.TheoremStatements
-import QICLean.ManyBody.Entropy.PlaneBoundaryEntropy
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import TNLean.PEPS.AreaLaw.CollarEntropy.CollarInformation.PhysicalCollarInformation
-import TNLean.PEPS.AreaLaw.AmplificationProof
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.TwoFamilyAssembly
+public import TNLean.PEPS.AreaLaw.RectangularSpecialization
+public import TNLean.PEPS.AreaLaw.RegionalStates.Regions.TheoremStatements
+public import QICLean.ManyBody.Entropy.PlaneBoundaryEntropy
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.PEPS.AreaLaw.CollarEntropy.CollarInformation.PhysicalCollarInformation
+public import TNLean.PEPS.AreaLaw.AmplificationProof
 
 /-!
 # The two-dimensional area law with an explicit constant
@@ -47,6 +49,8 @@ The explicit constant is recorded in `gapped-2d-notes/arealaw2d_explicit_constan
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 section BoundaryTheoremFromTwoFamilies
 

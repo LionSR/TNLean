@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.QCA.LocalAlgebra.LocalAlgebra
-import TNLean.QCA.QuasiLocal.SiteQuasiLocal
+module
+
+public import TNLean.QCA.LocalAlgebra.LocalAlgebra
+public import TNLean.QCA.QuasiLocal.SiteQuasiLocal
 
 /-!
 # The local and quasi-local algebras of a one-dimensional spin chain
@@ -19,6 +21,8 @@ arbitrary family of finite alphabets.
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1703.09188, Appendix, lines 2285--2300.
 * Schumacher--Werner, quant-ph/0405174, Definition 1.
 -/
+
+@[expose] public section
 
 namespace SpinChain
 

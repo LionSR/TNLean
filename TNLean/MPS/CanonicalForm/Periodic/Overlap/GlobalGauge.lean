@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Transfer.Irreducible.Periodic
-import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.FixedAdjoint
+module
+
+public import TNLean.MPS.Transfer.Irreducible.Periodic
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.FixedAdjoint
 
 /-!
 # Global-gauge construction for the periodic Fundamental Theorem
@@ -40,6 +42,8 @@ a per-site proportionality of the form of eq:result with a unit-modulus scalar
   Product States: Theory and Applications*, arXiv:1708.00029, Appendix A,
   eq:Aoffdiag, eq:Cu, eq:result.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 

@@ -3,17 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Words.ScaledNormality
-import TNLean.MPS.Transfer.ReductionExistence
-import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-import TNLean.MPS.FundamentalTheorem.OperatorProduct.MPOProduct
-import TNLean.MPS.Operator.Product.OperatorProduct
-import TNLean.MPS.MPU.Simple.RectangularSourceRanks
-import TNLean.MPS.CanonicalForm.SimpleMPU.TransferMatrix
-import TNLean.MPS.MPU.Index.RepresentativeIndex
-import TNLean.MPS.Operator.Unitary.StandardForm
-import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
-import QICLean.Algebra.Combinatorics.FinSumPermutation
+module
+
+public import TNLean.MPS.Tensor.Words.ScaledNormality
+public import TNLean.MPS.Transfer.ReductionExistence
+public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+public import TNLean.MPS.FundamentalTheorem.OperatorProduct.MPOProduct
+public import TNLean.MPS.Operator.Product.OperatorProduct
+public import TNLean.MPS.MPU.Simple.RectangularSourceRanks
+public import TNLean.MPS.CanonicalForm.SimpleMPU.TransferMatrix
+public import TNLean.MPS.MPU.Index.RepresentativeIndex
+public import TNLean.MPS.Operator.Unitary.StandardForm
+public import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Additivity of the matrix product unitary index under composition
@@ -39,6 +41,8 @@ It also contains the following results.
 
 * CPSV17, arXiv:1703.09188, Theorem `IndexTh` (ii), lines 824–845.
 -/
+
+@[expose] public section
 
 section CompositionRanks
 

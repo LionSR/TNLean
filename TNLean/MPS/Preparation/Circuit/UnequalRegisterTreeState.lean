@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.Circuit.UnequalRegisterTree
-import QICLean.Circuit.Compile.ChainUniversality
-import QICLean.Circuit.Model.Measurement
-import QICLean.Circuit.Protocol.Teleportation.Hop
-import TNLean.MPS.Preparation.Tree.SupportedPolarTree
+module
+
+public import TNLean.MPS.Preparation.Circuit.UnequalRegisterTree
+public import QICLean.Circuit.Compile.ChainUniversality
+public import QICLean.Circuit.Model.Measurement
+public import QICLean.Circuit.Protocol.Teleportation.Hop
+public import TNLean.MPS.Preparation.Tree.SupportedPolarTree
 
 /-!
 # Register implementation of coherent binary isometries
@@ -52,6 +54,8 @@ It also contains the following results.
   `MPSPreparation.exists_rounds_blockLayerOp_supportedPolarTree`: coherent measurement
   implementations of supported polar trees.
 -/
+
+@[expose] public section
 
 section UnequalRegisterTreeState
 

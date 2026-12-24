@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.ContinuousFamily.LocalVirtualGauge
-import TNLean.MPS.Symmetry.OnSite.VirtualRepresentation
-import TNLean.MPS.Symmetry.Projective.ProjectivePathInvariance
-import Mathlib.Topology.UnitInterval
-import Mathlib.Topology.Piecewise
+module
+
+public import TNLean.MPS.Symmetry.ContinuousFamily.LocalVirtualGauge
+public import TNLean.MPS.Symmetry.OnSite.VirtualRepresentation
+public import TNLean.MPS.Symmetry.Projective.ProjectivePathInvariance
+public import Mathlib.Topology.UnitInterval
+public import Mathlib.Topology.Piecewise
 
 /-!
 # Continuous virtual gauges on the parameter interval
@@ -26,6 +28,8 @@ parts of the separation argument of arXiv:1010.3732, Section II.F.2 and
 Appendix C, are recorded in
 `docs/paper-gaps/spc11_spt_interpolation_upper_range.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

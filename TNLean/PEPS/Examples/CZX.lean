@@ -3,19 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Examples.CZX.CZX
-import TNLean.PEPS.Examples.CZX.CZXArbitraryRegionDensity
-import TNLean.PEPS.Examples.CZX.CZXBoundaryAnomaly
-import TNLean.PEPS.Examples.CZX.CZXBoundaryChain
-import TNLean.PEPS.Examples.CZX.CZXCylinderBoundary
-import TNLean.PEPS.Examples.CZX.CZXLiteralOrientationCounterexample
-import TNLean.PEPS.Examples.CZX.CZXOnSiteSymmetry
-import TNLean.PEPS.Examples.CZX.CZXOpenRegion
-import TNLean.PEPS.Examples.CZX.CZXRegionSymmetry
-import TNLean.PEPS.Examples.CZX.CZXSimpleRegionBoundary
-import TNLean.PEPS.Examples.CZX.CZXSimpleRegionDensity
-import TNLean.PEPS.Examples.CZX.CZXSimpleRegionLShape
-import TNLean.PEPS.Examples.CZX.CZXSimpleRegionSupport
+module
+
+public import TNLean.PEPS.Examples.CZX.CZX
+public import TNLean.PEPS.Examples.CZX.CZXArbitraryRegionDensity
+public import TNLean.PEPS.Examples.CZX.CZXBoundaryAnomaly
+public import TNLean.PEPS.Examples.CZX.CZXBoundaryChain
+public import TNLean.PEPS.Examples.CZX.CZXCylinderBoundary
+public import TNLean.PEPS.Examples.CZX.CZXLiteralOrientationCounterexample
+public import TNLean.PEPS.Examples.CZX.CZXOnSiteSymmetry
+public import TNLean.PEPS.Examples.CZX.CZXOpenRegion
+public import TNLean.PEPS.Examples.CZX.CZXRegionSymmetry
+public import TNLean.PEPS.Examples.CZX.CZXSimpleRegionBoundary
+public import TNLean.PEPS.Examples.CZX.CZXSimpleRegionDensity
+public import TNLean.PEPS.Examples.CZX.CZXSimpleRegionLShape
+public import TNLean.PEPS.Examples.CZX.CZXSimpleRegionSupport
 
 /-!
 # The CZX model

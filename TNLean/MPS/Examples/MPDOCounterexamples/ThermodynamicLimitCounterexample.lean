@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.DensityOperator.AreaLaw
-import TNLean.MPS.Operator.DensityOperator.MutualInfoMonotone
-import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
-import TNLean.MPS.Operator.DensityOperator.ZCL
-import QICLean.Entropy.VonNeumann.EntropyDecomposition
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
-import Mathlib.Topology.MetricSpace.Pseudo.Defs
+module
+
+public import TNLean.MPS.Operator.DensityOperator.AreaLaw
+public import TNLean.MPS.Operator.DensityOperator.MutualInfoMonotone
+public import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
+public import TNLean.MPS.Operator.DensityOperator.ZCL
+public import QICLean.Entropy.VonNeumann.EntropyDecomposition
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
+public import Mathlib.Topology.MetricSpace.Pseudo.Defs
 
 /-!
 # A periodic MPDO without a thermodynamic limit
@@ -57,12 +59,15 @@ even lengths it is the mixture with weights \(1/3\) and \(2/3\).
   Proposition 4.5, lines 801--806
 -/
 
+@[expose] public section
+
 open scoped Matrix BigOperators ComplexOrder
 open Matrix Finset Filter
 
 namespace MPOTensor.ThermodynamicLimitCounterexample
 
-private noncomputable def virtualWeight (a : Fin 3) (i j : Fin 2) : ℂ :=
+/-- The virtual weights of the two physical values in the three-dimensional bond space. -/
+noncomputable def virtualWeight (a : Fin 3) (i j : Fin 2) : ℂ :=
   if i = j then
     ![if i = 0 then 1 else 0, if i = 1 then 1 else 0, if i = 1 then -1 else 0] a
   else 0
@@ -74,7 +79,7 @@ arXiv:1606.00608, Proposition 4.5, lines 801--806. -/
 noncomputable def parityTensor : MPOTensor 2 3 :=
   fun (i, j) => Matrix.diagonal fun a => virtualWeight a i j
 
-@[simp] private lemma parityTensor_apply (i j : Fin 2) :
+@[simp] lemma parityTensor_apply (i j : Fin 2) :
     parityTensor (i, j) = Matrix.diagonal fun a => virtualWeight a i j :=
   rfl
 
@@ -211,7 +216,8 @@ theorem normalizedMPO_zeroConfig_of_even {N : ℕ} (hN : Even N) (hNpos : 0 < N)
     hN.neg_one_pow, mpo_zeroConfig N hNpos]
   norm_num
 
-private def zeroSite : Fin 1 → Fin 2 := fun _ => 0
+/-- The configuration of one site in its state zero. -/
+def zeroSite : Fin 1 → Fin 2 := fun _ => 0
 
 private theorem reducedBlockState_one_zero_zero (K : ℕ) :
     reducedBlockState parityTensor (K + 1) 1 (by omega) zeroSite zeroSite =

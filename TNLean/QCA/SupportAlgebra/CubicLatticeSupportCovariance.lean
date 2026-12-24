@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Kronecker.SupportAlgebraCommutant
-import TNLean.QCA.QuasiLocal.QuasiLocalTranslation
-import TNLean.QCA.SupportAlgebra.SiteChainSupportAlgebra
+module
+
+public import QICLean.Algebra.Kronecker.SupportAlgebraCommutant
+public import TNLean.QCA.QuasiLocal.QuasiLocalTranslation
+public import TNLean.QCA.SupportAlgebra.SiteChainSupportAlgebra
 
 /-!
 # Arbitrary-dimensional non-invertible QCA support-algebra covariance
@@ -30,6 +32,8 @@ and instantiating on `SpinChain.QuasiLocalAlgebra` recovers non-invertible two-s
 * Gross--Nesme--Vogts--Werner, arXiv:0910.3675v2, equation `RR2x`, lines 1251--1266.
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1703.09188, Appendix, lines 2285--2328.
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder Kronecker Pointwise
 open SpinSystem
@@ -233,7 +237,7 @@ private lemma subset_union_sdiff_target (Λ Δ 𝓝 : Finset V) :
 noncomputable def embeddedSupportAlgebra (hγ : N.PropagatesWithin γ 𝓝)
     (Λ Δ : Finset V) : StarSubalgebra ℂ 𝒜 :=
   hγ.embeddedSupportAlgebraOn Λ Δ ((Λ + 𝓝) \ Δ) Finset.disjoint_sdiff
-    (subset_union_sdiff_target Λ Δ 𝓝)
+    (by exact subset_union_sdiff_target Λ Δ 𝓝)
 
 omit [AddCommGroup V] [Nonempty α] in
 private lemma bipartiteSlice_localInclusion_union_right {Δ Γ₀ Γ : Finset V}

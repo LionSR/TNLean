@@ -3,18 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.LinearAlgebra.DFinsupp
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.ResidualBoundaryGram
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.ResidualBoundaryOverlap
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.ResidualBoundaryGramInverse
-import TNLean.MPS.CanonicalForm.BNT.Separation
-import QICLean.Analysis.Projection.SupportedRangeProjector
-import Mathlib.LinearAlgebra.Matrix.Bilinear
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PrimitiveSectorRepresentatives
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockedGroundSpaceTransport
-import QICLean.Analysis.Projection.OverlapMatrix
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockGroundSpaceOverlap
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.LinearAlgebra.DFinsupp
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.ResidualBoundaryGram
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.ResidualBoundaryOverlap
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.ResidualBoundaryGramInverse
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import QICLean.Analysis.Projection.SupportedRangeProjector
+public import Mathlib.LinearAlgebra.Matrix.Bilinear
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PrimitiveSectorRepresentatives
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockedGroundSpaceTransport
+public import QICLean.Analysis.Projection.OverlapMatrix
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockGroundSpaceOverlap
 
 /-!
 # Bounded lifts from finitely many subspaces
@@ -52,6 +54,8 @@ It also contains the following results.
   `MPSTensor.IsPeriodic.not_gaugePhaseEquiv_of_primitive_corners`: separation of corners belonging
   to distinct periodic tensors.
 -/
+
+@[expose] public section
 
 open MPTensor
 

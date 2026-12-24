@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Words.TracePairing
-import TNLean.MPS.FundamentalTheorem.Compression.UniquenessBlocks
-import TNLean.MPS.FundamentalTheorem.Compression.LabelledFlag
-import TNLean.MPS.Tensor.Defs
-import TNLean.MPS.Tensor.Words.ScaledNormality
-import QICLean.Spectral.Eigenvalue.WordAlgebra
+module
+
+public import TNLean.MPS.Tensor.Words.TracePairing
+public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessBlocks
+public import TNLean.MPS.FundamentalTheorem.Compression.LabelledFlag
+public import TNLean.MPS.Tensor.Defs
+public import TNLean.MPS.Tensor.Words.ScaledNormality
+public import QICLean.Spectral.Eigenvalue.WordAlgebra
 
 /-!
 # Word modules and word traces for the fundamental theorem for arbitrary tensors
@@ -41,6 +43,8 @@ with `V_N(A) = c_N • V_N(B)` for which no rescaling of `B` has the states of `
 
 * `MPSTensor.sameMPV₂Pos_smul_iff`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

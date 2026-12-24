@@ -3,16 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Entropy.VonNeumann.Entropy
-import QICLean.Entropy.Classical.ProbabilityEntropyRankTails
-import QICLean.ManyBody.Entropy.MixedRegionEntropy
-import QICLean.ManyBody.Sites.Lattice.Chain
-import QICLean.Analysis.Subspace.ViableSubspace
-import QICLean.Analysis.Parameter.LowDensityCountParameters
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGViability
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.FrustrationFreeLargeGap
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensity
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensityParameters
+module
+
+public import QICLean.Entropy.VonNeumann.Entropy
+public import QICLean.Entropy.Classical.ProbabilityEntropyRankTails
+public import QICLean.ManyBody.Entropy.MixedRegionEntropy
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import QICLean.Analysis.Subspace.ViableSubspace
+public import QICLean.Analysis.Parameter.LowDensityCountParameters
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGViability
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.FrustrationFreeLargeGap
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensity
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensityParameters
 
 /-!
 # Mixed-state regional entropy and mutual-information area laws
@@ -38,6 +40,8 @@ frustration-free statements eliminate the cap via `gamma ≤ 2`.
 See `docs/paper-gaps/alvv16_approximation_parameters.tex`.
 -/
 
+@[expose] public section
+
 open ManyBody (interval)
 open scoped BigOperators TensorProduct ComplexOrder MatrixOrder InnerProductSpace Matrix Kronecker
 
@@ -51,31 +55,6 @@ private lemma ne_bot_of_trace_one_range_le {α : Type*} [Fintype α] [DecidableE
   have hρ0 : ρ = 0 := Matrix.toEuclideanLin.injective (by
     rw [map_zero]; exact LinearMap.ext fun x ↦ (Submodule.mem_bot ℂ).mp (hbot ▸ hsupp ⟨x, rfl⟩))
   rw [hρ0, Matrix.trace_zero] at hρ1; exact zero_ne_one hρ1
-
-private noncomputable def actualRegionSplit
-    {V : Type*} [Fintype V] [DecidableEq V]
-    (β : V → Type*) [∀ v, Fintype (β v)] [∀ v, DecidableEq (β v)] (J : Finset V) :
-    EuclideanSpace ℂ ((v : V) → β v) ≃ₗᵢ[ℂ]
-      (EuclideanSpace ℂ (ManyBody.RegionConfig β J) ⊗[ℂ]
-        EuclideanSpace ℂ (ManyBody.ComplConfig β J)) :=
-  ((LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ
-      ((ManyBody.cutEquiv β J).trans (Equiv.prodComm _ _))).trans
-    ((EuclideanSpace.basisFun (ManyBody.ComplConfig β J) ℂ).tensorProduct
-      (EuclideanSpace.basisFun (ManyBody.RegionConfig β J) ℂ)).repr.symm).trans
-    (TensorProduct.commIsometry ℂ (EuclideanSpace ℂ (ManyBody.ComplConfig β J))
-      (EuclideanSpace ℂ (ManyBody.RegionConfig β J)))
-
-private theorem actualRegionSplit_symm_eq
-    {V : Type*} [Fintype V] [DecidableEq V]
-    (β : V → Type*) [∀ v, Fintype (β v)] [∀ v, DecidableEq (β v)]
-    (J : Finset V) (ψ : EuclideanSpace ℂ ((v : V) → β v)) :
-    (Submodule.euclideanTensorEquiv (ManyBody.RegionConfig β J) (ManyBody.ComplConfig β J)).symm
-      (actualRegionSplit β J ψ) =
-      LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ (ManyBody.cutEquiv β J) ψ := by
-  let σ := ManyBody.RegionConfig β J; let γ := ManyBody.ComplConfig β J
-  change (Submodule.euclideanTensorEquiv σ γ).symm (TensorProduct.commIsometry ℂ
-    (EuclideanSpace ℂ γ) (EuclideanSpace ℂ σ) (Submodule.euclideanTensorEquiv γ σ _)) = _
-  rw [Submodule.euclideanTensorEquiv_symm_comm]; ext ⟨a, b⟩; rfl
 
 private theorem maximallyMixed_mutualInformation_of_interval_bound {L q : ℕ}
     (G : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q))) (hG : G ≠ ⊥) (M : ℝ)
@@ -146,10 +125,9 @@ theorem exists_physical_dg_interval_mixed_entropy_bound :
   obtain ⟨C, hC, hbound⟩ := exists_physical_dg_interval_probability_entropy_bound
   refine ⟨C, hC, ?_⟩
   intro L q p r hpr hrL Φ h0 h1 mu nu gamma hgamma H hH hmu hnu hmunu hgap G g J ρ hρ hρ1 hsupp
-  let beta := fun _ : Fin L ↦ Fin q
   obtain ⟨hp, hsum, hentropy, htailOfViable⟩ := Submodule.mixed_cut_spectral_probability
-    (ManyBody.cutEquiv beta J) (actualRegionSplit beta J) (actualRegionSplit_symm_eq beta J)
-    G hρ hρ1 hsupp
+    (ManyBody.cutEquiv (fun _ ↦ Fin q) J) (Entropy.regionTensorCoordinates q J)
+    (fun _ ↦ LinearIsometryEquiv.symm_apply_apply _ _) G hρ hρ1 hsupp
   exact hentropy.trans_le (hbound L q p r hpr hrL Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
     _ hp hsum fun delta S R _ hR hS ↦ (htailOfViable delta S R hR hS).2)
 
@@ -307,10 +285,9 @@ theorem exists_uniform_bandwidth_low_density_mixed_regional_entropy :
   let : Nonempty (Fin L → Fin q) := config
   by_cases hq2 : 2 ≤ q
   · by_cases hveta : v ≤ etaLD
-    · let beta := fun _ : Fin L ↦ Fin q
-      obtain ⟨hp, hsum, hentropy, htailOfViable⟩ := Submodule.mixed_cut_spectral_probability
-        (ManyBody.cutEquiv beta J) (actualRegionSplit beta J) (actualRegionSplit_symm_eq beta J)
-        (G (etaLD - v)) hρ hρ1 hsupp
+    · obtain ⟨hp, hsum, hentropy, htailOfViable⟩ := Submodule.mixed_cut_spectral_probability
+        (ManyBody.cutEquiv (fun _ ↦ Fin q) J) (Entropy.regionTensorCoordinates q J)
+        (fun _ ↦ LinearIsometryEquiv.symm_apply_apply _ _) (G (etaLD - v)) hρ hρ1 hsupp
       exact hentropy.trans_le (hbound etaLD hLD L q p r v hq2 hpr hrL hv hveta Φ h0 h1
         (ne_bot_of_trace_one_range_le hρ1 hsupp) _ hp hsum
         fun delta S R _ hR hS ↦ (htailOfViable delta S R hR hS).2)

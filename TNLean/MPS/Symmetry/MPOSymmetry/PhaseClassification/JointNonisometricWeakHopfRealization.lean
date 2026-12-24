@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.JointAutomaticPeriodicAdjoint
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.JointAutomaticPeriodicAdjoint
 
 /-!
 # Non-isometric weighted C*-weak-Hopf realizations
@@ -40,6 +42,8 @@ unit fusion scalars, raw `ActionLMatrixGaugeEquiv` under coboundary-aligned fusi
 * Garre-Rubio--Lootens--Molnár, arXiv:2203.12563v3, Sections 3 and 5 (`REsubmission.tex`,
   lines 517--605 and 1580--1777).
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 open MPTensor
@@ -398,7 +402,9 @@ section FusionBaseRealization
 
 variable {d₀ d₁ r s : ℕ} {D₀ D₁ : Fin s → ℕ}
 
-private def JointMixedFusionBase.replaceFusion
+/-- The fusion data with its analysis and synthesis maps replaced by another biorthogonal
+decomposition. -/
+def JointMixedFusionBase.replaceFusion
     (B : JointMixedFusionBase r s d₀ d₁ D₀ D₁)
     (VF₀' : ∀ a b c, Fin (B.N a b c) → Matrix (Fin (B.χ₀ c)) (Fin (B.χ₀ a * B.χ₀ b)) ℂ)
     (WF₀' : ∀ a b c, Fin (B.N a b c) → Matrix (Fin (B.χ₀ a * B.χ₀ b)) (Fin (B.χ₀ c)) ℂ)

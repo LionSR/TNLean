@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Boundary.BoundaryTransport
-import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalIsometricEmbedding
+module
+
+public import TNLean.MPS.Operator.Boundary.BoundaryTransport
+public import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalIsometricEmbedding
 
 /-!
 # Physical coordinate changes of operator actions and fusion
@@ -39,6 +41,8 @@ Garre-Rubio–Lootens–Molnár, derived here rather than assumed.
   lines 1584–1586 (restriction to the physical support), `mpoMPSsten`,
   `fusiontensors`, and `fusiontensors2`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker
 

@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsEndpoints
+module
+
+public import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsEndpoints
 
 /-!
 # Cohomology invariance of split-index MPS under locally symmetric FDLUs
@@ -27,6 +29,8 @@ Source context: Stephen (`arXiv:2404.15883`, Sections 3.4 and 3.4.4) and Franco-
   direction (via `UnitaryCircuit.adjoint`), ruling out disentangling a nontrivial-class SIMPS to
   any nonzero `∏ Z`-invariant product state.
 -/
+
+@[expose] public section
 
 noncomputable section
 

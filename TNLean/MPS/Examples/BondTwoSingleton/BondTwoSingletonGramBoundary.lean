@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixSingleSpan
-import TNLean.MPS.MPDO.Coefficients.BNTAlgebraTensorClause
-import TNLean.MPS.Operator.DensityOperator.ZCL
-import TNLean.MPS.Tensor.Tactic
-import Mathlib.LinearAlgebra.Matrix.Kronecker
+module
+
+public import QICLean.Algebra.Matrix.MatrixSingleSpan
+public import TNLean.MPS.MPDO.Coefficients.BNTAlgebraTensorClause
+public import TNLean.MPS.Operator.DensityOperator.ZCL
+public import TNLean.MPS.Tensor.Tactic
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
 
 /-!
 # Bond-two singleton and companion Gram boundary
@@ -32,14 +34,16 @@ similarities are identified with the one-site and two-site operators of a
 physically deformed tensor, which is therefore not a density operator.
 -/
 
+@[expose] public section
+
 open scoped Matrix ComplexOrder Kronecker
 
 noncomputable section
 
 namespace MPOTensor.BondTwoSingletonGramBoundary
 
-private abbrev I := Fin 2
-private abbrev I₂ := I × I
+local notation "I" => Fin 2
+local notation "I₂" => Fin 2 × Fin 2
 
 /-- The singleton retained tensor.  Its four diagonal doubled-physical letters
 are the standard two-by-two matrix units, and all off-diagonal doubled-physical
@@ -189,8 +193,8 @@ private lemma gaugeMatrix_mul_inv :
 def gauge : GL I ℂ where
   val := gaugeMatrix
   inv := !![3 / 4, -1 / 4; -1 / 4, 3 / 4]
-  val_inv := gaugeMatrix_mul_inv
-  inv_val := mul_eq_one_comm.mp gaugeMatrix_mul_inv
+  val_inv := by exact gaugeMatrix_mul_inv
+  inv_val := mul_eq_one_comm.mp (by exact gaugeMatrix_mul_inv)
 
 @[simp] lemma gauge_val : (gauge : Matrix I I ℂ) = gaugeMatrix := rfl
 

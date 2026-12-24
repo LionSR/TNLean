@@ -3,12 +3,14 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Analysis.Real.ComplexSqrt
-import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
-import TNLean.MPS.Examples.Fibonacci.FibonacciDimension
-import TNLean.MPS.Examples.Fibonacci.FibonacciFSymbol
-import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
-import TNLean.MPS.Operator.Periodic.BondSimilarity
+module
+
+public import QICLean.Analysis.Real.ComplexSqrt
+public import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
+public import TNLean.MPS.Examples.Fibonacci.FibonacciDimension
+public import TNLean.MPS.Examples.Fibonacci.FibonacciFSymbol
+public import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
+public import TNLean.MPS.Operator.Periodic.BondSimilarity
 
 /-!
 # Fibonacci string-net: the source's G-symbol tensor and the F-symbol blocks
@@ -91,6 +93,8 @@ the pair of plaquettes above and below the operator line, restricted to the admi
   N. Schuch, F. Verstraete, *Matrix product states and projected entangled pair states:
   Concepts, symmetries, theorems*
 -/
+
+@[expose] public section
 
 noncomputable section
 

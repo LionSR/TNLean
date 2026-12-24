@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Symmetry.Phases.ConjugationStrictEquivalence
-import TNLean.MPS.Examples.Shift.ShiftStandardForms
-import TNLean.MPS.Examples.Shift.ShiftPublicIndex
-import TNLean.MPS.MPU.Index.IdentityIndex
-import TNLean.MPS.MPU.CanonicalForm.TensorProductCanonicalForm
-import TNLean.MPS.MPU.Symmetry.Conjugation.StandardFormConjugation
+module
+
+public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationStrictEquivalence
+public import TNLean.MPS.Examples.Shift.ShiftStandardForms
+public import TNLean.MPS.Examples.Shift.ShiftPublicIndex
+public import TNLean.MPS.MPU.Index.IdentityIndex
+public import TNLean.MPS.MPU.CanonicalForm.TensorProductCanonicalForm
+public import TNLean.MPS.MPU.Symmetry.Conjugation.StandardFormConjugation
 
 /-!
 # Conjugation phases of the counterpropagating shifts
@@ -29,6 +31,8 @@ equal determinants) for even `d`.
 * `MPOTensor.shiftExampleU₂_strictlyEquivalentUnderSymmetry_conjugation`,
   `MPOTensor.shiftExampleU₃_strictlyEquivalentUnderSymmetry_conjugation`: the proposition.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 open Matrix

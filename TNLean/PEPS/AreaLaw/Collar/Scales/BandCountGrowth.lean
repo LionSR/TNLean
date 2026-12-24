@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Collar.Scales.Budgets
+module
+
+public import TNLean.PEPS.AreaLaw.Collar.Scales.Budgets
 
 /-!
 # Growth of the rounded scanner band count
@@ -21,6 +23,8 @@ only on the exponents and that integer, before any physical system or scan is ch
   The argument is independently written from the manuscript; no upstream Lean
   proof text is reused.
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.AreaLaw.Scan.ScannerExponents
 

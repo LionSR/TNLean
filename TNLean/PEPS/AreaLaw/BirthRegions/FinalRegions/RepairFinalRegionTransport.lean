@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Data.Set.Lattice.Order
-import Mathlib.Order.Monotone.Basic
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairBirthRank
-import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairStabilization
-import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationInitial
+module
+
+public import Mathlib.Data.Set.Lattice.Order
+public import Mathlib.Order.Monotone.Basic
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairBirthRank
+public import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairStabilization
+public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationInitial
 
 /-!
 # Final regions under retention
@@ -37,6 +39,8 @@ Auxiliary to OpenAI, *A two-dimensional area law from a global spectral gap*,
 September 24, 2026, Section 11, `10-geometry.tex`, lines 565–591 and 784–789.
 Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 section
 

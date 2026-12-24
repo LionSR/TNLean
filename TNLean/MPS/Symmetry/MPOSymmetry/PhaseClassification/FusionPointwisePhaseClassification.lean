@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionPointwisePhaseInvariance
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockFusionEndpointEmbedding
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionPointwisePhaseInvariance
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockFusionEndpointEmbedding
 
 /-!
 # General fusion-category pointwise exact-MPS phase classification and embeddings
@@ -47,6 +49,8 @@ open; see `docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`.
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §5 (`defphase`, lines 1240–1331,
 1551–1692); Schuch–Pérez-García–Cirac, `arXiv:1010.3732`, §II.F.2.
 -/
+
+@[expose] public section
 
 noncomputable section
 

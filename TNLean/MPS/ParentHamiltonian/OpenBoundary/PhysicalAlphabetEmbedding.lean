@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.OpenBoundary.VaryingOBCIntersection
-import QICLean.Analysis.TensorProduct.EuclideanExtendByZero
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Data.Fin.Embedding
-import Mathlib.LinearAlgebra.Pi
-import Mathlib.Logic.Embedding.Basic
+module
+
+public import TNLean.MPS.ParentHamiltonian.OpenBoundary.VaryingOBCIntersection
+public import QICLean.Analysis.TensorProduct.EuclideanExtendByZero
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Data.Fin.Embedding
+public import Mathlib.LinearAlgebra.Pi
+public import Mathlib.Logic.Embedding.Basic
 
 /-!
 # Physical embeddings of rectangular open-chain families
@@ -34,6 +36,8 @@ configuration space. This is the local-to-global operator identity needed to
 transport the varying-physical-space open parent Hamiltonian in PGVWC07,
 arXiv:quant-ph/0608197, Theorem 9, source lines 1201–1220.
 -/
+
+@[expose] public section
 
 section
 

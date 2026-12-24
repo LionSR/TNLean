@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Uncle.UncleTensor
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceMapContinuity
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockedGroundSpaceTransport
+module
+
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleTensor
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceMapContinuity
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockedGroundSpaceTransport
 
 /-!
 # The canonical parent limit for a two-block uncle tensor
@@ -19,6 +21,8 @@ range away from zero, giving the punctured limit of the original parent.
 The uncle interaction is a matrix on two sites; the uncle Hamiltonian on the ring of \(N\)
 sites is the Hamiltonian of its translates.
 -/
+
+@[expose] public section
 
 open scoped Matrix Topology
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.QuasiLocalState.MultiblockQuasiLocalSupport
-import TNLean.MPS.ParentHamiltonian.Blocking.BlockedGroundSpaceProjection
-import TNLean.MPS.ParentHamiltonian.QuasiLocalState.BlockedQuasiLocalSupport
-import TNLean.MPS.CanonicalForm.BNT.Separation
+module
+
+public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.MultiblockQuasiLocalSupport
+public import TNLean.MPS.ParentHamiltonian.Blocking.BlockedGroundSpaceProjection
+public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.BlockedQuasiLocalSupport
+public import TNLean.MPS.CanonicalForm.BNT.Separation
 
 /-!
 # Supported states from an exact blocked primitive representation
@@ -34,6 +36,8 @@ The first two support-transport results require no primitive-sector hypothesis.
 Source: Nachtergaele, arXiv:cond-mat/9410110, lines 825--836,
 Theorem 1.1, lines 854--926, and Section 3.
 -/
+
+@[expose] public section
 
 open MPTensor
 

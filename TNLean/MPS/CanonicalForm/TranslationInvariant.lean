@@ -3,21 +3,23 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.Matrix.IsDiag
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Channel.Irreducible.AdjointFamily
-import QICLean.Kraus.Injectivity
-import QICLean.Channel.Irreducible.InvariantProjection
-import QICLean.Kraus.Transfer
-import QICLean.Kraus.Wielandt.QuantumWielandt
-import TNLean.MPS.Tensor.DirectSum.BlockAssembly
-import TNLean.MPS.Tensor.Words.ScaledNormality
-import TNLean.MPS.CanonicalForm.BNT.PhaseCover
-import TNLean.MPS.CanonicalForm.NormalBlocks.TPGauge
-import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.PeriodicSectorDecomposition
-import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.StateVectorDecomposition
-import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
+module
+
+public import Mathlib.LinearAlgebra.Matrix.IsDiag
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import QICLean.Algebra.Matrix.MatrixAux
+public import QICLean.Channel.Irreducible.AdjointFamily
+public import QICLean.Kraus.Injectivity
+public import QICLean.Channel.Irreducible.InvariantProjection
+public import QICLean.Kraus.Transfer
+public import QICLean.Kraus.Wielandt.QuantumWielandt
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import TNLean.MPS.Tensor.Words.ScaledNormality
+public import TNLean.MPS.CanonicalForm.BNT.PhaseCover
+public import TNLean.MPS.CanonicalForm.NormalBlocks.TPGauge
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.PeriodicSectorDecomposition
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.StateVectorDecomposition
+public import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
 
 /-!
 # The translation-invariant canonical form of PGVWC07 as a predicate
@@ -57,6 +59,8 @@ of its unique block.
 * MPSTensor.isPGVWC07CanonicalForm_toTensorFromBlocks - the weighted direct
   sum produced by the existence theorem is in canonical form.
 -/
+
+@[expose] public section
 
 open MPTensor
 

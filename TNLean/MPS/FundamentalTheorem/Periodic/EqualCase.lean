@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Periodic.PhaseClasses
-import TNLean.MPS.FundamentalTheorem.Periodic.Proportional
-import TNLean.MPS.FundamentalTheorem.Sectors.WeightEquiv
-import TNLean.MPS.Tensor.DirectSum.MatchedBlocks
+module
+
+public import TNLean.MPS.FundamentalTheorem.Periodic.PhaseClasses
+public import TNLean.MPS.FundamentalTheorem.Periodic.Proportional
+public import TNLean.MPS.FundamentalTheorem.Sectors.WeightEquiv
+public import TNLean.MPS.Tensor.DirectSum.MatchedBlocks
 
 /-!
 # The fundamental theorem for tensors in irreducible form, equal case
@@ -40,6 +42,8 @@ blocks form one similarity `Y` with `Z A^i = Y B^i Y⁻¹`.
   *Irreducible forms of Matrix Product States: Theory and Applications*,
   arXiv:1708.00029, theorem `thm:bdequal`, lines 643--693.
 -/
+
+@[expose] public section
 
 open MPTensor
 

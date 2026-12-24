@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
-import TNLean.MPS.CanonicalForm.BNT.Basic
-import TNLean.MPS.Transfer.Irreducible.Periodic
+module
+
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+public import TNLean.MPS.CanonicalForm.BNT.Basic
+public import TNLean.MPS.Transfer.Irreducible.Periodic
 
 /-!
 # Commuting parent Hamiltonians
@@ -49,6 +51,8 @@ clause from Definition 3.9.
   ground-space characterization for commuting nearest-neighbor
   Hamiltonians in 1D (consumed only in the NNCPH \(\Longrightarrow\) RFP direction)
 -/
+
+@[expose] public section
 
 open MPTensor
 

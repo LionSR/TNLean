@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.AffineFilterTrimCore
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalFilterIteration
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.AffineFilterTrimCore
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalFilterIteration
 
 /-!
 # Nested-window convergence of iterated 2-local affine filter-and-trim
@@ -18,6 +20,8 @@ and any root subspace `S₀` that is `3 / 200`-close to `G(c₁)`, running
 per-step leakage budget `ξ_R √((L - 1) Dref²) + √ε ≤ 2 * ldAffinePerStepBudget` yields a
 `δ'`-close subspace for `G(c₀)`.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 open scoped MatrixOrder

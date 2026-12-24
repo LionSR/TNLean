@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Entropy.StrongSubadditivity.MutualInformationDataProcessing
-import TNLean.MPS.Operator.DensityOperator.AreaLaw
-import TNLean.MPS.MPDO.RFP.RFPViaTSGlobal
-import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
+module
+
+public import QICLean.Entropy.StrongSubadditivity.MutualInformationDataProcessing
+public import TNLean.MPS.Operator.DensityOperator.AreaLaw
+public import TNLean.MPS.MPDO.RFP.RFPViaTSGlobal
+public import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
 
 /-!
 # Saturation of the area law for MPDO renormalization fixed points
@@ -37,6 +39,8 @@ maps `S, T`), rather than asserting Proposition `propsimple` directly; see
 `mutualInformation_bipartition_eq_of_local_transfers`,
 `mutualInformation_bipartition_eq_of_isRFPViaTS`.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 open Matrix

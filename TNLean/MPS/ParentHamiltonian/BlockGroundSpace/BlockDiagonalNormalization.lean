@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
+module
+
+public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
 
 /-!
 # Primitive representatives of normal blocks
@@ -20,6 +22,8 @@ The normalization is the one used by Nachtergaele, arXiv:cond-mat/9410110, equat
 (3.1)--(3.2b), lines 1394--1435, and by Pérez-García, Verstraete, Wolf, and Cirac,
 arXiv:quant-ph/0608197, Theorem 4, proof lines 765--770.
 -/
+
+@[expose] public section
 
 open MPTensor
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.CommonDenominator
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalCodeHeights
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalContractionCost
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.CommonDenominator
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalCodeHeights
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalContractionCost
 
 /-!
 # Bounds on intermediate rows in rational contraction
@@ -15,6 +17,8 @@ Every partial scalar product at the next site has the denominator of the
 new row. Norm bounds for these partial sums also give bounds for their
 reduced rational coordinates.
 -/
+
+@[expose] public section
 
 open BoundarySDP
 

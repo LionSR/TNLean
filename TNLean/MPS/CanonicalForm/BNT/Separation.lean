@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Transfer.Spectrum.GaugePhase
+module
+
+public import TNLean.MPS.Transfer.Spectrum.GaugePhase
 
 /-!
 # BNT separation predicate
@@ -21,6 +23,8 @@ It also contains the following results.
 * `MPSTensor.BlocksNotGaugePhaseEquiv.forall_ne_transport`: bond-dimension transport in sector
   separation.
 -/
+
+@[expose] public section
 
 open MPTensor
 

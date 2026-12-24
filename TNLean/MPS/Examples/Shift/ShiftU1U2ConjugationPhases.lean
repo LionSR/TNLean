@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Shift.ShiftConjugationPhases
-import TNLean.MPS.Examples.Shift.SwapSymmetryStabilization
-import TNLean.MPS.MPU.Symmetry.Phases.ConjugationDeterminantInvariant
-import TNLean.MPS.MPU.Symmetry.Phases.ConjugationEvenRankEquivalence
+module
+
+public import TNLean.MPS.Examples.Shift.ShiftConjugationPhases
+public import TNLean.MPS.Examples.Shift.SwapSymmetryStabilization
+public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationDeterminantInvariant
+public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationEvenRankEquivalence
 
 /-!
 # Conjugation phases of `U₁` and `U₂`
@@ -49,6 +51,8 @@ under conjugation for every $d > 0$,
   `MPOTensor.shiftExampleTildeU₂_not_strictlyEquivalentUnderSymmetry_conjugation_shiftExampleU₁`:
   nontriviality of $\widetilde U_1$ and $\widetilde U_2$ for $d \equiv 2, 3 \pmod 4$.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 open Matrix

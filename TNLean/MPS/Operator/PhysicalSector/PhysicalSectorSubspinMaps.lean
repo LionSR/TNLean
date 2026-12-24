@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.KrausMap.KrausCPTP
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorFactorization
+module
+
+public import QICLean.Channel.KrausMap.KrausCPTP
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorFactorization
 
 /-!
 # Physical-sector subspin maps
@@ -38,6 +40,8 @@ tripartite state.
 forced by the source diagram. Documented in
 `docs/paper-gaps/cpgsv17_mpdo_s0_trace_subspin_typo.tex`. Applies to `s0RegroupEquiv`, `s0Map`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

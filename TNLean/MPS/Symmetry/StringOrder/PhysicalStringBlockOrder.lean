@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.StringOrder.PhysicalStringBlockEndpoints
-import TNLean.MPS.Symmetry.StringOrder.PhysicalStringAsymptotics
-import QICLean.Channel.Peripheral.Spectrum.AdjointSpectrum
-import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
+module
+
+public import TNLean.MPS.Symmetry.StringOrder.PhysicalStringBlockEndpoints
+public import TNLean.MPS.Symmetry.StringOrder.PhysicalStringAsymptotics
+public import QICLean.Channel.Peripheral.Spectrum.AdjointSpectrum
+public import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
 
 /-!
 # String order with dimension-bounded physical endpoints
@@ -23,6 +25,8 @@ Source: arXiv:0802.0447, lines 112–122, 155–162 and 278–291.
 * Pérez-García, Wolf, Sanz, Verstraete, Cirac, *String Order and Symmetries in
   Quantum Spin Lattices*, arXiv:0802.0447, lines 112–122 and 278–291.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder MatrixOrder TNOperatorSpace
 open Filter

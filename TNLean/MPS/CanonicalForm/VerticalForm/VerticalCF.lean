@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.Algebra.OrthogonalSectors
-import TNLean.MPS.CanonicalForm.Definitions
-import TNLean.MPS.CanonicalForm.PhysicalReindex
-import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
-import TNLean.MPS.Operator.PairAlphabet
-import TNLean.MPS.Operator.Product.BlockOp
-import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+module
+
+public import TNLean.Algebra.OrthogonalSectors
+public import TNLean.MPS.CanonicalForm.Definitions
+public import TNLean.MPS.CanonicalForm.PhysicalReindex
+public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
+public import TNLean.MPS.Operator.PairAlphabet
+public import TNLean.MPS.Operator.Product.BlockOp
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
 
 /-!
 # Vertical canonical form of matrix product operator tensors
@@ -46,6 +48,8 @@ proved in `TNLean.MPS.MPDO.Vertical.VerticalCanonicalForm`.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608, line 943 and Proposition 4.13,
   lines 943--951 and 1863--1921.
 -/
+
+@[expose] public section
 
 open MPTensor
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedNormForm
-import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularLowRank
-import Mathlib.LinearAlgebra.Matrix.SchurComplement
+module
+
+public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedNormForm
+public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularLowRank
+public import Mathlib.LinearAlgebra.Matrix.SchurComplement
 
 /-!
 # Determinant perturbation lemmas and left row gauge for `(m, 1)`-compressed subspaces
@@ -34,6 +36,8 @@ declarations (`Matrix.c2LeftRowOp`, `Matrix.c2LeftRowOp_mul_prod`) serve the cod
 compressed branches (while the determinant-perturbation lemmas apply in arbitrary dimension); see
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
+
+@[expose] public section
 
 open Module (finrank)
 open Submodule (finrank_mono)
@@ -391,7 +395,8 @@ lemma det_bordered_smul_one {m : ℕ} (t : ℂ) (ht : t ≠ 0) (q r : Fin m → 
 
 /-! ## Section 2: Shared codimension-2 unitriangular left row gauge `c2LeftRowOp` -/
 
-private def c2LeftNilp {m : ℕ} (r : Fin m → ℂ) (rf : ℂ) : Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ :=
+/-- The nilpotent matrix with a single nonzero row, given by `-r` and `-rf`. -/
+def c2LeftNilp {m : ℕ} (r : Fin m → ℂ) (rf : ℂ) : Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ :=
   Matrix.of fun i j =>
     if i = idxW m then (if hj : (j : ℕ) < m then -r ⟨j.val, hj⟩ else if j = idxE m then -rf else 0)
     else 0

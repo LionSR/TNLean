@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.Torus.TorusSiteTensor
-import Mathlib.Data.Fin.VecNotation
+module
+
+public import TNLean.PEPS.Tensor.Torus.TorusSiteTensor
+public import Mathlib.Data.Fin.VecNotation
 
 /-!
 # Coordinates on the four native torus bonds
@@ -21,6 +23,8 @@ so the four native bonds are distinct; see
 
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807), Definition 6.1.
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS
 

@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Peripheral.Asymptotic.PrimitivePositiveMap
-import QICLean.Channel.PSDConeAutomorphism.SparsePositiveCoupling
-import QICLean.Kraus.Wielandt.Stochastic
-import TNLean.MPS.CanonicalForm.Definitions
-import TNLean.MPS.FundamentalTheorem.Refinement.RefinableOfDivisible
+module
+
+public import QICLean.Channel.Peripheral.Asymptotic.PrimitivePositiveMap
+public import QICLean.Channel.PSDConeAutomorphism.SparsePositiveCoupling
+public import QICLean.Kraus.Wielandt.Stochastic
+public import TNLean.MPS.CanonicalForm.Definitions
+public import TNLean.MPS.FundamentalTheorem.Refinement.RefinableOfDivisible
 
 /-!
 # Converse obstructions and nilpotent-deletion failure for Theorem 4.1
@@ -25,6 +27,8 @@ converse of arXiv:1708.00029, Theorem 4.1, lines 812--818, documented in
    Choi ranks 18 and 16, both primitive, with a sparse-coupled alternative channel root
    of Choi rank at most 14 yielding 2-refinability of the 16-letter period-one target.
 -/
+
+@[expose] public section
 
 open MPTensor
 open scoped Matrix BigOperators ComplexOrder MatrixOrder
@@ -287,16 +291,29 @@ theorem multiBlock_root_trace_rigidity_counterexample :
 
 namespace NilpotentDeletionCounterexample
 
-private def intP : Matrix (Fin 4) (Fin 4) ℤ :=
+/-- The integer numerator of the first matrix of the counterexample, with denominator `120`. -/
+def intP : Matrix (Fin 4) (Fin 4) ℤ :=
   (2 : ℤ) • ![![21, 1, 21, 17], ![15, 29, 3, 13], ![18, 22, 6, 14], ![6, 8, 30, 16]]
-private def intQ : Matrix (Fin 4) (Fin 4) ℤ :=
+
+/-- The integer numerator of the second matrix of the counterexample, with denominator `120`. -/
+def intQ : Matrix (Fin 4) (Fin 4) ℤ :=
   (3 : ℤ) • ![![12, -4, 20, 12], ![9, 17, 5, 9], ![10, 10, 10, 10], ![9, 17, 5, 9]]
-private def intU : Fin 4 → ℤ := ![2, 1, 2, -5]
-private def intV : Fin 4 → ℤ := ![3, 7, -9, -1]
-private def intN : Matrix (Fin 4) (Fin 4) ℤ := Matrix.vecMulVec intU intV
-private noncomputable abbrev castM : Matrix (Fin 4) (Fin 4) ℤ →+* Matrix (Fin 4) (Fin 4) ℝ :=
+
+/-- The column vector of the rank-one nilpotent perturbation. -/
+def intU : Fin 4 → ℤ := ![2, 1, 2, -5]
+
+/-- The row vector of the rank-one nilpotent perturbation. -/
+def intV : Fin 4 → ℤ := ![3, 7, -9, -1]
+
+/-- The rank-one nilpotent perturbation as an integer matrix. -/
+def intN : Matrix (Fin 4) (Fin 4) ℤ := Matrix.vecMulVec intU intV
+
+/-- Integer matrices regarded as real matrices. -/
+noncomputable abbrev castM : Matrix (Fin 4) (Fin 4) ℤ →+* Matrix (Fin 4) (Fin 4) ℝ :=
   RingHom.mapMatrix (Int.castRingHom ℝ)
-private noncomputable abbrev lift120 (A : Matrix (Fin 4) (Fin 4) ℤ) :
+
+/-- An integer matrix divided by `120`. -/
+noncomputable abbrev lift120 (A : Matrix (Fin 4) (Fin 4) ℤ) :
     Matrix (Fin 4) (Fin 4) ℝ := (120 : ℝ)⁻¹ • castM A
 
 /-- Column vector `u = (2, 1, 2, -5)ᵀ` generating the nilpotent part `N`. -/

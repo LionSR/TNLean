@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Cluster.ClusterParentHamiltonian
-import QICLean.Algebra.Word.OrderedProduct
-import TNLean.MPS.Tensor.Words.CyclicTrace
-import TNLean.MPS.Transfer.Scaling
+module
+
+public import TNLean.MPS.Examples.Cluster.ClusterParentHamiltonian
+public import QICLean.Algebra.Word.OrderedProduct
+public import TNLean.MPS.Tensor.Words.CyclicTrace
+public import TNLean.MPS.Transfer.Scaling
 
 /-!
 # Ground state of the source cluster tensor
@@ -34,6 +36,8 @@ sum-of-squares argument.
 * Pérez-García--Verstraete--Wolf--Cirac 2007, arXiv:quant-ph/0608197, local
   TeX lines 374--387.
 -/
+
+@[expose] public section
 
 open MPTensor
 

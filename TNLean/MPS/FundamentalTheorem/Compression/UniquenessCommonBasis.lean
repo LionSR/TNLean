@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Compression.UniquenessDifferentFlags
-import TNLean.MPS.FundamentalTheorem.Compression.UniquenessSameFlag
+module
+
+public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessDifferentFlags
+public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessSameFlag
 
 /-!
 # A basis adapted to two flags
@@ -62,6 +64,8 @@ flags* (blueprint `thm:asym_uniq_common_basis`; for two families, Theorem 6.5 of
 Blueprint `thm:asym_uniq_common_basis`, *A basis adapted to both flags*; *The asymmetric
 fundamental theorem of matrix product states*, Theorem 6.5.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

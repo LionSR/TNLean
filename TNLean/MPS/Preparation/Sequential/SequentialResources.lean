@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentation
-import TNLean.MPS.Tensor.VaryingBond.CutRank
-import TNLean.MPS.Preparation.Sequential.Sequential
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+module
+
+public import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentation
+public import TNLean.MPS.Tensor.VaryingBond.CutRank
+public import TNLean.MPS.Preparation.Sequential.Sequential
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 
 /-!
 # Bond dimensions and minimal resources of sequential generation
@@ -97,6 +99,8 @@ are documented in `docs/paper-gaps/ssvcw05_sequential_bond_upper_bound_scope.tex
   "also provides a \emph{recipe} for the generation of any given state (with
   minimal resources)".
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

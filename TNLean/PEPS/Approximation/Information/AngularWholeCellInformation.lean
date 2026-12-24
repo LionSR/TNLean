@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Entropy.RegionConditionalInformation
-import TNLean.PEPS.Approximation.Information.AngularInformationGeometry
-import TNLean.PEPS.Approximation.Information.AngularInformationBound
-import TNLean.PEPS.Approximation.Information.SquareCellConditionalInformation
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+module
+
+public import QICLean.ManyBody.Entropy.RegionConditionalInformation
+public import TNLean.PEPS.Approximation.Information.AngularInformationGeometry
+public import TNLean.PEPS.Approximation.Information.AngularInformationBound
+public import TNLean.PEPS.Approximation.Information.SquareCellConditionalInformation
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # Information before resetting a selected group of cells
@@ -40,6 +42,8 @@ Source: polynomial-PEPS manuscript, Lemma 3.2 and Proposition 3.4,
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits SquareLatticeVertex)
 

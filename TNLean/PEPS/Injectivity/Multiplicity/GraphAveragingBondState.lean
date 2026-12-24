@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.GraphState.GraphBondContraction
-import TNLean.PEPS.Injectivity.Multiplicity.TorusThetaBondState
-import TNLean.PEPS.Injectivity.Multiplicity.BondCoordinateTransport
-import TNLean.PEPS.Injectivity.Multiplicity.CoherentMultiplicityTransport
+module
+
+public import TNLean.PEPS.Tensor.GraphState.GraphBondContraction
+public import TNLean.PEPS.Injectivity.Multiplicity.TorusThetaBondState
+public import TNLean.PEPS.Injectivity.Multiplicity.BondCoordinateTransport
+public import TNLean.PEPS.Injectivity.Multiplicity.CoherentMultiplicityTransport
 
 /-!
 # Weighted averaging-site contractions on finite graphs
@@ -36,6 +38,8 @@ only the representation matrices; the global state identity is derived.
 
 Source: SCP10, arXiv:1001.3807, Section 7, lines 2938–3019.
 -/
+
+@[expose] public section
 
 section
 

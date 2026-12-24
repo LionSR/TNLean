@@ -3,25 +3,28 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOAccuracy
-import TNLean.MPS.Tensor.OpenMPS.IntervalSlice
-import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
-import TNLean.MPS.Operator.Periodic.TraceChainHermitian
-import QICLean.ManyBody.Sites.Twirl
-import QICLean.Spectral.Filter.SoftTruncationHeatExpansion
-import QICLean.Analysis.Exponential.TraceExponentialPerturbation
-import Mathlib.Tactic.Module
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalPolynomialTensorFamily
-import TNLean.MPS.Operator.Periodic.TraceChainLinearCombination
-import QICLean.ManyBody.Sites.Placement.PlaceAlong
-import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-import QICLean.Algebra.Polynomial.MatrixPolynomialDegree
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.IntervalMPOTransfer
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.RetainedCoreFamilies
-import TNLean.MPS.Operator.Periodic.TraceChainOperator
-import QICLean.Algebra.OperatorSchmidt.MatrixFactorExchange
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOAccuracy
+public import TNLean.MPS.Tensor.OpenMPS.IntervalSlice
+public import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
+public import TNLean.MPS.Operator.Periodic.TraceChainHermitian
+public import QICLean.ManyBody.Sites.Twirl
+public import QICLean.Spectral.Filter.SoftTruncationHeatExpansion
+public import QICLean.Analysis.Exponential.TraceExponentialPerturbation
+public import Mathlib.Tactic.Module
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalPolynomialTensorFamily
+public import TNLean.MPS.Operator.Periodic.TraceChainLinearCombination
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
+public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
+public import QICLean.Algebra.Polynomial.MatrixPolynomialDegree
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.IntervalMPOTransfer
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.RetainedCoreFamilies
+public import TNLean.MPS.Operator.Periodic.TraceChainOperator
+public import QICLean.Algebra.OperatorSchmidt.MatrixFactorExchange
+public import TNLean.Algebra.RegionTensorCoordinates
 
 /-!
 # A common middle approximation before the estimated energy
@@ -40,6 +43,8 @@ corrected interaction-label cluster estimate and its lower-energy
 normalization. See `docs/paper-gaps/alvv16_cluster_approximation.tex`.
 The physical lower-estimate convention remains that of `def:soft-trunc`.
 -/
+
+@[expose] public section
 
 section UniformSoftMiddleMPO
 
@@ -522,13 +527,7 @@ theorem exists_common_physical_polynomial_closing_family_fin
     let D := (q * k) ^ (18 * ell + 2 * (k / ell))
     let beta := fun _ : Fin L ↦ Fin q
     let tau := (ManyBody.cutEquiv beta J).trans (Equiv.prodComm _ _)
-    let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ tau
-    let Phi := ((EuclideanSpace.basisFun (ManyBody.ComplConfig beta J) ℂ).tensorProduct
-      (EuclideanSpace.basisFun (ManyBody.RegionConfig beta J) ℂ)).repr
-    let T := U.trans Phi.symm
-    let Tm := T.trans (TensorProduct.commIsometry ℂ
-      (EuclideanSpace ℂ (ManyBody.ComplConfig beta J))
-      (EuclideanSpace ℂ (ManyBody.RegionConfig beta J)))
+    let Tm := Entropy.regionTensorCoordinates q J
     ∃ (N : ℕ) (W : Fin N → Matrix (J → Fin q) (J → Fin q) ℂ),
       N ≤ (m * k + 1) * D ^ 2 ∧
       (∀ i, IsOpenMPS ((b + ell + 1) - (a + ell)) (q * q)
@@ -539,18 +538,18 @@ theorem exists_common_physical_polynomial_closing_family_fin
         ManyBody.IsSupportedOn PR (interval L (b + 2 * ell) L) →
         let H := ∑ i, Sum.elim (Sum.elim WL WR) ![PL, Pmid z, PR] i
         ∀ Q : Polynomial ℂ, Q.natDegree ≤ k →
-        ∃ M : Fin N → Matrix (ManyBody.ComplConfig beta J)
-            (ManyBody.ComplConfig beta J) ℂ,
+        ∃ M : Fin N → Matrix ({v // v ∉ J} → Fin q)
+            ({v // v ∉ J} → Fin q) ℂ,
           Polynomial.aeval H Q = (∑ i, M i ⊗ₖ W i).submatrix tau tau ∧
           Tm.toContinuousLinearEquiv.toContinuousLinearMap ∘L
               Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q) (Polynomial.aeval H Q) ∘L
               Tm.symm.toContinuousLinearEquiv.toContinuousLinearMap =
             ∑ i, TensorProduct.mapL
-              (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := ManyBody.RegionConfig beta J) (W i))
+              (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q) (W i))
               (Matrix.toEuclideanCLM (𝕜 := ℂ)
-                (n := ManyBody.ComplConfig beta J) (M i)) := by
+                (n := {v // v ∉ J} → Fin q) (M i)) := by
   classical
-  intro Ksites eK Cpoly Pmid J eJ D beta tau U Phi T Tm
+  intro Ksites eK Cpoly Pmid J eJ D beta tau Tm
   have hnodes := exists_common_physical_closing_nodes_family_fin
     (L := L) (q := q) (ell := ell) (a := a) (b := b) (B := B) (k := k)
     WL WR hleft hright hab hb hell hq hk Acore
@@ -594,8 +593,7 @@ theorem exists_common_physical_polynomial_closing_family_fin
       (fun s : Fin (m * k + 1) ↦ (s.val : ℂ)) r))
   have hmatrix : Polynomial.aeval H Q = (∑ i, M i ⊗ₖ W i).submatrix tau tau :=
     hinterp'.trans hnode
-  exact ⟨M, hmatrix, Matrix.toEuclideanCLM_middleFirst_conjugation_of_kronecker_sum
-    tau M W (Polynomial.aeval H Q) hmatrix⟩
+  exact ⟨M, hmatrix, Entropy.regionTensorCoordinates_conj_eq_sum_mapL J M W hmatrix⟩
 
 end TNLean.MPS.AreaLaw
 

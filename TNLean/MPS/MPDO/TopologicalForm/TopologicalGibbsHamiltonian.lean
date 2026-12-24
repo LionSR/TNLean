@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Simple.CommutingForm
-import TNLean.MPS.MPDO.TopologicalForm.TopologicalMultiplicityEnergy
-import TNLean.MPS.MPDO.TopologicalForm.TopologicalTerminalSpectral
+module
+
+public import TNLean.MPS.Operator.Simple.CommutingForm
+public import TNLean.MPS.MPDO.TopologicalForm.TopologicalMultiplicityEnergy
+public import TNLean.MPS.MPDO.TopologicalForm.TopologicalTerminalSpectral
 
 /-!
 # Commuting Gibbs Hamiltonian for the topological MPDO form
@@ -58,6 +60,8 @@ retained-row coisometry, rather than treating that rectangular matrix as a squar
 `docs/paper-gaps/cpgsv17_vertical_isometry_zero_sector.tex`. Applies to
 `singleKrausMap_physicalIndexedGibbsDecomposition_eq_mpo`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker ComplexOrder
 

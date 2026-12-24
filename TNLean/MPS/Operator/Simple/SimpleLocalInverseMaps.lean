@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.DensityOperator.AreaLaw
-import TNLean.MPS.Operator.DensityOperator.ZCL
-import TNLean.MPS.Tensor.Words.OneSidedInverse
+module
+
+public import TNLean.MPS.Operator.DensityOperator.AreaLaw
+public import TNLean.MPS.Operator.DensityOperator.ZCL
+public import TNLean.MPS.Tensor.Words.OneSidedInverse
 
 /-!
 # Local inverse maps for simple MPDO tensors
@@ -19,6 +21,8 @@ A simple MPO tensor `K` is injective when its letters on the pair alphabet span 
 matrix algebra, `Kraus.IsInjective K`; this is the hypothesis of the
 local inverse-map layer in Appendix C.2.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators
 

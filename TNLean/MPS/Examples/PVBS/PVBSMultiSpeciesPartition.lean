@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.PVBS.PVBSMultiSpecies
+module
+
+public import TNLean.MPS.Examples.PVBS.PVBSMultiSpecies
 
 /-!
 # Multi-species PVBS partition functions and boundary-insertion bounds
@@ -25,6 +27,8 @@ the open-chain `n`-species PVBS boundary states (`pvbsMultiOpenGroundState q η 
 * Bachmann and Nachtergaele, arXiv:1112.4097, Section II, equations (1)–(8).
 * Bachmann and Nachtergaele, arXiv:1212.3718 (CMP 2014), Theorem 3.1.
 -/
+
+@[expose] public section
 
 open scoped BigOperators InnerProductSpace ComplexOrder
 open ManyBody

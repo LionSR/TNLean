@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedMPO
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointSwap
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockBlockPermutation
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedMPO
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointSwap
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockBlockPermutation
 
 /-!
 # Multi-block fusion endpoint embeddings, mixed-MPO embeddings, and block reindexing
@@ -35,6 +37,8 @@ varying-bond multi-block fixed-`F` phase classification (`MultiBlockMixedCanonic
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §5 (`defphase`, lines 1255–1264,
 1582–1777).
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -186,11 +190,13 @@ theorem MultiBlockFusionEndpointEmbedding.exists_exact_action_lMatrix_eq
 
 section JointMixedEmbeddings
 
-private def jointMixedLeftPhysicalEmb {s : ℕ} (d₀ d₁ : ℕ) (D₀ D₁ : Fin s → ℕ) :
+/-- The physical labels of the left endpoint among the joint physical labels. -/
+def jointMixedLeftPhysicalEmb {s : ℕ} (d₀ d₁ : ℕ) (D₀ D₁ : Fin s → ℕ) :
     Fin d₀ ↪ Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁) :=
   (Function.Embedding.inl).trans (Fintype.equivFin (JointMixedPhysical d₀ d₁ D₀ D₁)).toEmbedding
 
-private def jointMixedRightPhysicalEmb {s : ℕ} (d₀ d₁ : ℕ) (D₀ D₁ : Fin s → ℕ) :
+/-- The physical labels of the right endpoint among the joint physical labels. -/
+def jointMixedRightPhysicalEmb {s : ℕ} (d₀ d₁ : ℕ) (D₀ D₁ : Fin s → ℕ) :
     Fin d₁ ↪ Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁) :=
   ((Function.Embedding.inr).trans ((Function.Embedding.inr).trans Function.Embedding.inr)).trans
     (Fintype.equivFin (JointMixedPhysical d₀ d₁ D₀ D₁)).toEmbedding

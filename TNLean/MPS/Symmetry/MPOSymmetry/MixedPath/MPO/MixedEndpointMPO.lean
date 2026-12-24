@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointInterpolation
-import TNLean.MPS.Operator.Boundary.BoundaryTransport
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointInterpolation
+public import TNLean.MPS.Operator.Boundary.BoundaryTransport
 
 /-!
 # The mixed endpoint MPO and its action maps
@@ -20,6 +22,8 @@ Source: Garre-Rubio–Lootens–Molnár, arXiv:2203.12563v3,
 `fusiontensors2`, `eq:orthoV`, and `Agammasym`, lines 458–490 and 1584–1665.
 The exact action identity is proved in `MixedEndpointMPOAction`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

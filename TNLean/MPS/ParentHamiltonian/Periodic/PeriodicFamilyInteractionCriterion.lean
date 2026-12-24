@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Interaction.PrimitiveFamilyIntersection
-import TNLean.MPS.ParentHamiltonian.Blocking.BlockedQuasiLocalGap
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicBlockFamilyPresentation
-import TNLean.MPS.CanonicalForm.BNT.Separation
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGroundSpace
+module
+
+public import TNLean.MPS.ParentHamiltonian.Interaction.PrimitiveFamilyIntersection
+public import TNLean.MPS.ParentHamiltonian.Blocking.BlockedQuasiLocalGap
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicBlockFamilyPresentation
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGroundSpace
 
 /-!
 # Periodic-family commutator gaps and interaction criterion
@@ -33,6 +35,8 @@ forintersection, Lemma existenceinteraction, Theorems 1.1--1.2, site grouping
 at lines 825--836, and Section 6, lines 2649--2675; DCCSP17,
 arXiv:1708.00029, Lemma `lem:blocking-arbitrary`, lines 434--451.
 -/
+
+@[expose] public section
 
 open MPTensor
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockCanonicalRigidity
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockDoubleDualDuality
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockCanonicalRigidity
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockDoubleDualDuality
 
 /-!
 # Multi-Block Global Dimension Positivity (ENO 2005, Theorem 2.3)
@@ -27,6 +29,8 @@ normalization, or pentagon assumption), and every `L ∈ MultiBlockCoupledPentag
 Source: Etingof–Nikshych–Ostrik 2005, Thm. 2.3; Garre-Rubio–Lootens–Molnár,
 `arXiv:2203.12563v3`, §3.
 -/
+
+@[expose] public section
 
 open MPOTensor
 open scoped BigOperators

@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.QuasiLocal.CyclicConjugation
-import TNLean.MPS.MPU.QuasiLocal.TwoSiteFiniteInverse
-import TNLean.QCA.LocalAlgebra.IntervalSupport
-import TNLean.QCA.LocalAlgebra.RegionSumset
+module
+
+public import TNLean.MPS.MPU.QuasiLocal.CyclicConjugation
+public import TNLean.MPS.MPU.QuasiLocal.TwoSiteFiniteInverse
+public import TNLean.QCA.LocalAlgebra.IntervalSupport
+public import TNLean.QCA.LocalAlgebra.RegionSumset
 
 /-!
 # Boundary-free inverse support on the actual finite periodic chain
@@ -26,6 +28,8 @@ measured in that block length. A general matrix product unitary is treated in
 `SpinChain.exists_isQCA_of_isMPU`; see
 `docs/paper-gaps/mpu_qca_complete_block_heisenberg_scope.tex`.
 -/
+
+@[expose] public section
 
 open Fin.CommRing
 

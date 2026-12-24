@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Circuit.Party.Compression.PartialExpansion.Choices
-import QICLean.Circuit.Party.Syntax.OwnerMap
-import QICLean.Circuit.Party.Syntax.PartySelector
-import TNLean.Network.DistributedContraction.DistributedOperatorContraction
+module
+
+public import QICLean.Circuit.Party.Compression.PartialExpansion.Choices
+public import QICLean.Circuit.Party.Syntax.OwnerMap
+public import QICLean.Circuit.Party.Syntax.PartySelector
+public import TNLean.Network.DistributedContraction.DistributedOperatorContraction
 
 /-! # Gate labels visible at one party
 
@@ -23,6 +25,8 @@ It also contains the following results.
 * `QuantumCircuit.Party.SourceCircuit.originalGateLabelsAtOfAllChoices_eq_restrictGates`: incident
   labels after reindexing all-party choices.
 -/
+
+@[expose] public section
 
 section IncidentGateLabels
 

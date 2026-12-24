@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.FrameChanges.DyadicGuideFrames
-import TNLean.PEPS.Approximation.PatchRewrite
+module
+
+public import TNLean.PEPS.Approximation.FrameChanges.DyadicGuideFrames
+public import TNLean.PEPS.Approximation.PatchRewrite
 
 /-!
 # Small-patch rewrites between frames of guides
@@ -52,6 +54,8 @@ The plane conditions:
   `05-frames.tex`, lines 188–218; the frames of guides, `06-geometry.tex`, lines 69–80 and
   109–125; the point treatments, the direct repaintings and the resizes, lines 481–541.
 -/
+
+@[expose] public section
 
 open Set Metric
 

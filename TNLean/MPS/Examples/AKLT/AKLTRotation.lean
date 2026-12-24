@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
-import QICLean.Analysis.Real.EulerAngles
+module
+
+public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
+public import QICLean.Analysis.Real.EulerAngles
 
 /-!
 # On-site rotational symmetry of the AKLT state
@@ -45,6 +47,8 @@ adds the AKLT-specific results.
 
 * RMP review (arXiv:2011.12127) line 1159 (`A^i = σ^i`, on-site `SO(3)`)
 -/
+
+@[expose] public section
 
 open MPTensor
 

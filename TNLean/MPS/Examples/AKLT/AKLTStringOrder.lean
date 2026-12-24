@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Hermitian.MatrixScalarIdentity
-import TNLean.MPS.Examples.AKLT.AKLT
-import TNLean.MPS.Symmetry.StringOrder.StringOrder
-import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
-import TNLean.MPS.Tensor.Physical.Blocking
-import TNLean.MPS.Examples.Cluster.Cluster
-import TNLean.MPS.Transfer.Correlation.EntanglementSpectrum
+module
+
+public import QICLean.Algebra.Hermitian.MatrixScalarIdentity
+public import TNLean.MPS.Examples.AKLT.AKLT
+public import TNLean.MPS.Symmetry.StringOrder.StringOrder
+public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
+public import TNLean.MPS.Tensor.Physical.Blocking
+public import TNLean.MPS.Examples.Cluster.Cluster
+public import TNLean.MPS.Transfer.Correlation.EntanglementSpectrum
 
 /-!
 # String order of the AKLT state under its `Z₂ × Z₂` symmetry
@@ -44,6 +46,8 @@ is in `AKLTPhysicalStringOrder`.
   string order and local symmetry for finitely correlated states
 * RMP review (arXiv:2011.12127) Section III.A
 -/
+
+@[expose] public section
 
 section AKLTStringOrder
 

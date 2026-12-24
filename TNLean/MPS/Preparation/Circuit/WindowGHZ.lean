@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Circuit.Gate.PartialIsometryDilation
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
-import QICLean.ManyBody.Sites.ConfigurationMap
-import QICLean.Circuit.Model.Measurement
-import QICLean.Circuit.Protocol.Teleportation.Hop
-import QICLean.Circuit.Compile.ChainUniversality
-import QICLean.Circuit.Model.UnitaryPlacement
+module
+
+public import QICLean.Circuit.Gate.PartialIsometryDilation
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
+public import QICLean.ManyBody.Sites.ConfigurationMap
+public import QICLean.Circuit.Model.Measurement
+public import QICLean.Circuit.Protocol.Teleportation.Hop
+public import QICLean.Circuit.Compile.ChainUniversality
+public import QICLean.Circuit.Model.UnitaryPlacement
 
 /-!
 # A GHZ-type state on the registers with measurements, in depth `O(L)`
@@ -69,6 +71,8 @@ and its ancilla spans a block. The two share the partial sums of the outcomes,
   measurements".
 * arXiv:2103.13367 (Piroli, Styliaris, Cirac), Example 1.
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor
 open scoped BigOperators

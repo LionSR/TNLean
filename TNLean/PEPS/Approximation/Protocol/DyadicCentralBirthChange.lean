@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Protocol.DyadicBandStepChanges
+module
+
+public import TNLean.PEPS.Approximation.Protocol.DyadicBandStepChanges
 
 /-!
 # The central birth as a change of the main sheet
@@ -26,6 +28,8 @@ Proposition 3.4 through `IsAngularScale`:
   (lines 155–160), the point treatment and the bulk operations (lines 328–387 and 440–445);
   Lemma 6.5 `lem:birth`, `05-frames.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits)
 open ManyBody (SquareLatticeVertex)

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.VaryingBond.OpenMPS
-import QICLean.Algebra.Module.FinSpanOfFinrank
+module
+
+public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+public import QICLean.Algebra.Module.FinSpanOfFinrank
 
 /-!
 # Matrix product states from cut ranks
@@ -27,6 +29,8 @@ Empty and one-site chains are represented directly, without a condition on `D`.
 * TNLean note, *A one-dimensional area law and matrix product state approximation from a
   global gap* (`gapped-2d-notes/one_dimensional_area_law_and_mps`), Section 7, Proposition 7.1.
 -/
+
+@[expose] public section
 
 open Matrix Module
 open ManyBody (cutMatrix interval mem_interval)

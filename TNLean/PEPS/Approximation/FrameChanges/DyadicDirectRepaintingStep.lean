@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.FrameChanges.DyadicDirectRepaintingRewrite
-import TNLean.PEPS.Approximation.FrameChanges.GuideFrameRewriteCircuit
-import TNLean.PEPS.Approximation.Guides.DyadicProtocolConstants
-import TNLean.PEPS.Approximation.Guides.DyadicReadingFootprints
+module
+
+public import TNLean.PEPS.Approximation.FrameChanges.DyadicDirectRepaintingRewrite
+public import TNLean.PEPS.Approximation.FrameChanges.GuideFrameRewriteCircuit
+public import TNLean.PEPS.Approximation.Guides.DyadicProtocolConstants
+public import TNLean.PEPS.Approximation.Guides.DyadicReadingFootprints
 
 /-!
 # The direct repainting of a square as one gate
@@ -65,6 +67,8 @@ radius `u = ν n / 2`, so that `2 u = ν n`, and combines it with the separation
   repainting (lines 507–527), the order of the constants (lines 559–570) and the gate count
   (lines 574–583); Lemma 6.3 `lem:small-rewrite`, `05-frames.tex`, lines 188–218.
 -/
+
+@[expose] public section
 
 section
 

@@ -3,28 +3,30 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Entropy.Template.BoundaryEntropyAssembly
-import QICLean.ManyBody.Entropy.PlaneBoundaryEntropy
-import QICLean.ManyBody.Sites.RegionState
-import QICLean.ManyBody.Sites.Lattice.SupDistance
-import QICLean.ManyBody.Sites.Dyadic.CellCounting
-import TNLean.PEPS.AreaLaw.Collar.Scales.RadiusScales
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import TNLean.PEPS.AreaLaw.BirthRegions.Layers.InitialPrimaryErrorSum
-import TNLean.PEPS.AreaLaw.BirthRegions.Layers.PrimaryRegions
-import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.RepairActualBirthTemplates
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairBirthLatticePoint
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairBirthRank
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDepth
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairCurrentRegions
-import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairFinalRegionTransport
-import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairFinalLatticePartition
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairRankZeroAncestry
-import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairRetainedNonprimaryErrorSum
-import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairTermination
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDescendantCounts
-import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairTotalMarkPrefixCount
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.TwoFamilyExplicitThresholds
+module
+
+public import QICLean.ManyBody.Entropy.Template.BoundaryEntropyAssembly
+public import QICLean.ManyBody.Entropy.PlaneBoundaryEntropy
+public import QICLean.ManyBody.Sites.RegionState
+public import QICLean.ManyBody.Sites.Lattice.SupDistance
+public import QICLean.ManyBody.Sites.Dyadic.CellCounting
+public import TNLean.PEPS.AreaLaw.Collar.Scales.RadiusScales
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.InitialPrimaryErrorSum
+public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.PrimaryRegions
+public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.RepairActualBirthTemplates
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairBirthLatticePoint
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairBirthRank
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDepth
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairCurrentRegions
+public import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairFinalRegionTransport
+public import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairFinalLatticePartition
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairRankZeroAncestry
+public import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairRetainedNonprimaryErrorSum
+public import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairTermination
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDescendantCounts
+public import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairTotalMarkPrefixCount
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.TwoFamilyExplicitThresholds
 
 /-!
 # Two families with separated birth templates
@@ -62,6 +64,8 @@ fine-clearance inequality.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (Template boundaryEndpoints dyadicOrigin integerPoint)
 

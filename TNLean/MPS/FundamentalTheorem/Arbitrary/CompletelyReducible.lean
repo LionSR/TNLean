@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.RingTheory.SimpleModule.Basic
-import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
-import QICLean.Channel.Schwarz.Basic
-import TNLean.MPS.FundamentalTheorem.Compression.UniquenessBlocks
-import TNLean.MPS.FundamentalTheorem.Arbitrary.ArbitraryTensor
-import TNLean.MPS.FundamentalTheorem.Arbitrary.Basic
-import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
-import TNLean.MPS.FundamentalTheorem.Compression.AdmissibleBlock
+module
+
+public import Mathlib.RingTheory.SimpleModule.Basic
+public import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
+public import QICLean.Channel.Schwarz.Basic
+public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessBlocks
+public import TNLean.MPS.FundamentalTheorem.Arbitrary.ArbitraryTensor
+public import TNLean.MPS.FundamentalTheorem.Arbitrary.Basic
+public import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
+public import TNLean.MPS.FundamentalTheorem.Compression.AdmissibleBlock
 
 /-!
 # Completely reducible tensors and unitary gauges
@@ -32,6 +34,8 @@ is a nonzero scalar times a unitary, and the unitary is unique up to a phase.
 * `MPSTensor.norm_eq_one_and_exists_pos_mem_unitaryGroup_eq_smul_of_leftCanonical`: unitary gauges
   between left-canonical tensors.
 -/
+
+@[expose] public section
 
 open MPTensor
 

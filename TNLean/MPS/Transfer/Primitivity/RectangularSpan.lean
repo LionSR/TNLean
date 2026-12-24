@@ -3,19 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Kraus.Wielandt.RankOne.BoundedWord
-import QICLean.Kraus.Wielandt.RectangularSpan.Basic
-import QICLean.Kraus.Injectivity
-import QICLean.Kraus.Word
-import TNLean.MPS.Tensor.Physical.Blocking
-import TNLean.MPS.Tensor.Words.WordSpan
-import Mathlib.Data.Fin.Tuple.Basic
-import QICLean.Kraus.Wielandt.RankOne.Construction
-import QICLean.Kraus.Wielandt.RectangularSpan.Growth
-import QICLean.Algebra.Matrix.MatrixMulRange
-import QICLean.Kraus.Wielandt.RectangularSpan.Universality
-import QICLean.Kraus.Wielandt.RectangularSpan.UniversalityAux.Basic
-import QICLean.Kraus.Wielandt.RectangularSpan.UniversalityAux.Sharp
+module
+
+public import QICLean.Kraus.Wielandt.RankOne.BoundedWord
+public import QICLean.Kraus.Wielandt.RectangularSpan.Basic
+public import QICLean.Kraus.Injectivity
+public import QICLean.Kraus.Word
+public import TNLean.MPS.Tensor.Physical.Blocking
+public import TNLean.MPS.Tensor.Words.WordSpan
+public import Mathlib.Data.Fin.Tuple.Basic
+public import QICLean.Kraus.Wielandt.RankOne.Construction
+public import QICLean.Kraus.Wielandt.RectangularSpan.Growth
+public import QICLean.Algebra.Matrix.MatrixMulRange
+public import QICLean.Kraus.Wielandt.RectangularSpan.Universality
+public import QICLean.Kraus.Wielandt.RectangularSpan.UniversalityAux.Basic
+public import QICLean.Kraus.Wielandt.RectangularSpan.UniversalityAux.Sharp
 
 /-!
 # Rectangular Span Foundations: Lemma 2(b) (blocked fixed-length matrix spanning)
@@ -53,6 +55,8 @@ matrix families. This module restates them for matrix product tensors.
 Transfer-free results are proved for arbitrary finite matrix families in the corresponding
 `Kraus` module. The three normality theorems are specific to matrix product tensors.
 -/
+
+@[expose] public section
 
 section
 

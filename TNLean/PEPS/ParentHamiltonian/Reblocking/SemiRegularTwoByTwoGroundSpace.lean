@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Reblocking.SemiRegularTwoByTwoRenormalization
-import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentGroundSpace
-import QICLean.Analysis.Projection.MatrixStarProjection
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Reblocking.SemiRegularTwoByTwoRenormalization
+public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentGroundSpace
+public import QICLean.Analysis.Projection.MatrixStarProjection
 
 /-!
 # Parent ground-space conjugation and non-abelian dichotomy for semi-regular `2 × 2` RG
@@ -41,6 +43,8 @@ the Observation 6.6 footnote, `paper_v3.tex`, lines 1904–1908), Theorems 5.7 a
 `docs/paper-gaps/scp10_twisted_two_by_two_regular_fixed_point.tex`, and
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped Matrix InnerProductSpace Matrix.Norms.L2Operator

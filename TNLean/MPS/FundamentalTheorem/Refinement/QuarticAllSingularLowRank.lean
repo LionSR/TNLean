@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Algebra.Algebra.Operations
-import Mathlib.Algebra.CharZero.Infinite
-import Mathlib.Algebra.Polynomial.Roots
-import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
-import Mathlib.Tactic.LinearCombination
+module
+
+public import Mathlib.Algebra.Algebra.Operations
+public import Mathlib.Algebra.CharZero.Infinite
+public import Mathlib.Algebra.Polynomial.Roots
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
+public import Mathlib.Tactic.LinearCombination
 
 /-!
 # Low-rank all-singular foundations and rank-three invertible-square lemma on `M_4(ℂ)`
@@ -33,6 +35,8 @@ de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1, lin
 normal-form, and rank-3 invertible-square results used to resolve `D = 4` and multi-4-block
 roots for arXiv:1708.00029, Theorem 4.1; see `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
+
+@[expose] public section
 
 open Module (finrank)
 open scoped Matrix BigOperators

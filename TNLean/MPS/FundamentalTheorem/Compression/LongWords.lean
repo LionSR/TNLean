@@ -3,8 +3,10 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
-import QICLean.Kraus.BlockTriangularWord
+module
+
+public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
+public import QICLean.Kraus.BlockTriangularWord
 
 /-!
 # Long words in a triangular form
@@ -42,6 +44,8 @@ the count `Matrix.entry_evalWord_eq_zero_of_lt` behind the nilpotency of the rem
 Blueprint `lem:asym_uniq_long_words`, *Long words in a triangular form*; *The asymmetric fundamental
 theorem of matrix product states*, Lemma 6.7.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

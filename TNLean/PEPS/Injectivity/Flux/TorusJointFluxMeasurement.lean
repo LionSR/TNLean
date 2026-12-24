@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Plaquette.TorusJointFluxGeometry
-import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
-import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleGlobalFluxMove
-import TNLean.PEPS.Injectivity.Flux.RegularCycleFluxMeasurement
-import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
+module
+
+public import TNLean.PEPS.Graph.Plaquette.TorusJointFluxGeometry
+public import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
+public import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleGlobalFluxMove
+public import TNLean.PEPS.Injectivity.Flux.RegularCycleFluxMeasurement
+public import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
 
 /-!
 # A physical measurement of the joint flux of two adjacent plaquettes
@@ -29,6 +31,8 @@ G-isometric tensors, without asserting braiding, energies, or membership in a
 parent-Hamiltonian ground space. See
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

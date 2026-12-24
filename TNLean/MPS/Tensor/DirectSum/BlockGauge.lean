@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Gauge.CoisometryGauge
-import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+module
 
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Algebra.Group.Pi.Units
-import Mathlib.LinearAlgebra.UnitaryGroup
+public import TNLean.MPS.Tensor.Gauge.CoisometryGauge
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Algebra.Group.Pi.Units
+public import Mathlib.LinearAlgebra.UnitaryGroup
 
 /-!
 # Block-diagonal gauges
@@ -38,6 +40,8 @@ statements of the fundamental theorem itself.
 * arXiv:1708.00029, equation `eq:bdnr`, lines 286--305, and the sectorwise
   normalization similarities at lines 313--332.
 -/
+
+@[expose] public section
 
 open MPTensor
 

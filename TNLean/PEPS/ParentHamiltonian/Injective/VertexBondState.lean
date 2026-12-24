@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Injective.VertexBondCoordinates
-import TNLean.PEPS.ParentHamiltonian.Region.RegionFullGroundSpace
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Injective.VertexBondCoordinates
+public import TNLean.PEPS.ParentHamiltonian.Region.RegionFullGroundSpace
 
 /-!
 # The closed PEPS vector as the image of the virtual Bell product
@@ -27,6 +29,8 @@ parent Hamiltonian is made here.
   N. Schuch, F. Verstraete, *Matrix product states and projected entangled pair states:
   Concepts, symmetries, theorems*
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS
 

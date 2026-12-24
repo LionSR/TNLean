@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.StandardForm.SuppliedFourSpinSourceComparison
-import TNLean.MPS.MPU.Symmetry.Transposition.TranspositionLocalSufficiency
-import TNLean.MPS.MPU.StandardForm.StandardFormFromGates
+module
+
+public import TNLean.MPS.MPU.StandardForm.SuppliedFourSpinSourceComparison
+public import TNLean.MPS.MPU.Symmetry.Transposition.TranspositionLocalSufficiency
+public import TNLean.MPS.MPU.StandardForm.StandardFormFromGates
 
 /-!
 # Transposition for arbitrary supplied standard forms
@@ -20,6 +22,8 @@ at even standard-form lengths; see
 Source: arXiv:1703.09188, `prop:local-char-transposition`, `eq:block-twosites`
 and `UUtransposetrick`, lines 1258--1288.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker BigOperators
 

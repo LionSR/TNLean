@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Kraus.BlockedConfiguration
-import TNLean.QCA.QuasiLocal.QuasiLocalBlocking
-import TNLean.QCA.QuasiLocal.QuasiLocalInterval
+module
+
+public import QICLean.Kraus.BlockedConfiguration
+public import TNLean.QCA.QuasiLocal.QuasiLocalBlocking
+public import TNLean.QCA.QuasiLocal.QuasiLocalInterval
 
 /-!
 # Consecutive interval coordinates under site blocking
@@ -29,6 +31,8 @@ and empty intervals are included.
   Math. Phys. 175 (1996), arXiv:cond-mat/9410110, Section 3: the consecutive-interval
   convention.
 -/
+
+@[expose] public section
 
 namespace SpinChain
 

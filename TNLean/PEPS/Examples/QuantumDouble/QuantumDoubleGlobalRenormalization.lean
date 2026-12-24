@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleRenormalization
-import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTorusKernel
-import TNLean.PEPS.Graph.Torus.KitaevPeriodicTiling
-import QICLean.Algebra.Unitary.MatrixCoordinateInclusion
+module
+
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleRenormalization
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTorusKernel
+public import TNLean.PEPS.Graph.Torus.KitaevPeriodicTiling
+public import QICLean.Algebra.Unitary.MatrixCoordinateInclusion
 
 /-!
 # Global torus checkerboard renormalization from elementary tensors T to K
@@ -43,6 +45,8 @@ equals the entire ground space.
 
 See `docs/paper-gaps/scp10_quantum_double_local_hamiltonian.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -676,4 +680,3 @@ theorem ker_quantumDoubleKHamiltonian_eq_span_renormalizedElementary
 end FineElementary
 
 end TNLean.PEPS
-

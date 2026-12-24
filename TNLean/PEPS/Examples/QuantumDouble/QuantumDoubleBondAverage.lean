@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleLocalConstraint
-import QICLean.Representation.Character.TensorProduct
-import QICLean.Representation.Twirl.FiniteGroupUnitaryAverage
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import QICLean.Algebra.Matrix.MonomialMatrix
+module
+
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleLocalConstraint
+public import QICLean.Representation.Character.TensorProduct
+public import QICLean.Representation.Twirl.FiniteGroupUnitaryAverage
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import QICLean.Algebra.Matrix.MonomialMatrix
 
 /-!
 # The coherent physical bond action of the blocked quantum double
@@ -23,6 +25,8 @@ space. It fixes the actual two-tensor contraction.
 source sum, is necessary for projector normalization. Documented in
 `docs/paper-gaps/scp10_quantum_double_local_hamiltonian.tex`.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 

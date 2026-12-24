@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.GluingCoordinates
-import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-import QICLean.Channel.Choi.TraceNormNet
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.GluingCoordinates
+public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+public import QICLean.Channel.Choi.TraceNormNet
 
 /-!
 # A trace-norm net on the actual boundary space
@@ -23,6 +25,8 @@ coordinates, in place of the source's printed exponent `2c`. Here `c ≤ q D`.
 The corrected grid size and step are documented in the QICLean note
 https://sirui-lu.com/QICLean/paper-gaps/lvv13_trace_norm_net.pdf.
 -/
+
+@[expose] public section
 
 open Matrix
 

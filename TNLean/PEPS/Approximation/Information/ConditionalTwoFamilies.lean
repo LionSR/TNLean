@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Entropy.Filter.PlaneMarginalTails
-import QICLean.ManyBody.Entropy.RegionEntropyInequalities
-import QICLean.ManyBody.Entropy.RegionEntropy
-import QICLean.ManyBody.Entropy.Filter.Optimizer
-import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
-import QICLean.ManyBody.Entropy.Template.TwoFamilies
-import QICLean.ManyBody.Entropy.ConditionalTwoFamilies
-import QICLean.ManyBody.Entropy.MovementEtaRegional
-import QICLean.ManyBody.Entropy.RegionStrongSubadditivity
+module
+
+public import QICLean.ManyBody.Entropy.Filter.PlaneMarginalTails
+public import QICLean.ManyBody.Entropy.RegionEntropyInequalities
+public import QICLean.ManyBody.Entropy.RegionEntropy
+public import QICLean.ManyBody.Entropy.Filter.Optimizer
+public import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
+public import QICLean.ManyBody.Entropy.Template.TwoFamilies
+public import QICLean.ManyBody.Entropy.ConditionalTwoFamilies
+public import QICLean.ManyBody.Entropy.MovementEtaRegional
+public import QICLean.ManyBody.Entropy.RegionStrongSubadditivity
 
 /-!
 # Labelled conditional two-family entropy estimates
@@ -33,6 +35,8 @@ Source: *Polynomial PEPS approximation of gapped square-grid ground states*,
 proof of Lemma 3.2 (`lem:cell-cmi`), `02-information.tex`, lines 197–222 and
 310–311, revision `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open ManyBody (OrderedTwoFamilyPartition)
 

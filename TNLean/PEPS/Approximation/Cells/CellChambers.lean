@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Sites.Template.Rows
-import Mathlib.Topology.MetricSpace.Pseudo.Constructions
-import Mathlib.Data.Int.Interval
+module
+
+public import QICLean.ManyBody.Sites.Template.Rows
+public import Mathlib.Topology.MetricSpace.Pseudo.Constructions
+public import Mathlib.Data.Int.Interval
 
 /-!
 # Chambers of finitely many axis-parallel lines
@@ -40,6 +42,8 @@ one: a vertical line at `x` puts a point `p` on its right side exactly when
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (finset_eq_Icc_min'_max'_of_between integerPoint)
 

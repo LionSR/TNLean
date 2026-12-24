@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Local.TileProduct
+module
+
+public import TNLean.PEPS.Approximation.Local.TileProduct
 
 /-!
 # Simultaneous window marginals of the assembled pure state
@@ -13,6 +15,8 @@ Multiply within a shift, add its physical record, and superpose uniformly over s
 The data partial trace of each good branch is exact on the test. The number of bad
 shifts then gives the full trace-norm bound for the single assembled state.
 -/
+
+@[expose] public section
 
 open ManyBody Matrix
 

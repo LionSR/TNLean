@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.BNT.Separation
-import TNLean.MPS.Tensor.BondReindex
-import TNLean.MPS.Transfer.Spectrum.GaugePhase
-import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
+module
+
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import TNLean.MPS.Tensor.BondReindex
+public import TNLean.MPS.Transfer.Spectrum.GaugePhase
+public import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
 
 /-!
 # MPV phase covers for canonical-form block families
@@ -21,6 +23,8 @@ canonical-form equal-norm and sector comparisons.
 * `MPVPhaseClassData.regroup_matrix`: a matrix-valued sum can be regrouped by
   phase classes and their copies.
 -/
+
+@[expose] public section
 
 open MPTensor
 

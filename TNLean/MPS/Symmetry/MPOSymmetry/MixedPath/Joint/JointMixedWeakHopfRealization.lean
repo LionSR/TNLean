@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Zipper.CompleteZipperFusionBlocked
-import TNLean.MPS.Operator.PreBialgebraDual.PreBialgebraDualWordSpan
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointBlockSliceAdjoint
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointBlockSum
+module
+
+public import TNLean.MPS.FundamentalTheorem.Zipper.CompleteZipperFusionBlocked
+public import TNLean.MPS.Operator.PreBialgebraDual.PreBialgebraDualWordSpan
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointBlockSliceAdjoint
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointBlockSum
 
 /-!
 # Unital weak-Hopf realization for weighted and unweighted `jointMixedMPO`
@@ -22,6 +24,8 @@ trace integral):** `boundaryStar` uses `DualBlockEndpointGaugeData w` (or `ofBlo
 §5 (`REsubmission.tex`, ll. 1584--1777) & App. B (ll. 2463--2466); CPSV16, ll. 317--345;
 Böhm--Nill--Szlachányi, J. Algebra 221 (1999), Defs. 2.1, 3.1; Molnár et al., arXiv:2204.05940v1.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 open MPTensor
@@ -463,7 +467,8 @@ variable {r s d₀ d₁ : ℕ} {D₀ D₁ : Fin s → ℕ}
 
 private abbrev jDim (d₀ d₁ : ℕ) (D₀ D₁ : Fin s → ℕ) := jointMixedPhysicalDim d₀ d₁ D₀ D₁
 
-private abbrev unwMPO (B : JointMixedFusionBase r s d₀ d₁ D₀ D₁) (a : Fin r) :=
+/-- The joint mixed matrix product operator of label `a` before weighting. -/
+abbrev unwMPO (B : JointMixedFusionBase r s d₀ d₁ D₀ D₁) (a : Fin r) :=
   jointMixedMPO (B.O₀ a) (B.O₁ a) (B.VA₀ a) (B.VA₁ a) (B.WA₀ a) (B.WA₁ a)
 
 /-- Diagonally rescaled multi-block common MPO on `JointMixedPhysical` with positive block weights
@@ -690,8 +695,12 @@ def unweightedMPO (a : Fin r) : MPOTensor (jointMixedPhysicalDim d₀ d₁ D₀ 
 @[simp] theorem jointMPO_eq_unweightedMPO_of_one (hw1 : D.w = fun _ ↦ 1) (a : Fin r) :
     D.jointMPO a = D.unweightedMPO a := by
   simp [jointMPO, unweightedMPO, hw1]
-private abbrev fusV (a b c) (μ) := mixedEndpointMPOFusionAnalysis (D.VF₀ a b c μ) (D.VF₁ a b c μ)
-private abbrev fusW (a b c) (μ) := mixedEndpointMPOFusionSynthesis (D.WF₀ a b c μ) (D.WF₁ a b c μ)
+
+/-- The analysis map of the mixed fusion of the channel `μ`. -/
+abbrev fusV (a b c) (μ) := mixedEndpointMPOFusionAnalysis (D.VF₀ a b c μ) (D.VF₁ a b c μ)
+
+/-- The synthesis map of the mixed fusion of the channel `μ`. -/
+abbrev fusW (a b c) (μ) := mixedEndpointMPOFusionSynthesis (D.WF₀ a b c μ) (D.WF₁ a b c μ)
 /-- Exact fusion decomposition of `D.jointMPO`. -/
 theorem jointMPO_fusion (a b : Fin r) :
     IsBiorthogonalDecomposition (mulTensor (D.jointMPO a) (D.jointMPO b))

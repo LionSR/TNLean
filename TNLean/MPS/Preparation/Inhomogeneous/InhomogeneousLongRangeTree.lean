@@ -3,16 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Real.PowerExponential
-import TNLean.MPS.Preparation.Circuit.GHZSeedCircuit
-import TNLean.MPS.Preparation.Circuit.ShortChainPreparation
-import TNLean.MPS.Preparation.Circuit.SparseWindowGHZ
-import TNLean.MPS.Preparation.Circuit.UnequalRegisterTreeState
-import TNLean.MPS.Preparation.Circuit.UnequalTreePreparation
-import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRange
-import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRangeRate
-import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousPolarTree
-import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousSequence
+module
+
+public import QICLean.Analysis.Real.PowerExponential
+public import TNLean.MPS.Preparation.Circuit.GHZSeedCircuit
+public import TNLean.MPS.Preparation.Circuit.ShortChainPreparation
+public import TNLean.MPS.Preparation.Circuit.SparseWindowGHZ
+public import TNLean.MPS.Preparation.Circuit.UnequalRegisterTreeState
+public import TNLean.MPS.Preparation.Circuit.UnequalTreePreparation
+public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRange
+public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRangeRate
+public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousPolarTree
+public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousSequence
 
 /-!
 # Double-logarithmic measurement preparation for inhomogeneous long-range MPS
@@ -39,6 +41,8 @@ local finite-window criterion discharging this uniform rate are formalized in
 remark does not itself state a formal definition of that class.
 See `docs/paper-gaps/mswc24_inhomogeneous_long_range.tex`.
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor MPSChainTensor QuantumCircuit
 open scoped BigOperators InnerProductSpace

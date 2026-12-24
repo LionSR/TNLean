@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
-import TNLean.MPS.ParentHamiltonian.Blocking.BlockedInteractionWindow
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockedGroundSpaceTransport
-import QICLean.Spectral.Gap.PositiveComparisonGap
+module
+
+public import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
+public import TNLean.MPS.ParentHamiltonian.Blocking.BlockedInteractionWindow
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockedGroundSpaceTransport
+public import QICLean.Spectral.Gap.PositiveComparisonGap
 
 /-!
 # Positive interactions on a regrouped chain
@@ -34,6 +36,8 @@ MPS-kernel condition. The blocking and comparison results assume positive
 physical dimension; the definition and local positivity certificate do not.
 No normality, primitivity, or translation-invariance hypothesis is imposed.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder MatrixOrder
 open ManyBody (placeAlong chainWindow)

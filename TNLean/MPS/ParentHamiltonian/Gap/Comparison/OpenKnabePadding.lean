@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.FinSum
-import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
-import TNLean.MPS.ParentHamiltonian.Gap.Filtration.FixedAmbient
-import QICLean.Spectral.Gap.EigenvalueGap
-import QICLean.Spectral.Gap.IsometricCompressionGap
-import QICLean.Spectral.Gap.WeightedPositiveKernel
+module
+
+public import QICLean.Algebra.Combinatorics.FinSum
+public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
+public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.FixedAmbient
+public import QICLean.Spectral.Gap.EigenvalueGap
+public import QICLean.Spectral.Gap.IsometricCompressionGap
+public import QICLean.Spectral.Gap.WeightedPositiveKernel
 
 /-!
 # Zero padding of open-chain interactions into a cyclic family
@@ -25,6 +27,8 @@ of the finite-range coefficient derivation documented in
 `docs/paper-gaps/knabe88_finite_range_coefficient.tex`; it is not the
 nearest-neighbor periodic statement printed in Knabe (1988).
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

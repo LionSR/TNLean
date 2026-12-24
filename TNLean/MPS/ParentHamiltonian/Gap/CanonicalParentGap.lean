@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.CanonicalBoundedRangeGroundSpace
-import TNLean.MPS.ParentHamiltonian.Gap.BlockParentGap
+module
+
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.CanonicalBoundedRangeGroundSpace
+public import TNLean.MPS.ParentHamiltonian.Gap.BlockParentGap
 
 /-!
 # Uniform gaps of the parent Hamiltonians of a canonical tensor
@@ -27,6 +29,8 @@ of the matrix algebras, or \(R\ge3D^5\). The unrestricted assertion fails at som
 Documented in `docs/paper-gaps/cpgsv21_block_parent_interaction_range.tex` and
 `docs/paper-gaps/cpgsv21_short_range_parent_gap.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
-import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiLoopFixedPoint
-import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiSectorGraphConstruction
-import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTDirectSumBasis
-import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.ResidualIsometry
-import TNLean.MPS.Transfer.Scaling
+module
+
+public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
+public import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiLoopFixedPoint
+public import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiSectorGraphConstruction
+public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTDirectSumBasis
+public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.ResidualIsometry
+public import TNLean.MPS.Transfer.Scaling
 
 /-!
 # Identification of Beigi loop sectors with normal tensors
@@ -29,6 +31,8 @@ The final theorem applies the comparison familywise to the distinct BNT basis
 sectors and derives transfer idempotence of their multiplicity-one, unit-weight
 direct sum from the all-chain NNCPH ground-space condition.
 -/
+
+@[expose] public section
 
 open MPTensor
 

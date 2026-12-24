@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphOrientedCopyTransport
-import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphOrientedBondRangeSupport
-import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphBondPhysicalCoordinates
-import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondRetraction
+module
+
+public import TNLean.PEPS.Graph.Region.RegionBonds
+public import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphOrientedCopyTransport
+public import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphOrientedBondRangeSupport
+public import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphBondPhysicalCoordinates
+public import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondRetraction
 
 /-!
 # Canonical parent equivalence for arbitrarily oriented copy restoration
@@ -19,6 +22,8 @@ positive copy counts and arbitrary native edge orientations.
 Source: SCP10, arXiv:1001.3807, Theorem 5.7 and Section 7, lines 2977–3019.
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 
 noncomputable section
@@ -26,7 +31,6 @@ open scoped Matrix BigOperators Kronecker
 namespace TNLean.PEPS
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
-private abbrev RB (R : Finset V) := {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}
 variable {p q : ℕ}
 variable {G I : Type*} [Group G] [Fintype G] [Fintype I] [DecidableEq I]
 
@@ -34,7 +38,7 @@ variable {G I : Type*} [Group G] [Fintype G] [Fintype I] [DecidableEq I]
 def numberedRegionCopyMatrix (d m : I → ℕ)
     (eX : (v : V) → (IncidentEdge Γ v → Σ i, Fin (d i)) ≃ Fin p)
     (eY : (v : V) → (IncidentEdge Γ v → Σ i, Fin (d i) × Fin (m i)) ≃ Fin q)
-    (R : Finset V) (γ : RB (Γ := Γ) R → Σ i, Fin (d i) × Fin (m i)) :
+    (R : Finset V) (γ : RegionBoundaryEdge Γ R → Σ i, Fin (d i) × Fin (m i)) :
     Matrix (RegionPhysicalConfig (d := q) R) (RegionPhysicalConfig (d := p) R) ℂ :=
   (graphRegionCopyMatrix d m R γ).submatrix
     (regionBondConfigEquiv eY R) (regionBondConfigEquiv eX R)
@@ -61,7 +65,7 @@ bond coordinates. -/
 theorem graphRegionCopyMatrix_maps_oriented_openBondSpace
     (o : Edge Γ → Bool) (d m : I → ℕ) (D : ∀ i, G →* Matrix (Fin (d i)) (Fin (d i)) ℂ)
     (hm : ∀ i, 0 < m i) (R : Finset V)
-    (γ : RB (Γ := Γ) R → Σ i, Fin (d i) × Fin (m i)) :
+    (γ : RegionBoundaryEdge Γ R → Σ i, Fin (d i) × Fin (m i)) :
     (graphOrientedOpenBondSpace (blockMatrixRepresentation d D)
         (blockMultiplicityRootWeight d m) o R).map
       (Matrix.mulVecLin (graphRegionCopyMatrix d m R γ)) ≤
@@ -83,7 +87,7 @@ inclusion, without requiring ambient physical surjectivity. -/
 theorem graphRegionCopyMatrix_adjoint_maps_oriented_openBondSpace
     (o : Edge Γ → Bool) (d m : I → ℕ) (D : ∀ i, G →* Matrix (Fin (d i)) (Fin (d i)) ℂ)
     (hm : ∀ i, 0 < m i) (R : Finset V)
-    (γ : RB (Γ := Γ) R → Σ i, Fin (d i) × Fin (m i)) :
+    (γ : RegionBoundaryEdge Γ R → Σ i, Fin (d i) × Fin (m i)) :
     (graphOrientedOpenBondSpace (blockMultiplicityRepresentation d m D) 1 o R).map
       (Matrix.mulVecLin (graphRegionCopyMatrix d m R γ).conjTranspose) ≤
       graphOrientedOpenBondSpace (blockMatrixRepresentation d D)
@@ -105,7 +109,7 @@ theorem numberedRegionCopyMatrix_maps_oriented_regionGroundSpace
     (hm : ∀ i, 0 < m i)
     (eX : (v : V) → (IncidentEdge Γ v → Σ i, Fin (d i)) ≃ Fin p)
     (eY : (v : V) → (IncidentEdge Γ v → Σ i, Fin (d i) × Fin (m i)) ≃ Fin q)
-    (R : Finset V) (γ : RB (Γ := Γ) R → Σ i, Fin (d i) × Fin (m i)) :
+    (R : Finset V) (γ : RegionBoundaryEdge Γ R → Σ i, Fin (d i) × Fin (m i)) :
     (regionGroundSpace (numberedGraphOrientedAveragingTensor
       (blockMatrixRepresentation d D) (blockMultiplicityRootWeight d m) o eX) R).map
       (Matrix.mulVecLin (numberedRegionCopyMatrix d m eX eY R γ)) ≤
@@ -133,7 +137,7 @@ theorem numberedRegionCopyMatrix_adjoint_maps_oriented_regionGroundSpace
     (hm : ∀ i, 0 < m i)
     (eX : (v : V) → (IncidentEdge Γ v → Σ i, Fin (d i)) ≃ Fin p)
     (eY : (v : V) → (IncidentEdge Γ v → Σ i, Fin (d i) × Fin (m i)) ≃ Fin q)
-    (R : Finset V) (γ : RB (Γ := Γ) R → Σ i, Fin (d i) × Fin (m i)) :
+    (R : Finset V) (γ : RegionBoundaryEdge Γ R → Σ i, Fin (d i) × Fin (m i)) :
     (regionGroundSpace (numberedGraphOrientedAveragingTensor
       (blockMultiplicityRepresentation d m D) 1 o eY) R).map
       (Matrix.mulVecLin (numberedRegionCopyMatrix d m eX eY R γ).conjTranspose) ≤

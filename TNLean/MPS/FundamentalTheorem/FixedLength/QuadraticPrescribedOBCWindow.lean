@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.FixedLength.QuadraticPerronNormalization
-import TNLean.MPS.CanonicalForm.OpenBoundary.OBCMinimalPrefixBasis
+module
+
+public import TNLean.MPS.FundamentalTheorem.FixedLength.QuadraticPerronNormalization
+public import TNLean.MPS.CanonicalForm.OpenBoundary.OBCMinimalPrefixBasis
 
 /-!
 # A quadratic solution over the prescribed OBC representation
@@ -26,6 +28,8 @@ Source: PGVWC07, arXiv:quant-ph/0608197, the prescribed squared-bond
 canonical OBC window and first clause of Theorem 8, MPSarchive.tex
 lines 1139--1169.
 -/
+
+@[expose] public section
 
 open ManyBody (interval cutMatrix cutRank RegionConfig ComplConfig)
 
@@ -50,7 +54,8 @@ private theorem toMatrix_reindex_reindex_apply {ι κ ι' κ' M₁ M₂ : Type*}
 private theorem prescribedOBCBondNeZero (B : OBCChainTensor d (D * D) N) : NeZero D :=
   ⟨fun hD ↦ by have h := B.bondBound_pos; simp [hD] at h⟩
 
-private def reconstructionCut (hN : 2 * L + D ^ 4 < N)
+/-- The `j`-th cut inside the reconstruction window. -/
+def reconstructionCut (hN : 2 * L + D ^ 4 < N)
     (j : Fin (D ^ 4 + 1)) : Fin (N + 1) :=
   ⟨L + j.val, by have := j.isLt; omega⟩
 
@@ -111,7 +116,7 @@ noncomputable def prescribedOBCWindowCutBases (hletter : ∃ i, A i ≠ 0)
     (j : Fin (D ^ 4 + 1)) :
     Module.Basis (Fin D × Fin D) ℂ (cutColumnSpace B.coeff (L + j.val)) :=
   (physicalPrefixBasis B (reconstructionCut hN j)
-    (prescribedOBC_window_minimal hletter hC1 hN B hcoeff j)).reindex
+    (by exact prescribedOBC_window_minimal hletter hC1 hN B hcoeff j)).reindex
       (prescribedOBCWindowBondEquiv hletter hC1 hN B hcoeff j)
 
 /-- The actual original supplied window is exactly physical slicing

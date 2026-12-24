@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.Algebra.ComplexOfInt
-import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
-import TNLean.MPS.Examples.CZX.Gauging.CZXDaggerGauge
-import TNLean.MPS.Operator.Unitary.SourceFactors
-import TNLean.MPS.Examples.CZX.Gauging.CZXGaussCircuitTuple
-import TNLean.MPS.Operator.Unitary.StaircaseGates
+module
+
+public import TNLean.Algebra.ComplexOfInt
+public import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
+public import TNLean.MPS.Examples.CZX.Gauging.CZXDaggerGauge
+public import TNLean.MPS.Operator.Unitary.SourceFactors
+public import TNLean.MPS.Examples.CZX.Gauging.CZXGaussCircuitTuple
+public import TNLean.MPS.Operator.Unitary.StaircaseGates
 
 /-!
 # Displayed CZX source factors
@@ -23,6 +25,8 @@ It also contains the following results.
 * `MPOTensor.CZX.displayedSourceFactors_sourceWR_coordinates`,
   `MPOTensor.CZX.displayedSourceFactors_sourceWL_coordinates`: displayed CZX movement coordinates.
 -/
+
+@[expose] public section
 
 section CZXSourceFactors
 

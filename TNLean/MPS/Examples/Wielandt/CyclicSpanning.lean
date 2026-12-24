@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Wielandt.CyclicMatrix
-import QICLean.Algebra.Matrix.MatrixSingleSpan
-import QICLean.Kraus.Wielandt.RectangularSpan.UniversalityAux.Basic
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Linarith
+module
+
+public import TNLean.MPS.Examples.Wielandt.CyclicMatrix
+public import QICLean.Algebra.Matrix.MatrixSingleSpan
+public import QICLean.Kraus.Wielandt.RectangularSpan.UniversalityAux.Basic
+public import Mathlib.Tactic.Abel
+public import Mathlib.Tactic.Linarith
 
 /-!
 # Full word span at the cyclic Wielandt length
@@ -22,6 +24,8 @@ length cannot be padded to `D(D-1)`. The identity word supplies this
 missing matrix unit. The theorem and dimension range are unchanged;
 see `docs/paper-gaps/spwc10_cyclic_missing_diagonal.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

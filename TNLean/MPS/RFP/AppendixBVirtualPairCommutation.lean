@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.RFP.AppendixBTwoSiteBasicSupport
-import TNLean.MPS.ParentHamiltonian.Commuting.KroneckerTransport
+module
+
+public import TNLean.MPS.RFP.AppendixBTwoSiteBasicSupport
+public import TNLean.MPS.ParentHamiltonian.Commuting.KroneckerTransport
 
 /-!
 # Appendix B virtual-pair commutation
@@ -12,6 +14,8 @@ import TNLean.MPS.ParentHamiltonian.Commuting.KroneckerTransport
 This file expresses the virtual bond projector and its physical transport in
 pair-matrix coordinates and proves commutation of the two virtual placements.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators InnerProductSpace Kronecker
 

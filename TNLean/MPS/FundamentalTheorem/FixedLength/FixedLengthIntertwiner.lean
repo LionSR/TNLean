@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import QICLean.Kraus.Wielandt.SpanGrowth.CumulativeSpan
-import QICLean.Algebra.Combinatorics.FinSumPermutation
-import QICLean.Algebra.Module.BipartiteSumUniqueness
-import TNLean.MPS.FundamentalTheorem.FixedLength.QuadraticReconstruction
-import QICLean.Kraus.Wielandt.SpanGrowth.CumulativeToWordSpan
+module
+
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import QICLean.Kraus.Wielandt.SpanGrowth.CumulativeSpan
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
+public import QICLean.Algebra.Module.BipartiteSumUniqueness
+public import TNLean.MPS.FundamentalTheorem.FixedLength.QuadraticReconstruction
+public import QICLean.Kraus.Wielandt.SpanGrowth.CumulativeToWordSpan
 
 /-!
 # The fixed-length intertwiner of the PGVWC07 uniqueness theorem
@@ -59,6 +61,8 @@ docs/paper-gaps/pgvwc07_intertwiner_chain_off_by_one.tex.
 * MPSTensor.exists_intertwiner_of_fixedLength_mpv_eq - the nonzero
   intertwiner \(R\) with \(RC_i=x^{-1}B_iR\), lines 1087-1095.
 -/
+
+@[expose] public section
 
 open MPTensor
 

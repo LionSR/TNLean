@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Defs
-import TNLean.MPS.Tensor.Overlap
-import TNLean.MPS.Tensor.OpenBoundary
+module
 
-import Mathlib.LinearAlgebra.Dimension.Finite
-import Mathlib.LinearAlgebra.Pi
+public import TNLean.MPS.Tensor.Defs
+public import TNLean.MPS.Tensor.Overlap
+public import TNLean.MPS.Tensor.OpenBoundary
+
+public import Mathlib.LinearAlgebra.Dimension.Finite
+public import Mathlib.LinearAlgebra.Pi
 
 /-!
 # Ground space for parent Hamiltonians
@@ -17,6 +19,8 @@ For a tensor \(A\) and block length \(L\), the local ground space is
 \(G_L(A) = \operatorname{range} Γ_L\), where
 \(X ↦ (σ ↦ \operatorname{tr}(A^σ X))\).
 -/
+
+@[expose] public section
 
 open MPTensor
 

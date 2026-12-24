@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Simple.MatchingContractions
-import TNLean.MPS.MPU.Simple.SourceVIsometry
-import QICLean.Algebra.Combinatorics.FinSumPermutation
+module
+
+public import TNLean.MPS.MPU.Simple.MatchingContractions
+public import TNLean.MPS.MPU.Simple.SourceVIsometry
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # The complete network for the paper source gate u
@@ -55,6 +57,8 @@ canonical form II, where both are recorded by the convention.  The step keeps
 Source: arXiv:1703.09188, equations `Erightleft`, `X1X2b`, and `uUnitary`,
 and Lemma `lemuisometry` (lines 269--280 and 487--557).
 -/
+
+@[expose] public section
 
 section
 

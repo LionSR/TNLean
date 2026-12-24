@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
-import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
-import QICLean.Spectral.Eigenvalue.WordAlgebra
+module
+
+public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
+public import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
+public import QICLean.Spectral.Eigenvalue.WordAlgebra
 
 /-!
 # Multi-block compressions are labelled invariant flags
@@ -56,6 +58,8 @@ Blueprint chapter *The Multi-Block Asymmetric Fundamental Theorem* (`ch:asymmetr
 `prop:asym_uniq_dictionary`, *A compression is a labelled flag with an adapted basis*, and
 `lem:asym_uniq_maps`, *The compression maps in terms of the flag*.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

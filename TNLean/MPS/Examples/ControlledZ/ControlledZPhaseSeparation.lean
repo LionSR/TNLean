@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsInvariance
+module
+
+public import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsInvariance
 
 /-!
 # Controlled-Z / SIMPS circuit obstructions and phase separation
@@ -41,6 +43,8 @@ matrix product states; the unrestricted case remains open as documented in
   exhibiting an explicit non-diagonal depth-1 locally `combinedFamily`-symmetric unitary circuit
   of range `3`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

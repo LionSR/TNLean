@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Real.IteratedPowerDepth
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.SimultaneousRepair
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.TwoFamilyExplicitThresholds
-import Mathlib.Analysis.Complex.ExponentialBounds
-import QICLean.ManyBody.Sites.Lattice.ClosedSquare
+module
+
+public import QICLean.Analysis.Real.IteratedPowerDepth
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.SimultaneousRepair
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.TwoFamilyExplicitThresholds
+public import Mathlib.Analysis.Complex.ExponentialBounds
+public import QICLean.ManyBody.Sites.Lattice.ClosedSquare
 
 /-!
 # Depth and descendant count of a repair branch
@@ -59,6 +61,8 @@ Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 September 24, 2026, Section 11, `geometry:bad-sites`, lines 694–707.
 Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open ManyBody (card_closedSquareSample_le closedSquareSample closedSquareSample_mono)
 open Real (exists_iterate_depth_bound forall_le_iterate_of_le_iterate

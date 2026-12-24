@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Kraus.Wielandt.Inequality.Shitov
-import QICLean.Kraus.Wielandt.SpanGrowth.CumulativeSpan
-import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
+module
+
+public import QICLean.Kraus.Wielandt.Inequality.Shitov
+public import QICLean.Kraus.Wielandt.SpanGrowth.CumulativeSpan
+public import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
 
 /-!
 # Shitov's quadratic quantum Wielandt bounds for MPS tensors
@@ -71,6 +73,8 @@ positive threshold is `max 1 (D ^ 2 + 2 * D - 3)`, which equals `D ^ 2 + 2 * D -
 * Cirac, Pérez-García, Schuch, Verstraete, *Matrix product density operators: renormalization
   fixed points and boundary theories*, arXiv:1606.00608, Section II.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 open Filter

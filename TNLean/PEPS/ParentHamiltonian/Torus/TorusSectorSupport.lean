@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Torus.TorusSectorLocalGroundSpace
-import TNLean.PEPS.ParentHamiltonian.Torus.RegularTorusRectangleEntropyBound
-import TNLean.PEPS.Injectivity.TorusSector.TorusIncidentGInjectivity
-import TNLean.PEPS.Injectivity.Entropy.RegularGInjectiveSimplyConnectedEntropy
-import TNLean.PEPS.Graph.Cell.TorusRegionRealization
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Torus.TorusSectorLocalGroundSpace
+public import TNLean.PEPS.ParentHamiltonian.Torus.RegularTorusRectangleEntropyBound
+public import TNLean.PEPS.Injectivity.TorusSector.TorusIncidentGInjectivity
+public import TNLean.PEPS.Injectivity.Entropy.RegularGInjectiveSimplyConnectedEntropy
+public import TNLean.PEPS.Graph.Cell.TorusRegionRealization
 
 /-!
 # Coherent torus sectors recover interior regional ground spaces
@@ -34,6 +36,8 @@ and Corollary 6.10, local source lines 1440–1545 and 2074–2090.
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

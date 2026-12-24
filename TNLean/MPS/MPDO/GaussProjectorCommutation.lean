@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Cohomology.KleinCocycleCircle
-import QICLean.Analysis.Cohomology.CircleCohomology
-import TNLean.MPS.MPDO.GaussProjectorPlacement
+module
+
+public import QICLean.Algebra.Cohomology.KleinCocycleCircle
+public import QICLean.Analysis.Cohomology.CircleCohomology
+public import TNLean.MPS.MPDO.GaussProjectorPlacement
 
 /-!
 # Commutation of placed Gauss projectors and anomaly trivialization
@@ -34,6 +36,8 @@ deriving `F = ω` from raw MPU fusion tensors (`arXiv:2502.20257`, Appendix `app
 lines 6040--6962), which is left to QCALean per `docs/related_libraries.md`; see
 `docs/paper-gaps/fbc25_gauss_law_commuting_projector_source_audit.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

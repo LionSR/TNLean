@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Reduction.ReductionBlocking
-import TNLean.MPS.Transfer.ReductionExistence
-import TNLean.MPS.CanonicalForm.SimpleMPU.GroupRepresentation
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.Associator
+module
+
+public import TNLean.MPS.Tensor.Reduction.ReductionBlocking
+public import TNLean.MPS.Transfer.ReductionExistence
+public import TNLean.MPS.CanonicalForm.SimpleMPU.GroupRepresentation
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.Associator
 
 /-!
 # Common blocking for the pair reductions of an MPU representation
@@ -73,6 +75,8 @@ common blocking, and compatibility with `MPOTensor.GroupFamily.FusionData.rescal
 Sources: arXiv:2502.20257, `main.tex` lines 1403--1405 and 1498;
 arXiv:2405.00439v2, Theorem 1 and its footnote, `MPU-DW.tex` lines 358--364.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

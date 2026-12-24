@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleBondAverage
+module
+
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleBondAverage
 
 /-!
 # Exact two-block parent space for the clockwise quantum double
@@ -14,6 +16,8 @@ This derives a parent-space identification from the tensor entries. It does
 not identify the full periodic Hamiltonian or assume unitary transport from
 the unblocked tensor. Source: SCP10, arXiv:1001.3807v3, lines 2918–2923.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 

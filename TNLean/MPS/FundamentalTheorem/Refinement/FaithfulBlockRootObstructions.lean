@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.Matrix.Reindex
-import QICLean.Analysis.Real.ComplexSqrt
-import QICLean.Kraus.Wielandt.KrausIterateChoi
-import QICLean.Kraus.IrreducibleAction
-import TNLean.MPS.FundamentalTheorem.Periodic.IrreducibleFormII
-import TNLean.MPS.FundamentalTheorem.Refinement.NilpotentDeletionObstruction
-import TNLean.MPS.FundamentalTheorem.Refinement.RootChannelRankRefinement
-import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Reindex
+public import QICLean.Analysis.Real.ComplexSqrt
+public import QICLean.Kraus.Wielandt.KrausIterateChoi
+public import QICLean.Kraus.IrreducibleAction
+public import TNLean.MPS.FundamentalTheorem.Periodic.IrreducibleFormII
+public import TNLean.MPS.FundamentalTheorem.Refinement.NilpotentDeletionObstruction
+public import TNLean.MPS.FundamentalTheorem.Refinement.RootChannelRankRefinement
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
 
 /-!
 # Sharp minimal supplied-root obstructions for Theorem 4.1 (`D = 3` non-faithful and `D = 6`)
@@ -34,6 +36,8 @@ Documents explicit non-faithful (`D = 3`) and faithful multi-block irreducible-f
 channel square roots whose Choi rank exceeds that of their square, clarifying the exact boundary
 of the root-rank lemma in `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor
 open scoped Matrix BigOperators Pointwise ComplexOrder

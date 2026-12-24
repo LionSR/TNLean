@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.LatticeAncillaTransport
-import QICLean.ManyBody.Entropy.RegionEntropy
-import QICLean.ManyBody.Sites.PlacedConfiguration
-import QICLean.ManyBody.Sites.Placement.PlaceAlong
-import QICLean.ManyBody.Entropy.SumSitesProduct
+module
+
+public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.LatticeAncillaTransport
+public import QICLean.ManyBody.Entropy.RegionEntropy
+public import QICLean.ManyBody.Sites.PlacedConfiguration
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
+public import QICLean.ManyBody.Entropy.SumSitesProduct
 
 /-!
 # The physical sites enlarged by two copies of the target
@@ -47,6 +49,8 @@ physical configuration and two configurations of `X`, and identifies there:
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open Matrix QuantumCircuit
 open scoped Kronecker

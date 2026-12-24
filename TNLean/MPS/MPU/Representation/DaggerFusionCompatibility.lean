@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.NormalBlocks.Conjugation
-import TNLean.MPS.Tensor.Reduction.ReductionBlocking
-import TNLean.MPS.MPU.Representation.DaggerInverseGauge
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.Associator
+module
+
+public import TNLean.MPS.CanonicalForm.NormalBlocks.Conjugation
+public import TNLean.MPS.Tensor.Reduction.ReductionBlocking
+public import TNLean.MPS.MPU.Representation.DaggerInverseGauge
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.Associator
 
 /-!
 # Daggered fusion tensors and the scalars of `prop:zetas`
@@ -58,6 +60,8 @@ carry the corresponding permutation matrices explicitly.
 The identity `eq:zeta` of the same proposition is proved in
 `TNLean.MPS.MPU.Representation.DaggerFusionScalars`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

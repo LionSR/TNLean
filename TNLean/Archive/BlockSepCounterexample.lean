@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Words.Basic
+module
+
+public import TNLean.MPS.Tensor.Words.Basic
 
 /-!
 # Counterexample to naive block separation
@@ -11,6 +13,8 @@ import TNLean.MPS.Tensor.Words.Basic
 A concrete counterexample to the naive implication from the weighted MPV
 cancellation identity to per-block `SameMPV`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 open MPTensor

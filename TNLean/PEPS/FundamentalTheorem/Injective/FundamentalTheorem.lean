@@ -3,8 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Injective.LocalGaugeExtraction
+module
 
+public import TNLean.PEPS.FundamentalTheorem.Injective.LocalGaugeExtraction
 
 /-!
 # Fundamental Theorem for injective PEPS
@@ -17,6 +18,8 @@ using the three-site insertion comparison therefore state positivity
 explicitly.  The convention and the zero-dimensional obstruction are
 documented in `docs/paper-gaps/peps_injective_ft_section3_route.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

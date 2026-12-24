@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Rings.EisensteinCertificates
-import TNLean.MPS.Examples.Rings.EisensteinRing
-import TNLean.MPS.Examples.Rings.GoldenRing
-import TNLean.MPS.Examples.Rings.Zsqrt2Ring
+module
+
+public import TNLean.MPS.Examples.Rings.EisensteinCertificates
+public import TNLean.MPS.Examples.Rings.EisensteinRing
+public import TNLean.MPS.Examples.Rings.GoldenRing
+public import TNLean.MPS.Examples.Rings.Zsqrt2Ring
 
 /-!
 # Exact rings for worked examples

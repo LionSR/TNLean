@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceMapContinuity
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
-import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+module
+
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceMapContinuity
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
 
 /-!
 # Continuity of local ground spaces for several normal blocks
@@ -20,6 +22,8 @@ virtual matrix algebra. The inverse-Gram formula therefore gives continuity
 of its local ground-space projection. This is the finite-window continuity
 step in arXiv:1010.3732, Appendix A, lines 2575--2578.
 -/
+
+@[expose] public section
 
 open MPTensor
 

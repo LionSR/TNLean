@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.NestedPatches.AdaptivePatchConstraintFromAreaLaw
-import TNLean.PEPS.Approximation.Protocol.DyadicProtocolCompression
-import TNLean.PEPS.Approximation.Protocol.DyadicProtocolConsequences
+module
+
+public import TNLean.PEPS.Approximation.NestedPatches.AdaptivePatchConstraintFromAreaLaw
+public import TNLean.PEPS.Approximation.Protocol.DyadicProtocolCompression
+public import TNLean.PEPS.Approximation.Protocol.DyadicProtocolConsequences
 
 /-!
 # The constants of the polynomial PEPS approximation at given area-law and angular constants
@@ -53,6 +55,8 @@ is a named numerical constant: the hole ratio `ε₀ = 1 / 30000`, the mesh rati
   `06-geometry.tex:12–53` and `559–681`; §8, `07-assembly.tex:9–214`. Revision
   `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits SquareLatticeVertex)
 

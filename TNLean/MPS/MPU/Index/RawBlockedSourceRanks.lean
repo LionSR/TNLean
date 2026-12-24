@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Index.BlockingRanks
-import TNLean.MPS.MPU.Index.CompositionIndex
-import TNLean.MPS.MPU.Index.GeneralIndexContinuity
+module
+
+public import TNLean.MPS.MPU.Index.BlockingRanks
+public import TNLean.MPS.MPU.Index.CompositionIndex
+public import TNLean.MPS.MPU.Index.GeneralIndexContinuity
 
 /-!
 # Raw blocked source-cut rank stabilization for arbitrary MPUs
@@ -66,6 +68,8 @@ and stabilizes raw source ranks across nonminimal compositions `mulTensor U₁ U
   `prop:continuity-index`, Theorem `IndexTh`).
 * `docs/paper-gaps/mpu_canonical_form_full_support.tex`.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Fusion.CompleteZipperFusionPentagon
+module
+
+public import TNLean.MPS.Operator.Fusion.CompleteZipperFusionPentagon
 
 /-!
 # Mixed orientation of the actual fourfold fusion comparison
@@ -48,6 +50,8 @@ right-tree pair `(sigma, lambda)` as its column.
   lines 554--562.
 * arXiv:1511.08090, `Fmove` and `pentagoneq`, lines 248--299.
 -/
+
+@[expose] public section
 
 section
 

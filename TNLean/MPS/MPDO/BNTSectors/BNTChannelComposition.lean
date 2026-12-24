@@ -3,17 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.SimpleMPO.BNTLayerOrthogonality
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductRealization
-import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportRestriction
-import QICLean.Algebra.Matrix.KroneckerEmbed
-import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
-import QICLean.Channel.KrausMap.SupportCompletion
-import QICLean.Channel.KrausMap.ProjectiveResolution
-import TNLean.MPS.MPDO.BNTSectors.BNTBoundaryDecomposition
-import TNLean.MPS.Operator.Periodic.FirstSite
-import TNLean.MPS.Operator.Product.BlockOp
-import TNLean.MPS.Operator.DensityOperator.RFPViaTS
+module
+
+public import TNLean.MPS.CanonicalForm.SimpleMPO.BNTLayerOrthogonality
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductRealization
+public import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportRestriction
+public import QICLean.Algebra.Matrix.KroneckerEmbed
+public import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
+public import QICLean.Channel.KrausMap.SupportCompletion
+public import QICLean.Channel.KrausMap.ProjectiveResolution
+public import TNLean.MPS.MPDO.BNTSectors.BNTBoundaryDecomposition
+public import TNLean.MPS.Operator.Periodic.FirstSite
+public import TNLean.MPS.Operator.Product.BlockOp
+public import TNLean.MPS.Operator.DensityOperator.RFPViaTS
 
 /-!
 # Physical supports for common-weight-absorbed BNT representatives
@@ -47,6 +49,8 @@ SAL-and-ZCL channel-existence conclusion. See
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1606.00608,
   Appendix C.2, lines 1646--1665 and 1810--1825.
 -/
+
+@[expose] public section
 
 section
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.Fibonacci.FibonacciGSymbol
-import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
-import TNLean.MPS.Examples.Fibonacci.SiteOperatorKernel
+module
+
+public import TNLean.MPS.Examples.Fibonacci.FibonacciGSymbol
+public import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
+public import TNLean.MPS.Examples.Fibonacci.SiteOperatorKernel
 
 /-!
 # Fibonacci: the golden chain commutes with the topological symmetry
@@ -78,6 +80,8 @@ is not proved here. Documented, with the elimination plan, in
   N. Schuch, F. Verstraete, *Matrix product states and projected entangled pair states:
   Concepts, symmetries, theorems*
 -/
+
+@[expose] public section
 
 noncomputable section
 

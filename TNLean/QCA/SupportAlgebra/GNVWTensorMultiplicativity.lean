@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.QCA.Automorphism.CompatibleLocalAutomorphism
-import TNLean.QCA.SupportAlgebra.GNVWStackEmbeddings
+module
+
+public import TNLean.QCA.Automorphism.CompatibleLocalAutomorphism
+public import TNLean.QCA.SupportAlgebra.GNVWStackEmbeddings
 
 /-!
 # Tensor-product automorphism and multiplicativity of the GNVW index
@@ -13,6 +15,8 @@ Constructs the tensor-product automorphism `tensorAutomorphism` of two finite-pr
 spin-chain automorphisms on a stacked chain and proves multiplicativity of the GNVW index
 (GNVW `arXiv:0910.3675v2`, Thm 6, §7.2).
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder Kronecker Pointwise TensorProduct
 open UniformSpace (Completion)
@@ -105,7 +109,9 @@ variable {α β : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
   {ω₂ : QuasiLocalAlgebra β ≃⋆ₐ[ℂ] QuasiLocalAlgebra β}
 section LocalTensor
 variable {N : Finset ℤ} (h₁ : PropagatesWithin ω₁ N) (h₂ : PropagatesWithin ω₂ N)
-private noncomputable def localTensorMap (Λ : Finset ℤ) :
+
+/-- The tensor product of two automorphisms of finite range, restricted to the region `Λ`. -/
+noncomputable def localTensorMap (Λ : Finset ℤ) :
     LocalAlgebra (α × β) Λ →⋆ₐ[ℂ] LocalAlgebra (α × β) (regionSumset Λ N) :=
   (stackLocalEquiv α β _).symm.toStarAlgHom.comp ((kroneckerStarAlgHom
     (ofMatrixStarAlgEquiv.symm.toStarAlgHom.comp
@@ -162,21 +168,30 @@ private lemma localTensorMap_comp_eq_id {N N' : Finset ℤ}
   simp only [comp_apply] at hA; exact Completion.coe_injective (α := AlgebraicLocalAlgebra _) hA
 section TensorWithin
 variable {N : Finset ℤ} (h₁ : PropagatesWithin ω₁ N) (h₂ : PropagatesWithin ω₂ N)
-private noncomputable def tensorCompatible : CompatibleLocalAutomorphism (α × β) where
+
+/-- The tensor product of two automorphisms of finite range as a compatible family of local
+homomorphisms. -/
+noncomputable def tensorCompatible : CompatibleLocalAutomorphism (α × β) where
   forward Λ := (localObservable (α × β) (regionSumset Λ N)).comp (localTensorMap h₁ h₂ Λ)
   inverse Λ :=
     (localObservable (α × β) (regionSumset Λ (-N))).comp (localTensorMap h₁.symm h₂.symm Λ)
-  forward_compatible _ _ hΛΓ A := localTensorMap_compatible h₁ h₂ hΛΓ A
-  inverse_compatible _ _ hΛΓ A := localTensorMap_compatible h₁.symm h₂.symm hΛΓ A
+  forward_compatible _ _ hΛΓ A := by exact localTensorMap_compatible h₁ h₂ hΛΓ A
+  inverse_compatible _ _ hΛΓ A := by exact localTensorMap_compatible h₁.symm h₂.symm hΛΓ A
   inverse_forward Λ A :=
     (algebraicLocalAlgebraLift_localObservable _ _ (regionSumset Λ N)
       (localTensorMap h₁ h₂ Λ A)).trans
-      (localTensorMap_comp_eq_id ω₁.symm_apply_apply ω₂.symm_apply_apply h₁ h₂ h₁.symm h₂.symm Λ A)
+      (by
+        exact localTensorMap_comp_eq_id ω₁.symm_apply_apply ω₂.symm_apply_apply h₁ h₂ h₁.symm
+          h₂.symm Λ A)
   forward_inverse Λ A :=
     (algebraicLocalAlgebraLift_localObservable _ _ (regionSumset Λ (-N))
       (localTensorMap h₁.symm h₂.symm Λ A)).trans
-      (localTensorMap_comp_eq_id ω₁.apply_symm_apply ω₂.apply_symm_apply h₁.symm h₂.symm h₁ h₂ Λ A)
-private noncomputable def tensorAutOfWithin :
+      (by
+        exact localTensorMap_comp_eq_id ω₁.apply_symm_apply ω₂.apply_symm_apply h₁.symm h₂.symm h₁
+          h₂ Λ A)
+
+/-- The tensor product of two automorphisms of finite range on the stack of two chains. -/
+noncomputable def tensorAutOfWithin :
     QuasiLocalAlgebra (α × β) ≃⋆ₐ[ℂ] QuasiLocalAlgebra (α × β) :=
   (tensorCompatible h₁ h₂).quasiLocalEquiv
     (show (tensorCompatible h₁ h₂).ForwardNormPreserving from fun Λ A ↦ by

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Charge.RegularPhysicalChargeMotion
-import TNLean.PEPS.Injectivity.Flux.TorusPlaquetteFluxMeasurement
+module
+
+public import TNLean.PEPS.Injectivity.Charge.RegularPhysicalChargeMotion
+public import TNLean.PEPS.Injectivity.Flux.TorusPlaquetteFluxMeasurement
 
 /-!
 # Charge movement across an actual translated plaquette
@@ -21,6 +23,8 @@ The operation is a four-spin unitary; its factorization into two column
 unitaries is not asserted. See
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

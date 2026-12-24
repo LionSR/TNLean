@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Basic.Complex.Basic
-import Mathlib.Data.Matrix.Basic
+module
+
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Data.Matrix.Basic
 
 /-!
 # Proportionality of per-leg matrices with equal products
@@ -14,6 +16,8 @@ configuration pair, they are proportional leg by leg with proportionality consta
 one (`piProduct_forms_scalar`). This is the uniqueness input for the balanced edge-scalar quotient
 in the Fundamental Theorem (arXiv:1804.04964, Section 3), recorded in
 `docs/paper-gaps/peps_gauge_edge_scalars.tex`. -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

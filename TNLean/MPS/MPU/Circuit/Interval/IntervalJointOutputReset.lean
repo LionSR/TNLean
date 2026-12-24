@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.Interval.IntervalInputRegrouping
+module
+
+public import TNLean.MPS.MPU.Circuit.Interval.IntervalInputRegrouping
 
 /-!
 # Parent output encoding after resetting the joining registers
@@ -22,6 +24,8 @@ an additional output-reset or outside-preservation hypothesis.
 
 See `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, §5.
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor MPSPreparation
 

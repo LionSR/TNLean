@@ -3,17 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.DependentBlockDiagonal
-import QICLean.Analysis.Isometry.CoisometricCompression
-import QICLean.Algebra.Matrix.MatrixReindex
-import TNLean.MPS.Tensor.Defs
-import TNLean.MPS.Tensor.Words.Basic
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Data.Matrix.Block
-import Mathlib.LinearAlgebra.Matrix.Reindex
-import TNLean.MPS.Tensor.Overlap
-import TNLean.MPS.Tensor.Tactic
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+module
+
+public import QICLean.Algebra.Matrix.DependentBlockDiagonal
+public import QICLean.Analysis.Isometry.CoisometricCompression
+public import QICLean.Algebra.Matrix.MatrixReindex
+public import TNLean.MPS.Tensor.Defs
+public import TNLean.MPS.Tensor.Words.Basic
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Data.Matrix.Block
+public import Mathlib.LinearAlgebra.Matrix.Reindex
+public import TNLean.MPS.Tensor.Overlap
+public import TNLean.MPS.Tensor.Tactic
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 
 /-!
 # Direct sums of matrix product tensors
@@ -30,6 +32,8 @@ It also contains the following results.
 * `MPSTensor.exists_unitary_toTensorFromBlocks_of_resolution`: unitary assembly of a resolution of
   the bond space.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -318,7 +322,7 @@ theorem sum_blockInclusion_mul_conjTranspose (dim : Fin r → ℕ) :
     change Matrix.reindex e (Equiv.refl _) (E j) *
       (Matrix.reindex e (Equiv.refl _) (E j))ᴴ = _
     rw [Matrix.conjTranspose_reindex]
-    exact Matrix.reindexLinearEquiv_mul ℂ ℂ e (Equiv.refl _) e _ _
+    exact Matrix.reindexLinearEquiv_mul ℂ ℂ e (Equiv.refl _) e (E j) (E j)ᴴ
   simp only [hTerm, ← map_sum, hRaw, Matrix.reindexLinearEquiv_one]
 
 /-- The adjoint coordinate inclusion intertwines a weighted direct sum with

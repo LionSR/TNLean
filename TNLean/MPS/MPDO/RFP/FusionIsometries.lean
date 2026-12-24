@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Algebra.Module.Submodule.LinearMap
-import TNLean.MPS.Tensor.Physical.BlockingTransfer
-import TNLean.MPS.Operator.DensityOperator.ZCL
-import TNLean.MPS.Operator.PairAlphabet
+module
+
+public import Mathlib.Algebra.Module.Submodule.LinearMap
+public import TNLean.MPS.Tensor.Physical.BlockingTransfer
+public import TNLean.MPS.Operator.DensityOperator.ZCL
+public import TNLean.MPS.Operator.PairAlphabet
 
 /-!
 # Transfer retracts and fusion coisometries
@@ -49,6 +51,8 @@ recorded by `BNTFusionIsometryFamily`.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608, Theorem
   4.14(ii)--(iii), lines 972--991, for the BNT fusion maps.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

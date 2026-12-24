@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixSingleSpan
-import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-import TNLean.MPS.Examples.Dimer.TwistedDimerFlagSectors
-import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
-import TNLean.MPS.Operator.PairAlphabet
-import QICLean.Kraus.BlockingTransfer
+module
+
+public import QICLean.Algebra.Matrix.MatrixSingleSpan
+public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+public import TNLean.MPS.Examples.Dimer.TwistedDimerFlagSectors
+public import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
+public import TNLean.MPS.Operator.PairAlphabet
+public import QICLean.Kraus.BlockingTransfer
 
 /-!
 # The vertical canonical form of the $\mathbb Z_2$-twisted quantum dimer
@@ -77,6 +79,8 @@ Theorem 4.14 (lines 995--1010); it is not a tensor stated in that source.
   vertical canonical form) and lines 995--1010 (the length-dependence question
   motivating this project example)
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix ComplexOrder
 

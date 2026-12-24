@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalFamilyTrimmingMeasurable
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.AdjacentIntervalMerge
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.MergeRounds
-import QICLean.Probability.Sampling.RankUnitaryProductHaar
-import QICLean.Probability.Haar.VariableRankSampleProjection
-import QICLean.Analysis.Projection.MatrixStarProjection
-import QICLean.Analysis.Subspace.ViableSubspaceTensorTransport
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalFamilyTrimmingMeasurable
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.AdjacentIntervalMerge
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.MergeRounds
+public import QICLean.Probability.Sampling.RankUnitaryProductHaar
+public import QICLean.Probability.Haar.VariableRankSampleProjection
+public import QICLean.Analysis.Projection.MatrixStarProjection
+public import QICLean.Analysis.Subspace.ViableSubspaceTensorTransport
 
 /-!
 # The canonical sampled parent with `k` rounds and one trim
@@ -30,6 +32,8 @@ the interval's own coordinates.
 sphere-net exponent of
 https://sirui-lu.com/QICLean/paper-gaps/alvv16_random_sampling_net_count.pdf.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 

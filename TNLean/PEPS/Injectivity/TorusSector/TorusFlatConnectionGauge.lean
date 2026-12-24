@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Holonomy.TorusParallelSection
-import TNLean.PEPS.Graph.Holonomy.RegularWalkHolonomy
-import TNLean.PEPS.Injectivity.TorusSector.RegularTorusCut
-import TNLean.PEPS.Tensor.GraphState.RegularTwistedRegion
+module
+
+public import TNLean.PEPS.Graph.Holonomy.TorusParallelSection
+public import TNLean.PEPS.Graph.Holonomy.RegularWalkHolonomy
+public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusCut
+public import TNLean.PEPS.Tensor.GraphState.RegularTwistedRegion
 
 /-!
 # Reduction of a flat torus connection to two commuting seams
@@ -18,6 +20,8 @@ no trivial-holonomy hypothesis is imposed.
 This is the group-valued form of the closure-string deformation in
 Schuch, Cirac, and Pérez-García, arXiv:1001.3807, `eq:2d:move-strings`.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

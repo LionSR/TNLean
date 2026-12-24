@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualEndpointRoughBudget
-import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualSharpLowerPrevector
-import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualTerminalPartitions
-import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusMarginalMoments
-import TNLean.PEPS.AreaLaw.Scanner.Statuses.ReceivingRegions
-import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
-import QICLean.ManyBody.Replica.Bell.SelectedBellPostPin
-import QICLean.ManyBody.Replica.LowDefect.GlobalSchmidtBell
+module
+
+public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualEndpointRoughBudget
+public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualSharpLowerPrevector
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualTerminalPartitions
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusMarginalMoments
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.ReceivingRegions
+public import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
+public import QICLean.ManyBody.Replica.Bell.SelectedBellPostPin
+public import QICLean.ManyBody.Replica.LowDefect.GlobalSchmidtBell
 
 /-!
 # A sharp upper estimate along the actual fill and charge trees
@@ -29,6 +31,8 @@ It also contains the following results.
 * `TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_actualScan_schmidtBellPrevector_sharp_upper`: the
   common physical label sequence and its actual sharp upper estimate.
 -/
+
+@[expose] public section
 
 noncomputable section
 

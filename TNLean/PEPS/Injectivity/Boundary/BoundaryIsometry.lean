@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.GraphState.RegularBoundaryState
-import QICLean.Entropy.Renyi.FlatDensityEntropy
-import Mathlib.LinearAlgebra.Matrix.Rank
-import Mathlib.FieldTheory.IsAlgClosed.Spectrum
-import Mathlib.LinearAlgebra.Matrix.Vec
-import Mathlib.Algebra.Star.StarProjection
+module
+
+public import TNLean.PEPS.Tensor.GraphState.RegularBoundaryState
+public import QICLean.Entropy.Renyi.FlatDensityEntropy
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.FieldTheory.IsAlgClosed.Spectrum
+public import Mathlib.LinearAlgebra.Matrix.Vec
+public import Mathlib.Algebra.Star.StarProjection
 
 /-!
 # Physical realization of a regular boundary state
@@ -31,6 +33,8 @@ separate geometric statement.
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker ComplexOrder
 open Matrix

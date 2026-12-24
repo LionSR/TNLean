@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Examples.Classical
-import TNLean.PEPS.Examples.Cluster.ClusterStabilizer
-import TNLean.PEPS.Examples.CZX.CZXOnSiteSymmetry
-import TNLean.PEPS.Examples.GHZ
-import TNLean.PEPS.Tensor.Torus.TorusLabelledOpenCoefficient
+module
+
+public import TNLean.PEPS.Examples.Classical
+public import TNLean.PEPS.Examples.Cluster.ClusterStabilizer
+public import TNLean.PEPS.Examples.CZX.CZXOnSiteSymmetry
+public import TNLean.PEPS.Examples.GHZ
+public import TNLean.PEPS.Tensor.Torus.TorusLabelledOpenCoefficient
 
 /-!
 # Small-torus multigraph PEPS: GHZ, cluster, CZX, and classical models
@@ -53,6 +55,8 @@ virtual pairs of `czxSiteTensor` are reversed (`czxSwappedSiteTensor`) so each b
   *Two-dimensional symmetry-protected topological orders and their protected gapless edge
   excitations*
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexConjugate Matrix
 open TNLean.Network.DependentBondNetwork

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfAxioms
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointNonunitalEnlargedWeakHopf
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.NonunitalEnlargedWeakHopf
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfAxioms
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointNonunitalEnlargedWeakHopf
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.NonunitalEnlargedWeakHopf
 
 /-!
 # Active single-block weak-Hopf realization via `JointMixedFusionData` at `s = 1`
@@ -35,6 +37,8 @@ without changing virtual coordinates uses the scalar physical Gram condition
 * Cirac--Pérez-García--Schuch--Verstraete, `arXiv:1606.00608`, lines 317--345.
 * Molnár et al., `arXiv:2204.05940v1`, Section 4, Proposition 5.4, and Section 6.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder TensorProduct
 open ManyBody MPTensor
@@ -82,7 +86,9 @@ namespace MPSTensor.MPOSymmetry
 
 section SingleBlockBridge
 
-private def singleBlockJointPhysRawEquiv (D₀ D₁ : ℕ) :
+/-- The joint physical labels of a single block are the pairs of labels in the sum of the two bond
+spaces. -/
+def singleBlockJointPhysRawEquiv (D₀ D₁ : ℕ) :
     JointMixedPhysical (D₀ * D₀) (D₁ * D₁) (fun _ : Fin 1 ↦ D₀) (fun _ : Fin 1 ↦ D₁) ≃
       (Fin D₀ ⊕ Fin D₁) × (Fin D₀ ⊕ Fin D₁) where
   toFun
@@ -149,7 +155,7 @@ private theorem blocksNotGaugePhaseEquiv_of_reindex {α β : Type} {r : ℕ} {di
   rw [hcast hdim]
   exact h'
 
-private theorem blocksNotGaugePhaseEquiv_mixedEndpointMPO_iff_joint {r D₀ D₁ : ℕ}
+theorem blocksNotGaugePhaseEquiv_mixedEndpointMPO_iff_joint {r D₀ D₁ : ℕ}
     {χ₀ χ₁ m : Fin r → ℕ}
     (T₀ : ∀ a : Fin r, MPOTensor (D₀ * D₀) (χ₀ a))
     (T₁ : ∀ a : Fin r, MPOTensor (D₁ * D₁) (χ₁ a))
@@ -185,7 +191,7 @@ private theorem wordTupleSpanTop_one_singleton {d D : ℕ} {A : MPSTensor d D}
   | add _ _ _ _ hx hy => exact Submodule.add_mem _ hx hy
   | smul c _ _ hx => exact Submodule.smul_mem _ c hx
 
-private theorem isBiorthogonalDecomposition_sigmaFinOne {d D χ m : ℕ}
+theorem isBiorthogonalDecomposition_sigmaFinOne {d D χ m : ℕ}
     {T : MPOTensor d χ} {A : MPSTensor d D}
     {V : Fin m → Matrix (Fin D) (Fin (χ * D)) ℂ}
     {W : Fin m → Matrix (Fin (χ * D)) (Fin D) ℂ}
@@ -464,7 +470,8 @@ variable (lam₀ lam₁ : ℂ) (hlam₀ : lam₀ ≠ 0) (hlam₁ : lam₁ ≠ 0)
   (hWA₁_unit : ∀ (α : Fin (χ₁ unit)) (k r' : Fin D₁),
     WA₁ unit 0 (finProdFinEquiv (α, k)) r' = if k = r' then 1 else 0)
 
-private def dualGaugeMultOne (a : Fin r) :
+/-- The gauge between a block and its dual, when every action multiplicity is one. -/
+def dualGaugeMultOne (a : Fin r) :
     DualEndpointGaugeData (O₀ a) (O₀ (dual a)) (O₁ a) (O₁ (dual a))
       (VA₀ a) (VA₀ (dual a)) (VA₁ a) (VA₁ (dual a))
       (WA₀ a) (WA₀ (dual a)) (WA₁ a) (WA₁ (dual a)) :=
@@ -503,9 +510,9 @@ def ofOneSiteSpan
   A₀ := A₀; A₁ := A₁; hInj₀ := hInj₀; hInj₁ := hInj₁
   χ₀ := χ₀; χ₁ := χ₁; hDim₀ := hDim₀; hDim₁ := hDim₁; O₀ := O₀; O₁ := O₁
   hNormPol₀ a :=
-    (isNormal_endpoints_of_mixedEndpointMPO_isInjective (hSpan.isInjective_one a)).left
+    by exact (isNormal_endpoints_of_mixedEndpointMPO_isInjective (hSpan.isInjective_one a)).left
   hNormPol₁ a :=
-    (isNormal_endpoints_of_mixedEndpointMPO_isInjective (hSpan.isInjective_one a)).right
+    by exact (isNormal_endpoints_of_mixedEndpointMPO_isInjective (hSpan.isInjective_one a)).right
   N := N; m := fun _ ↦ 1; hm := fun _ ↦ Nat.one_pos
   VF₀ := VF₀; WF₀ := WF₀; VF₁ := VF₁; WF₁ := WF₁
   VA₀ := VA₀; WA₀ := WA₀; VA₁ := VA₁; WA₁ := WA₁
@@ -529,8 +536,8 @@ variable (D : MixedActiveMultiplicityFusionData r d₀ d₁ D₀ D₁)
 def toJoint :
     JointMixedFusionData r 1 (D₀ * D₀) (D₁ * D₁) (fun _ ↦ D₀) (fun _ ↦ D₁) where
   A₀ := fun _ ↦ polarPosTensor D.A₀; A₁ := fun _ ↦ polarPosTensor D.A₁
-  hSpan₀ := wordTupleSpanTop_one_singleton (isInjective_polarPosTensor D.hInj₀)
-  hSpan₁ := wordTupleSpanTop_one_singleton (isInjective_polarPosTensor D.hInj₁)
+  hSpan₀ := by exact wordTupleSpanTop_one_singleton (isInjective_polarPosTensor D.hInj₀)
+  hSpan₁ := by exact wordTupleSpanTop_one_singleton (isInjective_polarPosTensor D.hInj₁)
   hD₀ := fun _ ↦ NeZero.pos D₀; hD₁ := fun _ ↦ NeZero.pos D₁
   χ₀ := D.χ₀; χ₁ := D.χ₁; hDim₀ := D.hDim₀
   O₀ := fun a ↦ polarSupportMPO D.A₀ (D.O₀ a); O₁ := fun a ↦ polarSupportMPO D.A₁ (D.O₁ a)

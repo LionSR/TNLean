@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalGramContraction
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalContractionCost
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalGramContraction
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalContractionCost
 
 /-!
 # Arithmetic counts for rational overlap contraction
@@ -15,6 +17,8 @@ every transfer entry and every intermediate row once. Its count records only
 rational additions, subtractions, and multiplications, as in the counted
 single-chain contraction.
 -/
+
+@[expose] public section
 
 open BoundarySDP
 

@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Cell.IntegerCellNoHoles
-import TNLean.PEPS.Graph.Cell.IntegerCellExteriorCollar
-import TNLean.PEPS.Graph.Cell.IntegerCellContactConnectivity
-import Mathlib.Data.Finsupp.Basic
-import Mathlib.Algebra.BigOperators.Finsupp.Basic
-import Mathlib.Algebra.Group.Equiv.Basic
-import Mathlib.GroupTheory.Perm.Cycle.Basic
-import Mathlib.GroupTheory.Perm.Cycle.Factors
+module
+
+public import TNLean.PEPS.Graph.Cell.IntegerCellNoHoles
+public import TNLean.PEPS.Graph.Cell.IntegerCellExteriorCollar
+public import TNLean.PEPS.Graph.Cell.IntegerCellContactConnectivity
+public import Mathlib.Data.Finsupp.Basic
+public import Mathlib.Algebra.BigOperators.Finsupp.Basic
+public import Mathlib.Algebra.Group.Equiv.Basic
+public import Mathlib.GroupTheory.Perm.Cycle.Basic
+public import Mathlib.GroupTheory.Perm.Cycle.Factors
 
 /-!
 # Connectivity of the exposed integer-cell contour
@@ -38,6 +40,8 @@ arXiv:1001.3807, Theorem 6.9, lines 1935–2076. See
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

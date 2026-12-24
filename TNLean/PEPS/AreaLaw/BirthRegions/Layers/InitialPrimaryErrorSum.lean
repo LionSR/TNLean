@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.Layers.DyadicScales
-import TNLean.PEPS.AreaLaw.BirthRegions.Layers.PrimaryCounting
-import TNLean.PEPS.AreaLaw.BirthRegions.Layers.PolynomialBudget
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.DyadicScales
+public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.PrimaryCounting
+public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.PolynomialBudget
 
 /-!
 # The weighted error sum for primary regions
@@ -27,6 +29,8 @@ September 24, 2026, Section 11, `geometry:primary-scale`, lines 709–729,
 especially line 714, and the primary error sum, lines 791–795.
 Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open ManyBody (boundaryEndpoints)
 

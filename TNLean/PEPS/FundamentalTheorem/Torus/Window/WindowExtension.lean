@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Torus.Window.DeformedWindow
-import TNLean.PEPS.Injectivity.Region.DisjointUnionSetup
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Torus.Window.DeformedWindow
+public import TNLean.PEPS.Injectivity.Region.DisjointUnionSetup
 
 /-!
 # Extending a deformed-window state to a larger region
@@ -56,6 +58,8 @@ cancellation of the completed corner are in
   filled-in derivation in `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`,
   Steps 2--3.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

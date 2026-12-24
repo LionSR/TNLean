@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
-import TNLean.MPS.MPDO.BNTSectors.BNTBoundaryDecomposition
-import TNLean.MPS.CanonicalForm.SimpleMPO.BNTProjectorSelection
-import TNLean.MPS.MPDO.Entropy.LocalOrthogonalSumAreaLaw
-import TNLean.MPS.Examples.NonCartesianSectors.NeighboringTraceObstructionAmbientBlocks
-import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorActiveNeighboring
-import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorGaugeTransport
-import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
-import TNLean.MPS.CanonicalForm.SimpleMPO.Simple
+module
+
+public import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+public import TNLean.MPS.MPDO.BNTSectors.BNTBoundaryDecomposition
+public import TNLean.MPS.CanonicalForm.SimpleMPO.BNTProjectorSelection
+public import TNLean.MPS.MPDO.Entropy.LocalOrthogonalSumAreaLaw
+public import TNLean.MPS.Examples.NonCartesianSectors.NeighboringTraceObstructionAmbientBlocks
+public import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorActiveNeighboring
+public import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorGaugeTransport
+public import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
+public import TNLean.MPS.CanonicalForm.SimpleMPO.Simple
 
 /-!
 # An ambient neighboring-trace obstruction in simple biCF form
@@ -29,6 +31,8 @@ argument of CPSV16, Appendix C.2, lines 1628--1782.  The finite simultaneous
 word span and the entropy argument used below are proved in TNLean; they are
 not attributed to that passage beyond their stated source roles.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 

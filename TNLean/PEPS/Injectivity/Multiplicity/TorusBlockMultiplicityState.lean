@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Multiplicity.TorusMultiplicityBondState
-import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondProductIsometry
-import TNLean.PEPS.Injectivity.Multiplicity.GraphAveragingBondState
-import TNLean.PEPS.Injectivity.Multiplicity.CoherentMultiplicityTransport
+module
+
+public import TNLean.PEPS.Injectivity.Multiplicity.TorusMultiplicityBondState
+public import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondProductIsometry
+public import TNLean.PEPS.Injectivity.Multiplicity.GraphAveragingBondState
+public import TNLean.PEPS.Injectivity.Multiplicity.CoherentMultiplicityTransport
 
 /-!
 # The explicit fourth-root block construction on the native torus
@@ -46,6 +48,8 @@ subsequently. No torus, connectedness, or parent-Hamiltonian hypothesis is used.
 by |G|, and both actual states carry the same factor |G|⁻ᴺ. See
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
+
+@[expose] public section
 
 section
 

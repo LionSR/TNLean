@@ -3,16 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Unitary.MatrixCoordinateInclusion
-import TNLean.MPS.Tensor.IsometricBondCompression
-import TNLean.MPS.Symmetry.FixedPoint.WeightedMatrixUnitInterpolation
-import TNLean.MPS.Symmetry.FixedPoint.SPTFixedPointEmbedding
-import QICLean.Algebra.Cohomology.ProjectiveRepresentation
-import Mathlib.Data.Matrix.Block
-import Mathlib.LinearAlgebra.Matrix.Reindex
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import QICLean.Analysis.Cohomology.ProjectiveUnitary
-import Mathlib.Data.Fin.Embedding
+module
+
+public import QICLean.Algebra.Unitary.MatrixCoordinateInclusion
+public import TNLean.MPS.Tensor.IsometricBondCompression
+public import TNLean.MPS.Symmetry.FixedPoint.WeightedMatrixUnitInterpolation
+public import TNLean.MPS.Symmetry.FixedPoint.SPTFixedPointEmbedding
+public import QICLean.Algebra.Cohomology.ProjectiveRepresentation
+public import Mathlib.Data.Matrix.Block
+public import Mathlib.LinearAlgebra.Matrix.Reindex
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import QICLean.Analysis.Cohomology.ProjectiveUnitary
+public import Mathlib.Data.Fin.Embedding
 
 /-!
 # Smaller fixed-point tensors in the common physical space
@@ -34,6 +36,8 @@ statements use the on-site action with trivial scalar character; see
 second block with indices `D₀+1, …, D₀+D₁`, not the printed upper limit
 `D₁`; see `docs/paper-gaps/spc11_spt_interpolation_upper_range.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledPlaquetteParent
-import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.AbsorbedEquality
-import TNLean.PEPS.Injectivity.CutSpace.DependentBondLocalInverse
-import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
-import QICLean.ManyBody.Hamiltonian.FrustrationFree
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledPlaquetteParent
+public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.AbsorbedEquality
+public import TNLean.PEPS.Injectivity.CutSpace.DependentBondLocalInverse
+public import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
+public import QICLean.ManyBody.Hamiltonian.FrustrationFree
 
 /-!
 # Labelled-bond torus flux detection and small-torus ground-state membership (`width, height ≥ 2`)
@@ -24,6 +26,8 @@ with `width, height ≥ 2` (including parallel-bond tori `width = 2` or `height 
 Source: Schuch, Cirac, and Pérez-García (SCP10), arXiv:1001.3807, Theorem 5.5, Definition 5.6,
 Definition 6.13, Lemma 6.14, and Theorem 6.15, local source lines 1440–1525 and 2174–2267.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix ComplexOrder MatrixOrder

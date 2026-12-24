@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.Network.Defs
+module
 
-import Mathlib.Data.Matrix.Basic
-import Mathlib.LinearAlgebra.Basis.VectorSpace
-import Mathlib.LinearAlgebra.Finsupp.LinearCombination
-import Mathlib.Logic.Equiv.Prod
+public import TNLean.PEPS.Tensor.Network.Defs
+
+public import Mathlib.Data.Matrix.Basic
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
+public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+public import Mathlib.Logic.Equiv.Prod
 
 /-!
 # Local virtual operations for injective PEPS tensors
@@ -40,6 +42,8 @@ endomorphisms as physical linear maps on the local physical space.
 - [Molnár, Schuch, Verstraete, Cirac, *Fundamental Theorem for injective PEPS*,
   arXiv:1804.04964, Section 3](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 namespace TNLean
 namespace PEPS

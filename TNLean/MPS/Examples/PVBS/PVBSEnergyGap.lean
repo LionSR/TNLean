@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.PVBS.PVBSHamiltonian
-import TNLean.MPS.Examples.PVBS.PVBSPeriodicGroundSpace
+module
+
+public import TNLean.MPS.Examples.PVBS.PVBSHamiltonian
+public import TNLean.MPS.Examples.PVBS.PVBSPeriodicGroundSpace
 
 /-!
 # Uniform periodic PVBS gap from particle number
@@ -25,6 +27,8 @@ restricted here to one species with zero phase.
 The Hamiltonian is the Hamiltonian of the parent interaction on the ring
 (`parentRingInteraction`), acting through `Matrix.toEuclideanLin`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators InnerProductSpace ComplexConjugate
 

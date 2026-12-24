@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointOpenSectors
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointSwap
-import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointOpenSectors
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointSwap
+public import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 
 /-!
 # Actual open-Hamiltonian transport between the mixed endpoints
@@ -21,6 +23,8 @@ endpoint open Hamiltonian with the first endpoint of the reversed tensor
 pair. No support, kernel, reduction, or spectral-gap hypothesis is used.
 Source: arXiv:2203.12563, Section 5, lines 1690–1692.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

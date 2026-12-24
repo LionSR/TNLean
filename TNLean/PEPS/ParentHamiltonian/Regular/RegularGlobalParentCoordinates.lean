@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Regular.RegularInvariantStateSpan
-import TNLean.PEPS.ParentHamiltonian.Injective.RegionVertexImageSupport
-import TNLean.PEPS.ParentHamiltonian.Regular.RegularRegionBondRightInvariance
-import TNLean.PEPS.ParentHamiltonian.Regular.RegularRegionFlatness
-import TNLean.PEPS.ParentHamiltonian.Injective.VertexInverseRegionSlice
-import QICLean.ManyBody.Sites.Placement.DependentRegionCoordinates
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Regular.RegularInvariantStateSpan
+public import TNLean.PEPS.ParentHamiltonian.Injective.RegionVertexImageSupport
+public import TNLean.PEPS.ParentHamiltonian.Regular.RegularRegionBondRightInvariance
+public import TNLean.PEPS.ParentHamiltonian.Regular.RegularRegionFlatness
+public import TNLean.PEPS.ParentHamiltonian.Injective.VertexInverseRegionSlice
+public import QICLean.ManyBody.Sites.Placement.DependentRegionCoordinates
 
 /-!
 # Global regular coordinates of arbitrary parent ground vectors
@@ -29,6 +31,8 @@ Source: Schuch, Cirac, and Pérez-García, arXiv:1001.3807, Definition 5.1,
 Theorems 5.5 and 5.7, and the accessible regular coordinates in Section 6. The
 results here concern the regular representation on finite simple graphs.
 -/
+
+@[expose] public section
 
 open ManyBody (assembleDependentRegionConfig)
 

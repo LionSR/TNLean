@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Sites.Template.Defs
-import QICLean.ManyBody.Sites.Lattice.SupDistance
-import Mathlib.Analysis.Convex.Segment
-import Mathlib.Analysis.Convex.Combination
-import Mathlib.Order.Int.ConditionallyCompleteOrder
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
+module
+
+public import QICLean.ManyBody.Sites.Template.Defs
+public import QICLean.ManyBody.Sites.Lattice.SupDistance
+public import Mathlib.Analysis.Convex.Segment
+public import Mathlib.Analysis.Convex.Combination
+public import Mathlib.Order.Int.ConditionallyCompleteOrder
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
 
 /-!
 # Bounded unions of lattice rectangles as templates
@@ -51,6 +53,8 @@ geometric step.
 
 Independently formalized from the manuscripts; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (Template TemplatePolygon integerPoint)
 

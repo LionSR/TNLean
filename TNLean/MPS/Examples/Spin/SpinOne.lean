@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Real.ComplexSqrt
-import QICLean.Algebra.Combinatorics.TupleEquiv
-import TNLean.MPS.Examples.Spin.SpinOperator
+module
+
+public import QICLean.Analysis.Real.ComplexSqrt
+public import QICLean.Algebra.Combinatorics.TupleEquiv
+public import TNLean.MPS.Examples.Spin.SpinOperator
 
 /-!
 # Spin-1 chains: the spin operators and the exchange of two sites
@@ -35,6 +37,8 @@ entries.
 * `MPSTensor.totalSpinSq_spinOneOperator_two` : on two spin-1 sites,
   \(\mathbf S_{\mathrm{tot}}^2=4+2\,\mathbf S_0\cdot\mathbf S_1\)
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 open Matrix Finset

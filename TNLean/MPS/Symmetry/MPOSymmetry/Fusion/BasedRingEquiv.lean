@@ -3,7 +3,9 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.BasedRing
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.BasedRing
 
 /-!
 # Universal property and representation equivalences of integer fusion rings
@@ -30,6 +32,8 @@ This universal property yields canonical equivalences:
 * `MPOTensor.FusionRing.regularHom`: the faithful regular representation of `F.Carrier` into
   `Matrix ι ι ℤ`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Unitary.MatrixIsometryEntries
-import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
-import TNLean.MPS.Tensor.Physical.PhysicalRotation
-import TNLean.MPS.CanonicalForm.SimpleMPO.BNTLayerOrthogonality
-import TNLean.MPS.Operator.PairAlphabet
-import QICLean.Kraus.BlockingTransfer
-import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportSALTransport
+module
+
+public import QICLean.Algebra.Unitary.MatrixIsometryEntries
+public import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
+public import TNLean.MPS.Tensor.Physical.PhysicalRotation
+public import TNLean.MPS.CanonicalForm.SimpleMPO.BNTLayerOrthogonality
+public import TNLean.MPS.Operator.PairAlphabet
+public import QICLean.Kraus.BlockingTransfer
+public import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportSALTransport
 
 /-!
 # Isometric embeddings of the physical space of an MPO tensor
@@ -45,6 +47,8 @@ decomposition in lines 217--246 and the per-sector reduction in lines
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608, lines
   217--246, 1628--1665, and 1740--1782 (construction context only)
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 

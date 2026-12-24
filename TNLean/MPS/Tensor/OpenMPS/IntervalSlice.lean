@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
+module
+
+public import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
 
 /-!
 # Fixing the exterior coordinates of an MPS
@@ -17,6 +19,8 @@ Source: Schuch, Wolf, Verstraete, and Cirac, arXiv:0705.0292v2,
 `paper_v2.tex`, lines 436–470. This supplies the bond-bound step when product
 replacement separates a chain into consecutive blocks.
 -/
+
+@[expose] public section
 
 open ManyBody (interval mem_interval)
 

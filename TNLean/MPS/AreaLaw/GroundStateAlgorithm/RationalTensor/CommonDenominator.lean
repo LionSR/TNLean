@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.BoundarySDP.RationalCoordinates
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalTensorApproximation
-import Mathlib.NumberTheory.Zsqrtd.GaussianInt
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalLocalEnergy
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalStorage
+module
+
+public import QICLean.Channel.BoundarySDP.RationalCoordinates
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalTensorApproximation
+public import Mathlib.NumberTheory.Zsqrtd.GaussianInt
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalLocalEnergy
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalStorage
 
 /-!
 # Common denominators for rational tensor contractions
@@ -29,6 +31,8 @@ denominators belonging to different terms.
 
 - LVV, arXiv:1307.5143, Claim 2.7: matrix elements for boundary minimization.
 -/
+
+@[expose] public section
 
 open BoundarySDP
 

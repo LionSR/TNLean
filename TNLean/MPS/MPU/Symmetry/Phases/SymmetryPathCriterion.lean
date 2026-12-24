@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Equivalence.Equivalence
-import TNLean.MPS.MPU.Equivalence.IndexClassification
-import TNLean.MPS.MPU.StandardForm.StandardFormInterpolation
-import TNLean.MPS.MPU.CanonicalForm.MPUCanonicalForm
-import TNLean.MPS.MPU.StandardForm.SourceFactorChoiceGates
-import TNLean.MPS.MPU.Symmetry.Phases.TimeReversalSignInvariance
-import TNLean.MPS.MPU.Index.Index
-import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesSupplied
-import TNLean.MPS.MPU.Symmetry.Phases.ContinuousStandardFormPath
+module
+
+public import TNLean.MPS.MPU.Equivalence.Equivalence
+public import TNLean.MPS.MPU.Equivalence.IndexClassification
+public import TNLean.MPS.MPU.StandardForm.StandardFormInterpolation
+public import TNLean.MPS.MPU.CanonicalForm.MPUCanonicalForm
+public import TNLean.MPS.MPU.StandardForm.SourceFactorChoiceGates
+public import TNLean.MPS.MPU.Symmetry.Phases.TimeReversalSignInvariance
+public import TNLean.MPS.MPU.Index.Index
+public import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesSupplied
+public import TNLean.MPS.MPU.Symmetry.Phases.ContinuousStandardFormPath
 
 /-!
 # The symmetry-preserving standard-form path criterion
@@ -64,6 +66,8 @@ at positive chain lengths. See
 * `MPOTensor.exists_gate_path_of_strictlyEquivalentUnderSymmetry`: the forward
   direction after blocking.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

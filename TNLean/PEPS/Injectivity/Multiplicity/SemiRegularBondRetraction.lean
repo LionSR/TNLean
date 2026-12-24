@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondSparseAction
-import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondProductIsometry
+module
+
+public import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondSparseAction
+public import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondProductIsometry
 
 /-!
 # Retractions of products of supported multiplicity maps
@@ -16,6 +18,8 @@ canonical parent kernels once their supports have been derived locally.
 
 Source: SCP10, arXiv:1001.3807, Section 7, lines 2992–3019.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped Matrix

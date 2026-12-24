@@ -3,24 +3,26 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicBlockFamilyParentInteractionGap
-import TNLean.MPS.ParentHamiltonian.Interaction.PrimitiveFamilyIntersection
-import TNLean.MPS.ParentHamiltonian.BulkObservable.BulkObservableCommutator
-import TNLean.MPS.ParentHamiltonian.Interaction.ParentInteractionGap
-import TNLean.MPS.ParentHamiltonian.Blocking.BlockedFiniteGapTransport
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicBlockFamilyPresentation
-import TNLean.MPS.CanonicalForm.BNT.Separation
-import QICLean.Analysis.Projection.ProjectionProductDefect
-import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowFullSectorSum
-import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowLeftGroundSpace
-import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowJointProjectionDecay
-import TNLean.MPS.ParentHamiltonian.Blocking.ResidueCoverGapCriterion
-import QICLean.Kraus.PrimitiveFixedPoint.Blocking
-import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicGroundSpaceIndependence
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.ResidualBoundaryGram
-import TNLean.MPS.Tensor.DirectSum.BlockAssembly
-import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
+module
+
+public import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicBlockFamilyParentInteractionGap
+public import TNLean.MPS.ParentHamiltonian.Interaction.PrimitiveFamilyIntersection
+public import TNLean.MPS.ParentHamiltonian.BulkObservable.BulkObservableCommutator
+public import TNLean.MPS.ParentHamiltonian.Interaction.ParentInteractionGap
+public import TNLean.MPS.ParentHamiltonian.Blocking.BlockedFiniteGapTransport
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicBlockFamilyPresentation
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import QICLean.Analysis.Projection.ProjectionProductDefect
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowFullSectorSum
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowLeftGroundSpace
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowJointProjectionDecay
+public import TNLean.MPS.ParentHamiltonian.Blocking.ResidueCoverGapCriterion
+public import QICLean.Kraus.PrimitiveFixedPoint.Blocking
+public import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicGroundSpaceIndependence
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.ResidualBoundaryGram
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
 
 /-!
 # Uniform original-length gaps for periodic families
@@ -84,6 +86,8 @@ It also contains the following results.
   sector resolutions of periodic tensors at a common blocking length, from
   `Kraus.HasComplementaryFixedPointGap.block` and `.reindexPhysical`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

@@ -3,13 +3,15 @@ Copyright (c) 2025 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.DirectSum.BlockAssembly
-import TNLean.MPS.Tensor.Overlap
-import QICLean.Algebra.Combinatorics.FinSum
-import QICLean.Algebra.Polynomial.ScalarPowerSumIdentity
+module
 
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.LinearAlgebra.LinearIndependent.Defs
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import TNLean.MPS.Tensor.Overlap
+public import QICLean.Algebra.Combinatorics.FinSum
+public import QICLean.Algebra.Polynomial.ScalarPowerSumIdentity
+
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.LinearAlgebra.LinearIndependent.Defs
 
 /-!
 # Sector decompositions
@@ -38,6 +40,8 @@ the `TNLean.MPS.FundamentalTheorem.SectorBNT` namespace.
   entangled pair states: Concepts, symmetries, theorems*, Rev. Mod. Phys. 93 (2021),
   arXiv:2011.12127.
 -/
+
+@[expose] public section
 
 open MPTensor
 

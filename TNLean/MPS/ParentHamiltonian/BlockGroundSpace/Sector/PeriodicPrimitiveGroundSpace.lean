@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicBlockedGroundSpace
-import TNLean.MPS.CanonicalForm.NormalBlocks.NormalityChain
-import TNLean.MPS.CanonicalForm.Periodic.Overlap.SelfOverlapNonrep
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PrimitiveSectorRepresentatives
+module
+
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicBlockedGroundSpace
+public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalityChain
+public import TNLean.MPS.CanonicalForm.Periodic.Overlap.SelfOverlapNonrep
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PrimitiveSectorRepresentatives
 
 /-!
 # Primitive sectors and exact local support after removal of the period
@@ -49,6 +51,8 @@ the word-degree convention \(P_uA_i=A_iP_{u+1}\).
 Source: arXiv:1708.00029, Lemma bdcf and equation Aoffdiag;
 Nachtergaele, arXiv:cond-mat/9410110, Section 6, lines 2649--2675.
 -/
+
+@[expose] public section
 
 open MPTensor
 

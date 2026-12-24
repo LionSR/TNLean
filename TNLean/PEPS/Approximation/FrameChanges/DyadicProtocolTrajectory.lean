@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.FrameChanges.DyadicProtocolChanges
+module
+
+public import TNLean.PEPS.Approximation.FrameChanges.DyadicProtocolChanges
 
 /-!
 # Bounded changes along the schedule of the dyadic protocol
@@ -28,6 +30,8 @@ the proposition follow from the counts of the schedule:
   change and the lifetime participation); the telescoping of §8.1, `07-assembly.tex`,
   lines 33–40, as in `norm_protocol_sub_reference_le`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

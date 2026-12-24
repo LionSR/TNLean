@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.Algebra.Order.Floor.Semiring
-import Mathlib.Tactic.Positivity
-import QICLean.Analysis.Real.ExplicitThresholds
+module
+
+public import Mathlib.Analysis.Complex.ExponentialBounds
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+public import Mathlib.Algebra.Order.Floor.Semiring
+public import Mathlib.Tactic.Positivity
+public import QICLean.Analysis.Real.ExplicitThresholds
 
 /-!
 # The rounded logarithmic splitting radius
@@ -22,6 +24,8 @@ slowly than every positive power of `n`. The threshold beyond which
   2026, `08-scanner.tex`, splitting radius and bad-history estimate.
   Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

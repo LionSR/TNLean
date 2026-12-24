@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.Matrix.InvariantBasisNumber
-import QICLean.Algebra.Matrix.ComplexOfRing
-import TNLean.MPS.Tensor.Defs
-import TNLean.Tactic.MatrixReciprocalSmul
+module
+
+public import Mathlib.LinearAlgebra.Matrix.InvariantBasisNumber
+public import QICLean.Algebra.Matrix.ComplexOfRing
+public import TNLean.MPS.Tensor.Defs
+public import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Rectangular reductions of matrix product state tensors
@@ -16,6 +18,8 @@ tensors of possibly different bond dimensions.  The existence theorem of
 Molnár--Ge--Schuch--Cirac, arXiv:1706.07329v2, Proposition 20, is separate from
 the definition below.
 -/
+
+@[expose] public section
 
 universe u v₁ v₂
 

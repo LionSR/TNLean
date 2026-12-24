@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Compression.SplitUniqueness
-import TNLean.MPS.FundamentalTheorem.Compression.UniquenessSameFlag
+module
+
+public import TNLean.MPS.FundamentalTheorem.Compression.SplitUniqueness
+public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessSameFlag
 
 /-!
 # The multiplicity gauge of split multi-block reductions
@@ -61,6 +63,8 @@ equality is needed.
 Blueprint `prop:asym_uniq_split`, *Uniqueness of split compressions, bare form*; *The asymmetric
 fundamental theorem of matrix product states*, Proposition 6.12.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

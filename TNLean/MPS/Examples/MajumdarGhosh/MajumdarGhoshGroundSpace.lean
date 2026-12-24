@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshHamiltonian
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockDiagonalChainGroundSpace
-import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
-import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
+module
+
+public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshHamiltonian
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockDiagonalChainGroundSpace
+public import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
+public import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
 
 /-!
 # Majumdar-Ghosh: the ground space of the parent Hamiltonian
@@ -67,6 +69,8 @@ and \(X=0\) on odd rings.
 - [arXiv:quant-ph/0608197](https://arxiv.org/abs/quant-ph/0608197) -- Pérez-García,
   Verstraete, Wolf, Cirac, *Matrix product state representations*
 -/
+
+@[expose] public section
 
 open MPTensor
 

@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Refinement.LowDimWordExpansion
+module
+
+public import TNLean.MPS.FundamentalTheorem.Refinement.LowDimWordExpansion
 
 /-!
 # All-singular classification on `M_3(ℂ)` and low-dimension / rank-two word expansion
@@ -23,6 +25,8 @@ subspaces of dimension `d ≤ 3` and arbitrary-dimension irreducible rank-`≤ 2
 arXiv:1708.00029, Theorem 4.1, lines 715--818; see
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
+
+@[expose] public section
 
 open Module (finrank)
 open LinearMap (range)

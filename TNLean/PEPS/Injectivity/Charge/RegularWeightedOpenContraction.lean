@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionProjectorCoordinates
-import TNLean.PEPS.Injectivity.Charge.RegularEdgeChargeContraction
+module
+
+public import TNLean.PEPS.Graph.Region.RegionBonds
+public import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionProjectorCoordinates
+public import TNLean.PEPS.Injectivity.Charge.RegularEdgeChargeContraction
 
 /-!
 # Actual character-weighted open contractions in original physical coordinates
@@ -21,6 +24,8 @@ Source: SCP10, arXiv:1001.3807, diagonal charge insertion, lines 2432–2453,
 and `eq:anyons:chargeon-move-setting`, lines 2489–2507.
 -/
 
+@[expose] public section
+
 section
 
 open ManyBody (Edge)
@@ -31,16 +36,14 @@ variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
 variable {d : ℕ}
-private abbrev RE (R : Finset V) := {e : Edge Γ // ManyBody.IsRegionIncidentEdge R e}
-private abbrev RB (R : Finset V) := {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}
 /-- The literal weighted open contraction of the original site tensors.
 Source: SCP10, lines 2449–2486 and 2569–2581. -/
 def regularWeightedOpenRegionWeight
     (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ)
-    (R : Finset V) (u : Edge Γ → G) (F : (RE (Γ := Γ) R → G) → ℂ)
-    (θ : RB (Γ := Γ) R → G) (σ : {v : V // v ∈ R} → Fin d) : ℂ :=
-  ∑ η : RE (Γ := Γ) R → G,
-    if (fun f : RB (Γ := Γ) R =>
+    (R : Finset V) (u : Edge Γ → G) (F : (RegionIncidentEdge Γ R → G) → ℂ)
+    (θ : RegionBoundaryEdge Γ R → G) (σ : {v : V // v ∈ R} → Fin d) : ℂ :=
+  ∑ η : RegionIncidentEdge Γ R → G,
+    if (fun f : RegionBoundaryEdge Γ R =>
       η ⟨f.val, ManyBody.isRegionBoundaryEdge_touches R f.property⟩) = θ then
       F η * ∏ w : {v : V // v ∈ R}, a w.val
         (regularTwistedLabels u w.val
@@ -50,7 +53,7 @@ def regularWeightedOpenRegionWeight
 Source: SCP10, regional contraction, lines 1935–1957. -/
 theorem regularWeightedOpenRegionWeight_one
     (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ)
-    (R : Finset V) (u : Edge Γ → G) (θ : RB (Γ := Γ) R → G) :
+    (R : Finset V) (u : Edge Γ → G) (θ : RegionBoundaryEdge Γ R → G) :
     regularWeightedOpenRegionWeight a R u (fun _ => 1) θ =
       openRegionWeight (groupBondTensor (regularTwistedSite a u)) R
         (fun f => Fintype.equivFin G (θ f)) := by
@@ -73,8 +76,8 @@ theorem regionPhysicalMap_regularProjectorWeightedTwistedRegionMatrix
     (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ)
     (ha : ∀ v, IsGInjective (regularLegRepresentation (IncidentEdge Γ v))
       (regularSiteMap (a v)))
-    (R : Finset V) (u : Edge Γ → G) (F : (RE (Γ := Γ) R → G) → ℂ)
-    (θ : RB (Γ := Γ) R → G) :
+    (R : Finset V) (u : Edge Γ → G) (F : (RegionIncidentEdge Γ R → G) → ℂ)
+    (θ : RegionBoundaryEdge Γ R → G) :
     regionPhysicalMap R (fun v => Matrix.of (fun s α => a v α s))
       (fun α => regularProjectorWeightedTwistedRegionMatrix R u F α θ) =
       regularWeightedOpenRegionWeight a R u F θ := by
@@ -86,7 +89,7 @@ theorem regionPhysicalMap_regularProjectorWeightedTwistedRegionMatrix
   unfold regularWeightedOpenRegionWeight
   apply Finset.sum_congr rfl
   intro η _
-  by_cases hb : (fun f : RB (Γ := Γ) R =>
+  by_cases hb : (fun f : RegionBoundaryEdge Γ R =>
       η ⟨f.val, ManyBody.isRegionBoundaryEdge_touches R f.property⟩) = θ
   · simp only [hb, ↓reduceIte, Matrix.of_apply]
     simp_rw [mul_left_comm _ (F η)]

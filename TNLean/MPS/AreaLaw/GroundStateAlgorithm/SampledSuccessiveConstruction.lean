@@ -3,16 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.SampledCutDecomposition
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.SampledProjectorPolynomial
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.SuccessiveStep
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BondTrimmingBound
-import TNLean.MPS.AreaLaw.ViableSet.FinalMPS
-import QICLean.Algebra.Combinatorics.IndexInduction
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.OrthonormalRounding
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalRepresentationBounds
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.PolynomialPrecision
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.SampledCutDecomposition
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.SampledProjectorPolynomial
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.SuccessiveStep
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BondTrimmingBound
+public import TNLean.MPS.AreaLaw.ViableSet.FinalMPS
+public import QICLean.Algebra.Combinatorics.IndexInduction
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.OrthonormalRounding
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalRepresentationBounds
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.PolynomialPrecision
 
 /-!
 # The sampled viable-set induction with fixed polynomial bounds
@@ -43,6 +45,8 @@ Source: Landau, Vazirani and Vidick, arXiv:1307.5143v1, `algo53.tex`,
 Claims `c:ext`, `c:2`, `c:trim`, `c:errorreduction`, lines 379–592, and
 induction, lines 652–678.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 open Matrix

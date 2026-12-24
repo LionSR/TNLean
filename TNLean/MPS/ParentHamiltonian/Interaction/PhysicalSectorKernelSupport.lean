@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Interaction.PeriodicInteractionSections
-import QICLean.Algebra.Combinatorics.IndexInduction
-import QICLean.Analysis.TensorProduct.EuclideanExtendByZero
-import Mathlib.Data.Fin.Embedding
-import QICLean.Analysis.Projection.MatrixStarProjection
+module
+
+public import TNLean.MPS.ParentHamiltonian.Interaction.PeriodicInteractionSections
+public import QICLean.Algebra.Combinatorics.IndexInduction
+public import QICLean.Analysis.TensorProduct.EuclideanExtendByZero
+public import Mathlib.Data.Fin.Embedding
+public import QICLean.Analysis.Projection.MatrixStarProjection
 
 /-!
 # Physical sectors of a periodic projector kernel
@@ -22,6 +24,8 @@ This is the physical-sector separation needed in the finite-prefix
 investigation of SPWC10, arXiv:0909.5347, Theorem 5, lines 850--880.
 No full all-volume model or source counterexample is asserted here.
 -/
+
+@[expose] public section
 
 namespace MPSTensor
 

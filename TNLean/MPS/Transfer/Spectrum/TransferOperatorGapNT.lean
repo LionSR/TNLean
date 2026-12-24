@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Kraus.MixedMap.Gap
-import QICLean.Channel.Irreducible.InvariantProjection
-import QICLean.Analysis.Norm.MatrixOperatorSpace
-import QICLean.Kraus.MixedMap.GaugeConstruction
-import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
-import TNLean.MPS.Tensor.BondReindex
-import TNLean.MPS.Tensor.Defs
-import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
+module
+
+public import QICLean.Kraus.MixedMap.Gap
+public import QICLean.Channel.Irreducible.InvariantProjection
+public import QICLean.Analysis.Norm.MatrixOperatorSpace
+public import QICLean.Kraus.MixedMap.GaugeConstruction
+public import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+public import TNLean.MPS.Tensor.BondReindex
+public import TNLean.MPS.Tensor.Defs
+public import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
 
 /-!
 # Transfer-operator gap for normal tensor blocks
@@ -28,6 +30,8 @@ It also contains the following results.
   `MPSTensor.mixedMap_eigenvalue_norm_lt_one_of_normal_inequivalent`: strict mixed eigenvalue bounds
   for inequivalent normal blocks.
 -/
+
+@[expose] public section
 
 open MPTensor
 

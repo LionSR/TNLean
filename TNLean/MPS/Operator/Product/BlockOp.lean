@@ -3,17 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Topology.Instances.Matrix
-import QICLean.Channel.KrausMap.LocalizedKrausCPTP
-import TNLean.MPS.Tensor.Physical.Blocking
-import TNLean.MPS.Operator.Defs
-import TNLean.MPS.Operator.Product.OperatorProduct
-import TNLean.MPS.Operator.Product.PhysicalAdjoint
-import TNLean.MPS.Operator.Product.ActionTensor
-import TNLean.MPS.Operator.Periodic.FirstSite
-import TNLean.MPS.Operator.DensityOperator.ZCL
-import TNLean.MPS.Operator.DensityOperator.PhysicalClosure
-import TNLean.MPS.Operator.DensityOperator.RFPViaTS
+module
+
+public import Mathlib.Topology.Instances.Matrix
+public import QICLean.Channel.KrausMap.LocalizedKrausCPTP
+public import TNLean.MPS.Tensor.Physical.Blocking
+public import TNLean.MPS.Operator.Defs
+public import TNLean.MPS.Operator.Product.OperatorProduct
+public import TNLean.MPS.Operator.Product.PhysicalAdjoint
+public import TNLean.MPS.Operator.Product.ActionTensor
+public import TNLean.MPS.Operator.Periodic.FirstSite
+public import TNLean.MPS.Operator.DensityOperator.ZCL
+public import TNLean.MPS.Operator.DensityOperator.PhysicalClosure
+public import TNLean.MPS.Operator.DensityOperator.RFPViaTS
 
 /-!
 # Operator blocking on words (`MPTensor.blockOp`)
@@ -60,6 +62,8 @@ of `Kraus.block M L` along `(Equiv.arrowProdEquivProdArrow (Fin L) _ _).symm`.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1703.09188,
   Definition `blocking`, lines 297--305
 -/
+
+@[expose] public section
 
 universe u u' v
 

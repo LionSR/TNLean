@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Region.DisjointUnionBlueFactorization
+module
+
+public import TNLean.PEPS.Injectivity.Region.DisjointUnionBlueFactorization
 
 /-!
 # The general union-of-injective-regions lemma: the two-step inverse application
@@ -23,6 +25,8 @@ statement assuming injectivity of the two unioned regions only.
   `injective_union`, lines 1324--1400 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

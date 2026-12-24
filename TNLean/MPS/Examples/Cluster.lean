@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Cluster.Cluster
-import TNLean.MPS.Examples.Cluster.ClusterParentHamiltonian
-import TNLean.MPS.Examples.Cluster.ClusterPhysicalStringOrder
-import TNLean.MPS.Examples.Cluster.ClusterReview
-import TNLean.MPS.Examples.Cluster.ClusterSPTFixedPoint
-import TNLean.MPS.Examples.Cluster.ClusterSourceGroundState
-import TNLean.MPS.Examples.Cluster.ClusterStabilizerOperator
+module
+
+public import TNLean.MPS.Examples.Cluster.Cluster
+public import TNLean.MPS.Examples.Cluster.ClusterParentHamiltonian
+public import TNLean.MPS.Examples.Cluster.ClusterPhysicalStringOrder
+public import TNLean.MPS.Examples.Cluster.ClusterReview
+public import TNLean.MPS.Examples.Cluster.ClusterSPTFixedPoint
+public import TNLean.MPS.Examples.Cluster.ClusterSourceGroundState
+public import TNLean.MPS.Examples.Cluster.ClusterStabilizerOperator
 
 /-!
 # Cluster state

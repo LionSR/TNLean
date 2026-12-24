@@ -3,19 +3,21 @@ Copyright (c) 2025 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixTracePairing
-import QICLean.Channel.TransferMatrix.Basic
-import TNLean.MPS.Tensor.Overlap
-import QICLean.Kraus.MixedMap.Basic
-import QICLean.Kraus.Transfer
-import Mathlib.LinearAlgebra.Trace
-import Mathlib.LinearAlgebra.StdBasis
-import Mathlib.Data.Matrix.Basis
-import Mathlib.LinearAlgebra.Matrix.StdBasis
-import Mathlib.LinearAlgebra.Matrix.Trace
-import QICLean.Analysis.Norm.MatrixOperatorSpace
-import QICLean.Spectral.Radius.PowerDecay
-import Mathlib.Analysis.Normed.Group.Continuity
+module
+
+public import QICLean.Algebra.Matrix.MatrixTracePairing
+public import QICLean.Channel.TransferMatrix.Basic
+public import TNLean.MPS.Tensor.Overlap
+public import QICLean.Kraus.MixedMap.Basic
+public import QICLean.Kraus.Transfer
+public import Mathlib.LinearAlgebra.Trace
+public import Mathlib.LinearAlgebra.StdBasis
+public import Mathlib.Data.Matrix.Basis
+public import Mathlib.LinearAlgebra.Matrix.StdBasis
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import QICLean.Analysis.Norm.MatrixOperatorSpace
+public import QICLean.Spectral.Radius.PowerDecay
+public import Mathlib.Analysis.Normed.Group.Continuity
 
 /-!
 # MPV overlaps as traces of mixed transfer operators
@@ -50,6 +52,8 @@ remainder whose norm tends to zero, the remainder contributes vanishing overlap
 against any eventually bounded periodic family, so removing it preserves an
 overlap modulus tending to one (arXiv:1010.3732, Appendix C, lines 2653–2717).
 -/
+
+@[expose] public section
 
 open MPTensor
 

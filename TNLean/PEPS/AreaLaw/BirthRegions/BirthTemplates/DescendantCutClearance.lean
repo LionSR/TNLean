@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairInduction
-import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairInductionMetric
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairStage
-import QICLean.ManyBody.Sites.Dyadic.LayerPartition
-import TNLean.PEPS.AreaLaw.BirthRegions.Layers.BeltMarks
-import TNLean.PEPS.AreaLaw.BirthRegions.Layers.LocalLayers
-import QICLean.ManyBody.Sites.Template.DistanceLayers
-import QICLean.ManyBody.Sites.Template.Defs
-import QICLean.ManyBody.Sites.Lattice.SupDistance
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairInduction
+public import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairInductionMetric
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairStage
+public import QICLean.ManyBody.Sites.Dyadic.LayerPartition
+public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.BeltMarks
+public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.LocalLayers
+public import QICLean.ManyBody.Sites.Template.DistanceLayers
+public import QICLean.ManyBody.Sites.Template.Defs
+public import QICLean.ManyBody.Sites.Lattice.SupDistance
 
 /-!
 # Cut clearance of belt and descendant birth templates
@@ -57,6 +59,8 @@ requires.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (Template boundaryEndpoints dyadicCell
   dyadicCell_subset_dyadicLayer_of_mem_fineLayerIndices dyadicLayer_dist_lower integerPoint)

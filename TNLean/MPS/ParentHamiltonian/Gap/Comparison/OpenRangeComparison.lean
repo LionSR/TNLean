@@ -3,19 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.EmbeddedC2
-import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
-import TNLean.MPS.Tensor.Words.ScaledNormality
-import TNLean.MPS.Transfer.Irreducible.PerronGauge
-import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
-import TNLean.MPS.ParentHamiltonian.Gap.Comparison.FiniteRangeKnabeGap
-import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
-import TNLean.MPS.Transfer.Primitivity.Equivalence
-import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-import QICLean.Spectral.Gap.PositiveComparisonGap
-import QICLean.Algebra.Combinatorics.FinSum
+module
+
+public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.EmbeddedC2
+public import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
+public import TNLean.MPS.Tensor.Words.ScaledNormality
+public import TNLean.MPS.Transfer.Irreducible.PerronGauge
+public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
+public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.FiniteRangeKnabeGap
+public import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
+public import TNLean.MPS.Transfer.Primitivity.Equivalence
+public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+public import QICLean.Spectral.Gap.PositiveComparisonGap
+public import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Comparison of parent interactions on open chains
@@ -26,6 +28,8 @@ longer-range open parent Hamiltonian by the shorter-range one. This is the
 open-boundary counterpart of the periodic comparison used in the finite-range
 gap argument.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder
 

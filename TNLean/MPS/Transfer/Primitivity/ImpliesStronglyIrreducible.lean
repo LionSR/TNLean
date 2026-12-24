@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.Eigenvalue.EigenspaceMap
-import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadPositivity
-import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
-import QICLean.Channel.Irreducible.InvariantProjection
-import QICLean.Channel.KrausMap.KrausMap
-import QICLean.Kraus.Transfer
-import TNLean.MPS.Tensor
-import QICLean.Kraus.Wielandt.Primitivity.EasyDirections
-import TNLean.MPS.Transfer.Primitivity.Definitions
+module
+
+public import QICLean.Spectral.Eigenvalue.EigenspaceMap
+public import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadPositivity
+public import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
+public import QICLean.Channel.Irreducible.InvariantProjection
+public import QICLean.Channel.KrausMap.KrausMap
+public import QICLean.Kraus.Transfer
+public import TNLean.MPS.Tensor
+public import QICLean.Kraus.Wielandt.Primitivity.EasyDirections
+public import TNLean.MPS.Transfer.Primitivity.Definitions
 
 /-!
 # Spectral consequences of normality for the transfer map
@@ -40,6 +42,8 @@ clause (b). The proposition itself is `MPSTensor.primitivity_tfae` in
 * `MPSTensor.exists_vectorSpreadSpan_eq_top_of_isNormal`, `MPSTensor.qIndex_le_iIndex`: Proposition
   3, direction (b) to (a), and the index comparison.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators
 open Matrix MPSTensor Module

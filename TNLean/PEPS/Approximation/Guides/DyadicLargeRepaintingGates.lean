@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Guides.DyadicPatchRewriteGates
+module
+
+public import TNLean.PEPS.Approximation.Guides.DyadicPatchRewriteGates
 
 /-!
 # Gate data of the large-scale repaintings
@@ -75,6 +77,8 @@ count, as in `TNLean.PEPS.Approximation.card_gates_le_of_guidePatchRewrites`.
   142–241), the point treatment and the bulk operations (lines 328–437), the point-treatment
   patches (lines 482–505), and the party lifetimes (lines 572–631).
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.Approximation
 

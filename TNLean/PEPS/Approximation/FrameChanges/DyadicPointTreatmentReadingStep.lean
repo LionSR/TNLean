@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.FrameChanges.DyadicPointTreatmentStep
-import TNLean.PEPS.Approximation.Guides.DyadicReadingFootprints
+module
+
+public import TNLean.PEPS.Approximation.FrameChanges.DyadicPointTreatmentStep
+public import TNLean.PEPS.Approximation.Guides.DyadicReadingFootprints
 
 /-!
 # The point treatments with one footprint ratio
@@ -34,6 +36,8 @@ discharged.
   (lines 328–339), the compactness observation (lines 447–479), the point-treatment covers (lines
   481–505) and the order of the constants (lines 559–570).
 -/
+
+@[expose] public section
 
 open Set Metric
 

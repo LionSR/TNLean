@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
-import QICLean.Spectral.Radius.PowerDecay
-import TNLean.MPS.CanonicalForm.Correlation.DecayingCorrelations
+module
+
+public import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
+public import QICLean.Spectral.Radius.PowerDecay
+public import TNLean.MPS.CanonicalForm.Correlation.DecayingCorrelations
 
 /-!
 # Exponential decay of physical connected correlations
@@ -30,6 +32,8 @@ expansion omits polynomial factors at defective eigenvalues. The decay theorem
 uses any strictly larger rate, with no diagonalizability hypothesis; see
 `docs/paper-gaps/cpgsv21_correlator_diagonalizable_expansion.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

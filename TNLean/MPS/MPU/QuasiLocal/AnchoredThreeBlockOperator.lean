@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.QuasiLocal.AnchoredResidualCoordinates
-import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormResidualWord
-import QICLean.Algebra.Kronecker.KroneckerSandwich
-import Mathlib.Data.FinEnum -- for a small `DecidableEq` instance on large products
+module
+
+public import TNLean.MPS.MPU.QuasiLocal.AnchoredResidualCoordinates
+public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormResidualWord
+public import QICLean.Algebra.Kronecker.KroneckerSandwich
+public import Mathlib.Data.FinEnum -- for a small `DecidableEq` instance on large products
 
 /-!
 # A three-block operator on an anchored finite chain
@@ -37,11 +39,14 @@ interval-independent QCA conjugation.
 * arXiv:1606.00608, Appendix C.4, lines 1952--2017.
 -/
 
+@[expose] public section
+
 open scoped Matrix
 
 namespace MPOTensor
 
-private def sixCellShuffle (P : Type*) :
+/-- Regrouping six cells so that each neighbouring pair of halves stands together. -/
+def sixCellShuffle (P : Type*) :
     ((P × P) × ((P × P) × (P × P))) ≃
       (((P × P) × (P × P)) × (P × P)) where
   toFun := fun e => (((e.1.1, e.2.1.1), (e.2.1.2, e.2.2.1)),
@@ -51,7 +56,8 @@ private def sixCellShuffle (P : Type*) :
   left_inv := by intro ⟨⟨_, _⟩, ⟨⟨_, _⟩, ⟨_, _⟩⟩⟩; rfl
   right_inv := by intro ⟨⟨⟨_, _⟩, ⟨_, _⟩⟩, ⟨_, _⟩⟩; rfl
 
-private def threeTupleEquiv (B : Type*) :
+/-- Three labels as a function on `Fin 3`. -/
+def threeTupleEquiv (B : Type*) :
     ((B × B) × B) ≃ (Fin 3 → B) :=
   ((Equiv.prodAssoc B B B).trans
     ((Equiv.refl B).prodCongr (finTwoArrowEquiv B).symm)).trans
@@ -123,7 +129,8 @@ theorem threeBlockInputEquiv_apply (d k : ℕ)
     simp [threeBlockInputEquiv, threeTupleEquiv,
       Fin.consEquiv, finTwoArrowEquiv]
 
-private def outerShuffle (A B C X : Type*) :
+/-- Moving the exterior factor `X` next to the second factor. -/
+def outerShuffle (A B C X : Type*) :
     (((A × B) × C) × X) ≃ ((A × (B × X)) × C) where
   toFun := fun t => ((t.1.1.1, (t.1.1.2, t.2)), t.1.2)
   invFun := fun t => (((t.1.1, t.1.2.1), t.2), t.1.2.2)
@@ -134,22 +141,29 @@ end MPOTensor
 
 namespace MPOTensor
 
-private abbrev Half (d k : ℕ) := Fin k → Fin d
-private abbrev Pair (d k : ℕ) := Half d k × Half d k
-private abbrev Quad (d k : ℕ) := Pair d k × Pair d k
-private abbrev PairLabel (d k : ℕ) := Fin 2 → Fin k → Fin d
-private abbrev OutputExterior (d k p s : ℕ) :=
-  (((Fin p → Fin d) × (Half d k × Half d k)) × (Fin s → Fin d))
-private abbrev InputExterior (d k p s : ℕ) :=
+/-- Configurations of a half block of `k` sites. -/
+abbrev HalfBlockConfig (d k : ℕ) := Fin k → Fin d
+
+/-- Configurations of a pair of half blocks. -/
+abbrev HalfBlockPairConfig (d k : ℕ) := HalfBlockConfig d k × HalfBlockConfig d k
+
+/-- Configurations of four half blocks. -/
+abbrev HalfBlockQuadConfig (d k : ℕ) := HalfBlockPairConfig d k × HalfBlockPairConfig d k
+
+/-- Configurations of two neighbouring blocks of `k` sites. -/
+abbrev PairLabel (d k : ℕ) := Fin 2 → Fin k → Fin d
+abbrev AnchoredOutputExterior (d k p s : ℕ) :=
+  (((Fin p → Fin d) × (HalfBlockConfig d k × HalfBlockConfig d k)) × (Fin s → Fin d))
+abbrev AnchoredInputExterior (d k p s : ℕ) :=
   (((Fin p → Fin d) × (PairLabel d k × PairLabel d k)) × (Fin s → Fin d))
 
 /-- Reindex a finite interval by all output letters outside the four shifted
 half-blocks, followed by those four half-blocks. -/
 noncomputable def threeBlockOutputConfigEquiv (d k p s : ℕ) (a : ℤ) :
-    (OutputExterior d k p s × Quad d k) ≃
+    (AnchoredOutputExterior d k p s × HalfBlockQuadConfig d k) ≃
       SpinChain.Config (Fin d) (SpinChain.finiteChainRegion a (p + (3 * (2 * k) + s))) := by
-  let e₁ := outerShuffle (Fin p → Fin d) (Half d k × Half d k)
-    (Fin s → Fin d) (Quad d k)
+  let e₁ := outerShuffle (Fin p → Fin d) (HalfBlockConfig d k × HalfBlockConfig d k)
+    (Fin s → Fin d) (HalfBlockQuadConfig d k)
   let e₂ := (Equiv.refl (Fin p → Fin d)).prodCongr
     (threeBlockOutputEquiv d k)
   let e₃ := e₂.prodCongr (Equiv.refl (Fin s → Fin d))
@@ -160,10 +174,10 @@ noncomputable def threeBlockOutputConfigEquiv (d k p s : ℕ) (a : ℤ) :
 /-- Reindex the same interval by all input letters outside its central
 complete block, followed by the central input pair. -/
 noncomputable def threeBlockInputConfigEquiv (d k p s : ℕ) (a : ℤ) :
-    (InputExterior d k p s × Pair d k) ≃
+    (AnchoredInputExterior d k p s × HalfBlockPairConfig d k) ≃
       SpinChain.Config (Fin d) (SpinChain.finiteChainRegion a (p + (3 * (2 * k) + s))) := by
   let e₁ := outerShuffle (Fin p → Fin d) (PairLabel d k × PairLabel d k)
-    (Fin s → Fin d) (Pair d k)
+    (Fin s → Fin d) (HalfBlockPairConfig d k)
   let e₂ := (Equiv.refl (Fin p → Fin d)).prodCongr
     (threeBlockInputEquiv d k)
   let e₃ := e₂.prodCongr (Equiv.refl (Fin s → Fin d))
@@ -174,8 +188,8 @@ noncomputable def threeBlockInputConfigEquiv (d k p s : ℕ) (a : ℤ) :
 /-- The output configuration equivalence preserves the original-site prefix,
 the four local output half-blocks, and the original-site suffix in order. -/
 theorem threeBlockOutputConfigEquiv_apply (d k p s : ℕ) (a : ℤ)
-    (pre : Fin p → Fin d) (edges : Half d k × Half d k)
-    (suf : Fin s → Fin d) (x : Quad d k) :
+    (pre : Fin p → Fin d) (edges : HalfBlockConfig d k × HalfBlockConfig d k)
+    (suf : Fin s → Fin d) (x : HalfBlockQuadConfig d k) :
     threeBlockOutputConfigEquiv d k p s a (((pre, edges), suf), x) =
       SpinChain.anchoredResidualConfig d (p + (3 * (2 * k) + s))
         (2 * k) p 3 s a rfl pre (threeBlockOutputEquiv d k (edges, x)) suf := by
@@ -188,7 +202,7 @@ theorem threeBlockOutputConfigEquiv_apply (d k p s : ℕ) (a : ℤ)
 the central complete block, and the original-site suffix in order. -/
 theorem threeBlockInputConfigEquiv_apply (d k p s : ℕ) (a : ℤ)
     (pre : Fin p → Fin d) (outer : PairLabel d k × PairLabel d k)
-    (suf : Fin s → Fin d) (j : Pair d k) :
+    (suf : Fin s → Fin d) (j : HalfBlockPairConfig d k) :
     threeBlockInputConfigEquiv d k p s a (((pre, outer), suf), j) =
       SpinChain.anchoredResidualConfig d (p + (3 * (2 * k) + s))
         (2 * k) p 3 s a rfl pre (threeBlockInputEquiv d k (outer, j)) suf := by
@@ -206,8 +220,8 @@ different exterior factors. Source context: arXiv:1703.09188,
 lines 603--622 and 2300--2306. -/
 noncomputable def threeBlockFiniteChainMatrix
     {d D : ℕ} (U : MPOTensor d D) (k p s : ℕ) (a : ℤ) :
-    Matrix (OutputExterior d k p s × Quad d k)
-      (InputExterior d k p s × Pair d k) ℂ :=
+    Matrix (AnchoredOutputExterior d k p s × HalfBlockQuadConfig d k)
+      (AnchoredInputExterior d k p s × HalfBlockPairConfig d k) ℂ :=
   fun x j => SpinChain.finiteChainMPOMatrix U (p + (3 * (2 * k) + s)) a
     (threeBlockOutputConfigEquiv d k p s a x)
     (threeBlockInputConfigEquiv d k p s a j)
@@ -217,12 +231,12 @@ the original-site three-block window, including arbitrary prefix and suffix
 matrix products. Source context: arXiv:1703.09188, lines 603--622. -/
 theorem threeBlockFiniteChainMatrix_slice
     {d D ℓ r : ℕ} (U : MPOTensor d D) (k p s : ℕ) (a : ℤ)
-    {u : Matrix (Fin ℓ × Fin r) (Pair d k) ℂ}
-    {v : Matrix (Pair d k) (Fin r × Fin ℓ) ℂ}
+    {u : Matrix (Fin ℓ × Fin r) (HalfBlockPairConfig d k) ℂ}
+    {v : Matrix (HalfBlockPairConfig d k) (Fin r × Fin ℓ) ℂ}
     (S : TwoSiteStandardFormData ((U.blockOp k).blockOp 2) u v)
     (preI preJ : Fin p → Fin d) (sufI sufJ : Fin s → Fin d)
-    (eL eR : Half d k) (j₀ j₂ : PairLabel d k) :
-    (show Matrix (Quad d k) (Pair d k) ℂ from
+    (eL eR : HalfBlockConfig d k) (j₀ j₂ : PairLabel d k) :
+    (show Matrix (HalfBlockQuadConfig d k) (HalfBlockPairConfig d k) ℂ from
       fun x j => threeBlockFiniteChainMatrix U k p s a
         (((preI, (eL, eR)), sufI), x)
         (((preJ, (j₀, j₂)), sufJ), j)) =
@@ -233,15 +247,15 @@ theorem threeBlockFiniteChainMatrix_slice
   ext x j
   have hI : (fun t => twoSiteDirectBlockEquiv (Fin d) k
       (threeBlockOutputEquiv d k ((eL, eR), x) t)) =
-      ![(finTwoArrowEquiv (Half d k)).symm (eL, x.1.1),
-        (finTwoArrowEquiv (Half d k)).symm (x.1.2, x.2.1),
-        (finTwoArrowEquiv (Half d k)).symm (x.2.2, eR)] := by
+      ![(finTwoArrowEquiv (HalfBlockConfig d k)).symm (eL, x.1.1),
+        (finTwoArrowEquiv (HalfBlockConfig d k)).symm (x.1.2, x.2.1),
+        (finTwoArrowEquiv (HalfBlockConfig d k)).symm (x.2.2, eR)] := by
     funext t
     rw [threeBlockOutputEquiv_apply]
     simp
   have hJ : (fun t => twoSiteDirectBlockEquiv (Fin d) k
       (threeBlockInputEquiv d k ((j₀, j₂), j) t)) =
-      ![j₀, (finTwoArrowEquiv (Half d k)).symm j, j₂] := by
+      ![j₀, (finTwoArrowEquiv (HalfBlockConfig d k)).symm j, j₂] := by
     funext t
     rw [threeBlockInputEquiv_apply]
     simp
@@ -267,13 +281,15 @@ No MPU assumption is needed. Source context: arXiv:1703.09188,
 equations `uuvv` and `StandardForm`, lines 532--543 and 603--622. -/
 theorem threeBlockFiniteChainMatrix_intertwiner
     {d D ℓ r : ℕ} (U : MPOTensor d D) (k p s : ℕ) (a : ℤ)
-    {u : Matrix (Fin ℓ × Fin r) (Pair d k) ℂ}
-    {v : Matrix (Pair d k) (Fin r × Fin ℓ) ℂ}
+    {u : Matrix (Fin ℓ × Fin r) (HalfBlockPairConfig d k) ℂ}
+    {v : Matrix (HalfBlockPairConfig d k) (Fin r × Fin ℓ) ℂ}
     (S : TwoSiteStandardFormData ((U.blockOp k).blockOp 2) u v)
-    (A : Matrix (Pair d k) (Pair d k) ℂ) :
+    (A : Matrix (HalfBlockPairConfig d k) (HalfBlockPairConfig d k) ℂ) :
     threeBlockFiniteChainMatrix U k p s a *
-        Matrix.kronecker (1 : Matrix (InputExterior d k p s) (InputExterior d k p s) ℂ) A =
-      Matrix.kronecker (1 : Matrix (OutputExterior d k p s) (OutputExterior d k p s) ℂ)
+        Matrix.kronecker (1 : Matrix (AnchoredInputExterior d k p s) (AnchoredInputExterior d k p s)
+          ℂ) A =
+      Matrix.kronecker (1 : Matrix (AnchoredOutputExterior d k p s) (AnchoredOutputExterior d k p s)
+        ℂ)
           (twoLinkOutputObservable u v A) *
         threeBlockFiniteChainMatrix U k p s a := by
   classical
@@ -298,15 +314,15 @@ corresponding site-indexed local-algebra inclusion. Source context: arXiv:1703.0
 theorem threeBlockFiniteChainMatrix_conjugation
     {d D ℓ r : ℕ} {U : MPOTensor d D} (hU : IsMPU U)
     (k p s : ℕ) (a : ℤ) (hN : 1 < p + (3 * (2 * k) + s))
-    {u : Matrix (Fin ℓ × Fin r) (Pair d k) ℂ}
-    {v : Matrix (Pair d k) (Fin r × Fin ℓ) ℂ}
+    {u : Matrix (Fin ℓ × Fin r) (HalfBlockPairConfig d k) ℂ}
+    {v : Matrix (HalfBlockPairConfig d k) (Fin r × Fin ℓ) ℂ}
     (S : TwoSiteStandardFormData ((U.blockOp k).blockOp 2) u v)
-    (A : Matrix (Pair d k) (Pair d k) ℂ) :
+    (A : Matrix (HalfBlockPairConfig d k) (HalfBlockPairConfig d k) ℂ) :
     let M := threeBlockFiniteChainMatrix U k p s a
     M * Matrix.kronecker
-        (1 : Matrix (InputExterior d k p s) (InputExterior d k p s) ℂ) A * Mᴴ =
+        (1 : Matrix (AnchoredInputExterior d k p s) (AnchoredInputExterior d k p s) ℂ) A * Mᴴ =
       Matrix.kronecker
-        (1 : Matrix (OutputExterior d k p s) (OutputExterior d k p s) ℂ)
+        (1 : Matrix (AnchoredOutputExterior d k p s) (AnchoredOutputExterior d k p s) ℂ)
         (twoLinkOutputObservable u v A) := by
   dsimp only
   classical
@@ -323,16 +339,17 @@ theorem threeBlockFiniteChainMatrix_conjugation
     exact hC.reindex C _ _
   calc
     threeBlockFiniteChainMatrix U k p s a *
-        Matrix.kronecker (1 : Matrix (InputExterior d k p s) (InputExterior d k p s) ℂ) A *
+        Matrix.kronecker (1 : Matrix (AnchoredInputExterior d k p s) (AnchoredInputExterior d k p s)
+          ℂ) A *
         (threeBlockFiniteChainMatrix U k p s a)ᴴ =
       (Matrix.kronecker
-          (1 : Matrix (OutputExterior d k p s) (OutputExterior d k p s) ℂ)
+          (1 : Matrix (AnchoredOutputExterior d k p s) (AnchoredOutputExterior d k p s) ℂ)
           (twoLinkOutputObservable u v A) *
         threeBlockFiniteChainMatrix U k p s a) *
         (threeBlockFiniteChainMatrix U k p s a)ᴴ := by
           rw [threeBlockFiniteChainMatrix_intertwiner U k p s a S A]
     _ = Matrix.kronecker
-          (1 : Matrix (OutputExterior d k p s) (OutputExterior d k p s) ℂ)
+          (1 : Matrix (AnchoredOutputExterior d k p s) (AnchoredOutputExterior d k p s) ℂ)
           (twoLinkOutputObservable u v A) := by
           rw [Matrix.mul_assoc, hM.2, Matrix.mul_one]
 

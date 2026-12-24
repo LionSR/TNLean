@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.OpenBoundary.VaryingOBCBoundaryStates
+module
+
+public import TNLean.MPS.ParentHamiltonian.OpenBoundary.VaryingOBCBoundaryStates
 
 /-!
 # The state line of a varying-bond open parent Hamiltonian
@@ -26,6 +28,8 @@ for arbitrary physical dimensions is derived. Documented in
 Source: PGVWC07, arXiv:quant-ph/0608197, Theorem 9 and proof,
 `Papers/quant-ph_0608197/MPSarchive.tex`, lines 1195–1237.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators InnerProductSpace
 

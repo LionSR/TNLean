@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.GroundPath.HermitianGroundLineLimit
-import TNLean.MPS.Symmetry.GroundPath.ExactGroundPathTransferClass
-import TNLean.MPS.Symmetry.GappedPath.ExactMPSPhaseGaugeInvariance
-import TNLean.MPS.Symmetry.ContinuousFamily.SupportPeriodicDecomposition
-import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolSequenceStability
-import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+module
+
+public import TNLean.MPS.Symmetry.GroundPath.HermitianGroundLineLimit
+public import TNLean.MPS.Symmetry.GroundPath.ExactGroundPathTransferClass
+public import TNLean.MPS.Symmetry.GappedPath.ExactMPSPhaseGaugeInvariance
+public import TNLean.MPS.Symmetry.ContinuousFamily.SupportPeriodicDecomposition
+public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolSequenceStability
+public import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 
 /-!
 # Relative `L`-symbol path invariance along pointwise normal MPO-symmetric ground paths
@@ -47,6 +49,8 @@ the interior MPS hypothesis altogether remains open; see
 * Garre-Rubio–Lootens–Molnár, arXiv:2203.12563, Section 4, lines 1361–1390.
 * Fechisin–Bultinck–Cirac, arXiv:2502.20257, Section `sec:CZ`, line 3970.
 -/
+
+@[expose] public section
 
 noncomputable section
 

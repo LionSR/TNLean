@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowCancellation
+module
+
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowCancellation
 
 /-!
 # Direct-sum factors of residual mixed-Gram errors
@@ -19,6 +21,8 @@ Nachtergaele, arXiv:cond-mat/9410110, Lemma commutation (ii),
 lines 2442--2531. No normalization or injectivity is assumed; obtaining
 uniform numerical constants uses separate bounds for the virtual maps.
 -/
+
+@[expose] public section
 
 open scoped Matrix InnerProductSpace Matrix.Norms.Frobenius ComplexOrder
 

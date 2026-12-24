@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Projection.TwoProjectionCompression
-import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWAggregateOrthogonality
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
-import TNLean.MPS.Transfer.Primitivity.Definitions
+module
+
+public import QICLean.Analysis.Projection.TwoProjectionCompression
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWAggregateOrthogonality
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
+public import TNLean.MPS.Transfer.Primitivity.Definitions
 
 /-!
 # FNW projector defect
@@ -18,6 +20,8 @@ therefore controls the relative defect of their orthogonal projections. A global
 physical reversal then identifies these three ranges with the two overlapping
 boundary ranges and the full ground space in reversed block order.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -548,4 +552,3 @@ theorem exists_wholeIncrement_groundProjection_defect_le_fnw
     ρ hρ htr A hP.norm hP.fixedPoint_is_fixed hInj hLm r ℓ
 
 end Kraus.HasComplementaryFixedPointGap
-

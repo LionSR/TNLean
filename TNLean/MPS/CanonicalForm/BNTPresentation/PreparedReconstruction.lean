@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.BNTPresentation.PreparedBlocks
-import TNLean.MPS.CanonicalForm.Definitions
-import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-import TNLean.MPS.Tensor.DirectSum.MatchedBlocks
+module
+
+public import TNLean.MPS.CanonicalForm.BNTPresentation.PreparedBlocks
+public import TNLean.MPS.CanonicalForm.Definitions
+public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+public import TNLean.MPS.Tensor.DirectSum.MatchedBlocks
 
 /-!
 # Exact reconstruction from a basis of normal tensors
@@ -20,6 +22,8 @@ Hence every nonzero tensor in canonical form is `A^i = U† X P^i X⁻¹ U`, wit
 left-canonical basis of normal tensors, `X` invertible and `U` a coisometry
 (`MPTensor.CanonicalFormData.exists_isLeftCanonicalBNTPresentation_exact`).
 -/
+
+@[expose] public section
 
 open MPTensor
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.ViableSet.Basic
-import QICLean.ManyBody.Subspace.Trimming
+module
+
+public import TNLean.MPS.AreaLaw.ViableSet.Basic
+public import QICLean.ManyBody.Subspace.Trimming
 
 /-!
 # Collective trimming of a viable subspace on the chain
@@ -55,6 +57,8 @@ Documented in the companion library's paper-gap note
   energy eigenstates in 1D*, arXiv:1602.08828v2, `References/1602.08828/local_alg_arxiv_v2.tex`:
   Definition `def:trimming`, lines 642–656; Lemma `lem:trimming` and its proof, lines 660–697.
 -/
+
+@[expose] public section
 
 open Matrix
 open ManyBody (interval interval_mono mem_interval)

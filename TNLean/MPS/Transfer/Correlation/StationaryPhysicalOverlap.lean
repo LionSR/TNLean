@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Transfer.Correlation.StationaryPhysicalDensity
-import QICLean.Analysis.TraceInequality.TracePurity
-import QICLean.Algebra.Matrix.MatrixReindex
+module
+
+public import TNLean.MPS.Transfer.Correlation.StationaryPhysicalDensity
+public import QICLean.Analysis.TraceInequality.TracePurity
+public import QICLean.Algebra.Matrix.MatrixReindex
 
 /-!
 # Physical density overlaps as quadratic transfer contractions
@@ -20,6 +22,8 @@ transfer iterates therefore forces the physical density overlaps to zero.
 * Pérez-García, Wolf, Sanz, Verstraete and Cirac, arXiv:0802.0447,
   proof of Theorem 2, lines 311–323.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker ComplexOrder MatrixOrder Topology
 open Filter

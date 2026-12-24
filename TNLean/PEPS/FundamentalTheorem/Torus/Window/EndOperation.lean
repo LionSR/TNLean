@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Torus.Window.Chain
-import TNLean.PEPS.FundamentalTheorem.Torus.Window.WindowExtension
-import TNLean.PEPS.FundamentalTheorem.Torus.Window.EndPairBoundary
-import TNLean.PEPS.FundamentalTheorem.Torus.Window.EndWindowCoupling
-import TNLean.PEPS.FundamentalTheorem.Injective.TwoBlockTensor
-import TNLean.PEPS.FundamentalTheorem.Injective.EndOperationComposition
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Torus.Window.Chain
+public import TNLean.PEPS.FundamentalTheorem.Torus.Window.WindowExtension
+public import TNLean.PEPS.FundamentalTheorem.Torus.Window.EndPairBoundary
+public import TNLean.PEPS.FundamentalTheorem.Torus.Window.EndWindowCoupling
+public import TNLean.PEPS.FundamentalTheorem.Injective.TwoBlockTensor
+public import TNLean.PEPS.FundamentalTheorem.Injective.EndOperationComposition
 
 /-!
 # The Lemma 5 virtual operation on a staircase end pair
@@ -58,6 +60,8 @@ modified insert, a vertex, the end pair, or its complement.
   two-dimensional end-window comparison at lines 2415--2444 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964).
 -/
+
+@[expose] public section
 
 section
 

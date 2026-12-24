@@ -3,17 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Entropy.PlaneBoundaryEntropy
-import QICLean.ManyBody.Sites.RegionState
-import Mathlib.Tactic.FieldSimp
-import TNLean.PEPS.AreaLaw.Scanner.Statuses.TargetTypicalWindow
-import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualTerminalPartitions
-import TNLean.PEPS.AreaLaw.Scanner.Statuses.ReceivingRegions
-import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusContainment
-import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusCutBounds
-import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixCardinality
-import TNLean.PEPS.AreaLaw.Scanner.Statuses.SideSeparation
-import QICLean.ManyBody.Entropy.Template.TemplateEntropy
+module
+
+public import QICLean.ManyBody.Entropy.PlaneBoundaryEntropy
+public import QICLean.ManyBody.Sites.RegionState
+public import Mathlib.Tactic.FieldSimp
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.TargetTypicalWindow
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualTerminalPartitions
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.ReceivingRegions
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusContainment
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusCutBounds
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixCardinality
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.SideSeparation
+public import QICLean.ManyBody.Entropy.Template.TemplateEntropy
 
 /-!
 # Source positive-prefix input controls the actual sharp entropy losses
@@ -34,6 +36,8 @@ It also contains the following results.
   `TNLean.PEPS.AreaLaw.Scan.CollarScan.terminalPartition_preEntropy_max_average_bounds`: uniform
   bounds on the actual sharp pre-comparison entropy.
 -/
+
+@[expose] public section
 
 section ActualTerminalCollarGeometry
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Guides.DyadicLevelSchedule
-import TNLean.PEPS.Approximation.DyadicHierarchy.DyadicLifetimeIncidence
-import TNLean.PEPS.Approximation.Guides.DyadicTrueVertices
+module
+
+public import TNLean.PEPS.Approximation.Guides.DyadicLevelSchedule
+public import TNLean.PEPS.Approximation.DyadicHierarchy.DyadicLifetimeIncidence
+public import TNLean.PEPS.Approximation.Guides.DyadicTrueVertices
 
 /-!
 # The active-label invariant for block parties
@@ -61,6 +63,8 @@ count.
   (lines 82–100), tags (lines 119–125), the resizing of holes (lines 127–131), and the party
   lifetimes (lines 572–631).
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.Approximation
 

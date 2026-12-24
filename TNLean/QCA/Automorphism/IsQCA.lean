@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.QCA.Automorphism.FinitePropagation
-import TNLean.QCA.Automorphism.InversePropagation
-import TNLean.QCA.Automorphism.TranslationCovariance
+module
+
+public import TNLean.QCA.Automorphism.FinitePropagation
+public import TNLean.QCA.Automorphism.InversePropagation
+public import TNLean.QCA.Automorphism.TranslationCovariance
 
 /-!
 # One-dimensional quantum cellular automata
@@ -30,6 +32,8 @@ and inversion.
 
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1703.09188, Appendix, line 2298.
 -/
+
+@[expose] public section
 
 namespace SpinChain
 

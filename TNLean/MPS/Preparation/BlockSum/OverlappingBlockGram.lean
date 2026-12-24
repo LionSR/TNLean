@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.BlockSum.OrthogonalBlockSum
-import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
-import TNLean.MPS.Tensor.DirectSum.BlockSum
-import TNLean.MPS.Tensor.Physical.SupportedPolar
-import QICLean.Analysis.Isometry.FramePerturbation
+module
+
+public import TNLean.MPS.Preparation.BlockSum.OrthogonalBlockSum
+public import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
+public import TNLean.MPS.Tensor.DirectSum.BlockSum
+public import TNLean.MPS.Tensor.Physical.SupportedPolar
+public import QICLean.Analysis.Isometry.FramePerturbation
 
 /-!
 # The positive part of a direct sum of blocks with overlapping states
@@ -78,6 +80,8 @@ maps. Documented in `docs/paper-gaps/mswc24_block_form_mixed_overlap.tex`.
   arXiv:2307.01696, Supplemental Material, eqs. (S2)–(S5) and the mixed transfer matrices
   `E_{jj'}` of the proof of Lemma 1'(ii).
 -/
+
+@[expose] public section
 
 open MPTensor
 

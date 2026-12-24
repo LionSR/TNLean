@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
-import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-import TNLean.MPS.Transfer.Primitivity.Definitions
+module
+
+public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
+public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+public import TNLean.MPS.Transfer.Primitivity.Definitions
 
 /-!
 # Primitive representatives with exact open-boundary support
@@ -31,6 +33,8 @@ Nachtergaele, arXiv:cond-mat/9410110, Section 3 and Lemma disjoint.
 This module establishes algebraic representative support, independently of
 infinite-volume state classification.
 -/
+
+@[expose] public section
 
 open MPTensor
 

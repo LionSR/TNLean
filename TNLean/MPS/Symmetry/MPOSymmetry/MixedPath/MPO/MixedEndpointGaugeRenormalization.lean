@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointGaugeAdjoint
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointGaugeAdjoint
 
 /-!
 # Allowed virtual renormalizations of endpoint action decompositions
@@ -32,6 +34,8 @@ Source context: Garre-Rubio–Lootens–Molnár, arXiv:2203.12563v3, Section 5,
 `REsubmission.tex`, lines 1600–1631; see
 `docs/paper-gaps/glm23_mixed_endpoint_adjoint.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker
 

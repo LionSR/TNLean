@@ -3,7 +3,9 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.KramersWannier.KramersWannierSource
+module
+
+public import TNLean.MPS.Examples.KramersWannier.KramersWannierSource
 
 /-!
 # Kramers–Wannier duality: the circuit of Seiberg–Shao
@@ -55,6 +57,8 @@ is a product of matrices with the leftmost factor applied last.
   *Majorana chain and Ising model -- (non-invertible) translations, anomalies, and emanant
   symmetries*
 -/
+
+@[expose] public section
 
 noncomputable section
 

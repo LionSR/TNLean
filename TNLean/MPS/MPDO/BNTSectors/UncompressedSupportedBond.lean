@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.DependentBlockDiagonal
-import TNLean.MPS.MPDO.BNTSectors.BNTSectorCoefficientPositivity
-import TNLean.MPS.MPDO.CommutingForm.GSNNCHSectorRescaling
-import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorActiveFactorSupport
-import TNLean.MPS.Operator.PhysicalSector.NeighboringPreparation
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductTransport
-import QICLean.Algebra.Matrix.MatrixReindex
+module
+
+public import QICLean.Algebra.Matrix.DependentBlockDiagonal
+public import TNLean.MPS.MPDO.BNTSectors.BNTSectorCoefficientPositivity
+public import TNLean.MPS.MPDO.CommutingForm.GSNNCHSectorRescaling
+public import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorActiveFactorSupport
+public import TNLean.MPS.Operator.PhysicalSector.NeighboringPreparation
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductTransport
+public import QICLean.Algebra.Matrix.MatrixReindex
 
 /-!
 # Uncompressed support-projected commuting bonds for physical sectors
@@ -36,6 +38,8 @@ compression-free proofs of CPSV16 Proposition `prop3to4`.
   `generateMPDO`, lines 1383--1450 and 1680--1770; Proposition `3to4`, lines
   1570--1594; Proposition `prop3to4`, lines 1786--1797.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder Kronecker
 
@@ -106,7 +110,8 @@ namespace PhysicalSectorFactorization
 
 variable {d D : ℕ} {K : MPOTensor d D}
 
-private abbrev SecIdx (F : PhysicalSectorFactorization K) := Fin (Fintype.card (SectorSiteIndex F))
+/-- An enumeration of the pairs of a sector and a site label of the factorization. -/
+abbrev SecIdx (F : PhysicalSectorFactorization K) := Fin (Fintype.card (SectorSiteIndex F))
 
 /-! ### Uncompressed support projections and support-projected bond -/
 

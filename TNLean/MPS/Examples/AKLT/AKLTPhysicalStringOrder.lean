@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.AKLT.AKLT
-import TNLean.MPS.Examples.Spin.SpinOne
-import TNLean.MPS.Tensor.Physical.PhysicalRotation
-import TNLean.MPS.Transfer.Correlation.StringOrderDefs
-import Mathlib.Analysis.Normed.Algebra.MatrixExponential
-import Mathlib.Analysis.SpecialFunctions.Exponential
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+module
+
+public import TNLean.MPS.Examples.AKLT.AKLT
+public import TNLean.MPS.Examples.Spin.SpinOne
+public import TNLean.MPS.Tensor.Physical.PhysicalRotation
+public import TNLean.MPS.Transfer.Correlation.StringOrderDefs
+public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+public import Mathlib.Analysis.SpecialFunctions.Exponential
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 /-!
 # The physical AKLT string-order parameter
@@ -33,6 +35,8 @@ The example's literal `Λ = I` is missing this normalization and would give
 The correction and its literal-boundary countercheck are recorded in
 `docs/paper-gaps/pgwsvc08_string_order_virtual_boundary.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 open Matrix Finset

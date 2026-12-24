@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Simple.SourceYOneNormalization
-import TNLean.MPS.MPU.Simple.SourceYTwoNormalization
+module
+
+public import TNLean.MPS.MPU.Simple.SourceYOneNormalization
+public import TNLean.MPS.MPU.Simple.SourceYTwoNormalization
 
 /-!
 # Physical normalizations of the source X factors
@@ -13,6 +15,8 @@ The physical closures in arXiv:2502.20257, Proposition `prop:MPUsplus`,
 equation `eq:MPUnice4`, follow from the output closure of the physical
 adjoint and the source Y normalizations in `eq:MPUnice3`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 open Matrix

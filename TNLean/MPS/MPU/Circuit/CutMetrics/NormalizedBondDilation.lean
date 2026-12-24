@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.CutMetrics.BalancedIntervalMerging
-import QICLean.Circuit.Gate.PartialIsometryDilation
-import Mathlib.LinearAlgebra.Matrix.ConjTranspose
-import QICLean.Algebra.Matrix.RankOneSandwich
+module
+
+public import TNLean.MPS.MPU.Circuit.CutMetrics.BalancedIntervalMerging
+public import QICLean.Circuit.Gate.PartialIsometryDilation
+public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+public import QICLean.Algebra.Matrix.RankOneSandwich
 
 /-!
 # An explicit unitary dilation of the normalized bond contraction
@@ -22,6 +24,8 @@ normalization; neither is supplied as a hypothesis. Source: Section 5 of
 `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`. These finite-dimensional
 identities do not assert the complete recursive circuit construction.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 

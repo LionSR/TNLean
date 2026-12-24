@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockBlockPermutation
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockBlockPermutation
 
 /-!
 # Scalar gauge normalization and regular-module uniqueness for multiplicity-free fusion rings
@@ -26,6 +28,8 @@ coupled-pentagon `L`-symbols across both Fibonacci / Yang–Lee and `Rep(S₃)`:
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §§3 & 6.1 (lines 517–605, 1933–1993).
 -/
 
+@[expose] public section
+
 noncomputable section
 
 open MPOTensor MPSTensor MPTensor
@@ -37,7 +41,8 @@ section MultiplicityFreeGauge
 
 variable {r s : ℕ} {Nf : Fin r → Fin r → Fin r → ℕ} {M : Fin r → Fin s → Fin s → ℕ}
 
-private def scalarMatGL {n : ℕ} (hn : n ≤ 1) (z : ℂ) (hz : z ≠ 0) : GL (Fin n) ℂ where
+/-- The nonzero scalar `z` as an invertible matrix of size at most one. -/
+def scalarMatGL {n : ℕ} (hn : n ≤ 1) (z : ℂ) (hz : z ≠ 0) : GL (Fin n) ℂ where
   val := Matrix.of fun _ _ ↦ z
   inv := Matrix.of fun _ _ ↦ z⁻¹
   val_inv := by

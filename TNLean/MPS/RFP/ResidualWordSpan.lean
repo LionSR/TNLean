@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.ResidualIsometry
-import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
-import TNLean.MPS.Tensor.Gauge.JointOneSiteSpan
+module
+
+public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.ResidualIsometry
+public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
+public import TNLean.MPS.Tensor.Gauge.JointOneSiteSpan
 
 /-!
 # One-site spans from residual isometries
@@ -18,6 +20,8 @@ vectors, indexed by the block label and the two virtual indices, are
 orthonormal. Consequently every tuple of block matrices is a combination of the
 tuples of letters, with the coefficients read off by these vectors.
 -/
+
+@[expose] public section
 
 open MPTensor
 

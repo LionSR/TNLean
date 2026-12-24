@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Arbitrary.ClassWeights
-import TNLean.MPS.Examples.MultiBlock.ArbitraryCounterexamples
+module
+
+public import TNLean.MPS.FundamentalTheorem.Arbitrary.ClassWeights
+public import TNLean.MPS.Examples.MultiBlock.ArbitraryCounterexamples
 
 /-!
 # Sharpness of the theorems on dependent states
@@ -21,6 +23,8 @@ irreducible and in different classes, `(1 + 2 ^ N + 4 ^ N) V_N(A) = (1 + 2 ^ N) 
 length, yet the weights do not factor through a common family: there are no multisets `U`, `U'`,
 `G₁`, `G₂` with `U G₁ = {1, 2}`, `U G₂ = {1, 8}`, `U' G₁ = {1, 2, 4}`, `U' G₂ = {1, 4, 16}`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

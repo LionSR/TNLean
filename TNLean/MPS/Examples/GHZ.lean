@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.GHZ.GHZ
-import TNLean.MPS.Examples.GHZ.GHZGInjective
-import TNLean.MPS.Examples.GHZ.GHZIsingHamiltonian
-import TNLean.MPS.Examples.GHZ.GHZParentHamiltonian
-import TNLean.MPS.Examples.GHZ.GHZQudit
+module
+
+public import TNLean.MPS.Examples.GHZ.GHZ
+public import TNLean.MPS.Examples.GHZ.GHZGInjective
+public import TNLean.MPS.Examples.GHZ.GHZIsingHamiltonian
+public import TNLean.MPS.Examples.GHZ.GHZParentHamiltonian
+public import TNLean.MPS.Examples.GHZ.GHZQudit
 
 /-!
 # GHZ state

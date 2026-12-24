@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.Periodic.Overlap.SectorMatchPropagation
-import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
+module
+
+public import TNLean.MPS.CanonicalForm.Periodic.Overlap.SectorMatchPropagation
+public import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
 
 /-!
 # Periodic overlap dichotomy: main statement
@@ -26,6 +28,8 @@ This module contains the statement of the source proposition
   arXiv:1708.00029, proposition `equal-or-orthogonal-generalized`
   and Appendix A.
 -/
+
+@[expose] public section
 
 open MPTensor
 

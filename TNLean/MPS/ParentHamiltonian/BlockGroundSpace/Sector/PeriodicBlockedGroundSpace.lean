@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.Periodic.Blocking.IrreducibleFormBlocking
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
+module
+
+public import TNLean.MPS.CanonicalForm.Periodic.Blocking.IrreducibleFormBlocking
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
 
 /-!
 # Open MPS spaces under periodic blocking
@@ -27,6 +29,8 @@ those used in Nachtergaele, arXiv:cond-mat/9410110, Section 3, lines 1504--1538.
 The peripheral-root correction used in the period proof is documented in
 docs/paper-gaps/dccsp17_blocking_peripheral_roots.tex.
 -/
+
+@[expose] public section
 
 open MPTensor
 

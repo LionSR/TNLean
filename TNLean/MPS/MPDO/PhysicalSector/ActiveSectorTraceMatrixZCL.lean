@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Schmidt.MaximalOverlap
-import QICLean.Algebra.Combinatorics.FinSum
-import TNLean.MPS.MPDO.PhysicalSector.NeighboringTraceObstruction
-import TNLean.MPS.MPDO.PhysicalSector.InverseMapActiveSectorPrimitivity
-import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
-import TNLean.MPS.Operator.PairAlphabet
+module
+
+public import QICLean.Channel.Schmidt.MaximalOverlap
+public import QICLean.Algebra.Combinatorics.FinSum
+public import TNLean.MPS.MPDO.PhysicalSector.NeighboringTraceObstruction
+public import TNLean.MPS.MPDO.PhysicalSector.InverseMapActiveSectorPrimitivity
+public import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
+public import TNLean.MPS.Operator.PairAlphabet
 
 /-!
 # Zero correlation length on an active-sector trace matrix
@@ -66,6 +68,8 @@ and three in place of blocking periodic components. See the same paper-gap note.
 `exists_activeTraceMatrix_relations_of_isSAL_of_isSourceZCL`,
 `exists_activeTraceMatrix_relations_of_isSAL_of_literal_ZCL`.
 -/
+
+@[expose] public section
 
 section
 

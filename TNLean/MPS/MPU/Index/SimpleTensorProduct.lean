@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Unitary.Simple
-import TNLean.MPS.MPU.Index.SourceIndexValue
-import TNLean.MPS.MPU.CanonicalForm.TensorProduct
+module
+
+public import TNLean.MPS.Operator.Unitary.Simple
+public import TNLean.MPS.MPU.Index.SourceIndexValue
+public import TNLean.MPS.MPU.CanonicalForm.TensorProduct
 
 /-!
 # Simplicity of independent tensor products of matrix product unitaries
@@ -43,6 +45,8 @@ vectors of the factors.
   Structure, Symmetries, and Topological Invariants", arXiv:1703.09188,
   Definition III.2 and Theorem `IndexTh`.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 open Matrix

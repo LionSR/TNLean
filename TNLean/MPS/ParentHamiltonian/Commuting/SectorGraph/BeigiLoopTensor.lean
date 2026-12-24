@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Transfer.Irreducible.PeriodicRotation
-import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiEventuallyConstantSectorGraph
+module
+
+public import TNLean.MPS.Transfer.Irreducible.PeriodicRotation
+public import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiEventuallyConstantSectorGraph
 
 /-!
 # Matrix product tensors associated with Beigi loops
@@ -34,6 +36,8 @@ length greater than two.  The short-chain conventions are recorded in
 * S. Beigi, *Classification of the phases of 1D spin chains with commuting
   Hamiltonians*, J. Phys. A 45 (2012) 025306, Section IV.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -96,7 +100,7 @@ noncomputable def loopTensor (F : BeigiSectorGraphData A)
 
 /-- The left sector factor at site `n`, transported to the loop sector using
 the hypothesis that the physical index at that site belongs to the loop. -/
-private def loopLeftIndex (F : BeigiSectorGraphData A)
+def loopLeftIndex (F : BeigiSectorGraphData A)
     (l : Loop F.edgeWeight) {N : ℕ} (s : Fin N → Fin d)
     (hsector : ∀ n, (F.sectorEquiv.symm (s n)).1 = l.val) (n : Fin N) :
     Fin (F.leftDim l.val) :=
@@ -105,7 +109,7 @@ private def loopLeftIndex (F : BeigiSectorGraphData A)
 
 /-- The right sector factor at site `n`, transported to the loop sector using
 the hypothesis that the physical index at that site belongs to the loop. -/
-private def loopRightIndex (F : BeigiSectorGraphData A)
+def loopRightIndex (F : BeigiSectorGraphData A)
     (l : Loop F.edgeWeight) {N : ℕ} (s : Fin N → Fin d)
     (hsector : ∀ n, (F.sectorEquiv.symm (s n)).1 = l.val) (n : Fin N) :
     Fin (F.rightDim l.val) :=

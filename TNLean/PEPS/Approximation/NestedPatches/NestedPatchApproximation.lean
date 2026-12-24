@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.OriginalNestedPatchEntropy
-import TNLean.PEPS.Approximation.NestedPatches.NestedPatchEnergy
-import QICLean.ManyBody.Entropy.Filter.Regularized.MinimizerStationarity
-import QICLean.Analysis.Parameter.PatchFilterParameters
-import QICLean.ManyBody.Entropy.Filter.Regularized.Minimum
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+module
+
+public import TNLean.PEPS.AreaLaw.OriginalNestedPatchEntropy
+public import TNLean.PEPS.Approximation.NestedPatches.NestedPatchEnergy
+public import QICLean.ManyBody.Entropy.Filter.Regularized.MinimizerStationarity
+public import QICLean.Analysis.Parameter.PatchFilterParameters
+public import QICLean.ManyBody.Entropy.Filter.Regularized.Minimum
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # Uniform approximation in the selected nested cylinders
@@ -30,6 +32,8 @@ states*, Proposition 4.1, `03-patches.tex`, lines 335–563,
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Independently formalized from the manuscript; no upstream Lean text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (dependentRegionCylinder exists_isMinOn_regularizedPatchObjective
   exists_mem_iSup_dependentRegionCylinder_norm_sub_le

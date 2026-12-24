@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.CanonicalForm.VirtualSandwich
-import TNLean.MPS.MPU.Simple.SimpleSupportCompression
-import TNLean.MPS.Operator.Product.BlockOp
+module
+
+public import TNLean.MPS.MPU.CanonicalForm.VirtualSandwich
+public import TNLean.MPS.MPU.Simple.SimpleSupportCompression
+public import TNLean.MPS.Operator.Product.BlockOp
 
 /-!
 # Bond similarities, blocking and simplicity
@@ -27,6 +29,8 @@ Each statement has a corollary for `A = X` and `B = X⁻¹` with `X : GL (Fin D)
   lines 773--804 (the treatment of similarities of the bond space).
 * MPU programme notes, milestone M-D (`MD.tex`), Lemma 1.2.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

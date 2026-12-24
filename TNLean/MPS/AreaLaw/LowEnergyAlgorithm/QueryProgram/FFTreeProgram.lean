@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeProgram
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeProgram
 
 /-!
 # CSLib `FreeM` merge-tree and Step 3 refinement programs for the frustration-free algorithm
@@ -31,6 +33,8 @@ This module instantiates the shared `genericMergeTreeProgram` / `wordTrimNodeSte
 charge declared textbook polynomial query costs in exact arithmetic rather than bit-level running
 time; see `docs/paper-gaps/alvv16_cost_model.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 open Cslib

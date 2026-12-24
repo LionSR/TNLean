@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Unitary.MatrixIsometryEntries
-import QICLean.Algebra.Kronecker.PiKroneckerProducts
-import QICLean.Channel.KrausMap.KrausMap
-import QICLean.Channel.KrausMap.KrausRepresentation
-import QICLean.Kraus.Transfer
-import TNLean.MPS.Tensor.Defs
-import TNLean.MPS.Tensor.Physical.Blocking
+module
+
+public import QICLean.Algebra.Unitary.MatrixIsometryEntries
+public import QICLean.Algebra.Kronecker.PiKroneckerProducts
+public import QICLean.Channel.KrausMap.KrausMap
+public import QICLean.Channel.KrausMap.KrausRepresentation
+public import QICLean.Kraus.Transfer
+public import TNLean.MPS.Tensor.Defs
+public import TNLean.MPS.Tensor.Physical.Blocking
 
 /-!
 # Physical-index mixing of MPS tensors
@@ -19,6 +21,8 @@ matrices by fixed linear combinations of that family.  Isometric mixing
 preserves the transfer map and left-canonical normalization, while arbitrary
 mixing preserves a common virtual gauge.
 -/
+
+@[expose] public section
 
 open MPTensor
 

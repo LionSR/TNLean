@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Words.CyclicTrace
-import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
-import TNLean.MPS.ParentHamiltonian.Commuting.LocalSupport
-import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.StructuralFull
-import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
+module
+
+public import TNLean.MPS.Tensor.Words.CyclicTrace
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+public import TNLean.MPS.ParentHamiltonian.Commuting.LocalSupport
+public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.StructuralFull
+public import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
 
 /-!
 # Appendix B structural data
@@ -27,6 +29,8 @@ The two-site bond insertion and contraction maps are constructed in
 equality of its physical image with \(G_2(\Lambda U)\), and the orthogonal support
 projector are constructed in `TNLean.MPS.RFP.AppendixBTwoSiteBasicSupport`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

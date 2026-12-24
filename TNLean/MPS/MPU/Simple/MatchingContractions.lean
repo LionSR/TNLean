@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Unitary.MatrixIsometryEntries
-import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
-import TNLean.MPS.CanonicalForm.SimpleMPU.TransferStabilization
+module
+
+public import QICLean.Algebra.Unitary.MatrixIsometryEntries
+public import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
+public import TNLean.MPS.CanonicalForm.SimpleMPU.TransferStabilization
 
 /-!
 # Matching blocked contractions and the input-tail isometry
@@ -25,6 +27,8 @@ inputs, not that identity itself.
 `IsMPU.blockOp_mul_sq_simple_contractions_of_transfer_power`,
 `IsMPUCanonicalFormII.forced_block_simple_contractions`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 open Matrix

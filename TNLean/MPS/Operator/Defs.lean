@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Kraus.Word
-import QICLean.Algebra.Word.OrderedProduct
-import TNLean.MPS.Tensor.Defs
-import QICLean.Kraus.Transfer
-import Mathlib.LinearAlgebra.Matrix.PosDef
+module
+
+public import QICLean.Kraus.Word
+public import QICLean.Algebra.Word.OrderedProduct
+public import TNLean.MPS.Tensor.Defs
+public import QICLean.Kraus.Transfer
+public import Mathlib.LinearAlgebra.Matrix.PosDef
 
 /-!
 # MPO and MPDO — basic definitions
@@ -65,6 +67,8 @@ identity tensors with it.
 
 * `MPOTensor.mpo_idTensor`: its periodic operator is the identity at every length.
 -/
+
+@[expose] public section
 
 section
 

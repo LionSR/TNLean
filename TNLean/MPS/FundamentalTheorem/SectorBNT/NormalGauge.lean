@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
+module
+
+public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+public import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
 
 /-!
 # The gauge of a normal tensor used for state preparation
@@ -31,6 +33,8 @@ This file proves that reduction and records what it leaves unchanged.
   periodic vector `φ_N/‖φ_N‖` is unchanged by a gauge, and changed only by a phase by a
   rescaling.
 -/
+
+@[expose] public section
 
 open MPTensor
 

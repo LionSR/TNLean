@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.CZX.Gauging.CZXGaussCircuitTuple
-import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
-import TNLean.MPS.Operator.Unitary.Basic
-import Mathlib.Data.Matrix.Basis
-import QICLean.Algebra.Matrix.MatrixSingleSpan
-import QICLean.Kraus.Injectivity
+module
+
+public import TNLean.MPS.Examples.CZX.Gauging.CZXGaussCircuitTuple
+public import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
+public import TNLean.MPS.Operator.Unitary.Basic
+public import Mathlib.Data.Matrix.Basis
+public import QICLean.Algebra.Matrix.MatrixSingleSpan
+public import QICLean.Kraus.Injectivity
 
 /-!
 # The exact FBC25 CZX matrix product unitary
@@ -37,6 +39,8 @@ $E_{00}=(B_{03}-B_{12})/2$, $E_{01}=(B_{03}+B_{12})/2$,
 $E_{10}=-(B_{21}+B_{30})/2$, and $E_{11}=(B_{30}-B_{21})/2$.
 They show that the physical letters span the full bond matrix algebra.
 -/
+
+@[expose] public section
 
 section
 

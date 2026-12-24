@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.QCA.Margolus.MargolusCoherentCoordinates
-import TNLean.QCA.LocalAlgebra.LocalAlgebra
-import QICLean.Algebra.Combinatorics.FinSumPermutation
+module
+
+public import TNLean.QCA.Margolus.MargolusCoherentCoordinates
+public import TNLean.QCA.LocalAlgebra.LocalAlgebra
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # One fixed pair of actual Margolus gates
@@ -24,6 +26,8 @@ lines 1033–1041, and defBBq, lines 1199–1226.
 positive integer; see
 `docs/paper-gaps/gnvw12_site_dependent_adjacent_generation_scope.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker BigOperators
 

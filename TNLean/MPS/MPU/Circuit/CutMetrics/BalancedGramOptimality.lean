@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.CutGram.BalancedGramMetrics
-import QICLean.Analysis.Norm.FrobeniusHilbert
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+module
+
+public import TNLean.MPS.Tensor.CutGram.BalancedGramMetrics
+public import QICLean.Analysis.Norm.FrobeniusHilbert
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 
 /-!
 # Optimality of the balanced positive Gram contraction
@@ -20,6 +22,8 @@ The comparison concerns the contraction within this positive-metric merging
 scheme. It gives no lower bound on the complexity of arbitrary quantum
 circuits.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder MatrixOrder Matrix.Norms.L2Operator

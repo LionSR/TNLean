@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Kraus.Wielandt.KrausIterateChoi
-import TNLean.MPS.FundamentalTheorem.Refinement.DivisibleOfRefinable
-import TNLean.MPS.FundamentalTheorem.Refinement.FaithfulBlockDecomp
-import TNLean.MPS.FundamentalTheorem.Refinement.QuarticCompressedExpansion
-import TNLean.MPS.FundamentalTheorem.Refinement.RootChannelRankRefinement
-import TNLean.MPS.FundamentalTheorem.Refinement.RootIrreducibility
+module
+
+public import QICLean.Kraus.Wielandt.KrausIterateChoi
+public import TNLean.MPS.FundamentalTheorem.Refinement.DivisibleOfRefinable
+public import TNLean.MPS.FundamentalTheorem.Refinement.FaithfulBlockDecomp
+public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticCompressedExpansion
+public import TNLean.MPS.FundamentalTheorem.Refinement.RootChannelRankRefinement
+public import TNLean.MPS.FundamentalTheorem.Refinement.RootIrreducibility
 
 /-!
 # Unconditional `D ≤ 4` Theorem 4.1 equivalence, multi-4-block lifting, and reducible `D = 5` roots
@@ -37,6 +39,8 @@ faithful `D ≤ 4` channels, arbitrary-`D` multi-4-block roots, and all reducibl
 roots; irreducible singular nonunital roots at `D ≥ 5` remain open. See
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
+
+@[expose] public section
 
 open Module (finrank)
 open Submodule (finrank_mono mem_map mul_mem_mul)

@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.FixedPoint.BondRegrouping
-import QICLean.Analysis.Projection.MatrixStarProjection
-import TNLean.MPS.Symmetry.FixedPoint.BondProductPhysicalParentHamiltonian
-import TNLean.MPS.Operator.Interaction.GappedInteractionPath
-import TNLean.MPS.Operator.PhysicalSector.CommutingBondEtaCyclicCore
-import TNLean.MPS.Operator.Simple.PlaceAlongRingWindowMonomial
-import Mathlib.Analysis.CStarAlgebra.Matrix
+module
+
+public import TNLean.MPS.Symmetry.FixedPoint.BondRegrouping
+public import QICLean.Analysis.Projection.MatrixStarProjection
+public import TNLean.MPS.Symmetry.FixedPoint.BondProductPhysicalParentHamiltonian
+public import TNLean.MPS.Operator.Interaction.GappedInteractionPath
+public import TNLean.MPS.Operator.PhysicalSector.CommutingBondEtaCyclicCore
+public import TNLean.MPS.Operator.Simple.PlaceAlongRingWindowMonomial
+public import Mathlib.Analysis.CStarAlgebra.Matrix
 
 /-!
 # Two-site interaction of an independent virtual bond
@@ -19,6 +21,8 @@ the left register of the second, with identities on the two exterior
 registers. This is the local interaction of Schuch–Pérez-García–Cirac,
 arXiv:1010.3732, Section II.D.2, `eq:phase-nosym:iso-hamiltonian`.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker Matrix.Norms.L2Operator
 

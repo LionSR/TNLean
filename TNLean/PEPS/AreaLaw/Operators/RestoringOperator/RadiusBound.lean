@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.GoodRealization
+module
+
+public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.GoodRealization
 
 /-!
 # The amplification radius is a power of the scale
@@ -28,6 +30,8 @@ given explicitly by `amplificationRadiusCoefficient`.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open Real
 

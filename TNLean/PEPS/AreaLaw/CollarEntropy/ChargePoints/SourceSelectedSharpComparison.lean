@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.SourceTargetSharpMoments
-import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualSharpComparison
-import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.GenericChargeEnergy
-import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.RoughSelectionBudget
-import QICLean.ManyBody.Replica.LowDefect.GlobalSchmidtBell
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+module
+
+public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.SourceTargetSharpMoments
+public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualSharpComparison
+public import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.GenericChargeEnergy
+public import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.RoughSelectionBudget
+public import QICLean.ManyBody.Replica.LowDefect.GlobalSchmidtBell
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # One physical target witness and its selected actual sharp comparison
@@ -29,6 +31,8 @@ Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 `08-scanner.tex`, lines 400--533 and 839--911, revision
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open ManyBody (designatedSupport exists_global_schmidtBellPrevector
   latticeTruncationRadiusConstant latticeTruncationRadiusConstant_pos)

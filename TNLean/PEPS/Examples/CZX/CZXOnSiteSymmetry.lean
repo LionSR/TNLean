@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Examples.CZX.CZX
-import TNLean.PEPS.Graph.Region.OnSiteOperator
+module
+
+public import TNLean.PEPS.Examples.CZX.CZX
+public import TNLean.PEPS.Graph.Region.OnSiteOperator
 
 /-!
 # CZX physical symmetry and local tensor pull-through
@@ -27,6 +29,8 @@ periods are at least three, so all four native bonds are distinct. See
 - [arXiv:1106.4752](https://arxiv.org/abs/1106.4752), CZX model, source lines 283–312.
 - [arXiv:2011.12127](https://arxiv.org/abs/2011.12127), Appendix A, source lines 2502–2516.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 open Matrix

@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicCyclicWordSpan
-import TNLean.MPS.CanonicalForm.Periodic.Overlap.Dichotomy
-import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
-import TNLean.MPS.FundamentalTheorem.Periodic.RepeatedBlocks
-import QICLean.Kraus.IrreducibleAction
-import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
+module
+
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicCyclicWordSpan
+public import TNLean.MPS.CanonicalForm.Periodic.Overlap.Dichotomy
+public import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
+public import TNLean.MPS.FundamentalTheorem.Periodic.RepeatedBlocks
+public import QICLean.Kraus.IrreducibleAction
+public import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
 
 /-!
 # Pairwise and multi-block periodic word-span separation without LCM blocking
@@ -39,6 +41,8 @@ simultaneous surjectivity directly into the product of cyclic matrix subspaces
 * Perez-Garcia--Verstraete--Wolf--Cirac, arXiv:quant-ph/0608197, direct-sum lemma.
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:2011.12127, line 2362 (TI W-state bound).
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
-import TNLean.MPS.Symmetry.GappedPath.PhysicalInteractionGap
-import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
-import TNLean.MPS.Transfer.Scaling
-import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
+module
+
+public import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
+public import TNLean.MPS.Symmetry.GappedPath.PhysicalInteractionGap
+public import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
+public import TNLean.MPS.Transfer.Scaling
+public import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
 
 /-!
 # Gauge invariance of the independent exact MPS phase condition
@@ -24,6 +26,8 @@ lines 440–466; and Section II.F.2, lines 886–929. The conclusion concerns
 the independently defined physical relation, rather than equality of
 virtual factor systems.
 -/
+
+@[expose] public section
 
 open MPTensor
 

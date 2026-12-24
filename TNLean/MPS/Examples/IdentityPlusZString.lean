@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.IdentityPlusZString.BinaryConfigurationSign
-import TNLean.MPS.Examples.IdentityPlusZString.FourCycleEntropy
-import TNLean.MPS.Examples.IdentityPlusZString.IdentityPlusZString
-import TNLean.MPS.Examples.IdentityPlusZString.Literal
-import TNLean.MPS.Examples.IdentityPlusZString.NormalizedRFP
-import TNLean.MPS.Examples.IdentityPlusZString.NormalizedSummary
+module
+
+public import TNLean.MPS.Examples.IdentityPlusZString.BinaryConfigurationSign
+public import TNLean.MPS.Examples.IdentityPlusZString.FourCycleEntropy
+public import TNLean.MPS.Examples.IdentityPlusZString.IdentityPlusZString
+public import TNLean.MPS.Examples.IdentityPlusZString.Literal
+public import TNLean.MPS.Examples.IdentityPlusZString.NormalizedRFP
+public import TNLean.MPS.Examples.IdentityPlusZString.NormalizedSummary
 
 /-!
 # The density operator `I^{⊗N} + σ_z^{⊗N}`

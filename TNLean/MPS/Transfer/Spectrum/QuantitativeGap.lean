@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapInjective
-import QICLean.Channel.Peripheral.Spectrum.Spectrum
-import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
-import QICLean.Kraus.PrimitiveFixedPoint.FromPeripheral
+module
+
+public import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapInjective
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+public import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
+public import QICLean.Kraus.PrimitiveFixedPoint.FromPeripheral
 
 /-!
 # Quantitative transfer-map gap bounds for MPS transfer operators
@@ -44,6 +46,8 @@ but gives no explicit bound. This file provides constructive bounds.
 
 * [M. Wolf, *Quantum Channels & Operations*, Section 6.3]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder BigOperators NNReal ENNReal Kraus TNOperatorSpace
 open Matrix Finset

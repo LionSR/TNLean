@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.PVBS.PVBS
-import Mathlib.Logic.Equiv.Fin.Rotate
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.CoefficientPairing
+module
+
+public import TNLean.MPS.Examples.PVBS.PVBS
+public import Mathlib.Logic.Equiv.Fin.Rotate
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.CoefficientPairing
 
 /-!
 # Overlapping pure one-particle windows
@@ -20,6 +22,8 @@ parallel state definition is introduced. This is a local ingredient for
 the finite-prefix investigation of SPWC10, arXiv:0909.5347, Theorem 5,
 lines 850--880, not a full all-volume counterexample claim.
 -/
+
+@[expose] public section
 
 namespace MPSTensor
 

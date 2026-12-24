@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Routing.RoutedContraction
-import Mathlib.Data.Nat.Dist
+module
+
+public import TNLean.PEPS.Approximation.Routing.RoutedContraction
+public import Mathlib.Data.Nat.Dist
 
 /-!
 # Exact PEPS representation of a product over disjoint paths
@@ -13,6 +15,8 @@ Transport one physical basis index per site to the middle of its path, and store
 path amplitude there. A path edge carries indices from just one side of the midpoint,
 so at most half the path length in sites. Unused graph edges have one-dimensional bonds.
 -/
+
+@[expose] public section
 
 open ManyBody TNLean.Network
 open scoped BigOperators

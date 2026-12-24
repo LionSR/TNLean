@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Index.IdentityIndex
-import TNLean.MPS.MPU.CanonicalForm.PhysicalAncilla
-import TNLean.MPS.MPU.CanonicalForm.TensorProductCanonicalForm
+module
+
+public import TNLean.MPS.MPU.Index.IdentityIndex
+public import TNLean.MPS.MPU.CanonicalForm.PhysicalAncilla
+public import TNLean.MPS.MPU.CanonicalForm.TensorProductCanonicalForm
 
 /-!
 # Tensor-product additivity of the MPU index
@@ -26,6 +28,8 @@ is asserted. See `docs/paper-gaps/mpu_canonical_form_full_support.tex`.
   Theorem `IndexTh` (ii), lines 824--845.
 * The finite identity factor in `def:equivalent-tensors`, lines 706--720.
 -/
+
+@[expose] public section
 
 namespace MPOTensor
 

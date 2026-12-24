@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.ContinuousFamily.CompactMinimalClassStability
-import TNLean.MPS.Symmetry.ContinuousFamily.SupportPeriodicDecomposition
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockSpectralContinuity
+module
+
+public import TNLean.MPS.Symmetry.ContinuousFamily.CompactMinimalClassStability
+public import TNLean.MPS.Symmetry.ContinuousFamily.SupportPeriodicDecomposition
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockSpectralContinuity
 
 /-!
 # Unitary gauge upgrade and limit-block matching for multi-block ground spaces
@@ -25,6 +27,8 @@ unital normal multi-block MPS ground-space tensors:
 Source: Schuch–Pérez-García–Cirac, `arXiv:1010.3732`, §II.F & Appendix C;
 Cirac–Pérez-García–Schuch–Verstraete, `arXiv:1606.00608`, Theorem `Th:FT`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

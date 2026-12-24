@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.GappedPath.GappedInteractionPathComposition
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointBlockSum
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.EndpointAttachmentCommutation
+module
+
+public import TNLean.MPS.Symmetry.GappedPath.GappedInteractionPathComposition
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointBlockSum
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.EndpointAttachmentCommutation
 
 /-!
 # Concatenated MPO-symmetric gapped paths between canonical endpoint parents
@@ -32,6 +34,8 @@ Garre-Rubio, Lootens, and Molnár (`arXiv:2203.12563v3`, Section 5):
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, `REsubmission.tex`,
 Section 5 (`defphase`, lines 1240–1331 and 1582–1692).
 -/
+
+@[expose] public section
 
 open MPTensor ManyBody
 open scoped Matrix MatrixOrder ComplexOrder BigOperators Matrix.Norms.L2Operator

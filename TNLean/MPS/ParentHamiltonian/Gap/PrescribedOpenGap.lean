@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Gap.Filtration.SparseGroupedOpenGap
-import QICLean.ManyBody.Hamiltonian.Martingale.AbstractCriterion
-import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenFiniteRangeKnabeGap
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockDiagonalNormalization
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
-import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
-import TNLean.MPS.ParentHamiltonian.ProjectorDefect.BlockIntervalDefectDecay
-import TNLean.MPS.ParentHamiltonian.Gap.Filtration.WholeIncrementSpectatorTransport
+module
+
+public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.SparseGroupedOpenGap
+public import QICLean.ManyBody.Hamiltonian.Martingale.AbstractCriterion
+public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenFiniteRangeKnabeGap
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockDiagonalNormalization
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
+public import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.BlockIntervalDefectDecay
+public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.WholeIncrementSpectatorTransport
 
 /-!
 # Prescribed gaps for long canonical open-chain interactions
@@ -27,6 +29,8 @@ arXiv:cond-mat/9410110, Theorem 2.1(ii), lines 1131--1136, and Section 6,
 Lemma `commutation` (ii), lines 2443--2464. The interaction range increases
 with the prescribed lower bound. No improvement at a fixed range is asserted.
 -/
+
+@[expose] public section
 
 open MPTensor
 

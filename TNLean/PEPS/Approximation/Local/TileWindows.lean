@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Local.WindowShifts
+module
+
+public import TNLean.PEPS.Approximation.Local.WindowShifts
 
 /-!
 # The finite family of measurements on a tile
@@ -12,6 +14,8 @@ Use integer lower corners to include ambient translates crossing the open bounda
 Only the `W+w-1` by `H+w-1` possible corners meeting a tile of width `W` and
 height `H` matter. Pad this family to `(4m)²` so every tile uses the same index set.
 -/
+
+@[expose] public section
 
 open ManyBody
 

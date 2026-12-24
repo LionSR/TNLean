@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.CZX.Gauging.CZXGaussInvariantSubspace
+module
+
+public import TNLean.MPS.Examples.CZX.Gauging.CZXGaussInvariantSubspace
 
 /-!
 # A second displayed circuit tuple and its gauge-invariant subspace at three and four sites
@@ -66,6 +68,8 @@ dimension on the displayed circuit data at those two sizes only.
 
 The question addressed is that of arXiv:2502.20257, lines 5198--5204.
 -/
+
+@[expose] public section
 
 noncomputable section
 

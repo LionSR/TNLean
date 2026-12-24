@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.ElementarySideReciprocity
-import TNLean.PEPS.AreaLaw.BirthRegions.Layers.NonbeltPrimaries
-import Mathlib.Order.Prod.Lex.Basic
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRuns
-import Mathlib.Data.Set.Finite.Lattice
-import Mathlib.Order.Interval.Set.Infinite
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellContacts
-import Mathlib.Topology.Order.DenselyOrdered
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.ElementarySideReciprocity
+public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.NonbeltPrimaries
+public import Mathlib.Order.Prod.Lex.Basic
+public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRuns
+public import Mathlib.Data.Set.Finite.Lattice
+public import Mathlib.Order.Interval.Set.Infinite
+public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellContacts
+public import Mathlib.Topology.Order.DenselyOrdered
 
 /-!
 # Colors of actual belt-cell fans
@@ -43,6 +45,8 @@ It also contains the following results.
   runs.
 -/
 
+@[expose] public section
+
 open ManyBody (dyadicCell dyadicCell_subset_dyadicLayer_of_mem_fineLayerIndices dyadicNeighborhood
   dyadicNeighborhood_disjoint_later_layer fineLayerIndices)
 
@@ -54,7 +58,8 @@ open scoped Fin.NatCast
 
 namespace TNLean.PEPS.AreaLaw.Geometry
 
-private def cellKey (k : ℕ) (z : ℤ × ℤ) : Lex (ℕ × Lex (ℤ × ℤ)) :=
+/-- The key that orders the cells by level first and then by position. -/
+def cellKey (k : ℕ) (z : ℤ × ℤ) : Lex (ℕ × Lex (ℤ × ℤ)) :=
   toLex (k, toLex z)
 
 private theorem opponent_spec (o : ℝ × ℝ) (k₀ k : ℕ)

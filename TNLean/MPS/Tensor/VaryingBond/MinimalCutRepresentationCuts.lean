@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.VaryingBond.CutRank
+module
+
+public import TNLean.MPS.Tensor.VaryingBond.CutRank
 
 /-!
 # Physical cuts and coordinate slicing
@@ -27,6 +29,8 @@ It also contains the following results.
   sites of the two blocks of a valid cut reads their configurations as configurations of chains
   of `k` and of `N - k` sites.
 -/
+
+@[expose] public section
 
 open ManyBody (interval cutMatrix cutRank RegionConfig ComplConfig)
 

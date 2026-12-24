@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointTripleMaps
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPOFusionMaps
-import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
-import TNLean.MPS.Operator.BoundaryActionTreeEntries
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointTripleMaps
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPOFusionMaps
+public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
+public import TNLean.MPS.Operator.BoundaryActionTreeEntries
 
 /-!
 # The actual mixed action maps inherit the endpoint L symbols
@@ -27,6 +29,8 @@ Source: GLM23, `Agammasym` and `REsubmission.tex`, lines 1667--1685. The
 source orientation is sequential rows `(z,i,j)` and fusion columns `(c,k,μ)`.
 Gauge-class alignment is separate from equality of chosen raw symbols.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

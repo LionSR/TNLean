@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.BlockSum.RelativePolarCompression
+module
+
+public import TNLean.MPS.Preparation.BlockSum.RelativePolarCompression
 
 /-!
 # The approximation error for repeated overlapping blocks
@@ -40,6 +42,8 @@ eigenvalues of the diagonal transfer maps and all eigenvalues of the mixed trans
 distinct blocks, in place of `ξ_diag`. Documented in
 `docs/paper-gaps/mswc24_block_form_mixed_overlap.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor
 open scoped Matrix Kronecker ComplexOrder MatrixOrder BigOperators Matrix.Norms.L2Operator

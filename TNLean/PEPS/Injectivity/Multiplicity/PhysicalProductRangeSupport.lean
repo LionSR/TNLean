@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondProductIsometry
-import QICLean.Algebra.Kronecker.PiKroneckerRange
+module
+
+public import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondProductIsometry
+public import QICLean.Algebra.Kronecker.PiKroneckerRange
 
 /-!
 # Product ranges from one-coordinate support
@@ -19,6 +21,8 @@ the full output space, and applies its associated retraction at every site.
 This supplies the product-support step for the supported bond transformations
 in SCP10, arXiv:1001.3807, Section 7, lines 2992–3019.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 

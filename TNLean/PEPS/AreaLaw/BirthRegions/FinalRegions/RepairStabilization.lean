@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Data.Set.Lattice.Bounded
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairBirthRank
-import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairTermination
-import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationRepair
+module
+
+public import Mathlib.Data.Set.Lattice.Bounded
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairBirthRank
+public import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairTermination
+public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationRepair
 
 /-!
 # Retained current regions after an empty repair generation
@@ -20,6 +22,8 @@ Section 11, replacement instructions, lines 398–409, termination, lines
 538–541, and current regions, lines 558–561. Source revision:
 `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Charge.RegularChargeCoordinates
-import TNLean.PEPS.Injectivity.Multiplicity.GraphInsertedBondState
+module
+
+public import TNLean.PEPS.Injectivity.Charge.RegularChargeCoordinates
+public import TNLean.PEPS.Injectivity.Multiplicity.GraphInsertedBondState
 
 /-!
 # Literal character-weighted bond contraction
@@ -18,6 +20,8 @@ Source: SCP10, arXiv:1001.3807, charge definition and detection,
 lines 2449–2486. These are auxiliary regular-coordinate identities; no physical
 measurement or general semiregular isometry for character insertions is asserted.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

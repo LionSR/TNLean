@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.Network.DependentBond.DependentNetworkColumn
-import TNLean.PEPS.Tensor.Network.Defs
-import QICLean.Analysis.TraceNorm.ColumnSelection
+module
+
+public import TNLean.Network.DependentBond.DependentNetworkColumn
+public import TNLean.PEPS.Tensor.Network.Defs
+public import QICLean.Analysis.TraceNorm.ColumnSelection
 
 /-!
 # Extracting one ket column from an operator tensor network
@@ -41,6 +43,8 @@ Polynomial-PEPS approximation manuscript (September 24, 2026), Lemma 8.1
 sentence of the statement (lines 76–77) and of the proof (lines 91–93);
 openai/math commit `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

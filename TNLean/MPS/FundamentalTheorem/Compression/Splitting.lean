@@ -3,10 +3,12 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import Mathlib.LinearAlgebra.DirectSum.Finite
-import QICLean.Algebra.Module.FinSpanOfFinrank
-import TNLean.MPS.FundamentalTheorem.Compression.ProjectorWeightedSum
-import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
+module
+
+public import Mathlib.LinearAlgebra.DirectSum.Finite
+public import QICLean.Algebra.Module.FinSpanOfFinrank
+public import TNLean.MPS.FundamentalTheorem.Compression.ProjectorWeightedSum
+public import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
 
 /-!
 # The splitting criterion for multi-block compressions
@@ -39,6 +41,8 @@ sitewise intertwiner at all, so its virtual algebra cannot be star-closed.
 * `MPSTensor.MultiBlockCompression.remainder_ne_zero_of_forall_right_intertwiner_eq_zero`: a
   slot without sitewise intertwiners forces a nonzero remainder in every compression.
 -/
+
+@[expose] public section
 
 open scoped Matrix DirectSum
 

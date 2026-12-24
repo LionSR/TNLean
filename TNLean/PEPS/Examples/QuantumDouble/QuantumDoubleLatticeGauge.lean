@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Algebra.Group.Pi.Lemmas
-import TNLean.PEPS.Examples.QuantumDouble.QuantumDoublePlaquetteConstraint
+module
+
+public import Mathlib.Algebra.Group.Pi.Lemmas
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoublePlaquetteConstraint
 
 /-!
 # Coherent color changes on the full periodic quantum-double lattice
@@ -19,6 +21,8 @@ The native simple torus has both periods at least three.
 **Scope restriction (native simple torus):** Both periods are at least three.
 See `docs/paper-gaps/rmp_peps_examples_small_torus.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.Eigenvalue.CompactSVD
-import QICLean.Algebra.Unitary.MatrixIsometryEntries
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import TNLean.MPS.Operator.Unitary.SourceCuts
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.LinearAlgebra.Matrix.IsDiag
+module
+
+public import QICLean.Spectral.Eigenvalue.CompactSVD
+public import QICLean.Algebra.Unitary.MatrixIsometryEntries
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import TNLean.MPS.Operator.Unitary.SourceCuts
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.LinearAlgebra.Matrix.IsDiag
 
 /-!
 # Source factorizations of a matrix product unitary tensor
@@ -60,6 +62,8 @@ product.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017, arXiv:1703.09188], equations
   `eq:sf-svd`, `Y1Y1X1X1`, `Z1Z2`, and `YZ=1`, lines 479--506.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder Kronecker Matrix
 
@@ -120,7 +124,9 @@ structure SourceCutSVD {α β : Type*} [Fintype α] [Fintype β]
   /-- The diagonal singular-value matrix cancels its inverse. -/
   diagonal_mul_inverseDiagonal : diagonal * inverseDiagonal = 1
 
-private noncomputable def productCompactSVD
+/-- A singular value decomposition of a matrix with product indices, from one of its enumerated
+form. -/
+noncomputable def productCompactSVD
     {α β : Type*} [Fintype α] [Fintype β] [DecidableEq α] [DecidableEq β]
     {m n r : ℕ} (M : Matrix α β ℂ) (MFin : Matrix (Fin m) (Fin n) ℂ)
     (rowEquiv : Fin m ≃ α) (colEquiv : Fin n ≃ β)

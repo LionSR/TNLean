@@ -3,16 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.LowEnergy.ChebyshevViability
-import QICLean.Spectral.LowEnergy.ShiftedLowEnergyCoordinates
-import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
-import QICLean.Analysis.TensorProduct.OperatorPower
-import QICLean.Analysis.Parameter.PolynomialFilterParameters
-import QICLean.Analysis.Parameter.LowDensityCountParameters
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalPolynomialTensorFamily
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.PhysicalLowEnergyCloseness
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentFiveRegionResidual
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.IndependentLowDensityBufferedTargets
+module
+
+public import QICLean.Spectral.LowEnergy.ChebyshevViability
+public import QICLean.Spectral.LowEnergy.ShiftedLowEnergyCoordinates
+public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+public import QICLean.Analysis.TensorProduct.OperatorPower
+public import QICLean.Analysis.Parameter.PolynomialFilterParameters
+public import QICLean.Analysis.Parameter.LowDensityCountParameters
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalPolynomialTensorFamily
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.PhysicalLowEnergyCloseness
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentFiveRegionResidual
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.IndependentLowDensityBufferedTargets
+public import TNLean.Algebra.RegionTensorCoordinates
 
 /-!
 # A Chebyshev filter between nested spectral spaces
@@ -36,6 +39,8 @@ in `exists_sharp_regional_family_of_scalar_budgets` are explicit; boundary and
 short regions require the subsequent interval argument. See
 `docs/paper-gaps/alvv16_low_energy_family_scope.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 
@@ -302,16 +307,9 @@ theorem exists_sharp_regional_family_of_scalar_budgets
         (B t e ∅ - (E0 : ℂ) • 1).PosSemidef ∧ 0 ≤ E0 ∧ E0 ≤ 4 ∧
         ‖B t e K‖ ≤ 3 * t + 4 * (ell : ℝ) ∧
         let J := Jtarget
-        let beta := fun _ : Fin L ↦ Fin q
-        let tau := (ManyBody.cutEquiv beta J).trans (Equiv.prodComm _ _)
-        let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ tau
-        let Phi := ((EuclideanSpace.basisFun (ManyBody.ComplConfig beta J) ℂ).tensorProduct
-          (EuclideanSpace.basisFun (ManyBody.RegionConfig beta J) ℂ)).repr
-        let Tm := (U.trans Phi.symm).trans (TensorProduct.commIsometry ℂ
-          (EuclideanSpace ℂ (ManyBody.ComplConfig beta J))
-          (EuclideanSpace ℂ (ManyBody.RegionConfig beta J)))
-        ∃ (N : ℕ) (W : Fin N → Matrix (ManyBody.RegionConfig beta J)
-            (ManyBody.RegionConfig beta J) ℂ), N ≤ D ^ 2 ∧
+        let Tm := Entropy.regionTensorCoordinates q J
+        ∃ (N : ℕ) (W : Fin N → Matrix (J → Fin q)
+            (J → Fin q) ℂ), N ≤ D ^ 2 ∧
           ∀ eta : ℝ, 3 * w ≤ eta → eta ≤ etaLD →
         let lower := Submodule.spectralSpanLE hC.eigenvectorBasis hC.eigenvalues
           (E0 + eta - 2 * w)
@@ -326,23 +324,23 @@ theorem exists_sharp_regional_family_of_scalar_budgets
           (Submodule.spectralSpanLE hO.eigenvectorBasis hO.eigenvalues (E0 + eta - 3 * w)) ∧
         Delta ≤ epsilon / 8 ∧
           ∃ p : Polynomial ℝ, p.natDegree = ell ^ 2 ∧ p.eval (E0 + eta - 2 * w) = 1 ∧
-            ∃ M : Fin N → Matrix (ManyBody.ComplConfig beta J)
-                (ManyBody.ComplConfig beta J) ℂ,
+            ∃ M : Fin N → Matrix ({v // v ∉ J} → Fin q)
+                ({v // v ∉ J} → Fin q) ℂ,
               Tm.toContinuousLinearEquiv.toContinuousLinearMap ∘L
                   Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q)
                     (Polynomial.aeval (B t e K) (p.map (algebraMap ℝ ℂ))) ∘L
                   Tm.symm.toContinuousLinearEquiv.toContinuousLinearMap =
                 ∑ j, TensorProduct.mapL
-                  (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := ManyBody.RegionConfig beta J) (W j))
-                  (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := ManyBody.ComplConfig beta J) (M j)) ∧
-              ∀ (S : Submodule ℂ (EuclideanSpace ℂ (ManyBody.RegionConfig beta J))) (delta : ℝ),
-                Submodule.IsViable (F := EuclideanSpace ℂ (ManyBody.ComplConfig beta J)) delta S
+                  (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q) (W j))
+                  (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := {v // v ∉ J} → Fin q) (M j)) ∧
+              ∀ (S : Submodule ℂ (EuclideanSpace ℂ (J → Fin q))) (delta : ℝ),
+                Submodule.IsViable (F := EuclideanSpace ℂ ({v // v ∉ J} → Fin q)) delta S
                   (higher.map Tm.toLinearEquiv.toLinearMap) → delta < 1 →
                 let grow := ⨆ j : Fin N, S.map
-                  (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := ManyBody.RegionConfig beta J)
+                  (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q)
                     (W j)).toLinearMap
                 Module.finrank ℂ grow ≤ N * Module.finrank ℂ S ∧
-                  Submodule.IsViable (F := EuclideanSpace ℂ (ManyBody.ComplConfig beta J))
+                  Submodule.IsViable (F := EuclideanSpace ℂ ({v // v ∉ J} → Fin q))
                     (Delta / (1 - delta) ^ 2) grow (lower.map Tm.toLinearEquiv.toLinearMap) := by
   intro L q m a b hq hqm D nu hab hbL Jtarget hcollar Φ h0 h1 k A Cross Y K B
   have htargetData :=
@@ -352,7 +350,7 @@ theorem exists_sharp_regional_family_of_scalar_budgets
   refine htargetData.elim fun e hd ↦ hd.elim fun E0 hd ↦ hd.elim fun x hd ↦
     hd.elim fun z hd ↦ hd.elim fun hO hd ↦ hd.elim fun hC hd ↦
       ⟨e, E0, x, z, hO, hC, replace_tail10 hd fun hE0 hE04 hnorm htargets ↦ ?_⟩
-  intro J beta tau U Phi Tm
+  intro J Tm
   have hdegree : 1 ≤ ell ^ 2 := hell.trans (Nat.le_self_pow (by decide) ell)
   have hfam :=
     exists_actual_regional_clipped_polynomial_family_fin
@@ -382,14 +380,10 @@ theorem exists_sharp_regional_family_of_scalar_budgets
   have hRup : (3 * t + 4 * (ell : ℝ)) - (E0 + eta - 2 * w) ≤
       3 * t + 4 * (ell : ℝ) := by linarith only [hE0, hbuffer, hw]
   have hpolynomial := exists_nested_polynomial_with_recorded_gap
-    (m := ManyBody.RegionConfig beta J) (e := ManyBody.ComplConfig beta J)
+    (m := J → Fin q) (e := {v // v ∉ J} → Fin q)
     (degree := ell ^ 2) (B t e K) hC W Tm
     (fun Q hQ ↦ (hdecomp Q hQ).imp fun M hM ↦
-      Matrix.toEuclideanCLM_middleFirst_conjugation_of_kronecker_sum
-        (Z := Fin L → Fin q)
-        (X := ManyBody.ComplConfig beta J)
-        (Y := ManyBody.RegionConfig beta J) (ι := Fin N)
-        tau M W (Polynomial.aeval (B t e K) Q) hM.1)
+      Entropy.regionTensorCoordinates_conj_eq_sum_mapL J M W hM.1)
     (E0 + eta - 2 * w) (E0 + eta - w) (3 * t + 4 * (ell : ℝ)) w
     (by ring) (by linarith only [hw]) hupper hnorm
   refine ⟨by convert hnest using 0, by convert hupperClose using 0,
@@ -411,44 +405,40 @@ open scoped Kronecker
 
 /-- Multi-round (`∀ pow : ℕ`) ordered-word viability improvement between nested spectral windows
 `Tlo ≤ Thi` from a common degree-`k` Kronecker polynomial decomposition of a Hermitian matrix `B`.
-This is `exists_chebyshev_nested_word_viability_of_polynomial_family` for the coordinates given
-by `split`, with the decomposition read on matrices. ALVV, arXiv:1602.08828v2, Theorems
+This is `exists_chebyshev_nested_word_viability_of_polynomial_family` for the coordinates of a
+region `J`, with the decomposition read on matrices. ALVV, arXiv:1602.08828v2, Theorems
 `t:aisgapless` (lines 1037–1041) and `t:alg1` (lines 1777–1817). -/
 theorem soft_low_density_chebyshev_word_power_viability
-    {σ e m : Type*} [Fintype σ] [DecidableEq σ] [Fintype e]
-    [Fintype m] [DecidableEq m] {n k : ℕ}
-    (split : σ ≃ e × m) (B : Matrix σ σ ℂ) (hB : B.IsHermitian)
-    (W : Fin n → Matrix m m ℂ)
+    {L q n k : ℕ} (J : Finset (Fin L)) (B : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)
+    (hB : B.IsHermitian) (W : Fin n → Matrix (J → Fin q) (J → Fin q) ℂ)
     (hpoly : ∀ Q : Polynomial ℂ, Q.natDegree ≤ k →
-      ∃ M : Fin n → Matrix e e ℂ,
-        Polynomial.aeval B Q = (∑ i, M i ⊗ₖ W i).submatrix split split)
+      ∃ M : Fin n → Matrix ({v // v ∉ J} → Fin q) ({v // v ∉ J} → Fin q) ℂ,
+        Polynomial.aeval B Q = (∑ i, M i ⊗ₖ W i).submatrix
+          ((ManyBody.cutEquiv (fun _ ↦ Fin q) J).trans (Equiv.prodComm _ _))
+          ((ManyBody.cutEquiv (fun _ ↦ Fin q) J).trans (Equiv.prodComm _ _)))
     (c0 c1 upper : ℝ) (hsep : c0 < c1) (hend : c1 ≤ upper) (hNorm : ‖B‖ ≤ upper) :
-    let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ split
-    let Phi := ((EuclideanSpace.basisFun e ℂ).tensorProduct
-      (EuclideanSpace.basisFun m ℂ)).repr
-    let Tm := (U.trans Phi.symm).trans (TensorProduct.commIsometry ℂ
-      (EuclideanSpace ℂ e) (EuclideanSpace ℂ m))
-    let A : Fin n → EuclideanSpace ℂ m →L[ℂ] EuclideanSpace ℂ m :=
-      fun r ↦ Matrix.toEuclideanCLM (𝕜 := ℂ) (n := m) (W r)
+    let Tm := Entropy.regionTensorCoordinates q J
+    let A : Fin n → EuclideanSpace ℂ (J → Fin q) →L[ℂ] EuclideanSpace ℂ (J → Fin q) :=
+      fun r ↦ Matrix.toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q) (W r)
     let lower := (Submodule.spectralSpanLE hB.eigenvectorBasis hB.eigenvalues c0).map
       Tm.toLinearEquiv.toLinearMap
     let higher := (Submodule.spectralSpanLE hB.eigenvectorBasis hB.eigenvalues c1).map
       Tm.toLinearEquiv.toLinearMap
     let Delta := (2 * Real.exp (-2 * (k : ℝ) * Real.sqrt ((c1 - c0) / (upper - c0)))) ^ 2
-    ∀ (pow : ℕ) (S : Submodule ℂ (EuclideanSpace ℂ m)) (delta : ℝ),
-      Submodule.IsViable (F := EuclideanSpace ℂ e) delta S higher → delta < 1 →
+    ∀ (pow : ℕ) (S : Submodule ℂ (EuclideanSpace ℂ (J → Fin q))) (delta : ℝ),
+      Submodule.IsViable (F := EuclideanSpace ℂ ({v // v ∉ J} → Fin q)) delta S higher →
+        delta < 1 →
       let grow := ⨆ w : Fin pow → Fin n,
         S.map ((List.ofFn (fun j ↦ A (w j))).prod : _ →ₗ[ℂ] _)
       Module.finrank ℂ grow ≤ n ^ pow * Module.finrank ℂ S ∧
-        Submodule.IsViable (F := EuclideanSpace ℂ e)
+        Submodule.IsViable (F := EuclideanSpace ℂ ({v // v ∉ J} → Fin q))
           (Delta ^ pow / (1 - delta) ^ 2) grow lower := by
-  classical
-  intro U Phi Tm A lower higher Delta pow S delta hS hdelta
+  intro Tm A lower higher Delta pow S delta hS hdelta
   obtain ⟨_, _, _, _, _, hwords⟩ :=
     exists_chebyshev_nested_word_viability_of_polynomial_family B hB hB.eigenvectorBasis
       hB.eigenvalues hB.toEuclideanCLM_eigenvectorBasis W Tm
       (fun Q hQ ↦ (hpoly Q hQ).imp fun M hM ↦
-        Matrix.toEuclideanCLM_middleFirst_conjugation_of_kronecker_sum split M W _ hM)
+        Entropy.regionTensorCoordinates_conj_eq_sum_mapL J M W hM)
       c0 c1 upper hsep hend hNorm
   exact hwords pow S delta hS hdelta
 

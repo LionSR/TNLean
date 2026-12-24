@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Cell.TorusRegionWalkWinding
-import TNLean.PEPS.Graph.Walk.TorusIntegerStepWinding
-import Mathlib.Algebra.Order.Round
-import Mathlib.Combinatorics.SimpleGraph.Cayley
-import Mathlib.Analysis.Normed.Order.Lattice
+module
+
+public import TNLean.PEPS.Graph.Cell.TorusRegionWalkWinding
+public import TNLean.PEPS.Graph.Walk.TorusIntegerStepWinding
+public import Mathlib.Algebra.Order.Round
+public import Mathlib.Combinatorics.SimpleGraph.Cayley
+public import Mathlib.Analysis.Normed.Order.Lattice
 
 /-!
 # Exterior lattice walks from supplied continuous paths
@@ -27,6 +29,8 @@ relation is assumed here. See `docs/paper-gaps/rmp_peps_quantum_double_g_isometr
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 noncomputable section
 

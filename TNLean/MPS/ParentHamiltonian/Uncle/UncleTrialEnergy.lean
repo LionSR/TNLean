@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Uncle.UncleTrialLocalization
+module
+
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleTrialLocalization
 
 /-!
 # Exact quadratic energy of the two-wall uncle trial
@@ -16,6 +18,8 @@ energy estimate or energy-support premise is supplied.
 
 Source: arXiv:1210.6613, proof of Lemma lowenergystates, lines 1289–1296.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveCutRegrouping
-import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveAdjacentCoefficientExtraction
-import TNLean.MPS.MPDO.Entropy.SALArbitraryCut
-import TNLean.MPS.Operator.PairAlphabet
+module
+
+public import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveCutRegrouping
+public import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveAdjacentCoefficientExtraction
+public import TNLean.MPS.MPDO.Entropy.SALArbitraryCut
+public import TNLean.MPS.Operator.PairAlphabet
 
 /-!
 # Hayashi decomposition in cyclic-active coordinates
@@ -41,6 +43,8 @@ It also contains the following results.
   `MPOTensor.CommutingForm.isSAL_of_isSourceZCL`: area law from the cyclic-active Markov
   decomposition.
 -/
+
+@[expose] public section
 
 /- These `simp` lemmas search for an `IsEmpty` instance on every index type they meet, which
 dominates the elaboration of this file. -/

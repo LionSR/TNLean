@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Kronecker.CommutingDecomposition
-import TNLean.MPS.ParentHamiltonian.Commuting.Defs
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
-import TNLean.MPS.ParentHamiltonian.Commuting.KroneckerTransport
+module
+
+public import QICLean.Algebra.Kronecker.CommutingDecomposition
+public import TNLean.MPS.ParentHamiltonian.Commuting.Defs
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+public import TNLean.MPS.ParentHamiltonian.Commuting.KroneckerTransport
 
 /-!
 # Spatial decomposition of the two-site parent interaction
@@ -32,6 +34,8 @@ commute.  Beigi's spatial decomposition therefore applies directly.
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1606.00608,
   Theorem 3.10, lines 534--540.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

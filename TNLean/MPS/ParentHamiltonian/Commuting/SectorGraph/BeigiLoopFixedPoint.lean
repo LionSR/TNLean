@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiLoopInjectivity
+module
+
+public import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiLoopInjectivity
 
 /-!
 # Transfer fixed point of a normalized Beigi loop tensor
@@ -41,6 +43,8 @@ Applies to `normalizedMinimalLoopCoordinateTensor`, `normalizedMinimalLoopTensor
 `normalizedMinimalLoopTensor_isTransferIdempotent`, `normalizedMinimalLoopTensor_isInjective`,
 `normalizedMinimalLoopTensor_isNormal`, `mpv_normalizedMinimalLoopTensor`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

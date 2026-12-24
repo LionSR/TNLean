@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Cohomology.CocycleCohomology
-import Mathlib.Analysis.Complex.CoveringMap
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.Topology.Homotopy.Lifting
-import Mathlib.Topology.Algebra.Field
-import Mathlib.Algebra.Polynomial.Roots
-import Mathlib.LinearAlgebra.UnitaryGroup
-import Mathlib.Topology.Instances.Matrix
+module
+
+public import QICLean.Algebra.Cohomology.CocycleCohomology
+public import Mathlib.Analysis.Complex.CoveringMap
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.Topology.Homotopy.Lifting
+public import Mathlib.Topology.Algebra.Field
+public import Mathlib.Algebra.Polynomial.Roots
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import Mathlib.Topology.Instances.Matrix
 
 /-!
 # Cohomology along a continuous virtual projective path
@@ -48,6 +50,8 @@ matrix product ground states, whose bond dimension may change, is treated in
 distinction between this MPS argument and arbitrary Hamiltonian paths is
 recorded in `docs/paper-gaps/spc11_spt_interpolation_upper_range.tex`.
 -/
+
+@[expose] public section
 
 section
 

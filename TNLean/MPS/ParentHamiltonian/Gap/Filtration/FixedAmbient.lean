@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.InnerProductSpace.Semisimple
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
-import QICLean.ManyBody.Hamiltonian.Martingale.AbstractCriterion
-import QICLean.ManyBody.Hamiltonian.Martingale.ProjectionCancellation
-import QICLean.Analysis.Projection.CommutingProjectionProduct
-import QICLean.Spectral.Gap.PositiveComparisonGap
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Semisimple
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+public import QICLean.ManyBody.Hamiltonian.Martingale.AbstractCriterion
+public import QICLean.ManyBody.Hamiltonian.Martingale.ProjectionCancellation
+public import QICLean.Analysis.Projection.CommutingProjectionProduct
+public import QICLean.Spectral.Gap.PositiveComparisonGap
 
 /-!
 # Fixed-ambient open-chain ground projections
@@ -32,6 +34,8 @@ a terminal interval covering an open chain.
   and \(Enpsi2\), lines 1206--1220.
 * Nachtergaele, arXiv:cond-mat/9410110, Section 6, Lemma `commutation` (ii).
 -/
+
+@[expose] public section
 
 open scoped BigOperators InnerProductSpace ComplexOrder
 open FrustrationFree.NestedGroundProjections

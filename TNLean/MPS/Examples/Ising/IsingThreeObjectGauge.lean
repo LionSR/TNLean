@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Ising.IsingThreeObjectTwist
-import TNLean.MPS.Examples.Ising.IsingWeightedTwist
-import TNLean.MPS.Examples.Ising.IsingFusionAlgebraSigma
+module
+
+public import TNLean.MPS.Examples.Ising.IsingThreeObjectTwist
+public import TNLean.MPS.Examples.Ising.IsingWeightedTwist
+public import TNLean.MPS.Examples.Ising.IsingFusionAlgebraSigma
 
 /-!
 # An explicit split compression of the three-object Ising product
@@ -29,11 +31,15 @@ remain distinct, as documented in
 * Project construction record:
   `Notes/OpenProblemsTN/checks/asym_ising_action_data.md`, §1.4.
 -/
+
+@[expose] public section
+
 open scoped Matrix Kronecker
 open MPSTensor Zsqrtd
 namespace IsingTwist
 
-private def sumStackEquiv (m n k : ℕ) : Fin (m * k) ⊕ Fin (n * k) ≃ Fin ((m + n) * k) :=
+/-- Stacking two index sets with a common factor `Fin k`. -/
+def sumStackEquiv (m n k : ℕ) : Fin (m * k) ⊕ Fin (n * k) ≃ Fin ((m + n) * k) :=
   (Equiv.sumCongr (finProdFinEquiv (m := m) (n := k)).symm
     (finProdFinEquiv (m := n) (n := k)).symm).trans
     ((Equiv.sumProdDistrib (Fin m) (Fin n) (Fin k)).symm.trans
@@ -69,12 +75,14 @@ private theorem mulTensorR_smul_left {R : Type*} [CommRing R] {d m n : ℕ} (c :
   simp [mulTensorR, Matrix.sum_apply, Matrix.kroneckerMap_apply, Matrix.smul_apply,
     Finset.mul_sum, mul_assoc]
 
-private noncomputable def threeGaugeMatrix : Matrix (Fin 40) (Fin 40) ℂ :=
+/-- The gauge matrix of the threefold stacked Ising twist tensor, in two diagonal blocks. -/
+noncomputable def threeGaugeMatrix : Matrix (Fin 40) (Fin 40) ℂ :=
   (Matrix.fromBlocks (complexOfZsqrt2 isingGaugeZ) 0 0
     (complexOfZsqrt2 isingGaugeSigmaSigmaZ)).submatrix
       (sumStackEquiv 6 4 4).symm (sumStackEquiv 6 4 4).symm
 
-private noncomputable def threeGaugeMatrixInv : Matrix (Fin 40) (Fin 40) ℂ :=
+/-- The inverse of the gauge matrix of the threefold stacked Ising twist tensor. -/
+noncomputable def threeGaugeMatrixInv : Matrix (Fin 40) (Fin 40) ℂ :=
   (Matrix.fromBlocks (complexOfZsqrt2 isingGaugeZᵀ) 0 0
     ((1 / 2 : ℂ) • complexOfZsqrt2 isingGaugeSigmaSigmaZᵀ)).submatrix
       (sumStackEquiv 6 4 4).symm (sumStackEquiv 6 4 4).symm
@@ -148,7 +156,8 @@ private theorem threeGaugeMatrix_conj (h h' : Fin 10) :
   ring
 
 
-private def threeBlockCoord : BlockSpace isingThreeBlockDim (Finset.univ : Finset (Fin 4)) 26 →
+/-- Coordinates of the block space in the two diagonal blocks of the gauge. -/
+def threeBlockCoord : BlockSpace isingThreeBlockDim (Finset.univ : Finset (Fin 4)) 26 →
     Fin 24 ⊕ Fin 16
   | ⟨Sum.inl ⟨0, _⟩, p⟩ => Sum.inl ⟨p.val, by have := p.isLt; change p.val < 4 at this; omega⟩
   | ⟨Sum.inl ⟨1, _⟩, p⟩ => Sum.inl ⟨4 + p.val, by have := p.isLt; change p.val < 4 at this; omega⟩
@@ -160,9 +169,11 @@ private def threeBlockCoord : BlockSpace isingThreeBlockDim (Finset.univ : Finse
 private theorem threeBlockCoord_bijective : Function.Bijective threeBlockCoord :=
   (Fintype.bijective_iff_surjective_and_card _).mpr ⟨by decide +kernel, by decide +kernel⟩
 
-private noncomputable def threeBlockEquiv :
+/-- The block space of the threefold stacked tensor has dimension forty. -/
+noncomputable def threeBlockEquiv :
     BlockSpace isingThreeBlockDim (Finset.univ : Finset (Fin 4)) 26 ≃ Fin 40 :=
-  (Equiv.ofBijective threeBlockCoord threeBlockCoord_bijective).trans (sumStackEquiv 6 4 4)
+  (Equiv.ofBijective threeBlockCoord (by exact threeBlockCoord_bijective)).trans
+    (sumStackEquiv 6 4 4)
 
 
 private theorem threeOldConjugatedLetter (h h' : Fin 10) :
@@ -174,7 +185,8 @@ private theorem threeOldConjugatedLetter (h h' : Fin 10) :
   have hi := congrFun (congrFun (isingGaugeZ_conj h h') (isingTau.symm i)) (isingTau.symm j)
   simpa only [Matrix.submatrix_apply, Equiv.apply_symm_apply] using hi
 
-private def threeBlockZ (h h' : Fin 10) :
+/-- The blocks of the threefold stacked tensor over `ℤ[√2]`, with zero in the residual slots. -/
+def threeBlockZ (h h' : Fin 10) :
     ∀ b : BlockIndex (Finset.univ : Finset (Fin 4)) 26,
       Matrix (Fin (slotSize isingThreeBlockDim b)) (Fin (slotSize isingThreeBlockDim b)) (ℤ√2)
   | Sum.inl ⟨0, _⟩ => (5 : ℤ√2) • isingSigmaZ (h, h')
@@ -280,19 +292,22 @@ private theorem threeBlockIdentity (h h' : Fin 10) :
       Matrix.fromBlocks_apply₂₂, Matrix.smul_apply, ht6, Fin.subNat_mk, ht'6, smul_eq_mul,
       mul_zero]
 
-private def threeOrd : BlockIndex (Finset.univ : Finset (Fin 4)) 26 ≃ Fin 30 where
+/-- An enumeration of the four blocks followed by the residual slots. -/
+def threeOrd : BlockIndex (Finset.univ : Finset (Fin 4)) 26 ≃ Fin 30 where
   toFun := Sum.elim (fun s => Fin.castLE (by norm_num) s.val) fun t => ⟨t.val + 4, by omega⟩
   invFun i := if h : i.val < 4 then Sum.inl ⟨⟨i.val, h⟩, Finset.mem_univ _⟩
     else Sum.inr ⟨i.val - 4, by omega⟩
   left_inv := by decide +kernel
   right_inv := by decide +kernel
 
-private noncomputable def threeGauge : (Fin 40 → ℂ) ≃ₗ[ℂ]
+/-- The gauge that brings the threefold stacked Ising tensor to block form. -/
+noncomputable def threeGauge : (Fin 40 → ℂ) ≃ₗ[ℂ]
     (BlockSpace isingThreeBlockDim (Finset.univ : Finset (Fin 4)) 26 → ℂ) :=
   gaugeOfMatrix threeBlockEquiv threeGaugeMatrix threeGaugeMatrixInv
-    threeGaugeMatrix_mul_inv threeGaugeMatrix_inv_mul
+    (by exact threeGaugeMatrix_mul_inv) (by exact threeGaugeMatrix_inv_mul)
 
-private def threeTargetZ : (s : Fin 4) → Fin 10 × Fin 10 →
+/-- The four target blocks of the threefold stacked tensor over `ℤ[√2]`. -/
+def threeTargetZ : (s : Fin 4) → Fin 10 × Fin 10 →
     Matrix (Fin (isingThreeBlockDim s)) (Fin (isingThreeBlockDim s)) (ℤ√2)
   | 0, a => (5 : ℤ√2) • isingSigmaZ a
   | 1, a => (3 : ℤ√2) • isingSigmaZ a
@@ -321,7 +336,7 @@ noncomputable def isingThreeSplitCompression :
     MultiBlockCompression isingBondObjectThree Finset.univ isingThreeTargets :=
   MultiBlockCompression.ofRingBlockDiagonal zsqrt2ToComplex threeOrd threeBlockEquiv threeGauge
     (fun a => threeBlockZ a.1 a.2)
-    isingBondObjectThree_conjMatrix threeTargetZ threeTargetZ_complex
+    (by exact isingBondObjectThree_conjMatrix) threeTargetZ (by exact threeTargetZ_complex)
     (fun _ s => by obtain ⟨s, hs⟩ := s; fin_cases s <;> rfl) (fun _ _ => rfl)
 
 /-- The explicit four-channel compression has zero remainder (data file §1.4;

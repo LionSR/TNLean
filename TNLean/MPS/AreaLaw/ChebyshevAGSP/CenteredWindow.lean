@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.OpenMPS.CutMatrixGrowth
+module
+
+public import TNLean.MPS.Tensor.OpenMPS.CutMatrixGrowth
 
 /-!
 # Centered windows and the exact boundary alternative
@@ -17,6 +19,8 @@ Source: the accuracy-dependent window choice in AKLV, arXiv:1301.1162v1,
 lines 1503--1517. The boundary alternative is the elementary finite-dimensional
 completion of that choice, not an independent area-law theorem.
 -/
+
+@[expose] public section
 
 open ManyBody (cutMatrix interval)
 

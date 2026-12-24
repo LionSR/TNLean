@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Uncle.UncleWallGramSlopePositive
-import Mathlib.LinearAlgebra.QuadraticForm.Basic
-import Mathlib.Topology.Algebra.InfiniteSum.Module
+module
+
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleWallGramSlopePositive
+public import Mathlib.LinearAlgebra.QuadraticForm.Basic
+public import Mathlib.Topology.Algebra.InfiniteSum.Module
 
 /-!
 # The wall slope as a real quadratic form
@@ -20,6 +22,8 @@ Source: arXiv:1210.6613, proof of Lemma lowenergystates, lines 1250–1265.
 The full perturbation span is used only to obtain a positive witness,
 not inserted into a definition of the quadratic coefficient.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder TNOperatorSpace Topology
 

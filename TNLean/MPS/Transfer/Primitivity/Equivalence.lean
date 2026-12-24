@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
-import QICLean.Kraus.PrimitiveFixedPoint.Blocking
-import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
-import TNLean.MPS.Transfer.Primitivity.Definitions
-import TNLean.MPS.Tensor
+module
+
+public import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
+public import QICLean.Kraus.PrimitiveFixedPoint.Blocking
+public import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
+public import TNLean.MPS.Transfer.Primitivity.Definitions
+public import TNLean.MPS.Tensor
 
 /-!
 # Proposition 3 of the quantum Wielandt paper
@@ -49,6 +51,8 @@ from the literal clause).
 - Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 6, Theorems 6.7
   and 6.8
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators
 open Matrix MPSTensor

@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshLowerBound
-import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenFiniteRangeKnabeGap
-import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenRangeComparison
-import TNLean.MPS.ParentHamiltonian.Gap.Filtration.WholeIncrementSpectatorTransport
+module
+
+public import TNLean.Algebra.InstanceShortcuts
+public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshLowerBound
+public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenFiniteRangeKnabeGap
+public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenRangeComparison
+public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.WholeIncrementSpectatorTransport
 
 /-!
 # Even open-chain spectral gap of the Majumdar–Ghosh parent Hamiltonian
@@ -33,19 +36,14 @@ four-site tail projection bound used to lift the gap to odd open chains and peri
 * Cirac, Pérez-García, Schuch, Verstraete, arXiv:2011.12127, Appendix A, lines 2397–2405.
 -/
 
+@[expose] public section
+
 open scoped Matrix MatrixOrder BigOperators InnerProductSpace ComplexOrder ComplexConjugate
 open Matrix Finset
 
 noncomputable section
 
 namespace MPSTensor
-
-/-- A cached instance: `LinearMap.toContinuousLinearMap` below otherwise repeats a slow search
-for this instance at every use. -/
-private local instance continuousSMul_euclideanSpace {ι : Type*} [Finite ι] :
-    ContinuousSMul ℂ (EuclideanSpace ℂ ι) :=
-  have := Fintype.ofFinite ι
-  IsBoundedSMul.continuousSMul
 
 /-! ### Section 1: Open-chain ground space and singlet-dimer characterization -/
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.CutSpace.DependentOpenCutIntersection
-import Mathlib.Data.Fin.VecNotation
-import Mathlib.Tactic.FinCases
+module
+
+public import TNLean.PEPS.Injectivity.CutSpace.DependentOpenCutIntersection
+public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Tactic.FinCases
 
 /-!
 # Independently sized three-block open cut intersections
@@ -20,6 +22,8 @@ These cut ranges apply the chosen local tensors at every vertex. The separate
 lifted-region statement additionally leaves the omitted core physical factor
 unrestricted, as required in SCP10, Theorem 5.4.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators

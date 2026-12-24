@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Representation.InverseCompatibleGates
+module
+
+public import TNLean.MPS.MPU.Representation.InverseCompatibleGates
 
 /-!
 # All-word adjunction of the inverse-compatible endpoints
@@ -24,6 +26,8 @@ It produces exactly one scalar $\sigma$, with no extra swap or reversal.
 It is not the final chain-sewing argument or a proof of `eq:UUU`.
 No canonicality, simplicity, comparison unitarity, or rank transport is required.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

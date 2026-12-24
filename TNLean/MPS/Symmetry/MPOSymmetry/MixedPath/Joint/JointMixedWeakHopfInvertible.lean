@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfOneSite
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfOneSite
 
 /-!
 # Unconditional multi-block invertible / bond-dimension-1 BNS C*-weak-Hopf realization
@@ -35,6 +37,8 @@ trace identities (`JointMixedWeakHopfObstruction`). Documented in
 * Garre-Rubio--Lootens--Molnár, arXiv:2203.12563v3, Section 5 and Appendix B.
 * Molnár et al., arXiv:2204.05940v1, Sections 4 and 6.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker TensorProduct ComplexOrder
 open MPOTensor (CompleteZipperFusionFamily physicalAdjointTensor mulTensor actTensor kronId idKron

@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.CoarseThreeSite
-import TNLean.PEPS.FundamentalTheorem.Normal.NormalFundamentalTheorem
-import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.InsertionAlgebra
-import TNLean.PEPS.Injectivity.Region.DisjointUnionSetup
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.CoarseThreeSite
+public import TNLean.PEPS.FundamentalTheorem.Normal.NormalFundamentalTheorem
+public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.InsertionAlgebra
+public import TNLean.PEPS.Injectivity.Region.DisjointUnionSetup
 
 /-!
 # Coherent coarse blocking frames and the three-region merge collapse
@@ -66,6 +68,8 @@ the three regions, all positive under positive bond dimensions.
   (the blocking) and lines 1205--1210 (the one-region-against-complement
   gluing)](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

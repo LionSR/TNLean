@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.SquareAreaLawSpecialization
-import QICLean.ManyBody.Sites.Lattice.NestedPatches
+module
+
+public import TNLean.PEPS.AreaLaw.SquareAreaLawSpecialization
+public import QICLean.ManyBody.Sites.Lattice.NestedPatches
 
 /-!
 # Original-state entropy on the selected nested squares
@@ -30,6 +32,8 @@ revision
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Independently formalized from the manuscript; no upstream Lean text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits SquareLatticeVertex)
 open ManyBody (edgeBoundary planeDomainGraph)

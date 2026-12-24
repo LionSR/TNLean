@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.OpenBoundary.VaryingOBCProjectorKernel
+module
+
+public import TNLean.MPS.ParentHamiltonian.OpenBoundary.VaryingOBCProjectorKernel
 
 /-!
 # Open-chain boundary states lie in the parent kernel
@@ -17,6 +19,8 @@ Hamiltonian. This direction requires neither injectivity nor row normalization.
 Source: PGVWC07, arXiv:quant-ph/0608197, Theorem 9 and equation unique-OBC,
 `Papers/quant-ph_0608197/MPSarchive.tex`, lines 1195–1220.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

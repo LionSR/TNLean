@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Unitary.MatrixIsometryEntries
-import QICLean.Channel.KrausMap.SingleKrausPositivity
-import QICLean.Algebra.Word.OrderedProduct
-import TNLean.MPS.Operator.Periodic.FirstSite
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
-import QICLean.Algebra.Kronecker.PiKronecker
-import QICLean.Algebra.Kronecker.PiKroneckerProducts
-import QICLean.Channel.KrausMap.SingleKrausMap
+module
+
+public import QICLean.Algebra.Unitary.MatrixIsometryEntries
+public import QICLean.Channel.KrausMap.SingleKrausPositivity
+public import QICLean.Algebra.Word.OrderedProduct
+public import TNLean.MPS.Operator.Periodic.FirstSite
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
+public import QICLean.Algebra.Kronecker.PiKronecker
+public import QICLean.Algebra.Kronecker.PiKroneckerProducts
+public import QICLean.Channel.KrausMap.SingleKrausMap
 
 /-!
 # Sitewise physical matrices on periodic MPOs
@@ -25,6 +27,8 @@ This is finite-dimensional tensor-product algebra.  The construction is used
 below with the BNT physical-sector projections of arXiv:1606.00608,
 Appendix C.2, equations `generateMPDO` and `sigmaNKj`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolTerminalCoordinates
-import Mathlib.Data.Fintype.Card
-import Mathlib.Algebra.Order.Monoid.Unbundled.Pow
+module
+
+public import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolTerminalCoordinates
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Algebra.Order.Monoid.Unbundled.Pow
 
 /-!
 # Lengths and physical dimensions in the chain sweep
@@ -22,6 +24,8 @@ Part II, `part2b_mps_protocol.tex`, Construction `con:sweep` and Proposition
 main registers. The correction is recorded in
 `docs/paper-gaps/tnlean_one_dimensional_band_sweep_corrections.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

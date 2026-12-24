@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousPreparation
-import QICLean.Algebra.Combinatorics.FinsetEnumeration
-import TNLean.MPS.Preparation.Polar.BlockGateUnitary
-import TNLean.MPS.Preparation.Polar.SequentialFactorization
-import QICLean.Analysis.Isometry.IsometricDomainExtension
+module
+
+public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousPreparation
+public import QICLean.Algebra.Combinatorics.FinsetEnumeration
+public import TNLean.MPS.Preparation.Polar.BlockGateUnitary
+public import TNLean.MPS.Preparation.Polar.SequentialFactorization
+public import QICLean.Analysis.Isometry.IsometricDomainExtension
 
 /-!
 # Preparation without injectivity: isometric extensions of the partial isometries
@@ -61,6 +63,8 @@ fixed-point state") implies for blocks of `q ≥ 3D ≥ 1` sites, and which hold
   footnote) and "Inhomogeneous short-range correlated MPS", and Supplemental Material, "Proof of
   Lemma 1 and extension to non-normal tensors".
 -/
+
+@[expose] public section
 
 section
 

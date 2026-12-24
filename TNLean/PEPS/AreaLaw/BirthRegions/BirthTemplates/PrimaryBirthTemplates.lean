@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.Layers.DyadicScales
-import TNLean.PEPS.AreaLaw.BirthRegions.Layers.PrimaryFragments
-import QICLean.ManyBody.Sites.Template.Defs
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.TwoFamilyExplicitThresholds
-import Mathlib.Analysis.Convex.Combination
-import Mathlib.Analysis.Convex.Segment
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.DyadicScales
+public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.PrimaryFragments
+public import QICLean.ManyBody.Sites.Template.Defs
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.TwoFamilyExplicitThresholds
+public import Mathlib.Analysis.Convex.Combination
+public import Mathlib.Analysis.Convex.Segment
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
 # Birth templates and scanner scales of primary tiles
@@ -46,6 +48,8 @@ fragment has sup diameter at most `r`, so `s₀ = r`. The scanner scale is
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (Template TemplatePolygon dyadicCell dyadicLayer_dist_lower integerPoint)
 
@@ -111,11 +115,11 @@ theorem card_primaryFragmentIndices_le_rpow (o : ℝ × ℝ) (k ℓ : ℕ)
 /-! ### Fragments as template rectangles -/
 
 /-- The lower integer offset of a clipped fragment in one coordinate. -/
-private def fragmentLo (k ℓ p : ℕ) (a j z : ℤ) : ℤ :=
+def fragmentLo (k ℓ p : ℕ) (a j z : ℤ) : ℤ :=
   max (2 ^ k * z) (2 ^ ℓ * a + 2 ^ p * j + 2 ^ ℓ)
 
 /-- The upper integer offset of a clipped fragment in one coordinate. -/
-private def fragmentHi (k ℓ p : ℕ) (a j z : ℤ) : ℤ :=
+def fragmentHi (k ℓ p : ℕ) (a j z : ℤ) : ℤ :=
   min (2 ^ k * (z + 1)) (2 ^ ℓ * a + 2 ^ p * j + 2 ^ p)
 
 private theorem primaryFragment_eq_Icc (o : ℝ × ℝ) (k ℓ p : ℕ) (a b : ℤ) (j z : ℤ × ℤ)
@@ -160,7 +164,7 @@ private theorem fragmentLo_lt_fragmentHi (o : ℝ × ℝ) (k ℓ p : ℕ) (a b :
 
 /-- The closed axis-parallel rectangle `[x₀, x₁] × [y₀, y₁]` with `x₀ < x₁` and
 `y₀ < y₁`, as a template polygon. -/
-private def boxPolygon (x₀ x₁ y₀ y₁ : ℝ) (hx : x₀ < x₁) (hy : y₀ < y₁) :
+def boxPolygon (x₀ x₁ y₀ y₁ : ℝ) (hx : x₀ < x₁) (hy : y₀ < y₁) :
     TemplatePolygon :=
   .rectangle (x₀, y₀) (x₁ - x₀, 0) (0, y₁ - y₀)
     (by simp [Prod.ext_iff, (sub_pos.mpr hx).ne'])
@@ -180,7 +184,7 @@ private theorem boxPolygon_region (x₀ x₁ y₀ y₁ : ℝ) (hx : x₀ < x₁)
     segment_eq_Icc hy.le]
 
 /-- The lattice points of the closed rectangle of a fragment. -/
-private def fragmentSample (o : ℝ × ℝ) (k ℓ p : ℕ) (a b : ℤ) (j z : ℤ × ℤ) :
+def fragmentSample (o : ℝ × ℝ) (k ℓ p : ℕ) (a b : ℤ) (j z : ℤ × ℤ) :
     Finset (ℤ × ℤ) :=
   Finset.Icc ⌈o.1 + fragmentLo k ℓ p a j.1 z.1⌉ ⌊o.1 + fragmentHi k ℓ p a j.1 z.1⌋ ×ˢ
     Finset.Icc ⌈o.2 + fragmentLo k ℓ p b j.2 z.2⌉ ⌊o.2 + fragmentHi k ℓ p b j.2 z.2⌋
@@ -205,12 +209,12 @@ private theorem fragmentSample_nonempty (o : ℝ × ℝ) (k ℓ p : ℕ) (a b : 
     ⟨Finset.left_mem_Icc.mpr (step _ _ _ h₁), Finset.left_mem_Icc.mpr (step _ _ _ h₂)⟩⟩
 
 /-- The rectangle of a nonempty fragment as a template polygon. -/
-private def fragmentPolygon (o : ℝ × ℝ) (k ℓ p : ℕ) (a b : ℤ) (j z : ℤ × ℤ)
+def fragmentPolygon (o : ℝ × ℝ) (k ℓ p : ℕ) (a b : ℤ) (j z : ℤ × ℤ)
     (h : (dyadicCell o k z ∩ pitchInterior o ℓ p a b j).Nonempty) : TemplatePolygon :=
   boxPolygon (o.1 + fragmentLo k ℓ p a j.1 z.1) (o.1 + fragmentHi k ℓ p a j.1 z.1)
     (o.2 + fragmentLo k ℓ p b j.2 z.2) (o.2 + fragmentHi k ℓ p b j.2 z.2)
-    (add_lt_add_right (Int.cast_lt.mpr (fragmentLo_lt_fragmentHi o k ℓ p a b j z h).1) _)
-    (add_lt_add_right (Int.cast_lt.mpr (fragmentLo_lt_fragmentHi o k ℓ p a b j z h).2) _)
+    (add_lt_add_right (Int.cast_lt.mpr (by exact (fragmentLo_lt_fragmentHi o k ℓ p a b j z h).1)) _)
+    (add_lt_add_right (Int.cast_lt.mpr (by exact (fragmentLo_lt_fragmentHi o k ℓ p a b j z h).2)) _)
 
 private theorem fragmentPolygon_region (o : ℝ × ℝ) (k ℓ p : ℕ) (a b : ℤ) (j z : ℤ × ℤ)
     (h : (dyadicCell o k z ∩ pitchInterior o ℓ p a b j).Nonempty) :
@@ -247,7 +251,7 @@ def primaryBirthTemplate (o : ℝ × ℝ) (k ℓ p : ℕ) (Z : Finset (ℤ × �
   pieceCount_pos := Finset.card_pos.mpr hne
   polygon i :=
     let z := (primaryFragmentIndices o k ℓ p Z C a b j).equivFin.symm i
-    fragmentPolygon o k ℓ p a b j z.val (nonempty_of_mem_primaryFragmentIndices z.property)
+    fragmentPolygon o k ℓ p a b j z.val (by exact nonempty_of_mem_primaryFragmentIndices z.property)
   sample i := fragmentSample o k ℓ p a b j
     ((primaryFragmentIndices o k ℓ p Z C a b j).equivFin.symm i).val
   mem_sample i x := by

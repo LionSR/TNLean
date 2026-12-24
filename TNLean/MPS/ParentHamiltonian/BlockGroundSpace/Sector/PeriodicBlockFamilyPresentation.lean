@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockedGroundSpaceTransport
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.PhysicalReindexProjection
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGroundSpace
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PrimitiveSectorRepresentatives
+module
+
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockedGroundSpaceTransport
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.PhysicalReindexProjection
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGroundSpace
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PrimitiveSectorRepresentatives
 
 /-!
 # Primitive presentations of finite periodic block families
@@ -33,6 +35,8 @@ Nachtergaele, arXiv:cond-mat/9410110, Section 3, lines 1504--1538.
 docs/paper-gaps/dccsp17_blocking_peripheral_roots.tex. Divisibility makes
 this corrected period one.
 -/
+
+@[expose] public section
 
 open MPTensor
 

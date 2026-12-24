@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.PowerProjector
-import QICLean.Analysis.Norm.MatrixL2Contraction
-import QICLean.Probability.Concentration.MatrixBernstein
-import Mathlib.MeasureTheory.Integral.Pi
-import Mathlib.Probability.UniformOn
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.PowerProjector
+public import QICLean.Analysis.Norm.MatrixL2Contraction
+public import QICLean.Probability.Concentration.MatrixBernstein
+public import Mathlib.MeasureTheory.Integral.Pi
+public import Mathlib.Probability.UniformOn
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # The sampled approximate ground-state projector
@@ -76,6 +78,8 @@ see `docs/paper-gaps/lvv13_power_expansion_padding.tex`.
 * J. A. Tropp, *User-friendly tail bounds for sums of random matrices*, Found. Comput. Math. 12
   (2012), Theorem 1.6.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 

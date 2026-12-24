@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Projection.PosSemidefSupport
-import TNLean.MPS.Tensor.Gauge.FiniteLength
-import TNLean.MPS.Operator.PairAlphabet
-import QICLean.Kraus.BlockingTransfer
-import TNLean.MPS.Operator.Product.PhysicalAdjoint
-import TNLean.MPS.Operator.Product.OperatorProduct
+module
+
+public import QICLean.Analysis.Projection.PosSemidefSupport
+public import TNLean.MPS.Tensor.Gauge.FiniteLength
+public import TNLean.MPS.Operator.PairAlphabet
+public import QICLean.Kraus.BlockingTransfer
+public import TNLean.MPS.Operator.Product.PhysicalAdjoint
+public import TNLean.MPS.Operator.Product.OperatorProduct
 
 /-!
 # Orthogonality of vertically composed BNT layers
@@ -29,6 +31,8 @@ local identity alone does not provide such support projections for arbitrary MPO
   Theorem 4.9(iv), equation `KxKy=0`, lines 863--868, and Appendix C.2,
   equations `AppKxKy=0` and `PjKiPj`, lines 1634--1639 and 1680--1691
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators
 

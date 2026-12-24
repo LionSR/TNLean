@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.Algebra.ComplexOfInt
-import QICLean.Algebra.Matrix.ComplexOfRing
-import QICLean.Algebra.Matrix.MatrixSingleSpan
-import TNLean.MPS.Operator.Defs
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.Associator
-import QICLean.Algebra.Combinatorics.ZModIntCast
+module
+
+public import TNLean.Algebra.ComplexOfInt
+public import QICLean.Algebra.Matrix.ComplexOfRing
+public import QICLean.Algebra.Matrix.MatrixSingleSpan
+public import TNLean.MPS.Operator.Defs
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.Associator
+public import QICLean.Algebra.Combinatorics.ZModIntCast
 
 /-!
 # Tools for computing anomaly three-cochains of explicit representations
@@ -43,6 +45,8 @@ the phase-decorated shift representation of `ℤ₃`.
 Source: arXiv:2502.20257, display preceding `eq:3-cocycle`, `main.tex` lines
 1506--1535, for the dressed identity defining the three-cochain.
 -/
+
+@[expose] public section
 
 open MPTensor
 

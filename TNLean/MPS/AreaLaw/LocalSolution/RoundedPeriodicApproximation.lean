@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LocalSolution.RoundedPeriodicCoarsening
-import TNLean.MPS.AreaLaw.LocalSolution.PeriodicChainApproximation
-import QICLean.Algebra.Hermitian.HermitianPartSum
-import QICLean.ManyBody.Hamiltonian.GaussianFilter
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+module
+
+public import TNLean.MPS.AreaLaw.LocalSolution.RoundedPeriodicCoarsening
+public import TNLean.MPS.AreaLaw.LocalSolution.PeriodicChainApproximation
+public import QICLean.Algebra.Hermitian.HermitianPartSum
+public import QICLean.ManyBody.Hamiltonian.GaussianFilter
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # The quadratic logarithmic hierarchy on an arbitrary periodic chain
@@ -31,6 +33,8 @@ and one additional spectral window treats the closing edge, as recorded in
 
 Source: Hastings, arXiv:cond-mat/0508554v3, Section II, lines 609–730.
 -/
+
+@[expose] public section
 
 open Matrix QuantumCircuit
 open scoped Matrix.Norms.L2Operator InnerProductSpace

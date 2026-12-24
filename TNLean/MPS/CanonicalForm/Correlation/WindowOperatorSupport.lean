@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.CStarAlgebra.Spectrum
-import QICLean.ManyBody.Sites.Placement.PlaceAlong
-import QICLean.ManyBody.Sites.Lattice.Chain
-import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.CStarAlgebra.Spectrum
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
 
 /-!
 # Operators on windows of a chain: centring, norm, nesting and support
@@ -27,6 +29,8 @@ This file adds the facts about window placements used there:
 
 All windows here are windows that do not wrap around the ring: `a + L ≤ N`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

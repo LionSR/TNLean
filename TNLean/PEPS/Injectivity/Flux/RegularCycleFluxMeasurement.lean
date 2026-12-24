@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionProjectorCoordinates
-import TNLean.PEPS.Injectivity.Regular.RegularCycleControlledSupport
-import QICLean.Algebra.MonoidAux
-import Mathlib.Algebra.Group.ConjFinite
-import Mathlib.LinearAlgebra.Matrix.PosDef
+module
+
+public import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionProjectorCoordinates
+public import TNLean.PEPS.Injectivity.Regular.RegularCycleControlledSupport
+public import QICLean.Algebra.MonoidAux
+public import Mathlib.Algebra.Group.ConjFinite
+public import Mathlib.LinearAlgebra.Matrix.PosDef
 
 /-!
 # Physical conjugacy-class measurement on a regular block cycle
@@ -40,6 +42,8 @@ convention recorded in the same note.
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -154,7 +158,7 @@ variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
 private noncomputable def cycleFunctionClassDetector (R : Finset V)
     (T : SimpleGraph {v : V // v ∈ R}) [DecidableRel T.Adj]
     (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : {v : V // v ∈ R})
-    (f : (RegionCycleEdge (Γ := Γ) R T → G) → G) (C : ConjClasses G) :
+    (f : (RegionCycleEdge Γ R T → G) → G) (C : ConjClasses G) :
     Matrix (RegionHalfEdgeConfig (Γ := Γ) G R) (RegionHalfEdgeConfig (Γ := Γ) G R) ℂ :=
   Matrix.diagonal fun α =>
     if ConjClasses.mk (f (regularRegionCoordinatesEquiv R T hT htree o α).2.2.2) = C
@@ -163,7 +167,7 @@ private noncomputable def cycleFunctionClassDetector (R : Finset V)
 private theorem detector_hermitian (R : Finset V)
     (T : SimpleGraph {v : V // v ∈ R}) [DecidableRel T.Adj]
     (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : {v : V // v ∈ R})
-    (f : (RegionCycleEdge (Γ := Γ) R T → G) → G) (C : ConjClasses G) :
+    (f : (RegionCycleEdge Γ R T → G) → G) (C : ConjClasses G) :
     (cycleFunctionClassDetector R T hT htree o f C).IsHermitian := by
   classical
   apply Matrix.isHermitian_diagonal_iff.mpr
@@ -173,7 +177,7 @@ private theorem detector_hermitian (R : Finset V)
 private theorem detector_mul (R : Finset V)
     (T : SimpleGraph {v : V // v ∈ R}) [DecidableRel T.Adj]
     (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : {v : V // v ∈ R})
-    (f : (RegionCycleEdge (Γ := Γ) R T → G) → G) (C D : ConjClasses G) :
+    (f : (RegionCycleEdge Γ R T → G) → G) (C D : ConjClasses G) :
     cycleFunctionClassDetector R T hT htree o f C *
         cycleFunctionClassDetector R T hT htree o f D =
       if C = D then cycleFunctionClassDetector R T hT htree o f C else 0 := by
@@ -185,7 +189,7 @@ private theorem detector_mul (R : Finset V)
 private theorem detector_sum (R : Finset V)
     (T : SimpleGraph {v : V // v ∈ R}) [DecidableRel T.Adj]
     (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : {v : V // v ∈ R})
-    (f : (RegionCycleEdge (Γ := Γ) R T → G) → G) :
+    (f : (RegionCycleEdge Γ R T → G) → G) :
     ∑ C : ConjClasses G, cycleFunctionClassDetector R T hT htree o f C = 1 := by
   classical
   ext α β
@@ -194,7 +198,7 @@ private theorem detector_sum (R : Finset V)
 private theorem detector_commute (R : Finset V)
     (T : SimpleGraph {v : V // v ∈ R}) [DecidableRel T.Adj]
     (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : {v : V // v ∈ R})
-    (f : (RegionCycleEdge (Γ := Γ) R T → G) → G)
+    (f : (RegionCycleEdge Γ R T → G) → G)
     (hf : ∀ z x, f (fun e => x * z e * x⁻¹) = x * f z * x⁻¹) (C : ConjClasses G) :
     cycleFunctionClassDetector R T hT htree o f C *
         regionPhysicalProductMatrix R
@@ -230,7 +234,7 @@ private theorem detector_commute (R : Finset V)
 private theorem detector_twistedRegion (R : Finset V)
     (T : SimpleGraph {v : V // v ∈ R}) [DecidableRel T.Adj]
     (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : {v : V // v ∈ R})
-    (f : (RegionCycleEdge (Γ := Γ) R T → G) → G)
+    (f : (RegionCycleEdge Γ R T → G) → G)
     (hf : ∀ z x, f (fun e => x * z e * x⁻¹) = x * f z * x⁻¹) (C : ConjClasses G) (u : Edge Γ → G) :
     cycleFunctionClassDetector R T hT htree o f C * regularProjectorTwistedRegionMatrix R u =
       (if ConjClasses.mk (f (regularRegionTreeCycleResidual R T hT htree o u)) = C
@@ -268,7 +272,7 @@ private theorem exists_cycleFunction_physicalMeasurement
       (regularSiteMap (a v)))
     (R : Finset V) (T : SimpleGraph {v : V // v ∈ R}) [DecidableRel T.Adj]
     (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : {v : V // v ∈ R})
-    (f : (RegionCycleEdge (Γ := Γ) R T → G) → G)
+    (f : (RegionCycleEdge Γ R T → G) → G)
     (hf : ∀ z x, f (fun e => x * z e * x⁻¹) = x * f z * x⁻¹) :
     ∃ Q : Option (ConjClasses G) →
         Matrix ((v : {v : V // v ∈ R}) → Fin d) ((v : {v : V // v ∈ R}) → Fin d) ℂ,
@@ -326,7 +330,7 @@ cycle label. Auxiliary to SCP10, Theorem 6.15, lines 2217–2267. -/
 noncomputable def regularCycleClassDetector (R : Finset V)
     (T : SimpleGraph {v : V // v ∈ R}) [DecidableRel T.Adj]
     (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : {v : V // v ∈ R})
-    (e : RegionCycleEdge (Γ := Γ) R T) (C : ConjClasses G) :
+    (e : RegionCycleEdge Γ R T) (C : ConjClasses G) :
     Matrix (RegionHalfEdgeConfig (Γ := Γ) G R) (RegionHalfEdgeConfig (Γ := Γ) G R) ℂ :=
   Matrix.diagonal fun α =>
     if ConjClasses.mk ((regularRegionCoordinatesEquiv R T hT htree o α).2.2.2 e) = C
@@ -345,7 +349,7 @@ theorem exists_regularCycleClass_physicalMeasurement
       (regularSiteMap (a v)))
     (R : Finset V) (T : SimpleGraph {v : V // v ∈ R}) [DecidableRel T.Adj]
     (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : {v : V // v ∈ R})
-    (e : RegionCycleEdge (Γ := Γ) R T) :
+    (e : RegionCycleEdge Γ R T) :
     ∃ Q : Option (ConjClasses G) →
         Matrix ((v : {v : V // v ∈ R}) → Fin d) ((v : {v : V // v ∈ R}) → Fin d) ℂ,
       (∀ C, (Q C).IsHermitian ∧ (Q C).PosSemidef) ∧

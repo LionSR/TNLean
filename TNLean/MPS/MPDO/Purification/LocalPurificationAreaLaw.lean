@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Entropy.StrongSubadditivity.MutualInformationDataProcessing
-import TNLean.MPS.Operator.Periodic.LPDO
-import TNLean.MPS.MPDO.Purification.LocalPurificationRFP
-import TNLean.MPS.Operator.DensityOperator.PureAreaLaw
+module
+
+public import QICLean.Entropy.StrongSubadditivity.MutualInformationDataProcessing
+public import TNLean.MPS.Operator.Periodic.LPDO
+public import TNLean.MPS.MPDO.Purification.LocalPurificationRFP
+public import TNLean.MPS.Operator.DensityOperator.PureAreaLaw
 
 /-!
 # Mutual-information bound from a local purification
@@ -70,6 +72,8 @@ Applies to `IsLPDO.exists_forall_bipartitionedNormalizedMPO_eq_blockAncillaryTra
 `mutualInfoChain_le_of_bipartitioned_channel_image`,
 `mutualInfoChain_le_of_lpdoWitness`, `IsLPDO.exists_mutualInfoChain_le_purifyingBond`.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder Kronecker
 open Matrix

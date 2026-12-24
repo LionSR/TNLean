@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.GraphState.GraphDependentCutCoordinates
-import TNLean.PEPS.Injectivity.CutSpace.DependentBondLocalInverse
-import TNLean.PEPS.Injectivity.Regular.GInjectivePhysicalMap
+module
+
+public import TNLean.PEPS.Tensor.GraphState.GraphDependentCutCoordinates
+public import TNLean.PEPS.Injectivity.CutSpace.DependentBondLocalInverse
+public import TNLean.PEPS.Injectivity.Regular.GInjectivePhysicalMap
 
 /-!
 # Faithful physical padding into the existing graph tensor framework
@@ -17,6 +19,8 @@ an explicit coordinate restriction as a left inverse. The constructed object
 is the existing graph PEPS tensor, so its parent is the existing positive
 regional parent rather than a replacement definition.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

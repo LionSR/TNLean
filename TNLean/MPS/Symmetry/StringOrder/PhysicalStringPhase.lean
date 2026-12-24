@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.StringOrder.PhysicalStringAsymptotics
-import TNLean.MPS.Symmetry.StringOrder.PhysicalStringEndpoints
-import QICLean.Algebra.Combinatorics.FinSumPermutation
+module
+
+public import TNLean.MPS.Symmetry.StringOrder.PhysicalStringAsymptotics
+public import TNLean.MPS.Symmetry.StringOrder.PhysicalStringEndpoints
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Scalar phases in physical string order
@@ -35,6 +37,8 @@ explicit correction are recorded in
 * Pérez-García, Wolf, Sanz, Verstraete, Cirac, arXiv:0802.0447,
   display `SOP`, Lemma 1, and Theorem 1, lines 114–121 and 189–275.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder MatrixOrder TNOperatorSpace
 open Filter

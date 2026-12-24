@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Periodic.TraceChainLinearCombination
-import QICLean.Analysis.Norm.MatrixOperatorSpace
+module
+
+public import TNLean.MPS.Operator.Periodic.TraceChainLinearCombination
+public import QICLean.Analysis.Norm.MatrixOperatorSpace
 
 /-!
 # Hermitian parts of site-dependent matrix product operators
@@ -15,6 +17,8 @@ part at twice the bond dimension. This supports the Hermitian approximating Hami
 ALVV, arXiv:1602.08828v2, `lem:exp-approx-eff` and `t:aisefficient`,
 lines 1262–1268 and 1412–1420. No positivity of the approximating operator is asserted.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Matrix.Norms.L2Operator

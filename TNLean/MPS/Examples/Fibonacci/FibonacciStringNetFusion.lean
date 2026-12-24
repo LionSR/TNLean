@@ -3,8 +3,10 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.Fibonacci.FibonacciStringNetUnit
-import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
+module
+
+public import TNLean.MPS.Examples.Fibonacci.FibonacciStringNetUnit
+public import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 
 /-!
 # Fibonacci string-net: fusion rules on both edge labels
@@ -38,6 +40,8 @@ of four physical letters (plaquette, edge label) per site, stated as an instance
   D. J. Williamson, M. B. Sahinoglu, J. Haegeman, F. Verstraete, *Anyons and matrix product
   operator algebras*
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -114,8 +118,8 @@ def fibTauTauFull_compression :
     (fun a => mulTensor_complexOfGolden fibTauFullGolden fibTauFullGolden a)
     fibBlockFullGolden fibBlockFull_eq
     fibGaugeGolden fibGaugeInvGolden fibGauge_mul_inv fibGaugeInv_mul fibTauTauFullConjGolden
-    fibTauTauFullStack_mul_gaugeInv fibTauTauFull_triangular
-    (fun a s _ p q => fibTauTauFull_matched a s p q) fibTauTauFull_unmatched
+    fibTauTauFullStack_mul_gaugeInv (by exact fibTauTauFull_triangular)
+    (fun a s _ p q => by exact fibTauTauFull_matched a s p q) (by exact fibTauTauFull_unmatched)
 
 /-- **The Fibonacci fusion rules of the extended blocks.** On the four physical letters
 (plaquette, edge label), the periodic operators of the extended F-symbol blocks satisfy

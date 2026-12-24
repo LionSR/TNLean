@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.SemiRegular.RegularMinimalRepresentation
-import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
-import Mathlib.LinearAlgebra.Matrix.IsDiag
+module
+
+public import TNLean.PEPS.Injectivity.SemiRegular.RegularMinimalRepresentation
+public import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
+public import Mathlib.LinearAlgebra.Matrix.IsDiag
 
 /-!
 # Actual matrix coordinates of the regular Fourier decomposition
@@ -31,6 +33,8 @@ These statements are mathematical consequences of SCP10, arXiv:1001.3807,
 Section 7, lines 2947–2988. They do not require a chosen orthonormal Fourier
 basis or any lattice geometry.
 -/
+
+@[expose] public section
 
 section
 

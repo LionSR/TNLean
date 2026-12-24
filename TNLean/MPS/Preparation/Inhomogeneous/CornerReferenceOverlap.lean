@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.Inhomogeneous.VaryingReferenceOverlap
-import QICLean.Algebra.Combinatorics.IndexInduction
-import TNLean.MPS.Preparation.Inhomogeneous.VaryingBondBlocks
-import QICLean.Channel.Choi.RectangularChoi
-import QICLean.Channel.KrausMap.KrausCPTP
-import QICLean.Channel.KrausMap.SupportCompletion
+module
+
+public import TNLean.MPS.Preparation.Inhomogeneous.VaryingReferenceOverlap
+public import QICLean.Algebra.Combinatorics.IndexInduction
+public import TNLean.MPS.Preparation.Inhomogeneous.VaryingBondBlocks
+public import QICLean.Channel.Choi.RectangularChoi
+public import QICLean.Channel.KrausMap.KrausCPTP
+public import QICLean.Channel.KrausMap.SupportCompletion
 
 /-!
 # Ordered overlap with corner-supported density references
@@ -34,6 +36,8 @@ The padded reference is the corner reset, not the full-space trace reset.
 * arXiv:2307.01696v2, paragraph "Inhomogeneous short-range correlated MPS", eq. (8), and
   Supplemental Material, eq. (S39).
 -/
+
+@[expose] public section
 
 section
 

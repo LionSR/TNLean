@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Refinement.DimFiveSkewReduction
-import TNLean.MPS.FundamentalTheorem.Refinement.LowRankRootRank
+module
+
+public import TNLean.MPS.FundamentalTheorem.Refinement.DimFiveSkewReduction
+public import TNLean.MPS.FundamentalTheorem.Refinement.LowRankRootRank
 
 /-!
 # Dimension-Five Power Bound and Unconditional Ququart (`d ≤ 4`) Theorem 4.1
@@ -34,6 +36,8 @@ with target physical dimension `d ≥ 5` and bond dimension `D ≥ 5` remain ope
 - `arXiv:1708.00029`, Theorem 4.1, lines 715--818;
   `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
+
+@[expose] public section
 
 open Module (finrank)
 open Submodule (finrank_mono mul_mem_mul)

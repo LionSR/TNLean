@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Injective.EdgeInsertion
-import TNLean.PEPS.FundamentalTheorem.Injective.TwoInjectiveComparison
-import TNLean.PEPS.Injectivity.Region.VertexComplementInjective
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Injective.EdgeInsertion
+public import TNLean.PEPS.FundamentalTheorem.Injective.TwoInjectiveComparison
+public import TNLean.PEPS.Injectivity.Region.VertexComplementInjective
 
 /-!
 # One-vertex comparison for the PEPS Fundamental Theorem
@@ -15,6 +17,8 @@ two-block insertion with the edge-inserted PEPS coefficient.  It supplies the
 coefficient identities used in the one-vertex-versus-complement step of
 arXiv:1804.04964, Section 3.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

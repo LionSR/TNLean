@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.BulkObservable.BoundaryObservableCompression
-import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableQuasiLocalState
-import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalCommutatorLocality
-import QICLean.Analysis.Projection.MatrixStarProjection
-import TNLean.QCA.State.StateSpace
-import TNLean.QCA.QuasiLocal.QuasiLocalInterval
-import Mathlib.Analysis.CStarAlgebra.GelfandNaimarkSegal
-import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalParentExpectation
-import QICLean.Analysis.Order.PosSemidefCommute
+module
+
+public import TNLean.MPS.ParentHamiltonian.BulkObservable.BoundaryObservableCompression
+public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableQuasiLocalState
+public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalCommutatorLocality
+public import QICLean.Analysis.Projection.MatrixStarProjection
+public import TNLean.QCA.State.StateSpace
+public import TNLean.QCA.QuasiLocal.QuasiLocalInterval
+public import Mathlib.Analysis.CStarAlgebra.GelfandNaimarkSegal
+public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalParentExpectation
+public import QICLean.Analysis.Order.PosSemidefCommute
 
 /-!
 # Uniqueness of the state supported in primitive MPS ground spaces
@@ -48,6 +50,8 @@ as supplied; the passage from a general GVBS presentation to such data is
 recorded in docs/paper-gaps/nachtergaele96_infinite_volume_ground_projection.tex.
 Classification of the full multiblock ground-state face is a separate assertion.
 -/
+
+@[expose] public section
 
 section
 

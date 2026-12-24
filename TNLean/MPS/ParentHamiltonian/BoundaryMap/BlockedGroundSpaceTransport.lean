@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Physical.Blocking
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceGram
+module
+
+public import TNLean.MPS.Tensor.Physical.Blocking
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceGram
 
 /-!
 # Transport of ground spaces under physical blocking
@@ -43,6 +45,8 @@ statement.
 The equivalence `Kraus.blockConfigEquiv` is the project's explicit realization of the
 configuration-basis identification implicit in this blocking convention.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.Frobenius
 

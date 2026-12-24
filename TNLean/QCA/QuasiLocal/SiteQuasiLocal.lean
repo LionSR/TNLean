@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Algebra.Colimit.DirectLimit
-import QICLean.Analysis.Norm.CStarCompletion
-import TNLean.QCA.LocalAlgebra.SiteLocalAlgebra
+module
+
+public import Mathlib.Algebra.Colimit.DirectLimit
+public import QICLean.Analysis.Norm.CStarCompletion
+public import TNLean.QCA.LocalAlgebra.SiteLocalAlgebra
 
 /-!
 # Algebraic local and quasi-local C⋆-algebras for general spin systems
@@ -36,6 +38,8 @@ algebra, norm-preserving completion lifters, and sitewise alphabet relabeling eq
 * Schumacher--Werner, quant-ph/0405174, Definition 1.
 * Gross--Nesme--Vogts--Werner, arXiv:0910.3675v2, Sections 5.2 and 7.2.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder Kronecker
 

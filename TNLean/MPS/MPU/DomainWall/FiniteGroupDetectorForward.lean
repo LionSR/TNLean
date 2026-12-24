@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.DomainWall.DetectorGeometry
+module
+
+public import TNLean.MPS.MPU.DomainWall.DetectorGeometry
 
 /-!
 # Forward sweep of the unconditional line-2108 finite-group anomaly detector
@@ -18,6 +20,8 @@ This module proves the forward induction steps for the line-2108 detector operat
   `F (r + 1) *ᵥ forwardState r = forwardState (r + 1)` crossing only the fixed central window
   around `j_0`.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Matrix BigOperators

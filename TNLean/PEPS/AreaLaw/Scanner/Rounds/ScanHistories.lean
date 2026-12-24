@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Scanner.Histories.BadOldHistoryDecay
-import TNLean.PEPS.AreaLaw.Scanner.Histories.DesignatedDilution
-import TNLean.PEPS.AreaLaw.Scanner.Rounds.PhysicalBandCommutation
-import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusCutBounds
-import TNLean.PEPS.AreaLaw.Scanner.Histories.AssignedLead
-import TNLean.PEPS.AreaLaw.Scanner.Statuses.TerminalSplits
+module
+
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.BadOldHistoryDecay
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.DesignatedDilution
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.PhysicalBandCommutation
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusCutBounds
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.AssignedLead
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.TerminalSplits
 
 /-!
 # Geometry and probabilities of the collar scan
@@ -43,6 +45,8 @@ Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 Lemma 9.1, `08-scanner.tex`, lines 195–221 (statement) and 223–347 (proof),
 at `openai/math@adc7f124`.
 -/
+
+@[expose] public section
 
 open ManyBody (designatedSupport)
 

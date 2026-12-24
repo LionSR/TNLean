@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Defs
-import TNLean.MPS.Operator.Unitary.Basic
+module
+
+public import TNLean.MPS.Operator.Defs
+public import TNLean.MPS.Operator.Unitary.Basic
 
 /-!
 # The bond-one identity matrix product unitary
@@ -12,6 +14,8 @@ import TNLean.MPS.Operator.Unitary.Basic
 The identity tensor generates the identity operator at every length and is a matrix product
 unitary for every physical dimension.
 -/
+
+@[expose] public section
 
 namespace MPOTensor
 

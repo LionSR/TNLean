@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Injective.TwoBlockTensor
-import TNLean.PEPS.FundamentalTheorem.Injective.EndOperationComposition
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Injective.TwoBlockTensor
+public import TNLean.PEPS.FundamentalTheorem.Injective.EndOperationComposition
 
 /-!
 # Two-injective-tensor comparison for PEPS
@@ -12,6 +14,8 @@ import TNLean.PEPS.FundamentalTheorem.Injective.EndOperationComposition
 This file contains the scalar proportionality conclusion and the public
 comparison theorem used in the injective PEPS Fundamental Theorem.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 

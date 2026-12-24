@@ -3,20 +3,22 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Gap.Filtration.FixedAmbient
-import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenFiniteRangeKnabeGap
-import TNLean.MPS.ParentHamiltonian.Blocking.BlockedFiniteGapTransport
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
-import QICLean.Analysis.Topology.MatrixRankClosed
-import QICLean.Spectral.Gap.EigenvalueGap
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicOpenIntersection
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
-import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
-import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
-import QICLean.Spectral.Gap.PositiveComparisonGap
-import QICLean.ManyBody.Hamiltonian.KernelGap
-import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+module
+
+public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.FixedAmbient
+public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenFiniteRangeKnabeGap
+public import TNLean.MPS.ParentHamiltonian.Blocking.BlockedFiniteGapTransport
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+public import QICLean.Analysis.Topology.MatrixRankClosed
+public import QICLean.Spectral.Gap.EigenvalueGap
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicOpenIntersection
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
+public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
+public import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
+public import QICLean.Spectral.Gap.PositiveComparisonGap
+public import QICLean.ManyBody.Hamiltonian.KernelGap
+public import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
 
 /-!
 # Extending an aligned open gap to all residues
@@ -48,6 +50,8 @@ This is an auxiliary criterion, rather than a tensor-specific gap theorem.
 Source: Nachtergaele, arXiv:cond-mat/9410110, Section 6, Lemma commutation
 (ii), and equations (3.12)--(3.16).
 -/
+
+@[expose] public section
 
 section
 

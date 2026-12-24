@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.Registers.IntervalChildComposition
-import QICLean.ManyBody.Sites.Placement.PlaceAlong
+module
+
+public import TNLean.MPS.MPU.Circuit.Registers.IntervalChildComposition
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
 
 /-!
 # Joint columns from individually supported logical operators
@@ -16,6 +18,8 @@ formula. All configurations on the remaining registers are retained.
 
 See `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, §5.
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor QuantumCircuit
 open scoped Kronecker

@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.Gap.FiniteRangeKnabe
-import TNLean.MPS.Tensor.CyclicWindowIndex
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.CyclicWindowPermutation
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
-import TNLean.MPS.ParentHamiltonian.Gap.Filtration.SpectatorTransport
-import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+module
+
+public import QICLean.Spectral.Gap.FiniteRangeKnabe
+public import TNLean.MPS.Tensor.CyclicWindowIndex
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.CyclicWindowPermutation
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.SpectatorTransport
+public import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 
 /-!
 # Cyclic windows as open parent Hamiltonians
@@ -28,6 +30,8 @@ open kernels.
 * Pérez-García et al., arXiv:quant-ph/0608197, lines 1483--1489.
 * Cirac--Perez-García--Schuch--Verstraete, arXiv:2011.12127, lines 2194--2197.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

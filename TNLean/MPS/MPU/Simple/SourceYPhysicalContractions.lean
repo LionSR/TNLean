@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.FinSumPermutation
-import TNLean.MPS.CanonicalForm.SimpleMPU.DoubleLayerContraction
-import TNLean.MPS.MPU.Simple.SourceVIsometry
-import TNLean.MPS.MPU.Simple.SuppliedFixedWitnesses
+module
+
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
+public import TNLean.MPS.CanonicalForm.SimpleMPU.DoubleLayerContraction
+public import TNLean.MPS.MPU.Simple.SourceVIsometry
+public import TNLean.MPS.MPU.Simple.SuppliedFixedWitnesses
 
 /-!
 # Physical closures of the source Y factors
@@ -19,6 +21,8 @@ recorded canonical boundaries from simplicity, then cancel the source X
 factors using the Gram equations of arXiv:1703.09188, Theorem III.8.
 No simplicity assumption on the physical adjoint is required.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 open Matrix

@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.PhysicalSector.NeighboringPreparation
-import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorTraceMatrix
-import TNLean.MPS.MPDO.PhysicalSector.SectorPairingTransfer
-import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
-import TNLean.MPS.Operator.DensityOperator.ZCL
+module
+
+public import TNLean.MPS.Operator.PhysicalSector.NeighboringPreparation
+public import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorTraceMatrix
+public import TNLean.MPS.MPDO.PhysicalSector.SectorPairingTransfer
+public import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
+public import TNLean.MPS.Operator.DensityOperator.ZCL
 
 /-!
 # Unit closure traces from a neighboring trace factorization
@@ -52,6 +54,8 @@ on each absorbed representative.
 * <https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_pf_rank_one.pdf>, the unit-closure-trace
   necessary condition.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

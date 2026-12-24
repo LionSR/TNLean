@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Arbitrary.ReductionPair
+module
+
+public import TNLean.MPS.FundamentalTheorem.Arbitrary.ReductionPair
 
 /-!
 # Reduction pairs onto one block
@@ -28,6 +30,8 @@ and states behave under transposition.
   `IsReduction.exists_ne_zero_mul_evalWord_eq_smul_and_evalWord_mul_eq_inv_smul_of_sameMPV₂Pos`:
   the theorem on one block.
 -/
+
+@[expose] public section
 
 open MPTensor
 

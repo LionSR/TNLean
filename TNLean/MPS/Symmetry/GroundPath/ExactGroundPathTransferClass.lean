@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.GroundPath.ExactGroundPathWindowClustering
-import TNLean.MPS.CanonicalForm.Correlation.FiniteRingCorrelationLimit
-import TNLean.MPS.Symmetry.GroundPath.InjectiveTracePreservingGauge
+module
+
+public import TNLean.MPS.Symmetry.GroundPath.ExactGroundPathWindowClustering
+public import TNLean.MPS.CanonicalForm.Correlation.FiniteRingCorrelationLimit
+public import TNLean.MPS.Symmetry.GroundPath.InjectiveTracePreservingGauge
 
 /-!
 # Common transfer spectral bounds from a physical Hamiltonian gap
@@ -24,6 +26,8 @@ both continuous `ExactMPSGroundPath` families and symmetry-free pointwise
 Source: SPC11, arXiv:1010.3732, Section II.F, lines 929–953, and
 Hastings–Koma, arXiv:math-ph/0507008, Section 3.
 -/
+
+@[expose] public section
 
 noncomputable section
 

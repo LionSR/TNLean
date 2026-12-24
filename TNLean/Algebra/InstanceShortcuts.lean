@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Algebra.Star.StarAlgHom
-import Mathlib.Analysis.InnerProductSpace.PiL2
+module
+
+public import Mathlib.Algebra.Star.StarAlgHom
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
 # Instances stated once
@@ -15,6 +17,8 @@ repeated at every use of `map_sub`, `map_zero`, `map_mul`, `map_one` or
 `LinearMap.toContinuousLinearMap`. With high priority they are found at once. All of them are
 propositions, so no statement depends on which instance is used.
 -/
+
+@[expose] public section
 
 /-- Scalar multiplication is continuous on complex Euclidean spaces. -/
 instance (priority := high) EuclideanSpace.continuousSMul_complex {ι : Type*} [Finite ι] :

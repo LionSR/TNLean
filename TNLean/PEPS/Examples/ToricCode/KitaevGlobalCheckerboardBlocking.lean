@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.FinSumPermutation
-import TNLean.PEPS.Examples.ToricCode.KitaevCheckerboardBlocking
-import TNLean.PEPS.Graph.Torus.KitaevPeriodicTiling
-import TNLean.PEPS.Tensor.Torus.TorusOperatorString
+module
+
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
+public import TNLean.PEPS.Examples.ToricCode.KitaevCheckerboardBlocking
+public import TNLean.PEPS.Graph.Torus.KitaevPeriodicTiling
+public import TNLean.PEPS.Tensor.Torus.TorusOperatorString
 
 /-!
 # Periodic checkerboard contraction after four-site blocking
@@ -22,6 +24,8 @@ example with positive coarse periods. The corresponding fine periods are even.
 The general-group fixed-point assertion is separate; see
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
-import TNLean.MPS.FundamentalTheorem.Compression.AdmissibleBlock
-import TNLean.MPS.FundamentalTheorem.Compression.SplitUniquenessGauge
+module
+
+public import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
+public import TNLean.MPS.FundamentalTheorem.Compression.AdmissibleBlock
+public import TNLean.MPS.FundamentalTheorem.Compression.SplitUniquenessGauge
 
 /-!
 # All gauges between completely reducible tensors
@@ -37,6 +39,8 @@ coefficient matrices satisfy `μ_X μ_Y = 1` on every gauge class.
 * `MPSTensor.isUnit_and_forall_mul_eq_mul_iff_exists_eq_mul`: the gauges from `B` to `Â` are
   `Z X₀` with `Z` in the commutant of `Â`.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Collar.Scales.SharpMomentScale
-import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
+module
+
+public import TNLean.PEPS.AreaLaw.Collar.Scales.SharpMomentScale
+public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 
 /-!
 # Scalar ingredients for the final sharp collar comparison
@@ -18,6 +20,8 @@ Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 `08-scanner.tex`, lines 839--865 and 883--942, revision
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open Filter
 
@@ -53,7 +57,7 @@ theorem finalSharp_binEntropy_le {t : ℝ} (htone : t < 1) :
   have hlog := mul_le_mul_of_nonneg_right
     (Real.one_sub_inv_le_log_of_pos hq) hq.le
   simp only [sub_mul, one_mul, inv_mul_cancel₀ hq.ne'] at hlog
-  simp only [Real.binEntropy, Real.log_inv]
+  rw [Real.binEntropy_eq_negMulLog_add_negMulLog_one_sub, Real.negMulLog_def]
   linarith
 
 /-- The source binary-entropy term has exponent `0.74969`, before its

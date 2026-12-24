@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Boundary.WeakHopfRepresentation
-import TNLean.MPS.Symmetry.MPOSymmetry.ParentHamiltonian.BoundaryProjectionAverage
+module
+
+public import TNLean.MPS.Operator.Boundary.WeakHopfRepresentation
+public import TNLean.MPS.Symmetry.MPOSymmetry.ParentHamiltonian.BoundaryProjectionAverage
 
 /-!
 # The weak-Hopf average of the canonical parent term
@@ -49,6 +51,8 @@ puts a nonzero element in this ideal unless the MPS vanishes.
   lines 431--469; Section 5, lines 1276--1320; Appendix B, lines 2463--2466.
 * Molnár et al., arXiv:2204.05940v1, Section 4 and Section 6.
 -/
+
+@[expose] public section
 
 open scoped Matrix TensorProduct
 

@@ -3,17 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.Gap.SupportedParentProjection
-import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
-import TNLean.QCA.State.StateSpace
-import QICLean.Analysis.Topology.MatrixRankClosed
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
-import TNLean.MPS.ParentHamiltonian.QuasiLocalState.IntervalStateProjection
-import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalCommutatorLocality
-import TNLean.MPS.ParentHamiltonian.BulkObservable.BoundaryObservableCompression
-import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableState
-import QICLean.Analysis.Projection.ProjectorSumConvergence
-import TNLean.MPS.CanonicalForm.BNT.Separation
+module
+
+public import QICLean.Spectral.Gap.SupportedParentProjection
+public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
+public import TNLean.QCA.State.StateSpace
+public import QICLean.Analysis.Topology.MatrixRankClosed
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
+public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.IntervalStateProjection
+public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalCommutatorLocality
+public import TNLean.MPS.ParentHamiltonian.BulkObservable.BoundaryObservableCompression
+public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableState
+public import QICLean.Analysis.Projection.ProjectorSumConvergence
+public import TNLean.MPS.CanonicalForm.BNT.Separation
 
 /-!
 # States supported in a finite sum of primitive MPS spaces
@@ -44,6 +46,8 @@ It also contains the following results.
 * `MPSTensor.exists_convex_combination_quasiLocalExpectation_of_eventually_groundSpace_support`:
   convex decomposition of states with joint MPS support.
 -/
+
+@[expose] public section
 
 open MPTensor
 

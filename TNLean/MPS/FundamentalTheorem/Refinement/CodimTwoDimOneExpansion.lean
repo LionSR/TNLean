@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoDimOneStepThree
-import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoDetPerturb
+module
+
+public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoDimOneStepThree
+public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoDetPerturb
 
 /-!
 # Dimension-1 `â` (`dim â(S) = 1`) cubic expansion for `(m, 1)`-compressed subspaces
@@ -26,6 +28,8 @@ lines 715--818.
 `(m, 1)`-compressed subspaces with `m ≥ 3` (`d ≥ 5`) and `dim â(S) = 1`; see
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
+
+@[expose] public section
 
 open Module (finrank)
 open Submodule (mem_map mem_map_of_mem mul_mem_mul)

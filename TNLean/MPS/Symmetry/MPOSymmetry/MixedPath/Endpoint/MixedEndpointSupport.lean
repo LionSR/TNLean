@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointInterpolation
-import TNLean.MPS.Tensor.Words.TracePairing
-import QICLean.Analysis.Projection.InjectiveRangeProjector
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointInterpolation
+public import TNLean.MPS.Tensor.Words.TracePairing
+public import QICLean.Analysis.Projection.InjectiveRangeProjector
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 
 /-!
 # Continuous extended supports of the mixed endpoint interpolation
@@ -23,6 +25,8 @@ continuous by the inverse-Gram formula. These are finite-window results;
 a uniform many-body gap and identification of endpoint ground spaces
 require further proofs.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

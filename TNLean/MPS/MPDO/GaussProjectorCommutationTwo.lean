@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPDO.GaussProjectorCommutation
+module
+
+public import TNLean.MPS.MPDO.GaussProjectorCommutation
 
 /-!
 # Wrapped `N = 2` periodic-chain Gauss-projector commutation
@@ -36,6 +38,8 @@ tensors (`arXiv:2502.20257`, Appendix `app:associativity`, lines 6040--6962), wh
 QCALean per `docs/related_libraries.md`; see
 `docs/paper-gaps/fbc25_gauss_law_commuting_projector_source_audit.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

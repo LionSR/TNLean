@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Injective.RangePhysicalParentTransport
-import TNLean.PEPS.Injectivity.Regular.GInjectivePhysicalMap
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Injective.RangePhysicalParentTransport
+public import TNLean.PEPS.Injectivity.Regular.GInjectivePhysicalMap
 
 /-!
 # Full parent-space transport for a fixed G-injective virtual representation
@@ -24,6 +26,8 @@ and is not a consequence of this theorem alone.
 Source: Schuch, Cirac, and Pérez-García, arXiv:1001.3807, Definition 5.1
 and Theorems 5.5–5.7, local source lines 1278–1296 and 1360–1588.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

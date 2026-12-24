@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.WordModule.WordModule
-import TNLean.MPS.Operator.Fusion.ZipperUniqueness
-import QICLean.Algebra.StarSubalgebra.StarClosedSemisimple
-import QICLean.Spectral.Eigenvalue.WordAlgebra
+module
+
+public import TNLean.MPS.FundamentalTheorem.WordModule.WordModule
+public import TNLean.MPS.Operator.Fusion.ZipperUniqueness
+public import QICLean.Algebra.StarSubalgebra.StarClosedSemisimple
+public import QICLean.Spectral.Eigenvalue.WordAlgebra
 
 /-!
 # Gauges give isomorphic word modules
@@ -21,6 +23,8 @@ identifies gauge equivalence with isomorphism of word modules.
   of word modules.
 * `MPSTensor.IsGaugeRelated.refl`: every tensor is gauge related to itself.
 -/
+
+@[expose] public section
 
 section
 

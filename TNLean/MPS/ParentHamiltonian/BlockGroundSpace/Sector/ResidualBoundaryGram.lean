@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.ResidualBoundaryOverlap
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.GramConvergence
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGroundSpace
-import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.SectorLift
-import QICLean.Channel.FixedPoint.MeanErgodic.LimitingGramMetric
+module
+
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.ResidualBoundaryOverlap
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GramConvergence
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGroundSpace
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.SectorLift
+public import QICLean.Channel.FixedPoint.MeanErgodic.LimitingGramMetric
 
 /-!
 # Gram operators of correlated residual boundaries
@@ -46,6 +48,8 @@ This is the forward cyclic word identity after reversing the labels.
 Source: arXiv:1708.00029, equation Aoffdiag; Nachtergaele,
 arXiv:cond-mat/9410110, Section 6, lines 2649--2675.
 -/
+
+@[expose] public section
 
 open MPTensor
 

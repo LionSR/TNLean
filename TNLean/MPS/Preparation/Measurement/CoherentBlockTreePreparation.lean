@@ -3,16 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Circuit.Model.Measurement
-import TNLean.MPS.Preparation.Circuit.GHZSeedCircuit
-import TNLean.MPS.Preparation.Circuit.SparseWindowGHZ
-import TNLean.MPS.Preparation.Circuit.UnequalRegisterTreeState
-import TNLean.MPS.Preparation.Circuit.UnequalTreePreparation
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import QICLean.Analysis.Real.PowerExponential
-import TNLean.MPS.Preparation.Circuit.ShortChainPreparation
-import TNLean.MPS.Preparation.Circuit.RemainderBlocks
+module
+
+public import QICLean.Circuit.Model.Measurement
+public import TNLean.MPS.Preparation.Circuit.GHZSeedCircuit
+public import TNLean.MPS.Preparation.Circuit.SparseWindowGHZ
+public import TNLean.MPS.Preparation.Circuit.UnequalRegisterTreeState
+public import TNLean.MPS.Preparation.Circuit.UnequalTreePreparation
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import QICLean.Analysis.Real.PowerExponential
+public import TNLean.MPS.Preparation.Circuit.ShortChainPreparation
+public import TNLean.MPS.Preparation.Circuit.RemainderBlocks
 
 /-!
 # Coherent block-state preparation by supported trees
@@ -38,6 +40,8 @@ Small rings below the fixed support scale use bounded exact synthesis.
 * arXiv:2307.01696, "Tree-RG circuit with measurements", "Long-range MPS using measurements",
   and Supplemental Material, proof of Theorem 1.
 -/
+
+@[expose] public section
 
 section
 

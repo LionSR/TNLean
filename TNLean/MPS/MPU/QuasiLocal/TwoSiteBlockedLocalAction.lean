@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.QuasiLocal.FiniteWindowSupport
-import TNLean.MPS.MPU.QuasiLocal.TwoSiteSurjectivity
-import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalCommutatorLocality
-import TNLean.QCA.Automorphism.BlockingQCA
-import TNLean.QCA.QuasiLocal.BlockingIntervalCoordinates
-import TNLean.QCA.QuasiLocal.QuasiLocal
-import TNLean.QCA.QuasiLocal.SiteQuasiLocalCommutant
+module
+
+public import TNLean.MPS.MPU.QuasiLocal.FiniteWindowSupport
+public import TNLean.MPS.MPU.QuasiLocal.TwoSiteSurjectivity
+public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalCommutatorLocality
+public import TNLean.QCA.Automorphism.BlockingQCA
+public import TNLean.QCA.QuasiLocal.BlockingIntervalCoordinates
+public import TNLean.QCA.QuasiLocal.QuasiLocal
+public import TNLean.QCA.QuasiLocal.SiteQuasiLocalCommutant
 
 /-!
 # Exact local action after the supplied physical blocking
@@ -22,6 +24,8 @@ neighbour pair action used for the QCA support algebras.
 Source: arXiv:1703.09188, StandardForm and Appendix,
 lines 603–622 and 2300–2334.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 
