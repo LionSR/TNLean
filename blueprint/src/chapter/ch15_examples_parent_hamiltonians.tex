@@ -717,6 +717,11 @@ eigenspace.
 \begin{proof}
     \leanok
     \uses{lem:cluster_stabilizer_parent_interaction,thm:cluster_normal,thm:parent_hamiltonian_unique_gs,thm:cluster_stabilizer_unique_gs,thm:mpv_ne_zero_blk_injective,thm:aklt_polynomial_ground_state}
+    Up to a shift and a factor $2$, the Hamiltonian is a sum of commuting
+    projections, so its spectrum lies in $-N+2\{0,\ldots,N\}$. The ground space is
+    known from the parent Hamiltonian, and a single $\sigma^z$ applied to the
+    cluster state violates exactly one stabilizer.
+
     Placing the Hermitian three-site operator $-K$ on each cyclic window
     $(i, i + 1, i + 2)$ gives the Hermitian operator $-K_i$, so
     $H_{\mathrm{cluster}, N} = -\sum_i K_i$. Summing
@@ -741,16 +746,11 @@ eigenspace.
     the parity sign of $K_i$. Hence $K_i K_j = K_j K_i$, and therefore
     $P_i = \tfrac{1}{2}(\Id - K_i)$ pairwise commute as well.
 
-    Let $\{P_i\}_{i \in S}$ be any finite family of pairwise commuting
-    idempotents. By induction on $|S|$, every eigenvalue $\lambda$ of
-    $\sum_{i \in S} P_i$ is an integer $k \in \{0, \ldots, |S|\}$: for
-    $S = \varnothing$ the only eigenvalue is $0$, and for
-    $S = \{a\} \cup S'$ with $a \notin S'$ and $T = \sum_{i \in S'} P_i$,
-    if $(P_a + T)v = \lambda v$ with $v \neq 0$, then either $P_a v \neq 0$
-    and $T(P_a v) = P_a(Tv) = P_a(\lambda v - P_a v) = (\lambda - 1) P_a v$,
-    so $\lambda - 1 \in \{0, \ldots, |S'|\}$, or $P_a v = 0$ and
-    $Tv = \lambda v$, so $\lambda \in \{0, \ldots, |S'|\}$. Applying this to
-    the commuting orthogonal projectors $P_i$ in
+    The eigenvalues of a sum of $n$ commuting idempotents are integers in
+    $\{0,\ldots,n\}$, by induction on $n$. Let $P$ be one of them, $T$ the sum of
+    the others, and $(P+T)v=\lambda v$ with $v\ne0$. If $Pv\ne0$, then $Pv$ is an
+    eigenvector of $T$ with eigenvalue $\lambda-1$; if $Pv=0$, then $Tv=\lambda v$.
+    Applying this to the projections $P_i$ in
     (\ref{eq:cluster_hamiltonian_parent_sum}) shows that every eigenvalue of
     $H_{\mathrm{cluster}, N}$ equals $-N + 2k$ for some $0 \le k \le N$. In
     particular, every eigenvalue different from $-N$ is at least $-N + 2$, so
