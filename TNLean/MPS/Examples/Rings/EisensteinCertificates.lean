@@ -15,25 +15,14 @@ A worked example of the multi-block asymmetric compression theorem (P5 note,
 `Notes/OpenProblemsTN/problems/p5_asymmetric_fundamental_theorem.tex`, §7.5, Theorem 7.7) whose
 tensors, gauges and targets have entries in the Eisenstein integers `ℤ[ω]` is verified by
 deciding finitely many identities over `ℤ[ω]` and transporting them along the embedding
-`eisensteinToComplex`. This file packages the three transports that every such example needs.
+`eisensteinToComplex`. This file packages the two transports that such examples need.
 
-* `MPSTensor.MultiBlockCompression.ofEisenstein` builds, as an instance of the ring-generic
-  `MPSTensor.MultiBlockCompression.ofRing`, the compression datum of Theorem 7.7 from an
-  Eisenstein-integral gauge, its inverse, and the decided block-triangular, matched and
-  unmatched clauses of the conjugated letters; its compression pair is then read off
-  by `MPSTensor.MultiBlockCompression.left_gaugeOfMatrix` and
-  `MPSTensor.MultiBlockCompression.right_gaugeOfMatrix`.
 * `MPSTensor.isNBlkInjective_of_scaled_single` certifies injectivity at a fixed word length
   from finitely many words whose combinations are the matrix units scaled by a common nonzero
   Eisenstein integer.
 * `MPSTensor.right_intertwiner_eq_zero_of_eisenstein` and
   `MPSTensor.left_intertwiner_eq_zero_of_eisenstein` transport the intertwiner certificates of
   `AssemblyLemmas.lean` from `ℤ[ω]` to the complex numbers.
-
-## Main definitions
-
-* `MPSTensor.MultiBlockCompression.ofEisenstein`: the compression datum attached to an
-  Eisenstein-integral gauge.
 
 ## Main results
 
@@ -50,38 +39,7 @@ open scoped Matrix
 
 namespace MPSTensor
 
-variable {α : Type*} {DB : ℕ} {ι : Type*} [DecidableEq ι] {D : ι → ℕ} {S : Finset ι}
-
-/-! ### Compression data from an Eisenstein-integral gauge -/
-
-namespace MultiBlockCompression
-
-variable {B : MPTensor α (Fin DB)} {C : ∀ s, MPTensor α (Fin (D s))}
-
-/-- **A multi-block compression datum from an Eisenstein-integral gauge** (P5 note,
-Theorem 7.7, clauses (i)–(iii)). The source `B` and the targets `C s` are the images of the
-Eisenstein-integral tensors `BE` and `CE s`, the gauge `G` with inverse `Ginv` is
-Eisenstein-integral, and the three clauses are stated for the entries of the conjugated letters
-`G * BE i * Ginv` at the coordinates labelled by the block space along `coord`. -/
-noncomputable def ofEisenstein (BE : α → Matrix (Fin DB) (Fin DB) EisensteinInt)
-    (hB : ∀ i, B i = complexOfEisenstein (BE i))
-    (CE : ∀ s, α → Matrix (Fin (D s)) (Fin (D s)) EisensteinInt)
-    (hC : ∀ s i, C s i = complexOfEisenstein (CE s i)) (z : ℕ)
-    (ord : BlockIndex S z ≃ Fin (S.card + z)) (coord : BlockSpace D S z ≃ Fin DB)
-    (G Ginv : Matrix (Fin DB) (Fin DB) EisensteinInt) (hG : G * Ginv = 1) (hG' : Ginv * G = 1)
-    (htri : ∀ (i : α) (x y : BlockSpace D S z), ord y.1 < ord x.1 →
-      (G * BE i * Ginv) (coord x) (coord y) = 0)
-    (hmatched : ∀ (i : α) (s : {s // s ∈ S}) (p q : Fin (D s.val)),
-      (G * BE i * Ginv) (coord ⟨Sum.inl s, p⟩) (coord ⟨Sum.inl s, q⟩) = CE s.val i p q)
-    (hunmatched : ∀ (i : α) (t : Fin z) (p q : Fin 1),
-      (G * BE i * Ginv) (coord ⟨Sum.inr t, p⟩) (coord ⟨Sum.inr t, q⟩) = 0) :
-    MultiBlockCompression B S C :=
-  ofRing eisensteinToComplex ord coord
-    (gaugeOfRingMatrix eisensteinToComplex coord G Ginv hG hG')
-    (fun i => G * BE i * Ginv) (fun i => conjMatrix_gaugeOfRingMatrix _ coord hG hG' (hB i))
-    CE hC htri hmatched hunmatched
-
-end MultiBlockCompression
+variable {α : Type*}
 
 /-! ### Normality from scaled matrix units -/
 

@@ -35,10 +35,8 @@ three clauses of the compression data to decidable identities over `R`; the cons
 * `MPSTensor.gaugeOfMatrix`, `MPSTensor.gaugeOfRingMatrix`: the gauge attached to a bijective
   labelling and an invertible complex matrix, or an invertible matrix over `R`.
 * `MPSTensor.MultiBlockCompression.ofRing`: the compression datum from decided entrywise
-  clauses over `R`; `MPSTensor.MultiBlockCompression.ofRingBlockDiagonal` from one
-  block-diagonal letter identity over `R`.
-* `MPSTensor.oneSlot`, `MPSTensor.unitOrd`, `MPSTensor.unitCoord`: the slot set, block ordering
-  and bond coordinates of a compression with one target.
+  clauses over `R`.
+* `MPSTensor.oneSlot`: the slot set of a compression with one target.
 
 ## Main results
 
@@ -47,9 +45,7 @@ three clauses of the compression data to decidable identities over `R`; the cons
 * `MPSTensor.MultiBlockCompression.left_gaugeOfMatrix`,
   `MPSTensor.MultiBlockCompression.right_gaugeOfMatrix`: the compression pair of a slot reads
   off the rows of the matrix and the columns of its inverse at the coordinates of that slot.
-* `MPSTensor.MultiBlockCompression.remainder_eq_zero_of_offDiag`,
-  `MPSTensor.MultiBlockCompression.remainder_ofRing`,
-  `MPSTensor.MultiBlockCompression.remainder_ofRingBlockDiagonal`: the remainder vanishes when
+* `MPSTensor.MultiBlockCompression.remainder_eq_zero_of_offDiag`: the remainder vanishes when
   the letters are block diagonal in the block coordinates.
 * `MPSTensor.MultiBlockCompression.remainder_oneSlot`: the remainder of a datum with one target
   slot.
@@ -269,61 +265,6 @@ noncomputable def ofRing (ord : BlockIndex S z ≃ Fin (S.card + z))
     rw [Matrix.blockDiag'_apply, hK, Matrix.submatrix_apply, Matrix.complexOfRing_apply,
       hunmatched i t p q, map_zero, Matrix.zero_apply]
 
-variable {f} in
-/-- **The remainder of a ring-certified datum vanishes when the recorded letters are block
-diagonal**: if every `K i` vanishes off the diagonal blocks, the extension splits. -/
-theorem remainder_ofRing {ord : BlockIndex S z ≃ Fin (S.card + z)}
-    {τ : BlockSpace D S z ≃ Fin DB} {gauge : (Fin DB → ℂ) ≃ₗ[ℂ] (BlockSpace D S z → ℂ)}
-    {K : α → Matrix (Fin DB) (Fin DB) R}
-    {hK : ∀ i, conjMatrix gauge (B i) = (Matrix.complexOfRing f (K i)).submatrix τ τ}
-    {Cg : ∀ s, α → Matrix (Fin (D s)) (Fin (D s)) R}
-    {hC : ∀ s i, C s i = Matrix.complexOfRing f (Cg s i)}
-    {htri : ∀ (i : α) (x y : BlockSpace D S z), ord y.1 < ord x.1 → K i (τ x) (τ y) = 0}
-    {hmatched : ∀ (i : α) (s : {s // s ∈ S}) (p q : Fin (D s.val)),
-      K i (τ ⟨Sum.inl s, p⟩) (τ ⟨Sum.inl s, q⟩) = Cg s.val i p q}
-    {hunmatched : ∀ (i : α) (t : Fin z) (p q : Fin 1),
-      K i (τ ⟨Sum.inr t, p⟩) (τ ⟨Sum.inr t, q⟩) = 0}
-    (hoff : ∀ (i : α) (x y : BlockSpace D S z), x.1 ≠ y.1 → K i (τ x) (τ y) = 0)
-    (i : α) :
-    (ofRing f ord τ gauge K hK Cg hC htri hmatched hunmatched).remainder i = 0 :=
-  remainder_eq_zero_of_offDiag _ i fun x y hxy => by
-    change conjMatrix gauge (B i) x y = 0
-    rw [hK]
-    exact (congrArg f (hoff i x y hxy)).trans (map_zero f)
-
-/-- **A multi-block compression datum from a block-diagonal letter identity over a ring.**
-When the matrix of every letter in the block coordinates is the image of a block-diagonal matrix
-over `R` with the targets on the slots and zero on the zero slots, the clauses of
-`MultiBlockCompression.ofRing` hold for the letters read back along any labelling `τ` of the
-bond coordinates. -/
-noncomputable def ofRingBlockDiagonal (ord : BlockIndex S z ≃ Fin (S.card + z))
-    (τ : BlockSpace D S z ≃ Fin DB) (gauge : (Fin DB → ℂ) ≃ₗ[ℂ] (BlockSpace D S z → ℂ))
-    (blk : α → ∀ b : BlockIndex S z, Matrix (Fin (slotSize D b)) (Fin (slotSize D b)) R)
-    (hblk : ∀ i, conjMatrix gauge (B i) = Matrix.complexOfRing f (Matrix.blockDiagonal' (blk i)))
-    (Cg : ∀ s, α → Matrix (Fin (D s)) (Fin (D s)) R)
-    (hC : ∀ s i, C s i = Matrix.complexOfRing f (Cg s i))
-    (hmatched : ∀ (i : α) (s : {s // s ∈ S}), blk i (Sum.inl s) = Cg s.val i)
-    (hunmatched : ∀ (i : α) (t : Fin z), blk i (Sum.inr t) = 0) :
-    MultiBlockCompression B S C :=
-  ofRing f ord τ gauge (fun i => (Matrix.blockDiagonal' (blk i)).submatrix τ.symm τ.symm)
-    (fun i => by rw [hblk, Matrix.complexOfRing_submatrix, Matrix.submatrix_submatrix]; simp) Cg hC
-    (fun i => triangular_of_offDiag fun x y hxy => by
-      simp [Matrix.blockDiagonal'_apply_ne _ _ _ hxy])
-    (fun i s p q => by simp [hmatched]) fun i t p q => by simp [hunmatched]
-
-variable {f} in
-/-- The remainder of a datum with a block-diagonal letter identity vanishes. -/
-theorem remainder_ofRingBlockDiagonal {ord : BlockIndex S z ≃ Fin (S.card + z)}
-    {τ : BlockSpace D S z ≃ Fin DB} {gauge : (Fin DB → ℂ) ≃ₗ[ℂ] (BlockSpace D S z → ℂ)}
-    {blk : α → ∀ b : BlockIndex S z, Matrix (Fin (slotSize D b)) (Fin (slotSize D b)) R}
-    {hblk : ∀ i, conjMatrix gauge (B i) = Matrix.complexOfRing f (Matrix.blockDiagonal' (blk i))}
-    {Cg : ∀ s, α → Matrix (Fin (D s)) (Fin (D s)) R}
-    {hC : ∀ s i, C s i = Matrix.complexOfRing f (Cg s i)}
-    {hmatched : ∀ (i : α) (s : {s // s ∈ S}), blk i (Sum.inl s) = Cg s.val i}
-    {hunmatched : ∀ (i : α) (t : Fin z), blk i (Sum.inr t) = 0} (i : α) :
-    (ofRingBlockDiagonal f ord τ gauge blk hblk Cg hC hmatched hunmatched).remainder i = 0 :=
-  remainder_ofRing (fun i x y hxy => by simp [Matrix.blockDiagonal'_apply_ne _ _ _ hxy]) i
-
 end MultiBlockCompression
 
 end Ring
@@ -338,44 +279,5 @@ abbrev oneSlotMem : {s // s ∈ oneSlot} := ⟨(), Finset.mem_singleton_self ()�
 
 theorem eq_oneSlotMem (s : {s // s ∈ oneSlot}) : s = oneSlotMem :=
   Subtype.ext (Subsingleton.elim _ _)
-
-/-- The single target slot counts one. -/
-theorem oneSlot_card : oneSlot.card = 1 := rfl
-
-/-- The block ordering of a compression with one target: the target first, then the `z` zero
-slots in order. -/
-def unitOrd (z : ℕ) : BlockIndex oneSlot z ≃ Fin (oneSlot.card + z) where
-  toFun := Sum.elim (fun _ => Fin.castAdd z ⟨0, by rw [oneSlot_card]; exact Nat.one_pos⟩)
-    fun t => Fin.natAdd oneSlot.card t
-  invFun := Fin.addCases (fun _ => Sum.inl oneSlotMem) fun t => Sum.inr t
-  left_inv b := by
-    rcases b with s | t
-    · obtain rfl : s = oneSlotMem := eq_oneSlotMem s
-      simp only [Sum.elim_inl, Fin.addCases_left]
-    · simp only [Sum.elim_inr, Fin.addCases_right]
-  right_inv k := by
-    refine Fin.addCases (fun i => ?_) (fun t => ?_) k
-    · simp only [Fin.addCases_left, Sum.elim_inl]
-      exact congrArg (Fin.castAdd z) (Fin.ext (by have hi : (i : ℕ) < 1 := i.isLt; simp; omega))
-    · simp only [Fin.addCases_right, Sum.elim_inr]
-
-/-- The bond coordinates of a compression with one target of bond dimension `n`: the `n`
-coordinates of the target first, then the `z` zero slots in order. -/
-def unitCoord (n z : ℕ) : BlockSpace (fun _ : Unit => n) oneSlot z ≃ Fin (n + z) where
-  toFun x := Sum.rec (motive := fun b => Fin (slotSize (fun _ : Unit => n) b) → Fin (n + z))
-    (fun _ p => Fin.castAdd z p) (fun t _ => Fin.natAdd n t) x.1 x.2
-  invFun := Fin.addCases (fun p => ⟨Sum.inl oneSlotMem, p⟩) fun t => ⟨Sum.inr t, 0⟩
-  left_inv x := by
-    rcases x with ⟨s | t, p⟩
-    · obtain rfl : s = oneSlotMem := eq_oneSlotMem s
-      exact Fin.addCases_left p
-    · obtain rfl : p = 0 := Subsingleton.elim _ _
-      exact Fin.addCases_right t
-  right_inv k := by
-    refine Fin.addCases (fun p => ?_) (fun t => ?_) k
-    · dsimp only
-      rw [Fin.addCases_left]
-    · dsimp only
-      rw [Fin.addCases_right]
 
 end MPSTensor
