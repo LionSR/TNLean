@@ -6,11 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.Physical.BlockedPolar
-public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalFixedPointGroundPath
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointPeriodicStates
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointSwap
 public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalEndpoints
 import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
+import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalFixedPointGroundPath
 
 /-!
 # Mixed interpolation for arbitrary physical alphabets

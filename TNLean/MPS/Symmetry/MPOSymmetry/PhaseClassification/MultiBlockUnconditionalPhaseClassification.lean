@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.Deformation.PhysicalActionWordTupleSpan
-public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockUnconditionalRigidity
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockFusionEndpointEmbedding
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockPointwisePhaseInvariance
 import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
@@ -14,6 +13,7 @@ import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockSameGroundS
 import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
 import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockUnconditionalRigidity
 
 /-!
 # Fixed-`F` phase equivalence of multi-block MPS and its necessary condition

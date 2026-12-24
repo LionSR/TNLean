@@ -5,13 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedUnitaryGauge
-public import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
 public import TNLean.MPS.Operator.Boundary.BoundaryClosedness
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.ArbitraryPhysicalMixedInteraction
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedAdjoint
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedMPO
 import TNLean.Algebra.InstanceShortcuts
 import TNLean.MPS.Symmetry.MPOSymmetry.ParentHamiltonian.BoundaryParentHamiltonian
 import TNLean.Tactic.MatrixReciprocalSmul
 import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedUnitaryGauge
+import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
 
 /-!
 # Sharp necessity of unitary action gauges on the arbitrary-alphabet mixed path

@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.SU24Classification
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MetricPhaseClassification
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockBaseBlock
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockFrobeniusReciprocity
 
 /-!
 # There are at most two phases with `su(2)₄` symmetry

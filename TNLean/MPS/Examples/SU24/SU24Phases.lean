@@ -5,10 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.SU24.SU24RegularPentagon
-public import TNLean.MPS.Examples.SU24.SU24TYPentagon
+public import TNLean.MPS.Examples.SU24.SU24RegularLSymbols
+public import TNLean.MPS.Examples.SU24.SU24TYLSymbols
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockBlockPermutation
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockLSymbolTable
-public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.SU24PhaseClassification
+import TNLean.MPS.Examples.SU24.SU24RegularPentagon
+import TNLean.MPS.Examples.SU24.SU24TYPentagon
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.SU24PhaseClassification
 
 /-!
 # The two solutions of the coupled pentagon equation over `su(2)₄`
@@ -68,7 +71,8 @@ theorem su24RegularLSymbols_mem_coupledPentagonLocus :
     (sqrtThreeToComplex_natCast_ne_zero _) (by decide +kernel)
     (fun a b x y z i j z' i' j' ↦ by
       have h := congrArg (· * (64 : ℤ√3)) (su24RegInt_mul_inv a b x y z i j z' i' j')
-      simp only [Finset.sum_mul, ite_mul, zero_mul, show (9216 * 64 : ℤ√3) = 589824 by norm_num] at h
+      simp only [Finset.sum_mul, ite_mul, zero_mul,
+        show (9216 * 64 : ℤ√3) = 589824 by norm_num] at h
       rw [← h]
       refine Finset.sum_congr rfl fun c _ ↦ Finset.sum_congr rfl fun k _ ↦
         Finset.sum_congr rfl fun _ _ ↦ by ring)

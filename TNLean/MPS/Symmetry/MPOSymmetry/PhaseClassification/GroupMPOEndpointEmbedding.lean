@@ -7,7 +7,6 @@ module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.ExactGroupAdapter
 public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
-public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.ActionLMatrixGaugeEquiv
 public import TNLean.MPS.Symmetry.GappedPath.GappedInteractionPathComposition
 public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
 public import TNLean.MPS.Operator.Fusion.BoundaryZipper
@@ -30,6 +29,7 @@ import TNLean.MPS.Operator.ActionTensorReduction
 import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
 import TNLean.Tactic.MatrixReciprocalSmul
 import QICLean.Algebra.Combinatorics.FinSum
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.ActionLMatrixGaugeEquiv
 
 /-!
 # Injective states with an exact finite-group MPO symmetry

@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.SU24.SU24RegularPentagonIntegerSpin
+public import TNLean.MPS.Examples.SU24.SU24RegularLSymbols
+import TNLean.MPS.Examples.SU24.SU24RegularPentagonIntegerSpin
 
 /-!
 # The pentagon equation of the `F`-symbols of `su(2)₄`

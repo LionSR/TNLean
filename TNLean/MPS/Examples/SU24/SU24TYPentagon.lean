@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.SU24.SU24TYPentagonIntegerSpin
+public import TNLean.MPS.Examples.SU24.SU24TYLSymbols
+import TNLean.MPS.Examples.SU24.SU24TYPentagonIntegerSpin
 
 /-!
 # The coupled pentagon equation on `𝓜_TY`

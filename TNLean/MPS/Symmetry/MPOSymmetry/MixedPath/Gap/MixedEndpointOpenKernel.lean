@@ -7,8 +7,6 @@ module
 
 public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
 public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
-public import TNLean.MPS.ParentHamiltonian.Interaction.PeriodicInteractionSections
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointRestriction
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointSupport
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointEmbedding
 public import QICLean.Spectral.Gap.ReducingProjectionGap
@@ -19,6 +17,8 @@ public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointEx
 import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 import QICLean.ManyBody.Hamiltonian.KernelGap
 import QICLean.Spectral.Gap.WeightedPositiveKernel
+import TNLean.MPS.ParentHamiltonian.Interaction.PeriodicInteractionSections
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointRestriction
 
 /-!
 # Exact open-chain kernels of the extended mixed interaction
