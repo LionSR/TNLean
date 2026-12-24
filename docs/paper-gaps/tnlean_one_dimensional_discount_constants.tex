@@ -50,7 +50,7 @@ lines~668--679) then gives the interval bound
 $C_{\mathrm{int}}=8mR\log q+1+2C_E/\Delta\le C_0(q,R)(1+J/\Delta)$ with
 $C_0(q,R)=8C_1(q,R)R\log q+1+16N_Rq^{2(R+1)}$.
 
-\section{What is proved and the deviations}
+\section{A second choice of constants}
 
 The formalization proves the discount on the chain for every interval
 $X=[l,r)$ with the buffer $T=X^{+mR}\setminus X$, as an instance of the
@@ -133,24 +133,9 @@ printed $C_0$. Every deviation is a change of absolute constants; the
 structure of the argument, its hypotheses, and the linear dependence of the
 area-law constant on $1+J/\Delta$ are those of the note.
 
-\section{Elimination plan}
-
-None of the deviations needs a formal change: the formal constants are valid
-in place of the printed ones, and the printed ones are not sharper in any
-respect that the note uses. A revision of the note may adopt the formal
-constants (energy threshold $\Delta/2$, overlap losses $m\log2$, the tail
-term kept explicit with the three-entry $m$), or the formalization may be
-tightened to the printed ones by proving the finite-dimensional discount with
-the sharper energy coefficient $2a_j^2$ and the inequality
-$-\frac12\log(1-v)\le v$ for the overlap losses and by adding the fourth
-entry to $m$. Until then the deviations are recorded on the module docstring
-of \texttt{TNLean/MPS/AreaLaw/Entropy/BufferDiscount.lean}, in the blueprint statements of
-the buffered discount and of Theorem~A, which print the formal constants, and
-in the status table of \path{docs/formalization/one-dimensional-chain.md}.
-
 \section{The original polynomial constants}
 
-The discount also holds with the original constants
+The discount holds with the original constants
 (\ref{eq:tnlean_one_dimensional_discount_constants_source_energy_constant})--
 (\ref{eq:tnlean_one_dimensional_discount_constants_source_shell_count}).
 For the chain $I=[0,L)\cap\mathbb Z$ and natural endpoints $l,r$,
@@ -199,20 +184,13 @@ sites.\footnote{Declarations:
     \leanid{TNLean.MPS.AreaLaw.two_mul_condEntropy_interval_le_of_family_budget}
     and \leanid{TNLean.MPS.AreaLaw.chainAreaLaw_of_consecutive_terms}.}
 
-There is a separate specialization to interactions whose every nonzero
-designated support is a full window of $R+1$ consecutive sites contained
-in the chain. Only in that specialization may one replace $B$ by
-$B_{\mathrm{win}}=1+2R\log^2(e q^{R+1})$, as in
-Remark~6.3 of the one-dimensional note~\cite{TNLean2026OneDimensional}
-(\path{part1_arealaw.tex}, lines~706--709). Shorter boundary supports must
-have zero terms; separately norm-bounded terms are not combined at fixed
-$J$. The same argument then gives the absolute polynomial-range bound of
-that remark~\cite{TNLean2026OneDimensional}
-(\path{part1_arealaw.tex}, lines~736--748). Range zero and local dimension one have zero
-entropy separately. The finite-domain entropy reduction and the
-contiguous-chain restrictions on the Part~II estimates are unchanged.
+This is Remark~6.3 of the note~\cite{TNLean2026OneDimensional}
+(\path{part1_arealaw.tex}, lines~706--709). Shorter boundary supports must have
+zero terms. The same argument gives the absolute polynomial-range bound of
+that remark (lines~736--748). Range zero and local dimension one have zero
+entropy.
 
-The full-window polynomial-range bound also holds on every finite
+The polynomial-range bound also holds on every finite
 $\Lambda\subset\mathbb Z$, with the same absolute constant chosen before
 $q,R,J,\Delta,\Lambda$ and all Hamiltonian, ground-vector and region data.
 For every finite $A\subseteq\mathbb Z$, the bound is
@@ -227,7 +205,6 @@ and physical boundary cardinality, without a factor for the number of components
 This is the finite-domain full-window specialization in the remark on sharper
 constants of the note~\cite{TNLean2026OneDimensional},
 \path{part1_arealaw.tex}, lines~706--748.
-The improvement is restricted to full designated windows.
 
 \bibliographystyle{alpha}
 \bibliography{references}

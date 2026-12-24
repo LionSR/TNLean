@@ -26,165 +26,104 @@ lines~995--1010 of Ref.~\cite{Cirac2016MPDO_arXiv}, their construction gives
       \mu^{\otimes N}\widetilde UQ_N\widetilde U^\dagger,
     \label{eq:cpsv16_topological_projector_recursion_source_chain_decomposition}
 \end{align}
-where $\simeq_{\mathrm{loc.\ iso.}}$ is the local-isometry relation of
-Proposition~4.13 in Ref.~\cite{Cirac2016MPDO_arXiv}, and $\widetilde U$ is a
-sequential circuit assembled from the pairwise fusion maps.
-
-\paragraph{Local fix: rectangular vertical map.}
-The retained nonzero sectors may have smaller dimension than the original
-one-site space. The formal vertical map is therefore a rectangular
-retained-row coisometry. Local equivalence consists of exact forward and
-reconstruction identities, rather than conjugation by a square unitary. This
-point is documented in
-\path{docs/paper-gaps/cpgsv17_vertical_isometry_zero_sector.tex}.
-
-The same passage of Ref.~\cite{Cirac2016MPDO_arXiv} asserts
+where $\widetilde U$ is a sequential circuit assembled from the pairwise fusion
+maps, and
 \begin{align}
     [\mu^{\otimes N},\widetilde UQ_N\widetilde U^\dagger]
     &=0.
     \label{eq:cpsv16_topological_projector_recursion_source_commutator}
 \end{align}
-If the coefficients are independent of the positive chain length, every
-diagonal entry of each $\chi_{\alpha,\beta,\gamma}$ lies in $\{0,1\}$.
-Spectral decomposition of the terminal matrices then gives the
-length-independent form stated at lines~1013--1016 of
-Ref.~\cite{Cirac2016MPDO_arXiv}:
+If the coefficients are independent of the chain length, spectral decomposition
+of the terminal matrices gives, at lines~1013--1016,
 \begin{align}
     \rho^{(N)}(M)
     &=\sum_i\lambda_iP_i^{(N)}e^{-H_N},
     \label{eq:cpsv16_topological_projector_recursion_source_gibbs_decomposition}\\
     [P_i^{(N)},e^{-H_N}]
-    &=0.
+    &=0,
     \label{eq:cpsv16_topological_projector_recursion_source_gibbs_commutator}
 \end{align}
-Here $H_N$ is a translationally invariant commuting nearest-neighbor
-Hamiltonian, and the $P_i^{(N)}$ are orthogonal projections.
+with $H_N$ a translationally invariant commuting nearest-neighbor Hamiltonian
+and $P_i^{(N)}$ orthogonal projections. The source gives neither the recursion
+nor the types of the maps. This note supplies them.
 
-\section{The formalized recursion and all-label density decomposition}
+\section{Two corrections}
 
-Let $P_\gamma$ be terminal orthogonal projections. One pairwise fusion step is
-the direct sum
-\begin{align}
-    Q_{\alpha,\beta}
-    &=\bigoplus_\gamma
-      \chi_{\alpha,\beta,\gamma}\otimes P_\gamma.
-    \label{eq:cpsv16_topological_projector_recursion_one_layer_q}
-\end{align}
-Each $P_\gamma$ acts on the bond space of the vertically read tensor
-$M_\gamma$. The terminal matrix $\tr(M_\gamma)$ in
-Ref.~\cite{Cirac2016MPDO_arXiv} closes the horizontal operator leg and leaves
-these two bond indices. In the formalization, this matrix is the
-physical-trace transfer of $M_\gamma$. Length independence and positivity
-imply that $\chi_{\alpha,\beta,\gamma}=I$ on each retained multiplicity space,
-so $Q_{\alpha,\beta}$ is an orthogonal projection. This result is formalized
-for \leanid{MPOTensor.BNTFusionCoisometryFamily} and for the tensor-attached
-clause \leanid{MPOTensor.BNTFusionTensorClause}.
+\paragraph{Orientation of the maps.}
+The vertical map $V$ retains only the nonzero sectors, whose total dimension may
+be smaller than the one-site dimension. It is a coisometry, not a unitary; see
+\path{docs/paper-gaps/cpgsv17_vertical_isometry_zero_sector.tex}. The fusion
+maps are likewise coisometries, $U_{\alpha,\beta}U_{\alpha,\beta}^\dagger=I$;
+see \path{docs/paper-gaps/cpsv16_figure11_fusion_coisometry.tex}. In both cases
+the reverse identity uses exact reconstruction from the retained sectors.
 
-The pairwise fusion identity is the well-typed equality
+\paragraph{The terminal trace.}
+The matrix $\tr(M_\gamma)$ in the diagram defining $Q_N$ closes the horizontal
+operator leg and acts on the bond space of $M_\gamma$. It is not the one-site
+closed operator $O_1(M_\gamma)$, which closes the bond leg. The two contractions
+appear in \path{Papers/1606.00608/MPDO_Structure.png} and
+\path{Papers/1606.00608/MPDO_O_L_A_.png}, respectively. With this reading,
 \begin{align}
     U_{\alpha,\beta}\tr(M_\alpha M_\beta)U_{\alpha,\beta}^\dagger
     &=\bigoplus_\gamma
       \chi_{\alpha,\beta,\gamma}\otimes\tr(M_\gamma).
     \label{eq:cpsv16_topological_projector_recursion_one_layer_terminal_fusion}
 \end{align}
-Moreover, the coisometry identity
-$U_{\alpha,\beta}U_{\alpha,\beta}^\dagger=I$ implies that
-$U_{\alpha,\beta}^\dagger Q_{\alpha,\beta}U_{\alpha,\beta}$ is an orthogonal
-projection whenever $Q_{\alpha,\beta}$ is one.
 
-\paragraph{Local fix: terminal trace orientation.}
-The active fusion map has the retained-row orientation
-$U_{\alpha,\beta}U_{\alpha,\beta}^\dagger=I$, as recorded in
-\path{docs/paper-gaps/cpsv16_figure11_fusion_coisometry.tex}. The terminal trace
-is not the one-site closed operator $O_1(M_\gamma)$, which closes the bond leg and
-acts on the common horizontal space. The terminal factor in the diagram
-defining $Q_N$ closes the horizontal operator leg and acts on the bond space
-of $M_\gamma$. The two contractions appear separately in
-\path{Papers/1606.00608/MPDO_O_L_A_.png} and
-\path{Papers/1606.00608/MPDO_Structure.png}.
-Equation~\ref{eq:cpsv16_topological_projector_recursion_one_layer_terminal_fusion}
-uses the latter contraction.
-
-For a matrix product density operator, every terminal matrix with this
-orientation is positive semidefinite:
+The terminal matrices are positive semidefinite, which the source uses at
+lines~1010--1016 without comment. The tensor $M_\gamma$ is a compression
+$W^\dagger\widetilde MW=\omega M_\gamma$ of the vertical tensor by an isometry
+$W$, with $\omega>0$. Summing over equal horizontal indices gives
 \begin{align}
-    \tr(M_\gamma)
-    &\geq 0.
+    \omega\tr(M_\gamma)
+    &=W^\dagger\rho^{(1)}(M)W
+     \geq0.
     \label{eq:cpsv16_topological_projector_recursion_terminal_positivity}
 \end{align}
-The tensor $M_\gamma$ is a compression $W^\dagger\widetilde MW=\omega M_\gamma$ of the
-vertical tensor by an isometry $W$, with $\omega>0$. Summing over equal horizontal
-indices gives $\omega\tr(M_\gamma)=W^\dagger\rho^{(1)}(M)W\geq0$. This is
+This is
 \leanid{MPOTensor.CPSVVerticalDecomposition.physTraceTransfer_tensor_posSemidef}.
-It supplies the positivity required for the spectral decomposition at
-lines~1010--1016 of Ref.~\cite{Cirac2016MPDO_arXiv}, but it does not assert
-that the terminal matrices are projections.
 
-The pairwise construction has been iterated along an arbitrary finite chain
-with a fixed initial label. For total chain length $N\geq1$, the
-appended-label list has length $N-1$; below, $Q_N$ and $W_N$ are indexed by
-this total length. A fusion history $h$ records the intermediate labels and
-multiplicity indices. Its weight $w(h)$ is the product of the selected
-diagonal entries of the structure matrices, and its terminal space is the
-bond space of its final label $\gamma(h)$. The resulting recursively typed
-operator is
+\section{The recursion}
+
+Fix the labels $\alpha,\beta_1,\ldots,\beta_{N-1}$ of the $N$ sites. A fusion
+history $h$ records the intermediate labels and multiplicity indices. Its weight
+$w(h)$ is the product of the selected diagonal entries of the matrices $\chi$,
+and $\gamma(h)$ is its final label. For matrices $P_\gamma$ on the terminal
+spaces, put
 \begin{align}
     Q_N(P)
     &=\bigoplus_h w(h)P_{\gamma(h)}.
     \label{eq:cpsv16_topological_projector_recursion_recursive_q}
 \end{align}
-
-The sequential product of active fusion coisometries is formalized together
-with its coisometry identity. It maps every letter of the left-associated
-product tensor to
-Eq.~\ref{eq:cpsv16_topological_projector_recursion_recursive_q}, with terminal
-block $P_\gamma=M_\gamma^{i,j}$. Summing over equal physical indices proves
-the fixed-label terminal-trace identity
+Let $W_N$ be the sequential product of the fusion coisometries. It is a
+coisometry and
 \begin{align}
     W_N\tr(M_{\alpha,\boldsymbol\beta})W_N^\dagger
     &=Q_N((\tr(M_\gamma))_\gamma).
     \label{eq:cpsv16_topological_projector_recursion_fixed_label_trace}
 \end{align}
-Under length independence, every history weight is one. Consequently,
-$Q_N(P)$ is an orthogonal projection whenever every $P_\gamma$ is an
-orthogonal projection. The source embedding $\widetilde U_N$ is
-$W_N^\dagger$, the adjoint of this retained-row coisometry. Exact reverse
-fusion uses the active-support reconstruction in Appendix~C.4,
-lines~2020--2029, of Ref.~\cite{Cirac2016MPDO_arXiv}, as documented in
-\path{docs/paper-gaps/cpsv16_figure11_fusion_coisometry.tex}.
+If the coefficients are independent of the length, every diagonal entry of
+$\chi_{\alpha,\beta,\gamma}$ is $0$ or $1$, and every retained history has weight
+one. Then $Q_N(P)$ is an orthogonal projection whenever every $P_\gamma$ is.
 
-The vertical canonical form has also been assembled over every initial label
-and multiplicity coordinate. For a sitewise configuration
-$c=((\alpha_n,q_n))_{n=0}^{N-1}$, define
+Now let $c=((\alpha_n,q_n))_{n=0}^{N-1}$ run over the configurations of labels
+and copy indices, with
 \begin{align}
     m(c)
-    &=\prod_{n=0}^{N-1}(\mu_{\alpha_n})_{q_n,q_n}.
+    &=\prod_{n=0}^{N-1}(\mu_{\alpha_n})_{q_n,q_n}
     \label{eq:cpsv16_topological_projector_recursion_chain_weight}
 \end{align}
-The first label is the initial label in the recursion, and the remaining
-$N-1$ labels form the appended list. If $W_{N,c}$ is the resulting
-retained-row sequential coisometry, define
+the corresponding diagonal entry of $\mu^{\otimes N}$. Let $W_{N,c}$ and
+$Q_{N,c}=Q_N((\tr(M_\gamma))_\gamma)$ be the maps for the labels of $c$, and
+define
 \begin{align}
-    Q_{N,c}
-    &=Q_N((\tr(M_\gamma))_\gamma).
-    \label{eq:cpsv16_topological_projector_recursion_configuration_terminal_q}
-\end{align}
-The retained density block is
-\begin{align}
-    D_{N,c}
-    &=m(c)W_{N,c}^\dagger Q_{N,c}W_{N,c}.
+    R_N
+    &=\bigoplus_c m(c)W_{N,c}^\dagger Q_{N,c}W_{N,c}.
     \label{eq:cpsv16_topological_projector_recursion_retained_density_block}
 \end{align}
-Thus the embedding $\widetilde U$ in
+Thus $\widetilde U$ in
 Eq.~\ref{eq:cpsv16_topological_projector_recursion_source_chain_decomposition}
-is the adjoint $W_{N,c}^\dagger$ of the coisometry used in the formalization.
-This orientation agrees with
-\path{docs/paper-gaps/cpsv16_figure11_fusion_coisometry.tex}.
-
-Let $V$ be the rectangular vertical coisometry of Proposition~4.13 in
-Ref.~\cite{Cirac2016MPDO_arXiv}, and let $R_N$ be the direct sum of the blocks
-in Eq.~\ref{eq:cpsv16_topological_projector_recursion_retained_density_block}
-over all configurations $c$. For every $N>0$, the formalization proves
+is $W_{N,c}^\dagger$ on the block $c$. For every $N>0$,
 \begin{align}
     V^{\otimes N}\rho^{(N)}(M)(V^{\otimes N})^\dagger
     &=R_N,
@@ -193,31 +132,14 @@ over all configurations $c$. For every $N>0$, the formalization proves
     &=\rho^{(N)}(M).
     \label{eq:cpsv16_topological_projector_recursion_all_label_density_reverse}
 \end{align}
-
-\paragraph{Local fix: rectangular vertical map.}
-The reverse identity
-Eq.~\ref{eq:cpsv16_topological_projector_recursion_all_label_density_reverse}
-uses the exact one-site reconstruction from the retained nonzero sectors in
-Proposition~4.13 and Appendix~C.4, lines~2020--2029, of
-Ref.~\cite{Cirac2016MPDO_arXiv}. It does not require full support or a square
-unitary. The rectangular zero-sector issue is documented in
-\path{docs/paper-gaps/cpgsv17_vertical_isometry_zero_sector.tex}.
-Equation~\ref{eq:cpsv16_topological_projector_recursion_chain_weight} is
-exactly the selected diagonal coefficient of $\mu^{\otimes N}$. Hence
-Eqs.~\ref{eq:cpsv16_topological_projector_recursion_all_label_density_forward}
-and~\ref{eq:cpsv16_topological_projector_recursion_all_label_density_reverse}
-prove the density identity at line~999 of
-Ref.~\cite{Cirac2016MPDO_arXiv}, with source chain length $N$ and no additional
-compatibility hypothesis.
-
-The assembled operator is
-\leanid{MPOTensor.BNTFusionTensorClause.topologicalDensityOperatorSucc}. Its
-argument is one less than the positive source chain length. Both identities are
+This is
+Eq.~\ref{eq:cpsv16_topological_projector_recursion_source_chain_decomposition}
+with no further hypothesis. The theorem is
 \leanid{MPOTensor.BNTFusionTensorClause.hasTopologicalDensityDecomposition}.
 
-\section{The all-label commutator}
+\section{The commutator and the spectral form}
 
-In the same all-label coordinates, define
+Put
 \begin{align}
     A_N
     &=\bigoplus_c m(c)I_c,
@@ -226,106 +148,36 @@ In the same all-label coordinates, define
     &=\bigoplus_c W_{N,c}^\dagger Q_{N,c}W_{N,c}.
     \label{eq:cpsv16_topological_projector_recursion_recursive_factor}
 \end{align}
-The retained operator is $R_N=A_NT_N$. Within each copy-configuration block,
-$A_N$ is a scalar multiple of the identity. Direct-sum multiplication
-therefore gives
-\begin{align}
-    A_NT_N
-    &=T_NA_N.
-    \label{eq:cpsv16_topological_projector_recursion_density_commutator}
-\end{align}
-This proves the source commutator in
-Eq.~\ref{eq:cpsv16_topological_projector_recursion_source_commutator} for
-every positive chain length, without length independence or a
-caller-supplied compatibility condition. The two factors are
-\leanid{MPOTensor.BNTFusionTensorClause.topologicalMultiplicityWeightFactorSucc}
-and
-\leanid{MPOTensor.BNTFusionTensorClause.topologicalRecursiveFactorSucc}.
+Then $R_N=A_NT_N$. On each block $c$ the operator $A_N$ is a scalar, so
+$A_NT_N=T_NA_N$. This is
+Eq.~\ref{eq:cpsv16_topological_projector_recursion_source_commutator} for every
+$N>0$, without length independence.
 
-\section{The terminal spectral refinement}
-
-Fix the BNT fusion clause obtained from the renormalization fixed point. The
-length-independence hypothesis concerns the positive trace-power coefficients of
-this clause.
-
-For each terminal label $\gamma$, define $K_\gamma=\tr(M_\gamma)$. Since
-$K_\gamma$ is positive semidefinite, it has a spectral decomposition
-\begin{align}
-    K_\gamma
-    &=\sum_k\lambda_{\gamma,k}E_{\gamma,k},
-    \label{eq:cpsv16_topological_projector_recursion_terminal_spectral_decomposition}\\
-    \lambda_{\gamma,k}
-    &\geq0.
-    \label{eq:cpsv16_topological_projector_recursion_terminal_eigenvalue_positivity}
-\end{align}
-The operators
-$E_{\gamma,k}$ are rank-one orthogonal projections.
-
-Extend $E_{\gamma,k}$ by zero on all other terminal labels, and transport it
-through the recursive fusion histories and the adjoint sequential
-coisometries. The all-label assembly gives operators
-$P_{\gamma,k}^{(N)}$ satisfying
-\begin{align}
-    (P_{\gamma,k}^{(N)})^\dagger
-    &=P_{\gamma,k}^{(N)},
-    \label{eq:cpsv16_topological_projector_recursion_refined_projector_self_adjoint}\\
-    (P_{\gamma,k}^{(N)})^2
-    &=P_{\gamma,k}^{(N)},
-    \label{eq:cpsv16_topological_projector_recursion_refined_projector_idempotent}\\
-    P_{\gamma,k}^{(N)}P_{\delta,\ell}^{(N)}
-    &=0
-    \quad\text{if }(\gamma,k)\neq(\delta,\ell).
-    \label{eq:cpsv16_topological_projector_recursion_refined_projector_orthogonality}
-\end{align}
-For every positive chain length,
+Assume length independence. The spectral decomposition
+$\tr(M_\gamma)=\sum_k\lambda_{\gamma,k}E_{\gamma,k}$ has $\lambda_{\gamma,k}\geq0$
+and rank-one orthogonal projections $E_{\gamma,k}$. Extend $E_{\gamma,k}$ by zero
+to the other terminal labels and transport it through the recursion. This gives
+mutually orthogonal projections $P_{\gamma,k}^{(N)}$ with
 \begin{align}
     T_N
     &=\sum_{\gamma,k}\lambda_{\gamma,k}P_{\gamma,k}^{(N)},
     \label{eq:cpsv16_topological_projector_recursion_terminal_spectral_refinement}\\
     [A_N,P_{\gamma,k}^{(N)}]
-    &=0,
-    \label{eq:cpsv16_topological_projector_recursion_projector_weight_commutator}\\
-    R_N
-    &=\sum_{\gamma,k}
-      \lambda_{\gamma,k}A_NP_{\gamma,k}^{(N)}.
-    \label{eq:cpsv16_topological_projector_recursion_terminal_density_refinement}
+    &=0.
+    \label{eq:cpsv16_topological_projector_recursion_projector_weight_commutator}
 \end{align}
-This refinement is one of the conclusions of
-\leanid{MPOTensor.IsRFPViaTS.exists_topologicalGibbsDecomposition}.
 
-\section{Physical-space completion and chain-length boundary}
+\section{Conclusion}
 
-The all-label density identity corresponding to
-Eq.~\ref{eq:cpsv16_topological_projector_recursion_source_chain_decomposition},
-the commutator in
-Eq.~\ref{eq:cpsv16_topological_projector_recursion_source_commutator}, and the
-terminal spectral refinement in
-Eq.~\ref{eq:cpsv16_topological_projector_recursion_terminal_spectral_refinement}
-are combined with an explicit commuting nearest-neighbor Hamiltonian on the
-retained vertical space. For every chain length $N\geq2$, the two-site
-interaction is the logarithmic multiplicity energy on its first site tensored
-with the identity on its second site. Its periodic translates are diagonal
-and commute, and their negative exponential is $\mu^{\otimes N}$. The
-terminal spectral family has cardinality at most the physical one-site
-dimension $d$ and is extended by zero to exactly $d$ indices. This proves the
-retained-coordinate analogue of
+For $N\geq2$, $A_N=\mu^{\otimes N}$ is the exponential of a commuting
+nearest-neighbor Hamiltonian, and the decomposition extends from the retained
+sectors to the physical space by zero energy on the complement; see
+\path{docs/paper-gaps/cpsv16_topological_gibbs_physical_complement.tex}. This
+gives
 Eqs.~\ref{eq:cpsv16_topological_projector_recursion_source_gibbs_decomposition}
-and~\ref{eq:cpsv16_topological_projector_recursion_source_gibbs_commutator}.
-
-The adjoint retained-row map reconstructs the physical density operator from
-this analogue. Extending the retained one-site energy by zero on the orthogonal
-physical complement gives a finite physical-space Hamiltonian, and transporting
-the retained projectors through the adjoint sitewise coisometry gives physical
-projectors. This completes the source decomposition for every chain length
-$L\geq2$, again in
-\leanid{MPOTensor.IsRFPViaTS.exists_topologicalGibbsDecomposition}.
-The complementary-subspace construction is recorded in
-\path{docs/paper-gaps/cpsv16_topological_gibbs_physical_complement.tex}.
-
-Ref.~\cite{Cirac2016MPDO_arXiv} defines the local term on two spins but gives no
-separate convention for a one-site periodic chain. Thus the physical-space
-theorem covers precisely the source-defined range $L\geq2$; no length-one
-statement is asserted. This boundary is recorded in
+and~\ref{eq:cpsv16_topological_projector_recursion_source_gibbs_commutator} as
+\leanid{MPOTensor.IsRFPViaTS.exists_topologicalGibbsDecomposition}. The source
+defines the Hamiltonian only for $N\geq2$; see
 \path{docs/paper-gaps/cpsv16_topological_gibbs_length_one.tex}.
 
 \bibliographystyle{alpha}

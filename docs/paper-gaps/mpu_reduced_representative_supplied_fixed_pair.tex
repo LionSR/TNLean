@@ -10,234 +10,94 @@
 \maketitle
 \gapnote{scope-restriction}{resolved}
 
-\section{Source statement and derivation of the fixed pair}
+\section{Source statement}
 
-Proposition~IV.5 of Cirac--P\'erez-Garc\'ia--Schuch--Verstraete considers a
-continuous tensor-valued map
-$[0,1]\ni x\mapsto\mathcal W(x)$. Each tensor generates an MPU but need not be
-in canonical form. The proposition states that the ranks $r(x)$ and $\ell(x)$
-of the associated simple tensors are constant
-\cite[Proposition~IV.5]{Cirac2017MPU}.
-
-The proof first fixes one tensor $\mathcal W$ generating an MPU. From the MPU
-property alone, after blocking $D^4$ sites, it concludes that the blocked
-canonical form is simple and that its transfer operator has rank one. As a
-completely positive map, this transfer operator has the form
+Proposition~IV.5 of Ref.~\cite{Cirac2017MPU} considers a continuous map
+$[0,1]\ni x\mapsto\mathcal W(x)$ into tensors generating MPUs, not necessarily
+in canonical form, and states that the ranks $r(x)$ and $\ell(x)$ of the
+associated simple tensors are constant. Its proof fixes one tensor $\mathcal W$
+of physical dimension $d$ and bond dimension $D$, blocks $D^4$ sites, and uses
+that the normalized transfer operator
+\cite[lines~336--340]{Cirac2017MPU} then has rank one:
 \begin{align}
-    X &\longmapsto \tr(LX)\,R.
+    \widehat E_W(X)
+    =d^{-1}\sum_{i,j}W^{ij}X(W^{ij})^\dagger
+    &=\tr(LX)\,R,
     \label{eq:mpu_reduced_representative_supplied_fixed_pair_rank_one_transfer}
 \end{align}
-Here $L\succeq0$ and $R\succeq0$ are positive semidefinite left and right fixed
-points normalized by
-\begin{align}
-    \tr(LR) &= 1.
-    \label{eq:mpu_reduced_representative_supplied_fixed_pair_trace_normalization}
-\end{align}
-
-The source then reads from the displayed factorization through an isometry
-$V$ that the tensor absorbs the support projections on both sides. If $P$ and
-$Q$ are the orthogonal projections onto the supports of $L$ and $R$,
-respectively, then
-\begin{align}
-    \mathcal WP
-        &=\mathcal W,
-    \label{eq:mpu_reduced_representative_supplied_fixed_pair_right_absorption}\\
-    Q\mathcal W
-        &=\mathcal W.
-    \label{eq:mpu_reduced_representative_supplied_fixed_pair_left_absorption}
-\end{align}
-The argument in Ref.~\cite{Cirac2017MPU} treats the rank-one transfer formula,
-positive semidefiniteness, trace normalization, and two-sided support
-absorption as consequences of blocking an arbitrary MPU tensor.
-% Source lines: paper_v2.tex 747--756. The isometry $V$ is the one displayed in
-% the figure IV_index1.png referenced at paper line 754.
-
-\section{The formal scope issue}
-
-The transfer normalization must be distinguished from the missing existence
-argument. If $d_W>0$ is the physical dimension of $W$, the paper uses
-\begin{align}
-    \widehat E_W(X) &= d_W^{-1}\sum_{i,j}W^{ij}X(W^{ij})^\dagger,
-    \label{eq:mpu_fixed_pair_normalized_transfer}
-\end{align}
-as specified in its definition of the transfer operator
-\cite[lines~336--340]{Cirac2017MPU}. Thus the fixed-pair equation derived
-in the source is $\widehat E_W(X)=\tr(LX)R$. The corresponding
-unnormalized map is $E_W(X)=d_W\tr(LX)R$.
-
-Let $T$ be the reduced projection associated to the support projections of
-$L$ and $R$. Normalized compression preserves the same pair:
-\begin{align}
-    \widehat E_{TWT}(X) &=\tr\!\bigl((TLT)X\bigr)\,TRT.
-    \label{eq:mpu_fixed_pair_normalized_compression}
-\end{align}
-This identity is formalized independently of the construction of $L$ and
-$R$.\footnote{Formal declaration:
-\leanid{MPOTensor.transferMap_normalizedFlattening_reducedProjection}.}
-The distinction between $E_W$ and $\widehat E_W$ is a normalization
-convention, not an additional hypothesis on the MPU. The unnormalized
-compression theorem remains a valid conditional matrix identity, but its
-fixed-pair hypothesis is not the paper's normalized fixed-pair equation.
-
-The formal reduced-representative calculation starts after this source
-derivation. It assumes the fixed pair and its consequences explicitly rather
-than deriving them. In letterwise notation, it assumes
+with $L,R\succeq0$ and $\tr(LR)=1$. It reads from a displayed factorization
+through an isometry that the tensor absorbs the projections $P$ and $Q$ onto
+the supports of $L$ and $R$:
 \begin{align}
     W^{ij}P
         &=W^{ij},
-    \label{eq:mpu_reduced_representative_supplied_fixed_pair_letterwise_right_absorption}\\
+    &
     QW^{ij}
-        &=W^{ij},
-    \label{eq:mpu_reduced_representative_supplied_fixed_pair_letterwise_left_absorption}
+        &=W^{ij}.
+    \label{eq:mpu_reduced_representative_supplied_fixed_pair_absorption}
 \end{align}
-together with the rank-one transfer identity
-\begin{align}
-    E_W(X) &= \tr(LX)\,R,
-    \label{eq:mpu_reduced_representative_supplied_fixed_pair_assumed_transfer}
-\end{align}
-the inequalities $L,R\succeq0$, and the normalization in
-Eq.~\ref{eq:mpu_reduced_representative_supplied_fixed_pair_trace_normalization}.
-The formal statements do not infer any of these assumptions from the bare MPU
-predicate. The module docstring states this limitation directly: all
-fixed-point and support hypotheses are explicit.
+% Source lines: paper_v2.tex 747--756.
+These facts must be derived from the MPU property; assuming them would restrict
+the proposition to tensors already equipped with such a pair.
 
-Starting from the supplied pair, the formal results prove the remainder of the
-source argument. Let $T=\widetilde P$ be the reduced projection constructed
-from $P$ and $Q$, and define the reduced tensor by
-\begin{align}
-    \widetilde W^{ij} &= TW^{ij}T.
-    \label{eq:mpu_reduced_representative_supplied_fixed_pair_reduced_tensor}
-\end{align}
-This reduced tensor generates the same periodic MPO at every system size. Its
-transfer operator has the compressed rank-one formula with left and right
-fixed matrices $TLT$ and $TRT$. Compression preserves the normalization:
-\begin{align}
-    \tr\!\left((TLT)(TRT)\right) &= 1.
-    \label{eq:mpu_reduced_representative_supplied_fixed_pair_compressed_normalization}
-\end{align}
+\section{Derivation of the fixed pair}
 
-Choose isometric coordinates $V$ satisfying
-\begin{align}
-    V^\dagger V &= I,
-    \label{eq:mpu_reduced_representative_supplied_fixed_pair_isometry}\\
-    VV^\dagger &= T.
-    \label{eq:mpu_reduced_representative_supplied_fixed_pair_isometry_range}
-\end{align}
-In these coordinates, both $V^\dagger LV$ and $V^\dagger RV$ are positive
-definite.
-
-The restriction is substantive. The source obtains the fixed pair by blocking
-$D^4$ sites and using the simple canonical-form structure of the blocked
-tensor. The unblocked tensor, or an arbitrary representative of it, does not
-carry such a pair without this construction. Until that supplier is
-formalized, the formal statements apply only to tensors already equipped with
-the fixed pair. The source conclusion, by contrast, applies to every MPU tensor
-after blocking.
-
-\section{Affected declarations}
-
-The declaration
-\leanid{MPOTensor.mpo_virtualSandwich_reducedProjection_eq} assumes that $P$ is
-an orthogonal projection and assumes the letterwise absorptions in
-Eqs.~\ref{eq:mpu_reduced_representative_supplied_fixed_pair_letterwise_right_absorption}
-and
-\ref{eq:mpu_reduced_representative_supplied_fixed_pair_letterwise_left_absorption}.
-The unnormalized declaration
-\leanid{MPOTensor.transferMap_virtualSandwich_reducedProjection} assumes the
-rank-one transfer formula for $E_W$ in
-Eq.~\ref{eq:mpu_reduced_representative_supplied_fixed_pair_assumed_transfer}.
-The normalized declaration instead assumes
-$\widehat E_W(X)=\tr(LX)R$ and proves
-(\ref{eq:mpu_fixed_pair_normalized_compression}).
-
-The declarations
-\leanid{MPOTensor.trace_compressed_fixed_pair_reducedProjection} and
-\leanid{MPOTensor.compressed_fixed_pair_posDef_reducedProjection} assume,
-respectively, that $P$ and $Q$ are orthogonal projections, that $L$ and $R$
-satisfy the two-sided support absorptions, and that $\tr(LR)=1$; and that
-$L,R\succeq0$ have support projections $P,Q$. The latter declaration also
-assumes an isometry $V$ onto the range of $T$.
-
-The comparison declaration
-\leanid{MPOTensor.virtualSandwich_hat_eq_reducedProjection} assumes that $P$ is
-an orthogonal projection, that the factor equations
-\begin{align}
-    XL &= P,
-    \label{eq:mpu_reduced_representative_supplied_fixed_pair_left_factor}\\
-    RZ &= Q,
-    \label{eq:mpu_reduced_representative_supplied_fixed_pair_right_factor}\\
-    PQY &= T.
-    \label{eq:mpu_reduced_representative_supplied_fixed_pair_reduced_right_factor}
-\end{align}
-hold, and that the tensor satisfies the letterwise absorptions. The rank
-equalities
-\leanid{MPOTensor.rightRank_hat_eq_reducedProjection} and
-\leanid{MPOTensor.leftRank_hat_eq_reducedProjection} use the same supplied
-data and additionally assume that $X$, $Z$, and $Y$ are invertible.
-
-Finally, the matrix-level theorem
-\leanid{Matrix.exists_units_supportInvExtension_reducedProjection_rightFactor}
-from the QICLean companion library assumes only $L,R\succeq0$. It supplies invertible ambient support-inverse
-extensions $X$ and $Z$, together with an invertible right factor $Y$ satisfying
-Eq.~\ref{eq:mpu_reduced_representative_supplied_fixed_pair_reduced_right_factor};
-it does not assume a fixed-point identity, trace normalization, or support
-absorption.
-
-\section{Elimination plan}
-
-Removing the restriction requires formalizing the missing supplier. This
-supplier must block an arbitrary MPU tensor to $D^4$ sites, construct the
-two-projection Jordan decomposition of the resulting support projections, and
-prove the isometric factorization that yields both the letterwise absorptions
-and the rank-one transfer formula with positive semidefinite normalized fixed
-points.
-
-This work is tracked by \ghissue{6137} and \ghissue{6022}.
-The former constructs and transports the reduced representative and supplies
-the positive fixed pair with letterwise absorptions for the common blocked
-tensor. The latter covers the full continuity-index route containing
-Proposition~IV.5 of Ref.~\cite{Cirac2017MPU}. Until both obligations are
-resolved, no formal statement may infer the fixed pair or the absorption
-identities from the bare MPU predicate.
-
-\section{Construction of the supplier}
-
-The supplier is now formalized for every tensor generating an MPU with
-nonzero physical dimension. After blocking $k\geq D^2$ sites, the normalized
-transfer matrix of the block is the stabilized rank-one projector
-$|\rho)(\Phi|$ with $(\Phi|\rho)=1$. For a Kraus family
-$A_1,\dots,A_n$ with such a transfer matrix, the explicit matrices
+Block $k\geq D^2$ sites. The normalized transfer matrix of the block is a
+rank-one projector. Let $A_1,\dots,A_n$ be the letters of the block, scaled so
+that $\widehat E_W(X)=\sum_aA_aXA_a^\dagger$. Then
 \begin{align}
     R &= \sum_a A_aA_a^\dagger, &
     L &= (\tr R)^{-1}\sum_a A_a^\dagger A_a
     \label{eq:mpu_reduced_representative_supplied_fixed_pair_1}
 \end{align}
-are positive semidefinite and give the rank-one formula
-\eqref{eq:mpu_reduced_representative_supplied_fixed_pair_rank_one_transfer}.
-The two absorptions follow without an isometric factorization: $L(I-P)=0$
-makes $\sum_a\bigl(A_a(I-P)\bigr)\bigl(A_a(I-P)\bigr)^\dagger$ vanish, and
-$(I-Q)R=0$ makes $\sum_a\bigl((I-Q)A_a\bigr)\bigl((I-Q)A_a\bigr)^\dagger$
-vanish. The trace normalization
-\eqref{eq:mpu_reduced_representative_supplied_fixed_pair_trace_normalization}
-is not needed for the remaining steps of Proposition~IV.5: the reduced
-tensor on the range of $\widetilde P$ is gauged to canonical form II by a
-congruence $S$ with $S^\dagger S=J^\dagger LJ$ and $SJ^\dagger RJS^\dagger$
-diagonal, and canonical form II then fixes the normalization of its own fixed
-matrix.
+are positive semidefinite and satisfy
+(\ref{eq:mpu_reduced_representative_supplied_fixed_pair_rank_one_transfer}).
+The absorptions follow without the isometric factorization. Since $L(I-P)=0$,
+the positive matrix
+$\sum_a\bigl(A_a(I-P)\bigr)^\dagger\bigl(A_a(I-P)\bigr)$ vanishes, so
+$A_aP=A_a$; since $(I-Q)R=0$, the positive matrix
+$\sum_a\bigl((I-Q)A_a\bigr)\bigl((I-Q)A_a\bigr)^\dagger$ vanishes, so
+$QA_a=A_a$.
 
-The supplied-pair lemmas of this note remain stated with explicit
-hypotheses; they are reusable steps that the constructed supplier
-discharges. Proposition~IV.5 itself is formalized with the source's
-hypothesis set.
+\section{The reduced representative}
 
-\section{Verdict}
+Let $T$ be the reduced projection built from $P$ and $Q$, and put
+$\widetilde W^{ij}=TW^{ij}T$. By
+(\ref{eq:mpu_reduced_representative_supplied_fixed_pair_absorption}) this
+tensor generates the same periodic operators as $W$, and
+\begin{align}
+    \widehat E_{\widetilde W}(X) &=\tr\!\bigl((TLT)X\bigr)\,TRT,
+    &
+    \tr\!\left((TLT)(TRT)\right) &= \tr(LR).
+    \label{eq:mpu_fixed_pair_normalized_compression}
+\end{align}
+If $V$ is an isometry onto the range of $T$, then $V^\dagger LV$ and
+$V^\dagger RV$ are positive definite
+(\leanid{MPOTensor.mpo_virtualSandwich_reducedProjection_eq},
+\leanid{MPOTensor.transferMap_normalizedFlattening_reducedProjection},
+\leanid{MPOTensor.trace_compressed_fixed_pair_reducedProjection},
+\leanid{MPOTensor.compressed_fixed_pair_posDef_reducedProjection}).
+The two source ranks do not change under the reduction
+(\leanid{MPOTensor.rightRank_hat_eq_reducedProjection},
+\leanid{MPOTensor.leftRank_hat_eq_reducedProjection}); the comparison uses
+invertible $X,Y,Z$ with $XL=P$, $RZ=Q$ and $PQY=T$, which exist for all
+$L,R\succeq0$
+(\leanid{Matrix.exists_units_supportInvExtension_reducedProjection_rightFactor}).
 
-\textbf{Verdict: scope restriction, resolved.} The reduced-representative
-lemmas take the positive fixed pair and the support absorptions as
-hypotheses, which is narrower than the argument in
-Ref.~\cite{Cirac2017MPU}. The construction described above derives these
-hypotheses from the MPU property after blocking, so the restriction no longer
-limits any source statement.
+On the range of $T$, choose an invertible $S$ with $S^\dagger S=V^\dagger LV$
+and $SV^\dagger RVS^\dagger$ diagonal. Conjugation by $S$ brings the reduced
+tensor to canonical form II, which fixes the normalization of its fixed matrix,
+so $\tr(LR)=1$ is not needed separately.
+
+\section{The proposition}
+
+These lemmas take the fixed pair and the absorptions as hypotheses, and
+(\ref{eq:mpu_reduced_representative_supplied_fixed_pair_1}) discharges them for
+every tensor generating an MPU with positive physical dimension.
+Proposition~IV.5 is proved with the source's hypotheses in
+\doclink{TNLean/MPS/MPU/Index/GeneralIndexContinuity}:
+the ranks of the simple tensors attached to a continuous family of MPU tensors
+are constant.
 
 \bibliographystyle{alpha}
 \bibliography{references}

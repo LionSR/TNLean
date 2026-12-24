@@ -19,7 +19,7 @@ first.
 
 - **elan**, the Lean version manager. Once it is installed, running any Lean
   command inside the repository installs the toolchain pinned in
-  `lean-toolchain` (`leanprover/lean4:v4.35.0-rc3`) automatically — you do not
+  `lean-toolchain` automatically — you do not
   need to install Lean yourself or match a version by hand.
 - **VS Code** with the Lean 4 extension. This is what the project is
   developed with; it gives you the interactive goal view, hover information,
@@ -60,7 +60,7 @@ lake build
 ```
 
 What to expect: Mathlib itself comes from the cache and does not recompile.
-TNLean's own several-hundred modules are not distributed as a cache and
+TNLean's own several thousand modules are not distributed as a cache and
 compile locally; a full build takes a while the first time (subsequent
 builds only recompile what you changed). `lake build` with no arguments
 builds the default target, which is the whole `TNLean` library; you can also
@@ -153,8 +153,8 @@ If your goal is to understand the fundamental theorem of matrix product
 states, this is a concrete path through the source, in reading order,
 alongside the corresponding blueprint chapters:
 
-1. `QICLean/Kraus/Word.lean` (in the QICLean dependency) — `MPSTensor`,
-   `Kraus.evalWord`. The basic objects: a tensor is a family of matrices,
+1. `TNLean/MPS/Tensor.lean` — `MPSTensor`, and `QICLean/Kraus/Word.lean` (in
+   the QICLean dependency) — `Kraus.evalWord`. The basic objects: a tensor is a family of matrices,
    and a word evaluates to a matrix product.
 2. `TNLean/MPS/Tensor/Defs.lean` — `MPTensor.mpv` (the matrix-product-vector
    coefficient), `MPTensor.SameMPV`, `MPTensor.GaugeEquiv`. What it means

@@ -108,16 +108,11 @@ operation is an actual isometry on the compressed input, and no physical
 amplitude is discarded by choosing those input coordinates.
 
 \section{Conclusion}
-The mixed factorization now covers every blocked tensor on its actual
+The mixed factorization covers every blocked tensor on its actual
 polar support, with no injectivity assumption. The full-input theorems
-remain useful specializations for injective blocks. The same mixed
-factorization predicate handles arbitrary finite input dimension, so
-no second isometry notion or support representation is introduced.
-The corrected support-domain theorem is proved, so the local repair is
-resolved. The false-source record and the witness in
-(\ref{eq:mswc24_ghz_polar}) remain: the printed full-input pseudoinverse
-claim is not established, and the unreduced polar map is only a partial
-isometry.\footnote{Formal
+are the special case of injective blocks. By the witness in
+(\ref{eq:mswc24_ghz_polar}) the printed full-input pseudoinverse claim is
+false, and the unreduced polar map is only a partial isometry.\footnote{Formal
     declarations: \leanid{MPSPreparation.exists_mixed_sequential_polar_support_of_split}
     and \leanid{MPSPreparation.exists_mixed_sequential_polar_support} in
     \doclink{TNLean/MPS/Preparation/Polar/MixedSequentialSupport}.}
