@@ -85,6 +85,30 @@ theorem IsViabilityImproving.of_le {J : Finset (Fin L)}
     IsViabilityImproving J W Thi Tlo Delta' := fun S delta hS hdelta ↦
   (h S delta hS hdelta).of_le (div_le_div_of_nonneg_right hle (sq_nonneg _))
 
+/-- One application of an improving family makes a space viable with error `1 / 5` for the upper
+spectral space viable with error `1 / 1000` for the lower one, the accuracy required by the energy
+estimate `TNLean.MPS.AreaLaw.ALVV.IsRegionalEnergyOperator.exists_compressed_energy`. ALVV,
+arXiv:1602.08828v2, Figure `fig:algo1`, lines 1631–1632. -/
+theorem IsViabilityImproving.isViable_iSup_map {J : Finset (Fin L)}
+    {W : Fin K → Matrix (J → Fin q) (J → Fin q) ℂ}
+    {Ghi Glo Thi Tlo : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q))} {Delta : ℝ}
+    (h : IsViabilityImproving J W Thi Tlo Delta) (hDelta0 : 0 ≤ Delta)
+    (hDelta : Delta ≤ 1 / 100000) (hhi : Submodule.IsCloseTo (1 / 10000) Ghi Thi)
+    (hlo : Submodule.IsCloseTo (1 / 10000) Tlo Glo)
+    {S : Submodule ℂ (EuclideanSpace ℂ (J → Fin q))}
+    (hS : Submodule.IsViable (F := EuclideanSpace ℂ ({v // v ∉ J} → Fin q)) (1 / 5) S
+      (Ghi.map (Entropy.regionTensorCoordinates q J).toLinearEquiv.toLinearMap)) :
+    Submodule.IsViable (F := EuclideanSpace ℂ ({v // v ∉ J} → Fin q)) (1 / 1000)
+      (⨆ i, S.map (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q) (W i)).toLinearMap)
+      (Glo.map (Entropy.regionTensorCoordinates q J).toLinearEquiv.toLinearMap) := by
+  let Tm := Entropy.regionTensorCoordinates q J
+  have h1 := Submodule.IsCloseTo.trans hS ((Submodule.isCloseTo_map_iff Tm).mpr hhi) (by norm_num)
+  have h2 := h S _ h1 (by norm_num)
+  refine (Submodule.IsCloseTo.trans h2 ((Submodule.isCloseTo_map_iff Tm).mpr hlo) ?_).of_le ?_
+  · positivity
+  · norm_num
+    linarith only [hDelta]
+
 /-- Every family improves viability for the zero space. -/
 theorem isViabilityImproving_bot (J : Finset (Fin L))
     (W : Fin K → Matrix (J → Fin q) (J → Fin q) ℂ)
@@ -212,14 +236,6 @@ section Family
 
 variable {L q p r : ℕ}
 
-private theorem spectralSpanLE_eq_bot {ι : Type*} [Fintype ι] [DecidableEq ι]
-    [Nonempty ι] {H : Matrix ι ι ℂ} (hH : H.IsHermitian) {c : ℝ} (hc : c < minEigenvalue hH) :
-    Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues c = ⊥ := by
-  unfold Submodule.spectralSpanLE
-  rw [Submodule.span_eq_bot]
-  rintro x ⟨v, hv, rfl⟩
-  exact absurd (hv.trans_lt hc) (not_lt.mpr (minEigenvalue_le hH v))
-
 /-- A strict contraction bound leaves room for a positive parameter. -/
 private theorem exists_pos_contraction {D : ℕ} (hD : 1 ≤ D) {Delta : ℝ} (h0 : 0 ≤ Delta)
     (h : (D : ℝ) ^ 12 * Delta < 1 / 100000) :
@@ -328,7 +344,7 @@ theorem exists_regional_improving_mpo_family [NeZero q] (hpr : p ≤ r) (hrL : r
     · rw [h]; exact hUB j
   · rcases lt_or_ge eta 0 with hneg | hpos
     · have hbot (c : ℝ) (hc : c < 0) : G c = ⊥ :=
-        spectralSpanLE_eq_bot hH (by linarith only [hc])
+        spectralSpanLE_eq_bot_of_lt_minEigenvalue hH (by linarith only [hc])
       obtain ⟨Delta, hDelta, -, hDD⟩ :=
         exists_pos_contraction (one_le_two.trans hDc2) le_rfl (by norm_num)
       exact ⟨⊥, ⊥, Delta, le_rfl, Submodule.isCloseTo_of_le (by norm_num) bot_le,
@@ -351,8 +367,8 @@ theorem exists_regional_improving_mpo_family [NeZero q] (hpr : p ≤ r) (hrL : r
 /-- **Efficient approximate ground-space projectors under low density** (ALVV,
 arXiv:1602.08828v2, Theorem `t:aisgaplessefficient`, lines 1424–1437, containing the existence
 Theorem `t:aisgapless`, lines 1027–1041; energy item corrected). Let `H` be a nearest-neighbour
-Hamiltonian with `0 ≤ h_i ≤ 1` on `L ≥ 2` sites, `M = [p, r)` any interval, and `0 < μ ≤ η_max`.
-With `K = 2 · 10¹² (η_max + 3)² (η_max + 12)`, `Λ = log(L + 2)` and
+Hamiltonian with `0 ≤ h_i ≤ 1` on `L ≥ 2` sites, `M = [p, r)` any interval, `η_max ≥ 0` and
+`μ > 0`. With `K = 2 · 10¹² (η_max + 3)² (μ + 12)`, `Λ = log(L + 2)` and
 `S = log (q / min (μ / (3 log L)) 1) + log (η_max + 3) + 20`, there are `D²` matrix product
 operators on `M` with
 
@@ -365,9 +381,9 @@ operators on `M` with
 
 The density assumption of the source is not needed for these conclusions. -/
 theorem exists_efficient_low_density_agsp [NeZero q] (hL : 2 ≤ L) (hpr : p ≤ r) (hrL : r ≤ L)
-    {mu etaMax : ℝ} (hmu : 0 < mu) (hmuMax : mu ≤ etaMax) (Φ : ManyBody.BondInteraction L q)
+    {mu etaMax : ℝ} (hmu : 0 < mu) (hetaMax : 0 ≤ etaMax) (Φ : ManyBody.BondInteraction L q)
     (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1) :
-    let K : ℝ := (2000000000000 : ℝ) * (etaMax + 3) ^ 2 * (etaMax + 12)
+    let K : ℝ := (2000000000000 : ℝ) * (etaMax + 3) ^ 2 * (mu + 12)
     let S := fourthOrderLogScale q (min (mu / (3 * Real.log L)) 1) etaMax
     let LL := Real.log ((L : ℝ) + 2)
     let hH : Φ.hamiltonian.IsHermitian :=
@@ -402,9 +418,13 @@ theorem exists_efficient_low_density_agsp [NeZero q] (hL : 2 ≤ L) (hpr : p ≤
   have hw : 0 < mu / (3 * Real.log L) := by positivity
   have hwlo : mu / (12 * LL) ≤ mu / (3 * Real.log L) :=
     div_le_div_of_nonneg_left hmu.le (by positivity) (by linarith only [hLL, hlogL])
-  have hetaMax : 0 ≤ etaMax := hmu.le.trans hmuMax
+  have hLL1 : 1 ≤ LL := by
+    have h4 : (4 : ℝ) ≤ (L : ℝ) + 2 := by linarith only [hLR]
+    exact (Real.le_log_iff_exp_le (by positivity)).mpr
+      (by linarith only [Real.exp_one_lt_d9, h4])
   obtain ⟨hS20, hell, hbb⟩ := softLDTreeEll_shrinking_bounds (q := q) hL
-    (Nat.pos_of_neZero q) hetaMax hmu hmuMax hw hwlo
+    (Nat.pos_of_neZero q) hetaMax hmu hmu.le
+      (le_mul_of_one_le_right hmu.le hLL1) hw hwlo
   obtain ⟨D, B, W, hD, hB, hlogD, hlogB, hWB, hwin⟩ :=
     exists_regional_improving_mpo_family hpr hrL hw hetaMax Φ h0 h1
   refine ⟨D, B, W, hD, hB, ?_, hlogB.trans hbb, hWB, fun eta₁ heta ↦ ?_⟩

@@ -20,11 +20,6 @@ soft-truncated `Generate` merge-tree calibration of `SoftLDTreeCalibration.lean`
 This supports ALVV, arXiv:1602.08828v2, Theorems `t:aisgaplessefficient` (lines 1424–1437),
 `t:alg1` (lines 1777–1817), and `t:alg2` (lines 1869–1878).
 
-**Scope restriction (running time and lower-estimate convention):** computational running time is
-outside scope and soft-truncation centers satisfy the one-sided lower-estimate convention
-`e_j - 10 ≤ p_j ≤ e_j`. See `docs/paper-gaps/alvv16_efficient_low_density_agsp.tex` and
-`docs/paper-gaps/alvv16_low_energy_family_scope.tex`.
-
 ## Main results
 
 * `TNLean.MPS.AreaLaw.ALVV.softLDTree_cluster_order_and_bond`: sharp truncation-order and
@@ -377,13 +372,15 @@ theorem softLDTree_scale_bounds {q : ℕ} {w etaMax : ℝ} (hq : 1 ≤ q) (hw : 
 
 /-- Logarithmic size of the merge-tree calibration at a buffer `w ≥ μ / (12 log(L + 2))`: the
 collar length satisfies `ℓ ≤ K (log(L + 2) / μ) S²`, and the logarithm of the member bond is of
-order `(log³(L + 2) / μ²) log q S⁵`, with `K` depending only on `η_max`. Auxiliary to ALVV,
+order `(log³(L + 2) / μ²) log q S⁵`, with `K = 2 · 10¹² (η_max + 3)² (a + 12)` for any `a ≥ 0`
+with `μ ≤ a log(L + 2)`. Auxiliary to ALVV,
 arXiv:1602.08828v2, Theorems `t:aisgaplessefficient` and `t:alg2`, lines 1424–1437 and
 1869–1878. -/
-theorem softLDTreeEll_shrinking_bounds {L q : ℕ} {μ w etaMax : ℝ} (hL : 2 ≤ L) (hq : 1 ≤ q)
-    (hetaMax : 0 ≤ etaMax) (hμ : 0 < μ) (hμMax : μ ≤ etaMax) (hw : 0 < w)
+theorem softLDTreeEll_shrinking_bounds {L q : ℕ} {μ w etaMax a : ℝ} (hL : 2 ≤ L) (hq : 1 ≤ q)
+    (hetaMax : 0 ≤ etaMax) (hμ : 0 < μ) (ha : 0 ≤ a)
+    (hμa : μ ≤ a * Real.log ((L : ℝ) + 2)) (hw : 0 < w)
     (hwlo : μ / (12 * Real.log ((L : ℝ) + 2)) ≤ w) :
-    let K : ℝ := (2000000000000 : ℝ) * (etaMax + 3) ^ 2 * (etaMax + 12)
+    let K : ℝ := (2000000000000 : ℝ) * (etaMax + 3) ^ 2 * (a + 12)
     let S := fourthOrderLogScale q (min w 1) etaMax
     let ell := softLDTreeEll q w etaMax
     let LL := Real.log ((L : ℝ) + 2)
@@ -401,22 +398,22 @@ theorem softLDTreeEll_shrinking_bounds {L q : ℕ} {μ w etaMax : ℝ} (hL : 2 �
     have he4 : Real.exp 1 ≤ 4 := by linarith only [Real.exp_one_lt_d9]
     exact (Real.le_log_iff_exp_le (by positivity)).mpr (he4.trans h4)
   have hLL0 : 0 < LL := by linarith only [hLL1]
-  have hinvg : (min w 1)⁻¹ ≤ (etaMax + 12) * (LL / μ) := by
+  have hinvg : (min w 1)⁻¹ ≤ (a + 12) * (LL / μ) := by
     have hpos : 0 ≤ LL / μ := by positivity
     rcases min_choice w 1 with h | h
     · have hwinv : w⁻¹ ≤ 12 * (LL / μ) := by
         rw [inv_le_comm₀ hw (by positivity)]
         exact (by field_simp : (12 * (LL / μ))⁻¹ = μ / (12 * LL)).trans_le hwlo
       rw [h]
-      linarith only [hwinv, mul_nonneg hetaMax hpos]
-    · have h1 : 1 ≤ etaMax * (LL / μ) := by
-        rw [show etaMax * (LL / μ) = (etaMax / μ) * LL by ring]
-        exact one_le_mul_of_one_le_of_one_le ((one_le_div hμ).mpr hμMax) hLL1
+      linarith only [hwinv, mul_nonneg ha hpos]
+    · have h1 : 1 ≤ a * (LL / μ) := by
+        rw [← mul_div_assoc]
+        exact (one_le_div hμ).mpr hμa
       rw [h, inv_one]
       linarith only [h1, hpos]
   have hell_L : (ell : ℝ) ≤ K * (LL / μ) * S ^ 2 :=
     calc (ell : ℝ)
-        ≤ (2000000000000 : ℝ) * (etaMax + 3) ^ 2 * S ^ 2 * ((etaMax + 12) * (LL / μ)) :=
+        ≤ (2000000000000 : ℝ) * (etaMax + 3) ^ 2 * S ^ 2 * ((a + 12) * (LL / μ)) :=
           hell_hi.trans (mul_le_mul_of_nonneg_left hinvg (by positivity))
       _ = K * (LL / μ) * S ^ 2 := by dsimp only [K]; ring
   refine ⟨hS20, hell_L, ?_⟩
@@ -468,8 +465,12 @@ theorem softLDTree_shrinking_asymptotics (etaMax : ℝ) (hetaMax : 0 ≤ etaMax)
   refine ⟨1162 * K, 11 * K ^ 2 * 111, 31 * K, by positivity, by positivity, by positivity, ?_⟩
   intro L q μ w hL hq hμ hμMax hw hwlo g S ell m t k Dc Dsingle Msoft xi
     heatWeight clusterBase order bond LL
+  have hLL1 : 1 ≤ Real.log ((L : ℝ) + 2) := by
+    have h4 : (4 : ℝ) ≤ (L : ℝ) + 2 := by exact_mod_cast (show 4 ≤ L + 2 by omega)
+    exact (Real.le_log_iff_exp_le (by positivity)).mpr
+      (by linarith only [Real.exp_one_lt_d9, h4])
   obtain ⟨hS20, hell_L, hbb⟩ := softLDTreeEll_shrinking_bounds (q := q) hL (by omega) hetaMax
-    hμ hμMax hw hwlo
+    hμ hetaMax (hμMax.trans (le_mul_of_one_le_right hetaMax hLL1)) hw hwlo
   obtain ⟨hell100, _, hDsingle2, _, hlogD, _, hM, hbond⟩ :=
     softLDTree_parameter_summary (L := L) hq hw hetaMax
   have hDpos : (0 : ℝ) < (Dsingle : ℝ) := by exact_mod_cast two_pos.trans_le hDsingle2
