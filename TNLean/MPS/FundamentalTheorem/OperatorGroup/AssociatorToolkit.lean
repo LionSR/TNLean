@@ -7,7 +7,7 @@ module
 
 public import TNLean.Algebra.ComplexOfInt
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.Associator
-import QICLean.Algebra.Matrix.MatrixSingleSpan
+import TNLean.MPS.Tensor.Words.LetterSpan
 
 /-!
 # Tools for computing anomaly three-cochains of explicit representations
@@ -218,14 +218,8 @@ theorem kraus_evalWord_idTensor (w : List (Fin d × Fin d)) :
 
 /-- The bond-one identity tensor on a nonempty physical alphabet is normal: its
 letter `(0, 0)` is the identity, which spans the one-by-one matrices. -/
-theorem idTensor_isNormal [NeZero d] : Kraus.IsNormal (idTensor d) := by
-  refine ⟨1, one_pos, Submodule.eq_top_of_forall_single_mem _ fun i j ↦ ?_⟩
-  have hij : Matrix.single i j (1 : ℂ) = 1 := by
-    ext r c
-    simp [Subsingleton.elim i r, Subsingleton.elim j c, Subsingleton.elim r c, Matrix.one_apply]
-  rw [hij]
-  refine Submodule.subset_span ⟨fun _ ↦ ((0 : Fin d), (0 : Fin d)), ?_⟩
-  simp [idTensor_apply_eq_smul]
+theorem idTensor_isNormal [NeZero d] : Kraus.IsNormal (idTensor d) :=
+  MPSTensor.isNormal_of_bondOne ((0 : Fin d), (0 : Fin d)) (by simp [idTensor_apply_eq_smul])
 
 /-- Stacking the identity tensor on the left of `M` gives `M`, up to the canonical
 identification of `Fin (1 * D)` with `Fin D`. -/
