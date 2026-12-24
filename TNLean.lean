@@ -188,6 +188,7 @@ public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.SoftParentEne
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.SoftWordNodeEnergy
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.DetectabilityRefinement
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FFHalfScaleParameters
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FFReferenceVector
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FrustrationFreeChain
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FrustrationFreeImprovingFamily
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FrustrationFreeRank

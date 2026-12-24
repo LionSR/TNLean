@@ -847,7 +847,10 @@ observable of norm at most one.
 
 \begin{theorem}[The unique frustration-free ground state for quasi-polynomially small errors]
     \label{thm:alvv_ff_relative_refinement_cost}
-    \lean{TNLean.MPS.AreaLaw.ALVV.relativeRefinementProgram,
+    \lean{TNLean.MPS.AreaLaw.ALVV.ffReferenceBond,
+        TNLean.MPS.AreaLaw.ALVV.exists_ff_isOpenMPS_reference_subspace,
+        TNLean.MPS.AreaLaw.ALVV.ffReferenceBond_le_rpow_of_log_le,
+        TNLean.MPS.AreaLaw.ALVV.relativeRefinementProgram,
         TNLean.MPS.AreaLaw.ALVV.relativeRefinementProgram_spec,
         TNLean.MPS.AreaLaw.ALVV.exists_ffRelativeRefinement_success_matMulCost,
         TNLean.MPS.AreaLaw.ALVV.exists_ffRelativeRefinement_success_matMulCost_of_poly}
@@ -855,7 +858,7 @@ observable of norm at most one.
     \uses{def:alvv_query_model,thm:alvv_ff_matrix_multiplication_cost,lem:alvv_relative_trimming}
     Let $M(b)\le C_Mb^\omega$, with $\omega\ge2$, and count costs as in
     Theorem~\ref{thm:alvv_ff_matrix_multiplication_cost}. Fix $q\ge2$,
-    $\gamma>0$, $C_\delta\ge0$, $1\le a<4/3$ and $\varepsilon>0$. There are
+    $\gamma>0$, $C_\delta\ge0$, $1\le a<3/2$ and $\varepsilon>0$. There are
     constants $C_{\rm out},C_{\rm cost}>0$ such that for every $L\ge2$, every
     nearest-neighbour chain with $0\le h_i\le\Id$ that is frustration free with a
     unique unit ground state $\Gamma$ and spectral gap $\gamma$, and every
@@ -886,7 +889,7 @@ observable of norm at most one.
     covered~\cite{gap:alvv16_unique_ground_state_tree}.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:alvv_detectability_filter,thm:alvv_dg_affine_filter_refinement}
+    \uses{lem:alvv_detectability_filter,thm:aklv_frustration_free_mps}
     Run the computation of
     Theorem~\ref{thm:alvv_ff_matrix_multiplication_cost} for the constant error
     $1/8$. Its output $y$ is a unit vector of bond dimension $L^{1+o(1)}$ with
@@ -902,9 +905,10 @@ observable of norm at most one.
     $\|y\|^2\le(1+R_t)|\langle\Gamma,y\rangle|^2$, and its Schmidt ranks are at
     most $D(1+2(L+1)/c^2)$, independently of $t$. After $O(\log(1/\delta))$ rounds
     $R_t=\delta$ and the normalized vector has overlap at least $1-\delta$ with
-    $\Gamma$. By Theorem~\ref{thm:alvv_dg_affine_filter_refinement},
-    $\log D$ is at most a constant multiple of $b^{3/4}(1+\log b)$ with
-    $b=O(\log^aL)$, which is $o(\log L)$ because $a<4/3$. Hence all bond
+    $\Gamma$. By the area law for frustration-free chains,
+    Theorem~\ref{thm:aklv_frustration_free_mps}, $\log D$ is at most a constant multiple of
+    $z^{2/3}(1+\log z)$ with $z=O(\log^aL)$, which is $o(\log L)$ because
+    $a<3/2$. Hence all bond
     dimensions are $L^{1+o(1)}$, and the number of rounds is $L^{o(1)}$. A line
     whose Schmidt ranks exceed the budget is replaced by the zero space, so that
     the first two claims hold for every value of the Haar coordinates.

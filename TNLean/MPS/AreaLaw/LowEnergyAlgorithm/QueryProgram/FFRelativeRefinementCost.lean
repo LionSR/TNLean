@@ -8,7 +8,6 @@ module
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.MatrixMultiplicationCost
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.FFDetectabilityCost
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.FFRelativeRefinementProgram
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.FFTreeProgramSpec
 
 /-!
 # The frustration-free ground state at cost `n^{1 + o(1)} M(n)` for superpolynomially small errors
@@ -18,18 +17,18 @@ ground state of a gapped frustration-free chain within an error `δ = n^{-ω(1)}
 `O(n^{1 + o(1)} M(n))`, where `M(n)` is the time to multiply two `n × n` matrices. This module
 proves the bound for every accuracy with
 
-  `log (1 / δ) ≤ C_δ (log (n + 2)) ^ a`,  `a < 4 / 3`.
+  `log (1 / δ) ≤ C_δ (log (n + 2)) ^ a`,  `a < 3 / 2`.
 
-For `a = 1` these are all the accuracies `δ = n^{-p}` with fixed `p`. For `1 < a < 4 / 3` they
+For `a = 1` these are all the accuracies `δ = n^{-p}` with fixed `p`. For `1 < a < 3 / 2` they
 include accuracies below every inverse power of `n`.
 
 The algorithm runs the merge tree and the refinement of a whole subspace to the constant accuracy
 `1 / 8`, and then refines the resulting vector with a trimming radius that follows its distance from
 the ground state. The accuracy enters the bond dimension only through the area law, which
-supplies an approximation of the ground state of bond `exp (Õ (log^{3/4} (n / δ)))`; this is
+supplies an approximation of the ground state of bond `exp (Õ (log^{2/3} (n / δ)))`; this is
 `n^{o(1)}` in the stated range.
 
-**Scope restriction (accuracies below `exp (-C log^a n)` for every `a < 4 / 3`):** the source prints
+**Scope restriction (accuracies below `exp (-C log^a n)` for every `a < 3 / 2`):** the source prints
 `δ = n^{-ω(1)}` without a lower bound. See
 `docs/paper-gaps/alvv16_unique_ground_state_tree.tex`.
 
@@ -51,120 +50,10 @@ open TNLean.MPS.AreaLaw
 
 section Envelopes
 
-/-- Young's inequality in the form `C x ^ β ≤ α x + C'` for `β < 1`. -/
-private theorem exists_mul_rpow_le_add {C α β : ℝ} (hC : 0 ≤ C) (hα : 0 < α) (hβ0 : 0 ≤ β)
-    (hβ1 : β < 1) : ∃ C' : ℝ, 0 ≤ C' ∧ ∀ x : ℝ, 0 ≤ x → C * x ^ β ≤ α * x + C' := by
-  set y := (C / α ^ β) ^ (1 / (1 - β))
-  have hαβ : 0 < α ^ β := Real.rpow_pos_of_pos hα β
-  have hy : 0 ≤ y := by positivity
-  have hyβ : y ^ (1 - β) = C / α ^ β := by
-    rw [← Real.rpow_mul (by positivity), one_div_mul_cancel (by linarith only [hβ1]),
-      Real.rpow_one]
-  refine ⟨y, hy, fun x hx ↦ ?_⟩
-  have h := Real.geom_mean_le_arith_mean2_weighted hβ0 (by linarith only [hβ1] : 0 ≤ 1 - β)
-    (mul_nonneg hα.le hx) hy (by ring)
-  rw [hyβ, Real.mul_rpow hα.le hx] at h
-  have h1 : α ^ β * x ^ β * (C / α ^ β) = C * x ^ β := by field_simp
-  rw [h1] at h
-  have h2 : β * (α * x) ≤ 1 * (α * x) :=
-    mul_le_mul_of_nonneg_right hβ1.le (mul_nonneg hα.le hx)
-  have h3 : (1 - β) * y ≤ 1 * y := mul_le_mul_of_nonneg_right (by linarith only [hβ0]) hy
-  linarith only [h, h2, h3]
-
-/-- `1 ≤ log (L + 2)` for `L ≥ 2`. -/
-private theorem one_le_log_add_two {L : ℕ} (hL : 2 ≤ L) : 1 ≤ Real.log ((L : ℝ) + 2) := by
-  have h4 : (4 : ℝ) ≤ (L : ℝ) + 2 := by exact_mod_cast (show 4 ≤ L + 2 by omega)
-  rw [← Real.log_exp 1]
-  exact Real.log_le_log (Real.exp_pos 1)
-    ((by linarith only [Real.exp_one_lt_d9] : Real.exp 1 ≤ 4).trans h4)
-
-/-- **The reference bond is subpolynomial for quasi-polynomial accuracies.** If
-`log (1 / ε) ≤ C_ε (log (L + 2)) ^ a` with `1 ≤ a < 4 / 3`, then the area law supplies a reference
-vector of bond `O((L + 2) ^ α)` within the squared error `ε`, for every `α > 0`. Supporting ALVV,
-arXiv:1602.08828v2, Theorem `t:unique`, lines 1829–1855. -/
-private theorem dgReferenceBond_le_rpow_of_log_le {K γ C_ε a α : ℝ} {q : ℕ} (hK : 0 < K)
-    (hq : 1 ≤ q) (hγ : 0 < γ) (hCε : 0 ≤ C_ε) (ha1 : 1 ≤ a) (ha : a < 4 / 3) (hα : 0 < α) :
-    ∃ C : ℝ, 0 < C ∧ ∀ (L : ℕ) (ε : ℝ), 2 ≤ L → 0 < ε → ε ≤ 1 →
-      Real.log (1 / ε) ≤ C_ε * Real.log ((L : ℝ) + 2) ^ a →
-      (dgReferenceBond K L q 1 γ ε : ℝ) ≤ C * ((L : ℝ) + 2) ^ α := by
-  set g := min γ 1
-  have hg : 0 < g := lt_min hγ zero_lt_one
-  have hlogg : 0 ≤ Real.log (1 / g) := Real.log_nonneg ((one_le_div hg).2 (min_le_right γ 1))
-  have hlogq : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by exact_mod_cast hq)
-  set u := 1 + Real.log (q : ℝ) + Real.log (1 / g)
-  have hu : 0 ≤ u := by dsimp only [u]; linarith only [hlogq, hlogg]
-  have ha0 : 0 < a := by linarith only [ha1]
-  -- an exponent `s` with `(3 / 4 + s) a < 1`
-  set s := (1 / a - 3 / 4) / 2
-  have hs : 0 < s := by
-    have h : 3 / 4 < 1 / a := by rw [lt_div_iff₀ ha0]; linarith only [ha]
-    dsimp only [s]; linarith only [h]
-  set β := a * (3 / 4 + s)
-  have hβ : β = 3 / 8 * a + 1 / 2 := by dsimp only [β, s]; field_simp; ring
-  set M := K * (u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * u) * (1 + 1 / s)
-  have hM : 0 ≤ M := by dsimp only [M]; positivity
-  set C_b := 16 + Real.log (1 / g) + Real.log 32 + 1 + C_ε
-  have hlog32 : 0 ≤ Real.log (32 : ℝ) := Real.log_nonneg (by norm_num)
-  have hCb : 0 ≤ C_b := by dsimp only [C_b]; linarith only [hlogg, hlog32, hCε]
-  obtain ⟨C', _, hyoung⟩ := exists_mul_rpow_le_add (C := M * C_b ^ (3 / 4 + s)) (α := α) (β := β)
-    (by positivity) hα (by rw [hβ]; linarith only [ha0]) (by rw [hβ]; linarith only [ha])
-  refine ⟨Real.exp C', Real.exp_pos _, fun L ε hL hε hε1 hεlog ↦ ?_⟩
-  set ℓ := Real.log ((L : ℝ) + 2)
-  have hℓ : 1 ≤ ℓ := one_le_log_add_two hL
-  have hℓa : 1 ≤ ℓ ^ a := Real.one_le_rpow hℓ ha0.le
-  have hℓℓa : ℓ ≤ ℓ ^ a := by
-    simpa only [Real.rpow_one] using Real.rpow_le_rpow_of_exponent_le hℓ ha1
-  have hL0 : (0 : ℝ) ≤ L := Nat.cast_nonneg L
-  set b := 16 + Real.log (1 / g) + Real.log (32 * ((1 : ℕ) : ℝ) * ((L : ℝ) + 1) / ε)
-  have hb1 : 1 ≤ b := by
-    have h1 : 0 ≤ Real.log (32 * ((1 : ℕ) : ℝ) * ((L : ℝ) + 1) / ε) :=
-      Real.log_nonneg ((one_le_div hε).2 (by push_cast; linarith only [hε1, hL0]))
-    dsimp only [b]; linarith only [hlogg, h1]
-  have hbC : b ≤ C_b * ℓ ^ a := by
-    have h1 : Real.log (32 * ((1 : ℕ) : ℝ) * ((L : ℝ) + 1) / ε) ≤
-        Real.log 32 + ℓ + C_ε * ℓ ^ a := by
-      rw [Nat.cast_one, mul_one, div_eq_mul_one_div, Real.log_mul (by positivity) (by positivity),
-        Real.log_mul (by norm_num) (by positivity)]
-      have h2 := Real.log_le_log (by positivity) (by linarith only : (L : ℝ) + 1 ≤ (L : ℝ) + 2)
-      linarith only [hεlog, h2]
-    have h3 := mul_le_mul_of_nonneg_left hℓa
-      (by linarith only [hlogg, hlog32] : 0 ≤ 16 + Real.log (1 / g) + Real.log 32)
-    dsimp only [b, C_b]
-    linarith only [h1, h3, hℓℓa]
-  have hb34 : 1 ≤ b ^ (3 / 4 : ℝ) := Real.one_le_rpow hb1 (by norm_num)
-  have hbound : dgReferenceLogBound K L q 1 γ ε ≤ M * b ^ (3 / 4 + s) := by
-    have h1 : 1 + Real.log b ≤ (1 + 1 / s) * b ^ s := by
-      have h2 := Real.log_le_rpow_div (by linarith only [hb1] : 0 ≤ b) hs
-      have h3 : 1 ≤ b ^ s := Real.one_le_rpow hb1 hs.le
-      rw [add_mul, one_mul, one_div_mul_eq_div]
-      linarith only [h2, h3]
-    have h4 : u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * b ^ (3 / 4 : ℝ) * u ≤
-        (u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * u) * b ^ (3 / 4 : ℝ) := by
-      have h5 : 0 ≤ u ^ 3 / g := by positivity
-      linarith only [mul_le_mul_of_nonneg_left hb34 h5]
-    change K * (u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * b ^ (3 / 4 : ℝ) * u) * (1 + Real.log b) ≤ _
-    have h6 : 0 ≤ 1 + Real.log b := by linarith only [Real.log_nonneg hb1]
-    calc _ ≤ K * ((u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * u) * b ^ (3 / 4 : ℝ)) *
-          ((1 + 1 / s) * b ^ s) := by gcongr
-      _ = M * (b ^ (3 / 4 : ℝ) * b ^ s) := by dsimp only [M]; ring
-      _ = _ := by rw [← Real.rpow_add (by linarith only [hb1])]
-  have hfinal : dgReferenceLogBound K L q 1 γ ε ≤ α * ℓ + C' := by
-    refine hbound.trans (le_trans ?_ (hyoung ℓ (by linarith only [hℓ])))
-    calc M * b ^ (3 / 4 + s) ≤ M * (C_b * ℓ ^ a) ^ (3 / 4 + s) := by
-          gcongr
-      _ = M * C_b ^ (3 / 4 + s) * ℓ ^ β := by
-          rw [Real.mul_rpow hCb (by positivity), ← Real.rpow_mul (by linarith only [hℓ])]; ring
-  have hcast : (dgReferenceBond K L q 1 γ ε : ℝ) ≤ Real.exp (dgReferenceLogBound K L q 1 γ ε) := by
-    rw [dgReferenceBond, one_pow, one_mul]
-    exact Nat.floor_le (Real.exp_pos _).le
-  calc _ ≤ Real.exp (α * ℓ + C') := hcast.trans (Real.exp_le_exp.mpr hfinal)
-    _ = Real.exp C' * ((L : ℝ) + 2) ^ α := by
-        rw [Real.exp_add, Real.rpow_def_of_pos (by positivity), mul_comm, mul_comm α]
-
 /-- Sizes of the parameters of the refinement: the bond of the reference vector and the number of
 rounds are `O((L + 2) ^ α)`. -/
 private theorem exists_relRefinement_envelope {K γ C_δ a α : ℝ} {q : ℕ} (hK : 0 < K) (hq : 1 ≤ q)
-    (hγ : 0 < γ) (hCδ : 0 ≤ C_δ) (ha1 : 1 ≤ a) (ha : a < 4 / 3) (hα : 0 < α) :
+    (hγ : 0 < γ) (hCδ : 0 ≤ C_δ) (ha1 : 1 ≤ a) (ha : a < 3 / 2) (hα : 0 < α) :
     ∃ C : ℝ, 0 < C ∧ ∀ (L : ℕ) (δ : ℝ), 2 ≤ L → 0 < δ → δ < 1 →
       Real.log (1 / δ) ≤ C_δ * Real.log ((L : ℝ) + 2) ^ a →
       (relRefinementReferenceBond K L q γ δ : ℝ) ≤ C * ((L : ℝ) + 2) ^ α ∧
@@ -180,7 +69,7 @@ private theorem exists_relRefinement_envelope {K γ C_δ a α : ℝ} {q : ℕ} (
   have hcκ : 0 < c ^ 2 * κ := by positivity
   set C₁ := Real.log (1 / (c ^ 2 * κ))
   have hC₁ : 0 ≤ C₁ := Real.log_nonneg ((one_le_div hcκ).mpr hc2)
-  obtain ⟨CD, hCD, href⟩ := dgReferenceBond_le_rpow_of_log_le (C_ε := C₁ + C_δ) hK hq hγ
+  obtain ⟨CD, hCD, href⟩ := ffReferenceBond_le_rpow_of_log_le (C_ε := C₁ + C_δ) hK hq hγ
     (by linarith only [hC₁, hCδ]) ha1 ha hα
   have ha0 : 0 < a := by linarith only [ha1]
   set CT := C_δ * (a / α) ^ a / (g / 2) + 1
@@ -273,8 +162,8 @@ end Envelopes
 
 section Headline
 
-/-- **Theorem `t:unique` of ALVV for errors down to `exp (-C_δ log^a n)`, `a < 4 / 3`.** Fix the
-local dimension `q ≥ 2`, the gap `γ > 0`, constants `C_δ ≥ 0` and `1 ≤ a < 4 / 3`, a matrix
+/-- **Theorem `t:unique` of ALVV for errors down to `exp (-C_δ log^a n)`, `a < 3 / 2`.** Fix the
+local dimension `q ≥ 2`, the gap `γ > 0`, constants `C_δ ≥ 0` and `1 ≤ a < 3 / 2`, a matrix
 multiplication exponent `ω ≥ 2`, and `ε > 0`. For every chain of length `L ≥ 2` with terms
 `0 ≤ hᵢ ≤ 1`, a unique zero-energy vector `Γ` of norm one, and gap `γ` above it, and every error `δ`
 with `log (1 / δ) ≤ C_δ (log (L + 2)) ^ a`, there is an oracle-independent program such that, for
@@ -291,7 +180,7 @@ contains errors below every inverse power of `L`.
 ALVV, arXiv:1602.08828v2, Theorem `t:unique`, lines 1829–1855. -/
 theorem exists_ffRelativeRefinement_success_matMulCost
     (q : ℕ) (γ C_δ a ω C_M ε : ℝ) (hq : 2 ≤ q) (hγ : 0 < γ) (hCδ : 0 ≤ C_δ) (ha1 : 1 ≤ a)
-    (ha : a < 4 / 3) (hω : 2 ≤ ω) (hCM : 1 ≤ C_M) (hε : 0 < ε) :
+    (ha : a < 3 / 2) (hω : 2 ≤ ω) (hCM : 1 ≤ C_M) (hε : 0 < ε) :
     ∃ C_out C_cost : ℝ, 0 < C_out ∧ 0 < C_cost ∧
       ∀ (L : ℕ), 2 ≤ L →
       ∀ (Φ : ManyBody.BondInteraction L q), (∀ i, 0 ≤ Φ.term i) → (∀ i, Φ.term i ≤ 1) →
@@ -314,7 +203,7 @@ theorem exists_ffRelativeRefinement_success_matMulCost
               ∀ U ∈ Good,
                 let z := FreeM.eval o (prog U) 0
                 ‖z‖ = 1 ∧ IsOpenMPS L q Bout (fun x ↦ z x) ∧ 1 - δ ≤ ‖⟪z, Γ⟫_ℂ‖ := by
-  obtain ⟨K, hK, href⟩ := exists_dg_isOpenMPS_reference_subspace_of_gap
+  obtain ⟨K, hK, href⟩ := exists_ff_isOpenMPS_reference_subspace
   have hω0 : 0 < ω := by linarith only [hω]
   set α : ℝ := ε / (2 + ω)
   have hα : 0 < α := by positivity
@@ -336,24 +225,13 @@ theorem exists_ffRelativeRefinement_success_matMulCost
   obtain ⟨B₀, prog₀, hB₀, hprog₀⟩ := hconst L hL Φ h0 h1 Γ hΓ1 hΓ huniq hgap (1 / 8)
     (by norm_num) (by norm_num) (by simp)
   obtain ⟨hD, hround⟩ := henv L δ hL hδ hδ1 hδlog
-  have hΓ0 : Γ ≠ 0 := by rintro rfl; simp at hΓ1
-  let : Nonempty (Fin L → Fin q) := ⟨fun _ ↦ ⟨0, by omega⟩⟩
-  obtain ⟨hmin0, hGeq, hdim1⟩ := minEigenvalue_eq_zero_of_ff hq Φ h0 hγ Γ hΓ0 hΓ huniq hgap
   obtain ⟨hc', hc64, hκ, hκ1, -⟩ := relRefinement_parameter_bounds hγ hδ hδ1
   have heps : 0 < c ^ 2 * (4 / (4 + γ) * δ) := by positivity
   have heps1 : c ^ 2 * (4 / (4 + γ) * δ) ≤ 1 :=
     (mul_le_of_le_one_left (by positivity) (pow_le_one₀ hc.le (by linarith only [hc64]))).trans
       ((mul_le_of_le_one_left hδ.le hκ1).trans hδ1.le)
-  obtain ⟨hDref, Uref, hUG, hUref⟩ : 1 ≤ relRefinementReferenceBond K L q γ δ ∧
-      ∃ U : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q)),
-        Submodule.IsCloseTo (c ^ 2 * (4 / (4 + γ) * δ)) U (ℂ ∙ Γ) ∧
-        ∀ y ∈ U, IsOpenMPS L q (relRefinementReferenceBond K L q γ δ) (fun z ↦ y z) := by
-    obtain ⟨h2, U, _, h3, _, h5⟩ := href K le_rfl L q (by omega) Φ h0 h1 γ hγ
-      (by simpa only [hmin0, zero_add] using hgap) _ heps heps1
-    rw [hdim1] at h2
-    simp only [hdim1] at h5
-    rw [hGeq] at h3
-    exact ⟨h2, U, h3, h5⟩
+  obtain ⟨hDref, Uref, hUG, hUref⟩ :=
+    href L q hq Φ h0 h1 γ hγ Γ hΓ1 hΓ huniq hgap _ heps heps1
   set B := relRefinementBond K L q B₀ γ δ
   set ξ := relRefinementRadius K L q γ δ
   set t := relRefinementRounds γ δ

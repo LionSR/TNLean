@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.DGAffineFilterRefinement
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.DetectabilityRefinement
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FFReferenceVector
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.MatrixMultiplicationCost
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalMPS
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.RelativeRefinement
@@ -67,7 +67,7 @@ noncomputable def relRefinementRatio (γ δ : ℝ) (t : ℕ) : ℝ :=
 
 /-- Bond dimension of a reference vector with squared error `c² κ δ`, `κ = 4 / (4 + γ)`. -/
 noncomputable def relRefinementReferenceBond (K : ℝ) (L q : ℕ) (γ δ : ℝ) : ℕ :=
-  dgReferenceBond K L q 1 γ (relRefinementConst γ ^ 2 * (4 / (4 + γ) * δ))
+  ffReferenceBond K L q γ (relRefinementConst γ ^ 2 * (4 / (4 + γ) * δ))
 
 /-- Trimming radius `ξ_t = c √(κ R_t) / √(D (L + 1))` of round `t`. -/
 noncomputable def relRefinementRadius (K : ℝ) (L q : ℕ) (γ δ : ℝ) (t : ℕ) : ℝ :=
