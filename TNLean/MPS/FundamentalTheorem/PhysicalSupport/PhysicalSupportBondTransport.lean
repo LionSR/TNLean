@@ -5,25 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportRestriction
 public import TNLean.MPS.Operator.Simple.CommutingForm
 import QICLean.Algebra.Kronecker.PiKroneckerProducts
 
 /-!
-# Two-site bonds on a physical support
+# Tensor squares of one-site operators
 
-Restrict an MPO tensor to an orthogonal one-site support and apply Proposition
-C.8 there. Conjugation by the tensor square of the support inclusion gives a
-positive commuting bond on the ambient physical space, acting entirely within
-the prescribed two-site sector.
-
-All chain statements used in this construction concern positive lengths.
-In particular, saturation of the area law itself excludes zero physical and
-virtual dimensions.  No empty periodic chain is introduced.
-
-The passage through the support inclusion is algebraic. The final existence
-theorem uses Proposition C.8 and the proved characterization
-`hayashi_ssa_equality_characterization_forward`.
+On a chain of two sites, the sitewise matrix of a one-site operator is its Kronecker square in
+configuration coordinates. For an isometry the tensor square has the tensor square of the range
+projection as its range projection.
 
 ## References
 
@@ -56,59 +46,5 @@ theorem piKronecker_two_mul_conjTranspose
       twoSiteSectorProjection (V * Vᴴ) := by
   rw [Matrix.piKronecker_const_mul_conjTranspose,
     piKronecker_two_eq_twoSiteSectorProjection]
-
-namespace PhysicalSupportRestrictionData
-
-variable {P : Matrix (Fin d) (Fin d) ℂ} {K : MPOTensor d D}
-
-/-- A two-site bond on the restricted physical space, included into the
-ambient physical space. -/
-noncomputable def liftedBond (F : PhysicalSupportRestrictionData P K)
-    (B : Matrix (Fin 2 → Fin F.supportDim)
-      (Fin 2 → Fin F.supportDim) ℂ) :
-    Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ :=
-  singleKrausMap (Matrix.piKronecker fun _ : Fin 2 ↦ F.inclusion) B
-
-/-- Positivity of a restricted two-site bond is preserved by its inclusion
-into the ambient physical space. -/
-theorem liftedBond_pos (F : PhysicalSupportRestrictionData P K)
-    {B : Matrix (Fin 2 → Fin F.supportDim)
-      (Fin 2 → Fin F.supportDim) ℂ} (hB : B.PosSemidef) :
-    (F.liftedBond B).PosSemidef :=
-  hB.mul_mul_conjTranspose_same (Matrix.piKronecker fun _ : Fin 2 ↦ F.inclusion)
-
-/-- The tensor square of the support inclusion has the prescribed two-site
-sector as its range. -/
-theorem twoSiteSectorProjection_eq_lifted_range
-    (F : PhysicalSupportRestrictionData P K) :
-    twoSiteSectorProjection P =
-      (Matrix.piKronecker fun _ : Fin 2 ↦ F.inclusion) *
-        (Matrix.piKronecker fun _ : Fin 2 ↦ F.inclusion)ᴴ := by
-  rw [piKronecker_two_mul_conjTranspose, F.inclusion_range]
-
-/-- A lifted bond acts entirely within the tensor square of the prescribed
-one-site support.
-
-Source: arXiv:1606.00608, Appendix C.2, equations `PjKiPj` and
-`generateMPDO`, lines 1733--1770. -/
-theorem liftedBond_supported (F : PhysicalSupportRestrictionData P K)
-    (B : Matrix (Fin 2 → Fin F.supportDim)
-      (Fin 2 → Fin F.supportDim) ℂ) :
-    twoSiteSectorProjection P * F.liftedBond B *
-      twoSiteSectorProjection P = F.liftedBond B := by
-  rw [F.twoSiteSectorProjection_eq_lifted_range]
-  simp only [liftedBond, singleKrausMap_apply, Matrix.mul_assoc]
-  rw [← Matrix.mul_assoc
-      (Matrix.piKronecker fun _ : Fin 2 ↦ F.inclusion)ᴴ
-      (Matrix.piKronecker fun _ : Fin 2 ↦ F.inclusion),
-    Matrix.piKronecker_const_isometry F.inclusion F.inclusion_isometry 2,
-    Matrix.one_mul]
-  rw [← Matrix.mul_assoc
-      (Matrix.piKronecker fun _ : Fin 2 ↦ F.inclusion)ᴴ
-      (Matrix.piKronecker fun _ : Fin 2 ↦ F.inclusion),
-    Matrix.piKronecker_const_isometry F.inclusion F.inclusion_isometry 2,
-    Matrix.one_mul]
-
-end PhysicalSupportRestrictionData
 
 end MPOTensor
