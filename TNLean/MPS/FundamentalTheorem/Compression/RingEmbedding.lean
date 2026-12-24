@@ -10,6 +10,7 @@ public import TNLean.MPS.Operator.Product.ActionTensor
 public import TNLean.MPS.Operator.Product.OperatorProduct
 import QICLean.Algebra.Matrix.MatrixSingleSpan
 import Mathlib.Analysis.CStarAlgebra.Classes
+import TNLean.MPS.Tensor.Words.LetterSpan
 
 /-!
 # Bond-space products and actions over a ring embedded in the complex numbers
@@ -136,14 +137,10 @@ theorem isNormal_of_complexOfRing_letter_eq_smul_single {A : α → Matrix (Fin 
     (hA : ∀ a, A a = c • Matrix.complexOfRing f (AR a)) (ℓ : Fin D → Fin D → α)
     (w : Fin D → Fin D → R) (hw : ∀ x y, f (w x y) ≠ 0)
     (h : ∀ x y, AR (ℓ x y) = w x y • Matrix.single x y 1) :
-    Kraus.IsNormal A := by
-  refine Kraus.IsInjective.isNormal
-    (Submodule.eq_top_of_forall_single_mem _ fun x y => ?_)
-  have hAl : A (ℓ x y) = (c * f (w x y)) • Matrix.single x y (1 : ℂ) := by
-    rw [hA, h x y, Matrix.complexOfRing_smul, Matrix.complexOfRing_single, smul_smul]
-  have hmul := Submodule.smul_mem (Submodule.span ℂ (Set.range A)) (c * f (w x y))⁻¹
-    (Submodule.subset_span (Set.mem_range_self (ℓ x y)))
-  rwa [hAl, smul_smul, inv_mul_cancel₀ (mul_ne_zero hc (hw x y)), one_smul] at hmul
+    Kraus.IsNormal A :=
+  (MPSTensor.isInjective_of_letter_eq_smul_single fun x y =>
+    ⟨ℓ x y, c * f (w x y), mul_ne_zero hc (hw x y), by
+      rw [hA, h x y, Matrix.complexOfRing_smul, Matrix.complexOfRing_single, smul_smul]⟩).isNormal
 
 /-! ### Bond-space products and actions -/
 

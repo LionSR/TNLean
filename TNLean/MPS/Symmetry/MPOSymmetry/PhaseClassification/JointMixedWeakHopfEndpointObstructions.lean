@@ -7,10 +7,10 @@ module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.JointEndpointUnitaryGaugeTransport
 import Mathlib.LinearAlgebra.FreeModule.PID
-import QICLean.Algebra.Matrix.MatrixSingleSpan
 import TNLean.Algebra.InstanceShortcuts
 import TNLean.MPS.Operator.Periodic.BondSimilarity
 import TNLean.MPS.Symmetry.MPOSymmetry.OperatorInstances
+import TNLean.MPS.Tensor.Words.LetterSpan
 
 /-!
 # Sharp non-unitarity and adjoint-closure obstructions and the bond-dimension-1 dichotomy
@@ -67,14 +67,6 @@ namespace MPSTensor.MPOSymmetry
 attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero
 
 section BondOneProperties
-
-private theorem isNormal_bondOne_of_eq_one {α : Type*} {A : MPTensor α (Fin 1)}
-    (i₀ : α) (hi₀ : A i₀ 0 0 = 1) : Kraus.IsNormal A := by
-  refine Kraus.IsInjective.isNormal (Submodule.eq_top_of_forall_single_mem _ fun p q ↦ ?_)
-  refine Submodule.subset_span ⟨i₀, ?_⟩
-  ext u v
-  rw [Fin.eq_zero u, Fin.eq_zero v, Fin.eq_zero p, Fin.eq_zero q, hi₀,
-    Matrix.single_apply_same]
 
 theorem conj_bondOne_apply (X : GL (Fin 1) ℂ) (M : Matrix (Fin 1) (Fin 1) ℂ) :
     X.val * M * X⁻¹.val = M := by
@@ -206,9 +198,9 @@ def projectorFusionBase : JointMixedFusionBase 2 1 2 2 (fun _ ↦ 1) (fun _ ↦ 
   χ₀ := fun _ ↦ 1; χ₁ := fun _ ↦ 1; hDim₀ := fun _ ↦ Nat.one_pos
   O₀ := projectorMPO; O₁ := projectorMPO
   hNorm₀ := fun a ↦ by
-    exact isNormal_bondOne_of_eq_one (0, 0) (by fin_cases a <;> simp [projectorMPO])
+    exact isNormal_of_bondOne (0, 0) (by fin_cases a <;> simp [projectorMPO])
   hNorm₁ := fun a ↦ by
-    exact isNormal_bondOne_of_eq_one (0, 0) (by fin_cases a <;> simp [projectorMPO])
+    exact isNormal_of_bondOne (0, 0) (by fin_cases a <;> simp [projectorMPO])
   N := projectorFusionN; M := fun _ _ _ ↦ 1
   hM_pos := fun _ ↦ ⟨0, 0, Nat.one_pos⟩
   VF₀ := fun _ _ _ _ ↦ 1; WF₀ := fun _ _ _ _ ↦ 1
@@ -237,7 +229,7 @@ def projectorFusionBase : JointMixedFusionBase 2 1 2 2 (fun _ ↦ 1) (fun _ ↦ 
   hWA₁_unit := fun _ _ α k r' ↦ by
     rw [Fin.eq_zero r', Fin.eq_zero k, Fin.eq_zero α]; rfl
   hDistinct := blocksNotGaugePhaseEquiv_jointMixedMPO_of_left _ _ _ _ _ _
-    (fun a ↦ by exact isNormal_bondOne_of_eq_one (0, 0) (by fin_cases a <;> simp [projectorMPO]))
+    (fun a ↦ by exact isNormal_of_bondOne (0, 0) (by fin_cases a <;> simp [projectorMPO]))
     fun a b hab _ hGP ↦ by
     obtain ⟨X, ζ, _, hζ⟩ := hGP
     have h00 := congrFun (congrFun (hζ (0, 0)) 0) 0
@@ -535,7 +527,7 @@ theorem nonunitaryZ2FamilyMPO_fusion_and_action :
   · decide
   · decide
   · intro a
-    exact isNormal_bondOne_of_eq_one (0, 0) (by fin_cases a <;> simp [nonunitaryZ2FamilyMPO])
+    exact isNormal_of_bondOne (0, 0) (by fin_cases a <;> simp [nonunitaryZ2FamilyMPO])
   · intro a b hab _ ⟨X, ζ, _, hζ⟩
     have h00 := congrFun (congrFun (hζ (0, 0)) 0) 0
     have h11 := congrFun (congrFun (hζ (1, 1)) 0) 0
@@ -620,7 +612,7 @@ theorem not_isPeriodicAdjointFamily_of_nonAdjointClosed_unitary_mpo :
     BlocksNotGaugePhaseEquiv nonAdjointClosedUnitaryMPO ∧
     ¬ ∃ dual : Fin 2 → Fin 2,
       MPOTensor.IsPeriodicAdjointFamily nonAdjointClosedUnitaryMPO dual := by
-  refine ⟨fun a i j ↦ ?_, fun a ↦ isNormal_bondOne_of_eq_one (0, 0)
+  refine ⟨fun a i j ↦ ?_, fun a ↦ isNormal_of_bondOne (0, 0)
     (by fin_cases a <;> simp [nonAdjointClosedUnitaryMPO]), ?_, ?_⟩
   · ext u v; rw [Fin.eq_zero u, Fin.eq_zero v]
     simp only [Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply, Finset.univ_unique,
