@@ -263,7 +263,8 @@ private theorem bondProj_mul_base (x : Fin s) (b : Bool)
   simp only [jointMixedEndpointBase, physSector, Equiv.symm_apply_apply, Matrix.reindex_apply,
     Matrix.submatrix_apply]
   rcases q with q | ⟨y, a, a'⟩ | ⟨y, a, a'⟩ | q
-  · cases i <;> cases j <;> cases b <;> simp [jointMixedEndpointLetter, jointSector, JointSector.fst]
+  · cases i <;> cases j <;> cases b <;>
+      simp [jointMixedEndpointLetter, jointSector, JointSector.fst]
   · by_cases hxy : x = y
     · subst hxy
       cases i <;> cases j <;> cases b <;>
@@ -274,7 +275,8 @@ private theorem bondProj_mul_base (x : Fin s) (b : Bool)
       cases i <;> cases j <;> cases b <;>
         simp [jointMixedEndpointLetter, jointSector, JointSector.fst]
     · simp [jointMixedEndpointLetter, Pi.single_eq_of_ne hxy]
-  · cases i <;> cases j <;> cases b <;> simp [jointMixedEndpointLetter, jointSector, JointSector.fst]
+  · cases i <;> cases j <;> cases b <;>
+      simp [jointMixedEndpointLetter, jointSector, JointSector.fst]
 
 private theorem base_mul_bondProj (x : Fin s) (b : Bool)
     (p : Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) :
@@ -289,7 +291,8 @@ private theorem base_mul_bondProj (x : Fin s) (b : Bool)
   simp only [jointMixedEndpointBase, physSector, Equiv.symm_apply_apply, Matrix.reindex_apply,
     Matrix.submatrix_apply]
   rcases q with q | ⟨y, a, a'⟩ | ⟨y, a, a'⟩ | q
-  · cases i <;> cases j <;> cases b <;> simp [jointMixedEndpointLetter, jointSector, JointSector.snd]
+  · cases i <;> cases j <;> cases b <;>
+      simp [jointMixedEndpointLetter, jointSector, JointSector.snd]
   · by_cases hxy : x = y
     · subst hxy
       cases i <;> cases j <;> cases b <;>
@@ -300,7 +303,8 @@ private theorem base_mul_bondProj (x : Fin s) (b : Bool)
       cases i <;> cases j <;> cases b <;>
         simp [jointMixedEndpointLetter, jointSector, JointSector.snd]
     · simp [jointMixedEndpointLetter, Pi.single_eq_of_ne hxy]
-  · cases i <;> cases j <;> cases b <;> simp [jointMixedEndpointLetter, jointSector, JointSector.snd]
+  · cases i <;> cases j <;> cases b <;>
+      simp [jointMixedEndpointLetter, jointSector, JointSector.snd]
 
 private theorem ite_zero_sum {ι E : Type*} [Fintype ι] [AddCommMonoid E] (P : Prop) [Decidable P]
     (f : ι → E) : ∑ q, (if P then f q else 0) = if P then ∑ q, f q else 0 := by
