@@ -14,6 +14,7 @@ import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeAsymptoti
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeFamily
 import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
 import TNLean.MPS.Tensor.OpenMPS.OpenMPSProduct
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # Viability-improving matrix product operators on an arbitrary interval

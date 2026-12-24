@@ -7,6 +7,7 @@ module
 
 public import QICLean.Circuit.Model.UnitaryRegion
 public import TNLean.MPS.Symmetry.QuasiLocalFlow.SymmetricCircuit
+import QICLean.Analysis.Isometry.UnitPhaseScalar
 
 /-!
 # Unitary circuits on a geometry as circuits of symmetric gates

@@ -12,6 +12,7 @@ public import TNLean.MPS.CanonicalForm.BNT.Separation
 public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
 public import QICLean.Analysis.Projection.CoordinateRangeProjector
 public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import QICLean.Analysis.Projection.MatrixStarProjection
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
@@ -21,6 +22,7 @@ import TNLean.MPS.ParentHamiltonian.LocalIndistinguishability.RingRegions
 import TNLean.MPS.ParentHamiltonian.LocalIndistinguishability.ProjectionCompression
 import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.BlockIntersectionBoundaryDecomposition
+import QICLean.Analysis.Norm.KroneckerOperatorNorm
 
 /-!
 # Failure of local indistinguishability for several blocks

@@ -16,6 +16,8 @@ import QICLean.ManyBody.Dynamics.GraphGrowth
 import QICLean.ManyBody.Sites.Lattice.Ring
 import TNLean.MPS.AreaLaw.LocalSolution.DegeneratePhysicalHierarchyTTN
 import TNLean.MPS.Examples.Shift.ShiftFactorizationBound
+import QICLean.ManyBody.Dynamics.CutPropagatorDecay
+import QICLean.ManyBody.Dynamics.GraphLocalization
 
 /-!
 # The shift is not approximated by the evolution of a local Hamiltonian
