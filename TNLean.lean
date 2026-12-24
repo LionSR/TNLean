@@ -2706,6 +2706,7 @@ public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualSharpLower
 public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualSharpUpper
 public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.SourceActualTerminalEntropy
 public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.SourceTargetSharpMoments
+public import TNLean.PEPS.AreaLaw.CollarEntropy.TypicalCutState
 public import TNLean.PEPS.AreaLaw.FrustrationFreeAreaLaw
 public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.AmplificationProofSteps
 public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.AncillaTransport

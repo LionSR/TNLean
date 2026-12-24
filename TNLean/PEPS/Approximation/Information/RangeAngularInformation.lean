@@ -23,8 +23,7 @@ the family: the cell bound of Lemma 3.2 on the square (`SquareCellInformationBou
 information reset of Lemma 3.3 (`SquareResetBound`). For any family with these two estimates the
 proposition is `isAngularScale_of_bounds`, in
 `TNLean.PEPS.Approximation.Information.AngularInformationOfBounds`. This file supplies the two
-  estimates for the
-range-`R` family: the cell bound from the integer-domain bound at range `R`
+estimates for the range-`R` family: the cell bound from the integer-domain bound at range `R`
 (`cell_conditionalMutualInformation_le_closed`), and the reset from Lemma 3.3 at range `R`
 (`ManyBody.PlaneInteraction.information_reset_of_rangeResetThreshold_le`), both read in
 the coordinates of the square.

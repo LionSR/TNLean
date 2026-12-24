@@ -196,7 +196,7 @@ theorem sourceTarget_actual_mutualInformation_bound_explicit
   obtain ⟨b, rem, Cb, cU, cL, Cf, cR, Ci, _, _, _, _, _, _, _, _, hrem0, hrem, hlimU, hlimL,
     _, hpoints⟩ := hweights W hW hWupper hasmall
   let L := finalSharpScannerExponents.L S.n
-  let X := S.A.filter fun x ↦ x.val ∈ T; let β := fun _ : ↥Λ ↦ Fin q
+  let X := S.A.filter fun x ↦ x.val ∈ T
   let g := Δ / positiveNormalization 1 (Δ / 2) J; let w := (S.n : ℝ) ^ ((3 : ℝ) / 5)
   let Bsh := Ce * ((S.n : ℝ) * (L : ℝ) ^ (Exponents.boxError : ℝ) + S.n) + (S.n : ℝ) ^ (-247 : ℝ)
   let E := Entropy.typicalSet (ManyBody.regionState_isHermitian X Ωt).eigenvalues
@@ -204,11 +204,7 @@ theorem sourceTarget_actual_mutualInformation_bound_explicit
   let z := (ManyBody.regionState_isHermitian X Ωt).spectralRestrictionMass E
   have : NeZero E.card := NeZero.of_pos hd
   let d := E.card
-  let ΩX := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ (ManyBody.cutEquiv β X) Ωt
-  let ψ : ManyBody.ComplConfig β X × Fin d → ℂ := fun x ↦
-    compressedTypicalPureState ΩX E ((Finset.equivFin E).symm x.2, x.1)
-  let Sent := vonNeumannEntropy (Matrix.partialTraceLeft (Matrix.vecMulVec ψ (star ψ)))
-    (Matrix.posSemidef_vecMulVec_self_star ψ).partialTraceLeft.isHermitian
+  let Sent := typicalCutEntropy Ωt X E
   let a := W / (S.K : ℝ); let St := ManyBody.regionEntropy Ωt X; let c := w - Real.log z
   let Bpre := 2 * St + 2 * Bsh + 6 * (S.n : ℝ) * (S.D : ℝ) * Real.log q
   let σ := terminalPartition S (S.n * S.m)
@@ -256,7 +252,7 @@ theorem sourceTarget_actual_mutualInformation_bound_explicit
   refine two_information_le_sharpInformationBound (zero_lt_one.trans_le hW) hτ hδ hSt hc hBpre
     hlogd hSent (hpreBounds.2.2 (tree s p)).2 hgmax ?_ hMI
   simpa only [SharpTerminalComparisonBound, Sent, Gpre, a, d, z, gmax, gaps, gpre, near,
-    middleRegion, σ, tree, ΩX, ψ, β, X, add_assoc, sub_eq_add_neg] using hsharp τ hτ hτhalf
+    middleRegion, σ, tree, X, add_assoc, sub_eq_add_neg] using hsharp τ hτ hτhalf
 
 /-- The explicit threshold of the final-scale source information: the paper-rate selected
 energy threshold, the final source-error threshold at `C₀ = 512 e (2 / g)` and the status

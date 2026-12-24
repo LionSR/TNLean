@@ -71,28 +71,16 @@ theorem source_actualScan_suppliedPrevector_endpoint_budget_of_threshold_le
             (S.n : ℝ) ^ (-247 : ℝ)
           let X := S.A.filter fun x ↦ x.val ∈ T
           let β := fun _ : ↥Λ ↦ Fin q
-          let ΩX := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ
-            (ManyBody.cutEquiv β X) Ωt
-          let z := Matrix.IsHermitian.spectralRestrictionMass
-            (posSemidef_vecMulVec_self_star ΩX).partialTraceRight.isHermitian E
+          let z := (ManyBody.regionState_isHermitian X Ωt).spectralRestrictionMass E
           0 < z →
           let d := E.card
           let n := augmentedDimensions (V := ↥Λ) q (fun _ ↦ d)
           let pre : (k : ℕ) → Config k (fun v ↦ Fin (n v)) → ℂ := fun k ↦
             replicaPrevector Ωt d k (ell k) ∘ augmentedSumReplicaCopiesEquiv q d k
-          let ψ : ManyBody.ComplConfig β X × Fin E.card → ℂ := fun x ↦
-            compressedTypicalPureState ΩX E ((Finset.equivFin E).symm x.2, x.1)
           (∀ k : ℕ, 0 < k →
             ‖WithLp.toLp 2 (replicaPrevector Ωt d k (ell k) ∘
               globalReplicaCopiesEquiv β (Fin d) (Fin d) k)‖ ≤ 1) →
-          (∀ᶠ k : ℕ in atTop,
-            (2 * (((k + 1) ^ (E.card ^ 2) : ℕ) : ℝ))⁻¹ ≤
-              ‖WithLp.toLp 2
-                (((1 : Matrix (Fin k → ManyBody.ComplConfig β X)
-                  (Fin k → ManyBody.ComplConfig β X) ℂ) ⊗ₖ
-                  labelProj (copyPerm (Fin E.card) k) (ell k)) *ᵥ
-                  (fun x : (Fin k → ManyBody.ComplConfig β X) ×
-                    (Fin k → Fin E.card) ↦ ∏ i, ψ (x.1 i, x.2 i)))‖ ^ 2) →
+          HasTypicalLabelMass Ωt X E ell →
           ∃ c Ci : ℝ, 0 ≤ c ∧ 0 ≤ Ci ∧
             Tendsto (roughEndpointRemainder d c S.K Ci) atTop (𝓝 0) ∧
             ∀ᶠ k : ℕ in atTop,
@@ -107,7 +95,7 @@ theorem source_actualScan_suppliedPrevector_endpoint_budget_of_threshold_le
   classical
   let N := truncationEntropyThreshold q g Cvol
   intro I _ _ Λ T hT S hn hgraph hdepth hm hM a ha hr hDpos hD L hL hrows
-    Ω Ωt hΩ hΩt hcard hdist Ce e hsource E ell Bsh X β ΩX z hz d n pre ψ hpre hmass
+    Ω Ωt hΩ hΩt hcard hdist Ce e hsource E ell Bsh X β z hz d n pre hpre hmass
   have hnpos : 0 < S.n := by have := (le_max_right N 2).trans hn; omega
   have htransfer := regionEntropy_positiveDepthPrefix_le_of_truncationEntropyThreshold_le
     q hq g Cvol hg ((le_max_left N 2).trans hn)

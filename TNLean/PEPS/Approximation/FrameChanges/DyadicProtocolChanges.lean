@@ -202,9 +202,8 @@ theorem coe_subset_eventUses_of_junctionWindow (R : RepaintedSquare k) (J : Dyad
 
 /-- **Parties of a junction resize.** The parties of `resize_step_isSourceBounded` at the junction
 `J`, read through the party map of a repainting `R` at the end of the pass to the level of `J`, are
-  used
-by the resize at `J`, except possibly the placeholder party of `R`, which holds the label of the
-blocks outside the root square.
+used by the resize at `J`, except possibly the placeholder party of `R`, which holds the label of
+the blocks outside the root square.
 
 Polynomial-PEPS manuscript, `06-geometry.tex`, lines 91–100, 127–131, 529–541 and 594. -/
 theorem coe_subset_eventUses_of_junctionWindow_placeholder (R : RepaintedSquare k)

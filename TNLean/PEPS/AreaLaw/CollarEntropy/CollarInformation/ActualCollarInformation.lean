@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
+public import TNLean.PEPS.AreaLaw.CollarEntropy.TypicalCutState
 public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.SourceActualTerminalEntropy
 public import TNLean.PEPS.AreaLaw.CollarEntropy.CollarInformation.CollarInformation
 public import Mathlib.Tactic.FieldSimp
@@ -195,11 +196,7 @@ theorem actualCharge_two_mutualInformation_le_selectedSharpExpression
     let β := fun _ : ↥Λ ↦ Fin q
     let X := S.A.filter fun x ↦ x.val ∈ T
     let z := (ManyBody.regionState_isHermitian X Ωt).spectralRestrictionMass E
-    let ΩX := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ (ManyBody.cutEquiv β X) Ωt
-    let ψ : ManyBody.ComplConfig β X × Fin E.card → ℂ := fun x ↦
-      compressedTypicalPureState ΩX E ((Finset.equivFin E).symm x.2, x.1)
-    let Sent := vonNeumannEntropy (Matrix.partialTraceLeft (Matrix.vecMulVec ψ (star ψ)))
-      (Matrix.posSemidef_vecMulVec_self_star ψ).partialTraceLeft.isHermitian
+    let Sent := typicalCutEntropy Ωt X E
     let σ := terminalPartition S (S.n * S.m)
     let Q := fun j g ↦ receiving (σ j g) false
     let Y := fun j g ↦ middle (σ j g)
@@ -223,7 +220,7 @@ theorem actualCharge_two_mutualInformation_le_selectedSharpExpression
             (Matrix.vecMulVec Ω.ofLp (star Ω.ofLp))) *
               Real.log (Real.exp 1 * Fintype.card (ManyBody.RegionConfig β X)) := by
   classical
-  intro β X z ΩX ψ Sent σ Q Y gpre gpost tree Gpre Gpost
+  intro β X z Sent σ Q Y gpre gpost tree Gpre Gpost
   have hMI := two_mutualInformation_le_actualTerminal_average hT S hdepth hK
     (S.n * S.m) L hL Ωt tree
   have hselected := (abs_log_card_and_selectedSchmidtEntropy_sub_le Ωt hΩt X E w hz hE).2

@@ -105,8 +105,7 @@ open EncodedFrame Matrix QuantumCircuit.Party Set Metric
 supplied by Proposition 4.1 at test exponent `60` (`EncodedFrame.suppliedPatch`), with hole radii
 `ρ z` and `ρ' z` among `h_n`, `h_{2n}`, equal away from the resized corner `c₀`, and net radius
 `ν n`. Then, for `‖Ω‖ = 1`, `L ≥ 2` and natural `C' ≥ max 1 C`, `c' ≥ c`, the resize is a circuit
-  as in
-`resize_step_isSourceBounded` with constants `C'` and `c'`.
+as in `resize_step_isSourceBounded` with constants `C'` and `c'`.
 
 Polynomial-PEPS manuscript, `03-patches.tex`, lines 26–49, and `06-geometry.tex`, lines 102–133,
 529–541 and 574–583. -/

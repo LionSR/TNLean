@@ -75,12 +75,7 @@ private theorem restored_entropy_le_of_selected_rough_comparisons
     (hrU : Tendsto rU atTop (𝓝 0)) (hrL : Tendsto rL atTop (𝓝 0))
     (hrE : Tendsto rE atTop (𝓝 0))
     (hcont : |ManyBody.regionEntropy Ωt X - ManyBody.regionEntropy Ω X| ≤ cont) :
-    let β := fun _ : ↥Λ ↦ Fin q
-    let ΩX := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ (ManyBody.cutEquiv β X) Ωt
-    let ψ : ManyBody.ComplConfig β X × Fin E.card → ℂ := fun x ↦
-      compressedTypicalPureState ΩX E ((Finset.equivFin E).symm x.2, x.1)
-    let Sent := vonNeumannEntropy (Matrix.partialTraceLeft (Matrix.vecMulVec ψ (star ψ)))
-      (Matrix.posSemidef_vecMulVec_self_star ψ).partialTraceLeft.isHermitian
+    let Sent := typicalCutEntropy Ωt X E
     let z := (ManyBody.regionState_isHermitian X Ωt).spectralRestrictionMass E
     (∀ᶠ k : ℕ in atTop, ∃ v δ : ℝ,
       δ ≤ Edef + rE k ∧
@@ -91,7 +86,7 @@ private theorem restored_entropy_le_of_selected_rough_comparisons
       7 * (w - Real.log z) - Real.log z + 4 * Bsh / z + 4 * Bexc +
         6 * Real.binEntropy τ / a + cont := by
   classical
-  intro β ΩX ψ Sent z hselected
+  intro Sent z hselected
   let P := fun (k : ℕ) (v δ : ℝ) ↦
     δ ≤ Edef + rE k ∧
     v ≤ 2 * Real.log (E.card : ℝ) - Real.log z + 4 * Bsh / z + 4 * Bexc + rU k ∧
@@ -142,12 +137,7 @@ private theorem sourceBootstrap_entropy_le_of_rough_points
     let E := Entropy.typicalSet (ManyBody.regionState_isHermitian X Ωt).eigenvalues
       (ManyBody.regionEntropy Ωt X) w
     let z := (ManyBody.regionState_isHermitian X Ωt).spectralRestrictionMass E
-    let β := fun _ : ↥Λ ↦ Fin q
-    let ΩX := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ (ManyBody.cutEquiv β X) Ωt
-    let ψ : ManyBody.ComplConfig β X × Fin E.card → ℂ := fun x ↦
-      compressedTypicalPureState ΩX E ((Finset.equivFin E).symm x.2, x.1)
-    let Sent := vonNeumannEntropy (Matrix.partialTraceLeft (Matrix.vecMulVec ψ (star ψ)))
-      (Matrix.posSemidef_vecMulVec_self_star ψ).partialTraceLeft.isHermitian
+    let Sent := typicalCutEntropy Ωt X E
     let a := 4 / (K : ℝ)
     let Bsh := Ce * ((n : ℝ) * (L : ℝ) ^ η + n) + (n : ℝ) ^ (-247 : ℝ)
     let Brough := 2 * Real.log (E.card : ℝ) - Real.log z +
@@ -182,7 +172,7 @@ private theorem sourceBootstrap_entropy_le_of_rough_points
       bootstrapRestoredBudgetCoefficient q Ce *
         (n : ℝ) ^ (1 + (1 - BootstrapParameters.ell e₀) * η) := by
   classical
-  intro he₀pos F L w E z β ΩX ψ Sent a Bsh Brough hmScale hDScale hKScale
+  intro he₀pos F L w E z Sent a Bsh Brough hmScale hDScale hKScale
     hnD hnE hnLoss hnB hnI hzLower hzPos hEeigs hpoints
   let Cδ := roughSelectedDensityCoefficient q Ce C₁ Ct
   have hCδ : 0 ≤ Cδ := by

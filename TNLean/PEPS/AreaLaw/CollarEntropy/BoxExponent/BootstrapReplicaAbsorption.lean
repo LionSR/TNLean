@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Analysis.Real.ExplicitThresholds
+public import TNLean.PEPS.AreaLaw.CollarEntropy.TypicalCutState
 public import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.BootstrapParameters
 public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 public import Mathlib.Topology.Order.OrderClosed
@@ -187,16 +188,9 @@ theorem regionEntropy_le_of_rough_typical_comparisons
     (hrₗ : Tendsto rₗ atTop (𝓝 0))
     (hrₑ : Tendsto rₑ atTop (𝓝 0))
     (hdefect : ∀ᶠ k in atTop, d k ≤ Edef + rₑ k) :
-    let β := fun _ : ↥Λ => Fin q
-    let split := ManyBody.cutEquiv β X
-    let ΩX := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ split Ωt
     let z := (ManyBody.regionState_isHermitian X Ωt).spectralRestrictionMass E
-    let ψ : ManyBody.ComplConfig β X × Fin E.card → ℂ := fun x =>
-      Matrix.compressedTypicalPureState ΩX E ((Finset.equivFin E).symm x.2, x.1)
     let S := ManyBody.regionEntropy Ωt X
-    let S' := vonNeumannEntropy
-      (Matrix.partialTraceLeft (Matrix.vecMulVec ψ (star ψ)))
-      (Matrix.posSemidef_vecMulVec_self_star ψ).partialTraceLeft.isHermitian
+    let S' := typicalCutEntropy Ωt X E
     let η := w - Real.log z
     (∀ᶠ k in atTop,
       F k ≤ 2 * Real.log (E.card : ℝ) - Real.log z +
@@ -206,16 +200,13 @@ theorem regionEntropy_le_of_rough_typical_comparisons
         C * (d k / τ) * max 0 (2 * S') - rₗ k ≤ F k) →
     S ≤ 7 * η - Real.log z + 4 * Bsh / z + 4 * Bexc +
       2 * C * Real.binEntropy τ / a := by
-  intro β split ΩX z ψ S S' η hupper hlower
+  intro z S S' η hupper hlower
   have hbounds := ManyBody.abs_log_card_and_selectedSchmidtEntropy_sub_le
     Ωt hΩt X E w hz hE
-  have hρ : ManyBody.regionState Ωt X = Matrix.partialTraceRight
-      (Matrix.vecMulVec ΩX (star ΩX)) :=
-    ManyBody.regionState_eq_partialTraceRight_cutVector X Ωt
+  let ΩX := ManyBody.cutVector X Ωt
   have hS' : 0 ≤ S' :=
     let hp := (Matrix.posSemidef_vecMulVec_self_star ΩX).partialTraceRight
-    let hzX : 0 < hp.isHermitian.spectralRestrictionMass E :=
-      by simpa only [← hρ] using hz
+    let hzX : 0 < hp.isHermitian.spectralRestrictionMass E := hz
     (vonNeumannEntropy_nonneg_of_posSemidef_trace_one
       (hp.normalizedSpectralRestriction_posSemidef E hzX)
       (hp.isHermitian.trace_normalizedSpectralRestriction E hzX.ne')).trans_eq

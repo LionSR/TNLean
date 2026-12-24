@@ -74,26 +74,13 @@ theorem eventually_actualScan_suppliedPrevector_sharp_upper
               (ManyBody.regionState_isHermitian Q Ωt).eigenvalues u) ≤
               u * ManyBody.regionEntropy Ωt Q + Kmom * u ^ 2)) :
     let X := S.A.filter fun x ↦ x.val ∈ T
-    let β := fun _ : ↥Λ ↦ Fin q
-    let ΩX := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ
-      (ManyBody.cutEquiv β X) Ωt
-    let z := Matrix.IsHermitian.spectralRestrictionMass
-      (posSemidef_vecMulVec_self_star ΩX).partialTraceRight.isHermitian E
+    let z := (ManyBody.regionState_isHermitian X Ωt).spectralRestrictionMass E
     0 < z →
     let d := E.card
     let n := augmentedDimensions (V := ↥Λ) q (fun _ ↦ d)
     let pre : (k : ℕ) → Config k (fun v ↦ Fin (n v)) → ℂ := fun k ↦
       replicaPrevector Ωt d k (ell k) ∘ augmentedSumReplicaCopiesEquiv q d k
-    let ψ : ManyBody.ComplConfig β X × Fin E.card → ℂ := fun x ↦
-      compressedTypicalPureState ΩX E ((Finset.equivFin E).symm x.snd, x.fst)
-    (∀ᶠ k : ℕ in atTop,
-      (2 * (((k + 1) ^ (E.card ^ 2) : ℕ) : ℝ))⁻¹ ≤
-        ‖WithLp.toLp 2
-          (((1 : Matrix (Fin k → ManyBody.ComplConfig β X)
-            (Fin k → ManyBody.ComplConfig β X) ℂ) ⊗ₖ
-            labelProj (copyPerm (Fin E.card) k) (ell k)) *ᵥ
-            (fun x : (Fin k → ManyBody.ComplConfig β X) ×
-              (Fin k → Fin E.card) ↦ ∏ i, ψ (x.fst i, x.snd i)))‖ ^ 2) →
+    HasTypicalLabelMass Ωt X E ell →
     ∃ c : ℝ, 0 ≤ c ∧
       Tendsto (Real.bellOverlapRemainder d c S.K) atTop (𝓝 0) ∧
       ∀ᶠ k : ℕ in atTop, ∀ (s : ℕ) (hs : s + 1 ≤ S.n * S.m) (p : ℝ),
@@ -120,7 +107,8 @@ theorem eventually_actualScan_suppliedPrevector_sharp_upper
           bound (((S.actualChargeData hm hM s).tree p₀).map
             (chargeTerminalIndex S.K S.m S.M (S.n * S.m) step))) := by
   classical
-  intro X β ΩX z hz d n pre ψ hmass
+  intro X z hz d n pre hmass
+  let β := fun _ : ↥Λ ↦ Fin q
   obtain ⟨_, hUYeq, hnest, hUY, hXY, hregions⟩ :=
     actualTerminal_positiveDepth_geometry hT S hdepth L hL
   have hzQ :
