@@ -505,7 +505,7 @@
     {
       "id": "docs/paper-gaps/alvv16_unique_ground_state_tree.tex",
       "repo": "TNLean",
-      "kind": "narrower",
+      "kind": "error",
       "status": "open",
       "paper": "alvv",
       "result": "Theorem 6.2, the frustration-free unique ground state",
@@ -519,12 +519,12 @@
         ]
       },
       "title": "The unique frustration-free ground state in near-optimal time",
-      "summary": "The printed last step needs about <i>n</i> rounds, not logarithmically many, so the printed algorithm costs a factor <i>n</i> more than claimed. With the detectability operator as filter and a trimming radius that follows the distance from Γ, the claimed time is proved for every fixed inverse power of <i>n</i> and for some smaller errors, not for arbitrarily small ones.",
+      "summary": "The printed last step needs about <i>n</i> rounds, not logarithmically many, so the printed algorithm costs a factor <i>n</i> more than claimed. With the detectability operator as filter and a trimming radius that follows the distance from Γ, the claimed time is proved for every fixed inverse power of <i>n</i> and for some smaller errors. For arbitrarily small errors the printed claim is false.",
       "context": "For a frustration-free chain with a unique ground state Γ and gap γ, the source runs the merge tree with an improving family whose bond dimension does not depend on the chain length, and then refines the result to the target error δ.",
       "claims": "Theorem 6.2 (lines 1829–1855 of the source) asserts overlap at least 1 − δ with Γ for δ = <i>n</i><sup>−ω(1)</sup>, with probability at least 1 − 1/<i>n</i>, in time <i>O</i>(<i>n</i><sup>1+<i>o</i>(1)</sup><i>M</i>(<i>n</i>)), where <i>M</i>(<i>n</i>) is the time of matrix multiplication.",
       "found": "The last step applies 1 − <i>H</i>/‖<i>H</i>‖ for 10‖<i>H</i>‖γ<sup>−1</sup> log(1/δ) rounds, which is of order <i>n</i> log(1/δ), while the proof counts logarithmically many iterations. The trimming radius <i>n</i><sup>−(1/2+ω(1))</sup> gives a bond bound <i>n</i><sup>1+ω(1)</sup>, not the quasi-linear one stated. The number of rounds at a merge, half of ⌈log<sub><i>D</i></sub> <i>s</i>⌉, need not be an integer.",
       "impact": "All three points are repaired by changing the algorithm: a detectability operator contracts by a factor depending only on γ, a trimming radius proportional to the distance from Γ keeps the bond dimension at <i>n</i><sup>1+<i>o</i>(1)</sup>, and a half-scale family gives the printed node dimension <i>D s</i><sup>2</sup>. The proved cost is <i>n</i><sup>1+<i>ω</i>+ε</sup> for every ε > 0, where <i>M</i>(<i>n</i>) = <i>n</i><sup><i>ω</i></sup>, whenever log(1/δ) ≤ <i>C</i> log<sup><i>a</i></sup> <i>n</i> with <i>a</i> < 3/2.",
-      "plan": "Proved as described, for every δ = <i>n</i><sup>−<i>p</i></sup> and for errors such as exp(−log<sup><i>a</i></sup> <i>n</i>) with 1 < <i>a</i> < 3/2. This is the range in which the area laws cited by the source give an approximation of Γ of bond dimension <i>n</i><sup><i>o</i>(1)</sup>. Errors below it are neither proved nor refuted."
+      "plan": "Proved as described, for every δ = <i>n</i><sup>−<i>p</i></sup> and for errors such as exp(−log<sup><i>a</i></sup> <i>n</i>) with 1 < <i>a</i> < 3/2. This is the range in which the area laws cited by the source give an approximation of Γ of bond dimension <i>n</i><sup><i>o</i>(1)</sup>. For δ = exp(−log<sup><i>a</i></sup> <i>n</i>) with <i>a</i> > 2 the claim is false: a two-coloured Motzkin chain with small area weight is frustration free with a uniform gap, and no matrix product state of polynomial bond dimension approximates its ground state that well. The counterexample is proved in the note and not yet formalized. The range 3/2 ≤ <i>a</i> ≤ 2 is undecided."
     }
   ]
 }

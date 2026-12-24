@@ -8,7 +8,7 @@
 \date{December 24, 2026}
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{false-source}{open}
 
 \paragraph{The source statement.}
 Arad, Landau, Vazirani and Vidick,
@@ -24,7 +24,10 @@ Three points of the proof do not give this statement: the number of iterations
 of the last step, the size of the trimming parameter, and the number of rounds
 at a merge. All three are repaired below by a change of the algorithm, for
 every $\delta\ge n^{-p}$ with fixed $p$ and for some $\delta$ below every inverse
-power of $n$. Still smaller $\delta$ remain open.
+power of $n$. The assertion for every $\delta=n^{-\omega(1)}$ is false: the
+ground state of the chain below has no approximation of polynomial bond dimension
+at accuracy $\exp(-\log^an)$ with $a>2$. The counterexample is proved in this note
+and is not formalized.
 
 \paragraph{The theorem proved.}
 Fix the local dimension $q\ge2$, the gap $\gamma>0$, constants $C_\delta\ge0$
@@ -243,11 +246,93 @@ range also contains errors below every inverse power of $n$, and up
 to powers of $\log\log n$ in $\log(1/\delta)$ it is the whole range in which the
 area laws cited by the source give an approximation of $\Gamma$ of bond $n^{o(1)}$.
 
-For $\delta$ outside this range no assertion is made, and no counterexample is
-known here. The literal assertion for every $\delta=n^{-\omega(1)}$ would be false
-if some frustration-free chain with a unique ground state and a gap bounded below
-had, across a middle cut, $k$-th Schmidt coefficients decaying no faster than
-$\exp(-C\log^2k)$.
+\paragraph{A counterexample for smaller errors.}
+Let every site have the basis $0,u^1,u^2,d^1,d^2$, and let $0<t<1$. Let $T_i$ be
+the projection, on the sites $i,i+1$, onto the span of
+\begin{align}
+    |u^k0\rangle-t|0u^k\rangle,\quad
+    |0d^k\rangle-t|d^k0\rangle,\quad
+    |u^kd^k\rangle-t|00\rangle,\quad
+    |u^kd^{k'}\rangle\ (k\ne k'),
+    \label{eq:alvv16_unique_motzkin_terms}
+\end{align}
+and let $B_1=\sum_k|d^k\rangle\langle d^k|$ on the first site and
+$B_n=\sum_k|u^k\rangle\langle u^k|$ on the last. This is a two-coloured Motzkin
+chain with area weight $t$. Read a word as a path with steps $+1,-1,0$ for
+$u,d,0$. The kernel conditions of $T_i$ relate words that differ by one of the
+moves in~(\ref{eq:alvv16_unique_motzkin_terms}); each move changes the area below
+the path by one and preserves the matching of the brackets $u,d$. Hence
+$\sum_iT_i$ has a kernel vector $\sum t^{\mathrm{area}}|{\rm word}\rangle$ for
+every reduced word $d^{k_1}\cdots d^{k_p}u^{l_1}\cdots u^{l_q}$, summed over the
+words that reduce to it with matched brackets of equal colours, and these vectors
+span the kernel. With $B_1$ and $B_n$ only $p=q=0$ remains, so
+$\sum_iT_i+B_1+B_n$ is frustration free with the unique ground state
+$\Gamma_n=\sum t^{\mathrm{area}}|{\rm path}\rangle$ over the coloured Motzkin
+paths of length $n$.
+
+\emph{Gap.} The kernel of $T_i+T_{i+1}$ on three sites has the dimension
+$\sum_{m\le3}(m+1)2^m=49$ for every $0<t<1$. At $t=0$ the terms are commuting
+diagonal projections whose kernel is spanned by the words of the form
+$d\cdots d0\cdots0u\cdots u$, and their number is the same. The
+kernels of $B_1+T_1$ and $T_{n-1}+B_n$ have dimension $\sum_{m\le2}2^m=7$ in both
+cases. The least nonzero eigenvalue of the sum of two adjacent terms is therefore
+continuous at $t=0$, where it is $1$. Let $\gamma_3\le1$ be a lower bound for
+these eigenvalues, and fix $t$ with $\gamma_3>1/2$. Two adjacent projections
+satisfy $PQ+QP\ge(\gamma_3-1)(P+Q)$, terms that are not adjacent commute, and each
+term has at most two neighbours. The sum $H_0$ of all terms satisfies
+\begin{align}
+    H_0^2\ge(2\gamma_3-1)H_0,
+    \label{eq:alvv16_unique_motzkin_gap}
+\end{align}
+so its gap is at least $2\gamma_3-1$ for every $n$. For $n\ge3$ put
+$h_1=(T_1+B_1)/2$, $h_{n-1}=(T_{n-1}+B_n)/2$ and $h_i=T_i$ otherwise. Then
+$0\le h_i\le\Id$, and $H=\sum_ih_i\ge H_0/2$ has the same kernel. All hypotheses of
+the theorem hold, with $d=5$ and a gap independent of $n$.
+
+\emph{Schmidt coefficients.} Let $n=2N$ and cut in the middle. The left half of a
+path reduces to a word $w$ of $m\le N$ symbols $u$ with colours, and the right half
+closes it, so $\Gamma_n=\sum_wL_w\otimes R_w$ with orthogonal families $L_w$ and
+$R_w$. Put $Z_l=\|\Gamma_l\|^2$. The paths that
+consist of a Motzkin path of length $N-m$, a direct climb by $w$, the direct descent,
+and a second Motzkin path of length $N-m$ give
+\begin{align}
+    \|L_w\|^2\|R_w\|^2\ge t^{2m^2}Z_{N-m}^2.
+    \label{eq:alvv16_unique_motzkin_lower}
+\end{align}
+Replacing the unmatched steps by $0$ gives Motzkin paths of length $N$, and lowers
+the area by the sum of the distances of these steps from the cut. With
+$C_t=\prod_{j\ge1}(1-t^{2j})^{-1}$ this gives
+$\|L_w\|^2\|R_w\|^2\le C_t^2t^{2m^2}Z_N^2$, and
+$Z_{2N}\le C_t^2\bigl(\sum_m2^mt^{2m^2}\bigr)Z_N^2$. Decomposing a path by its last
+step, and using $Z_jZ_l\le Z_{j+l}$, gives $Z_{l+1}\le a_tZ_l$ with
+$a_t=1+2\sum_{j\ge1}t^{2j}$. Hence there is $c_t>0$ such that each of the $2^m$
+words $w$ of length $m\le N$ contributes a squared Schmidt coefficient of
+$\Gamma_n/\|\Gamma_n\|$ with
+\begin{align}
+    \lambda_w^2\ge c_t\,a_t^{-2m}\,t^{2m^2}.
+    \label{eq:alvv16_unique_motzkin_schmidt}
+\end{align}
+
+\emph{Conclusion.} Let $z$ be a unit vector of bond dimension at most $n^C$, and
+take the least $m$ with $2^m>n^C$; then $m\le N$ for large $n$. The squared overlap
+of $z$ with the normalized $\Gamma_n$ is at most the sum of the $n^C$ largest
+squared Schmidt coefficients, which omits at least one of the $2^m$ coefficients
+in~(\ref{eq:alvv16_unique_motzkin_schmidt}). Hence
+\begin{align}
+    |\langle z,\Gamma_n\rangle|/\|\Gamma_n\|\le1-\exp(-K\log^2n)
+    \label{eq:alvv16_unique_motzkin_overlap}
+\end{align}
+for large even $n$, with $K$ depending on $C$ and $t$. An algorithm that writes
+down a matrix product state in time $O(n^{1+o(1)}M(n))$ returns one of polynomial
+bond dimension. For $\delta=\exp(-\log^an)$ with $a>2$, which is $n^{-\omega(1)}$,
+its output never has overlap $1-\delta$ with the ground state when $n$ is large and
+even.
+
+\paragraph{The corrected statement.}
+The theorem holds with a lower bound on $\delta$: it is proved
+under~(\ref{eq:alvv16_unique_accuracy_range}) for $a<3/2$, and it fails for
+$\delta=\exp(-\log^an)$ with $a>2$. For $3/2\le a\le2$ it is neither proved nor
+refuted here. The counterexample remains to be formalized.
 
 \bibliographystyle{unsrt}
 \bibliography{references}

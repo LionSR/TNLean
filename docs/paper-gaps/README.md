@@ -335,7 +335,7 @@ notes, are in the QICLean repository and are published at
 - [`alvv16_soft_regional_energy_centering`](alvv16_soft_regional_energy_centering.tex) (scope restriction, open): Energy centers and the central soft regional operator
 - [`alvv16_soft_regional_residuals`](alvv16_soft_regional_residuals.tex) (scope restriction, open): Corrected regional soft-truncation residuals and parameter bounds
 - [`alvv16_soft_truncation_energy_estimate`](alvv16_soft_truncation_energy_estimate.tex) (false source, resolved): The First Uniform Energy Estimate for ALVV Soft Truncation
-- [`alvv16_unique_ground_state_tree`](alvv16_unique_ground_state_tree.tex) (scope restriction, open): The ALVV Merge Tree for a Unique Frustration-Free Ground State
+- [`alvv16_unique_ground_state_tree`](alvv16_unique_ground_state_tree.tex) (false source, open): The ALVV Merge Tree for a Unique Frustration-Free Ground State
 - [`lvv13_bond_dimension_zero`](lvv13_bond_dimension_zero.tex) (local correction, resolved): Bond Dimension Zero in the Viable Sets of Landau, Vazirani and Vidick
 - [`lvv13_constant_bond`](lvv13_constant_bond.tex) (scope restriction, resolved): The Constant Bond Dimension in the Algorithm of Landau, Vazirani and Vidick
 - [`lvv13_cost_model`](lvv13_cost_model.tex) (scope restriction, resolved): The Cost Model of the Running Time in Landau, Vazirani and Vidick
