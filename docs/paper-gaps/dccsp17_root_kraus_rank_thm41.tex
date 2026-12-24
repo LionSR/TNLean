@@ -525,6 +525,67 @@ $r^2-d^2$. Thus
 equation integrate to a linear family of roots.} The square-zero directions
 between sectors in the cyclic examples are of this kind.
 
+\section{Balanced families of first-order solutions}
+
+The solutions of the linearized equation need not integrate to lines of roots.
+For $p=2$ the following weaker condition already lowers the rank. It is proved
+here on paper and is not formalized.
+
+Fix the Kraus span $S$ of a root of $\mathcal E$. The completely positive
+square roots of the irreducible channel $\mathcal E$ with Kraus operators in $S$
+are channels, so they form a compact set. Let $\mathcal F$ maximize the
+Hilbert--Schmidt norm of the Choi matrix on this set, let $U$ be the Kraus span
+of $\mathcal F$, and on the real space $\mathcal H(U)$ of Hermitian
+perturbations supported on $U$ put
+\begin{align*}
+    D_{\mathcal F}(H)=\mathcal FH+H\mathcal F.
+\end{align*}
+
+\medskip\noindent\emph{Suppose that the rank of $D_{\mathcal G}$ on
+$\mathcal H(U)$ is constant for $\mathcal G$ near $\mathcal F$ in
+$\mathcal F+\mathcal H(U)$. Then there are no
+$H_1,\dots,H_m\in\ker D_{\mathcal F}$, not all zero, with
+\begin{align}
+    \sum_{i=1}^mH_i^2=0.
+    \label{eq:dccsp17_balanced_family}
+\end{align}}
+
+\medskip
+Indeed, the Choi matrix of $\mathcal F$ is positive definite on $U$, so nearby
+elements of $\mathcal F+\mathcal H(U)$ remain completely positive. By the
+constant-rank theorem the solutions of $\mathcal G^2=\mathcal E$ near
+$\mathcal F$ form a manifold with tangent space $\ker D_{\mathcal F}$. For
+$H$ in the kernel there is thus a curve of roots
+$\mathcal F+\varepsilon H+\varepsilon^2K+O(\varepsilon^3)$ with
+$D_{\mathcal F}(K)=-H^2$. The first-order condition at the maximum says that
+$\langle\mathcal F,\cdot\rangle$ vanishes on $\ker D_{\mathcal F}$, so
+$2\langle\mathcal F,K\rangle=\langle\Lambda,D_{\mathcal F}(K)\rangle$ for some
+$\Lambda$ and all $K$. The second-order condition is then
+\begin{align*}
+    \lVert H\rVert^2+2\langle\mathcal F,K\rangle
+      =\lVert H\rVert^2-\langle\Lambda,H^2\rangle\le0 .
+\end{align*}
+Summing over a family with (\ref{eq:dccsp17_balanced_family}) gives
+$\sum_i\lVert H_i\rVert^2\le0$.
+
+\medskip
+A single direction with $H^2=0$ is the case $m=1$. The result reduces the
+selection of a square root of rank at most $\dim S^2$ to two statements at
+the maximizer, for $\dim U>\dim S^2$: the constant-rank condition, and the
+existence of a balanced family. Neither is proved. The second is a convex
+condition for each given $\mathcal F$, and it was tested numerically.
+\begin{itemize}
+  \item For the spaces $S$ of all block-shift operators on cyclic sectors of
+    dimensions $(1,2,2,1,1)$, $(2,3,2,1,1)$ and $(1,3,3,1,1)$, where
+    $\dim S>\dim S^2$, a balanced family existed at each of the $99$ sampled
+    $\mathcal F$, $90$ of them for the first pattern.
+  \item When the matrix product is replaced by a random bilinear product
+    $\C^r\times\C^r\to\C^{s}$ with $r=s+1$, balanced families often do not
+    exist. They existed in all samples when the random product was commutative.
+\end{itemize}
+Hence a proof cannot rest on dimensions alone; it has to use the structure of
+the matrix product.
+
 \section{The zero eigenspace cannot simply be discarded}
 
 A root commutes with its power and therefore preserves the decomposition
@@ -621,8 +682,10 @@ Numerical experiments for $p=2$ gave no candidate. For random roots built on
 cyclic sector patterns with $\dim S>\dim S^2$, namely $(1,2,2,1,1)$, $(2,3,2,1)$
 and $(1,2,3,2,1)$, a minimization over roots of the prescribed rank found a root
 of rank at most $\operatorname{rank}C_{\mathcal E}$ in each of 186 samples, with
-residual below $10^{-9}$. These patterns are special, and the search proves
-nothing about other targets.
+residual below $10^{-9}$. A second search varied the target so as to increase
+the least residual over roots of rank at most $\dim S^2$. In $52$ runs on
+$(1,2,2,1,1)$, $(2,3,2,1,1)$ and $(1,2,3,2,1)$ the squared relative residual never exceeded $10^{-10}$. These patterns are
+special, and the searches prove nothing about other targets.
 
 \section{Conclusion}
 
