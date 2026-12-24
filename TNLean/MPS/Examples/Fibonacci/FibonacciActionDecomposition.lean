@@ -105,39 +105,13 @@ noncomputable def actionSynthesis (a x y : Fin 2)
     Matrix (Fin (fibBlockDim a * fibNimDim x)) (Fin (fibNimDim y)) ℂ :=
   complexOfGolden (actionSynthesisGolden a x y μ)
 
-private theorem fusion_retractGolden : ∀ (a b : Fin 2)
-    (q : (c : Fin 2) × Fin (fibMult a b c)),
-    fusionAnalysisGolden a b q.1 q.2 * fusionSynthesisGolden a b q.1 q.2 = 1 := by
-  decide_sparse [fusionAnalysisGolden, fusionSynthesisGolden]
+private theorem inv_channelGauge (a b c : Fin 2) :
+    (goldenToComplex (channelGaugeInv a b c))⁻¹ = goldenToComplex (channelGauge a b c) :=
+  inv_eq_of_mul_eq_one_left (by rw [← map_mul, gauge_mul_inv, map_one])
 
-private theorem fusion_orthogonalGolden : ∀ (a b : Fin 2)
-    (q t : (c : Fin 2) × Fin (fibMult a b c)), q ≠ t →
-    fusionAnalysisGolden a b q.1 q.2 * fusionSynthesisGolden a b t.1 t.2 = 0 := by
-  decide_sparse [fusionAnalysisGolden, fusionSynthesisGolden]
-
-private theorem action_retractGolden : ∀ (a x : Fin 2)
-    (q : (y : Fin 2) × Fin (fibMult a x y)),
-    actionAnalysisGolden a x q.1 q.2 * actionSynthesisGolden a x q.1 q.2 = 1 := by
-  decide_sparse [actionAnalysisGolden, actionSynthesisGolden]
-
-private theorem action_orthogonalGolden : ∀ (a x : Fin 2)
-    (q t : (y : Fin 2) × Fin (fibMult a x y)), q ≠ t →
-    actionAnalysisGolden a x q.1 q.2 * actionSynthesisGolden a x t.1 t.2 = 0 := by
-  decide_sparse [actionAnalysisGolden, actionSynthesisGolden]
-
-private theorem fusion_letterGolden : ∀ (a b : Fin 2) (p : Fin 2 × Fin 2),
-    mulGoldenTensor (fibBlockGolden a) (fibBlockGolden b) p =
-      ∑ q : (c : Fin 2) × Fin (fibMult a b c),
-        fusionSynthesisGolden a b q.1 q.2 * fibBlockGolden q.1 p *
-          fusionAnalysisGolden a b q.1 q.2 := by
-  decide_sparse [fusionAnalysisGolden, fusionSynthesisGolden]
-
-private theorem action_letterGolden : ∀ (a x i : Fin 2),
-    actTensorR (fibBlockGolden a) (fibNimTargetsGolden x) i =
-      ∑ q : (y : Fin 2) × Fin (fibMult a x y),
-        actionSynthesisGolden a x q.1 q.2 * fibNimTargetsGolden q.1 i *
-          actionAnalysisGolden a x q.1 q.2 := by
-  decide_sparse [actionAnalysisGolden, actionSynthesisGolden]
+private theorem channelGaugeInv_ne_zero (a b c : Fin 2) :
+    goldenToComplex (channelGaugeInv a b c) ≠ 0 :=
+  right_ne_zero_of_mul (by rw [← map_mul, gauge_mul_inv, map_one]; exact one_ne_zero)
 
 /-- The standard-gauge fusion maps remain exact at the unblocked letter level.
 Source: GLM23, `fusiontensors` and `eq:orthoW`. -/
@@ -145,22 +119,12 @@ theorem fusion_isBiorthogonal (a b : Fin 2) :
     IsBiorthogonalDecomposition (mulTensor (fibBlock a) (fibBlock b))
       (fun q : (c : Fin 2) × Fin (fibMult a b c) ↦ fibBlock q.1)
       (fun q ↦ fusionAnalysis a b q.1 q.2) (fun q ↦ fusionSynthesis a b q.1 q.2) := by
-  have hB : mulTensor (fibBlock a) (fibBlock b) = fun p ↦
-      complexOfGolden (mulGoldenTensor (fibBlockGolden a) (fibBlockGolden b) p) := by
-    funext p
-    rw [fibBlock_eq_complexOfGolden a, fibBlock_eq_complexOfGolden b]
-    exact mulTensor_complexOfGolden _ _ _
-  have hA : (fun q : (c : Fin 2) × Fin (fibMult a b c) ↦ fibBlock q.1) =
-      fun (q : (c : Fin 2) × Fin (fibMult a b c)) (p : Fin 2 × Fin 2) ↦
-        complexOfGolden (fibBlockGolden q.1 p) := by
-    funext q p
-    rw [fibBlock_eq_complexOfGolden q.1]
-  rw [hB, hA]
-  exact isBiorthogonalDecomposition_complexOfRing goldenToComplex _ _
-    (fun q : (c : Fin 2) × Fin (fibMult a b c) ↦ fusionAnalysisGolden a b q.1 q.2)
-    (fun q : (c : Fin 2) × Fin (fibMult a b c) ↦ fusionSynthesisGolden a b q.1 q.2)
-    (fusion_retractGolden a b) (fusion_orthogonalGolden a b)
-    (fun p ↦ fusion_letterGolden a b p)
+  simpa only [fusionAnalysis, fusionSynthesis, fibFusionAnalysis, fibFusionSynthesis,
+      fusionAnalysisGolden, fusionSynthesisGolden,
+      Matrix.complexOfRing_smul, inv_channelGauge] using
+    (isBiorthogonalDecomposition_fibFusion a b).inv_smul_smul
+      (fun q ↦ goldenToComplex (channelGaugeInv a b q.1))
+      fun q ↦ channelGaugeInv_ne_zero a b q.1
 
 /-- The standard-gauge action maps remain exact for the two existing normal states.
 Source: GLM23, `fusiontensors2` and `eq:orthoV`. -/
@@ -168,21 +132,12 @@ theorem action_isBiorthogonal (a x : Fin 2) :
     IsBiorthogonalDecomposition (actTensor (fibBlock a) (fibNimTargets x))
       (fun q : (y : Fin 2) × Fin (fibMult a x y) ↦ fibNimTargets q.1)
       (fun q ↦ actionAnalysis a x q.1 q.2) (fun q ↦ actionSynthesis a x q.1 q.2) := by
-  have hB : actTensor (fibBlock a) (fibNimTargets x) = fun i ↦
-      complexOfGolden (actTensorR (fibBlockGolden a) (fibNimTargetsGolden x) i) := by
-    funext i
-    rw [fibBlock_eq_complexOfGolden a, fibNimTargets_eq_complexOfGolden x]
-    exact actTensor_complexOfRing goldenToComplex _ _ i
-  have hA : (fun q : (y : Fin 2) × Fin (fibMult a x y) ↦ fibNimTargets q.1) =
-      fun (q : (y : Fin 2) × Fin (fibMult a x y)) (i : Fin 2) ↦
-        complexOfGolden (fibNimTargetsGolden q.1 i) := by
-    funext q i
-    exact fibNimTargets_eq _ _
-  rw [hB, hA]
-  exact isBiorthogonalDecomposition_complexOfRing goldenToComplex _ _
-    (fun q : (y : Fin 2) × Fin (fibMult a x y) ↦ actionAnalysisGolden a x q.1 q.2)
-    (fun q : (y : Fin 2) × Fin (fibMult a x y) ↦ actionSynthesisGolden a x q.1 q.2)
-    (action_retractGolden a x) (action_orthogonalGolden a x) (action_letterGolden a x)
+  simpa only [actionAnalysis, actionSynthesis, fibActAnalysis, fibActSynthesis,
+      actionAnalysisGolden, actionSynthesisGolden,
+      Matrix.complexOfRing_smul, inv_channelGauge] using
+    (isBiorthogonalDecomposition_fibAct a x).inv_smul_smul
+      (fun q ↦ goldenToComplex (channelGaugeInv a x q.1))
+      fun q ↦ channelGaugeInv_ne_zero a x q.1
 
 /-- Both displayed state blocks are normal. -/
 theorem states_isNormal (x : Fin 2) : Kraus.IsNormal (fibNimTargets x) := by

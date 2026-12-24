@@ -53,8 +53,7 @@ It also contains the following results.
 * `TNLean.PEPS.AreaLaw.Geometry.initialRegionCharacteristicLength`,
   `TNLean.PEPS.AreaLaw.Geometry.repairStageCharacteristicLength`: characteristic lengths remembered
   at birth.
-* `TNLean.PEPS.AreaLaw.Geometry.repairStage_positive_rank_length_lower_bound`,
-  `TNLean.PEPS.AreaLaw.Geometry.exists_uniform_repairStage_positive_rank_length_lower_bound`:
+* `TNLean.PEPS.AreaLaw.Geometry.repairStage_positive_rank_length_lower_bound`:
   uniform lower bounds for nonprimary birth lengths.
 -/
 
@@ -295,7 +294,6 @@ Independently formalized; no upstream Lean proof text reused.
 
 namespace TNLean.PEPS.AreaLaw.Geometry
 
-
 /-- **Explicit uniform lower bound for nonprimary lengths.** Every prescribed
 real lower bound `U` holds for the remembered lengths of all positive-rank
 identifiers once the initial layer is at least `fineScaleIndexThreshold U` and
@@ -320,22 +318,6 @@ theorem repairStage_positive_rank_length_lower_bound (U : ℝ) (o : ℝ × ℝ)
     rcases i with i | q
     · exact ih i hi
     · exact hSstar.trans q.2.1.property
-
-/-- Every prescribed real lower bound holds uniformly for the remembered
-lengths of all positive-rank identifiers once the initial layer and stopping
-scale are sufficiently large. The threshold is chosen before all geometric
-data, the stopping scale and the generation; it is `fineScaleIndexThreshold U`
-(`repairStage_positive_rank_length_lower_bound`).
-Source: area-law Section 11, `10-geometry.tex`, lines 398–409, 732–740
-and 761–771. -/
-theorem exists_uniform_repairStage_positive_rank_length_lower_bound (U : ℝ) :
-    ∃ K : ℕ, ∀ (o : ℝ × ℝ) (Λ : Finset (ℤ × ℤ)) (A : Finset ↥Λ)
-      (C k₀ : ℕ) (hC : 2 ≤ C) (h₀ : 50000000 ≤ k₀), K ≤ k₀ →
-      ∀ Sstar : ℝ, U ≤ Sstar → ∀ (N : ℕ)
-        (i : (repairStage o Λ A C k₀ hC h₀ Sstar N).regionIndex),
-        0 < repairStageBirthRank o Λ A C k₀ hC h₀ Sstar N i →
-        U ≤ repairStageCharacteristicLength o Λ A C k₀ hC h₀ Sstar N i :=
-  ⟨fineScaleIndexThreshold U, repairStage_positive_rank_length_lower_bound U⟩
 
 end TNLean.PEPS.AreaLaw.Geometry
 

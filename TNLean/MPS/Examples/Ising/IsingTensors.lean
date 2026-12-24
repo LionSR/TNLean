@@ -17,8 +17,7 @@ the same `ρ` (`Notes/OpenProblemsTN/checks/asym_ising_action_data.md`, "Convent
 dictionary" and §1.1, verified by `checks/asym_ising_action_verify.py`). This file records the
 three tensors over `ℤ[√2]`, the `σ` strand scaled by `√2` so that every entry lies in the ring,
 the vanishing of the letters across sectors, and the normality of each tensor at blocking length
-one. The weighted bond object built from them and its compression are in `IsingGauge` and
-`IsingWeightedTwist`.
+one. The weighted bond object built from them and its compression are in `IsingWeightedTwist`.
 
 ## Main definitions
 

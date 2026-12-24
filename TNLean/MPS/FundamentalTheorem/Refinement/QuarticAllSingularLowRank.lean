@@ -518,7 +518,7 @@ theorem finrank_range_ge_three_of_submatrix_det_ne_zero {M : Matrix (Fin 4) (Fin
 /-- **Master rank-3 invertible-square lemma on `M_4(ℂ)`.**
 If `A, X, B, Y ∈ S ⊆ M_4(ℂ)` satisfy `rank(A * X) = 3`, `(A * X)ᵀ *ᵥ y₀ = 0`, `(A * X) *ᵥ x₀ = 0`,
 and `y₀ ⬝ᵥ (B * Y *ᵥ x₀) ≠ 0`, then `S * S` contains an invertible matrix.
-Source context: arXiv:1708.00029, Thm. 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source context: arXiv:1708.00029, Thm. 4.1. -/
 theorem exists_isUnit_mem_sq_of_rank_three_mul
     (S : Submodule ℂ (Matrix (Fin 4) (Fin 4) ℂ))
     {A X B Y : Matrix (Fin 4) (Fin 4) ℂ} (hA : A ∈ S) (hX : X ∈ S) (hB : B ∈ S) (hY : Y ∈ S)

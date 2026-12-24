@@ -19,7 +19,6 @@ import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairRetainedNonprimaryErr
 import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairTermination
 import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDescendantCounts
 import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairStabilization
-import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Two families with separated birth templates
@@ -43,8 +42,6 @@ fine-clearance inequality.
 
 * `twoFamilyDecomposition`: Proposition 11.2 (`prop:two-families`), for all
   real template constants `D₀` and `Ctpl`.
-* `twoFamilyDecomposition_of_one_le`: the core case `Ctpl ≥ 1`; templates for
-  `max Ctpl 1` are read as templates for `Ctpl` (`Geometry.Template.ofLe`).
 * `isTwoFamilyDecompositionConstant_twoFamilyConstant`: the assembly with the
   named constant `twoFamilyConstant` above the explicit thresholds.
 
@@ -202,27 +199,6 @@ theorem repairStage_primary_error_sum_le {CP : ℝ} (hCP : 0 < CP) (o : ℝ × �
     rw [hpe]
     exact hp y
 
--- `0 < primaryErrorSumConstant CP` unfolds the hundredth real power during elaboration.
-attribute [local irreducible] primaryErrorSumConstant in
-/-- The inverse hundredth powers of the primary scanner scales of any finite
-set of rank-zero non-dummy identifiers have a uniform boundary-weighted bound.
-The constant precedes the origin, domain, cut, width, layer index and stopping
-scale; it is `primaryErrorSumConstant C_P` (`repairStage_primary_error_sum_le`).
-Auxiliary to area-law Section 11, `10-geometry.tex`, lines 709–715 and
-796–800. -/
-theorem exists_uniform_repairStage_primary_error_sum_bound {CP : ℝ} (hCP : 0 < CP) :
-    ∃ M : ℝ, 0 < M ∧
-      ∀ (o : ℝ × ℝ) (Λ : Finset (ℤ × ℤ)) (A : Finset ↥Λ)
-        (C k₀ : ℕ) (hC : 2 ≤ C) (h₀ : 50000000 ≤ k₀) (Sstar : ℝ) (n : ℕ)
-        (S : Finset (repairStage o Λ A C k₀ hC h₀ Sstar (0 + n)).regionIndex),
-        (∀ x ∈ S, repairStageBirthRank o Λ A C k₀ hC h₀ Sstar (0 + n) x = 0 ∧
-          x ≠ (repairStage o Λ A C k₀ hC h₀ Sstar (0 + n)).dummy) →
-        ∑ x ∈ S, (((⌈CP *
-            repairStageCharacteristicLength o Λ A C k₀ hC h₀ Sstar (0 + n) x ^
-            (1 + 2 * (Exponents.geometryDelta : ℝ))⌉₊ : ℕ) : ℝ) ^ 100)⁻¹ ≤
-          M * (2 * (C : ℝ) + 1) ^ 2 * (edgeBoundary (planeDomainGraph Λ) A).card :=
-  ⟨_, primaryErrorSumConstant_pos hCP, repairStage_primary_error_sum_le hCP⟩
-
 end Primary
 
 section Exceptional
@@ -356,34 +332,6 @@ namespace TNLean.PEPS.AreaLaw
 
 open Filter Geometry
 
-/-- The conclusion of Proposition 11.2 at a lower scale threshold `n_*` with
-constant `C`: every cut with positive boundary has an ordered two-family
-partition with separated birth templates, `|D| ≤ C b` and `∑ nᵢ^(-100) ≤ C b`.
-Source: area-law Section 11, `prop:two-families`, `10-geometry.tex`,
-lines 98–141. -/
-def IsTwoFamilyDecompositionConstant (D₀ Ctpl : ℝ) (nstar : ℕ) (C : ℝ) : Prop :=
-  ∀ Λ : Finset (ℤ × ℤ), ∀ A : Finset ↥Λ, 0 < (edgeBoundary (planeDomainGraph Λ) A).card →
-    ∃ P : ManyBody.OrderedTwoFamilyPartition A, ∃ n s : Fin P.pieceCount → ℕ,
-      ∃ T : ∀ i, ManyBody.Template Ctpl (n i) (s i),
-        (P.residual.card : ℝ) ≤ C * (edgeBoundary (planeDomainGraph Λ) A).card ∧
-        (∀ i, (P.piece i).Nonempty) ∧
-        (∀ i, P.piece i ⊆ A.filter fun x ↦ x.val ∈ (T i).points) ∧
-        (∀ i, (T i).IsSeparated D₀ (ManyBody.boundaryEndpoints Λ A)) ∧
-        (∀ i, ⌊(n i : ℝ) ^ (1 - (Exponents.geometryEll : ℝ))⌋₊ ≤ s i) ∧
-        (∀ i, nstar ≤ n i) ∧
-        (∀ i, ∀ t ∈ (T i).points, ∀ z ∈ ManyBody.boundaryEndpoints Λ A,
-          2 * (n i : ℝ) ^ (Exponents.beta : ℝ) < ((supDist t z : ℤ) : ℝ)) ∧
-        (∀ i, ∀ t ∈ (T i).points, ∀ x ∈ P.earlierSameFamily i,
-          2 * (n i : ℝ) ^ (Exponents.beta : ℝ) < ((supDist t x.val : ℤ) : ℝ)) ∧
-        ∑ i, ((n i : ℝ) ^ 100)⁻¹ ≤ C * (edgeBoundary (planeDomainGraph Λ) A).card
-
-/-- Proposition 11.2 says that every lower scale threshold `n_* ≥ 1` has a
-constant in the sense of `IsTwoFamilyDecompositionConstant`. -/
-theorem twoFamilyDecomposition_iff (D₀ Ctpl : ℝ) :
-    TwoFamilyDecomposition D₀ Ctpl ↔
-      ∀ nstar : ℕ, 1 ≤ nstar → ∃ C : ℝ, IsTwoFamilyDecompositionConstant D₀ Ctpl nstar C :=
-  Iff.rfl
-
 /-- The lower bound `U = max (max U₁ U₂) (max (n_* / C_B) 1)` imposed on the
 characteristic lengths of identifiers of positive birth rank: `U₁` is the
 fine-clearance threshold, `U₂` the belt and replacement dilation threshold at
@@ -511,7 +459,7 @@ error sums are bounded with coefficients `M_t`, `M_p` and `L_q`. Then
 decomposition at `n_*`.
 
 The hypotheses are the conclusions of the uniform lemmas used by
-`twoFamilyDecomposition_of_one_le`, specialized to these data; every
+`twoFamilyDecomposition`, specialized to these data; every
 threshold that the proof itself imposes is explicit. Auxiliary to area-law
 Section 11, `10-geometry.tex`, threshold order lines 756–774 and assembly
 lines 776–802. -/
@@ -719,7 +667,6 @@ theorem isTwoFamilyDecompositionConstant_twoFamilyConstant
       _ ≤ max Cres Csum * (edgeBoundary (planeDomainGraph Λ) A).card :=
         mul_le_mul_of_nonneg_right (le_max_right _ _) hb0
 
-
 /-- The stopping scale of the two-family decomposition: the largest of the
 margin thresholds `repairMarginThreshold (1/128)` (templates and separation) and
 `repairMarginThreshold (1/4)` (metric hypotheses), `2`, and the length bound
@@ -866,27 +813,6 @@ theorem isTwoFamilyDecompositionConstant_twoFamilyDecompositionConstant (D₀ Ct
       (twoFamilyDecompositionConstant D₀ Ctpl nstar c₁) :=
   (isTwoFamilyDecompositionConstant_of_one_le (le_max_right Ctpl 1) hc nstar).ofLe
     (le_max_left Ctpl 1)
-
-/-- **Proposition 11.2** (`prop:two-families`, `10-geometry.tex` lines 98–141).
-For every pair of template constants with `Ctpl ≥ 1` and every lower scale
-threshold `n_* ≥ 1` there is a constant `C`, chosen before the domain and the
-cut, such that every cut with positive boundary has an ordered two-family
-partition with separated birth templates, `|D| ≤ C b` and `∑ nᵢ^(-100) ≤ C b`.
-
-The constants are fixed in the order of lines 756–774: the template
-coefficients `C_P, C_B`, the isolation constant and the separation constant
-`c₁`, then the stopping scale `S_*`, then the layer width and the lower layer
-index `k₀`. The regions are the final actual regions meeting the cut, ordered
-by birth rank (lines 776–787); the error sum is split into primaries and the
-remaining identifiers (lines 796–802). The lower bound `Ctpl ≥ 1` is the
-standing convention that the template constant is a large positive constant
-(Definition 9.3). Every constant is explicit except the separation constant
-`c₁` (`isTwoFamilyDecompositionConstant_of_one_le`). -/
-theorem twoFamilyDecomposition_of_one_le {D₀ Ctpl : ℝ} (hCtpl : 1 ≤ Ctpl) :
-    TwoFamilyDecomposition D₀ Ctpl := by
-  intro nstar _
-  obtain ⟨c₁, hc⟩ := Geometry.exists_isBirthSeparationConstant
-  exact ⟨_, isTwoFamilyDecompositionConstant_of_one_le hCtpl hc nstar⟩
 
 /-- Proposition 11.2 of the area-law manuscript (`prop:two-families`,
 `10-geometry.tex` lines 98–141), for every real `D₀` and `Ctpl`, with no further

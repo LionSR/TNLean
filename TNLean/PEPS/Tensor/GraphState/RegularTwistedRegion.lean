@@ -191,13 +191,14 @@ theorem regularTwistedOpenRegionMatrix_crossGram_eq_sum_compatible
   simp only [prod_twistedSiteGram_eq_sum_compatible a c R u w hlocal]
 
 omit [DecidableEq G] in
-/-- Local regular invariance makes the original and gauged closed contractions
-equal as physical PEPS vectors. Source: SCP10, `eq:2d:move-strings`,
-lines 1622–1647. -/
-theorem sameState_regularVertexGauge
+/-- Local regular invariance on a vertex subset `S` makes vertex gauges supported
+in `S` preserve the closed graph-PEPS physical vector, leaving site tensors
+outside `S` completely arbitrary. Source: SCP10, Lemma 6.14. -/
+theorem sameState_regularVertexGauge_of_invariant_on
     (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ)
-    (ha : ∀ g v η s, a v (fun e => g * η e) s = a v η s)
-    (k : V → G) (u : Edge Γ → G) :
+    (S : Set V) (k : V → G) (hk : ∀ v, v ∉ S → k v = 1)
+    (ha : ∀ v ∈ S, ∀ g η s, a v (fun e => g * η e) s = a v η s)
+    (u : Edge Γ → G) :
     SameState (groupBondTensor (regularTwistedSite a u))
       (groupBondTensor (regularTwistedSite a (regularVertexGaugeOperators k u))) := by
   classical
@@ -225,6 +226,22 @@ theorem sameState_regularVertexGauge
     · simp [hh, mul_assoc]
     · have ht : e.val.val.1 = v := e.property.resolve_right (Ne.symm hh)
       simp [hh, ht]
-  simp only [regularTwistedSite, hlabels, ha]
+  simp only [regularTwistedSite, hlabels]
+  by_cases hv : v ∈ S
+  · exact (ha v hv (k v)⁻¹ _ _).symm
+  · simp [hk v hv]
+
+omit [DecidableEq G] in
+/-- Local regular invariance makes the original and gauged closed contractions
+equal as physical PEPS vectors. Source: SCP10, `eq:2d:move-strings`,
+lines 1622–1647. -/
+theorem sameState_regularVertexGauge
+    (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ)
+    (ha : ∀ g v η s, a v (fun e => g * η e) s = a v η s)
+    (k : V → G) (u : Edge Γ → G) :
+    SameState (groupBondTensor (regularTwistedSite a u))
+      (groupBondTensor (regularTwistedSite a (regularVertexGaugeOperators k u))) := by
+  exact sameState_regularVertexGauge_of_invariant_on a Set.univ k
+    (fun v hv => (hv (Set.mem_univ v)).elim) (fun v _ g η s => ha g v η s) u
 
 end TNLean.PEPS

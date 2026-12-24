@@ -33,7 +33,7 @@ diagrams:
           gap attainment under the phase resonance $(q/|q|)^N=1$,
           asymptotic exactness of $c(|q|)$ as $N\to\infty$ for every phase
           $\theta\in\mathbb R$ when $|q|\ne1$, and critical thermodynamic
-          gaplessness at $q=1$;
+          gaplessness on the whole circle $|q|=1$;
     \item the complete open-chain one-particle Dirichlet spectrum and exact
           one-particle gap $1-\frac{2|q|}{1+|q|^2}\cos(\pi/N)$ for every
           $q\in\mathbb C$ and $N\ge2$, independent of $\theta$;
@@ -130,36 +130,24 @@ On a ring of $N\ge2$ sites, summing $h_q$ over the $N$ ordered cyclic windows
 $(i,i+1)$ modulo $N$ yields the repository's actual periodic parent
 Hamiltonian $H_q$ (including both orientations at $N=2$).
 
-Let $\mathcal N$ count occupied sites. At real $\mu$, the exact periodic
-identity is
+Let $\mathcal N$ count occupied sites, and set $a(\mu)=2\mu/(1+\mu^2)$ and
+$c(\mu)=(\mu-1)^2/(1+\mu^2)$. For real $\mu$ and $|u|=1$, the off-diagonal
+hopping terms of $h_{\mu u,i}$ and $a(\mu)h_{u,i}$ agree, while the diagonal
+difference is $[(\mu^2-\mu)n_i+(1-\mu)n_{i+1}]/(1+\mu^2)$. Periodic summation
+identifies $\sum_i n_i=\sum_i n_{i+1}=\mathcal N$, yielding for every $N\ge2$
 \begin{align}
-    H_\mu & =a(\mu)H_1+c(\mu)\mathcal N,
-          & a(\mu)                       & =\frac{2\mu}{1+\mu^2},
-          & c(\mu)                       & =\frac{(\mu-1)^2}{1+\mu^2}.
+    H_{\mu u} & =a(\mu)H_u+c(\mu)\mathcal N.
     \label{eq:bn12_gap_decomposition}
 \end{align}
-For every nonzero complex $q=\mu e^{\mathrm{i}\theta}$ with $\mu=|q|>0$ and
-unit-modulus phase $q_0=q/|q|$, the off-diagonal hopping terms of $h_{q,i}$
-and $a(\mu)h_{q_0,i}$ agree identically, while the diagonal difference is
-$[(\mu^2-\mu)n_i+(1-\mu)n_{i+1}]/(1+\mu^2)$. Periodic summation identifies
-$\sum_i n_i=\sum_i n_{i+1}=\mathcal N$, yielding for every $q\ne0$ and $N\ge2$
-the complex-phase ring identity
-\begin{align}
-    H_q & =\frac{2\mu}{1+\mu^2}H_{q_0}+
-    \frac{(\mu-1)^2}{1+\mu^2}\mathcal N.
-    \label{eq:bn12_gap_complex_decomposition}
-\end{align}
-At $q=0$, (\ref{eq:bn12_gap_local_complex}) collapses to $h_0=n_R$, so
-$H_0=\mathcal N$ and $c(0)=1$.\footnote{Formal declarations:
+Every $q\in\mathbb C$ is of this form with $\mu=|q|$; at $q=0$ it reads
+$H_0=\mathcal N$, with $c(0)=1$.\footnote{Formal declarations:
     \leanid{MPSTensor.parentInteraction_pvbs_two_apply},
-    \leanid{MPSTensor.toEuclideanLin_hamiltonian_parentRingInteraction_pvbs_decomposition},
-    \leanid{MPSTensor.hamiltonian_parentRingInteraction_pvbs_gap_exact},
-    \leanid{MPSTensor.parentInteraction_pvbs_complex_two_apply},
-    \leanid{MPSTensor.toEuclideanLin_parentRingInteraction_term_pvbs_complex_apply}, and
-    \leanid{MPSTensor.toEuclideanLin_hamiltonian_parentRingInteraction_pvbs_complex_decomposition}.}
+    \leanid{MPSTensor.toEuclideanLin_parentRingInteraction_term_pvbs_apply}, and
+    \leanid{MPSTensor.toEuclideanLin_hamiltonian_parentRingInteraction_pvbs_decomposition}.}
 
 \section{Uniform complex-phase lower bound and periodic dispersion}
-Because $H_{q_0}\ge0$ and $a(\mu)\ge0$, while every nonvacuum configuration
+Write $q=\mu u$ with $\mu=|q|$ and $|u|=1$. Because $H_u\ge0$ and
+$a(\mu)\ge0$, while every nonvacuum configuration
 has at least one particle, every vector $v$ with zero vacuum amplitude
 satisfies
 \begin{align}
@@ -214,33 +202,30 @@ Hence for every complex $q$ with $|q|\ne1$, any constant $\gamma$ bounding
 the finite-ring gap of $H_q$ from below for all sufficiently large rings
 satisfies $\gamma\le c(|q|)$, proving asymptotic exactness of $c(|q|)$ at
 every complex phase.\footnote{Formal declarations:
-    \leanid{MPSTensor.isGapped_hamiltonian_parentRingInteraction_pvbs_complex},
+    \leanid{MPSTensor.isGapped_hamiltonian_parentRingInteraction_pvbs},
     \leanid{MPSTensor.pvbsPeriodicDispersion},
     \leanid{MPSTensor.pvbsFourierMode},
     \leanid{MPSTensor.toEuclideanLin_hamiltonian_parentRingInteraction_pvbs_oneMagnon},
     \leanid{MPSTensor.toEuclideanLin_hamiltonian_parentRingInteraction_pvbs_fourierMode},
     \leanid{MPSTensor.exists_pvbsPeriodicDispersion_eq_gap_of_exp_eq_one},
-    \leanid{MPSTensor.hamiltonian_parentRingInteraction_pvbs_complex_gap_exact_of_phase_pow_eq_one},
+    \leanid{MPSTensor.hamiltonian_parentRingInteraction_pvbs_gap_exact_of_phase_pow_eq_one},
     \leanid{MPSTensor.pvbsPeriodicMinDispersion},
     \leanid{MPSTensor.pvbsPeriodicMinDispersion_bounds},
     \leanid{MPSTensor.tendsto_pvbsPeriodicMinDispersion}, and
-    \leanid{MPSTensor.hamiltonian_parentRingInteraction_pvbs_complex_eventual_gap_le}.}
+    \leanid{MPSTensor.hamiltonian_parentRingInteraction_pvbs_eventual_gap_le}.}
 
 \section{Critical thermodynamic limit}
-At $\mu=1$ and $\theta=0$, the uniform vector $W_N$ joins the ground space;
-the vanishing of $c(1)$ does not assert that a fixed finite ring has zero gap
-above its enlarged kernel. On the one-particle sector, $H_1$ acts as the
-normalized cycle Laplacian, and the first Fourier mode $\psi_N$ satisfies
+The vanishing of $c(1)$ does not assert that a fixed finite ring has zero gap
+above its kernel. For $|q|=1$ the angles $2\pi m/N+\arg q$ are spaced by
+$2\pi/N$, so one of them lies in $(0,2\pi/N]$ modulo $2\pi$, and the
+corresponding mode satisfies
 \begin{align}
-    H_1\psi_N & =\eta_N\psi_N,
-              & \eta_N         & =1-\cos(2\pi/N)>0\quad(N\ge2).
+    0<\varepsilon_N(1,\arg q;m) & \le1-\cos(2\pi/N)\quad(N\ge2).
     \label{eq:bn12_critical_fourier}
 \end{align}
-Self-adjointness and $\eta_N>0$ place $\psi_N$ in $(\ker H_1)^\perp$, and
-$\eta_N\to0$ rules out any eventual positive uniform gap on periodic rings
-(finite-periodic-volume thermodynamic gaplessness).\footnote{Formal
-    declarations:
-    \leanid{MPSTensor.toEuclideanLin_hamiltonian_parentRingInteraction_pvbs_critical_fourierMagnon}
+These positive eigenvalues tend to zero, which rules out any eventual positive
+uniform gap on periodic rings.\footnote{Formal declarations:
+    \leanid{MPSTensor.exists_pvbsPeriodicDispersion_one_pos_le}
     and \leanid{MPSTensor.not_exists_eventual_uniform_gap_pvbs_critical}.}
 
 \section{Open-chain one-particle exact spectrum}
@@ -313,7 +298,7 @@ the full open-chain Hamiltonian $H^{\mathrm{open}}_{q,N}$ from above.\footnote{F
     \leanid{MPSTensor.tendsto_pvbsOpenOneParticleGap}.}
 
 \section{Open-chain multi-particle uniform spectral gap}
-On the open chain of length $N\ge2$, summing the periodic comparison
+On the open chain of length $N\ge2$, with $q_0=q/|q|$ for $q\ne0$, summing the periodic comparison
 difference $[(\mu^2-\mu)n_i+(1-\mu)n_{i+1}]/(1+\mu^2)$ over $0\le i\le N-2$
 fails to telescope at the endpoints, leaving the boundary deficit
 \begin{align}
@@ -345,16 +330,13 @@ analysis therefore combines:
           shows that the one-species open-chain PVBS parent Hamiltonian admits
           a uniform positive multi-particle spectral gap across all $N\ge2$ if
           and only if $|q|\ne1$.\footnote{Formal declarations:
-              \leanid{MPSTensor.toEuclideanLin_parentChainInteraction_term_pvbs_complex_apply},
+              \leanid{MPSTensor.toEuclideanLin_parentChainInteraction_term_pvbs_apply},
               \leanid{MPSTensor.toEuclideanLin_hamiltonian_parentChainInteraction_pvbs_zero_apply},
               \leanid{MPSTensor.isGapped_hamiltonian_parentChainInteraction_pvbs_zero},
               \leanid{MPSTensor.hamiltonian_parentChainInteraction_pvbs_zero_gap_exact},
               \leanid{MPSTensor.pvbsSiteReverseEquiv},
               \leanid{MPSTensor.pvbsSiteReverseEquiv_conj_hamiltonian_parentChainInteraction},
               \leanid{MPSTensor.isGapped_hamiltonian_parentChainInteraction_pvbs_inv_iff},
-              \leanid{MPSTensor.exists_pos_isGapped_hamiltonian_parentChainInteraction_pvbs_of_one_lt_norm},
-              \leanid{MPSTensor.exists_pos_isGapped_hamiltonian_parentChainInteraction_pvbs},
-              \leanid{MPSTensor.not_exists_pos_isGapped_hamiltonian_parentChainInteraction_pvbs_of_norm_eq_one},
               and \leanid{MPSTensor.exists_pos_isGapped_hamiltonian_parentChainInteraction_pvbs_iff}.}
 \end{enumerate}
 

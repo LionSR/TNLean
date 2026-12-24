@@ -271,7 +271,7 @@ notes, are in the QICLean repository and are published at
 - [`mswc24_depth_upper_bound_divisible_length`](mswc24_depth_upper_bound_divisible_length.tex) (scope restriction, resolved): Preparation in Logarithmic Depth: Chain Lengths Divisible by the Block Length
 - [`mswc24_depth_upper_bound_nonzero_state`](mswc24_depth_upper_bound_nonzero_state.tex) (local correction, resolved): Preparation in Logarithmic Depth: the Periodic State Must Not Vanish
 - [`mswc24_ghz_form_local_orthogonality`](mswc24_ghz_form_local_orthogonality.tex) (scope restriction, resolved): GHZ Form of the Fixed-Point State: Canonical Pairs and the Finite-Block Obstruction
-- [`mswc24_inhomogeneous_long_range`](mswc24_inhomogeneous_long_range.tex) (scope restriction, open): Inhomogeneous Long-Range Preparation: Coherent Pair Products
+- [`mswc24_inhomogeneous_long_range`](mswc24_inhomogeneous_long_range.tex) (scope restriction, resolved): Inhomogeneous Long-Range Preparation: Coherent Pair Products
 - [`mswc24_inhomogeneous_scope`](mswc24_inhomogeneous_scope.tex) (scope restriction, resolved): Inhomogeneous Matrix Product States: Block Length
 - [`mswc24_measurement_preparation_scope`](mswc24_measurement_preparation_scope.tex) (scope restriction, resolved): Long-Range Matrix Product States with Measurements: Scope of the Formal Statement
 - [`mswc24_mixed_polar_injectivity_scope`](mswc24_mixed_polar_injectivity_scope.tex) (false source, resolved): The Full-Input Pseudoinverse Obstruction and Its Support Correction

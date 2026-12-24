@@ -124,22 +124,3 @@
     (\ref{eq:al_actual_sharp_rate})--(\ref{eq:al_actual_sharp_remainder}).
 \end{proof}
 
-\begin{lemma}[One physical label sequence with the sharp upper rate]
-    \label{thm:al_actual_sharp_prevector}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_actualScan_schmidtBellPrevector_sharp_upper}
-    \leanok
-    \uses{thm:al_global_schmidt_bell_prevector,thm:al_actual_sharp_upper}
-    In Lemma~\ref{thm:al_actual_sharp_upper}, if $\Omega_t$ is an eigenvector
-    of a physical Hamiltonian with eigenvalue $e$, there is a single label
-    sequence $\lambda_k$ whose prevector has mean-replica energy $e$, full copy
-    symmetry, label $\lambda_k$ on both auxiliary registers, selected mass bound
-    (\ref{eq:al_rough_upper_label_mass}), $\log\dim\lambda_k-kS(\psi_C)=o(k)$,
-    and sharp upper rate (\ref{eq:al_actual_sharp_rate}) at every fill and
-    charge root.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:al_global_schmidt_bell_prevector,thm:al_actual_sharp_upper}
-    Select $\lambda_k$ via Lemma~\ref{thm:al_global_schmidt_bell_prevector}
-    and apply Lemma~\ref{thm:al_actual_sharp_upper}.
-\end{proof}

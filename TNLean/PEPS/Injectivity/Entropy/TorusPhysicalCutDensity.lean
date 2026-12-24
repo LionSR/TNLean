@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
+public import TNLean.PEPS.Injectivity.Entropy.TorusControlledBoundaryFactor
 public import TNLean.PEPS.Injectivity.Regular.RegularPhysicalDensity
 public import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
 public import QICLean.Entropy.Renyi.VonNeumannBound
@@ -97,19 +98,7 @@ theorem IsGIsometric.exists_torusPhysicalCut_common_density_of_isSimplyConnected
     {a : G → G → G → G → Fin d → ℂ}
     (ha : IsGIsometric (torusLegRep (leftRegularMatrix G)) (siteMap a))
     (R : Finset X) (hSC : IsSimplyConnected (torusRegionRealization R))
-    (TR : SimpleGraph {v : X // v ∈ R})
-    (TS : SimpleGraph {v : X // v ∈ Finset.univ \ R})
-    (hTR : TR ≤ (Γₜ).induce (R : Set X))
-    (hTS : TS ≤ (Γₜ).induce ((Finset.univ \ R : Finset X) : Set X))
-    (htreeR : TR.IsTree) (htreeS : TS.IsTree)
-    (oR : {v : X // v ∈ R}) (oS : {v : X // v ∈ Finset.univ \ R})
-    {n : ℕ} (e : {f : Edge Γₜ // ManyBody.IsRegionBoundaryEdge R f} ≃ Fin (n + 1))
-    (p : {f : Edge Γₜ // ManyBody.IsRegionBoundaryEdge R f} →
-      ((Γₜ).induce ((Finset.univ \ R : Finset X) : Set X)).Walk oS oS)
-    (hwind : ∀ f, torusWalkWinding
-        ((p f).map (SimpleGraph.Embedding.induce
-          ((Finset.univ \ R : Finset X) : Set X)).toHom) =
-      torusWalkWinding (torusBoundaryTreeRoute R TR TS hTR hTS htreeR htreeS oS (e.symm 0) f)) :
+    {n : ℕ} (K : TorusCutCoordinates R n) :
     ∃ ρ : Matrix (RegionPhysicalConfig (d := d) R) (RegionPhysicalConfig (d := d) R) ℂ,
       ∀ {I : Type*} [Fintype I] (pairs : I → G × G)
         (_hcomm : ∀ i, Commute (pairs i).1 (pairs i).2) (μ : I → ℂ),
@@ -132,7 +121,8 @@ theorem IsGIsometric.exists_torusPhysicalCut_common_density_of_isSimplyConnected
   let T := regionPhysicalProductMatrix R (fun v => Matrix.of fun s α => torusIncidentSite a v α s)
   let P := regionPhysicalProductMatrix R
     (fun v => regularLegProjector (G := G) (IncidentEdge Γₜ v))
-  let ρ₀ := regularReferenceBoundaryDensity (G := G) R TR hTR htreeR oR e
+  let ρ₀ := regularReferenceBoundaryDensity (G := G) R K.regionTree K.regionTree_le
+    K.regionTree_isTree K.regionRoot K.boundaryEquiv
   refine ⟨normalizedPhysicalImageDensity cR T ρ₀, ?_⟩
   intro I _ pairs hcomm μ hne
   let u i := torusClosureEdgeAssignment (width := width) (height := height)
@@ -168,7 +158,7 @@ theorem IsGIsometric.exists_torusPhysicalCut_common_density_of_isSimplyConnected
     apply hMne
     rw [hImage, hz, Matrix.mul_zero, Matrix.zero_mul]
   have hn := torusControlledCut_normalized_reducedMatrix (G := G)
-    R hSC TR TS hTR hTS htreeR htreeS oR oS e p hwind pairs hcomm μ hCne
+    R hSC K pairs hcomm μ hCne
   have hnEq : (C * C.conjTranspose).trace⁻¹ • (C * C.conjTranspose) = ρ₀ := hn.2.1
   have hPC : P * C = C := by
     simp only [P, C, Matrix.mul_sum, Matrix.mul_smul,
@@ -179,7 +169,8 @@ theorem IsGIsometric.exists_torusPhysicalCut_common_density_of_isSimplyConnected
       rw [Matrix.mul_smul, ← Matrix.mul_assoc, hPC]
     rw [hnEq] at hs
     exact hs
-  have hρ := regularReferenceBoundaryDensity_properties (G := G) R TR hTR htreeR oR e
+  have hρ := regularReferenceBoundaryDensity_properties (G := G) R K.regionTree
+    K.regionTree_le K.regionTree_isTree K.regionRoot K.boundaryEquiv
   have hG : (T.conjTranspose * T) * ρ₀ = (cR : ℂ) • ρ₀ := by
     rw [hGram, Matrix.smul_mul, hPρ]
   have hflat : ρ₀ * ρ₀ = (((Fintype.card G : ℝ) ^ n : ℝ) : ℂ)⁻¹ • ρ₀ := by

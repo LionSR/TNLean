@@ -32,8 +32,7 @@ before any replacement regions are adjoined.
         TNLean.PEPS.AreaLaw.Geometry.repairHalfSide_le_rpow,
         TNLean.PEPS.AreaLaw.Geometry.half_rpow_le_repairHalfSide,
         TNLean.PEPS.AreaLaw.Geometry.repairHalfSide_lt_self,
-        TNLean.PEPS.AreaLaw.Geometry.eventually_repairHalfSide_le,
-        TNLean.PEPS.AreaLaw.Geometry.eventually_repairHalfSide_margins}
+        TNLean.PEPS.AreaLaw.Geometry.repairHalfSide_le_of_repairMarginThreshold_le}
     \leanok
     \uses{def:area_law_repair_square}
     The exponent satisfies $0<\rho_0<1$. For every $S>0$,
@@ -132,7 +131,9 @@ of scale $S$ have scale $d^{j}(S)$, and generation $j$ has at most $9^j$ marks.
         Real.exists_iterate_depth_bound,
         Real.exists_iterate_generation_count_bound,
         Real.mul_rpow_le_max_mul_rpow,
-        Real.forall_le_iterate_of_le_iterate}
+        Real.forall_le_iterate_of_le_iterate,
+        Real.iterate_depth_le,
+        Real.sum_pow_le_iterateGenerationCountConstant}
     \leanok
     Let $0<\rho<1$, $S_*>1$, and $0<f(u)\le u^{\rho}$ for all $u\ge S_*$. If
     $S>0$ satisfies $f^{i}(S)\ge S_*$ for $0\le i<m$, then
@@ -195,8 +196,8 @@ of scale $S$ have scale $d^{j}(S)$, and generation $j$ has at most $9^j$ marks.
 % geometry:descendant-count.
 \begin{lemma}[Descendant count of an initial mark]
     \label{thm:area_law_repair_descendant_count}
-    \lean{TNLean.PEPS.AreaLaw.Geometry.exists_repair_descendant_count_bound,
-        TNLean.PEPS.AreaLaw.Geometry.exists_repair_descendant_count_layer_bound}
+    \lean{TNLean.PEPS.AreaLaw.Geometry.sum_pow_le_repairDescendantCountConstant,
+        TNLean.PEPS.AreaLaw.Geometry.sum_pow_le_repairDescendantLayerConstant}
     \leanok
     \uses{def:area_law_repair_square}
     For every $S_*>1$ there exists $C>0$ such that every $S>0$ and $m\ge0$
@@ -224,7 +225,7 @@ of scale $S$ have scale $d^{j}(S)$, and generation $j$ has at most $9^j$ marks.
 % geometry:fine-clearance.
 \begin{lemma}[Fine clearance threshold]
     \label{thm:area_law_fine_clearance}
-    \lean{TNLean.PEPS.AreaLaw.Geometry.eventually_fine_clearance}
+    \lean{TNLean.PEPS.AreaLaw.Geometry.fine_clearance_of_fineClearanceThreshold_le}
     \leanok
     For $c_1>0$ and $C_B\ge0$, every sufficiently large $u\in\mathbb R$
     satisfies
