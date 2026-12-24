@@ -110,13 +110,13 @@ def fibChainWeight : Matrix (Fin 2) (Fin 2) ℂ :=
 theorem fibChain_zero : fibChain 0 = !![0, goldenSigmaComplex; 0, 0] := by
   ext a b
   fin_cases a <;> fin_cases b <;>
-    simp [fibChain, fibChainGolden, ← GoldenInt.zero_def, ← GoldenInt.sigma.eq_def]
+    simp [fibChain, fibChainGolden, ← GoldenInt.sigma.eq_def]
 
 theorem fibChain_one : fibChain 1 = !![0, 0; 1, -goldenSigmaComplex ^ 2] := by
   have h : (⟨0, 0, -1, 0⟩ : GoldenInt) = -GoldenInt.sigma ^ 2 := by decide
   ext a b
   fin_cases a <;> fin_cases b <;>
-    simp [fibChain, fibChainGolden, ← GoldenInt.zero_def, ← GoldenInt.one_def, h]
+    simp [fibChain, fibChainGolden, h]
 
 /-- The entries of the chain tensor: `(C^i)_{lr} = δ_{li} H_{ir}`. -/
 theorem fibChain_entry (i l r : Fin 2) :
