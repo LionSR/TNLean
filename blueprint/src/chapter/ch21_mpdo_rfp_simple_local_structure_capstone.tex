@@ -2345,19 +2345,12 @@ $\mathcal K_i=P_i\mathcal K_i=\mathcal K_iP_i$.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{def:mpdo_source_gsnnch}
-    Writing $B_j^{(x)}$ for the four translated bonds in sector $x$, $n_x$
-    for its multiplicity, and $c>0$ for the common normalization, set
-    \begin{align}
-        L & =c\sum_x n_x B_3^{(x)}B_0^{(x)},
-          & R                                & =\sum_x B_1^{(x)}B_2^{(x)}.
-        \notag
-    \end{align}
-    Orthogonality of the one-site sector projections makes each cross-sector
-    term in $LR$ vanish. Within one sector the translated bonds
-    commute, so $(B_3^{(x)}B_0^{(x)})(B_1^{(x)}B_2^{(x)})$ is the sector
-    product in Definition~4.8. Hence $LR=\rho$. Both $L$ and $R$ are positive
-    semidefinite; since $LR=\rho$ is Hermitian, also $RL=LR$.
+    \uses{def:mpdo_source_gsnnch,lem:mpdo_gsnnch_four_site_single_bond}
+    By Lemma~\ref{lem:mpdo_gsnnch_four_site_single_bond},
+    $\rho=B_0B_1B_2B_3$ for the four commuting translates $B_j$ of one positive
+    semidefinite bond, where $B_j$ acts on the sites $j$ and $j+1$. Put
+    $L=B_3B_0$ and $R=B_1B_2$. As products of commuting positive semidefinite
+    operators, $L$ and $R$ are positive semidefinite, and $\rho=LR=RL$.
 
     In the displayed tripartition, $L=X_{AB}\otimes I_C$ and
     $R=I_A\otimes Y_{BC}$ for positive semidefinite $X_{AB}$ and $Y_{BC}$.

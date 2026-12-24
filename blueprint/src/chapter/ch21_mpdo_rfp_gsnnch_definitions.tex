@@ -871,7 +871,8 @@ without sector projections.
     \uses{def:mpdo_source_gsnnch}
     Let an operator $\rho$ on a ring of four sites have the form of
     Definition~\ref{def:mpdo_source_gsnnch}. Then there is a positive
-    semidefinite two-site operator $B$ such that
+    semidefinite two-site operator $B$ whose four translates $\tau_j(B)$ commute,
+    such that
     \begin{align}
         [B\otimes\Id,\Id\otimes B]
          & =0,
@@ -888,7 +889,8 @@ without sector projections.
     $B=\sum_x(cn_x)^{1/4}B^{(x)}$. If $x\neq y$, then
     $\tau_j(B^{(x)})\tau_{j+1}(B^{(y)})=0$, because $P_x$ and $P_y$ meet at the
     common site. Hence the mixed terms vanish both in the product around the
-    ring and in $\tau_1(B)\tau_2(B)$ and $\tau_2(B)\tau_1(B)$.
+    ring and in $\tau_1(B)\tau_2(B)$ and $\tau_2(B)\tau_1(B)$. Thus neighboring
+    translates commute, and translates on disjoint pairs of sites always do.
 \end{proof}
 
 \begin{lemma}[Letters whose four-site closures factor over the ring]

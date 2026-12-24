@@ -156,7 +156,7 @@ theorem isMPDO_and_nonempty_orthogonalCommutingSectorFamily
     (hform : HasGSNNCHFormAt (mpo M 4)) :
     (∀ s, IsMPDO (K s)) ∧ Nonempty (OrthogonalCommutingSectorFamily K) := by
   obtain ⟨data, hdata⟩ := hform
-  obtain ⟨B, hBpos, hBcomm, hB⟩ := data.exists_singleBond hdata
+  obtain ⟨B, hBpos, hBcomm, -, hB⟩ := data.exists_singleBond hdata
   obtain ⟨k, dl, dr, e, U, η, hUmem, -, -, hη, hdec⟩ :=
     Matrix.exists_positive_etaPair_decomposition_of_overlappingLifts_commute
       (pairBondMatrix B) (hBpos.submatrix _) hBcomm

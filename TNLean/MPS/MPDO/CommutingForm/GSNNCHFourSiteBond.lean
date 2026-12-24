@@ -74,7 +74,8 @@ theorem placeAlong_bond_mul_eq_zero {N : ℕ} (data : GSNNCHData d N)
     _ = 0 := by simp [h]
 
 /-- **One bond for all sectors.** A length-four operator realized by GSNNCH data is the product of
-the translates of one positive bond whose two overlapping placements commute. Each sector bond is
+the translates of one positive bond, and these translates commute. The commutation on two
+overlapping windows is also stated in the coordinates of a three-fold tensor product. Each sector bond is
 rescaled by the fourth root of the overall scalar times its multiplicity.
 
 Source: arXiv:1606.00608, Definition 4.8, lines 838--850. -/
@@ -84,6 +85,9 @@ theorem exists_singleBond (data : GSNNCHData d 4) {ρ : ChainOperator d 4} (hρ 
           Matrix.rightOverlappingLift (pairBondMatrix B) =
         Matrix.rightOverlappingLift (pairBondMatrix B) *
           Matrix.leftOverlappingLift (pairBondMatrix B)) ∧
+      (∀ i j : Fin 4, Commute
+        (placeAlong (X := fun _ ↦ Fin d) (ringWindow (by decide : 2 ≤ 4) i) B)
+        (placeAlong (X := fun _ ↦ Fin d) (ringWindow (by decide : 2 ≤ 4) j) B)) ∧
       ρ = (List.ofFn fun i : Fin 4 ↦
         placeAlong (X := fun _ ↦ Fin d) (ringWindow (by decide : 2 ≤ 4) i) B).prod := by
   classical
@@ -116,20 +120,21 @@ theorem exists_singleBond (data : GSNNCHData d 4) {ρ : ChainOperator d 4} (hρ 
     rw [Finset.sum_mul_sum]
     exact Finset.sum_congr rfl fun x _ ↦
       Finset.sum_eq_single x (fun y _ hyx ↦ (hcross i hyx).2) (by simp)
-  refine ⟨B, ?_, ?_, ?_⟩
-  · refine Finset.sum_induction _ Matrix.PosSemidef (fun _ _ h h' ↦ h.add h')
+  have hBpos : B.PosSemidef := by
+    refine Finset.sum_induction _ Matrix.PosSemidef (fun _ _ h h' ↦ h.add h')
       Matrix.PosSemidef.zero fun x _ ↦ (data.bond_pos x).smul ?_
     exact_mod_cast Real.rpow_nonneg (hr0 x) _
-  · have hcomm4 : placeAlong (X := fun _ ↦ Fin d) (ringWindow (by decide : 2 ≤ 4) 0) B *
-          placeAlong (X := fun _ ↦ Fin d) (ringWindow (by decide : 2 ≤ 4) 1) B =
-        placeAlong (X := fun _ ↦ Fin d) (ringWindow (by decide : 2 ≤ 4) 1) B *
-          placeAlong (X := fun _ ↦ Fin d) (ringWindow (by decide : 2 ≤ 4) 0) B := by
-      rw [hB, hB]
-      refine (hmul 0).trans (Eq.trans ?_ (hmul' 0).symm)
-      refine Finset.sum_congr rfl fun x _ ↦ ?_
-      simp only [f, Matrix.smul_mul, Matrix.mul_smul]
-      rw [data.bondAt_comm x 0 (0 + 1)]
-    have hcomm3 : placeAlong (X := fun _ ↦ Fin d) (ringWindow (by decide : 2 ≤ 3) 0) B *
+  have hcomm4 : placeAlong (X := fun _ ↦ Fin d) (ringWindow (by decide : 2 ≤ 4) 0) B *
+        placeAlong (X := fun _ ↦ Fin d) (ringWindow (by decide : 2 ≤ 4) 1) B =
+      placeAlong (X := fun _ ↦ Fin d) (ringWindow (by decide : 2 ≤ 4) 1) B *
+        placeAlong (X := fun _ ↦ Fin d) (ringWindow (by decide : 2 ≤ 4) 0) B := by
+    rw [hB, hB]
+    refine (hmul 0).trans (Eq.trans ?_ (hmul' 0).symm)
+    refine Finset.sum_congr rfl fun x _ ↦ ?_
+    simp only [f, Matrix.smul_mul, Matrix.mul_smul]
+    rw [data.bondAt_comm x 0 (0 + 1)]
+  refine ⟨B, hBpos, ?_, (ofBond (by decide : 2 ≤ 4) B hBpos hcomm4).bondAt_comm (0 : Fin 1), ?_⟩
+  · have hcomm3 : placeAlong (X := fun _ ↦ Fin d) (ringWindow (by decide : 2 ≤ 3) 0) B *
           placeAlong (X := fun _ ↦ Fin d) (ringWindow (by decide : 2 ≤ 3) 1) B =
         placeAlong (X := fun _ ↦ Fin d) (ringWindow (by decide : 2 ≤ 3) 1) B *
           placeAlong (X := fun _ ↦ Fin d) (ringWindow (by decide : 2 ≤ 3) 0) B := by
