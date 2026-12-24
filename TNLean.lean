@@ -549,6 +549,7 @@ public import TNLean.MPS.Examples.Cluster.ClusterReview
 public import TNLean.MPS.Examples.Cluster.ClusterSPTFixedPoint
 public import TNLean.MPS.Examples.Cluster.ClusterSourceGroundState
 public import TNLean.MPS.Examples.Cluster.ClusterStabilizerOperator
+public import TNLean.MPS.Examples.Cluster.ClusterSymmetricCircuit
 public import TNLean.MPS.Examples.ControlledZ
 public import TNLean.MPS.Examples.ControlledZ.ControlledZ
 public import TNLean.MPS.Examples.ControlledZ.ControlledZCombinedReductions
@@ -2190,6 +2191,17 @@ public import TNLean.MPS.Symmetry.PeriodicRay.PositiveRayVirtualCohomology
 public import TNLean.MPS.Symmetry.PeriodicRay.ScalarIdentityAmbientObstruction
 public import TNLean.MPS.Symmetry.Projective.ProjectivePathInvariance
 public import TNLean.MPS.Symmetry.Projective.ProjectiveRephasing
+public import TNLean.MPS.Symmetry.QuasiLocalFlow.ApproximateEdgeFamily
+public import TNLean.MPS.Symmetry.QuasiLocalFlow.ApproximateProductVectors
+public import TNLean.MPS.Symmetry.QuasiLocalFlow.ArcEdgeFamily
+public import TNLean.MPS.Symmetry.QuasiLocalFlow.ArcEdgeOperators
+public import TNLean.MPS.Symmetry.QuasiLocalFlow.EdgeFamilyTransport
+public import TNLean.MPS.Symmetry.QuasiLocalFlow.ProductStatePreparation
+public import TNLean.MPS.Symmetry.QuasiLocalFlow.QuasiLocalInvariance
+public import TNLean.MPS.Symmetry.QuasiLocalFlow.RingClustering
+public import TNLean.MPS.Symmetry.QuasiLocalFlow.SymmetricCircuit
+public import TNLean.MPS.Symmetry.QuasiLocalFlow.TwoWindowClustering
+public import TNLean.MPS.Symmetry.QuasiLocalFlow.UnitaryCircuitGates
 public import TNLean.MPS.Symmetry.SPTClassification.CohomologousFixedPointPath
 public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalCanonicalGroundPath
 public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalEndpointPaths
