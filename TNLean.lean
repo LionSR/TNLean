@@ -3308,9 +3308,14 @@ import TNLean.PEPS.ParentHamiltonian.Cycle.CyclePhysicalDeformation
 import TNLean.PEPS.ParentHamiltonian.Filtered.AdiabaticPreparation
 import TNLean.PEPS.ParentHamiltonian.Filtered.Bell
 import TNLean.PEPS.ParentHamiltonian.Filtered.BellPreparation
+import TNLean.PEPS.ParentHamiltonian.Filtered.CircuitBell
+import TNLean.PEPS.ParentHamiltonian.Filtered.CircuitCost
+import TNLean.PEPS.ParentHamiltonian.Filtered.CircuitPreparation
 import TNLean.PEPS.ParentHamiltonian.Filtered.GroundSpace
 import TNLean.PEPS.ParentHamiltonian.Filtered.Interpolation
 import TNLean.PEPS.ParentHamiltonian.Filtered.Local
+import TNLean.PEPS.ParentHamiltonian.Filtered.StageCircuit
+import TNLean.PEPS.ParentHamiltonian.Filtered.StageRegion
 import TNLean.PEPS.ParentHamiltonian.Filtered.StagedPath
 import TNLean.PEPS.ParentHamiltonian.GInjective.GInjectiveMPSParentHamiltonian
 import TNLean.PEPS.ParentHamiltonian.GInjective.GInjectiveStripParentGroundSpace
