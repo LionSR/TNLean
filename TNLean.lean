@@ -900,6 +900,7 @@ public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessMatrixForm
 public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessSameFlag
 public import TNLean.MPS.FundamentalTheorem.FixedLength.FixedLengthIntertwiner
 public import TNLean.MPS.FundamentalTheorem.FixedLength.InjectivePeriodicCuts
+public import TNLean.MPS.FundamentalTheorem.FixedLength.NondegenerateFixedPoint
 public import TNLean.MPS.FundamentalTheorem.FixedLength.QuadraticCanonicalOBCWindow
 public import TNLean.MPS.FundamentalTheorem.FixedLength.QuadraticPerronNormalization
 public import TNLean.MPS.FundamentalTheorem.FixedLength.QuadraticPhysicalCutWindow

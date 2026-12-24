@@ -9,15 +9,15 @@
 
 \title{Scope of the Formal Block-Separation Lemmas Relative to PGVWC07 Uniqueness}
 \author{}
-\date{2026-05-12, updated 2026-09-05}
+\date{2026-05-12, updated 2026-12-24}
 
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
-The last clause of the theorem, that for nondegenerate $\Lambda$ the two tensors
-agree up to permutations and phases, is not formalized. The rest of the theorem is
-formalized in corrected form.
+The theorem is formalized in corrected form, including its last clause: for
+nondegenerate $\Lambda$ the two tensors agree up to permutations and phases
+(Section~\ref{sec:pgvwc07_ti_uniqueness_nondegenerate}).
 
 \section{The source theorem}
 
@@ -118,20 +118,48 @@ nonzero states. Uniqueness of the open-boundary representation is not assumed.
 \end{itemize}
 
 \section{Nondegenerate fixed points}
+\label{sec:pgvwc07_ti_uniqueness_nondegenerate}
 
-Let $\Lambda_B$ and $\Lambda_C$ be the diagonal fixed points of the dual transfer
-maps, of trace one. By
-(\ref{eq:pgvwc07_ti_uniqueness_scope_corrected_unitary_intertwiner}) and uniqueness
-of the fixed point,
+In the canonical form of Theorem~4 each block has a diagonal positive fixed point
+$\Lambda$ of the dual transfer map of the normalized matrices,
+\begin{align}
+    \sum_iA_i^\dagger\Lambda A_i
+     & =\Lambda.
+    \label{eq:pgvwc07_ti_uniqueness_scope_dual_fixed_point}
+\end{align}
+``Nondegenerate'' means that the diagonal entries of $\Lambda$ are distinct. This is
+required of one of the two representations only, here $B$; since $B$ satisfies C1 it
+has one block.
+
+Let $\Lambda_B$ and $\Lambda_C$ be the fixed points of the two representations. By
+(\ref{eq:pgvwc07_ti_uniqueness_scope_corrected_unitary_intertwiner}) the matrix
+$U\Lambda_CU^\dagger$ is a positive fixed point for $B$. The transfer map of $B$ is
+irreducible, so the fixed point is unique up to a factor, and with $\Lambda_B$ and
+$\Lambda_C$ of the same trace
 \begin{align}
     \Lambda_B
      & =U\Lambda_CU^\dagger.
     \label{eq:pgvwc07_ti_uniqueness_scope_fixed_points}
 \end{align}
-If the diagonal entries of $\Lambda_B$ are distinct, then $U$ maps coordinate lines to
-coordinate lines, so it is a permutation matrix times a diagonal unitary matrix. The
-clause therefore holds with the additional factor $\xi$. This step has no formal
-counterpart.
+The matrix elements of $\Lambda_BU=U\Lambda_C$ are
+\begin{align}
+    \left((\Lambda_B)_{aa}-(\Lambda_C)_{bb}\right)U_{ab}
+     & =0.
+    \label{eq:pgvwc07_ti_uniqueness_scope_monomial}
+\end{align}
+As the numbers $(\Lambda_B)_{aa}$ are distinct, every column of $U$ has one nonzero
+entry. Hence $U$ is a permutation matrix times a diagonal unitary matrix: there are a
+permutation $\sigma$ and $|\varphi_a|=1$ with
+\begin{align}
+    (B_i)_{ab}
+     & =\xi\,\varphi_a\,(C_i)_{\sigma(a)\sigma(b)}\,\overline{\varphi_b}
+    \qquad\text{for all }i,a,b.
+    \label{eq:pgvwc07_ti_uniqueness_scope_permutation_phases}
+\end{align}
+The clause holds with the additional factor $\xi$ of
+(\ref{eq:pgvwc07_ti_uniqueness_scope_root_phase}). The formal statement is
+\leanid{MPSTensor.pgvwc07_uniqueness_of_nondegenerate} in
+\doclink{TNLean/MPS/FundamentalTheorem/FixedLength/NondegenerateFixedPoint}.
 
 \bibliographystyle{alpha}
 \bibliography{references}
