@@ -47,6 +47,13 @@ three consequences for symmetries: an operator with more than one block has no m
 product inverse, an operator with an inverse permutes the blocks of a state, and the
 structure constants of an algebra of operators are multiplicities of blocks.
 
+\paragraph{What is new.} \emph{Known:} the case in which every factor has one normal block
+\cite{GarreRubio2023MPOSym}. \emph{New:} the factors may have any number of blocks of any
+kind (Theorems~\ref{thm:asym_mpo_mul_multiblock} and~\ref{thm:asym_mpo_act_multiblock}),
+and an operator with several blocks has no matrix product inverse of any bond dimension
+(Theorem~\ref{thm:asym_mpo_invertible_one_block}). We have not found these statements in
+the literature.
+
 \paragraph{Notation.} The stacked tensor of a product is
 $(T\cdot S)^{ij}=\sum_mT^{im}\otimes S^{mj}$, and that of an action is
 $(T\cdot A)^i=\sum_jT^{ij}\otimes A^j$. A \emph{reduction} of a tensor onto a family of
@@ -286,9 +293,11 @@ Section~\ref{sec:asymex_no_inverse}.
 
 \subsection{Relation to bialgebras}
 
-A matrix product operator tensor is a representation of an algebra, and products of
-operators are tensor products of representations. This is the reason for the bialgebras
-in the literature on matrix product operator symmetries.
+The literature on matrix product operator symmetries uses bialgebras: algebras with a rule
+for multiplying representations. The next statement gives the reason. A matrix product
+operator tensor is a representation of an algebra, and the product of two operators is the
+product of the representations. This relation is known; it is recorded to connect the
+two languages.
 
 \begin{theorem}[The bialgebra of the letters]
     \label{thm:asym_mpo_letter_bialgebra}
