@@ -168,7 +168,7 @@ private theorem eq_zero_of_trace_defect (hρpos : ∀ x, (ρ x).PosDef) (hΛpos 
       (Matrix.posSemidef_conjTranspose_mul_self D) (hρpos z).inv ?_
   rw [Matrix.trace_mul_comm, Matrix.mul_assoc, Matrix.trace_mul_comm, hD, Matrix.trace_zero]
 
-omit [Fintype X] in
+omit [Fintype X] [∀ x, DecidableEq (n x)] in
 /-- A real eigenvalue `t` of the mixed transfer map of two blocks satisfies `t² ≤ r_x r_z`. -/
 theorem sq_le_of_blockTransfer_eq (hpos : ∀ x, 0 < r x)
     (hρ : ∀ x, blockTransfer A x x (ρ x) = (r x : ℂ) • ρ x)
@@ -176,6 +176,7 @@ theorem sq_le_of_blockTransfer_eq (hpos : ∀ x, 0 < r x)
     (hρpos : ∀ x, (ρ x).PosDef) (hΛpos : ∀ x, (Λ x).PosDef) {x z : X} {t : ℝ}
     {Y : Matrix (n x) (n z) ℂ} (hY0 : Y ≠ 0) (hY : blockTransfer A x z Y = (t : ℂ) • Y) :
     t ^ 2 ≤ r x * r z := by
+  classical
   have hZ : 0 < (Λ x * (Y * (ρ z)⁻¹ * Yᴴ)).trace :=
     lt_of_le_of_ne (trace_defect_nonneg hρpos hΛpos Y)
       fun h ↦ hY0 (eq_zero_of_trace_defect hρpos hΛpos h.symm)
@@ -211,7 +212,7 @@ theorem mul_eq_mul_of_blockTransfer_eq
       (Finset.mem_univ i))
   simpa only [Complex.ofReal_one, one_smul, sub_eq_zero] using h
 
-omit [Fintype X] in
+omit [Fintype X] [∀ x, DecidableEq (n x)] in
 /-- Blocks whose letters span all tuples of matrices have the fixed-point data required above.
 Source: arXiv:2203.12563, lines 302--320 (block-injective tensors). -/
 theorem FixedPoints.of_span
@@ -237,7 +238,8 @@ theorem FixedPoints.of_span
   · have hu : IsUnit (ρ x).det := (Matrix.isUnit_iff_isUnit_det _).mp (hρpos x).isUnit
     have hcomm (M : Matrix (n x) (n x) ℂ) : Commute M (Y * (ρ x)⁻¹) := by
       have := congrArg (· * (ρ x)⁻¹) (key rfl hY (Pi.single x M))
-      simpa only [Commute, SemiconjBy, Pi.single_eq_same, Matrix.mul_assoc, Matrix.mul_nonsing_inv _ hu, Matrix.mul_one] using this
+      simpa only [Commute, SemiconjBy, Pi.single_eq_same, Matrix.mul_assoc,
+        Matrix.mul_nonsing_inv _ hu, Matrix.mul_one] using this
     obtain ⟨c, hc⟩ := Matrix.mem_range_scalar_of_commute_single
       (M := Y * (ρ x)⁻¹) fun i j _ ↦ hcomm _
     refine ⟨c, ?_⟩
@@ -447,34 +449,48 @@ private theorem exists_edge_sq_le (h : SliceAction O A W V)
   obtain ⟨i⟩ := (inferInstance : Nonempty (n y))
   simpa using congrFun (congrFun h1 i) i
 
-/-- **Equal Perron values along the action.** If the actions of `O` and of its adjoint have
-reciprocal supports, all blocks connected by the action have the same Perron value. No
-normalization of the blocks is assumed. -/
-theorem perron_eq (h : SliceAction O A W V) (h' : SliceAction (fun β α ↦ (O β α)ᴴ) A W' V')
+omit [Fintype κ] O W V W' V' [∀ x y, Fintype (m x y)] [∀ x y, DecidableEq (m x y)]
+  [∀ x y, Fintype (m' x y)] [∀ x y, DecidableEq (m' x y)] in
+/-- **Equal Perron values along the actions of a family.** If the actions of the operators `O_a`
+and of their adjoints have reciprocal supports, taken over all labels together, then all blocks
+connected by one of the actions have the same Perron value. No normalization of the blocks is
+assumed. -/
+theorem perron_eq {ι : Type*} {κ : ι → Type*} [∀ a, Fintype (κ a)]
+    {O : ∀ a, κ a → κ a → Matrix I I ℂ} {m m' : ι → X → X → Type*}
+    [∀ a x y, Fintype (m a x y)] [∀ a x y, DecidableEq (m a x y)]
+    [∀ a x y, Fintype (m' a x y)] [∀ a x y, DecidableEq (m' a x y)]
+    {W : ∀ a x y, m a x y → κ a → Matrix (n x) (n y) ℂ}
+    {V : ∀ a x y, m a x y → κ a → Matrix (n y) (n x) ℂ}
+    {W' : ∀ a x y, m' a x y → κ a → Matrix (n x) (n y) ℂ}
+    {V' : ∀ a x y, m' a x y → κ a → Matrix (n y) (n x) ℂ}
+    (h : ∀ a, SliceAction (O a) A (W a) (V a))
+    (h' : ∀ a, SliceAction (fun β α ↦ (O a β α)ᴴ) A (W' a) (V' a))
     {r : X → ℝ} {ρ Λ : ∀ x, Matrix (n x) (n x) ℂ} (hpos : ∀ x, 0 < r x)
     (hρ : ∀ x, blockTransfer A x x (ρ x) = (r x : ℂ) • ρ x)
     (hΛ : ∀ x, ∑ i, (A x i)ᴴ * Λ x * A x i = (r x : ℂ) • Λ x)
     (hρpos : ∀ x, (ρ x).PosDef) (hΛpos : ∀ x, (Λ x).PosDef) [∀ x, Nonempty (n x)]
-    (hrec : ∀ x y, Nonempty (m x y) ↔ Nonempty (m' y x)) (x y : X) (μ : m x y) : r x = r y := by
+    (hrec : ∀ x y, (∃ a, Nonempty (m a x y)) ↔ ∃ a, Nonempty (m' a y x))
+    (a : ι) (x y : X) (μ : m a x y) : r x = r y := by
   classical
   by_contra hne
-  let bad : Finset (X × X) := Finset.univ.filter fun p ↦ Nonempty (m p.1 p.2) ∧ r p.1 ≠ r p.2
+  let bad : Finset (X × X) := Finset.univ.filter fun p ↦
+    (∃ a, Nonempty (m a p.1 p.2)) ∧ r p.1 ≠ r p.2
   obtain ⟨⟨u, v⟩, huv, hmax⟩ := bad.exists_max_image (fun p ↦ max (r p.1) (r p.2))
-    ⟨(x, y), by simp [bad, hne, Nonempty.intro μ]⟩
+    ⟨(x, y), by simpa [bad, hne] using ⟨a, ⟨μ⟩⟩⟩
   simp only [bad, Finset.mem_filter, Finset.mem_univ, true_and, Prod.forall] at huv hmax
-  obtain ⟨⟨τ⟩, huv⟩ := huv
-  have h'' : SliceAction (fun β α ↦ ((fun β α ↦ (O β α)ᴴ) β α)ᴴ) A W V := by
-    simpa only [Matrix.conjTranspose_conjTranspose] using h
+  obtain ⟨⟨b, ⟨τ⟩⟩, huv⟩ := huv
+  have h'' (a) : SliceAction (fun β α ↦ ((fun β α ↦ (O a β α)ᴴ) β α)ᴴ) A (W a) (V a) := by
+    simpa only [Matrix.conjTranspose_conjTranspose] using h a
   rcases lt_or_gt_of_ne huv with hlt | hlt
-  · obtain ⟨z, hz, hle⟩ := exists_edge_sq_le h h' hpos hρ hΛ hρpos hΛpos τ
+  · obtain ⟨z, hz, hle⟩ := exists_edge_sq_le (h b) (h' b) hpos hρ hΛ hρpos hΛpos τ
     have hzv : r v < r z := by nlinarith [hpos u, hpos v, hpos z]
-    have := hmax z v ⟨(hrec z v).mpr hz, hzv.ne'⟩
+    have := hmax z v ⟨(hrec z v).mpr ⟨b, hz⟩, hzv.ne'⟩
     rw [max_eq_left hzv.le, max_eq_right hlt.le] at this
     exact this.not_gt hzv
-  · obtain ⟨τ'⟩ := (hrec u v).mp ⟨τ⟩
-    obtain ⟨z, hz, hle⟩ := exists_edge_sq_le h' h'' hpos hρ hΛ hρpos hΛpos τ'
+  · obtain ⟨c, ⟨τ'⟩⟩ := (hrec u v).mp ⟨b, ⟨τ⟩⟩
+    obtain ⟨z, hz, hle⟩ := exists_edge_sq_le (h' c) (h'' c) hpos hρ hΛ hρpos hΛpos τ'
     have hzu : r u < r z := by nlinarith [hpos u, hpos v, hpos z]
-    have := hmax u z ⟨hz, hzu.ne⟩
+    have := hmax u z ⟨⟨c, hz⟩, hzu.ne⟩
     rw [max_eq_right hzu.le, max_eq_left hlt.le] at this
     exact this.not_gt hzu
 

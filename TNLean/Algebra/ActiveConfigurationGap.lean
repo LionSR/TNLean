@@ -80,7 +80,7 @@ theorem placeAlong_mul_piKronecker (w : W ↪ V) {h h' : Matrix (W → α) (W �
   let w' : {v // ∀ u, w u ≠ v} ↪ V := Function.Embedding.subtype _
   let T := placeAlong (X := fun _ ↦ α) w' (piKronecker fun _ ↦ R)
   have hT : T = piKronecker fun v ↦ if ∀ u, w u ≠ v then R else 1 :=
-    placeAlong_piKronecker (X := fun _ ↦ α) _ _ _ (fun u ↦ ite_eq_left u.2) fun v hv ↦
+    placeAlong_piKronecker (X := fun _ ↦ α) _ _ _ (fun u ↦ ite_eq_left u.property) fun v hv ↦
       ite_eq_right fun h ↦ hv ⟨v, h⟩ rfl
   have hW : placeAlong (X := fun _ ↦ α) w (piKronecker fun _ ↦ R) =
       piKronecker fun v ↦ if ∀ u, w u ≠ v then 1 else R :=
@@ -97,7 +97,7 @@ theorem placeAlong_mul_piKronecker (w : W ↪ V) {h h' : Matrix (W → α) (W �
     intro v hv hv'
     obtain ⟨u, -, rfl⟩ := Finset.mem_map.mp hv
     obtain ⟨t, -, ht⟩ := Finset.mem_map.mp hv'
-    exact t.2 u ht.symm
+    exact t.property u ht.symm
   refine ⟨placeAlong w (h' * piKronecker fun _ ↦ R) * T, ?_⟩
   have he : placeAlong (X := fun _ ↦ α) w (h' * piKronecker fun _ ↦ R) =
       placeAlong w (h' * piKronecker fun _ ↦ R) * placeAlong w h := by
