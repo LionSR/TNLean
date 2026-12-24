@@ -128,12 +128,11 @@ criterion because
 \end{align}
 but it changes the complex asymptotic formula.
 
-The blueprint restores the phase in the proof of
-\path{thm:pgwsvc08_physical_string_order} in
+The blueprint restores the phase in the discussion of the source argument,
+\path{rem:pgwsvc08_physical_string_order} in
 \path{blueprint/src/chapter/ch12_symmetry_string_order.tex}. The correlator is
-formalized as \leanid{MPSTensor.physicalStringOrderParam}. The literal
-printed assertion is retained for comparison and marked \path{notready};
-the explicit projective correction below is a separate statement.
+formalized as \leanid{MPSTensor.physicalStringOrderParam}. The formalized
+criterion is the projective correction below.
 The fixed-correlator asymptotic formula is now supplied by
 \leanid{MPSTensor.physicalStringOrderParam_phase_adjusted_tendsto}:
 $\mu^{-N}S_N\to\alpha_y\beta_x$. The magnitude limit is proved by

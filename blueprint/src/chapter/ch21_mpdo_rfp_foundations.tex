@@ -927,28 +927,22 @@ Definition~\ref{def:mpo_source_zcl} permits the positive factor $\lambda$.
 % CPSV16 Theorem 4.4, the unlabeled theorem environment at lines 777--784.
 % Gaps: docs/paper-gaps/cpsv16_purification_rfp_definition.tex and
 % docs/paper-gaps/cpsv16_rfp_isometry_scope.tex.
-\begin{lemma}[Purification fixed-point equivalence]
-    \label{thm:cpsv_theorem44_printed_status}
-    \discussion{7298}
-    \uses{def:mpdo_is_prfp,def:mpo_physical_trace_idempotence}
-    \notready
+\begin{remark}[The three conditions on a purification]
+    \label{rem:cpsv_theorem44}
     For an MPO tensor with the one-site purification presentation of
-    \cite[lines~744--763]{Cirac2016MPDO_arXiv}, Theorem~4.4 asserts the
-    equivalence of three conditions: the purifying tensor is a pure-state
-    renormalization fixed point, the physical-trace transfer is idempotent, and
-    the generated density operators have the repeated-copy form of
-    \cite[lines~765--773]{Cirac2016MPDO_arXiv}.
-
-    The equivalence between the first two conditions is
-    Lemma~\ref{thm:prfp_iff_lpdo_physical_trace_idempotent}, and
-    Lemma~\ref{thm:prfp_has_purification_rfp_witness} yields the global
-    purification equation. Lemma~\ref{lem:cpsv_prfp_repeated_virtual_density}
-    gives the repeated-copy density formula for a canonical purification
-    using literal virtual copies. The implication from the density formula
-    to physical-trace idempotence fails even under the one-site purification
-    presentation, by Lemma~\ref{lem:cpsv_prfp_product_state_counterexample}.
-    See also \cite{gap:cpsv16_purification_rfp_definition}.
-\end{lemma}
+    \cite[lines~744--763]{Cirac2016MPDO_arXiv}, Theorem~4.4 there asserts the
+    equivalence of three conditions: (i) the purifying tensor is a pure-state
+    renormalization fixed point, (ii) the physical-trace transfer is idempotent,
+    and (iii) the generated density operators have the repeated-copy form of
+    \cite[lines~765--773]{Cirac2016MPDO_arXiv}. Conditions (i) and (ii) are
+    equivalent by Lemma~\ref{thm:prfp_iff_lpdo_physical_trace_idempotent}, and
+    (i) implies (iii) by Lemma~\ref{lem:cpsv_prfp_repeated_virtual_density} for a
+    purification in canonical form. The remaining implication is false:
+    Lemma~\ref{lem:cpsv_prfp_product_state_counterexample} gives a locally
+    purified tensor with (iii) and without (ii), because (iii) constrains only
+    the generated operators and not the tensor; see
+    \cite{gap:cpsv16_purification_rfp_definition}.
+\end{remark}
 
 \begin{lemma}[Density formula for a canonical purification fixed point]
     \label{lem:cpsv_prfp_repeated_virtual_density}
