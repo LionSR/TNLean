@@ -2,14 +2,16 @@
 """Check the Lean declarations that the blueprint, the paper-gap notes and the glossary cite.
 
 With ``--write FILE`` the cited names go to FILE, for ``lake exe checkdecls FILE``: the
-nightly run checks them against the compiled library. Without it, each name's last component
-must occur as an identifier in the code of TNLean or QICLean. This takes seconds, needs
-no build, and catches the usual mistake: a declaration renamed without its citations.
+nightly run checks them against the compiled library. Without it, the source of TNLean or
+QICLean must declare each name, namespace included, or Mathlib must contain its last
+component. This takes seconds, needs no build, and catches the usual mistake: a declaration
+renamed, or moved to another namespace, without its citations.
 It also finds three slips that stop the nightly build of the blueprint: a blank line inside
 ``\\lean{...}`` or ``\\uses{...}``, a cycle of ``\\uses``, and a repeated bibliography key.
 """
 
 import re
+import subprocess
 import sys
 from collections import Counter
 from graphlib import CycleError, TopologicalSorter
@@ -17,12 +19,17 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 QICLEAN = ROOT / ".lake/packages/qiclean/QICLean"
+MATHLIB = ROOT / ".lake/packages/mathlib/Mathlib"
 COMMENT = re.compile(r"(?<!\\)%.*\n?\s*")
 LEAN_COMMENT = re.compile(r"/-(?:[^-]|-(?!/))*-/|--[^\n]*")
 NAME = re.compile(r"[\w.'!?«»†]+")
 IDENTIFIER = re.compile(r"[\w'!?†]+")
-# Declarations of Mathlib, which the source check does not read.
-MATHLIB = {"groupCohomology.d₁₂_comp_d₂₃", "MulAction.orbitEquivQuotientStabilizer"}
+# The start or end of a scope, and the head of a declaration.
+SCOPE_OR_HEAD = re.compile(
+    r"^(?:@\[[^\n]*?\]\s*|(?:public|noncomputable|meta)\s+)*(namespace|section|mutual|end)\b"
+    r"[ \t]*([\w.'«»]*)"
+    r"|\b(theorem|lemma|def|abbrev|structure|class|inductive|instance|alias|opaque)\s+"
+    r"(?:\(priority[^)]*\)\s*|abbrev\s+|inductive\s+)?([\w.'!?†«»]+)", re.M)
 # The statements, proofs and labels that make up the dependency graph.
 GRAPH = re.compile(r"\\(begin|end)\{(definition|lemma|proposition|theorem|corollary|proof)\}"
                    r"|\\(label|uses|proves)\s*\{([^{}]*)\}")
@@ -104,9 +111,37 @@ def build_stoppers() -> list[str]:
     return problems
 
 
-def identifiers(directory: Path) -> set[str]:
-    return {word for path in directory.rglob("*.lean")
-            for word in IDENTIFIER.findall(LEAN_COMMENT.sub(" ", path.read_text(encoding="utf-8")))}
+def declared(directory: Path) -> tuple[set[str], set[str], set[str]]:
+    """The declared names, those of them that have fields or constructors, all identifiers."""
+    names, types, words = set(), set(), set()
+    for path in directory.rglob("*.lean"):
+        text = LEAN_COMMENT.sub(" ", path.read_text(encoding="utf-8"))
+        words.update(IDENTIFIER.findall(text))
+        scopes = []
+        for scope, label, kind, name in SCOPE_OR_HEAD.findall(text):
+            if scope == "end":
+                scopes[-1:] = []
+            elif scope:
+                scopes.append(f"{label}." if scope == "namespace" else "")
+            else:
+                full = ("".join(scopes) + name).split("_root_.")[-1].rstrip(".")
+                names.add(full)
+                if kind in ("structure", "class", "inductive"):
+                    types.add(full)
+    return names, types, words
+
+
+def undeclared(cited: dict[str, list[str]]) -> list[str]:
+    """The cited names that TNLean and QICLean do not declare and Mathlib does not contain."""
+    names, types, words = (ours | theirs for ours, theirs in
+                           zip(declared(ROOT / "TNLean"), declared(QICLEAN)))
+    last = {name: name.split(".")[-1].strip("«»") for name in cited if name not in names
+            and not (name.rpartition(".")[0] in types and name.split(".")[-1] in words)}
+    if not last:
+        return []
+    found = subprocess.run(["grep", "-rhowF", *(f"-e{word}" for word in set(last.values())),
+                            str(MATHLIB)], stdout=subprocess.PIPE, text=True).stdout.split()
+    return [name for name in last if last[name] not in found]
 
 
 def main() -> int:
@@ -117,10 +152,8 @@ def main() -> int:
         return 0
     if not QICLEAN.is_dir():
         sys.exit(f"{QICLEAN} is missing; fetch the dependencies with `lake exe cache get`")
-    known = identifiers(ROOT / "TNLean") | identifiers(QICLEAN)
-    problems = [f"{files[0]} cites {name}, which no Lean source declares"
-                for name, files in cited.items()
-                if name.split(".")[-1].strip("«»") not in known and name not in MATHLIB]
+    problems = [f"{cited[name][0]} cites {name}, which no Lean source declares"
+                for name in undeclared(cited)]
     # One blueprint entry owns a declaration; the others refer to that entry by \uses.
     problems += [f"{' and '.join(files)} both tag {name}"
                  for name, files in tagged.items() if len(files) > 1]

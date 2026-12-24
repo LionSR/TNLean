@@ -22,7 +22,9 @@ Lean and the blueprint tools.
   pins the same dependencies. `scripts/check_policies.sh --fix` rewrites `TNLean.lean`.
 - `tenkz_lint.py` on the blueprint pictures.
 - `scripts/blueprint_decls.py`: every declaration cited in the blueprint, a paper-gap note or
-  the glossary occurs in the sources.
+  the glossary is declared in the sources under its full name. It also finds a cycle of `\uses`,
+  a blank line inside `\lean{...}` and a repeated bibliography key, which stop the nightly
+  blueprint.
 - `scripts/build_changed.sh`: every changed module compiles without a warning and in less than
   50 seconds. After 25 minutes the step stops with a warning.
 
