@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.CanonicalForm.Definitions
-public import TNLean.MPS.Examples.Dimer.TwistedDimerMPDO
+public import TNLean.MPS.Examples.Dimer.TwistedDimerDensityOperator
 public import Mathlib.Data.Matrix.PEquiv
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 import TNLean.MPS.Tensor.Words.LetterSpan
@@ -205,14 +205,7 @@ theorem physTraceTransfer_normalizedBlock_one : physTraceTransfer (normalizedBlo
 
 /-! ### The ambient coisometry -/
 
-/-- The bond index `(p, p', k)` of the tensor read as the block label `k`
-together with the block bond index `(p, p')`. -/
-def blockBondEquiv : (Σ _k : Fin 2, Fin 4) ≃ Fin 8 where
-  toFun x := physIdx ((finProdFinEquiv (m := 2) (n := 2)).symm x.2).1
-    ((finProdFinEquiv (m := 2) (n := 2)).symm x.2).2 x.1
-  invFun b := ⟨bitF b, finProdFinEquiv (bitL b, bitR b)⟩
-  left_inv := by rintro ⟨k, a⟩; simp
-  right_inv b := by simp [physIdx_bits]
+
 
 /-- The flattened retained bond index against the ambient bond index. -/
 def retainedBondEquiv : Fin (∑ _k : Fin 2, 4) ≃ Fin 8 :=
