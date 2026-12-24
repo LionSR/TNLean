@@ -321,36 +321,22 @@ that attains the printed node dimension $\mathcal Ds^2$ at every round count
 without dependence on the chain length. The remaining differences from the
 source are recorded in~\cite{gap:alvv16_unique_ground_state_tree}.
 
-\begin{lemma}[Merge round bounds and sample overlap]
+\begin{lemma}[No integer number of rounds in the odd case]
     % Preserve the published label despite its legacy prefix.
     \label{thm:alvv_unique_ground_state_tree}
-    \lean{TNLean.MPS.AreaLaw.ALVV.merge_rounds_bounds,
-        TNLean.MPS.AreaLaw.ALVV.merge_rounds_lt_of_odd,
-        TNLean.MPS.AreaLaw.ALVV.merge_sample_overlap_lower,
-        TNLean.MPS.AreaLaw.ALVV.merge_power_error_le}
+    \lean{TNLean.MPS.AreaLaw.ALVV.merge_rounds_lt_of_odd}
     \leanok
-    Let $\mathcal D\ge 2$ and $s\ge 2$, and set
-    $k=\lceil\lceil\log_{\mathcal D}s\rceil/2\rceil$, the least integer with
-    $\mathcal D^{2k}\ge s$. Then $k\ge 1$ and
-    $s\le\mathcal D^{2k}\le\mathcal D^2 s$, so
-    $\mathcal D^{2k}s\le\mathcal D^2 s^2$. When $\lceil\log_{\mathcal D}s\rceil$
-    is odd and $s<\mathcal D^{\lceil\log_{\mathcal D}s\rceil}$, every integer
-    $j$ with $\mathcal D^{2j}\le\mathcal D s$ satisfies
-    $\mathcal D^{2j}<s$, recording the odd-round rounding obstruction
-    of~\cite{gap:alvv16_unique_ground_state_tree}. Moreover, if a merged space
-    has dimension $Q\le(\mathcal D^{2k}s)^2$ and is $1/4$-viable, then its
-    random sample of size $\min(s,Q)$ has overlap parameter
-    $\alpha=(3/4)\min(s,Q)/(8Q)\ge 3/(32\mathcal D^{4k}s)$, and for any
-    $\Delta\ge 0$ with $\mathcal D^{12}\Delta\le 10^{-5}$ one has
-    $\Delta^k/\alpha^2\le(1024/9)\cdot 10^{-5}$.
+    Let $\mathcal D\ge 2$ and $s\ge 2$, let $c=\lceil\log_{\mathcal D}s\rceil$
+    be odd, and let $s\ne\mathcal D^c$. Every integer $j\ge0$ with
+    $\mathcal D^{2j}\le\mathcal Ds$ satisfies $\mathcal D^{2j}<s$. Hence $j$
+    rounds of a family of $\mathcal D^2$ operators cannot satisfy both the
+    printed node bound $\mathcal D^{2j}s\le\mathcal Ds^2$ and the condition
+    $s\le\mathcal D^{2j}$ of the error estimate; the source takes $j=c/2$.
 \end{lemma}
 \begin{proof}\leanok
-    The ceiling inequalities for $k$ give $1\le k$ and
-    $\mathcal D^{2(k-1)}<s\le\mathcal D^{2k}\le\mathcal D^2 s$, while the odd
-    case forces $2j\le\lceil\log_{\mathcal D}s\rceil-1$. From
-    $Q\le\mathcal D^{4k}s^2$ and $s^2\le\mathcal D^{4k}$, one obtains
-    $\alpha\ge 3/(32\mathcal D^{4k}s)$ and
-    $\Delta^k/\alpha^2\le(1024/9)(\mathcal D^{12}\Delta)^k\le(1024/9)\cdot 10^{-5}$.
+    Since $s<\mathcal D^c$, the hypothesis gives
+    $\mathcal D^{2j}\le\mathcal Ds<\mathcal D^{c+1}$, so $2j\le c$. As $c$ is
+    odd, $2j\le c-1$, and $\mathcal D^{2j}\le\mathcal D^{c-1}<s$.
 \end{proof}
 
 \begin{theorem}[Half-scale frustration-free family and printed node bound $\mathcal Ds^2$]
