@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.EmbeddedC2
-import TNLean.MPS.ParentHamiltonian.Gap.Filtration.FixedAmbientMartingaleBound
-import QICLean.ManyBody.Hamiltonian.Martingale.NachtergaeleFullRangeEstimate
+module
+
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.EmbeddedC2
+public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.FixedAmbientMartingaleBound
+public import QICLean.ManyBody.Hamiltonian.Martingale.NachtergaeleFullRangeEstimate
 
 /-!
 # Uniform gap for the nonwrapping open MPS parent Hamiltonian
@@ -40,19 +42,13 @@ discharge is recorded in
   and proof lines 1195--1259.
 -/
 
+@[expose] public section
+
 open scoped BigOperators ComplexOrder InnerProductSpace
 
 namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
-
-/-- The range-`L` open parent Hamiltonian on the last `l` sites of the
-prefix of length `n`, acting in the physical space of the `N`-site chain.
-See Nachtergaele, arXiv:cond-mat/9410110, condition C1, lines 1030–1041. -/
-noncomputable abbrev openSuffixParentHamiltonian
-    (A : MPTensor α (Fin D)) (L N l n : ℕ) :
-    Matrix (Fin N → α) (Fin N → α) ℂ :=
-  ((parentChainInteraction A L N).restrict fun i ↦ n - l ≤ i.val ∧ i.val + L ≤ n).hamiltonian
 
 /-- The Hamiltonian of an interval of exactly the interaction length vanishes before its window
 fits. This supplies the early-index part of the full-range C1 and C2 hypotheses. -/

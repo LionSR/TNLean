@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Parameter.InterleavedOutputPolynomialBound
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.InterleavedFilterParameters
-import QICLean.ManyBody.Subspace.Sampling.SampleOnceMergePrime
+module
+
+public import QICLean.Analysis.Parameter.InterleavedOutputPolynomialBound
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.InterleavedFilterParameters
+public import QICLean.ManyBody.Subspace.Sampling.SampleOnceMergePrime
 
 /-!
 # Single-base scalar parameters for sample-once interleaved trimming
@@ -26,6 +28,8 @@ D_inner ^ 12 * Delta = 1 / 200000 ≤ 1 / 100000`, and `M = D ^ k * s ≤ D * s 
 for every `k = Nat.clog D s ≥ 1` and every `beta ∈ (0, 1]`. See
 `docs/paper-gaps/alvv16_approximation_parameters.tex`.
 -/
+
+@[expose] public section
 
 namespace Real
 

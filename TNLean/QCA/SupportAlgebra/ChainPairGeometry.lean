@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Kronecker.SupportAlgebraCommutant
-import TNLean.QCA.Automorphism.FiniteLocalRestriction
-import TNLean.QCA.QuasiLocal.SiteQuasiLocalCommutant
+module
+
+public import QICLean.Algebra.Kronecker.SupportAlgebraCommutant
+public import TNLean.QCA.Automorphism.FiniteLocalRestriction
+public import TNLean.QCA.QuasiLocal.SiteQuasiLocalCommutant
 
 /-!
 # Pair-blocking geometry, even-pair generation, and matrix-coefficient compressions on \(\mathbb Z\)
@@ -29,9 +31,13 @@ support regions, and disjointness/translation identities) together with:
   lines 1137--1194.
 -/
 
+@[expose] public section
+
 open scoped BigOperators ComplexOrder Kronecker
 
 namespace SpinChain
+
+open SpinSystem
 
 /-! ### Adjacent two-site regions on \(\mathbb Z\) -/
 

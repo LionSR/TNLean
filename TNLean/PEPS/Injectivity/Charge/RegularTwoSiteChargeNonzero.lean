@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Charge.RegularTwoSiteChargeCoordinates
-import TNLean.PEPS.Injectivity.Charge.RegularTwoSitePhysicalChargeMeasurement
+module
+
+public import TNLean.PEPS.Injectivity.Charge.RegularTwoSiteChargeCoordinates
+public import TNLean.PEPS.Injectivity.Charge.RegularTwoSitePhysicalChargeMeasurement
 
 /-!
 # Nonzero literal two-site charged columns
@@ -22,6 +24,8 @@ assumes it explicitly. The results make no assertion for degree-one endpoints, p
 geometry or parent Hamiltonians. See
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix Kronecker

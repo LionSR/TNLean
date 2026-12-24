@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
-import TNLean.MPS.Preparation.Correlations.DecayingCorrelationBound
-import TNLean.MPS.Preparation.Normal.DepthLowerBoundCore
-import TNLean.MPS.FundamentalTheorem.SectorBNT.NormalGauge
+module
+
+public import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
+public import TNLean.MPS.Preparation.Correlations.DecayingCorrelationBound
+public import TNLean.MPS.Preparation.Normal.DepthLowerBoundCore
+public import TNLean.MPS.FundamentalTheorem.SectorBNT.NormalGauge
 
 /-!
 # No preparation of a normal matrix product state in depth `o(log N)`
@@ -33,7 +35,7 @@ takes the separation `s'` from the windowed correlation estimate
 `exists_decayingCorrelations`, places the centred observables on `n ≈ N/Δ` windows spaced
 `Δ = s' + L + 2T` apart, and compares the averages `Z₁ = (1/n) ∑ ±𝒪^{(k)}` and
 `Z₂ = (1/n) ∑ 𝒪^{(k)} 𝒪'^{(k)}` in `φ_N` and `ψ` through the expectation-overlap inequality
-`lem:ldp_expectation_overlap`. The variances are of order `1/n` in both states
+`LinearMap.IsSymmetric.norm_inner_mul_norm_sub_le`. The variances are of order `1/n` in both states
 (`exists_norm_sub_inner_smul_sq_le_mpv`,
 `MPSPreparation.norm_sub_inner_smul_sq_le_of_isPreparedInDepth`), which gives
 `c e^{-(s'-1)/ξ} ≤ |G_N(𝒪, 𝒪'; s')| ≤ 6S/√n` (eq. `eq:ldp_depth_contradiction`).
@@ -64,6 +66,8 @@ normalized vectors `φ_N/‖φ_N‖` and the correlation length unchanged.
   is injective (the chapter's `def:normal`), with no normalization of the leading eigenvalue
   `λ₁`; the correlation length is `ξ = -1/ln|λ₂/λ₁|`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

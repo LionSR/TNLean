@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.ViableSet.Basic
-import QICLean.Analysis.Norm.MatrixToEuclidean
-import QICLean.Channel.Schmidt.Rank
+module
+
+public import TNLean.MPS.AreaLaw.ViableSet.Basic
+public import QICLean.Analysis.Norm.MatrixToEuclidean
+public import QICLean.Channel.Schmidt.Rank
 
 /-!
 # Left columns of a finite family
@@ -20,6 +22,8 @@ This is the column construction and counting step of Landau, Vazirani and Vidick
 arXiv:1307.5143v1, `algo53.tex`, Claim `c:2`, lines 520–527. The finite set is constructed
 from the supplied family; no Hamiltonian or ground vector enters its definition.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker

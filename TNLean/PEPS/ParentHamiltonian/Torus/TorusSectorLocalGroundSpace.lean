@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Regular.RegularRegionSupport
-import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Regular.RegularRegionSupport
+public import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
 
 /-!
 # Torus closures in local regional ground spaces
@@ -33,6 +35,8 @@ full torus ground-space classification.
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 
 open scoped BigOperators Matrix
@@ -60,9 +64,6 @@ theorem regionGroundSpace_regularTwistedSite_eq_of_trivial_on_incident
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)] [DecidableEq G]
-
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 local notation "X" => TorusVertex width height
 

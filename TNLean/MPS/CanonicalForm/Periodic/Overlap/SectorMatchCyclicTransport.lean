@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.Periodic.Overlap.SectorMatch
-import QICLean.Algebra.Combinatorics.FiniteCycleCoboundary
-import QICLean.Algebra.Kronecker.PiTensorProductPhase
-import TNLean.MPS.CanonicalForm.Periodic.Overlap.GlobalGauge
-import TNLean.MPS.CanonicalForm.Periodic.Overlap.SectorContraction
+module
+
+public import TNLean.MPS.CanonicalForm.Periodic.Overlap.SectorMatch
+public import QICLean.Algebra.Combinatorics.FiniteCycleCoboundary
+public import QICLean.Algebra.Kronecker.PiTensorProductPhase
+public import TNLean.MPS.CanonicalForm.Periodic.Overlap.GlobalGauge
+public import TNLean.MPS.CanonicalForm.Periodic.Overlap.SectorContraction
 
 /-!
 # Cyclic corner-product transport
@@ -15,6 +17,8 @@ import TNLean.MPS.CanonicalForm.Periodic.Overlap.SectorContraction
 This module proves the concatenation, telescoping, and normalization identities
 used to transport periodic corner products around a full cycle.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder InnerProductSpace TensorProduct
 open Filter Matrix Module

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixComparison
-import Mathlib.Data.Finset.SymmDiff
-import TNLean.PEPS.AreaLaw.Scanner.Histories.GoodSampling
+module
+
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixComparison
+public import Mathlib.Data.Finset.SymmDiff
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.GoodSampling
 
 /-!
 # Row-count bounds for actual scan prefixes
@@ -23,6 +25,8 @@ It also contains the following results.
   `TNLean.PEPS.AreaLaw.Scan.CollarScan.oldChargeState_prefix_approximation_planeDomainGraph`:
   physical prefix approximation of actual scan histories.
 -/
+
+@[expose] public section
 
 section PrefixCardinality
 

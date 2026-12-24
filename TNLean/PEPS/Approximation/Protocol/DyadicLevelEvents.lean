@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Protocol.DyadicLevelFrames
-import TNLean.PEPS.Approximation.FrameChanges.DyadicProtocolChanges
+module
+
+public import TNLean.PEPS.Approximation.Protocol.DyadicLevelFrames
+public import TNLean.PEPS.Approximation.FrameChanges.DyadicProtocolChanges
 
 /-!
 # Direct repaintings and resizes as changes of the protocol
@@ -34,6 +36,8 @@ as the party of a block of the root square next to the junction, which the resiz
   resizing (lines 507–541), the counts (lines 572–583), and the parties of an event (lines
   585–596); Lemma 6.3 `lem:small-rewrite`, `05-frames.tex`, lines 188–218.
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits SquareLatticeVertex)
 

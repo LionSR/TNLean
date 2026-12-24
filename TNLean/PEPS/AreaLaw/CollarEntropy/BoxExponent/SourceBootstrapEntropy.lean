@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceRoughSelection
-import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.RoughSelectedDensity
-import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.BootstrapPrincipalEnergyBounds
-import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.BootstrapTypicalBudget
-import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.BootstrapParameters
-import TNLean.PEPS.AreaLaw.Scanner.Rounds.FixedWeightTransportSmallness
-import TNLean.PEPS.AreaLaw.Collar.Scales.ScannerRoundedAdmissibility
-import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.BootstrapReplicaAbsorption
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+module
+
+public import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceRoughSelection
+public import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.RoughSelectedDensity
+public import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.BootstrapPrincipalEnergyBounds
+public import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.BootstrapTypicalBudget
+public import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.BootstrapParameters
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.FixedWeightTransportSmallness
+public import TNLean.PEPS.AreaLaw.Collar.Scales.ScannerRoundedAdmissibility
+public import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.BootstrapReplicaAbsorption
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # Original-state entropy improvement from the actual rough scanner
@@ -35,6 +37,8 @@ revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Validation and inherited-dependency scope:
 `docs/paper-gaps/arealaw2d_safe_box_collar_scope.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (abs_log_card_and_selectedSchmidtEntropy_sub_le latticeTruncationRadiusConstant
   latticeTruncationRadiusConstant_pos)

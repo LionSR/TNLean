@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Gap.Filtration.FixedAmbient
+module
+
+public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.FixedAmbient
 
 /-!
 # Grouped open-chain ground projections
@@ -18,6 +20,8 @@ in the grouped index.
 * Nachtergaele, arXiv:cond-mat/9410110, conditions C1-prime and C3-prime,
   lines 1095--1120, and Theorem 2.1(ii), lines 1131--1136.
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder InnerProductSpace
 

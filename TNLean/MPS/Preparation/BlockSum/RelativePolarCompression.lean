@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.Algebra.InstanceShortcuts
-import TNLean.MPS.Preparation.BlockSum.RepeatedOverlappingBlockWeights
-import TNLean.MPS.Preparation.Polar.PolarCompression
-import QICLean.Analysis.Norm.IdempotentTracePerturbation
+module
+
+public import TNLean.Algebra.InstanceShortcuts
+public import TNLean.MPS.Preparation.BlockSum.RepeatedOverlappingBlockWeights
+public import TNLean.MPS.Preparation.Polar.PolarCompression
+public import QICLean.Analysis.Norm.IdempotentTracePerturbation
 
 /-!
 # The diagonal deficit of the relative polar columns
@@ -39,6 +41,8 @@ It also contains the following results.
 * `MPSTensor.exists_norm_relative_row_overlap_sub_ite_le_sq`: second-order overlaps of the relative
   polar rows.
 -/
+
+@[expose] public section
 
 open MPTensor
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Reduction.Reduction
-import TNLean.MPS.Tensor.Reduction.ReductionUniqueness
-import TNLean.MPS.Operator.PairAlphabet
+module
+
+public import TNLean.MPS.Tensor.Reduction.Reduction
+public import TNLean.MPS.Tensor.Reduction.ReductionUniqueness
+public import TNLean.MPS.Operator.PairAlphabet
 
 /-!
 # Composition of rectangular reductions
@@ -54,6 +56,8 @@ related in this way by a unique nonzero scalar
 `MPTensor.IsDressedProportional.eq_of_forall_exists_ne_zero`), and the relation
 is compatible with the three compositions above.
 -/
+
+@[expose] public section
 
 open MPTensor
 

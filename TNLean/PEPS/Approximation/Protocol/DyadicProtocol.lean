@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.NestedPatches.AdaptivePatchSupply
-import TNLean.PEPS.Tensor.SquareLattice.Basic
-import TNLean.PEPS.Approximation.Guides.DyadicActiveLabelParties
-import TNLean.PEPS.Approximation.Routing.DyadicRoutingPEPS
-import QICLean.Channel.PartialTrace.ProtocolDensityError
-import TNLean.PEPS.Approximation.Frames.SheetStackEndpoints
-import QICLean.Circuit.Party.Original.Density
-import QICLean.Circuit.Party.Original.Sequence
+module
+
+public import TNLean.PEPS.Approximation.NestedPatches.AdaptivePatchSupply
+public import TNLean.PEPS.Tensor.SquareLattice.Basic
+public import TNLean.PEPS.Approximation.Guides.DyadicActiveLabelParties
+public import TNLean.PEPS.Approximation.Routing.DyadicRoutingPEPS
+public import QICLean.Channel.PartialTrace.ProtocolDensityError
+public import TNLean.PEPS.Approximation.Frames.SheetStackEndpoints
+public import QICLean.Circuit.Party.Original.Density
+public import QICLean.Circuit.Party.Original.Sequence
 
 /-!
 # The consequences of Proposition 7.1 used in §8
@@ -50,10 +52,9 @@ of encoded frames and the terminal reference is expressed in physical and privat
 `Ω ⊗ Ξ`, with the canonical regrouping of the same auxiliary stack proved for the constructed
 witness (`DyadicProtocol.exists_reference_changes_of_readoutCircuit` in
 `TNLean.PEPS.Approximation.Protocol.DyadicProtocolFinalReadout`, resting on the readout of the
-sheets in `TNLean.PEPS.Approximation.Protocol.SheetStackReadout`) rather
-than retained as a separate field of the public protocol predicate—`IsDistributionProtocol`
-carries every clause of Proposition 7.1 (`06-geometry.tex:12–53`); the former scope restriction
-to the consequences used in §8 is resolved in
+sheets in `TNLean.PEPS.Approximation.Protocol.SheetStackReadout`) rather than retained as a
+separate field of the public protocol predicate—`IsDistributionProtocol` carries every clause of
+Proposition 7.1 (`06-geometry.tex:12–53`); see
 `docs/paper-gaps/polypeps_prop71_consequences_interface.tex`.
 
 The bound on pair sources and messages in each monomial (Theorem 5.2, item 3,
@@ -139,6 +140,8 @@ module does not construct it.
 -/
 
 /-! ### The copies held by one party -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits SquareLatticeVertex)
 

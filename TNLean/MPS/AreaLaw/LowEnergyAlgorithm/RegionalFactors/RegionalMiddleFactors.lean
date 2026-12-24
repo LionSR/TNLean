@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.OperatorSchmidt.MatrixFactorExchange
-import QICLean.ManyBody.Sites.RegionMatrix
-import QICLean.ManyBody.Sites.ThreeRegion.Cut
-import Mathlib.Data.Fintype.EquivFin
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.SelectedMiddleData
-import QICLean.Algebra.OperatorSchmidt.TwoMarkerMiddleFactors
-import QICLean.Algebra.Word.TwoMarkerMiddleWords
-import Mathlib.LinearAlgebra.Matrix.Reindex
+module
+
+public import QICLean.Algebra.OperatorSchmidt.MatrixFactorExchange
+public import QICLean.ManyBody.Sites.RegionMatrix
+public import QICLean.ManyBody.Sites.ThreeRegion.Cut
+public import Mathlib.Data.Fintype.EquivFin
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.SelectedMiddleData
+public import QICLean.Algebra.OperatorSchmidt.TwoMarkerMiddleFactors
+public import QICLean.Algebra.Word.TwoMarkerMiddleWords
+public import Mathlib.LinearAlgebra.Matrix.Reindex
 
 /-!
 # Regional middle factors under a change of region
@@ -33,6 +35,8 @@ matrix product representation bounds are separate statements.
 Supporting algebra for ALVV, arXiv:1602.08828v2,
 Proposition 5.7, lines 1324–1333.
 -/
+
+@[expose] public section
 
 section SelectedCoefficientDecomposition
 

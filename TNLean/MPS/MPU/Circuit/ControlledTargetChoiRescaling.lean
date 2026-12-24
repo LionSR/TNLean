@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.ControlledTargetDotCircuit
-import TNLean.MPS.MPU.Circuit.ControlledTargetFixedPointContraction
+module
+
+public import TNLean.MPS.MPU.Circuit.ControlledTargetDotCircuit
+public import TNLean.MPS.MPU.Circuit.ControlledTargetFixedPointContraction
 
 /-!
 # Fixed-width rescaling of Choi coefficients
@@ -17,6 +19,8 @@ scale factor, plus the rounding of the constant and the output words.
 This is the rescaling step in Proposition `prop:controlled-approx` of
 `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`.
 -/
+
+@[expose] public section
 
 open Matrix Std.Sat
 open scoped Matrix.Norms.L2Operator

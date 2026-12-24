@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.Layers.DyadicScales
-import TNLean.PEPS.AreaLaw.BirthRegions.Layers.PrimaryCounting
-import TNLean.PEPS.AreaLaw.BirthRegions.Layers.PolynomialBudget
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.DyadicScales
+public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.PrimaryCounting
+public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.PolynomialBudget
 
 /-!
 # The weighted error sum for primary regions
@@ -28,6 +30,8 @@ especially line 714, and the primary error sum, lines 791–795.
 Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
 
+@[expose] public section
+
 open ManyBody (boundaryEndpoints)
 
 noncomputable section
@@ -39,7 +43,7 @@ namespace TNLean.PEPS.AreaLaw.Geometry
 /-- The primary error-sum coefficient `32 (C_P ^ 100)⁻¹ B₀` with
 `B₀ = polynomialDyadicBudget 0`. It is the coefficient `M_p` of the two-family
 decomposition. Auxiliary to the explicit constant of Theorem 1.1
-(`docs/notes/arealaw2d_explicit_constant.tex`).
+(`gapped-2d-notes/arealaw2d_explicit_constant.tex`).
 Source: area-law Section 11, `geometry:primary-scale`, line 714, and the
 primary error contribution, lines 791–795. -/
 def primaryErrorSumConstant (C_P : ℝ) : ℝ :=

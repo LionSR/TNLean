@@ -148,8 +148,7 @@ no holes, this is the normalization of $\Omega$.
         TNLean.PEPS.Approximation.initialFrames,
         TNLean.PEPS.Approximation.length_initialFrames_le,
         TNLean.PEPS.Approximation.rawHolder,
-        TNLean.PEPS.Approximation.mem_initialFrames,
-        TNLean.PEPS.Approximation.DyadicProtocol.exists_originalCircuit_initialFrames}
+        TNLean.PEPS.Approximation.mem_initialFrames}
     \leanok
     \uses{def:peps_sheet_stack,def:peps_dyadic_protocol,def:peps_dyadic_protocol_parties,def:peps_dyadic_protocol_schedule}
     Let $L\ge1$ and $\lVert\Omega\rVert=1$. The initial sheets consist of the hole-free main copy of $\Omega$ at the root-square party and one hole-free copy per auxiliary-initializing schedule change at its (arbitrary) future owner, totaling at most $1+4(\#\text{squares}+\#\text{junctions})$ sheets. If each party's initial private memory and vector are the memory and product reference vector of its held initial sheets, then one private map per party followed by a sheet reordering ($0$ nonprivate gates) maps the protocol's initial reference vector exactly to the reference vector of the initial sheets (\texttt{06-geometry.tex}, lines 21--23, 576, 649--652 and 658--667).

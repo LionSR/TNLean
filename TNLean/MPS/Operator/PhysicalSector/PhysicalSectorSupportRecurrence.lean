@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixAux
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorFactorization
+module
+
+public import QICLean.Algebra.Matrix.MatrixAux
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorFactorization
 
 /-!
 # Recurrence from physical-sector spanning
@@ -35,6 +37,8 @@ in the source. See `docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex
 `exists_two_edge_return_of_neighboringOperator_ne_zero_of_endpoints`,
 `exists_two_edge_return_of_neighboringOperator_ne_zero`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

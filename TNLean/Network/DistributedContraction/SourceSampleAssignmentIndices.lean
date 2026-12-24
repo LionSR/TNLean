@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.Network.DistributedContraction.SourceSampleIndices
-import QICLean.Circuit.Party.Compression.PartialExpansion.Sources
-import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-import QICLean.Circuit.Party.Compression.PartialExpansion.Coefficients
+module
+
+public import TNLean.Network.DistributedContraction.SourceSampleIndices
+public import QICLean.Circuit.Party.Compression.PartialExpansion.Sources
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import QICLean.Circuit.Party.Compression.PartialExpansion.Coefficients
 
 /-! # Reindexing the common source-sample assignment
 
@@ -26,6 +28,8 @@ It also contains the following results.
 * `QuantumCircuit.Party.SourceCircuit.restrict_reindexedSourceSampleAssignment_eq`: restricting a
   reindexed common sample assignment.
 -/
+
+@[expose] public section
 
 section SourceSampleAssignmentIndices
 

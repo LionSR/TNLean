@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.CutGram.AffineGramHull
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import QICLean.Algebra.Matrix.MatrixAux
+module
+
+public import TNLean.MPS.Tensor.CutGram.AffineGramHull
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Endpoint normalization for MPU prefix Grams
@@ -19,6 +21,8 @@ metrics used in Section 5 of
 
 This file does not assert the full matrix product unitary circuit theorem.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder
@@ -116,10 +120,5 @@ the identity. Source: the endpoint normalization in Section 5 of
 theorem dualGramMetric_one_of_card_eq_one {ι : Type*} [Fintype ι] [DecidableEq ι]
     (hcard : Fintype.card ι = 1) : dualGramMetric (1 : Matrix ι ι ℂ) = 1 := by
   simp [dualGramMetric, hcard]
-
-/-- The scalar endpoint identity is its own dual Gram metric. Source:
-Section 5 of `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`. -/
-theorem dualGramMetric_one_unit : dualGramMetric (1 : Matrix Unit Unit ℂ) = 1 := by
-  exact dualGramMetric_one_of_card_eq_one (by simp)
 
 end MPUCircuit

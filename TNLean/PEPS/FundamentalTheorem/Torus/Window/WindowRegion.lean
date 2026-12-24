@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.CoherentFrame
-import TNLean.PEPS.Graph.Torus.TorusEdgeCoordinates
-import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.CoherentFrame
+public import TNLean.PEPS.Graph.Torus.TorusEdgeCoordinates
+public import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
 
 /-!
 # One-orientation window injectivity and the staircase end pair on the torus
@@ -29,6 +31,8 @@ extracted by the window chain lives on one edge.
   corollary and proof sketch at lines 2296--2445 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

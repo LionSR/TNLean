@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalTensorApproximation
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalTensorApproximation
 
 /-!
 # Enlarging the bounds on rational MPS representations
@@ -13,6 +15,8 @@ remain unchanged when its upper bond bound is enlarged. A common coordinate-heig
 bound may likewise be enlarged. These operations permit representations with different
 individual bounds to be placed under one uniform bound.
 -/
+
+@[expose] public section
 
 namespace TNLean.MPS.AreaLaw
 

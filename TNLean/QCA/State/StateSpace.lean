@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.QCA.QuasiLocal.QuasiLocal
-import Mathlib.Analysis.Convex.Extreme
-import Mathlib.Analysis.Convex.Combination
+module
+
+public import TNLean.QCA.QuasiLocal.QuasiLocal
+public import Mathlib.Analysis.Convex.Extreme
+public import Mathlib.Analysis.Convex.Combination
 
 /-!
 # States and pure states of the quasi-local observable algebra
@@ -31,9 +33,13 @@ It also contains the following results.
   purity conventions.
 -/
 
+@[expose] public section
+
 open scoped ComplexOrder
 
 namespace SpinChain
+
+open SpinSystem
 
 section StateSpace
 
@@ -150,7 +156,7 @@ theorem convex_quasiLocalStateSpace : Convex ℝ (quasiLocalStateSpace α) := by
         abs_of_nonneg hb, hφ.1, hψ.1, mul_one, mul_one, hab]
   · have hnorm : ‖(1 : QuasiLocalAlgebra α)‖ = 1 := by
       simpa only [map_one, norm_one] using
-        norm_quasiLocalObservable α ∅ (1 : LocalAlgebra α ∅)
+        norm_quasiLocalObservable (fun _ ↦ α) ∅ (1 : LocalAlgebra α ∅)
     simpa only [hunit, norm_one, hnorm, mul_one] using (a • φ + b • ψ).le_opNorm 1
   · intro X
     simpa only [add_apply, smul_apply] using

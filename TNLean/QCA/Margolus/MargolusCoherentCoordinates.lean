@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.QCA.Margolus.MargolusAlternatingLocalRule
-import TNLean.QCA.SupportAlgebra.CubicLatticeSupportCovariance
+module
+
+public import TNLean.QCA.Margolus.MargolusAlternatingLocalRule
+public import TNLean.QCA.SupportAlgebra.CubicLatticeSupportCovariance
 
 /-!
 # Shared intermediate coordinates for constant Margolus gates
@@ -26,26 +28,30 @@ positive integer. See
 Actual translation covariance of the given QCA is used explicitly.
 -/
 
+@[expose] public section
+
 open scoped Matrix Kronecker
 
 namespace SpinChain.PropagatesWithin
 
+open SpinSystem
 open SpinSystem.PropagatesWithin
 
 variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
   {ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α}
   (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (hcov : TranslationCovariant ω)
 
-private noncomputable def evenTranslationEquiv :
+/-- The translation by two sites identifies the even support algebra at `0` with that at `1`. -/
+noncomputable def evenTranslationEquiv :
     embeddedEvenSupportAlgebra hω 0 ≃⋆ₐ[ℂ] embeddedEvenSupportAlgebra hω 1 :=
   ((embeddedEvenSupportAlgebra hω 0).equivMapOfInjective
-    (quasiLocalTranslation α 2).toStarAlgHom (quasiLocalTranslation α 2).injective).trans
+    (quasiLocalTranslation ℤ α 2).toStarAlgHom (quasiLocalTranslation ℤ α 2).injective).trans
       (StarSubalgebra.equivOfEq _ _
         (embeddedEvenSupportAlgebra_map_quasiLocalTranslation_two hω hcov 0))
 
 private theorem evenTranslationEquiv_coe (a : embeddedEvenSupportAlgebra hω 0) :
     (evenTranslationEquiv hω hcov a : QuasiLocalAlgebra α) =
-      quasiLocalTranslation α 2 (a : QuasiLocalAlgebra α) := rfl
+      quasiLocalTranslation ℤ α 2 (a : QuasiLocalAlgebra α) := rfl
 
 /-- The next even factor uses the cut-zero coordinates transported
 through the actual two-site translation. It is not identified with an
@@ -68,7 +74,7 @@ theorem coherentEvenOneMatrixEquiv_symm_embed
       (Fin (supportAlgebraMatrixSize hω 0)) ℂ) :
     matrixToQuasiLocalObservable α (leftPair 1)
       ((coherentEvenOneMatrixEquiv hω hcov).symm A) =
-      quasiLocalTranslation α 2
+      quasiLocalTranslation ℤ α 2
         (matrixToQuasiLocalObservable α (leftPair 0)
           ((evenSupportMatrixEquiv hω 0).symm A)) := by
   let a := (evenSupportMatrixEquiv hω 0).symm A
@@ -84,7 +90,7 @@ theorem coherentEvenOneMatrixEquiv_symm_embed
             QuasiLocalAlgebra α) := by rw [hcoord]; rfl
     _ = (z : QuasiLocalAlgebra α) := congrArg Subtype.val
       ((supportEmbeddingEquiv (leftPair 1) (evenSupportAlgebra hω 1)).apply_symm_apply z)
-    _ = quasiLocalTranslation α 2
+    _ = quasiLocalTranslation ℤ α 2
         (matrixToQuasiLocalObservable α (leftPair 0)
           ((evenSupportMatrixEquiv hω 0).symm A)) := evenTranslationEquiv_coe hω hcov _
 
@@ -112,7 +118,7 @@ theorem coherentMargolusOutputRule_kronecker
       (coherentMargolusOutputRule hω hcov (A ⊗ₖ B)) =
       matrixToQuasiLocalObservable α (rightPair 0)
           ((oddSupportMatrixEquiv hω 0).symm A) *
-        quasiLocalTranslation α 2
+        quasiLocalTranslation ℤ α 2
           (matrixToQuasiLocalObservable α (leftPair 0)
             ((evenSupportMatrixEquiv hω 0).symm B)) := by
   let a := (oddSupportMatrixEquiv hω 0).symm A

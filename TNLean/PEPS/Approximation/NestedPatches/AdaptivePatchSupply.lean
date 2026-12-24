@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.SquareLattice.Basic
-import TNLean.PEPS.Approximation.EncodedFrame
+module
+
+public import TNLean.PEPS.Tensor.SquareLattice.Basic
+public import TNLean.PEPS.Approximation.EncodedFrame
 
 /-!
 # The statement of the adaptive patch constraint
@@ -51,6 +53,8 @@ encoded frames of the dyadic protocol consume it. No proof of the proposition is
 Source text: `openai/math` at commit `adc7f1241b42e322a6451854ab7e4b4c146bf78a`. The statements
 here are formalized independently from the manuscript; no upstream Lean text was reused.
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits)
 open ManyBody (SquareLatticeVertex)

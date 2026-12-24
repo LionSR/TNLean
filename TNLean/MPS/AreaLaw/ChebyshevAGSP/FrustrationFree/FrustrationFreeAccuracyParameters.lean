@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.ChebyshevAGSP.OptimizedRankLog
+module
+
+public import TNLean.MPS.AreaLaw.ChebyshevAGSP.OptimizedRankLog
 
 /-!
 # Cube-root accuracy parameters for frustration-free clipping
@@ -26,6 +28,8 @@ at `ℓ = s²` is of order `s(log d + log s)`, while line 868 prints `exp(s log 
 The printed `exp(O(ε^{-1/3} log^{2/3} n))` is not asserted. See
 `docs/paper-gaps/aklv13_frustration_free_mps_rate.tex`.
 -/
+
+@[expose] public section
 
 open Real
 

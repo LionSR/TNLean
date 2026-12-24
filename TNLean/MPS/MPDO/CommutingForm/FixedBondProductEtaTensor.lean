@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.PhysicalSupport.PhysicalSupportProductTransport
-import TNLean.MPS.MPDO.CommutingForm.FixedBondPositivePhysicalSectorConstructor
-import TNLean.MPS.MPDO.CommutingForm.FixedBondProductTensor
+module
+
+public import TNLean.MPS.FundamentalTheorem.PhysicalSupport.PhysicalSupportProductTransport
+public import TNLean.MPS.MPDO.CommutingForm.FixedBondPositivePhysicalSectorConstructor
+public import TNLean.MPS.MPDO.CommutingForm.FixedBondProductTensor
 
 /-!
 # Fixed matrix-product tensors from neighboring operators
@@ -54,6 +56,8 @@ statement is asserted.
 * arXiv:1606.00608, Appendix C.2, equation `sigmaNK2`, lines 1581--1605.
 * S. Beigi, J. Phys. A 45 (2012) 025306, Lemma 2.1 and Section III.
 -/
+
+@[expose] public section
 
 section
 

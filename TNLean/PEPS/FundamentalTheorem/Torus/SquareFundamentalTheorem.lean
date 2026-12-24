@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Torus.TorusArcWindowFundamentalTheorem
-import TNLean.PEPS.FundamentalTheorem.Torus.TorusFourLegTransformation
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Torus.TorusArcWindowFundamentalTheorem
+public import TNLean.PEPS.FundamentalTheorem.Torus.TorusFourLegTransformation
 
 /-!
 # The Fundamental Theorem for normal square-lattice PEPS with injective `2 × 3` rectangles
@@ -39,6 +41,8 @@ carried by `IsNormalTorusRectanglePEPS.bondDim_pos`. Documented in
   states generating the same state*, arXiv:1804.04964, Section 3, Theorem 3, lines
   1449--1572 of `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -551,8 +555,6 @@ section FourLegForm
 
 variable {width height d : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-- At every torus site `p` (interior or seam), `gaugeVertex A (torusEdgeGaugeOfHV A hU X Y)`
 in canonical four-leg coordinates `(north, east, south, west)` is the local four-leg action

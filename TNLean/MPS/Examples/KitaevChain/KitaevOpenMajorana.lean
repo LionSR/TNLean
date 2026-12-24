@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import TNLean.MPS.Examples.KitaevChain.GradedMPS
-import TNLean.MPS.Tensor.GroundSpace.GroundSpace
+module
+
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.Algebra.InstanceShortcuts
+public import TNLean.MPS.Examples.KitaevChain.GradedMPS
+public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
 
 /-!
 # Open-chain Kitaev Majorana Hamiltonian: edge modes, ground space, and exact gap
@@ -18,6 +21,8 @@ fermion parity \(P_F\), bond stabilizers \(K_j = X_j X_{j+1}\), \(H_{\mathrm{ope
 Hadamard diagonalization, two-dimensional ground space, MPS bridge, and uniform gap \(\Delta = 2\).
 -/
 
+@[expose] public section
+
 open MPTensor
 open scoped Matrix BigOperators InnerProductSpace ComplexConjugate ComplexOrder
 open Matrix Finset
@@ -26,20 +31,16 @@ noncomputable section
 
 namespace MPSTensor
 
-/-- A cached instance: `map_sum` and `map_zero` for a linear equivalence otherwise repeat a slow
-search for this instance at every use. -/
-private local instance (priority := high) addMonoidHomClass_linearEquiv {E F : Type*}
-    [AddCommMonoid E] [AddCommMonoid F] [Module ℂ E] [Module ℂ F] :
-    AddMonoidHomClass (E ≃ₗ[ℂ] F) E F where
-  map_add f := f.map_add
-  map_zero f := f.map_zero
+/-- Matrices on the configurations of a chain of `N` two-level sites. -/
+abbrev ChainMat (N : ℕ) := Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ
 
-private abbrev ChainMat (N : ℕ) := Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ
-private abbrev ChainVec (N : ℕ) := EuclideanSpace ℂ (Fin N → Fin 2)
+/-- State vectors of a chain of `N` two-level sites. -/
+abbrev ChainVec (N : ℕ) := EuclideanSpace ℂ (Fin N → Fin 2)
 
 /-! ### Site Pauli operators and Jordan--Wigner strings -/
 
-private def flipBit {N : ℕ} (j : Fin N) (σ : Fin N → Fin 2) : Fin N → Fin 2 :=
+/-- The configuration `σ` with the occupation of site `j` flipped. -/
+def flipBit {N : ℕ} (j : Fin N) (σ : Fin N → Fin 2) : Fin N → Fin 2 :=
   Function.update σ j (σ j + 1)
 private lemma flipBit_invol {N : ℕ} (j : Fin N) (σ : Fin N → Fin 2) :
     flipBit j (flipBit j σ) = σ := funext fun k => by
@@ -435,7 +436,9 @@ abbrev kitaevGroundParitySector (N : ℕ) (ε : ℂ) :=
   ↥(ManyBody.groundSpace (kitaevOpenHamiltonian N) (-((N - 1 : ℕ) : ℝ)) ⊓
     Module.End.eigenspace (Matrix.toEuclideanLin (kitaevFermionParity N)) ε)
 
-private def edgeModeParityEquivAux {N : ℕ} (M : ChainMat N) (hsq : M * M = 1)
+/-- An edge mode that commutes with the Hamiltonian, squares to one and is odd under parity
+exchanges the two parity sectors of the ground space. -/
+def edgeModeParityEquivAux {N : ℕ} (M : ChainMat N) (hsq : M * M = 1)
     (hH : Commute M (kitaevOpenHamiltonian N))
     (hP : kitaevFermionParity N * M + M * kitaevFermionParity N = 0) :
     kitaevGroundParitySector N 1 ≃ₗ[ℂ] kitaevGroundParitySector N (-1) :=

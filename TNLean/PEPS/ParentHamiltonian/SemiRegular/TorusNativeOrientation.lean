@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.Torus.TorusIncidentCoordinates
-import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphOrientedAveragingBondState
+module
+
+public import TNLean.PEPS.Tensor.Torus.TorusIncidentCoordinates
+public import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphOrientedAveragingBondState
 
 /-!
 # Native torus edge orientation
@@ -17,14 +19,14 @@ used to store the finite simple graph edges.
 Source: SCP10, Definition 5.1, equation `eq:2d-ug-sym`.
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 
 noncomputable section
 namespace TNLean.PEPS
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-- The tail of a native rightward/downward oriented torus bond. -/
 def torusNativeEdgeTail (f : Edge (torusGraph width height)) : TorusVertex width height :=

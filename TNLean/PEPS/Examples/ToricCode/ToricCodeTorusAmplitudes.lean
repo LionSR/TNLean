@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Examples.ToricCode.ToricCodeTorusSectors
+module
+
+public import TNLean.PEPS.Examples.ToricCode.ToricCodeTorusSectors
 
 /-!
 # Physical amplitudes of the four primal toric-code torus states
@@ -19,6 +21,8 @@ The contraction uses the oriented torus network, including separate opposite bon
 It agrees with the simple-graph PEPS convention when both periods are at least three.
 No claim that these four vectors exhaust a parent-Hamiltonian kernel is made here.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 

@@ -3,12 +3,14 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.NumberTheory.Real.GoldenRatio
-import Mathlib.RingTheory.AdjoinRoot
-import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
-import TNLean.MPS.Operator.Product.OperatorProduct
-import QICLean.Algebra.Matrix.GoldenInt
+module
+
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.NumberTheory.Real.GoldenRatio
+public import Mathlib.RingTheory.AdjoinRoot
+public import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
+public import TNLean.MPS.Operator.Product.OperatorProduct
+public import QICLean.Algebra.Matrix.GoldenInt
 
 /-!
 # Golden integers: the ring `ℤ[σ]` with `σ = φ^{-1/2}`
@@ -63,8 +65,7 @@ decision over `ℤ[σ]` transport to the complex matrices.
   the quartic.
 * `MPSTensor.complexOfGolden_mul`, `MPSTensor.complexOfGolden_one`: the embedding of matrices is
   multiplicative and unital.
-* `MPSTensor.mulTensor_complexOfGolden`, `MPSTensor.evalWord_complexOfGolden`: the bond-space
-  product and word evaluation commute with the embedding.
+* `MPSTensor.mulTensor_complexOfGolden`: the bond-space product commutes with the embedding.
 
 ## References
 
@@ -105,6 +106,8 @@ is decided in exact arithmetic. The datum is the ring-generic
   operator algebras*
 -/
 
+@[expose] public section
+
 section
 
 open scoped Matrix
@@ -137,12 +140,6 @@ variable {d D D₁ D₂ : ℕ}
 abbrev evalWordGolden {α : Type*} (A : α → Matrix (Fin D) (Fin D) GoldenInt) :
     List α → Matrix (Fin D) (Fin D) GoldenInt :=
   evalWordR A
-
-/-- Word evaluation commutes with the entrywise embedding of the golden integers. -/
-theorem evalWord_complexOfGolden {α : Type*} (A : α → Matrix (Fin D) (Fin D) GoldenInt)
-    (w : List α) :
-    Kraus.evalWord (fun i => complexOfGolden (A i)) w = complexOfGolden (evalWordGolden A w) :=
-  evalWord_complexOfRing goldenToComplex A w
 
 /-- The bond-space product of two tensors over the golden integers,
 `(M · N)^{(i,k)} = ∑_j M^{(i,j)} ⊗ N^{(j,k)}`, in the bond order of `finProdFinEquiv`. -/

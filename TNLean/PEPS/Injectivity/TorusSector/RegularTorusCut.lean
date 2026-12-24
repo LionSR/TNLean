@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.TorusSector.RegularTorusGram
-import TNLean.PEPS.Tensor.GraphState.RegularTwistedRegion
-import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionEntropy
+module
+
+public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusGram
+public import TNLean.PEPS.Tensor.GraphState.RegularTwistedRegion
+public import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionEntropy
 
 /-!
 # Graph contraction of actual regular torus closures
@@ -31,6 +33,8 @@ require parallel bonds; see `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 
 open scoped BigOperators Matrix
@@ -39,9 +43,6 @@ namespace TNLean.PEPS
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 variable {G : Type*} [Group G] {d : ℕ}
 

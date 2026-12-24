@@ -53,7 +53,7 @@ body:
     attributes:
       label: Target Lean declaration
       description: Expected Lean name and file path
-      placeholder: "e.g., MPSTensor.fundamentalTheorem in TNLean/MPS/FundamentalTheorem.lean"
+      placeholder: "e.g., MPSTensor.mpv in TNLean/MPS/Tensor/Defs.lean"
     validations:
       required: false
 

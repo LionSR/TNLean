@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRangeSectorSum
+module
+
+public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRangeSectorSum
 
 /-!
 # Ordered sector-overlap telescoping for inhomogeneous weighted block sums
@@ -17,6 +19,8 @@ pairs, with a constant `C₁ > 0` depending only on the ambient bond dimension `
 
 * arXiv:2307.01696v2, eq. (19) and Supplemental Material, eqs. (S2)–(S12).
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor QuantumCircuit
 open scoped BigOperators InnerProductSpace ComplexOrder MatrixOrder Kronecker

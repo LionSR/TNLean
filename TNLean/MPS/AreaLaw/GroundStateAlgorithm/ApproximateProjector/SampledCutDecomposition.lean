@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.CutDecomposition
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.SampledProjector
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.ErrorReduction
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.CutDecomposition
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.SampledProjector
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.ErrorReduction
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # Simultaneous bond bounds for the sampled left factors
@@ -37,6 +39,8 @@ unbounded ground-energy-to-gap ratios.
 Source: Landau, Vazirani and Vidick, arXiv:1307.5143v1, `algo53.tex`,
 Claim `c:errorreduction`, lines 580–592, and Corollary `c:agsp`, lines 626–649.
 -/
+
+@[expose] public section
 
 open ManyBody (mem_interval)
 

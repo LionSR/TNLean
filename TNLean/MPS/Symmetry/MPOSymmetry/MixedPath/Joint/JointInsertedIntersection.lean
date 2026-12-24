@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointInsertedBoundary
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointRestriction
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointInsertedBoundary
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointRestriction
 
 /-!
 # Intersection of joint inserted supports
@@ -19,6 +21,8 @@ is required.
 Source: arXiv:2203.12563, Section 5, lines 1695–1777, extending the
 one-block restriction argument at lines 1690–1692 to the common block labels.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

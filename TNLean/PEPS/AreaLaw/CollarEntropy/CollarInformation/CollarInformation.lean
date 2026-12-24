@@ -3,17 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Entropy.Template.BoundaryEntropyAssembly
-import QICLean.ManyBody.Entropy.PlaneBoundaryEntropy
-import QICLean.ManyBody.Sites.RegionState
-import QICLean.ManyBody.Sites.Lattice.SupDistance
-import QICLean.ManyBody.Sites.Dyadic.CellCounting
-import TNLean.PEPS.AreaLaw.Collar.Scales.RadiusScales
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.ManyBody.Entropy.MutualInformationPerturbation
-import QICLean.Analysis.TraceNorm.PureStateTraceDistance
-import QICLean.ManyBody.Sites.Template.CutBoundary
-import QICLean.ManyBody.Sites.Template.Layers
+module
+
+public import QICLean.ManyBody.Entropy.Template.BoundaryEntropyAssembly
+public import QICLean.ManyBody.Entropy.PlaneBoundaryEntropy
+public import QICLean.ManyBody.Sites.RegionState
+public import QICLean.ManyBody.Sites.Lattice.SupDistance
+public import QICLean.ManyBody.Sites.Dyadic.CellCounting
+public import TNLean.PEPS.AreaLaw.Collar.Scales.RadiusScales
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.ManyBody.Entropy.MutualInformationPerturbation
+public import QICLean.Analysis.TraceNorm.PureStateTraceDistance
+public import QICLean.ManyBody.Sites.Template.CutBoundary
+public import QICLean.ManyBody.Sites.Template.Layers
 
 /-!
 # The deterministic steps of the sublinear collar bound
@@ -67,6 +69,8 @@ Consequently `SublinearCollarBound` reduces to its mutual-information inequality
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (Template boundaryEndpoints template_card_le template_core_boundary_card_le
   template_cut_boundary_card_le template_layer_card_le template_shell_cut_boundary_card_le)

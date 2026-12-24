@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.PVBS.PVBSEnergyGap
-import QICLean.ManyBody.Sites.OneMagnon
+module
+
+public import QICLean.ManyBody.Sites.OneMagnon
+public import TNLean.Algebra.InstanceShortcuts
+public import TNLean.MPS.Examples.PVBS.PVBSEnergyGap
 
 /-!
 # Complex-phase periodic PVBS gap, one-particle dispersion, and open-chain one-particle spectrum
@@ -35,17 +38,11 @@ multi-particle open-chain and general multi-species analyses are recorded in
   dispersion following equation (8).
 -/
 
+@[expose] public section
+
 open scoped Matrix BigOperators InnerProductSpace ComplexOrder ComplexConjugate Topology
 
 namespace MPSTensor
-
-/-- A cached instance: `map_sum` and `map_zero` for a linear equivalence otherwise repeat a slow
-search for this instance at every use. -/
-private local instance (priority := high) addMonoidHomClass_linearEquiv {E F : Type*}
-    [AddCommMonoid E] [AddCommMonoid F] [Module ℂ E] [Module ℂ F] :
-    AddMonoidHomClass (E ≃ₗ[ℂ] F) E F where
-  map_add f := f.map_add
-  map_zero f := f.map_zero
 
 /-! ### Section 1: Complex-phase local projector, periodic decomposition, and uniform gap bound -/
 
@@ -91,12 +88,8 @@ theorem parentInteraction_pvbs_complex_two_apply (q : ℂ) (v : NSiteSpace (Fin 
     · rw [Submodule.mem_orthogonal]; intro u hu
       obtain ⟨a, b, hab⟩ := (mem_groundSpace_pvbsTensor_iff q 2 (e u)).mp
         ((mem_map_groundSpace_iff _ _ u).mp hu)
-      have hsum (f : Cfg 2 2 → ℂ) : ∑ τ, f τ = ∑ a, ∑ b, f ![a, b] :=
-        (Fintype.sum_equiv (piFinTwoEquiv fun _ => Fin 2) _ _ fun τ => by
-          simpa only [piFinTwoEquiv_apply] using congrArg f (Matrix.eq_vecCons_fin_two τ)).trans
-          (Fintype.sum_prod_type' _)
       rw [← e.symm_apply_apply u, inner_withLpLinearEquiv_symm, hab]
-      simp only [hsum, Fin.sum_univ_two]
+      simp only [sum_cfg_two, Fin.sum_univ_two]
       simp [w, pvbsVacuum, pvbsEdge, Pi.single_apply, funext_iff, Fin.forall_fin_succ,
         Fin.tail, map_mul]; ring
     · rw [mem_map_groundSpace_iff]; apply (mem_groundSpace_pvbs_two_iff q (v - w)).mpr

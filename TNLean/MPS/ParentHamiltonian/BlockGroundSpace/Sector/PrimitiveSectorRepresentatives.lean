@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
-import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-import TNLean.MPS.Transfer.Primitivity.Definitions
+module
+
+public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
+public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+public import TNLean.MPS.Transfer.Primitivity.Definitions
 
 /-!
 # Primitive representatives with exact open-boundary support
@@ -31,27 +34,14 @@ This module establishes algebraic representative support, independently of
 infinite-volume state classification.
 -/
 
+@[expose] public section
+
 open MPTensor
 
 open scoped Matrix ComplexOrder
 namespace MPSTensor
 variable {α : Type*} [Fintype α] [DecidableEq α] {DA DB : ℕ}
 
-omit [DecidableEq α] [Fintype α] in
-/-- Gauge and nonzero phase rescaling preserve the open-boundary MPS space
-at every length. Source: arXiv:1606.00608, Theorem thm1, gauge relation;
-Nachtergaele, arXiv:cond-mat/9410110, equations (3.1)--(3.2b). -/
-theorem _root_.MPTensor.GaugePhaseEquiv.map_groundSpace_eq {A B : MPTensor α (Fin DA)}
-    (h : GaugePhaseEquiv A B) (N : ℕ) : ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ
-        _).symm.toLinearMap) = ((groundSpace B N).map
-            (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
-  obtain ⟨X, ζ, hζ, hX⟩ := h
-  let C : MPTensor α (Fin DA) := fun i =>
-    (X : Matrix (Fin DA) (Fin DA) ℂ) * A i *
-      ((X⁻¹ : GL (Fin DA) ℂ) : Matrix (Fin DA) (Fin DA) ℂ)
-  have hC : GaugeEquiv A C := ⟨X, fun _ => rfl⟩
-  have hB : B = ζ • C := funext hX
-  simp only [hB, groundSpace_smul_eq C ζ hζ, ← hC.groundSpace_eq N]
 omit [DecidableEq α] in
 /-- For normalized normal tensors, phase-related periodic vector families
 have exactly the same open-boundary spaces. The fundamental theorem supplies
@@ -68,7 +58,7 @@ theorem MPVBlockPhaseEquiv.map_groundSpace_eq_of_isNormalTensor
   have : NeZero DB := ⟨hB.bondDim_ne_zero⟩
   obtain ⟨e, he⟩ := h.dim_eq_and_gaugePhaseEquiv_of_isNormalTensor hA hB
   cases e
-  exact he.map_groundSpace_eq N
+  exact congrArg _ (he.groundSpace_eq N)
 variable {r : ℕ} {dim : Fin r → ℕ}
 
 omit [DecidableEq α] in

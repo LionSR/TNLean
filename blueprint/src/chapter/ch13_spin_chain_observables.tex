@@ -21,7 +21,7 @@
 
 \begin{definition}[Canonical inclusion of finite-region observables]
     \label{def:qca_local_inclusion}
-    \lean{SpinChain.localInclusion}
+    \lean{SpinSystem.localInclusion}
     \leanok
     \uses{def:qca_local_algebra}
     If $\Lambda\subseteq\Gamma$ are finite regions, define
@@ -37,7 +37,7 @@
 
 \begin{lemma}[Injectivity of the finite-region inclusion]
     \label{lem:qca_local_inclusion_injective}
-    \lean{SpinChain.localInclusion_injective}
+    \lean{SpinSystem.localInclusion_injective}
     \leanok
     \uses{def:qca_local_inclusion}
     For $d>0$, the map $\iota_{\Lambda,\Gamma}$ is injective.
@@ -57,7 +57,7 @@
 
 \begin{lemma}[Operator-norm preservation]
     \label{lem:qca_local_inclusion_norm}
-    \lean{SpinChain.localInclusion_norm}
+    \lean{SpinSystem.localInclusion_norm}
     \leanok
     \uses{def:qca_local_inclusion}
     If $d>0$, then for every $A\in\mathcal A_\Lambda$,
@@ -74,7 +74,7 @@
 
 \begin{lemma}[Isometry of the finite-region inclusion]
     \label{lem:qca_local_inclusion_isometry}
-    \lean{SpinChain.localInclusion_isometry}
+    \lean{SpinSystem.localInclusion_isometry}
     \leanok
     \uses{def:qca_local_inclusion}
     For $d>0$, the map $\iota_{\Lambda,\Gamma}$ is an operator-norm isometry.
@@ -88,7 +88,7 @@
 
 \begin{lemma}[Identity inclusion]
     \label{lem:qca_local_inclusion_refl}
-    \lean{SpinChain.localInclusion_refl}
+    \lean{SpinSystem.localInclusion_refl}
     \leanok
     \uses{def:qca_local_inclusion}
     For every finite region $\Lambda$,
@@ -107,7 +107,7 @@
 
 \begin{lemma}[Composition of finite-region inclusions]
     \label{lem:qca_local_inclusion_trans}
-    \lean{SpinChain.localInclusion_trans}
+    \lean{SpinSystem.localInclusion_localInclusion}
     \leanok
     \uses{def:qca_local_inclusion}
     If $\Lambda\subseteq\Gamma\subseteq\Delta$, then
@@ -140,10 +140,10 @@
 
 \begin{definition}[Translation of a finite region]
     \label{def:qca_translate_region}
-    \lean{SpinChain.translateRegion,SpinChain.mem_translateRegion,
-        SpinChain.mem_translateRegion_add,SpinChain.translateRegion_zero,
-        SpinChain.translateRegion_add,
-        SpinChain.translateRegion_mono}
+    \lean{SpinSystem.translateRegion,SpinSystem.mem_translateRegion,
+        SpinSystem.mem_translateRegion_add,SpinSystem.translateRegion_zero,
+        SpinSystem.translateRegion_add,
+        SpinSystem.translateRegion_mono}
     \leanok
     For a finite region $\Lambda\subset\mathbb Z$ and $a\in\mathbb Z$, define
     \begin{align}
@@ -191,9 +191,9 @@
 
 \begin{definition}[Translation of sites and configurations]
     \label{def:qca_finite_configuration_translation}
-    \lean{SpinChain.siteTranslation_apply_val,
-        SpinChain.siteTranslation_symm_apply_val,SpinChain.Config.translation,
-        SpinChain.Config.translation_apply,SpinChain.Config.translation_symm_apply}
+    \lean{SpinSystem.siteTranslation_apply_val,
+        SpinSystem.siteTranslation_symm_apply_val,SpinSystem.configTranslation,
+        SpinSystem.configTranslation_apply,SpinSystem.configTranslation_symm_apply}
     \leanok
     \uses{def:qca_local_algebra,def:qca_translate_region}
     Translation gives bijections
@@ -209,7 +209,7 @@
 
 \begin{definition}[Finite-region translation of local observables]
     \label{def:qca_finite_local_translation}
-    \lean{SpinChain.localTranslation,SpinChain.localTranslation_apply}
+    \lean{SpinSystem.localTranslation,SpinSystem.localTranslation_apply}
     \leanok
     \uses{def:qca_local_algebra,def:qca_finite_configuration_translation}
     Relabelling configurations defines a star-algebra equivalence
@@ -225,8 +225,8 @@
 
 \begin{lemma}[Norm preservation of finite-region translation]
     \label{lem:qca_finite_local_translation_norm}
-    \lean{SpinChain.localTranslation_norm,
-        SpinChain.localTranslation_isometry}
+    \lean{SpinSystem.localTranslation_norm,
+        SpinSystem.localTranslation_isometry}
     \leanok
     \uses{def:qca_finite_local_translation}
     Let $d$ be a nonnegative integer, let $\Lambda\subset\mathbb Z$ be finite,
@@ -253,59 +253,29 @@
 
 \begin{lemma}[Finite-region translation action laws]
     \label{lem:qca_finite_translation_action}
-    \lean{SpinChain.siteTranslation_zero,SpinChain.siteTranslation_add,
-        SpinChain.Config.translation_apply_siteTranslation,
-        SpinChain.Config.translation_zero,SpinChain.Config.translation_add,
-        SpinChain.localTranslation_apply_translation,
-        SpinChain.localTranslation_zero,SpinChain.localTranslation_add}
+    \lean{SpinSystem.siteTranslation_zero,SpinSystem.siteTranslation_add,
+        SpinSystem.configTranslation_apply_siteTranslation}
     \leanok
-    \uses{def:qca_finite_configuration_translation,def:qca_finite_local_translation}
-    Translation by zero acts trivially on sites, configurations, and
-    finite-region observables. Successive translations by $a$ and $b$ agree
-    with translation by $a+b$. Pointwise, for $i\in\Lambda$,
-    $x,y\in\operatorname{Config}_d(\Lambda)$, and
-    $A\in\mathcal A_\Lambda$,
+    \uses{def:qca_finite_configuration_translation}
+    Translation by zero acts trivially on sites, and successive translations by
+    $a$ and $b$ agree with translation by $a+b$. For $i\in\Lambda$ and
+    $x\in\operatorname{Config}_d(\Lambda)$,
     \begin{align}
-        t_{0,\Lambda}(i)                   & =i,                                      \\
-        t_{b,\Lambda+a}(t_{a,\Lambda}(i))
-                                           & =t_{a+b,\Lambda}(i),                     \\
-        (T_{a,\Lambda}x)(t_{a,\Lambda}(i)) & =x(i),                                   \\
-        (T_{b,\Lambda+a}T_{a,\Lambda}x)
-        (t_{b,\Lambda+a}(t_{a,\Lambda}(i)))
-                                           & =(T_{a+b,\Lambda}x)(t_{a+b,\Lambda}(i)), \\
-        (\tau_{a,\Lambda}(A))(T_{a,\Lambda}x,T_{a,\Lambda}y)
-                                           & =A(x,y),                                 \\
-        (\tau_{b,\Lambda+a}\tau_{a,\Lambda}(A))
-        (T_{b,\Lambda+a}T_{a,\Lambda}x,
-        T_{b,\Lambda+a}T_{a,\Lambda}y)
-                                           & =(\tau_{a+b,\Lambda}(A))
-        (T_{a+b,\Lambda}x,T_{a+b,\Lambda}y).
+        t_{0,\Lambda}(i)                   & =i,                  \\
+        t_{b,\Lambda+a}(t_{a,\Lambda}(i)) & =t_{a+b,\Lambda}(i), \\
+        (T_{a,\Lambda}x)(t_{a,\Lambda}(i)) & =x(i).
     \end{align}
-    These identities express the additive action without identifying the
-    distinct configuration spaces before applying their canonical translation
-    bijections.
 \end{lemma}
 
 \begin{proof}\leanok
-    The site identities follow from
-    \begin{align}
-        (i+a)+b & =i+(a+b).
-    \end{align}
-    Relabelling a configuration is precomposition by the inverse site
-    translation, so evaluation at the corresponding translated site gives
-    \begin{align}
-        (T_{a,\Lambda}x)(t_{a,\Lambda}(i)) & =x(i).
-    \end{align}
-    Applying this identity successively proves the configuration action laws.
-    Finally, the local observable translation relabels both matrix indices by
-    $T_{a,\Lambda}^{-1}$; evaluating on translated configurations therefore
-    gives $A(x,y)$, and applying this entrywise identity successively proves the
-    local observable action laws.
+    The site identities follow from $(i+a)+b=i+(a+b)$. Relabelling a
+    configuration is precomposition by the inverse site translation, so its
+    value at the translated site is $x(i)$.
 \end{proof}
 
 \begin{lemma}[Naturality of finite-region translation]
     \label{lem:qca_finite_local_translation_naturality}
-    \lean{SpinChain.localTranslation_localInclusion}
+    \lean{SpinSystem.localTranslation_localInclusion}
     \leanok
     \uses{def:qca_local_inclusion,def:qca_translate_region,def:qca_finite_local_translation}
     If $\Lambda\subseteq\Gamma$, then for every
@@ -334,7 +304,7 @@
     \label{def:qca_algebraic_local_algebra}
     \lean{SpinSystem.instDirectedSystemLocalAlgebra,
         SpinChain.AlgebraicLocalAlgebra,SpinChain.localObservable,
-        SpinChain.localObservable_localInclusion}
+        SpinSystem.localObservable_localInclusion}
     \leanok
     \uses{def:qca_local_algebra,def:qca_local_inclusion,lem:qca_local_inclusion_refl,lem:qca_local_inclusion_trans}
     The finite-region local algebras form a directed system under the maps
@@ -358,10 +328,10 @@
 
 \begin{definition}[Operator norm on the local algebra]
     \label{def:qca_algebraic_local_operator_norm}
-    \lean{SpinChain.algebraicLocalOperatorNorm,
-        SpinChain.algebraicLocalOperatorNorm_localObservable,
+    \lean{SpinSystem.algebraicLocalOperatorNorm,
+        SpinSystem.algebraicLocalOperatorNorm_localObservable,
         SpinSystem.instNormAlgebraicLocalAlgebra,
-        SpinChain.norm_localObservable}
+        SpinSystem.norm_localObservable}
     \leanok
     \uses{def:qca_algebraic_local_algebra,lem:qca_local_inclusion_norm}
     Assume $d>0$.  If a local observable $A\in\mathcal A_{\mathrm{loc}}$
@@ -408,7 +378,7 @@
 
 \begin{lemma}[C-star identity for local observables]
     \label{lem:qca_algebraic_local_norm_star_mul_self}
-    \lean{SpinChain.norm_star_mul_self}
+    \lean{SpinSystem.norm_star_mul_self}
     \leanok
     \uses{def:qca_algebraic_local_normed_star_algebra}
     For $d>0$ and every local observable $A$,
@@ -443,7 +413,7 @@
 
 \begin{lemma}[Local observables embed isometrically]
     \label{lem:qca_local_observable_isometry}
-    \lean{SpinChain.localObservable_isometry}
+    \lean{SpinSystem.localObservable_isometry}
     \leanok
     \uses{def:qca_algebraic_local_operator_norm}
     For $d>0$ and every finite region $\Lambda$, the canonical map
@@ -464,10 +434,9 @@
 
 \begin{lemma}[Star-algebra universal property]
     \label{thm:qca_algebraic_local_algebra_universal}
-    \lean{SpinChain.algebraicLocalAlgebraLift,
-        SpinChain.algebraicLocalAlgebraLift_localObservable,
-        SpinChain.algebraicLocalAlgebra_starAlgHom_ext,
-        SpinChain.algebraicLocalAlgebraLift_unique}
+    \lean{SpinSystem.algebraicLocalAlgebraLift,
+        SpinSystem.algebraicLocalAlgebraLift_localObservable,
+        SpinSystem.algebraicLocalAlgebra_starAlgHom_ext}
     \leanok
     \uses{def:qca_algebraic_local_algebra}
     Let $B$ be a complex star algebra.  Suppose that for every finite region
@@ -493,7 +462,7 @@
 
 \begin{definition}[Support of a local observable]
     \label{def:qca_supported_in}
-    \lean{SpinChain.SupportedIn}
+    \lean{SpinSystem.SupportedIn}
     \leanok
     \uses{def:qca_algebraic_local_algebra}
     A local observable $A\in\mathcal A_{\mathrm{loc}}$ is supported in the
@@ -503,11 +472,11 @@
 
 \begin{lemma}[Finite supports of local observables]
     \label{thm:qca_local_observable_finite_support}
-    \lean{SpinChain.localObservable_injective,SpinChain.SupportedIn.mono,
-        SpinChain.SupportedIn.union_left,SpinChain.SupportedIn.union_right,
-        SpinChain.SupportedIn.add,SpinChain.SupportedIn.mul,
-        SpinChain.SupportedIn.star,SpinChain.SupportedIn.zero,
-        SpinChain.SupportedIn.one,SpinChain.exists_supportedIn}
+    \lean{SpinSystem.localObservable_injective,SpinSystem.SupportedIn.mono,
+        SpinSystem.SupportedIn.union_left,SpinSystem.SupportedIn.union_right,
+        SpinSystem.SupportedIn.add,SpinSystem.SupportedIn.mul,
+        SpinSystem.SupportedIn.star,SpinSystem.SupportedIn.zero,
+        SpinSystem.SupportedIn.one,SpinSystem.exists_supportedIn}
     \leanok
     \uses{def:qca_supported_in,lem:qca_local_inclusion_injective}
     Every local observable is supported in some finite region.  If $A$ is
@@ -534,8 +503,8 @@
 
 \begin{definition}[Algebraic-local translation homomorphism]
     \label{def:qca_algebraic_local_translation_hom}
-    \lean{SpinChain.algebraicLocalTranslationHom,
-        SpinChain.algebraicLocalTranslationHom_localObservable}
+    \lean{SpinSystem.algebraicLocalTranslationHom,
+        SpinSystem.algebraicLocalTranslationHom_localObservable}
     \leanok
     \uses{def:qca_finite_local_translation,def:qca_algebraic_local_algebra}
     For $a\in\mathbb Z$, finite-region translations induce a star-algebra
@@ -565,8 +534,8 @@
 
 \begin{lemma}[Action laws for algebraic-local translation homomorphisms]
     \label{lem:qca_algebraic_local_translation_hom_action}
-    \lean{SpinChain.algebraicLocalTranslationHom_zero,
-        SpinChain.algebraicLocalTranslationHom_add}
+    \lean{SpinSystem.algebraicLocalTranslationHom_zero,
+        SpinSystem.algebraicLocalTranslationHom_add}
     \leanok
     \uses{def:qca_algebraic_local_translation_hom}
     The homomorphisms satisfy
@@ -594,9 +563,9 @@
 
 \begin{definition}[Translation of algebraic-local observables]
     \label{def:qca_algebraic_local_translation}
-    \lean{SpinChain.algebraicLocalTranslation,
-        SpinChain.algebraicLocalTranslation_apply,
-        SpinChain.algebraicLocalTranslation_localObservable}
+    \lean{SpinSystem.algebraicLocalTranslation,
+        SpinSystem.algebraicLocalTranslation_apply,
+        SpinSystem.algebraicLocalTranslation_localObservable}
     \leanok
     \uses{def:qca_algebraic_local_translation_hom}
     For every $a\in\mathbb Z$, the homomorphism $\tau_a$ is a star-algebra
@@ -621,9 +590,9 @@
 
 \begin{lemma}[Algebraic-local translation action laws]
     \label{lem:qca_algebraic_local_translation_action}
-    \lean{SpinChain.algebraicLocalTranslation_zero,
-        SpinChain.algebraicLocalTranslation_add,
-        SpinChain.algebraicLocalTranslation_symm}
+    \lean{SpinSystem.algebraicLocalTranslation_zero,
+        SpinSystem.algebraicLocalTranslation_add,
+        SpinSystem.algebraicLocalTranslation_symm}
     \leanok
     \uses{def:qca_algebraic_local_translation}
     The automorphisms form an additive action of $\mathbb Z$:
@@ -648,8 +617,8 @@
 
 \begin{lemma}[Exact translation of algebraic-local supports]
     \label{lem:qca_algebraic_local_translation_support}
-    \lean{SpinChain.algebraicLocalTranslation_supportedIn,
-        SpinChain.algebraicLocalTranslation_supportedIn_iff}
+    \lean{SpinSystem.algebraicLocalTranslation_supportedIn,
+        SpinSystem.algebraicLocalTranslation_supportedIn_iff}
     \leanok
     \uses{def:qca_supported_in,def:qca_algebraic_local_translation}
     A local observable $A$ is supported in a finite region $\Lambda$ if and only
@@ -671,8 +640,8 @@
 
 \begin{lemma}[Norm isometry of algebraic-local translation]
     \label{lem:qca_algebraic_local_translation_isometry}
-    \lean{SpinChain.norm_algebraicLocalTranslation,
-        SpinChain.algebraicLocalTranslation_isometry}
+    \lean{SpinSystem.norm_algebraicLocalTranslation,
+        SpinSystem.algebraicLocalTranslation_isometry}
     \leanok
     \uses{def:qca_algebraic_local_operator_norm,def:qca_algebraic_local_translation}
     If $d>0$, then every translation preserves the operator norm and distance:
@@ -767,11 +736,11 @@
 
 \begin{lemma}[Finite-region observables in the quasi-local algebra]
     \label{lem:qca_quasi_local_observable}
-    \lean{SpinChain.norm_algebraicToQuasiLocal,
-        SpinChain.norm_quasiLocalObservable,
-        SpinChain.quasiLocalObservable_isometry,
-        SpinChain.quasiLocalObservable_injective,
-        SpinChain.quasiLocalObservable_localInclusion}
+    \lean{SpinSystem.norm_algebraicToQuasiLocal,
+        SpinSystem.norm_quasiLocalObservable,
+        SpinSystem.quasiLocalObservable_isometry,
+        SpinSystem.quasiLocalObservable_injective,
+        SpinSystem.quasiLocalObservable_localInclusion}
     \leanok
     \uses{def:qca_quasi_local_observable,def:qca_algebraic_local_operator_norm,def:qca_algebraic_local_algebra}
     For every finite region $\Lambda$, the map $j_\Lambda$ is an injective
@@ -804,8 +773,8 @@
 
 \begin{lemma}[Density of finite-region observables]
     \label{thm:qca_quasi_local_density}
-    \lean{SpinChain.denseRange_algebraicToQuasiLocal,
-        SpinChain.dense_iUnion_range_quasiLocalObservable}
+    \lean{SpinSystem.denseRange_algebraicToQuasiLocal,
+        SpinSystem.dense_iUnion_range_quasiLocalObservable}
     \leanok
     \uses{def:qca_quasi_local_algebra,def:qca_quasi_local_observable,thm:qca_local_observable_finite_support,thm:completion_map_dense_range}
     Algebraic local observables are dense in the quasi-local algebra.  Equivalently,
@@ -871,10 +840,10 @@ algebra.
 
 \begin{definition}[Translation of quasi-local observables]
     \label{def:qca_quasi_local_translation}
-    \lean{SpinChain.quasiLocalTranslation,
-        SpinChain.quasiLocalTranslation_apply,
-        SpinChain.quasiLocalTranslation_algebraicToQuasiLocal,
-        SpinChain.quasiLocalTranslation_quasiLocalObservable}
+    \lean{SpinSystem.quasiLocalTranslation,
+        SpinSystem.quasiLocalTranslation_apply,
+        SpinSystem.quasiLocalTranslation_algebraicToQuasiLocal,
+        SpinSystem.quasiLocalTranslation_quasiLocalObservable}
     \leanok
     \uses{def:completion_star_alg_equiv,def:qca_algebraic_local_translation,def:qca_quasi_local_algebra,def:qca_quasi_local_observable,lem:qca_algebraic_local_translation_isometry}
     For $d>0$ and every $a\in\mathbb Z$, algebraic-local translation extends to

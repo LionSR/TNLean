@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Regular.RegularMultigraphParentCommutation
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Regular.RegularMultigraphParentCommutation
 
 /-!
 # Commuting parent Hamiltonians of G-isometric PEPS on square tori and rings
@@ -14,6 +16,8 @@ periods and to matrix product states on rings of every length, with `MPSTensor.I
 **Local fix (complement):** The parent term is `1 - P_R`, whereas the source's diagram names `P_R`
 as `h_i`; see `docs/paper-gaps/scp10_g_isometric_commuting_parent_hamiltonian.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

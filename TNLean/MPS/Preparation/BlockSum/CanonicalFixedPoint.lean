@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Irreducible.Ergodicity
-import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
-import TNLean.MPS.Preparation.BlockSum.NonNormalCanonicalForm
+module
+
+public import QICLean.Channel.Irreducible.Ergodicity
+public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
+public import TNLean.MPS.Preparation.BlockSum.NonNormalCanonicalForm
 
 /-!
 # Faithful fixed points of the canonical basis blocks
@@ -21,6 +23,8 @@ the correction described in `docs/paper-gaps/mswc24_repeated_block_corrected_sta
 no claim about the printed coefficients of eq. (S7) is made here.
 -/
 
+@[expose] public section
+
 open scoped BigOperators Matrix ComplexOrder
 open Matrix
 
@@ -28,7 +32,7 @@ namespace MPSTensor.IsLeftCanonicalBNTPresentation
 
 variable {d : ℕ} {P : SectorDecomposition (Fin d)}
 
-private theorem exists_basisFixedPoint (h : IsLeftCanonicalBNTPresentation P)
+theorem exists_basisFixedPoint (h : IsLeftCanonicalBNTPresentation P)
     (j : Fin P.basisCount) :
     ∃ σ : Matrix (Fin (P.basisDim j)) (Fin (P.basisDim j)) ℂ,
       σ ∈ densityMatrices (P.basisDim j) ∧ σ.PosDef ∧

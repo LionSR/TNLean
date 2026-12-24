@@ -3,16 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.DoubledHamiltonian.ResetUnitary
-import QICLean.ManyBody.Sites.ReplicaSwap
-import QICLean.ManyBody.Entropy.InformationReset
-import QICLean.Analysis.Real.InformationResetScalar
-import QICLean.ManyBody.Sites.Support
-import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
-import QICLean.ManyBody.Entropy.MutualInformationPerturbation
-import QICLean.ManyBody.Sites.ThreeRegion.SwapCorrection
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
+module
+
+public import TNLean.PEPS.Approximation.DoubledHamiltonian.ResetUnitary
+public import QICLean.ManyBody.Sites.ReplicaSwap
+public import QICLean.ManyBody.Entropy.InformationReset
+public import QICLean.Analysis.Real.InformationResetScalar
+public import QICLean.ManyBody.Sites.Support
+public import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
+public import QICLean.ManyBody.Entropy.MutualInformationPerturbation
+public import QICLean.ManyBody.Sites.ThreeRegion.SwapCorrection
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
 
 /-!
 # The information reset
@@ -52,6 +54,8 @@ physical dimension `q^(L^2)` of a core.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (rectangleConfigurationEquiv)
 open ManyBody (Config Qudits)

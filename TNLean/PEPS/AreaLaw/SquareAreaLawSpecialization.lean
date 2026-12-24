@@ -3,20 +3,22 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Entropy.MovementEtaRegional
-import QICLean.ManyBody.Sites.Relabel
-import QICLean.ManyBody.Entropy.SupportedMarginalTails
-import QICLean.Entropy.Surprisal.FilterMoment
-import QICLean.ManyBody.Sites.RegionState
-import QICLean.ManyBody.Hamiltonian.RectangleInteraction
-import TNLean.PEPS.Tensor.SquareLattice.Basic
-import QICLean.ManyBody.Sites.Template.AmbientBoundary
-import TNLean.PEPS.AreaLaw.RegionalStates.Regions.TheoremStatements
-import QICLean.ManyBody.Entropy.PlaneBoundaryEntropy
-import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
-import QICLean.ManyBody.Entropy.Template.TwoFamilies
-import TNLean.PEPS.Tensor.Region.RegionBlock
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+module
+
+public import QICLean.ManyBody.Entropy.MovementEtaRegional
+public import QICLean.ManyBody.Sites.Relabel
+public import QICLean.ManyBody.Entropy.SupportedMarginalTails
+public import QICLean.Entropy.Surprisal.FilterMoment
+public import QICLean.ManyBody.Sites.RegionState
+public import QICLean.ManyBody.Hamiltonian.RectangleInteraction
+public import TNLean.PEPS.Tensor.SquareLattice.Basic
+public import QICLean.ManyBody.Sites.Template.AmbientBoundary
+public import TNLean.PEPS.AreaLaw.RegionalStates.Regions.TheoremStatements
+public import QICLean.ManyBody.Entropy.PlaneBoundaryEntropy
+public import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
+public import QICLean.ManyBody.Entropy.Template.TwoFamilies
+public import TNLean.PEPS.Tensor.Region.RegionBlock
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # The square-grid entropy area law at range one
@@ -25,12 +27,9 @@ The polynomial-PEPS argument imports the companion area law only for the
 original open square with site and nearest-neighbor interactions. This module
 states that specialization on the original grid, with regional entropy taken
 in the original configuration coordinates and the boundary counted on the
-original edges. It derives the specialization from the uniform finite-domain
-area law at range one.
-
-The uniform finite-domain area law is an explicit hypothesis of the derivation.
-It is proved as `TNLean.PEPS.AreaLaw.uniformAreaLaw`, and the unconditional
-specialization is `TNLean.PEPS.AreaLaw.squareEntropyAreaLaw`.
+original edges, and proves that regional entropies and crossing edges are
+unchanged under the coordinate bijection to the integer rectangle. The
+specialization itself is proved as `TNLean.PEPS.AreaLaw.squareEntropyAreaLaw`.
 
 ## Main definitions and results
 
@@ -41,10 +40,6 @@ specialization is `TNLean.PEPS.AreaLaw.squareEntropyAreaLaw`.
   constant.
 * `SquareEntropyAreaLaw`: the range-one square-grid area law, as a proposition: some
   constant works for the ground states at every admissible `q`, `J` and `Δ`.
-* `finiteProductEntropy_le_of_areaLawBound`: a range-one finite-domain area-law constant
-  bounds the square-grid entropies.
-* `AreaLaw.UniformAreaLaw.squareEntropyAreaLaw`: the uniform finite-domain area
-  law implies the square-grid specialization.
 
 ## References
 
@@ -58,6 +53,8 @@ specialization is `TNLean.PEPS.AreaLaw.squareEntropyAreaLaw`.
 
 Independently formalized from the manuscripts; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits)
 open scoped Matrix.Norms.L2Operator
@@ -183,54 +180,5 @@ not a proof of that theorem. -/
 def SquareEntropyAreaLaw : Prop :=
   ∀ q : ℕ, 2 ≤ q → ∀ J Δ : ℝ, 0 < J → 0 < Δ →
     ∃ C_A : ℝ, SquareEntropyAreaLawAt q (IsSquareGroundState q J Δ) C_A
-
-/-- The square-grid bound at a given constant: if the constant `C` bounds the entropy of
-every cut of every finite induced domain, for every gapped ground vector of every range-one
-Hamiltonian with term bound `J`, then the same `C` bounds the entropy of every region of
-every gapped ground vector of every open-square Hamiltonian by `C` times the number of
-original edges crossing the cut. The original Hamiltonian is placed on the integer rectangle
-with its Hermitian interaction parts, and the ground vector, gap, entropies, and crossing
-edges are transported along the coordinate bijection.
-Source: polynomial-PEPS Proposition 2.1 (`01-preliminaries.tex`, lines 39–58), derived from
-area-law Theorem 1.1 and Corollary 1.2. -/
-theorem finiteProductEntropy_le_of_areaLawBound {q : ℕ} {J Δ C : ℝ}
-    (hbound : ∀ Λ : Finset (ℤ × ℤ), ∀ h : PlaneInteraction Λ q 1, (∀ X, (h.term X).IsHermitian) →
-        (∀ X, ‖h.term X‖ ≤ J) → ∀ E₀ : ℝ,
-      ∀ Ω : EuclideanSpace ℂ (↥Λ → Fin q), ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-      groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-        ∀ A : Finset ↥Λ,
-          ManyBody.regionEntropy Ω A ≤
-            C * (ManyBody.edgeBoundary (ManyBody.planeDomainGraph Λ) A).card)
-    {L : ℕ} (h : SquareInteraction L q) (hh : h.hamiltonian.IsHermitian) (hhJ : ∀ i, ‖h.term i‖ ≤ J)
-        {E₀ : ℝ} {Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))}
-    (hΩ : ‖Ω‖ = 1) (hgap : IsGapped h.hamiltonian E₀ Δ)
-    (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω})
-    (A : Finset (SquareLatticeVertex L L)) :
-    ManyBody.regionEntropy Ω A ≤
-      C * Fintype.card {e : Edge (squareLatticeGraph L L) //
-        ManyBody.IsRegionBoundaryEdge A e} := by
-  obtain ⟨hΩ', hgap', hspan'⟩ := h.isGapped_toPlaneInteraction_hermitianPart hh hΩ hgap hspan
-  have := hbound (ManyBody.rectangularDomain L L)
-    (ManyBody.RectangleInteraction.toPlaneInteraction h.hermitianPart)
-    h.isHermitian_toPlaneInteraction_hermitianPart_term
-    (h.norm_toPlaneInteraction_hermitianPart_term_le hhJ) E₀
-    (ManyBody.rectangleAreaLawState Ω) hΩ' hgap' hspan'
-        (A.map (ManyBody.rectangleSiteEquiv L L).toEmbedding)
-  rw [card_edgeBoundary_rectangle] at this
-  exact (finiteProductEntropy_relabel (ManyBody.rectangleSiteEquiv L L) q Ω A).symm.trans_le
-    this
-
-/-- The uniform finite-domain area law at range one implies the square-grid
-specialization, with the constant `C(q, 1, J, Δ)` of the finite-domain statement; see
-`finiteProductEntropy_le_of_areaLawBound`.
-Source: polynomial-PEPS Proposition 2.1 (`01-preliminaries.tex`, lines 39–58),
-derived from area-law Theorem 1.1 and Corollary 1.2. The uniform
-finite-domain area law is an explicit hypothesis. -/
-theorem _root_.TNLean.PEPS.AreaLaw.UniformAreaLaw.squareEntropyAreaLaw
-    (harea : AreaLaw.UniformAreaLaw) : SquareEntropyAreaLaw := by
-  intro q hq J Δ hJ hΔ
-  obtain ⟨C, hC, hbound⟩ := harea q (by omega) 1 J Δ hJ hΔ
-  exact ⟨C, hC, fun _ _ ⟨h, hh, hhJ, _, hΩ, hgap, hspan⟩ A ↦
-    finiteProductEntropy_le_of_areaLawBound hbound h hh hhJ hΩ hgap hspan A⟩
 
 end TNLean.PEPS.Approximation

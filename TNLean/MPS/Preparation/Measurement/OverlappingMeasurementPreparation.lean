@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.Circuit.GHZSeedCircuit
-import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousPreparation
-import TNLean.MPS.Preparation.BlockSum.BlockSumUnitary
-import TNLean.MPS.Preparation.BlockSum.RepeatedBlockSum
-import TNLean.MPS.Preparation.BlockSum.OverlappingBlockStates
-import TNLean.MPS.Preparation.Circuit.ShortChainPreparation
-import TNLean.MPS.Preparation.Circuit.RemainderBlocks
-import QICLean.Circuit.Model.AsymptoticPreparation
+module
+
+public import TNLean.MPS.Preparation.Circuit.GHZSeedCircuit
+public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousPreparation
+public import TNLean.MPS.Preparation.BlockSum.BlockSumUnitary
+public import TNLean.MPS.Preparation.BlockSum.RepeatedBlockSum
+public import TNLean.MPS.Preparation.BlockSum.OverlappingBlockStates
+public import TNLean.MPS.Preparation.Circuit.ShortChainPreparation
+public import TNLean.MPS.Preparation.Circuit.RemainderBlocks
+public import QICLean.Circuit.Model.AsymptoticPreparation
 
 /-!
 # Normal-sector expansions with measurements in logarithmic depth
@@ -136,6 +138,8 @@ presupposes. Documented in `docs/paper-gaps/psc21_mps_classification_scope.tex`.
   *Preparation of matrix product states with log-depth quantum circuits*, arXiv:2307.01696,
   paragraph "Long-range MPS using measurements".
 -/
+
+@[expose] public section
 
 open MPTensor
 

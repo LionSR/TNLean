@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.Network.Blocking
-import TNLean.PEPS.Tensor.Network.FiniteKernelDescent
+module
+
+public import TNLean.PEPS.Tensor.Network.Blocking
+public import TNLean.PEPS.Tensor.Network.FiniteKernelDescent
 
 /-!
 # Vertex-complement region tensor for PEPS
@@ -29,6 +31,8 @@ one-vertex-versus-complement comparison of arXiv:1804.04964, Section 3.
   injective tensors is injective) and 1205--1210 (one vertex against its
   complement).
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 

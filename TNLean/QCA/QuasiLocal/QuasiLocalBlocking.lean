@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.QCA.QuasiLocal.AlgebraicBlocking
-import TNLean.QCA.QuasiLocal.QuasiLocal
+module
+
+public import TNLean.QCA.QuasiLocal.AlgebraicBlocking
+public import TNLean.QCA.QuasiLocal.QuasiLocal
 
 /-!
 # Blocking quasi-local observables
@@ -29,9 +31,13 @@ conjugation, or transport of the QCA predicate.
   2313--2320.
 -/
 
+@[expose] public section
+
 open scoped ComplexOrder
 
 namespace SpinChain
+
+open SpinSystem
 
 attribute [local instance] CStarMatrix.instNorm CStarMatrix.instNormedAddCommGroup
   CStarMatrix.instNormedRing CStarMatrix.instCStarRing

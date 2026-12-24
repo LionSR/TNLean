@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.PreBialgebraDual.PreBialgebraDualHaar
+module
+
+public import TNLean.MPS.Operator.PreBialgebraDual.PreBialgebraDualHaar
 
 /-!
 # Group Hopf algebra and higher-bond counterexamples for dual fusion Haar invariance
@@ -26,6 +28,8 @@ We construct two finite models complementing `PreBialgebraDualPairGroupoid`:
 * Böhm--Nill--Szlachányi, J. Algebra 221 (1999), 385--438, Definitions 2.1 and 3.1.
 -/
 
+@[expose] public section
+
 open scoped Matrix BigOperators Kronecker TensorProduct
 open WithConv
 
@@ -38,9 +42,10 @@ namespace CompleteZipperFusionFamily
 section HaarModels
 
 /-- Fusion multiplicities of the group `ℤ₂`. -/
-private abbrev zmodTwoMult (a b c : Fin 2) : ℕ := if a + b = c then 1 else 0
+abbrev zmodTwoMult (a b c : Fin 2) : ℕ := if a + b = c then 1 else 0
 
-private abbrev zmodTwoLetter (c : Fin 2) (ik : Fin 2 × Fin 2) : Matrix (Fin 1) (Fin 1) ℂ :=
+/-- The one-dimensional matrix product operator of the shift by `c` on two values. -/
+abbrev zmodTwoLetter (c : Fin 2) (ik : Fin 2 × Fin 2) : Matrix (Fin 1) (Fin 1) ℂ :=
   Matrix.of fun _ _ ↦ if ik.1 + c = ik.2 then 1 else 0
 
 private theorem zmodTwo_analysis_mul_synthesis (a b : Fin 2) :
@@ -107,8 +112,8 @@ def zmodTwoFusionFamily : CompleteZipperFusionFamily (Fin 2) (Fin 2) where
   fusionMultiplicity a b c := if a + b = c then 1 else 0
   fusionSynthesis _ _ := Matrix.of fun _ _ ↦ 1
   fusionAnalysis _ _ := Matrix.of fun _ _ ↦ 1
-  analysis_mul_synthesis := zmodTwo_analysis_mul_synthesis
-  pairLetter_eq_synthesis_mul_directSum_mul_analysis := zmodTwo_pairLetter_eq
+  analysis_mul_synthesis := by exact zmodTwo_analysis_mul_synthesis
+  pairLetter_eq_synthesis_mul_directSum_mul_analysis := by exact zmodTwo_pairLetter_eq
   pairLetter_mul_synthesis a b i k := by
     rw [zmodTwo_pairLetter_eq, Matrix.mul_assoc, zmodTwo_analysis_mul_synthesis, Matrix.mul_one]
   analysis_mul_pairLetter a b i k := by
@@ -118,7 +123,7 @@ def zmodTwoFusionFamily : CompleteZipperFusionFamily (Fin 2) (Fin 2) where
   blockLeftInverse_apply c d x y x' y' := by
     fin_cases x; fin_cases y; fin_cases x'; fin_cases y'; fin_cases c <;> fin_cases d <;> simp
 
-private theorem zmodTwoCounit_letter (i k : Fin 2) :
+theorem zmodTwoCounit_letter (i k : Fin 2) :
     zmodTwoFusionFamily.identityBlockCounit 0 (zmodTwoFusionFamily.letter i k) =
       if i = k then 1 else 0 :=
   zmodTwoFusionFamily.identityBlockCounit_letter 0 (fun i k ↦ by
@@ -136,7 +141,8 @@ private theorem zmodTwoAdj (c i k : Fin 2) :
   ext a b; fin_cases a; fin_cases b; fin_cases c <;> fin_cases i <;> fin_cases k <;>
     simp [physicalAdjointTensor_apply, zmodTwoFusionFamily]
 
-private def zmodTwoStar :
+/-- The star operation on the boundary algebra of the group with two elements. -/
+def zmodTwoStar :
     PreBialgebraBoundaryStar (zmodTwoFusionFamily.BoundaryPreBialgebra
       (zmodTwoFusionFamily.identityBlockCounit 0) zmodTwoCounit_letter) :=
   zmodTwoFusionFamily.boundaryStarOfGauge
@@ -146,7 +152,7 @@ private def zmodTwoStar :
       (Fin (zmodTwoFusionFamily.bondDim c)) ℂ))
     (fun c ↦ (1 : Matrix (Fin (zmodTwoFusionFamily.bondDim c))
       (Fin (zmodTwoFusionFamily.bondDim c)) ℂ))
-    (fun _ ↦ Matrix.one_mul 1) zmodTwoAdj
+    (fun _ ↦ Matrix.one_mul 1) (by exact zmodTwoAdj)
 
 /-- On the `ℤ₂` group Hopf algebra (`r = 2`, `bondDim c = 1`), all C\*-Hopf antipode axioms and
 both unit-block convolution identities hold at `e₀ = 0`, yet `Ω₀` fails both Hopf and weak-Hopf

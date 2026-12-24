@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Protocol.DyadicProtocolBoundaryStates
-import TNLean.PEPS.Approximation.Protocol.DyadicProtocolFinalReadout
+module
+
+public import TNLean.PEPS.Approximation.Protocol.DyadicProtocolBoundaryStates
+public import TNLean.PEPS.Approximation.Protocol.DyadicProtocolFinalReadout
 
 /-!
 # The main frame from one event to the next
@@ -24,6 +26,8 @@ the root party (`mainState_zero`).
 * Polynomial-PEPS manuscript (September 24, 2026), §7, `06-geometry.tex`: the repainting by levels
   (lines 82–100), the resizes (lines 127–131), and the initial copy (lines 658–661).
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits)
 open ManyBody (SquareLatticeVertex)

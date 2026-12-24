@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Weyl.ShortOverlapBridges
-import TNLean.MPS.Examples.Weyl.CyclicChargeDetection
-import TNLean.MPS.Examples.Weyl.WeylSpans
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockDiagonalChainGroundSpace
-import TNLean.MPS.Tensor.GroundSpace.CyclicTranslation
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
+module
+
+public import TNLean.MPS.Examples.Weyl.ShortOverlapBridges
+public import TNLean.MPS.Examples.Weyl.CyclicChargeDetection
+public import TNLean.MPS.Examples.Weyl.WeylSpans
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockDiagonalChainGroundSpace
+public import TNLean.MPS.Tensor.GroundSpace.CyclicTranslation
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
 
 /-!
 # Actual periodic kernels of the seven-site Weyl parent interaction
@@ -25,6 +27,8 @@ asserted here. Source context: SPWC10, arXiv:0909.5347, Theorem 5,
 main.tex lines 850--880; see
 `docs/audits/2026-10-29_weyl_short_volume_candidate.md`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

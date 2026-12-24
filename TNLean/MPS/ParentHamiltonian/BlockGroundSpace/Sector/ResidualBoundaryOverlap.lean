@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicResidualGroundSpace
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockGroundSpaceOverlap
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.LinearAlgebra.DFinsupp
-import QICLean.Analysis.Projection.OverlapMatrix
-import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
-import Mathlib.Analysis.SpecificLimits.Basic
-import QICLean.Analysis.Projection.ProjectorSumConvergence
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGroundSpace
+module
+
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicResidualGroundSpace
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockGroundSpaceOverlap
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.LinearAlgebra.DFinsupp
+public import QICLean.Analysis.Projection.OverlapMatrix
+public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import QICLean.Analysis.Projection.ProjectorSumConvergence
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGroundSpace
 
 /-!
 # Overlaps of correlated residual boundary spaces
@@ -57,6 +59,8 @@ and Lemma lem:blocking-arbitrary, lines 434--451; Nachtergaele,
 arXiv:cond-mat/9410110, Lemma disjoint, lines 1744--1820, and
 Lemma commutation (i), lines 2442--2531.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -256,8 +260,7 @@ theorem tendsto_norm_residual_sector_projection_sum_sub_iSup_zero
     (V : ∀ j, Matrix (Fin D) (Fin (dim j)) ℂ)
     (ρ : ∀ j, Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
     (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (B j) (ρ j)) (hρ : ∀ j, (ρ j).PosDef)
-    (hDistinct : ∀ i j, i ≠ j → ∀ e : dim j = dim i,
-      ¬ GaugePhaseEquiv (e ▸ B j) (B i))
+    (hDistinct : BlocksNotGaugePhaseEquiv B)
     {κ : Type*} {f : Filter κ} {N r : κ → ℕ} (hN : Filter.Tendsto N f Filter.atTop) :
     Filter.Tendsto (fun n =>
       ‖(∑ j, ((blockedResidualBoundaryMapES A L (B j) (V j) (N n) (r n)).range).starProjection) -
@@ -270,7 +273,7 @@ theorem tendsto_norm_residual_sector_projection_sum_sub_iSup_zero
   filter_upwards [hN.eventually (Filter.eventually_all.2 fun i =>
     Filter.eventually_all.2 fun j => Filter.eventually_all.2 fun hij =>
       (hP i).eventually_norm_inner_blockedResidualBoundaryMapES_le_of_inequivalent
-        A A (V i) (V j) (hP j) (hρ i) (hρ j) (hDistinct i j hij) hε)] with n hn
+        A A (V i) (V j) (hP j) (hρ i) (hρ j) (hDistinct.forall_ne_transport i j hij) hε)] with n hn
   exact fun i j hij => hn i j hij (r n)
 
 end MPSTensor
@@ -316,15 +319,11 @@ theorem IsPeriodic.exists_residual_primitive_projection_sum
   have hResolution : (∑ j, V j * (V j)ᴴ) = 1 := by simpa only [hV] using hsum
   have hGS (N r : ℕ) :=
     map_groundSpace_eq_iSup_range_blockedResidualBoundaryMapES A B V hResolution hCoInt N r
-  have hSep : ∀ i j : Fin m, i ≠ j → ∀ e : dim j = dim i,
-      ¬ GaugePhaseEquiv (e ▸ B j) (B i) := by
-    intro i j hij e
-    simpa only [eqRec_eq_cast] using hDistinct j i hij.symm e
   refine ⟨dim, hdim, B, V, ρ, hP, hρ,
     hDistinct, hiso, hResolution, hCoInt, hGS, ?_⟩
   intro r
   simpa only [hGS, id_eq] using tendsto_norm_residual_sector_projection_sum_sub_iSup_zero
-    A B V ρ hP hρ hSep (N := id) (r := r) tendsto_id
+    A B V ρ hP hρ hDistinct (N := id) (r := r) tendsto_id
 
 end MPSTensor
 

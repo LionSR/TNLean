@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockCoproduct
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockCoproduct
 
 /-!
 # General matrix-weighted and scalar-weighted multi-block Haar cointegral theory
@@ -36,6 +38,8 @@ Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §3 (lines 517–
 Etingof–Nikshych–Ostrik 2005, Thm. 2.28.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 open Filter Topology MPOTensor MPSTensor MPTensor
@@ -45,9 +49,6 @@ namespace MPSTensor.MPOSymmetry
 
 -- `simp` would otherwise search for a nonemptiness instance of every index type it meets.
 attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero
-
-local macro:70 lhs:term:70 " *ₘ " rhs:term:71 : term =>
-  `(@HMul.hMul _ _ _ Matrix.instHMulOfFintypeOfMulOfAddCommMonoid $lhs $rhs)
 
 /-! ### Matrix-weighted and scalar-weighted partial traces and Haar definitions -/
 

@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Real.ComplexSqrt
-import TNLean.MPS.Examples.Shift.ShiftBlockedIndex
-import TNLean.MPS.MPU.Index.RepresentativeIndex
-import TNLean.MPS.MPU.Index.RepresentativeIndexTensorProduct
-import TNLean.MPS.Examples.Shift.ShiftPaperSourceFactors
-import TNLean.MPS.CanonicalForm.SimpleMPU.TransferMatrix
-import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
-import TNLean.MPS.Transfer.Scaling
+module
+
+public import QICLean.Analysis.Real.ComplexSqrt
+public import TNLean.MPS.Examples.Shift.ShiftBlockedIndex
+public import TNLean.MPS.MPU.Index.RepresentativeIndex
+public import TNLean.MPS.MPU.Index.RepresentativeIndexTensorProduct
+public import TNLean.MPS.Examples.Shift.ShiftPaperSourceFactors
+public import TNLean.MPS.CanonicalForm.SimpleMPU.TransferMatrix
+public import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
+public import TNLean.MPS.Transfer.Scaling
 
 /-!
 # Public indices of the shift examples
@@ -23,6 +25,8 @@ the left-shift value and the three zero-index examples.
 Source: arXiv:1703.09188, `threeMPU` and lines 2037–2041.
 This resolves `docs/paper-gaps/mpu_shift_specified_tensor_index_scope.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

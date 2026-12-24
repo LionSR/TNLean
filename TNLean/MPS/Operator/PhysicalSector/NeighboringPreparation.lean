@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorFactorization
-import QICLean.Channel.KrausMap.KrausCPTP
-import QICLean.Algebra.Matrix.MatrixAux
+module
+
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorFactorization
+public import QICLean.Channel.KrausMap.KrausCPTP
+public import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Preparations of neighboring physical sectors
@@ -26,6 +28,8 @@ $\mathcal S_1$.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Appendix C.2, lines 1389--1403 and 1548--1555
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 

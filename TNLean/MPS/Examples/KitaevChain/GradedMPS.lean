@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import TNLean.MPS.Examples.KitaevChain.Bosonic
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import TNLean.MPS.Examples.KitaevChain.Bosonic
 
 /-!
 # Fermionic `ℤ₂`-graded matrix product states and the Kitaev chain
@@ -19,6 +21,8 @@ import TNLean.MPS.Examples.KitaevChain.Bosonic
 
 Resolves `docs/paper-gaps/rmp_kitaev_chain_bosonic_scope.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor Matrix
 open scoped Matrix Kronecker BigOperators
@@ -48,8 +52,8 @@ def parityMatrix (p : β → ZMod 2) : Matrix β β ℂ := Matrix.diagonal (fun 
 private lemma zmod2_cases : ∀ z : ZMod 2, z = 0 ∨ z = 1
   | ⟨0, _⟩ => Or.inl rfl | ⟨1, _⟩ => Or.inr rfl
 
-@[simp] private lemma paritySign_zero : paritySign 0 = 1 := rfl
-@[simp] private lemma paritySign_one : paritySign 1 = -1 := by simp [paritySign]
+@[simp] lemma paritySign_zero : paritySign 0 = 1 := rfl
+@[simp] lemma paritySign_one : paritySign 1 = -1 := by simp [paritySign]
 
 private lemma paritySign_add (a b : ZMod 2) :
     paritySign (a + b) = paritySign a * paritySign b := by
@@ -59,8 +63,8 @@ private lemma paritySign_add (a b : ZMod 2) :
 private lemma paritySign_mul_self (a : ZMod 2) : paritySign a * paritySign a = 1 := by
   rcases zmod2_cases a with rfl | rfl <;> simp
 
-@[simp] private lemma wordParity_nil (p : α → ZMod 2) : wordParity p [] = 0 := rfl
-@[simp] private lemma wordParity_cons (p : α → ZMod 2) (i : α) (w : List α) :
+@[simp] lemma wordParity_nil (p : α → ZMod 2) : wordParity p [] = 0 := rfl
+@[simp] lemma wordParity_cons (p : α → ZMod 2) (i : α) (w : List α) :
     wordParity p (i :: w) = p i + wordParity p w := by simp [wordParity]
 
 /-- Source: arXiv:1610.07849, line 289 (`𝒫 = 𝒫⁻¹`). Involution property `𝒫² = 1`. -/
@@ -647,7 +651,8 @@ def interleaveKoszulSign (p₁ : α₁ → ZMod 2) (p₂ : α₂ → ZMod 2) : L
   | [] => 1
   | p :: w => koszulSign (p₂ p.2) (wordParity p₁ (w.map Prod.fst)) * interleaveKoszulSign p₁ p₂ w
 
-private def parityPow (p : β₂ → ZMod 2) (z : ZMod 2) : Matrix β₂ β₂ ℂ :=
+/-- The power `z` of the fermion parity matrix. -/
+def parityPow (p : β₂ → ZMod 2) (z : ZMod 2) : Matrix β₂ β₂ ℂ :=
   if z = 0 then 1 else parityMatrix p
 
 private lemma parityPow_add (p : β₂ → ZMod 2) (a b : ZMod 2) :
@@ -795,12 +800,14 @@ theorem kitaevDoubleReducedTensor_isEvenGradedInjective :
       (Submodule.smul_mem _ _ (Submodule.subset_span ⟨(0, 1), rfl⟩)))
       (Submodule.smul_mem _ _ (Submodule.subset_span ⟨(1, 0), rfl⟩))
 
-private def kitaevDoublePerm : Equiv.Perm (Fin 2 × Fin 2) where
+/-- The permutation `(a, b) ↦ (a + b, a)` of two bits. -/
+def kitaevDoublePerm : Equiv.Perm (Fin 2 × Fin 2) where
   toFun p := (p.1 + p.2, p.1); invFun p := (p.2, p.1 + p.2)
   left_inv := fun ⟨a, b⟩ => by fin_cases a <;> fin_cases b <;> rfl
   right_inv := fun ⟨a, b⟩ => by fin_cases a <;> fin_cases b <;> rfl
 
-private noncomputable def kitaevDiagUnitary : Matrix (Fin 2) (Fin 2) ℂ :=
+/-- The unitary matrix that diagonalizes the virtual parity of the Kitaev chain. -/
+noncomputable def kitaevDiagUnitary : Matrix (Fin 2) (Fin 2) ℂ :=
   ((Real.sqrt 2 : ℂ)⁻¹) • !![1, 1; -Complex.I, Complex.I]
 
 /-- Source: arXiv:1610.07849, lines 377–391. Parity-preserving unitary `W = P_CNOT (U₂ ⊗ 1)`

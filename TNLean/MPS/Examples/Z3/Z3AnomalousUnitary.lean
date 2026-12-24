@@ -3,10 +3,12 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Algebra.Matrix.MonomialMatrix
-import TNLean.MPS.Examples.Z3.Z3AnomalousInverseFusion
-import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
-import TNLean.MPS.CanonicalForm.SimpleMPU.GroupRepresentation
+module
+
+public import QICLean.Algebra.Matrix.MonomialMatrix
+public import TNLean.MPS.Examples.Z3.Z3AnomalousInverseFusion
+public import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
+public import TNLean.MPS.CanonicalForm.SimpleMPU.GroupRepresentation
 
 /-!
 # Anomalous `ℤ/3` example: the physical operators `U` and `U†` are unitary
@@ -59,6 +61,8 @@ give the scalar two at length zero, not a unitary operator.
 The tensors were first recorded in `Notes/OpenProblemsTN/checks/asym_z3_anomalous_data.md`,
 §1–§2; that file is a verification record, not the source.
 -/
+
+@[expose] public section
 
 noncomputable section
 

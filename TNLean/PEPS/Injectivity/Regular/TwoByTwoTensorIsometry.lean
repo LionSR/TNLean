@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.Torus.TorusTwoByTwoBlocking
-import TNLean.PEPS.Injectivity.Regular.RegularSiteGram
-import TNLean.PEPS.Injectivity.GInjective.GIsometricSupportCoordinates
-import QICLean.Algebra.Combinatorics.FinSumPermutation
+module
+
+public import TNLean.PEPS.Tensor.Torus.TorusTwoByTwoBlocking
+public import TNLean.PEPS.Injectivity.Regular.RegularSiteGram
+public import TNLean.PEPS.Injectivity.GInjective.GIsometricSupportCoordinates
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # G-isometry of the explicit four-site contraction
@@ -19,6 +21,8 @@ operator, support condition, or factorization is assumed.
 Source: Schuch, Cirac, and Pérez-García, arXiv:1001.3807, Lemma 6.2 and
 Observations 6.5–6.6, lines 1704–1716 and 1825–1920.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix

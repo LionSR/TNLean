@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Entropy.Template.BoxEntropy
-import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
-import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.InitialBoxEstimate
-import TNLean.PEPS.AreaLaw.Scanner.Histories.ActualHistory
-import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixBoundary
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+module
+
+public import QICLean.ManyBody.Entropy.Template.BoxEntropy
+public import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
+public import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.InitialBoxEstimate
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.ActualHistory
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixBoundary
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # Original-state scanner entropy from one safe-box exponent
@@ -32,6 +34,8 @@ September 24, 2026, `08-scanner.tex`, lines 353--357, 574--590, 641--667
 and 828--844, revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Original formalization from the manuscript; no upstream Lean proof text reused.
 -/
+
+@[expose] public section
 
 open ManyBody (Template boundaryEndpoints)
 

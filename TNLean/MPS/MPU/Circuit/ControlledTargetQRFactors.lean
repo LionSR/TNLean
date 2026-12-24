@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.ControlledTargetQRSequence
-import QICLean.Analysis.Norm.MatrixToEuclidean
+module
+
+public import TNLean.MPS.MPU.Circuit.ControlledTargetQRSequence
+public import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Ordered factors in adaptive QR
@@ -19,6 +21,8 @@ factor.
 Source: Proposition `prop:controlled-approx` of
 `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`.
 -/
+
+@[expose] public section
 
 open Matrix QuantumCircuit
 open scoped Matrix.Norms.L2Operator

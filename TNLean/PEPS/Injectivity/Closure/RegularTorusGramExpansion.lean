@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.Torus.TorusOperatorString
-import TNLean.PEPS.Graph.Holonomy.RegularTorusBondCounting
-import QICLean.Algebra.Combinatorics.FinSumPermutation
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.LinearAlgebra.Matrix.Permutation
+module
+
+public import TNLean.PEPS.Tensor.Torus.TorusOperatorString
+public import TNLean.PEPS.Graph.Holonomy.RegularTorusBondCounting
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.LinearAlgebra.Matrix.Permutation
 
 /-!
 # Local Gram expansion of a torus PEPS with bond operators
@@ -31,6 +33,8 @@ and Definition 6.1 (`def:iso:isopeps`), lines 1692–1702. The orientation is th
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 
@@ -96,27 +100,6 @@ theorem sum_star_torusSiteProduct_mul {Phys : Type*} [Fintype Phys]
   simp only [star_prod, ← Finset.prod_mul_distrib]
   exact (Fintype.prod_sum (fun (v : TorusVertex width height) (s : Phys) =>
     star (a v (torusBondSiteLabels β v) s) * b v (torusBondSiteLabels γ v) s)).symm
-
-omit [DecidableEq V] in
-/-- Source: SCP10, equation `eq:2d:peps-with-ug-uh`, lines 1515–1525, and
-Definition 6.1, lines 1692–1702. The overlap of two actual torus networks is the
-double contraction of their bond weights and literal site Gram pairings. -/
-theorem sum_star_torusBondNetwork_mul {Phys : Type*} [Fintype Phys]
-    (a b : TorusVertex width height → (V × V × V × V) → Phys → ℂ)
-    (OhA OvA OhB OvB : TorusVertex width height → Matrix V V ℂ) :
-    (∑ σ : TorusVertex width height → Phys,
-      star (torusBondNetwork (fun v c => a v c (σ v)) OhA OvA) *
-        torusBondNetwork (fun v c => b v c (σ v)) OhB OvB) =
-      ∑ β : TorusVertex width height → V × V × V × V,
-        ∑ γ : TorusVertex width height → V × V × V × V,
-          (star (torusBondWeight OhA OvA β) * torusBondWeight OhB OvB γ) *
-            ∏ v, ∑ s : Phys,
-              star (a v (torusBondSiteLabels β v) s) * b v (torusBondSiteLabels γ v) s := by
-  simpa only [torusBondNetwork, torusBondWeight, torusBondSiteLabels] using
-    sum_star_weightedSiteProduct_mul
-      (fun β v s => a v (torusBondSiteLabels β v) s)
-      (fun γ v s => b v (torusBondSiteLabels γ v) s)
-      (torusBondWeight OhA OvA) (torusBondWeight OhB OvB)
 
 /-- The permutation-matrix homomorphism places the image of the tail label
 at the head of the oriented bond. -/

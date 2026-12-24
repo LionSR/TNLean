@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
-import TNLean.MPS.Preparation.Inhomogeneous.VaryingBondBlocks
+module
+
+public import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
+public import TNLean.MPS.Preparation.Inhomogeneous.VaryingBondBlocks
 
 /-!
 # Inhomogeneous short-range correlated matrix product states
@@ -66,6 +68,8 @@ varying along the ring. Documented in `docs/paper-gaps/mswc24_inhomogeneous_scop
   (with its footnote) and "Inhomogeneous short-range correlated MPS", eq. `eq:phi_pos`, and
   Supplemental Material, "Proof of Lemma 1 and extension to non-normal tensors".
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor
 open scoped BigOperators InnerProductSpace

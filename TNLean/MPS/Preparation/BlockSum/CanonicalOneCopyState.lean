@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.BlockSum.CanonicalFixedPoint
-import TNLean.MPS.Preparation.BlockSum.OneCopyPairState
-import TNLean.MPS.Preparation.BlockSum.SectorCopyCoordinates
+module
+
+public import TNLean.MPS.Preparation.BlockSum.CanonicalFixedPoint
+public import TNLean.MPS.Preparation.BlockSum.OneCopyPairState
+public import TNLean.MPS.Preparation.BlockSum.SectorCopyCoordinates
 
 /-!
 # The corrected one-copy state of a canonical tensor
@@ -23,6 +25,8 @@ one copy per block and complex phases. The corrected multiplicity-one coefficien
 `|μ_j|^N`. See `docs/paper-gaps/mswc24_repeated_block_corrected_state.tex` and
 `docs/paper-gaps/mswc24_block_form_mixed_overlap.tex`.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix ComplexOrder
 open Matrix QuantumCircuit

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.BoundaryActionComparison
-import TNLean.MPS.Operator.Boundary.BoundaryDecompositionIntertwining
-import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryZipperUniqueness
+module
+
+public import TNLean.MPS.Operator.BoundaryActionComparison
+public import TNLean.MPS.Operator.Boundary.BoundaryDecompositionIntertwining
+public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryZipperUniqueness
 
 /-!
 # Fixed-final multiplicity L matrices from the exact action trees
@@ -30,6 +32,8 @@ assert that coherence theorem.
 * Garre-Rubio--Lootens--Molnár, arXiv:2203.12563v3, `eq:F_symbol2`,
   `1Fsymbol`, and `coupledpent`, lines 517--562.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker
 
@@ -285,7 +289,7 @@ theorem actionLMatrix_inverse_of_isInjective
     actionLMatrix WF VA WA a b x y * inverseActionLMatrix VF VA WA a b x y = 1 ∧
       inverseActionLMatrix VF VA WA a b x y * actionLMatrix WF VA WA a b x y = 1 := by
   obtain ⟨L, hL, hSpan⟩ :=
-    MPSTensor.exists_positive_wordTupleSpanTop_of_isInjective hInj hD hne
+    MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal (fun x ↦ (hInj x).isNormal) hD hne
   exact actionLMatrix_inverse VF WF VA WA hF hA (fun y ↦ (hInj y).isNormal) hD
     a b x y hL hSpan
 

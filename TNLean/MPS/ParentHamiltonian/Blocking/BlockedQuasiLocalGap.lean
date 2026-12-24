@@ -3,17 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Blocking.BlockedInteractionKernel
-import TNLean.MPS.ParentHamiltonian.Blocking.BlockedInteractionWindow
-import Mathlib.Analysis.CStarAlgebra.GelfandNaimarkSegal
-import Mathlib.Analysis.Matrix.Order
-import QICLean.Analysis.Order.PosSemidefCommute
-import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
-import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalOpenInteractionExpectation
-import TNLean.QCA.State.BlockingStateTransport
-import TNLean.MPS.ParentHamiltonian.Blocking.BlockedQuasiLocalFace
-import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalGroundStateSupport
-import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalEventualKernelGap
+module
+
+public import TNLean.MPS.ParentHamiltonian.Blocking.BlockedInteractionKernel
+public import TNLean.MPS.ParentHamiltonian.Blocking.BlockedInteractionWindow
+public import Mathlib.Analysis.CStarAlgebra.GelfandNaimarkSegal
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Analysis.Order.PosSemidefCommute
+public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
+public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalOpenInteractionExpectation
+public import TNLean.QCA.State.BlockingStateTransport
+public import TNLean.MPS.ParentHamiltonian.Blocking.BlockedQuasiLocalFace
+public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalGroundStateSupport
+public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalEventualKernelGap
 
 /-!
 # Infinite-volume commutator gaps under blocking
@@ -51,15 +53,16 @@ transported sector. Translation invariance of a competing state is unnecessary.
 The primitive family may be empty, in which case the state face is empty.
 
 **Scope restriction (exact blocked primitive presentation):** The finite-space
-representation is supplied here. Its derivation from periodic tensor data is
-separate, as is identification of a general GVBS construction with these tensor
-boundary spaces. See
+representation is supplied here. The passage from a general GVBS presentation, and
+from periodic tensors, to such a representation is described in
 docs/paper-gaps/nachtergaele96_infinite_volume_ground_projection.tex.
 No finite-volume gap in unaligned residue classes is asserted.
 
 Source: Nachtergaele, arXiv:cond-mat/9410110, Theorem 1.2, lines 933--947,
 the site grouping at lines 825--836, and Section 6, lines 2649--2675.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -397,8 +400,7 @@ theorem exists_pos_quasiLocalCommutator_limit_gap_of_blocked_primitive_family
     (B : ∀ j, MPTensor (Fin L → α) (Fin (E j))) (hμ : ∀ j, μ j ≠ 0)
     (ρ : ∀ j, Matrix (Fin (E j)) (Fin (E j)) ℂ)
     (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (B j) (ρ j)) (hρ : ∀ j, (ρ j).PosDef)
-    (hDistinct : ∀ i j, i ≠ j → ∀ e : E j = E i,
-      ¬ GaugePhaseEquiv (e ▸ B j) (B i))
+    (hDistinct : BlocksNotGaugePhaseEquiv B)
     (hJoint : ∀ N, ((groundSpace (Kraus.block A L) N).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap) =
       ((groundSpace (toTensorFromBlocks (μ := μ) B) N).map (WithLp.linearEquiv 2 ℂ

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorOmegaPreparation
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorRefinementRegroupings
+module
+
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorOmegaPreparation
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorRefinementRegroupings
 
 /-!
 # The physical-sector refinement channel
@@ -32,6 +34,8 @@ adding a nonzero-weight hypothesis. Documented in
 `docs/paper-gaps/cpgsv17_mpdo_zero_weight_preparation_completion.tex`. Applies to
 `NeighboringTraceFactorization.t1Map`, `NeighboringTraceFactorization.t1Map_isChannel`.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

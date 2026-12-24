@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Plaquette.ThreePlaquetteGeometry
-import TNLean.PEPS.Graph.Plaquette.TorusJointFluxGeometry
-import TNLean.PEPS.Graph.Holonomy.RegularRegionTreeGauge
+module
+
+public import TNLean.PEPS.Graph.Plaquette.ThreePlaquetteGeometry
+public import TNLean.PEPS.Graph.Plaquette.TorusJointFluxGeometry
+public import TNLean.PEPS.Graph.Holonomy.RegularRegionTreeGauge
 
 /-!
 # Literal transports and holonomies in a three-plaquette strip
@@ -27,20 +29,14 @@ parent-Hamiltonian assertion is made. See
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 
 noncomputable section
 namespace TNLean.PEPS
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (4 < width)] [Fact (2 < height)]
-local instance threeFluxWidthThree : Fact (3 < width) :=
-  ⟨by have := Fact.out (p := 4 < width); omega⟩
-local instance threeFluxWidthTwo : Fact (2 < width) :=
-  ⟨by have := Fact.out (p := 4 < width); omega⟩
-local instance threeFluxWidthOne : Fact (1 < width) :=
-  ⟨by have := Fact.out (p := 4 < width); omega⟩
-local instance threeFluxHeightOne : Fact (1 < height) :=
-  ⟨by have := Fact.out (p := 2 < height); omega⟩
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 variable {G : Type*} [Group G]

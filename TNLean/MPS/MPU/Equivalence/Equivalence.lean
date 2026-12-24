@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Topology.Connected.PathConnected
-import TNLean.MPS.MPU.CanonicalForm.MPUCanonicalForm
-import TNLean.MPS.MPU.CanonicalForm.PhysicalAncilla
-import TNLean.MPS.MPU.CanonicalForm.BondPadding
-import TNLean.MPS.Operator.Product.BlockOp
+module
+
+public import Mathlib.Topology.Connected.PathConnected
+public import TNLean.MPS.MPU.CanonicalForm.MPUCanonicalForm
+public import TNLean.MPS.MPU.CanonicalForm.PhysicalAncilla
+public import TNLean.MPS.MPU.CanonicalForm.BondPadding
+public import TNLean.MPS.Operator.Product.BlockOp
 
 /-!
 # Equivalence of matrix product unitary tensors
@@ -17,17 +19,15 @@ identity ancillas and then blocking, following arXiv:1703.09188, lines 706--724.
 It also formalizes strict equivalence under symmetry and the coherent-family
 variant of stabilized equivalence from lines 1340--1366.
 
-Two tensors of bond dimensions `Da` and `Db` are compared after unused bond
-directions are adjoined to each up to a common bond dimension `D'`
-(`MPOTensor.padBond`); the path runs in bond dimension `D'`. **Local fix
-(arXiv:1703.09188, lines 706--724):** the source does not say in which space a
-path between tensors of different bond dimensions runs. Its canonical form
-admits the adjoined directions; the library's canonical form does not, so the
-definitions state the endpoints as the enlarged tensors and require canonical
-form of the original tensors. See `docs/paper-gaps/mpu_equivalence_fixed_bond.tex`.
-Strict paths remain inside the MPU locus; only the canonical-form condition from
-the paper is omitted along the path. The case `D' = Da = Db` is the former
-fixed-bond definition (`StrictlyEquivalent.of_fixedBond`).
+Two tensors of bond dimensions `Da` and `Db` are compared after unused bond directions are
+adjoined to each up to a common bond dimension `D'` (`MPOTensor.padBond`); the path runs in bond
+dimension `D'`. **Local fix (arXiv:1703.09188, lines 706--724):** the source does not say in
+which space a path between tensors of different bond dimensions runs. Its canonical form admits
+the adjoined directions; the library's canonical form does not, so the definitions state the
+endpoints as the enlarged tensors and require canonical form of the original tensors. See
+`docs/paper-gaps/mpu_equivalence_fixed_bond.tex`. Strict paths remain inside the MPU locus; only
+the canonical-form condition from the paper is omitted along the path.
+`StrictlyEquivalent.of_fixedBond` is the case `D' = Da = Db`.
 
 The symmetry used after adjoining an identity ancilla is supplied as part of a
 coherent dimension-indexed family. This avoids extending an action arbitrarily
@@ -46,6 +46,8 @@ configuration equivalence.
 * `MPOTensor.StrictlyEquivalentUnderSymmetry`: strict equivalence through invariant MPUs.
 * `MPOTensor.EquivalentUnderSymmetry`: stabilized equivalence through invariant MPUs.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 
@@ -257,9 +259,8 @@ def StrictlyEquivalent [Fintype α] [Fintype β] [DecidableEq β]
         JoinedIn {W : MPTensor (β × β) (Fin D') | IsMPU W}
           (reindexPhysical e.symm (padBond U D' ha)) (padBond V D' hb)
 
-/-- Two tensors of one bond dimension `D` in canonical form, joined by a path of
-MPU tensors of bond dimension `D`, are strictly equivalent: the case `D' = D` of
-the definition, which was the former fixed-bond definition. -/
+/-- Two tensors of one bond dimension `D` in canonical form, joined by a path of MPU tensors of
+bond dimension `D`, are strictly equivalent: the case `D' = D` of the definition. -/
 theorem StrictlyEquivalent.of_fixedBond [Fintype α] [Fintype β] [DecidableEq β]
     {U : MPTensor (α × α) (Fin D)} {V : MPTensor (β × β) (Fin D)}
     (e : α ≃ β)
@@ -309,8 +310,7 @@ theorem StrictlyEquivalentUnderSymmetry.toStrictlyEquivalent
   obtain ⟨hU, hV, D', ha, hb, hpath⟩ := h
   exact ⟨hU, hV, D', ha, hb, hpath.mono fun _ hW ↦ hW.1⟩
 
-/-- The case `D' = D` of strict equivalence under symmetry, the former
-fixed-bond definition. -/
+/-- The case `D' = D` of strict equivalence under symmetry. -/
 theorem StrictlyEquivalentUnderSymmetry.of_fixedBond
     [Fintype α] [Fintype β] [DecidableEq β]
     {S : FiniteChainOperatorSymmetry β}

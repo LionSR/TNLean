@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularBalanced
+module
+
+public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularBalanced
 
 /-!
 # Surjective-border rank-3 branch of the `M_4(ℂ)` all-singular classification
@@ -23,6 +25,8 @@ bound of de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem
 `Matrix.allSingular_classification_fin_four`; see
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
+
+@[expose] public section
 
 open Module (finrank)
 open scoped Matrix

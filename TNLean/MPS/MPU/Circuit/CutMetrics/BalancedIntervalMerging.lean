@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.CutMetrics.BalancedGramContraction
-import TNLean.MPS.Tensor.CutGram.AffineGramTransfer
+module
+
+public import TNLean.MPS.MPU.Circuit.CutMetrics.BalancedGramContraction
+public import TNLean.MPS.Tensor.CutGram.AffineGramTransfer
 
 /-!
 # The success amplitude of a balanced interval merger
@@ -21,6 +23,8 @@ This is the joining-cut calculation in Section 5 of
 established separately by the affine Gram normalization argument. The
 identities here do not assert the complete recursive circuit theorem.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder MatrixOrder

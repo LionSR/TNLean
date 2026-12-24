@@ -3,16 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableExpectation
-import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Algebra.Combinatorics.FinSumPermutation
-import TNLean.MPS.Tensor.Defs
-import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableState
-import QICLean.Channel.Positive.PositiveConditionalExpectation
-import QICLean.Analysis.Optimization.SemidefiniteProgram
-import QICLean.Channel.Schwarz.Closure
-import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableQuasiLocalState
-import TNLean.QCA.QuasiLocal.QuasiLocalInterval
+module
+
+public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableExpectation
+public import QICLean.Algebra.Matrix.MatrixAux
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
+public import TNLean.MPS.Tensor.Defs
+public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableState
+public import QICLean.Channel.Positive.PositiveConditionalExpectation
+public import QICLean.Analysis.Optimization.SemidefiniteProgram
+public import QICLean.Channel.Schwarz.Closure
+public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableQuasiLocalState
+public import TNLean.QCA.QuasiLocal.QuasiLocalInterval
 
 /-!
 # Faithfulness and finite MPS support
@@ -41,6 +43,8 @@ It also contains the following results.
   `MPSTensor.exists_quasiLocalExpectation_density_range_eq_map_groundSpace`: finite local densities
   and their MPS support.
 -/
+
+@[expose] public section
 
 open MPTensor
 

@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Simple.AdjointSimpleContraction
-import TNLean.MPS.MPU.CanonicalForm.VirtualUnitaryGauge
-import TNLean.MPS.MPU.CanonicalForm.PhysicalAdjointCanonicalForm
-import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalTwistedTransfer
-import QICLean.Algebra.Matrix.MatrixStabilization
-import QICLean.Analysis.Isometry.UnitaryKronecker
-import Mathlib.Algebra.Star.UnitaryStarAlgAut
+module
+
+public import TNLean.MPS.MPU.Simple.AdjointSimpleContraction
+public import TNLean.MPS.MPU.CanonicalForm.VirtualUnitaryGauge
+public import TNLean.MPS.MPU.CanonicalForm.PhysicalAdjointCanonicalForm
+public import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalTwistedTransfer
+public import QICLean.Algebra.Matrix.MatrixStabilization
+public import QICLean.Analysis.Isometry.UnitaryKronecker
+public import Mathlib.Algebra.Star.UnitaryStarAlgAut
 
 /-!
 # The actual canonical twisted transfer under even-chain adjoint symmetry
@@ -27,6 +29,8 @@ gates. See `docs/paper-gaps/mpu_canonical_form_full_support.tex`.
 Source: arXiv:1703.09188, `PropChiral`, lines 1209--1252, and
 `prop:sigma1-and-sigma2-equal`, lines 1633--1733.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker BigOperators
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Holonomy.TorusRegionLiftGauge
-import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionProjectorCoordinates
+module
+
+public import TNLean.PEPS.Graph.Holonomy.TorusRegionLiftGauge
+public import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionProjectorCoordinates
 
 /-!
 # Canonical coordinates of integer-lifted torus regions
@@ -14,9 +16,7 @@ untwisted canonical tensor with transported boundary labels. Consequently its
 normalized ancillary vector is the same for all commuting closure sectors.
 This is derived from the supplied integer lift and the actual twisted finite sum.
 
-**Scope restriction (supplied integer lift):** The arithmetic lift is supplied;
-its existence for arbitrary disk regions and the complement-only removal of
-the sector-dependent boundary transport are still separate statements. See
+**Scope restriction (supplied integer lift):** The arithmetic lift is supplied. See
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 
 Source: Schuch, Cirac, and Pérez-García, arXiv:1001.3807, regular blocking and
@@ -28,6 +28,8 @@ boundary disentangling, local source lines 1840–1920 and 1935–1990.
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 
 open scoped BigOperators Matrix
@@ -36,8 +38,6 @@ namespace TNLean.PEPS
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
 
 /-- The original twisted canonical tensor of an integer-lifted region equals

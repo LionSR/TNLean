@@ -3,11 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.MixedBoundaryGram
-import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableInsertion
-import QICLean.Kraus.MixedMap.Gap
-import QICLean.Analysis.Norm.MatrixOperatorSpace
-import Mathlib.LinearAlgebra.Matrix.Bilinear
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Bilinear
+public import QICLean.Analysis.Norm.MatrixOperatorSpace
+public import QICLean.Kraus.MixedMap.Gap
+public import TNLean.Algebra.InstanceShortcuts
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.MixedBoundaryGram
+public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableInsertion
 
 /-!
 # Observable insertions between distinct MPS sectors
@@ -23,6 +26,8 @@ of Nachtergaele, arXiv:cond-mat/9410110, Lemma disjoint and lines 2649--2675.
 They do not assert an infinite-volume spectral gap.
 -/
 
+@[expose] public section
+
 open Filter
 open scoped BigOperators Matrix Topology Matrix.Norms.Operator InnerProductSpace
 
@@ -30,14 +35,9 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {D₁ D₂ : ℕ}
 
-/- Local shortcuts for the scalar-action continuity of Euclidean spaces and
-rectangular matrices; without them these instances are re-synthesized through
-the normed-space hierarchy at every continuous-linear-map coercion. -/
-private local instance instContinuousSMulEuclidean {ι : Type*} [Finite ι] :
-    ContinuousSMul ℂ (EuclideanSpace ℂ ι) :=
-  letI := Fintype.ofFinite ι
-  inferInstance
-
+/- A local shortcut for the scalar-action continuity of rectangular matrices; without it this
+instance is re-synthesized through the normed-space hierarchy at every continuous-linear-map
+coercion. -/
 private local instance instContinuousSMulRectMatrix {m n : ℕ} :
     ContinuousSMul ℂ (Matrix (Fin m) (Fin n) ℂ) := inferInstance
 

@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Exact.ExactTreeRepresentation
-import TNLean.PEPS.Graph.Region.SquareLatticeConnectivity
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import TNLean.PEPS.Tensor.SquareLattice.Basic
+module
+
+public import TNLean.PEPS.Approximation.Exact.ExactTreeRepresentation
+public import TNLean.PEPS.Graph.Region.SquareLatticeConnectivity
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import TNLean.PEPS.Tensor.SquareLattice.Basic
 
 /-!
 # Exact square-grid PEPS and the finite-size prefactor
@@ -35,6 +37,8 @@ September 24, 2026, `07-assembly.tex`, lines 203–214, and the target conventio
 `00-introduction.tex`, Theorem 1.1, at immutable manuscript revision
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits SquareLatticeVertex)
 

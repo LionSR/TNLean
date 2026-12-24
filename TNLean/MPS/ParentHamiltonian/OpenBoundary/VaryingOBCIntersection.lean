@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Basic.Complex.Basic
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.LinearAlgebra.Matrix.Bilinear
-import Mathlib.LinearAlgebra.Matrix.ConjTranspose
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.LinearAlgebra.Span.Basic
+module
+
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.LinearAlgebra.Matrix.Bilinear
+public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.LinearAlgebra.Span.Basic
 
 /-!
 # Rectangular overlap reconstruction for varying-bond open chains
@@ -29,6 +31,8 @@ Source: PGVWC07, arXiv:quant-ph/0608197, Theorem 9 proof,
 especially the middle-site C1 argument and the displayed Y construction,
 lines 1222–1234.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

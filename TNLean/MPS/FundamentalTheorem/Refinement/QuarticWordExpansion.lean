@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Refinement.MultiThreeBlockRootRank
+module
+
+public import TNLean.MPS.FundamentalTheorem.Refinement.MultiThreeBlockRootRank
 
 /-!
 # Symmetric word expansion for matrix subspaces
@@ -27,6 +29,8 @@ Supplies the general `HasWordExpansion` framework plus the `(d - 1, 1)` branch
 feeding the unconditional `D ≤ 4` and multi-4-block Theorem 4.1 proofs; see
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
+
+@[expose] public section
 
 open Module (finrank)
 open Submodule (finrank_mono mem_map_of_mem mul_mem_mul)

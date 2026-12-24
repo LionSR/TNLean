@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGSharpApproximation
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.LargeGapComparison
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.FrustrationFreeLargeGap
-import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
-import QICLean.Analysis.Subspace.ViableSubspace
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGSharpApproximation
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.LargeGapComparison
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.FrustrationFreeLargeGap
+public import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
+public import QICLean.Analysis.Subspace.ViableSubspace
 
 /-!
 # Single orthonormal matrix product state basis for a degenerate ground space
@@ -35,6 +37,8 @@ see `docs/paper-gaps/alvv16_approximation_parameters.tex`.
 general statement carries `max gamma 1 ≤ 1 + log r / log q`; the frustration-free statement removes
 this factor via `gamma ≤ 2`. See `docs/paper-gaps/alvv16_approximation_parameters.tex`.
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder MatrixOrder InnerProductSpace Matrix
 

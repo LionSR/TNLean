@@ -3,10 +3,12 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Tensor.Words.CyclicTrace
-import TNLean.MPS.Operator.Defs
-import QICLean.Kraus.Injectivity
-import QICLean.Algebra.Matrix.MatrixSingleSpan
+module
+
+public import TNLean.MPS.Tensor.Words.CyclicTrace
+public import TNLean.MPS.Operator.Defs
+public import QICLean.Kraus.Injectivity
+public import QICLean.Algebra.Matrix.MatrixSingleSpan
 
 /-!
 # Entries of a periodic operator as a sum over bond configurations
@@ -33,6 +35,8 @@ unitaries, are computed.
   of the physical indices, the entry is a product of phases along the forced bonds when the
   output configuration is the sitewise image of the input configuration, and zero otherwise.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

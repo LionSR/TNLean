@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Norm.MatrixL2Contraction
-import QICLean.ManyBody.Sites.PlacedConfiguration
-import QICLean.ManyBody.Sites.Placement.Basic
-import TNLean.PEPS.Approximation.HoleEncoder
-import QICLean.Analysis.Norm.MatrixToEuclidean
-import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-import QICLean.ManyBody.Sites.Product.ProductVector
+module
+
+public import QICLean.Analysis.Norm.MatrixL2Contraction
+public import QICLean.ManyBody.Sites.PlacedConfiguration
+public import QICLean.ManyBody.Sites.Placement.Basic
+public import TNLean.PEPS.Approximation.HoleEncoder
+public import QICLean.Analysis.Norm.MatrixToEuclidean
+public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
+public import QICLean.ManyBody.Sites.Product.ProductVector
 
 /-!
 # Encoded frames
@@ -78,6 +80,8 @@ the manuscript; no upstream Lean proof text was reused.
 The pairwise disjointness of outer squares in Definition 6.1 is used only through the
 disjointness of their physical samples, which it implies; `Frame` records the latter.
 -/
+
+@[expose] public section
 
 open Matrix QuantumCircuit
 open scoped BigOperators Kronecker Matrix.Norms.L2Operator

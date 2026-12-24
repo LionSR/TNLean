@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusSectors
-import TNLean.PEPS.Injectivity.Closure.PairConjugacyCentralizer
-import Mathlib.LinearAlgebra.Dimension.Constructions
+module
+
+public import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusSectors
+public import TNLean.PEPS.Injectivity.Closure.PairConjugacyCentralizer
+public import Mathlib.LinearAlgebra.Dimension.Constructions
 
 /-!
 # Dimension of the commuting G-injective torus closure space
@@ -16,18 +18,18 @@ Their span therefore has dimension equal to the sum of the numbers of
 conjugacy classes of centralizers, one summand for each conjugacy class
 of the group.
 
-Source: Schuch, Cirac, and Pérez-García, arXiv:1001.3807, Theorem 5.9 and
-the discussion following its proof, `Papers/1001.3807/paper_v3.tex`,
-lines 1582–1621. This is the dimension of the actual commuting closure
-span. Identification of this span with the parent-Hamiltonian ground
-space remains a separate assertion. Rectangular and size-one tori are
-algebraic extensions of the source's square-torus contraction.
+Source: Schuch, Cirac, and Pérez-García, arXiv:1001.3807, Theorem 5.9 and the discussion
+following its proof, `Papers/1001.3807/paper_v3.tex`, lines 1582–1621. This is the dimension of
+the actual commuting closure span. Rectangular and size-one tori are algebraic extensions of the
+source's square-torus contraction.
 
 ## References
 
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

@@ -3,12 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.MPUPhases.TimeReversalTraceSigns
-import TNLean.MPS.MPU.StandardForm.StandardFormDoubling
-import TNLean.MPS.MPU.StandardForm.StandardFormFromGates
-import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalSignIntrinsic
-import QICLean.Algebra.Matrix.MonomialMatrix
+module
 
+public import TNLean.MPS.Examples.MPUPhases.TimeReversalTraceSigns
+public import TNLean.MPS.MPU.StandardForm.StandardFormDoubling
+public import TNLean.MPS.MPU.StandardForm.StandardFormFromGates
+public import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalSignIntrinsic
+public import QICLean.Algebra.Matrix.MonomialMatrix
 
 /-!
 # The four time-reversal classes of the example standard forms
@@ -50,6 +51,8 @@ first two.
   `timeReversalSigns_I_smul_one`, `timeReversalSigns_I_smul_czx`: time-reversal invariance and
   both signs of the four examples.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 open Matrix
@@ -172,10 +175,7 @@ private theorem timeReversalTrace_reindex {α α' L L' R R' : Type*}
       Prod.map_apply, Equiv.apply_eq_iff_eq]
   unfold timeReversalTrace
   rw [hS, hV₁, hU, hV₂]
-  change Matrix.trace
-    (Matrix.reindexLinearEquiv ℂ ℂ p₁ p₂ _ *
-      (Matrix.reindexLinearEquiv ℂ ℂ p₂ p₃ _ * Matrix.reindexLinearEquiv ℂ ℂ p₃ p₄ _ *
-        Matrix.reindexLinearEquiv ℂ ℂ p₄ p₁ _)) = _
+  simp only [← Matrix.coe_reindexLinearEquiv ℂ ℂ]
   rw [Matrix.reindexLinearEquiv_mul, Matrix.reindexLinearEquiv_mul, Matrix.reindexLinearEquiv_mul]
   simpa only [Matrix.coe_reindexLinearEquiv] using Matrix.trace_reindex p₁ _
 

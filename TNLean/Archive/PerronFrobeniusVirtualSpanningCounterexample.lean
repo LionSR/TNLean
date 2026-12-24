@@ -3,16 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Data.Matrix.Mul
-import Mathlib.Basic.Real.Basic
-import Mathlib.LinearAlgebra.Matrix.Irreducible.Defs
-import Mathlib.LinearAlgebra.Matrix.Notation
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
-import QICLean.Algebra.PerronFrobenius.RankOne
-import TNLean.MPS.Operator.DensityOperator.ZCL
+module
+
+public import Mathlib.Data.Matrix.Mul
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.LinearAlgebra.Matrix.Irreducible.Defs
+public import Mathlib.LinearAlgebra.Matrix.Notation
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
+public import QICLean.Algebra.PerronFrobenius.RankOne
+public import TNLean.MPS.Operator.DensityOperator.ZCL
 
 /-!
 # A virtual-spanning obstruction to the rank-one step in Lemma C.5
@@ -55,6 +57,8 @@ This file is deliberately excluded from the root `TNLean.lean` import list.
 * `injective_sourceZCL_tensor_with_nilpotent_sector_pairing`: the same sector
   data realized as the diagonal slices of an injective source-ZCL MPO tensor.
 -/
+
+@[expose] public section
 
 namespace TNLean.Archive.PerronFrobeniusVirtualSpanningCounterexample
 

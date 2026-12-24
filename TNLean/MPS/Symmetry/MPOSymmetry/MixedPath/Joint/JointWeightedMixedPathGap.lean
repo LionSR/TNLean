@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedParentCommutation
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedParentCommutation
 
 /-!
 # Physically weighted joint mixed path, endpoint parent equality, and uniform `[0, 1]` gap
@@ -28,6 +30,8 @@ continuous extended two-site parent interaction `weightedJointMixedEndpointParen
 Source: Garre-Rubio–Lootens–Molnár, arXiv:2203.12563v3, Section 5, lines 1690–1777; finite-window
 compactness follows arXiv:1010.3732, Appendix A, lines 2575–2578.
 -/
+
+@[expose] public section
 
 open MPTensor ManyBody ManyBody.Interaction
 
@@ -261,15 +265,10 @@ theorem wordTupleSpanTop_weightedJointMixedEndpointInterpolation (hw : ∀ x, 0 
   classical
   choose u hu using fun x : Fin s ↦
     isUnit_bondInterpolationMatrix_of_mem_Ioo (D₀ := D₀ x) (D₁ := D₁ x) hγ
-  have h := wordTupleSpanTop_one_of_right_inverse (weightedJointMixedEndpointBase w A₀ A₁)
-    (wordTupleSpanTop_weightedJointMixedEndpointBase A₀ A₁ hw h₀ h₁)
-    (fun x ↦ bondInterpolationMatrix (D₀ x) (D₁ x) γ)
-    (fun x ↦ ↑((u x)⁻¹)) (fun x ↦ by rw [← hu x]; exact (u x).inv_mul)
-  have heq : (fun x p ↦ weightedJointMixedEndpointBase w A₀ A₁ x p *
-      bondInterpolationMatrix (D₀ x) (D₁ x) γ) =
-      weightedJointMixedEndpointInterpolation w A₀ A₁ γ :=
-    funext fun x ↦ funext fun p ↦ (weightedJointMixedEndpointInterpolation_eq_base_mul ..).symm
-  rwa [heq] at h
+  simpa only [Matrix.one_mul, ← weightedJointMixedEndpointInterpolation_eq_base_mul] using
+    wordTupleSpanTop_one_of_mul_mul
+      (wordTupleSpanTop_weightedJointMixedEndpointBase A₀ A₁ hw h₀ h₁) (fun _ ↦ Matrix.one_mul 1)
+      (fun x ↦ (congrArg (↑(u x)⁻¹ * ·) (hu x)).symm.trans (u x).inv_mul)
 
 /-- Continuity of `weightedJointMixedEndpointInterpolation w A₀ A₁` on `ℝ`. -/
 theorem continuous_weightedJointMixedEndpointInterpolation (w : Fin s → ℝ) :
@@ -719,10 +718,11 @@ private theorem exists_strict_weightedJointMixedEndpoint_open_window (hw : ∀ x
     have : Nonempty (Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) :=
       ⟨Fintype.equivFin _ q⟩
     obtain ⟨m, hm, η, _, hnum, hgap⟩ :=
-      exists_strict_parentChainInteraction_toTensorFromBlocks_window_of_wordTupleSpanTop
-        (fun _ ↦ 1) (weightedJointMixedEndpointInterpolation w A₀ A₁ γ) (fun _ ↦ one_ne_zero)
-        one_pos (wordTupleSpanTop_weightedJointMixedEndpointInterpolation A₀ A₁ hw h₀ h₁ hIoo)
-        (by decide : 1 + 1 ≤ 2)
+      exists_strict_window_of_parentChainInteraction_gap _ one_le_two
+        (exists_hamiltonian_parentChainInteraction_toTensorFromBlocks_gap_of_wordTupleSpanTop
+          (fun _ ↦ 1) (weightedJointMixedEndpointInterpolation w A₀ A₁ γ) (fun _ ↦ one_ne_zero)
+          one_pos (wordTupleSpanTop_weightedJointMixedEndpointInterpolation A₀ A₁ hw h₀ h₁ hIoo)
+          (by decide : 1 + 1 ≤ 2))
     refine ⟨m, hm, η, by simpa only [Nat.cast_ofNat, show ((2 : ℝ) - 1) ^ 2 = 1 by norm_num]
       using hnum, ?_⟩
     rw [weightedJointMixedEndpointParentInteraction_eq_toMatrix'_parentInteraction A₀ A₁ w hIoo]

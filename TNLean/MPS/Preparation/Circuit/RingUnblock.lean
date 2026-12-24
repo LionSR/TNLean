@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.Circuit.GHZSeedCircuit
-import TNLean.MPS.Preparation.Circuit.SparseWindowGHZ
-import TNLean.MPS.Preparation.Circuit.UnequalRegisterTreeState
-import TNLean.MPS.Preparation.Circuit.UnequalTreePreparation
-import QICLean.Circuit.Model.Measurement
-import QICLean.Circuit.Compile.ChainUniversality
-import QICLean.Circuit.Model.UnitaryPlacement
-import QICLean.Circuit.Model.UnitaryRegion
+module
+
+public import TNLean.MPS.Preparation.Circuit.GHZSeedCircuit
+public import TNLean.MPS.Preparation.Circuit.SparseWindowGHZ
+public import TNLean.MPS.Preparation.Circuit.UnequalRegisterTreeState
+public import TNLean.MPS.Preparation.Circuit.UnequalTreePreparation
+public import QICLean.Circuit.Model.Measurement
+public import QICLean.Circuit.Compile.ChainUniversality
+public import QICLean.Circuit.Model.UnitaryPlacement
+public import QICLean.Circuit.Model.UnitaryRegion
 
 /-!
 # Unblocking ring circuits and grouped-site preparations
@@ -28,6 +30,8 @@ Source: arXiv:2307.01696, "Tree-RG circuit with measurements", "Long-range MPS u
 and Supplemental Material, proof of Theorem 1; arXiv:1606.00608, Section II.C.
 -/
 
+@[expose] public section
+
 open Matrix MPSTensor QuantumCircuit ManyBody
 open scoped BigOperators
 
@@ -35,7 +39,8 @@ namespace MPSPreparation
 
 /-! ### Configuration regrouping -/
 
-private noncomputable abbrev blkEqv (d M g : ℕ) := Kraus.blockConfigEquiv (Fin d) M g
+/-- The configurations of `M` blocks of `g` sites are the configurations of `M * g` sites. -/
+noncomputable abbrev blkEqv (d M g : ℕ) := Kraus.blockConfigEquiv (Fin d) M g
 
 /-- Identify configurations of `M` sites with alphabet `Fin n` with configurations of `M * g`
 physical sites of dimension `d`, via a local basis equivalence `e : Fin n ≃ Cfg d g`. -/

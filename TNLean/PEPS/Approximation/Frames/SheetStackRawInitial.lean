@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Frames.SheetStackEndpoints
+module
+
+public import TNLean.PEPS.Approximation.Frames.SheetStackEndpoints
 
 /-!
 # The initial memory of raw copies of `Ω`
@@ -33,6 +35,8 @@ protocol follows (`EncodedFrame.exists_originalCircuit_initial_of_holes_eq_nil`)
   `06-geometry.tex`, lines 21–23, and its proof, lines 658–667; `eq:frame-norm`,
   `05-frames.tex`, lines 84–94.
 -/
+
+@[expose] public section
 
 noncomputable section
 

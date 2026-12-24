@@ -3,8 +3,10 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.Fibonacci.FibonacciGSymbol
-import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
+module
+
+public import TNLean.MPS.Examples.Fibonacci.FibonacciGSymbol
+public import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 
 /-!
 # Fibonacci string-net: the unit compressions on both edge labels
@@ -34,6 +36,8 @@ of the zero slots. Every clause is decided over `ℤ[σ]`.
   D. J. Williamson, M. B. Sahinoglu, J. Haegeman, F. Verstraete, *Anyons and matrix product
   operator algebras*
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -181,8 +185,9 @@ def fibOneOneFull_compression :
     (fun a => mulTensor_complexOfGolden fibOneFullGolden fibOneFullGolden a)
     (fun _ => fibOneFullGolden) (fun _ _ => rfl)
     fibOneOneGaugeGolden fibOneOneGaugeInvGolden fibOneOneGauge_mul_inv fibOneOneGaugeInv_mul
-    fibOneOneFullConjGolden fibOneOneFullStack_mul_gaugeInv fibOneOneFull_triangular
-    (fun a s _ p q => by cases s; exact fibOneOneFull_matched a p q) fibOneOneFull_unmatched
+    fibOneOneFullConjGolden fibOneOneFullStack_mul_gaugeInv (by exact fibOneOneFull_triangular)
+    (fun a s _ p q => by cases s; exact fibOneOneFull_matched a p q)
+    (by exact fibOneOneFull_unmatched)
 
 /-- The stacked letters of `1 ⊗ τ` on the four physical letters over `ℤ[σ]`. -/
 def fibOneTauFullStackGolden (a : Fin 4 × Fin 4) : Matrix (Fin 6) (Fin 6) GoldenInt :=
@@ -243,8 +248,9 @@ def fibOneTauFull_compression :
     (fun a => mulTensor_complexOfGolden fibOneFullGolden fibTauFullGolden a)
     (fun _ => fibTauFullGolden) (fun _ _ => rfl)
     fibOneTauGaugeGolden fibOneTauGaugeInvGolden fibOneTauGauge_mul_inv fibOneTauGaugeInv_mul
-    fibOneTauFullConjGolden fibOneTauFullStack_mul_gaugeInv fibOneTauFull_triangular
-    (fun a s _ p q => by cases s; exact fibOneTauFull_matched a p q) fibOneTauFull_unmatched
+    fibOneTauFullConjGolden fibOneTauFullStack_mul_gaugeInv (by exact fibOneTauFull_triangular)
+    (fun a s _ p q => by cases s; exact fibOneTauFull_matched a p q)
+    (by exact fibOneTauFull_unmatched)
 
 /-- The stacked letters of `τ ⊗ 1` on the four physical letters over `ℤ[σ]`. -/
 def fibTauOneFullStackGolden (a : Fin 4 × Fin 4) : Matrix (Fin 6) (Fin 6) GoldenInt :=
@@ -305,7 +311,8 @@ def fibTauOneFull_compression :
     (fun a => mulTensor_complexOfGolden fibTauFullGolden fibOneFullGolden a)
     (fun _ => fibTauFullGolden) (fun _ _ => rfl)
     fibTauOneGaugeGolden fibTauOneGaugeInvGolden fibTauOneGauge_mul_inv fibTauOneGaugeInv_mul
-    fibTauOneFullConjGolden fibTauOneFullStack_mul_gaugeInv fibTauOneFull_triangular
-    (fun a s _ p q => by cases s; exact fibTauOneFull_matched a p q) fibTauOneFull_unmatched
+    fibTauOneFullConjGolden fibTauOneFullStack_mul_gaugeInv (by exact fibTauOneFull_triangular)
+    (fun a s _ p q => by cases s; exact fibTauOneFull_matched a p q)
+    (by exact fibTauOneFull_unmatched)
 
 end FibonacciCompression

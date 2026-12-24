@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Words.CyclicTraceForcedBond
-import TNLean.MPS.Examples.Z3.Z3ClockDefect
-import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
-import TNLean.MPS.Operator.Defs
-import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.AnomalyObstruction
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorCohomology
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorToolkit
+module
+
+public import TNLean.MPS.Tensor.Words.CyclicTraceForcedBond
+public import TNLean.MPS.Examples.Z3.Z3ClockDefect
+public import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
+public import TNLean.MPS.Operator.Defs
+public import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AnomalyObstruction
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorCohomology
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorToolkit
 
 /-!
 # The anomaly class of the `ℤ₃` clock symmetry is trivial
@@ -62,6 +64,8 @@ The clock tensors themselves are a construction of this development (`Z3ClockTen
 * `Z3Clock.clockFamily_anomalyClass_eq_zero`: the anomaly class vanishes in `H³(ℤ₃, ℂˣ)`.
 * `Z3Clock.cyclicInvariant_omega_clockFamily`: the gauge-invariant product is one.
 -/
+
+@[expose] public section
 
 open MPTensor
 

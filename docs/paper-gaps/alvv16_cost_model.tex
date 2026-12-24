@@ -120,9 +120,8 @@ every Haar sample $U$, while on a Borel event of probability strictly greater
 than $1-1/L$ the program returns $\dim G(\eta_{\mathrm{LD}}-\mu)$ (and, on the
 source-buffer schedule $w=\mu/(3\log L)$, $\dim G(x)$) pairwise orthonormal
 open matrix product Ritz states of energy at most
-$E_0+\eta_{\mathrm{LD}}-\mu+\delta$.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_ldAlgorithmProgram_success_quasipoly_cost},
-    \leanid{TNLean.MPS.AreaLaw.ALVV.exists_ldAlgorithmProgram_source_buffer_success_quasipoly_cost},
-    and \leanid{TNLean.MPS.AreaLaw.ALVV.exists_ldAlgorithmProgram_honest_success_quasipoly_cost}
+$E_0+\eta_{\mathrm{LD}}-\mu+\delta$.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_ldAlgorithmProgram_success_quasipoly_cost}
+    and \leanid{TNLean.MPS.AreaLaw.ALVV.exists_ldAlgorithmProgram_source_buffer_success_quasipoly_cost}
     in \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/LDTreeCost}.}
 
 Two polynomial-cost headline theorems sit in the exact same valid-oracle
@@ -143,7 +142,6 @@ bond-certified query model:
           and high-probability ($>1-1/L$) mutually $\delta/2$-close orthonormal
           open-MPS Ritz states of energy at most $E_0+\delta$ for every valid
           oracle.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_dgAlgorithmProgram_success_poly_cost}
-              and \leanid{TNLean.MPS.AreaLaw.ALVV.exists_dgAlgorithmProgram_honest_success_poly_cost}
               in \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/DGTreeCost};
               see \href{https://sirui-lu.com/TNLean/paper-gaps/alvv16_approximation_parameters.pdf}{the approximation-parameters note}.}
     \item \emph{Unique frustration-free ground states (Theorem~6.2, \path{t:unique}).}
@@ -160,9 +158,8 @@ bond-certified query model:
           unit open-MPS output $z$ with overlap $|\langle z,\Gamma\rangle|\ge 1-\delta$,
           mutual $\delta/2$-closeness to $\mathbb C\Gamma$, and energy at most
           $\delta$ for every valid
-          oracle.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.ffMergeTree_bond_and_cost_le_rpow},
-              \leanid{TNLean.MPS.AreaLaw.ALVV.exists_ffAlgorithmProgram_success_poly_cost},
-              and \leanid{TNLean.MPS.AreaLaw.ALVV.exists_ffAlgorithmProgram_honest_success_poly_cost}
+          oracle.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.ffMergeTree_bond_and_cost_le_rpow}
+              and \leanid{TNLean.MPS.AreaLaw.ALVV.exists_ffAlgorithmProgram_success_poly_cost}
               in \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/FFTreeMergeCostBounds}
               and \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/FFTreeCost};
               see \href{https://sirui-lu.com/TNLean/paper-gaps/alvv16_unique_ground_state_tree.pdf}{the unique frustration-free tree note}.}

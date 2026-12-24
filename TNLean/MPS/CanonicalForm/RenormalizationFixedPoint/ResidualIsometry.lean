@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTOrthogonality
-import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.StructuralFull
-import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
+module
+
+public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTOrthogonality
+public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.StructuralFull
+public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
 
 /-!
 # Residual-isometry form of the renormalization fixed-point structure
@@ -65,6 +67,8 @@ phase-one) case, where the direct sum carries one copy of each block; see
 `isTransferIdempotent_directSumTensor_iff`, `isTransferIdempotent_basisDirectSum_iff`,
 `exists_residualIsometryFamily_of_isTransferIdempotent_basisDirectSum`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

@@ -3,16 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.ArbitraryPhysicalMixedInterpolation
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointOpenGap
-import TNLean.MPS.ParentHamiltonian.Deformation.IsometricDeformationSymmetry
-import TNLean.MPS.ParentHamiltonian.Gap.Comparison.PeriodicRangeComparison
-import QICLean.Spectral.Gap.PositiveComparisonGap
-import QICLean.ManyBody.Hamiltonian.KernelGap
-import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
-import TNLean.MPS.Operator.Interaction.GappedInteractionPath
-import TNLean.MPS.Symmetry.GappedPath.PhysicalIsometricGapTransport
-import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalEndpoints
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.ArbitraryPhysicalMixedInterpolation
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointOpenGap
+public import TNLean.MPS.ParentHamiltonian.Deformation.IsometricDeformationSymmetry
+public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
+public import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+public import QICLean.Spectral.Gap.PositiveComparisonGap
+public import QICLean.ManyBody.Hamiltonian.KernelGap
+public import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+public import TNLean.MPS.Operator.Interaction.GappedInteractionPath
+public import TNLean.MPS.Symmetry.GappedPath.PhysicalIsometricGapTransport
+public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalEndpoints
 
 /-!
 # The mixed path for arbitrary physical alphabets
@@ -34,6 +38,8 @@ paths and constructing a common MPO symmetry are separate questions.
 Source: Garre-Rubio–Lootens–Molnár, arXiv:2203.12563, Section 5,
 lines 1584–1601 and 1687–1692.
 -/
+
+@[expose] public section
 
 open MPTensor
 

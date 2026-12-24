@@ -3,26 +3,29 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.LowEnergy.ChebyshevViability
-import QICLean.Analysis.TensorProduct.OperatorPower
-import QICLean.Spectral.LowEnergy.Coordinates
-import QICLean.Analysis.TensorProduct.MatrixTensorCoordinates
-import QICLean.Analysis.Support.ProjectionOrder
-import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
-import QICLean.Analysis.Projection.WeightedProjection
-import QICLean.ManyBody.Hamiltonian.Models
-import QICLean.ManyBody.Sites.OperatorSchmidtRank
-import QICLean.ManyBody.Hamiltonian.KernelGap
-import QICLean.ManyBody.Sites.Twirl
-import QICLean.Analysis.Norm.MatrixToEuclidean
-import QICLean.Algebra.OperatorSchmidt.Bounds
-import QICLean.Spectral.Gap.RegionalReplacementGap
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FrustrationFreeThreeRegion
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ChebyshevNestedViability
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
-import QICLean.Analysis.Parameter.PolynomialFilterParameters
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ShortRegionViableFamily
-import TNLean.MPS.AreaLaw.Spectral.TwoWindowPolynomialCutRank
+module
+
+public import QICLean.Spectral.LowEnergy.ChebyshevViability
+public import QICLean.Analysis.TensorProduct.OperatorPower
+public import QICLean.Spectral.LowEnergy.Coordinates
+public import QICLean.Analysis.TensorProduct.MatrixTensorCoordinates
+public import QICLean.Analysis.Support.ProjectionOrder
+public import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
+public import QICLean.Analysis.Projection.WeightedProjection
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.ManyBody.Sites.OperatorSchmidtRank
+public import QICLean.ManyBody.Hamiltonian.KernelGap
+public import QICLean.ManyBody.Sites.Twirl
+public import QICLean.Analysis.Norm.MatrixToEuclidean
+public import QICLean.Algebra.OperatorSchmidt.Bounds
+public import QICLean.Spectral.Gap.RegionalReplacementGap
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FrustrationFreeThreeRegion
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ChebyshevNestedViability
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
+public import QICLean.Analysis.Parameter.PolynomialFilterParameters
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ShortRegionViableFamily
+public import TNLean.MPS.AreaLaw.Spectral.TwoWindowPolynomialCutRank
+public import TNLean.Algebra.RegionTensorCoordinates
 
 /-!
 # The improving family for a frustration-free chain
@@ -64,6 +67,8 @@ https://sirui-lu.com/QICLean/paper-gaps/alvv16_spectral_projector_boundary.pdf. 
 `exists_long_frustrationFree_family`, `exists_frustrationFree_improving_family_words`,
 `exists_frustrationFree_improving_family`.
 -/
+
+@[expose] public section
 
 open ManyBody (card_interval_le interval interval_mono mem_interval)
 
@@ -348,17 +353,10 @@ theorem exists_long_frustrationFree_family
     let D : ℕ := (d * ℓ ^ 2) ^ (22 * ℓ)
     let Δ : ℝ := 4 * Real.exp (-(4 * (ℓ : ℝ) ^ 2 * Real.sqrt ((4 * g / 5) / (160 * ℓ))))
     let J := interval L p r
-    let tau := (ManyBody.cutEquiv (fun _ ↦ Fin q) J).trans
-        (Equiv.prodComm (J → Fin q) ({v // v ∉ J} → Fin q))
-    let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ tau
-    let Phi := ((EuclideanSpace.basisFun ({v // v ∉ J} → Fin q) ℂ).tensorProduct
-      (EuclideanSpace.basisFun (J → Fin q) ℂ)).repr
-    let Tm := (U.trans Phi.symm).trans (TensorProduct.commIsometry ℂ
-      (EuclideanSpace ℂ ({v // v ∉ J} → Fin q)) (EuclideanSpace ℂ (J → Fin q)))
+    let Tm := Entropy.regionTensorCoordinates q J
     let EM := EuclideanSpace ℂ (J → Fin q)
     let EE := EuclideanSpace ℂ ({v // v ∉ J} → Fin q)
-    let G := G₀.map
-      (Tm.toLinearEquiv : EuclideanSpace ℂ (Fin L → Fin q) →ₗ[ℂ] EM ⊗[ℂ] EE)
+    let G := G₀.map Tm.toLinearEquiv.toLinearMap
     let cut : ℕ → Finset ↥J := fun c ↦
       Finset.univ.filter fun v : ↥J ↦ (v : Fin L) ∈ interval L 0 c
     ∃ (N : ℕ) (W : Fin N → Matrix (J → Fin q) (J → Fin q) ℂ),
@@ -371,7 +369,7 @@ theorem exists_long_frustrationFree_family
             Matrix.toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q) (W (w j))).prod :
               EM →ₗ[ℂ] EM)) G := by
   subst hqd hG₀
-  intro D Δ J tau U Phi Tm EM EE G cut
+  intro D Δ J Tm EM EE G cut
   classical
   have hq1 : 1 ≤ q := by omega
   set Ht : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ :=
@@ -462,7 +460,7 @@ theorem exists_long_frustrationFree_family
   obtain ⟨N, e, M, hN, hdec⟩ := exists_regionalSlice_decomposition J P
   let slice : Fin N → Matrix (J → Fin q) (J → Fin q) ℂ := fun r ↦
     regionalSlice J P (e r).1 (e r).2
-  have hconj := Matrix.toEuclideanCLM_middleFirst_conjugation_of_kronecker_sum tau M slice P hdec
+  have hconj := Entropy.regionTensorCoordinates_conj_eq_sum_mapL J M slice hdec
   with_reducible_and_instances
     have hKdec : Polynomial.aeval Hm Qc = ∑ r, TensorProduct.mapL
         (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q) (slice r))
@@ -555,17 +553,10 @@ private theorem exists_improving_family_core :
       let ℓ : ℕ := ⌈A * u ^ 2 / g⌉₊
       let D : ℕ := (d * ℓ ^ 2) ^ (22 * ℓ)
       let J := interval L p r
-      let tau := (ManyBody.cutEquiv (fun _ ↦ Fin q) J).trans
-          (Equiv.prodComm (J → Fin q) ({v // v ∉ J} → Fin q))
-      let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ tau
-      let Phi := ((EuclideanSpace.basisFun ({v // v ∉ J} → Fin q) ℂ).tensorProduct
-        (EuclideanSpace.basisFun (J → Fin q) ℂ)).repr
-      let Tm := (U.trans Phi.symm).trans (TensorProduct.commIsometry ℂ
-        (EuclideanSpace ℂ ({v // v ∉ J} → Fin q)) (EuclideanSpace ℂ (J → Fin q)))
+      let Tm := Entropy.regionTensorCoordinates q J
       let EM := EuclideanSpace ℂ (J → Fin q)
       let EE := EuclideanSpace ℂ ({v // v ∉ J} → Fin q)
-      let G := G₀.map (Tm.toLinearEquiv :
-        EuclideanSpace ℂ (Fin L → Fin q) →ₗ[ℂ] EM ⊗[ℂ] EE)
+      let G := G₀.map Tm.toLinearEquiv.toLinearMap
       let cut : ℕ → Finset ↥J := fun c ↦
         Finset.univ.filter fun v : ↥J ↦ (v : Fin L) ∈ interval L 0 c
       Real.log (D : ℝ) ≤ 22 * (A + 1) * (6 + 2 * Real.log (A + 1)) / g * u ^ 3 ∧
@@ -581,7 +572,7 @@ private theorem exists_improving_family_core :
                 EM →ₗ[ℂ] EM)) G := by
   obtain ⟨A, hA, hA21, -, -, hall⟩ := Real.exists_dg_scalar_parameters 80 0 (by norm_num)
   refine ⟨A, hA, ?_⟩
-  intro L q p r hpr hrL Φ hh γ G₀ hγ hG₀ hgap g d u ℓ D J tau U Phi Tm EM EE G cut
+  intro L q p r hpr hrL Φ hh γ G₀ hγ hG₀ hgap g d u ℓ D J Tm EM EE G cut
   have hd : 2 ≤ d := le_max_right q 2
   have hg : 0 < g := lt_min hγ one_pos
   have hg1 : g ≤ 1 := min_le_right γ 1
@@ -725,17 +716,10 @@ theorem exists_frustrationFree_improving_family_words :
       let ℓ : ℕ := ⌈A * u ^ 2 / g⌉₊
       let D : ℕ := (d * ℓ ^ 2) ^ (22 * ℓ)
       let J := interval L p r
-      let tau := (ManyBody.cutEquiv (fun _ ↦ Fin q) J).trans
-          (Equiv.prodComm (J → Fin q) ({v // v ∉ J} → Fin q))
-      let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ tau
-      let Phi := ((EuclideanSpace.basisFun ({v // v ∉ J} → Fin q) ℂ).tensorProduct
-        (EuclideanSpace.basisFun (J → Fin q) ℂ)).repr
-      let Tm := (U.trans Phi.symm).trans (TensorProduct.commIsometry ℂ
-        (EuclideanSpace ℂ ({v // v ∉ J} → Fin q)) (EuclideanSpace ℂ (J → Fin q)))
+      let Tm := Entropy.regionTensorCoordinates q J
       let EM := EuclideanSpace ℂ (J → Fin q)
       let EE := EuclideanSpace ℂ ({v // v ∉ J} → Fin q)
-      let G := (LinearMap.ker H.toLinearMap).map (Tm.toLinearEquiv :
-        EuclideanSpace ℂ (Fin L → Fin q) →ₗ[ℂ] EM ⊗[ℂ] EE)
+      let G := (LinearMap.ker H.toLinearMap).map Tm.toLinearEquiv.toLinearMap
       let cut : ℕ → Finset ↥J := fun c ↦
         Finset.univ.filter fun v : ↥J ↦ (v : Fin L) ∈ interval L 0 c
       Real.log (D : ℝ) ≤ 22 * (A + 1) * (6 + 2 * Real.log (A + 1)) / g * u ^ 3 ∧
@@ -830,17 +814,10 @@ theorem exists_frustrationFree_improving_family :
       let ℓ : ℕ := ⌈A * u ^ 2 / g⌉₊
       let D : ℕ := (d * ℓ ^ 2) ^ (22 * ℓ)
       let J := interval L p r
-      let tau := (ManyBody.cutEquiv (fun _ ↦ Fin q) J).trans
-          (Equiv.prodComm (J → Fin q) ({v // v ∉ J} → Fin q))
-      let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ tau
-      let Phi := ((EuclideanSpace.basisFun ({v // v ∉ J} → Fin q) ℂ).tensorProduct
-        (EuclideanSpace.basisFun (J → Fin q) ℂ)).repr
-      let Tm := (U.trans Phi.symm).trans (TensorProduct.commIsometry ℂ
-        (EuclideanSpace ℂ ({v // v ∉ J} → Fin q)) (EuclideanSpace ℂ (J → Fin q)))
+      let Tm := Entropy.regionTensorCoordinates q J
       let EM := EuclideanSpace ℂ (J → Fin q)
       let EE := EuclideanSpace ℂ ({v // v ∉ J} → Fin q)
-      let G := (LinearMap.ker H.toLinearMap).map (Tm.toLinearEquiv :
-        EuclideanSpace ℂ (Fin L → Fin q) →ₗ[ℂ] EM ⊗[ℂ] EE)
+      let G := (LinearMap.ker H.toLinearMap).map Tm.toLinearEquiv.toLinearMap
       let cut : ℕ → Finset ↥J := fun c ↦
         Finset.univ.filter fun v : ↥J ↦ (v : Fin L) ∈ interval L 0 c
       Real.log (D : ℝ) ≤ 22 * (A + 1) * (6 + 2 * Real.log (A + 1)) / g * u ^ 3 ∧
@@ -855,7 +832,7 @@ theorem exists_frustrationFree_improving_family :
               EM →ₗ[ℂ] EM)) G := by
   obtain ⟨A, hA, hwords⟩ := exists_frustrationFree_improving_family_words
   refine ⟨A, hA, ?_⟩
-  intro L q p r hpr hrL Φ h0 h1 γ hγ H hgap g d u ℓ D J tau U Phi Tm EM EE G cut
+  intro L q p r hpr hrL Φ h0 h1 γ hγ H hgap g d u ℓ D J Tm EM EE G cut
   obtain ⟨hlogD, hlogR, N, W, Δ, hN, hΔ, hbudget, hbond, himprove⟩ :=
     hwords L q p r hpr hrL Φ h0 h1 γ hγ hgap
   refine ⟨hlogD, hlogR, ?_⟩

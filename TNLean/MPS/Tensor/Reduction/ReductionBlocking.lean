@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.CommonBufferLength
-import TNLean.MPS.Tensor.Physical.Blocking
-import TNLean.MPS.Tensor.Reduction.ReductionResidual
+module
+
+public import QICLean.Algebra.Combinatorics.CommonBufferLength
+public import TNLean.MPS.Tensor.Physical.Blocking
+public import TNLean.MPS.Tensor.Reduction.ReductionResidual
 
 /-!
 # Rectangular reductions under physical blocking
@@ -53,6 +55,8 @@ one; see `docs/paper-gaps/mgsc18_nilpotency_length_one_terminology.tex`.
   scalar rescaling of arXiv:2502.20257, `eq:scalar_fus_ten`, preserves an
   exterior buffer length.
 -/
+
+@[expose] public section
 
 open MPTensor
 

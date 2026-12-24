@@ -359,8 +359,9 @@ so a renamed or deleted declaration must be updated here in the same change.
   with at least one block yields a presentation through each of its BNT
   refinements,
   `MPTensor.CanonicalFormData.BNTRefinement.isBNTSectorPresentation`, and
-  presentations of the same tensor agree up to permutation, dimension
-  identification, gauge, and phase through `MPSTensor.IsBNTSectorPresentation.equiv_of_sameMPV₂Pos`.
+  presentations of tensors with the same matrix product vectors agree up to
+  permutation, dimension identification, gauge, phase and the matching weights
+  through `MPSTensor.ft_sector_data_of_isBNTSectorPresentation`.
   `MPSTensor.IsLeftCanonicalBNTPresentation` extends this predicate (a
   presentation of `P.toTensor` with left-canonical basis tensors), and
   `MPSTensor.IsBNTSectorPresentation.exists_leftCanonical_withBasis` puts every
@@ -1026,10 +1027,8 @@ out.
   without an extra scalar.
 - **Source:** Chen, Liu and Wen, arXiv:1106.4752, Section IV, boundary discussion
   lines 330–345 and 377–385; arXiv:2011.12127, Appendix A, printed CZX tensors.
-- **Sanctioned bridges:** `TNLean.PEPS.SimpleDualBoundary.range_openRegionMap` (specialized
-  to `range_openRegionMap_czxRectangle` and
-  `range_openRegionMap_czxWrappingRectangle`) identifies the exact span of the
-  effective columns; `TNLean.PEPS.SimpleDualBoundary.regionPhysicalProductMatrix_boundaryMatrix_review`
+- **Sanctioned bridges:** `TNLean.PEPS.SimpleDualBoundary.range_openRegionMap`
+  identifies the exact span of the effective columns; `TNLean.PEPS.SimpleDualBoundary.regionPhysicalProductMatrix_boundaryMatrix_review`
   (specialized to `regionPhysicalProductMatrix_czxRectangle_review` and
   `regionPhysicalProductMatrix_czxWrappingRectangle_review`) identifies the
   physical symmetry with the printed boundary operator; and
@@ -1452,16 +1451,15 @@ model different levels of data and different sources.
   `MPSTensor.SectorDecomposition.IsLeftCanonicalBNTPresentation.block`,
   `MPSTensor.SectorDecomposition.IsLeftCanonicalBNTPresentation.reindexPhysical`, and the
   supplier declarations
-  `MPSTensor.exists_isLeftCanonicalBNTPresentation_of_tp_primitive_irr_blocks` and
+  `MPSTensor.isLeftCanonicalBNTPresentation_collapsedBntSectorDecomp` and
   `MPSTensor.exists_isLeftCanonicalBNTPresentation_afterBlocking_pos_normalized`.
-- **Caveat:** the Fundamental Theorem comparisons stated on this predicate
-  (`fundamentalTheorem_proportional_canonicalForm`,
-  `fundamentalTheorem_equal_canonicalForm_unitary`) are scope-restricted variants of
-  arXiv:1606.00608, Theorem 2.10 and Corollary 2.11; the source-faithful
-  statements on presentations with no gauge condition are
-  `MPSTensor.fundamentalTheorem_proportional_of_isBNTSectorPresentation` and
-  `MPSTensor.fundamentalTheorem_equal_of_isBNTSectorPresentation`; see
-  `docs/paper-gaps/tnlean_bnt_ft_theorem_surface.tex`.
+- **Caveat:** the Fundamental Theorem is stated on presentations with no gauge
+  condition (`MPSTensor.fundamentalTheorem_proportional_of_isBNTSectorPresentation`,
+  `MPSTensor.fundamentalTheorem_equal_of_isBNTSectorPresentation`). On this
+  predicate the similarities can be chosen unitary
+  (`MPSTensor.fundamentalTheorem_proportional_canonicalForm_unitary`,
+  `MPSTensor.fundamentalTheorem_equal_canonicalForm_unitary`, arXiv:1606.00608,
+  Corollary A.6); see `docs/paper-gaps/tnlean_bnt_ft_theorem_surface.tex`.
   `MPSTensor.SectorDecomposition.IsLeftCanonicalBNTPresentation.block` requires a strictly positive
   blocking length `0 < p`.
   `exists_isLeftCanonicalBNTPresentation_afterBlocking_pos_normalized` assumes a
@@ -1473,11 +1471,9 @@ model different levels of data and different sources.
 
 ### MPDO canonical-form predicates
 
-- `MPOTensor.IsHorizontalCF` in `TNLean/MPS/CanonicalForm/SimpleMPO/HorizontalBNT.lean` is the
-  representative-indexed BNT-refined horizontal decomposition. It
-  is stronger than the literal CPSV canonical form from arXiv:1606.00608,
-  lines 237--244; see
-  `docs/paper-gaps/cpgsv17_vertical_cf_grouping.tex`.
+- `MPTensor.IsCanonicalForm` is also the canonical form of the horizontal direction of an
+  MPO tensor (arXiv:1606.00608, lines 237--244), read on the pair alphabet of its two
+  physical indices.
 - `MPOTensor.IsVerticalCF` in `TNLean/MPS/CanonicalForm/VerticalForm/VerticalCF.lean` is the vertical
   basis decomposition with positive multiplicities, positive diagonal weights,
   and a coisometry `U` satisfying `U * Uᴴ = 1` (equivalently, `Uᴴ` is an
@@ -1487,56 +1483,31 @@ model different levels of data and different sources.
   Reconstruction still permits an omitted all-zero complement because `Uᴴ * U`
   is the retained-support projection; see
   `docs/paper-gaps/cpgsv17_vertical_isometry_zero_sector.tex`.
-- `MPOTensor.HasVerticalBNTGroupingInputs` in
-  `TNLean/MPS/MPDO/Vertical/VerticalCanonicalForm.lean` is the pair of
-  canonical-form-specific inputs that the grouped vertical construction of
-  arXiv:1606.00608, Proposition 4.13, lines 1863--1921 consumes: the
-  phase-class grouping of the normal vertical sectors together with their
-  physical reducing isometries (`MPOTensor.HasVerticalBNTGroupingWithIsometry`
-  in `TNLean/MPS/MPDO/Vertical/VerticalBNT.lean`), and the pairwise Figure 8 comparison
-  of the Gram dressings of two positive vertical corners of a common
-  representative (`MPOTensor.HasGroupedCornerGramDressing` in
-  `TNLean/MPS/MPDO/Vertical/GroupedSectorGram.lean`, sourced to the proof of
-  Proposition 4.13, Figures 7--8 and lines 1909--1919). Its sanctioned bridge
-  forward is `MPOTensor.HasVerticalBNTGroupingInputs.verticalCF`, which gives
-  `MPOTensor.IsVerticalCF`; there is no bridge back, and neither input is
-  recovered from vertical canonical form.
-- The bundle has two independent suppliers, each assuming the matrix product
-  density operator condition `MPOTensor.IsMPDO` alongside its own canonical
-  form: `MPOTensor.IsHorizontalCF.hasVerticalBNTGroupingInputs` from
-  BNT-refined horizontal form, and
-  `MPTensor.IsCanonicalForm.hasVerticalBNTGroupingInputs` from literal
-  CPSV canonical form. Each proves both inputs from its own grouping and
-  Figure 8 theorems. No implication between `MPOTensor.IsHorizontalCF` and
-  `MPTensor.IsCanonicalForm` is proved or used in either direction, and
-  none may be assumed: supplying the common grouping properties from one
-  canonical form says nothing about the other.
-- `MPOTensor.HasVerticalBNTProductInputs` in
-  `TNLean/MPS/MPDO/Vertical/VerticalCanonicalForm.lean` records the grouping properties
-  for both the one-site tensor and its two-site block, together with three
-  properties of the blocked vertical tensor: every invariant orthogonal
-  projection reduces its letters; an irreducible isometric corner with a
-  positive definite eigenmatrix at a positive eigenvalue has no other
-  peripheral eigenvalue of that modulus; and every
-  nonzero corner is detected by a finite-chain sector compression. These are
-  the properties used in CPSV16, Proposition 4.13, lines 1873--1921, and
-  Appendix C.4, lines 2020--2029. The constructors
-  `MPOTensor.IsHorizontalCF.hasVerticalBNTProductInputs` and
-  `MPTensor.IsCanonicalForm.hasVerticalBNTProductInputs` prove them
-  independently under MPDO positivity. They imply the common retained-product
-  spectral and positive fusion constructions; together with positivity and
-  `IsRFPViaTS`, they give `HasBNTFusionTensorClause`. These are intermediate
-  consequences of each canonical form, not additional hypotheses of the
-  source-facing fixed-point theorems.
+- `MPOTensor.CPSVVerticalDecomposition` in the same file is the decomposition as data, with
+  labels, copies and weights. `MPOTensor.verticalCF_of_canonicalForm` in
+  `TNLean/MPS/MPDO/Vertical/VerticalCanonicalForm.lean` is Proposition 4.13: a tensor in
+  canonical form which generates density operators is in vertical canonical form.
+- `MPOTensor.IsVerticalCompression` and `MPOTensor.IsSlicePositive` in
+  `TNLean/MPS/MPDO/Vertical/VerticalCompression.lean` are the two properties of a tensor `T`,
+  whose letters are the horizontal bond pairs, on which the proof of Proposition 4.13 rests:
+  `T` is a positive multiple of a compression `Vᴴ M̃ V` of the vertical tensor, respectively
+  every operator obtained by closing sites of `M` with `T` is positive. Vertical compressions
+  of a density operator are slice positive (`MPOTensor.IsVerticalCompression.isSlicePositive`),
+  and two slice-positive normal tensors with the same vectors up to phases are unitarily
+  equivalent (`MPOTensor.exists_unitary_of_isSlicePositive`).
+- `MPOTensor.CPSVVerticalDecomposition.Matched` in
+  `TNLean/MPS/MPDO/Vertical/MatchedSectors.lean` relates two vertical decompositions by a
+  bijection of their normal tensors, unitaries, and equal traces of the multiplicity matrices
+  (Appendix C.4, lines 1995--2010 and 2048--2064). By `MPOTensor.isRFPViaTS_iff_matched`, a
+  renormalization fixed point is a tensor whose one-site and two-site decompositions are
+  matched.
 - `MPOTensor.IsSimpleCanonicalForm` in `TNLean/MPS/CanonicalForm/SimpleMPO/SimpleTensor.lean` is
-  the normalized fixed-representative predicate of Appendix C.2: it adds the
-  MPDO and nonnilpotent-sector conditions to horizontal canonical form. Its
-  sanctioned one-way bridges are
-  `MPOTensor.IsSimpleCanonicalForm.isHorizontalCF` and
-  `MPOTensor.IsSimpleCanonicalForm.isSimple`; the latter forgets the line-246
-  normalization and supplies the one-site BNT presentation required by
-  Definition 4.7. It is not a quotient by nonzero scalar rescaling; see
-  `docs/paper-gaps/cpsv16_unit_weight_rfp_scale_tension.tex`.
+  the predicate of Appendix C.2, which fixes the tensor and not only its vectors: `M` generates
+  density operators and is conjugate to the block sum of a left-canonical presentation whose
+  basis tensors have nonnilpotent physical-trace transfers. Its sanctioned one-way bridge is
+  `MPOTensor.IsSimpleCanonicalForm.isSimple`, which forgets the conjugation and supplies the
+  one-site BNT presentation required by Definition 4.7. The normalization of the weights is
+  discussed in `docs/paper-gaps/cpsv16_unit_weight_rfp_scale_tension.tex`.
 - `MPOTensor.IsSimple` in `TNLean/MPS/CanonicalForm/SimpleMPO/Simple.lean` is the sole
   simplicity predicate: Definition 4.7 of arXiv:1606.00608 at lines 815--822
   read over the canonical blocks of lines 217--246. It existentially chooses a
@@ -2199,8 +2170,9 @@ products of gates and light cones are QICLean's (`QICLean/Circuit/Core`,
 `QuantumCircuit.Geometry.graph G`. TNLean keeps no copy of them.
 Measurement circuits, teleportation, GHZ-type states and the zero-register reflections are also
 QICLean's (`QICLean/Circuit/Model/Measurement.lean`, `QICLean/Circuit/Protocol/`); TNLean uses
-them on the ring. The blueprint chapter is
-`ch33_local_quantum_circuits.tex`; the preparation of matrix product states
+them on the ring. The blueprint chapter
+`ch33_local_quantum_circuits.tex` keeps the definitions used here and cites QICLean's
+blueprint for the results; the preparation of matrix product states
 in `MPS/Preparation/` uses it.
 
 ### Local circuits and two-site gates
@@ -2908,8 +2880,7 @@ operators on the configurations. The scope of the local channel model relative t
 These predicates record what a solver of the one-dimensional ground-state
 algorithm of Landau–Vazirani–Vidick (LVV13, arXiv:1307.5143v1, `algo53.tex`) must
 return for the correctness and cost theorems to apply. Each is satisfied by the
-chosen honest construction, so the honest-oracle statements are instances. They
-lift, for correctness, the honest-oracle restriction recorded in
+chosen honest construction. The cost model is recorded in
 `docs/paper-gaps/lvv13_cost_model.tex`.
 
 ### `TNLean.MPS.AreaLaw.IsBoundaryProgramSolution`
@@ -3493,9 +3464,8 @@ involve no boundary.
   `MPOTensor.isWeakOnSiteSymmetry_iff_mpvWithBoundary` and
   `MPOTensor.isStrongOnSiteSymmetry_iff_mpvWithBoundary`
   characterize the boundary-weighted vectorized state. At identity boundary,
-  `MPOTensor.isWeakOnSiteSymmetry_iff_isOnSiteSymmetric` and
-  `MPOTensor.isStrongOnSiteSymmetry_iff_mpv` give ordinary periodic
-  vector identities; `MPOTensor.exists_isStrongOnSiteSymmetry_iff_of_isNormalTensor`
+  `MPOTensor.isWeakOnSiteSymmetry_iff_isOnSiteSymmetric` gives the ordinary periodic
+  vector identity; `MPOTensor.exists_isStrongOnSiteSymmetry_iff_of_isNormalTensor`
   characterizes normal periodic local purifications, also at identity boundary.
 - **Caveat:** the eigenvalues `c g L` are arbitrary complex numbers in the
   definition; they are phases, multiplicative in `g`, and equal to $1$ at the

@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Data.Matrix.ColumnRowPartitioned
-import Mathlib.LinearAlgebra.Matrix.Rank
-import TNLean.MPS.FundamentalTheorem.Compression.UniquenessCommonBasis
-import QICLean.Algebra.Matrix.MatrixMulRange
+module
+
+public import Mathlib.Data.Matrix.ColumnRowPartitioned
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessCommonBasis
+public import QICLean.Algebra.Matrix.MatrixMulRange
 
 /-!
 # The matching and the comparison of two compressions in matrices
@@ -49,6 +51,8 @@ Blueprint chapter *The Multi-Block Asymmetric Fundamental Theorem* (`ch:asymmetr
 `cor:asym_uniq_different_flags_matrices`, *Two compressions with different flags in matrices*; *The
 asymmetric fundamental theorem of matrix product states*, Remark 5.3 and Corollary 6.4.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

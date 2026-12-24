@@ -227,8 +227,6 @@ $B_{ab}^{ik}$ on the vertical bond between $B_a$ and $B_b$.
 
 \begin{lemma}[Simultaneous left inverse after blocking]%
     \label{thm:mpdo_complete_zipper_of_compression_blocked}
-    \lean{MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal}
-    \lean{MPSTensor.wordTupleSpanTop_of_smul}
     \lean{MPOTensor.exists_blockOp_isMPOBlockLeftInverse}
     \lean{MPSTensor.MultiBlockCompression.ofWords}
     \lean{MPSTensor.MultiBlockCompression.remainder_ofWords_eq_zero}
@@ -268,14 +266,9 @@ $B_{ab}^{ik}$ on the vertical bond between $B_a$ and $B_b$.
     dropped~\cite{gap:bmwshv17_joint_block_left_inverse}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:mpdo_complete_zipper_of_compression,def:mpdo_block_left_inverse,def:blockwise_product_word_span,thm:mpdo_one_letter_simultaneous_inverse}
-    After a gauge and a nonzero rescaling each block has transfer map of
-    spectral radius one. Rescaling a block multiplies its words of length $L$
-    by a nonzero constant, so it changes neither the joint span nor
-    non-equivalence up to a scalar. For normal, pairwise inequivalent
-    tensors the block-injectivity argument
-    of~\cite[lines~317--345]{Cirac2016MPDO_arXiv} gives one length $L>0$ at
-    which the word tuples span $\bigoplus_cM_{D_c}$. Grouping $L$ sites into
+    \uses{thm:mpdo_complete_zipper_of_compression,def:mpdo_block_left_inverse,def:blockwise_product_word_span,thm:normal_blocks_simultaneous_span,thm:mpdo_one_letter_simultaneous_inverse}
+    By Theorem~\ref{thm:normal_blocks_simultaneous_span} the word tuples of some
+    length $L>0$ span $\bigoplus_cM_{D_c}$. Grouping $L$ sites into
     one physical index turns the words of length $L$ into single letters.
     Projecting the span onto the summand $c$ shows that the letters of
     $B_c^{[L]}$ span $M_{D_c}$, so each blocked tensor is injective.

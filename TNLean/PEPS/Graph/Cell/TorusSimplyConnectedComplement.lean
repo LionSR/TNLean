@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Cell.IntegerCellBoundaryContour
-import TNLean.PEPS.Graph.Cell.TorusComplementPathReplacement
-import TNLean.PEPS.Graph.Cell.TorusRegionExteriorCollar
-import TNLean.PEPS.Graph.Torus.TorusRectangleConnectivity
+module
+
+public import TNLean.PEPS.Graph.Cell.IntegerCellBoundaryContour
+public import TNLean.PEPS.Graph.Cell.TorusComplementPathReplacement
+public import TNLean.PEPS.Graph.Cell.TorusRegionExteriorCollar
+public import TNLean.PEPS.Graph.Torus.TorusRectangleConnectivity
 
 /-!
 # Connectivity of the complement of a contiguous simply connected torus block
@@ -34,14 +36,14 @@ proof of Theorem 6.9, local source lines 1935–1990.
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 
 namespace TNLean.PEPS
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 

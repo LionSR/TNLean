@@ -3,19 +3,23 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.Matrix.Vec
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import TNLean.MPS.ParentHamiltonian.Deformation.IsometricDeformationCovariance
-import TNLean.MPS.Transfer.Correlation.EntanglementSpectrum
-import TNLean.Tactic.MatrixReciprocalSmul
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
-import TNLean.MPS.ParentHamiltonian.Gap.Comparison.PeriodicRangeComparison
-import QICLean.Spectral.Gap.PositiveComparisonGap
-import QICLean.ManyBody.Hamiltonian.KernelGap
-import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
-import TNLean.MPS.ParentHamiltonian.Deformation.ParentHamiltonianSymmetry
-import TNLean.MPS.Operator.Interaction.GappedInteractionPath
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Vec
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import TNLean.MPS.ParentHamiltonian.Deformation.IsometricDeformationCovariance
+public import TNLean.MPS.Transfer.Correlation.EntanglementSpectrum
+public import TNLean.Tactic.MatrixReciprocalSmul
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
+public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
+public import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
+public import QICLean.Spectral.Gap.PositiveComparisonGap
+public import QICLean.ManyBody.Hamiltonian.KernelGap
+public import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+public import TNLean.MPS.ParentHamiltonian.Deformation.ParentHamiltonianSymmetry
+public import TNLean.MPS.Operator.Interaction.GappedInteractionPath
+public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
 
 /-!
 # Parent-Hamiltonian symmetry along the constructed polar deformation
@@ -52,6 +56,8 @@ normalization in
 see docs/paper-gaps/spc11_isometric_symmetry_unitary_virtual.tex
 (https://sirui-lu.com/TNLean/paper-gaps/spc11_isometric_symmetry_unitary_virtual.pdf).
 -/
+
+@[expose] public section
 
 open MPTensor
 

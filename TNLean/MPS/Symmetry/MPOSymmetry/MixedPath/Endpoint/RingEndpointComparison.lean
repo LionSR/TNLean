@@ -3,14 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointProjectorComparison
-import TNLean.MPS.ParentHamiltonian.Gap.Comparison.PeriodicRangeComparison
-import QICLean.ManyBody.Hamiltonian.KernelGap
-import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
-import QICLean.Spectral.Gap.PositiveComparisonGap
-import TNLean.MPS.ParentHamiltonian.Continuity.CompactParentGap
-import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointProjectorComparison
+public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
+public import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+public import QICLean.ManyBody.Hamiltonian.KernelGap
+public import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+public import QICLean.Spectral.Gap.PositiveComparisonGap
+public import TNLean.MPS.ParentHamiltonian.Continuity.CompactBlockParentGap
+public import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
 
 /-!
 # Periodic comparison at mixed endpoints
@@ -23,6 +27,8 @@ endpoint (`p = 1`) instantiates the same engine in `RingEndpointRightComparison`
 
 Source: arXiv:2203.12563, Section 5, lines 1690–1692.
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder InnerProductSpace Matrix
 
@@ -167,7 +173,7 @@ theorem exists_uniform_isGapped_hamiltonian_translationInvariant_of_three_compar
       ManyBody.IsGapped (translationInvariant N h').hamiltonian 0 δ := by
   obtain ⟨δ, hδ, hGap⟩ :=
     exists_uniform_hamiltonian_parentRingInteraction_gap_of_compact_isInjective_all_lengths
-      (fun _ : Unit => B) continuous_const (fun _ => hB) (S := Set.univ) isCompact_univ
+      (fun _ : Unit => B) continuous_const (fun _ => hB) (K := Set.univ) isCompact_univ
   refine ⟨δ / 3, div_pos hδ (by norm_num), fun N hN => ?_⟩
   have : NeZero N := ⟨by omega⟩
   have hC := hamiltonian_translationInvariant_three_comparison B h' hPos hLower hN (hTerm N hN)

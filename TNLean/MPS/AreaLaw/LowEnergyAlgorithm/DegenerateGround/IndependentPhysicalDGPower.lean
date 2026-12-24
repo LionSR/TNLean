@@ -3,18 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.LowEnergy.ChebyshevViability
-import QICLean.Spectral.LowEnergy.Coordinates
-import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
-import QICLean.Probability.Sampling.ViableSubspaceBootstrap
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalPolynomialTensorFamily
-import QICLean.ManyBody.Sites.Lattice.Chain
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentFiveRegionResidual
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
-import QICLean.Analysis.Parameter.PolynomialFilterParameters
-import QICLean.Analysis.Subspace.ViableSubspace
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.PhysicalLowEnergyCloseness
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ShortRegionViableFamily
+module
+
+public import QICLean.Spectral.LowEnergy.ChebyshevViability
+public import QICLean.Spectral.LowEnergy.Coordinates
+public import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
+public import QICLean.Probability.Sampling.ViableSubspaceBootstrap
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalPolynomialTensorFamily
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentFiveRegionResidual
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
+public import QICLean.Analysis.Parameter.PolynomialFilterParameters
+public import QICLean.Analysis.Subspace.ViableSubspace
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.PhysicalLowEnergyCloseness
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ShortRegionViableFamily
+public import TNLean.Algebra.RegionTensorCoordinates
 
 /-!
 # Actual operator-word powers and improving families at independent physical scales
@@ -29,6 +32,8 @@ arXiv:1602.08828v2, Theorem 4.7 (`t:ais`, from Corollary 4.6 `c:goodagsphardtrun
 retained as documented at
 https://sirui-lu.com/QICLean/paper-gaps/alvv16_spectral_projector_boundary.pdf.
 -/
+
+@[expose] public section
 
 section IndependentPhysicalDGPower
 
@@ -59,15 +64,7 @@ theorem exists_independent_long_middle_actual_dg_filter_family :
       let D : ℕ := (m * ell ^ 2) ^ (22 * ell)
       ∀ (L p r : ℕ), p ≤ r → r ≤ L → 4 * ell < r - p →
       let Jtarget := interval L p r
-      let β := fun _ : Fin L ↦ Fin q
-      let tau := (ManyBody.cutEquiv β Jtarget).trans (Equiv.prodComm _ _)
-      let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ tau
-      let Phi := ((EuclideanSpace.basisFun (ManyBody.ComplConfig β Jtarget) ℂ).tensorProduct
-        (EuclideanSpace.basisFun (ManyBody.RegionConfig β Jtarget) ℂ)).repr
-      let Tcoord := U.trans Phi.symm
-      let Tm := Tcoord.trans (TensorProduct.commIsometry ℂ
-        (EuclideanSpace ℂ (ManyBody.ComplConfig β Jtarget))
-        (EuclideanSpace ℂ (ManyBody.RegionConfig β Jtarget)))
+      let Tm := Entropy.regionTensorCoordinates q Jtarget
       ∀ (Φ : ManyBody.BondInteraction L q)
         (h0 : ∀ i, 0 ≤ Φ.term i) (_h1 : ∀ i, Φ.term i ≤ 1) (mu : ℝ),
       let H : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := Φ.hamiltonian
@@ -97,21 +94,17 @@ theorem exists_independent_long_middle_actual_dg_filter_family :
         ∀ (power : ℕ) (S : Submodule ℂ (EuclideanSpace ℂ (Jtarget → Fin q))) (δ : ℝ),
           Submodule.IsViable (𝕜 := ℂ) (E := EuclideanSpace ℂ (Jtarget → Fin q))
             (F := EuclideanSpace ℂ ({v // v ∉ Jtarget} → Fin q)) δ S
-            (T.map (Tm.toLinearEquiv : EuclideanSpace ℂ (Fin L → Fin q) →ₗ[ℂ]
-              (EuclideanSpace ℂ (Jtarget → Fin q) ⊗[ℂ]
-                EuclideanSpace ℂ ({v // v ∉ Jtarget} → Fin q)))) → δ < 1 →
+            (T.map Tm.toLinearEquiv.toLinearMap) → δ < 1 →
           let grow := ⨆ w : Fin power → Fin N,
             S.map ((List.ofFn (fun j ↦ F (w j))).prod : _ →ₗ[ℂ] _)
           Module.finrank ℂ grow ≤ (D ^ 2) ^ power * Module.finrank ℂ S ∧
             Submodule.IsViable (𝕜 := ℂ) (E := EuclideanSpace ℂ (Jtarget → Fin q))
               (F := EuclideanSpace ℂ ({v // v ∉ Jtarget} → Fin q))
               (Delta ^ power / (1 - δ) ^ 2) grow
-              (T.map (Tm.toLinearEquiv : EuclideanSpace ℂ (Fin L → Fin q) →ₗ[ℂ]
-                (EuclideanSpace ℂ (Jtarget → Fin q) ⊗[ℂ]
-                  EuclideanSpace ℂ ({v // v ∉ Jtarget} → Fin q)))) := by
+              (T.map Tm.toLinearEquiv.toLinearMap) := by
   classical
   intro m q ell t g epsilon Delta hq hqm hell ht hg hg1 hepsilon hepsilon1 htail hfilter
-    D L p r hpr hrL hlong Jtarget β tau U Phi Tcoord Tm Φ h0 h1 mu H hH G hmu hgap
+    D L p r hpr hrL hlong Jtarget Tm Φ h0 h1 mu H hH G hmu hgap
   let a := max p ell - ell
   let b := min r (L - ell) - ell - 1
   obtain ⟨_haEnd, _hbEnd, hab, hb, _hpp, _hpq, _hqq, _hlen,
@@ -191,10 +184,7 @@ theorem exists_independent_long_middle_actual_dg_filter_family :
     B hB v lam heigen W Tm (by
       intro Q hQ
       obtain ⟨M, hmatrix, -⟩ := hdecomp Q hQ
-      have hconj := Matrix.toEuclideanCLM_middleFirst_conjugation_of_kronecker_sum
-        tau M W _ hmatrix
-      refine ⟨M, ?_⟩
-      exact hconj)
+      exact ⟨M, Entropy.regionTensorCoordinates_conj_eq_sum_mapL Jtarget M W hmatrix⟩)
     (D ^ 2) hN eta0 eta1 upper hsep hendpoint hclosed hnorm
   let CW := fun i : Fin N ↦ Matrix.toEuclideanCLM (𝕜 := ℂ)
     (n := Jtarget → Fin q) (W i)
@@ -229,15 +219,7 @@ theorem exists_independent_long_middle_actual_dg_word_family :
       let D : ℕ := (m * ell ^ 2) ^ (22 * ell)
       ∀ (L p r : ℕ), p ≤ r → r ≤ L → 4 * ell < r - p →
       let Jtarget := interval L p r
-      let β := fun _ : Fin L ↦ Fin q
-      let tau := (ManyBody.cutEquiv β Jtarget).trans (Equiv.prodComm _ _)
-      let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ tau
-      let Phi := ((EuclideanSpace.basisFun (ManyBody.ComplConfig β Jtarget) ℂ).tensorProduct
-        (EuclideanSpace.basisFun (ManyBody.RegionConfig β Jtarget) ℂ)).repr
-      let Tcoord := U.trans Phi.symm
-      let Tm := Tcoord.trans (TensorProduct.commIsometry ℂ
-        (EuclideanSpace ℂ (ManyBody.ComplConfig β Jtarget))
-        (EuclideanSpace ℂ (ManyBody.RegionConfig β Jtarget)))
+      let Tm := Entropy.regionTensorCoordinates q Jtarget
       ∀ (Φ : ManyBody.BondInteraction L q)
         (h0 : ∀ i, 0 ≤ Φ.term i) (_h1 : ∀ i, Φ.term i ≤ 1) (mu : ℝ),
       let H : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := Φ.hamiltonian
@@ -256,20 +238,16 @@ theorem exists_independent_long_middle_actual_dg_word_family :
         ∀ (power : ℕ) (S : Submodule ℂ (EuclideanSpace ℂ (Jtarget → Fin q))) (δ : ℝ),
           Submodule.IsViable (𝕜 := ℂ) (E := EuclideanSpace ℂ (Jtarget → Fin q))
             (F := EuclideanSpace ℂ ({v // v ∉ Jtarget} → Fin q)) δ S
-            (T.map (Tm.toLinearEquiv : EuclideanSpace ℂ (Fin L → Fin q) →ₗ[ℂ]
-              (EuclideanSpace ℂ (Jtarget → Fin q) ⊗[ℂ]
-                EuclideanSpace ℂ ({v // v ∉ Jtarget} → Fin q)))) → δ < 1 →
+            (T.map Tm.toLinearEquiv.toLinearMap) → δ < 1 →
           let grow := ⨆ w : Fin power → Fin N,
             S.map ((List.ofFn (fun j ↦ F (w j))).prod : _ →ₗ[ℂ] _)
           Module.finrank ℂ grow ≤ (D ^ 2) ^ power * Module.finrank ℂ S ∧
             Submodule.IsViable (𝕜 := ℂ) (E := EuclideanSpace ℂ (Jtarget → Fin q))
               (F := EuclideanSpace ℂ ({v // v ∉ Jtarget} → Fin q))
               (Delta ^ power / (1 - δ) ^ 2) grow
-              (T.map (Tm.toLinearEquiv : EuclideanSpace ℂ (Fin L → Fin q) →ₗ[ℂ]
-                (EuclideanSpace ℂ (Jtarget → Fin q) ⊗[ℂ]
-                  EuclideanSpace ℂ ({v // v ∉ Jtarget} → Fin q)))) := by
+              (T.map Tm.toLinearEquiv.toLinearMap) := by
   intro m q ell t g epsilon Delta hq hqm hell ht hg hg1 hepsilon hepsilon1
-    htail hfilter D L p r hpr hrL hlong Jtarget β tau U Phi Tcoord Tm
+    htail hfilter D L p r hpr hrL hlong Jtarget Tm
     Φ h0 h1 mu H hH G hmu hgap
   with_reducible_and_instances
     obtain ⟨T, N, F, hN, hTG, hGT, hdim, _Kphys, _Rop,
@@ -309,15 +287,7 @@ theorem exists_independent_long_middle_actual_dg_family :
       let D : ℕ := (m * ell ^ 2) ^ (22 * ell)
       ∀ (L p r : ℕ), p ≤ r → r ≤ L → 4 * ell < r - p →
       let Jtarget := interval L p r
-      let β := fun _ : Fin L ↦ Fin q
-      let tau := (ManyBody.cutEquiv β Jtarget).trans (Equiv.prodComm _ _)
-      let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ tau
-      let Phi := ((EuclideanSpace.basisFun (ManyBody.ComplConfig β Jtarget) ℂ).tensorProduct
-        (EuclideanSpace.basisFun (ManyBody.RegionConfig β Jtarget) ℂ)).repr
-      let Tcoord := U.trans Phi.symm
-      let Tm := Tcoord.trans (TensorProduct.commIsometry ℂ
-        (EuclideanSpace ℂ (ManyBody.ComplConfig β Jtarget))
-        (EuclideanSpace ℂ (ManyBody.RegionConfig β Jtarget)))
+      let Tm := Entropy.regionTensorCoordinates q Jtarget
       ∀ (Φ : ManyBody.BondInteraction L q)
         (h0 : ∀ i, 0 ≤ Φ.term i) (_h1 : ∀ i, Φ.term i ≤ 1) (mu : ℝ),
       let H : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := Φ.hamiltonian
@@ -335,20 +305,16 @@ theorem exists_independent_long_middle_actual_dg_family :
         ∀ (S : Submodule ℂ (EuclideanSpace ℂ (Jtarget → Fin q))) (δ : ℝ),
           Submodule.IsViable (𝕜 := ℂ) (E := EuclideanSpace ℂ (Jtarget → Fin q))
             (F := EuclideanSpace ℂ ({v // v ∉ Jtarget} → Fin q)) δ S
-            (T.map (Tm.toLinearEquiv : EuclideanSpace ℂ (Fin L → Fin q) →ₗ[ℂ]
-              (EuclideanSpace ℂ (Jtarget → Fin q) ⊗[ℂ]
-                EuclideanSpace ℂ ({v // v ∉ Jtarget} → Fin q)))) → δ < 1 →
+            (T.map Tm.toLinearEquiv.toLinearMap) → δ < 1 →
           let grow := ⨆ i : Fin (D ^ 2), S.map (F i : _ →ₗ[ℂ] _)
           Module.finrank ℂ grow ≤ D ^ 2 * Module.finrank ℂ S ∧
             Submodule.IsViable (𝕜 := ℂ) (E := EuclideanSpace ℂ (Jtarget → Fin q))
               (F := EuclideanSpace ℂ ({v // v ∉ Jtarget} → Fin q))
               (Delta / (1 - δ) ^ 2) grow
-              (T.map (Tm.toLinearEquiv : EuclideanSpace ℂ (Fin L → Fin q) →ₗ[ℂ]
-                (EuclideanSpace ℂ (Jtarget → Fin q) ⊗[ℂ]
-                  EuclideanSpace ℂ ({v // v ∉ Jtarget} → Fin q)))) := by
+              (T.map Tm.toLinearEquiv.toLinearMap) := by
   classical
   intro m q ell t g epsilon Delta hq hqm hell ht hg hg1 hepsilon hepsilon1 htail hfilter
-    D L p r hpr hrL hlong Jtarget β tau U Phi Tcoord Tm Φ h0 h1 mu H hH G hmu hgap
+    D L p r hpr hrL hlong Jtarget Tm Φ h0 h1 mu H hH G hmu hgap
   obtain ⟨T, N, CW, hN, hTG, hGT, hdim, hpower⟩ :=
     exists_independent_long_middle_actual_dg_word_family m q ell t g epsilon Delta
       hq hqm hell ht hg hg1 hepsilon hepsilon1 htail hfilter
@@ -435,15 +401,7 @@ theorem exists_accuracy_long_middle_actual_dg_family :
       Real.log (D : ℝ) ≤ 22 * (A + 1) * cA / g * u ^ 3 ∧
       ∀ (L p r : ℕ), p ≤ r → r ≤ L → 4 * ell < r - p →
       let Jtarget := interval L p r
-      let β := fun _ : Fin L ↦ Fin q
-      let tau := (ManyBody.cutEquiv β Jtarget).trans (Equiv.prodComm _ _)
-      let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ tau
-      let Phi := ((EuclideanSpace.basisFun (ManyBody.ComplConfig β Jtarget) ℂ).tensorProduct
-        (EuclideanSpace.basisFun (ManyBody.RegionConfig β Jtarget) ℂ)).repr
-      let Tcoord := U.trans Phi.symm
-      let Tm := Tcoord.trans (TensorProduct.commIsometry ℂ
-        (EuclideanSpace ℂ (ManyBody.ComplConfig β Jtarget))
-        (EuclideanSpace ℂ (ManyBody.RegionConfig β Jtarget)))
+      let Tm := Entropy.regionTensorCoordinates q Jtarget
       ∀ (Φ : ManyBody.BondInteraction L q)
         (h0 : ∀ i, 0 ≤ Φ.term i) (_h1 : ∀ i, Φ.term i ≤ 1) (mu : ℝ),
       let H : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := Φ.hamiltonian
@@ -462,17 +420,13 @@ theorem exists_accuracy_long_middle_actual_dg_family :
         ∀ (S : Submodule ℂ (EuclideanSpace ℂ (Jtarget → Fin q))) (δ : ℝ),
           Submodule.IsViable (𝕜 := ℂ) (E := EuclideanSpace ℂ (Jtarget → Fin q))
             (F := EuclideanSpace ℂ ({v // v ∉ Jtarget} → Fin q)) δ S
-            (T.map (Tm.toLinearEquiv : EuclideanSpace ℂ (Fin L → Fin q) →ₗ[ℂ]
-              (EuclideanSpace ℂ (Jtarget → Fin q) ⊗[ℂ]
-                EuclideanSpace ℂ ({v // v ∉ Jtarget} → Fin q)))) → δ < 1 →
+            (T.map Tm.toLinearEquiv.toLinearMap) → δ < 1 →
           let grow := ⨆ i : Fin (D ^ 2), S.map (F i : _ →ₗ[ℂ] _)
           Module.finrank ℂ grow ≤ D ^ 2 * Module.finrank ℂ S ∧
             Submodule.IsViable (𝕜 := ℂ) (E := EuclideanSpace ℂ (Jtarget → Fin q))
               (F := EuclideanSpace ℂ ({v // v ∉ Jtarget} → Fin q))
               (Delta / (1 - δ) ^ 2) grow
-              (T.map (Tm.toLinearEquiv : EuclideanSpace ℂ (Fin L → Fin q) →ₗ[ℂ]
-                (EuclideanSpace ℂ (Jtarget → Fin q) ⊗[ℂ]
-                  EuclideanSpace ℂ ({v // v ∉ Jtarget} → Fin q)))) := by
+              (T.map Tm.toLinearEquiv.toLinearMap) := by
   classical
   obtain ⟨A, hA, hA21, _hAM, _hAlog, hall⟩ :=
     Real.exists_dg_accuracy_scalar_parameters
@@ -481,7 +435,7 @@ theorem exists_accuracy_long_middle_actual_dg_family :
   obtain ⟨hell, hmD, hD, _hlower, _hupper, _hscale, _hcount,
     hlogD, htrade, htail⟩ := hall m g (hq.trans hqm) hg hg1
   refine ⟨hell, hmD, hD, hlogD, ?_⟩
-  intro L p r hpr hrL hlong Jtarget β tau U Phi Tcoord Tm Φ h0 h1 mu H hH G hmu hgap
+  intro L p r hpr hrL hlong Jtarget Tm Φ h0 h1 mu H hH G hmu hgap
   have hellR : (21 : ℝ) ≤ (ell : ℝ) := by exact_mod_cast hell
   have hmR : (2 : ℝ) ≤ (m : ℝ) := by exact_mod_cast (hq.trans hqm)
   have hmRpos : 0 < (m : ℝ) := by linarith only [hmR]
@@ -513,78 +467,6 @@ theorem exists_accuracy_long_middle_actual_dg_family :
     rw [div_div, mul_comm (m : ℝ) 200]
   rw [herror] at hTG hGT
   refine ⟨T, Delta, F, hTG, hGT, hdim, by positivity, hsmall, ?_⟩
-  exact himprove
-
-/-- Long-middle existence of a common viable-space enlargement for an actual
-nearest-neighbour Hamiltonian. One universal parameter precedes the local
-dimension, normalized gap, chain and original bonds. The target interval may
-meet either chain endpoint. Its inward effective cuts, central trace core,
-regional energies, spectral cluster, polynomial decomposition and operator
-count are derived internally. Auxiliary long-middle case of ALVV,
-arXiv:1602.08828v2, Assumption (DG), lines 267–280, and Theorem `t:ais`,
-lines 1010–1024. This auxiliary has `0 < g ≤ 1` and middle length `> 4 ell`;
-it does not assert the arbitrary-gap or short-middle conclusion, an efficient
-central bond, or a running-time estimate. -/
-theorem exists_long_middle_actual_dg_family :
-    ∃ A : ℝ, 1 ≤ A ∧ 21 ≤ A ∧
-      ∀ (q : ℕ) (g : ℝ), 2 ≤ q → 0 < g → g ≤ 1 →
-      let u : ℝ := 1 + Real.log (q : ℝ) + Real.log (1 / g)
-      let ell : ℕ := ⌈A * u ^ 2 / g⌉₊
-      let D : ℕ := (q * ell ^ 2) ^ (22 * ell)
-      let cA : ℝ := 6 + 2 * Real.log (A + 1)
-      21 ≤ ell ∧ 2 ≤ D ∧
-      Real.log (D : ℝ) ≤ 22 * (A + 1) * cA / g * u ^ 3 ∧
-      ∀ (L p r : ℕ), p ≤ r → r ≤ L → 4 * ell < r - p →
-      let Jtarget := interval L p r
-      let β := fun _ : Fin L ↦ Fin q
-      let tau := (ManyBody.cutEquiv β Jtarget).trans (Equiv.prodComm _ _)
-      let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ tau
-      let Phi := ((EuclideanSpace.basisFun (ManyBody.ComplConfig β Jtarget) ℂ).tensorProduct
-        (EuclideanSpace.basisFun (ManyBody.RegionConfig β Jtarget) ℂ)).repr
-      let Tcoord := U.trans Phi.symm
-      let Tm := Tcoord.trans (TensorProduct.commIsometry ℂ
-        (EuclideanSpace ℂ (ManyBody.ComplConfig β Jtarget))
-        (EuclideanSpace ℂ (ManyBody.RegionConfig β Jtarget)))
-      ∀ (Φ : ManyBody.BondInteraction L q)
-        (h0 : ∀ i, 0 ≤ Φ.term i) (_h1 : ∀ i, Φ.term i ≤ 1) (mu : ℝ),
-      let H : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := Φ.hamiltonian
-      let hH : H.IsHermitian :=
-        (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
-      let G := Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues mu
-      mu ∈ spectrum ℝ H →
-      (∀ x ∈ spectrum ℝ H, x = mu ∨ mu + g ≤ x) →
-      ∃ (T : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q))) (Delta : ℝ)
-        (F : Fin (D ^ 2) → EuclideanSpace ℂ (Jtarget → Fin q) →L[ℂ]
-          EuclideanSpace ℂ (Jtarget → Fin q)),
-        Submodule.IsCloseTo (1 / 200 : ℝ) T G ∧
-        Submodule.IsCloseTo (1 / 200 : ℝ) G T ∧
-        0 < Delta ∧ (D : ℝ) ^ 12 * Delta ≤ 1 / 100000 ∧
-        ∀ (S : Submodule ℂ (EuclideanSpace ℂ (Jtarget → Fin q))) (δ : ℝ),
-          Submodule.IsViable (𝕜 := ℂ) (E := EuclideanSpace ℂ (Jtarget → Fin q))
-            (F := EuclideanSpace ℂ ({v // v ∉ Jtarget} → Fin q)) δ S
-            (T.map (Tm.toLinearEquiv : EuclideanSpace ℂ (Fin L → Fin q) →ₗ[ℂ]
-              (EuclideanSpace ℂ (Jtarget → Fin q) ⊗[ℂ]
-                EuclideanSpace ℂ ({v // v ∉ Jtarget} → Fin q)))) → δ < 1 →
-          let grow := ⨆ i : Fin (D ^ 2), S.map (F i : _ →ₗ[ℂ] _)
-          Module.finrank ℂ grow ≤ D ^ 2 * Module.finrank ℂ S ∧
-            Submodule.IsViable (𝕜 := ℂ) (E := EuclideanSpace ℂ (Jtarget → Fin q))
-              (F := EuclideanSpace ℂ ({v // v ∉ Jtarget} → Fin q))
-              (Delta / (1 - δ) ^ 2) grow
-              (T.map (Tm.toLinearEquiv : EuclideanSpace ℂ (Fin L → Fin q) →ₗ[ℂ]
-                (EuclideanSpace ℂ (Jtarget → Fin q) ⊗[ℂ]
-                  EuclideanSpace ℂ ({v // v ∉ Jtarget} → Fin q)))) := by
-  obtain ⟨A, hA, hA21, hall⟩ := exists_accuracy_long_middle_actual_dg_family
-  refine ⟨A, hA, hA21, ?_⟩
-  intro q g hq hg hg1 u ell D cA
-  obtain ⟨hell, _hqD, hD, hlogD, hfamily⟩ := hall q q g hq le_rfl hg hg1
-  refine ⟨hell, hD, hlogD, ?_⟩
-  intro L p r hpr hrL hlong Jtarget β tau U Phi Tcoord Tm Φ h0 h1 mu H hH G hmu hgap
-  obtain ⟨T, Delta, F, hTG, hGT, _hdim, hDelta, hsmall, himprove⟩ :=
-    hfamily L p r hpr hrL hlong Φ h0 h1 mu hmu hgap
-  have hq1 : (1 : ℝ) ≤ (q : ℝ) := by exact_mod_cast (by decide : 1 ≤ 2).trans hq
-  have herror : 1 / (200 * (q : ℝ)) ≤ 1 / 200 :=
-    one_div_le_one_div_of_le (by norm_num) (by linarith only [hq1])
-  refine ⟨T, Delta, F, hTG.of_le herror, hGT.of_le herror, hDelta, hsmall, ?_⟩
   exact himprove
 
 end TNLean.MPS.AreaLaw

@@ -3,11 +3,13 @@ Copyright (c) 2025 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Word.OrderedProduct
-import TNLean.MPS.Tensor.GroundSpace.GroundSpace
-import TNLean.MPS.Tensor.Words.OneSidedInverse
-import TNLean.MPS.Tensor.Words.TracePairing
-import TNLean.MPS.Tensor.Words.WordSpan
+module
+
+public import QICLean.Algebra.Word.OrderedProduct
+public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
+public import TNLean.MPS.Tensor.Words.OneSidedInverse
+public import TNLean.MPS.Tensor.Words.TracePairing
+public import TNLean.MPS.Tensor.Words.WordSpan
 
 /-!
 # Intersection property of MPS ground spaces
@@ -51,6 +53,8 @@ state of the parent Hamiltonian.
 * [MPGSC18] arXiv:1804.04964, Section 3 (one-sided inverse)
 * [FNW92] Sections 3–4
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

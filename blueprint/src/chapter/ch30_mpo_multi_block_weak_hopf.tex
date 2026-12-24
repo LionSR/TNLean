@@ -18,19 +18,16 @@ separation alone, and Theorem~\ref{thm:mpo_mixed_multiplicity_weak_hopf} with
 Corollary~\ref{cor:mpo_mixed_multiplicity_weak_hopf_parent} deduce the unblocked
 active-space weak-Hopf realization and completed enlarged gapped parent path
 for all $r\ge 1$ and arbitrary positive dependent action multiplicities
-(including the $m=1$ scalar-Gram specialization). In addition,
-Definition~\ref{def:mpo_mixed_bns_weak_hopf_predicates} and
-Theorem~\ref{thm:mpo_mixed_active_bns_weak_hopf} upgrade the dual
-boundary algebras of these active mixed-path realizations from the minimal
-integral normalization to the full Böhm--Nill--Szlachányi $C^*$-weak-Hopf
-algebra axioms, including strict non-unitality
-$\Delta_H(1_H)\neq 1_H\otimes 1_H$. For arbitrary multi-block ($s\ge 1$)
-joint-space realizations of
-Theorem~\ref{thm:mpo_joint_unital_weak_hopf_realization},
-Definition~\ref{def:mpo_joint_word_isometry},
+(including the $m=1$ scalar-Gram specialization). For arbitrary multi-block ($s\ge 1$) joint-space realizations of
+Theorem~\ref{thm:mpo_joint_unital_weak_hopf_realization}, which include these
+active realizations as the case $s=1$,
+Definitions~\ref{def:mpo_mixed_bns_weak_hopf_predicates}
+and~\ref{def:mpo_joint_word_isometry},
 Lemma~\ref{lem:mpo_joint_one_site_sector_isometry}, and
-Theorem~\ref{thm:mpo_joint_bns_weak_hopf} establish the same multi-block
-Böhm--Nill--Szlachányi axioms, eliminate the spanning-length blocked-word
+Theorem~\ref{thm:mpo_joint_bns_weak_hopf} upgrade the dual boundary algebras
+from the minimal integral normalization to the full
+Böhm--Nill--Szlachányi $C^*$-weak-Hopf algebra axioms, including strict
+non-unitality $\Delta_H(1_H)\neq 1_H\otimes 1_H$, eliminate the spanning-length blocked-word
 hypothesis by an inductive reduction to one-site ($L=1$) sector isometry, and
 characterize the first and second antipode axioms as exact equivalences with
 blocked-word sector row- and column-isometry.
@@ -597,147 +594,6 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
     \end{enumerate}
 \end{definition}
 
-\begin{theorem}[Böhm--Nill--Szlachányi $C^*$-weak-Hopf axioms for active mixed-path realizations]
-    \label{thm:mpo_mixed_active_bns_weak_hopf}
-    \leanok
-    \lean{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.weakUnit_comul,
-        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.comul_one_ne_tmul,
-        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.cstar_positivity,
-        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.weakCounit_mul_of_completeFusion,
-        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.weakCounit_mul_of_fusionDim_eq,
-        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.pullThrough_and_integral_unconditional,
-        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.pullThrough_star_involutive_and_mul,
-        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.thirdAntipode_of_isJointWordColIsometry,
-        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.dualGauge_unitaryBondGauge,
-        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.weakHopfAxioms}
-    \uses{def:mpo_mixed_bns_weak_hopf_predicates,def:mpo_joint_word_isometry,thm:mpo_mixed_multiplicity_weak_hopf,thm:mpo_joint_bns_weak_hopf}
-    Under the hypotheses of Theorem~\ref{thm:mpo_mixed_multiplicity_weak_hopf},
-    let $H=B^*$ be the dual boundary pre-bialgebra with candidate antipode
-    $T=S^*$ (for $S(X)=\sigma(X)^\dagger$), unit-block trace integral
-    $\Omega(X)=\tr(X_{e_0})$, and spanning length $L>0$.
-    \begin{enumerate}
-        \item \emph{Unconditional weak-unit laws and strict non-unitality.} The
-              dual algebra $H$ satisfies both weak-unit comultiplication laws
-              (\ref{eq:mpo_mb_bns_weak_unit_left})--(\ref{eq:mpo_mb_bns_weak_unit_right})
-              and strict non-unitality $\Delta_H(1_H)\neq 1_H\otimes 1_H$.
-        \item \emph{Unconditional antipode and integral identities.} Without
-              additional assumptions, $T$ is a coalgebra anti-homomorphism
-              obeying $\varepsilon_H\circ T=\varepsilon_H$, $T(1_H)=1_H$, and
-              $(*\circ T)^2=\id_H$, while $\Omega$ is cocommutative and
-              satisfies both right and left integral convolution identities
-              $m_H((\id_H\otimes T)\Delta_H(\Omega))=1_H$ and
-              $m_H((T\otimes\id_H)\Delta_H(\Omega))=1_H$.
-        \item \emph{Weak-counit multiplication laws.} If both endpoint fusion
-              decompositions are complete,
-              $\sum_{c,\mu}W_p^{(a,b;c,\mu)}V_p^{(a,b;c,\mu)}=I_{\chi_p(a)\chi_p(b)}$
-              for $p\in\{0,1\}$ and all $a,b\in\Fin{r}$ (automatic whenever
-              $\sum_{c}N_{ab}^c\chi_p(c)=\chi_p(a)\chi_p(b)$), then $H$
-              satisfies both weak-counit multiplication laws
-              (\ref{eq:mpo_mb_bns_weak_counit_left})--(\ref{eq:mpo_mb_bns_weak_counit_right}).
-        \item \emph{Involutive $*$-commuting algebra anti-homomorphism.} If
-              there exist unitary bond gauges $U_a$ ($U_a^\dagger U_a=I$)
-              satisfying
-              $M_a^{\dagger_{\mathrm{phys}}}=U_a M_{\bar a} U_a^\dagger$ (in
-              particular, whenever the endpoint bond similarities in the
-              dual-endpoint gauge satisfy $H_p^{(a)}=(G_p^{(a)})^\dagger$ and
-              the coupling phase $c_a$ has unit modulus) and both endpoint
-              fusion decompositions are isometric
-              ($V_p^{(a,b;c,\mu)}=(W_p^{(a,b;c,\mu)})^\dagger$), then
-              $T^2=\id_H$, $T(f^*)=T(f)^*$, and $T(fg)=T(g)T(f)$ for all
-              $f,g\in H$.
-        \item \emph{Third antipode axiom.} If the length-$L$ blocked active
-              mixed family $\{M_a^{[L]}\}$ satisfies blocked-word sector
-              column-isometry~(\ref{eq:mpo_joint_word_col_isometry}), then $T$
-              satisfies the third antipode
-              identity~(\ref{eq:mpo_mb_bns_antipode_3}).
-        \item \emph{Full $C^*$-weak-Hopf algebra axioms.} Combining complete
-              isometric endpoint fusion, unitary bond gauges $U_a$, and both
-              blocked-word sector row-isometry~(\ref{eq:mpo_joint_word_row_isometry})
-              and column-isometry~(\ref{eq:mpo_joint_word_col_isometry}) at length
-              $L$ establishes all Böhm--Nill--Szlachányi $C^*$-weak-Hopf
-              algebra axioms of
-              Definition~\ref{def:mpo_mixed_bns_weak_hopf_predicates}(3) for
-              $(H,T,\Omega)$~\cite{gap:glm23_mixed_weak_hopf_realization}.
-    \end{enumerate}
-\end{theorem}
-\begin{proof}
-    \leanok
-    \uses{def:mpo_mixed_bns_weak_hopf_predicates,thm:mpo_mixed_multiplicity_weak_hopf,lem:mpo_dual_weak_hopf_axioms,lem:mpo_dual_antipode_duality,lem:mpo_mixed_chain_compatibility}
-    Let $J$ denote the all-ones $2\times 2$ matrix on the unit block $e_0$, so
-    $\varepsilon_B(X)=\tr(JX_{e_0})$. Because every nonzero word letter on
-    $e_0$ is a single matrix unit $E_{\alpha\beta}$ by
-    (\ref{eq:mpo_mb_unit_block_word}), cyclicity of the trace yields the
-    rank-one factorization
-    $\tr(JXE_{\alpha\beta})\tr(JE_{\alpha\beta}Z)=\tr(JXE_{\alpha\beta}Z)$ for
-    all $2\times 2$ matrices $X,Z$, which proves both dual weak-counit
-    identities on spanning letters and hence
-    (\ref{eq:mpo_mb_bns_weak_unit_left})--(\ref{eq:mpo_mb_bns_weak_unit_right})
-    by Lemma~\ref{lem:mpo_dual_weak_hopf_axioms}(2). On the unit block,
-    $(P_0)_{e_0}=E_{00}$ and $(P_1)_{e_0}=E_{11}$ satisfy $P_0P_1=0$ while
-    $\varepsilon_B(P_0)=\varepsilon_B(P_1)=1$, so
-    Lemma~\ref{lem:mpo_dual_weak_hopf_axioms}(5) gives
-    $\Delta_H(1_H)\neq 1_H\otimes 1_H$, proving~(1).
-
-    For~(2), $S(X)=\sigma(X)^\dagger$ is a unital algebra anti-homomorphism on
-    $B$, so Lemma~\ref{lem:mpo_dual_antipode_duality} yields the coalgebra
-    anti-homomorphism and counit-preservation laws; checking
-    $\varepsilon_B(S(T^{(u,v)}))=\varepsilon_B(T^{(u,v)})$ on unit-block matrix
-    units gives $T(1_H)=1_H$, while involutivity of $\sigma$ and conjugate
-    transposition gives $(*\circ T)^2=\id_H$. Trace cyclicity on $e_0$ implies
-    cocommutativity of $\Omega$, and the unit-block matrix-unit
-    formula~(\ref{eq:mpo_mb_unit_block_word}) gives both row and column trace
-    identities on $e_0$, yielding the right and left integral convolution laws.
-
-    For~(3), when the endpoint fusion maps are complete (automatic when
-    $\sum_c N_{ab}^c\chi_p(c)=\chi_p(a)\chi_p(b)$, since a square left-invertible
-    matrix is right-invertible), the blockwise mixed coproduct satisfies
-    $\Delta_B(P_s)=P_s\otimes P_s$ for $s\in\{0,1\}$ and hence
-    $\Delta_B(1_B)=P_0\otimes P_0+P_1\otimes P_1$; applying
-    Lemma~\ref{lem:mpo_dual_weak_hopf_axioms}(3) yields
-    (\ref{eq:mpo_mb_bns_weak_counit_left})--(\ref{eq:mpo_mb_bns_weak_counit_right}).
-
-    For~(4), unitary bond gauges $U_a$ propagate to length-$L$ blocked words by
-    induction on $L$, showing that $\sigma$ acts on every block by entrywise
-    conjugation conjugated by $\overline{U_a}$ and therefore commutes with the
-    blockwise adjoint $X\mapsto X^\dagger$; Lemma~\ref{lem:mpo_dual_antipode_duality}
-    then gives $T^2=\id_H$ and $T(f^*)=T(f)^*$. When $H_p^{(a)}=(G_p^{(a)})^\dagger$
-    and $|c_a|=1$, the combined mixed bond gauge is directly unitary. Isometric
-    endpoint fusion implies $V_{ab}=W_{ab}^\dagger$ on the mixed fusion maps,
-    making $S$ a coalgebra anti-homomorphism and therefore $T$ an algebra
-    anti-homomorphism.
-
-    For~(5), evaluating $m_B^{(3)}\circ(S\otimes\id_B\otimes S)\circ\Delta_B^{(2)}$
-    on a spanning word letter $T^{(u,v)}$ produces
-    $\sum_{w_2}(\sum_{w_1}(M_a^{(w_1,u)})^\dagger M_a^{(w_1,w_2)})(M_a^{(v,w_2)})^\dagger$
-    on each block $a$. By column-isometry~(\ref{eq:mpo_joint_word_col_isometry}),
-    for incompatible $u$ we obtain
-    $\sum_w (M_a^{(w,u)})^\dagger M_a^{(w,u)}=0$, whence positivity implies
-    $M_a^{(v,u)}=0$ for every $v$; for compatible $u$ with right sector
-    $s=\mathrm{side}_R(u_{L-1})$, expanding
-    $\sum_w (M_a^{(w,u)}(I-(P_s)_a))^\dagger (M_a^{(w,u)}(I-(P_s)_a))=0$ via
-    (\ref{eq:mpo_joint_word_col_isometry}) and $(P_s)_a^2=(P_s)_a=(P_s)_a^\dagger$
-    forces $M_a^{(v,u)}(P_s)_a=M_a^{(v,u)}$ and hence
-    $(P_s)_a (M_a^{(v,u)})^\dagger=(M_a^{(v,u)})^\dagger$. Applying
-    Lemma~\ref{lem:mpo_dual_weak_hopf_axioms}(4) establishes
-    (\ref{eq:mpo_mb_bns_antipode_3}).
-
-    Finally, for~(6), $C^*$-positivity on $H$ holds unconditionally: for any
-    $f\in H$ with $f^*f=0$ and any length-$L$ word $v$, evaluating on the
-    diagonal spanning letter $T^{(v,v)}$ via
-    $\Delta_B(T^{(v,v)})=\sum_w T^{(v,w)}\otimes T^{(w,v)}$ and
-    $\sigma(T^{(v,w)})=T^{(w,v)}$ yields
-    $0=(f^*f)(T^{(v,v)})=\sum_w|f(T^{(w,v)})|^2$, so $f(T^{(w,v)})=0$ for all
-    $w,v$ and therefore $f=0$. Next, $\Delta_B(1_B)=P_0\otimes P_0+P_1\otimes P_1$
-    identifies $\varepsilon_t(T^{(u,v)})$ and $\varepsilon_s(T^{(u,v)})$ with
-    $\delta_{u,v}\mathbf{1}_{\mathrm{compat}(u)}P_{\mathrm{side}_L(u_0)}$ and
-    $\delta_{u,v}\mathbf{1}_{\mathrm{compat}(u)}P_{\mathrm{side}_R(u_{L-1})}$,
-    matching (\ref{eq:mpo_joint_word_row_isometry}) and
-    (\ref{eq:mpo_joint_word_col_isometry}) to give
-    (\ref{eq:mpo_mb_bns_antipode_1})--(\ref{eq:mpo_mb_bns_antipode_2}) via
-    Lemma~\ref{lem:mpo_dual_antipode_duality}; combining with (1)--(5) yields
-    the full Böhm--Nill--Szlachányi $C^*$-weak-Hopf axioms.
-\end{proof}
-
 \begin{definition}[Blocked-word sector isometries on the multi-block joint physical space]
     \label{def:mpo_joint_word_isometry}
     \leanok
@@ -925,16 +781,72 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{thm:mpo_joint_unital_weak_hopf_realization,lem:mpo_joint_one_site_sector_isometry,lem:mpo_dual_weak_hopf_axioms,lem:mpo_dual_antipode_duality}
-    By Theorem~\ref{thm:mpo_joint_unital_weak_hopf_realization}, the blocked
-    word operators on the unit label $e_0$ are the rank-one matrix units
-    $E_{\mathrm{side}_L(u_0),\mathrm{side}_R(u_{L_*-1})}$ for compatible
-    diagonal configurations $u=v$ and zero otherwise, and the length-$L_*$ word
-    tuples span $B$. Parts~(1)--(3) and the third antipode identity in~(4)
-    therefore follow by the same dual pre-bialgebra reductions as in
-    Theorem~\ref{thm:mpo_mixed_active_bns_weak_hopf}, noting in~(3) that
-    $T(fg)=T(g)T(f)$ requires only $\Delta_B(X^\dagger)=\Delta_B(X)^\dagger$
-    (which holds automatically under isometric endpoint fusion).
+    \uses{def:mpo_mixed_bns_weak_hopf_predicates,thm:mpo_joint_unital_weak_hopf_realization,lem:mpo_joint_one_site_sector_isometry,lem:mpo_dual_weak_hopf_axioms,lem:mpo_dual_antipode_duality,lem:mpo_mixed_chain_compatibility}
+    Write $L=L_*$, let $M_a^{(u,v)}=(T^{\mathrm{joint}}_a)^{[L],(u,v)}$ be the
+    block-$a$ component of the length-$L$ word letter $T^{(u,v)}$, and let $J$
+    denote the all-ones $2\times 2$ matrix on the unit block $e_0$, so
+    $\varepsilon_B(X)=\tr(JX_{e_0})$. By
+    Theorem~\ref{thm:mpo_joint_unital_weak_hopf_realization}, the length-$L$ word
+    tuples span $B$, and the word letters on $e_0$ are the rank-one matrix units
+    $E_{\mathrm{side}_L(u_0),\mathrm{side}_R(u_{L-1})}$ for compatible
+    diagonal configurations $u=v$ and zero otherwise. Hence cyclicity of the trace yields the
+    rank-one factorization
+    $\tr(JXE_{\alpha\beta})\tr(JE_{\alpha\beta}Z)=\tr(JXE_{\alpha\beta}Z)$ for
+    all $2\times 2$ matrices $X,Z$, which proves both dual weak-counit
+    identities on spanning letters and hence
+    (\ref{eq:mpo_mb_bns_weak_unit_left})--(\ref{eq:mpo_mb_bns_weak_unit_right})
+    by Lemma~\ref{lem:mpo_dual_weak_hopf_axioms}(2). On the unit block,
+    $(P_0)_{e_0}=E_{00}$ and $(P_1)_{e_0}=E_{11}$ satisfy $P_0P_1=0$ while
+    $\varepsilon_B(P_0)=\varepsilon_B(P_1)=1$, so
+    Lemma~\ref{lem:mpo_dual_weak_hopf_axioms}(5) gives
+    $\Delta_H(1_H)\neq 1_H\otimes 1_H$. Next, $S(X)=\sigma(X)^\dagger$ is a unital algebra anti-homomorphism on
+    $B$, so Lemma~\ref{lem:mpo_dual_antipode_duality} yields the coalgebra
+    anti-homomorphism and counit-preservation laws; checking
+    $\varepsilon_B(S(T^{(u,v)}))=\varepsilon_B(T^{(u,v)})$ on unit-block matrix
+    units gives $T(1_H)=1_H$, while involutivity of $\sigma$ and conjugate
+    transposition gives $(*\circ T)^2=\id_H$. Trace cyclicity on $e_0$ implies
+    cocommutativity of $\Omega$, and the unit-block matrix units give both row
+    and column trace identities on $e_0$, yielding the right and left integral
+    convolution laws. For $C^*$-positivity, let $f\in H$ with $f^*f=0$ and let
+    $v$ be a length-$L$ word. Evaluating on the diagonal spanning letter
+    $T^{(v,v)}$ via $\Delta_B(T^{(v,v)})=\sum_w T^{(v,w)}\otimes T^{(w,v)}$ and
+    $\sigma(T^{(v,w)})=T^{(w,v)}$ yields
+    $0=(f^*f)(T^{(v,v)})=\sum_w|f(T^{(w,v)})|^2$, so $f(T^{(w,v)})=0$ for all
+    $w,v$ and therefore $f=0$. This proves~(1).
+
+    For~(2), when the endpoint fusion maps are complete (automatic when
+    $\sum_c N_{ab}^c\chi_p(c)=\chi_p(a)\chi_p(b)$, since a square left-invertible
+    matrix is right-invertible), the blockwise mixed coproduct satisfies
+    $\Delta_B(P_s)=P_s\otimes P_s$ for $s\in\{0,1\}$ and hence
+    $\Delta_B(1_B)=P_0\otimes P_0+P_1\otimes P_1$; applying
+    Lemma~\ref{lem:mpo_dual_weak_hopf_axioms}(3) yields
+    (\ref{eq:mpo_mb_bns_weak_counit_left})--(\ref{eq:mpo_mb_bns_weak_counit_right}).
+
+    For~(3), unitary bond gauges $U_a$ propagate to length-$L$ blocked words by
+    induction on $L$, showing that $\sigma$ acts on every block by entrywise
+    conjugation conjugated by $\overline{U_a}$ and therefore commutes with the
+    blockwise adjoint $X\mapsto X^\dagger$; Lemma~\ref{lem:mpo_dual_antipode_duality}
+    then gives $T^2=\id_H$ and $T(f^*)=T(f)^*$. When $H_p^{(a)}=(G_p^{(a)})^\dagger$
+    and $|c_a|=1$, the combined mixed bond gauge is directly unitary. If
+    $\Delta_B(X^\dagger)=\Delta_B(X)^\dagger$, then $S$ is a coalgebra
+    anti-homomorphism and therefore $T$ an algebra anti-homomorphism; isometric
+    endpoint fusion implies this, since then $V_{ab}=W_{ab}^\dagger$ on the mixed
+    fusion maps.
+
+    For the third antipode identity in~(4), evaluating $m_B^{(3)}\circ(S\otimes\id_B\otimes S)\circ\Delta_B^{(2)}$
+    on a spanning word letter $T^{(u,v)}$ produces
+    $\sum_{w_2}(\sum_{w_1}(M_a^{(w_1,u)})^\dagger M_a^{(w_1,w_2)})(M_a^{(v,w_2)})^\dagger$
+    on each block $a$. By column-isometry~(\ref{eq:mpo_joint_word_col_isometry}),
+    for incompatible $u$ we obtain
+    $\sum_w (M_a^{(w,u)})^\dagger M_a^{(w,u)}=0$, whence positivity implies
+    $M_a^{(v,u)}=0$ for every $v$; for compatible $u$ with right sector
+    $s=\mathrm{side}_R(u_{L-1})$, expanding
+    $\sum_w (M_a^{(w,u)}(I-(P_s)_a))^\dagger (M_a^{(w,u)}(I-(P_s)_a))=0$ via
+    (\ref{eq:mpo_joint_word_col_isometry}) and $(P_s)_a^2=(P_s)_a=(P_s)_a^\dagger$
+    forces $M_a^{(v,u)}(P_s)_a=M_a^{(v,u)}$ and hence
+    $(P_s)_a (M_a^{(v,u)})^\dagger=(M_a^{(v,u)})^\dagger$. Applying
+    Lemma~\ref{lem:mpo_dual_weak_hopf_axioms}(4) establishes
+    (\ref{eq:mpo_mb_bns_antipode_3}).
 
     For the exact equivalences in~(4), complete endpoint fusion gives
     $\Delta_B(1_B)=P_0\otimes P_0+P_1\otimes P_1$. Dualizing via
@@ -1976,7 +1888,7 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:normal_tensor_gram_rigidity,thm:glm_boundary_multiplicity_gauge,thm:mpdo_complete_zipper_of_compression_blocked}
+    \uses{thm:normal_tensor_gram_rigidity,thm:glm_boundary_multiplicity_gauge,thm:normal_blocks_simultaneous_span}
     For~(1), assembling the block matrix $\mathcal O_{(i,\alpha),(j,\beta)}=(O^{i,j})_{\alpha,\beta}$
     turns row and column unitarity into $\mathcal O\mathcal O^\dagger=\Id$ and
     $\mathcal O^\dagger\mathcal O=\Id$, which are equivalent on finite-dimensional
@@ -1999,7 +1911,7 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
     $X O_{c_2}^{i,j}=O_{c_1}^{i,j}X$. Normality and pairwise gauge-phase
     separation (via Lemmas~\ref{thm:normal_tensor_gram_rigidity},
     \ref{thm:glm_boundary_multiplicity_gauge}, and
-    \ref{thm:mpdo_complete_zipper_of_compression_blocked}) force $X=0$ when
+    \ref{thm:normal_blocks_simultaneous_span}) force $X=0$ when
     $c_1\neq c_2$ and $X=(H^F_{a,b,c})_{\mu_1,\mu_2}\Id_{\chi_c}$ when
     $c_1=c_2=c$ (evaluating the scalar via the normalized trace). Linear
     independence of $\{W^F_{ab;c,\mu}\}_\mu$ (witnessed by $V^F_{ab;c,\nu}$)
@@ -2173,7 +2085,7 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{lem:mpo_automatic_periodic_adjoint_and_noniso_l,thm:gauge_invariance_normal,lem:gauge_phase_equiv_transport_same_dimension,lem:asymex_ising_fusion_similarity}
+    \uses{lem:mpo_automatic_periodic_adjoint_and_noniso_l,thm:gauge_invariance_normal,lem:asymex_ising_fusion_similarity}
     For~(1), word evaluation conjugates by $X^{-1}(\cdot)X$, so cyclicity of
     the trace preserves $O^{(L)}_O$ for every $L\ge 0$ (and hence
     periodic adjoint duality); similarity preserves both the matrix algebra
@@ -2553,13 +2465,21 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{lem:mpo_joint_weighted_prebialgebra,lem:mpo_joint_mixed_path_gap,lem:mpo_joint_open_endpoint_gap,thm:mpo_joint_both_periodic_endpoints,thm:mpo_joint_one_site_span,thm:mpo_joint_mixed_span,thm:mpo_joint_mixed_interior_support,thm:mpo_joint_inserted_injective,thm:mpo_joint_inserted_open_kernel,thm:mpo_joint_periodic_gap,thm:mpo_joint_endpoint_swap_periodic,thm:continuous_injective_range_projector,thm:mpo_mixed_interior,thm:spt_normalized_bond_interpolation,thm:block_sum_local_ground_space,thm:block_ground_space_continuity,thm:block_strict_knabe_window_simultaneous_injectivity,thm:mpo_mixed_open_gap_continuity,thm:parent_hamiltonian_gap_from_open_knabe_block,lem:compact_uniform_pos_nat_bounds}
+    \uses{lem:mpo_joint_weighted_prebialgebra, lem:mpo_joint_mixed_path_gap,
+        lem:mpo_joint_open_endpoint_gap, thm:mpo_joint_both_periodic_endpoints,
+        thm:mpo_joint_one_site_span, thm:mpo_joint_mixed_span,
+        thm:mpo_joint_mixed_interior_support, thm:mpo_joint_inserted_injective,
+        thm:mpo_joint_inserted_open_kernel, thm:mpo_joint_periodic_gap,
+        thm:mpo_joint_endpoint_swap_periodic, thm:mpo_mixed_interior,
+        thm:spt_normalized_bond_interpolation, thm:block_sum_local_ground_space,
+        thm:block_ground_space_continuity, thm:mpo_mixed_open_gap_continuity,
+        thm:parent_hamiltonian_gap_from_open_knabe_block}
     For~(1), scaling each letter $C_x^p$ by the nonzero scalar $s_w(p)$ pulls
     out $\prod_{t=0}^{L-1} s_w(\sigma_t)$ from both inserted and ordinary word
     products, giving the $S_w^{\otimes L}$ factorizations and preserving
     simultaneous one-site spanning of $C_w$ and of $A_w(\gamma)$ on $(0,1)$.
     Applying Lemmas~\ref{thm:mpo_joint_inserted_injective},
-    \ref{thm:continuous_injective_range_projector},
+    \cite[``Continuity of injective range projectors'']{QICLean2026Blueprint},
     and~\ref{thm:mpo_joint_mixed_interior_support} to $C_w$ yields constant
     boundary rank, continuity of $\gamma\mapsto h_w(\gamma)$ on $\R$, and
     agreement with the canonical two-site parent interaction on $(0,1)$.
@@ -2602,12 +2522,12 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
     Lemma~\ref{thm:block_ground_space_continuity}. When $s=0$, $C_w=C$ reduces
     the gap to Lemma~\ref{lem:mpo_joint_mixed_path_gap}(4); when $s>0$, strict
     open-chain windows at $\gamma\in\{0,1\}$ (from~(2)) and on $(0,1)$ (from
-    Lemma~\ref{thm:block_strict_knabe_window_simultaneous_injectivity}) combine
+    Lemma~\ref{thm:block_strict_open_windows}) combine
     with open-kernel continuity (Lemma~\ref{thm:mpo_joint_inserted_open_kernel}),
     the Knabe criterion
     (Lemma~\ref{thm:parent_hamiltonian_gap_from_open_knabe_block}), endpoint
     periodic gaps, and compactness of $[0,1]$
-    (Lemma~\ref{lem:compact_uniform_pos_nat_bounds}) to yield a single uniform
+    (Lemma~\cite[``Uniform bounds from local bounds on a compact set'']{QICLean2026Blueprint}) to yield a single uniform
     periodic gap $\delta>0$ for all $\gamma\in[0,1]$ and all $N\ge 2$.
 \end{proof}
 
@@ -2862,7 +2782,15 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{thm:mpo_nonunital_wha_isometric_lift,thm:glm_wha_integral_normalization,def:glm_wha_average,thm:mpo_enlarged_nonunital_wha,lem:mpo_joint_weighted_prebialgebra,lem:mpo_joint_weighted_mixed_path_gap,thm:mpo_joint_weighted_completed_parent,lem:mpo_joint_isometric_obstruction_and_transport,thm:spt_physical_embedding_boundary,lem:mpo_joint_block_sum_and_spanning,lem:mpo_mixed_block_sum_assembly,thm:mpo_physical_basis_action,thm:glm_boundary_periodic_expansions,thm:mpug_action_tensor_periodic,thm:block_ground_space_continuity,thm:mpo_isometry_inactive_bound,thm:mpo_isometry_positive_kernel,thm:mpo_isometry_positive_gap,thm:continuous_injective_range_projector}
+    \uses{thm:mpo_nonunital_wha_isometric_lift, thm:glm_wha_integral_normalization,
+        def:glm_wha_average, thm:mpo_enlarged_nonunital_wha, lem:mpo_joint_weighted_prebialgebra,
+        lem:mpo_joint_weighted_mixed_path_gap, thm:mpo_joint_weighted_completed_parent,
+        lem:mpo_joint_isometric_obstruction_and_transport, thm:spt_physical_embedding_boundary,
+        lem:mpo_joint_block_sum_and_spanning, lem:mpo_mixed_block_sum_assembly,
+        thm:mpo_physical_basis_action, thm:glm_boundary_periodic_expansions,
+        thm:mpug_action_tensor_periodic, thm:block_ground_space_continuity,
+        thm:mpo_isometry_inactive_bound, thm:mpo_isometry_positive_kernel,
+        thm:mpo_isometry_positive_gap}
     Part~(1) combines Theorem~\ref{thm:mpo_nonunital_wha_isometric_lift},
     Theorem~\ref{thm:mpo_joint_weighted_completed_parent}(1)--(2), and
     Lemma~\ref{lem:mpo_joint_isometric_obstruction_and_transport}(1)--(2), with
@@ -2897,7 +2825,7 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
     Lemma~\ref{lem:mpo_joint_weighted_mixed_path_gap}(3) yield injectivity of
     the lifted periodic block-state map for all $N\ge 1$, giving constant
     dimension $s$ and continuous ground-space projection via
-    Lemma~\ref{thm:continuous_injective_range_projector}. Applying
+    Lemma~\cite[``Continuity of injective range projectors'']{QICLean2026Blueprint}. Applying
     Lemma~\ref{thm:mpo_isometry_positive_gap} to the active uniform gap
     $\delta_{\mathrm{act}}>0$ of
     Lemma~\ref{lem:mpo_joint_weighted_mixed_path_gap}(3) gives the uniform gap

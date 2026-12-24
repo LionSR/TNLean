@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
-import TNLean.MPS.Examples.CZX.Gauging.CZXActionTensors
-import TNLean.MPS.Examples.CZX.Gauging.CZXFusionTensors
-import TNLean.MPS.Examples.CZX.Gauging.CZXTensor
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorCohomology
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorOrderTwo
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocks
+module
+
+public import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
+public import TNLean.MPS.Examples.CZX.Gauging.CZXActionTensors
+public import TNLean.MPS.Examples.CZX.Gauging.CZXFusionTensors
+public import TNLean.MPS.Examples.CZX.Gauging.CZXTensor
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorCohomology
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorOrderTwo
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocks
 
 /-!
 # The anomaly and the L-symbols of the blocked CZX matrix product unitary
@@ -61,6 +63,8 @@ is the same for both. Documented in
   of fusion and action tensors, and `MPOTensor.CZX.lSymbol_ratio_mul_omega_eq_neg_one`: that
   ratio times `ω(g,e,g)` is `-1`.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -165,7 +169,7 @@ lines 1403--1498 and 2000--2037, specialized in lines 4671--4689. -/
 def fusionData : family.FusionData :=
   GroupFamily.FusionData.orderTwo (idTensor 4) tensor fusionV fusionW
     (by rw [mulTensor_idTensor_left]; rfl) (by rw [mulTensor_idTensor_left]; rfl)
-    (by rw [mulTensor_idTensor_right]; rfl) fusion_isReduction_idTensor
+    (by rw [mulTensor_idTensor_right]; rfl) (by exact fusion_isReduction_idTensor)
 
 /-! ### The anomaly -/
 

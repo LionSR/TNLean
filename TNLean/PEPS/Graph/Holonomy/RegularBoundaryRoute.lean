@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Holonomy.RegularRegionCycleHolonomy
-import TNLean.PEPS.Graph.Region.InjectiveRegion
+module
+
+public import TNLean.PEPS.Graph.Holonomy.RegularRegionCycleHolonomy
+public import TNLean.PEPS.Graph.Region.InjectiveRegion
 
 /-!
 # Actual boundary routes through two region trees
@@ -25,6 +27,8 @@ lines 1622–1647, and accessible complement cycle records, lines 1935–1990.
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -51,7 +55,8 @@ theorem regularWalkHolonomy_inducedWalk (R : Finset V) (u : Edge Γ → G)
     rw [SimpleGraph.Walk.map_cons, regularWalkHolonomy_cons,
       regularWalkHolonomy_cons, ih, hstep]
 
-private def regionTreeHom (R : Finset V) (T : SimpleGraph {v : V // v ∈ R})
+/-- The inclusion of a tree in a region into the whole graph. -/
+def regionTreeHom (R : Finset V) (T : SimpleGraph {v : V // v ∈ R})
     (hT : T ≤ Γ.induce (R : Set V)) : T →g Γ where
   toFun := Subtype.val
   map_rel' := fun {_ _} h => hT h

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.FusionRing
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionHaarCointegral
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionPointwisePhaseClassification
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.FusionRing
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionHaarCointegral
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionPointwisePhaseClassification
 
 /-!
 # Unconditional fusion-category phase invariance and arbitrary-multiplicity classification
@@ -40,15 +42,14 @@ Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §§3 & 5 (`defph
 1240–1692); `docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 open Filter Topology ManyBody MPOTensor MPSTensor MPTensor
 open scoped BigOperators Matrix ComplexOrder MatrixOrder Kronecker
 
 namespace MPSTensor.MPOSymmetry
-
-local macro:70 lhs:term:70 " *ₘ " rhs:term:71 : term =>
-  `(@HMul.hMul _ _ _ Matrix.instHMulOfFintypeOfMulOfAddCommMonoid $lhs $rhs)
 
 /-! ### Fusion-ring multiplicities and automatic unitary gauge upgrade -/
 

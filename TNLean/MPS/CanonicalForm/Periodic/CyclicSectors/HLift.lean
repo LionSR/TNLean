@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.OrbitSum
-import QICLean.Channel.Schwarz.Basic
-import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
-import QICLean.Channel.Irreducible.Growth.KernelDescent
-import QICLean.Channel.Peripheral.Irreducible.SectorPrimitivity
+module
+
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.OrbitSum
+public import QICLean.Channel.Schwarz.Basic
+public import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
+public import QICLean.Channel.Irreducible.Growth.KernelDescent
+public import QICLean.Channel.Peripheral.Irreducible.SectorPrimitivity
 
 /-!
 # Sector irreducibility: the `hLift` construction
@@ -33,8 +35,8 @@ of fixed elements supported on cyclic sectors.
   projections are sent to projections under the one-step dynamics.
 * `sectorFixedPointAlgebraRigidity_of_irreducible_cyclicDecomp` — in the
   irreducible trace-preserving cyclic setting, this rigidity is automatic.
-* `hLift_cyclicDecomp_mps_of_sectorFixedPointAlgebraRigidity` — both former
-  abstract inputs are replaced by `SectorFixedPointAlgebraRigidity`.
+* `hLift_cyclicDecomp_mps_of_sectorFixedPointAlgebraRigidity` — the lift
+  from `SectorFixedPointAlgebraRigidity` alone.
 * `hLift_cyclicDecomp_mps` and
   `isIrreducibleOnCorner_of_cyclic_decomp_mps` — unconditional MPS
   orbit-lift and sector-irreducibility theorems for the cyclic decomposition
@@ -44,6 +46,8 @@ of fixed elements supported on cyclic sectors.
 
 matrix product states, cyclic sectors, irreducibility
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder MatrixOrder
 open Matrix Finset Complex
@@ -205,11 +209,10 @@ theorem recover_supported_from_orbitSumProjection
 
 /-- Wolf-style fixed-point-algebra rigidity on cyclic sectors.
 
-For each sector projection `P k`, the one-step dynamics `T` is multiplicative on the
-algebra of `T^m`-fixed elements supported on that sector. This is the single structured
-hypothesis suggested by `lem:bdcf`: once combined with `hFixUpgrade_of_peripheral`, it
-replaces the former pair of abstract inputs `hProjStep` and `hFixUpgrade` in the
-orbit-sum lift. -/
+For each sector projection `P k`, the one-step dynamics `T` is multiplicative on the algebra of
+`T^m`-fixed elements supported on that sector. This is the single structured hypothesis
+suggested by `lem:bdcf`: combined with `hFixUpgrade_of_peripheral`, it gives the hypotheses
+`hProjStep` and `hFixUpgrade` of the orbit-sum lift. -/
 def SectorFixedPointAlgebraRigidity
     [NeZero m] (T : MatrixEnd D) (P : Fin m → MatrixAlg D) : Prop :=
   ∀ k : Fin m, ∀ X Y : MatrixAlg D,
@@ -535,10 +538,9 @@ theorem hLift_cyclicDecomp_mps_of_sectorFixedPointAlgebraRigidity
       rw [hR1] at this
       simpa [(hPproj k).2] using this.symm
 
-
 /-- Unconditional orbit-sum lift for irreducible trace-preserving cyclic decompositions.
 
-The former abstract rigidity input is supplied automatically by
+The rigidity hypothesis is supplied by
 `sectorFixedPointAlgebraRigidity_of_irreducible_cyclicDecomp`. -/
 theorem hLift_cyclicDecomp_mps
     [NeZero D] [NeZero m]

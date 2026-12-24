@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Algebra.Polynomial.Coeff
-import Mathlib.Analysis.SpecialFunctions.Complex.Log
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import TNLean.PEPS.Examples.AKLT
+module
+
+public import Mathlib.Algebra.Polynomial.Coeff
+public import Mathlib.Analysis.SpecialFunctions.Complex.Log
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import TNLean.PEPS.Examples.AKLT
 
 /-!
 # Spin-2 AKLT tensor, irreducible SU(2) representation, and torus parent Hamiltonian
@@ -23,6 +25,9 @@ annihilation of `akltSpin2PEPS` by \(H_{\mathrm{AKLT}}\) (no uniqueness claim).
 assume torus periods \(\ge 3\) (`stateCoeff_akltPEPS`;
 `docs/paper-gaps/rmp_peps_examples_small_torus.tex`).
 -/
+
+@[expose] public section
+
 open scoped Kronecker ComplexOrder
 open Matrix ManyBody
 namespace TNLean.PEPS
@@ -32,7 +37,10 @@ local notation "M5" => Matrix (Fin 5) (Fin 5) ℂ
 local notation "SU2" => Matrix.specialUnitaryGroup (Fin 2) ℂ
 
 /-! ### Orthonormal spin-2 isometry and compressed `d = 5` AKLT PEPS -/
-private noncomputable def weightIsometry {α : Type} [Fintype α] (n : ℕ) (w : α → ℕ) :
+
+/-- The isometry from the symmetric space of dimension `n + 1` into the configurations graded by the
+weight `w`. -/
+noncomputable def weightIsometry {α : Type} [Fintype α] (n : ℕ) (w : α → ℕ) :
     Matrix α (Fin (n + 1)) ℂ := Matrix.of fun s m =>
   if w s = m.val then (Real.sqrt (Nat.choose n m.val : ℝ) : ℂ)⁻¹ else 0
 private theorem weightIsometry_conjTranspose_apply {α : Type} [Fintype α] (n : ℕ) (w : α → ℕ)
@@ -189,7 +197,7 @@ noncomputable def spinTwoRep : SU2 →* Matrix.unitaryGroup (Fin 5) ℂ where
   toFun U := ⟨spinTwoRepMatrix U.val, Matrix.mem_unitaryGroup_iff'.mpr <| by
     rw [star_eq_conjTranspose, spinTwoRepMatrix_conjTranspose, ← spinTwoRepMatrix_mul,
       ← star_eq_conjTranspose, Matrix.mem_unitaryGroup_iff'.mp U.property.1, spinTwoRepMatrix_one]⟩
-  map_one' := Subtype.ext spinTwoRepMatrix_one
+  map_one' := Subtype.ext (by exact spinTwoRepMatrix_one)
   map_mul' U W := Subtype.ext (spinTwoRepMatrix_mul U.val W.val)
 /-- `SU(2)` intertwining: \(D^{(2)}(U) A^{(2)} = A^{(2)} (U \otimes U \otimes \bar U \otimes
 \bar U)\). -/
@@ -459,17 +467,18 @@ theorem spinTwoRep_irreducible (W : Submodule ℂ (Fin 5 → ℂ))
 
 /-! ### Eight-qubit symmetric projector and spin-4 two-site bond projector -/
 
-private abbrev Leg8 := Leg4 × Leg4
-private def kron8 (U : M2) : Matrix Leg8 Leg8 ℂ :=
+/-- The eight virtual spins of two neighbouring sites. -/
+abbrev PairLegs := Leg4 × Leg4
+private def kron8 (U : M2) : Matrix PairLegs PairLegs ℂ :=
   legKronecker (fun _ => U) ⊗ₖ legKronecker (fun _ => U)
 /-- Eight-qubit Hamming weight, weight-class cardinality, and symmetric projector
 \(\bigl(\Pi_{\mathrm{sym}}^{(8)}\bigr)_{p, q} = \binom{8}{|p|}^{-1} \delta_{|p|, |q|}\). -/
 def pairWeight (p : Leg4 × Leg4) : ℕ := legWeight p.1 + legWeight p.2
-private theorem pairWeight_lt_nine (p : Leg8) : pairWeight p < 9 := by
+private theorem pairWeight_lt_nine (p : PairLegs) : pairWeight p < 9 := by
   have := legWeight_lt_five p.1; have := legWeight_lt_five p.2; rw [pairWeight]; omega
 theorem card_pairWeight_eq (k : Fin 9) : (Finset.univ.filter fun p : Leg4 × Leg4 =>
     pairWeight p = k.val).card = Nat.choose 8 k.val := by revert k; decide +kernel
-noncomputable def symProjectorEight : Matrix Leg8 Leg8 ℂ := Matrix.of fun p q =>
+noncomputable def symProjectorEight : Matrix PairLegs PairLegs ℂ := Matrix.of fun p q =>
   if pairWeight p = pairWeight q then (Nat.choose 8 (pairWeight q) : ℂ)⁻¹ else 0
 private theorem symProjectorEight_eq_weightIsometry : symProjectorEight =
     weightIsometry 8 pairWeight * (weightIsometry 8 pairWeight)ᴴ :=
@@ -527,14 +536,14 @@ private theorem legPoly_eq (U : M2) (s : Leg4) : (∑ t : Leg4, C (legKronecker 
 theorem symProjectorEight_mul_legKronecker (U : M2) :
     symProjectorEight * (legKronecker (fun _ => U) ⊗ₖ legKronecker (fun _ => U)) =
       (legKronecker (fun _ => U) ⊗ₖ legKronecker (fun _ => U)) * symProjectorEight := by
-  let W (k : ℕ) := Finset.univ.filter fun r : Leg8 => pairWeight r = k
+  let W (k : ℕ) := Finset.univ.filter fun r : PairLegs => pairWeight r = k
   let c8 (k : ℕ) : ℂ := (Nat.choose 8 k : ℂ)⁻¹
   have h8 (V : M2) (q₁ q₂ : Leg4) (k : ℕ) : ∑ r ∈ W k, kron8 V (q₁, q₂) r =
       (legPoly V 1 ^ pairWeight (q₁, q₂) * legPoly V 0 ^ (8 - pairWeight (q₁, q₂))).coeff k := by
     have ha := legWeight_lt_five q₁; have hb := legWeight_lt_five q₂
-    rw [← show (∑ r : Leg8, C (kron8 V (q₁, q₂) r) * X ^ pairWeight r) =
+    rw [← show (∑ r : PairLegs, C (kron8 V (q₁, q₂) r) * X ^ pairWeight r) =
         legPoly V 1 ^ pairWeight (q₁, q₂) * legPoly V 0 ^ (8 - pairWeight (q₁, q₂)) by
-      rw [show (∑ r : Leg8, C (kron8 V (q₁, q₂) r) * X ^ pairWeight r) =
+      rw [show (∑ r : PairLegs, C (kron8 V (q₁, q₂) r) * X ^ pairWeight r) =
           (∑ r₁, C (legKronecker (fun _ => V) q₁ r₁) * X ^ legWeight r₁) *
           (∑ r₂, C (legKronecker (fun _ => V) q₂ r₂) * X ^ legWeight r₂) by
         rw [Fintype.sum_prod_type, Finset.sum_mul]; refine Finset.sum_congr rfl fun r₁ _ => ?_
@@ -545,18 +554,18 @@ theorem symProjectorEight_mul_legKronecker (U : M2) :
       ← lcoeff_apply, map_sum, Finset.sum_filter]
     exact Finset.sum_congr rfl fun r _ => by
       rw [lcoeff_apply, coeff_C_mul_X_pow]; by_cases h : pairWeight r = k <;> simp [h, Ne.symm]
-  have hrow (V : M2) (k l : Fin 9) (q : Leg8) (hq : pairWeight q = k.val) :
+  have hrow (V : M2) (k l : Fin 9) (q : PairLegs) (hq : pairWeight q = k.val) :
       ∑ p' ∈ W k.val, ∑ r ∈ W l.val, kron8 V p' r = (Nat.choose 8 k.val : ℂ) *
         ∑ r ∈ W l.val, kron8 V q r := by
     rw [Finset.sum_congr rfl fun p' hp' => show _ = ∑ r ∈ W l.val, kron8 V q r by
       rw [h8, h8, (Finset.mem_filter.mp hp').2, hq], Finset.sum_const, nsmul_eq_mul,
       card_pairWeight_eq k]
-  have htr (a b : Leg8) : kron8 U a b = kron8 Uᵀ b a := by simp [kron8, legKronecker]
+  have htr (a b : PairLegs) : kron8 U a b = kron8 Uᵀ b a := by simp [kron8, legKronecker]
   change symProjectorEight * kron8 U = kron8 U * symProjectorEight
   ext p q; simp only [Matrix.mul_apply, symProjectorEight, of_apply]
   let a : Fin 9 := ⟨pairWeight p, pairWeight_lt_nine p⟩
   let b : Fin 9 := ⟨pairWeight q, pairWeight_lt_nine q⟩
-  have hfilt (k : Fin 9) (f : Leg8 → ℂ) : (∑ r, (if pairWeight r = k.val then c8 k.val else 0) *
+  have hfilt (k : Fin 9) (f : PairLegs → ℂ) : (∑ r, (if pairWeight r = k.val then c8 k.val else 0) *
       f r) = c8 k.val * ∑ r ∈ W k.val, f r := by
     rw [Finset.mul_sum, Finset.sum_filter]
     exact Finset.sum_congr rfl fun r _ => by by_cases hr : pairWeight r = k.val <;> simp [hr]

@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Torus.Window.PhysicalOperation
-import TNLean.PEPS.FundamentalTheorem.Torus.Window.BondUniform
-import TNLean.PEPS.FundamentalTheorem.Torus.Window.FamilyCrossing
-import TNLean.PEPS.FundamentalTheorem.Torus.Window.BondInsertedRegion
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Torus.Window.PhysicalOperation
+public import TNLean.PEPS.FundamentalTheorem.Torus.Window.BondUniform
+public import TNLean.PEPS.FundamentalTheorem.Torus.Window.FamilyCrossing
+public import TNLean.PEPS.FundamentalTheorem.Torus.Window.BondInsertedRegion
 
 /-!
 # One virtual operation on the staircase window family
@@ -53,6 +55,8 @@ It also contains the following results.
   two-dimensional corollary and proof sketch at lines 2297--2444 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964).
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 open scoped BigOperators Matrix
@@ -131,9 +135,9 @@ noncomputable def interiorBondInsertedRegionInsert (A : Tensor G d) (R : Finset 
     (e : Edge G) (hends : e.val.1 ∈ R ∧ e.val.2 ∈ R)
     (X : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ) :
     RegionInsert (G := G) (d := d) A R :=
-  let hsub : edgeLeftVertices e ⊆ R := edgeLeftVertices_subset_of_mem e hends.1
+  let hsub : edgeLeftVertices e ⊆ R := by exact edgeLeftVertices_subset_of_mem e hends.1
   let hbd : ManyBody.IsRegionBoundaryEdge (G := G) (edgeLeftVertices e) e :=
-    isRegionBoundaryEdge_edgeLeftVertices e
+    by exact isRegionBoundaryEdge_edgeLeftVertices e
   fun ν σ ↦
     (regionInteriorBondProd (G := G) A R : ℂ) *
       (regionInteriorBondProd (G := G) A (edgeLeftVertices e) : ℂ)⁻¹ *

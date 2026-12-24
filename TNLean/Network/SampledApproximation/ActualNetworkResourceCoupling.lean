@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Circuit.Party.Compression.PartialExpansion.CorrectedCost
-import QICLean.Circuit.Party.Source.Locations
-import TNLean.Network.DistributedContraction.DistributedOperatorContraction
-import QICLean.Circuit.Party.Compression.GateExpansion.ReplacementBounds
-import TNLean.Network.DistributedContraction.SourceNetworkDimensions
+module
+
+public import QICLean.Circuit.Party.Compression.PartialExpansion.CorrectedCost
+public import QICLean.Circuit.Party.Source.Locations
+public import TNLean.Network.DistributedContraction.DistributedOperatorContraction
+public import QICLean.Circuit.Party.Compression.GateExpansion.ReplacementBounds
+public import TNLean.Network.DistributedContraction.SourceNetworkDimensions
 
 /-!
 # Original resource bounds for the actual sampled contraction
@@ -34,6 +36,8 @@ thm:compression; Theorem 5.2 and its proof.
 Manuscript revision: openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a.
 Independently formalized; no upstream Lean proof text reused.
 -/
+
+@[expose] public section
 
 noncomputable section
 

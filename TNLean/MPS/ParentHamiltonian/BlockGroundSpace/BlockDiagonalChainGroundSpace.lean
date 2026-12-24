@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
-import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
+module
+
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
+public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
 
 /-!
 # Chain constraints for block-diagonal tensors
@@ -17,6 +19,8 @@ import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
 * `MPSTensor.bntMPSVectorSpan_le_ker_parentHamiltonian_toTensorFromBlocks`: the periodic
   vectors of the blocks have zero energy.
 -/
+
+@[expose] public section
 
 open MPTensor
 

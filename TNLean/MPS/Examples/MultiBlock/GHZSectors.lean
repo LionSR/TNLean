@@ -3,8 +3,10 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.Algebra.ComplexOfInt
-import TNLean.MPS.FundamentalTheorem.Compression.AssemblyLemmas
+module
+
+public import TNLean.Algebra.ComplexOfInt
+public import TNLean.MPS.FundamentalTheorem.Compression.AssemblyLemmas
 
 /-!
 # GHZ sectors: an upper-triangular tensor generating the GHZ state
@@ -49,18 +51,20 @@ compression datum instantiates Theorem 7.7 (`thm:p5-asymmetric-compression`) of
 verification records, not the source.
 -/
 
+@[expose] public section
+
 open scoped Matrix
 
 namespace MPSTensor
 
 /-- The physical alphabet index type of Example B. -/
-private abbrev GHZIx : Type := Fin 2
+abbrev GHZIx : Type := Fin 2
 
 /-- The target slots of Example B: both letters of the alphabet. -/
-private abbrev GHZS : Finset GHZIx := Finset.univ
+abbrev GHZS : Finset GHZIx := Finset.univ
 
 /-- The bond dimension of each target slot: both sectors are one-dimensional. -/
-private abbrev GHZD : GHZIx → ℕ := fun _ => 1
+abbrev GHZD : GHZIx → ℕ := fun _ => 1
 
 /-- The two symmetry-broken sectors of the GHZ family: `ghzC 0` is the all-zeros sector, and
 `ghzC 1` is the all-ones sector (construction note, Example B, `ex:p5ft-ghz`). -/

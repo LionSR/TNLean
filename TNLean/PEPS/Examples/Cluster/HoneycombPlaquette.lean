@@ -3,11 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Examples.Cluster.HoneycombCluster
+module
+
+public import TNLean.PEPS.Examples.Cluster.HoneycombCluster
 
 /-! Edgewise contraction of six graph-state bonds with six outgoing legs.
 The edge lists are parameters: identifying them with all the incidences of a
 honeycomb face is a separate geometric step. -/
+
+@[expose] public section
 
 open scoped BigOperators
 open ManyBody (Edge)
@@ -47,8 +51,8 @@ end TNLean.PEPS
 
 namespace TNLean.PEPS.HoneycombFace
 
-private instance : Fact (1 < 6) := ⟨by decide⟩
-private instance : Fact (1 < 4) := ⟨by decide⟩
+instance fact_one_lt_six : Fact (1 < 6) := ⟨by decide⟩
+instance fact_one_lt_four : Fact (1 < 4) := ⟨by decide⟩
 
 /-- Site type of the concrete `6 × 4` brick-wall honeycomb torus. -/
 abbrev Site := TorusVertex 6 4

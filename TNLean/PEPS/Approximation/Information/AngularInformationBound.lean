@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Entropy.RegionEntropy
-import TNLean.PEPS.Approximation.Guides.AngularSeparationPremise
-import TNLean.PEPS.Tensor.SquareLattice.Basic
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import TNLean.PEPS.Approximation.Cells.AngularAnnularCells
-import QICLean.ManyBody.Entropy.RegionStrongSubadditivity
+module
+
+public import QICLean.ManyBody.Entropy.RegionEntropy
+public import TNLean.PEPS.Approximation.Guides.AngularSeparationPremise
+public import TNLean.PEPS.Tensor.SquareLattice.Basic
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.PEPS.Approximation.Cells.AngularAnnularCells
+public import QICLean.ManyBody.Entropy.RegionStrongSubadditivity
 
 /-!
 # Information under angular separation
@@ -60,6 +62,8 @@ lemma; it is supplied by the separate cell and information-reset estimates.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits SquareLatticeVertex)
 

@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.BlockSum.ShortRangeHeisenbergGap
-import TNLean.MPS.ParentHamiltonian.Gap.PrimitiveBlockGapThreshold
-import TNLean.MPS.ParentHamiltonian.Gap.PrimitiveBlockOpenGapAllLengths
+module
+
+public import TNLean.MPS.Preparation.BlockSum.ShortRangeHeisenbergGap
+public import TNLean.MPS.ParentHamiltonian.Gap.BlockParentGap
 
 /-!
 # Sharpness of the simultaneous-spanning range for canonical parent Hamiltonians
@@ -31,9 +32,10 @@ sufficient threshold `R ≥ S + 1` for both periodic and open canonical parent H
 
 This refutes the unrestricted range-free gap claim of CPGSV21, arXiv:2011.12127,
 Section IV.C, lines 2183--2187, and proves that `R ≥ S + 1` cannot be lowered to `R = S`.
-Documented in `docs/paper-gaps/cpgsv21_martingale_overlap.tex` and
-`docs/paper-gaps/cpgsv21_short_range_parent_gap.tex`.
+Documented in `docs/paper-gaps/cpgsv21_short_range_parent_gap.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -216,7 +218,7 @@ theorem exists_hamiltonian_parentRingInteraction_shortRangeHeisenbergTensor_unif
       (Matrix.toEuclideanLin
         (parentRingInteraction shortRangeHeisenbergTensor R N).hamiltonian) z →
       z = 0 ∨ (γ : ℂ) ≤ z :=
-  exists_hamiltonian_parentRingInteraction_toTensorFromBlocks_uniform_gap_of_wordTupleSpanTop
+  exists_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_of_wordTupleSpanTop
     (fun _ => (1 : ℂ)) shortRangeHeisenbergBlock (fun _ => one_ne_zero)
     (S := 2) (by decide) wordTupleSpanTop_shortRangeHeisenbergBlock_two hR
 

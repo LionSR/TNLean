@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.Normal.DepthLogBound
-import TNLean.MPS.Preparation.Normal.LogDepthPreparation
-import TNLean.MPS.Preparation.Circuit.UnequalTreePreparation
-import TNLean.MPS.Preparation.Circuit.RemainderBlocks
-import QICLean.Circuit.Model.Measurement
+module
+
+public import TNLean.MPS.Preparation.Normal.DepthLogBound
+public import TNLean.MPS.Preparation.Normal.LogDepthPreparation
+public import TNLean.MPS.Preparation.Circuit.UnequalTreePreparation
+public import TNLean.MPS.Preparation.Circuit.RemainderBlocks
+public import QICLean.Circuit.Model.Measurement
 
 /-!
 # Preparation with measurements in depth `O(log log(N/ε))`
@@ -39,6 +41,8 @@ the normalized periodic state, which presupposes `|φ_N(A)⟩ ≠ 0`; the theore
 * arXiv:2307.01696 (Malz, Styliaris, Wei, Cirac), eqs. (5), (10)–(12) and (16), Lemma 1'(i),
   paragraph "Tree-RG circuit with measurements", and Supplemental Material, proof of Theorem 1.
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor
 open scoped BigOperators ComplexOrder InnerProductSpace

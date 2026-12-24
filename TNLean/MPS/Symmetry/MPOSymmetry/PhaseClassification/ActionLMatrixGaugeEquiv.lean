@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Calculus.MatrixFrameDeriv
-import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
-import TNLean.MPS.FundamentalTheorem.Zipper.CompleteZipperFusionBlocked
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedPathGap
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointFusionAdjoint
+module
+
+public import QICLean.Analysis.Calculus.MatrixFrameDeriv
+public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
+public import TNLean.MPS.FundamentalTheorem.Zipper.CompleteZipperFusionBlocked
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedPathGap
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointFusionAdjoint
 
 /-!
 # Action L-matrix gauge equivalence and alignment for mixed MPO paths
@@ -37,6 +39,8 @@ Main results:
 * Garre-Rubio--Lootens--Molnár, arXiv:2203.12563v3, `REsubmission.tex`, lines 593--605 and
   Section 5, lines 1580--1777.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -374,7 +378,8 @@ theorem exists_actionLMatrixGaugeEquiv_of_hasDerivAt
       rw [← hGG]; exact Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
     rw [hsum]; split_ifs <;> simp
   obtain ⟨L, hLpos, hSpan⟩ :=
-    MPSTensor.exists_positive_wordTupleSpanTop_of_isInjective (hInj γ hγ) hD (hne γ hγ)
+    MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal (fun x ↦ (hInj γ hγ x).isNormal) hD
+      (hne γ hγ)
   have hAnal := actionLMatrix_analysis VF WF (VA γ) (WA γ)
     hF (hA γ hγ) (fun w ↦ (hInj γ hγ w).isNormal) hD a b x hLpos hSpan
   let coeff : FusionActionMultiplicity N M a b x y → ℂ :=

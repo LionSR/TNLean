@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOSourceRange
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOSourceRange
 
 /-!
 # A soft-truncation MPO whose bond does not grow with the scale
@@ -26,6 +28,8 @@ holds at `min {ξ, 2^{m+1}}` (`exists_softTruncatedHamiltonian_mpo_scaleFree_of_
 estimate in place of the false printed one; no computational running time is asserted.
 See `docs/paper-gaps/alvv16_cluster_approximation.tex`.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Matrix.Norms.L2Operator MatrixOrder ComplexOrder

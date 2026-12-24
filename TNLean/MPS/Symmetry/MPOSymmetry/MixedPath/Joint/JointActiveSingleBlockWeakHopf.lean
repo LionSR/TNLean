@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfAxioms
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointNonunitalEnlargedWeakHopf
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.NonunitalEnlargedWeakHopf
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfAxioms
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointNonunitalEnlargedWeakHopf
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.NonunitalEnlargedWeakHopf
 
 /-!
 # Active single-block weak-Hopf realization via `JointMixedFusionData` at `s = 1`
@@ -19,14 +21,14 @@ Specializes the unified multi-block weak-Hopf realization (`JointMixedFusionData
   `ofScalarGramMultOne`, `ofOneSiteSpan`, and `toJoint`): embeds single-block active fusion data
   for arbitrary `r ≥ 1` and dependent multiplicities `m : Fin r → ℕ` (`m unit = 1`) into
   `JointMixedFusionData`, delegating the unblocked weak-Hopf representation, completed enlarged
-  parent path, enlarged nonunital weak-Hopf lift, and all Böhm--Nill--Szlachányi C\*-weak-Hopf
-  axioms onto the unified multi-block theorems.
+  parent path, and enlarged nonunital weak-Hopf lift onto the unified multi-block theorems. The
+  Böhm--Nill--Szlachányi C\*-weak-Hopf axioms of the dual boundary algebra are those of
+  `D.toJoint`, proved in `JointMixedWeakHopfAxioms`.
 
-**Scope restriction (scalar Gram / dual-gauge alignment, complete endpoint fusion, and antipode
-sector-isometry):** deriving cross-sector slice adjoints without changing virtual coordinates uses
-the scalar physical Gram condition (`ActiveMixedWeakHopfObstruction`); weak-counit multiplicativity
-uses complete endpoint fusion; and the antipode axioms use blocked-word sector row/column isometry
-at `spanLength`. Documented in `docs/paper-gaps/glm23_mixed_weak_hopf_realization.tex`.
+**Scope restriction (scalar Gram / dual-gauge alignment):** deriving cross-sector slice adjoints
+without changing virtual coordinates uses the scalar physical Gram condition
+(`ActiveMixedWeakHopfObstruction`). Documented in
+`docs/paper-gaps/glm23_mixed_weak_hopf_realization.tex`.
 
 ## References
 
@@ -36,13 +38,14 @@ at `spanLength`. Documented in `docs/paper-gaps/glm23_mixed_weak_hopf_realizatio
 * Molnár et al., `arXiv:2204.05940v1`, Section 4, Proposition 5.4, and Section 6.
 -/
 
+@[expose] public section
+
 open scoped Matrix BigOperators ComplexOrder TensorProduct
 open ManyBody MPTensor
 open MPSTensor (WordTupleSpanTop BlocksNotGaugePhaseEquiv)
 open MPOTensor (PreBialgebraBoundaryStar PreBialgebraDual WeakHopfRepresentation
   NonunitalWeakHopfRepresentation physicalAdjointTensor)
 open MPOTensor.PhysicalSectorFactorization (changePhysicalBasis)
-open MPOTensor.PreBialgebraDual (comul₂ mul₃)
 
 noncomputable section
 
@@ -83,7 +86,9 @@ namespace MPSTensor.MPOSymmetry
 
 section SingleBlockBridge
 
-private def singleBlockJointPhysRawEquiv (D₀ D₁ : ℕ) :
+/-- The joint physical labels of a single block are the pairs of labels in the sum of the two bond
+spaces. -/
+def singleBlockJointPhysRawEquiv (D₀ D₁ : ℕ) :
     JointMixedPhysical (D₀ * D₀) (D₁ * D₁) (fun _ : Fin 1 ↦ D₀) (fun _ : Fin 1 ↦ D₁) ≃
       (Fin D₀ ⊕ Fin D₁) × (Fin D₀ ⊕ Fin D₁) where
   toFun
@@ -150,7 +155,7 @@ private theorem blocksNotGaugePhaseEquiv_of_reindex {α β : Type} {r : ℕ} {di
   rw [hcast hdim]
   exact h'
 
-private theorem blocksNotGaugePhaseEquiv_mixedEndpointMPO_iff_joint {r D₀ D₁ : ℕ}
+theorem blocksNotGaugePhaseEquiv_mixedEndpointMPO_iff_joint {r D₀ D₁ : ℕ}
     {χ₀ χ₁ m : Fin r → ℕ}
     (T₀ : ∀ a : Fin r, MPOTensor (D₀ * D₀) (χ₀ a))
     (T₁ : ∀ a : Fin r, MPOTensor (D₁ * D₁) (χ₁ a))
@@ -186,7 +191,7 @@ private theorem wordTupleSpanTop_one_singleton {d D : ℕ} {A : MPSTensor d D}
   | add _ _ _ _ hx hy => exact Submodule.add_mem _ hx hy
   | smul c _ _ hx => exact Submodule.smul_mem _ c hx
 
-private theorem isBiorthogonalDecomposition_sigmaFinOne {d D χ m : ℕ}
+theorem isBiorthogonalDecomposition_sigmaFinOne {d D χ m : ℕ}
     {T : MPOTensor d χ} {A : MPSTensor d D}
     {V : Fin m → Matrix (Fin D) (Fin (χ * D)) ℂ}
     {W : Fin m → Matrix (Fin (χ * D)) (Fin D) ℂ}
@@ -258,39 +263,6 @@ private theorem isNormal_endpoints_of_mixedEndpointMPO_isInjective {D₀ D₁ χ
     all_goals
       suffices π₁ _ = 0 by rw [this]; exact Submodule.zero_mem _
       exact Matrix.ext fun α β ↦ by rw [hπ₁]; rfl
-
-private theorem blocksNotGaugePhaseEquiv_of_wordTupleSpanTop_one {r d : ℕ} {χ : Fin r → ℕ}
-    {M : ∀ a : Fin r, MPOTensor d (χ a)} (hDim : ∀ a, 0 < χ a)
-    (hSpan : WordTupleSpanTop M 1) : BlocksNotGaugePhaseEquiv M := by
-  classical
-  intro a b hab hdim ⟨X, ζ, _, hX⟩
-  let e := (finCongr hdim).symm
-  let L : (∀ c : Fin r, Matrix (Fin (χ c)) (Fin (χ c)) ℂ) →ₗ[ℂ]
-      Matrix (Fin (χ b)) (Fin (χ b)) ℂ :=
-    { toFun := fun Y ↦ Y b - ζ • ((X : Matrix _ _ ℂ) * (Y a).submatrix e e *
-        ((X⁻¹ : GL _ ℂ) : Matrix _ _ ℂ))
-      map_add' := fun Y₁ Y₂ ↦ by
-        simp only [Pi.add_apply, Matrix.submatrix_add, Matrix.mul_add, Matrix.add_mul, smul_add]
-        abel
-      map_smul' := fun c Y ↦ by
-        simp only [Pi.smul_apply, Matrix.submatrix_smul, Matrix.mul_smul, Matrix.smul_mul,
-          smul_comm c ζ, smul_sub, RingHom.id_apply] }
-  have hle : Submodule.span ℂ (Set.range (MPSTensor.wordTuple M 1)) ≤ LinearMap.ker L :=
-    Submodule.span_le.mpr <| by
-      rintro _ ⟨w, rfl⟩
-      have hcast : ∀ {n k : ℕ} (h : n = k) (A : MPOTensor d n) (p : Fin d × Fin d),
-          cast (congr_arg (fun t ↦ MPTensor (Fin d × Fin d) (Fin t)) h) A p =
-            (A p).submatrix (finCongr h).symm (finCongr h).symm := fun h A p ↦ by subst h; rfl
-      have h0 : M b (w 0) = ζ • ((X : Matrix _ _ ℂ) * (M a (w 0)).submatrix e e *
-          ((X⁻¹ : GL _ ℂ) : Matrix _ _ ℂ)) := by simpa only [hcast hdim] using hX (w 0)
-      change L (MPSTensor.wordTuple M 1 w) = 0
-      simp only [L, LinearMap.coe_mk, AddHom.coe_mk, MPSTensor.wordTuple, List.ofFn_succ,
-        List.ofFn_zero, Kraus.evalWord_cons, Kraus.evalWord_nil, Matrix.mul_one, h0, sub_self]
-  let Y : ∀ c : Fin r, Matrix (Fin (χ c)) (Fin (χ c)) ℂ := fun c ↦ if c = b then 1 else 0
-  have hY1 : (1 : Matrix (Fin (χ b)) (Fin (χ b)) ℂ) = 0 := by
-    simpa [L, Y, hab] using (hle (hSpan.symm ▸ Submodule.mem_top) : L Y = 0)
-  have h10 := congrFun (congrFun hY1 ⟨0, hDim b⟩) ⟨0, hDim b⟩
-  simp at h10
 
 end SingleBlockBridge
 
@@ -498,7 +470,8 @@ variable (lam₀ lam₁ : ℂ) (hlam₀ : lam₀ ≠ 0) (hlam₁ : lam₁ ≠ 0)
   (hWA₁_unit : ∀ (α : Fin (χ₁ unit)) (k r' : Fin D₁),
     WA₁ unit 0 (finProdFinEquiv (α, k)) r' = if k = r' then 1 else 0)
 
-private def dualGaugeMultOne (a : Fin r) :
+/-- The gauge between a block and its dual, when every action multiplicity is one. -/
+def dualGaugeMultOne (a : Fin r) :
     DualEndpointGaugeData (O₀ a) (O₀ (dual a)) (O₁ a) (O₁ (dual a))
       (VA₀ a) (VA₀ (dual a)) (VA₁ a) (VA₁ (dual a))
       (WA₀ a) (WA₀ (dual a)) (WA₁ a) (WA₁ (dual a)) :=
@@ -537,9 +510,9 @@ def ofOneSiteSpan
   A₀ := A₀; A₁ := A₁; hInj₀ := hInj₀; hInj₁ := hInj₁
   χ₀ := χ₀; χ₁ := χ₁; hDim₀ := hDim₀; hDim₁ := hDim₁; O₀ := O₀; O₁ := O₁
   hNormPol₀ a :=
-    (isNormal_endpoints_of_mixedEndpointMPO_isInjective (hSpan.isInjective_one a)).left
+    by exact (isNormal_endpoints_of_mixedEndpointMPO_isInjective (hSpan.isInjective_one a)).left
   hNormPol₁ a :=
-    (isNormal_endpoints_of_mixedEndpointMPO_isInjective (hSpan.isInjective_one a)).right
+    by exact (isNormal_endpoints_of_mixedEndpointMPO_isInjective (hSpan.isInjective_one a)).right
   N := N; m := fun _ ↦ 1; hm := fun _ ↦ Nat.one_pos
   VF₀ := VF₀; WF₀ := WF₀; VF₁ := VF₁; WF₁ := WF₁
   VA₀ := VA₀; WA₀ := WA₀; VA₁ := VA₁; WA₁ := WA₁
@@ -550,8 +523,7 @@ def ofOneSiteSpan
   hO₀_unit := hO₀_unit; hO₁_unit := hO₁_unit
   hVA₀_unit μ := Fin.eq_zero μ ▸ hVA₀_unit; hWA₀_unit μ := Fin.eq_zero μ ▸ hWA₀_unit
   hVA₁_unit μ := Fin.eq_zero μ ▸ hVA₁_unit; hWA₁_unit μ := Fin.eq_zero μ ▸ hWA₁_unit
-  hDistinct := blocksNotGaugePhaseEquiv_of_wordTupleSpanTop_one
-    (fun a ↦ Nat.add_pos_left (hDim₀ a) _) hSpan
+  hDistinct := hSpan.blocksNotGaugePhaseEquiv fun a ↦ Nat.add_pos_left (hDim₀ a) _
 
 end MultOneConstructors
 
@@ -564,8 +536,8 @@ variable (D : MixedActiveMultiplicityFusionData r d₀ d₁ D₀ D₁)
 def toJoint :
     JointMixedFusionData r 1 (D₀ * D₀) (D₁ * D₁) (fun _ ↦ D₀) (fun _ ↦ D₁) where
   A₀ := fun _ ↦ polarPosTensor D.A₀; A₁ := fun _ ↦ polarPosTensor D.A₁
-  hSpan₀ := wordTupleSpanTop_one_singleton (isInjective_polarPosTensor D.hInj₀)
-  hSpan₁ := wordTupleSpanTop_one_singleton (isInjective_polarPosTensor D.hInj₁)
+  hSpan₀ := by exact wordTupleSpanTop_one_singleton (isInjective_polarPosTensor D.hInj₀)
+  hSpan₁ := by exact wordTupleSpanTop_one_singleton (isInjective_polarPosTensor D.hInj₁)
   hD₀ := fun _ ↦ NeZero.pos D₀; hD₁ := fun _ ↦ NeZero.pos D₁
   χ₀ := D.χ₀; χ₁ := D.χ₁; hDim₀ := D.hDim₀
   O₀ := fun a ↦ polarSupportMPO D.A₀ (D.O₀ a); O₁ := fun a ↦ polarSupportMPO D.A₁ (D.O₁ a)
@@ -843,127 +815,6 @@ theorem exists_uniform_enlargedNonunitalWeakHopfRep_gap :
   MPSTensor.MPOSymmetry.exists_uniform_enlargedNonunitalWeakHopfRep_gap D.A₀ D.A₁ _ _ _ _ _ _
     D.weakHopfRepresentation D.hInj₀ D.hInj₁ D.act_blockSum₀ D.act_blockSum₁
     D.weakHopfRepresentation_tensor
-
-/-! ### Böhm–Nill–Szlachányi C*-weak-Hopf axioms via `D.toJoint` -/
-
-/-- Both weak-unit comultiplication laws on `PreBialgebraDual D.boundaryStar` (unconditional). -/
-theorem weakUnit_comul : IsWeakUnitComul D.boundaryStar := D.toJoint.weakUnit_comul
-
-/-- Genuine non-unitality `Δ(1) ≠ 1 ⊗ 1` on `PreBialgebraDual D.boundaryStar` (unconditional). -/
-theorem comul_one_ne_tmul :
-    Coalgebra.comul (R := ℂ) (1 : PreBialgebraDual D.boundaryStar) ≠ 1 ⊗ₜ[ℂ] 1 :=
-  D.toJoint.comul_one_ne_tmul
-
-/-- Unconditional C\*-positivity `star f * f = 0 → f = 0` on `PreBialgebraDual D.boundaryStar`. -/
-theorem cstar_positivity (f : PreBialgebraDual D.boundaryStar) (hf : star f * f = 0) : f = 0 :=
-  D.toJoint.cstar_positivity f hf
-
-/-- Both weak-counit multiplication laws under complete endpoint fusion. -/
-theorem weakCounit_mul_of_completeFusion
-    (hComp₀ : ∀ a b, ∑ c, ∑ μ, D.WF₀ a b c μ * D.VF₀ a b c μ = 1)
-    (hComp₁ : ∀ a b, ∑ c, ∑ μ, D.WF₁ a b c μ * D.VF₁ a b c μ = 1) :
-    IsWeakCounitMul D.boundaryStar :=
-  D.toJoint.weakCounit_mul_of_completeFusion hComp₀ hComp₁
-
-/-- Both weak-counit multiplication laws when endpoint fusion dimensions match. -/
-theorem weakCounit_mul_of_fusionDim_eq
-    (hCard₀ : ∀ a b, ∑ c, D.N a b c * D.χ₀ c = D.χ₀ a * D.χ₀ b)
-    (hCard₁ : ∀ a b, ∑ c, D.N a b c * D.χ₁ c = D.χ₁ a * D.χ₁ b) :
-    IsWeakCounitMul D.boundaryStar :=
-  D.toJoint.weakCounit_mul_of_fusionDim_eq hCard₀ hCard₁
-
-/-- Unconditional coalgebra anti-homomorphism, `T(1) = 1`, `(* ∘ T)² = id`, and integral laws. -/
-theorem pullThrough_and_integral_unconditional :
-    let T := D.weakHopfRepresentation.pullThrough; let Ω := D.weakHopfRepresentation.integral
-    let Δ := Coalgebra.comul (R := ℂ) (A := PreBialgebraDual D.boundaryStar)
-    let ε := Coalgebra.counit (R := ℂ) (A := PreBialgebraDual D.boundaryStar)
-    (∀ f, Δ (T f) = TensorProduct.comm ℂ _ _ (TensorProduct.map T T (Δ f))) ∧
-    (∀ f, ε (T f) = ε f) ∧ T 1 = 1 ∧ (∀ f, star (T (star (T f))) = f) ∧
-    (TensorProduct.comm ℂ _ _ (Δ Ω) = Δ Ω) ∧
-    (LinearMap.mul' ℂ _ (TensorProduct.map LinearMap.id T (Δ Ω)) = 1) ∧
-    (LinearMap.mul' ℂ _ (TensorProduct.map T LinearMap.id (Δ Ω)) = 1) :=
-  D.toJoint.pullThrough_and_integral_unconditional
-
-private theorem physicalAdjointTensor_activeMixedMPO_eq (a : Fin r)
-    (i j : Fin ((D₀ + D₁) * (D₀ + D₁))) :
-    physicalAdjointTensor (D.activeMixedMPO a) (i, j) =
-      physicalAdjointTensor (D.toJoint.jointMPO a)
-        ((singleBlockJointPhysEquiv D₀ D₁).symm i, (singleBlockJointPhysEquiv D₀ D₁).symm j) := by
-  ext α β
-  rw [MPOTensor.physicalAdjointTensor_apply, D.activeMixedMPO_eq_toJoint_jointMPO]
-  rfl
-
-private theorem jointAdj_of_activeAdj
-    (U : ∀ a, Matrix (Fin (D.χ₀ a + D.χ₁ a)) (Fin (D.χ₀ (D.dual a) + D.χ₁ (D.dual a))) ℂ)
-    (hAdjU : ∀ a i k, physicalAdjointTensor (D.activeMixedMPO a) (i, k) =
-      U a * D.activeMixedMPO (D.dual a) (i, k) * (U a)ᴴ) (a : Fin r) (p q) :
-    let U' : ∀ a, Matrix (Fin (D.toJoint.χ₀ a + D.toJoint.χ₁ a))
-      (Fin (D.toJoint.χ₀ (D.toJoint.dual a) + D.toJoint.χ₁ (D.toJoint.dual a))) ℂ := U
-    physicalAdjointTensor (D.toJoint.jointMPO a) (p, q) =
-      U' a * D.toJoint.jointMPO (D.toJoint.dual a) (p, q) * (U' a)ᴴ := by
-  intro U'
-  let e := singleBlockJointPhysEquiv D₀ D₁
-  have h := hAdjU a (e p) (e q)
-  rw [D.physicalAdjointTensor_activeMixedMPO_eq, D.activeMixedMPO_eq_toJoint_jointMPO] at h
-  simp only [e, Equiv.symm_apply_apply] at h
-  exact h
-
-/-- Involutivity, `*`-commutation, and algebra anti-homomorphism of `T`. -/
-theorem pullThrough_star_involutive_and_mul
-    (U : ∀ a, Matrix (Fin (D.χ₀ a + D.χ₁ a)) (Fin (D.χ₀ (D.dual a) + D.χ₁ (D.dual a))) ℂ)
-    (hUnit : ∀ a, (U a)ᴴ * U a = 1)
-    (hAdjU : ∀ a i k, physicalAdjointTensor (D.activeMixedMPO a) (i, k) =
-      U a * D.activeMixedMPO (D.dual a) (i, k) * (U a)ᴴ)
-    (hIsoF₀ : ∀ a b c μ, D.VF₀ a b c μ = (D.WF₀ a b c μ)ᴴ)
-    (hIsoF₁ : ∀ a b c μ, D.VF₁ a b c μ = (D.WF₁ a b c μ)ᴴ) :
-    let T := D.weakHopfRepresentation.pullThrough
-    (∀ f, T (T f) = f) ∧ (∀ f, T (star f) = star (T f)) ∧ (∀ f g, T (f * g) = T g * T f) :=
-  D.toJoint.pullThrough_star_involutive_and_mul U hUnit (D.jointAdj_of_activeAdj U hAdjU)
-    hIsoF₀ hIsoF₁
-
-/-- Third Böhm--Nill--Szlachányi antipode axiom from blocked-word sector column-isometry alone. -/
-theorem thirdAntipode_of_isJointWordColIsometry
-    (hCol : IsJointWordColIsometry D.toJoint.spanLength_pos (mixedSectorProj D.χ₀ D.χ₁)
-      (fun a ↦ (D.toJoint.jointMPO a).blockOp D.toJoint.spanLength))
-    (f : PreBialgebraDual D.boundaryStar) :
-    mul₃ _ (TensorProduct.map (TensorProduct.map D.weakHopfRepresentation.pullThrough LinearMap.id)
-      D.weakHopfRepresentation.pullThrough (comul₂ _ f)) =
-      D.weakHopfRepresentation.pullThrough f :=
-  D.toJoint.thirdAntipode_of_isJointWordColIsometry hCol f
-
-/-- Unitary endpoint gauges and unit-modulus coupling phases in `D.dualGauge` give unitary `U`. -/
-theorem dualGauge_unitaryBondGauge
-    (hUnit₀ : ∀ a, (D.dualGauge a).H₀ = ((D.dualGauge a).G₀)ᴴ)
-    (hUnit₁ : ∀ a, (D.dualGauge a).H₁ = ((D.dualGauge a).G₁)ᴴ)
-    (hUnitC : ∀ a, ((D.dualGauge a).c)⁻¹ = star (D.dualGauge a).c) :
-    let U := fun a ↦ mixedEndpointBondGauge (D.dualGauge a).G₀ (D.dualGauge a).G₁ (D.dualGauge a).c
-    (∀ a, (U a)ᴴ * U a = 1) ∧ (∀ a i k, physicalAdjointTensor (D.activeMixedMPO a) (i, k) =
-      U a * D.activeMixedMPO (D.dual a) (i, k) * (U a)ᴴ) := by
-  have h := D.toJoint.dualGauge_unitaryBondGauge hUnit₀ hUnit₁ hUnitC
-  refine ⟨h.left, fun a i k ↦ ?_⟩
-  have h' := h.right a ((singleBlockJointPhysEquiv D₀ D₁).symm i)
-    ((singleBlockJointPhysEquiv D₀ D₁).symm k)
-  rw [D.physicalAdjointTensor_activeMixedMPO_eq, D.activeMixedMPO_eq_toJoint_jointMPO]
-  exact h'
-
-/-- Full Böhm--Nill--Szlachányi C\*-weak-Hopf axioms on `PreBialgebraDual D.boundaryStar`. -/
-theorem weakHopfAxioms
-    (hComp₀ : ∀ a b, ∑ c, ∑ μ, D.WF₀ a b c μ * D.VF₀ a b c μ = 1)
-    (hComp₁ : ∀ a b, ∑ c, ∑ μ, D.WF₁ a b c μ * D.VF₁ a b c μ = 1)
-    (U : ∀ a, Matrix (Fin (D.χ₀ a + D.χ₁ a)) (Fin (D.χ₀ (D.dual a) + D.χ₁ (D.dual a))) ℂ)
-    (hUnit : ∀ a, (U a)ᴴ * U a = 1)
-    (hAdjU : ∀ a i k, physicalAdjointTensor (D.activeMixedMPO a) (i, k) =
-      U a * D.activeMixedMPO (D.dual a) (i, k) * (U a)ᴴ)
-    (hIsoF₀ : ∀ a b c μ, D.VF₀ a b c μ = (D.WF₀ a b c μ)ᴴ)
-    (hIsoF₁ : ∀ a b c μ, D.VF₁ a b c μ = (D.WF₁ a b c μ)ᴴ)
-    (hRow : IsJointWordRowIsometry D.toJoint.spanLength_pos (mixedSectorProj D.χ₀ D.χ₁)
-      (fun a ↦ (D.toJoint.jointMPO a).blockOp D.toJoint.spanLength))
-    (hCol : IsJointWordColIsometry D.toJoint.spanLength_pos (mixedSectorProj D.χ₀ D.χ₁)
-      (fun a ↦ (D.toJoint.jointMPO a).blockOp D.toJoint.spanLength)) :
-    IsBNSWeakHopfData D.boundaryStar D.weakHopfRepresentation.pullThrough
-      D.weakHopfRepresentation.integral :=
-  D.toJoint.weakHopfAxioms hComp₀ hComp₁ U hUnit (D.jointAdj_of_activeAdj U hAdjU)
-    hIsoF₀ hIsoF₁ hRow hCol
 
 end MixedActiveMultiplicityFusionData
 

@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointBoundaryFactors
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointBoundaryFactors
 
 /-!
 # Common-core coordinates for the active extended endpoint support
@@ -25,6 +27,8 @@ Source: arXiv:2203.12563, Section 5, lines 1690–1692. This file proves a
 support identity, not a termwise comparison of local interactions. Equality
 of global kernels alone would not supply such a comparison.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

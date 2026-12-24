@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Cells.AngularGridCells
-import TNLean.PEPS.Approximation.Cells.AngularResetWidth
+module
+
+public import TNLean.PEPS.Approximation.Cells.AngularGridCells
+public import TNLean.PEPS.Approximation.Cells.AngularResetWidth
 
 /-!
 # Ambient cell enlargements and physical clearance
@@ -22,6 +24,8 @@ These are original Lean proofs of the manuscript's geometry; no upstream
 Lean proof text was reused. No conditional-information or reset theorem
 is assumed or proved here.
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.Approximation.AngularGrid
 

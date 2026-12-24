@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.AKLT.AKLTParentHamiltonian
-import TNLean.MPS.Examples.Spin.SpinOne
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.ShiftedParentHamiltonian
+module
+
+public import TNLean.MPS.Examples.AKLT.AKLTParentHamiltonian
+public import TNLean.MPS.Examples.Spin.SpinOne
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.ShiftedParentHamiltonian
 
 /-!
 # AKLT: the polynomial Hamiltonian and the spin-2 projector
@@ -77,6 +79,8 @@ triplet for every \(N\ge2\). See
   antiferromagnets*
 -/
 
+@[expose] public section
+
 open scoped Matrix BigOperators InnerProductSpace ComplexConjugate ComplexOrder
 open Matrix Finset
 
@@ -115,19 +119,11 @@ lemma akltBondTerm_shift_apply (v : NSiteSpace (Fin 3) 2) (p q : Fin 3) :
     spinExchange_spinOneOperator_zero_one_apply]
   fin_cases p <;> fin_cases q <;> simp <;> ring
 
-/-- A sum over two-site configurations is the double sum over the two site values. -/
-private lemma sum_cfg_three_two (f : Cfg 3 2 → ℂ) : ∑ σ, f σ = ∑ a, ∑ b, f ![a, b] := by
-  rw [← Fintype.sum_prod_type']
-  refine Fintype.sum_equiv (piFinTwoEquiv fun _ => Fin 3) _ _ fun σ => ?_
-  simp only [piFinTwoEquiv_apply]
-  congr 1
-  exact Matrix.eq_vecCons_fin_two σ
-
 /-- The operator \(\tfrac12(h+\tfrac23)\) is symmetric for the \(\ell^2\) pairing
 of coefficient vectors, since its matrix is real and symmetric. -/
 private lemma akltBondTerm_shift_symm (f g : NSiteSpace (Fin 3) 2) :
     ∑ σ, conj (f σ) * 𝐐 g σ = ∑ σ, conj (𝐐 f σ) * g σ := by
-  simp only [sum_cfg_three_two, Fin.sum_univ_three, akltBondTerm_shift_apply]
+  simp only [sum_cfg_two, Fin.sum_univ_three, akltBondTerm_shift_apply]
   simp [map_add, map_div₀, map_mul, map_ofNat]
   ring
 

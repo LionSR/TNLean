@@ -3,27 +3,29 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.AmplificationCutClearance
-import QICLean.ManyBody.Sites.Dyadic.CellCounting
-import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.AmplificationProofSteps
-import QICLean.Probability.PoissonWord.ContractionWord
-import QICLean.ManyBody.PoissonWord.LocalConstraintProducts
-import QICLean.ManyBody.PoissonWord.LatticeOmission
-import QICLean.ManyBody.Hamiltonian.Constraint.LatticeConstraints
-import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.LatticeAncillaSites
-import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.GoodRealizationUnitary
-import QICLean.Analysis.Isometry.PolarUnitaryCorrection
-import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.RadiusBound
-import QICLean.ManyBody.Entropy.MutualInformationPerturbation
-import QICLean.Analysis.TraceNorm.PureStateTraceDistance
-import QICLean.ManyBody.Sites.Template.Rows
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.ManyBody.Dynamics.ChannelWord.LocalRootChannel
-import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
-import QICLean.ManyBody.Hamiltonian.Constraint.PositiveConstraints
-import QICLean.ManyBody.Hamiltonian.Constraint.FiniteSetTruncationGap
-import QICLean.ManyBody.Replica.LowDefect.GlobalSchmidtBell
-import QICLean.Probability.PoissonWord.PoissonContractionDecay
+module
+
+public import TNLean.PEPS.AreaLaw.AmplificationCutClearance
+public import QICLean.ManyBody.Sites.Dyadic.CellCounting
+public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.AmplificationProofSteps
+public import QICLean.Probability.PoissonWord.ContractionWord
+public import QICLean.ManyBody.PoissonWord.LocalConstraintProducts
+public import QICLean.ManyBody.PoissonWord.LatticeOmission
+public import QICLean.ManyBody.Hamiltonian.Constraint.LatticeConstraints
+public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.LatticeAncillaSites
+public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.GoodRealizationUnitary
+public import QICLean.Analysis.Isometry.PolarUnitaryCorrection
+public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.RadiusBound
+public import QICLean.ManyBody.Entropy.MutualInformationPerturbation
+public import QICLean.Analysis.TraceNorm.PureStateTraceDistance
+public import QICLean.ManyBody.Sites.Template.Rows
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.ManyBody.Dynamics.ChannelWord.LocalRootChannel
+public import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
+public import QICLean.ManyBody.Hamiltonian.Constraint.PositiveConstraints
+public import QICLean.ManyBody.Hamiltonian.Constraint.FiniteSetTruncationGap
+public import QICLean.ManyBody.Replica.LowDefect.GlobalSchmidtBell
+public import QICLean.Probability.PoissonWord.PoissonContractionDecay
 
 /-!
 # Proposition 10.2: amplification
@@ -69,6 +71,8 @@ the output bound, with `K = 4(M + 2)`.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 section LatticeExcitedDecay
 

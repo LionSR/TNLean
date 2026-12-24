@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.Registers.IntervalChildComposition
-import TNLean.MPS.MPU.Circuit.Registers.IntervalColumnEncoding
+module
+
+public import TNLean.MPS.MPU.Circuit.Registers.IntervalChildComposition
+public import TNLean.MPS.MPU.Circuit.Registers.IntervalColumnEncoding
 
 /-!
 # Coordinates of the actual joint child output
@@ -16,6 +18,8 @@ registers. Initialization on a complement is an explicit injective inclusion.
 
 See `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, §5.
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor MPSPreparation
 

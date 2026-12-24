@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.IdentityPlusZString.Literal
-import TNLean.MPS.Operator.Fusion.DensityOperatorSymmetry
+module
+
+public import TNLean.MPS.Examples.IdentityPlusZString.Literal
+public import TNLean.MPS.Operator.Fusion.DensityOperatorSymmetry
 
 /-!
 # CPSV16 Example 4.12: strong and weak Pauli symmetries of `I^{⊗N} + σ_z^{⊗N}`
@@ -40,6 +42,8 @@ lengths is.
 - [arXiv:2504.16985](https://arxiv.org/abs/2504.16985) -- X.-Q. Sun, *Anomalous matrix
   product operator symmetries and 1D mixed-state phases*
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

@@ -3,18 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.Algebra.InstanceShortcuts
-import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableInsertion
-import QICLean.Analysis.Projection.InjectiveRangeProjector
-import Mathlib.Topology.Order.Basic
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.GramInverseConvergence
-import TNLean.MPS.ParentHamiltonian.BulkObservable.BoundaryCrossObservableCompression
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.LinearAlgebra.DFinsupp
-import QICLean.Analysis.Projection.OverlapMatrix
-import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
-import Mathlib.Analysis.SpecificLimits.Basic
-import QICLean.Analysis.Projection.ProjectorSumConvergence
+module
+
+public import TNLean.Algebra.InstanceShortcuts
+public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableInsertion
+public import QICLean.Analysis.Projection.InjectiveRangeProjector
+public import Mathlib.Topology.Order.Basic
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GramInverseConvergence
+public import TNLean.MPS.ParentHamiltonian.BulkObservable.BoundaryCrossObservableCompression
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.LinearAlgebra.DFinsupp
+public import QICLean.Analysis.Projection.OverlapMatrix
+public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import QICLean.Analysis.Projection.ProjectorSumConvergence
+public import TNLean.MPS.CanonicalForm.BNT.Separation
 
 /-!
 # Scalar compression of an interior observable to a primitive MPS ground space
@@ -30,8 +33,7 @@ arXiv:cond-mat/9410110, lines 933--947 and 2649--2675. No uniqueness of the
 finite open-chain ground space is assumed.
 
 **Scope restriction (one primitive sector):** The results concern one primitive
-sector. Mixed-sector decay and identification with an infinite-volume state
-remain separate, as documented in
+sector. The decay for several sectors is `MultiblockLocalCommutatorGap`; see
 docs/paper-gaps/nachtergaele96_infinite_volume_ground_projection.tex.
 
 ## Centered observables and the full multiblock ground projection
@@ -50,16 +52,14 @@ finite-chain ground space and does not infer finite-chain uniqueness or
 purity of a completed state.
 -/
 
+@[expose] public section
+
 open MPTensor
 
 section
 
 open Filter
 open scoped Matrix Topology ComplexOrder
-
-namespace MPSTensor
-
-end MPSTensor
 
 namespace Kraus.HasComplementaryFixedPointGap
 
@@ -277,8 +277,7 @@ theorem bulkObservable_iSup_groundSpace_compression_tendsto_zero
     (A : ∀ i, MPTensor α (Fin (D i)))
     (ρ : ∀ i, Matrix (Fin (D i)) (Fin (D i)) ℂ)
     (hP : ∀ i, Kraus.HasComplementaryFixedPointGap (A i) (ρ i)) (hρ : ∀ i, (ρ i).PosDef)
-    (hDistinct : ∀ i j, i ≠ j → ∀ h : D j = D i,
-      ¬ GaugePhaseEquiv (h ▸ A j) (A i))
+    (hDistinct : BlocksNotGaugePhaseEquiv A)
     (ω : ι) {k : ℕ} (X : Matrix (Fin k → α) (Fin k → α) ℂ)
     (hcenter : observableInsertionExpectation (A ω) (ρ ω) X = 0)
     {κ : Type*} {f : Filter κ} {ℓ r : κ → ℕ}
@@ -308,7 +307,7 @@ theorem bulkObservable_iSup_groundSpace_compression_tendsto_zero
     exact hN.eventually (eventually_all.2 fun i => eventually_all.2 fun j =>
       eventually_all.2 fun hij =>
         (hP i).eventually_norm_inner_map_groundSpace_le_of_inequivalent
-          (hP j) (hρ i) (hρ j) (hDistinct i j hij) hε)
+          (hP j) (hρ i) (hρ j) (hDistinct.forall_ne_transport i j hij) hε)
   · exact Eventually.of_forall fun n => norm_toEuclideanCLM_bulkObservable_le X (ℓ n) (r n)
   · intro i
     by_cases hi : i = ω
@@ -316,7 +315,7 @@ theorem bulkObservable_iSup_groundSpace_compression_tendsto_zero
       exact (hP ω).bulkObservable_groundSpace_compression_tendsto_zero
         (hρ ω) X hcenter hℓ hr
     · exact (hP i).bulkObservable_cross_groundSpace_compression_tendsto_zero_of_inequivalent
-        (hP ω) (hρ i) (hρ ω) (hDistinct i ω hi) X hℓ
+        (hP ω) (hρ i) (hρ ω) (hDistinct.forall_ne_transport i ω hi) X hℓ
 
 end MPSTensor
 

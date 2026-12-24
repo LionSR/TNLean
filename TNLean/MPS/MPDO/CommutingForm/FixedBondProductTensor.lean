@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorBondTwoSite
-import TNLean.MPS.Operator.Periodic.CyclicEdgeWeightTensor
-import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
-import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
-import TNLean.MPS.Operator.PhysicalSector.InverseMapActiveSectorRecurrence
-import TNLean.MPS.FundamentalTheorem.PhysicalSupport.PhysicalSupportBondTransport
-import TNLean.MPS.Operator.PairAlphabet
+module
+
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorBondTwoSite
+public import TNLean.MPS.Operator.Periodic.CyclicEdgeWeightTensor
+public import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
+public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
+public import TNLean.MPS.Operator.PhysicalSector.InverseMapActiveSectorRecurrence
+public import TNLean.MPS.FundamentalTheorem.PhysicalSupport.PhysicalSupportBondTransport
+public import TNLean.MPS.Operator.PairAlphabet
 
 /-!
 # Fixed matrix-product representations of commuting-bond products
@@ -72,6 +74,8 @@ all-zero virtual summand; the source-selected bond instead uses the source tenso
 `exists_unit_phase_power_mpo_eq_product_of_normal_smul`,
 `mpo_eq_positive_power_product_of_normal_smul`.
 -/
+
+@[expose] public section
 
 section
 

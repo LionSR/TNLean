@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.FFTreeProgramSpec
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.FFTreeCostBounds
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.IndependentIntervalProbability
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.FFTreeProgramSpec
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.FFTreeCostBounds
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.IndependentIntervalProbability
 
 /-!
 # Universal-degree polynomial query-complexity theorem for unique frustration-free ground states
@@ -32,8 +34,6 @@ statements in the CSLib `FreeM` query-program framework:
      subspace `nativeFullIntervalSpace L q (FreeM.eval o (progTree U))` is `3 / 200`-close to
      `ℂ ∙ Γ`, and `z := FreeM.eval o (prog U) 0` is a unit open-MPS of bond `≤ Bout` with overlap
      `1 - δ ≤ ‖⟪z, Γ⟫_ℂ‖`, mutual `δ / 2`-closeness to `ℂ ∙ Γ`, and energy at most `δ`.
-- `exists_ffAlgorithmProgram_honest_success_poly_cost`: direct specialization to
-  `ALVVQuery.honestOracle`.
 
 **Scope restriction (cost model):** bounds are on the declared textbook polynomial oracle cost
 `FreeM.cost o ALVVQuery.queryCost` in exact arithmetic rather than bit-level running time; see
@@ -42,6 +42,8 @@ statements in the CSLib `FreeM` query-program framework:
 Source: ALVV, arXiv:1602.08828v2, Theorem `t:aisff` (lines 1580–1609) and Theorem `t:unique`
 (lines 1829–1855).
 -/
+
+@[expose] public section
 
 open Cslib
 open scoped MatrixOrder
@@ -214,68 +216,6 @@ theorem exists_ffAlgorithmProgram_success_poly_cost
     exact ⟨hTreeClose, hz1, hMPS,
       unit_overlap_of_isCloseTo_span_singleton hz1 hΓ1 hδ.le hclose2,
       hclose1, hclose2, henergy⟩
-
-/-- **Headline Theorem `t:unique` specialized to `ALVVQuery.honestOracle`.**
-Same universal `(q, γ)`-independent polynomial degrees (`6 p_δ + 18` total, `6` merge-tree,
-`2 p_δ + 6` output MPS bond), structural link `prog U = progTree U >>= step3`, merge-tree root
-`3 / 200`-closeness, and fidelity overlap `1 - δ ≤ ‖⟪z, Γ⟫_ℂ‖` at `P(Good) > 1 - 1 / L` for the
-canonical constructive oracle.
-
-ALVV, arXiv:1602.08828v2, Theorem `t:unique`, lines 1829–1855. -/
-theorem exists_ffAlgorithmProgram_honest_success_poly_cost
-    (q p_δ : ℕ) (γ C_δ : ℝ)
-    (hq : 2 ≤ q) (hγ : 0 < γ) (hCδ : 1 ≤ C_δ) :
-    ∃ (C_out C_tr C_cost : ℝ),
-      0 < C_out ∧ 0 < C_tr ∧ 0 < C_cost ∧
-      ∀ (L : ℕ) (_hL : 2 ≤ L)
-        (Φ : ManyBody.BondInteraction L q) (_h0 : ∀ i, 0 ≤ Φ.term i) (_h1 : ∀ i, Φ.term i ≤ 1)
-        (Γ : EuclideanSpace ℂ (Fin L → Fin q)),
-        ‖Γ‖ = 1 →
-        Matrix.mulVec Φ.hamiltonian Γ.ofLp = 0 →
-        (∀ x : EuclideanSpace ℂ (Fin L → Fin q),
-          Matrix.mulVec Φ.hamiltonian x.ofLp = 0 → x ∈ ℂ ∙ Γ) →
-        (∀ z ∈ spectrum ℝ Φ.hamiltonian, z = 0 ∨ γ ≤ z) →
-        ∀ (δ : ℝ), 0 < δ → δ < 1 → 1 / δ ≤ C_δ * ((L : ℝ) + 1) ^ p_δ →
-        ∃ (Bout : ℕ)
-          (progTree : IntervalSamplingChoices L q →
-            ALVVProgram L q (Submodule ℂ (EuclideanSpace ℂ (ManyBody.interval L 0 L → Fin q))))
-          (prog : IntervalSamplingChoices L q →
-            ALVVProgram L q (Fin 1 → EuclideanSpace ℂ (Fin L → Fin q))),
-          (Bout : ℝ) ≤ C_out * ((L : ℝ) + 2) ^ (2 * p_δ + 6) ∧
-          (∃ step3 :
-              Submodule ℂ (EuclideanSpace ℂ (ManyBody.interval L 0 L → Fin q)) →
-                ALVVProgram L q (Fin 1 → EuclideanSpace ℂ (Fin L → Fin q)),
-            ∀ U, prog U = progTree U >>= step3) ∧
-          let o : {ι : Type} → ALVVQuery L q ι → ι := fun op ↦ ALVVQuery.honestOracle op
-          (∀ U, ForallQueries o ALVVQuery.IsBondBounded (progTree U)) ∧
-          (∀ U, ForallQueries o ALVVQuery.IsBondBounded (prog U)) ∧
-          (∀ U, FreeM.countQueries o (prog U) ≤ FreeM.cost o ALVVQuery.queryCost (prog U)) ∧
-          (∀ U, ((FreeM.cost o ALVVQuery.queryCost (progTree U) : ℕ) : ℝ) ≤
-            C_tr * ((L : ℝ) + 2) ^ 6) ∧
-          (∀ U, ((FreeM.cost o ALVVQuery.queryCost (prog U) : ℕ) : ℝ) ≤
-            C_cost * ((L : ℝ) + 2) ^ (6 * p_δ + 18)) ∧
-          ∃ Good : Set (IntervalSamplingChoices L q),
-            MeasurableSet Good ∧
-            intervalSamplingMeasure L q Goodᶜ < ENNReal.ofReal (1 / (L : ℝ)) ∧
-            1 - ENNReal.ofReal (1 / (L : ℝ)) < intervalSamplingMeasure L q Good ∧
-            1 - 1 / (L : ℝ) < (intervalSamplingMeasure L q).real Good ∧
-            ∀ U ∈ Good,
-              Submodule.IsCloseTo (3 / 200 : ℝ)
-                (nativeFullIntervalSpace L q (FreeM.eval o (progTree U))) (ℂ ∙ Γ) ∧
-              let z := FreeM.eval o (prog U) 0
-              ‖z‖ = 1 ∧
-              IsOpenMPS L q Bout (fun x ↦ z x) ∧
-              1 - δ ≤ ‖inner ℂ z Γ‖ ∧
-              Submodule.IsCloseTo (δ / 2) (ℂ ∙ Γ) (ℂ ∙ z) ∧
-              Submodule.IsCloseTo (δ / 2) (ℂ ∙ z) (ℂ ∙ Γ) ∧
-              (inner ℂ z (Matrix.toEuclideanLin Φ.hamiltonian z)).re ≤ δ := by
-  obtain ⟨C_out, C_tr, C_cost, hCout, hCtr, hCcost, hall⟩ :=
-    exists_ffAlgorithmProgram_success_poly_cost q p_δ γ C_δ hq hγ hCδ
-  refine ⟨C_out, C_tr, C_cost, hCout, hCtr, hCcost, ?_⟩
-  intro L hL Φ h0 h1 Γ hΓ1 hΓ huniq hgap δ hδ hδ1 hδ_hi
-  obtain ⟨Bout, progTree, prog, hBout, hlink, hvalid⟩ :=
-    hall L hL Φ h0 h1 Γ hΓ1 hΓ huniq hgap δ hδ hδ1 hδ_hi
-  exact ⟨Bout, progTree, prog, hBout, hlink, hvalid _ (ALVVQuery.isValidOracle_honestOracle L q)⟩
 
 end HeadlineFFTheorems
 

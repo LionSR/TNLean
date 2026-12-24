@@ -3,12 +3,14 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.Algebra.IsingCrossingCoefficients
-import TNLean.MPS.Examples.Ising.IsingFusionAlgebraOnePsi
-import TNLean.MPS.Examples.Ising.IsingFusionAlgebraOneSigma
-import TNLean.MPS.Examples.Ising.IsingFusionAlgebraPsiSigma
-import TNLean.MPS.Examples.Ising.IsingFusionAlgebraSigma
-import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.Character
+module
+
+public import TNLean.Algebra.IsingCrossingCoefficients
+public import TNLean.MPS.Examples.Ising.IsingFusionAlgebraOnePsi
+public import TNLean.MPS.Examples.Ising.IsingFusionAlgebraOneSigma
+public import TNLean.MPS.Examples.Ising.IsingFusionAlgebraPsiSigma
+public import TNLean.MPS.Examples.Ising.IsingFusionAlgebraSigma
+public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.Character
 
 /-!
 # The Ising matrix product operators as a fusion algebra
@@ -55,6 +57,8 @@ the source; the fusion algebra uses the rescaled tensor `(√2)⁻¹ • isingSi
   A. Molnár, *Classifying phases protected by matrix product operator symmetries using matrix
   product states*
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

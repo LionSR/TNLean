@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Real.ExplicitThresholds
-import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
-import Mathlib.Analysis.SpecialFunctions.Log.Base
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.Topology.MetricSpace.Pseudo.Constructions
+module
+
+public import QICLean.Analysis.Real.ExplicitThresholds
+public import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+public import Mathlib.Topology.MetricSpace.Pseudo.Constructions
 
 /-!
 # Removal squares and repair children
@@ -42,6 +44,8 @@ It also contains the following results.
   lines 506–524 and 538–541, and `geometry:birth-separation`, lines 584–591.
   Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 section SimultaneousRepair
 
@@ -95,7 +99,7 @@ theorem repairHalfSide_lt_self {S : ℝ} (hS : 1 < S) : repairHalfSide S < S := 
 /-- The stopping-scale threshold `max 1 ((1000 / a₀) ^ (1 / (1 - ρ₀)))`, the
 power-ratio threshold from which on `d(S) ≤ (a₀ / 1000) S`. Since
 `1 - ρ₀ = 10⁻⁶`, it is of order `(1000 / a₀) ^ 1000000`. Auxiliary to the
-explicit constant of Theorem 1.1 (`docs/notes/arealaw2d_explicit_constant.tex`).
+explicit constant of Theorem 1.1 (`gapped-2d-notes/arealaw2d_explicit_constant.tex`).
 Source: area-law Section 11, `geometry:trim-margins`, lines 386–391. -/
 def repairMarginThreshold (a₀ : ℝ) : ℝ :=
   Real.powerRatioThreshold 1 (a₀ / 1000) (1 - (Exponents.rho : ℝ))

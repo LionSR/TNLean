@@ -3,19 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.Circuit.GHZSeedCircuit
-import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import QICLean.Analysis.FunctionalCalculus.MatrixPolar
-import QICLean.Analysis.FunctionalCalculus.SqrtLipschitz
-import QICLean.Analysis.Isometry.FramePerturbation
-import QICLean.Circuit.Compile.ImageReflection
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import QICLean.Analysis.Real.PowerExponential
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.CanonicalBoundedRangeGroundSpace
+module
+
+public import TNLean.MPS.Preparation.Circuit.GHZSeedCircuit
+public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
+public import QICLean.Analysis.FunctionalCalculus.SqrtLipschitz
+public import QICLean.Analysis.Isometry.FramePerturbation
+public import QICLean.Circuit.Compile.ImageReflection
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import QICLean.Analysis.Real.PowerExponential
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.CanonicalBoundedRangeGroundSpace
 
 /-!
 # Canonical sector encoders and coherent block encoders
@@ -71,6 +73,8 @@ rescaling change to the chosen encoder columns.
 * De las Cuevas, Cirac, Schuch, and Perez-Garcia, arXiv:1606.00608,
   lines 317–345, the uniform blocking bound.
 -/
+
+@[expose] public section
 
 open MPTensor
 

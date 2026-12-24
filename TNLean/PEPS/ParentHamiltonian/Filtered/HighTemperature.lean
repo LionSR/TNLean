@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.HighTemperature.Gap
-import TNLean.PEPS.ParentHamiltonian.Filtered.CircuitGibbs
+module
+
+public import QICLean.ManyBody.Hamiltonian.HighTemperature.Gap
+public import TNLean.PEPS.ParentHamiltonian.Filtered.CircuitGibbs
 
 /-!
 # Gibbs states of commuting Hamiltonians at high temperature
@@ -25,6 +27,8 @@ is therefore a gap of the latter.
 * `Gibbs.exists_isGapped` — the uniform gap at high temperature.
 * `Gibbs.exists_preparation_highTemperature` — Eqs. (1), (2), (4) without a gap hypothesis.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody NormedSpace
 open scoped ComplexOrder MatrixOrder Matrix.Norms.L2Operator
@@ -158,7 +162,7 @@ open TNLean.PEPS.Bell TNLean.PEPS.CommutingFilters
 variable {V : Type} [Fintype V] [DecidableEq V] {d N : ℕ} {S : Fin N → Finset V}
 
 /-- The terms with index in `s`, on the system sites; the other terms are replaced by zero. -/
-private def placedTerms (Φ : Interaction (fun _ : V ↦ Fin d) S) (s : Finset (Fin N)) :
+def placedTerms (Φ : Interaction (fun _ : V ↦ Fin d) S) (s : Finset (Fin N)) :
     Interaction (fun _ : (V × Bool) ⊕ Empty ↦ Fin d) (fun i ↦ (S i).map (systemSite V)) where
   term i := if i ∈ s then placeAlong (X := fun _ ↦ Fin d) (systemSite V) (Φ.term i) else 0
   mem i := by

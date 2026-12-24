@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Circuit.Gate.PartialIsometryDilation
-import TNLean.MPS.Tensor.VaryingBond.IsometricChain
-import QICLean.ManyBody.Sites.PlacedConfiguration
-import QICLean.Circuit.Compile.WindowUniversality
-import TNLean.MPS.Tensor.Overlap
+module
+
+public import QICLean.Circuit.Gate.PartialIsometryDilation
+public import TNLean.MPS.Tensor.VaryingBond.IsometricChain
+public import QICLean.ManyBody.Sites.PlacedConfiguration
+public import QICLean.Circuit.Compile.WindowUniversality
+public import TNLean.MPS.Tensor.Overlap
 
 /-!
 # The staircase circuit of an isometric chain
@@ -43,6 +45,8 @@ having relied on global phases being circuits.
   quantum circuits*, arXiv:2307.01696, eq. (14), the paragraph "The sequential-RG circuit"
   and Fig. 1.
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor
 open MPSChainTensor (eval eval_succ')

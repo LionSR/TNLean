@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.Layers.DyadicScales
-import Mathlib.Algebra.Order.Floor.Semiring
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.DyadicScales
+public import Mathlib.Algebra.Order.Floor.Semiring
 
 /-!
 # Fine meshes at adjacent layer scales
@@ -19,6 +21,8 @@ of OpenAI, *A two-dimensional area law from a global spectral gap*
 (September 24, 2026).
 Independently proved from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 noncomputable section
 

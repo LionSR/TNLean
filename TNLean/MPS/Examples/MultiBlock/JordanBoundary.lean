@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Kraus.Word
-import QICLean.Algebra.Matrix.MatrixReindex
-import Mathlib.Data.Matrix.Block
-import Mathlib.LinearAlgebra.Matrix.Reindex
-import TNLean.MPS.Tensor
+module
+
+public import QICLean.Kraus.Word
+public import QICLean.Algebra.Matrix.MatrixReindex
+public import Mathlib.Data.Matrix.Block
+public import Mathlib.LinearAlgebra.Matrix.Reindex
+public import TNLean.MPS.Tensor
 
 /-!
 # A Jordan extension detected by a virtual boundary
@@ -36,6 +38,8 @@ theorem and boundary matrices* (label `bridge:asymmetric`) of
 `Notes/OpenProblemsTN/followup/asymmetric_mpoa/sections/rfp_symmetry_bridge.tex`;
 that note is a verification record, not the source.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

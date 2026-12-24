@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Combinatorics.SimpleGraph.Circulant
-import TNLean.PEPS.Graph.Region.InjectiveRegion
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Circulant
+public import TNLean.PEPS.Graph.Region.InjectiveRegion
 
 /-!
 # Arcs of consecutive sites on the cycle graph
@@ -34,6 +36,8 @@ analogues of the torus rectangle lemmas of
   Section 3, first corollary after the theorem labelled `normal`, lines
   1585--1622 of `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 namespace TNLean
 namespace PEPS

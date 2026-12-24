@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.CutMetrics.NormalizedBondDilation
-import TNLean.MPS.MPU.Circuit.Merging.ExactUniformMerging
-import Mathlib.LinearAlgebra.Matrix.Reindex
-import QICLean.Circuit.Gate.PartialIsometryDilation
+module
+
+public import TNLean.MPS.MPU.Circuit.CutMetrics.NormalizedBondDilation
+public import TNLean.MPS.MPU.Circuit.Merging.ExactUniformMerging
+public import Mathlib.LinearAlgebra.Matrix.Reindex
+public import QICLean.Circuit.Gate.PartialIsometryDilation
 
 /-!
 # Exact merging of adjacent balanced MPU intervals
@@ -30,6 +32,8 @@ Source: the finite-dimensional merging argument in Section 5 of
 identities are the conclusions of the separate affine balancing argument; this
 file assumes those identities and proves the exact merging operation.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker ComplexOrder MatrixOrder
 

@@ -8,29 +8,6 @@ Write $A_x=A_x^0$ and $D_x=D_x^0$ in this subsection. The exterior
 multiplicities $E_x,F_x$ are arbitrary nonnegative integers. The shared
 physical alphabet remains $\Fin{d_0}$ throughout the interior.
 
-\begin{lemma}[Dependent orthogonal projections]
-    \label{thm:mpo_dependent_orthogonal_projections}
-    \lean{ContinuousLinearMap.isSymmetricProjection_sigmaFiberwiseMap,
-        ContinuousLinearMap.isSymmetricProjection_dependentRightFiberwiseMap,
-        LinearIsometryEquiv.conj_eq_dependentRightFiberwiseMap_of_ker_iff}
-    \leanok
-    Let $I_q,S_q$ be finite families of finite sets, and let $P_q$ be
-    orthogonal projections on $\C^{I_q}$. Then
-    $\bigoplus_q(P_q\otimes I_{S_q})$ is an orthogonal projection.
-    If $P$ is an orthogonal projection and
-    $U:\mathcal H\to\bigoplus_q\C^{I_q\times S_q}$ is unitary with
-    $v\in\ker P$ exactly when $(Uv)_{q,s}\in\ker P_q$ for every $q,s$,
-    then $UPU^{-1}=\bigoplus_q(P_q\otimes I_{S_q})$.
-    Empty label sets and empty spectator fibers are allowed.
-\end{lemma}
-\begin{proof}
-    \leanok
-    The inner product is the sum of the fiber inner products, so symmetry
-    and idempotence hold on each fiber. The two conjugated projections
-    have the same kernel, hence the same range, the orthogonal complement
-    of that kernel. Orthogonal projections with the same range are equal.
-\end{proof}
-
 \begin{definition}[Original-tensor boundary cores]
     \label{def:mpo_original_boundary_cores}
     \lean{MPSTensor.MPOSymmetry.endpointLeftCoreMap,
@@ -106,10 +83,10 @@ physical alphabet remains $\Fin{d_0}$ throughout the interior.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:mpo_joint_core_edge_fibers,thm:mpo_dependent_orthogonal_projections}
+    \uses{thm:mpo_joint_core_edge_fibers}
     Because their kernels are the ranges in
     Lemma~\ref{thm:mpo_joint_core_edge_fibers},
-    Lemma~\ref{thm:mpo_dependent_orthogonal_projections} gives both
+    Lemma~\cite[``Dependent orthogonal projections'']{QICLean2026Blueprint} gives both
     identities.
 \end{proof}
 
@@ -260,7 +237,7 @@ physical alphabet remains $\Fin{d_0}$ throughout the interior.
     \label{thm:mpo_joint_normalized_gap_equivalence}
     \lean{MPSTensor.MPOSymmetry.jointEndpointNormalizedSum_norm_gap_iff_enlarged}
     \leanok
-    \uses{thm:mpo_joint_core_operator_identity,thm:mpo_joint_boundary_spectator_gap,thm:martingale_isometric_conjugation_gap}
+    \uses{thm:mpo_joint_core_operator_identity, thm:mpo_joint_boundary_spectator_gap}
     Suppose $D_x^0>0$ for every label, $D_x^1\geq0$, and $\delta\geq0$.
     Set $D=D^0$ and $\widetilde D=D^0+D^1$. For each $m\geq1$,
     \begin{align}
@@ -274,7 +251,7 @@ physical alphabet remains $\Fin{d_0}$ throughout the interior.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:mpo_joint_core_operator_identity,thm:mpo_joint_boundary_spectator_gap,thm:martingale_isometric_conjugation_gap}
+    \uses{thm:mpo_joint_core_operator_identity, thm:mpo_joint_boundary_spectator_gap}
     The coordinate unitaries preserve norms, kernels, and their orthogonal
     complements, so applying (\ref{eq:mpo_joint_core_identity}) on each
     side reduces the equivalence to

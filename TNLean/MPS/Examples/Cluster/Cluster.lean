@@ -3,16 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.Algebra.ComplexOfInt
-import TNLean.MPS.Tensor.Physical.Blocking
-import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
-import TNLean.MPS.Symmetry.StringOrder.StringOrder
-import TNLean.MPS.Examples.GHZ.GHZ
-import QICLean.Representation.ZMod2Representation
-import QICLean.Analysis.Real.ComplexSqrt
-import QICLean.Algebra.Cohomology.CocycleCohomology
-import QICLean.Algebra.Hermitian.MatrixScalarIdentity
-import TNLean.MPS.CanonicalForm.Correlation.ZeroCorrelationLength
+module
+
+public import TNLean.Algebra.ComplexOfInt
+public import TNLean.MPS.Tensor.Physical.Blocking
+public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
+public import TNLean.MPS.Symmetry.StringOrder.StringOrder
+public import TNLean.MPS.Examples.GHZ.GHZ
+public import QICLean.Representation.ZMod2Representation
+public import QICLean.Analysis.Real.ComplexSqrt
+public import QICLean.Algebra.Cohomology.CocycleCohomology
+public import QICLean.Algebra.Hermitian.MatrixScalarIdentity
+public import TNLean.MPS.CanonicalForm.Correlation.ZeroCorrelationLength
 
 /-!
 # Cluster state as a Matrix Product State
@@ -59,6 +61,8 @@ is injective and which lies in a non-trivial symmetry-protected topological
 * Pérez-García, Wolf, Sanz, Verstraete, Cirac, arXiv:0802.0447 (PRL 2008) —
   string order and local symmetry for finitely correlated states
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -274,10 +278,6 @@ private lemma clusterBlocked_eq_complexOfInt (i : Fin 4) :
   ext a b
   fin_cases i <;> fin_cases a <;> fin_cases b <;> simp [clusterBlockedInt]
 
-private lemma conjTranspose_complexOfInt {m n : Type*} (X : Matrix m n ℤ) :
-    (complexOfInt X)ᴴ = complexOfInt Xᵀ := by
-  ext i j; simp
-
 /-- The length-`2` blocked cluster tensor is injective: its four matrices span
 `M₂(ℂ)`.  This is the blocked-tensor form of `cluster_isNBlkInjective_two`. -/
 theorem clusterBlocked_isInjective : Kraus.IsInjective clusterBlocked := by
@@ -344,7 +344,7 @@ generators act by `σx ⊗ I` and `I ⊗ σx`. -/
 def clusterZ2Z2Action :
     Multiplicative (ZMod 2 × ZMod 2) →* Matrix (Fin 4) (Fin 4) ℂ :=
   Matrix.ofCommutingInvolutions clusterPhysX1 clusterPhysX2
-    clusterPhysX1_sq clusterPhysX2_sq clusterPhysX1X2_comm
+    (by exact clusterPhysX1_sq) (by exact clusterPhysX2_sq) (by exact clusterPhysX1X2_comm)
 
 /-- The first generator acts by `σx ⊗ I`. -/
 @[simp] lemma clusterZ2Z2Action_10 :

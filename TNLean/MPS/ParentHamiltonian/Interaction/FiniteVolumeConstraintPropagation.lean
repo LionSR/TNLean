@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Interaction.ArbitraryInteractionBlockDegeneracy
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.PGVWC07CutRank
+module
+
+public import TNLean.MPS.ParentHamiltonian.Interaction.ArbitraryInteractionBlockDegeneracy
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.PGVWC07CutRank
 
 /-!
 # A finite-ring constraint determines the local MPS kernel
@@ -19,6 +21,8 @@ Source: SPWC10, arXiv:0909.5347, Theorem 5 proof, lines 869–880 of
 `Papers/0909.5347/main.tex`; PGVWC07, Theorem 11, `2blocks.1`, proof
 lines 1418–1422 of `Papers/quant-ph_0608197/MPSarchive.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 
@@ -144,7 +148,7 @@ theorem toEuclideanLin_hamiltonian_translationInvariant_mpvState_eq_zero_all_vol
   have : NeZero N := ⟨by omega⟩
   let blocks : Fin 1 → MPTensor α (Fin D) := fun _ => A
   have hSpan : WordTupleSpanTop blocks (N - L) :=
-    wordTupleSpanTop_of_le_one blocks (by omega) (fun _ => hInj)
+    wordTupleSpanTop_const_of_isNBlkInjective hInj
   have hsum : (∑ j : Fin 1, (1 : ℂ) • mpvState (blocks j) N) = mpvState A N := by
     simp only [Fin.sum_univ_one, one_smul, blocks]
   have hker := map_groundSpace_le_ker_of_toEuclideanLin_hamiltonian_translationInvariant_eq_zero

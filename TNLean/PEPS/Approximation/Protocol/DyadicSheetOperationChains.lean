@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Protocol.DyadicChangeChains
+module
+
+public import TNLean.PEPS.Approximation.Protocol.DyadicChangeChains
 
 /-!
 # The bulk operations of a large repainting with their point treatments
@@ -27,6 +29,8 @@ small-patch rewrites of the protocol.
   the edge construction (lines 155–221), the point treatment (lines 328–339) and the bounds of the
   changes (lines 572–583).
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits SquareLatticeVertex)
 

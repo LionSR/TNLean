@@ -3,19 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.CollarEntropy.CollarInformation.PhysicalCollarInformation
-import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.TwoFamilyAssembly
-import TNLean.PEPS.AreaLaw.BoundaryTheorem
-import TNLean.PEPS.AreaLaw.AreaLawTheorem
-import TNLean.PEPS.AreaLaw.RegionalStates.Regions.TheoremStatements
-import QICLean.ManyBody.Hamiltonian.FrustrationFree
-import QICLean.ManyBody.Hamiltonian.FrustrationFreeSweep
-import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.AmplificationProofSteps
-import TNLean.PEPS.AreaLaw.AmplificationCutClearance
-import QICLean.ManyBody.Sites.Dyadic.CellCounting
-import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.TypicalProjectors
-import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.LatticeAncillaTransport
-import TNLean.PEPS.AreaLaw.Collar.Scales.RadiusScales
+module
+
+public import TNLean.PEPS.AreaLaw.CollarEntropy.CollarInformation.PhysicalCollarInformation
+public import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.TwoFamilyAssembly
+public import TNLean.PEPS.AreaLaw.BoundaryTheorem
+public import TNLean.PEPS.AreaLaw.AreaLawTheorem
+public import TNLean.PEPS.AreaLaw.RegionalStates.Regions.TheoremStatements
+public import QICLean.ManyBody.Hamiltonian.FrustrationFree
+public import QICLean.ManyBody.Hamiltonian.FrustrationFreeSweep
+public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.AmplificationProofSteps
+public import TNLean.PEPS.AreaLaw.AmplificationCutClearance
+public import QICLean.ManyBody.Sites.Dyadic.CellCounting
+public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.TypicalProjectors
+public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.LatticeAncillaTransport
+public import TNLean.PEPS.AreaLaw.Collar.Scales.RadiusScales
 
 /-!
 # The frustration-free area law by the sweep
@@ -62,6 +64,8 @@ shorter route of the note is assembled separately in this directory.
   November 18, 2026, `docs/audits/2026-11-18_finite_range_frustration_free_area_law.tex`,
   `eq:goal`: "This is the frustration-free specialization of Theorem 1.1".
 -/
+
+@[expose] public section
 
 section FrustrationFreeAmplification
 

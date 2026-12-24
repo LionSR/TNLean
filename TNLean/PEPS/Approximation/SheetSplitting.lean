@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Entropy.RegionPurificationSplitting
-import TNLean.PEPS.Approximation.PatchRewrite
+module
+
+public import QICLean.ManyBody.Entropy.RegionPurificationSplitting
+public import TNLean.PEPS.Approximation.PatchRewrite
 
 /-!
 # Splitting a sheet, and operators passing through the encoding of a frame
@@ -36,6 +38,8 @@ Source text: `openai/math` at commit `adc7f1241b42e322a6451854ab7e4b4c146bf78a`,
 `build/sections/05-frames.tex`. The statements and proofs here are formalized independently from
 the manuscript; no upstream Lean proof text was reused.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker Matrix.Norms.L2Operator

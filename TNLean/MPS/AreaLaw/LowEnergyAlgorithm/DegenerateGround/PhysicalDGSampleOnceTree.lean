@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.DGSampleOnceParameters
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.IndependentPhysicalDGPower
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGFilterTrimming
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.IndependentIntervalProbability
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.IntervalSamplingChoices
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.DGSampleOnceParameters
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.IndependentPhysicalDGPower
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGFilterTrimming
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.IndependentIntervalProbability
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.IntervalSamplingChoices
 
 /-!
 # Physical sample-once interleaved `D s²` merge tree and Ritz output
@@ -42,6 +44,8 @@ quantitative parameters use `g = min gamma 1` and depend on `beta` through
 `w = 1 + log r + log (1 / beta)`, and no algorithmic running time or soft-Hamiltonian Generate
 identification is asserted. See `docs/paper-gaps/alvv16_approximation_parameters.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 open MeasureTheory
@@ -444,12 +448,10 @@ private theorem physical_dg_sampleOnce_fixed_child_failure
   rw [show (200 * tau) / 200 = tau by ring] at hTG hGT
   obtain ⟨hTU, hUT⟩ := htargets T hGT hTG
   have hA := isCloseTo_prodExt_iSup_map_of_tensor_decomposition_sharp (interval L p endR) hDelta0
-    T F Rop Kphys hdec (by rw [Entropy.regionTensorCoordinates_eq_exteriorFirst]; rfl)
-    hKT hKTo hlow hhigh
+    T F Rop Kphys hdec rfl hKT hKTo hlow hhigh
   have hdimT' : Module.finrank ℂ T = rG := by with_reducible exact hdimT.trans hrGeq.symm
   refine ⟨T, N, F, hDEq ▸ hNraw, hdimT', hTG, hGT, hTU, hUT, ?_, ?_⟩
   · intro power S delta hS hdelta1
-    rw [Entropy.regionTensorCoordinates_eq_exteriorFirst] at hS ⊢
     exact hDEq ▸ hwords power S delta hS hdelta1
   intro xi hxi hxiMax mid hpm hmr S1 S2 hS1 hS2 hd1 hd2
   let split := Entropy.regionConfigurationSplit q (interval L p endR)

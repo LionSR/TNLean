@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeParameterEnvelopes
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeStep3Envelopes
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeProgram
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeParameterEnvelopes
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeStep3Envelopes
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeProgram
 
 /-!
 # Quasipolynomial query-cost bounds for the ALVV low-density algorithm
@@ -29,6 +31,8 @@ see `docs/paper-gaps/alvv16_cost_model.tex`.
 
 Source: ALVV, arXiv:1602.08828v2, Theorem 6.3 (`t:alg2`, lines 1869–1878).
 -/
+
+@[expose] public section
 
 namespace TNLean.MPS.AreaLaw.ALVV
 

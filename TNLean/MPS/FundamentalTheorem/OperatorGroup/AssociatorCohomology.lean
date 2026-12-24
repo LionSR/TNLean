@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.Associator
+module
+
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.Associator
 
 /-!
 # The anomaly class in degree-three group cohomology
@@ -29,6 +31,8 @@ the class of `ω` in `H³(G, ℂˣ)` is therefore an invariant of the operator f
 * `MPOTensor.GroupFamily.FusionData.isMulCoboundary₃_omega_iff`: the anomaly
   class vanishes exactly when `ω` is a multiplicative three-coboundary.
 -/
+
+@[expose] public section
 
 namespace MPOTensor
 

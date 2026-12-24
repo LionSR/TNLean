@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.FinSumPermutation
-import TNLean.MPS.MPU.Simple.SourceVIsometry
-import TNLean.MPS.MPU.Simple.SuppliedFixedWitnesses
-import Mathlib.Tactic.TFAE
-import TNLean.MPS.MPU.Simple.SourceUCompleteNetwork
+module
+
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
+public import TNLean.MPS.MPU.Simple.SourceVIsometry
+public import TNLean.MPS.MPU.Simple.SuppliedFixedWitnesses
+public import Mathlib.Tactic.TFAE
+public import TNLean.MPS.MPU.Simple.SourceUCompleteNetwork
 
 /-!
 # The complete network for the paper source gate v
@@ -58,6 +60,8 @@ Documented in `docs/paper-gaps/mpu_source_cut_orientation.tex`.
   `simple2`, `X1X2b`, `XY`, `YZ=1`, `uuvv`, and `vUnitary`, and the proof of
   Theorem `ThmFund1` (lines 363--374, 487--543, and 563--600).
 -/
+
+@[expose] public section
 
 section SourceVCompleteNetwork
 

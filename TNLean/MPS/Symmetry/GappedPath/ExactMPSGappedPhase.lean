@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Interaction.GappedInteractionPath
-import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
-import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
-import TNLean.MPS.Symmetry.GappedPath.GappedInteractionPathComposition
-import TNLean.MPS.Symmetry.OnSite.PhysicalCharacterTwist
+module
+
+public import TNLean.MPS.Operator.Interaction.GappedInteractionPath
+public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+public import TNLean.MPS.Symmetry.GappedPath.GappedInteractionPathComposition
+public import TNLean.MPS.Symmetry.OnSite.PhysicalCharacterTwist
 
 /-!
 # Symmetric phases within continuous exact MPS families
@@ -41,6 +43,8 @@ It also contains the following results.
   `MPSTensor.ExactMPSGroundPath.physicalCharacterTwist`: physical character changes preserve
   symmetric interaction paths and exact MPS ground realizations.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -197,7 +201,7 @@ Source context: arXiv:1010.3732, Sections II.C and II.F.2.
 
 namespace MPSTensor
 
-private theorem synchronized_trans_mem
+theorem synchronized_trans_mem
     {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
     {x₀ x₁ x₂ : X} {y₀ y₁ y₂ : Y}
     (P : Path x₀ x₁) (R : Path x₁ x₂)

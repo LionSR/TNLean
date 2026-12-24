@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.PhysicalReindexProjection
-import TNLean.MPS.ParentHamiltonian.Commuting.LocalSupportTransport
-import TNLean.MPS.ParentHamiltonian.Commuting.OverlapReduction
-import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-import TNLean.MPS.RFP.AppendixBSupportProjectionCommutation
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
-import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
+module
+
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.PhysicalReindexProjection
+public import TNLean.MPS.ParentHamiltonian.Commuting.LocalSupportTransport
+public import TNLean.MPS.ParentHamiltonian.Commuting.OverlapReduction
+public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+public import TNLean.MPS.RFP.AppendixBSupportProjectionCommutation
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
+public import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
 
 /-!
 # Appendix B commutation on finite periodic chains
@@ -41,6 +43,8 @@ The extension to the full canonical-form scope is documented in
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1606.00608, Theorem 3.10,
   lines 534--541.
 -/
+
+@[expose] public section
 
 open MPTensor
 open scoped Matrix BigOperators

@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.CutGram.AffineGramTransfer
-import TNLean.MPS.Tensor.CutGram.BalancedGramMetrics
-import QICLean.Algebra.Combinatorics.FinSumPermutation
-import Mathlib.LinearAlgebra.AffineSpace.AffineSubspace.Basic
+module
+
+public import TNLean.MPS.Tensor.CutGram.AffineGramTransfer
+public import TNLean.MPS.Tensor.CutGram.BalancedGramMetrics
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
+public import Mathlib.LinearAlgebra.AffineSpace.AffineSubspace.Basic
 
 /-!
 # Real affine hulls of MPU prefix Grams
@@ -20,6 +22,8 @@ These are the compatibility identities in Section 5 of
 `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`. They do not assert the
 existence of the determinant maximizer or the complete circuit theorem.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Matrix ComplexOrder Kronecker

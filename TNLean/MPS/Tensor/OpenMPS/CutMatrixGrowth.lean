@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.VaryingBond.OpenMPS
-import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentationCuts
-import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Logic.Equiv.Basic
+module
+
+public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+public import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentationCuts
+public import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Logic.Equiv.Basic
 
 /-!
 # Growth of the coefficient rank between two chain cuts
@@ -26,6 +28,8 @@ Source: the one-dimensional note, Part II, proof of Theorem B, internal
 block cuts in `part2b_mps_protocol.tex`, lines 605–614. The coefficients are
 those of the cut matrix `cutMatrix (interval L 0 k)` of QICLean.
 -/
+
+@[expose] public section
 
 open ManyBody (interval cutMatrix RegionConfig ComplConfig)
 

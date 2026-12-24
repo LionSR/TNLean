@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.FixedPointApproximation.SecondOrderOverlap
+module
+
+public import TNLean.MPS.CanonicalForm.FixedPointApproximation.SecondOrderOverlap
 
 /-!
 # Positivity of the polar compression coefficient
@@ -21,6 +23,8 @@ eqs. `eq:B_TM` and `eq:app_error`. They require neither injectivity nor normalit
 quadratic identity is a project result, rather than the first-order estimate printed in
 the latter source.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker ComplexOrder MatrixOrder BigOperators InnerProductSpace
 

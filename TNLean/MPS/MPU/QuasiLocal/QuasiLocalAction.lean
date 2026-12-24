@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.CanonicalForm.ReducedCanonicalRepresentative
-import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
-import Mathlib.Analysis.CStarAlgebra.Spectrum
-import TNLean.MPS.MPU.QuasiLocal.TwoSiteSurjectivity
-import TNLean.MPS.MPU.Simple.AdjointSimpleContraction
-import TNLean.MPS.MPU.QuasiLocal.FiniteChainAdjoint
-import TNLean.MPS.MPU.QuasiLocal.TwoSiteQuasiLocalAction
-import TNLean.MPS.MPU.QuasiLocal.TwoSiteTranslationCovariance
-import TNLean.QCA.Automorphism.IsQCA
+module
+
+public import TNLean.MPS.MPU.CanonicalForm.ReducedCanonicalRepresentative
+public import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
+public import Mathlib.Analysis.CStarAlgebra.Spectrum
+public import TNLean.MPS.MPU.QuasiLocal.TwoSiteSurjectivity
+public import TNLean.MPS.MPU.Simple.AdjointSimpleContraction
+public import TNLean.MPS.MPU.QuasiLocal.FiniteChainAdjoint
+public import TNLean.MPS.MPU.QuasiLocal.TwoSiteQuasiLocalAction
+public import TNLean.MPS.MPU.QuasiLocal.TwoSiteTranslationCovariance
+public import TNLean.QCA.Automorphism.IsQCA
 
 /-!
 # The actual quasi-local QCA of a matrix product unitary
@@ -44,6 +46,8 @@ It also contains the following results.
   canonical-form-II MPU.
 -/
 
+@[expose] public section
+
 section CanonicalQuasiLocalAction
 
 /-!
@@ -66,6 +70,8 @@ bare-MPU statement through the existing reduced representative; see
 -/
 
 namespace SpinChain
+
+open SpinSystem
 
 /-- Two isometries of the quasi-local algebra which agree on local observables are equal. -/
 private theorem eq_of_isometry_of_eq_on_local {d : ℕ} [NeZero d]
@@ -123,7 +129,7 @@ private theorem leftInverse_of_finiteChainConjugation
       hV l hl T K b N hN hK hKbuffer B
     have hmatrix : localInclusion hK B =
         finiteChainConjugation hU hN b (localInclusion hΛ A) := by
-      apply quasiLocalObservable_injective (Fin d) (finiteChainRegion b N)
+      apply quasiLocalObservable_injective (fun _ ↦ Fin d) (finiteChainRegion b N)
       rw [quasiLocalObservable_localInclusion, hB]
       exact hUeval
     rw [← hB, hVeval, hmatrix, hfinite, quasiLocalObservable_localInclusion]
@@ -219,6 +225,8 @@ section QuasiLocalAction
 section
 
 namespace SpinChain
+
+open SpinSystem
 
 /-- Every MPU with positive physical dimension induces an actual QCA
 with the source radius and original-site finite-chain formula. Bond
@@ -342,6 +350,8 @@ end
 section
 
 namespace SpinChain
+
+open SpinSystem
 
 /-- Equality of the actual positive-length periodic MPO family implies
 equality of the actual induced quasi-local automorphisms. No source

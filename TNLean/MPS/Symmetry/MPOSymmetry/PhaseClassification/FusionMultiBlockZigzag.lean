@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockFrobeniusReciprocity
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockFrobeniusReciprocity
 
 /-!
 # Unit-channel scalars, multi-block zigzag identity, and pivotal matrix
@@ -29,6 +31,8 @@ Source: Etingof–Nikshych–Ostrik 2005, *Ann. of Math.* 162, Thm. 2.3;
 Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §3 (`coupledpent`, lines 517–605).
 -/
 
+@[expose] public section
+
 noncomputable section
 
 open MPOTensor
@@ -39,9 +43,6 @@ namespace MPSTensor.MPOSymmetry
 -- `simp` would otherwise search for a nonemptiness instance of every index type it meets.
 attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero
 
-local macro:70 lhs:term:70 " *ₘ " rhs:term:71 : term =>
-  `(@HMul.hMul _ _ _ Matrix.instHMulOfFintypeOfMulOfAddCommMonoid $lhs $rhs)
-
 /-! ### Unit-channel scalars and zigzag identity -/
 
 section UnitScalarsAndZigzag
@@ -49,7 +50,8 @@ section UnitScalarsAndZigzag
 variable {r s : ℕ} {Nf : Fin r → Fin r → Fin r → ℕ}
   {M : Fin r → Fin s → Fin s → ℕ} {e : Fin r} {dual : Fin r → Fin r}
 
-private def mbUnitIdx (hMe : ∀ x y : Fin s, M e x y = if x = y then 1 else 0) (z : Fin s) :
+/-- The only channel of the unit acting on a block. -/
+def mbUnitIdx (hMe : ∀ x y : Fin s, M e x y = if x = y then 1 else 0) (z : Fin s) :
     Fin (M e z z) := ⟨0, by rw [hMe]; simp⟩
 
 private theorem eq_mbUnitIdx (hMe : ∀ x y : Fin s, M e x y = if x = y then 1 else 0)
@@ -62,10 +64,12 @@ private theorem eq_of_fin_M_unit (hMe : ∀ x y : Fin s, M e x y = if x = y then
   have h0 : M e x y = 0 := by rw [hMe]; simp [hne]
   exact absurd u.isLt (by omega)
 
-private def mbμUnitLeft (hN : IsFusionRing Nf e dual) (a : Fin r) : Fin (Nf e a a) :=
+/-- The only fusion channel of the unit with `a` from the left. -/
+def mbμUnitLeft (hN : IsFusionRing Nf e dual) (a : Fin r) : Fin (Nf e a a) :=
   ⟨0, by rw [hN.unit_left]; simp⟩
 
-private def mbμUnitRight (hN : IsFusionRing Nf e dual) (a : Fin r) : Fin (Nf a e a) :=
+/-- The only fusion channel of the unit with `a` from the right. -/
+def mbμUnitRight (hN : IsFusionRing Nf e dual) (a : Fin r) : Fin (Nf a e a) :=
   ⟨0, by rw [hN.unit_right]; simp⟩
 
 private def mbμDual (hN : IsFusionRing Nf e dual) (a : Fin r) : Fin (Nf a (dual a) e) :=

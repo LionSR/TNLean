@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockFrobeniusCointegral
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockPointwisePhaseInvariance
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockFrobeniusCointegral
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockPointwisePhaseInvariance
 
 /-!
 # Off-Haar multi-block local Ocneanu rigidity, orbit clopenness, and phase invariance
@@ -38,13 +40,12 @@ Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §§3 & 5 (lines 
 1551–1650); Etingof–Nikshych–Ostrik 2005, Thm. 2.28.
 -/
 
+@[expose] public section
+
 noncomputable section
 open Filter Topology MPOTensor
 open scoped BigOperators Matrix
 namespace MPSTensor.MPOSymmetry
-
-local macro:70 lhs:term:70 " *ₘ " rhs:term:71 : term =>
-  `(@HMul.hMul _ _ _ Matrix.instHMulOfFintypeOfMulOfAddCommMonoid $lhs $rhs)
 
 /-! ### Nonzero canonical global dimension and invariance under gauge/block permutations -/
 
@@ -473,7 +474,7 @@ theorem
   have hL0 := hMatchEnd 0 hD₀ hA₀Norm hA₀Sep hEnd₀' hAct₀
   have hL1 := hMatchEnd 1 hD₁ hA₁Norm hA₁Sep hEnd₁' hAct₁
   obtain ⟨Llen, hLpos, hSpan₀⟩ :=
-    exists_positive_wordTupleSpanTop_of_isNormal_blocks hD₀ hA₀Norm hA₀Sep
+    MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal hA₀Norm hD₀ hA₀Sep
   have hAct0Mem : actionLMatrix WF VA₀ WA₀ ∈ MultiBlockCoupledPentagonLocus F :=
     actionLMatrix_mem_multiBlockCoupledPentagonLocus_of_exact_action VF WF hF hAct₀ hA₀Norm hD₀
       hFmove hLpos hSpan₀

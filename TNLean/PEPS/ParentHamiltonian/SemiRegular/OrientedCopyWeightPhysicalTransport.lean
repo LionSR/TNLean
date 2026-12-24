@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphOrientedAveragingBondState
-import TNLean.PEPS.ParentHamiltonian.SemiRegular.OrientedCopyParentTransport
+module
+
+public import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphOrientedAveragingBondState
+public import TNLean.PEPS.ParentHamiltonian.SemiRegular.OrientedCopyParentTransport
 
 /-!
 # Physical copy weights with arbitrary edge orientation
@@ -19,6 +21,8 @@ Source: SCP10, Section 4.1 and Section 7.
 Every map acts on genuine regional contraction ranges and the full parent
 space. Source: SCP10, Definition 5.1 and Section 7.
 -/
+
+@[expose] public section
 
 section
 

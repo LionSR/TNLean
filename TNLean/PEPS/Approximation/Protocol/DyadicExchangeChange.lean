@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Protocol.DyadicBandStepChanges
-import TNLean.PEPS.Approximation.FrameChanges.GuideFrameRewriteCircuit
+module
+
+public import TNLean.PEPS.Approximation.Protocol.DyadicBandStepChanges
+public import TNLean.PEPS.Approximation.FrameChanges.GuideFrameRewriteCircuit
 
 /-!
 # The lens exchange as a change of two treated sheets
@@ -29,6 +31,8 @@ the treated guides after it, conditional on Proposition 3.4 through `IsAngularSc
   the lens exchange (lines 183–212), the point treatment and the exchange (lines 328–339 and
   389–430); Lemma 6.6 `lem:exchange`, `05-frames.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits)
 open ManyBody (SquareLatticeVertex)

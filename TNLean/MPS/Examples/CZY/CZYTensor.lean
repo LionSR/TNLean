@@ -3,8 +3,10 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.CZX.CZXTensor
-import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
+module
+
+public import TNLean.MPS.Examples.CZX.CZXTensor
+public import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
 
 /-!
 # CZY: the anomalous `ℤ₂` operator of the Levin–Gu edge and its stacked square
@@ -46,6 +48,8 @@ cyclic convention `CZ_{1,1} = Z` at `N = 1`; the gate product itself is not form
   F. Verstraete, K. Kato, L. Lootens, *Trading Mathematical for Physical Simplicity:
   Bialgebraic Structures in Matrix Product Operator Symmetries*
 -/
+
+@[expose] public section
 
 noncomputable section
 

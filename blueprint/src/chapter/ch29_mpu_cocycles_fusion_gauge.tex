@@ -14,102 +14,6 @@ for the scalar functions $\beta$, $\omega$, $\gamma$, $L$, $\sigma$, and $\Xi$,
 with representation-level data as in
 Definition~\ref{def:mpug_group_representation}.
 
-\begin{lemma}[Scalar factors of an identity Kronecker product]
-    \label{thm:mpug_kronecker_identity_factors}
-    \lean{Matrix.exists_eq_smul_one_of_kronecker_eq_one}
-    \leanok
-    Let $M$ and $N$ be nonempty sets with decidable equality, and let
-    $A\in\operatorname{Mat}_M(\C)$ and $B\in\operatorname{Mat}_N(\C)$. If
-    $A\otimes B=\mathbf 1$, then there is a nonzero $c\in\C$ such that
-    \begin{align}
-        A & =c\mathbf 1, & B & =c^{-1}\mathbf 1.
-        \label{eq:mpug_kronecker_identity_factors}
-    \end{align}
-\end{lemma}
-
-\begin{proof}\leanok
-    For any $i_0\in M$ and $j_0\in N$, the
-    $((i_0,j_0),(i_0,j_0))$ entry gives
-    $A_{i_0i_0}B_{j_0j_0}=1$. Thus $c=A_{i_0i_0}$ is nonzero and
-    $B_{j_0j_0}=c^{-1}$. Comparing every
-    $((i,j_0),(i',j_0))$ entry gives $A_{ii'}=c\delta_{ii'}$; comparing every
-    $((i_0,j),(i_0,j'))$ entry gives $B_{jj'}=c^{-1}\delta_{jj'}$.
-\end{proof}
-
-\begin{lemma}[Unitarity from an adjoint Kronecker product]
-    \label{thm:matrix_unitary_adjoint_kronecker}
-    \lean{Matrix.isUnitaryBetween_of_conjTranspose_kronecker}
-    \leanok
-    Let $M,N$ be nonempty finite sets, and let
-    $K\colon\C^N\to\C^M$ be a complex matrix. If
-    $K^\dagger\otimes K\colon\C^{M\times N}\to\C^{N\times M}$
-    is unitary, then $K$ is unitary between its coordinate spaces:
-    \begin{align}
-        K^\dagger K & =I_N, \\
-        KK^\dagger  & =I_M.
-    \end{align}
-    In the matrix implication used in
-    \cite[lines~5444--5487]{FrancoRubio2025MPUGauging}, no equality of
-    $|M|$ and $|N|$ is assumed; the tensor-network identity to which it is
-    applied is a separate result.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:mpug_kronecker_identity_factors}
-    The isometry identity for $K^\dagger\otimes K$ gives
-    \begin{align}
-        (KK^\dagger)\otimes(K^\dagger K) & =I_{M\times N}.
-    \end{align}
-    By Lemma~\ref{thm:mpug_kronecker_identity_factors}, there is a
-    nonzero $c\in\C$ with $KK^\dagger=cI_M$ and
-    $K^\dagger K=c^{-1}I_N$. Consequently,
-    \begin{align}
-        (KK^\dagger)^2
-         & =K(K^\dagger K)K^\dagger
-        =c^{-1}KK^\dagger=I_M.
-    \end{align}
-    For any $i\in M$, the $(i,i)$ entry gives $c^2=1$, while positivity
-    of the Gram matrix gives $c=(KK^\dagger)_{ii}\geq0$.
-    Thus $c=1$, and the two scalar Gram identities become
-    $K^\dagger K=I_N$ and $KK^\dagger=I_M$.
-\end{proof}
-\begin{lemma}[Unitary factors of a unitary Kronecker product]
-    \label{thm:mpug_unitary_kronecker_factors}
-    \lean{Matrix.exists_pos_real_rescaling_mem_unitaryGroup_of_kronecker_mem_unitaryGroup,
-        Matrix.exists_pos_real_smul_unitary_factors_of_kronecker_mem_unitaryGroup}
-    \leanok
-    Let $M$ and $N$ be nonempty finite sets. If
-    $K_1\in\operatorname{Mat}_M(\C)$ and
-    $K_2\in\operatorname{Mat}_N(\C)$ satisfy that $K_1\otimes K_2$ is
-    unitary, then there are a positive real number $\delta$ and unitary
-    matrices $W_1,W_2$ such that
-    \begin{align}
-        K_1 & =\delta W_1, & K_2 & =\delta^{-1}W_2.
-        \label{eq:mpug_unitary_kronecker_factors}
-    \end{align}
-    Equivalently, $\delta^{-1}K_1$ and $\delta K_2$ are unitary.
-    % Source anchor: arXiv:2502.20257, Lemma lem:deco, lines 1052--1066.
-    This is only the tensor-factor step in the decomposition result
-    of~\cite{FrancoRubio2025MPUGauging}; it does not construct or compare the
-    three-legged decompositions occurring there.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:mpug_kronecker_identity_factors}
-    Unitarity gives
-    \begin{align}
-        (K_1^\dagger K_1)\otimes(K_2^\dagger K_2)=\mathbf 1.
-    \end{align}
-    Lemma~\ref{thm:mpug_kronecker_identity_factors} gives a nonzero
-    $c\in\C$ such that
-    $K_1^\dagger K_1=c\mathbf 1$ and
-    $K_2^\dagger K_2=c^{-1}\mathbf 1$. Positivity of the first Gram matrix
-    makes $c$ a positive real number. Taking $\delta=\sqrt c$ shows directly
-    that $\delta^{-1}K_1$ and $\delta K_2$ have identity Gram matrices; these
-    are $W_1$ and $W_2$ in
-    (\ref{eq:mpug_unitary_kronecker_factors}).
-\end{proof}
-
 \begin{lemma}[Cross-product rigidity]
     \label{thm:mpug_cross_product_rigidity}
     \lean{Kraus.IsNormal.eq_smul_of_cross_mul_eq,
@@ -452,69 +356,6 @@ Definition~\ref{def:mpug_group_representation}.
     \end{align}
 \end{proof}
 
-\begin{lemma}[Products, inverses, and coboundaries preserve three-cocycles]
-    \label{thm:mpug_gauge_preserves_cocycle}
-    \lean{ScalarCohomology.isMulCocycle₃_mul,
-        ScalarCohomology.isMulCocycle₃_inv,
-        ScalarCohomology.isMulCocycle₃_of_isMulCoboundary₃_div}
-    \leanok
-    \uses{def:mpug_three_cocycle,def:mpug_fusion_gauge}
-    The pointwise product and pointwise inverse of scalar $3$-cocycles are
-    scalar $3$-cocycles. Consequently, if $\omega_2$ satisfies
-    (\ref{eq:mpug_three_cocycle}) and $\omega_1/\omega_2$ is a $3$-coboundary
-    (in particular, if $\omega_1=(d\beta)\omega_2$), then $\omega_1$ also
-    satisfies (\ref{eq:mpug_three_cocycle}).
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:mpug_three_cocycle,thm:mpug_coboundary_cocycle}
-    This is~\cite[``Products, inverses, and coboundaries preserve
-        three-cocycles'']{QICLean2026Blueprint}.
-    The cocycles $Z^3$ form a subgroup of all scalar $3$-cochains containing
-    the coboundaries $B^3$ by Lemma~\ref{thm:mpug_coboundary_cocycle}.
-\end{proof}
-
-\begin{lemma}[Normalization under a coboundary]
-    \label{thm:mpug_gauge_preserves_normalization}
-    \lean{ScalarCohomology.isNormalized₃_d₂₃_iff,
-        ScalarCohomology.isNormalized₃_d₂₃,
-        ScalarCohomology.IsNormalized₃.mul,
-        ScalarCohomology.IsNormalized₃.inv}
-    \leanok
-    \uses{def:mpug_scalar_cochains,def:mpug_fusion_gauge}
-    The $3$-coboundary $d\beta$ is normalized if and only if there is a
-    constant $c\in\C^\times$ such that, for every $g\in G$,
-    \begin{align}
-        \beta(e,g) & =c=\beta(g,e).
-        \label{eq:mpug_coboundary_normalized_iff}
-    \end{align}
-    In particular, a normalized scalar $2$-cochain has normalized
-    $3$-coboundary, and pointwise multiplication and inversion preserve
-    normalized $3$-cochains. Hence $(d\beta)\omega$ is normalized whenever both
-    $\beta$ and $\omega$ are normalized.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:mpug_scalar_cochains,def:mpug_fusion_gauge}
-    This is~\cite[``Normalization under a coboundary'']{QICLean2026Blueprint}.
-    Setting one argument at a time equal to $e$ in
-    (\ref{eq:mpug_coboundary}), if $d\beta$ is normalized, then
-    (\ref{eq:mpug_three_normalized}) for $d\beta$ at $(e,e,g)$ and at
-    $(g,e,e)$ gives $\beta(e,g)=\beta(e,e)=\beta(g,e)$. Conversely,
-    (\ref{eq:mpug_coboundary_normalized_iff}) gives
-    \begin{align}
-        (d\beta)(e,h,k) & =1, \\
-        (d\beta)(g,e,k) & =1, \\
-        (d\beta)(g,h,e) & =1.
-        \label{eq:mpug_coboundary_normalized_converse}
-    \end{align}
-    Taking the common constant to be $1$ proves the normalized-$\beta$
-    corollary. Since pointwise multiplication and inversion preserve
-    (\ref{eq:mpug_three_normalized}), the shifted cochain
-    $(d\beta)\omega$ of (\ref{eq:mpug_gauge_action}) is normalized whenever
-    both $\beta$ and $\omega$ are normalized.
-\end{proof}
-
 \begin{definition}[Cohomologous scalar three-cochains]
     \label{def:mpug_cohomologous_to}
     \lean{ScalarCohomology.isMulCoboundary₃_div_iff,
@@ -530,27 +371,6 @@ Definition~\ref{def:mpug_group_representation}.
     This is~\cite[``Coboundary-ratio equivalence and classes in
         $H^3(G,\C^\times)$'']{QICLean2026Blueprint}.
 \end{definition}
-
-\begin{lemma}[Coboundary-ratio equivalence]
-    \label{thm:mpug_cohomologous_to_equivalence}
-    \lean{ScalarCohomology.isMulCoboundary₃_div_self,
-        ScalarCohomology.isMulCoboundary₃_div_symm,
-        ScalarCohomology.isMulCoboundary₃_div_trans}
-    \leanok
-    \uses{def:mpug_cohomologous_to}
-    The relation that $\omega_1/\omega_2$ is a $3$-coboundary is reflexive,
-    symmetric, and transitive on arbitrary scalar $3$-cochains.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:mpug_cohomologous_to}
-    This is~\cite[``Coboundary-ratio equivalence and classes in
-        $H^3(G,\C^\times)$'']{QICLean2026Blueprint}.
-    By Definition~\ref{def:mpug_cohomologous_to}, the relation holds if and
-    only if $\omega_1$ and $\omega_2$ define the same coset in the quotient of
-    all $3$-cochains by $B^3$, which is immediately reflexive, symmetric, and
-    transitive.
-\end{proof}
 
 \begin{definition}[Three-coboundaries]
     \label{def:mpug_trivial_gauge_class}
@@ -568,72 +388,6 @@ Definition~\ref{def:mpug_group_representation}.
         action'']{QICLean2026Blueprint}.
 \end{definition}
 
-\begin{lemma}[Cocycles and classes for trivial coefficients]
-    \label{thm:mpug_h2_trivial_coefficients}
-    \lean{ScalarCohomology.isMulCocycle₂_iff,
-        ScalarCohomology.H2π_eq_iff_isMulCoboundary₂_div}
-    \leanok
-    \uses{def:is_coboundary,def:cohomologous_to,def:is_cocycle,def:h2_cx}
-    Let $G$ act trivially on $\C^\times$, and let
-    $f(g,h)=\omega(g,h)$. The multiplicative cocycle equation
-    \begin{align}
-        f(gh,k)f(g,h)
-         & =f(h,k)f(g,hk)
-        \label{eq:mpug_h2_cocycle_comparison}
-    \end{align}
-    is equivalent to Definition~\ref{def:is_cocycle}.
-
-    If $\pi$ denotes the canonical map from multiplicative $2$-cocycles to
-    degree-two group cohomology, then for any two cocycles $\omega_1$ and
-    $\omega_2$,
-    \begin{align}
-        \omega_1\sim\omega_2
-         & \quad\Longleftrightarrow\quad
-        \pi(\omega_1)=\pi(\omega_2).
-        \label{eq:mpug_h2_class_comparison}
-    \end{align}
-    % Source anchor: arXiv:2502.20257, lines 1927--1931.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:is_coboundary,def:cohomologous_to,def:is_cocycle,thm:coboundary_iff_cohomologous_one}
-    Since $\C^\times$ is commutative,
-    (\ref{eq:mpug_h2_cocycle_comparison}) is obtained from the cocycle
-    equation by interchanging the two factors on each side.
-    By Lemma~\ref{thm:coboundary_iff_cohomologous_one},
-    $\omega_1\sim\omega_2$ holds when $\omega_1\omega_2^{-1}$ is a
-    coboundary. In additive notation this ratio is the difference of the
-    corresponding cochains, so the quotient criterion for $\pi$ gives
-    (\ref{eq:mpug_h2_class_comparison}).
-\end{proof}
-
-\begin{lemma}[Every class has a scalar cocycle representative]
-    \label{thm:mpug_h2_group_cohomology_comparison}
-    \lean{ScalarCocycle.exists_H2π_eq}
-    \leanok
-    \uses{def:h2_cx,thm:mpug_h2_trivial_coefficients}
-    Endowing $\C^\times$ with the trivial $G$-action, every element of
-    $H^2\bigl(G,\C^\times_{\mathrm{triv}}\bigr)$ is the class $\pi(\omega)$ of
-    a scalar $2$-cocycle $\omega$. Together with
-    (\ref{eq:mpug_h2_class_comparison}), this identifies the
-    $H^2(H,\C^\times)$ appearing in the pair $(H,\psi)$ of
-    \cite[lines~1927--1931]{FrancoRubio2025MPUGauging} with the scalar
-    $2$-cocycles modulo $\sim$:
-    \begin{align}
-        Z^2(G,\C^\times)/{\sim}
-         & \simeq H^2\bigl(G,\C^\times_{\mathrm{triv}}\bigr).
-        \label{eq:mpug_h2_equivalence}
-    \end{align}
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:mpug_h2_trivial_coefficients}
-    Currying and uncurrying identify a multiplicative representative
-    $f:G\times G\to\C^\times$ in the inhomogeneous cochain complex with a
-    scalar $2$-cochain, and by (\ref{eq:mpug_h2_cocycle_comparison}) the
-    cocycle conditions agree.
-\end{proof}
-
 \begin{definition}[Scalar three-cocycles in degree-three group cohomology]
     \label{def:mpug_h3_group_cohomology}
     \lean{ScalarCohomology.scalarRepresentationEquiv,
@@ -644,9 +398,9 @@ Definition~\ref{def:mpug_group_representation}.
         groupCohomology.H3,
         groupCohomology.H3π}
     \leanok
-    \uses{def:mpug_three_cocycle,thm:mpug_h2_group_cohomology_comparison}
+    \uses{def:mpug_three_cocycle}
     Giving $\C^\times$ the trivial $G$-action and writing it additively as in
-    Lemma~\ref{thm:mpug_h2_group_cohomology_comparison}, the short complex
+    Lemma~\cite[``Every class has a scalar cocycle representative'']{QICLean2026Blueprint}, the short complex
     $(d^2,d^3)$ in tuple coordinates is isomorphic to the degree-three short
     complex of the inhomogeneous cochain complex, identifying tuple
     $3$-cocycles with inhomogeneous $3$-cocycles. The class of a scalar
@@ -731,48 +485,9 @@ Definition~\ref{def:mpug_group_representation}.
          & =\prod_{k=0}^{n-1}\omega(g,g^k,g).
         \label{eq:mpug_cyclic_invariant}
     \end{align}
-    This is~\cite[``Cyclic invariant of a scalar
+    This is~\cite[``Cyclic invariant of a
         three-cochain'']{QICLean2026Blueprint}.
 \end{definition}
-
-\begin{lemma}[Cohomology invariance of the cyclic invariant]
-    \label{thm:mpug_cyclic_invariant_gauge}
-    \lean{ScalarCohomology.cyclicInvariant_d₂₃,
-        ScalarCohomology.cyclicInvariant_eq_one_of_isMulCoboundary₃,
-        ScalarCohomology.cyclicInvariant_eq_of_isMulCoboundary₃_div,
-        ScalarCohomology.cyclicInvariant_eq_of_H3π_eq,
-        ScalarCohomology.not_isMulCoboundary₃_of_cyclicInvariant_ne_one,
-        ScalarCohomology.H3π_ne_zero_of_cyclicInvariant_ne_one}
-    \leanok
-    \uses{def:mpug_cyclic_invariant,def:mpug_fusion_gauge,def:mpug_cohomologous_to,def:mpug_trivial_gauge_class,thm:mpug_h3_group_cohomology}
-    Let $g^n=e$. For every scalar $2$-cochain $\beta$,
-    \begin{align}
-        I_{g,n}(d\beta) & =1.
-    \end{align}
-    Consequently, $3$-cochains differing by a $3$-coboundary---and in
-    particular $3$-cocycles representing the same class in
-    $H^3(G,\C^\times_{\mathrm{triv}})$---have the same cyclic invariant, every
-    $3$-coboundary has $I_{g,n}(\omega)=1$, and $I_{g,n}(\omega)\neq 1$
-    certifies that $\omega$ is not a coboundary (and defines a nonzero class
-    in $H^3(G,\C^\times_{\mathrm{triv}})$ when $\omega$ is a cocycle). No
-    normalization of $\beta$ or $\omega$ is assumed.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:mpug_cyclic_invariant,def:mpug_fusion_gauge,def:mpug_cohomologous_to,def:mpug_trivial_gauge_class,thm:mpug_h3_group_cohomology}
-    This is~\cite[``Cohomology invariance of the cyclic
-        invariant'']{QICLean2026Blueprint}.
-    By (\ref{eq:mpug_coboundary}),
-    \begin{align}
-        (d\beta)(g,g^k,g)
-         & =\frac{\beta(g,g^{k+1})}{\beta(g,g^k)}\cdot
-        \frac{\beta(g^k,g)}{\beta(g^{k+1},g)}.
-    \end{align}
-    Both quotients telescope over $k=0,\dots,n-1$, giving
-    $\beta(g,g^n)/\beta(g,e)$ and $\beta(e,g)/\beta(g^n,g)$, which equal $1$
-    because $g^n=e$. Multiplicativity of $I_{g,n}$ then yields invariance
-    under $3$-coboundaries and on $H^3(G,\C^\times_{\mathrm{triv}})$.
-\end{proof}
 
 \begin{definition}[Restriction of scalar three-cochains]
     \label{def:mpug_cochain_restriction}
@@ -792,46 +507,6 @@ Definition~\ref{def:mpug_group_representation}.
     This is~\cite[``Functoriality and restriction in degree
         three'']{QICLean2026Blueprint}.
 \end{definition}
-
-\begin{lemma}[Restriction preserves cocycles, coboundaries, and classes]
-    \label{thm:mpug_cochain_restriction}
-    \lean{groupCohomology.H3π_comp_map,
-        ScalarCohomology.isMulCocycle₃_comap,
-        ScalarCohomology.isMulCoboundary₃_comap,
-        ScalarCohomology.mapCocycles₃_cocyclesOfIsMulCocycle₃,
-        ScalarCohomology.map_H3π}
-    \leanok
-    \uses{def:mpug_cochain_restriction,def:mpug_three_cocycle,def:mpug_fusion_gauge,def:mpug_trivial_gauge_class,thm:mpug_h3_group_cohomology}
-    For any homomorphism $f\colon H\to G$, pullback along $f$ sends
-    $3$-cocycles to $3$-cocycles and $3$-coboundaries to $3$-coboundaries,
-    and intertwines the tuple-cocycle projection with the restriction map on
-    cohomology: for every scalar $3$-cocycle $\omega$ on $G$,
-    $f^*[\omega]=[f^*\omega]$ in $H^3(H,\C^\times_{\mathrm{triv}})$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:mpug_cochain_restriction,def:mpug_three_cocycle,def:mpug_fusion_gauge,def:mpug_trivial_gauge_class,thm:mpug_h3_group_cohomology}
-    This is~\cite[``Functoriality and restriction in degree
-        three'']{QICLean2026Blueprint}.
-    Since $f(ab)=f(a)f(b)$, for all $a,b,c,d\in H$
-    \begin{align}
-        (f^*\omega)(ab,c,d)\,(f^*\omega)(a,b,cd)
-         & =\omega\bigl(f(a)f(b),f(c),f(d)\bigr)\,
-        \omega\bigl(f(a),f(b),f(c)f(d)\bigr),
-        \notag                                                              \\
-        (d f^*\beta)(a,b,c)
-         & =\frac{\beta\bigl(f(a),f(b)f(c)\bigr)\beta\bigl(f(b),f(c)\bigr)}
-        {\beta\bigl(f(a),f(b)\bigr)\beta\bigl(f(a)f(b),f(c)\bigr)}
-        =(d\beta)\bigl(f(a),f(b),f(c)\bigr).
-        \notag
-    \end{align}
-    The first line and the corresponding expansion of the right-hand side
-    of (\ref{eq:mpug_three_cocycle}) turn the cocycle relation for $f^*\omega$
-    into (\ref{eq:mpug_three_cocycle}) at $f(a),f(b),f(c),f(d)$. The second
-    line gives $d(f^*\beta)=f^*(d\beta)$, so $f^*$ preserves $3$-coboundaries.
-    Naturality of the degree-three short-complex morphism gives
-    $f^*[\omega]=[f^*\omega]$.
-\end{proof}
 
 \subsection{The anomaly three-cocycle from fusion tensors}
 

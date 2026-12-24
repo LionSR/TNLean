@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Tactic.Abel
-import TNLean.PEPS.Approximation.Local.ShiftedTiling
+module
+
+public import Mathlib.Tactic.Abel
+public import TNLean.PEPS.Approximation.Local.ShiftedTiling
 
 /-!
 # Good shifts of a square window
@@ -16,6 +18,8 @@ the data sites of a single tile. The window may be clipped by the open boundary.
 
 Local PEPS approximations on an open square, Section III and Appendix A.
 -/
+
+@[expose] public section
 
 open ManyBody
 

@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Cell.IntegerCellExteriorCollar
-import TNLean.PEPS.Graph.Cell.IntegerCellBoundaryContour
-import TNLean.PEPS.Graph.Cell.TorusRegionExteriorCollar
-import TNLean.PEPS.Graph.Walk.TorusComplementCycleWords
-import TNLean.PEPS.Graph.Cell.TorusExteriorPathApproximation
-import TNLean.PEPS.Graph.Cell.TorusRegionBoundaryLift
+module
+
+public import TNLean.PEPS.Graph.Cell.IntegerCellExteriorCollar
+public import TNLean.PEPS.Graph.Cell.IntegerCellBoundaryContour
+public import TNLean.PEPS.Graph.Cell.TorusRegionExteriorCollar
+public import TNLean.PEPS.Graph.Walk.TorusComplementCycleWords
+public import TNLean.PEPS.Graph.Cell.TorusExteriorPathApproximation
+public import TNLean.PEPS.Graph.Cell.TorusRegionBoundaryLift
 
 /-!
 # Complementary path replacement within the genuine exterior collar
@@ -33,6 +35,8 @@ in the proof of Theorem 6.9, local source lines 1935–1990.
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 
 noncomputable section
@@ -42,9 +46,6 @@ namespace TNLean.PEPS
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height

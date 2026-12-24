@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Algebra.Central.Basic
-import QICLean.Algebra.Kronecker.SupportAlgebraCommutant
-import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
-import QICLean.Channel.Twirl.ComplementaryWeylTwirl
-import TNLean.QCA.QuasiLocal.SiteQuasiLocal
+module
+
+public import Mathlib.Algebra.Central.Basic
+public import QICLean.Algebra.Kronecker.SupportAlgebraCommutant
+public import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
+public import QICLean.Channel.Twirl.ComplementaryWeylTwirl
+public import TNLean.QCA.QuasiLocal.SiteQuasiLocal
 
 /-!
 # Finite generation, relative commutants, and scalar center for general spin systems
@@ -32,6 +34,8 @@ For a site type `V` with site-dependent finite on-site alphabets `X : V → Type
 * Schumacher--Werner, quant-ph/0405174, Lemma `lem:localrule`, lines 341--364.
 * Gross--Nesme--Vogts--Werner, arXiv:0910.3675v2, Sections 5.2 and 7.2 (line 1279).
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.L2Operator ComplexOrder Kronecker
 open Matrix
@@ -337,7 +341,7 @@ theorem mem_range_localInclusion_iff_commute_outside_singletons {X : V → Type*
     have hFull := (mem_range_localInclusion_iff_commute_complement hK A).mp hA
     let hxK : ({x} : Finset V) ⊆ Γ \ K := Finset.singleton_subset_iff.mpr hx
     have h := hFull (localInclusion hxK C)
-    simpa only [← StarAlgHom.comp_apply, localInclusion_trans] using h
+    simpa only [localInclusion_localInclusion] using h
   · intro hSites
     apply (mem_range_localInclusion_iff_commute_complement hK A).mpr
     intro B
@@ -351,6 +355,51 @@ theorem mem_range_localInclusion_iff_commute_outside_singletons {X : V → Type*
     simpa only [localObservable_localInclusion] using hAll.eq
 
 end SingletonGeneration
+
+section FiniteInverseLocality
+
+variable {V : Type*} [DecidableEq V] {X : V → Type*}
+  [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] [∀ v, Nonempty (X v)]
+
+/-- Forward commutation with every outside one-site algebra implies exact
+finite support of the inverse image. This is commutator reflection through
+the actual finite automorphism, followed by the finite relative commutant.
+Source context: arXiv:1703.09188, Appendix, lines 2292–2306. -/
+theorem inverse_mem_range_localInclusion_of_forward_commute
+    {K Γ : Finset V} (hK : K ⊆ Γ)
+    (e : LocalAlgebra X Γ ≃⋆ₐ[ℂ] LocalAlgebra X Γ) (B : LocalAlgebra X Γ)
+    (hForward : ∀ (x : V) (hx : x ∈ Γ \ K) (C : LocalAlgebra X {x}),
+      Commute B (e (localInclusion
+        (Finset.singleton_subset_iff.mpr (Finset.mem_sdiff.mp hx).1) C))) :
+    e.symm B ∈ Set.range (localInclusion (X := X) hK) := by
+  apply (mem_range_localInclusion_iff_commute_outside_singletons hK (e.symm B)).mpr
+  intro x hx C
+  simpa only [StarAlgEquiv.symm_apply_apply] using (hForward x hx C).map e.symm
+
+/-- Forward support disjointness derives the inverse support bound in the
+actual finite algebra. Only the forward images of outside single-site
+observables are used. No inverse-locality or inverse-compatibility premise
+is supplied. Source context: arXiv:1703.09188, Appendix, lines 2292–2306. -/
+theorem inverse_mem_range_localInclusion_of_forward_support
+    {J K Γ : Finset V} (hJ : J ⊆ Γ) (hK : K ⊆ Γ)
+    (e : LocalAlgebra X Γ ≃⋆ₐ[ℂ] LocalAlgebra X Γ) (B : LocalAlgebra X J)
+    (hForward : ∀ (x : V) (hx : x ∈ Γ \ K) (C : LocalAlgebra X {x}),
+      ∃ (Δ : Finset V) (hΔ : Δ ⊆ Γ), Disjoint Δ J ∧
+        e (localInclusion
+          (Finset.singleton_subset_iff.mpr (Finset.mem_sdiff.mp hx).1) C) ∈
+            Set.range (localInclusion (X := X) hΔ)) :
+    e.symm (localInclusion hJ B) ∈ Set.range (localInclusion (X := X) hK) := by
+  apply inverse_mem_range_localInclusion_of_forward_commute hK e
+    (localInclusion hJ B)
+  intro x hx C
+  obtain ⟨Δ, hΔ, hDisjoint, A, hA⟩ := hForward x hx C
+  rw [← hA]
+  rw [commute_iff_eq]
+  apply localObservable_injective X Γ
+  rw [map_mul, map_mul, localObservable_localInclusion, localObservable_localInclusion]
+  exact (localObservable_commute_of_disjoint hDisjoint A B).symm.eq
+
+end FiniteInverseLocality
 
 /-! ### Quasi-local outside commutants, scalar center, and support intersection -/
 

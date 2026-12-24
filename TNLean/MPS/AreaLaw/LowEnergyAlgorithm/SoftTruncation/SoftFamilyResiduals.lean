@@ -3,17 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.HardTruncationResidual
-import QICLean.Spectral.Filter.SoftTruncationHighProjection
-import QICLean.Spectral.LowEnergy.ShiftedLowEnergyCoordinates
-import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
-import QICLean.Spectral.LowEnergy.Cluster
-import QICLean.Spectral.LowEnergy.Coordinates
-import QICLean.Spectral.Perturbation.ClusterNormPerturbation
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOAccuracy
-import QICLean.Spectral.Perturbation.GroundEnergyResidual
-import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
-import QICLean.ManyBody.Hamiltonian.DisjointRegionalGround
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.HardTruncationResidual
+public import QICLean.Spectral.Filter.SoftTruncationHighProjection
+public import QICLean.Spectral.LowEnergy.ShiftedLowEnergyCoordinates
+public import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
+public import QICLean.Spectral.LowEnergy.Cluster
+public import QICLean.Spectral.LowEnergy.Coordinates
+public import QICLean.Spectral.Perturbation.ClusterNormPerturbation
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOAccuracy
+public import QICLean.Spectral.Perturbation.GroundEnergyResidual
+public import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
+public import QICLean.ManyBody.Hamiltonian.DisjointRegionalGround
 
 /-!
 # Simultaneous residuals for actual regional soft replacements
@@ -69,6 +71,8 @@ order, explicit tensor bond and spectral window count remain visible. No polynom
 or running-time claim is made; see `docs/paper-gaps/alvv16_cluster_approximation.tex` and
 `docs/paper-gaps/alvv16_soft_regional_residuals.tex`.
 -/
+
+@[expose] public section
 
 section FiveRegionSoftStructure
 

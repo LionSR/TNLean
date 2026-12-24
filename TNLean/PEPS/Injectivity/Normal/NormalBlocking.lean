@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Data.Finset.Prod
+module
 
-import TNLean.PEPS.Injectivity.Region.NormalEdgeBlockingData
-import QICLean.ManyBody.Sites.Lattice.Square
-import TNLean.PEPS.Graph.Region.SquareLatticeEdgeCount
+public import Mathlib.Data.Finset.Prod
+
+public import TNLean.PEPS.Injectivity.Region.NormalEdgeBlockingData
+public import QICLean.ManyBody.Sites.Lattice.Square
+public import TNLean.PEPS.Graph.Region.SquareLatticeEdgeCount
 
 /-!
 # Normal PEPS blocking hypotheses
@@ -28,6 +30,8 @@ one-site-different injective regions with injective complements.
   entangled pair states generating the same state*, arXiv:1804.04964,
   Section 3, Theorem 3 and Theorem normal](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge SquareLatticeVertex)
 

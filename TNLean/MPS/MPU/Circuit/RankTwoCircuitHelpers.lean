@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.OperatorSchmidt.Bounds
-import QICLean.Circuit.Core.Qudit
-import QICLean.Circuit.Protocol.ZeroRegister.GateCount
-import TNLean.MPS.MPU.Circuit.CutMetrics.PhysicalCutConfigurations
-import TNLean.MPS.Tensor.Overlap
-import TNLean.MPS.Tensor.VaryingBond.MinimalPhysicalCuts
+module
+
+public import QICLean.Algebra.OperatorSchmidt.Bounds
+public import QICLean.Circuit.Core.Qudit
+public import QICLean.Circuit.Protocol.ZeroRegister.GateCount
+public import TNLean.MPS.MPU.Circuit.CutMetrics.PhysicalCutConfigurations
+public import TNLean.MPS.Tensor.Overlap
+public import TNLean.MPS.Tensor.VaryingBond.MinimalPhysicalCuts
 
 /-!
 # Cut-rank inheritance and qubit-gate helpers for rank-two exact circuits
@@ -28,6 +30,8 @@ consecutive operator Schmidt rank at most two:
 
 Source: `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, Sections 2--3.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -527,7 +531,9 @@ theorem isGateProduct_conj_gate {K₁ K₂ : ℕ} {G W : QubitOp S}
 
 private theorem fin2_add_one_add_one (a : Fin 2) : a + 1 + 1 = a := by fin_cases a <;> decide
 
-private def guardPerm {c z g : S} (hgc : g ≠ c) (hgz : g ≠ z) (b : Fin 2) :
+/-- The permutation that flips the guard qubit `g` when qubit `c` is one and qubit `z` has the value
+`b`. -/
+def guardPerm {c z g : S} (hgc : g ≠ c) (hgz : g ≠ z) (b : Fin 2) :
     Equiv.Perm (Config (Qudits S 2)) where
   toFun σ := if σ c = 1 ∧ σ z = b then Function.update σ g (σ g + 1) else σ
   invFun σ := if σ c = 1 ∧ σ z = b then Function.update σ g (σ g + 1) else σ

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolSequenceStability
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionPointwiseSpectralBasis
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockMultiplicityLocking
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolSequenceStability
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionPointwiseSpectralBasis
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockMultiplicityLocking
 
 /-!
 # Multi-block action fixed-point basis convergence
@@ -29,6 +31,8 @@ basis `w₀` for a convergent sequence of unital normal multi-block MPS ground-s
 
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §5 (lines 517–605, 1551–1650).
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -124,11 +128,9 @@ theorem tendsto_norm_mpvState_sub_compression_zero {d k E : ℕ} [NeZero k]
 
 theorem evalWord_intertwine_left {α : Type*} {D₁ D₂ : ℕ}
     (B : MPTensor α (Fin D₁)) (C : MPTensor α (Fin D₂)) (P : Matrix (Fin D₂) (Fin D₁) ℂ)
-    (h : ∀ i, P * B i = C i * P) : ∀ w : List α, P * Kraus.evalWord B w = Kraus.evalWord C w * P
-  | [] => by simp only [Kraus.evalWord_nil, Matrix.mul_one, Matrix.one_mul]
-  | i :: w => by
-    simp only [Kraus.evalWord_cons, ← Matrix.mul_assoc, h i]
-    rw [Matrix.mul_assoc, evalWord_intertwine_left B C P h w, ← Matrix.mul_assoc]
+    (h : ∀ i, P * B i = C i * P) (w : List α) :
+    P * Kraus.evalWord B w = Kraus.evalWord C w * P :=
+  (Kraus.evalWord_intertwine C B P (fun i ↦ (h i).symm) w).symm
 
 /-- Compressing a nonempty word between two members of a biorthogonal decomposition gives the word
 of the block on the diagonal and zero off it. -/
@@ -190,54 +192,6 @@ theorem mpo_mulVec_mpv_of_exact_action {d r s : ℕ} {χ : Fin r → ℕ} {D : F
     _ = (M a x y : ℂ) * Matrix.trace (Kraus.evalWord (A y) (List.ofFn s₀)) := by simp
 
 /-! ### Multi-block regauged action-basis convergence and word-sandwiched reduction -/
-
-/-- A gauge-phase equivalence between two unitary-phase conjugates of `Ax` and `Ay`
-transports to a gauge-phase equivalence between `Ax` and `Ay`. -/
-private theorem ab_gaugePhaseEquiv_of_unitary_phase {d : ℕ} {ωx ωy : ℂ} :
-    ∀ {n₁ n₂ m₁ m₂ : ℕ} (h1 : n₁ = m₁) (h2 : n₂ = m₂) (h12 : n₁ = n₂) (hm : m₁ = m₂)
-      (Cx : MPSTensor d n₁) (Cy : MPSTensor d n₂) (Ax : MPSTensor d m₁) (Ay : MPSTensor d m₂)
-      (Ux : Matrix.unitaryGroup (Fin m₁) ℂ) (Uy : Matrix.unitaryGroup (Fin m₂) ℂ),
-      ‖ωx‖ = 1 → ‖ωy‖ = 1 →
-      (∀ i, cast (congrArg (MPSTensor d) h1) Cx i =
-        ωx • (Ux : Matrix _ _ ℂ) * Ax i * (Ux : Matrix _ _ ℂ)ᴴ) →
-      (∀ i, cast (congrArg (MPSTensor d) h2) Cy i =
-        ωy • (Uy : Matrix _ _ ℂ) * Ay i * (Uy : Matrix _ _ ℂ)ᴴ) →
-      GaugePhaseEquiv (cast (congrArg (MPSTensor d) h12) Cx) Cy →
-      GaugePhaseEquiv (cast (congrArg (MPSTensor d) hm) Ax) Ay := by
-  rintro n₁ _ _ _ rfl rfl rfl _ Cx Cy Ax Ay Ux Uy hωx hωy hrx hry ⟨X, c, hc, hX⟩
-  have hωxne : ωx ≠ 0 := fun h0 ↦ by rw [h0, norm_zero] at hωx; exact zero_ne_one hωx
-  have hωyne : ωy ≠ 0 := fun h0 ↦ by rw [h0, norm_zero] at hωy; exact zero_ne_one hωy
-  let Uxm : Matrix (Fin n₁) (Fin n₁) ℂ := Ux
-  let Uym : Matrix (Fin n₁) (Fin n₁) ℂ := Uy
-  have hUxH : Uxmᴴ * Uxm = 1 := Matrix.mem_unitaryGroup_iff'.mp Ux.property
-  have hUxH' : Uxm * Uxmᴴ = 1 := Matrix.mem_unitaryGroup_iff.mp Ux.property
-  have hUyH : Uymᴴ * Uym = 1 := Matrix.mem_unitaryGroup_iff'.mp Uy.property
-  have hUyH' : Uym * Uymᴴ = 1 := Matrix.mem_unitaryGroup_iff.mp Uy.property
-  let G : GL (Fin n₁) ℂ :=
-    ⟨Uymᴴ * X.val * Uxm, Uxmᴴ * (X⁻¹ : GL (Fin n₁) ℂ).val * Uym, by
-      simp only [Matrix.mul_assoc, ← Matrix.mul_assoc Uxm Uxmᴴ, hUxH', Matrix.one_mul,
-        ← Matrix.mul_assoc X.val (X⁻¹ : GL _ ℂ).val, Units.mul_inv, hUyH], by
-      simp only [Matrix.mul_assoc, ← Matrix.mul_assoc Uym Uymᴴ, hUyH', Matrix.one_mul,
-        ← Matrix.mul_assoc (X⁻¹ : GL _ ℂ).val X.val, Units.inv_mul, hUxH]⟩
-  refine ⟨G, c * ωx / ωy, div_ne_zero (mul_ne_zero hc hωxne) hωyne, fun i ↦ ?_⟩
-  have hrx' : Cx i = ωx • (Uxm * Ax i * Uxmᴴ) := by
-    simpa only [cast_eq, Uxm, Matrix.smul_mul] using hrx i
-  have hry' : Cy i = ωy • (Uym * Ay i * Uymᴴ) := by
-    simpa only [cast_eq, Uym, Matrix.smul_mul] using hry i
-  have h1 := congrArg (fun M ↦ ωy⁻¹ • (Uymᴴ * M * Uym)) (hX i)
-  have hLHS : ωy⁻¹ • (Uymᴴ * Cy i * Uym) = Ay i := by
-    rw [hry']
-    simp only [Matrix.mul_smul, Matrix.smul_mul, smul_smul, inv_mul_cancel₀ hωyne,
-      one_smul, Matrix.mul_assoc, ← Matrix.mul_assoc Uymᴴ Uym, hUyH, Matrix.one_mul,
-      Matrix.mul_one]
-  rw [cast_eq] at h1
-  rw [hLHS, hrx'] at h1
-  change Ay i = (c * ωx / ωy) •
-    ((Uymᴴ * X.val * Uxm) * cast (congrArg (MPSTensor d) rfl) Ax i *
-      (Uxmᴴ * (X⁻¹ : GL (Fin n₁) ℂ).val * Uym))
-  rw [cast_eq, h1]
-  simp only [Matrix.mul_smul, Matrix.smul_mul, smul_smul, Matrix.mul_assoc]
-  congr 1; ring
 
 /-- The exact action identity of the periodic operator on matrix product vectors passes to the
 limit tensors. -/
@@ -588,11 +542,8 @@ theorem exists_regauged_multiBlockActionBasis_tendsto
       (hC x) (hbU x) (τ x) (hτPSD x) (hSupport x) (hτFix x) (hτTr x)
       (normalized_adjoint_fixed_unique_of_transfer_fixed_finrank_one (b x) (hbDim x) (τ x)
         (hτFix x) (hτTr x)) q hq1 (hbSpec x)).isNormal
-  have hCSep : BlocksNotGaugePhaseEquiv C := fun x y hxy hExy hGP ↦ by
-    have hDxy : D₀ (σ x) = D₀ (σ y) := (hdim x).symm.trans (hExy.trans (hdim y))
-    exact hA₀Sep (σ x) (σ y) (fun h0 ↦ hxy (σ.injective h0)) hDxy
-      (ab_gaugePhaseEquiv_of_unitary_phase (hdim x) (hdim y) hExy hDxy (C x) (C y) (A₀ (σ x))
-        (A₀ (σ y)) (U x) (U y) (hω x) (hω y) (hRel x) (hRel y) hGP)
+  have hCSep : BlocksNotGaugePhaseEquiv C := hA₀Sep.of_match σ.injective hdim fun x ↦
+    (gaugePhaseEquiv_of_unitary (hω x) (U x) (hRel x)).symm
   refine ⟨hinter, hCNorm, hCSep, ?_⟩
   have hCfix := fun a x y ↦ fixedPoint_of_exact_multiBlock_action hCU hτC_tr hτC_fix hActC a x y
   have hBfix := fun n a x y ↦

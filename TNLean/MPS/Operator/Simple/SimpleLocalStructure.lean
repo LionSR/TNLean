@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Defs
-import TNLean.MPS.Operator.Simple.SimpleLocalInverseMaps
-import TNLean.MPS.Operator.DensityOperator.ZCL
-import QICLean.Entropy.StrongSubadditivity.MarkovChain
-import TNLean.MPS.Operator.DensityOperator.MutualInfoMonotone
+module
+
+public import TNLean.MPS.Operator.Defs
+public import TNLean.MPS.Operator.Simple.SimpleLocalInverseMaps
+public import TNLean.MPS.Operator.DensityOperator.ZCL
+public import QICLean.Entropy.StrongSubadditivity.MarkovChain
+public import TNLean.MPS.Operator.DensityOperator.MutualInfoMonotone
 
 /-!
 # Simple MPDO local structure
@@ -68,6 +70,8 @@ The source assertion and the corrected statements are discussed in
 - Ruskai, JMP 43, 4358 (2002)
 - Hayden, Jozsa, Petz, Winter, Commun. Math. Phys. 246, 359–374 (2004)
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators
 

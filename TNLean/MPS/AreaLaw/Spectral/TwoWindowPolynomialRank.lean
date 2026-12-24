@@ -3,23 +3,25 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.OperatorSchmidt.Basic
-import Mathlib.Data.Finset.SymmDiff
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Logic.Equiv.Basic
-import QICLean.ManyBody.Sites.RegionMatrix
-import QICLean.ManyBody.Sites.OperatorSchmidtRank
-import QICLean.ManyBody.Sites.ThreeRegion.Cut
-import Mathlib.LinearAlgebra.Matrix.Reindex
-import Mathlib.Data.List.OfFn
-import Mathlib.Basic.Complex.Basic
-import TNLean.MPS.AreaLaw.Chain.TwoCutEdgeSupports
-import QICLean.Algebra.OperatorSchmidt.WeightedFrequencySchmidtRank
-import QICLean.Algebra.Combinatorics.TwoWindowCounts
-import QICLean.Algebra.Word.LowFrequencyWordPartition
-import QICLean.Algebra.OperatorSchmidt.Bounds
-import Mathlib.Algebra.Polynomial.AlgebraMap
-import QICLean.Algebra.Word.TwoWindowPolynomialRecovery
+module
+
+public import QICLean.Algebra.OperatorSchmidt.Basic
+public import Mathlib.Data.Finset.SymmDiff
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Logic.Equiv.Basic
+public import QICLean.ManyBody.Sites.RegionMatrix
+public import QICLean.ManyBody.Sites.OperatorSchmidtRank
+public import QICLean.ManyBody.Sites.ThreeRegion.Cut
+public import Mathlib.LinearAlgebra.Matrix.Reindex
+public import Mathlib.Data.List.OfFn
+public import Mathlib.Basic.Complex.Basic
+public import TNLean.MPS.AreaLaw.Chain.TwoCutEdgeSupports
+public import QICLean.Algebra.OperatorSchmidt.WeightedFrequencySchmidtRank
+public import QICLean.Algebra.Combinatorics.TwoWindowCounts
+public import QICLean.Algebra.Word.LowFrequencyWordPartition
+public import QICLean.Algebra.OperatorSchmidt.Bounds
+public import Mathlib.Algebra.Polynomial.AlgebraMap
+public import QICLean.Algebra.Word.TwoWindowPolynomialRecovery
 
 /-!
 # Regional rank bounds for polynomials in a two-window family
@@ -46,6 +48,8 @@ https://sirui-lu.com/QICLean/paper-gaps/aklv13_interpolation_and_word_count.pdf.
 ALVV, arXiv:1602.08828v2, `eq:H-mid-cut`, lines 810–821, and
 Proposition 5.7 (`prop:Cheby-AGSP-eff`), lines 1324–1333.
 -/
+
+@[expose] public section
 
 open ManyBody (interval interval_mono mem_interval)
 
@@ -547,8 +551,6 @@ end
 noncomputable section
 namespace TNLean.MPS.AreaLaw
 
-attribute [local instance] configurationDecidableEq alphabetDecidableEq
-
 open Classical in
 /-- Every degree from zero through `k` contributes to the regional rank estimate
 for a polynomial of degree at most `k`. The frequency cutoff is the same for all degrees.
@@ -596,7 +598,7 @@ private theorem operatorSchmidtRank_two_window_aeval_le_sum
       simpa only [Matrix.coe_reindexAlgEquiv] using
         (map_pow (Matrix.reindexAlgEquiv ℂ ℂ g) M r).symm
     rw [hpowmap]
-    exact operatorSchmidtRank_two_window_pow_le_sum F hleft hright hL hM hR hab hb
+    convert operatorSchmidtRank_two_window_pow_le_sum F hleft hright hL hM hR hab hb
       hℓ k r (Nat.le_of_lt_succ (Finset.mem_range.mp hr)) δ
   have hsum := hdegree.trans (Finset.sum_le_sum hpowers)
   simpa only [← Finset.mul_sum] using hsum

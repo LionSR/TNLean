@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Boundary.BoundaryTransport
-import TNLean.MPS.Operator.Fusion.CompleteZipperFusionDefs
+module
+
+public import TNLean.MPS.Operator.Boundary.BoundaryTransport
+public import TNLean.MPS.Operator.Fusion.CompleteZipperFusionDefs
 
 /-!
 # Complete zipper tensors from exact boundary decompositions
@@ -24,6 +26,8 @@ constructor. The blocked source construction derives it separately.
 * arXiv:1511.08090, `AnyonsPEPS.tex`, `inversegaugeone`,
   `zippercondition`, and `zippercondition2`, lines 181--200.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker
 

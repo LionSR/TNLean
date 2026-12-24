@@ -3,32 +3,34 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.KrausMap.KrausCornerCompression
-import QICLean.Channel.FixedPoint.Stationary.SupportInvariance
-import QICLean.Analysis.Isometry.SupportedIsometricCompression
-import TNLean.MPS.Symmetry.ContinuousFamily.LocalClassStability
-import QICLean.Analysis.Projection.PosSemidefSupport
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
-import Mathlib.Topology.Instances.Matrix
-import QICLean.Analysis.FunctionalCalculus.ContinuousProjectionFrames
-import QICLean.Entropy.StrongSubadditivity.TripartiteDecorrelation
-import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import QICLean.Analysis.FunctionalCalculus.MatrixPolar
-import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
-import Mathlib.Analysis.Normed.Ring.Units
-import TNLean.MPS.Symmetry.OnSite.StationaryDensitySymmetry
-import QICLean.Analysis.Support.Compression
-import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
-import QICLean.Channel.Irreducible.AdjointFamily
-import QICLean.Channel.KoashiImoto.MeanErgodicProjection
-import Mathlib.Tactic.Abel
-import Mathlib.Topology.LocallyConstant.Basic
-import Mathlib.Topology.UnitInterval
+module
+
+public import QICLean.Channel.KrausMap.KrausCornerCompression
+public import QICLean.Channel.FixedPoint.Stationary.SupportInvariance
+public import QICLean.Analysis.Isometry.SupportedIsometricCompression
+public import TNLean.MPS.Symmetry.ContinuousFamily.LocalClassStability
+public import QICLean.Analysis.Projection.PosSemidefSupport
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+public import Mathlib.Topology.Instances.Matrix
+public import QICLean.Analysis.FunctionalCalculus.ContinuousProjectionFrames
+public import QICLean.Entropy.StrongSubadditivity.TripartiteDecorrelation
+public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
+public import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
+public import Mathlib.Analysis.Normed.Ring.Units
+public import TNLean.MPS.Symmetry.OnSite.StationaryDensitySymmetry
+public import QICLean.Analysis.Support.Compression
+public import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
+public import QICLean.Channel.Irreducible.AdjointFamily
+public import QICLean.Channel.KoashiImoto.MeanErgodicProjection
+public import Mathlib.Tactic.Abel
+public import Mathlib.Topology.LocallyConstant.Basic
+public import Mathlib.Topology.UnitInterval
 
 /-!
 # Local virtual class invariance from stationary support data
@@ -68,6 +70,8 @@ periodic rays with those of the ambient tensor.
 The module ends with the passage from local to global constancy of a scalar cohomology class on a
 preconnected parameter space.
 -/
+
+@[expose] public section
 
 section
 

@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Projection.PosSemidefSupport
-import TNLean.MPS.Tensor.Gauge.FiniteLength
-import TNLean.MPS.Operator.PairAlphabet
-import QICLean.Kraus.BlockingTransfer
-import TNLean.MPS.Operator.Product.PhysicalAdjoint
-import TNLean.MPS.CanonicalForm.SimpleMPO.StackedLayers
+module
+
+public import QICLean.Analysis.Projection.PosSemidefSupport
+public import TNLean.MPS.Tensor.Gauge.FiniteLength
+public import TNLean.MPS.Operator.PairAlphabet
+public import QICLean.Kraus.BlockingTransfer
+public import TNLean.MPS.Operator.Product.PhysicalAdjoint
+public import TNLean.MPS.Operator.Product.OperatorProduct
 
 /-!
 # Orthogonality of vertically composed BNT layers
@@ -29,6 +31,8 @@ local identity alone does not provide such support projections for arbitrary MPO
   Theorem 4.9(iv), equation `KxKy=0`, lines 863--868, and Appendix C.2,
   equations `AppKxKy=0` and `PjKiPj`, lines 1634--1639 and 1680--1691
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators
 
@@ -190,7 +194,7 @@ There is no adjoint in this identity.
 Source: arXiv:1606.00608, Theorem 4.9(iv), equation `KxKy=0`, lines 863--868,
 and Appendix C.2, equation `AppKxKy=0`, lines 1634--1639. -/
 def IsBNTLayerOrthogonal (K : (x : Fin g) → MPOTensor d (bondDim x)) : Prop :=
-  ∀ x y, x ≠ y → layerMul (K y) (K x) = 0
+  ∀ x y, x ≠ y → mulTensor (K y) (K x) = 0
 
 /-- Layer orthogonality is equivalent to vanishing of every ordered product of physical slices.
 The first factor is a slice of the $y$ layer and the second a slice of the $x$ layer, matching
@@ -209,7 +213,7 @@ theorem isBNTLayerOrthogonal_iff_physicalSlice_mul_eq_zero
       (fun T : MPOTensor d (bondDim y * bondDim x) ↦
         T (i, j) (finProdFinEquiv (βy, βx)) (finProdFinEquiv (αy, αx)))
       (h x y hxy)
-    simpa [layerMul_apply, physicalSlice, Matrix.mul_apply] using hEntry
+    simpa [mulTensor_apply, physicalSlice, Matrix.mul_apply] using hEntry
   · intro h x y hxy
     funext ⟨i, j⟩
     ext a b
@@ -217,7 +221,7 @@ theorem isBNTLayerOrthogonal_iff_physicalSlice_mul_eq_zero
     obtain ⟨⟨αy, αx⟩, rfl⟩ := finProdFinEquiv.surjective b
     have hEntry := congrArg (fun A : Matrix (Fin d) (Fin d) ℂ ↦ A i j)
       (h x y hxy βy αy βx αx)
-    simpa [layerMul_apply, physicalSlice, Matrix.mul_apply] using hEntry
+    simpa [mulTensor_apply, physicalSlice, Matrix.mul_apply] using hEntry
 
 /-- Entrywise form of BNT layer orthogonality.  It keeps both heterogeneous bond-index pairs
 explicit and preserves the exact order $K_y K_x$.

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Examples.CZX.CZXOpenRegion
-import TNLean.PEPS.Graph.Region.EdgeScalarSolve
-import TNLean.PEPS.Tensor.Region.RegionTransport
+module
+
+public import TNLean.PEPS.Examples.CZX.CZXOpenRegion
+public import TNLean.PEPS.Graph.Region.EdgeScalarSolve
+public import TNLean.PEPS.Tensor.Region.RegionTransport
 
 /-!
 # Simple dual boundaries on the discrete torus for the CZX PEPS
@@ -54,6 +56,8 @@ pairs; see `docs/paper-gaps/rmp_peps_czx_bond_orientation.tex`.
   lines 2502–2605.
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 open scoped BigOperators
 
@@ -61,8 +65,6 @@ namespace TNLean.PEPS
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-! ### Evenness of the boundary perimeter on the four-regular torus -/
 

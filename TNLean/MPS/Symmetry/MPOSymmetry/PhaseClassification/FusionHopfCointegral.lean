@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionSingleBlockWeakHopf
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionUnconditionalPhaseClassification
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionSingleBlockWeakHopf
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionUnconditionalPhaseClassification
 
 /-!
 # Unconditional Haar cointegral and local Ocneanu rigidity on every fusion ring
@@ -28,6 +30,8 @@ Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §§3 & 5; Larson
 `docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 open Filter Topology ManyBody MPOTensor MPSTensor MPTensor
@@ -37,9 +41,6 @@ namespace MPSTensor.MPOSymmetry
 
 -- `simp` would otherwise search for a nonemptiness instance of every index type it meets.
 attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero
-
-local macro:70 lhs:term:70 " *ₘ " rhs:term:71 : term =>
-  `(@HMul.hMul _ _ _ Matrix.instHMulOfFintypeOfMulOfAddCommMonoid $lhs $rhs)
 
 /-- On any fusion ring, an invertible single-block `L`-symbol forces `m = 0` or `∀ a, 0 < m a`. -/
 theorem eq_zero_or_forall_pos_of_isFusionRing {r : ℕ}

@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Normal.NormalBlocking
+module
+
+public import TNLean.PEPS.Injectivity.Normal.NormalBlocking
 
 /-!
 # Translated edge blockings in the normal PEPS proof
@@ -18,6 +20,8 @@ lattice, with the corner of the picture as a parameter.
   entangled pair states generating the same state*, arXiv:1804.04964,
   Section 3, Theorem 3]
 -/
+
+@[expose] public section
 
 open ManyBody (Edge IsHorizontalSquareLatticeEdge IsVerticalSquareLatticeEdge SquareLatticeVertex
   squareLatticeGraph squareLatticeHorizontalNeighbor squareLatticeRightEdge squareLatticeUpEdge

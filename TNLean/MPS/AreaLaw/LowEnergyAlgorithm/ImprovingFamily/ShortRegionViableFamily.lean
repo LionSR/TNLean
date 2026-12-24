@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.Fintype.EquivFin
-import Mathlib.Data.Fintype.Prod
-import QICLean.Probability.Sampling.ViableSubspaceBootstrap
-import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
-import Mathlib.Algebra.Order.Ring.Nat
-import Mathlib.Algebra.Order.Monoid.Unbundled.Pow
-import Lean.Elab.Tactic.Omega
+module
+
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Fintype.EquivFin
+public import Mathlib.Data.Fintype.Prod
+public import QICLean.Probability.Sampling.ViableSubspaceBootstrap
+public import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
+public import Mathlib.Algebra.Order.Ring.Nat
+public import Mathlib.Algebra.Order.Monoid.Unbundled.Pow
+public import Lean.Elab.Tactic.Omega
 
 /-!
 # Configuration matrix units on a short physical region
@@ -22,6 +24,8 @@ budget used for long intervals and a positive viability-improvement parameter.
 These results support ALVV, arXiv:1602.08828v2,
 `def:hard-trunc`, lines 873–886, and Theorem `t:ais`, lines 1010–1024.
 -/
+
+@[expose] public section
 
 section ShortRegionViableFamily
 

@@ -4,10 +4,6 @@ keywords = ["math"]
 # The default target builds the whole TNLean library.
 defaultTargets = ["TNLean"]
 
-# Mathlib uses the module system and this library does not yet; without this Lake warns
-# on every Mathlib import of every file.
-allowNonModules = true
-
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
 relaxedAutoImplicit = false
@@ -41,6 +37,8 @@ name = "TNLean"
 [[lean_lib]]
 name = "AreaLawComparator"
 srcDir = "verification/area-law"
+# `Challenge` is an ordinary file, to be copied into any project that uses Mathlib.
+allowNonModules = true
 # The comparator checks these independent environments, whose declarations share names.
 # Keep both buildable without importing them together in library-wide declaration checks.
 roots = []

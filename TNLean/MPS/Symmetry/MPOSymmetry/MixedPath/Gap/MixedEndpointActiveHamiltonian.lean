@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointActiveConfigEquiv
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointEdgeBoundaryTransport
-import QICLean.Spectral.Gap.IsometricGapTransfer
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointActiveConfigEquiv
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointEdgeBoundaryTransport
+public import QICLean.Spectral.Gap.IsometricGapTransfer
 
 /-!
 # The actual mixed endpoint Hamiltonian in active coordinates
@@ -36,6 +38,8 @@ still has to be supplied by the boundary-normalization comparison.
 
 Source: arXiv:2203.12563, Section 5, lines 1690–1692.
 -/
+
+@[expose] public section
 
 section
 

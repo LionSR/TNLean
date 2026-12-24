@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.Periodic.Overlap.Dichotomy
-import TNLean.MPS.FundamentalTheorem.SectorBNT.UnblockedPowerSumCoefficients
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PrimitiveSectorRepresentatives
+module
+
+public import TNLean.MPS.CanonicalForm.Periodic.Overlap.Dichotomy
+public import TNLean.MPS.FundamentalTheorem.SectorBNT.UnblockedPowerSumCoefficients
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PrimitiveSectorRepresentatives
 
 /-!
 # Periodic representatives preserving open-boundary support
@@ -26,6 +28,8 @@ Nachtergaele, arXiv:cond-mat/9410110, Section 4 and Lemma disjoint.
 This module gives algebraic support equalities, independently of the remaining
 joint intersection and infinite-volume classification arguments.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -104,7 +108,7 @@ theorem MPVBlockPhaseEquiv.map_groundSpace_eq_of_isPeriodic
   classical
   obtain ⟨e, he⟩ := h.dim_eq_and_gaugePhaseEquiv_of_isPeriodic hA hB
   cases e
-  exact he.map_groundSpace_eq N
+  exact congrArg _ (he.groundSpace_eq N)
 
 variable {b : ℕ} {dim : Fin b → ℕ} {per : Fin b → ℕ}
 
@@ -175,4 +179,3 @@ theorem exists_periodic_sector_representatives
   exact ⟨k, e, he⟩
 
 end MPSTensor
-

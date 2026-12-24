@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Algebra.Order.Floor.Semiring
-import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
-import TNLean.MPS.Preparation.Normal.LogDepthPreparation
-import TNLean.MPS.Preparation.Circuit.RemainderBlocks
+module
+
+public import Mathlib.Algebra.Order.Floor.Semiring
+public import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
+public import TNLean.MPS.Preparation.Normal.LogDepthPreparation
+public import TNLean.MPS.Preparation.Circuit.RemainderBlocks
 
 /-!
 # Polynomial accuracy under uniform and all-length blocking
@@ -29,6 +31,8 @@ assumes `ξ > 0` for both the equal-block and all-length results. The zero-corre
 case remains outside this construction; see
 `docs/paper-gaps/mswc24_polynomial_accuracy_uniform_blocks.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

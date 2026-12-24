@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Guides.DyadicActiveLabelParties
-import TNLean.PEPS.Approximation.Guides.DyadicSmallPatchCovers
+module
+
+public import TNLean.PEPS.Approximation.Guides.DyadicActiveLabelParties
+public import TNLean.PEPS.Approximation.Guides.DyadicSmallPatchCovers
 
 /-!
 # Patch data of the junction resizes and the direct repaintings
@@ -69,6 +71,8 @@ treatments, are not treated here.
   the direct repainting and the hole resizing by small-patch rewrites (lines 500–541), and the
   party lifetimes (lines 572–631).
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.Approximation
 

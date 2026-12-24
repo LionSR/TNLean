@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.AbelianPhases.AbelianGroupH2
-import TNLean.MPS.Examples.ControlledZ.ControlledZCombinedReductions
-import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsCharge
-import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolBlocking
-import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolComputation
-import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.MPOPointwiseGroundPathClass
-import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.SingleBlockLSymbolGauge
+module
+
+public import TNLean.MPS.Examples.AbelianPhases.AbelianGroupH2
+public import TNLean.MPS.Examples.ControlledZ.ControlledZCombinedReductions
+public import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsCharge
+public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolBlocking
+public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolComputation
+public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.MPOPointwiseGroundPathClass
+public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.SingleBlockLSymbolGauge
 
 /-!
 # General split-index MPS to MPO `L`-symbol bridge and gapped-path obstructions
@@ -45,6 +47,8 @@ gapped paths remain open; see `docs/paper-gaps/fbc25_controlled_z_split_index_cl
 * Molnár–Ge–Schuch–Cirac, arXiv:1706.07329v2, Proposition 20 and Theorem 22.
 * Garre-Rubio–Lootens–Molnár, arXiv:2203.12563, Section 4, lines 1361–1390.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -183,7 +187,8 @@ theorem fixesMPV_combinedFamily_of_eq_simpsState {D_S D_A : ℕ}
 
 /-! ### Explicit `ActionData` for `combinedFamily` on `simpsToMPS S` -/
 
-private def actBondEquiv (m D_S : ℕ) : Fin (m * (2 * D_S)) ≃ Fin m × (Fin 2 × Fin D_S) :=
+/-- The bond index of the action tensor split into its physical, edge and state factors. -/
+def actBondEquiv (m D_S : ℕ) : Fin (m * (2 * D_S)) ≃ Fin m × (Fin 2 × Fin D_S) :=
   finProdFinEquiv.symm.trans (Equiv.prodCongr (Equiv.refl (Fin m)) finProdFinEquiv.symm)
 
 private lemma actBondEquiv_apply {m D_S : ℕ} (l : Fin m) (a : Fin 2) (α : Fin D_S) :

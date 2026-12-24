@@ -3,7 +3,7 @@
 TNLean no longer contains a channel-circuit layer: local channel protocols, their encodings
 into bounded registers, the physical-port compiler and its unitary dilations are QICLean's
 (`QICLean/Circuit/Model`, `QICLean/Circuit/Compile`). This document records the QICLean
-interfaces that TNLean consumers and the blueprint chapter `ch33_local_quantum_circuits_*`
+interfaces that TNLean consumers and the blueprint chapter `ch33_local_quantum_circuits.tex`
 use, and the boundaries that new circuit and preparation results should preserve.
 
 ## Three different semantics
@@ -65,11 +65,3 @@ statement (`exists_portRing_of_code` with the port codes) supplies the designate
 data/scratch reset. Source QCcc block decomposition, within-block control restrictions and
 pure-output ancilla requirements need their own witnesses; they do not follow from
 reduced-channel equality alone.
-
-## Migration policy
-
-`TNLean/Circuit` and `TNLean/Lattice` have moved to QICLean, split along the
-layers of [`many_body_circuit_architecture.md`](many_body_circuit_architecture.md);
-the party calculus (`Lattice/PartyCircuit`, `Lattice/Sheet`, `Lattice/Compression`)
-is `QICLean/Circuit/Party`. That document gives the layers and the rules for new
-modules.

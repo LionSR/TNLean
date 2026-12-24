@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Torus.TorusRectangleConnectivity
+module
+
+public import TNLean.PEPS.Graph.Torus.TorusRectangleConnectivity
 
 /-!
 # Crossing-bond count for native torus rectangles
@@ -21,6 +23,8 @@ three, so native bonds are distinct graph edges; see
 Source: Schuch, Cirac, and Pérez-García, arXiv:1001.3807, rectangular blocks
 in the boundary construction, local source lines 1935–1957 and 2043–2076.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -120,9 +124,6 @@ private theorem mem_torusContiguousRectangle_iff_and
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 private theorem boundary_torusRightEdge_rectangle_iff
     (xStart yStart xLen yLen : ℕ) (hxPos : 0 < xLen)

@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Uncle.UncleTrialEnergy
+module
+
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleTrialEnergy
 
 /-!
 # Pinned-wall endpoint residuals
@@ -16,6 +18,8 @@ its actual one-wall sum, as needed for the source linear-energy estimate.
 Source: arXiv:1210.6613, proof of Lemma lowenergystates, lines 1289–1296.
 No norm growth or asymptotic energy estimate is supplied as a premise.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.NormalBlocks.NormalityChain
-import TNLean.MPS.Examples.ControlledZ.ControlledZEdgeHamiltonianConjugation
-import TNLean.MPS.Examples.ControlledZ.ControlledZExtendedFamily
-import TNLean.MPS.Examples.ControlledZ.ControlledZPhaseSeparation
-import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsLSymbol
-import TNLean.MPS.Examples.ControlledZ.ControlledZToffoliDisentangling
-import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalExactPhase
+module
+
+public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalityChain
+public import TNLean.MPS.Examples.ControlledZ.ControlledZEdgeHamiltonianConjugation
+public import TNLean.MPS.Examples.ControlledZ.ControlledZExtendedFamily
+public import TNLean.MPS.Examples.ControlledZ.ControlledZPhaseSeparation
+public import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsLSymbol
+public import TNLean.MPS.Examples.ControlledZ.ControlledZToffoliDisentangling
+public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalExactPhase
 
 /-!
 # Controlled-Z SIMPS converse path and two-way phase classification
@@ -48,6 +50,8 @@ Documented in `docs/paper-gaps/fbc25_controlled_z_split_index_class_scope.tex`.
 * Garre-Rubio–Lootens–Molnár, arXiv:2203.12563, §§4–5.
 * Schuch–Pérez-García–Cirac, arXiv:1010.3732, §II.F.2.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -3,13 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.PhysicalDeformation
-import TNLean.MPS.ParentHamiltonian.Gap.Comparison.PeriodicRangeComparison
-import QICLean.Spectral.Gap.PositiveComparisonGap
-import QICLean.ManyBody.Hamiltonian.KernelGap
-import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
-import TNLean.MPS.Operator.Interaction.PhysicalGibbsEmbedding
+module
+
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.PhysicalDeformation
+public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
+public import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+public import QICLean.Spectral.Gap.PositiveComparisonGap
+public import QICLean.ManyBody.Hamiltonian.KernelGap
+public import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+public import TNLean.MPS.Operator.Interaction.PhysicalGibbsEmbedding
 
 /-!
 # Symmetry of canonical MPS parent Hamiltonians
@@ -24,6 +28,8 @@ The commutation is stated for the matrix of the canonical parent projection
 (`parentInteraction_matrix_commute_blockKron`) and, in the last section, for the terms and
 the Hamiltonian of the parent interaction on the ring (`parentRingInteraction`).
 -/
+
+@[expose] public section
 
 open MPTensor
 

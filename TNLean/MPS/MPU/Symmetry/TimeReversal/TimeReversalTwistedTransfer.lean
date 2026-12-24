@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalSignIntrinsic
-import TNLean.MPS.CanonicalForm.SimpleMPU.DoubleLayerContraction
-import QICLean.Algebra.Kronecker.MaximallyEntangled
+module
+
+public import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalSignIntrinsic
+public import TNLean.MPS.CanonicalForm.SimpleMPU.DoubleLayerContraction
+public import QICLean.Algebra.Kronecker.MaximallyEntangled
 
 /-!
 # A twisted-transfer expression for the intrinsic blocked trace
@@ -23,6 +25,8 @@ from even-family comparison is not identified with the first intrinsic sign.
 Source: arXiv:1703.09188, `eq:sigma-from-trace` and
 `prop:sigma1-and-sigma2-equal`, lines 1595--1610 and 1633--1733.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker BigOperators
 

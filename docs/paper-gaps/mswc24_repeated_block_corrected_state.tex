@@ -32,7 +32,7 @@ corrected block form and the corrected approximating state, and shows that
 part~(ii) of the approximation-error lemma holds for it when the $q$-site states
 of distinct blocks are orthogonal. When they overlap, it proves the bound at the rate
 of \cite{gap:mswc24_block_form_mixed_overlap}, for all nonzero complex weights and with a
-constant independent of the weights \cite{gap:mswc24_repeated_overlap_small_weight_sum}.
+constant independent of the weights.
 
 \section{The corrected block form}
 Let $E_{j,k}$ be the isometry placing the copy $k$ of block $j$ in the bond
@@ -174,8 +174,8 @@ unit vectors, and the error bound covers the shorter block lengths by
 $\varepsilon\leq1$ after enlarging the constants. The bound
 $\varepsilon\leq Cy\,e^{Cy}$, together with its $O$-form $\varepsilon\leq Cy$, is
 formalized in full generality for overlapping blocks (and hence in particular for orthogonal
-blocks, whose mixed transfer matrices are nilpotent), at first order with
-$y=Me^{-\gamma q/\xi}$ and at second order with $y=Me^{-2\gamma q/\xi}$, at every $q\geq0$ and
+blocks, whose mixed transfer matrices are nilpotent), with
+$y=Me^{-\gamma q/\xi}$ and $0<\gamma<2$, at every $q\geq0$ and
 $M\geq1$ with $\beta\neq0$.\footnote{Formal declarations:
     \leanid{MPSTensor.polarIso_block_repeatedBlockSum},
     \leanid{MPSTensor.polarPos_block_repeatedBlockSum} and
@@ -183,9 +183,6 @@ $M\geq1$ with $\beta\neq0$.\footnote{Formal declarations:
     \doclink{TNLean/MPS/Preparation/BlockSum/RepeatedBlockSum};
     \leanid{MPSTensor.exists_approximationError_le_repeatedOverlappingBlockSum} and
     \leanid{MPSTensor.exists_approximationError_le_mul_repeatedOverlappingBlockSum} in
-    \doclink{TNLean/MPS/Preparation/BlockSum/RepeatedOverlappingBlockWeights};
-    \leanid{MPSTensor.exists_approximationError_le_repeatedOverlappingBlockSum_sq} and
-    \leanid{MPSTensor.exists_approximationError_le_mul_repeatedOverlappingBlockSum_sq} in
     \doclink{TNLean/MPS/Preparation/BlockSum/RepeatedSecondOrderBlockError}.} The orthogonality
 restriction is the one recorded in \cite{gap:mswc24_block_form_mixed_overlap},
 where for two overlapping blocks of multiplicity one the error lies between
@@ -201,53 +198,71 @@ Drop the orthogonality of the $q$-site states of distinct blocks, let the blocks
 the gauge $\sum_i(A_j^i)^\dagger A_j^i=\mathbf 1$ with positive definite fixed points
 $\sigma_j$ of trace one, let $\lambda_2$ bound the moduli of the eigenvalues other than one of
 every $E_{jj}$ and of all eigenvalues of the mixed transfer matrices $E_{jj'}$, $j\neq j'$, let
-$\xi=-1/\ln\lvert\lambda_2\rvert$ and $0<\gamma<1$. The corrected state
+$\xi=-1/\ln\lvert\lambda_2\rvert$ and $0<\gamma<2$. The corrected state
 (\ref{eq:mswc24_rc_state}) still converges, at the rate of
 \cite{gap:mswc24_block_form_mixed_overlap}: there are $C,C'$, independent of the weights, with
 \begin{align}
     \varepsilon\leq Cy\,e^{Cy},\qquad\varepsilon\leq C'y,\qquad y=Me^{-\gamma q/\xi},
     \label{eq:mswc24_rc_overlap_bound}
 \end{align}
-for all nonzero complex weights, every $q\geq0$ and $M\geq1$ with $\beta\neq0$. The proof below
-first gives the weaker bound $\varepsilon\leq Cy\,e^{Cy}/\min(1,b)^{1/2}$, $b=\sum_j\lvert
-\beta_j\rvert^2$, for $\lvert\mu_{j,k}\rvert\leq1$; the relative estimate of
-\cite{gap:mswc24_repeated_overlap_small_weight_sum} removes the factor and the condition on the
-weights.
+for all nonzero complex weights, every $q\geq0$ and $M\geq1$ with $\beta\neq0$. The source
+normalizes the weights by $\lvert\mu_{j,k}\rvert\leq1$ with at least one of modulus one
+\cite[after eq.~(S2)]{Malz2024Preparation}; this is not used. Even then
+$b=\sum_j\lvert\beta_j\rvert^2$ can be exponentially small in $N$: for copy weights $(1,-1)$ at
+odd $N$ the sum $\beta_j$ of that block vanishes. An absolute estimate of the overlaps
+$\braket{\Omega_j}{\phi_M(L_j^\dagger P)}$ would lose a factor $b^{-1/2}$, so the positive part is
+estimated relative to the weights.
 
-The proof combines the two arguments. By (\ref{eq:mswc24_rc_blocked}) the blocked map is
-$B=\sum_jc_jB_jL_j^\dagger$ with $c_j\leq m_j^{1/2}$, so the blocks of $B^\dagger B$ are
-$c_jc_{j'}L_jB_j^\dagger B_{j'}L_{j'}^\dagger$, and the Gram estimate of
-\cite{gap:mswc24_block_form_mixed_overlap}, which uses only that the embeddings have norm at most
-one, gives $\lVert B^\dagger B-\sum_jc_j^2L_j(\sigma_j^T\otimes\mathbf 1)L_j^\dagger\rVert
-\leq Ke^{-2\gamma q/\xi}$. The $\tfrac12$-H\"older bound of the square root gives
-$\lVert P-P_\infty\rVert\leq K'e^{-\gamma q/\xi}$ with
-$P_\infty=\sum_jc_jL_j(\sqrt{\sigma_j}^{\,T}\otimes\mathbf 1)L_j^\dagger$, whose square is the
-limit of the Gram matrices since the $L_j$ are isometries with orthogonal ranges. Since
-$V^\dagger B=P$, the overlap of the unnormalized state $V^{\otimes M}\sum_j\alpha_jL_j^{\otimes
-M}\ket{\Omega_j}$ with $\ket{\phi_N(A)}$ is $b^{-1/2}\sum_j\overline{\beta_j}z_j$, with
-$z_j=\braket{\Omega_j}{\phi_M(L_j^\dagger P)}$, where $L_j^\dagger P$ is read as a tensor whose
-physical leg is a bond pair of block $j$. The row $L_j^\dagger P_\infty$ is
-$\sum_k\mu_{j,k}^q(\sqrt{\sigma_j}^{\,T}\otimes\mathbf 1)K_{j,k}^\dagger$, and its mixed transfer
-matrix against the fixed-point tensor of $\sigma_j$ is $\sum_k\mu_{j,k}^qR_k$ with
-$R_k(\rho)=\operatorname{Tr}(E_{j,k}^\dagger\rho)\,E_{j,k}\sigma_j$. The $R_k$ are orthogonal
-idempotents of trace one, so the powers $\sum_k\mu_{j,k}^{qn}R_k$ are bounded uniformly in the
-weights and the $M$-th power has trace $\beta_j$; the telescoping estimate gives
-$\lvert z_j-\beta_j\rvert\leq C_jy\,e^{C_jy}$. The states $L_j^{\otimes M}\ket{\Omega_j}$ are
+By (\ref{eq:mswc24_rc_blocked}) the blocked map is
+$B=\widetilde BC$ with $\widetilde B=\sum_jB_jL_j^\dagger$ and $C=\sum_jc_jL_jL_j^\dagger$. Put
+$C^{-1}=\sum_jc_j^{-1}L_jL_j^\dagger$, $P_\infty=\sum_jc_jL_j(\sqrt{\sigma_j}^{\,T}\otimes
+\mathbf 1)L_j^\dagger$ and $\Delta=\widetilde B^\dagger\widetilde B-\sum_jL_j(\sigma_j^T\otimes
+\mathbf 1)L_j^\dagger$. Then $X=(P-P_\infty)C^{-1}$ solves the Sylvester equation
+\begin{align*}
+    PX+XP_\infty=C\Delta\Pi,\qquad\Pi=\sum_jL_jL_j^\dagger .
+\end{align*}
+If $\lambda>0$ bounds every $\sigma_j^T\otimes\mathbf 1$ from below and
+$\lVert\Delta\rVert\leq\lambda/2$, then $P^2=C\widetilde B^\dagger\widetilde BC\geq(\lambda/2)C^2$.
+In eigenbases $P=\sum_ap_af_af_a^\dagger$ and $P_\infty=\sum_is_ie_ie_i^\dagger$ the equation
+reads $(p_a+s_i)\braket{f_a}{Xe_i}=\braket{Cf_a}{\Delta\Pi e_i}$, and
+$\lVert Cf_a\rVert\leq(\lambda/2)^{-1/2}p_a$, so every entry of $X$ has modulus at most
+$(\lambda/2)^{-1/2}\lVert\Delta\rVert$; the entries with $p_a=s_i=0$ vanish because
+$X=PC^{-1}-C^{-1}P_\infty$. This is the Schur-product argument of the relative perturbation
+bounds for the unitary polar factor \cite{Li1997Relative}. The Gram estimate of
+\cite{gap:mswc24_block_form_mixed_overlap} at unit weights gives
+$\lVert\Delta\rVert\leq Ke^{-\gamma'q/\xi}$ for every $0<\gamma'<1$, independently of the
+weights, so for all $q$ beyond a threshold
+\begin{align*}
+    \lVert(P-P_\infty)C^{-1}\rVert\leq Ke^{-\gamma'q/\xi},
+\end{align*}
+uniformly in the nonzero weights. The
+blocks $L_j^\dagger PC^{-1}L_{j'}$ are therefore $\delta_{jj'}(\sqrt{\sigma_j}^{\,T}\otimes
+\mathbf 1)$ up to $Ke^{-\gamma'q/\xi}$.
+
+Since $V^\dagger B=P$, the overlap of the unnormalized state $V^{\otimes M}\sum_j\alpha_jL_j^{\otimes
+M}\ket{\Omega_j}$ with $\ket{\phi_N(A)}$ is $b^{-1/2}\sum_j\overline{\beta_j}z_j$ with
+$z_j=\braket{\Omega_j}{\phi_M(L_j^\dagger P)}$. The row $L_j^\dagger P$, read as a tensor, is the
+direct sum over the copies $(j',k)$ with the
+weights $\mu_{j',k}^q$ of the tensors read from the blocks $L_j^\dagger PC^{-1}L_{j'}$, so
+\begin{align*}
+    z_j=\sum_{j'}\beta_{j'}w_{jj'},\qquad
+    w_{jj'}=\braket{\Omega_j}{\phi_M(L_j^\dagger PC^{-1}L_{j'})}.
+\end{align*}
+For $M\geq2$ the second-order argument of \cite{gap:mswc24_block_form_mixed_overlap} with
+$\gamma'=\gamma/2$ gives $\lvert w_{jj'}-\delta_{jj'}\rvert\leq C_{jj'}y\,e^{C_{jj'}y}$.
+Since $\lvert\beta_j\beta_{j'}\rvert\leq b$,
+\begin{align*}
+    \frac1b\sum_j\overline{\beta_j}z_j-1
+    =\frac1b\sum_{j,j'}\overline{\beta_j}\beta_{j'}\bigl(w_{jj'}-\delta_{jj'}\bigr)
+\end{align*}
+has modulus at most $\sum_{j,j'}C_{jj'}y\,e^{C_{jj'}y}$. The states
+$L_j^{\otimes M}\ket{\Omega_j}$ are
 orthonormal and $V^{\otimes M}$ does not increase norms, so normalizing the approximating state
-only increases the overlap. Finally $\lvert\lVert\phi_N(A)\rVert^2-b\rvert\leq bK''e^{-\gamma
-N/\xi}$, since every coefficient $\beta_j\overline{\beta_{j'}}$ has modulus at most $b$. With
-$S=\sum_j\overline{\beta_j}z_j$ one has $\lvert S/b-1\rvert\leq b^{-1/2}\sum_j\lvert
-z_j-\beta_j\rvert$, and the inequality of \cite{gap:mswc24_block_form_mixed_overlap} applied to
-$S/b$ and $\lVert\phi_N(A)\rVert/b^{1/2}$ gives the weaker bound.
-
-That bound exceeds (\ref{eq:mswc24_rc_overlap_bound}) by the factor $\min(1,b)^{-1/2}$ when
-$b<1$, for instance when the sums $\beta_j=\sum_k\mu_{j,k}^N$ cancel or every weight has modulus
-below one, because the estimates of the $z_j$ are absolute. The relative estimate of
-\cite{gap:mswc24_repeated_overlap_small_weight_sum} writes $z_j=\sum_{j'}\beta_{j'}w_{jj'}$ with
-$w_{jj'}=\delta_{jj'}$ up to $C_{jj'}y\,e^{C_{jj'}y}$, uniformly in the weights, from the bound
-$\lVert(P-P_\infty)C^{-1}\rVert\leq Ke^{-\gamma q/\xi}$ with $C=\sum_jc_jL_jL_j^\dagger$; then
-$\lvert S/b-1\rvert\leq\sum_{j,j'}C_{jj'}y\,e^{C_{jj'}y}$ with no factor, and
-(\ref{eq:mswc24_rc_overlap_bound}) follows. The numerical check below shows the error
+only increases the overlap, and $\lvert\lVert\phi_N(A)\rVert^2-b\rvert\leq bK''e^{-\gamma'
+N/\xi}$, since every coefficient $\beta_j\overline{\beta_{j'}}$ has modulus at most $b$. Normalizing
+both sides by $b$ gives (\ref{eq:mswc24_rc_overlap_bound}); the case $M=1$ is the separate
+one-block estimate of \cite{gap:mswc24_block_form_mixed_overlap}, applied to
+$(P-P_\infty)C^{-1}$. The numerical check below shows the error
 converging at the same rate when $b$ is exponentially small.
 
 \section{Numerical check with overlaps}
@@ -265,7 +280,10 @@ $V^\dagger B=P$.
           the pair on one copy gives $0.701$, $0.499$, $0.458$.
     \item For copy weights $(1,-1)$ and $0.5$ at odd $N$, where $\beta_1=0$, and $M=5$, the
           error is $0.424$, $7.54\cdot10^{-2}$, $1.51\cdot10^{-2}$ at $q=5,9,13$, while
-          $b=0.5^{2N}$ is $8.9\cdot10^{-16}$, $8.1\cdot10^{-28}$, $7.3\cdot10^{-40}$.
+          $b=0.5^{2N}$ is $8.9\cdot10^{-16}$, $8.1\cdot10^{-28}$, $7.3\cdot10^{-40}$. For copy
+          weights $(1,i,-1,-i)$ and $0.5$, where $\beta_1=0$ whenever $4\nmid N$, the errors at the
+          same $q$ and $M$ are $0.427$, $7.55\cdot10^{-2}$, $1.51\cdot10^{-2}$. The error is
+          controlled by $y$ alone, with no growth as $b$ decreases.
 \end{itemize}
 The squared norm of the target is computed from
 $\sum_{j,j'}\overline{\beta_j}\beta_{j'}\braket{\phi_N(A_j)}{\phi_N(A_{j'})}$; evaluating it as the
@@ -273,22 +291,21 @@ trace of the $N$-th power of the transfer matrix of $A$ loses all digits when $b
 
 \section{What is formalized with overlaps}
 The bound (\ref{eq:mswc24_rc_overlap_bound}), for all nonzero complex weights with constants
-independent of the weights, is formalized, with the ingredients above and the relative estimate
-of \cite{gap:mswc24_repeated_overlap_small_weight_sum}.\footnote{Formal declarations:
+independent of the weights, is formalized, with the ingredients above.\footnote{Formal declarations:
     \leanid{MPSTensor.exists_approximationError_le_repeatedOverlappingBlockSum} and
     \leanid{MPSTensor.exists_approximationError_le_mul_repeatedOverlappingBlockSum} in
+    \doclink{TNLean/MPS/Preparation/BlockSum/RepeatedSecondOrderBlockError};
+    \leanid{Matrix.norm_le_of_mul_add_mul_eq_mul} in
+    \path{QICLean/Channel/Choi/OperatorNormFrobenius.lean};
+    \leanid{MPSTensor.norm_polarPos_sub_mul_sum_le} and
+    \leanid{MPSTensor.exists_norm_relativeRow_sub_le} in
+    \doclink{TNLean/MPS/Preparation/BlockSum/RelativePositivePart};
+    \leanid{MPSTensor.sum_star_copyApproxVector_mul_mpv},
+    \leanid{MPSTensor.sum_norm_sq_copyApproxVector_le} and
+    \leanid{MPSTensor.mpvOverlap_conjTranspose_copyIsometry_mul_polarPos} in
     \doclink{TNLean/MPS/Preparation/BlockSum/RepeatedOverlappingBlockWeights};
-    \leanid{MPSTensor.sum_star_copyApproxVector_mul_mpv} and
-    \leanid{MPSTensor.sum_norm_sq_copyApproxVector_le} in
-    \doclink{TNLean/MPS/Preparation/BlockSum/RepeatedOverlappingBlockWeights};
-    \leanid{MPSTensor.exists_norm_polarPos_block_repeatedBlockSum_sub_le},
-    \leanid{MPSTensor.mixedMapLM_copyPosLimitRow_apply} and
-    \leanid{MPSTensor.exists_norm_mpvOverlap_sub_bntWeight_le_of_norm_sub_copyPosLimitRow_le} in
-    \doclink{TNLean/MPS/Preparation/BlockSum/RepeatedOverlappingBlockOverlap};
-    \leanid{MPSTensor.exists_norm_gram_sum_sub_le} and
-    \leanid{Matrix.norm_polarPos_sub_le_sqrt} in
+    \leanid{MPSTensor.exists_norm_gram_sum_sub_le} in
     \doclink{TNLean/MPS/Preparation/BlockSum/OverlappingBlockGram}.}
-The weaker bound with the factor $\min(1,b)^{-1/2}$ is not formalized separately.
 
 \section{Copies with weights of different phases}\label{sec:mswc24_rc_phases}
 When a block has several copies whose weights have different phases, the phases cannot be

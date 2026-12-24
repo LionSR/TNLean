@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeProgramSpec
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeCostBounds
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.LowDensityOutputParameters
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeProgramSpec
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeCostBounds
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.LowDensityOutputParameters
 
 /-!
 # Quasipolynomial query-complexity and accuracy theorem for the ALVV low-density algorithm
@@ -25,8 +27,6 @@ statements of ALVV in the CSLib `FreeM` query-program framework:
   (`w = μ / (3 * log L)`, `μ * (⌈log₂ L⌉ + 1) ≤ etaLD * log L`, `β = 1 / L²`, `L ≥ 2`), with the
   same simultaneous `> 1 - 1 / L` orthonormal open-MPS Ritz accuracy, MPS/MPO bond certification,
   and quasipolynomial declared query cost for every valid oracle `o`.
-- `exists_ldAlgorithmProgram_honest_success_quasipoly_cost`: direct specialization of the
-  exact-margin headline theorem to the concrete `ALVVQuery.honestOracle`.
 
 **Scope restriction (cost model):** the bounds are on the declared oracle cost
 `FreeM.cost o ALVVQuery.queryCost`, not on a proved bit-level running time of an implementation:
@@ -44,6 +44,8 @@ truncation centers follow the one-sided lower-estimate convention. See
 Source: ALVV, arXiv:1602.08828v2, Figure `fig:algo1`, Theorem `t:aisgaplessefficient`
 (lines 1424–1437), and Theorem 6.3 (`t:alg2`, lines 1869–1878).
 -/
+
+@[expose] public section
 
 open Cslib Matrix
 open scoped MatrixOrder
@@ -335,50 +337,6 @@ theorem exists_ldAlgorithmProgram_source_buffer_success_quasipoly_cost
         minEigenvalue hRaw + ((etaLD - 3 * w * (Nat.clog 2 L : ℝ)) - 3 * w) + δ := by
       dsimp only [x, w]; ring
     linarith only [hwin, hxeq]
-
-/-- **Honest-oracle specialization of `exists_ldAlgorithmProgram_success_quasipoly_cost`.** -/
-theorem exists_ldAlgorithmProgram_honest_success_quasipoly_cost
-    (q p_r p_δ : ℕ) (etaLD μ C_r C_δ : ℝ)
-    (hq : 2 ≤ q) (hμ : 0 < μ) (hμLD : μ ≤ etaLD) (hCr : 1 ≤ C_r) (hCδ : 1 ≤ C_δ) :
-    ∃ C : ℝ, 0 < C ∧
-      ∀ (L : ℕ) (hL : 2 ≤ L)
-        (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1)
-        (δ : ℝ), 0 < δ → δ < 1 →
-        let _ : Nonempty (Fin L → Fin q) := ⟨fun _ ↦ ⟨0, by omega⟩⟩
-        let hRaw : Φ.hamiltonian.IsHermitian :=
-          (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
-        let G := fun eta : ℝ ↦ Submodule.spectralSpanLE
-          hRaw.eigenvectorBasis hRaw.eigenvalues (minEigenvalue hRaw + eta)
-        (Module.finrank ℂ (G etaLD) : ℝ) ≤ C_r * ((L : ℝ) + 1) ^ p_r →
-        1 / δ ≤ C_δ * ((L : ℝ) + 1) ^ p_δ →
-        let LL := Real.log ((L : ℝ) + 2)
-        let Q := LL ^ 3 * (Real.log (LL + 2)) ^ 5
-        ∃ (Bout : ℕ)
-          (prog : IntervalSamplingChoices L q →
-            ALVVProgram L q (Fin (Module.finrank ℂ (G (etaLD - μ))) →
-              EuclideanSpace ℂ (Fin L → Fin q))),
-          let o : {ι : Type} → ALVVQuery L q ι → ι := ALVVQuery.honestOracle (L := L) (q := q)
-          (Bout : ℝ) ≤ Real.exp (C * Q) ∧
-          (∀ U, ForallQueries o ALVVQuery.IsBondBounded (prog U)) ∧
-          (∀ U, FreeM.countQueries o (prog U) ≤ FreeM.cost o ALVVQuery.queryCost (prog U)) ∧
-          (∀ U, ((FreeM.cost o ALVVQuery.queryCost (prog U) : ℕ) : ℝ) ≤ Real.exp (C * Q)) ∧
-          ∃ Good : Set (IntervalSamplingChoices L q),
-            MeasurableSet Good ∧
-            intervalSamplingMeasure L q Goodᶜ < ENNReal.ofReal (1 / (L : ℝ)) ∧
-            1 - ENNReal.ofReal (1 / (L : ℝ)) < intervalSamplingMeasure L q Good ∧
-            1 - 1 / (L : ℝ) < (intervalSamplingMeasure L q).real Good ∧
-            ∀ U ∈ Good,
-              let ψ := FreeM.eval o (prog U)
-              Orthonormal ℂ ψ ∧
-              (∀ i, IsOpenMPS L q Bout (fun z ↦ ψ i z)) ∧
-              ∀ i, (inner ℂ (ψ i) (Matrix.toEuclideanLin Φ.hamiltonian (ψ i))).re ≤
-                minEigenvalue hRaw + (etaLD - μ) + δ := by
-  obtain ⟨C, hC, hmain⟩ :=
-    exists_ldAlgorithmProgram_success_quasipoly_cost q p_r p_δ etaLD μ C_r C_δ hq hμ hμLD hCr hCδ
-  refine ⟨C, hC, fun L hL Φ h0 h1 δ hδ hδ1 hrG hδ_hi ↦ ?_⟩
-  obtain ⟨Bout, prog, hBout, hall⟩ := hmain L hL Φ h0 h1 δ hδ hδ1 hrG hδ_hi
-  obtain ⟨hBond, hCount, hCost, hGood⟩ := hall _ (ALVVQuery.isValidOracle_honestOracle L q)
-  exact ⟨Bout, prog, hBout, hBond, hCount, hCost, hGood⟩
 
 end HeadlineTheorems
 

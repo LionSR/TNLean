@@ -1060,31 +1060,6 @@
     \end{align}
 \end{proof}
 
-\begin{lemma}[Restricting finite sums to nonzero weights]
-    \label{lem:finset_sum_subtype_ne_zero}
-    \lean{Finset.sum_eq_sum_subtype_ne_zero}
-    \leanok
-    Let $I$ be finite, let $p_i$ be weights in a type with zero, and let $f_i$
-    take values in a commutative additive monoid. If $f_i=0$ whenever $p_i=0$,
-    then
-    \begin{align}
-        \sum_{i\in I}f_i & =\sum_{\substack{i\in I \\p_i\ne0}}f_i.
-        \notag
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    This is~\cite[``Restricting finite sums to nonzero
-        weights'']{QICLean2026Blueprint}.
-    Split the full sum according to whether $p_i$ vanishes. Every term in the
-    zero-weight part vanishes by hypothesis.
-\end{proof}
-
-
-The corresponding generic result is proved in the companion quantum-channel volume~\cite[``Cyclic trace identity for rectangular powers'']{QICLean2026Blueprint}.
-
-
 \begin{lemma}[Unit closure traces from a neighboring trace factorization]
     \label{thm:mpdo_neighboring_trace_unit_closure}
     \lean{MPOTensor.PhysicalSectorFactorization.leftTraceMatrix,

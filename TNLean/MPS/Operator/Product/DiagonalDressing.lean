@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Word.OrderedProduct
-import TNLean.MPS.Tensor.Words.LetterScaledNormality
-import TNLean.MPS.Operator.Defs
+module
+
+public import QICLean.Algebra.Word.OrderedProduct
+public import TNLean.MPS.Tensor.Words.LetterScaledNormality
+public import TNLean.MPS.Operator.Defs
 
 /-!
 # Dressing a matrix product operator by a diagonal on-site operator
@@ -31,6 +33,8 @@ letter by a scalar, so it preserves normality when `c` has no zero entries.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608, Section 4.1, lines 623--630
   (the periodic operator `O_N` of a matrix product operator tensor).
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

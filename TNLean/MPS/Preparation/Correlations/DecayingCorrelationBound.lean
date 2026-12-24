@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
-import QICLean.Analysis.Real.UnitModulusPowerSum
-import TNLean.MPS.Transfer.Correlation.Correlations
-import TNLean.MPS.CanonicalForm.Correlation.CorrelatorFiniteSize
-import TNLean.MPS.Transfer.Primitivity.Equivalence
+module
+
+public import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
+public import QICLean.Analysis.Real.UnitModulusPowerSum
+public import TNLean.MPS.Transfer.Correlation.Correlations
+public import TNLean.MPS.CanonicalForm.Correlation.CorrelatorFiniteSize
+public import TNLean.MPS.Transfer.Primitivity.Equivalence
 
 /-!
 # Exponentially decaying correlations of a normal matrix product state
@@ -38,6 +40,8 @@ Gelfand's formula for `E_A - P`, whose spectral radius is `|λ₂|`, in
 * `exists_hermitian_vector_functional_compl_pow`: the Hermitian vector and functional.
 * `exists_decayingCorrelations`: the chapter statement.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators InnerProductSpace NNReal ENNReal ComplexOrder
   Matrix.Norms.Operator

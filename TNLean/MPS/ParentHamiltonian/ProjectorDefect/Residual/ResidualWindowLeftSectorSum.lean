@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowCoordinates
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockGroundSpaceOverlap
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.LinearAlgebra.DFinsupp
-import QICLean.Analysis.Projection.OverlapMatrix
-import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
-import Mathlib.Analysis.SpecificLimits.Basic
-import QICLean.Analysis.Projection.ProjectorSumConvergence
-import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
+module
+
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowCoordinates
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockGroundSpaceOverlap
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.LinearAlgebra.DFinsupp
+public import QICLean.Analysis.Projection.OverlapMatrix
+public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import QICLean.Analysis.Projection.ProjectorSumConvergence
+public import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
 
 /-!
 # Sector projection sums for the aligned left residual window
@@ -31,6 +33,8 @@ zero lengths and empty sector families. This is the aligned left-window
 part of Nachtergaele, arXiv:cond-mat/9410110, Lemma commutation (i),
 lines 2442--2531; the remaining within-sector projector defect is separate.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -107,8 +111,7 @@ theorem eventually_norm_residualWindowLeft_sector_projection_sum_sub_iSup_le
     (B : (j : ι) → MPTensor (Fin L → α) (Fin (dim j)))
     (ρ : ∀ j, Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
     (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (B j) (ρ j)) (hρ : ∀ j, (ρ j).PosDef)
-    (hDistinct : ∀ i j, i ≠ j → ∀ e : dim j = dim i,
-      ¬ GaugePhaseEquiv (e ▸ B j) (B i)) {ε : ℝ} (hε : 0 < ε) :
+    (hDistinct : BlocksNotGaugePhaseEquiv B) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ M in Filter.atTop, ∀ K r : ℕ,
       ‖(∑ j, (residualWindowLeftMapES (B j) K M r).range.starProjection) -
         (⨆ j, (residualWindowLeftMapES (B j) K M r).range).starProjection‖ ≤ ε := by
@@ -123,7 +126,7 @@ theorem eventually_norm_residualWindowLeft_sector_projection_sum_sub_iSup_le
     filter_upwards [Filter.eventually_all.2 fun i => Filter.eventually_all.2 fun j =>
       Filter.eventually_all.2 fun hij =>
         (hP i).eventually_norm_inner_map_groundSpace_le_of_inequivalent
-          (hP j) (hρ i) (hρ j) (hDistinct i j hij) hη] with N hN
+          (hP j) (hρ i) (hρ j) (hDistinct.forall_ne_transport i j hij) hη] with N hN
     exact hN
   obtain ⟨N₀, hN₀⟩ := Filter.eventually_atTop.1 ((tendsto_order.1 hPrefix).2 ε hε)
   filter_upwards [Filter.eventually_ge_atTop N₀] with M hM
@@ -140,8 +143,7 @@ theorem tendsto_norm_residualWindowLeft_sector_projection_sum_sub_iSup_zero
     (B : (j : ι) → MPTensor (Fin L → α) (Fin (dim j)))
     (ρ : ∀ j, Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
     (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (B j) (ρ j)) (hρ : ∀ j, (ρ j).PosDef)
-    (hDistinct : ∀ i j, i ≠ j → ∀ e : dim j = dim i,
-      ¬ GaugePhaseEquiv (e ▸ B j) (B i))
+    (hDistinct : BlocksNotGaugePhaseEquiv B)
     {κ : Type*} {f : Filter κ} {K M r : κ → ℕ}
     (hM : Filter.Tendsto M f Filter.atTop) :
     Filter.Tendsto (fun n =>
@@ -158,6 +160,3 @@ theorem tendsto_norm_residualWindowLeft_sector_projection_sum_sub_iSup_zero
         B ρ hP hρ hDistinct (half_pos hε))] with n hn
     exact (hn (K n) (r n)).trans_lt (half_lt_self hε)
 end MPSTensor
-
-
-

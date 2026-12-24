@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalFaithfulSupport
-import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
-import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableTranslationInvariance
-import QICLean.Channel.KrausMap.KrausMap
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+module
+
+public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalFaithfulSupport
+public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
+public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableTranslationInvariance
+public import QICLean.Channel.KrausMap.KrausMap
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 
 /-!
 # Raw GVBS boundary-limit presentations and normalized coordinate forms
@@ -38,6 +40,8 @@ boundary matrices.
 Source: Nachtergaele, arXiv:cond-mat/9410110, Section 1, lines 789--840, and
 Section 3, equations (3.1)--(3.5) and (defEA), lines 1387--1451.
 -/
+
+@[expose] public section
 
 open MPTensor SpinChain Filter
 open scoped Matrix BigOperators Kronecker ComplexOrder MatrixOrder Topology
@@ -301,18 +305,6 @@ theorem map_bondStateDensity_eq_leftBondDensity_dualNormalization (G : GVBSData 
     Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.transpose_mul,
     Matrix.transpose_transpose, conjTranspose_transpose_eq, Matrix.mul_assoc]
 
-/-- Trace duality between the one-site GVBS transfer map and
-`dualNormalizationMatrix`: for every matrix $B$,
-$\operatorname{Tr}(\rho_\phi \mathbb{E}_{I_d}(B)) =
-\Phi((\Phi \otimes \mathrm{id})(I \otimes W W^*) \otimes B)$. -/
-theorem trace_bondStateDensity_heisenbergSiteMap_one (G : GVBSData d k)
-    (B : Matrix (Fin k) (Fin k) ℂ) :
-    Matrix.trace (bondStateDensity G.bondVec * G.heisenbergSiteMap 1 B) =
-      bondFunctional G.bondVec (G.dualNormalizationMatrix ⊗ₖ B) := by
-  rw [bondFunctional_kronecker, heisenbergSiteMap_one_eq_adjointMap,
-    trace_mul_adjointMap_eq_trace_map_mul,
-    map_bondStateDensity_eq_leftBondDensity_dualNormalization]
-
 /-- Nachtergaele's second normalization condition (3.2b) implies stationarity of
 the bond state density $\rho_\phi$ under the extracted Heisenberg tensor.
 Source: Nachtergaele, arXiv:cond-mat/9410110, Section 3, equation (3.2b),
@@ -335,35 +327,6 @@ noncomputable def heisenbergMultiSiteMap (G : GVBSData d k) {n : ℕ}
     X τ σ •
       ((Kraus.evalWord G.heisenbergTensor (List.ofFn τ).reverse)ᴴ * B *
         Kraus.evalWord G.heisenbergTensor (List.ofFn σ).reverse)
-
-/-- Multi-site insertion of the identity observable is the $n$-th power of the
-one-site Heisenberg transfer map. -/
-theorem heisenbergMultiSiteMap_one (G : GVBSData d k) (n : ℕ)
-    (B : Matrix (Fin k) (Fin k) ℂ) :
-    G.heisenbergMultiSiteMap (1 : Matrix (Cfg d n) (Cfg d n) ℂ) B =
-      (Kraus.adjointMapLM G.heisenbergTensor ^ n) B := by
-  induction n generalizing B with
-  | zero =>
-    simp only [heisenbergMultiSiteMap, Matrix.one_apply, ite_smul, one_smul, zero_smul,
-      Finset.sum_ite_eq, Finset.mem_univ, ite_true, pow_zero, one_apply_eq_self]
-    rw [Fintype.sum_unique]
-    simp
-  | succ n ih =>
-    rw [pow_succ', mul_apply_eq_comp, ← ih]
-    simp only [heisenbergMultiSiteMap, Matrix.one_apply, ite_smul, one_smul, zero_smul,
-      Finset.sum_ite_eq, Finset.mem_univ, ite_true, Kraus.adjointMapLM_apply,
-      Kraus.adjointMap_apply]
-    rw [← Equiv.sum_comp (Fin.consEquiv (fun _ : Fin (n + 1) => Fin d))]
-    simp only [Fintype.sum_prod_type]
-    refine Finset.sum_congr rfl fun s _ => ?_
-    rw [Matrix.mul_sum, Finset.sum_mul]
-    refine Finset.sum_congr rfl fun σ _ => ?_
-    have hlist : (List.ofFn (Fin.consEquiv (fun _ => Fin d) (s, σ))).reverse =
-        (List.ofFn σ).reverse ++ [s] := by
-      simp [Fin.consEquiv_apply, List.ofFn_succ]
-    rw [hlist, Kraus.evalWord_append]
-    simp only [Kraus.evalWord_cons, Kraus.evalWord_nil, Matrix.mul_one,
-      Matrix.conjTranspose_mul, Matrix.mul_assoc]
 
 /-- The raw finite-chain GVBS numerator for an $n$-site observable $X$ padded
 by $\ell$ identity sites on the left and $r$ identity sites on the right, with
@@ -566,7 +529,7 @@ def IsGVBSBoundaryLimit [NeZero d] (G : GVBSData d k)
     (ω : SpinChain.QuasiLocalAlgebra (Fin d) →L[ℂ] ℂ) : Prop :=
   ω ∈ SpinChain.quasiLocalStateSpace (Fin d) ∧
   (∀ (b : ℤ) (X : SpinChain.QuasiLocalAlgebra (Fin d)),
-    ω (SpinChain.quasiLocalTranslation (Fin d) b X) = ω X) ∧
+    ω (SpinSystem.quasiLocalTranslation ℤ (Fin d) b X) = ω X) ∧
   ∃ (ι : Type) (f : Filter ι) (_ : f.NeBot) (M N : ι → ℤ)
     (P Q : ι → Matrix (Fin k) (Fin k) ℂ),
     Tendsto M f atBot ∧ Tendsto N f atTop ∧

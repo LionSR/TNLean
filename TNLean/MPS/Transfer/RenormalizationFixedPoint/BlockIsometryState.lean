@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-import TNLean.MPS.Tensor.Chain.BlockTensor
-import TNLean.MPS.Tensor.Words.CyclicTrace
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import TNLean.MPS.Transfer.RenormalizationFixedPoint.FixedPointPairState
-import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockSites
-import TNLean.MPS.Tensor.Physical.SupportedPolar
-import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
-import QICLean.Algebra.Kronecker.PiKroneckerProducts
+module
+
+public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
+public import TNLean.MPS.Tensor.Chain.BlockTensor
+public import TNLean.MPS.Tensor.Words.CyclicTrace
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.FixedPointPairState
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockSites
+public import TNLean.MPS.Tensor.Physical.SupportedPolar
+public import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+public import QICLean.Algebra.Kronecker.PiKroneckerProducts
 
 /-!
 # The approximating state for blocks of prescribed lengths
@@ -61,6 +63,8 @@ case.
   Lemma 1 and extension to non-normal tensors", proof of Lemma 1'(i) and proof of Theorem 1.
 * arXiv:2103.13367, the mixed transfer matrices after eq. `eq:a_tensor`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

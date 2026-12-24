@@ -3,11 +3,23 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointOpenGap
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedPathGroundSpace
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedMPO
-import TNLean.MPS.ParentHamiltonian.Gap.BlockOpenGroundSpaceAtSimultaneousInjectivity
-import TNLean.MPS.ParentHamiltonian.Gap.Comparison.FiniteRangeKnabeGap
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointOpenGap
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedPathGroundSpace
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedMPO
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockDiagonalNormalization
+public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.BlockIntersectionBoundaryDecomposition
+public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
+public import TNLean.MPS.Tensor.BondReindex
+public import TNLean.MPS.Transfer.Spectrum.GaugePhase
+public import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenRangeComparison
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.BlockIntervalDefectDecay
+public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.WholeIncrementSpectatorTransport
+public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.FiniteRangeKnabeGap
 
 /-!
 # Closed-interval uniform periodic gap for arbitrary-alphabet joint mixed paths
@@ -32,6 +44,8 @@ Source: Garre-Rubio–Lootens–Molnár, arXiv:2203.12563v3, `REsubmission.tex`,
 lines 1584–1586 and 1690–1777; finite-window compactness follows arXiv:1010.3732, Appendix A,
 lines 2575–2578.
 -/
+
+@[expose] public section
 
 open MPTensor ManyBody ManyBody.Interaction
 
@@ -80,10 +94,11 @@ private theorem exists_strict_jointMixedEndpoint_open_window
       simpa [jointMixedPhysicalDim] using hcard
     have : Nonempty (Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) := ⟨⟨0, hdim⟩⟩
     obtain ⟨m, hm, η, _, hnum, hgap⟩ :=
-      exists_strict_parentChainInteraction_toTensorFromBlocks_window_of_wordTupleSpanTop
-        (fun _ ↦ 1) (jointMixedEndpointInterpolation A₀ A₁ γ) (fun _ ↦ one_ne_zero)
-        one_pos (wordTupleSpanTop_jointMixedEndpointInterpolation A₀ A₁ h₀ h₁ hIoo)
-        (by decide : 1 + 1 ≤ 2)
+      exists_strict_window_of_parentChainInteraction_gap _ one_le_two
+        (exists_hamiltonian_parentChainInteraction_toTensorFromBlocks_gap_of_wordTupleSpanTop
+          (fun _ ↦ 1) (jointMixedEndpointInterpolation A₀ A₁ γ) (fun _ ↦ one_ne_zero)
+          one_pos (wordTupleSpanTop_jointMixedEndpointInterpolation A₀ A₁ h₀ h₁ hIoo)
+          (by decide : 1 + 1 ≤ 2))
     refine ⟨m, hm, η, ?_, ?_⟩
     · simpa only [Nat.cast_ofNat, show ((2 : ℝ) - 1) ^ 2 = 1 by norm_num] using hnum
     · rw [jointMixedEndpoint_hamiltonian_chainTranslates_eq_of_mem_Ioo A₀ A₁ hIoo (m + 1)]

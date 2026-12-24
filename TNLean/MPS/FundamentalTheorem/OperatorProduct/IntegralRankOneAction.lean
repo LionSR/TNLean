@@ -3,10 +3,12 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import Mathlib.LinearAlgebra.Finsupp.LinearCombination
-import QICLean.Spectral.Eigenvalue.ConstantTracePowers
-import TNLean.MPS.FundamentalTheorem.WordModule.Flag
-import TNLean.MPS.Operator.Product.ActionTensor
+module
+
+public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+public import QICLean.Spectral.Eigenvalue.ConstantTracePowers
+public import TNLean.MPS.FundamentalTheorem.WordModule.Flag
+public import TNLean.MPS.Operator.Product.ActionTensor
 
 /-!
 # Rank-one actions on a normal tensor are integral
@@ -38,6 +40,8 @@ single tensor.
   gives the word-trace relation of the action tensor.
 * `MPOTensor.exists_nat_eq_of_mpo_mulVec_mpv_eq_smul`: the periodic-operator form.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

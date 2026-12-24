@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Protocol.DyadicProtocolAssembly
-import TNLean.PEPS.Approximation.Protocol.DyadicProtocolStateTransitions
+module
+
+public import TNLean.PEPS.Approximation.Protocol.DyadicProtocolAssembly
+public import TNLean.PEPS.Approximation.Protocol.DyadicProtocolStateTransitions
 
 /-!
 # The dyadic protocol from its large-scale repaintings
@@ -31,6 +33,8 @@ hypotheses here:
 * Polynomial-PEPS manuscript (September 24, 2026), Proposition 7.1 `prop:protocol`,
   `06-geometry.tex`, lines 12–53, and its proof, lines 82–241, 507–541 and 572–681.
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits SquareLatticeVertex)
 

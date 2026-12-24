@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
-import TNLean.MPS.AreaLaw.ChebyshevAGSP.Normalization
-import QICLean.Spectral.Filter.Gaussian.SpectralGap
-import QICLean.Spectral.LowEnergy.Cluster
+module
+
+public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+public import TNLean.MPS.AreaLaw.ChebyshevAGSP.Normalization
+public import QICLean.Spectral.Filter.Gaussian.SpectralGap
+public import QICLean.Spectral.LowEnergy.Cluster
 
 /-!
 # The actual low spectral cluster of the two exterior truncations
@@ -30,6 +32,8 @@ https://sirui-lu.com/QICLean/paper-gaps/alvv16_hard_truncation_windows.pdf.
 Only the original nearest-neighbour geometry is considered; the source's arbitrary
 exterior-operator formulation and comparison with its printed threshold are separate.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 

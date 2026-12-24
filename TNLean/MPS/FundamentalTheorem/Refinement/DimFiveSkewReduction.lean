@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Refinement.DimFiveCompElim
-import TNLean.MPS.FundamentalTheorem.Refinement.RectRankThreeFourByGeFive
+module
+
+public import TNLean.MPS.FundamentalTheorem.Refinement.DimFiveCompElim
+public import TNLean.MPS.FundamentalTheorem.Refinement.RectRankThreeFourByGeFive
 
 /-!
 # Row-Bordered `Skew_3(ℂ)` Reduction at Dimension Five
@@ -29,6 +31,8 @@ projection) needed to complete `Matrix.five_le_finrank_pow_of_irreducible`.
 
 - `arXiv:1708.00029`, Theorem 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
+
+@[expose] public section
 
 open Module (finrank)
 open Submodule (finrank_mono mul_mem_mul)

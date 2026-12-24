@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfOneSite
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfOneSite
 
 /-!
 # Weighted unitary Frobenius reciprocity and unconditional BNS C*-weak-Hopf axioms
@@ -18,6 +20,8 @@ C\*-weak-Hopf axioms via `JointMixedFusionData.weakHopfAxioms_of_oneSiteIsometry
 * Böhm--Nill--Szlachányi, J. Algebra 221 (1999), 385--438, Definitions 2.1 and 3.1.
 * Garre-Rubio--Lootens--Molnár, arXiv:2203.12563v3, Section 5 and Appendix B.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker TensorProduct ComplexOrder
 open MPTensor
@@ -325,7 +329,7 @@ def ofWeightedFrobeniusReciprocity (F : WeightedFrobeniusReciprocity B w) :
         N₀ := fun y x ↦ sc y x • (F.M₀ a y x).map (starRingEnd ℂ)
         M₁ := fun y x ↦ sc y x • F.M₁ a y x
         N₁ := fun y x ↦ sc y x • (F.M₁ a y x).map (starRingEnd ℂ)
-        c := F.c a, hc := F.hc_ne_zero a, hGH₀ := F.hU₀_mul a, hHG₀ := F.hU₀_hmul a
+        c := F.c a, hc := by exact F.hc_ne_zero a, hGH₀ := F.hU₀_mul a, hHG₀ := F.hU₀_hmul a
         hGH₁ := F.hU₁_mul a, hHG₁ := F.hU₁_hmul a, hT₀ := F.hT₀ a, hT₁ := F.hT₁ a
         hW₀ := fun y x μ α r' k ↦ by
           rw [F.hFrob₀ a y x μ α r' k, Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by

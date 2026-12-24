@@ -535,29 +535,6 @@ only through the choice of the matrices $R_j$ in the second one.
     tail restriction condition yields the equivalence.
 \end{proof}
 
-\begin{lemma}[Open-chain left--tail ground-space intersection]
-    \label{thm:open_chain_left_tail_ground_intersection}
-    \lean{MPSTensor.openChainLeft_inf_tailGroundSpaceES}
-    \leanok
-    \uses{def:open_chain_ground_subspaces_es,def:ground_space_es,def:l_blk_injective}
-    If $D\ge1$, $A$ is $L_0$-block-injective, and $L_0>0$, then
-    \begin{align}
-        \mathcal U_{K+L_0}(A)\cap\mathcal V_{K,L_0+1}(A)
-         & =\mathcal G_{K+L_0+1}^{\mathrm{ES}}(A). \notag
-    \end{align}
-    In Nachtergaele's notation, with $n=K+L_0$ and $l=L_0$, this is the
-    common range identity for $G_{\Lambda_n}$ and
-    $G_{\Lambda_{n+1}\setminus\Lambda_{n-l}}$ inside $\Lambda_{n+1}$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:mem_open_chain_left_ground_space_es,thm:mem_open_chain_tail_ground_space_es,lem:mem_ground_space_es,thm:ground_space_extend_right_block_injective,lem:ground_space_in_left_ground,lem:ground_space_in_tail_ground}
-    The forward inclusion is the growing-back step at the injectivity length.
-    Conversely, a vector in the longer ground space remains in the ground
-    space after every left or tail restriction.
-\end{proof}
-
 \begin{lemma}[Open-chain iteration of the intersection property]%
     \label{thm:normal_open_chain_range_reduction}
     \lean{MPSTensor.contiguous_mem_groundSpace_of_isNBlkInjective}

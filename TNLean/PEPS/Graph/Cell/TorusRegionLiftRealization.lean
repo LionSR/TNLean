@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Cell.TorusRegionRealization
-import Mathlib.Topology.Homeomorph.Lemmas
-import Mathlib.Algebra.Order.Star.Real
-import Mathlib.Analysis.RCLike.Basic
-import Mathlib.Topology.Algebra.Module.ModuleTopology
+module
+
+public import TNLean.PEPS.Graph.Cell.TorusRegionRealization
+public import Mathlib.Topology.Homeomorph.Lemmas
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.Analysis.RCLike.Basic
+public import Mathlib.Topology.Algebra.Module.ModuleTopology
 
 /-!
 # Planar closed-cell domains supplied by torus covering lifts
@@ -16,19 +18,20 @@ A continuous lift of the actual torus cell union is an embedding. On every cell
 it is the translation of the original unit square by the lifted integer site.
 Thus its image is exactly a finite union of integer-centered closed unit squares.
 
-**Scope restriction (auxiliary planar realization):** This identifies the genuine
-geometric domain used in the block diagrams of SCP10, §6.3, local source lines
-1935–1957. It neither defines a disk nor proves the complement collar-routing
-statement required by the controlled disentangling argument in lines 1957–1990.
-In particular, no boundary-word or group-valued flatness hypothesis is introduced.
-The exterior lattice walk with prescribed torus winding remains a separate theorem.
-See `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
+**Scope restriction (auxiliary planar realization):** This identifies the genuine geometric
+domain used in the block diagrams of SCP10, §6.3, local source lines 1935–1957. It neither
+defines a disk nor proves the complement collar-routing statement required by the controlled
+disentangling argument in lines 1957–1990. In particular, no boundary-word or group-valued
+flatness hypothesis is introduced. See
+`docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 
 ## References
 
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -38,7 +41,8 @@ namespace TNLean.PEPS
 
 variable {width height : ℕ}
 
-private abbrev CellOffsets := Icc (-1 / 2 : ℝ) (1 / 2) ×ˢ Icc (-1 / 2 : ℝ) (1 / 2)
+/-- The closed unit square around the centre of a cell. -/
+abbrev CellOffsets := Icc (-1 / 2 : ℝ) (1 / 2) ×ˢ Icc (-1 / 2 : ℝ) (1 / 2)
 
 private def regionPoint (R : Finset (TorusVertex width height)) (v : {v // v ∈ R}) :
     torusRegionRealization R :=

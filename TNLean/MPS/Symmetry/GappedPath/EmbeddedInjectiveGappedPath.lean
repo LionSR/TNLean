@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
-import TNLean.MPS.Symmetry.GappedPath.CanonicalInjectiveGappedPath
-import TNLean.MPS.Symmetry.GappedPath.PolarDeformation
+module
+
+public import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
+public import TNLean.MPS.Symmetry.GappedPath.CanonicalInjectiveGappedPath
+public import TNLean.MPS.Symmetry.GappedPath.PolarDeformation
 
 /-!
 # Injective parent paths in a common physical representation
@@ -27,6 +29,8 @@ several-block normal forms. Documented in
   Pérez-García, Cirac, *Classifying quantum phases using matrix product
   states and projected entangled pair states*, Sections II.C and II.F.2
 -/
+
+@[expose] public section
 
 open MPTensor
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairStage
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDescendantCounts
-import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairInductionMetric
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDepth
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairStage
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDescendantCounts
+public import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairInductionMetric
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDepth
 
 /-!
 # A uniform bound for the total number of repair marks
@@ -34,6 +36,8 @@ It also contains the following results.
   `TNLean.PEPS.AreaLaw.Geometry.exists_repairMarkAncestor_prefix_layer_bound`: counting descendants
   of one initial repair mark.
 -/
+
+@[expose] public section
 
 section RepairRootPrefixCount
 
@@ -134,7 +138,7 @@ namespace TNLean.PEPS.AreaLaw.Geometry
 `S_*`, where `K = repairDescendantLayerConstant S_* 1` and
 `B = polynomialDyadicBudget K`. This is the coefficient `M_t` of the
 two-family decomposition. Auxiliary to the explicit constant of Theorem 1.1
-(`docs/notes/arealaw2d_explicit_constant.tex`).
+(`gapped-2d-notes/arealaw2d_explicit_constant.tex`).
 Source: area-law Section 11, `geometry:descendant-count` and
 `geometry:total-repairs`, lines 668–692. -/
 def repairMarkCountConstant (Sstar : ℝ) : ℝ :=

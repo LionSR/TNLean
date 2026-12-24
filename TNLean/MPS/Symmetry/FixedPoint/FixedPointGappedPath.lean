@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.FixedPoint.TwoSiteBondInteraction
-import TNLean.MPS.Symmetry.FixedPoint.BondProductContinuity
-import QICLean.Analysis.Projection.MatrixStarProjection
+module
+
+public import TNLean.MPS.Symmetry.FixedPoint.TwoSiteBondInteraction
+public import TNLean.MPS.Symmetry.FixedPoint.BondProductContinuity
+public import QICLean.Analysis.Projection.MatrixStarProjection
 
 /-!
 # A symmetric gapped path for the direct-sum fixed points
@@ -17,6 +19,8 @@ direct-sum virtual representation. Identifying arbitrary injective parent
 Hamiltonians with these endpoints requires the separate polar-deformation
 and embedding arguments.
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.L2Operator
 

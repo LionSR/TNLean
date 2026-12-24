@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockCoalgebraAntipode
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockFrobeniusCointegral
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockCoalgebraAntipode
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockFrobeniusCointegral
 
 /-!
 # Weak-Hopf Cointegrals, Fourier Transform, and Modular Group-Like Element
@@ -27,6 +29,8 @@ Etingof–Nikshych–Ostrik 2005, Thm. 2.3):
   group-likeness `Δ_H(A_{u → z}) = ∑_w kron(A_{w → z}, A_{u → w})`.
 -/
 
+@[expose] public section
+
 open scoped BigOperators Matrix
 
 noncomputable section
@@ -35,9 +39,6 @@ namespace MPSTensor.MPOSymmetry
 
 -- `simp` would otherwise search for a nonemptiness instance of every index type it meets.
 attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero
-
-local macro:70 lhs:term:70 " *ₘ " rhs:term:71 : term =>
-  `(@HMul.hMul _ _ _ Matrix.instHMulOfFintypeOfMulOfAddCommMonoid $lhs $rhs)
 
 namespace MultiBlockWeakHopfData
 

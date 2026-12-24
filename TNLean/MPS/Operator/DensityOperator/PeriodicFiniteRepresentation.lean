@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentation
-import TNLean.MPS.Tensor.VaryingBond.CutRank
-import TNLean.MPS.Tensor.VaryingBond.VaryingBondOBC
-import TNLean.MPS.Operator.DensityOperator.PureAreaLaw
-import TNLean.MPS.Tensor.Overlap
+module
+
+public import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentation
+public import TNLean.MPS.Tensor.VaryingBond.CutRank
+public import TNLean.MPS.Tensor.VaryingBond.VaryingBondOBC
+public import TNLean.MPS.Operator.DensityOperator.PureAreaLaw
+public import TNLean.MPS.Tensor.Overlap
 
 /-!
 # Periodic MPS representations of finite cyclic-invariant vectors
@@ -26,6 +28,8 @@ Source: PGVWC07, arXiv:quant-ph/0608197, Theorems 1 and 3, lines 431--458
 and 620--649; the finite-prefix issue in SPWC10, arXiv:0909.5347,
 Theorem 5, lines 850--880.
 -/
+
+@[expose] public section
 
 open MPTensor
 

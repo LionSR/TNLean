@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWLowerBoundary
-import QICLean.Algebra.Combinatorics.FinSumPermutation
+module
+
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWLowerBoundary
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # FNW overlap coordinates
@@ -23,10 +25,9 @@ have the source orientation
   A_\varphi=\sum_{\mu^r}\Phi(\mu^r)\rho v(\mu^r)\rho^{-1},\qquad
   A_\psi=\sum_{\mu^\ell}v(\mu^\ell)\Psi(\mu^\ell).
 \]
-
-The linear equation (6.5) estimate built from these coordinates remains separate
-from the later quadratic contribution to the projector defect.
 -/
+
+@[expose] public section
 
 open MPTensor
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.Correlations.ObservableTransferBound
-import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
-import QICLean.Analysis.Norm.MatrixToEuclidean
+module
+
+public import TNLean.MPS.Preparation.Correlations.ObservableTransferBound
+public import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
+public import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Clustering of block observables in a normal matrix product state
@@ -30,6 +32,8 @@ source's proof of Theorem 1 uses instead the approximation of `φ_N` by a produc
   arbitrary offset, which make `φ_N` translation invariant on windows.
 * `exists_norm_mpvExpectation_mul_sub_mul_le`: the clustering estimate.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators InnerProductSpace Matrix.Norms.Operator ComplexOrder
 

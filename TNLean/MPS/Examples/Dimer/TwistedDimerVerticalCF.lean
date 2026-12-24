@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixSingleSpan
-import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-import TNLean.MPS.Examples.Dimer.TwistedDimerFlagSectors
-import TNLean.MPS.MPDO.SectorMaps.VerticalSectorCoordinates
-import TNLean.MPS.Operator.PairAlphabet
-import QICLean.Kraus.BlockingTransfer
+module
+
+public import QICLean.Algebra.Matrix.MatrixSingleSpan
+public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+public import TNLean.MPS.Examples.Dimer.TwistedDimerFlagSectors
+public import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
+public import TNLean.MPS.Operator.PairAlphabet
+public import QICLean.Kraus.BlockingTransfer
 
 /-!
 # The vertical canonical form of the $\mathbb Z_2$-twisted quantum dimer
@@ -50,8 +52,6 @@ Theorem 4.14 (lines 995--1010); it is not a tensor stated in that source.
 
 ## Main definitions
 
-* `sectorCoord` — the identification of a flag value and a two-qubit index
-  with a coordinate of the retained vertical space;
 * `physCoordEquiv` — the physical index $(l, r, f)$ of the retained coordinate
   $(f, (l, r))$;
 * `verticalCoisometry` — the permutation matrix of `physCoordEquiv`.
@@ -80,6 +80,8 @@ Theorem 4.14 (lines 995--1010); it is not a tensor stated in that source.
   motivating this project example)
 -/
 
+@[expose] public section
+
 open scoped BigOperators Matrix ComplexOrder
 
 noncomputable section
@@ -106,35 +108,21 @@ def sectorWeight : (f : Fin 2) → Fin (sectorMult f) → ℂ := fun _ _ => ((mu
 
 /-- The retained vertical space of the two flag sectors: two copies of the
 two-qubit space, one per flag value. -/
-abbrev RetainedCoordinate :=
-  Fin (∑ q : Fin (∑ α : Fin 2, sectorMult α), verticalCopyDim sectorDim sectorMult q)
-
-/-- The flag value $f$ and the two-qubit index $q$ of a retained coordinate:
-the coordinate of the sector $f$, its single multiplicity copy, and the
-two-qubit index $q$. -/
-def sectorCoord : Fin 2 × Fin 4 ≃ RetainedCoordinate :=
-  ((Equiv.sigmaEquivProd (Fin 2) (Fin 4)).symm.trans
-    (Equiv.sigmaCongrRight fun α =>
-      (Equiv.uniqueProd (Fin (sectorDim α)) (Fin (sectorMult α))).symm)).trans
-    (verticalSectorFinEquiv sectorDim sectorMult)
-
-lemma sectorCoord_apply (f : Fin 2) (q : Fin 4) :
-    sectorCoord (f, q) =
-      verticalSectorFinEquiv sectorDim sectorMult ⟨f, ((default : Fin 1), q)⟩ :=
-  rfl
+abbrev RetainedCoordinate := (p : (f : Fin 2) × Fin (sectorMult f)) × Fin (sectorDim p.1)
 
 /-- The physical index $(l, r, f)$ of the retained coordinate $(f, (l, r))$:
 the reordering of the physical space $\mathbb C^8 = \bigoplus_f |f\rangle \otimes \mathbb C^4$
 by which the flag qubit is moved in front of the two qubits $L, R$. -/
-def physCoordEquiv : RetainedCoordinate ≃ Fin 8 :=
-  sectorCoord.symm.trans
-    ((Equiv.prodCongr (Equiv.refl (Fin 2)) (finProdFinEquiv (m := 2) (n := 2)).symm).trans
-      ((Equiv.prodComm (Fin 2) (Fin 2 × Fin 2)).trans
-        ((Equiv.prodAssoc (Fin 2) (Fin 2) (Fin 2)).trans physEquiv)))
+def physCoordEquiv : RetainedCoordinate ≃ Fin 8 where
+  toFun x := physIdx ((finProdFinEquiv (m := 2) (n := 2)).symm x.2).1
+    ((finProdFinEquiv (m := 2) (n := 2)).symm x.2).2 x.1.1
+  invFun i := ⟨⟨bitF i, 0⟩, finProdFinEquiv (bitL i, bitR i)⟩
+  left_inv := by decide
+  right_inv := by decide
 
-@[simp] lemma physCoordEquiv_sectorCoord (f l r : Fin 2) :
-    physCoordEquiv (sectorCoord (f, finProdFinEquiv (l, r))) = physIdx l r f := by
-  simp [physCoordEquiv, physEquiv]
+@[simp] lemma physCoordEquiv_apply (f l r : Fin 2) (q : Fin 1) :
+    physCoordEquiv ⟨⟨f, q⟩, finProdFinEquiv (m := 2) (n := 2) (l, r)⟩ = physIdx l r f := by
+  simp [physCoordEquiv]
 
 /-! ### The permutation matrix -/
 
@@ -188,24 +176,22 @@ this is the direct-sum identity $U \widetilde M U^\dagger = \bigoplus_\alpha
 Project example; not from CPSV16. -/
 theorem verticalCoisometry_conj_verticalTensor (v : Fin 8 × Fin 8) :
     verticalCoisometry * verticalTensor T v * verticalCoisometryᴴ =
-      verticalAssembledTensor sectorDim sectorMult sectorWeight flagMPO v := by
-  ext x y
-  obtain ⟨⟨f, q⟩, rfl⟩ := sectorCoord.surjective x
-  obtain ⟨⟨f', q'⟩, rfl⟩ := sectorCoord.surjective y
-  obtain ⟨⟨l, r⟩, rfl⟩ := (finProdFinEquiv (m := 2) (n := 2)).surjective q
-  obtain ⟨⟨l', r'⟩, rfl⟩ := (finProdFinEquiv (m := 2) (n := 2)).surjective q'
-  rw [verticalCoisometry_conj, physCoordEquiv_sectorCoord, physCoordEquiv_sectorCoord,
-    verticalTensor_apply]
+      verticalAssembledTensor sectorWeight flagMPO v := by
+  ext ⟨⟨f, q⟩, x⟩ ⟨⟨f', q'⟩, y⟩
+  obtain ⟨⟨l, r⟩, rfl⟩ := (finProdFinEquiv (m := 2) (n := 2)).surjective x
+  obtain ⟨⟨l', r'⟩, rfl⟩ := (finProdFinEquiv (m := 2) (n := 2)).surjective y
+  obtain rfl := Subsingleton.elim q 0
+  obtain rfl := Subsingleton.elim q' 0
+  rw [verticalCoisometry_conj, physCoordEquiv_apply, physCoordEquiv_apply, verticalTensor_apply,
+    verticalAssembledTensor]
   by_cases hf : f = f'
   · subst hf
-    rw [sectorCoord_apply, sectorCoord_apply, verticalAssembledTensor_apply_copy_same]
-    rw [flagMPO_apply_eq_T]
-    simp only [sectorWeight]
+    rw [Matrix.blockDiagonal'_apply_eq, Matrix.smul_apply, flagMPO_apply_eq_T]
+    simp only [sectorWeight, smul_eq_mul]
     have hmu : ((mu : ℝ) : ℂ) ≠ 0 := by norm_num [mu]
     field_simp
-  · rw [sectorCoord_apply, sectorCoord_apply, verticalAssembledTensor_apply_copy_ne sectorDim
-      sectorMult sectorWeight flagMPO (fun h => hf (congrArg Sigma.fst h))]
-    rw [T_apply_eq_zero_of_bitF_ne (by simpa using hf)]
+  · rw [Matrix.blockDiagonal'_apply_ne _ _ _ fun h ↦ hf (congrArg Sigma.fst h),
+      T_apply_eq_zero_of_bitF_ne (by simpa using hf)]
     rfl
 
 /-- **Reconstruction of the vertical letters.**  Every vertical letter of `T`
@@ -215,7 +201,7 @@ permutation matrix (arXiv:1606.00608, Proposition 4.13, lines 1863--1870).
 Project example; not from CPSV16. -/
 theorem verticalTensor_T_eq_conjTranspose_mul (v : Fin 8 × Fin 8) :
     verticalTensor T v =
-      verticalCoisometryᴴ * verticalAssembledTensor sectorDim sectorMult sectorWeight flagMPO v *
+      verticalCoisometryᴴ * verticalAssembledTensor sectorWeight flagMPO v *
         verticalCoisometry := by
   rw [← verticalCoisometry_conj_verticalTensor v]
   calc verticalTensor T v
@@ -234,12 +220,8 @@ Project example; not from CPSV16. -/
 theorem mpv_verticalTensor_T {N : ℕ} (hN : 0 < N) (σ : Fin N → Fin 8 × Fin 8) :
     MPTensor.mpv (verticalTensor T) σ =
       ∑ f : Fin 2, ((mu : ℝ) : ℂ) ^ N * MPTensor.mpv (flagMPO f) σ := by
-  rw [MPSTensor.sameMPV₂Pos_of_coisometry_reconstruction
-      (verticalTensor T)
-      (verticalAssembledTensor sectorDim sectorMult sectorWeight flagMPO)
-      verticalCoisometry verticalCoisometry_mul_conjTranspose
-      verticalTensor_T_eq_conjTranspose_mul N hN σ,
-    mpv_verticalAssembledTensor_eq_sum, Fintype.sum_sigma]
+  rw [mpv_verticalTensor_eq_sum_of_reconstruction verticalCoisometry_mul_conjTranspose
+    verticalTensor_T_eq_conjTranspose_mul hN σ]
   simp [sectorWeight]
 
 /-! ### One-site injectivity of the flag sectors -/
@@ -473,7 +455,7 @@ example motivated by the length-dependence question after Theorem 4.14 (lines
 theorem T_isVerticalCF : IsVerticalCF T :=
   ⟨2, sectorDim, sectorMult, sectorWeight, flagMPO, verticalCoisometry,
     fun _ => Nat.one_pos, fun _ _ => Complex.zero_lt_real.mpr (by norm_num [mu]),
-    verticalCoisometry_mul_conjTranspose, flagMPO_isBasisOfNormalTensors,
-    verticalCoisometry_conj_verticalTensor, verticalTensor_T_eq_conjTranspose_mul⟩
+    flagMPO_isBasisOfNormalTensors, verticalCoisometry_mul_conjTranspose,
+    verticalTensor_T_eq_conjTranspose_mul⟩
 
 end MPOTensor.TwistedDimer

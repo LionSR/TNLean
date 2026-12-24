@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
-import QICLean.Kraus.IrreducibleAction
-import TNLean.MPS.CanonicalForm.Definitions
-import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-import TNLean.MPS.FundamentalTheorem.Compression.AdmissibleBlock
-import TNLean.MPS.FundamentalTheorem.Arbitrary.Basic
-import TNLean.MPS.FundamentalTheorem.WordModule.Flag
-import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
-import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
+module
+
+public import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
+public import QICLean.Kraus.IrreducibleAction
+public import TNLean.MPS.CanonicalForm.Definitions
+public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+public import TNLean.MPS.FundamentalTheorem.Compression.AdmissibleBlock
+public import TNLean.MPS.FundamentalTheorem.Arbitrary.Basic
+public import TNLean.MPS.FundamentalTheorem.WordModule.Flag
+public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
+public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 
 /-!
 # Flags and reductions for admissible families
@@ -29,6 +31,8 @@ obtained from the flag by `FlagData.toMultiBlockCompression`.
 * `MPSTensor.exists_flagData_of_isIrreducibleAction`: the labelled invariant flag.
 * `MPSTensor.exists_multiBlockCompression_z_eq_of_isIrreducibleAction`: the reduction.
 -/
+
+@[expose] public section
 
 universe u
 

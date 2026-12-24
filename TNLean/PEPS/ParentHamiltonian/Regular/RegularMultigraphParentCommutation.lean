@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.Torus.TorusLabelledOpenCoefficient
-import TNLean.PEPS.ParentHamiltonian.Placement.ProductSiteProjectorCommutation
-import TNLean.PEPS.Injectivity.Regular.RegularProjectorTwistedRegion
-import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
-import TNLean.PEPS.ParentHamiltonian.GInjective.GIsometricParentHamiltonian
-import QICLean.Representation.Twirl.FiniteGroupUnitaryAverage
-import QICLean.Algebra.Matrix.MonomialMatrix
-import QICLean.Algebra.MonoidAux
+module
+
+public import TNLean.PEPS.Tensor.Torus.TorusLabelledOpenCoefficient
+public import TNLean.PEPS.ParentHamiltonian.Placement.ProductSiteProjectorCommutation
+public import TNLean.PEPS.Injectivity.Regular.RegularProjectorTwistedRegion
+public import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
+public import TNLean.PEPS.ParentHamiltonian.GInjective.GIsometricParentHamiltonian
+public import QICLean.Representation.Twirl.FiniteGroupUnitaryAverage
+public import QICLean.Algebra.Matrix.MonomialMatrix
+public import QICLean.Algebra.MonoidAux
 
 /-!
 # Commuting parent Hamiltonians of G-isometric PEPS on finite directed multigraphs
@@ -23,6 +25,8 @@ Source: SCP10 (arXiv:1001.3807), §6.4, Lemma 6.11 & Thm 6.12.
 **Local fix (complement):** The parent term is `1 - P_R`, whereas the source's diagram names `P_R`
 as `h_i`; see `docs/paper-gaps/scp10_g_isometric_commuting_parent_hamiltonian.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -83,9 +87,14 @@ theorem IsMultigraphGlobalRegionFlat.selfLoop_eq {R : Finset V} {α : Endpoint E
 
 section MatHelpers
 variable {α β ι : Type*} [Fintype ι] [DecidableEq ι] [Fintype G]
-private def permAvg (φ : G →* Equiv.Perm ι) : Matrix ι ι ℂ :=
+
+/-- The average of the permutation matrices of a group action. -/
+def permAvg (φ : G →* Equiv.Perm ι) : Matrix ι ι ℂ :=
   (Fintype.card G : ℂ)⁻¹ • ∑ g : G, Matrix.permMatrixHom (R := ℂ) (φ g)
-private def finsetMatProd (s : Finset α) (f : α → Matrix ι ι ℂ) := (s.toList.map f).prod
+
+/-- The product of the matrices `f a` for `a` in a finite set, in the order of its list of elements.
+-/
+def finsetMatProd (s : Finset α) (f : α → Matrix ι ι ℂ) := (s.toList.map f).prod
 private lemma isStarProj_permAvg (φ : G →* Equiv.Perm ι) : IsStarProjection (permAvg φ) :=
   Matrix.isStarProjection_inv_card_smul_sum
     { toFun := fun g => ⟨Matrix.permMatrixHom (R := ℂ) (φ g),
@@ -127,7 +136,9 @@ private lemma finsetMatProd_comm (s : Finset α) (f : α → Matrix ι ι ℂ) (
 end MatHelpers
 
 variable [Fintype E] [DecidableEq E] [Fintype G]
-private abbrev internalEdgeSet [DecidableEq V] (R : Finset V) : Finset E :=
+
+/-- The bonds with both ends in the region `R`. -/
+abbrev internalEdgeSet [DecidableEq V] (R : Finset V) : Finset E :=
   Finset.univ.filter fun e : E => tail e ∈ R ∧ head e ∈ R
 
 /-- Left vertex averaging projector `A_v` on global multigraph half-edge configurations. -/

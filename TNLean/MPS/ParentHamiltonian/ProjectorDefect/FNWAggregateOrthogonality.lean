@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWOverlapEstimate
+module
+
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWOverlapEstimate
 
 /-!
 # FNW aggregate orthogonality estimates
@@ -16,9 +18,10 @@ aggregate estimates before any lower-boundary conversion. The one-sided square
 root estimates convert these to the sharp coefficient
 \(a(m)/\sqrt{a_-(m)}\), whose product is \(a(m)^2/a_-(m)\).
 
-The quadratic contribution remains separate from equation (6.5) until the final
-theorem in this module, where the two coefficients are added without factoring.
+The final theorem of this module adds it to the coefficient of equation (6.5).
 -/
+
+@[expose] public section
 
 open MPTensor
 

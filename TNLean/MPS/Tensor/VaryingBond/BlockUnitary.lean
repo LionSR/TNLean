@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Circuit.Compile.SwapRouting
-import TNLean.MPS.Tensor.VaryingBond.Staircase
+module
+
+public import QICLean.Circuit.Compile.SwapRouting
+public import TNLean.MPS.Tensor.VaryingBond.Staircase
 
 /-!
 # The unitary of one block as a circuit of depth `O(q)`
@@ -22,6 +24,8 @@ The result (`MPSPreparation.exists_blockUnitary`) is a unitary `U` on `q ≥ 3 r
 whose last bond is `D²`, and `U` is a product of at most `C q` gates on neighbouring sites
 with `C` depending only on `d`, `D` and `r₁`.
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor
 open MPSChainTensor (eval)

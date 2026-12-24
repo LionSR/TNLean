@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.InsertedCoefficientExpansion
-import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockedRegionLeftInverse
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.InsertedCoefficientExpansion
+public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockedRegionLeftInverse
 
 /-!
 # The region-level absorbed plain equality from the per-edge conjugation identity
@@ -53,6 +55,8 @@ family for all edges of the torus is constructed in
   3, proof of Theorem 3, lines 1519--1571 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

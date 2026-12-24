@@ -3,10 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Flux.TorusTranslatedFluxMove
-import TNLean.PEPS.Injectivity.Flux.RegularCyclePhysicalFluxCreation
-import TNLean.PEPS.Injectivity.Regular.RegularCoherentGlobalTransport
-import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleGlobalFluxMove
+module
+
+public import TNLean.PEPS.Graph.Region.RegionBonds
+public import TNLean.PEPS.Injectivity.Flux.TorusTranslatedFluxMove
+public import TNLean.PEPS.Injectivity.Flux.RegularCyclePhysicalFluxCreation
+public import TNLean.PEPS.Injectivity.Regular.RegularCoherentGlobalTransport
+public import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleGlobalFluxMove
+
 /-!
 # Creating an opposite flux pair at every torus position
 
@@ -45,6 +49,8 @@ concern actual contractions without an energy or parent-Hamiltonian
 membership assertion, as recorded in the same paper-gap note.
 -/
 
+@[expose] public section
+
 section
 
 open ManyBody (Edge)
@@ -55,17 +61,13 @@ namespace TNLean.PEPS
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj] {d : ℕ}
 variable {G : Type*} [Group G] [Fintype G]
-private abbrev RV (R : Finset V) := {v : V // v ∈ R}
-private abbrev RI (R : Finset V) := {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R}
-private abbrev RC (R : Finset V) (T : SimpleGraph (RV R)) :=
-  {e : RI (Γ := Γ) R // ¬ T.Adj ⟨e.val.val.1, e.property.1⟩ ⟨e.val.val.2, e.property.2⟩}
 
 private theorem global_creation_of_columns
-    (R : Finset V) (T : SimpleGraph (RV R)) [DecidableRel T.Adj]
+    (R : Finset V) (T : SimpleGraph (RegionVertex R)) [DecidableRel T.Adj]
     (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ)
     (hinv : ∀ g v η s, a v (fun e => g * η e) s = a v η s)
-    (e : RC (Γ := Γ) R T) (g : G) (γ : ℂ)
-    (W : Matrix (RV R → Fin d) (RV R → Fin d) ℂ)
+    (e : RegionCycleEdge Γ R T) (g : G) (γ : ℂ)
+    (W : Matrix (RegionVertex R → Fin d) (RegionVertex R → Fin d) ℂ)
     (hcreate : ∀ θ : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} → G,
       W *ᵥ openRegionWeight (groupBondTensor (regularTwistedSite a
         (regularTreeCycleAssignment R T (fun _ => 1)))) R
@@ -102,14 +104,14 @@ conjugacy-class insertion for every common exterior and crossing bond assignment
 Its local action and the global finite cut identity are derived. Source: SCP10,
 Theorem 6.17, lines 2304–2340, in the stated chosen finite cycle block. -/
 theorem exists_unitary_regularCycleGlobalFluxCreation_bondOperators
-    (R : Finset V) (T : SimpleGraph (RV R)) [DecidableRel T.Adj]
+    (R : Finset V) (T : SimpleGraph (RegionVertex R)) [DecidableRel T.Adj]
     (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ)
     (ha : ∀ v, IsGIsometric (regularLegRepresentation (IncidentEdge Γ v))
       (regularSiteMap (a v)))
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R)
-    (e : RC (Γ := Γ) R T) (g : G) :
-    ∃ W : Matrix (RV R → Fin d) (RV R → Fin d) ℂ,
-      W ∈ Matrix.unitaryGroup (RV R → Fin d) ℂ ∧
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
+    (e : RegionCycleEdge Γ R T) (g : G) :
+    ∃ W : Matrix (RegionVertex R → Fin d) (RegionVertex R → Fin d) ℂ,
+      W ∈ Matrix.unitaryGroup (RegionVertex R → Fin d) ℂ ∧
       ManyBody.place (X := fun _ ↦ Fin _) R W ∈ Matrix.unitaryGroup (V → Fin d) ℂ ∧
       ∀ u : Edge Γ → G,
         ManyBody.place (X := fun _ ↦ Fin _) R W *ᵥ stateCoeff (groupBondTensor (regularTwistedSite a
@@ -140,12 +142,6 @@ open scoped Matrix BigOperators
 namespace TNLean.PEPS
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (3 < width)] [Fact (2 < height)]
-local instance translatedFluxCreationWidthTwo : Fact (2 < width) :=
-  ⟨by have := Fact.out (p := 3 < width); omega⟩
-local instance translatedFluxCreationWidthOne : Fact (1 < width) :=
-  ⟨by have := Fact.out (p := 3 < width); omega⟩
-local instance translatedFluxCreationHeightOne : Fact (1 < height) :=
-  ⟨by have := Fact.out (p := 2 < height); omega⟩
 variable {G : Type*} [Group G]
 private theorem shared_side_insertion (v : TorusVertex width height) (g : G) :
     torusPlaquetteSideInsertion v 1 g =
@@ -178,12 +174,12 @@ theorem regularWalkHolonomy_torusSharedPlaquetteInsertion
 Source: SCP10, Theorem 6.17, lines 2304–2340. -/
 def torusSharedFluxOrderedElement (v : TorusVertex width height) (g : G) : G :=
   if (v.1+1,v.2) < (v.1+1,v.2+1) then g else g⁻¹
-private abbrev R (v : TorusVertex width height) := translatedTwoPlaquetteRegion v
-private abbrev T (v : TorusVertex width height) := translatedTwoPlaquetteTree v
+local notation "R" => translatedTwoPlaquetteRegion
+local notation "T" => translatedTwoPlaquetteTree
 private theorem treeCycleAssignment_single
     {V : Type*} [LinearOrder V] {Γ : SimpleGraph V} (S : Finset V)
     (F : SimpleGraph {v : V // v ∈ S}) [DecidableRel F.Adj]
-    (e₁ : RegionCycleEdge (Γ := Γ) S F) (g : G) :
+    (e₁ : RegionCycleEdge Γ S F) (g : G) :
     regularTreeCycleAssignment S F (fun e => if e = e₁ then g else 1) =
       (fun e => if e = e₁.val.val then g else 1) := by
   classical
@@ -259,7 +255,7 @@ theorem IsGIsometric.exists_unitary_torusTranslatedPhysicalFluxCreation
     split_ifs
     · rfl
     · exact centralizer_inv g
-  refine ⟨W,hW,fun θ => ?_⟩
+  refine ⟨W, by convert hW, fun θ => ?_⟩
   have h := hact θ
   rw [hone,hc] at h
   have hi (z : G) : regularTreeCycleAssignment (R v) (T v)
@@ -317,7 +313,7 @@ theorem IsGIsometric.exists_unitary_torusTranslatedGlobalFluxCreation
     split_ifs
     · rfl
     · exact centralizer_inv g
-  refine ⟨W,hW,hglobal,fun u => ?_⟩
+  refine ⟨W, by convert hW, by convert hglobal, fun u => ?_⟩
   have h := hact u
   rw [hone,hc] at h
   have hi (z : G) : regularTreeCycleAssignment (R v) (T v)

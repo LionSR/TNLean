@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Uncle.UncleTrialTransferNorm
-import TNLean.MPS.Tensor.Overlap
-import QICLean.Spectral.Radius.PowerDecay
-import QICLean.Channel.Schwarz.RussoDye
-import QICLean.Kraus.MixedMap.SpectralRadius
-import Mathlib.Analysis.SpecificLimits.Normed
+module
+
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleTrialTransferNorm
+public import TNLean.MPS.Tensor.Overlap
+public import QICLean.Spectral.Radius.PowerDecay
+public import QICLean.Channel.Schwarz.RussoDye
+public import QICLean.Kraus.MixedMap.SpectralRadius
+public import Mathlib.Analysis.SpecificLimits.Normed
 
 /-!
 # Exact overlaps of the finite uncle trial with pure ground sectors
@@ -23,6 +25,8 @@ lines 1278–1288. The numbered source trial has separations 2N−1 in B
 and 2N in A after joining the exterior intervals.
 -/
 
+@[expose] public section
+
 open MPTensor
 
 noncomputable section
@@ -33,7 +37,8 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {a b c : ℕ}
 
-private def familyMixedMap {ι : Type*} [Fintype ι] {u v : ℕ}
+/-- The mixed transfer map `X ↦ ∑ i, U i * X * (V i)ᴴ` of two matrix families. -/
+def familyMixedMap {ι : Type*} [Fintype ι] {u v : ℕ}
     (U : ι → Matrix (Fin u) (Fin v) ℂ) (V : ι → Matrix (Fin c) (Fin c) ℂ) :
     Matrix (Fin v) (Fin c) ℂ →ₗ[ℂ] Matrix (Fin u) (Fin c) ℂ :=
   ∑ i, (mulLeftLinearMap (n := Fin c) ℂ (U i)).comp

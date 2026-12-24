@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.CfcUnitaryConjugation
-import TNLean.MPS.Operator.Unitary.SourceUV
+module
+
+public import QICLean.Analysis.FunctionalCalculus.CfcUnitaryConjugation
+public import TNLean.MPS.Operator.Unitary.SourceUV
 
 /-!
 # Source factors for an arbitrary choice of compact decompositions
@@ -40,6 +42,8 @@ two rank spaces (milestone M-E proposal, `ME.tex`, Lemmas 1.1, 1.2 and Theorem 1
   `Y1Y1X1X1`, `Z1Z2`, lines 479--502.
 * Milestone M-E proposal `ME.tex` (mpu-notes, programme `mpu-close`), Section 2.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker ComplexOrder
 open Matrix

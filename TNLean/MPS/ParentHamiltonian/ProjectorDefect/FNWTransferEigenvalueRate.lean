@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWTransferDecay
-import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWGeometricDefect
-import Mathlib.Analysis.SpecificLimits.Normed
+module
+
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWTransferDecay
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWGeometricDefect
+public import Mathlib.Analysis.SpecificLimits.Normed
 
 /-!
 # Transfer-eigenvalue rates for the FNW estimate
@@ -38,13 +40,11 @@ threshold alone. The distinction is recorded in
 `docs/paper-gaps/cpgsv21_martingale_overlap.tex`.
 -/
 
+@[expose] public section
+
 section
 
 open scoped ComplexOrder ENNReal NNReal
-
-namespace MPSTensor
-
-end MPSTensor
 
 namespace Kraus.HasComplementaryFixedPointGap
 

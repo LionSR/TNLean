@@ -3,17 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.Matrix.Bilinear
-import TNLean.MPS.Tensor.Defs
-import QICLean.Spectral.Radius.PowerDecay
-import QICLean.Channel.Peripheral.Spectrum.SpectralRadius
-import QICLean.Channel.Peripheral.Spectrum.AdjointSpectrum
-import QICLean.Channel.Irreducible.CollatzWielandt
-import QICLean.Kraus.Injectivity
-import QICLean.Kraus.Transfer
-import QICLean.Kraus.BlockingTransfer
-import QICLean.Kraus.Wielandt.Primitivity.EasyDirections
-import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Bilinear
+public import TNLean.MPS.Tensor.Defs
+public import QICLean.Spectral.Radius.PowerDecay
+public import QICLean.Channel.Peripheral.Spectrum.SpectralRadius
+public import QICLean.Channel.Peripheral.Spectrum.AdjointSpectrum
+public import QICLean.Channel.Irreducible.CollatzWielandt
+public import QICLean.Kraus.Injectivity
+public import QICLean.Kraus.Transfer
+public import QICLean.Kraus.BlockingTransfer
+public import QICLean.Kraus.Wielandt.Primitivity.EasyDirections
+public import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
 
 /-!
 # Exponential transfer convergence for the normalized uncle blocks
@@ -29,6 +31,8 @@ transfer powers. No convergence or spectral-gap hypothesis is added:
 Source: arXiv:1210.6613, Lemma exptransferoperator, lines 1165–1175,
 under the normalized standard form used in the gaplessness argument.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder MatrixOrder Matrix.Norms.L2Operator Topology
 

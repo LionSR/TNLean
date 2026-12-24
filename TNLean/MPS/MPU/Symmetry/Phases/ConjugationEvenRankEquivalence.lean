@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Symmetry.Phases.ConjugationOddRankEquivalence
-import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesBlocked
+module
+
+public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationOddRankEquivalence
+public import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesBlocked
 
 /-!
 # Equivalence of conjugation-invariant MPUs in the same case
@@ -28,6 +30,8 @@ four sites strictly equivalent under conjugation.
 * `MPOTensor.equivalentUnderSymmetry_conjugation_of_same_case`: the corollary,
   "if" direction.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

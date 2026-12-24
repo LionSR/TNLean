@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Entropy.StrongSubadditivity.MutualInformationDataProcessing
-import TNLean.MPS.Operator.DensityOperator.AreaLaw
-import TNLean.MPS.MPDO.RFP.RFPViaTSGlobal
-import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
+module
+
+public import QICLean.Entropy.StrongSubadditivity.MutualInformationDataProcessing
+public import TNLean.MPS.Operator.DensityOperator.AreaLaw
+public import TNLean.MPS.MPDO.RFP.RFPViaTSGlobal
+public import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
 
 /-!
 # Saturation of the area law for MPDO renormalization fixed points
@@ -37,6 +39,8 @@ maps `S, T`), rather than asserting Proposition `propsimple` directly; see
 `mutualInformation_bipartition_eq_of_local_transfers`,
 `mutualInformation_bipartition_eq_of_isRFPViaTS`.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 open Matrix
@@ -415,23 +419,19 @@ theorem isSAL_of_isRFPViaTS_of_trace_ne_zero (M : MPOTensor d D)
     M hRFP N₀ a b (N₀ - (a + 1)) (N₀ - (a + 2))
     hKIn hKOut hIn hOut (hM N₀ hNpos) htr
 
-/-- A matrix product density operator in BNT-refined horizontal
-form satisfying the local renormalization fixed-point equations saturates the
-area law.
+/-- A matrix product density operator in canonical form satisfying the local renormalization
+fixed-point equations saturates the area law.
 
-BNT-refined horizontal form supplies the nonzero positive-length
-traces that are implicit in the source's density-operator language.  The SAL
-argument itself is `isSAL_of_isRFPViaTS_of_trace_ne_zero`.
+The tensor is assumed nonzero, so that every density operator of the family can be divided by its
+trace; this is implicit in the source's density-operator language.
 
 Source: arXiv:1606.00608, Proposition `propsimple`, Appendix C,
 lines 1333--1341, under the canonical-form and density-operator standing
 assumptions at lines 623--628 and 849--850. -/
 theorem isSAL_of_isRFPViaTS (M : MPOTensor d D)
-    (hHorizontal : MPOTensor.IsHorizontalCF M) (hM : IsMPDO M)
-    (hRFP : IsRFPViaTS M) : IsSAL M := by
-  exact isSAL_of_isRFPViaTS_of_trace_ne_zero M hM
-    (trace_mpo_ne_zero_of_isHorizontalCF_isMPDO_isRFPViaTS
-      M hHorizontal hM hRFP) hRFP
+    (hC : MPTensor.IsCanonicalForm M) (hM : IsMPDO M) (hne : M ≠ 0)
+    (hRFP : IsRFPViaTS M) : IsSAL M :=
+  isSAL_of_isRFPViaTS_of_trace_ne_zero M hM (hRFP.trace_mpo_ne_zero hC hM hne) hRFP
 
 /-- A matrix product density operator satisfying the local renormalization
 fixed-point equations obeys the broader scale-invariant physical-trace

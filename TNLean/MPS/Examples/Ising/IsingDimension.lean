@@ -3,8 +3,10 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.Dimension
-import TNLean.MPS.Examples.Ising.IsingFusion
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.Dimension
+public import TNLean.MPS.Examples.Ising.IsingFusion
 
 /-!
 # The Perron–Frobenius dimensions of the Ising fusion ring
@@ -48,6 +50,8 @@ non-invertibility of `σ`, and the identity `O_σ (O_1 - O_ψ) = 0` of the perio
   D. Pérez-García, N. Schuch, J. I. Cirac, *Matrix product operator algebras I: representations
   of weak Hopf algebras and projected entangled pair states*
 -/
+
+@[expose] public section
 
 open MPOTensor Polynomial
 

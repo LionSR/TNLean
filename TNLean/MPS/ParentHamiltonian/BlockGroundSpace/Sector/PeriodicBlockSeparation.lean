@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicCyclicWordSpan
-import TNLean.MPS.CanonicalForm.Periodic.Overlap.Dichotomy
-import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
-import TNLean.MPS.FundamentalTheorem.Periodic.RepeatedBlocks
-import QICLean.Kraus.IrreducibleAction
-import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
+module
+
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicCyclicWordSpan
+public import TNLean.MPS.CanonicalForm.Periodic.Overlap.Dichotomy
+public import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
+public import TNLean.MPS.FundamentalTheorem.Periodic.RepeatedBlocks
+public import QICLean.Kraus.IrreducibleAction
+public import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
 
 /-!
 # Pairwise and multi-block periodic word-span separation without LCM blocking
@@ -39,6 +41,8 @@ simultaneous surjectivity directly into the product of cyclic matrix subspaces
 * Perez-Garcia--Verstraete--Wolf--Cirac, arXiv:quant-ph/0608197, direct-sum lemma.
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:2011.12127, line 2362 (TI W-state bound).
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -375,21 +379,15 @@ private theorem false_of_groundSpace_succ_le {α : Type*} [Fintype α]
   let p : ℕ := m₁ * m₂
   have : NeZero p := ⟨mul_ne_zero hA.period_pos.ne' hB.period_pos.ne'⟩
   let fam : Fin 2 → Σ n : ℕ, MPTensor α (Fin n) := ![⟨D₁, A⟩, ⟨D₂, B⟩]
-  have hLI := periodicBasis_eventuallyLinearlyIndependent
+  obtain ⟨N₀, hN₀⟩ := periodicBasis_nonzero_subfamily_eventuallyLinearlyIndependent
     (dim := fun i : Fin 2 ↦ (fam i).1) (A := fun i : Fin 2 ↦ (fam i).2)
-    (period := ![m₁, m₂])
-    (fun i ↦ by fin_cases i <;> assumption) p
-    (fun i ↦ by
-      fin_cases i
-      · exact dvd_mul_right m₁ m₂
-      · exact dvd_mul_left m₂ m₁)
+    (period := ![m₁, m₂]) (fun i ↦ by fin_cases i <;> assumption)
     (fun i j hij hdim ↦ by
       fin_cases i <;> fin_cases j
       · exact (hij rfl).elim
       · exact fun hrep => hNe hdim hrep.toGaugePhaseEquiv
       · exact fun hrep => hNe hdim.symm (by cases hdim; exact hrep.symm.toGaugePhaseEquiv)
       · exact (hij rfl).elim)
-  obtain ⟨N₀, hN₀⟩ := hLI
   let N : ℕ := p * max N₀ (L₀ + 2)
   have hN_ge : L₀ + 2 ≤ N := by
     have hp1 : 1 ≤ p := NeZero.pos p
@@ -451,15 +449,16 @@ private theorem false_of_groundSpace_succ_le {α : Type*} [Fintype α]
     change mpv A σ = c * mpv B σ
     rw [← hW_eq σ, hc, Matrix.smul_mul, Matrix.one_mul, Matrix.trace_smul, smul_eq_mul]
     rfl
-  have hlin := hN₀ (max N₀ (L₀ + 2)) (le_max_left _ _)
+  have hdvd (i : Fin 2) : (![m₁, m₂] : Fin 2 → ℕ) i ∣ N := by
+    fin_cases i
+    exacts [(dvd_mul_right m₁ m₂).mul_right _, (dvd_mul_left m₂ m₁).mul_right _]
+  have hlin := (hN₀ N ((le_max_left _ _).trans (Nat.le_mul_of_pos_left _ (NeZero.pos p)))).comp
+    (fun i : Fin 2 ↦ ⟨i, hdvd i⟩) fun _ _ h ↦ congrArg Subtype.val h
   have hdep : (1 : ℂ) • mpvState (fam 0).2 N + (-c) • mpvState (fam 1).2 N = 0 := by
     change (1 : ℂ) • mpvState A N + (-c) • mpvState B N = 0
     rw [hprop, one_smul, neg_smul, add_neg_cancel]
-  have hsum_zero :
-      ∑ i : Fin 2, (![(1 : ℂ), -c] i) • mpvState (fam i).2 (p * max N₀ (L₀ + 2)) = 0 := by
-    simpa only [Nat.succ_eq_add_one, Nat.reduceAdd, Fin.sum_univ_two, Fin.isValue,
-      Matrix.cons_val_zero, one_smul, Matrix.cons_val_one, Matrix.cons_val_fin_one,
-      neg_smul] using hdep
+  have hsum_zero : ∑ i : Fin 2, (![(1 : ℂ), -c] i) • mpvState (fam i).2 N = 0 := by
+    simpa [Fin.sum_univ_two] using hdep
   have hc0 := Fintype.linearIndependent_iff.mp hlin ![1, -c] hsum_zero 0
   exact one_ne_zero hc0
 

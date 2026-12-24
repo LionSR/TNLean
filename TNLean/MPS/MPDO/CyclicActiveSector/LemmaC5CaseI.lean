@@ -3,25 +3,27 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixCyclicTracePower
-import QICLean.Algebra.Kronecker.PiKronecker
-import QICLean.Algebra.PerronFrobenius.Idempotent
-import QICLean.Algebra.PerronFrobenius.PerronVector
-import QICLean.Algebra.PerronFrobenius.RankOne
-import QICLean.Algebra.PerronFrobenius.Substochastic
-import QICLean.Algebra.Matrix.MatrixReindex
-import QICLean.Analysis.TraceInequality.MatrixTraceInequalities
-import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-import TNLean.MPS.MPDO.PhysicalSector.ActiveSectorTraceMatrixZCL
-import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveAdjacentCoefficientExtraction
-import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveRetainedCoordinates
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorFactorization
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductRealization
-import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorTraceMatrix
-import TNLean.MPS.CanonicalForm.VerticalForm.Purity
-import TNLean.MPS.Operator.Simple.SectorEtaPositivity
-import TNLean.MPS.Operator.PairAlphabet
+module
+
+public import QICLean.Algebra.Matrix.MatrixCyclicTracePower
+public import QICLean.Algebra.Kronecker.PiKronecker
+public import QICLean.Algebra.PerronFrobenius.Idempotent
+public import QICLean.Algebra.PerronFrobenius.PerronVector
+public import QICLean.Algebra.PerronFrobenius.RankOne
+public import QICLean.Algebra.PerronFrobenius.Substochastic
+public import QICLean.Algebra.Matrix.MatrixReindex
+public import QICLean.Analysis.TraceInequality.MatrixTraceInequalities
+public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+public import TNLean.MPS.MPDO.PhysicalSector.ActiveSectorTraceMatrixZCL
+public import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveAdjacentCoefficientExtraction
+public import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveRetainedCoordinates
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorFactorization
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductRealization
+public import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorTraceMatrix
+public import TNLean.MPS.CanonicalForm.VerticalForm.Purity
+public import TNLean.MPS.Operator.Simple.SectorEtaPositivity
+public import TNLean.MPS.Operator.PairAlphabet
 
 /-!
 # Lemma C.5 Case I: active-sector trace matrix components
@@ -106,6 +108,8 @@ print the rectangular identity as a separate displayed theorem.
 * Lemma C.5 (`SALZCL`): lines 1473–1499
 * Cyclic direct-sum form: lines 1580–1593
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 

@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Scanner.Rounds.FillTransport
+module
+
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.FillTransport
 
 /-!
 # Exact endpoints of actual fill and charge roots
@@ -18,6 +20,8 @@ Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 `06-transport.tex`, lines 257–286, and `08-scanner.tex`, lines 83–154,
 at `openai/math@adc7f124`.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 

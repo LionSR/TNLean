@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedStepTwo
-import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularLowRank
+module
+
+public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedStepTwo
+public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularLowRank
 
 /-!
 # The `s_q = 1` normal form for `D = 4` `(2, 1)`-compressed subspaces
@@ -26,6 +28,8 @@ Theorem 4.1, lines 715--818:
 for `(2, 1)`-compressed subspaces in `M_4(ℂ)`; see
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
+
+@[expose] public section
 
 open Module (finrank)
 open Submodule (finrank_mono mem_map mem_map_of_mem mul_mem_mul mem_sup_left mem_sup_right)

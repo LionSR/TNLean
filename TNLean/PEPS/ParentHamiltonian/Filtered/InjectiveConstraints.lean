@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Dynamics.Interaction
-import QICLean.ManyBody.Hamiltonian.SquareGap
-import QICLean.ManyBody.Sites.Placement.PlaceAlong
-import TNLean.PEPS.ParentHamiltonian.Injective.VertexBondCoordinates
+module
+
+public import QICLean.ManyBody.Dynamics.Interaction
+public import QICLean.ManyBody.Hamiltonian.SquareGap
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
+public import TNLean.PEPS.ParentHamiltonian.Injective.VertexBondCoordinates
 
 /-!
 # Bell constraints of a PEPS in vertex coordinates
@@ -21,6 +23,8 @@ projector onto the complement of the Bell pair of the edge. It acts on the two e
 * `VertexBell.constraints_kernel_eq_span` — their common kernel is the product of Bell pairs.
 * `VertexBell.isGapped_sum` — the gap `1` of `∑ P_e`.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped ComplexOrder MatrixOrder Matrix.Norms.L2Operator
@@ -57,7 +61,7 @@ theorem bondProjection_isStarProjection (D : ℕ) : IsStarProjection (bondProjec
       star_zero, and_comm]
 
 /-- The constraint of the edge `e` in edge coordinates. -/
-private def edgeConstraint (e : Edge Γ) :
+def edgeConstraint (e : Edge Γ) :
     Matrix (EdgePairVirtualConfig A) (EdgePairVirtualConfig A) ℂ :=
   placeAt (X := fun e ↦ Fin (A.bondDim e) × Fin (A.bondDim e)) e (1 - bondProjection (A.bondDim e))
 

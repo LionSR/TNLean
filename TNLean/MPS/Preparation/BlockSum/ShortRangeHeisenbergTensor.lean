@@ -3,13 +3,22 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Real.ComplexSqrt
-import TNLean.MPS.CanonicalForm.BNT.Construction
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockGroundSpaceContinuity
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockWordSpanNormalization
-import TNLean.MPS.ParentHamiltonian.Commuting.FrameOperator
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
-import TNLean.MPS.Preparation.BlockSum.OneDimensionalBlocks
+module
+
+public import QICLean.Analysis.Real.ComplexSqrt
+public import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import TNLean.MPS.CanonicalForm.BNT.Basic
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockGroundSpaceContinuity
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockDiagonalNormalization
+public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.BlockIntersectionBoundaryDecomposition
+public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
+public import TNLean.MPS.Tensor.BondReindex
+public import TNLean.MPS.Transfer.Spectrum.GaugePhase
+public import TNLean.MPS.ParentHamiltonian.Commuting.FrameOperator
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+public import TNLean.MPS.Preparation.BlockSum.OneDimensionalBlocks
 
 /-!
 # Three normal blocks with the ferromagnetic Heisenberg parent interaction
@@ -28,6 +37,8 @@ injectivity length plus one and the sufficient ranges is essential here.
 The example and the resulting failure of the unrestricted assertion are
 documented in `docs/paper-gaps/cpgsv21_short_range_parent_gap.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -95,10 +106,8 @@ theorem shortRangeHeisenbergBlock_isNormal (j : Fin 3) :
 as required for a basis of normal tensors. Source: arXiv:1606.00608,
 lines 317--345. -/
 theorem shortRangeHeisenbergBlock_blocksNotGaugePhaseEquiv :
-    BlocksNotGaugePhaseEquiv shortRangeHeisenbergBlock := by
-  intro j k hjk h
-  exact not_gaugePhaseEquiv_of_wordTupleSpanTop shortRangeHeisenbergBlock
-    wordTupleSpanTop_shortRangeHeisenbergBlock_two k j hjk.symm h
+    BlocksNotGaugePhaseEquiv shortRangeHeisenbergBlock :=
+  wordTupleSpanTop_shortRangeHeisenbergBlock_two.blocksNotGaugePhaseEquiv (by decide)
 
 /-- The displayed three blocks form a basis of normal tensors for the
 assembled tensor, in the source predicate of CPSV16, lines 271--274,
@@ -110,13 +119,9 @@ theorem isBasisOfNormalTensors_shortRangeHeisenbergTensor :
   spans_mpv := fun N _ => ⟨fun _ => 1, fun σ => by
     simpa [shortRangeHeisenbergTensor] using
       mpv_toTensorFromBlocks_eq_sum (fun _ => (1 : ℂ)) shortRangeHeisenbergBlock σ⟩
-  eventually_li := exists_eventually_linearIndependent_of_overlap_tendsto_orthonormal
-    shortRangeHeisenbergBlock
-    (fun j => tendsto_mpvOverlap_self_of_dim_one _ (shortRangeHeisenbergBlock_normalization j))
-    (cross_overlap_tendsto_zero_of_separated_normal_bnt_data shortRangeHeisenbergBlock
-      (fun j => isIrreducibleFamily_of_bondDim_one (shortRangeHeisenbergBlock j))
-      (fun j => isLeftCanonical_of_dim_one _ (shortRangeHeisenbergBlock_normalization j))
-      shortRangeHeisenbergBlock_blocksNotGaugePhaseEquiv)
+  eventually_li := exists_eventually_linearIndependent_of_isNormal shortRangeHeisenbergBlock
+    (fun j => (shortRangeHeisenbergBlock_isNormalTensor j).isNormal)
+    shortRangeHeisenbergBlock_blocksNotGaugePhaseEquiv
 
 /-- Evaluation of the joint two-site boundary map. Its range is the symmetric
 subspace of the two-qubit Hilbert space. -/

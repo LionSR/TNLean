@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Collar.AugmentedPartition
-import QICLean.ManyBody.Replica.BandMetric.SymmetricMetric
-import TNLean.PEPS.AreaLaw.Scanner.Histories.BandNesting
+module
+
+public import TNLean.PEPS.AreaLaw.Collar.AugmentedPartition
+public import QICLean.ManyBody.Replica.BandMetric.SymmetricMetric
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.BandNesting
 
 /-!
 # Actual cross-band quantum commutation
@@ -15,6 +17,8 @@ Proposition 7.4 for every pair of terminal histories, including mixed old/new
 statuses. All assertions concern the symmetric replica space. History and
 choice trees are supplied without changing their shape or regrouping means.
 -/
+
+@[expose] public section
 
 noncomputable section
 

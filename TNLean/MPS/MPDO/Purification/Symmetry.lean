@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPDO.Purification.LocalPurificationRFP
-import TNLean.MPS.Transfer.Spectrum.GaugePhase
-import TNLean.MPS.Operator.Fusion.DensityOperatorSymmetry
-import QICLean.Algebra.Matrix.MatrixCongruence
+module
+
+public import TNLean.MPS.MPDO.Purification.LocalPurificationRFP
+public import TNLean.MPS.Transfer.Spectrum.GaugePhase
+public import TNLean.MPS.Operator.Fusion.DensityOperatorSymmetry
+public import QICLean.Algebra.Matrix.MatrixCongruence
 
 /-!
 # Strong and weak symmetries through purifications
@@ -64,6 +66,8 @@ theorem has no such restriction. See `docs/paper-gaps/sun25_mpdo_symmetry_bounda
   N. Schuch, F. Verstraete, *Matrix product density operators: Renormalization fixed points
   and boundary theories*
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators Kronecker
 

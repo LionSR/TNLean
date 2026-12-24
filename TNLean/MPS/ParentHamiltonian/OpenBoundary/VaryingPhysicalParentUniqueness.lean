@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.OpenBoundary.VaryingPhysicalKernelSupport
+module
+
+public import TNLean.MPS.ParentHamiltonian.OpenBoundary.VaryingPhysicalKernelSupport
 
 /-!
 # The actual ground line on varying physical alphabets
@@ -26,6 +28,8 @@ Uniqueness is uniqueness of the ground-state line. Documented in
 Source: PGVWC07, arXiv:quant-ph/0608197, Theorem 9 and equation unique-OBC,
 source lines 1195–1237.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

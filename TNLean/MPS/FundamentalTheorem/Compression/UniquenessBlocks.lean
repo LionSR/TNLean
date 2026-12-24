@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.Isomorphisms
-import Mathlib.RingTheory.SimpleModule.Rank
-import QICLean.Algebra.Module.CoveringMatching
-import QICLean.Algebra.Module.Subquotient
-import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
-import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
-import TNLean.MPS.FundamentalTheorem.Compression.LabelledFlag
-import TNLean.MPS.Operator.Fusion.ZipperUniqueness
+module
+
+public import Mathlib.LinearAlgebra.Isomorphisms
+public import Mathlib.RingTheory.SimpleModule.Rank
+public import QICLean.Algebra.Module.CoveringMatching
+public import QICLean.Algebra.Module.Subquotient
+public import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
+public import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
+public import TNLean.MPS.FundamentalTheorem.Compression.LabelledFlag
+public import TNLean.MPS.Operator.Fusion.ZipperUniqueness
 
 /-!
 # The blocks of a multi-block reduction are unique
@@ -75,6 +77,8 @@ One direction is `nonempty_linearEquiv_wordModule_of_isGaugeRelated`, the other
 
 * `MPSTensor.isGaugeRelated_iff_nonempty_linearEquiv_wordModule`.
 -/
+
+@[expose] public section
 
 section
 

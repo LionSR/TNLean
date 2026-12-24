@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Periodic.RepeatedBlocks
-import TNLean.MPS.CanonicalForm.BNT.PhaseCover
-import TNLean.MPS.CanonicalForm.BNT.PhaseClassSectorData
-import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
+module
+
+public import TNLean.MPS.FundamentalTheorem.Periodic.RepeatedBlocks
+public import TNLean.MPS.CanonicalForm.BNT.PhaseCover
+public import TNLean.MPS.CanonicalForm.BNT.PhaseClassSectorData
+public import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
 
 /-!
 # Periodic blocks in matrix-product-vector phase classes
@@ -18,6 +20,8 @@ unitary similarity to its representative when the blocks are left-canonical.
 These are the blockwise data for the grouping in arXiv:1708.00029,
 `def:repeated` and `eq:bdnr`, lines 276–305.
 -/
+
+@[expose] public section
 
 open MPTensor
 

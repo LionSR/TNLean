@@ -3,12 +3,14 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-import Mathlib.RingTheory.Noetherian.Basic
-import QICLean.Algebra.Module.Subquotient
-import TNLean.MPS.FundamentalTheorem.WordModule.FlagData
-import TNLean.MPS.FundamentalTheorem.WordModule.SimpleSeparation
-import QICLean.Spectral.Eigenvalue.WordAlgebra
+module
+
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+public import Mathlib.RingTheory.Noetherian.Basic
+public import QICLean.Algebra.Module.Subquotient
+public import TNLean.MPS.FundamentalTheorem.WordModule.FlagData
+public import TNLean.MPS.FundamentalTheorem.WordModule.SimpleSeparation
+public import QICLean.Spectral.Eigenvalue.WordAlgebra
 
 /-!
 # The composition-series flag of the asymmetric compression theorem
@@ -43,6 +45,8 @@ quotient, which is either a zero module or, by the identification theorem, one o
 Blueprint chapter *The Multi-Block Asymmetric Fundamental Theorem* (`ch:asymmetric_ft`):
 `def:asym_flag_data`, *Labelled invariant flag*, and `thm:asym_flag_theorem`, *The flag theorem*.
 -/
+
+@[expose] public section
 
 open MPTensor
 

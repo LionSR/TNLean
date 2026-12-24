@@ -3,17 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.SpecialFunctions.Log.Base
-import QICLean.Algebra.Hermitian.OrthogonalProjection
-import QICLean.Analysis.Order.PosSemidefCommute
-import QICLean.Analysis.TraceInequality.RootFidelity
-import QICLean.Channel.KrausMap.LocalizedKrausCPTP
-import QICLean.Channel.KrausMap.SupportCompletion
-import QICLean.Channel.Recovery.PetzRecovery
-import QICLean.Channel.Schmidt.MaximalOverlap
-import QICLean.Channel.Twirl.ComplementaryWeylTwirl
-import TNLean.Algebra.ComplexOfInt
-import TNLean.MPS.Examples.AKLT.AKLTRotation
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
+public import QICLean.Analysis.Order.PosSemidefCommute
+public import QICLean.Analysis.TraceInequality.RootFidelity
+public import QICLean.Channel.KrausMap.LocalizedKrausCPTP
+public import QICLean.Channel.KrausMap.SupportCompletion
+public import QICLean.Channel.Recovery.PetzRecovery
+public import QICLean.Channel.Schmidt.MaximalOverlap
+public import QICLean.Channel.Twirl.ComplementaryWeylTwirl
+public import TNLean.Algebra.ComplexOfInt
+public import TNLean.MPS.Examples.AKLT.AKLTRotation
 
 /-!
 # Commuting-projector recovery area law and open-box AKLT collar lower bound
@@ -24,6 +26,8 @@ and its recovery area law, support-completed Petz recovery for commuting project
 Bell-basis cap spectrum, the `b`-row cap optimum `g_N^b` and CPTP upper bound `F² ≤ g_N^b`,
 and the collar-width lower bound `N = Ω(log_9 b)`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder MatrixOrder Kronecker
 open Matrix
@@ -413,10 +417,6 @@ private lemma akltBellProj_eq_complexOfInt :
     smul_eq_mul]
   split_ifs <;> simp
 
-private lemma conjTranspose_complexOfInt {m n : Type*} (X : Matrix m n ℤ) :
-    (complexOfInt X)ᴴ = complexOfInt Xᵀ := by
-  ext i j; simp
-
 private lemma akltBellProj_props :
     akltBellProj.IsHermitian ∧ akltBellProj * akltBellProj = akltBellProj := by
   rw [akltBellProj_eq_complexOfInt]
@@ -468,12 +468,14 @@ theorem akltCapDensity_eq_bell_decomp (N : ℕ) : let t : ℝ := (-1 / 3 : ℝ) 
     Complex.ofReal_sub, Complex.ofReal_mul, Complex.ofReal_one, Complex.ofReal_ofNat]
   fin_cases a <;> fin_cases b <;> fin_cases a' <;> fin_cases b' <;> norm_num <;> ring
 
-private def akltBellMatInt : Matrix (Fin 2 × Fin 2) (Fin 4) ℤ :=
+/-- The Bell basis of two spins one half without normalization, with integer entries. -/
+def akltBellMatInt : Matrix (Fin 2 × Fin 2) (Fin 4) ℤ :=
   Matrix.of fun (p : Fin 2 × Fin 2) (k : Fin 4) => match p, k with
     | (0, 0), 0 => 1 | (1, 1), 0 => 1 | (0, 0), 1 => 1 | (1, 1), 1 => -1
     | (0, 1), 2 => 1 | (1, 0), 2 => 1 | (0, 1), 3 => 1 | (1, 0), 3 => -1 | _, _ => 0
 
-private def akltBellMat : Matrix (Fin 2 × Fin 2) (Fin 4) ℂ := complexOfInt akltBellMatInt
+/-- The Bell basis of two spins one half without normalization. -/
+def akltBellMat : Matrix (Fin 2 × Fin 2) (Fin 4) ℂ := complexOfInt akltBellMatInt
 
 /-- Bell-basis unitary `U_Bell` diagonalizing `ρ_{AD}^{(N)}`. -/
 def akltBellUnitary : Matrix (Fin 2 × Fin 2) (Fin 4) ℂ :=

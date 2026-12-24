@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Uncle.UncleWallGram
-import QICLean.Spectral.Radius.PowerDecay
-import QICLean.Kraus.MixedMap.SpectralRadius
-import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
-import Mathlib.Analysis.Normed.Group.InfiniteSum
+module
+
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleWallGram
+public import QICLean.Spectral.Radius.PowerDecay
+public import QICLean.Kraus.MixedMap.SpectralRadius
+public import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
+public import Mathlib.Analysis.Normed.Group.InfiniteSum
 
 /-!
 # The linear limiting coefficient of a moving wall
@@ -21,6 +23,8 @@ Source: arXiv:1210.6613, proof of Lemma lowenergystates, lines 1230–1265.
 Strict positivity of this coefficient for generic perturbations and the
 separating-transfer estimate for the two-wall trial are separate results.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder TNOperatorSpace Topology
 open Filter

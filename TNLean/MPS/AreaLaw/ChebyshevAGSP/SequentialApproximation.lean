@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.VaryingBond.SequentialTruncation
-import TNLean.MPS.AreaLaw.ViableSet.Basic
-import QICLean.Channel.Schmidt.MaximalOverlap
+module
+
+public import TNLean.MPS.Tensor.VaryingBond.SequentialTruncation
+public import TNLean.MPS.AreaLaw.ViableSet.Basic
+public import QICLean.Channel.Schmidt.MaximalOverlap
 
 /-!
 # Normalized sequential spectral truncation
@@ -19,6 +21,8 @@ or matrix product approximation existence theorem.
 This is the final assembly in AKLV, arXiv:1301.1162v1, lines 1503--1517,
 using the general sequential truncation argument.
 -/
+
+@[expose] public section
 
 section SequentialApproximation
 

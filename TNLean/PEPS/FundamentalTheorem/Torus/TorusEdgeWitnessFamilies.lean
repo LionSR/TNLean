@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Torus.TorusWitnessTranslate
-import TNLean.PEPS.FundamentalTheorem.Torus.TorusAbsorbedCovariance
-import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ProportionalityFromAbsorbed
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Torus.TorusWitnessTranslate
+public import TNLean.PEPS.FundamentalTheorem.Torus.TorusAbsorbedCovariance
+public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ProportionalityFromAbsorbed
 
 /-!
 # Translation-covariant absorbing gauge families on the torus
@@ -33,6 +35,8 @@ order. This gives a translation-covariant gauge family which absorbs every edge
   generating the same state*, arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1449--1572 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 section
 

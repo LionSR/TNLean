@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeFamily
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLDTreeParameters
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.CanonicalWordTrimTree
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.IndependentIntervalProbability
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.CanonicalWordTrim
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalViability
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeFamily
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLDTreeParameters
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.CanonicalWordTrimTree
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.IndependentIntervalProbability
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.CanonicalWordTrim
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalViability
 
 /-!
 # Low-density `D s²`-bounded merge tree with fourth-order soft-truncated `Generate` MPO families
@@ -50,6 +52,8 @@ MPO families with sharp `e^{\tilde O((log³ L / μ²) log q)}` member bond certi
 `docs/paper-gaps/alvv16_efficient_low_density_agsp.tex`, and
 `docs/paper-gaps/alvv16_approximation_parameters.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 open MeasureTheory
@@ -341,9 +345,7 @@ theorem soft_ld_tree_good_of_word_families {L q : ℕ} {etaLD w beta : ℝ} {Dre
       hpk hkr hD2 hs hc1 hsc (G etaJ) (G (etaJ - 3 * w)) Thi Tlo
       (spectralSpanLE_ne_bot_nonneg hRaw (by linarith only [hbuffer, hw]))
       le_rfl hupper hlower hDelta htrade.le (F Jidx)
-      (fun pow Ssub delta hS hdelta ↦ by
-        rw [Entropy.regionTensorCoordinates_eq_exteriorFirst] at hS ⊢
-        exact (himprove pow Ssub delta hS hdelta).2) S1 S2 hS1' hS2' hd1 hd2
+      (fun pow Ssub delta hS hdelta ↦ (himprove pow Ssub delta hS hdelta).2) S1 S2 hS1' hS2' hd1 hd2
     have hdimThi : Module.finrank ℂ (Thi.map RC.toLinearEquiv.toLinearMap) ≤ rG := by
       rw [LinearEquiv.finrank_map_eq]
       have hThi := hupper.finrank_le (by norm_num)

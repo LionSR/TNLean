@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Charge.RegularWeightedGaugeTransport
-import TNLean.PEPS.Injectivity.FluxString.TorusSweptStringDeformation
-import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
+module
+
+public import TNLean.PEPS.Injectivity.Charge.RegularWeightedGaugeTransport
+public import TNLean.PEPS.Injectivity.FluxString.TorusSweptStringDeformation
+public import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
 
 /-!
 # The literal native charge–flux string-deformation figure
@@ -27,20 +29,14 @@ or its reunion measurement with a braid; see
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 noncomputable section
 open scoped Matrix
 namespace TNLean.PEPS
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (4 < width)] [Fact (3 < height)]
-local instance chargeStringWidthOne : Fact (1 < width) :=
-  ⟨by have := Fact.out (p := 4 < width); omega⟩
-local instance chargeStringHeightOne : Fact (1 < height) :=
-  ⟨by have := Fact.out (p := 3 < height); omega⟩
-local instance chargeStringWidthTwo : Fact (2 < width) :=
-  ⟨by have := Fact.out (p := 4 < width); omega⟩
-local instance chargeStringHeightTwo : Fact (2 < height) :=
-  ⟨by have := Fact.out (p := 3 < height); omega⟩
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]

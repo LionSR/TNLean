@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Region.RegionKernelDescent
+module
+
+public import TNLean.PEPS.Injectivity.Region.RegionKernelDescent
 
 /-!
 # Middle physical indices for edge-blocked PEPS
@@ -34,6 +36,8 @@ kernel-descent argument.
 - `Papers/1804.04964/paper_normal.tex`, lines 981--1009.
 - `Papers/1804.04964/paper_normal.tex`, lines 1322--1404.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

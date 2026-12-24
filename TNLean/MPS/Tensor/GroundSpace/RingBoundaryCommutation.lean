@@ -3,13 +3,15 @@ Copyright (c) 2025 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.GroundSpace.BoundaryClosing
-import TNLean.MPS.Tensor.GroundSpace.BoundaryClosingStripping
-import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
-import TNLean.MPS.Tensor.GroundSpace.CyclicTranslation
-import TNLean.MPS.Tensor.GroundSpace.SuffixWindow
-import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
-import TNLean.MPS.Tensor.GroundSpace.RestrictTransport
+module
+
+public import TNLean.MPS.Tensor.GroundSpace.BoundaryClosing
+public import TNLean.MPS.Tensor.GroundSpace.BoundaryClosingStripping
+public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
+public import TNLean.MPS.Tensor.GroundSpace.CyclicTranslation
+public import TNLean.MPS.Tensor.GroundSpace.SuffixWindow
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+public import TNLean.MPS.Tensor.GroundSpace.RestrictTransport
 
 /-!
 # Ring boundary commutation and periodic ground-space membership
@@ -24,6 +26,8 @@ block-injective closure argument. These are the first steps of the unique-ground
 argument of arXiv:2011.12127, Section IV.C, lines 1976--2094, and
 arXiv:quant-ph/0608197, Sections 5–6.
 -/
+
+@[expose] public section
 
 open MPTensor
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
-import TNLean.MPS.Examples.Z3.Z3AnomalyTreeData
+module
+
+public import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
+public import TNLean.MPS.Examples.Z3.Z3AnomalyTreeData
 
 /-!
 # Local identities of the fusion trees of the triple `(g,g²,g)`
@@ -12,6 +14,8 @@ import TNLean.MPS.Examples.Z3.Z3AnomalyTreeData
 The two-letter intertwining identities and the single-letter relation of the two fusion
 trees of the triple `(g,g²,g)` for `Z3Anomalous.family`, checked over `ℤ[ω]` by kernel evaluation.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 open MPSTensor EisensteinInt

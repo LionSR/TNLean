@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.Tree.IsometryTree
-import TNLean.MPS.Preparation.Tree.PolarMerge
-import TNLean.MPS.Tensor.Physical.SupportedPolar
+module
+
+public import TNLean.MPS.Preparation.Tree.IsometryTree
+public import TNLean.MPS.Preparation.Tree.PolarMerge
+public import TNLean.MPS.Tensor.Physical.SupportedPolar
 
 /-!
 # Coherent polar trees on the supported virtual space
@@ -29,6 +31,8 @@ Supplemental Material, "Proof of Lemma 1 and extension to non-normal tensors".
 * arXiv:2307.01696, "Tree-RG circuit with measurements" and
   "Long-range MPS using measurements".
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor
 open scoped BigOperators ComplexOrder

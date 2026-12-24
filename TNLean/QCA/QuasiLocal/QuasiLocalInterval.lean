@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.QCA.LocalAlgebra.IntervalCoordinates
-import TNLean.QCA.QuasiLocal.QuasiLocal
+module
+
+public import TNLean.QCA.LocalAlgebra.IntervalCoordinates
+public import TNLean.QCA.QuasiLocal.QuasiLocal
 
 /-!
 # Consecutive interval observables in the quasi-local algebra
@@ -21,9 +23,13 @@ preserves the matrix operator norm. Empty intervals are included.
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1703.09188, Appendix, lines 2285--2300.
 -/
 
+@[expose] public section
+
 open scoped ComplexOrder
 
 namespace SpinChain
+
+open SpinSystem
 
 /-- The quasi-local inclusion of an observable in consecutive matrix coordinates.
 Source: Nachtergaele, arXiv:cond-mat/9410110, Section 3. -/

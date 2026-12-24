@@ -3,16 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentSpanning
-import TNLean.Network.DependentBond.DependentDiagonalContraction
-import TNLean.PEPS.Injectivity.CutSpace.DependentLiftedCutIntersection
-import TNLean.PEPS.Injectivity.CutSpace.DependentOpenCutIntersection
-import TNLean.PEPS.Injectivity.Closure.PairConjugacyCentralizer
-import TNLean.PEPS.Graph.Holonomy.RegularTorusCompatibility
-import TNLean.PEPS.ParentHamiltonian.ThreeBlock.ThreeBlockPhysicalExtension
-import TNLean.PEPS.Graph.Torus.KitaevPeriodicTiling
-import Mathlib.LinearAlgebra.Dimension.Constructions
-import QICLean.Analysis.Projection.MatrixStarProjection
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentSpanning
+public import TNLean.Network.DependentBond.DependentDiagonalContraction
+public import TNLean.PEPS.Injectivity.CutSpace.DependentLiftedCutIntersection
+public import TNLean.PEPS.Injectivity.CutSpace.DependentOpenCutIntersection
+public import TNLean.PEPS.Injectivity.Closure.PairConjugacyCentralizer
+public import TNLean.PEPS.Graph.Holonomy.RegularTorusCompatibility
+public import TNLean.PEPS.ParentHamiltonian.ThreeBlock.ThreeBlockPhysicalExtension
+public import TNLean.PEPS.Graph.Torus.KitaevPeriodicTiling
+public import Mathlib.LinearAlgebra.Dimension.Constructions
+public import QICLean.Analysis.Projection.MatrixStarProjection
 
 /-!
 # Nonuniform labelled-bond torus parent classification (`width, height ≥ 2`) and odd-period no-go
@@ -29,6 +31,8 @@ ground-state criterion. Also proves the exact odd-period Kitaev checkerboard bip
 Source: Schuch, Cirac, and Pérez-García (SCP10), arXiv:1001.3807, Theorems 5.5, 5.7, and 5.9
 (`Papers/1001.3807/paper_v3.tex`, lines 1424–1621) and Section 7.1 (lines 2718–2827).
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix ComplexOrder MatrixOrder
@@ -304,7 +308,9 @@ def IsTorusLabelledDependentPlaquetteParent [∀ v, Fintype (Phys v)]
     Prop :=
   P.PosSemidef ∧ (Matrix.mulVecLin P).ker = torusLabelledDependentPlaquetteGroundSpace D A q
 
-private def depPlaquetteGroundSpaceES [∀ v, Fintype (Phys v)]
+/-- The ground space of a plaquette for site-dependent physical spaces, in the Euclidean space of
+configurations. -/
+def depPlaquetteGroundSpaceES [∀ v, Fintype (Phys v)]
     (A : (v : TV) → LocalConfig tTail tHead D v → Phys v → ℂ) (q : TV) :
     Submodule ℂ (EuclideanSpace ℂ (ManyBody.RegionConfig Phys (PR q))) :=
   (torusLabelledDependentPlaquetteGroundSpace D A q).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap

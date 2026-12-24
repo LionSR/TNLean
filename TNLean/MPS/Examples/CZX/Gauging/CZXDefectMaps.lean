@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.Dimension.Constructions
-import QICLean.Representation.UnitaryCompletionClass
-import TNLean.MPS.Examples.CZX.Gauging.CZXGaussCircuitTuple
+module
+
+public import Mathlib.LinearAlgebra.Dimension.Constructions
+public import QICLean.Representation.UnitaryCompletionClass
+public import TNLean.MPS.Examples.CZX.Gauging.CZXGaussCircuitTuple
 
 /-!
 # The CZX defect domains and prescribed defect maps
@@ -54,6 +56,8 @@ $w$ and $\tilde\lambda$ of `MPOTensor.CZX.w` and
 * No dimension, minimum, or maximum statement about the gauge-invariant
   subspace of any completion.
 -/
+
+@[expose] public section
 
 noncomputable section
 

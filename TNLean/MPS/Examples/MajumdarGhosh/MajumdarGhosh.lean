@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Real.ComplexSqrt
-import TNLean.MPS.Tensor.Defs
-import QICLean.Kraus.Transfer
+module
+
+public import QICLean.Analysis.Real.ComplexSqrt
+public import TNLean.MPS.Tensor.Defs
+public import QICLean.Kraus.Transfer
 
 /-!
 # Majumdar-Ghosh state as a Matrix Product State
@@ -80,8 +82,10 @@ together with the closed inter-dimer link.
 * Majumdar, Ghosh (1969) — original dimer model
 -/
 
+@[expose] public section
+
 open scoped Matrix BigOperators
-open Matrix Finset MPSTensor
+open Matrix Finset
 
 noncomputable section
 

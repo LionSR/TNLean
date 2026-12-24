@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.OpenMPS.ProductReplacement
-import QICLean.Algebra.Matrix.RankOneFactorization
-import QICLean.Analysis.TensorProduct.CyclicInsertion
-import TNLean.MPS.Tensor.OpenMPS.IntervalSlice
+module
+
+public import TNLean.MPS.Tensor.OpenMPS.ProductReplacement
+public import QICLean.Algebra.Matrix.RankOneFactorization
+public import QICLean.Analysis.TensorProduct.CyclicInsertion
+public import TNLean.MPS.Tensor.OpenMPS.IntervalSlice
 
 /-!
 # Products of consecutive copies on a chain
@@ -24,6 +26,8 @@ It also contains the following results.
   `TNLean.MPS.AreaLaw.IsOpenMPS.exists_unit_copy_product_overlap_ge`: MPS bond bounds for factors of
   a block product.
 -/
+
+@[expose] public section
 
 open ManyBody (interval mem_interval)
 

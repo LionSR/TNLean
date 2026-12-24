@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.LinearAlgebra.Matrix.Vec
+module
+
+public import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.LinearAlgebra.Matrix.Vec
 
 /-!
 # Density-weighted Gram transfer for MPU intervals
@@ -19,6 +21,8 @@ determines the entire input Gram matrix, including its off-diagonal entries.
 The determinant maximization and the resulting circuit theorem are separate
 assertions and are not claimed to be formalized in this file.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Matrix ComplexOrder Kronecker

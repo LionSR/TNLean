@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
-import TNLean.MPS.AreaLaw.ViableSet.Basic
+module
+
+public import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
+public import TNLean.MPS.AreaLaw.ViableSet.Basic
 
 /-!
 # Bond dimensions in the span of a viable set
@@ -17,6 +19,8 @@ Source: Landau, Vazirani and Vidick, arXiv:1307.5143v1, `algo53.tex`, Claim `c:2
 520–527. This is the finite-span estimate used there, with the library's existing bond
 convention; it does not construct the size-trimming set.
 -/
+
+@[expose] public section
 
 namespace TNLean.MPS.AreaLaw
 

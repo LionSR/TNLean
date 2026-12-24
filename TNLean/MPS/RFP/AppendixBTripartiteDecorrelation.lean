@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.CommutingParentHamiltonian
-import TNLean.MPS.RFP.AppendixBChainCommutation
+module
+
+public import QICLean.ManyBody.Hamiltonian.CommutingParentHamiltonian
+public import TNLean.MPS.RFP.AppendixBChainCommutation
 
 /-!
 # Tripartite commuting parent Hamiltonian and decorrelation from Appendix B
@@ -35,6 +37,8 @@ and implies `TripartiteDecorrelation.IsDecorrelated` and `IsObservableDecorrelat
   and D.2 and Proposition D.3, lines 2185--2289.
 -/
 
+@[expose] public section
+
 open MPTensor
 open scoped Matrix BigOperators InnerProductSpace Kronecker ComplexOrder
 
@@ -44,7 +48,8 @@ variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 /-! ### Three-site tripartite geometry and explicit `AX` / `XB` placements -/
 
-private theorem disjoint_zero_two_fin3 : Disjoint ({0} : Finset (Fin 3)) {2} := by
+/-- The first and the third of three sites are different. -/
+theorem disjoint_zero_two_fin3 : Disjoint ({0} : Finset (Fin 3)) {2} := by
   decide
 
 private theorem finset_map_ringWindow_three_zero :

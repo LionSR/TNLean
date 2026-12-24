@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
-import Mathlib.LinearAlgebra.Matrix.PosDef
+module
+
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
+public import Mathlib.LinearAlgebra.Matrix.PosDef
 
 /-!
 # The parent Hamiltonian of a reversible Markov generator
@@ -26,6 +28,8 @@ For such a generator with nonnegative rates `G` is positive semidefinite, so the
 * `MarkovGenerator.hamiltonian_isHermitian`, `MarkovGenerator.hamiltonian_charpoly`
 * `MarkovGenerator.hamiltonian_mulVec_groundVector`, `MarkovGenerator.hamiltonian_posSemidef`
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder

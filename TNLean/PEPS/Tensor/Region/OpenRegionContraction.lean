@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.Region.ConfigurationCalculus
-import QICLean.ManyBody.Sites.Lattice.Square
-import TNLean.PEPS.Graph.Region.SquareLatticeEdgeCount
-import Mathlib.Logic.Equiv.Prod
+module
+
+public import TNLean.PEPS.Tensor.Region.ConfigurationCalculus
+public import QICLean.ManyBody.Sites.Lattice.Square
+public import TNLean.PEPS.Graph.Region.SquareLatticeEdgeCount
+public import Mathlib.Logic.Equiv.Prod
 
 /-!
 # Open-boundary contraction of a finite PEPS region
@@ -28,6 +30,8 @@ No assertion about the entropy of a particular PEPS is made here.
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open ManyBody (Edge squareLatticeGraph)
 
@@ -206,24 +210,5 @@ theorem stateCoeff_eq_openRegionComplement_of_regularBonds
   intro e
   rw [hBond e]
   exact Fintype.card_ne_zero
-
-/-- Source: arXiv:1001.3807, rectangular region cut in `eq:iso:L-shape-scenario`,
-lines 1935–1957. This is the coefficient factorization for an actual contiguous
-rectangle in a finite square lattice with regular bond dimensions. It is an
-auxiliary contraction identity, without an entropy conclusion. -/
-theorem stateCoeff_rectangle_eq_openRegionComplement_of_regularBonds
-    {H : Type*} [Group H] [Fintype H] {width height : ℕ}
-    (A : Tensor (squareLatticeGraph width height) d)
-    (xStart yStart xLength yLength : ℕ)
-    (hBond : ∀ e, A.bondDim e = Fintype.card H) :
-    let R := squareLatticeContiguousRectangle xStart yStart xLength yLength
-    ∀ (σ : RegionPhysicalConfig (d := d) R)
-      (τ : RegionPhysicalConfig (d := d) (Finset.univ \ R)),
-      stateCoeff A (assembleRegionσ R σ τ) =
-        ∑ μ : RegionBoundaryConfig A R,
-          openRegionWeight A R μ σ *
-            openRegionWeight A (Finset.univ \ R) (regionComplementBoundaryConfig A R μ) τ := by
-  intro R σ τ
-  exact stateCoeff_eq_openRegionComplement_of_regularBonds A R hBond σ τ
 
 end TNLean.PEPS

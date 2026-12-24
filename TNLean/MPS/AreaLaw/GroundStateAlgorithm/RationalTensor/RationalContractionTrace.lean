@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalArithmeticTrace
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalArithmeticTrace
 
 /-!
 # Arithmetic records for sequential rational coefficient contraction
@@ -20,6 +22,8 @@ and the scalar cap and the empty chain are included.
 These concrete arithmetic records support the finite-precision analysis of
 the contractions used in LVV, arXiv:1307.5143v1, Claim 2.7.
 -/
+
+@[expose] public section
 
 open BoundarySDP
 

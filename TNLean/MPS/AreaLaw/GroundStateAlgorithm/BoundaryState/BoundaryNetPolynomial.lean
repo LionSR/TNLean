@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.BoundaryNet
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.BoundaryNet
 
 /-!
 # Polynomial growth of the boundary net
@@ -20,6 +22,8 @@ arXiv:1307.5143v1, Claim 2.7, `algo53.tex`, lines 519–527.
 the matrix dimension, rather than the printed linear exponent; the correction is documented
 in https://sirui-lu.com/QICLean/paper-gaps/lvv13_trace_norm_net.pdf.
 -/
+
+@[expose] public section
 
 open Matrix
 

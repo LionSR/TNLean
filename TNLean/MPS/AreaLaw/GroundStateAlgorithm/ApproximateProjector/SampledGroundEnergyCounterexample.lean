@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.SampledCutDecomposition
-import QICLean.ManyBody.Hamiltonian.KroneckerSum
-import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-import Mathlib.Analysis.SpecialFunctions.Exp
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.SampledCutDecomposition
+public import QICLean.ManyBody.Hamiltonian.KroneckerSum
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+public import Mathlib.Analysis.SpecialFunctions.Exp
 
 /-!
 # Ground-energy counterexample and ground-line extensions for the sampled projector
@@ -28,6 +30,8 @@ Corollary `c:agsp`, lines 626–649; published Methods correction `Landau2015Pub
    `powerProjector` and every ground-line projection `|Ω⟩⟨Ω|`, and cut-factor selection quantified
    before every normalized vector `Ω` in `groundSpace`.
 -/
+
+@[expose] public section
 
 open ManyBody (IsGapped groundSpace interval mem_interval)
 open Matrix MeasureTheory ProbabilityTheory

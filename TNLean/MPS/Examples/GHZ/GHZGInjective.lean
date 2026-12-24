@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Algebra.Group.TypeTags.Basic
-import Mathlib.Data.ZMod.Defs
-import TNLean.MPS.Examples.GHZ.GHZQudit
-import TNLean.MPS.MPU.Representation.GroupCocycleMPO
-import TNLean.MPS.Symmetry.OnSite.GInjective
+module
+
+public import Mathlib.Algebra.Group.TypeTags.Basic
+public import Mathlib.Data.ZMod.Defs
+public import TNLean.MPS.Examples.GHZ.GHZQudit
+public import TNLean.MPS.MPU.Representation.GroupCocycleMPO
+public import TNLean.MPS.Symmetry.OnSite.GInjective
 
 /-!
 # GHZ: the `G`-injective fixed-point tensor
@@ -58,6 +60,8 @@ and virtual levels and a blocking of two sites, it is the GHZ tensor.
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open MPTensor
 

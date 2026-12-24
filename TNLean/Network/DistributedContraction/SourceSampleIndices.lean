@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Circuit.Party.Compression.PartialExpansion.Choices
-import QICLean.Circuit.Party.Source.PairIndex
-import TNLean.Network.DistributedContraction.DistributedOperatorContraction
-import QICLean.Circuit.Party.Compression.PartialExpansion.Sources
-import TNLean.Network.DistributedContraction.IncidentGateLabels
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+module
+
+public import QICLean.Circuit.Party.Compression.PartialExpansion.Choices
+public import QICLean.Circuit.Party.Source.PairIndex
+public import TNLean.Network.DistributedContraction.DistributedOperatorContraction
+public import QICLean.Circuit.Party.Compression.PartialExpansion.Sources
+public import TNLean.Network.DistributedContraction.IncidentGateLabels
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 /-!
 # Original source positions and distributed sample links
@@ -33,6 +35,8 @@ It also contains the following results.
   original pair samples and their averaging factor.
 -/
 
+@[expose] public section
+
 section SourceSampleIndices
 
 noncomputable section
@@ -43,7 +47,7 @@ open TNLean.Network
 variable {P : Type} [DecidableEq P]
 
 /-- The unordered pairs of distinct parties of a cell are the sample pairs of that cell. -/
-private def cellPairEquiv (D : Finset P) :
+def cellPairEquiv (D : Finset P) :
     {z : Sym2 ↥D // ¬z.IsDiag} ≃ {z : Sym2 P // z ∈ pairSampleLabels D} := by
   let f : {z : Sym2 ↥D // ¬z.IsDiag} → {z : Sym2 P // z ∈ pairSampleLabels D} :=
     fun z ↦ ⟨Sym2.map Subtype.val z.val, by

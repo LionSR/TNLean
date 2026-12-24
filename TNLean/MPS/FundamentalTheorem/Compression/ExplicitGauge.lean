@@ -3,9 +3,11 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.Algebra.ComplexOfInt
-import TNLean.MPS.FundamentalTheorem.Compression.RingEmbedding
-import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
+module
+
+public import TNLean.Algebra.ComplexOfInt
+public import TNLean.MPS.FundamentalTheorem.Compression.RingEmbedding
+public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
 
 /-!
 # Explicit gauges for multi-block compression data
@@ -58,6 +60,8 @@ The compression theorem these gauges instantiate is Theorem 7.7
 (`thm:p5-asymmetric-compression`) of
 `Notes/OpenProblemsTN/problems/p5_asymmetric_fundamental_theorem.tex`, lines 495–569.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

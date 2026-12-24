@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Physical.BlockingTransfer
-import TNLean.MPS.Transfer.Irreducible.BlockingViaAdjoint
-import TNLean.MPS.Tensor.Tactic
+module
 
-import Mathlib.Algebra.GCDMonoid.Finset
+public import TNLean.MPS.Tensor.Physical.BlockingTransfer
+public import TNLean.MPS.Transfer.Irreducible.BlockingViaAdjoint
+public import TNLean.MPS.Tensor.Tactic
+
+public import Mathlib.Algebra.GCDMonoid.Finset
 
 /-!
 # Common blocking periods: SameMPV compatibility and primitivity under multiples
@@ -27,8 +29,6 @@ of blocks are configurations of sites through `Kraus.blockConfigEquiv`.
   `SameMPV (block A p) (toTensorFromBlocks (μ^p) (block blocks p))`.
 * `EventuallyNonzeroProportionalMPV₂.block` — Eventual nonzero proportionality
   is preserved by positive physical blocking.
-* `reindexPhysical_blockConfigEquiv_block` — blocking `n` blocks of length `m` is blocking
-  `n * m` sites.
 
 ### Part B: Primitivity under multiples
 * `isPrimitive_transferMap_block_of_dvd` — transfer-map primitivity is monotone
@@ -47,6 +47,8 @@ of blocks are configurations of sites through `Kraus.blockConfigEquiv`.
 * [arXiv:1606.00608, Appendix A — periodicity removal by blocking]
 * [arXiv:2011.12127, Section IV — canonical form construction]
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -181,20 +183,6 @@ theorem blockWeights_ne_zero
 end WeightTransport
 
 /-! ## Iterated blocking -/
-
-section IteratedBlocking
-
-omit [Fintype α] in
-/-- Blocking `n` blocks of length `m` is blocking `n * m` sites, after reading a
-configuration of `n` blocks as a configuration of `n * m` sites. -/
-theorem reindexPhysical_blockConfigEquiv_block {D : ℕ} (A : MPTensor α (Fin D)) (m n : ℕ) :
-    Kraus.reindexPhysical (Kraus.blockConfigEquiv α n m) (Kraus.block A (n * m)) =
-      Kraus.block (Kraus.block A m) n := by
-  funext σ
-  simp only [Kraus.reindexPhysical, Kraus.block_apply, Kraus.evalWord_block,
-    Kraus.ofFn_blockConfigEquiv]
-
-end IteratedBlocking
 
 /-!
 ## Part B: Primitivity under multiples

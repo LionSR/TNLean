@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolInitialization
-import QICLean.Analysis.TensorProduct.CyclicInsertion
-import QICLean.Channel.PartialTrace.ProductReferenceDensityError
-import Mathlib.Data.List.Nodup
+module
+
+public import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolInitialization
+public import QICLean.Analysis.TensorProduct.CyclicInsertion
+public import QICLean.Channel.PartialTrace.ProductReferenceDensityError
+public import Mathlib.Data.List.Nodup
 
 /-!
 # The terminal sheet reference in its original copy coordinates
@@ -30,6 +32,8 @@ Theorem B, lines 575–583.
 all their actual retired owners and are all traced out. The correction is
 recorded in `docs/paper-gaps/tnlean_one_dimensional_band_sweep_corrections.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 namespace TNLean.MPS.AreaLaw.ChainSweep
@@ -55,7 +59,7 @@ def stackSiteOwner : (Fs : List (Sheet ι P)) → stackSites ι Fs → P
   | _ :: Fs, .inr a => stackSiteOwner Fs a
 
 /-- The basis of a party on one sheet: the configurations of the sites it owns. -/
-private def sheetPartyEquiv (S : Sheet ι P) (p : P) :
+def sheetPartyEquiv (S : Sheet ι P) (p : P) :
     S.system q p ≃ ({x : ι // S.owner x = p} → Fin q) :=
   Equiv.arrowCongr (Equiv.subtypeEquivRight fun _ ↦ mem_blockPreimage_singleton S.owner)
     (Equiv.refl (Fin q))
@@ -145,7 +149,7 @@ def terminalFrames (L w : ℕ) :
   Sheet.mk (mainOwner L w) :: terminalAuxiliaryFrames L w
 
 /-- The auxiliary label of a site of a list of copies of sheets. -/
-private def mapSite {κ : Type} (sh : κ → Sheet (Fin L) (Party L w)) :
+def mapSite {κ : Type} (sh : κ → Sheet (Fin L) (Party L w)) :
     (cs : List κ) → stackSites (Fin L) (cs.map sh) → κ × Fin L
   | [], a => a.elim
   | c :: _, .inl x => (c, x)
@@ -193,8 +197,8 @@ Source: Part II, `prop:sweep`, lines 357–359. -/
 def auxiliarySitesEquiv (L w : ℕ) :
     stackSites (Fin L) (terminalAuxiliaryFrames L w) ≃ AuxiliarySite L w :=
   Equiv.ofBijective (mapSite _ (initialAuxiliaryOrder L w))
-    ⟨mapSite_injective _ _ (Finset.nodup_toList _), fun b ↦
-      exists_mapSite_eq _ _ b (by simp [initialAuxiliaryOrder])⟩
+    ⟨by exact mapSite_injective _ _ (Finset.nodup_toList _), fun b ↦
+      by exact exists_mapSite_eq _ _ b (by simp [initialAuxiliaryOrder])⟩
 
 /-- The sites of the terminal sheets are the raw labels: the main sites, then the auxiliary
 labels. Source: Part II, `prop:sweep`, lines 357–360. -/

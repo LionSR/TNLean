@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.ProjectorFactorization.PrintedAreaLawSource
-import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.RenyiBootstrapLemma
-import TNLean.MPS.AreaLaw.ProjectorFactorization.RelativeEntropyGain
-import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.MPSGroundState
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+module
+
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.PrintedAreaLawSource
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.RenyiBootstrapLemma
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.RelativeEntropyGain
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.MPSGroundState
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # Consequences of Hastings' area law at a common source length
@@ -32,6 +34,8 @@ See `docs/paper-gaps/hastings07_relent_constants.tex`,
 `docs/paper-gaps/hastings07_mps_error_measure.tex`, and
 <https://sirui-lu.com/QICLean/paper-gaps/hastings07_schmidt_tail_constant.pdf>.
 -/
+
+@[expose] public section
 
 open ManyBody (interval ChainInteraction)
 open ManyBody (cutMatrix)

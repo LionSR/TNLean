@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.QuasiLocal.TwoSiteBufferedAction
-import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
-import QICLean.ManyBody.Sites.Placement.PlaceAlong
-import QICLean.ManyBody.Sites.Lattice.Chain
+module
+
+public import TNLean.MPS.MPU.QuasiLocal.TwoSiteBufferedAction
+public import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
+public import QICLean.ManyBody.Sites.Lattice.Chain
 
 /-!
 # Actual finite MPU windows in the supported-operator algebra
@@ -21,15 +23,13 @@ without replacing either notion by a new support predicate.
 Source: arXiv:1703.09188, Appendix identity-tensor inclusions and
 finite conjugation eq:appendix-1, lines 2292–2306.
 
-**Scope restriction (supplied standard form):** The three conjugation
-results `mpo_bufferedWindow_conjugation_mem_supportedOperators`,
+**Scope restriction (supplied standard form):** The three conjugation results
+`mpo_bufferedWindow_conjugation_mem_supportedOperators`,
 `mpo_chainWindow_conjugation_mem_supportedOperators` and
-`mpo_conjugation_mem_supportedOperators_central` consume actual MPU
-unitarity, supplied two-site standard-form data and, for the last two, a
-positive block length; their windows are measured in that block length. The window
-identifications carry no restriction. The standard-form construction
-from bare MPU data and the source bond-dimension radius remain
-separate. See
+`mpo_conjugation_mem_supportedOperators_central` consume actual MPU unitarity, supplied two-site
+standard-form data and, for the last two, a positive block length; their windows are measured in
+that block length. The window identifications carry no restriction. A general matrix product
+unitary is treated in `SpinChain.exists_isQCA_of_isMPU`; see
 `docs/paper-gaps/mpu_qca_complete_block_heisenberg_scope.tex`.
 
 ## The actual middle four-half-block output window
@@ -45,6 +45,8 @@ lines 603–622 and 2292–2306; the four-site output in the Appendix index
 comparison, lines 2313–2334.
 -/
 
+@[expose] public section
+
 section
 
 open scoped Matrix
@@ -55,7 +57,7 @@ private theorem intervalCoordinates_localInclusion_eq_placeAlong_chainWindow
     (d n p s : ℕ) (a : ℤ)
     (A : SpinChain.LocalAlgebra (Fin d) (SpinChain.finiteChainRegion a n)) :
     SpinChain.intervalCoordinates (Fin d) (a - p) ((p + n) + s)
-      (SpinChain.localInclusion (SpinChain.finiteChainRegion_subset_expanded a n p s) A) =
+      (SpinSystem.localInclusion (SpinChain.finiteChainRegion_subset_expanded a n p s) A) =
       ManyBody.placeAlong (X := fun _ ↦ Fin d)
         (ManyBody.chainWindow p (by omega : p + n ≤ (p + n) + s))
         (SpinChain.intervalCoordinates (Fin d) a n A) := by

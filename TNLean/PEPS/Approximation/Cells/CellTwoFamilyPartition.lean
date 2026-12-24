@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Cells.CellColouredRecursion
+module
+
+public import TNLean.PEPS.Approximation.Cells.CellColouredRecursion
 
 /-!
 # The two-family partition of a cell
@@ -40,6 +42,8 @@ cost and the information bound of the cell, are not part of this module.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (OrderedTwoFamilyPartition integerPoint)
 

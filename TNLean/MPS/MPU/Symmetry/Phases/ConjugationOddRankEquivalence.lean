@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.CanonicalForm.CanonicalFormAncillaBlocking
-import TNLean.MPS.MPU.Symmetry.Phases.ConjugationStrictEquivalence
-import TNLean.MPS.MPU.Equivalence.PhysicalMatrixSymmetry
-import TNLean.MPS.MPU.StandardForm.StandardFormDoubling
-import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormSourceCuts
+module
+
+public import TNLean.MPS.MPU.CanonicalForm.CanonicalFormAncillaBlocking
+public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationStrictEquivalence
+public import TNLean.MPS.MPU.Equivalence.PhysicalMatrixSymmetry
+public import TNLean.MPS.MPU.StandardForm.StandardFormDoubling
+public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormSourceCuts
 
 /-!
 # Equivalence of conjugation-invariant MPUs when one rank is odd
@@ -28,6 +30,8 @@ sites strictly equivalent under conjugation.
   physical dimension.
 * `MPOTensor.equivalentUnderSymmetry_conjugation_of_odd`: the corollary.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockCoalgebraAntipode
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockCoalgebraAntipode
 
 /-!
 # Antipode Intertwiner for Multi-Block Fusion Multiplicities
@@ -14,14 +16,13 @@ intertwiner `antipodeIntertwiner` between the fusion multiplicities `(a, b → c
 (`antipode_intertwiner_comm`; Etingof–Nikshych–Ostrik 2005, Thm. 2.3).
 -/
 
+@[expose] public section
+
 open MPOTensor
 noncomputable section
 
 namespace MPSTensor.MPOSymmetry
 namespace MultiBlockWeakHopfData
-
-local macro:70 lhs:term:70 " *ₘ " rhs:term:71 : term =>
-  `(@HMul.hMul _ _ _ Matrix.instHMulOfFintypeOfMulOfAddCommMonoid $lhs $rhs)
 
 variable {r s : ℕ} {Nf : Fin r → Fin r → Fin r → ℕ} {M : Fin r → Fin s → Fin s → ℕ}
 variable {e : Fin r} {dual : Fin r → Fin r} {F : FusionFSymbols Nf}

@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Representation.Character.Twirl
-import TNLean.PEPS.Injectivity.Closure.PairConjugacy
-import Mathlib.LinearAlgebra.Contraction
-import Mathlib.LinearAlgebra.TensorProduct.Matrix
+module
+
+public import QICLean.Representation.Character.Twirl
+public import TNLean.PEPS.Injectivity.Closure.PairConjugacy
+public import Mathlib.LinearAlgebra.Contraction
+public import Mathlib.LinearAlgebra.TensorProduct.Matrix
 
 /-!
 # Independent operator sums over simultaneous conjugacy classes
@@ -28,6 +30,8 @@ holds for noncommuting pairs.
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open scoped BigOperators TensorProduct Kronecker
 
@@ -143,7 +147,8 @@ section Coordinates
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
-private noncomputable def coordinateEndTensorEquiv :
+/-- Tensor products of operators on coordinate vectors as matrices on pairs of coordinates. -/
+noncomputable def coordinateEndTensorEquiv :
     (Module.End ℂ (V → ℂ) ⊗[ℂ] Module.End ℂ (V → ℂ)) ≃ₗ[ℂ]
       Matrix (V × V) (V × V) ℂ :=
   homTensorHomEquiv ℂ (V → ℂ) (V → ℂ) (V → ℂ) (V → ℂ) ≪≫ₗ

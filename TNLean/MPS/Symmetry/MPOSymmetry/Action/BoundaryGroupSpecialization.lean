@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
-import TNLean.MPS.Symmetry.MPOSymmetry.Action.MixedPentagon
+module
+
+public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
+public import TNLean.MPS.Symmetry.MPOSymmetry.Action.MixedPentagon
 
 /-!
 # The group specialization of the multiplicity L- and F-symbols
@@ -49,6 +51,8 @@ fusion and action multiplicities of the group case (GLM23, lines 640--683).
   Section `nonuniqueGS` (lines 607--636).
 * arXiv:2502.20257, `eq:omega_and_Ls`, for the scalar compatibility.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ScalarCohomology
 

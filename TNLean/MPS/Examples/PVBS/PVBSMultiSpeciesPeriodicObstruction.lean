@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesPeriodicExactGap
+module
+
+public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesPeriodicExactGap
 
 /-!
 # Sharp Finite-Ring Zero-Vacuum Obstruction for Multi-Species Periodic PVBS at `N = n + 1`
@@ -35,6 +37,8 @@ every species count `n ≥ 3` (unlike `n = 1`, where `N ≥ 2` already suffices)
   Phys. Rev. B 86, 035149 (2012), arXiv:1112.4097, Section II, equations (1)–(8).
 -/
 
+@[expose] public section
+
 noncomputable section
 
 namespace MPSTensor
@@ -46,10 +50,7 @@ open LinearMap (ker)
 open Equiv (swap)
 open Finset (univ)
 
-local notation "MSpace" => fun n N => EuclideanSpace ℂ (Cfg (n + 1) N)
-local notation "Hring" => pvbsMultiRingInteraction
-local notation "extP" => pvbsMultiExtParam
-local notation "extE" => pvbsMultiExtPhase
+open scoped PVBS
 
 variable {n : ℕ}
 
@@ -302,7 +303,9 @@ private theorem sum_ring_pairSin {N : ℕ} (hN : 3 ≤ N) {u v : Fin N} (huv : u
 
 /-! ### Section 2: Zero-vacuum periodic ring spin wave and exact eigenvector theorem -/
 
-private def IsRingSpinWaveCfg (hn : 2 ≤ n) (σ : Cfg (n + 1) (n + 1)) : Prop :=
+/-- A configuration of the ring of `n + 1` sites with the first species twice and every other
+species once. -/
+def IsRingSpinWaveCfg (hn : 2 ≤ n) (σ : Cfg (n + 1) (n + 1)) : Prop :=
   (univ.filter fun s : Fin (n + 1) => σ s = (⟨0, by omega⟩ : Fin n).succ).card = 2 ∧
     (∀ k : Fin n, k.val ≠ 0 →
       (univ.filter fun s : Fin (n + 1) => σ s = k.succ).card = 1)
@@ -340,7 +343,9 @@ private theorem isRingSpinWaveCfg_swap_iff (hn : 2 ≤ n) (σ : Cfg (n + 1) (n +
   simp only [IsRingSpinWaveCfg, hcard]
 
 open Classical in
-private def pvbsRingSpinWaveAmp (hn : 2 ≤ n) (σ : Cfg (n + 1) (n + 1)) : ℝ :=
+/-- The amplitude of a ring spin-wave configuration, given by the pair sine at the two positions of
+the first species. -/
+def pvbsRingSpinWaveAmp (hn : 2 ≤ n) (σ : Cfg (n + 1) (n + 1)) : ℝ :=
   let F := univ.filter fun s : Fin (n + 1) => σ s = (⟨0, by omega⟩ : Fin n).succ
   if hne : F.Nonempty then
     pvbsRingPairSin (n + 1) (F.min' hne) (F.max' hne)

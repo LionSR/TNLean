@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairBirthRank
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDepth
-import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairNonprimaryRetainedCount
-import Mathlib.Algebra.BigOperators.Finprod
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairBirthRank
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDepth
+public import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairNonprimaryRetainedCount
+public import Mathlib.Algebra.BigOperators.Finprod
 
 /-!
 # The nonprimary error sum on retained identifiers
@@ -29,6 +31,8 @@ lines 732–740, and their error contribution, lines 796–798 of
 `10-geometry.tex`. Characteristic primary lengths appear at lines 709–721.
 Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open ManyBody (edgeBoundary planeDomainGraph)
 

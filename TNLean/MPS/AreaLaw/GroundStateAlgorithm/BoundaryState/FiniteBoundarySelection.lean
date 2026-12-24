@@ -3,21 +3,23 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.GluingCoordinates
-import TNLean.MPS.AreaLaw.ViableSet.LeftColumns
-import QICLean.Analysis.Projection.MatrixStarProjection
-import QICLean.Algebra.Matrix.MatrixRankBaseChange
-import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
-import QICLean.Algebra.Hermitian.OrthogonalProjection
-import QICLean.Analysis.Isometry.IsometricDomainExtension
-import QICLean.Analysis.TraceNorm.RectangularTraceNormContraction
-import QICLean.Channel.Gluing.BoundaryDensitySelection
-import Mathlib.LinearAlgebra.Matrix.Bilinear
-import QICLean.Channel.Schmidt.Rank
-import QICLean.Analysis.Norm.MatrixL2Contraction
-import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-import QICLean.Channel.Gluing.BoundaryGluing
-import QICLean.Channel.Gluing.CompressedBoundary
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.GluingCoordinates
+public import TNLean.MPS.AreaLaw.ViableSet.LeftColumns
+public import QICLean.Analysis.Projection.MatrixStarProjection
+public import QICLean.Algebra.Matrix.MatrixRankBaseChange
+public import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
+public import QICLean.Analysis.Isometry.IsometricDomainExtension
+public import QICLean.Analysis.TraceNorm.RectangularTraceNormContraction
+public import QICLean.Channel.Gluing.BoundaryDensitySelection
+public import Mathlib.LinearAlgebra.Matrix.Bilinear
+public import QICLean.Channel.Schmidt.Rank
+public import QICLean.Analysis.Norm.MatrixL2Contraction
+public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+public import QICLean.Channel.Gluing.BoundaryGluing
+public import QICLean.Channel.Gluing.CompressedBoundary
 
 /-!
 # A finite family of minimizing boundary states
@@ -36,6 +38,8 @@ The construction concerns a fixed actual bond dimension and asserts neither viab
 the source's quantitative AKLV bound. It asserts no matrix product state bond budget; the
 positive-budget convention of `IsLeftOpenMPS` remains in that definition.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker ComplexOrder MatrixOrder Matrix.Norms.L2Operator

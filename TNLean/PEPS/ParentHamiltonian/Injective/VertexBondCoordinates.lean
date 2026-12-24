@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Injective.InjectiveVertexCoordinates
-import TNLean.PEPS.ParentHamiltonian.Injective.VirtualBondGroundSpace
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Injective.InjectiveVertexCoordinates
+public import TNLean.PEPS.ParentHamiltonian.Injective.VirtualBondGroundSpace
 
 /-!
 # Endpoint-pair coordinates for virtual PEPS bonds
@@ -23,6 +25,8 @@ the product of virtual entangled pairs, lines 2017–2044.
   N. Schuch, F. Verstraete, *Matrix product states and projected entangled pair states:
   Concepts, symmetries, theorems*
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

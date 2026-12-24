@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
-import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
-import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.CyclicWindowPermutation
-import QICLean.Analysis.Projection.Geometry
-import QICLean.Analysis.TraceNorm.TraceNormAbs
-import TNLean.MPS.Operator.Simple.CommutingForm
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.InnerProductSpace.Adjoint
+module
+
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.CyclicWindowPermutation
+public import QICLean.Analysis.Projection.Geometry
+public import QICLean.Analysis.TraceNorm.TraceNormAbs
+public import TNLean.MPS.Operator.Simple.CommutingForm
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
 
 /-!
 # Cyclic restrictions, the local parent interaction and the parent interaction on the ring
@@ -49,6 +51,8 @@ It also contains the following results.
   `MPSTensor.toEuclideanLin_hamiltonian_parentRingInteraction_apply_of_singlet_parentInteraction`:
   coordinate identities on periodic chains with the two-qubit singlet parent interaction.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -98,7 +102,7 @@ theorem CyclicWindowsDisjoint.of_not_cyclicWindowsOverlap {N L : ℕ}
 attribute [local instance] Classical.propDecidable
 
 omit [DecidableEq α] [Fintype α] in
-@[simp] private theorem withLpMap_cyclicRestrictₗ_apply {N : ℕ} (L : ℕ)
+@[simp] theorem withLpMap_cyclicRestrictₗ_apply {N : ℕ} (L : ℕ)
     (i : Fin N) (τ : (Fin N → α)) (v : EuclideanSpace ℂ (Fin N → α)) (ω : (Fin L → α)) :
     LinearMap.withLpMap 2 (cyclicRestrictₗ L i τ) v ω = v (replaceWindow L i τ ω) := rfl
 
@@ -547,35 +551,6 @@ theorem commute_parentRingInteraction_term_of_cyclic_windows_disjoint (A : MPTen
   refine ManyBody.commute_placeAlong_of_disjoint (X := fun _ ↦ α) _
     (Finset.disjoint_left.mpr fun k hki hkj ↦ ?_) _ _
   exact hij k ((mem_map_ringWindow_iff hLN i k).mp hki) ((mem_map_ringWindow_iff hLN j k).mp hkj)
-
-/-- **Non-overlap positivity.** For terms of the parent interaction on the ring whose cyclic
-windows have no common site, the ordered cross term is nonnegative:
-\(0 ≤ \operatorname{Re}\langle h_i v, h_j v\rangle\). -/
-theorem re_inner_parentRingInteraction_term_nonneg_of_cyclic_windows_disjoint
-    (A : MPTensor α (Fin D)) {L N : ℕ} (hLN : L ≤ N) {i j : Fin N}
-    (hij : CyclicWindowsDisjoint L i j) (v : EuclideanSpace ℂ (Fin N → α)) :
-    haveI : NeZero N := NeZero.of_pos i.pos;
-    0 ≤ (⟪Matrix.toEuclideanLin ((parentRingInteraction A L N).term i) v,
-      Matrix.toEuclideanLin ((parentRingInteraction A L N).term j) v⟫_ℂ).re :=
-  haveI : NeZero N := NeZero.of_pos i.pos
-  LinearMap.IsSymmetricProjection.re_inner_apply_apply_nonneg_of_commute
-    (isSymmetricProjection_toEuclideanLin_parentRingInteraction_term A L i)
-    (isSymmetricProjection_toEuclideanLin_parentRingInteraction_term A L j)
-    (fun w ↦ by
-      rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, Module.End.mul_eq_comp,
-        Module.End.mul_eq_comp, ← Matrix.toEuclideanLin_mul, ← Matrix.toEuclideanLin_mul,
-        (commute_parentRingInteraction_term_of_cyclic_windows_disjoint A hLN hij).eq]) v
-
-/-- Non-overlap positivity for the cyclic-window overlap predicate: when the windows of the
-terms based at `i` and `j` do not overlap, their ordered cross term is nonnegative. -/
-theorem re_inner_parentRingInteraction_term_nonneg_of_not_cyclicWindowsOverlap
-    (A : MPTensor α (Fin D)) {L N : ℕ} (hLN : L ≤ N) {i j : Fin N}
-    (hij : ¬ cyclicWindowsOverlap N L i j) (v : EuclideanSpace ℂ (Fin N → α)) :
-    haveI : NeZero N := NeZero.of_pos i.pos;
-    0 ≤ (⟪Matrix.toEuclideanLin ((parentRingInteraction A L N).term i) v,
-      Matrix.toEuclideanLin ((parentRingInteraction A L N).term j) v⟫_ℂ).re :=
-  re_inner_parentRingInteraction_term_nonneg_of_cyclic_windows_disjoint A hLN
-    (CyclicWindowsDisjoint.of_not_cyclicWindowsOverlap hij) v
 
 /-- **The parent interaction on the ring is frustration free** whenever the periodic MPS vector
 on \(N\) sites is nonzero: its terms are positive semidefinite and annihilate that vector. This

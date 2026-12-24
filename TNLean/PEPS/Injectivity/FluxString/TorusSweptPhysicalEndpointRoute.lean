@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Plaquette.TorusSweptPatchEndpointGeometry
+module
+
+public import TNLean.PEPS.Graph.Plaquette.TorusSweptPatchEndpointGeometry
 
 /-!
 # An actual endpoint route surrounding the other flux endpoint
@@ -15,17 +17,12 @@ The route has a chosen clockwise orientation in the present coordinate
 convention. This is geometry for the physical movement discussed in SCP10,
 arXiv:1001.3807, lines 2340–2423; no braid or movement identity is asserted.
 -/
+
+@[expose] public section
+
 namespace TNLean.PEPS
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (7 < width)] [Fact (6 < height)]
-local instance sweptPhysicalRouteWidthSix : Fact (6 < width) :=
-  ⟨by have := Fact.out (p := 7 < width); omega⟩
-local instance sweptPhysicalRouteHeightFive : Fact (5 < height) :=
-  ⟨by have := Fact.out (p := 6 < height); omega⟩
-local instance sweptPhysicalRouteWidthOne : Fact (1 < width) :=
-  ⟨by have := Fact.out (p := 6 < width); omega⟩
-local instance sweptPhysicalRouteHeightOne : Fact (1 < height) :=
-  ⟨by have := Fact.out (p := 5 < height); omega⟩
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 
@@ -39,7 +36,8 @@ def sweptPhysicalBRouteCoordinate : Fin 13 → Fin 6 × Fin 5 :=
 def torusSweptPhysicalBRouteVertex (v : X) (i : Fin 13) : X :=
   torusSweptPatchCoordinate v (sweptPhysicalBRouteCoordinate i)
 
-private theorem route_adj (v : X) (i : Fin 12) :
+/-- Consecutive vertices of the endpoint route are adjacent on the torus. -/
+theorem torusSweptPhysicalBRoute_adj (v : X) (i : Fin 12) :
     (Γₜ).Adj (torusSweptPhysicalBRouteVertex v i.castSucc)
       (torusSweptPhysicalBRouteVertex v i.succ) := by
   unfold torusSweptPhysicalBRouteVertex
@@ -50,11 +48,13 @@ private theorem route_adj (v : X) (i : Fin 12) :
 def torusSweptPhysicalBRoute (v : X) :
     (Γₜ).Walk (torusSweptPhysicalBRouteVertex v 0)
       (torusSweptPhysicalBRouteVertex v 12) :=
-  .cons (route_adj v 0) (.cons (route_adj v 1) (.cons (route_adj v 2)
-    (.cons (route_adj v 3) (.cons (route_adj v 4) (.cons (route_adj v 5)
-      (.cons (route_adj v 6) (.cons (route_adj v 7) (.cons (route_adj v 8)
-        (.cons (route_adj v 9) (.cons (route_adj v 10)
-          (.cons (route_adj v 11) .nil)))))))))))
+  .cons (torusSweptPhysicalBRoute_adj v 0) (.cons (torusSweptPhysicalBRoute_adj v 1)
+    (.cons (torusSweptPhysicalBRoute_adj v 2) (.cons (torusSweptPhysicalBRoute_adj v 3)
+      (.cons (torusSweptPhysicalBRoute_adj v 4) (.cons (torusSweptPhysicalBRoute_adj v 5)
+        (.cons (torusSweptPhysicalBRoute_adj v 6) (.cons (torusSweptPhysicalBRoute_adj v 7)
+          (.cons (torusSweptPhysicalBRoute_adj v 8) (.cons (torusSweptPhysicalBRoute_adj v 9)
+            (.cons (torusSweptPhysicalBRoute_adj v 10)
+              (.cons (torusSweptPhysicalBRoute_adj v 11) .nil)))))))))))
 
 /-- The endpoint route has twelve actual steps. -/
 theorem torusSweptPhysicalBRoute_length (v : X) :

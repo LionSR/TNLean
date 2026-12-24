@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.QuasiLocal.TwoSiteCyclicInverse
-import TNLean.MPS.MPU.QuasiLocal.TwoSiteQuasiLocalAction
-import TNLean.MPS.MPU.QuasiLocal.TwoSiteTranslationCovariance
-import TNLean.QCA.Automorphism.IsQCA
-import TNLean.QCA.Automorphism.FinitePropagation
+module
+
+public import TNLean.MPS.MPU.QuasiLocal.TwoSiteCyclicInverse
+public import TNLean.MPS.MPU.QuasiLocal.TwoSiteQuasiLocalAction
+public import TNLean.MPS.MPU.QuasiLocal.TwoSiteTranslationCovariance
+public import TNLean.QCA.Automorphism.IsQCA
+public import TNLean.QCA.Automorphism.FinitePropagation
 
 /-!
 # Actual local preimages of the supplied standard-form action
@@ -28,9 +30,13 @@ radius. Bare MPU reduction and the source bond-dimension radius are
 separate; see `docs/paper-gaps/mpu_qca_complete_block_heisenberg_scope.tex`.
 -/
 
+@[expose] public section
+
 open Fin.CommRing
 
 namespace SpinChain
+
+open SpinSystem
 
 variable {d D ℓ r : ℕ} [NeZero d] {U : MPOTensor d D}
   (hU : MPOTensor.IsMPU U) (k : ℕ) (hk : 0 < k)
@@ -81,11 +87,8 @@ theorem exists_local_preimage_bufferedMPUQuasiLocalAction
     hU k hk hNk a S hJ B
   let C := localInclusion hRing A
   have hC : localInclusion hK C =
-      (finiteChainConjugation hU hN a).symm (localInclusion hJ B) := by
-    rw [show localInclusion hK C =
-      localInclusion (finiteRingNeighbourhood_subset a N J (4 * k)) A by
-        exact DFunLike.congr_fun (localInclusion_trans hRing hK) A]
-    exact hA
+      (finiteChainConjugation hU hN a).symm (localInclusion hJ B) :=
+    (localInclusion_localInclusion hRing hK A).trans hA
   refine ⟨C, ?_⟩
   rw [bufferedMPUQuasiLocalAction_finiteChainConjugation hU k hk S K a N hN hK hKbounds C,
     hC, StarAlgEquiv.apply_symm_apply, quasiLocalObservable_localInclusion]

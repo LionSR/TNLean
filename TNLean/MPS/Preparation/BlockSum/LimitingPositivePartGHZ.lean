@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.BlockSum.OverlappingBlockOverlap
-import TNLean.MPS.Preparation.BlockSum.CanonicalFixedPoint
-import TNLean.MPS.Preparation.BlockSum.SectorCopyCoordinates
-import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
+module
+
+public import TNLean.MPS.Preparation.BlockSum.OverlappingBlockOverlap
+public import TNLean.MPS.Preparation.BlockSum.CanonicalFixedPoint
+public import TNLean.MPS.Preparation.BlockSum.SectorCopyCoordinates
+public import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
 
 /-!
 # Periodic vector and GHZ form of the limiting positive-part tensor
@@ -58,6 +60,8 @@ weight-dependent construction and corrected coefficients of
   *Preparation of matrix product states with log-depth quantum circuits*,
   arXiv:2307.01696, eq. (19) and Supplemental Material, eqs. (S2)–(S7).
 -/
+
+@[expose] public section
 
 open MPTensor
 

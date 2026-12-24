@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Torus.TorusRectangleBoundaryCard
-import TNLean.PEPS.Examples.CZX.CZXSimpleRegionDensity
-import Mathlib.Data.Fintype.EquivFin
+module
+
+public import TNLean.PEPS.Graph.Torus.TorusRectangleBoundaryCard
+public import TNLean.PEPS.Examples.CZX.CZXSimpleRegionDensity
+public import Mathlib.Data.Fintype.EquivFin
 
 /-!
 # Clockwise native boundary and `SimpleDualBoundary` specialization for CZX rectangles
@@ -37,6 +39,8 @@ and both positive rectangle sides are shorter than their periods. See
 - [arXiv:1106.4752](https://arxiv.org/abs/1106.4752), CZX model boundary, lines 330–345.
 - [arXiv:2011.12127](https://arxiv.org/abs/2011.12127), Appendix A, lines 2502–2605.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -90,8 +94,6 @@ theorem rectanglePerimeterEnd_eq_corner_add_one (w h : ℕ)
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-- Native horizontal or vertical bond coordinates in clockwise rectangle
 order. Bottom and left bonds use the preceding row or column, including
@@ -282,16 +284,6 @@ theorem torusRectanglePerimeterEdge_boundary (xStart yStart w h : ℕ)
   · exact rectangle_boundary_left xStart yStart w h hw hx hy hwp
       (i.val - (2 * w + h)) (by omega)
 
-private theorem rectangle_cast_eq_iff {n : ℕ} [NeZero n]
-    {a b : ℕ} (ha : a < n) (hb : b < n) :
-    (a : ZMod n) = (b : ZMod n) ↔ a = b := by
-  constructor
-  · intro h
-    have hv := congrArg ZMod.val h
-    simpa only [ZMod.val_natCast_of_lt ha, ZMod.val_natCast_of_lt hb] using hv
-  · rintro rfl
-    rfl
-
 /-- No actual crossing bond is repeated by the clockwise numbering. -/
 theorem torusRectanglePerimeterEdge_injective (xStart yStart w h : ℕ)
     (hw : 0 < w) (hh : 0 < h) (hx : xStart + w ≤ width) (hy : yStart + h ≤ height)
@@ -312,8 +304,8 @@ theorem torusRectanglePerimeterEdge_injective (xStart yStart w h : ℕ)
   all_goals try exact (hys he.2.symm).elim
   all_goals
     rcases he with ⟨he1, he2⟩
-    try rw [rectangle_cast_eq_iff (by omega) (by omega)] at he1
-    try rw [rectangle_cast_eq_iff (by omega) (by omega)] at he2
+    try rw [small_natCast_eq_iff (by omega) (by omega)] at he1
+    try rw [small_natCast_eq_iff (by omega) (by omega)] at he2
     omega
 
 /-- The clockwise numbering is a bijection onto the actual crossing bonds.
@@ -411,7 +403,7 @@ def torusRectanglePerimeterCorner (xStart yStart w h : ℕ)
   ((xStart : ZMod width) + ((rectanglePerimeterCorner w h i).1 : ZMod width),
     (yStart : ZMod height) + ((rectanglePerimeterCorner w h i).2 : ZMod height))
 
-omit [Fact (2 < width)] [Fact (2 < height)] in
+omit [NeZero width] [NeZero height] [Fact (2 < width)] [Fact (2 < height)] in
 /-- Proper rectangle side lengths keep all perimeter plaquette corners
 separate even when the rectangle meets the coordinate seam. -/
 theorem torusRectanglePerimeterCorner_injective (xStart yStart w h : ℕ)
@@ -425,8 +417,8 @@ theorem torusRectanglePerimeterCorner_injective (xStart yStart w h : ℕ)
   have h1 := add_left_cancel (congrArg Prod.fst hij)
   have h2 := add_left_cancel (congrArg Prod.snd hij)
   apply Prod.ext
-  · exact (rectangle_cast_eq_iff (by omega) (by omega)).mp h1
-  · exact (rectangle_cast_eq_iff (by omega) (by omega)).mp h2
+  · exact (small_natCast_eq_iff (by omega) (by omega)).mp h1
+  · exact (small_natCast_eq_iff (by omega) (by omega)).mp h2
 
 /-! ### `SimpleDualBoundary` for bounded coordinate rectangles -/
 
@@ -579,8 +571,8 @@ noncomputable def czxRectangleSimpleDualBoundary (xStart yStart w h : ℕ)
   edgeEquiv := torusRectanglePerimeterEquiv xStart yStart w h hw hh hx hy hwp hhp
   plaquette := ⟨torusRectanglePerimeterCorner xStart yStart w h,
     torusRectanglePerimeterCorner_injective xStart yStart w h hw hh hwp hhp⟩
-  tail_eq := torusRectanglePerimeter_tail_eq xStart yStart w h hw hh hx hy hwp hhp
-  head_eq := torusRectanglePerimeter_head_eq xStart yStart w h hw hh hx hy hwp hhp
+  tail_eq := by exact torusRectanglePerimeter_tail_eq xStart yStart w h hw hh hx hy hwp hhp
+  head_eq := by exact torusRectanglePerimeter_head_eq xStart yStart w h hw hh hx hy hwp hhp
 
 /-! ### Bounded coordinate rectangle specializations -/
 
@@ -592,15 +584,6 @@ section BoundedRectangleCorollaries
 variable (xStart yStart w h : ℕ) (hw : 0 < w) (hh : 0 < h)
 variable (hx : xStart + w ≤ width) (hy : yStart + h ≤ height)
 variable (hwp : w < width) (hhp : h < height)
-
-/-- The effective boundary columns of a bounded CZX rectangle span its open-region image. -/
-theorem range_openRegionMap_czxRectangle [NeZero (2 * w + 2 * h)] :
-    LinearMap.range (openRegionMap (czxPEPS width height)
-        (torusContiguousRectangle xStart yStart w h)) =
-      Submodule.span ℂ (Set.range fun c σ ↦
-        (czxRectangleSimpleDualBoundary xStart yStart w h hw hh hx hy hwp hhp).boundaryMatrix
-          σ c) :=
-  (czxRectangleSimpleDualBoundary xStart yStart w h hw hh hx hy hwp hhp).range_openRegionMap
 
 include hw hh hx hy hwp hhp in
 /-- The actual CZX rectangle open-region image has dimension `2 ^ (2 * w + 2 * h)`. -/
@@ -704,13 +687,6 @@ noncomputable def czxWrappingRectangleSimpleDualBoundary [NeZero (2 * w + 2 * h)
     SimpleDualBoundary (torusArcRectangle s w h) (2 * w + 2 * h) :=
   ((czxRectangleSimpleDualBoundary 0 0 w h hw hh (by omega) (by omega) hwp hhp).translate
     s.1 s.2).congr (torusArcRectangle_eq_map_origin s w h).symm
-
-/-- The effective boundary columns of a cyclic CZX rectangle span its open-region image. -/
-theorem range_openRegionMap_czxWrappingRectangle [NeZero (2 * w + 2 * h)] :
-    (openRegionMap (czxPEPS width height) (torusArcRectangle s w h)).range =
-      Submodule.span ℂ (Set.range fun c σ ↦
-        (czxWrappingRectangleSimpleDualBoundary s w h hw hh hwp hhp).boundaryMatrix σ c) :=
-  (czxWrappingRectangleSimpleDualBoundary s w h hw hh hwp hhp).range_openRegionMap
 
 include hw hh hwp hhp in
 /-- The actual cyclic-rectangle open-region image has dimension `2 ^ (2 * w + 2 * h)`. -/

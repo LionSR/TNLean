@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Peripheral.Spectrum.Spectrum
-import TNLean.MPS.Operator.Unitary.Basic
-import TNLean.MPS.CanonicalForm.VerticalForm.Purity
-import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
-import TNLean.MPS.Operator.PairAlphabet
-import QICLean.Kraus.BlockingTransfer
-import TNLean.MPS.Tensor.Overlap
-import TNLean.MPS.Tensor.Reduction.Reduction
+module
+
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+public import TNLean.MPS.Operator.Unitary.Basic
+public import TNLean.MPS.CanonicalForm.VerticalForm.Purity
+public import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+public import TNLean.MPS.Operator.PairAlphabet
+public import QICLean.Kraus.BlockingTransfer
+public import TNLean.MPS.Tensor.Overlap
+public import TNLean.MPS.Tensor.Reduction.Reduction
 
 /-!
 # Normalized transfer matrix of a Matrix Product Unitary
@@ -25,8 +27,8 @@ Cirac--Perez-Garcia--Schuch--Verstraete.
 
 ## Main results
 
-* `MPTensor.mpvOverlap_reindexPhysical`, `MPTensor.isReduction_reindexPhysical_iff`: a
-  bijective relabelling of the physical alphabet preserves overlaps and rectangular reductions.
+* `MPTensor.isReduction_reindexPhysical_iff`: a bijective relabelling of the physical alphabet
+  preserves rectangular reductions.
 
 * `MPOTensor.sqrt_smul_normalizedFlattening` — multiplying back by `sqrt d` recovers `U`.
 * `MPOTensor.mpvOverlap_normalizedFlattening_self` — its self-overlap scaling law.
@@ -43,20 +45,14 @@ Cirac--Perez-Garcia--Schuch--Verstraete.
   Symmetries, and Topological Invariants", Proposition `prop:normal-tensor`, lines 344--354.
 -/
 
+@[expose] public section
+
 open scoped Matrix BigOperators
 open Polynomial
 
 namespace MPTensor
 
 variable {α α' : Type*}
-
-/-- A bijective relabelling of the physical alphabet leaves the overlap unchanged. -/
-theorem mpvOverlap_reindexPhysical [Fintype α] [Fintype α'] {D₁ D₂ : ℕ} (e : α' ≃ α)
-    (A : MPTensor α (Fin D₁)) (B : MPTensor α (Fin D₂)) (N : ℕ) :
-    mpvOverlap (Kraus.reindexPhysical e A) (Kraus.reindexPhysical e B) N = mpvOverlap A B N := by
-  simp only [mpvOverlap, mpv_reindexPhysical]
-  exact (Equiv.arrowCongr (Equiv.refl (Fin N)) e).sum_comp
-    (fun σ ↦ mpv A σ * star (mpv B σ))
 
 /-- A bijective relabelling of the physical alphabet preserves rectangular reductions, in both
 directions.

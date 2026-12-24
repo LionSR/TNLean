@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.StandardForm.ConjugationSymmetry
-import TNLean.MPS.MPU.StandardForm.EvenFamilySourceGauges
-import TNLean.MPS.MPU.StandardForm.ConjugationSourceFactors
+module
+
+public import TNLean.MPS.MPU.StandardForm.ConjugationSymmetry
+public import TNLean.MPS.MPU.StandardForm.EvenFamilySourceGauges
+public import TNLean.MPS.MPU.StandardForm.ConjugationSourceFactors
 
 /-!
 # Conjugation symmetry of a matrix product unitary in standard form
@@ -36,6 +38,8 @@ both gates, so no invariance at odd original lengths is needed.
 * `MPOTensor.IsMPUCanonicalFormII.standardForm_conjugation_iff`: Proposition
   `prop1conj`.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

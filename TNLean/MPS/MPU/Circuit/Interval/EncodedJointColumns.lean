@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.Interval.JoiningSpectatorColumns
-import TNLean.MPS.MPU.Circuit.Interval.MinimalIntervalLeafColumns
-import TNLean.MPS.MPU.Circuit.Interval.BasisEncodingCoordinates
-import QICLean.Circuit.Model.CleanWorkspace
+module
+
+public import TNLean.MPS.MPU.Circuit.Interval.JoiningSpectatorColumns
+public import TNLean.MPS.MPU.Circuit.Interval.MinimalIntervalLeafColumns
+public import TNLean.MPS.MPU.Circuit.Interval.BasisEncodingCoordinates
+public import QICLean.Circuit.Model.CleanWorkspace
 
 /-!
 # Joint child columns in the merger coordinates
@@ -17,6 +19,8 @@ inside the compatible dilation inclusion.
 
 See `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, §5.
 -/
+
+@[expose] public section
 
 section
 

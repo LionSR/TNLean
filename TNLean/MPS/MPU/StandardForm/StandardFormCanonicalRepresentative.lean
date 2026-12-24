@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.StandardForm.StandardFormFromGates
-import TNLean.MPS.MPU.StandardForm.StandardFormInterpolation
-import TNLean.MPS.MPU.CanonicalForm.CanonicalFormAncillaBlocking
-import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
-import QICLean.Algebra.Matrix.MatrixSingleSpan
-import QICLean.Channel.Schmidt.Rank
+module
+
+public import TNLean.MPS.MPU.StandardForm.StandardFormFromGates
+public import TNLean.MPS.MPU.StandardForm.StandardFormInterpolation
+public import TNLean.MPS.MPU.CanonicalForm.CanonicalFormAncillaBlocking
+public import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
+public import QICLean.Algebra.Matrix.MatrixSingleSpan
+public import QICLean.Channel.Schmidt.Rank
 
 /-!
 # A tensor in canonical form for given standard-form gates
@@ -44,6 +46,8 @@ transfer map gives a canonical block.
   showing that `standardFormTensorOfGates u v` cannot in general be presented as `𝒰.blockOp 2` for
   any one-site tensor `𝒰`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

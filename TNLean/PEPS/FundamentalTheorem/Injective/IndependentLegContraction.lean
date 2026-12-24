@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Kronecker.PiKroneckerRange
-import TNLean.PEPS.FundamentalTheorem.Injective.GaugeAction
-import TNLean.PEPS.FundamentalTheorem.Injective.LocalGaugeExtraction
+module
+
+public import QICLean.Algebra.Kronecker.PiKroneckerRange
+public import TNLean.PEPS.FundamentalTheorem.Injective.GaugeAction
+public import TNLean.PEPS.FundamentalTheorem.Injective.LocalGaugeExtraction
 
 /-!
 # Contraction after independent changes of virtual legs
@@ -17,6 +19,8 @@ Invertible local changes preserve injectivity.
 
 Source: arXiv:1804.04964, Applications, lines 1891–1894.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

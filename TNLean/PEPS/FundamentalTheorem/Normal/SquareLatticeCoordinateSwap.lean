@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Region.UnionClosure
-import TNLean.PEPS.Tensor.Region.RegionTransport
-import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.CoherentFrame
-import TNLean.PEPS.Injectivity.Normal.NormalEdgeBlockingTranslated
+module
+
+public import TNLean.PEPS.Injectivity.Region.UnionClosure
+public import TNLean.PEPS.Tensor.Region.RegionTransport
+public import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.CoherentFrame
+public import TNLean.PEPS.Injectivity.Normal.NormalEdgeBlockingTranslated
 
 /-!
 # Coordinate swap on finite square lattices
@@ -15,6 +17,8 @@ Interchanging the two coordinates identifies the `width × height` square lattic
 with the `height × width` lattice. This exchanges horizontal and vertical edges
 and transposes contiguous rectangles.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge SquareLatticeVertex squareLatticeGraph squareLatticeGraph_adj
   squareLatticeHorizontalNeighbor squareLatticeVerticalNeighbor)

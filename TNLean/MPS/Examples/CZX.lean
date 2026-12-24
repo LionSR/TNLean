@@ -3,23 +3,25 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.CZX.CZXAnomalyClass
-import TNLean.MPS.Examples.CZX.CZXDecoratedFusion
-import TNLean.MPS.Examples.CZX.CZXDecoratedTensor
-import TNLean.MPS.Examples.CZX.CZXDomainWallExchange
-import TNLean.MPS.Examples.CZX.CZXDomainWallString
-import TNLean.MPS.Examples.CZX.CZXDomainWalls
-import TNLean.MPS.Examples.CZX.CZXNormalizationAudit
-import TNLean.MPS.Examples.CZX.CZXPermutedBlocks
-import TNLean.MPS.Examples.CZX.CZXPlusIdentity
-import TNLean.MPS.Examples.CZX.CZXPlusParity
-import TNLean.MPS.Examples.CZX.CZXReviewCanonicalForm
-import TNLean.MPS.Examples.CZX.CZXReviewTensor
-import TNLean.MPS.Examples.CZX.CZXSquare
-import TNLean.MPS.Examples.CZX.CZXTensor
-import TNLean.MPS.Examples.CZX.CZXUnitary
-import TNLean.MPS.Examples.CZX.ClusterIsingSymmetry
-import TNLean.MPS.Examples.CZX.Gauging
+module
+
+public import TNLean.MPS.Examples.CZX.CZXAnomalyClass
+public import TNLean.MPS.Examples.CZX.CZXDecoratedFusion
+public import TNLean.MPS.Examples.CZX.CZXDecoratedTensor
+public import TNLean.MPS.Examples.CZX.CZXDomainWallExchange
+public import TNLean.MPS.Examples.CZX.CZXDomainWallString
+public import TNLean.MPS.Examples.CZX.CZXDomainWalls
+public import TNLean.MPS.Examples.CZX.CZXNormalizationAudit
+public import TNLean.MPS.Examples.CZX.CZXPermutedBlocks
+public import TNLean.MPS.Examples.CZX.CZXPlusIdentity
+public import TNLean.MPS.Examples.CZX.CZXPlusParity
+public import TNLean.MPS.Examples.CZX.CZXReviewCanonicalForm
+public import TNLean.MPS.Examples.CZX.CZXReviewTensor
+public import TNLean.MPS.Examples.CZX.CZXSquare
+public import TNLean.MPS.Examples.CZX.CZXTensor
+public import TNLean.MPS.Examples.CZX.CZXUnitary
+public import TNLean.MPS.Examples.CZX.ClusterIsingSymmetry
+public import TNLean.MPS.Examples.CZX.Gauging
 
 /-!
 # The CZX symmetry

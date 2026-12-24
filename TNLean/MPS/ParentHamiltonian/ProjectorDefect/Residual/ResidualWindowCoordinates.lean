@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicResidualGroundSpace
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
-import Mathlib.LinearAlgebra.Matrix.Bilinear
-import QICLean.Algebra.Combinatorics.FinSumPermutation
+module
+
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicResidualGroundSpace
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
+public import Mathlib.LinearAlgebra.Matrix.Bilinear
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Three-window coordinates for correlated residual boundaries
@@ -27,6 +29,8 @@ Source: DCCSP17, arXiv:1708.00029, Lemma lem:blocking-arbitrary,
 lines 434--451; Nachtergaele, arXiv:cond-mat/9410110,
 Lemma commutation (ii), lines 2442--2531.
 -/
+
+@[expose] public section
 
 open scoped Matrix InnerProductSpace Matrix.Norms.Frobenius
 namespace MPSTensor

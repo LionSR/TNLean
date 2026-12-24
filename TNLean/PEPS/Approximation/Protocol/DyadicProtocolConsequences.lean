@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Information.AngularInformationFromGap
-import TNLean.PEPS.Approximation.Protocol.DyadicProtocolFrozenFrames
+module
+
+public import TNLean.PEPS.Approximation.Information.AngularInformationFromGap
+public import TNLean.PEPS.Approximation.Protocol.DyadicProtocolFrozenFrames
 
 /-!
 # The dyadic distribution protocol from Proposition 4.1
@@ -21,8 +23,8 @@ constants.
 `largeSizeDyadicProtocolConsequences_of_adaptivePatchConstraint` proves
 `LargeSizeDyadicProtocolConsequences`, which carries every clause of Proposition 7.1, from the
 adaptive patch constraint of Proposition 4.1; with that constraint proved, it gives
-`largeSizeDyadicProtocolConsequences` without hypotheses. The former scope restriction of this
-interface is resolved in `docs/paper-gaps/polypeps_prop71_consequences_interface.tex`.
+`largeSizeDyadicProtocolConsequences` without hypotheses. See
+`docs/paper-gaps/polypeps_prop71_consequences_interface.tex`.
 
 * `IsAngularScale.mono` : a larger information scale and threshold are again admissible;
 * `DyadicProtocol.IsDistributionProtocol.mono` : larger count, expansion and error constants are
@@ -47,6 +49,8 @@ interface is resolved in `docs/paper-gaps/polypeps_prop71_consequences_interface
   lines 635–658), Proposition 4.1 (`03-patches.tex`, lines 26–49), and Proposition 7.1 with its
   proof (`06-geometry.tex`, lines 12–53 and 559–681; `07-assembly.tex`, line 11).
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits SquareLatticeVertex)
 

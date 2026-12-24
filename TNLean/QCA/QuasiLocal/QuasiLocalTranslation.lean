@@ -3,27 +3,30 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.QCA.LocalAlgebra.LocalAlgebra
-import TNLean.QCA.QuasiLocal.AlgebraicTranslation
-import TNLean.QCA.QuasiLocal.QuasiLocal
+module
+
+public import TNLean.QCA.LocalAlgebra.LocalAlgebra
+public import TNLean.QCA.QuasiLocal.AlgebraicTranslation
+public import TNLean.QCA.QuasiLocal.QuasiLocal
 
 /-!
 # Translations of quasi-local observables
 
 Extends lattice translations on an additive abelian lattice `V` (`[AddCommGroup V]`) continuously
-to `SpinSystem.QuasiLocalAlgebra (fun _ : V ↦ α)`, and specializes the interface to `V = ℤ` in
-`namespace SpinChain`.
+to `SpinSystem.QuasiLocalAlgebra (fun _ : V ↦ α)`, and records the translation of a consecutive
+pair of sites of the chain in ordered coordinates.
 
 ## Main definitions
 
 * `SpinSystem.quasiLocalTranslation` — quasi-local translation on an additive lattice `V`.
-* `SpinChain.quasiLocalTranslation` — the `V = ℤ` specialization.
 
 ## References
 
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1703.09188, Appendix, lines 2292--2306.
 * Schumacher--Werner, quant-ph/0405174, Definition 1, lines 287--293.
 -/
+
+@[expose] public section
 
 section QuasiLocalTranslation
 
@@ -135,77 +138,6 @@ end LatticeTranslation
 
 end SpinSystem
 
-namespace SpinChain
-
-attribute [local instance] CStarMatrix.instNorm CStarMatrix.instNormedAddCommGroup
-  CStarMatrix.instNormedRing CStarMatrix.instCStarRing
-
-noncomputable abbrev quasiLocalTranslation (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α]
-    (a : ℤ) : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α :=
-  SpinSystem.quasiLocalTranslation ℤ α a
-
-lemma quasiLocalTranslation_apply (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α] (a : ℤ)
-    (A : QuasiLocalAlgebra α) :
-    quasiLocalTranslation α a A =
-      UniformSpace.Completion.map (algebraicLocalTranslation α a) A :=
-  rfl
-
-@[simp]
-lemma quasiLocalTranslation_algebraicToQuasiLocal (α : Type*) [Fintype α] [DecidableEq α]
-    [Nonempty α] (a : ℤ) (A : AlgebraicLocalAlgebra α) :
-    quasiLocalTranslation α a (algebraicToQuasiLocal α A) =
-      algebraicToQuasiLocal α (algebraicLocalTranslation α a A) :=
-  SpinSystem.quasiLocalTranslation_algebraicToQuasiLocal ℤ α a A
-
-lemma quasiLocalTranslation_quasiLocalObservable (α : Type*) [Fintype α] [DecidableEq α]
-    [Nonempty α] (a : ℤ) (Λ : Finset ℤ) (A : LocalAlgebra α Λ) :
-    quasiLocalTranslation α a (quasiLocalObservable α Λ A) =
-      quasiLocalObservable α (translateRegion a Λ) (localTranslation α a Λ A) :=
-  SpinSystem.quasiLocalTranslation_quasiLocalObservable ℤ α a Λ A
-
-@[simp]
-lemma quasiLocalTranslation_zero (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α] :
-    quasiLocalTranslation α 0 = StarAlgEquiv.refl ℂ (QuasiLocalAlgebra α) :=
-  SpinSystem.quasiLocalTranslation_zero ℤ α
-
-lemma quasiLocalTranslation_add (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α] (a b : ℤ) :
-    (quasiLocalTranslation α a).trans (quasiLocalTranslation α b) =
-      quasiLocalTranslation α (a + b) :=
-  SpinSystem.quasiLocalTranslation_add ℤ α a b
-
-@[simp]
-lemma quasiLocalTranslation_symm (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α] (a : ℤ) :
-    (quasiLocalTranslation α a).symm = quasiLocalTranslation α (-a) :=
-  SpinSystem.quasiLocalTranslation_symm ℤ α a
-
-@[simp]
-lemma quasiLocalTranslation_mul (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α] (a b : ℤ) :
-    quasiLocalTranslation α a * quasiLocalTranslation α b =
-      quasiLocalTranslation α (b + a) :=
-  SpinSystem.quasiLocalTranslation_mul ℤ α a b
-
-@[simp]
-lemma quasiLocalTranslation_inv (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α] (a : ℤ) :
-    (quasiLocalTranslation α a)⁻¹ = quasiLocalTranslation α (-a) :=
-  SpinSystem.quasiLocalTranslation_inv ℤ α a
-
-lemma quasiLocalTranslation_one (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α] :
-    (1 : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α) = quasiLocalTranslation α 0 :=
-  SpinSystem.quasiLocalTranslation_one ℤ α
-
-@[simp]
-lemma norm_quasiLocalTranslation (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α] (a : ℤ)
-    (A : QuasiLocalAlgebra α) :
-    ‖quasiLocalTranslation α a A‖ = ‖A‖ :=
-  SpinSystem.norm_quasiLocalTranslation ℤ α a A
-
-lemma quasiLocalTranslation_isometry (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α]
-    (a : ℤ) :
-    Isometry (quasiLocalTranslation α a) :=
-  SpinSystem.quasiLocalTranslation_isometry ℤ α a
-
-end SpinChain
-
 end QuasiLocalTranslation
 
 section ConsecutivePairObservables
@@ -219,11 +151,13 @@ lines 980--1001 and 1033--1041; CPSV17, Appendix, arXiv:1703.09188, lines 2292--
 
 namespace SpinChain
 
+open SpinSystem
+
 /-- Actual translation preserves the ordered physical matrix of a consecutive pair, including at
 negative anchors. Source: Schumacher--Werner, translation compatibility, lines 1033--1041. -/
 theorem quasiLocalTranslation_consecutivePair (α : Type*) [Fintype α] [DecidableEq α]
     [Nonempty α] (t a : ℤ) (A : Matrix (α × α) (α × α) ℂ) :
-    quasiLocalTranslation α t
+    quasiLocalTranslation ℤ α t
         (matrixToQuasiLocalObservable α ({a, a + 1} : Finset ℤ)
           (Matrix.reindex (consecutivePairConfigEquiv α a)
             (consecutivePairConfigEquiv α a) A)) =
@@ -236,11 +170,11 @@ theorem quasiLocalTranslation_consecutivePair (α : Type*) [Fintype α] [Decidab
     ext z
     simp only [mem_translateRegion, Finset.mem_insert, Finset.mem_singleton]
     omega
-  change quasiLocalTranslation α t (quasiLocalObservable α {a, a + 1}
+  change quasiLocalTranslation ℤ α t (quasiLocalObservable α {a, a + 1}
       (CStarMatrix.ofMatrix _)) =
     quasiLocalObservable α {a + t, a + t + 1} (CStarMatrix.ofMatrix _)
   rw [quasiLocalTranslation_quasiLocalObservable,
-    ← quasiLocalObservable_localInclusion α hregion.le]
+    ← quasiLocalObservable_localInclusion (fun _ ↦ α) hregion.le]
   apply congrArg (quasiLocalObservable α ({a + t, a + t + 1} : Finset ℤ))
   apply CStarMatrix.ext
   intro x y
@@ -251,14 +185,14 @@ theorem quasiLocalTranslation_consecutivePair (α : Type*) [Fintype α] [Decidab
       (hregion.ge (Finset.mem_sdiff.mp z.property).1))
   rw [localInclusion_apply, ite_eq_left hcomp, mul_one, localTranslation_apply]
   change A ((consecutivePairConfigEquiv α a).symm
-      ((Config.translation α t _).symm (Config.restrict hregion.le x)))
+      ((configTranslation α t _).symm (Config.restrict hregion.le x)))
     ((consecutivePairConfigEquiv α a).symm
-      ((Config.translation α t _).symm (Config.restrict hregion.le y))) =
+      ((configTranslation α t _).symm (Config.restrict hregion.le y))) =
     A ((consecutivePairConfigEquiv α (a + t)).symm x)
       ((consecutivePairConfigEquiv α (a + t)).symm y)
   have hcoords (z : Config α ({a + t, a + t + 1} : Finset ℤ)) :
       (consecutivePairConfigEquiv α a).symm
-        ((Config.translation α t _).symm (Config.restrict hregion.le z)) =
+        ((configTranslation α t _).symm (Config.restrict hregion.le z)) =
           (consecutivePairConfigEquiv α (a + t)).symm z := by
     apply Prod.ext
     · change z _ = z _

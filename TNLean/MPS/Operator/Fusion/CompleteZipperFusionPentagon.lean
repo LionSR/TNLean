@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.FinSumPermutation
-import QICLean.Algebra.Combinatorics.FinSum
-import TNLean.MPS.Operator.Fusion.CompleteZipperFusionFourfold
+module
+
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
+public import QICLean.Algebra.Combinatorics.FinSum
+public import TNLean.MPS.Operator.Fusion.CompleteZipperFusionFourfold
 
 /-!
 # Pentagon coherence for complete zipper fusion data
@@ -29,6 +31,8 @@ follow `Fmove`, with right-tree rows and left-tree columns.  The literal index p
 * arXiv:1606.00608, Theorem 4.14 and the discussion at lines 995--999.
 -/
 
+@[expose] public section
+
 open scoped Matrix BigOperators Kronecker
 open Matrix
 
@@ -42,7 +46,9 @@ variable (Fus : CompleteZipperFusionFamily Λ α)
 
 /-! ### Regroupings for the five printed `F`-moves -/
 
-private def leftPathFirstSourceEquiv (a b c d e : Λ) :
+/-- The left-associated fusion trees, grouped by the intermediate label `g` of the first three
+factors. -/
+def leftPathFirstSourceEquiv (a b c d e : Λ) :
     Fus.FourfoldLeftAssocMultiplicity a b c d e ≃
       (g : Λ) × (Fus.LeftTripleMultiplicity a b c g ×
         Fin (Fus.fusionMultiplicity g d e)) where
@@ -53,7 +59,9 @@ private def leftPathFirstSourceEquiv (a b c d e : Λ) :
   left_inv := by rintro ⟨f, g, mu, nu, rho⟩; rfl
   right_inv := by rintro ⟨g, ⟨⟨f, mu, nu⟩, rho⟩⟩; rfl
 
-private def leftPathFirstTargetEquiv (a b c d e : Λ) :
+/-- The trees with inner fusion of `b` and `c` on the left, grouped by the label `g` of the first
+three factors. -/
+def leftPathFirstTargetEquiv (a b c d e : Λ) :
     Fus.FourfoldLeftInnerMultiplicity a b c d e ≃
       (g : Λ) × (Fus.RightTripleMultiplicity a b c g ×
         Fin (Fus.fusionMultiplicity g d e)) where
@@ -64,7 +72,9 @@ private def leftPathFirstTargetEquiv (a b c d e : Λ) :
   left_inv := by rintro ⟨h, g, sigma, lambda, rho⟩; rfl
   right_inv := by rintro ⟨g, ⟨⟨h, sigma, lambda⟩, rho⟩⟩; rfl
 
-private def leftPathSecondSourceEquiv (a b c d e : Λ) :
+/-- The trees with inner fusion of `b` and `c` on the left, grouped by the label `h` of that fusion.
+-/
+def leftPathSecondSourceEquiv (a b c d e : Λ) :
     Fus.FourfoldLeftInnerMultiplicity a b c d e ≃
       (h : Λ) × (Fin (Fus.fusionMultiplicity b c h) ×
         Fus.LeftTripleMultiplicity a h d e) where
@@ -75,7 +85,8 @@ private def leftPathSecondSourceEquiv (a b c d e : Λ) :
   left_inv := by rintro ⟨h, g, sigma, lambda, rho⟩; rfl
   right_inv := by rintro ⟨h, ⟨sigma, ⟨g, lambda, rho⟩⟩⟩; rfl
 
-private def leftPathSecondTargetEquiv (a b c d e : Λ) :
+/-- The trees with middle fusion, grouped by the label `h` of the fusion of `b` and `c`. -/
+def leftPathSecondTargetEquiv (a b c d e : Λ) :
     Fus.FourfoldMiddleMultiplicity a b c d e ≃
       (h : Λ) × (Fin (Fus.fusionMultiplicity b c h) ×
         Fus.RightTripleMultiplicity a h d e) where
@@ -86,7 +97,8 @@ private def leftPathSecondTargetEquiv (a b c d e : Λ) :
   left_inv := by rintro ⟨h, i, sigma, omega, kappa⟩; rfl
   right_inv := by rintro ⟨h, ⟨sigma, ⟨i, omega, kappa⟩⟩⟩; rfl
 
-private def leftPathThirdSourceEquiv (a b c d e : Λ) :
+/-- The trees with middle fusion, grouped by the label `i` of the last three factors. -/
+def leftPathThirdSourceEquiv (a b c d e : Λ) :
     Fus.FourfoldMiddleMultiplicity a b c d e ≃
       (i : Λ) × (Fus.LeftTripleMultiplicity b c d i ×
         Fin (Fus.fusionMultiplicity a i e)) where
@@ -97,7 +109,9 @@ private def leftPathThirdSourceEquiv (a b c d e : Λ) :
   left_inv := by rintro ⟨h, i, sigma, omega, kappa⟩; rfl
   right_inv := by rintro ⟨i, ⟨⟨h, sigma, omega⟩, kappa⟩⟩; rfl
 
-private def leftPathThirdTargetEquiv (a b c d e : Λ) :
+/-- The right-associated fusion trees, grouped by the intermediate label `i` of the last three
+factors. -/
+def leftPathThirdTargetEquiv (a b c d e : Λ) :
     Fus.FourfoldRightAssocMultiplicity a b c d e ≃
       (i : Λ) × (Fus.RightTripleMultiplicity b c d i ×
         Fin (Fus.fusionMultiplicity a i e)) where
@@ -108,7 +122,8 @@ private def leftPathThirdTargetEquiv (a b c d e : Λ) :
   left_inv := by rintro ⟨j, i, gamma, delta, kappa⟩; rfl
   right_inv := by rintro ⟨i, ⟨⟨j, gamma, delta⟩, kappa⟩⟩; rfl
 
-private def rightPathFirstSourceEquiv (a b c d e : Λ) :
+/-- The left-associated fusion trees, grouped by the label `f` of the fusion of `a` and `b`. -/
+def rightPathFirstSourceEquiv (a b c d e : Λ) :
     Fus.FourfoldLeftAssocMultiplicity a b c d e ≃
       (f : Λ) × (Fin (Fus.fusionMultiplicity a b f) ×
         Fus.LeftTripleMultiplicity f c d e) where
@@ -119,7 +134,8 @@ private def rightPathFirstSourceEquiv (a b c d e : Λ) :
   left_inv := by rintro ⟨f, g, mu, nu, rho⟩; rfl
   right_inv := by rintro ⟨f, ⟨mu, ⟨g, nu, rho⟩⟩⟩; rfl
 
-private def rightPathFirstTargetEquiv (a b c d e : Λ) :
+/-- The trees of two fused pairs, grouped by the label `f` of the fusion of `a` and `b`. -/
+def rightPathFirstTargetEquiv (a b c d e : Λ) :
     Fus.FourfoldPairMultiplicity a b c d e ≃
       (f : Λ) × (Fin (Fus.fusionMultiplicity a b f) ×
         Fus.RightTripleMultiplicity f c d e) where
@@ -130,7 +146,8 @@ private def rightPathFirstTargetEquiv (a b c d e : Λ) :
   left_inv := by rintro ⟨f, j, mu, gamma, tau⟩; rfl
   right_inv := by rintro ⟨f, ⟨mu, ⟨j, gamma, tau⟩⟩⟩; rfl
 
-private def rightPathSecondSourceEquiv (a b c d e : Λ) :
+/-- The trees of two fused pairs, grouped by the label `j` of the fusion of `c` and `d`. -/
+def rightPathSecondSourceEquiv (a b c d e : Λ) :
     Fus.FourfoldPairMultiplicity a b c d e ≃
       (j : Λ) × (Fus.LeftTripleMultiplicity a b j e ×
         Fin (Fus.fusionMultiplicity c d j)) where
@@ -141,7 +158,8 @@ private def rightPathSecondSourceEquiv (a b c d e : Λ) :
   left_inv := by rintro ⟨f, j, mu, gamma, tau⟩; rfl
   right_inv := by rintro ⟨j, ⟨⟨f, mu, tau⟩, gamma⟩⟩; rfl
 
-private def rightPathSecondTargetEquiv (a b c d e : Λ) :
+/-- The right-associated fusion trees, grouped by the label `j` of the fusion of `c` and `d`. -/
+def rightPathSecondTargetEquiv (a b c d e : Λ) :
     Fus.FourfoldRightAssocMultiplicity a b c d e ≃
       (j : Λ) × (Fus.RightTripleMultiplicity a b j e ×
         Fin (Fus.fusionMultiplicity c d j)) where

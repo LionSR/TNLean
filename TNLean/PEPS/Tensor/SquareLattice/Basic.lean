@@ -3,24 +3,26 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.Square
-import TNLean.PEPS.Tensor.Network.Defs
-import QICLean.ManyBody.Hamiltonian.Models
-import QICLean.ManyBody.Sites.Product.ProductOperatorTrace
-import QICLean.Circuit.Geometry.Basic
-import QICLean.Circuit.Geometry.Graph
-import QICLean.Circuit.Geometry.Hom
-import QICLean.Circuit.Geometry.Port
-import QICLean.Circuit.Geometry.Ring
-import QICLean.Circuit.Geometry.RingArcScheduling
-import QICLean.Circuit.Geometry.Subsets
-import Mathlib.Data.Finset.NoncommProd
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Analysis.SpecialFunctions.Complex.Log
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-import QICLean.ManyBody.Sites.Product.ProductVector
+module
+
+public import QICLean.ManyBody.Sites.Lattice.Square
+public import TNLean.PEPS.Tensor.Network.Defs
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.ManyBody.Sites.Product.ProductOperatorTrace
+public import QICLean.Circuit.Geometry.Basic
+public import QICLean.Circuit.Geometry.Graph
+public import QICLean.Circuit.Geometry.Hom
+public import QICLean.Circuit.Geometry.Port
+public import QICLean.Circuit.Geometry.Ring
+public import QICLean.Circuit.Geometry.RingArcScheduling
+public import QICLean.Circuit.Geometry.Subsets
+public import Mathlib.Data.Finset.NoncommProd
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.SpecialFunctions.Complex.Log
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
+public import QICLean.ManyBody.Sites.Product.ProductVector
 
 /-!
 # The polynomial-bond PEPS approximation statement
@@ -46,6 +48,8 @@ the normalized global vector, with a freely chosen phase.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits)
 open ManyBody (Edge SquareInteraction SquareLatticeVertex squareLatticeGraph)

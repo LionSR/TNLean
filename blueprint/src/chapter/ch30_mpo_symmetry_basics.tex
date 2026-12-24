@@ -815,27 +815,6 @@ state by absorbing a phase into the image tensor. A footnote justifies this:
 a length-dependent phase of modulus one relating the two states is the
 $N$-th power of one phase.
 
-\begin{lemma}[Power sums of modulus one]%
-    \label{thm:mpoalg_unimodular_power_sum}
-    \lean{Complex.exists_norm_eq_one_sum_pow_eq_pow}
-    \leanok
-    Let $\mu_1,\ldots,\mu_n$ be nonzero complex numbers with
-    $\left|\sum_k\mu_k^L\right|=1$ for every $L\geq1$. Then $n=1$ and
-    $|\mu_1|=1$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:asym_tail_weights}
-    This is~\cite[``Power sums of modulus one'']{QICLean2026Blueprint}.
-    For $L\geq1$,
-    $\sum_{k,l}(\mu_k\bar\mu_l)^L=\left|\sum_k\mu_k^L\right|^2=1$, so the
-    $n^2$ nonzero numbers $\mu_k\bar\mu_l$ have the power sums of the single
-    number $1$ at every positive exponent. By uniqueness of power sums on a
-    tail they coincide with $\{1\}$ as a multiset, so $n^2=1$. The case $L=1$
-    gives $|\mu_1|=1$.
-\end{proof}
-
 \begin{lemma}[A unimodular length-dependent phase is a power]%
     \label{thm:mpoalg_length_dependent_phase_power}
     \lean{MPSTensor.exists_mpv_ne_zero_of_isInjective,
@@ -859,7 +838,7 @@ $N$-th power of one phase.
 
 \begin{proof}
     \leanok
-    \uses{thm:mpoalg_unimodular_power_sum,thm:asym_unblocked_coefficients,cor:asym_action_tensors}
+    \uses{thm:asym_unblocked_coefficients, cor:asym_action_tensors}
     By Corollary~\ref{cor:asym_action_tensors} the left-hand side is the
     periodic vector of the tensor $T\cdot A$. Lemma~\ref{thm:asym_unblocked_coefficients},
     applied to $T\cdot A$ and the single normal target $B$, gives nonzero
@@ -869,7 +848,7 @@ $N$-th power of one phase.
     because the letters of $B$ span the full matrix algebra and so do not all
     have trace zero, and for $N\geq2$ by the nonvanishing of the periodic
     vectors of an injective tensor. Hence $c_N=\sum_k\mu_k^N$, and
-    Lemma~\ref{thm:mpoalg_unimodular_power_sum} finishes the proof.
+    Lemma~\cite[``Power sums of modulus one'']{QICLean2026Blueprint} finishes the proof.
 \end{proof}
 
 \begin{lemma}[Integrality of multi-block word-trace relations]%

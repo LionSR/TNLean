@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Regular.GInjectivePhysicalMap
-import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphOrientedAveragingBondState
+module
+
+public import TNLean.PEPS.Injectivity.Regular.GInjectivePhysicalMap
+public import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphOrientedAveragingBondState
 
 /-!
 # G-injectivity for arbitrary edge orientations
@@ -14,6 +16,8 @@ U(g) at native heads and transpose U(g⁻¹) at native tails. All coordinate
 identities retain the supplied edge-flip flag.
 Source: SCP10, Definition 5.1 and Section 7.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

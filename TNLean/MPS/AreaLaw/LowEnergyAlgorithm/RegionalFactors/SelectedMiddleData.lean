@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.OperatorSchmidt.Basic
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.ThreeRegionSupport
-import QICLean.ManyBody.Sites.Placement.Basic
-import Mathlib.Data.Matrix.Basis
-import Mathlib.Logic.Equiv.Fin.Basic
-import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
+module
+
+public import QICLean.Algebra.OperatorSchmidt.Basic
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.ThreeRegionSupport
+public import QICLean.ManyBody.Sites.Placement.Basic
+public import Mathlib.Data.Matrix.Basis
+public import Mathlib.Logic.Equiv.Fin.Basic
+public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
 
 /-!
 # Fixed middle data for two selected windows
@@ -32,6 +34,8 @@ exist. No commutativity or matrix product representation is assumed.
 Supporting locality algebra for ALVV, arXiv:1602.08828v2,
 equation H-mid-cut, lines 810–821, and Proposition 5.7, lines 1324–1333.
 -/
+
+@[expose] public section
 
 open ManyBody (card_interval_le disjoint_interval_interval interval interval_mono mem_interval)
 

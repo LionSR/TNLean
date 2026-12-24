@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Tactic.Positivity
-import QICLean.Algebra.Hermitian.MatrixScalarIdentity
+module
+
+public import Mathlib.Tactic.Positivity
+public import QICLean.Algebra.Hermitian.MatrixScalarIdentity
 
 /-!
 # Trace-normalized weights for paper-facing shift source factors
@@ -27,6 +29,8 @@ A tensor product of two shifts has product bond dimension $d^2$, so the
 corresponding scalar trace-one matrix is
 $\rho_{d^2} = (d^2)^{-1} I_{d^2}$.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder
 
@@ -74,20 +78,5 @@ theorem shiftPaperWeightSquared_eq (d : ℕ) :
     shiftPaperWeightSquared d =
       (d * d : ℂ)⁻¹ • (1 : Matrix (Fin (d * d)) (Fin (d * d)) ℂ) := by
   rw [shiftPaperWeightSquared, shiftPaperWeight, Nat.cast_mul]
-
-/-- The `d²` weight is positive semidefinite in every dimension. -/
-theorem shiftPaperWeightSquared_posSemidef (d : ℕ) :
-    (shiftPaperWeightSquared d).PosSemidef :=
-  shiftPaperWeight_posSemidef (d * d)
-
-/-- In positive dimension, the `d²` weight is positive definite. -/
-theorem shiftPaperWeightSquared_posDef (d : ℕ) [NeZero d] :
-    (shiftPaperWeightSquared d).PosDef :=
-  shiftPaperWeight_posDef (d * d)
-
-/-- In positive dimension, the `d²` weight has trace one. -/
-@[simp] theorem shiftPaperWeightSquared_trace (d : ℕ) [NeZero d] :
-    Matrix.trace (shiftPaperWeightSquared d) = 1 :=
-  shiftPaperWeight_trace (d * d)
 
 end MPOTensor

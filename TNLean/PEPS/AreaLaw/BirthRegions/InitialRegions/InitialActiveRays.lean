@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.InitialSectorAssignment
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFanRays
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRunContacts
-import Mathlib.Topology.NhdsWithin
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.InitialSectorAssignment
+public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFanRays
+public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRunContacts
+public import Mathlib.Topology.NhdsWithin
 
 /-!
 # Actual active radial interfaces near an initial mark
@@ -42,6 +44,8 @@ Manuscript file:
 `build/sections/10-geometry.tex`.
 Independently proved from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (fineLayerIndices)
 

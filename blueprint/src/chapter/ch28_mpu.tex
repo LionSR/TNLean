@@ -980,8 +980,7 @@ closing a chain of $N$ copies of $\mathcal U$.
 
 \begin{lemma}[Exact simplicity after the second blocking]
     \label{thm:mpu_second_block_simple}
-    \lean{MPOTensor.IsMPU.blockOp_sq_simple_contractions_of_normalizedDiagonal_eq_vecMulVec,
-        MPOTensor.IsMPU.blockOp_sq_isMPUSimple_of_normalizedDiagonal_eq_vecMulVec}
+    \lean{MPOTensor.IsMPU.blockOp_sq_simple_contractions_of_normalizedDiagonal_eq_vecMulVec}
     \leanok
     \uses{thm:mpu_second_block_residual_three_forms,thm:mpu_three_form_contractions}
     Let $\mathcal V$ be an MPU of positive physical and bond dimensions whose
@@ -1706,75 +1705,6 @@ the nonzero spectrum as a set.
         \operatorname{mult}_{1}(\chi_A) & =1,
                                         & \chi_A(X) & =X^{n-1}(X-1).
     \end{align}
-\end{proof}
-
-\begin{lemma}[Semisimple rank-one Jordan--Chevalley reduction]
-    \label{thm:mpu_semisimple_scaled_trace_rank_one}
-    \lean{Module.End.IsNilpotent.trace_add_pow_eq_trace_pow_of_commute,
-        Module.End.finrank_range_eq_one_of_isSemisimple_of_scaled_trace_pow_eq_one,
-        Module.End.IsNilpotent.mul_eq_zero_and_mul_eq_zero_of_commute_of_finrank_range_eq_one,
-        Module.End.IsNilpotent.exists_add_pow_eq_right_of_mul_eq_zero,
-        Module.End.IsNilpotent.products_eq_zero_and_eventual_add_pow_eq_of_scaled_trace}
-    \leanok
-    Let $V$ be a finite-dimensional complex vector space and let $S$ be a
-    semisimple endomorphism of $V$. Suppose that $c\in\mathbb C$ is nonzero and
-    \begin{align}
-        \tr\bigl((cS)^k\bigr) & =1
-    \end{align}
-    for every integer $k>1$. Then
-    \begin{align}
-        \dim\operatorname{range}(S) & =1.
-    \end{align}
-    If $N$ is nilpotent and commutes with $S$, then, for every positive integer
-    $k$,
-    \begin{align}
-        \tr\bigl((N+S)^k\bigr) & =\tr(S^k), \\
-        NS                     & =SN=0.
-    \end{align}
-    There is an integer $J>0$ such that, for every $k\geq J$,
-    \begin{align}
-        (N+S)^k & =S^k.
-    \end{align}
-    In \cite[Proposition~20, lines~3839--3866]{Molnar2018SemiInjective}, this identity provides the generic Jordan--Chevalley
-    step.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:mpu_shifted_trace_power_charpoly}
-    In any basis of $V$, representing $cS$ by a matrix $A$ allows
-    the shifted trace-power theorem to give
-    \begin{align}
-        \chi_A(X) & =X^{\dim V-1}(X-1).
-    \end{align}
-    Since $cS$ is semisimple, its generalized zero-eigenspace is its ordinary
-    zero-eigenspace, namely its kernel. The dimension of the generalized
-    zero-eigenspace is the root multiplicity of zero in the characteristic
-    polynomial, so
-    \begin{align}
-        \dim\ker(cS) & =\dim V-1.
-    \end{align}
-    Rank--nullity and $c\ne0$ therefore give
-    $\dim\operatorname{range}(S)=1$.
-
-    For $k>0$, commutation gives the binomial expansion
-    \begin{align}
-        (N+S)^k & =\sum_{m=0}^k \binom{k}{m}N^mS^{k-m}.
-    \end{align}
-    If $m>0$, write $N^m=N N^{m-1}$. The first factor commutes with the
-    remaining factors, so nilpotence of $N$ makes the entire summand
-    nilpotent and its trace vanishes. Only the term $m=0$ remains, giving
-    $\tr((N+S)^k)=\tr(S^k)$. In \cite[Proposition~20, line~3865]{Molnar2018SemiInjective}, this equality is the trace
-    reduction.
-
-    Commutation makes $\operatorname{range}(S)$ invariant under $N$. The
-    restriction of $N$ to this one-dimensional space is both nilpotent and a
-    scalar endomorphism, hence zero. Therefore $NS=0$, and commutation also
-    gives $SN=0$. For every positive $k$, induction using these two identities
-    yields
-    \begin{align}
-        (N+S)^k & =N^k+S^k.
-    \end{align}
-    Taking $J$ at least the nilpotency index of $N$ removes the first summand.
 \end{proof}
 
 \begin{lemma}[Vanishing positive trace powers determine the characteristic polynomial]
@@ -3291,10 +3221,7 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
     \lean{MPOTensor.SourceFactors.sum_sourceV_mul_Y₁,
         MPOTensor.SourceFactors.mul_apply_eq_sum_sourceV_mul_Y₁_mul_Y₂,
         MPOTensor.SourceFactors.blockOp_two_apply_eq_sum_sourceV_mul_Y₁_mul_Y₂,
-        MPOTensor.sum_sourceV_mul_sourceY₁,
-        MPOTensor.mul_apply_eq_sum_sourceV_mul_sourceY₁_mul_sourceY₂,
-        MPOTensor.mul_apply_eq_sum_sourceV_mul_sourceY₁_mul_sourceY₂_pair,
-        MPOTensor.blockOp_two_apply_eq_sum_sourceV_mul_sourceY₁_mul_sourceY₂}
+        MPOTensor.mul_apply_eq_sum_sourceV_mul_sourceY₁_mul_sourceY₂}
     \leanok
     \uses{def:mpu_source_uv,def:mpdo_two_site_blocking,thm:mpu_source_factorization_entries}
     For $q=(q_1,q_2)$ and $j=(j_1,j_2)$, the untraced two-site product is

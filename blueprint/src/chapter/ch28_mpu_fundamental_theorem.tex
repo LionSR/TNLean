@@ -372,8 +372,8 @@
 \begin{lemma}[Three-legged decomposition of a simple tensor]
     \label{thm:mpu_three_legged_decomposition}
     \lean{MPOTensor.SourceFactors.IsThreeLegged,
-        MPOTensor.SourceFactors.X₁_leftInverse,
-        MPOTensor.SourceFactors.X₂_leftInverse,
+        MPOTensor.SourceFactors.X₁_weighted_isometry,
+        MPOTensor.SourceFactors.X₂_isometry,
         MPOTensor.IsMPUCanonicalFormII.sourceFactors_isThreeLegged,
         MPOTensor.IsMPUCanonicalFormII.exists_threeLegged}
     \leanok
@@ -1105,28 +1105,6 @@
     arbitrary-virtual-end three-block identity to these two matrices yields~(\ref{eq:mpu_orig_coeff_intertwiner}).
 \end{proof}
 
-\begin{lemma}[Three-block locality with original-site residuals]
-    \label{lem:mpu_two_site_original_residual_locality}
-    \lean{MPOTensor.twoSite_threeBlock_originalSite_residual_intertwiner}
-    \leanok
-    \uses{def:mpu_two_site_open_three_block,def:mpo_eval_word}
-    Let $W=(U^{[k]})_2$ have given two-site standard-form data. For
-    arbitrary original-site prefix and suffix word pairs, put
-    $P=U^{i^-,j^-}$ and $Q=U^{i^+,j^+}$. The three-block coefficient
-    contracted against these end matrices satisfies
-    \begin{align}
-        F_{P,Q}A & =B(A)F_{P,Q}.
-    \end{align}
-    Thus the local observable on the two neighboring output pairs is
-    independent of both residual words.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{lem:mpu_two_site_open_three_block_buffers}
-    The virtual-end identity with the stated word products as its
-    two end matrices gives the factorization.
-\end{proof}
-
 \begin{theorem}[Fundamental Theorem of MPU]
     \label{FundamentalMPU}
     \notready
@@ -1591,16 +1569,6 @@
     has $x\otimes x^\dagger=x\overline x=1\ne -1$, ruling out $\sigma=+1$.
 \end{proof}
 
-\begin{remark}
-    The source-labelled Fundamental Theorem above remains unformalized.
-    The source's displayed standard forms concern
-    $\mathcal U_2,\mathcal V_2$; their local relations can control the blocked
-    families, but do not distinguish the original families at odd lengths.
-    The explicit local-gauge calculation and the possible corrected scopes
-    are given in \cite{gap:mpu_standard_form_parity_gap}. No odd-length
-    premise has been inserted into the source-labelled statement.
-\end{remark}
-
 \begin{definition}[Specified-tensor source-index value]
     \label{def:mpu_specified_source_index_value}
     \lean{MPOTensor.sourceIndexValue}
@@ -1772,7 +1740,7 @@
         MPOTensor.IsMPUCanonicalFormII.index_eq_neg_logb_leftRank_div}
     \leanok
     % **Scope restriction (canonical-form-II representative):** this index is
-    % defined for a tensor already in canonical form II, not yet for every MPU.
+    % defined for a tensor already in canonical form II.
     % Documented in docs/paper-gaps/mpu_canonical_form_full_support.tex.
     \uses{def:mpu_canonical_form_ii,def:mpu_specified_source_index_value}
     Let $\mathcal U$ be an MPU in canonical form II. Choose any positive
@@ -4743,168 +4711,6 @@
     $\ell(p)$, does not depend on $p$.
 \end{proof}
 
-\begin{lemma}[Realignment of a bipartite matrix]
-    \label{lem:matrix_realignment_kronecker}
-    \lean{Matrix.realign, Matrix.realign_kronecker, Matrix.realign_kronecker_mul,
-        Matrix.rank_realign_eq_one_iff}
-    \leanok
-    For a matrix $M$ from $\mathbb C^{m'}\otimes\mathbb C^{n'}$ to
-    $\mathbb C^{m}\otimes\mathbb C^{n}$, its realignment $R(M)$ is the matrix
-    with rows indexed by pairs $(i,i')$, columns indexed by pairs $(k,k')$,
-    and entries
-    \begin{align}
-        R(M)_{(i,i'),(k,k')} & =M_{(i,k),(i',k')}.
-        \notag
-    \end{align}
-    Then $R(A\otimes B)=\operatorname{vec}A\,(\operatorname{vec}B)^{\mathsf T}$,
-    and for matrices $h$ and $k$ acting on the first and second tensor
-    factors,
-    \begin{align}
-        R\bigl((h\otimes k)M\bigr) & =(h\otimes\mathbb 1)\,R(M)\,
-        (k\otimes\mathbb 1)^{\mathsf T}.
-        \notag
-    \end{align}
-    Moreover, $R(M)$ has rank one if and only if $M=A\otimes B$ with
-    $A\neq0$ and $B\neq0$. This is the first step of the direct construction
-    of a local unitary gauge that replaces the slice theorem in the proof of
-    \cite[Corollary~IV.7]{Cirac2017MPU}.
-    % Source lines: paper_v2.tex 942--947.
-\end{lemma}
-
-\begin{proof}\leanok
-    The first two identities are entrywise computations. If $R(M)$ has rank
-    one, it is an outer product $wv^{\mathsf T}$ of nonzero vectors, and
-    reading $w$ and $v$ as matrices $A$ and $B$ gives $M=A\otimes B$.
-    Conversely, $R(A\otimes B)$ is the outer product of the nonzero vectors
-    $\operatorname{vec}A$ and $\operatorname{vec}B$, which has rank one.
-\end{proof}
-
-\begin{lemma}[Nearest Kronecker product]
-    \label{lem:nearest_kronecker_product}
-    \lean{Matrix.kroneckerProjector, Matrix.nearestKronecker,
-        Matrix.kroneckerGapSet, Matrix.continuous_nearestKronecker,
-        Matrix.isOpen_kroneckerGapSet, Matrix.nearestKronecker_kronecker_mul,
-        Matrix.exists_eq_kronecker_nearestKronecker,
-        Matrix.nearestKronecker_kronecker_of_unitary,
-        Matrix.kronecker_mem_kroneckerGapSet}
-    \leanok
-    \uses{lem:matrix_realignment_kronecker}
-    Let $0<a<b<\ell r$, and let $f$ be the continuous function equal to $0$ on
-    $(-\infty,a]$, to $1$ on $[b,\infty)$, and affine in between. For
-    $M\in\mathrm M_{\ell r}$ put $P(M)=f\bigl(R(M)R(M)^\dagger\bigr)$ and let
-    $N(M)$ be the matrix with $R(N(M))=P(M)R(M)$. Let $W$ be the set of $M$
-    such that the spectrum of $R(M)R(M)^\dagger$ does not meet $[a,b]$ and
-    $\operatorname{tr}P(M)\in(1/2,3/2)$. Then:
-    \begin{enumerate}
-        \item $N$ is continuous and $W$ is open;
-        \item $N((h\otimes k)M)=(h\otimes k)N(M)$ for unitaries $h$ and $k$,
-              and $W$ is invariant under these left multiplications;
-        \item for $M\in W$, $N(M)=A\otimes B$ with $A\neq0$ and $B\neq0$;
-        \item for unitaries $x$ and $y$, $x\otimes y\in W$ and
-              $N(x\otimes y)=x\otimes y$.
-    \end{enumerate}
-    This is the second step of the direct construction that replaces the
-    slice theorem in the proof of \cite[Corollary~IV.7]{Cirac2017MPU}. The gap
-    is the closed interval $[a,b]$, since avoiding an open interval is not an
-    open condition on the spectrum.
-    % Source lines: paper_v2.tex 942--947.
-\end{lemma}
-
-\begin{proof}\leanok
-    The map $P$ is continuous by continuity of the functional calculus, and
-    $W$ is open because the spectrum is upper semicontinuous. Left
-    multiplication by $h\otimes k$ sends $R(M)$ to
-    $(h\otimes\mathbb 1)R(M)(k\otimes\mathbb 1)^{\mathsf T}$, so it conjugates
-    $R(M)R(M)^\dagger$ and $P(M)$ by the unitary $h\otimes\mathbb 1$. On $W$ the
-    function $f$ takes only the values $0$ and $1$ on the spectrum, so $P(M)$ is
-    an orthogonal projector whose rank equals its trace, which is $1$. Hence
-    $P(M)R(M)$ has rank at most one; it is nonzero, for otherwise
-    $f(t)t=0$ on the spectrum, which forces $P(M)=0$. The previous lemma then
-    writes $N(M)$ as a Kronecker product of nonzero factors. Finally,
-    $R(\mathbb 1)R(\mathbb 1)^\dagger$ is $\ell r$ times a rank-one projector,
-    so $P(\mathbb 1)R(\mathbb 1)=R(\mathbb 1)$ and $N(\mathbb 1)=\mathbb 1$; equivariance
-    gives the statement for $x\otimes y$.
-\end{proof}
-
-\begin{lemma}[A local section for local unitaries]
-    \label{lem:kronecker_local_section}
-    \lean{Matrix.unitaryPart, Matrix.continuousOn_unitaryPart,
-        Matrix.unitaryPart_mem_unitaryGroup, Matrix.unitaryPart_unitary_mul,
-        Matrix.unitaryPart_kronecker, Matrix.localSection,
-        Matrix.localSectionDomain, Matrix.isOpen_localSectionDomain,
-        Matrix.continuousOn_localSection, Matrix.localSection_kronecker_mul,
-        Matrix.exists_localSection_eq_kronecker_mul,
-        Matrix.kronecker_mul_mem_localSectionDomain,
-        Matrix.localSection_kronecker_mul_self}
-    \leanok
-    \uses{lem:nearest_kronecker_product}
-    For an invertible matrix $X$ let $Q(X)=X(X^\dagger X)^{-1/2}$. Then $Q$ is
-    continuous on the invertible matrices and unitary-valued, $Q(gX)=gQ(X)$ for
-    unitary $g$, and $Q(A\otimes B)=Q(A)\otimes Q(B)$ for invertible $A$, $B$.
-    Let $0<a<b<\ell r$, let $N$ and the gap set be as in the previous lemma, and
-    fix a unitary $u_0$. Put $g(u)=Q(N(uu_0^\dagger))$ and
-    $\sigma(u)=g(u)^\dagger u$ on the set $W$ of those $u$ for which $uu_0^\dagger$
-    lies in the gap set and $N(uu_0^\dagger)$ is invertible. Then $W$ is open,
-    invariant under left multiplication by $x\otimes y$ for unitaries $x$, $y$,
-    and contains every $(x\otimes y)u_0$; the map $\sigma$ is continuous on
-    $W$, satisfies $\sigma((x\otimes y)u)=\sigma(u)$, sends each $u\in W$ to
-    $(x\otimes y)u$ for some unitaries $x$, $y$, and fixes $u_0$ on its orbit:
-    $\sigma((x\otimes y)u_0)=u_0$. This is the third step of the direct
-    construction that replaces the slice theorem in the proof of
-    \cite[Corollary~IV.7]{Cirac2017MPU}.
-    % Source lines: paper_v2.tex 942--947.
-\end{lemma}
-
-\begin{proof}\leanok
-    The factor $(X^\dagger X)^{-1/2}$ is a continuous function of the positive
-    definite matrix $X^\dagger X$, and $Q(X)^\dagger Q(X)=1$. Since
-    $(gX)^\dagger(gX)=X^\dagger X$, $Q$ commutes with unitaries on the left. For
-    a Kronecker product,
-    $(A\otimes B)^\dagger(A\otimes B)=A^\dagger A\otimes B^\dagger B$, and the
-    inverse square root of a Kronecker
-    product of positive definite matrices is the Kronecker product of the inverse
-    square roots, by uniqueness of positive square roots. On $W$ the previous
-    lemma writes $N(uu_0^\dagger)=A\otimes B$ with $A$, $B$ invertible, so
-    $g(u)=Q(A)\otimes Q(B)$ is a product of local unitaries. Equivariance of $N$
-    and of $Q$ gives $g((x\otimes y)u)=(x\otimes y)g(u)$, hence the invariance
-    of $\sigma$. Finally $N(\mathbb 1)=\mathbb 1$ and $Q(\mathbb 1)=\mathbb 1$
-    give $\sigma(u_0)=u_0$.
-\end{proof}
-
-\begin{lemma}[Lifting paths continuous modulo local unitaries]
-    \label{lem:kronecker_path_lifting}
-    \lean{exists_continuousOn_Icc_lift,
-        Matrix.exists_continuous_lift_of_continuous_mod_localUnitary}
-    \leanok
-    \uses{lem:kronecker_local_section}
-    Let $u:[0,1]\to U(\ell r)$ be continuous modulo local unitaries: for every
-    $p$ and $\varepsilon>0$ there is $\delta>0$ such that for $|q-p|<\delta$
-    some unitaries $x$, $y$ give $\|u(q)-(x\otimes y)u(p)\|<\varepsilon$. Then
-    there is a continuous $\hat u:[0,1]\to U(\ell r)$ with
-    $\hat u(p)=(x\otimes y)u(p)$ for unitaries $x$, $y$ depending on $p$.
-    Nothing is assumed about the regularity of $u$. This is the step of the
-    proof of \cite[Corollary~IV.7]{Cirac2017MPU} that the source obtains from
-    the slice theorem of Montgomery and Yang.
-    % Source lines: paper_v2.tex 942--947.
-\end{lemma}
-
-\begin{proof}\leanok
-    This is~\cite[``Lifting paths continuous modulo local
-        unitaries'']{QICLean2026Blueprint}.
-    Fix $p$ and let $\sigma_p$ be the local section of the previous lemma with
-    base point $u(p)$, defined on the open set $W_p$. If $u(q_0)\in W_p$ and
-    $q$ is close to $q_0$, then $(x\otimes y)^\dagger u(q)$ is close to $u(q_0)$
-    for suitable unitaries $x$, $y$, so it lies in $W_p$; as $W_p$ and
-    $\sigma_p$ are invariant under local unitaries, $u(q)\in W_p$ and
-    $\sigma_p(u(q))=\sigma_p((x\otimes y)^\dagger u(q))$ is close to
-    $\sigma_p(u(q_0))$. Hence $q\mapsto\sigma_p(u(q))$ is a continuous lift on an
-    open neighbourhood of $p$. A Lebesgue number for this cover of $[0,1]$ divides
-    $[0,1]$ into finitely many intervals, each carrying a continuous lift.
-    Proceeding from left to right, the lift on the next interval is multiplied
-    by the constant local unitary that matches it to the lift already built at
-    the common endpoint; the glued map is continuous and remains a lift.
-\end{proof}
-
 \begin{corollary}[Continuous choice of standard form]
     \label{coruvSF}
     \lean{MPOTensor.IsMPU.exists_continuous_standardForm_of_path}
@@ -4919,13 +4725,13 @@
 \end{corollary}
 
 \begin{proof}\leanok
-    \uses{lem:mpu_path_fixed_gate_dims,lem:mpu_standard_form_gates_continuous_mod_local,lem:kronecker_path_lifting}
+    \uses{lem:mpu_path_fixed_gate_dims, lem:mpu_standard_form_gates_continuous_mod_local}
     Take $k_0=D^4$. By Lemma~\ref{lem:mpu_path_fixed_gate_dims} the blocked
     tensors have standard forms with gates $u(p)$, $v(p)$ of dimensions
     independent of $p$, and by
     Lemma~\ref{lem:mpu_standard_form_gates_continuous_mod_local} the first gate
     is continuous modulo local unitaries. In place of the slice theorem used by
-    the source, Lemma~\ref{lem:kronecker_path_lifting} gives local unitaries
+    the source, Lemma~\cite[``Lifting paths continuous modulo local unitaries'']{QICLean2026Blueprint} gives local unitaries
     $x(p)$, $y(p)$ with $\hat u(p)=(x(p)\otimes y(p))u(p)$ continuous, and
     $\hat v(p)=v(p)(y(p)^\dagger\otimes x(p)^\dagger)$ completes a standard form
     of the same blocked tensor \cite{gap:mpu_standard_form_path_cross_section}.

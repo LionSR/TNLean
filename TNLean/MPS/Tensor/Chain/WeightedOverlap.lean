@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Chain.BlockTensor
-import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-import QICLean.Algebra.Combinatorics.FinSumPermutation
+module
+
+public import TNLean.MPS.Tensor.Chain.BlockTensor
+public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Weighted overlaps of two site-dependent matrix product chains
@@ -15,6 +17,8 @@ weighted product of the two chains' ordered amplitudes. Local physical
 weights give the matrix elements of a tensor product of one-site operators.
 The identity applies to arbitrary boundary entries and to empty chains.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped BigOperators Kronecker

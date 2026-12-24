@@ -3,27 +3,29 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.MultiBlock.ArbitraryCounterexamples
-import TNLean.MPS.Examples.MultiBlock.ElementaryStates
-import TNLean.MPS.Examples.MultiBlock.EmbeddingSharpness
-import TNLean.MPS.Examples.MultiBlock.FlagVectors
-import TNLean.MPS.Examples.MultiBlock.GHZSectors
-import TNLean.MPS.Examples.MultiBlock.JordanBoundary
-import TNLean.MPS.Examples.MultiBlock.Multiplicity
-import TNLean.MPS.Examples.MultiBlock.NoGauge
-import TNLean.MPS.Examples.MultiBlock.OneBlock
-import TNLean.MPS.Examples.MultiBlock.OneSlotGauge
-import TNLean.MPS.Examples.MultiBlock.ParityAmplitudes
-import TNLean.MPS.Examples.MultiBlock.ParityGraded
-import TNLean.MPS.Examples.MultiBlock.Periodic
-import TNLean.MPS.Examples.MultiBlock.RepeatedBlock
-import TNLean.MPS.Examples.MultiBlock.Running
-import TNLean.MPS.Examples.MultiBlock.RunningFactorization
-import TNLean.MPS.Examples.MultiBlock.SharpnessOneBlockGeneral
-import TNLean.MPS.Examples.MultiBlock.StackedPairGauge
-import TNLean.MPS.Examples.MultiBlock.WeightedCounterexamples
-import TNLean.MPS.Examples.MultiBlock.Worked
-import TNLean.MPS.Examples.MultiBlock.WorkedAdaptedBasis
+module
+
+public import TNLean.MPS.Examples.MultiBlock.ArbitraryCounterexamples
+public import TNLean.MPS.Examples.MultiBlock.ElementaryStates
+public import TNLean.MPS.Examples.MultiBlock.EmbeddingSharpness
+public import TNLean.MPS.Examples.MultiBlock.FlagVectors
+public import TNLean.MPS.Examples.MultiBlock.GHZSectors
+public import TNLean.MPS.Examples.MultiBlock.JordanBoundary
+public import TNLean.MPS.Examples.MultiBlock.Multiplicity
+public import TNLean.MPS.Examples.MultiBlock.NoGauge
+public import TNLean.MPS.Examples.MultiBlock.OneBlock
+public import TNLean.MPS.Examples.MultiBlock.OneSlotGauge
+public import TNLean.MPS.Examples.MultiBlock.ParityAmplitudes
+public import TNLean.MPS.Examples.MultiBlock.ParityGraded
+public import TNLean.MPS.Examples.MultiBlock.Periodic
+public import TNLean.MPS.Examples.MultiBlock.RepeatedBlock
+public import TNLean.MPS.Examples.MultiBlock.Running
+public import TNLean.MPS.Examples.MultiBlock.RunningFactorization
+public import TNLean.MPS.Examples.MultiBlock.SharpnessOneBlockGeneral
+public import TNLean.MPS.Examples.MultiBlock.StackedPairGauge
+public import TNLean.MPS.Examples.MultiBlock.WeightedCounterexamples
+public import TNLean.MPS.Examples.MultiBlock.Worked
+public import TNLean.MPS.Examples.MultiBlock.WorkedAdaptedBasis
 
 /-!
 # Worked examples and counterexamples for multi-block tensors

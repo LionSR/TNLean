@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Defs
-import TNLean.MPS.ParentHamiltonian.Stationary.FaithfulParentGroundStates
-import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicFamilyInteractionCriterion
-import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicBlockFamilyOpenParentGap
-import TNLean.MPS.ParentHamiltonian.Interaction.PrimitiveFamilyIntersection
-import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalParentGroundStateFace
-import TNLean.MPS.ParentHamiltonian.Interaction.ParentInteractionGap
+module
+
+public import TNLean.MPS.Tensor.Defs
+public import TNLean.MPS.ParentHamiltonian.Stationary.FaithfulParentGroundStates
+public import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicFamilyInteractionCriterion
+public import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicBlockFamilyOpenParentGap
+public import TNLean.MPS.ParentHamiltonian.Interaction.PrimitiveFamilyIntersection
+public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalParentGroundStateFace
+public import TNLean.MPS.ParentHamiltonian.Interaction.ParentInteractionGap
 
 /-!
 # Infinite-volume gaps for faithful normalized generators
@@ -58,6 +60,8 @@ boundary space at the interaction range.
 Source: Nachtergaele, arXiv:cond-mat/9410110, Theorem 1.2,
 lines 933--947, and Section 6, lines 2593--2675.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -252,7 +256,8 @@ theorem exists_given_interaction_gap_of_leftCanonical_of_posDef_fixedPoint
   obtain ⟨R₀, hR₀, hCanonical⟩ :=
     exists_hamiltonian_parentChainInteraction_gap_of_leftCanonical_of_posDef_fixedPoint A hA hρ hFix
   exact exists_toEuclideanLin_hamiltonian_chainTranslates_gap_of_canonical_gaps_of_eventual_kernel
-    A hCanonical h hh hKernel
+    A (fun W hW ↦ (hCanonical W hW).imp_right fun ⟨δ, hδ, hGap⟩ ↦ ⟨δ, hδ, fun N _ ↦ hGap N⟩)
+    h hh hKernel
 
 /-- The same given positive interaction has a uniform finite gap above the kernel and
 one literal infinite-volume commutator gap in every pure zero-energy state.

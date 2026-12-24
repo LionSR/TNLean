@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Commuting.Defs
-import QICLean.Algebra.Combinatorics.EventuallyConstantCycleWeights
-import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiSectorGraph
+module
+
+public import TNLean.MPS.ParentHamiltonian.Commuting.Defs
+public import QICLean.Algebra.Combinatorics.EventuallyConstantCycleWeights
+public import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiSectorGraph
 
 /-!
 # Eventual dimension of nearest-neighbor parent ground spaces
@@ -43,6 +45,8 @@ the parent formula equals the number of loops.
 * S. Beigi, *Classification of the phases of 1D spin chains with commuting
   Hamiltonians*, J. Phys. A 45 (2012) 025306, Section IV, equations (7)--(13).
 -/
+
+@[expose] public section
 
 open MPTensor
 

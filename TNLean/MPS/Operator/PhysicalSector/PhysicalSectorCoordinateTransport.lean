@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.FinSum
-import QICLean.Algebra.Unitary.MatrixIsometryEntries
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorBlockedRFP
+module
+
+public import QICLean.Algebra.Combinatorics.FinSum
+public import QICLean.Algebra.Unitary.MatrixIsometryEntries
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorBlockedRFP
 
 /-!
 # Physical-coordinate transport of sector closures
@@ -33,6 +35,8 @@ basis change.  It is independent of the active factor-support compression.
 Recorded in
 `docs/paper-gaps/cpsv16_active_physical_support_compression.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker ComplexOrder
 
@@ -90,15 +94,15 @@ theorem physicalCoordinateMatrix_coisometry
       (F.physicalFinEquiv.symm i) (F.physicalFinEquiv.symm j)
 
 /-- Change the physical coordinates of an MPO tensor by a rectangular matrix. -/
-noncomputable def changePhysicalBasis {e : ℕ}
-    (V : Matrix (Fin e) (Fin d) ℂ) (M : MPOTensor d D) : MPOTensor e D :=
+noncomputable def changePhysicalBasis {α β : Type*} [Fintype α]
+    (V : Matrix β α ℂ) (M : MPTensor (α × α) (Fin D)) : MPTensor (β × β) (Fin D) :=
   fun (i, j) beta alpha ↦ (V * physicalSlice M beta alpha * Vᴴ) i j
 
 /-- Successive changes of physical coordinates multiply their coordinate
 matrices. -/
 theorem changePhysicalBasis_changePhysicalBasis
-    {a b : ℕ} (U : Matrix (Fin a) (Fin b) ℂ)
-    (V : Matrix (Fin b) (Fin d) ℂ) (M : MPOTensor d D) :
+    {α β γ : Type*} [Fintype α] [Fintype β] (U : Matrix γ β ℂ)
+    (V : Matrix β α ℂ) (M : MPTensor (α × α) (Fin D)) :
     changePhysicalBasis U (changePhysicalBasis V M) =
       changePhysicalBasis (U * V) M := by
   ext ⟨i, j⟩ beta alpha
@@ -110,7 +114,7 @@ theorem changePhysicalBasis_changePhysicalBasis
 /-- A physical coordinate change commutes with a scalar multiplying every
 local MPO matrix. -/
 theorem changePhysicalBasis_smul
-    {e : ℕ} (V : Matrix (Fin e) (Fin d) ℂ) (c : ℂ) (M : MPOTensor d D) :
+    {α β : Type*} [Fintype α] (V : Matrix β α ℂ) (c : ℂ) (M : MPTensor (α × α) (Fin D)) :
     changePhysicalBasis V (c • M) = c • changePhysicalBasis V M := by
   ext ⟨i, j⟩ beta alpha
   simp only [changePhysicalBasis, physicalSlice, Pi.smul_apply,
@@ -392,11 +396,10 @@ theorem physicalCoordinateMatrixFour_coisometry
     ← Matrix.mul_kronecker_mul, F.physicalCoordinateMatrix_coisometry]
   repeat' rw [Matrix.one_kronecker_one]
 
-theorem changePhysicalBasis_apply_eq_sum {e : ℕ}
-    (V : Matrix (Fin e) (Fin d) ℂ) (M : MPOTensor d D)
-    (i j : Fin e) :
+theorem changePhysicalBasis_apply_eq_sum {α β : Type*} [Fintype α]
+    (V : Matrix β α ℂ) (M : MPTensor (α × α) (Fin D)) (i j : β) :
     changePhysicalBasis V M (i, j) =
-      ∑ p : Fin d × Fin d,
+      ∑ p : α × α,
         (V i p.1 * star (V j p.2)) • M (p.1, p.2) := by
   ext beta alpha
   simp only [changePhysicalBasis, Matrix.mul_apply,

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockDomainWallAlgebra
-import Mathlib.Analysis.Normed.Group.Tannery
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockDomainWallAlgebra
+public import Mathlib.Analysis.Normed.Group.Tannery
 
 /-!
 # Asymptotic bulk energy density, half-ring domain-wall energy, and cut-bond identity
@@ -24,6 +26,8 @@ anti-translation-invariant domain-wall state to the `n → ∞` contradiction:
 
 Source: Schuch–Pérez-García–Cirac, `arXiv:1010.3732`, §II.F & Appendix C.
 -/
+
+@[expose] public section
 
 noncomputable section
 

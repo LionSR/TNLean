@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Logic.Equiv.Fin.Basic
-import TNLean.PEPS.Tensor.Torus.TorusSiteTensor
+module
+
+public import Mathlib.Logic.Equiv.Fin.Basic
+public import TNLean.PEPS.Tensor.Torus.TorusSiteTensor
 
 /-!
 # CZX: the CZX ground state as a PEPS and as a product of plaquette GHZ states
@@ -71,6 +73,8 @@ the boundary symmetry is the subject of the matrix product unitary modules
   N. Schuch, F. Verstraete, *Matrix product states and projected entangled pair states:
   Concepts, symmetries, theorems*
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormCircuit
-import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormOpenWord
-import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormResidualWord
-import QICLean.Algebra.Matrix.KroneckerEmbed
-import Mathlib.Tactic.FinCases
-import Mathlib.Data.FinEnum -- for a small `DecidableEq` instance on large products
+module
+
+public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormCircuit
+public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormOpenWord
+public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormResidualWord
+public import QICLean.Algebra.Matrix.KroneckerEmbed
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Data.FinEnum -- for a small `DecidableEq` instance on large products
 
 /-!
 # Actual finite Heisenberg action of a supplied two-site standard form
@@ -23,15 +25,14 @@ the actual MPO's unitarity. The periodic seam remains in the word trace.
 Source: arXiv:1703.09188, equations StandardForm and SF, lines 603--622,
 and the finite conjugation underlying eq:appendix-1, lines 2300--2306.
 
-**Scope restriction (supplied standard form):** The conjugation and
-buffering results use actual MPU unitarity and supplied two-site standard
-form data, rather than constructing these data from a bare MPU. Canonical
-interval compatibility is assembled in the accompanying buffered-action
-module. The inverse family, source bond-dimension radius, and quasi-local
-automorphism remain separate. See
-`docs/paper-gaps/mpu_qca_complete_block_heisenberg_scope.tex`.
+**Scope restriction (supplied standard form):** The conjugation and buffering results use actual
+MPU unitarity and supplied two-site standard form data, rather than constructing these data from
+a bare MPU. A general matrix product unitary is treated in `SpinChain.exists_isQCA_of_isMPU`;
+see `docs/paper-gaps/mpu_qca_complete_block_heisenberg_scope.tex`.
 
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker
 open Matrix
@@ -43,11 +44,20 @@ attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero IsEmpty.exists_iff I
 
 namespace MPOTensor
 
-private abbrev HalfPair (α : Type*) := α × α
-private abbrev FourHalves (α : Type*) := HalfPair α × HalfPair α
-private abbrev Tail (α : Type*) (n : ℕ) := Fin n → (Fin 2 → α)
-private abbrev InputExterior (α : Type*) (n : ℕ) := ((Fin 2 → α) × (Fin 2 → α)) × Tail α n
-private abbrev OutputExterior (α : Type*) (n : ℕ) := HalfPair α × Tail α n
+/-- The labels of two half-sites. -/
+abbrev HalfPair (α : Type*) := α × α
+
+/-- The labels of four half-sites. -/
+abbrev FourHalves (α : Type*) := HalfPair α × HalfPair α
+
+/-- Configurations of the remaining `n` cells of the chain. -/
+abbrev ChainTailConfig (α : Type*) (n : ℕ) := Fin n → (Fin 2 → α)
+
+/-- The input labels outside the central pair: two complete cells and the tail. -/
+abbrev InputExterior (α : Type*) (n : ℕ) := ((Fin 2 → α) × (Fin 2 → α)) × ChainTailConfig α n
+
+/-- The output labels outside the central four half-sites: two half-sites and the tail. -/
+abbrev OutputExterior (α : Type*) (n : ℕ) := HalfPair α × ChainTailConfig α n
 
 /-- Ordered complete coordinates of a three-cell input window, with
 its central half-pair and two exterior cells. Source: CPSV17
@@ -81,7 +91,8 @@ def windowOutputHeadEquiv (α : Type*) :
     funext i j
     fin_cases i <;> fin_cases j <;> simp [finTwoArrowEquiv_symm_apply]
 
-private def switchMiddleEquiv (α β γ : Type*) : ((α × β) × γ) ≃ ((α × γ) × β) where
+/-- Exchanging the second and third factor of a triple product. -/
+def switchMiddleEquiv (α β γ : Type*) : ((α × β) × γ) ≃ ((α × γ) × β) where
   toFun z := ((z.1.1, z.2), z.1.2)
   invFun z := ((z.1.1, z.2), z.1.2)
   left_inv _ := rfl
@@ -94,7 +105,7 @@ Source: arXiv:1703.09188, StandardForm, lines 603--622. -/
 def twoSiteHeisenbergInputEquiv (α : Type*) (n : ℕ) :
     (InputExterior α n × HalfPair α) ≃ (Fin (3 + n) → Fin 2 → α) :=
   (switchMiddleEquiv _ _ _).trans
-    (((windowInputHeadEquiv α).prodCongr (Equiv.refl (Tail α n))).trans
+    (((windowInputHeadEquiv α).prodCongr (Equiv.refl (ChainTailConfig α n))).trans
       (Fin.appendEquiv 3 n))
 
 /-- Complete output coordinates separate the four output half-sites
@@ -104,7 +115,7 @@ Source: arXiv:1703.09188, StandardForm, lines 603--622. -/
 def twoSiteHeisenbergOutputEquiv (α : Type*) (n : ℕ) :
     (OutputExterior α n × FourHalves α) ≃ (Fin (3 + n) → Fin 2 → α) :=
   (switchMiddleEquiv _ _ _).trans
-    (((windowOutputHeadEquiv α).prodCongr (Equiv.refl (Tail α n))).trans
+    (((windowOutputHeadEquiv α).prodCongr (Equiv.refl (ChainTailConfig α n))).trans
       (Fin.appendEquiv 3 n))
 
 /-- The actual full periodic MPO in the two complete coordinate systems.
@@ -201,22 +212,27 @@ theorem twoSiteHeisenbergMatrix_conjugation {α : Type*} [Fintype α] [Decidable
   rw [twoSiteHeisenbergMatrix_intertwiner S n A, Matrix.mul_assoc,
     (twoSiteHeisenbergMatrix_isUnitaryBetween S n).2, Matrix.mul_one]
 
-private abbrev OriginalExterior (d p s : ℕ) (E : Type*) :=
+/-- The labels outside the window: a prefix, a suffix, and the exterior part `E` of the window. -/
+abbrev OriginalExterior (d p s : ℕ) (E : Type*) :=
   ((Fin p → Fin d) × (Fin s → Fin d)) × E
 
-private def surroundWindowEquiv (α β γ δ : Type*) :
+/-- Placing the prefix and the suffix around the two parts of the window. -/
+def surroundWindowEquiv (α β γ δ : Type*) :
     (((α × δ) × β) × γ) ≃ (α × ((β × γ) × δ)) where
   toFun z := (z.1.1.1, ((z.1.2, z.2), z.1.1.2))
   invFun z := (((z.1, z.2.2), z.2.1.1), z.2.1.2)
   left_inv _ := rfl
   right_inv _ := rfl
 
-private noncomputable def originalWindowMiddleEquiv (d k : ℕ) :
+/-- The configurations of a window of three two-site cells of `k`-site blocks, site by site. -/
+noncomputable def originalWindowMiddleEquiv (d k : ℕ) :
     (Fin 3 → Fin 2 → Fin k → Fin d) ≃ (Fin (3 * (2 * k)) → Fin d) :=
   (Equiv.arrowCongr (Equiv.refl (Fin 3)) (twoSiteDirectBlockEquiv (Fin d) k).symm).trans
     (Kraus.blockConfigEquiv (Fin d) 3 (2 * k))
 
-private noncomputable def originalWindowConfigEquiv (d k p s : ℕ)
+/-- The configurations of the whole chain, split into the labels outside the window and its central
+part. -/
+noncomputable def originalWindowConfigEquiv (d k p s : ℕ)
     {E C : Type*}
     (head : (E × C) ≃ (Fin 3 → Fin 2 → Fin k → Fin d)) :
     (OriginalExterior d p s E × C) ≃ (Fin (p + (3 * (2 * k) + s)) → Fin d) :=
@@ -335,10 +351,9 @@ theorem originalSiteHeisenbergMatrix_isUnitaryBetween {d D : ℕ}
   exact h.reindex _ (originalSiteHeisenbergOutputEquiv d k p s).symm
     (originalSiteHeisenbergInputEquiv d k p s).symm
 
-/-- The actual original-chain finite Heisenberg action of a middle
-observable has the same local output for every residual prefix and suffix,
-without a chain-length divisibility premise. This is a finite local
-stabilization identity, not yet the arbitrary-region compatible action.
+/-- The actual original-chain finite Heisenberg action of a middle observable has the same local
+output for every residual prefix and suffix, without a chain-length divisibility premise. This
+is a finite local stabilization identity.
 Source: arXiv:1703.09188, eq:appendix-1, lines 2300--2306. -/
 theorem originalSiteHeisenbergMatrix_conjugation {d D ℓ r : ℕ}
     {U : MPOTensor d D} (hU : IsMPU U) (k p s : ℕ)
@@ -355,7 +370,6 @@ theorem originalSiteHeisenbergMatrix_conjugation {d D ℓ r : ℕ}
         (twoLinkOutputObservable u v A) := by
   rw [originalSiteHeisenbergMatrix_intertwiner U k p s S A, Matrix.mul_assoc,
     (originalSiteHeisenbergMatrix_isUnitaryBetween hU k p s hN).2, Matrix.mul_one]
-
 
 /-- Separate the complete exterior words from one consecutive finite window.
 These coordinates keep the original site order inside all three words.
@@ -483,7 +497,6 @@ theorem mpo_bufferedWindow_conjugation {d D ℓ r : ℕ}
     originalSiteHeisenbergOutputEquiv, originalWindowMatrix_eq_buffer,
     originalSiteHeisenbergInputWindow, originalSiteHeisenbergInputWindowEquiv,
     originalSiteHeisenbergOutputWindow, originalSiteHeisenbergOutputWindowEquiv] using h
-
 
 /-- Original consecutive coordinates on the complete central two-block
 input algebra. Source: arXiv:1703.09188, StandardForm and physical blocking,

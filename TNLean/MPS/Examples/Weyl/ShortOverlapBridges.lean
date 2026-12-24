@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Weyl.CyclicChargeDetection
-import TNLean.MPS.Examples.Weyl.CyclicPhases
+module
+
+public import TNLean.MPS.Examples.Weyl.CyclicChargeDetection
+public import TNLean.MPS.Examples.Weyl.CyclicPhases
 
 /-!
 # Finite charge bridges for the two short overlaps
@@ -27,6 +29,8 @@ It also contains the following results.
   `MPSTensor.ShortMomentum.groundSpace_intersection_threeLetterTensor_nine`: the eight- and
   nine-site Weyl intersections.
 -/
+
+@[expose] public section
 
 namespace MPSTensor.ShortMomentum
 

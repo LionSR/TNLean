@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Circuit.Party.Original.Sequence
-import TNLean.PEPS.Approximation.PatchRewrite.PatchRewriteMonomials
-import QICLean.Analysis.Norm.MatrixKroneckerContraction
-import QICLean.Circuit.Party.Syntax.OriginalCircuit
-import QICLean.Circuit.Party.Syntax.RestrictMonomial
+module
+
+public import QICLean.Circuit.Party.Original.Sequence
+public import TNLean.PEPS.Approximation.PatchRewrite.PatchRewriteMonomials
+public import QICLean.Analysis.Norm.MatrixKroneckerContraction
+public import QICLean.Circuit.Party.Syntax.OriginalCircuit
+public import QICLean.Circuit.Party.Syntax.RestrictMonomial
 
 /-!
 # The small-patch rewrite as one gate of the specified parties
@@ -47,6 +49,8 @@ other parties.
   `05-frames.tex`, lines 188–218; original circuits, `04-compression.tex`, lines 21–43; the
   gates of Proposition 7.1, `06-geometry.tex`, lines 574–583.
 -/
+
+@[expose] public section
 
 noncomputable section
 

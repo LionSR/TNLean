@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockGlobalDimPos
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionHaarCointegral
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockGlobalDimPos
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionHaarCointegral
 
 /-!
 # Single-Block (`s = 1`) Specialization of `MultiBlockWeakHopfData`
@@ -29,6 +31,8 @@ Source: Etingof–Nikshych–Ostrik 2005, Thm. 2.3; Larson–Radford 1988, §§2
 Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §3.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 open MPOTensor MPSTensor
@@ -38,9 +42,6 @@ namespace MPSTensor.MPOSymmetry
 
 -- `simp` would otherwise search for a nonemptiness instance of every index type it meets.
 attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero
-
-local macro:70 lhs:term:70 " *ₘ " rhs:term:71 : term =>
-  `(@HMul.hMul _ _ _ Matrix.instHMulOfFintypeOfMulOfAddCommMonoid $lhs $rhs)
 
 section SingleBlockWeakHopfHelpers
 

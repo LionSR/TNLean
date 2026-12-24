@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.ChebyshevAGSP.PhysicalRobustness
+module
+
+public import TNLean.MPS.AreaLaw.ChebyshevAGSP.PhysicalRobustness
 
 /-!
 # Thresholds and degrees for the changing-target AKLV sequence
@@ -17,6 +19,8 @@ These explicit conservative constants serve the actual normalized-filter
 recursion; the separate accuracy-dependent enlarged-window optimization is
 not asserted here.
 -/
+
+@[expose] public section
 
 open Real
 

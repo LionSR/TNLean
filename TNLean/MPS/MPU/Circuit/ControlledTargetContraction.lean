@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Norm.MatrixKroneckerContraction
-import QICLean.Analysis.Norm.MatrixToEuclidean
-import TNLean.MPS.Tensor.VaryingBond.IsometricChain
-import TNLean.MPS.Tensor.VaryingBond.MinimalPhysicalCuts
+module
+
+public import QICLean.Analysis.Norm.MatrixKroneckerContraction
+public import QICLean.Analysis.Norm.MatrixToEuclidean
+public import TNLean.MPS.Tensor.VaryingBond.IsometricChain
+public import TNLean.MPS.Tensor.VaryingBond.MinimalPhysicalCuts
 
 /-!
 # Contractive evaluation of normalized operator coefficients
@@ -21,6 +23,8 @@ in the length of the chain.
 Source: the contraction estimate in Proposition `prop:controlled-approx`
 of `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Matrix.Norms.L2Operator
@@ -203,4 +207,3 @@ theorem norm_approximateContraction_sub_le_of_entrywise {b : ℕ → ℕ} {D : �
     (mul_nonneg (add_nonneg hδ hη) (Nat.cast_nonneg _)))
 
 end MPUCircuit
-

@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Topology.UnitInterval
-import TNLean.MPS.ParentHamiltonian.Deformation.PhysicalActionWordTupleSpan
-import TNLean.MPS.ParentHamiltonian.Continuity.CompactParentInteractionGap
-import TNLean.MPS.Transfer.Irreducible.PeriodicRotation
+module
+
+public import Mathlib.Topology.UnitInterval
+public import TNLean.MPS.ParentHamiltonian.Deformation.PhysicalActionWordTupleSpan
+public import TNLean.MPS.ParentHamiltonian.Continuity.CompactParentInteractionGap
+public import TNLean.MPS.Transfer.Irreducible.PeriodicRotation
 
 /-!
 # Uniform gaps along a positive affine physical deformation
@@ -23,6 +25,8 @@ of an arbitrary initial tensor is not constructed here.
 Source: arXiv:1010.3732, eq. (1d-iso:polardec), lines 575--594 and 610--625,
 and Appendix A.
 -/
+
+@[expose] public section
 
 open MPTensor
 

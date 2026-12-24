@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.BlockSum.OverlappingBlockGram
-import TNLean.MPS.Preparation.BlockSum.OrthogonalBlockSum
+module
+
+public import TNLean.MPS.Preparation.BlockSum.OverlappingBlockGram
+public import TNLean.MPS.Preparation.BlockSum.OrthogonalBlockSum
 
 /-!
 # Overlaps for a direct sum of blocks with overlapping states
@@ -19,23 +21,17 @@ space. The results are:
 
 * the partial isometry `V^{⊗M}` does not increase norms
   (`Matrix.sum_norm_sq_piKronecker_mulVec_le`), so the normalization of the approximating state can
-  only
-  increase the overlap;
-* the mixed transfer matrix of the limit `P_∞` against `P'_{j,∞}` is the rank-one idempotent
-  `ρ ↦ Tr(Π_j ρ) σ'_j` (`mixedMapLM_blockSumPosLimit_apply`), and `t_j` times it for the limit
-  `∑ₖ t_k K_k ((√σ_k)ᵀ ⊗ 1) K_kᴴ` with weights `t_k ≥ 0`
-  (`mixedMapLM_blockSumPosLimit_smul_apply`), so `zⱼ` is `t_j^M` up to the telescoping error of
-  `‖P - P_∞‖` (`exists_norm_mpvOverlap_sub_pow_le_of_norm_sub_blockSumPosLimit_le`, and
-  `exists_norm_mpvOverlap_polarPosTensor_blockSum_sub_one_le` for unit weights);
-* the norm of the target is `∑ⱼ |μⱼ^N|²` up to the self-overlaps of the blocks and the overlaps of
-  distinct blocks, which decay at the rate of the mixed transfer maps
-  (`exists_abs_norm_mpvState_blockSum_weight_sq_sub_le`, and
-  `exists_abs_norm_mpvState_blockSum_sq_sub_le` for unit weights).
+  only increase the overlap;
+* the mixed transfer matrix of the limit `∑ₖ t_k K_k ((√σ_k)ᵀ ⊗ 1) K_kᴴ` with weights `t_k ≥ 0`
+  against `P'_{j,∞}` is `t_j` times the rank-one idempotent `ρ ↦ Tr(Π_j ρ) σ'_j`
+  (`mixedMapLM_blockSumPosLimit_smul_apply`);
+* the squared norm of a combination `∑ⱼ βⱼ |φ_N(A_j)⟩` is `∑ⱼ |βⱼ|²` up to the self-overlaps of the
+  blocks and the overlaps of distinct blocks, which decay at the rate of the mixed transfer maps
+  (`exists_abs_sum_norm_sq_sum_mpv_sub_le`).
 
-**Scope restriction (multiplicity one):** every block occurs once.
-`exists_norm_mpvOverlap_polarPosTensor_blockSum_sub_one_le` and
-`exists_abs_norm_mpvState_blockSum_sq_sub_le` are stated for unit weights `μⱼ = 1`. Documented in
-`docs/paper-gaps/mswc24_block_form_mixed_overlap.tex`.
+The error bounds for blocks with multiplicities and for blocked sites of unequal lengths built on
+these are in `TNLean.MPS.Preparation.BlockSum.RepeatedSecondOrderBlockError` and
+`TNLean.MPS.Preparation.BlockSum.OverlappingBlockStates`.
 
 **Local fix (rate of the overlapping blocks):** the overlaps `zⱼ` and the norm of the target
 are estimated at the rate `e^{-γ/ξ}` with `ξ ≥ max(ξ_diag, ξ_off-diag)`, which includes the
@@ -50,15 +46,9 @@ correlation lengths of the mixed transfer maps, in place of the block form (S5) 
 * `Matrix.sum_star_piKronecker_mulVec_mul`, `Matrix.sum_norm_sq_piKronecker_mulVec_le` —
   inner products and norms after a tensor power of a partial isometry.
 * `MPSTensor.embedPair_fixedPointPair` — embedded pairs are the pairs of the embedded fixed points.
-* `MPSTensor.mixedMapLM_blockSumPosLimit_smul_apply`, `MPSTensor.mixedMapLM_blockSumPosLimit_apply`
-* `MPSTensor.exists_norm_mpvOverlap_sub_trace_pow_le` — the telescoping estimate for rectangular
-  mixed transfer maps.
-* `MPSTensor.exists_norm_mpvOverlap_sub_pow_le_of_norm_sub_blockSumPosLimit_le`,
-  `MPSTensor.exists_norm_mpvOverlap_polarPosTensor_blockSum_sub_one_le`
+* `MPSTensor.mixedMapLM_blockSumPosLimit_smul_apply` — the mixed transfer matrix of the limit.
 * `MPSTensor.exists_norm_mpvOverlap_le_of_mixedMapLM` — overlaps of distinct blocks decay.
-* `MPSTensor.exists_abs_sum_norm_sq_sum_mpv_sub_le`,
-  `MPSTensor.exists_abs_norm_mpvState_blockSum_weight_sq_sub_le`,
-  `MPSTensor.exists_abs_norm_mpvState_blockSum_sq_sub_le`
+* `MPSTensor.exists_abs_sum_norm_sq_sum_mpv_sub_le` — the norm of a combination of block states.
 
 ## References
 
@@ -70,6 +60,8 @@ correlation lengths of the mixed transfer maps, in place of the block form (S5) 
   transformations and phases of matter*,
   arXiv:2103.13367, Supplemental Material, eqs. `final_eq` to `finished`.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -269,20 +261,6 @@ theorem mixedMapLM_blockSumPosLimit_smul_apply (hσ : ∀ j, (σ j).PosSemidef) 
   simp_rw [hrr, smul_ite, smul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
   rfl
 
-/-- **The mixed transfer map of the limit.** The mixed transfer map of the limit `P_∞` of the
-positive parts against the fixed-point tensor `P'_{j,∞}` of block `j`, placed in the full bond
-space, is the rank-one map `ρ ↦ Tr(Π_j ρ) σ'_j`, where `Π_j = E_j E_jᴴ` and `σ'_j = E_j σ_j E_jᴴ`
-(compare `E_{P_∞} = |ρ⟩⟨1|` in arXiv:2307.01696, eq. `eq:B_TM`). -/
-theorem mixedMapLM_blockSumPosLimit_apply (hσ : ∀ j, (σ j).PosSemidef) (j : Fin b)
-    (ρ : Matrix (Fin D) (Fin D) ℂ) :
-    Kraus.mixedMapLM (ofPhysicalMatrixLM (blockSumPosLimit ι σ))
-        (fixedPointTensor (embeddedBlockState (ι j) (σ j))) ρ =
-      (coordEmbedding (ι j) * (coordEmbedding (ι j))ᴴ * ρ).trace •
-        embeddedBlockState (ι j) (σ j) := by
-  simpa only [Kraus.mixedMapLM_apply, one_pow, Complex.ofReal_one,
-    one_smul] using mixedMapLM_blockSumPosLimit_smul_apply hι hdisj hσ (fun _ => 1)
-    (fun _ => zero_le_one) j ρ
-
 end Limit
 
 /-- A linear map `ρ ↦ Tr(Q ρ) σ` with `Tr(Q σ) = 1` is idempotent. -/
@@ -305,188 +283,9 @@ theorem trace_of_apply_eq_trace_smul
   rw [e, LinearMap.trace_smulRight]
   simp
 
-/-! ### The telescoping estimate for tensors of different bond dimensions -/
-
-open scoped Matrix.Norms.L2Operator in
-/-- **Telescoping for rectangular mixed transfer maps.** Let `F` be a tensor of bond dimension
-`D₂` with physical dimension `D₂²`, and `c ≥ 0`. There is `C > 0` such that for all matrices
-`G, G'` from the bond pairs of bond dimension `D₁` to the pairs of `D₂` with
-`‖G - G'‖ ≤ δ`, if every power `T'^k` of the mixed transfer map `T'` of the tensor read from `G'`
-against `F` satisfies `‖T'^k ρ‖ ≤ c ‖ρ‖`, then the overlap of the tensor read from `G` with `F`
-on `M` sites is `Tr T'^M` up to `C (M δ) e^{C M δ}`.
-
-arXiv:2103.13367, Supplemental Material, eqs. `final_eq` to `finished`: the telescoping estimate
-`norm_prod_range_sub_pow_le_of_forall_norm_pow_le`, with the overlap the trace of the `M`-th power
-of the mixed transfer map (`trace_mixedMapLM_rect_pow_eq_mpvOverlap`). -/
-theorem exists_norm_mpvOverlap_sub_trace_pow_le {D₁ D₂ : ℕ} [NeZero D₁] [NeZero D₂]
-    (F : MPSTensor (D₂ * D₂) D₂) {c : ℝ} (hc : 0 ≤ c) :
-    ∃ C : ℝ, 0 < C ∧ ∀ (G G' : Matrix (Fin D₂ × Fin D₂) (Fin D₁ × Fin D₁) ℂ) (δ : ℝ) (M : ℕ),
-      (∀ (k : ℕ) (ρ : Matrix (Fin D₁) (Fin D₂) ℂ),
-        ‖(Kraus.mixedMapLM (ofPhysicalMatrixLM G') F ^ k) ρ‖ ≤ c * ‖ρ‖) →
-      ‖G - G'‖ ≤ δ →
-      ‖mpvOverlap (ofPhysicalMatrixLM G) F M -
-          LinearMap.trace ℂ (Matrix (Fin D₁) (Fin D₂) ℂ)
-            (Kraus.mixedMapLM (ofPhysicalMatrixLM G') F ^ M)‖ ≤
-        C * (M * δ) * Real.exp (C * (M * δ)) := by
-  classical
-  let Φ : Module.End ℂ (Matrix (Fin D₁) (Fin D₂) ℂ) ≃ₐ[ℂ] _ :=
-    Module.End.toContinuousLinearMap (Matrix (Fin D₁) (Fin D₂) ℂ)
-  let Ψ : Matrix (Fin D₂ × Fin D₂) (Fin D₁ × Fin D₁) ℂ →ₗ[ℂ]
-      (Matrix (Fin D₁) (Fin D₂) ℂ →L[ℂ] Matrix (Fin D₁) (Fin D₂) ℂ) :=
-    Φ.toLinearMap ∘ₗ mixedMapLMLeft (D₁ := D₁) F ∘ₗ ofPhysicalMatrixLM
-  set K₃ := ‖LinearMap.toContinuousLinearMap Ψ‖
-  have hK₃ : 0 ≤ K₃ := norm_nonneg _
-  have hΨ : ∀ G, ‖Ψ G‖ ≤ K₃ * ‖G‖ := (LinearMap.toContinuousLinearMap Ψ).le_opNorm
-  let tr : (Matrix (Fin D₁) (Fin D₂) ℂ →L[ℂ] Matrix (Fin D₁) (Fin D₂) ℂ) →ₗ[ℂ] ℂ :=
-    LinearMap.trace ℂ (Matrix (Fin D₁) (Fin D₂) ℂ) ∘ₗ Φ.symm.toLinearMap
-  set K₄ := ‖LinearMap.toContinuousLinearMap tr‖
-  have hK₄ : 0 ≤ K₄ := norm_nonneg _
-  have htr : ∀ T, ‖tr T‖ ≤ K₄ * ‖T‖ := (LinearMap.toContinuousLinearMap tr).le_opNorm
-  set C := K₄ * c * (c * K₃) + c * K₃ + 1
-  refine ⟨C, by positivity, fun G G' δ M hpow hG => ?_⟩
-  have hδ : 0 ≤ δ := (norm_nonneg _).trans hG
-  set T := Ψ G
-  set T' := Ψ G'
-  have hT'pow : ∀ k : ℕ, ‖T' ^ k‖ ≤ c := fun k => by
-    refine ContinuousLinearMap.opNorm_le_bound _ hc fun ρ => ?_
-    have h : T' ^ k = Φ (Kraus.mixedMapLM (ofPhysicalMatrixLM G') F ^ k) := by
-      simp only [T', Ψ, LinearMap.comp_apply, AlgEquiv.toLinearMap_apply, map_pow]
-      rfl
-    rw [h]
-    exact hpow k ρ
-  have hdiff : ∀ k : ℕ, ‖(fun _ : ℕ => T) k - T'‖ ≤ K₃ * δ := fun _ => by
-    rw [← map_sub]
-    exact (hΨ _).trans (mul_le_mul_of_nonneg_left hG hK₃)
-  have htel := norm_prod_range_sub_pow_le_of_forall_norm_pow_le hT'pow hdiff M
-  rw [List.map_const', List.length_range, List.prod_replicate] at htel
-  have hover : mpvOverlap (ofPhysicalMatrixLM G) F M -
-      LinearMap.trace ℂ (Matrix (Fin D₁) (Fin D₂) ℂ)
-        (Kraus.mixedMapLM (ofPhysicalMatrixLM G') F ^ M) = tr (T ^ M - T' ^ M) := by
-    rw [map_sub, ← trace_mixedMapLM_rect_pow_eq_mpvOverlap]
-    simp only [tr, T, T', Ψ, LinearMap.comp_apply, AlgEquiv.toLinearMap_apply, ← map_pow,
-      AlgEquiv.symm_apply_apply]
-    rfl
-  have hgeom := one_add_pow_sub_one_le_mul_exp (by positivity : 0 ≤ c * (K₃ * δ)) M
-  have hu : 0 ≤ (M : ℝ) * δ := by positivity
-  calc _ ≤ K₄ * ‖T ^ M - T' ^ M‖ := by rw [hover]; exact htr _
-    _ ≤ K₄ * (c * ((1 + c * (K₃ * δ)) ^ M - 1)) := by gcongr
-    _ ≤ K₄ * (c * (M * (c * (K₃ * δ)) * Real.exp (M * (c * (K₃ * δ))))) := by gcongr
-    _ = K₄ * c * (c * K₃) * (M * δ) * Real.exp (c * K₃ * (M * δ)) := by ring_nf
-    _ ≤ C * (M * δ) * Real.exp (C * (M * δ)) := by
-        have hC1 : K₄ * c * (c * K₃) ≤ C := by
-          simp only [C]; nlinarith only [mul_nonneg hc hK₃]
-        have hC2 : c * K₃ ≤ C := by
-          simp only [C]; nlinarith only [mul_nonneg (mul_nonneg hK₄ hc) (mul_nonneg hc hK₃)]
-        exact mul_mul_exp_mul_le ((mul_nonneg hc hK₃).trans hC2) hu hC1 hC2
-
-/-! ### The overlap of the positive part with the fixed point of one block -/
-
-open scoped Matrix.Norms.L2Operator in
-/-- **The overlap of one block near the weighted limit.** For blocks placed with orthogonal
-ranges, positive semidefinite `σ_k` of trace one, and a block `j`, there is `C > 0` such that the
-following holds for all weights `t_k ≥ 0` with `t_j ≤ 1`, all `δ`, and all `M ≥ 1`. Let `P` be a
-matrix on the bond pairs with `‖P - P_∞‖ ≤ δ`, where `P_∞ = ∑ₖ t_k K_k ((√σ_k)ᵀ ⊗ 1) K_kᴴ` is
-written as `∑ₖ K_k ((√(t_k² σ_k))ᵀ ⊗ 1) K_kᴴ`. Then the overlap
-`z = ⟨φ_M(P'_{j,∞})|φ_M(P)⟩` with the fixed-point tensor of block `j` placed in the full bond space
-satisfies `|z - t_j^M| ≤ C (M δ) e^{C M δ}`.
-
-The mixed transfer map of `P_∞` against `P'_{j,∞}` is `t_j R` with `R` idempotent of trace one
-(`mixedMapLM_blockSumPosLimit_smul_apply`), so its powers are bounded uniformly in `t_j ≤ 1`, and
-the telescoping estimate of arXiv:2103.13367, Supplemental Material, eqs. `final_eq` to
-`finished`, applies (`exists_norm_mpvOverlap_sub_trace_pow_le`). -/
-theorem exists_norm_mpvOverlap_sub_pow_le_of_norm_sub_blockSumPosLimit_le
-    (hι : ∀ j, Function.Injective (ι j)) (hdisj : ∀ j j', j ≠ j' → ∀ a a', ι j a ≠ ι j' a')
-    {σ : (j : Fin b) → Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ} (hσ : ∀ j, (σ j).PosSemidef)
-    (htr : ∀ j, (σ j).trace = 1) (j : Fin b) :
-    ∃ C : ℝ, 0 < C ∧ ∀ t : Fin b → ℝ, (∀ k, 0 ≤ t k) → t j ≤ 1 →
-      ∀ (P : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ) (δ : ℝ) (M : ℕ) [NeZero M],
-      ‖P - blockSumPosLimit ι (fun k => ((t k ^ 2 : ℝ) : ℂ) • σ k)‖ ≤ δ →
-      ‖mpvOverlap (ofPhysicalMatrixLM P) (fixedPointTensor (embeddedBlockState (ι j) (σ j))) M -
-          (t j : ℂ) ^ M‖ ≤ C * (M * δ) * Real.exp (C * (M * δ)) := by
-  have : NeZero (Dj j) := Matrix.neZero_of_trace_eq_one (htr j)
-  have : NeZero D := ⟨fun h => by subst h; exact (ι j 0).elim0⟩
-  set F := fixedPointTensor (embeddedBlockState (ι j) (σ j))
-  set R : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ) :=
-    Kraus.mixedMapLM (ofPhysicalMatrixLM (blockSumPosLimit ι σ)) F
-  have hR := mixedMapLM_blockSumPosLimit_apply hι hdisj hσ j
-  have h1 : (coordEmbedding (ι j) * (coordEmbedding (ι j))ᴴ *
-      embeddedBlockState (ι j) (σ j)).trace = 1 := by
-    rw [trace_coordEmbedding_mul_conjTranspose_mul_embeddedBlockState hι, htr j]
-  have hidem : IsIdempotentElem R := isIdempotentElem_of_apply_eq_trace_smul hR h1
-  have htr1 : LinearMap.trace ℂ _ R = 1 := (trace_of_apply_eq_trace_smul hR).trans h1
-  set c : ℝ := 1 + ‖LinearMap.toContinuousLinearMap R‖
-  have hc : 0 ≤ c := by positivity
-  obtain ⟨C, hC, hgen⟩ := exists_norm_mpvOverlap_sub_trace_pow_le (D₁ := D) F hc
-  refine ⟨C, hC, fun t ht htj P δ M _ hP => ?_⟩
-  set T := Kraus.mixedMapLM
-    (ofPhysicalMatrixLM (blockSumPosLimit ι fun k => ((t k ^ 2 : ℝ) : ℂ) • σ k)) F
-  have hT : T = (t j : ℂ) • R := by
-    ext1 ρ
-    rw [mixedMapLM_blockSumPosLimit_smul_apply hι hdisj hσ t ht, LinearMap.smul_apply, hR]
-  have hpow : ∀ (k : ℕ) (ρ : Matrix (Fin D) (Fin D) ℂ), ‖(T ^ k) ρ‖ ≤ c * ‖ρ‖ := fun k ρ => by
-    rcases k with _ | k
-    · rw [pow_zero, one_apply_eq_self]
-      exact le_mul_of_one_le_left (norm_nonneg _) (le_add_of_nonneg_right (norm_nonneg _))
-    · rw [hT, smul_pow, hidem.pow_succ_eq, LinearMap.smul_apply, norm_smul, norm_pow,
-        Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (ht j)]
-      calc _ ≤ 1 * ‖R ρ‖ := by gcongr; exact pow_le_one₀ (ht j) htj
-        _ ≤ c * ‖ρ‖ := by
-          rw [one_mul]
-          exact ((LinearMap.toContinuousLinearMap R).le_opNorm ρ).trans
-            (mul_le_mul_of_nonneg_right (le_add_of_nonneg_left zero_le_one) (norm_nonneg _))
-  have htrace : LinearMap.trace ℂ _ (T ^ M) = (t j : ℂ) ^ M := by
-    obtain ⟨n, hn⟩ := Nat.exists_eq_succ_of_ne_zero (NeZero.ne M)
-    rw [hT, smul_pow, hn, hidem.pow_succ_eq, map_smul, htr1, smul_eq_mul, mul_one]
-  have h := hgen P _ δ M hpow hP
-  rwa [htrace] at h
+/-! ### Overlaps of distinct blocks and the norm of the target -/
 
 variable {Aj : (j : Fin b) → MPSTensor d (Dj j)}
-
-open scoped Matrix.Norms.L2Operator in
-/-- **The overlap of one block.** In the setting of
-`exists_norm_polarPos_block_blockSum_sub_le`, with `0 < γ < 1`, the overlap
-`zⱼ = ⟨φ_M(P'_{j,∞})|φ_M(P)⟩` of the positive part `P` of the `q`-site blocked direct sum with the
-fixed-point tensor of block `j` placed in the full bond space satisfies
-`|zⱼ - 1| ≤ C u e^{C u}` with `u = M e^{-γ q/ξ}`, for `q ≥ 1` and `M ≥ 1`.
-
-The mixed transfer matrix of `P_∞` against `P'_{j,∞}` is idempotent with trace one
-(`mixedMapLM_blockSumPosLimit_apply`), and the telescoping estimate of arXiv:2103.13367,
-Supplemental Material, eqs. `final_eq` to `finished`, applies as in the normal case
-(`exists_norm_mpvOverlap_sub_pow_le_of_norm_sub_blockSumPosLimit_le` at unit weights). -/
-theorem exists_norm_mpvOverlap_polarPosTensor_blockSum_sub_one_le
-    (hι : ∀ j, Function.Injective (ι j)) (hdisj : ∀ j j', j ≠ j' → ∀ a a', ι j a ≠ ι j' a')
-    (hN : ∀ j, Kraus.IsNormal (Aj j)) (hA : ∀ j, IsLeftCanonical (Aj j))
-    {σ : (j : Fin b) → Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ} (hσ : ∀ j, (σ j).PosDef)
-    (htr : ∀ j, (σ j).trace = 1) (hfix : ∀ j, Kraus.mapLM (Aj j) (σ j) = σ j)
-    {lam₂ : ℂ} (hl : ‖lam₂‖ < 1)
-    (hlam : ∀ j μ', Module.End.HasEigenvalue (Kraus.mapLM (Aj j)) μ' →
-      μ' ≠ 1 → ‖μ'‖ ≤ ‖lam₂‖)
-    (hmix : ∀ j j', j ≠ j' → ∀ μ', Module.End.HasEigenvalue (Kraus.mixedMapLM (Aj j) (Aj j')) μ' →
-      ‖μ'‖ ≤ ‖lam₂‖)
-    {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ < 1) (j : Fin b) :
-    ∃ C : ℝ, 0 < C ∧ ∀ (q M : ℕ) [NeZero M], q ≠ 0 →
-      ‖mpvOverlap (polarPosTensor (Kraus.block (blockSum Aj ι fun _ => 1) q))
-          (fixedPointTensor (embeddedBlockState (ι j) (σ j))) M - 1‖ ≤
-        C * (M * Real.exp (-γ / correlationLength lam₂) ^ q) *
-          Real.exp (C * (M * Real.exp (-γ / correlationLength lam₂) ^ q)) := by
-  obtain ⟨K₁, hK₁, hpos⟩ := exists_norm_polarPos_block_blockSum_sub_le hι hdisj hN hA hσ
-    htr hfix hl hlam hmix hγ0 hγ
-  obtain ⟨C₀, hC₀, hgen⟩ := exists_norm_mpvOverlap_sub_pow_le_of_norm_sub_blockSumPosLimit_le hι
-    hdisj (fun j => (hσ j).posSemidef) htr j
-  refine ⟨C₀ * K₁ + 1, by positivity, fun q M _ hq => ?_⟩
-  set x := Real.exp (-γ / correlationLength lam₂)
-  have h := hgen (fun _ => 1) (fun _ => zero_le_one) le_rfl _ (K₁ * x ^ q) M
-    (by simpa using hpos q hq)
-  simp only [Complex.ofReal_one, one_pow] at h
-  have hu : 0 ≤ (M : ℝ) * x ^ q := by positivity
-  have hre : C₀ * (M * (K₁ * x ^ q)) = C₀ * K₁ * (M * x ^ q) := by ring
-  calc _ ≤ C₀ * (M * (K₁ * x ^ q)) * Real.exp (C₀ * (M * (K₁ * x ^ q))) := h
-    _ = C₀ * K₁ * (M * x ^ q) * Real.exp (C₀ * K₁ * (M * x ^ q)) := by rw [hre]
-    _ ≤ (C₀ * K₁ + 1) * (M * x ^ q) * Real.exp ((C₀ * K₁ + 1) * (M * x ^ q)) := by
-        have h1 : C₀ * K₁ ≤ C₀ * K₁ + 1 := (lt_add_one _).le
-        exact mul_mul_exp_mul_le (by positivity) hu h1 h1
-
-/-! ### Overlaps of distinct blocks and the norm of the target -/
 
 open scoped Matrix.Norms.L2Operator in
 /-- **Decay of the overlaps of distinct blocks.** In the setting of
@@ -606,64 +405,5 @@ theorem exists_abs_sum_norm_sq_sum_mpv_sub_le
           mul_le_mul (hc1 j k) (hob j k (Ne.symm (Finset.ne_of_mem_erase hk)) N)
             (norm_nonneg _) (sq_nonneg R)
       _ = R ^ 2 * Ko j k * x ^ N := by ring
-
-/-- **The norm of the target with weights.** In the setting of
-`exists_norm_gram_block_blockSum_sub_le`, with `0 < γ < 1`, there is `K` such that for all
-weights `μⱼ` with `|μⱼ| ≤ 1` the periodic state of the direct sum `⊕ⱼ μⱼ A_j` on `N ≥ 1` sites
-satisfies `|‖φ_N‖² - ∑ⱼ |μⱼ^N|²| ≤ K e^{-γ N/ξ}`: it is `∑ⱼ μⱼ^N |φ_N(A_j)⟩` (`mpv_blockSum`),
-and `exists_abs_sum_norm_sq_sum_mpv_sub_le` applies with `R = 1`.
-
-arXiv:2307.01696, Supplemental Material, proof of Lemma 1'(ii): the bound on
-`|c_N²/\tilde c_N² - 1|`, with `\tilde c_N² = ∑ⱼ |βⱼ|²` and `βⱼ = μⱼ^N` (eq. (S4) for
-multiplicity one). -/
-theorem exists_abs_norm_mpvState_blockSum_weight_sq_sub_le
-    (hι : ∀ j, Function.Injective (ι j)) (hdisj : ∀ j j', j ≠ j' → ∀ a a', ι j a ≠ ι j' a')
-    (hN : ∀ j, Kraus.IsNormal (Aj j)) (hA : ∀ j, IsLeftCanonical (Aj j))
-    {σ : (j : Fin b) → Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ} (hσ : ∀ j, (σ j).PosDef)
-    (htr : ∀ j, (σ j).trace = 1) (hfix : ∀ j, Kraus.mapLM (Aj j) (σ j) = σ j)
-    {lam₂ : ℂ} (hl : ‖lam₂‖ < 1)
-    (hlam : ∀ j μ', Module.End.HasEigenvalue (Kraus.mapLM (Aj j)) μ' →
-      μ' ≠ 1 → ‖μ'‖ ≤ ‖lam₂‖)
-    (hmix : ∀ j j', j ≠ j' → ∀ μ', Module.End.HasEigenvalue (Kraus.mixedMapLM (Aj j) (Aj j')) μ' →
-      ‖μ'‖ ≤ ‖lam₂‖)
-    {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ < 1) :
-    ∃ K : ℝ, 0 ≤ K ∧ ∀ μ : Fin b → ℂ, (∀ j, ‖μ j‖ ≤ 1) → ∀ N : ℕ, N ≠ 0 →
-      |‖mpvState (blockSum Aj ι μ) N‖ ^ 2 - ∑ j, ‖μ j ^ N‖ ^ 2| ≤
-        K * Real.exp (-γ / correlationLength lam₂) ^ N := by
-  obtain ⟨K, hK, h⟩ := exists_abs_sum_norm_sq_sum_mpv_sub_le hN hA hσ htr hfix hl hlam hmix hγ0 hγ
-  refine ⟨K, hK, fun μ hμ N hN0 => ?_⟩
-  have h' := h 1 (fun j => μ j ^ N)
-    (fun j => by rw [norm_pow]; exact pow_le_one₀ (norm_nonneg _) (hμ j)) N
-  rw [one_pow, one_mul] at h'
-  rw [EuclideanSpace.norm_sq_eq]
-  simpa only [mpvState_apply, mpv_blockSum hι hdisj μ hN0] using h'
-
-/-- **The norm of the target.** In the setting of `exists_norm_gram_block_blockSum_sub_le`,
-with `0 < γ < 1`, the periodic state of the direct sum with unit weights on `N ≥ 1` sites
-satisfies `|‖φ_N‖² - b| ≤ K e^{-γ N/ξ}`: its squared norm is `∑ⱼ ∑ₖ ⟨φ_N(A_j)|φ_N(A_k)⟩`, the
-diagonal terms are `1` up to the normalization of the normal case
-(`exists_abs_norm_mpvState_sq_sub_one_le`), and the others decay at the rate of the mixed
-transfer maps (`exists_abs_norm_mpvState_blockSum_weight_sq_sub_le` at unit weights).
-
-arXiv:2307.01696, Supplemental Material, proof of Lemma 1'(ii): the bound on
-`|c_N²/\tilde c_N² - 1|`. -/
-theorem exists_abs_norm_mpvState_blockSum_sq_sub_le
-    (hι : ∀ j, Function.Injective (ι j)) (hdisj : ∀ j j', j ≠ j' → ∀ a a', ι j a ≠ ι j' a')
-    (hN : ∀ j, Kraus.IsNormal (Aj j)) (hA : ∀ j, IsLeftCanonical (Aj j))
-    {σ : (j : Fin b) → Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ} (hσ : ∀ j, (σ j).PosDef)
-    (htr : ∀ j, (σ j).trace = 1) (hfix : ∀ j, Kraus.mapLM (Aj j) (σ j) = σ j)
-    {lam₂ : ℂ} (hl : ‖lam₂‖ < 1)
-    (hlam : ∀ j μ', Module.End.HasEigenvalue (Kraus.mapLM (Aj j)) μ' →
-      μ' ≠ 1 → ‖μ'‖ ≤ ‖lam₂‖)
-    (hmix : ∀ j j', j ≠ j' → ∀ μ', Module.End.HasEigenvalue (Kraus.mixedMapLM (Aj j) (Aj j')) μ' →
-      ‖μ'‖ ≤ ‖lam₂‖)
-    {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ < 1) :
-    ∃ K : ℝ, 0 ≤ K ∧ ∀ N : ℕ, N ≠ 0 →
-      |‖mpvState (blockSum Aj ι fun _ => 1) N‖ ^ 2 - b| ≤
-        K * Real.exp (-γ / correlationLength lam₂) ^ N := by
-  obtain ⟨K, hK, h⟩ := exists_abs_norm_mpvState_blockSum_weight_sq_sub_le hι hdisj hN hA hσ htr
-    hfix hl hlam hmix hγ0 hγ
-  exact ⟨K, hK, fun N hN0 => by simpa only [one_pow, norm_one, Finset.sum_const, Finset.card_univ,
-    Fintype.card_fin, nsmul_eq_mul, mul_one] using h (fun _ => 1) (fun _ => norm_one.le) N hN0⟩
 
 end MPSTensor

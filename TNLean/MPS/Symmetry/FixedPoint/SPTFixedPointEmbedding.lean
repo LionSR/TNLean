@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Unitary.MatrixCoordinateInclusion
-import TNLean.MPS.Symmetry.FixedPoint.SPTFixedPoint
-import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
-import TNLean.MPS.Tensor.Physical.PhysicalRotation
+module
+
+public import QICLean.Algebra.Unitary.MatrixCoordinateInclusion
+public import TNLean.MPS.Symmetry.FixedPoint.SPTFixedPoint
+public import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
+public import TNLean.MPS.Tensor.Physical.PhysicalRotation
 
 /-!
 # Coordinate embeddings of the fixed-point physical space
@@ -16,6 +18,8 @@ label the physical matrix units. The resulting physical map is isometric
 and preserves injectivity. These are the endpoint inclusions in
 arXiv:1010.3732, Section II.F.2, equation `eq:1d-sym:jointsym`.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

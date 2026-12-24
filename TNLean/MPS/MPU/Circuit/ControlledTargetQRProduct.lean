@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.ControlledTargetQRExactSchedule
-import QICLean.Analysis.Norm.BlockDiagonalNorm
-import QICLean.Analysis.Norm.L2OpNormReindex
-import TNLean.MPS.MPU.Circuit.ControlledTargetAngles
+module
+
+public import TNLean.MPS.MPU.Circuit.ControlledTargetQRExactSchedule
+public import QICLean.Analysis.Norm.BlockDiagonalNorm
+public import QICLean.Analysis.Norm.L2OpNormReindex
+public import TNLean.MPS.MPU.Circuit.ControlledTargetAngles
 
 /-!
 # Uniform product error for the scheduled QR gates
@@ -19,6 +21,7 @@ Source: Proposition `prop:controlled-approx` of
 `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`.
 -/
 
+@[expose] public section
 
 open Matrix QuantumCircuit Std.Sat
 open scoped Std.Sat.AIG Matrix.Norms.L2Operator

@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.IndexInduction
-import TNLean.MPS.MPDO.Coefficients.LengthIndependentCoefficients
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.RingTheory.Nilpotent.Basic
-import TNLean.MPS.Operator.DensityOperator.ZCL
+module
+
+public import QICLean.Algebra.Combinatorics.IndexInduction
+public import TNLean.MPS.MPDO.Coefficients.LengthIndependentCoefficients
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.RingTheory.Nilpotent.Basic
+public import TNLean.MPS.Operator.DensityOperator.ZCL
 
 /-!
 # A rescaling-stable length-dependent coefficient family
@@ -99,6 +101,8 @@ letters entangle bra- and ket-side labels, so no purification tensor exists.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Theorem 4.14 and lines 995--1010
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder Kronecker
 
@@ -367,30 +371,6 @@ under `bondEquiv`. -/
     bondBit2 k = (bondEquiv.symm k).2 := by
   fin_cases k <;> rfl
 
-/-- The entrywise positive square root of `wMat` (`coeff_sq_eq_wMat`).  The
-values `4/5` and `3/5` are the scaling factors already encoded in the
-letter matrices `A`: `coeff' i j` is the unique nonzero entry of the
-letter supported on the matrix unit `E_{ij}`, namely `4/5` for the
-diagonal letters `A 0`, `A 1` and `3/5` for the off-diagonal letters
-`A 2`, `A 3`; the consistency check `A_entry_eq_coeff'` ties these values
-back to `A`.
-
-Project example; not from CPSV16. -/
-def coeff' : Fin 2 → Fin 2 → ℂ
-  | 0, 0 => 4/5
-  | 0, 1 => 3/5
-  | 1, 0 => 3/5
-  | 1, 1 => 4/5
-
-/-- Consistency of the explicit values in `coeff'` with the letter
-matrices `A`: every nonzero entry of every letter `A a` at position
-`(r, c)` equals `coeff' r c`.
-
-Project example; not from CPSV16. -/
-lemma A_entry_eq_coeff' {a : Fin 4} {r c : Fin 2} (h : A a r c ≠ 0) :
-    A a r c = coeff' r c := by
-  fin_cases a <;> fin_cases r <;> fin_cases c <;> simp_all [A, coeff']
-
 /-- The cyclic bond-matching condition on a physical-index string
 `p : Fin N → Fin 4`: the second bit of each letter equals the first bit of
 the next letter around the ring (`bondBit2 (p n) = bondBit1 (p (n + 1))`, with the
@@ -578,10 +558,6 @@ string: `(φ N p) n = bondBit1 (p n)`.  In the planned factorization it pulls
 
 Project example; not from CPSV16. -/
 def φ (N : ℕ) (p : Fin N → Fin 4) : Fin N → Fin 2 := fun n => bondBit1 (p n)
-
-/-- `wMat` is the entrywise square of `coeff'`. -/
-lemma coeff_sq_eq_wMat (i j : Fin 2) : (coeff' i j)^2 = wMat i j := by
-  fin_cases i <;> fin_cases j <;> norm_num [coeff', wMat]
 
 /-! ### The entrywise formula for `mpo R N` and `IsMPDO R` -/
 

@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Word.OrderedProduct
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorBondTwoSite
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductRealization
-import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
-import TNLean.MPS.Tensor.CyclicWindowIndex
+module
+
+public import QICLean.Algebra.Word.OrderedProduct
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorBondTwoSite
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductRealization
+public import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
+public import TNLean.MPS.Tensor.CyclicWindowIndex
 
 /-!
 # Physical transport of the sector product realization
@@ -48,6 +50,8 @@ the neighboring operators as hypotheses. The source-faithful implication is
 `MPOTensor.nonempty_commutingForm_of_isSAL`; see
 `docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`.
 -/
+
+@[expose] public section
 
 section
 

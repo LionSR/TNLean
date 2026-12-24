@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.GroundSpace.GroundSpace
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.InnerProductSpace.Positive
-import Mathlib.Tactic.Ring
-import QICLean.Analysis.Order.PosSemidefCommute
+module
+
+public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.InnerProductSpace.Positive
+public import Mathlib.Tactic.Ring
+public import QICLean.Analysis.Order.PosSemidefCommute
 
 /-!
 # The \(\ell^2\) pairing of coefficient vectors
@@ -32,6 +34,8 @@ overlapping one-dimensional windows (`eq_zero_of_overlapping_one_dimensional_sec
 * `MPSTensor.nonneg_of_hasEigenvalue_of_isPositive_conj`
 * `MPSTensor.eq_zero_of_overlapping_one_dimensional_sections`
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace ComplexConjugate ComplexOrder
 

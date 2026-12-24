@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Real.PowerExponential
-import QICLean.Entropy.VonNeumann.LeadingWeights
-import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.ChainBootstrap
-import TNLean.MPS.Tensor.VaryingBond.SequentialTruncation
+module
+
+public import QICLean.Analysis.Real.PowerExponential
+public import QICLean.Entropy.VonNeumann.LeadingWeights
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.ChainBootstrap
+public import TNLean.MPS.Tensor.VaryingBond.SequentialTruncation
 
 /-!
 # Matrix product state approximation from the decay of the Schmidt tail
@@ -29,6 +31,8 @@ sequential truncation `‖Φ - ψ‖² ≤ ∑_k ε_k`. Documented in
 the geometric tail bound is available only at even exponents. Documented in
 <https://sirui-lu.com/QICLean/paper-gaps/hastings07_schmidt_tail_constant.pdf>.
 -/
+
+@[expose] public section
 
 open Matrix Real
 open scoped InnerProductSpace Matrix.Norms.L2Operator ComplexOrder

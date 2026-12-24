@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Sites.Placement.PlaceAlong
-import TNLean.PEPS.ParentHamiltonian.Filtered.CircuitBell
-import TNLean.PEPS.ParentHamiltonian.GibbsPurification
+module
+
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
+public import TNLean.PEPS.ParentHamiltonian.Filtered.CircuitBell
+public import TNLean.PEPS.ParentHamiltonian.GibbsPurification
 
 /-!
 # Preparation of Gibbs states of commuting Hamiltonians
@@ -23,6 +25,8 @@ marginal `e^{-β H} / tr e^{-β H}` on the system sites, and it is prepared by a
 * `Gibbs.systemMarginal_filteredState` — Eq. (4) for the prepared state.
 * `Gibbs.exists_preparation_gateCount`, `Gibbs.exists_preparation_depth` — Eqs. (1), (2).
 -/
+
+@[expose] public section
 
 open Matrix ManyBody NormedSpace TNLean.PEPS.Bell TNLean.PEPS.CommutingFilters
 open scoped ComplexOrder MatrixOrder Matrix.Norms.L2Operator
@@ -142,7 +146,7 @@ private theorem filtered_pairConfig (K : Matrix (V → Fin d) (V → Fin d) ℂ)
     · rfl
     · exact v.elim
 
-private def pairEquiv : (V → Fin d) × (V → Fin d) ≃ Registers V Empty d where
+def pairEquiv : (V → Fin d) × (V → Fin d) ≃ Registers V Empty d where
   toFun p := pairConfig p.1 p.2
   invFun x := (fun v ↦ x (.inl (v, false)), fun v ↦ x (.inl (v, true)))
   left_inv _ := rfl

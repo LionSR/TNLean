@@ -3,19 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Data.Fin.VecNotation
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
-import QICLean.Spectral.Filter.EnergyTruncation
-import QICLean.ManyBody.Hamiltonian.DisjointRegionalGround
-import QICLean.ManyBody.Hamiltonian.Chain.RegionalTruncation
-import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
-import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
-import QICLean.Spectral.LowEnergy.Cluster
-import QICLean.Analysis.Order.LowEnergyPerturbation
-import QICLean.Analysis.Real.ExplicitThresholds
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
+public import QICLean.Spectral.Filter.EnergyTruncation
+public import QICLean.ManyBody.Hamiltonian.DisjointRegionalGround
+public import QICLean.ManyBody.Hamiltonian.Chain.RegionalTruncation
+public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+public import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
+public import QICLean.Spectral.LowEnergy.Cluster
+public import QICLean.Analysis.Order.LowEnergyPerturbation
+public import QICLean.Analysis.Real.ExplicitThresholds
 
 /-!
 # Five-region clipping at an independent energy cutoff
@@ -51,6 +53,8 @@ the capped gap. This supports ALVV, arXiv:1602.08828v2,
 original ground space with the closed-cutoff convention documented at
 https://sirui-lu.com/QICLean/paper-gaps/alvv16_spectral_projector_boundary.pdf.
 -/
+
+@[expose] public section
 
 section
 

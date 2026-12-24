@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Injective.VirtualBondGroundSpace
-import QICLean.ManyBody.Dynamics.Interaction
-import QICLean.ManyBody.Sites.Placement.Basic
-import QICLean.Channel.Schmidt.MaximalOverlap
-import QICLean.Analysis.Exponential.TraceExponentialPerturbation
-import QICLean.Probability.Concentration.MatrixCumulantSubadditivity
-import Mathlib.LinearAlgebra.Matrix.Vec
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Injective.VirtualBondGroundSpace
+public import QICLean.ManyBody.Dynamics.Interaction
+public import QICLean.ManyBody.Sites.Placement.Basic
+public import QICLean.Channel.Schmidt.MaximalOverlap
+public import QICLean.Analysis.Exponential.TraceExponentialPerturbation
+public import QICLean.Probability.Concentration.MatrixCumulantSubadditivity
+public import Mathlib.LinearAlgebra.Matrix.Vec
 
 /-!
 # The Gibbs marginal of a filtered Bell product
@@ -18,6 +20,8 @@ Ge, Molnár and Cirac, [arXiv:1508.00570v2](https://arxiv.org/pdf/1508.00570),
 p. 2, Eqs. (3) and (4). The global purification identity holds for every Hermitian
 Hamiltonian. Only the factorization into local filters uses commutation.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody NormedSpace
 open scoped ComplexOrder MatrixOrder Kronecker Matrix.Norms.L2Operator

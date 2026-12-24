@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.ResidualBoundaryGram
-import QICLean.Analysis.Calculus.NeumannInverse
+module
+
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.ResidualBoundaryGram
+public import QICLean.Analysis.Calculus.NeumannInverse
+
 /-!
 # Supported inverses of correlated residual Gram operators
 
@@ -30,6 +33,8 @@ finite-dimensional intermediate estimates for Nachtergaele,
 arXiv:cond-mat/9410110, Lemma commutation (ii), lines 2442--2531;
 they do not assert the three-interval projection defect or a spectral gap.
 -/
+
+@[expose] public section
 
 open scoped Kronecker Matrix InnerProductSpace Matrix.Norms.Frobenius ComplexOrder
 namespace MPSTensor
@@ -573,4 +578,3 @@ theorem residualBoundaryGramInverse_sub_limit_tendsto_zero
     (N i) (r i) (hGram (r i)) hi.le
 
 end Kraus.HasComplementaryFixedPointGap
-

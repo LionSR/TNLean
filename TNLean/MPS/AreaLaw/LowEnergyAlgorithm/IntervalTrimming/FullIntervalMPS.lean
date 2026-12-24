@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalCollectiveTrimming
-import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
-import TNLean.MPS.AreaLaw.ViableSet.Basic
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalCollectiveTrimming
+public import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
+public import TNLean.MPS.AreaLaw.ViableSet.Basic
 
 /-!
 # Native matrix product states from full-interval generators
@@ -22,6 +24,8 @@ merge analysis, lines 1777–1817. The finite-span argument is LVV13,
 arXiv:1307.5143v1, Claim `c:2`, lines 520–527. No new area law or independent
 MPS approximation theorem is used.
 -/
+
+@[expose] public section
 
 open ManyBody (interval interval_zero_eq_univ mem_interval)
 open ManyBody (cutMatrix)

@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Algebra.Group.Commute.Hom
-import Mathlib.Algebra.Group.Action.Prod
-import Mathlib.GroupTheory.GroupAction.ConjAct
-import Mathlib.Data.Fintype.Quotient
-import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
-import Mathlib.SetTheory.Cardinal.Finite
+module
+
+public import Mathlib.Algebra.Group.Commute.Hom
+public import Mathlib.Algebra.Group.Action.Prod
+public import Mathlib.GroupTheory.GroupAction.ConjAct
+public import Mathlib.Data.Fintype.Quotient
+public import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
+public import Mathlib.SetTheory.Cardinal.Finite
 
 /-!
 # Pair-conjugacy classes of virtual closures
@@ -32,6 +34,8 @@ each pair has a functional that vanishes on every other class and not on its own
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS
 

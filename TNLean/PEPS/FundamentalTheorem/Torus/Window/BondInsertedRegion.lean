@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Torus.Window.EndPairBoundary
-import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.InsertedCoefficientExpansion
-import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.AbsorbedEquality
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Torus.Window.EndPairBoundary
+public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.InsertedCoefficientExpansion
+public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.AbsorbedEquality
 
 /-!
 # The bond insertion as a window deformed state
@@ -48,6 +50,8 @@ It also contains the following results.
   2296--2445 of `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964); the
   filled-in derivation in `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`, Steps 4--5.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 open scoped BigOperators Matrix

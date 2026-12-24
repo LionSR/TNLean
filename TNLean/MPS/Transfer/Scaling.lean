@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Order.ComplexPhasePositivity
-import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
-import TNLean.MPS.Tensor.Words.ScaledNormality
-import TNLean.MPS.Transfer.Irreducible.Periodic
-import QICLean.Spectral.Radius.SpectralRadius
+module
+
+public import QICLean.Analysis.Order.ComplexPhasePositivity
+public import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
+public import TNLean.MPS.Tensor.Words.ScaledNormality
+public import TNLean.MPS.Transfer.Irreducible.Periodic
+public import QICLean.Spectral.Radius.SpectralRadius
 
 /-!
 # Shared scaling lemmas for MPS tensors
@@ -15,6 +17,8 @@ import QICLean.Spectral.Radius.SpectralRadius
 This module collects the tensor-scaling identities that are used both by the
 canonical-form construction and by transfer-normalization arguments.
 -/
+
+@[expose] public section
 
 open MPTensor
 

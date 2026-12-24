@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepFrames
+module
+
+public import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepFrames
 
 /-!
 # Retired auxiliary sheets at their original copy labels
@@ -22,6 +24,8 @@ Source: the one-dimensional note, Part II, `part2b_mps_protocol.tex`, Constructi
 lines 248–276, especially the retained auxiliary registers at lines 271–272; Construction
 con:sweep, lines 329–342, and the terminal register distinction in Proposition prop:sweep.
 -/
+
+@[expose] public section
 
 open ManyBody (interval mem_interval)
 

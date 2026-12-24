@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Circuit.Party.Sheet.TaggedExchange
-import TNLean.PEPS.Approximation.Frames.SheetStack
-import TNLean.PEPS.Approximation.Frames.TwoSheetExchange
+module
+
+public import QICLean.Circuit.Party.Sheet.TaggedExchange
+public import TNLean.PEPS.Approximation.Frames.SheetStack
+public import TNLean.PEPS.Approximation.Frames.TwoSheetExchange
 
 /-!
 # The registers of two encoded frames and the two-sheet exchange
@@ -44,6 +46,8 @@ lines 485–515). This file writes both on the registers of the frames:
 * Polynomial-PEPS manuscript (September 24, 2026), proof of Lemma 6.6 `lem:exchange`,
   `05-frames.tex`, lines 481–561.
 -/
+
+@[expose] public section
 
 noncomputable section
 

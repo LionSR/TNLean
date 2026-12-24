@@ -3,21 +3,23 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.AKLT.AKLT
-import TNLean.MPS.Examples.AKLT.AKLTCorrelation
-import TNLean.MPS.Examples.AKLT.AKLTOpenBoundary
-import TNLean.MPS.Examples.AKLT.AKLTOpenPolynomialHamiltonian
-import TNLean.MPS.Examples.AKLT.AKLTOpenRecovery
-import TNLean.MPS.Examples.AKLT.AKLTParentHamiltonian
-import TNLean.MPS.Examples.AKLT.AKLTPhysicalStringOrder
-import TNLean.MPS.Examples.AKLT.AKLTPolynomialHamiltonian
-import TNLean.MPS.Examples.AKLT.AKLTReview
-import TNLean.MPS.Examples.AKLT.AKLTRotation
-import TNLean.MPS.Examples.AKLT.AKLTRotationCohomology
-import TNLean.MPS.Examples.AKLT.AKLTSpinSectors
-import TNLean.MPS.Examples.AKLT.AKLTStringOrder
-import TNLean.MPS.Examples.AKLT.AKLTTimeReversal
-import TNLean.MPS.Examples.AKLT.PeriodicStringExamples
+module
+
+public import TNLean.MPS.Examples.AKLT.AKLT
+public import TNLean.MPS.Examples.AKLT.AKLTCorrelation
+public import TNLean.MPS.Examples.AKLT.AKLTOpenBoundary
+public import TNLean.MPS.Examples.AKLT.AKLTOpenPolynomialHamiltonian
+public import TNLean.MPS.Examples.AKLT.AKLTOpenRecovery
+public import TNLean.MPS.Examples.AKLT.AKLTParentHamiltonian
+public import TNLean.MPS.Examples.AKLT.AKLTPhysicalStringOrder
+public import TNLean.MPS.Examples.AKLT.AKLTPolynomialHamiltonian
+public import TNLean.MPS.Examples.AKLT.AKLTReview
+public import TNLean.MPS.Examples.AKLT.AKLTRotation
+public import TNLean.MPS.Examples.AKLT.AKLTRotationCohomology
+public import TNLean.MPS.Examples.AKLT.AKLTSpinSectors
+public import TNLean.MPS.Examples.AKLT.AKLTStringOrder
+public import TNLean.MPS.Examples.AKLT.AKLTTimeReversal
+public import TNLean.MPS.Examples.AKLT.PeriodicStringExamples
 
 /-!
 # AKLT state

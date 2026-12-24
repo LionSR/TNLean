@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PingPongCoreMPO
-import Mathlib.Algebra.Polynomial.AlgebraMap
-import Mathlib.Data.Nat.Choose.Vandermonde
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PingPongCoreMPO
+public import Mathlib.Algebra.Polynomial.AlgebraMap
+public import Mathlib.Data.Nat.Choose.Vandermonde
 
 /-!
 # Exact midpoint operator Schmidt rank lower bound for the core Ping-Pong Hamiltonian
@@ -31,6 +33,8 @@ Supporting the `B ≥ 2` exponential refutation of ALVV, arXiv:1602.08828v2, Pro
 (`prop:Cheby-AGSP-eff`, lines 1311–1333); documented in
 `docs/paper-gaps/alvv16_chebyshev_middle_bond.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (interval mem_interval)
 open Matrix

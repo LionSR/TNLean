@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.DFinsupp
-import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
-import TNLean.MPS.Tensor.Physical.Blocking
-import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+module
+
+public import Mathlib.LinearAlgebra.DFinsupp
+public import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
+public import TNLean.MPS.Tensor.Physical.Blocking
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
 
 /-!
 # Boundary decompositions for block intersections
@@ -20,6 +22,8 @@ parent-Hamiltonian intersection argument.
 * arXiv:quant-ph/0608197, Theorem 12, proof lines 1430--1452.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2021], Section IV.C.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

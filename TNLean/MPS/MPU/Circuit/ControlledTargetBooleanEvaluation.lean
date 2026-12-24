@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Logic.Equiv.Basic
-import Mathlib.Logic.Function.Basic
-import Mathlib.Data.Fin.Basic
-import Std.Sat.AIG.Lemmas
-import TNLean.MPS.MPU.Circuit.ControlledTargetCleanup
-import QICLean.Circuit.Protocol.ZeroRegister.GateCount
-import QICLean.ManyBody.Sites.ConfigurationMap
+module
+
+public import Mathlib.Logic.Equiv.Basic
+public import Mathlib.Logic.Function.Basic
+public import Mathlib.Data.Fin.Basic
+public import Std.Sat.AIG.Lemmas
+public import TNLean.MPS.MPU.Circuit.ControlledTargetCleanup
+public import QICLean.Circuit.Protocol.ZeroRegister.GateCount
+public import QICLean.ManyBody.Sites.ConfigurationMap
 
 /-!
 # Reversible evaluation of a Boolean controller
@@ -26,6 +28,8 @@ Source: the computation and uncomputation in Proposition
 `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`.
 -/
 
+@[expose] public section
+
 open Std.Sat Matrix QuantumCircuit
 open scoped Std.Sat.AIG
 
@@ -35,7 +39,8 @@ namespace MPUCircuit
 abbrev AIGScratch {α : Type} [Hashable α] [DecidableEq α] (aig : AIG α) :=
   Fin aig.decls.size → Bool
 
-private def nodeValue {α : Type} [Hashable α] [DecidableEq α] (aig : AIG α) (input : α → Bool)
+/-- The value of node `i` from the values of the nodes before it. -/
+def nodeValue {α : Type} [Hashable α] [DecidableEq α] (aig : AIG α) (input : α → Bool)
     (i : Fin aig.decls.size) (s : AIGScratch aig) : Bool :=
   match h : aig.decls[i.val] with
   | .false => false

@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.Circuit.RingUnblock
-import TNLean.MPS.Preparation.Measurement.OverlappingMeasurementPreparation
-import TNLean.MPS.Preparation.Measurement.CoherentBlockTreePreparation
-import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
-import TNLean.MPS.CanonicalForm.BNTPresentation.RepresentativeAfterBlocking
+module
+
+public import TNLean.MPS.Preparation.Circuit.RingUnblock
+public import TNLean.MPS.Preparation.Measurement.OverlappingMeasurementPreparation
+public import TNLean.MPS.Preparation.Measurement.CoherentBlockTreePreparation
+public import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
+public import TNLean.MPS.CanonicalForm.BNTPresentation.RepresentativeAfterBlocking
 
 /-!
 # Measurement preparation of arbitrary translation-invariant MPS on original sites
@@ -47,6 +49,8 @@ normalization of the source presupposes. See
 * arXiv:1606.00608, Section II.C and Appendix A.
 * PGVWC07, Theorem 5 (periodic block decomposition).
 -/
+
+@[expose] public section
 
 open MPTensor Matrix MPSTensor QuantumCircuit
 open scoped BigOperators ComplexOrder InnerProductSpace
@@ -117,7 +121,7 @@ theorem exists_divisor_normal_sectors_fixedPoints {d D : ℕ} [NeZero d]
     CanonicalFormData.ofBlocks (fun j ↦ hsd _ _) μ' (fun j ↦ pow_ne_zero g (hμ _).ne') C hNormalC
   let ref := data.bntRefinement
   let P := ref.representativeSectorDecomposition
-  have hPnorm : ∀ j, IsNormalTensor (P.basis j) := ref.representativeNormal
+  have hPnorm : ∀ j, IsNormalTensor (P.basis j) := fun _ ↦ data.blocks_normal _
   have hPleft : ∀ j, IsLeftCanonical (P.basis j) := fun j ↦ hLeftC _
   have hPdim : ∀ j, 0 < P.basisDim j := fun j ↦ Nat.pos_of_ne_zero (hPnorm j).bondDim_ne_zero
   have hfixed : ∀ j, ∃ σ : Matrix (Fin (P.basisDim j)) (Fin (P.basisDim j)) ℂ,
@@ -132,8 +136,7 @@ theorem exists_divisor_normal_sectors_fixedPoints {d D : ℕ} [NeZero d]
     exact ⟨σ, hpos, hmem.2, hfix⟩
   choose σ hpos htr hfix using hfixed
   have hSameP : SameMPV₂Pos (toTensorFromBlocks μ' C) P.toTensor :=
-    ref.source_sameMPV₂Pos_groupedTensor.trans
-      ref.groupedTensor_sameMPV₂Pos_representativeSectorDecomposition
+    ref.sameMPV₂Pos_representativeSectorDecomposition
   have hblocked := sameMPV₂Pos_block_toTensorFromBlocks A μ blocks hSame g hg
   have hflat := sameMPV_toTensorFromBlocks_refinement (fun k ↦ μ (ι k) ^ g)
     (fun k ↦ Kraus.block (blocks (ι k)) g) m sd B hblock
@@ -142,7 +145,7 @@ theorem exists_divisor_normal_sectors_fixedPoints {d D : ℕ} [NeZero d]
     fun M _ hgcd x ↦ ?_⟩
   · let : NeZero (P.basisDim j) := ⟨(hPdim j).ne'⟩
     let : NeZero (P.basisDim k) := ⟨(hPdim k).ne'⟩
-    have hneq : BlocksNotGaugePhaseEquiv P.basis := ref.representativesNotEquiv
+    have hneq : BlocksNotGaugePhaseEquiv P.basis := data.phaseClasses.blocks_not_equiv
     refine mixedMap_eigenvalue_norm_lt_one_of_normal_inequivalent (P.basis j) (P.basis k)
       (hPnorm j).isNormal (hPnorm k).isNormal (hPleft j) (hPleft k) (fun h ↦ ?_) hz
     simpa only [eqRec_eq_cast] using hneq j k hjk h

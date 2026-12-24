@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.PVBS.PVBSMultiSpecies
+module
+
+public import TNLean.Algebra.InstanceShortcuts
+public import TNLean.MPS.Examples.PVBS.PVBSMultiSpecies
 
 /-!
 # Multi-Species PVBS Open-Chain Edge Bound States and Conjectured Gap Refutation
@@ -35,6 +38,8 @@ length `N ≥ 3`.
   Phys. Rev. B 86, 035149 (2012), arXiv:1112.4097, Section II, eqs. (1)–(8).
 -/
 
+@[expose] public section
+
 noncomputable section
 
 namespace MPSTensor
@@ -47,18 +52,7 @@ open Equiv (swap)
 open Finset (univ)
 open EuclideanSpace (single)
 
-/-- A cached instance: `map_sum` and `map_zero` for a linear equivalence otherwise repeat a slow
-search for this instance at every use. -/
-private local instance (priority := high) addMonoidHomClass_linearEquiv {E F : Type*}
-    [AddCommMonoid E] [AddCommMonoid F] [Module ℂ E] [Module ℂ F] :
-    AddMonoidHomClass (E ≃ₗ[ℂ] F) E F where
-  map_add f := f.map_add
-  map_zero f := f.map_zero
-
-local notation "MSpace" => fun n N => EuclideanSpace ℂ (Cfg (n + 1) N)
-local notation "Hopen" => pvbsMultiOpenInteraction
-local notation "extP" => pvbsMultiExtParam
-local notation "extE" => pvbsMultiExtPhase
+open scoped PVBS
 
 variable {n : ℕ}
 

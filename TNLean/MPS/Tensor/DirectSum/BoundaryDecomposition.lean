@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.DependentBlockDiagonal
-import TNLean.MPS.Tensor.DirectSum.BlockAssembly
-import QICLean.Algebra.Matrix.MatrixTracePairing
+module
+
+public import QICLean.Algebra.Matrix.DependentBlockDiagonal
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import QICLean.Algebra.Matrix.MatrixTracePairing
 
 /-!
 # Virtual-boundary decomposition for finite block sums
@@ -20,6 +22,8 @@ corresponding covariance under an invertible virtual gauge.
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1606.00608,
   Appendix C.2, lines 1646--1665 and 1810--1825.
 -/
+
+@[expose] public section
 
 open MPTensor
 

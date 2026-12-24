@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Real.ComplexSqrt
-import TNLean.MPS.Operator.Periodic.LPDO
-import TNLean.MPS.MPDO.Purification.LocalPurificationRFP
+module
+
+public import QICLean.Analysis.Real.ComplexSqrt
+public import TNLean.MPS.Operator.Periodic.LPDO
+public import TNLean.MPS.MPDO.Purification.LocalPurificationRFP
 
 /-!
 # Corrected operator for CPSV16 Example 4.10
@@ -34,6 +36,8 @@ required by the Bell-pair network and by the entropy values printed at line 904.
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1606.00608, Example 4.10,
   lines 897--905.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 

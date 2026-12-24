@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Norm.FrobeniusHilbert
-import QICLean.Channel.Choi.RectangularChoi
-import QICLean.Analysis.Projection.InjectiveRangeProjector
-import QICLean.Kraus.Transfer
-import TNLean.Algebra.InstanceShortcuts
-import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
-import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
-import TNLean.MPS.Tensor.Words.WordSpan
-import QICLean.Kraus.MixedMap.Basic
+module
+
+public import QICLean.Analysis.Norm.FrobeniusHilbert
+public import QICLean.Channel.Choi.RectangularChoi
+public import QICLean.Analysis.Projection.InjectiveRangeProjector
+public import QICLean.Kraus.Transfer
+public import TNLean.Algebra.InstanceShortcuts
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+public import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
+public import TNLean.MPS.Tensor.Words.WordSpan
+public import QICLean.Kraus.MixedMap.Basic
 
 /-!
 # Gram operators for MPS ground-space maps
@@ -20,6 +22,8 @@ This file realizes the boundary map \(\Gamma_L\) between finite-dimensional
 Hilbert spaces and identifies its Gram operator with the exact reshuffling of
 the Choi matrix of the iterated transfer map.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 
@@ -93,32 +97,6 @@ theorem injectiveRangeProjector_groundSpaceMapES_eq_starProjection
   rw [ContinuousLinearMap.injectiveRangeProjector_eq_starProjection]
   exact congrArg (fun K : Submodule ℂ (EuclideanSpace ℂ (Fin L → α)) => K.starProjection)
     (range_groundSpaceMapES A L)
-
-omit [DecidableEq α] in
-/-- If \(L₀ > 0\), \(A\) is \(L₀\)-block injective, and \(L \ge L₀\), then
-\[
-  P_{G_L^{\mathrm{ES}}(A)} = \Gamma_L^{\mathrm{ES}}
-    ((\Gamma_L^{\mathrm{ES}})^\dagger \Gamma_L^{\mathrm{ES}})^{-1}
-    (\Gamma_L^{\mathrm{ES}})^\dagger.
-\]
-Here the inverse is `ContinuousLinearMap.inverseGram`. This is the physical
-range projector, not the virtual `fixedPointProj`; it does not assert an
-overlapping-window estimate. -/
-theorem map_groundSpace_starProjection_eq_groundSpaceMapES_comp_inverseGram_comp_adjoint
-    (A : MPTensor α (Fin D)) {L₀ L : ℕ} (hL₀ : 0 < L₀)
-    (hInj : Kraus.IsNBlkInjective A L₀) (hL : L₀ ≤ L) :
-    ((groundSpace A L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap).starProjection =
-      (groundSpaceMapES A L).comp
-        ((ContinuousLinearMap.inverseGram (groundSpaceMapES A L)
-          (show Function.Injective (groundSpaceMapES A L) from
-            (WithLp.linearEquiv 2 ℂ (NSiteSpace α L)).symm.injective.comp
-              ((groundSpaceMap_injective_of_isNBlkInjective
-                (Kraus.isNBlkInjective_of_le hL₀ hInj hL)).comp
-                  (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)).symm.injective))).comp
-            (groundSpaceMapES A L).adjoint) := by
-  classical
-  exact (injectiveRangeProjector_groundSpaceMapES_eq_starProjection A L
-    (Kraus.isNBlkInjective_of_le hL₀ hInj hL)).symm
 
 end FrobeniusRealization
 

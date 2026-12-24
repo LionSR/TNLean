@@ -1,4 +1,4 @@
-\section{Supported projected relative evolution}
+\section{Projected relative evolution}
 
 \begin{definition}[The projected relative evolution]
     \label{def:qc_projected_relative_evolution}
@@ -6,56 +6,36 @@
         ManyBody.projectedRelativeEvolution_spec}
     \leanok
     \uses{def:qc_site_expectation}
-    In the setting of Lemma~\ref{thm:qc_supported_projected_relative_evolution}
-    below, the projected relative evolution of $H'$ against $H$ on $K$ is the
-    unique differentiable path $U$ with $U(0)=1$ and $U'(t)=iG_K(t)U(t)$. It is
-    unitary, acts on $K$, and satisfies the comparison estimate of that lemma.
+    Let $I$ be a finite set of sites, let $q\geq1$, let $K\subseteq I$, and let
+    $H'$ and $H$ be Hermitian operators on $(\C^q)^{\otimes I}$. Put
+    $G_K(t)=E_K(e^{itH'}(H'-H)e^{-itH'})$. The projected relative evolution of
+    $H'$ against $H$ on $K$ is the unique differentiable path $U$ with $U(0)=1$
+    and $U'(t)=iG_K(t)U(t)$. Each $U(t)$ is unitary and acts on $K$, and if
+    $\|e^{isH'}(H'-H)e^{-isH'}-G_K(s)\|\leq\varepsilon$ for all $s$ between $0$
+    and $t$, then $\|e^{itH'}e^{-itH}-U(t)\|\leq\varepsilon|t|$. This
+    is~\cite[``Projected relative evolution'']{QICLean2026Blueprint}, following
+    \cite{OpenAI2026PolynomialPEPS}.
 \end{definition}
 
-\begin{lemma}[Supported projected relative evolution]
-    \label{thm:qc_supported_projected_relative_evolution}
-    \lean{ManyBody.exists_supported_projected_relative_evolution}
+\begin{definition}[The projected propagators on disjoint regions]
+    \label{def:qc_disjoint_projected_propagator}
+    \lean{ManyBody.disjointProjectedPropagator,
+        ManyBody.disjointProjectedPropagator_spec}
     \leanok
-    \uses{def:qc_site_expectation,def:qc_projected_relative_evolution}
-    Following \cite{OpenAI2026PolynomialPEPS}, let $I$ be a finite set of
-    sites, let $q\geq1$, and let $K\subseteq I$, with empty site sets and
-    empty regions included.
-    Let $H'$ and $H$ be Hermitian operators on $(\C^q)^{\otimes I}$, and put
-    $G_K(t)=E_K(e^{itH'}(H'-H)e^{-itH'})$. There is a unique differentiable
-    path $U$ satisfying
+    \uses{def:qc_projected_relative_evolution}
+    Let $K_j$, $0\le j<m$, be pairwise disjoint sets of sites, and let $A,B_j$ be
+    Hermitian operators. The projected propagator $U_j$ on $K_j$ is the projected
+    relative evolution of $A$ against $A-B_j$ on $K_j$. If
+    $\|e^{isA}B_je^{-isA}-E_{K_j}(e^{isA}B_je^{-isA})\|\le\varepsilon_j$ for all
+    $j$ and all $s$ between $0$ and $t$, then
     \begin{align*}
-        U(0)  & =1,           \\
-        U'(t) & =iG_K(t)U(t).
+        \bigl\|e^{-it(A-\sum_jB_j)}-e^{-itA}U_0(t)\cdots U_{m-1}(t)\bigr\|
+        \le |t|\sum_j\varepsilon_j.
     \end{align*}
-    For every real $t$, the operator $U(t)$ is unitary and acts on $K$.
-    In addition, for any real $t,\varepsilon$, if
-    \begin{align*}
-        \|e^{isH'}(H'-H)e^{-isH'}-G_K(s)\|\leq\varepsilon
-    \end{align*}
-    for all $s$ between $0$ and $t$, then
-    \begin{align*}
-        \|e^{itH'}e^{-itH}-U(t)\|\leq\varepsilon |t|.
-    \end{align*}
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{lem:qc_site_expectation_properties,lem:al_site_expectation_order}
-    Because the expectation $E_K$ is complex linear, preserves Hermiticity,
-    and is a contraction in the operator norm, the theorem ``Projected
-    evolution approximates the explicit product'' in
-    \cite{QICLean2026Blueprint} constructs a unique unitary path $U$ with the
-    stated derivative and comparison estimate, since the derivative of
-    $e^{itH'}e^{-itH}$ has left generator $e^{itH'}(H'-H)e^{-itH'}$ and both
-    evolutions share the initial value $1$.
-
-    Since each $G_K(s)$ acts on $K$, every operator $B$ acting on $K^c$
-    commutes with $G_K(s)$ for all $s$. The theorem ``Commutation with the
-    evolution'' in \cite{QICLean2026Blueprint} then yields
-    $U(t)^*BU(t)=B$, so unitarity of $U(t)$ implies that $U(t)$ commutes with
-    $B$, and the commutant characterization of the supported-operator algebra
-    concludes that $U(t)$ acts on $K$ for every real time $t$.
-\end{proof}
-
+    This is~\cite[``Products of evolutions on disjoint regions'']{QICLean2026Blueprint},
+    the assembly of localized evolutions
+    of~\cite{Osborne2006Dynamics,Huang2015GroundState}.
+\end{definition}
 
 \begin{lemma}[Supported Gaussian averaging from projection estimates]
     \label{thm:qc_supported_gaussian_projection_bounds}
@@ -93,7 +73,7 @@
     of~\cite{OpenAI2026PolynomialPEPS,TNLean2026OneDimensional}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:qc_supported_projected_relative_evolution,lem:qc_site_expectation_properties}
+    \uses{def:qc_projected_relative_evolution}
     The projected relative-evolution theorem constructs $U$ from $H',H,B_g$.
     Its comparison bound gives
     $\|e^{itH'}e^{-itH}-U(t)\|\le\varepsilon_g|t|$ for $|t|\le T$.

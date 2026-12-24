@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.DependentBlockDiagonal
-import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureDecomposition
-import TNLean.MPS.CanonicalForm.Definitions
-import QICLean.Channel.Irreducible.InvariantProjection
-import QICLean.Kraus.Transfer
-import TNLean.MPS.Transfer.Scaling
-import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
-import QICLean.Channel.Irreducible.CollatzWielandt
-import QICLean.Channel.Irreducible.SpectralRadius
+module
+
+public import QICLean.Algebra.Matrix.DependentBlockDiagonal
+public import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureDecomposition
+public import TNLean.MPS.CanonicalForm.Definitions
+public import QICLean.Channel.Irreducible.InvariantProjection
+public import QICLean.Kraus.Transfer
+public import TNLean.MPS.Transfer.Scaling
+public import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
+public import QICLean.Channel.Irreducible.CollatzWielandt
+public import QICLean.Channel.Irreducible.SpectralRadius
 
 /-!
 # Spectral steps of the canonical-form sufficient condition
@@ -41,6 +43,8 @@ retains only the nonzero corners and the structural dimension bound `∑ₖ Dₖ
 The positive-length convention is recorded in
 `docs/paper-gaps/cpsv16_projector_closure_canonical_form.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -80,37 +84,6 @@ def HasNoPeriodicVectors {β : Type*} [Fintype β] [DecidableEq β]
     ρ.PosDef → 0 < r → Kraus.mapLM (ι := α) (n := Fin n) B ρ = (r : ℂ) • ρ →
     ∀ μ : ℂ, Module.End.HasEigenvalue (Kraus.mapLM (ι := α) (n := Fin n) B) μ →
       ‖μ‖ = r → μ = (r : ℂ)
-
-/-- Relabelling the bond space preserves the absence of nontrivial periodic vectors. -/
-theorem HasNoPeriodicVectors.reindexBond {β β' : Type*}
-    [Fintype β] [DecidableEq β] [Fintype β'] [DecidableEq β']
-    {A : MPTensor α β} (hA : HasNoPeriodicVectors A) (e : β' ≃ β) :
-    HasNoPeriodicVectors (fun i ↦ (A i).submatrix e e) := by
-  intro n V B ρ r hV hint hirr hρ hr hfix μ hμ hnorm
-  apply hA (V.submatrix e.symm id) B ρ r
-  · rw [Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv _ _ id e.symm id, hV]
-    rfl
-  · intro i
-    have hA_sub : A i = ((A i).submatrix e e).submatrix e.symm e.symm := by
-      ext r c; simp
-    calc
-      A i * V.submatrix e.symm id =
-          ((A i).submatrix e e).submatrix e.symm e.symm * V.submatrix e.symm id := by
-        rw [← hA_sub]
-      _ = ((A i).submatrix e e * V).submatrix e.symm id := by
-        rw [Matrix.submatrix_mul_equiv]
-      _ = (V * B i).submatrix e.symm id :=
-        congrArg (fun M ↦ M.submatrix e.symm id) (hint i)
-      _ = V.submatrix e.symm id * (B i).submatrix id id := by
-        rw [← Matrix.submatrix_mul_equiv _ _ e.symm (Equiv.refl (Fin n)) id]
-        rfl
-      _ = V.submatrix e.symm id * B i := rfl
-  · exact hirr
-  · exact hρ
-  · exact hr
-  · exact hfix
-  · exact hμ
-  · exact hnorm
 
 /-- Absence of nontrivial periodic vectors passes to an isometric corner.
 

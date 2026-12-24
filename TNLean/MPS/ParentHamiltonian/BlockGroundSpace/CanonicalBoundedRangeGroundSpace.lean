@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.CanonicalBlockGroundSpaceAtInjectivityLength
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockedGroundSpaceTransport
-import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
-import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
+module
+
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.CanonicalBlockGroundSpaceAtInjectivityLength
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockedGroundSpaceTransport
+public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
+public import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
 
 /-!
 # Uniform interaction range for canonical tensors on short rings
@@ -36,6 +38,8 @@ The two parent-Hamiltonian statements of arXiv:1606.00608, line 527, follow:
   after blocking at most \(3D^5\) sites, a nearest-neighbor parent Hamiltonian.
 -/
 
+@[expose] public section
+
 open MPTensor
 
 open scoped BigOperators
@@ -58,8 +62,10 @@ theorem
     ∃ S : ℕ, 0 < S ∧ S + 1 ≤ 3 * D ^ 5 ∧
       WordTupleSpanTop (fun j ↦ data.blocks (data.representativeIndex j)) S := by
   classical
-  exact IsBasisOfNormalTensors.exists_positive_wordTupleSpanTop_succ_le_three_cap_pow_five
-    (NeZero.pos D) data.sum_representative_dim_le data.bntRefinement.representativesBNT
+  have hBNT := data.isBasisOfNormalTensors_representatives
+  exact exists_wordTupleSpanTop_succ_le_three_mul_pow_five _
+    (fun j ↦ (hBNT.blocks_normal j).isNormal) (fun j ↦ data.dim_pos _)
+    hBNT.blocks_not_gaugePhaseEquiv (NeZero.pos D) data.sum_representative_dim_le
 
 variable [Nonempty α]
 
@@ -125,7 +131,7 @@ theorem _root_.MPTensor.IsCanonicalForm.exists_bnt_hasParentHamiltonianGroundSpa
   have : Nonempty α := Fintype.card_pos_iff.mp (by omega)
   let data := Classical.choice hA
   exact ⟨_, _, fun j ↦ data.blocks (data.representativeIndex j), 3 * D ^ 5,
-    data.bntRefinement.representativesBNT,
+    data.isBasisOfNormalTensors_representatives,
     Nat.mul_pos three_pos (Nat.pow_pos (NeZero.pos D)),
     sq_lt_pow_three_mul_pow_five hd (NeZero.pos D), le_rfl,
     fun _ hN ↦ data.ker_parentHamiltonian_eq_of_three_bondDim_pow_five_le le_rfl hN.le⟩
@@ -150,7 +156,7 @@ theorem _root_.MPTensor.CanonicalFormData.groundSpace_block_eq_iSup_representati
   apply Submodule.map_injective_of_injective
     (blockedConfigLinearIsometryEquiv (α := Fin d) L p).toLinearEquiv.injective
   refine (hmap A).trans ?_
-  rw [data.groundSpace_eq_iSup_representatives data.bntRefinement (Nat.mul_pos hL hp)]
+  rw [data.groundSpace_eq_iSup_representatives (Nat.mul_pos hL hp)]
   simp only [Submodule.map_iSup]
   exact iSup_congr fun j ↦ (hmap _).symm
 
@@ -181,7 +187,7 @@ theorem _root_.MPTensor.IsCanonicalForm.exists_bnt_blocked_hasNearestNeighborPar
   let B := fun j : Fin data.phaseClasses.g ↦ data.blocks (data.representativeIndex j)
   have hBNT : IsBasisOfNormalTensors A
       (fun j => ⟨data.dim (data.representativeIndex j), B j⟩) :=
-    data.bntRefinement.representativesBNT
+    data.isBasisOfNormalTensors_representatives
   obtain ⟨p, hp, hpBound, hSpan⟩ :=
     data.exists_positive_wordTupleSpanTop_succ_le_three_bondDim_pow_five
   refine ⟨_, _, B, hBNT, p, hp, by omega, hBNT.block hp, fun N hN ↦ ?_⟩
@@ -231,7 +237,7 @@ theorem _root_.MPTensor.IsCanonicalForm.exists_bnt_ker_sum_eq_of_bounded_range
     data.exists_positive_wordTupleSpanTop_succ_le_three_bondDim_pow_five
   refine ⟨data.phaseClasses.g, (fun j ↦ data.dim (data.representativeIndex j)),
     (fun j ↦ data.blocks (data.representativeIndex j)), S + 1,
-    data.bntRefinement.representativesBNT, by omega, hBound, ?_⟩
+    data.isBasisOfNormalTensors_representatives, by omega, hBound, ?_⟩
   exact fun {_L _N} _ hL hLN H hH hker ↦
     data.ker_sum_eq_of_wordTupleSpanTop hS hSpan hL hLN H hH hker
 

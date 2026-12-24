@@ -153,25 +153,9 @@ for the word $w$ with $i\in F$ appended on the right.
     \end{align}
 \end{proof}
 
-\begin{lemma}[Oscillation bounded by the initial norm]
-    \label{thm:al_channel_word_oscillation}
-    \uses{def:al_channel_word,def:qc_site_oscillation}
-    \lean{ManyBody.siteOscillation_spectatorRootChannelWord_bounds}
-    \leanok
-    If $0\le k_i\le\mathbb 1$ for all $i\in F$, then every finite word $w$,
-    $y\in I$, and $B_0$ satisfy $0\le d_y(B_w)\le2\|B_0\|$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:al_channel_word_norm,thm:qc_site_oscillation_bounds}
-    Lemmas~\ref{thm:qc_site_oscillation_bounds}
-    and~\ref{thm:al_channel_word_norm} give
-    $0\le d_y(B_w)\le2\|B_w\|\le2\|B_0\|$.
-\end{proof}
-
 If $q>0$ and $(B_0)_{ab}\in\mathcal A_S$ for all $a,b\in J$,
 then~(\ref{eq:al_word_empty}) and
-Lemma~\ref{thm:al_spectator_support_indicator} give
+Lemma~\cite[``Initial oscillation bounded by the support indicator'']{QICLean2026Blueprint} give
 \begin{align}
     \label{eq:al_word_initial_support}
     d_y(B_{\varnothing}) & =d_y(B_0)\le2\|B_0\|\mathbf1_S(y).
@@ -274,9 +258,10 @@ so $H_{\varnothing}=0$.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:al_channel_word_append,thm:al_spectator_support_indicator,thm:al_graph_extended_components,thm:al_graph_extended_real_value}
+    \uses{thm:al_channel_word_append, thm:al_graph_extended_components,
+        thm:al_graph_extended_real_value}
     Following \cite[\texttt{09-amplification.tex}, lines 161--188]{OpenAI2026AreaLaw},
-    set $f(w,y)=d_y(B_w)\ge0$. Lemma~\ref{thm:al_spectator_support_indicator}
+    set $f(w,y)=d_y(B_w)\ge0$. Lemma~\cite[``Initial oscillation bounded by the support indicator'']{QICLean2026Blueprint}
     gives $f(\varnothing,y)\le2\|B\|\mathbf1_S(y)$, and
     $B_{wi}=\mathcal E_i(B_w)$ turns~(\ref{eq:al_poisson_physical_increment})
     into

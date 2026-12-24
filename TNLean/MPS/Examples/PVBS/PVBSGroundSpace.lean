@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.PVBS.PVBS
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+module
+
+public import TNLean.MPS.Examples.PVBS.PVBS
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
 
 /-!
 # Open ground space of the one-species PVBS chain
@@ -19,6 +21,8 @@ and the geometric one-particle state on an open interval.
 - Bachmann and Nachtergaele, arXiv:1112.4097, Section II,
 equations (4), (6)–(8); arXiv:1212.3718, Section 2.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

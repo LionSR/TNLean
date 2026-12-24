@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Hermitian.OrthogonalProjection
-import QICLean.Channel.Irreducible.Basic
-import TNLean.MPS.MPDO.Fusion.BNTFusionTensorClause
-import TNLean.MPS.MPDO.Fusion.BlockedBNTFusionIsometries
-import TNLean.MPS.Operator.DensityOperator.ZCL
+module
+
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
+public import QICLean.Channel.Irreducible.Basic
+public import TNLean.MPS.MPDO.Fusion.BNTFusionTensorClause
+public import TNLean.MPS.MPDO.Fusion.BlockedBNTFusionIsometries
+public import TNLean.MPS.Operator.DensityOperator.ZCL
 
 /-!
 # The local projectors in the length-independent fusion form
@@ -51,6 +53,8 @@ decomposition are separate steps.
 
 * arXiv:1606.00608, lines 999--1016.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.ConnectedSetCount
-import TNLean.PEPS.ParentHamiltonian.Filtered.CircuitPreparation
+module
+
+public import Mathlib.Data.Fin.Tuple.Sort
+public import QICLean.Algebra.Combinatorics.ConnectedSetCount
+public import TNLean.PEPS.ParentHamiltonian.Filtered.CircuitPreparation
 
 /-!
 # Gate count and depth of the preparation of filtered states
@@ -26,6 +29,8 @@ lattice and the bound `d` of the local dimensions. These readings of the source 
 * `CommutingFilters.exists_preparation_gateCount` — Eq. (1).
 * `CommutingFilters.exists_preparation_depth` — Eqs. (1) and (2) by one circuit.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody QuantumCircuit
 open scoped ComplexOrder Matrix.Norms.L2Operator

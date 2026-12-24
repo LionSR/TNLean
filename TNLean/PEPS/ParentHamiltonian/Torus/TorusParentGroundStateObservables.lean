@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentGroundSpace
-import TNLean.PEPS.Injectivity.Entropy.TorusStripeLocalEquivalence
-import TNLean.PEPS.Injectivity.Entropy.RegularGInjectiveSimplyConnectedEntropy
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentGroundSpace
+public import TNLean.PEPS.Injectivity.Entropy.TorusStripeLocalEquivalence
+public import TNLean.PEPS.Injectivity.Entropy.RegularGInjectiveSimplyConnectedEntropy
 
 /-!
 # Local observables and entropy of every regular torus parent ground state
@@ -32,6 +34,8 @@ Theorem 6.7, Corollary 6.8, Theorem 6.9, and Corollary 6.10;
 local source lines 1995–2090 for the observable and entropy conclusions.
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 
 open scoped BigOperators Matrix ComplexOrder
@@ -42,8 +46,6 @@ variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {d : ℕ}
 
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 

@@ -83,36 +83,6 @@ bond dimension $D_{\mathrm{tot}}=\sum_j r_jD_j$.
     zero for every $k$, establishing the power-sum equality.
 \end{proof}
 
-\begin{lemma}[Representative dimensions are bounded by the total bond dimension]
-    \label{thm:sector_basis_dimension_le_total_dimension}
-    \lean{MPSTensor.SectorDecomposition.basisDim_le_totalDim}
-    \lean{MPSTensor.SectorDecomposition.basisCount_le_totalDim}
-    \leanok
-    \uses{def:sector_weight_data}
-    Let the representative $A_j$ have bond dimension $D_j$, and let $D$ be
-    the bond dimension of the flattened sector tensor. Then $D_j\leq D$.
-    If every $D_j$ is positive and there are $g$ representatives, then also
-    $g\leq D$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{def:sector_weight_data}
-    Since $r_j>0$, at least one copy of $A_j$ appears in the flattened copy
-    family; its dimension $D_j$ is one non-negative summand in the total
-    dimension, so $D_j\leq D$.
-
-    For the second assertion, every representative has multiplicity
-    $r_j\geq1$, and each copy has positive dimension $D_j>0$. Therefore
-    \begin{align}
-        g=\sum_j1
-        \leq\sum_j r_j
-        \leq\sum_j r_jD_j
-        =D.
-        \notag
-    \end{align}
-\end{proof}
-
 \begin{lemma}[Blocked sector coefficients and combined tensor]%
     \label{thm:sector_decomposition_block_tensor_mpv}
     \lean{MPSTensor.SectorDecomposition.coeff_block}
@@ -164,39 +134,6 @@ bond dimension $D_{\mathrm{tot}}=\sum_j r_jD_j$.
 \begin{proof}\leanok
     Evaluating both sides at each pair of matrix indices reduces the equality to
     the bijective enumeration of the finite phase-class quotient.
-\end{proof}
-
-\begin{definition}[Single-copy sector decomposition]
-    \label{def:trivial_sector_decomp}
-    \lean{MPSTensor.trivialSectorDecomp}
-    \leanok
-    \uses{def:sector_weight_data}
-    Given nonzero weights $(\mu_k)_{k=1}^r$ and blocks $(B_k)_{k=1}^r$, the
-    \emph{single-copy sector decomposition} has $r$ sectors, one basis block
-    $B_k$ per sector, multiplicity~$1$, and sector weight $\mu_k$. As a finite
-    sum,
-    \begin{align}
-        \sum_{k=1}^{r}\mu_k^{\,N}V^{(N)}(B_k)_\sigma
-         & =
-        V^{(N)}\!\left(\bigoplus_k\mu_kB_k\right)_\sigma.
-        \label{eq:canonical_single_copy_sector}
-    \end{align}
-\end{definition}
-
-\begin{lemma}[Single-copy sector decomposition preserves the represented family]
-    \label{lem:trivial_sector_decomp_same_mpv}
-    \lean{MPSTensor.sameMPV_trivialSectorDecomp}
-    \leanok
-    \uses{def:trivial_sector_decomp}
-    The single-copy sector decomposition of $(\mu_k,B_k)_k$ represents the same
-    MPS family as $\bigoplus_k\mu_kB_k$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:trivial_sector_decomp}
-    Expanding the sector decomposition gives the left-hand side of
-    (\ref{eq:canonical_single_copy_sector}), which is the finite block-sum
-    expression for $\bigoplus_k\mu_kB_k$.
 \end{proof}
 
 \begin{lemma}[Sector-decomposition coefficient is not eventually zero]

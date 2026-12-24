@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Filtered.BellPreparation
-import TNLean.PEPS.ParentHamiltonian.Filtered.CircuitBell
-import TNLean.PEPS.ParentHamiltonian.Filtered.InjectiveConstraints
-import TNLean.PEPS.ParentHamiltonian.Injective.PolarRepresentation
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Filtered.BellPreparation
+public import TNLean.PEPS.ParentHamiltonian.Filtered.CircuitBell
+public import TNLean.PEPS.ParentHamiltonian.Filtered.InjectiveConstraints
+public import TNLean.PEPS.ParentHamiltonian.Injective.PolarRepresentation
 
 /-!
 # Preparation of injective PEPS
@@ -26,6 +28,8 @@ filters and of the constraints follows.
 * `VertexBell.embedding_filteredState` — Eq. (3): the PEPS vector from the filtered Bell pairs.
 * `VertexBell.exists_preparation_gateCount`, `VertexBell.exists_preparation_depth` — Eqs. (1), (2).
 -/
+
+@[expose] public section
 
 open Matrix ManyBody TNLean.PEPS.CommutingFilters
 open scoped ComplexOrder MatrixOrder Matrix.Norms.L2Operator

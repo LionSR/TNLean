@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Filtered.AdiabaticPreparation
-import TNLean.PEPS.ParentHamiltonian.Filtered.GroundSpace
-import QICLean.ManyBody.Hamiltonian.SquareGap
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Filtered.AdiabaticPreparation
+public import TNLean.PEPS.ParentHamiltonian.Filtered.GroundSpace
+public import QICLean.ManyBody.Hamiltonian.SquareGap
 
 /-!
 # Adiabatic preparation of filtered Bell pairs
@@ -22,6 +24,8 @@ assumption of the source.
 * `CommutingFilters.bell_isGapped_unfiltered` — the gap of `∑ P_μ`.
 * `CommutingFilters.exists_bell_preparation` — the error of the algorithm for Eq. (3).
 -/
+
+@[expose] public section
 
 open Matrix ManyBody TNLean.PEPS.Bell
 open scoped ComplexOrder MatrixOrder Matrix.Norms.L2Operator

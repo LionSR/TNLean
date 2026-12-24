@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.Network.Defs
-import TNLean.Network.Party.PartyNetwork
-import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Data.Fintype.Pi
-import Mathlib.Data.Matrix.Diagonal
+module
+
+public import TNLean.PEPS.Tensor.Network.Defs
+public import TNLean.Network.Party.PartyNetwork
+public import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Matrix.Diagonal
 
 /-!
 # Routing a party network through a graph
@@ -50,6 +52,8 @@ Party networks and their coefficients are defined in `TNLean.Network.Party.Party
 * Polynomial-PEPS manuscript (Sept 24 2026), §8.3, the paragraph following Lemma 8.2
   `lem:routing` and equation `eq:final-bond`, `07-assembly.tex:164–177`.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Filtered.AdiabaticPreparation
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Filtered.AdiabaticPreparation
 
 /-!
 # The regions of the localized Hamiltonians
@@ -20,6 +22,8 @@ other `G_{n'}`. With `r = O(log^{1+α}(N/ε))` both numbers are polylogarithmic.
 * `CommutingFilters.card_localTerms_le` — the number of its terms.
 * `CommutingFilters.card_conflicts_le` — the number of overlapping supports.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 

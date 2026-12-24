@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Stationary.UpperTriangularSupport
-import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicBlockFamilyOpenParentGap
-import TNLean.MPS.ParentHamiltonian.Blocking.BlockedQuasiLocalFace
-import QICLean.Channel.Irreducible.Ergodicity
+module
+
+public import TNLean.MPS.ParentHamiltonian.Stationary.UpperTriangularSupport
+public import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicBlockFamilyOpenParentGap
+public import TNLean.MPS.ParentHamiltonian.Blocking.BlockedQuasiLocalFace
+public import QICLean.Channel.Irreducible.Ergodicity
 
 /-!
 # Translation averages of cyclic primitive sectors and periodic direct sums
@@ -35,7 +37,11 @@ Nachtergaele, arXiv:cond-mat/9410110, Section 3, equations (3.1)--(3.5), and
 Section 6, lines 2649--2675; DCCSP17, arXiv:1708.00029, Lemma bdcf.
 -/
 
+@[expose] public section
+
 open MPTensor SpinChain
+open SpinSystem (localInclusion quasiLocalObservable_localInclusion quasiLocalTranslation
+  quasiLocalTranslation_add quasiLocalTranslation_isometry)
 open scoped Matrix BigOperators ComplexOrder MatrixOrder
 
 namespace MPSTensor
@@ -89,7 +95,7 @@ theorem quasiLocalFunctional_eq_of_aligned_intervals [NeZero d] {L : ℕ} [NeZer
           quasiLocalIntervalObservable (Fin L → Fin d) a N
             (intervalCoordinates (Fin L → Fin d) a N (localInclusion hΛ Z)) := by
         change quasiLocalObservable (Fin L → Fin d) Λ Z = _
-        rw [← quasiLocalObservable_localInclusion (Fin L → Fin d) hΛ Z,
+        rw [← quasiLocalObservable_localInclusion (fun _ ↦ Fin L → Fin d) hΛ Z,
           quasiLocalIntervalObservable_apply, StarAlgEquiv.symm_apply_apply]
       change ((quasiLocalBlockingFunctional (Fin d) L).symm φ)
           (algebraicToQuasiLocal (Fin L → Fin d) (localObservable (Fin L → Fin d) Λ Z)) =
@@ -436,9 +442,9 @@ theorem periodic_cyclic_sector_shift_and_average [NeZero d] {m L : ℕ}
         (quasiLocalExpectation (B j) (hP j).norm (hP j).fixedPoint_psd
           (hP j).fixedPoint_is_fixed (hP j).trace_ne_zero)
     (∀ (j : Fin m) (Z : QuasiLocalAlgebra (Fin d)),
-      ω j (quasiLocalTranslation (Fin d) 1 Z) = ω (j - 1) Z) ∧
+      ω j (quasiLocalTranslation ℤ (Fin d) 1 Z) = ω (j - 1) Z) ∧
     (∀ (j : Fin m) (Z : QuasiLocalAlgebra (Fin d)),
-      (L : ℂ)⁻¹ * (∑ t : Fin L, ω j (quasiLocalTranslation (Fin d) (t.val : ℤ) Z)) =
+      (L : ℂ)⁻¹ * (∑ t : Fin L, ω j (quasiLocalTranslation ℤ (Fin d) (t.val : ℤ) Z)) =
         quasiLocalExpectation A (show ∑ s, (A s)ᴴ * A s = 1 from hA.leftCanonical)
           hρ₀.posSemidef hFix₀ (by rw [hTr₀]; exact one_ne_zero) Z) := by
   intro ω
@@ -526,18 +532,18 @@ theorem periodic_cyclic_sector_shift_and_average [NeZero d] {m L : ℕ}
       rw [Matrix.trace_mul_comm, ← Matrix.mul_assoc, hIso j, Matrix.one_mul]
     rw [htr, hTrans, physicalObservableTransfer_block_reindex, hYeq]
   have hShiftState : ∀ (j : Fin m) (Z : QuasiLocalAlgebra (Fin d)),
-      ω j (quasiLocalTranslation (Fin d) 1 Z) = ω (j - 1) Z := by
+      ω j (quasiLocalTranslation ℤ (Fin d) 1 Z) = ω (j - 1) Z := by
     intro j
     let τ₁ : QuasiLocalAlgebra (Fin d) →L[ℂ] QuasiLocalAlgebra (Fin d) :=
-      { toFun := quasiLocalTranslation (Fin d) 1
-        map_add' := (quasiLocalTranslation (Fin d) 1).map_add'
-        map_smul' := (quasiLocalTranslation (Fin d) 1).map_smul'
-        cont := (quasiLocalTranslation_isometry (Fin d) 1).continuous }
+      { toFun := quasiLocalTranslation ℤ (Fin d) 1
+        map_add' := (quasiLocalTranslation ℤ (Fin d) 1).map_add'
+        map_smul' := (quasiLocalTranslation ℤ (Fin d) 1).map_smul'
+        cont := (quasiLocalTranslation_isometry ℤ (Fin d) 1).continuous }
     let φ : QuasiLocalAlgebra (Fin d) →L[ℂ] ℂ := (ω j).comp τ₁
     have hEq : φ = ω (j - 1) := by
       refine quasiLocalFunctional_eq_of_aligned_intervals (L := L) φ (ω (j - 1)) ?_
       intro a N Y
-      change ω j (quasiLocalTranslation (Fin d) 1
+      change ω j (quasiLocalTranslation ℤ (Fin d) 1
         (quasiLocalIntervalObservable (Fin d) (a * L) (N * L) Y)) = _
       rw [quasiLocalTranslation_quasiLocalIntervalObservable_eq]
       have hBulkObs :
@@ -586,7 +592,7 @@ theorem periodic_cyclic_sector_shift_and_average [NeZero d] {m L : ℕ}
       quasiLocalExpectation_quasiLocalIntervalObservable, observableInsertionExpectation,
       hTr₀, div_one]
   have hShiftNat : ∀ (n : ℕ) (j : Fin m) (Z : QuasiLocalAlgebra (Fin d)),
-      ω j (quasiLocalTranslation (Fin d) (n : ℤ) Z) = ω (j - n • (1 : Fin m)) Z := by
+      ω j (quasiLocalTranslation ℤ (Fin d) (n : ℤ) Z) = ω (j - n • (1 : Fin m)) Z := by
     intro n
     induction n with
     | zero =>
@@ -594,8 +600,8 @@ theorem periodic_cyclic_sector_shift_and_average [NeZero d] {m L : ℕ}
       simp
     | succ n ih =>
       intro j Z
-      have hcomp : quasiLocalTranslation (Fin d) ((n + 1 : ℕ) : ℤ) Z =
-          quasiLocalTranslation (Fin d) 1 (quasiLocalTranslation (Fin d) (n : ℤ) Z) := by
+      have hcomp : quasiLocalTranslation ℤ (Fin d) ((n + 1 : ℕ) : ℤ) Z =
+          quasiLocalTranslation ℤ (Fin d) 1 (quasiLocalTranslation ℤ (Fin d) (n : ℤ) Z) := by
         rw [Nat.cast_succ, ← quasiLocalTranslation_add]
         rfl
       rw [hcomp, hShiftState, ih, succ_nsmul, sub_sub, add_comm (1 : Fin m)]

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.IdentityPlusZString.Literal
-import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
+module
+
+public import TNLean.MPS.Examples.IdentityPlusZString.Literal
+public import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
 
 /-!
 # The density-normalized channel fixed point of CPSV16 Example 4.12
@@ -47,6 +49,8 @@ Applies to `Mhat`, `mpo_Mhat`, `mpo_Mhat_eq_normalizedMPO_M`, `trace_mpo_Mhat`,
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1606.00608, Definition 4.1,
   lines 638--660, and Example 4.12, lines 932--939.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 

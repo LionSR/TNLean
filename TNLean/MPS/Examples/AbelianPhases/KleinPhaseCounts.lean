@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.AbelianPhases.CyclicTwoPhaseCounts
-import QICLean.Algebra.Cohomology.KleinCocycleCompleteness
+module
+
+public import TNLean.MPS.Examples.AbelianPhases.CyclicTwoPhaseCounts
+public import QICLean.Algebra.Cohomology.KleinCocycleCompleteness
 
 /-!
 # Exact MPO-symmetric phase counts for `ℤ₂ × ℤ₂`
@@ -28,6 +30,8 @@ Klein four-group `ℤ₂ × ℤ₂` across all classes in `H³(ℤ₂ × ℤ₂,
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §6.1.2
 (`Papers/2203.12563/REsubmission.tex`, lines 1845–1889).
 -/
+
+@[expose] public section
 
 noncomputable section
 

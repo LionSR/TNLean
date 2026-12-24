@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Data.Matrix.PEquiv
-import QICLean.Algebra.PartialTrace
-import TNLean.MPS.Operator.Defs
-import QICLean.Algebra.Word.OrderedProduct
-import Mathlib.LinearAlgebra.Matrix.Reindex
-import QICLean.Algebra.Matrix.KroneckerEmbed
-import Mathlib.LinearAlgebra.Matrix.Kronecker
+module
+
+public import Mathlib.Data.Matrix.PEquiv
+public import QICLean.Algebra.PartialTrace
+public import TNLean.MPS.Operator.Defs
+public import QICLean.Algebra.Word.OrderedProduct
+public import Mathlib.LinearAlgebra.Matrix.Reindex
+public import QICLean.Algebra.Matrix.KroneckerEmbed
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
 
 /-!
 # The operator product of MPO tensors
@@ -45,6 +47,7 @@ particular example.
 ## Main definitions
 
 * `MPOTensor.mulTensor`: the product tensor.
+* `MPOTensor.stackedTensor`: the product of `p` copies of one tensor.
 
 ## Main results
 
@@ -58,6 +61,8 @@ particular example.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Section 4.5, lines 962--993, and Appendix C.4, lines 2015--2065
 -/
+
+@[expose] public section
 
 section OperatorProduct
 
@@ -218,6 +223,20 @@ theorem mpo_mulTensor (M : MPTensor (α × α) (Fin D₁)) (N : MPTensor (α × 
   simp only [mpo_apply, mpoMatrixEntry]
   rw [evalWord_mulTensor, Matrix.trace_submatrix_equiv, Matrix.trace_sum]
   simp_rw [Matrix.trace_kronecker]
+
+/-- The `p`-fold vertical stack of an MPO tensor: `p` copies placed on top of each other, with
+neighbouring physical indices contracted. Its operator on every ring is the `p`-th power of the
+operator of `M` (`mpo_stackedTensor`), as in arXiv:1606.00608, lines 1890--1891. -/
+noncomputable def stackedTensor {d : ℕ} (M : MPOTensor d D) : (p : ℕ) → MPOTensor d (D ^ p)
+  | 0 => idTensor d
+  | p + 1 => mulTensor (stackedTensor M p) M
+
+/-- The operator of `p` stacked layers is the `p`-th power of the operator of one layer. -/
+theorem mpo_stackedTensor {d : ℕ} (M : MPOTensor d D) (p N : ℕ) :
+    mpo (stackedTensor M p) N = mpo M N ^ p := by
+  induction p with
+  | zero => exact mpo_idTensor d N
+  | succ p ih => exact (mpo_mulTensor (stackedTensor M p) M N).trans (by rw [ih, ← pow_succ])
 
 /-! ### Word products of conjugated and block-diagonal letters -/
 

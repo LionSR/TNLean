@@ -3,12 +3,14 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.Ising.IsingDimension
-import TNLean.MPS.Examples.Ising.IsingFusion
-import TNLean.MPS.Examples.Ising.IsingFusionAlgebra
-import TNLean.MPS.Examples.Ising.IsingTensors
-import TNLean.MPS.Operator.Periodic.BondSimilarity
-import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
+module
+
+public import TNLean.MPS.Examples.Ising.IsingDimension
+public import TNLean.MPS.Examples.Ising.IsingFusion
+public import TNLean.MPS.Examples.Ising.IsingFusionAlgebra
+public import TNLean.MPS.Examples.Ising.IsingTensors
+public import TNLean.MPS.Operator.Periodic.BondSimilarity
+public import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
 
 /-!
 # Ising string-net: the source's G-symbol tensors and the F-symbol blocks
@@ -66,6 +68,8 @@ rows and columns of line 1266.
   D. J. Williamson, M. B. Sahinoglu, J. Haegeman, F. Verstraete, *Anyons and matrix product
   operator algebras*
 -/
+
+@[expose] public section
 
 noncomputable section
 

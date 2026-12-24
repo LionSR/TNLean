@@ -3,16 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualSharpUpper
-import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualSharpLowerPrevector
-import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Tactic.Linarith
-import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusMarginalMoments
-import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualRoughLowerPrevector
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+module
+
+public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualSharpUpper
+public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualSharpLowerPrevector
+public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Ring
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Tactic.Linarith
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusMarginalMoments
+public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualRoughLowerPrevector
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # The sharp comparison at every actual charge point
@@ -30,6 +32,8 @@ Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 `07-comparators.tex`, lines 171--202; `08-scanner.tex`, lines 881--911,
 revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 section SharpComparisonSubtraction
 

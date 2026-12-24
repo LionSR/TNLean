@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.TorusSector.TorusBondFlatConnection
-import TNLean.PEPS.Tensor.Torus.TorusOperatorString
+module
+
+public import TNLean.PEPS.Injectivity.TorusSector.TorusBondFlatConnection
+public import TNLean.PEPS.Tensor.Torus.TorusOperatorString
 
 /-!
 # Group gauge changes in the labelled torus contraction
@@ -22,6 +24,8 @@ Lemma 6.14, lines 2205–2214. No flatness, semi-regularity, unitarity or inject
 is needed beyond the virtual invariance used in that proof. These statements
 concern a closed torus and do not assert an open-boundary identity.
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS
 

@@ -3,12 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Word.FunctionalWordComparison
-import TNLean.MPS.ParentHamiltonian.Deformation.IsometricDeformationSymmetry
-import TNLean.MPS.ParentHamiltonian.Deformation.PhysicalActionWordTupleSpan
-import TNLean.MPS.CanonicalForm.BlockPermutation
-import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
-import TNLean.MPS.Transfer.Irreducible.PeriodicRotation
+module
+
+public import QICLean.Algebra.Word.FunctionalWordComparison
+public import TNLean.MPS.ParentHamiltonian.Deformation.IsometricDeformationSymmetry
+public import TNLean.MPS.ParentHamiltonian.Deformation.PhysicalActionWordTupleSpan
+public import TNLean.MPS.CanonicalForm.BlockPermutation
+public import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
+public import TNLean.MPS.Transfer.Irreducible.PeriodicRotation
+public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
 
 /-!
 # Symmetry of the isometric deformation for several normal blocks
@@ -46,6 +49,8 @@ condition \(\operatorname{tr}_{\mathrm{left}}(P^\dagger P)=I\) at line 653
 for the block-diagonal \(P\). The symmetry is a symmetry of the state, so it holds only
 up to a phase (lines 655--657, 1313--1314 and 2590--2593).
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -377,25 +382,6 @@ private theorem reindex_finCongr_transport {m n : ℕ} (h : m = n)
   subst h
   simpa using hB
 
-private theorem isInjective_of_wordTupleSpanTop_one
-    {A : (k : Fin r) → MPSTensor d (dim k)} (hA : WordTupleSpanTop A 1) (k : Fin r) :
-    Kraus.IsInjective (A k) := by
-  classical
-  rw [Kraus.IsInjective, eq_top_iff]
-  intro M _
-  let π : ((j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ) →ₗ[ℂ]
-      Matrix (Fin (dim k)) (Fin (dim k)) ℂ := LinearMap.proj k
-  have hM : Pi.single k M ∈ Submodule.span ℂ (Set.range (wordTuple A 1)) := by
-    rw [hA]
-    exact Submodule.mem_top
-  have h := Submodule.mem_map_of_mem (f := π) hM
-  rw [Submodule.map_span] at h
-  have hπ : π (Pi.single k M) = M := by simp [π]
-  rw [hπ] at h
-  refine Submodule.span_mono ?_ h
-  rintro _ ⟨_, ⟨w, rfl⟩, rfl⟩
-  exact ⟨w 0, by simp [π, wordTuple, List.ofFn_succ]⟩
-
 /-- A physical rotation preserving all summed word traces of jointly spanning blocks
 permutes the blocks up to gauge. -/
 private theorem exists_perm_gauge_rotatePhysical_of_sum_trace_eq
@@ -437,7 +423,7 @@ private theorem exists_perm_unitary_rotatePhysical_of_sum_trace_eq
     simpa only [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff.mp hU
   have hIrr : ∀ k, Kraus.IsIrreducibleFamily (A k) := fun k =>
     Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM (A k)
-      (Kraus.injective_implies_irreducibleCP (A k) (isInjective_of_wordTupleSpanTop_one hA k))
+      (Kraus.injective_implies_irreducibleCP (A k) (hA.isInjective_one k))
   have hV : ∀ k, ∃ V : Matrix.unitaryGroup (Fin (dim k)) ℂ,
       ∀ i, Matrix.reindex (finCongr (hdim k)) (finCongr (hdim k))
           (rotatePhysical u (A (σ k)) i) =

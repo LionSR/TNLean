@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Boundary.BoundaryTransport
+module
+
+public import TNLean.MPS.Operator.Boundary.BoundaryTransport
 
 /-!
 # Intertwiners between exact boundary coordinates
@@ -18,6 +20,8 @@ multiplicity L matrices, before choosing any scalar coefficients.
 * Garre-Rubio--Lootens--Molnár, arXiv:2203.12563v3, `eq:orthoV`,
   `rawrels`, and `1Fsymbol`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

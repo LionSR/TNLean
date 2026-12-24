@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.DensityOperator.AreaLaw
-import TNLean.MPS.Operator.DensityOperator.MutualInfoMonotone
-import TNLean.MPS.CanonicalForm.VerticalForm.SectorTrace
+module
+
+public import TNLean.MPS.Operator.DensityOperator.AreaLaw
+public import TNLean.MPS.Operator.DensityOperator.MutualInfoMonotone
+public import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
+public import TNLean.MPS.Operator.DensityOperator.ZCL
 
 /-!
 # Marginal stability from source zero correlation length
@@ -33,6 +36,8 @@ at source line 1613 and does not construct a quantum Markov decomposition.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Definition 4.6 and Appendix C.2, lines 1406--1497 and line 1613
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

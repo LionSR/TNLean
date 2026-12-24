@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointSectors
-import QICLean.Spectral.Gap.ReducingProjectionGap
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointSectors
+public import QICLean.Spectral.Gap.ReducingProjectionGap
 
 /-!
 # Reducing physical sectors of the extended support
@@ -14,6 +16,8 @@ of the mixed tensor's extended support therefore implies commutation with
 its orthogonal projector. Source: arXiv:2203.12563, Section 5,
 lines 1690–1692, the endpoint parent interaction.
 -/
+
+@[expose] public section
 
 open scoped Matrix InnerProductSpace
 

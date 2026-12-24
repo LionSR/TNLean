@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.QCA.SupportAlgebra.GNVWRegroupingInvariance
+module
+
+public import TNLean.QCA.SupportAlgebra.GNVWRegroupingInvariance
 
 /-!
 # Group homomorphism laws of the GNVW index
@@ -12,6 +14,8 @@ Defines the canonical positive-rational GNVW index for finite-propagation star-a
 homogeneous spin chain and proves the identity, composition, inverse, and bundled group homomorphism
 laws (GNVW `arXiv:0910.3675v2`, Thm 6, §7.2; CPSV `arXiv:1703.09188`, Appendix, lines 2292--2334).
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder Kronecker
 open StarSubalgebra (map_map map_mono map_id mem_map mem_comap)

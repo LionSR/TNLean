@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointEdgeProjectors
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointOpenSectors
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointEdgeProjectors
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointOpenSectors
 
 /-!
 # Actual compression into the smaller edge coordinate spaces
@@ -21,6 +23,8 @@ The compressed actual interactions are exactly the canonical edge constraints.
 No global Hamiltonian identification or spectral estimate is asserted.
 Source: arXiv:2203.12563, Section 5, lines 1690–1692.
 -/
+
+@[expose] public section
 
 open scoped Matrix InnerProductSpace BigOperators
 
@@ -97,7 +101,8 @@ def mixedEndpointEdgeConfigEmbedding (D₀ D₁ : ℕ) (k : MixedEndpointEdgePos
     mixedEndpointEdgeCfg D₀ D₁ k ↪ Cfg ((D₀ + D₁) * (D₀ + D₁)) 2 :=
   ⟨mixedEndpointEdgePhysicalCfg k, mixedEndpointEdgePhysicalCfg_injective k⟩
 
-private def coordinateLin {ι κ : Type*} [Fintype ι] [Fintype κ] (f : ι ↪ κ) :
+/-- The inclusion of coordinates along `f` as a linear map. -/
+def coordinateLin {ι κ : Type*} [Fintype ι] [Fintype κ] (f : ι ↪ κ) :
     EuclideanSpace ℂ ι →ₗ[ℂ] EuclideanSpace ℂ κ := by
   classical
   exact Matrix.toEuclideanLin (Matrix.coordinateInclusion f)
@@ -131,7 +136,8 @@ private theorem coordinateLin_adjoint_comp {ι κ : Type*} [Fintype ι] [Fintype
   rw [LinearMap.comp_apply, coordinateLin_adjoint_apply, coordinateLin_apply_image]
   rfl
 
-private def coordinateIsometry {ι κ : Type*} [Fintype ι] [Fintype κ] (f : ι ↪ κ) :
+/-- The inclusion of coordinates along `f` as an isometry. -/
+def coordinateIsometry {ι κ : Type*} [Fintype ι] [Fintype κ] (f : ι ↪ κ) :
     EuclideanSpace ℂ ι →ₗᵢ[ℂ] EuclideanSpace ℂ κ :=
   (coordinateLin f).isometryOfInner fun v w => by
     rw [← LinearMap.adjoint_inner_right, ← LinearMap.comp_apply,

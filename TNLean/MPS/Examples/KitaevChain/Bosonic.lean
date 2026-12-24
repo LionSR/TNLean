@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Irreducible.InvariantProjection
-import TNLean.MPS.Examples.EvenParity
+module
+
+public import QICLean.Channel.Irreducible.InvariantProjection
+public import TNLean.MPS.Examples.EvenParity
 
 /-!
 # Kitaev chain: the fixed-point matrices and their bosonic contraction
@@ -33,11 +35,10 @@ a nontrivial invariant orthogonal projection exist, the tensor is neither inject
 normal, and the twisted amplitudes are the sum of two injective bond-dimension-one MPS
 (Section III.A.4).
 
-The companion module `TNLean.MPS.Examples.KitaevChain.GradedMPS` formalizes the
-`ℤ₂`-graded tensor-network setting, graded irreducibility, odd-type graded injectivity of
-`kitaevTensor`, parity mixing of the bosonic summands, and the even-type graded-injective
-reduction of two stacked Kitaev chains, resolving the former bosonic-only scope
-restriction recorded in `docs/paper-gaps/rmp_kitaev_chain_bosonic_scope.tex`.
+The companion module `TNLean.MPS.Examples.KitaevChain.GradedMPS` formalizes the `ℤ₂`-graded
+tensor-network setting, graded irreducibility, odd-type graded injectivity of `kitaevTensor`,
+parity mixing of the bosonic summands, and the even-type graded-injective reduction of two
+stacked Kitaev chains; see `docs/paper-gaps/rmp_kitaev_chain_bosonic_scope.tex`.
 
 ## Main definitions
 * `MPSTensor.kitaevTwist` : the twist `Y = !![0, 1; -1, 0]`
@@ -66,6 +67,8 @@ restriction recorded in `docs/paper-gaps/rmp_kitaev_chain_bosonic_scope.tex`.
 - [arXiv:cond-mat/0010440](https://arxiv.org/abs/cond-mat/0010440) -- Kitaev,
   *Unpaired Majorana fermions in quantum wires*
 -/
+
+@[expose] public section
 
 open MPTensor
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.Chain
-import QICLean.ManyBody.Entropy.RegionEntropyInequalities
-import QICLean.ManyBody.Entropy.MovementEtaRegional
-import QICLean.ManyBody.Entropy.RegionStrongSubadditivity
+module
+
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import QICLean.ManyBody.Entropy.RegionEntropyInequalities
+public import QICLean.ManyBody.Entropy.MovementEtaRegional
+public import QICLean.ManyBody.Entropy.RegionStrongSubadditivity
 
 /-!
 # The entropy window of Hastings' area-law proof
@@ -63,6 +65,8 @@ past the end of the chain: the chain end needs no separate hypothesis, because e
 * M. B. Hastings, *An area law for one-dimensional quantum systems*, J. Stat. Mech. (2007)
   P08024, arXiv:0705.2024v4.
 -/
+
+@[expose] public section
 
 open ManyBody (card_interval_le interval)
 

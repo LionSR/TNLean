@@ -3,10 +3,12 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import Mathlib.Algebra.Star.StarAlgHom
-import Mathlib.LinearAlgebra.Matrix.ConjTranspose
-import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.BasedRingEquiv
-import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.Basic
+module
+
+public import Mathlib.Algebra.Star.StarAlgHom
+public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.BasedRingEquiv
+public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.Basic
 
 /-!
 # Duality anti-involution, positivity, and Perron–Frobenius homomorphism on fusion rings
@@ -35,6 +37,8 @@ equality if and only if `u = 0`. In particular, `F.Carrier` is a proper `*`-ring
   unique real-valued ring homomorphism out of `F.Carrier` that is strictly positive on every
   distinguished basis element, and it is invariant under the duality anti-involution.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

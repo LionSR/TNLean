@@ -3,20 +3,22 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.DisjointRegionalGround
-import QICLean.Algebra.Combinatorics.FinSum
-import QICLean.ManyBody.Hamiltonian.Chain.RegionalTruncation
-import QICLean.Analysis.Parameter.PolynomialFilterParameters
-import Mathlib.Data.Nat.Sqrt
-import Mathlib.Data.Finset.NoncommProd
-import QICLean.Algebra.Combinatorics.DyadicBlock
-import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-import QICLean.Analysis.Norm.MatrixToEuclidean
-import QICLean.ManyBody.Sites.Hierarchy.SupportedHierarchy
-import QICLean.ManyBody.Sites.Product.ProductOperatorTrace
-import QICLean.ManyBody.Sites.Product.ProductVector
-import QICLean.ManyBody.Sites.Twirl
-import QICLean.Spectral.LowEnergy.HierarchyLevels
+module
+
+public import QICLean.ManyBody.Hamiltonian.DisjointRegionalGround
+public import QICLean.Algebra.Combinatorics.FinSum
+public import QICLean.ManyBody.Hamiltonian.Chain.RegionalTruncation
+public import QICLean.Analysis.Parameter.PolynomialFilterParameters
+public import Mathlib.Data.Nat.Sqrt
+public import Mathlib.Data.Finset.NoncommProd
+public import QICLean.Algebra.Combinatorics.DyadicBlock
+public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
+public import QICLean.Analysis.Norm.MatrixToEuclidean
+public import QICLean.ManyBody.Sites.Hierarchy.SupportedHierarchy
+public import QICLean.ManyBody.Sites.Product.ProductOperatorTrace
+public import QICLean.ManyBody.Sites.Product.ProductVector
+public import QICLean.ManyBody.Sites.Twirl
+public import QICLean.Spectral.LowEnergy.HierarchyLevels
 
 /-!
 # The three energy normalizations in the AKLV geometry
@@ -42,6 +44,8 @@ the actual middle lowest energy once from the aggregate sum. A redistribution am
 its individual terms would use `s-6`. The correction and remaining robustness
 argument are recorded in `docs/paper-gaps/aklv13_two_block_robustness.tex`.
 -/
+
+@[expose] public section
 
 section Normalization
 

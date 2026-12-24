@@ -3,12 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
-import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
-import TNLean.MPS.CanonicalForm.PhysicalReindex
-import TNLean.MPS.CanonicalForm.VerticalForm.SectorTrace
-import TNLean.MPS.CanonicalForm.SimpleMPO.Simple
-import TNLean.MPS.Examples.Dimer.TwistedDimerHorizontalCF
+module
+
+public import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
+public import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
+public import TNLean.MPS.CanonicalForm.PhysicalReindex
+public import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
+public import TNLean.MPS.Operator.DensityOperator.ZCL
+public import TNLean.MPS.CanonicalForm.SimpleMPO.Simple
+public import TNLean.MPS.Examples.Dimer.TwistedDimerHorizontalCF
 
 /-!
 # The twisted quantum dimer is not simple
@@ -40,6 +43,8 @@ with only nonnilpotent representatives, at every positive blocking length.
   Definition 4.7, lines 815--822, and lines 995--1010 (project example, not a
   tensor stated in the source)
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 
@@ -100,11 +105,9 @@ theorem T_not_isSimple : ¬ IsSimple T := by
       (cast (congr_arg (fun n ↦ MPTensor ((Fin L → Fin 8) × (Fin L → Fin 8)) (Fin n))
           (ref.copyDimEq k₁))
         (data.blocks (data.representativeIndex (data.classCopy k₁).1)))
-      (data.blocks k₁) := by
-    refine ⟨ref.listedGauge k₁, ref.copyPhase k₁,
-      Complex.ne_zero_of_norm_eq_one (ref.copyPhaseNorm k₁), fun i => ?_⟩
-    rw [ref.blocksEqListedGaugeConj k₁ i, ref.regroupedBlocksEq k₁]
-    simp only [smul_mul_assoc, mul_smul_comm]
+      (data.blocks k₁) :=
+    ⟨ref.copyGauge k₁, ref.copyPhase k₁,
+      Complex.ne_zero_of_norm_eq_one (ref.copyPhaseNorm k₁), ref.blocks_eq k₁⟩
   have hNil : IsNilpotent (physTraceTransfer (data.blocks k₁)) := by
     rw [physTraceTransfer_blockedCanonicalFormData_blocks_one]
     exact IsNilpotent.zero

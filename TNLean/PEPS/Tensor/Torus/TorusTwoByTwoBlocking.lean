@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Unitary.MatrixCoordinateInclusion
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import TNLean.PEPS.Graph.Torus.KitaevPeriodicTiling
-import QICLean.Algebra.Combinatorics.FinSumPermutation
-import TNLean.PEPS.Tensor.Torus.TorusOperatorString
+module
+
+public import QICLean.Algebra.Unitary.MatrixCoordinateInclusion
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import TNLean.PEPS.Graph.Torus.KitaevPeriodicTiling
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
+public import TNLean.PEPS.Tensor.Torus.TorusOperatorString
 
 /-!
 # Geometric two-by-two blocking with arbitrary virtual and physical alphabets
@@ -26,6 +28,8 @@ coarse periods one and two. It never identifies these small tori with a simple
 graph. All bonds have the identity operator; inserted closure operators are
 outside the scope of this statement.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix

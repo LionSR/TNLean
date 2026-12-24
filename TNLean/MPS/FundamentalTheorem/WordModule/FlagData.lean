@@ -3,9 +3,11 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import Mathlib.Data.Fin.Tuple.Basic
-import QICLean.Algebra.Module.Subquotient
-import TNLean.MPS.FundamentalTheorem.WordModule.WordModule
+module
+
+public import Mathlib.Data.Fin.Tuple.Basic
+public import QICLean.Algebra.Module.Subquotient
+public import TNLean.MPS.FundamentalTheorem.WordModule.WordModule
 
 /-!
 # Labelled invariant flags
@@ -24,6 +26,8 @@ one-dimensional with every generator acting as zero.
   `K ⊂ M` to a flag of a submodule `K`, labelled by a new zero index or by a new slot.
 * `MPSTensor.FlagData.ofSubsingleton`: the empty flag of a trivial module with no slots.
 -/
+
+@[expose] public section
 
 namespace MPSTensor
 

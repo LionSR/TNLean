@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Cslib.Algorithms.Lean.Query.FreeM
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.IntervalMPSBounds
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeFamily
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FFHalfScaleParameters
-import QICLean.Spectral.Eigenvalue.RitzCompression
-import TNLean.MPS.AreaLaw.QueryProgram.ForallQueries
+module
+
+public import Cslib.Algorithms.Lean.Query.FreeM
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.IntervalMPSBounds
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeFamily
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FFHalfScaleParameters
+public import QICLean.Spectral.Eigenvalue.RitzCompression
+public import TNLean.MPS.AreaLaw.QueryProgram.ForallQueries
 
 /-!
 # Linear-algebra query model and valid oracles for the ALVV algorithms
@@ -44,6 +46,8 @@ primitive on data of the declared dimensions and bond bounds, and bit complexity
 floating-point rounding are outside the model, as in ALVV. See
 `docs/paper-gaps/alvv16_cost_model.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 open Cslib
@@ -282,7 +286,7 @@ noncomputable def honestGenerateMPOFamily (p r : ℕ) (hpr : p ≤ r) (hrL : r �
 /-- Auxiliary existence lemma packaging the half-scale frustration-free improving family in the
 exact `IsIntervalOpenMPO` and `IsFFHalfScaleLongIntervalWordFamily` form needed by
 `honestGenerateFFMPOFamily`. -/
-private theorem exists_ff_half_scale_mpo_family {L q p r : ℕ} (hpr : p ≤ r) (hrL : r ≤ L)
+theorem exists_ff_half_scale_mpo_family {L q p r : ℕ} (hpr : p ≤ r) (hrL : r ≤ L)
     (hq : 2 ≤ q) (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i)
     (h1 : ∀ i, Φ.term i ≤ 1) {γ : ℝ} (hγ : 0 < γ)
     (hlong : 4 * ffHalfScaleEll q γ < r - p)

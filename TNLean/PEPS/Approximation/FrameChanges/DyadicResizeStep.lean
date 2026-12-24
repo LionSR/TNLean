@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.FrameChanges.DyadicDirectRepaintingRewrite
-import TNLean.PEPS.Approximation.FrameChanges.GuideFrameRewriteCircuit
-import TNLean.PEPS.Approximation.Guides.DyadicReadingFootprints
+module
+
+public import TNLean.PEPS.Approximation.FrameChanges.DyadicDirectRepaintingRewrite
+public import TNLean.PEPS.Approximation.FrameChanges.GuideFrameRewriteCircuit
+public import TNLean.PEPS.Approximation.Guides.DyadicReadingFootprints
 
 /-!
 # The resize of a hole as a small-patch rewrite
@@ -77,6 +79,8 @@ resize into one gate (`resize_step_reading_of_le`), with the two-owner hypothese
   102–133), the compactness observation (lines 447–479), the hole resizing (lines 529–541) and the
   order of the constants (lines 559–570).
 -/
+
+@[expose] public section
 
 section
 

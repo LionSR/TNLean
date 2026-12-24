@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
-import Mathlib.Data.Fintype.BigOperators
-import TNLean.MPS.Examples.CorrelatedFlip.EntropyArithmetic
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+public import Mathlib.Data.Fintype.BigOperators
+public import TNLean.MPS.Examples.CorrelatedFlip.EntropyArithmetic
 
 /-!
 # Correlated-flip weight layer for CPSV16 Example 4.10
@@ -60,6 +62,8 @@ See `docs/paper-gaps/cpsv16_examples_4_10_4_11_entropy.tex`.
 * `docs/paper-gaps/cpsv16_examples_4_10_4_11_entropy.tex`, for the corrected
   channel and the exact four-spin calculation.
 -/
+
+@[expose] public section
 
 namespace CPSVExample410CorrelatedFlip
 

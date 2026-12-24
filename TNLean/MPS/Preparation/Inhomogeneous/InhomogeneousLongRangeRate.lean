@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import QICLean.Analysis.Real.PowerExponential
-import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRange
-import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousSequence
-import TNLean.MPS.Preparation.Circuit.ShortChainPreparation
+module
+
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import QICLean.Analysis.Real.PowerExponential
+public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRange
+public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousSequence
+public import TNLean.MPS.Preparation.Circuit.ShortChainPreparation
 
 /-!
 # Uniform accuracy scales for coherent inhomogeneous pair approximations
@@ -25,6 +27,8 @@ discharging this uniform rate are formalized in `InhomogeneousLongRangeClass` an
 `InhomogeneousLongRangeWindow`; the source's concluding remark does not separately define
 that class. See `docs/paper-gaps/mswc24_inhomogeneous_long_range.tex`.
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor QuantumCircuit
 open scoped BigOperators InnerProductSpace

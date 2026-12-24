@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.Algebra.ComplexOfInt
-import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
-import TNLean.MPS.Tensor.Reduction.ReductionBlocking
-import TNLean.MPS.Examples.CZX.Gauging.CZXDaggerGauge
-import TNLean.MPS.Operator.Unitary.Identity
-import TNLean.MPS.Operator.PairAlphabet
-import QICLean.Kraus.BlockingTransfer
+module
+
+public import TNLean.Algebra.ComplexOfInt
+public import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
+public import TNLean.MPS.Tensor.Reduction.ReductionBlocking
+public import TNLean.MPS.Examples.CZX.Gauging.CZXDaggerGauge
+public import TNLean.MPS.Operator.Unitary.Identity
+public import TNLean.MPS.Operator.PairAlphabet
+public import QICLean.Kraus.BlockingTransfer
 
 /-!
 # The concrete CZX `g,g` fusion tensors
@@ -22,6 +24,8 @@ as printed in lines 4671--4689.
 
 No general fusion, anomaly, action, defect, or gauging statement is made here.
 -/
+
+@[expose] public section
 
 noncomputable section
 

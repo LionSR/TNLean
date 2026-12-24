@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.ArbitraryPhysicalEndpointAttachment
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointFusionAdjoint
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPONormality
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.ArbitraryPhysicalEndpointAttachment
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointFusionAdjoint
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPONormality
 
 /-!
 # Endpoint parent compatibility, attachment commutation, and normality of the mixed MPO
@@ -41,6 +43,8 @@ Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, `REsubmission.tex
 Section 5 (`defphase`, lines 1240–1331 and 1582–1692).
 -/
 
+@[expose] public section
+
 open MPTensor ManyBody
 open scoped Matrix MatrixOrder ComplexOrder BigOperators
 open MPOTensor.PhysicalSectorFactorization (changePhysicalBasis changePhysicalBasis_apply_eq_sum)
@@ -54,7 +58,8 @@ section EndpointCompatibility
 
 variable {d₀ d₁ D₀ D₁ χ₀ χ₁ m : ℕ}
 
-private def leftSectorAnalysis
+/-- The analysis map of the left sector, extended by zero to the direct sum of bond spaces. -/
+def leftSectorAnalysis
     (V₀ : Matrix (Fin D₀) (Fin (χ₀ * D₀)) ℂ) :
     Matrix (Fin D₀) (Fin ((χ₀ + χ₁) * D₀)) ℂ :=
   fun r a =>
@@ -62,7 +67,8 @@ private def leftSectorAnalysis
     | .inl α => V₀ r (finProdFinEquiv (α, (finProdFinEquiv.symm a).2))
     | .inr _ => 0
 
-private def leftSectorSynthesis
+/-- The synthesis map of the left sector, extended by zero to the direct sum of bond spaces. -/
+def leftSectorSynthesis
     (W₀ : Matrix (Fin (χ₀ * D₀)) (Fin D₀) ℂ) :
     Matrix (Fin ((χ₀ + χ₁) * D₀)) (Fin D₀) ℂ :=
   fun a r =>
@@ -70,7 +76,8 @@ private def leftSectorSynthesis
     | .inl α => W₀ (finProdFinEquiv (α, (finProdFinEquiv.symm a).2)) r
     | .inr _ => 0
 
-private def rightSectorAnalysis
+/-- The analysis map of the right sector, extended by zero to the direct sum of bond spaces. -/
+def rightSectorAnalysis
     (V₁ : Matrix (Fin D₁) (Fin (χ₁ * D₁)) ℂ) :
     Matrix (Fin D₁) (Fin ((χ₀ + χ₁) * D₁)) ℂ :=
   fun r a =>
@@ -78,7 +85,8 @@ private def rightSectorAnalysis
     | .inl _ => 0
     | .inr α => V₁ r (finProdFinEquiv (α, (finProdFinEquiv.symm a).2))
 
-private def rightSectorSynthesis
+/-- The synthesis map of the right sector, extended by zero to the direct sum of bond spaces. -/
+def rightSectorSynthesis
     (W₁ : Matrix (Fin (χ₁ * D₁)) (Fin D₁) ℂ) :
     Matrix (Fin ((χ₀ + χ₁) * D₁)) (Fin D₁) ℂ :=
   fun a r =>

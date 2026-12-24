@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusProjector
-import TNLean.PEPS.Injectivity.Closure.PairConjugacyOperators
-import TNLean.PEPS.Injectivity.TorusSector.TorusProjectorExtraction
+module
+
+public import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusProjector
+public import TNLean.PEPS.Injectivity.Closure.PairConjugacyOperators
+public import TNLean.PEPS.Injectivity.TorusSector.TorusProjectorExtraction
 
 /-!
 # Independent torus closures for semi-regular G-injective tensors
@@ -16,12 +18,11 @@ canonical closures gives their simultaneous-conjugacy operators, multiplied by o
 nonzero scalar. The operators are independent for a semi-regular virtual representation;
 therefore the actual closure vectors are independent as well.
 
-Source: Schuch, Cirac, and Pérez-García, arXiv:1001.3807, the independence argument
-of Theorem 5.9, `Papers/1001.3807/paper_v3.tex`, lines 1582–1621. The commuting-family
-result proves this independence component with its semi-regular hypothesis. Independence
-for all pair classes, including noncommuting pairs, is an auxiliary extension. Rectangular
-and size-one tori are algebraic extensions. No parent-Hamiltonian ground-space assertion
-is made; that separate part of the source theorem remains open, as recorded in
+Source: Schuch, Cirac, and Pérez-García, arXiv:1001.3807, the independence argument of Theorem
+5.9, `Papers/1001.3807/paper_v3.tex`, lines 1582–1621. The commuting-family result proves this
+independence component with its semi-regular hypothesis. Independence for all pair classes,
+including noncommuting pairs, is an auxiliary extension. Rectangular and size-one tori are
+algebraic extensions. No parent-Hamiltonian ground-space assertion is made here; see
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 
 ## References
@@ -29,6 +30,8 @@ is made; that separate part of the source theorem remains open, as recorded in
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 

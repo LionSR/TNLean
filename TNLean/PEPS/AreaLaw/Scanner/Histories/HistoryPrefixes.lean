@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Scanner.Histories.OffsetDilution
+module
+
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.OffsetDilution
 
 /-!
 # Marginals of actual finite history prefixes
@@ -16,6 +18,8 @@ real observables, without a sign assumption or a separate measure certificate.
 Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 `08-scanner.tex`, lines 83–154 and 286–329, at `openai/math@adc7f124`.
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.AreaLaw.Scan
 

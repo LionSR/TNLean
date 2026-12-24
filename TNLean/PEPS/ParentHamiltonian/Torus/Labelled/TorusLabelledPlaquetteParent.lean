@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.Torus.TorusLabelledOpenCoefficient
-import TNLean.PEPS.Injectivity.TorusSector.TorusDualOpenDeformation
-import TNLean.PEPS.Graph.DualHomotopy.TorusDualHomotopyAvoidance
-import TNLean.PEPS.ParentHamiltonian.Torus.TorusNativeFluxHolonomy
-import TNLean.PEPS.ParentHamiltonian.Region.RegionParentInteraction
-import TNLean.PEPS.Injectivity.Closure.TorusGClosure
-import TNLean.PEPS.Injectivity.TorusSector.TorusBondClosureSeamMovement
-import QICLean.Analysis.Projection.MatrixStarProjection
+module
+
+public import TNLean.PEPS.Tensor.Torus.TorusLabelledOpenCoefficient
+public import TNLean.PEPS.Injectivity.TorusSector.TorusDualOpenDeformation
+public import TNLean.PEPS.Graph.DualHomotopy.TorusDualHomotopyAvoidance
+public import TNLean.PEPS.ParentHamiltonian.Torus.TorusNativeFluxHolonomy
+public import TNLean.PEPS.ParentHamiltonian.Region.RegionParentInteraction
+public import TNLean.PEPS.Injectivity.Closure.TorusGClosure
+public import TNLean.PEPS.Injectivity.TorusSector.TorusBondClosureSeamMovement
+public import QICLean.Analysis.Projection.MatrixStarProjection
 
 /-!
 # Labelled-bond torus plaquette parent interactions for all periods at least two
@@ -26,6 +28,8 @@ away from flux endpoints, on all closed dual loops, and on all commuting torus c
 Source: Schuch, Cirac, and Pérez-García (SCP10), arXiv:1001.3807, Definition 5.6, Theorem 5.5,
 Definition 6.13, and Lemma 6.14, local source lines 1440–1525 and 2174–2214.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix ComplexOrder MatrixOrder
@@ -260,7 +264,8 @@ def IsTorusLabelledPlaquetteParent (a : V → V → V → V → Fin d → ℂ) (
       (RegionPhysicalConfig (d := d) (torusLabelledPlaquetteRegion q)) ℂ) : Prop :=
   P.PosSemidef ∧ (Matrix.mulVecLin P).ker = torusLabelledPlaquetteGroundSpace a q
 
-private def plaquetteGroundSpaceES (a : V → V → V → V → Fin d → ℂ) (q : TV) :
+/-- The ground space of a plaquette in the Euclidean space of configurations. -/
+def plaquetteGroundSpaceES (a : V → V → V → V → Fin d → ℂ) (q : TV) :
     Submodule ℂ (EuclideanSpace ℂ
       (RegionPhysicalConfig (d := d) (torusLabelledPlaquetteRegion q))) :=
   (torusLabelledPlaquetteGroundSpace a q).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap
@@ -350,8 +355,6 @@ section SimpleGraphAgreement
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 local notation "TV" => TorusVertex width height
 local notation "TB" => TorusLabelledBond width height
 local notation "Γₜ" => torusGraph width height

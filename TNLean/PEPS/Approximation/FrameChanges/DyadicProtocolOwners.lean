@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Guides.DyadicProtocolParties
-import TNLean.PEPS.Approximation.Frames.HomogeneousOwnership
-import TNLean.PEPS.Approximation.Frames.SheetStackEndpoints
+module
+
+public import TNLean.PEPS.Approximation.Guides.DyadicProtocolParties
+public import TNLean.PEPS.Approximation.Frames.HomogeneousOwnership
+public import TNLean.PEPS.Approximation.Frames.SheetStackEndpoints
 
 /-!
 # Owners of the guides of a repainting, and empty changes
@@ -37,6 +39,8 @@ blocks outside the genuine lattice (`06-geometry.tex`, lines 432–438).
   `06-geometry.tex`: the level schedule and the placeholder (lines 82–100), coalescing labels and
   empty targets (lines 432–438), and the active labels (lines 585–609).
 -/
+
+@[expose] public section
 
 noncomputable section
 

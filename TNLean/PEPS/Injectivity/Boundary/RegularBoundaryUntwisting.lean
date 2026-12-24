@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import Mathlib.Algebra.Group.Action.Prod
+module
+
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import Mathlib.Algebra.Group.Action.Prod
 
 /-!
 # A controlled permutation removing a regular boundary twist
@@ -28,6 +30,8 @@ physical entropy theorem is asserted here.
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open scoped Matrix
 
@@ -63,13 +67,6 @@ Source: SCP10, `eq:iso:tweezer-duplicate-operation`, lines 1956–1969. -/
 theorem regularTweezerEquiv_symm_apply_twisted (t a b : G) :
     regularTweezerEquiv.symm (t * a, b, t * b) = (a, b, t * b) := by
   simp
-
-/-- In particular, the accessible conjugated torus closure can be removed locally.
-This is the group-coordinate cancellation of SCP10, lines 1958–1969. -/
-theorem regularTweezerEquiv_symm_apply_conjugated (g x a b : G) :
-    regularTweezerEquiv.symm (x⁻¹ * g * x * a, b, x⁻¹ * g * x * b) =
-      (a, b, x⁻¹ * g * x * b) :=
-  regularTweezerEquiv_symm_apply_twisted (x⁻¹ * g * x) a b
 
 variable [Fintype G] [DecidableEq G]
 

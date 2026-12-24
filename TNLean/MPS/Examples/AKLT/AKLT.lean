@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
-import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
-import QICLean.Representation.ZMod2Representation
-import QICLean.Algebra.Cohomology.CocycleCohomology
-import QICLean.Analysis.Real.ComplexSqrt
+module
+
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
+public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
+public import QICLean.Representation.ZMod2Representation
+public import QICLean.Algebra.Cohomology.CocycleCohomology
+public import QICLean.Analysis.Real.ComplexSqrt
 
 /-!
 # AKLT state as a Matrix Product State
@@ -38,6 +40,8 @@ and proves its key properties.
 * Affleck, Kennedy, Lieb, Tasaki (1987) — original AKLT construction
 * RMP review (arXiv:2011.12127) Section III.A
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -225,17 +229,19 @@ def akltZ2Action :
       simp [Matrix.mul_apply, Fin.sum_univ_three, Matrix.of_apply,
         Matrix.cons_val_zero, Matrix.cons_val_one]
 
-private def akltGaugeMat : Matrix (Fin 2) (Fin 2) ℂ :=
+/-- The real antisymmetric matrix `[[0, 1], [-1, 0]]` of the AKLT gauge. -/
+def akltGaugeMat : Matrix (Fin 2) (Fin 2) ℂ :=
   !![0, 1; -1, 0]
 
 private lemma akltGaugeMat_det_ne_zero :
     akltGaugeMat.det ≠ 0 := by
   simp [akltGaugeMat, Matrix.det_fin_two]
 
-private def akltGaugeGL : GL (Fin 2) ℂ :=
-  Matrix.GeneralLinearGroup.mkOfDetNeZero akltGaugeMat akltGaugeMat_det_ne_zero
+/-- The AKLT gauge matrix as an invertible matrix. -/
+def akltGaugeGL : GL (Fin 2) ℂ :=
+  Matrix.GeneralLinearGroup.mkOfDetNeZero akltGaugeMat (by exact akltGaugeMat_det_ne_zero)
 
-@[simp] private lemma akltGaugeGL_val :
+@[simp] lemma akltGaugeGL_val :
     (akltGaugeGL : Matrix (Fin 2) (Fin 2) ℂ) = akltGaugeMat :=
   Matrix.GeneralLinearGroup.val_mkOfDetNeZero _ _
 
@@ -292,12 +298,12 @@ is recorded in `docs/paper-gaps/rmp_aklt_continuous_rotation_gap.tex`. -/
 
 /-- The first physical generator, a spin-1 `π`-rotation
 $\begin{pmatrix} -1 & 0 & 0 \\ 0 & 0 & 1 \\ 0 & 1 & 0 \end{pmatrix}$. -/
-private def akltPhysP1 : Matrix (Fin 3) (Fin 3) ℂ :=
+def akltPhysP1 : Matrix (Fin 3) (Fin 3) ℂ :=
   !![(-1 : ℂ), 0, 0; 0, 0, 1; 0, 1, 0]
 
 /-- The second physical generator, a commuting spin-1 `π`-rotation
 `diag(1, -1, -1)` about an orthogonal axis. -/
-private def akltPhysP2 : Matrix (Fin 3) (Fin 3) ℂ :=
+def akltPhysP2 : Matrix (Fin 3) (Fin 3) ℂ :=
   !![(1 : ℂ), 0, 0; 0, -1, 0; 0, 0, -1]
 
 private lemma akltPhysP1_sq : akltPhysP1 * akltPhysP1 = 1 := by
@@ -327,19 +333,19 @@ generators act by two commuting spin-1 `π`-rotations about orthogonal axes. -/
 def akltZ2Z2Action :
     Multiplicative (ZMod 2 × ZMod 2) →* Matrix (Fin 3) (Fin 3) ℂ :=
   Matrix.ofCommutingInvolutions akltPhysP1 akltPhysP2
-    akltPhysP1_sq akltPhysP2_sq akltPhysP1P2_comm
+    (by exact akltPhysP1_sq) (by exact akltPhysP2_sq) (by exact akltPhysP1P2_comm)
 
-@[simp] private lemma akltZ2Z2Action_10 :
+@[simp] lemma akltZ2Z2Action_10 :
     akltZ2Z2Action (Multiplicative.ofAdd ((1, 0) : ZMod 2 × ZMod 2)) = akltPhysP1 :=
   Matrix.ofCommutingInvolutions_ofAdd_10 akltPhysP1 akltPhysP2
     akltPhysP1_sq akltPhysP2_sq akltPhysP1P2_comm
 
-@[simp] private lemma akltZ2Z2Action_01 :
+@[simp] lemma akltZ2Z2Action_01 :
     akltZ2Z2Action (Multiplicative.ofAdd ((0, 1) : ZMod 2 × ZMod 2)) = akltPhysP2 :=
   Matrix.ofCommutingInvolutions_ofAdd_01 akltPhysP1 akltPhysP2
     akltPhysP1_sq akltPhysP2_sq akltPhysP1P2_comm
 
-@[simp] private lemma akltZ2Z2Action_11 :
+@[simp] lemma akltZ2Z2Action_11 :
     akltZ2Z2Action (Multiplicative.ofAdd ((1, 1) : ZMod 2 × ZMod 2)) =
       akltPhysP1 * akltPhysP2 :=
   Matrix.ofCommutingInvolutions_ofAdd_11 akltPhysP1 akltPhysP2
@@ -348,10 +354,10 @@ def akltZ2Z2Action :
 /-! #### Virtual gauges `σz` and `iσy σz` -/
 
 /-- The virtual gauge `σz = diag(1, -1)` for the second generator. -/
-private def akltGaugeZ : GL (Fin 2) ℂ :=
+def akltGaugeZ : GL (Fin 2) ℂ :=
   Matrix.GeneralLinearGroup.mkOfDetNeZero !![1, 0; 0, -1] (by norm_num [Matrix.det_fin_two])
 
-@[simp] private lemma akltGaugeZ_val :
+@[simp] lemma akltGaugeZ_val :
     (akltGaugeZ : Matrix (Fin 2) (Fin 2) ℂ) = !![1, 0; 0, -1] :=
   Matrix.GeneralLinearGroup.val_mkOfDetNeZero _ _
 

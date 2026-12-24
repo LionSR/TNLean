@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.FixedLength.QuadraticCanonicalOBCWindow
-import TNLean.MPS.FundamentalTheorem.FixedLength.QuadraticSolutionRephasing
-import TNLean.MPS.Transfer.Primitivity.Bounds
+module
+
+public import TNLean.MPS.FundamentalTheorem.FixedLength.QuadraticCanonicalOBCWindow
+public import TNLean.MPS.FundamentalTheorem.FixedLength.QuadraticSolutionRephasing
+public import TNLean.MPS.Transfer.Primitivity.Bounds
 
 /-!
 # The corrected quadratic reconstruction converse
@@ -67,6 +69,8 @@ with the complete-cut uniqueness argument of Theorem 7, lines 1002--1108.
 * `MPSTensor.QuadraticReconstructionSolution.exists_rephased_solution_exact_gauge`
   - the rephased solution, its state, and the root-of-unity criterion.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -151,11 +155,6 @@ theorem exists_isNBlkInjective_le_of_canonical [NeZero D] {A : MPSTensor d D}
   omega
 
 /-! ## Endpoint invertibility for the gauged system -/
-
-private theorem mul_kronecker_one (X Y : Matrix (Fin D) (Fin D) ℂ) :
-    (X * Y) ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ) =
-      (X ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)) * (Y ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)) := by
-  rw [← Matrix.mul_kronecker_mul, Matrix.one_mul]
 
 private theorem sum_kronecker_one {ι : Type*} (s : Finset ι)
     (X : ι → Matrix (Fin D) (Fin D) ℂ) :

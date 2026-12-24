@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Polynomial.ConstantPowerSums
-import TNLean.MPS.FundamentalTheorem.SectorBNT.UnblockedPowerSumCoefficients
-import TNLean.MPS.MPDO.Coefficients.BNTCoefficients
-import TNLean.MPS.Operator.PairAlphabet
-import TNLean.MPS.Operator.Product.OperatorProduct
-import QICLean.Algebra.Polynomial.PowerSumSecondDifference
+module
+
+public import QICLean.Algebra.Polynomial.ConstantPowerSums
+public import TNLean.MPS.FundamentalTheorem.SectorBNT.UnblockedPowerSumCoefficients
+public import TNLean.MPS.MPDO.Coefficients.BNTCoefficients
+public import TNLean.MPS.Operator.PairAlphabet
+public import TNLean.MPS.Operator.Product.OperatorProduct
+public import QICLean.Algebra.Polynomial.PowerSumSecondDifference
 
 /-!
 # Length-independent BNT-label structure coefficients
@@ -64,6 +66,8 @@ scalar gauge, closure of a fixed operator product in their span at every positiv
 length gives unique finite multisets of nonzero complex weights whose power sums
 expand the product and bound the total weighted bond dimension.
 -/
+
+@[expose] public section
 
 section
 

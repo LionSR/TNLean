@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Boundary.PureCutLocalEquivalence
-import TNLean.PEPS.Injectivity.Entropy.TorusPhysicalCutDensity
+module
+
+public import TNLean.PEPS.Injectivity.Boundary.PureCutLocalEquivalence
+public import TNLean.PEPS.Injectivity.Entropy.TorusPhysicalCutDensity
 
 /-!
 # Local equivalence of original torus closure superpositions
@@ -13,11 +15,10 @@ Every normalized coherent closure state has the same reduced density on the
 region. Consequently, all expectations of operators supported on that region
 agree, and any two normalized states are related by a unitary on its complement.
 
-**Scope restriction (geometric winding data):** The region has an actually
-simply connected closed-cell realization, and fixed complementary loops realize
-the boundary-route winding. Both torus dimensions are at least three. The full
-disk argument and the width-one stripe construction of SCP10, Theorem 6.7,
-remain separate; see `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
+**Scope restriction (geometric winding data):** The region has an actually simply connected
+closed-cell realization, and fixed complementary loops realize the boundary-route winding. Both
+torus dimensions are at least three. See
+`docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 
 Source: SCP10, arXiv:1001.3807, Theorem 6.7 and Corollary 6.8,
 local source lines 1995–2025.
@@ -27,6 +28,8 @@ local source lines 1995–2025.
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -38,8 +41,6 @@ variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {d : ℕ}
 
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 

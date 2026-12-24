@@ -3,16 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Injective.OneVertexComparison
-import TNLean.PEPS.FundamentalTheorem.Injective.EdgeGaugeFamily
-import TNLean.PEPS.Tensor.Network.VirtualInsertion
-import TNLean.PEPS.FundamentalTheorem.Injective.TwoInjectiveComparison
-import TNLean.PEPS.Injectivity.Region.VertexComplementInjective
-import TNLean.PEPS.Graph.Region.EdgeScalarSolve
-import TNLean.PEPS.FundamentalTheorem.Injective.TensorFactorScalar
-import Mathlib.LinearAlgebra.LinearIndependent.Basic
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Injective.OneVertexComparison
+public import TNLean.PEPS.FundamentalTheorem.Injective.EdgeGaugeFamily
+public import TNLean.PEPS.Tensor.Network.VirtualInsertion
+public import TNLean.PEPS.FundamentalTheorem.Injective.TwoInjectiveComparison
+public import TNLean.PEPS.Injectivity.Region.VertexComplementInjective
+public import TNLean.PEPS.Graph.Region.EdgeScalarSolve
+public import TNLean.PEPS.FundamentalTheorem.Injective.TensorFactorScalar
+public import Mathlib.LinearAlgebra.LinearIndependent.Basic
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 
 /-!
 # Local gauge extraction for injective PEPS
@@ -21,6 +23,8 @@ This module develops absorbed-tensor injectivity and the one-vertex scalar
 comparison used to construct the global gauge in the PEPS Fundamental Theorem
 (arXiv:1804.04964, Section 3, Theorem 2).
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

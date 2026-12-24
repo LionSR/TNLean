@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Transfer.Correlation.EntanglementSpectrum
-import TNLean.MPS.Symmetry.GappedPath.PolarDeformation
-import TNLean.MPS.Symmetry.OnSite.SymmetricMPS
-import TNLean.MPS.Transfer.Irreducible.PerronGauge
+module
+
+public import TNLean.MPS.Transfer.Correlation.EntanglementSpectrum
+public import TNLean.MPS.Symmetry.GappedPath.PolarDeformation
+public import TNLean.MPS.Symmetry.OnSite.SymmetricMPS
+public import TNLean.MPS.Transfer.Irreducible.PerronGauge
 
 /-!
 # Preparing the symmetric polar path from an injective tensor
@@ -31,6 +33,8 @@ is derived rather than assumed. The several-block case is documented in
 - [arXiv:quant-ph/0608197](https://arxiv.org/abs/quant-ph/0608197) -- Pérez-García,
   Verstraete, Wolf, Cirac, *Matrix Product State Representations*
 -/
+
+@[expose] public section
 
 open MPTensor
 

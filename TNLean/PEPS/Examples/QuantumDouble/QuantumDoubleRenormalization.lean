@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleLocalConstraint
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+module
+
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleLocalConstraint
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 
 /-!
 # Physical renormalization of four elementary quantum-double tensors
@@ -21,6 +23,8 @@ tiling assertion. **Local fix (orientation):** The physical basis inversion is
 explicit; the surplus virtual factors are identity-basis covectors, not uniform
 vectors. See `docs/paper-gaps/scp10_quantum_double_local_hamiltonian.tex`.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 

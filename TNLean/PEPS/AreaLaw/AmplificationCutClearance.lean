@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BoundaryTheorem
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.ManyBody.Sites.Lattice.SupDistance
-import QICLean.ManyBody.Sites.Dyadic.CellCounting
+module
+
+public import TNLean.PEPS.AreaLaw.BoundaryTheorem
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.ManyBody.Sites.Lattice.SupDistance
+public import QICLean.ManyBody.Sites.Dyadic.CellCounting
 
 /-!
 # The cut-clearance clause of the amplification proposition
@@ -40,6 +42,8 @@ information bounds.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (graphNeighborhood_subset_of_cut_clearance)
 

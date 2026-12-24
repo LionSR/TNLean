@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRuns
-import TNLean.PEPS.AreaLaw.BirthRegions.Stars.IsolatedStars
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDescendants
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.TwoFamilyExplicitThresholds
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRuns
+public import TNLean.PEPS.AreaLaw.BirthRegions.Stars.IsolatedStars
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDescendants
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.TwoFamilyExplicitThresholds
 
 /-!
 # Templates for belt tiles and replacements
@@ -62,6 +64,8 @@ in `twoFamilyDecomposition` (`TwoFamilyAssembly.lean`). Documented in
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (Template integerPoint)
 
@@ -257,7 +261,7 @@ end Stages
 /-! ### One scale constant for both kinds -/
 
 /-- The belt and replacement scanner coefficient `C_B = 32 C_tpl`. Auxiliary to the
-explicit constant of Theorem 1.1 (`docs/notes/arealaw2d_explicit_constant.tex`).
+explicit constant of Theorem 1.1 (`gapped-2d-notes/arealaw2d_explicit_constant.tex`).
 Source: area-law Section 11, `10-geometry.tex`, lines 731–739 and 761–762. -/
 def beltScannerConstant (Ctpl : ℝ) : ℝ :=
   32 * Ctpl

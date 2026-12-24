@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Filtered.BellPreparation
-import TNLean.PEPS.ParentHamiltonian.Filtered.CircuitCost
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Filtered.BellPreparation
+public import TNLean.PEPS.ParentHamiltonian.Filtered.CircuitCost
 
 /-!
 # Gate count and depth of the preparation of filtered Bell pairs
@@ -19,6 +21,8 @@ states `∏ Q_λ ⨂ |φ⁺⟩` of Eq. (3). The algorithm starts, as in the sour
 * `CommutingFilters.exists_bell_preparation_gateCount` — Eq. (1).
 * `CommutingFilters.exists_bell_preparation_depth` — Eqs. (1) and (2).
 -/
+
+@[expose] public section
 
 open Matrix ManyBody TNLean.PEPS.Bell
 open scoped ComplexOrder Matrix.Norms.L2Operator

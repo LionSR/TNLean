@@ -3,8 +3,10 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.Ising.IsingLetterBlockwise
-import TNLean.MPS.Operator.PairAlphabet
+module
+
+public import TNLean.MPS.Examples.Ising.IsingLetterBlockwise
+public import TNLean.MPS.Operator.PairAlphabet
 
 /-!
 # Weighted Ising twist: the hidden bond objects
@@ -87,6 +89,8 @@ generic point of the P6 numerics. The exact data, the conventions and the dictio
 are recorded in `Notes/OpenProblemsTN/checks/asym_ising_action_data.md`, §1, and verified by
 `checks/asym_ising_action_verify.py`. These files are verification records, not the source.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

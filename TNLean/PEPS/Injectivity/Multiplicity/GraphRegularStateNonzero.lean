@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Multiplicity.GraphAveragingBondState
+module
+
+public import TNLean.PEPS.Injectivity.Multiplicity.GraphAveragingBondState
 
 /-!
 # Nonvanishing of the actual regular averaging graph state
@@ -23,6 +25,8 @@ not a parent-Hamiltonian or ground-space membership statement.
 the factor |G|⁻ᴺ. See
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

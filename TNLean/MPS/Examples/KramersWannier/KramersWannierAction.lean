@@ -3,11 +3,13 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
-import TNLean.MPS.Examples.KramersWannier.KramersWannier
-import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
-import TNLean.MPS.Operator.Product.ActionTensor
-import TNLean.MPS.Examples.KramersWannier.KramersWannierSource
+module
+
+public import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
+public import TNLean.MPS.Examples.KramersWannier.KramersWannier
+public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
+public import TNLean.MPS.Operator.Product.ActionTensor
+public import TNLean.MPS.Examples.KramersWannier.KramersWannierSource
 
 /-!
 # Kramers–Wannier duality on product and GHZ states
@@ -59,6 +61,8 @@ sitewise pair. The word-level compression still holds.
   duality defect of the Ising chain).
 * Seiberg–Shao, arXiv:2307.02534 (Majorana chains and non-invertible symmetries).
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -214,8 +218,8 @@ private theorem plusConjInt_matched (i s : Fin 2) (p q : Fin 1) :
 def plusCompression : MultiBlockCompression kwPlus PlusS plusTarget :=
   MultiBlockCompression.ofRing (Int.castRingHom ℂ) plusOrd plusTau plusGauge plusConjInt
     plusConjMatrix plusTargetInt plusTarget_eq
-    (fun i => MultiBlockCompression.triangular_of_offDiag (plusConjInt_offDiag i))
-    (fun i s p q => plusConjInt_matched i s.val p q) fun _ t => t.elim0
+    (fun i => MultiBlockCompression.triangular_of_offDiag (by exact plusConjInt_offDiag i))
+    (fun i s p q => by exact plusConjInt_matched i s.val p q) fun _ t => t.elim0
 
 /-- **The word-trace identity of part (a)** (data file §2.1). -/
 theorem kwPlus_trace_evalWord_eq_sum (w : List (Fin 2)) (hw : w ≠ []) :
@@ -387,8 +391,9 @@ private theorem kwGHZ_unmatched_int (i : Fin 2) (t : Fin 2) (p q : Fin 1) :
 def kwGHZCompression : MultiBlockCompression kwGHZ KWGHZS kwGHZTarget :=
   MultiBlockCompression.ofRing (Int.castRingHom ℂ) kwGHZOrd kwGHZTau kwGHZGauge kwGHZInt
     (fun i => by rw [conjMatrix_kwGHZGauge, kwGHZ_eq]) (fun _ => plusIntTensor)
-    (fun _ i => congrFun plusTensor_eq i) kwGHZ_triangular_int kwGHZ_matched_int
-    kwGHZ_unmatched_int
+    (fun _ i => congrFun plusTensor_eq i) (by exact kwGHZ_triangular_int)
+      (by exact kwGHZ_matched_int)
+    (by exact kwGHZ_unmatched_int)
 
 /-- Every word evaluation of the constant product-state tensor is the identity, since every
 letter's matrix is `1`. -/

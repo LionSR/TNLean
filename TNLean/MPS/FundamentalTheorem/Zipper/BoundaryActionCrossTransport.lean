@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
-import TNLean.MPS.Operator.BoundaryActionTreeEntries
-import QICLean.Algebra.Combinatorics.FinSumPermutation
+module
+
+public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
+public import TNLean.MPS.Operator.BoundaryActionTreeEntries
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Rectangular transport between endpoint action trees
@@ -46,6 +48,8 @@ additional assumptions on the endpoint fusion or action maps are required.
 * Garre-Rubio--Lootens--Molnár, arXiv:2203.12563v3,
   `REsubmission.tex`, lines 1667--1685.
 -/
+
+@[expose] public section
 
 /- These `simp` lemmas search for an `IsEmpty` instance on every index type they meet, which
 dominates the elaboration of this file. -/
@@ -150,8 +154,8 @@ theorem singleState_actionLMatrix_relations (a b : Fin r) :
           rfl
         right_inv := fun _ ↦ rfl }
   obtain ⟨L, hL, hSpan⟩ :=
-    MPSTensor.exists_positive_wordTupleSpanTop_of_isInjective
-      (B := fun _ : Fin 1 ↦ A) (fun _ ↦ hInj) (fun _ ↦ hD)
+    MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal
+      (A := fun _ : Fin 1 ↦ A) (fun _ ↦ hInj.isNormal) (fun _ ↦ hD)
       (fun y z hyz ↦ (hyz (Subsingleton.elim _ _)).elim)
   constructor
   · intro p

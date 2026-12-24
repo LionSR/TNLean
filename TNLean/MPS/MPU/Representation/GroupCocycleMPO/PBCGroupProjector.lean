@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Representation.GroupCocycleMPO.FusionTensors
-import QICLean.Kraus.Word
-import TNLean.MPS.Operator.PairAlphabet
+module
+
+public import TNLean.MPS.MPU.Representation.GroupCocycleMPO.FusionTensors
+public import QICLean.Kraus.Word
+public import TNLean.MPS.Operator.PairAlphabet
 
 /-!
 # The virtual support projector of the periodic group construction
@@ -70,6 +72,8 @@ normal-representation uniqueness theorem is used here.
 
 matrix product operator, periodic boundary conditions, group cohomology, projector, zipper
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Data.Nat.Log
-import Mathlib.Data.Fintype.EquivFin
-import TNLean.MPS.Tensor.Overlap
+module
+
+public import Mathlib.Data.Nat.Log
+public import Mathlib.Data.Fintype.EquivFin
+public import TNLean.MPS.Tensor.Overlap
 
 /-!
 # Registers for the recursive MPU circuit
@@ -27,6 +29,8 @@ This is the register allocation in Section 5 of
 has only one site; a two-qudit synthesis on that chain is handled separately
 by adding one initialized padding site.
 -/
+
+@[expose] public section
 
 open MPSTensor
 

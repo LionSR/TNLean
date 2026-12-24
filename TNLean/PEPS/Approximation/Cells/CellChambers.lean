@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Sites.Template.Rows
-import Mathlib.Topology.MetricSpace.Pseudo.Constructions
-import Mathlib.Data.Int.Interval
+module
+
+public import QICLean.ManyBody.Sites.Template.Rows
+public import Mathlib.Topology.MetricSpace.Pseudo.Constructions
+public import Mathlib.Data.Int.Interval
 
 /-!
 # Chambers of finitely many axis-parallel lines
@@ -41,6 +43,8 @@ one: a vertical line at `x` puts a point `p` on its right side exactly when
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
 
+@[expose] public section
+
 open ManyBody (finset_eq_Icc_min'_max'_of_between integerPoint)
 
 noncomputable section
@@ -57,12 +61,7 @@ def SameSide (X : Finset ℝ) (a b : ℝ) : Prop := ∀ x ∈ X, (x ≤ a ↔ x 
 
 variable {X Y : Finset ℝ} {a b c : ℝ}
 
-theorem SameSide.refl (X : Finset ℝ) (a : ℝ) : SameSide X a a := fun _ _ ↦ Iff.rfl
-
 theorem SameSide.symm (h : SameSide X a b) : SameSide X b a := fun x hx ↦ (h x hx).symm
-
-theorem SameSide.trans (h : SameSide X a b) (h' : SameSide X b c) : SameSide X a c :=
-  fun x hx ↦ (h x hx).trans (h' x hx)
 
 theorem SameSide.mono (hXY : X ⊆ Y) (h : SameSide Y a b) : SameSide X a b :=
   fun x hx ↦ h x (hXY hx)
@@ -145,15 +144,8 @@ Source: Lemma 3.2, `02-information.tex`, lines 228–233. -/
 def SameChamber (X Y : Finset ℝ) (p q : ℝ × ℝ) : Prop :=
   SameSide X p.1 q.1 ∧ SameSide Y p.2 q.2
 
-theorem SameChamber.refl (X Y : Finset ℝ) (p : ℝ × ℝ) : SameChamber X Y p p :=
-  ⟨SameSide.refl _ _, SameSide.refl _ _⟩
-
 theorem SameChamber.symm {p q : ℝ × ℝ} (h : SameChamber X Y p q) : SameChamber X Y q p :=
   ⟨h.1.symm, h.2.symm⟩
-
-theorem SameChamber.trans {p q r : ℝ × ℝ} (h : SameChamber X Y p q)
-    (h' : SameChamber X Y q r) : SameChamber X Y p r :=
-  ⟨h.1.trans h'.1, h.2.trans h'.2⟩
 
 theorem SameChamber.mono {X' Y' : Finset ℝ} {p q : ℝ × ℝ} (hX : X' ⊆ X) (hY : Y' ⊆ Y)
     (h : SameChamber X Y p q) : SameChamber X' Y' p q :=

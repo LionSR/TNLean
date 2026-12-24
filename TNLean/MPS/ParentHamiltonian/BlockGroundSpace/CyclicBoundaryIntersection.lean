@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
-import TNLean.MPS.CanonicalForm.Periodic.CyclicWordSpan
+module
+
+public import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicWordSpan
 
 /-!
 # Cyclic boundary matrices and the one-step intersection property
@@ -22,6 +24,8 @@ of a periodic tensor is a separate step.
 Source: Nachtergaele, arXiv:cond-mat/9410110, equations (3.10)--(3.11)
 and Lemma existenceinteraction; arXiv:1708.00029, Lemma bdcf.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 namespace MPSTensor
@@ -246,4 +250,3 @@ theorem groundSpace_eq_restriction_intersection_of_cyclic_wordSpan [NeZero m]
           (evalWord_mem_cyclicMatrixSubspace A P hCycle (List.ofFn σ) u)) hψ
 
 end MPSTensor
-

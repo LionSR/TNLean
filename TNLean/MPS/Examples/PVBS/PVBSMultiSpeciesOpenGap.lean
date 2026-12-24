@@ -3,11 +3,14 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesMartingale
-import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesZeroParameters
-import TNLean.MPS.ParentHamiltonian.Gap.Filtration.SpectatorTransport
-import QICLean.ManyBody.Hamiltonian.Martingale.NachtergaeleFullRangeEstimate
-import QICLean.Spectral.Gap.EuclideanFiberwiseGap
+module
+
+public import QICLean.ManyBody.Hamiltonian.Martingale.NachtergaeleFullRangeEstimate
+public import QICLean.Spectral.Gap.EuclideanFiberwiseGap
+public import TNLean.Algebra.InstanceShortcuts
+public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesMartingale
+public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesZeroParameters
+public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.SpectatorTransport
 
 /-!
 # General Multi-Species PVBS Open-Chain Uniform Spectral Gap and Phase-Diagram Dichotomy
@@ -43,6 +46,8 @@ theorem and complete open-chain phase-diagram dichotomy for the general `n`-spec
   Comm. Math. Phys. 175, 565-606 (1996), arXiv:cond-mat/9410110, Theorem 2.1(i).
 -/
 
+@[expose] public section
+
 noncomputable section
 
 namespace MPSTensor
@@ -53,29 +58,11 @@ open Matrix (toEuclideanLin)
 open LinearMap (ker)
 open Finset (univ)
 
-local notation "MSpace" => fun n N => EuclideanSpace ℂ (Cfg (n + 1) N)
-local notation "Hopen" => pvbsMultiOpenInteraction
-local notation "extP" => pvbsMultiExtParam
-local notation "extE" => pvbsMultiExtPhase
+open scoped PVBS
 
 variable {n : ℕ}
 
 /-! ### Section 1: Fixed-ambient filtration and interval conjugacy -/
-
-/-- A cached instance: `LinearMap.toContinuousLinearMap` below otherwise repeats a slow search
-for this instance at every use. -/
-private local instance continuousSMul_euclideanSpace {ι : Type*} [Finite ι] :
-    ContinuousSMul ℂ (EuclideanSpace ℂ ι) :=
-  have := Fintype.ofFinite ι
-  IsBoundedSMul.continuousSMul
-
-/-- A cached instance: `map_sum` and `map_zero` for a linear equivalence otherwise repeat a slow
-search for this instance at every use. -/
-private local instance (priority := high) addMonoidHomClass_linearEquiv {E F : Type*}
-    [AddCommMonoid E] [AddCommMonoid F] [Module ℂ E] [Module ℂ F] :
-    AddMonoidHomClass (E ≃ₗ[ℂ] F) E F where
-  map_add f := f.map_add
-  map_zero f := f.map_zero
 
 private theorem posSemidef_pvbsMultiOpenInteraction_restrict (q : Fin n → ℂ)
     (η : Fin n → Fin n → ℂ) (N : ℕ) (P : Fin (N + 1 - 2) → Prop) [DecidablePred P] :

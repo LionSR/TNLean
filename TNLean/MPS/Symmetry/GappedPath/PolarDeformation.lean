@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixSingleSpan
-import TNLean.MPS.Tensor.Physical.BlockedPolar
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
-import TNLean.MPS.ParentHamiltonian.Continuity.CompactParentGap
-import TNLean.MPS.ParentHamiltonian.Deformation.ParentHamiltonianSymmetry
-import TNLean.MPS.Symmetry.GappedPath.CanonicalInjectiveGappedPath
+module
+
+public import QICLean.Algebra.Matrix.MatrixSingleSpan
+public import TNLean.MPS.Tensor.Physical.BlockedPolar
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+public import TNLean.MPS.ParentHamiltonian.Continuity.CompactBlockParentGap
+public import TNLean.MPS.ParentHamiltonian.Deformation.ParentHamiltonianSymmetry
+public import TNLean.MPS.Symmetry.GappedPath.CanonicalInjectiveGappedPath
 
 /-!
 # Polar deformation of an injective tensor
@@ -57,6 +59,8 @@ For a one-site injective tensor in unitary virtual gauge, the polar
 deformation gives a symmetric gapped path between the canonical parents of
 its isometric form and of the original tensor, on the original physical space.
 -/
+
+@[expose] public section
 
 open MPTensor
 

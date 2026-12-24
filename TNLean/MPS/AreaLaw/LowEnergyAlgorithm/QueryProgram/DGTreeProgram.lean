@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeProgram
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.FactorDMacroStep
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeProgram
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.FactorDMacroStep
 
 /-!
 # CSLib `FreeM` query program for the ALVV degenerate-ground-space algorithm (`t:alg1`)
@@ -32,6 +34,8 @@ dimension at most `D s` and avoiding any `Bop ^ c` MPO bond blowup):
 declared textbook polynomial query costs in exact arithmetic rather than a bit-level running time;
 see `docs/paper-gaps/alvv16_cost_model.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 open Cslib MeasureTheory
@@ -130,7 +134,9 @@ noncomputable def dgMacroLoopProgram {L q : ℕ} (p r : ℕ) (hpr : p ≤ r) (hr
           fam.fst fam.snd Samp)
         FreeM.lift (ALVVQuery.collectiveTrim p r hpr hrL (D * sm) Bword xi V)
 
-private noncomputable def dgNodeStep {L q : ℕ} (hq : 2 ≤ q)
+/-- One merging step of the tree program for degenerate ground spaces: merge the two subspaces,
+sample, and trim. -/
+noncomputable def dgNodeStep {L q : ℕ} (hq : 2 ≤ q)
     (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i)
     (w etaLD : ℝ) (width D Bop c s : ℕ) (xi : ℝ)
     (U : MultiRoundIntervalSamplingChoices L q (c + 1)) : MergeTreeNodeStep L q width :=

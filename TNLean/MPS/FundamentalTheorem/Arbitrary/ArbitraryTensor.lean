@@ -3,22 +3,24 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.RingTheory.FiniteLength
-import Mathlib.Order.JordanHolder
-import Mathlib.Topology.Instances.Matrix
-import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
-import QICLean.Kraus.IrreducibleAction
-import QICLean.Algebra.Module.Subquotient
-import QICLean.Algebra.Matrix.MatrixReindex
-import TNLean.MPS.FundamentalTheorem.WordModule.FlagData
-import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
-import TNLean.MPS.FundamentalTheorem.Compression.UniquenessBlocks
-import TNLean.MPS.FundamentalTheorem.Compression.UniquenessAllReductions
-import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
-import TNLean.MPS.FundamentalTheorem.Arbitrary.Basic
-import TNLean.MPS.FundamentalTheorem.Arbitrary.FlagExistence
-import TNLean.MPS.CanonicalForm.NormalBlocks.IrreducibleDecomposition
-import TNLean.MPS.Tensor.Words.TracePairing
+module
+
+public import Mathlib.RingTheory.FiniteLength
+public import Mathlib.Order.JordanHolder
+public import Mathlib.Topology.Instances.Matrix
+public import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
+public import QICLean.Kraus.IrreducibleAction
+public import QICLean.Algebra.Module.Subquotient
+public import QICLean.Algebra.Matrix.MatrixReindex
+public import TNLean.MPS.FundamentalTheorem.WordModule.FlagData
+public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
+public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessBlocks
+public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessAllReductions
+public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
+public import TNLean.MPS.FundamentalTheorem.Arbitrary.Basic
+public import TNLean.MPS.FundamentalTheorem.Arbitrary.FlagExistence
+public import TNLean.MPS.CanonicalForm.NormalBlocks.IrreducibleDecomposition
+public import TNLean.MPS.Tensor.Words.TracePairing
 
 /-!
 # The fundamental theorem for arbitrary tensors
@@ -56,6 +58,8 @@ A tensor with a reduction onto `(C_s)` has the states of `⨁_s C_s`
 * `MPSTensor.MultiBlockCompression.exists_isUnit_and_tendsto_mul_zeroPad_mul_inv`,
   `MPSTensor.sameMPV₂Pos_of_tendsto_mul_zeroPad_mul_inv`.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -325,7 +329,7 @@ private theorem trace_evalWord_stepTensor (s : CompositionSeries (Submodule (Wor
   rw [traceWord_congr e, traceWord_wordModule]
 
 /-- The steps of a flag of a finite-dimensional module are finite-dimensional. -/
-private instance finiteDimensional_subquot [FiniteDimensional ℂ M]
+instance finiteDimensional_subquot [FiniteDimensional ℂ M]
     (A A' : Submodule (WordAlgebra (Fin d)) M) : FiniteDimensional ℂ (Submodule.subquot A A') := by
   have : FiniteDimensional ℂ A' :=
     Module.Finite.of_injective (A'.subtype.restrictScalars ℂ) A'.subtype_injective

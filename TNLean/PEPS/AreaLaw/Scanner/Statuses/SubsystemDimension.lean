@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Scanner.Statuses.SubsystemSize
+module
+
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.SubsystemSize
 
 /-!
 # Physical logarithmic dimensions for actual transport
@@ -18,6 +20,8 @@ Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 `06-transport.tex`, lines 331–352, and `08-scanner.tex`, lines 225–233,
 at `openai/math@adc7f124`.
 -/
+
+@[expose] public section
 
 open ManyBody (designatedSupport)
 

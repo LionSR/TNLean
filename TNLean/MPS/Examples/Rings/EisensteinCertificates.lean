@@ -3,8 +3,10 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.FundamentalTheorem.Compression.AssemblyLemmas
-import TNLean.MPS.Examples.Rings.EisensteinRing
+module
+
+public import TNLean.MPS.FundamentalTheorem.Compression.AssemblyLemmas
+public import TNLean.MPS.Examples.Rings.EisensteinRing
 
 /-!
 # Eisenstein-integral certificates for worked compression examples
@@ -39,6 +41,8 @@ deciding finitely many identities over `ℤ[ω]` and transporting them along the
 * `MPSTensor.right_intertwiner_eq_zero_of_eisenstein`,
   `MPSTensor.left_intertwiner_eq_zero_of_eisenstein`: the intertwiner certificates.
 -/
+
+@[expose] public section
 
 open MPTensor
 

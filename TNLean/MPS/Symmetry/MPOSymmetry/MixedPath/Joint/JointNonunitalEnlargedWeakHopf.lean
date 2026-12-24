@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Boundary.NonunitalWeakHopfRepresentation
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.PhysicalEmbedding
-import TNLean.MPS.Symmetry.GappedPath.PhysicalIsometricGapTransport
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointWeightedWeakHopfParent
-import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalFixedPointPath
+module
+
+public import TNLean.MPS.Operator.Boundary.NonunitalWeakHopfRepresentation
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.PhysicalEmbedding
+public import TNLean.MPS.Symmetry.GappedPath.PhysicalIsometricGapTransport
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointWeightedWeakHopfParent
+public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalFixedPointPath
 
 /-!
 # Nonunital enlarged-space weak-Hopf realization for multi-block `jointMixedMPO`
@@ -57,6 +59,8 @@ left-endpoint gauge-phase separation, and nonvanishing per-label multiplicities
 Source: Garre-Rubio--Lootens--Molnár, `arXiv:2203.12563v3`, Section 5 (`REsubmission.tex`,
 lines 1584--1777) and Appendix B (lines 2463--2466); Molnár et al., `arXiv:2204.05940v1`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder Topology
 open ManyBody ManyBody.Interaction MPTensor

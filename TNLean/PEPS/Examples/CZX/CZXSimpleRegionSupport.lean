@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Examples.CZX.CZXSimpleRegionBoundary
-import TNLean.PEPS.Examples.CZX.CZXBoundaryChain
-import TNLean.PEPS.Examples.CZX.CZXRegionSymmetry
+module
+
+public import TNLean.PEPS.Examples.CZX.CZXSimpleRegionBoundary
+public import TNLean.PEPS.Examples.CZX.CZXBoundaryChain
+public import TNLean.PEPS.Examples.CZX.CZXRegionSymmetry
 
 /-!
 # Faithful effective boundary map for arbitrary simple-dual-boundary CZX regions
@@ -53,6 +55,8 @@ pairs; see `docs/paper-gaps/rmp_peps_czx_bond_orientation.tex`.
   lines 2502–2605.
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 open scoped BigOperators Matrix
 
@@ -60,8 +64,6 @@ namespace TNLean.PEPS
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-! ### Local plaquette-qubit equality around convex, straight, and concave corners -/
 

@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
+module
+
+public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
 
 /-!
 # Concrete tensors and BNT canonical forms
@@ -13,6 +15,8 @@ constructions. `SectorBNT.Examples.halvedDecomp` presents the unequal-modulus
 one-sector BNT decomposition `C ⊕ (1/2)C` with length-`N` coefficient
 `1 + (1/2)^N`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

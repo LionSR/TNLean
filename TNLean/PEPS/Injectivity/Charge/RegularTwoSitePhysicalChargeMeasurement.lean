@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Hermitian.BinaryProjectionFamily
-import TNLean.PEPS.Injectivity.Charge.RegularTwoSiteChargeDetector
-import TNLean.PEPS.Injectivity.Charge.RegularChargeCompleteMeasurement
+module
+
+public import QICLean.Algebra.Hermitian.BinaryProjectionFamily
+public import TNLean.PEPS.Injectivity.Charge.RegularTwoSiteChargeDetector
+public import TNLean.PEPS.Injectivity.Charge.RegularChargeCompleteMeasurement
 
 /-!
 # Original-spin charge measurement for two regular isometric sites
@@ -18,14 +20,14 @@ a binary measurement. The actual regular charge labels also yield a complete
 measurement, chosen before every internal parameter and boundary label.
 
 Source: SCP10, arXiv:1001.3807, charge detection, lines 2464–2486.
-**Scope restriction (auxiliary finite-leg measurement):** The binary theorem uses
-an explicit selected unitary irreducible representation. The complete-family
-result derives all labels from the actual regular representation. Specializing
-to the prescribed lattice geometry remains separate. No nonzero
-column assertion is made when there is no remaining boundary leg, and no
-six-spin creation or parent-Hamiltonian conclusion is asserted. See
-`docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
+**Scope restriction (auxiliary finite-leg measurement):** The binary theorem uses an explicit
+selected unitary irreducible representation. The complete-family result derives all labels from
+the actual regular representation. No nonzero column assertion is made when there is no
+remaining boundary leg, and no six-spin creation or parent-Hamiltonian conclusion is asserted.
+See `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix Kronecker ComplexOrder

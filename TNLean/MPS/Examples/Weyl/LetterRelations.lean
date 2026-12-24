@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Kraus.Blocking
-import TNLean.MPS.Examples.Weyl.WeylWords
+module
+
+public import QICLean.Kraus.Blocking
+public import TNLean.MPS.Examples.Weyl.WeylWords
 
 /-!
 # Homogeneous relations of the fifth-root Weyl letters
@@ -16,6 +18,8 @@ not asserted. Source context: the finite-prefix question for SPWC10,
 arXiv:0909.5347, Theorem 5, main.tex lines 850--880; see
 `docs/audits/2026-10-29_weyl_short_volume_candidate.md`.
 -/
+
+@[expose] public section
 
 namespace MPSTensor.ShortMomentum
 

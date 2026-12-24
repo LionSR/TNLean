@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Injective.IndependentLegContraction
-import TNLean.PEPS.FundamentalTheorem.Torus.TorusCommonTensorCoordinates
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Injective.IndependentLegContraction
+public import TNLean.PEPS.FundamentalTheorem.Torus.TorusCommonTensorCoordinates
 
 /-!
 # Native torus edges and independent incidence products
@@ -17,6 +19,8 @@ the incidence coordinates translates every position in this full product.
 
 Source: arXiv:1804.04964, Applications, lines 1891–1894.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -57,8 +61,6 @@ namespace TNLean.PEPS
 
 variable {width height d Dh Dv : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-- Index every actual torus edge by its horizontal or vertical direction and
 native outgoing vertex. False means rightward, true means downward.
@@ -240,13 +242,11 @@ namespace TNLean.PEPS
 
 variable {width height d Dh Dv : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-- The outgoing edge has native endpoints p and its right/down neighbor,
 independently of its stored endpoint order.
 Supporting geometry for arXiv:1804.04964, lines 1891–1894. -/
-private theorem torusOutgoingEdgeEquiv_endpoints (z : Bool × TorusVertex width height) :
+theorem torusOutgoingEdgeEquiv_endpoints (z : Bool × TorusVertex width height) :
     ((torusOutgoingEdgeEquiv z).val.1 = z.2 ∧
       (torusOutgoingEdgeEquiv z).val.2 = torusOutgoingNeighbor z.1 z.2) ∨
     ((torusOutgoingEdgeEquiv z).val.1 = torusOutgoingNeighbor z.1 z.2 ∧
@@ -328,8 +328,6 @@ namespace TNLean.PEPS
 
 variable {width height d : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-- The canonical actual-star coordinates, reorganized as horizontal/vertical
 incoming/outgoing ports. Supporting coordinates for arXiv:1804.04964,

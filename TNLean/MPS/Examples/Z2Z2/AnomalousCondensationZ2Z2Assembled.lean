@@ -3,10 +3,12 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Defect
-import TNLean.MPS.FundamentalTheorem.Compression.AssemblyLemmas
-import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockDirectSum
-import TNLean.MPS.Operator.Product.OperatorProductBlockDiagonal
+module
+
+public import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Defect
+public import TNLean.MPS.FundamentalTheorem.Compression.AssemblyLemmas
+public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockDirectSum
+public import TNLean.MPS.Operator.Product.OperatorProductBlockDiagonal
 
 /-!
 # Anomalous `ℤ/2 × ℤ/2` symmetry: the explicit assembled compression of the stacked defect
@@ -65,6 +67,8 @@ the four non-split pairs, order one for the twelve split pairs), and checked exa
 `Notes/OpenProblemsTN/checks/asym_z2z2_typeIII_verify.py`; they are verification records, not
 the source.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -284,10 +288,6 @@ def condensationSquare_compression :
     MultiBlockCompression condensationSquare pairSlots pairTarget :=
   MultiBlockCompression.directSum pairCompression (mulBond condensationBond condensationBond)
     condensationSquare_eq_blockDiagonal
-
-/-- The assembled datum has twelve zero slots, three in each non-split pair. -/
-theorem condensationSquare_compression_z_eq : condensationSquare_compression.z = 12 :=
-  condensationSquare_compression_z _
 
 /-- A compression datum read against its target carried with the weight one has the same
 remainder. -/

@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Local.ShiftRecords
+module
+
+public import TNLean.PEPS.Approximation.Local.ShiftRecords
 
 /-!
 # Physical shift records for arbitrary tested sites
@@ -13,6 +15,8 @@ far apart its components lie. A good shift has a missing marker column, which su
 an exterior record against every other branch. The positive remainder estimate then
 bounds the cost of all bad branches even if some of their mutual coherences survive.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped BigOperators ComplexConjugate InnerProductSpace

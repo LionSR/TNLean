@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.GappedPath.ExactMPSPhaseGaugeInvariance
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockOcneanuRigidity
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockPointwiseSequenceStability
+module
+
+public import TNLean.MPS.Symmetry.GappedPath.ExactMPSPhaseGaugeInvariance
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockOcneanuRigidity
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockPointwiseSequenceStability
 
 /-!
 # Same-ground-space invariance and Schur uniqueness of multi-block `actionLMatrix`
@@ -13,22 +15,21 @@ import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockPointwiseSe
 Supplies the static multi-block uniqueness results used by varying-bond pointwise-normal phase
 invariance (`MultiBlockPointwisePhaseInvariance`) and multi-block phase classification:
 
-1. `exists_positive_wordTupleSpanTop_of_isNormal_blocks`: any family of individually normal,
-   positive-bond, pairwise gauge-phase-inequivalent MPS blocks (without assuming unitality or
-   spectral radius `1`) admits a positive simultaneous word-span length `WordTupleSpanTop B L`.
-2. `multiBlockLSymbolGaugeEquiv_of_same_blocks`: any two exact biorthogonal multi-block action
+1. `multiBlockLSymbolGaugeEquiv_of_same_blocks`: any two exact biorthogonal multi-block action
    decompositions `(V₁, W₁)` and `(V₂, W₂)` on the same normal positive-bond pairwise
    gauge-phase-inequivalent blocks `B` have `GL`-gauge-equivalent `actionLMatrix` families.
-3. `actionLMatrixPermGaugeEquiv_of_same_multiBlockGroundSpace`: any normal positive-bond pairwise
+2. `actionLMatrixPermGaugeEquiv_of_same_multiBlockGroundSpace`: any normal positive-bond pairwise
    gauge-phase-inequivalent family `A` (not assumed unital) and unital normal family `B`
    generating the same periodic ground space `IsMultiBlockGroundSpace h` have
    block-permutation-plus-`GL` gauge-equivalent `actionLMatrix` families.
-4. `unitaryMultiBlockLSymbolPermGaugeEquiv_iff_multiBlockLSymbolPermGaugeEquiv_of_isUnitary`:
+3. `unitaryMultiBlockLSymbolPermGaugeEquiv_iff_multiBlockLSymbolPermGaugeEquiv_of_isUnitary`:
    automatic unitary gauge upgrade for block-permutation-plus-gauge equivalence between unitary
    multi-block `L`-symbols whenever the target carries `HasMultiBlockHaarCointegral`.
 
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §§3 & 5 (lines 517–605, 1551–1650).
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -100,72 +101,12 @@ private theorem mb_norm_tendsto_one_of_gram {d s : ℕ} {D : Fin s → ℕ}
   exact hsqrt.congr fun N ↦ by
     rw [inner_self_eq_norm_sq_to_K]; simp [← Complex.ofReal_pow, Real.sqrt_sq (norm_nonneg _)]
 
-private theorem mb_evalWord_intertwine_right {α : Type*} {D₁ D₂ : ℕ}
-    (B : MPTensor α (Fin D₁)) (C : MPTensor α (Fin D₂)) (Q : Matrix (Fin D₁) (Fin D₂) ℂ)
-    (h : ∀ i, B i * Q = Q * C i) : ∀ w : List α, Kraus.evalWord B w * Q = Q * Kraus.evalWord C w
-  | [] => by simp only [Kraus.evalWord_nil, Matrix.mul_one, Matrix.one_mul]
-  | i :: w => by
-    simp only [Kraus.evalWord_cons, Matrix.mul_assoc, mb_evalWord_intertwine_right B C Q h w]
-    rw [← Matrix.mul_assoc, h i, Matrix.mul_assoc]
-
 private theorem mb_evalWord_conj_smul {d D : ℕ} {A B : MPSTensor d D}
     (X : GL (Fin D) ℂ) (c : ℂ) (hRel : ∀ i, B i = c • (X.val * A i * ((X⁻¹ : GL _ ℂ).val)))
     (w : List (Fin d)) :
     Kraus.evalWord B w = c ^ w.length • (X.val * Kraus.evalWord A w * ((X⁻¹ : GL _ ℂ).val)) := by
   rw [show B = fun i ↦ c • (X.val * A i * ((X⁻¹ : GL _ ℂ).val)) from funext hRel,
     Kraus.evalWord_smul, evalWord_gauge X (fun _ ↦ rfl)]
-
-/-- Any family of individually normal, positive-bond, pairwise gauge-phase-inequivalent MPS blocks
-admits a positive simultaneous word-span length `WordTupleSpanTop B L` (without assuming unitality
-or spectral radius `1`). -/
-theorem exists_positive_wordTupleSpanTop_of_isNormal_blocks {d s : ℕ} {D : Fin s → ℕ}
-    (hD : ∀ x, 0 < D x) {B : ∀ x : Fin s, MPSTensor d (D x)}
-    (hBNorm : ∀ x, Kraus.IsNormal (B x)) (hBSep : BlocksNotGaugePhaseEquiv B) :
-    ∃ Llen : ℕ, 0 < Llen ∧ WordTupleSpanTop B Llen := by
-  have : ∀ x, NeZero (D x) := fun x ↦ ⟨(hD x).ne'⟩
-  choose Bu Xu cu hBuN hBuU hcu hBuEq _ using fun x ↦ mb_exists_unital_normal_of_normal (hBNorm x)
-  have hBuNT : ∀ x, IsNormalTensor (Bu x) := fun x ↦
-    (isNormalTensor_iff_isNormal_and_spectralRadius_eq_one (Bu x)).mpr ⟨hBuN x,
-      (Kraus.isPositiveMap_mapLM (Bu x)).spectralRadius_eq_one_of_map_one_eq_one
-        (Kraus.map_one_of_isUnital (Bu x) (hBuU x))⟩
-  have hBuSep : BlocksNotGaugePhaseEquiv Bu := fun x y hxy hdim hGP ↦ by
-    apply hBSep x y hxy hdim
-    have hcast : ∀ {n₁ n₂ : ℕ} (h : n₁ = n₂) (X Y : MPSTensor d n₁),
-        GaugePhaseEquiv X Y →
-        GaugePhaseEquiv (cast (congrArg (MPSTensor d) h) X)
-          (cast (congrArg (MPSTensor d) h) Y) := by rintro n₁ _ rfl X Y h; exact h
-    exact GaugePhaseEquiv.trans (hcast hdim (B x) (Bu x) ⟨Xu x, cu x, hcu x, hBuEq x⟩)
-      (GaugePhaseEquiv.trans hGP
-        (GaugePhaseEquiv.symm ⟨Xu y, cu y, hcu y, hBuEq y⟩))
-  obtain ⟨Lspan, hLspanPos, hSpanBu⟩ :=
-    MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal hBuNT hD hBuSep
-  refine ⟨Lspan, hLspanPos, ?_⟩
-  have hXinv : ∀ x, ((Xu x)⁻¹ : GL _ ℂ).val * (Xu x).val = 1 := fun x ↦ Units.inv_mul (Xu x)
-  have hInv : ∀ x (Z : Matrix (Fin (D x)) (Fin (D x)) ℂ),
-      ((cu x) ^ Lspan)⁻¹ • (((Xu x)⁻¹ : GL _ ℂ).val *
-        ((cu x) ^ Lspan • ((Xu x).val * Z * ((Xu x)⁻¹ : GL _ ℂ).val)) * (Xu x).val) = Z :=
-    fun x Z ↦ by
-      simp only [Matrix.mul_smul, Matrix.smul_mul, smul_smul,
-        inv_mul_cancel₀ (pow_ne_zero Lspan (hcu x)), one_smul, Matrix.mul_assoc,
-        ← Matrix.mul_assoc ((Xu x)⁻¹).val (Xu x).val, hXinv, Matrix.one_mul, Matrix.mul_one]
-  rw [WordTupleSpanTop, eq_top_iff]; intro M _
-  let Φ : (∀ x : Fin s, Matrix (Fin (D x)) (Fin (D x)) ℂ) →ₗ[ℂ]
-      (∀ x : Fin s, Matrix (Fin (D x)) (Fin (D x)) ℂ) :=
-    { toFun := fun Z x ↦ ((cu x) ^ Lspan)⁻¹ • (((Xu x)⁻¹ : GL _ ℂ).val * Z x * (Xu x).val)
-      map_add' := fun _ _ ↦ by funext x; simp [Matrix.mul_add, Matrix.add_mul, smul_add]
-      map_smul' := fun r Z ↦ by
-        funext x; dsimp only [Pi.smul_apply, RingHom.id_apply]
-        rw [Matrix.mul_smul, Matrix.smul_mul, smul_comm] }
-  have hM' : (fun x ↦ (cu x) ^ Lspan • ((Xu x).val * M x * ((Xu x)⁻¹ : GL _ ℂ).val)) ∈
-      Submodule.span ℂ (Set.range (wordTuple Bu Lspan)) := hSpanBu ▸ Submodule.mem_top
-  rw [show M = Φ (fun x ↦ (cu x) ^ Lspan • ((Xu x).val * M x * ((Xu x)⁻¹ : GL _ ℂ).val)) from
-    funext fun x ↦ (hInv x (M x)).symm]
-  refine Submodule.span_le.mpr ?_ (Submodule.apply_mem_span_image_of_mem_span Φ hM')
-  rintro _ ⟨_, ⟨w, rfl⟩, rfl⟩
-  refine Submodule.subset_span ⟨w, funext fun x ↦ ?_⟩
-  simpa only [Φ, wordTuple, LinearMap.coe_mk, AddHom.coe_mk,
-    mb_evalWord_conj_smul (Xu x) (cu x) (hBuEq x), List.length_ofFn] using
-      (hInv x (Kraus.evalWord (B x) (List.ofFn w))).symm
 
 end NormalizationAndWordSpan
 
@@ -277,7 +218,7 @@ private theorem mb_evalWord_fusionThenActionSynthesis_eq_sum
   have hkron : Kraus.evalWord (actTensor (mulTensor (O a) (O b)) (B x)) w *
         kronId (WF a b c μ) (D x) =
       kronId (WF a b c μ) (D x) * Kraus.evalWord (actTensor (O c) (B x)) w :=
-    mb_evalWord_intertwine_right _ _ _ (fun p ↦ by
+    Kraus.evalWord_intertwine _ _ _ (fun p ↦ by
       rw [actTensor_apply, actTensor_apply, submatrix_sum_mul_kronId,
         kronId_mul_submatrix_sum]
       refine congrArg (fun Z : Matrix _ _ ℂ ↦ Z.submatrix _ _)
@@ -323,7 +264,8 @@ theorem multiBlockLSymbolGaugeEquiv_of_same_blocks {r s d : ℕ} {χ : Fin r →
       (fun q ↦ V₂ a x q.1 q.2) (fun q ↦ W₂ a x q.1 q.2)) :
     MultiBlockLSymbolGaugeEquiv (actionLMatrix WF V₁ W₁) (actionLMatrix WF V₂ W₂) := by
   classical
-  obtain ⟨_, _, hSpanB⟩ := exists_positive_wordTupleSpanTop_of_isNormal_blocks hD hBNorm hBSep
+  obtain ⟨_, _, hSpanB⟩ :=
+    MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal hBNorm hD hBSep
   let C : ∀ a x y, Matrix (Fin (M a x y)) (Fin (M a x y)) ℂ :=
     fun a x y μ ν ↦ (D y : ℂ)⁻¹ * (V₁ a x y μ * W₂ a x y ν).trace
   let Ci : ∀ a x y, Matrix (Fin (M a x y)) (Fin (M a x y)) ℂ :=
@@ -407,7 +349,7 @@ theorem multiBlockLSymbolGaugeEquiv_of_same_blocks {r s d : ℕ} {χ : Fin r →
       rw [Matrix.mul_assoc, hVW21 a x y y κ ν]
       simp only [↓reduceDIte, Matrix.mul_smul, Matrix.mul_one]
       exact congrArg (Ci a x y κ ν • ·)
-        (mb_evalWord_intertwine_right _ _ _ ((hAct₂ a x).letter_mul_synthesis ⟨y, κ⟩) w).symm
+        (Kraus.evalWord_intertwine _ _ _ ((hAct₂ a x).letter_mul_synthesis ⟨y, κ⟩) w).symm
     · intro z _ hzy; refine Finset.sum_eq_zero fun κ _ ↦ ?_
       rw [Matrix.mul_assoc, hVW21 a x z y κ ν]; simp [hzy]
     · intro hm; exact (hm (Finset.mem_univ _)).elim
@@ -573,28 +515,6 @@ private theorem mb_exists_exact_action_lMatrix_eq_permute_of_gl_phase_locked
         rw [hmid, Matrix.trace_mul_cycle, hXinv y, Matrix.one_mul]; rfl)
   exact haux (funext hdim) B hRel
 
-/-- Separation of a block family passes to any blockwise gauge-phase-equivalent family. -/
-private theorem mb_blocksNotGaugePhaseEquiv_of_gaugePhaseEquiv {d s : ℕ} {D : Fin s → ℕ}
-    {A A' : ∀ x : Fin s, MPSTensor d (D x)} (hASep : BlocksNotGaugePhaseEquiv A)
-    (hAA' : ∀ x, GaugePhaseEquiv (A x) (A' x)) : BlocksNotGaugePhaseEquiv A' :=
-  fun x y hxy hdim hGP ↦ by
-    apply hASep x y hxy hdim
-    have hcast : ∀ {n₁ n₂ : ℕ} (h' : n₁ = n₂) (X Y : MPSTensor d n₁),
-        GaugePhaseEquiv X Y →
-        GaugePhaseEquiv (cast (congrArg (MPSTensor d) h') X)
-          (cast (congrArg (MPSTensor d) h') Y) := by rintro _ _ rfl _ _ h'; exact h'
-    exact GaugePhaseEquiv.trans (hcast hdim (A x) (A' x) (hAA' x))
-      (hGP.trans (hAA' y).symm)
-
-/-- Two tensors that are gauge-phase equivalent, after transport along dimension equalities, to a
-common tensor are gauge-phase equivalent to each other. -/
-private theorem mb_gaugePhaseEquiv_cast_of_common {d a₁ a₂ b : ℕ} (ha : a₁ = b) (hb : a₂ = b)
-    {X₁ : MPSTensor d a₁} {X₂ : MPSTensor d a₂} {Y : MPSTensor d b}
-    (h₁ : GaugePhaseEquiv (cast (congrArg (MPSTensor d) ha) X₁) Y)
-    (h₂ : GaugePhaseEquiv (cast (congrArg (MPSTensor d) hb) X₂) Y) :
-    GaugePhaseEquiv (cast (congrArg (MPSTensor d) (ha.trans hb.symm)) X₁) X₂ := by
-  subst ha hb; exact h₁.trans h₂.symm
-
 /-- If `m₁ = m₀ (γx / γy) ^ N` for all large `N`, with `γx` and `γy` nonzero, then `m₁ = m₀`, and
 `γx = γy` whenever `m₀` is positive. -/
 private theorem mb_eq_and_eq_of_eventually_eq_mul_div_pow {m₁ m₀ : ℕ} {γx γy : ℂ}
@@ -655,7 +575,7 @@ theorem actionLMatrixPermGaugeEquiv_of_same_multiBlockGroundSpace
   have hAuGS : IsMultiBlockGroundSpace h Au :=
     isMultiBlockGroundSpace_of_samePositiveMpvRay hAGS hAuRay
   have hAuSep : BlocksNotGaugePhaseEquiv Au :=
-    mb_blocksNotGaugePhaseEquiv_of_gaugePhaseEquiv hASep fun x ↦ ⟨Xu x, cu x, hcu x, hAuEq x⟩
+    hASep.of_gaugePhaseEquiv fun x ↦ ⟨Xu x, cu x, hcu x, hAuEq x⟩
   have hRangeEq : ∀ (N : ℕ), 2 ≤ N →
       (blockPeriodicMpvMapES B N).range = (blockPeriodicMpvMapES Au N).range := fun N hN ↦ by
     have : NeZero N := ⟨by omega⟩
@@ -714,16 +634,7 @@ theorem actionLMatrixPermGaugeEquiv_of_same_multiBlockGroundSpace
         rw [norm_smul]; exact congrArg (‖·‖ * _) (congrFun hceq y))
     exact zero_ne_one (tendsto_nhds_unique hB0 (mb_norm_tendsto_one_of_gram hGB x))
   choose f hdim hGP using hMatch
-  have hf_inj : Function.Injective f := fun x₁ x₂ hfx ↦ by
-    by_contra hne
-    have hcomp : ∀ {y₁ y₂ : Fin s} (hy : y₁ = y₂) (h1 : D₁ x₁ = D₀ y₁) (h2 : D₁ x₂ = D₀ y₂),
-        GaugePhaseEquiv (cast (congrArg (MPSTensor d) h1) (B x₁)) (Au y₁) →
-        GaugePhaseEquiv (cast (congrArg (MPSTensor d) h2) (B x₂)) (Au y₂) →
-        GaugePhaseEquiv (cast (congrArg (MPSTensor d) (h1.trans (congrArg D₀ hy |>.trans h2.symm)))
-          (B x₁)) (B x₂) := by
-      rintro y₁ _ rfl h1 h2 g1 g2; exact mb_gaugePhaseEquiv_cast_of_common h1 h2 g1 g2
-    exact hBSep x₁ x₂ hne ((hdim x₁).trans (congrArg D₀ hfx |>.trans (hdim x₂).symm))
-      (hcomp hfx (hdim x₁) (hdim x₂) (hGP x₁) (hGP x₂))
+  have hf_inj : Function.Injective f := hBSep.injective_of_match hdim hGP
   let σ : Equiv.Perm (Fin s) := Equiv.ofBijective f (Finite.injective_iff_bijective.mp hf_inj)
   have hdim' : ∀ x, D₁ x = D₀ (σ x) := hdim
   have hRelA : ∀ x : Fin s, ∃ (γ : ℂ) (X : GL (Fin (D₀ (σ x))) ℂ), γ ≠ 0 ∧

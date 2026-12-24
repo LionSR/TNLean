@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.ProjectorFactorization.LemmaOneConstant
-import QICLean.ManyBody.Dynamics.GraphPropagation
+module
+
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.LemmaOneConstant
+public import QICLean.ManyBody.Dynamics.GraphPropagation
 
 /-!
 # The Lieb–Robinson velocity and length in Hastings' factorization
@@ -26,6 +28,8 @@ lengths `max(2v/Δ, 8)` are exactly the two lengths used in the factorization.
 Source: Hastings, arXiv:0705.2024v4, eq. `lrb` and the definition of `ξ`,
 lines 96–112 and 139–142.
 -/
+
+@[expose] public section
 
 open QuantumCircuit
 open ManyBody (ChainSupport ChainInteraction)

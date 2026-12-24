@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.Projection.TwoForms
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfWeightedDerivation
+module
+
+public import QICLean.Spectral.Projection.TwoForms
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfWeightedDerivation
 
 /-!
 # Fusion Gram-square-root whitening for column-unitary normal MPOs
@@ -32,6 +34,8 @@ Eliminates the pre-isometric fusion hypothesis (`VF = WFᴴ`) from multi-block f
 * Garre-Rubio--Lootens--Molnár, arXiv:2203.12563v3, Sections 3 and 5 (`REsubmission.tex`,
   lines 517--605 and 1580--1777).
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker ComplexOrder
 open MPTensor
@@ -245,21 +249,6 @@ def fusionGramMatrix {r : ℕ} {χ : Fin r → ℕ} {N : Fin r → Fin r → Fin
     Matrix (Fin (N a b c)) (Fin (N a b c)) ℂ :=
   fun μ ν ↦ (χ c : ℂ)⁻¹ * Matrix.trace ((WF a b c μ)ᴴ * WF a b c ν)
 
-private theorem exists_wordTupleSpanTop_of_krausNormal {O : ∀ a : Fin r, MPOTensor d (χ a)}
-    (hDim : ∀ a, 0 < χ a) (hNorm : ∀ a, Kraus.IsNormal (O a))
-    (hDistinct : BlocksNotGaugePhaseEquiv O) :
-    ∃ L : ℕ, 0 < L ∧ WordTupleSpanTop O L := by
-  choose scale hscale hNormal using fun a : Fin r ↦
-    show ∃ ζ : ℂ, ζ ≠ 0 ∧ IsNormalTensor (ζ • O a) from by
-      have : NeZero (χ a) := ⟨(hDim a).ne'⟩
-      obtain ⟨B, ζ, hζ, hG, -, -, hB⟩ :=
-        MPSTensor.exists_leftCanonical_normalTensor_scale_of_isNormal (hNorm a)
-      exact ⟨ζ, hζ, IsNormalTensor.of_gaugeEquiv hB hG⟩
-  obtain ⟨L, hL, hSpan⟩ := MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal hNormal hDim
-    (fun j k hjk hdim hGPE ↦ hDistinct j k hjk hdim
-      (MPSTensor.gaugePhaseEquiv_of_smul_smul_cast hdim (hscale j) (hscale k) hGPE))
-  exact ⟨L, hL, MPSTensor.wordTupleSpanTop_of_smul hscale hSpan⟩
-
 /-- **Fusion Gram positive definiteness, scalar block orthogonality, explicit inversion, and
 completeness without isometric fusion.** From column-unitary normal pairwise distinct MPOs and raw
 exact biorthogonal fusion `(VF, WF)`, derives:
@@ -287,7 +276,8 @@ theorem fusionGram_and_inversion_of_unitary {O : ∀ a : Fin r, MPOTensor d (χ 
     fun a ↦ rowUnitary_iff_colUnitary.mpr (hO_col a)
   have hComp : ∀ a b, ∑ c, ∑ μ, WF a b c μ * VF a b c μ = 1 :=
     fusion_complete_of_colUnitary hd hO_col hF
-  obtain ⟨L, _, hSpan⟩ := exists_wordTupleSpanTop_of_krausNormal hDim hNorm hDistinct
+  obtain ⟨L, _, hSpan⟩ :=
+    MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal hNorm hDim hDistinct
   have hInter (a b c₁ c₂ : Fin r) (μ₁ : Fin (N a b c₁)) (μ₂ : Fin (N a b c₂))
       (p : Fin d × Fin d) :
       ((WF a b c₁ μ₁)ᴴ * WF a b c₂ μ₂) * O c₂ p = O c₁ p * ((WF a b c₁ μ₁)ᴴ * WF a b c₂ μ₂) := by

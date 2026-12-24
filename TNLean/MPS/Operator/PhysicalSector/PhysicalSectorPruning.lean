@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.PhysicalSector.InverseMapPhysicalSectorFactorization
+module
+
+public import TNLean.MPS.Operator.PhysicalSector.InverseMapPhysicalSectorFactorization
 
 /-!
 # Zero-weight physical-sector reparameterization
@@ -22,6 +24,8 @@ while retaining every physical direct summand.
   Appendix C.2, equations `formK` and `etarl`, lines 1434--1445
 - `docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 
@@ -69,7 +73,7 @@ noncomputable def zeroRightTensorOnInactive (F : PhysicalSectorFactorization K)
           (if active k then F.rightTensor k alpha else 0)
       simp [hk, hleft k hk beta]
 
-@[simp] private theorem zeroRightTensorOnInactive_leftTensor
+@[simp] theorem zeroRightTensorOnInactive_leftTensor
     (F : PhysicalSectorFactorization K) (active : Fin F.sectorCount → Prop)
     [DecidablePred active]
     (hleft : ∀ k, ¬ active k → ∀ beta, F.leftTensor k beta = 0)
@@ -77,7 +81,7 @@ noncomputable def zeroRightTensorOnInactive (F : PhysicalSectorFactorization K)
     (F.zeroRightTensorOnInactive active hleft).leftTensor k beta =
       F.leftTensor k beta := rfl
 
-@[simp] private theorem zeroRightTensorOnInactive_rightTensor
+@[simp] theorem zeroRightTensorOnInactive_rightTensor
     (F : PhysicalSectorFactorization K) (active : Fin F.sectorCount → Prop)
     [DecidablePred active]
     (hleft : ∀ k, ¬ active k → ∀ beta, F.leftTensor k beta = 0)

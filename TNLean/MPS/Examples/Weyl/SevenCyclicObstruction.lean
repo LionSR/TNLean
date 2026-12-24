@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Weyl.CyclicPhases
-import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
+module
+
+public import TNLean.MPS.Examples.Weyl.CyclicPhases
+public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
 
 /-!
 # No cyclic main-sector boundary state at degree seven
@@ -17,6 +19,8 @@ short local-space obstruction, not an all-volume kernel classification.
 Source context: SPWC10, arXiv:0909.5347, Theorem 5, main.tex lines 850--880;
 see `docs/audits/2026-10-29_weyl_short_volume_candidate.md`.
 -/
+
+@[expose] public section
 
 namespace MPSTensor.ShortMomentum
 

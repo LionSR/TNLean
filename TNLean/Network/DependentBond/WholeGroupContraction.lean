@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.TraceNorm.RectangularTraceNormTruncation
+module
+
+public import QICLean.Analysis.TraceNorm.RectangularTraceNormTruncation
 
 /-!
 # Whole-group tensor bounds for finite tensor graphs
@@ -37,6 +39,8 @@ functions on `P v`. A vertex without open legs has a one-point configuration typ
 * Polynomial-PEPS manuscript (Sept 24 2026), Lemma 6.2 `lem:group-tensor`,
   05-frames.tex:125–179.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix Matrix.Norms.Frobenius
 

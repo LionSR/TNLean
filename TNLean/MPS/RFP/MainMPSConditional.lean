@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.RFP.NNCPHMultiSector
-import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiLoopBNTIdentification
-import TNLean.MPS.RFP.ZCLReverse
+module
+
+public import TNLean.MPS.RFP.NNCPHMultiSector
+public import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiLoopBNTIdentification
+public import TNLean.MPS.RFP.ZCLReverse
 
 /-!
 # Fixed-point, zero-correlation-length, and commuting-ground-space equivalences
@@ -20,6 +22,8 @@ representative.
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1606.00608, Theorem 3.10,
   lines 534--541, and its proof in Appendix B, lines 1248--1268.
 -/
+
+@[expose] public section
 
 namespace MPSTensor
 

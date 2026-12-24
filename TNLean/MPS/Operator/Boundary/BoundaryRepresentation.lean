@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Boundary.BoundaryTransport
-import TNLean.MPS.Tensor.DirectSum.BoundaryDecomposition
-import TNLean.MPS.Tensor.Gauge.WordTupleGauge
-import Mathlib.Algebra.Algebra.NonUnitalHom
-import QICLean.Algebra.Matrix.MatrixTracePairing
+module
+
+public import TNLean.MPS.Operator.Boundary.BoundaryTransport
+public import TNLean.MPS.Tensor.DirectSum.BoundaryDecomposition
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+public import Mathlib.Algebra.Algebra.NonUnitalHom
+public import QICLean.Algebra.Matrix.MatrixTracePairing
 
 /-!
 # The representation determined by arbitrary-boundary transport
@@ -29,6 +31,8 @@ the biorthogonal fusion or action matrices.
 * Garre-Rubio--Lootens--Molnár, arXiv:2203.12563v3, Appendix A,
   `decompopen` and `eq:ortho`, lines 2305--2455.
 -/
+
+@[expose] public section
 
 open MPTensor
 

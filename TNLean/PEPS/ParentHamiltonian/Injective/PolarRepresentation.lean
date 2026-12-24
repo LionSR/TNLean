@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Injective.VertexBondState
-import QICLean.Analysis.FunctionalCalculus.MatrixPolar
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Injective.VertexBondState
+public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
 /-!
 # Injective PEPS as filtered Bell pairs
@@ -15,6 +17,8 @@ p. 2, the paragraph following Eq. (3). Right polar decomposition places the posi
 factor on the incident virtual registers. The physical map is an isometry onto its
 image, which can be a proper subspace.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped MatrixOrder ComplexOrder Matrix.Norms.L2Operator

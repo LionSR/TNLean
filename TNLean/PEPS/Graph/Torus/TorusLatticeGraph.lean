@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Order.Prod.Lex.Basic
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Data.Fin.VecNotation
-import Mathlib.Tactic.FinCases
+module
 
-import TNLean.PEPS.Graph.Region.EdgeMapSubgraph
+public import Mathlib.Order.Prod.Lex.Basic
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Tactic.FinCases
+
+public import TNLean.PEPS.Graph.Region.EdgeMapSubgraph
 
 /-!
 # The periodic (torus) lattice graph for the translation-invariant normal PEPS proof
@@ -32,7 +34,8 @@ The vertex coordinate ring `ZMod width` is finite and nontrivial exactly when
 `1 < width`, recorded as the instances `[NeZero width]` (finiteness) and
 `[Fact (1 < width)]` (nontriviality, hence no self-loops); likewise for the
 vertical coordinate. The torus is genuinely a cycle in each direction precisely
-under `1 < width` and `1 < height`, matching the source's large periodic lattice.
+under `1 < width` and `1 < height`, matching the source's large periodic lattice. A larger
+lower bound on a period supplies the smaller ones by instances.
 
 ## Design note on the vertex linear order
 
@@ -62,10 +65,29 @@ four legs (`torusIncidentLegEquiv`).
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 
 namespace TNLean
 namespace PEPS
+
+/-! ### Lower bounds on a period
+
+The constructions on the torus ask for periods greater than one, two, up to seven. A larger lower
+bound supplies the smaller ones. -/
+
+instance fact_one_lt {n : ℕ} [h : Fact (2 < n)] : Fact (1 < n) := ⟨Nat.lt_of_succ_lt h.out⟩
+
+instance fact_two_lt {n : ℕ} [h : Fact (3 < n)] : Fact (2 < n) := ⟨Nat.lt_of_succ_lt h.out⟩
+
+instance fact_three_lt {n : ℕ} [h : Fact (4 < n)] : Fact (3 < n) := ⟨Nat.lt_of_succ_lt h.out⟩
+
+instance fact_four_lt {n : ℕ} [h : Fact (5 < n)] : Fact (4 < n) := ⟨Nat.lt_of_succ_lt h.out⟩
+
+instance fact_five_lt {n : ℕ} [h : Fact (6 < n)] : Fact (5 < n) := ⟨Nat.lt_of_succ_lt h.out⟩
+
+instance fact_six_lt {n : ℕ} [h : Fact (7 < n)] : Fact (6 < n) := ⟨Nat.lt_of_succ_lt h.out⟩
 
 /-- The vertex set of the discrete torus of size `width × height`: pairs of
 periodic horizontal and vertical coordinates.  Translation acts on it by
@@ -290,6 +312,11 @@ theorem torusEdge_not_horizontal_and_vertical {width height : ℕ} [NeZero width
   · exact one_ne_zero (α := ZMod width)
       (add_left_cancel (a := e.val.2.1) (b := (1 : ZMod width)) (c := 0)
         (by rw [add_zero, hStep, hxEq]))
+
+/-- Natural numbers below the modulus agree modulo \(n\) exactly when they are equal. -/
+theorem small_natCast_eq_iff {n a b : ℕ} (ha : a < n) (hb : b < n) :
+    (a : ZMod n) = (b : ZMod n) ↔ a = b := by
+  rw [ZMod.natCast_eq_natCast_iff', Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb]
 
 section RightAndUpEdges
 
@@ -574,8 +601,6 @@ section IncidentLegs
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-- The ordered head of a horizontal seam is its native rightward origin. -/
 theorem torusRightEdge_head_of_wrap (v : TorusVertex width height) (hv : v.1 + 1 = 0) :

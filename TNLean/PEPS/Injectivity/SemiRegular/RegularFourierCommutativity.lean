@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.SemiRegular.SemiRegularBondDimension
+module
+
+public import TNLean.PEPS.Injectivity.SemiRegular.SemiRegularBondDimension
 
 /-!
 # Strict dimension reduction and noncommutativity
@@ -25,6 +27,8 @@ It also contains the following results.
   `TNLean.PEPS.exists_smallestSemiRegular_dimension_four_of_order_six`: the smallest semi-regular
   dimension at noncommutative order six.
 -/
+
+@[expose] public section
 
 section RegularFourierCommutativity
 

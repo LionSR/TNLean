@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWGeometricDefect
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.OpenChain
-import TNLean.MPS.Transfer.Primitivity.Definitions
+module
+
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWGeometricDefect
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.OpenChain
+public import TNLean.MPS.Transfer.Primitivity.Definitions
 
 /-!
 # The open-chain C3 threshold
@@ -19,26 +21,21 @@ grows, so some overlap length puts it below the C3 threshold \(1/\sqrt{l+1}\). I
 input tensor is already a blocked representative, one such site is one blocked-chain
 filtration step.
 
-The prefix length is unrestricted, as it was before the coefficient was replaced.
-The projector estimate holds at the zero prefix, so the source's positivity there
-is not needed. Only the literal martingale-difference statement keeps a positive
-prefix, because Nachtergaele's difference \(E_n=G_{\Lambda_n}-G_{\Lambda_{n+1}}\)
-is itself indexed by volumes strictly larger than the interaction range.
+The prefix length is unrestricted: the projector estimate holds at the zero prefix. Only the
+martingale-difference statement keeps a positive prefix, because Nachtergaele's difference
+\(E_n=G_{\Lambda_n}-G_{\Lambda_{n+1}}\) is itself indexed by volumes strictly larger than the
+interaction range.
 
 ## Main results
 
-* `Kraus.HasComplementaryFixedPointGap.exists_uniform_wholeIncrement_defect_le_seven_sixteenths`
-  chooses one original-site scale uniformly for every prefix length.
-* `Kraus.HasComplementaryFixedPointGap.exists_threeBlock_wholeIncrement_defect_le_seven_sixteenths`
-  specializes the uniform estimate to three equal original-site blocks.
+* `Kraus.HasComplementaryFixedPointGap.eventually_wholeIncrement_groundProjection_defect_le`
+  bounds the defect by any prescribed positive number at all sufficiently large overlaps.
 * `Kraus.HasComplementaryFixedPointGap.eventually_openChain_groundProjection_defect_mul_sqrt_lt`
   retains every prescribed positive scaled-defect threshold at all sufficiently large lengths.
 * `Kraus.HasComplementaryFixedPointGap.exists_openChain_groundProjection_defect_lt_c3_threshold`
   chooses a block-injective overlap length and one uniform C3 defect coefficient.
 * `Kraus.HasComplementaryFixedPointGap.exists_openChain_martingaleDifference_norm_lt_c3_threshold`
   states the same bound as Nachtergaele's literal C3 operator norm.
-* `Kraus.HasComplementaryFixedPointGap.exists_re_inner_openChain_anticommutator_ge_c3_threshold`
-  gives the corresponding open-chain excitation-projection anticommutator estimate.
 
 ## References
 
@@ -47,6 +44,8 @@ is itself indexed by volumes strictly larger than the interaction range.
 * M. Fannes, B. Nachtergaele and R. F. Werner, *Communications in Mathematical
   Physics* 144 (1992), Lemma 5.2, eq. (5.9), and Lemma 6.2.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped ComplexOrder InnerProductSpace Topology
@@ -135,52 +134,6 @@ theorem eventually_wholeIncrement_groundProjection_defect_le
     (tendsto_order.1 (tendsto_fnw_coefficient (c := c) hlam.le hlam_one)).2 ε hε]
     with L hL hsmallL hcoef K Q hQ
   exact (hDefect L hL hsmallL K Q hQ).trans hcoef.le
-
-omit [DecidableEq α] in
-/-- There is a positive block-injective length \(p\), measured in sites of the
-input tensor, such that the whole-increment projector defect with overlap and
-suffix lengths \(L=Q=p\) is at most \(7/16\) for every prefix length \(K\),
-including \(K=0\).
-
-The coefficient decays because it is the rational function
-\(c\lambda^p(1+c\lambda^p)/(1-c\lambda^p)\) of Nachtergaele,
-arXiv:cond-mat/9410110, display (6.1) at lines 2401--2412. -/
-theorem exists_uniform_wholeIncrement_defect_le_seven_sixteenths
-    [NeZero D] {A : MPTensor α (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ}
-    (hP : Kraus.HasComplementaryFixedPointGap A ρ) (hρ : ρ.PosDef) :
-    ∃ p : ℕ,
-      0 < p ∧ Kraus.IsNBlkInjective A p ∧
-        ∀ K : ℕ,
-          ‖(reassocTailBoundaryMapES A K p p).range.starProjection ∘L
-                (leftBoundaryMapES A (K + p) p).range.starProjection -
-              ((groundSpace A (K + p + p)).map (WithLp.linearEquiv 2 ℂ
-                  _).symm.toLinearMap).starProjection‖ ≤ 7 / 16 := by
-  classical
-  obtain ⟨L, hLpos, hLinj⟩ := isNormal_of_hasComplementaryFixedPointGap_with_posDef hP hρ
-  obtain ⟨p, hp, hDefect⟩ :=
-    ((eventually_ge_atTop (max 1 L)).and
-      (hP.eventually_wholeIncrement_groundProjection_defect_le hρ
-        (ε := 7 / 16) (by norm_num))).exists
-  exact ⟨p, by omega, Kraus.isNBlkInjective_of_le hLpos hLinj (by omega),
-    fun K ↦ hDefect K p (by omega)⟩
-
-omit [DecidableEq α] in
-/-- At the length \(p\) chosen uniformly above, taking the prefix length
-\(K=p\) gives three consecutive blocks of \(p\) original sites and projector
-defect at most \(7/16\). -/
-theorem exists_threeBlock_wholeIncrement_defect_le_seven_sixteenths
-    [NeZero D] {A : MPTensor α (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ}
-    (hP : Kraus.HasComplementaryFixedPointGap A ρ) (hρ : ρ.PosDef) :
-    ∃ p : ℕ,
-      0 < p ∧ Kraus.IsNBlkInjective A p ∧
-        ‖(reassocTailBoundaryMapES A p p p).range.starProjection ∘L
-              (leftBoundaryMapES A (p + p) p).range.starProjection -
-            ((groundSpace A (p + p + p)).map (WithLp.linearEquiv 2 ℂ
-                _).symm.toLinearMap).starProjection‖ ≤ 7 / 16 := by
-  classical
-  obtain ⟨p, hp, hInj, hDefect⟩ :=
-    hP.exists_uniform_wholeIncrement_defect_le_seven_sixteenths hρ
-  exact ⟨p, hp, hInj, hDefect p⟩
 
 omit [DecidableEq α] in
 /-- At every sufficiently large overlap length, the uniform open-chain
@@ -280,35 +233,4 @@ theorem exists_openChain_martingaleDifference_norm_lt_c3_threshold
   rw [openChainTailGroundProjection_comp_martingaleDifference]
   exact hDefect K
 
-omit [DecidableEq α] in
-/-- The C3 threshold yields the uniform open-chain anticommutator estimate for
-the complementary excitation projections. Nachtergaele's identity following condition
-C3 identifies the projector defect, arXiv:cond-mat/9410110, eq. (2.4); the
-anticommutator estimate is the two-projection consequence proved in this development. -/
-theorem exists_re_inner_openChain_anticommutator_ge_c3_threshold
-    [NeZero D] {A : MPTensor α (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ}
-    (hP : Kraus.HasComplementaryFixedPointGap A ρ) (hρ : ρ.PosDef) :
-    ∃ l : ℕ, ∃ ε : ℝ,
-      1 < l ∧ 0 ≤ ε ∧ ε < 1 / Real.sqrt ((l + 1 : ℕ) : ℝ) ∧
-      ∀ (K : ℕ) (v : EuclideanSpace ℂ (Fin (K + l + 1) → α)),
-        -ε *
-            (RCLike.re
-                (⟪(openChainTailGroundSpaceES A K (l + 1))ᗮ.starProjection v, v⟫_ℂ) +
-              RCLike.re
-                (⟪(openChainLeftGroundSpaceES A (K + l))ᗮ.starProjection v, v⟫_ℂ)) ≤
-          RCLike.re
-              (⟪(openChainTailGroundSpaceES A K (l + 1))ᗮ.starProjection v,
-                (openChainLeftGroundSpaceES A (K + l))ᗮ.starProjection v⟫_ℂ) +
-            RCLike.re
-              (⟪(openChainLeftGroundSpaceES A (K + l))ᗮ.starProjection v,
-                (openChainTailGroundSpaceES A K (l + 1))ᗮ.starProjection v⟫_ℂ) := by
-  classical
-  obtain ⟨l, ε, hl, hInj, hε, hε_lt, hDefect⟩ :=
-    hP.exists_openChain_groundProjection_defect_lt_c3_threshold hρ
-  refine ⟨l, ε, hl, hε, hε_lt, ?_⟩
-  intro K v
-  exact re_inner_openChain_anticommutator_ge_neg_of_groundProjection_defect
-    hInj hl.le (hDefect K) v
-
 end Kraus.HasComplementaryFixedPointGap
-

@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixSingleSpan
-import TNLean.MPS.Tensor.Physical.BlockedPolar
-import QICLean.Entropy.StrongSubadditivity.TripartiteDecorrelation
-import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import QICLean.Analysis.FunctionalCalculus.MatrixPolar
-import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
+module
+
+public import QICLean.Algebra.Matrix.MatrixSingleSpan
+public import TNLean.MPS.Tensor.Physical.BlockedPolar
+public import QICLean.Entropy.StrongSubadditivity.TripartiteDecorrelation
+public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
+public import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
 
 /-!
 # Polar decomposition of a tensor injective on a set of bond pairs
@@ -46,6 +48,8 @@ satisfies `V†V = Π` with `Π` the projector onto the image of `P`; under inje
   decomposition `B = V P`) and Supplemental Material, "Proof of Lemma 1 and extension to
   non-normal tensors" (`V†V = Π`).
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Filtered.Local
-import QICLean.Analysis.Order.PosSemidefCommute
-import QICLean.Spectral.Adiabatic.CongruenceGap
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Filtered.Local
+public import QICLean.Analysis.Order.PosSemidefCommute
+public import QICLean.Spectral.Adiabatic.CongruenceGap
 
 /-!
 # Switching on commuting filters one at a time
@@ -22,6 +24,8 @@ the paths `Q_λ(s) = (1 - s) + s Q_λ`. The filters are interpolated independent
 * `CommutingFilters.quadratic_gap_interpolate` — a gap `δ` at `u n = 0` gives the gap `q₀² δ` for
   every `u n`, the Theorem of the section on relaxing the uniform gap in the Supplemental Material.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped ComplexOrder Matrix.Norms.L2Operator
@@ -203,7 +207,7 @@ theorem hamiltonian_interpolate (P : Interaction X T) (u : I → unitInterval) (
 /-! ### Norm estimates -/
 
 omit [Fintype I] [DecidableEq I] [Fintype E] in
-private theorem quadratic_re {A : Matrix (Config X) (Config X) ℂ} (hA : A.PosSemidef)
+theorem quadratic_re {A : Matrix (Config X) (Config X) ℂ} (hA : A.PosSemidef)
     (x : EuclideanSpace ℂ (Config X)) : 0 ≤ (inner ℂ x (toEuclideanCLM (𝕜 := ℂ) A x) : ℂ).re :=
   (isPositive_toEuclideanLin_iff.mpr hA).re_inner_nonneg_right x
 

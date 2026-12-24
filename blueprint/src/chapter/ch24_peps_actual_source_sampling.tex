@@ -20,20 +20,6 @@ and discarded registers; its tensor-network representation is proved separately.
     vectors form an orthonormal basis of the exterior physical space.
 \end{definition}
 
-\begin{lemma}[Exterior physical dimension]
-    \label{thm:peps_exterior_family_physical_dimension}
-    \lean{QuantumCircuit.Party.card_affectedSides_false}
-    \leanok
-    The dimension of the exterior physical space after the two party
-    identifications is $\prod_{p\notin A}d_p$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{def:peps_exterior_family_physical_basis}
-    The orthonormal basis of Definition~\ref{def:peps_exterior_family_physical_basis}
-    has cardinality $|\prod_{p\notin A}\{0,\ldots,d_p-1\}|=\prod_{p\notin A}d_p$.
-\end{proof}
-
 \begin{lemma}[Expected norm of a partial branch]
     \label{thm:peps_actual_gaussian_branch}
     \lean{QuantumCircuit.Party.SourceCircuit.integrable_actualGaussianBranch_and_integral_le}

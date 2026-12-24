@@ -3,18 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LocalSolution.PhysicalPeriodicPairs
-import TNLean.MPS.AreaLaw.LocalSolution.PeriodicPhysicalHierarchy
-import TNLean.MPS.AreaLaw.LocalSolution.HierarchyNesting
-import QICLean.ManyBody.Hamiltonian.LowEnergyBasisTruncated
-import QICLean.ManyBody.Hamiltonian.GroundPerturbation
-import QICLean.ManyBody.Sites.Lattice.Ring
-import QICLean.ManyBody.Sites.RegionUnion
-import QICLean.Algebra.Combinatorics.GraphDistanceTransport
-import QICLean.Algebra.Hermitian.OrthogonalProjection
-import QICLean.Analysis.Projection.MatrixStarProjection
-import QICLean.Analysis.Norm.MatrixToEuclidean
-import QICLean.Entropy.VonNeumann.MaximallyMixedSubspace
+module
+
+public import TNLean.MPS.AreaLaw.LocalSolution.PhysicalPeriodicPairs
+public import TNLean.MPS.AreaLaw.LocalSolution.PeriodicPhysicalHierarchy
+public import TNLean.MPS.AreaLaw.LocalSolution.HierarchyNesting
+public import QICLean.ManyBody.Hamiltonian.LowEnergyBasisTruncated
+public import QICLean.ManyBody.Hamiltonian.GroundPerturbation
+public import QICLean.ManyBody.Sites.Lattice.Ring
+public import QICLean.ManyBody.Sites.RegionUnion
+public import QICLean.Algebra.Combinatorics.GraphDistanceTransport
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
+public import QICLean.Analysis.Projection.MatrixStarProjection
+public import QICLean.Analysis.Norm.MatrixToEuclidean
+public import QICLean.Entropy.VonNeumann.MaximallyMixedSubspace
 
 /-!
 # Degenerate periodic pair operators and isometric binary-tree tensor networks
@@ -43,6 +45,8 @@ window (and the Gaussian filter variance follows the corrected normalization). S
 `docs/paper-gaps/hastings05_hierarchical_energy.tex`, and
 `https://sirui-lu.com/QICLean/paper-gaps/hastings05_truncated_dynamics.pdf`.
 -/
+
+@[expose] public section
 
 open Matrix QuantumCircuit ManyBody
 open scoped Matrix.Norms.L2Operator InnerProductSpace ComplexOrder MatrixOrder Kronecker
@@ -430,7 +434,9 @@ structure DyadicProjectionHierarchy (ι : Type*) [Fintype ι] [DecidableEq ι] (
   nest : ∀ m k, proj m (2 * k) * proj m (2 * k + 1) * proj (m + 1) k = proj (m + 1) k
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {d : ℕ}
-private abbrev BlockCfg (blk : ι → ℕ) (d m k : ℕ) :=
+
+/-- Configurations of the sites in the `k`-th dyadic block of level `m`. -/
+abbrev BlockCfg (blk : ι → ℕ) (d m k : ℕ) :=
   ManyBody.RegionConfig (fun _ : ι ↦ Fin d) (Finset.dyadicBlock blk m k)
 
 /-- Bijection splitting parent dyadic-block configurations into disjoint child pairs. -/
@@ -676,7 +682,9 @@ end HierarchyTTN
 
 /-! ## Physical periodic hierarchy as a quantitative isometric TTN -/
 section PhysicalHierarchyTTN
-private abbrev RingOp (M d : ℕ) := Matrix (Fin M → Fin d) (Fin M → Fin d) ℂ
+
+/-- Operators on a ring of `M` sites of local dimension `d`. -/
+abbrev RingOp (M d : ℕ) := Matrix (Fin M → Fin d) (Fin M → Fin d) ℂ
 
 /-- Bundle `hierarchyProjection M c x` as a `DyadicProjectionHierarchy`. -/
 noncomputable def mkDyadicProjectionHierarchy {ι : Type*} [Fintype ι] [DecidableEq ι] {d : ℕ}
@@ -695,7 +703,9 @@ noncomputable def mkDyadicProjectionHierarchy {ι : Type*} [Fintype ι] [Decidab
       rw [hs, Matrix.compressedWindowProjection, ← Matrix.mul_assoc,
         ((hproj m (2 * k)).mul (hproj m (2 * k + 1)) (hcomm m k)).isIdempotentElem.eq] }
 
-private noncomputable abbrev roundedTreeProj {M d : ℕ} (ℓ : ℕ) (a : Fin M → RingOp M d)
+/-- The hierarchical projection of the rounded periodic edge operators, centred at their expectation
+values in `ψ`. -/
+noncomputable abbrev roundedTreeProj {M d : ℕ} (ℓ : ℕ) (a : Fin M → RingOp M d)
     (ψ : EuclideanSpace ℂ (Fin M → Fin d)) (Jb r : ℝ) :=
   hierarchyProjection (hierarchyEdge (extendFiniteEdges (roundedPeriodicOperator ℓ a)))
     (fun m k ↦ (⟪ψ, toEuclideanLin

@@ -3,12 +3,14 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.CZX.CZXTensor
-import TNLean.MPS.FundamentalTheorem.Compression.AssemblyLemmas
-import TNLean.MPS.Examples.MultiBlock.StackedPairGauge
-import TNLean.MPS.FundamentalTheorem.Compression.Splitting
-import TNLean.MPS.Operator.PairAlphabet
-import QICLean.Kraus.BlockingTransfer
+module
+
+public import TNLean.MPS.Examples.CZX.CZXTensor
+public import TNLean.MPS.FundamentalTheorem.Compression.AssemblyLemmas
+public import TNLean.MPS.Examples.MultiBlock.StackedPairGauge
+public import TNLean.MPS.FundamentalTheorem.Compression.Splitting
+public import TNLean.MPS.Operator.PairAlphabet
+public import QICLean.Kraus.BlockingTransfer
 
 /-!
 # CZX: compression of the stacked square onto `-δ`
@@ -65,6 +67,8 @@ The compression datum and its exact-arithmetic certificates were first recorded 
 `Notes/OpenProblemsTN/strategies/p5_asymmetric_compression_theorem.tex`, Example D
 (`ex:p5ft-czx`, lines 996–1037); they are verification records, not the source.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -189,11 +193,11 @@ clauses (i)–(iii), for `ex:p5ft-czx`). -/
 def czxSquare_compression : MultiBlockCompression czxSquare oneSlot czxSquareTarget :=
   MultiBlockCompression.ofRing (Int.castRingHom ℂ) czxSquareOrd czxSquareTau czxSquareGauge
     czxSquareConjInt czxSquare_conjMatrix (fun _ => negIdentityIntMPS) czxSquareTarget_eq
-    czxSquare_triangular_int
+    (by exact czxSquare_triangular_int)
     (fun i s p q => by
       obtain rfl := eq_oneSlotMem s
       exact czxSquare_matched_int i p q)
-    czxSquare_unmatched_int
+    (by exact czxSquare_unmatched_int)
 
 /-! ### Consequences -/
 

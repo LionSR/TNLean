@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.SqrtLipschitz
-import QICLean.Channel.Choi.OperatorNormFrobenius
-import TNLean.MPS.Transfer.Correlation.Correlations
-import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximatingState
+module
+
+public import QICLean.Analysis.FunctionalCalculus.SqrtLipschitz
+public import QICLean.Channel.Choi.OperatorNormFrobenius
+public import TNLean.MPS.Transfer.Correlation.Correlations
+public import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximatingState
 
 /-!
 # Rate of convergence of the positive part
@@ -52,6 +54,8 @@ feeds the telescoping estimate in
 * arXiv:2307.01696, eqs. (5) and (8), and Lemma 1 and eq. (S9) for the range `0 < γ < 1/2`.
 * arXiv:2606.24475, App. B3, eqs. (S27)–(S38), for the Lipschitz step.
 -/
+
+@[expose] public section
 
 open MPTensor
 

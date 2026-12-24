@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Circuit.Party.Sheet.StackChange
-import TNLean.PEPS.Approximation.Frames.SheetStack
+module
+
+public import QICLean.Circuit.Party.Sheet.StackChange
+public import TNLean.PEPS.Approximation.Frames.SheetStack
 
 /-!
 # Initialization and reordering of the sheets
@@ -47,6 +49,8 @@ encoded frames, for the registers of a list of frames (`EncodedFrame.framesSyste
   reference vectors) and 669–681 (the final reference vector); `eq:frame-norm`,
   `05-frames.tex`, lines 84–94; private maps, `04-compression.tex`, lines 21–36 and 137–139.
 -/
+
+@[expose] public section
 
 noncomputable section
 

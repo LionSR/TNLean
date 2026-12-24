@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Guides.DyadicGuideReadings
-import TNLean.PEPS.Approximation.Guides.DyadicRimPatterns
+module
+
+public import TNLean.PEPS.Approximation.Guides.DyadicGuideReadings
+public import TNLean.PEPS.Approximation.Guides.DyadicRimPatterns
 
 /-!
 # Readings of the guides of the schedule exist
@@ -37,6 +39,8 @@ Distances are ambient sup distances: `ℝ × ℝ` carries the maximum metric.
   (lines 69–80), the edge construction (lines 142–241), and the choice of `K₀` and `ε₀` (lines
   341–351).
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.Approximation
 

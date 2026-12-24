@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Twirl.WeylTwirl
-import QICLean.Kraus.Word
-import TNLean.MPS.Examples.Weyl.Charges
-import TNLean.MPS.Tensor
+module
+
+public import QICLean.Channel.Twirl.WeylTwirl
+public import QICLean.Kraus.Word
+public import TNLean.MPS.Examples.Weyl.Charges
+public import TNLean.MPS.Tensor
 
 /-!
 # Fifth-root Weyl words with an exceptional central degree
@@ -20,6 +22,8 @@ all periodic local constraints remains a separate obligation.
 Source context: SPWC10, arXiv:0909.5347, Theorem 5, main.tex lines 850--880.
 See `docs/audits/2026-10-29_weyl_short_volume_candidate.md`.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped BigOperators

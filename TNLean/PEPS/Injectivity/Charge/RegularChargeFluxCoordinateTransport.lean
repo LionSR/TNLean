@@ -3,9 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionProjectorCoordinates
-import TNLean.PEPS.Injectivity.Regular.RegularCycleControlledSupport
-import TNLean.PEPS.Injectivity.Charge.RegularWeightedOpenContraction
+module
+
+public import TNLean.PEPS.Graph.Region.RegionBonds
+public import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionProjectorCoordinates
+public import TNLean.PEPS.Injectivity.Regular.RegularCycleControlledSupport
+public import TNLean.PEPS.Injectivity.Charge.RegularWeightedOpenContraction
+
 /-!
 # Charge parameter transport in actual accessible block coordinates
 
@@ -26,6 +30,8 @@ identities and the local original-spin unitary are not the full geometric
 charge–flux braid; see `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 noncomputable section
 open scoped BigOperators Matrix
@@ -33,16 +39,12 @@ namespace TNLean.PEPS
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
-private abbrev RV (R : Finset V) := {v : V // v ∈ R}
-private abbrev RI (R : Finset V) := {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R}
-private abbrev RC (R : Finset V) (T : SimpleGraph (RV R)) :=
-  {e : RI (Γ := Γ) R // ¬ T.Adj ⟨e.val.val.1, e.property.1⟩ ⟨e.val.val.2, e.property.2⟩}
 section
-variable (R : Finset V) (T : SimpleGraph (RV R)) [DecidableRel T.Adj]
+variable (R : Finset V) (T : SimpleGraph (RegionVertex R)) [DecidableRel T.Adj]
 /-- Multiply one reference coordinate by the selected cycle coordinate.
 Source: SCP10, charge–flux action, lines 2569–2581. -/
-def regularChargeFluxCoordinatePermutation (o : RV R) (e : RI (Γ := Γ) R)
-    (b : RC (Γ := Γ) R T) :
+def regularChargeFluxCoordinatePermutation (o : RegionVertex R) (e : RegionInternalEdge Γ R)
+    (b : RegionCycleEdge Γ R T) :
     Equiv.Perm (RegularRegionCoordinates (Γ := Γ) (G := G) R T o) where
   toFun c := (c.1, (fun f => if f = e then c.2.2.2 b * c.2.1 f else c.2.1 f), c.2.2)
   invFun c := (c.1, (fun f => if f = e then (c.2.2.2 b)⁻¹ * c.2.1 f else c.2.1 f), c.2.2)
@@ -65,22 +67,22 @@ def regularChargeFluxCoordinatePermutation (o : RV R) (e : RI (Γ := Γ) R)
 /-- Transport the charge–flux permutation to original incident physical labels.
 Source: SCP10, lines 1765–1920 and 2569–2581. -/
 def regularChargeFluxPhysicalPermutation
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R)
-    (e : RI (Γ := Γ) R) (b : RC (Γ := Γ) R T) :
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
+    (e : RegionInternalEdge Γ R) (b : RegionCycleEdge Γ R T) :
     Equiv.Perm (RegionHalfEdgeConfig (Γ := Γ) G R) :=
   regularRegionCoordinatePhysicalPermutation R T hT htree o
     (regularChargeFluxCoordinatePermutation R T o e b)
 omit [Fintype V] [DecidableRel Γ.Adj] [Fintype G] [DecidableEq G] [DecidableRel T.Adj] in
-private theorem coordinate_boundary (o : RV R) (e : RI (Γ := Γ) R)
-    (b : RC (Γ := Γ) R T) (c : RegularRegionCoordinates (Γ := Γ) (G := G) R T o) :
+private theorem coordinate_boundary (o : RegionVertex R) (e : RegionInternalEdge Γ R)
+    (b : RegionCycleEdge Γ R T) (c : RegularRegionCoordinates (Γ := Γ) (G := G) R T o) :
     (regularChargeFluxCoordinatePermutation R T o e b c).1 = c.1 := rfl
 omit [Fintype V] [DecidableRel Γ.Adj] [Fintype G] [DecidableEq G] [DecidableRel T.Adj] in
-private theorem coordinate_cycle (o : RV R) (e : RI (Γ := Γ) R)
-    (b : RC (Γ := Γ) R T) (c : RegularRegionCoordinates (Γ := Γ) (G := G) R T o) :
+private theorem coordinate_cycle (o : RegionVertex R) (e : RegionInternalEdge Γ R)
+    (b : RegionCycleEdge Γ R T) (c : RegularRegionCoordinates (Γ := Γ) (G := G) R T o) :
     (regularChargeFluxCoordinatePermutation R T o e b c).2.2.2 = c.2.2.2 := rfl
 omit [Fintype V] [DecidableRel Γ.Adj] [Fintype G] [DecidableEq G] [DecidableRel T.Adj] in
-private theorem coordinate_reference (o : RV R) (e : RI (Γ := Γ) R)
-    (b : RC (Γ := Γ) R T) (c : RegularRegionCoordinates (Γ := Γ) (G := G) R T o) :
+private theorem coordinate_reference (o : RegionVertex R) (e : RegionInternalEdge Γ R)
+    (b : RegionCycleEdge Γ R T) (c : RegularRegionCoordinates (Γ := Γ) (G := G) R T o) :
     (regularChargeFluxCoordinatePermutation R T o e b c).2.1 e = c.2.2.2 b * c.2.1 e := by
   exact ite_eq_left rfl
 omit [Fintype G] [DecidableEq G] in
@@ -94,8 +96,8 @@ private theorem charge_cancel (χ : G → ℂ) (p z x a t k : G) (hz : z = x * t
 /-- The transported flux at the selected charge endpoint, obtained from the
 actual tree gauge and cycle residual. Source: SCP10, lines 2569–2581. -/
 def regularChargeFluxParameter
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R)
-    (e : RI (Γ := Γ) R) (b : RC (Γ := Γ) R T) (u : Edge Γ → G) (p : G) : G :=
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
+    (e : RegionInternalEdge Γ R) (b : RegionCycleEdge Γ R T) (u : Edge Γ → G) (p : G) : G :=
   let k := (regularRegionTreeGauge R T hT htree o u).val
   p * k ⟨e.val.val.1, e.property.1⟩ *
     (regularRegionTreeCycleResidual R T hT htree o u b)⁻¹ * (k ⟨e.val.val.1, e.property.1⟩)⁻¹
@@ -104,8 +106,8 @@ def regularChargeFluxParameter
 label, including its actual tree background. Source: SCP10, lines 1765–1920
 and charge–flux transport, lines 2569–2581. -/
 theorem regularProjectorWeightedTwistedRegionMatrix_internalCharge_coordinates
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R)
-    (u : Edge Γ → G) (χ : G → ℂ) (p : G) (e : RI (Γ := Γ) R)
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
+    (u : Edge Γ → G) (χ : G → ℂ) (p : G) (e : RegionInternalEdge Γ R)
     (c : RegularRegionCoordinates (Γ := Γ) (G := G) R T o)
     (θ : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → G) :
     let k := (regularRegionTreeGauge R T hT htree o u).val
@@ -124,8 +126,8 @@ theorem regularProjectorWeightedTwistedRegionMatrix_internalCharge_coordinates
 actual transported residual, retaining every operator and boundary column.
 Source: SCP10, charge–flux transport, lines 2569–2581. -/
 theorem regularProjectorWeightedTwistedRegionMatrix_chargeFlux_coordinates
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R)
-    (e : RI (Γ := Γ) R) (b : RC (Γ := Γ) R T)
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
+    (e : RegionInternalEdge Γ R) (b : RegionCycleEdge Γ R T)
     (u : Edge Γ → G) (χ : G → ℂ) (p : G)
     (c : RegularRegionCoordinates (Γ := Γ) (G := G) R T o)
     (θ : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → G) :
@@ -151,8 +153,8 @@ theorem regularProjectorWeightedTwistedRegionMatrix_chargeFlux_coordinates
 /-- The native permutation acts on the actual weighted projector columns.
 Source: SCP10, lines 2569–2581, with actual coordinates from lines 1765–1920. -/
 theorem regularProjectorWeightedTwistedRegionMatrix_chargeFlux_mulVec
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R)
-    (e : RI (Γ := Γ) R) (b : RC (Γ := Γ) R T)
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
+    (e : RegionInternalEdge Γ R) (b : RegionCycleEdge Γ R T)
     (u : Edge Γ → G) (χ : G → ℂ) (p : G)
     (θ : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → G) :
     Matrix.permMatrixHom (R := ℂ)
@@ -175,8 +177,8 @@ theorem regularProjectorWeightedTwistedRegionMatrix_chargeFlux_mulVec
 omit [Fintype V] [DecidableRel Γ.Adj] [Fintype G] [DecidableEq G] [DecidableRel T.Adj] in
 /-- Independent vertex translations commute with the reference-cycle operation.
 Source: SCP10, accessible coordinates, lines 1765–1920 and 2569–2581. -/
-theorem regularChargeFluxCoordinatePermutation_coordinateTranslation (o : RV R)
-    (e : RI (Γ := Γ) R) (b : RC (Γ := Γ) R T) (ℓ : RV R → G)
+theorem regularChargeFluxCoordinatePermutation_coordinateTranslation (o : RegionVertex R)
+    (e : RegionInternalEdge Γ R) (b : RegionCycleEdge Γ R T) (ℓ : RegionVertex R → G)
     (c : RegularRegionCoordinates (Γ := Γ) (G := G) R T o) :
     regularChargeFluxCoordinatePermutation R T o e b
         (regularRegionCoordinateTranslation R T o ℓ c) =
@@ -193,8 +195,8 @@ theorem regularChargeFluxCoordinatePermutation_coordinateTranslation (o : RV R)
 /-- The transported permutation preserves the actual local invariant projector.
 Source: SCP10, accessible physical coordinates, lines 1765–1820. -/
 theorem regularChargeFluxPhysicalPermutation_commute_localProjector
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R)
-    (e : RI (Γ := Γ) R) (b : RC (Γ := Γ) R T) :
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
+    (e : RegionInternalEdge Γ R) (b : RegionCycleEdge Γ R T) :
     Commute (Matrix.permMatrixHom (R := ℂ)
       (regularChargeFluxPhysicalPermutation R T hT htree o e b))
       (regionPhysicalProductMatrix R
@@ -213,11 +215,11 @@ theorem exists_unitary_regularChargeFluxPhysicalTransport {d : ℕ}
     (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ)
     (ha : ∀ v, IsGIsometric (regularLegRepresentation (IncidentEdge Γ v))
       (regularSiteMap (a v)))
-    (R : Finset V) (T : SimpleGraph (RV R)) [DecidableRel T.Adj]
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R)
-    (e : RI (Γ := Γ) R) (b : RC (Γ := Γ) R T) :
-    ∃ W : Matrix (RV R → Fin d) (RV R → Fin d) ℂ,
-      W ∈ Matrix.unitaryGroup (RV R → Fin d) ℂ ∧
+    (R : Finset V) (T : SimpleGraph (RegionVertex R)) [DecidableRel T.Adj]
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
+    (e : RegionInternalEdge Γ R) (b : RegionCycleEdge Γ R T) :
+    ∃ W : Matrix (RegionVertex R → Fin d) (RegionVertex R → Fin d) ℂ,
+      W ∈ Matrix.unitaryGroup (RegionVertex R → Fin d) ℂ ∧
       ∀ (u : Edge Γ → G) (χ : G → ℂ) (p : G)
         (θ : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} → G),
         W *ᵥ regularWeightedOpenRegionWeight a R u

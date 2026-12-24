@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.ControlledZ.ControlledZEdgeMPU
-import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsLSymbol
-import TNLean.MPS.Symmetry.OnSite.VirtualRepresentation
-import QICLean.Algebra.Kronecker.PiKroneckerProducts
+module
+
+public import TNLean.MPS.Examples.ControlledZ.ControlledZEdgeMPU
+public import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsLSymbol
+public import TNLean.MPS.Symmetry.OnSite.VirtualRepresentation
+public import QICLean.Algebra.Kronecker.PiKroneckerProducts
 
 /-!
 # Depth-1 Toffoli disentangling and blocked splitting for split-index MPS
@@ -27,6 +29,8 @@ qubit-plus-ancilla sites `Fin 4` that disentangles `ControlledZGauging.combinedF
 * Stephen, arXiv:2404.15883, §6.3 (disentangling split-index MPS by a depth-1 Toffoli MPU).
 * Franco Rubio–Bochniak–Cirac, arXiv:2502.20257, line 3970.
 -/
+
+@[expose] public section
 
 noncomputable section
 open ManyBody MPOTensor MPOTensor.GroupFamily MPSTensor MPTensor ScalarCohomology
@@ -90,7 +94,9 @@ private lemma perm_comm_diag {n : ℕ} (f : Fin n → Fin n) (g : Fin n → ℂ)
   ext i j; rw [Matrix.mul_diagonal, Matrix.diagonal_mul]; simp only [Matrix.of_apply]
   by_cases h : i = f j; · subst h; simp [hg]
   · simp [h]
-private def edgeDataOfBitPerm {n : ℕ} (p : Fin n → Fin 2) (f : Fin n → Fin n)
+
+/-- The edge data of an involution `f` of the basis that preserves the bit `p`. -/
+def edgeDataOfBitPerm {n : ℕ} (p : Fin n → Fin 2) (f : Fin n → Fin n)
     (hf : ∀ x, f (f x) = x) (hp : ∀ x, p (f x) = p x) : EdgeMPUData n where
   Q₀ := Matrix.diagonal fun y ↦ if p y = 0 then 1 else 0
   Q₁ := Matrix.diagonal fun y ↦ if p y = 1 then 1 else 0
@@ -116,9 +122,9 @@ private def edgeDataOfBitPerm {n : ℕ} (p : Fin n → Fin 2) (f : Fin n → Fin
   hQ1H := by
     rw [Matrix.diagonal_conjTranspose]; congr 1; funext i
     dsimp only [Pi.star_apply]; generalize p i = a; fin_cases a <;> simp
-  hΦU := invol_perm_unitary f hf
-  hC0 := perm_comm_diag f _ fun x ↦ by simp [hp]
-  hC1 := perm_comm_diag f _ fun x ↦ by simp [hp]
+  hΦU := by exact invol_perm_unitary f hf
+  hC0 := by exact perm_comm_diag f _ fun x ↦ by simp [hp]
+  hC1 := by exact perm_comm_diag f _ fun x ↦ by simp [hp]
 
 private lemma edgeMPU_diag_perm_apply {n : ℕ} (p : Fin n → Fin 2) (f : Fin n → Fin n)
     (y z : Fin n) (l r : Fin 2) :
@@ -141,9 +147,14 @@ private lemma edgeMPU_diag_perm_apply {n : ℕ} (p : Fin n → Fin 2) (f : Fin n
 
 /-! ### Depth-1 Toffoli MPU and on-site `ℤ₂ × ℤ₂` action -/
 
-private def bit0 (y : Fin 4) : Fin 2 := ⟨y.val / 2, by omega⟩
-private def bit1 (y : Fin 4) : Fin 2 := ⟨y.val % 2, by omega⟩
-private def mk4 (x b : Fin 2) : Fin 4 := ⟨2 * x.val + b.val, by omega⟩
+/-- The first bit of a site label in `Fin 4`. -/
+def bit0 (y : Fin 4) : Fin 2 := ⟨y.val / 2, by omega⟩
+
+/-- The second bit of a site label in `Fin 4`. -/
+def bit1 (y : Fin 4) : Fin 2 := ⟨y.val % 2, by omega⟩
+
+/-- The site label in `Fin 4` with the given two bits. -/
+def mk4 (x b : Fin 2) : Fin 4 := ⟨2 * x.val + b.val, by omega⟩
 private lemma bit0_mk4 (x b : Fin 2) : bit0 (mk4 x b) = x := by fin_cases x <;> fin_cases b <;> rfl
 private lemma bit1_mk4 (x b : Fin 2) : bit1 (mk4 x b) = b := by fin_cases x <;> fin_cases b <;> rfl
 /-- Isometric ancilla-zero embedding `|x⟩ ↦ |x, 0⟩` from `Fin 2` into `Fin 4`
@@ -152,16 +163,20 @@ def ancEmbed : Matrix (Fin 4) (Fin 2) ℂ := Matrix.of fun y x ↦ if y = mk4 x 
 /-- The ancilla-zero embedding `ancEmbed` is isometric. -/
 theorem ancEmbed_isometry : ancEmbedᴴ * ancEmbed = 1 := by
   ext x y; fin_cases x <;> fin_cases y <;> simp [ancEmbed, mk4, Matrix.mul_apply]
-private def nextBit (a : Fin 2) (w : Fin 4) : Fin 4 :=
+
+/-- The Toffoli step: flip the second bit of `w` when both `a` and the first bit of `w` are one. -/
+def nextBit (a : Fin 2) (w : Fin 4) : Fin 4 :=
   mk4 (bit0 w) (if a = 1 ∧ bit0 w = 1 then bit1 w + 1 else bit1 w)
-private def toffoliFlip (y : Fin 4) : Fin 4 := nextBit 1 y
+
+/-- The Toffoli step with its outer control set to one. -/
+def toffoliFlip (y : Fin 4) : Fin 4 := nextBit 1 y
 private lemma toffoliFlip_invol (y : Fin 4) : toffoliFlip (toffoliFlip y) = y := by
   fin_cases y <;> rfl
 private lemma bit0_toffoliFlip (y : Fin 4) : bit0 (toffoliFlip y) = bit0 y := by
   fin_cases y <;> rfl
 /-- Bundled `EdgeMPUData 4` for the single-site Toffoli MPU (`arXiv:2404.15883`, §6.3). -/
 def toffoliEdgeData : EdgeMPUData 4 :=
-  edgeDataOfBitPerm bit0 toffoliFlip toffoliFlip_invol bit0_toffoliFlip
+  edgeDataOfBitPerm bit0 toffoliFlip (by exact toffoliFlip_invol) (by exact bit0_toffoliFlip)
 /-- Depth-1 bond-2 commuting-gate Toffoli matrix product unitary on qubit-plus-ancilla sites
 `Fin 4`, mapping `combinedFamily` to an on-site action (`arXiv:2404.15883`, §6.3). -/
 def toffoliMPU : MPOTensor 4 2 :=
@@ -170,7 +185,9 @@ private lemma toffoliMPU_apply (y z : Fin 4) (l r : Fin 2) :
     toffoliMPU (y, z) l r =
       if r = bit0 z ∧ y = (if l = 0 then z else toffoliFlip z) then 1 else 0 :=
   edgeMPU_diag_perm_apply bit0 toffoliFlip y z l r
-private def onsiteZ2SqDiag (g : Multiplicative (ZMod 2 × ZMod 2)) (y : Fin 4) : ℂ :=
+
+/-- The diagonal on-site action of `ℤ₂ × ℤ₂` by the signs of the two bits. -/
+def onsiteZ2SqDiag (g : Multiplicative (ZMod 2 × ZMod 2)) (y : Fin 4) : ℂ :=
   (if g.toAdd.1 = 0 then 1 else zSign (bit0 y)) * (if g.toAdd.2 = 0 then 1 else zSign (bit1 y))
 private lemma zSign_mul_self (a : Fin 2) : zSign a * zSign a = 1 := by fin_cases a <;> simp [zSign]
 private lemma star_zSign (a : Fin 2) : star (zSign a) = zSign a := by fin_cases a <;> simp [zSign]
@@ -212,7 +229,7 @@ def onsiteZ2SqBlock (L : ℕ) :
     rw [Matrix.mem_unitaryGroup_iff', Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose,
       Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
     congr 1; funext y; dsimp only [Pi.star_apply]; rw [star_prod, ← Finset.prod_mul_distrib]
-    exact Finset.prod_eq_one fun r _ ↦ onsiteZ2SqDiag_unit g _⟩
+    exact Finset.prod_eq_one fun r _ ↦ by exact onsiteZ2SqDiag_unit g _⟩
   map_one' := Subtype.ext (by
     change Matrix.diagonal _ = 1; rw [← Matrix.diagonal_one]
     exact congrArg Matrix.diagonal (funext fun _ ↦ Finset.prod_eq_one fun _ _ ↦ by
@@ -649,7 +666,9 @@ theorem exists_disentangled_injective_rep {D_S D_A D_B L₀ : ℕ} (hDS : 0 < D_
       (ω (zmod2SqGenCZ, zmod2SqGenZ) : ℂ)⁻¹ := by rw [h1, h2]; field_simp [hne]
   field_simp [hne] at hr ⊢; linear_combination -hr
 /-! ### Blocked Toffoli split: boundary gates, internal gates, and commutation laws -/
-private def blkX {L₀ : ℕ} (y : Fin (4 ^ L₀)) (r : Fin L₀) : Fin 2 :=
+
+/-- The first bit of the `r`-th site of a block. -/
+def blkX {L₀ : ℕ} (y : Fin (4 ^ L₀)) (r : Fin L₀) : Fin 2 :=
   bit0 ((blockFinEquiv 4 L₀).symm y r)
 /-- Right-boundary control-zero projector on `L₀`-site blocks `Fin (4 ^ L₀)`. -/
 def blockQ₀ {L₀ : ℕ} (hL₀ : 0 < L₀) : Matrix (Fin (4 ^ L₀)) (Fin (4 ^ L₀)) ℂ :=
@@ -660,7 +679,9 @@ def blockQ₁ {L₀ : ℕ} (hL₀ : 0 < L₀) : Matrix (Fin (4 ^ L₀)) (Fin (4 
 /-- Left-boundary Pauli-`Z` operator on the first data qubit of an `L₀`-site block. -/
 def blockZ₀ {L₀ : ℕ} (hL₀ : 0 < L₀) : Matrix (Fin (4 ^ L₀)) (Fin (4 ^ L₀)) ℂ :=
   Matrix.diagonal fun y ↦ zSign (blkX y ⟨0, hL₀⟩)
-private def blockΦFlip {L₀ : ℕ} (hL₀ : 0 < L₀) (y : Fin (4 ^ L₀)) : Fin (4 ^ L₀) :=
+
+/-- The Toffoli flip on the first site of a block. -/
+def blockΦFlip {L₀ : ℕ} (hL₀ : 0 < L₀) (y : Fin (4 ^ L₀)) : Fin (4 ^ L₀) :=
   blockFinEquiv 4 L₀ fun r ↦
     if r = ⟨0, hL₀⟩ then toffoliFlip ((blockFinEquiv 4 L₀).symm y r)
     else (blockFinEquiv 4 L₀).symm y r
@@ -678,7 +699,9 @@ private lemma blockΦFlip_invol {L₀ : ℕ} (hL₀ : 0 < L₀) (y : Fin (4 ^ L�
 /-- Left-boundary CNOT gate `Φ` acting on subsite `0` of an `L₀`-site block. -/
 def blockΦ {L₀ : ℕ} (hL₀ : 0 < L₀) : Matrix (Fin (4 ^ L₀)) (Fin (4 ^ L₀)) ℂ :=
   Matrix.of fun y z ↦ if y = blockΦFlip hL₀ z then 1 else 0
-private def blockTintFlip (L₀ : ℕ) (y : Fin (4 ^ L₀)) : Fin (4 ^ L₀) :=
+
+/-- The Toffoli steps inside a block, each controlled by the first bit of the site before it. -/
+def blockTintFlip (L₀ : ℕ) (y : Fin (4 ^ L₀)) : Fin (4 ^ L₀) :=
   blockFinEquiv 4 L₀ fun r ↦
     let s := (blockFinEquiv 4 L₀).symm y
     if hr : 0 < r.val then nextBit (bit0 (s ⟨r.val - 1, by omega⟩)) (s r) else s r
@@ -706,7 +729,7 @@ theorem blockTint_isometry (L₀ : ℕ) : (blockTint L₀)ᴴ * blockTint L₀ =
 §6.3). -/
 def blockEdgeData {L₀ : ℕ} (hL₀ : 0 < L₀) : EdgeMPUData (4 ^ L₀) :=
   edgeDataOfBitPerm (fun y ↦ blkX y ⟨L₀ - 1, by omega⟩) (blockΦFlip hL₀)
-    (blockΦFlip_invol hL₀) (fun y ↦ blockΦFlip_x hL₀ y _)
+    (by exact blockΦFlip_invol hL₀) (fun y ↦ by exact blockΦFlip_x hL₀ y _)
 
 /-- Algebraic relations for `blockZ₀`, `blockΦ`, and `onsiteZ2SqBlock L₀` needed to conjugate
 the on-site symmetry by the blocked boundary Toffoli MPU (`arXiv:2404.15883`, §6.3). -/

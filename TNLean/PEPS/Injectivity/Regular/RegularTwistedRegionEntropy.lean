@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Boundary.BoundaryNormalization
-import TNLean.PEPS.Injectivity.Boundary.RegularClosureSuperposition
-import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
-import TNLean.PEPS.Tensor.GraphState.RegularTwistedRegionGram
-import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionProjectorCoordinates
+module
+
+public import TNLean.PEPS.Injectivity.Boundary.BoundaryNormalization
+public import TNLean.PEPS.Injectivity.Boundary.RegularClosureSuperposition
+public import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
+public import TNLean.PEPS.Tensor.GraphState.RegularTwistedRegionGram
+public import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionProjectorCoordinates
 
 /-!
 # Entropy, isometry, and G-injectivity of finite regular PEPS regions
@@ -18,11 +20,9 @@ connected and whose complement has a common connected untwisted subgraph, every 
 superposition of complementary-twist contractions (and in particular the untwisted cut
 state) has a flat normalized reduced density of rank `|G|^n` and entropy `n * log |G|`.
 
-**Scope restriction (finite complementary twists and regular bonds):** the region is
-connected, all twists are trivial on edges incident to it, and a common untwisted
-subgraph is connected in the complement; the connected-region G-injectivity result uses
-regular group coordinates. The source's arbitrary disk cut, torus disentangling, and
-general semi-regular blocking arguments remain separate; see
+**Scope restriction (finite complementary twists and regular bonds):** the region is connected,
+all twists are trivial on edges incident to it, and a common untwisted subgraph is connected in
+the complement; the connected-region G-injectivity result uses regular group coordinates. See
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 
 Source: Schuch, Cirac, and Pérez-García, arXiv:1001.3807, Lemmas 5.2 and 6.2 and the
@@ -34,6 +34,8 @@ proof of Theorem 6.9 (`Papers/1001.3807/paper_v3.tex`, lines 1318–1358, 1704�
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

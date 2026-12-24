@@ -3,20 +3,22 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.InitialRegionBoundaries
-import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.InitialRegions
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFanSectors
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFans
-import TNLean.PEPS.AreaLaw.BirthRegions.Layers.AdjacentScales
-import Mathlib.Analysis.Convex.PathConnected
-import Mathlib.Analysis.Normed.Module.RCLike.Real
-import Mathlib.Analysis.Convex.Hull
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFanCycle
-import Mathlib.Data.Finset.SymmDiff
-import Mathlib.SetTheory.Cardinal.Finite
-import Mathlib.Algebra.Group.Even
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRuns
-import Mathlib.Logic.Relation
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.InitialRegionBoundaries
+public import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.InitialRegions
+public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFanSectors
+public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFans
+public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.AdjacentScales
+public import Mathlib.Analysis.Convex.PathConnected
+public import Mathlib.Analysis.Normed.Module.RCLike.Real
+public import Mathlib.Analysis.Convex.Hull
+public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFanCycle
+public import Mathlib.Data.Finset.SymmDiff
+public import Mathlib.SetTheory.Cardinal.Finite
+public import Mathlib.Algebra.Group.Even
+public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRuns
+public import Mathlib.Logic.Relation
 
 /-!
 # Actual initial regions in the eight open sectors
@@ -53,6 +55,8 @@ Manuscript file:
 `build/sections/10-geometry.tex`.
 Independently proved from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (closure_dyadicCell dyadicCell dyadicCell_subset_dyadicLayer_of_mem_fineLayerIndices
   dyadicLayer_exists_dist_le fineLayerIndices)

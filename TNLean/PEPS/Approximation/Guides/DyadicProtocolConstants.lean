@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import TNLean.PEPS.Approximation.Guides.DyadicPointTreatment
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import TNLean.PEPS.Approximation.Guides.DyadicPointTreatment
 
 /-!
 # The constants of the dyadic distribution protocol
@@ -57,6 +59,8 @@ These are collected in `ProtocolSeparations`, which holds for all sufficiently l
   `a` and `D` (lines 440–445), the small-patch covers (lines 447–541), and the order of the
   constants (lines 559–570).
 -/
+
+@[expose] public section
 
 open Filter
 

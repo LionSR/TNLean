@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPDO.BNTSectors.BNTChannelComposition
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
-import TNLean.MPS.Operator.Product.BlockOp
+module
+
+public import TNLean.MPS.MPDO.BNTSectors.BNTChannelComposition
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
+public import TNLean.MPS.Operator.Product.BlockOp
 
 /-!
 # Blocked renormalization channels from representative trace factorizations
@@ -57,6 +59,8 @@ conclusion of `prop2to5`. See
 `blockTwo_isRFPViaTS_of_bntLayerOrthogonal_of_physicalSectorFactorization_of_commonWeight`,
 `blockTwo_isRFPViaTS_of_bntLayerOrthogonal_of_oneSectorFactorization_of_commonWeight`.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 

@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Irreducible.InvariantProjection
-import QICLean.Channel.PSDConeAutomorphism.InjectivePositiveMapRank
-import QICLean.Channel.PSDConeAutomorphism.IrreduciblePositiveRoot
-import QICLean.Channel.PSDConeAutomorphism.PositivePencilBoundary
-import QICLean.Channel.PSDConeAutomorphism.UnitalChannelRank
-import TNLean.MPS.FundamentalTheorem.Refinement.RefinableOfDivisible
+module
+
+public import QICLean.Channel.Irreducible.InvariantProjection
+public import QICLean.Channel.PSDConeAutomorphism.InjectivePositiveMapRank
+public import QICLean.Channel.PSDConeAutomorphism.IrreduciblePositiveRoot
+public import QICLean.Channel.PSDConeAutomorphism.PositivePencilBoundary
+public import QICLean.Channel.PSDConeAutomorphism.UnitalChannelRank
+public import TNLean.MPS.FundamentalTheorem.Refinement.RefinableOfDivisible
 
 /-!
 # Tensor refinement from channel-root rank bounds and face perturbations
@@ -44,6 +46,8 @@ Theorem 4.1, lines 812--818. The general singular nonunital root-selection
 problem remains open; see
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators
 

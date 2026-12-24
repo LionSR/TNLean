@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.DensityOperator.ZCL
-import QICLean.Algebra.Hermitian.OrthogonalProjection
-import QICLean.Algebra.Kronecker.PiKronecker
-import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
-import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
-import TNLean.MPS.Tensor.CyclicWindowIndex
-import QICLean.Algebra.Combinatorics.FinSumPermutation
+module
+
+public import TNLean.MPS.Operator.DensityOperator.ZCL
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
+public import QICLean.Algebra.Kronecker.PiKronecker
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
+public import TNLean.MPS.Tensor.CyclicWindowIndex
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Commuting form and GSNNCH data for simple MPDOs
@@ -50,6 +52,8 @@ lines 1569--1594.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Section 4.4 and Appendix C.2
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker BigOperators ComplexOrder
 open Matrix Finset ManyBody
@@ -152,7 +156,7 @@ theorem reindex_piKronecker_windowComplement
     intro r _
     rw [congrFun hu r, congrFun hv r]
 
-@[simp] private theorem windowComplementEquiv_replaceWindow
+@[simp] theorem windowComplementEquiv_replaceWindow
     (L N : ℕ) (hLN : L ≤ N) (i : Fin N)
     (σ : Fin N → Fin d) (τ : Fin L → Fin d) :
     windowComplementEquiv (d := d) L N hLN i

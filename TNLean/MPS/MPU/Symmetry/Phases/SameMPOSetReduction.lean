@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.KrausMap.KrausCornerCompression
-import TNLean.MPS.MPU.CanonicalForm.ReducedCanonicalRepresentative
-import TNLean.MPS.MPU.StandardForm.StandardFormCanonicalRepresentative
-import TNLean.MPS.MPU.Symmetry.Phases.ConjugationCaseEquivalence
-import TNLean.MPS.MPU.Symmetry.Phases.ConjugationGatePathDeterminant
+module
+
+public import QICLean.Channel.KrausMap.KrausCornerCompression
+public import TNLean.MPS.MPU.CanonicalForm.ReducedCanonicalRepresentative
+public import TNLean.MPS.MPU.StandardForm.StandardFormCanonicalRepresentative
+public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationCaseEquivalence
+public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationGatePathDeterminant
 
 /-!
 # Universal `SameMPOSet` reduction and MPO-path strict equivalence
@@ -22,6 +24,8 @@ Proposition `corconj` (arXiv:1703.09188, lines 1098--1149) is unconditionally in
 strict conjugation equivalence (`same_case_of_strictlyEquivalentUnderSymmetry_conjugation`).
 See `docs/paper-gaps/mpu_symmetry_path_criterion_blocking.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker BigOperators
 

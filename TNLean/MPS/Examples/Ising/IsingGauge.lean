@@ -3,9 +3,11 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.Ising.IsingTensors
-import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
-import TNLean.MPS.FundamentalTheorem.Compression.ProjectorWeightedSum
+module
+
+public import TNLean.MPS.Examples.Ising.IsingTensors
+public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
+public import TNLean.MPS.FundamentalTheorem.Compression.ProjectorWeightedSum
 
 /-!
 # The weighted Ising bond object, its stacked product, and the gauge
@@ -41,6 +43,8 @@ with `ρ(h) ≠ ρ(h')` vanish. The sector identities themselves are decided in
 * `IsingTwist.stack_eq_sector`, `IsingTwist.stack_eq_zero_of_rho_ne`: the sector reduction of
   the stacked product.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

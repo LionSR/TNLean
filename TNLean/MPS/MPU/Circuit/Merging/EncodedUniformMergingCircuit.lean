@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import TNLean.MPS.MPU.Circuit.Merging.CompatibleBondDilationCircuit
-import TNLean.MPS.MPU.Circuit.Merging.SuccessAttenuationCircuit
-import TNLean.MPS.MPU.Circuit.Merging.SupportedAmplification
-import QICLean.Circuit.Model.UnitaryPlacement
-import QICLean.Circuit.Compile.ChainPlacement
-import QICLean.Circuit.Protocol.ZeroRegister.GateCount
-import TNLean.MPS.MPU.Circuit.Merging.SingleSiteCircuit
-import Mathlib.Logic.Equiv.Fin.Basic
+module
+
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import TNLean.MPS.MPU.Circuit.Merging.CompatibleBondDilationCircuit
+public import TNLean.MPS.MPU.Circuit.Merging.SuccessAttenuationCircuit
+public import TNLean.MPS.MPU.Circuit.Merging.SupportedAmplification
+public import QICLean.Circuit.Model.UnitaryPlacement
+public import QICLean.Circuit.Compile.ChainPlacement
+public import QICLean.Circuit.Protocol.ZeroRegister.GateCount
+public import TNLean.MPS.MPU.Circuit.Merging.SingleSiteCircuit
+public import Mathlib.Logic.Equiv.Fin.Basic
 
 /-!
 # Exact encoded interval merging circuits
@@ -33,6 +35,8 @@ from separately supported child circuits and assembling the complete interval
 tree are separate arguments. Source: the constructive circuit argument in
 Section 5 of `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`.
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor MPSPreparation QuantumCircuit
 open scoped Matrix Kronecker ComplexOrder MatrixOrder

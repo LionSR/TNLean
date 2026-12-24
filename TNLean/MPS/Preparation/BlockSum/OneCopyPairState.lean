@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.BlockSum.RepeatedOverlappingBlockWeights
+module
+
+public import TNLean.MPS.Preparation.BlockSum.RepeatedSecondOrderBlockError
 
 /-!
 # The approximating state with the pairs on one copy
@@ -74,6 +76,8 @@ Documented in `docs/paper-gaps/mswc24_block_form_mixed_overlap.tex`.
   arXiv:2307.01696, Supplemental Material, eqs. (S2)–(S12) and Lemma 1'(ii)
   (`eq:fid_err_gen_non_normal`).
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -304,7 +308,7 @@ theorem exists_approximationError_le_repeatedOverlappingBlockSum_oneCopy
       μ' ≠ 1 → ‖μ'‖ ≤ ‖lam₂‖)
     (hmix : ∀ j j', j ≠ j' → ∀ μ', Module.End.HasEigenvalue (Kraus.mixedMapLM (Aj j) (Aj j')) μ' →
       ‖μ'‖ ≤ ‖lam₂‖)
-    {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ < 1) :
+    {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ < 2) :
     ∃ C : ℝ, 0 < C ∧ ∀ (μ : CopyWeights b m) (k : (j : Fin b) → Fin (m j)) (q M : ℕ) [NeZero M],
       q ≠ 0 → bntWeight μ (M * q) ≠ 0 →
       1 - ‖nonNormalApproxOverlap (repeatedBlockSum Aj ι μ) q M
@@ -334,7 +338,7 @@ theorem exists_approximationError_le_mul_repeatedOverlappingBlockSum_oneCopy
       μ' ≠ 1 → ‖μ'‖ ≤ ‖lam₂‖)
     (hmix : ∀ j j', j ≠ j' → ∀ μ', Module.End.HasEigenvalue (Kraus.mixedMapLM (Aj j) (Aj j')) μ' →
       ‖μ'‖ ≤ ‖lam₂‖)
-    {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ < 1) :
+    {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ < 2) :
     ∃ C : ℝ, 0 < C ∧ ∀ (μ : CopyWeights b m) (k : (j : Fin b) → Fin (m j)) (q M : ℕ) [NeZero M],
       q ≠ 0 → bntWeight μ (M * q) ≠ 0 →
       1 - ‖nonNormalApproxOverlap (repeatedBlockSum Aj ι μ) q M

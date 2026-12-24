@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentation
-import Mathlib.LinearAlgebra.UnitaryGroup
+module
+
+public import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentation
+public import Mathlib.LinearAlgebra.UnitaryGroup
 
 /-!
 # Minimal open-boundary representations of finite unitaries
@@ -20,6 +22,8 @@ Source: the finite nonuniform MPU definition in arXiv:2508.08160v2,
 representation step in Section 5 of
 `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (interval cutMatrix cutRank RegionConfig ComplConfig)
 

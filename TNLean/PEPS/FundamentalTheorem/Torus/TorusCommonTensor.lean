@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import QICLean.Algebra.Combinatorics.DependentProducts
-import TNLean.PEPS.FundamentalTheorem.Torus.TorusFourLegTransformation
+module
+
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import QICLean.Algebra.Combinatorics.DependentProducts
+public import TNLean.PEPS.FundamentalTheorem.Torus.TorusFourLegTransformation
 
 /-!
 # A repeated injective tensor for a translation-invariant PEPS state
@@ -23,6 +25,8 @@ fixed torus size, gives exact equality of the represented vectors.
 Source: arXiv:1804.04964, lines 1207–1212 and 1891–1899.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 open scoped BigOperators Matrix
@@ -31,8 +35,6 @@ namespace TNLean.PEPS
 
 variable {width height d : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-- An injective translation-invariant state has one actual invertible bond
 factor per direction in the common origin-tensor representation. The global
@@ -153,8 +155,6 @@ namespace TNLean.PEPS
 
 variable {width height d : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-- Put the transposed directional bond matrices on right and down and
 identity matrices on top and left. Supporting construction for

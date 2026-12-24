@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.ChebyshevAGSP.OptimizedTailParameters
-import TNLean.MPS.AreaLaw.ChebyshevAGSP.OptimizedRankBound
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+module
+
+public import TNLean.MPS.AreaLaw.ChebyshevAGSP.OptimizedTailParameters
+public import TNLean.MPS.AreaLaw.ChebyshevAGSP.OptimizedRankBound
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # Sharp physical per-cut approximation from AKLV windows
@@ -26,6 +28,8 @@ is not asserted for an arbitrary lower bound without choosing an actual
 gap. The local support and normalization conventions are recorded in
 `docs/paper-gaps/aklv13_two_block_robustness.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 

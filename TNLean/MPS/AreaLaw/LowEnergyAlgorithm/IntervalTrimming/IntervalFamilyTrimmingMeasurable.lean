@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalFamilyTrimmingIteration
-import QICLean.Probability.Measurable.FiniteFamilyImageProjection
-import QICLean.ManyBody.Subspace.Sampling.CanonicalSamplingTrimmingMeasurable
-import QICLean.Probability.Measurable.ViableSubspaceTensorProjectionMeasurable
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalFamilyTrimmingIteration
+public import QICLean.Probability.Measurable.FiniteFamilyImageProjection
+public import QICLean.ManyBody.Subspace.Sampling.CanonicalSamplingTrimmingMeasurable
+public import QICLean.Probability.Measurable.ViableSubspaceTensorProjectionMeasurable
 
 /-!
 # Borel projections of the literal interleaved interval iteration
@@ -22,6 +24,8 @@ The current-space assignment is retained at every round, as corrected in
 `docs/paper-gaps/alvv16_approximation_parameters.tex`. No final-only trim
 or adaptive probability conclusion is substituted.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 

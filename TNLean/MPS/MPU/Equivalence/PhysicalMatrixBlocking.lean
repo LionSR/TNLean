@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Equivalence.PhysicalMatrixSymmetry
-import TNLean.MPS.MPU.Equivalence.SymmetryPathTransport
+module
+
+public import TNLean.MPS.MPU.Equivalence.PhysicalMatrixSymmetry
+public import TNLean.MPS.MPU.Equivalence.SymmetryPathTransport
 
 /-!
 # Canonical blocking of physical-matrix symmetries
@@ -17,6 +19,8 @@ of symmetry-preserving equivalence.
 
 Source: arXiv:1703.09188, `def:equivalent-symmetry`, lines 1356--1366.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

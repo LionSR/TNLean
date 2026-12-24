@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.PVBS.PVBSComplexPhaseGap
-import QICLean.Analysis.Projection.MatrixStarProjection
+module
+
+public import QICLean.Analysis.Projection.MatrixStarProjection
+public import TNLean.Algebra.InstanceShortcuts
+public import TNLean.MPS.Examples.PVBS.PVBSComplexPhaseGap
 
 /-!
 # Multi-species product vacua with boundary states
@@ -21,6 +24,8 @@ and the exact periodic-ring thermodynamic gap (`PVBSMultiSpeciesPeriodicExactGap
 resolved note `docs/paper-gaps/bn12_pvbs_periodic_gap.tex`.
 -/
 
+@[expose] public section
+
 open scoped Matrix InnerProductSpace ComplexOrder Topology
 open ManyBody
 open Matrix (toEuclideanLin)
@@ -29,13 +34,6 @@ open Equiv (swap)
 open Finset (univ)
 open EuclideanSpace (single)
 namespace MPSTensor
-/-- A cached instance: `map_sum` and `map_zero` for a linear equivalence otherwise repeat a slow
-search for this instance at every use. -/
-private local instance (priority := high) addMonoidHomClass_linearEquiv {E F : Type*}
-    [AddCommMonoid E] [AddCommMonoid F] [Module ℂ E] [Module ℂ F] :
-    AddMonoidHomClass (E ≃ₗ[ℂ] F) E F where
-  map_add f := f.map_add
-  map_zero f := f.map_zero
 
 variable {n : ℕ}
 
@@ -86,11 +84,15 @@ def pvbsSpeciesNumberMatrix (i : Fin n) (N : ℕ) : Matrix (Cfg (n + 1) N) (Cfg 
 /-- Diagonal total particle-number operator `𝒩 = ∑_i 𝒩_i` on `N` sites. -/
 def pvbsTotalNumberMatrix (n N : ℕ) : Matrix (Cfg (n + 1) N) (Cfg (n + 1) N) ℂ :=
   Matrix.diagonal fun σ => ((univ.filter fun x : Fin N => σ x ≠ 0).card : ℂ)
-local notation "Hring" => pvbsMultiRingInteraction
-local notation "Hopen" => pvbsMultiOpenInteraction
-local notation "MSpace" => fun n N => EuclideanSpace ℂ (Cfg (n + 1) N)
-local notation "extP" => pvbsMultiExtParam
-local notation "extE" => pvbsMultiExtPhase
+
+scoped[MPSTensor.PVBS] notation "Hring" => pvbsMultiRingInteraction
+scoped[MPSTensor.PVBS] notation "Hopen" => pvbsMultiOpenInteraction
+scoped[MPSTensor.PVBS] notation "MSpace" => fun n N => EuclideanSpace ℂ (Cfg (n + 1) N)
+scoped[MPSTensor.PVBS] notation "extP" => pvbsMultiExtParam
+scoped[MPSTensor.PVBS] notation "extE" => pvbsMultiExtPhase
+
+open scoped MPSTensor.PVBS
+
 /-- When the right-site label has zero extended parameter (`extP q b = 0`), the local PVBS bond
 projector acts as the identity (`pvbsLocalStep q η a b x y = x`), with zero hopping amplitude. -/
 theorem pvbsLocalStep_of_right_zero (q : Fin n → ℂ) (η : Fin n → Fin n → ℂ)
@@ -491,8 +493,8 @@ noncomputable def pvbsMultiOpenGroundState (q : Fin n → ℂ) (η : Fin n → F
   WithLp.toLp 2 fun σ =>
     if NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S then pvbsMultiWeight q η σ else 0
 
-local notation "wt" => pvbsMultiWeight
-local notation "ψOpen" => pvbsMultiOpenGroundState
+scoped[MPSTensor.PVBS] notation "wt" => pvbsMultiWeight
+scoped[MPSTensor.PVBS] notation "ψOpen" => pvbsMultiOpenGroundState
 
 section OpenGroundSpace
 variable {q : Fin n → ℂ} {η : Fin n → Fin n → ℂ}

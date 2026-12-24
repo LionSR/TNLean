@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairStarModel
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairStarModel
 
 /-!
 # The eight wedges about a child of a removal square
@@ -25,6 +27,8 @@ September 24, 2026, Section 11, `geometry:repair-induction`, lines 497–514.
 Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Written from the manuscript; no upstream Lean text is reused.
 -/
+
+@[expose] public section
 
 noncomputable section
 

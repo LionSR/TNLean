@@ -3,21 +3,23 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.Chain.CutCommutators
-import QICLean.ManyBody.Sites.PlacedConfiguration
-import QICLean.ManyBody.Sites.Product.ProductVector
-import QICLean.ManyBody.Entropy.Filter.Optimizer
-import QICLean.ManyBody.Sites.Twirl
-import QICLean.Analysis.Real.ExplicitThresholds
-import QICLean.ManyBody.Hamiltonian.GaussianFilterLocality
-import QICLean.ManyBody.Hamiltonian.GaussianFilter
-import QICLean.Spectral.Filter.Gaussian.MatrixIntegral
-import QICLean.ManyBody.Hamiltonian.InteractionPicture
-import QICLean.ManyBody.Dynamics.GraphLocalization
-import QICLean.ManyBody.Hamiltonian.Models
-import QICLean.ManyBody.Dynamics.ProjectedRelativeEvolution
-import QICLean.Analysis.TraceNorm.RectangularTraceNorm
-import QICLean.ManyBody.Hamiltonian.Chain.ThreeWaySplitting
+module
+
+public import QICLean.ManyBody.Hamiltonian.Chain.CutCommutators
+public import QICLean.ManyBody.Sites.PlacedConfiguration
+public import QICLean.ManyBody.Sites.Product.ProductVector
+public import QICLean.ManyBody.Entropy.Filter.Optimizer
+public import QICLean.ManyBody.Sites.Twirl
+public import QICLean.Analysis.Real.ExplicitThresholds
+public import QICLean.ManyBody.Hamiltonian.GaussianFilterLocality
+public import QICLean.ManyBody.Hamiltonian.GaussianFilter
+public import QICLean.Spectral.Filter.Gaussian.MatrixIntegral
+public import QICLean.ManyBody.Hamiltonian.InteractionPicture
+public import QICLean.ManyBody.Dynamics.GraphLocalization
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.ManyBody.Dynamics.ProjectedRelativeEvolution
+public import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+public import QICLean.ManyBody.Hamiltonian.Chain.ThreeWaySplitting
 
 /-!
 # The localized filtered parts of a chain Hamiltonian
@@ -102,6 +104,8 @@ for the
 * M. B. Hastings, *An area law for one-dimensional quantum systems*, J. Stat. Mech. (2007)
   P08024, arXiv:0705.2024v4, `law16.tex`, lines 246–267 (Lemma 1) and 881–901.
 -/
+
+@[expose] public section
 
 section
 

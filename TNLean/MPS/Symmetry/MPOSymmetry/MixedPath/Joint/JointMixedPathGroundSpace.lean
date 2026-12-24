@@ -3,10 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointEdgeCompression
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointRightPeriodicGap
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockBoundaryTraceDuality
-import QICLean.Spectral.Gap.PositiveComparisonGap
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointEdgeCompression
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointRightPeriodicGap
+public import QICLean.Spectral.Gap.PositiveComparisonGap
 
 /-!
 # Closed-interval ground space and continuity for arbitrary-alphabet joint mixed paths
@@ -36,6 +37,8 @@ spanning (`WordTupleSpanTop A₀ 1`, `WordTupleSpanTop A₁ 1`):
 Source: Garre-Rubio–Lootens–Molnár, arXiv:2203.12563v3, `REsubmission.tex`, Section 5,
 lines 1690–1777.
 -/
+
+@[expose] public section
 
 open MPTensor ManyBody ManyBody.Interaction
 
@@ -180,8 +183,8 @@ theorem blockPeriodicMpvMapES_jointMixedEndpointInterpolation_injective
     have : ∀ x, NeZero (D₀ x) := fun x ↦ ⟨Nat.ne_of_gt (hD₀ x)⟩
     exact blockPeriodicMpvMapES_injective_of_wordTupleSpanTop
       (jointMixedEndpointLeftTensor A₀ d₁ D₁)
-      (wordTupleSpanTop_of_ge_of_pos _
-        (wordTupleSpanTop_jointMixedEndpointLeftTensor A₀ A₁ h₀ h₁) one_pos hN)
+      (wordTupleSpanTop_of_ge _ one_pos
+        (wordTupleSpanTop_jointMixedEndpointLeftTensor A₀ A₁ h₀ h₁) hN)
   · by_cases h1 : (γ : ℝ) = 1
     · have hEq : blockPeriodicMpvMapES (jointMixedEndpointInterpolation A₀ A₁ γ) N =
           (physicalReindexLinearIsometryEquiv
@@ -207,15 +210,15 @@ theorem blockPeriodicMpvMapES_jointMixedEndpointInterpolation_injective
         (jointMixedEndpointPhysicalSwap d₀ d₁ D₀ D₁) N).injective.comp
         (blockPeriodicMpvMapES_injective_of_wordTupleSpanTop
           (jointMixedEndpointLeftTensor A₁ d₀ D₀)
-          (wordTupleSpanTop_of_ge_of_pos _
-            (wordTupleSpanTop_jointMixedEndpointLeftTensor A₁ A₀ h₁ h₀) one_pos hN))
+          (wordTupleSpanTop_of_ge _ one_pos
+            (wordTupleSpanTop_jointMixedEndpointLeftTensor A₁ A₀ h₁ h₀) hN))
     · have hIoo : (γ : ℝ) ∈ Set.Ioo (0 : ℝ) 1 :=
         mem_Ioo_of_not_endpoint (by tauto)
       have : ∀ x, NeZero (D₀ x + D₁ x) := fun x ↦ ⟨by have := hD₀ x; omega⟩
       exact blockPeriodicMpvMapES_injective_of_wordTupleSpanTop
         (jointMixedEndpointInterpolation A₀ A₁ γ)
-        (wordTupleSpanTop_of_ge_of_pos _
-          (wordTupleSpanTop_jointMixedEndpointInterpolation A₀ A₁ h₀ h₁ hIoo) one_pos hN)
+        (wordTupleSpanTop_of_ge _ one_pos
+          (wordTupleSpanTop_jointMixedEndpointInterpolation A₀ A₁ h₀ h₁ hIoo) hN)
 
 /-- The periodic block states `mpv (jointMixedEndpointInterpolation A₀ A₁ γ x)` are linearly
 independent for every `γ ∈ [0, 1]` and every ring length `N ≥ 1`, without sector separation.

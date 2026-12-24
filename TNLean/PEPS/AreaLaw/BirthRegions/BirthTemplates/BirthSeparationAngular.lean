@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.Normed.Group.Constructions
-import Mathlib.Analysis.Normed.Module.Basic
-import Mathlib.Algebra.Order.Round
-import Mathlib.Tactic.IntervalCases
+module
+
+public import Mathlib.Analysis.Normed.Group.Constructions
+public import Mathlib.Analysis.Normed.Module.Basic
+public import Mathlib.Algebra.Order.Round
+public import Mathlib.Tactic.IntervalCases
 
 /-!
 # Angular separation at an integer contact mark
@@ -46,6 +48,8 @@ Manuscript file:
 `build/sections/10-geometry.tex`.
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -191,11 +195,6 @@ theorem IsQuarterSectorial.iInter {ι : Sort*} {q : ℝ × ℝ} {P : ι → Set 
     (h : ∀ i, IsQuarterSectorial q (P i)) : IsQuarterSectorial q (⋂ i, P i) where
   radial x h0 h1 := by simp only [Set.mem_iInter]; exact forall_congr' fun i ↦ (h i).radial x h0 h1
   box d hd hm e he := Set.mem_iInter.mpr fun i ↦ (h i).box d hd (Set.mem_iInter.mp hm i) e he
-
-theorem IsQuarterSectorial.union {q : ℝ × ℝ} {P P' : Set (ℝ × ℝ)}
-    (h : IsQuarterSectorial q P) (h' : IsQuarterSectorial q P') :
-    IsQuarterSectorial q (P ∪ P') := by
-  rw [Set.union_eq_iUnion]; exact .iUnion fun b ↦ by cases b <;> assumption
 
 theorem IsQuarterSectorial.inter {q : ℝ × ℝ} {P P' : Set (ℝ × ℝ)}
     (h : IsQuarterSectorial q P) (h' : IsQuarterSectorial q P') :

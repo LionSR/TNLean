@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Entropy.Filter.BufferedRectangleEntropy
-import QICLean.ManyBody.Entropy.Filter.PlaneMarginalTails
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+module
+
+public import QICLean.ManyBody.Entropy.Filter.BufferedRectangleEntropy
+public import QICLean.ManyBody.Entropy.Filter.PlaneMarginalTails
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # The marginal-tail parameter of a general cut
@@ -43,6 +45,8 @@ statement at the width `C_M √(1 + |∂_Λ A|) log (n + 2)`.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

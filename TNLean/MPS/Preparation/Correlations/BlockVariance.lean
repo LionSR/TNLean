@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
-import TNLean.MPS.Preparation.Correlations.WindowClustering
-import TNLean.MPS.CanonicalForm.Correlation.WindowSeparation
+module
+
+public import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
+public import TNLean.MPS.Preparation.Correlations.WindowClustering
+public import TNLean.MPS.CanonicalForm.Correlation.WindowSeparation
 
 /-!
 # Averages over separated windows in a normal matrix product state
@@ -24,6 +26,8 @@ Theorem 1).
 
 * `MPSTensor.exists_norm_sub_inner_smul_sq_le_mpv`: the variance bound in `φ_N`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators InnerProductSpace Matrix.Norms.Operator ComplexOrder
 

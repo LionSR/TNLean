@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-import QICLean.Analysis.Isometry.IsometricCompression
-import TNLean.MPS.Tensor.Physical.PhysicalRotation
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+module
+
+public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
+public import QICLean.Analysis.Isometry.IsometricCompression
+public import TNLean.MPS.Tensor.Physical.PhysicalRotation
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 
 /-!
 # Boundary spaces under rectangular physical embeddings
@@ -17,6 +19,8 @@ parent projection on the larger space also penalizes the orthogonal
 complement of the included physical space. These are the endpoint
 embeddings of arXiv:1010.3732, Section II.F.2, equation eq:1d-sym:jointsym.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

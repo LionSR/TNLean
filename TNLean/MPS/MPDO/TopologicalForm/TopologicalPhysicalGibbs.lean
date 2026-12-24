@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Isometry.CoisometricCompression
-import TNLean.MPS.Operator.Interaction.PhysicalGibbsEmbedding
-import TNLean.MPS.MPDO.TopologicalForm.TopologicalGibbsHamiltonian
-import TNLean.MPS.MPDO.Fusion.BNTFusionTensorClauseFromRFP
+module
+
+public import QICLean.Analysis.Isometry.CoisometricCompression
+public import TNLean.MPS.Operator.Interaction.PhysicalGibbsEmbedding
+public import TNLean.MPS.MPDO.TopologicalForm.TopologicalGibbsHamiltonian
+public import TNLean.MPS.MPDO.Fusion.RFPCharacterization
 
 /-!
 # Physical-space topological Gibbs Hamiltonian
@@ -20,50 +22,32 @@ of the source fixes no length-one two-site convention, so the physical Gibbs
 decompositions in this file cover exactly the source-defined chains of length
 at least two.  See `docs/paper-gaps/cpsv16_topological_gibbs_length_one.tex`.
 
+The final theorem, `MPOTensor.IsRFPViaTS.exists_topologicalGibbsDecomposition`, applies this to the
+fusion clause which Theorem 4.14 gives for a renormalization fixed point in canonical form.
+
 ## References
 
-* [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
-  lines 999--1016
-
-## Literal CPSV RFP tensors have a physical commuting Gibbs decomposition
-
-This file selects the BNT fusion tensor clause furnished by the literal CPSV
-canonical-form theorem and applies the physical-coordinate Gibbs construction.
-
-### Main definitions
-
-* `MPOTensor.cpsvRFPBNTFusionTensorClause`
-
-### Main result
-
-* `MPOTensor.physicalTopologicalGibbsDecomposition_of_isRFPViaTS_of_canonicalForm`
-
-### References
-
-* [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
-  Theorems 4.14 and 4.15 and Appendix C.4
+* [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608, Theorems 4.14 and 4.15,
+  lines 972--1016, and Appendix C.4
 
 **Local fix (physical complement):** The retained-row derivation is extended by zero energy on
 the orthogonal physical complement, and the retained projectors are transported through the
 adjoint sitewise coisometry. This finite extension is documented in
 `docs/paper-gaps/cpsv16_topological_gibbs_physical_complement.tex`. Applies to
 `HasPhysicalTopologicalGibbsDecomposition`, `hasPhysicalTopologicalGibbsDecomposition`,
-`physicalTopologicalGibbsDecomposition_of_isRFPViaTS`,
-`physicalTopologicalGibbsDecomposition_of_isRFPViaTS_of_canonicalForm`.
+`IsRFPViaTS.exists_topologicalGibbsDecomposition`.
 
 **Local fix (Figure-11 fixed-pair support):** For a fixed input pair, the active output family
 may be empty. See `docs/paper-gaps/cpsv16_figure11_per_pair_support.tex`. Applies to
-`cpsvRFPBNTFusionTensorClause`,
-`physicalTopologicalGibbsDecomposition_of_isRFPViaTS_of_canonicalForm`.
+`IsRFPViaTS.exists_topologicalGibbsDecomposition`.
 
 **Local fix (Figure-11 fusion coisometry):** The retained-row fusion map is a coisometry onto
 the active output sectors and satisfies exact adjoint reconstruction; no full-space isometry is
 asserted. See `docs/paper-gaps/cpsv16_figure11_fusion_coisometry.tex`. Applies to
-`cpsvRFPBNTFusionTensorClause`,
-`physicalTopologicalGibbsDecomposition_of_isRFPViaTS_of_canonicalForm`.
+`IsRFPViaTS.exists_topologicalGibbsDecomposition`.
 -/
 
-section
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 
@@ -204,8 +188,9 @@ theorem sitewiseVerticalCoisometry_mul_conjTranspose
     (Matrix.piKronecker fun _ : Fin L ↦ H.verticalCoisometry) *
         (Matrix.piKronecker fun _ : Fin L ↦ H.verticalCoisometry)ᴴ =
       1 := by
-  rw [Matrix.piKronecker_const_mul_conjTranspose,
-    H.coisometry, Matrix.piKronecker_one]
+  rw [Matrix.conjTranspose_piKronecker, Matrix.piKronecker_mul]
+  simp only [H.coisometry]
+  exact Matrix.piKronecker_one
 
 /-- The fixed physical two-site Gibbs term: the ambient one-site energy on
 the first site and the identity on the second.
@@ -664,87 +649,29 @@ end MPOTensor.BNTFusionTensorClause
 
 namespace MPOTensor
 
-variable {d D : ℕ}
+variable {d D : ℕ} {M : MPOTensor d D}
 
-/-- **Physical-coordinate commuting Gibbs decomposition for a
-length-independent RFP MPDO above one site.**
+/-- **Topological Gibbs decomposition of a renormalization fixed point.** A renormalization fixed
+point in canonical form which generates density operators has a BNT fusion clause with the density
+decomposition of line 999 and the commuting factors of line 1001. If the fusion coefficients of
+that clause do not depend on the length, then the terminal operators have the spectral projector
+refinement, and the density operators on chains of length at least two are Gibbs states of a
+commuting nearest-neighbour Hamiltonian, weighted by mutually orthogonal commuting projections, both
+in the retained and in the physical coordinates.
 
-The BNT fusion clause, physical two-site Hamiltonian, nonnegative
-eigenweights, and ambient physical projector family are selected or
-constructed internally. For every chain of length `N + 2`, the local
-translates commute, the projectors are pairwise orthogonal and commute with
-the Gibbs factor, and their weighted Gibbs sum is the physical MPDO.
-
-Source: CPSV16, lines 1013–1016, with the local two-site convention of
-Definition 4.8, lines 831–847.
--/
-theorem physicalTopologicalGibbsDecomposition_of_isRFPViaTS
-    (M : MPOTensor d D) (hHorizontal : IsHorizontalCF M)
-    (hM : IsMPDO M) (hRFP : IsRFPViaTS M)
-    (hLI : (BNTLabelCoefficientFamily.ofChi
-      (rfpBNTFusionTensorClause M hHorizontal hM hRFP).chi).LengthIndependent) :
-    let H := rfpBNTFusionTensorClause M hHorizontal hM hRFP
-    H.HasPhysicalTopologicalGibbsDecomposition hM := by
-  dsimp only
-  exact
-    BNTFusionTensorClause.hasPhysicalTopologicalGibbsDecomposition
-      (rfpBNTFusionTensorClause M hHorizontal hM hRFP) hM hLI
-
-end MPOTensor
-end
-
-end
-
-section
-
-open scoped Matrix BigOperators ComplexOrder Kronecker
-
-noncomputable section
-
-namespace MPOTensor
-
-variable {d D : ℕ}
-
-/-- A BNT fusion tensor clause selected from the literal CPSV canonical-form
-and renormalization fixed-point hypotheses.
-
-Source: CPSV16, Theorem 4.14(i),(iii), lines 972--993, and Appendix C.4,
-lines 1929--2046 of `Papers/1606.00608/MPDO-22-12-17-2.tex`.
--/
-noncomputable def cpsvRFPBNTFusionTensorClause (M : MPOTensor d D)
-    (hCanonical : MPTensor.IsCanonicalForm M)
-    (hM : IsMPDO M) (hRFP : IsRFPViaTS M) :
-    BNTFusionTensorClause M :=
-  Classical.choice
-    (HasBNTFusionTensorClause.of_isRFPViaTS M hCanonical hM hRFP)
-
-/-- **Physical-coordinate commuting Gibbs decomposition for a literal CPSV
-RFP MPDO above one site.**
-
-For a tensor in literal CPSV canonical form which generates MPDOs and satisfies
-the renormalization fixed-point condition, select its BNT fusion tensor clause.
-If the associated coefficient family is independent of the chain length, then
-the selected clause gives the physical-coordinate commuting Gibbs
-decomposition on every chain of length `N + 2`.
-
-Source: CPSV16, Theorem 4.14(i),(iii), lines 972--993, Theorem 4.15,
-lines 1013--1016, and Appendix C.4, lines 1929--2046 of
-`Papers/1606.00608/MPDO-22-12-17-2.tex`.
--/
-theorem physicalTopologicalGibbsDecomposition_of_isRFPViaTS_of_canonicalForm
-    (M : MPOTensor d D)
-    (hCanonical : MPTensor.IsCanonicalForm M)
-    (hM : IsMPDO M) (hRFP : IsRFPViaTS M)
-    (hLI : (BNTLabelCoefficientFamily.ofChi
-      (cpsvRFPBNTFusionTensorClause M hCanonical hM hRFP).chi).LengthIndependent) :
-    let H := cpsvRFPBNTFusionTensorClause M hCanonical hM hRFP
-    H.HasPhysicalTopologicalGibbsDecomposition hM := by
-  dsimp only
-  exact
-    BNTFusionTensorClause.hasPhysicalTopologicalGibbsDecomposition
-      (cpsvRFPBNTFusionTensorClause M hCanonical hM hRFP) hM hLI
+Source: arXiv:1606.00608, Theorem 4.14(i),(iii), lines 972--993, and Theorem 4.15,
+lines 999--1016. -/
+theorem IsRFPViaTS.exists_topologicalGibbsDecomposition (h : IsRFPViaTS M)
+    (hC : MPTensor.IsCanonicalForm M) (hM : IsMPDO M) :
+    ∃ H : BNTFusionTensorClause M,
+      H.HasTopologicalDensityDecomposition ∧ H.HasTopologicalDensityFactorCommutator ∧
+      ((BNTLabelCoefficientFamily.ofChi H.chi).LengthIndependent →
+        H.HasTerminalSpectralProjectorRefinement hM ∧ H.HasTopologicalGibbsDecomposition hM ∧
+          H.HasPhysicalTopologicalGibbsDecomposition hM) := by
+  obtain ⟨H⟩ := h.hasBNTFusionTensorClause hC hM
+  exact ⟨H, H.hasTopologicalDensityDecomposition, H.hasTopologicalDensityFactorCommutator,
+    fun hLI ↦ ⟨H.hasTerminalSpectralProjectorRefinement hM hLI,
+      H.hasTopologicalGibbsDecomposition hM hLI,
+      H.hasPhysicalTopologicalGibbsDecomposition hM hLI⟩⟩
 
 end MPOTensor
-end
-
-end

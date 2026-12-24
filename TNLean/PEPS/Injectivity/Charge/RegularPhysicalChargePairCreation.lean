@@ -3,11 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Charge.RegularRegionChargePairCreation
-import TNLean.PEPS.Injectivity.Charge.RegularChargeCompleteMeasurement
-import TNLean.PEPS.Injectivity.Regular.RegularPhysicalUnitaryTransport
-import TNLean.PEPS.Injectivity.Charge.RegularWeightedOpenContraction
-import QICLean.Algebra.Hermitian.BinaryProjectionFamily
+module
+
+public import TNLean.PEPS.Graph.Region.RegionBonds
+public import TNLean.PEPS.Injectivity.Charge.RegularRegionChargePairCreation
+public import TNLean.PEPS.Injectivity.Charge.RegularChargeCompleteMeasurement
+public import TNLean.PEPS.Injectivity.Regular.RegularPhysicalUnitaryTransport
+public import TNLean.PEPS.Injectivity.Charge.RegularWeightedOpenContraction
+public import QICLean.Algebra.Hermitian.BinaryProjectionFamily
 
 /-!
 # Literal correlated charge-pair columns on original spins
@@ -23,6 +26,8 @@ It also contains the following results.
 * `TNLean.PEPS.exists_regularPhysicalChargePairReturnMeasurement`: return measurement on the
   original physical charge-pair block.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -212,9 +217,6 @@ namespace TNLean.PEPS
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {d : ℕ}
-private abbrev RV (R : Finset V) := {v : V // v ∈ R}
-private abbrev RI (R : Finset V) := {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R}
-private abbrev RB (R : Finset V) := {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}
 
 /-- A complete return measurement is chosen before the flux and every actual
 boundary label. Both accepted and rejected actions follow from the original
@@ -225,13 +227,13 @@ theorem exists_regularPhysicalChargePairReturnMeasurement
     (hσ : ∀ g, LinearMap.adjoint (σ g) = σ g⁻¹)
     (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ)
     (ha : ∀ v, IsGIsometric (regularLegRepresentation (IncidentEdge Γ v))
-      (regularSiteMap (a v))) (R : Finset V) (T : SimpleGraph (RV R))
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R)
-    (e₀ e₁ : RI (Γ := Γ) R) (hne : e₀ ≠ e₁) (p : G) :
-    ∃ Q : Bool → Matrix (RV R → Fin d) (RV R → Fin d) ℂ,
+      (regularSiteMap (a v))) (R : Finset V) (T : SimpleGraph (RegionVertex R))
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
+    (e₀ e₁ : RegionInternalEdge Γ R) (hne : e₀ ≠ e₁) (p : G) :
+    ∃ Q : Bool → Matrix (RegionVertex R → Fin d) (RegionVertex R → Fin d) ℂ,
       (∀ b, (Q b).IsHermitian ∧ (Q b).PosSemidef) ∧
       (∀ b r, Q b * Q r = if b = r then Q b else 0) ∧ (∑ b, Q b) = 1 ∧
-      ∀ (k : G) (θ : RB (Γ := Γ) R → G),
+      ∀ (k : G) (θ : RegionBoundaryEdge Γ R → G),
         let ψ := regularWeightedOpenRegionWeight a R (fun _ => 1)
           (fun η => σ.character (p * (η ⟨e₁.val,Or.inl e₁.property.1⟩)⁻¹ * k⁻¹ *
             η ⟨e₀.val,Or.inl e₀.property.1⟩)) θ

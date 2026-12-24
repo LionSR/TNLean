@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.IdentityPlusZString.NormalizedRFP
-import TNLean.MPS.Examples.IdentityPlusZString.FourCycleEntropy
-import TNLean.MPS.MPDO.Entropy.AreaLawScaling
-import TNLean.MPS.Operator.DensityOperator.RFPViaTS
+module
+
+public import TNLean.MPS.Examples.IdentityPlusZString.NormalizedRFP
+public import TNLean.MPS.Examples.IdentityPlusZString.FourCycleEntropy
+public import TNLean.MPS.MPDO.Entropy.AreaLawScaling
+public import TNLean.MPS.Operator.DensityOperator.RFPViaTS
 
 /-!
 # The normalized representative of CPSV16 Example 4.12 is not GSNNCH
@@ -73,6 +75,8 @@ not the full claim. Documented in
   Schuch, Verstraete, *Matrix product density operators: Renormalization fixed
   points and boundary theories*
 -/
+
+@[expose] public section
 
 section
 

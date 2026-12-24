@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
-import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
-import QICLean.Channel.Peripheral.Projection.JordanBlocks
-import QICLean.Channel.Peripheral.Spectrum.SpectralRadius
-import TNLean.MPS.Tensor.Defs
-import QICLean.Kraus.Transfer
-import QICLean.Kraus.BlockingTransfer
+module
+
+public import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
+public import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
+public import QICLean.Channel.Peripheral.Projection.JordanBlocks
+public import QICLean.Channel.Peripheral.Spectrum.SpectralRadius
+public import TNLean.MPS.Tensor.Defs
+public import QICLean.Kraus.Transfer
+public import QICLean.Kraus.BlockingTransfer
 
 /-!
 # Peripheral spectrum of a one-block unital canonical tensor
@@ -29,6 +31,8 @@ The diagonal representative in the source is a specialization.
 PGVWC07, arXiv:quant-ph/0608197, Theorems 4 and 5, `Th:TIcanonical` and
 `Th:periodic`, source lines 740–766 and 849–880.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder MatrixOrder TNOperatorSpace
 

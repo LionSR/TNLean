@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import TNLean.MPS.Tensor.Physical.Blocking
+module
+
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import TNLean.MPS.Tensor.Physical.Blocking
 
 /-!
 # Binary trees of isometries with unequal physical leaves
@@ -20,6 +22,8 @@ a leaf. This is the unequal-block version of the isometry layers in arXiv:2307.0
 eq. (16) and the paragraph "Connection to MERA". There is one finest layer in addition
 to the coarse depth; a top disentangler contributes one further layer.
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor
 open scoped BigOperators Kronecker

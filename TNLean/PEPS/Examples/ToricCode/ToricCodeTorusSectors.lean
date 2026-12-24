@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Representation.Character.SemiRegularGroupAlgebra
-import TNLean.PEPS.Examples.ToricCode.ToricCodePrimal
-import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusSectorCount
+module
+
+public import QICLean.Representation.Character.SemiRegularGroupAlgebra
+public import TNLean.PEPS.Examples.ToricCode.ToricCodePrimal
+public import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusSectorCount
 
 /-!
 # Four independent primal toric-code torus closures
@@ -26,6 +28,8 @@ equation `eq:app:tcode-rep-primal`, lines 2451–2465. Independence is the
 lines 1582–1621. Rectangular and size-one tori are algebraic extensions of its
 square-torus setting.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Kronecker Matrix
 

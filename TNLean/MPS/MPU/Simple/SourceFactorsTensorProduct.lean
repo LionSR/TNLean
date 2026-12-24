@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import Mathlib.LinearAlgebra.Matrix.Reindex
-import TNLean.MPS.Operator.Unitary.SourceUV
-import TNLean.MPS.MPU.CanonicalForm.TensorProduct
+module
+
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import Mathlib.LinearAlgebra.Matrix.Reindex
+public import TNLean.MPS.Operator.Unitary.SourceUV
+public import TNLean.MPS.MPU.CanonicalForm.TensorProduct
 
 /-!
 # Source factors of independent tensor products
@@ -26,6 +28,8 @@ This is an auxiliary construction for the tensoring clause of Theorem
 `IndexTh` (ii), which arXiv:1703.09188 calls trivial in lines 824--847; the
 paper does not print these explicit supplied factors.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker BigOperators
 

@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.BlockSeparation.Selectors
-import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.ResidualIsometry
+module
+
+public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.ResidualIsometry
+public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
+public import TNLean.MPS.Tensor.Gauge.JointOneSiteSpan
 
 /-!
 # One-site spans from residual isometries
@@ -13,10 +16,12 @@ This file connects the residual-isometry equations for a finite family of
 matrix product tensors to the simultaneous one-site matrix span of that family.
 
 The residual equations are the statement that the scalar one-site entry
-vectors, indexed by the block label and the two virtual indices, have identity
-Gram matrix. Consequently these vectors are linearly independent, and the
-one-site word tuples span the product of the block matrix algebras.
+vectors, indexed by the block label and the two virtual indices, are
+orthonormal. Consequently every tuple of block matrices is a combination of the
+tuples of letters, with the coefficients read off by these vectors.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -26,117 +31,40 @@ namespace MPSTensor
 
 variable {d r : ℕ} {dim : Fin r → ℕ}
 
-/-- The one-letter entry vectors of a residual-isometry family have identity
-Gram matrix on the disjoint union of the within-sector virtual pairs.
+/-- The one-letter entry vectors of a residual-isometry family are orthonormal on the disjoint
+union of the within-sector virtual pairs.
 
 Source: arXiv:1606.00608, equation `eq:III_isometry`, lines 549--554. -/
-theorem IsResidualIsometryFamily.wordEntryFamily_one_gram
-    {U : (j : Fin r) → MPSTensor d (dim j)}
-    (hU : IsResidualIsometryFamily U) (x y : BlockEntryIndex dim) :
-    ∑ w : Fin 1 → Fin d,
-      wordEntryFamily U 1 x w * star (wordEntryFamily U 1 y w) =
-        if x = y then 1 else 0 := by
-  classical
-  rcases x with ⟨j, α, β⟩
-  rcases y with ⟨j', α', β'⟩
-  rw [← Equiv.sum_comp (Equiv.funUnique (Fin 1) (Fin d)).symm
-    (fun w : Fin 1 → Fin d ↦
-      wordEntryFamily U 1 ⟨j, (α, β)⟩ w *
-        star (wordEntryFamily U 1 ⟨j', (α', β')⟩ w))]
-  simp only [wordEntryFamily, blockEntryValue, wordTuple,
-    Equiv.funUnique_symm_apply, List.ofFn_succ, List.ofFn_zero,
-    Kraus.evalWord_cons, Kraus.evalWord_nil, mul_one, uniqueElim_const]
-  by_cases hj : j = j'
-  · subst j'
-    rw [hU.1]
-    simp
-  · rw [hU.2 j j' hj α β α' β']
-    simp [hj]
+theorem IsResidualIsometryFamily.sum_star_mul_eq
+    {U : (j : Fin r) → MPSTensor d (dim j)} (hU : IsResidualIsometryFamily U)
+    (x y : BlockEntryIndex dim) :
+    ∑ i : Fin d, star (U x.1 i x.2.1 x.2.2) * U y.1 i y.2.1 y.2.2 = if x = y then 1 else 0 := by
+  obtain ⟨j, a, b⟩ := x
+  obtain ⟨k, c, e⟩ := y
+  simp_rw [mul_comm (star _)]
+  obtain rfl | hjk := eq_or_ne j k
+  · rw [hU.1]
+    simp [eq_comm]
+  · rw [hU.2 k j hjk.symm]
+    simp [hjk]
 
-/-- The one-site scalar entry vectors of a residual-isometry family are
-linearly independent. Their Gram matrix is the identity by the residual
-equations in arXiv:1606.00608, eq:III_isometry (line 551). -/
-theorem IsResidualIsometryFamily.wordEntryFamily_linearIndependent
-    {U : (j : Fin r) → MPSTensor d (dim j)}
-    (hU : IsResidualIsometryFamily U) :
-    LinearIndependent ℂ (wordEntryFamily U 1) := by
-  classical
-  rw [Fintype.linearIndependent_iff]
-  intro c hc x
-  have hcoeff (w : Fin 1 → Fin d) :
-      ∑ y : BlockEntryIndex dim, c y * wordEntryFamily U 1 y w = 0 := by
-    simpa [Finset.sum_apply, Pi.smul_apply] using congrFun hc w
-  calc
-    c x = ∑ y : BlockEntryIndex dim, c y * (if y = x then 1 else 0) := by
-      simp
-    _ = ∑ y : BlockEntryIndex dim, c y *
-        (∑ w : Fin 1 → Fin d,
-          wordEntryFamily U 1 y w * star (wordEntryFamily U 1 x w)) := by
-      apply Finset.sum_congr rfl
-      intro y _
-      rw [hU.wordEntryFamily_one_gram y x]
-    _ = 0 := by
-      simp_rw [Finset.mul_sum]
-      rw [Finset.sum_comm]
-      apply Finset.sum_eq_zero
-      intro w _
-      simp_rw [← mul_assoc]
-      rw [← Finset.sum_mul, hcoeff w, zero_mul]
+/-- The letters of a residual-isometry family span the product of the block matrix algebras: the
+coefficients of a tuple `M` are `∑ (M_k)_{ab} star (U_k^i)_{ab}`.
 
-/-- Simultaneous one-site word spanning is preserved by invertible left and
-right multiplication in each block. -/
-theorem wordTupleSpanTop_one_of_blockwise_mul
-    (A B : (j : Fin r) → MPSTensor d (dim j))
-    (L R : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
-    (hL : ∀ j, (L j).det ≠ 0) (hR : ∀ j, (R j).det ≠ 0)
-    (hB : ∀ j i, B j i = L j * A j i * R j)
-    (hSpan : WordTupleSpanTop A 1) :
-    WordTupleSpanTop B 1 := by
-  classical
-  unfold WordTupleSpanTop at hSpan ⊢
-  apply top_unique
-  intro M _
-  let N : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ :=
-    fun j ↦ (L j)⁻¹ * M j * (R j)⁻¹
-  have hN : N ∈ Submodule.span ℂ (Set.range (wordTuple A 1)) := by
-    rw [hSpan]
-    exact Submodule.mem_top
-  have hTN : (fun j ↦ L j * N j * R j) ∈
-      Submodule.span ℂ (Set.range (wordTuple B 1)) := by
-    refine Submodule.span_induction
-      (p := fun Z _ ↦ (fun j ↦ L j * Z j * R j) ∈
-        Submodule.span ℂ (Set.range (wordTuple B 1))) ?_ ?_ ?_ ?_ hN
-    · rintro Z ⟨w, rfl⟩
-      apply Submodule.subset_span
-      refine ⟨w, ?_⟩
-      funext j
-      simp [wordTuple, hB]
-    · convert
-        (Submodule.zero_mem (Submodule.span ℂ (Set.range (wordTuple B 1)))) using 1
-      funext j
-      simp
-    · intro X Y _ _ hX hY
-      convert
-        Submodule.add_mem (Submodule.span ℂ (Set.range (wordTuple B 1))) hX hY using 1
-      funext j
-      simp [mul_add, add_mul]
-    · intro a X _ hX
-      convert
-        Submodule.smul_mem (Submodule.span ℂ (Set.range (wordTuple B 1))) a hX using 1
-      funext j
-      simp
-  convert hTN using 1
-  funext j
-  simp only [N]
-  symm
-  calc
-    L j * ((L j)⁻¹ * M j * (R j)⁻¹) * R j =
-        (L j * (L j)⁻¹) * M j * ((R j)⁻¹ * R j) := by
-      noncomm_ring
-    _ = M j := by
-      rw [Matrix.mul_nonsing_inv (L j) (Ne.isUnit (hL j)),
-        Matrix.nonsing_inv_mul (R j) (Ne.isUnit (hR j))]
-      simp
+Source: arXiv:1606.00608, equation `eq:III_isometry`, lines 549--554. -/
+theorem IsResidualIsometryFamily.wordTupleSpanTop_one
+    {U : (j : Fin r) → MPSTensor d (dim j)} (hU : IsResidualIsometryFamily U) :
+    WordTupleSpanTop U 1 := by
+  rw [wordTupleSpanTop_one_iff]
+  refine Submodule.eq_top_iff'.mpr fun M ↦ (Submodule.mem_span_range_iff_exists_fun ℂ).mpr
+    ⟨fun i ↦ ∑ x : BlockEntryIndex dim, M x.1 x.2.1 x.2.2 * star (U x.1 i x.2.1 x.2.2), ?_⟩
+  funext k
+  ext c e
+  simp only [Finset.sum_apply, Pi.smul_apply, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul,
+    Finset.sum_mul, mul_assoc]
+  rw [Finset.sum_comm]
+  simp_rw [← Finset.mul_sum, hU.sum_star_mul_eq _ ⟨k, c, e⟩]
+  simp
 
 /-- Under the whole-direct-sum renormalization-fixed-point hypotheses, the
 one-site word tuples of the normal-tensor blocks span the product of their
@@ -165,23 +93,16 @@ theorem wordTupleSpanTop_one_of_isTransferIdempotent_directSum
       hnormal hirr hleft hdist hRFP
   let D : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ :=
     fun j ↦ Matrix.diagonal (fun k ↦ (Real.sqrt (Λ j k) : ℂ))
-  have hDdet : ∀ j, (D j).det ≠ 0 := by
-    intro j
-    rw [show D j = Matrix.diagonal
-      (fun k ↦ (Real.sqrt (Λ j k) : ℂ)) from rfl,
-      Matrix.det_diagonal, Finset.prod_ne_zero_iff]
-    intro k _
-    exact Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr (hΛpos j k)).ne'
-  apply wordTupleSpanTop_one_of_blockwise_mul U B
-    (fun j ↦ X j * D j) (fun j ↦ (X j)⁻¹)
-  · intro j
+  have hDdet : ∀ j, IsUnit (D j).det := fun j ↦ by
+    rw [Matrix.det_diagonal, isUnit_iff_ne_zero, Finset.prod_ne_zero_iff]
+    exact fun k _ ↦ Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr (hΛpos j k)).ne'
+  have hL (j : Fin r) : IsUnit (X j * D j).det := by
     rw [Matrix.det_mul]
-    exact mul_ne_zero (hXdet j) (hDdet j)
-  · intro j
-    exact (Matrix.isUnit_nonsing_inv_det (X j) (Ne.isUnit (hXdet j))).ne_zero
-  · intro j i
-    simpa only [D, Matrix.mul_assoc] using hdecomp j i
-  · exact wordTupleSpanTop_of_wordEntryFamily_linearIndependent U
-      hU.wordEntryFamily_linearIndependent
+    exact (hXdet j).isUnit.mul (hDdet j)
+  have h := wordTupleSpanTop_one_of_mul_mul hU.wordTupleSpanTop_one
+    (fun j ↦ Matrix.mul_nonsing_inv _ (hL j))
+    (fun j ↦ Matrix.mul_nonsing_inv _ (hXdet j).isUnit)
+  convert h using 3 with j i
+  simpa only [D, Matrix.mul_assoc] using hdecomp j i
 
 end MPSTensor

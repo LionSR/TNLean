@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairStage
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRuns
-import TNLean.PEPS.AreaLaw.BirthRegions.Layers.PolynomialBudget
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairStage
+public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRuns
+public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.PolynomialBudget
 
 /-!
 # A uniform count of the actual initial belt regions
@@ -23,6 +25,8 @@ initial fan runs, lines 299–318; and the initial-belt contribution to
 Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
 
+@[expose] public section
+
 open ManyBody (boundaryEndpoints fineLayerIndices)
 
 open ManyBody (edgeBoundary planeDomainGraph)
@@ -31,7 +35,7 @@ namespace TNLean.PEPS.AreaLaw.Geometry
 
 /-- The initial belt count coefficient `512 B₀` with
 `B₀ = polynomialDyadicBudget 0`. Auxiliary to the explicit constant of
-Theorem 1.1 (`docs/notes/arealaw2d_explicit_constant.tex`).
+Theorem 1.1 (`gapped-2d-notes/arealaw2d_explicit_constant.tex`).
 Source: area-law Section 11, `geometry:belt-count`, lines 220–233, and
 `geometry:total-repairs`, lines 685–692. -/
 noncomputable def initialBeltCountConstant : ℝ :=

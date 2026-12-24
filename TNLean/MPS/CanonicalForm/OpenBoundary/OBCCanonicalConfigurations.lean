@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentationFactorization
-import QICLean.Algebra.Combinatorics.FinSumPermutation
+module
+
+public import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentationFactorization
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Physical configuration decompositions for OBC canonical equations
@@ -26,6 +28,8 @@ original factors of a prescribed OBC tensor use these identities.
 Source: PGVWC07, arXiv:quant-ph/0608197, the canonical recursion conditions
 in Theorem thm:OBC-Vidal, MPSarchive.tex lines 444--456.
 -/
+
+@[expose] public section
 
 open ManyBody (interval RegionConfig ComplConfig)
 

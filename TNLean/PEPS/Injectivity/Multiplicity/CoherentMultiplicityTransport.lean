@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Multiplicity.BondCoordinateTransport
-import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondSupport
-import TNLean.PEPS.Injectivity.Multiplicity.TorusPhysicalCoherentMap
-import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondProductIsometry
+module
+
+public import TNLean.PEPS.Injectivity.Multiplicity.BondCoordinateTransport
+public import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondSupport
+public import TNLean.PEPS.Injectivity.Multiplicity.TorusPhysicalCoherentMap
+public import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondProductIsometry
 
 /-!
 # Multiplicity restoration for coherent weighted block families
@@ -27,6 +29,8 @@ It also contains the following results.
   `TNLean.PEPS.physicalProductMap_eq_on_inclusion_range`: transport of coherent products and
   supported physical vectors.
 -/
+
+@[expose] public section
 
 section PhysicalCoherentTransport
 

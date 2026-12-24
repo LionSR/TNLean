@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Interaction.GappedInteractionPath
-import Mathlib.Topology.Path
-import QICLean.ManyBody.Hamiltonian.KernelGap
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.Normed.Module.Convex
+module
+
+public import TNLean.MPS.Operator.Interaction.GappedInteractionPath
+public import Mathlib.Topology.Path
+public import QICLean.ManyBody.Hamiltonian.KernelGap
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.Normed.Module.Convex
 
 /-!
 # Concatenation of symmetric gapped interaction paths
@@ -22,6 +24,8 @@ It also contains the following results.
 * `MPSTensor.orderedGappedInteractionPath`: a gapped path from ordered interactions with common
   ground spaces.
 -/
+
+@[expose] public section
 
 section GappedInteractionPathComposition
 

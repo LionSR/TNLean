@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.ControlledTargetQRAngles
-import TNLean.MPS.MPU.Circuit.ControlledTargetQRSequence
+module
+
+public import TNLean.MPS.MPU.Circuit.ControlledTargetQRAngles
+public import TNLean.MPS.MPU.Circuit.ControlledTargetQRSequence
 
 /-!
 # Shared Boolean graph for the QR sweep and its angles
@@ -18,6 +20,7 @@ Source: Proposition `prop:controlled-approx` of
 `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`.
 -/
 
+@[expose] public section
 
 open Matrix Std.Sat
 open scoped Std.Sat.AIG Matrix.Norms.L2Operator
@@ -122,9 +125,9 @@ noncomputable def qrSweepAngleCircuit (p : ℕ) (hw : 2 * p + 15 ≤ w)
     (qrGivensAngleFamily p hw (start := g) (u := u) (v := t)
       (fun i ↦ (values.pairs (e.symm i).1 (e.symm i).2).1)
       (fun i ↦ (values.pairs (e.symm i).1 (e.symm i).2).2)).bind fun h rotations ↦
-        (qrPhaseAngle p ((values.entries a a).cast h) hw).map fun h' phase ↦ by
-          refine (show QRSweepAngleRefs _ p v a from
-            ⟨fun k i ↦ (values.flags k i).cast (prefix_trans h h'), ?_, phase⟩)
+        (qrPhaseAngle p ((values.entries a a).cast h) hw).map
+            (S := fun g ↦ QRSweepAngleRefs g p v a) fun h' phase ↦ by
+          refine ⟨fun k i ↦ (values.flags k i).cast (prefix_trans h h'), ?_, phase⟩
           intro i
           refine ⟨(rotations (e i)).val.cast h', ?_⟩
           simpa only [u, t, e.symm_apply_apply] using (rotations (e i)).property.cast h'

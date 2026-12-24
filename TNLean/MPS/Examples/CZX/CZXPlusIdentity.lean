@@ -3,9 +3,11 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.CZX.CZXTensor
-import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
-import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
+module
+
+public import TNLean.MPS.Examples.CZX.CZXTensor
+public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
+public import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 
 /-!
 # CZX plus identity: a non-simple fusion with length-oscillating integer coefficients
@@ -53,6 +55,8 @@ The family, its compression datum and the exact-arithmetic certificates were fir
 in `Notes/OpenProblemsTN/strategies/p5_asymmetric_compression_theorem.tex`, Example E
 (`ex:p5ft-oscillating`, lines 1038–1075); they are verification records, not the source.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -328,8 +332,10 @@ clauses (i)–(iii), for `ex:p5ft-oscillating`). -/
 def czxPlusIdentity_compression :
     MultiBlockCompression czxPlusIdentity plusSlots plusTargets :=
   MultiBlockCompression.ofRing (Int.castRingHom ℂ) plusOrd plusTau plusGauge plusConjInt
-    czxPlusIdentity_conjMatrix plusTargetsInt plusTargets_eq czxPlusIdentity_triangular_int
-    (fun i s p q => czxPlusIdentity_matched_int i s.val p q) czxPlusIdentity_unmatched_int
+    czxPlusIdentity_conjMatrix plusTargetsInt plusTargets_eq (by exact
+      czxPlusIdentity_triangular_int)
+    (fun i s p q => by exact czxPlusIdentity_matched_int i s.val p q)
+      (by exact czxPlusIdentity_unmatched_int)
 
 /-! ### Consequences -/
 

@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.Normal.BlockApproximationError
-import TNLean.MPS.Preparation.Normal.DepthLogBound
-import TNLean.MPS.Preparation.Circuit.ShortChainPreparation
-import TNLean.MPS.Preparation.Circuit.RemainderBlocks
-import QICLean.Analysis.Isometry.UnitaryMulVecInner
-import TNLean.MPS.Preparation.Circuit.StateApproximationError
-import QICLean.Circuit.Model.ProductPreparation
+module
+
+public import TNLean.MPS.Preparation.Normal.BlockApproximationError
+public import TNLean.MPS.Preparation.Normal.DepthLogBound
+public import TNLean.MPS.Preparation.Circuit.ShortChainPreparation
+public import TNLean.MPS.Preparation.Circuit.RemainderBlocks
+public import QICLean.Analysis.Isometry.UnitaryMulVecInner
+public import TNLean.MPS.Preparation.Circuit.StateApproximationError
+public import QICLean.Circuit.Model.ProductPreparation
 
 /-!
 # Preparation of a normal translation-invariant MPS in depth `O(log(N/ε))`, every chain length
@@ -56,6 +58,8 @@ It also contains the following results.
   `MPSPreparation.exists_isUnitaryCircuit_le_log`: normal MPS are transformed into each other by
   circuits of depth `O(log(N/ε))`.
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor
 open scoped BigOperators ComplexOrder InnerProductSpace

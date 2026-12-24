@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.DoubledHamiltonian.RangeResetUnitary
-import TNLean.PEPS.Approximation.Information.InformationReset
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+module
+
+public import TNLean.PEPS.Approximation.DoubledHamiltonian.RangeResetUnitary
+public import TNLean.PEPS.Approximation.Information.InformationReset
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # The information reset at interaction range `R`
@@ -49,6 +51,8 @@ avoided as soon as `ℓ + R ≤ w`; at range one the offset is `1`.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

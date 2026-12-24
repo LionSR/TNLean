@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Regular.RegularBoundaryRegisterTransport
-import TNLean.PEPS.Injectivity.Charge.RegularEdgeChargeContraction
-import TNLean.PEPS.Injectivity.Flux.TorusPlaquetteFluxMeasurement
-import Mathlib.LinearAlgebra.Matrix.Kronecker
+module
+
+public import TNLean.PEPS.Graph.Region.RegionBonds
+public import TNLean.PEPS.Injectivity.Regular.RegularBoundaryRegisterTransport
+public import TNLean.PEPS.Injectivity.Charge.RegularEdgeChargeContraction
+public import TNLean.PEPS.Injectivity.Flux.TorusPlaquetteFluxMeasurement
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
 
 /-!
 # Charge movement by the two original column operations
@@ -29,6 +32,8 @@ factorization includes either periodic seam; no claim about other lattice
 geometries is made. See `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
 
+@[expose] public section
+
 section
 
 open ManyBody (Edge)
@@ -38,13 +43,11 @@ namespace TNLean.PEPS
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
-private abbrev RV (R : Finset V) := {v : V // v ∈ R}
-private abbrev RB (R : Finset V) := {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}
 
 /-- A joining bond is an actual crossing bond of either disjoint part.
 Source: SCP10, independent column contractions, lines 2489–2507. -/
 def regionJoiningBoundaryEdge (L S R : Finset V) (hd : Disjoint L S)
-    (hR : R = L ∨ R = S) (e : RegionJoiningEdge (Γ := Γ) L S) : RB (Γ := Γ) R :=
+    (hR : R = L ∨ R = S) (e : RegionJoiningEdge (Γ := Γ) L S) : RegionBoundaryEdge Γ R :=
   by
     refine ⟨e.val, ?_⟩
     rcases hR with hR | hR
@@ -56,7 +59,7 @@ def regionJoiningBoundaryEdge (L S R : Finset V) (hd : Disjoint L S)
 omit [Fintype V] [DecidableRel Γ.Adj] [Fintype G] [DecidableEq G] in
 private theorem joiningBoundary_swap (L S R : Finset V) (hd : Disjoint L S)
     (hR : R = L ∨ R = S) (e f : RegionJoiningEdge (Γ := Γ) L S)
-    (μ : RegionJoiningEdge (Γ := Γ) L S → G) (θ : RB (Γ := Γ) (L ∪ S) → G) :
+    (μ : RegionJoiningEdge (Γ := Γ) L S → G) (θ : RegionBoundaryEdge Γ (L ∪ S) → G) :
     regionGluingBoundary L S R (fun b => μ (Equiv.swap e f b)) θ =
       fun b => regionGluingBoundary L S R μ θ
         (Equiv.swap (regionJoiningBoundaryEdge L S R hd hR e)
@@ -106,16 +109,16 @@ private theorem kronecker_mulVec_product {A B : Type*} [Fintype A] [Fintype B]
 omit [Group G] [DecidableEq G] in
 private theorem transport_graphOpen {d : ℕ}
     (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ) (R : Finset V)
-    (W : Matrix (RV R → Fin d) (RV R → Fin d) ℂ)
-      (τ : Equiv.Perm (RB (Γ := Γ) R))
-      (h : ∀ θ : RB (Γ := Γ) R → G,
+    (W : Matrix (RegionVertex R → Fin d) (RegionVertex R → Fin d) ℂ)
+      (τ : Equiv.Perm (RegionBoundaryEdge Γ R))
+      (h : ∀ θ : RegionBoundaryEdge Γ R → G,
         W *ᵥ openRegionWeight (groupBondTensor a) R
           (fun b => Fintype.equivFin G (θ b)) =
         openRegionWeight (groupBondTensor a) R
-          (fun b => Fintype.equivFin G (θ (τ b)))) (θ : RB (Γ := Γ) R → G) :
+          (fun b => Fintype.equivFin G (θ (τ b)))) (θ : RegionBoundaryEdge Γ R → G) :
       W *ᵥ graphOpenRegionNetwork a R θ =
         graphOpenRegionNetwork a R (fun b => θ (τ b)) := by
-    have heq (η : RB (Γ := Γ) R → G) :
+    have heq (η : RegionBoundaryEdge Γ R → G) :
         openRegionWeight (groupBondTensor a) R
           (fun b => Fintype.equivFin G (η b)) = graphOpenRegionNetwork a R η := by
       funext σ
@@ -134,11 +137,11 @@ theorem exists_unitary_regularTwoPartChargeMotion {d : ℕ}
       (regularSiteMap (a v))) (L S : Finset V) (hd : Disjoint L S)
     (hL : (Γ.induce (L : Set V)).Connected) (hS : (Γ.induce (S : Set V)).Connected)
     (e f : RegionJoiningEdge (Γ := Γ) L S) :
-    ∃ (Wₗ : Matrix (RV L → Fin d) (RV L → Fin d) ℂ)
-      (Wᵣ : Matrix (RV S → Fin d) (RV S → Fin d) ℂ),
-      Wₗ ∈ Matrix.unitaryGroup (RV L → Fin d) ℂ ∧
-      Wᵣ ∈ Matrix.unitaryGroup (RV S → Fin d) ℂ ∧
-      ∀ (χ : G → ℂ) (p : G) (θ : RB (Γ := Γ) (L ∪ S) → G),
+    ∃ (Wₗ : Matrix (RegionVertex L → Fin d) (RegionVertex L → Fin d) ℂ)
+      (Wᵣ : Matrix (RegionVertex S → Fin d) (RegionVertex S → Fin d) ℂ),
+      Wₗ ∈ Matrix.unitaryGroup (RegionVertex L → Fin d) ℂ ∧
+      Wᵣ ∈ Matrix.unitaryGroup (RegionVertex S → Fin d) ℂ ∧
+      ∀ (χ : G → ℂ) (p : G) (θ : RegionBoundaryEdge Γ (L ∪ S) → G),
         (Wₗ ⊗ₖ Wᵣ) *ᵥ (fun s => graphOpenRegionNetwork
           (regularEdgeCharacterSite a e.val χ p) (L ∪ S) θ
           (Equiv.piFinsetUnion (fun _ : V => Fin d) hd s)) =
@@ -161,11 +164,11 @@ theorem exists_unitary_regularTwoPartChargeMotion {d : ℕ}
           graphOpenRegionNetwork a S (regionGluingBoundary L S S μ θ) s.2) := by
     funext s
     rw [graphOpenRegionNetwork_regularEdgeCharacterSite_union a L S hd b]
-    have hl : (fun v : RV L => (Equiv.piFinsetUnion (fun _ : V => Fin d) hd s)
+    have hl : (fun v : RegionVertex L => (Equiv.piFinsetUnion (fun _ : V => Fin d) hd s)
         ⟨v.val, Finset.mem_union_left _ v.property⟩) = s.1 := by
       funext v
       exact Equiv.piFinsetUnion_left (fun _ : V => Fin d) hd v.property _
-    have hr : (fun v : RV S => (Equiv.piFinsetUnion (fun _ : V => Fin d) hd s)
+    have hr : (fun v : RegionVertex S => (Equiv.piFinsetUnion (fun _ : V => Fin d) hd s)
         ⟨v.val, Finset.mem_union_right _ v.property⟩) = s.2 := by
       funext v
       exact Equiv.piFinsetUnion_right (fun _ : V => Fin d) hd v.property _
@@ -203,10 +206,6 @@ open scoped BigOperators Matrix Kronecker
 namespace TNLean.PEPS
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance torusColumnChargeMotionWidthOne : Fact (1 < width) :=
-  ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance torusColumnChargeMotionHeightOne : Fact (1 < height) :=
-  ⟨by have := Fact.out (p := 2 < height); omega⟩
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 

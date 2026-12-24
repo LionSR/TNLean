@@ -131,34 +131,6 @@
         two-cochains'']{QICLean2026Blueprint}.
 \end{definition}
 
-\begin{definition}[Restricted scalar gauges]
-    \label{def:mpug_restricted_scalar_gauge}
-    \lean{ScalarCocycle.IsInverseNormalized,
-        RestrictedFusionGauge,
-        RestrictedScalarGauge}
-    \leanok
-    \discussion{7700}
-    \uses{def:mpug_fusion_gauge,def:mpug_l_gauge,def:mpug_l_normalized}
-    A fusion scalar $\beta\colon G^2\to\C^\times$ is
-    \emph{inverse-normalized} when, for every $g\in G$,
-    \begin{align}
-        \beta_{g,e}=\beta_{e,g}=\beta_{g,g^{-1}}
-         & =1.
-        \label{eq:mpug_restricted_fusion_gauge}
-    \end{align}
-    Following the standing restriction imposed at
-    \cite[lines~2050--2054]{FrancoRubio2025MPUGauging} after fixing the
-    fusion and action gauges of Definition~\ref{def:mpug_l_gauge}, a
-    restricted scalar gauge is a pair $(\beta,\gamma)$ in which $\beta$ is
-    inverse-normalized and, for every $x\in\mathsf X$,
-    \begin{align}
-        \gamma^x_e & =1.
-        \label{eq:mpug_restricted_action_gauge}
-    \end{align}
-    % Source anchor: arXiv:2502.20257, unlabelled display at lines 2050--2054,
-    % immediately after eq:zetas_in_gauge.
-\end{definition}
-
 \begin{lemma}[Joint scalar gauges preserve L-symbol compatibility]
     \label{thm:mpug_l_gauge_preservation}
     \lean{PermutationCochains.d₂₃_add_constCochain_sub_d₁₂,
@@ -200,93 +172,6 @@
     equal to $e$ in (\ref{eq:mpug_l_gauge}) gives
     (\ref{eq:mpug_l_gauge_right}) and (\ref{eq:mpug_l_gauge_left}), from which
     the normalization statements follow.
-\end{proof}
-
-\begin{lemma}[A block fixed by a subgroup trivializes the restricted three-cocycle]
-    \label{thm:mpug_fixed_block_trivializes}
-    \lean{PermutationCochains.isMulCoboundary₃_comap_of_d₂₃_eq_const,
-        PermutationCochains.isMulCoboundary₃_of_d₂₃_eq_const_of_forall_smul_eq,
-        PermutationCochains.H3π_eq_zero_of_d₂₃_eq_const_of_forall_smul_eq}
-    \leanok
-    \uses{def:mpug_l_symbols,def:mpug_cochain_restriction,def:mpug_fusion_gauge,def:mpug_trivial_gauge_class,thm:mpug_h3_group_cohomology}
-    Let $d^2F=\operatorname{const}(\omega)$, let $f\colon H\to G$ be a group
-    homomorphism, and let $x\in\mathsf X$ satisfy $f(a)x=x$ for every
-    $a\in H$. Then $f^*\omega$ is a $3$-coboundary; explicitly,
-    $f^*\omega=d\lambda$ with $\lambda(a,b)=L^x_{f(a),f(b)}$. In particular,
-    if some $x$ is fixed by all of $G$, then $\omega$ is a $3$-coboundary,
-    and if $\omega$ is a $3$-cocycle then $[\omega]=0$ in
-    $H^3(G,\C^\times_{\mathrm{triv}})$. This provides the scalar step both for
-    the statement of \cite[lines~740--745]{GarreRubio2023MPOSym} that a
-    subgroup leaving a block invariant trivializes the three-cocycle and for
-    the statement of \cite[line~1925]{FrancoRubio2025MPUGauging} that a single
-    invariant block reduces (\ref{eq:mpug_l_compatibility}) to the
-    three-coboundary condition.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:mpug_l_symbols,def:mpug_fusion_gauge,def:mpug_cochain_restriction,def:mpug_trivial_gauge_class,thm:mpug_h3_group_cohomology}
-    For $a,b,c\in H$, with $g=f(a)$, $h=f(b)$, and $k=f(c)$, the invariance
-    $kx=x$ turns (\ref{eq:mpug_l_compatibility}) into
-    \begin{align}
-        \omega(g,h,k)
-         & =\frac{L^x_{g,hk}L^x_{h,k}}{L^x_{g,h}L^x_{gh,k}},
-    \end{align}
-    which is $(d\lambda)(a,b,c)$ by (\ref{eq:mpug_coboundary}) and the
-    multiplicativity of $f$. For a block fixed by all of $G$, taking $f$ to be
-    the identity gives that $\omega$ is a $3$-coboundary, and hence
-    $[\omega]=0$ in $H^3(G,\C^\times_{\mathrm{triv}})$ by
-    Theorem~\ref{thm:mpug_h3_group_cohomology}.
-\end{proof}
-
-\begin{lemma}[Action of the restricted scalar gauge group]
-    \label{thm:mpug_restricted_scalar_gauge_action}
-    \lean{ScalarCocycle.isInverseNormalized_one,
-        ScalarCocycle.IsInverseNormalized.mul,
-        ScalarCocycle.IsInverseNormalized.inv,
-        RestrictedFusionGauge.one,
-        RestrictedFusionGauge.mul,
-        RestrictedFusionGauge.inv,
-        RestrictedScalarGauge.one,
-        RestrictedScalarGauge.mul,
-        RestrictedScalarGauge.inv,
-        RestrictedFusionGauge.d₂₃_one_mul,
-        RestrictedFusionGauge.isNormalized₃_d₂₃_mul,
-        RestrictedFusionGauge.isMulCocycle₃_d₂₃_mul,
-        RestrictedFusionGauge.d₂₃_mul_mul,
-        RestrictedFusionGauge.d₂₃_inv_mul,
-        RestrictedScalarGauge.gauge_one,
-        RestrictedScalarGauge.isNormalized₂_gauge,
-        RestrictedScalarGauge.d₂₃_gauge,
-        RestrictedScalarGauge.gauge_mul,
-        RestrictedScalarGauge.gauge_inv}
-    \leanok
-    \discussion{7700}
-    \uses{def:mpug_restricted_scalar_gauge}
-    Let $\kappa=(\beta,\gamma)$ be a restricted scalar gauge. If $\omega$ is
-    a normalized scalar $3$-cocycle and $L$ is a normalized $L$-symbol
-    compatible with $\omega$, then
-    \begin{align}
-        \omega' & =(d\beta)\omega,                         \\
-        L'      & =(\beta,\gamma)\mathbin{\triangleright}L
-        \label{eq:mpug_restricted_gauge_action}
-    \end{align}
-    are again normalized, $\omega'$ is a scalar $3$-cocycle, and $L'$ is
-    compatible with $\omega'$. The identity gauge acts trivially, successive
-    restricted gauges compose by pointwise multiplication, and applying
-    $\kappa^{-1}$ after $\kappa$ recovers $(\omega,L)$.
-    These are scalar statements only.
-    % The theorem does not choose fusion tensors, action tensors, or
-    % tensor-level gauges satisfying the same normalization. Tensor-level
-    % restricted gauge choices remain issue #7325.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:mpug_restricted_scalar_gauge,thm:mpug_gauge_preserves_cocycle,thm:mpug_gauge_preserves_normalization,thm:mpug_l_gauge_composition,thm:mpug_l_gauge_preservation}
-    The three specified values of $\beta$ and the identity value of $\gamma$
-    remain equal to $1$ under pointwise products and inverses, so the general
-    preservation laws apply to~(\ref{eq:mpug_restricted_gauge_action}).
-    The group laws and the composition formulas for the two gauge actions then
-    give the identity, composition, and inverse assertions.
 \end{proof}
 
 \subsection{An anomaly obstructs invariant normal states}
@@ -484,10 +369,10 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:mpug_single_block_l_symbol_spec,thm:mpug_single_block_l_compatibility,thm:mpug_fixed_block_trivializes}
+    \uses{thm:mpug_single_block_l_symbol_spec, thm:mpug_single_block_l_compatibility}
     Action tensors exist by
     Lemma~\ref{thm:mpug_single_block_l_symbol_spec}, so
-    Lemma~\ref{thm:mpug_single_block_l_compatibility} applies, and Lemma~\ref{thm:mpug_fixed_block_trivializes} for the
+    Lemma~\ref{thm:mpug_single_block_l_compatibility} applies, and Lemma~\cite[``A point fixed by a subgroup trivializes the restricted three-cocycle'']{QICLean2026Blueprint} for the
     single block gives $\omega=dL$.
 \end{proof}
 
@@ -564,7 +449,8 @@ $N\geq1$.
     \lean{MPOTensor.GroupFamily.BlockActionData.d₂₃_lSymbol,
         MPOTensor.GroupFamily.IsNormalRepresentation.isMulCoboundary₃_comap_omega_of_fixed}
     \leanok
-    \uses{def:mpug_permuted_block_l_symbol,thm:mpug_anomaly_three_cochain_spec,thm:mpug_permuted_block_l_symbol_spec,thm:mpug_dressed_proportionality,thm:mpug_fixed_block_trivializes}
+    \uses{def:mpug_permuted_block_l_symbol, thm:mpug_anomaly_three_cochain_spec,
+        thm:mpug_permuted_block_l_symbol_spec, thm:mpug_dressed_proportionality}
     For all $x\in\mathsf X$ and $g,h,k\in G$,
     \begin{align}
         L^x_{g,hk}L^x_{h,k}
@@ -576,7 +462,7 @@ $N\geq1$.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:mpug_permuted_block_l_symbol_spec,thm:mpug_anomaly_three_cochain_spec,thm:mpug_fixed_block_trivializes}
+    \uses{thm:mpug_permuted_block_l_symbol_spec, thm:mpug_anomaly_three_cochain_spec}
     Write
     \begin{align}
         \alpha^x_{g,h}  & =V_{g,hx}(\mathbf 1\otimes V_{h,x})\,\mathsf a^{-1}, &
@@ -631,55 +517,7 @@ $N\geq1$.
     The boundary $V_{ghk,x}(V^R\otimes\mathbf 1)$ belongs to a reduction onto
     the normal tensor $A_{(ghk)x}$, so it is nonzero against arbitrarily long
     words, and the two scalars agree. The second statement is
-    Lemma~\ref{thm:mpug_fixed_block_trivializes}.
-\end{proof}
-
-\begin{lemma}[The anomaly at an involution]
-    \label{thm:mpug_involution_anomaly_ratio}
-    \lean{PermutationCochains.eq_div_of_d₂₃_eq_const_of_mul_self_eq_one}
-    \leanok
-    \uses{def:mpug_l_symbols}
-    If $L$ is compatible with $\omega$ and $g^2=e$, then for every
-    $x\in\mathsf X$ the formula of
-    \cite[line~5121]{FrancoRubio2025MPUGauging} holds:
-    \begin{align}
-        \omega(g,g,g)
-         & =\frac{L^x_{g,g}L^x_{g,e}}{L^{gx}_{g,g}L^x_{e,g}}.
-    \end{align}
-\end{lemma}
-
-\begin{proof}\leanok
-    This is~\cite[``The anomaly at an involution'']{QICLean2026Blueprint}.
-    Setting $h=k=g$ in (\ref{eq:mpug_l_compatibility}) and using $gg=e$
-    gives the ratio.
-\end{proof}
-
-\begin{lemma}[The involution ratio from the self-pair and identity L-symbols]
-    \label{thm:mpug_involution_anomaly_identity_ratio}
-    \lean{PermutationCochains.div_eq_mul_of_d₂₃_eq_const_of_mul_self_eq_one}
-    \leanok
-    \uses{def:mpug_l_symbols}
-    If $L$ is compatible with $\omega$ and $g^2=e$, then for every
-    $x\in\mathsf X$
-    \begin{align}
-        \frac{L^x_{g,g}L^x_{e,e}}{L^{gx}_{g,g}L^{gx}_{e,e}}
-         & =\omega(g,g,g)\,\omega(g,e,g).
-        \notag
-    \end{align}
-    For L-symbols and cocycles that are trivial when an argument is the
-    identity, this recovers the relation $L_A/L_B=\omega$ of
-    \cite[Section~III.C]{GarreRubioSchuch2024DomainWall} in the form
-    $L^x_{g,g}/L^{gx}_{g,g}=\omega(g,g,g)$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:mpug_involution_anomaly_ratio}
-    This is~\cite[``The involution ratio from the self-pair and identity
-        L-symbols'']{QICLean2026Blueprint}.
-    Compatibility at $(g,e,g)$ gives $L^x_{e,g}=\omega(g,e,g)L^{gx}_{g,e}$,
-    and at $(g,e,e)$ it gives $L^z_{e,e}=\omega(g,e,e)L^z_{g,e}$ for $z=x$ and
-    $z=gx$. Substituting into the formula of
-    Lemma~\ref{thm:mpug_involution_anomaly_ratio} gives the claim.
+    Lemma~\cite[``A point fixed by a subgroup trivializes the restricted three-cocycle'']{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{lemma}[Gauge law for the L-symbols of permuted blocks]
@@ -1679,13 +1517,14 @@ $T$ write $(T\cdot e)^i=\sum_j T^{ij}\otimes e^j$.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:mpug_domain_wall_pentagon,thm:mpug_domain_wall_state,thm:mpug_permuted_block_l_compatibility,thm:mpug_involution_anomaly_identity_ratio}
+    \uses{thm:mpug_domain_wall_pentagon, thm:mpug_domain_wall_state,
+        thm:mpug_permuted_block_l_compatibility}
     Applying $g$ twice, Lemma~\ref{thm:mpug_domain_wall_pentagon} shows that
     $g^2=e$ carries $e_{AB}$ to itself with phase
     $b=(L^y_{g,g}/L^x_{g,g})\,c_{BA}c_{AB}\neq0$. The same theorem for $(e,e)$
     gives $b^2=(L^x_{e,e}/L^y_{e,e})\,b$, so $b=L^x_{e,e}/L^y_{e,e}$, which is
     the first equality. The second equality is
-    Lemma~\ref{thm:mpug_involution_anomaly_identity_ratio} for the compatible
+    Lemma~\cite[``The involution ratio from the self-pair and identity L-symbols'']{QICLean2026Blueprint} for the compatible
     L-symbols of Lemma~\ref{thm:mpug_permuted_block_l_compatibility}. Its
     right-hand side involves only the fusion tensors, and it is invariant
     under their gauge action, so the product is independent of all choices.

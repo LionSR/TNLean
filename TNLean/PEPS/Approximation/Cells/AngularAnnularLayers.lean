@@ -3,18 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
-import Mathlib.Analysis.Normed.Group.Real
-import Mathlib.Data.Finset.Max
-import Mathlib.Topology.MetricSpace.Pseudo.Constructions
-import Mathlib.Tactic.ByContra
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
-import Lean.Elab.Tactic.Ext
-import Lean.Elab.Tactic.Omega
-import Lean.Elab.Tactic.RCases
+module
+
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Analysis.Normed.Group.Real
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Topology.MetricSpace.Pseudo.Constructions
+public import Mathlib.Tactic.ByContra
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+public import Lean.Elab.Tactic.Ext
+public import Lean.Elab.Tactic.Omega
+public import Lean.Elab.Tactic.RCases
 
 /-!
 # Dyadic annular layers and cumulative angular separation
@@ -32,6 +34,8 @@ The proofs below are an original formalization of the manuscript. No
 upstream Lean proof text was reused. This file contains only the geometric
 scale/layer argument, not the conditional-information estimate.
 -/
+
+@[expose] public section
 
 noncomputable section
 

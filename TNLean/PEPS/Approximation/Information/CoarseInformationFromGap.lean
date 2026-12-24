@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Information.CoarseInformation
-import TNLean.PEPS.AreaLaw.CollarEntropy.CollarInformation.PhysicalCollarInformation
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+module
+
+public import TNLean.PEPS.Approximation.Information.CoarseInformation
+public import TNLean.PEPS.AreaLaw.CollarEntropy.CollarInformation.PhysicalCollarInformation
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # Coarse mutual information from the global spectral gap
@@ -27,6 +29,8 @@ Source: polynomial-PEPS manuscript, Proposition 3.1 (`prop:coarse`),
 `02-information.tex`, lines 91–145, revision
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits SquareLatticeVertex)
 open scoped Matrix.Norms.L2Operator

@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Algebra.Module.PUnit
-import Mathlib.Data.ZMod.Defs
-import Mathlib.GroupTheory.GroupAction.Quotient
-import QICLean.Algebra.Cohomology.StabilizerCocycleReconstruction
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocks
-import TNLean.MPS.MPU.Representation.GroupCocycleMPO.ArbitraryBoundary
-import TNLean.MPS.MPU.Representation.GroupCocycleMPO.FusionTensors
-import TNLean.MPS.Tensor.Words.CyclicTraceForcedBond
+module
+
+public import Mathlib.Algebra.Module.PUnit
+public import Mathlib.Data.ZMod.Defs
+public import Mathlib.GroupTheory.GroupAction.Quotient
+public import QICLean.Algebra.Cohomology.StabilizerCocycleReconstruction
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocks
+public import TNLean.MPS.MPU.Representation.GroupCocycleMPO.ArbitraryBoundary
+public import TNLean.MPS.MPU.Representation.GroupCocycleMPO.FusionTensors
+public import TNLean.MPS.Tensor.Words.CyclicTraceForcedBond
 
 /-!
 # Arbitrary-boundary group-cocycle coset matrix product states and action tensors
@@ -37,20 +39,19 @@ permutation. See `docs/paper-gaps/glm23_arbitrary_boundary_coset_mps_bond_dim.te
 
 ## Main definitions and results
 
-* `boundaryFamily`, `boundaryFusionData`, `mulTensor_boundaryTensor`, `isReduction_boundaryFusion`,
-  `boundaryFusionData_omega`: arbitrary-boundary fusion factorization and anomaly `ω⁻¹`.
+* `boundaryFamily`, `boundaryFusionData_omega`: arbitrary-boundary fusion and anomaly `ω⁻¹`.
 * `cosetMPSTensor`, `cosetActionV`, `cosetActionW`, `cosetBlockActionData`,
   `isInjective_cosetMPSTensor`, `actTensor_boundaryTensor_cosetMPSTensor`,
   `carriesMPV_boundaryTensor_cosetMPSTensor`, `cosetBlockActionData_lSymbol`: bond-`|G|` coset
   MPS blocks, exact Eq. `(MPOsymG)`, periodic invariance, and exact L-symbol `-L`.
 * `exists_d₂₃_eq_constCochain_quotient`, `exists_cosetMPS_of_isMulCoboundary₃_comap`:
   `G ⧸ H` specialization whose identity-coset block label has stabilizer `H`.
-* `printedCosetMPSTensor`, `printedCosetActionV`, `printedCosetActionW`,
-  `mpo_boundaryTensor_one_mulVec_printedCosetMPSTensor`,
-  `gaugeEquiv_cosetMPSTensor_printedCosetMPSTensor`,
-  `printedCosetMPSTensor_not_mpoSymG_of_zmod2`, `printedCosetMPSTensor_not_in_range_one_of_zmod2`:
-  printed bond-`|G/H|` tensors, `O_e`-projection, free-action exactness, and `ℤ₂` counterexample.
+* `printedCosetMPSTensor`, `gaugeEquiv_cosetMPSTensor_printedCosetMPSTensor`,
+  `printedCosetMPSTensor_not_mpoSymG_of_zmod2`: printed bond-`|G/H|` tensors, exactness for a free
+  action, and the `ℤ₂` counterexample.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -66,7 +67,6 @@ namespace MPOTensor.GroupCocycle
 open MPOTensor.GroupFamily
 
 section General
-
 variable {G : Type} [Group G] {n : ℕ} (e : G ≃ Fin n)
 
 /-! ### Arbitrary-boundary group family and fusion tensors -/

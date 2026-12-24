@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.FiniteCauchySchwarz
-import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowCoordinates
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockGroundSpaceOverlap
-import QICLean.Analysis.Projection.TwoProjectionCompression
+module
+
+public import QICLean.Algebra.Combinatorics.FiniteCauchySchwarz
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowCoordinates
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockGroundSpaceOverlap
+public import QICLean.Analysis.Projection.TwoProjectionCompression
+
 /-!
 # Cross-sector overlaps of residual windows
 
@@ -29,6 +32,8 @@ lines 1744--1820, and Lemma commutation (ii), lines 2442--2531;
 the residual coordinates follow DCCSP17, arXiv:1708.00029,
 Lemma lem:blocking-arbitrary, lines 434--451.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -103,28 +108,6 @@ private theorem windowMiddleFiber_leftMap
   simpa only [Matrix.mul_assoc] using Matrix.trace_mul_comm
     (Kraus.evalWord B (List.ofFn u))
     (Kraus.evalWord B (List.ofFn v) * boundaryFamilyEquiv (D := F) (Fin r → α) y τ)
-
-omit [DecidableEq α] in
-/-- The mixed inner product of a right residual window and a left window is the sum of their
-middle-interval boundary pairings. The sector bond dimensions may differ, and every length
-may be zero. -/
-theorem inner_residualWindowRightMapES_leftMapES_cross_sector
-    (A : MPTensor α (Fin D)) (B : MPTensor (Fin L → α) (Fin E))
-    (B' : MPTensor (Fin L → α) (Fin F)) (V : Matrix (Fin D) (Fin E) ℂ)
-    (K M r : ℕ)
-    (x : EuclideanSpace ℂ ((Fin E × Fin D) × (Fin K → Fin L → α)))
-    (y : BoundaryFamilySpace (D := F) (Fin r → α)) :
-    ⟪residualWindowRightMapES A B V K M r x, residualWindowLeftMapES B' K M r y⟫_ℂ =
-      ∑ u : (Fin K → Fin L → α), ∑ τ : (Fin r → α),
-        ⟪groundSpaceMapES B M (Matrix.frobeniusEquivEuclidean (Fin E) (Fin E)
-            (Vᴴ * Kraus.evalWord A (List.ofFn τ) * rectangularBoundaryFamilyFiberₗ u x)),
-          groundSpaceMapES B' M (Matrix.frobeniusEquivEuclidean (Fin F) (Fin F)
-            (boundaryFamilyEquiv (D := F) (Fin r → α) y τ *
-              Kraus.evalWord B' (List.ofFn u)))⟫_ℂ := by
-  classical
-  simpa only [windowMiddleFiber_rightMap, windowMiddleFiber_leftMap] using
-    inner_eq_sum_windowMiddleFiber (residualWindowRightMapES A B V K M r x)
-      (residualWindowLeftMapES B' K M r y)
 
 omit [DecidableEq α] in
 private theorem norm_inner_le_of_windowMiddleFiber_bound {K M r : ℕ}

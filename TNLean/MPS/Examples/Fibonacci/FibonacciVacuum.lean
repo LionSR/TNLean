@@ -3,8 +3,10 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.Fibonacci.Fibonacci
-import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
+module
+
+public import TNLean.MPS.Examples.Fibonacci.Fibonacci
+public import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
 
 /-!
 # Fibonacci vacuum operator: the projection onto admissible configurations
@@ -49,6 +51,8 @@ the block used here is the admissibility projector of `Examples/Fibonacci.lean`,
   D. J. Williamson, M. B. Sahinoglu, J. Haegeman, F. Verstraete, *Anyons and matrix product
   operator algebras*
 -/
+
+@[expose] public section
 
 noncomputable section
 

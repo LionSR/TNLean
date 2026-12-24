@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.ArbitraryPhysicalMixedPathGap
-import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalCanonicalGroundPath
-import TNLean.MPS.Symmetry.GappedPath.CanonicalInjectiveGappedPath
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.ArbitraryPhysicalMixedPathGap
+public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalCanonicalGroundPath
+public import TNLean.MPS.Symmetry.GappedPath.CanonicalInjectiveGappedPath
 
 /-!
 # Canonical parents at the ends of the arbitrary-physical mixed path
@@ -25,6 +27,8 @@ Source: Garre-Rubio–Lootens–Molnár, arXiv:2203.12563, Section 5,
 `defphase`, the parent-Hamiltonian restriction (lines 1328–1331), and the
 limiting parent interactions (lines 1690–1692).
 -/
+
+@[expose] public section
 
 open MPTensor
 

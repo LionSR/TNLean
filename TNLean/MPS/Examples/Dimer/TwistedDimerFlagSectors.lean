@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPDO.Coefficients.BNTAlgebraTensorClause
-import TNLean.MPS.Examples.Dimer.TwistedDimerDensityOperator
+module
+
+public import TNLean.MPS.MPDO.Coefficients.BNTAlgebraTensorClause
+public import TNLean.MPS.Examples.Dimer.TwistedDimerDensityOperator
 
 /-!
 # The flag sectors of the $\mathbb Z_2$-twisted quantum dimer
@@ -57,6 +59,8 @@ operators is proved in `TNLean.MPS.Examples.Dimer.TwistedDimerProductLaw`.
   their same-length algebra) and lines 995--1010 (the length-dependence
   question motivating this project example)
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 

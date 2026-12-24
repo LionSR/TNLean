@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.CStarAlgebra.Hom
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.Fintype.Pi
-import QICLean.Algebra.Kronecker.CommutingDecomposition
-import QICLean.Algebra.Matrix.KroneckerEmbed
-import QICLean.Analysis.Norm.CStarMatrixKronecker
-import QICLean.ManyBody.Sites.Subregion
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Hom
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Fintype.Pi
+public import QICLean.Algebra.Kronecker.CommutingDecomposition
+public import QICLean.Algebra.Matrix.KroneckerEmbed
+public import QICLean.Analysis.Norm.CStarMatrixKronecker
+public import QICLean.ManyBody.Sites.Subregion
 
 /-!
 # Finite-region local observable algebras for general spin systems
@@ -41,6 +43,8 @@ specialize this unified layer.
 * Schumacher--Werner, quant-ph/0405174, Definition 1.
 * Gross--Nesme--Vogts--Werner, arXiv:0910.3675v2, Sections 5.2 and 7.2.
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder Kronecker
 
@@ -198,11 +202,10 @@ theorem localInclusion_refl (Λ : Finset V) :
   exact ManyBody.subregionPlace_self (X := X) (R := Λ) A
 
 /-- Canonical finite-region inclusions compose functorially. -/
-theorem localInclusion_trans {Λ Γ Δ : Finset V} (hΛΓ : Λ ⊆ Γ) (hΓΔ : Γ ⊆ Δ) :
-    (localInclusion (X := X) hΓΔ).comp (localInclusion hΛΓ) =
-      localInclusion (hΛΓ.trans hΓΔ) := by
-  ext A : 1
-  exact ManyBody.subregionPlace_subregionPlace (X := X) hΛΓ hΓΔ A
+theorem localInclusion_localInclusion {Λ Γ Δ : Finset V} (hΛΓ : Λ ⊆ Γ) (hΓΔ : Γ ⊆ Δ)
+    (A : LocalAlgebra X Λ) :
+    localInclusion hΓΔ (localInclusion hΛΓ A) = localInclusion (hΛΓ.trans hΓΔ) A :=
+  ManyBody.subregionPlace_subregionPlace (X := X) hΛΓ hΓΔ A
 
 /-- Observables on disjoint finite regions commute inside the union algebra. -/
 theorem localInclusion_commute_of_disjoint {Λ Γ : Finset V} (hΛΓ : Disjoint Λ Γ)

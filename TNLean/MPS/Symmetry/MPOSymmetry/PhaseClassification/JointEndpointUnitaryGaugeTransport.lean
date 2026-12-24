@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.JointNonisometricWeakHopfRealization
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.JointNonisometricWeakHopfRealization
 
 /-!
 # Virtual-bond gauge transport to unitary endpoint canonical form
@@ -48,6 +50,8 @@ transport. Documented in `docs/paper-gaps/glm23_mixed_weak_hopf_realization.tex`
   lines 517--605 and 1580--1777).
 -/
 
+@[expose] public section
+
 open scoped Matrix BigOperators Kronecker
 open MPTensor
 open MPSTensor (BlocksNotGaugePhaseEquiv)
@@ -67,7 +71,8 @@ section VirtualBondGaugeTransport
 variable {d r s : ℕ} {χ : Fin r → ℕ} {D : Fin s → ℕ}
   {N : Fin r → Fin r → Fin r → ℕ} {M : Fin r → Fin s → Fin s → ℕ}
 
-private def kronMat {m n : ℕ} (A : Matrix (Fin m) (Fin m) ℂ) (B : Matrix (Fin n) (Fin n) ℂ) :
+/-- The Kronecker product of two matrices with enumerated indices. -/
+def kronMat {m n : ℕ} (A : Matrix (Fin m) (Fin m) ℂ) (B : Matrix (Fin n) (Fin n) ℂ) :
     Matrix (Fin (m * n)) (Fin (m * n)) ℂ :=
   (A ⊗ₖ B).submatrix finProdFinEquiv.symm finProdFinEquiv.symm
 
@@ -165,19 +170,12 @@ theorem isNormal_virtualBondGaugeMPO {χ : ℕ} (X : GL (Fin χ) ℂ) {O : MPOTe
     (hO : Kraus.IsNormal O) : Kraus.IsNormal (virtualBondGaugeMPO X O) :=
   MPTensor.isNormal_of_gaugeEquiv hO ⟨X⁻¹, fun _ ↦ by simp [virtualBondGaugeMPO]⟩
 
-private theorem gaugeEquiv_cast {α : Type*} {m n : ℕ} (h : m = n) {A B : MPTensor α (Fin m)}
-    (hG : GaugeEquiv A B) :
-    GaugeEquiv (cast (congr_arg (fun k ↦ MPTensor α (Fin k)) h) A)
-      (cast (congr_arg (fun k ↦ MPTensor α (Fin k)) h) B) := by
-  subst h; exact hG
-
 /-- Virtual-bond conjugation preserves `BlocksNotGaugePhaseEquiv`. -/
 theorem blocksNotGaugePhaseEquiv_virtualBondGaugeMPO {O : ∀ a : Fin r, MPOTensor d (χ a)}
     (hDistinct : BlocksNotGaugePhaseEquiv O) (X : ∀ a, GL (Fin (χ a)) ℂ) :
-    BlocksNotGaugePhaseEquiv (fun a ↦ virtualBondGaugeMPO (X a) (O a)) := fun a b hab hdim hGP ↦
-  hDistinct a b hab hdim (MPTensor.gaugePhaseEquiv_of_gaugeEquiv_left_right
-    (gaugeEquiv_cast hdim ⟨(X a)⁻¹, fun _ ↦ by simp [virtualBondGaugeMPO]⟩) hGP
-    ⟨(X b)⁻¹, fun _ ↦ by simp [virtualBondGaugeMPO]⟩)
+    BlocksNotGaugePhaseEquiv (fun a ↦ virtualBondGaugeMPO (X a) (O a)) :=
+  hDistinct.of_gaugePhaseEquiv fun a ↦
+    GaugeEquiv.toGaugePhaseEquiv ⟨(X a)⁻¹, fun _ ↦ by simp [virtualBondGaugeMPO]⟩
 
 /-- Virtual-bond conjugation preserves `MPOTensor.IsPeriodicAdjointFamily` in both directions. -/
 theorem isPeriodicAdjointFamily_virtualBondGaugeMPO {O : ∀ a : Fin r, MPOTensor d (χ a)}

@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.Eigenvalue.AnticommutingEvenDimension
-import QICLean.Spectral.Eigenvalue.KramersDegeneracy
-import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
-import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
-import TNLean.MPS.Transfer.Correlation.StringOrderAux
-import TNLean.Tactic.MatrixReciprocalSmul
-import TNLean.MPS.Tensor.Physical.PhysicalRotation
-import QICLean.Channel.Irreducible.AdjointFamily
-import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
+module
+
+public import QICLean.Spectral.Eigenvalue.AnticommutingEvenDimension
+public import QICLean.Spectral.Eigenvalue.KramersDegeneracy
+public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
+public import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
+public import TNLean.MPS.Transfer.Correlation.StringOrderAux
+public import TNLean.Tactic.MatrixReciprocalSmul
+public import TNLean.MPS.Tensor.Physical.PhysicalRotation
+public import QICLean.Channel.Irreducible.AdjointFamily
+public import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
 
 /-!
 # Degeneracy of the entanglement spectrum in a symmetry-protected phase
@@ -59,6 +61,8 @@ every eigenspace is the degeneracy the source asserts.
   Schuch, Verstraete, *Matrix product states and projected entangled pair states:
   Concepts, symmetries, theorems*
 -/
+
+@[expose] public section
 
 open MPTensor
 

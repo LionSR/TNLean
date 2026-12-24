@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Cohomology.StabilizerCocycleReconstruction
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorCohomology
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocks
-import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
-import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryMultiplicity
-import TNLean.MPS.FundamentalTheorem.Zipper.CompleteZipperFusionBlocked
-import TNLean.MPS.Operator.Fusion.BoundaryFusionFMatrix
-import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.ClosedFusion
+module
+
+public import QICLean.Algebra.Cohomology.StabilizerCocycleReconstruction
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorCohomology
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocks
+public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
+public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryMultiplicity
+public import TNLean.MPS.FundamentalTheorem.Zipper.CompleteZipperFusionBlocked
+public import TNLean.MPS.Operator.Fusion.BoundaryFusionFMatrix
+public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.ClosedFusion
 
 /-!
 # Exact group fusion and action adapter
@@ -53,6 +55,8 @@ lines 640–761, 1211–1216, and Appendix A; see
 `docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`, Section "Remaining boundary".
 -/
 
+@[expose] public section
+
 open MPTensor
 open scoped Matrix BigOperators Kronecker ScalarCohomology
 
@@ -73,7 +77,8 @@ def groupFamilyOfEquiv : GroupFamily G (Fin d) where
   bondDim_pos g := hχ (eG g)
   tensor g := O (eG g)
 
-private def exactGroupFusionIdx
+/-- The only fusion channel of two group elements. -/
+def exactGroupFusionIdx
     (hN : ∀ g h c, N (eG g) (eG h) c = if c = eG (g * h) then 1 else 0)
     (g h : G) : Fin (N (eG g) (eG h) (eG (g * h))) :=
   ⟨0, by rw [hN]; simp⟩
@@ -208,7 +213,8 @@ theorem exists_closed_fusionData_of_isBoundaryClosed_group
     (hmul : ∀ g h L, 0 < L → mpo (O (eG g)) L * mpo (O (eG h)) L = mpo (O (eG (g * h))) L) :
     ∃ fd : (groupFamilyOfEquiv eG hχ O).FusionData, fd.IsClosed := by
   classical
-  obtain ⟨L, hL, hSpan⟩ := MPSTensor.exists_positive_wordTupleSpanTop_of_isInjective hInj hχ hne
+  obtain ⟨L, hL, hSpan⟩ :=
+    MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal (fun a ↦ (hInj a).isNormal) hχ hne
   have hli := linearIndependent_mpo_of_wordTupleSpanTop hSpan hχ
   choose m V W hVW using fun a b ↦
     hT.exists_blockFusionDecomposition_of_isInjective O hBlocks hInj hχ hne a b
@@ -467,7 +473,8 @@ theorem isMulCocycle₃_of_exactGroupFusion
 
 /-! ### Exact group action adapter and `actionLMatrix` = `BlockActionData.lSymbol` -/
 
-private def exactGroupActionIdx
+/-- The only channel of the action of a group element on a block. -/
+def exactGroupActionIdx
     (hM : ∀ g x y, M (eG g) (eX x) y = if y = eX (g • x) then 1 else 0)
     (g : G) (x : X) : Fin (M (eG g) (eX x) (eX (g • x))) :=
   ⟨0, by rw [hM]; simp⟩
@@ -789,7 +796,8 @@ theorem exists_closed_fusion_and_exact_lSymbol_of_isBoundaryCompatible_group
   have hRep : F.IsNormalRepresentation := ⟨fun g ↦ (hInjO (eG g)).isNormal, hmul⟩
   obtain ⟨fd, hcl⟩ := exists_closed_fusionData_of_isBoundaryClosed_group eG hχ O hT hOp
     hInjO hneO hmul
-  obtain ⟨L, hL, hSpanA⟩ := MPSTensor.exists_positive_wordTupleSpanTop_of_isInjective hInjA hD hneA
+  obtain ⟨L, hL, hSpanA⟩ :=
+    MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal (fun x ↦ (hInjA x).isNormal) hD hneA
   have hliA := hSpanA.linearIndependent_mpv hD
   choose M VA WA hA using fun a x ↦
     hB.exists_blockActionDecomposition_of_isInjective O A hOp hState hInjA hD hneA a x

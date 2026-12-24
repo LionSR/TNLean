@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Combinatorics.SimpleGraph.Maps
-import QICLean.ManyBody.Sites.Lattice.Edge
-import Mathlib.Basic.Complex.BigOperators
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Tactic.FinCases
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Maps
+public import QICLean.ManyBody.Sites.Lattice.Edge
+public import Mathlib.Basic.Complex.BigOperators
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Tactic.FinCases
 
 /-!
 # Incident edges, and edges and subgraphs transported along a graph isomorphism
@@ -46,6 +48,8 @@ geometries in lines 1765–1920 and 2380–2415.
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

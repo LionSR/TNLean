@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Reblocking.MultiplicityRegularTwoByTwoGeometries
-import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoNonzero
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Reblocking.MultiplicityRegularTwoByTwoGeometries
+public import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoNonzero
 
 /-!
 # Site-dependent depth-1 ambient unitary renormalization for `2 × 2` regular PEPS
@@ -22,13 +24,12 @@ commuting-closure subspace onto `(ker H_c(a₀)) ⊗ ℂ Ω_anc` (`w, h ≥ 2`) 
 Source: SCP10, arXiv:1001.3807, Def. 5.6, Thms. 5.7, 5.9, 6.9, Obs. 6.5–6.6
 (`Papers/1001.3807/paper_v3.tex`, lines 1515–1621, 1818–1915, 2027–2076).
 **Scope restriction (regular finite-group representations):** site-dependent regular `G`-isometric
-four-leg tensors (`w, h ≥ 1`, ground-sector `w, h ≥ 2`); excited-spectrum operator analysis
-(canonical-plaquette no-go theorems, depth-0 disorder removal, local commuting-projector ancilla
-Hamiltonian, and reblocked parent-Hamiltonian conjugation) is proved in companion reblocking
-developments, leaving only nonregular representations and approximate schemes outside scope. See
-`docs/paper-gaps/scp10_two_by_two_regular_fixed_point.tex` and
+four-leg tensors (`w, h ≥ 1`, ground sector `w, h ≥ 2`); nonregular representations and approximate
+schemes are not treated. See `docs/paper-gaps/scp10_two_by_two_regular_fixed_point.tex` and
 `docs/paper-gaps/scp10_twisted_two_by_two_regular_fixed_point.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix InnerProductSpace
@@ -533,7 +534,9 @@ local notation "ORB" => OpenRectBoundary
 local notation "CV" => CylVertex
 local notation "CB" => CylBoundary
 
-private def splitPair (e : B × Fin 2 ≃ BF) (β : B → G × G) (b : BF) : G :=
+/-- The label of a boundary half-bond from pairs of labels, where `e` enumerates the half-bonds in
+pairs. -/
+def splitPair (e : B × Fin 2 ≃ BF) (β : B → G × G) (b : BF) : G :=
   let p := e.symm b; if p.2 = 0 then (β p.1).1 else (β p.1).2
 
 private theorem range_splitPair {α : Type*} (e : B × Fin 2 ≃ BF) (f : (BF → G) → α) :

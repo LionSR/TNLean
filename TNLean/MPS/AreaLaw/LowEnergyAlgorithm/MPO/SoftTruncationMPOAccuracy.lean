@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
-import QICLean.Analysis.Real.GeometricOrderPolynomialBound
-import QICLean.ManyBody.Sites.PlacedConfiguration
-import QICLean.ManyBody.Sites.Product.ProductVector
-import QICLean.ManyBody.Entropy.Filter.Optimizer
-import TNLean.MPS.Operator.Periodic.TraceChainHermitian
-import Mathlib.Data.Fintype.EquivFin
-import QICLean.Spectral.Perturbation.ClusterNormPerturbation
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.PhysicalScaledSoftTruncationResidual
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
+public import QICLean.Analysis.Real.GeometricOrderPolynomialBound
+public import QICLean.ManyBody.Sites.PlacedConfiguration
+public import QICLean.ManyBody.Sites.Product.ProductVector
+public import QICLean.ManyBody.Entropy.Filter.Optimizer
+public import TNLean.MPS.Operator.Periodic.TraceChainHermitian
+public import Mathlib.Data.Fintype.EquivFin
+public import QICLean.Spectral.Perturbation.ClusterNormPerturbation
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.PhysicalScaledSoftTruncationResidual
 
 /-!
 # A logarithmic cluster order for the actual soft-truncation MPO
@@ -79,6 +81,8 @@ It also contains the following results.
 * `TNLean.MPS.AreaLaw.exists_interval_physical_soft_closeness_and_mpo`: physical spectral windows
   and an actual soft-truncation MPO at one parameter choice.
 -/
+
+@[expose] public section
 
 section SoftTruncationMPOAccuracy
 

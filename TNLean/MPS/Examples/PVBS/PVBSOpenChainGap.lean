@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesOpenGap
+module
+
+public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesOpenGap
 
 /-!
 # Uniform multi-particle open-chain spectral gap for the one-species PVBS model
@@ -27,6 +29,8 @@ and every chain length `N ≥ 2`:
 * See `docs/paper-gaps/bn12_pvbs_periodic_gap.tex` for the full one-species and multi-species
   spectral-gap summary.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators InnerProductSpace ComplexOrder ComplexConjugate
 

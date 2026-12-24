@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Deformation.IsometricDeformation
-import TNLean.MPS.ParentHamiltonian.Continuity.CompactOpenParentGap
+module
+
+public import TNLean.MPS.ParentHamiltonian.Deformation.IsometricDeformation
+public import TNLean.MPS.ParentHamiltonian.Continuity.CompactOpenParentGap
 
 /-!
 # Uniform open-chain gaps along the isometric deformation
@@ -25,6 +27,8 @@ The open-chain estimates use Nachtergaele, arXiv:cond-mat/9410110, Theorem 1.2
 and Section 6. The initial joint one-site span is supplied or derived by
 blocking; normality alone is not identified with one-site injectivity.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -146,7 +150,7 @@ theorem exists_blocked_isometricDeformation_open_parent_gap_of_isNormalTensor
             z = 0 ∨ (δ : ℂ) ≤ z := by
   let : ∀ j, NeZero (dim j) := fun j => ⟨(hNormal j).bondDim_ne_zero⟩
   obtain ⟨L, hL, hBound, hSpan⟩ :=
-    exists_positive_block_wordTupleSpanTop_one_of_isNormalTensor A hNormal hDistinct
+    exists_block_wordTupleSpanTop_one_of_isNormal A (fun j ↦ (hNormal j).isNormal) hDistinct
   exact ⟨L, hL, hBound, exists_uniform_isometricDeformation_open_parent_gap
     (fun j => Kraus.block (A j) L) hSpan⟩
 
@@ -168,7 +172,7 @@ theorem exists_blocked_isometricDeformation_open_interaction_gap_of_isNormalTens
             z = 0 ∨ (δ : ℂ) ≤ z := by
   let : ∀ j, NeZero (dim j) := fun j => ⟨(hNormal j).bondDim_ne_zero⟩
   obtain ⟨L, hL, hBound, hSpan⟩ :=
-    exists_positive_block_wordTupleSpanTop_one_of_isNormalTensor A hNormal hDistinct
+    exists_block_wordTupleSpanTop_one_of_isNormal A (fun j ↦ (hNormal j).isNormal) hDistinct
   exact ⟨L, hL, hBound, exists_uniform_isometricDeformation_open_interaction_gap
     (fun j => Kraus.block (A j) L) hSpan⟩
 

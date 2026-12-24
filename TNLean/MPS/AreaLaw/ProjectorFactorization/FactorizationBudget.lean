@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Analysis.SpecialFunctions.Exponential
-import Mathlib.Analysis.Real.Pi.Bounds
-import QICLean.Analysis.Real.PowerExponential
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Analysis.SpecialFunctions.Exponential
+public import Mathlib.Analysis.Real.Pi.Bounds
+public import QICLean.Analysis.Real.PowerExponential
 
 /-!
 # The error budget of Lemma 1 of Hastings' area law
@@ -23,6 +25,8 @@ at most `(A + B√l) e^{-l/(6ξ)}` for `l ≥ 12R + 8`, with `A`, `B` independen
 * `lemmaOneBudgetA`, `lemmaOneBudgetB`: the constants of the bound.
 * `lemmaOne_errorBudget`: the bound.
 -/
+
+@[expose] public section
 
 open Real
 

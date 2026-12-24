@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.Models
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ChainPaddingCoordinates
-import QICLean.ManyBody.Hamiltonian.KroneckerSum
+module
+
+public import QICLean.ManyBody.Hamiltonian.Models
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ChainPaddingCoordinates
+public import QICLean.ManyBody.Hamiltonian.KroneckerSum
 
 /-!
 # The actual padded ground vector and its projector gap
@@ -19,6 +21,8 @@ Source: product-ancilla accuracy reduction for LVV13, arXiv:1307.5143v1,
 final successive induction, lines 652--678. This is an auxiliary reduction;
 no equality of spectral gaps or running-time bound is asserted.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped BigOperators InnerProductSpace ComplexOrder MatrixOrder Kronecker

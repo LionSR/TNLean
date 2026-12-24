@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.CorrelatedFlip.Entropy
-import TNLean.MPS.Examples.CorrelatedFlip.EntropyArithmetic
-import TNLean.MPS.Examples.CorrelatedFlip.FlipWeights
-import TNLean.MPS.Examples.CorrelatedFlip.Operator
-import TNLean.MPS.Examples.CorrelatedFlip.Spectrum
+module
+
+public import TNLean.MPS.Examples.CorrelatedFlip.Entropy
+public import TNLean.MPS.Examples.CorrelatedFlip.EntropyArithmetic
+public import TNLean.MPS.Examples.CorrelatedFlip.FlipWeights
+public import TNLean.MPS.Examples.CorrelatedFlip.Operator
+public import TNLean.MPS.Examples.CorrelatedFlip.Spectrum
 
 /-!
 # The correlated flip density operator

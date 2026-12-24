@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Defs
+module
+
+public import TNLean.MPS.Tensor.Defs
 
 /-!
 # Rescaling invariance of block injectivity and normality
@@ -26,6 +28,8 @@ rescaling.
 * D. Pérez-García, F. Verstraete, M. Wolf, J. I. Cirac, arXiv:quant-ph/0608197, Theorem 4,
   proof lines 765--767 (the scalar normalization taken without loss of generality).
 -/
+
+@[expose] public section
 
 open MPTensor
 

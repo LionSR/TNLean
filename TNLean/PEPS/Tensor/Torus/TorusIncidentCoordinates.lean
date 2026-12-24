@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.Torus.TorusSiteTensor
-import Mathlib.Data.Fin.VecNotation
+module
+
+public import TNLean.PEPS.Tensor.Torus.TorusSiteTensor
+public import Mathlib.Data.Fin.VecNotation
 
 /-!
 # Coordinates on the four native torus bonds
@@ -22,12 +24,12 @@ so the four native bonds are distinct; see
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807), Definition 6.1.
 -/
 
+@[expose] public section
+
 namespace TNLean.PEPS
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
 
 /-- The four native virtual labels of a site, in top, right, down, left order. -/

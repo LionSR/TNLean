@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Tactic.NormNum
-import Mathlib.Basic.Real.Basic
-import TNLean.MPS.ParentHamiltonian.ProjectorDefect.DimensionConstant.ProjectorWitness
-import TNLean.MPS.ParentHamiltonian.ProjectorDefect.DimensionConstant.MarkovPrimitive
+module
+
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Basic.Real.Basic
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.DimensionConstant.ProjectorWitness
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.DimensionConstant.MarkovPrimitive
 
 /-!
 # The prescribed coefficient at overlap two
@@ -24,6 +26,8 @@ The four-dimensional weighted matrix-unit tensor has projection defect at least
 prefactor and rate assertions following Nachtergaele, arXiv:cond-mat/9410110,
 Section 6, equation `boundAm`; see `docs/paper-gaps/cpgsv21_martingale_overlap.tex`.
 -/
+
+@[expose] public section
 
 section
 

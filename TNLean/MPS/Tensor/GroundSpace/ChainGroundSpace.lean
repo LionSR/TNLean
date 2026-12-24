@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
-import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
+module
+
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
 
 /-!
 # Periodic chain ground spaces for parent Hamiltonians
@@ -14,6 +16,8 @@ ground space is the intersection of all cyclic \(L\)-site local constraints.
 This file contains the generic definitions and elementary consequences that do
 not use injectivity or uniqueness.
 -/
+
+@[expose] public section
 
 open MPTensor
 

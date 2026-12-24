@@ -128,7 +128,6 @@ the empty sublist $R_W|_{\{*\}}=\varnothing$ has exterior memory $\C$.
     in~(\ref{eq:peps_empty_party_gate_scalar}) yields $|\lambda_W|\le 1$.
 \end{proof}
 
-
 \begin{lemma}[Exterior restriction of the private preparation]
     \label{thm:peps_actual_private_preparation_exterior}
     \lean{QuantumCircuit.Party.SourceCircuit.partyOp_sourcePrivatePreparation_none_apply}
@@ -155,7 +154,6 @@ the empty sublist $R_W|_{\{*\}}=\varnothing$ has exterior memory $\C$.
          & =V^f|_{\{*\}}=\operatorname{id}_{\mathbb C}.\notag
     \end{align}
 \end{proof}
-
 
 \begin{lemma}[Exterior scalar of a zero-party gate]
     \label{thm:peps_actual_empty_party_gate_scalar}
@@ -191,7 +189,6 @@ the empty sublist $R_W|_{\{*\}}=\varnothing$ has exterior memory $\C$.
     \end{align}
     proving~(\ref{eq:peps_actual_empty_party_gate_scalar}).
 \end{proof}
-
 
 \begin{lemma}[Selecting the exterior owner]
     \label{thm:peps_exterior_owner_selector}
@@ -281,32 +278,6 @@ the empty sublist $R_W|_{\{*\}}=\varnothing$ has exterior memory $\C$.
     \end{align}
 \end{definition}
 
-\begin{lemma}[Source columns in party coordinates]
-    \label{thm:peps_actual_party_source_columns}
-    \lean{QuantumCircuit.Party.SourceCircuit.partialSourceGlobalMatrix_eq_piKronecker}
-    \leanok
-    \uses{def:peps_actual_party_source_matrices,thm:peps_actual_source_column_coordinates,thm:peps_actual_party_word_entries}
-    In the output basis $C$, the prepared source-column matrix $D_\xi$ satisfies
-    \begin{align}
-        D_\xi=\left(\bigotimes_{q\in Q} A_{\xi,q}\right)R.
-        \label{eq:peps_actual_party_source_columns}
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:peps_actual_source_column_coordinates,thm:peps_actual_party_word_entries,def:peps_actual_party_source_matrices}
-    By Lemma~\ref{thm:peps_actual_party_word_entries},
-    $[\widetilde W_\xi]_{B,C}=\bigotimes_{q\in Q}A_{\xi,q}$. Composing with
-    $R=[\operatorname{id}]_{E,B}$ via
-    Lemma~\ref{thm:peps_actual_source_column_coordinates} gives
-    \begin{align}
-        D_\xi=[\widetilde W_\xi]_{E,C}
-            =[\widetilde W_\xi]_{B,C}\,[\operatorname{id}]_{E,B}
-        =\left(\bigotimes_{q\in Q}A_{\xi,q}\right)R.\notag
-    \end{align}
-\end{proof}
-
 \begin{lemma}[An input operator between prepared source columns]
     \label{thm:peps_actual_source_mixed_word}
     \lean{QuantumCircuit.Party.SourceCircuit.partialSourceGlobalMatrix_mixed_word}
@@ -363,21 +334,6 @@ the empty sublist $R_W|_{\{*\}}=\varnothing$ has exterior memory $\C$.
     (Definition~\ref{def:peps_source_register_operator_word}).
 \end{definition}
 
-\begin{lemma}[Sampled endpoint words contain no sources]
-    \label{thm:peps_actual_sampled_endpoint_word_sources}
-    \lean{QuantumCircuit.Party.SourceInventory.sources_endpointWord}
-    \leanok
-    \uses{def:peps_actual_sampled_endpoint_word}
-    The sampled endpoint word and its induced input word $U_{\xi,\zeta,j}$
-    contain no source preparations.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:peps_actual_sampled_endpoint_word,def:peps_source_register_operator_word}
-    By Definition~\ref{def:peps_source_register_operator_word}, endpoint words
-    consist solely of local endpoint maps and register exchanges.
-\end{proof}
-
 \begin{lemma}[The sampled source matrix as an average of endpoint words]
     \label{thm:peps_actual_sampled_endpoint_average}
     \lean{QuantumCircuit.Party.SourceCircuit.sampledSourceMatrix_eq_endpoint_average}
@@ -424,8 +380,6 @@ the empty sublist $R_W|_{\{*\}}=\varnothing$ has exterior memory $\C$.
     to each summand.
 \end{proof}
 
-
-
 \begin{lemma}[Source replacement through the prepared columns]
     \label{thm:peps_actual_pure_source_replacement}
     \lean{QuantumCircuit.Party.SourceCircuit.sourceReplacedDensity_pure_eq_sum_actualColumns}
@@ -452,7 +406,6 @@ the empty sublist $R_W|_{\{*\}}=\varnothing$ has exterior memory $\C$.
     $(\xi,\zeta)$ summand.
 \end{proof}
 
-
 \begin{lemma}[Physical source replacement through the prepared columns]
     \label{thm:peps_actual_pure_physical_source_replacement}
     \lean{QuantumCircuit.Party.SourceCircuit.physicalSourceReplacedDensity_pure_eq_sum_actualColumnTraces}
@@ -475,7 +428,6 @@ the empty sublist $R_W|_{\{*\}}=\varnothing$ has exterior memory $\C$.
     \uses{thm:peps_actual_pure_source_replacement,def:peps_physical_source_replacement}
     Apply $\operatorname{tr}_G$ linearly to~(\ref{eq:peps_actual_pure_replacement}).
 \end{proof}
-
 
 \begin{lemma}[Local output traces of the sampled contraction]
     \label{thm:peps_actual_sampled_local_output_trace}

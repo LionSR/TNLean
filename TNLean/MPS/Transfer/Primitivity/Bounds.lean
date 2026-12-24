@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Transfer.Primitivity.Equivalence
-import TNLean.MPS.Transfer.Primitivity.RectangularSpan
-import TNLean.MPS.Transfer.Primitivity.InvertibleWordSpan
-import QICLean.Kraus.Wielandt.RankOne.BoundedWord
-import QICLean.Kraus.Wielandt.QuantumWielandt
-import TNLean.MPS.Tensor
-import TNLean.MPS.Tensor.Words.WordSpan
+module
+
+public import TNLean.MPS.Transfer.Primitivity.Equivalence
+public import TNLean.MPS.Transfer.Primitivity.RectangularSpan
+public import TNLean.MPS.Transfer.Primitivity.InvertibleWordSpan
+public import QICLean.Kraus.Wielandt.RankOne.BoundedWord
+public import QICLean.Kraus.Wielandt.QuantumWielandt
+public import TNLean.MPS.Tensor
+public import TNLean.MPS.Tensor.Words.WordSpan
 
 /-!
 # Theorem 1 — Quantum Wielandt's inequality (arXiv:0909.5347 / Wolf Section 6.9)
@@ -111,6 +113,8 @@ Sanz--Pérez-García--Wolf--Cirac, *A quantum version of Wielandt's inequality*
 (arXiv:0909.5347). Its finite-Kraus content is proved in
 `Kraus.vectorSpreadSpan_eq_top_of_isNormal_of_eigenvector`.
 -/
+
+@[expose] public section
 
 section NonzeroTraceWord
 
@@ -460,18 +464,6 @@ theorem iIndex_le_general_of_isNormal [NeZero D]
         _ ≤ D ^ 2 * (D ^ 2 - Kraus.krausRank A + 1) := by
             apply Nat.mul_le_mul_left; exact hw_len
         _ = (D ^ 2 - Kraus.krausRank A + 1) * D ^ 2 := Nat.mul_comm _ _)
-
-end MPSTensor
-
-end
-
-section
-
-open scoped Matrix ComplexOrder BigOperators
-
-namespace MPSTensor
-
-variable {d D : ℕ}
 
 end MPSTensor
 

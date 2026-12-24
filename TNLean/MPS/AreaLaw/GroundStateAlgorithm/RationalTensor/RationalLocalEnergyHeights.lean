@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalLocalEnergyBounds
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.CommonDenominator
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.WeightedTransferBinaryBounds
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalLocalEnergyBounds
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.CommonDenominator
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.WeightedTransferBinaryBounds
 
 /-!
 # Heights of actual rational local-energy values
@@ -22,6 +24,8 @@ over all prefix lengths.
 - LVV, arXiv:1307.5143, Claim 2.7: matrix elements for boundary minimization.
 - Nature Physics 11 (2015), 566–569, supplementary information.
 -/
+
+@[expose] public section
 
 open BoundarySDP
 

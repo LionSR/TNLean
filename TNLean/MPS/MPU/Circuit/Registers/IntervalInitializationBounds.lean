@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.Registers.IntervalRegisterLayout
-import Mathlib.SetTheory.Cardinal.Finite
+module
+
+public import TNLean.MPS.MPU.Circuit.Registers.IntervalRegisterLayout
+public import Mathlib.SetTheory.Cardinal.Finite
 
 /-!
 # Interval initialization flags fit in the common workspace
@@ -20,6 +22,8 @@ including empty selections; no enumeration witness is assumed.
 Source: the interval input and image reflections in Section 5 of
 `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`.
 -/
+
+@[expose] public section
 
 namespace MPUCircuit
 

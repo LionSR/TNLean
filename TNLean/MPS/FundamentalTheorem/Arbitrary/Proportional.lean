@@ -3,17 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Arbitrary.ArbitraryTensor
-import TNLean.MPS.Transfer.Irreducible.Periodic
-import QICLean.Algebra.Polynomial.TailPowerSumUniqueness
-import QICLean.Algebra.Polynomial.NewtonGirard
-import TNLean.MPS.Transfer.Scaling
-import QICLean.Channel.Peripheral.Spectrum.Conjugation
-import TNLean.MPS.FundamentalTheorem.Arbitrary.BlockPermutation
-import TNLean.MPS.FundamentalTheorem.Arbitrary.GaugeConversions
-import TNLean.MPS.CanonicalForm.Periodic.Overlap.Dichotomy
-import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
-import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.StateVectorDecomposition
+module
+
+public import TNLean.MPS.FundamentalTheorem.Arbitrary.ArbitraryTensor
+public import TNLean.MPS.Transfer.Irreducible.Periodic
+public import QICLean.Algebra.Polynomial.TailPowerSumUniqueness
+public import QICLean.Algebra.Polynomial.NewtonGirard
+public import TNLean.MPS.Transfer.Scaling
+public import QICLean.Channel.Peripheral.Spectrum.Conjugation
+public import TNLean.MPS.FundamentalTheorem.Arbitrary.BlockPermutation
+public import TNLean.MPS.FundamentalTheorem.Arbitrary.GaugeConversions
+public import TNLean.MPS.CanonicalForm.Periodic.Overlap.Dichotomy
+public import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.StateVectorDecomposition
 
 /-!
 # The proportional theorem for arbitrary tensors
@@ -60,6 +62,8 @@ the existence of reductions and the uniqueness of the factors.
   Cirac, Pérez-García, Schuch, Verstraete, arXiv:1606.00608, Theorem 2.10: the normalized,
   non-repeated special case.
 -/
+
+@[expose] public section
 
 open MPTensor
 

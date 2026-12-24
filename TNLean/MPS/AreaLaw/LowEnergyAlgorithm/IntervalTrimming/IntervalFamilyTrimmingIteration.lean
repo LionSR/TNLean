@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalFamilyTrimming
-import QICLean.Analysis.Parameter.InterleavedTrimmingIteration
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalFamilyTrimming
+public import QICLean.Analysis.Parameter.InterleavedTrimmingIteration
 
 /-!
 # Literal interleaved tensor-family applications and collective trims
@@ -29,6 +31,8 @@ It also contains the following results.
 * `TNLean.MPS.AreaLaw.isViable_intervalFamilyTrimIterate_of_reference_budgets`: reference budgets
   for actual interleaved family trims.
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 open scoped TensorProduct InnerProductSpace

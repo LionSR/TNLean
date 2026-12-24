@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Cohomology.KleinCocycleCompleteness
-import QICLean.Algebra.Cohomology.LSymbol
-import TNLean.MPS.Examples.CZX.CZXAnomalyClass
-import TNLean.MPS.Examples.Z2Z2.KleinSymmetry
-import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorComap
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorOrderTwo
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorToolkit
+module
+
+public import QICLean.Algebra.Cohomology.KleinCocycleCompleteness
+public import QICLean.Algebra.Cohomology.LSymbol
+public import TNLean.MPS.Examples.CZX.CZXAnomalyClass
+public import TNLean.MPS.Examples.Z2Z2.KleinSymmetry
+public import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorComap
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorOrderTwo
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorToolkit
 
 /-!
 # The anomaly of the printed Klein symmetry
@@ -43,6 +45,8 @@ through the diagonal values `ω_g = ω(g,g,g)` that the source uses to label cla
 `H = H_a` and `H = H_b`; the relation forced by the cocycle relates the two blocks exchanged
 by the generator. Documented in `docs/paper-gaps/glm23_klein_printed_anomaly_scope.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

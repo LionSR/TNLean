@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Region.SquareLatticeConnectivity
-import TNLean.PEPS.Approximation.Local.RectanglePaths
-import TNLean.PEPS.Approximation.Local.WindowParameters
+module
+
+public import TNLean.PEPS.Graph.Region.SquareLatticeConnectivity
+public import TNLean.PEPS.Approximation.Local.RectanglePaths
+public import TNLean.PEPS.Approximation.Local.WindowParameters
 
 /-!
 # Local PEPS approximation on the original open square
@@ -17,6 +19,8 @@ target. The same tensor works for every subset of every tested window.
 This is a local-marginal approximation for arbitrary pure targets. The global
 polynomial-PEPS theorem of OpenAI (2026) instead estimates the whole ground vector.
 -/
+
+@[expose] public section
 
 open ManyBody Matrix
 

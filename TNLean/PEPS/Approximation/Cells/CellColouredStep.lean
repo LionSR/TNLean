@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Cells.CellChambers
+module
+
+public import TNLean.PEPS.Approximation.Cells.CellChambers
 
 /-!
 # One active square of the recursive coloured partition
@@ -45,6 +47,8 @@ under that convention they are the half-open boxes used here.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (integerPoint)
 

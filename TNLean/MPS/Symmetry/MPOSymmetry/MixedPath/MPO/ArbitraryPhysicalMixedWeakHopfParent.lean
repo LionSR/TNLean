@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedWeakHopfAverage
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedParentCommutation
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedWeakHopfAverage
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedParentCommutation
 
 /-!
 # The completed weak-Hopf parent on the enlarged mixed physical space
@@ -23,6 +25,8 @@ see `MixedWeakHopfRealizationObstruction` and
 `docs/paper-gaps/glm23_mixed_weak_hopf_realization.tex`.
 Source: arXiv:2203.12563v3, Section 5 and Appendix B.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 

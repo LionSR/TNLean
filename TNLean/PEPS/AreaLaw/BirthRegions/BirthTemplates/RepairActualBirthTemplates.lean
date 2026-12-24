@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.PrimaryBirthTemplates
-import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BeltReplacementTemplates
-import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.DescendantCutClearance
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairBirthRank
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.TwoFamilyExplicitThresholds
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.PrimaryBirthTemplates
+public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BeltReplacementTemplates
+public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.DescendantCutClearance
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairBirthRank
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.TwoFamilyExplicitThresholds
 
 /-!
 # Templates for remembered birth regions
@@ -23,6 +25,8 @@ at lines 393–417 and retention at lines 565–568.
 Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
 
+@[expose] public section
+
 open ManyBody (Template boundaryEndpoints dyadicLayer_dist_lower integerPoint)
 
 namespace TNLean.PEPS.AreaLaw.Geometry
@@ -30,7 +34,7 @@ namespace TNLean.PEPS.AreaLaw.Geometry
 /-- The lower-layer threshold of the birth templates: the largest of
 `fineScaleIndexThreshold S_*`, `descendantCutClearanceThreshold D₀ C_B` and
 `primaryScaleLimitThreshold C_P (1/4)`. Auxiliary to the explicit constant of
-Theorem 1.1 (`docs/notes/arealaw2d_explicit_constant.tex`, rows 37–38 and 74).
+Theorem 1.1 (`gapped-2d-notes/arealaw2d_explicit_constant.tex`, rows 37–38 and 74).
 Source: area-law Section 11, `10-geometry.tex`, lines 742–750 and 756–774. -/
 noncomputable def birthTemplateLayerThreshold (D₀ CP CB Sstar : ℝ) : ℕ :=
   max (fineScaleIndexThreshold Sstar)

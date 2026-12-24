@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Real.ComplexSqrt
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfObstruction
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfWeightedDerivation
+module
+
+public import QICLean.Analysis.Real.ComplexSqrt
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfObstruction
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfWeightedDerivation
 
 /-!
 # Weighted C*-weak-Hopf realization on the `Rep(S₃)` regular module
@@ -31,6 +33,8 @@ weights `w = (1, 2, 1)`), and proves the sharp separation against the unweighted
 * Garre-Rubio--Lootens--Molnár, arXiv:2203.12563v3, Section 5 and Appendix B.
 -/
 
+@[expose] public section
+
 open scoped Matrix BigOperators Kronecker ComplexOrder
 open MPTensor
 open MPOTensor (physicalAdjointTensor mulTensor actTensor)
@@ -41,7 +45,8 @@ namespace MPSTensor.MPOSymmetry
 
 section PrimitiveCubeRoot
 
-private def omega3 : ℂ := ⟨-(1 / 2), Real.sqrt 3 / 2⟩
+/-- A primitive third root of unity. -/
+def omega3 : ℂ := ⟨-(1 / 2), Real.sqrt 3 / 2⟩
 
 private theorem omega3_sq : omega3 ^ 2 = ⟨-(1 / 2), -(Real.sqrt 3 / 2)⟩ := by
   apply Complex.ext
@@ -76,18 +81,6 @@ private theorem omega3_sq_mul_sq : omega3 ^ 2 * omega3 ^ 2 = omega3 := by
   calc omega3 ^ 2 * omega3 ^ 2 = omega3 ^ 3 * omega3 := by ring
     _ = omega3 := by rw [omega3_cube, one_mul]
 
-private theorem omega3_pow4 : omega3 ^ 4 = omega3 := by
-  calc omega3 ^ 4 = omega3 ^ 3 * omega3 := by ring
-    _ = omega3 := by rw [omega3_cube, one_mul]
-
-private theorem omega3_pow5 : omega3 ^ 5 = omega3 ^ 2 := by
-  calc omega3 ^ 5 = omega3 ^ 3 * omega3 ^ 2 := by ring
-    _ = omega3 ^ 2 := by rw [omega3_cube, one_mul]
-
-private theorem omega3_pow6 : omega3 ^ 6 = 1 := by
-  calc omega3 ^ 6 = (omega3 ^ 3) ^ 2 := by ring
-    _ = 1 := by rw [omega3_cube, one_pow]
-
 private theorem invSqrtTwo_mul_add_self :
     Complex.invSqrtTwo * Complex.invSqrtTwo + Complex.invSqrtTwo * Complex.invSqrtTwo = 1 := by
   rw [Complex.invSqrtTwo_mul_self]; norm_num
@@ -121,10 +114,14 @@ def repS3Weight : Fin 3 → ℝ
   | 1 => 2
   | 2 => 1
 
-private def diag2 (a b : ℂ) : Matrix (Fin 2) (Fin 2) ℂ := !![a, 0; 0, b]
-private def anti2 (a b : ℂ) : Matrix (Fin 2) (Fin 2) ℂ := !![0, a; b, 0]
+/-- The diagonal `2 × 2` matrix with entries `a` and `b`. -/
+def diag2 (a b : ℂ) : Matrix (Fin 2) (Fin 2) ℂ := !![a, 0; 0, b]
 
-private def repS3Std : Fin 6 → Matrix (Fin 2) (Fin 2) ℂ
+/-- The antidiagonal `2 × 2` matrix with entries `a` and `b`. -/
+def anti2 (a b : ℂ) : Matrix (Fin 2) (Fin 2) ℂ := !![0, a; b, 0]
+
+/-- The two-dimensional irreducible representation of the symmetric group on three letters. -/
+def repS3Std : Fin 6 → Matrix (Fin 2) (Fin 2) ℂ
   | 0 => diag2 1 1
   | 1 => diag2 omega3 (omega3 ^ 2)
   | 2 => diag2 (omega3 ^ 2) omega3
@@ -171,7 +168,8 @@ def repS3CG : ∀ (a b c : Fin 3),
   | 1, 0, 0, μ | 1, 0, 2, μ | 1, 2, 0, μ | 1, 2, 2, μ
   | 2, 0, 0, μ | 2, 0, 1, μ | 2, 1, 0, μ | 2, 1, 2, μ | 2, 2, 1, μ | 2, 2, 2, μ => μ.elim0
 
-private def repS3Gauge : ∀ a : Fin 3, Matrix (Fin (repS3Dim a)) (Fin (repS3Dim a)) ℂ
+/-- The gauges between the irreducible representations and their conjugates. -/
+def repS3Gauge : ∀ a : Fin 3, Matrix (Fin (repS3Dim a)) (Fin (repS3Dim a)) ℂ
   | 0 => 1
   | 1 => anti2 1 1
   | 2 => 1
@@ -769,8 +767,8 @@ module of `Rep(S₃)`. Source: GLM23, Section 5. -/
 def repS3RegularFusionBase : JointMixedFusionBase 3 3 6 6 repS3Dim repS3Dim where
   A₀ := repS3Irrep
   A₁ := repS3Irrep
-  hSpan₀ := repS3Irrep_wordTupleSpanTop
-  hSpan₁ := repS3Irrep_wordTupleSpanTop
+  hSpan₀ := by exact repS3Irrep_wordTupleSpanTop
+  hSpan₁ := by exact repS3Irrep_wordTupleSpanTop
   hD₀ := fun x ↦ by fin_cases x <;> decide
   hD₁ := fun x ↦ by fin_cases x <;> decide
   χ₀ := repS3Dim
@@ -778,8 +776,8 @@ def repS3RegularFusionBase : JointMixedFusionBase 3 3 6 6 repS3Dim repS3Dim wher
   hDim₀ := fun a ↦ by fin_cases a <;> decide
   O₀ := repS3MPO
   O₁ := repS3MPO
-  hNorm₀ := repS3MPO_isNormal
-  hNorm₁ := repS3MPO_isNormal
+  hNorm₀ := by exact repS3MPO_isNormal
+  hNorm₁ := by exact repS3MPO_isNormal
   N := repS3Mult
   M := repS3Mult
   hM_pos := fun a ↦ ⟨0, a, by fin_cases a <;> decide⟩
@@ -791,10 +789,10 @@ def repS3RegularFusionBase : JointMixedFusionBase 3 3 6 6 repS3Dim repS3Dim wher
   WA₀ := repS3CG
   VA₁ := fun a x y μ ↦ (repS3CG a x y μ)ᴴ
   WA₁ := repS3CG
-  hF₀ := repS3_fusion_decomp
-  hF₁ := repS3_fusion_decomp
-  hA₀ := repS3_action_decomp
-  hA₁ := repS3_action_decomp
+  hF₀ := by exact repS3_fusion_decomp
+  hF₁ := by exact repS3_fusion_decomp
+  hA₀ := by exact repS3_action_decomp
+  hA₁ := by exact repS3_action_decomp
   hL := fun _ _ _ _ ↦ rfl
   dual := id
   unit := 0
@@ -826,7 +824,7 @@ def repS3RegularFusionBase : JointMixedFusionBase 3 3 6 6 repS3Dim repS3Dim wher
     | 1 => fin_cases r' <;> fin_cases k <;> fin_cases α <;>
         (simp only [fp_mk]; simp [repS3CG, Matrix.one_apply])
   hDistinct := blocksNotGaugePhaseEquiv_jointMixedMPO_of_left _ _ _ _ _ _
-    repS3MPO_isNormal repS3MPO_blocksNotGaugePhaseEquiv
+    (by exact repS3MPO_isNormal) repS3MPO_blocksNotGaugePhaseEquiv
 
 private theorem repS3MPO_row (a : Fin 3) (i j : Fin 6) :
     ∑ k, repS3MPO a (i, k) * (repS3MPO a (j, k))ᴴ = if i = j then 1 else 0 := by
@@ -853,7 +851,7 @@ private theorem repS3MPO_adjoint (a : Fin 3) (i j : Fin 6) :
         ext u v; simp [physicalAdjointTensor, repS3MPO]).trans (repS3Irrep_conj_eq a i)
   · ext u v; simp [physicalAdjointTensor, repS3MPO, hij, Ne.symm hij]
 
-private theorem repS3Weight_eq_dim : (fun x : Fin 3 ↦ (repS3Dim x : ℝ)) = repS3Weight := by
+theorem repS3Weight_eq_dim : (fun x : Fin 3 ↦ (repS3Dim x : ℝ)) = repS3Weight := by
   funext x; fin_cases x <;> norm_num [repS3Weight, repS3Dim]
 
 /-- Weighted unitary Frobenius reciprocity on `repS3RegularFusionBase` with Frobenius--Perron
@@ -863,13 +861,13 @@ def repS3RegularFrobeniusReciprocity :
     WeightedFrobeniusReciprocity repS3RegularFusionBase repS3Weight :=
   repS3Weight_eq_dim ▸ WeightedFrobeniusReciprocity.ofBlockScalarGram repS3RegularFusionBase
     (fun a ↦ ⟨0, by fin_cases a <;> decide⟩)
-    repS3MPO_row repS3MPO_col repS3MPO_row repS3MPO_col
+    (by exact repS3MPO_row) (by exact repS3MPO_col) (by exact repS3MPO_row) (by exact repS3MPO_col)
     (fun _ _ _ _ ↦ rfl) (fun _ _ _ _ ↦ rfl) (fun _ _ _ _ ↦ rfl) (fun _ _ _ _ ↦ rfl)
     repS3Irrep_isBlockScalarPhysicalGram repS3Irrep_isBlockScalarPhysicalGram
     repS3Gauge repS3Gauge
-    (fun a ↦ (repS3Gauge_unitary a).1) (fun a ↦ (repS3Gauge_unitary a).2)
-    (fun a ↦ (repS3Gauge_unitary a).1) (fun a ↦ (repS3Gauge_unitary a).2)
-    repS3MPO_adjoint repS3MPO_adjoint
+    (fun a ↦ by exact (repS3Gauge_unitary a).1) (fun a ↦ by exact (repS3Gauge_unitary a).2)
+    (fun a ↦ by exact (repS3Gauge_unitary a).1) (fun a ↦ by exact (repS3Gauge_unitary a).2)
+    (by exact repS3MPO_adjoint) (by exact repS3MPO_adjoint)
 
 /-- Weighted multi-block weak-Hopf realization data on the `Rep(S₃)` regular module.
 Source: Böhm--Nill--Szlachányi Defs. 2.1, 3.1; GLM23, Section 5. -/

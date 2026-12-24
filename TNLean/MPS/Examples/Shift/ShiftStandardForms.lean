@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Kronecker.MaximallyEntangled
-import TNLean.MPS.Examples.Shift.ShiftSwapMatrices
-import TNLean.MPS.Examples.Shift.ShiftNormalizedSourceFactors
-import TNLean.MPS.Examples.Shift.ShiftTilde
-import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
+module
+
+public import QICLean.Algebra.Kronecker.MaximallyEntangled
+public import TNLean.MPS.Examples.Shift.ShiftSwapMatrices
+public import TNLean.MPS.Examples.Shift.ShiftNormalizedSourceFactors
+public import TNLean.MPS.Examples.Shift.ShiftTilde
+public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
 
 /-!
 # Explicit two-site decompositions of the shift families
@@ -27,6 +29,8 @@ matching, are proved in
 `TNLean.MPS.Examples.Shift.ShiftSourceCutIdentification` (resolving
 `docs/paper-gaps/mpu_shift_supplied_standard_forms.tex`).
 -/
+
+@[expose] public section
 
 open scoped Matrix
 
@@ -280,7 +284,7 @@ theorem shiftExampleU₃BlockedStandardForm_normalized (d : ℕ) [NeZero d] :
     simp
   · exact S.X₂_isometry.reindex S.X₂ (Equiv.refl _) eL.symm
 
-private theorem ketLeftMul_shiftPhysicalSwap_apply {d D : ℕ}
+theorem ketLeftMul_shiftPhysicalSwap_apply {d D : ℕ}
     (U : MPOTensor (d * d) D) (i j : Fin (d * d)) (α β : Fin D) :
     ketLeftMul U (shiftPhysicalSwap d) (i, j) α β =
       U (finProdFinEquiv (i.modNat, i.divNat), j) α β := by

@@ -82,6 +82,28 @@ blocks.
     gauge invariance carries this conclusion back to the original tensor.
 \end{proof}
 
+\begin{lemma}[Left-canonical multiple of a normal tensor]
+    \label{thm:normal_left_canonical_multiple}
+    \lean{MPSTensor.exists_leftCanonical_normalTensor_scale_of_isNormal}
+    \leanok
+    \uses{def:normal,def:nt_cpsv,def:gauge_equiv,def:left_canonical_tensor}
+    As at the start of the proof of
+    \cite[Theorem~4, lines~765--770]{PerezGarcia2007Matrix}, let $A$ be a tensor
+    of positive bond dimension some of whose word spans is the full matrix
+    algebra; no normalization is assumed. There are $\zeta\neq0$ and a
+    left-canonical tensor $B$, normal in the spectral sense of
+    Definition~\ref{def:nt_cpsv}, such that $\zeta A$ and $B$ are gauge equivalent
+    and $V^{(N)}(B)=\zeta^NV^{(N)}(A)$ for every $N$.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:normalized_primitive_gauge}
+    Lemma~\ref{thm:normalized_primitive_gauge} gives $\zeta$ and a
+    left-canonical $B$ whose transfer map is primitive with a positive definite
+    fixed point. Such a tensor is irreducible, and its transfer map has spectral
+    radius one with $1$ as its only eigenvalue of modulus one.
+\end{proof}
+
 \begin{lemma}[Non-decaying rectangular overlap determines the bond dimension]
     \label{thm:rect_overlap_norm_one_dim_eq}
     \lean{MPSTensor.dim_eq_of_mpvOverlap_norm_tendsto_one_of_irreducible_TP}
@@ -147,7 +169,8 @@ blocks.
 
 \begin{lemma}[Normal-tensor overlap dichotomy]
     \label{thm:cpsv_normal_overlap_dichotomy}
-    \lean{MPTensor.IsNormalTensor.overlap_dichotomy}
+    \lean{MPTensor.IsNormalTensor.overlap_dichotomy,
+        MPTensor.IsNormalTensor.mpvOverlap_tendsto_zero}
     \leanok
     \uses{def:nt_cpsv,def:mpv_overlap,def:gauge_phase_equiv}
     As in \cite[Lemma~A.2]{Cirac2016MPDO_arXiv}, let $A$ and $B$ be normal
@@ -204,27 +227,52 @@ blocks.
     $\sigma$, and hence the asserted equality of vectors.
 \end{proof}
 
-\begin{lemma}[Unit overlap from eventual proportionality]
-    \label{thm:eventual_proportional_normalized_overlap_norm_one}
-    \lean{MPSTensor.mpvOverlap_norm_tendsto_one_of_eventually_proportionalMPV₂}
+\begin{theorem}[Eventual linear independence of normal tensors]
+    \label{thm:cpsv_normal_separated_eventually_li}
+    \lean{MPSTensor.exists_eventually_linearIndependent_of_isNormal}
     \leanok
-    \uses{def:mpv_overlap}
-    Let $A$ and $B$ be tensors, possibly with different bond dimensions, whose
-    self-overlaps tend to one. Suppose that, for all sufficiently large $N$,
-    there is $c_N\in\C$ such that
-    $\ket{V^{(N)}(A)}=c_N\ket{V^{(N)}(B)}$. Then $|O_{AB}(N)|\to1$.
-\end{lemma}
+    \uses{def:normal,def:mpv_state,def:blocks_not_gauge_phase_equiv}
+    As in \cite[Appendix~A, lines~1121--1132]{Cirac2016MPDO_arXiv}, let
+    $A_1,\ldots,A_g$ be normal tensors of positive bond dimensions, no two of them
+    related by a gauge and a scalar; no normalization is assumed. For every
+    sufficiently large $N$ the vectors
+    $\ket{V^{(N)}(A_1)},\ldots,\ket{V^{(N)}(A_g)}$ are linearly independent.
+\end{theorem}
 
 \begin{proof}\leanok
-    The proportionality relation gives
-    \begin{align}
-        O_{AB}(N) & =c_NO_{BB}(N),
-        \label{eq:overlap_prop_mixed}  \\
-        O_{AA}(N) & =|c_N|^2O_{BB}(N).
-        \label{eq:overlap_prop_diag}
-    \end{align}
-    Since both self-overlaps tend to one, (\ref{eq:overlap_prop_diag}) gives $|c_N|^2\to1$ and therefore $|c_N|\to1$. Substituting into
-    (\ref{eq:overlap_prop_mixed}) now gives $|O_{AB}(N)|\to1$.
+    \uses{thm:normal_left_canonical_multiple,thm:cpsv_normal_overlap_dichotomy,lem:bnt_finite_index_overlap_orthonormal_li}
+    By Lemma~\ref{thm:normal_left_canonical_multiple} each $A_j$ may be replaced
+    by a tensor normal in the spectral sense whose vectors are nonzero multiples
+    of those of $A_j$. The replaced tensors are again pairwise not related by a
+    gauge and a scalar. By Lemma~\ref{thm:cpsv_normal_overlap_dichotomy} their
+    self-overlaps tend to $1$ and their mutual overlaps to $0$, and
+    Lemma~\ref{lem:bnt_finite_index_overlap_orthonormal_li} applies.
+\end{proof}
+
+\begin{theorem}[Proportional normal tensors are gauge-phase equivalent]
+    \label{thm:normal_frequently_proportional_gauge_phase}
+    \lean{MPSTensor.exists_gaugePhaseEquiv_of_frequently_mpv_eq_mul,
+        MPSTensor.exists_gauge_of_eventually_mpv_eq_pow_mul}
+    \leanok
+    \uses{def:normal,def:mpv,def:gauge_phase_equiv}
+    As in \cite[Lemma~A.2 and Corollary~A.3]{Cirac2016MPDO_arXiv}, let $A$ and $B$
+    be normal tensors of positive, possibly different, bond dimensions; no
+    normalization is assumed. If for infinitely many $N$ the vector $V^{(N)}(B)$
+    is a multiple of $V^{(N)}(A)$, with an arbitrary factor, then $A$ and $B$ have
+    the same bond dimension and are related by a gauge and a nonzero scalar. If
+    $V^{(N)}(B)=\zeta^NV^{(N)}(A)$ for every sufficiently large $N$, then
+    $B^i=\zeta XA^iX^{-1}$ for an invertible $X$ and every physical letter $i$,
+    with the same $\zeta$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:cpsv_normal_separated_eventually_li,thm:gauge_phase_mpv_scaling}
+    Were $A$ and $B$ not related by a gauge and a scalar, their vectors would be
+    linearly independent at every large length by
+    Theorem~\ref{thm:cpsv_normal_separated_eventually_li}. For the second claim,
+    let $\eta$ be the scalar of the gauge relation. Then
+    $\eta^NV^{(N)}(A)=\zeta^NV^{(N)}(A)$ for every large $N$, and $V^{(N)}(A)\neq0$
+    for every large $N$. Comparing two consecutive lengths gives $\eta=\zeta$.
 \end{proof}
 
 \begin{lemma}[Geometric proportionality phase for normal tensors]
@@ -246,35 +294,14 @@ blocks.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:eventual_proportional_normalized_overlap_norm_one,thm:cpsv_normal_mpv_phase_alternative,thm:cpsv_normal_mpv_phase_gauge}
-    Normality gives $O_{AA}(N)\to1$ and $O_{BB}(N)\to1$, so
-    Lemma~\ref{thm:eventual_proportional_normalized_overlap_norm_one} gives
+    \uses{thm:cpsv_normal_mpv_phase_alternative,thm:cpsv_normal_mpv_phase_gauge}
+    Normality gives $O_{AA}(N)\to1$ and $O_{BB}(N)\to1$. The two vectors are
+    proportional at every large length, so
+    $|O_{AB}(N)|^2=|O_{AA}(N)||O_{BB}(N)|$ and hence
     $|O_{AB}(N)|\to1$. The first alternative in
     Lemma~\ref{thm:cpsv_normal_mpv_phase_alternative} gives
     $O_{AB}(N)\to0$, hence $|O_{AB}(N)|\to0$, a contradiction. In the
     remaining alternative,
     $\ket{V^{(N)}(B)}=\zeta^N\ket{V^{(N)}(A)}$ with $|\zeta|=1$, so
     $a=\zeta^{-1}$ satisfies the claim.
-\end{proof}
-
-\begin{lemma}[Separated normal tensors are eventually independent]
-    \label{thm:cpsv_normal_separated_eventually_li}
-    \lean{MPSTensor.exists_eventually_linearIndependent_of_normalTensor_blocks_not_gaugePhaseEquiv}
-    \leanok
-    \uses{def:nt_cpsv,def:blocks_not_gauge_phase_equiv}
-    As in \cite[Appendix~A]{Cirac2016MPDO_arXiv}, let $(A_j)_{j=1}^g$ be a
-    finite family of positive-bond-dimension normal tensors, no two of which
-    are gauge-phase equivalent after identifying equal bond dimensions. Then
-    the matrix product vectors $\{\ket{V^{(N)}(A_j)}\}_{j=1}^g$ are linearly
-    independent for all sufficiently large $N$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:cpsv_normal_tp_gauge,lem:bnt_finite_index_overlap_orthonormal_li}
-    In the pure trace-preserving gauge of
-    Lemma~\ref{thm:cpsv_normal_tp_gauge}, distinct gauge-phase classes have
-    overlaps tending to zero, while each self-overlap tends to one. The finite
-    Gram matrix therefore tends to the identity and is invertible for all
-    sufficiently large lengths. Gauge invariance of matrix product vectors
-    gives the conclusion for the original tensors.
 \end{proof}

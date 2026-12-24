@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.FinSumPermutation
-import QICLean.Analysis.Projection.PosSemidefSupport
-import QICLean.Analysis.Real.ComplexSqrt
-import TNLean.PEPS.Tensor.SquareLattice.SquareLatticeBoundaryRFP
+module
+
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
+public import QICLean.Analysis.Projection.PosSemidefSupport
+public import QICLean.Analysis.Real.ComplexSqrt
+public import TNLean.PEPS.Tensor.SquareLattice.SquareLatticeBoundaryRFP
 
 /-!
 # Isotropic PEPS boundary row-transfer fixed points and exact dichotomy
@@ -60,6 +63,8 @@ Documented in `docs/paper-gaps/cpsv16_peps_boundary_rfp_specification.tex`.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608, Section 4.2,
   lines 709--729 (`PEPSTransfer`, `FigureDavid0`, `FigureDavid1`, `FigureDavid2`).
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker ComplexOrder
 

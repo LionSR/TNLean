@@ -3,13 +3,15 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Tensor.Words.ScaledNormality
-import TNLean.MPS.Examples.Ising.IsingFusionAlgebraOneSigma
-import TNLean.MPS.Examples.Ising.IsingFusionAlgebraPsiSigma
-import TNLean.MPS.Examples.Ising.IsingFusionAlgebraSigma
-import TNLean.MPS.Examples.Ising.IsingSectorAction
-import TNLean.MPS.Operator.PairAlphabet
-import QICLean.Kraus.BlockingTransfer
+module
+
+public import TNLean.MPS.Tensor.Words.ScaledNormality
+public import TNLean.MPS.Examples.Ising.IsingFusionAlgebraOneSigma
+public import TNLean.MPS.Examples.Ising.IsingFusionAlgebraPsiSigma
+public import TNLean.MPS.Examples.Ising.IsingFusionAlgebraSigma
+public import TNLean.MPS.Examples.Ising.IsingSectorAction
+public import TNLean.MPS.Operator.PairAlphabet
+public import QICLean.Kraus.BlockingTransfer
 
 /-!
 # The full three-object Ising bond object
@@ -47,6 +49,8 @@ claim is made for the compression chosen here.
   (the motivation for the project construction).
 * Project construction record: `Notes/OpenProblemsTN/checks/asym_ising_action_data.md`, §1.4.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

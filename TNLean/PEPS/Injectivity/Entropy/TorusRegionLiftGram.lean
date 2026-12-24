@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Holonomy.TorusRegionLiftGauge
-import TNLean.PEPS.Injectivity.Regular.RegularRegionGaugeGram
-import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
+module
+
+public import TNLean.PEPS.Graph.Holonomy.TorusRegionLiftGauge
+public import TNLean.PEPS.Injectivity.Regular.RegularRegionGaugeGram
+public import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
 
 /-!
 # Actual native closure regions with a supplied integer lift
@@ -16,12 +18,10 @@ matrix with transported boundary columns. Local regular isometry and connectedne
 give its positive Gram matrix and, for a nonempty boundary, its regular invariant
 rank. No residual-flatness hypothesis or block Gram identity is supplied.
 
-**Scope restriction (supplied integer lift):** The region is equipped with an
-integer square-lattice lift preserving every internal unit step, and the torus
-dimensions are at least three. This is an auxiliary consequence of a supplied
-lift, not the unrestricted disk theorem. Deriving such lifts from disk topology
-and comparing the boundary transports for closure superpositions remain separate;
-see `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
+**Scope restriction (supplied integer lift):** The region is equipped with an integer
+square-lattice lift preserving every internal unit step, and the torus dimensions are at least
+three. This is an auxiliary consequence of a supplied lift, not the unrestricted disk theorem.
+See `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 
 Source: Schuch, Cirac, and Pérez-García, arXiv:1001.3807, seam deformation in
 `eq:2d:move-strings` and the proof of Theorem 6.9, local source lines 1622–1647
@@ -33,6 +33,8 @@ and 1935–2072.
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 
 open scoped Matrix
@@ -41,8 +43,6 @@ namespace TNLean.PEPS
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {d : ℕ}
 
 /-- The actual region matrix of a commuting native closure is the untwisted

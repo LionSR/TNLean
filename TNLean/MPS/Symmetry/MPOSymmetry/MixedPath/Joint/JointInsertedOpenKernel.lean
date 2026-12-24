@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointInsertedIntersection
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointOpenKernel
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointInsertedIntersection
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointOpenKernel
 
 /-!
 # Exact open kernels for joint inserted boundaries
@@ -21,6 +23,8 @@ Source: arXiv:2203.12563, Section 5, lines 1695–1777. This establishes a
 finite-volume open-kernel assertion. It does not establish an endpoint gap,
 periodic endpoint identification, MPO commutation, or a gapped phase path.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

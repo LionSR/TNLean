@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Entropy.Renyi.FlatDensityEntropy
-import TNLean.PEPS.Injectivity.Regular.RegularPhysicalDensity
-import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
-import TNLean.PEPS.Injectivity.Entropy.TorusControlledBoundaryDensity
+module
+
+public import QICLean.Entropy.Renyi.FlatDensityEntropy
+public import TNLean.PEPS.Injectivity.Regular.RegularPhysicalDensity
+public import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
+public import TNLean.PEPS.Injectivity.Entropy.TorusControlledBoundaryDensity
 
 /-!
 # Reduced density of original torus closure superpositions
@@ -16,13 +18,11 @@ Their product Gram factors are derived locally and are independent of all
 closure labels and coherent coefficients. The density transfer therefore uses
 one physical embedding for the whole closure family.
 
-**Scope restriction (geometric winding data):** The common-density theorem
-assumes actual simple connectedness, rooted spanning trees, and fixed complement
-loops with matching winding, in the native simple-graph regime where both torus
-dimensions are at least three. Exterior routing from the paper's full disk
-hypotheses remains separate; see
-`docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
-No physical range surjectivity or global Gram identity is assumed.
+**Scope restriction (geometric winding data):** The common-density theorem assumes actual simple
+connectedness, rooted spanning trees, and fixed complement loops with matching winding, in the
+native simple-graph regime where both torus dimensions are at least three. See
+`docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`. No physical range surjectivity or
+global Gram identity is assumed.
 
 Source: SCP10, arXiv:1001.3807, lines 1765–1820 and 1935–2072.
 
@@ -31,6 +31,8 @@ Source: SCP10, arXiv:1001.3807, lines 1765–1820 and 1935–2072.
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -42,8 +44,6 @@ variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {d : ℕ}
 
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 

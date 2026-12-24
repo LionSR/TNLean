@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Order.ComplexPhasePositivity
-import TNLean.MPS.Operator.PhysicalSector.InverseMapPhysicalSectorFactorization
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductTransport
-import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorRephasing
-import TNLean.MPS.Operator.Simple.SectorRecurrence
+module
+
+public import QICLean.Analysis.Order.ComplexPhasePositivity
+public import TNLean.MPS.Operator.PhysicalSector.InverseMapPhysicalSectorFactorization
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductTransport
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorRephasing
+public import TNLean.MPS.Operator.Simple.SectorRecurrence
 
 /-!
 # Positive sector rephasing under recurrent support
@@ -40,6 +42,8 @@ This additional hypothesis and its possible elimination are recorded in
 `exists_vertexPhase_smul_posSemidef`, `exists_rephased_inverseMapPhysicalSectorFactorization`,
 `nonempty_commutingForm_of_recurrentSupport`.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators
 

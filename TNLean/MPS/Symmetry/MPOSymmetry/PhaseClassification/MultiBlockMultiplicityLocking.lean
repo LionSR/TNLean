@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.MixedTransferSpectrum
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockBlockPermutation
-import QICLean.Channel.Irreducible.AdjointFamily
-import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockLimitBlockMatching
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.MixedTransferSpectrum
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockBlockPermutation
+public import QICLean.Channel.Irreducible.AdjointFamily
+public import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockLimitBlockMatching
 
 /-!
 # Multi-block multiplicity locking, phase locking, and mixed-transfer root multiplicity
@@ -35,6 +37,8 @@ Establishes the spectral and algebraic locking theorems needed to transfer multi
 
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §5 (lines 517–605, 1551–1650).
 -/
+
+@[expose] public section
 
 noncomputable section
 

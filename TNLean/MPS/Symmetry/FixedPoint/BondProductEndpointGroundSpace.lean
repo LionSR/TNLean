@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.FixedPoint.SPTFixedPoint
-import TNLean.MPS.Symmetry.FixedPoint.TwoSiteBondContraction
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
-import QICLean.Analysis.Real.ComplexSqrt
+module
+
+public import TNLean.MPS.Symmetry.FixedPoint.SPTFixedPoint
+public import TNLean.MPS.Symmetry.FixedPoint.TwoSiteBondContraction
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+public import QICLean.Analysis.Real.ComplexSqrt
 
 /-!
 # The two-site ground space of the SPT fixed point
@@ -17,6 +19,8 @@ ground-state vector. This is the local
 calculation behind the independent-bond parent Hamiltonian of
 Schuch--Pérez-García--Cirac, arXiv:1010.3732, Section II.D.2.
 -/
+
+@[expose] public section
 
 open scoped Matrix MatrixOrder InnerProductSpace
 

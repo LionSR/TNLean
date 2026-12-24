@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.StringOrder.PeriodicPhysicalString
-import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+module
+
+public import TNLean.MPS.Symmetry.StringOrder.PeriodicPhysicalString
+public import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
 
 /-!
 # Full-ring symmetry overlaps of periodic MPS
@@ -43,6 +45,8 @@ These are finite-size estimates for the thermodynamic interpretation of
 arXiv:0802.0447, `MPS` and `SOPMP`, lines 137–181. They do not exchange the
 ambient-ring limit with a growing-support string limit.
 -/
+
+@[expose] public section
 
 section
 

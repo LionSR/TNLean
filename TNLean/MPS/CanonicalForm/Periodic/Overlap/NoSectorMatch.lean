@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.DirectSum.BlockAssembly
-import TNLean.MPS.Transfer.Spectrum.GaugePhase
-import TNLean.MPS.CanonicalForm.Periodic.Overlap.SelfOverlapNonrep
-import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
-import Mathlib.Algebra.Module.Equiv.Basic
+module
+
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import TNLean.MPS.Transfer.Spectrum.GaugePhase
+public import TNLean.MPS.CanonicalForm.Periodic.Overlap.SelfOverlapNonrep
+public import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
+public import Mathlib.Algebra.Module.Equiv.Basic
 
 /-!
 # Periodic overlap dichotomy: Case 2
@@ -29,6 +31,8 @@ forces the overlap to tend to $0$.
   *Irreducible forms of Matrix Product States: Theory and Applications*,
   arXiv:1708.00029, Appendix A.
 -/
+
+@[expose] public section
 
 open MPTensor
 

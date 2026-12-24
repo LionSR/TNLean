@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Entropy.SupportedMarginalTails
-import QICLean.Entropy.Surprisal.FilterMoment
-import QICLean.ManyBody.Sites.RegionState
-import QICLean.ManyBody.Sites.Placement.Basic
-import QICLean.Channel.Schmidt.Rank
-import QICLean.ManyBody.Sites.CutMatrix
-import QICLean.ManyBody.Sites.Lattice.Chain
-import TNLean.MPS.Tensor.VaryingBond.VaryingBondOBC
+module
+
+public import QICLean.ManyBody.Entropy.SupportedMarginalTails
+public import QICLean.Entropy.Surprisal.FilterMoment
+public import QICLean.ManyBody.Sites.RegionState
+public import QICLean.ManyBody.Sites.Placement.Basic
+public import QICLean.Channel.Schmidt.Rank
+public import QICLean.ManyBody.Sites.CutMatrix
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import TNLean.MPS.Tensor.VaryingBond.VaryingBondOBC
 
 /-!
 # Open-boundary matrix product states on a chain
@@ -37,9 +39,11 @@ and those of the remaining sites as columns; its rank is the Schmidt rank across
 ## References
 
 * TNLean note, *A one-dimensional area law and matrix product state approximation from a
-  global gap* (`docs/notes/one_dimensional_note`), Section 7, Theorem B and
+  global gap* (`gapped-2d-notes/one_dimensional_area_law_and_mps`), Section 7, Theorem B and
   Proposition 7.1 (sequential truncation).
 -/
+
+@[expose] public section
 
 open Matrix
 open ManyBody (interval mem_interval)

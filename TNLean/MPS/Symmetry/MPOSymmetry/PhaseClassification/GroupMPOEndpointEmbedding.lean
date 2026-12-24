@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.SingleBlockLSymbolGauge
-import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.ExactGroupAdapter
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.InjectivePhaseClassification
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.SingleBlockLSymbolGauge
+public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.ExactGroupAdapter
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.InjectivePhaseClassification
 
 /-!
 # Exact finite-group MPO endpoints and fusion-compatible embeddings
@@ -24,6 +26,8 @@ Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, Sections 3 and 5 
 lines 538–548, 640–761, 1255–1264, and 1582–1689).
 -/
 
+@[expose] public section
+
 noncomputable section
 
 open ManyBody MPOTensor MPOTensor.GroupFamily MPTensor ScalarCohomology
@@ -35,7 +39,8 @@ namespace MPSTensor.MPOSymmetry
 -- `simp` would otherwise search for a nonemptiness instance of every index type it meets.
 attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero
 
-private def unitEquivFinOne : Unit ≃ Fin 1 :=
+/-- The one-point type is `Fin 1`. -/
+def unitEquivFinOne : Unit ≃ Fin 1 :=
   ⟨fun _ => 0, fun _ => (), fun _ => rfl, fun x => (Fin.eq_zero x).symm⟩
 
 /-- Reindex a single-block biorthogonal action decomposition as a `Fin 1 × Fin m` block family. -/
@@ -101,7 +106,8 @@ def fusionData (hN : ∀ g h c, Nf (eG g) (eG h) c = if c = eG (g * h) then 1 el
     E.groupFamily.FusionData :=
   fusionDataOfGroupBiorthogonal eG E.hχ E.O hN E.VF E.WF E.hF
 
-private def blockData (hm : ∀ a, m a = 1) :=
+/-- The action data of a single block under a group, with one-dimensional multiplicities. -/
+def blockData (hm : ∀ a, m a = 1) :=
   blockActionDataOfGroupBiorthogonal (X := Unit) (D := fun _ : Fin 1 => E.D) (M := fun a _ _ => m a)
     eG unitEquivFinOne E.hχ E.O (fun _ => E.A)
     (fun _ _ y => by rw [Fin.eq_zero y]; simp [unitEquivFinOne, hm])
@@ -509,7 +515,7 @@ def endpointFusionEmbedding_arbitraryPhysicalMixedMPO_left :
       (rotatePhysical_mixedEndpointLeftTensor_polarPosTensor E₁.d E₁.D hInj₀)
       (mixedEndpointMPO_act_left (isBiorthogonalDecomposition_polarSupportMPO (E₀.hA (eG g))))
       (E₀.hA (eG g)).letter i,
-    fun _ _ => mixedFusionAnalysis_restrict_left _ _⟩
+    fun _ _ => by exact mixedFusionAnalysis_restrict_left _ _⟩
 
 /-- Right `EndpointFusionEmbedding` of `E₁` into `arbitraryPhysicalMixedMPO`.
 Source: GLM23, `arXiv:2203.12563v3`, §5, lines 1600–1685. -/
@@ -529,7 +535,7 @@ def endpointFusionEmbedding_arbitraryPhysicalMixedMPO_right :
       (rotatePhysical_mixedEndpointRightTensor_polarPosTensor E₀.d E₀.D hInj₁)
       (mixedEndpointMPO_act_right (isBiorthogonalDecomposition_polarSupportMPO (E₁.hA (eG g))))
       (E₁.hA (eG g)).letter i,
-    fun _ _ => mixedFusionAnalysis_restrict_right _ _⟩
+    fun _ _ => by exact mixedFusionAnalysis_restrict_right _ _⟩
 
 end MixedEndpointEmbeddings
 end MPSTensor.MPOSymmetry

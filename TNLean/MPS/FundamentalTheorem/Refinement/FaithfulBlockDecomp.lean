@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Algebra.Polynomial.Eval.Defs
-import Mathlib.Algebra.Polynomial.Roots
-import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-import QICLean.Kraus.IrreducibleAction
-import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosure
-import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureDecomposition
-import TNLean.MPS.FundamentalTheorem.Periodic.IrreducibleFormII
-import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+module
+
+public import Mathlib.Algebra.Polynomial.Eval.Defs
+public import Mathlib.Algebra.Polynomial.Roots
+public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+public import QICLean.Kraus.IrreducibleAction
+public import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosure
+public import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureDecomposition
+public import TNLean.MPS.FundamentalTheorem.Periodic.IrreducibleFormII
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
 
 /-!
 # Faithful complete reducibility and small-block invertibility
@@ -29,6 +31,8 @@ Theorem 4.1, lines 715--818:
 3. **Faithful periodic block sums:** Every unit-weight direct sum of left-canonical periodic blocks
    fixes a positive-definite block-diagonal state.
 -/
+
+@[expose] public section
 
 open MPTensor
 open scoped Matrix BigOperators Pointwise ComplexOrder

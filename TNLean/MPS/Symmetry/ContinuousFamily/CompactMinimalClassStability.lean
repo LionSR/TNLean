@@ -3,40 +3,42 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Analysis.Normed.Operator.Bilinear
-import Mathlib.LinearAlgebra.Quotient.Basic
-import Mathlib.LinearAlgebra.Eigenspace.Matrix
-import Mathlib.LinearAlgebra.Eigenspace.Zero
-import Mathlib.LinearAlgebra.Eigenspace.Charpoly
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import QICLean.Spectral.Eigenvalue.EigenspaceMap
-import TNLean.MPS.Symmetry.PeriodicRay.PositiveRayExpectations
-import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-import TNLean.MPS.Tensor.Physical.BlockingTransfer
-import TNLean.MPS.FundamentalTheorem.InjectivePhase
-import QICLean.Algebra.Hermitian.OrthogonalProjection
-import QICLean.Channel.FixedPoint.Algebra.Algebra
-import Mathlib.Data.Fintype.Pigeonhole
-import Mathlib.Data.Nat.Nth
-import Mathlib.Order.Filter.AtTopBot.CountablyGenerated
-import Mathlib.FieldTheory.IsAlgClosed.Spectrum
-import TNLean.MPS.Symmetry.ContinuousFamily.StationarySupportedDensityPhaseInvariance
-import TNLean.MPS.Symmetry.ContinuousFamily.SupportPeriodicDecomposition
-import TNLean.MPS.Symmetry.OnSite.CompactSupportVirtualTransport
-import TNLean.MPS.Transfer.Correlation.EntanglementSpectrum
-import TNLean.MPS.CanonicalForm.Periodic.Overlap.PeriodicRayUnitOverlap
-import Mathlib.Topology.Compactification.OnePoint.Basic
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import TNLean.MPS.Tensor.Defs
-import QICLean.Channel.Schwarz.Basic
-import QICLean.Channel.Basic
-import Mathlib.Topology.Instances.Matrix
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Tactic.Continuity
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
+module
+
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import Mathlib.Analysis.Normed.Operator.Bilinear
+public import Mathlib.LinearAlgebra.Quotient.Basic
+public import Mathlib.LinearAlgebra.Eigenspace.Matrix
+public import Mathlib.LinearAlgebra.Eigenspace.Zero
+public import Mathlib.LinearAlgebra.Eigenspace.Charpoly
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import QICLean.Spectral.Eigenvalue.EigenspaceMap
+public import TNLean.MPS.Symmetry.PeriodicRay.PositiveRayExpectations
+public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+public import TNLean.MPS.Tensor.Physical.BlockingTransfer
+public import TNLean.MPS.FundamentalTheorem.InjectivePhase
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
+public import QICLean.Channel.FixedPoint.Algebra.Algebra
+public import Mathlib.Data.Fintype.Pigeonhole
+public import Mathlib.Data.Nat.Nth
+public import Mathlib.Order.Filter.AtTopBot.CountablyGenerated
+public import Mathlib.FieldTheory.IsAlgClosed.Spectrum
+public import TNLean.MPS.Symmetry.ContinuousFamily.StationarySupportedDensityPhaseInvariance
+public import TNLean.MPS.Symmetry.ContinuousFamily.SupportPeriodicDecomposition
+public import TNLean.MPS.Symmetry.OnSite.CompactSupportVirtualTransport
+public import TNLean.MPS.Transfer.Correlation.EntanglementSpectrum
+public import TNLean.MPS.CanonicalForm.Periodic.Overlap.PeriodicRayUnitOverlap
+public import Mathlib.Topology.Compactification.OnePoint.Basic
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import TNLean.MPS.Tensor.Defs
+public import QICLean.Channel.Schwarz.Basic
+public import QICLean.Channel.Basic
+public import Mathlib.Topology.Instances.Matrix
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Tactic.Continuity
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
 
 /-!
 # Compactness and virtual class stability for periodic-ray sequences
@@ -58,6 +60,8 @@ It also contains the following results.
 * `MPSTensor.isCompact_setOf_isUnital`, `MPSTensor.exists_subsequence_unital_stationary_limit`:
   compactness of unital tensors and stationary densities.
 -/
+
+@[expose] public section
 
 open MPTensor
 

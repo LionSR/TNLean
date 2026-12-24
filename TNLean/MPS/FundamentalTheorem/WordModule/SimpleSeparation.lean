@@ -3,14 +3,16 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import Mathlib.RepresentationTheory.AlgebraRepresentation.Basic
-import Mathlib.RingTheory.SimpleModule.Basic
-import Mathlib.LinearAlgebra.Basis.VectorSpace
-import Mathlib.LinearAlgebra.Dimension.Finrank
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import QICLean.Spectral.Eigenvalue.WordAlgebra
-import TNLean.MPS.FundamentalTheorem.WordModule.WordModule
-import QICLean.Spectral.Eigenvalue.ConstantTracePowers
+module
+
+public import Mathlib.RepresentationTheory.AlgebraRepresentation.Basic
+public import Mathlib.RingTheory.SimpleModule.Basic
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import QICLean.Spectral.Eigenvalue.WordAlgebra
+public import TNLean.MPS.FundamentalTheorem.WordModule.WordModule
+public import QICLean.Spectral.Eigenvalue.ConstantTracePowers
 
 /-!
 # Separating simple word-algebra modules
@@ -36,6 +38,8 @@ lemma, and it replaces the Artin–Wedderburn bookkeeping of Lemma 7.5 in the no
   `MPSTensor.exists_linearEquiv_wordModule_of_isSimpleModule_quotient`: identifying a simple
   quotient with a target block.
 -/
+
+@[expose] public section
 
 section SimpleSeparation
 

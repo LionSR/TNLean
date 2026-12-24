@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Real.IteratedPowerDepth
+module
+
+public import QICLean.Analysis.Real.IteratedPowerDepth
 
 /-!
 # Generation count of the cell partition
@@ -39,6 +41,8 @@ bounds in `QICLean.Analysis.Real.IteratedPowerDepth`.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open Real (exists_iterate_depth_bound iterateGenerationCountConstant
   iterateGenerationCountConstant_pos mul_rpow_le_max_mul_rpow

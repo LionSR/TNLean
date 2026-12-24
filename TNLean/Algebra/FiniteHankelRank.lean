@@ -28,7 +28,7 @@ variable {K : Type*} [Field K]
   fun i j ↦ s (i.val + j.val)
 
 /-- Index of a coefficient in a shifted finite window. -/
-private def shiftIndex {n k : ℕ} (i : Fin (n + 1)) (d : Fin (k + 1)) :
+def shiftIndex {n k : ℕ} (i : Fin (n + 1)) (d : Fin (k + 1)) :
     Fin (n + k + 1) :=
   ⟨i.val + d.val, by have := i.isLt; have := d.isLt; omega⟩
 

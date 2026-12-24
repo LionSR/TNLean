@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Normal.NormalEdgeBlockingTranslated
-import TNLean.PEPS.Injectivity.Normal.NormalRectangleTiling
+module
+
+public import TNLean.PEPS.Injectivity.Normal.NormalEdgeBlockingTranslated
+public import TNLean.PEPS.Injectivity.Normal.NormalRectangleTiling
 
 /-!
 # Edge blocking at interior edges
@@ -23,6 +25,8 @@ Section "Blocking around an edge".
   Section 3, Theorem 3, lines 1449--1500 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge IsHorizontalSquareLatticeEdge IsVerticalSquareLatticeEdge SquareLatticeVertex
   horizontalSquareLatticeEdge_eq_rightEdge squareLatticeEdge_horizontal_or_vertical

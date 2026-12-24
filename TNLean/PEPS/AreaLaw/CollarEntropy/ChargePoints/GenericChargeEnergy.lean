@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Collar.Scales.Budgets
-import TNLean.PEPS.AreaLaw.Collar.Scales.SharpMomentScale
-import TNLean.PEPS.AreaLaw.Scanner.Statuses.SubsystemDimensionScale
-import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.EnergyBalance
-import TNLean.PEPS.AreaLaw.Scanner.Histories.BadOldHistoryDecay
-import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.ActualSelectedChargeEnergy
-import QICLean.ManyBody.Replica.BandMetric.Energy
+module
+
+public import TNLean.PEPS.AreaLaw.Collar.Scales.Budgets
+public import TNLean.PEPS.AreaLaw.Collar.Scales.SharpMomentScale
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.SubsystemDimensionScale
+public import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.EnergyBalance
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.BadOldHistoryDecay
+public import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.ActualSelectedChargeEnergy
+public import QICLean.ManyBody.Replica.BandMetric.Energy
 
 /-!
 # Actual charge energy for arbitrary fixed scanner exponents
@@ -35,6 +37,8 @@ It also contains the following results.
 * `TNLean.PEPS.AreaLaw.Scan.CollarScan.actualCharge_defect_le_of_density_energy_bound_at_exponent`:
   actual selected energy with an explicit collar exponent.
 -/
+
+@[expose] public section
 
 section GenericChargeEnergy
 

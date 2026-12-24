@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockIsometryState
-import TNLean.MPS.Preparation.BlockSum.OverlappingBlockError
-import QICLean.Analysis.Norm.NormedRingTelescoping
+module
+
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockIsometryState
+public import TNLean.MPS.Preparation.BlockSum.OverlappingBlockError
+public import QICLean.Analysis.Norm.NormedRingTelescoping
 
 /-!
 # Overlapping blocks of unequal lengths with arbitrary weights
@@ -27,8 +29,7 @@ where `ξ` bounds the correlation lengths of the blocks and of their mixed trans
 constant `C` does not depend on the weights. For the canonical form
 `Aⁱ = ⊕ⱼ diag(μ_{j,1}, …, μ_{j,m_j}) ⊗ A_jⁱ` of eq. (S2), `|φ_N(A)⟩ = ∑ⱼ βⱼ |φ_N(A_j)⟩` with
 `βⱼ = ∑ₖ μ_{j,k}^N` (eqs. (S3) and (S4)), so this bounds the error for every multiplicity and
-every complex weight, without the factor `(min(1, ∑ⱼ |βⱼ|²))^{-1/2}` of
-`MPSTensor.exists_approximationError_le_repeatedOverlappingBlockSum`.
+every complex weight.
 
 The steps:
 
@@ -81,6 +82,8 @@ Documented in `docs/paper-gaps/mswc24_measurement_preparation_scope.tex`.
   transformations and phases of matter*,
   arXiv:2103.13367, Supplemental Material, eqs. `final_eq` to `finished`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

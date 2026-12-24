@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Chain.BlockTensor
-import TNLean.MPS.Tensor.VaryingBond.IsometricChain
-import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+module
+
+public import TNLean.MPS.Tensor.Chain.BlockTensor
+public import TNLean.MPS.Tensor.VaryingBond.IsometricChain
+public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
 
 /-!
 # Cut ranks of open-chain states and minimal bond dimensions
@@ -39,6 +41,8 @@ The converse, a representation whose bonds are exactly the cut ranks, is
   multiqubit states*, arXiv:quant-ph/0501096, lines 200--202 of
   `References/quant-ph_0501096/PhotoMPS.tex` ("simple rank considerations").
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix ComplexConjugate
 

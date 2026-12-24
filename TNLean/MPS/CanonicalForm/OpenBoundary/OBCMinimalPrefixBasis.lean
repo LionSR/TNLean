@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.OpenBoundary.OBCPrefixFactors
+module
+
+public import TNLean.MPS.CanonicalForm.OpenBoundary.OBCPrefixFactors
 
 /-!
 # Actual prefix bases of a prescribed minimal OBC representation
@@ -19,6 +21,8 @@ Source: PGVWC07, arXiv:quant-ph/0608197, the minimal Schmidt bonds in
 Theorem thm:OBC-Vidal, lines 444--458, and the prescribed OBC window in
 Theorem 8, lines 1139--1169.
 -/
+
+@[expose] public section
 
 open ManyBody (interval cutMatrix cutRank RegionConfig ComplConfig)
 

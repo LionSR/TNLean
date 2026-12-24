@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousApproximationError
+module
+
+public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousApproximationError
 
 /-!
 # Ordered overlap with varying density-matrix references
@@ -23,6 +25,8 @@ correlation. See `docs/paper-gaps/mswc24_inhomogeneous_scope.tex`.
 * arXiv:2307.01696, paragraph "Inhomogeneous short-range correlated MPS".
 * arXiv:2103.13367, Supplemental Material, eq. (26) and proof of Theorem MPS_classification.
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor
 open scoped BigOperators InnerProductSpace ComplexOrder MatrixOrder Kronecker

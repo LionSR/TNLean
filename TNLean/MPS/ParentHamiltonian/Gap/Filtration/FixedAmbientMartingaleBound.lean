@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Gap.Filtration.SpectatorTransport
+module
+
+public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.SpectatorTransport
 
 /-!
 # The fixed-final-volume open-chain C3 estimate
@@ -18,6 +20,8 @@ for every remaining active index.
 * Nachtergaele, arXiv:cond-mat/9410110, condition C3, lines 1083--1094.
 * Nachtergaele, arXiv:cond-mat/9410110, proof of Theorem 2.1(i), lines 1178--1259.
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder
 

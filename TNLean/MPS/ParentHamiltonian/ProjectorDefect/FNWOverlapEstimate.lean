@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.FiniteCauchySchwarz
-import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWOverlapCoordinates
+module
+
+public import QICLean.Algebra.Combinatorics.FiniteCauchySchwarz
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWOverlapCoordinates
 
 /-!
 # FNW overlap estimates
@@ -14,6 +16,8 @@ three-block overlap coordinates. It proves the linear contribution in Fannes--
 Nachtergaele--Werner, *Communications in Mathematical Physics* 144 (1992),
 equation (6.5), without introducing the later quadratic contribution.
 -/
+
+@[expose] public section
 
 open MPTensor
 

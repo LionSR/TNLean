@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-import TNLean.MPS.Tensor.Words.Basic
-import TNLean.MPS.Tensor.Words.CyclicRotation
-import TNLean.MPS.Examples.MultiBlock.ParityGraded
-import TNLean.MPS.Examples.GHZ.GHZ
+module
+
+public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
+public import TNLean.MPS.Tensor.Words.Basic
+public import TNLean.MPS.Tensor.Words.CyclicRotation
+public import TNLean.MPS.Examples.MultiBlock.ParityGraded
+public import TNLean.MPS.Examples.GHZ.GHZ
 
 /-!
 # Occupation parity and cyclic runs of the sign-weighted pair tensor
@@ -26,6 +28,8 @@ an example constructed in this development, as documented in `ParityGraded`.
   indicator; `ParityGraded.exists_parA_cyclic_runs` covers every word containing a zero.
 * `ParityGraded.trace_evalWord_parA_replicate_one`: the all-one amplitude is `1 + (-1)^N`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.ViableSet.Span
-import TNLean.MPS.AreaLaw.ViableSet.Endpoints
+module
+
+public import TNLean.MPS.AreaLaw.ViableSet.Span
+public import TNLean.MPS.AreaLaw.ViableSet.Endpoints
 
 /-!
 # A normalized matrix product state in the final viable span
@@ -18,6 +20,8 @@ Source: Landau, Vazirani and Vidick, arXiv:1307.5143v1, `algo53.tex`, Claim `c:2
 lines 520--527, and the final cut of the induction, lines 652--678. The finite-span
 argument is algebraic and does not use an independent area-law approximation theorem.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace
 open ManyBody (interval)

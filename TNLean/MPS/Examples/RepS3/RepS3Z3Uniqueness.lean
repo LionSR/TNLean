@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.RepS3.RepS3Z3Step1
+module
+
+public import TNLean.MPS.Examples.RepS3.RepS3Z3Step1
 
 /-!
 # Unique `GL`-orbit for the `ℤ₃` phase of `Rep(S₃)`
@@ -21,6 +23,8 @@ Completes single-orbit `GL`-gauge uniqueness for the 3-block subgroup phase `H =
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §6.1 (`sec:examples`, `Rep(S₃)`,
 lines 1959–1972).
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
-import TNLean.PEPS.FundamentalTheorem.ConnectedGraph.NormalPhysicalSymmetry
-import QICLean.Algebra.Cohomology.ProjectiveRepresentation
+module
+
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
+public import TNLean.PEPS.FundamentalTheorem.ConnectedGraph.NormalPhysicalSymmetry
+public import QICLean.Algebra.Cohomology.ProjectiveRepresentation
 
 /-!
 # Projective bond representations of a normal tensor network
@@ -19,6 +21,8 @@ projective general linear group, and associativity gives the cocycle identity.
 Source: arXiv:1804.04964, Applications, lines 1696–1713 of paper_normal.tex.
 The connectedness correction is recorded on the concluding theorem.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

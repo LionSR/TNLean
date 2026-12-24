@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Tactic.NormNum
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Exact arithmetic for CPSV16 Examples 4.10 and 4.11
@@ -51,6 +53,8 @@ links from the printed tensors to the corresponding entropy expressions.
 * `docs/paper-gaps/cpsv16_examples_4_10_4_11_entropy.tex`, for both independent
   exact four-site derivations.
 -/
+
+@[expose] public section
 
 namespace CPSVExamples410411Arithmetic
 

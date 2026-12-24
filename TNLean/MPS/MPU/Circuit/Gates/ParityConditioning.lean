@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.Tactic.Ring
 
 /-!
 # Boundary Gram matrices for a parity rotation
@@ -25,6 +27,8 @@ conditioning infimum `eq:def_q_k`, lines 1373--1378.
 The example and its mathematical derivation are recorded in
 `docs/audits/2026-10-02_mpu_tree_conditioning.tex`.
 -/
+
+@[expose] public section
 
 open Matrix
 

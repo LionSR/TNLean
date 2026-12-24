@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Defs
-import QICLean.Algebra.Hermitian.OrthogonalProjection
-import QICLean.Channel.Irreducible.InvariantProjection
+module
+
+public import TNLean.MPS.Tensor.Defs
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
+public import QICLean.Channel.Irreducible.InvariantProjection
 
 /-!
 # Block-upper-triangular irreducible decomposition and commuting-projection bounds
@@ -27,6 +29,8 @@ eliminate transient and off-diagonal blocks of a raw GVBS transfer operator:
 Source: Fannes--Nachtergaele--Werner (1992), Lemma 3.5 and Proposition 3.7;
 Nachtergaele, arXiv:cond-mat/9410110, Section 3, equations (3.1)--(3.5).
 -/
+
+@[expose] public section
 
 open MPTensor
 open scoped Matrix BigOperators ComplexOrder MatrixOrder

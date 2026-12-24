@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Algebra.BigOperators.Fin
-import TNLean.MPS.Tensor.Overlap
+module
+
+public import Mathlib.Algebra.BigOperators.Fin
+public import TNLean.MPS.Tensor.Overlap
 
 /-!
 # Blocks of prescribed lengths on a ring
@@ -32,6 +34,8 @@ description.
 * `MPSPreparation.prod_ofFn_blockSite` — an ordered product along the ring is the ordered
   product of the ordered products along the blocks.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

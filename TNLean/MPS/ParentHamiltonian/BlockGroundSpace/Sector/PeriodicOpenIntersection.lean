@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.BNT.Separation
-import TNLean.MPS.CanonicalForm.BlockSeparation.PostBlockedRepresentativeSpan
-import TNLean.MPS.CanonicalForm.Periodic.CyclicBlockedWordSpan
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.CyclicBoundaryIntersection
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGroundSpace
-import TNLean.MPS.Transfer.Irreducible.Periodic
+module
+
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicBlockedWordSpan
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.CyclicBoundaryIntersection
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGroundSpace
+public import TNLean.MPS.Transfer.Irreducible.Periodic
 
 /-!
 # One-step intersection of the open ground spaces of a periodic tensor
@@ -21,14 +23,16 @@ intersection. No divisibility condition on the original interval length is
 imposed.
 
 **Scope restriction (periodic tensor presentation):** The statements concern
-an explicitly supplied normalized periodic tensor. The passage from arbitrary
-GVBS states to this tensor presentation is separate; see
+an explicitly supplied normalized periodic tensor. The passage from a general
+GVBS presentation to such tensors is described in
 docs/paper-gaps/nachtergaele96_infinite_volume_ground_projection.tex.
 
 Source: Nachtergaele, arXiv:cond-mat/9410110, equations (3.10)--(3.11) and
 Section 6, lines 2649--2675; arXiv:1708.00029, Lemma bdcf, for the cyclic
 sector resolution.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 
@@ -76,11 +80,11 @@ theorem IsPeriodic.exists_eventually_cyclic_wordSpan
     refine ⟨-(ZMod.finEquiv m j), ?_⟩
     change V j * (V j)ᴴ = Q ((ZMod.finEquiv m).symm (- -(ZMod.finEquiv m j)))
     rw [neg_neg, RingEquiv.symm_apply_apply, hV]
-  obtain ⟨q, hq⟩ := exists_eventually_wordTupleSpanTop_of_hasComplementaryFixedPointGap B ρ hP
-    hρ hDistinct.forall_ne_transport
+  obtain ⟨q, _, hq⟩ := exists_positive_wordTupleSpanTop_of_isNormal
+    (fun j ↦ isNormal_of_hasComplementaryFixedPointGap_with_posDef (hP j) (hρ j)) hdim hDistinct
   have hSumV : ∑ j, V j * (V j)ᴴ = 1 := by simpa only [hV] using hsum
   have hSpan := wordSpan_eq_cyclicMatrixSubspace_of_blocked_sector_span
-    A P B V hiso hSumV hInt hVP hCycle (hq q le_rfl)
+    A P B V hiso hSumV hInt hVP hCycle hq
   exact ⟨P, hHerm, hOrth, hSum, hCycle, q * m, fun n hn =>
     wordSpan_eq_cyclicMatrixSubspace_of_ge A P hHerm hCycle hA.leftCanonical hSpan hn⟩
 

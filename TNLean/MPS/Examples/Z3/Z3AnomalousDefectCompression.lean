@@ -3,9 +3,11 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.MultiBlock.OneSlotGauge
-import TNLean.MPS.Examples.Z3.Z3AnomalousDefect
-import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockDirectSum
+module
+
+public import TNLean.MPS.Examples.MultiBlock.OneSlotGauge
+public import TNLean.MPS.Examples.Z3.Z3AnomalousDefect
+public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockDirectSum
 
 /-!
 # Anomalous `ℤ/3` example: compression of the stacked square of the condensation defect
@@ -79,6 +81,8 @@ The compression datum and the exact-arithmetic certificates were first recorded 
 `Notes/OpenProblemsTN/checks/asym_z3_anomalous_verify.py`; they are verification records, not the
 source.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -183,13 +187,13 @@ identity summand, the identity gauge with no zero slot, the pair block being equ
 def pairCompression :
     (ab : Fin 3 × Fin 3) → MultiBlockCompression (pairStackMPS ab) oneSlot
       (fun _ : Unit => pairTarget ab)
-  | (0, 0) => MultiBlockCompression.ofEq pairStack00_eq
-  | (0, 1) => MultiBlockCompression.ofEq pairStack01_eq
-  | (0, 2) => MultiBlockCompression.ofEq pairStack02_eq
-  | (1, 0) => MultiBlockCompression.ofEq pairStack10_eq
+  | (0, 0) => MultiBlockCompression.ofEq (by exact pairStack00_eq)
+  | (0, 1) => MultiBlockCompression.ofEq (by exact pairStack01_eq)
+  | (0, 2) => MultiBlockCompression.ofEq (by exact pairStack02_eq)
+  | (1, 0) => MultiBlockCompression.ofEq (by exact pairStack10_eq)
   | (1, 1) => uu_compression
   | (1, 2) => ud_compression
-  | (2, 0) => MultiBlockCompression.ofEq pairStack20_eq
+  | (2, 0) => MultiBlockCompression.ofEq (by exact pairStack20_eq)
   | (2, 1) => du_compression
   | (2, 2) => dd_compression
 

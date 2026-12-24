@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFans
-import TNLean.PEPS.AreaLaw.BirthRegions.Layers.LocalLayers
-import QICLean.ManyBody.Sites.Template.DistanceLayers
-import TNLean.PEPS.AreaLaw.BirthRegions.Layers.AdjacentScales
-import TNLean.PEPS.AreaLaw.BirthRegions.Layers.MeshGeometry
-import QICLean.ManyBody.Sites.Dyadic.LayerPartition
-import Mathlib.LinearAlgebra.AffineSpace.Midpoint
-import QICLean.ManyBody.Sites.Dyadic.DyadicClosure
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFans
+public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.LocalLayers
+public import QICLean.ManyBody.Sites.Template.DistanceLayers
+public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.AdjacentScales
+public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.MeshGeometry
+public import QICLean.ManyBody.Sites.Dyadic.LayerPartition
+public import Mathlib.LinearAlgebra.AffineSpace.Midpoint
+public import QICLean.ManyBody.Sites.Dyadic.DyadicClosure
 
 /-!
 # Opposing corners on fine-cell sides
@@ -31,6 +33,8 @@ It also contains the following results.
   `TNLean.PEPS.AreaLaw.Geometry.cellFan_unsplit_endpoints_are_corners`: endpoints of whole
   dyadic-cell sides.
 -/
+
+@[expose] public section
 
 open ManyBody (convex_closure_dyadicCell dyadicCell dyadicCellCorner dyadicCellCorner_mem_closure
   dyadicCell_subset_dyadicLayer_of_mem_fineLayerIndices dyadicLayer fineLayerIndices integerPoint)

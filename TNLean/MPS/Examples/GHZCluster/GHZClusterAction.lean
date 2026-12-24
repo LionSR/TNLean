@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.NumberTheory.Zsqrtd.GaussianInt
-import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
-import QICLean.Algebra.Matrix.MonomialMatrix
-import TNLean.MPS.Examples.GHZCluster.GHZCluster
+module
+
+public import Mathlib.NumberTheory.Zsqrtd.GaussianInt
+public import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
+public import QICLean.Algebra.Matrix.MonomialMatrix
+public import TNLean.MPS.Examples.GHZCluster.GHZCluster
 
 /-!
 # The GHZ–cluster physical representation and literal action table
@@ -20,6 +22,8 @@ to the second and first stored cluster factors, respectively.
 Only the representation and block covariance are treated here, not L-symbols,
 block independence, defect normalization, or gauging.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 open Matrix
@@ -56,8 +60,8 @@ def z4z2GHZClusterPerm : Multiplicative (ZMod 4 × ZMod 2) →* Equiv.Perm (Fin 
         rw [← basisAction_add]
         exact (congrArg (z4z2GHZClusterBasisAction · i) (add_neg_cancel _)).trans
           (basisAction_zero i) }
-  map_one' := Equiv.ext basisAction_zero
-  map_mul' g h := Equiv.ext (basisAction_add g.toAdd h.toAdd)
+  map_one' := Equiv.ext (by exact basisAction_zero)
+  map_mul' g h := Equiv.ext (by exact basisAction_add g.toAdd h.toAdd)
 
 /-- The source's onsite Z₄ × Z₂ representation as eight-dimensional matrices. -/
 noncomputable def z4z2GHZClusterAction :

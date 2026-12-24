@@ -186,7 +186,7 @@ Lemma~\ref{thm:gauged_intertwining_core} gives the intertwining relations
 families. The Kadison--Schwarz equality used inside its own proof makes
 $X'X'^\dagger$ and $X'^\dagger X'$ nonzero positive semidefinite fixed points
 of the gauged transfer maps; under irreducibility,
-Lemma~\ref{thm:transfer_psd_fp_pd_irred} upgrades these to positive definite
+Theorem~\cite[``PSD eigenvectors are positive definite'']{QICLean2026Blueprint} upgrades these to positive definite
 matrices, so the transformed intertwiner $X'$ is invertible.
 Lemma~\ref{thm:gauged_intertwining_gauge_phase} then converts the invertible
 intertwiner, together with the two gauge matrices, into a single invertible
@@ -328,18 +328,17 @@ primitive normalized MPS tensor.
 \section{Periodicity removal}
 \label{sec:app_spectral_periodicity}
 
-The cyclic decomposition for irreducible finite Kraus maps proceeds by
+The cyclic decomposition for irreducible Schwarz maps proceeds by
 normalizing a peripheral eigenvector to a unitary, forming its discrete Fourier
 spectral projections, and tracking the cyclic shift of the resulting corners
 under the channel.
 
-
-Combining these lemmas proves Theorem~\cite[``Cyclic decomposition for irreducible finite Kraus maps'']{QICLean2026Blueprint}:
-Lemma~\cite[``Normalized peripheral unitary'']{QICLean2026Blueprint} gives a unitary generator of
+Combining these lemmas proves Theorem~\cite[``Cyclic decomposition for irreducible Schwarz maps'']{QICLean2026Blueprint}:
+Theorem~\cite[``Peripheral unitaries and phase normalization'']{QICLean2026Blueprint} gives a unitary generator of
 exact order $m$ for a primitive $m$-th peripheral root, and
 Lemma~\cite[``Cyclic projections from a peripheral unitary'']{QICLean2026Blueprint} builds the $m$
 Fourier projections out of its powers, using
-Lemma~\cite[``Powers on a peripheral-unitary orbit'']{QICLean2026Blueprint} to identify how the channel shifts
+Theorem~\cite[``Powers of peripheral unitaries'']{QICLean2026Blueprint} to identify how the channel shifts
 them.
 
 \subsection{Cyclic corners and restricted primitivity}
@@ -352,23 +351,23 @@ and enter the MPS periodicity-removal argument below.
 
 \subsection{Group structure and divisibility}
 
-
-Theorem~\cite[``Peripheral eigenspaces are one-dimensional'']{QICLean2026Blueprint} follows the same pattern:
+Theorem~\cite[``Simple peripheral eigenspaces'']{QICLean2026Blueprint} follows the same pattern:
 given a peripheral unitary eigenvector $U$ for $\gamma$
-(Lemma~\cite[``Peripheral unitary eigenvector'']{QICLean2026Blueprint}), the multiplicative-domain
+(Theorem~\cite[``Peripheral unitaries and phase normalization'']{QICLean2026Blueprint}), the multiplicative-domain
 identity gives $E(XU^\dagger)=XU^\dagger$ for any $\gamma$-eigenvector $X$,
 so the scalar fixed-point lemma for irreducible unital maps
-(Lemma~\cite[``Scalar fixed points for irreducible unital maps'']{QICLean2026Blueprint}) gives
+(Theorem~\cite[``Scalar fixed points of irreducible unital positive maps'']{QICLean2026Blueprint}) gives
 $XU^\dagger=c\Id$, hence $X=cU$ and the eigenspace is one-dimensional.
 
-The divisibility statements of Theorem~\cite[``Transfer-map peripheral eigenvalues form a cyclic group'']{QICLean2026Blueprint} and
-Theorem~\cite[``Transfer-map period divides bond dimension'']{QICLean2026Blueprint} follow from
+Let $m$ be the order of the group of peripheral eigenvalues
+(Theorem~\cite[``Peripheral spectrum of irreducible Schwarz maps'']{QICLean2026Blueprint}). If $E$ also
+preserves the trace, then $m$ divides $D$, by
 Lemma~\cite[``Cyclic projections from a peripheral unitary'']{QICLean2026Blueprint} and
-Theorem~\cite[``Rank equals trace for an orthogonal projection'']{QICLean2026Blueprint}: the $m$ cyclic Fourier projections
+Lemma~\cite[``Rank equals trace for an orthogonal projection'']{QICLean2026Blueprint}: the $m$ cyclic Fourier projections
 $P_0,\ldots,P_{m-1}$ sum to $\Id$ and are cyclically permuted by $E$, so
 trace preservation gives $\tr(P_{k+1})=\tr(P_k)$ for every $k$, hence
 $D=\tr(\Id)=\sum_{k=0}^{m-1}\tr(P_k)=m\,\tr(P_0)$. Since the trace of an
-orthogonal projection is a natural number (Theorem~\cite[``Rank equals trace for an orthogonal projection'']{QICLean2026Blueprint}),
+orthogonal projection is a natural number (Lemma~\cite[``Rank equals trace for an orthogonal projection'']{QICLean2026Blueprint}),
 $m\mid D$.
 
 This periodicity-removal chain (unitary normalization, Fourier

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.ClusterExpansion.Temperature
-import TNLean.Network.DependentBond.ProductFormNetwork
+module
+
+public import QICLean.Analysis.ClusterExpansion.Temperature
+public import TNLean.Network.DependentBond.ProductFormNetwork
 
 /-!
 # Native tensor networks approximating the normalized thermal state
@@ -34,6 +36,8 @@ Source context: M. B. Hastings, *Solving gapped Hamiltonians locally*, Phys. Rev
 The native tensor-network realization and normalized trace-norm assembly extend the
 printed statements of the source.
 -/
+
+@[expose] public section
 
 noncomputable section
 

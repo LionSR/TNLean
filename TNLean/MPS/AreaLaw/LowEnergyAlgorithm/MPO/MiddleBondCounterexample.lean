@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PingPongFullChain
-import Mathlib.Data.Nat.Sqrt
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PingPongFullChain
+public import Mathlib.Data.Nat.Sqrt
 
 /-!
 # Exponential refutation of the printed `B ^ k` middle bond bound for `B ≥ 2`
@@ -33,6 +35,8 @@ Refutes the printed middle bond dimension `B ^ k` for `B ≥ 2` in ALVV, arXiv:1
 Proposition 5.7 (`prop:Cheby-AGSP-eff`, lines 1311–1333); documented in
 `docs/paper-gaps/alvv16_chebyshev_middle_bond.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (interval mem_interval)
 open Matrix

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.FrameChanges.DyadicTreatedTrueVertices
-import TNLean.PEPS.Approximation.FrameChanges.GuideFrameRewriteCircuit
+module
+
+public import TNLean.PEPS.Approximation.FrameChanges.DyadicTreatedTrueVertices
+public import TNLean.PEPS.Approximation.FrameChanges.GuideFrameRewriteCircuit
 
 /-!
 # The point treatment of a mark as one gate
@@ -43,6 +45,8 @@ among them (`pointTreatment_step`).
   the gates of a repainting (lines 574–583) and their parties (lines 585–596); Lemma 6.3
   `lem:small-rewrite`, `05-frames.tex`, lines 188–218.
 -/
+
+@[expose] public section
 
 open Set Metric Filter Topology
 

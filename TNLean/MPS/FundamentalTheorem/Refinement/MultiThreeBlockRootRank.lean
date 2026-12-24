@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Algebra.Algebra.Operations
-import Mathlib.LinearAlgebra.Dual.Defs
-import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
-import QICLean.Kraus.Wielandt.KrausIterateChoi
-import QICLean.Kraus.WordSpan
-import TNLean.MPS.FundamentalTheorem.Refinement.FaithfulBlockDecomp
+module
+
+public import Mathlib.Algebra.Algebra.Operations
+public import Mathlib.LinearAlgebra.Dual.Defs
+public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
+public import QICLean.Kraus.Wielandt.KrausIterateChoi
+public import QICLean.Kraus.WordSpan
+public import TNLean.MPS.FundamentalTheorem.Refinement.FaithfulBlockDecomp
 
 /-!
 # Single-block `(d - 1, 1)`-compressed expansion and projection invariance
@@ -28,6 +30,8 @@ expansion (`Matrix.finrank_le_finrank_mul_add_mul_of_compressed_pred_one`) for i
 `(d - 1, 1)`-compressed matrix subspaces (`d ≥ 3`); see
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
+
+@[expose] public section
 
 open Module (finrank)
 open Submodule (finrank_mono mem_map mem_map_of_mem mul_mem_mul mem_sup_left mem_sup_right)

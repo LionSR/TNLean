@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockGlobalDimPos
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockGlobalDimPos
 
 /-!
 # Unconditional Multi-Block Ocneanu Rigidity, Orbit Clopenness, and Phase Invariance
@@ -37,6 +39,8 @@ matrices. Documented in `docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`.
 Source: Etingof–Nikshych–Ostrik 2005, Thms. 2.3 & 2.28; Garre-Rubio–Lootens–Molnár,
 `arXiv:2203.12563v3`, §§3 & 5 (lines 517–605, 1240–1331, 1551–1650).
 -/
+
+@[expose] public section
 
 open Filter Topology MPOTensor
 
@@ -207,7 +211,7 @@ theorem actionLMatrixPermGaugeEquiv_endpoints_of_isFusionRing
     {F : FusionFSymbols Nf} (hFmove : SatisfiesFusionSynthesisFMove WF F) :
     ActionLMatrixPermGaugeEquiv WF VA₀ WA₀ WF VA₁ WA₁ := by
   obtain ⟨Llen, hLpos, hSpan₀⟩ :=
-    exists_positive_wordTupleSpanTop_of_isNormal_blocks hD₀ hA₀Norm hA₀Sep
+    MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal hA₀Norm hD₀ hA₀Sep
   have hAct0Mem : actionLMatrix WF VA₀ WA₀ ∈ MultiBlockCoupledPentagonLocus F :=
     actionLMatrix_mem_multiBlockCoupledPentagonLocus_of_exact_action VF WF hF hAct₀ hA₀Norm hD₀
       hFmove hLpos hSpan₀

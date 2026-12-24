@@ -13,7 +13,8 @@
     $\Omega=\Phi_{1,1}$: the two uniform diagonal pairs $a=c$ and $b=d$.
     These are the four registers of
     \cite[charge-pair creation]{Schuch2010PEPS}, lines 2534--2558.
-    A comparison with the original six-spin contraction remains separate.
+    The original six-spin contraction is treated in
+    Lemma~\ref{thm:peps_torus_physical_charge_pair_creation}.
 \end{definition}
 
 \begin{lemma}[The diagonal embedding preserves the charge-pair inner product]
@@ -40,7 +41,7 @@
     \label{thm:peps_regular_charge_pair_preparation}
     \lean{TNLean.PEPS.exists_unitary_regularChargePairPreparation}
     \leanok
-    \uses{thm:peps_regular_charge_four_register_inner,lem:peps_unitary_vector_swap}
+    \uses{thm:peps_regular_charge_four_register_inner}
     Let $\chi$ be a unitary irreducible character and $p\in G$.
     There is a unitary $Q$ on the four group registers such that
     $Q\Omega=\Phi_{\chi,p}$.

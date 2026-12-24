@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.CanonicalForm.VirtualSandwich
-import TNLean.MPS.Operator.Unitary.Basic
+module
+
+public import TNLean.MPS.MPU.CanonicalForm.VirtualSandwich
+public import TNLean.MPS.Operator.Unitary.Basic
 
 /-!
 # Unused bond directions
@@ -16,6 +18,8 @@ convention under which two tensors of different bond dimensions are compared in 
 strict equivalence and equivalence (CPSV17, arXiv:1703.09188, Definitions IV.3 and IV.4, lines
 706--724; `docs/paper-gaps/mpu_equivalence_fixed_bond.tex`).
 -/
+
+@[expose] public section
 
 open scoped Matrix
 open Matrix

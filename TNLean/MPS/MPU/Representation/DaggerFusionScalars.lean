@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Representation.DaggerFusionCompatibility
+module
+
+public import TNLean.MPS.MPU.Representation.DaggerFusionCompatibility
 
 /-!
 # The scalars of `prop:zetas` under a double dagger
@@ -51,6 +53,8 @@ remaining step of `eq:inv_omega`, identifying the three-cocycle of the daggered
 fusion tensors at $(g,h,k)$ with $\overline{\omega(k^{-1},h^{-1},g^{-1})}^{\,-1}$ by
 taking the dagger of the two fusion trees, is not proved here.
 -/
+
+@[expose] public section
 
 open MPTensor
 

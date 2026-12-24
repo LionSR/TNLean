@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Filtered.StageCircuit
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Filtered.StageCircuit
 
 /-!
 # Preparation of filtered states by circuits: the steps in the order of a colouring
@@ -20,6 +22,8 @@ disjoint".
   on the number of ancillas, the depth, the number of gates and the error.
 * `CommutingFilters.exists_circuit_of_coloring` — the composed circuit.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody Gevrey Adiabatic QuantumCircuit
 open Set (Icc)
@@ -50,7 +54,7 @@ theorem IsPreparedWithin.mono {V : Type} [Fintype V] [DecidableEq V] {X : V → 
   ⟨A, i₁, i₂, t, k, U, h1.trans ha, h2.trans hT, h3.trans hK, h4⟩
 
 /-- The product `U_{k-1} ⋯ U_1 U_0` of the first `k` steps. -/
-private def stepProduct {N : ℕ} {R : Type*} [Monoid R] (U : Fin N → R) (k : ℕ) : R :=
+def stepProduct {N : ℕ} {R : Type*} [Monoid R] (U : Fin N → R) (k : ℕ) : R :=
   ((List.range k).reverse.map fun n ↦ if h : n < N then U ⟨n, h⟩ else 1).prod
 
 private theorem stepProduct_succ {N : ℕ} {R : Type*} [Monoid R] (U : Fin N → R) {k : ℕ}

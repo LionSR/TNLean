@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalFixedPointPath
-import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
+module
+
+public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalFixedPointPath
+public import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
 
 /-!
 # Exact MPS ground states of the common-space bond interpolation
@@ -13,6 +15,8 @@ The bond dimension of the injective representative is the occupied endpoint
 summand at the endpoints and the full direct sum in the open interval.
 Source: arXiv:1010.3732, Section II.F.2, equation `eq:sym:omega-gamma`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

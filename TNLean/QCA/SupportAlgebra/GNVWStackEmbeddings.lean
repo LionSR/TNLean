@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.QCA.SupportAlgebra.GNVWGroupHomomorphism
+module
+
+public import TNLean.QCA.SupportAlgebra.GNVWGroupHomomorphism
 
 /-!
 # Stacked-chain embeddings for spin chains
@@ -13,6 +15,8 @@ Constructs the canonical commuting isometric embeddings
 `stackRightHom : QuasiLocalAlgebra β →⋆ₐ[ℂ] QuasiLocalAlgebra (α × β)` and proves that their images
 generate the finite-region observables on the stacked chain (GNVW `arXiv:0910.3675v2`, Thm 6).
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder Kronecker Pointwise TensorProduct
 open UniformSpace (Completion)
@@ -87,7 +91,10 @@ section LiftLocal
 variable {γ δ : Type*} [Fintype γ] [DecidableEq γ] [Nonempty γ] [Fintype δ] [DecidableEq δ]
   [Nonempty δ] (f : (Λ : Finset ℤ) → LocalAlgebra γ Λ →⋆ₐ[ℂ] LocalAlgebra δ Λ)
   (hf : ∀ {Λ Γ} (h : Λ ⊆ Γ) A, f Γ (localInclusion h A) = localInclusion h (f Λ A))
-private noncomputable def liftLocalAlgHom :
+
+/-- A compatible family of local homomorphisms gives a homomorphism of the algebras of local
+observables. -/
+noncomputable def liftLocalAlgHom :
     AlgebraicLocalAlgebra γ →⋆ₐ[ℂ] AlgebraicLocalAlgebra δ :=
   algebraicLocalAlgebraLift (fun Λ ↦ (localObservable δ Λ).comp (f Λ))
     fun _ _ h A ↦ by simp [hf h A]
@@ -95,9 +102,11 @@ private lemma liftLocalAlgHom_isometry : Isometry (liftLocalAlgHom f hf) :=
   AddMonoidHomClass.isometry_of_norm _ fun x ↦ x.induction _ fun Λ A ↦ by
     change ‖localObservable δ Λ (f Λ A)‖ = ‖localObservable γ Λ A‖
     rw [norm_localObservable, norm_localObservable, localAlgebra_starAlgHom_norm]
-private noncomputable def liftLocalEmbedding : QuasiLocalAlgebra γ →⋆ₐ[ℂ] QuasiLocalAlgebra δ where
+
+/-- A compatible family of local homomorphisms extends to the quasi-local algebras. -/
+noncomputable def liftLocalEmbedding : QuasiLocalAlgebra γ →⋆ₐ[ℂ] QuasiLocalAlgebra δ where
   __ := Completion.mapRingHom (liftLocalAlgHom f hf).toRingHom
-    (liftLocalAlgHom_isometry f hf).continuous
+    (by exact (liftLocalAlgHom_isometry f hf).continuous)
   commutes' c := by
     change Completion.mapRingHom _ _ ((algebraMap ℂ (AlgebraicLocalAlgebra γ) c :
       AlgebraicLocalAlgebra γ) : Completion (AlgebraicLocalAlgebra γ)) = _
@@ -125,7 +134,9 @@ private lemma liftLocalEmbedding_quasiLocalObservable (Λ : Finset ℤ) (A : Loc
 end LiftLocal
 section StackEmbeddings
 variable (α β : Type*) [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
-private def stackConfigEquiv (Λ : Finset ℤ) : Config (α × β) Λ ≃ Config α Λ × Config β Λ :=
+
+/-- A configuration of a stack of two chains as a pair of configurations. -/
+def stackConfigEquiv (Λ : Finset ℤ) : Config (α × β) Λ ≃ Config α Λ × Config β Λ :=
   ⟨fun c ↦ (fun i ↦ (c i).1, fun i ↦ (c i).2), fun p i ↦ (p.1 i, p.2 i), fun _ ↦ rfl, fun _ ↦ rfl⟩
 noncomputable def stackLocalEquiv (Λ : Finset ℤ) :
     LocalAlgebra (α × β) Λ ≃⋆ₐ[ℂ] Mat (Config α Λ × Config β Λ) :=
@@ -209,8 +220,8 @@ theorem commute_stackLeftHom_stackRightHom (x : QuasiLocalAlgebra α) (y : Quasi
     obtain ⟨Λ, A, rfl⟩ := exists_supportedIn a; obtain ⟨Γ, B, rfl⟩ := exists_supportedIn b
     change Commute (stackLeftHom α β (quasiLocalObservable α Λ A))
       (stackRightHom α β (quasiLocalObservable β Γ B))
-    rw [← quasiLocalObservable_localInclusion α Finset.subset_union_left A,
-      ← quasiLocalObservable_localInclusion β (Finset.subset_union_right (s₁ := Λ)) B,
+    rw [← quasiLocalObservable_localInclusion (fun _ ↦ α) Finset.subset_union_left A,
+      ← quasiLocalObservable_localInclusion (fun _ ↦ β) (Finset.subset_union_right (s₁ := Λ)) B,
       stackLeftHom_obs, stackRightHom_obs, commute_iff_eq, ← map_mul, ← map_mul]
     exact congrArg (quasiLocalObservable (α × β) (Λ ∪ Γ))
       ((EquivLike.injective (stackLocalEquiv α β (Λ ∪ Γ))) <| by

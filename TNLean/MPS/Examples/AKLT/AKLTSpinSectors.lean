@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.AKLT.AKLTOpenPolynomialHamiltonian
+module
+
+public import TNLean.MPS.Examples.AKLT.AKLTOpenPolynomialHamiltonian
 
 /-!
 # Singlet and triplet boundary sectors of the open AKLT chain
@@ -22,6 +24,8 @@ length of the AKLT tensor.
 `2 ≤ N`; the four-dimensional edge-space statement does not cover one site.
 See `docs/paper-gaps/rmp_example_parent_hamiltonian_scope.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

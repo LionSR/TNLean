@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.ProjectorFactorization.ChainLocalizedParts
-import QICLean.ManyBody.Entropy.Filter.Power
-import QICLean.ManyBody.Replica.Symbol.RegionPowerSymbol
-import QICLean.ManyBody.Sites.Twirl
-import QICLean.Spectral.Projection.SpectralCutoff
-import TNLean.MPS.Tensor.VaryingBond.OpenMPS
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.ManyBody.Hamiltonian.GaussianFilter
-import QICLean.ManyBody.Hamiltonian.Chain.ThreeWaySplitting
+module
+
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.ChainLocalizedParts
+public import QICLean.ManyBody.Entropy.Filter.Power
+public import QICLean.ManyBody.Replica.Symbol.RegionPowerSymbol
+public import QICLean.ManyBody.Sites.Twirl
+public import QICLean.Spectral.Projection.SpectralCutoff
+public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.ManyBody.Hamiltonian.GaussianFilter
+public import QICLean.ManyBody.Hamiltonian.Chain.ThreeWaySplitting
 
 /-!
 # The cut-offs `O_L`, `O_R` of Hastings' Lemma 1
@@ -54,6 +56,8 @@ Documented in https://sirui-lu.com/QICLean/paper-gaps/hastings07_filtered_part_l
 * M. B. Hastings, *An area law for one-dimensional quantum systems*, J. Stat. Mech. (2007)
   P08024, arXiv:0705.2024v4, `law16.tex`, appendix, lines 766–842.
 -/
+
+@[expose] public section
 
 open ManyBody (interval mem_interval ChainInteraction)
 open ManyBody (cutLeftSupports cutRightSupports cutBufferSupports cutCommutatorConst

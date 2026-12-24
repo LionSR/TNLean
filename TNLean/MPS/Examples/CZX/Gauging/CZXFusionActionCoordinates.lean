@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.CZX.Gauging.CZXFusionTensors
-import TNLean.MPS.Examples.CZX.Gauging.CZXActionTensors
+module
+
+public import TNLean.MPS.Examples.CZX.Gauging.CZXFusionTensors
+public import TNLean.MPS.Examples.CZX.Gauging.CZXActionTensors
 
 /-!
 # Explicit CZX fusion/action coordinates
@@ -21,6 +23,8 @@ L-symbol or its retained physical scalar. The density-label and Y-orientation
 interpretations are separate questions; see
 `docs/paper-gaps/fbc25_czx_fusion_coordinate_compatibility.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

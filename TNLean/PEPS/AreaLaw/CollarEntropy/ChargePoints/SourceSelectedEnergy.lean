@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceRoughSelection
-import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceRoughBudgetPower
-import TNLean.PEPS.AreaLaw.Collar.Scales.ScannerRoundedAdmissibility
-import TNLean.PEPS.AreaLaw.Scanner.Statuses.SubsystemDimensionScale
-import Mathlib.Analysis.MeanInequalitiesPow
-import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
-import Mathlib.Tactic.NormNum
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+module
+
+public import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceRoughSelection
+public import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceRoughBudgetPower
+public import TNLean.PEPS.AreaLaw.Collar.Scales.ScannerRoundedAdmissibility
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.SubsystemDimensionScale
+public import Mathlib.Analysis.MeanInequalitiesPow
+public import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
+public import Mathlib.Tactic.NormNum
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # Physical selected density and energy for arbitrary scanner exponents
@@ -36,6 +38,8 @@ Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 `scanner:energy-output`, lines 349–397 and 492–533, revision
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open ManyBody (abs_log_card_and_selectedSchmidtEntropy_sub_le designatedSupport
   latticeTruncationRadiusConstant latticeTruncationRadiusConstant_pos)

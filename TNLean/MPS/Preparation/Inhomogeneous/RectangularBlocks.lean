@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.VaryingBond.VaryingBondOBC
-import TNLean.MPS.Preparation.Inhomogeneous.VaryingBondBlocks
-import QICLean.Kraus.RectangularChain
+module
+
+public import TNLean.MPS.Tensor.VaryingBond.VaryingBondOBC
+public import TNLean.MPS.Preparation.Inhomogeneous.VaryingBondBlocks
+public import QICLean.Kraus.RectangularChain
 
 /-!
 # Actual rectangular blocks and their zero padding
@@ -22,6 +24,8 @@ its endpoint bond, whose padding is a corner projection rather than the ambient 
 * arXiv:2307.01696v2, paragraph "Inhomogeneous short-range correlated MPS" and
   Supplemental Material, eq. (S39).
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor
 open scoped BigOperators

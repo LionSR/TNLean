@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
-import TNLean.MPS.Tensor.Defs
-import QICLean.Channel.FixedPoint.Algebra.Algebra
-import QICLean.Channel.KrausMap.KrausMap
+module
+
+public import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
+public import TNLean.MPS.Tensor.Defs
+public import QICLean.Channel.FixedPoint.Algebra.Algebra
+public import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Invariant-projector closure
@@ -28,6 +30,8 @@ is recorded in
 `docs/paper-gaps/cpsv16_projector_closure_canonical_form.tex`.
 -/
 
+@[expose] public section
+
 open scoped Matrix
 
 namespace MPSTensor
@@ -42,46 +46,6 @@ def HasInvariantProjectorClosure {β : Type*} [Fintype β] [DecidableEq β]
     IsOrthogonalProjection P →
     (∀ i : α, P * A i = P * A i * P) →
     ∀ i : α, A i * P = P * A i * P
-
-/-- Relabelling the bond space preserves invariant-projector closure. -/
-theorem HasInvariantProjectorClosure.reindexBond {β β' : Type*}
-    [Fintype β] [DecidableEq β] [Fintype β'] [DecidableEq β']
-    {A : MPTensor α β} (hA : HasInvariantProjectorClosure A) (e : β' ≃ β) :
-    HasInvariantProjectorClosure (fun i ↦ (A i).submatrix e e) := by
-  intro P hP hLeft i
-  let Q : Matrix β β ℂ := P.submatrix e.symm e.symm
-  have hQ : IsOrthogonalProjection Q := by
-    refine ⟨?_, ?_⟩
-    · change (P.submatrix e.symm e.symm)ᴴ = P.submatrix e.symm e.symm
-      rw [Matrix.conjTranspose_submatrix, hP.1.eq]
-    · change P.submatrix e.symm e.symm * P.submatrix e.symm e.symm =
-        P.submatrix e.symm e.symm
-      rw [Matrix.submatrix_mul_equiv, hP.2]
-  have hQLeft : ∀ j, Q * A j = Q * A j * Q := by
-    intro j
-    have hA_sub : A j = ((A j).submatrix e e).submatrix e.symm e.symm := by
-      ext r c; simp
-    calc
-      Q * A j = P.submatrix e.symm e.symm * ((A j).submatrix e e).submatrix e.symm e.symm := by
-        rw [← hA_sub]
-      _ = (P * (A j).submatrix e e).submatrix e.symm e.symm := by
-        rw [Matrix.submatrix_mul_equiv]
-      _ = (P * (A j).submatrix e e * P).submatrix e.symm e.symm :=
-        congrArg (fun M ↦ M.submatrix e.symm e.symm) (hLeft j)
-      _ = (P * (A j).submatrix e e).submatrix e.symm e.symm * P.submatrix e.symm e.symm := by
-        rw [← Matrix.submatrix_mul_equiv _ _ e.symm e.symm e.symm]
-      _ = Q * A j * Q := by
-        rw [← Matrix.submatrix_mul_equiv _ _ e.symm e.symm e.symm, ← hA_sub]
-  have hP_sub : P = Q.submatrix e e := by ext r c; simp [Q]
-  calc
-    (A i).submatrix e e * P = (A i).submatrix e e * Q.submatrix e e := by rw [← hP_sub]
-    _ = (A i * Q).submatrix e e := by rw [Matrix.submatrix_mul_equiv]
-    _ = (Q * A i * Q).submatrix e e := by rw [hA Q hQ hQLeft i]
-    _ = (Q * A i).submatrix e e * Q.submatrix e e := by
-      rw [← Matrix.submatrix_mul_equiv _ _ e e e]
-    _ = Q.submatrix e e * (A i).submatrix e e * Q.submatrix e e := by
-      rw [← Matrix.submatrix_mul_equiv _ _ e e e]
-    _ = P * (A i).submatrix e e * P := by rw [← hP_sub]
 
 /-- Under invariant-projector closure, every invariant orthogonal projection
 reduces all tensor matrices.

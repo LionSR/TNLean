@@ -3,16 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Dimer.TwistedDimerBondRFP
-import TNLean.MPS.Examples.Dimer.TwistedDimerVerticalCF
-import QICLean.Algebra.Matrix.MatrixSingleSpan
-import QICLean.Analysis.Real.ComplexSqrt
-import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-import TNLean.MPS.CanonicalForm.SimpleMPO.Simple
-import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
-import TNLean.MPS.CanonicalForm.VerticalForm.SectorTrace
-import TNLean.MPS.CanonicalForm.PhysicalReindex
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
+module
+
+public import TNLean.MPS.Examples.Dimer.TwistedDimerBondRFP
+public import TNLean.MPS.Examples.Dimer.TwistedDimerVerticalCF
+public import QICLean.Algebra.Matrix.MatrixSingleSpan
+public import QICLean.Analysis.Real.ComplexSqrt
+public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+public import TNLean.MPS.CanonicalForm.SimpleMPO.Simple
+public import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
+public import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
+public import TNLean.MPS.Operator.DensityOperator.ZCL
+public import TNLean.MPS.CanonicalForm.PhysicalReindex
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 
 /-!
 # Simplicity of the exact mixed-Bell bond factor
@@ -53,6 +56,8 @@ fixed-point assertion is made for the rescaled tensor.
 * Project construction provenance:
   `docs/audits/2026-09-05_twisted_dimer_unitary_factorization.md`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 namespace MPOTensor.TwistedDimer
@@ -208,8 +213,8 @@ theorem sigmaDimer_isSimple : IsSimple sigmaDimer := by
         Kraus.evalWord_smul, Matrix.trace_smul, List.length_ofFn, smul_eq_mul,
         ← mul_assoc, ← mul_pow, inv_mul_cancel₀ sigmaDimerNormalizingScalar_ne_zero,
         one_pow, one_mul]
-    · exact MPSTensor.exists_eventually_linearIndependent_of_normalTensor_blocks_not_gaugePhaseEquiv
-        P.basis (fun _ => hB) fun j k hjk => (hjk (Subsingleton.elim j k)).elim
+    · exact MPSTensor.exists_eventually_linearIndependent_of_isNormal
+        P.basis (fun _ => hB.isNormal) fun j k hjk => (hjk (Subsingleton.elim j k)).elim
   · intro j hNil
     have hTransfer := physTraceTransfer_reindex_singleBlock (d := 4) sigmaDimerBasis
     change IsNilpotent (physTraceTransfer B) at hNil

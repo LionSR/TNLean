@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Word.OrderedProduct
-import TNLean.MPS.Tensor.Words.CyclicTrace
-import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
-import TNLean.MPS.FundamentalTheorem.Refinement.Defs
+module
+
+public import QICLean.Algebra.Word.OrderedProduct
+public import TNLean.MPS.Tensor.Words.CyclicTrace
+public import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
+public import TNLean.MPS.FundamentalTheorem.Refinement.Defs
 
 /-!
 # Theorem 4.1, forward direction
@@ -15,6 +17,8 @@ This module constructs the tensor \(C\) from the refinement isometry
 \(W\) in arXiv:1708.00029, lines 735--743. The corrected forward
 implication is proved in `Theorem41ForwardBlockForm`.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -184,35 +188,17 @@ noncomputable def isIrreducibleForm_kraus_isometry [DecidableEq α]
     {ι : Type*} [Fintype ι] (B : MPTensor α (Fin D))
     (W : Matrix ι α ℂ) (hW : Wᴴ * W = 1)
     (hB : IsIrreducibleForm B) :
-    IsIrreducibleForm (fun τ : ι => ∑ σ : α, W τ σ • B σ) := by
-  refine
-    { r := hB.r
-      dim := hB.dim
-      blocks := fun k : Fin hB.r =>
-        fun τ : ι => ∑ σ : α, W τ σ • hB.blocks k σ
-      μ := hB.μ
-      period := hB.period
-      periodic := ?_
-      weight_pos := hB.weight_pos
-      sameMPV := ?_ }
-  · intro k
-    exact isPeriodic_kraus_isometry (B := hB.blocks k) W hW (hB.periodic k)
-  · have hPullbackSame :
-        SameMPV
-          (fun τ : ι => ∑ σ : α, W τ σ • B σ)
-          (fun τ : ι => ∑ σ : α, W τ σ •
-            toTensorFromBlocks (μ := hB.μ) hB.blocks σ) :=
-        sameMPV_sum_smul_ofFn B
-          (toTensorFromBlocks (μ := hB.μ) hB.blocks) W hB.sameMPV
-    have hBlocksSame :
-        SameMPV
-          (fun τ : ι => ∑ σ : α, W τ σ •
-            toTensorFromBlocks (μ := hB.μ) hB.blocks σ)
-          (toTensorFromBlocks (α := ι) (μ := hB.μ)
-            (fun k : Fin hB.r => fun τ : ι => ∑ σ : α, W τ σ • hB.blocks k σ)) :=
-        sameMPV_toTensorFromBlocks_sum_smul_ofFn hB.μ hB.blocks W
-    intro N τ
-    exact (hPullbackSame N τ).trans (hBlocksSame N τ)
+    IsIrreducibleForm (fun τ : ι => ∑ σ : α, W τ σ • B σ) where
+  r := hB.r
+  dim := hB.dim
+  blocks k τ := ∑ σ : α, W τ σ • hB.blocks k σ
+  μ := hB.μ
+  period := hB.period
+  periodic k := isPeriodic_kraus_isometry (B := hB.blocks k) W hW (hB.periodic k)
+  weight_pos := hB.weight_pos
+  sameMPV N τ :=
+    (sameMPV_sum_smul_ofFn B (toTensorFromBlocks (μ := hB.μ) hB.blocks) W hB.sameMPV N τ).trans
+      (by exact sameMPV_toTensorFromBlocks_sum_smul_ofFn hB.μ hB.blocks W N τ)
 
 section Refinable
 
@@ -276,29 +262,6 @@ theorem pRefinementCanonicalization_pullback_of_irreducibleForm
   exact ⟨A, W, isIrreducibleForm_kraus_isometry B W hW hB, hW, hTransfer, hSame⟩
 
 end Refinable
-
-/-- **Theorem 4.1, forward direction (witness-based form).**
-
-If we can produce a witness `A : MPTensor α (Fin D)` for the `p`-refinement of `B`
-satisfying *both* left-canonical normalization (`∑ᵢ Aᵢᴴ · Aᵢ = 1`, so that the
-transfer map `E_A` is a CPTP channel) *and* the channel-level matching
-`E_B = E_{A^{[p]}}`, then `E_B` is `p`-divisible: concretely, it equals
-`(E_A)^p`.
-
-The proof combines the channel-level blocking identity `E_{A^{[p]}} = (E_A)^p`
-(`Kraus.transferMap_block`) with the left-canonical channel property
-`Kraus.isChannel_mapLM`. The bridging from the direct coefficient-level
-`IsPRefinable B p` hypothesis to this witness is handled in
-`isPDivisibleChannel_of_isPRefinable_toTensorFromBlocks` in
-`Theorem41ForwardBlockForm`. -/
-theorem thm_4_1_p_refinement_forward_witness
-    (B : MPTensor α (Fin D)) (p : ℕ)
-    (A : MPTensor α (Fin D))
-    (hA_norm : ∑ i : α, (A i)ᴴ * A i = 1)
-    (hTransferEq : Kraus.mapLM B = Kraus.mapLM (Kraus.block A p)) :
-    IsPDivisibleChannel (Kraus.mapLM B) p :=
-  ⟨Kraus.mapLM A, Kraus.isChannel_mapLM A hA_norm, by
-    rw [hTransferEq, Kraus.transferMap_block]⟩
 
 end Theorem41Forward
 

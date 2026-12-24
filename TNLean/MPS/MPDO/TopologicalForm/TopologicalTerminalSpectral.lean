@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.Projection.EigenvectorProjection
-import QICLean.Algebra.Combinatorics.FinSum
-import TNLean.MPS.MPDO.TopologicalForm.TopologicalDensityDecomposition
+module
+
+public import QICLean.Spectral.Projection.EigenvectorProjection
+public import QICLean.Algebra.Combinatorics.FinSum
+public import TNLean.MPS.MPDO.TopologicalForm.TopologicalDensityDecomposition
+public import TNLean.MPS.MPDO.Vertical.VerticalCompression
 
 /-!
 # Terminal spectral projections in the recursive MPDO form
@@ -25,16 +28,14 @@ by the one-site positivity theorem for the original MPDO.
 
 * `MPOTensor.BNTFusionTensorClause.hasTerminalSpectralProjectorRefinement`:
   a length-independent fusion clause has the all-label spectral refinement.
-* `MPOTensor.terminalSpectralProjectorRefinement_of_isRFPViaTS`: under
-  BNT-refined horizontal form, the theorem makes all spectral
-  choices internally.  This hypothesis is stronger than literal CPSV
-  canonical form.
 
 ## References
 
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   lines 999--1012
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 
@@ -215,8 +216,7 @@ spectral index on a positive chain of length `N + 1`.
 Source: arXiv:1606.00608, lines 1003--1012. -/
 def topologicalSpectralProjectorSucc (H : BNTFusionTensorClause M)
     (hM : IsMPDO M) (N : ℕ) (s : H.TerminalSpectralIndex) :
-    Matrix (Fin (N + 1) → Fin H.verticalRetainedDim)
-      (Fin (N + 1) → Fin H.verticalRetainedDim) ℂ :=
+    Matrix (Fin (N + 1) → H.RetainedIndex) (Fin (N + 1) → H.RetainedIndex) ℂ :=
   Matrix.reindex (H.verticalCopyChainEquiv N).symm
     (H.verticalCopyChainEquiv N).symm
       (Matrix.blockDiagonal' fun p ↦ H.topologicalSpectralProjectorBlock hM p s)
@@ -622,54 +622,3 @@ theorem hasTerminalSpectralProjectorRefinement
     H.topologicalDensityOperatorSucc_eq_sum_terminalSpectralProjector hM N⟩
 
 end MPOTensor.BNTFusionTensorClause
-
-namespace MPOTensor
-
-variable {d D : ℕ}
-
-/-- The BNT fusion clause selected from the renormalization fixed-point
-construction under BNT-refined horizontal form.
-
-Source: arXiv:1606.00608, Theorem 4.14(i),(iii), lines 972--993. -/
-noncomputable def rfpBNTFusionTensorClause (M : MPOTensor d D)
-    (hHorizontal : IsHorizontalCF M) (hM : IsMPDO M)
-    (hRFP : IsRFPViaTS M) : BNTFusionTensorClause M :=
-  Classical.choice
-    (HasBNTFusionTensorClause.of_isRFPViaTS_of_horizontalCF
-      M hHorizontal hM hRFP)
-
-/-- **Terminal spectral projector refinement for a length-independent RFP
-MPDO.**
-
-The fusion clause is fixed under BNT-refined horizontal form by
-`rfpBNTFusionTensorClause M hHorizontal hM hRFP`; no additional fusion clause,
-spectral family, or projector hypothesis is assumed.  Length independence is
-stated on the coefficient family of exactly that RFP-derived clause.  This is
-the present clause-relative representation of the source length-independence
-assumption.
-
-The conclusion supplies the line-999 density decomposition, the line-1001
-factor commutator, and the nonnegative terminal eigenweights with compatible
-all-label orthogonal projectors and their weighted reconstruction.
-
-Source: arXiv:1606.00608, lines 999--1012.  This theorem does not assert the
-commuting nearest-neighbor Hamiltonian or Gibbs-state conclusion beginning at
-line 1013. -/
-theorem terminalSpectralProjectorRefinement_of_isRFPViaTS
-    (M : MPOTensor d D) (hHorizontal : IsHorizontalCF M) (hM : IsMPDO M)
-    (hRFP : IsRFPViaTS M)
-    (hLI : (BNTLabelCoefficientFamily.ofChi
-      (rfpBNTFusionTensorClause M hHorizontal hM hRFP).chi).LengthIndependent) :
-    let H := rfpBNTFusionTensorClause M hHorizontal hM hRFP
-    H.HasTopologicalDensityDecomposition ∧
-      H.HasTopologicalDensityFactorCommutator ∧
-        H.HasTerminalSpectralProjectorRefinement hM := by
-  dsimp only
-  exact ⟨BNTFusionTensorClause.hasTopologicalDensityDecomposition
-      (rfpBNTFusionTensorClause M hHorizontal hM hRFP),
-    BNTFusionTensorClause.hasTopologicalDensityFactorCommutator
-      (rfpBNTFusionTensorClause M hHorizontal hM hRFP),
-    BNTFusionTensorClause.hasTerminalSpectralProjectorRefinement
-      (rfpBNTFusionTensorClause M hHorizontal hM hRFP) hM hLI⟩
-
-end MPOTensor

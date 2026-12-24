@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Real.ExplicitThresholds
-import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.BootstrapParameters
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.Topology.Order.OrderClosed
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import QICLean.ManyBody.Entropy.Typical.CompressedTypicalSiteCoordinates
-import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
-import Mathlib.Tactic.Convert
+module
+
+public import QICLean.Analysis.Real.ExplicitThresholds
+public import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.BootstrapParameters
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+public import Mathlib.Topology.Order.OrderClosed
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import QICLean.ManyBody.Entropy.Typical.CompressedTypicalSiteCoordinates
+public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
+public import Mathlib.Tactic.Convert
 
 /-!
 # Replica limits and entropy absorption in the rectangle bootstrap
@@ -51,6 +53,8 @@ Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 `08-scanner.tex`, `scanner:bootstrap-comparison`, lines 755–769, revision
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 section
 

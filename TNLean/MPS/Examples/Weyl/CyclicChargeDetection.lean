@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Weyl.SevenCyclicObstruction
+module
+
+public import TNLean.MPS.Examples.Weyl.SevenCyclicObstruction
 
 /-!
 # Detecting every noncentral charge at longer degrees
@@ -23,6 +25,8 @@ It also contains the following results.
   `MPSTensor.ShortMomentum.mem_mpvSubmodule_of_cyclic_local_membership`: cyclic closure of global
   Weyl boundary spaces.
 -/
+
+@[expose] public section
 
 open MPTensor
 

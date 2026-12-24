@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Region.EdgeMapSubgraph
-import TNLean.PEPS.Graph.Plaquette.TwoPlaquetteGeometry
-import TNLean.PEPS.Graph.Torus.TorusTranslation
+module
+
+public import TNLean.PEPS.Graph.Region.EdgeMapSubgraph
+public import TNLean.PEPS.Graph.Plaquette.TwoPlaquetteGeometry
+public import TNLean.PEPS.Graph.Torus.TorusTranslation
 
 /-!
 # The actual two-plaquette block at every torus position
@@ -19,12 +21,12 @@ the vertical seam.
 
 Source: SCP10, arXiv:1001.3807, Theorem 6.16, local source lines 2271–2305.
 
-**Scope restriction (finite-torus two-plaquette geometry):** The horizontal
-period is at least four and the vertical period at least three. Every starting
-position is allowed, including either periodic seam. The unrestricted lattice
-statement remains separate; see
-`docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
+**Scope restriction (finite-torus two-plaquette geometry):** The horizontal period is at least
+four and the vertical period at least three. Every starting position is allowed, including
+either periodic seam. See `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -32,10 +34,6 @@ noncomputable section
 namespace TNLean.PEPS
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (3 < width)] [Fact (2 < height)]
-local instance translatedTwoPlaquetteWidthOne : Fact (1 < width) :=
-  ⟨by have := Fact.out (p := 3 < width); omega⟩
-local instance translatedTwoPlaquetteHeightOne : Fact (1 < height) :=
-  ⟨by have := Fact.out (p := 2 < height); omega⟩
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 
@@ -78,7 +76,7 @@ noncomputable def translatedTwoPlaquetteVertexEquiv (v : X) :
     Finset.mem_image_of_mem _ (Finset.mem_univ _)⟩) (by
     constructor
     · intro i j h
-      exact vertex_injective v (congrArg Subtype.val h)
+      exact by exact vertex_injective v (congrArg Subtype.val h)
     · intro x
       obtain ⟨i, _, hi⟩ := Finset.mem_image.mp x.property
       exact ⟨i, Subtype.ext hi⟩)

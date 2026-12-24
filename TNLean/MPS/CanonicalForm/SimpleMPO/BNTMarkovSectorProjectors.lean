@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixAux
-import TNLean.MPS.CanonicalForm.SimpleMPO.BNTMarkovKeyFormula
-import TNLean.MPS.Operator.Simple.HayashiSectorProjector
-import TNLean.MPS.Operator.Simple.SectorEtaOperator
+module
+
+public import QICLean.Algebra.Matrix.MatrixAux
+public import TNLean.MPS.CanonicalForm.SimpleMPO.BNTMarkovKeyFormula
+public import TNLean.MPS.Operator.Simple.HayashiSectorProjector
+public import TNLean.MPS.Operator.Simple.SectorEtaOperator
 
 /-!
 # Normal-sector projectors from quantum-Markov sectors
@@ -65,6 +67,8 @@ the common-weight construction by
 `bntSectorProjection`, `bntSectorProjection_isOrthogonal`,
 `bntSectorProjection_mul_eq_zero`, `sum_bntSectorProjection`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

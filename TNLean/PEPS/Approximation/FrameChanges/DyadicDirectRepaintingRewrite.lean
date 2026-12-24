@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Guides.DyadicFootprintScaling
-import TNLean.PEPS.Approximation.Guides.DyadicPatchRewriteGates
-import TNLean.PEPS.Approximation.Guides.DyadicSampledGuides
-import TNLean.PEPS.Approximation.FrameChanges.GuideFrameRewrite
+module
+
+public import TNLean.PEPS.Approximation.Guides.DyadicFootprintScaling
+public import TNLean.PEPS.Approximation.Guides.DyadicPatchRewriteGates
+public import TNLean.PEPS.Approximation.Guides.DyadicSampledGuides
+public import TNLean.PEPS.Approximation.FrameChanges.GuideFrameRewrite
 
 /-!
 # The direct repainting of a square as a small-patch rewrite
@@ -40,6 +42,8 @@ the nine blocks around `S`, in the two guides.
   repainting by one small-patch rewrite (lines 507–527); Lemma 6.3 `lem:small-rewrite`,
   `05-frames.tex`, lines 188–218.
 -/
+
+@[expose] public section
 
 open Set Metric Filter Topology
 

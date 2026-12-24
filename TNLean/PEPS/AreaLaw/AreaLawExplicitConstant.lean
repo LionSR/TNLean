@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.TwoFamilyAssembly
-import TNLean.PEPS.AreaLaw.RectangularSpecialization
-import TNLean.PEPS.AreaLaw.RegionalStates.Regions.TheoremStatements
-import QICLean.ManyBody.Entropy.PlaneBoundaryEntropy
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import TNLean.PEPS.AreaLaw.CollarEntropy.CollarInformation.PhysicalCollarInformation
-import TNLean.PEPS.AreaLaw.AmplificationProof
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.TwoFamilyAssembly
+public import TNLean.PEPS.AreaLaw.RectangularSpecialization
+public import TNLean.PEPS.AreaLaw.RegionalStates.Regions.TheoremStatements
+public import QICLean.ManyBody.Entropy.PlaneBoundaryEntropy
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.PEPS.AreaLaw.CollarEntropy.CollarInformation.PhysicalCollarInformation
+public import TNLean.PEPS.AreaLaw.AmplificationProof
 
 /-!
 # The two-dimensional area law with an explicit constant
@@ -42,11 +44,13 @@ depend on `q, R, J, Δ`, the domain, the Hamiltonian, the state or the cut.
   `10-geometry.tex`, lines 803–857. Source revision:
   `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 
-The explicit constant is recorded in `docs/notes/arealaw2d_explicit_constant.tex`
+The explicit constant is recorded in `gapped-2d-notes/arealaw2d_explicit_constant.tex`
 (Section `sec:top`).
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 section BoundaryTheoremFromTwoFamilies
 
@@ -97,7 +101,7 @@ Proposition 9.5 and the transport constants `c₀, Cent, eent, Cen, een`:
 and the constant is `uniformAreaLawConstantOf q C₂ C₃ = c_D log q + c_M c_D / 2` with
 `c_D = max C₃ 0` and `c_M = max C₂ 0`. The source asserts only that a constant exists.
 Source: proof of Theorem 1.1, `10-geometry.tex`, lines 803–857; the constant is tabulated in
-`docs/notes/arealaw2d_explicit_constant.tex`, Section `sec:top`. -/
+`gapped-2d-notes/arealaw2d_explicit_constant.tex`, Section `sec:top`. -/
 noncomputable def uniformAreaLawConstantAt (q R : ℕ) (J Δ Cbox c₀ Cent eent Cen een : ℝ) :
     ℝ :=
   let C₀ := max (sublinearCollarConstant q J Δ Cbox) 1
@@ -112,7 +116,7 @@ noncomputable def uniformAreaLawConstantAt (q R : ℕ) (J Δ Cbox c₀ Cent eent
 /-- The constant of Theorem 1.1 at the safe-box constant
 `Cbox = Scan.physicalBoxConstantExplicit q R J Δ c₀ Cent eent Cen een` of Proposition 9.5:
 `uniformAreaLawConstantAt` at this `Cbox`. Source: proof of Theorem 1.1, `10-geometry.tex`,
-lines 803–857; the constant is tabulated in `docs/notes/arealaw2d_explicit_constant.tex`,
+lines 803–857; the constant is tabulated in `gapped-2d-notes/arealaw2d_explicit_constant.tex`,
 Section `sec:top`. -/
 noncomputable def uniformAreaLawConstantExplicit (q R : ℕ) (J Δ c₀ Cent eent Cen een : ℝ) :
     ℝ :=
@@ -173,7 +177,7 @@ hypotheses of Theorem 1.1, the only remaining input is the transport bound at co
 `0 < c₀`; these constants are universal and do not depend on `q, R, J, Δ`, and
 `Scan.CollarScan.finiteFamilyTransportBound_explicit` supplies explicit values. Source: proof
 of Theorem 1.1, `10-geometry.tex`, lines 803–857; the constant is tabulated in
-`docs/notes/arealaw2d_explicit_constant.tex`, Section `sec:top`. -/
+`gapped-2d-notes/arealaw2d_explicit_constant.tex`, Section `sec:top`. -/
 theorem uniformAreaLaw_explicit (q R : ℕ) (hq : 1 ≤ q) {J Δ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ)
     {c₀ Cent eent Cen een : ℝ} (hc₀ : 0 < c₀)
     (htr : Scan.CollarScan.FiniteFamilyTransportBound c₀ Cent eent Cen een) :
@@ -190,7 +194,7 @@ theorem uniformAreaLaw_explicit (q R : ℕ) (hq : 1 ≤ q) {J Δ : ℝ} (hJ : 0 
 /-- The constant of Theorem 1.1 as a closed-form function of `q, R, J, Δ` alone:
 `uniformAreaLawConstantExplicit` at the explicit transport constants of the companion
 library. Source: proof of Theorem 1.1, `10-geometry.tex`, lines 803–857; the constant is
-tabulated in `docs/notes/arealaw2d_explicit_constant.tex`, Section `sec:top`. -/
+tabulated in `gapped-2d-notes/arealaw2d_explicit_constant.tex`, Section `sec:top`. -/
 noncomputable def uniformAreaLawConstantClosed (q R : ℕ) (J Δ : ℝ) : ℝ :=
   uniformAreaLawConstantExplicit q R J Δ TensorPower.ReplicaTransport.transportThreshold
     TensorPower.ReplicaTransport.transportEntropyConst
@@ -206,7 +210,7 @@ at most this constant times the number of cut edges.
 This is an auxiliary result with no hypothesis beyond those of Theorem 1.1
 (`00-introduction.tex`, lines 39–53), which asserts only that a constant exists;
 `uniformAreaLaw` is that statement. Source: proof of Theorem 1.1, `10-geometry.tex`,
-lines 803–857; the constant is tabulated in `docs/notes/arealaw2d_explicit_constant.tex`,
+lines 803–857; the constant is tabulated in `gapped-2d-notes/arealaw2d_explicit_constant.tex`,
 Section `sec:top`. -/
 theorem uniformAreaLaw_closed (q R : ℕ) (hq : 1 ≤ q) {J Δ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ) :
     0 ≤ uniformAreaLawConstantClosed q R J Δ ∧

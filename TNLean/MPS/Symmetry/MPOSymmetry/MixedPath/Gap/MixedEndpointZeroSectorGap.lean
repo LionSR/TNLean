@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointActiveHamiltonian
-import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenRangeComparison
-import QICLean.Spectral.Gap.IsometricConjugationGap
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointActiveHamiltonian
+public import TNLean.MPS.ParentHamiltonian.Gap.BlockParentGap
+public import QICLean.Spectral.Gap.IsometricConjugationGap
 
 /-!
 # The zero second-sector comparator and its intrinsic open gap
@@ -26,6 +28,8 @@ Source: arXiv:2203.12563, Section 5, lines 1690–1692; the ordinary open-gap
 input is the one-site-injective two-site parent theorem developed from
 Nachtergaele, arXiv:cond-mat/9410110, Theorem 2.1.
 -/
+
+@[expose] public section
 
 open scoped Matrix InnerProductSpace BigOperators ComplexOrder
 
@@ -202,9 +206,9 @@ theorem exists_mixedEndpointActiveHamiltonian_zeroSector_uniform_gap
     rintro ⟨a, κ, e⟩
     exact isEmptyElim a
   · let : NeZero D₀ := ⟨hD₀⟩
-    obtain ⟨W, hW, δ, hδ, hGap⟩ :=
-      exists_hamiltonian_parentChainInteraction_two_uniform_gap_of_isInjective A₀ hA₀
-    refine ⟨W, hW, δ, hδ, fun N hWN μ hμ ↦ hGap (N + 1 + 1) hWN μ ?_⟩
+    obtain ⟨δ, hδ, hGap⟩ := exists_hamiltonian_parentChainInteraction_gap_of_isNBlkInjective
+      one_pos (Kraus.isNBlkInjective_one_of_isInjective hA₀) (le_refl 2)
+    refine ⟨2, le_rfl, δ, hδ, fun N hWN μ hμ ↦ hGap (N + 1 + 1) hWN μ ?_⟩
     let U := mixedEndpointZeroSectorActiveEquiv D₀ N
     have hconj : U.toLinearEquiv.conj
         (mixedEndpointActiveHamiltonian A₀ emptyEndpointTensor N) =

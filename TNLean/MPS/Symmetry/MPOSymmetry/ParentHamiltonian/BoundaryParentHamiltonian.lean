@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.ParentHamiltonian.BoundaryParentCommutation
-import TNLean.MPS.Operator.Boundary.BoundaryCut
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
-import TNLean.MPS.Operator.Boundary.BlockBoundarySelector
-import TNLean.MPS.Operator.Boundary.DualRepresentationAdjointBoundary
-import TNLean.MPS.Operator.Boundary.BlockSumAdjointBoundary
-import TNLean.MPS.Operator.PairAlphabet
-import QICLean.Kraus.BlockingTransfer
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.ParentHamiltonian.BoundaryParentCommutation
+public import TNLean.MPS.Operator.Boundary.BoundaryCut
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+public import TNLean.MPS.Operator.Boundary.BlockBoundarySelector
+public import TNLean.MPS.Operator.Boundary.DualRepresentationAdjointBoundary
+public import TNLean.MPS.Operator.Boundary.BlockSumAdjointBoundary
+public import TNLean.MPS.Operator.PairAlphabet
+public import QICLean.Kraus.BlockingTransfer
 
 /-!
 # Periodic canonical parents for arbitrary-boundary MPO symmetries
@@ -76,6 +78,8 @@ commutation theorem.
   physical star-representation hypothesis explicit. It does not construct a
   weak Hopf algebra or identify a weak-Hopf-averaged interaction.
 -/
+
+@[expose] public section
 
 section
 

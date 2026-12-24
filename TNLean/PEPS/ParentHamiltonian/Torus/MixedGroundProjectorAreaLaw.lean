@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.SpecialFunctions.Log.Base
-import QICLean.Analysis.Projection.CoordinateRangeProjector
-import QICLean.Analysis.Support.InverseSandwich
-import QICLean.Channel.PartialTrace.MarginalSupportAbsorption
-import QICLean.Channel.Twirl.ComplementaryWeylTwirl
-import QICLean.Entropy.StrongSubadditivity.UnnormalizedStrongSubadditivity
-import TNLean.PEPS.ParentHamiltonian.Regular.RegionEntanglementBound
-import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentGroundSpace
-import TNLean.PEPS.ParentHamiltonian.Torus.TorusSectorSupport
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import QICLean.Analysis.Projection.CoordinateRangeProjector
+public import QICLean.Analysis.Support.InverseSandwich
+public import QICLean.Channel.PartialTrace.MarginalSupportAbsorption
+public import QICLean.Channel.Twirl.ComplementaryWeylTwirl
+public import QICLean.Entropy.StrongSubadditivity.UnnormalizedStrongSubadditivity
+public import TNLean.PEPS.ParentHamiltonian.Regular.RegionEntanglementBound
+public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentGroundSpace
+public import TNLean.PEPS.ParentHamiltonian.Torus.TorusSectorSupport
 
 /-!
 # Mixed ground-projector area laws and exact Gram-inverse projector
@@ -30,6 +32,8 @@ Source: `docs/formalization/g-injective-mixed-projector-area-law.md`,
 SCP10 (arXiv:1001.3807, Theorems 5.5, 5.7, 5.9, Corollary 6.10), and
 CPSV21 (arXiv:2011.12127, Section II.A.3).
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 open scoped BigOperators Matrix ComplexOrder MatrixOrder Kronecker
@@ -600,9 +604,6 @@ section RegularTorusInteriorRectangle
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 local notation "X" => TorusVertex width height
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {d : ℕ}

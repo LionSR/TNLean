@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentFiveRegionResidual
-import QICLean.Analysis.Order.LowEnergyPerturbation
-import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
-import Mathlib.Algebra.Order.Floor.Semiring
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.GCongr
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentFiveRegionResidual
+public import QICLean.Analysis.Order.LowEnergyPerturbation
+public import QICLean.Analysis.Parameter.SpectralWindowPrecision
+public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+public import Mathlib.Algebra.Order.Floor.Semiring
+public import Mathlib.Tactic.GCongr
 
 /-!
 # Buffered original low-energy targets at an independent clipping threshold
@@ -44,6 +46,8 @@ The fixed-bandwidth scalar theorem discharges its explicit residual budget.
 There is no assumption on a global spectral gap.
 -/
 
+@[expose] public section
+
 section
 
 open ManyBody (interval)
@@ -53,28 +57,6 @@ open scoped BigOperators ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 namespace TNLean.MPS.AreaLaw
 
 open Matrix
-
-/-- The ceiling budget when the centered ground energy lies in `[0,4]`.
-The constants are those of the physical five-region normalization.
-ALVV, arXiv:1602.08828v2, `lem:hard-trunc`, lines 955–968. -/
-private theorem five_region_spectral_window_budget
-    (E0 eta xi w delta : ℝ) (hE0 : 0 ≤ E0) (hE04 : E0 ≤ 4)
-    (heta : 0 ≤ eta) (hxi : 0 < xi) (hxi1 : xi ≤ 1)
-    (hw : 0 ≤ w) (hdelta : 0 ≤ delta)
-    (hsmall : 2 * (6 + eta) * xi ≤ delta * w ^ 2) :
-    (⌈(E0 + eta) / (2 * xi)⌉₊ : ℝ) * (xi + xi) ^ 2 ≤
-      delta * (w + xi) ^ 2 := by
-  have hc := (Nat.ceil_lt_add_one (div_nonneg (add_nonneg hE0 heta)
-    (by positivity : 0 ≤ 2 * xi))).le
-  calc
-    _ ≤ ((E0 + eta) / (2 * xi) + 1) * (xi + xi) ^ 2 :=
-      mul_le_mul_of_nonneg_right hc (sq_nonneg _)
-    _ = 2 * (E0 + eta) * xi + 4 * xi ^ 2 := by field_simp; ring
-    _ ≤ 2 * (6 + eta) * xi := by
-      nlinarith only [mul_nonneg hxi.le (sub_nonneg.mpr hxi1),
-        mul_nonneg (sub_nonneg.mpr hE04) hxi.le]
-    _ ≤ delta * w ^ 2 := hsmall
-    _ ≤ delta * (w + xi) ^ 2 := by gcongr; linarith only [hxi]
 
 /-- Actual buffered targets at an arbitrary nonnegative error under a common
 explicit scalar residual budget. All spectral and ground data are derived
@@ -188,7 +170,7 @@ theorem exists_five_region_independent_low_energy_targets_of_residual_budget_at_
     have hxi : 0 < xi := by positivity
     have hsmallc : 2 * (6 + c) * xi ≤ delta * w ^ 2 :=
       (mul_le_mul_of_nonneg_right (by linarith only [hce]) hxi.le).trans hsmall
-    have hbudget := five_region_spectral_window_budget E0 c xi w delta hE0 hE04
+    have hbudget := Real.spectral_window_budget_bound E0 c xi w delta hE0 hE04
       hc hxi hxi1 hw.le hdelta hsmallc
     obtain ⟨m, hm0, hmc, hbm⟩ : ∃ m : ℝ, m ≤ 0 ∧ m < E0 + c ∧
         (⌈((E0 + c) - m) / (2 * xi)⌉₊ : ℝ) * (xi + xi) ^ 2 ≤

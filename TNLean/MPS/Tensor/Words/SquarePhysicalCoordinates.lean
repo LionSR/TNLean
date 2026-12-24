@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Physical.PhysicalRotation
-import TNLean.MPS.Tensor.Words.OneSidedInverse
-import QICLean.Algebra.Matrix.MatrixSingleSpan
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+module
+
+public import TNLean.MPS.Tensor.Physical.PhysicalRotation
+public import TNLean.MPS.Tensor.Words.OneSidedInverse
+public import QICLean.Algebra.Matrix.MatrixSingleSpan
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 /-!
 # Invertible physical coordinates on an injective square support
@@ -17,6 +19,8 @@ physical changes at the finitely many boundary sites of the extended
 endpoint chains in arXiv:2203.12563, Section 5, lines 1690–1692.
 No uniform many-body gap follows from this algebraic coordinate change alone.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

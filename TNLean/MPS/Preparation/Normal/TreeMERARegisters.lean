@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.SpecialFunctions.Log.Base
-import TNLean.MPS.Preparation.Normal.DepthLogBound
-import TNLean.MPS.Preparation.Normal.LogDepthPreparation
-import TNLean.MPS.Preparation.Circuit.RemainderBlocks
-import TNLean.MPS.Preparation.Tree.UnequalMERA
-import TNLean.MPS.Preparation.Tree.PolarMerge
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import TNLean.MPS.Preparation.Normal.DepthLogBound
+public import TNLean.MPS.Preparation.Normal.LogDepthPreparation
+public import TNLean.MPS.Preparation.Circuit.RemainderBlocks
+public import TNLean.MPS.Preparation.Tree.UnequalMERA
+public import TNLean.MPS.Preparation.Tree.PolarMerge
 
 /-!
 # Normal MPS as finite-range MERA at every chain length
@@ -43,6 +45,8 @@ for all sufficiently long chains. See
 * arXiv:2307.01696, eqs. (5), (10) and (16), Lemma 1'(i), paragraphs "The tree-RG circuit" and
   "Connection to MERA", and Supplemental Material, proof of Theorem 1.
 -/
+
+@[expose] public section
 
 open MPTensor
 

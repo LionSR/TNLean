@@ -3,19 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2
-import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Adjoint
-import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Assembled
-import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Defect
-import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Exact
-import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Instance
-import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2NonSplit
-import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Split
-import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Unitary
-import TNLean.MPS.Examples.Z2Z2.KleinSymmetry
-import TNLean.MPS.Examples.Z2Z2.KleinSymmetryAnomaly
-import TNLean.MPS.Examples.Z2Z2.Z2Z2AnomalyClass
-import TNLean.MPS.Examples.Z2Z2.Z2Z2BlockedAnomaly
+module
+
+public import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2
+public import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Adjoint
+public import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Assembled
+public import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Defect
+public import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Exact
+public import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Instance
+public import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2NonSplit
+public import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Split
+public import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Unitary
+public import TNLean.MPS.Examples.Z2Z2.KleinSymmetry
+public import TNLean.MPS.Examples.Z2Z2.KleinSymmetryAnomaly
+public import TNLean.MPS.Examples.Z2Z2.Z2Z2AnomalyClass
+public import TNLean.MPS.Examples.Z2Z2.Z2Z2BlockedAnomaly
 
 /-!
 # Anomalous `ℤ₂ × ℤ₂` symmetries

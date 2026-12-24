@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.DependentBlockDiagonal
-import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
-import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
+module
+
+public import QICLean.Algebra.Matrix.DependentBlockDiagonal
+public import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
+public import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
 
 /-!
 # Virtual compression to a flattened sector block
@@ -24,6 +26,8 @@ The construction is the blockwise virtual corner from arXiv:1606.00608,
 Section 2.3, equation `II_Aiplusk1`, lines 195--219. Appendix C.2, Case I,
 lines 1374--1450 and 1571--1619 is an application.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

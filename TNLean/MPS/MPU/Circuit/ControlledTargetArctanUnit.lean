@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.ControlledTargetArctanFixedPoint
+module
+
+public import TNLean.MPS.MPU.Circuit.ControlledTargetArctanFixedPoint
 
 /-!
 # Rounding bound for fixed-point arctangent on the unit interval
@@ -17,6 +19,8 @@ thirteen units in the last place.
 Source: the angle calculation in Proposition `prop:controlled-approx`
 of `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`.
 -/
+
+@[expose] public section
 
 namespace MPUCircuit
 

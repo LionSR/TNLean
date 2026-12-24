@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.Interval.MinimalIntervalRootColumns
+module
+
+public import TNLean.MPS.MPU.Circuit.Interval.MinimalIntervalRootColumns
 
 /-!
 # Registers for the complete circuit, including one-site chains
@@ -20,6 +22,8 @@ physical action and exact auxiliary erasure, including the scalar phase.
 See `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, §5; the arbitrary
 two-qudit gate model is specified in arXiv:2508.08160, local `main.tex`, line 820.
 -/
+
+@[expose] public section
 
 open MPSTensor MPSPreparation QuantumCircuit
 

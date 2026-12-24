@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.TupleEquiv
-import TNLean.MPS.Examples.Cluster.Cluster
-import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
+module
+
+public import QICLean.Algebra.Combinatorics.TupleEquiv
+public import TNLean.MPS.Examples.Cluster.Cluster
+public import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
 
 /-!
 # Cluster-state stabilizer parent Hamiltonian
@@ -60,6 +62,8 @@ source's matrices.
 * Cirac--Pérez-García--Schuch--Verstraete 2021, arXiv:2011.12127,
   lines 2364--2369 (the tensor).
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.Definitions
-import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
+module
+
+public import TNLean.MPS.CanonicalForm.Definitions
+public import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
 
 /-!
 # Literal CPSV canonical form under physical relabeling
@@ -27,6 +29,8 @@ preserves normal tensors and the retained-block reconstruction of literal CPSV c
 
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1606.00608, Section 2.3.
 -/
+
+@[expose] public section
 
 open MPTensor
 

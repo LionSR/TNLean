@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Refinement.RectRankTwoCompression
+module
+
+public import TNLean.MPS.FundamentalTheorem.Refinement.RectRankTwoCompression
 
 /-!
 # Rectangular rank-at-most-three compression
@@ -34,6 +36,8 @@ normalizations, and invertible left-right equivalence helpers shared with
 (minors and transpose duality hold for all `m, n`); see
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
+
+@[expose] public section
 
 open Module (finrank)
 open Submodule (finrank_mono mem_map mem_map_of_mem)
@@ -106,33 +110,6 @@ theorem compressed_transpose_rect {m n a b : ℕ} {S : Submodule ℂ (Matrix (Fi
   refine ⟨dotAnn W, dotAnn V, by omega, by omega, fun M hM y hy v hv => ?_⟩
   rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, Matrix.transpose_transpose]
   exact hy (M *ᵥ v) (hComp M hM v hv)
-
-/-- A rectangular complex matrix whose `2 × 2` minors all vanish has rank at most `1`.
-Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
-theorem finrank_range_le_one_of_two_minor {p q : ℕ} {M : Matrix (Fin p) (Fin q) ℂ}
-    (hMin : ∀ i₁ i₂ : Fin p, ∀ j₁ j₂ : Fin q,
-      M i₁ j₁ * M i₂ j₂ - M i₁ j₂ * M i₂ j₁ = 0) :
-    finrank ℂ (range M.mulVecLin) ≤ 1 := by
-  by_cases hM0 : M = 0
-  · rw [hM0, Matrix.mulVecLin_zero, LinearMap.range_zero, finrank_bot]; exact Nat.zero_le _
-  obtain ⟨i₀, j₀, hMij⟩ : ∃ i₀ : Fin p, ∃ j₀ : Fin q, M i₀ j₀ ≠ 0 := by_contra fun h => hM0 <| by
-    push Not at h; exact Matrix.ext h
-  set w : Fin p → ℂ := M *ᵥ Pi.single j₀ 1
-  refine (finrank_mono (show range M.mulVecLin ≤ ℂ ∙ w by
-    rintro _ ⟨v, rfl⟩
-    rw [show v = ∑ j : Fin q, v j • Pi.single j (1 : ℂ) from funext fun a => by
-      simp [Finset.sum_apply, Pi.single_apply], map_sum]
-    refine Submodule.sum_mem _ fun j _ => by
-      rw [map_smul]; refine Submodule.smul_mem _ _ (Submodule.mem_span_singleton.mpr
-        ⟨M i₀ j / M i₀ j₀, funext fun i => ?_⟩)
-      change M i₀ j / M i₀ j₀ * (M *ᵥ Pi.single j₀ 1) i = (M *ᵥ Pi.single j 1) i
-      simp only [Matrix.mulVec_single_one, Matrix.col_apply]
-      exact mul_left_cancel₀ hMij (by
-        rw [mul_comm (M i₀ j₀), mul_assoc, mul_comm (M i j₀), ← mul_assoc,
-          div_mul_cancel₀ _ hMij]; linear_combination -(hMin i₀ i j₀ j)))).trans
-    (by rw [finrank_span_singleton fun h0 => hMij (by
-      simpa [w, Matrix.mulVec_single_one] using congrFun h0 i₀)])
 
 private theorem det2_quad {V : Type*} [AddCommGroup V] [Module ℂ V] (a b c d : V →ₗ[ℂ] ℂ)
     (x y : V) : ∃ c0 c1 c2 : ℂ, ∀ t : ℂ,

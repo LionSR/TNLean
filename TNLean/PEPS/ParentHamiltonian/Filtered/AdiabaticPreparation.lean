@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Filtered.StagedPath
-import QICLean.ManyBody.Dynamics.LocalizedPath
-import QICLean.Spectral.Adiabatic.Sequential
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Filtered.StagedPath
+public import QICLean.ManyBody.Dynamics.LocalizedPath
+public import QICLean.Spectral.Adiabatic.Sequential
 
 /-!
 # Adiabatic preparation with localized Hamiltonians
@@ -26,6 +28,8 @@ The evolution is written in the rescaled time `s = t/τ ∈ [0, 1]`.
 * `CommutingFilters.localTerms`, `CommutingFilters.localizedHamiltonian` — Eq. (7).
 * `CommutingFilters.exists_adiabatic_preparation` — the error of the algorithm.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody Gevrey Adiabatic
 open scoped ComplexOrder Matrix.Norms.L2Operator

@@ -3,11 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Gap.Filtration.SparseGroupedOpenGap
-import QICLean.ManyBody.Hamiltonian.Martingale.AbstractCriterion
-import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenFiniteRangeKnabeGap
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockDiagonalNormalization
-import TNLean.MPS.ParentHamiltonian.Gap.PrimitiveBlockGap
+module
+
+public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.SparseGroupedOpenGap
+public import QICLean.ManyBody.Hamiltonian.Martingale.AbstractCriterion
+public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenFiniteRangeKnabeGap
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockDiagonalNormalization
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
+public import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.BlockIntervalDefectDecay
+public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.WholeIncrementSpectatorTransport
 
 /-!
 # Prescribed gaps for long canonical open-chain interactions
@@ -24,6 +29,8 @@ arXiv:cond-mat/9410110, Theorem 2.1(ii), lines 1131--1136, and Section 6,
 Lemma `commutation` (ii), lines 2443--2464. The interaction range increases
 with the prescribed lower bound. No improvement at a fixed range is asserted.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -138,7 +145,6 @@ theorem hamiltonian_parentChainInteraction_gap_of_sparse_grouped_and_terminal
         (hKernel _ (by simpa only [hKL] using hpM)), hSuffix]
     exact hDefect L hLp K q hq
 
-
 /-- For inequivalent primitive blocks, the canonical open-chain gap tends to
 one at sufficiently large even interaction ranges, uniformly over every
 chain length at least the interaction range. This follows from Nachtergaele,
@@ -150,8 +156,7 @@ theorem eventually_toTensorFromBlocks_hamiltonian_parentChainInteraction_gap_ge_
     (hμ : ∀ j, μ j ≠ 0)
     (ρ : ∀ j, Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
     (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (A j) (ρ j)) (hρ : ∀ j, (ρ j).PosDef)
-    (hDistinct : ∀ i j, i ≠ j → ∀ h : dim j = dim i,
-      ¬ GaugePhaseEquiv (h ▸ A j) (A i))
+    (hDistinct : BlocksNotGaugePhaseEquiv A)
     {η : ℝ} (hη : 0 < η) (hηone : η < 1) :
     ∀ᶠ p : ℕ in atTop, ∀ N : ℕ, 2 * p ≤ N →
       ∀ z : ℂ, Module.End.HasEigenvalue (Matrix.toEuclideanLin
@@ -180,17 +185,18 @@ theorem eventually_toTensorFromBlocks_hamiltonian_parentChainInteraction_gap_ge_
       rw [hεsqrt]
       nlinarith only [hη, hηone]
     linarith only [hcoef, hεsmall, hκone, mul_nonneg (sub_nonneg.mpr hκone) hε.le]
-  obtain ⟨L₀, _, hKernel⟩ :=
-    exists_ker_hamiltonian_parentChainInteraction_toTensorFromBlocks_eq_map_groundSpace
-      μ A hμ ρ hP hρ hDistinct
+  obtain ⟨S, hS, hSpan⟩ := exists_positive_wordTupleSpanTop_of_isNormal
+    (fun j ↦ isNormal_of_hasComplementaryFixedPointGap_with_posDef (hP j) (hρ j))
+    (fun j ↦ NeZero.pos _) hDistinct
   obtain ⟨L₁, hDefect⟩ := Filter.eventually_atTop.1
     (eventually_toTensorFromBlocks_projector_defect_le μ A hμ ρ hP hρ hDistinct hε)
-  filter_upwards [eventually_ge_atTop (max L₀ (max L₁ 1))] with p hp
+  filter_upwards [eventually_ge_atTop (max (S + 1) (max L₁ 1))] with p hp
   have hp0 : 0 < p := by omega
   have hK : ∀ n, 2 * p ≤ n →
       LinearMap.ker (Matrix.toEuclideanLin (parentChainInteraction B (2 * p) n).hamiltonian) =
           ((groundSpace B n).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) :=
-    fun n hn => hKernel (2 * p) n (by omega) hn
+    fun n hn ↦ ker_hamiltonian_parentChainInteraction_toTensorFromBlocks_eq_of_wordTupleSpanTop
+      μ A hμ hS hSpan (by omega) hn
   have hD : ∀ L, p ≤ L → ∀ K Q, 0 < Q →
       ‖((groundSpace B (K + L + Q)).map (WithLp.linearEquiv 2 ℂ
           _).symm.toLinearMap).starProjection -
@@ -227,17 +233,16 @@ theorem eventually_toTensorFromBlocks_hamiltonian_parentChainInteraction_gap_ge_
     {r : ℕ} {dim : Fin r → ℕ} [Nonempty α] [∀ j, NeZero (dim j)]
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     (hμ : ∀ j, μ j ≠ 0) (hNormal : ∀ j, Kraus.IsNormal (A j))
-    (hDistinct : ∀ i j, i ≠ j → ∀ h : dim j = dim i,
-      ¬ GaugePhaseEquiv (h ▸ A j) (A i))
+    (hDistinct : BlocksNotGaugePhaseEquiv A)
     {η : ℝ} (hη : 0 < η) (hηone : η < 1) :
     ∀ᶠ p : ℕ in atTop, ∀ N : ℕ, 2 * p ≤ N →
       ∀ z : ℂ, Module.End.HasEigenvalue (Matrix.toEuclideanLin
         (parentChainInteraction (toTensorFromBlocks (μ := μ) A) (2 * p) N).hamiltonian)
           z → z = 0 ∨ ((1 - η : ℝ) : ℂ) ≤ z := by
-  obtain ⟨B, ρ, hP, hρ, hGS, hDistinctB⟩ :=
-    exists_hasComplementaryFixedPointGap_family_of_isNormal A hNormal hDistinct
+  obtain ⟨B, ρ, hP, hρ, hGauge, hGS⟩ :=
+    exists_hasComplementaryFixedPointGap_family_of_isNormal A hNormal
   filter_upwards [eventually_toTensorFromBlocks_hamiltonian_parentChainInteraction_gap_ge_one_sub
-    μ B hμ ρ hP hρ hDistinctB hη hηone] with p hp
+    μ B hμ ρ hP hρ (hDistinct.of_gaugePhaseEquiv hGauge) hη hηone] with p hp
   intro N hN
   rw [parentChainInteraction_eq_of_groundSpace_eq
     (groundSpace_toTensorFromBlocks_eq_of_block_groundSpace_eq μ μ A B hμ hμ

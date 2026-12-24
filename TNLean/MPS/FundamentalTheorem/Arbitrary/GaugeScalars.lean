@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Periodic.PhaseClasses
-import TNLean.MPS.FundamentalTheorem.Arbitrary.BlockPermutation
+module
+
+public import TNLean.MPS.FundamentalTheorem.Periodic.PhaseClasses
+public import TNLean.MPS.FundamentalTheorem.Arbitrary.BlockPermutation
 
 /-!
 # The gauge scalars of admissible, normal and periodic blocks
@@ -53,6 +55,8 @@ of the fundamental theorem for canonical forms.
 * Cirac, Pérez-García, Schuch, Verstraete, arXiv:1606.00608 (canonical forms); Molnár, Ge,
   Schuch, Cirac, arXiv:1706.07329 (the same form for canonical forms of matrix product states).
 -/
+
+@[expose] public section
 
 open MPTensor
 

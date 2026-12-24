@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
-import Mathlib.Data.Matrix.Basis
-import QICLean.Algebra.Combinatorics.FinSumPermutation
-import QICLean.Algebra.Matrix.MatrixSingleSpan
-import QICLean.Channel.KrausMap.KrausMap
+module
+
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
+public import Mathlib.Data.Matrix.Basis
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
+public import QICLean.Algebra.Matrix.MatrixSingleSpan
+public import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Physical path vectors for weighted matrix-unit tensors
@@ -32,6 +34,8 @@ is equivalent to inserting the corresponding matrix-unit boundary.
 The inner-product formulas for marked paths turn scalar contractions into
 unit-vector and ground-space orthogonality certificates.
 -/
+
+@[expose] public section
 
 section
 

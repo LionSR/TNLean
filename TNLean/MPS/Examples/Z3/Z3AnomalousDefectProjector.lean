@@ -3,10 +3,12 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Analysis.Projection.PosSemidefSupport
-import QICLean.Representation.Twirl.FiniteGroupUnitaryAverage
-import TNLean.MPS.Examples.Z3.Z3AnomalousDefect
-import TNLean.MPS.Examples.Z3.Z3AnomalousRepresentation
+module
+
+public import QICLean.Analysis.Projection.PosSemidefSupport
+public import QICLean.Representation.Twirl.FiniteGroupUnitaryAverage
+public import TNLean.MPS.Examples.Z3.Z3AnomalousDefect
+public import TNLean.MPS.Examples.Z3.Z3AnomalousRepresentation
 
 /-!
 # Anomalous `ℤ/3` example: the normalized condensation defect is a projector
@@ -48,6 +50,8 @@ inverse fixes a configuration, so `tr U_L = tr U_L² = 0` and `rank P_L = tr P_L
 - [arXiv:2204.02407](https://arxiv.org/abs/2204.02407) -- K. Roumpedakis, S. Seifnashri,
   S.-H. Shao, *Higher gauging and non-invertible condensation defects*
 -/
+
+@[expose] public section
 
 noncomputable section
 

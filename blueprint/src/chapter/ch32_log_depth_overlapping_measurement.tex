@@ -138,7 +138,7 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
         MPSTensor.mixedMapLM_blockSumPosLimit_mul_apply,
         MPSTensor.exists_norm_trace_prod_blockPosTensor_sub_le}
     \leanok
-    \uses{lem:ldp_overlapping_block_states,lem:ldp_overlapping_positive_part,lem:ldp_overlapping_overlaps_weights,lem:ldp_shared_overlap_estimates}
+    \uses{lem:ldp_overlapping_block_states,lem:ldp_overlapping_positive_part,lem:ldp_overlapping_overlaps,lem:ldp_shared_overlap_estimates}
     \begin{enumerate}
         \item For a finite index set there is $K\geq0$ such that for every
               matrix $E$ whose powers have norm at most $c$ and all matrices
@@ -159,10 +159,10 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
 \begin{proof}
     \leanok
     Part~(1) is the telescoping estimate of
-    Lemma~\ref{lem:ldp_shared_overlap_estimates}(8) for a product of different
+    Lemma~\ref{lem:ldp_shared_overlap_estimates}(7) for a product of different
     matrices, followed by the bound on the trace; it follows the argument of
     \cite[Supplemental Material]{Piroli2021LOCC}. Part~(2) is
-    Lemma~\ref{lem:ldp_overlapping_overlaps_weights}(1) with $t=e_{j'}$, since
+    Lemma~\ref{lem:ldp_overlapping_overlaps}(2) with $t=e_{j'}$, since
     $P_\infty K_{j'}K_{j'}^\dagger$ is the limit for these weights. For
     part~(3), the limit $E$ of the mixed transfer matrices is, by part~(2), an
     idempotent of trace one for $j=j'$ and zero otherwise, so its powers are
@@ -201,9 +201,7 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
     $\max(\xi_{\mathrm{diag}},\xi_{\mathrm{off\text{-}diag}})$ as recorded in
     \cite{gap:mswc24_block_form_mixed_overlap}, and uses the isometries of the
     direct sum with weights one in place of that of the blocked map of $A$ as
-    recorded in \cite{gap:mswc24_measurement_preparation_scope}. Unlike
-    Lemma~\ref{thm:ldp_approximation_error_repeated_overlapping}, it has no
-    factor $\min(1,\sum_j\lvert\beta_j\rvert^2)^{-1/2}$.
+    recorded in \cite{gap:mswc24_measurement_preparation_scope}.
     The source states the bound for $0<\gamma<1/2$; the range $\gamma<1$ is a
     project result.
 \end{lemma}
@@ -220,11 +218,11 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
     Lemma~\ref{lem:ldp_overlapping_block_overlaps_limit}(3) gives
     $\lvert S/w-1\rvert\leq b^2C_0y\,e^{C_0y}$, a bound relative to $w$, with
     $y=Me^{-\gamma q/\xi}$.
-    Lemma~\ref{lem:ldp_shared_overlap_estimates}(6) with $R=\sqrt w$ gives
+    Lemma~\ref{lem:ldp_shared_overlap_estimates}(5) with $R=\sqrt w$ gives
     $\lvert\lVert\phi\rVert^2/w-1\rvert\leq Ke^{-\gamma N/\xi}\leq Ky$. The
-    elementary inequalities in the proof of
+    elementary inequality in the proof of
     Lemma~\ref{thm:ldp_approximation_error_repeated_overlapping}, applied to
-    $S/w$ and $\lVert\phi\rVert/\sqrt w$ with $s=1$, give the bound.
+    $S/w$ and $\lVert\phi\rVert/\sqrt w$, gives the bound.
 \end{proof}
 
 \begin{lemma}[The state of a tensor injective on a set of bond pairs, with
@@ -233,7 +231,9 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
     \lean{MPSPreparation.exists_isOneRoundConversion_blockIsometryState_of_isInjectiveOn,
         MPSPreparation.exists_isOneRoundConversion_of_isPreparedInDepth}
     \leanok
-    \uses{def:qc_measurement_circuit_preparation,thm:ldp_window_ghz_measurement,thm:ldp_block_sum_unitary,thm:ldp_sequential_factorization_on,def:ldp_block_isometry_state,lem:qc_measurement_unitary_case}
+    \uses{def:qc_measurement_circuit_preparation, thm:ldp_window_ghz_measurement,
+        thm:ldp_block_sum_unitary, thm:ldp_sequential_factorization_on,
+        def:ldp_block_isometry_state}
     For $d\geq2$, every bond dimension $D$ and every number $b$ of labels, there
     are $C$ and $L_0$ such that the following holds. Let $A$ be a tensor of bond
     dimension $D$, $S$ a set of bond pairs, $\omega_1,\dots,\omega_b$
@@ -259,7 +259,7 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
     isometric factor $V^{(\ell_k)}$ on the pairs of $S$, which suffices because
     the products of the pairs are supported there. For the second statement, the
     measurement stage measures no site and the circuit after it is empty, by
-    Lemma~\ref{lem:qc_measurement_unitary_case}.
+    Theorem~\cite[``Conversions compose'']{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{lemma}[A chain of one block]
@@ -353,7 +353,7 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
     $\lvert\lVert\phi_N(A)\rVert^2/w-1\rvert\leq Ke^{-N/(4\xi_t)}$, with
     $\xi_t$ the correlation length at $t$ and
     $w=\sum_j\lvert\beta_j\rvert^2$ by
-    Lemma~\ref{lem:ldp_shared_overlap_estimates}(6), which is below one for
+    Lemma~\ref{lem:ldp_shared_overlap_estimates}(5), which is below one for
     large $N$.
 \end{proof}
 
@@ -362,7 +362,7 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
     \label{thm:ldp_qccc_classification_forward}
     \lean{MPSPreparation.isAsymptoticallyPreparedWithMeasurementsInDepth_normalizedMPVState}
     \leanok
-    \uses{thm:ldp_overlapping_measurement_depth,lem:qc_asymptotic_preparation_of_overlap,def:qc_asymptotic_measurement_preparation}
+    \uses{thm:ldp_overlapping_measurement_depth, def:qc_asymptotic_measurement_preparation}
     Let $A$ be as in Lemma~\ref{thm:ldp_overlapping_measurement_depth}, and
     let $\ket{\phi_N(A)}\neq0$ for all large $N$. There is $C$ such that the
     sequence of normalized states $\ket{\phi_N}$ is asymptotically prepared
@@ -387,7 +387,7 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
     Lemma~\ref{thm:ldp_overlapping_measurement_depth}. For $N\geq2$ with
     $\ket{\phi_N(A)}\neq0$ and $\varepsilon=1/N$, a unit vector of error at
     most $1/N$ is prepared with measurements and a circuit in depth at most
-    $c\log(N^2)=2c\log N$. Lemma~\ref{lem:qc_asymptotic_preparation_of_overlap}
+    $c\log(N^2)=2c\log N$. Lemma~\cite[``Asymptotic preparation from overlap errors'']{QICLean2026Blueprint}
     with $C=2c$ and $\varepsilon_N=1/N$ concludes.
 \end{proof}
 
@@ -396,7 +396,6 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
     \lean{MPSPreparation.exists_isQCccBlock_reset_basis,
         MPSPreparation.isQCccAsymptoticConversion_to_trivialProduct}
     \leanok
-    \uses{def:qc_qccc_protocol,def:qc_qccc_phase_equiv}
     Let $\Gamma$ be a finite geometry on sites $S$, let $D\subseteq S$ be any
     set of environment sites, let $B\in\N$ satisfy $1\le|X_s|\le B$ for every
     $s\notin D$, and let $x_0\in\prod_{s\in S}X_s$ be a basis configuration.
@@ -415,14 +414,13 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{def:qc_qccc_protocol,def:qc_qccc_sequential_locc,lem:qc_qccc_local_layers,lem:qc_qccc_sequential_locc,lem:qc_qccc_protocol_properties}
     Take trivial one-element environments at every site, the empty depth-$0$
     unitary circuit, and a sequential sitewise subcircuit measuring every site
     in $S$ once in the computational basis along a duplicate-free enumeration
     of $S$, followed at each site $s$ by the onsite transposition unitary
     exchanging the observed outcome with $(x_0)_s$
-    (Definitions~\ref{def:qc_qccc_sequential_locc}
-    and~\ref{def:qc_qccc_protocol}). Each branch $p$ has Kraus operator
+    (Definitions~\cite[``Sequential sitewise local operations and classical communication'']{QICLean2026Blueprint}
+    and~\cite[``Fixed-block protocols with classical communication'']{QICLean2026Blueprint}). Each branch $p$ has Kraus operator
     $K_p=\ket{x_0}\bra{x_p}$ for its outcome configuration $x_p$, so
     \begin{align}
         K_p\rho K_p^\dagger
@@ -430,12 +428,12 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
         =\tr(K_p^\dagger K_p\rho)\ketbra{x_0}{x_0}.\notag
     \end{align}
     Summing over $p$ and applying trace preservation
-    $\sum_p K_p^\dagger K_p=\Id$ (Lemmas~\ref{lem:qc_qccc_local_layers}
-    and~\ref{lem:qc_qccc_sequential_locc}) yields
+    $\sum_p K_p^\dagger K_p=\Id$ (Lemmas~\cite[``Properties of elementary onsite layers'']{QICLean2026Blueprint}
+    and~\cite[``Properties of sequential sitewise local operations'']{QICLean2026Blueprint}) yields
     $\Phi(\rho)=\tr(\rho)\ketbra{x_0}{x_0}$. Specializing to the ring of
     $d$-dimensional qudits at $x_0=(0,\dots,0)$ produces a $1$-block depth-$0$
     protocol of trace-norm error $0$ whenever $\tr(\rho_N)=1$
-    (Lemma~\ref{lem:qc_qccc_protocol_properties}).
+    (Theorem~\cite[``Properties of fixed-block protocols'']{QICLean2026Blueprint}).
 \end{proof}
 
 \begin{lemma}[Asymptotic fixed-block conversion from the trivial state to an arbitrary MPS]
@@ -443,7 +441,7 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
     \lean{MPSPreparation.isOneRoundConversion_single_of_prod,
         MPSPreparation.isQCccAsymptoticConversion_trivialProduct_to_normalizedMPVState}
     \leanok
-    \uses{def:qc_measurement_preparation,def:qc_qccc_phase_equiv,def:mps_tensor,def:mpv_state}
+    \uses{def:qc_measurement_preparation,def:mps_tensor,def:mpv_state}
     \begin{enumerate}
         \item Every one-round measurement conversion of depths $(T_1,T_2)$
               starting from a nonzero product vector yields a one-round
@@ -464,8 +462,8 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{lem:qc_preparation_from_zero,thm:ldp_all_ti_measurement_source,thm:qc_qccc_one_round,lem:qc_pure_state_trace_norm}
-    For part~(1), Lemma~\ref{lem:qc_preparation_from_zero} writes the nonzero
+    \uses{thm:ldp_all_ti_measurement_source}
+    For part~(1), Theorem~\cite[``Preparation from a product basis vector'']{QICLean2026Blueprint} writes the nonzero
     product input as $c(\bigotimes_s u_s)\ket{x_0}$ with $c\neq0$ and onsite
     unitaries $u_s$; absorbing the depth-$0$ layer $\bigotimes_s u_s$ into the
     pre-measurement unitary circuit $U$ preserves both depths $(T_1,T_2)$. For
@@ -476,12 +474,12 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
     $\varepsilon_N=1/N$ yields a unit vector $\ket{\psi_N}$ with
     $1-|\braket{\psi_N}{\widehat{\phi}_N(A)}|\le 1/N$, prepared from a product
     vector in one measurement round with depths $T_1+T_2\le c\log(N^2)=2c\log N$.
-    By part~(1) and Theorem~\ref{thm:qc_qccc_one_round}, there is a $2$-block
+    By part~(1) and Theorem~\cite[``Embedding unitary circuits and one-round conversions into fixed-block protocols'']{QICLean2026Blueprint}, there is a $2$-block
     $\mathrm{QCcc}$ protocol $\Phi_N$ with environments in $E_N$,
     non-environment bound $d$, and per-block depth
     $\max(T_1,T_2)\le\max(2c,0)(1+\log(N+1))$ mapping
     $\ketbra{0\cdots0}{0\cdots0}$ to $\ketbra{\psi_N}{\psi_N}$. By
-    Lemma~\ref{lem:qc_pure_state_trace_norm},
+    Lemma~\cite[``Trace norm of a difference of pure states'']{QICLean2026Blueprint},
     \begin{align}
         \bigl\lVert\Phi_N(\ketbra{0\cdots0}{0\cdots0})
         -\ketbra{\widehat{\phi}_N(A)}{\widehat{\phi}_N(A)}\bigr\rVert_1
@@ -493,7 +491,7 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
     \label{thm:ldp_qccc_mps_classification}
     \lean{MPSPreparation.isQCccPhaseEquivalent_normalizedMPVState_trivialProduct}
     \leanok
-    \uses{def:qc_qccc_phase_equiv,def:mps_tensor,def:mpv_state}
+    \uses{def:mps_tensor,def:mpv_state}
     Let $A$ be an arbitrary translation-invariant MPS tensor of physical
     dimension $d\ge1$ and bond dimension $D$ such that $\ket{\phi_N(A)}\neq0$
     for all sufficiently large $N$, and let
@@ -523,7 +521,7 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
     \label{cor:ldp_qccc_mps_mutual_phase_equiv}
     \lean{MPSPreparation.isQCccPhaseEquivalent_normalizedMPVState}
     \leanok
-    \uses{def:qc_qccc_phase_equiv,def:mps_tensor,def:mpv_state}
+    \uses{def:mps_tensor,def:mpv_state}
     For any two arbitrary translation-invariant MPS tensors $A,B$ of the same
     physical dimension $d\ge1$ (and arbitrary bond dimensions $D_1,D_2$) whose
     periodic states are eventually nonzero, and every sequence of environment
@@ -534,8 +532,8 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
 \end{corollary}
 \begin{proof}
     \leanok
-    \uses{thm:ldp_qccc_mps_classification,thm:qc_qccc_phase_equiv}
+    \uses{thm:ldp_qccc_mps_classification}
     Apply Theorem~\ref{thm:ldp_qccc_mps_classification} to both $A$ and $B$,
     and combine the two equivalences with the symmetry and transitivity of
-    $\mathrm{QCcc}$ phase equivalence (Theorem~\ref{thm:qc_qccc_phase_equiv}).
+    $\mathrm{QCcc}$ phase equivalence (Theorem~\cite[``Fixed-block phase equivalence is an equivalence relation'']{QICLean2026Blueprint}).
 \end{proof}

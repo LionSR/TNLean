@@ -3,17 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Words.WordSpan
-import QICLean.Kraus.Transfer
-import QICLean.Channel.Peripheral.Spectrum.Spectrum
-import QICLean.Channel.Irreducible.Basic
-import TNLean.MPS.Tensor
-import QICLean.Kraus.Wielandt.PrimitiveCriterion
-import QICLean.Channel.Irreducible.InvariantProjection
-import QICLean.Kraus.PrimitiveFixedPoint
-import QICLean.Kraus.PrimitiveFixedPoint.FromPeripheral
-import QICLean.Kraus.PrimitiveFixedPoint.Basic
-import QICLean.Kraus.PrimitiveFixedPoint.Blocking
+module
+
+public import TNLean.MPS.Tensor.Words.WordSpan
+public import QICLean.Kraus.Transfer
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+public import QICLean.Channel.Irreducible.Basic
+public import TNLean.MPS.Tensor
+public import QICLean.Kraus.Wielandt.PrimitiveCriterion
+public import QICLean.Channel.Irreducible.InvariantProjection
+public import QICLean.Kraus.PrimitiveFixedPoint
+public import QICLean.Kraus.PrimitiveFixedPoint.FromPeripheral
+public import QICLean.Kraus.PrimitiveFixedPoint.Basic
+public import QICLean.Kraus.PrimitiveFixedPoint.Blocking
 
 /-!
 # Normality from an irreducible transfer map without peripheral spectrum
@@ -41,6 +43,8 @@ complementary fixed-point gap `Kraus.HasComplementaryFixedPointGap`.
 - Wolf, *Quantum Channels & Operations: Guided Tour*, Sections 6.2--6.4.
 - Cirac, Pérez-García, Schuch, Verstraete, arXiv:1606.00608, Section 2.3.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 

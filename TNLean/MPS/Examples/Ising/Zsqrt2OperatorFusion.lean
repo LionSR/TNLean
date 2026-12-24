@@ -3,9 +3,11 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.Rings.Zsqrt2Ring
-import TNLean.MPS.Operator.Periodic.BondSimilarity
-import TNLean.MPS.Operator.Product.DirectSum
+module
+
+public import TNLean.MPS.Examples.Rings.Zsqrt2Ring
+public import TNLean.MPS.Operator.Periodic.BondSimilarity
+public import TNLean.MPS.Operator.Product.DirectSum
 
 /-!
 # Fusion of periodic operators from a letter identity over `ℤ[√2]`
@@ -38,6 +40,8 @@ evaluation of the letter identities cheap.
 * `MPSTensor.mpo_mul_eq_of_zsqrt2_conj`: the fusion of two periodic operators from a letter
   identity over `ℤ√2`.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

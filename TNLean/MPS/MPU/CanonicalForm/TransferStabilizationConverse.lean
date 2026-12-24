@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.RankOneSandwich
-import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicAdjoint
-import QICLean.Channel.Irreducible.AdjointFamily
-import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
-import TNLean.MPS.CanonicalForm.SimpleMPU.TransferStabilization
-import TNLean.MPS.CanonicalForm.Definitions
+module
+
+public import QICLean.Algebra.Matrix.RankOneSandwich
+public import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicAdjoint
+public import QICLean.Channel.Irreducible.AdjointFamily
+public import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
+public import TNLean.MPS.CanonicalForm.SimpleMPU.TransferStabilization
+public import TNLean.MPS.CanonicalForm.Definitions
 
 /-!
 # Converse to stabilization for an MPU in canonical form II
@@ -22,6 +24,8 @@ Source: arXiv:1703.09188, Proposition `prop:normal-tensor`, lines 344–355,
 and equation `Erightleft`, lines 269–281.
 -/
 
+@[expose] public section
+
 open scoped Matrix BigOperators ComplexOrder Kraus
 
 namespace MPOTensor
@@ -30,7 +34,7 @@ variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} {U : MPTensor (α 
 
 /-- A normalized rank-one power is already stationary when the next trace
 moment is one. -/
-private theorem rankOnePower_fixed
+theorem rankOnePower_fixed
     {ι : Type*} [Fintype ι] [DecidableEq ι]
     (E : Matrix ι ι ℂ) (v w : ι → ℂ) (J : ℕ)
     (hpair : w ⬝ᵥ v = 1)
@@ -116,7 +120,7 @@ coordinates.
 
 Source: arXiv:1703.09188, Proposition `prop:normal-tensor`, lines 344–355,
 and equation `Erightleft`, lines 269–281. -/
-private noncomputable def IsMPU.canonicalFormIIOfTransferPowerWithRho
+noncomputable def IsMPU.canonicalFormIIOfTransferPowerWithRho
     (hU : IsMPU U) (ρ : Matrix (Fin D) (Fin D) ℂ)
     (hρpd : ρ.PosDef) (hρdiag : ρ.IsDiag)
     (hρtrace : Matrix.trace ρ = 1) (J : ℕ) (hJ : 0 < J)
@@ -315,7 +319,7 @@ bond dimension one and is replaced by the first power.
 
 Source: arXiv:1703.09188, Proposition `prop:normal-tensor`, lines 344–355,
 and equations `Erightleft`, lines 269–281. -/
-private noncomputable def IsMPU.canonicalFormIIOfSuppliedTransferPowerWithRho [Nonempty α]
+noncomputable def IsMPU.canonicalFormIIOfSuppliedTransferPowerWithRho [Nonempty α]
     (hU : IsMPU U) (ρ : Matrix (Fin D) (Fin D) ℂ)
     (hρpd : ρ.PosDef) (hρdiag : ρ.IsDiag) (K : ℕ)
     (hpower : transferMatrix (Kraus.mapLM (normalizedFlattening U)) ^ K =

@@ -3,20 +3,22 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Order.ComplexPhasePositivity
-import QICLean.Algebra.Unitary.MatrixIsometryEntries
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import TNLean.MPS.Transfer.Correlation.StringOrderDefs
-import TNLean.MPS.Tensor.Gauge.TPGauge
-import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
-import QICLean.Kraus.Transfer
-import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
-import TNLean.MPS.Transfer.Scaling
-import QICLean.Channel.Irreducible.Ergodicity
-import QICLean.Channel.Irreducible.CollatzWielandt
-import QICLean.Channel.Irreducible.KrausGauge
-import QICLean.Channel.Irreducible.SpectralRadius
-import QICLean.Channel.KrausMap.KrausRepresentation
+module
+
+public import QICLean.Analysis.Order.ComplexPhasePositivity
+public import QICLean.Algebra.Unitary.MatrixIsometryEntries
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import TNLean.MPS.Transfer.Correlation.StringOrderDefs
+public import TNLean.MPS.Tensor.Gauge.TPGauge
+public import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
+public import QICLean.Kraus.Transfer
+public import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
+public import TNLean.MPS.Transfer.Scaling
+public import QICLean.Channel.Irreducible.Ergodicity
+public import QICLean.Channel.Irreducible.CollatzWielandt
+public import QICLean.Channel.Irreducible.KrausGauge
+public import QICLean.Channel.Irreducible.SpectralRadius
+public import QICLean.Channel.KrausMap.KrausRepresentation
 
 /-!
 # String order: trace-preserving gauge reduction and auxiliary proofs
@@ -43,6 +45,8 @@ boundary-state invariance `V† Λ V = Λ`.
 
 * Pérez-García, Wolf, Sanz, Verstraete, Cirac, arXiv:0802.0447 (PRL 2008)
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -795,10 +799,11 @@ theorem twistedTransfer_modulus_one_implies_gaugePhase_of_irreducible
   have hGauge' : GaugePhaseEquiv setup.A' setup.B' :=
     modulus_one_eigenvalue_implies_gauge_of_irreducible_TP
       setup.A' setup.B' setup.hIrrA' setup.hIrrB' setup.hA'TP setup.hB'TP hRadGe
-  simpa [setup.hA'_def, setup.hB'_def, setup.hB_def] using
-    gaugePhaseEquiv_of_gaugeEquiv_left_right
-    (gaugeEquiv_tpGauge (A := A) (ρ := setup.σ) setup.hσ_pd)
-    hGauge'
-    (gaugeEquiv_tpGauge (A := setup.B) (ρ := setup.σ) setup.hσ_pd)
+  have hB : GaugePhaseEquiv setup.B' setup.B := by
+    simpa [setup.hB'_def] using
+      (gaugeEquiv_tpGauge (A := setup.B) (ρ := setup.σ) setup.hσ_pd).symm.toGaugePhaseEquiv
+  simpa [setup.hA'_def, setup.hB_def] using
+    (gaugeEquiv_tpGauge (A := A) (ρ := setup.σ) setup.hσ_pd).toGaugePhaseEquiv.trans
+      ((by simpa [setup.hA'_def] using hGauge' : GaugePhaseEquiv _ _).trans hB)
 
 end MPSTensor

@@ -3,11 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Kraus.NormalCommutant
-import QICLean.Algebra.Matrix.MatrixSingleSpan
-import TNLean.MPS.MPDO.Coefficients.BNTAlgebraTensorClause
-import TNLean.MPS.MPDO.Vertical.FigureEightPairwise
-import TNLean.MPS.Tensor.Tactic
+module
+
+public import QICLean.Kraus.NormalCommutant
+public import QICLean.Algebra.Matrix.MatrixSingleSpan
+public import TNLean.MPS.MPDO.Vertical.VerticalCompression
+public import TNLean.MPS.Tensor.Tactic
 
 /-!
 # Closed matrix product vectors do not determine an isometric realization
@@ -32,11 +33,11 @@ Appendix C.4, lines 2048--2057, and Proposition 4.13, lines 1898--1921.
 
 ## Main results
 
-* `gramDressing_gauge_ne_one`: the exact invertible gauge does not preserve
-  the identity Gram dressing.
 * `sameMPV₂Pos_does_not_force_positive_isometric_realization`: the explicit
   nonunitary-similarity counterexample.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -68,8 +69,8 @@ private lemma gaugeMatrix_mul_inv :
 def gauge : GL (Fin 2) ℂ where
   val := gaugeMatrix
   inv := !![1 / 2, 0; 0, 1]
-  val_inv := gaugeMatrix_mul_inv
-  inv_val := mul_eq_one_comm.mp gaugeMatrix_mul_inv
+  val_inv := by exact gaugeMatrix_mul_inv
+  inv_val := mul_eq_one_comm.mp (by exact gaugeMatrix_mul_inv)
 
 @[simp]
 lemma gauge_val : (gauge : Matrix (Fin 2) (Fin 2) ℂ) = gaugeMatrix := rfl
@@ -130,49 +131,25 @@ lemma tensor_sameMPV₂Pos_gaugedTensor : SameMPV₂Pos tensor gaugedTensor := b
   mpv_ext
   exact GaugeEquiv.sameMPV tensor_gaugeEquiv_gaugedTensor N σ
 
-/-- The nonunitary similarity has a nontrivial Gram dressing on the source
-tensor.
-
-Thus equality of all positive-length closed chains and an exact invertible
-gauge do not permit transport of the identity Gram dressing through a general
-invertible gauge.  A common physical target or equivalent marked-chain
-identity is still necessary.
-
-Source: arXiv:1606.00608, Appendix C.4, lines 2048--2057, and Proposition
-4.13, lines 1898--1921. -/
-lemma gramDressing_gauge_ne_one :
-    MPOTensor.gramDressing (D := 2) gauge tensor ≠
-      MPOTensor.gramDressing (D := 2) (1 : GL (Fin 2) ℂ) tensor := by
-  intro h
-  have h2 := congrFun h (1, 0)
-  simp only [MPOTensor.gramDressing] at h2
-  rw [Matrix.mul_inv_rev, ← Matrix.conjTranspose_nonsing_inv] at h2
-  rw [← Matrix.coe_units_inv gauge] at h2
-  rw [gauge_inv_val] at h2
-  have h201 := congrArg (fun M ↦ M 0 1) h2
-  norm_num [gauge_val, gaugeMatrix, tensor,
-    Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_two,
-    Matrix.conjTranspose_apply, map_ofNat] at h201
-
 @[simp]
-private lemma tensor_zero : tensor (0, 0) = 1 := by
+lemma tensor_zero : tensor (0, 0) = 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [tensor]
 
 @[simp]
-private lemma tensor_three : tensor (1, 1) = !![0, 0; 1, 0] := by
+lemma tensor_three : tensor (1, 1) = !![0, 0; 1, 0] := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [tensor]
 
 @[simp]
-private lemma gaugedTensor_zero : gaugedTensor (0, 0) = 1 := by
+lemma gaugedTensor_zero : gaugedTensor (0, 0) = 1 := by
   rw [gaugedTensor, tensor_zero, Matrix.mul_one]
   change ((gauge * gauge⁻¹ : GL (Fin 2) ℂ) :
     Matrix (Fin 2) (Fin 2) ℂ) = 1
   simp
 
 @[simp]
-private lemma gaugedTensor_three : gaugedTensor (1, 1) = !![0, 0; 1 / 2, 0] := by
+lemma gaugedTensor_three : gaugedTensor (1, 1) = !![0, 0; 1 / 2, 0] := by
   rw [gaugedTensor, tensor_three, gauge_val, gauge_inv_val]
   ext i j
   fin_cases i <;> fin_cases j <;>
@@ -309,7 +286,7 @@ private theorem not_retained_positive_sector_of_physTraceTransfer_not_posSemidef
     (A : MPOTensor 2 2)
     (hA : ¬ (MPOTensor.physTraceTransfer
       A).PosSemidef) :
-    ¬ ∃ (d : ℕ) (M : MPOTensor d 2) (H : MPOTensor.BNTAlgebraTensorClause M)
+    ¬ ∃ (d : ℕ) (M : MPOTensor d 2) (H : MPOTensor.CPSVVerticalDecomposition M)
         (γ : Fin H.labelCount) (hBond : H.bondDim γ = 2),
       MPOTensor.IsMPDO M ∧
         cast (congrArg (MPOTensor 2) hBond) (H.tensor γ) = A := by
@@ -323,9 +300,9 @@ private theorem not_retained_positive_sector_of_physTraceTransfer_not_posSemidef
   exact hA hPosCast
 
 /-- The source tensor of the minimal-realization counterexample cannot be a
-retained sector of a tensor-attached BNT algebra clause for a positive MPO. -/
+sector of a vertical decomposition of a positive MPO. -/
 theorem tensor_not_retained_positive_sector :
-    ¬ ∃ (d : ℕ) (M : MPOTensor d 2) (H : MPOTensor.BNTAlgebraTensorClause M)
+    ¬ ∃ (d : ℕ) (M : MPOTensor d 2) (H : MPOTensor.CPSVVerticalDecomposition M)
         (γ : Fin H.labelCount) (hBond : H.bondDim γ = 2),
       MPOTensor.IsMPDO M ∧
         cast (congrArg (MPOTensor 2) hBond) (H.tensor γ) = tensor := by
@@ -353,9 +330,9 @@ lemma physTraceTransfer_gaugedTensor_not_posSemidef :
   norm_num [Matrix.conjTranspose_apply] at hHerm
 
 /-- The gauged tensor of the minimal-realization counterexample cannot be a
-retained sector of a tensor-attached BNT algebra clause for a positive MPO. -/
+sector of a vertical decomposition of a positive MPO. -/
 theorem gaugedTensor_not_retained_positive_sector :
-    ¬ ∃ (d : ℕ) (M : MPOTensor d 2) (H : MPOTensor.BNTAlgebraTensorClause M)
+    ¬ ∃ (d : ℕ) (M : MPOTensor d 2) (H : MPOTensor.CPSVVerticalDecomposition M)
         (γ : Fin H.labelCount) (hBond : H.bondDim γ = 2),
       MPOTensor.IsMPDO M ∧
         cast (congrArg (MPOTensor 2) hBond) (H.tensor γ) = gaugedTensor := by

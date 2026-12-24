@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentTruncationParameters
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentTruncationParameters
 
 /-!
 # Parameters for normalized ground-state approximation
@@ -21,6 +23,8 @@ It also contains the following results.
 * `Real.sharp_polynomial_family_log_count`, `Real.sharp_approximation_log_rank_budget`: logarithmic
   counts at the independent approximation scales.
 -/
+
+@[expose] public section
 
 section SharpApproximationParameters
 

@@ -100,37 +100,6 @@ $D_x$, while the right contracted leg is $b\in\Fin{D_x^0}$.
     \end{tenkz}
 \end{tenkzequation}
 
-\begin{lemma}[A parent interaction supported in a frame]
-    \label{thm:mpo_supported_parent_projection}
-    \lean{Submodule.starProjection_comp_starProjection_eq_right_of_le,
-        Submodule.starProjection_comp_starProjection_eq_left_of_le,
-        Submodule.commute_starProjection_one_sub_starProjection_of_le,
-        Submodule.one_sub_starProjection_apply_of_mem_orthogonal_of_le,
-        Submodule.one_sub_starProjection_le_one_sub_starProjection_of_le,
-        Submodule.isPositive_one_sub_starProjection_sub_one_sub_starProjection_of_le,
-        Submodule.re_inner_one_sub_starProjection_le_of_le,
-        Submodule.norm_sq_starProjection_orthogonal_le_re_inner_one_sub_of_le}
-    \leanok
-    Let $S\subseteq E$ be subspaces of a finite-dimensional complex
-    Hilbert space, and set $h=I-P_S$, $Q=P_E$. Then
-    \begin{align}
-        QP_S & =P_SQ=P_S,             & Qh                                       & =hQ, & I-Q & \le h, \\
-        hv   & =v\quad(v\in E^\perp),
-             & \|(I-Q)v\|^2           & \le\operatorname{Re}\langle hv,v\rangle.
-    \end{align}
-    Equivalently, $h-(I-Q)$ is positive, so the quadratic form of
-    $I-Q$ is bounded by that of $h$ on every vector.
-\end{lemma}
-\begin{proof}
-    \leanok
-    Projection onto $E$ fixes $S$, giving $QP_S=P_S$; taking
-    adjoints gives $P_SQ=P_S$. Thus $Q$ commutes with $h$.
-    The projection order $P_S\le Q$ gives $I-Q\le h$.
-    If $v\in E^\perp$, then $P_Sv=0$ and $hv=v$.
-    Finally $\operatorname{Re}\langle(I-Q)v,v\rangle
-        =\|(I-Q)v\|^2$, which proves the squared-norm bound.
-\end{proof}
-
 \begin{definition}[The full-frame projection]
     \label{def:mpo_joint_full_frame_projection}
     \lean{MPSTensor.MPOSymmetry.jointMixedTwoSiteFrameProjection}
@@ -157,39 +126,9 @@ $D_x$, while the right contracted leg is $b\in\Fin{D_x^0}$.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:mpo_joint_full_frame_support,thm:mpo_supported_parent_projection}
+    \uses{thm:mpo_joint_full_frame_support}
     The supported-parent projection result applies directly to the
     derived inclusion $S\subseteq\operatorname{ran}U$.
-\end{proof}
-
-\begin{lemma}[Exact compression in a supported isometric frame]
-    \label{thm:mpo_supported_parent_compression}
-    \lean{LinearIsometry.starProjection_range_eq_comp_adjoint,
-        LinearIsometry.commute_rangeProjection_one_sub_starProjection_of_le_range,
-        LinearIsometry.map_adjoint_map_eq_of_le_range,
-        LinearIsometry.compression_starProjection_of_le_range,
-        LinearIsometry.compression_one_sub_starProjection_of_le_range,
-        LinearIsometry.compression_one_sub_starProjection_eq_orthogonal_of_le_range,
-        LinearIsometry.ker_compression_one_sub_starProjection_of_le_range}
-    \leanok
-    Let $U$ be a rectangular isometry between finite-dimensional
-    complex Hilbert spaces and suppose $S\subseteq\operatorname{ran}U$.
-    Then $P_{\operatorname{ran}U}=UU^*$, $U(U^*S)=S$, and
-    \begin{align}
-        U^*P_SU                     & =P_{U^*S},
-                                    & U^*(I-P_S)U & =I-P_{U^*S}=P_{(U^*S)^\perp}, \\
-        \ker\bigl(U^*(I-P_S)U\bigr) & =U^*S.
-    \end{align}
-    The projection $UU^*$ commutes with $I-P_S$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:mpo_supported_parent_projection}
-    The identities $U^*U=I$ and $S\subseteq\operatorname{ran}U$
-    give $U(U^*S)=S$. Orthogonal projection onto an isometric image
-    satisfies $P_{U(U^*S)}=UP_{U^*S}U^*$, so multiplying by $U^*$ and
-    $U$ yields the compressed projector. Taking its complement
-    gives the interaction and its kernel.
 \end{proof}
 
 \begin{lemma}[The compressed interaction and its kernel]
@@ -211,7 +150,7 @@ $D_x$, while the right contracted leg is $b\in\Fin{D_x^0}$.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:mpo_joint_boundary_polar,thm:mpo_joint_full_frame_support,thm:mpo_supported_parent_compression}
+    \uses{thm:mpo_joint_boundary_polar, thm:mpo_joint_full_frame_support}
     The joint polar identities give
     $U^*U=(U_L^*U_L)\otimes(U_R^*U_R)=I$, so supported isometric
     compression applies to $S\subseteq\operatorname{ran}U$.

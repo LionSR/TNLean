@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.JointEndpointUnitaryGaugeTransport
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointWeightedWeakHopfParent
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockUnconditionalPhaseClassification
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.JointEndpointUnitaryGaugeTransport
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointWeightedWeakHopfParent
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockUnconditionalPhaseClassification
 
 /-!
 # Weighted three-stage canonical parent path and endpoint gauge pullback on `JointMixedPhysical`
@@ -57,6 +59,8 @@ require pre-packaged weighted dual-gauge data). Documented in
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §§2–3, §5 (`defphase`, lines 1240–1331,
 1690–1777) and Appendix B (lines 2463–2466).
 -/
+
+@[expose] public section
 
 noncomputable section
 

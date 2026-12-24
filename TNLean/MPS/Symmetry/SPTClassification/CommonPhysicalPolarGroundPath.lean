@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
-import TNLean.MPS.Tensor.IsometricBondCompression
-import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalEndpointPaths
-import TNLean.MPS.Symmetry.GappedPath.CanonicalInjectiveGappedPath
-import TNLean.MPS.Symmetry.GappedPath.ExactMPSPhaseGaugeInvariance
+module
+
+public import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
+public import TNLean.MPS.Tensor.IsometricBondCompression
+public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalEndpointPaths
+public import TNLean.MPS.Symmetry.GappedPath.CanonicalInjectiveGappedPath
+public import TNLean.MPS.Symmetry.GappedPath.ExactMPSPhaseGaugeInvariance
 
 /-!
 # Exact ground-state tensors along the common physical polar paths
@@ -28,6 +30,8 @@ trivial scalar character, as documented in
 `docs/paper-gaps/spc11_uniform_gap_injective_scope.tex` and
 `docs/paper-gaps/rmp_spt_fixed_point_trivial_character.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -187,7 +191,9 @@ private theorem rotatePhysical_bond_rowSupport {d m D E : ℕ}
     V * Vᴴ * rotatePhysical Q A j = rotatePhysical Q A j := by
   simp only [rotatePhysical, Matrix.mul_sum, Matrix.mul_smul, hSupport]
 
-private noncomputable def scaledEmbeddedPolarGroundPath
+/-- The polar ground path of the tensor `A`, rotated into the larger physical space by the isometry
+`E`. -/
+noncomputable def scaledEmbeddedPolarGroundPath
     {G : Type} [Group G] {d m D : ℕ} [NeZero D]
     {U : G →* Matrix.unitaryGroup (Fin m) ℂ}
     {h₀ h₁ : MPOTensor.ChainOperator m 2}
@@ -258,7 +264,8 @@ private theorem commonWeightedEndpointRight_bond_rowSupport
     (fun p => Matrix.coordinateInclusion_projection_mul_of_rowSupport _ _
       (weightedMatrixUnitInterpolation_one_rowSupport D₀ D₁ p)) i
 
-private noncomputable def leftSupportedPolarGroundPath
+/-- The polar ground path of the left tensor inside the common physical space. -/
+noncomputable def leftSupportedPolarGroundPath
     {G : Type} [Group G] {d₀ D₀ : ℕ} [NeZero D₀] (d₁ D₁ : ℕ)
     {U : G →* Matrix.unitaryGroup
       (Fin ((((D₀ + D₁) * (D₀ + D₁)) + d₀) + d₁)) ℂ}
@@ -275,11 +282,12 @@ private noncomputable def leftSupportedPolarGroundPath
     (Matrix.coordinateInclusion_isometry (Fin.castAddEmb D₁))
     (rotatePhysical (commonFixedPointInclusion ((D₀ + D₁) * (D₀ + D₁)) d₀ d₁)
       (weightedMatrixUnitInterpolation D₀ D₁ 0)) ?_
-    (commonWeightedEndpointLeft_bond_rowSupport d₀ d₁ D₀ D₁) ?_
-  · exact commonLeftPolarEndpoint_bond_intertwiner d₁ D₁ A hA
+    (by exact commonWeightedEndpointLeft_bond_rowSupport d₀ d₁ D₀ D₁) ?_
+  · exact by exact commonLeftPolarEndpoint_bond_intertwiner d₁ D₁ A hA
   · omega
 
-private noncomputable def rightSupportedPolarGroundPath
+/-- The polar ground path of the right tensor inside the common physical space. -/
+noncomputable def rightSupportedPolarGroundPath
     {G : Type} [Group G] {d₁ D₁ : ℕ} [NeZero D₁] (d₀ D₀ : ℕ)
     {U : G →* Matrix.unitaryGroup
       (Fin ((((D₀ + D₁) * (D₀ + D₁)) + d₀) + d₁)) ℂ}
@@ -296,8 +304,8 @@ private noncomputable def rightSupportedPolarGroundPath
     (Matrix.coordinateInclusion_isometry (Fin.natAddEmb D₀))
     (rotatePhysical (commonFixedPointInclusion ((D₀ + D₁) * (D₀ + D₁)) d₀ d₁)
       (weightedMatrixUnitInterpolation D₀ D₁ 1))
-    (commonRightPolarEndpoint_bond_intertwiner d₀ D₀ A hA)
-    (commonWeightedEndpointRight_bond_rowSupport d₀ d₁ D₀ D₁) (Nat.le_add_left _ _)
+    (by exact commonRightPolarEndpoint_bond_intertwiner d₀ D₀ A hA)
+    (by exact commonWeightedEndpointRight_bond_rowSupport d₀ d₁ D₀ D₁) (Nat.le_add_left _ _)
 
 /-- The left polar deformation admits a continuous exact ground-state
 family in the common bond space, retaining the off-corner letters of its

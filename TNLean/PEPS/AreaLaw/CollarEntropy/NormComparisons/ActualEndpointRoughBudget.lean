@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualRoughLowerPrevector
-import TNLean.PEPS.AreaLaw.Scanner.Rounds.FillTransport
-import TNLean.PEPS.AreaLaw.Scanner.Rounds.FillTransportEndpoints
-import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualTerminalPartitions
-import TNLean.PEPS.AreaLaw.Scanner.Statuses.SideSeparation
-import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusCutBounds
-import TNLean.PEPS.AreaLaw.Scanner.Statuses.ReceivingRegions
-import TNLean.PEPS.AreaLaw.Scanner.Rounds.AugmentedReplicaPrevectorProperties
-import QICLean.ManyBody.Replica.Bell.PrevectorRoughUpper
+module
+
+public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualRoughLowerPrevector
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.FillTransport
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.FillTransportEndpoints
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualTerminalPartitions
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.SideSeparation
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusCutBounds
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.ReceivingRegions
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.AugmentedReplicaPrevectorProperties
+public import QICLean.ManyBody.Replica.Bell.PrevectorRoughUpper
 
 /-!
 # The actual endpoint log-norm budget for one physical sequence
@@ -33,6 +35,8 @@ It also contains the following results.
 * `TNLean.PEPS.AreaLaw.Scan.CollarScan.eventually_actualScan_suppliedPrevector_rough_upper`: a
   uniform rough upper bound along the actual scanner.
 -/
+
+@[expose] public section
 
 noncomputable section
 

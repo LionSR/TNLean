@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.BlockSeparation.TraceSeparation
-import TNLean.MPS.Operator.Fusion.BoundaryZipper
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointFusionAdjoint
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPONormality
+module
+
+public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
+public import TNLean.MPS.Operator.Fusion.BoundaryZipper
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointFusionAdjoint
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPONormality
 
 /-!
 # Block-sum assembly and one-site spanning for the active mixed common MPO
@@ -21,6 +23,8 @@ spanning lemmas used by the active-space weak-Hopf realization in
 * Garre-Rubio--Lootens--Molnár, arXiv:2203.12563v3, Section 5,
   `REsubmission.tex`, lines 1584--1692; Appendix B, lines 2463--2466.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 
@@ -113,7 +117,9 @@ theorem mpoWithBoundary_mixedBlockSelector {e : ℕ} {χ₀ χ₁ : Fin r → �
         ext i j; simp [MPOTensor.evalWord, Matrix.reindex_apply, Matrix.blockDiagonal'_apply]
       | cons y ys =>
         simp only [MPOTensor.evalWord, ih ys]
-        exact (Matrix.reindexLinearEquiv_mul ℂ ℂ e2 e2 e2 _ _).trans
+        exact (Matrix.reindexLinearEquiv_mul ℂ ℂ e2 e2 e2
+          (Matrix.blockDiagonal' fun b => M b (x, y))
+          (Matrix.blockDiagonal' fun b => MPOTensor.evalWord (M b) xs ys)).trans
           (congrArg (Matrix.reindex e2 e2) (Matrix.blockDiagonal'_mul _ _).symm)
   ext σ τ
   change Matrix.trace (mixedBlockSelector χ₀ χ₁ a *

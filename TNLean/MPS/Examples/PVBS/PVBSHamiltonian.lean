@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Commuting.FrameOperator
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.CyclicWindowPermutation
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
-import QICLean.Algebra.Combinatorics.TupleEquiv
-import TNLean.MPS.Examples.PVBS.PVBSGroundSpace
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.CoefficientPairing
+module
+
+public import TNLean.MPS.ParentHamiltonian.Commuting.FrameOperator
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.CyclicWindowPermutation
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+public import QICLean.Algebra.Combinatorics.TupleEquiv
+public import TNLean.MPS.Examples.PVBS.PVBSGroundSpace
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.CoefficientPairing
 
 /-!
 # Periodic PVBS Hamiltonian and particle number
@@ -31,6 +33,8 @@ restricted here to one species with zero phase.
 The formulas are stated for the terms and the Hamiltonian of the parent interaction on the
 ring (`parentRingInteraction`), acting through `Matrix.toEuclideanLin`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators InnerProductSpace
 

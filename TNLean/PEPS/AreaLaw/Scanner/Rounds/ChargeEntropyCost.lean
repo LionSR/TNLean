@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Scanner.Histories.DesignatedMoveCost
-import TNLean.PEPS.AreaLaw.Scanner.Rounds.PhysicalBandCommutation
-import QICLean.ManyBody.Replica.BandMetric.MoveEntropy
-import QICLean.ManyBody.Replica.BandMetric.SplitEntropy
+module
+
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.DesignatedMoveCost
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.PhysicalBandCommutation
+public import QICLean.ManyBody.Replica.BandMetric.MoveEntropy
+public import QICLean.ManyBody.Replica.BandMetric.SplitEntropy
 
 /-!
 # Conditional mutual information sampled by the actual charge
@@ -31,6 +33,8 @@ It also contains the following results.
 * `TNLean.PEPS.AreaLaw.Scan.CollarScan.designatedSplitIncidenceCost_eq_sum_splitEta`: designated
   incidence costs and old-leaf split entropy.
 -/
+
+@[expose] public section
 
 open ManyBody (designatedSupport)
 

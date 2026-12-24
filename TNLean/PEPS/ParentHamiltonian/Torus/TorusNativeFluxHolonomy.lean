@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Torus.TorusInsertedGraphNetwork
-import TNLean.PEPS.Injectivity.TorusSector.TorusBondFlatConnection
-import TNLean.PEPS.Injectivity.TorusSector.TorusDualFluxString
-import TNLean.PEPS.Injectivity.Flux.TorusPlaquetteFluxMeasurement
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Torus.TorusInsertedGraphNetwork
+public import TNLean.PEPS.Injectivity.TorusSector.TorusBondFlatConnection
+public import TNLean.PEPS.Injectivity.TorusSector.TorusDualFluxString
+public import TNLean.PEPS.Injectivity.Flux.TorusPlaquetteFluxMeasurement
 
 /-!
 # Native flux labels and plaquette detection
@@ -36,6 +38,8 @@ genuine open-boundary square-lattice deformation and detection (valid for all
 `SquareOpenFluxDetection.lean`. See
 `docs/paper-gaps/scp10_dual_flux_string_deformation.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix ComplexOrder
@@ -129,8 +133,6 @@ theorem torusBondPlaquetteHolonomy_torusDualFluxLabels_loop
 
 variable [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 local notation "Γₜ" => torusGraph width height
 
 /-- Ordered graph labels retain the native horizontal transport even at the

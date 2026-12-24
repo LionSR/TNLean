@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixRankOfFactor
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
-import TNLean.MPS.Operator.Unitary.Basic
-import TNLean.MPS.Operator.Unitary.SourceCuts
+module
+
+public import QICLean.Algebra.Matrix.MatrixRankOfFactor
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
+public import TNLean.MPS.Operator.Unitary.Basic
+public import TNLean.MPS.Operator.Unitary.SourceCuts
 
 /-!
 # A tensor that is unitary on odd rings only
@@ -38,6 +40,8 @@ unitarity on odd rings is ours; the source asserts the unitarity without a writt
 * Sahinoglu, Shukla, Bi, Chen, *Matrix product representation of locality preserving
   unitaries*, arXiv:1704.01943, Section 6.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Charge.RegularCorrelatedChargeGlobalTransport
-import TNLean.PEPS.Injectivity.Charge.RegularPhysicalChargePairCreation
-import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleGlobalFluxMove
-import TNLean.PEPS.Injectivity.Charge.RegularTwistedStateNonzero
+module
+
+public import TNLean.PEPS.Graph.Region.RegionBonds
+public import TNLean.PEPS.Injectivity.Charge.RegularCorrelatedChargeGlobalTransport
+public import TNLean.PEPS.Injectivity.Charge.RegularPhysicalChargePairCreation
+public import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleGlobalFluxMove
+public import TNLean.PEPS.Injectivity.Charge.RegularTwistedStateNonzero
 
 /-!
 # Preparing a literal correlated charge pair in the closed contraction
@@ -23,6 +26,8 @@ measurement of lines 2560–2615. See
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 noncomputable section
 open scoped BigOperators Matrix
@@ -30,16 +35,14 @@ namespace TNLean.PEPS
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {d : ℕ}
-private abbrev RI (R : Finset V) := {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R}
-private abbrev RB (R : Finset V) := {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}
 
 /-- Resolving the partner label in the actual regional tensor gives the literal
 correlated column, not two independent character weights.
 Source: SCP10, `eq:anyons:chargeon-pair-state`, lines 2505–2535. -/
 theorem sum_openRegionWeight_regularCorrelatedChargePair
     (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ)
-    (R : Finset V) (u : Edge Γ → G) (e₀ e₁ : RI (Γ := Γ) R)
-    (χ : G → ℂ) (p : G) (θ : RB (Γ := Γ) R → G) :
+    (R : Finset V) (u : Edge Γ → G) (e₀ e₁ : RegionInternalEdge Γ R)
+    (χ : G → ℂ) (p : G) (θ : RegionBoundaryEdge Γ R → G) :
     (∑ q : G, openRegionWeight (groupBondTensor
       (regularEdgeCharacterSite
         (regularEdgeCharacterSite (regularTwistedSite a u) e₀.val
@@ -57,7 +60,7 @@ theorem sum_openRegionWeight_regularCorrelatedChargePair
   apply Finset.sum_congr rfl
   intro η _
   split_ifs with hb
-  · have hp (e : RI (Γ := Γ) R) (b) (f : G → ℂ) :
+  · have hp (e : RegionInternalEdge Γ R) (b) (f : G → ℂ) :
         (∏ w : {v : V // v ∈ R}, regularEdgeCharacterSite b e.val f 1 w.val
           (fun j => η ⟨j.val, isRegionIncidentEdge_of_regionVertex R w j⟩) (σ w)) =
         f (η ⟨e.val, Or.inl e.property.1⟩) *
@@ -93,7 +96,7 @@ theorem exists_unitary_regularClosedChargePairPreparation
       (regularSiteMap (a v))) (R : Finset V)
     (T : SimpleGraph {v : V // v ∈ R})
     (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : {v : V // v ∈ R})
-    (e₀ e₁ : RI (Γ := Γ) R) (hne : e₀ ≠ e₁)
+    (e₀ e₁ : RegionInternalEdge Γ R) (hne : e₀ ≠ e₁)
     (χ : G → ℂ) (hχ : χ ∈ regularChargeLabels (G := G)) (p : G) :
     ∃ W : Matrix ({v : V // v ∈ R} → Fin d) ({v : V // v ∈ R} → Fin d) ℂ,
       W ∈ Matrix.unitaryGroup _ ℂ ∧
@@ -114,7 +117,7 @@ theorem exists_unitary_regularClosedChargePairPreparation
         (fun t => χ (p * q⁻¹ * 1 * t)) 1)
       e₁.val (fun t => if t = q then 1 else 0) 1) (fun _ => 1) W
   · intro μ
-    let θ : RB (Γ := Γ) R → G := fun f => (Fintype.equivFin G).symm (μ f)
+    let θ : RegionBoundaryEdge Γ R → G := fun f => (Fintype.equivFin G).symm (μ f)
     have hμ : (fun f => Fintype.equivFin G (θ f)) = μ := by
       funext f
       exact (Fintype.equivFin G).apply_symm_apply (μ f)
@@ -158,7 +161,7 @@ theorem regularClosedChargePairPreparation_normSq_ne_zero
       (regularSiteMap (a v))) (R : Finset V)
     (T : SimpleGraph {v : V // v ∈ R})
     (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : {v : V // v ∈ R})
-    (e₀ e₁ : RI (Γ := Γ) R) (hne : e₀ ≠ e₁)
+    (e₀ e₁ : RegionInternalEdge Γ R) (hne : e₀ ≠ e₁)
     (χ : G → ℂ) (hχ : χ ∈ regularChargeLabels (G := G)) (p : G) :
     let ψ := regularCorrelatedChargeState a (fun _ => 1) e₀.val e₁.val χ p 1
     (star ψ ⬝ᵥ ψ = star (stateCoeff (groupBondTensor a)) ⬝ᵥ

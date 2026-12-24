@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Fibonacci.FibonacciFSymbol
-import TNLean.MPS.Examples.Fibonacci.FibonacciNIMRepDecomposition
-import TNLean.MPS.Examples.Fibonacci.MultiplicityFreeCoupledPentagon
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockNonHaarYangLeeCounterexample
+module
+
+public import TNLean.MPS.Examples.Fibonacci.FibonacciFSymbol
+public import TNLean.MPS.Examples.Fibonacci.FibonacciNIMRepDecomposition
+public import TNLean.MPS.Examples.Fibonacci.MultiplicityFreeCoupledPentagon
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockNonHaarYangLeeCounterexample
 
 /-!
 # Coupled-pentagon `L`-symbol classification for Fibonacci and Yang–Lee
@@ -45,6 +47,8 @@ Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §6.1 (`sec:examp
 Bultinck et al., `arXiv:1511.08090`, Appendix D.1.1.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 open MPOTensor MPSTensor MPTensor FibonacciCompression GoldenInt
@@ -52,16 +56,15 @@ open scoped BigOperators Matrix
 
 namespace MPSTensor.MPOSymmetry
 
-local macro:70 lhs:term:70 " *ₘ " rhs:term:71 : term =>
-  `(@HMul.hMul _ _ _ Matrix.instHMulOfFintypeOfMulOfAddCommMonoid $lhs $rhs)
-
 section FibonacciClassification
 
 private theorem fibonacciFusionTable_eq_fibNim : fibonacciFusionTable = fibNim := by
   funext a b c
   fin_cases a <;> fin_cases b <;> fin_cases c <;> rfl
 
-private def fibUnitGolden (a b c e u v : Fin 2) : GoldenInt :=
+/-- The golden-ratio entries of the unitary Fibonacci associator, as pairs over the golden integers.
+-/
+def fibUnitGolden (a b c e u v : Fin 2) : GoldenInt :=
   if a = 1 ∧ b = 1 ∧ c = 1 ∧ e = 1 then
     match u.val, v.val with
     | 0, 0 => ⟨0, 0, 1, 0⟩

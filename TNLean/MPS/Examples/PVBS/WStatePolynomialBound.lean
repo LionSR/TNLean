@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicBlockSeparation
-import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
-import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.StateVectorDecomposition
-import TNLean.MPS.CanonicalForm.BNT.PhaseCover
-import TNLean.MPS.Examples.PVBS.WStateCanonicalBound
+module
+
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicBlockSeparation
+public import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.StateVectorDecomposition
+public import TNLean.MPS.CanonicalForm.BNT.PhaseCover
+public import TNLean.MPS.Examples.PVBS.WStateCanonicalBound
 
 /-!
 # Unconditional all-length cubic bond-dimension lower bound for the W state
@@ -42,6 +44,8 @@ surviving periodic blocks directly inside their cyclic matrix subspaces without 
   Wolf and Cirac*, Annales Henri Poincaré (2026), DOI 10.1007/s00023-026-01728-6.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 open scoped Matrix BigOperators
@@ -52,7 +56,7 @@ namespace MPSTensor
 /-! ### Sector-dimension lower bound on `dualCyclicMatrixSubspace` -/
 
 /-- The subspace of `Fin D → ℂ` equal to the range of `Matrix.toLin' P`. -/
-private abbrev projRange {D : ℕ} (P : Matrix (Fin D) (Fin D) ℂ) : Submodule ℂ (Fin D → ℂ) :=
+abbrev projRange {D : ℕ} (P : Matrix (Fin D) (Fin D) ℂ) : Submodule ℂ (Fin D → ℂ) :=
   LinearMap.range (Matrix.toLin' P)
 
 private theorem finrank_projRange_pos {D : ℕ} {P : Matrix (Fin D) (Fin D) ℂ}

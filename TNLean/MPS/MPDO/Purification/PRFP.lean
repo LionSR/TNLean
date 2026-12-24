@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Defs
-import TNLean.MPS.Operator.Periodic.LPDO
-import QICLean.Channel.KrausMap.KrausCPTP
-import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
+module
+
+public import TNLean.MPS.Operator.Defs
+public import TNLean.MPS.Operator.Periodic.LPDO
+public import QICLean.Channel.KrausMap.KrausCPTP
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
 
 /-!
 # Purification renormalization fixed points for MPDO tensors
@@ -42,6 +44,9 @@ positive map on the spin degrees of freedom.
   the purification presentation (lines 744--751), Definition 4.3
   (lines 756--758), and the tpCPM discussion (lines 761--764).
 -/
+
+@[expose] public section
+
 open scoped Matrix BigOperators Kronecker
 
 namespace MPOTensor

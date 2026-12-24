@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
-import TNLean.MPS.Tensor.Physical.Blocking
-import TNLean.MPS.Symmetry.GappedPath.PolarVirtualCohomology
-import TNLean.MPS.Symmetry.FixedPoint.SPTFixedPoint
-import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalCanonicalGroundPath
-import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalInjectivePath
-import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalPolarGroundPath
-import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalEndpoints
-import TNLean.MPS.Symmetry.GappedPath.ExactMPSPhaseGaugeInvariance
+module
+
+public import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
+public import TNLean.MPS.Tensor.Physical.Blocking
+public import TNLean.MPS.Symmetry.GappedPath.PolarVirtualCohomology
+public import TNLean.MPS.Symmetry.FixedPoint.SPTFixedPoint
+public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalCanonicalGroundPath
+public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalInjectivePath
+public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalPolarGroundPath
+public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalEndpoints
+public import TNLean.MPS.Symmetry.GappedPath.ExactMPSPhaseGaugeInvariance
 
 /-!
 # Exact MPS phase paths from common physical embeddings
@@ -27,6 +29,8 @@ case with trivial scalar character, as recorded in
 `docs/paper-gaps/spc11_uniform_gap_injective_scope.tex` and
 `docs/paper-gaps/rmp_spt_fixed_point_trivial_character.tex`.
 -/
+
+@[expose] public section
 
 open MPTensor
 

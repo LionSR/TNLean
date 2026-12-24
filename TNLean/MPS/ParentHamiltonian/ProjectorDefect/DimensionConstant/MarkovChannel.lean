@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.ProjectorDefect.DimensionConstant.MarkovMatrix
-import TNLean.MPS.ParentHamiltonian.ProjectorDefect.DimensionConstant.MatrixUnitPaths
-import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWTransferConvention
+module
+
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.DimensionConstant.MarkovMatrix
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.DimensionConstant.MatrixUnitPaths
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWTransferConvention
 
 /-!
 # The channel of the positive Markov matrix-unit tensor
@@ -21,6 +23,8 @@ Its third power is the completely depolarizing channel.
 A trace-preserving transfer map whose third power is the completely
 depolarizing map has no eigenvalues other than zero and one.
 -/
+
+@[expose] public section
 
 section
 

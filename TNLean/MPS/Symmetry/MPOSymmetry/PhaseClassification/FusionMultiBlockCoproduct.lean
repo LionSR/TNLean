@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockCoupledPentagon
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockCoupledPentagon
 
 /-!
 # Extended module-endomorphism coproduct and automatic counit for multi-block `L`-symbols
@@ -20,6 +22,8 @@ Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §3 (`coupledpent
 Etingof–Nikshych–Ostrik 2005, Thm. 2.28.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 open MPOTensor MPSTensor MPTensor
@@ -30,7 +34,8 @@ namespace MPSTensor.MPOSymmetry
 -- `simp` would otherwise search for a nonemptiness instance of every index type it meets.
 attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero
 
-local macro:70 lhs:term:70 " *ₘ " rhs:term:71 : term =>
+/-- The product of matrices, for types that unfold to matrices but are not displayed as such. -/
+scoped macro:70 lhs:term:70 " *ₘ " rhs:term:71 : term =>
   `(@HMul.hMul _ _ _ Matrix.instHMulOfFintypeOfMulOfAddCommMonoid $lhs $rhs)
 
 section CoproductDefs

@@ -3,16 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.LinearAlgebra.DFinsupp
-import QICLean.Analysis.Projection.OverlapMatrix
-import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
-import QICLean.Analysis.Projection.ProjectorSumConvergence
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorOverlap
-import Mathlib.Analysis.SpecificLimits.Basic
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockGroundSpaceOverlap
-import TNLean.MPS.ParentHamiltonian.ProjectorDefect.C3Threshold
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.LinearAlgebra.DFinsupp
+public import QICLean.Analysis.Projection.OverlapMatrix
+public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
+public import QICLean.Analysis.Projection.ProjectorSumConvergence
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorOverlap
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockGroundSpaceOverlap
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.C3Threshold
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
+public import TNLean.MPS.CanonicalForm.BNT.Separation
 
 /-!
 # Joint projectors on overlapping MPS intervals
@@ -46,6 +49,8 @@ long. The nonzero block weights do not affect the interval ground spaces.
 This is the estimate from Nachtergaele, arXiv:cond-mat/9410110, Section 6,
 Lemma `commutation` (ii), applied to the ground spaces of the direct sum.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -228,8 +233,7 @@ theorem eventually_iSup_map_groundSpace_projector_defect_le_of_inequivalent
     (A : ∀ i, MPTensor α (Fin (D i)))
     (ρ : ∀ i, Matrix (Fin (D i)) (Fin (D i)) ℂ)
     (hP : ∀ i, Kraus.HasComplementaryFixedPointGap (A i) (ρ i)) (hρ : ∀ i, (ρ i).PosDef)
-    (hDistinct : ∀ i j, i ≠ j → ∀ h : D j = D i,
-      ¬ GaugePhaseEquiv (h ▸ A j) (A i))
+    (hDistinct : BlocksNotGaugePhaseEquiv A)
     {η : ℝ} (hη : 0 < η) :
     ∀ᶠ L : ℕ in atTop, ∀ K Q : ℕ, 0 < Q →
       let U := fun i ↦ (leftBoundaryMapES (A i) (K + L) Q).range
@@ -242,7 +246,7 @@ theorem eventually_iSup_map_groundSpace_projector_defect_le_of_inequivalent
   · exact fun ε hε ↦ eventually_all.2 fun i ↦ eventually_all.2 fun j ↦
       eventually_all.2 fun hij ↦
         (hP i).eventually_norm_inner_map_groundSpace_le_of_inequivalent
-          (hP j) (hρ i) (hρ j) (hDistinct i j hij) hε
+          (hP j) (hρ i) (hρ j) (hDistinct.forall_ne_transport i j hij) hε
   · exact fun ε hε ↦ eventually_all.2 fun i ↦
       (hP i).eventually_wholeIncrement_groundProjection_defect_le (hρ i) hε
 
@@ -269,8 +273,7 @@ theorem eventually_toTensorFromBlocks_projector_defect_le
     (hμ : ∀ j, μ j ≠ 0)
     (ρ : ∀ j, Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
     (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (A j) (ρ j)) (hρ : ∀ j, (ρ j).PosDef)
-    (hDistinct : ∀ i j, i ≠ j → ∀ h : dim j = dim i,
-      ¬ GaugePhaseEquiv (h ▸ A j) (A i))
+    (hDistinct : BlocksNotGaugePhaseEquiv A)
     {η : ℝ} (hη : 0 < η) :
     let B := toTensorFromBlocks (μ := μ) A
     ∀ᶠ L : ℕ in atTop, ∀ K Q : ℕ, 0 < Q →

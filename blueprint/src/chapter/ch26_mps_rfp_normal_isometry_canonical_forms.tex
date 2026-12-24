@@ -35,9 +35,9 @@
     $\E_B(\Lambda) = \Lambda$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:rfp_nt_injective,thm:injective_irreducible,thm:form_II}
+    \uses{thm:rfp_nt_injective, thm:form_II}
     Lemma~\ref{thm:rfp_nt_injective} shows that $A$ is
-    injective, and Lemma~\ref{thm:injective_irreducible} implies that its
+    injective, and Theorem~\cite[``Injectivity implies irreducibility'']{QICLean2026Blueprint} implies that its
     transfer map $\E_A$ is irreducible. Canonical form~II
     (Lemma~\ref{thm:form_II}) then yields a unitary matrix $U$ preserving the
     left-canonical condition and a diagonal positive-definite matrix $\Lambda$
@@ -53,10 +53,9 @@
     $\E_A(Y)=Y$ and $\tr(Y)=0$, then $Y=0$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:injective_irreducible,thm:transfer_channel}
     Injectivity makes $\E_A$ irreducible
-    (Lemma~\ref{thm:injective_irreducible}), and the left-canonical
-    normalization makes it a channel (Theorem~\ref{thm:transfer_channel}).
+    (Theorem~\cite[``Injectivity implies irreducibility'']{QICLean2026Blueprint}), and the left-canonical
+    normalization makes it a channel (Theorem~\cite[``Transfer map is a channel'']{QICLean2026Blueprint}).
     Apply the traceless fixed-point theorem for irreducible channels
     \cite[Traceless fixed points of an irreducible channel]{QICLean2026Blueprint}.
     Its argument uses the Cesàro fixed-point theorem

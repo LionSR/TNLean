@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.Network.SampledApproximation.DistributedGateMapConstruction
-import TNLean.PEPS.Approximation.Routing.PartyColumnRouting
-import TNLean.PEPS.Approximation.Protocol.DyadicProtocol
-import TNLean.PEPS.Approximation.Routing.GroundStateApproximation
+module
+
+public import TNLean.Network.SampledApproximation.DistributedGateMapConstruction
+public import TNLean.PEPS.Approximation.Routing.PartyColumnRouting
+public import TNLean.PEPS.Approximation.Protocol.DyadicProtocol
+public import TNLean.PEPS.Approximation.Routing.GroundStateApproximation
 
 /-!
 # Compression of the dyadic distribution protocol
@@ -33,8 +35,7 @@ The hypothesis `LargeSizeDyadicProtocolConsequences` is Proposition 7.1, proved 
 The main theorem `dyadicOperatorNetworkAt_of_dyadicProtocolBoundsAt` assumes the protocol bounds
 of Proposition 7.1 (`06-geometry.tex:12–53`) for a family of unit states at given constants.
 Each nonprivate gate `G` equals its recorded expansion `∑ ξ, c ξ • M ξ`, so the error
-`‖G - ∑ ξ, c ξ • M ξ‖ = 0` meets every accuracy of Theorem 5.2.
-The former scope restriction is resolved in
+`‖G - ∑ ξ, c ξ • M ξ‖ = 0` meets every accuracy of Theorem 5.2. See
 `docs/paper-gaps/polypeps_prop71_consequences_interface.tex`.
 
 ## Main results
@@ -56,6 +57,8 @@ The former scope restriction is resolved in
   `00-introduction.tex:36–57`; immutable revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
   These are original proofs; no OpenAI Lean code is copied or adapted.
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits)
 open ManyBody (SquareLatticeVertex)

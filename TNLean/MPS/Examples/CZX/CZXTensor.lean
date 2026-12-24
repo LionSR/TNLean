@@ -3,9 +3,11 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import Mathlib.Data.Matrix.Basis
-import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
-import TNLean.MPS.Operator.Product.OperatorProduct
+module
+
+public import Mathlib.Data.Matrix.Basis
+public import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
+public import TNLean.MPS.Operator.Product.OperatorProduct
 
 /-!
 # CZX: the undecorated matrix product operator and its stacked square
@@ -64,6 +66,8 @@ The integer presentation of the tensor and of its stacked square was first recor
 `Notes/OpenProblemsTN/strategies/p5_asymmetric_compression_theorem.tex`, Example D
 (`ex:p5ft-czx`, lines 996–1037); that note is a verification record, not the source.
 -/
+
+@[expose] public section
 
 noncomputable section
 

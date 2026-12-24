@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.FrameChanges.DyadicBulkSteps
-import TNLean.PEPS.Approximation.FrameChanges.DyadicGuideFrames
-import TNLean.PEPS.Approximation.FrameChanges.DyadicTreatedTrueVertices
-import TNLean.PEPS.Approximation.Guides.DyadicBulkSeparation
+module
+
+public import TNLean.PEPS.Approximation.FrameChanges.DyadicBulkSteps
+public import TNLean.PEPS.Approximation.FrameChanges.DyadicGuideFrames
+public import TNLean.PEPS.Approximation.FrameChanges.DyadicTreatedTrueVertices
+public import TNLean.PEPS.Approximation.Guides.DyadicBulkSeparation
 
 /-!
 # The bulk changes of the repainting schedule for the frames of the treated guides
@@ -73,6 +75,8 @@ site whose label is `l` is owned by the party of `l`.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (Config Qudits)
 open ManyBody (SquareLatticeVertex)

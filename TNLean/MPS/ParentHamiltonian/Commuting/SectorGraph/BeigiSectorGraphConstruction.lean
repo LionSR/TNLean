@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiSectorGraph
+module
+
+public import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiSectorGraph
 
 /-!
 # Constructing Beigi sector data from a commuting parent interaction
@@ -21,6 +23,8 @@ commuting parent interaction and packages them as `BeigiSectorGraphData`.
 * S. Beigi, *Classification of the phases of 1D spin chains with commuting
   Hamiltonians*, J. Phys. A 45 (2012) 025306, Lemma 2.1 and Section III, equation (2).
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder Kronecker Matrix MatrixOrder
 

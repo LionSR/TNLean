@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
-import QICLean.Algebra.OperatorSchmidt.Basic
-import QICLean.Algebra.OperatorSchmidt.Bounds
-import QICLean.ManyBody.Entropy.SupportedMarginalTails
-import QICLean.ManyBody.Sites.Placement.Basic
-import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-import QICLean.ManyBody.Sites.PlacedConfiguration
-import QICLean.ManyBody.Sites.Product.ProductVector
+module
+
+public import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
+public import QICLean.Algebra.OperatorSchmidt.Basic
+public import QICLean.Algebra.OperatorSchmidt.Bounds
+public import QICLean.ManyBody.Entropy.SupportedMarginalTails
+public import QICLean.ManyBody.Sites.Placement.Basic
+public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
+public import QICLean.ManyBody.Sites.PlacedConfiguration
+public import QICLean.ManyBody.Sites.Product.ProductVector
 
 /-!
 # Matrix-entry slices over the complement of a region
@@ -27,6 +29,8 @@ lines 1580–1609.
   corresponding cut of the whole chain. The bond dimensions of the improving operators of
   `t:aisff`, line 1586, are therefore controlled by the ranks of the filter itself.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker

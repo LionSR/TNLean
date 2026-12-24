@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.InnerProductSpace.Semisimple
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
-import QICLean.ManyBody.Hamiltonian.Martingale.AbstractCriterion
-import QICLean.ManyBody.Hamiltonian.Martingale.ProjectionCancellation
-import QICLean.Analysis.Projection.CommutingProjectionProduct
-import QICLean.Spectral.Gap.PositiveComparisonGap
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Semisimple
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+public import QICLean.ManyBody.Hamiltonian.Martingale.AbstractCriterion
+public import QICLean.ManyBody.Hamiltonian.Martingale.ProjectionCancellation
+public import QICLean.Analysis.Projection.CommutingProjectionProduct
+public import QICLean.Spectral.Gap.PositiveComparisonGap
 
 /-!
 # Fixed-ambient open-chain ground projections
@@ -33,31 +35,14 @@ a terminal interval covering an open chain.
 * Nachtergaele, arXiv:cond-mat/9410110, Section 6, Lemma `commutation` (ii).
 -/
 
+@[expose] public section
+
 open scoped BigOperators InnerProductSpace ComplexOrder
 open FrustrationFree.NestedGroundProjections
 
 namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
-
-/-- Ordered nonwrapping windows are cyclically site-disjoint. -/
-theorem cyclicWindowsDisjoint_of_nonwrapping_ordered {N L : ℕ} {i j : Fin N}
-    (hj : j.val + L ≤ N) (hij : i.val + L ≤ j.val) :
-    CyclicWindowsDisjoint L i j := by
-  intro k hki hkj
-  let ri := (k.val + N - i.val) % N
-  let rj := (k.val + N - j.val) % N
-  have hkiEq := eq_cyclic_site_of_offset_eq (Fin.pos i)
-    (i := i) (k := k) (r := ri) rfl
-  have hkjEq := eq_cyclic_site_of_offset_eq (Fin.pos j)
-    (i := j) (k := k) (r := rj) rfl
-  have hirN : i.val + ri < N := by omega
-  have hjrN : j.val + rj < N := by omega
-  have hkri : k.val = i.val + ri := by
-    simpa only [Fin.val_mk, Nat.mod_eq_of_lt hirN] using congrArg Fin.val hkiEq
-  have hkrj : k.val = j.val + rj := by
-    simpa only [Fin.val_mk, Nat.mod_eq_of_lt hjrN] using congrArg Fin.val hkjEq
-  omega
 
 /-- The fixed-ambient ground projection of the prefix \([0,n)\). -/
 noncomputable def openPrefixGroundProjectionES (A : MPTensor α (Fin D))
@@ -188,30 +173,6 @@ theorem fixedAmbient_martingaleDifference_commute_openIntervalGroundProjectionES
         A hright,
       openPrefixGroundProjectionES_commute_openIntervalGroundProjectionES_of_lt
         A (by omega)]
-
-/-- Physical fixed-ambient form of the closed-interval cancellation identity in
-Nachtergaele's proof of Theorem 2.1(i).
-
-Here \(G_m\) is the kernel projection of the prefix Hamiltonian on \([0,m)\),
-\(E_m=G_m-G_{m+1}\), and \(Q_n\) is the kernel projection of the local Hamiltonian
-on \([n-l,n+1)\). -/
-theorem inner_sum_fixedAmbient_martingaleDifference_openIntervalGroundProjectionES_eq_Icc
-    (A : MPTensor α (Fin D)) {L N n l : ℕ} (hn : n < N)
-    (v : EuclideanSpace ℂ (Fin N → α)) :
-    inner ℂ v (∑ m ∈ Finset.range N,
-        (fixedAmbientNestedGroundProjectionsES A L N).martingaleDifference m
-          (openIntervalGroundProjectionES A L l N n
-            ((fixedAmbientNestedGroundProjectionsES A L N).martingaleDifference n v))) =
-      inner ℂ (∑ m ∈ Finset.Icc (n - l) n,
-        (fixedAmbientNestedGroundProjectionsES A L N).martingaleDifference m v)
-        (openIntervalGroundProjectionES A L l N n
-          ((fixedAmbientNestedGroundProjectionsES A L N).martingaleDifference n v)) := by
-  apply inner_sum_martingaleDifference_localProjection_eq_inner_sum_Icc
-    (fixedAmbientNestedGroundProjectionsES A L N)
-    (openIntervalGroundProjectionES A L l N n) N n l hn
-  intro m hout
-  exact fixedAmbient_martingaleDifference_commute_openIntervalGroundProjectionES
-    A hout
 
 /-- Gaps for a prefix and a terminal interval give a full-chain gap if the
 product of their ground projections differs from the full-chain ground

@@ -3,14 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
-import TNLean.MPS.CanonicalForm.SimpleMPO.StackedLayers
-import TNLean.MPS.Operator.Product.OperatorProduct
-import Mathlib.Data.Fin.Tuple.Basic
-import Mathlib.Data.Fin.Rev
-import Mathlib.Logic.Equiv.Fin.Basic
-import Mathlib.Logic.Equiv.Prod
-import Mathlib.Data.List.OfFn
+module
+
+public import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
+public import TNLean.MPS.Operator.Product.OperatorProduct
+public import Mathlib.Data.Fin.Tuple.Basic
+public import Mathlib.Data.Fin.Rev
+public import Mathlib.Logic.Equiv.Fin.Basic
+public import Mathlib.Logic.Equiv.Prod
+public import Mathlib.Data.List.OfFn
 
 /-!
 # Trace contractions and interior slices
@@ -32,6 +33,8 @@ arXiv:1602.08828v2, Proposition 5.7, lines 1324–1333. The square-derived
 conversion does not assert the source's sharper bond bound or a running-time
 estimate.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped BigOperators Kronecker
@@ -152,7 +155,7 @@ private theorem prod_mulTensor_entry {L q D₁ D₂ : ℕ}
 /-- The virtual index of an ordered layer word, with the last layer as the
 least significant digit. Supporting coordinate algebra for ALVV,
 arXiv:1602.08828v2, Proposition 5.7, lines 1324–1333. -/
-private def stackWordIndex {B p : ℕ} : (Fin p → Fin B) ≃ Fin (B ^ p) :=
+def stackWordIndex {B p : ℕ} : (Fin p → Fin B) ≃ Fin (B ^ p) :=
   (Equiv.arrowCongr Fin.revPerm (Equiv.refl (Fin B))).trans finFunctionFinEquiv
 
 /-- The empty word has the unique virtual index, also at zero bond dimension.

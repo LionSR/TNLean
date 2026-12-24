@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.Pi
-import Mathlib.LinearAlgebra.StdBasis
-import Mathlib.Order.JordanHolder
-import Mathlib.RingTheory.FiniteLength
-import QICLean.Algebra.Module.Subquotient
-import QICLean.Spectral.Eigenvalue.WordAlgebra
-import TNLean.MPS.FundamentalTheorem.WordModule.WordModule
+module
+
+public import Mathlib.LinearAlgebra.Pi
+public import Mathlib.LinearAlgebra.StdBasis
+public import Mathlib.Order.JordanHolder
+public import Mathlib.RingTheory.FiniteLength
+public import QICLean.Algebra.Module.Subquotient
+public import QICLean.Spectral.Eigenvalue.WordAlgebra
+public import TNLean.MPS.FundamentalTheorem.WordModule.WordModule
 
 /-!
 # The positive-word character lemma
@@ -58,6 +60,8 @@ semisimplification.
 * `MPSTensor.exists_semisimplification_equiv_prod_zeroModule_of_sameMPV₂Pos`: tensor corollary for
   tensors with equal periodic vectors at every positive length.
 -/
+
+@[expose] public section
 
 universe u v w
 
@@ -270,7 +274,7 @@ theorem exists_compositionSeries (U : Type*) [AddCommGroup U] [Module ℂ U]
   exact exists_compositionSeries_of_isNoetherian_isArtinian _ _
 
 /-- A chosen composition series from `⊥` to `⊤` for a finite-dimensional `WordAlgebra ι`-module. -/
-private noncomputable def chosenSeries (ι : Type*) (U : Type*) [AddCommGroup U] [Module ℂ U]
+noncomputable def chosenSeries (ι : Type*) (U : Type*) [AddCommGroup U] [Module ℂ U]
     [Module (WordAlgebra ι) U] [IsScalarTower ℂ (WordAlgebra ι) U] [FiniteDimensional ℂ U] :
     CompositionSeries (Submodule (WordAlgebra ι) U) :=
   Classical.choose (exists_compositionSeries (ι := ι) U)

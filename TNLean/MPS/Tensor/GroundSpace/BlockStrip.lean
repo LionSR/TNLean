@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Words.Basic
-import TNLean.MPS.Tensor.Words.WordSpan
-import Mathlib.Data.Fin.Tuple.Basic
-import Mathlib.Data.List.OfFn
+module
+
+public import TNLean.MPS.Tensor.Words.Basic
+public import TNLean.MPS.Tensor.Words.WordSpan
+public import Mathlib.Data.Fin.Tuple.Basic
+public import Mathlib.Data.List.OfFn
 
 /-!
 # Block-word cancellation for block-injective parent-Hamiltonian arguments
@@ -37,6 +39,8 @@ words of length \(L₀\).
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2021] arXiv:2011.12127,
   Section IV.C, lines 2049--2094
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

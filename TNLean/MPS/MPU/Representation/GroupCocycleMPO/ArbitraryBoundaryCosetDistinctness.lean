@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Representation.GroupCocycleMPO.ArbitraryBoundaryCosetMPS
+module
+
+public import TNLean.MPS.MPU.Representation.GroupCocycleMPO.ArbitraryBoundaryCosetMPS
 
 /-!
 # Physical block distinctness and exact stabilizer for group-cocycle coset MPS
@@ -49,6 +51,8 @@ every positive chain length and whose identity-coset physical stabilizer is exac
   injectivity, `O_g`-covariance, pairwise non-proportionality at every `N ≥ 1`, exact and
   projective physical stabilizer `H`, and L-symbol `-L`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Scanner.Statuses.SubsystemDimension
-import TNLean.PEPS.AreaLaw.Scanner.Rounds.FillTransport
-import TNLean.PEPS.AreaLaw.Scanner.Rounds.SupportCompatibility
+module
+
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.SubsystemDimension
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.FillTransport
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.SupportCompatibility
 
 /-!
 # Actual transport dimensions with unrestricted auxiliary factors
@@ -24,6 +26,8 @@ Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 `06-transport.tex`, lines 331–352, and `08-scanner.tex`, lines 125–137 and
 225–233, at `openai/math@adc7f124`.
 -/
+
+@[expose] public section
 
 open ManyBody (designatedSupport)
 

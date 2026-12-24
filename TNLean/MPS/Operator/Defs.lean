@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Kraus.Word
-import QICLean.Algebra.Word.OrderedProduct
-import TNLean.MPS.Tensor.Defs
-import QICLean.Kraus.Transfer
-import Mathlib.LinearAlgebra.Matrix.PosDef
+module
+
+public import QICLean.Kraus.Word
+public import QICLean.Algebra.Word.OrderedProduct
+public import TNLean.MPS.Tensor.Defs
+public import QICLean.Kraus.Transfer
+public import Mathlib.LinearAlgebra.Matrix.PosDef
 
 /-!
 # MPO and MPDO — basic definitions
@@ -53,8 +55,8 @@ Verstraete):
 ## The identity matrix product operator tensor
 
 The tensor with trivial bond whose letters are the Kronecker deltas `δ_{ij}` generates the
-identity operator at every system size. It is the empty vertical stack of
-`TNLean/MPS/CanonicalForm/SimpleMPO/StackedLayers.lean`, and worked examples identify their own
+identity operator at every system size. It is the empty product of tensors
+(`TNLean/MPS/Operator/Product/OperatorProduct.lean`), and worked examples identify their own
 identity tensors with it.
 
 ### Main definitions
@@ -65,6 +67,8 @@ identity tensors with it.
 
 * `MPOTensor.mpo_idTensor`: its periodic operator is the identity at every length.
 -/
+
+@[expose] public section
 
 section
 

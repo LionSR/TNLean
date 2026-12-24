@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Circuit.Protocol.PolylogEvolution
-import QICLean.Circuit.Protocol.QubitAncillas
-import TNLean.PEPS.ParentHamiltonian.Filtered.StageRegion
+module
+
+public import QICLean.Circuit.Protocol.PolylogEvolution
+public import QICLean.Circuit.Protocol.QubitAncillas
+public import TNLean.PEPS.ParentHamiltonian.Filtered.StageRegion
 
 /-!
 # A circuit for one step of the adiabatic preparation
@@ -22,6 +24,8 @@ in the state `|0 ⋯ 0⟩` up to the error.
 * `CommutingFilters.exists_stageJet` — the smooth changing term and its Gevrey bounds.
 * `CommutingFilters.exists_stage_circuit` — the circuit of one step.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody Gevrey Adiabatic QuantumCircuit
 open Set (Icc)

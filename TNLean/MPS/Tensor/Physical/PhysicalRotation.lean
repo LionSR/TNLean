@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Defs
+module
+
+public import TNLean.MPS.Tensor.Defs
 
 /-!
 # Physical-index rotation of a tensor
@@ -27,6 +29,8 @@ the on-site twist used for symmetric matrix product states.
   \(\ket{\psi'} = \Lambda^{\otimes N}\ket{\psi}\) of arXiv:2011.12127, line 2036.
 * `MPSTensor.rotatePhysical_rotatePhysical` — rotations compose multiplicatively.
 -/
+
+@[expose] public section
 
 open MPTensor
 

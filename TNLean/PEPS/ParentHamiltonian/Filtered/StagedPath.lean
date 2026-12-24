@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Filtered.Interpolation
-import QICLean.Analysis.Gevrey.InterpolatedInverse
-import QICLean.Analysis.Gevrey.Reparametrization
-import QICLean.Spectral.Adiabatic.Gevrey
-import QICLean.ManyBody.Hamiltonian.KernelGap
+module
+
+public import TNLean.PEPS.ParentHamiltonian.Filtered.Interpolation
+public import QICLean.Analysis.Gevrey.InterpolatedInverse
+public import QICLean.Analysis.Gevrey.Reparametrization
+public import QICLean.Spectral.Adiabatic.Gevrey
+public import QICLean.ManyBody.Hamiltonian.KernelGap
 
 /-!
 # The staged Hamiltonian paths
@@ -24,6 +26,8 @@ hypotheses of the adiabatic theorem with constants independent of `N`.
 * `CommutingFilters.stagePath` — the terms `G_{n,μ}(f(s))` of Eq. (8), whose sum is Eq. (12).
 * `CommutingFilters.isGappedGevreyPath_stagePath` — smoothness and gap of the staged path.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody Gevrey Adiabatic
 open scoped ComplexOrder MatrixOrder Matrix.Norms.L2Operator ContDiff

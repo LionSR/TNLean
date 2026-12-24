@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalEndpointPaths
-import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalFixedPointPath
-import TNLean.MPS.Symmetry.GappedPath.GappedInteractionPathComposition
-import TNLean.MPS.Symmetry.Projective.ProjectiveRephasing
+module
+
+public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalEndpointPaths
+public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalFixedPointPath
+public import TNLean.MPS.Symmetry.GappedPath.GappedInteractionPathComposition
+public import TNLean.MPS.Symmetry.Projective.ProjectiveRephasing
 
 /-!
 # A common physical path between injective parent Hamiltonians
@@ -26,6 +28,8 @@ trivial scalar character. These restrictions are documented in
 `docs/paper-gaps/spc11_uniform_gap_injective_scope.tex` and
 `docs/paper-gaps/rmp_spt_fixed_point_trivial_character.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix ScalarCohomology
 

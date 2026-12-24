@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.DGTreeProgram
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.DGAffineFilterRefinement
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.IndependentIntervalProbability
+module
+
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.DGTreeProgram
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.DGAffineFilterRefinement
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.IndependentIntervalProbability
 
 /-!
-# Valid-oracle and honest-oracle specifications of `dgAlgorithmProgram`
+# Specification of `dgAlgorithmProgram`
 
 This module combines the unconditional bond and declared-cost guarantees of `DGTreeProgram` with
 the iterated factor-`D` sample-improve-trim macro-round failure bound (`FactorDMacroStep`), the
@@ -24,7 +26,6 @@ affine filter-and-trim Ritz refinement (`DGAffineFilterRefinement`) to establish
   unconditional MPS/MPO bond certification, unconditional declared-cost bound
   `countQueries ≤ cost ≤ dgAlgorithmCostBound`, and high-probability (`≥ 1 - (L - 1) β`)
   orthonormal open-MPS Ritz output mutually `δ / 2`-close to `G` with energy `≤ E₀ + δ`.
-- `exists_dgAlgorithmProgram_honest_oracle_spec`: specialization to `ALVVQuery.honestOracle`.
 
 **Local fix (iterated factor-`D` macro-round tree):** uses `R = c + 1` sequential `power = 1`
 sample-improve-trim macro-rounds per internal merge node (see
@@ -36,6 +37,8 @@ trimming, keeping soft-`Generate` MPO bonds at first power.
 
 Source: ALVV, arXiv:1602.08828v2, Figure `fig:algo1` and Theorem 6.1 (`t:alg1`, lines 1777–1818).
 -/
+
+@[expose] public section
 
 open ManyBody (interval)
 open Cslib Matrix MeasureTheory
@@ -377,7 +380,6 @@ theorem valid_oracle_dg_tree_good {L q : ℕ} {γ beta : ℝ}
             (interval L a b)).toLinearEquiv.toLinearMap) := by
       intro Ssub delta hS hdelta
       rw [iSup_map_wordFamily]
-      rw [Entropy.regionTensorCoordinates_eq_exteriorFirst] at hS ⊢
       have h1imp := (himprove 1 Ssub delta hS hdelta).2
       rw [pow_one] at h1imp
       exact h1imp
@@ -562,65 +564,6 @@ theorem exists_dgAlgorithmProgram_valid_oracle_spec :
       (fullIntervalFilterTrimIterate L q (affineFilterCLM Φ A) xiR S₀ τ) hdim_le
     rw [heval_alg]
     exact ⟨horth, hritz _ horth hmem⟩
-
-/-- Honest-oracle specialization of `exists_dgAlgorithmProgram_valid_oracle_spec`. -/
-theorem exists_dgAlgorithmProgram_honest_oracle_spec :
-    ∃ K : ℝ, 0 < K ∧
-      ∀ (K' : ℝ), K ≤ K' →
-      ∀ (L q : ℕ) (hL : 2 ≤ L) (hq : 2 ≤ q)
-        (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i) (_h1 : ∀ i, Φ.term i ≤ 1)
-        (γ : ℝ), 0 < γ →
-        let _ : Nonempty (Fin L → Fin q) := ⟨fun _ ↦ ⟨0, by omega⟩⟩
-        let hRaw : Φ.hamiltonian.IsHermitian :=
-          (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
-        (∀ z ∈ spectrum ℝ Φ.hamiltonian, z = minEigenvalue hRaw ∨ minEigenvalue hRaw + γ ≤ z) →
-        ∀ (beta δ : ℝ), 0 < beta → beta < 1 → Real.log (1 / beta) ≤ 2 * ((L : ℝ) + 2) →
-        0 < δ → δ < 1 →
-        let G := Submodule.spectralSpanLE hRaw.eigenvectorBasis hRaw.eigenvalues
-          (minEigenvalue hRaw)
-        let rG := Module.finrank ℂ G
-        let w := min (1 : ℝ) (γ / 4)
-        let etaLD := 3 * w
-        let ell := softLDTreeEll q w etaLD
-        let width := 4 * ell
-        let D := softLDGenerateCount q w etaLD
-        let Bop := softLDGenerateMPOBond L q w etaLD
-        let Dref := dgReferenceBond K' L q rG γ (1 / 10000)
-        let xi := 1 / (1000 * (Dref : ℝ) * Real.sqrt ((L : ℝ) + 1))
-        let beta' := beta / ((L : ℝ) + (rG : ℝ) + 10)
-        let s := Nat.ceil (4096 * (rG : ℝ) *
-          (1 + Real.log (rG : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta')))
-        let c := Nat.clog D s
-        let delta' := dgStep3TargetCloseness δ γ L
-        let A := affineFilterScale L γ
-        let τ := ldAffineRefinementSteps L γ 0 (γ / 2) delta'
-        let xiR := dgAffineRefinementTrimRadius K' L q rG γ δ
-        let Bout := dgAffineRefinementOutputBond K' L q (D * s) rG γ δ
-        ∃ (hwidth : 1 ≤ width),
-          let o : {ι : Type} → ALVVQuery L q ι → ι := ALVVQuery.honestOracle (L := L) (q := q)
-          let prog := fun U : MultiRoundIntervalSamplingChoices L q (c + 1) ↦
-            dgAlgorithmProgram hq Φ h0 w etaLD width hwidth D Bop c s xi A τ Bout rG xiR U
-          (∀ U, ForallQueries o ALVVQuery.IsBondBounded (prog U)) ∧
-          (∀ U, FreeM.countQueries o (prog U) ≤ FreeM.cost o ALVVQuery.queryCost (prog U)) ∧
-          (∀ U, FreeM.cost o ALVVQuery.queryCost (prog U) ≤
-            dgAlgorithmCostBound L q width D Bop c s τ xi Bout) ∧
-          ∃ Good : Set (MultiRoundIntervalSamplingChoices L q (c + 1)),
-            MeasurableSet Good ∧
-            multiRoundIntervalSamplingMeasure L q (c + 1) Goodᶜ ≤
-              ((L - 1 : ℕ) : ℝ≥0∞) * ENNReal.ofReal beta ∧
-            ∀ U ∈ Good,
-              let ψ := FreeM.eval o (prog U)
-              Orthonormal ℂ ψ ∧
-              (∀ i, IsOpenMPS L q Bout (fun z ↦ ψ i z)) ∧
-              Submodule.IsCloseTo (δ / 2) G (Submodule.span ℂ (Set.range ψ)) ∧
-              Submodule.IsCloseTo (δ / 2) (Submodule.span ℂ (Set.range ψ)) G ∧
-              ∀ i, (inner ℂ (ψ i) (Matrix.toEuclideanLin Φ.hamiltonian (ψ i))).re ≤
-                minEigenvalue hRaw + δ := by
-  obtain ⟨K, hK, hspec⟩ := exists_dgAlgorithmProgram_valid_oracle_spec
-  refine ⟨K, hK, fun K' hKK' L q hL hq Φ h0 h1 γ hγ hgap beta δ hbeta hbeta1 hlogb hδ hδ1 ↦ ?_⟩
-  obtain ⟨hwidth, _, hall⟩ :=
-    hspec K' hKK' L q hL hq Φ h0 h1 γ hγ hgap beta δ hbeta hbeta1 hlogb hδ hδ1
-  exact ⟨hwidth, hall _ (ALVVQuery.isValidOracle_honestOracle L q)⟩
 
 end ValidOracleDGTreeAndSpec
 

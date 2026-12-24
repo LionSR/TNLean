@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Circuit.Registers.IntervalJointFlagInitialization
-import TNLean.MPS.MPU.Circuit.Registers.JoiningRegisterCoordinates
-import TNLean.MPS.MPU.Circuit.Merging.CompatibleBondDilationCircuit
-import TNLean.MPS.MPU.Circuit.Merging.BalancedIntervalDilation
-import QICLean.Circuit.Protocol.ZeroRegister.Projection
-import TNLean.MPS.MPU.Circuit.Merging.EncodedUniformMergingCircuit
+module
+
+public import TNLean.MPS.MPU.Circuit.Registers.IntervalJointFlagInitialization
+public import TNLean.MPS.MPU.Circuit.Registers.JoiningRegisterCoordinates
+public import TNLean.MPS.MPU.Circuit.Merging.CompatibleBondDilationCircuit
+public import TNLean.MPS.MPU.Circuit.Merging.BalancedIntervalDilation
+public import QICLean.Circuit.Protocol.ZeroRegister.Projection
+public import TNLean.MPS.MPU.Circuit.Merging.EncodedUniformMergingCircuit
 
 /-!
 # The actual joining packet encoding
@@ -45,6 +47,8 @@ It also contains the following results.
 * `MPUCircuit.prefixBasisEmbedding`, `MPUCircuit.appendBasisEmbedding_prefixBasisEmbedding`:
   factorization of product-compatible computational basis encodings.
 -/
+
+@[expose] public section
 
 section ProductBasisFactorization
 

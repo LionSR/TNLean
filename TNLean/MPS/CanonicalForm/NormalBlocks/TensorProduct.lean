@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-import TNLean.MPS.Tensor.Physical.TensorProductSpan
+module
+
+public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+public import TNLean.MPS.Tensor.Physical.TensorProductSpan
 
 /-!
 # Independent tensor products of CPSV canonical-form-II data
@@ -41,6 +43,8 @@ claim attributed to that passage.
 * Cirac--Pérez-García--Schuch--Verstraete, *Matrix Product Density Operators:
   Renormalization Fixed Points and Boundary Theories*, arXiv:1606.00608.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -154,7 +158,7 @@ private theorem prod_heq {α₁ α₂ α₃ α₄ : Type} {a : α₁} {b : α₂
 
 /-- Regroup a pair of dependent coordinates as one dependent coordinate over
 the product label. -/
-private def sigmaProdFiberEquiv {ι κ : Type*} (γ : ι → Type*) (δ : κ → Type*) :
+def sigmaProdFiberEquiv {ι κ : Type*} (γ : ι → Type*) (δ : κ → Type*) :
     (Sigma γ × Sigma δ) ≃ Σ ab : ι × κ, γ ab.1 × δ ab.2 where
   toFun x := ⟨(x.1.1, x.2.1), (x.1.2, x.2.2)⟩
   invFun x := (⟨x.1.1, x.2.1⟩, ⟨x.1.2, x.2.2⟩)
@@ -162,18 +166,18 @@ private def sigmaProdFiberEquiv {ι κ : Type*} (γ : ι → Type*) (δ : κ →
   right_inv _ := rfl
 
 /-- Bond dimension of the retained product block labelled by `ab`. -/
-private def tensorProductDim (dataA : CanonicalFormIIData A)
+def tensorProductDim (dataA : CanonicalFormIIData A)
     (dataB : CanonicalFormIIData B) (ab : Fin (dataA.r * dataB.r)) : ℕ :=
   dataA.dim (finProdFinEquiv.symm ab).1 * dataB.dim (finProdFinEquiv.symm ab).2
 
 /-- Weight of the retained product block labelled by `ab`. -/
-private def tensorProductWeight (dataA : CanonicalFormIIData A)
+def tensorProductWeight (dataA : CanonicalFormIIData A)
     (dataB : CanonicalFormIIData B) (ab : Fin (dataA.r * dataB.r)) : ℂ :=
   dataA.weights (finProdFinEquiv.symm ab).1 *
     dataB.weights (finProdFinEquiv.symm ab).2
 
 /-- Retained product block labelled by `ab`. -/
-private def tensorProductBlock (dataA : CanonicalFormIIData A)
+def tensorProductBlock (dataA : CanonicalFormIIData A)
     (dataB : CanonicalFormIIData B) (ab : Fin (dataA.r * dataB.r)) :
     MPTensor (α × β) (Fin (tensorProductDim dataA dataB ab)) :=
   MPSTensor.tensorProduct
@@ -181,7 +185,7 @@ private def tensorProductBlock (dataA : CanonicalFormIIData A)
     (dataB.blocks (finProdFinEquiv.symm ab).2)
 
 /-- Product-coordinate equivalence for the fiber over the retained label `(a,b)`. -/
-private noncomputable def tensorProductFiberEquiv
+noncomputable def tensorProductFiberEquiv
     (dataA : CanonicalFormIIData A) (dataB : CanonicalFormIIData B)
     (a : Fin dataA.r) (b : Fin dataB.r) :
     (Fin (dataA.dim a) × Fin (dataB.dim b)) ≃
@@ -190,7 +194,7 @@ private noncomputable def tensorProductFiberEquiv
 
 /-- Canonical retained-coordinate regrouping
 `((a, α), (b, β)) ↦ ((a, b), (α, β))` for the product block family. -/
-private noncomputable def tensorProductRetainedEquiv
+noncomputable def tensorProductRetainedEquiv
     (dataA : CanonicalFormIIData A) (dataB : CanonicalFormIIData B) :
     (Fin (∑ a : Fin dataA.r, dataA.dim a) ×
         Fin (∑ b : Fin dataB.r, dataB.dim b)) ≃
@@ -205,7 +209,7 @@ private noncomputable def tensorProductRetainedEquiv
     finSigmaFinEquiv
 
 @[simp]
-private theorem tensorProductRetainedEquiv_apply
+theorem tensorProductRetainedEquiv_apply
     (dataA : CanonicalFormIIData A) (dataB : CanonicalFormIIData B)
     (a : Fin dataA.r) (b : Fin dataB.r)
     (x : Fin (dataA.dim a)) (y : Fin (dataB.dim b)) :
@@ -220,7 +224,7 @@ private theorem tensorProductRetainedEquiv_apply
     Equiv.coe_fn_mk]
 
 @[simp]
-private theorem tensorProductBlock_apply
+theorem tensorProductBlock_apply
     (dataA : CanonicalFormIIData A) (dataB : CanonicalFormIIData B)
     (a : Fin dataA.r) (b : Fin dataB.r) (i : α) (k : β)
     (x x' : Fin (dataA.dim a)) (y y' : Fin (dataB.dim b)) :
@@ -307,7 +311,7 @@ private theorem toTensorFromBlocks_tensorProduct
     simp
 
 /-- Reindexed Kronecker product of the two ambient coisometries. -/
-private noncomputable def tensorProductAmbientCoisometry
+noncomputable def tensorProductAmbientCoisometry
     (dataA : CanonicalFormIIData A) (dataB : CanonicalFormIIData B) :
     Matrix
       (Fin (∑ ab : Fin (dataA.r * dataB.r), tensorProductDim dataA dataB ab))
@@ -413,8 +417,8 @@ noncomputable def tensorProduct (dataA : CanonicalFormIIData A)
     rw [sum_tensorProductDim]
     exact Nat.mul_le_mul dataA.total_dim_le dataB.total_dim_le
   ambient_coisometry := tensorProductAmbientCoisometry dataA dataB
-  coisometric := tensorProductAmbientCoisometry_coisometric dataA dataB
-  reconstruct := tensorProduct_reconstruct dataA dataB
+  coisometric := by exact tensorProductAmbientCoisometry_coisometric dataA dataB
+  reconstruct := by exact tensorProduct_reconstruct dataA dataB
   blocks_left_canonical := by
     intro ab
     exact leftCanonical_tensorProduct (dataA.blocks _) (dataB.blocks _)

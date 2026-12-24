@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Data.Matrix.PEquiv
-import QICLean.Algebra.Matrix.MatrixSingleSpan
-import TNLean.MPS.CanonicalForm.Definitions
-import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-import TNLean.MPS.Examples.Dimer.TwistedDimerMPDO
-import TNLean.MPS.Operator.PairAlphabet
-import QICLean.Kraus.BlockingTransfer
-import TNLean.MPS.CanonicalForm.PhysicalReindex
+module
+
+public import Mathlib.Data.Matrix.PEquiv
+public import QICLean.Algebra.Matrix.MatrixSingleSpan
+public import TNLean.MPS.CanonicalForm.Definitions
+public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+public import TNLean.MPS.Examples.Dimer.TwistedDimerMPDO
+public import TNLean.MPS.Operator.PairAlphabet
+public import QICLean.Kraus.BlockingTransfer
+public import TNLean.MPS.CanonicalForm.PhysicalReindex
 
 /-!
 # The horizontal canonical form of the twisted quantum dimer
@@ -48,6 +50,8 @@ presentation, and non-simplicity of the tensor are treated in
   Section 2.3, lines 214--245 and eq. `II_CF1` (project example, not a
   tensor stated in the source)
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 

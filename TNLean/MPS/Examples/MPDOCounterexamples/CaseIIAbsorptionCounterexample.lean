@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.KrausMap.SupportCompletion
-import QICLean.Analysis.Real.ComplexSqrt
-import TNLean.MPS.MPDO.RFP.RFPViaTSSAL
-import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleTensor
+module
+
+public import QICLean.Channel.KrausMap.SupportCompletion
+public import QICLean.Analysis.Real.ComplexSqrt
+public import TNLean.MPS.MPDO.RFP.RFPViaTSSAL
+public import TNLean.MPS.CanonicalForm.BNTPresentation.SectorBlocking
+public import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleTensor
 
 /-!
 # Coefficient absorption need not preserve CPSV normality
@@ -23,6 +26,8 @@ counterexample to the literal implication (iv)$\Rightarrow$(v) is formalized in
 `TNLean.MPS.Examples.MPDOCounterexamples.Theorem49RepeatedCopyCounterexample`.
 -/
 
+@[expose] public section
+
 open scoped Matrix BigOperators ComplexOrder Matrix.Norms.Operator
 
 namespace MPOTensor.CaseIIAbsorptionCounterexample
@@ -35,16 +40,16 @@ private lemma norm_invSqrtTwo : ‖invSqrtTwo‖ = (Real.sqrt 2)⁻¹ := by
 
 /-- The first normal representative, supported on doubled symbols `(0,0)` and `(1,1)`,
 which are indices `0` and `4` under `finProdFinEquiv`. -/
-private noncomputable def firstBasisTensor : MPSTensor (3 * 3) 1 :=
+noncomputable def firstBasisTensor : MPSTensor (3 * 3) 1 :=
   fun i ↦ if i = 0 ∨ i = 4 then Matrix.of fun _ _ ↦ invSqrtTwo else 0
 
 /-- The second normal representative, supported only on doubled symbol `(2,2)`,
 which is index `8` under `finProdFinEquiv`. -/
-private noncomputable def secondBasisTensor : MPSTensor (3 * 3) 1 :=
+noncomputable def secondBasisTensor : MPSTensor (3 * 3) 1 :=
   fun i ↦ if i = 8 then 1 else 0
 
 /-- The two bond-one representatives on disjoint doubled physical supports. -/
-private noncomputable def basisFin (s : Fin 2) : MPSTensor (3 * 3) 1 :=
+noncomputable def basisFin (s : Fin 2) : MPSTensor (3 * 3) 1 :=
   if s = 0 then firstBasisTensor else secondBasisTensor
 
 /-- The global CPSV weights $(1/\sqrt2,1)$. -/
@@ -64,7 +69,7 @@ private lemma weight_globally_normalized :
   · exact ⟨1, by simp [weight]⟩
 
 /-- The source-faithful two-sector decomposition, with one copy per representative. -/
-private noncomputable def sectorsFin : MPSTensor.SectorDecomposition (Fin (3 * 3)) where
+noncomputable def sectorsFin : MPSTensor.SectorDecomposition (Fin (3 * 3)) where
   basisCount := 2
   basisDim := fun _ ↦ 1
   basis := basisFin
@@ -166,8 +171,8 @@ private theorem sectorsFin_isLeftCanonicalBNTPresentation :
   refine ⟨⟨by simp [sectorsFin], fun _ _ _ => rfl, basisFin_isNormalTensor, ?_⟩, ?_⟩
   · rw [MPSTensor.HasBNTSectorData]
     exact
-      (MPSTensor.exists_eventually_linearIndependent_of_normalTensor_blocks_not_gaugePhaseEquiv
-        basisFin basisFin_isNormalTensor basisFin_not_gaugePhaseEquiv)
+      (MPSTensor.exists_eventually_linearIndependent_of_isNormal
+        basisFin (fun s => (basisFin_isNormalTensor s).isNormal) basisFin_not_gaugePhaseEquiv)
   · intro s
     fin_cases s
     · change MPTensor.IsLeftCanonical firstBasisTensor
@@ -489,25 +494,6 @@ theorem ambient_eq_sectors_toTensor : ambient = sectors.toTensor := by
   change ambient (i, j) = sectorsFin.toTensor (finProdFinEquiv (i, j))
   rw [sectorsFin_toTensor_eq_diagonal]
   exact ambient_eq_weighted_basis_blocks i j
-
-/-- The ambient MPO is in BNT-refined horizontal form, with the
-displayed sector decomposition and identity gauge on both bond-one blocks. -/
-theorem ambient_isHorizontalCF : MPOTensor.IsHorizontalCF ambient := by
-  refine ⟨sectors, sectors_isLeftCanonicalBNTPresentation, ?_⟩
-  have hTotal : sectors.totalDim = 2 := by
-    change (∑ _ : Fin 2, 1) = 2
-    simp
-  let X : (s : Fin sectors.totalCopies) →
-      GL (Fin (sectors.flatDim s)) ℂ := fun _ => 1
-  refine ⟨hTotal, X, ?_⟩
-  have hGauge : MPSTensor.globalGaugeOfBlocks X = 1 := by
-    change Units.map _ (Units.map _ ((MulEquiv.piUnits).symm X)) = 1
-    rw [show X = 1 by rfl]
-    simp
-  intro p
-  rw [ambient_eq_sectors_toTensor]
-  simp only [hGauge, Units.val_one, inv_one, one_mul, mul_one]
-  exact (cast_eq _ _).symm
 
 /-- The physical-trace transfer of the first normal representative is
 the nonzero scalar $2/\sqrt 2$ on its one-dimensional bond space.

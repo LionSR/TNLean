@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixCyclicTracePower
-import TNLean.MPS.Examples.Dimer.RescalingStableChiAttachment
+module
+
+public import QICLean.Algebra.Matrix.MatrixCyclicTracePower
+public import TNLean.MPS.Examples.Dimer.RescalingStableChiAttachment
 
 /-!
 # Uniform trace-power form for an explicit one-label coefficient model
@@ -54,6 +56,8 @@ tensor presentation. See `docs/paper-gaps/cpgsv17_blocked_chi_uniformity.tex`.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Theorem 4.14(ii) and lines 995--1010
 -/
+
+@[expose] public section
 
 noncomputable section
 

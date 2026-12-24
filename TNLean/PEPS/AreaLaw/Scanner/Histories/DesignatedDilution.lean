@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Scanner.Histories.SplitIntervals
-import TNLean.PEPS.AreaLaw.Scanner.Histories.OffsetDilution
-import TNLean.PEPS.AreaLaw.Scanner.Histories.DesignatedSampling
-import TNLean.PEPS.AreaLaw.Scanner.Histories.BandMargins
+module
+
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.SplitIntervals
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.OffsetDilution
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.DesignatedSampling
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.BandMargins
 
 /-!
 # Dilution of actual designated split incidences
@@ -36,6 +38,8 @@ It also contains the following results.
   `TNLean.PEPS.AreaLaw.Scan.CollarScan.sum_card_old_designatedSplitIncidence_le_planeDomainGraph`:
   labelled split counts in actual collar histories.
 -/
+
+@[expose] public section
 
 open ManyBody (designatedSupport)
 

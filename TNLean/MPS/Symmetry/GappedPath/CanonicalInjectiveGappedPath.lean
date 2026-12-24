@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.KernelGap
-import TNLean.MPS.ParentHamiltonian.Deformation.ParentHamiltonianSymmetry
-import TNLean.MPS.ParentHamiltonian.Continuity.CompactParentGap
-import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
-import TNLean.MPS.FundamentalTheorem.InjectivePhase
+module
+
+public import QICLean.ManyBody.Hamiltonian.KernelGap
+public import TNLean.MPS.ParentHamiltonian.Deformation.ParentHamiltonianSymmetry
+public import TNLean.MPS.ParentHamiltonian.Continuity.CompactBlockParentGap
+public import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
+public import TNLean.MPS.FundamentalTheorem.InjectivePhase
 
 /-!
 # Canonical parent interactions along an injective path
@@ -31,6 +33,8 @@ interaction path but imposes no additional symmetry or virtual data.
 Source: Schuch–Pérez-García–Cirac, arXiv:1010.3732, Section II.C,
 Appendix A, and Section II.F.2, lines 930–954.
 -/
+
+@[expose] public section
 
 open MPTensor
 

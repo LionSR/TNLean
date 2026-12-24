@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.Insertion
-import TNLean.PEPS.FundamentalTheorem.Injective.EdgeGaugeFamily
-import Mathlib.Algebra.Algebra.Equiv
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.Insertion
+public import TNLean.PEPS.FundamentalTheorem.Injective.EdgeGaugeFamily
+public import Mathlib.Algebra.Algebra.Equiv
 
 /-!
 # Region-blocked insertion algebra for the normal PEPS Fundamental Theorem
@@ -58,6 +60,8 @@ data and the gauge from one-edge blocking data; the route is described in
   `inj_isomorph` and Theorem 3, lines 254--582 and 1407--1583 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

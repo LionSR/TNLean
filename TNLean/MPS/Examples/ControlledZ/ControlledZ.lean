@@ -3,17 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixRankOfFactor
-import TNLean.MPS.Operator.Unitary.Simple
-import TNLean.MPS.Operator.Unitary.SourceCuts
-import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
-import TNLean.MPS.Operator.Product.BlockOp
+module
+
+public import QICLean.Algebra.Matrix.MatrixRankOfFactor
+public import TNLean.MPS.Operator.Unitary.Simple
+public import TNLean.MPS.Operator.Unitary.SourceCuts
+public import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
+public import TNLean.MPS.Operator.Product.BlockOp
 
 /-!
 # The next-nearest-neighbour controlled-Z tensor
 
-This file formalizes Example 4.9 of the matrix-product-unitary chapter of the lecture notes
-(`docs/lecture-notes/mpu/MPU.tex`): the tensor with physical dimension `2`, bond index
+This file formalizes Example 4.9 of the matrix-product-unitary chapter of the lecture notes:
+the tensor with physical dimension `2`, bond index
 `α = (α₁, α₂) ∈ {0,1}²` and letters
 \[
   U^{ij}_{(\alpha_1\alpha_2),(\beta_1\beta_2)}
@@ -52,6 +54,8 @@ The bond pair `(α₁, α₂)` is encoded in `Fin 4` as `2 α₁ + α₂` throug
 * Cirac, Perez-Garcia, Schuch, Verstraete, arXiv:1703.09188, Definition III.2 (simplicity) and
   definition `defnrl` (the cut ranks), whose definitions are applied here.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 open Matrix

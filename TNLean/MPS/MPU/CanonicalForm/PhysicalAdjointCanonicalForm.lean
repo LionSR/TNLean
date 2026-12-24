@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.NormalBlocks.Conjugation
-import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
-import TNLean.MPS.Operator.Product.PhysicalAdjoint
+module
+
+public import TNLean.MPS.CanonicalForm.NormalBlocks.Conjugation
+public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
+public import TNLean.MPS.Operator.Product.PhysicalAdjoint
 
 /-!
 # Reduced canonical-form-II data under physical adjunction
@@ -25,6 +27,8 @@ preserving the block count and bond dimensions definitionally.
 * Cirac--Pérez-García--Schuch--Verstraete, arXiv:1703.09188, equation `Erightleft`,
   lines 271--281, and equation `eq:transfer-op`, lines 336--340, for the MPU normalization context.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 

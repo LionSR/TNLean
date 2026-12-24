@@ -3,11 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Plaquette.TranslatedTwoPlaquetteGeometry
-import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleGlobalFluxMove
-import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
-import TNLean.PEPS.Injectivity.Flux.TorusPlaquetteFluxMeasurement
-import QICLean.Algebra.Combinatorics.ZModIntCast
+module
+
+public import TNLean.PEPS.Graph.Region.RegionBonds
+public import TNLean.PEPS.Graph.Plaquette.TranslatedTwoPlaquetteGeometry
+public import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleGlobalFluxMove
+public import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
+public import TNLean.PEPS.Injectivity.Flux.TorusPlaquetteFluxMeasurement
+public import QICLean.Algebra.Combinatorics.ZModIntCast
 
 /-!
 # A six-spin flux movement at every torus position
@@ -34,6 +37,8 @@ unrestricted lattice scope is recorded in
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 
 noncomputable section
@@ -41,17 +46,13 @@ open scoped Matrix
 namespace TNLean.PEPS
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (3 < width)] [Fact (2 < height)]
-local instance translatedFluxMoveWidthTwo : Fact (2 < width) :=
-  ⟨by have := Fact.out (p := 3 < width); omega⟩
-local instance translatedFluxMoveWidthOne : Fact (1 < width) :=
-  ⟨by have := Fact.out (p := 3 < width); omega⟩
-local instance translatedFluxMoveHeightOne : Fact (1 < height) :=
-  ⟨by have := Fact.out (p := 2 < height); omega⟩
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 variable {G : Type*} [Group G]
 
-private def translatedFluxInsertionElement (v : X) (g : G) : G :=
+/-- The element inserted on the bond from `v` to the north, inverted if the bond has the opposite
+orientation. -/
+def translatedFluxInsertionElement (v : X) (g : G) : G :=
   if v.2.val < (v.2 + 1).val then g else g⁻¹
 
 /-- The literal upward insertion on the left vertical bond, with optional extension
@@ -142,18 +143,17 @@ theorem regularWalkHolonomy_torusTranslatedFluxAssignment
     cases extend <;> simp
 
 variable [Fintype G] [DecidableEq G] {d : ℕ}
-private abbrev R (v : X) := translatedTwoPlaquetteRegion v
-private abbrev T (v : X) := translatedTwoPlaquetteTree v
-private abbrev RV (v : X) := {x : X // x ∈ R v}
+local notation "R" => translatedTwoPlaquetteRegion
+local notation "T" => translatedTwoPlaquetteTree
 /-- One six-spin unitary at any torus position extends the actual upward insertion
 uniformly in its group element and every boundary column.
 Source: SCP10, Theorem 6.16, lines 2271–2305. -/
 theorem IsGIsometric.exists_unitary_torusTranslatedPhysicalFluxMove
     {a : G → G → G → G → Fin d → ℂ}
     (ha : IsGIsometric (torusLegRep (leftRegularMatrix G)) (siteMap a)) (v : X) :
-    ∃ W : Matrix (RV v → Fin d)
-        (RV v → Fin d) ℂ,
-      W ∈ Matrix.unitaryGroup (RV v → Fin d) ℂ ∧
+    ∃ W : Matrix (RegionVertex (R v) → Fin d)
+        (RegionVertex (R v) → Fin d) ℂ,
+      W ∈ Matrix.unitaryGroup (RegionVertex (R v) → Fin d) ℂ ∧
       ∀ (g : G) (θ : {e : Edge Γₜ // ManyBody.IsRegionBoundaryEdge (R v) e} → G),
         W *ᵥ openRegionWeight (groupBondTensor (regularTwistedSite
           (torusIncidentSite (width := width) (height := height) a)
@@ -186,9 +186,9 @@ Source: SCP10, Theorem 6.16, lines 2271–2305. -/
 theorem IsGIsometric.exists_unitary_torusTranslatedGlobalFluxMove
     {a : G → G → G → G → Fin d → ℂ}
     (ha : IsGIsometric (torusLegRep (leftRegularMatrix G)) (siteMap a)) (v : X) :
-    ∃ W : Matrix (RV v → Fin d)
-        (RV v → Fin d) ℂ,
-      W ∈ Matrix.unitaryGroup (RV v → Fin d) ℂ ∧
+    ∃ W : Matrix (RegionVertex (R v) → Fin d)
+        (RegionVertex (R v) → Fin d) ℂ,
+      W ∈ Matrix.unitaryGroup (RegionVertex (R v) → Fin d) ℂ ∧
       ManyBody.place («X» := fun _ ↦ Fin _) (R v) W ∈ Matrix.unitaryGroup (X → Fin d) ℂ ∧
       ∀ (g : G) (u : Edge Γₜ → G),
         ManyBody.place («X» := fun _ ↦ Fin _) (R v) W *ᵥ stateCoeff

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Examples.Cluster.HoneycombHexFace
-import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
-import TNLean.PEPS.Injectivity.Region.UnionClosure
+module
+
+public import TNLean.PEPS.Examples.Cluster.HoneycombHexFace
+public import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
+public import TNLean.PEPS.Injectivity.Region.UnionClosure
 
 /-!
 # General hexagonal-plaquette blocking of the honeycomb cluster PEPS
@@ -38,6 +40,8 @@ general brick-wall torus results algebraically:
   Concepts, symmetries, theorems*, Section IV, lines 1445--1452
 - `docs/paper-gaps/rmp_honeycomb_cluster_injectivity.tex`
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 open scoped BigOperators
@@ -330,7 +334,8 @@ def honeycombPlaquetteRegion (m n : ℕ) [NeZero (6 * m)] [NeZero (2 * n)]
     (c : TorusVertex (2 * m) n) : Finset (TorusVertex (6 * m) (2 * n)) :=
   honeycombFaceRegion (6 * m) (2 * n) (honeycombPlaquetteAnchor m n c)
 
-private def brickLocalIndex (dx dy : ℕ) : Fin 6 :=
+/-- The position in a hexagon of the site with coordinates `dx` and `dy` in its brick. -/
+def brickLocalIndex (dx dy : ℕ) : Fin 6 :=
   match dx, dy with
   | 0, 0 => 0
   | 1, 0 => 1
@@ -339,7 +344,8 @@ private def brickLocalIndex (dx dy : ℕ) : Fin 6 :=
   | 1, 1 => 4
   | _, _ => 5
 
-private def honeycombPlaquetteSiteInv (m n : ℕ) (v : TorusVertex (6 * m) (2 * n)) :
+/-- The hexagon that contains a site of the brick lattice, and the position of the site in it. -/
+def honeycombPlaquetteSiteInv (m n : ℕ) (v : TorusVertex (6 * m) (2 * n)) :
     TorusVertex (2 * m) n × Fin 6 :=
   let a : ℕ := v.1.val / 3
   let dx : ℕ := v.1.val % 3

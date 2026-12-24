@@ -3,13 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import QICLean.Algebra.Kronecker.PiKronecker
-import TNLean.PEPS.Examples.ToricCode.KitaevNativeGlobalBlocking
-import TNLean.PEPS.Examples.ToricCode.KitaevPhysicalSupportReduction
-import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusProjector
-import TNLean.PEPS.Injectivity.TorusSector.RegularTorusSectors
-import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentGroundSpace
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import QICLean.Algebra.Kronecker.PiKronecker
+public import TNLean.PEPS.Examples.ToricCode.KitaevNativeGlobalBlocking
+public import TNLean.PEPS.Examples.ToricCode.KitaevPhysicalSupportReduction
+public import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusProjector
+public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusSectors
+public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentGroundSpace
 
 /-!
 # Global twisted-sector checkerboard blocking and depth-1 parity-disentangler tiling
@@ -29,6 +31,8 @@ physical RG footnote lines 2772–2776) and Theorems 5.7, 5.9 (lines 1526–1621
 for `w, h ≥ 2`. Odd periods and non-binary `G` remain in
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix Kronecker
@@ -110,7 +114,8 @@ def kitaevBlockSplitEquiv : KitaevBlockSpins ≃ KitaevReducedSpins × KitaevBit
   left_inv _ := by funext i; fin_cases i <;> rfl
   right_inv _ := Prod.ext (by funext i; fin_cases i <;> rfl) rfl
 
-private def kitaevColorTupleEquiv : (G₂ × G₂ × G₂ × G₂) ≃ (Fin 4 → KitaevBit) where
+/-- Four elements of the group of order two as four bits. -/
+def kitaevColorTupleEquiv : (G₂ × G₂ × G₂ × G₂) ≃ (Fin 4 → KitaevBit) where
   toFun c := ![Multiplicative.toAdd c.1, Multiplicative.toAdd c.2.1,
     Multiplicative.toAdd c.2.2.1, Multiplicative.toAdd c.2.2.2]
   invFun p := (Multiplicative.ofAdd (p 0), Multiplicative.ofAdd (p 1),
@@ -263,7 +268,8 @@ local notation "Ψ_finRed" =>
 local notation "Ψ_avg" =>
   torusGClosure (width := width) (height := height) Ureg (averagingSite Ureg)
 
-private def zeroAncillaEmb : (TV → Fin 8) ↪ (TV → Fin 8) × (TV → KitaevBit) :=
+/-- The spin configurations with all ancillas in the state zero. -/
+def zeroAncillaEmb : (TV → Fin 8) ↪ (TV → Fin 8) × (TV → KitaevBit) :=
   ⟨fun s => (s, 0), fun _ _ h => congrArg Prod.fst h⟩
 
 private theorem doubleCoordinate_eq_zero_iff (n : ℕ) [NeZero n] (x : ZMod n) (b : Fin 2) :

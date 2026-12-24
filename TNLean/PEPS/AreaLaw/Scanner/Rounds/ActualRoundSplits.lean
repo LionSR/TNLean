@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualScanMeasures
-import TNLean.PEPS.AreaLaw.Scanner.Histories.DesignatedDilution
-import TNLean.PEPS.AreaLaw.Scanner.Statuses.SupportClassification
+module
+
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualScanMeasures
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.DesignatedDilution
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.SupportClassification
 
 /-!
 # Split terms of the actual fill and charge rounds
@@ -26,6 +28,8 @@ the energy operators themselves do not enter.
   Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`. Independently
   formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (designatedSupport)
 

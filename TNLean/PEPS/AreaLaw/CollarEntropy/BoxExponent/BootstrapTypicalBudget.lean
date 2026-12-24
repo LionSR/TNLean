@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.BootstrapComparisonBudget
-import TNLean.PEPS.AreaLaw.Collar.Scales.Budgets
-import QICLean.ManyBody.Entropy.MutualInformationPerturbation
+module
+
+public import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.BootstrapComparisonBudget
+public import TNLean.PEPS.AreaLaw.Collar.Scales.Budgets
+public import QICLean.ManyBody.Entropy.MutualInformationPerturbation
 
 /-!
 # The restored rough comparison has the improved entropy power
@@ -19,6 +21,8 @@ coefficient is `bootstrapRestoredBudgetCoefficient` and the threshold is
 Source: OpenAI area-law manuscript, `08-scanner.tex`, lines 755--792,
 revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.AreaLaw.Scan
 

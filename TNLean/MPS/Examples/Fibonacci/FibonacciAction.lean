@@ -3,9 +3,11 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
-import TNLean.MPS.Examples.Fibonacci.Fibonacci
-import TNLean.MPS.Examples.Rings.GoldenRing
+module
+
+public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
+public import TNLean.MPS.Examples.Fibonacci.Fibonacci
+public import TNLean.MPS.Examples.Rings.GoldenRing
 
 /-!
 # Fibonacci action: the regular representation on two normal states
@@ -74,6 +76,8 @@ multi-block asymmetric compression theorem (P5 note,
 `Notes/OpenProblemsTN/problems/p5_asymmetric_fundamental_theorem.tex`, Theorem 7.7,
 `thm:p5-asymmetric-compression`). These are verification records, not the source.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -234,8 +238,9 @@ def fibUnitAllTau_compression :
     fibUnitAllTau_eq (fun _ => fibAllTauGolden) (fun _ a => fibAllTau_eq a)
     fibUnitAllTauGaugeGolden fibUnitAllTauGaugeInvGolden fibUnitAllTauGauge_mul_inv
     fibUnitAllTauGaugeInv_mul fibUnitAllTauConjGolden fibUnitAllTau_mul_gaugeInv
-    (fun i => MultiBlockCompression.triangular_of_offDiag (fibUnitAllTau_offDiagonal i))
-    (fun i s _ p q => by cases s; exact fibUnitAllTau_matched i p q) fibUnitAllTau_unmatched
+    (fun i => MultiBlockCompression.triangular_of_offDiag (by exact fibUnitAllTau_offDiagonal i))
+    (fun i s _ p q => by cases s; exact fibUnitAllTau_matched i p q)
+    (by exact fibUnitAllTau_unmatched)
 
 /-- **The unit fixes the all-`τ` state**, `O_1 ψ_A = ψ_A`, at every positive system size (data
 file §4.2). -/
@@ -339,8 +344,9 @@ def fibActAllTau_compression :
     fibActAllTau_eq (fun _ => fibChainGolden) (fun _ a => fibChain_eq a)
     fibActAllTauGaugeGolden fibActAllTauGaugeInvGolden fibActAllTauGauge_mul_inv
     fibActAllTauGaugeInv_mul fibActAllTauConjGolden fibActAllTau_mul_gaugeInv
-    (fun i => MultiBlockCompression.triangular_of_offDiag (fibActAllTau_offDiagonal i))
-    (fun i s _ p q => by cases s; exact fibActAllTau_matched i p q) fibActAllTau_unmatched
+    (fun i => MultiBlockCompression.triangular_of_offDiag (by exact fibActAllTau_offDiagonal i))
+    (fun i s _ p q => by cases s; exact fibActAllTau_matched i p q)
+    (by exact fibActAllTau_unmatched)
 
 /-- **The `τ` family carries the all-`τ` state to the state of `C`**, `O_τ ψ_A = ψ_C`, at every
 positive system size (data file §4.3). -/
@@ -520,8 +526,8 @@ def fibActChain_compression : MultiBlockCompression fibActChain fibNimSlots fibN
     fibNimTargetsGolden fibNimTargets_eq fibActChainGaugeGolden fibActChainGaugeInvGolden
     fibActChainGauge_mul_inv fibActChainGaugeInv_mul fibActChainConjGolden
     fibActChain_mul_gaugeInv
-    (fun i => MultiBlockCompression.triangular_of_offDiag (fibActChain_offDiagonal i))
-    (fun i s _ p q => fibActChain_matched i s p q) fibActChain_unmatched
+    (fun i => MultiBlockCompression.triangular_of_offDiag (by exact fibActChain_offDiagonal i))
+    (fun i s _ p q => by exact fibActChain_matched i s p q) (by exact fibActChain_unmatched)
 
 /-- **The `τ` family carries the state of `C` to the sum of the two states**,
 `O_τ ψ_C = ψ_A + ψ_C`, at every positive system size (data file §4.4). -/

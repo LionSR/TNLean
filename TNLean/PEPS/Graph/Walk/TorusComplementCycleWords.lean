@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Holonomy.RegularBoundaryRoute
-import TNLean.PEPS.Graph.Walk.TorusWalkWinding
+module
+
+public import TNLean.PEPS.Graph.Holonomy.RegularBoundaryRoute
+public import TNLean.PEPS.Graph.Walk.TorusWalkWinding
 
 /-!
 # Complement cycle words from actual torus winding data
@@ -30,6 +32,8 @@ separately, in `TNLean.PEPS.Graph.Cell.TorusComplementPathReplacement`; see
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -108,9 +112,6 @@ section Torus
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height

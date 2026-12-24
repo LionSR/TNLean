@@ -3,9 +3,11 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
-import TNLean.MPS.Operator.Product.ActionTensor
-import TNLean.MPS.Operator.PairAlphabet
+module
+
+public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
+public import TNLean.MPS.Operator.Product.ActionTensor
+public import TNLean.MPS.Operator.PairAlphabet
 
 /-!
 # The word-trace converse of multi-block asymmetric compression
@@ -29,6 +31,8 @@ to exist, but is exactly the trace identity that every multi-block compression d
   `MPOTensor.mpo_mulVec_mpv_eq_sum_of_multiBlockCompression`: periodic-operator readings of a
   multi-block compression datum.
 -/
+
+@[expose] public section
 
 open MPTensor
 

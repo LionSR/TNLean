@@ -3,32 +3,34 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Dimer.BellBond
-import TNLean.MPS.Examples.Dimer.RescalingStableChiAttachment
-import TNLean.MPS.Examples.Dimer.RescalingStableChiUniformity
-import TNLean.MPS.Examples.Dimer.RescalingStableExplicitVerticalBNT
-import TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFP
-import TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFPCanonicalForm
-import TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFPViaTS
-import TNLean.MPS.Examples.Dimer.RescalingStableSimple
-import TNLean.MPS.Examples.Dimer.TwistedDimer
-import TNLean.MPS.Examples.Dimer.TwistedDimerBNTAlgebraClause
-import TNLean.MPS.Examples.Dimer.TwistedDimerBondRFP
-import TNLean.MPS.Examples.Dimer.TwistedDimerBondSimple
-import TNLean.MPS.Examples.Dimer.TwistedDimerCoefficients
-import TNLean.MPS.Examples.Dimer.TwistedDimerDensityOperator
-import TNLean.MPS.Examples.Dimer.TwistedDimerFactorStates
-import TNLean.MPS.Examples.Dimer.TwistedDimerFlagSectors
-import TNLean.MPS.Examples.Dimer.TwistedDimerHorizontalCF
-import TNLean.MPS.Examples.Dimer.TwistedDimerMPDO
-import TNLean.MPS.Examples.Dimer.TwistedDimerNotSimple
-import TNLean.MPS.Examples.Dimer.TwistedDimerPairs
-import TNLean.MPS.Examples.Dimer.TwistedDimerProductLaw
-import TNLean.MPS.Examples.Dimer.TwistedDimerRefine
-import TNLean.MPS.Examples.Dimer.TwistedDimerSymmetry
-import TNLean.MPS.Examples.Dimer.TwistedDimerUnitaryFactorization
-import TNLean.MPS.Examples.Dimer.TwistedDimerVerticalCF
-import TNLean.MPS.Examples.Dimer.TwistedDimerViaTS
+module
+
+public import TNLean.MPS.Examples.Dimer.BellBond
+public import TNLean.MPS.Examples.Dimer.RescalingStableChiAttachment
+public import TNLean.MPS.Examples.Dimer.RescalingStableChiUniformity
+public import TNLean.MPS.Examples.Dimer.RescalingStableExplicitVerticalBNT
+public import TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFP
+public import TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFPCanonicalForm
+public import TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFPViaTS
+public import TNLean.MPS.Examples.Dimer.RescalingStableSimple
+public import TNLean.MPS.Examples.Dimer.TwistedDimer
+public import TNLean.MPS.Examples.Dimer.TwistedDimerBNTAlgebraClause
+public import TNLean.MPS.Examples.Dimer.TwistedDimerBondRFP
+public import TNLean.MPS.Examples.Dimer.TwistedDimerBondSimple
+public import TNLean.MPS.Examples.Dimer.TwistedDimerCoefficients
+public import TNLean.MPS.Examples.Dimer.TwistedDimerDensityOperator
+public import TNLean.MPS.Examples.Dimer.TwistedDimerFactorStates
+public import TNLean.MPS.Examples.Dimer.TwistedDimerFlagSectors
+public import TNLean.MPS.Examples.Dimer.TwistedDimerHorizontalCF
+public import TNLean.MPS.Examples.Dimer.TwistedDimerMPDO
+public import TNLean.MPS.Examples.Dimer.TwistedDimerNotSimple
+public import TNLean.MPS.Examples.Dimer.TwistedDimerPairs
+public import TNLean.MPS.Examples.Dimer.TwistedDimerProductLaw
+public import TNLean.MPS.Examples.Dimer.TwistedDimerRefine
+public import TNLean.MPS.Examples.Dimer.TwistedDimerSymmetry
+public import TNLean.MPS.Examples.Dimer.TwistedDimerUnitaryFactorization
+public import TNLean.MPS.Examples.Dimer.TwistedDimerVerticalCF
+public import TNLean.MPS.Examples.Dimer.TwistedDimerViaTS
 
 /-!
 # Quantum dimers with length-dependent structure coefficients

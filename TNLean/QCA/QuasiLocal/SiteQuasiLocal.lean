@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Algebra.Colimit.DirectLimit
-import QICLean.Analysis.Norm.CStarCompletion
-import TNLean.QCA.LocalAlgebra.SiteLocalAlgebra
+module
+
+public import Mathlib.Algebra.Colimit.DirectLimit
+public import QICLean.Analysis.Norm.CStarCompletion
+public import TNLean.QCA.LocalAlgebra.SiteLocalAlgebra
 
 /-!
 # Algebraic local and quasi-local C⋆-algebras for general spin systems
@@ -36,6 +38,8 @@ algebra, norm-preserving completion lifters, and sitewise alphabet relabeling eq
 * Schumacher--Werner, quant-ph/0405174, Definition 1.
 * Gross--Nesme--Vogts--Werner, arXiv:0910.3675v2, Sections 5.2 and 7.2.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder Kronecker
 
@@ -181,19 +185,6 @@ lemma algebraicLocalAlgebra_starAlgHom_ext {f g : AlgebraicLocalAlgebra X →⋆
   ext x
   induction x using DirectLimit.induction with
   | _ Λ A => exact DFunLike.congr_fun (h Λ) A
-
-lemma algebraicLocalAlgebraLift_unique
-    (g : (Λ : Finset V) → LocalAlgebra X Λ →⋆ₐ[ℂ] B)
-    (hg : ∀ (Λ Γ : Finset V) (h : Λ ⊆ Γ) (A : LocalAlgebra X Λ),
-      g Γ (localInclusion h A) = g Λ A)
-    (f : AlgebraicLocalAlgebra X →⋆ₐ[ℂ] B)
-    (hf : ∀ Λ, f.comp (localObservable X Λ) = g Λ) :
-    f = algebraicLocalAlgebraLift g hg := by
-  apply algebraicLocalAlgebra_starAlgHom_ext
-  intro Λ
-  rw [hf]
-  ext A
-  exact (algebraicLocalAlgebraLift_localObservable g hg Λ A).symm
 
 end UniversalProperty
 

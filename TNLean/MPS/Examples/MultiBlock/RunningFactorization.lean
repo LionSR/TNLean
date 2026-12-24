@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.Lagrange
-import TNLean.MPS.Examples.MultiBlock.Running
+module
+
+public import Mathlib.LinearAlgebra.Lagrange
+public import TNLean.MPS.Examples.MultiBlock.Running
 
 /-!
 # The running example: the matching, the factorization and the density theorem
@@ -31,6 +33,8 @@ and the multiplicities determined by the traces.
 `thm:asym_uniq_different_flags`, *Two compressions with different flags*, and
 `thm:asym_uniq_common_basis`, *A basis adapted to both flags*.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

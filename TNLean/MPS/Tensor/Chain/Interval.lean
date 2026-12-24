@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Chain.BlockTensor
-import Mathlib.Data.List.TakeDrop
+module
+
+public import TNLean.MPS.Tensor.Chain.BlockTensor
+public import Mathlib.Data.List.TakeDrop
 
 /-!
 # Nonwrapping intervals of a tensor chain
@@ -18,6 +20,8 @@ arXiv:2307.01696.
 
 * arXiv:2307.01696, eq. (18) and paragraph "Inhomogeneous short-range correlated MPS".
 -/
+
+@[expose] public section
 
 namespace MPSChainTensor
 

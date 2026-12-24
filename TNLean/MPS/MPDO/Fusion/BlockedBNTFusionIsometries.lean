@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPDO.Fusion.BNTFusionIsometries
-import TNLean.MPS.Operator.Product.BlockOp
-import TNLean.MPS.CanonicalForm.BlockSeparation.Selectors
-import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
+module
+
+public import TNLean.MPS.MPDO.Fusion.BNTFusionIsometries
+public import TNLean.MPS.Operator.PairAlphabet
+public import TNLean.MPS.Operator.Product.BlockOp
+public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
+public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
 
 /-!
 # Blocking the length-independent BNT fusion isometries
@@ -19,10 +22,9 @@ identity and both zipper orientations.
 The exclusion of the empty block is essential.  At block length zero the
 conjugated fusion identity would assert that the fusion isometry is also a
 coisometry, which is not an assumption of Theorem IV.13.  Instead, pair
-coisometry $U_{\alpha,\beta}U_{\alpha,\beta}^\dagger = 1$ is derived from
-positive-length final-label selectors (`MPSTensor.HasBlockSelectorWords`), and
-hence unconditionally from a source basis of normal tensors under length
-independence.
+coisometry $U_{\alpha,\beta}U_{\alpha,\beta}^\dagger = 1$ is derived, under length
+independence, from the common positive length at which the tuples of words of a
+basis of normal tensors span the product of the matrix algebras.
 
 ## References
 
@@ -33,6 +35,8 @@ independence.
   181--191, 247--252, 269--277, and 427--431.
 
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder Kronecker
 open Matrix
@@ -236,11 +240,11 @@ theorem exists_positive_block_with_injective_fusion
           (Fam.fusionIsometry α β)ᴴ *
             Fam.blockedUnweightedDirectSumLetter L α β I J *
             Fam.fusionIsometry α β) := by
-  obtain ⟨L, hL, hSpanPair⟩ := hBNT.exists_blocked_wordTupleSpanTop_one
+  obtain ⟨L, hL, hSpanPair⟩ := hBNT.exists_positive_wordTupleSpanTop
   have hSpanBlocked : MPSTensor.WordTupleSpanTop (fun γ ↦ (Fam.tensor γ).blockOp L) 1 :=
     (MPSTensor.wordTupleSpanTop_reindexPhysical_equiv
       (Equiv.arrowProdEquivProdArrow (Fin L) (fun _ ↦ ι) (fun _ ↦ ι)).symm _ 1).mpr
-      hSpanPair
+      (MPSTensor.wordTupleSpanTop_block_one _ hSpanPair)
   refine ⟨L, hL, hSpanBlocked, fun γ ↦ hSpanBlocked.isInjective_one γ, ?_⟩
   intro α β I J
   exact ⟨Fam.blocked_fusion_of_lengthIndependent c hχ hLI hL α β I J,
@@ -250,179 +254,19 @@ theorem exists_positive_block_with_injective_fusion
     Fam.blocked_mulTensor_eq_conjTranspose_mul_unweightedDirectSum_mul
       c hχ hLI hL α β I J⟩
 
-/-- A word of a finite length evaluates to the ordered product of its letters. -/
-private theorem kraus_evalWord_ofFn_eq_prod {α κ : Type*} [Fintype κ] [DecidableEq κ]
-    (X : α → Matrix κ κ ℂ) {m : ℕ} (w : Fin m → α) :
-    Kraus.evalWord X (List.ofFn w) = (List.ofFn fun l => X (w l)).prod := by
-  induction m with
-  | zero => simp only [List.ofFn_zero, Kraus.evalWord, List.prod_nil]
-  | succ m ih =>
-      simp only [List.ofFn_succ, Kraus.evalWord, List.prod_cons]
-      congr 1
-      exact ih (w ∘ Fin.succ)
-
-/-- Finite scalar sums commute with a dependent block diagonal whose blocks
-have a fixed identity Kronecker factor. -/
-private theorem sum_sum_smul_blockDiagonal'_one_kronecker
-    {ι κ₁ κ₂ : Type*} [DecidableEq ι] [Fintype κ₁] [Fintype κ₂]
-    (m n : ι → ℕ) (c : κ₁ → κ₂ → ℂ)
-    (A : (i : ι) → κ₁ → κ₂ → Matrix (Fin (n i)) (Fin (n i)) ℂ) :
-    (∑ a : κ₁, ∑ b : κ₂, c a b • Matrix.blockDiagonal' (fun i =>
-      (1 : Matrix (Fin (m i)) (Fin (m i)) ℂ) ⊗ₖ A i a b)) =
-      Matrix.blockDiagonal' (fun i =>
-        (1 : Matrix (Fin (m i)) (Fin (m i)) ℂ) ⊗ₖ
-          (∑ a : κ₁, ∑ b : κ₂, c a b • A i a b)) := by
-  classical
-  simp_rw [← Matrix.blockDiagonal'_smul]
-  let blockDiagonalHom :=
-    Matrix.blockDiagonal'AddMonoidHom
-      (fun i => Fin (m i) × Fin (n i)) (fun i => Fin (m i) × Fin (n i)) ℂ
-  change (∑ a : κ₁, ∑ b : κ₂, blockDiagonalHom (fun i =>
-      c a b • ((1 : Matrix (Fin (m i)) (Fin (m i)) ℂ) ⊗ₖ A i a b))) =
-    blockDiagonalHom (fun i =>
-      (1 : Matrix (Fin (m i)) (Fin (m i)) ℂ) ⊗ₖ
-        (∑ a : κ₁, ∑ b : κ₂, c a b • A i a b))
-  simp_rw [← map_sum blockDiagonalHom]
-  congr 1
-  funext i
-  ext ⟨x1, x2⟩ ⟨y1, y2⟩
-  by_cases hxy : x1 = y1
-  · simp [Matrix.sum_apply, Matrix.smul_apply, hxy]
-  · simp [Matrix.sum_apply, Matrix.smul_apply, hxy]
-
-/-- **Positive-length final-label selectors make every pair fusion map surjective.**
-
-Suppose that the positive trace-power coefficients are independent of the positive chain
-length, and that common words of one positive length separate the labelled tensors. Then the
-range projection of every fusion isometry is the identity.
-
-The positivity of the selector length is essential: products of conjugated letters telescope
-through `U† U = 1` only for nonempty words. The selector hypothesis is the finite-word form of
-the simultaneous inverse at line 269 of arXiv:1511.08090. It is not derived here from
-individual injectivity.
-
-This is the support-completeness step behind the invertible total fusion matrix discussed in
-arXiv:1511.08090, lines 181--191.
-
-Source: arXiv:1606.00608, lines 995--1010; arXiv:1511.08090, lines 181--191,
-247--252, and 269. -/
-theorem fusionIsometry_mul_conjTranspose_eq_one_of_lengthIndependent_of_selectorWords
-    (c : BNTLabelCoefficientFamily Λ)
-    (hχ : c.HasPositiveLengthChiTracePowerForm Fam.chi)
-    (hLI : c.LengthIndependent) {S : ℕ} (hS : 0 < S)
-    (hSel : MPSTensor.HasBlockSelectorWords Fam.tensor S) (α β : Λ) :
-    Fam.fusionIsometry α β * (Fam.fusionIsometry α β)ᴴ = 1 := by
-  classical
-  obtain ⟨n, rfl⟩ : ∃ n, S = n + 1 := ⟨S - 1, (Nat.succ_pred_eq_of_pos hS).symm⟩
-  let U := Fam.fusionIsometry α β
-  let A := mulTensor (Fam.tensor α) (Fam.tensor β)
-  let D : ι × ι →
-      Matrix ((γ : Λ) × (Fin (Fam.chi.dim α β γ) × Fin (Fam.bondDim γ)))
-        ((γ : Λ) × (Fin (Fam.chi.dim α β γ) × Fin (Fam.bondDim γ))) ℂ :=
-    fun ij => Matrix.blockDiagonal' fun γ =>
-      (1 : Matrix (Fin (Fam.chi.dim α β γ)) (Fin (Fam.chi.dim α β γ)) ℂ) ⊗ₖ
-        Fam.tensor γ ij
-  have hU : Uᴴ * U = 1 := Fam.isometry α β
-  have hletter (ij : ι × ι) : D ij = U * A ij * Uᴴ := by
-    obtain ⟨i, k⟩ := ij
-    simpa [U, A, D, Fam.chi_matrix_eq_one_of_lengthIndependent c hχ hLI] using
-      (Fam.fusion α β i k).symm
-  have hword (w : Fin (n + 1) → ι × ι) :
-      Kraus.evalWord D (List.ofFn w) =
-        U * Kraus.evalWord A (List.ofFn w) * Uᴴ := by
-    rw [kraus_evalWord_ofFn_eq_prod, kraus_evalWord_ofFn_eq_prod]
-    have hconj := MPOTensor.listProd_conj_of_conjTranspose_mul_self U hU
-      (fun l => A (w l))
-    simpa only [hletter] using hconj
-  have hone : (fun γ =>
-      (1 : Matrix (Fin (Fam.chi.dim α β γ))
-        (Fin (Fam.chi.dim α β γ)) ℂ) ⊗ₖ
-        (1 : Matrix (Fin (Fam.bondDim γ)) (Fin (Fam.bondDim γ)) ℂ)) =
-      fun _ => 1 := by
-    funext γ
-    exact Matrix.one_kronecker_one
-  have hDword : ∀ w : List (ι × ι),
-      Kraus.evalWord D w = Matrix.blockDiagonal' fun γ =>
-        (1 : Matrix (Fin (Fam.chi.dim α β γ))
-          (Fin (Fam.chi.dim α β γ)) ℂ) ⊗ₖ
-          Kraus.evalWord (Fam.tensor γ) w := by
-    intro w
-    induction w with
-    | nil =>
-        simp only [Kraus.evalWord]
-        rw [hone]
-        exact Matrix.blockDiagonal'_one.symm
-    | cons ij w ih =>
-        simp only [Kraus.evalWord, ih, D]
-        rw [← Matrix.blockDiagonal'_mul]
-        congr 1
-        funext γ
-        rw [← Matrix.mul_kronecker_mul, Matrix.one_mul]
-  choose coeff hSelf hOther using hSel
-  have hcoeffTotal (γ : Λ) :
-      (∑ ε : Λ, ∑ w : Fin (n + 1) → ι × ι,
-        coeff ε w • Kraus.evalWord (Fam.tensor γ) (List.ofFn w)) = 1 := by
-    rw [Finset.sum_eq_single γ]
-    · exact hSelf γ
-    · intro ε _ hε
-      exact hOther ε γ hε.symm
-    · simp
-  have htotal :
-      (∑ ε : Λ, ∑ w : Fin (n + 1) → ι × ι,
-        coeff ε w • Kraus.evalWord D (List.ofFn w)) = 1 := by
-    calc
-      (∑ ε : Λ, ∑ w : Fin (n + 1) → ι × ι,
-          coeff ε w • Kraus.evalWord D (List.ofFn w)) =
-          Matrix.blockDiagonal' fun γ =>
-            (1 : Matrix (Fin (Fam.chi.dim α β γ))
-              (Fin (Fam.chi.dim α β γ)) ℂ) ⊗ₖ
-              (∑ ε : Λ, ∑ w : Fin (n + 1) → ι × ι,
-                coeff ε w •
-                  Kraus.evalWord (Fam.tensor γ) (List.ofFn w)) := by
-        simp_rw [hDword]
-        exact sum_sum_smul_blockDiagonal'_one_kronecker
-          (fun γ => Fam.chi.dim α β γ) Fam.bondDim coeff
-          (fun γ _ w =>
-            Kraus.evalWord (Fam.tensor γ) (List.ofFn w))
-      _ = Matrix.blockDiagonal' fun γ =>
-          (1 : Matrix (Fin (Fam.chi.dim α β γ))
-            (Fin (Fam.chi.dim α β γ)) ℂ) ⊗ₖ
-            (1 : Matrix (Fin (Fam.bondDim γ)) (Fin (Fam.bondDim γ)) ℂ) := by
-        congr 1
-        funext γ
-        rw [hcoeffTotal]
-      _ = 1 := by
-        rw [hone]
-        exact Matrix.blockDiagonal'_one
-  let P := U * Uᴴ
-  have hPword (w : Fin (n + 1) → ι × ι) :
-      P * Kraus.evalWord D (List.ofFn w) =
-        Kraus.evalWord D (List.ofFn w) := by
-    rw [hword]
-    simp only [P, Matrix.mul_assoc]
-    rw [← Matrix.mul_assoc Uᴴ, hU, Matrix.one_mul]
-  calc
-    U * Uᴴ = P := rfl
-    _ = P * 1 := by rw [Matrix.mul_one]
-    _ = P * (∑ ε : Λ, ∑ w : Fin (n + 1) → ι × ι,
-        coeff ε w • Kraus.evalWord D (List.ofFn w)) := by rw [htotal]
-    _ = ∑ ε : Λ, ∑ w : Fin (n + 1) → ι × ι,
-        coeff ε w • Kraus.evalWord D (List.ofFn w) := by
-      simp_rw [Matrix.mul_sum, Matrix.mul_smul, hPword]
-    _ = 1 := htotal
-
 /-- A source basis of normal tensors makes every length-independent pair
 fusion isometry a coisometry.
 
-The BNT hypothesis supplies a common positive word span.  Matrix-unit
-selectors extracted from that span give the final-label selectors required by
-`fusionIsometry_mul_conjTranspose_eq_one_of_lengthIndependent_of_selectorWords`.
-Thus neither selectors nor coisometry are additional hypotheses.
+The words `w` of one common positive length `S` have tuples `(M_γ^w)_γ` spanning the product of the
+matrix algebras. For such a word, `1 ⊗ M_γ^w` summed over `γ` is `U A^w U†`, where `A` is the
+product tensor, so it is fixed by left multiplication with `U U†`; since `S > 0`, the conjugated
+letters telescope through `U† U = 1`. By linearity `U U†` fixes the block-diagonal matrix of every
+tuple, in particular the identity.
 
 This is a derived argument from arXiv:1606.00608, BNT separation at lines
 317--345, equation `Ualphabeta` at lines 986--993, and length independence at
 lines 995--1010.  The simultaneous-inverse interpretation agrees with
-arXiv:1511.08090, lines 269--277 and 427--431. -/
+arXiv:1511.08090, lines 181--191, 247--252, 269--277 and 427--431. -/
 theorem fusionIsometry_mul_conjTranspose_eq_one_of_bnt_of_lengthIndependent
     {g D : ℕ} (Fam : BNTFusionIsometryFamily (Fin g) ι)
     {A : MPTensor (ι × ι) (Fin D)}
@@ -433,9 +277,56 @@ theorem fusionIsometry_mul_conjTranspose_eq_one_of_bnt_of_lengthIndependent
     (hLI : c.LengthIndependent) (α β : Fin g) :
     Fam.fusionIsometry α β * (Fam.fusionIsometry α β)ᴴ = 1 := by
   obtain ⟨S, hS, hSpan⟩ := hBNT.exists_positive_wordTupleSpanTop
-  have hBlockSelectors :=
-    MPSTensor.hasBlockSelectorWords_of_wordTupleSpanTop Fam.tensor hSpan
-  exact Fam.fusionIsometry_mul_conjTranspose_eq_one_of_lengthIndependent_of_selectorWords
-    c hχ hLI hS hBlockSelectors α β
+  obtain ⟨n, rfl⟩ : ∃ n, S = n + 1 := ⟨S - 1, (Nat.succ_pred_eq_of_pos hS).symm⟩
+  set U := Fam.fusionIsometry α β with hUdef
+  let φ : ((γ : Fin g) → Matrix (Fin (Fam.bondDim γ)) (Fin (Fam.bondDim γ)) ℂ) →
+      Matrix ((γ : Fin g) × (Fin (Fam.chi.dim α β γ) × Fin (Fam.bondDim γ)))
+        ((γ : Fin g) × (Fin (Fam.chi.dim α β γ) × Fin (Fam.bondDim γ))) ℂ :=
+    fun M ↦ Matrix.blockDiagonal' fun γ ↦
+      (1 : Matrix (Fin (Fam.chi.dim α β γ)) (Fin (Fam.chi.dim α β γ)) ℂ) ⊗ₖ M γ
+  have hU : Uᴴ * U = 1 := Fam.isometry α β
+  have hφ_one : φ 1 = 1 := by
+    simp only [φ, Pi.one_apply, Matrix.one_kronecker_one]
+    exact Matrix.blockDiagonal'_one
+  have hφ_mul : ∀ M N, φ (M * N) = φ M * φ N := fun M N ↦ by
+    simp only [φ, Pi.mul_apply, ← Matrix.blockDiagonal'_mul, ← Matrix.mul_kronecker_mul, one_mul]
+  have hword : ∀ w : Fin (n + 1) → ι × ι, φ (MPSTensor.wordTuple Fam.tensor (n + 1) w) =
+      U * Kraus.evalWord (mulTensor (Fam.tensor α) (Fam.tensor β)) (List.ofFn w) * Uᴴ := fun w ↦ by
+    have hletter : ∀ ij : ι × ι, φ (fun γ ↦ Fam.tensor γ ij) =
+        U * mulTensor (Fam.tensor α) (Fam.tensor β) ij * Uᴴ := fun ij ↦ by
+      simpa [φ, U, Fam.chi_matrix_eq_one_of_lengthIndependent c hχ hLI] using
+        (Fam.fusion α β ij.1 ij.2).symm
+    have hprod : ∀ l : List (ι × ι), φ (fun γ ↦ Kraus.evalWord (Fam.tensor γ) l) =
+        (l.map fun ij ↦ φ fun γ ↦ Fam.tensor γ ij).prod := fun l ↦ by
+      induction l with
+      | nil => exact hφ_one
+      | cons ij l ih => rw [List.map_cons, List.prod_cons, ← ih, ← hφ_mul]; rfl
+    rw [kraus_evalWord_ofFn, evalWord_ofFn, ← listProd_conj_of_conjTranspose_mul_self U hU]
+    simp only [← hletter]
+    exact (hprod _).trans (by rw [List.map_ofFn]; rfl)
+  have hfix : ∀ M, U * Uᴴ * φ M = φ M := fun M ↦ by
+    have hM : M ∈ Submodule.span ℂ (Set.range (MPSTensor.wordTuple Fam.tensor (n + 1))) := by
+      rw [hSpan]; exact Submodule.mem_top
+    induction hM using Submodule.span_induction with
+    | mem M hM =>
+      obtain ⟨w, rfl⟩ := hM
+      rw [hword, Matrix.mul_assoc U Uᴴ, Matrix.mul_assoc U _ Uᴴ, ← Matrix.mul_assoc Uᴴ U, hU,
+        Matrix.one_mul]
+    | zero =>
+      have hzero : φ 0 = 0 := by
+        simp only [φ, Pi.zero_apply, Matrix.kronecker_zero]
+        exact Matrix.blockDiagonal'_zero
+      rw [hzero, Matrix.mul_zero]
+    | add M N _ _ hM hN =>
+      have hadd : φ (M + N) = φ M + φ N := by
+        simp only [φ, Pi.add_apply, Matrix.kronecker_add]
+        exact Matrix.blockDiagonal'_add _ _
+      rw [hadd, Matrix.mul_add, hM, hN]
+    | smul z M _ hM =>
+      have hsmul : φ (z • M) = z • φ M := by
+        simp only [φ, Pi.smul_apply, Matrix.kronecker_smul]
+        exact Matrix.blockDiagonal'_smul z _
+      rw [hsmul, Matrix.mul_smul, hM]
+  simpa only [hφ_one, Matrix.mul_one] using hfix 1
 
 end MPOTensor.BNTFusionIsometryFamily

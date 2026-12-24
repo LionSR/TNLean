@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Scanner.Histories.BadHistoryPowerBound
-import TNLean.PEPS.AreaLaw.Collar.Scales.RadiusAsymptotics
-import TNLean.PEPS.AreaLaw.Scanner.Histories.BadHistoryGeometricTail
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+module
+
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.BadHistoryPowerBound
+public import TNLean.PEPS.AreaLaw.Collar.Scales.RadiusAsymptotics
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.BadHistoryGeometricTail
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # Arbitrary inverse-power decay of the actual finite bad-history bound
@@ -29,6 +31,8 @@ It also contains the following results.
   `TNLean.PEPS.AreaLaw.Scan.eventually_bad_history_probability_le`: inverse-power probability bounds
   for actual scan histories.
 -/
+
+@[expose] public section
 
 section BadChargeRatioBound
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.InitialBeltCount
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairBirthRank
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairStageSites
-import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairTotalMarkPrefixCount
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.InitialBeltCount
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairBirthRank
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairStageSites
+public import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairTotalMarkPrefixCount
 
 /-!
 # Counting initial belts and replacement regions
@@ -29,6 +31,8 @@ September 24, 2026, Section 11, birth classes, lines 565–568;
 the final error sum, lines 796–798.
 Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -145,7 +149,7 @@ theorem exists_uniform_repairStage_positive_rank_prefix_bound :
 /-- The retained positive-rank count coefficient `B + 8 M_t`, where
 `B = initialBeltCountConstant` and `M_t = repairMarkCountConstant S_*`. It is
 the coefficient `L_q` of the two-family decomposition. Auxiliary to the
-explicit constant of Theorem 1.1 (`docs/notes/arealaw2d_explicit_constant.tex`).
+explicit constant of Theorem 1.1 (`gapped-2d-notes/arealaw2d_explicit_constant.tex`).
 Source: area-law Section 11, `geometry:total-repairs`, lines 685–692, and the
 nonprimary error contribution, lines 796–798. -/
 def repairRetainedCountConstant (Sstar : ℝ) : ℝ :=

@@ -147,12 +147,10 @@ space, and their adjoints form the required row coisometry. This construction
 does not require the active projection to equal the identity.
 
 The tensor-attached structure
-\leanid{MPOTensor.BNTFusionTensorClause} now implements the same active-support
-contract. It stores $UU^\dagger=I$, the forward fusion identity, and exact
+\leanid{MPOTensor.BNTFusionTensorClause} stores $UU^\dagger=I$, the forward fusion identity, and exact
 reconstruction. The implication from the renormalization fixed-point maps is
 proved by
-\leanid{MPOTensor.HasBNTFusionTensorClause.of_isRFPViaTS}, completing the
-realignment tracked in \ghissue{4225}. Conversion to the stronger structure
+\leanid{MPOTensor.IsRFPViaTS.hasBNTFusionTensorClause}. Conversion to the stronger structure
 \leanid{MPOTensor.BNTFusionIsometryFamily} is allowed only under the additional
 condition $U^\dagger U=I$, or an equivalent statement that the product tensor
 has no discarded zero reducing corner.

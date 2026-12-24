@@ -3,20 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
-import TNLean.MPS.ParentHamiltonian.Commuting.LocalSupport
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.CyclicRestrictionNorm
-import TNLean.MPS.Tensor.CyclicWindowIndex
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+module
+
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+public import TNLean.MPS.ParentHamiltonian.Commuting.LocalSupport
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.CyclicRestrictionNorm
+public import TNLean.MPS.Tensor.CyclicWindowIndex
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 
 /-!
 # Three-site local support and cyclic transport
 
 This file first identifies the three-site MPS ground space with the
 intersection of the kernels of its two adjacent length-two parent interactions.
-It then transports local relations between these interactions to every
-translated three-site window of a longer periodic chain, including a generic
-anticommutator quadratic-form inequality and the commuting specialization.
+It then transports the commutation of these two interactions to every
+translated three-site window of a longer periodic chain.
 
 The chain-length hypothesis is (3 \leq N), matching the (N>2) condition in
 arXiv:1606.00608, Theorem 3.10 and the local relation
@@ -28,9 +29,6 @@ arXiv:1606.00608, Theorem 3.10 and the local relation
   \((L+1)\)-site ground space by the two adjacent length-\(L\) kernels.
 * `groundSpace_three_eq_adjacent_twoSite_parent_kernels` gives the three-site
   specialization for the canonical two-site parent interaction.
-* `re_inner_parentRingInteraction_term_adjacent_twoSite_forward_ge_of_threeSite` and
-  `re_inner_parentRingInteraction_term_adjacent_twoSite_backward_ge_of_threeSite` transport a
-  three-site anticommutator quadratic-form estimate to every cyclic adjacent pair.
 * `parentRingInteraction_term_adjacent_twoSite_commute_of_threeSite_zero_one_commute` transports
   the three-site commutator to every translated three-site window.
 
@@ -39,6 +37,8 @@ arXiv:1606.00608, Theorem 3.10 and the local relation
 * arXiv:2011.12127, Section IV.C.
 * arXiv:1606.00608, Definition 3.9 and Appendix D, Definition D.2.
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder InnerProductSpace
 
@@ -306,56 +306,6 @@ private theorem cyclicRestrictₗ_three_extractWindow
   change ψ (replaceWindow 3 i σ (extractWindow 3 i σ)) = ψ σ
   rw [replaceWindow_extractWindow]
 
-/-! ### Transport of three-site quadratic forms -/
-
-omit [DecidableEq α] in
-private theorem re_inner_eq_sum_cyclicRestrict_three {N : ℕ} (hN : 3 ≤ N)
-    [Nonempty α] (i : Fin N) (u v : EuclideanSpace ℂ (Fin N → α)) :
-    (⟪u, v⟫_ℂ).re =
-      ∑ τ : (Fin (N - 3) → α),
-        (⟪LinearMap.withLpMap 2 (cyclicRestrictₗ 3 i
-              (cyclicWindowCfgEquiv hN i ((fun _ ↦ Classical.arbitrary α), τ))) u,
-            LinearMap.withLpMap 2 (cyclicRestrictₗ 3 i
-              (cyclicWindowCfgEquiv hN i ((fun _ ↦ Classical.arbitrary α), τ))) v⟫_ℂ).re := by
-  rw [PiLp.inner_apply]
-  trans (∑ p : (Fin 3 → α) × (Fin (N - 3) → α),
-    inner ℂ (u.ofLp (cyclicWindowCfgEquiv hN i p))
-      (v.ofLp (cyclicWindowCfgEquiv hN i p))).re
-  · congr 1
-    symm
-    apply Fintype.sum_equiv (cyclicWindowCfgEquiv hN i)
-    intro p
-    rfl
-  · simp only [Fintype.sum_prod_type]
-    rw [Finset.sum_comm]
-    change Complex.reCLM (∑ y, ∑ x,
-      inner ℂ (u.ofLp (cyclicWindowCfgEquiv hN i (x, y)))
-        (v.ofLp (cyclicWindowCfgEquiv hN i (x, y)))) = _
-    rw [map_sum Complex.reCLM]
-    apply Finset.sum_congr rfl
-    intro τ _
-    rw [PiLp.inner_apply]
-    change Complex.reCLM (∑ x, _) = Complex.reCLM (∑ x, _)
-    congr 1
-    apply Finset.sum_congr rfl
-    intro σ _
-    apply congrArg₂ (inner ℂ)
-    · change u.ofLp (cyclicWindowCfgEquiv hN i (σ, τ)) =
-        u.ofLp (replaceWindow 3 i (cyclicWindowCfgEquiv hN i ((fun _ ↦ Classical.arbitrary α), τ))
-          σ)
-      rw [replaceWindow_cyclicWindowCfgEquiv]
-    · change v.ofLp (cyclicWindowCfgEquiv hN i (σ, τ)) =
-        v.ofLp (replaceWindow 3 i (cyclicWindowCfgEquiv hN i ((fun _ ↦ Classical.arbitrary α), τ))
-          σ)
-      rw [replaceWindow_cyclicWindowCfgEquiv]
-
-private theorem cyclicForwardSite_backwardSite_one {N : ℕ} (hN : 2 ≤ N) (i : Fin N) :
-    cyclicForwardSite (cyclicBackwardSite i 1) 1 = i := by
-  apply Fin.ext
-  simp only [cyclicForwardSite, cyclicBackwardSite, Fin.val_mk]
-  rw [Nat.mod_eq_of_lt (by omega : 1 < N), Nat.mod_add_mod,
-    show i.val + N - 1 + 1 = i.val + N by omega, Nat.add_mod_right, Nat.mod_eq_of_lt i.isLt]
-
 /-! ### Transport of the commutator -/
 
 /-- Commutation of the two adjacent length-two parent interactions on the
@@ -396,123 +346,5 @@ theorem parentRingInteraction_term_adjacent_twoSite_commute_of_threeSite_zero_on
   rw [cyclicRestrictₗ_three_extractWindow i σ,
     cyclicRestrictₗ_three_extractWindow i σ] at hvalue
   simpa only [mul_apply_eq_comp] using hvalue
-
-/-! ### The parent interaction on the ring -/
-
-private theorem withLpMap_cyclicRestrictₗ_three_parentRingInteraction_term_left
-    {A : MPTensor α (Fin D)} {N : ℕ} (hN : 3 ≤ N) (i : Fin N) (τ : (Fin N → α))
-    (v : EuclideanSpace ℂ (Fin N → α)) :
-    haveI : NeZero N := ⟨by omega⟩;
-    LinearMap.withLpMap 2 (cyclicRestrictₗ 3 i τ)
-        (Matrix.toEuclideanLin ((parentRingInteraction A 2 N).term i) v) =
-      Matrix.toEuclideanLin ((parentRingInteraction A 2 3).term 0)
-        (LinearMap.withLpMap 2 (cyclicRestrictₗ 3 i τ) v) := by
-  have : NeZero N := ⟨by omega⟩
-  have h :=
-    cyclicRestrictₗ_three_parentRingInteraction_term_left (A := A) hN i τ (WithLp.ofLp v)
-  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.toLin'_apply',
-    Matrix.mulVecLin_apply] at h
-  simpa [LinearMap.withLpMap, Matrix.toLpLin_apply] using congrArg (WithLp.toLp 2) h
-
-private theorem withLpMap_cyclicRestrictₗ_three_parentRingInteraction_term_right
-    {A : MPTensor α (Fin D)} {N : ℕ} (hN : 3 ≤ N) (i : Fin N) (τ : (Fin N → α))
-    (v : EuclideanSpace ℂ (Fin N → α)) :
-    haveI : NeZero N := ⟨by omega⟩;
-    LinearMap.withLpMap 2 (cyclicRestrictₗ 3 i τ)
-        (Matrix.toEuclideanLin
-          ((parentRingInteraction A 2 N).term (cyclicForwardSite i 1)) v) =
-      Matrix.toEuclideanLin ((parentRingInteraction A 2 3).term 1)
-        (LinearMap.withLpMap 2 (cyclicRestrictₗ 3 i τ) v) := by
-  have : NeZero N := ⟨by omega⟩
-  have h :=
-    cyclicRestrictₗ_three_parentRingInteraction_term_right (A := A) hN i τ (WithLp.ofLp v)
-  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.toLin'_apply',
-    Matrix.mulVecLin_apply] at h
-  simpa [LinearMap.withLpMap, Matrix.toLpLin_apply] using congrArg (WithLp.toLp 2) h
-
-/-- A three-site anticommutator quadratic-form estimate for the adjacent range-two terms of the
-parent interaction on the ring transports to every forward adjacent pair on a periodic chain
-with \(3 \leq N\), with the same coefficient.
-
-The restriction begins at the arbitrary site \(i\), so it also covers the two forward pairs
-whose three-site window crosses the periodic cut. This is the source form
-\(h_i h_j + h_j h_i \geq -c(h_i+h_j)\) from arXiv:2011.12127, Section IV.C,
-lines 2170--2180. -/
-theorem re_inner_parentRingInteraction_term_adjacent_twoSite_forward_ge_of_threeSite
-    [Nonempty α] {A : MPTensor α (Fin D)} {c : ℝ}
-    (h₃ : ∀ w : EuclideanSpace ℂ (Fin 3 → α),
-      -c * ((⟪Matrix.toEuclideanLin ((parentRingInteraction A 2 3).term 0) w,
-            w⟫_ℂ).re +
-          (⟪Matrix.toEuclideanLin ((parentRingInteraction A 2 3).term 1) w,
-            w⟫_ℂ).re) ≤
-        (⟪Matrix.toEuclideanLin ((parentRingInteraction A 2 3).term 0) w,
-            Matrix.toEuclideanLin
-              ((parentRingInteraction A 2 3).term 1) w⟫_ℂ).re +
-          (⟪Matrix.toEuclideanLin ((parentRingInteraction A 2 3).term 1) w,
-            Matrix.toEuclideanLin
-              ((parentRingInteraction A 2 3).term 0) w⟫_ℂ).re)
-    {N : ℕ} (hN : 3 ≤ N) (i : Fin N) (v : EuclideanSpace ℂ (Fin N → α)) :
-    haveI : NeZero N := ⟨by omega⟩;
-    -c * ((⟪Matrix.toEuclideanLin ((parentRingInteraction A 2 N).term i) v,
-          v⟫_ℂ).re +
-        (⟪Matrix.toEuclideanLin
-            ((parentRingInteraction A 2 N).term (cyclicForwardSite i 1)) v,
-          v⟫_ℂ).re) ≤
-      (⟪Matrix.toEuclideanLin ((parentRingInteraction A 2 N).term i) v,
-          Matrix.toEuclideanLin
-            ((parentRingInteraction A 2 N).term (cyclicForwardSite i 1)) v⟫_ℂ).re +
-        (⟪Matrix.toEuclideanLin
-            ((parentRingInteraction A 2 N).term (cyclicForwardSite i 1)) v,
-          Matrix.toEuclideanLin ((parentRingInteraction A 2 N).term i) v⟫_ℂ).re := by
-  have : NeZero N := ⟨by omega⟩
-  simp_rw [re_inner_eq_sum_cyclicRestrict_three hN i]
-  rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
-  change -c * (∑ τ, _) ≤ ∑ τ, _
-  rw [Finset.mul_sum]
-  apply Finset.sum_le_sum
-  intro τ _
-  let outside := cyclicWindowCfgEquiv hN i ((fun _ ↦ Classical.arbitrary α), τ)
-  rw [withLpMap_cyclicRestrictₗ_three_parentRingInteraction_term_left hN i outside v,
-    withLpMap_cyclicRestrictₗ_three_parentRingInteraction_term_right hN i outside v]
-  exact h₃ _
-
-/-- The same three-site anticommutator estimate transports to every backward adjacent pair of
-terms of the parent interaction on a periodic chain with \(3 \leq N\), with unchanged
-coefficient. The proof starts the forward three-site window at the cyclic predecessor of
-\(i\); when \(i = 0\), this is the wrapping pair between sites \(0\) and \(N-1\). Source:
-arXiv:2011.12127, Section IV.C, lines 2170--2180. -/
-theorem re_inner_parentRingInteraction_term_adjacent_twoSite_backward_ge_of_threeSite
-    [Nonempty α] {A : MPTensor α (Fin D)} {c : ℝ}
-    (h₃ : ∀ w : EuclideanSpace ℂ (Fin 3 → α),
-      -c * ((⟪Matrix.toEuclideanLin ((parentRingInteraction A 2 3).term 0) w,
-            w⟫_ℂ).re +
-          (⟪Matrix.toEuclideanLin ((parentRingInteraction A 2 3).term 1) w,
-            w⟫_ℂ).re) ≤
-        (⟪Matrix.toEuclideanLin ((parentRingInteraction A 2 3).term 0) w,
-            Matrix.toEuclideanLin
-              ((parentRingInteraction A 2 3).term 1) w⟫_ℂ).re +
-          (⟪Matrix.toEuclideanLin ((parentRingInteraction A 2 3).term 1) w,
-            Matrix.toEuclideanLin
-              ((parentRingInteraction A 2 3).term 0) w⟫_ℂ).re)
-    {N : ℕ} (hN : 3 ≤ N) (i : Fin N) (v : EuclideanSpace ℂ (Fin N → α)) :
-    haveI : NeZero N := ⟨by omega⟩;
-    -c * ((⟪Matrix.toEuclideanLin ((parentRingInteraction A 2 N).term i) v,
-          v⟫_ℂ).re +
-        (⟪Matrix.toEuclideanLin
-            ((parentRingInteraction A 2 N).term (cyclicBackwardSite i 1)) v,
-          v⟫_ℂ).re) ≤
-      (⟪Matrix.toEuclideanLin ((parentRingInteraction A 2 N).term i) v,
-          Matrix.toEuclideanLin
-            ((parentRingInteraction A 2 N).term (cyclicBackwardSite i 1)) v⟫_ℂ).re +
-        (⟪Matrix.toEuclideanLin
-            ((parentRingInteraction A 2 N).term (cyclicBackwardSite i 1)) v,
-          Matrix.toEuclideanLin ((parentRingInteraction A 2 N).term i) v⟫_ℂ).re := by
-  have : NeZero N := ⟨by omega⟩
-  let j := cyclicBackwardSite i 1
-  have hj : cyclicForwardSite j 1 = i := cyclicForwardSite_backwardSite_one (by omega) i
-  have h := re_inner_parentRingInteraction_term_adjacent_twoSite_forward_ge_of_threeSite
-    h₃ hN j v
-  rw [hj] at h
-  exact le_of_eq_of_le (by ring) (h.trans_eq (by ring))
 
 end MPSTensor

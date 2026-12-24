@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Fibonacci.MultiplicityFreeCoupledPentagon
-import TNLean.MPS.Examples.RepS3.RepS3SubgroupLSymbols
+module
+
+public import TNLean.MPS.Examples.Fibonacci.MultiplicityFreeCoupledPentagon
+public import TNLean.MPS.Examples.RepS3.RepS3SubgroupLSymbols
 
 /-!
 # Unique `GL`-orbit for the `ℤ₂` phase of `Rep(S₃)` and multiplicity-free helpers
@@ -24,6 +26,8 @@ single-orbit `GL`-gauge uniqueness for the 2-block subgroup phase `H = ℤ₂` (
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §6.1 (`sec:examples`, `Rep(S₃)`,
 lines 1943–1957).
 -/
+
+@[expose] public section
 
 noncomputable section
 

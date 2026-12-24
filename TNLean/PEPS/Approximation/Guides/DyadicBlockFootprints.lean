@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Approximation.Guides.DyadicFootprintScaling
+module
+
+public import TNLean.PEPS.Approximation.Guides.DyadicFootprintScaling
 
 /-!
 # Footprint ratios of block guides
@@ -33,6 +35,8 @@ Distances are ambient sup distances: `ℝ × ℝ` carries the maximum metric.
   and its uniformity (lines 447–479), the direct repainting (lines 507–527) and the resizing
   (lines 529–541).
 -/
+
+@[expose] public section
 
 namespace TNLean.PEPS.Approximation
 

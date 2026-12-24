@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.Network.DependentBond.DependentBondCut
-import TNLean.PEPS.Injectivity.CutSpace.DependentBondProjectorExpansion
-import QICLean.Algebra.Kronecker.PiKroneckerRange
+module
+
+public import TNLean.Network.DependentBond.DependentBondCut
+public import TNLean.PEPS.Injectivity.CutSpace.DependentBondProjectorExpansion
+public import QICLean.Algebra.Kronecker.PiKroneckerRange
 
 /-!
 # Local inverses with dependent virtual and physical dimensions
@@ -16,6 +18,8 @@ joint boundary retained. The same inverse works simultaneously on any
 nonempty family of cuts. Both the virtual edge alphabets and the physical
 site alphabets may vary.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix

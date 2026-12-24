@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.FrustrationFree
-import QICLean.ManyBody.Sites.Twirl
-import Mathlib.Data.Finset.NoncommProd
+module
+
+public import QICLean.ManyBody.Hamiltonian.FrustrationFree
+public import QICLean.ManyBody.Sites.Twirl
+public import Mathlib.Data.Finset.NoncommProd
 
 /-!
 # Local parent terms for commuting positive filters
@@ -13,6 +15,8 @@ import Mathlib.Data.Finset.NoncommProd
 Ge, Molnár and Cirac, [arXiv:1508.00570v2](https://arxiv.org/pdf/1508.00570),
 Eqs. (3), (5), (6). The cancellation argument applies to any positive constraints.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped ComplexOrder
@@ -37,7 +41,7 @@ namespace CommutingFilters
 
 variable (Q : CommutingFilters X S)
 
-private theorem pairwise_term (s : Finset I) :
+theorem pairwise_term (s : Finset I) :
     (s : Set I).Pairwise (Function.onFun Commute Q.term) :=
   fun i _ j _ _ ↦ Q.commute i j
 
@@ -67,7 +71,7 @@ private theorem inverse_commute (i j : I) : Commute (Q.term i)⁻¹ (Q.term j)�
   have hc : Commute u.val v.val := Q.commute i j
   simpa only [coe_units_inv, u, v, IsUnit.unit_spec] using hc.units_inv_left.units_inv_right
 
-private theorem pairwise_inv (s : Finset I) :
+theorem pairwise_inv (s : Finset I) :
     (s : Set I).Pairwise (Function.onFun Commute (fun i ↦ (Q.term i)⁻¹)) :=
   fun i _ j _ _ ↦ Q.inverse_commute i j
 

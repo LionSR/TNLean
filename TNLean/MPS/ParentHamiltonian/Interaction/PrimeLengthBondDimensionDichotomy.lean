@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.TranslationInvariant
-import TNLean.MPS.ParentHamiltonian.Interaction.FiniteVolumeConstraintPropagation
-import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
-import TNLean.MPS.Operator.DensityOperator.PeriodicFiniteRepresentation
-import TNLean.MPS.Tensor.VaryingBond.PeriodicBondPadding
+module
+
+public import TNLean.MPS.CanonicalForm.TranslationInvariant
+public import TNLean.MPS.ParentHamiltonian.Interaction.FiniteVolumeConstraintPropagation
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+public import TNLean.MPS.Operator.DensityOperator.PeriodicFiniteRepresentation
+public import TNLean.MPS.Tensor.VaryingBond.PeriodicBondPadding
 
 /-!
 # A quantitative prime-length bond-dimension dichotomy
@@ -49,6 +51,8 @@ hypothesis. See
 
 Source: SPWC10, arXiv:0909.5347, Theorem 5 and proof, lines 850--880.
 -/
+
+@[expose] public section
 
 section
 
@@ -94,8 +98,7 @@ theorem exists_normal_eventual_ground_data_of_prime_length_bound
   have hDN : D < N := by
     have := le_max_left q (3 * (D - 1) * (q + 1))
     omega
-  obtain ⟨r, dim, B, c, hdim, hdimD, hrD, hunital, hDual, hIrr,
-      hC1, hDistinct, hc, hdecomp⟩ :=
+  obtain ⟨r, dim, B, c, hdim, hdimD, hrD, -, -, -, hC1, hDistinct, hc, hdecomp⟩ :=
     exists_normal_blocks_of_no_small_divisor A hPrime.two_le
       (fun m hm2 hmD hdiv =>
         (hPrime.eq_one_or_self_of_dvd m hdiv).elim (by omega) (by omega))
@@ -104,6 +107,7 @@ theorem exists_normal_eventual_ground_data_of_prime_length_bound
     intro σ
     simpa only [mpvState_apply, WithLp.ofLp_sum, Finset.sum_apply,
       PiLp.smul_apply, smul_eq_mul] using hdecomp σ
+  have : ∀ k, NeZero (dim k) := fun k => ⟨(hdim k).ne'⟩
   rcases Nat.eq_zero_or_pos r with rfl | hr
   · simp only [Fin.sum_univ_zero] at hsum
     exact (hA hsum).elim
@@ -116,12 +120,10 @@ theorem exists_normal_eventual_ground_data_of_prime_length_bound
       have := le_max_right q (3 * (D - 1) * (q + 1))
       omega
     have hSpan : WordTupleSpanTop B (N - L) :=
-      wordTupleSpanTop_of_ge_of_isNBlkInjective (L₀ := q) B hdim hunital hDual hIrr hq
-        hC1 hDistinct (max_le hqNL hSepNL)
+      wordTupleSpanTop_of_ge_of_isNBlkInjective B hq hC1 hDistinct (max_le hqNL hSepNL)
     have hker := map_groundSpace_le_ker_of_toEuclideanLin_hamiltonian_translationInvariant_eq_zero
       B c hc h hh hPrime.pos (by omega) hSpan (by rwa [← hsum])
     let j : Fin r := ⟨0, hr⟩
-    let : NeZero (dim j) := ⟨(hdim j).ne'⟩
     refine ⟨dim j, hdim j, hdimD j, B j, ⟨q, hq, hC1 j⟩, hker j,
       max L (q + 1), ?_⟩
     intro M _ hM

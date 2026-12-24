@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.RelaxedTripleMergeAssembly
-import TNLean.PEPS.Injectivity.Region.UnionInjectivity
-import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockRangeCoincidence
-import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.CoefficientTransfer
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.RelaxedTripleMergeAssembly
+public import TNLean.PEPS.Injectivity.Region.UnionInjectivity
+public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockRangeCoincidence
+public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.CoefficientTransfer
 
 /-!
 # The single-edge inserted-coefficient transfer and the per-edge gauge
@@ -45,6 +47,8 @@ coefficient `TNLean.PEPS.regionInsertedCoeff` on `e`.
   (the single-crossing blocking) of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 

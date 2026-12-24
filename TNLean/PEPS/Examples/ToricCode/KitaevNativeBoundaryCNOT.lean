@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Examples.ToricCode.KitaevNativeCheckerboardBlocking
-import TNLean.PEPS.Graph.Torus.TorusRectangleBoundaryCard
-import TNLean.PEPS.Tensor.Region.RegionTransport
-import QICLean.Algebra.Combinatorics.ZModIntCast
+module
+
+public import TNLean.PEPS.Graph.Region.RegionBonds
+public import TNLean.PEPS.Examples.ToricCode.KitaevNativeCheckerboardBlocking
+public import TNLean.PEPS.Graph.Torus.TorusRectangleBoundaryCard
+public import TNLean.PEPS.Tensor.Region.RegionTransport
+public import QICLean.Algebra.Combinatorics.ZModIntCast
 
 /-!
 # Boundary CNOTs on the actual native checkerboard block
@@ -22,23 +25,20 @@ not assert a physical renormalization operation or a globally tiled checkerboard
 state. See `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
 
+@[expose] public section
+
 open ManyBody (Edge)
 noncomputable section
 open scoped BigOperators Matrix
 namespace TNLean.PEPS
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance kitaevBoundaryWidthOne : Fact (1 < width) :=
-  ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance kitaevBoundaryHeightOne : Fact (1 < height) :=
-  ⟨by have := Fact.out (p := 2 < height); omega⟩
 local notation "TV" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
-private abbrev RB (v : TV) :=
-  {e : Edge Γₜ // ManyBody.IsRegionBoundaryEdge (torusPlaquetteRegion v) e}
-private abbrev RV (v : TV) := {w : TV // w ∈ torusPlaquetteRegion v}
+local notation "RB" v:max => RegionBoundaryEdge Γₜ (torusPlaquetteRegion v)
+local notation "RV" v:max => RegionVertex (torusPlaquetteRegion v)
 
-private theorem exists_boundary_eval (v : TV) (i : Fin 4) (second : Bool) :
+theorem exists_boundary_eval (v : TV) (i : Fin 4) (second : Bool) :
     ∃ e : RB v, ∀ θ : RB v → KitaevBit,
       θ e = if second then (kitaevNativeBlockBoundary v θ i).2
         else (kitaevNativeBlockBoundary v θ i).1 := by
@@ -179,7 +179,7 @@ lines 2755–2794. Both periods are at least three, including seam-crossing bloc
 def kitaevNativeBoundaryEdgeEquiv (v : TV) : Fin 4 × Bool ≃ RB v :=
   Equiv.ofBijective (fun p => kitaevNativeBoundaryEdge v p.1 p.2) <|
     (Fintype.bijective_iff_injective_and_card _).mpr
-      ⟨edge_injective v,by
+      ⟨by exact edge_injective v,by
         rw [boundary_card, Fintype.card_prod, Fintype.card_fin, Fintype.card_bool]⟩
 
 /-- Every native boundary assignment is equivalent to four ordered binary pairs.

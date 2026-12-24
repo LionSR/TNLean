@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.VaryingBond.RectangularIntervals
-import TNLean.MPS.Preparation.Inhomogeneous.RectangularBlocks
-import QICLean.Algebra.Matrix.MatrixReindex
-import QICLean.Analysis.Real.GeometricOrderPolynomialBound
+module
+
+public import TNLean.MPS.Tensor.VaryingBond.RectangularIntervals
+public import TNLean.MPS.Preparation.Inhomogeneous.RectangularBlocks
+public import QICLean.Algebra.Matrix.MatrixReindex
+public import QICLean.Analysis.Real.GeometricOrderPolynomialBound
 
 /-!
 # Actual block channels as rectangular intervals
@@ -35,6 +37,8 @@ not supply a uniform positive minorization strength; see
 * arXiv:2307.01696v2, paragraph "Inhomogeneous short-range correlated MPS".
 * Wolf, *Quantum Channels & Operations*, Theorem 8.17 and Eq. (8.86).
 -/
+
+@[expose] public section
 
 section
 

@@ -3,19 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Examples.QuantumDouble.QuantumDouble
-import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleBondAverage
-import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleBondParent
-import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleGlobalRenormalization
-import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleLatticeGauge
-import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleLatticeHamiltonian
-import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleLocalConstraint
-import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleParentComparison
-import TNLean.PEPS.Examples.QuantumDouble.QuantumDoublePlaquetteConstraint
-import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleRenormalization
-import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTensor
-import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTorusHolonomy
-import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTorusKernel
+module
+
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDouble
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleBondAverage
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleBondParent
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleGlobalRenormalization
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleLatticeGauge
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleLatticeHamiltonian
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleLocalConstraint
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleParentComparison
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoublePlaquetteConstraint
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleRenormalization
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTensor
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTorusHolonomy
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTorusKernel
 
 /-!
 # Quantum double models

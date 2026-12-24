@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.Shift.ShiftConjugationPhases
-import TNLean.MPS.Operator.Unitary.StaircaseGates
+module
+
+public import TNLean.MPS.Examples.Shift.ShiftConjugationPhases
+public import TNLean.MPS.Operator.Unitary.StaircaseGates
 
 /-!
 # Source-cut identification for the unblocked and swap-transformed shift families
@@ -32,6 +34,8 @@ Definition `SF` (lines 603--622).
   two-block gates `(v₂₃(u ⊗ u), v₂₃)` of `(𝕊, 𝕊)`, `(𝕊, 1)`, and `(1, 𝕊)`.
 -/
 
+@[expose] public section
+
 open scoped Matrix Kronecker BigOperators
 
 namespace MPOTensor
@@ -47,14 +51,14 @@ private theorem ketLeftMul_apply_entry (U : MPTensor (α × α) (Fin D))
     ketLeftMul U Q (i, j) a b = ∑ k : α, Q i k * U (k, j) a b := by
   simp [ketLeftMul, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
 
-private theorem sourceCutM₁_ketLeftMul (U : MPTensor (α × α) (Fin D)) (Q : Matrix α α ℂ) :
+theorem sourceCutM₁_ketLeftMul (U : MPTensor (α × α) (Fin D)) (Q : Matrix α α ℂ) :
     sourceCutM₁ (ketLeftMul U Q) =
       (Q ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)) * sourceCutM₁ U := by
   ext ⟨i, b⟩ ⟨a, j⟩
   simp [sourceCutM₁_apply, ketLeftMul_apply_entry, Matrix.mul_apply, Fintype.sum_prod_type,
     Matrix.kroneckerMap_apply, Matrix.one_apply]
 
-private theorem sourceCutM₂_ketLeftMul (U : MPTensor (α × α) (Fin D)) (Q : Matrix α α ℂ) :
+theorem sourceCutM₂_ketLeftMul (U : MPTensor (α × α) (Fin D)) (Q : Matrix α α ℂ) :
     sourceCutM₂ (ketLeftMul U Q) =
       ((1 : Matrix (Fin D) (Fin D) ℂ) ⊗ₖ Q) * sourceCutM₂ U := by
   ext ⟨a, i⟩ ⟨j, b⟩
@@ -126,7 +130,8 @@ noncomputable def SourceFactors.ketLeftMul [DecidableEq α] {U : MPTensor (α ×
     have h2 : Matrix.reindex eR (Equiv.refl _) ((P₁ * S.X₁)ᴴ * sourceWeight (α := α) ρ) *
         Matrix.reindex (Equiv.refl _) eR (P₁ * S.X₁) =
         Matrix.reindex eR eR ((P₁ * S.X₁)ᴴ * sourceWeight (α := α) ρ * (P₁ * S.X₁)) :=
-      Matrix.reindexLinearEquiv_mul ℂ ℂ eR (Equiv.refl _) eR _ _
+      Matrix.reindexLinearEquiv_mul ℂ ℂ eR (Equiv.refl _) eR
+        ((P₁ * S.X₁)ᴴ * sourceWeight (α := α) ρ) (P₁ * S.X₁)
     rw [h2, show (P₁ * S.X₁)ᴴ * sourceWeight (α := α) ρ * (P₁ * S.X₁) = 1 by
       calc _ = S.X₁ᴴ * (P₁ᴴ * sourceWeight (α := α) ρ * P₁) * S.X₁ := by
               simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
@@ -136,7 +141,7 @@ noncomputable def SourceFactors.ketLeftMul [DecidableEq α] {U : MPTensor (α ×
     have h2 : Matrix.reindex eL (Equiv.refl _) (P₂ * S.X₂)ᴴ *
         Matrix.reindex (Equiv.refl _) eL (P₂ * S.X₂) =
         Matrix.reindex eL eL ((P₂ * S.X₂)ᴴ * (P₂ * S.X₂)) :=
-      Matrix.reindexLinearEquiv_mul ℂ ℂ eL (Equiv.refl _) eL _ _
+      Matrix.reindexLinearEquiv_mul ℂ ℂ eL (Equiv.refl _) eL (P₂ * S.X₂)ᴴ (P₂ * S.X₂)
     rw [h2, show (P₂ * S.X₂)ᴴ * (P₂ * S.X₂) = 1 by
       calc _ = S.X₂ᴴ * (P₂ᴴ * P₂) * S.X₂ := by
               simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
@@ -551,7 +556,9 @@ theorem shiftExampleTildeU₂Paper_sourceV_fourSpin_apply (d : ℕ) [NeZero d]
     identitySwapIdentityMatrix_apply, and_assoc, and_left_comm, and_comm] using
     shiftExampleU₂Paper_sourceV_fourSpin_apply d j i l k a b c e
 
-private noncomputable def blockedStandardFormOfSourceFactors {d D : ℕ} [NeZero d] (hD : 0 < D)
+/-- The blocked standard form of the shift product obtained from its source factors and two unitary
+gates. -/
+noncomputable def blockedStandardFormOfSourceFactors {d D : ℕ} [NeZero d] (hD : 0 < D)
     {U : MPOTensor (d * d) D} {ρ : Matrix (Fin D) (Fin D) ℂ} (S : SourceFactors U ρ)
     (eL : Fin d × Fin d ≃ Fin ℓ[U]) (eR : Fin d × Fin d ≃ Fin r[U])
     (uM vM : Matrix ((Fin d × Fin d) × (Fin d × Fin d)) ((Fin d × Fin d) × (Fin d × Fin d)) ℂ)

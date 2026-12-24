@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.GappedPath.PhysicalInteractionGap
-import TNLean.MPS.Symmetry.SPTClassification.PhysicalSpectatorCoordinates
-import TNLean.MPS.Symmetry.FixedPoint.TwoSiteBondInteraction
-import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalEndpoints
+module
+
+public import TNLean.MPS.Symmetry.GappedPath.PhysicalInteractionGap
+public import TNLean.MPS.Symmetry.SPTClassification.PhysicalSpectatorCoordinates
+public import TNLean.MPS.Symmetry.FixedPoint.TwoSiteBondInteraction
+public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalEndpoints
 
 /-!
 # Independent virtual bonds with additional physical sectors
@@ -23,6 +25,8 @@ It also contains the following results.
   `MPSTensor.physicalSpectatorBondInteraction_eq_isometricInteractionExtension`: identifying the
   physical spectator interaction.
 -/
+
+@[expose] public section
 
 section PhysicalSpectatorBondExtension
 

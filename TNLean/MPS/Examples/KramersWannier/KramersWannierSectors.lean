@@ -3,8 +3,10 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.KramersWannier.KramersWannierSource
-import QICLean.Analysis.Projection.PosSemidefSupport
+module
+
+public import TNLean.MPS.Examples.KramersWannier.KramersWannierSource
+public import QICLean.Analysis.Projection.PosSemidefSupport
 
 /-!
 # Kramers–Wannier duality: sectors, partial isometry, and coupling exchange
@@ -55,6 +57,8 @@ the sources do print.
   *Majorana chain and Ising model -- (non-invertible) translations, anomalies, and emanant
   symmetries*
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -224,11 +228,5 @@ theorem kwTensor_mpo_mul_isingHamiltonian [NeZero N] (J h : ℝ) :
   simp only [isingHamiltonian, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_neg, Matrix.neg_mul,
     Matrix.mul_smul, Matrix.smul_mul, hZZ, hX]
   abel
-
-/-- At the self-dual point the duality commutes with the Hamiltonian, `K H(J, J) = H(J, J) K`. -/
-theorem kwTensor_mpo_mul_isingHamiltonian_self [NeZero N] (J : ℝ) :
-    MPOTensor.mpo kwTensor N * isingHamiltonian N J J =
-      isingHamiltonian N J J * MPOTensor.mpo kwTensor N :=
-  kwTensor_mpo_mul_isingHamiltonian J J
 
 end KWExample

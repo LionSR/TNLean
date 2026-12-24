@@ -3,13 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.FinSum
-import QICLean.Analysis.Real.ComplexSqrt
-import TNLean.MPS.Examples.IdentityPlusZString.BinaryConfigurationSign
-import TNLean.MPS.Operator.DensityOperator.RFPViaTS
-import TNLean.MPS.CanonicalForm.VerticalForm.SectorTrace
-import TNLean.MPS.Operator.DensityOperator.MutualInfoMonotone
-import TNLean.MPS.CanonicalForm.PhysicalReindex
+module
+
+public import QICLean.Algebra.Combinatorics.FinSum
+public import QICLean.Analysis.Real.ComplexSqrt
+public import TNLean.MPS.Examples.IdentityPlusZString.BinaryConfigurationSign
+public import TNLean.MPS.Operator.DensityOperator.RFPViaTS
+public import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
+public import TNLean.MPS.Operator.DensityOperator.ZCL
+public import TNLean.MPS.Operator.DensityOperator.MutualInfoMonotone
+public import TNLean.MPS.CanonicalForm.PhysicalReindex
 
 /-!
 # A tensor-changing renormalization flow outside the fixed-scale condition
@@ -58,6 +61,8 @@ A completely positive coarse-graining map cannot send the former to the latter.
   lines 645--659.
 -/
 
+@[expose] public section
+
 open scoped Matrix BigOperators ComplexOrder
 
 namespace MPOTensor.KatoDeformedRFPObstruction
@@ -79,20 +84,20 @@ noncomputable def tensor : MPOTensor 2 2 :=
     Matrix.diagonal ![(1 / 2 : ℂ), (1 / 4 : ℂ) * siteSign i]
   else 0
 
-@[simp] private lemma tensor_zero_zero :
+@[simp] lemma tensor_zero_zero :
     tensor (0, 0) = !![(1 / 2 : ℂ), 0; 0, (1 / 4 : ℂ)] := by
   ext a b
   fin_cases a <;> fin_cases b <;> norm_num [tensor, siteSign, pauliZ]
 
-@[simp] private lemma tensor_one_one :
+@[simp] lemma tensor_one_one :
     tensor (1, 1) = !![(1 / 2 : ℂ), 0; 0, -(1 / 4 : ℂ)] := by
   ext a b
   fin_cases a <;> fin_cases b <;> norm_num [tensor, siteSign, pauliZ]
 
-@[simp] private lemma tensor_zero_one : tensor (0, 1) = 0 := by
+@[simp] lemma tensor_zero_one : tensor (0, 1) = 0 := by
   simp [tensor]
 
-@[simp] private lemma tensor_one_zero : tensor (1, 0) = 0 := by
+@[simp] lemma tensor_one_zero : tensor (1, 0) = 0 := by
   simp [tensor]
 
 /-! ### Closed operators at arbitrary length -/

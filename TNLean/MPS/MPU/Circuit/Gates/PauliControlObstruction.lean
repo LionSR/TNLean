@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.SpinCover.Basic
-import QICLean.Algebra.OperatorSchmidt.Basic
-import Mathlib.Data.Matrix.Block
-import QICLean.Algebra.Combinatorics.GeneralizeDecide
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.FinCases
-import Mathlib.Analysis.InnerProductSpace.Basic
-import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-import TNLean.MPS.Tensor.VaryingBond.VaryingBondOBC
+module
+
+public import QICLean.Algebra.SpinCover.Basic
+public import QICLean.Algebra.OperatorSchmidt.Basic
+public import Mathlib.Data.Matrix.Block
+public import QICLean.Algebra.Combinatorics.GeneralizeDecide
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import TNLean.MPS.Tensor.VaryingBond.VaryingBondOBC
 
 /-!
 # A controlled Pauli unitary whose coefficient space contains no unitary
@@ -32,6 +34,8 @@ This is the rational controlled Pauli construction in Section 2 of
 cut contains no unitary, and an explicit open-boundary presentation has bond dimensions three, three
 and two.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker
 noncomputable section

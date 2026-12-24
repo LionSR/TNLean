@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MonomialMatrix
-import QICLean.Algebra.Cohomology.ScalarThreeCocycle
-import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
-import TNLean.MPS.CanonicalForm.SimpleMPU.GroupRepresentation
-import TNLean.MPS.Operator.Fusion.MPOSymmetry
+module
+
+public import QICLean.Algebra.Matrix.MonomialMatrix
+public import QICLean.Algebra.Cohomology.ScalarThreeCocycle
+public import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
+public import TNLean.MPS.CanonicalForm.SimpleMPU.GroupRepresentation
+public import TNLean.MPS.Operator.Fusion.MPOSymmetry
 
 /-!
 # Group matrix product operators from a three-cocycle: the periodic representation
@@ -76,6 +78,8 @@ requires injectivity, is not claimed; the four operator laws are stated directly
 - [arXiv:2405.00439](https://arxiv.org/abs/2405.00439) -- Garre-Rubio, Schuch,
   *Fractional domain wall statistics in spin chains with anomalous symmetries*
 -/
+
+@[expose] public section
 
 section GroupCocycleMPO
 

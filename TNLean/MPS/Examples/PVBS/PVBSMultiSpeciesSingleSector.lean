@@ -3,7 +3,9 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesSectorBounds
+module
+
+public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesSectorBounds
 
 /-!
 # Single-Occupancy Sector Martingale C3 Bound for Multi-Species PVBS
@@ -23,6 +25,8 @@ active-volume martingale C3 bound on every single-occupancy species sector `S �
   Gapped Phases", Comm. Math. Phys. 329, 509-544 (2014), arXiv:1212.3718, Section 3.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 namespace MPSTensor
@@ -31,8 +35,7 @@ open scoped BigOperators InnerProductSpace ComplexOrder Matrix
 open ManyBody
 open Finset (univ)
 
-local notation "MSpace" => fun n N => EuclideanSpace ℂ (Cfg (n + 1) N)
-local notation "ψOpen" => pvbsMultiOpenGroundState
+open scoped PVBS
 
 variable {n : ℕ}
 

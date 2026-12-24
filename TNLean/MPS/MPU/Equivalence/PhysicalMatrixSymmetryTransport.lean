@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixInvolutionConjugation
-import TNLean.MPS.MPU.Equivalence.PhysicalMatrixBlocking
+module
+
+public import QICLean.Algebra.Matrix.MatrixInvolutionConjugation
+public import TNLean.MPS.MPU.Equivalence.PhysicalMatrixBlocking
 
 /-!
 # Path transport by a retained physical involution
@@ -25,6 +27,8 @@ See `docs/paper-gaps/mpu_symmetry_ancilla_transport.tex`.
 Source: arXiv:1703.09188, `SSymmetries`, lines 1301--1322, and
 `lemma:sym-trafo-swap`, lines 2065--2085.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

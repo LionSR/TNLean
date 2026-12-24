@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesOpenGap
+module
+
+public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesOpenGap
 
 /-!
 # General Multi-Species Periodic PVBS: Zero-Parameter Elimination and Vacuum Uniqueness
@@ -32,6 +34,8 @@ complex parameter vector `q : Fin n → ℂ`:
   Gapped Phases", Comm. Math. Phys. 329, 509–544 (2014), arXiv:1212.3718, Sections 2–3.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 namespace MPSTensor
@@ -43,13 +47,7 @@ open LinearMap (ker)
 open Finset (univ)
 open EuclideanSpace (single)
 
-local notation "MSpace" => fun n N => EuclideanSpace ℂ (Cfg (n + 1) N)
-local notation "Hring" => pvbsMultiRingInteraction
-local notation "Hopen" => pvbsMultiOpenInteraction
-local notation "extP" => pvbsMultiExtParam
-local notation "extE" => pvbsMultiExtPhase
-local notation "wt" => pvbsMultiWeight
-local notation "ψOpen" => pvbsMultiOpenGroundState
+open scoped PVBS
 
 variable {n : ℕ}
 

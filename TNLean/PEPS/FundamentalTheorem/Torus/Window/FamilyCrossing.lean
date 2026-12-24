@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Torus.Window.EndPairCrossing
-import TNLean.PEPS.FundamentalTheorem.Torus.Window.Family
+module
+
+public import TNLean.PEPS.FundamentalTheorem.Torus.Window.EndPairCrossing
+public import TNLean.PEPS.FundamentalTheorem.Torus.Window.Family
 
 /-!
 # The reference edge across the staircase window family
@@ -49,6 +51,8 @@ insert, the interior-bond windows the interior-bond deformation of the genuine b
   2296--2445 of `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964); the
   filled-in derivation in `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`, Step 4.
 -/
+
+@[expose] public section
 
 namespace TNLean
 namespace PEPS

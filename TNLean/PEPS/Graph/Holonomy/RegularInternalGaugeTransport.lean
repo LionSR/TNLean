@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Graph.Holonomy.RegularWalkHolonomy
+module
+
+public import TNLean.PEPS.Graph.Holonomy.RegularWalkHolonomy
 
 /-!
 # Directed transport of reconstructed internal operators
@@ -16,6 +18,8 @@ construction of SCP10, arXiv:1001.3807, lines 1765–1920.
 The bond assignment `regularRegionBondExtension` prescribes operators on the internal
 bonds of a region and keeps a common assignment on all other bonds.
 -/
+
+@[expose] public section
 
 open ManyBody (Edge)
 
@@ -53,14 +57,6 @@ theorem regularDirectedTransport_injective_on_edge {x y : V} (hadj : Γ.Adj x y)
   by_cases hxy : x < y
   · simpa only [regularDirectedTransport, ite_eq_left hxy] using he
   · simpa only [regularDirectedTransport, ite_eq_right hxy, inv_inj] using he
-
-/-- Directed transport depends only on the endpoints, not on the proof of adjacency. -/
-theorem regularDirectedTransport_eq_of_endpoints {a b c d : V}
-    (u : Edge Γ → G) (h : Γ.Adj a b) (h' : Γ.Adj c d)
-    (ha : a = c) (hb : b = d) :
-    regularDirectedTransport u h = regularDirectedTransport u h' := by
-  subst c d
-  rfl
 
 omit [Group G] in
 /-- Equality of internal ordered coefficients preserves a common ambient extension. -/

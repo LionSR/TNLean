@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Transfer.ObservableTransfer
-import TNLean.MPS.Tensor.Physical.PhysicalMatrix
-import TNLean.MPS.Tensor.Physical.BlockingTransfer
-import Mathlib.Analysis.Matrix.Order
+module
+
+public import TNLean.MPS.Transfer.ObservableTransfer
+public import TNLean.MPS.Tensor.Physical.PhysicalMatrix
+public import TNLean.MPS.Tensor.Physical.BlockingTransfer
+public import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Stationary physical block densities
@@ -25,6 +27,8 @@ and consistency under tracing out either boundary site.
 * Pérez-García, Wolf, Sanz, Verstraete and Cirac, arXiv:0802.0447,
   canonical normalization and Theorem 2, lines 297–323.
 -/
+
+@[expose] public section
 
 open MPTensor
 

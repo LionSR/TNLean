@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.ChebyshevAGSP.CenteredWindow
-import TNLean.MPS.AreaLaw.ChebyshevAGSP.SequentialApproximation
-import TNLean.MPS.AreaLaw.ChebyshevAGSP.FrustrationFree.FrustrationFreeAccuracyParameters
-import TNLean.MPS.AreaLaw.ChebyshevAGSP.FrustrationFree.FrustrationFreeFilter
-import TNLean.MPS.AreaLaw.ChebyshevAGSP.ChangingTargetStep
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.ManyBody.Entropy.AGSPRegionalEntropy
-import TNLean.MPS.AreaLaw.ChebyshevAGSP.SharpMPSApproximation
+module
+
+public import TNLean.MPS.AreaLaw.ChebyshevAGSP.CenteredWindow
+public import TNLean.MPS.AreaLaw.ChebyshevAGSP.SequentialApproximation
+public import TNLean.MPS.AreaLaw.ChebyshevAGSP.FrustrationFree.FrustrationFreeAccuracyParameters
+public import TNLean.MPS.AreaLaw.ChebyshevAGSP.FrustrationFree.FrustrationFreeFilter
+public import TNLean.MPS.AreaLaw.ChebyshevAGSP.ChangingTargetStep
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.ManyBody.Entropy.AGSPRegionalEntropy
+public import TNLean.MPS.AreaLaw.ChebyshevAGSP.SharpMPSApproximation
 
 /-!
 # Matrix product approximation of a frustration-free ground vector
@@ -35,6 +37,8 @@ additive term `u³/g`. For accuracy `L^{-c}` at fixed `q` and `g` it is of order
 `log ℓ` of Lemma `l:agsp` (line 590) and is not asserted; see
 `docs/paper-gaps/aklv13_frustration_free_mps_rate.tex`.
 -/
+
+@[expose] public section
 
 section FrustrationFreeMPSApproximation
 

@@ -3,15 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSumSelectors
-import TNLean.MPS.MPDO.BNTSectors.BNTBoundaryDecomposition
-import TNLean.MPS.CanonicalForm.SimpleMPO.BNTProjectorSelection
-import TNLean.MPS.MPDO.Entropy.LocalOrthogonalSumAreaLaw
-import TNLean.MPS.Examples.NonCartesianSectors.NeighboringTraceObstructionAmbientBlocks
-import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorActiveNeighboring
-import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorGaugeTransport
-import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
-import TNLean.MPS.CanonicalForm.SimpleMPO.Simple
+module
+
+public import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+public import TNLean.MPS.MPDO.BNTSectors.BNTBoundaryDecomposition
+public import TNLean.MPS.CanonicalForm.SimpleMPO.BNTProjectorSelection
+public import TNLean.MPS.MPDO.Entropy.LocalOrthogonalSumAreaLaw
+public import TNLean.MPS.Examples.NonCartesianSectors.NeighboringTraceObstructionAmbientBlocks
+public import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorActiveNeighboring
+public import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorGaugeTransport
+public import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
+public import TNLean.MPS.CanonicalForm.SimpleMPO.Simple
 
 /-!
 # An ambient neighboring-trace obstruction in simple biCF form
@@ -29,6 +31,8 @@ argument of CPSV16, Appendix C.2, lines 1628--1782.  The finite simultaneous
 word span and the entropy argument used below are proved in TNLean; they are
 not attributed to that passage beyond their stated source roles.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 
@@ -70,101 +74,46 @@ theorem terminalBlock_terminal_letter :
   simp [terminalBlock, changePhysicalBasis, physicalSlice,
     Matrix.mul_apply, terminalPhysicalInclusion]
 
-/-- The terminal block on the alphabet `Fin (5 * 5)`, where the pair word-tuple span
-criterion is stated.  This relabelling remains while that criterion is stated on a `Fin`
-alphabet. -/
-private noncomputable def terminalBlockFin : MPSTensor (5 * 5) 1 :=
-  Kraus.reindexPhysical finProdFinEquiv.symm terminalBlock
+/-- A tensor whose physical support is that of the obstruction vanishes at the terminal physical
+letter. -/
+private theorem apply_terminal_letter_eq_zero (B : MPOTensor 5 2)
+    (hSupport : physicalSupportProj B = obstructionPhysicalSupport) :
+    B ((4 : Fin 5), (4 : Fin 5)) = 0 := by
+  ext β α
+  have hFix := physicalSupportProj_mul_physicalSlice B β α
+  rw [hSupport] at hFix
+  have hEntry := congrFun (congrFun hFix (4 : Fin 5)) (4 : Fin 5)
+  symm
+  simpa [obstructionPhysicalSupport, physicalInclusion, Matrix.mul_apply,
+    Fin.sum_univ_four, physicalSlice] using hEntry
 
-private theorem pairWordTupleSpanTop_obstruction_terminal
-    (B : MPSTensor (5 * 5) 2)
+/-- The letters separate the traces against an injective obstruction tensor from those against the
+terminal block: the terminal letter sees only the terminal block. -/
+private theorem pairTraceSeparatingAt_obstruction_terminal (B : MPOTensor 5 2)
     (hInjective : Kraus.IsInjective B)
-    (hSupport : physicalSupportProj (Kraus.reindexPhysical finProdFinEquiv B) =
-      obstructionPhysicalSupport) :
-    MPSTensor.PairWordTupleSpanTop B terminalBlockFin 1 := by
-  unfold MPSTensor.PairWordTupleSpanTop
-  apply top_unique
-  rintro ⟨X, y⟩ _hy
-  let terminalLetter : Fin (5 * 5) :=
-    finProdFinEquiv ((4 : Fin 5), (4 : Fin 5))
-  let terminalWord : Fin 1 → Fin (5 * 5) := fun _ ↦ terminalLetter
-  have hBTerminal : B terminalLetter = 0 := by
-    ext β α
-    have hFix :=
-      physicalSupportProj_mul_physicalSlice (Kraus.reindexPhysical finProdFinEquiv B) β α
-    rw [hSupport] at hFix
-    have hEntry := congrFun (congrFun hFix (4 : Fin 5)) (4 : Fin 5)
-    symm
-    simpa [obstructionPhysicalSupport, physicalInclusion, Matrix.mul_apply,
-      Fin.sum_univ_four, physicalSlice, terminalLetter, Kraus.reindexPhysical] using hEntry
-  have hTerminalTuple :
-      MPSTensor.pairWordTuple B terminalBlockFin 1 terminalWord =
-        (0, 1) := by
-    apply Prod.ext
-    · simpa [MPSTensor.pairWordTuple, terminalWord, terminalLetter]
-        using hBTerminal
-    · have hLetter : terminalBlockFin terminalLetter = 1 := by
-        change terminalBlock (finProdFinEquiv.symm terminalLetter) = 1
-        rw [Equiv.symm_apply_apply]
-        exact terminalBlock_terminal_letter
-      simpa [MPSTensor.pairWordTuple, terminalWord] using hLetter
-  have hTerminalMem : (0, 1) ∈ Submodule.span ℂ
-      (Set.range
-        (MPSTensor.pairWordTuple B terminalBlockFin 1)) := by
-    rw [← hTerminalTuple]
-    exact Submodule.subset_span (Set.mem_range_self terminalWord)
-  have hX : X ∈ Submodule.span ℂ (Set.range B) := by
-    rw [hInjective]
-    exact Submodule.mem_top
-  obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).mp hX
-  let Z := ∑ i : Fin (5 * 5), c i •
-    MPSTensor.pairWordTuple B terminalBlockFin 1 (fun _ ↦ i)
-  have hZMem : Z ∈ Submodule.span ℂ
-      (Set.range
-        (MPSTensor.pairWordTuple B terminalBlockFin 1)) := by
-    apply Submodule.sum_mem
-    intro i _hi
-    exact Submodule.smul_mem _ _
-      (Submodule.subset_span (Set.mem_range_self (fun _ : Fin 1 ↦ i)))
-  have hZFirst : Z.1 = X := by
+    (hSupport : physicalSupportProj B = obstructionPhysicalSupport) :
+    MPSTensor.PairTraceSeparatingAt B terminalBlock 1 := by
+  intro X Y h
+  have hLetter : ∀ i, (X * B i).trace + (Y * terminalBlock i).trace = 0 := fun i ↦ by
+    simpa using h fun _ ↦ i
+  have hY : Y = 0 := by
+    have h4 := hLetter ((4 : Fin 5), (4 : Fin 5))
+    rw [apply_terminal_letter_eq_zero B hSupport, terminalBlock_terminal_letter] at h4
     ext a b
-    have hcEntry := congrFun (congrFun hc a) b
-    simpa [Z, MPSTensor.pairWordTuple, Prod.fst_sum, Prod.smul_fst,
-      Finset.sum_apply] using hcEntry
-  have hEq : (X, y) = Z + (y 0 0 - Z.2 0 0) • (0, 1) := by
-    apply Prod.ext
-    · simp [hZFirst]
-    · ext a b
-      fin_cases a
-      fin_cases b
-      simp
-  rw [hEq]
-  exact Submodule.add_mem _ hZMem (Submodule.smul_mem _ _ hTerminalMem)
-
-private theorem pairWordTupleSpanTop_terminal_obstruction
-    (B : MPSTensor (5 * 5) 2)
-    (hPair : MPSTensor.PairWordTupleSpanTop B terminalBlockFin 1) :
-    MPSTensor.PairWordTupleSpanTop terminalBlockFin B 1 := by
-  unfold MPSTensor.PairWordTupleSpanTop at hPair ⊢
-  apply top_unique
-  rintro ⟨y, X⟩ _h
-  have hSwap : (X, y) ∈ Submodule.span ℂ
-      (Set.range
-        (MPSTensor.pairWordTuple B terminalBlockFin 1)) := by
-    rw [hPair]
-    exact Submodule.mem_top
-  obtain ⟨c, hc⟩ :=
-    (Submodule.mem_span_range_iff_exists_fun ℂ).mp hSwap
-  refine (Submodule.mem_span_range_iff_exists_fun ℂ).mpr ⟨c, ?_⟩
-  apply Prod.ext
-  · ext a b
-    have hSecond := congrFun (congrFun (congrArg Prod.snd hc) a) b
-    simpa [MPSTensor.pairWordTuple, Prod.snd_sum, Prod.smul_snd,
-      Prod.fst_sum, Prod.smul_fst, Finset.sum_apply] using hSecond
-  · ext a b
-    have hFirst := congrFun (congrFun (congrArg Prod.fst hc) a) b
-    simpa [MPSTensor.pairWordTuple, Prod.snd_sum, Prod.smul_snd,
-      Prod.fst_sum, Prod.smul_fst, Finset.sum_apply] using hFirst
+    fin_cases a
+    fin_cases b
+    simpa [Matrix.trace] using h4
+  refine ⟨?_, hY⟩
+  have hX : ∀ M, (X * M).trace = 0 := fun M ↦ by
+    have hM : M ∈ Submodule.span ℂ (Set.range B) := hInjective.span_eq_top ▸ Submodule.mem_top
+    induction hM using Submodule.span_induction with
+    | mem M hM =>
+      obtain ⟨i, rfl⟩ := hM
+      simpa [hY] using hLetter i
+    | zero => simp
+    | add M N _ _ hM hN => rw [Matrix.mul_add, Matrix.trace_add, hM, hN, add_zero]
+    | smul c M _ hM => rw [Matrix.mul_smul, Matrix.trace_smul, hM, smul_zero]
+  exact Matrix.ext_iff_trace_mul_right.mpr fun M ↦ by rw [hX, Matrix.zero_mul, Matrix.trace_zero]
 
 /-- The displayed obstruction and terminal representatives simultaneously span
 their full matrix spaces using words of literal length one. -/
@@ -173,30 +122,14 @@ theorem sectors_wordTupleSpanTop_one
     (hInjective : Kraus.IsInjective B)
     (hSupport : physicalSupportProj B = obstructionPhysicalSupport) :
     MPSTensor.WordTupleSpanTop (sectors mu B hmu).basis 1 := by
-  -- The pair word-tuple spans are stated on a `Fin` alphabet: relabel along `finProdFinEquiv`.
-  let e := (finProdFinEquiv (m := 5) (n := 5)).symm
-  have hVertical : Kraus.reindexPhysical finProdFinEquiv (Kraus.reindexPhysical e B) = B := by
-    funext ab
-    simp [e, Kraus.reindexPhysical]
-  have hPair := pairWordTupleSpanTop_obstruction_terminal (Kraus.reindexPhysical e B)
-    ((MPSTensor.isInjective_reindexPhysical_equiv e B).2 hInjective)
-    (by rw [hVertical]; exact hSupport)
-  have hPairSymm := pairWordTupleSpanTop_terminal_obstruction _ hPair
-  have hr : 2 ≤ (sectors mu B hmu).basisCount := by
-    change 2 ≤ 2
-    omega
-  have hSpan :=
-    MPSTensor.wordTupleSpanTop_mul_pred_of_forall_pairWordTupleSpanTop
-      (fun k ↦ Kraus.reindexPhysical e ((sectors mu B hmu).basis k)) hr (S := 1)
-      (fun k j hjk ↦ by
-        change Fin 2 at k j
-        fin_cases k <;> fin_cases j
-        · exact absurd rfl hjk
-        · exact hPair
-        · exact hPairSymm
-        · exact absurd rfl hjk)
-  norm_num at hSpan
-  exact (MPSTensor.wordTupleSpanTop_reindexPhysical_equiv e _ 1).1 hSpan
+  have hPair := pairTraceSeparatingAt_obstruction_terminal B hInjective hSupport
+  refine MPSTensor.wordTupleSpanTop_mul_pred_of_forall_pairTraceSeparatingAt (r := 2) (S := 1)
+    le_rfl (sectors mu B hmu).basis fun k j hjk ↦ ?_
+  fin_cases k <;> fin_cases j
+  · exact absurd rfl hjk
+  · exact hPair
+  · exact fun X Y h ↦ (hPair Y X fun w ↦ (add_comm _ _).trans (h w)).symm
+  · exact absurd rfl hjk
 
 /-- Both representatives displayed by the ambient decomposition are normal. -/
 theorem sectors_basis_isNormalTensor

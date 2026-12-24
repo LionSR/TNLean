@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.FixedLength.TranslationInvariantUniqueness
-import QICLean.Algebra.Unitary.IsometricFrameEmbedding
-import TNLean.MPS.Symmetry.OnSite.VirtualRepresentation
-import QICLean.Analysis.Cohomology.ProjectiveUnitary
-import TNLean.MPS.Tensor.Physical.Blocking
-import TNLean.MPS.Transfer.Correlation.EntanglementSpectrum
+module
+
+public import TNLean.MPS.FundamentalTheorem.FixedLength.TranslationInvariantUniqueness
+public import QICLean.Algebra.Unitary.IsometricFrameEmbedding
+public import TNLean.MPS.Symmetry.OnSite.VirtualRepresentation
+public import QICLean.Analysis.Cohomology.ProjectiveUnitary
+public import TNLean.MPS.Tensor.Physical.Blocking
+public import TNLean.MPS.Transfer.Correlation.EntanglementSpectrum
 
 /-!
 # Virtual symmetry transport at a compact stationary-support limit
@@ -26,6 +28,8 @@ It also contains exact virtual covariance under common physical blocking
 (`MPSTensor.blockUnitaryPhysicalAction`,
 `MPSTensor.rotatePhysical_block_of_unitary_virtual_covariance`).
 -/
+
+@[expose] public section
 
 open MPTensor
 

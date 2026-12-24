@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Scanner.Histories.DesignatedSampling
-import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixBoundary
-import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.RoundedClearance
-import TNLean.PEPS.AreaLaw.Collar.Scales.RadiusAsymptotics
-import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
-import QICLean.ManyBody.Sites.Lattice.RectangleChildren
+module
+
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.DesignatedSampling
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixBoundary
+public import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.RoundedClearance
+public import TNLean.PEPS.AreaLaw.Collar.Scales.RadiusAsymptotics
+public import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
+public import QICLean.ManyBody.Sites.Lattice.RectangleChildren
 
 /-!
 # Actual scanner geometry for a weakly safe integer rectangle
@@ -29,6 +31,8 @@ Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 `08-scanner.tex`, lines 32--58, 83--154 and 693--729, revision
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open ManyBody (card_anchor_fiber_le)
 
@@ -91,7 +95,7 @@ def rectangleBootstrapScanner {Λ : Finset (ℤ × ℤ)}
     (Cr C₁ : ℝ) : CollarScan ↥Λ (AdmissibleSupport Λ R) where
   graph := planeDomainGraph Λ
   A := A
-  depth := fun x ↦ ambientDepth Q.toFinset (rectangleBootstrap_nonempty Q) x.val
+  depth := fun x ↦ ambientDepth Q.toFinset (by exact rectangleBootstrap_nonempty Q) x.val
   anchor := fun i ↦ i.property.1.choose
   n := Nat.ceil ((24 : ℝ) * (Q.size : ℝ))
   m := F.m (Nat.ceil ((24 : ℝ) * (Q.size : ℝ)))

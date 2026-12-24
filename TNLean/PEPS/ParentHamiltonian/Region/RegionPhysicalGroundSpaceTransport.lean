@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Combinatorics.FinSumPermutation
-import TNLean.PEPS.ParentHamiltonian.Region.RegionPhysicalDeformation
+module
+
+public import QICLean.Algebra.Combinatorics.FinSumPermutation
+public import TNLean.PEPS.ParentHamiltonian.Region.RegionPhysicalDeformation
 
 /-!
 # Physical transport of the common parent ground space
@@ -27,6 +29,8 @@ Section IV.C.1, lines 2003–2011.
   N. Schuch, F. Verstraete, *Matrix product states and projected entangled pair states:
   Concepts, symmetries, theorems*
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 

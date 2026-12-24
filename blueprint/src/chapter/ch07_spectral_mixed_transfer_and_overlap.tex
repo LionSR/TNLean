@@ -461,14 +461,15 @@ fixed point.
 
 \begin{proof}
     \leanok
-    \uses{thm:modulus_one_gauge,thm:qpf,thm:transfer_psd_fp_pd_irred,thm:gauged_intertwining_core,thm:gauged_intertwining_gauge_phase}
+    \uses{thm:modulus_one_gauge, thm:qpf, thm:gauged_intertwining_core,
+        thm:gauged_intertwining_gauge_phase}
     Choosing a modulus-one eigenvector as in
     Theorem~\ref{thm:modulus_one_gauge}, the proof follows its five steps,
     with one change: separate gauging, the block Kraus family, and the
     Kadison--Schwarz equality proceed as before, making the
     relevant positive products of the gauged intertwiner nonzero
     positive semidefinite fixed points. Under irreducibility,
-    Lemma~\ref{thm:transfer_psd_fp_pd_irred} makes these fixed points positive
+    Theorem~\cite[``PSD eigenvectors are positive definite'']{QICLean2026Blueprint} makes these fixed points positive
     definite, so the gauged intertwiner is invertible.
     Lemma~\ref{thm:gauged_intertwining_core} gives
     (\ref{eq:spectral_gauged_intertwining}), and
@@ -522,13 +523,13 @@ fixed point.
 
 \begin{proof}
     \leanok
-    \uses{thm:eigenvalue_bound,thm:transfer_psd_fp_pd_irred}
+    \uses{thm:eigenvalue_bound}
     If instead $\rho_{\spec}(F_{AB}^{\mathrm{rect}})=1$ with a modulus-one
     eigenvector $X\in M_{D_1\times D_2}(\C)\setminus\{0\}$, gauging $A$ and
     $B$ separately to unital families $A'$ and $B'$ produces a nonzero gauged
     intertwiner $X'$. The matrix $X'X'^\dagger$ is a nonzero positive
     semidefinite fixed point of the appropriate transfer map on $\MN{D_1}$, so
-    Lemma~\ref{thm:transfer_psd_fp_pd_irred} makes it positive definite; thus
+    Theorem~\cite[``PSD eigenvectors are positive definite'']{QICLean2026Blueprint} makes it positive definite; thus
     $X'$ has full row rank and $D_1\leq D_2$. Similarly, $X'^\dagger X'$ is
     positive definite, so $X'$ has full column rank and $D_2\leq D_1$,
     forcing $D_1=D_2$, a contradiction.

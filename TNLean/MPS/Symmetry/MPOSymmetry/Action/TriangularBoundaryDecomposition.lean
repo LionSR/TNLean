@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.Action.TriangularPhysicalPadding
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.Action.TriangularPhysicalPadding
 
 /-!
 # An exact auxiliary fusion family for operator action
@@ -18,6 +20,8 @@ This coordinate construction is used to derive the actual mixed pentagon
 of Garre-Rubio--Lootens--Molnár, arXiv:2203.12563v3, `coupledpent`, from
 ordinary complete-zipper coherence. It assumes neither pentagon equation.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

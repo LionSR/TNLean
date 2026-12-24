@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalContractionTrace
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.ContractionIntermediateBounds
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.ContractionHeights
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.WeightedTransferBounds
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalArithmeticTraceCost
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalArithmeticTraceHeights
+module
+
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalContractionTrace
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.ContractionIntermediateBounds
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.ContractionHeights
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.WeightedTransferBounds
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalArithmeticTraceCost
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalArithmeticTraceHeights
 
 /-!
 # Operation membership in rational coefficient contraction
@@ -16,6 +18,8 @@ import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalArithmetic
 Materializing a row concatenates the arithmetic records of its coordinates.
 A scalar product at each coordinate adds one complex product to its preceding prefix.
 -/
+
+@[expose] public section
 
 open BoundarySDP
 

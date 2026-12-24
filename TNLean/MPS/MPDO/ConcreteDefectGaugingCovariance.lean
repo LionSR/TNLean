@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Projection.CoordinateRangeProjector
-import TNLean.MPS.CanonicalForm.Correlation.ZeroCorrelationLength
-import TNLean.MPS.MPDO.GaugeInvariantSubspace
-import TNLean.MPS.Tensor.Words.CyclicTrace
+module
+
+public import QICLean.Analysis.Projection.CoordinateRangeProjector
+public import TNLean.MPS.CanonicalForm.Correlation.ZeroCorrelationLength
+public import TNLean.MPS.MPDO.GaugeInvariantSubspace
+public import TNLean.MPS.Tensor.Words.CyclicTrace
 
 /-!
 # Concrete FBC25 defect covariance and state-level gauging from locally orthogonal blocks
@@ -51,6 +53,8 @@ we derive all hypotheses of `TNLean/MPS/MPDO/GaugeInvariantSubspace.lean` rather
    original block-sum MPS `∑_x mpv (A x)`, so nonvanishing of the original MPS at length `N`
    forces `1 ≤ finrank (gaugeInvariantSubspace d G N hN R)`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -178,13 +182,6 @@ namespace LocallyOrthogonalDefectSystem
 
 variable {d : ℕ} {G X : Type*} [Group G] [Fintype X] [DecidableEq X] [MulAction G X]
   {dim : X → ℕ}
-
-/-- When the block index set is `Fin g`, the local-orthogonality field is precisely
-`MPSTensor.IsBNTLocallyOrthogonal`. -/
-theorem isBNTLocallyOrthogonal_blocks {g : ℕ} [MulAction G (Fin g)] {dim' : Fin g → ℕ}
-    (S : LocallyOrthogonalDefectSystem d G (Fin g) dim') :
-    MPSTensor.IsBNTLocallyOrthogonal S.blocks :=
-  S.locallyOrthogonal
 
 variable (S : LocallyOrthogonalDefectSystem d G X dim)
 

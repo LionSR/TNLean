@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Examples.BondTwoSingleton.BondTwoSingletonGramBoundary
-import TNLean.MPS.Operator.Periodic.CyclicEdgeWeightTensor
-import TNLean.MPS.MPDO.SectorMaps.VerticalSectorCoordinates
-import TNLean.MPS.CanonicalForm.PhysicalReindex
+module
+
+public import TNLean.MPS.Examples.BondTwoSingleton.BondTwoSingletonGramBoundary
+public import TNLean.MPS.Operator.Periodic.CyclicEdgeWeightTensor
+public import TNLean.MPS.MPDO.Coefficients.BNTAlgebraTensorClause
+public import TNLean.MPS.CanonicalForm.PhysicalReindex
 
 /-!
 # An all-length positive base model for the bond-two singleton
@@ -24,6 +26,8 @@ their trace remembers the bond dimension.  Consequently the ambient and
 retained formulas below are stated for positive lengths; explicit zero-length
 theorems record the resulting factors four and two.
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder Matrix
 
@@ -466,246 +470,22 @@ theorem normalizedSingletonCoeffs_coeff
     (singletonScale : ℂ) ^ L
   exact Fin.sum_univ_one (fun _q : Fin 1 => (singletonScale : ℂ) ^ L)
 
-/-- The normalized singleton family, indexed by its unique BNT label. -/
-private def normalizedSingletonFamily :
-    (alpha : Fin 1) → MPOTensor 4 2 :=
-  fun _ ↦ normalizedSingletonTensor
-
-/-- The multiplicity weight reconstructing the raw singleton from its
-normalized representative. -/
-private def normalizedSingletonWeight : (alpha : Fin 1) → Fin 1 → ℂ :=
-  fun _ _ ↦ (singletonScale : ℂ)⁻¹
-
-private def retainedZeroLoopLetter : Fin 4 × Fin 4 :=
-  (finProdFinEquiv ((0 : I), (0 : I)), finProdFinEquiv ((0 : I), (0 : I)))
-
-private lemma normalizedSingletonTensor_mpv_zeroLoop
-    (N : ℕ) (hN : 0 < N) :
-    MPTensor.mpv normalizedSingletonTensor
-      (fun _ : Fin N ↦ retainedZeroLoopLetter) =
-        (singletonScale : ℂ) ^ N := by
-  rw [MPSTensor.mpv_const_eq_trace_pow]
-  have hletter : normalizedSingletonTensor retainedZeroLoopLetter =
-      (singletonScale : ℂ) • Matrix.single (0 : I) (0 : I) 1 := by
-    rw [normalizedSingletonTensor, retainedZeroLoopLetter,
-      singletonTensor_diagonal]
-  rw [hletter, smul_pow]
-  have hE : IsIdempotentElem (Matrix.single (0 : I) (0 : I) (1 : ℂ)) := by
-    simp [IsIdempotentElem, Matrix.single_mul_single_same]
-  rw [hE.pow_eq (Nat.ne_of_gt hN)]
-  simp [Matrix.trace, Matrix.single]
-
-/-- The unique normalized block is a CPSV basis of normal tensors for the raw
-vertical singleton. -/
-theorem normalizedSingleton_isBasisOfNormalTensors :
-    MPSTensor.IsBasisOfNormalTensors singletonTensor
-      (fun _ : Fin 1 ↦ ⟨2, normalizedSingletonTensor⟩) := by
-  refine {
-    blocks_normal := fun _ ↦ normalizedSingletonTensor_isNormalTensor
-    spans_mpv := ?_
-    eventually_li := ?_
-  }
-  · intro N _hN
-    refine ⟨fun _ ↦ (singletonScale : ℂ)⁻¹ ^ N, ?_⟩
-    intro sigma
-    simp only [Finset.univ_unique, Fin.default_eq_zero, Finset.sum_singleton]
-    change MPTensor.mpv singletonTensor sigma =
-      (singletonScale : ℂ)⁻¹ ^ N *
-        MPTensor.mpv (fun v ↦ (singletonScale : ℂ) • singletonTensor v) sigma
-    rw [MPSTensor.mpv_smul]
-    have hs : (singletonScale : ℂ) ≠ 0 := by
-      exact_mod_cast ne_of_gt singletonScale_pos
-    symm
-    calc
-      (singletonScale : ℂ)⁻¹ ^ N *
-          ((singletonScale : ℂ) ^ N * MPTensor.mpv singletonTensor sigma) =
-        ((singletonScale : ℂ)⁻¹ ^ N * (singletonScale : ℂ) ^ N) *
-          MPTensor.mpv singletonTensor sigma := (mul_assoc _ _ _).symm
-      _ = MPTensor.mpv singletonTensor sigma := by
-        rw [← mul_pow, inv_mul_cancel₀ hs, one_pow, one_mul]
-  · refine ⟨0, ?_⟩
-    intro N hN
-    apply LinearIndependent.of_subsingleton (i := (0 : Fin 1))
-    intro hzero
-    have hcomponent := congrArg
-      (fun v : MPSTensor.MPVSpace (Fin 4 × Fin 4) N ↦
-        v (fun _ : Fin N ↦ retainedZeroLoopLetter)) hzero
-    have hs : (singletonScale : ℂ) ≠ 0 := by
-      exact_mod_cast ne_of_gt singletonScale_pos
-    have hpow : (singletonScale : ℂ) ^ N ≠ 0 := pow_ne_zero N hs
-    apply hpow
-    simpa only [MPSTensor.mpvState_apply,
-      normalizedSingletonTensor_mpv_zeroLoop N hN, PiLp.zero_apply] using hcomponent
-
-/-- The one-label weighted reconstruction recovers the raw singleton tensor. -/
-theorem normalizedSingleton_verticalAssembledTensor :
-    verticalAssembledTensor (fun _ : Fin 1 ↦ 2) (fun _ : Fin 1 ↦ 1)
-      normalizedSingletonWeight normalizedSingletonFamily = singletonTensor := by
-  let e : (Σ _k : Fin 1, Fin 2) ≃ Fin 2 := finSigmaFinEquiv
-  have hsymm (i : Fin 2) : e.symm i = ⟨0, i⟩ := by
-    apply e.injective
-    rw [e.apply_symm_apply]
-    ext
-    exact (@finSigmaFinEquiv_one (fun _ : Fin 1 ↦ 2) ⟨(0 : Fin 1), i⟩).symm
-  have hs : (singletonScale : ℂ) ≠ 0 := by
-    exact_mod_cast ne_of_gt singletonScale_pos
-  funext v
-  ext i j
-  simp only [verticalAssembledTensor, verticalCopyWeights, verticalCopyBlocks,
-    verticalCopyDim, MPTensor.toTensorFromBlocks, normalizedSingletonWeight,
-    normalizedSingletonFamily, normalizedSingletonTensor]
-  change (Matrix.reindex e e
-      (Matrix.blockDiagonal' (fun _k : Fin 1 ↦
-        (singletonScale : ℂ)⁻¹ •
-          ((singletonScale : ℂ) • singletonTensor v)))) i j = singletonTensor v i j
-  rw [Matrix.reindex_apply]
-  change (Matrix.blockDiagonal' (fun _k : Fin 1 ↦
-      (singletonScale : ℂ)⁻¹ • ((singletonScale : ℂ) • singletonTensor v)))
-    (e.symm i) (e.symm j) = singletonTensor v i j
-  rw [hsymm i, hsymm j]
-  refine (Matrix.blockDiagonal'_apply_eq
-    (fun _k : Fin 1 ↦ (singletonScale : ℂ)⁻¹ •
-      ((singletonScale : ℂ) • singletonTensor v)) (0 : Fin 1)
-    (show Fin 2 from i) (show Fin 2 from j)).trans ?_
-  change (singletonScale : ℂ)⁻¹ *
-    ((singletonScale : ℂ) * singletonTensor v i j) = singletonTensor v i j
-  exact inv_mul_cancel_left₀ hs (singletonTensor v i j)
-
-private abbrev singletonBondDim : Fin 1 → ℕ := fun _ ↦ 2
-private abbrev singletonMultiplicity : Fin 1 → ℕ := fun _ ↦ 1
-private abbrev SingletonRetainedCoordinate :=
-  Fin (∑ q : Fin (∑ alpha : Fin 1, singletonMultiplicity alpha),
-    verticalCopyDim singletonBondDim singletonMultiplicity q)
-
-/-- The unique-label/unique-copy sector coordinate is canonically its bond
-coordinate. -/
-def singletonSectorCoordinateEquiv :
-    (Σ alpha : Fin 1, Fin (singletonMultiplicity alpha) ×
-      Fin (singletonBondDim alpha)) ≃ Fin 2 where
-  toFun x := x.2.2
-  invFun i := ⟨0, (0, i)⟩
-  left_inv x := by
-    rcases x with ⟨alpha, q, i⟩
-    fin_cases alpha
-    fin_cases q
-    rfl
-  right_inv _ := rfl
-
-/-- Canonical equivalence between the dependent retained coordinates and the
-original two-dimensional physical space. -/
-def singletonRetainedCoordinateEquiv : SingletonRetainedCoordinate ≃ Fin 2 :=
-  (verticalSectorFinEquiv singletonBondDim singletonMultiplicity).symm.trans
-    singletonSectorCoordinateEquiv
-
-private theorem singletonRetainedCoordinateEquiv_apply
-    (x : SingletonRetainedCoordinate) :
-    singletonRetainedCoordinateEquiv x = x := by
-  fin_cases x <;> rfl
-
-/-- The square coordinate-change matrix induced by the canonical retained
-coordinate equivalence. -/
-noncomputable def singletonVerticalCoisometry :
-    Matrix SingletonRetainedCoordinate (Fin 2) ℂ :=
-  Matrix.reindex singletonRetainedCoordinateEquiv.symm (Equiv.refl (Fin 2))
-    (1 : Matrix (Fin 2) (Fin 2) ℂ)
-
-private theorem singletonVerticalCoisometry_apply
-    (x : SingletonRetainedCoordinate) (i : Fin 2) :
-    singletonVerticalCoisometry x i =
-      if singletonRetainedCoordinateEquiv x = i then 1 else 0 := by
-  simp [singletonVerticalCoisometry, Matrix.reindex_apply, Matrix.one_apply]
-
-/-- The canonical retained-coordinate matrix is a coisometry. -/
-theorem singletonVerticalCoisometry_coisometry :
-    singletonVerticalCoisometry * singletonVerticalCoisometryᴴ =
-      (1 : Matrix SingletonRetainedCoordinate SingletonRetainedCoordinate ℂ) := by
-  ext x y
-  simp [Matrix.mul_apply, Matrix.conjTranspose_apply,
-    singletonVerticalCoisometry_apply, Matrix.one_apply]
-
-/-- Conjugation by the coordinate matrix reindexes an ambient matrix into the
-retained coordinates. -/
-theorem singletonVerticalCoisometry_conj
-    (A : Matrix (Fin 2) (Fin 2) ℂ) :
-    singletonVerticalCoisometry * A * singletonVerticalCoisometryᴴ =
-      Matrix.reindex singletonRetainedCoordinateEquiv.symm
-        singletonRetainedCoordinateEquiv.symm A := by
-  ext x y
-  simp [Matrix.mul_apply, Matrix.conjTranspose_apply,
-    singletonVerticalCoisometry_apply, Matrix.reindex_apply]
-
-private theorem singletonVerticalCoisometry_conjTranspose :
-    (singletonVerticalCoisometryᴴ :
-      Matrix (Fin 2) SingletonRetainedCoordinate ℂ) =
-      Matrix.reindex (Equiv.refl (Fin 2))
-        singletonRetainedCoordinateEquiv.symm
-        (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
-  ext i x
-  rw [Matrix.conjTranspose_apply, singletonVerticalCoisometry_apply]
-  change star (if singletonRetainedCoordinateEquiv x = i then 1 else 0) =
-    if i = singletonRetainedCoordinateEquiv x then 1 else 0
-  by_cases h : singletonRetainedCoordinateEquiv x = i
-  · simp [h]
-  · simp [h, Ne.symm h]
-
-private theorem singletonRetainedCoordinate_reindex_eq_self
-    (A : Matrix (Fin 2) (Fin 2) ℂ) :
-    Matrix.reindex singletonRetainedCoordinateEquiv.symm
-      singletonRetainedCoordinateEquiv.symm A = A := by
-  ext x y
-  simp [Matrix.reindex_apply, singletonRetainedCoordinateEquiv_apply]
-
-private theorem singletonVerticalCoisometry_conj_eq_self
-    (A : Matrix (Fin 2) (Fin 2) ℂ) :
-    singletonVerticalCoisometry * A * singletonVerticalCoisometryᴴ = A := by
-  rw [singletonVerticalCoisometry_conj,
-    singletonRetainedCoordinate_reindex_eq_self]
-
-/-- Conjugating a retained-coordinate matrix back by the adjoint inverts the
-canonical reindexing. -/
-theorem singletonVerticalCoisometry_reconstruction
-    (A : Matrix (Fin 2) (Fin 2) ℂ) :
-    (singletonVerticalCoisometryᴴ :
-        Matrix (Fin 2) SingletonRetainedCoordinate ℂ) *
-        Matrix.reindex singletonRetainedCoordinateEquiv.symm
-          singletonRetainedCoordinateEquiv.symm A *
-      singletonVerticalCoisometry = A := by
-  rw [singletonVerticalCoisometry_conjTranspose, singletonVerticalCoisometry]
-  have hleft :
-      Matrix.reindex (Equiv.refl (Fin 2)) singletonRetainedCoordinateEquiv.symm
-          (1 : Matrix (Fin 2) (Fin 2) ℂ) *
-        Matrix.reindex singletonRetainedCoordinateEquiv.symm
-          singletonRetainedCoordinateEquiv.symm A =
-      Matrix.reindex (Equiv.refl (Fin 2)) singletonRetainedCoordinateEquiv.symm
-        ((1 : Matrix (Fin 2) (Fin 2) ℂ) * A) := by
-    simpa only [Matrix.coe_reindexLinearEquiv] using
-      Matrix.reindexLinearEquiv_mul ℂ ℂ
-        (Equiv.refl (Fin 2)) singletonRetainedCoordinateEquiv.symm
-        singletonRetainedCoordinateEquiv.symm
-        (1 : Matrix (Fin 2) (Fin 2) ℂ) A
-  rw [hleft]
-  have hright :
-      Matrix.reindex (Equiv.refl (Fin 2)) singletonRetainedCoordinateEquiv.symm
-          ((1 : Matrix (Fin 2) (Fin 2) ℂ) * A) *
-        Matrix.reindex singletonRetainedCoordinateEquiv.symm
-          (Equiv.refl (Fin 2)) (1 : Matrix (Fin 2) (Fin 2) ℂ) =
-      Matrix.reindex (Equiv.refl (Fin 2)) (Equiv.refl (Fin 2))
-        (((1 : Matrix (Fin 2) (Fin 2) ℂ) * A) * 1) := by
-    simpa only [Matrix.coe_reindexLinearEquiv] using
-      Matrix.reindexLinearEquiv_mul ℂ ℂ
-        (Equiv.refl (Fin 2)) singletonRetainedCoordinateEquiv.symm
-        (Equiv.refl (Fin 2))
-        ((1 : Matrix (Fin 2) (Fin 2) ℂ) * A)
-        (1 : Matrix (Fin 2) (Fin 2) ℂ)
-  rw [hright]
-  simp [Matrix.reindex_apply]
+/-- The vertical tensor of the base model is the positive multiple `singletonScale⁻¹` of the
+normalized singleton, which gives its vertical canonical decomposition with one label. -/
+noncomputable def baseMPOVerticalDecomposition : CPSVVerticalDecomposition baseMPO :=
+  .ofNormalTensor normalizedSingletonTensor_isNormalTensor
+    (ω := (singletonScale : ℂ)⁻¹) (inv_pos.mpr (Complex.zero_lt_real.mpr singletonScale_pos))
+    1 (by simp) fun v ↦ by
+      have hs : (singletonScale : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr singletonScale_pos.ne'
+      rw [normalizedSingletonTensor, inv_smul_smul₀ hs, verticalTensor_baseMPO]
+      simp
 
 /-- The normalized singleton carries the complete one-label coefficient,
 positive-chi, product, and idempotent algebra data. -/
 noncomputable def normalizedSingletonAlgebraClause :
     BNTAlgebraClause normalizedSingletonCoeffs
-      (verticalBNTOperatorFamily normalizedSingletonFamily)
-      (verticalBNTTraceScalarFamily normalizedSingletonWeight) := by
+      (verticalBNTOperatorFamily fun _ ↦ normalizedSingletonTensor)
+      (verticalBNTTraceScalarFamily fun _ (_ : Fin 1) ↦ (singletonScale : ℂ)⁻¹) := by
   refine {
     positiveChi := PositiveBNTLabelChiTracePowerForm.ofChi
       normalizedSingletonChi ?_
@@ -718,76 +498,21 @@ noncomputable def normalizedSingletonAlgebraClause :
   · intro L hL alpha beta
     fin_cases alpha
     fin_cases beta
-    simpa [normalizedSingletonFamily, normalizedSingletonCoeffs_coeff] using
+    simpa [normalizedSingletonCoeffs_coeff] using
       normalized_singleton_geometric_algebra L hL
   · intro gamma
     fin_cases gamma
     have hs : (singletonScale : ℂ) ≠ 0 := by
       exact_mod_cast ne_of_gt singletonScale_pos
-    simp only [verticalBNTTraceScalarFamily_traceScalar,
-      normalizedSingletonWeight, Finset.univ_unique, Fin.default_eq_zero,
+    simp only [verticalBNTTraceScalarFamily_traceScalar, Finset.univ_unique, Fin.default_eq_zero,
       Finset.sum_singleton, normalizedSingletonCoeffs_coeff]
     field_simp
 
-private theorem singletonMultiplicity_pos
-    (alpha : Fin 1) : 0 < singletonMultiplicity alpha := by
-  simp [singletonMultiplicity]
-
-private theorem normalizedSingletonWeight_pos
-    (alpha : Fin 1) (q : Fin (singletonMultiplicity alpha)) :
-    (0 : ℂ) < normalizedSingletonWeight alpha q := by
-  have hs : (0 : ℂ) < (singletonScale : ℂ) :=
-    Complex.zero_lt_real.mpr singletonScale_pos
-  simpa [normalizedSingletonWeight] using inv_pos.mpr hs
-
-private theorem baseMPO_isBasisOfNormalTensors :
-    MPSTensor.IsBasisOfNormalTensors (verticalTensor baseMPO)
-      (fun alpha : Fin 1 ↦
-        ⟨singletonBondDim alpha, normalizedSingletonFamily alpha⟩) := by
-  rw [verticalTensor_baseMPO]
-  exact normalizedSingleton_isBasisOfNormalTensors
-
-private theorem baseMPO_vertical_forward (v : Fin 4 × Fin 4) :
-    singletonVerticalCoisometry * verticalTensor baseMPO v *
-        singletonVerticalCoisometryᴴ =
-      verticalAssembledTensor singletonBondDim singletonMultiplicity
-        normalizedSingletonWeight normalizedSingletonFamily v := by
-  rw [verticalTensor_baseMPO, normalizedSingleton_verticalAssembledTensor]
-  exact singletonVerticalCoisometry_conj_eq_self (singletonTensor v)
-
-private theorem baseMPO_vertical_reconstruction (v : Fin 4 × Fin 4) :
-    verticalTensor baseMPO v = singletonVerticalCoisometryᴴ *
-        verticalAssembledTensor singletonBondDim singletonMultiplicity
-          normalizedSingletonWeight normalizedSingletonFamily v *
-      singletonVerticalCoisometry := by
-  rw [verticalTensor_baseMPO]
-  have hassembled :
-      verticalAssembledTensor singletonBondDim singletonMultiplicity
-          normalizedSingletonWeight normalizedSingletonFamily v =
-        Matrix.reindex singletonRetainedCoordinateEquiv.symm
-          singletonRetainedCoordinateEquiv.symm (singletonTensor v) := by
-    rw [normalizedSingleton_verticalAssembledTensor,
-      singletonRetainedCoordinate_reindex_eq_self]
-  rw [hassembled]
-  exact (singletonVerticalCoisometry_reconstruction (singletonTensor v)).symm
-
 /-- The base MPO carries the genuine one-label tensor-attached BNT algebra
-clause.  Its retained coordinates are related to the ambient bond coordinates
-by the canonical permutation matrix `singletonVerticalCoisometry`. -/
+clause. -/
 noncomputable def baseMPOBNTAlgebraTensorClause :
     BNTAlgebraTensorClause baseMPO where
-  labelCount := 1
-  bondDim := singletonBondDim
-  multiplicity := singletonMultiplicity
-  weight := normalizedSingletonWeight
-  tensor := normalizedSingletonFamily
-  verticalCoisometry := singletonVerticalCoisometry
-  multiplicity_pos := singletonMultiplicity_pos
-  weight_pos := normalizedSingletonWeight_pos
-  coisometry := singletonVerticalCoisometry_coisometry
-  isBasisOfNormalTensors := baseMPO_isBasisOfNormalTensors
-  forward := baseMPO_vertical_forward
-  reconstruction := baseMPO_vertical_reconstruction
+  __ := baseMPOVerticalDecomposition
   coeffs := normalizedSingletonCoeffs
   algebraClause := normalizedSingletonAlgebraClause
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
-import TNLean.MPS.FundamentalTheorem.OperatorProduct.NIMRep
+module
+
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+public import TNLean.MPS.FundamentalTheorem.OperatorProduct.NIMRep
 
 /-!
 # Matrix product operator symmetries: single blocks, fusion characters and invertible labels
@@ -53,6 +55,8 @@ of the arbitrary-boundary subspace (lines 431–434); documented in
   A. Molnár, *Classifying phases protected by matrix product operator symmetries using matrix
   product states*
 -/
+
+@[expose] public section
 
 open MPTensor
 

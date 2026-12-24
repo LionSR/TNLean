@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Circuit.Party.Original.Density
-import QICLean.Channel.PartialTrace.BasisInvariance
-import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Data.Finset.Sort
+module
+
+public import QICLean.Circuit.Party.Original.Density
+public import QICLean.Channel.PartialTrace.BasisInvariance
+public import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Data.Finset.Sort
 
 /-!
 # Physical block coordinates of the terminal chain registers
@@ -28,6 +30,8 @@ owners, as required by the band construction. The half-open lattice bands and
 this distinction are recorded in
 `docs/paper-gaps/tnlean_one_dimensional_band_sweep_corrections.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -64,7 +68,9 @@ def mainOwner (L w : ℕ) (x : Fin L) : Party L w :=
       Nat.div_lt_of_lt_mul (by simpa only [Nat.mul_comm] using hx)⟩
   else .inl (Fin.last (stageCount L w))
 
-private def retiredOwner {L w : ℕ} (a : ℤ) (A B C : Party L w)
+/-- The party that owns site `x` of the retired zone, by thirds of width `w`: `A`, then `B`, then
+`C`. -/
+def retiredOwner {L w : ℕ} (a : ℤ) (A B C : Party L w)
     (x : Fin L) : Party L w :=
   if a - 3 * (w : ℤ) ≤ x.val ∧ (x.val : ℤ) < a - 2 * (w : ℤ) then A
   else if a - 2 * (w : ℤ) ≤ x.val ∧ (x.val : ℤ) < a - (w : ℤ) then B

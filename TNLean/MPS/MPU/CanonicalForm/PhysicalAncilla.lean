@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Real.ComplexSqrt
-import QICLean.Algebra.Combinatorics.TupleEquiv
-import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
-import TNLean.MPS.Operator.Unitary.Simple
+module
+
+public import QICLean.Analysis.Real.ComplexSqrt
+public import QICLean.Algebra.Combinatorics.TupleEquiv
+public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
+public import TNLean.MPS.Operator.Unitary.Simple
 
 /-!
 # Attaching a physical identity ancilla to a matrix product unitary
@@ -38,6 +40,8 @@ the virtual bond dimension remains \(D\).
 * `MPOTensor.doubleLayerTensor_tensorPhysicalId`, `MPOTensor.IsMPUSimple.tensorPhysicalId`:
   identity-ancilla attachment commutes with the double layer and preserves simplicity.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

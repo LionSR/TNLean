@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRunContacts
-import Mathlib.Logic.Equiv.Fin.Rotate
+module
+
+public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRunContacts
+public import Mathlib.Logic.Equiv.Fin.Rotate
 
 /-!
 # Perimeter order of midpoint-subdivided cell fans
@@ -42,6 +44,8 @@ Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Independently proved from the manuscript; no upstream Lean proof text is reused.
 -/
 
+@[expose] public section
+
 section
 
 namespace TNLean.PEPS.AreaLaw.Geometry
@@ -76,7 +80,7 @@ theorem cellFanEnd_injective (o : ℝ × ℝ) (ℓ : ℕ) (z : ℤ × ℤ)
 
 /-- Number the actual all-midpoint slots in perimeter order.
 Source: area-law Section 11, lines 308–310 and 361–370. -/
-private def number : CellFanSlot (fun _ : Fin 4 ↦ true) ≃ Fin 8 :=
+def number : CellFanSlot (fun _ : Fin 4 ↦ true) ≃ Fin 8 :=
   (Equiv.sigmaEquivProd (Fin 4) (Fin 2)).trans finProdFinEquiv
 
 /-- Rotate the eight actual midpoint slots by one perimeter position.

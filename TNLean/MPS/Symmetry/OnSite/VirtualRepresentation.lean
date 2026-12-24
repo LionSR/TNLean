@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
-import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
-import QICLean.Algebra.Cohomology.ProjectiveRepresentation
-import QICLean.Algebra.Cohomology.CocycleCohomology
+module
+
+public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
+public import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
+public import QICLean.Algebra.Cohomology.ProjectiveRepresentation
+public import QICLean.Algebra.Cohomology.CocycleCohomology
 
 /-!
 # Virtual representation theorem for injective MPS
@@ -63,6 +65,8 @@ symmetric tensor, independent of the gauge parametrisation.
   spin systems*, Phys. Rev. B 83, 035107 (2011)
 -/
 
+@[expose] public section
+
 section
 
 open scoped Matrix BigOperators
@@ -71,7 +75,8 @@ namespace MPSTensor
 
 variable {d D : ℕ}
 
-private abbrev invMat (Y : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ :=
+/-- The matrix of the inverse of an invertible matrix. -/
+abbrev invMat (Y : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ :=
   ((Y⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)
 
 /-! ### Virtual representation theorem -/

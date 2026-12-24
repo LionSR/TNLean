@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousApproximationError
-import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousDoeblin
+module
+
+public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousApproximationError
+public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousDoeblin
 
 /-!
 # Physical preparation from actual-site Choi domination
@@ -24,6 +26,8 @@ finite-correlation definition in arXiv:2307.01696. See
 * Wolf, *Quantum Channels & Operations*, Theorem 8.17 (quantum Doeblin).
 * arXiv:2307.01696, eq. (8) and paragraph "Inhomogeneous short-range correlated MPS".
 -/
+
+@[expose] public section
 
 open Matrix MPSTensor QuantumCircuit
 open scoped BigOperators InnerProductSpace ComplexOrder MatrixOrder Kronecker

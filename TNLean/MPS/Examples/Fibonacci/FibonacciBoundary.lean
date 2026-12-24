@@ -3,8 +3,10 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.Fibonacci.FibonacciDimension
-import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.SymmetricBoundary
+module
+
+public import TNLean.MPS.Examples.Fibonacci.FibonacciDimension
+public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.SymmetricBoundary
 
 /-!
 # Fibonacci: the positive symmetric boundary state
@@ -41,6 +43,8 @@ the source does not print; documented in
   A. Molnár, *Classifying phases protected by matrix product operator symmetries using matrix
   product states*
 -/
+
+@[expose] public section
 
 open MPTensor
 

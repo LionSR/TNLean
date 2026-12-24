@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.Inhomogeneous.CornerReferenceOverlap
-import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousSequence
-import TNLean.MPS.Preparation.Circuit.RemainderBlocks
-import TNLean.MPS.Preparation.Inhomogeneous.RectangularBlocks
-import TNLean.MPS.Preparation.Inhomogeneous.RectangularIntervalBlocks
+module
+
+public import TNLean.MPS.Preparation.Inhomogeneous.CornerReferenceOverlap
+public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousSequence
+public import TNLean.MPS.Preparation.Circuit.RemainderBlocks
+public import TNLean.MPS.Preparation.Inhomogeneous.RectangularBlocks
+public import TNLean.MPS.Preparation.Inhomogeneous.RectangularIntervalBlocks
 
 /-!
 # Physical preparation with varying positive semidefinite references
@@ -35,6 +37,8 @@ It also contains the following results.
 * arXiv:2307.01696, paragraph "Inhomogeneous short-range correlated MPS".
 * arXiv:2103.13367, Supplemental Material, eq. (26) and proof of Theorem MPS_classification.
 -/
+
+@[expose] public section
 
 section VaryingReferencePreparation
 

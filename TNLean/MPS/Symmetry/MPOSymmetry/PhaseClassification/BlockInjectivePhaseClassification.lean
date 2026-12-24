@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointBlockSliceAdjoint
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedParentCommutation
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedPathGap
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.ActionLMatrixGaugeEquiv
+module
+
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointBlockSliceAdjoint
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedParentCommutation
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedPathGap
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.ActionLMatrixGaugeEquiv
 
 /-!
 # Phase classification of block-injective MPO-symmetric MPS
@@ -48,6 +50,8 @@ derivatives rather than arbitrary continuous or varying-bond Hamiltonian paths.
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, `REsubmission.tex`, Section 5,
 lines 1240–1331, 1387–1551, and 1690–1777.
 -/
+
+@[expose] public section
 
 open MPTensor ManyBody ManyBody.Interaction
 open scoped Matrix MatrixOrder ComplexOrder BigOperators Matrix.Norms.L2Operator
@@ -214,7 +218,9 @@ theorem block_unit_mult_eq_one_and_offdiag_zero {d s χ : ℕ} {D : Fin s → �
     (Finset.sum_eq_zero_iff.mp hsum0) y hy_mem
   exact (Nat.mul_eq_zero.mp hterm0).resolve_right (hD y).ne'
 
-private abbrev BlockJointMixedSufficiencyProp
+/-- Sufficiency of equal associators: two families of block-injective tensors with equivalent fusion
+data are joined by a gapped symmetric path. -/
+abbrev BlockJointMixedSufficiencyProp
     {r d₀ d₁ s : ℕ} {χ₀ χ₁ : Fin r → ℕ} {D₀ D₁ : Fin s → ℕ}
     {Nf : Fin r → Fin r → Fin r → ℕ} {M : Fin r → Fin s → Fin s → ℕ}
     (O₀ : ∀ a : Fin r, MPOTensor d₀ (χ₀ a)) (O₁ : ∀ a : Fin r, MPOTensor d₁ (χ₁ a))

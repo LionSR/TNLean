@@ -3,28 +3,30 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Entropy.Template.BoundaryEntropyAssembly
-import QICLean.ManyBody.Entropy.PlaneBoundaryEntropy
-import QICLean.ManyBody.Sites.RegionState
-import QICLean.ManyBody.Sites.Lattice.SupDistance
-import QICLean.ManyBody.Sites.Dyadic.CellCounting
-import TNLean.PEPS.AreaLaw.Collar.Scales.RadiusScales
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import TNLean.PEPS.AreaLaw.BirthRegions.Layers.InitialPrimaryErrorSum
-import TNLean.PEPS.AreaLaw.BirthRegions.Layers.PrimaryRegions
-import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.RepairActualBirthTemplates
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairBirthLatticePoint
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairBirthRank
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDepth
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairCurrentRegions
-import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairFinalRegionTransport
-import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairFinalLatticePartition
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairRankZeroAncestry
-import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairRetainedNonprimaryErrorSum
-import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairTermination
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDescendantCounts
-import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairTotalMarkPrefixCount
-import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.TwoFamilyExplicitThresholds
+module
+
+public import QICLean.ManyBody.Entropy.Template.BoundaryEntropyAssembly
+public import QICLean.ManyBody.Entropy.PlaneBoundaryEntropy
+public import QICLean.ManyBody.Sites.RegionState
+public import QICLean.ManyBody.Sites.Lattice.SupDistance
+public import QICLean.ManyBody.Sites.Dyadic.CellCounting
+public import TNLean.PEPS.AreaLaw.Collar.Scales.RadiusScales
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.InitialPrimaryErrorSum
+public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.PrimaryRegions
+public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.RepairActualBirthTemplates
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairBirthLatticePoint
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairBirthRank
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDepth
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairCurrentRegions
+public import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairFinalRegionTransport
+public import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairFinalLatticePartition
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairRankZeroAncestry
+public import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairRetainedNonprimaryErrorSum
+public import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairTermination
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDescendantCounts
+public import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairTotalMarkPrefixCount
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.TwoFamilyExplicitThresholds
 
 /-!
 # Two families with separated birth templates
@@ -62,6 +64,8 @@ fine-clearance inequality.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (Template boundaryEndpoints dyadicOrigin integerPoint)
 
@@ -288,7 +292,7 @@ births are separated by `c₁` from every set with the two properties of a final
 actual region of an older or peer identifier of the same label. The source
 obtains such a constant as a minimum over finitely many rescaled patterns
 (`10-geometry.tex`, lines 596–631). Auxiliary to the explicit constant of
-Theorem 1.1 (`docs/notes/arealaw2d_explicit_constant.tex`).
+Theorem 1.1 (`gapped-2d-notes/arealaw2d_explicit_constant.tex`).
 Source: area-law Section 11, `geometry:birth-separation`, lines 573–659. -/
 structure IsBirthSeparationConstant (c₁ : ℝ) : Prop where
   /-- The constant is positive. -/
@@ -321,7 +325,7 @@ theorem exists_isBirthSeparationConstant : ∃ c₁ : ℝ, IsBirthSeparationCons
 /-- The explicit constant `c₁ = birthTemplateSeparationConstant = 1/112` is a birth-separation
 constant: the initial belt tiles are separated by it, and the replacement births are separated
 by `birthSeparationConstant = 1/28 ≥ c₁`. Auxiliary to the explicit constant of Theorem 1.1
-(`docs/notes/arealaw2d_explicit_constant.tex`); the source obtains `c₁` as a compactness
+(`gapped-2d-notes/arealaw2d_explicit_constant.tex`); the source obtains `c₁` as a compactness
 minimum. Source: area-law Section 11, `geometry:birth-separation`, lines 573–659. -/
 theorem isBirthSeparationConstant_birthTemplateSeparationConstant :
     IsBirthSeparationConstant birthTemplateSeparationConstant := by
@@ -750,7 +754,7 @@ def twoFamilyLowerLayerIndex (D₀ CP CB c₁ : ℝ) (nstar : ℕ) : ℕ :=
 counting coefficients `M_t = repairMarkCountConstant S_*`,
 `M_p = primaryErrorSumConstant C_P` and `L_q = repairRetainedCountConstant S_*`.
 The birth-separation constant `c₁` is an argument. Auxiliary to the explicit
-constant of Theorem 1.1 (`docs/notes/arealaw2d_explicit_constant.tex`); the
+constant of Theorem 1.1 (`gapped-2d-notes/arealaw2d_explicit_constant.tex`); the
 source asserts only that a constant exists. Source: area-law Section 11,
 `10-geometry.tex`, threshold order lines 756–774 and assembly lines 776–802. -/
 def twoFamilyDecompositionConstant (D₀ Ctpl : ℝ) (nstar : ℕ) (c₁ : ℝ) : ℝ :=

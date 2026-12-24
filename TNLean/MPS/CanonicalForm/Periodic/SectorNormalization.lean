@@ -3,26 +3,28 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Kraus.Wielandt.QuantumWielandt
-import TNLean.MPS.CanonicalForm.Periodic.Blocking.IrreducibleFormBlocking
-import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.PeriodicSectorDecomposition
-import QICLean.Channel.KrausMap.KrausGauge
-import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
-import QICLean.Channel.KrausMap.KrausMap
-import QICLean.Channel.Peripheral.Spectrum.SpectralRadius
-import TNLean.MPS.CanonicalForm.NormalBlocks.TPGauge
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import QICLean.Channel.Irreducible.SpectralRadius
-import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-import TNLean.MPS.Transfer.Irreducible.Periodic
-import QICLean.Channel.Irreducible.AdjointFamily
-import QICLean.Channel.Irreducible.KrausGauge
-import QICLean.Channel.Peripheral.Spectrum.AdjointSpectrum
-import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
-import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
-import TNLean.MPS.Transfer.Scaling
-import QICLean.Algebra.Combinatorics.ZModCyclicSums
-import QICLean.Channel.Peripheral.Spectrum.Conjugation
+module
+
+public import QICLean.Kraus.Wielandt.QuantumWielandt
+public import TNLean.MPS.CanonicalForm.Periodic.Blocking.IrreducibleFormBlocking
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.PeriodicSectorDecomposition
+public import QICLean.Channel.KrausMap.KrausGauge
+public import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
+public import QICLean.Channel.KrausMap.KrausMap
+public import QICLean.Channel.Peripheral.Spectrum.SpectralRadius
+public import TNLean.MPS.CanonicalForm.NormalBlocks.TPGauge
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import QICLean.Channel.Irreducible.SpectralRadius
+public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+public import TNLean.MPS.Transfer.Irreducible.Periodic
+public import QICLean.Channel.Irreducible.AdjointFamily
+public import QICLean.Channel.Irreducible.KrausGauge
+public import QICLean.Channel.Peripheral.Spectrum.AdjointSpectrum
+public import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
+public import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
+public import TNLean.MPS.Transfer.Scaling
+public import QICLean.Algebra.Combinatorics.ZModCyclicSums
+public import QICLean.Channel.Peripheral.Spectrum.Conjugation
 
 /-!
 # Perron normalization and period of irreducible blocks
@@ -54,6 +56,8 @@ vectors of a direct sum of left-canonical periodic blocks with positive weights.
 De las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029,
 equation `eq:bdnr` and lines 286--332.
 -/
+
+@[expose] public section
 
 open MPTensor
 
@@ -351,7 +355,7 @@ and a gauge transformation, left-canonical with a transfer map of spectral
 radius one and peripheral spectrum the `m`-th roots of unity for some positive
 `m`: a periodic block in the sense of `IsPeriodic`.  This generalizes
 `MPSTensor.exists_leftCanonical_normalTensor_scale_of_isNormal`
-(`TNLean/MPS/FundamentalTheorem/SectorBNT/PowerSumCoefficients.lean`), which
+(`TNLean/MPS/CanonicalForm/NormalBlocks/NormalTensorGauge.lean`), which
 covers only the period-one (algebraically normal) case, to tensors that may be
 genuinely periodic.
 
