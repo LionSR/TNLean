@@ -13,6 +13,7 @@ import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
 import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalIsometricEmbedding
 import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportSALTransport
 import TNLean.MPS.MPDO.CommutingForm.PositiveSectorFactorization
+import TNLean.MPS.MPDO.PhysicalSector.ActiveSectorTraceMatrixZCL
 import TNLean.MPS.MPDO.Entropy.SALArbitraryCut
 import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
 import TNLean.MPS.Operator.PhysicalSector.InverseMapActiveSectorRecurrence
@@ -346,15 +347,8 @@ private theorem physTraceTransfer_pow_three (hK : Kraus.IsInjective K)
       (fun α ↦ ∑ h : F.CyclicActiveSector, (b h : ℂ) * (F.rightTensor h α).trace) := by
   set B := Matrix.of fun β (q : F.CyclicActiveSector) ↦ (F.leftTensor q β).trace with hB
   set C := Matrix.of fun (h : F.CyclicActiveSector) α ↦ (F.rightTensor h α).trace with hC
-  have hCB : C * B = F.cyclicActiveSectorTraceMatrix.map Complex.ofRealHom := by
-    ext q h
-    have h1 : (F.neighboringOperator q h).trace = (F.cyclicActiveSectorTraceMatrix q h : ℂ) :=
-      Complex.eq_re_of_ofReal_le (r := 0) (by simpa using (hpos q h).trace_nonneg)
-    rw [Matrix.map_apply, Complex.ofRealHom_eq_coe, ← h1, Matrix.mul_apply, Matrix.trace]
-    simp only [hB, hC, Matrix.of_apply, Matrix.trace, Matrix.diag_apply, Finset.sum_mul_sum,
-      Fintype.sum_prod_type, neighboringOperator_apply]
-    rw [Finset.sum_comm]
-    exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm
+  have hCB : C * B = F.cyclicActiveSectorTraceMatrix.map Complex.ofRealHom :=
+    F.rightTrace_mul_leftTrace_eq_map_activeSectorTraceMatrix F.cyclicActiveWeight hpos
   have hsq : F.cyclicActiveSectorTraceMatrix ^ 2 = lam ^ 2 • Matrix.vecMulVec a b := by
     rw [← hab, smul_pow, smul_smul, ← mul_pow, mul_inv_cancel₀ hlam.ne', one_pow, one_smul]
   have hcube : (B * C) ^ 3 = B * (C * B) ^ 2 * C := by

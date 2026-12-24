@@ -45,7 +45,6 @@
     \lean{MPOTensor.PhysicalSectorFactorization.cyclicActiveWeight_ne_zero_iff}
     \lean{MPOTensor.PhysicalSectorFactorization.CyclicActiveSector}
     \lean{MPOTensor.PhysicalSectorFactorization.cyclicActiveSectorTraceMatrix}
-    \lean{MPOTensor.PhysicalSectorFactorization.neighboringOperator_trace_re_pos_iff}
     \leanok
     \uses{def:mpdo_physical_sector_factorization,def:mpdo_minimal_neighboring_operator}
     For a physical-sector factorization with neighboring operators
@@ -78,25 +77,16 @@
     \lean{MPOTensor.PhysicalSectorFactorization.cyclicActiveSectorOneSiteMatrixFamily_span_eq_top}
     \lean{MPOTensor.PhysicalSectorFactorization.cyclicActiveSector_exists_sectorVirtualMatrix_ne_zero}
     \lean{MPOTensor.PhysicalSectorFactorization.exists_cyclicActive_two_edge_return}
-    \lean{MPOTensor.PhysicalSectorFactorization.cyclicActiveSectorTraceMatrix_isIrreducible}
-    \lean{MPOTensor.PhysicalSectorFactorization.cyclicActiveSectorTraceMatrix_pow_two_diag_pos}
-    \lean{MPOTensor.PhysicalSectorFactorization.cyclicActiveSectorTraceMatrix_pow_three_diag_pos}
     \lean{MPOTensor.PhysicalSectorFactorization.cyclicActiveSectorTraceMatrix_isPrimitive}
     \leanok
     \uses{def:injective,def:mpdo_cyclic_active_sector}
     Suppose that the virtual dimension is positive, the MPO tensor is
     injective, and every $\eta_{k,h}$ is positive semidefinite. Then $C$ is
-    nonempty and the matrix $T$ is primitive. More precisely, $T$ is
-    irreducible and every $k\in C$ satisfies
-    \begin{align}
-        (T^2)_{k,k} & >0,
-        \notag            \\
-        (T^3)_{k,k} & >0.
-        \notag
-    \end{align}
+    nonempty and the matrix $T$ is primitive.
 \end{lemma}
 
 \begin{proof}\leanok
+    \uses{thm:mpdo_active_sector_three_step_return_and_primitivity}
     The virtual matrices of all physical sectors span the full matrix
     algebra. If $A=A_k^{xy}$ is nonzero, nondegeneracy of the trace pairing
     gives a virtual matrix $B=A_q^{uv}$ such that $\tr(AB)\ne0$.
@@ -106,22 +96,10 @@
     two-cycle. Hence every virtual matrix outside $C$ vanishes, and the
     virtual matrices belonging to $C$ still span the full algebra.
 
-    If a proper directed cut separated two nonempty subsets $C_1,C_2$ of
-    $C$, let $V_{C_i}$ denote the span of the virtual matrices in $C_i$.
-    Absence of an edge across the cut gives
-    \begin{align}
-        V_{C_1}V_{C_2}  & =\{0\},
-        \notag                             \\
-        V_{C_1}+V_{C_2} & =M_D(\mathbb C).
-        \notag
-    \end{align}
-    Both spaces contain a nonzero matrix. This contradicts the one-sided
-    product obstruction for two nonzero subspaces whose sum is the full
-    matrix algebra. Thus $T$ is irreducible. The same trace pairing gives a
-    two-edge return through each sector and closes every retained edge
-    through a third retained sector. These yield the displayed positive
-    diagonal entries of $T^2$ and $T^3$; the coprime return lengths imply
-    primitivity.
+    The same pairing closes every edge $k\to h$ between retained sectors
+    through a third retained sector. These are the hypotheses of
+    Lemma~\ref{thm:mpdo_active_sector_three_step_return_and_primitivity}, which
+    gives primitivity.
 \end{proof}
 
 % **Local fix (cyclic-active restriction):** CPSV16 line 1613 uses the one-step
@@ -129,11 +107,6 @@
 % See docs/paper-gaps/cpsv16_commuting_form_to_sal.tex.
 \begin{lemma}[Positive factorization of the cyclic-active two-step coefficient]
     \label{thm:mpdo_cyclic_active_zcl_rank_one}
-    \lean{MPOTensor.PhysicalSectorFactorization.cyclicActiveLeftRestriction}
-    \lean{MPOTensor.PhysicalSectorFactorization.cyclicActiveLeftRestriction_leftTensor}
-    \lean{MPOTensor.PhysicalSectorFactorization.cyclicActiveLeftRestriction_rightTensor}
-    \lean{MPOTensor.PhysicalSectorFactorization.cyclicActiveLeftRestriction_neighboringOperator}
-    \lean{MPOTensor.PhysicalSectorFactorization.reindex_cyclicActiveLeftRestriction_activeSectorTraceMatrix}
     \lean{MPOTensor.PhysicalSectorFactorization.cyclicActiveSectorTraceMatrix_normalized_relations_of_isSourceZCL}
     \lean{MPOTensor.PhysicalSectorFactorization.exists_normalized_cyclicActiveSectorTraceMatrix_pos_factorization_of_isSourceZCL}
     \leanok
@@ -152,13 +125,13 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Set the left sector tensor equal to zero outside $C$. The span
-    argument of Lemma~\ref{thm:mpdo_cyclic_active_trace_matrix_primitive} shows
-    that this does not change the physical tensor, and the
-    neighboring operators with both indices in $C$ are unchanged. The
-    source zero-correlation-length relation, applied through this
-    restricted factorization, gives
-    $\widehat T^2=\widehat T^3$ on the cyclic-active indices. By
+    \uses{thm:mpdo_cyclic_active_trace_matrix_primitive,thm:mpdo_active_trace_matrix_literal_zcl_powers,lem:mpo_source_zcl_normalized_idempotent,thm:matrix_primitive_pow_two_rank_one}
+    The virtual matrices of the sectors outside $C$ vanish, so these sectors
+    do not contribute to the physical trace. Source zero correlation length
+    makes $\lambda^{-1}$ times the physical-trace transfer idempotent for some
+    $\lambda>0$, and
+    Lemma~\ref{thm:mpdo_active_trace_matrix_literal_zcl_powers} gives
+    $\widehat T^2=\widehat T^3$ and the trace identities. By
     Lemma~\ref{thm:mpdo_cyclic_active_trace_matrix_primitive},
     $\widehat T$ is primitive. Its square is therefore a strictly positive
     idempotent matrix, which is the product of a positive column and a

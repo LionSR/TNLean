@@ -105,22 +105,6 @@ noncomputable abbrev cyclicActiveSectorTraceMatrix
     Matrix F.CyclicActiveSector F.CyclicActiveSector ℝ :=
   F.activeSectorTraceMatrix F.cyclicActiveWeight
 
-/-- For a positive semidefinite neighboring family, operator support agrees
-with positive real trace support.
-
-Source: arXiv:1606.00608, Appendix C.2, lines 1446--1450. -/
-theorem neighboringOperator_trace_re_pos_iff
-    (F : PhysicalSectorFactorization K)
-    (hpos : ∀ k h, (F.neighboringOperator k h).PosSemidef)
-    (k h : Fin F.sectorCount) :
-    0 < (F.neighboringOperator k h).trace.re ↔
-      F.neighboringOperator k h ≠ 0 := by
-  constructor
-  · intro htrace hzero
-    simp [hzero] at htrace
-  · intro hne
-    exact (Complex.lt_def.mp ((hpos k h).trace_pos_of_ne_zero hne)).1
-
 private theorem exists_incoming_of_edge_reaches
     {V : Type*} {r : V → V → Prop} {k h : V}
     (hkh : r k h) (hreturn : Relation.ReflTransGen r h k) :
@@ -234,143 +218,11 @@ theorem sectorVirtualMatrix_eq_zero_of_not_isCyclicActiveSector
   exact hk (F.isCyclicActiveSector_of_sectorVirtualMatrix_ne_zero
     (F.sectorVirtualMatrixFamily_span_eq_top hK) hxy)
 
-/-- Replace the left tensor outside cyclic-active support by zero.
-
-For an injective tensor this leaves the physical-sector factorization
-unchanged, because every virtual matrix in a deleted sector already vanishes.
-It is an auxiliary representative used to apply source ZCL to the restricted
-trace matrix; it does not identify that matrix with the unreduced one.
-
-Source: arXiv:1606.00608, Appendix C.2, equations `formK`, `etarl`, and
-`Tkn`, lines 1434--1493. -/
-noncomputable def cyclicActiveLeftRestriction
-    (F : PhysicalSectorFactorization K) (hK : Kraus.IsInjective K) :
-    PhysicalSectorFactorization K where
-  sectorCount := F.sectorCount
-  leftDim := F.leftDim
-  rightDim := F.rightDim
-  leftDim_pos := F.leftDim_pos
-  rightDim_pos := F.rightDim_pos
-  sectorEquiv := F.sectorEquiv
-  physicalIsometry := F.physicalIsometry
-  physicalIsometry_isometry := F.physicalIsometry_isometry
-  leftTensor := fun k beta ↦
-    if F.IsCyclicActiveSector k then F.leftTensor k beta else 0
-  rightTensor := F.rightTensor
-  factorization := by
-    classical
-    intro beta alpha
-    rw [F.factorization]
-    congr 1
-    funext k
-    by_cases hk : F.IsCyclicActiveSector k
-    · simp [hk]
-    · ext x y
-      simp only [hk, ite_false, Matrix.kroneckerMap_apply, Matrix.zero_apply,
-        zero_mul]
-      have hzero := F.sectorVirtualMatrix_eq_zero_of_not_isCyclicActiveSector
-        hK k hk (x.1, x.2) (y.1, y.2)
-      exact congrFun (congrFun hzero beta) alpha
-
-/-- The auxiliary restriction sets precisely the inactive left tensors to
-zero.
-
-Source: arXiv:1606.00608, Appendix C.2, equations `formK` and `etarl`, lines
-1434--1450. -/
-@[simp] theorem cyclicActiveLeftRestriction_leftTensor
-    (F : PhysicalSectorFactorization K) (hK : Kraus.IsInjective K)
-    (k : Fin F.sectorCount) (beta : Fin D) :
-    (F.cyclicActiveLeftRestriction hK).leftTensor k beta =
-      if F.IsCyclicActiveSector k then F.leftTensor k beta else 0 := rfl
-
-/-- The auxiliary restriction leaves every right tensor unchanged.
-
-Source: arXiv:1606.00608, Appendix C.2, equations `formK` and `etarl`, lines
-1434--1450. -/
-@[simp] theorem cyclicActiveLeftRestriction_rightTensor
-    (F : PhysicalSectorFactorization K) (hK : Kraus.IsInjective K)
-    (k : Fin F.sectorCount) (alpha : Fin D) :
-    (F.cyclicActiveLeftRestriction hK).rightTensor k alpha =
-      F.rightTensor k alpha := rfl
-
-/-- The left restriction preserves neighboring operators whose target is
-cyclic-active and kills every other target column.
-
-Source: arXiv:1606.00608, Appendix C.2, equations `etarl` and `Tkn`, lines
-1441--1482. -/
-theorem cyclicActiveLeftRestriction_neighboringOperator
-    (F : PhysicalSectorFactorization K) (hK : Kraus.IsInjective K)
-    (k h : Fin F.sectorCount) :
-    (F.cyclicActiveLeftRestriction hK).neighboringOperator k h =
-      if F.IsCyclicActiveSector h then F.neighboringOperator k h else 0 := by
-  classical
-  by_cases hh : F.IsCyclicActiveSector h
-  · rw [ite_eq_left hh]
-    unfold neighboringOperator
-    ext x y
-    simp only [cyclicActiveLeftRestriction_rightTensor,
-      cyclicActiveLeftRestriction_leftTensor, hh, ite_true, Matrix.of_apply]
-    exact (Matrix.of_apply _ _ _).symm
-  · rw [ite_eq_right hh]
-    unfold neighboringOperator
-    ext x y
-    simp only [cyclicActiveLeftRestriction_leftTensor,
-      cyclicActiveLeftRestriction_rightTensor, hh, ite_false]
-    change (∑ _ : Fin D, _ * 0) = 0
-    simp
-
-/-- The active sectors of the restriction to the cyclically active sectors are these sectors. -/
-noncomputable def cyclicActiveLeftRestriction_activeSectorEquiv
-    (F : PhysicalSectorFactorization K) (hK : Kraus.IsInjective K) :
-    (F.cyclicActiveLeftRestriction hK).ActiveSector F.cyclicActiveWeight ≃
-      F.CyclicActiveSector where
-  toFun k := ⟨k.val, k.property⟩
-  invFun k := ⟨k.val, k.property⟩
-  left_inv _ := Subtype.ext rfl
-  right_inv _ := Subtype.ext rfl
-
-/-- On cyclic-active indices, reindexing the restricted representative gives
-the original restricted trace matrix.
-
-Source: arXiv:1606.00608, Appendix C.2, equation `Tkn`, lines 1480--1482. -/
-theorem reindex_cyclicActiveLeftRestriction_activeSectorTraceMatrix
-    (F : PhysicalSectorFactorization K) (hK : Kraus.IsInjective K) :
-    Matrix.reindex (F.cyclicActiveLeftRestriction_activeSectorEquiv hK)
-      (F.cyclicActiveLeftRestriction_activeSectorEquiv hK)
-      ((F.cyclicActiveLeftRestriction hK).activeSectorTraceMatrix
-        F.cyclicActiveWeight) = F.cyclicActiveSectorTraceMatrix := by
-  ext k h
-  change ((F.cyclicActiveLeftRestriction hK).neighboringOperator
-      k.val h.val).trace.re = (F.neighboringOperator k.val h.val).trace.re
-  rw [F.cyclicActiveLeftRestriction_neighboringOperator hK]
-  rw [ite_eq_left ((F.cyclicActiveWeight_ne_zero_iff h.val).1 h.property)]
-  rfl
-
-private theorem cyclicActiveLeftRestriction_leftTensor_eq_zero_of_weight_eq_zero
-    (F : PhysicalSectorFactorization K) (hK : Kraus.IsInjective K)
-    (k : Fin F.sectorCount) (hk : F.cyclicActiveWeight k = 0)
-    (beta : Fin D) :
-    (F.cyclicActiveLeftRestriction hK).leftTensor k beta = 0 := by
-  rw [F.cyclicActiveLeftRestriction_leftTensor hK]
-  apply ite_eq_right
-  intro hactive
-  exact (F.cyclicActiveWeight_ne_zero_iff k).2 hactive hk
-
-private theorem cyclicActiveLeftRestriction_neighboringOperator_posSemidef
-    (F : PhysicalSectorFactorization K) (hK : Kraus.IsInjective K)
-    (hpos : ∀ k h, (F.neighboringOperator k h).PosSemidef)
-    (k h : Fin F.sectorCount) :
-    ((F.cyclicActiveLeftRestriction hK).neighboringOperator k h).PosSemidef := by
-  rw [F.cyclicActiveLeftRestriction_neighboringOperator hK]
-  split
-  · exact hpos k h
-  · exact Matrix.PosSemidef.zero
-
 /-- Source ZCL gives the square--cube and constant-trace-power relations for
-one positive normalization of the cyclic-active trace matrix.
-The auxiliary left restriction kills inactive target columns while preserving
-the physical-sector factorization and every retained entry.  Thus this result
-concerns the restricted trace matrix only, not the unreduced Beigi matrix.
+one positive normalization of the cyclic-active trace matrix.  The sectors outside cyclic-active
+support do not contribute to the physical trace, because their virtual matrices vanish.  The
+result concerns the restricted trace matrix only, not the unreduced Beigi matrix.
+
 Source: arXiv:1606.00608, Appendix C.2, equations `Tkn` and `SALZCL`, lines
 1473--1497, used at Proposition `4to2`, lines 1606--1616. -/
 theorem cyclicActiveSectorTraceMatrix_normalized_relations_of_isSourceZCL
@@ -382,55 +234,12 @@ theorem cyclicActiveSectorTraceMatrix_normalized_relations_of_isSourceZCL
       ((lam⁻¹ • T) ^ 2 = (lam⁻¹ • T) ^ 3) ∧
         ∀ m : ℕ, 0 < m →
           Matrix.trace ((lam⁻¹ • T) ^ m) = Matrix.trace (lam⁻¹ • T) := by
-  let G := F.cyclicActiveLeftRestriction hK
-  obtain ⟨lam, hlam, hpow, htrace⟩ :=
-    G.activeSectorTraceMatrix_normalized_relations_of_isSourceZCL
-      F.cyclicActiveWeight
-      (F.cyclicActiveLeftRestriction_leftTensor_eq_zero_of_weight_eq_zero hK)
-      (F.cyclicActiveLeftRestriction_neighboringOperator_posSemidef hK hpos)
-      hZCL
-  let e := F.cyclicActiveLeftRestriction_activeSectorEquiv hK
-  let TG := G.activeSectorTraceMatrix F.cyclicActiveWeight
-  let T := F.cyclicActiveSectorTraceMatrix
-  have hmatrix : Matrix.reindex e e TG = T := by
-    simpa only [e, TG, T, G] using
-      F.reindex_cyclicActiveLeftRestriction_activeSectorTraceMatrix hK
-  have hreindex : Matrix.reindex e e (lam⁻¹ • TG) = lam⁻¹ • T := by
-    change (Matrix.reindexAlgEquiv ℝ ℝ e) (lam⁻¹ • TG) = lam⁻¹ • T
-    rw [map_smul]
-    change lam⁻¹ • Matrix.reindex e e TG = lam⁻¹ • T
-    rw [hmatrix]
-  have hreindex_pow (m : ℕ) :
-      Matrix.reindex e e ((lam⁻¹ • TG) ^ m) = (lam⁻¹ • T) ^ m := by
-    change (Matrix.reindexAlgEquiv ℝ ℝ e) ((lam⁻¹ • TG) ^ m) = _
-    rw [map_pow]
-    change (Matrix.reindex e e (lam⁻¹ • TG)) ^ m = _
-    rw [hreindex]
-  refine ⟨lam, hlam, ?_, ?_⟩
-  · calc
-      (lam⁻¹ • T) ^ 2 = Matrix.reindex e e ((lam⁻¹ • TG) ^ 2) :=
-        (hreindex_pow 2).symm
-      _ = Matrix.reindex e e ((lam⁻¹ • TG) ^ 3) := congrArg _ hpow
-      _ = (lam⁻¹ • T) ^ 3 := hreindex_pow 3
-  · intro m hm
-    calc
-      Matrix.trace ((lam⁻¹ • T) ^ m) =
-          Matrix.trace (Matrix.reindex e e ((lam⁻¹ • TG) ^ m)) := by
-        rw [hreindex_pow]
-      _ = Matrix.trace ((lam⁻¹ • TG) ^ m) := by
-        simpa only [e, TG, G] using
-          (Matrix.trace_reindex
-            (F.cyclicActiveLeftRestriction_activeSectorEquiv hK)
-            ((lam⁻¹ • (F.cyclicActiveLeftRestriction hK).activeSectorTraceMatrix
-              F.cyclicActiveWeight) ^ m))
-      _ = Matrix.trace (lam⁻¹ • TG) := htrace m hm
-      _ = Matrix.trace (Matrix.reindex e e (lam⁻¹ • TG)) := by
-        simpa only [e, TG, G] using
-          (Matrix.trace_reindex
-            (F.cyclicActiveLeftRestriction_activeSectorEquiv hK)
-            (lam⁻¹ • (F.cyclicActiveLeftRestriction hK).activeSectorTraceMatrix
-              F.cyclicActiveWeight)).symm
-      _ = Matrix.trace (lam⁻¹ • T) := by rw [hreindex]
+  refine F.activeSectorTraceMatrix_normalized_relations_of_isSourceZCL F.cyclicActiveWeight
+    (fun k hk beta alpha ↦ ?_) hpos hZCL
+  have hk' : ¬ F.IsCyclicActiveSector k := fun h ↦ (F.cyclicActiveWeight_ne_zero_iff k).2 h hk
+  simp only [Matrix.trace, Matrix.diag_apply, Finset.sum_mul_sum]
+  exact Finset.sum_eq_zero fun x _ ↦ Finset.sum_eq_zero fun y _ ↦ congrFun (congrFun
+    (F.sectorVirtualMatrix_eq_zero_of_not_isCyclicActiveSector hK k hk' (x, y) (x, y)) beta) alpha
 
 /-- Injectivity reduces full virtual spanning to the cyclic-active sectors.
 
@@ -503,43 +312,6 @@ theorem exists_cyclicActive_two_edge_return
       (Relation.ReflTransGen.single hhj)⟩
   exact ⟨⟨j, (F.cyclicActiveWeight_ne_zero_iff j).2 hjactive⟩, hhj, hjk⟩
 
-/-- The cyclic-active support is one strongly connected component when the
-tensor is injective and the neighboring operators are positive semidefinite.
-
-Source: arXiv:1606.00608, Appendix C.2, Lemma `propSN`, lines 1451--1471. -/
-theorem cyclicActiveSectorTraceMatrix_isIrreducible
-    (F : PhysicalSectorFactorization K) (hK : Kraus.IsInjective K)
-    (hpos : ∀ k h, (F.neighboringOperator k h).PosSemidef) :
-    Matrix.IsIrreducible F.cyclicActiveSectorTraceMatrix :=
-  F.activeSectorTraceMatrix_isIrreducible F.cyclicActiveWeight hpos
-    (F.cyclicActiveSectorOneSiteMatrixFamily_span_eq_top hK)
-    F.cyclicActiveSector_exists_sectorVirtualMatrix_ne_zero
-
-/-- Every cyclic-active sector has a positive length-two return weight.
-
-Source: arXiv:1606.00608, Appendix C.2, Lemma `propSN`, lines 1451--1471. -/
-theorem cyclicActiveSectorTraceMatrix_pow_two_diag_pos
-    (F : PhysicalSectorFactorization K) (hK : Kraus.IsInjective K)
-    (hpos : ∀ k h, (F.neighboringOperator k h).PosSemidef)
-    (k : F.CyclicActiveSector) :
-    0 < (F.cyclicActiveSectorTraceMatrix ^ 2) k k :=
-  F.activeSectorTraceMatrix_pow_two_diag_pos F.cyclicActiveWeight hpos
-    (F.cyclicActiveSectorOneSiteMatrixFamily_span_eq_top hK)
-    F.cyclicActiveSector_exists_sectorVirtualMatrix_ne_zero k
-
-/-- Every cyclic-active sector has a positive length-three return weight.
-
-Source: arXiv:1606.00608, Appendix C.2, Lemma `propSN`, lines 1451--1471. -/
-theorem cyclicActiveSectorTraceMatrix_pow_three_diag_pos
-    (F : PhysicalSectorFactorization K) (hK : Kraus.IsInjective K)
-    (hpos : ∀ k h, (F.neighboringOperator k h).PosSemidef)
-    (k : F.CyclicActiveSector) :
-    0 < (F.cyclicActiveSectorTraceMatrix ^ 3) k k :=
-  F.activeSectorTraceMatrix_pow_three_diag_pos F.cyclicActiveWeight hpos
-    (F.cyclicActiveSectorOneSiteMatrixFamily_span_eq_top hK)
-    F.cyclicActiveSector_exists_sectorVirtualMatrix_ne_zero
-    (fun hkh ↦ F.exists_cyclicActive_two_edge_return hK hkh) k
-
 /-- The trace matrix on cyclic-active sectors is primitive for an injective
 tensor with positive semidefinite neighboring operators.
 
@@ -554,10 +326,10 @@ theorem cyclicActiveSectorTraceMatrix_isPrimitive
     (F : PhysicalSectorFactorization K) (hK : Kraus.IsInjective K)
     (hpos : ∀ k h, (F.neighboringOperator k h).PosSemidef) :
     Matrix.IsPrimitive F.cyclicActiveSectorTraceMatrix :=
-  (F.cyclicActiveSectorTraceMatrix_isIrreducible hK hpos)
-    |>.isPrimitive_of_pow_two_diagonal_pos_of_pow_three_diagonal_pos
-      (F.cyclicActiveSectorTraceMatrix_pow_two_diag_pos hK hpos)
-      (F.cyclicActiveSectorTraceMatrix_pow_three_diag_pos hK hpos)
+  F.activeSectorTraceMatrix_isPrimitive F.cyclicActiveWeight hpos
+    (F.cyclicActiveSectorOneSiteMatrixFamily_span_eq_top hK)
+    F.cyclicActiveSector_exists_sectorVirtualMatrix_ne_zero
+    (F.exists_cyclicActive_two_edge_return hK)
 
 /-- Source ZCL gives a strictly positive rank-one factorization of the
 normalized two-step trace coefficient on cyclic-active sectors:

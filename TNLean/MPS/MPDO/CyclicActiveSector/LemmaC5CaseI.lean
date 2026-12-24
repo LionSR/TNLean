@@ -10,10 +10,9 @@ public import TNLean.MPS.CanonicalForm.Definitions
 public import TNLean.MPS.Operator.DensityOperator.ZCL
 public import TNLean.MPS.Operator.Simple.SectorEtaOperator
 import QICLean.Algebra.Matrix.MatrixCyclicTracePower
-import QICLean.Algebra.PerronFrobenius.PerronVector
 import QICLean.Analysis.TraceInequality.MatrixTraceInequalities
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveSectorRestriction
+import TNLean.MPS.MPDO.PhysicalSector.ActiveSectorTraceMatrixZCL
 public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductRealization
 import QICLean.Algebra.Kronecker.PiKronecker
 import TNLean.MPS.CanonicalForm.VerticalForm.Purity
@@ -22,96 +21,78 @@ import QICLean.Channel.Schmidt.MaximalOverlap
 import TNLean.MPS.MPDO.PhysicalSector.NeighboringTraceObstruction
 import QICLean.Algebra.Combinatorics.FinSum
 import QICLean.Algebra.PerronFrobenius.Idempotent
-import QICLean.Algebra.PerronFrobenius.RankOne
 import QICLean.Algebra.PerronFrobenius.Substochastic
 
 /-!
-# Lemma C.5 Case I: active-sector trace matrix components
+# Lemma C.5 Case I: a normal tensor has one active sector
 
-This file provides the matrix-algebra components of the Case-I argument for
-Lemma `SALZCL` (arXiv:1606.00608, Appendix C.2, lines 1473–1499), which assumes
-SAL and literal zero correlation length in the standing Case-I setting and
-concludes normalized rank-one coefficient equations for the active-sector trace
-matrix.  The Case-I content carried here includes the C.4–C.5 argument that `T`
-satisfies `T² = T³`, is primitive, and every entry of `T²` is positive.
+Let `T_{kh} = Re tr η_{kh}` be the active-sector trace matrix of a normal tensor with literal zero
+correlation length, and let `S_{kh} = Re tr η_{kh}²`.  Then there is exactly one active sector and
+`T = 1` (`activeSectorTraceMatrix_eq_one_of_literal_ZCL`), which gives the rank-one coefficients of
+Lemma `SALZCL` (arXiv:1606.00608, Appendix C.2, lines 1473--1499).
 
-The active sector set reduces to a singleton (`card(ActiveSector p) = 1`),
-from which the Case-I relation `T² = T` and its normalized rank-one coefficient
-form follow.  On the explicit normal Case-I hypothesis surface, the coefficient
-theorem reproves the two equations asserted by Lemma `SALZCL`; it does not use
-the source's trace-power argument.  Singletonness and `T² = T` are the project-derived inputs.
+Three facts are combined.
 
-* trace similarity `tr(S_hat^N) = tr(S^N)` under diagonal scaling
-  (`trace_pow_similarity_diagonal`),
-* the overlap formula `mpvOverlap = Complex.ofReal(tr(S^N))`
-  (`mpvOverlap_self_eq_ofReal_trace_activeSectorTraceSqMatrix_pow`),
-* the active sector is unique (`card_activeSector_eq_one_of_literal_ZCL`),
-* the Case-I relation `T² = T` (`activeSectorTraceMatrix_pow_two_eq_of_literal_ZCL`),
-* the normalized Case-I coefficients `T_{kh} = a_k b_h` and `∑ₖ a_k b_k = 1`
-  (`activeSectorTraceMatrix_rank_one_coefficients_of_literal_ZCL`),
-* the rectangular form `Q(1−LQ)L = 0`
-  (`caseI_rectangular_remainder_eq_zero_of_literal_ZCL`).
+* The self-overlap of `K` on `N` sites is `tr S^N`
+  (`mpvOverlap_self_eq_ofReal_trace_activeSectorTraceSqMatrix_pow`), and it tends to one because
+  `K` is normal.
+* Positivity of `η_{kh}` gives `0 ≤ S_{kh} ≤ T_{kh}²`, hence `tr S^N ≤ ∑ k, ((T^N)_{kk})²`.
+* Literal zero correlation length gives `T² = T³`.  Since `T` is primitive, `T² = a bᵀ` with
+  positive `a` and `b` such that `∑ k, a_k b_k = 1`, and `T^N = T²` for `N ≥ 2`.
 
-The overlap formula combines the doubled-index self-overlap identity
-(`Purity`) with the physical-sector product realization
-(`PhysicalSectorProductRealization`) via a physical basis change with
-`Uᴴ * U = 1` (`trace_mpo_conjugatePhysical_mul_self`), the cyclic trace factorization
-(`trace_cyclicNeighboringProduct_sq_eq_prod_trace_sq`), the reduction from the full sector
-index to the active sector (`sum_prod_traceSq_eq_sum_active`), and the
-cyclic-product expansion of `tr(S^N)` (`trace_pow_eq_sum_cyclic_product`).
-
-The singleton-sector proof is by contradiction, following the repair
-documented in <https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_pf_rank_one.pdf>: the overlap formula and
-normality (`MPTensor.IsNormalTensor.selfOverlap_tendsto_one`, the `equalMPS`
-self-overlap limit) give `tr(S^N) → 1`.  Conjugating the primitive `T` by its
-Perron vector (`QICLean/Algebra/PerronFrobenius/PerronVector.lean`) gives a
-stochastic matrix `P`, while the matching squared conjugation of `S` is bounded
-entrywise by `P ⊙ P`.  If more than one sector were active, a positive power of
-`P ⊙ P` would have $L^∞$ operator norm below one, forcing `tr(S^N) → 0`
-(`Matrix.trace_pow_tendsto_zero_of_nonneg_le_hadamard_self`), a contradiction.
-
-The rectangular Case-I relation `Q(1−LQ)L = 0` is proved as the
-project-derived rectangular form of `T² = T`, using the same factors
-`T = QL` as in the proof of
-`activeSectorTraceMatrix_pow_two_eq_pow_three_of_literal_ZCL`.  The factors
-come from the tensors $l_h$ and $r_k$ of CPSV16, Appendix C.2, Lemma C.5,
-lines 1473--1499; `L` and `Q` are project notation, and the paper does not
-print the rectangular identity as a separate displayed theorem.
-
-## Main declarations
-
-* `activeSectorTraceSqMatrix`: the matrix `S_{kh} = Re(tr(η_{kh}²))`
-* `activeSectorTraceSqMatrix_le_activeSectorTraceMatrix_sq`: `S_{kh} ≤ T_{kh}²` entrywise
-* `activeSectorTraceMatrix_pow_two_eq_pow_three_of_literal_ZCL`:
-  literal ZCL `physTraceTransfer² = physTraceTransfer` forces `T² = T³`
-* `activeSectorTraceMatrix_pow_two_pos`:
-  every entry of `T²` is strictly positive (derived from
-  `activeSectorTraceMatrix_isPrimitive` in `PhysicalSectorTraceMatrix`)
-* `pow_apply_eq_sum_path_indicator`: a matrix power's `(a, b)` entry as a
-  sum over indicator-weighted length-`N` walks from `a` to `b`
-* `trace_pow_eq_sum_cyclic_product`: `tr(S^N)` as a sum over cyclic
-  products indexed by labelings `k : Fin N → n`
-* `sum_prod_traceSq_eq_sum_active`: the full-sector cyclic-product sum
-  reduces to the active-sector sum
-* `mpvOverlap_self_eq_ofReal_trace_activeSectorTraceSqMatrix_pow`:
-  **the overlap formula** `mpvOverlap = Complex.ofReal(tr(S^N))`
-* `card_activeSector_eq_one_of_literal_ZCL`: **the active sector is unique**
-* `activeSectorTraceMatrix_pow_two_eq_of_literal_ZCL`: **the Case-I relation** `T² = T`
-* `activeSectorTraceMatrix_rank_one_coefficients_of_literal_ZCL`:
-  **the normalized Case-I coefficients** `T_{kh} = a_k b_h` and `∑ₖ a_k b_k = 1`
-* `caseI_rectangular_remainder_eq_zero_of_literal_ZCL`:
-  **the rectangular Case-I relation** `Q(1−LQ)L = 0`
+So `1 ≤ ∑ k, (a_k b_k)²`, where the positive numbers `a_k b_k` sum to one; this forces a single
+index (`Matrix.IsPrimitive.subsingleton_of_trace_pow_tendsto_one`).  The source argues from trace
+powers alone, which is not sufficient; see
+<https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_pf_rank_one.pdf>.
 
 ## Source fidelity
 
-* Lemma C.4 (`propSN`): arXiv:1606.00608, Appendix C.2, lines 1406–1471
-* Lemma C.5 (`SALZCL`): lines 1473–1499
-* Cyclic direct-sum form: lines 1580–1593
+* Lemma C.4 (`propSN`): arXiv:1606.00608, Appendix C.2, lines 1406--1471
+* Lemma C.5 (`SALZCL`): lines 1473--1499
+* Cyclic direct-sum form: lines 1580--1593
 -/
 
 @[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
+
+/-- Let `T` be a primitive real matrix with `T² = T³`, and let `0 ≤ S_{ij} ≤ T_{ij}²`.  If
+`tr S^N → 1`, then there is only one index.
+
+Indeed `tr S^N ≤ ∑ i, ((T^N)_{ii})² = ∑ i, (a_i b_i)²` for `N ≥ 2`, where `T² = a bᵀ` with
+`a, b > 0` and `∑ i, a_i b_i = 1`; with two or more indices the last sum of squares is less than
+one. -/
+theorem Matrix.IsPrimitive.subsingleton_of_trace_pow_tendsto_one
+    {n : Type*} [Fintype n] [DecidableEq n] [Nonempty n] {S T : Matrix n n ℝ}
+    (hT : T.IsPrimitive) (hT23 : T ^ 2 = T ^ 3) (hS : ∀ i j, 0 ≤ S i j)
+    (hST : ∀ i j, S i j ≤ T i j ^ 2)
+    (hlim : Filter.Tendsto (fun N ↦ Matrix.trace (S ^ N)) Filter.atTop (nhds 1)) :
+    Subsingleton n := by
+  obtain ⟨a, b, ha, hb, hab, hdot⟩ :=
+    hT.exists_pos_pow_two_eq_vecMulVec_of_pow_two_eq_pow_three hT23
+  have hx : ∀ i, 0 < a i * b i := fun i ↦ mul_pos (ha i) (hb i)
+  have hle : 1 ≤ ∑ i, (a i * b i) ^ 2 := by
+    refine le_of_tendsto hlim ?_
+    filter_upwards [Filter.eventually_ge_atTop 2] with N hN
+    refine Finset.sum_le_sum fun i _ ↦ ?_
+    calc (S ^ N) i i ≤ ((T ⊙ T) ^ N) i i :=
+          Matrix.pow_apply_le_pow_apply_of_nonneg_of_le hS
+            (fun i j ↦ (hST i j).trans_eq (sq _)) N i i
+      _ ≤ ((T ^ N) i i) ^ 2 := Matrix.pow_hadamard_self_apply_le_sq_pow_apply hT.nonneg N i i
+      _ = (a i * b i) ^ 2 := by
+          rw [Matrix.pow_eq_pow_two_of_pow_two_eq_pow_three hT23 N hN, hab,
+            Matrix.vecMulVec_apply]
+  by_contra hn
+  have : Nontrivial n := not_subsingleton_iff_nontrivial.mp hn
+  have hlt : ∀ i, a i * b i < 1 := fun i ↦ by
+    obtain ⟨j, hj⟩ := exists_ne i
+    rw [← hdot]
+    exact Finset.single_lt_sum hj (Finset.mem_univ i) (Finset.mem_univ j) (hx j)
+      fun k _ _ ↦ (hx k).le
+  refine hle.not_gt (lt_of_lt_of_eq (Finset.sum_lt_sum_of_nonempty Finset.univ_nonempty
+    fun i _ ↦ ?_) hdot)
+  rw [sq]
+  exact mul_lt_of_lt_one_right (hx i) (hlt i)
 
 namespace MPOTensor
 
@@ -153,221 +134,7 @@ theorem activeSectorTraceSqMatrix_nonneg
     (hpos : ∀ k h, (F.neighboringOperator k h).PosSemidef)
     (k h : F.ActiveSector p) :
     0 ≤ activeSectorTraceSqMatrix K F p k h := by
-  dsimp [activeSectorTraceSqMatrix]
-  have hsq : ((F.neighboringOperator k h) ^ 2).PosSemidef := by
-    -- For a Hermitian PSD matrix A, A² = A·A = A·Aᴴ is PSD
-    have hherm := (hpos k h).isHermitian
-    -- hherm.eq : A = Aᴴ
-    -- We need to show A·A is PSD. Using hherm, this equals A·Aᴴ.
-    -- But A·Aᴴ is PSD by the Mathlib lemma.
-    -- Since A·Aᴴ = A·A (by hherm on the second factor),
-    -- we can rewrite the goal.
-    have h_sq_eq : (F.neighboringOperator k h) ^ 2 =
-        (F.neighboringOperator k h) * (F.neighboringOperator k h)ᴴ := by
-      rw [sq, hherm.eq]
-    rw [h_sq_eq]
-    exact Matrix.posSemidef_self_mul_conjTranspose (F.neighboringOperator k h)
-  exact (Complex.nonneg_iff.mp hsq.trace_nonneg).1
-
-/-- The product of the theorem-local Case-I trace factors is the complexification of
-`activeSectorTraceMatrix`.  In the project's rectangular notation this is `QL = T`,
-built from the tensors $l_h$ and $r_k$ of CPSV16, Appendix C.2, Lemma C.5, lines 1473--1499. -/
-private theorem trace_rightTensor_mul_trace_leftTensor_eq_map_activeSectorTraceMatrix
-    (F : PhysicalSectorFactorization K) (p : Fin F.sectorCount → ℝ)
-    (hpos : ∀ k h, (F.neighboringOperator k h).PosSemidef) :
-    let Q : Matrix (F.ActiveSector p) (Fin D) ℂ :=
-      fun k alpha ↦ (F.rightTensor k alpha).trace
-    let L : Matrix (Fin D) (F.ActiveSector p) ℂ :=
-      fun beta h ↦ (F.leftTensor h beta).trace
-    Q * L = Matrix.map (F.activeSectorTraceMatrix p) Complex.ofReal := by
-  dsimp only
-  ext k h
-  simp only [Matrix.map_apply, PhysicalSectorFactorization.activeSectorTraceMatrix]
-  rw [← (hpos k h).isHermitian.trace_eq_ofReal_re]
-  simp only [PhysicalSectorFactorization.neighboringOperator, Matrix.trace,
-    Matrix.diag, Matrix.of_apply]
-  change (∑ j : Fin D,
-    (∑ i, F.rightTensor k j i i) * (∑ i, F.leftTensor h j i i)) = _
-  rw [Finset.sum_comm]
-  apply Finset.sum_congr rfl
-  intro j _
-  rw [Finset.mul_sum]
-  rw [Fintype.sum_prod_type]
-  simp_rw [Finset.sum_mul]
-  rw [Finset.sum_comm]
-
-/-- **The literal ZCL identity `physTraceTransfer² = physTraceTransfer`
-forces `T² = T³` for the active-sector trace matrix, without any positive
-scalar normalization.**
-
-Source: arXiv:1606.00608, Appendix C.2, Lemma C.5, lines 1473--1499. -/
-theorem activeSectorTraceMatrix_pow_two_eq_pow_three_of_literal_ZCL
-    (F : PhysicalSectorFactorization K) (p : Fin F.sectorCount → ℝ)
-    (hZCL_sq : physTraceTransfer K * physTraceTransfer K = physTraceTransfer K)
-    (hinactive : ∀ k, p k = 0 → ∀ beta, F.leftTensor k beta = 0)
-    (hpos : ∀ k h, (F.neighboringOperator k h).PosSemidef) :
-    let T := F.activeSectorTraceMatrix p
-    T ^ 2 = T ^ 3 := by
-  intro T
-  classical
-  -- Decompose physTraceTransfer as L * Q
-  let L : Matrix (Fin D) (F.ActiveSector p) ℂ :=
-    fun beta h ↦ (F.leftTensor h beta).trace
-  let Q : Matrix (F.ActiveSector p) (Fin D) ℂ :=
-    fun k alpha ↦ (F.rightTensor k alpha).trace
-  have hphys : physTraceTransfer K = L * Q := by
-    rw [F.physTraceTransfer_eq_leftTraceMatrix_mul_rightTraceMatrix]
-    ext beta alpha
-    change (∑ c : Fin F.sectorCount,
-      (F.leftTensor c beta).trace * (F.rightTensor c alpha).trace) =
-        ∑ a : F.ActiveSector p,
-          (F.leftTensor a beta).trace * (F.rightTensor a alpha).trace
-    apply Finset.sum_eq_sum_subtype_ne_zero p
-    intro k hk
-    rw [hinactive k hk beta, Matrix.trace_zero, zero_mul]
-  -- From literal ZCL, L*Q is idempotent
-  have h_idem : IsIdempotentElem (L * Q) := by
-    rw [← hphys]
-    exact hZCL_sq
-  -- Apply rectangular idempotent lemma: (Q*L)² = (Q*L)³
-  have h_TC_sq_cu : (Q * L) ^ 2 = (Q * L) ^ 3 :=
-    Matrix.pow_two_eq_pow_three_of_rectangular_idempotent L Q h_idem
-  -- TC = Q*L is the complex version of T
-  have hTC : Q * L = Matrix.map T Complex.ofReal := by
-    simpa only [Q, L, T] using
-      trace_rightTensor_mul_trace_leftTensor_eq_map_activeSectorTraceMatrix K F p hpos
-  -- Transfer the relation to T
-  rw [hTC] at h_TC_sq_cu
-  have hT_sq_cu : T ^ 2 = T ^ 3 := by
-    apply Matrix.map_injective Complex.ofReal_injective
-    -- Goal: (T ^ 2).map Complex.ofReal = (T ^ 3).map Complex.ofReal
-    -- We have h_TC_sq_cu: (T.map Complex.ofReal) ^ 2 = (T.map Complex.ofReal) ^ 3
-    have h1 : (T ^ 2).map Complex.ofReal = (T.map Complex.ofReal) ^ 2 := by
-      calc
-        (T ^ 2).map Complex.ofReal = (T ^ 2).map (Complex.ofRealHom : ℝ → ℂ) := rfl
-        _ = (T.map (Complex.ofRealHom : ℝ → ℂ)) ^ 2 :=
-          Matrix.map_pow T Complex.ofRealHom 2
-        _ = (T.map Complex.ofReal) ^ 2 := rfl
-    have h2 : (T.map Complex.ofReal) ^ 3 = (T ^ 3).map Complex.ofReal := by
-      calc
-        (T.map Complex.ofReal) ^ 3 = (T.map (Complex.ofRealHom : ℝ → ℂ)) ^ 3 := rfl
-        _ = (T ^ 3).map (Complex.ofRealHom : ℝ → ℂ) :=
-          (Matrix.map_pow T Complex.ofRealHom 3).symm
-        _ = (T ^ 3).map Complex.ofReal := rfl
-    calc
-      (T ^ 2).map Complex.ofReal = (T.map Complex.ofReal) ^ 2 := h1
-      _ = (T.map Complex.ofReal) ^ 3 := h_TC_sq_cu
-      _ = (T ^ 3).map Complex.ofReal := h2
-  exact hT_sq_cu
-
-/-- If `T² = T³` and `T` is primitive, then every entry of `T²` is positive.
-This is the Perron-projection lemma used in the Case-I route.
-
-Source: arXiv:1606.00608, Appendix C.2, Proposition 4to2, lines 1606--1617. -/
-theorem activeSectorTraceMatrix_pow_two_pos (F : PhysicalSectorFactorization K)
-    (p : Fin F.sectorCount → ℝ) (hpos : ∀ k h, (F.neighboringOperator k h).PosSemidef)
-    (hspan : Submodule.span ℂ (Set.range (F.activeSectorOneSiteMatrixFamily p)) = ⊤)
-    (hnonzero : ∀ k : F.ActiveSector p, ∃ x y : F.SectorIndex k, F.sectorVirtualMatrix k x y ≠ 0)
-    (htriangle : ∀ {k h : F.ActiveSector p}, F.neighboringOperator k h ≠ 0 →
-      ∃ j : F.ActiveSector p, F.neighboringOperator h j ≠ 0 ∧ F.neighboringOperator j k ≠ 0)
-    (hZCL_sq : physTraceTransfer K * physTraceTransfer K = physTraceTransfer K)
-    (hinactive : ∀ k, p k = 0 → ∀ beta, F.leftTensor k beta = 0)
-    [hne : Nonempty (F.ActiveSector p)] :
-    ∀ i j : F.ActiveSector p, 0 < ((F.activeSectorTraceMatrix p) ^ 2) i j := by
-  have hTsq_eq_Tcu := activeSectorTraceMatrix_pow_two_eq_pow_three_of_literal_ZCL
-    K F p hZCL_sq hinactive hpos
-  have hTprim := F.activeSectorTraceMatrix_isPrimitive p hpos hspan hnonzero htriangle
-  exact hTprim.pow_two_pos_of_pow_two_eq_pow_three hTsq_eq_Tcu
-
-/-! ## Lemma C.5 Case I — completed route
-
-The matrix-algebra components above give `S ≤ T²` entrywise, `T² = T³` from
-literal ZCL, primitivity of `T`, and `T² > 0` entrywise.  The following four
-theorems complete the Case-I argument:
-
-1. **Trace similarity** `tr(S_hat ^ N) = tr(S^N)` where `S_hat` is the diagonal
-   similarity transform of `S` by the squared Perron weights.
-2. **Overlap formula** `mpvOverlap = Complex.ofReal(tr(S^N))` expressing
-   the doubled-index self-overlap in terms of the active-sector
-   trace-squared matrix.
-3. **Singleton assembly** Prove `card(ActiveSector p) = 1`, which forces
-   `T² = T`.
-4. **Rectangular form** Rewrite `T² = T` through `T = QL` as
-   `Q(1−LQ)L = 0`.
-
-Source: arXiv:1606.00608, Appendix C.2, Lemma C.5 (`SALZCL`), lines
-1473--1499; Case-I assumptions at lines 1374--1381; self-overlap limit at lines 1080--1100.
--/
-
-open Matrix
-
-section traceSimilarity
-
-variable {n : Type*} [Fintype n] [DecidableEq n]
-
-/-- **Trace similarity under diagonal conjugation.** For any real square matrix
-`S` and a diagonal matrix with nonzero entries, the trace of every power is
-preserved under the diagonal similarity `M = D⁻¹ * S * D`:
-`tr(M^N) = tr(S^N)` for all `N ≥ 0`.
-
-This is the telescoping used in the Lemma C.5 Case-I route
-(arXiv:1606.00608, Appendix C.2, lines 1473--1499): conjugate `S` by the
-squared Perron-weight diagonal matrix `D_{v²}`, and the trace of every power is unchanged.
-
-The proof expands `(D⁻¹·S·D)^N = D⁻¹·S^N·D` by the diagonal similarity
-telescoping, then applies trace cyclicity `tr(D⁻¹·T·D) = tr(T)`. -/
-theorem trace_pow_similarity_diagonal (S : Matrix n n ℝ) (d : n → ℝ) (hd : ∀ i, d i ≠ 0)
-    (N : ℕ) :
-    Matrix.trace (((Matrix.diagonal d)⁻¹ * S * Matrix.diagonal d) ^ N) =
-      Matrix.trace (S ^ N) := by
-  have h_det : IsUnit ((Matrix.diagonal d).det) := by
-    rw [Matrix.det_diagonal]
-    exact (IsUnit.prod_univ_iff.mpr fun i => (hd i).isUnit)
-  have h_mul : (Matrix.diagonal d)⁻¹ * (Matrix.diagonal d) = 1 :=
-    Matrix.nonsing_inv_mul (Matrix.diagonal d) h_det
-  have h_mul' : (Matrix.diagonal d) * (Matrix.diagonal d)⁻¹ = 1 :=
-    Matrix.mul_nonsing_inv (Matrix.diagonal d) h_det
-  have h_pow : ((Matrix.diagonal d)⁻¹ * S * Matrix.diagonal d) ^ N =
-      (Matrix.diagonal d)⁻¹ * (S ^ N) * Matrix.diagonal d := by
-    induction N with
-    | zero => simp [h_mul]
-    | succ k ih =>
-      rw [pow_succ, pow_succ, ih]
-      calc
-        ((Matrix.diagonal d)⁻¹ * (S ^ k) * Matrix.diagonal d) *
-            ((Matrix.diagonal d)⁻¹ * S * Matrix.diagonal d) =
-          (Matrix.diagonal d)⁻¹ * (S ^ k) *
-            (Matrix.diagonal d * (Matrix.diagonal d)⁻¹) * S * Matrix.diagonal d := by
-          simp [Matrix.mul_assoc]
-        _ = (Matrix.diagonal d)⁻¹ * (S ^ k) * 1 * S * Matrix.diagonal d := by
-          rw [h_mul']
-        _ = (Matrix.diagonal d)⁻¹ * (S ^ (k + 1)) * Matrix.diagonal d := by
-          simp [pow_succ, Matrix.mul_assoc]
-  calc
-    Matrix.trace (((Matrix.diagonal d)⁻¹ * S * Matrix.diagonal d) ^ N) =
-        Matrix.trace ((Matrix.diagonal d)⁻¹ * (S ^ N) * Matrix.diagonal d) := by
-      rw [h_pow]
-    _ = Matrix.trace ((Matrix.diagonal d) * ((Matrix.diagonal d)⁻¹ * (S ^ N))) := by
-      rw [Matrix.trace_mul_comm]
-    _ = Matrix.trace (((Matrix.diagonal d) * (Matrix.diagonal d)⁻¹) * (S ^ N)) := by
-      simp [Matrix.mul_assoc]
-    _ = Matrix.trace (1 * (S ^ N)) := by rw [h_mul']
-    _ = Matrix.trace (S ^ N) := by simp
-
-/-- `trace_pow_similarity_diagonal` specialized to the squared Perron-weight
-diagonal used in the Lemma C.5 Case-I route.  For a positive vector `v`
-(e.g. the right Perron vector of the active-sector trace matrix `T`), set
-`S_hat = D_{v²}⁻¹ * S * D_{v²}`.  Then `tr(S_hat ^ N) = tr(S^N)` for all `N`.
-
-Source: arXiv:1606.00608, Appendix C.2, Lemma C.5, lines 1473--1499. -/
-theorem trace_pow_similarity_squared_diagonal (S : Matrix n n ℝ) (v : n → ℝ) (hv : ∀ i, 0 < v i)
-    (N : ℕ) :
-    Matrix.trace (((Matrix.diagonal fun i => (v i)^2)⁻¹ * S *
-        Matrix.diagonal fun i => (v i)^2) ^ N) =
-      Matrix.trace (S ^ N) :=
-  trace_pow_similarity_diagonal S (fun i => (v i)^2) (fun i => pow_ne_zero 2 (hv i).ne') N
-
-end traceSimilarity
+  exact (Complex.nonneg_iff.mp ((hpos k h).pow 2).trace_nonneg).1
 
 section overlapFormula
 
@@ -518,18 +285,7 @@ theorem mpvOverlap_self_eq_ofReal_trace_activeSectorTraceSqMatrix_pow
       rw [Complex.ofReal_prod]
       apply Finset.prod_congr rfl
       intro i _
-      have hsq : ((F.neighboringOperator (k i : Fin F.sectorCount)
-          (k (i + 1) : Fin F.sectorCount)) ^ 2).PosSemidef := by
-        have hherm := (hpos (k i) (k (i + 1))).isHermitian
-        have h_sq_eq : (F.neighboringOperator (k i : Fin F.sectorCount)
-            (k (i + 1) : Fin F.sectorCount)) ^ 2 =
-            (F.neighboringOperator (k i : Fin F.sectorCount) (k (i + 1) : Fin F.sectorCount)) *
-              (F.neighboringOperator (k i : Fin F.sectorCount)
-                (k (i + 1) : Fin F.sectorCount))ᴴ := by
-          rw [sq, hherm.eq]
-        rw [h_sq_eq]
-        exact Matrix.posSemidef_self_mul_conjTranspose _
-      rw [hsq.isHermitian.trace_eq_ofReal_re]
+      rw [((hpos (k i) (k (i + 1))).pow 2).isHermitian.trace_eq_ofReal_re]
       rfl
     simp_rw [hcast]
     rw [← Complex.ofReal_sum]
@@ -542,232 +298,45 @@ end overlapFormula
 
 section singletonSector
 
-/-- **The active sector is unique.** Under literal ZCL, if the neighboring operators are
-positive semidefinite, the active-sector trace matrix is primitive, and the tensor is
-normal (in the paper's spectral-radius-one sense), then the active sector set has exactly
-one element.
-
-The proof is by contradiction from the source-faithful route recorded in
-<https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_pf_rank_one.pdf>: the overlap
-formula and normality give `tr(S^N) → 1`; positivity bounds `S` entrywise by the Hadamard
-square of the primitive stochastic conjugate `P` of `T`; if there were more than one active
-sector, `P` would be irreducible substochastic on a nontrivial index set, forcing
-`tr(S^N) → 0`, a contradiction. The Perron vectors are constructed in
-`QICLean/Algebra/PerronFrobenius/PerronVector.lean`.
+/-- **The Case-I trace matrix.** Let the neighboring operators of a normal tensor with literal zero
+correlation length be positive semidefinite, with vanishing left tensors in the sectors of zero
+weight and primitive active-sector trace matrix.  Then there is exactly one active sector, and the
+trace matrix is the scalar one.
 
 Source: arXiv:1606.00608, Appendix C.2, Lemma C.5, lines 1473--1499; normal-tensor
 self-overlap limit (`equalMPS`) at lines 1080--1100. -/
-theorem card_activeSector_eq_one_of_literal_ZCL
+theorem activeSectorTraceMatrix_eq_one_of_literal_ZCL
     (F : PhysicalSectorFactorization K) (p : Fin F.sectorCount → ℝ)
     (hpos : ∀ k h, (F.neighboringOperator k h).PosSemidef)
-    (hspan : Submodule.span ℂ (Set.range (F.activeSectorOneSiteMatrixFamily p)) = ⊤)
-    (hnonzero : ∀ k : F.ActiveSector p,
-      ∃ x y : F.SectorIndex k, F.sectorVirtualMatrix k x y ≠ 0)
-    (htriangle : ∀ {k h : F.ActiveSector p}, F.neighboringOperator k h ≠ 0 →
-      ∃ j : F.ActiveSector p, F.neighboringOperator h j ≠ 0 ∧ F.neighboringOperator j k ≠ 0)
+    (hprim : (F.activeSectorTraceMatrix p).IsPrimitive)
     (hZCL_sq : physTraceTransfer K * physTraceTransfer K = physTraceTransfer K)
     (hinactive : ∀ k, p k = 0 → ∀ beta, F.leftTensor k beta = 0)
-    (hK_normal : MPTensor.IsNormalTensor K)
-    [hne : Nonempty (F.ActiveSector p)] :
-    Fintype.card (F.ActiveSector p) = 1 := by
+    (hK_normal : MPTensor.IsNormalTensor K) [Nonempty (F.ActiveSector p)] :
+    Subsingleton (F.ActiveSector p) ∧ ∀ k h, F.activeSectorTraceMatrix p k h = 1 := by
   have : NeZero D := ⟨hK_normal.bondDim_ne_zero⟩
-  by_contra hcard
-  have hcard1 : 1 < Fintype.card (F.ActiveSector p) := by
-    have h1 : 1 ≤ Fintype.card (F.ActiveSector p) := Fintype.card_pos
-    omega
-  have : Nontrivial (F.ActiveSector p) := Fintype.one_lt_card_iff_nontrivial.mp hcard1
-  set T := F.activeSectorTraceMatrix p with hTdef
-  have hTsq : T ^ 2 = T ^ 3 :=
-    activeSectorTraceMatrix_pow_two_eq_pow_three_of_literal_ZCL K F p hZCL_sq hinactive hpos
-  have hTprim : T.IsPrimitive :=
-    F.activeSectorTraceMatrix_isPrimitive p hpos hspan hnonzero htriangle
-  obtain ⟨v, hv, hPstoch, hPprim⟩ :=
-    hTprim.exists_rowStochastic_diagonal_conj_of_pow_two_eq_pow_three hTsq
-  set P := (Matrix.diagonal v)⁻¹ * T * Matrix.diagonal v with hPdef
-  set S := activeSectorTraceSqMatrix K F p with hSdef
-  have hPapply : ∀ i j, P i j = (v i)⁻¹ * T i j * v j :=
-    fun i j => Matrix.diagonal_inv_mul_mul_diagonal_apply (fun i => (hv i).ne') T i j
-  have hSnn : ∀ k h, 0 ≤ S k h := fun k h => activeSectorTraceSqMatrix_nonneg K F p hpos k h
-  have hSbound : ∀ k h, S k h ≤ (T k h) ^ 2 :=
-    fun k h => activeSectorTraceSqMatrix_le_activeSectorTraceMatrix_sq K F p hpos k h
-  set Shat := (Matrix.diagonal (fun i => (v i) ^ 2))⁻¹ * S *
-    Matrix.diagonal (fun i => (v i) ^ 2) with hShatdef
-  have hShat_trace : ∀ N, Matrix.trace (Shat ^ N) = Matrix.trace (S ^ N) :=
-    fun N => trace_pow_similarity_squared_diagonal S v hv N
-  have hShatapply : ∀ i j, Shat i j = ((v i) ^ 2)⁻¹ * S i j * (v j) ^ 2 :=
-    fun i j => Matrix.diagonal_inv_mul_mul_diagonal_apply (fun i => (pow_pos (hv i) 2).ne') S i j
-  have hShat_nn : ∀ i j, 0 ≤ Shat i j := by
-    intro i j
-    rw [hShatapply]
-    exact mul_nonneg (mul_nonneg (inv_pos.mpr (pow_pos (hv i) 2)).le (hSnn i j))
-      (pow_pos (hv j) 2).le
-  have hShat_le : ∀ i j, Shat i j ≤ (P ⊙ P) i j := by
-    intro i j
-    rw [hShatapply, Matrix.hadamard_apply, hPapply]
-    have : ((v i) ^ 2)⁻¹ * S i j * (v j) ^ 2 ≤ ((v i) ^ 2)⁻¹ * (T i j) ^ 2 * (v j) ^ 2 := by
-      gcongr
-      exact hSbound i j
-    calc ((v i) ^ 2)⁻¹ * S i j * (v j) ^ 2 ≤ ((v i) ^ 2)⁻¹ * (T i j) ^ 2 * (v j) ^ 2 := this
-      _ = ((v i)⁻¹ * T i j * v j) * ((v i)⁻¹ * T i j * v j) := by ring
-  have htendsto_zero : Filter.Tendsto (fun N => Matrix.trace (S ^ N)) Filter.atTop (nhds 0) := by
-    have := Matrix.trace_pow_tendsto_zero_of_nonneg_le_hadamard_self hPstoch hPprim hShat_nn
-      hShat_le
-    simpa only [hShat_trace] using this
-  have htendsto_one : Filter.Tendsto (fun N => Matrix.trace (S ^ N)) Filter.atTop (nhds 1) := by
-    have hoverlap : Filter.Tendsto (fun N => MPTensor.mpvOverlap K K N)
-        Filter.atTop (nhds (1 : ℂ)) :=
-      hK_normal.selfOverlap_tendsto_one
-    have hcongr : Filter.Tendsto (fun N => ((Matrix.trace (S ^ N) : ℝ) : ℂ))
-        Filter.atTop (nhds (1 : ℂ)) := by
-      apply hoverlap.congr'
-      filter_upwards [Filter.eventually_gt_atTop 0] with N hN
-      have : NeZero N := ⟨hN.ne'⟩
-      exact mpvOverlap_self_eq_ofReal_trace_activeSectorTraceSqMatrix_pow
-        K F p hpos hinactive
-    exact Filter.tendsto_ofReal_iff.mp hcongr
-  have := tendsto_nhds_unique htendsto_zero htendsto_one
-  norm_num at this
-
-/-- **The Case-I relation `T² = T`.** A direct corollary of the active sector being unique
-(`card_activeSector_eq_one_of_literal_ZCL`): on a singleton active-sector set the primitive
-matrix `T` collapses to a scalar `t` with `t² = t³` and `t² > 0`, forcing `t = 1`.
-
-Source: arXiv:1606.00608, Appendix C.2, Lemma C.5, lines 1473--1499. -/
-theorem activeSectorTraceMatrix_pow_two_eq_of_literal_ZCL
-    (F : PhysicalSectorFactorization K) (p : Fin F.sectorCount → ℝ)
-    (hpos : ∀ k h, (F.neighboringOperator k h).PosSemidef)
-    (hspan : Submodule.span ℂ (Set.range (F.activeSectorOneSiteMatrixFamily p)) = ⊤)
-    (hnonzero : ∀ k : F.ActiveSector p,
-      ∃ x y : F.SectorIndex k, F.sectorVirtualMatrix k x y ≠ 0)
-    (htriangle : ∀ {k h : F.ActiveSector p}, F.neighboringOperator k h ≠ 0 →
-      ∃ j : F.ActiveSector p, F.neighboringOperator h j ≠ 0 ∧ F.neighboringOperator j k ≠ 0)
-    (hZCL_sq : physTraceTransfer K * physTraceTransfer K = physTraceTransfer K)
-    (hinactive : ∀ k, p k = 0 → ∀ beta, F.leftTensor k beta = 0)
-    (hK_normal : MPTensor.IsNormalTensor K)
-    [hne : Nonempty (F.ActiveSector p)] :
-    (F.activeSectorTraceMatrix p) ^ 2 = F.activeSectorTraceMatrix p := by
-  have : NeZero D := ⟨hK_normal.bondDim_ne_zero⟩
-  have hcard := card_activeSector_eq_one_of_literal_ZCL K F p hpos hspan hnonzero htriangle
-    hZCL_sq hinactive hK_normal
-  have : Subsingleton (F.ActiveSector p) := Fintype.card_le_one_iff_subsingleton.mp hcard.le
-  set T := F.activeSectorTraceMatrix p with hTdef
-  have hTsq3 : T ^ 2 = T ^ 3 :=
-    activeSectorTraceMatrix_pow_two_eq_pow_three_of_literal_ZCL K F p hZCL_sq hinactive hpos
-  have hTsqpos := activeSectorTraceMatrix_pow_two_pos K F p hpos hspan hnonzero htriangle
-    hZCL_sq hinactive
-  ext i j
-  have hij : i = j := Subsingleton.elim i j
-  subst hij
-  have hcollapse2 : (T ^ 2) i i = T i i * T i i := by
-    rw [sq, Matrix.mul_apply, Fintype.sum_eq_single i]
-    intro k hk
-    exact absurd (Subsingleton.elim k i) hk
-  have hcollapse3 : (T ^ 3) i i = (T ^ 2) i i * T i i := by
-    rw [pow_succ, Matrix.mul_apply, Fintype.sum_eq_single i]
-    intro k hk
-    exact absurd (Subsingleton.elim k i) hk
-  have heq : (T ^ 2) i i = (T ^ 2) i i * T i i := by rw [← hcollapse3, ← hTsq3]
-  have hTii : T i i = 1 := (mul_left_cancel₀ (hTsqpos i i).ne' (by rw [mul_one]; exact heq)).symm
-  rw [hcollapse2, hTii, mul_one]
-
-/-- **The normalized Case-I rank-one coefficients.** Under the complete normal
-Case-I hypotheses below, including literal ZCL, there are real functions $a$ and $b$
-on the active sector such that $T_{kh}=a_kb_h$ and $\sum_k a_kb_k=1$.
-
-The unique active sector, the identity $T^2=T$, and strict positivity of $T^2$ force
-the sole entry of $T$ to equal one, so the constant functions $a=b=1$ suffice.
-
-**Scope restriction (<https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_pf_rank_one.pdf>):** this is the normal
-Case-I active-sector packaging of CPSV16 equations `Apptralktrrk` and `AppPsiPhi`
-(Appendix C.2, lines 1394--1401 and 1484--1499). No Case-II conclusion follows;
-Case II requires its separate coefficient argument. -/
-theorem activeSectorTraceMatrix_rank_one_coefficients_of_literal_ZCL
-    (F : PhysicalSectorFactorization K) (p : Fin F.sectorCount → ℝ)
-    (hpos : ∀ k h, (F.neighboringOperator k h).PosSemidef)
-    (hspan : Submodule.span ℂ (Set.range (F.activeSectorOneSiteMatrixFamily p)) = ⊤)
-    (hnonzero : ∀ k : F.ActiveSector p,
-      ∃ x y : F.SectorIndex k, F.sectorVirtualMatrix k x y ≠ 0)
-    (htriangle : ∀ {k h : F.ActiveSector p}, F.neighboringOperator k h ≠ 0 →
-      ∃ j : F.ActiveSector p, F.neighboringOperator h j ≠ 0 ∧ F.neighboringOperator j k ≠ 0)
-    (hZCL_sq : physTraceTransfer K * physTraceTransfer K = physTraceTransfer K)
-    (hinactive : ∀ k, p k = 0 → ∀ beta, F.leftTensor k beta = 0)
-    (hK_normal : MPTensor.IsNormalTensor K)
-    [hne : Nonempty (F.ActiveSector p)] :
-    ∃ a b : F.ActiveSector p → ℝ,
-      (∀ k h, F.activeSectorTraceMatrix p k h = a k * b h) ∧
-        ∑ k, a k * b k = 1 := by
-  have : NeZero D := ⟨hK_normal.bondDim_ne_zero⟩
-  have hcard := card_activeSector_eq_one_of_literal_ZCL K F p hpos hspan hnonzero htriangle
-    hZCL_sq hinactive hK_normal
-  let : Unique (F.ActiveSector p) :=
-    Classical.choice (Fintype.card_eq_one_iff_nonempty_unique.mp hcard)
-  let T := F.activeSectorTraceMatrix p
-  have hT : T ^ 2 = T :=
-    activeSectorTraceMatrix_pow_two_eq_of_literal_ZCL K F p hpos hspan hnonzero htriangle
-      hZCL_sq hinactive hK_normal
-  have hTsqpos := activeSectorTraceMatrix_pow_two_pos K F p hpos hspan hnonzero htriangle
-    hZCL_sq hinactive
-  have hcollapse : (T ^ 2) default default = T default default * T default default := by
-    rw [sq, Matrix.mul_apply, Fintype.sum_unique]
-  have hTdd_ne : T default default ≠ 0 := by
-    intro hzero
-    apply (hTsqpos default default).ne'
-    rw [hcollapse, hzero, zero_mul]
-  have hTdd : T default default = 1 := by
-    apply mul_left_cancel₀ hTdd_ne
-    rw [mul_one, ← hcollapse, hT]
-  refine ⟨fun _ ↦ 1, fun _ ↦ 1, ?_, ?_⟩
-  · intro k h
-    change T k h = 1 * 1
-    rw [Unique.eq_default k, Unique.eq_default h, hTdd, one_mul]
-  · rw [Fintype.sum_unique, one_mul]
-
-/-- **The rectangular Case-I relation `Q(1−LQ)L = 0`.**  Here
-`L β h = tr(F.leftTensor h β)` and `Q k α = tr(F.rightTensor k α)` are the Case-I
-factors, and `QL` is the complexification of the active-sector trace matrix `T`.
-Thus this identity is the algebraic form of
-`activeSectorTraceMatrix_pow_two_eq_of_literal_ZCL`, namely `T² = T`.
-
-**Local fix (<https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_pf_rank_one.pdf>):** this is a project-derived
-rectangular form, in project notation, of the factors built from $l_h$ and $r_k$ in
-CPSV16, Appendix C.2, Lemma C.5, lines 1473--1499; the paper does not state it as a
-separate displayed theorem. -/
-theorem caseI_rectangular_remainder_eq_zero_of_literal_ZCL
-    (F : PhysicalSectorFactorization K) (p : Fin F.sectorCount → ℝ)
-    (hpos : ∀ k h, (F.neighboringOperator k h).PosSemidef)
-    (hspan : Submodule.span ℂ (Set.range (F.activeSectorOneSiteMatrixFamily p)) = ⊤)
-    (hnonzero : ∀ k : F.ActiveSector p,
-      ∃ x y : F.SectorIndex k, F.sectorVirtualMatrix k x y ≠ 0)
-    (htriangle : ∀ {k h : F.ActiveSector p}, F.neighboringOperator k h ≠ 0 →
-      ∃ j : F.ActiveSector p, F.neighboringOperator h j ≠ 0 ∧ F.neighboringOperator j k ≠ 0)
-    (hZCL_sq : physTraceTransfer K * physTraceTransfer K = physTraceTransfer K)
-    (hinactive : ∀ k, p k = 0 → ∀ beta, F.leftTensor k beta = 0)
-    (hK_normal : MPTensor.IsNormalTensor K)
-    [hne : Nonempty (F.ActiveSector p)] :
-    let L : Matrix (Fin D) (F.ActiveSector p) ℂ :=
-      fun beta h ↦ (F.leftTensor h beta).trace
-    let Q : Matrix (F.ActiveSector p) (Fin D) ℂ :=
-      fun k alpha ↦ (F.rightTensor k alpha).trace
-    Q * (1 - L * Q) * L = 0 := by
-  have : NeZero D := ⟨hK_normal.bondDim_ne_zero⟩
-  intro L Q
-  let T := F.activeSectorTraceMatrix p
-  have hT : T ^ 2 = T :=
-    activeSectorTraceMatrix_pow_two_eq_of_literal_ZCL K F p hpos hspan hnonzero htriangle
-      hZCL_sq hinactive hK_normal
-  have hQL : Q * L = Matrix.map T Complex.ofReal := by
-    simpa only [Q, L, T] using
-      trace_rightTensor_mul_trace_leftTensor_eq_map_activeSectorTraceMatrix K F p hpos
-  have hmap : (Matrix.map T Complex.ofReal) ^ 2 = Matrix.map T Complex.ofReal := by
-    calc
-      (Matrix.map T Complex.ofReal) ^ 2 = Matrix.map (T ^ 2) Complex.ofReal := by
-        exact (Matrix.map_pow T Complex.ofRealHom 2).symm
-      _ = Matrix.map T Complex.ofReal := congrArg (fun M ↦ Matrix.map M Complex.ofReal) hT
-  calc
-    Q * (1 - L * Q) * L = Q * L - (Q * L) ^ 2 := by
-      simp [Matrix.mul_sub, Matrix.sub_mul, pow_two, Matrix.mul_assoc]
-    _ = Matrix.map T Complex.ofReal - (Matrix.map T Complex.ofReal) ^ 2 := by rw [hQL]
-    _ = 0 := sub_eq_zero.mpr hmap.symm
+  have hT23 : F.activeSectorTraceMatrix p ^ 2 = F.activeSectorTraceMatrix p ^ 3 := by
+    simpa using (F.activeSectorTraceMatrix_smul_relations p
+      (fun k hk beta _ ↦ by rw [hinactive k hk beta, Matrix.trace_zero, zero_mul]) hpos 1
+      (by simpa [IsIdempotentElem] using hZCL_sq)).1
+  have hlim : Filter.Tendsto (fun N ↦ Matrix.trace (activeSectorTraceSqMatrix K F p ^ N))
+      Filter.atTop (nhds 1) := by
+    refine Filter.tendsto_ofReal_iff.mp (hK_normal.selfOverlap_tendsto_one.congr' ?_)
+    filter_upwards [Filter.eventually_gt_atTop 0] with N hN
+    have : NeZero N := ⟨hN.ne'⟩
+    exact mpvOverlap_self_eq_ofReal_trace_activeSectorTraceSqMatrix_pow K F p hpos hinactive
+  have hsub : Subsingleton (F.ActiveSector p) :=
+    hprim.subsingleton_of_trace_pow_tendsto_one hT23 (activeSectorTraceSqMatrix_nonneg K F p hpos)
+      (activeSectorTraceSqMatrix_le_activeSectorTraceMatrix_sq K F p hpos) hlim
+  refine ⟨hsub, fun k h ↦ ?_⟩
+  obtain rfl := Subsingleton.elim k h
+  have hsq : (F.activeSectorTraceMatrix p ^ 2) k k = F.activeSectorTraceMatrix p k k ^ 2 := by
+    rw [sq, sq, Matrix.mul_apply, Fintype.sum_subsingleton _ k]
+  have hcube : (F.activeSectorTraceMatrix p ^ 3) k k =
+      F.activeSectorTraceMatrix p k k ^ 2 * F.activeSectorTraceMatrix p k k := by
+    rw [pow_succ, Matrix.mul_apply, Fintype.sum_subsingleton _ k, hsq]
+  have hne := (hprim.pow_two_pos_of_pow_two_eq_pow_three hT23 k k).ne'
+  rw [hsq] at hne
+  exact mul_left_cancel₀ hne (by rw [mul_one, ← hcube, ← hT23, hsq])
 
 end singletonSector
 
