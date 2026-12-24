@@ -267,7 +267,7 @@ theorem IsZigzag.congr {A : MPOTensor d D} {X Y X₁ Y₁ : Matrix (Fin D) (Fin 
   have h2 : openCogram A Y₁ n = openCogram A Y n := by
     ext ⟨a, σ⟩ ⟨b, τ⟩
     rw [openCogram_eq_wordMap, openCogram_eq_wordMap, hY _ (by simp; lia)]
-  rw [h1, ← h n (by lia), openGram_mul_eq, openGram_mul_eq, h2] 
+  rw [h1, ← h n (by lia), openGram_mul_eq, openGram_mul_eq, h2]
 
 theorem sum_gramEnd_physicalAdjointTensor (A : MPOTensor d D) (X : Matrix (Fin D) (Fin D) ℂ) :
     ∑ i, gramEnd (physicalAdjointTensor A) (i, i) (conjMat X) =

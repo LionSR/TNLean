@@ -35,7 +35,7 @@ on their spectrum:
 
 * `MPOTensor.tendsto_openRank_div`.
 * `MPOTensor.rankDensity_mulTensor`: multiplicativity.
-* `MPOTensor.rankDensity_eq_add_of_block`: additivity.
+* `MPOTensor.rankDensity_eq_add`: additivity.
 -/
 
 @[expose] public section
@@ -56,11 +56,6 @@ theorem rank_openOp_add_le_left (A : MPTensor (Fin d × Fin d) β) (n m : ℕ) :
     (openOp A (n + m)).rank ≤ (openOp A n).rank * d ^ m := by
   rw [rank_openOp_add]
   exact (Matrix.rank_mul_le_left _ _).trans (by simp [rank_ampliate])
-
-theorem rank_openOp_add_le_right (A : MPTensor (Fin d × Fin d) β) (n m : ℕ) :
-    (openOp A (n + m)).rank ≤ (openOp A m).rank * d ^ n := by
-  rw [rank_openOp_add]
-  exact (Matrix.rank_mul_le_right _ _).trans (by simp [rank_ampliate])
 
 /-- **The rank density** `ρ(A) = lim d ^ (-n) rank A⁽ⁿ⁾` of an operator tensor, the infimum of the
 nonincreasing sequence `d ^ (-n) rank A⁽ⁿ⁾`. -/

@@ -187,8 +187,9 @@ statements is in either library.
 
 | Problem | Reference | Status |
 |---|---|---|
-| Weak integrality: operators on tensor product sites that fuse up to quantum cellular automata have an integral global dimension $\sum_ad_a^2$ | arXiv:2602.12053, introduction | Proved in the library for matrix product operators that fuse up to lattice translations (`MPOTensor.IsMPOFusionUpToTranslation.exists_nat_eq_sum_sq_perronFrobeniusDim`). Open for general cellular automata. |
-| All fusion channels of a product of two symmetry operators have the same index | arXiv:2602.12053, introduction | Proved in the library in the same setting (`MPOTensor.IsMPOFusionUpToTranslation.existsUnique_index`). Open for general cellular automata. |
+| Weak integrality: operators on tensor product sites that fuse up to quantum cellular automata have integral squared dimensions $d_a^2$ | arXiv:2602.12053, introduction | Proved in the library for matrix product operators that fuse up to matrix product unitaries and are closed under adjoints (`MPOTensor.IsMPOFusionUpToQCA.exists_nat_eq_sq_perronFrobeniusDim`). Open for symmetry operators that are not translation-invariant matrix product operators. |
+| All fusion channels of a product of two symmetry operators have the same index | arXiv:2602.12053, introduction | Proved in the library in the same setting (`MPOTensor.IsMPOFusionUpToQCA.index_mul`). |
+| Every fusion channel of two topological injective matrix product operators has fusion and splitting tensors with the broken and the two-sided zipper conditions, after blocking | arXiv:2602.12053, outlook | Open. The two results above do not use it. |
 
 ## Problems suited to a finite certificate
 

@@ -7,7 +7,7 @@ module
 
 public import TNLean.MPS.Examples.Ising.IsingFusion
 public import TNLean.MPS.Examples.KramersWannier.KramersWannierBimodule
-public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.WeakIntegrality
+public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.TranslationFusion
 
 /-!
 # The Kramers–Wannier duality as an Ising symmetry that mixes with translations
@@ -15,13 +15,13 @@ public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.WeakIntegrality
 On a chain of qubits the identity, the global spin flip `η` and the normalized duality kernel
 `D = 2^{-L/2} K` have the Ising fusion rules up to translations: `D² = T⁻¹ (1 + η)` and
 `D† = T D`, where `T` moves the chain by one site. The Ising rule `σ × σ = 1 + ψ` has the
-dimension `d_σ = √2`, whose square is an integer, in accordance with weak integrality. The duality
-has index `-1/2`.
+dimension `d_σ = √2`, whose square is an integer, in accordance with weak integrality.
 
 ## Main results
 
 * `KWExample.isMPOFusionUpToTranslation_kw`.
-* `KWExample.isIndex_kw`.
+* `KWExample.shiftIndex_kwBlock_two`: the duality has index `-1/2`.
+* `KWExample.two_dvd_of_isingFusion`: Ising symmetries require an even on-site dimension.
 -/
 
 @[expose] public section
@@ -64,16 +64,6 @@ theorem translate_eq_translation {L : ℕ} [NeZero L] : translate L = translatio
   rw [eq_comm]
   refine Eq.congr_left (funext fun j => ?_)
   simp [finRotate_apply]
-
-/-- Translations act trivially on a chain of one site. -/
-theorem translation_one (k : ℤ) : translation 2 1 k = 1 := by
-  have h : translation 2 1 1 = 1 := by simpa using translation_length (d := 2) (L := 1)
-  have h' : translation 2 1 (-1) = 1 := by
-    rw [← conjTranspose_translation, h, Matrix.conjTranspose_one]
-  induction k using Int.induction_on with
-  | zero => exact translation_zero
-  | succ k ih => rw [translation_add, ih, h, Matrix.mul_one]
-  | pred k ih => rw [sub_eq_add_neg, translation_add, ih, h', Matrix.mul_one]
 
 theorem kwBlock_two_mpo {L : ℕ} [NeZero L] :
     mpo (kwBlock 2) L = ((Real.sqrt 2 : ℂ)⁻¹) ^ L • mpo kwTensor L :=
@@ -149,29 +139,39 @@ theorem isMPOFusionUpToTranslation_kw :
           rw [translate_eq_translation, translation_neg_mul_self]
         rw [← Matrix.mul_one (translate L)ᵀ, ← h, ← Matrix.mul_assoc (translate L)ᵀ,
           transpose_translate_mul, Matrix.one_mul]
-  eq_unit_of_scalar a k ω h := by
-    -- on one site the spin flip and the duality have a nonzero off-diagonal entry
-    have h1 := congrFun (congrFun (h 1 one_pos) (fun _ => 0)) (fun _ => 1)
-    rw [translation_one, Matrix.one_mul, Matrix.smul_apply, Matrix.one_apply_ne
-      (fun h => zero_ne_one (congrFun h 0)), smul_zero] at h1
-    fin_cases a
-    · rfl
-    · change mpo (z2Tensor 1) 1 _ _ = 0 at h1
-      rw [mpo_z2Tensor_one] at h1
-      simp [spinFlip, flipConfig, funext_iff] at h1
-    · change mpo (kwBlock 2) 1 _ _ = 0 at h1
-      rw [kwBlock_two_mpo, Matrix.smul_apply, kwTensor_mpo_eq_prod] at h1
-      simp at h1
 
-/-- **The index of the Kramers–Wannier duality.** The spin flip has index zero and the duality has
-index `-1/2`: it is half a lattice translation. -/
-theorem isIndex_kw : IsMPOFusionUpToTranslation.IsIndex (N := IsingTwist.isingFusion)
-    (fun a b _ _ => kwShift a b) (fun a => if a = 2 then -1 / 2 else 0) := by
-  intro a b c j
-  have hj : IsingTwist.isingFusion a b c ≠ 0 := Nat.pos_iff_ne_zero.1 (Fin.pos j)
-  change (_ : ℚ) = (kwShift a b : ℚ) + _
-  clear j
-  fin_cases a <;> fin_cases b <;> fin_cases c <;>
-    first | exact absurd (by decide) hj | norm_num [kwShift]
+/-- **The index of the Kramers–Wannier duality.** The duality has index `-1/2`: it is half a lattice
+translation. -/
+theorem shiftIndex_kwBlock_two : shiftIndex (kwBlock 2) = -1 / 2 := by
+  have h0 := isMPOFusionUpToTranslation_kw.shift_add_shiftIndex one_lt_two
+    (a := 0) (b := 0) (c := 0) ⟨0, by decide⟩
+  have h2 := isMPOFusionUpToTranslation_kw.shift_add_shiftIndex one_lt_two
+    (a := 2) (b := 2) (c := 0) ⟨0, by decide⟩
+  norm_num [kwShift] at h0 h2
+  linarith
+
+/-- **The local dimension of the Ising symmetry.** If the Ising fusion rules are realized by matrix
+product operators, up to arbitrary quantum cellular automata, then the on-site dimension is even. In
+particular chains of qutrits have no Kramers–Wannier duality. -/
+theorem two_dvd_of_isingFusion {d : ℕ} [NeZero d] {χ : Fin 3 → ℕ} {O : ∀ a, MPOTensor d (χ a)}
+    {χU : ∀ a b c, Fin (IsingTwist.isingFusion a b c) → ℕ}
+    {U : ∀ a b c j, MPOTensor d (χU a b c j)} {χV : Fin 3 → ℕ} {V : ∀ a, MPOTensor d (χV a)}
+    (h : IsMPOFusionUpToQCA O IsingTwist.isingFusion 0 id U V) : 2 ∣ d := by
+  have hχ := h.isFusionRing.isFusionCharacter_perronFrobeniusDim
+  have h1 := hχ.2 1 1
+  have h2 := hχ.2 2 2
+  simp only [Fin.sum_univ_three, h.isFusionRing.perronFrobeniusDim_unit,
+    show IsingTwist.isingFusion 1 1 0 = 1 by decide,
+    show IsingTwist.isingFusion 1 1 1 = 0 by decide,
+    show IsingTwist.isingFusion 1 1 2 = 0 by decide,
+    show IsingTwist.isingFusion 2 2 0 = 1 by decide,
+    show IsingTwist.isingFusion 2 2 1 = 1 by decide,
+    show IsingTwist.isingFusion 2 2 2 = 0 by decide,
+    Nat.cast_one, Nat.cast_zero, one_mul, zero_mul, add_zero] at h1 h2
+  have h3 : perronFrobeniusDim IsingTwist.isingFusion 1 = 1 := by
+    nlinarith [h.isFusionRing.perronFrobeniusDim_pos 1]
+  refine h.dvd_of_odd_multiplicity (a := 2) (n := 2) ?_ Nat.prime_two (by simp)
+  rw [sq, h2, h3]
+  norm_num
 
 end KWExample

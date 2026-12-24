@@ -1,0 +1,577 @@
+\chapter{Symmetries that mix with quantum cellular automata}
+\label{ch:mpo_automata}
+
+The Kramers--Wannier duality of the quantum Ising chain squares to
+$\Id+\eta$ only up to a translation by one site. The Ising and Fibonacci
+operators of Chapter~\ref{ch:mpo_symmetry_basics} close without translations,
+but their unit label acts as a projector and not as the identity. It has been
+conjectured that a fusion category acts on tensor product sites, up to quantum
+cellular automata, only if it is \emph{weakly integral}, that is, if every
+$d_a^2$ is an integer. Inamura \cite{Inamura2026Remarks} attributes the
+conjecture to talks of Tantivasadakarn and derives it from assumptions on the
+defect Hilbert spaces and the assumption that all fusion channels of a product
+have the same index, which is stated there to be unproved in general. Conversely,
+every weakly integral fusion category acts in this way
+\cite{WenInamuraSchaferNameki2026}. For symmetries of the quasi-local algebra
+that fuse without cellular automata, integrality is proved in
+\cite{EvansJones2025}.
+
+This chapter proves the conjecture for matrix product operators with arbitrary
+matrix product automata (Theorem~\ref{thm:mpoqca_weak_integrality}). No
+assumption is made on defect Hilbert spaces, on associators, or on injectivity
+after blocking; the remaining differences from the general conjecture are recorded
+in \cite{gap:inamura26_automata_scope}. The proof rests on one number, the
+\emph{rank density} $\rho(A)$ of an operator tensor. It is a rational number, additive and multiplicative, and
+the fusion ring is recovered from it:
+\begin{align}
+    d_a^2=\rho(O_a)\,\rho(O_a^\dagger).
+    \label{eq:mpoqca_dimension_intro}
+\end{align}
+This is rational and an algebraic integer, hence an integer. The step from
+additivity to (\ref{eq:mpoqca_dimension_intro}) is the homogeneity of the index:
+the ratio $\rho(O_a)/\rho(O_a^\dagger)$ is multiplicative over all channels
+(Theorem~\ref{thm:mpoqca_index}).
+
+\section{Fusion up to quantum cellular automata}
+\label{sec:mpoqca_fusion}
+
+A \emph{matrix product unitary} is an operator tensor whose periodic operators
+are unitary at every length $L\geq1$. Its operators are the translation-invariant
+quantum cellular automata of the chain. Call an operator tensor
+\emph{admissible} if its matrices have no common invariant subspace other than
+zero and the whole bond space, and at least one of them is nonzero. The sites
+have the space $\C^d$ with $d\geq1$.
+
+\begin{definition}[Fusion up to quantum cellular automata]%
+    \label{def:mpoqca_fusion}
+    \lean{MPOTensor.IsMPOFusionUpToQCA}
+    \leanok
+    \uses{def:mpo_family,def:mposym_fusion_ring}
+    Let $N$ be a fusion ring with finite label set $I$, unit $e$ and duality
+    $a\mapsto a^*$. Admissible tensors with the periodic operators $O_a$,
+    $a\in I$, have \emph{fusion up to quantum cellular automata} if there are
+    matrix product unitaries $U_{ab}^c(j)$, $1\leq j\leq N_{ab}^c$, and $V_a$
+    such that
+    \begin{align}
+        O_aO_b
+         & =\sum_c\sum_{j=1}^{N_{ab}^c}U_{ab}^c(j)\,O_c,
+         & O_a^\dagger
+         & =V_a\,O_{a^*},
+         & O_e
+         & =\Id
+        \label{eq:mpoqca_fusion}
+    \end{align}
+    at every length $L\geq1$.
+\end{definition}
+
+The automata may differ for the channels $c$ and for the copies $j$ of a channel.
+The condition $O_e=\Id$ expresses that the sites form a tensor product; it
+excludes the projectors $O_e$ of constrained chains.
+
+\begin{lemma}[Automata on the right]%
+    \label{lem:mpoqca_right}
+    \lean{MPOTensor.IsMPOFusionUpToQCA.of_mul_right}
+    \leanok
+    \uses{def:mpoqca_fusion}
+    If (\ref{eq:mpoqca_fusion}) holds with the first equation replaced by
+    $O_aO_b=\sum_{c,j}O_c\,U_{ab}^c(j)$, then the operators
+    $\widetilde O_a=O_{a^*}^\dagger$ have fusion up to quantum cellular automata
+    with the same fusion ring.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Take the adjoint of $O_{b^*}O_{a^*}$ and use
+    $N_{b^*a^*}^{c^*}=N_{ab}^c$. Moreover
+    $\widetilde O_a^\dagger=O_{a^*}=V_a^\dagger O_a^\dagger
+        =V_a^\dagger\widetilde O_{a^*}$.
+\end{proof}
+
+Let $T$ be the translation by one site on a periodic chain of $L$ sites. The
+powers of $T$ are matrix product unitaries.
+
+\begin{definition}[Fusion up to translations]%
+    \label{def:mpotrans_fusion}
+    \lean{MPOTensor.translation, MPOTensor.IsMPOFusionUpToTranslation}
+    \leanok
+    \uses{def:mpoqca_fusion}
+    The operators $O_a$ have \emph{fusion up to translations} if
+    (\ref{eq:mpoqca_fusion}) holds with $U_{ab}^c(j)=T^{s_{ab}^c(j)}$ and
+    $V_a=T^{r_a}$ for integers $s_{ab}^c(j)$ and $r_a$ that do not depend on $L$.
+\end{definition}
+
+\begin{example}[The Kramers--Wannier duality]%
+    \label{exm:mpotrans_kw}
+    \lean{KWExample.isMPOFusionUpToTranslation_kw}
+    \leanok
+    \uses{def:mpotrans_fusion,def:asymex_kw,cor:asymex_kw_square}
+    On a chain of qubits let $\eta$ be the global spin flip and
+    $\mathcal D=2^{-L/2}K_L$ the normalized duality of
+    Section~\ref{sec:asymex_kw}. The operators $\Id,\eta,\mathcal D$ have the
+    Ising fusion ring up to translations,
+    \begin{align}
+        \mathcal D^2
+         & =T^{-1}(\Id+\eta),
+         & \mathcal D^\dagger
+         & =T\mathcal D,
+         & \eta\mathcal D
+         & =\mathcal D\eta=\mathcal D,
+         & \eta^2
+         & =\Id .
+        \label{eq:mpotrans_kw}
+    \end{align}
+    The translation denoted by $T$ in Section~\ref{sec:asymex_kw} is $T^{-1}$
+    here. The dimension $d_{\mathcal D}=\sqrt2$ is not an integer, but its square
+    is.
+\end{example}
+
+\section{The rank density}
+\label{sec:mpoqca_rank_density}
+
+\begin{definition}[Open operators and rank density]%
+    \label{def:mpoqca_rank_density}
+    \lean{MPOTensor.openOp, MPOTensor.rankDensity}
+    \leanok
+    \uses{def:mpo_family}
+    The \emph{open operator} $A^{(n)}$ of an operator tensor $A$ with bond space
+    $\C^D$ acts on $\C^D\otimes(\C^d)^{\otimes n}$ and has the matrix elements
+    \begin{align}
+        \langle\alpha,\sigma|A^{(n)}|\beta,\tau\rangle
+         & =\bigl(A^{\sigma_1\tau_1}\cdots A^{\sigma_n\tau_n}\bigr)_{\alpha\beta}.
+        \label{eq:mpoqca_open}
+    \end{align}
+    The \emph{rank density} is
+    $\rho(A)=\inf_nd^{-n}\operatorname{rank}A^{(n)}$.
+\end{definition}
+
+\begin{theorem}[The rank density]%
+    \label{thm:mpoqca_rank_density}
+    \lean{MPOTensor.tendsto_openRank_div,
+        MPOTensor.rankDensity_mulTensor,
+        MPOTensor.rankDensity_eq_sum_of_forall_mpo_eq_sum,
+        MPOTensor.rankDensity_idTensor,
+        MPOTensor.IsMPUPos.rankDensity_mul_eq_one}
+    \leanok
+    \uses{def:mpoqca_rank_density}
+    The numbers $d^{-n}\operatorname{rank}A^{(n)}$ decrease to $\rho(A)$. For all
+    operator tensors, admissible or not:
+    \begin{enumerate}
+        \item $\rho(AB)=\rho(A)\rho(B)$ for the tensor $AB$ of the product of the
+              operators;
+        \item if the periodic operators of $B$ are the sums of those of
+              $C_1,\dots,C_r$ at every length, then
+              $\rho(B)=\sum_s\rho(C_s)$, so that $\rho$ depends only on the
+              periodic operators;
+        \item $\rho(\Id)=1$, and $\rho(U)\rho(U^\dagger)=1$ for a matrix product
+              unitary $U$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    One more site multiplies the rank by at most $d$. For the product, the sites
+    of $(AB)^{(n+k)}$ are divided into two parts. Factorizations of $A^{(k)}$ and
+    $B^{(n)}$ through their images on the two parts give the upper bound
+    $\operatorname{rank}(AB)^{(n+k)}\leq\operatorname{rank}A^{(k)}
+        \operatorname{rank}B^{(n)}$, and a matching lower bound up to the loss of
+    rank in the remaining parts of $A$ and $B$, which is of smaller order. For the
+    sum, the rank density of a block triangular tensor is the sum over the
+    diagonal blocks, and by the fundamental theorem for arbitrary tensors the
+    periodic operators determine the nonzero irreducible blocks. The last claims
+    follow.
+\end{proof}
+
+For the translation $\rho(T)=1/d$, and $\rho(T^\dagger)=d$. The rank density of a
+matrix product unitary measures the net transport of the automaton.
+
+\section{Strings that end}
+\label{sec:mpoqca_strings}
+
+\begin{definition}[Regular tensors]%
+    \label{def:mpoqca_regular}
+    \lean{MPOTensor.IsRegular, MPOTensor.HasVanishingDensity}
+    \leanok
+    \uses{def:mpo_family}
+    An operator tensor with the periodic operators $M_L$ has \emph{vanishing
+    density} if $d^{-L}\tr(M_L^\dagger M_L)\to0$. An admissible tensor $A$ with the
+    operators $O_L$ is \emph{regular} if $\sup_L\|O_L\|<\infty$, if its density
+    does not vanish, and if both $O_LO_L^\dagger$ and $O_L^\dagger O_L$ are sums
+    of the periodic operators of finitely many admissible tensors of nonvanishing
+    density.
+\end{definition}
+
+\begin{lemma}[Symmetry operators are regular]%
+    \label{lem:mpoqca_regular}
+    \lean{MPOTensor.IsMPOFusionUpToQCA.norm_mpo_le,
+        MPOTensor.IsMPOFusionUpToQCA.not_hasVanishingDensity,
+        MPOTensor.IsMPOFusionUpToQCA.isRegular,
+        MPOTensor.IsRegular.exists_mpo_eq_mul_mul}
+    \leanok
+    \uses{def:mpoqca_fusion,def:mpoqca_regular,def:mposym_pf_dimension}
+    Let the operators $O_a$ have fusion up to quantum cellular automata. Then
+    $\|O_a\|\leq d_a$, and every $O_a$ is regular. If $A$ is regular and $U,V$ are
+    matrix product unitaries, then $UAV$ has the periodic operators of a regular
+    tensor.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    The numbers $t_a=\|O_a\|$ satisfy
+    $t_a^2=\|O_a^\dagger O_a\|\leq\sum_cN_{a^*a}^ct_c$, which implies
+    $t_a\leq d_a$. The equations (\ref{eq:mpoqca_fusion}) give
+    $O_a^\dagger=O_{a^*}V_{a^*}$, so
+    \begin{align}
+        O_aO_a^\dagger
+         & =\sum_{c,j}U_{aa^*}^c(j)\,O_c\,V_{a^*},
+         & O_a^\dagger O_a
+         & =\sum_{c,j}V_a\,U_{a^*a}^c(j)\,O_c.
+        \label{eq:mpoqca_square}
+    \end{align}
+    Multiplication by a unitary with a matrix product inverse maps the operators
+    of an admissible tensor to those of an admissible tensor, with the same
+    Hilbert--Schmidt norms. The channel $c=e$ of $O_aO_a^\dagger$ is unitary and
+    has density one. If $O_a$ had vanishing density, then so would all its matrix
+    elements with open ends, since $O_a$ is irreducible, hence also those of
+    $O_aO_a^\dagger$ and of each of its irreducible blocks, because $O_a^\dagger$ is
+    bounded. This contradicts the channel $c=e$. So no $O_a$ has vanishing density,
+    and (\ref{eq:mpoqca_square}) shows that $O_a$ is regular.
+\end{proof}
+
+\begin{lemma}[The ends of a string]%
+    \label{lem:mpoqca_ends}
+    \lean{MPOTensor.IsRegular.exists_fixed,
+        MPOTensor.IsRegular.isLeftLocalized,
+        MPOTensor.IsLeftLocalized,
+        MPOTensor.IsLeftLocalized.exists_forall_openGram_add,
+        MPOTensor.IsRightLocalized,
+        MPOTensor.IsRegular.isLeftLocalized_daggerTensor}
+    \leanok
+    \uses{def:mpoqca_regular,def:mpoqca_rank_density}
+    Let $A$ be regular. There are positive definite matrices $X,Y$ with
+    \begin{align}
+        \sum_{ij}A^{ij}X(A^{ij})^\dagger & =d\,X,
+                                         & \sum_{ij}(A^{ij})^\dagger YA^{ij}
+                                         & =d\,Y,
+        \label{eq:mpoqca_fixed}
+    \end{align}
+    and a number $k$ such that $A^{(n)}(X\otimes\Id)A^{(n)\dagger}$ acts as the
+    identity on all sites except the first $k$, and
+    $A^{(n)\dagger}(Y\otimes\Id)A^{(n)}$ acts as the identity on all sites except
+    the last $k$, for every $n\geq k$. The remaining operators on the $k$ sites
+    and the bond space do not depend on $n$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    The open operators are bounded, because they are linear combinations of
+    periodic operators of slightly longer chains with a fixed operator at the
+    seam. Existence of $X$ and $Y$ is the Perron--Frobenius theorem; the
+    eigenvalue is $d$ because the operators are bounded and their density does not
+    vanish. Consider $X$ as a vector $x$ in the bond space of
+    $S=A\bar A$, the tensor of $O_LO_L^\dagger$, so that $\sum_iS^{ii}x=dx$. The
+    increments of $d^{-n}\sum_{|w|=n}\|S_wx\|^2$ are
+    $d^{-n-1}\sum_{w,i,j}\|S_w(S^{ij}x-\delta_{ij}x)\|^2$. The increments of a
+    bounded sequence are summable, so the vectors $S^{ij}x-\delta_{ij}x$ have
+    vanishing density. Every irreducible diagonal block of $S$ has nonvanishing
+    density, and in an irreducible tensor of nonvanishing density only the zero
+    vector has vanishing density. Therefore $S^{ij}x-\delta_{ij}x$ lies in the
+    part of the bond space on which $S$ is nilpotent, and
+    $S_wS^{ij}x=\delta_{ij}S_wx$ for all words $w$ of length at least $k$. This is
+    the first claim; the second follows for the adjoint tensor read from the
+    right.
+\end{proof}
+
+\begin{lemma}[The zigzag identity]%
+    \label{lem:mpoqca_zigzag}
+    \lean{MPOTensor.IsZigzag,
+        MPOTensor.exists_isZigzag,
+        MPOTensor.IsZigzag.ne_zero,
+        MPOTensor.IsZigzag.mul_rankDensity,
+        MPOTensor.IsZigzag.mulTensor,
+        MPOTensor.IsRegular.exists_stringEnds,
+        MPOTensor.IsRegular.rankDensity_pos,
+        MPOTensor.IsRegular.exists_rankDensity_eq_div}
+    \leanok
+    \uses{lem:mpoqca_ends,def:mpoqca_rank_density}
+    Let $A$ be regular with $X,Y$ as in Lemma~\ref{lem:mpoqca_ends}. There is a
+    number $\kappa\neq0$ with
+    \begin{align}
+        A^{(n)}\,(X\otimes\Id)\,A^{(n)\dagger}\,(Y\otimes\Id)\,A^{(n)}
+         & =\kappa\,A^{(n)}
+         &                                                             & \text{for all large }n,
+        \label{eq:mpoqca_zigzag}
+    \end{align}
+    and $\kappa\,\rho(A)=\tr(XY)$. In particular $\rho(A)>0$. Moreover
+    $d^m\rho(A)$ is an integer for some $m$. If $B$ satisfies
+    (\ref{eq:mpoqca_zigzag}) with $X',Y',\kappa'$, then the tensor of $AB$
+    satisfies it with $X\otimes X'$, $Y\otimes Y'$ and $\kappa\kappa'$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    By Lemma~\ref{lem:mpoqca_ends} the left side $Z^{(n)}$ of
+    (\ref{eq:mpoqca_zigzag}) can be opened at both ends: the string of $Z$ on
+    $n+m$ sites is the string of $Z$ on the first $n$ sites joined to that of $A$
+    on the last $m$, and also the string of $A$ on the first $n$ sites joined to
+    that of $Z$ on the last $m$. Since $A$ is irreducible, the words of $A$ span
+    the matrix algebra, and $Z^{(n)}=\kappa A^{(n)}$ by Schur's lemma, with
+    $\kappa$ independent of $n$. If $\kappa=0$, the matrix
+    $M=A^{(n)}(X\otimes\Id)A^{(n)\dagger}(Y\otimes\Id)$ has the square zero,
+    while $\tr M=d^n\tr(XY)>0$ by (\ref{eq:mpoqca_fixed}). So $\kappa\neq0$, and
+    $\kappa^{-1}M$ is an idempotent with the image of $A^{(n)}$. Its trace is the
+    rank, and $\kappa\operatorname{rank}A^{(n)}=d^n\tr(XY)$ for all large $n$.
+    For the product, the operators
+    $A^{(n)\dagger}(Y\otimes\Id)A^{(n)}$ and
+    $B^{(n)}(X'\otimes\Id)B^{(n)\dagger}$ act on different sites for large $n$
+    and commute.
+\end{proof}
+
+\section{Homogeneity of the index}
+\label{sec:mpoqca_index}
+
+\begin{theorem}[Homogeneity]%
+    \label{thm:mpoqca_homogeneity}
+    \lean{MPOTensor.IsRegular.rankDensity_mul_eq,
+        MPOTensor.exists_intertwiner,
+        MPOTensor.StringEnds.κ_mul_κ'_eq}
+    \leanok
+    \uses{lem:mpoqca_zigzag,thm:mpoqca_rank_density}
+    Let $A$ and $B$ be regular and let $C$ be a regular irreducible diagonal block
+    of the tensor of $AB$. Then
+    \begin{align}
+        \frac{\rho(C)}{\rho(C^\dagger)}
+         & =\frac{\rho(A)}{\rho(A^\dagger)}\cdot\frac{\rho(B)}{\rho(B^\dagger)}.
+        \label{eq:mpoqca_homogeneity}
+    \end{align}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    Let $\kappa_A$ and $\kappa_A'$ be the constants of
+    Lemma~\ref{lem:mpoqca_zigzag} for $A$ and for the adjoint tensor $\bar A$,
+    with the complex conjugate matrices $\bar X,\bar Y$. Then
+    $\kappa_A\rho(A)=\kappa_A'\rho(A^\dagger)=\tr(XY)$, so the claim is that
+    $\kappa/\kappa'$ is multiplicative. Let $W$ be the tensor of $AB$, with the
+    ends $X,Y$ and the constants $\kappa=\kappa_A\kappa_B$ and
+    $\kappa'=\kappa_A'\kappa_B'$, and let $X_C,Y_C$ be the ends of $C$. After
+    averaging over the sites near the ends, $X$ and $Y$ satisfy
+    (\ref{eq:mpoqca_fixed}).
+
+    The words $w$ of the block are $LW_wR_0=C_w$ for fixed matrices $L$ and
+    $R_0$. The averages of $W_wR_0X_CC_w^\dagger$ over the words of length $n$ are
+    bounded and have a limit point $TX_C$ with $LT=\Id$ and
+    $\sum_{|w|=n}W_wTX_CC_w^\dagger=d^nTX_C$. The case of equality in the
+    Cauchy--Schwarz inequality for the invariant forms $Y$ and $Y_C$ gives
+    $YW_wT=YTC_w$. In the same way there is $R$ with $RW_wX=C_wRX$ and $RT=\Id$.
+    By irreducibility $T^\dagger YT=s\,Y_C$ and $RXR^\dagger=x\,X_C$ with
+    $s,x\geq0$. Multiplication of the zigzag identity of $W$ by $Y$ and $T$ on the
+    right and by $R$ on the left gives
+    \begin{align}
+        \kappa\,s=x\,\kappa_C .
+        \label{eq:mpoqca_scalars}
+    \end{align}
+    The complex conjugate matrices $\bar T,\bar R$ intertwine the adjoint tensors
+    with the same real numbers $s,x$, so $\kappa's=x\kappa_C'$. If $s=0$, then
+    $YT=0$, and the zigzag identity shows that long words of $W$ annihilate $T$,
+    which contradicts $LT=\Id$. Hence $\kappa\kappa_C'=\kappa'\kappa_C$.
+\end{proof}
+
+\begin{theorem}[The index is multiplicative over all channels]%
+    \label{thm:mpoqca_index}
+    \lean{MPOTensor.IsMPOFusionUpToQCA.index_mul,
+        MPOTensor.IsMPOFusionUpToQCA.rankDensity_mul}
+    \leanok
+    \uses{thm:mpoqca_homogeneity,lem:mpoqca_regular,thm:mpoqca_rank_density}
+    Let the operators $O_a$ have fusion up to quantum cellular automata. For every
+    channel $U\,O_c$, $U=U_{ab}^c(j)$, of every product $O_aO_b$,
+    \begin{align}
+        \frac{\rho(U)}{\rho(U^\dagger)}\cdot\frac{\rho(O_c)}{\rho(O_c^\dagger)}
+         & =\frac{\rho(O_a)}{\rho(O_a^\dagger)}
+        \cdot\frac{\rho(O_b)}{\rho(O_b^\dagger)}.
+        \label{eq:mpoqca_index}
+    \end{align}
+    Moreover
+    $\rho(O_a)\rho(O_b)=\sum_{c,j}\rho(U_{ab}^c(j))\,\rho(O_c)$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    By Lemma~\ref{lem:mpoqca_regular} the operators $U\,O_c$ are those of regular
+    tensors, which are the irreducible diagonal blocks of the tensor of $O_aO_b$.
+    Theorem~\ref{thm:mpoqca_homogeneity} and Theorem~\ref{thm:mpoqca_rank_density}
+    give both claims.
+\end{proof}
+
+\section{Weak integrality}
+\label{sec:mpoqca_weak}
+
+\begin{theorem}[The dimension as a rank density]%
+    \label{thm:mpoqca_dimension}
+    \lean{MPOTensor.IsMPOFusionUpToQCA.perronFrobeniusDim_eq_sqrt,
+        MPOTensor.IsMPOFusionUpToQCA.sq_perronFrobeniusDim_eq}
+    \leanok
+    \uses{thm:mpoqca_index,def:mposym_pf_dimension}
+    Let the operators $O_a$ have fusion up to quantum cellular automata. Then
+    $d_a^2=\rho(O_a)\,\rho(O_a^\dagger)$ for every label $a$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    Let $t_a=\sqrt{\rho(O_a)\rho(O_a^\dagger)}>0$ and
+    $\iota_a=\sqrt{\rho(O_a)/\rho(O_a^\dagger)}$, so that
+    $\rho(O_a)=\iota_at_a$. Since $\rho(U)\rho(U^\dagger)=1$, equation
+    (\ref{eq:mpoqca_index}) reads $\rho(U)\,\iota_c=\iota_a\iota_b$, and
+    additivity becomes
+    $\iota_at_a\,\iota_bt_b=\sum_{c,j}\iota_a\iota_bt_c$. Hence
+    $t_at_b=\sum_cN_{ab}^ct_c$ and $t_e=1$. The dimensions are the only positive
+    character of a fusion ring.
+\end{proof}
+
+\begin{theorem}[Weak integrality]%
+    \label{thm:mpoqca_weak_integrality}
+    \lean{MPOTensor.IsMPOFusionUpToQCA.exists_nat_eq_sq_perronFrobeniusDim}
+    \leanok
+    \uses{thm:mpoqca_dimension,lem:mpoqca_zigzag}
+    Let the operators $O_a$ have fusion up to quantum cellular automata. Then
+    $d_a^2$ is an integer for every label $a$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    By Lemma~\ref{lem:mpoqca_zigzag} the number
+    $\rho(O_a)\rho(O_a^\dagger)$ is rational. The dimension $d_a$ is an eigenvalue
+    of an integral matrix, so $d_a^2$ is an algebraic integer.
+\end{proof}
+
+The next result restricts the space of one site.
+
+\begin{theorem}[The primes of the on-site dimension]%
+    \label{thm:mpoqca_primes}
+    \lean{MPOTensor.IsMPOFusionUpToQCA.dvd_of_odd_multiplicity}
+    \leanok
+    \uses{thm:mpoqca_weak_integrality,thm:mpoqca_index}
+    Let the operators $O_a$ have fusion up to quantum cellular automata on sites
+    of dimension $d$. If a prime $p$ divides $d_a^2$ to an odd power, then $p$
+    divides $d$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    Suppose that $p$ does not divide $d$, and let $v$ be the $p$-adic valuation.
+    For a matrix product unitary $U$ both $\rho(U)$ and $\rho(U)^{-1}$ are
+    integers divided by powers of $d$, so $v(\rho(U))=0$. By
+    (\ref{eq:mpoqca_index}) the integers
+    $f(a)=v(\rho(O_a))-v(\rho(O_a^\dagger))$ satisfy $f(a)+f(b)=f(c)$ for every
+    channel $c$ of $a\times b$. At a label $a$ where $f$ is maximal, a channel $c$
+    of $a\times a$ gives $2f(a)=f(c)\leq f(a)$, so $f\leq0$, and likewise
+    $f\geq0$. Hence $v(d_a^2)=2v(\rho(O_a))$ is even.
+\end{proof}
+
+\begin{example}[Ising symmetries need an even on-site dimension]%
+    \label{exm:mpoqca_ising}
+    \lean{KWExample.two_dvd_of_isingFusion}
+    \leanok
+    \uses{thm:mpoqca_primes,def:mpoqca_fusion}
+    If operators with the Ising fusion ring have fusion up to quantum cellular
+    automata, then $d$ is even, since $d_\sigma^2=2$. In particular no choice of
+    automata gives a Kramers--Wannier duality of the Ising type on a chain of
+    qutrits.
+\end{example}
+
+\begin{theorem}[Integrality without transport]%
+    \label{thm:mpoqca_integrality}
+    \lean{MPOTensor.IsMPOFusionUpToQCA.exists_nat_eq_perronFrobeniusDim}
+    \leanok
+    \uses{thm:mpoqca_index,lem:mpoqca_zigzag}
+    Let the operators $O_a$ have fusion up to quantum cellular automata, and let
+    $\rho(U_{ab}^c(j))=1$ for all channels. Then every $d_a$ is an integer.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    Now $\rho(O_a)\rho(O_b)=\sum_cN_{ab}^c\rho(O_c)$, so
+    $d_a=\rho(O_a)$. This number is rational and an algebraic integer.
+\end{proof}
+
+\begin{corollary}[Matrix product operator algebras on tensor product sites]%
+    \label{cor:mpoqca_strict}
+    \lean{MPOTensor.IsMPOFusionAlgebra.exists_nat_eq_perronFrobeniusDim}
+    \leanok
+    \uses{thm:mpoqca_integrality,def:mpo_fusion_algebra}
+    Let the periodic operators of finitely many admissible tensors satisfy
+    $O_aO_b=\sum_cN_{ab}^cO_c$, $O_a^\dagger=O_{a^*}$ and $O_e=\Id$ at every length
+    for a fusion ring $N$. Then every $d_a$ is an integer.
+\end{corollary}
+
+\begin{proof}
+    \leanok
+    All automata are the identity, with $\rho(\Id)=1$.
+\end{proof}
+
+By \cite[Theorem~8.33]{EtingofNikshychOstrik2005} a fusion category with integral
+dimensions is the category of representations of a finite-dimensional semisimple
+quasi-Hopf algebra. A noninvertible symmetry with an irrational dimension can thus
+be realized by matrix product operators on tensor product sites only with a net
+transport of quantum information.
+
+\begin{corollary}[Near-group symmetries]%
+    \label{cor:mpoqca_near_group}
+    \lean{MPOTensor.IsMPOFusionUpToQCA.nearGroup,
+        MPOTensor.IsMPOFusionUpToQCA.eq_zero_of_sq_eq_unit_add}
+    \leanok
+    \uses{thm:mpoqca_weak_integrality}
+    Let the operators $O_a$ have fusion up to quantum cellular automata. Let a
+    label satisfy $a\times a=\sum_{g\in G}g+n\,a$ with $n\in\N$, for a set $G$ of
+    labels of dimension one. Then $n=0$, or $d_a$ is an integer that divides
+    $|G|$ and $d_a^2=|G|+n\,d_a$. If $G=\{e\}$, then $n=0$: there is no Fibonacci
+    symmetry.
+\end{corollary}
+
+\begin{proof}
+    \leanok
+    The dimensions satisfy $d_a^2=|G|+n\,d_a$. If $n\neq0$, then
+    $d_a=(d_a^2-|G|)/n$ is rational by
+    Theorem~\ref{thm:mpoqca_weak_integrality}, and an algebraic integer, hence an
+    integer that divides $|G|$. For $|G|=1$ this gives $d_a=1$ and $n=0$.
+\end{proof}
+
+\section{Lattice translations}
+\label{sec:mpotrans_index}
+
+\begin{theorem}[The index for translations]%
+    \label{thm:mpotrans_index}
+    \lean{MPOTensor.rankDensity_of_mpo_eq_translation,
+        MPOTensor.IsMPOFusionUpToTranslation.exists_isMPOFusionUpToQCA,
+        MPOTensor.shiftIndex,
+        MPOTensor.IsMPOFusionUpToTranslation.shift_add_shiftIndex,
+        MPOTensor.IsMPOFusionUpToTranslation.shift_eq}
+    \leanok
+    \uses{def:mpotrans_fusion,thm:mpoqca_index}
+    The translation by $k$ sites has rank density $\rho(T^k)=d^{-k}$. Let the
+    operators $O_a$ have fusion up to translations, with $d\geq2$, and let
+    \begin{align}
+        \operatorname{ind}a
+         & =\tfrac12\log_d\frac{\rho(O_a^\dagger)}{\rho(O_a)}.
+        \label{eq:mpotrans_index_def}
+    \end{align}
+    Then $\operatorname{ind}a+\operatorname{ind}b=s_{ab}^c(j)+\operatorname{ind}c$
+    for every channel $T^{s_{ab}^c(j)}O_c$ of every product $O_aO_b$. In particular
+    $s_{ab}^c(j)$ does not depend on $j$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    The open operator of $T$ on one site has rank one, so $\rho(T)\leq1/d$, and
+    $\rho(T^\dagger)\leq d$ because the bond space has dimension $d$. Since
+    $\rho(T)\rho(T^\dagger)=1$, both are equalities. The rest is the logarithm of
+    (\ref{eq:mpoqca_index}).
+\end{proof}
+
+\begin{example}[The duality is half a translation]%
+    \label{exm:mpotrans_kw_index}
+    \lean{KWExample.shiftIndex_kwBlock_two}
+    \leanok
+    \uses{exm:mpotrans_kw,thm:mpotrans_index}
+    The Kramers--Wannier duality of Example~\ref{exm:mpotrans_kw} has
+    $\operatorname{ind}\mathcal D=-1/2$.
+\end{example}

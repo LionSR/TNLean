@@ -44,14 +44,6 @@ namespace MPOTensor
 
 variable {d D : ℕ} (U : MPOTensor d D)
 
-/-- Physical adjoint is an involution. This is the local algebraic involution underlying the
-output-layer reflection used in arXiv:1703.09188, Lemma `lemuisometry` (lines 545--557). -/
-@[simp] theorem physicalAdjointTensor_physicalAdjointTensor {α : Type*}
-    (U : MPTensor (α × α) (Fin D)) :
-    physicalAdjointTensor (physicalAdjointTensor U) = U := by
-  ext ⟨i, j⟩ a b
-  simp only [physicalAdjointTensor_apply, star_star]
-
 /-- Passing to the physical adjoint preserves the MPU property. The proof transposes the
 periodic unitarity equation from arXiv:1703.09188, equation `UisUnitary` (lines 327--335). -/
 theorem IsMPU.physicalAdjointTensor {α : Type*} [Fintype α] [DecidableEq α]
@@ -111,14 +103,5 @@ theorem sourceY₂_eq_sourceX₂_conjTranspose_mul_sourceCutM₂ :
     _ = (sourceX₂ U)ᴴ * (sourceX₂ U * sourceY₂ U) := by
       simp only [Matrix.mul_assoc]
     _ = _ := by rw [← sourceCutM₂_eq_sourceX₂_mul_sourceY₂]
-
-/-- The periodic MPO of the physical adjoint is the matrix conjugate transpose. This is the
-matrix-level form of the output-layer identity used in arXiv:1703.09188, Lemma `lemuisometry`
-(lines 545--557). -/
-theorem mpo_physicalAdjointTensor_eq_conjTranspose {α : Type*}
-    (U : MPTensor (α × α) (Fin D)) (N : ℕ) :
-    mpo (physicalAdjointTensor U) N = (mpo U N)ᴴ := by
-  ext σ τ
-  exact mpo_physicalAdjointTensor U N σ τ
 
 end MPOTensor

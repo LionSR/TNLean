@@ -257,7 +257,7 @@ notes, are in the QICLean repository and are published at
 - [`bmwshv17_fibonacci_projector_positive_length`](bmwshv17_fibonacci_projector_positive_length.tex) (local correction, resolved): Fibonacci String-Net: the Projector Identity at Positive Length
 - [`bmwshv17_ising_boundary_tensor_normalization`](bmwshv17_ising_boundary_tensor_normalization.tex) (local correction, resolved): Ising String-Net Operators: the Normalization of the $\sigma$ Tensor
 - [`bmwshv17_joint_block_left_inverse`](bmwshv17_joint_block_left_inverse.tex) (false source, resolved): Simultaneous Left Inverse of Injective Operator Blocks
-- [`inamura26_translation_scope`](inamura26_translation_scope.tex) (scope restriction, open): Weak Integrality for Translations Instead of Cellular Automata
+- [`inamura26_automata_scope`](inamura26_automata_scope.tex) (scope restriction, open): Weak Integrality for Matrix Product Symmetries and Matrix Product Automata
 - [`lmsvkl25_czy_associator`](lmsvkl25_czy_associator.tex) (false source, resolved): CZY fusion: associativity on the physical image
 - [`mrgscp22_pre_bialgebra_counit_scope`](mrgscp22_pre_bialgebra_counit_scope.tex) (scope restriction, resolved): Pre-Bialgebras of Matrix Product Operator Algebras: Existence of the Counit of the Fusion Coproduct
 - [`sun25_mpdo_symmetry_boundary_scope`](sun25_mpdo_symmetry_boundary_scope.tex) (scope restriction, resolved): Strong and Weak Symmetries of Matrix Product Density Operators: Arbitrary Commuting Boundaries

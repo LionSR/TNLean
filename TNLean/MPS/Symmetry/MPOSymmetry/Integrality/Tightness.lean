@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.OpenRank
-public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.TraceDecay
 
 /-!
 # Tightness from the Hilbert–Schmidt norms
@@ -67,6 +66,18 @@ theorem isNegligible_of_ne_zero [NeZero d] {C : MPOTensor d D} (hC : C.IsAdmissi
 section Frobenius
 
 open scoped Matrix.Norms.Frobenius
+
+/-- The Cauchy–Schwarz inequality for the trace of a product. -/
+theorem norm_trace_mul_le_frobenius {H : Type*} [Fintype H] (X Y : Matrix H H ℂ) :
+    ‖(X * Y).trace‖ ≤ ‖X‖ * ‖Y‖ := by
+  have hn : ∀ M : Matrix H H ℂ, ‖M‖ = Real.sqrt (∑ p : H × H, ‖M p.1 p.2‖ ^ 2) := fun M => by
+    rw [Matrix.frobenius_norm_def, ← Real.sqrt_eq_rpow, Fintype.sum_prod_type]
+    simp
+  rw [← Matrix.frobenius_norm_transpose Y, hn, hn]
+  refine le_trans ?_ (Real.sum_mul_le_sqrt_mul_sqrt _ _ _)
+  simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, ← Fintype.sum_prod_type',
+    Matrix.transpose_apply]
+  exact (norm_sum_le _ _).trans (Finset.sum_le_sum fun p _ => norm_mul_le _ _)
 
 /-- The energies of the unit vectors sum to the squared Frobenius norms of the words. -/
 theorem sum_wordEnergy_single (C : MPOTensor d D) (n : ℕ) :

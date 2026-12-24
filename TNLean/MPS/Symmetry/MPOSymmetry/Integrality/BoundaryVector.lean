@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.ExtremalEigenvalue
+public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.LeftCanonicalGauge
 public import TNLean.MPS.FundamentalTheorem.Arbitrary.RankDensity
 
 /-!
@@ -44,6 +44,9 @@ open scoped Matrix
 namespace MPOTensor
 
 variable {d D : ℕ}
+
+/-- The partial trace `∑_i A^{ii}` of an operator tensor over the physical indices. -/
+def physicalTrace (A : MPOTensor d D) : Matrix (Fin D) (Fin D) ℂ := ∑ i, A (i, i)
 
 /-- The sum of the squared norms of `S_w x` over the words `w` of length `n`. -/
 noncomputable def wordEnergy (S : MPOTensor d D) (x : Fin D → ℂ) (n : ℕ) : ℝ :=
