@@ -150,6 +150,7 @@
   },
   {
    "id": "docs/paper-gaps/hastings07_filtered_part_localization.tex",
+   "repo": "QICLean",
    "kind": "local-correction",
    "status": "resolved",
    "paper": "hastings",
