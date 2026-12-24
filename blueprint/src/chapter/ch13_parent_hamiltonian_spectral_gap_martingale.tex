@@ -2988,7 +2988,8 @@ lengths that are not multiples of the period.
 \begin{lemma}[The boundary map of primitive sectors]
     \label{thm:primitive_sector_form}
     \lean{MPSTensor.exists_sector_form,
-        MPSTensor.groundSpaceMap_eq_sum_sectors}
+        MPSTensor.groundSpaceMap_eq_sum_sectors,
+        MPSTensor.evalWord_mul_eq_of_block_intertwine}
     \leanok
     \uses{def:primitive_mps,def:ground_space_map_es}
     Let $(B_j)$ be a finite family of pairwise gauge-phase inequivalent
@@ -3004,7 +3005,8 @@ lengths that are not multiples of the period.
     If moreover $\sum_jV_jV_j^\dagger=\Id$ and the words of a tensor $A$ on an
     interval act on the sectors as words of length $N$ of the $B_j$, then the
     boundary map of $A$ on that interval is
-    $X\mapsto\sum_j\Gamma_N^{B_j}(V_j^\dagger XV_j)$.
+    $X\mapsto\sum_j\Gamma_N^{B_j}(V_j^\dagger XV_j)$. This applies to intervals
+    of length $NL$ when $A^wV_j=V_jB_j^w$ for every word $w$ of length $L$.
 \end{lemma}
 
 \begin{proof}
@@ -3017,7 +3019,8 @@ lengths that are not multiples of the period.
     spectral radius less than one. The form is positive definite on a
     finite-dimensional space, so convergence in operator norm is convergence
     with a relative error. The last assertion inserts
-    $\sum_jV_jV_j^\dagger=\Id$ into the trace.
+    $\sum_jV_jV_j^\dagger=\Id$ into the trace; moving $V_j$ through the $N$
+    consecutive factors of length $L$ gives the case of blocked words.
 \end{proof}
 
 \begin{lemma}[Decay of the projection defect for primitive sectors]
