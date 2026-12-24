@@ -32,16 +32,19 @@ support; the key identity is
 Here the average is defined from the comultiplication of the integral, with
 no choice of Sweedler decomposition, at every positive chain length `n`.
 The weak-Hopf data supply the ingredients of the boundary average: adjoint
-closure of the boundary range, the normalized boundary family obtained from
-\(\Delta(\Omega)\), and unit support. For an MPS compatible with the MPO in
-the sense of GLM23 `eq:compatible` and injective after blocking some number
-of sites, this gives
+closure of the boundary range and the normalized boundary family obtained from
+\(\Delta(\Omega)\). For an MPS compatible with the MPO in the sense of GLM23
+`eq:compatible`, with no injectivity assumption, this gives
 \[
-  E_n(P_n)=P_n,\qquad E_n(I)=Q_n,\qquad E_n(I-P_n)=Q_n-P_n,
+  E_n(P_n)=Q_nP_n=P_nQ_n,\qquad E_n(I)=Q_n,\qquad Q_n=\rho_n(1).
 \]
-with \(Q_n=\rho_n(1)\). The literal average of the parent term \(I-P_n\) is
-therefore \(Q_n-P_n\), while the ambient complement \(I-E_n(P_n)\) is the
-original parent term \(I-P_n\); the latter is nonzero when \(d^n>D^2\).
+So \(E_n(P_n)\) is a Hermitian projection of trace \(\operatorname{tr}(Q_nP_n)\),
+and the symmetrized parent \(I-E_n(P_n)\) commutes with the MPO and is nonzero
+when \(d^n>D^2\). It projects onto the MPS support, \(E_n(P_n)=P_n\), exactly
+when the represented unit fixes the support. This file proves that it does for
+one block injective after blocking some number of sites; then
+\(E_n(I-P_n)=Q_n-P_n\) and \(I-E_n(P_n)=I-P_n\). Several blocks are treated in
+`TNLean.MPS.Symmetry.MPOSymmetry.ParentHamiltonian.WeakHopfBlockInjective`.
 
 The unit-support step \(Q_nP_n=P_n\) uses \(Q_n=I\) only at length one,
 where the physical representation is unital. The boundaries whose vectors
@@ -210,7 +213,7 @@ theorem rep_one_mulVec_snoc (hn : 0 < n) {v : (Fin (n + 1) → Fin d) → ℂ}
 
 /-- Setting the first site to `j` moves the letter \(A^j\) to the right of
 the boundary: \(\Gamma_{n+1}(Z)(j\sigma)=\Gamma_n(ZA^j)(\sigma)\). -/
-private theorem groundSpaceMap_cons (A : MPSTensor d Dₐ) (Z : Matrix (Fin Dₐ) (Fin Dₐ) ℂ)
+theorem groundSpaceMap_cons (A : MPSTensor d Dₐ) (Z : Matrix (Fin Dₐ) (Fin Dₐ) ℂ)
     (j : Fin d) (σ : Fin n → Fin d) :
     MPSTensor.groundSpaceMap A (n + 1) Z (Fin.cons j σ) =
       MPSTensor.groundSpaceMap A n (Z * A j) σ := by
@@ -371,66 +374,113 @@ theorem toEuclideanLin_rep_one_comp_starProjection {A : MPSTensor d Dₐ}
   simpa only [MPSTensor.mpvWithBoundary_eq_groundSpaceMap] using
     W.rep_one_mulVec_mpvWithBoundary h hInj X hn
 
+/-- The support projection commutes with every represented element. -/
+private theorem commute_starProjection_rep {A : MPSTensor d Dₐ}
+    (h : IsBoundaryCompatible W.tensor A) (hn : 0 < n) (x : H) :
+    Commute (((MPSTensor.groundSpace A n).map (WithLp.linearEquiv 2 ℂ
+        _).symm.toLinearMap).starProjection.toLinearMap) (Matrix.toEuclideanLin (W.rep n x)) := by
+  have hc := h.map_groundSpace_starProjection_commute_mpoWithBoundary hn
+    (fun Z ↦ let ⟨Z', hZ'⟩ := W.exists_conjTranspose_mpoWithBoundary_eq Z; ⟨Z', hZ' n⟩)
+    (W.boundary x)
+  rwa [NonunitalWeakHopfRepresentation.mpoWithBoundary_boundary] at hc
+
+/-- The weak-Hopf average of the support projection of a compatible MPS is
+\(E_n(P_n)=Q_nP_n\) at every positive length, for every state tensor: no
+injectivity is assumed. Since \(Q_n\) and \(P_n\) commute, this is the
+projection onto the vectors of the MPS support fixed by the represented unit.
+Source: GLM23 Appendix B, lines 2463--2466. -/
+theorem weakHopfAverage_starProjection_eq_rep_one_mul {A : MPSTensor d Dₐ}
+    (h : IsBoundaryCompatible W.tensor A) (hn : 0 < n) :
+    W.weakHopfAverage n (((MPSTensor.groundSpace A n).map (WithLp.linearEquiv 2 ℂ
+        _).symm.toLinearMap).starProjection.toLinearMap) = Matrix.toEuclideanLin (W.rep n 1) *
+            (((MPSTensor.groundSpace A n).map (WithLp.linearEquiv 2 ℂ
+        _).symm.toLinearMap).starProjection.toLinearMap) := by
+  let 𝓡 := Coalgebra.Repr.arbitrary ℂ W.integral
+  rw [← W.weakHopfAverage_one hn, W.weakHopfAverage_eq_sum 𝓡, W.weakHopfAverage_eq_sum 𝓡,
+    Finset.sum_mul]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [mul_one, mul_assoc, (W.commute_starProjection_rep h hn _).eq, ← mul_assoc]
+
+/-- The weak-Hopf average fixes the MPS support projection,
+\(E_n(P_n)=P_n\), exactly when the represented unit fixes every boundary
+vector of the MPS. Source: GLM23 Appendix B, lines 2463--2466. -/
+theorem weakHopfAverage_starProjection_eq_self_iff {A : MPSTensor d Dₐ}
+    (h : IsBoundaryCompatible W.tensor A) (hn : 0 < n) :
+    W.weakHopfAverage n (((MPSTensor.groundSpace A n).map (WithLp.linearEquiv 2 ℂ
+        _).symm.toLinearMap).starProjection.toLinearMap) =
+            (((MPSTensor.groundSpace A n).map (WithLp.linearEquiv 2 ℂ
+        _).symm.toLinearMap).starProjection.toLinearMap) ↔
+      ∀ X : Matrix (Fin Dₐ) (Fin Dₐ) ℂ, W.rep n 1 *ᵥ MPSTensor.mpvWithBoundary A X =
+        (MPSTensor.mpvWithBoundary A X : (Fin n → Fin d) → ℂ) := by
+  rw [W.weakHopfAverage_starProjection_eq_rep_one_mul h hn]
+  simp only [MPSTensor.mpvWithBoundary_eq_groundSpaceMap]
+  constructor
+  · intro hQ X
+    let v : EuclideanSpace ℂ (Fin n → Fin d) :=
+      (WithLp.linearEquiv 2 ℂ _).symm (MPSTensor.groundSpaceMap A n X)
+    have hv : ((MPSTensor.groundSpace A n).map (WithLp.linearEquiv 2 ℂ
+        _).symm.toLinearMap).starProjection v = v :=
+      Submodule.starProjection_eq_self_iff.mpr
+        ((MPSTensor.mem_map_groundSpace_iff A n _).mpr ⟨X, rfl⟩)
+    have hQv : Matrix.toEuclideanLin (W.rep n 1)
+        (((MPSTensor.groundSpace A n).map (WithLp.linearEquiv 2 ℂ
+        _).symm.toLinearMap).starProjection v) =
+            ((MPSTensor.groundSpace A n).map (WithLp.linearEquiv 2 ℂ
+        _).symm.toLinearMap).starProjection v :=
+      LinearMap.congr_fun hQ v
+    rw [hv] at hQv
+    exact congrArg (WithLp.linearEquiv 2 ℂ (MPSTensor.NSiteSpace (Fin d) n)) hQv
+  · intro hQ
+    refine LinearMap.ext fun ψ ↦
+      (WithLp.linearEquiv 2 ℂ (MPSTensor.NSiteSpace (Fin d) n)).injective ?_
+    obtain ⟨X, hX⟩ := (MPSTensor.mem_map_groundSpace_iff A n _).mp
+      (Submodule.starProjection_apply_mem ((MPSTensor.groundSpace A n).map (WithLp.linearEquiv 2 ℂ
+        _).symm.toLinearMap) ψ)
+    change W.rep n 1 *ᵥ WithLp.linearEquiv 2 ℂ (MPSTensor.NSiteSpace (Fin d) n)
+        (Submodule.starProjection _ ψ) =
+      WithLp.linearEquiv 2 ℂ (MPSTensor.NSiteSpace (Fin d) n) (Submodule.starProjection _ ψ)
+    rw [← hX]
+    exact hQ X
+
 /-- The weak-Hopf average fixes the MPS support projection of a compatible
 MPS injective after blocking: \(E_n(P_n)=P_n\) at every positive length.
-
-Adjoint closure of the boundary range, the normalized boundary family, and
-the unit support \(Q_nP_n=P_n\) are all derived from the weak-Hopf data.
-This is the projection claim of GLM23 Appendix B, lines 2463--2466, for an
-MPS compatible with the MPO as in `eq:compatible`; the consequences
-Hermiticity and \(\operatorname{tr}E_n(P_n)=\operatorname{tr}(Q_nP_n)\)
-follow below. -/
+This is the projection claim of GLM23 Appendix B, lines 2463--2466, for one
+injective block; several blocks are treated in
+`TNLean.MPS.Symmetry.MPOSymmetry.ParentHamiltonian.WeakHopfBlockInjective`. -/
 theorem weakHopfAverage_starProjection {A : MPSTensor d Dₐ}
     (h : IsBoundaryCompatible W.tensor A) (hInj : Kraus.IsNBlkInjective A L) (hn : 0 < n) :
-    W.weakHopfAverage n ((MPSTensor.groundSpace A n).map (WithLp.linearEquiv 2 ℂ
-        _).symm.toLinearMap).starProjection.toLinearMap =
-      ((MPSTensor.groundSpace A n).map (WithLp.linearEquiv 2 ℂ
-          _).symm.toLinearMap).starProjection.toLinearMap := by
-  let 𝓡 := Coalgebra.Repr.arbitrary ℂ W.integral
-  have hstar : ∀ Z : Matrix (Fin D) (Fin D) ℂ, ∃ Z' : Matrix (Fin D) (Fin D) ℂ,
-      (mpoWithBoundary W.tensor Z n)ᴴ = mpoWithBoundary W.tensor Z' n := by
-    intro Z
-    obtain ⟨Z', hZ'⟩ := W.exists_conjTranspose_mpoWithBoundary_eq Z
-    exact ⟨Z', hZ' n⟩
-  calc W.weakHopfAverage n ((MPSTensor.groundSpace A n).map (WithLp.linearEquiv 2 ℂ
-      _).symm.toLinearMap).starProjection.toLinearMap
-      = (∑ i ∈ 𝓡.index, Matrix.toEuclideanLin (W.rep n (𝓡.left i)) *
-          Matrix.toEuclideanLin (W.rep n (W.pullThrough (𝓡.right i)))) *
-          ((MPSTensor.groundSpace A n).map (WithLp.linearEquiv 2 ℂ
-              _).symm.toLinearMap).starProjection.toLinearMap := by
-        rw [W.weakHopfAverage_eq_sum 𝓡, Finset.sum_mul]
-        refine Finset.sum_congr rfl fun i _ ↦ ?_
-        have hc := h.map_groundSpace_starProjection_commute_mpoWithBoundary hn hstar
-          (W.boundary (W.pullThrough (𝓡.right i)))
-        rw [NonunitalWeakHopfRepresentation.mpoWithBoundary_boundary] at hc
-        rw [mul_assoc, hc.eq, ← mul_assoc]
-    _ = W.weakHopfAverage n 1 *
-          ((MPSTensor.groundSpace A n).map (WithLp.linearEquiv 2 ℂ
-              _).symm.toLinearMap).starProjection.toLinearMap := by
-        rw [W.weakHopfAverage_eq_sum 𝓡]
-        simp only [mul_one]
-    _ = ((MPSTensor.groundSpace A n).map (WithLp.linearEquiv 2 ℂ
-        _).symm.toLinearMap).starProjection.toLinearMap := by
-        rw [W.weakHopfAverage_one hn]
-        exact W.toEuclideanLin_rep_one_comp_starProjection h hInj hn
+    W.weakHopfAverage n (((MPSTensor.groundSpace A n).map (WithLp.linearEquiv 2 ℂ
+        _).symm.toLinearMap).starProjection.toLinearMap) =
+            (((MPSTensor.groundSpace A n).map (WithLp.linearEquiv 2 ℂ
+        _).symm.toLinearMap).starProjection.toLinearMap) :=
+  (W.weakHopfAverage_starProjection_eq_self_iff h hn).mpr
+    fun X ↦ W.rep_one_mulVec_mpvWithBoundary h hInj X hn
 
-/-- The averaged support projection is Hermitian and has trace
+/-- The averaged support projection is a Hermitian projection and has trace
 \(\operatorname{tr}(Q_nP_n)\), as asserted in GLM23 Appendix B,
-lines 2463--2466. -/
+lines 2463--2466, for every compatible state tensor. -/
 theorem isSymmetricProjection_weakHopfAverage_starProjection {A : MPSTensor d Dₐ}
-    (h : IsBoundaryCompatible W.tensor A) (hInj : Kraus.IsNBlkInjective A L) (hn : 0 < n) :
-    (W.weakHopfAverage n
-        ((MPSTensor.groundSpace A n).map (WithLp.linearEquiv 2 ℂ
-            _).symm.toLinearMap).starProjection.toLinearMap).IsSymmetricProjection ∧
+    (h : IsBoundaryCompatible W.tensor A) (hn : 0 < n) :
+    (W.weakHopfAverage n (((MPSTensor.groundSpace A n).map (WithLp.linearEquiv 2 ℂ
+        _).symm.toLinearMap).starProjection.toLinearMap)).IsSymmetricProjection ∧
       LinearMap.trace ℂ _ (W.weakHopfAverage n
-          ((MPSTensor.groundSpace A n).map (WithLp.linearEquiv 2 ℂ
-              _).symm.toLinearMap).starProjection.toLinearMap) =
+          (((MPSTensor.groundSpace A n).map (WithLp.linearEquiv 2 ℂ
+        _).symm.toLinearMap).starProjection.toLinearMap)) =
         LinearMap.trace ℂ _ (Matrix.toEuclideanLin (W.rep n 1) ∘ₗ
-          ((MPSTensor.groundSpace A n).map (WithLp.linearEquiv 2 ℂ
-              _).symm.toLinearMap).starProjection.toLinearMap) := by
-  rw [W.weakHopfAverage_starProjection h hInj hn,
-    W.toEuclideanLin_rep_one_comp_starProjection h hInj hn]
-  exact ⟨Submodule.isSymmetricProjection_starProjection _, rfl⟩
+            (((MPSTensor.groundSpace A n).map (WithLp.linearEquiv 2 ℂ
+        _).symm.toLinearMap).starProjection.toLinearMap)) := by
+  rw [W.weakHopfAverage_starProjection_eq_rep_one_mul h hn]
+  have hQ : (Matrix.toEuclideanLin (W.rep n 1)).IsSymmetricProjection :=
+    ⟨by
+      rw [IsIdempotentElem, Module.End.mul_eq_comp, ← Matrix.toEuclideanLin_mul,
+        W.rep_one_mul_self hn],
+      Matrix.isSymmetric_toEuclideanLin_iff.mpr (W.rep_one_isHermitian n)⟩
+  have hP := Submodule.isSymmetricProjection_starProjection
+      ((MPSTensor.groundSpace A n).map (WithLp.linearEquiv 2 ℂ
+        _).symm.toLinearMap)
+  have hc := (W.commute_starProjection_rep h hn 1).symm
+  exact ⟨⟨hQ.isIdempotentElem.mul_of_commute hc hP.isIdempotentElem,
+    hQ.isSymmetric.mul_of_commute hP.isSymmetric hc⟩, rfl⟩
 
 /-! ### The averages for the matrix of the canonical parent -/
 
@@ -467,34 +517,49 @@ theorem one_sub_weakHopfAverage_starProjection_eq_toEuclideanLin_toMatrix'_paren
 
 /-- The symmetrized parent term \(I-E_n(P_n)\) is nonzero when
 \(d^n>D^2\), the nonvanishing claim of GLM23 Appendix B, lines 2453--2466,
-for the ambient complement. -/
+for the ambient complement and for every compatible state tensor. -/
 theorem one_sub_weakHopfAverage_starProjection_ne_zero {A : MPSTensor d Dₐ}
-    (h : IsBoundaryCompatible W.tensor A) (hInj : Kraus.IsNBlkInjective A L) (hn : 0 < n)
-    (hDim : d ^ n > Dₐ ^ 2) :
-    1 - W.weakHopfAverage n ((MPSTensor.groundSpace A n).map (WithLp.linearEquiv 2 ℂ
-        _).symm.toLinearMap).starProjection.toLinearMap ≠ 0 := by
-  rw [W.one_sub_weakHopfAverage_starProjection_eq_toEuclideanLin_toMatrix'_parentInteraction
-    h hInj hn]
-  exact fun h0 ↦ MPSTensor.toMatrix'_parentInteraction_ne_zero A n (by simpa using hDim)
-    (Matrix.toEuclideanLin.injective (h0.trans (map_zero _).symm))
+    (h : IsBoundaryCompatible W.tensor A) (hn : 0 < n) (hDim : d ^ n > Dₐ ^ 2) :
+    1 - W.weakHopfAverage n (((MPSTensor.groundSpace A n).map (WithLp.linearEquiv 2 ℂ
+        _).symm.toLinearMap).starProjection.toLinearMap) ≠ 0 := by
+  rw [W.weakHopfAverage_starProjection_eq_rep_one_mul h hn, sub_ne_zero]
+  intro h1
+  have hP : (1 : Module.End ℂ (EuclideanSpace ℂ (Fin n → Fin d))) =
+      (((MPSTensor.groundSpace A n).map (WithLp.linearEquiv 2 ℂ
+        _).symm.toLinearMap).starProjection.toLinearMap) := by
+    conv_rhs => rw [← one_mul (((MPSTensor.groundSpace A n).map (WithLp.linearEquiv 2 ℂ
+        _).symm.toLinearMap).starProjection.toLinearMap), h1, mul_assoc,
+      (Submodule.isSymmetricProjection_starProjection
+          ((MPSTensor.groundSpace A n).map (WithLp.linearEquiv 2 ℂ
+        _).symm.toLinearMap)).isIdempotentElem.eq,
+      ← h1]
+  refine MPSTensor.toMatrix'_parentInteraction_ne_zero A n (by simpa using hDim)
+    (Matrix.toEuclideanLin.injective ?_)
+  rw [MPSTensor.toEuclideanLin_toMatrix'_parentInteraction, Submodule.starProjection_orthogonal',
+    map_zero]
+  exact sub_eq_zero.mpr hP
 
 /-- The symmetrized parent term commutes with every boundary operator of the
-representation, at every positive length. -/
+representation, at every positive length and for every compatible state tensor.
+Source: GLM23, Section 5, lines 1276--1320. -/
 theorem commute_one_sub_weakHopfAverage_mpoWithBoundary {A : MPSTensor d Dₐ}
-    (h : IsBoundaryCompatible W.tensor A) (hInj : Kraus.IsNBlkInjective A L) (hn : 0 < n)
+    (h : IsBoundaryCompatible W.tensor A) (hn : 0 < n)
     (X : Matrix (Fin D) (Fin D) ℂ) :
-    Commute (1 - W.weakHopfAverage n ((MPSTensor.groundSpace A n).map (WithLp.linearEquiv 2 ℂ
-        _).symm.toLinearMap).starProjection.toLinearMap)
+    Commute (1 - W.weakHopfAverage n (((MPSTensor.groundSpace A n).map (WithLp.linearEquiv 2 ℂ
+        _).symm.toLinearMap).starProjection.toLinearMap))
       (Matrix.toEuclideanLin (mpoWithBoundary W.tensor X n)) := by
-  rw [W.one_sub_weakHopfAverage_starProjection_eq_toEuclideanLin_toMatrix'_parentInteraction
-    h hInj hn]
-  have hc := MPSTensor.commute_toMatrix'_parentInteraction_of_starAlgebra_invariant A
-    (StarAlgebra.adjoin ℂ (Set.range (fun Y ↦ mpoWithBoundary W.tensor Y n)))
-    (h.map_groundSpace_invariant_boundaryStarAlgebra hn fun Z ↦
-      let ⟨Z', hZ'⟩ := W.exists_conjTranspose_mpoWithBoundary_eq Z
-      ⟨Z', hZ' n⟩)
-    (StarAlgebra.subset_adjoin ℂ _ ⟨X, rfl⟩)
+  have : FiniteDimensional ℂ H :=
+    have : Module.Finite ℂ (Module.Dual ℂ H) :=
+      Module.Finite.of_injective
+        (W.virt.toLinearMap ∘ₗ (WithConv.linearEquiv ℂ (H →ₗ[ℂ] ℂ)).symm.toLinearMap)
+        (W.virt_injective.comp (WithConv.linearEquiv ℂ (H →ₗ[ℂ] ℂ)).symm.injective)
+    Module.finite_dual_iff ℂ |>.mp this
+  obtain ⟨x, hx⟩ := exists_weakHopfRep_eq_mpoWithBoundary W.phys W.virt X
+  rw [show mpoWithBoundary W.tensor X n = W.rep n x from hx n,
+    W.weakHopfAverage_starProjection_eq_rep_one_mul h hn]
+  refine (Commute.one_left _).sub_left (Commute.mul_left ?_ (W.commute_starProjection_rep h hn x))
   rw [commute_iff_eq, Module.End.mul_eq_comp, Module.End.mul_eq_comp,
-    ← Matrix.toEuclideanLin_mul, ← Matrix.toEuclideanLin_mul, hc.eq]
+    ← Matrix.toEuclideanLin_mul, ← Matrix.toEuclideanLin_mul, ← W.rep_mul hn, ← W.rep_mul hn,
+    one_mul, mul_one]
 
 end MPOTensor.WeakHopfRepresentation

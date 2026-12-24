@@ -46,11 +46,9 @@ intervals `[p, r)` (`4 ℓ < r - p`) at the tightened `1 / 10000` calibration of
 This supports ALVV, arXiv:1602.08828v2, Theorems `t:aisgaplessefficient` (lines 1424–1437) and
 `t:alg2` (lines 1869–1878).
 
-**Scope restriction (long intervals, running time, and lower-estimate convention):** long intervals
-satisfy `4 ℓ < r - p`, computational running time is outside scope, and soft-truncation centers
-satisfy the one-sided lower-estimate convention `e_j - 10 ≤ pc_j ≤ e_j`. See
-`docs/paper-gaps/alvv16_efficient_low_density_agsp.tex` and
-`docs/paper-gaps/alvv16_low_energy_family_scope.tex`.
+The condition `4 ℓ < r - p` is removed, and the one-sided centres `e_j - 10 ≤ pc_j ≤ e_j` of
+Definition `def:soft-trunc` (lines 1178–1187) are eliminated from the statement, in
+`TNLean.MPS.AreaLaw.ALVV.exists_regional_improving_mpo_family`.
 -/
 
 @[expose] public section
@@ -136,7 +134,8 @@ def IsSoftLDLongIntervalWordFamily {L q : ℕ} (hq : 2 ≤ q) (w etaMax : ℝ)
 
 /-! ## Per-cutoff window bracketing and word-power viability -/
 
-private lemma spectralSpanLE_eq_bot_of_lt_minEigenvalue {ι : Type*} [Fintype ι] [DecidableEq ι]
+/-- Below the least eigenvalue the low-energy space is zero. -/
+theorem spectralSpanLE_eq_bot_of_lt_minEigenvalue {ι : Type*} [Fintype ι] [DecidableEq ι]
     [Nonempty ι] {H : Matrix ι ι ℂ} (hH : H.IsHermitian) {c : ℝ}
     (hc : c < minEigenvalue hH) :
     Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues c = ⊥ := by

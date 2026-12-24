@@ -2085,13 +2085,23 @@ The finite-leaf estimates below follow the charge-energy argument in
 % Source: 06-transport.tex, Proposition 7.4, lines 377--434, applied in
 % 08-scanner.tex, lines 83--154.
 % Revision: adc7f1241b42e322a6451854ab7e4b4c146bf78a.
-\begin{definition}[The finite-family transport bound]
-    \label{def:al_scan_finite_family_transport_bound}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.FiniteFamilyTransportBound}
+\begin{lemma}[The finite-family transport bound]
+    \label{thm:al_scan_finite_family_transport_bound}
+    \lean{TensorPower.ReplicaTransport.transport_finite_family_explicit,
+        TensorPower.ReplicaTransport.transportThreshold_eq,
+        TensorPower.ReplicaTransport.transportEntropyConst_eq,
+        TensorPower.ReplicaTransport.transportEnergyConst_eq}
     \leanok
     \uses{def:al_scan_actual_fill_transport,def:al_scan_actual_charge_data}
-    Real numbers $c_0,C_{\mathrm{ent}},e_{\mathrm{ent}},C_{\mathrm{en}},e_{\mathrm{en}}$
-    satisfy the \emph{finite-family transport bound} if the following holds.
+    Set
+    \begin{align}
+        c_0         & =\tfrac18,                               &
+        C_{\rm ent} & =200000,                                 &
+        e_{\rm ent} & =2, \notag                                 \\
+        C_{\rm en}  & =3\bigl(18\pi^2+6144\,e^{\pi^2+1}\bigr), &
+        e_{\rm en}  & =4.
+        \label{eq:area_law_transport_explicit_values}
+    \end{align}
     Let $V$ be a finite set of sites with local dimensions $n_v\ge1$, let
     $K\in\mathbb N$, and let $\mathscr D_j$, for $j$ in a finite index set,
     be admissible transport data on $V$ with $K$ bands. Let $E_i$, for $i$
@@ -2162,27 +2172,19 @@ The finite-leaf estimates below follow the charge-energy argument in
         -\log N_{j,k,\mathrm{pre}}(p_1)^2.
         \label{eq:al_scan_transport_int_bound}
     \end{align}
-
-    The condition involves only the five constants: it quantifies over
-    every such family, and no domain, Hamiltonian, state or cut enters it.
-\end{definition}
+\end{lemma}
+\begin{proof}\leanok
+    This is \cite[Proposition~7.4]{OpenAI2026AreaLaw} for a finite family.
+\end{proof}
 
 \begin{lemma}[Common step errors for all scan rounds]
     \label{thm:al_scan_actual_round_transport}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.actualRounds_transport_planeDomainGraph_of_finiteFamilyTransportBound,
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.actualRounds_transport_planeDomainGraph,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.actualRoundHistory_length_add_one_le,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.actualRoundData_isAdmissible,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.actualRoundData_logDim_move_le,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_finiteFamilyTransportBound}
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.actualRoundData_logDim_move_le}
     \leanok
-    \uses{def:al_scan_actual_round_family,def:al_scan_actual_energy_terms,def:al_scan_physical_dimension_cap,def:al_scan_finite_family_transport_bound}
-    There exist real constants
-    $c_0,C_{\mathrm{ent}},e_{\mathrm{ent}},C_{\mathrm{en}},e_{\mathrm{en}}$,
-    with $c_0>0$, satisfying the finite-family transport bound of
-    Definition~\ref{def:al_scan_finite_family_transport_bound}. For any such
-    constants, the following holds; it is the finite-family transport bound
-    specialized to the round family of one scanner.
-
+    \uses{def:al_scan_actual_round_family,def:al_scan_actual_energy_terms,def:al_scan_physical_dimension_cap,thm:al_scan_finite_family_transport_bound}
     Let $\Lambda,T\subset\mathbb Z^2$ be finite with $T\ne\varnothing$,
     $q,R_{\mathrm{int}}\in\mathbb N$ with $q\ge1$, and $J\in\mathbb R$.
     Let $H=\sum_i h_i$ be a local Hamiltonian of range
@@ -2267,11 +2269,10 @@ The finite-leaf estimates below follow the charge-energy argument in
 \begin{lemma}[Integrated entropy over all scan rounds]
     \label{thm:al_scan_actual_round_entropy}
     \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.actualRoundData_crossBandCommute,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.actualRounds_entropy_integral_le_planeDomainGraph_of_finiteFamilyTransportBound}
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.actualRounds_entropy_integral_le_planeDomainGraph}
     \leanok
-    \uses{def:al_scan_actual_round_family,def:al_scan_physical_dimension_cap,def:al_scan_finite_family_transport_bound}
-    Let $c_0,C_{\mathrm{ent}},e_{\mathrm{ent}},C_{\mathrm{en}},e_{\mathrm{en}}$
-    satisfy the finite-family transport bound. Take a scanner on a finite
+    \uses{def:al_scan_actual_round_family,def:al_scan_physical_dimension_cap,thm:al_scan_finite_family_transport_bound}
+    With the constants~(\ref{eq:area_law_transport_explicit_values}), take a scanner on a finite
     $\Lambda\subset\mathbb Z^2$ with the induced nearest-neighbor graph, with
     $0<n$, $1\le D$, $4D\le m$ and $0<C_1$, auxiliary dimensions
     $d_C,d_R\ge1$, and $a>0$ with $a\ell\le c_0$ for $\ell=\ell_q(r_0)$.
@@ -2345,7 +2346,7 @@ The finite-leaf estimates below follow the charge-energy argument in
     \leanok
     \uses{thm:al_scan_uniform_bad_old,thm:al_scan_actual_charge_energy}
     Fix $q\ge1$, $C_r,C_1>0$, $C_T\ge0$, $\mathfrak m\in\mathbb N$,
-    $P,C_{\mathrm{en}},e_{\mathrm{en}}\in\mathbb R$, and an admissible scanner
+    $P\in\mathbb R$, the constants~(\ref{eq:area_law_transport_explicit_values}), and an admissible scanner
     exponent tuple $(\ell,\kappa,\mu)$. With the explicit coefficient
     $C = 32 C_d\ge1$, logarithmic exponent $C_l\ge0$, and threshold $N\in\mathbb N$,
     for all $n\ge N$, under the scales~(\ref{eq:al_scan_uniform_tail_scales})
@@ -2425,7 +2426,7 @@ The finite-leaf estimates below follow the charge-energy argument in
 
 \begin{lemma}[Integrated charge defect over the scan]
     \label{thm:al_scan_actual_charge_sum_bound}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.actualCharges_integral_bound_planeDomainGraph_of_finiteFamilyTransportBound}
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.actualCharges_integral_bound_planeDomainGraph}
     \leanok
     \uses{thm:al_scan_actual_charge_sum_sampling,thm:al_scan_actual_round_transport}
     Under the joint hypotheses of
@@ -2496,7 +2497,7 @@ The finite-leaf estimates below follow the charge-energy argument in
 
 \begin{lemma}[Selection from the integrated charge bound]
     \label{thm:al_scan_actual_charge_sum_selection}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.actualCharges_selection_planeDomainGraph_of_finiteFamilyTransportBound}
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.actualCharges_selection_planeDomainGraph}
     \leanok
     \uses{thm:al_scan_actual_charge_sum_bound}
     Under the hypotheses of Lemma~\ref{thm:al_scan_actual_charge_sum_bound},

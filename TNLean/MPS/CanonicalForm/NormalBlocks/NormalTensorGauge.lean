@@ -234,9 +234,8 @@ theorem norm_eq_one_of_gaugePhase_cast_of_isNormalTensor
   have hBB : Tendsto (fun N => ‖mpvOverlap B B N‖)
       atTop (nhds (1 : ℝ)) := by
     simpa using hB.selfOverlap_tendsto_one.norm
-  exact norm_eq_one_of_selfOverlap_scale hAA hBB
-    (mpvOverlap_self_scale_of_mpv_eq_pow_mul
-      (mpv_eq_pow_mul_of_gaugePhase A B X ζ hrel))
+  exact norm_eq_one_of_mpv_eq_pow_mul one_ne_zero hAA hBB
+    fun N _ => mpv_eq_pow_mul_of_gaugePhase A B X ζ hrel N
 
 end MPSTensor
 

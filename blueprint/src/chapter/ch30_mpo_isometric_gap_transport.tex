@@ -188,11 +188,7 @@ For canonical two-site parent interactions,
 Lemma~\ref{thm:spt_isometric_parent_interaction} identifies $h'$ with
 the parent interaction of the physically included tensor. Thus the gap
 estimate applies when restoring a larger physical alphabet after a
-support reduction. The endpoint support coordinates and a common
-operator symmetry along the interpolation are constructed in
-Sections~\ref{sec:mpo_arbitrary_physical_path}
-and~\ref{sec:mpo_arbitrary_physical_symmetry}; classifying phases with
-degenerate ground spaces remains a separate mathematical assertion.
+support reduction.
 
 % Source context: arXiv:2203.12563v3, REsubmission.tex, lines 1584--1601
 % and 1687--1692.
@@ -395,78 +391,7 @@ original bond-$D_p$ tensors.
     gives the equality.
 \end{proof}
 
-\subsection{Ground lines and a volume-uniform gap}
-
-\begin{lemma}[The exact nonzero periodic ground line]
-    \label{thm:mpo_arbitrary_periodic_ground_line}
-    \lean{MPSTensor.MPOSymmetry.mpv_arbitraryPhysicalMixedInterpolation_ne_zero,
-        MPSTensor.MPOSymmetry.arbitraryPhysicalMixedInteraction_groundSpace_eq_span_mpv,
-        MPSTensor.MPOSymmetry.arbitraryPhysicalMixedInteraction_groundSpace_finrank}
-    \leanok
-    \uses{def:mpo_arbitrary_physical_interaction,def:injective,def:mpv}
-    Suppose $D_0,D_1>0$ and $A_0,A_1$ are one-site injective.
-    For every $\gamma\in[0,1]$ and $N\geq2$, the vector
-    $\ket{V^{(N)}(\widetilde A(\gamma))}$ is nonzero, and
-    \begin{align}
-        \ker\widetilde H_{\gamma,N}
-         & =\spn_{\C}\{\ket{V^{(N)}(\widetilde A(\gamma))}\},
-         & \dim\ker\widetilde H_{\gamma,N}                    & =1.
-        \label{eq:mpo_arbitrary_ground_line}
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:mpo_polar_support_injective,thm:mpo_mixed_periodic_line_continuity,thm:mpo_arbitrary_interaction_continuity,thm:mpo_isometry_positive_kernel}
-    The support-coordinate theorem gives the nonzero periodic vector
-    of $\mathcal B(\gamma)$ and its exact ground line.
-    The coordinate identity identifies its Euclidean Hamiltonian with
-    $H_{\gamma,N}$. The isometric kernel relation gives
-    $\ker\widetilde H_{\gamma,N}=J^{\otimes N}(\ker H_{\gamma,N})$.
-    Physical mixing takes the support-coordinate vector to
-    $\ket{V^{(N)}(\widetilde A(\gamma))}$. Since $J^{\otimes N}$ is
-    an isometry, this vector remains nonzero. Its span has dimension one.
-\end{proof}
-
-\begin{lemma}[Uniform gap for arbitrary original physical alphabets]
-    \label{thm:mpo_arbitrary_uniform_path_gap}
-    \lean{MPSTensor.MPOSymmetry.exists_uniform_arbitraryPhysicalMixed_periodic_path_gap}
-    \leanok
-    \uses{def:mpo_arbitrary_physical_interaction,def:injective}
-    If $D_0,D_1>0$ and $A_0,A_1$ are one-site injective, there is a
-    constant $0<\varepsilon\leq1$, depending only on these tensors,
-    such that for every $\gamma\in[0,1]$ and every $N\geq2$, zero is an
-    eigenvalue of $\widetilde H_{\gamma,N}$ and
-    \begin{align}
-        \text{every other eigenvalue of }\widetilde H_{\gamma,N}
-        \text{ is at least }\varepsilon.
-        \label{eq:mpo_arbitrary_uniform_gap}
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:mpo_polar_support_injective,thm:mpo_mixed_uniform_periodic_path_gap,thm:mpo_arbitrary_interaction_continuity,thm:mpo_isometry_positive_gap,thm:mpo_arbitrary_periodic_ground_line}
-    For the derived injective tensors $B_0,B_1$, which have square physical
-    alphabets, the uniform mixed-path gap theorem gives $\delta>0$,
-    independent of $\gamma\in[0,1]$ and $N\geq2$, with
-    $\delta\|x\|\leq\|H_{\gamma,N}x\|$ on the
-    kernel complement. The coordinate identity transfers precisely
-    this bound to the matrix Hamiltonian. Each $h_\gamma$ is positive,
-    so this norm bound says that every eigenvalue of $H_{\gamma,N}$ is $0$
-    or at least $\delta$, and Lemma~\ref{thm:mpo_isometry_positive_gap}
-    applies to the fixed inclusion $J$. It gives
-    (\ref{eq:mpo_arbitrary_uniform_gap}) with
-    $\varepsilon=\min\{\delta,1\}>0$, and zero is an eigenvalue because
-    the kernel of $\widetilde H_{\gamma,N}$ is a line. Both constants are obtained
-    from the endpoint tensors; a support-path gap is not an assumption.
-\end{proof}
-
-The resulting continuous positive interactions connect the exact periodic
-endpoint vectors in the orthogonal full embeddings
-(\ref{eq:mpo_arbitrary_full_embeddings}), with a uniform gap including
-$N=2$. The endpoint interactions use the extended limiting supports;
-canonical-parent equality has been asserted only in the open interval.
-Section~\ref{sec:mpo_endpoint_parent_attachment} attaches the canonical
-endpoint interactions, and Section~\ref{sec:mpo_arbitrary_physical_symmetry}
-constructs a common operator symmetry of the path and identifies the
-limiting ground projections with the canonical ones. As recorded in
-\cite{gap:glm23_mpo_symmetric_mps_scope} relative to the symmetric path of
-\cite[Section~5]{GarreRubio2023MPOSym}, classifying phases with degenerate
-ground spaces remains a separate assertion.
+Ground spaces, uniform gaps, and commutation with the common operators are
+proved for block families in Sections~\ref{sec:mpo_block_mixed_path}
+and~\ref{sec:mpo_crossing_metric}; one-site injective endpoints are the case
+of a single block.

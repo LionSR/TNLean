@@ -2404,16 +2404,8 @@ $\mathcal K_i=P_i\mathcal K_i=\mathcal K_iP_i$.
         MPOTensor.CPSVExample412NormalizedRFP.mpo_Mhat_eq_normalizedMPO_M,
         MPOTensor.CPSVExample412NormalizedRFP.trace_mpo_Mhat,
         MPOTensor.CPSVExample412NormalizedRFP.Mhat_isMPDO,
-        MPOTensor.CPSVExample412NormalizedRFP.pairParity,
-        MPOTensor.CPSVExample412NormalizedRFP.coarseKraus,
-        MPOTensor.CPSVExample412NormalizedRFP.refinementAmplitude,
-        MPOTensor.CPSVExample412NormalizedRFP.refineKraus,
-        MPOTensor.CPSVExample412NormalizedRFP.coarseMap,
-        MPOTensor.CPSVExample412NormalizedRFP.refineMap,
-        MPOTensor.CPSVExample412NormalizedRFP.coarseMap_isChannel,
-        MPOTensor.CPSVExample412NormalizedRFP.refineMap_isChannel,
-        MPOTensor.CPSVExample412NormalizedRFP.coarseMap_physClose2,
-        MPOTensor.CPSVExample412NormalizedRFP.refineMap_physClose1,
+        MPOTensor.CPSVExample412NormalizedRFP.paritySplitEquiv,
+        MPOTensor.CPSVExample412NormalizedRFP.physClose2_Mhat,
         MPOTensor.CPSVExample412NormalizedRFP.Mhat_isRFPViaTS}
     \leanok
     \uses{def:cpsv_example412_literal_tensor,def:is_rfp_via_ts,thm:cpsv_example412_literal_formula}
@@ -2431,36 +2423,33 @@ $\mathcal K_i=P_i\mathcal K_i=\mathcal K_iP_i$.
          & \operatorname{tr}\rho^{(N)}(\widehat M) & =1.
         \notag
     \end{align}
-    It generates positive semidefinite operators. For
-    $p=(a,b)\in\{0,1\}^2$, set $\pi(p)=a\mathbin\oplus b$ and
+    It generates positive semidefinite operators. Let $J$ be the unitary
+    $J\ket f\ket g=\ket{f\mathbin\oplus g}\ket g$, so that $f$ is the parity of
+    the two sites $J\ket f\ket g$. For every virtual matrix $X$,
     \begin{align}
-        C_p & =|\pi(p)\rangle\langle p|,
-            & R_p                        & =2^{-1/2}|p\rangle\langle\pi(p)|.
+        \widehat M_2(X) & =J\bigl(\widehat M_1(X)\otimes\tfrac12\Id\bigr)J^\dagger.
         \notag
     \end{align}
-    The Kraus families $(C_p)_p$ and $(R_p)_p$ define trace-preserving
-    completely positive maps $\mathcal S$ and $\mathcal T$, respectively, and
-    for every virtual matrix $X$ they satisfy
-    \begin{align}
-        \mathcal S[\widehat M_2(X)] & =\widehat M_1(X),
-                                    & \mathcal T[\widehat M_1(X)] & =\widehat M_2(X).
-        \notag
-    \end{align}
+    Hence the maps $\mathcal T(Y)=J(Y\otimes\frac12\Id)J^\dagger$ and
+    $\mathcal S(W)=\tr_2(J^\dagger WJ)$, which are trace-preserving and
+    completely positive, satisfy
+    $\mathcal T[\widehat M_1(X)]=\widehat M_2(X)$ and
+    $\mathcal S[\widehat M_2(X)]=\widehat M_1(X)$.
     This proves the two channel equations in Definition~4.1 without further
     assumptions. Compatibility with the line-246 global unit-weight canonical
     convention is outside the conclusion of this theorem.
 \end{lemma}
 \begin{proof}\leanok
-    Each parity fibre contains two pairs. Hence
-    $\sum_p C_p^\dagger C_p=I_4$ and
-    $\sum_p R_p^\dagger R_p=I_2$. The diagonal tensor products obey
+    \uses{thm:mpdo_rfp_state_insertion}
+    The diagonal tensor products obey
     \begin{align}
         \widehat M^{aa}\widehat M^{bb}
-         & =\frac12\widehat M^{\pi(a,b)\pi(a,b)},
+         & =\frac12\widehat M^{a\oplus b,\,a\oplus b},
         \notag
     \end{align}
-    while all off-diagonal physical letters vanish. Substitution into the two
-    Kraus sums proves both equations entrywise.
+    while all off-diagonal physical letters vanish. This is the displayed
+    identity for $\widehat M_2(X)$, and
+    Lemma~\ref{thm:mpdo_rfp_state_insertion} gives the two channels.
 \end{proof}
 
 % CPSV16 Example 4.12, lines 932--938, and Definition 4.8, lines 829--850.

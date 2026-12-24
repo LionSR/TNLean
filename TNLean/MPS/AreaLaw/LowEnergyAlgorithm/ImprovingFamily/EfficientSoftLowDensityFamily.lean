@@ -5,56 +5,35 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Spectral.LowEnergy.ChebyshevViability
 public import QICLean.Analysis.Real.SoftTruncation
-public import QICLean.ManyBody.Entropy.Cut.RegionalViability
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
 public import QICLean.ManyBody.Hamiltonian.Models
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.EfficientSoftLowDensityParameters
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.SoftTruncation.SoftFamilyResiduals
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.UniformPhysicalSoftImprovingFamily
-import QICLean.Spectral.Perturbation.ResidualComparison
-import TNLean.Algebra.RegionTensorCoordinates
 import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.UniformSoftMiddleMPO
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.SoftTruncation.SoftClusterPrecision
-import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
-import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 import QICLean.Spectral.LowEnergy.Coordinates
 
 /-!
-# An efficient soft improving family for low-density spectra
+# The soft polynomial family on a five-region chain
 
-The original interactions construct one family of middle operators, each a matrix product
-operator of open bond `(bond + 2) ^ k` with `bond = 2 (m + 1) ℓ_c² q^{ℓ_c}` for the
-logarithmic cluster order `ℓ_c`, and at most
-`(m k + 1)(q k)^{36 ℓ + 4 ⌊k / ℓ⌋}` members. The family is chosen before the three
-estimated bulk energies, and before the band width `η`, the buffer `w` and the residual
-scale. For each admissible estimate, the represented soft approximant `Ghat` has two windows
-that bracket the original band `[E, E + η]` from above and the band `[E, E + η - 3 w]` from
-below, with explicit losses, and the family improves every subspace viable for the upper
-window into one viable for the lower window, with the Chebyshev contraction
-`(2 e^{-2 k √((c₁ - c₀) / (M - c₀))})²`. No spectral gap is assumed.
+`TNLean.MPS.AreaLaw.ALVV.exists_soft_low_density_polynomial_core` constructs, from the original
+interactions alone, one family of middle operators, each a matrix product operator of open bond
+`(bond + 2) ^ k` with `bond = 2 (m + 1) ℓ_c² q^{ℓ_c}` for the logarithmic cluster order `ℓ_c`,
+with at most `(m k + 1)(q k)^{36 ℓ + 4 ⌊k / ℓ⌋}` members. It is chosen before the three estimated
+bulk energies. For each admissible estimate, every polynomial of degree at most `k` in the soft
+approximant decomposes over this family, and the exact soft Hamiltonian has windowed comparisons
+with the original one. No spectral gap is assumed.
 
-This is the soft-truncated, matrix-product-operator version of the low-density improving
-family of ALVV, arXiv:1602.08828v2, `t:aisgapless`, lines 1027–1041, as used in
-`t:aisgaplessefficient`, lines 1424–1437.
+This is the construction of ALVV, arXiv:1602.08828v2, `t:aisefficient`, lines 1373–1420, and
+`t:aisgaplessefficient`, lines 1439–1457. The parameters are chosen, and the restriction to the
+five-region geometry removed, in `SoftLDTreeFamily` and `RegionalImprovingMPOFamily`.
 
-**Local fix (cluster estimate, residuals and parameters):** the middle operator uses the
-corrected interaction-label cluster estimate at an independent scale `t ≥ 3 m`, the window
-comparisons use the corrected regional soft residuals, and the losses and contraction are
-stated for explicit parameters rather than the source's parameter choice. The geometry is the
-two-window five-region chain of the gapped family. See
-`docs/paper-gaps/alvv16_cluster_approximation.tex` and
+**Local fix (cluster estimate and soft residuals):** the middle operator uses the corrected
+interaction-label cluster estimate at a scale `t ≥ 3 m`, and the residuals are the corrected
+regional ones. See `docs/paper-gaps/alvv16_cluster_approximation.tex` and
 `docs/paper-gaps/alvv16_soft_regional_residuals.tex`.
-
-It also contains the following results.
-
-* `TNLean.MPS.AreaLaw.ALVV.exists_soft_low_density_polynomial_core`: a soft polynomial family with
-  windowed spectral comparisons.
-* `TNLean.MPS.AreaLaw.ALVV.global_groundEnergy_error_of_five_region_soft_approximant`: global
-  ground-energy approximation for any Hermitian operator within `ξ` of the five-region soft
-  Hamiltonian.
 -/
 
 @[expose] public section
@@ -64,26 +43,6 @@ open Matrix QuantumCircuit
 open scoped BigOperators Kronecker TensorProduct Matrix.Norms.L2Operator MatrixOrder ComplexOrder
 
 section EfficientSoftLowDensityCore
-
-/-!
-## A soft polynomial family with windowed spectral comparisons
-
-One construction of the original regional minima determines the native soft middle
-operator, its polynomial closing matrices and a common family of middle operators with
-open matrix product bond. For every admissible estimate of the three bulk energies, the
-represented approximant `Ghat` has a polynomial matrix decomposition through this family, and
-the exact soft Hamiltonian `G` it approximates has the buffered windowed comparisons with
-the original Hamiltonian. No spectral gap is assumed: these are the inputs of the efficient
-low-density improving family.
-
-This is a corrected auxiliary to ALVV, arXiv:1602.08828v2, `t:aisgaplessefficient`,
-lines 1424–1437, built as the gapped family of `t:aisefficient`, lines 1373–1420.
-
-**Local fix (cluster estimate and soft residuals):** the middle operator uses the corrected
-interaction-label cluster estimate and an independent scale `t ≥ 3 m`, and the residuals are
-the corrected regional ones. See `docs/paper-gaps/alvv16_cluster_approximation.tex` and
-`docs/paper-gaps/alvv16_soft_regional_residuals.tex`.
--/
 
 open ManyBody.BondInteraction (isSupportedOn_sum_internal_bonds)
 
@@ -315,310 +274,3 @@ theorem exists_soft_low_density_polynomial_core
 end TNLean.MPS.AreaLaw.ALVV
 
 end EfficientSoftLowDensityCore
-
-namespace TNLean.MPS.AreaLaw.ALVV
-
-section EfficientSoftLowDensityFamily
-
-open Classical in
-/-- **Efficient soft improving family for low-density spectra.** The original
-interactions construct one family of middle matrix product operators of explicit bond and
-count, before every admissible estimate of the bulk energies and every band width. For each
-estimate, two windows of the represented soft approximant bracket the original low-energy
-bands from both sides with explicit losses, and the family improves viability from the upper
-window to the lower one with the Chebyshev contraction. No gap is assumed. Corrected
-version of ALVV, arXiv:1602.08828v2, `t:aisgaplessefficient`, lines 1424–1437. -/
-theorem exists_efficient_soft_low_density_family
-    (q ell m k : ℕ) (t xi : ℝ)
-    (hq : 2 ≤ q) (hell : 1 ≤ ell) (hm : 2 ≤ m) (hk : 1 ≤ k)
-    (hscale : 3 * (m : ℝ) ≤ t) (hxi : 0 < xi)
-    (N a b : ℕ) (hab : a + 2 * ell ≤ b) (hb : b + 2 * ell ≤ N)
-    (Φ : ManyBody.BondInteraction (N + 1) q)
-    (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1) :
-  (by
-    exact (show Prop from
-    let Msoft := 3 * t * (1 + Real.log (m : ℝ)) + 4 * (ell : ℝ) + 34
-    let D := (m * k + 1) * (q * k) ^ (36 * ell + 4 * (k / ell))
-    let Sbulk : Finset (Fin 5) := {0, 2, 4}
-    let cuts : Fin 6 → ℕ := ![0, a + 1, a + 2 * ell, b + 1, b + 2 * ell, N + 1]
-    let A : Fin 5 → Matrix (Fin (N + 1) → Fin q) (Fin (N + 1) → Fin q) ℂ :=
-      fun j ↦ Φ.partialHamiltonian (Finset.univ.filter
-        (fun i : Fin N ↦ cuts j.castSucc ≤ i.val ∧ i.val + 1 < cuts j.succ))
-    let crossings := Finset.univ.filter
-      (fun i : Fin N ↦ i.val + 1 ∈
-        ({a + 1, a + 2 * ell, b + 1, b + 2 * ell} : Finset ℕ))
-    let Y := Φ.partialHamiltonian crossings
-    let Ksites := interval (N + 1) (a + 2 * ell) (b + 1)
-    let eK := intervalShiftOrderIso
-      (hab.trans (Nat.le_succ b))
-      (Nat.succ_le_succ ((Nat.le_add_right b (2 * ell)).trans hb))
-    let J := interval (N + 1) (a + ell) (b + ell + 1)
-    let eJ := intervalShiftOrderIso
-      ((Nat.add_le_add_right ((Nat.le_add_right a (2 * ell)).trans hab) ell).trans
-        (Nat.le_succ (b + ell)))
-      (Nat.succ_le_succ ((Nat.add_le_add_left
-        (Nat.le_mul_of_pos_left ell (by decide : 0 < 2)) b).trans hb))
-    let beta := fun _ : Fin (N + 1) ↦ Fin q
-    let midConfig := ManyBody.RegionConfig beta J
-    let extConfig := ManyBody.ComplConfig beta J
-    let Tm := Entropy.regionTensorCoordinates q J
-    let heatWeight := t * (2 : ℝ) ^ (m + 1)
-    let clusterBase := 2 * (Real.exp (1 / 3 : ℝ) - 1)
-    let order := max 1 ⌈(Real.log (max 1 ((N : ℝ) ^ 2)) -
-      Real.log (Real.log (1 + xi / heatWeight))) / (-Real.log clusterBase)⌉₊
-    let bond := ((order ^ 2 * q ^ order) * 2) * (m + 1)
-    ∃ (e : Fin 5 → ℝ) (x : (Fin (N + 1) → Fin q) → ℂ) (E : ℝ),
-      star x ⬝ᵥ x = 1 ∧ (∀ j, A j *ᵥ x = (e j : ℂ) • x) ∧
-      (∀ j, (A j - (e j : ℂ) • 1).PosSemidef) ∧ 0 ≤ E ∧ E ≤ 4 ∧
-      let H := Φ.hamiltonian - (((∑ j, e j) : ℝ) : ℂ) • 1
-      (∃ z : (Fin (N + 1) → Fin q) → ℂ, star z ⬝ᵥ z = 1 ∧ H *ᵥ z = (E : ℂ) • z ∧
-        (H - (E : ℂ) • 1).PosSemidef) ∧
-      ∃ (bH : OrthonormalBasis (Fin (N + 1) → Fin q) ℂ
-          (EuclideanSpace ℂ (Fin (N + 1) → Fin q)))
-        (aH : (Fin (N + 1) → Fin q) → ℝ),
-        (∀ v, toEuclideanCLM (n := Fin (N + 1) → Fin q) (𝕜 := ℂ) H (bH v) =
-          (aH v : ℂ) • bH v) ∧
-      ∃ (Acore : Fin ((b + 1) - (a + 2 * ell)) → MPOTensor q bond)
-        (C : Fin (m + 1) → Matrix (Fin bond) (Fin bond) ℂ),
-        let Z := fun z : ℂ ↦ MPOTensor.traceChainOperator Acore
-          (∑ j : Fin (m + 1), z ^ j.val • C j)
-        let Zphys := fun z : ℂ ↦ ManyBody.place (X := fun _ ↦ Fin q) Ksites
-          (ManyBody.placeAlong (X := fun _ ↦ Fin q) eK.toEquiv.toEmbedding (Z z))
-        ∃ (n : ℕ) (W : Fin n → Matrix midConfig midConfig ℂ),
-          n ≤ D ∧
-          (∀ i, IsOpenMPS ((b + ell + 1) - (a + ell)) (q * q)
-            ((bond + 2) ^ k) (fun w ↦ W i
-              (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).1)
-              (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).2))) ∧
-          ∀ (p : Fin 5 → ℝ)
-            (_hp0 : ∀ j : Fin 5, j ∈ Sbulk → e j - 10 ≤ p j)
-            (_hp1 : ∀ j : Fin 5, j ∈ Sbulk → p j ≤ e j),
-            let z := Real.exp ((p 2 - e 2) / t)
-            let Fraw : Fin 5 → Matrix (Fin (N + 1) → Fin q)
-                (Fin (N + 1) → Fin q) ℂ := fun j ↦ (p j : ℂ) • 1 +
-              cfc (Real.softTruncation t m) (A j - (p j : ℂ) • 1)
-            let G : Matrix (Fin (N + 1) → Fin q) (Fin (N + 1) → Fin q) ℂ :=
-              (∑ j, ((if j ∈ Sbulk then Fraw j else A j) - (e j : ℂ) • 1)) + Y
-            let Ghat : Matrix (Fin (N + 1) → Fin q) (Fin (N + 1) → Fin q) ℂ :=
-              G - Fraw 2 + (p 2 : ℂ) • 1 + Zphys (z : ℂ)
-            ∃ (hGhat : Ghat.IsHermitian),
-              ‖G - Ghat‖ ≤ xi ∧ ‖Ghat‖ ≤ Msoft + xi ∧
-              ∃ mu : ℝ, -30 ≤ mu ∧ mu ≤ E ∧
-                ∀ (eta T hwin w : ℝ), 0 < hwin → 0 < w → 3 * w ≤ eta →
-                  let C := (crossings.card : ℝ)
-                  let U := 2 * (eta + 30 + 3 * C + 2)
-                  U ≤ t → U ≤ T → eta + 3 * C + 12 ≤ T →
-                  let eta1 := eta - 3 * w
-                  let eta2 := eta - w / 2
-                  let rhoH1 := 3 * ((8 * C) * Real.exp (-(T - eta1 - 3 * C - 12) / 8) +
-                    (t / (m : ℝ)) * (T / t) ^ m)
-                  let rho1 := 3 * ((8 * C) * Real.exp (-(T - 2 * (eta1 + 30 + 3 * C + 2)) / 8) +
-                    (t / (m : ℝ)) * (T / t) ^ m)
-                  let rho2 := 3 * ((8 * C) * Real.exp (-(T - 2 * (eta2 + 30 + 3 * C + 2)) / 8) +
-                    (t / (m : ℝ)) * (T / t) ^ m)
-                  let L1 := (⌈(eta1 + hwin) / (2 * hwin)⌉₊ : ℝ) *
-                    (rhoH1 + hwin) ^ 2 / (w / 2 + hwin) ^ 2
-                  let L2 := (⌈(eta2 + hwin) / (2 * hwin)⌉₊ : ℝ) *
-                    (rho2 + hwin) ^ 2 / (w / 2 + hwin) ^ 2
-                  let c1 := mu + eta - w
-                  let c0 := mu + eta - 2 * w + rho1
-                  let Thi := Submodule.spectralSpanLE hGhat.eigenvectorBasis hGhat.eigenvalues c1
-                  let Tlo := Submodule.spectralSpanLE hGhat.eigenvectorBasis hGhat.eigenvalues c0
-                  let Delta := (2 * Real.exp (-2 * (k : ℝ) *
-                    Real.sqrt ((c1 - c0) / (Msoft + xi - c0)))) ^ 2
-                  rho1 < w →
-                  Tlo ≤ Thi ∧
-                  Submodule.IsCloseTo (2 * (L2 + softWindowPerturbationLoss ‖G‖ xi w c1))
-                    (Submodule.spectralSpanLE bH aH (E + eta)) Thi ∧
-                  Submodule.IsCloseTo
-                    (2 * (softWindowPerturbationLoss ‖G‖ xi w (c0 - w / 2) + L1))
-                    Tlo (Submodule.spectralSpanLE bH aH (E + eta1)) ∧
-                  ∀ (S : Submodule ℂ (EuclideanSpace ℂ midConfig)) (delta : ℝ),
-                    Submodule.IsViable (F := EuclideanSpace ℂ extConfig) delta S
-                      (Thi.map Tm.toLinearEquiv.toLinearMap) → delta < 1 →
-                    let grow := ⨆ i : Fin n, S.map
-                      (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := midConfig) (W i)).toLinearMap
-                    Module.finrank ℂ grow ≤ n * Module.finrank ℂ S ∧
-                      Submodule.IsViable (F := EuclideanSpace ℂ extConfig)
-                        (Delta / (1 - delta) ^ 2) grow
-                        (Tlo.map Tm.toLinearEquiv.toLinearMap))) := by
-  classical
-  intro resultType
-  unfold resultType
-  intro Msoft D Sbulk cuts A crossings Y Ksites eK J eJ
-    beta midConfig extConfig Tm heatWeight clusterBase order bond
-  with_reducible_and_instances
-    obtain ⟨e, x, E, hx, hxe, he, hE0, hE4, hground, bH, aH, hEigH, Acore, C, hrest⟩ :=
-      exists_soft_low_density_polynomial_core q ell m k t xi hq hell hm hk hscale hxi
-        N a b hab hb Φ h0 h1
-  refine ⟨e, x, E, hx, hxe, he, hE0, hE4, hground, bH, aH, hEigH, Acore, C, ?_⟩
-  intro Z Zphys
-  obtain ⟨n, W, hnD, hWbond, hcenter⟩ := hrest
-  refine ⟨n, W, hnD, hWbond, ?_⟩
-  intro p hpl hpu z Fraw G Ghat
-  obtain ⟨hG, hGhat, hError, hNorm, hpoly, mu, hmu30, hmuE, hwindows⟩ := hcenter p hpl hpu
-  refine ⟨hGhat, hError, hNorm, mu, hmu30, hmuE, ?_⟩
-  intro eta T hwin w hhwin hw h3w Cc U hUt hUT hTorig eta1 eta2 rhoH1 rho1 rho2 L1 L2
-    c1 c0 Thi Tlo Delta hrho
-  have hm1 : (1 : ℝ) ≤ m := by exact_mod_cast (by omega : 1 ≤ m)
-  have hlogm : 0 ≤ Real.log (m : ℝ) := Real.log_nonneg hm1
-  have hC0 : 0 ≤ Cc := Nat.cast_nonneg _
-  have hW1 := hwindows eta1 T hwin (w / 2) (by dsimp only [eta1]; linarith only [h3w]) hhwin
-    (by positivity) (by dsimp only [U, eta1] at hUt ⊢; linarith only [hw, hUt])
-    (by dsimp only [U, eta1] at hUT ⊢; linarith only [hw, hUT])
-    (by dsimp only [eta1]; linarith only [hw, h3w, hUT])
-  have hW2 := hwindows eta2 T hwin (w / 2) (by dsimp only [eta2]; linarith only [hw, h3w]) hhwin
-    (by positivity) (by dsimp only [U, eta2] at hUt ⊢; linarith only [hw, hUt])
-    (by dsimp only [U, eta2] at hUT ⊢; linarith only [hw, hUT])
-    (by dsimp only [eta2]; linarith only [hw, h3w, hUT])
-  obtain ⟨-, -, hR1, -⟩ := hW1
-  obtain ⟨-, -, -, hR2⟩ := hW2
-  have hL2 : 0 ≤ L2 := by dsimp only [L2]; positivity
-  obtain ⟨hHi, hLo⟩ := soft_low_density_window_closeness hG hGhat bH aH E mu eta w rho1 xi
-    L1 L2 hxi hw hL2 hError hR1 hR2
-  have hsep : c0 < c1 := by dsimp only [c0, c1]; linarith only [hrho]
-  have hupper : c1 ≤ Msoft + xi := by
-    have hU0 : 0 ≤ (ell : ℝ) := Nat.cast_nonneg _
-    have ht3 : 2 * (eta + 30 + 3 * Cc + 2) ≤ t := hUt
-    have hMs : 3 * t ≤ Msoft := by
-      dsimp only [Msoft]
-      nlinarith only [hscale, hlogm]
-    dsimp only [c1]
-    linarith only [hxi, hE4, hmuE, hw, h3w, hUt, hC0, hMs]
-  refine ⟨Submodule.spectralSpanLE_mono_cutoff _ _ hsep.le, hHi, hLo, ?_⟩
-  obtain ⟨_, _, _, _, _, hview⟩ := exists_chebyshev_nested_viability_of_polynomial_family
-    (degree := k) Ghat hGhat hGhat.eigenvectorBasis hGhat.eigenvalues
-    hGhat.toEuclideanCLM_eigenvectorBasis W (Entropy.regionTensorCoordinates q J)
-    (fun Q hQ ↦ (hpoly Q hQ).imp fun M hM ↦
-      Entropy.regionTensorCoordinates_conj_eq_sum_mapL J M W hM)
-    c0 c1 (Msoft + xi) hsep hupper hNorm
-  exact hview
-
-end EfficientSoftLowDensityFamily
-
-section FiveRegionSoftGroundEnergy
-
-private lemma opNorm_toEuclideanCLM_domRestrict_le {n : Type*} [Fintype n] [DecidableEq n]
-    (M : Matrix n n ℂ) (S : Submodule ℂ (EuclideanSpace ℂ n)) :
-    ‖(Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ) M).domRestrict S‖ ≤ ‖M‖ := by
-  refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg M) (fun v ↦ ?_)
-  have h := (Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ) M).le_opNorm v.val
-  rwa [Matrix.l2_opNorm_toEuclideanCLM] at h
-
-open Classical in
-/-- **Global ground-energy approximation for the represented five-region soft approximant.**
-Under the five-region three-bulk soft replacement, if the barrier cutoff `T` and scale `t`
-satisfy `88 ≤ t, T` and control the `η = 0` reverse residual by `ρ`, then every Hermitian
-operator `Ghat` within operator norm `ξ` of the exact soft Hamiltonian `G` has an attained
-minimum eigenvalue `μ̂` satisfying `|E - μ̂| ≤ ρ + ξ`, where `E` is the attained ground energy
-of the centered original Hamiltonian `H`. Auxiliary to ALVV, arXiv:1602.08828v2,
-`t:aisgaplessefficient`, lines 1424–1457. -/
-theorem global_groundEnergy_error_of_five_region_soft_approximant
-    {N q ell m : ℕ} {t T xi rho E : ℝ}
-    (hq : 2 ≤ q) (hell : 1 ≤ ell) (hm : 2 ≤ m)
-    (ht88 : 88 ≤ t) (hT88 : 88 ≤ T)
-    {a b : ℕ} (hab : a + 2 * ell ≤ b) (hb : b + 2 * ell ≤ N)
-    (Φ : ManyBody.BondInteraction (N + 1) q)
-    (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1)
-    (e : Fin 5 → ℝ) (x z : (Fin (N + 1) → Fin q) → ℂ)
-    (hx : star x ⬝ᵥ x = 1)
-    (hxe : ∀ j : Fin 5,
-      let cuts : Fin 6 → ℕ := ![0, a + 1, a + 2 * ell, b + 1, b + 2 * ell, N + 1]
-      Φ.partialHamiltonian (Finset.univ.filter
-        (fun i : Fin N ↦ cuts j.castSucc ≤ i.val ∧ i.val + 1 < cuts j.succ)) *ᵥ x =
-        (e j : ℂ) • x)
-    (he : ∀ j : Fin 5,
-      let cuts : Fin 6 → ℕ := ![0, a + 1, a + 2 * ell, b + 1, b + 2 * ell, N + 1]
-      (Φ.partialHamiltonian (Finset.univ.filter
-        (fun i : Fin N ↦ cuts j.castSucc ≤ i.val ∧ i.val + 1 < cuts j.succ)) -
-        (e j : ℂ) • 1).PosSemidef)
-    (hz : star z ⬝ᵥ z = 1)
-    (hHz : (Φ.hamiltonian - (((∑ j, e j) : ℝ) : ℂ) • 1) *ᵥ z = (E : ℂ) • z)
-    (hE : ((Φ.hamiltonian - (((∑ j, e j) : ℝ) : ℂ) • 1) - (E : ℂ) • 1).PosSemidef)
-    (p : Fin 5 → ℝ)
-    (hp0 : ∀ j : Fin 5, j ∈ ({0, 2, 4} : Finset (Fin 5)) → e j - 10 ≤ p j)
-    (hp1 : ∀ j : Fin 5, j ∈ ({0, 2, 4} : Finset (Fin 5)) → p j ≤ e j)
-    (Ghat : Matrix (Fin (N + 1) → Fin q) (Fin (N + 1) → Fin q) ℂ)
-    (hGhat : Ghat.IsHermitian)
-    (hR : 3 * (32 * Real.exp (-(T - 88) / 8) + (t / (m : ℝ)) * (T / t) ^ m) ≤ rho)
-    (herr :
-      let Sbulk : Finset (Fin 5) := {0, 2, 4}
-      let cuts : Fin 6 → ℕ := ![0, a + 1, a + 2 * ell, b + 1, b + 2 * ell, N + 1]
-      let A : Fin 5 → Matrix (Fin (N + 1) → Fin q) (Fin (N + 1) → Fin q) ℂ :=
-        fun j ↦ Φ.partialHamiltonian (Finset.univ.filter
-          (fun i : Fin N ↦ cuts j.castSucc ≤ i.val ∧ i.val + 1 < cuts j.succ))
-      let crossings := Finset.univ.filter
-        (fun i : Fin N ↦ i.val + 1 ∈
-          ({a + 1, a + 2 * ell, b + 1, b + 2 * ell} : Finset ℕ))
-      let Y := Φ.partialHamiltonian crossings
-      let Fraw : Fin 5 → Matrix (Fin (N + 1) → Fin q)
-          (Fin (N + 1) → Fin q) ℂ := fun j ↦ (p j : ℂ) • 1 +
-        cfc (Real.softTruncation t m) (A j - (p j : ℂ) • 1)
-      let G := (∑ j, ((if j ∈ Sbulk then Fraw j else A j) - (e j : ℂ) • 1)) + Y
-      ‖G - Ghat‖ ≤ xi) :
-    ∃ muHat : ℝ,
-      (∃ v : (Fin (N + 1) → Fin q) → ℂ, star v ⬝ᵥ v = 1 ∧ Ghat *ᵥ v = (muHat : ℂ) • v ∧
-        (Ghat - (muHat : ℂ) • 1).PosSemidef) ∧
-      |E - muHat| ≤ rho + xi := by
-  let _ : Nonempty (Fin (N + 1) → Fin q) := ⟨fun _ ↦ ⟨0, by omega⟩⟩
-  have ht : 0 < t := by linarith only [ht88]
-  with_reducible_and_instances
-    obtain ⟨hJ, e', x', z', E', hx', hxe', he', hz', hHz', hE', _hE0', _hEC', _hH',
-        _bH', _aH', _hEigH', hfamily⟩ :=
-      exists_five_region_soft_representation (N := N) (q := q)
-        (k1 := a + 1) (k2 := a + 2 * ell) (k3 := b + 1) (k4 := b + 2 * ell)
-        (by omega) (by omega) (by omega) (by omega) (by omega) Φ h0 h1
-  have he_eq : e' = e := by
-    funext j
-    exact Matrix.groundEnergy_eq_of_normalized_eigenvectors _ (e' j) (e j) x' x
-      (hxe' j) hx' (hxe j) hx (he' j) (he j)
-  subst he_eq
-  have hE_eq : E' = E :=
-    Matrix.groundEnergy_eq_of_normalized_eigenvectors _ E' E z' z hHz' hz' hHz hz hE' hE
-  subst hE_eq
-  let Sbulk : Finset (Fin 5) := {0, 2, 4}
-  with_reducible_and_instances
-    obtain ⟨mu, w, hG, _hBpos, _hGH, hw, hGw, hGlow, _hmuD, _hmuE, _hmuC,
-        _bG, _aG, _hEigG, _hfwd, _hrev, hwins, _hmpo⟩ :=
-      hfamily Sbulk p t m hp0 hp1 ht hm
-  have hSbulk : (Sbulk.card : ℝ) = 3 := by norm_num [Sbulk]
-  have hC4 : ((Finset.univ.filter (fun i : Fin N ↦ i.val + 1 ∈
-      ({a + 1, a + 2 * ell, b + 1, b + 2 * ell} : Finset ℕ))).card : ℝ) ≤ 4 := by
-    exact_mod_cast hJ
-  have hU88 : 2 * (0 + 10 * (Sbulk.card : ℝ) + 3 * ((Finset.univ.filter (fun i : Fin N ↦
-      i.val + 1 ∈ ({a + 1, a + 2 * ell, b + 1, b + 2 * ell} : Finset ℕ))).card : ℝ) + 2) ≤ 88 := by
-    rw [hSbulk]; linarith only [hC4]
-  obtain ⟨hEmu0, hEmu_raw, -, -⟩ := hwins 0 T 1 1 le_rfl one_pos one_pos
-    (hU88.trans ht88) (hU88.trans hT88) (by linarith only [hC4, hT88])
-  have hEmu : E' - mu ≤ rho := by
-    rw [hSbulk] at hEmu_raw
-    exact hEmu_raw.trans (soft_residual_le_of_floor_le hC4 (by linarith only [hC4]) hR)
-  have hGmin : minEigenvalue hG = mu := by
-    have h0' := hG.minEigenvalue_eq_add_of_centered_ground 0 mu w hw
-      (by simpa only [Complex.ofReal_zero, zero_smul, sub_zero] using hGw)
-      (by simpa only [Complex.ofReal_zero, zero_smul, sub_zero] using hGlow)
-    simpa only [add_zero] using h0'
-  have hdiff1 : minEigenvalue hG - minEigenvalue hGhat ≤ xi := by
-    refine Matrix.IsHermitian.minEigenvalue_sub_le_of_spectralSpanLE_residual _ Ghat hG hGhat
-      0 xi le_rfl ?_
-    exact (opNorm_toEuclideanCLM_domRestrict_le _ _).trans herr
-  have hdiff2 : minEigenvalue hGhat - minEigenvalue hG ≤ xi := by
-    refine Matrix.IsHermitian.minEigenvalue_sub_le_of_spectralSpanLE_residual Ghat _ hGhat hG
-      0 xi le_rfl ?_
-    refine (opNorm_toEuclideanCLM_domRestrict_le _ _).trans ?_
-    rwa [norm_sub_rev]
-  obtain ⟨i, hi⟩ := minEigenvalue_achieved hGhat
-  refine ⟨minEigenvalue hGhat, ⟨⇑(hGhat.eigenvectorBasis i), ?_, ?_,
-    sub_minEigenvalue_smul_one_posSemidef hGhat⟩, ?_⟩
-  · have h := hGhat.eigenvectorBasis.inner_eq_one i
-    rw [EuclideanSpace.inner_eq_star_dotProduct] at h
-    simpa only [dotProduct_comm] using h
-  · change Ghat *ᵥ ⇑(hGhat.eigenvectorBasis i) =
-      (minEigenvalue hGhat : ℂ) • ⇑(hGhat.eigenvectorBasis i)
-    rw [hGhat.mulVec_eigenvectorBasis, hi, Complex.coe_smul]
-  · rw [abs_le]
-    constructor <;> linarith only [hEmu0, hEmu, hGmin, hdiff1, hdiff2]
-
-end FiveRegionSoftGroundEnergy
-
-end TNLean.MPS.AreaLaw.ALVV

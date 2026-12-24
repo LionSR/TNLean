@@ -286,6 +286,10 @@ structure BandOperation.InsertsOne (op : BandOperation ι) (Q : ι) : Prop where
   changed_mem : ∀ x, op.before x ≠ op.after x →
     op.before x ∈ ({op.label, Q} : Set ι) ∧ op.after x ∈ ({op.label, Q} : Set ι)
 
+theorem BandOperation.InsertsOne.reverse {op : BandOperation ι} {Q : ι} (h : op.InsertsOne Q) :
+    op.reverse.InsertsOne Q :=
+  ⟨h.surrounding_eq.symm, fun x hx => (h.changed_mem x hx.symm).symm⟩
+
 section InsertsOne
 
 variable (A B C : ι)

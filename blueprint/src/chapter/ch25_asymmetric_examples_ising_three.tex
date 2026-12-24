@@ -3,8 +3,8 @@
 Retaining all three hidden bond objects gives four fusion channels,
 since $\sigma\otimes\sigma=1\oplus\psi$. The following result concerns
 the local product of the weighted direct sum with the $\sigma$ strand.
-The full boundary tensors require the additional register
-contraction described in~\cite{gap:tnlean_ising_three_object_twist_scope}.
+The full boundary tensors are treated in
+Section~\ref{sec:asymex_ising_boundary}.
 
 \begin{definition}[The three-object product tensor]%
     \label{def:asymex_ising_three_product}
@@ -55,37 +55,16 @@ contraction described in~\cite{gap:tnlean_ising_three_object_twist_scope}.
     element gives (\ref{eq:asymex_ising_three_trace}).
 \end{proof}
 
-\begin{lemma}[Compression of the three-object product]%
-    \label{thm:asymex_ising_three_compression}
-    \lean{IsingTwist.isingBondObjectThree_compression_exists,
-        IsingTwist.isingThreeCompression, IsingTwist.isingBondObjectThree_dim_eq,
-        IsingTwist.isingBondObjectThree_z_eq}
-    \leanok
-    \uses{def:asymex_ising_three_product,thm:asymex_ising_three_trace,thm:asymex_ising_normal,thm:asym_multiblock}
-    The tensor $B_3$ admits a multi-block asymmetric compression onto the
-    four weighted targets in Definition~\ref{def:asymex_ising_three_product}.
-    The auxiliary dimensions satisfy $40=4+4+3+3+26$: in an
-    upper-triangular presentation, twenty-six additional one-dimensional
-    diagonal blocks vanish.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:asymex_ising_normal,thm:asymex_ising_three_trace,thm:asym_multiblock}
-    Each target is a nonzero scalar multiple of a normal tensor of
-    positive auxiliary dimension; applying Theorem~\ref{thm:asym_multiblock}
-    to (\ref{eq:asymex_ising_three_trace}) and subtracting the sum of the
-    four target dimensions from forty leaves $z=26$ zero diagonal blocks.
-\end{proof}
-
 \begin{lemma}[A split four-channel Ising compression]%
     \label{thm:asymex_ising_three_split}
-    \lean{IsingTwist.isingThreeSplitCompression,
+    \lean{IsingTwist.isingThreeSplitCompression, IsingTwist.isingThreeFusionUnits,
+        IsingTwist.isingBondObjectThree_dim_eq,
+        IsingTwist.isingBondObjectThree_z_eq,
         IsingTwist.isingBondObjectThree_split_remainder,
         IsingTwist.isingBondObjectThree_mul_right_eq_right_mul,
         IsingTwist.isingBondObjectThree_left_mul_eq_mul_left}
     \leanok
-    \uses{def:asymex_ising_three_product}
+    \uses{def:asymex_ising_three_product,thm:asym_multiblock}
     There is an explicit four-target compression of $B_3$ with zero remainder.
     Its left and right maps $W_s,V_s$ satisfy, for every letter $a$ and each
     of the four weighted targets $C_s$,
@@ -95,20 +74,22 @@ contraction described in~\cite{gap:tnlean_ising_three_object_twist_scope}.
     \end{align*}
     In its auxiliary coordinates the letters are the direct sum of
     $5\widehat A_\sigma$, $3\widehat A_\sigma$,
-    $2\sqrt2 A_1$, $2\sqrt2 A_\psi$, and twenty-six zero matrices.
+    $2\sqrt2 A_1$, $2\sqrt2 A_\psi$, and twenty-six zero matrices of
+    size one, $40=4+4+3+3+26$.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{thm:asymex_ising_compression,thm:asymex_ising_sigma_square,prop:asym_split_intertwiners}
-    Grouping the first two summands of $\Theta_3$ writes the stacked
-    product as the direct sum of the twenty-four-dimensional two-object
-    product and $\sqrt2$ times the sixteen-dimensional $\sigma$ square.
-    In the direct sum of their gauges, the first inverse is its transpose
-    and the second inverse is half its transpose; their letter identities
-    give the four stated blocks together with sixteen and ten zero
-    coordinates. Rearranging the auxiliary coordinates yields the
-    block-diagonal form, so the remainder vanishes and multiplication by
-    the block inclusion and projection gives the two intertwining
+    \uses{lem:asymex_fusion_tensors,thm:asymex_ising_compression,thm:asymex_ising_sigma_square,prop:asym_split_intertwiners}
+    The fusion tensors of the two $\sigma$ channels are those of
+    Lemma~\ref{thm:asymex_ising_compression}, and those of the channels $1$
+    and $\psi$ are the matrices $V_1$ and $V_\psi$ in the proof of
+    Lemma~\ref{thm:asymex_ising_sigma_square}, placed on the last sixteen of
+    the forty coordinates. Take $W_s=2V_s^{\mathsf T}$ on the first two
+    channels and $W_s=V_s^{\mathsf T}$ on the last two. Then
+    $W_sV_t=2\delta_{st}\Id$ and $2B_3^a=\sum_sV_sC_s^aW_s$, compared entry
+    by entry over $\Z[\sqrt2]$. Lemma~\ref{lem:asymex_fusion_tensors} gives
+    the compression, its vanishing remainder and $40-14=26$ zero blocks, and
+    Corollary~\ref{prop:asym_split_intertwiners} the two intertwining
     identities.
 \end{proof}

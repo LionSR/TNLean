@@ -91,70 +91,15 @@ sampled physical operator with a contraction of local tensors).
     correspondence of Lemma~\ref{thm:peps_replacement_participants}.
 \end{definition}
 
-\begin{lemma}[Original participants and link locality]
+\begin{lemma}[Original participants]
     \label{thm:peps_physical_first_original_locality}
     \lean{QuantumCircuit.Party.OriginalCircuit.participants_replacementLocationsEquiv}
-    \lean{QuantumCircuit.Party.OriginalCircuit.exists_original_gate_of_physicalFirst_link}
     \uses{def:peps_physical_first_original_locality}
     \leanok
-    The bijection $E$ preserves participating sets. For any retained set of
-    replacement gate occurrences and participating root assignment, every
-    resulting star or sample link joins two parties from a common gate of
-    the original circuit.
+    The bijection $E$ preserves participating sets.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:peps_replacement_participants,thm:compression_original_gate_locality}
-    By Lemma~\ref{thm:peps_replacement_participants}, $E$ preserves
-    participating sets; Lemma~\ref{thm:compression_original_gate_locality}
-    places both endpoints of each link in the participating set of its
-    gate.
-\end{proof}
-
-\begin{lemma}[Original lifetime bound controls the link degree]
-    \label{thm:peps_physical_first_original_degree}
-    \lean{QuantumCircuit.Party.OriginalCircuit.card_incidentPhysicalFirstLinks_le}
-    \leanok
-    If every original gate involves at most $b$ parties and each party
-    participates in at most $b$ original nonprivate occurrences, then in
-    Lemma~\ref{thm:peps_physical_first_original_locality} each party is
-    incident to at most $2b(b-1)$ links (counting parallel links
-    separately).
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:peps_physical_first_original_locality}
-    By Lemma~\ref{thm:peps_physical_first_original_locality}, $E$
-    preserves arity and lifetime participation; each of the at most $b$
-    participating gates at a party contributes at most $b-1$ star links and
-    $b-1$ sample links, giving at most $2b(b-1)$ links.
-\end{proof}
-
-\begin{lemma}[Polynomial virtual dimensions of the source alphabets]
-    \label{thm:peps_source_alphabet_polynomial}
-    \lean{QuantumCircuit.Party.SourceCircuit.card_sourceNetworkAlphabet_le_of_power_bounds}
-    \leanok
-    Fix a set of gate occurrences of a source circuit and a root assignment
-    defining its star links (carrying ordered ket--bra branch pairs) and
-    sample links (carrying $k$ sample indices). If $L\geq1$,
-    $C_M,C_k\geq0$, $u,v\in\mathbb N$, each retained occurrence has at most
-    $C_ML^u$ branches, and $k\leq C_kL^v$, then every constructed link
-    alphabet $A_{\rm link}$ satisfies
-    \begin{align}
-        |A_{\rm link}|
-        \leq (C_M^2+C_k)L^{\max(2u,v)},
-        \label{eq:peps_source_alphabet_polynomial}
-    \end{align}
-    independent of private-memory and source Schmidt dimensions.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:compression_operator_alphabet_card,def:compression_distributed_links}
-    By Definition~\ref{def:compression_distributed_links} and
-    Lemma~\ref{thm:compression_operator_alphabet_card}
-    (\cite[Proof of Theorem~5.2]{OpenAI2026PolynomialPEPS}), star and
-    sample link alphabets have cardinalities at most $(C_ML^u)^2=C_M^2L^{2u}$
-    and $k\leq C_kL^v$; since $L\geq1$, both are bounded by
-    $(C_M^2+C_k)L^{\max(2u,v)}$.
-    % Source: 04-compression.tex, lines 565--588.
+    \uses{thm:peps_replacement_participants}
+    This is Lemma~\ref{thm:peps_replacement_participants}.
 \end{proof}
