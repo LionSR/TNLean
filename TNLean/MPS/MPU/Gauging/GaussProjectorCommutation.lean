@@ -26,8 +26,8 @@ projectors commute by disjoint support, adjacent overlap yields Seifnashri's rat
 iff the anomaly class vanishes in `H³(G, ℂˣ)` (equivalently `H³(G, U(1))`). The wrapped `N = 2`
 periodic chain is analyzed in `TNLean/MPS/MPU/Gauging/GaussProjectorCommutationTwo.lean`
 (all forward implications extend to `N ≥ 2`, and the converses hold at `d = 1` and for `ℤ₂`, `ℤ₃`)
-and `TNLean/MPS/MPU/Gauging/GaussProjectorCommutationTwoCounterexamples.lean` (every `N ≥ 3` converse
-fails at `N = 2`, so `N ≥ 3` is sharp).
+and `TNLean/MPS/MPU/Gauging/GaussProjectorCommutationTwoCounterexamples.lean` (for general groups
+every converse fails at `N = 2`, so `N ≥ 3` is sharp).
 
 The statements concern an abstract family `R` with an associator `F`. For the fusion operators of a
 matrix product unitary representation, `F` is the anomaly cocycle; see
