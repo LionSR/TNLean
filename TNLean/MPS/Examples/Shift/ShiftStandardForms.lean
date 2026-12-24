@@ -76,7 +76,7 @@ theorem shiftExampleU₁StandardForm_normalized (d : ℕ) [NeZero d] :
   simp only [Matrix.IsIsometry]
   constructor <;> ext r t <;>
     simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Fintype.sum_prod_type] <;>
-    simp [shiftExampleU₁StandardForm, Matrix.one_apply, eq_comm] <;> split_ifs <;> simp
+    simp [shiftExampleU₁StandardForm, Matrix.one_apply, eq_comm]
 
 /-- The counterpropagating family has swap gates (CPSV17, `eq:SF_u1_u3`). -/
 noncomputable def shiftExampleU₃StandardForm (d : ℕ) [NeZero d] :
