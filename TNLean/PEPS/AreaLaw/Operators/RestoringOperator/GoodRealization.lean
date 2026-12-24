@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # Choosing the scales and a good clock realization

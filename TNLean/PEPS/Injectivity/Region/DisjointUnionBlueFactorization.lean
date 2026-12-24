@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.Region.DisjointUnionSetup
-public import TNLean.PEPS.Tensor.Region.ConfigurationCalculus
 
 /-!
 # The general union lemma: the blue-side fiber-collapse factorization

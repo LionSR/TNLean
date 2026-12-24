@@ -7,7 +7,7 @@ module
 
 public import QICLean.Algebra.Kronecker.CommutingDecomposition
 public import QICLean.Algebra.Combinatorics.TupleEquiv
-public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorBondTwoSite
+public import TNLean.MPS.Operator.Simple.CommutingForm
 
 /-!
 # Three-site coordinates for overlapping translates of a commuting bond

@@ -5,11 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Word.OrderedProduct
 public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
-public import TNLean.MPS.Tensor.Words.OneSidedInverse
-public import TNLean.MPS.Tensor.Words.TracePairing
-public import TNLean.MPS.Tensor.Words.WordSpan
+import QICLean.Algebra.Word.OrderedProduct
+import QICLean.Kraus.NormalCommutant
+import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 /-!
 # Intersection property of MPS ground spaces

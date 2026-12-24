@@ -5,8 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalAccumulationBounds
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.WeightedTransferBounds
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.CommonDenominator
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalGramContractionCost
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalAccumulationBounds
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.WeightedTransferBounds
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalCodeHeights
 
 /-!
 # Bounds during construction of weighted transfer entries

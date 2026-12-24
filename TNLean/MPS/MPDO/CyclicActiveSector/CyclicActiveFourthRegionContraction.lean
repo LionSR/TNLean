@@ -6,7 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveRetainedCoordinates
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportSALTransport
+import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
 
 /-!
 # Contraction of a nonempty discarded suffix

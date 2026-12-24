@@ -5,10 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.Zipper.CompleteZipperFusionBlocked
 public import TNLean.MPS.Operator.PreBialgebraDual.PreBialgebraDualWordSpan
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointBlockSliceAdjoint
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointBlockSum
+import QICLean.Algebra.Matrix.MatrixSingleSpan
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 
 /-!
 # Unital weak-Hopf realization for weighted and unweighted `jointMixedMPO`

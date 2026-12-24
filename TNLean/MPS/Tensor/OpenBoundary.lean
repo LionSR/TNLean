@@ -5,10 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Defs
-public import TNLean.MPS.Tensor.Overlap
-
-public import Mathlib.Data.Matrix.Mul
+public import QICLean.Kraus.Word
+public import TNLean.MPS.Tensor
 
 /-!
 # Open-boundary matrix product states

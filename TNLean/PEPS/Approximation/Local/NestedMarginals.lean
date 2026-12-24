@@ -7,6 +7,7 @@ module
 
 public import QICLean.ManyBody.Sites.RegionState
 public import QICLean.ManyBody.Sites.Subregion
+import QICLean.Analysis.TraceNorm.TraceDistance
 
 /-!
 # Reading a local test inside a data region

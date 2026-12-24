@@ -5,9 +5,13 @@ Authors: Sirui Lu
 -/
 module
 
-public import TNLean.MPS.Examples.Z3.Z3AnomalousFusion
+public import TNLean.MPS.Examples.Rings.EisensteinCertificates
+public import TNLean.MPS.Examples.Z3.Z3AnomalousTensor
 public import TNLean.MPS.FundamentalTheorem.Compression.FlagGauge
-public import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
+import TNLean.MPS.Examples.Z3.Z3AnomalousFusion
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
+import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
+import TNLean.MPS.Operator.PairAlphabet
 
 /-!
 # Anomalous `ℤ/3` example: the inverse fusion blocks `U ⊗ U†` and `U† ⊗ U`
@@ -219,7 +223,7 @@ private theorem udRight_certificate :
     (Matrix.of fun rs j => udRightCert (finProdFinEquiv (m := 4) (n := 1) rs) j) *
         (sitewiseEqMatrix udStackEis identityEis).submatrix udRightRows id =
       (⟨-1, 1⟩ : EisensteinInt) • 1 := by
-  decide_sparse
+  decide_sparse [udStackEis]
 
 /-- **No nonzero right sitewise intertwiner for `U ⊗ U† → δ`** (data file §2.2): the compression
 exists at the level of words but not site by site. -/
@@ -245,7 +249,7 @@ private theorem udLeft_certificate :
         (sitewiseEqMatrix (fun i => (udStackEis i)ᵀ)
           fun i => (identityEis i)ᵀ).submatrix udLeftRows id =
       (⟨1, 0⟩ : EisensteinInt) • 1 := by
-  decide_sparse
+  decide_sparse [udStackEis]
 
 /-- **No nonzero left sitewise intertwiner for `U ⊗ U† → δ`** (data file §2.2). -/
 theorem ud_left_intertwiner_eq_zero (Y : Matrix (Fin 1) (Fin 4) ℂ)
@@ -386,7 +390,7 @@ private theorem duRight_certificate :
     (Matrix.of fun rs j => duRightCert (finProdFinEquiv (m := 4) (n := 1) rs) j) *
         (sitewiseEqMatrix duStackEis identityEis).submatrix duRightRows id =
       (⟨-1, 1⟩ : EisensteinInt) • 1 := by
-  decide_sparse
+  decide_sparse [duStackEis]
 
 /-- **No nonzero right sitewise intertwiner for `U† ⊗ U → δ`** (data file §2.3): the compression
 exists at the level of words but not site by site. -/
@@ -412,7 +416,7 @@ private theorem duLeft_certificate :
         (sitewiseEqMatrix (fun i => (duStackEis i)ᵀ)
           fun i => (identityEis i)ᵀ).submatrix duLeftRows id =
       (⟨-1, 0⟩ : EisensteinInt) • 1 := by
-  decide_sparse
+  decide_sparse [duStackEis]
 
 /-- **No nonzero left sitewise intertwiner for `U† ⊗ U → δ`** (data file §2.3). -/
 theorem du_left_intertwiner_eq_zero (Y : Matrix (Fin 1) (Fin 4) ℂ)

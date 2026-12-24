@@ -5,8 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.LocalSolution.SupersiteFinalState
 public import QICLean.Spectral.LowEnergy.HierarchyLevels
+public import QICLean.Algebra.Combinatorics.DyadicBlock
+public import QICLean.ManyBody.Sites.Support
+import TNLean.MPS.AreaLaw.LocalSolution.SupersiteFinalState
+import QICLean.ManyBody.Sites.Hierarchy.SupportedHierarchy
 
 /-!
 # Constructing the spectral projections of the hierarchy

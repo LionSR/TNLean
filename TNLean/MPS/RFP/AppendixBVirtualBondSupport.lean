@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.Commuting.AppendixBStructuralData
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Appendix B virtual-bond support

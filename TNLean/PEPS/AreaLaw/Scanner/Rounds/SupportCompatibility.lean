@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.Scanner.Statuses.SupportClassification
-public import TNLean.PEPS.AreaLaw.Scanner.Rounds.PhysicalBandCommutation
 public import TNLean.PEPS.AreaLaw.Scanner.Rounds.FillTransport
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.TerminalSplits
+import TNLean.PEPS.AreaLaw.Scanner.Statuses.SupportClassification
 
 /-!
 # Actual charge supports satisfy finite-tree transport compatibility

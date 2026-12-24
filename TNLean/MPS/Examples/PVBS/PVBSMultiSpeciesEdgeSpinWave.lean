@@ -5,7 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesEdgeGapBound
+public import TNLean.MPS.Examples.PVBS.PVBSMultiSpecies
+import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesEdgeGapBound
+import TNLean.Algebra.InstanceShortcuts
 
 /-!
 # General Multi-Species PVBS Neumann Spin-Wave Edge Bound States and Asymptotic Gap Collapse

@@ -7,7 +7,6 @@ module
 
 public import QICLean.Algebra.SpinCover.Basic
 public import TNLean.MPS.Examples.CZX.Gauging.CZXTensor
-public import TNLean.MPS.Operator.Product.PhysicalAdjoint
 
 /-!
 # The explicit CZX dagger gauge

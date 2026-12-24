@@ -5,10 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.PerronFrobenius.Idempotent
-public import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveFourthRegionContraction
-public import TNLean.MPS.MPDO.CyclicActiveSector.SelectedFixedProductSectorVisibility
-public import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveRetainedCoordinates
+public import TNLean.MPS.MPDO.CommutingForm.FixedBondProductEtaTensor
+public import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveSectorRestriction
+import QICLean.Algebra.PerronFrobenius.Idempotent
+import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveFourthRegionContraction
+import TNLean.MPS.MPDO.CyclicActiveSector.SelectedFixedProductSectorVisibility
+import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportSALTransport
+import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveThreeBoundaryTrace
+import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 
 /-!
 # Coefficients of adjacent cyclic-active suffix marginals

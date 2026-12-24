@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.SimpleMPU.GroupRepresentation
-public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolComputation
 public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolPathInvariance
-public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.SingleBlockLSymbolGauge
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolComputation
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.SingleBlockLSymbolGauge
+import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
 
 /-!
 # Physical blocking invariance of MPO action L-symbols

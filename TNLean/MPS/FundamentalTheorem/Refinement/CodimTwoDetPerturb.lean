@@ -6,8 +6,15 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedNormForm
-public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularLowRank
-public import Mathlib.LinearAlgebra.Matrix.SchurComplement
+import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularLowRank
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import Mathlib.RingTheory.PiTensorProduct
+import TNLean.MPS.FundamentalTheorem.Refinement.MultiThreeBlockRootRank
+import Mathlib.LinearAlgebra.Matrix.SchurComplement
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
+import Mathlib.LinearAlgebra.Matrix.InvariantBasisNumber
 
 /-!
 # Determinant perturbation lemmas and left row gauge for `(m, 1)`-compressed subspaces

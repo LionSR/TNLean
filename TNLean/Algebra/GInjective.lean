@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import Mathlib.RepresentationTheory.Invariants
+public import Mathlib.Basic.Complex.Basic
+import Mathlib.Algebra.Order.BigOperators.Expect
+import Mathlib.Analysis.Complex.Order
 
 /-!
 # G-injective and G-isometric PEPS tensors

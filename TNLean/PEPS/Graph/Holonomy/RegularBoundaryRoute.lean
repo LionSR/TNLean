@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Graph.Holonomy.RegularRegionCycleHolonomy
-public import TNLean.PEPS.Graph.Region.InjectiveRegion
+import Mathlib.Tactic.Group
 
 /-!
 # Actual boundary routes through two region trees

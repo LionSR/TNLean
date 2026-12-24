@@ -5,14 +5,10 @@ Authors: Sirui Lu
 -/
 module
 
-public import Mathlib.Data.Matrix.Basis
-public import QICLean.Algebra.Matrix.MatrixSingleSpan
-public import QICLean.Kraus.Injectivity
 public import TNLean.MPS.Examples.KramersWannier.KramersWannierTensor
 public import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
 public import TNLean.MPS.FundamentalTheorem.Compression.FusionTensors
-public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
-public import TNLean.MPS.Operator.Product.OperatorProduct
+import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 
 /-!
 # Kramers–Wannier fusion `D~² = 2^L (1 + η) T` on the periodic Ising chain

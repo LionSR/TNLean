@@ -5,12 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixSingleSpan
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 public import TNLean.MPS.Examples.Dimer.TwistedDimerFlagSectors
-public import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
-public import TNLean.MPS.Operator.PairAlphabet
-public import QICLean.Kraus.BlockingTransfer
+import QICLean.Algebra.Matrix.MatrixSingleSpan
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.Operator.PairAlphabet
 
 /-!
 # The vertical canonical form of the $\mathbb Z_2$-twisted quantum dimer

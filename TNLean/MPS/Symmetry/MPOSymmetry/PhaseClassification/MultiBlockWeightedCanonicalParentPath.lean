@@ -6,8 +6,14 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.JointEndpointUnitaryGaugeTransport
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointWeightedWeakHopfParent
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockUnconditionalPhaseClassification
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointWeightedMixedPathGap
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockMixedCanonicalParentPath
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointWeightedWeakHopfParent
+import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalBasisAction
+import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryZipperUniqueness
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Weighted three-stage canonical parent path and endpoint gauge pullback on `JointMixedPhysical`
@@ -120,11 +126,12 @@ private theorem actTensor_weightedJointMixedMPO_left_eq {r s d₀ d₁ : ℕ} {D
     rotatePhysical_jointMixedPhysicalEmbeddingLeft_eq, jointMixedEndpointLeftTensor,
     jointMixedMPO_equivFin, Matrix.smul_apply, Matrix.submatrix_apply, Equiv.symm_apply_apply,
     smul_eq_mul]
-  rcases p with p₀ | p₀ | p₀ | p₀ <;> rcases q with q₀ | q₀ | q₀ | q₀ <;>
+  rcases p with p₀ | p₀ | p₀ | p₀ <;> rcases q with q₀ | q₀ | q₀ | q₀
+  case inl.inl => simp [jointPhysWeight]
+  all_goals
     first
     | exact (mul_zero _).trans (mul_zero _).symm
     | exact congrArg (· * _) (mul_zero _)
-    | simp [jointPhysWeight]
 
 private theorem actTensor_weightedJointMixedMPO_right_eq {r s d₀ d₁ : ℕ} {D₀ D₁ : Fin s → ℕ}
     (B : JointMixedFusionBase r s d₀ d₁ D₀ D₁) (w : Fin s → ℝ) (a : Fin r) (x : Fin s) :
@@ -146,11 +153,12 @@ private theorem actTensor_weightedJointMixedMPO_right_eq {r s d₀ d₁ : ℕ} {
     jointMixedEndpointPhysicalSwap, jointMixedPhysicalSwap, Equiv.trans_apply,
     jointMixedMPO_equivFin, Matrix.smul_apply, Matrix.submatrix_apply, Equiv.symm_apply_apply,
     smul_eq_mul]
-  rcases p with p₀ | p₀ | p₀ | p₀ <;> rcases q with q₀ | q₀ | q₀ | q₀ <;>
+  rcases p with p₀ | p₀ | p₀ | p₀ <;> rcases q with q₀ | q₀ | q₀ | q₀
+  case inr.inr.inr.inr.inr.inr => simp [jointPhysWeight]
+  all_goals
     first
     | exact (mul_zero _).trans (mul_zero _).symm
     | exact congrArg (· * _) (mul_zero _)
-    | simp [jointPhysWeight]
 
 /-- Left `MultiBlockFusionEndpointEmbedding` of `(B.A₀, B.O₀, B.WF₀)` directly into
 `weightedJointMixedMPO B w`. Because `jointPhysWeight w` equals `1` on the `00` sector and sectors
@@ -452,8 +460,8 @@ theorem satisfiesFusionSynthesisFMove_virtualBondGauge_coboundaryScale {r : ℕ}
             g a f e ν (finProdFinEquiv (u, y)) z' := by
       simp only [L]
       rw [Matrix.mul_apply, ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type,
-        Finset.sum_eq_single u (fun u' _ hne ↦ Finset.sum_eq_zero fun _ _ ↦ by
-          simp [stackedBondMap_apply_fp, Ne.symm hne]) (by simp)]
+        Fintype.sum_eq_single u (fun u' hne ↦ Finset.sum_eq_zero fun _ _ ↦ by
+          simp [stackedBondMap_apply_fp, Ne.symm hne])]
       simp [stackedBondMap_apply_fp]
     have hR_ent (g) (v' : Fin r) (η : Fin (Nf a b v')) (χ' : Fin (Nf v' c e))
         (u : Fin (χ a)) (v : Fin (χ b)) (w : Fin (χ c)) (z' : Fin (χ e)) :
@@ -462,67 +470,45 @@ theorem satisfiesFusionSynthesisFMove_virtualBondGauge_coboundaryScale {r : ℕ}
             g v' c e χ' (finProdFinEquiv (y, w)) z' := by
       simp only [R]
       rw [Matrix.mul_apply, ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type, Finset.sum_comm,
-        Finset.sum_eq_single w (fun w' _ hne ↦ Finset.sum_eq_zero fun _ _ ↦ by
-          simp [stackedBondMap_apply_fp, Ne.symm hne]) (by simp)]
+        Fintype.sum_eq_single w (fun w' hne ↦ Finset.sum_eq_zero fun _ _ ↦ by
+          simp [stackedBondMap_apply_fp, Ne.symm hne])]
       simp [stackedBondMap_apply_fp]
-    have hExp (M : Matrix (Fin (χ a * (χ b * χ c))) (Fin (χ e)) ℂ) :
-        (stackedBondMap (X a)⁻¹.val (stackedBondMap (X b)⁻¹.val (X c)⁻¹.val) * M * (X e).val)
-          (finProdFinEquiv (xa, finProdFinEquiv (xb, xc))) z =
-        ∑ z' : Fin (χ e), ∑ xa' : Fin (χ a), ∑ xb' : Fin (χ b), ∑ xc' : Fin (χ c),
-          ((X a)⁻¹.val xa xa' * (X b)⁻¹.val xb xb' * (X c)⁻¹.val xc xc') *
-            M (finProdFinEquiv (xa', finProdFinEquiv (xb', xc'))) z' * (X e).val z' z := by
-      rw [Matrix.mul_apply]; refine Finset.sum_congr rfl fun z' _ ↦ ?_
-      rw [Matrix.mul_apply, ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type, Finset.sum_mul]
-      refine Finset.sum_congr rfl fun xa' _ ↦ ?_
-      rw [← finProdFinEquiv.sum_comp, Fintype.sum_prod_type, Finset.sum_mul]
-      refine Finset.sum_congr rfl fun xb' _ ↦ ?_
-      rw [Finset.sum_mul]; refine Finset.sum_congr rfl fun xc' _ ↦ ?_
-      simp only [stackedBondMap_apply_fp]; ring
-    have hExpR (M : Matrix (Fin (χ a * χ b * χ c)) (Fin (χ e)) ℂ) :
-        (stackedBondMap (stackedBondMap (X a)⁻¹.val (X b)⁻¹.val) (X c)⁻¹.val * M * (X e).val)
-          (finProdFinEquiv (finProdFinEquiv (xa, xb), xc)) z =
-        ∑ z' : Fin (χ e), ∑ xa' : Fin (χ a), ∑ xb' : Fin (χ b), ∑ xc' : Fin (χ c),
-          ((X a)⁻¹.val xa xa' * (X b)⁻¹.val xb xb' * (X c)⁻¹.val xc xc') *
-            M (finProdFinEquiv (finProdFinEquiv (xa', xb'), xc')) z' * (X e).val z' z := by
-      rw [Matrix.mul_apply]; refine Finset.sum_congr rfl fun z' _ ↦ ?_
-      rw [Matrix.mul_apply, ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type,
-        ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type, Finset.sum_mul]
-      refine Finset.sum_congr rfl fun xa' _ ↦ ?_
-      rw [Finset.sum_mul]; refine Finset.sum_congr rfl fun xb' _ ↦ ?_
-      rw [Finset.sum_mul]; refine Finset.sum_congr rfl fun xc' _ ↦ ?_
-      simp only [stackedBondMap_apply_fp]
-    rw [← hL_ent, hL_eq, hExp]
-    simp_rw [← hR_ent, hR_eq, hExpR, Finset.sum_mul]
-    have hFsum (g : (v : Fin r) → Fin (Nf a b v) → Fin (Nf v c e) →
-        Fin (χ e) → Fin (χ a) → Fin (χ b) → Fin (χ c) → ℂ) :
-        (∑ v : Fin r, ∑ η : Fin (Nf a b v), ∑ χ' : Fin (Nf v c e),
-          ∑ z', ∑ xa', ∑ xb', ∑ xc', g v η χ' z' xa' xb' xc') =
-        ∑ z', ∑ xa', ∑ xb', ∑ xc', ∑ v : Fin r, ∑ η : Fin (Nf a b v), ∑ χ' : Fin (Nf v c e),
-          g v η χ' z' xa' xb' xc' := by
-      let Q := (v : Fin r) × Fin (Nf a b v) × Fin (Nf v c e)
-      have hq (k : Q → ℂ) :
-          (∑ v : Fin r, ∑ η : Fin (Nf a b v), ∑ χ' : Fin (Nf v c e), k ⟨v, η, χ'⟩) =
-            ∑ q : Q, k q := by
-        rw [Fintype.sum_sigma]
-        exact Finset.sum_congr rfl fun v _ ↦
-          (Fintype.sum_prod_type (fun p : Fin (Nf a b v) × Fin (Nf v c e) ↦ k ⟨v, p⟩)).symm
-      rw [hq (fun q ↦ ∑ z', ∑ xa', ∑ xb', ∑ xc', g q.1 q.2.1 q.2.2 z' xa' xb' xc')]
-      rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun z' _ ↦ ?_
-      rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun xa' _ ↦ ?_
-      rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun xb' _ ↦ ?_
-      rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun xc' _ ↦ (hq _).symm
-    rw [hFsum (fun v η χ' z' xa' xb' xc' ↦
-      (((X a)⁻¹.val xa xa' * (X b)⁻¹.val xb xb' * (X c)⁻¹.val xc xc') *
-        R WF v η χ' (finProdFinEquiv (finProdFinEquiv (xa', xb'), xc')) z' * (X e).val z' z) *
-        F a b c e ⟨v, η, χ'⟩ ⟨f, μ, ν⟩)]
-    refine Finset.sum_congr rfl fun z' _ ↦ Finset.sum_congr rfl fun xa' _ ↦
-      Finset.sum_congr rfl fun xb' _ ↦ Finset.sum_congr rfl fun xc' _ ↦ ?_
-    have hpt := hFmove a b c e f μ ν xa' xb' xc' z'
-    rw [← hL_ent] at hpt; simp_rw [← hR_ent] at hpt
-    rw [← hpt, Finset.mul_sum, Finset.sum_mul]
-    refine Finset.sum_congr rfl fun v _ ↦ ?_
-    rw [Finset.mul_sum, Finset.sum_mul]; refine Finset.sum_congr rfl fun η _ ↦ ?_
-    rw [Finset.mul_sum, Finset.sum_mul]; refine Finset.sum_congr rfl fun χ' _ ↦ by ring
+    obtain ⟨σ, hσ⟩ : ∃ σ : Fin (χ a * χ b * χ c) ≃ Fin (χ a * (χ b * χ c)), ∀ u v w,
+        σ (finProdFinEquiv (finProdFinEquiv (u, v), w)) =
+          finProdFinEquiv (u, finProdFinEquiv (v, w)) :=
+      ⟨(finProdFinEquiv.symm.trans (Equiv.prodCongr finProdFinEquiv.symm (Equiv.refl _))).trans
+        ((Equiv.prodAssoc _ _ _).trans
+          ((Equiv.prodCongr (Equiv.refl _) finProdFinEquiv).trans finProdFinEquiv)),
+        fun u v w ↦ by simp⟩
+    let T := stackedBondMap (stackedBondMap (X a)⁻¹.val (X b)⁻¹.val) (X c)⁻¹.val
+    let T' := stackedBondMap (X a)⁻¹.val (stackedBondMap (X b)⁻¹.val (X c)⁻¹.val)
+    have hT : T'.submatrix σ σ = T := by
+      ext p q
+      obtain ⟨⟨p, p₃⟩, rfl⟩ := finProdFinEquiv.surjective p
+      obtain ⟨⟨p₁, p₂⟩, rfl⟩ := finProdFinEquiv.surjective p
+      obtain ⟨⟨q, q₃⟩, rfl⟩ := finProdFinEquiv.surjective q
+      obtain ⟨⟨q₁, q₂⟩, rfl⟩ := finProdFinEquiv.surjective q
+      simp only [T, T', Matrix.submatrix_apply, hσ, stackedBondMap_apply_fp, mul_assoc]
+    have hsum : ∑ v, ∑ η, ∑ χ', F a b c e ⟨v, η, χ'⟩ ⟨f, μ, ν⟩ • R WF v η χ' =
+        (L WF).submatrix σ id := by
+      ext p z'
+      obtain ⟨⟨p, p₃⟩, rfl⟩ := finProdFinEquiv.surjective p
+      obtain ⟨⟨p₁, p₂⟩, rfl⟩ := finProdFinEquiv.surjective p
+      rw [Matrix.submatrix_apply, hσ, id, hL_ent, ← hFmove a b c e f μ ν p₁ p₂ p₃ z']
+      simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
+      exact Finset.sum_congr rfl fun v _ ↦ Finset.sum_congr rfl fun η _ ↦
+        Finset.sum_congr rfl fun χ' _ ↦ by rw [hR_ent, mul_comm]
+    rw [← hL_ent, hL_eq, ← hσ]
+    calc _ = ∑ v, ∑ η, ∑ χ', (T * (F a b c e ⟨v, η, χ'⟩ ⟨f, μ, ν⟩ • R WF v η χ') * (X e).val)
+          (finProdFinEquiv (finProdFinEquiv (xa, xb), xc)) z :=
+          Finset.sum_congr rfl fun v _ ↦ Finset.sum_congr rfl fun η _ ↦
+            Finset.sum_congr rfl fun χ' _ ↦ by
+              rw [← hR_ent, hR_eq, Matrix.mul_smul, Matrix.smul_mul, Matrix.smul_apply,
+                smul_eq_mul, mul_comm]
+      _ = (T * (L WF).submatrix σ id * (X e).val)
+          (finProdFinEquiv (finProdFinEquiv (xa, xb), xc)) z := by
+          rw [← hsum]; simp only [Matrix.mul_sum, Matrix.sum_mul, Matrix.sum_apply]
+      _ = _ := by rw [← hT, Matrix.submatrix_mul_equiv]; rfl
   intro a b c e f μ ν xa xb xc z
   have h1 := congrArg ((β a * β b * β c * (β e)⁻¹) * ·) (hVG a b c e f μ ν xa xb xc z)
   simp only [Matrix.smul_apply, smul_eq_mul, Finset.mul_sum] at h1 ⊢
@@ -531,10 +517,11 @@ theorem satisfiesFusionSynthesisFMove_virtualBondGauge_coboundaryScale {r : ℕ}
   · rw [Finset.sum_mul, ← mul_assoc, Finset.mul_sum, Finset.sum_mul]
     refine Finset.sum_congr rfl fun y _ ↦ ?_
     have hsc : (β a * β b * (β v)⁻¹) * (β v * β c * (β e)⁻¹) = β a * β b * β c * (β e)⁻¹ := by
-      field_simp [hβ v]
+      rw [← mul_assoc, ← mul_assoc, inv_mul_cancel_right₀ (hβ v)]
     rw [← hsc]; ring
   · have hsc : (β b * β c * (β f)⁻¹) * (β a * β f * (β e)⁻¹) = β a * β b * β c * (β e)⁻¹ := by
-      field_simp [hβ f]
+      rw [mul_comm (β a) (β f), ← mul_assoc, ← mul_assoc, inv_mul_cancel_right₀ (hβ f),
+        mul_comm (β b * β c), ← mul_assoc]
     rw [← hsc]; ring
 
 private def multiBlockFusionEndpointEmbedding_of_virtualBondGauge_coboundaryScale
@@ -567,12 +554,12 @@ private def multiBlockFusionEndpointEmbedding_of_virtualBondGauge_coboundaryScal
       simp only [kronId, Matrix.submatrix_apply, Matrix.kroneckerMap_apply, Equiv.symm_apply_apply,
         Matrix.one_apply]
       rw [Finset.sum_congr rfl fun y₁ _ ↦
-        Finset.sum_eq_single l (fun l' _ hne ↦ by simp [hne]) (by simp)]
+        Fintype.sum_eq_single l (fun l' hne ↦ by simp [hne])]
       simp only [↓reduceIte, mul_one, Matrix.mul_apply, ← finProdFinEquiv.sum_comp,
         Fintype.sum_prod_type, Matrix.submatrix_apply, Matrix.kroneckerMap_apply,
         Equiv.symm_apply_apply, Matrix.one_apply]
       rw [Finset.sum_congr rfl fun y₁ _ ↦ congrArg (· * (X a).val y₁ γ) (Finset.sum_congr rfl
-        fun x₁ _ ↦ Finset.sum_eq_single k (fun k' _ hne ↦ by simp [Ne.symm hne]) (by simp))]
+        fun x₁ _ ↦ Fintype.sum_eq_single k (fun k' hne ↦ by simp [Ne.symm hne]))]
       simp only [↓reduceIte, mul_one, actTensor_apply_finProdFinEquiv, virtualBondGaugeMPO,
         Matrix.mul_apply, Finset.sum_mul, Finset.mul_sum]
       calc (∑ y₁ : Fin (χ₀ a), ∑ x₁ : Fin (χ₀ a), ∑ m : Fin d₀,
@@ -728,8 +715,8 @@ theorem exists_unitNormalized_blockAction {d r s : ℕ} {D : Fin s → ℕ} {χ 
   have hα0 : ∀ α : Fin (χ e), α = ⟨0, by omega⟩ := fun α ↦ Fin.ext (by omega)
   have hIJ (x : Fin s) : Ie x * Je x = 1 := by
     ext r' k; rw [Matrix.mul_apply, Matrix.one_apply, ← finProdFinEquiv.sum_comp,
-      Fintype.sum_prod_type, Finset.sum_eq_single (⟨0, by omega⟩ : Fin (χ e))
-        (fun α _ hne ↦ absurd (hα0 α) hne) (by simp)]; simp [Ie, Je]
+      Fintype.sum_prod_type, Fintype.sum_eq_single (⟨0, by omega⟩ : Fin (χ e))
+        (fun α hne ↦ absurd (hα0 α) hne)]; simp [Ie, Je]
   have hJI (x : Fin s) : Je x * Ie x = 1 := by
     ext p q; obtain ⟨⟨α, k⟩, rfl⟩ := finProdFinEquiv.surjective p
     obtain ⟨⟨β, l⟩, rfl⟩ := finProdFinEquiv.surjective q
@@ -738,18 +725,18 @@ theorem exists_unitNormalized_blockAction {d r s : ℕ} {D : Fin s → ℕ} {χ 
   have hActUnit (x : Fin s) (i : Fin d) : actTensor (O e) (A x) i = Je x * A x i * Ie x := by
     ext p q; obtain ⟨⟨α, k⟩, rfl⟩ := finProdFinEquiv.surjective p
     obtain ⟨⟨β, l⟩, rfl⟩ := finProdFinEquiv.surjective q
-    rw [actTensor_apply_finProdFinEquiv, Finset.sum_eq_single i
-      (fun j _ hij ↦ by simp [hO_unit i j, hij.symm]) (by simp), Matrix.mul_apply,
-      Finset.sum_eq_single l (fun m _ hml ↦ by simp [Ie, hml]) (by simp),
-      Matrix.mul_apply, Finset.sum_eq_single k (fun m _ hmk ↦ by simp [Je, hmk.symm]) (by simp)]
+    rw [actTensor_apply_finProdFinEquiv, Fintype.sum_eq_single i
+      (fun j hij ↦ by simp [hO_unit i j, hij.symm]), Matrix.mul_apply,
+      Fintype.sum_eq_single l (fun m hml ↦ by simp [Ie, hml]),
+      Matrix.mul_apply, Fintype.sum_eq_single k (fun m hmk ↦ by simp [Je, hmk.symm])]
     simp [hO_unit i i, show α = β from (hα0 α).trans (hα0 β).symm, Je, Ie]
   have hInter (x y : Fin s) (μ : Fin (M e x y)) (i : Fin d) :
       A y i * (VA e x y μ * Je x) = (VA e x y μ * Je x) * A x i := by
     have hmul := congrArg (VA e x y μ * ·) ((hA e x).letter i)
-    rw [hActUnit x i, Matrix.mul_sum, Finset.sum_eq_single (⟨y, μ⟩ : (z : Fin s) × Fin (M e x z))
-      (fun q _ hq ↦ by
-        simp only [← Matrix.mul_assoc, (hA e x).orthogonal ⟨y, μ⟩ q hq.symm, Matrix.zero_mul])
-      (by simp)] at hmul
+    rw [hActUnit x i, Matrix.mul_sum, Fintype.sum_eq_single (⟨y, μ⟩ : (z : Fin s) × Fin (M e x z))
+      (fun q hq ↦ by
+        simp only [← Matrix.mul_assoc, (hA e x).orthogonal ⟨y, μ⟩ q hq.symm,
+          Matrix.zero_mul])] at hmul
     simp only [← Matrix.mul_assoc, (hA e x).retract ⟨y, μ⟩, Matrix.one_mul] at hmul
     simpa only [Matrix.mul_assoc, hIJ x, Matrix.mul_one] using (congrArg (· * Je x) hmul).symm
   have hOff (x y : Fin s) (hyx : y ≠ x) : M e x y = 0 := by
@@ -803,12 +790,12 @@ theorem exists_unitNormalized_blockAction {d r s : ℕ} {D : Fin s → ℕ} {χ 
       · subst huv
         have h1 := congrFun (congrFun (hCommAll (Matrix.single u₀ u (1 : ℂ))) u₀) u
         rw [Matrix.mul_apply, Matrix.mul_apply,
-          Finset.sum_eq_single u (fun k _ hne ↦ by simp [Ne.symm hne]) (by simp),
-          Finset.sum_eq_single u₀ (fun k _ hne ↦ by simp [Ne.symm hne]) (by simp)] at h1
+          Fintype.sum_eq_single u (fun k hne ↦ by simp [Ne.symm hne]),
+          Fintype.sum_eq_single u₀ (fun k hne ↦ by simp [Ne.symm hne])] at h1
         simpa [z] using h1
       · have h3 := congrFun (congrFun (hCommAll (Matrix.single u u (1 : ℂ))) u) v
         rw [Matrix.mul_apply, Matrix.mul_apply,
-          Finset.sum_eq_single u (fun k _ hne ↦ by simp [Ne.symm hne]) (by simp),
+          Fintype.sum_eq_single u (fun k hne ↦ by simp [Ne.symm hne]),
           Finset.sum_eq_zero fun k _ ↦ by simp [huv]] at h3
         simpa [huv] using h3
     have hVeq : VA e x x μ = z • Ie x := by

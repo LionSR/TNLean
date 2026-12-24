@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Physical.Blocking
-public import TNLean.MPS.CanonicalForm.Correlation.CorrelatorFiniteSize
 public import QICLean.Analysis.Norm.MatrixOperatorSpace
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import TNLean.MPS.Transfer.ObservableTransfer
+import QICLean.Kraus.BlockingTransfer
 
 /-!
 # Inserted transfer maps are bounded independently of the block length

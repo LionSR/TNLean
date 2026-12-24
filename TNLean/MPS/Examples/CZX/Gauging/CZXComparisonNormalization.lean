@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.CZX.Gauging.CZXSourceFactors
-public import TNLean.MPS.Examples.CZX.Gauging.CZXDaggerGauge
 
 /-!
 # Normalization of the displayed CZX comparison

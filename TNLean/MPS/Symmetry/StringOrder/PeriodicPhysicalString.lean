@@ -5,9 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
 public import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
-public import TNLean.MPS.Symmetry.StringOrder.PhysicalStringAsymptotics
+public import TNLean.MPS.Transfer.Correlation.StringOrderDefs
+import TNLean.MPS.Symmetry.StringOrder.PhysicalStringAsymptotics
+import TNLean.MPS.Symmetry.StringOrder.PureTwistedSpectrum
+import Mathlib.Topology.GDelta.MetrizableSpace
 
 /-!
 # Fixed-support thermodynamic limits of periodic MPS expectations

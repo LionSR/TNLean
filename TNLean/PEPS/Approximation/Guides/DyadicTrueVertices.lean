@@ -7,6 +7,8 @@ module
 
 public import TNLean.PEPS.Approximation.Guides.DyadicLevelSchedule
 public import TNLean.PEPS.Approximation.Guides.DyadicPointTreatment
+public import Mathlib.Topology.MetricSpace.Thickening
+import Mathlib.Analysis.Normed.Group.Basic
 
 /-!
 # True vertices and tags of the large-scale dyadic repainting

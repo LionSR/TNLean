@@ -7,6 +7,10 @@ module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointFusionGramWhitening
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionWeightedWeakHopfRealization
+import QICLean.Kraus.NormalCommutant
+import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryZipperUniqueness
+import TNLean.MPS.Operator.Boundary.BoundaryDecompositionIntertwining
+import TNLean.MPS.Operator.Periodic.BondSimilarity
 
 /-!
 # Automatic periodic physical adjoint closure and fusion-Gram extraction from action L-matrices
@@ -157,14 +161,14 @@ theorem exists_unitaryBondGauge_of_fusionRing_unitary
       calc K * (O b (l, j))ᵀ
           = ∑ k : Fin d, (if l = k then (1 : Matrix (Fin (χ a)) (Fin (χ a)) ℂ) else 0) * K *
               (O b (k, j))ᵀ := by
-              rw [Finset.sum_eq_single l (fun _ _ hlk ↦ by simp [Ne.symm hlk]) (by simp)]; simp
+              rw [Fintype.sum_eq_single l (fun _ hlk ↦ by simp [Ne.symm hlk])]; simp
         _ = ∑ k : Fin d, (∑ i : Fin d, (O a (i, l))ᴴ * O a (i, k)) * K * (O b (k, j))ᵀ := by
               simp_rw [hO_col a]
         _ = ∑ i : Fin d, (O a (i, l))ᴴ * (∑ k : Fin d, O a (i, k) * K * (O b (k, j))ᵀ) := by
               simp_rw [Matrix.sum_mul, Matrix.mul_sum, Matrix.mul_assoc]; exact Finset.sum_comm
         _ = (O a (j, l))ᴴ * K := by
               simp_rw [hKeq]
-              rw [Finset.sum_eq_single j (fun _ _ hij ↦ by simp [hij]) (by simp)]; simp
+              rw [Fintype.sum_eq_single j (fun _ hij ↦ by simp [hij])]; simp
     have hKinter (l j : Fin d) :
         Kᵀ * physicalAdjointTensor (O a) (l, j) = O b (l, j) * Kᵀ := by
       have ht := (congrArg Matrix.transpose (hKadj l j)).symm

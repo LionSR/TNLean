@@ -5,12 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Matrix.Bilinear
-public import QICLean.Analysis.Norm.MatrixOperatorSpace
-public import QICLean.Kraus.MixedMap.Gap
 public import TNLean.Algebra.InstanceShortcuts
-public import TNLean.MPS.ParentHamiltonian.BoundaryMap.MixedBoundaryGram
 public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableInsertion
+public import QICLean.Kraus.MixedMap.SpectralRadius
+import QICLean.Kraus.MixedMap.Gap
 
 /-!
 # Observable insertions between distinct MPS sectors
@@ -153,7 +151,7 @@ theorem mixedPhysicalObservableTransfer_appendObservable
       rfl
   refine LinearMap.ext fun Y ↦ ?_
   rw [mul_apply_eq_comp, mixedPhysicalObservableTransfer_apply, hsum]
-  simp_rw [hsum, mixedPhysicalObservableTransfer_apply, appendObservable_append,
+  simp only [hsum, mixedPhysicalObservableTransfer_apply, appendObservable_append,
     List.ofFn_fin_append, Kraus.evalWord_append, Matrix.conjTranspose_mul,
     Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_smul, Matrix.smul_mul,
     Finset.smul_sum, smul_smul, Matrix.mul_assoc]

@@ -6,8 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.GInjective.GIsometricConcatenation
-public import QICLean.Analysis.Real.ComplexSqrt
-public import Mathlib.Analysis.InnerProductSpace.PiL2
+import QICLean.Analysis.Real.ComplexSqrt
 
 /-!
 # Normalized adjoints on the physical support of G-isometric tensors

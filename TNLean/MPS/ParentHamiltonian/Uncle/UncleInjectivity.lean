@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.Uncle.UncleParentLimit
-public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 
 /-!
 # Injective perturbations give injective two-site uncle tensors

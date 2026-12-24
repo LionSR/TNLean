@@ -5,25 +5,19 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Isometric
-public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
-public import QICLean.Circuit.Gate.PartialIsometryDilation
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-public import TNLean.MPS.Tensor.Physical.PhysicalMatrix
 public import TNLean.MPS.Tensor.Physical.BlockedPolar
-public import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockIsometryState
-public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-public import QICLean.Spectral.Radius.PowerDecay
-public import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
-public import QICLean.Channel.FixedPoint.MeanErgodic.FixedPointProjection
-public import QICLean.Channel.Irreducible.InvariantProjection
-public import QICLean.Algebra.Matrix.MatrixCyclicPathSum
-public import TNLean.MPS.Tensor.Physical.BlockingTransfer
-public import TNLean.MPS.Tensor.Defs
-public import TNLean.MPS.Tensor.Words.CyclicTrace
-public import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
 public import TNLean.MPS.Transfer.RenormalizationFixedPoint.FixedPointPairState
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import TNLean.MPS.CanonicalForm.Definitions
+import QICLean.Circuit.Gate.PartialIsometryDilation
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
+import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Isometric
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
+import QICLean.Spectral.Radius.PowerDecay
 
 /-!
 # The approximating state of the log-depth preparation

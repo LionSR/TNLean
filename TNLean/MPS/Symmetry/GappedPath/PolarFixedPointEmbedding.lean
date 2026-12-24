@@ -5,8 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.FixedPoint.EmbeddedFixedPointTensor
 public import TNLean.MPS.Symmetry.GappedPath.PolarFrameEmbedding
+public import QICLean.Analysis.Cohomology.ProjectiveUnitary
+public import TNLean.MPS.Symmetry.FixedPoint.SPTFixedPointEmbedding
+import TNLean.MPS.Symmetry.FixedPoint.EmbeddedFixedPointTensor
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
 
 /-!
 # Identifying polar endpoints with normalized matrix-unit tensors

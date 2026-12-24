@@ -5,11 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Kraus.PrimitiveFixedPoint.FromPeripheral
-public import QICLean.Algebra.Combinatorics.IndexInduction
-public import TNLean.MPS.Transfer.Spectrum.GaugePhase
-public import TNLean.MPS.CanonicalForm.Periodic.Overlap.SectorMatchCyclicTransport
-public import TNLean.MPS.CanonicalForm.Periodic.Overlap.NoSectorMatch
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.PeriodicSectorDecomposition
+import QICLean.Algebra.Combinatorics.IndexInduction
+import TNLean.MPS.Transfer.Spectrum.GaugePhase
+import TNLean.MPS.CanonicalForm.Periodic.Overlap.SectorMatchCyclicTransport
+import TNLean.MPS.CanonicalForm.Periodic.Overlap.NoSectorMatch
+import QICLean.Kraus.BlockedConfiguration
+import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.FixedAdjoint
+import TNLean.MPS.Tensor.BondReindex
+import TNLean.MPS.Transfer.Spectrum.PrimitiveOverlap
+import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
 
 /-!
 # Periodic sector-match propagation

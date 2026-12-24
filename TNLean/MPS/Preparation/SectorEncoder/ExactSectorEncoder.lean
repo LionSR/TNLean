@@ -7,6 +7,8 @@ module
 
 public import TNLean.MPS.Preparation.SectorEncoder.SectorEncoder
 public import TNLean.MPS.Tensor.DirectSum.BlockSum
+import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
+import TNLean.MPS.Preparation.Circuit.GHZSeedCircuit
 
 /-!
 # Exact sector encoders through a fixed virtual space

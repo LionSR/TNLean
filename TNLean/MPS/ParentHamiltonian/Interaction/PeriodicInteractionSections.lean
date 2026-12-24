@@ -6,13 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
-public import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
-public import QICLean.Spectral.Gap.PositiveComparisonGap
-public import QICLean.ManyBody.Hamiltonian.KernelGap
-public import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
-public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenRangeComparison
-public import QICLean.Spectral.Gap.WeightedPositiveKernel
+public import TNLean.MPS.Tensor.Overlap
+import QICLean.Spectral.Gap.WeightedPositiveKernel
 
 /-!
 # The local sections of a periodic interaction kernel

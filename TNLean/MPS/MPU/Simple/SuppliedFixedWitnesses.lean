@@ -5,7 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
+public import TNLean.MPS.CanonicalForm.SimpleMPU.DoubleLayerContraction
+import QICLean.Algebra.Matrix.RankOneSandwich
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Simple contractions with supplied fixed witnesses

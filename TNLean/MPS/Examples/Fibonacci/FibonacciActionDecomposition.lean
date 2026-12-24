@@ -6,8 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.Fibonacci.FibonacciActionTrees
-public import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
-public import TNLean.MPS.Operator.BoundaryActionTreeEntries
+public import TNLean.MPS.Operator.BoundaryActionTrees
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
+import TNLean.MPS.Symmetry.MPOSymmetry.Action.RingTreeData
 
 /-!
 # Exact boundary decompositions for the two Fibonacci states

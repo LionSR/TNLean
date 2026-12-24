@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.Circuit.CutMetrics.MinimalCutEndpointMetrics
 public import TNLean.MPS.MPU.Circuit.Registers.EndpointBondEncoding
 public import TNLean.MPS.MPU.Circuit.Interval.LeafIntervalCircuit
+public import TNLean.MPS.MPU.Circuit.CutMetrics.MinimalCutIntervals
+import TNLean.MPS.MPU.Circuit.CutMetrics.MinimalCutEndpointMetrics
 
 /-!
 # Exact clean leaf circuits from a finite unitary

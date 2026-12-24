@@ -6,9 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleRenormalization
-public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTorusKernel
 public import TNLean.PEPS.Graph.Torus.KitaevPeriodicTiling
 public import QICLean.Algebra.Unitary.MatrixCoordinateInclusion
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleLatticeHamiltonian
+public import TNLean.PEPS.Injectivity.Closure.TorusGClosure
+import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTorusKernel
 
 /-!
 # Global torus checkerboard renormalization from elementary tensors T to K

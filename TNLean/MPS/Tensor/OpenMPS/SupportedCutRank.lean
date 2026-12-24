@@ -5,11 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.OpenMPS.CutMatrixGrowth
-public import QICLean.Entropy.Surprisal.GapSurprisal
-public import QICLean.Channel.Schmidt.UhlmannIsometry
-public import QICLean.Analysis.Norm.MatrixToEuclidean
-public import QICLean.Channel.Schmidt.Rank
+public import QICLean.ManyBody.Sites.CutMatrix
+public import QICLean.ManyBody.Sites.Lattice.Chain
+import TNLean.MPS.Tensor.OpenMPS.CutMatrixGrowth
+import QICLean.ManyBody.Sites.SupportedDecomposition
 
 /-!
 # Cut rank under supported operators

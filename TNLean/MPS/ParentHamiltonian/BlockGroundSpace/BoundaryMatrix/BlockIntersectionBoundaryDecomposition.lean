@@ -5,9 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.DFinsupp
 public import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
-public import TNLean.MPS.Tensor.Physical.Blocking
 public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
 
 /-!

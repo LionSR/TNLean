@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.QuasiLocal.TwoSiteBufferedAction
-public import TNLean.QCA.QuasiLocal.QuasiLocal
-public import TNLean.QCA.QuasiLocal.SiteQuasiLocalCommutant
+public import TNLean.MPS.MPU.QuasiLocal.FiniteChainConjugation
+public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
+import TNLean.MPS.MPU.QuasiLocal.TwoSiteBufferedAction
+import TNLean.QCA.QuasiLocal.SiteQuasiLocalCommutant
 
 /-!
 # Finite inverse locality from the supplied MPU standard form

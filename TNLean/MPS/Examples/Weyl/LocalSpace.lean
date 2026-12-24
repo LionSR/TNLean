@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Examples.Weyl.WeylWords
 public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
+public import TNLean.MPS.Tensor.Overlap
 
 /-!
 # The local Weyl boundary space

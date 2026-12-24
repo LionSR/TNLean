@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixInvolutionConjugation
 public import TNLean.MPS.MPU.Equivalence.PhysicalMatrixBlocking
+import QICLean.Algebra.Matrix.MatrixInvolutionConjugation
+import TNLean.MPS.MPU.Equivalence.SymmetryPathTransport
+import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
 
 /-!
 # Path transport by a retained physical involution

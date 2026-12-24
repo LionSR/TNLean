@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.DyadicScales
-public import Mathlib.Algebra.Order.Floor.Semiring
 
 /-!
 # Fine meshes at adjacent layer scales

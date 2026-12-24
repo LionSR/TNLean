@@ -5,17 +5,20 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Spectral.Gap.EigenvalueGap
-public import TNLean.MPS.ParentHamiltonian.Continuity.CompactBlockParentGap
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalityChain
-public import QICLean.ManyBody.Hamiltonian.KernelGap
-public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceMapContinuity
-public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.FiniteRangeKnabeGap
-public import TNLean.MPS.Tensor.Words.WordSpan
-public import TNLean.MPS.ParentHamiltonian.Gap.BlockParentGap
-public import TNLean.MPS.ParentHamiltonian.Continuity.PeriodicShortGapContinuity
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
-public import TNLean.MPS.ParentHamiltonian.Interaction.ParentInteractionGap
+public import QICLean.Analysis.Projection.CoordinateRangeProjector
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.PhysicalDeformation
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+import TNLean.MPS.ParentHamiltonian.Continuity.CompactBlockParentGap
+import TNLean.MPS.ParentHamiltonian.Interaction.ParentInteractionGap
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockGroundSpaceContinuity
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.Spectral.Gap.EigenvalueGap
 
 /-!
 # Compact families of positive parent interactions

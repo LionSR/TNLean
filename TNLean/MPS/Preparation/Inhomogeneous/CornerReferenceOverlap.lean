@@ -5,12 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Preparation.Inhomogeneous.VaryingReferenceOverlap
-public import QICLean.Algebra.Combinatorics.IndexInduction
-public import TNLean.MPS.Preparation.Inhomogeneous.VaryingBondBlocks
 public import QICLean.Channel.Choi.RectangularChoi
-public import QICLean.Channel.KrausMap.KrausCPTP
-public import QICLean.Channel.KrausMap.SupportCompletion
+public import TNLean.MPS.CanonicalForm.FixedPointApproximation.SecondOrderOverlap
+public import QICLean.Channel.TransferMatrix.Basic
+import TNLean.MPS.Preparation.Inhomogeneous.VaryingReferenceOverlap
+import QICLean.Algebra.Combinatorics.IndexInduction
+import QICLean.Analysis.Norm.UnitNormalizationDistance
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Kraus.Transfer
 
 /-!
 # Ordered overlap with corner-supported density references

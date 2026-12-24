@@ -7,8 +7,7 @@ module
 
 public import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
 public import TNLean.PEPS.Injectivity.Closure.TorusGClosure
-public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusGram
-public import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
+import TNLean.PEPS.Injectivity.TorusSector.RegularTorusGram
 
 /-!
 # Independent regular isometric torus closure sectors

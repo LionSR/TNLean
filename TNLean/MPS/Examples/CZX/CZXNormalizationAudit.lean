@@ -7,7 +7,7 @@ module
 
 public import TNLean.MPS.Operator.Unitary.Basic
 public import TNLean.MPS.Examples.GHZ.GHZ
-public import QICLean.Analysis.Real.ComplexSqrt
+import QICLean.Analysis.Real.ComplexSqrt
 
 /-!
 # A normalization obstruction in the printed CZX tensor

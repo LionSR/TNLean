@@ -5,13 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.GroundSpace.BoundaryClosing
-public import TNLean.MPS.Tensor.GroundSpace.BoundaryClosingStripping
-public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
 public import TNLean.MPS.Tensor.GroundSpace.CyclicTranslation
-public import TNLean.MPS.Tensor.GroundSpace.SuffixWindow
-public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
 public import TNLean.MPS.Tensor.GroundSpace.RestrictTransport
+public import TNLean.MPS.Tensor.GroundSpace.WrappingWindow
+import TNLean.MPS.Tensor.GroundSpace.BlockStrip
 
 /-!
 # Ring boundary commutation and periodic ground-space membership

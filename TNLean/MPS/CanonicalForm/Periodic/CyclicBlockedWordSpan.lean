@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Physical.Blocking
 public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
 public import TNLean.MPS.CanonicalForm.Periodic.CyclicWordSpan
 

@@ -5,11 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentation
-public import TNLean.MPS.Tensor.VaryingBond.CutRank
-public import TNLean.MPS.Tensor.VaryingBond.VaryingBondOBC
-public import TNLean.MPS.Operator.DensityOperator.PureAreaLaw
 public import TNLean.MPS.Tensor.Overlap
+import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentation
+import TNLean.MPS.Tensor.Words.CyclicRotation
 
 /-!
 # Periodic MPS representations of finite cyclic-invariant vectors

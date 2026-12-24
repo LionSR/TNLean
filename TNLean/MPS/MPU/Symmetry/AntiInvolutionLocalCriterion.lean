@@ -7,8 +7,13 @@ module
 
 public import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalGateCertificate
 public import TNLean.MPS.MPU.Symmetry.Transposition.PhysicalTransposeSourceFactors
-public import TNLean.MPS.MPU.StandardForm.ConjugationSourceFactors
-public import TNLean.MPS.MPU.StandardForm.SuppliedFourSpinSourceComparison
+import TNLean.MPS.MPU.StandardForm.SuppliedFourSpinSourceComparison
+import QICLean.Analysis.Isometry.UnitaryKronecker
+import TNLean.MPS.MPU.Simple.SourceFactorContraction
+import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
+import TNLean.MPS.MPU.StandardForm.EvenFamilySourceGauges
+import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesBlocked
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Unified local criterion for time reversal and transposition

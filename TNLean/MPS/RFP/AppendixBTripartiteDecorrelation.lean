@@ -6,7 +6,22 @@ Authors: TNLean contributors
 module
 
 public import QICLean.ManyBody.Hamiltonian.CommutingParentHamiltonian
-public import TNLean.MPS.RFP.AppendixBChainCommutation
+public import QICLean.Algebra.Combinatorics.TupleEquiv
+public import QICLean.Analysis.Projection.MatrixStarProjection
+public import TNLean.MPS.CanonicalForm.Definitions
+public import TNLean.MPS.ParentHamiltonian.Commuting.AppendixBStructuralData
+public import TNLean.MPS.ParentHamiltonian.Commuting.Defs
+public import TNLean.MPS.ParentHamiltonian.Commuting.LocalSupport
+import TNLean.MPS.RFP.AppendixBChainCommutation
+import QICLean.Kraus.BlockingTransfer
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
+import TNLean.MPS.ParentHamiltonian.Commuting.KroneckerTransport
+import TNLean.MPS.ParentHamiltonian.Commuting.LocalSupportTransport
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Tripartite commuting parent Hamiltonian and decorrelation from Appendix B

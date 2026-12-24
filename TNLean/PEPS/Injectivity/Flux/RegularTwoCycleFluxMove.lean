@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Region.RegionBonds
-public import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionProjectorCoordinates
 public import TNLean.PEPS.Injectivity.Boundary.RegularBoundaryUntwisting
+public import TNLean.PEPS.Graph.Holonomy.RegularRegionTreeGauge
+public import TNLean.PEPS.Injectivity.Regular.RegularProjectorTwistedRegion
+import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionProjectorCoordinates
 
 /-!
 # A fixed two-cycle operation on the actual regular block contraction

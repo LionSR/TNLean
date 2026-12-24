@@ -5,13 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Data.Fin.VecNotation
-public import Mathlib.Data.List.Count
-public import Mathlib.Data.ZMod.Basic
-public import Mathlib.Tactic.LinearCombination
-public import Mathlib.Tactic.NormNum
-public import Mathlib.Tactic.Ring
 public import Lean.Elab.Tactic.Omega
+public import Mathlib.Data.ZMod.Defs
+public import Mathlib.Data.Fin.VecNotation
+import Mathlib.Data.Rat.Cast.Order
+import Mathlib.Data.ZMod.Basic
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.NormNum.Abs
+import Mathlib.Tactic.NormNum.DivMod
+import Mathlib.Tactic.NormNum.OfScientific
+import Mathlib.Tactic.Ring.RingNF
 
 /-!
 # Charges of words in the three-letter fifth-root Weyl example

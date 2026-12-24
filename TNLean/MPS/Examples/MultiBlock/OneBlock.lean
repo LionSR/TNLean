@@ -5,9 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.MultiBlock.Running
 public import TNLean.MPS.Examples.MultiBlock.SharpnessOneBlockGeneral
-public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessAllReductions
+public import TNLean.MPS.Examples.MultiBlock.FlagVectors
+public import TNLean.MPS.Examples.MultiBlock.Periodic
+import TNLean.MPS.FundamentalTheorem.Compression.UniquenessAllReductions
+import QICLean.Algebra.Matrix.MatrixSingleSpan
+import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Two flags with one block

@@ -8,9 +8,7 @@ module
 public import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceSelectedSharpComparison
 public import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.StrongSelectedDensityPower
 public import TNLean.PEPS.AreaLaw.Collar.Scales.SourceSelectedEnergyPower
-public import TNLean.PEPS.AreaLaw.Scanner.Statuses.SubsystemDimensionScale
-public import QICLean.ManyBody.Entropy.Typical.CompressedTypicalSiteCoordinates
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+import QICLean.ManyBody.Entropy.Typical.CompressedTypicalSiteCoordinates
 
 /-!
 # Paper-rate energy at the same source-selected charge point

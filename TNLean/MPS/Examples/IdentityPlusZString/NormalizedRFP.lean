@@ -6,8 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.IdentityPlusZString.Literal
-public import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
 public import TNLean.MPS.Operator.DensityOperator.RFPBondInsertion
+import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # The density-normalized channel fixed point of CPSV16 Example 4.12

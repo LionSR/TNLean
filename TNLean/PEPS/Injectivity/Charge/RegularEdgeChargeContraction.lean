@@ -5,10 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Region.RegionBonds
 public import TNLean.PEPS.Injectivity.Charge.RegularTwoSitePhysicalChargeMeasurement
-public import TNLean.PEPS.Tensor.GraphState.GraphOpenRegionContraction
-public import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
 public import TNLean.PEPS.Tensor.GraphState.GraphOpenRegionGluing
 
 /-!

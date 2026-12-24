@@ -6,8 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.ChebyshevAGSP.SequenceParameters
-public import TNLean.MPS.AreaLaw.ChebyshevAGSP.OptimizedInitialScale
-public import QICLean.Entropy.Classical.ProbabilityEntropyRankTails
+import QICLean.Entropy.Classical.ProbabilityEntropyRankTails
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # Logarithmic rank costs for the actual AKLV sequence

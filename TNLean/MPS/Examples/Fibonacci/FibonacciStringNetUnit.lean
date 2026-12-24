@@ -6,8 +6,9 @@ Authors: Sirui Lu
 module
 
 public import TNLean.MPS.Examples.Fibonacci.FibonacciGSymbol
+public import TNLean.MPS.Examples.Fibonacci.FibonacciUnit
 public import TNLean.MPS.FundamentalTheorem.Compression.FlagGauge
-public import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 
 /-!
 # Fibonacci string-net: the unit compressions on both edge labels

@@ -6,14 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairInduction
-public import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairInductionMetric
-public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairStage
-public import QICLean.ManyBody.Sites.Dyadic.LayerPartition
-public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.BeltMarks
-public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.LocalLayers
-public import QICLean.ManyBody.Sites.Template.DistanceLayers
-public import QICLean.ManyBody.Sites.Template.Defs
-public import QICLean.ManyBody.Sites.Lattice.SupDistance
+import QICLean.ManyBody.Sites.Dyadic.LayerPartition
+import QICLean.ManyBody.Sites.Template.DistanceLayers
+import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDepth
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Cut clearance of belt and descendant birth templates

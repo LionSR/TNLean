@@ -5,13 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 public import TNLean.MPS.Examples.Cluster.ClusterParentHamiltonian
-public import TNLean.MPS.Examples.Cluster.ClusterSourceGroundState
 public import TNLean.MPS.Examples.Spin.SpinOperator
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.ShiftedParentHamiltonian
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.ShiftedParentHamiltonian
+import QICLean.Algebra.Combinatorics.TupleEquiv
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
 
 /-!
 # Cluster state: stabilizer operator identities and exact spectral gap

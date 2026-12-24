@@ -6,7 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.GroupedProjections
-public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.OpenParentGap
+public import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.ParentHamiltonian.Gap.Filtration.OpenParentGap
+import QICLean.ManyBody.Hamiltonian.Martingale.NachtergaeleFullRangeEstimate
+import TNLean.MPS.ParentHamiltonian.Gap.Filtration.FixedAmbientMartingaleBound
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
 
 /-!
 # Open-chain coercivity from grouped martingale differences

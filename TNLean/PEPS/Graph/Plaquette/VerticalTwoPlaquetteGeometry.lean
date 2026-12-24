@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Graph.Plaquette.TranslatedTwoPlaquetteGeometry
+public import Mathlib.Data.Fin.VecNotation
 
 /-!
 # The translated vertical two-plaquette block

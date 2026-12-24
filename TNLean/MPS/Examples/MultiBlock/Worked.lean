@@ -6,7 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.MultiBlock.Multiplicity
-public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
+import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
+import QICLean.Algebra.Matrix.MatrixSingleSpan
+import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # The worked example
@@ -62,15 +66,42 @@ noncomputable def tensorB : MPSTensor 2 4 :=
   ![!![-2, -2, -1, 0; 2, 3, 1, 0; -2, -4, -1, 0; 2, 2, 1, 1],
     !![2, 0, 1, 3; 0, 2, 0, -2; -2, -2, -1, -1; 0, 0, 0, 0]]
 
+/-- The complex image of an integer matrix written row by row, one row at a time. -/
+private theorem complexOfRing_of_vecCons {m n : ℕ} (r : Fin n → ℤ) (v : Fin m → Fin n → ℤ) :
+    Matrix.complexOfRing (Int.castRingHom ℂ) (Matrix.of (Matrix.vecCons r v)) =
+      Matrix.of (Matrix.vecCons (fun j => (r j : ℂ))
+        (Matrix.complexOfRing (Int.castRingHom ℂ) (Matrix.of v))) := by
+  ext i j
+  refine Fin.cases ?_ (fun i => ?_) i <;> rfl
+
+private theorem complexOfRing_of_vecEmpty {n : ℕ} :
+    Matrix.complexOfRing (Int.castRingHom ℂ) (Matrix.of (![] : Fin 0 → Fin n → ℤ)) =
+      Matrix.of ![] :=
+  Subsingleton.elim _ _
+
+private theorem intCast_vecCons {n : ℕ} (x : ℤ) (r : Fin n → ℤ) :
+    (fun j => ((Matrix.vecCons x r j : ℤ) : ℂ)) = Matrix.vecCons (x : ℂ) fun j => (r j : ℂ) := by
+  ext j
+  refine Fin.cases ?_ (fun i => ?_) j <;> rfl
+
+private theorem intCast_vecEmpty : (fun j => ((![] : Fin 0 → ℤ) j : ℂ)) = ![] :=
+  Subsingleton.elim _ _
+
 theorem tensorB_eq_complexOfRing (i : Fin 2) :
     tensorB i = Matrix.complexOfRing (Int.castRingHom ℂ) (tensorBInt i) := by
-  ext a b
-  fin_cases i <;> fin_cases a <;> fin_cases b <;>
-    simp [tensorB, tensorBInt, Matrix.complexOfRing_apply]
+  revert i
+  simp only [Fin.forall_fin_two, tensorB, tensorBInt, Matrix.cons_val_zero, Matrix.cons_val_one,
+    complexOfRing_of_vecCons, complexOfRing_of_vecEmpty, intCast_vecCons, intCast_vecEmpty,
+    Int.cast_neg, Int.cast_ofNat, Int.cast_one, Int.cast_zero]
+  exact ⟨rfl, rfl⟩
 
 /-- `C₁ = (σ_x, E₁₁)`, as printed in *The asymmetric fundamental theorem of matrix product states*,
 Example 6.16. -/
 noncomputable def tensorC₁ : MPSTensor 2 2 := Multiplicity.tensorC
+
+private theorem tensorC₁_eq : tensorC₁ = ![!![0, 1; 1, 0], !![1, 0; 0, 0]] := by
+  ext i a b
+  fin_cases i <;> fin_cases a <;> fin_cases b <;> simp [tensorC₁, Multiplicity.tensorC]
 
 /-- `C₂ = ((1), (2))`. -/
 noncomputable def tensorC₂ : MPSTensor 2 1 := ![!![1], !![2]]
@@ -158,15 +189,19 @@ def blocksInt' : ∀ s : Fin 2, Fin 2 → Matrix (Fin (dims s)) (Fin (dims s)) �
 
 theorem blocks_eq_complexOfRing (s : Fin 2) (i : Fin 2) :
     blocks s i = Matrix.complexOfRing (Int.castRingHom ℂ) (blocksInt s i) := by
-  ext a b
-  fin_cases s <;> fin_cases i <;> fin_cases a <;> fin_cases b <;>
-    simp [blocks, blocksInt, tensorC₁, tensorC₂, Multiplicity.tensorC, Matrix.complexOfRing_apply]
+  revert s i
+  simp only [Fin.forall_fin_two, blocks, blocksInt, tensorC₁_eq, tensorC₂, Matrix.cons_val_zero,
+    Matrix.cons_val_one, complexOfRing_of_vecCons, complexOfRing_of_vecEmpty, intCast_vecCons,
+    intCast_vecEmpty, Int.cast_ofNat, Int.cast_one, Int.cast_zero]
+  exact ⟨⟨rfl, rfl⟩, rfl, rfl⟩
 
 theorem blocks'_eq_complexOfRing (s : Fin 2) (i : Fin 2) :
     blocks' s i = Matrix.complexOfRing (Int.castRingHom ℂ) (blocksInt' s i) := by
-  ext a b
-  fin_cases s <;> fin_cases i <;> fin_cases a <;> fin_cases b <;>
-    simp [blocks', blocksInt', tensorC₁', tensorC₂, Matrix.complexOfRing_apply]
+  revert s i
+  simp only [Fin.forall_fin_two, blocks', blocksInt', tensorC₁', tensorC₂, Matrix.cons_val_zero,
+    Matrix.cons_val_one, complexOfRing_of_vecCons, complexOfRing_of_vecEmpty, intCast_vecCons,
+    intCast_vecEmpty, Int.cast_neg, Int.cast_ofNat, Int.cast_one, Int.cast_zero]
+  exact ⟨⟨rfl, rfl⟩, rfl, rfl⟩
 
 /-- The slot of `C₁` (or `C₁'`). -/
 abbrev slotC1 : {s // s ∈ labels} := ⟨0, Finset.mem_univ _⟩
@@ -424,10 +459,8 @@ theorem trace_evalWord_tensorB_eq_add :
 
 /-- `C₁' = Y C₁ Y⁻¹`. -/
 theorem tensorC₁'_eq (i : Fin 2) : tensorC₁' i = matY * tensorC₁ i * !![1, -1; 0, 1] := by
-  ext a b
-  fin_cases i <;> fin_cases a <;> fin_cases b <;>
-    simp [tensorC₁', tensorC₁, Multiplicity.tensorC, matY, Matrix.mul_apply, Fin.sum_univ_two,
-      Matrix.vecMul, dotProduct, Matrix.single_apply]
+  rw [tensorC₁_eq]
+  fin_cases i <;> simp [tensorC₁', matY]
 
 theorem isNormal_tensorC₂ : Kraus.IsNormal tensorC₂ := by
   refine Kraus.IsInjective.isNormal (Submodule.eq_top_of_forall_single_mem _ fun x y => ?_)
@@ -444,8 +477,8 @@ theorem isNormal_tensorC₂ : Kraus.IsNormal tensorC₂ := by
 theorem isNormal_tensorC₁' : Kraus.IsNormal tensorC₁' := by
   refine isNormal_of_gaugeEquiv Multiplicity.isNormal_tensorC
     ⟨⟨matY, !![1, -1; 0, 1], ?_, ?_⟩, fun i => ?_⟩
-  · ext a b; fin_cases a <;> fin_cases b <;> simp [matY, Matrix.mul_apply, Fin.sum_univ_two]
-  · ext a b; fin_cases a <;> fin_cases b <;> simp [matY, Matrix.mul_apply, Fin.sum_univ_two]
+  · simp [matY, Matrix.one_fin_two]
+  · simp [matY, Matrix.one_fin_two]
   · exact tensorC₁'_eq i
 
 theorem isNormal_blocks : ∀ s ∈ labels, Kraus.IsNormal (blocks s) := by
@@ -840,8 +873,7 @@ theorem inf_sup_intertwiner_redG_redGt :
       simp [toC, Matrix.complexOfRing_apply, matY, Matrix.mulVec, dotProduct, Fin.sum_univ_four]
     ring
   · intro i
-    have hYi : !![(1 : ℂ), -1; 0, 1] * matY = 1 := by
-      ext a b; fin_cases a <;> fin_cases b <;> simp [matY, Matrix.mul_apply, Fin.sum_univ_two]
+    have hYi : !![(1 : ℂ), -1; 0, 1] * matY = 1 := by simp [matY, Matrix.one_fin_two]
     rw [tensorC₁'_eq, Matrix.mul_assoc, hYi, Matrix.mul_one]
   · rw [hVGt1, hVG1]
     ext i j

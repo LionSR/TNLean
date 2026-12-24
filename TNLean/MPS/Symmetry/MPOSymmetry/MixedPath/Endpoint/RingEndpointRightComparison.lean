@@ -5,8 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.RingEndpointComparison
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointRightComparison
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointSwap
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.RingEndpointComparison
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointRightComparison
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointProjectorComparison
+import QICLean.ManyBody.Hamiltonian.KernelGap
 
 /-!
 # Periodic comparison at the second mixed endpoint

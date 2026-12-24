@@ -6,6 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.Weyl.CyclicPhases
+public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
+import TNLean.MPS.Examples.Weyl.LocalSpace
 
 /-!
 # Cyclic closure of the Weyl boundary spaces

@@ -7,11 +7,8 @@ module
 
 public import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepMiddle
 public import TNLean.Network.DistributedContraction.DistributedOperatorContraction
-public import Mathlib.Data.Nat.Dist
-public import Mathlib.Data.Fintype.Card
-public import Mathlib.Tactic.NormNum
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import TNLean.Network.SampledApproximation.DistributedGateMapConstruction
+public import QICLean.Circuit.Party.Compression.Construction
+import TNLean.Network.SampledApproximation.DistributedGateMapConstruction
 
 /-!
 # Placement of the actual compressed middle links on the chain

@@ -6,7 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.ParentHamiltonian.Reblocking.MultiplicityRegularOpenRectangle
-public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentGroundSpace
+public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledPlaquetteParent
+import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentGroundSpace
+import TNLean.PEPS.Injectivity.Regular.TorusTwoByTwoTwistedGeometry
 
 /-!
 # Parent ground spaces and twisted cylinders for `L_G^{⊕ r}`

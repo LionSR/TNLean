@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.RelaxedTripleMerge
+import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockedRegionLeftInverse
 
 /-!
 # The relaxed-triple merge collapse: the final assembly

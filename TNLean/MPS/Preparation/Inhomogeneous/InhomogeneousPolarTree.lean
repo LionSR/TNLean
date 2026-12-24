@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Preparation.Polar.IsometricPolarMerge
 public import TNLean.MPS.Preparation.Polar.MixedSequentialFactorization
-public import TNLean.MPS.Tensor.Physical.BlockedPolar
+public import TNLean.MPS.Preparation.Tree.IsometryTree
+import TNLean.MPS.Preparation.Polar.IsometricPolarMerge
+import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
 
 /-!
 # Exact polar trees for site-dependent chains

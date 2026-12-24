@@ -5,9 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Preparation.Circuit.GHZSeedCircuit
-public import TNLean.MPS.Preparation.Circuit.WindowGHZ
-public import TNLean.MPS.Preparation.Inhomogeneous.PartialIsometryPreparation
+public import QICLean.Circuit.Model.Measurement
+public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousPreparation
+import TNLean.MPS.Preparation.Circuit.GHZSeedCircuit
+import TNLean.MPS.Preparation.Inhomogeneous.PartialIsometryPreparation
+import QICLean.Circuit.Compile.ChainUniversality
 
 /-!
 # Inhomogeneous coherent sums of pair products

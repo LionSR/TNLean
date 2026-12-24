@@ -535,14 +535,7 @@ private lemma gradedTensorProd_eq_kronecker (pPhys₁ : α₁ → ZMod 2) (pVirt
 omit [Fintype β₁] [Fintype β₂] in
 private lemma parityMatrix_prodParity (p₁ : β₁ → ZMod 2) (p₂ : β₂ → ZMod 2) :
     parityMatrix (prodParity p₁ p₂) = parityMatrix p₁ ⊗ₖ parityMatrix p₂ := by
-  ext ⟨a, c⟩ ⟨b, d⟩
-  simp only [parityMatrix, prodParity, Matrix.diagonal_apply, Matrix.kroneckerMap_apply,
-    Prod.mk.injEq]
-  by_cases h1 : a = b
-  · subst h1; by_cases h2 : c = d
-    · subst h2; simp [paritySign_add]
-    · simp [h2]
-  · simp [h1]
+  simp only [parityMatrix, Matrix.diagonal_kronecker_diagonal, prodParity, paritySign_add]
 
 /-- Source: arXiv:1610.07849, lines 357–366. The graded tensor product of two even
 `ℤ₂`-graded MPS tensors is an even `ℤ₂`-graded MPS tensor. -/

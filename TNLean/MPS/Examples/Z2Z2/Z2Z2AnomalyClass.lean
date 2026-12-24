@@ -5,14 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Cohomology.KleinCocycleCompleteness
 public import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Exact
 public import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2NonSplit
-public import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Split
-public import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
-public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorComap
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorOrderTwo
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorToolkit
+import QICLean.Algebra.Cohomology.KleinCocycleCompleteness
+import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Split
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
+import QICLean.Algebra.Combinatorics.ZModIntCast
 
 /-!
 # The anomaly class of the anomalous `ℤ₂ × ℤ₂` symmetry

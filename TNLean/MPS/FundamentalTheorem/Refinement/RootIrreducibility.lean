@@ -5,11 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Physical.Blocking
-public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.StateVectorDecomposition
-public import TNLean.MPS.CanonicalForm.Periodic.Blocking.StepOrbitSectors
-public import QICLean.Kraus.IrreducibleAction
-public import QICLean.Kraus.Transfer
+public import TNLean.MPS.Transfer.Irreducible.Periodic
+import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.StateVectorDecomposition
+import TNLean.MPS.CanonicalForm.Periodic.Blocking.StepOrbitSectors
+import QICLean.Kraus.IrreducibleAction
 
 /-!
 # Irreducibility of a tensor from an irreducible block

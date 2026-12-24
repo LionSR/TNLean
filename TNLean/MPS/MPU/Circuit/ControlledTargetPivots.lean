@@ -5,7 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Norm.MatrixToEuclidean
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Tactic.Positivity.Finset
 
 /-!
 # Lower bounds for computed QR pivots

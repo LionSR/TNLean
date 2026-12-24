@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.MatrixAlgebra.SkolemNoether
-public import TNLean.MPS.CanonicalForm.TraceQuotient.FiniteRingTraceAlgebra
-public import TNLean.MPS.Symmetry.GappedPath.ExactMPSPhaseGaugeInvariance
+public import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
+import QICLean.Algebra.MatrixAlgebra.SkolemNoether
+import TNLean.MPS.CanonicalForm.TraceQuotient.FiniteRingTraceAlgebra
+import TNLean.MPS.Symmetry.GappedPath.ExactMPSPhaseGaugeInvariance
 
 /-!
 # Reconstruction of injective tensors from two finite rings

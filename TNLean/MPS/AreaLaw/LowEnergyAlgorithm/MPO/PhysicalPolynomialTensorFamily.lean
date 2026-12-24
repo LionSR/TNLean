@@ -5,17 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.TwoWindowPolynomialMPOFamily
-public import QICLean.Analysis.TensorProduct.MatrixTensorCoordinates
-public import Mathlib.Algebra.BigOperators.Fin
-public import Mathlib.Data.Fin.VecNotation
-public import QICLean.Algebra.OperatorSchmidt.MatrixFactorExchange
-public import QICLean.Algebra.Combinatorics.TwoWindowSum
-public import QICLean.ManyBody.Sites.Twirl
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.RegionalMiddleFactors
-public import QICLean.Spectral.LowEnergy.ChebyshevViability
-public import TNLean.Algebra.RegionTensorCoordinates
+public import QICLean.ManyBody.Entropy.Cut.RegionalViability
+public import QICLean.ManyBody.Hamiltonian.Models
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.TwoWindowPolynomialMPOFamily
+import QICLean.Algebra.Combinatorics.TwoWindowSum
+import TNLean.Algebra.RegionTensorCoordinates
+import QICLean.Algebra.OperatorSchmidt.Bounds
+import QICLean.Spectral.LowEnergy.ChebyshevViability.PolynomialFamily
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Tensor decompositions of a common physical polynomial family

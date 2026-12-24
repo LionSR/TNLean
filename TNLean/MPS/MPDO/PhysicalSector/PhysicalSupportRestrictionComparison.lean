@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
 public import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportRestriction
 
 /-!

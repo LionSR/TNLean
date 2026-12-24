@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Entropy.VonNeumann.EntropyDecomposition
 public import TNLean.MPS.Examples.IdentityPlusZString.Literal
 public import TNLean.MPS.MPDO.CommutingForm.FourCycleMarkov
+import QICLean.Entropy.VonNeumann.EntropyDecomposition
 
 /-!
 # The four-site entropy obstruction in CPSV16 Example 4.12

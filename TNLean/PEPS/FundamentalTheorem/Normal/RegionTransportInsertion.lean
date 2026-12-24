@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.Tensor.Region.RegionTransport
 public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.Insertion
+public import Mathlib.LinearAlgebra.Matrix.Reindex
 
 /-!
 # Covariance of the region-inserted coefficient under a graph isomorphism

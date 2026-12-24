@@ -6,10 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.TwoFamilyAssembly
-public import TNLean.PEPS.AreaLaw.RectangularSpecialization
-public import TNLean.PEPS.AreaLaw.RegionalStates.Regions.TheoremStatements
-public import QICLean.ManyBody.Entropy.PlaneBoundaryEntropy
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
 public import TNLean.PEPS.AreaLaw.CollarEntropy.CollarInformation.PhysicalCollarInformation
 public import TNLean.PEPS.AreaLaw.AmplificationProof
 

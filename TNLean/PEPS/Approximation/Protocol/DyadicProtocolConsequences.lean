@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Approximation.Information.AngularInformationFromGap
 public import TNLean.PEPS.Approximation.Protocol.DyadicProtocolFrozenFrames
+public import TNLean.PEPS.Approximation.Information.AngularInformationBound
+import TNLean.PEPS.Approximation.Information.AngularInformationFromGap
+import TNLean.PEPS.Approximation.Protocol.DyadicLargeRepaintingSegment
 
 /-!
 # The dyadic distribution protocol from Proposition 4.1

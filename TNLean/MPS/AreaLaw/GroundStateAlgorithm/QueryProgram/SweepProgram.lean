@@ -5,10 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.FinsetEnumeration
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.ValidOracle
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.SuccessiveConstruction
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.MPS.AreaLaw.QueryProgram.ForallQueries
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.SizeBondTrimming
+import TNLean.MPS.AreaLaw.ViableSet.Span
+import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
 /-!
 # The sweep as a program over the linear-algebra queries

@@ -6,10 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalGramContraction
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalStorage
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.CommonDenominator
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.WeightedTransferBounds
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.WeightedTransferBinaryBounds
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalStorage
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.WeightedTransferBounds
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.WeightedTransferBinaryBounds
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.ContractionHeights
 
 /-!
 # Common denominators for the actual weighted-contraction inputs

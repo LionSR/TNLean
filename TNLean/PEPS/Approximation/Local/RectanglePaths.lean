@@ -7,7 +7,7 @@ module
 
 public import QICLean.ManyBody.Sites.Lattice.SnakeOrder
 public import TNLean.PEPS.Approximation.Local.PathProduct
-public import TNLean.PEPS.Approximation.Local.WindowShifts
+public import TNLean.PEPS.Approximation.Local.ShiftedTiling
 
 /-!
 # Nearest-neighbor snake paths within physical rectangles

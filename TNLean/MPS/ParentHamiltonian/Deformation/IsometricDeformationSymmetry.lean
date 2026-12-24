@@ -5,21 +5,17 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Matrix.Vec
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import TNLean.MPS.ParentHamiltonian.Deformation.IsometricDeformationCovariance
-public import TNLean.MPS.Transfer.Correlation.EntanglementSpectrum
-public import TNLean.Tactic.MatrixReciprocalSmul
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
-public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
-public import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
-public import QICLean.Spectral.Gap.PositiveComparisonGap
-public import QICLean.ManyBody.Hamiltonian.KernelGap
-public import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
-public import TNLean.MPS.ParentHamiltonian.Deformation.ParentHamiltonianSymmetry
-public import TNLean.MPS.Operator.Interaction.GappedInteractionPath
-public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
+public import TNLean.MPS.ParentHamiltonian.Deformation.IsometricDeformation
+public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
+import TNLean.MPS.ParentHamiltonian.Deformation.IsometricDeformationCovariance
+import TNLean.MPS.Transfer.Correlation.EntanglementSpectrum
+import TNLean.Tactic.MatrixReciprocalSmul
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
+import TNLean.MPS.ParentHamiltonian.Deformation.ParentHamiltonianSymmetry
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import TNLean.MPS.Transfer.Irreducible.PeriodicRotation
+import TNLean.Tactic.Attr
 
 /-!
 # Parent-Hamiltonian symmetry along the constructed polar deformation

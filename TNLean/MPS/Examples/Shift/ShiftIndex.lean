@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.Shift.ShiftSourceFactors
-public import TNLean.MPS.Examples.Shift.ShiftSourceRanks
 public import TNLean.MPS.MPU.Index.SourceIndexValue
+public import TNLean.MPS.Examples.Shift.Shift
+import TNLean.MPS.Examples.Shift.ShiftSourceRanks
+import TNLean.MPS.MPU.Index.IdentitySourceRanks
 
 /-!
 # Specified-tensor source-index values of the shift examples

@@ -5,10 +5,11 @@ Authors: Sirui Lu
 -/
 module
 
-public import TNLean.MPS.Examples.Ising.IsingFusionRules
 public import TNLean.MPS.Examples.Ising.IsingSectorAction
-public import TNLean.MPS.Operator.PairAlphabet
 public import TNLean.MPS.Operator.Product.DirectSum
+public import TNLean.MPS.Examples.Ising.IsingFusionRules
+import TNLean.MPS.Operator.PairAlphabet
+import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
 
 /-!
 # The full three-object Ising bond object

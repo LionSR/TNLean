@@ -5,11 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionProjectorCoordinates
-public import TNLean.PEPS.Injectivity.Regular.RegularCycleControlledSupport
-public import QICLean.Algebra.MonoidAux
 public import Mathlib.Algebra.Group.ConjFinite
-public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import TNLean.PEPS.Graph.Holonomy.RegularRegionCycleHolonomy
+public import TNLean.PEPS.Injectivity.Regular.RegularProjectorTwistedRegion
+import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionProjectorCoordinates
+import TNLean.PEPS.Injectivity.Regular.RegularCycleControlledSupport
+import QICLean.Algebra.MonoidAux
+import TNLean.PEPS.Injectivity.Regular.RegularPhysicalUnitaryTransport
 
 /-!
 # Physical conjugacy-class measurement on a regular block cycle

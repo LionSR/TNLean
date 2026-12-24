@@ -5,9 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Region.SquareLatticeConnectivity
 public import TNLean.PEPS.Approximation.Local.RectanglePaths
-public import TNLean.PEPS.Approximation.Local.WindowParameters
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import TNLean.PEPS.Approximation.Local.AssembledWindows
+public import QICLean.Analysis.Norm.SchattenNorm
+import TNLean.PEPS.Graph.Region.SquareLatticeConnectivity
+import TNLean.PEPS.Approximation.Local.WindowParameters
 
 /-!
 # Local PEPS approximation on the original open square

@@ -5,8 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Matrix.Notation
 public import TNLean.PEPS.Tensor.Torus.TorusSiteTensor
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.LinearAlgebra.Matrix.Notation
+import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
 
 /-!
 # RVB: the nearest-neighbour resonating valence bond state as a PEPS

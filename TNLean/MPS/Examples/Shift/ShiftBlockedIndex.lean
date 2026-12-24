@@ -5,9 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.Shift.ShiftIndex
-public import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
-public import TNLean.MPS.MPU.Index.SimpleTensorProduct
+public import TNLean.MPS.Examples.Shift.Shift
+public import TNLean.MPS.MPU.Index.SourceIndexValue
+public import TNLean.MPS.Operator.Unitary.Simple
+import TNLean.MPS.MPU.Index.SimpleTensorProduct
+import TNLean.MPS.MPU.Simple.SourceFactorContraction
 
 /-!
 # Shift MPUs: source ranks and index values at every blocking

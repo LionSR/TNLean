@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixCyclicTracePower
 public import TNLean.MPS.Operator.DensityOperator.AreaLaw
 public import TNLean.MPS.Operator.Periodic.CyclicEdgeWeightTensor
+import QICLean.Algebra.Matrix.MatrixCyclicTracePower
 
 /-!
 # Effective binary-support model for CPSV16 Example 4.11

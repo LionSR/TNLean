@@ -6,10 +6,9 @@ Authors: Sirui Lu
 module
 
 public import TNLean.MPS.Examples.Fibonacci.Fibonacci
-public import TNLean.MPS.Examples.Rings.GoldenRing
 public import TNLean.MPS.FundamentalTheorem.Compression.FusionTensors
-public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
-public import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
+import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 
 /-!
 # Fibonacci unit laws: `1 ⊗ 1 = 1` and `1 ⊗ τ = τ ⊗ 1 = τ` as compressions

@@ -5,8 +5,8 @@ Authors: Sirui Lu
 -/
 module
 
+public import TNLean.Algebra.ComplexOfInt
 public import TNLean.MPS.FundamentalTheorem.Compression.FusionTensors
-public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 
 /-!
 # Projector-weighted direct sums as multi-block compressions

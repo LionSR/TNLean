@@ -5,13 +5,13 @@ Authors: Sirui Lu
 -/
 module
 
-public import QICLean.Kraus.BlockingTransfer
 public import TNLean.MPS.Examples.CZX.CZXTensor
-public import TNLean.MPS.Examples.MultiBlock.StackedPairGauge
-public import TNLean.MPS.FundamentalTheorem.Compression.AssemblyLemmas
+public import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
 public import TNLean.MPS.FundamentalTheorem.Compression.FlagGauge
-public import TNLean.MPS.FundamentalTheorem.Compression.Splitting
-public import TNLean.MPS.Operator.PairAlphabet
+import TNLean.MPS.FundamentalTheorem.Compression.AssemblyLemmas
+import TNLean.MPS.Examples.MultiBlock.StackedPairGauge
+import TNLean.MPS.FundamentalTheorem.Compression.Splitting
+import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 
 /-!
 # CZX: compression of the stacked square onto `-δ`

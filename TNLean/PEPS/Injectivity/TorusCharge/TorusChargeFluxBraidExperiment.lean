@@ -5,13 +5,22 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Region.RegionBonds
 public import TNLean.PEPS.Injectivity.TorusCharge.TorusCorrelatedChargeFluxCrossing
-public import TNLean.PEPS.Injectivity.TorusCharge.TorusPhysicalChargeMotion
-public import TNLean.PEPS.Injectivity.TorusCharge.TorusPhysicalChargePairCreation
-public import TNLean.PEPS.Injectivity.TorusCharge.TorusPhysicalChargePairInterference
-public import TNLean.PEPS.Injectivity.Charge.RegularTwistedStateNonzero
-public import QICLean.Algebra.Matrix.MatrixAux
+public import TNLean.PEPS.Graph.Plaquette.VerticalTwoPlaquetteGeometry
+import TNLean.PEPS.Injectivity.TorusCharge.TorusPhysicalChargeMotion
+import TNLean.PEPS.Injectivity.TorusCharge.TorusPhysicalChargePairCreation
+import TNLean.PEPS.Injectivity.TorusCharge.TorusPhysicalChargePairInterference
+import TNLean.PEPS.Injectivity.Charge.RegularTwistedStateNonzero
+import QICLean.Algebra.Combinatorics.ZModIntCast
+import QICLean.Analysis.Isometry.UnitaryMulVecInner
+import TNLean.PEPS.Injectivity.Charge.RegularChargeLabels
+import TNLean.PEPS.Injectivity.Charge.RegularPhysicalChargeMotion
+import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
+import TNLean.PEPS.Injectivity.Regular.RegularCoherentGlobalTransport
+import TNLean.PEPS.Injectivity.Regular.RegularRegionGaugeContraction
+import Mathlib.LinearAlgebra.FreeModule.PID
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Representation.Character.DeltaPositive
 
 /-!
 # Chronological closed-torus charge–flux braid experiment and return probability

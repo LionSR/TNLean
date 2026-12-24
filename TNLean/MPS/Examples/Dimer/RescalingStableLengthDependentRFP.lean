@@ -5,11 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.IndexInduction
 public import TNLean.MPS.MPDO.Coefficients.LengthIndependentCoefficients
-public import Mathlib.Analysis.Matrix.Order
-public import Mathlib.RingTheory.Nilpotent.Basic
 public import TNLean.MPS.Operator.DensityOperator.ZCL
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+import QICLean.Algebra.Combinatorics.IndexInduction
+import Mathlib.RingTheory.PiTensorProduct
+import QICLean.Kraus.Transfer
 
 /-!
 # A rescaling-stable length-dependent coefficient family

@@ -5,8 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
+public import QICLean.Channel.KrausMap.KrausAction
+public import TNLean.MPS.Examples.Dimer.TwistedDimerMPDO
+public import TNLean.MPS.Operator.DensityOperator.RFPViaTS
 public import TNLean.MPS.Examples.Dimer.TwistedDimerFactorStates
 public import TNLean.MPS.Operator.DensityOperator.RFPBondInsertion
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # The twisted quantum dimer is a renormalization fixed point

@@ -5,9 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Region.InjectiveRegion
-public import TNLean.PEPS.Injectivity.Region.RegionKernelDescent
-public import TNLean.PEPS.Injectivity.Region.OverlapUnion
+public import TNLean.PEPS.Tensor.Region.RegionBlock
+import TNLean.PEPS.Injectivity.Region.OverlapUnion
 
 /-!
 # Concrete region-injectivity union closure

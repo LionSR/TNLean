@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGates
 public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
-public import TNLean.MPS.MPU.StandardForm.FundamentalTheoremLetters
-public import TNLean.MPS.MPU.StandardForm.SelectedSourceGateVirtualGauge
+public import TNLean.MPS.MPU.CanonicalForm.VirtualSandwich
+import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGates
+import TNLean.MPS.MPU.StandardForm.FundamentalTheoremLetters
+import TNLean.MPS.MPU.StandardForm.SelectedSourceGateVirtualGauge
 
 /-!
 # The fundamental theorem of matrix product unitaries: sufficiency for the source gates

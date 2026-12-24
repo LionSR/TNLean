@@ -7,8 +7,7 @@ module
 
 public import QICLean.ManyBody.Hamiltonian.Constraint.LatticeConstraints
 public import TNLean.PEPS.AreaLaw.Scanner.Statuses.ActualEnergyTerms
-public import QICLean.Analysis.Norm.RootChannel
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+import QICLean.ManyBody.Entropy.SupportedMarginalTails
 
 /-!
 # Marginal tails of the actual truncated physical Hamiltonian

@@ -5,11 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Kronecker.MaximallyEntangled
-public import TNLean.MPS.Examples.Shift.ShiftSwapMatrices
 public import TNLean.MPS.Examples.Shift.ShiftNormalizedSourceFactors
 public import TNLean.MPS.Examples.Shift.ShiftTilde
 public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
+public import TNLean.MPS.Examples.Shift.ShiftSwapMatrices
+public import TNLean.MPS.Operator.Unitary.StandardForm
+import QICLean.Analysis.Real.ComplexSqrt
 
 /-!
 # Explicit two-site decompositions of the shift families

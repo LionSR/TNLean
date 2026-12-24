@@ -5,9 +5,18 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.MPOPointwiseGroundPathClass
-public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.GroupMPOEndpointEmbedding
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockPointwisePhaseInvariance
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionPointwiseSpectralBasis
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.GroupMPOEndpointEmbedding
+import QICLean.Analysis.Topology.ContinuousEigenline
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import TNLean.MPS.Symmetry.GappedPath.ExactMPSPhaseGaugeInvariance
+import TNLean.MPS.Symmetry.GroundPath.HermitianGroundLineLimit
+import TNLean.MPS.Symmetry.MPOSymmetry.OperatorInstances
+import TNLean.MPS.Tensor.Words.ScaledNormality
+import TNLean.MPS.Transfer.Irreducible.PerronGauge
+import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Varying-bond pointwise-normal phase invariance for general fusion-category MPO symmetries
@@ -49,8 +58,7 @@ Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §5 (`defphase`, 
 noncomputable section
 
 open Filter Topology ManyBody MPOTensor MPSTensor MPTensor
-open TNLean.MPS.HermitianGroundLineLimit TNLean.MPS.MixedTransferSpectrum
-open TNLean.MPS.MPOPointwiseGroundPathClass
+open TNLean.MPS.HermitianGroundLineLimit
 open scoped BigOperators Matrix ComplexOrder MatrixOrder Kronecker
 
 namespace MPSTensor.MPOSymmetry

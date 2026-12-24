@@ -5,12 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Region.EdgeMapSubgraph
 public import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
-public import TNLean.PEPS.Graph.Region.InjectiveRegion
 public import TNLean.PEPS.Graph.Holonomy.RegularWalkHolonomy
-public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Data.Fin.VecNotation
 
 /-!
 # The six-site geometry of two adjacent plaquettes

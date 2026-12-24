@@ -5,10 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Words.Basic
-public import TNLean.MPS.Tensor.Words.WordSpan
-public import Mathlib.Data.Fin.Tuple.Basic
-public import Mathlib.Data.List.OfFn
+public import QICLean.Kraus.Injectivity
+public import TNLean.MPS.Tensor
+import TNLean.MPS.Tensor.Words.Basic
 
 /-!
 # Block-word cancellation for block-injective parent-Hamiltonian arguments

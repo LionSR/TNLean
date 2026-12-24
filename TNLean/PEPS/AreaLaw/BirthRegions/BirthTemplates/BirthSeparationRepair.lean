@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationStar
 public import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairInduction
-public import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairInductionMetric
+public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationReplacement
+import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationStar
 
 /-!
 # Birth separation of the actual replacements

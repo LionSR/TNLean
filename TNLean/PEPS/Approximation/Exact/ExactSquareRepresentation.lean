@@ -5,11 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Approximation.Exact.ExactTreeRepresentation
-public import TNLean.PEPS.Graph.Region.SquareLatticeConnectivity
-public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import TNLean.PEPS.Tensor.SquareLattice.Basic
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+import TNLean.PEPS.Approximation.Exact.ExactTreeRepresentation
+import TNLean.PEPS.Graph.Region.SquareLatticeConnectivity
 
 /-!
 # Exact square-grid PEPS and the finite-size prefactor

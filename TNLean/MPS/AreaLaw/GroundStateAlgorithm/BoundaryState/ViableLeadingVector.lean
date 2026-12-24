@@ -6,11 +6,12 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.Gluing
-public import QICLean.Channel.Gluing.BoundaryDensitySelection
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import QICLean.ManyBody.Hamiltonian.Chain.GapUpperBound
-public import QICLean.ManyBody.Hamiltonian.Chain.RangeOne
-public import TNLean.MPS.AreaLaw.ViableSet.Basic
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ConstantRankCut
+import QICLean.Channel.Gluing.BoundaryDensitySelection
+import QICLean.ManyBody.Hamiltonian.Chain.GapUpperBound
+import QICLean.ManyBody.Hamiltonian.Chain.RangeOne
+import QICLean.Analysis.Isometry.IsometricDomainExtension
+import QICLean.Analysis.Projection.PhaseError
 
 /-!
 # A minimizing boundary state and its leading vector
@@ -56,20 +57,20 @@ and overlap loss `η = 4c` into `(δ + 2√(2η))/(1 - 2η)` gives
 theorem trimming_energy_fraction_le_six_mul_sqrt {c : ℝ} (hc0 : 0 ≤ c)
     (hc : c ≤ 1 / 1600) :
     (8 * c + 4 * √(2 * c)) / (1 - 8 * c) ≤ 6 * √c := by
-  have hden : 0 < 1 - 8 * c := by linarith
+  have hden : 0 < 1 - 8 * c := by linarith only [hc]
   have hr0 := Real.sqrt_nonneg c
   have hrsq := Real.sq_sqrt hc0
-  have hr : √c ≤ 1 / 40 := by nlinarith
+  have hr : √c ≤ 1 / 40 := Real.sqrt_le_iff.mpr ⟨by norm_num, by linarith only [hc]⟩
   have hs : √(2 * c) ≤ 17 / 12 * √c := by
     apply Real.sqrt_le_iff.mpr
-    exact ⟨mul_nonneg (by norm_num) hr0, by linarith⟩
+    exact ⟨mul_nonneg (by norm_num) hr0, by linarith only [hrsq, hc0]⟩
   have hcr : 8 * c ≤ 1 / 5 * √c := by
-    linarith [mul_nonneg hr0 (sub_nonneg.mpr hr)]
+    linarith only [mul_nonneg hr0 (sub_nonneg.mpr hr), hrsq]
   have hdenr : 597 / 100 * √c ≤ 6 * √c * (1 - 8 * c) := by
-    linarith [mul_nonneg hr0 (sub_nonneg.mpr hc)]
+    linarith only [mul_nonneg hr0 (sub_nonneg.mpr hc)]
   apply (div_le_iff₀ hden).mpr
   calc
-    8 * c + 4 * √(2 * c) ≤ 88 / 15 * √c := by linarith
+    8 * c + 4 * √(2 * c) ≤ 88 / 15 * √c := by linarith only [hs, hcr]
     _ ≤ 597 / 100 * √c := mul_le_mul_of_nonneg_right (by norm_num) hr0
     _ ≤ 6 * √c * (1 - 8 * c) := hdenr
 
@@ -83,8 +84,8 @@ theorem lvv_trimming_constant_bounds {Δ : ℝ} (hΔ0 : 0 < Δ) (hΔ4 : Δ ≤ 4
       14 * √((Δ / 169) ^ 2) / Δ < 1 / 12 ∧
       84 * (Δ / 169) ^ 2 / Δ < 1 / 2 := by
   have hΔsq : Δ ^ 2 ≤ 16 := by
-    linarith [mul_nonneg hΔ0.le (sub_nonneg.mpr hΔ4)]
-  have hsmall : (Δ / 169) ^ 2 ≤ 1 / 1600 := by linarith
+    linarith only [mul_nonneg hΔ0.le (sub_nonneg.mpr hΔ4), hΔ4]
+  have hsmall : (Δ / 169) ^ 2 ≤ 1 / 1600 := by linarith only [hΔsq]
   have hratio : (Δ / 169) ^ 2 / Δ = Δ / 28561 := by
     apply (div_eq_iff hΔ0.ne').mpr
     ring
@@ -92,12 +93,12 @@ theorem lvv_trimming_constant_bounds {Δ : ℝ} (hΔ0 : 0 < Δ) (hΔ4 : Δ ≤ 4
     Real.sqrt_sq (div_nonneg hΔ0.le (by norm_num))
   refine ⟨pow_pos (div_pos hΔ0 (by norm_num)) 2, hsmall, ?_, ?_, ?_⟩
   · rw [mul_add, mul_one, mul_one_div, hratio]
-    linarith
+    linarith only [hsmall, hΔ4]
   · rw [hsqrt]
     apply (div_lt_iff₀ hΔ0).mpr
-    linarith
-  · rw [show 84 * (Δ / 169) ^ 2 / Δ = 84 * ((Δ / 169) ^ 2 / Δ) by ring, hratio]
-    linarith
+    linarith only [hΔ0]
+  · rw [mul_div_assoc, hratio]
+    linarith only [hΔ4]
 
 /-- Auxiliary energy estimates at LVV13's constant, for Lemma `l:within`
 (`References/1307.5143/algo53.tex`, lines 509–515). These are numerical inequalities,
@@ -109,7 +110,7 @@ theorem lvv_trimming_energy_bounds {Δ : ℝ} (hΔ0 : 0 < Δ) (hΔ4 : Δ ≤ 4) 
   obtain ⟨hc0, hc, -⟩ := lvv_trimming_constant_bounds hΔ0 hΔ4
   refine ⟨trimming_energy_fraction_le_six_mul_sqrt hc0.le hc, ?_⟩
   rw [Real.sqrt_sq (div_nonneg hΔ0.le (by norm_num))]
-  linarith
+  linarith only [hΔ0]
 
 end TNLean.MPS.AreaLaw
 
@@ -193,22 +194,22 @@ theorem _root_.ManyBody.ChainInteraction.exists_trimmed_witness_of_isViable
   let u := ‖chainTrim Γ k PΓ‖⁻¹ • chainTrim Γ k PΓ
   have hB := h.one_sub_le_re_inner_chainTrim hh hhJ (by omega : 1 ≤ q) (by norm_num)
     hΔ hΩ hgap hspan hc0 k hPΓ
-  have hu : ‖u‖ = 1 := norm_normalized_chainTrim_eq_one (by linarith : c < 1) hB
+  have hu : ‖u‖ = 1 := norm_normalized_chainTrim_eq_one (by linarith only [hc] : c < 1) hB
   have huD : (ManyBody.cutMatrix (interval L 0 k) u).rank ≤ D :=
     rank_cutMatrix_normalized_chainTrim_le hPΓ
   have huΓ : 1 - c ≤ ‖⟪u, Γ⟫_ℂ‖ := hB.trans (Complex.re_le_norm _)
   have huψ : 1 - 4 * c ≤ ‖⟪u, ψ⟫_ℂ‖ := by
     have hov := one_sub_two_mul_add_le_norm_inner hu hψ hΩ hc0.le
-      (by linarith : c ≤ 1) (div_nonneg hc0.le (by positivity))
-      (hcdiv.trans (by linarith : c ≤ 1)) huΓ hψΓ
-    linarith
+      (by linarith only [hc] : c ≤ 1) (div_nonneg hc0.le (Nat.cast_nonneg L))
+      (hcdiv.trans (by linarith only [hc] : c ≤ 1)) huΓ hψΓ
+    linarith only [hov, hcdiv]
   obtain ⟨HL, HR, K, hsplit, hHL, hHR, hK0, hK1⟩ :=
     h.exists_cut_decomposition_of_range_one hhJ hpos k
   obtain ⟨w, m, W, x, hw, hwD, hwE, hwPV, hW, hmD, hwx, hxPV⟩ :=
     exists_trimmed_witness_chain hsplit hHL hHR hK0 hK1
       (hgap.posSemidef_sub_ground (ManyBody.Interaction.isHermitian_hamiltonian hh) hΔ.le)
           hψ hE hu huD huψ
-      (by linarith : 2 * (4 * c) < 1)
+      (by linarith only [hc] : 2 * (4 * c) < 1)
       ((spanProjection_mul_cutMatrix_eq_iff (S := S)).mpr hψS)
   refine ⟨w, m, W, x, hw, (spanProjection_mul_cutMatrix_eq_iff (S := S)).mp hwPV,
     hwD, ?_, hW, hmD, hwx, hxPV⟩
@@ -345,8 +346,8 @@ theorem _root_.ManyBody.ChainInteraction.exists_boundary_minimizer_leading_vecto
   have hcr : 2 * c ≤ √c := by
     have hr0 := Real.sqrt_nonneg c
     have hr2 := Real.sq_sqrt hc0.le
-    have hr : √c ≤ 1 / 2 := by nlinarith only [hr0, hr2, hc]
-    nlinarith only [hr2, mul_nonneg hr0 (sub_nonneg.mpr hr)]
+    have hr : √c ≤ 1 / 2 := Real.sqrt_le_iff.mpr ⟨by norm_num, by linarith only [hc]⟩
+    linarith only [hr2, mul_nonneg hr0 (sub_nonneg.mpr hr)]
   have hL0 : (L : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hL.ne'
   have hηeq : 2 * η = c / L := by
     dsimp only [η]
@@ -358,12 +359,12 @@ theorem _root_.ManyBody.ChainInteraction.exists_boundary_minimizer_leading_vecto
         mul_le_mul_of_nonneg_right hBn (div_nonneg hc0.le (Nat.cast_nonneg _))
       _ = 2 * c := by field_simp [hL0]
   have htwo : 2 * (6 * √c + ‖B‖ * (2 * η)) ≤ 14 * √c := by
-    nlinarith only [hBτ, hcr]
+    linarith only [hBτ, hcr]
   have hgood : 14 * √c < Δ / 12 := by
     have hh := (div_lt_iff₀ hΔ).mp hnum
     linarith only [hh]
   have h4 : 4 * (6 * √c + ‖B‖ * (2 * η)) < Δ := by
-    nlinarith only [htwo, hgood, hΔ]
+    linarith only [htwo, hgood, hΔ]
   have hHC : (HL + B).IsHermitian := by rw [← hsplit]; exact
       (ManyBody.Interaction.isHermitian_hamiltonian hh)
   have hgapC : IsGapped (HL + B) E₀ Δ := by rw [← hsplit]; exact hgap
@@ -405,7 +406,7 @@ theorem _root_.ManyBody.ChainInteraction.exists_boundary_minimizer_leading_vecto
     exact huE.trans (add_le_add le_rfl (htwo.trans hgood.le))
   · have herr : 2 * (6 * √c + ‖B‖ * (2 * η)) / Δ ≤ 1 / 12 := by
       apply (div_le_iff₀ hΔ).mpr
-      nlinarith only [htwo, hgood]
+      linarith only [htwo, hgood]
     linarith only [huov, herr]
 
 end TNLean.MPS.AreaLaw

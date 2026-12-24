@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.Words.Basic
+import QICLean.Kraus.Blocking
 
 /-!
 # Counterexample to naive block separation

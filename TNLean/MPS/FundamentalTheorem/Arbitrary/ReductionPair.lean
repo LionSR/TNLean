@@ -5,21 +5,19 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Order.JordanHolder
 public import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
-public import QICLean.Algebra.Module.Subquotient
-public import QICLean.Spectral.Eigenvalue.WordAlgebra
-public import TNLean.MPS.Tensor.Reduction.ReductionResidual
-public import TNLean.MPS.Tensor.Words.TracePairing
-public import TNLean.MPS.FundamentalTheorem.Compression.AdmissibleBlock
-public import TNLean.MPS.FundamentalTheorem.Arbitrary.ArbitraryTensor
-public import TNLean.MPS.FundamentalTheorem.Arbitrary.Basic
-public import TNLean.MPS.FundamentalTheorem.Arbitrary.InvariantFlags
-public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
-public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
 public import TNLean.MPS.FundamentalTheorem.WordModule.ReachableSubspace
-public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessAllReductions
 public import TNLean.MPS.FundamentalTheorem.Compression.LabelledFlag
+public import TNLean.MPS.Tensor.Reduction.ReductionResidualData
+public import TNLean.MPS.FundamentalTheorem.Arbitrary.InvariantFlags
+import TNLean.MPS.FundamentalTheorem.Arbitrary.ArbitraryTensor
+import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
+import TNLean.MPS.FundamentalTheorem.Compression.UniquenessSameFlag
+import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
+import Mathlib.RingTheory.FiniteLength
+import Mathlib.LinearAlgebra.FreeModule.PID
+import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
+import Mathlib.RingTheory.SimpleModule.Rank
 
 /-!
 # Reduction pairs onto arbitrary targets and onto one block
@@ -136,7 +134,7 @@ private theorem isReduction_of_section_of_extension
     rw [← Matrix.mulVec_mulVec, ← hu, hP u, hqu, Matrix.one_mulVec]
   · obtain ⟨u, hu, hqu⟩ := hE v
     have h1 := hP ((ofWord w : WordAlgebra α) • u)
-    rw [Submodule.coe_smul, asModuleEquiv_ofWord_smul, hu, Submodule.Quotient.mk_smul, map_smul,
+    rw [Submodule.coe_smul, asModuleEquiv_ofWord_smul, hu, Submodule.Quotient.mk_smul, q.map_smul,
       asModuleEquiv_ofWord_smul, hqu] at h1
     simpa only [← Matrix.mulVec_mulVec] using h1
 
@@ -153,7 +151,7 @@ private theorem exists_section_and_extension {K U : Submodule (WordAlgebra α) B
   let π : p →ₗ[ℂ] (Fin c → ℂ) :=
     { toFun := fun u => C.wordRep.asModuleEquiv (q (Submodule.Quotient.mk ⟨u.val, u.property⟩))
       map_add' := fun u u' => by
-        rw [← map_add, ← map_add, ← Submodule.Quotient.mk_add]
+        rw [← LinearEquiv.map_add, ← q.map_add, ← Submodule.Quotient.mk_add]
         rfl
       map_smul' := fun a u => by
         have hsm : (⟨(a • u).val, (a • u).property⟩ : U) =
@@ -162,7 +160,7 @@ private theorem exists_section_and_extension {K U : Submodule (WordAlgebra α) B
           change a • (u : B.WordModule) = (algebraMap ℂ (WordAlgebra α) a)
               • (u : B.WordModule)
           rw [algebraMap_smul]
-        rw [hsm, Submodule.Quotient.mk_smul, map_smul, algebraMap_smul, map_smul,
+        rw [hsm, Submodule.Quotient.mk_smul, q.map_smul, algebraMap_smul, LinearEquiv.map_smul,
           RingHom.id_apply] }
   have hπ : Function.Surjective π := by
     intro v

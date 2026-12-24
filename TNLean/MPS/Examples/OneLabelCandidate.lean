@@ -6,7 +6,7 @@ Authors: Sirui Lu
 module
 
 public import TNLean.MPS.Examples.MultiBlock.StackedPairGauge
-public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
+import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 
 /-!
 # The one-label renormalization fixed point at `λ = 7/25`

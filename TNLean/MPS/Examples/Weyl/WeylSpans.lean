@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixSingleSpan
 public import TNLean.MPS.Examples.Weyl.WeylWords
-public import QICLean.Kraus.Injectivity
+import QICLean.Algebra.Matrix.MatrixSingleSpan
+import QICLean.Channel.Twirl.WeylTwirl
 
 /-!
 # The degree-eight span and the degree-seven trace obstruction

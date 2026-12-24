@@ -5,11 +5,19 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousDoeblin
 public import TNLean.MPS.Tensor.Chain.Interval
-public import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
-public import QICLean.Analysis.Real.GeometricOrderPolynomialBound
-public import TNLean.MPS.Preparation.Inhomogeneous.VaryingReferencePreparation
+public import QICLean.Channel.Choi.Rectangular
+public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousPreparation
+public import QICLean.Channel.TransferMatrix.Basic
+import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousDoeblin
+import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
+import QICLean.Analysis.Real.GeometricOrderPolynomialBound
+import TNLean.MPS.Preparation.Inhomogeneous.VaryingReferencePreparation
+import QICLean.Analysis.Norm.UnitNormalizationDistance
+import QICLean.Channel.KrausMap.CompletelyPositiveClosure
+import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
+import TNLean.MPS.Tensor.Chain.BlockTensor
+import QICLean.Kraus.Transfer
 
 /-!
 # Ordered mixing from actual fixed-window minorization

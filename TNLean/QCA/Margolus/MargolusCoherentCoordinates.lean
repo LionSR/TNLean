@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.QCA.Margolus.MargolusAlternatingLocalRule
+public import TNLean.QCA.Margolus.MargolusUnitaryGates
 public import TNLean.QCA.SupportAlgebra.CubicLatticeSupportCovariance
 
 /-!

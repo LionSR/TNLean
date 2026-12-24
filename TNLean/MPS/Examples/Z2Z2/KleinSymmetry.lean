@@ -5,9 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.RepresentationTheory.Basic
 public import TNLean.MPS.Examples.CZX.CZXDecoratedTensor
-public import TNLean.MPS.Operator.Defs
 
 /-!
 # The printed Klein-four spin-chain symmetry

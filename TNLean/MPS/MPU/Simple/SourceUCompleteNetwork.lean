@@ -5,9 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.Simple.MatchingContractions
-public import TNLean.MPS.MPU.Simple.SourceVIsometry
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
+public import TNLean.MPS.CanonicalForm.SimpleMPU.DoubleLayerContraction
+public import TNLean.MPS.Operator.Unitary.SourceUV
+import TNLean.MPS.MPU.Simple.MatchingContractions
+import TNLean.MPS.MPU.Simple.SourceVIsometry
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # The complete network for the paper source gate u

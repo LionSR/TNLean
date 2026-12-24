@@ -6,18 +6,13 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.Circuit.Interval.MinimalIntervalColumns
-public import QICLean.Circuit.Geometry.Graph
-public import QICLean.Circuit.Model.CleanWorkspace
-public import TNLean.MPS.MPU.Circuit.Bounds.TreeAmplificationGateBounds
-public import TNLean.MPS.MPU.Circuit.Interval.IntervalInputRegrouping
-public import TNLean.MPS.MPU.Circuit.Interval.MinimalEncodedParentColumns
-public import TNLean.MPS.MPU.Circuit.Registers.IntervalMergingSupport
-public import TNLean.MPS.MPU.Circuit.Interval.EncodedJointColumns
-public import TNLean.MPS.MPU.Circuit.Interval.IntervalJointSuffixFactorization
-public import TNLean.MPS.MPU.Circuit.Interval.JoiningSpectatorColumns
-public import TNLean.MPS.MPU.Circuit.Interval.MinimalCutJoiningParent
-public import TNLean.MPS.MPU.Circuit.Merging.PermutedEncodedMergingCircuit
 public import TNLean.MPS.MPU.Circuit.Bounds.UniformCircuitResourceBounds
+import TNLean.MPS.MPU.Circuit.Interval.MinimalEncodedParentColumns
+import TNLean.MPS.MPU.Circuit.Registers.IntervalMergingSupport
+import TNLean.MPS.MPU.Circuit.Interval.EncodedJointColumns
+import TNLean.MPS.MPU.Circuit.Merging.PermutedEncodedMergingCircuit
+import TNLean.MPS.MPU.Circuit.Interval.BasisEncodingCoordinates
+import TNLean.MPS.MPU.Circuit.Interval.MinimalIntervalLeafColumns
 
 /-!
 # Circuit implementations of the actual minimal intervals

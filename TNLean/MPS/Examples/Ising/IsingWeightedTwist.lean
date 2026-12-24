@@ -6,7 +6,8 @@ Authors: Sirui Lu
 module
 
 public import TNLean.MPS.Examples.Ising.IsingFusionAlgebra
-public import TNLean.MPS.Operator.PairAlphabet
+import TNLean.MPS.Operator.PairAlphabet
+import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 
 /-!
 # Weighted Ising twist: the hidden bond objects

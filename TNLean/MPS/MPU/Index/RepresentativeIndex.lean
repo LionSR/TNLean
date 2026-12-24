@@ -6,10 +6,12 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.Index.Index
-public import TNLean.MPS.MPU.CanonicalForm.ReducedCanonicalRepresentative
-public import TNLean.MPS.MPU.CanonicalForm.VirtualUnitaryGauge
-public import TNLean.MPS.MPU.CanonicalForm.VirtualSandwich
-public import TNLean.MPS.MPU.Simple.SimpleSupportCompression
+public import TNLean.MPS.MPU.Simple.SourceFactorContraction
+import TNLean.MPS.MPU.CanonicalForm.ReducedCanonicalRepresentative
+import TNLean.MPS.MPU.CanonicalForm.VirtualUnitaryGauge
+import TNLean.MPS.MPU.Simple.SimpleSupportCompression
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
+import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
 
 /-!
 # The index across matrix product unitary representatives

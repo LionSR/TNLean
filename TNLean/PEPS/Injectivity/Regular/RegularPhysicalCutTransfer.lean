@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.Regular.RegularProjectorTwistedRegion
-public import TNLean.PEPS.Injectivity.Regular.RegularPhysicalUnitaryTransport
+import TNLean.PEPS.Injectivity.Regular.RegularPhysicalUnitaryTransport
 
 /-!
 # Physical images of the actual canonical region cut

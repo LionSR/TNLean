@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.LocalSolution.HierarchyConstruction
-public import Mathlib.Analysis.SpecialFunctions.Exp
+public import QICLean.Spectral.LowEnergy.HierarchyEnergy
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Quantitative radii in the hierarchical construction

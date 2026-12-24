@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeProgram
+public import QICLean.ManyBody.Hamiltonian.Models
 
 /-!
 # CSLib `FreeM` merge-tree and Step 3 refinement programs for the frustration-free algorithm

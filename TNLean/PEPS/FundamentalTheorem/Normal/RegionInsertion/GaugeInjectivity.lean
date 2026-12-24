@@ -5,6 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
+public import TNLean.PEPS.FundamentalTheorem.Injective.GaugeAction
+public import TNLean.PEPS.Tensor.Region.RegionBlock
 public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.InsertedCoefficientExpansion
 
 /-!

@@ -5,9 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.Stationary.StationarySupportCompression
-public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalFaithfulSupport
-public import TNLean.MPS.Tensor.IsometricBondCompression
+public import QICLean.Algebra.Hermitian.CornerCompression
+public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableInsertion
+import TNLean.MPS.ParentHamiltonian.Stationary.StationarySupportCompression
+import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalFaithfulSupport
+import TNLean.MPS.Tensor.IsometricBondCompression
 
 /-!
 # Local supports of stationary generating data

@@ -7,10 +7,11 @@ module
 
 public import QICLean.ManyBody.Sites.Dyadic.DyadicOrigin
 public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.MeshGeometry
-public import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairChildStarStep
-public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.SimultaneousRepair
-public import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.InitialRegionBoundaries
 public import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairInductionMetric
+import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairChildStarStep
+import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.InitialRegionBoundaries
+import TNLean.PEPS.AreaLaw.BirthRegions.Layers.AdjacentScales
+import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDepth
 
 /-!
 # Lattice points in the open replacement regions

@@ -5,11 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Words.WordSpan
-public import TNLean.MPS.Tensor.Words.TracePairing
-public import TNLean.MPS.Tensor.Words.OneSidedInverse
-public import QICLean.Algebra.MatrixAlgebra.SkolemNoether
-public import QICLean.Kraus.Blocking
+public import TNLean.MPS.Tensor.Defs
+import TNLean.MPS.Tensor.Words.TracePairing
+import TNLean.MPS.Tensor.Words.OneSidedInverse
+import QICLean.Algebra.MatrixAlgebra.SkolemNoether
+import QICLean.Kraus.Blocking
 
 /-!
 # Fundamental Theorem with finite-length MPV agreement

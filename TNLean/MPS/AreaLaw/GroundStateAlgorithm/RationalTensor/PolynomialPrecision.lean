@@ -5,7 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.DyadicPrecision
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Data.Nat.Log
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.DyadicPrecision
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalTensorApproximation
 
 /-!
 # Uniform polynomial precision for rounding retained families

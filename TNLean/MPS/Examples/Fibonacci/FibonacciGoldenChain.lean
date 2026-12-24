@@ -6,8 +6,8 @@ Authors: Sirui Lu
 module
 
 public import TNLean.MPS.Examples.Fibonacci.FibonacciGSymbol
-public import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
 public import TNLean.MPS.Examples.Fibonacci.SiteOperatorKernel
+import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
 
 /-!
 # Fibonacci: the golden chain commutes with the topological symmetry

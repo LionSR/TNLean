@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixCyclicTracePower
 public import TNLean.MPS.Examples.Dimer.RescalingStableChiAttachment
+import QICLean.Algebra.Matrix.MatrixCyclicTracePower
 
 /-!
 # Uniform trace-power form for an explicit one-label coefficient model

@@ -6,6 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.Representation.GroupCocycleMPO.ArbitraryBoundaryCosetMPS
+import QICLean.Algebra.Cohomology.LSymbol
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Physical block distinctness and exact stabilizer for group-cocycle coset MPS

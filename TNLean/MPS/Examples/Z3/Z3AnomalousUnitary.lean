@@ -6,9 +6,10 @@ Authors: Sirui Lu
 module
 
 public import QICLean.Algebra.Matrix.MonomialMatrix
-public import TNLean.MPS.Examples.Z3.Z3AnomalousInverseFusion
-public import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
 public import TNLean.MPS.CanonicalForm.SimpleMPU.GroupRepresentation
+public import TNLean.MPS.Examples.Z3.Z3AnomalousTensor
+import TNLean.MPS.Examples.Z3.Z3AnomalousInverseFusion
+import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
 
 /-!
 # Anomalous `ℤ/3` example: the physical operators `U` and `U†` are unitary

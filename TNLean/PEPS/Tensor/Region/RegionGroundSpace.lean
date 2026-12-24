@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Tensor.Region.OpenRegionContraction
-public import Mathlib.LinearAlgebra.Dimension.Finrank
 
 /-!
 # Ground spaces of finite PEPS regions

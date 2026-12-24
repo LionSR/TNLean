@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.CanonicalForm.VirtualSandwich
 public import TNLean.MPS.Operator.Unitary.Basic
+import TNLean.MPS.MPU.CanonicalForm.VirtualSandwich
 
 /-!
 # Unused bond directions

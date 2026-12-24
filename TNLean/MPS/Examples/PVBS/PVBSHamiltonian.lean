@@ -5,12 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.Commuting.FrameOperator
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.CyclicWindowPermutation
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
-public import QICLean.Algebra.Combinatorics.TupleEquiv
-public import TNLean.MPS.Examples.PVBS.PVBSGroundSpace
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.CoefficientPairing
+public import TNLean.MPS.Examples.PVBS.PVBS
+public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.CyclicWindowPermutation
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import QICLean.Algebra.Combinatorics.TupleEquiv
+import TNLean.MPS.Examples.PVBS.PVBSGroundSpace
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.CoefficientPairing
 
 /-!
 # The one-species PVBS parent Hamiltonian

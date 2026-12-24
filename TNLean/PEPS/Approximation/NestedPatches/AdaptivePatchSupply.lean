@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.Tensor.SquareLattice.Basic
 public import TNLean.PEPS.Approximation.EncodedFrame
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # The statement of the adaptive patch constraint

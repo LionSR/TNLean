@@ -6,9 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Preparation.Polar.MixedSequentialFactorization
-public import TNLean.MPS.Tensor.Physical.SupportedPolar
-public import QICLean.Algebra.Hermitian.OrthogonalProjection
 public import QICLean.Analysis.Real.ComplexSqrt
+import TNLean.MPS.Tensor.Physical.SupportedPolar
+import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
+import QICLean.Algebra.Hermitian.OrthogonalProjection
 
 /-!
 # Mixed sequential preparation on the polar support

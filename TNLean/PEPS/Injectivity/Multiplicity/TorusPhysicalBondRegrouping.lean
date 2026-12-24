@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.Multiplicity.TorusThetaBondState
-public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import TNLean.PEPS.Injectivity.TorusSector.TorusProjectorExpansion
 
 /-!
 # Regrouping the original torus physical legs by bonds

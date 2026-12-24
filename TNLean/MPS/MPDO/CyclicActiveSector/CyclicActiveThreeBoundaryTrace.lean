@@ -6,6 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveSectorRestriction
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorClosureThree
+import QICLean.Channel.Schmidt.MaximalOverlap
+import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorTraceActions
 
 /-!
 # Three-boundary trace on cyclic-active sectors

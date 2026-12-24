@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.FundamentalTheorem.Compression.AssemblyLemmas
 public import TNLean.MPS.Examples.Rings.EisensteinRing
+public import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
 
 /-!
 # Eisenstein-integral certificates for worked compression examples

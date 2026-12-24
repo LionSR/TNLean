@@ -5,10 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
 public import TNLean.PEPS.Examples.ToricCode.KitaevCheckerboardBlocking
-public import TNLean.PEPS.Graph.Torus.KitaevPeriodicTiling
 public import TNLean.PEPS.Tensor.Torus.TorusOperatorString
+import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Periodic checkerboard contraction after four-site blocking

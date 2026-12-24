@@ -6,9 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.Reduction.ReductionBlocking
-public import TNLean.MPS.Transfer.ReductionExistence
-public import TNLean.MPS.CanonicalForm.SimpleMPU.GroupRepresentation
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.Associator
+import TNLean.MPS.Transfer.ReductionExistence
 
 /-!
 # Common blocking for the pair reductions of an MPU representation

@@ -7,7 +7,8 @@ module
 
 public import TNLean.PEPS.Injectivity.Regular.RegularRegionGaugeContraction
 public import TNLean.PEPS.Injectivity.Regular.RegularRegionGaugeBoundary
-public import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionEntropy
+public import TNLean.PEPS.Injectivity.Regular.RegularSiteGram
+import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionEntropy
 
 /-!
 # The actual Gram matrix of a region with removable regular bond operators
