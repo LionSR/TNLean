@@ -5,12 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
+public import TNLean.PEPS.Injectivity.SemiRegular.UnitarySectorRepresentations
 public import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
 public import TNLean.PEPS.Injectivity.Multiplicity.TorusBlockMultiplicityState
 import TNLean.PEPS.Injectivity.SemiRegular.RegularMinimalRepresentation
 import QICLean.Representation.Character.Twirl
 import Mathlib.LinearAlgebra.Matrix.IsDiag
-import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
 # Actual matrix coordinates of the regular Fourier decomposition
@@ -44,33 +44,6 @@ section
 noncomputable section
 open scoped Matrix
 namespace TNLean.PEPS
-private theorem fourier_matrix_intertwiner
-    {G K : Type*} [Group G] [Fintype G] [DecidableEq G]
-    [Fintype K] [DecidableEq K]
-    (U : G →* Matrix G G ℂ) (L : G →* Matrix K K ℂ)
-    (b : OrthonormalBasis K ℂ (EuclideanSpace ℂ G))
-    (hb : ∀ g, LinearMap.toMatrix b.toBasis b.toBasis (Matrix.toEuclideanLin (U g)) = L g) :
-    ∃ Q : Matrix G K ℂ, Q.IsIsometry ∧ ∀ g, U g = Q * L g * Q.conjTranspose := by
-  let c := EuclideanSpace.basisFun G ℂ
-  let Q := c.toBasis.toMatrix b
-  have hQ : Q.IsIsometry := c.toMatrix_orthonormalBasis_conjTranspose_mul_self b
-  have hInv : Q.conjTranspose = b.toBasis.toMatrix c := by
-    calc
-      _ = (b.toBasis.toMatrix c * Q) * Q.conjTranspose := by
-        rw [show b.toBasis.toMatrix c * Q = 1 from
-          Module.Basis.toMatrix_mul_toMatrix_flip b.toBasis c.toBasis, Matrix.one_mul]
-      _ = _ := by
-        rw [Matrix.mul_assoc, c.toMatrix_orthonormalBasis_self_mul_conjTranspose b,
-          Matrix.mul_one]
-  refine ⟨Q, hQ, ?_⟩
-  intro g
-  have h := basis_toMatrix_mul_linearMap_toMatrix_mul_basis_toMatrix
-    c.toBasis b.toBasis c.toBasis b.toBasis (Matrix.toEuclideanLin (U g))
-  rw [hb] at h
-  rw [hInv]
-  simpa only [Q, c, OrthonormalBasis.coe_toBasis, Matrix.toEuclideanLin_eq_toLin_orthonormal,
-    LinearMap.toMatrix_toLin] using h.symm
-
 /-- Positive sector dimensions give the single-copy dimension and its comparison
 with the sum of their squares. Source: SCP10, Section 7, lines 2955–2988. -/
 theorem positive_dimension_bounds {I : Type*} [Fintype I]
@@ -158,7 +131,7 @@ theorem exists_minimalSemiRegular_leftRegular_matrix :
         (Representation.character (Matrix.toLinAlgEquiv'.toMonoidHom.comp (D i))) = 1) := by
   obtain ⟨K, d, b, D, hd, hunit, hirr, hcross, hFourier, hUunit, hSemi, hmult⟩ :=
     exists_minimalSemiRegular_leftRegular_fourier (G := G)
-  obtain ⟨Q, hQ, hreg⟩ := fourier_matrix_intertwiner
+  obtain ⟨Q, hQ, hreg⟩ := orthonormal_matrix_intertwiner
     (leftRegularMatrix G) (multiplicityRestoredRepresentation d D) b hFourier
   exact ⟨K, d, D, Q, hd, hunit, hirr, hcross, hQ, hreg, hUunit, hSemi, hmult⟩
 end TNLean.PEPS

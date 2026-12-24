@@ -176,22 +176,6 @@ theorem hasPEPSApproximation_of_small_size {q L L₀ : ℕ}
     simp only [hzero, norm_zero, zero_ne_one] at hnorm
   · simp [hv, hΩ]
 
-/-- One positive enlarged prefactor works for every side length in a fixed
-finite range and every unit vector, with the constant chosen before either.
-Source: manuscript, assembly, lines 203–214. -/
-theorem exists_uniform_small_size_approximation {q L₀ : ℕ}
-    (hq : 0 < q) (C c : ℝ) (hc : 0 ≤ c) :
-    ∃ C' : ℝ, 0 < C' ∧ C ≤ C' ∧
-      ∀ L : ℕ, 2 ≤ L → L < L₀ →
-          ∀ Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q)),
-        ‖Ω‖ = 1 → HasPEPSApproximation C' c L q Ω := by
-  refine ⟨max C (q ^ (L₀ * L₀) : ℕ), ?_, le_max_left _ _, ?_⟩
-  · have hfinite : (0 : ℝ) < (q ^ (L₀ * L₀) : ℕ) := by
-      exact_mod_cast (pow_pos hq (L₀ * L₀))
-    exact hfinite.trans_le (le_max_right _ _)
-  · intro L hL hsmall Ω hΩ
-    exact hasPEPSApproximation_of_small_size hq (by omega) hsmall.le C c hc Ω hΩ
-
 end TNLean.PEPS.Approximation
 
 end

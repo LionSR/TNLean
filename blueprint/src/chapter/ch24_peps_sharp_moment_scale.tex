@@ -15,7 +15,7 @@ Set $\alpha=1-\ell_{\rm s}-\mu>0$. Only $\ell_{\rm s}$, $\mu$, and $\kappa$ ente
 
 \begin{lemma}[Quantitative growth of the integer band count]
     \label{thm:al_moment_band_power}
-    \lean{TNLean.PEPS.AreaLaw.Scan.ScannerExponents.exists_eventually_rpow_le_mul_K}
+    \lean{TNLean.PEPS.AreaLaw.Scan.ScannerExponents.rpow_le_mul_K_of_scaleFactsThreshold_le}
     \leanok
     There is a constant $C_K\ge1$ such that all sufficiently large
     integers $n$ satisfy $n\ge2$, $K\ge1$, and $n^\alpha\le C_KK$.
@@ -51,8 +51,8 @@ Set $\alpha=1-\ell_{\rm s}-\mu>0$. Only $\ell_{\rm s}$, $\mu$, and $\kappa$ ente
 
 \begin{lemma}[Uniform threshold for bounded weights and marginal scales]
     \label{thm:al_moment_weight_smallness}
-    \lean{TNLean.PEPS.AreaLaw.Scan.ScannerExponents.eventually_mul_a_sqrt_budget_le,
-        TNLean.PEPS.AreaLaw.Scan.ScannerExponents.exists_a_le_moment_radius}
+    \lean{TNLean.PEPS.AreaLaw.Scan.ScannerExponents.mul_a_sqrt_budget_le_of_momentRadiusThreshold_le,
+        TNLean.PEPS.AreaLaw.Scan.ScannerExponents.a_le_moment_radius_of_momentRadiusThreshold_le}
     \leanok
     Fix $\omega\in\mathbb R$, $C_B,A\ge0$, and $c>0$, and assume that
     \begin{align}
@@ -79,35 +79,3 @@ Set $\alpha=1-\ell_{\rm s}-\mu>0$. Only $\ell_{\rm s}$, $\mu$, and $\kappa$ ente
     by $\sqrt B$ gives $Aa\le c/\sqrt B$.
 \end{proof}
 
-\begin{lemma}[Moment-radius bound at the final collar scales]
-    \label{thm:al_moment_final_scales}
-    \lean{TNLean.PEPS.AreaLaw.Scan.final_scanner_moment_margin,
-        TNLean.PEPS.AreaLaw.Scan.exists_final_a_le_moment_radius}
-    \leanok
-    For the final parameters of
-    \cite[Section~9, lines~839--865]{OpenAI2026AreaLaw},
-    \begin{align}
-        \ell_{\rm s} & =1/100000,                  \\
-        \mu          & =1/4,                       \\
-        \kappa       & =1/1000000,                 \\
-        \omega       & =1/20000,                   \\
-        \nu          & =1/1000,\qquad e=2/1000000,
-    \end{align}
-    the exponent margin is
-    \begin{align}
-        1-\ell_{\rm s}-\mu-\omega-(1+\kappa)/2
-         & =499879/2000000>0.
-    \end{align}
-    For any $C_B\ge0$, $c>0$, and $t\in\mathbb R$, there is $N\ge2$ such
-    that for every $n\ge N$, the rounded scales in
-    (\ref{eq:al_moment_rounded_scales}) satisfy $K\ge1$ and, with
-    $a=n^\omega/K$, every $1\le B\le C_BnD(\log n)^{12}$ satisfies
-    $|ta|\le c/\sqrt B$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:al_moment_weight_smallness}
-    Direct computation gives the positive margin and the required exponent
-    inequalities. Applying Lemma~\ref{thm:al_moment_weight_smallness} with
-    $A=|t|$ and $W=n^\omega$, together with $|ta|=|t|a$ for $a\ge0$, yields
-    the bound.
-\end{proof}

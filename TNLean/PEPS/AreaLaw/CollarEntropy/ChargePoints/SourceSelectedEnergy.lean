@@ -214,41 +214,6 @@ abbrev ForallSourceSelectedDensityScan (q R : ℕ) [NeZero q]
           Q Λ T h S Ω hm hM e Ωt E z hd ell W
 
 open Classical in
-/-- One physical truncated target state and one Schmidt--Bell label sequence
-simultaneously witness the selected-charge density, energy, and norm bounds for
-every admissible weight `W > 0` and every interpolation interval `[p₀, p₁] ⊂ (0, 1)`.
-The truncation coefficient `Ctr` is chosen before the local dimension `q`; the
-remaining constants may depend on `q`.
-Source: `08-scanner.tex`, Proposition 9.2, lines 349--397 and 399--533. -/
-theorem exists_sourceTarget_selected_actualCharge_density_energy
-    (R : ℕ) {J Δ C_T : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ) (hC_T : 0 ≤ C_T) :
-    ∃ Ctr : ℝ, 0 < Ctr ∧
-      ∀ (q : ℕ) [NeZero q] (_hq : 1 ≤ q) (C₁ : ℝ) (_hC₁ : 0 < C₁)
-        (multiplicity : ℕ) (_hmultiplicity : 3 * (multiplicity : ℝ) ≤ C₁) (P : ℝ),
-      ∃ Ctarget ct Cent eent _Cen _een : ℝ, 0 < Ctarget ∧ 0 < ct ∧
-      ∀ F : ScannerExponents, ∃ C Cl : ℝ, 1 ≤ C ∧ 0 ≤ Cl ∧ ∃ N : ℕ, 2 ≤ N ∧
-        SourceRoughDensityEnergyAt q R J Δ C_T C₁ P Ctr Ctarget ct Cent eent C Cl
-          multiplicity N F := by
-  obtain ⟨ct, Cent, eent, Cen, een, hct, htransport⟩ := exists_finiteFamilyTransportBound
-  let Ctr := latticeTruncationRadiusConstant R J Δ (C_T + 1)
-  have hCtr : 0 < Ctr := latticeTruncationRadiusConstant_pos R hΔ (by positivity)
-  refine ⟨Ctr, hCtr, fun q _ hq C₁ hC₁ multiplicity hmultiplicity P ↦ ?_⟩
-  refine ⟨targetBudgetConstant q R Ctr, ct, Cent, eent, Cen, een,
-    lt_max_of_lt_left zero_lt_one, hct, fun F ↦ ?_⟩
-  have hcoeff := transport_coefficients_log_bound (NeZero.pos q) hCtr.le
-    (10 * (10 * (multiplicity : ℝ)) ^ (7 / 8 : ℝ) * |Cen|) een
-    (50 * (multiplicity : ℝ) * (2 : ℝ) ^ (1 / 8 : ℝ) * |Cen|) (een + 1 / 8)
-  refine ⟨actualChargeEnergyCoefficient q Ctr multiplicity Cen een,
-    transportLogExponent een (een + 1 / 8),
-    one_le_mul_of_one_le_of_one_le (by norm_num) hcoeff.1, hcoeff.2.1,
-    max (F.sourceRoughSelectionThreshold q R Ctr (Δ / positiveNormalization 1 (Δ / 2) J)
-      C₁ C_T multiplicity P) 2, le_max_right _ _, ?_⟩
-  intro Λ T _ hT h hh hhJ S E₀ Ω hΩ hgap hspan hgraph hanchor hn
-  exact sourceTarget_selected_actualCharge_density_energy_explicit hq R hJ hΔ hC_T hC₁
-    multiplicity hmultiplicity P htransport rfl F Λ T hT h hh hhJ S E₀ Ω hΩ hgap hspan hgraph
-    hanchor ((le_max_left _ _).trans hn)
-
-open Classical in
 /-- Selected-point density, cap-energy, and rough upper norm comparison on `[F.eps S.n / 2,
 F.eps S.n]`, parameterized by a continuation `Extra k defect normRest` inserted between the
 cap-energy inequality and the rough upper norm comparison.

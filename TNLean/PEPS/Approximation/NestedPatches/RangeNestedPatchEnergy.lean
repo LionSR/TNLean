@@ -344,53 +344,6 @@ theorem rangeNestedPatch_minimizer_marginal_closeness
     ((H.rangeNestedPatch_minimizer_energy_le hH hHJ hR hJ Ψ hΩ hspan center u κ b
       hu hκ (hκhalf.trans (by norm_num)) hb x hx hmin).trans hsmall) X
 
-open Classical in
-/-- One choice of the patch parameter, depending only on `q`, `R`, `J` and `Δ`, gives full
-marginal trace norm at most one sixteenth for every feasible minimum on the range-`R`
-nested squares. When `C_E > 0` the choice is `rangePatchFilterExponent q R J Δ`;
-otherwise it is `1 / 2`.
-
-Extension of polynomial-PEPS Proposition 4.1, `03-patches.tex`, lines 335–365,
-`eq:patch-kappa-choice` and `eq:patch-marginal-closeness`, to interactions of range `R`. -/
-theorem exists_uniform_rangeNestedPatch_minimizer_marginal_closeness
-    (q R : ℕ) (hR : 1 ≤ R) {J Δ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ) :
-    ∃ κ : ℝ, 0 < κ ∧ κ ≤ 1 / 2 ∧
-      ∀ (Λ : Finset (ℤ × ℤ)) (H : PlaneInteraction Λ q R) (_ : ∀ X, (H.term X).IsHermitian)
-          (_ : ∀ X, ‖H.term X‖ ≤ J) (E₀ : ℝ)
-        (Ψ : EuclideanSpace ℂ (↥Λ → Fin q)),
-        ‖Ψ‖ = 1 → IsGapped H.hamiltonian E₀ Δ →
-        groundSpace H.hamiltonian E₀ = Submodule.span ℂ {Ψ} →
-        ∀ (center : ℝ × ℝ) (u b : ℝ), 0 ≤ u → 0 < b →
-          letI : LinearOrder ↥Λ :=
-            (Fintype.equivFin ↥Λ).linearOrder
-          let m := ManyBody.rangeNestedPatchCount R u
-          let regions : Fin m → Finset ↥Λ :=
-            fun j ↦ ManyBody.rangeNestedPatch Λ center R u j
-          let a : Fin m → ℝ := fun _ ↦ κ / (m : ℝ)
-          let Ψᵤ := Ψ
-          ∀ x : ∀ j, Matrix ((v : regions j) → Fin q) ((v : regions j) → Fin q) ℂ,
-            x ∈ regularizedPatchDomain
-              (Out := fun _ : ↥Λ ↦ Fin q) regions →
-            IsMinOn
-              (regularizedPatchObjective (Out := fun _ : ↥Λ ↦ Fin q)
-                regions a b Ψᵤ)
-              (regularizedPatchDomain (Out := fun _ : ↥Λ ↦ Fin q) regions) x →
-            ∀ X : Finset ↥Λ,
-              (CFC.abs
-                (normalizedRegularizedPatchMarginal
-                  (Out := fun _ : ↥Λ ↦ Fin q) regions a b Ψᵤ x X -
-                  ManyBody.regionState (X := fun _ ↦ Fin q) Ψ X)).trace.re ≤
-                (1 / 16 : ℝ) := by
-  rcases (rangePatchEnergyConstant_nonneg q R hJ).eq_or_lt with hC | hC
-  · exact ⟨1 / 2, by norm_num, le_rfl, rangeNestedPatch_minimizer_marginal_closeness q R hR
-      hJ hΔ (by norm_num) le_rfl (by rw [← hC, zero_mul]; positivity)⟩
-  · have hκ : 0 < rangePatchFilterExponent q R J Δ :=
-      lt_min (by norm_num) (Real.sqrt_pos.mpr (div_pos hΔ (by positivity)))
-    exact ⟨rangePatchFilterExponent q R J Δ, hκ, rangePatchFilterExponent_le_half q R J Δ,
-      rangeNestedPatch_minimizer_marginal_closeness q R hR hJ hΔ hκ
-        (rangePatchFilterExponent_le_half q R J Δ)
-        (mul_sq_le_div_1024_of_le_rangePatchFilterExponent hJ hΔ.le hκ.le le_rfl)⟩
-
 end TNLean.PEPS.Approximation
 
 end

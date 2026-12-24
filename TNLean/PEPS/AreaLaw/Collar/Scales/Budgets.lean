@@ -21,8 +21,6 @@ continuity cost for transferring regional entropies from `Ω` to `\widetilde Ω`
 
 * `TNLean.PEPS.AreaLaw.Scan.eventually_scaleFacts`, with the explicit threshold
   `TNLean.PEPS.AreaLaw.Scan.ScannerExponents.scaleFactsThreshold`
-* `TNLean.PEPS.AreaLaw.Scan.eventually_continuityCost_le`, with the explicit threshold
-  `TNLean.PEPS.AreaLaw.Scan.continuityCostThreshold`
 * `TNLean.PEPS.AreaLaw.Scan.abs_regionEntropy_sub_le_of_truncationEntropyThreshold_le`,
   `TNLean.PEPS.AreaLaw.Scan.eventually_abs_regionEntropy_sub_le_of_truncation`: the transfer of
   regional entropies across the truncation, beyond `truncationEntropyThreshold`
@@ -179,13 +177,6 @@ lemma continuityCost_le_of_continuityCostThreshold_le (C lq : ℝ) (hC : 0 ≤ C
     _ ≤ (n : ℝ) ^ (-250 : ℝ) * ((n : ℝ) * (n : ℝ) ^ 2) := by gcongr
     _ = _ := hsplit.symm
 
-/-- The continuity cost `C √t (1 + C n² log q)` of Lemma 2.1 at trace distance
-`t ≤ n^{-500}` is at most `n^{-247}` for all sufficiently large `n`. -/
-lemma eventually_continuityCost_le (C lq : ℝ) (hC : 0 ≤ C) (hlq : 0 ≤ lq) :
-    ∀ᶠ n : ℕ in atTop, ∀ t : ℝ, t ≤ (n : ℝ) ^ (-500 : ℝ) →
-      C * √t * (1 + C * (n : ℝ) ^ 2 * lq) ≤ (n : ℝ) ^ (-247 : ℝ) :=
-  eventually_atTop.2 ⟨_, fun _ => continuityCost_le_of_continuityCostThreshold_le C lq hC hlq⟩
-
 /-- The continuity cost of Lemma 2.1 remains at most `n^{-247}` when the trace-distance
 bound has a fixed nonnegative coefficient `A`, for every
 `n ≥ continuityCostThreshold (C √(1 + A)) lq`. The threshold is chosen before `t`.
@@ -212,16 +203,6 @@ lemma continuityCost_le_of_fixed_coefficient_of_threshold_le (A C lq : ℝ)
     _ ≤ C * √(1 + A) * √(t / (1 + A)) *
         (1 + C * √(1 + A) * (n : ℝ) ^ 2 * lq) := by gcongr
     _ ≤ (n : ℝ) ^ (-247 : ℝ) := hn _ ht'
-
-/-- The continuity cost of Lemma 2.1 remains at most `n^{-247}` when the trace-distance
-bound has any fixed nonnegative coefficient. The threshold is chosen before `t`.
-Source: `08-scanner.tex`, lines 400–403, where the distance is `O(n^{-500})`. -/
-lemma eventually_continuityCost_le_of_fixed_coefficient (A C lq : ℝ)
-    (hA : 0 ≤ A) (hC : 0 ≤ C) (hlq : 0 ≤ lq) :
-    ∀ᶠ n : ℕ in atTop, ∀ t : ℝ, t ≤ A * (n : ℝ) ^ (-500 : ℝ) →
-      C * √t * (1 + C * (n : ℝ) ^ 2 * lq) ≤ (n : ℝ) ^ (-247 : ℝ) :=
-  eventually_atTop.2
-    ⟨_, fun _ => continuityCost_le_of_fixed_coefficient_of_threshold_le A C lq hA hC hlq⟩
 
 /-- The explicit threshold `continuityCostThreshold (max 4 C_vol √(1 + √(2 / g))) (log q)`
 beyond which the quantitative truncation `t ≤ √(2 min(n^{-1000}, g/4) / g)` costs at most

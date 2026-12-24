@@ -7,7 +7,6 @@ module
 
 public import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.BootstrapParameters
 public import TNLean.PEPS.AreaLaw.Collar.Scales.Budgets
-public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 
 /-!
 # The additive entropy budget for the fixed bootstrap scales
@@ -29,9 +28,8 @@ text is reused.
 
 It also contains the following results.
 
-* `TNLean.PEPS.AreaLaw.Scan.bootstrap_binEntropy_cost_bound_of_scaleFactsThreshold_le`,
-  `TNLean.PEPS.AreaLaw.Scan.exists_bootstrap_binEntropy_cost_bound`: binary-entropy cost for the
-  rounded bootstrap bands.
+* `TNLean.PEPS.AreaLaw.Scan.bootstrap_binEntropy_cost_bound_of_scaleFactsThreshold_le`:
+  binary-entropy cost for the rounded bootstrap bands.
 -/
 
 @[expose] public section
@@ -91,19 +89,6 @@ theorem bootstrap_binEntropy_cost_bound_of_scaleFactsThreshold_le (X : ScannerEx
           (by norm_num : (0 : ℝ) ≤ 4)) (Nat.cast_nonneg (X.K n))
     _ ≤ (Real.log 2 / 4) * (n : ℝ) :=
       mul_le_mul_of_nonneg_left hKbound hcoefficient
-
-/-- For fixed scanner exponents, one threshold gives positive actual band
-count, positive per-band weight, and a linear binary-entropy cost with
-absolute coefficient. The threshold precedes the auxiliary fraction and
-every physical instance. Source: `08-scanner.tex`, `scanner:scales`,
-lines 32–41, and the cost following `scanner:bootstrap-comparison`,
-lines 755–787. -/
-theorem exists_bootstrap_binEntropy_cost_bound (X : ScannerExponents) :
-    ∃ N : ℕ, 1 ≤ N ∧ ∀ n : ℕ, N ≤ n →
-      1 ≤ X.K n ∧ 0 < X.a 4 n ∧ ∀ τ : ℝ,
-        Real.binEntropy τ / X.a 4 n ≤ (Real.log 2 / 4) * (n : ℝ) :=
-  ⟨_, (scaleFacts_of_scaleFactsThreshold_le X le_rfl).two_le_n.trans' (by norm_num),
-    fun _ => bootstrap_binEntropy_cost_bound_of_scaleFactsThreshold_le X⟩
 
 end BootstrapBinaryEntropyCost
 
@@ -224,29 +209,6 @@ theorem bootstrap_comparison_budget_bound_of_threshold_le {e₀ : ℝ}
       = 5 * (n : ℝ) ^ (1 + (1 - X.ell) * e)
         + (Real.log 2 / 4) * (n : ℝ) ^ (1 + (1 - X.ell) * e) := by ring
   linarith [ht1, ht2, ht3, ht4, hP1, hdistrib]
-
-/-- The complete numerical comparison budget is bounded at one threshold
-depending on the initial exponent, before the current exponent or auxiliary
-fraction is selected. The floors, ceiling and band weight are the scales of
-`scanner:scales`; the separation exponent is fixed throughout the bootstrap.
-Source: `08-scanner.tex`, lines 32–41, 693–703 and 755–787. -/
-theorem exists_bootstrap_comparison_budget_bound {e₀ : ℝ}
-    (he₀ : (Exponents.boxError : ℝ) < e₀) (he₀₁ : e₀ < 1) :
-    ∃ N : ℕ, 1 ≤ N ∧ ∀ n : ℕ, N ≤ n →
-      let η : ℝ := 1 - BootstrapParameters.ell e₀
-      let L : ℕ := Nat.floor ((n : ℝ) ^ η)
-      let m : ℕ := Nat.floor ((n : ℝ) ^ BootstrapParameters.mu e₀)
-      let K : ℕ := L / (8 * m)
-      let D : ℕ := Nat.ceil ((n : ℝ) ^ BootstrapParameters.kappa e₀)
-      let a : ℝ := 4 / (K : ℝ)
-      1 ≤ K ∧ 0 < a ∧
-        ∀ e : ℝ, (Exponents.boxError : ℝ) < e → e ≤ e₀ →
-          ∀ τ : ℝ,
-            (n : ℝ) * (L : ℝ) ^ e + (n : ℝ) * (D : ℝ) +
-                (n : ℝ) ^ (3 / 5 : ℝ) + Real.binEntropy τ / a + 1 ≤
-              (5 + Real.log 2 / 4) * (n : ℝ) ^ (1 + η * e) :=
-  ⟨_, (by norm_num : 1 ≤ 2).trans (le_max_left _ _),
-    fun _ => bootstrap_comparison_budget_bound_of_threshold_le he₀ he₀₁⟩
 
 end BootstrapComparisonBudget
 

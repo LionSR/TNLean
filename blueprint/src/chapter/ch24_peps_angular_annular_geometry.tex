@@ -301,7 +301,6 @@ in the September 24, 2026 polynomial-PEPS manuscript.
     \label{thm:peps_scaled_grid_count}
     \lean{TNLean.PEPS.Approximation.AngularGrid.touches_mem_candidateIndices,
         TNLean.PEPS.Approximation.AngularGrid.exists_selectedIndices_of_cover,
-        TNLean.PEPS.Approximation.AngularGrid.touches_mem_candidateIndices_scaled,
         TNLean.PEPS.Approximation.AngularGrid.exists_selectedIndices_scaled}
     \leanok
     \uses{def:peps_angular_grid,def:peps_grid_index_squares}
@@ -310,7 +309,6 @@ in the September 24, 2026 polynomial-PEPS manuscript.
     $I_{q,r}(A)\subseteq\mathcal C_N(F)$ and $|I_{q,r}(A)|\le |F|(2N+3)^2$.
     If $A\subseteq\bigcup_{c\in F}\overline B_\infty(c,Rs)$ with $d,s>0$, set
     $q=ds$ and $N=\lceil(R+r)/d\rceil_+=\max\{0,\lceil(R+r)/d\rceil\}$; then
-    $I_{ds,rs}(A)\subseteq\mathcal C_N(F)$ and
     \begin{align}
         |I_{ds,rs}(A)|
         \le |F|\left(2\left\lceil\frac{R+r}{d}\right\rceil_++3\right)^2.
@@ -382,14 +380,12 @@ in the September 24, 2026 polynomial-PEPS manuscript.
 \begin{lemma}[Bounded covers and newly selected cells]
     \label{thm:peps_annular_cell_count}
     \lean{TNLean.PEPS.Approximation.exists_annularLayer_cover,
-        TNLean.PEPS.Approximation.exists_annularLayer_square_cover,
         TNLean.PEPS.Approximation.exists_annularLayer_selectedIndices,
         TNLean.PEPS.Approximation.exists_annular_newIndices}
     \leanok
     \uses{def:peps_annular_layers,def:peps_angular_grid}
     Suppose $\operatorname{diam}_{\infty}(X)\le A_0n$ and $|\mathcal V|\le m_0$,
-    and put $R=\max\{A_0,2\}$. Each $B_j$ is covered by at most $m_0+1$ closed
-    squares of radius $Rs_j$, and hence by at most
+    and put $R=\max\{A_0,2\}$. Each $B_j$ is covered by at most
     $(m_0+1)(2\lceil R\rceil_++3)^2$ cells of side $s_j$. For $d>0$, the set
     $I_{ds_j,rs_j}(B_j)$ is finite with cardinality at most
     \begin{align}
@@ -497,20 +493,6 @@ in the September 24, 2026 polynomial-PEPS manuscript.
     Finally, (\ref{eq:peps_grid_enlargement}) and the second clause of
     Lemma~\ref{thm:peps_enlargement_clearance} with $r=a's$ and $\rho=3a's/2$
     yield the core inclusions and the buffer clearance $\rho-r=a's/2$.
-\end{proof}
-
-\begin{lemma}[Uniform width inside the cell buffer]
-    \label{thm:peps_annular_reset_width}
-    \lean{TNLean.PEPS.Approximation.AngularGrid.exists_angular_cell_reset_width}
-    \leanok
-    For fixed real $K,C_3,C_4$ and $a'>0$, there exist $D\ge1$ and $L_0\ge2$
-    such that $D\ge4C_4/(a'/3)$ and, for every $L\ge L_0$ and $s\ge D\log L$,
-    $C_3(1+\log s)^K+C_4\log L<(a'/3)s$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:peps_angular_reset_uniform_width}
-    Apply Lemma~\ref{thm:peps_angular_reset_uniform_width} with $c=a'/3$.
 \end{proof}
 
 \begin{lemma}[Clearance of the closed ambient cell]
