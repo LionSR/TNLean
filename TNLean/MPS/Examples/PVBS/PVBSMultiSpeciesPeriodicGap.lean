@@ -222,13 +222,14 @@ private theorem sum_wtSq_zero_le_of_swap {q : Fin n → ℂ} {N : ℕ} (S : Fins
     · exact mul_nonneg (hcoeff x) (Finset.prod_nonneg fun _ _ => by positivity)
     · rw [mul_zero]
 
-/-- If every index satisfying `P` satisfies `Q` or `R`, then the sum of a nonnegative family over the
-indices satisfying `P` is at most the sum over those satisfying `Q` plus that over those satisfying
-`R`. -/
+/-- If every index satisfying `P` satisfies `Q` or `R`, then the sum of a nonnegative family over
+the indices satisfying `P` is at most the sum over those satisfying `Q` plus that over those
+satisfying `R`. -/
 private theorem sum_ite_le_add {ι : Type*} [Fintype ι] {w : ι → ℝ} (hw : ∀ i, 0 ≤ w i)
     {P Q R : ι → Prop} {_ : DecidablePred P} {_ : DecidablePred Q} {_ : DecidablePred R}
     (h : ∀ i, P i → Q i ∨ R i) :
-    (∑ i, if P i then w i else 0) ≤ (∑ i, if Q i then w i else 0) + ∑ i, if R i then w i else 0 := by
+    (∑ i, if P i then w i else 0) ≤
+      (∑ i, if Q i then w i else 0) + ∑ i, if R i then w i else 0 := by
   rw [← Finset.sum_add_distrib]
   refine Finset.sum_le_sum fun i _ => ?_
   have := h i
