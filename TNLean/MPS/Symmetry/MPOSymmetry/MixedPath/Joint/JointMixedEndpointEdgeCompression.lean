@@ -10,7 +10,7 @@ public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpoint
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointProjectorComparison
 public import QICLean.Algebra.Hermitian.ProjectionMatrixRange
 public import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
-public import QICLean.ManyBody.Sites.Placement.PlaceAlong
+public import QICLean.ManyBody.Sites.Placement.PlaceAlongProduct
 
 /-!
 # Termwise two-site edge compressions for the arbitrary-alphabet joint endpoint
@@ -273,41 +273,6 @@ theorem ker_toEuclideanLin_placeAlong_comap_piKronecker
     (fun k : W ↦ F (w k) (ew.symm a k) (ew.symm b k))
     (fun v : {v // v ∈ Finset.univ.map w} ↦ F v.val (a v) (b v))
     fun k ↦ rfl).symm
-
-/-- A local intertwining identity across a window `w` lifts via `Matrix.piKronecker` to
-`ManyBody.placeAlong`. -/
-theorem piKronecker_mul_placeAlong
-    {X Y : V → Type*} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
-    [∀ v, Fintype (Y v)] [∀ v, DecidableEq (Y v)]
-    {W : Type*} [Fintype W] [DecidableEq W] (w : W ↪ V)
-    (m : (v : V) → Matrix (X v) (Y v) ℂ)
-    {K : Matrix (Config fun u ↦ X (w u)) (Config fun u ↦ X (w u)) ℂ}
-    {K' : Matrix (Config fun u ↦ Y (w u)) (Config fun u ↦ Y (w u)) ℂ}
-    (h : Matrix.piKronecker (fun u : W ↦ m (w u)) * K' =
-      K * Matrix.piKronecker (fun u : W ↦ m (w u))) :
-    Matrix.piKronecker m * placeAlong (X := Y) w K' =
-      placeAlong (X := X) w K * Matrix.piKronecker m := by
-  rw [placeAlong, placeAlong]
-  refine piKronecker_mul_place m ?_
-  let eX := windowConfigEquiv (X := X) w
-  let eY := windowConfigEquiv (X := Y) w
-  have hmD : Matrix.piKronecker (ι := fun a : {v // v ∈ Finset.univ.map w} ↦ X a.val)
-      (κ := fun a ↦ Y a.val) (fun a ↦ m a.val) =
-      Matrix.reindex eX eY (Matrix.piKronecker fun u : W ↦ m (w u)) := by
-    ext a b
-    simp only [Matrix.piKronecker_apply, Matrix.reindex_apply, Matrix.submatrix_apply]
-    convert (Fintype.prod_equiv (windowEquiv w)
-      (fun k : W ↦ m (w k) (eX.symm a k) (eY.symm b k))
-      (fun v : {v // v ∈ Finset.univ.map w} ↦ m v.val (a v) (b v))
-      fun k ↦ rfl).symm
-  convert_to Matrix.reindex eX eY (Matrix.piKronecker fun u : W ↦ m (w u)) *
-      Matrix.reindex eY eY K' =
-    Matrix.reindex eX eX K *
-      Matrix.reindex eX eY (Matrix.piKronecker fun u : W ↦ m (w u))
-  · congr 1; convert hmD
-  · congr 1; convert hmD
-  rw [Matrix.reindex_apply, Matrix.reindex_apply, Matrix.reindex_apply,
-    Matrix.submatrix_mul_equiv, Matrix.submatrix_mul_equiv, h]
 
 private theorem isometry_compression_eq_orthogonal_starProjection
     {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
