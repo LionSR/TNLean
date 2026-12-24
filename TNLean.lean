@@ -877,6 +877,8 @@ public import TNLean.MPS.FundamentalTheorem.Compression.AdmissibleBlock
 public import TNLean.MPS.FundamentalTheorem.Compression.AssemblyLemmas
 public import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
 public import TNLean.MPS.FundamentalTheorem.Compression.FiniteWordCompression
+public import TNLean.MPS.FundamentalTheorem.Compression.FlagGauge
+public import TNLean.MPS.FundamentalTheorem.Compression.FusionTensors
 public import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
 public import TNLean.MPS.FundamentalTheorem.Compression.LabelledFlag
 public import TNLean.MPS.FundamentalTheorem.Compression.LongWords
