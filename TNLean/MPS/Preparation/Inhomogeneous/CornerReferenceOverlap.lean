@@ -339,6 +339,22 @@ theorem exists_norm_trace_prod_polarPos_sub_one_le_varying_reference (D : ℕ) :
   exact h α A σ (fun _ => D) hσ htr (fun j => by simp) hδ
     fun j => by simpa only [cornerReferenceMap_full (hσ j)] using hA j
 
+/-- Uniform overlap control for singular, site-dependent density references. The square-root
+loss comes from the global Hölder estimate; no minimum eigenvalue is assumed. -/
+theorem exists_norm_trace_prod_polarPos_sub_one_le_varying_reference (D : ℕ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ {M : ℕ} [NeZero M] (α : Fin M → Type) [∀ j, Fintype (α j)]
+      (A : ∀ j, MPTensor (α j) (Fin D)) (σ : Fin M → Matrix (Fin D) (Fin D) ℂ),
+      (∀ j, (σ j).PosSemidef) → (∀ j, (σ j).trace = 1) → ∀ {δ : ℝ}, 0 ≤ δ →
+      (∀ j, ‖transferMatrix (Kraus.mapLM (A j)) -
+        transferMatrix (Kraus.mapLM (fixedPointTensor (σ j)))‖ ≤ δ) →
+      ‖Matrix.trace (List.ofFn fun j => transferMatrix
+          (Kraus.mixedMapLM (polarPosTensor (A j)) (fixedPointTensor (σ j)))).prod - 1‖ ≤
+        C * (M * Real.sqrt δ) * Real.exp (C * (M * Real.sqrt δ)) := by
+  obtain ⟨C, hC, h⟩ := exists_norm_trace_prod_polarPos_sub_one_le_corner_reference D
+  refine ⟨C, hC, fun α _ A σ hσ htr δ hδ hA => ?_⟩
+  exact h α A σ (fun _ => D) hσ htr (fun j => by simp) hδ
+    fun j => by simpa only [cornerReferenceMap_full (hσ j)] using hA j
+
 end MPSPreparation
 
 end
