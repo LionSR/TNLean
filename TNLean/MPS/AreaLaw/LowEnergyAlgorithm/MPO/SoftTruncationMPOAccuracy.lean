@@ -610,3 +610,25 @@ theorem exists_interval_physical_soft_closeness_and_mpo
 end TNLean.MPS.AreaLaw
 
 end PhysicalSoftTruncationMPOApproximation
+
+namespace TNLean.MPS.AreaLaw.ALVV
+
+/-- Universal lower bound `1 / 5 ≤ -log (2 (exp (1 / 3) - 1))` on the cluster-expansion decay
+exponent. Numerical auxiliary to ALVV, arXiv:1602.08828v2, Theorems `t:aisefficient`,
+`t:aisgaplessefficient`, and `t:alg2`. -/
+theorem neg_log_clusterBase_ge :
+    (1 / 5 : ℝ) ≤ -Real.log (2 * (Real.exp (1 / 3 : ℝ) - 1)) := by
+  have hbase : 0 < 2 * (Real.exp (1 / 3 : ℝ) - 1) :=
+    mul_pos two_pos (sub_pos.mpr (Real.one_lt_exp_iff.mpr (by norm_num)))
+  have hexp3 : Real.exp (1 / 3 : ℝ) < 1.4 := by
+    have hpow : (Real.exp (1 / 3 : ℝ)) ^ 3 < (1.4 : ℝ) ^ 3 := by
+      rw [← Real.exp_natCast_mul]
+      simpa using Real.exp_one_lt_d9.trans (by norm_num : (2.7182818286 : ℝ) < (1.4 : ℝ) ^ 3)
+    by_contra hge
+    push Not at hge
+    linarith only [hpow, pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 1.4) hge 3]
+  have hlog : Real.log (2 * (Real.exp (1 / 3 : ℝ) - 1)) ≤ Real.log (4 / 5 : ℝ) :=
+    Real.log_le_log hbase (by linarith only [hexp3])
+  linarith only [hlog, Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 4 / 5)]
+
+end TNLean.MPS.AreaLaw.ALVV
