@@ -9,6 +9,7 @@ public import Mathlib.LinearAlgebra.Matrix.Swap
 public import TNLean.MPS.MPU.Circuit.ControlledTargetAIGSelection
 public import TNLean.MPS.MPU.Circuit.ControlledTargetQRPivot
 import TNLean.MPS.MPU.Circuit.ControlledTargetPivots
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Pivot exchanges for rounded QR

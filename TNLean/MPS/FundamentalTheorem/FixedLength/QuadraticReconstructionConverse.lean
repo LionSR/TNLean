@@ -11,6 +11,8 @@ public import QICLean.Kraus.Wielandt.QuantumWielandt
 import TNLean.MPS.Transfer.Primitivity.Bounds
 import TNLean.MPS.FundamentalTheorem.FixedLength.TranslationInvariantUniqueness
 import TNLean.MPS.Tensor.Words.ScaledNormality
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Algebra.Matrix.KroneckerEmbed
 
 /-!
 # The corrected quadratic reconstruction converse

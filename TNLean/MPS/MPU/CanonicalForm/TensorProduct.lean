@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.Operator.Unitary.Basic
 public import TNLean.MPS.Operator.Unitary.SourceCuts
 import QICLean.Algebra.Matrix.MatrixRankBaseChange
+import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 
 /-!
 # Independent tensor products of matrix product unitaries

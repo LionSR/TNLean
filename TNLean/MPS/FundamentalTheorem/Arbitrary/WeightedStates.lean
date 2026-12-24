@@ -22,6 +22,7 @@ import TNLean.MPS.FundamentalTheorem.Arbitrary.FlagExistence
 import TNLean.MPS.FundamentalTheorem.Arbitrary.GaugeConversions
 import TNLean.MPS.FundamentalTheorem.Compression.AdmissibleBlock
 import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
+import QICLean.Kraus.Transfer
 
 /-!
 # Weighted states and dependent states

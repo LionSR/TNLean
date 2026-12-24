@@ -11,6 +11,7 @@ import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
 import TNLean.MPS.FundamentalTheorem.Compression.UniquenessCommonBasis
 import TNLean.Tactic.MatrixReciprocalSmul
 import Mathlib.LinearAlgebra.Lagrange
+import Mathlib.Algebra.Order.Ring.Star
 
 /-!
 # The running example: the matching, the factorization and the density theorem

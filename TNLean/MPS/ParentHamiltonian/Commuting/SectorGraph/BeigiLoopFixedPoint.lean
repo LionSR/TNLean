@@ -13,6 +13,8 @@ import TNLean.MPS.Tensor.Tactic
 import TNLean.MPS.Tensor.Words.ScaledNormality
 import TNLean.MPS.Transfer.Irreducible.PeriodicRotation
 import TNLean.MPS.Transfer.Scaling
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Kraus.Transfer
 
 /-!
 # Transfer fixed point of a normalized Beigi loop tensor

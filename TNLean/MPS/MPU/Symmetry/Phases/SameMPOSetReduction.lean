@@ -24,6 +24,10 @@ import TNLean.MPS.MPU.Symmetry.Phases.SymmetryPathCriterion
 import TNLean.MPS.Tensor.Gauge.CoisometryGauge
 import TNLean.MPS.Tensor.Words.CyclicTrace
 import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Eigenspace.Zero
+import QICLean.Kraus.Transfer
+import QICLean.Spectral.Eigenvalue.ShiftedTracePowerSpectrum
 
 /-!
 # Universal `SameMPOSet` reduction and MPO-path strict equivalence

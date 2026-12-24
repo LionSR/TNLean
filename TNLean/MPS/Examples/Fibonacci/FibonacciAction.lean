@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Examples.Fibonacci.Fibonacci
 import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
+import Mathlib.Algebra.Order.Ring.Star
 
 /-!
 # Fibonacci action: the regular representation on two normal states

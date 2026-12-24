@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsCharge
 import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsInvariance
+import QICLean.ManyBody.Sites.Lattice.Ring
 
 /-!
 # Controlled-Z / SIMPS circuit obstructions and phase separation

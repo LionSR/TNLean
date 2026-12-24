@@ -11,6 +11,8 @@ public import TNLean.MPS.Tensor.Reduction.ReductionResidualData
 import TNLean.MPS.Tensor.Physical.Blocking
 import TNLean.MPS.Tensor.Reduction.ReductionResidual
 import TNLean.Tactic.MatrixReciprocalSmul
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Boundary-dressed uniqueness of rectangular reductions

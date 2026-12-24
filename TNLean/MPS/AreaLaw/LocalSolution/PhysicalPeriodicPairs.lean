@@ -12,6 +12,7 @@ import QICLean.ManyBody.Hamiltonian.GaussianFilterTruncation
 import QICLean.Algebra.Hermitian.HermitianPartSum
 import QICLean.Spectral.Perturbation.GapPerturbation
 import TNLean.MPS.AreaLaw.LocalSolution.CoordinateSliceHierarchy
+import QICLean.ManyBody.Hamiltonian.GaussianFilterLocality
 
 /-!
 # Periodic neighbouring-block operators from local Gaussian filters

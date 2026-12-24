@@ -19,6 +19,12 @@ import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
 import TNLean.MPS.FundamentalTheorem.SectorBNT.NormalGauge
 import TNLean.MPS.Tensor.Gauge.TPGauge
 import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Analysis.Exponential.MatrixFilter
+import QICLean.Channel.Irreducible.AdjointFamily
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
+import QICLean.Spectral.Radius.PowerDecay
 
 /-!
 # Degenerate Hastings–Koma clustering and uniform multi-block transfer spectral bound

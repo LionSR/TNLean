@@ -12,6 +12,7 @@ import TNLean.MPS.Examples.Shift.ShiftPublicIndex
 import TNLean.MPS.MPU.CanonicalForm.TensorProductCanonicalForm
 import TNLean.MPS.Operator.Simple.SectorEtaPositivity
 import TNLean.MPS.Operator.Periodic.BondSimilarity
+import QICLean.Algebra.Kronecker.PiKronecker
 
 /-!
 # The two shift products are strictly equivalent

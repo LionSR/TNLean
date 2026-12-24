@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductRealization
 public import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveSectorRestriction
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 
 /-!
 # Retained coordinates for cyclic-active fourth-region marginals

@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Operator.Periodic.DiagonalCutRank
 public import Mathlib.LinearAlgebra.Matrix.IsDiag
+public import Mathlib.LinearAlgebra.Matrix.PosDef
 import TNLean.MPS.Operator.DensityOperator.AreaLaw
 
 /-!

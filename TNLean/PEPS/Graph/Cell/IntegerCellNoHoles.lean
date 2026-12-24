@@ -7,10 +7,14 @@ module
 
 public import TNLean.PEPS.Graph.Cell.TorusRegionLiftRealization
 public import Mathlib.Combinatorics.SimpleGraph.Cayley
+public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+public import Mathlib.Topology.Connected.LocallyPathConnected
 import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Analysis.CStarAlgebra.Classes
 import Mathlib.Topology.Covering.AddCircle
 import Mathlib.Topology.Homotopy.Lifting
+import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Topology.Algebra.Module.ModuleTopology
 
 /-!
 # No finite holes in simply connected integer cell domains

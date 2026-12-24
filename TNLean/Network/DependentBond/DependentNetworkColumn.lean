@@ -8,6 +8,8 @@ module
 public import TNLean.Network.DependentBond.DependentBondNetwork
 public import QICLean.Analysis.Norm.SchattenNorm
 import QICLean.Analysis.TraceNorm.ColumnSelection
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 
 /-!
 # Extracting one ket column from an edge-dependent operator network

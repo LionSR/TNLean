@@ -9,6 +9,7 @@ public import TNLean.PEPS.Tensor.SquareLattice.SquareLatticeBoundaryRFP
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 import QICLean.Analysis.Real.ComplexSqrt
 import Mathlib.Analysis.Complex.Polynomial.Basic
+import QICLean.Analysis.Projection.PosSemidefSupport
 
 /-!
 # Isotropic PEPS boundary row-transfer fixed points and exact dichotomy

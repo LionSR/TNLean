@@ -8,6 +8,8 @@ module
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockCoupledPentagon
 public import TNLean.MPS.Operator.Fusion.MPOSymmetry
 import TNLean.Tactic.MatrixReciprocalSmul
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 /-!
 # Extended module-endomorphism coproduct and automatic counit for multi-block `L`-symbols

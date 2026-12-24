@@ -7,6 +7,7 @@ module
 
 public import TNLean.Network.DependentBond.WholeGroupContraction
 public import QICLean.Analysis.TraceNorm.RectangularTraceNormTruncation
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Simultaneous truncation of whole open-leg groups

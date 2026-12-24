@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.Symmetry.MPOSymmetry.ParentHamiltonian.WeakHopfParentAverage
 import QICLean.Algebra.Matrix.MatrixSingleSpan
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 
 /-!
 # The Bell-pair weak Hopf algebra

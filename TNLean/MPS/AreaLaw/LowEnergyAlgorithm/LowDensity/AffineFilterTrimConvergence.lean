@@ -7,6 +7,8 @@ module
 
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.AffineFilterTrimCore
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalFilterIteration
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 
 /-!
 # Nested-window convergence of iterated 2-local affine filter-and-trim

@@ -16,6 +16,10 @@ import TNLean.MPS.CanonicalForm.NormalBlocks.TPGauge
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.PeriodicSectorDecomposition
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.StateVectorDecomposition
 import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Channel.Irreducible.AdjointFamily
+import QICLean.Kraus.Transfer
+import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
 
 /-!
 # The translation-invariant canonical form of PGVWC07 as a predicate

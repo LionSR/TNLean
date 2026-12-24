@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Tensor.Chain.Defs
 public import TNLean.MPS.Tensor.Defs
+public import Mathlib.LinearAlgebra.Matrix.Permutation
 
 /-!
 # Cyclic block averaging for a fixed MPS chain

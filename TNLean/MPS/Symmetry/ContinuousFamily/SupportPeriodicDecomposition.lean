@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.CanonicalForm.Definitions
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 import TNLean.MPS.Tensor.IsometricBondCompression
 import TNLean.MPS.Tensor.DirectSum.InvariantSubspaceDecomp
 import TNLean.MPS.Symmetry.ContinuousFamily.StationarySupportedDensityPhaseInvariance
@@ -16,6 +17,10 @@ import TNLean.MPS.Tensor.Gauge.TPGauge
 import QICLean.Channel.Irreducible.KrausGauge
 import QICLean.Analysis.Support.Compression
 import TNLean.Tactic.MatrixReciprocalSmul
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Channel.FixedPoint.Stationary.SupportInvariance
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Schwarz.RussoDye
 
 /-!
 # Periodic decomposition along a one-sided invariant support

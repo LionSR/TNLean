@@ -11,6 +11,7 @@ public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
 import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceMapContinuity
 import TNLean.Algebra.InstanceShortcuts
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 
 /-!
 # The canonical parent limit for a two-block uncle tensor

@@ -11,6 +11,7 @@ public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
 import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
 import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
 import TNLean.MPS.Tensor.DirectSum.InvariantSubspaceDecomp
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Canonical form existence reductions from the source proofs

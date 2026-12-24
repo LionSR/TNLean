@@ -11,6 +11,7 @@ import TNLean.MPS.Symmetry.GappedPath.PhysicalInteractionGroundSpace
 import QICLean.Algebra.Kronecker.PiKroneckerProducts
 import QICLean.ManyBody.Hamiltonian.FrustrationFree
 import TNLean.MPS.FundamentalTheorem.PhysicalSupport.PhysicalSupportProductTransport
+import QICLean.ManyBody.Hamiltonian.KernelGap
 
 /-!
 # Noncommuting Hamiltonians under physical isometries

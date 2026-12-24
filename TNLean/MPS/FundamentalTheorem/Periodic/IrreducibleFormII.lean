@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.FundamentalTheorem.Periodic.EqualCase
 public import TNLean.MPS.Tensor.DirectSum.BlockGauge
+public import Mathlib.LinearAlgebra.Matrix.IsDiag
 import TNLean.MPS.FundamentalTheorem.Periodic.PhaseClassGrouping
 import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
 import QICLean.Channel.Irreducible.CollatzWielandt
@@ -16,6 +17,7 @@ import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
 import TNLean.MPS.Tensor.DirectSum.InvariantSubspaceDecomp
 import TNLean.MPS.Tensor.DirectSum.MatchedBlocks
 import TNLean.MPS.Tensor.Gauge.CoisometryGauge
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Irreducible form II and unitary periodic Fundamental Theorems

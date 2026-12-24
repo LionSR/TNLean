@@ -9,6 +9,7 @@ public import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairInductionMetric
 public import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairStarModel
 import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairChildStarStep
 import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDepth
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Isolated stars and contacts of the actual repair stages

@@ -10,6 +10,7 @@ public import QICLean.Channel.Irreducible.InvariantProjection
 public import QICLean.Kraus.MixedMap.SpectralRadius
 import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
 import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+import Mathlib.Topology.GDelta.MetrizableSpace
 
 /-!
 # Shared gauge-phase lemmas for MPS tensors

@@ -11,6 +11,7 @@ import TNLean.MPS.Symmetry.OnSite.SymmetricMPS
 import TNLean.MPS.Transfer.Irreducible.PerronGauge
 import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
 import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+import QICLean.Kraus.Transfer
 
 /-!
 # Preparing the symmetric polar path from an injective tensor

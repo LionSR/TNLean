@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalFamilyTrimmingIteration
 public import QICLean.ManyBody.Subspace.Sampling.CanonicalSamplingTrimmingMeasurable
 import QICLean.Probability.Measurable.FiniteFamilyImageProjection
+import QICLean.Probability.Measurable.ViableSubspaceTensorProjectionMeasurable
 
 /-!
 # Borel projections of the literal interleaved interval iteration

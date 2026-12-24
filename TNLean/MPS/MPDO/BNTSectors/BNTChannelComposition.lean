@@ -10,11 +10,14 @@ public import TNLean.MPS.Operator.Product.BlockOp
 public import TNLean.MPS.CanonicalForm.SimpleMPO.CommonWeightAbsorption
 public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorFactorization
 public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
+public import QICLean.Channel.KrausMap.KrausCPTP
 import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductRealization
 import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportRestriction
 import QICLean.Channel.KrausMap.SupportCompletion
 import QICLean.Channel.KrausMap.ProjectiveResolution
 import TNLean.MPS.MPDO.BNTSectors.BNTBoundaryDecomposition
+import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
 
 /-!
 # Physical supports for common-weight-absorbed BNT representatives

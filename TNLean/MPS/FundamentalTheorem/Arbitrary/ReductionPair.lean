@@ -14,6 +14,8 @@ import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
 import TNLean.MPS.FundamentalTheorem.Compression.UniquenessSameFlag
 import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
 import Mathlib.RingTheory.FiniteLength
+import Mathlib.LinearAlgebra.FreeModule.PID
+import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 
 /-!
 # Reduction pairs onto arbitrary targets and onto one block

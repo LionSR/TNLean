@@ -8,6 +8,7 @@ module
 public import TNLean.PEPS.FundamentalTheorem.Injective.OneVertexComparison
 public import TNLean.PEPS.FundamentalTheorem.Injective.EdgeGaugeFamily
 public import TNLean.PEPS.FundamentalTheorem.Injective.InsertionAlgebra
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 import TNLean.PEPS.FundamentalTheorem.Injective.TwoInjectiveComparison
 import TNLean.PEPS.FundamentalTheorem.Injective.EdgeInsertion
 

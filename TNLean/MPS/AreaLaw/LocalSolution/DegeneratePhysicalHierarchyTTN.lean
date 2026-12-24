@@ -11,12 +11,20 @@ public import QICLean.Analysis.Projection.MatrixStarProjection
 public import QICLean.ManyBody.Hamiltonian.LowEnergyCommutatorSum
 public import QICLean.ManyBody.Sites.Hierarchy.SupportedHierarchy
 public import TNLean.MPS.AreaLaw.LocalSolution.SupersiteFinalState
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
+public import QICLean.ManyBody.Sites.Placement.Basic
+public import QICLean.Spectral.LowEnergy.Basis.Recursive
+public import QICLean.Analysis.Norm.MatrixToEuclidean
 import QICLean.ManyBody.Hamiltonian.LowEnergyBasisTruncated
 import QICLean.ManyBody.Sites.Lattice.Ring
 import QICLean.ManyBody.Sites.RegionUnion
 import QICLean.Entropy.VonNeumann.MaximallyMixedSubspace
 import QICLean.Algebra.Hermitian.HermitianPartSum
 import TNLean.MPS.AreaLaw.LocalSolution.CoordinateSliceHierarchy
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.ManyBody.Hamiltonian.GaussianFilterLocality
+import QICLean.ManyBody.Hamiltonian.GaussianFilterTruncation
+import QICLean.ManyBody.Hamiltonian.GroundPerturbation
 
 /-!
 # Degenerate periodic pair operators and isometric binary-tree tensor networks

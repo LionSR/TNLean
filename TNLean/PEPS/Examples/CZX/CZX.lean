@@ -6,6 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Tensor.Torus.TorusSiteTensor
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Logic.Equiv.Fin.Basic
+import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
 
 /-!
 # CZX: the CZX ground state as a PEPS and as a product of plaquette GHZ states

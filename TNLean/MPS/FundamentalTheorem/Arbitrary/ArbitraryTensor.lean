@@ -8,6 +8,9 @@ module
 public import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
 public import TNLean.MPS.FundamentalTheorem.Compression.LabelledFlag
 public import TNLean.MPS.Operator.Fusion.ZipperUniqueness
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Topology.Instances.Matrix
+public import QICLean.Algebra.Matrix.MatrixReindex
 import QICLean.Kraus.IrreducibleAction
 import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 import TNLean.MPS.FundamentalTheorem.Arbitrary.Basic
@@ -17,6 +20,9 @@ import TNLean.MPS.Tensor.Words.TracePairing
 import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
 import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
 import Mathlib.RingTheory.FiniteLength
+import Mathlib.LinearAlgebra.FreeModule.PID
+import Mathlib.Topology.GDelta.MetrizableSpace
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # The fundamental theorem for arbitrary tensors

@@ -16,6 +16,11 @@ import TNLean.MPS.CanonicalForm.Definitions
 import TNLean.MPS.FundamentalTheorem.Refinement.RefinableOfDivisible
 import Mathlib.Combinatorics.SimpleGraph.Basic
 import Mathlib.RingTheory.PiTensorProduct
+import QICLean.Channel.KrausMap.CompletelyPositiveClosure
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.KrausMap.KrausRepresentation
+import QICLean.Channel.Schwarz.Closure
+import QICLean.Kraus.Transfer
 
 /-!
 # Converse obstructions and nilpotent-deletion failure for Theorem 4.1

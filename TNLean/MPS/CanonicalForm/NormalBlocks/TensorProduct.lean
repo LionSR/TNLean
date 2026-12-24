@@ -9,6 +9,7 @@ public import TNLean.MPS.CanonicalForm.Definitions
 public import TNLean.MPS.Tensor.Physical.TensorProduct
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 import TNLean.MPS.Tensor.Physical.TensorProductSpan
+import QICLean.Kraus.Transfer
 
 /-!
 # Independent tensor products of CPSV canonical-form-II data

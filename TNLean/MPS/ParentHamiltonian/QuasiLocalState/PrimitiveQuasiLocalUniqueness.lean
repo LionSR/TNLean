@@ -10,6 +10,9 @@ public import TNLean.QCA.State.StateSpace
 import TNLean.MPS.ParentHamiltonian.BulkObservable.BoundaryObservableCompression
 import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalCommutatorLocality
 import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalParentExpectation
+import Mathlib.Analysis.CStarAlgebra.Hom
+import QICLean.Analysis.Order.PosSemidefCommute
+import QICLean.Analysis.Projection.MatrixStarProjection
 
 /-!
 # Uniqueness of the state supported in primitive MPS ground spaces

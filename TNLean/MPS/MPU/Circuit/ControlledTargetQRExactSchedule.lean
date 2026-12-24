@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.MPU.Circuit.ControlledTargetQRStages
 public import TNLean.MPS.MPU.Circuit.ControlledTargetQRFactors
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Exact product on the fixed QR schedule

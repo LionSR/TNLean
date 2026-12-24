@@ -15,6 +15,7 @@ import QICLean.Algebra.Combinatorics.FinSumPermutation
 import QICLean.Entropy.StrongSubadditivity.EntropyMarkovReverse
 import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductTransport
 import TNLean.MPS.Operator.Simple.SectorEtaPositivity
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Recurrence after reparameterizing zero-weight sectors

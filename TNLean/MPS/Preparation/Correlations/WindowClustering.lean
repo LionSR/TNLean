@@ -9,6 +9,8 @@ public import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
 public import TNLean.MPS.CanonicalForm.Correlation.DecayingCorrelations
 import TNLean.MPS.Preparation.Correlations.ObservableTransferBound
 import TNLean.MPS.CanonicalForm.Correlation.CorrelatorFiniteSize
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Clustering of block observables in a normal matrix product state

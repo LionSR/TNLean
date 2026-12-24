@@ -6,6 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+import Mathlib.Analysis.CStarAlgebra.Classes
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Sector decompositions

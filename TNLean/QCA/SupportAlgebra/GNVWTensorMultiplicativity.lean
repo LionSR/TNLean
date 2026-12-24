@@ -8,6 +8,9 @@ module
 public import TNLean.QCA.Automorphism.CompatibleLocalAutomorphism
 public import TNLean.QCA.SupportAlgebra.GNVWStackEmbeddings
 public import TNLean.QCA.SupportAlgebra.GNVWGroupHomomorphism
+import Mathlib.Analysis.CStarAlgebra.Hom
+import Mathlib.Topology.GDelta.MetrizableSpace
+import QICLean.Algebra.Matrix.KroneckerEmbed
 
 /-!
 # Tensor-product automorphism and multiplicativity of the GNVW index

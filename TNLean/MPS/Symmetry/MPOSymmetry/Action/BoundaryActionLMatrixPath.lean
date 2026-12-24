@@ -6,12 +6,18 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
+public import QICLean.Analysis.Norm.MatrixOperatorSpace
 import QICLean.Analysis.Calculus.MatrixFrameDeriv
 import QICLean.Analysis.Calculus.MatrixLinearODE
 import TNLean.MPS.Symmetry.MPOSymmetry.Action.BoundaryActionLMatrixGauge
 import QICLean.Analysis.Exponential.UnitaryEvolution
 import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 import TNLean.Tactic.MatrixReciprocalSmul
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.Calculus.Deriv.Shift
+import Mathlib.Analysis.Complex.RealDeriv
+import QICLean.Analysis.Calculus.MatrixEntrywiseDeriv
 
 /-!
 # The L-symbols along a differentiable symmetric path

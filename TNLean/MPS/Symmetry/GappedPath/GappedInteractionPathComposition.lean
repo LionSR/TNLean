@@ -8,6 +8,8 @@ module
 public import TNLean.MPS.Operator.Interaction.GappedInteractionPath
 public import TNLean.MPS.Tensor.Overlap
 public import QICLean.ManyBody.Hamiltonian.FrustrationFree
+public import QICLean.Analysis.Norm.MatrixOperatorSpace
+public import QICLean.ManyBody.Hamiltonian.KernelGap
 
 /-!
 # Concatenation of symmetric gapped interaction paths

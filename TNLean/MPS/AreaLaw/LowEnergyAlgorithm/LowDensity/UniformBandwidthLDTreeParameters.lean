@@ -7,6 +7,7 @@ module
 
 public import QICLean.ManyBody.Hamiltonian.Models
 public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensityApproximation
 import QICLean.Spectral.LowEnergy.Coordinates
 import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank

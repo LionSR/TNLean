@@ -7,6 +7,8 @@ module
 
 public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
 public import QICLean.Algebra.Unitary.MatrixCoordinateInclusion
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import QICLean.Analysis.Norm.MatrixOperatorSpace
 import QICLean.Analysis.Calculus.MatrixFrameDeriv
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointFusionAdjoint
 import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum

@@ -11,6 +11,8 @@ import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
 import TNLean.MPS.CanonicalForm.BNT.Basic
 import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapInjective
+import QICLean.Algebra.Combinatorics.FinSum
+import QICLean.Analysis.Order.ComplexPhasePositivity
 
 /-!
 # Characterization of a basis of normal tensors

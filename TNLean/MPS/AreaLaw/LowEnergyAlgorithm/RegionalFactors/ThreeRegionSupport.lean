@@ -7,6 +7,7 @@ module
 
 public import QICLean.ManyBody.Sites.ThreeRegion.Cut
 public import QICLean.ManyBody.Sites.Lattice.Chain
+public import QICLean.ManyBody.Sites.Placement.Basic
 import TNLean.MPS.AreaLaw.Chain.TwoCutEdgeSupports
 
 /-!

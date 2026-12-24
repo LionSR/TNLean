@@ -12,6 +12,8 @@ public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTranspor
 import QICLean.Analysis.Projection.CoordinateRangeProjector
 import QICLean.Spectral.Filter.EnergyTruncation
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.EfficientSoftLowDensityFamily
+import Mathlib.Analysis.Complex.ExponentialBounds
+import QICLean.Analysis.Subspace.FamilyImage
 
 /-!
 # Fourth-order sharp efficient soft improving families (ALVV Theorems 5.8 and 5.9)

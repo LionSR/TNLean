@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.Operator.DensityOperator.ZCL
 public import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
 import TNLean.MPS.CanonicalForm.SimpleMPO.CommonWeightAbsorption
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Nonzero physical-trace closing matrices

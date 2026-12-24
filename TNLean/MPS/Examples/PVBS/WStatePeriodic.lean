@@ -9,6 +9,7 @@ public import TNLean.MPS.Examples.PVBS.WState
 import TNLean.MPS.Tensor.Words.Basic
 import QICLean.Algebra.Polynomial.NewtonGirard
 import QICLean.Kraus.Blocking
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # W state: periodic (trace) boundary conditions

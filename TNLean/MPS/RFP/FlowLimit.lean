@@ -11,6 +11,7 @@ import TNLean.MPS.Transfer.Spectrum.QuantitativeGap
 import QICLean.Analysis.Topology.NewtonIdempotent
 import QICLean.Channel.Irreducible.Ergodicity
 import QICLean.Kraus.Transfer
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Transfer-map convergence for primitive canonical-form blocks

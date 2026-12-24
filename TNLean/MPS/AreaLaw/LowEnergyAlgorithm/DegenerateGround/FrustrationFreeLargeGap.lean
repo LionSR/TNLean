@@ -8,6 +8,7 @@ module
 public import QICLean.ManyBody.Hamiltonian.FrustrationFree
 public import QICLean.ManyBody.Entropy.Cut.RightLocalLift
 public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+public import QICLean.Analysis.TraceNorm.TraceDistance
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.LargeGapComparison
 import QICLean.Analysis.Projection.CoordinateRangeProjector
 import QICLean.Spectral.LowEnergy.Coordinates

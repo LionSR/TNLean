@@ -12,6 +12,7 @@ import TNLean.MPS.FundamentalTheorem.FixedLength.FixedLengthIntertwiner
 import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
 import QICLean.Channel.Irreducible.AdjointFamily
 import TNLean.MPS.Tensor.Words.ScaledNormality
+import QICLean.Kraus.Transfer
 
 /-!
 # Uniqueness of the translation-invariant canonical form at a fixed ring length

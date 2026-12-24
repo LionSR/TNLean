@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.Analysis.Order.LowEnergyPerturbation
 import QICLean.Analysis.Parameter.SpectralWindowPrecision
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentFiveRegionResidual
 import QICLean.Spectral.Filter.EnergyTruncation

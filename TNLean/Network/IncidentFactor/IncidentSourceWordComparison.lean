@@ -8,6 +8,7 @@ module
 public import QICLean.Circuit.Party.Compression.PartialExpansion.Residual
 public import TNLean.Network.DistributedContraction.IncidentGateLabels
 import QICLean.Circuit.Party.Compression.PartialExpansion.ExteriorScalar
+import QICLean.Circuit.Party.Syntax.CoarsenLocal
 
 /-!
 # The prepared source operation reads only the incident labels

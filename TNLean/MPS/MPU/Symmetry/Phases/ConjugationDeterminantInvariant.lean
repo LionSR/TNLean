@@ -12,6 +12,7 @@ import QICLean.Spectral.Eigenvalue.ShiftedZeroTraceNilpotent
 import QICLean.Analysis.Isometry.ConjugationDeterminant
 import TNLean.MPS.MPU.Symmetry.Phases.StandardFormPathContinuity
 import TNLean.MPS.MPU.Symmetry.Phases.SymmetryPathCriterion
+import Mathlib.Topology.GDelta.MetrizableSpace
 
 /-!
 # The determinant invariant of conjugation symmetry

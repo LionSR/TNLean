@@ -8,6 +8,7 @@ module
 public import TNLean.PEPS.Graph.Torus.TorusTranslation
 public import TNLean.PEPS.Tensor.Network.IsoTransport
 public import TNLean.PEPS.Tensor.Region.RegionBlock
+public import Mathlib.Basic.Complex.Basic
 import TNLean.PEPS.Tensor.Region.RegionTransport
 
 /-!

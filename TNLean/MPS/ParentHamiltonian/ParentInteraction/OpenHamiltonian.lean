@@ -9,6 +9,9 @@ public import TNLean.MPS.ParentHamiltonian.ParentInteraction.PhysicalDeformation
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 import TNLean.MPS.Tensor.GroundSpace.RingBoundaryCommutation
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.Spectral.Gap.EigenvalueGap
 
 /-!
 # The nonwrapping open-chain parent Hamiltonian

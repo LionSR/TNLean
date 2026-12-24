@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.Examples.CZX.Gauging.CZXDefectMaps
 public import TNLean.MPS.Examples.CZX.Gauging.CZXSecondTupleCertificate
 import QICLean.Representation.ZMod2Representation
+import QICLean.Algebra.Combinatorics.HypercubePhasePotential
 
 /-!
 # The displayed CZX tuples are completions, and the supremum over their class

@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Preparation.Sequential.Sequential
 import QICLean.Analysis.Isometry.UnitaryMulVecInner
+import QICLean.Algebra.Word.OrderedProduct
 
 /-!
 # The deterministic transition scheme for sequential generation

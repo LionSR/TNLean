@@ -11,6 +11,7 @@ public import TNLean.MPS.CanonicalForm.SimpleMPO.BNTThreeSiteCollapse
 public import TNLean.MPS.Operator.DensityOperator.AreaLaw
 import TNLean.MPS.CanonicalForm.SimpleMPO.CommonWeightAbsorption
 import TNLean.MPS.Operator.PairAlphabet
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Three-site reduced states from BNT closing matrices

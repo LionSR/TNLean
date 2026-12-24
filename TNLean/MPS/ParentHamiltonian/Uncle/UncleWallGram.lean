@@ -7,6 +7,8 @@ module
 
 public import TNLean.MPS.ParentHamiltonian.Uncle.UncleBoundaryWords
 import TNLean.Algebra.InstanceShortcuts
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Kraus.Transfer
 
 /-!
 # Finite Gram matrices of a moving domain wall

@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.Defs
+public import Mathlib.Analysis.Complex.Norm
 import QICLean.Algebra.Polynomial.TailPowerSumUniqueness
 import TNLean.MPS.Tensor.Words.ScaledNormality
 import TNLean.MPS.Tensor.Gauge.FiniteLength

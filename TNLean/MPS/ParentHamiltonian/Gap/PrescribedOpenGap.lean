@@ -23,6 +23,8 @@ import TNLean.MPS.ParentHamiltonian.Gap.Filtration.GroupedOpenGap
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.EmbeddedC2
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
 import TNLean.MPS.Transfer.Primitivity.Definitions
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.ManyBody.Hamiltonian.KernelGap
 
 /-!
 # Prescribed gaps for long canonical open-chain interactions

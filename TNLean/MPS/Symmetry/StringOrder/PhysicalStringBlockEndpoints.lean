@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.Transfer.Correlation.StringOrderDefs
 public import TNLean.MPS.Transfer.ObservableTransfer
 public import QICLean.Kraus.Injectivity
+public import QICLean.Algebra.Kronecker.PiKronecker
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 import QICLean.ManyBody.Sites.Product.ProductOperatorTrace
 import QICLean.Algebra.Word.OrderedProduct

@@ -7,6 +7,7 @@ module
 
 public import Mathlib.LinearAlgebra.Matrix.Block
 import TNLean.MPS.Operator.Defs
+import Mathlib.Algebra.Order.Star.Basic
 
 /-!
 # Duality and direct summands of nonnegative integer representations

@@ -8,6 +8,8 @@ module
 public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolSpectralReduction
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockBlockPermutation
 public import TNLean.MPS.Tensor.Overlap
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import QICLean.Analysis.Projection.PosSemidefSupport
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolSequenceStability
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionPointwiseSpectralBasis
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockMultiplicityLocking
@@ -19,6 +21,7 @@ import TNLean.MPS.Symmetry.MPOSymmetry.OperatorInstances
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockLimitBlockMatching
 import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
 import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Channel.FixedPoint.Stationary.SupportInvariance
 
 /-!
 # Multi-block action fixed-point basis convergence

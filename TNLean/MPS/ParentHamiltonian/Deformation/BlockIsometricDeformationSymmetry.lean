@@ -18,6 +18,7 @@ import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
 import TNLean.MPS.ParentHamiltonian.Deformation.IsometricDeformationCovariance
 import TNLean.MPS.ParentHamiltonian.Deformation.ParentHamiltonianSymmetry
 import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Kraus.Transfer
 
 /-!
 # Symmetry of the isometric deformation for several normal blocks

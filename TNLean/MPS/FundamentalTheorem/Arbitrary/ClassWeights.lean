@@ -12,6 +12,7 @@ import TNLean.MPS.CanonicalForm.NormalBlocks.IrreducibleDecomposition
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.StateVectorDecomposition
 import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
 import TNLean.MPS.FundamentalTheorem.Arbitrary.Proportional
+import Mathlib.RingTheory.RootsOfUnity.Complex
 
 /-!
 # Class weights

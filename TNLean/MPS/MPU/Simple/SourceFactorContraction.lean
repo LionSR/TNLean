@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Operator.Unitary.Simple
 public import TNLean.MPS.Operator.Unitary.SourceFactors
+import QICLean.Algebra.Unitary.MatrixIsometryEntries
 
 /-!
 # Source-factor and physical-adjoint contraction identities

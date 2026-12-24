@@ -7,8 +7,11 @@ module
 
 public import QICLean.Channel.Irreducible.InvariantProjection
 public import TNLean.MPS.Transfer.Primitivity.Definitions
+public import QICLean.Kraus.Injectivity
 import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
 import QICLean.Kraus.Wielandt.Primitivity.EasyDirections
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadPositivity
 
 /-!
 # Spectral consequences of normality for the transfer map

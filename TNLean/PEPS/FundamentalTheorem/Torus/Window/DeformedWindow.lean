@@ -6,6 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockedRegionLeftInverse
+public import Mathlib.Algebra.Module.Pi
+public import Mathlib.Basic.Complex.Basic
 
 /-!
 # Deformed states of a region
@@ -58,7 +60,7 @@ the source's displays around Lemma 5 (the one-dimensional inversions are at
 
 @[expose] public section
 
-open scoped BigOperators Matrix
+open scoped BigOperators
 
 namespace TNLean
 namespace PEPS

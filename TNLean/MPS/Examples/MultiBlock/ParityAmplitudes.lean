@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Examples.MultiBlock.ParityGraded
 public import TNLean.MPS.Examples.GHZ.GHZ
+public import QICLean.Algebra.Kronecker.PiKronecker
 import TNLean.MPS.Tensor.Words.Basic
 import TNLean.MPS.Tensor.Words.CyclicRotation
 

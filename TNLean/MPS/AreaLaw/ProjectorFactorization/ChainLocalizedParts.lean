@@ -10,6 +10,11 @@ public import QICLean.ManyBody.Hamiltonian.InteractionPicture
 import QICLean.Analysis.Real.ExplicitThresholds
 import QICLean.ManyBody.Hamiltonian.GaussianFilterLocality
 import QICLean.ManyBody.Dynamics.ProjectedRelativeEvolution
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Analysis.Exponential.MatrixFilter
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.ManyBody.Dynamics.GraphLocalization
 
 /-!
 # The localized filtered parts of a chain Hamiltonian

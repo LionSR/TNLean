@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
+import Mathlib.Data.ZMod.Basic
 
 /-!
 # Crossing-bond count for native torus rectangles

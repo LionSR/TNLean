@@ -7,8 +7,11 @@ module
 
 public import TNLean.MPS.CanonicalForm.Correlation.DecayingCorrelations
 public import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
 import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Spectral.Radius.PowerDecay
 
 /-!
 # Finite-size corrections to the correlator of a normal matrix product state

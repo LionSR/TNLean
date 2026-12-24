@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointEdgeProjectors
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointCornerSupport
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointFrameSupport
+public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
 import QICLean.Spectral.Gap.ReducingProjectionGap
 import QICLean.Spectral.Gap.SupportedParentProjection
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
@@ -17,6 +18,9 @@ import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointOpenKernel
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointInsertedOpenKernel
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointReducingSectors
 import TNLean.MPS.Symmetry.MPOSymmetry.OperatorInstances
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
 
 /-!
 # Termwise two-site edge compressions for the arbitrary-alphabet joint endpoint

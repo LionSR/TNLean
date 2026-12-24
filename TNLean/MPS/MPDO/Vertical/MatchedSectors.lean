@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
 import QICLean.Channel.KrausMap.SupportCompletion
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Channels between the physical spaces of matched vertical decompositions

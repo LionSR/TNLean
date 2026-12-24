@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalIsometricEmbedding
 public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
 public import TNLean.MPS.Operator.Fusion.DensityOperatorSymmetry
+public import QICLean.Algebra.Kronecker.PiKronecker
 import TNLean.MPS.Operator.Boundary.BoundaryRepresentationClosedness
 import QICLean.Algebra.Kronecker.PiKroneckerProducts
 import QICLean.Algebra.Kronecker.FiniteKroneckerProduct

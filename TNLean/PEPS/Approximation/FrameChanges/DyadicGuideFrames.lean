@@ -8,6 +8,7 @@ module
 public import TNLean.PEPS.Approximation.NestedPatches.AdaptivePatchSupply
 public import TNLean.PEPS.Approximation.Guides.DyadicTrueVertices
 import TNLean.PEPS.Approximation.Guides.DyadicSmallPatchCovers
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Encoded frames of guides

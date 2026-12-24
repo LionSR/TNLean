@@ -6,6 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Tensor.Region.InsertSplit
+public import Mathlib.Basic.Complex.Basic
+import Mathlib.Algebra.Algebra.Basic
+import Mathlib.Algebra.BigOperators.GroupWithZero.Action
+import Mathlib.Algebra.BigOperators.Ring.Finset
 
 /-!
 # Grouping the inserted-site blocked weight by the local configuration at `v`

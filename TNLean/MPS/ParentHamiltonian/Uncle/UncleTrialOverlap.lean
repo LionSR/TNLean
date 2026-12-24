@@ -9,6 +9,8 @@ public import TNLean.MPS.Tensor.Overlap
 public import TNLean.MPS.ParentHamiltonian.Uncle.UncleTwoWallTrial
 import TNLean.MPS.ParentHamiltonian.Uncle.UncleTrialTransferNorm
 import QICLean.Spectral.Radius.PowerDecay
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Schwarz.RussoDye
 
 /-!
 # Exact overlaps of the finite uncle trial with pure ground sectors

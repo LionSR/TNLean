@@ -6,8 +6,10 @@ Authors: Sirui Lu
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.BasedRingDuality
+public import Mathlib.Analysis.Normed.Algebra.Spectrum
 import TNLean.MPS.FundamentalTheorem.OperatorProduct.NIMRep
 import QICLean.Spectral.Radius.NonnegativeSpectralRadius
+import Mathlib.Analysis.Matrix.Spectrum
 
 /-!
 # Matrix product operator symmetries: positive symmetric boundary states

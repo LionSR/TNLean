@@ -11,6 +11,7 @@ public import QICLean.ManyBody.Sites.Support
 import QICLean.Algebra.OperatorSchmidt.Bounds
 import QICLean.ManyBody.Entropy.Filter.ChainEnergy
 import QICLean.ManyBody.Sites.OperatorSchmidtRank
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Rank of the regional frustration-free replacement

@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.Query
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ViableVector.Selection
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.BoundaryNet
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 
 /-!
 # Valid oracles

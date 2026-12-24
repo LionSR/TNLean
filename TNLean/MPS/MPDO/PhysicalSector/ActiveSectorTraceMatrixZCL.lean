@@ -13,6 +13,7 @@ import TNLean.MPS.MPDO.PhysicalSector.NeighboringTraceObstruction
 import TNLean.MPS.MPDO.PhysicalSector.InverseMapActiveSectorPrimitivity
 import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
 import QICLean.Algebra.PerronFrobenius.RankOne
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Zero correlation length on an active-sector trace matrix

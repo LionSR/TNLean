@@ -13,6 +13,9 @@ import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import QICLean.Analysis.Order.ComplexPhasePositivity
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.Spectral.Gap.WeightedPositiveKernel
 
 /-!
 # Canonical tensors at a supplied simultaneous injectivity length

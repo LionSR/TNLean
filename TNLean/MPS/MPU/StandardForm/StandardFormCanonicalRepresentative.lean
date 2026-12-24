@@ -16,6 +16,8 @@ import QICLean.Channel.Irreducible.SpectralRadius
 import TNLean.MPS.MPU.Simple.VirtualSandwichBlocking
 import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
 import TNLean.MPS.Transfer.Scaling
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Kraus.Transfer
 
 /-!
 # A tensor in canonical form for given standard-form gates

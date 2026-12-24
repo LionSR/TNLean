@@ -7,6 +7,8 @@ module
 
 public import TNLean.MPS.Transfer.Irreducible.Periodic
 import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Kraus.Transfer
 
 /-!
 # The period-two Néel tensor

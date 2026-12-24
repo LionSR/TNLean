@@ -9,6 +9,7 @@ public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.SpectatorTransport
 public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
 public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.GroupedProjections
 import TNLean.MPS.ParentHamiltonian.Gap.Filtration.GroupedOpenGap
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 
 /-!
 # Spectator transport for whole interval increments

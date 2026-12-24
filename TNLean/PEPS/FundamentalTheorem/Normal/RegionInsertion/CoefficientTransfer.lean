@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.InsertionAlgebra
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 import TNLean.PEPS.FundamentalTheorem.Normal.NormalFundamentalTheorem
 
 /-!

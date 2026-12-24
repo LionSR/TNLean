@@ -7,6 +7,7 @@ module
 
 public import QICLean.Analysis.FunctionalCalculus.ViableSubspaceSpectralProjector
 public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.Analysis.Order.LowEnergyPerturbation
 import QICLean.Spectral.LowEnergy.RelativeLowEnergyCloseness
 import QICLean.Algebra.Hermitian.MatrixScalarIdentity
 import QICLean.ManyBody.Replica.Symbol.CoherentSymbolFunction
@@ -16,6 +17,9 @@ import TNLean.MPS.AreaLaw.Spectral.TwoWindowPolynomialCutRank
 import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
 import QICLean.Spectral.Filter.EnergyTruncation
 import TNLean.MPS.AreaLaw.Spectral.TwoWindowPolynomialRank
+import QICLean.Analysis.Order.WeylMonotonicity
+import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 
 /-!
 # A good spectral projector after hard truncation of three regions

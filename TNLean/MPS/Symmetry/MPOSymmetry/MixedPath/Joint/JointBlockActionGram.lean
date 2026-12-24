@@ -7,8 +7,12 @@ module
 
 public import TNLean.MPS.Operator.Boundary.BoundaryTransport
 public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+public import Mathlib.Analysis.Complex.Order
+public import Mathlib.LinearAlgebra.Matrix.PosDef
 import TNLean.MPS.Tensor.Gauge.JointOneSiteSpan
 import TNLean.Tactic.MatrixReciprocalSmul
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Block-scalar physical Gram and action multiplicity Gram matrices

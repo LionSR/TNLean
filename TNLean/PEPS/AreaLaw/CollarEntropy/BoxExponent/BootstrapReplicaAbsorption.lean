@@ -9,6 +9,7 @@ public import QICLean.Analysis.Real.ExplicitThresholds
 public import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.BootstrapParameters
 public import QICLean.Entropy.Typical.PureCompression
 public import QICLean.ManyBody.Sites.RegionState
+public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 import QICLean.ManyBody.Entropy.Typical.CompressedTypicalSiteCoordinates
 
 /-!

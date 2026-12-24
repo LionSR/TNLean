@@ -16,6 +16,7 @@ import TNLean.MPS.Operator.DensityOperator.PeriodicFiniteRepresentation
 import TNLean.Algebra.InstanceShortcuts
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 import Mathlib.RingTheory.RootsOfUnity.Complex
+import QICLean.Spectral.Gap.WeightedPositiveKernel
 
 /-!
 # A fixed interaction with an exceptional short-volume ground line

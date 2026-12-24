@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.Complex.Order
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 import QICLean.Algebra.Hermitian.MatrixScalarIdentity
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Trace-normalized weights for paper-facing shift source factors

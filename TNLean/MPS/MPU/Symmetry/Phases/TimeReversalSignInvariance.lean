@@ -10,6 +10,7 @@ import TNLean.MPS.MPU.Symmetry.Phases.StandardFormSymmetryCriteria
 import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalBlockingParity
 import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
 import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesBlocked
+import Mathlib.Topology.GDelta.MetrizableSpace
 
 /-!
 # Well-definedness of the time-reversal sign

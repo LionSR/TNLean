@@ -10,6 +10,8 @@ public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.ALVVQuery
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.FactorDMacroStep
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeBasisEnvelopes
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeAsymptotics
+import Mathlib.Analysis.Complex.ExponentialBounds
+import QICLean.Analysis.Parameter.ViableNodeSamplingParameters
 
 /-!
 # Polynomial parameter and Step 3 bond envelopes for `dgAlgorithmProgram`

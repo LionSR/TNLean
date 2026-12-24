@@ -7,6 +7,8 @@ module
 
 public import TNLean.MPS.Transfer.Irreducible.Periodic
 import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
+import QICLean.Analysis.Order.ComplexPhasePositivity
+import QICLean.Kraus.Transfer
 
 /-!
 # Shared scaling lemmas for MPS tensors

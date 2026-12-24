@@ -19,6 +19,7 @@ import TNLean.MPS.Operator.PairAlphabet
 import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductRealization
 import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
 import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 
 /-!
 # Uncompressed support-projected commuting bonds for physical sectors

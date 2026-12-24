@@ -10,6 +10,8 @@ public import QICLean.Analysis.Projection.CoordinateRangeProjector
 public import QICLean.ManyBody.Subspace.Sampling.SampleOnceMergePrime
 public import QICLean.Spectral.Eigenvalue.RitzCompression
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalFilterIteration
+public import QICLean.Analysis.Order.LowEnergyPerturbation
+public import QICLean.ManyBody.Hamiltonian.Models
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.DGSampleOnceParameters
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.IndependentPhysicalDGPower
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGFilterTrimming
@@ -17,6 +19,8 @@ import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.IndependentIntervalPro
 import QICLean.Analysis.Parameter.ViableRefinementParameters
 import QICLean.Spectral.LowEnergy.Coordinates
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalGroundReference
+import QICLean.Analysis.Subspace.ViableSubspaceErrorReduction
+import QICLean.Probability.Measurable.ViableSubspaceTensorProjectionMeasurable
 
 /-!
 # Physical sample-once interleaved `D s²` merge tree and Ritz output

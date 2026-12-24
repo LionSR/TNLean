@@ -15,6 +15,7 @@ import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointEmbedding
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointProjectorComparison
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointReducingSectors
 import TNLean.MPS.Symmetry.MPOSymmetry.OperatorInstances
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Periodic kernel and uniform gap of the actual joint mixed endpoint

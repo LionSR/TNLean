@@ -7,6 +7,8 @@ module
 
 public import TNLean.PEPS.Tensor.Network.Blocking
 public import TNLean.PEPS.Tensor.Region.RegionBlock
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.LinearIndependent.Defs
 import TNLean.PEPS.Injectivity.Region.RegionKernelDescent
 
 /-!

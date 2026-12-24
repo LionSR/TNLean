@@ -11,6 +11,7 @@ public import TNLean.MPS.Tensor.Overlap
 import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
 import TNLean.MPS.Tensor.BondReindex
 import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
+import QICLean.Analysis.Order.ComplexPhasePositivity
 
 /-!
 # Transfer-operator gap for normal tensor blocks

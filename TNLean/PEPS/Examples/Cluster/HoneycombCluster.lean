@@ -7,7 +7,14 @@ module
 
 public import Mathlib.Combinatorics.SimpleGraph.Finite
 public import TNLean.PEPS.Examples.Cluster.ClusterStabilizer
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.LinearAlgebra.LinearIndependent.Defs
 import TNLean.PEPS.Tensor.Network.VirtualInsertion
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.Complex.Basic
+import Mathlib.LinearAlgebra.Dimension.Finite
+import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 /-!
 # The honeycomb cluster state as a PEPS

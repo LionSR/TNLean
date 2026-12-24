@@ -6,6 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.DGTreeProgram
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.DGTreeProgramSpec
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.DGTreeCostBounds
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.IndependentIntervalProbability

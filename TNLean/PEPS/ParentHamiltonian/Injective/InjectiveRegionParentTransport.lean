@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.ParentHamiltonian.Injective.InjectiveVertexCoordinates
 public import TNLean.PEPS.ParentHamiltonian.Region.RegionParentInteraction
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Positive interactions transported through injective site maps

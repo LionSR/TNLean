@@ -11,6 +11,8 @@ import QICLean.Representation.Character.TranslatedOrthogonality
 import QICLean.Algebra.Hermitian.BinaryProjectionFamily
 import QICLean.Algebra.Unitary.UnitaryVectorSwap
 import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+import Mathlib.LinearAlgebra.FreeModule.PID
+import QICLean.Representation.Character.DeltaPositive
 
 /-!
 # Charge-pair coefficients and the interferometric return measurement

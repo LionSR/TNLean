@@ -9,6 +9,8 @@ public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWTransferDecay
 public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
 import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWGeometricDefect
 import TNLean.MPS.Transfer.Primitivity.Definitions
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 
 /-!
 # Transfer-eigenvalue rates for the FNW estimate

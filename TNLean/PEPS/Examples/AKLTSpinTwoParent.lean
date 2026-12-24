@@ -6,6 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Examples.AKLT
+public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Analysis.Complex.Order
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+import Mathlib.Analysis.Complex.Basic
+import Mathlib.LinearAlgebra.Trace
 
 /-!
 # Spin-2 AKLT tensor, irreducible SU(2) representation, and torus parent Hamiltonian

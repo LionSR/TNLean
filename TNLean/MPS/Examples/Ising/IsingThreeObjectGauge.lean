@@ -10,6 +10,7 @@ public import TNLean.MPS.Examples.Ising.IsingFusionAlgebraSigma
 import TNLean.MPS.Examples.Ising.IsingWeightedTwist
 import TNLean.MPS.FundamentalTheorem.Compression.ProjectorWeightedSum
 import TNLean.Tactic.MatrixReciprocalSmul
+import Mathlib.Algebra.Order.Ring.Star
 
 /-!
 # An explicit split compression of the three-object Ising product

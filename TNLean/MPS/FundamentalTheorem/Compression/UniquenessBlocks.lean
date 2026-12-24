@@ -10,6 +10,7 @@ public import TNLean.MPS.Operator.Fusion.ZipperUniqueness
 public import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
 import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
 import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
+import Mathlib.RingTheory.SimpleModule.Rank
 
 /-!
 # The blocks of a multi-block reduction are unique

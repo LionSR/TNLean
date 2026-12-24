@@ -16,6 +16,9 @@ import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import QICLean.Channel.Peripheral.Spectrum.AdjointSpectrum
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.FixedAdjoint
 import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Spectral.Eigenvalue.EigenspaceMap
+import QICLean.Kraus.Transfer
 
 /-!
 # Periodic overlap dichotomy: cyclic-sector setup

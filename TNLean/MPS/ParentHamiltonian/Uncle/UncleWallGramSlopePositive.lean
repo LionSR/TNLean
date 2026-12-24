@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.ParentHamiltonian.Uncle.UncleWallGramAsymptotics
 import TNLean.Algebra.InstanceShortcuts
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Nonnegativity and a positive witness for the wall coefficient

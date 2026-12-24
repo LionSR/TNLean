@@ -17,6 +17,8 @@ import TNLean.MPS.Transfer.Scaling
 import TNLean.MPS.MPU.StandardForm.ConjugationSymmetry
 import TNLean.MPS.MPU.StandardForm.StandardFormCanonicalRepresentative
 import TNLean.MPS.MPU.Symmetry.Phases.ConjugationStrictEquivalence
+import QICLean.Analysis.Real.ComplexSqrt
+import QICLean.Kraus.Transfer
 
 /-!
 # Symmetry gauges and conjugation class of the CZX matrix product unitary

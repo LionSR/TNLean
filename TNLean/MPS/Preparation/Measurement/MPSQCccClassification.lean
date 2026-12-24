@@ -7,6 +7,7 @@ module
 
 public import QICLean.Circuit.Model.QCcc
 public import TNLean.MPS.Tensor.Overlap
+public import QICLean.Circuit.Geometry.Ring
 import TNLean.MPS.Preparation.Measurement.ArbitraryOriginalSitePreparation
 import QICLean.Circuit.Model.ProductPreparation
 import QICLean.Circuit.Model.QCccOneRound

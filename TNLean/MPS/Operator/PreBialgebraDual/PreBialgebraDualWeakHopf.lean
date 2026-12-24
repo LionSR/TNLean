@@ -11,6 +11,7 @@ public import TNLean.MPS.Operator.Product.PhysicalAdjoint
 public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
 import TNLean.MPS.Operator.Boundary.BlockBoundarySelector
 import Mathlib.RingTheory.TensorProduct.Finite
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Dual weak-Hopf representation of a fusion pre-bialgebra

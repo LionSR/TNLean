@@ -9,6 +9,8 @@ public import TNLean.MPS.Examples.CZX.Gauging.CZXGaussInvariantSubspace
 import QICLean.Algebra.Combinatorics.BinaryCharacterSum
 import QICLean.Representation.ZMod2Representation
 import TNLean.Algebra.CyclicSuccessor
+import QICLean.Algebra.Combinatorics.HypercubePhasePotential
+import QICLean.Algebra.Combinatorics.GeneralizeDecide
 
 /-!
 # A second displayed circuit tuple and its gauge-invariant subspace at three and four sites

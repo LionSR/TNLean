@@ -10,6 +10,8 @@ public import QICLean.Circuit.Party.Original.Sequence
 public import TNLean.PEPS.Approximation.Frames.FrameRegisters
 import TNLean.PEPS.Approximation.PatchRewrite.PatchRewriteCircuit
 import TNLean.PEPS.Approximation.Frames.FrameBoundedChanges
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
 
 /-!
 # A small-patch rewrite between frames of guides as one gate

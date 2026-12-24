@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.Defs
+public import Mathlib.LinearAlgebra.Matrix.Permutation
 import QICLean.Algebra.Unitary.MatrixGramUnitary
 
 /-!

@@ -9,6 +9,8 @@ public import TNLean.MPS.Examples.MultiBlock.Multiplicity
 import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 import QICLean.Algebra.Matrix.MatrixSingleSpan
 import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # The worked example

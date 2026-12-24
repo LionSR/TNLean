@@ -8,6 +8,8 @@ module
 public import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
 public import TNLean.PEPS.Injectivity.Multiplicity.TorusBlockMultiplicityState
 import QICLean.Representation.Character.Twirl
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import QICLean.Analysis.Real.ComplexSqrt
 
 /-!
 # Comparing complete irreducible blocks with the regular representation

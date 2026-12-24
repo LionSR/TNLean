@@ -8,6 +8,7 @@ module
 public import TNLean.Network.Party.PartyNetwork
 public import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
 import QICLean.Analysis.TraceNorm.ColumnSelection
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # A product-basis input column of a party network

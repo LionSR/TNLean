@@ -15,6 +15,7 @@ import TNLean.MPS.CanonicalForm.NormalBlocks.IrreducibleDecomposition
 import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
 import TNLean.MPS.Transfer.Scaling
 import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+import QICLean.Spectral.Eigenvalue.ShiftedTracePowerSpectrum
 
 /-!
 # Reduced canonical representatives of matrix product unitaries

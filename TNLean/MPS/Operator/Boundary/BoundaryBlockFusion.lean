@@ -11,6 +11,7 @@ public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
 import TNLean.MPS.Operator.Boundary.BoundaryBiorthogonal
 import TNLean.MPS.Operator.Boundary.BoundaryRepresentation
 import TNLean.MPS.Operator.Boundary.BoundaryRepresentationClosedness
+import QICLean.Algebra.Matrix.MatrixTracePairing
 
 /-!
 # Fusion decompositions for fixed incoming blocks

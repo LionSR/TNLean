@@ -7,6 +7,7 @@ module
 
 public import QICLean.ManyBody.Sites.Lattice.Square
 public import Mathlib.Combinatorics.Quiver.Symmetric
+import Mathlib.Tactic.Abel
 
 /-!
 # Open planar dual-lattice paths, crossings, and unconditional homotopy

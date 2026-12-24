@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
 import QICLean.Algebra.Word.OrderedProduct
 import QICLean.Kraus.NormalCommutant
+import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 /-!
 # Intersection property of MPS ground spaces

@@ -9,6 +9,7 @@ public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFans
 import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFanCycle
 import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRunContacts
 import Mathlib.Analysis.Normed.Affine.Convex
+import Mathlib.Analysis.Normed.Module.Ray
 
 /-!
 # Directed rays and radial restrictions of actual cell fans

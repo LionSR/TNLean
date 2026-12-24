@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointBoundaryColumns
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointInsertedBoundary
+public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!

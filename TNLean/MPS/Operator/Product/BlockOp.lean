@@ -10,7 +10,9 @@ public import TNLean.MPS.Operator.Product.PhysicalAdjoint
 public import TNLean.MPS.Operator.Product.ActionTensor
 public import TNLean.MPS.Operator.Periodic.FirstSite
 public import TNLean.MPS.Operator.DensityOperator.RFPViaTS
+public import QICLean.Algebra.Kronecker.PiKronecker
 import QICLean.Channel.KrausMap.LocalizedKrausCPTP
+import QICLean.Kraus.Transfer
 
 /-!
 # Operator blocking on words (`MPTensor.blockOp`)

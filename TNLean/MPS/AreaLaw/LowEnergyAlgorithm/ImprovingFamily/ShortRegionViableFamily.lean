@@ -9,6 +9,8 @@ public import Lean.Elab.Tactic.Omega
 public import Mathlib.Analysis.CStarAlgebra.Classes
 public import QICLean.Analysis.Subspace.ViableSubspaceTensor
 import QICLean.Probability.Sampling.ViableSubspaceBootstrap
+import Mathlib.Algebra.Order.Star.Real
+import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
 
 /-!
 # Configuration matrix units on a short physical region

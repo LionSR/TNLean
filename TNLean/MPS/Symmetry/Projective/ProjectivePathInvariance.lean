@@ -6,6 +6,9 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Algebra.Cohomology.CocycleCohomology
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Topology.Instances.Matrix
+public import Mathlib.Topology.UnitInterval
 import Mathlib.Analysis.Complex.CoveringMap
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Topology.Homotopy.Lifting

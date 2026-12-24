@@ -10,6 +10,8 @@ public import TNLean.MPS.Transfer.Correlation.Correlations
 import QICLean.Channel.Choi.OperatorNormFrobenius
 import QICLean.Analysis.Norm.UnitNormalizationDistance
 import TNLean.MPS.Preparation.BlockSum.OverlappingBlockGram
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Analysis.Isometry.FramePerturbation
 
 /-!
 # The positive part relative to the block weights

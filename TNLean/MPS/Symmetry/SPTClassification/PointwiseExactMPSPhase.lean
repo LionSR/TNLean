@@ -34,6 +34,8 @@ import TNLean.MPS.Symmetry.GappedPath.PreparedPolarGappedPath
 import TNLean.MPS.Symmetry.PeriodicRay.FiniteRingReconstruction
 import TNLean.Tactic.MatrixReciprocalSmul
 import Mathlib.Data.Nat.Nth
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Kraus.Transfer
 
 /-!
 # Pointwise exact MPS SPT classification without continuous tensor realization

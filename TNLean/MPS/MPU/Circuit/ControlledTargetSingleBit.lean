@@ -7,6 +7,7 @@ module
 
 public import QICLean.Circuit.Core.Qudit
 public import QICLean.Circuit.Model.Unitary
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
 import QICLean.Circuit.Protocol.ZeroRegister.GateCount
 
 /-!

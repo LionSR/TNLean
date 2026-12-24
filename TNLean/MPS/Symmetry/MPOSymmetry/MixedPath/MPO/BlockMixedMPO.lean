@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
 public import TNLean.MPS.Operator.Boundary.BoundaryTransport
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPO
+public import Mathlib.Analysis.CStarAlgebra.Classes
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPOFusionMaps
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPOWeights
 

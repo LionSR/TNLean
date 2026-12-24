@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.FundamentalTheorem.Torus.Window.WindowExtension
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Transitivity of the corner extension across nested regions

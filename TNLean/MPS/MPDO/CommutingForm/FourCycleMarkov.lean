@@ -11,6 +11,10 @@ import QICLean.Entropy.StrongSubadditivity.PositiveOverlappingProduct
 import TNLean.MPS.Operator.PhysicalSector.CommutingOverlappingCoordinates
 import TNLean.MPS.Operator.PhysicalSector.GSNNCHSectorSum
 import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorBondTransport
+import QICLean.Algebra.Kronecker.OverlappingLiftAlgebra
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Order.PosSemidefCommute
+import QICLean.Entropy.StrongSubadditivity.EntropyMarkovReverse
 
 /-!
 # Four-cycle quantum Markov structure of a commuting Gibbs state

@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Tensor.Torus.TorusTranslationInvariant
+public import Mathlib.Basic.Complex.Basic
 import TNLean.PEPS.FundamentalTheorem.Injective.FundamentalTheorem
 
 /-!

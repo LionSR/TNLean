@@ -12,6 +12,7 @@ public import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.InitialBoxEstimate
 public import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.RoundedClearance
 import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.RectangleBootstrapGeometry
 import QICLean.ManyBody.Sites.Lattice.RectangleChildren
+import QICLean.ManyBody.Entropy.RegionEntropyInequalities
 
 /-!
 # The physical safe-box exponent bootstrap

@@ -13,6 +13,9 @@ import TNLean.MPS.ParentHamiltonian.Continuity.CompactBlockParentGap
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 import TNLean.MPS.Symmetry.MPOSymmetry.OperatorInstances
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.Spectral.Gap.PositiveComparisonGap
 
 /-!
 # Periodic comparison at mixed endpoints

@@ -8,6 +8,8 @@ module
 public import QICLean.ManyBody.Sites.Lattice.Chain
 public import QICLean.Spectral.Filter.EnergyTruncation
 public import QICLean.ManyBody.Sites.Support
+import Mathlib.Topology.GDelta.MetrizableSpace
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 
 /-!
 # A hard truncation whose flat sector enters the low-energy space

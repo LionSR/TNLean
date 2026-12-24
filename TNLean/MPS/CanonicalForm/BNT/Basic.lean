@@ -6,12 +6,15 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.Overlap
+public import Mathlib.Analysis.CStarAlgebra.Classes
 import TNLean.MPS.Tensor.BondReindex
 import TNLean.MPS.Transfer.Spectrum.GaugePhase
 import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapInjective
 import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
 import QICLean.Analysis.Topology.MatrixRankClosed
 import QICLean.Analysis.Subspace.FamilyImage
+import Mathlib.Analysis.InnerProductSpace.l2Space
+import Mathlib.Topology.GDelta.MetrizableSpace
 
 /-!
 # Basis of normal tensors (BNT) and matching theory

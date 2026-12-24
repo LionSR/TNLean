@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.LDFilterTrimRefinement
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeBasisEnvelopes
 import QICLean.Spectral.LowEnergy.WindowExtraction
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # Quasipolynomial Step 3 parameter envelopes for the ALVV low-density algorithm

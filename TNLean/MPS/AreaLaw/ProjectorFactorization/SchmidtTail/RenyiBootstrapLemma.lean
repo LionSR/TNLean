@@ -9,6 +9,7 @@ public import QICLean.Entropy.Renyi.SchmidtRankMixture
 public import QICLean.ManyBody.Sites.CutMatrix
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.LemmaOneConstant
 import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.ChainBootstrap
+import QICLean.Entropy.Classical.TailEntropy
 
 /-!
 # The Rényi form of Hastings' bootstrap lemma

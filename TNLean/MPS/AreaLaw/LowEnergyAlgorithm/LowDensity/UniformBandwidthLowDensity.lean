@@ -6,6 +6,8 @@ Authors: TNLean contributors
 module
 
 public import QICLean.ManyBody.Entropy.Cut.RegionalViability
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import QICLean.Analysis.Parameter.PolynomialFilterParameters
 import QICLean.Analysis.Parameter.LowDensityCountParameters
 import QICLean.Spectral.LowEnergy.ShiftedLowEnergyCoordinates
@@ -20,6 +22,11 @@ import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ChebyshevNestedViab
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensityParameters
 import TNLean.Algebra.RegionTensorCoordinates
 import QICLean.Algebra.Module.FinSpanOfFinrank
+import QICLean.Analysis.Parameter.PolynomialFilterCounts
+import QICLean.Analysis.Subspace.FamilyImage
+import QICLean.Probability.Sampling.ViableSubspaceBootstrap
+import QICLean.Probability.Sampling.ViableSubspaceMinimum
+import QICLean.Spectral.LowEnergy.Coordinates
 
 /-!
 # Bandwidth-uniform low-density improving families, dimension, and entropy

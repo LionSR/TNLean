@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.Graph.Walk.TorusWalkWinding
 public import TNLean.PEPS.Graph.Cell.TorusRegionRealization
+public import Mathlib.Topology.Instances.AddCircle.Defs
 import TNLean.PEPS.Graph.Holonomy.RegularBoundaryRoute
 
 /-!

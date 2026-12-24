@@ -9,6 +9,7 @@ public import QICLean.ManyBody.Sites.CutMatrix
 public import QICLean.ManyBody.Sites.Lattice.Chain
 public import TNLean.MPS.Tensor.VaryingBond.VaryingBondOBC
 import TNLean.MPS.Tensor.VaryingBond.IsometricChain
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Cut ranks of open-chain states and minimal bond dimensions

@@ -12,6 +12,9 @@ import Mathlib.RingTheory.PiTensorProduct
 import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoDetPerturb
 import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularLowRank
 import Mathlib.LinearAlgebra.Matrix.SchurComplement
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.LinearAlgebra.Dimension.Localization
+import Mathlib.LinearAlgebra.Matrix.InvariantBasisNumber
 
 /-!
 # Full-`â` (`dim â(S) = m + 1`) invertible-square theorem for `(m, 1)`-compressed subspaces

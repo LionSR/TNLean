@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.Tensor.Overlap
 public import QICLean.Circuit.Geometry.Graph
 public import QICLean.Circuit.Model.CleanWorkspace
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
 
 /-!
 # A single-site unitary with one clean padding qudit

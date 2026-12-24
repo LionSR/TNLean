@@ -11,6 +11,7 @@ public import QICLean.Channel.Irreducible.InvariantProjection
 public import TNLean.MPS.Tensor.Overlap
 import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
 import QICLean.Kraus.PrimitiveFixedPoint.FromPeripheral
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Primitive overlap limit (complementary transfer-map gap formulation)

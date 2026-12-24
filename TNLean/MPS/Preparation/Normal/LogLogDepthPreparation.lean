@@ -7,6 +7,7 @@ module
 
 public import QICLean.Circuit.Model.Measurement
 public import TNLean.MPS.Tensor.Overlap
+public import QICLean.Circuit.Geometry.Ring
 import TNLean.MPS.Preparation.Normal.DepthLogBound
 import TNLean.MPS.Preparation.Normal.LogDepthPreparation
 import TNLean.MPS.Preparation.Circuit.UnequalTreePreparation

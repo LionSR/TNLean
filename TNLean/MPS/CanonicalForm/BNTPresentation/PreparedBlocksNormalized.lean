@@ -11,6 +11,8 @@ public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
 import TNLean.MPS.CanonicalForm.BNTPresentation.PreparedBlocks
 import TNLean.MPS.Transfer.Scaling
 import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
+import Mathlib.LinearAlgebra.Eigenspace.Zero
+import QICLean.Algebra.Polynomial.NewtonGirard
 
 /-!
 # Normalized bases of normal tensors after blocking

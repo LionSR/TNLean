@@ -10,6 +10,9 @@ public import TNLean.MPS.Examples.KitaevChain.GradedMPS
 public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
 import TNLean.Algebra.InstanceShortcuts
 import QICLean.Analysis.Real.ComplexSqrt
+import Mathlib.Algebra.Order.Star.Real
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import QICLean.Analysis.Norm.MatrixOperatorSpace
 
 /-!
 # Open-chain Kitaev Majorana Hamiltonian: edge modes, ground space, and exact gap

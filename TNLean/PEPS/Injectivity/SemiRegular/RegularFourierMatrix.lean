@@ -10,6 +10,7 @@ public import TNLean.PEPS.Injectivity.Multiplicity.TorusBlockMultiplicityState
 import TNLean.PEPS.Injectivity.SemiRegular.RegularMinimalRepresentation
 import QICLean.Representation.Character.Twirl
 import Mathlib.LinearAlgebra.Matrix.IsDiag
+import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
 # Actual matrix coordinates of the regular Fourier decomposition

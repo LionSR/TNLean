@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.Graph.Walk.TorusIntegerStepWinding
 public import TNLean.PEPS.Graph.Cell.TorusRegionLiftRealization
+public import Mathlib.Topology.Instances.AddCircle.Defs
 import TNLean.PEPS.Graph.Cell.IntegerCellExteriorCollar
 import TNLean.PEPS.Graph.Cell.TorusRegionWalkWinding
 import TNLean.PEPS.Graph.Cell.TorusRegionPeriodicLift

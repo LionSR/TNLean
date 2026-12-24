@@ -14,6 +14,9 @@ import QICLean.Channel.Peripheral.Spectrum.Conjugation
 import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
 import TNLean.MPS.Transfer.Irreducible.PerronGauge
 import TNLean.MPS.Tensor.Gauge.TPGauge
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Channel.Irreducible.KrausGauge
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Trace-preserving Perron gauges of normal tensors

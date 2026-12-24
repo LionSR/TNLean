@@ -14,6 +14,7 @@ import TNLean.MPS.FundamentalTheorem.Sectors.CoeffIdentity
 import TNLean.MPS.Tensor.BondReindex
 import TNLean.MPS.Tensor.Gauge.CoisometryGauge
 import TNLean.MPS.Transfer.Spectrum.GaugePhase
+import QICLean.Analysis.Order.ComplexPhasePositivity
 
 /-!
 # The Fundamental Theorem with unitary similarities

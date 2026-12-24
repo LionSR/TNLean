@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.BootstrapParameters
 public import TNLean.PEPS.AreaLaw.Collar.Scales.Budgets
+public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 
 /-!
 # The additive entropy budget for the fixed bootstrap scales

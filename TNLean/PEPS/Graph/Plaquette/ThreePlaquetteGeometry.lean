@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
+public import Mathlib.Data.Fin.VecNotation
 
 /-!
 # An actual translated strip of three torus plaquettes

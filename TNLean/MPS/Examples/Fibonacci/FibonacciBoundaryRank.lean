@@ -11,6 +11,7 @@ public import QICLean.Kraus.Word
 public import TNLean.MPS.Tensor
 import QICLean.Algebra.Combinatorics.TupleEquiv
 import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Algebra.Order.Ring.Star
 
 /-!
 # Fibonacci boundary transition calculation

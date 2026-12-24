@@ -10,6 +10,9 @@ public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeCa
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeAsymptotics
 import QICLean.Probability.Measure.FiniteProductSectionProbability
 import QICLean.Analysis.Parameter.ViableRefinementParameters
+import Mathlib.Analysis.Complex.ExponentialBounds
+import QICLean.Analysis.Parameter.ViableNodeSamplingParameters
+import QICLean.Probability.Measurable.ViableSubspaceTensorProjectionMeasurable
 
 /-!
 # Iterated factor-`D` sample-improve-trim macro-rounds for degenerate ground spaces

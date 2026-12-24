@@ -8,10 +8,17 @@ module
 public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWLimitMap
 public import TNLean.MPS.Transfer.Correlation.StringOrderDefs
+public import QICLean.Channel.Irreducible.Basic
 import TNLean.MPS.Symmetry.StringOrder.PureTwistedSpectrum
 import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWTransferDecay
 import QICLean.Channel.Peripheral.Spectrum.AdjointSpectrum
 import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Analysis.Order.ComplexPhasePositivity
+import QICLean.Channel.Irreducible.AdjointFamily
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Spectral.Radius.PowerDecay
+import QICLean.Kraus.Transfer
 
 /-!
 # Phase-retaining asymptotics of the physical string correlator

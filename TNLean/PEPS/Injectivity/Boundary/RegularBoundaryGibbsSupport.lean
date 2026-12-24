@@ -10,6 +10,7 @@ public import Mathlib.Analysis.CStarAlgebra.Classes
 public import TNLean.Algebra.GInjective
 import TNLean.PEPS.Injectivity.GInjective.GInjectiveRangeEquivalence
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+import Mathlib.Analysis.SpecialFunctions.Exponential
 
 /-!
 # Gibbs operators and the invariant regular boundary support

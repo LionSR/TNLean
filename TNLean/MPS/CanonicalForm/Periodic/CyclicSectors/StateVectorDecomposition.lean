@@ -14,6 +14,8 @@ import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.UnitalCanonicalSpectrum
 import QICLean.Channel.Peripheral.Irreducible.LetterShift
 import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CyclicSectorDecomposition
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Schwarz.Basic
 
 /-!
 # Fixed-length state-vector decomposition of a periodic MPS

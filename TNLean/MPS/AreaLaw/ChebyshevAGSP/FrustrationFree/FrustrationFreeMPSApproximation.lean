@@ -14,6 +14,8 @@ import TNLean.MPS.AreaLaw.ChebyshevAGSP.FrustrationFree.FrustrationFreeFilter
 import QICLean.ManyBody.Entropy.AGSPRegionalEntropy
 import TNLean.MPS.AreaLaw.ChebyshevAGSP.SharpMPSApproximation
 import TNLean.MPS.AreaLaw.ChebyshevAGSP.ClippedFilter
+import QICLean.Spectral.Eigenvalue.KyFanNorm
+import QICLean.Spectral.Filter.DensityPowerIteration
 
 /-!
 # Matrix product approximation of a frustration-free ground vector

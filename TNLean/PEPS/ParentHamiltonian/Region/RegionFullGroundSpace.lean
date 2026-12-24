@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.ParentHamiltonian.Region.RegionPhysicalGroundSpaceTransport
 import QICLean.Analysis.Projection.CoordinateRangeProjector
+import QICLean.ManyBody.Hamiltonian.KernelGap
 
 /-!
 # The full-region PEPS ground space

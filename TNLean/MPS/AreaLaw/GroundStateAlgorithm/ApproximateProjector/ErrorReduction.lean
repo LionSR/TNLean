@@ -10,6 +10,8 @@ import TNLean.MPS.Tensor.OpenMPS.SupportedCutRank
 import QICLean.Analysis.Norm.ExpectationOverlap
 import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
 import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
+import QICLean.Analysis.Norm.ApproximateProjector
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # The error-reduction step for viable sets

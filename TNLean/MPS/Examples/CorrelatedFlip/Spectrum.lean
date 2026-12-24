@@ -15,6 +15,7 @@ import QICLean.Analysis.Real.ComplexSqrt
 import TNLean.MPS.MPDO.Purification.LocalPurificationRFP
 import TNLean.MPS.Operator.DensityOperator.MutualInfoMonotone
 import TNLean.MPS.Tensor.Words.CyclicTrace
+import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 
 /-!
 # Reduced-state spectra of corrected CPSV16 Example 4.10

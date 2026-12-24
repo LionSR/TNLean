@@ -7,8 +7,10 @@ module
 
 public import TNLean.PEPS.Graph.Cell.TorusRegionRealization
 public import TNLean.PEPS.Graph.Walk.TorusWalkWinding
+public import Mathlib.Topology.Instances.AddCircle.Defs
 import TNLean.PEPS.Graph.Walk.TorusIntegerStepWinding
 import Mathlib.Combinatorics.SimpleGraph.Cayley
+import Mathlib.Analysis.Normed.Order.Lattice
 
 /-!
 # Exterior lattice walks from supplied continuous paths

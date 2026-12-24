@@ -7,9 +7,14 @@ module
 
 public import QICLean.Kraus.MixedMap.Basic
 public import TNLean.MPS.Tensor
+public import QICLean.Analysis.Norm.MatrixOperatorSpace
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Matrix.Normed
+public import Mathlib.Analysis.Normed.Algebra.Spectrum
 import QICLean.Kraus.Transfer
 import QICLean.Channel.KrausMap.KrausFreedom
 import QICLean.Spectral.Radius.PowerDecay
+import QICLean.Channel.KrausMap.KrausRepresentation
 
 /-!
 # String order: definitions and condition equivalences

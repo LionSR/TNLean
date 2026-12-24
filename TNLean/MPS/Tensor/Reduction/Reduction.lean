@@ -10,6 +10,7 @@ public import QICLean.Kraus.Word
 public import TNLean.MPS.Tensor
 import TNLean.Tactic.MatrixReciprocalSmul
 import TNLean.Tactic.Attr
+import Mathlib.LinearAlgebra.Matrix.InvariantBasisNumber
 
 /-!
 # Rectangular reductions of matrix product state tensors

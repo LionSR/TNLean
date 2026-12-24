@@ -7,6 +7,9 @@ module
 
 public import TNLean.MPS.Examples.ControlledZ.ControlledZEdgeMPU
 public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolBlocking
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Algebra.Combinatorics.FinSum
+import QICLean.Analysis.Norm.L2OpNormReindex
 
 /-!
 # Hamiltonian conjugation by bond-2 commuting-gate matrix product unitaries

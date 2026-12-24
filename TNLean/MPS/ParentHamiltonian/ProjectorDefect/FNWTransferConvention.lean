@@ -6,7 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.Defs
+public import QICLean.Algebra.Matrix.MatrixTracePairing
 import QICLean.Channel.Irreducible.AdjointFamily
+import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicAdjoint
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # FNW transfer-map convention

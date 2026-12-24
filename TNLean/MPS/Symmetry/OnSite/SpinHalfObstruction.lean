@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
+public import Mathlib.LinearAlgebra.UnitaryGroup
 import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
 import TNLean.MPS.Tensor.Gauge.FiniteLength
 import TNLean.MPS.Tensor.Gauge.GaugeUniqueness

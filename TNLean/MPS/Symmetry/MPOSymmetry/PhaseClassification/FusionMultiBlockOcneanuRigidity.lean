@@ -7,6 +7,10 @@ module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockPentagonDeriv
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockHaarCointegral
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Calculus.FDeriv.Defs
+public import Mathlib.Analysis.Matrix.Normed
+public import Mathlib.Analysis.Normed.Algebra.Exponential
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import Mathlib.LinearAlgebra.FreeModule.PID
 import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
@@ -15,6 +19,9 @@ import TNLean.Algebra.InstanceShortcuts
 import TNLean.MPS.Symmetry.MPOSymmetry.OperatorInstances
 import Mathlib.Analysis.Calculus.Implicit
 import Mathlib.Analysis.LocallyConvex.HahnBanach
+import Mathlib.Analysis.Calculus.FDeriv.CompCLM
+import Mathlib.Analysis.Calculus.FDeriv.Mul
+import Mathlib.Analysis.SpecialFunctions.Exponential
 
 /-!
 # Multi-block fusion-category local Ocneanu rigidity on the Haar coupled-pentagon locus

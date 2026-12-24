@@ -7,6 +7,9 @@ module
 
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.CutProductState
 import QICLean.ManyBody.Entropy.Filter.ChainEnergy
+import QICLean.Analysis.Norm.ApproximateProjector
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Analysis.TraceNorm.TraceDistance
 
 /-!
 # Expectations in the product of the two marginals across a cut

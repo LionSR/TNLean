@@ -17,6 +17,7 @@ import QICLean.Channel.FixedPoint.MeanErgodic.LimitingGramMetric
 import QICLean.Kraus.BlockingTransfer
 import TNLean.Algebra.InstanceShortcuts
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicBlockedGroundSpace
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Gram operators of correlated residual boundaries

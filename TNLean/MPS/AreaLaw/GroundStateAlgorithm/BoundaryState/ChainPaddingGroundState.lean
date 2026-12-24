@@ -9,6 +9,7 @@ public import QICLean.ManyBody.Hamiltonian.Models
 public import QICLean.ManyBody.Hamiltonian.ProductBasisPenalty
 public import TNLean.MPS.AreaLaw.ViableSet.PrefixColumn
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ChainPaddingCoordinates
+import QICLean.ManyBody.Hamiltonian.KroneckerSum
 
 /-!
 # The actual padded ground vector and its projector gap

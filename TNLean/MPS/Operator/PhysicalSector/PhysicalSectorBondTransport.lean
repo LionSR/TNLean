@@ -10,6 +10,7 @@ public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorPositiveBond
 import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorBondCommutativity
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 import TNLean.MPS.Operator.Simple.CommutingForm
+import QICLean.Algebra.Unitary.MatrixIsometryEntries
 
 /-!
 # Transport of adjacent physical-sector bonds

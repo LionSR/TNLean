@@ -8,8 +8,10 @@ module
 public import TNLean.MPS.Preparation.BlockSum.NonNormalCanonicalForm
 public import QICLean.Algebra.Unitary.IsometricFrameEmbedding
 public import QICLean.Kraus.BlockedConfiguration
+public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
 import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
 import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
+import QICLean.Kraus.Transfer
 
 /-!
 # The approximating state of a diagonal tensor

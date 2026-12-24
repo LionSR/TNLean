@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.Operator.Unitary.Basic
 public import TNLean.MPS.Tensor.Overlap
 public import TNLean.MPS.Tensor.Reduction.Reduction
+public import QICLean.Channel.TransferMatrix.Basic
 import TNLean.MPS.CanonicalForm.VerticalForm.Purity
 import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
 import QICLean.Spectral.Eigenvalue.ShiftedTracePowerSpectrum

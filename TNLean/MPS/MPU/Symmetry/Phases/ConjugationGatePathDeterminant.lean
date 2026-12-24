@@ -12,6 +12,8 @@ import TNLean.MPS.MPU.Symmetry.Phases.ConjugationCaseInvariance
 import TNLean.MPS.MPU.Symmetry.Phases.ConjugationStrictEquivalence
 import QICLean.Analysis.Isometry.ConjugationDeterminant
 import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesSupplied
+import QICLean.Analysis.Isometry.UnitaryCongruence
+import QICLean.Analysis.Topology.OrthogonalGroupJoined
 
 /-!
 # The determinants of conjugation-invariant gates along a gate path

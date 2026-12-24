@@ -13,6 +13,7 @@ import QICLean.Analysis.Real.EulerAngles
 import QICLean.Circuit.Core.Qudit
 import QICLean.Circuit.Model.UnitaryPlacement
 import TNLean.MPS.Tensor.VaryingBond.IsometricChain
+import QICLean.ManyBody.Sites.Placement.PlaceAlong
 
 /-!
 # Controlled Pauli circuits for orthogonal walks

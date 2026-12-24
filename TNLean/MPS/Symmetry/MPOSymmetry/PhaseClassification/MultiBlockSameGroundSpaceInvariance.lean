@@ -24,6 +24,8 @@ import TNLean.MPS.Transfer.Irreducible.PerronGauge
 import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
 import TNLean.MPS.Transfer.Spectrum.GaugePhase
 import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Schwarz.RussoDye
 
 /-!
 # Same-ground-space invariance and Schur uniqueness of multi-block `actionLMatrix`

@@ -10,6 +10,8 @@ public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.IntervalMPSBoun
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeFamily
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FFHalfScaleParameters
 public import QICLean.Spectral.Eigenvalue.RitzCompression
+public import QICLean.Analysis.Order.LowEnergyPerturbation
+public import QICLean.ManyBody.Hamiltonian.Models
 import QICLean.Spectral.LowEnergy.RitzGroundSpaceCloseness
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
 import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank

@@ -13,6 +13,8 @@ import TNLean.MPS.FundamentalTheorem.WordModule.SimpleSeparation
 import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
 import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
 import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
 # Irreducible tensors: Schur's lemma, density and independence of traces

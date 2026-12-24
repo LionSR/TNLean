@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Examples.Z3.Z3ClockTensor
 public import TNLean.MPS.Operator.Product.DirectSum
+import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 /-!
 # Non-anomalous `ℤ₃` clock symmetry: the condensation defect and its length-dependent fusion

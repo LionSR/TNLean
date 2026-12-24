@@ -7,6 +7,7 @@ module
 
 public import QICLean.Algebra.OperatorSchmidt.Basic
 public import QICLean.ManyBody.Sites.Config
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 
 /-!
 # Matrix-entry slices over the complement of a region

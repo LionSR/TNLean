@@ -9,6 +9,7 @@ public import Mathlib.Data.Matrix.Basis
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.LinearAlgebra.LinearIndependent.Defs
 import QICLean.Algebra.Module.BipartiteSumUniqueness
+import Mathlib.Analysis.Complex.Basic
 
 /-!
 # Two-injective-tensor comparison for PEPS

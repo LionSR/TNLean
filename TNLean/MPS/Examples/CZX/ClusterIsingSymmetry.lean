@@ -10,6 +10,7 @@ public import TNLean.MPS.Examples.CZX.CZXTensor
 import TNLean.MPS.Examples.CZX.CZXUnitary
 import TNLean.Algebra.CyclicSuccessor
 import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Algebra.Combinatorics.BinaryCharacterSum
 
 /-!
 # The `ℤ₂` group-cocycle operator as a symmetry of spin-chain Hamiltonians

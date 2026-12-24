@@ -12,6 +12,9 @@ import QICLean.Kraus.PrimitiveFixedPoint.FromPeripheral
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.PeriodicSectorDecomposition
 import TNLean.MPS.Transfer.Spectrum.PrimitiveOverlap
 import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
+import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Kraus.Transfer
 
 /-!
 # Periodic overlap: the spectral non-repetition crux

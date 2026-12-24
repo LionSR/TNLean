@@ -11,6 +11,8 @@ public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalFam
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalFamilyTrimmingMeasurable
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.MergeRounds
 import QICLean.Analysis.Projection.MatrixStarProjection
+import QICLean.Analysis.Subspace.ViableSubspaceTensorTransport
+import QICLean.Probability.Measurable.ViableSubspaceTensorProjectionMeasurable
 
 /-!
 # The canonical sampled parent with `k` rounds and one trim

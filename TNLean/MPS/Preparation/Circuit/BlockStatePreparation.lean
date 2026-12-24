@@ -14,6 +14,7 @@ import QICLean.Algebra.Combinatorics.FinsetEnumeration
 import TNLean.MPS.Preparation.Polar.SequentialFactorization
 import QICLean.Circuit.Compile.ChainUniversality
 import QICLean.Circuit.Model.UnitaryPlacement
+import QICLean.Circuit.Gate.PartialIsometryDilation
 
 /-!
 # Preparing arbitrary block-isometry states in depth `O(L)`

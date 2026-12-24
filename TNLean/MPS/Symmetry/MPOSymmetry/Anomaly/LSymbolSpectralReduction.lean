@@ -8,6 +8,7 @@ module
 public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 public import QICLean.Kraus.MixedMap.Basic
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AnomalyObstruction
+public import Mathlib.LinearAlgebra.FreeModule.PID
 import QICLean.Spectral.Radius.PowerDecay
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.MixedTransferSpectrum
 import Mathlib.RingTheory.PiTensorProduct
@@ -18,6 +19,7 @@ import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolComputation
 import TNLean.MPS.Tensor.Reduction.ReductionResidual
 import TNLean.MPS.Tensor.Reduction.ReductionUniqueness
 import TNLean.Tactic.MatrixReciprocalSmul
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 
 /-!
 # Discrete finite-group cohomology, gauge transport, and spectral action reductions

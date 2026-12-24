@@ -12,6 +12,9 @@ import QICLean.Analysis.Norm.ExpectationOverlap
 import QICLean.Channel.Schmidt.ProductOverlapBootstrap
 import QICLean.ManyBody.Entropy.Filter.Prefix
 import QICLean.ManyBody.Hamiltonian.Chain.GapUpperBound
+import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
+import QICLean.Spectral.Gap.PositiveGapUniqueness
+import QICLean.Spectral.LowEnergy.Coordinates
 
 /-!
 # The actual clipped AKLV Chebyshev filter

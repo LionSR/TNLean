@@ -11,6 +11,7 @@ public import QICLean.ManyBody.Sites.Support
 public import TNLean.MPS.Operator.Periodic.TraceChainOperator
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOSourceRange
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOAccuracy
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # A soft-truncation MPO whose bond does not grow with the scale

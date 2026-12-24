@@ -6,6 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Approximation.Local.ShiftedTiling
+import Mathlib.Data.ZMod.Basic
+import Mathlib.Tactic.Abel
 
 /-!
 # Good shifts of a square window

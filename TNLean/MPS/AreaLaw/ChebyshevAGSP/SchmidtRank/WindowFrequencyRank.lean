@@ -12,6 +12,8 @@ import QICLean.ManyBody.Sites.OperatorSchmidtRank
 import QICLean.Algebra.Word.LowFrequencyWordPartition
 import QICLean.Algebra.Combinatorics.TwoWindowCounts
 import QICLean.Algebra.OperatorSchmidt.WeightedFrequencySchmidtRank
+import QICLean.Algebra.OperatorSchmidt.Bounds
+import QICLean.ManyBody.Sites.SupportedDecomposition
 
 /-!
 # The physical window family in the AKLV frequency argument

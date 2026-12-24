@@ -9,6 +9,7 @@ public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTranspor
 public import QICLean.Analysis.Real.SoftTruncation
 public import QICLean.ManyBody.Entropy.Cut.RegionalViability
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.RegionalMiddleFactors
+public import QICLean.ManyBody.Hamiltonian.Models
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOAccuracy
 import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
@@ -23,6 +24,10 @@ import QICLean.Algebra.Hermitian.HermitianPartSum
 import QICLean.Algebra.OperatorSchmidt.Bounds
 import QICLean.Analysis.Real.GeometricOrderPolynomialBound
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.TwoWindowPolynomialMPOFamily
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Analysis.Exponential.MatrixBernsteinInputs
+import QICLean.Analysis.Exponential.TraceExponentialPerturbation
+import QICLean.Analysis.Norm.MatrixOperatorSpace
 
 /-!
 # A common middle approximation before the estimated energy

@@ -8,8 +8,13 @@ module
 public import QICLean.ManyBody.Sites.ThreeRegion.SwapCorrection
 public import QICLean.ManyBody.Entropy.RegionEntropy
 public import TNLean.PEPS.Approximation.EncodedFrame
+public import QICLean.ManyBody.Sites.PairSwapPermutation
 import TNLean.PEPS.Approximation.PatchRewrite
 import TNLean.PEPS.Approximation.SheetSplitting
+import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.Analysis.Norm.KroneckerOperatorNorm
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Exchanging assignments between two sheets

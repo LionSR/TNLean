@@ -7,6 +7,8 @@ module
 
 public import TNLean.MPS.Tensor.Defs
 public import TNLean.MPS.Tensor.OpenBoundary
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 /-!
 # Ground space for parent Hamiltonians

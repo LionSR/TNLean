@@ -9,6 +9,8 @@ public import TNLean.MPS.Transfer.Irreducible.Periodic
 import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureDecomposition
 import TNLean.MPS.FundamentalTheorem.Periodic.IrreducibleFormII
 import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Kraus.Transfer
 
 /-!
 # Faithful complete reducibility and small-block invertibility

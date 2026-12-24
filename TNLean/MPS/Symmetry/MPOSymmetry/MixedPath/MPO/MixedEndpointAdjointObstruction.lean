@@ -11,6 +11,7 @@ import TNLean.MPS.Operator.Boundary.NormalAdjointBoundary
 import QICLean.Algebra.Matrix.MatrixSingleSpan
 import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalBasisAction
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedHermitianGauge
+import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
 
 /-!
 # Unitary endpoints need not give an adjoint-closed mixed boundary range

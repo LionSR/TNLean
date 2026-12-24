@@ -14,6 +14,7 @@ import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
 import TNLean.QCA.QuasiLocal.IntervalTranslation
 import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalCommutatorLocality
+import QICLean.Analysis.Order.PosSemidefCommute
 
 /-!
 # Diagonal periodic support of translation-invariant GVBS boundary states

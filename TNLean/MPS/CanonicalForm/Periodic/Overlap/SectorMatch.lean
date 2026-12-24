@@ -17,6 +17,7 @@ import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
 import Mathlib.LinearAlgebra.PiTensorProduct.Basis
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.SectorLift
 import TNLean.MPS.CanonicalForm.Periodic.Overlap.CornerContraction
+import QICLean.Analysis.Order.ComplexPhasePositivity
 
 /-!
 # Periodic sector-match contraction foundations

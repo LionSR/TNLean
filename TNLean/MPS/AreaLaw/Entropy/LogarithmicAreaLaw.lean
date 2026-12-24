@@ -6,6 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.Entropy.AreaLaw
+import QICLean.ManyBody.Entropy.RegionEntropy
+import QICLean.ManyBody.Entropy.RegionEntropyInequalities
 
 /-!
 # Logarithmic dimension dependence and polynomial range dependence

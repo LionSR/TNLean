@@ -6,6 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.LinearAlgebra.UnitaryGroup
 import TNLean.MPS.Tensor.Words.ScaledNormality
 
 /-!

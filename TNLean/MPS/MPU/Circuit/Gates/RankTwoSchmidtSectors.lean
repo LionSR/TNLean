@@ -6,11 +6,14 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Algebra.OperatorSchmidt.Basic
+public import Mathlib.LinearAlgebra.Matrix.Hermitian
+public import Mathlib.LinearAlgebra.UnitaryGroup
 import QICLean.Algebra.PartialTrace
 import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 import QICLean.Analysis.Norm.CStarCompletion
 import QICLean.Analysis.Norm.FrobeniusHilbert
 import Mathlib.Analysis.InnerProductSpace.JointEigenspace
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 
 /-!
 # Two-operator simultaneous SVD and bipartite rank-two controlled sectors

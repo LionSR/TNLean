@@ -9,6 +9,7 @@ public import TNLean.PEPS.Injectivity.GInjective.BasisRepresentation
 public import TNLean.PEPS.Injectivity.GInjective.GInjectiveConcatenation
 import TNLean.PEPS.Injectivity.GInjective.GIsometric
 import QICLean.Representation.Character.TensorProduct
+import Mathlib.LinearAlgebra.FreeModule.PID
 
 /-!
 # G-isometry under contraction of a two-dimensional link

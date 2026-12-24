@@ -9,6 +9,8 @@ public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUn
 import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalCommutatorLocality
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import QICLean.Analysis.Order.PosSemidefCommute
 
 /-!
 # MPS support on aligned blocked intervals

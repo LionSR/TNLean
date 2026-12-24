@@ -8,6 +8,7 @@ module
 public import QICLean.Kraus.RectangularChain
 public import Batteries.Data.Fin
 public import TNLean.MPS.Tensor
+public import QICLean.Kraus.Injectivity
 
 /-!
 # Non-translation-invariant MPS chains

@@ -12,6 +12,7 @@ import TNLean.MPS.FundamentalTheorem.WordModule.Flag
 import TNLean.MPS.Tensor.Words.TracePairing
 import TNLean.MPS.Tensor.Words.ScaledNormality
 import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
+import Mathlib.LinearAlgebra.FreeModule.PID
 
 /-!
 # The multi-block asymmetric compression data

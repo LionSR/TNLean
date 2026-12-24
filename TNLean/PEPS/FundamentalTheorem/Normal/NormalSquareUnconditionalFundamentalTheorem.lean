@@ -9,6 +9,7 @@ public import TNLean.PEPS.Injectivity.Normal.NormalSquareComparisonRegion
 public import TNLean.PEPS.FundamentalTheorem.Injective.GaugeAction
 public import TNLean.PEPS.FundamentalTheorem.Normal.NormalEdgeGauge
 public import TNLean.PEPS.Injectivity.Region.UnionClosure
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 import TNLean.PEPS.FundamentalTheorem.Normal.NormalSquareEdgeCoeff
 import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ScalarExtraction
 import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ProportionalityFromAbsorbed

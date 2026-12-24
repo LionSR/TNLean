@@ -7,6 +7,8 @@ module
 
 public import TNLean.PEPS.Graph.DualHomotopy.TorusDualPresentation
 public import TNLean.PEPS.Graph.DualHomotopy.TorusDualWinding
+public import Mathlib.Data.Finset.Sort
+public import Mathlib.Data.ZMod.Basic
 import TNLean.PEPS.Graph.DualHomotopy.TorusDualHomotopyAvoidance
 
 /-!

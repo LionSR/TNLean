@@ -7,6 +7,7 @@ module
 
 public import QICLean.Channel.Irreducible.InvariantProjection
 public import TNLean.MPS.Examples.EvenParity
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Kitaev chain: the fixed-point matrices and their bosonic contraction

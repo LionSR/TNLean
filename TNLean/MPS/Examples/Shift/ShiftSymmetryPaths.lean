@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Operator.DensityOperator.AreaLaw
+public import Mathlib.LinearAlgebra.Matrix.Permutation
 
 /-!
 # The finite endpoint of the literal three-swap circuit

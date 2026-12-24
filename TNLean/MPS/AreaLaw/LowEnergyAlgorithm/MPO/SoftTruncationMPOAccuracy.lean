@@ -8,6 +8,7 @@ module
 public import QICLean.Analysis.Real.SoftTruncation
 public import QICLean.ManyBody.Hamiltonian.Models
 public import TNLean.MPS.Operator.Periodic.TraceChainOperator
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
 import QICLean.Analysis.Real.GeometricOrderPolynomialBound
 import TNLean.MPS.Operator.Periodic.TraceChainHermitian
@@ -15,6 +16,7 @@ import QICLean.Spectral.Perturbation.ClusterNormPerturbation
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.PhysicalScaledSoftTruncationResidual
 import QICLean.Algebra.Hermitian.HermitianPartSum
 import TNLean.MPS.Operator.Periodic.TraceChainLinearCombination
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
 /-!
 # A logarithmic cluster order for the actual soft-truncation MPO

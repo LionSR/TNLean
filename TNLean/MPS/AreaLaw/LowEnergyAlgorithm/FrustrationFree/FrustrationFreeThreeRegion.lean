@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FrustrationFreeChain
 import QICLean.Algebra.OperatorSchmidt.Bounds
 import QICLean.ManyBody.Sites.OperatorSchmidtRank
+import QICLean.Spectral.Gap.WeightedPositiveKernel
 
 /-!
 # The frustration-free replacement on three regions at once

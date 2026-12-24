@@ -16,6 +16,8 @@ import TNLean.MPS.Preparation.Circuit.ShortChainPreparation
 import TNLean.MPS.Preparation.Polar.BlockGateUnitary
 import TNLean.MPS.Preparation.Polar.SequentialFactorization
 import TNLean.MPS.Tensor.VaryingBond.Staircase
+import QICLean.Circuit.Compile.SwapRouting
+import QICLean.Circuit.Model.UnitaryPlacement
 
 /-!
 # Optimal block-length threshold for inhomogeneous MPS preparation

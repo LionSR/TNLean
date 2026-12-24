@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+public import Mathlib.Analysis.InnerProductSpace.Positive
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.CoefficientPairing
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 

@@ -10,6 +10,7 @@ public import TNLean.MPS.MPU.StandardForm.StandardFormFromGates
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 import TNLean.MPS.MPU.StandardForm.StandardFormInterpolation
 import TNLean.MPS.MPU.Symmetry.Phases.StandardFormPathContinuity
+import Mathlib.Topology.GDelta.MetrizableSpace
 
 /-!
 # Counterexample to the unblocked forward symmetry path criterion

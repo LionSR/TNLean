@@ -8,6 +8,7 @@ module
 public import TNLean.PEPS.Graph.Torus.TorusLatticeGraph
 public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.Insertion
 public import TNLean.PEPS.Tensor.Network.IsoTransport
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 import TNLean.PEPS.FundamentalTheorem.Normal.RegionTransferCovariance
 import TNLean.PEPS.FundamentalTheorem.Injective.EdgeGaugeFamily
 

@@ -15,6 +15,10 @@ import TNLean.PEPS.Injectivity.SemiRegular.SemiRegularRegularComparison
 import TNLean.PEPS.Injectivity.GInjective.GIsometricSupportCoordinates
 import TNLean.PEPS.Injectivity.Multiplicity.CoherentMultiplicityTransport
 import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondProductIsometry
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.FreeModule.PID
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Representation.Character.DeltaPositive
 
 /-!
 # Semi-regular closed-torus charge–flux braiding protocol

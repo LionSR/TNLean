@@ -23,6 +23,9 @@ import TNLean.MPS.FundamentalTheorem.Refinement.IsometryTensor
 import TNLean.MPS.Tensor.Words.ScaledNormality
 import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
 import TNLean.MPS.Transfer.Scaling
+import QICLean.Analysis.Order.ComplexPhasePositivity
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Kraus.Transfer
 
 /-!
 # Refinability implies divisibility for a block form with unit weights

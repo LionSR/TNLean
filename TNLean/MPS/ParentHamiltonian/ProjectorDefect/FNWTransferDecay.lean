@@ -7,6 +7,8 @@ module
 
 public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWLimitMap
 import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Spectral.Radius.PowerDecay
 
 /-!
 # FNW transfer-remainder decay

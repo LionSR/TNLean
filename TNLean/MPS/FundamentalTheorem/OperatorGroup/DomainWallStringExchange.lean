@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWallString
+public import QICLean.Algebra.Kronecker.PiKronecker
 import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWallExchange
 import TNLean.Tactic.MatrixReciprocalSmul
 

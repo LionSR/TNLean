@@ -15,6 +15,7 @@ import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
 import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
 import TNLean.MPS.Tensor.Gauge.CoisometryGauge
 import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Spectral.Eigenvalue.ShiftedTracePowerSpectrum
 
 /-!
 # Canonical form for matrix product unitaries

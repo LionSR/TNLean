@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.ParentHamiltonian.OpenBoundary.VaryingPhysicalParentHamiltonian
 public import TNLean.MPS.ParentHamiltonian.OpenBoundary.VaryingOBCProjectorKernel
 import QICLean.Spectral.Gap.WeightedPositiveKernel
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 
 /-!
 # Physical support forced by the actual open parent kernel

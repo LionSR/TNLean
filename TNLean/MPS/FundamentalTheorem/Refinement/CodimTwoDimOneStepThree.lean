@@ -6,10 +6,15 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedNormForm
+public import Mathlib.LinearAlgebra.Matrix.InvariantBasisNumber
+public import Mathlib.RingTheory.FiniteType
 import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedStepTwo
 import TNLean.MPS.FundamentalTheorem.Refinement.LowDimWordExpansion
 import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import TNLean.MPS.FundamentalTheorem.Refinement.MultiThreeBlockRootRank
+import Mathlib.Analysis.Complex.Basic
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import Mathlib.RingTheory.Finiteness.Prod
 
 /-!
 # Dimension-1 `â` normalization, step-3 expansion, and triple-product block algebra

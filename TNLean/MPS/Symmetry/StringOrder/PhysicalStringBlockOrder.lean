@@ -11,11 +11,14 @@ public import QICLean.Channel.Peripheral.Spectrum.Spectrum
 public import QICLean.Kraus.Injectivity
 public import TNLean.MPS.Transfer.Correlation.StringOrderDefs
 public import TNLean.MPS.Transfer.ObservableTransfer
+public import QICLean.Algebra.Kronecker.PiKronecker
 import TNLean.MPS.Symmetry.StringOrder.PhysicalStringBlockEndpoints
 import TNLean.MPS.Symmetry.StringOrder.PhysicalStringAsymptotics
 import QICLean.Channel.Peripheral.Spectrum.AdjointSpectrum
 import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
 import TNLean.MPS.Symmetry.StringOrder.PureTwistedSpectrum
+import QICLean.Channel.Irreducible.AdjointFamily
+import QICLean.Kraus.Transfer
 
 /-!
 # String order with dimension-bounded physical endpoints

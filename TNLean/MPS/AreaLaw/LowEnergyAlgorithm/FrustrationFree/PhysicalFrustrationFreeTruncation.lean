@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.PhysicalDetectability
 public import QICLean.ManyBody.Hamiltonian.FrustrationFree
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 
 /-!
 # The actual regional frustration-free truncation

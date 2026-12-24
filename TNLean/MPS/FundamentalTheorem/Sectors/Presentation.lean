@@ -15,6 +15,7 @@ import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 import TNLean.MPS.Tensor.Gauge.CoisometryGauge
 import TNLean.MPS.Transfer.Spectrum.GaugePhase
+import QICLean.Analysis.Order.ComplexPhasePositivity
 
 /-!
 # The Fundamental Theorem on presentations by bases of normal tensors

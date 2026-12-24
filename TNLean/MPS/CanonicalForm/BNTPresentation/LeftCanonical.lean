@@ -18,6 +18,11 @@ import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
 import TNLean.MPS.Tensor.Words.ScaledNormality
 import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
 import TNLean.MPS.Transfer.Scaling
+import Mathlib.RingTheory.RootsOfUnity.Complex
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
+import QICLean.Channel.Schwarz.Basic
+import QICLean.Spectral.Eigenvalue.EigenspaceMap
 
 /-!
 # Presentations by a basis of normal tensors in left-canonical gauge

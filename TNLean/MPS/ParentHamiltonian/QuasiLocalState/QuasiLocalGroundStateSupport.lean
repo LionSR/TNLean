@@ -14,6 +14,8 @@ import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
 import TNLean.MPS.ParentHamiltonian.QuasiLocalState.BlockedQuasiLocalSupport
 import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 import TNLean.Algebra.InstanceShortcuts
+import QICLean.Analysis.Order.PosSemidefCommute
+import QICLean.Spectral.Gap.EigenvalueGap
 
 /-!
 # Local zero energy implies finite-interval ground-space support

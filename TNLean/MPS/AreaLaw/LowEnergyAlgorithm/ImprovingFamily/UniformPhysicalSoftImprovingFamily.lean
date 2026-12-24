@@ -8,6 +8,8 @@ module
 public import QICLean.Analysis.Real.SoftTruncation
 public import QICLean.ManyBody.Entropy.Cut.RegionalViability
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
+public import QICLean.Analysis.Order.LowEnergyPerturbation
+public import QICLean.ManyBody.Hamiltonian.Models
 import QICLean.Algebra.Combinatorics.TwoWindowSum
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.SoftTruncation.SoftClusterPrecision
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.UniformSoftMiddleMPO
@@ -17,6 +19,8 @@ import TNLean.Algebra.RegionTensorCoordinates
 import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
 import QICLean.Spectral.LowEnergy.Cluster
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOAccuracy
+import QICLean.Algebra.Combinatorics.FinSum
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 
 /-!
 # An actual soft improving family before all estimated centers

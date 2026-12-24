@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import Mathlib.Topology.Path
 import TNLean.MPS.Transfer.Spectrum.GaugePhase
 
 /-!

@@ -9,6 +9,7 @@ public import TNLean.MPS.Tensor.Overlap
 public import TNLean.MPS.ParentHamiltonian.Uncle.UncleTwoWallTrial
 import TNLean.MPS.ParentHamiltonian.Uncle.UncleKernelConditions
 import TNLean.MPS.ParentHamiltonian.Uncle.UncleTrialOverlap
+import QICLean.Spectral.Eigenvalue.PositiveRayleighEigenvalue
 
 /-!
 # The finite variational spectral step for the uncle Hamiltonian

@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
 public import TNLean.MPS.Operator.Boundary.Boundary
 public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import QICLean.Algebra.Matrix.MatrixTracePairing
 import TNLean.MPS.Tensor.DirectSum.BoundaryDecomposition
 
 /-!

@@ -10,9 +10,13 @@ public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.RadiusBound
 public import QICLean.Probability.PoissonWord.PoissonContractionDecay
 public import TNLean.PEPS.AreaLaw.BoundaryTheorem
 public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.TypicalProjectors
+public import QICLean.ManyBody.PoissonWord.LatticeOmission
 import TNLean.PEPS.AreaLaw.AmplificationCutClearance
 import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.AmplificationProofSteps
 import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.GoodRealizationUnitary
+import QICLean.Analysis.Norm.MatrixKroneckerContraction
+import QICLean.Channel.Dilation.RestoringNorm
+import QICLean.Probability.PoissonWord.ContractionWord
 
 /-!
 # Proposition 10.2: amplification

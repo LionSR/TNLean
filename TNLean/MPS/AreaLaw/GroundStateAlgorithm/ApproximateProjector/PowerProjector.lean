@@ -10,6 +10,7 @@ public import QICLean.ManyBody.Hamiltonian.GroundSpace
 import QICLean.Spectral.Filter.PhysicalPowerFilterLowerGap
 import QICLean.ManyBody.Entropy.Cut.SupportedOperatorSchmidtWords
 import QICLean.Algebra.Hermitian.HermitianPartSum
+import QICLean.Algebra.Word.WordMultiplicity
 
 /-!
 # The power approximate ground-state projector on a nearest-neighbour chain

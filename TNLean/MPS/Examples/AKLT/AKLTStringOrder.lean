@@ -14,6 +14,8 @@ import TNLean.MPS.Transfer.Correlation.EntanglementSpectrum
 import QICLean.Kraus.BlockingTransfer
 import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
 import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Algebra.Kronecker.PiKronecker
+import QICLean.Kraus.Transfer
 
 /-!
 # String order of the AKLT state under its `Z₂ × Z₂` symmetry

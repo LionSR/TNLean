@@ -8,8 +8,12 @@ module
 public import TNLean.MPS.ParentHamiltonian.Uncle.UncleWallGramQuadratic
 public import Mathlib.Analysis.Matrix.MeasurableSpace
 public import Mathlib.LinearAlgebra.QuadraticForm.Radical
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Complex
+public import Mathlib.MeasureTheory.Group.Measure
 import QICLean.Algebra.Module.QuadraticFormRadical
 import TNLean.MPS.ParentHamiltonian.Uncle.UncleWallGramSlopePositive
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 
 /-!
 # Generic positivity of the one-wall norm coefficient

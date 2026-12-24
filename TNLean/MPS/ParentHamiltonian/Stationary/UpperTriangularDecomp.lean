@@ -8,6 +8,10 @@ module
 public import QICLean.Channel.Irreducible.InvariantProjection
 public import QICLean.Kraus.Word
 public import TNLean.MPS.Tensor
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Block-upper-triangular irreducible decomposition and commuting-projection bounds

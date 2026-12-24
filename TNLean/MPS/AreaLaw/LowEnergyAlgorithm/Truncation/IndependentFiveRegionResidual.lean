@@ -6,10 +6,14 @@ Authors: TNLean contributors
 module
 
 public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.Analysis.Order.LowEnergyPerturbation
 import QICLean.ManyBody.Hamiltonian.DisjointRegionalGround
 import QICLean.ManyBody.Hamiltonian.Chain.RegionalTruncation
 import QICLean.Spectral.LowEnergy.Cluster
 import QICLean.Analysis.Real.ExplicitThresholds
+import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
+import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 
 /-!
 # Five-region clipping at an independent energy cutoff

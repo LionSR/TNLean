@@ -7,10 +7,16 @@ module
 
 public import QICLean.Algebra.Cohomology.CocycleCohomology
 public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Topology.Instances.Matrix
+public import Mathlib.Topology.UnitInterval
 import TNLean.MPS.Symmetry.ContinuousFamily.LocalVirtualGauge
 import TNLean.MPS.Symmetry.OnSite.VirtualRepresentation
 import TNLean.MPS.Symmetry.Projective.ProjectivePathInvariance
 import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
+import Mathlib.Analysis.Normed.Order.Lattice
+import Mathlib.Topology.Algebra.Module.ModuleTopology
+import Mathlib.Topology.GDelta.MetrizableSpace
 
 /-!
 # Continuous virtual gauges on the parameter interval

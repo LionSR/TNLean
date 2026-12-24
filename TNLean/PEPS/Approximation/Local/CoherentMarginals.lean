@@ -8,7 +8,12 @@ module
 public import TNLean.PEPS.Tensor.Network.CoherentSum
 public import TNLean.PEPS.Tensor.SquareLattice.Basic
 public import QICLean.ManyBody.Sites.CutMatrix
+public import QICLean.Analysis.Norm.SchattenNorm
 import TNLean.PEPS.Graph.Region.SquareLatticeConnectivity
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import QICLean.Analysis.TraceNorm.TraceNormAbs
+import QICLean.Channel.Schmidt.MaximalOverlap
 
 /-!
 # Marginals of a coherent sum with physical records

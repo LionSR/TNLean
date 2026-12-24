@@ -8,6 +8,8 @@ module
 public import TNLean.MPS.Tensor
 public import QICLean.Kraus.PrimitiveFixedPoint.Basic
 public import QICLean.Kraus.Wielandt.SpanGrowth.EigenvectorSpreading
+public import QICLean.Channel.Irreducible.Basic
+public import QICLean.Kraus.Injectivity
 import QICLean.Kraus.PrimitiveFixedPoint.FromPeripheral
 import QICLean.Kraus.PrimitiveFixedPoint.Irreducible
 import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive

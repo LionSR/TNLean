@@ -11,6 +11,8 @@ public import TNLean.MPS.MPDO.GaugeInvariantSubspace
 public import QICLean.ManyBody.Sites.Placement.PlaceAlongMonomial
 import TNLean.MPS.Operator.Simple.PlaceAlongRingWindowMonomial
 import TNLean.Algebra.CyclicSuccessor
+import QICLean.Algebra.Combinatorics.HypercubePhasePotential
+import QICLean.Algebra.Combinatorics.GeneralizeDecide
 
 /-!
 # The gauge-invariant subspace of the displayed CZX circuit tuple

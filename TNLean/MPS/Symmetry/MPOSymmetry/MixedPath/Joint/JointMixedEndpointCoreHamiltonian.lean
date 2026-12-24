@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointCoreEdges
 import TNLean.MPS.Symmetry.MPOSymmetry.OperatorInstances
+import QICLean.Spectral.Gap.IsometricConjugationGap
 
 /-!
 # The common ordered-pair core of the normalized joint constraint sum

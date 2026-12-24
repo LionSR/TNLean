@@ -8,10 +8,12 @@ module
 public import TNLean.MPS.AreaLaw.EntropyScaling.QutritCopies
 public import TNLean.MPS.AreaLaw.EntropyScaling.QutritMiddleTail
 public import QICLean.Analysis.Real.OptimizedPureTraceError
+public import QICLean.Spectral.Eigenvalue.KyFanNorm
 import QICLean.Analysis.TraceNorm.OptimizedPureStateTraceError
 import TNLean.MPS.AreaLaw.EntropyScaling.CopyErrorAmplification
 import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
 import Mathlib.Tactic.NormNum.RealSqrt
+import QICLean.Channel.Schmidt.MaximalOverlap
 
 /-!
 # Bond dimension bounds for the repeated qutrit family

@@ -13,6 +13,7 @@ import QICLean.Spectral.Gap.ReducingProjectionGap
 import TNLean.Algebra.InstanceShortcuts
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointReducingSectors
 import TNLean.MPS.Symmetry.MPOSymmetry.OperatorInstances
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Periodic phase penalties of the joint mixed endpoint

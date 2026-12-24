@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.InnerProductSpace.SingularValues
 public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWBoundaryEstimate
 import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
+import QICLean.Kraus.Transfer
 
 /-!
 # FNW lower boundary constant

@@ -7,6 +7,8 @@ module
 
 public import QICLean.ManyBody.Entropy.Cut.RightLocalLift
 public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensityParameters
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensity
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ChebyshevNestedViability
@@ -17,6 +19,8 @@ import QICLean.Channel.Schmidt.ViableSubspaceSchmidtRank
 import QICLean.Analysis.Real.LogRankRounding
 import QICLean.Spectral.LowEnergy.ShiftedLowEnergyCoordinates
 import QICLean.Probability.Sampling.ViableSubspaceMinimum
+import QICLean.Analysis.Subspace.ViableSubspaceErrorReduction
+import QICLean.Spectral.LowEnergy.Coordinates
 
 /-!
 # Bandwidth-uniform sharp low-density fixed-cut and MPS approximation

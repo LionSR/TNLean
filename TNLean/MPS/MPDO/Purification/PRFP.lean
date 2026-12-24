@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Operator.Periodic.LPDO
 public import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
+public import QICLean.Channel.Basic
 import QICLean.Channel.KrausMap.KrausCPTP
 
 /-!

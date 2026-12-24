@@ -16,6 +16,9 @@ import TNLean.MPS.ParentHamiltonian.Gap.BlockParentGap
 import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenRangeComparison
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.Spectral.Gap.EigenvalueGap
 
 /-!
 # Uniform gaps of positive parent interactions

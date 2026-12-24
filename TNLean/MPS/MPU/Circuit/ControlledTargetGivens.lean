@@ -10,6 +10,7 @@ public import QICLean.Circuit.Gate.TwoLevel
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 import QICLean.Analysis.Norm.MatrixL2Contraction
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Error propagation in Givens elimination

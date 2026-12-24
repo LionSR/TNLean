@@ -6,8 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
+public import Mathlib.Analysis.Complex.Order
+public import Mathlib.LinearAlgebra.Matrix.PosDef
 import TNLean.MPS.FundamentalTheorem.Compression.ProjectorWeightedSum
 import TNLean.MPS.FundamentalTheorem.Compression.StationarySplitting
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Similarity from a normalized split compression

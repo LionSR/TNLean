@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.FundamentalTheorem.Normal.RegionTransportInsertion
 public import TNLean.PEPS.Tensor.Torus.TorusTranslationInvariant
+public import Mathlib.LinearAlgebra.Matrix.Reindex
 import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.InsertionAlgebra
 
 /-!

@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWOverlapCoordinates
 public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWLowerBoundary
+import QICLean.Algebra.Combinatorics.FiniteCauchySchwarz
 
 /-!
 # FNW overlap estimates

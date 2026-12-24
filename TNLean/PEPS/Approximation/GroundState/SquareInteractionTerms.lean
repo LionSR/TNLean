@@ -10,6 +10,8 @@ public import QICLean.ManyBody.Sites.Lattice.NearestNeighborCrossing
 public import QICLean.ManyBody.Entropy.Filter.ChainEnergy
 public import TNLean.PEPS.Graph.Region.EdgeMapSubgraph
 import QICLean.ManyBody.Entropy.Filter.ZeroFloorEnergy
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Spectral.Eigenvalue.GlobalGap
 
 /-!
 # Original interaction supports in the integer rectangle

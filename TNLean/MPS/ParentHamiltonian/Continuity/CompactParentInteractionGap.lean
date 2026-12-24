@@ -15,6 +15,10 @@ import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 import TNLean.Algebra.InstanceShortcuts
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockGroundSpaceContinuity
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.Spectral.Gap.EigenvalueGap
 
 /-!
 # Compact families of positive parent interactions

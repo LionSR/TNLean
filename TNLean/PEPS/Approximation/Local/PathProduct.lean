@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.Approximation.Routing.RoutedContraction
 import Mathlib.Data.Nat.Dist
+import Mathlib.Analysis.Complex.Basic
 
 /-!
 # Exact PEPS representation of a product over disjoint paths

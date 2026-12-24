@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.Circuit.RankTwoCircuitHelpers
+public import QICLean.Circuit.Core.LocalGate
 import QICLean.Analysis.Isometry.UnitaryKronecker
 import TNLean.MPS.MPU.Circuit.Bounds.BalancedIntervalTree
 import TNLean.MPS.MPU.Circuit.Gates.RankTwoSchmidtSectors

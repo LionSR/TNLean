@@ -9,6 +9,9 @@ public import QICLean.Kraus.MixedMap.Basic
 public import TNLean.MPS.Tensor.Physical.PhysicalRotation
 public import TNLean.MPS.Transfer.Irreducible.Periodic
 import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Algebra.Unitary.MatrixIsometryEntries
+import QICLean.Channel.KrausMap.KrausRepresentation
+import QICLean.Kraus.Transfer
 
 /-!
 Copyright (c) 2026 TNLean contributors. All rights reserved.

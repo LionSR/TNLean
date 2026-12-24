@@ -16,6 +16,10 @@ import TNLean.MPS.Symmetry.OnSite.StationaryDensitySymmetry
 import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
 import QICLean.Analysis.Cohomology.ProjectiveUnitary
 import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Analysis.FunctionalCalculus.ContinuousProjectionFrames
+import QICLean.Analysis.Support.Compression
+import QICLean.Channel.Irreducible.AdjointFamily
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Local virtual class invariance from stationary support data

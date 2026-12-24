@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessBlocks
+public import Mathlib.LinearAlgebra.Matrix.Rank
 import QICLean.Algebra.Matrix.MatrixMulRange
 import TNLean.MPS.FundamentalTheorem.Compression.UniquenessDifferentFlags
 import TNLean.MPS.FundamentalTheorem.Compression.UniquenessSameFlag

@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.Tensor.Region.RegionBlock
 public import TNLean.PEPS.Tensor.Network.VirtualInsertion
+public import Mathlib.Basic.Complex.Basic
 
 /-!
 # Splitting the region vertex product across an inserted site

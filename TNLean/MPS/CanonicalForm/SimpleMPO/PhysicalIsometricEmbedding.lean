@@ -13,6 +13,7 @@ public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTranspo
 import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
 import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportSALTransport
 import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
+import QICLean.Algebra.Unitary.MatrixIsometryEntries
 
 /-!
 # Isometric embeddings of the physical space of an MPO tensor

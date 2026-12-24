@@ -8,6 +8,7 @@ module
 public import Std.Sat.AIG.Lemmas
 public import TNLean.MPS.MPU.Circuit.ControlledTargetCleanup
 public import Std.Sat.AIG.Basic
+public import QICLean.Circuit.Core.LocalGate
 import QICLean.Circuit.Protocol.ZeroRegister.GateCount
 import QICLean.ManyBody.Sites.ConfigurationMap
 

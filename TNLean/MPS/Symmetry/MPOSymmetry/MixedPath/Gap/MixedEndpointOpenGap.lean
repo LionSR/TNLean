@@ -15,6 +15,10 @@ import TNLean.MPS.ParentHamiltonian.Gap.Comparison.FiniteRangeKnabeGap
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.RingEndpointRightComparison
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointOpenGapContinuity
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointOpenKernel
+import QICLean.Analysis.Topology.MatrixRankClosed
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.Spectral.Gap.EigenvalueGap
+import QICLean.Spectral.Gap.PositiveComparisonGap
 
 /-!
 # A derived uniform open gap at the first mixed endpoint

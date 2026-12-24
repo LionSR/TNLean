@@ -7,6 +7,8 @@ module
 
 public import Mathlib.Analysis.CStarAlgebra.CStarMatrix
 public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableExpectation
+public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Positive
+public import Mathlib.Analysis.CStarAlgebra.PositiveLinearMap
 import TNLean.Algebra.InstanceShortcuts
 import Mathlib.Analysis.CStarAlgebra.PositiveLinearFunctional
 

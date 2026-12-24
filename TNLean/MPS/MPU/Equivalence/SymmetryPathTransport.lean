@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.Equivalence.Equivalence
+public import QICLean.Algebra.Kronecker.PiKronecker
 import TNLean.MPS.MPU.CanonicalForm.PhysicalAncillaLeftMul
 
 /-!

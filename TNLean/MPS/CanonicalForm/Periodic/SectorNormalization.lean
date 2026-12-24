@@ -23,6 +23,14 @@ import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.StateVectorDecomposition
 import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
 import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
 import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
+import Mathlib.RingTheory.RootsOfUnity.Complex
+import QICLean.Channel.Irreducible.AdjointFamily
+import QICLean.Channel.Irreducible.KrausGauge
+import QICLean.Channel.Irreducible.SpectralRadius
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
+import QICLean.Channel.Schwarz.Basic
+import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
 
 /-!
 # Perron normalization and period of irreducible blocks

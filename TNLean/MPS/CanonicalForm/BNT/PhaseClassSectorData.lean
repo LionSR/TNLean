@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.CanonicalForm.BNT.PhaseCover
 public import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Phase-class BNT sector data

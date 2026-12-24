@@ -17,6 +17,11 @@ import TNLean.Algebra.InstanceShortcuts
 import TNLean.MPS.Symmetry.ContinuousFamily.SupportPeriodicDecomposition
 import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
 import TNLean.Tactic.MatrixReciprocalSmul
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Channel.FixedPoint.Stationary.SupportInvariance
+import QICLean.Channel.Irreducible.CollatzWielandt
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Kraus.Transfer
 
 /-!
 # Anti-translation-invariant domain-wall block non-collision and bijective limit matching

@@ -7,6 +7,7 @@ module
 
 public import QICLean.Kraus.Blocking
 public import TNLean.MPS.Tensor.Defs
+public import QICLean.Channel.Basic
 
 /-!
 # Theorem 4.1 definitions

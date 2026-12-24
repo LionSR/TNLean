@@ -9,6 +9,10 @@ public import QICLean.ManyBody.Sites.Lattice.Ring
 public import QICLean.ManyBody.Sites.Placement.PlaceAlong
 import TNLean.MPS.Operator.Simple.CommutingForm
 import QICLean.Algebra.Kronecker.PiKroneckerProducts
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Analysis.Norm.MatrixOperatorSpace
 
 /-!
 # Generic physical Gibbs embedding

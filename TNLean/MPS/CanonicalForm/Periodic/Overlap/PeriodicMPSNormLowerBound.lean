@@ -14,6 +14,9 @@ import QICLean.Spectral.Eigenvalue.EigenspaceMap
 import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import QICLean.Channel.Schwarz.RussoDye
 import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.FreeModule.PID
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Uniform lower bounds for periodic MPS norms

@@ -10,6 +10,8 @@ public import QICLean.Analysis.Real.SoftTruncation
 public import QICLean.ManyBody.Hamiltonian.Models
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.SoftParentEnergy
 import QICLean.Analysis.TraceInequality.TraceMulBound
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 
 /-!
 # Fourth-order sharp parameter calibration and unrestricted regional energy estimate (ALVV)

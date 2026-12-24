@@ -16,6 +16,7 @@ import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
 import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
 import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
 import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesSupplied
+import Mathlib.Topology.GDelta.MetrizableSpace
 
 /-!
 # A continuous choice of standard form along a path

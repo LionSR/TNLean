@@ -7,6 +7,7 @@ module
 
 public import QICLean.Kraus.WordSpan
 public import TNLean.MPS.Tensor
+public import Mathlib.LinearAlgebra.Matrix.Hermitian
 import QICLean.Kraus.BlockingTransfer
 
 /-!

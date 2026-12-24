@@ -9,6 +9,8 @@ public import TNLean.MPS.Tensor.Overlap
 public import TNLean.MPS.Tensor.GHZ
 public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
 public import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
+public import Mathlib.LinearAlgebra.Matrix.Permutation
+import QICLean.Kraus.Transfer
 
 /-!
 # GHZ: the `d`-level GHZ tensor

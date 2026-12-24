@@ -12,6 +12,11 @@ import Mathlib.RingTheory.PiTensorProduct
 import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedStepTwo
 import TNLean.MPS.FundamentalTheorem.Refinement.LowDimWordExpansion
 import TNLean.MPS.FundamentalTheorem.Refinement.MultiThreeBlockRootRank
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import Mathlib.LinearAlgebra.Matrix.InvariantBasisNumber
+import Mathlib.RingTheory.Finiteness.Prod
 
 /-!
 # Quintic dimension-2 `â` normal form, step-3 expansion, and `(2 + 3)` row gauge

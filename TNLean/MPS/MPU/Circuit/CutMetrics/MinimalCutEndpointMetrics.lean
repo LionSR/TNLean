@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.MPU.Circuit.CutMetrics.MinimalCutIntervals
 import TNLean.MPS.MPU.Circuit.CutMetrics.EndpointGramNormalization
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Endpoint normalization of the minimal interval representation

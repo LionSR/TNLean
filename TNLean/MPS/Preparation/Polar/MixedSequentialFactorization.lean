@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.Tensor.Physical.BlockedPolar
 public import TNLean.MPS.Tensor.VaryingBond.IsometricChain
 import TNLean.MPS.Preparation.Polar.SequentialFactorization
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Two-sided sequential factorization with a central input

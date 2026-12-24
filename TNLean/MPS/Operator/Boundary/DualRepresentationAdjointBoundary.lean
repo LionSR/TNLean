@@ -7,7 +7,9 @@ module
 
 public import TNLean.MPS.Operator.Boundary.Boundary
 public import Mathlib.Algebra.Star.LinearMap
+public import Mathlib.Analysis.CStarAlgebra.Classes
 import QICLean.Algebra.PreBialgebra
+import QICLean.Algebra.Matrix.MatrixTracePairing
 
 /-!
 # Arbitrary-boundary adjoints from a coalgebra representation

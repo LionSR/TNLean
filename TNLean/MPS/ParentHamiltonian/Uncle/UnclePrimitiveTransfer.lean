@@ -13,6 +13,11 @@ public import TNLean.MPS.Tensor
 import QICLean.Channel.Peripheral.Spectrum.AdjointSpectrum
 import QICLean.Kraus.Wielandt.Primitivity.EasyDirections
 import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
+import QICLean.Channel.Irreducible.CollatzWielandt
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Schwarz.RussoDye
+import QICLean.Kraus.Transfer
+import QICLean.Spectral.Radius.PowerDecay
 
 /-!
 # Exponential transfer convergence for the normalized uncle blocks

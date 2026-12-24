@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.Graph.Torus.TorusLatticeGraph
 public import TNLean.PEPS.Tensor.Network.Defs
+public import Mathlib.Basic.Complex.Basic
 
 /-!
 # Translation-invariant PEPS on the torus from one four-leg site tensor

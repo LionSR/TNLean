@@ -11,6 +11,8 @@ import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesEdgeGapBound
 import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesOpenGap
 import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesPeriodicBounds
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import QICLean.ManyBody.Hamiltonian.KernelGap
 
 /-!
 # Exact Multi-Species Periodic PVBS Thermodynamic Spectral Gap

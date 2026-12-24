@@ -6,6 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalGenerators
+import QICLean.Analysis.Subspace.FamilyImage
+import QICLean.Analysis.Subspace.ViableSubspaceErrorReduction
 
 /-!
 # One actual tensor-family application and collective interval trim

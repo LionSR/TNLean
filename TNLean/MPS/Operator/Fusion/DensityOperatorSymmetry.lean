@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Operator.Boundary.Boundary
 public import TNLean.MPS.Operator.Fusion.MPOSymmetry
+public import QICLean.Algebra.Kronecker.PiKronecker
 import QICLean.Algebra.Hermitian.StateSymmetry
 import QICLean.Algebra.Word.OrderedProduct
 

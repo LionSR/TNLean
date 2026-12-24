@@ -23,6 +23,8 @@ import TNLean.MPS.CanonicalForm.PhysicalReindex
 import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
 import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
 import TNLean.MPS.Transfer.Spectrum.PrimitiveOverlap
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Peripheral.Spectrum.SpectralRadius
 
 /-!
 # Normal tensors: eventual injectivity and normalization

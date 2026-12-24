@@ -12,6 +12,7 @@ import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
 import QICLean.Algebra.Matrix.MatrixCyclicPathSum
 import QICLean.Algebra.Hermitian.MatrixScalarIdentity
 import TNLean.MPS.Symmetry.StringOrder.StringOrder
+import QICLean.Kraus.Transfer
 
 /-!
 # Cluster state: the review tensor and the controlled-`Z` construction

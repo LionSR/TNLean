@@ -12,6 +12,7 @@ import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGates
 import TNLean.MPS.Operator.DensityOperator.AreaLaw
 import QICLean.Analysis.Isometry.UnitPhaseScalar
 import QICLean.Analysis.Isometry.UnitaryEntrywiseConjugation
+import QICLean.Analysis.Isometry.UnitaryKronecker
 
 /-!
 # Local gate certificate for time reversal and transposition, without canonical form

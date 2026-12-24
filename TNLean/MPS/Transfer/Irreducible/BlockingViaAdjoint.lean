@@ -13,6 +13,10 @@ public import TNLean.MPS.Tensor
 import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
 import QICLean.Channel.Peripheral.Irreducible.LetterShift
 import QICLean.Channel.Peripheral.Spectrum.AdjointSpectrum
+import QICLean.Channel.Irreducible.AdjointFamily
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Schwarz.Basic
+import QICLean.Kraus.Transfer
 
 /-!
 # Periodicity removal by blocking

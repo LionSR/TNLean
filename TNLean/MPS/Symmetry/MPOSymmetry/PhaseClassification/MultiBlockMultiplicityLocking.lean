@@ -9,6 +9,7 @@ public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockBloc
 public import Mathlib.LinearAlgebra.FreeModule.PID
 public import QICLean.Kraus.MixedMap.Basic
 public import TNLean.MPS.ParentHamiltonian.Continuity.BlockPeriodicGroundSpaceContinuity
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.MixedTransferSpectrum
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockLimitBlockMatching
 import QICLean.Channel.Peripheral.Projection.JordanBlocks
@@ -19,6 +20,10 @@ import TNLean.MPS.Tensor.Gauge.TPGauge
 import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
 import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
 import TNLean.Tactic.MatrixReciprocalSmul
+import Mathlib.LinearAlgebra.Vandermonde
+import QICLean.Channel.Irreducible.AdjointFamily
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
 
 /-!
 # Multi-block multiplicity locking, phase locking, and mixed-transfer root multiplicity

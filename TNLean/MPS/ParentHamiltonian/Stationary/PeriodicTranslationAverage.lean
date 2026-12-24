@@ -15,6 +15,7 @@ import QICLean.Channel.Irreducible.Ergodicity
 import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalCommutatorLocality
 import TNLean.QCA.QuasiLocal.BlockingIntervalCoordinates
 import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Translation averages of cyclic primitive sectors and periodic direct sums

@@ -7,6 +7,7 @@ module
 
 public import QICLean.ManyBody.Sites.Template.Defs
 public import QICLean.ManyBody.Sites.Lattice.SupDistance
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Bounded unions of lattice rectangles as templates

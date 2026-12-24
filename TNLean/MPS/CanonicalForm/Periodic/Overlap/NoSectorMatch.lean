@@ -12,6 +12,7 @@ import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
 import QICLean.Channel.Peripheral.Spectrum.Conjugation
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalityChain
 import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
+import QICLean.Kraus.Transfer
 
 /-!
 # Periodic overlap dichotomy: Case 2

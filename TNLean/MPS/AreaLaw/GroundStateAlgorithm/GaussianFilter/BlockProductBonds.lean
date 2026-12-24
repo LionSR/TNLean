@@ -8,6 +8,8 @@ module
 public import QICLean.ManyBody.Sites.Lattice.Chain
 public import QICLean.ManyBody.Sites.Support
 import QICLean.ManyBody.Entropy.Cut.SupportedOperatorSchmidtWords
+import QICLean.Algebra.OperatorSchmidt.Bounds
+import QICLean.ManyBody.Entropy.Filter.ChainEnergy
 
 /-!
 # Simultaneous bond bounds for two layers of interval operators

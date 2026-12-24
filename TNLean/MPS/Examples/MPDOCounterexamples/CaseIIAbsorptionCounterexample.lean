@@ -17,6 +17,8 @@ import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 import TNLean.MPS.CanonicalForm.PhysicalReindex
 import TNLean.MPS.Transfer.Scaling
+import QICLean.Channel.KrausMap.SupportCompletion
+import QICLean.Kraus.Transfer
 
 /-!
 # Coefficient absorption need not preserve CPSV normality

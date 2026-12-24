@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Examples.AKLT.AKLTOpenPolynomialHamiltonian
 import TNLean.MPS.Examples.AKLT.AKLTOpenBoundary
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 
 /-!
 # Singlet and triplet boundary sectors of the open AKLT chain

@@ -7,6 +7,8 @@ module
 
 public import TNLean.PEPS.Graph.Cell.IntegerCellExteriorCollar
 import TNLean.PEPS.Graph.Cell.IntegerCellContactConnectivity
+import Mathlib.GroupTheory.Perm.Cycle.Factors
+import Mathlib.Order.SuccPred.Int
 
 /-!
 # Connectivity of the exposed integer-cell contour

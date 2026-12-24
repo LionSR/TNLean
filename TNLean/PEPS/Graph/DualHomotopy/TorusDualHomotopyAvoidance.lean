@@ -8,6 +8,7 @@ module
 public import TNLean.PEPS.Graph.DualHomotopy.TorusDualWinding
 public import TNLean.PEPS.Graph.Cell.TorusRegionRealization
 public import TNLean.PEPS.Graph.Walk.TorusWalkWinding
+public import Mathlib.Topology.Instances.AddCircle.Defs
 import TNLean.PEPS.Graph.DualHomotopy.TorusDualRectangle
 import TNLean.PEPS.Graph.Cell.TorusComplementPathReplacement
 import TNLean.PEPS.Graph.Cell.IntegerCellBoundaryContour

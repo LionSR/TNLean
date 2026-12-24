@@ -8,6 +8,8 @@ module
 public import QICLean.Channel.FixedPoint.DirectSum.DirectSumKraus
 import QICLean.Channel.FixedPoint.Algebra.AbstractAlgebra
 import QICLean.Channel.FixedPoint.DirectSum.TraceNonincreasingDirectSum
+import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicAdjoint
+import QICLean.Channel.Schwarz.TwoPositive
 
 /-!
 # Channels whose fixed points generate the algebra

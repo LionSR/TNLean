@@ -11,6 +11,7 @@ public import TNLean.PEPS.Tensor.Torus.TorusLabelledOpenCoefficient
 import QICLean.ManyBody.Sites.Placement.RegionPlacement
 import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularMultigraphPhysicalBlocking
 import QICLean.Algebra.Kronecker.PiKroneckerRange
+import QICLean.Analysis.Real.ComplexSqrt
 
 /-!
 # Local commuting-projector ancilla Hamiltonian for `2 × 2` regular PEPS renormalization

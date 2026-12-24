@@ -16,6 +16,7 @@ import QICLean.Analysis.Projection.ProjectorSumConvergence
 import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockGroundSpaceOverlap
 import TNLean.MPS.ParentHamiltonian.BulkObservable.BulkObservableAlgebra
 import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalParentExpectation
+import QICLean.Analysis.Topology.MatrixRankClosed
 
 /-!
 # States supported in a finite sum of primitive MPS spaces

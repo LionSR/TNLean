@@ -12,6 +12,8 @@ import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 import TNLean.Algebra.InstanceShortcuts
 import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesDecoupling
 import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesOpenGap
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import QICLean.ManyBody.Hamiltonian.KernelGap
 
 /-!
 # General Multi-Species PVBS Periodic Uniform Spectral Gap and Phase-Diagram Dichotomy

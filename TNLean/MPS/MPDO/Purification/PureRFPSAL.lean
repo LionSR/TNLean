@@ -11,6 +11,7 @@ public import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 import QICLean.Channel.KrausMap.SupportCompletion
 import QICLean.Kraus.Transfer
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Renormalization fixed points saturate the area law

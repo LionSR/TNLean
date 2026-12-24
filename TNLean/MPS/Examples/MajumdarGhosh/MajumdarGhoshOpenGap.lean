@@ -22,6 +22,11 @@ import TNLean.MPS.ParentHamiltonian.Gap.Filtration.GroupedOpenGap
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.CyclicWindowPermutation
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.Spectral.Gap.EigenvalueGap
+import QICLean.Spectral.Gap.PositiveComparisonGap
 
 /-!
 # Even open-chain spectral gap of the Majumdar–Ghosh parent Hamiltonian

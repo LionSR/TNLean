@@ -9,6 +9,8 @@ public import QICLean.Algebra.Matrix.DependentBlockDiagonal
 public import TNLean.MPS.Tensor.Overlap
 import TNLean.MPS.Tensor.Words.Basic
 import TNLean.MPS.Tensor.Tactic
+import QICLean.Algebra.Matrix.MatrixReindex
+import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 
 /-!
 # Direct sums of matrix product tensors

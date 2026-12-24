@@ -10,6 +10,7 @@ import TNLean.MPS.Preparation.Circuit.GHZSeedCircuit
 import TNLean.MPS.Preparation.Circuit.SparseWindowGHZ
 import TNLean.MPS.Preparation.Circuit.UnequalTreePreparation
 import QICLean.Circuit.Compile.ChainUniversality
+import QICLean.Circuit.Model.UnitaryPlacement
 
 /-!
 # Unblocking ring circuits and grouped-site preparations

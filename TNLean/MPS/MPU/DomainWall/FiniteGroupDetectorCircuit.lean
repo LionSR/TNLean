@@ -7,6 +7,7 @@ module
 
 public import QICLean.Circuit.Model.Unitary
 import TNLean.Algebra.CyclicSuccessor
+import QICLean.ManyBody.Sites.Placement.PlaceAlong
 
 /-!
 # A fixed depth-two circuit with dressed interval truncations

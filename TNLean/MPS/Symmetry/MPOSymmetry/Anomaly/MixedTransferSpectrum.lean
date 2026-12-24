@@ -8,9 +8,13 @@ module
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AnomalyObstruction
 public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 public import QICLean.Kraus.MixedMap.Basic
+public import Mathlib.LinearAlgebra.FreeModule.PID
 import QICLean.Spectral.Eigenvalue.EigenspaceMap
 import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
 import Mathlib.LinearAlgebra.Vandermonde
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Eigenspace.Zero
+import QICLean.Algebra.Polynomial.NewtonGirard
 
 /-!
 # Mixed transfer spectrum and continuous simple fixed points

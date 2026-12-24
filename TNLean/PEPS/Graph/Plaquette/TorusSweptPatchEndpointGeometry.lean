@@ -6,6 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Graph.Plaquette.TwoPlaquetteGeometry
+public import Mathlib.Data.Fin.VecNotation
+import Mathlib.LinearAlgebra.Matrix.Notation
 
 /-!
 # A translated swept patch with four actual flux endpoints

@@ -9,6 +9,7 @@ public import TNLean.MPS.AreaLaw.ViableSet.Basic
 public import QICLean.Channel.BoundarySDP.RationalCertificateTests
 import QICLean.Channel.BoundarySDP.RationalMatrixMeshes
 import TNLean.MPS.Tensor.VaryingBond.IsometricChain
+import QICLean.Algebra.Unitary.MatrixIsometryEntries
 
 /-!
 # Open-chain tensor parameters and bounded representations

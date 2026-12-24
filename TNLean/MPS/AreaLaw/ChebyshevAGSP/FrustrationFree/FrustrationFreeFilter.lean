@@ -12,6 +12,11 @@ import TNLean.MPS.AreaLaw.ChebyshevAGSP.Normalization
 import TNLean.MPS.AreaLaw.ChebyshevAGSP.SchmidtRank.PolynomialRank
 import QICLean.ManyBody.Hamiltonian.Chain.GapUpperBound
 import QICLean.Spectral.Filter.ExteriorClippingGap
+import QICLean.Spectral.Eigenvalue.GlobalGap
+import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
+import QICLean.Spectral.Gap.PositiveGapUniqueness
+import QICLean.Spectral.LowEnergy.Coordinates
+import QICLean.Spectral.Perturbation.GapPerturbation
 
 /-!
 # A physical Chebyshev filter for the original frustration-free ground vector

@@ -7,8 +7,10 @@ module
 
 public import TNLean.MPS.Operator.Product.PhysicalAdjoint
 public import TNLean.MPS.Tensor.Defs
+public import QICLean.Analysis.Projection.PosSemidefSupport
 import TNLean.MPS.Tensor.Gauge.FiniteLength
 import TNLean.MPS.Operator.PairAlphabet
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Orthogonality of vertically composed BNT layers

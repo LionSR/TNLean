@@ -6,8 +6,12 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.EntropyScaling.QutritFamily
+public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 import QICLean.Entropy.VonNeumann.EntropySubadditivity
 import QICLean.Analysis.Real.ComplexSqrt
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Channel.Schmidt.MaximalOverlap
+import QICLean.Entropy.VonNeumann.EntropyDecomposition
 
 /-!
 # Regional entropy of the qutrit family

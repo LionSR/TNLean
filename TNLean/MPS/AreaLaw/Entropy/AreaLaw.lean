@@ -7,8 +7,11 @@ module
 
 public import TNLean.MPS.AreaLaw.Entropy.BufferDiscount
 public import QICLean.ManyBody.Entropy.ChainInterval
+public import QICLean.ManyBody.Entropy.RegionEntropy
 import QICLean.ManyBody.Entropy.InformationReset
 import QICLean.ManyBody.Entropy.ConditionalTwoFamilies
+import QICLean.Algebra.Combinatorics.FinSum
+import QICLean.ManyBody.Entropy.RegionEntropyInequalities
 
 /-!
 # The one-dimensional area law from a global gap

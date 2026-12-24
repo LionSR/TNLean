@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Transfer.Correlation.StationaryPhysicalDensity
 import TNLean.MPS.Tensor.Physical.BlockingTransfer
+import QICLean.Analysis.TraceInequality.TracePurity
 
 /-!
 # Physical density overlaps as quadratic transfer contractions

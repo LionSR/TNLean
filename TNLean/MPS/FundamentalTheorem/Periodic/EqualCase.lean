@@ -13,6 +13,7 @@ import TNLean.MPS.FundamentalTheorem.Periodic.Proportional
 import TNLean.MPS.FundamentalTheorem.Sectors.WeightEquiv
 import TNLean.MPS.Tensor.DirectSum.MatchedBlocks
 import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
+import QICLean.Analysis.Order.ComplexPhasePositivity
 
 /-!
 # The fundamental theorem for tensors in irreducible form, equal case

@@ -9,6 +9,7 @@ public import QICLean.Spectral.LowEnergy.ChebyshevViability
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOAccuracy
 import QICLean.Analysis.Parameter.SoftFamilyCalibration
 import QICLean.Analysis.Real.GeometricOrderPolynomialBound
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # Scalar budgets for the calibrated efficient low-density family

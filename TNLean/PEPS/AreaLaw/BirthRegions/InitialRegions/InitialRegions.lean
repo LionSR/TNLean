@@ -13,6 +13,7 @@ import QICLean.ManyBody.Sites.Template.DistanceLayers
 import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFanSectors
 import Mathlib.Analysis.Normed.Affine.AddTorsorBases
 import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Initial region identifiers and their closed cover

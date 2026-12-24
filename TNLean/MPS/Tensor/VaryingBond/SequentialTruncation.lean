@@ -7,8 +7,10 @@ module
 
 public import QICLean.Analysis.Projection.MatrixStarProjection
 public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+public import QICLean.Spectral.Eigenvalue.KyFanNorm
 import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
 import QICLean.Analysis.Norm.UnitNormalizationDistance
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Sequential truncation of a chain vector

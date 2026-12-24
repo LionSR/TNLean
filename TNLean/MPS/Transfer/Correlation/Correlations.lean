@@ -7,6 +7,8 @@ module
 
 public import QICLean.Channel.KrausMap.KrausAction
 public import TNLean.MPS.Tensor
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Correlations for normal MPS in the thermodynamic limit

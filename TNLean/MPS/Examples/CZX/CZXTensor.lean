@@ -9,6 +9,7 @@ public import TNLean.MPS.Operator.Product.OperatorProduct
 public import QICLean.Kraus.Injectivity
 public import TNLean.Algebra.ComplexOfInt
 import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
+import Mathlib.Algebra.Order.Ring.Star
 
 /-!
 # CZX: the undecorated matrix product operator and its stacked square

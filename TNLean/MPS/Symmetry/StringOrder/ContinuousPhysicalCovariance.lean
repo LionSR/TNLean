@@ -11,6 +11,7 @@ public import TNLean.MPS.Transfer.Correlation.StringOrderDefs
 import QICLean.Analysis.Exponential.KroneckerExponential
 import QICLean.Analysis.Isometry.CoisometricCompression
 import QICLean.Analysis.Support.HermitianIntertwiner
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 
 /-!
 # Coherent continuous physical covariance

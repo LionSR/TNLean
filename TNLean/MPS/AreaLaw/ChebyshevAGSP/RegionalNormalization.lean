@@ -7,6 +7,8 @@ module
 
 public import TNLean.MPS.AreaLaw.ChebyshevAGSP.NormalizedChain
 import QICLean.ManyBody.Hamiltonian.SupportedGroundCutoff
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
 
 /-!
 # The three regional minima in AKLV normalization

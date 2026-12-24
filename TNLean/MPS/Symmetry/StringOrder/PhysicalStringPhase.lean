@@ -14,6 +14,7 @@ import TNLean.MPS.Symmetry.StringOrder.PhysicalStringEndpoints
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 import TNLean.MPS.Symmetry.StringOrder.PureTwistedSpectrum
 import TNLean.MPS.Transfer.Correlation.StringOrderAux
+import QICLean.Analysis.Order.ComplexPhasePositivity
 
 /-!
 # Scalar phases in physical string order

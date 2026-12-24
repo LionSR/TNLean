@@ -15,6 +15,8 @@ import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.TwoFamilyAssembly
 import TNLean.PEPS.AreaLaw.AreaLawTheorem
 import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.AmplificationProofSteps
 import TNLean.PEPS.AreaLaw.AmplificationCutClearance
+import QICLean.Algebra.Matrix.KroneckerEmbed
+import QICLean.Channel.Dilation.RestoringNorm
 
 /-!
 # The frustration-free area law by the sweep

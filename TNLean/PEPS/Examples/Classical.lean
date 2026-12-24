@@ -6,6 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Tensor.Torus.TorusSiteTensor
+public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.LinearAlgebra.Matrix.Defs
+import Mathlib.Basic.Complex.BigOperators
 
 /-!
 # Classical models: the Gibbs weights of a classical model as a PEPS

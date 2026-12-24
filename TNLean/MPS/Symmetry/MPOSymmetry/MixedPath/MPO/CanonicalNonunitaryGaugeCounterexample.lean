@@ -11,6 +11,7 @@ import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedUnita
 import QICLean.Algebra.Matrix.MatrixSingleSpan
 import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalBasisAction
 import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Kraus.Transfer
 
 /-!
 # Canonical form with a non-unitary `ℤ₂` representation and non-unitary gauge

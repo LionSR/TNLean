@@ -8,6 +8,10 @@ module
 public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
 public import TNLean.MPS.Tensor.Physical.PhysicalRotation
 public import QICLean.Algebra.Cohomology.CocycleCohomology
+public import Mathlib.Analysis.Complex.Order
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.LinearAlgebra.UnitaryGroup
 import QICLean.Spectral.Eigenvalue.AnticommutingEvenDimension
 import QICLean.Spectral.Eigenvalue.KramersDegeneracy
 import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
@@ -15,6 +19,8 @@ import TNLean.MPS.Transfer.Correlation.StringOrderAux
 import TNLean.Tactic.MatrixReciprocalSmul
 import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
 import TNLean.Tactic.Attr
+import QICLean.Channel.Irreducible.AdjointFamily
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Degeneracy of the entanglement spectrum in a symmetry-protected phase

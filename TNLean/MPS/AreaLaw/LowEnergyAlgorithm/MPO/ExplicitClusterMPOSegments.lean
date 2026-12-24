@@ -9,9 +9,11 @@ public import QICLean.ManyBody.Sites.Placement.PlaceAlong
 public import QICLean.Analysis.ClusterExpansion.Factorization
 public import QICLean.ManyBody.Sites.Lattice.Chain
 public import TNLean.MPS.Operator.Defs
+public import QICLean.Algebra.Combinatorics.PathGraphConnected
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
 import QICLean.ManyBody.Hamiltonian.ClusterExpansion.NearestNeighbor
 import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
+import QICLean.ManyBody.Hamiltonian.ClusterExpansion.Factorization
 
 /-!
 # Connected-component segment factorization and local segment MPOs

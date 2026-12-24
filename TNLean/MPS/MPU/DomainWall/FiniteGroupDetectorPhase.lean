@@ -8,6 +8,7 @@ module
 public import Lean.Elab.Tactic.Omega
 public import TNLean.MPS.Operator.Defs
 public import TNLean.MPS.Tensor.Defs
+public import Mathlib.Analysis.Complex.Norm
 import TNLean.MPS.FundamentalTheorem.InjectivePhase
 import TNLean.MPS.Operator.Product.ActionTensor
 

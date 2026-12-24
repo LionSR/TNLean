@@ -9,6 +9,7 @@ public import TNLean.MPS.Examples.Ising.IsingTensors
 public import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
 import TNLean.MPS.Tensor.Words.ScaledNormality
 import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
+import Mathlib.Algebra.Order.Ring.Star
 
 /-!
 # Weighted Ising twist: the bond object acting on a fusion-tree product state

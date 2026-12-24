@@ -7,6 +7,8 @@ module
 
 public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhosh
 public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
+import Mathlib.Analysis.CStarAlgebra.Classes
+import QICLean.Algebra.Matrix.MatrixReindex
 
 /-!
 # Majumdar-Ghosh: dimer coverings and the review's tensor

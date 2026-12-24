@@ -7,6 +7,8 @@ module
 
 public import TNLean.PEPS.Approximation.Frames.TwoSheetRegisters
 public import TNLean.PEPS.Approximation.Frames.HomogeneousOwnership
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
 
 /-!
 # Births, deaths and exchanges as bounded changes

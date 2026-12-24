@@ -25,6 +25,8 @@ import TNLean.MPS.Preparation.Circuit.ShortChainPreparation
 import TNLean.MPS.Preparation.Circuit.UnequalTreePreparation
 import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
 import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
+import QICLean.Channel.Irreducible.Ergodicity
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Measurement preparation of arbitrary translation-invariant MPS on original sites

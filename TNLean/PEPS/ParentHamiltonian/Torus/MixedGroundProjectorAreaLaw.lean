@@ -21,6 +21,11 @@ import QICLean.Channel.Schmidt.MaximalOverlap
 import TNLean.PEPS.Injectivity.TorusSector.TorusIncidentGInjectivity
 import TNLean.PEPS.ParentHamiltonian.Regular.RegularRegionSupport
 import TNLean.PEPS.ParentHamiltonian.Torus.RegularTorusRectangleEntropyBound
+import Mathlib.RingTheory.RootsOfUnity.Complex
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Support.InverseSandwich
+import QICLean.Analysis.Support.ProjectionOrder
+import QICLean.Channel.Twirl.ComplementaryWeylTwirl
 
 /-!
 # Mixed ground-projector area laws and exact Gram-inverse projector

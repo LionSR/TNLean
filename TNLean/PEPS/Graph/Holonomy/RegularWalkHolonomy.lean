@@ -7,6 +7,7 @@ module
 
 public import QICLean.ManyBody.Sites.Lattice.Edge
 public import Mathlib.Combinatorics.SimpleGraph.Walk.Operations
+import Mathlib.Tactic.Group
 
 /-!
 # Nonabelian transport along native graph walks

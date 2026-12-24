@@ -7,9 +7,11 @@ module
 
 public import TNLean.MPS.Examples.GHZCluster.GHZClusterAction
 public import QICLean.Algebra.Cohomology.LSymbolBlockIndependence
+public import QICLean.Algebra.Cohomology.LSymbol
 import QICLean.Algebra.Cohomology.CocycleCommPhase
 import QICLean.Algebra.Cohomology.StabilizerBlockIndependence
 import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
+import QICLean.Algebra.Cohomology.CocycleRestriction
 
 /-!
 # L-symbols of the `ℤ₄ × ℤ₂` GHZ–cluster state and the failure of block independence

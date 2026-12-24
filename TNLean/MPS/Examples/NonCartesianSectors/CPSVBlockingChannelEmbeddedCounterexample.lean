@@ -11,6 +11,9 @@ import QICLean.Algebra.Combinatorics.FinSumPermutation
 import QICLean.Channel.TraceNormContractivity
 import QICLean.Algebra.Kronecker.PiKroneckerProducts
 import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
+import Mathlib.Topology.GDelta.MetrizableSpace
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # The CPSV16 blocking-channel obstruction after physical embedding

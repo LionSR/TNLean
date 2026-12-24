@@ -6,9 +6,11 @@ Authors: TNLean contributors
 module
 
 public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.Analysis.Order.LowEnergyPerturbation
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentFiveRegionResidual
 import QICLean.Analysis.Parameter.SpectralWindowPrecision
 import QICLean.Spectral.Filter.EnergyTruncation
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 
 /-!
 # Buffered original low-energy targets at an independent clipping threshold

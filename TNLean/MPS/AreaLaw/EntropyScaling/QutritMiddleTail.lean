@@ -6,6 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.EntropyScaling.QutritFamily
+public import QICLean.Spectral.Eigenvalue.KyFanNorm
+import QICLean.Analysis.Projection.PosSemidefSupport
+import QICLean.Channel.Schmidt.MaximalOverlap
 
 /-!
 # Middle-cut tail of the qutrit family

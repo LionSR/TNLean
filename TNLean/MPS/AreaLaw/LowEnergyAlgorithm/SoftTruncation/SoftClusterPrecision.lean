@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
 public import QICLean.Analysis.Real.SoftTruncation
 public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.Analysis.Order.LowEnergyPerturbation
 import QICLean.Analysis.Parameter.SpectralWindowPrecision
 import QICLean.Spectral.Filter.SoftTruncationHighProjection
 import QICLean.Spectral.Filter.ShiftedSoftHardTruncation
@@ -17,6 +18,8 @@ import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOAccuracy
 import TNLean.MPS.Operator.Periodic.TraceChainHermitian
 import QICLean.Analysis.Parameter.SoftRegionalEnergyParameters
 import QICLean.Algebra.Hermitian.HermitianPartSum
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
 
 /-!
 # Scalar budgets for physical soft clusters

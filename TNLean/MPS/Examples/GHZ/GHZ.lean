@@ -9,6 +9,7 @@ public import TNLean.MPS.Tensor.GHZ
 public import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
 public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
 public import QICLean.Representation.ZMod2Representation
+import QICLean.Kraus.Transfer
 
 /-!
 # GHZ state as a Matrix Product State

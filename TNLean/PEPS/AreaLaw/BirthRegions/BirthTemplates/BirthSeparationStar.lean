@@ -8,6 +8,7 @@ module
 public import TNLean.PEPS.AreaLaw.BirthRegions.Stars.IsolatedStars
 public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationFan
 import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFanSectors
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Same-label regions near a replacement, from an isolated star

@@ -9,6 +9,8 @@ public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.FusionRing
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockCoproduct
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockHaarCointegral
 import Mathlib.LinearAlgebra.FreeModule.PID
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 /-!
 # Automatic multi-block Frobenius reciprocity and pairing-block invertibility

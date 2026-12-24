@@ -8,6 +8,9 @@ module
 public import TNLean.MPS.CanonicalForm.Correlation.ZeroCorrelationLength
 import QICLean.Kraus.Transfer
 import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
+import QICLean.Algebra.Combinatorics.FinSum
+import QICLean.Analysis.Order.ComplexPhasePositivity
+import QICLean.Spectral.Radius.SpectralRadius
 
 /-!
 # Cross-block orthogonality of the renormalization fixed-point isometry

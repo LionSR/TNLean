@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.MPU.Equivalence.PhysicalMatrixSymmetry
 import TNLean.MPS.MPU.Equivalence.PhysicalMatrixSymmetryTransport
 import TNLean.MPS.MPU.Equivalence.SymmetryPathTransport
+import QICLean.Algebra.Kronecker.PiKronecker
 
 /-!
 # Stabilized equivalence for a retained physical matrix

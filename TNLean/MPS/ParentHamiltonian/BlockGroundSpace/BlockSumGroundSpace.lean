@@ -7,7 +7,9 @@ module
 
 public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
 public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import QICLean.Algebra.Matrix.MatrixTracePairing
 import TNLean.MPS.Tensor.DirectSum.BoundaryDecomposition
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Local spaces of block-diagonal tensors

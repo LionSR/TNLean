@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Tensor.Physical.PhysicalMatrix
 public import QICLean.Kraus.Blocking
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Embedded direct sums of matrix product tensors

@@ -6,8 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Operator.Defs
+public import Mathlib.Analysis.Complex.Order
 import QICLean.Algebra.Word.OrderedProduct
 import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.LinearAlgebra.Matrix.PosDef
+import Mathlib.LinearAlgebra.Trace
 
 /-!
 # Zero correlation length for MPO tensors

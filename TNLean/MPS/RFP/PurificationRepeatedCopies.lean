@@ -9,6 +9,7 @@ public import TNLean.MPS.Operator.Periodic.LPDO
 public import TNLean.MPS.RFP.ResidualFamilySupport
 import TNLean.MPS.RFP.CPSVCanonicalForm
 import TNLean.MPS.Tensor.Words.CyclicTrace
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Density operators of canonical purification fixed points

@@ -7,6 +7,7 @@ module
 
 public import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
 public import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixComparison
+public import QICLean.ManyBody.Sites.RegionState
 import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.SafeRectangleDilation
 import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixBoundary
 

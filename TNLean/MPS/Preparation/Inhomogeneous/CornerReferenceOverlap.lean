@@ -7,9 +7,12 @@ module
 
 public import QICLean.Channel.Choi.RectangularChoi
 public import TNLean.MPS.CanonicalForm.FixedPointApproximation.SecondOrderOverlap
+public import QICLean.Channel.TransferMatrix.Basic
 import TNLean.MPS.Preparation.Inhomogeneous.VaryingReferenceOverlap
 import QICLean.Algebra.Combinatorics.IndexInduction
 import QICLean.Analysis.Norm.UnitNormalizationDistance
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Kraus.Transfer
 
 /-!
 # Ordered overlap with corner-supported density references

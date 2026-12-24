@@ -7,6 +7,9 @@ module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.ActionLMatrixGaugeEquiv
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionFSymbols
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import Mathlib.Topology.Instances.Matrix
 import TNLean.MPS.Operator.BoundaryActionTreeEntries
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointSliceAdjointDerivation
 import TNLean.Tactic.MatrixReciprocalSmul

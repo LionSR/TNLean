@@ -16,6 +16,7 @@ import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
 import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 import TNLean.MPS.Tensor.Reduction.ReductionResidual
 import TNLean.MPS.Tensor.Words.TracePairing
+import Mathlib.LinearAlgebra.FreeModule.PID
 
 /-!
 # Reduction pairs onto one block

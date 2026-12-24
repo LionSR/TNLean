@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.Physical.TensorProduct
+public import Mathlib.RingTheory.MatrixAlgebra
 import QICLean.Kraus.Wielandt.SpanGrowth.VectorToMatrixSpan
 
 /-!

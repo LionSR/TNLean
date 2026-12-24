@@ -6,9 +6,13 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.PowerProjector
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import QICLean.Probability.Concentration.MatrixBernstein
 import QICLean.Spectral.Filter.PhysicalPowerFilterLowerGap
 import Mathlib.MeasureTheory.Integral.Pi
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Analysis.Norm.MatrixL2Contraction
 
 /-!
 # The sampled approximate ground-state projector

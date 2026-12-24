@@ -16,6 +16,7 @@ import TNLean.MPS.FundamentalTheorem.Compression.AdmissibleBlock
 import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
 import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
 import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Kraus.Transfer
 
 /-!
 # The gauge scalars of admissible, normal and periodic blocks

@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.Graph.Torus.TorusLatticeGraph
 public import Mathlib.Combinatorics.Quiver.Symmetric
+import Mathlib.Tactic.Abel
 
 /-!
 # Oriented dual-lattice paths and flux-string crossing numbers

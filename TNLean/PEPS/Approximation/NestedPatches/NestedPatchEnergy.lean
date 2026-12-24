@@ -13,6 +13,9 @@ import TNLean.PEPS.Approximation.GroundState.SquareInteractionTerms
 import QICLean.ManyBody.Entropy.Filter.Regularized.ListCoordinates
 import QICLean.ManyBody.Entropy.MutualInformationPerturbation
 import QICLean.Analysis.Parameter.PatchFilterParameters
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import QICLean.Analysis.FunctionalCalculus.ShiftedDensityPowers
+import QICLean.ManyBody.Entropy.Filter.Maximizer
 
 /-!
 # Energy of minimizing nested patch filters

@@ -11,6 +11,7 @@ public import TNLean.MPS.Tensor.DirectSum.BlockSum
 import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
 import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
 import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+import QICLean.Spectral.Radius.PowerDecay
 
 /-!
 # Direct sums of blocks with orthogonal states

@@ -11,6 +11,8 @@ import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointProjectorComparison
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointRightComparison
 import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Canonical parents at the ends of the arbitrary-physical mixed path

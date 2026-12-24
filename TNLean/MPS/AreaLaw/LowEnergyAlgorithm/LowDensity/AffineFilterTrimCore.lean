@@ -7,9 +7,12 @@ module
 
 public import QICLean.Analysis.Projection.CoordinateRangeProjector
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalViability
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
 import QICLean.Algebra.OperatorSchmidt.Bounds
 import QICLean.ManyBody.Sites.OperatorSchmidtRank
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 
 /-!
 # Core spectral and trimming estimates for the 2-local affine filter

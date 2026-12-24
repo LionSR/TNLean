@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.CanonicalForm.SimpleMPO.Vectorized
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.Associator
+public import QICLean.Algebra.Kronecker.PiKronecker
 import QICLean.Algebra.Cohomology.ScalarThreeCocycleTimeReversal
 import TNLean.MPS.Operator.PairAlphabet
 import QICLean.Algebra.Combinatorics.FinSumPermutation

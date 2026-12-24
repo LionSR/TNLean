@@ -10,6 +10,10 @@ import TNLean.MPS.FundamentalTheorem.Refinement.RectRankTwoCompression
 import Mathlib.Combinatorics.SimpleGraph.Basic
 import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import TNLean.MPS.FundamentalTheorem.Refinement.MultiThreeBlockRootRank
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.LinearAlgebra.Dimension.Localization
+import Mathlib.LinearAlgebra.Matrix.Rank
 
 /-!
 # Low-dimensional word expansion and arbitrary-dimension skew-symmetric expansion

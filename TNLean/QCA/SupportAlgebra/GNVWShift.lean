@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.QCA.SupportAlgebra.SiteChainGNVWIndex
+public import QICLean.Algebra.Matrix.KroneckerEmbed
 import QICLean.Algebra.Kronecker.SupportAlgebraCommutant
 
 /-!

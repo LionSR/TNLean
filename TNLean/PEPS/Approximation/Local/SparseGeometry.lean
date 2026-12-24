@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.Approximation.Local.SeparatedPieces
 public import TNLean.PEPS.Approximation.Local.SparseRecords
+public import QICLean.Analysis.Norm.SchattenNorm
 
 /-!
 # Separate the pieces of a sparse test by physical tile cuts

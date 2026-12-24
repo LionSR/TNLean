@@ -8,6 +8,7 @@ module
 public import TNLean.QCA.Automorphism.FinitePropagation
 import QICLean.Algebra.Kronecker.SupportAlgebraCommutant
 import TNLean.QCA.QuasiLocal.SiteQuasiLocalCommutant
+import Mathlib.Analysis.CStarAlgebra.Hom
 
 /-!
 # Pair-blocking geometry, even-pair generation, and matrix-coefficient compressions on \(\mathbb Z\)

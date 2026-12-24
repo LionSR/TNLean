@@ -9,6 +9,7 @@ public import QICLean.Circuit.Party.Compression.GateExpansion.DensityError
 public import QICLean.Analysis.Real.SampleCount
 public import QICLean.Circuit.Party.Compression.PartialExpansion.ExteriorScalar
 public import TNLean.Network.DistributedContraction.DistributedOperatorContraction
+public import QICLean.Circuit.Party.Effect.Resources
 import TNLean.Network.SampledApproximation.ApproximateSampledNetworkApproximation
 import TNLean.Network.SampledApproximation.ActualNetworkResourceCoupling
 

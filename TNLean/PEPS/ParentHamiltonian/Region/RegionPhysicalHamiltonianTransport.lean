@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.ParentHamiltonian.Region.RegionPhysicalGroundSpaceTransport
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 
 /-!
 # Physical transport of regional Hamiltonians

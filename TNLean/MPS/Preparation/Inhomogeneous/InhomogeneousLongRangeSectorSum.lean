@@ -7,6 +7,8 @@ module
 
 public import TNLean.MPS.Preparation.BlockSum.OverlappingBlockGram
 public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousPreparation
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import QICLean.Channel.TransferMatrix.Basic
 import QICLean.Channel.Choi.OperatorNormFrobenius
 import TNLean.Algebra.InstanceShortcuts
 import QICLean.Analysis.Norm.UnitNormalizationDistance
@@ -14,6 +16,8 @@ import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
 import TNLean.MPS.CanonicalForm.FixedPointApproximation.SecondOrderOverlap
 import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousApproximationError
 import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+import QICLean.Analysis.FunctionalCalculus.SqrtHolder
+import QICLean.Analysis.Isometry.FramePerturbation
 
 /-!
 # Site-dependent multi-sector direct sums and ordered overlap estimates

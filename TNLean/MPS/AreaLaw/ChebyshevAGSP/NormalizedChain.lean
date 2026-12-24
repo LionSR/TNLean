@@ -11,6 +11,9 @@ import TNLean.MPS.AreaLaw.ChebyshevAGSP.Robustness
 import QICLean.Algebra.Hermitian.HermitianPartSum
 import QICLean.ManyBody.Hamiltonian.DisjointRegionalGround
 import QICLean.Spectral.Filter.ExteriorClippingGap
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Spectral.Eigenvalue.GlobalGap
+import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
 
 /-!
 # AKLV robustness on the normalized nearest-neighbour chain

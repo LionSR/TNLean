@@ -9,6 +9,7 @@ public import TNLean.MPS.FundamentalTheorem.FixedLength.QuadraticReconstruction
 public import TNLean.MPS.Tensor.Defs
 public import TNLean.MPS.FundamentalTheorem.FixedLength.TranslationInvariantUniqueness
 import TNLean.MPS.Tensor.Words.ScaledNormality
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Explicit phase changes within the quadratic reconstruction system

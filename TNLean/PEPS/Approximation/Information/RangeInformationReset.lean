@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Approximation.DoubledHamiltonian.RangeResetUnitary
+public import QICLean.ManyBody.Sites.Lattice.SupDistance
 import TNLean.PEPS.Approximation.Information.InformationReset
 import QICLean.Analysis.Real.InformationResetScalar
 

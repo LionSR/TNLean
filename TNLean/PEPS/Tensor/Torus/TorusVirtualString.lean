@@ -6,6 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Graph.Torus.TorusLatticeGraph
+public import Mathlib.Algebra.Module.Defs
+public import Mathlib.Basic.Complex.Basic
+import Mathlib.Analysis.Complex.Basic
 
 /-!
 # Virtual strings on a torus PEPS and pulling them through a rectangle

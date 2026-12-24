@@ -6,8 +6,19 @@ Authors: TNLean contributors
 module
 
 public import QICLean.ManyBody.Hamiltonian.Chain.RegionalTruncation
+public import QICLean.Analysis.Real.SoftTruncation
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+public import QICLean.Spectral.Filter.EnergyTruncation
 import QICLean.ManyBody.Hamiltonian.DisjointRegionalGround
 import QICLean.Analysis.Projection.ProjectedPositiveEnergy
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Analysis.Order.WeylMonotonicity
+import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
+import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import QICLean.Spectral.LowEnergy.ExponentialWeightRestriction
+import QICLean.Spectral.LowEnergy.RelativeLowEnergyCloseness
+import QICLean.Spectral.LowEnergy.WeightedLowRestriction
 
 /-!
 # Actual residuals for one regional hard truncation

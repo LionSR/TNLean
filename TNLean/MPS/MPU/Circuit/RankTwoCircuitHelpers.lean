@@ -10,6 +10,7 @@ public import TNLean.MPS.Tensor.Overlap
 public import TNLean.MPS.Tensor.VaryingBond.MinimalPhysicalCuts
 public import QICLean.Circuit.Core.SiteControlled
 public import QICLean.Circuit.Model.Unitary
+public import QICLean.Circuit.Core.LocalGate
 import QICLean.Algebra.OperatorSchmidt.Bounds
 import QICLean.Circuit.Protocol.ZeroRegister.GateCount
 

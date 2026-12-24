@@ -9,6 +9,8 @@ public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedNormFor
 import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import Mathlib.RingTheory.PiTensorProduct
 import TNLean.MPS.FundamentalTheorem.Refinement.MultiThreeBlockRootRank
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import Mathlib.LinearAlgebra.Matrix.InvariantBasisNumber
 
 /-!
 # Step-2 word expansion for `(m, 1)`-compressed subspaces in `M_{m+2}(ℂ)`

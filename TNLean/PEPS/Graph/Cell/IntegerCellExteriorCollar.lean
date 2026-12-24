@@ -7,6 +7,9 @@ module
 
 public import TNLean.PEPS.Graph.Cell.IntegerCellNoHoles
 import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.Convex.PathConnected
+import Mathlib.Analysis.RCLike.Basic
+import Mathlib.Topology.Algebra.Module.ModuleTopology
 
 /-!
 # Continuous paths in an exterior integer-cell collar

@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import QICLean.Analysis.Real.PowerExponential
 import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.Algebra.Order.Ring.Star
 
 /-!
 # The error budget of Lemma 1 of Hastings' area law

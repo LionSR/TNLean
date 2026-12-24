@@ -20,6 +20,12 @@ import QICLean.Probability.Sampling.ViableSubspaceBootstrap
 import QICLean.Spectral.Filter.ChebyshevSpectralProjector
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.RegionalSlices
 import TNLean.MPS.AreaLaw.Spectral.TwoWindowPolynomialRank
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import Mathlib.Analysis.Complex.ExponentialBounds
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Analysis.Support.ProjectionOrder
+import QICLean.Analysis.TensorProduct.OperatorPower
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 
 /-!
 # The improving family for a frustration-free chain

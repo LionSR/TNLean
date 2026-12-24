@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Arithmetic of the fine-cell and belt scales

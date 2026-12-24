@@ -11,6 +11,7 @@ public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ChainPadding
 import TNLean.MPS.AreaLaw.ViableSet.FinalMPS
 import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
 import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
+import QICLean.Analysis.Projection.PhaseError
 
 /-!
 # The sweep

@@ -14,6 +14,7 @@ import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockGloba
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockWeakHopfAntipodeAxioms
 import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
 import TNLean.Tactic.MatrixReciprocalSmul
+import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
 # Unconditional Haar cointegral and local Ocneanu rigidity on every fusion ring
@@ -199,8 +200,7 @@ private theorem trace_S2_comp_PR_eq_int_single
             hd.coprod X a b (p₁, q₁) (p₁, q₁) *
               ((singleBlockDimSq m : ℂ)⁻¹ * (m a : ℂ)) *
               ((singleBlockDimSq m : ℂ)⁻¹ * (m b : ℂ)) := fun p₁ ↦ by
-        rw [Fintype.sum_eq_single p₁ (fun _ h ↦ Finset.sum_eq_zero fun _ _ ↦ by
-          simp [Ne.symm h])]
+        rw [Fintype.sum_eq_single p₁ (fun _ h ↦ Finset.sum_eq_zero fun _ _ ↦ by simp [Ne.symm h])]
         simp only [↓reduceIte]
         rw [Fintype.sum_sigma]
         refine Finset.sum_congr rfl fun b _ ↦ ?_

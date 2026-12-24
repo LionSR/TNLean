@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRangeRate
 public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRangeSectorSum
 public import TNLean.MPS.Tensor.Chain.Interval
+public import QICLean.Channel.TransferMatrix.Basic
 import TNLean.MPS.Preparation.Circuit.RemainderBlocks
 import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRangeOverlap
 import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRangeTree
@@ -16,6 +17,7 @@ import QICLean.Analysis.Real.PowerExponential
 import TNLean.MPS.Preparation.BlockSum.OrthogonalBlockSum
 import TNLean.MPS.Preparation.BlockSum.OverlappingBlockError
 import TNLean.MPS.Preparation.BlockSum.OverlappingBlockOverlap
+import QICLean.Kraus.Transfer
 
 /-!
 # An intrinsic inhomogeneous long-range MPS class with a uniform coherent-pair rate

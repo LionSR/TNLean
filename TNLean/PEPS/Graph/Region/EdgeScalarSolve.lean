@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.Graph.Region.EdgeMapSubgraph
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+public import Mathlib.Basic.Complex.Basic
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
 
 /-!

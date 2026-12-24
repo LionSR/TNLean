@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.Graph.Plaquette.TranslatedTwoPlaquetteGeometry
 public import TNLean.PEPS.Graph.Holonomy.RegularRegionTreeGauge
+public import Mathlib.Data.Fin.VecNotation
 import TNLean.PEPS.Graph.Holonomy.RegularTreeGaugeTransport
 
 /-!

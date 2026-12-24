@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairStage
 public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFanCycle
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Isolated radial stars

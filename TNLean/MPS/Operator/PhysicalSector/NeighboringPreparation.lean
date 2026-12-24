@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorFactorization
 public import QICLean.Channel.KrausMap.KrausCPTP
+public import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Preparations of neighboring physical sectors

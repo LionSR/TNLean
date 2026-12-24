@@ -13,6 +13,10 @@ import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
 import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
 import TNLean.MPS.Transfer.Scaling
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Channel.Irreducible.SpectralRadius
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Kraus.Transfer
 
 /-!
 # Normalization of the rank-one neighboring-trace obstruction

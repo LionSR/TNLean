@@ -11,6 +11,7 @@ public import TNLean.PEPS.Approximation.Routing.DyadicRoutingPEPS
 public import QICLean.Circuit.Party.Original.Density
 public import TNLean.PEPS.Approximation.Frames.SheetStack
 import QICLean.Channel.PartialTrace.ProtocolDensityError
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # The consequences of Proposition 7.1 used in §8

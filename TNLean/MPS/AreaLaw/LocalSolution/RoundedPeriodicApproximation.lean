@@ -13,6 +13,7 @@ public import TNLean.MPS.AreaLaw.LocalSolution.HierarchyNesting
 import TNLean.MPS.AreaLaw.LocalSolution.PeriodicChainApproximation
 import QICLean.Algebra.Hermitian.HermitianPartSum
 import TNLean.MPS.AreaLaw.LocalSolution.FiniteHierarchyApproximation
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # The quadratic logarithmic hierarchy on an arbitrary periodic chain

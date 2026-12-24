@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.Tensor.Defs
 public import QICLean.Channel.Irreducible.InvariantProjection
 import QICLean.Channel.FixedPoint.Algebra.Algebra
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Invariant-projector closure

@@ -10,6 +10,7 @@ public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointSu
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointOpenKernel
 import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointProjectorComparison
+import QICLean.ManyBody.Hamiltonian.KernelGap
 
 /-!
 # Finite-window gap continuity for the actual mixed interaction

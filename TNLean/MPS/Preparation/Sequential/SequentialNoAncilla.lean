@@ -8,6 +8,7 @@ module
 public import QICLean.ManyBody.Sites.Placement.PlaceAlong
 public import TNLean.MPS.Preparation.Sequential.Sequential
 import QICLean.Circuit.Gate.PartialIsometryDilation
+import QICLean.Algebra.Word.OrderedProduct
 
 /-!
 # Sequential generation without an ancilla

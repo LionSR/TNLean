@@ -13,6 +13,7 @@ import TNLean.MPS.MPDO.CyclicActiveSector.SelectedFixedProductSectorVisibility
 import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportSALTransport
 import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveThreeBoundaryTrace
 import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 
 /-!
 # Coefficients of adjacent cyclic-active suffix marginals

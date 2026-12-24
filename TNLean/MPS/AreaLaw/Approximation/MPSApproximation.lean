@@ -11,6 +11,8 @@ import QICLean.Analysis.Norm.UnitNormalizationDistance
 import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
 import QICLean.Algebra.Hermitian.HermitianPartSum
 import TNLean.MPS.Tensor.VaryingBond.SequentialTruncation
+import QICLean.Algebra.Combinatorics.FinSum
+import QICLean.ManyBody.Entropy.SupportedMarginalTails
 
 /-!
 # Polynomial matrix product state approximation on a chain

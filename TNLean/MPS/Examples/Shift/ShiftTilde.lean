@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.Shift.Shift
+public import QICLean.Algebra.Kronecker.PiKronecker
 import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
 import TNLean.MPS.MPU.CanonicalForm.PhysicalAncillaLeftMul
 

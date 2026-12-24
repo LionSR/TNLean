@@ -14,6 +14,8 @@ import QICLean.Algebra.Kronecker.PiKroneckerProducts
 import QICLean.ManyBody.Hamiltonian.FrustrationFree
 import QICLean.ManyBody.Hamiltonian.Martingale.AbstractCriterion
 import TNLean.MPS.Symmetry.FixedPoint.BondProductParentHamiltonian
+import QICLean.Analysis.Projection.Geometry
+import QICLean.Analysis.Projection.MatrixStarProjection
 
 /-!
 # Spectral gaps for sector-decomposed bond interactions

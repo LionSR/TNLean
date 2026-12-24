@@ -10,6 +10,8 @@ public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ConstantRank
 import QICLean.Channel.Gluing.BoundaryDensitySelection
 import QICLean.ManyBody.Hamiltonian.Chain.GapUpperBound
 import QICLean.ManyBody.Hamiltonian.Chain.RangeOne
+import QICLean.Analysis.Isometry.IsometricDomainExtension
+import QICLean.Analysis.Projection.PhaseError
 
 /-!
 # A minimizing boundary state and its leading vector

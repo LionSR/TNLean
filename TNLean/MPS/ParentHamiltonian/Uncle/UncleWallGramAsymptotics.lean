@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.ParentHamiltonian.Uncle.UncleWallGram
 import QICLean.Spectral.Radius.PowerDecay
 import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 
 /-!
 # The linear limiting coefficient of a moving wall

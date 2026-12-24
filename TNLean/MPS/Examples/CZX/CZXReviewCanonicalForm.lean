@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Examples.CZX.CZXReviewTensor
 public import TNLean.MPS.Examples.CZX.CZXSquare
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
 import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
 import TNLean.MPS.Operator.PairAlphabet
 

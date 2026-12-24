@@ -7,7 +7,9 @@ module
 
 public import TNLean.MPS.FundamentalTheorem.Compression.LabelledFlag
 public import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
+public import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Two multi-block reductions with the same flag

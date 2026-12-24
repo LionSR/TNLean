@@ -7,7 +7,9 @@ module
 
 public import TNLean.MPS.Tensor.Overlap
 public import TNLean.MPS.Operator.Defs
+public import Mathlib.Analysis.Matrix.Normed
 import TNLean.MPS.Operator.PairAlphabet
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # The pair-alphabet overlap identity for an MPO tensor

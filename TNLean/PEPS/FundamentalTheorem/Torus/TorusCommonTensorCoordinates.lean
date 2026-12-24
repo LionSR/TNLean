@@ -7,6 +7,8 @@ module
 
 public import TNLean.PEPS.FundamentalTheorem.Torus.TorusStateTranslationInvariant
 public import TNLean.PEPS.Tensor.Network.VirtualInsertion
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 import TNLean.PEPS.Graph.Torus.TorusSingletonRegion
 import TNLean.PEPS.FundamentalTheorem.Injective.FundamentalTheorem
 

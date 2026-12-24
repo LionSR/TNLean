@@ -8,6 +8,8 @@ module
 public import QICLean.Algebra.Kronecker.CommutingDecomposition
 public import QICLean.ManyBody.Sites.Subregion
 public import Mathlib.Analysis.CStarAlgebra.CStarMatrix
+public import QICLean.Algebra.Matrix.KroneckerEmbed
+import Mathlib.Analysis.CStarAlgebra.Hom
 
 /-!
 # Finite-region local observable algebras for general spin systems

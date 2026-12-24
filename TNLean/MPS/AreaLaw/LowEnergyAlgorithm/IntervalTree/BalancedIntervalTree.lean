@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.AdjacentIntervalMerge
+public import QICLean.ManyBody.Sites.Lattice.Chain
 
 /-!
 # Balanced recursive interval spaces

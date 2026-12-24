@@ -12,6 +12,7 @@ import TNLean.MPS.ParentHamiltonian.Continuity.PeriodicShortGapContinuity
 import TNLean.Algebra.InstanceShortcuts
 import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceMapContinuity
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import QICLean.ManyBody.Hamiltonian.KernelGap
 
 /-!
 # Continuity of periodic ground spaces for several normal blocks

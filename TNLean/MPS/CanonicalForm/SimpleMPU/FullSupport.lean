@@ -12,6 +12,7 @@ public import TNLean.MPS.CanonicalForm.SimpleMPU.TransferMatrix
 public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
 import QICLean.Kraus.BlockingTransfer
+import QICLean.Kraus.Transfer
 
 /-!
 # Full-support CPSV canonical forms

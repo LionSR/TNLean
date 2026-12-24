@@ -13,6 +13,9 @@ import QICLean.Spectral.Gap.IsometricGapTransfer
 import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointReducingSectors
 import TNLean.MPS.Tensor.Gauge.JointOneSiteSpan
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.Spectral.Gap.EigenvalueGap
+import QICLean.Spectral.Gap.IsometricConjugationGap
 
 /-!
 # Uniform open-chain endpoint gaps for the arbitrary-alphabet joint mixed path

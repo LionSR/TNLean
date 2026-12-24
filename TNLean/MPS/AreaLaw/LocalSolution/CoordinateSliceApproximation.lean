@@ -10,6 +10,7 @@ public import TNLean.MPS.AreaLaw.LocalSolution.FiniteHierarchyEdges
 public import TNLean.MPS.AreaLaw.LocalSolution.HierarchyApproximation
 public import TNLean.MPS.AreaLaw.LocalSolution.HierarchyNesting
 import TNLean.MPS.AreaLaw.LocalSolution.FiniteHierarchyApproximation
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # The coordinate-slice approximation from physical local terms

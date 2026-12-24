@@ -7,6 +7,8 @@ module
 
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.ALVVQuery
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLDTreeParameters
+import Mathlib.Analysis.Complex.ExponentialBounds
+import QICLean.Analysis.Parameter.ViableNodeSamplingParameters
 
 /-!
 # Constant word-length power and uniform basis log-bound envelopes for the ALVV merge tree

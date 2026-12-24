@@ -9,6 +9,7 @@ public import TNLean.Network.DistributedContraction.DistributedOperatorContracti
 public import QICLean.Analysis.Real.SampleCount
 public import QICLean.Circuit.Party.Compression.PartialExpansion.Choices
 public import QICLean.Circuit.Party.Original.Density
+public import QICLean.Circuit.Party.Effect.Resources
 import QICLean.Circuit.Party.Compression.PartialExpansion.CorrectedCost
 import QICLean.Circuit.Party.Compression.GateExpansion.ReplacementBounds
 import TNLean.Network.DistributedContraction.SourceNetworkDimensions

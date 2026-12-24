@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.Tensor.VaryingBond.VaryingBondOBC
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 import QICLean.Circuit.Gate.PartialIsometryDilation
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Isometric open-boundary chains by successive decompositions

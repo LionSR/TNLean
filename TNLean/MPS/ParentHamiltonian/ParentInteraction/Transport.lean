@@ -11,6 +11,8 @@ public import QICLean.ManyBody.Hamiltonian.FrustrationFree
 public import TNLean.MPS.Tensor.Overlap
 import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.CyclicWindowPermutation
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import QICLean.Analysis.Projection.MatrixStarProjection
 
 /-!
 # Cyclic restrictions, the local parent interaction and the parent interaction on the ring

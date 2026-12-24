@@ -10,6 +10,7 @@ public import TNLean.PEPS.Injectivity.Charge.RegularPhysicalChargePairCreation
 import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleGlobalFluxMove
 import TNLean.PEPS.Injectivity.Charge.RegularTwistedStateNonzero
 import TNLean.PEPS.Injectivity.Regular.RegularCoherentGlobalTransport
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Preparing a literal correlated charge pair in the closed contraction

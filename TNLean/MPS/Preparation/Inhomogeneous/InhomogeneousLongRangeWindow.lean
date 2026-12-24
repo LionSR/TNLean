@@ -11,6 +11,10 @@ public import QICLean.Channel.Choi.Rectangular
 import QICLean.Analysis.Real.GeometricOrderPolynomialBound
 import TNLean.MPS.Preparation.Inhomogeneous.WindowMixing
 import TNLean.Algebra.InstanceShortcuts
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.Channel.KrausMap.KrausRepresentation
+import QICLean.Kraus.Transfer
 
 /-!
 # Local fixed-window criterion and concrete witness for inhomogeneous long-range MPS

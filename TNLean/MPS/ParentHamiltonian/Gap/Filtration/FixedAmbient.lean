@@ -12,6 +12,11 @@ import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
 import QICLean.ManyBody.Hamiltonian.Martingale.AbstractCriterion
 import QICLean.Analysis.Projection.CommutingProjectionProduct
 import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.Spectral.Gap.EigenvalueGap
+import QICLean.Spectral.Gap.PositiveComparisonGap
 
 /-!
 # Fixed-ambient open-chain ground projections

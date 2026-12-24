@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.AreaLaw.ViableSet.SuccessiveTrimming
 public import TNLean.MPS.AreaLaw.ViableSet.CollectiveTrimming
 import TNLean.MPS.AreaLaw.ViableSet.LeftColumns
+import QICLean.Analysis.Projection.PhaseError
 
 /-!
 # Bond trimming of a finite left family

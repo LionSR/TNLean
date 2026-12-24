@@ -8,6 +8,8 @@ module
 public import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
 public import TNLean.MPS.FundamentalTheorem.WordModule.WordModule
 public import TNLean.MPS.Operator.Fusion.ZipperUniqueness
+public import Mathlib.Analysis.Complex.Norm
+public import Mathlib.LinearAlgebra.UnitaryGroup
 import TNLean.MPS.FundamentalTheorem.Compression.UniquenessBlocks
 import TNLean.MPS.FundamentalTheorem.Arbitrary.ArbitraryTensor
 import TNLean.MPS.FundamentalTheorem.Arbitrary.Basic
@@ -17,6 +19,7 @@ import QICLean.Channel.Irreducible.AdjointFamily
 import QICLean.Kraus.IrreducibleAction
 import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
 import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
+import Mathlib.LinearAlgebra.FreeModule.PID
 
 /-!
 # Completely reducible tensors and unitary gauges

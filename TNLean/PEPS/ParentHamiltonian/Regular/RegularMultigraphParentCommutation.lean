@@ -15,6 +15,7 @@ import QICLean.Representation.Twirl.FiniteGroupUnitaryAverage
 import QICLean.Algebra.Matrix.MonomialMatrix
 import QICLean.Algebra.MonoidAux
 import QICLean.ManyBody.Sites.Placement.RegionPlacement
+import QICLean.Analysis.Projection.IsometricProjectorTransport
 
 /-!
 # Commuting parent Hamiltonians of G-isometric PEPS on finite directed multigraphs

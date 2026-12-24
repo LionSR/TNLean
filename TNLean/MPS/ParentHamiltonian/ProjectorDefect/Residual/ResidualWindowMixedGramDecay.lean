@@ -12,6 +12,7 @@ import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowOverl
 import QICLean.Kraus.BlockingTransfer
 import TNLean.MPS.ParentHamiltonian.BoundaryMap.GramConvergence
 import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowGram
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # A uniform bound for the virtual prefix map

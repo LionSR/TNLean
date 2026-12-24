@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.Examples.KitaevChain.Bosonic
 import QICLean.Analysis.Real.ComplexSqrt
 import QICLean.Representation.ZMod2Representation
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Fermionic `ℤ₂`-graded matrix product states and the Kitaev chain

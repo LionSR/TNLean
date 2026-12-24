@@ -10,6 +10,8 @@ import QICLean.Algebra.Combinatorics.FinSumPermutation
 import QICLean.Channel.Positive.PositiveConditionalExpectation
 import QICLean.Channel.Schwarz.Closure
 import TNLean.Algebra.InstanceShortcuts
+import QICLean.Analysis.Optimization.SemidefiniteProgram
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Faithfulness and finite MPS support

@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Tensor.Physical.PhysicalRotation
 public import QICLean.Kraus.MixedMap.Basic
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Physical matrices of matrix product tensors

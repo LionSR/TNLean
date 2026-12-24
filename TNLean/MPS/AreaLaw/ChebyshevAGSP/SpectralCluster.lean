@@ -8,6 +8,9 @@ module
 public import TNLean.MPS.AreaLaw.ChebyshevAGSP.Normalization
 import QICLean.Spectral.Filter.Gaussian.SpectralGap
 import QICLean.Spectral.LowEnergy.Cluster
+import QICLean.Spectral.Eigenvalue.GlobalGap
+import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 
 /-!
 # The actual low spectral cluster of the two exterior truncations

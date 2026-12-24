@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Preparation.Circuit.SparseRegisterPadding
 import QICLean.Circuit.Compile.ChainUniversality
+import QICLean.Circuit.Model.UnitaryPlacement
 
 /-!
 # Constant-depth coherent GHZ preparation on sparse registers

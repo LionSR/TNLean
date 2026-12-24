@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
 public import QICLean.Kraus.PrimitiveFixedPoint.Basic
 public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceGram
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import TNLean.Algebra.InstanceShortcuts
 
 /-!

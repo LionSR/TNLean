@@ -12,6 +12,8 @@ import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTDirectSumBasis
 import TNLean.MPS.RFP.PhysicalObservableRealization
 import QICLean.Algebra.Combinatorics.FinSumPermutation
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Converse from zero correlation length to a renormalization fixed point

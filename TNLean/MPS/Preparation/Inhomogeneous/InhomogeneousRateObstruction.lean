@@ -11,6 +11,9 @@ import QICLean.Analysis.Isometry.UnitaryExpectation
 import QICLean.Circuit.Model.UnitaryRing
 import QICLean.Circuit.Protocol.WeightedGHZ
 import TNLean.MPS.Preparation.Circuit.StateApproximationError
+import Mathlib.Topology.GDelta.MetrizableSpace
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.ManyBody.Sites.Lattice.Ring
 
 /-!
 # Rate obstruction for inhomogeneous matrix product state preparation

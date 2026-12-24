@@ -7,6 +7,7 @@ module
 
 public import TNLean.Network.SampledApproximation.UniformApproximateSampledNetwork
 public import QICLean.Circuit.Party.Compression.GateExpansion.MessageGateLists
+public import QICLean.Circuit.Party.Effect.Resources
 import QICLean.Analysis.Real.ExplicitThresholds
 import TNLean.Network.SampledApproximation.ActualNetworkResourceCoupling
 

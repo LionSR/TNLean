@@ -15,6 +15,10 @@ import TNLean.MPS.FundamentalTheorem.Refinement.QutritRootRank
 import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedStepTwo
 import TNLean.MPS.FundamentalTheorem.Refinement.RectRankTwoCompression
 import Mathlib.LinearAlgebra.Matrix.Rank
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.LinearAlgebra.Dimension.Localization
+import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
+import Mathlib.Tactic.LinearCombination
 
 /-!
 # Full `HasWordExpansion` for all irreducible subspaces of `M_4(ℂ)`

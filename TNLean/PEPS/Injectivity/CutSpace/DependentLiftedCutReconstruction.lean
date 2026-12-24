@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.Injectivity.CutSpace.DependentLiftedCut
 import QICLean.Algebra.Kronecker.PiKroneckerRange
+import Mathlib.LinearAlgebra.FreeModule.PID
 
 /-!
 # Recovering closed tensors from lifted regional contractions

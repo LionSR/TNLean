@@ -10,6 +10,8 @@ import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepLocalCircuits
 import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepGeometry
 import QICLean.Analysis.Real.ExplicitThresholds
 import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolTerminalWord
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 
 /-!
 # Physical preparation by a logarithmic-width chain sweep

@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.Tensor.Physical.PhysicalRotation
 public import QICLean.Kraus.BlockedConfiguration
 public import QICLean.Kraus.Blocking
+public import QICLean.Algebra.Kronecker.PiKronecker
 import QICLean.Kraus.BlockingTransfer
 
 /-!

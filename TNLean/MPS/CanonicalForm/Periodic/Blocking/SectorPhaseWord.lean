@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.CanonicalForm.Periodic.Blocking.StepOrbitSectors
 import Mathlib.Analysis.Complex.Circle
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Products of cyclically rephased tensor letters

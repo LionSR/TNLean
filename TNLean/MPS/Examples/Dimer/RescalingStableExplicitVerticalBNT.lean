@@ -14,6 +14,7 @@ import TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFPViaTS
 import QICLean.Algebra.Matrix.MatrixSingleSpan
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+import QICLean.Kraus.Transfer
 
 /-!
 # Explicit vertical BNT clause for the rescaling-stable example

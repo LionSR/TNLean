@@ -13,6 +13,10 @@ import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
 import QICLean.Analysis.Norm.UnitNormalizationDistance
 import QICLean.Channel.Choi.OperatorNormFrobenius
 import TNLean.MPS.Tensor.Physical.BlockingTransfer
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Analysis.FunctionalCalculus.SqrtLipschitz
+import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.Spectral.Radius.PowerDecay
 
 /-!
 # The positive part of a direct sum of blocks with overlapping states

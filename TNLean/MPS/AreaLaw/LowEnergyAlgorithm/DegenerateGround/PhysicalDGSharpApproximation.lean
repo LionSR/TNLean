@@ -7,6 +7,9 @@ module
 
 public import QICLean.ManyBody.Entropy.Cut.RightLocalLift
 public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+public import QICLean.Analysis.Order.LowEnergyPerturbation
+public import QICLean.Analysis.TraceNorm.TraceDistance
+public import QICLean.ManyBody.Hamiltonian.Models
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.SharpApproximationParameters
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGViability
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.IndependentPhysicalDGPower
@@ -14,6 +17,7 @@ import QICLean.Channel.Schmidt.ViableSubspaceSchmidtRank
 import TNLean.MPS.Tensor.OpenMPS.NormalizedSequentialApproximation
 import QICLean.Analysis.Real.LogRankRounding
 import QICLean.Spectral.LowEnergy.Coordinates
+import QICLean.Analysis.TraceNorm.PureStateTraceDistance
 
 /-!
 # The explicit sharp logarithmic-rank estimate

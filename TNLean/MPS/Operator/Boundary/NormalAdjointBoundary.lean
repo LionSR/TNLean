@@ -10,6 +10,8 @@ public import TNLean.MPS.Operator.Product.PhysicalAdjoint
 import TNLean.MPS.Transfer.ReductionExistence
 import TNLean.MPS.Operator.Periodic.BondSimilarity
 import TNLean.MPS.Operator.PairAlphabet
+import Mathlib.LinearAlgebra.Matrix.InvariantBasisNumber
+import Mathlib.RingTheory.FiniteType
 
 /-!
 # Arbitrary-boundary adjoints from normal periodic dual blocks

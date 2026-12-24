@@ -12,6 +12,9 @@ import TNLean.MPS.ParentHamiltonian.Uncle.UnclePrimitiveTransfer
 import TNLean.MPS.ParentHamiltonian.Uncle.UncleWallGramBounds
 import QICLean.Channel.Choi.OperatorNormFrobenius
 import TNLean.Algebra.InstanceShortcuts
+import QICLean.Analysis.TraceInequality.TraceMulBound
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Schwarz.RussoDye
 
 /-!
 # The exact finite transfer contraction of a two-wall trial

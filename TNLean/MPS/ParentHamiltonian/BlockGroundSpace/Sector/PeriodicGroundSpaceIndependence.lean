@@ -20,6 +20,7 @@ import TNLean.Algebra.InstanceShortcuts
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGroundSpace
 import TNLean.MPS.ParentHamiltonian.BoundaryMap.GramInverseConvergence
 import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 
 /-!
 # Bounded lifts from finitely many subspaces

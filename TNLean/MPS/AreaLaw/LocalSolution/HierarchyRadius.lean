@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.AreaLaw.LocalSolution.HierarchyConstruction
 public import QICLean.Spectral.LowEnergy.HierarchyEnergy
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Quantitative radii in the hierarchical construction

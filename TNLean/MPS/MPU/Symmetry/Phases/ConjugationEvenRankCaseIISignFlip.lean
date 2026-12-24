@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationEvenRankCaseISignFlip
 public import QICLean.Analysis.Isometry.ConjugationCovariantGauge
+public import QICLean.Algebra.Kronecker.PiKronecker
 import QICLean.Analysis.Topology.OrthogonalGroupJoined
 import TNLean.MPS.MPU.CanonicalForm.ReducedCanonicalRepresentative
 import TNLean.MPS.MPU.Symmetry.Phases.SameMPOSetReduction

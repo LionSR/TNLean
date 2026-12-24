@@ -7,6 +7,8 @@ module
 
 public import TNLean.MPS.Examples.Fibonacci.FibonacciAnomaly
 public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.Dimension
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 
 /-!
 # The Perron–Frobenius dimensions of the Fibonacci fusion ring

@@ -11,6 +11,7 @@ public import TNLean.MPS.Operator.Product.BlockOp
 public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
 import QICLean.Algebra.Hermitian.MatrixScalarIdentity
 import TNLean.MPS.Operator.PairAlphabet
+import Mathlib.Topology.GDelta.MetrizableSpace
 
 /-!
 # Unequal repeated-copy weights obstruct the printed fixed-point implication

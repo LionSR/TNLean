@@ -11,6 +11,7 @@ public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
 import TNLean.MPS.Examples.AKLT.AKLTOpenBoundary
 import TNLean.MPS.Examples.AKLT.AKLTPolynomialHamiltonian
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.ShiftedParentHamiltonian
+import QICLean.Analysis.Order.PosSemidefCommute
 
 /-!
 # The open bilinear-biquadratic AKLT Hamiltonian

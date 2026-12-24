@@ -11,6 +11,8 @@ public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointEx
 import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 import TNLean.MPS.ParentHamiltonian.Interaction.PeriodicInteractionSections
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointRestriction
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.Spectral.Gap.WeightedPositiveKernel
 
 /-!
 # Exact open-chain kernels of the extended mixed interaction

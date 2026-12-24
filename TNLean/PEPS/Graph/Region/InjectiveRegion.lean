@@ -8,6 +8,7 @@ module
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Order.Sym2
 public import TNLean.PEPS.Graph.Region.EdgeMapSubgraph
+import Mathlib.Tactic.FinCases
 
 /-!
 # Region decompositions for PEPS injectivity arguments

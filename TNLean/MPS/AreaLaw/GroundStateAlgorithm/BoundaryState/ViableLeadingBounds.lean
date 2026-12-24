@@ -13,6 +13,11 @@ import QICLean.Spectral.LowEnergy.HierarchyLevels
 import QICLean.Analysis.Isometry.UnitaryMulVecInner
 import QICLean.ManyBody.Hamiltonian.Chain.GapUpperBound
 import QICLean.ManyBody.Hamiltonian.Chain.RangeOne
+import QICLean.Analysis.Isometry.IsometricDomainExtension
+import QICLean.Analysis.Norm.KroneckerOperatorNorm
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Every minimizing boundary state and its top eigenvector

@@ -11,6 +11,7 @@ public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
 import TNLean.MPS.FundamentalTheorem.Compression.Splitting
 import TNLean.MPS.FundamentalTheorem.Compression.ProjectorWeightedSum
 import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Stationary splitting in the asymmetric fundamental theorem

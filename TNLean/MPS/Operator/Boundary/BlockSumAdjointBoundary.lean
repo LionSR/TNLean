@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Operator.Boundary.BlockBoundarySelector
 public import TNLean.MPS.Operator.Boundary.NormalAdjointBoundary
+public import QICLean.Algebra.Matrix.MatrixTracePairing
 import TNLean.MPS.Tensor.DirectSum.BoundaryDecomposition
 
 /-!

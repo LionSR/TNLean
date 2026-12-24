@@ -6,8 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.QCA.QuasiLocal.QuasiLocal
+public import QICLean.Algebra.Matrix.KroneckerEmbed
 import QICLean.Algebra.Kronecker.SupportAlgebraCommutant
 import TNLean.QCA.SupportAlgebra.GNVWRegroupingEquiv
+import Mathlib.Analysis.CStarAlgebra.Hom
+import Mathlib.RingTheory.SimpleRing.Congr
 
 /-!
 # Stacked-chain embeddings for spin chains

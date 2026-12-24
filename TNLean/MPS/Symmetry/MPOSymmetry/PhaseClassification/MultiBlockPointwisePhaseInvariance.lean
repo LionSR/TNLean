@@ -25,6 +25,8 @@ import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
 import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
 import TNLean.Tactic.MatrixReciprocalSmul
 import Mathlib.Data.Nat.Nth
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Schwarz.RussoDye
 
 /-!
 # Multi-block varying-bond pointwise-normal phase invariance

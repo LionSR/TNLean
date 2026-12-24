@@ -13,6 +13,7 @@ import TNLean.MPS.Examples.Shift.ShiftBlockedIndex
 import TNLean.MPS.MPU.Index.RepresentativeIndexTensorProduct
 import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
 import TNLean.MPS.Transfer.Scaling
+import QICLean.Kraus.Transfer
 
 /-!
 # Public indices of the shift examples

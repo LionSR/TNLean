@@ -8,6 +8,7 @@ module
 public import TNLean.PEPS.Approximation.Local.RectanglePaths
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import TNLean.PEPS.Approximation.Local.AssembledWindows
+public import QICLean.Analysis.Norm.SchattenNorm
 import TNLean.PEPS.Graph.Region.SquareLatticeConnectivity
 import TNLean.PEPS.Approximation.Local.WindowParameters
 

@@ -9,6 +9,7 @@ public import TNLean.MPS.Tensor.Overlap
 public import TNLean.MPS.Tensor.Physical.BlockedPolar
 public import TNLean.MPS.Transfer.Correlation.Correlations
 public import TNLean.MPS.Transfer.RenormalizationFixedPoint.FixedPointPairState
+public import QICLean.Channel.TransferMatrix.Basic
 import QICLean.Analysis.Norm.IdempotentTracePerturbation
 import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
 import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace

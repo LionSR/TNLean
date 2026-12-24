@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoExcitedSpectrum
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Canonical plaquette-projector no-go theorems for `2 × 2` regular PEPS renormalization

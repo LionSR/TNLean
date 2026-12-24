@@ -8,6 +8,7 @@ module
 public import TNLean.PEPS.FundamentalTheorem.Injective.GaugeAction
 public import TNLean.PEPS.FundamentalTheorem.Injective.TwoBlockTensor
 public import TNLean.PEPS.Tensor.Region.VertexComplement
+public import Mathlib.LinearAlgebra.Matrix.Reindex
 import TNLean.PEPS.Injectivity.Region.VertexComplementInjective
 
 /-!

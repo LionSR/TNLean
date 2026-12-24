@@ -9,6 +9,7 @@ public import QICLean.Probability.Haar.VariableRankSampleProjection
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalFamilyTrimmingIteration
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalFamilyTrimmingMeasurable
 import QICLean.Analysis.Parameter.ViableNodeParameters
+import QICLean.Probability.Measurable.ViableSubspaceTensorProjectionMeasurable
 
 /-!
 # A Borel canonical sample followed by the literal interleaved iteration

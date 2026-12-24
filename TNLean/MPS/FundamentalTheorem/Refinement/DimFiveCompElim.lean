@@ -13,6 +13,7 @@ import TNLean.MPS.FundamentalTheorem.Refinement.LowDimWordExpansion
 import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import TNLean.MPS.FundamentalTheorem.Refinement.MultiThreeBlockRootRank
 import TNLean.MPS.FundamentalTheorem.Refinement.RectRankTwoCompression
+import Mathlib.LinearAlgebra.Dimension.Localization
 
 /-!
 # Transpose Power Compatibility and Compression Elimination at Dimension Five

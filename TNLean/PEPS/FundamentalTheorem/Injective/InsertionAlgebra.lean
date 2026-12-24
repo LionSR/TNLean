@@ -6,6 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.FundamentalTheorem.Injective.InsertionRealization
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.Reindex
 import TNLean.PEPS.Tensor.Network.IdentityInsertion
 import TNLean.PEPS.FundamentalTheorem.Injective.InsertionCoefficientRealization
 

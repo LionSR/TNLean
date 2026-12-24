@@ -7,7 +7,10 @@ module
 
 public import QICLean.Algebra.MatrixAlgebra.BlockPermutation
 public import Mathlib.RingTheory.SimpleRing.Matrix
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 import QICLean.Algebra.MatrixAlgebra.SkolemNoether
+import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 /-!
 # Decomposition of algebra automorphisms of products of matrix algebras

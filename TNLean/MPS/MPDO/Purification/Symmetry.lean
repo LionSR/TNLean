@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Operator.Fusion.DensityOperatorSymmetry
 public import TNLean.MPS.Operator.Periodic.LPDO
+public import QICLean.Algebra.Kronecker.PiKronecker
 import TNLean.MPS.MPDO.Purification.LocalPurificationRFP
 import TNLean.MPS.Transfer.Spectrum.GaugePhase
 import QICLean.Algebra.Matrix.MatrixCongruence

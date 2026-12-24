@@ -8,6 +8,8 @@ module
 public import Mathlib.LinearAlgebra.Matrix.Irreducible.Defs
 public import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorDirectedCut
 public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorSupportRecurrence
+public import Mathlib.Analysis.Complex.Order
+public import Mathlib.LinearAlgebra.Matrix.PosDef
 import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import QICLean.Algebra.PerronFrobenius.Idempotent
 import QICLean.Algebra.Matrix.MatrixTracePairing

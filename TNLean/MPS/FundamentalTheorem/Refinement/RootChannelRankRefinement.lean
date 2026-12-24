@@ -12,6 +12,9 @@ public import TNLean.MPS.FundamentalTheorem.Refinement.Defs
 import QICLean.Channel.PSDConeAutomorphism.IrreduciblePositiveRoot
 import QICLean.Channel.PSDConeAutomorphism.PositivePencilBoundary
 import TNLean.MPS.FundamentalTheorem.Refinement.RefinableOfDivisible
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.PSDConeAutomorphism.InjectivePositiveMapRank
+import QICLean.Channel.PSDConeAutomorphism.UnitalChannelRank
 
 /-!
 # Tensor refinement from channel-root rank bounds and face perturbations

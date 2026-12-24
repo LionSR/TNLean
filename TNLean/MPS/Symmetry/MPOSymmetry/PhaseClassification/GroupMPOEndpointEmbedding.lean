@@ -17,6 +17,7 @@ import TNLean.MPS.Operator.ActionTensorReduction
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.ActionLMatrixGaugeEquiv
 import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
 import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Exact finite-group MPO endpoints and fusion-compatible embeddings

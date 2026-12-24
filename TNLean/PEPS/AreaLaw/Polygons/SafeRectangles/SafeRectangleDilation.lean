@@ -12,6 +12,7 @@ import QICLean.ManyBody.Entropy.Template.CappedDyadicEntropyCover
 import QICLean.ManyBody.Sites.Template.RectangleShellCounts
 import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.InitialBoxEstimate
 import QICLean.ManyBody.Entropy.Template.TemplateEntropy
+import QICLean.ManyBody.Entropy.RegionEntropy
 
 /-!
 # Safety inside a dilated parent rectangle

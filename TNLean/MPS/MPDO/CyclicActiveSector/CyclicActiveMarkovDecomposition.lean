@@ -16,6 +16,7 @@ import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportSALTransport
 import TNLean.MPS.MPDO.CyclicActiveSector.SelectedFixedProductSectorVisibility
 import TNLean.MPS.Operator.PhysicalSector.InverseMapActiveSectorRecurrence
 import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
+import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
 
 /-!
 # Hayashi decomposition in cyclic-active coordinates

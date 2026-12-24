@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.DyadicScales
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Uniform separation of the three dyadic scales

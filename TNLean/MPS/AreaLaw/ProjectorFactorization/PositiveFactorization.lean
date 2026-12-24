@@ -9,6 +9,7 @@ public import QICLean.ManyBody.Sites.Lattice.Chain
 public import QICLean.ManyBody.Sites.Support
 import QICLean.Analysis.Projection.HermitianFactorRepair
 import QICLean.Analysis.Projection.MatrixStarProjection
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # The positive version of Hastings' approximate factorization

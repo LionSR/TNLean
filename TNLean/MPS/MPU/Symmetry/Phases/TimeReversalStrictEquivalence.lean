@@ -12,6 +12,7 @@ import TNLean.MPS.MPU.Symmetry.Phases.TimeReversalSignInvariance
 import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
 import TNLean.MPS.MPU.CanonicalForm.ReducedCanonicalRepresentative
 import TNLean.MPS.MPU.Symmetry.TimeReversal.CanonicalTwistedTransfer
+import Mathlib.Topology.GDelta.MetrizableSpace
 
 /-!
 # The time-reversal signs are invariants of strict equivalence

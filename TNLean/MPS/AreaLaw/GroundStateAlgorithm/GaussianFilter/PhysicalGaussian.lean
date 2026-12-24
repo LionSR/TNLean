@@ -10,6 +10,7 @@ public import QICLean.Spectral.Filter.Gaussian.Quadrature
 import QICLean.Algebra.Hermitian.HermitianPartSum
 import QICLean.Analysis.Norm.MatrixOperatorSpace
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.BlockProductBonds
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
 /-!
 # Finite Gaussian approximation from the original positive interactions

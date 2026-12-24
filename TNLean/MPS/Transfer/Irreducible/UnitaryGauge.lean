@@ -7,10 +7,14 @@ module
 
 public import TNLean.MPS.Tensor.Defs
 public import QICLean.Channel.Irreducible.InvariantProjection
+public import Mathlib.LinearAlgebra.UnitaryGroup
 import QICLean.Algebra.Unitary.MatrixGramUnitary
 import QICLean.Channel.Irreducible.CollatzWielandt
 import QICLean.Kraus.Transfer
 import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
+import QICLean.Channel.Irreducible.AdjointFamily
+import QICLean.Channel.Irreducible.Growth.KernelDescent
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Unitary gauges for left-canonical irreducible tensors

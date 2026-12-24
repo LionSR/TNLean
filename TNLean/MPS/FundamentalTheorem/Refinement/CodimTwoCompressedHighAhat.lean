@@ -11,6 +11,8 @@ import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoHighAhatFull
 import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoHighAhatM
 import Mathlib.Analysis.CStarAlgebra.Classes
 import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularLowRank
+import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
+import Mathlib.LinearAlgebra.Matrix.InvariantBasisNumber
 
 /-!
 # High-`â` (`dim â(S) ∈ {m, m + 1}`) expansion for `(m, 1)`-compressed subspaces

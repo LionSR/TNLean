@@ -13,6 +13,7 @@ public import TNLean.MPS.MPU.CanonicalForm.PhysicalAncillaLeftMul
 public import TNLean.MPS.Operator.Unitary.StandardForm
 import TNLean.MPS.Examples.Shift.ShiftBlockedIndex
 import TNLean.MPS.Examples.Shift.ShiftPublicIndex
+import QICLean.Algebra.Kronecker.PiKronecker
 
 /-!
 # Source-cut identification for the unblocked and swap-transformed shift families

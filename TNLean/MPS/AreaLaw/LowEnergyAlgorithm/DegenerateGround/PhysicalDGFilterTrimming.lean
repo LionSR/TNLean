@@ -7,6 +7,8 @@ module
 
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalFilterIteration
 public import QICLean.Spectral.Eigenvalue.RitzCompression
+public import QICLean.Analysis.Order.LowEnergyPerturbation
+public import QICLean.ManyBody.Hamiltonian.Models
 import QICLean.Spectral.Filter.GroundSpaceAffineFilter
 import QICLean.Analysis.Parameter.QuantitativeFilterIteration
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalGroundReference
@@ -14,6 +16,10 @@ import QICLean.Spectral.LowEnergy.RitzGroundSpaceCloseness
 import QICLean.Analysis.Parameter.RefinementOutputPolynomialBound
 import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
 import QICLean.Spectral.LowEnergy.Coordinates
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Analysis.Norm.MatrixOperatorSpace
+import QICLean.Analysis.Parameter.ViableFilterTrimmingIteration
+import QICLean.Analysis.Parameter.ViableRefinementParameters
 
 /-!
 # The physical full-ground filter at the same root

@@ -7,6 +7,10 @@ module
 
 public import TNLean.PEPS.Approximation.EncodedFrame
 import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Analysis.Norm.MatrixL2Contraction
+import QICLean.Analysis.Norm.RootChannel
 
 /-!
 # Small-patch rewrites of encoded frames

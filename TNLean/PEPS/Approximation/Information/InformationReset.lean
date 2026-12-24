@@ -6,8 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Approximation.DoubledHamiltonian.ResetUnitary
+public import QICLean.ManyBody.Sites.Lattice.SupDistance
 import QICLean.ManyBody.Entropy.InformationReset
 import QICLean.Circuit.Geometry.Basic
+import QICLean.Analysis.Real.InformationResetScalar
 
 /-!
 # The information reset

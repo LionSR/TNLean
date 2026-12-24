@@ -11,6 +11,7 @@ import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointProjectorComparison
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointOpenKernel
 import TNLean.MPS.Symmetry.MPOSymmetry.OperatorInstances
+import QICLean.Spectral.Gap.WeightedPositiveKernel
 
 /-!
 # The actual mixed endpoint Hamiltonian in active coordinates

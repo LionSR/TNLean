@@ -7,6 +7,7 @@ module
 
 public import QICLean.Kraus.RectangularChain
 import TNLean.MPS.ParentHamiltonian.OpenBoundary.VaryingOBCIntersection
+import QICLean.Algebra.Word.OrderedProduct
 
 /-!
 # Reconstruction along a varying-bond open chain

@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockFrobeniusReciprocity
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Unit-channel scalars, multi-block zigzag identity, and pivotal matrix

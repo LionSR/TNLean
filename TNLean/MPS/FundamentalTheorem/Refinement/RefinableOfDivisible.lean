@@ -13,6 +13,11 @@ import QICLean.Channel.PSDConeAutomorphism.InjectivePositiveMapRank
 import QICLean.Kraus.Wielandt.KrausIterateChoi
 import QICLean.Algebra.Matrix.MatrixRankBaseChange
 import QICLean.Channel.KrausMap.KrausUnitaryFreedom
+import QICLean.Channel.KrausMap.CompletelyPositiveClosure
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.KrausMap.KrausRepresentation
+import QICLean.Channel.Schwarz.Closure
+import QICLean.Kraus.Transfer
 
 /-!
 # Theorem 4.1, reverse direction

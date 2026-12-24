@@ -13,6 +13,7 @@ import TNLean.MPS.ParentHamiltonian.ParentInteraction.ShiftedParentHamiltonian
 import QICLean.Algebra.Combinatorics.TupleEquiv
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
 
 /-!
 # Cluster state: stabilizer operator identities and exact spectral gap

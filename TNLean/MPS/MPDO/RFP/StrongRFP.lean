@@ -6,6 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Operator.DensityOperator.PhysicalClosure
+public import Mathlib.Analysis.Complex.Order
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.LinearAlgebra.UnitaryGroup
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 import QICLean.Algebra.Matrix.MatrixTracePairing
 

@@ -7,6 +7,8 @@ module
 
 public import TNLean.MPS.Operator.Interaction.GappedInteractionPath
 public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolPathInvariance
+public import Mathlib.LinearAlgebra.FreeModule.PID
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import TNLean.MPS.Symmetry.GroundPath.HermitianGroundLineLimit
 import TNLean.MPS.Symmetry.GroundPath.ExactGroundPathTransferClass
 import TNLean.MPS.Symmetry.GappedPath.ExactMPSPhaseGaugeInvariance
@@ -32,6 +34,7 @@ import TNLean.MPS.Transfer.Irreducible.PerronGauge
 import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
 import TNLean.Tactic.MatrixReciprocalSmul
 import Mathlib.Data.Nat.Nth
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Relative `L`-symbol path invariance along pointwise normal MPO-symmetric ground paths

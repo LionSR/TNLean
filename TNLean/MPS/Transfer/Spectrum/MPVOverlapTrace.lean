@@ -9,6 +9,7 @@ public import QICLean.Channel.TransferMatrix.Basic
 public import TNLean.MPS.Tensor.Overlap
 public import QICLean.Kraus.MixedMap.Basic
 import QICLean.Spectral.Radius.PowerDecay
+import QICLean.Analysis.Norm.MatrixOperatorSpace
 
 /-!
 # MPV overlaps as traces of mixed transfer operators

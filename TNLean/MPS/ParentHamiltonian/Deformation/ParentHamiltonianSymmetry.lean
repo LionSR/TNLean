@@ -11,6 +11,7 @@ public import TNLean.MPS.Tensor.Physical.PhysicalRotation
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.PhysicalDeformation
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 import TNLean.Algebra.InstanceShortcuts
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
 
 /-!
 # Symmetry of canonical MPS parent Hamiltonians

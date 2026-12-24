@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.MPU.Circuit.ControlledTargetQRSequence
 import TNLean.MPS.MPU.Circuit.ControlledTargetPivots
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Ordered factors in adaptive QR

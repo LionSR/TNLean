@@ -10,6 +10,7 @@ import TNLean.PEPS.AreaLaw.BirthRegions.Fans.SideSubdivision
 import TNLean.PEPS.AreaLaw.BirthRegions.Fans.SideSubdivisionMask
 import Mathlib.Analysis.Normed.Affine.AddTorsorBases
 import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # The eight open sectors of a midpoint-subdivided fan

@@ -10,6 +10,7 @@ public import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
 public import TNLean.MPS.Examples.Cluster.ClusterReview
 import TNLean.MPS.Symmetry.StringOrder.PeriodicFullRingString
 import TNLean.MPS.Examples.Cluster.ClusterPhysicalStringOrder
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 
 /-!
 # Exact periodic AKLT and cluster symmetry overlaps

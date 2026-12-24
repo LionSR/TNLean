@@ -9,6 +9,7 @@ public import QICLean.Channel.FixedPoint.MeanErgodic.FixedPointProjection
 public import TNLean.MPS.Tensor.Overlap
 public import TNLean.MPS.Transfer.ObservableTransfer
 import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Ingredients of the decaying-correlation estimate

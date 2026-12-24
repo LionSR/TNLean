@@ -9,6 +9,7 @@ public import TNLean.MPS.Operator.Unitary.Basic
 public import TNLean.MPS.Operator.Unitary.SourceCuts
 import QICLean.Algebra.Matrix.MatrixRankOfFactor
 import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
+import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 
 /-!
 # A tensor that is unitary on odd rings only

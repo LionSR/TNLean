@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.AreaLaw.SweepPreparation.ChainStageIncidence
 public import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepPath
 import QICLean.Channel.PartialTrace.ProtocolDensityError
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # The conditional chronological middle sweep

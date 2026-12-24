@@ -14,6 +14,7 @@ import TNLean.MPS.FundamentalTheorem.Refinement.QuarticRootRank
 import QICLean.Kraus.Wielandt.KrausIterateChoi
 import TNLean.MPS.FundamentalTheorem.Refinement.FaithfulBlockDecomp
 import TNLean.MPS.FundamentalTheorem.Refinement.QutritRootRank
+import QICLean.Channel.KrausMap.KrausRepresentation
 
 /-!
 # Low-rank arbitrary-dimension channel root-rank bounds

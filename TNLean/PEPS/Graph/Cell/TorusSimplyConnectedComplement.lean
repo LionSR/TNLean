@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Graph.Cell.TorusRegionRealization
+public import Mathlib.Topology.Instances.AddCircle.Defs
 import TNLean.PEPS.Graph.Cell.IntegerCellBoundaryContour
 import TNLean.PEPS.Graph.Cell.TorusComplementPathReplacement
 import TNLean.PEPS.Graph.Cell.TorusRegionExteriorCollar

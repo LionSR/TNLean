@@ -9,6 +9,7 @@ public import QICLean.Algebra.Cohomology.SymmetryParity
 public import TNLean.MPS.Tensor.Defs
 import QICLean.Algebra.Word.OrderedProduct
 import TNLean.MPS.Tensor.Words.CyclicTrace
+import Mathlib.Algebra.Algebra.Rat
 
 /-!
 # Mixed on-site, time-reversal and reflection actions

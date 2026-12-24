@@ -12,6 +12,9 @@ import TNLean.MPS.Tensor.Chain.BlockTensor
 import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
 import QICLean.Channel.KrausMap.ChoiResidual
 import QICLean.Analysis.Norm.UnitNormalizationDistance
+import QICLean.Analysis.FunctionalCalculus.SqrtLipschitz
+import QICLean.Channel.Choi.JamiolkowskiSpectrum
+import QICLean.Kraus.Transfer
 
 /-!
 # Uniform contraction along an inhomogeneous chain

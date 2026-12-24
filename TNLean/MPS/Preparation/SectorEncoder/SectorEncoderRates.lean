@@ -22,6 +22,7 @@ import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
 import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
 import TNLean.MPS.Preparation.BlockSum.OrthogonalBlockSum
 import TNLean.MPS.Preparation.BlockSum.OverlappingBlockOverlap
+import QICLean.Analysis.Isometry.FramePerturbation
 
 /-!
 # Phase-sensitive rates for complete sector encoders

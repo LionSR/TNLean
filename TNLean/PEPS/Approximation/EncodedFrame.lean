@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.Approximation.HoleEncoder
 import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Analysis.Norm.MatrixL2Contraction
 
 /-!
 # Encoded frames

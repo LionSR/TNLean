@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Operator.Boundary.WeakHopfRepresentation
 public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
+public import QICLean.Algebra.Kronecker.PiKronecker
 import TNLean.MPS.Operator.Boundary.BoundaryClosedness
 import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
 import QICLean.Algebra.Kronecker.PiKroneckerProducts

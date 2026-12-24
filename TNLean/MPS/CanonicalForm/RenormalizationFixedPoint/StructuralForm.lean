@@ -10,6 +10,8 @@ public import Mathlib.LinearAlgebra.Matrix.IsDiag
 public import QICLean.Channel.FixedPoint.MeanErgodic.FixedPointProjection
 import QICLean.Kraus.PrimitiveFixedPoint.FromPeripheral
 import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Kraus.Transfer
 
 /-!
 # Structural form of RFP tensors

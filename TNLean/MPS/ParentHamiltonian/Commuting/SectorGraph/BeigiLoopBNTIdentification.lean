@@ -20,6 +20,7 @@ import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.StructuralForm
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
 import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
+import QICLean.Analysis.Order.ComplexPhasePositivity
 
 /-!
 # Identification of Beigi loop sectors with normal tensors

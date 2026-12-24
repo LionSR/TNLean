@@ -8,6 +8,8 @@ module
 public import TNLean.PEPS.Tensor.Network.Defs
 public import QICLean.Analysis.Norm.SchattenNorm
 import QICLean.Analysis.TraceNorm.ColumnSelection
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 
 /-!
 # Extracting one ket column from an operator tensor network

@@ -11,6 +11,8 @@ import TNLean.MPS.FundamentalTheorem.PhysicalSupport.PhysicalSupportProductTrans
 import QICLean.Analysis.Projection.CommutingProjectionProduct
 import QICLean.Algebra.Kronecker.PiKroneckerProducts
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+import QICLean.ManyBody.Hamiltonian.KernelGap
 
 /-!
 # The finite sector graph of a commuting parent Hamiltonian

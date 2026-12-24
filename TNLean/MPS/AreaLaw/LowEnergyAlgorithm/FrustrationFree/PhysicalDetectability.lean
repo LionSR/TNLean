@@ -10,6 +10,8 @@ public import QICLean.ManyBody.Hamiltonian.GroundSpace
 import QICLean.Analysis.Projection.Geometry
 import QICLean.Algebra.Hermitian.HermitianPartSum
 import QICLean.Spectral.Gap.EigenvalueGap
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Spectral.Eigenvalue.GlobalGap
 
 /-!
 # Detectability for a physical nearest-neighbour projection chain

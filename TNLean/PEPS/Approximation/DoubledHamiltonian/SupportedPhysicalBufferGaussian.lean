@@ -11,6 +11,9 @@ public import QICLean.ManyBody.Hamiltonian.RectangleInteraction
 import QICLean.Analysis.Parameter.LocalizationParameters
 import TNLean.PEPS.Approximation.DoubledHamiltonian.SwappedSquareHamiltonian
 import QICLean.Spectral.Perturbation.ResidualComparison
+import QICLean.Analysis.Norm.KroneckerOperatorNorm
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Spectral.Filter.Gaussian.Reindex
 
 /-!
 # A supported Gaussian buffer operator for the square Hamiltonian

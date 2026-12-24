@@ -9,6 +9,7 @@ public import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
 public import QICLean.ManyBody.Hamiltonian.NegativeFrequency
 public import QICLean.Analysis.Projection.CoordinateRangeProjector
 public import QICLean.ManyBody.Sites.Lattice.RingDistance
+public import QICLean.ManyBody.Hamiltonian.GaussianFilter
 import QICLean.ManyBody.Hamiltonian.RingGaussianFilter
 
 /-!

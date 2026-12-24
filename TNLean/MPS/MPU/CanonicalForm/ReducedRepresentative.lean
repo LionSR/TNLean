@@ -10,6 +10,7 @@ public import TNLean.MPS.MPU.CanonicalForm.VirtualSandwich
 public import TNLean.MPS.CanonicalForm.SimpleMPU.TransferMatrix
 import QICLean.Analysis.Support.Compression
 import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Kraus.Transfer
 
 /-!
 # Reduced representatives of matrix product unitaries

@@ -6,6 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.BalancedIntervalTree
+public import Mathlib.MeasureTheory.Constructions.Pi
+public import QICLean.ManyBody.Sites.Lattice.Chain
 import QICLean.Probability.Measure.FiniteProductSectionProbability
 
 /-!

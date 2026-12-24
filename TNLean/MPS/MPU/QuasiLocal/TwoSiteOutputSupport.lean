@@ -9,6 +9,7 @@ public import QICLean.Algebra.MatrixAlgebra.MatrixStarEquivSpatial
 public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormOpenWord
 public import QICLean.Algebra.Kronecker.SupportAlgebra
 public import QICLean.Analysis.Isometry.UnitaryKronecker
+public import QICLean.Algebra.Matrix.KroneckerEmbed
 
 /-!
 # Actual finite output support factors of supplied MPU gates

@@ -10,6 +10,8 @@ public import QICLean.Kraus.Word
 public import TNLean.MPS.Tensor
 import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
 import TNLean.MPS.FundamentalTheorem.WordModule.Flag
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.LinearAlgebra.FreeModule.PID
 
 /-!
 # Admissible blocks

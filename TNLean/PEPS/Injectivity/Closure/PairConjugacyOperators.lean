@@ -7,6 +7,7 @@ module
 
 public import QICLean.Representation.Character.Twirl
 public import TNLean.PEPS.Injectivity.Closure.PairConjugacy
+public import Mathlib.LinearAlgebra.FreeModule.PID
 import Mathlib.LinearAlgebra.TensorProduct.Matrix
 
 /-!

@@ -11,6 +11,7 @@ public import QICLean.Circuit.Geometry.Graph
 public import QICLean.Circuit.Model.CleanWorkspace
 import QICLean.Circuit.Compile.SwapRouting
 import TNLean.MPS.MPU.Circuit.Bounds.PolynomialOverheadBounds
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # Exact circuits for qubit unitaries of consecutive operator cut rank at most two

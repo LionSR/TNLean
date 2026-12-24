@@ -7,7 +7,9 @@ module
 
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeProgram
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.FactorDMacroStep
+public import QICLean.ManyBody.Hamiltonian.Models
 import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
+import QICLean.Analysis.Subspace.FamilyImage
 
 /-!
 # CSLib `FreeM` query program for the ALVV degenerate-ground-space algorithm (`t:alg1`)

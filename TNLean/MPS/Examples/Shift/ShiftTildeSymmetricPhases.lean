@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.Shift.SwapSymmetryTransport
+public import QICLean.Algebra.Kronecker.PiKronecker
 import TNLean.MPS.Examples.Shift.ShiftStrictEquivalence
 import TNLean.MPS.MPU.Symmetry.Transposition.PhysicalTransposeSourceFactors
 import TNLean.MPS.Operator.Periodic.BondSimilarity

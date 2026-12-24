@@ -7,9 +7,11 @@ module
 
 public import TNLean.MPS.Symmetry.GappedPath.CanonicalInjectiveGappedPath
 public import TNLean.MPS.Tensor.Physical.PhysicalMatrix
+public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
 import QICLean.Algebra.Matrix.MatrixSingleSpan
 import TNLean.MPS.Tensor.Physical.BlockedPolar
 import TNLean.MPS.ParentHamiltonian.Continuity.CompactBlockParentGap
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
 
 /-!
 # Polar deformation of an injective tensor

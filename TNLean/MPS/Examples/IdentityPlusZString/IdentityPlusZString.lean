@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.Examples.IdentityPlusZString.Literal
 public import TNLean.MPS.Operator.Fusion.DensityOperatorSymmetry
 public import QICLean.Algebra.Hermitian.StateSymmetry
+public import QICLean.Algebra.Kronecker.PiKronecker
 import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
 
 /-!

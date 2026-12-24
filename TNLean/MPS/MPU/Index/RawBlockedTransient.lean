@@ -11,6 +11,7 @@ import TNLean.MPS.MPU.Index.IdentityIndex
 import TNLean.MPS.Transfer.Scaling
 import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
 import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
+import QICLean.Kraus.Transfer
 
 /-!
 # Finite-blocking transient obstructions for nonminimal MPUs

@@ -8,6 +8,8 @@ module
 public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.BeltMarks
 public import Mathlib.Analysis.Convex.Join
 import QICLean.ManyBody.Sites.Dyadic.DyadicClosure
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.Normed.Affine.AddTorsor
 
 /-!
 # Triangular fans in a dyadic cell

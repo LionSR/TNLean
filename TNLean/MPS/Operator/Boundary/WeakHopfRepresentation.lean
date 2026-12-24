@@ -6,8 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Operator.Boundary.DualRepresentationAdjointBoundary
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Topology.Instances.Matrix
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 import QICLean.Algebra.PreBialgebra
+import QICLean.Algebra.Matrix.MatrixTracePairing
 
 /-!
 # Weak-Hopf representations realized by boundary operators

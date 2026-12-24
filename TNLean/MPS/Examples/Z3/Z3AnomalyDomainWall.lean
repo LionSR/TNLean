@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.Examples.Z3.Z3AnomalyClass
 public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicDomainWall
 import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicClass
+import Mathlib.RingTheory.RootsOfUnity.Complex
 
 /-!
 # The `ℤ₃` representation `{1, U, U†}`: domain-wall phase and cocycle class

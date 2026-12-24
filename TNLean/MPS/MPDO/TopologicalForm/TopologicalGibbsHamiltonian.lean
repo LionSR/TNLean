@@ -10,6 +10,7 @@ public import TNLean.MPS.MPDO.TopologicalForm.TopologicalTerminalSpectral
 public import QICLean.ManyBody.Sites.Lattice.Ring
 public import QICLean.ManyBody.Sites.Placement.PlaceAlong
 import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 
 /-!
 # Commuting Gibbs Hamiltonian for the topological MPDO form

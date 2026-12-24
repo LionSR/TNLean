@@ -13,6 +13,7 @@ public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
 import TNLean.MPS.MPDO.BNTSectors.BNTChannelComposition
 import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
 import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorBlockedRFP
+import QICLean.Algebra.Hermitian.OrthogonalProjection
 
 /-!
 # Blocked renormalization channels from representative trace factorizations

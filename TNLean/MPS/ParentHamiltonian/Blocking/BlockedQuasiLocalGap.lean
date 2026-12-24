@@ -19,6 +19,7 @@ import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalEventualKernelGap
 import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalCommutatorLocality
 import TNLean.QCA.QuasiLocal.BlockingIntervalCoordinates
+import QICLean.Analysis.Order.PosSemidefCommute
 
 /-!
 # Infinite-volume commutator gaps under blocking

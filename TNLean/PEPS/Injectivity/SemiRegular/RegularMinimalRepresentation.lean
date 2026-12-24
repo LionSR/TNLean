@@ -10,6 +10,9 @@ public import QICLean.Representation.Character.UnitaryAlgebra
 public import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
 import TNLean.PEPS.Injectivity.SemiRegular.RegularFourier
 import QICLean.Representation.Character.SemiRegularGroupAlgebra
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import QICLean.Representation.Character.SemiRegular
+import QICLean.Representation.Character.Twirl
 
 /-!
 # A multiplicity-one semi-regular representation derived from the finite group

@@ -7,6 +7,8 @@ module
 
 public import QICLean.Representation.Character.Theta
 import QICLean.Algebra.Module.FinSpanOfFinrank
+import Mathlib.Algebra.DirectSum.LinearMap
+import QICLean.Analysis.Real.ComplexSqrt
 
 /-!
 # The isometry which restores representation multiplicities on a bond

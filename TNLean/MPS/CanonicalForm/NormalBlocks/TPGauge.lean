@@ -9,6 +9,7 @@ public import QICLean.Channel.Irreducible.InvariantProjection
 public import QICLean.Channel.Peripheral.Spectrum.Spectrum
 public import QICLean.Kraus.Blocking
 public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import Mathlib.LinearAlgebra.Matrix.IsDiag
 import QICLean.Channel.Irreducible.KrausGauge
 import QICLean.Kraus.IrreducibleAction
 import TNLean.MPS.Transfer.Irreducible.PerronGauge
@@ -18,6 +19,7 @@ import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
 import QICLean.Kraus.BlockingTransfer
 import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
 import TNLean.MPS.Tensor.Words.ScaledNormality
+import QICLean.Kraus.Transfer
 
 /-!
 # TP-gauge reduction for normal canonical-form construction

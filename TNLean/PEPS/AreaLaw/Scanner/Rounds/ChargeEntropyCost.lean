@@ -8,6 +8,7 @@ module
 public import TNLean.PEPS.AreaLaw.Scanner.Histories.DesignatedMoveCost
 public import TNLean.PEPS.AreaLaw.Scanner.Rounds.PhysicalBandCommutation
 import QICLean.ManyBody.Replica.BandMetric.SplitEntropy
+import QICLean.ManyBody.Replica.BandMetric.MoveEntropy
 
 /-!
 # Conditional mutual information sampled by the actual charge

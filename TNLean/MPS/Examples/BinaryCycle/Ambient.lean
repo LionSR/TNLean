@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Examples.BinaryCycle.BinarySupport
 public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
+public import QICLean.Algebra.Kronecker.PiKronecker
 import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportSALTransport
 import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
 

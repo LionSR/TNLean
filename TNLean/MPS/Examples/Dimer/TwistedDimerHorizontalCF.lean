@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.CanonicalForm.Definitions
 public import TNLean.MPS.Examples.Dimer.TwistedDimerMPDO
+public import Mathlib.Data.Matrix.PEquiv
 import QICLean.Algebra.Matrix.MatrixSingleSpan
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 

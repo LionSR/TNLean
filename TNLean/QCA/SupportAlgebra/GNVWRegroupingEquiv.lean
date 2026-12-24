@@ -8,6 +8,7 @@ module
 public import TNLean.QCA.SupportAlgebra.SiteChainGNVWIndex
 import QICLean.Algebra.Kronecker.SupportAlgebraCommutant
 import TNLean.QCA.QuasiLocal.SiteQuasiLocalCommutant
+import QICLean.Algebra.MatrixAlgebra.SkolemNoether
 
 /-!
 # Arbitrary regrouping invariance and multi-blocking uniqueness of the GNVW index

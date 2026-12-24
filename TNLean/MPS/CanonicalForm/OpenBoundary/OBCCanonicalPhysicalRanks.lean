@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.CanonicalForm.OpenBoundary.OBCPrefixFactors
 import TNLean.MPS.CanonicalForm.OpenBoundary.OBCCanonicalConfigurations
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Physical ranks of a prescribed faithful canonical OBC tensor

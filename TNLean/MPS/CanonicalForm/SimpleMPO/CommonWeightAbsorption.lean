@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Absorbing copy-independent weights into BNT representatives

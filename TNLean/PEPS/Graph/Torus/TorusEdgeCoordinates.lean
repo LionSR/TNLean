@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Graph.Torus.TorusLatticeGraph
+public import Mathlib.Data.ZMod.Basic
 import QICLean.Algebra.Combinatorics.ZModIntCast
 
 /-!

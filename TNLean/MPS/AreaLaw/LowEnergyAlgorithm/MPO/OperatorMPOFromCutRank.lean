@@ -17,6 +17,11 @@ import TNLean.MPS.Operator.Periodic.TraceChainLinearCombination
 import QICLean.Spectral.Filter.SoftTruncationHeatExpansion
 import QICLean.Algebra.Hermitian.HermitianPartSum
 import QICLean.ManyBody.Hamiltonian.ClusterExpansion.NearestNeighbor
+import QICLean.Algebra.OperatorSchmidt.Bounds
+import QICLean.Analysis.ClusterExpansion.Path
+import QICLean.Analysis.Exponential.TraceExponentialPerturbation
+import QICLean.Analysis.Norm.MatrixOperatorSpace
+import QICLean.ManyBody.Sites.OperatorSchmidtRank
 
 /-!
 # An actual site-dependent operator chain from the operator cut ranks

@@ -8,6 +8,8 @@ module
 public import QICLean.Kraus.NormalCommutant
 public import TNLean.MPS.Tensor
 import QICLean.Algebra.Kronecker.PiTensorProductPhase
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.LinearAlgebra.PiTensorProduct.Basis
 
 /-!
 # Alternating open tensor networks

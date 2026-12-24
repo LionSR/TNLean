@@ -19,6 +19,7 @@ import TNLean.PEPS.AreaLaw.Scanner.Rounds.AugmentedReplicaPrevectorProperties
 import QICLean.ManyBody.Replica.Bell.PrevectorRoughUpper
 import TNLean.PEPS.AreaLaw.Scanner.Histories.SplitIntervals
 import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixCardinality
+import QICLean.ManyBody.Replica.CompressedSite.CompressedTypicalLabelMass
 
 /-!
 # The actual endpoint log-norm budget for one physical sequence

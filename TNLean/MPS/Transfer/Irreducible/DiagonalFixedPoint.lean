@@ -8,11 +8,13 @@ module
 public import QICLean.Channel.Irreducible.InvariantProjection
 public import Mathlib.LinearAlgebra.Matrix.IsDiag
 public import TNLean.MPS.Tensor.Defs
+public import Mathlib.LinearAlgebra.UnitaryGroup
 import QICLean.Kraus.Transfer
 import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
 import QICLean.Channel.Irreducible.Growth.KernelDescent
 import QICLean.Channel.Irreducible.AdjointFamily
 import TNLean.MPS.Tensor.DirectSum.InvariantSubspaceDecomp
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Irreducible Form II: diagonal positive-definite fixed point

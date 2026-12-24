@@ -9,6 +9,7 @@ public import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
 public import TNLean.MPS.CanonicalForm.PhysicalReindex
 public import TNLean.MPS.CanonicalForm.SimpleMPO.Simple
 public import TNLean.MPS.Examples.Dimer.TwistedDimerHorizontalCF
+import QICLean.Analysis.Order.ComplexPhasePositivity
 
 /-!
 # The twisted quantum dimer is not simple

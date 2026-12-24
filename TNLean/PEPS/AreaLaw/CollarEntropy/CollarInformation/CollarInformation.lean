@@ -7,8 +7,12 @@ module
 
 public import QICLean.ManyBody.Entropy.RegionEntropy
 public import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
+public import QICLean.Analysis.TraceNorm.TraceDistance
 import QICLean.ManyBody.Entropy.MutualInformationPerturbation
 import QICLean.ManyBody.Sites.Template.CutBoundary
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.ManyBody.Entropy.RegionStrongSubadditivity
+import QICLean.ManyBody.Sites.Template.Layers
 
 /-!
 # The deterministic steps of the sublinear collar bound

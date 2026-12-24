@@ -10,6 +10,8 @@ public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceGram
 import TNLean.MPS.ParentHamiltonian.BoundaryMap.GramConvergence
 import QICLean.Channel.FixedPoint.MeanErgodic.LimitingGramMetric
 import TNLean.Algebra.InstanceShortcuts
+import Mathlib.Topology.GDelta.MetrizableSpace
+import QICLean.Analysis.Calculus.NeumannInverse
 
 /-!
 # Convergence of inverse MPS Gram operators

@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormCircuit
 import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGates
 import QICLean.Analysis.Isometry.UnitaryKronecker
+import QICLean.Algebra.Kronecker.PiKronecker
 
 /-!
 # The fundamental theorem of matrix product unitaries: gates, necessity

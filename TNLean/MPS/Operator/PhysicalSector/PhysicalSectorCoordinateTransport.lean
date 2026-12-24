@@ -9,6 +9,8 @@ public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 public import TNLean.MPS.Operator.DensityOperator.PhysicalClosure
 public import TNLean.MPS.Operator.PhysicalSector.NeighboringPreparation
 public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorSubspinMaps
+import QICLean.Algebra.Combinatorics.FinSum
+import QICLean.Algebra.Unitary.MatrixIsometryEntries
 
 /-!
 # Physical-coordinate transport of sector closures

@@ -16,6 +16,7 @@ import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 import TNLean.MPS.Examples.PVBS.PVBSGroundSpace
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.CoefficientPairing
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import QICLean.ManyBody.Hamiltonian.KernelGap
 
 /-!
 # Complex-phase periodic PVBS gap, one-particle dispersion, and open-chain one-particle spectrum

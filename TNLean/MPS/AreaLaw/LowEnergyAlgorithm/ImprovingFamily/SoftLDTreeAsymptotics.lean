@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeCalibration
 public import QICLean.Spectral.LowEnergy.ChebyshevViability
 import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Cluster bond, tight window losses, and shrinking-buffer asymptotics

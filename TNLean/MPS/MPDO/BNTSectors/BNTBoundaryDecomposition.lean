@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Operator.DensityOperator.PhysicalClosure
 public import TNLean.MPS.CanonicalForm.SimpleMPO.CommonWeightAbsorption
+public import QICLean.Algebra.Matrix.MatrixTracePairing
 import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
 import TNLean.MPS.Tensor.DirectSum.BoundaryDecomposition
 

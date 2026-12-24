@@ -11,6 +11,7 @@ import TNLean.MPS.CanonicalForm.Definitions
 import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
 import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
 import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
+import QICLean.Kraus.Transfer
 
 /-!
 # Counterexamples for the fundamental theorem for arbitrary tensors

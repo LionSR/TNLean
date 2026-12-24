@@ -10,6 +10,7 @@ public import TNLean.MPS.Examples.Shift.ShiftTilde
 import TNLean.MPS.Examples.Shift.SwapSymmetryStabilization
 import TNLean.MPS.Examples.Shift.SwapSymmetryTransport
 import TNLean.MPS.MPU.Equivalence.SymmetryPathTransport
+import QICLean.Algebra.Kronecker.PiKronecker
 
 /-!
 # Stabilized equivalence retaining the labelled physical symmetry

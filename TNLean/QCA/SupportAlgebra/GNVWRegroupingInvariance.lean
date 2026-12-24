@@ -8,6 +8,7 @@ module
 public import TNLean.QCA.SupportAlgebra.GNVWRegroupingEquiv
 public import TNLean.QCA.Automorphism.BlockingQCA
 import TNLean.QCA.Automorphism.NearestNeighborBlocking
+import QICLean.Algebra.MatrixAlgebra.SkolemNoether
 
 /-!
 # Arbitrary regrouping invariance and multi-blocking uniqueness of the GNVW index

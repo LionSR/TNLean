@@ -14,6 +14,9 @@ import Mathlib.LinearAlgebra.Matrix.Rank
 import Mathlib.RingTheory.FiniteLength
 import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularLowRank
 import TNLean.MPS.FundamentalTheorem.Refinement.QuarticWordExpansion
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.LinearAlgebra.Dimension.Localization
+import Mathlib.Tactic.LinearCombination
 
 /-!
 # Rectangular rank-at-most-three compression

@@ -9,6 +9,7 @@ public import TNLean.PEPS.Approximation.Local.TileWindows
 public import QICLean.ManyBody.Sites.RegionState
 import QICLean.Channel.PSDConeAutomorphism.MeasurementRankReduction
 import QICLean.ManyBody.Sites.RegisterPurification
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 
 /-!
 # Pure tile states with prescribed window marginals

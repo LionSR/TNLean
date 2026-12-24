@@ -14,6 +14,7 @@ import TNLean.MPS.FundamentalTheorem.Sectors.CoeffIdentity
 import TNLean.MPS.FundamentalTheorem.Sectors.Presentation
 import TNLean.MPS.Tensor.Physical.Blocking
 import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
+import QICLean.Analysis.Order.ComplexPhasePositivity
 
 /-!
 # Comparison of normalized presentations by bases of normal tensors

@@ -8,9 +8,16 @@ module
 public import QICLean.Algebra.Cohomology.CocycleCohomology
 public import QICLean.Kraus.Injectivity
 public import TNLean.MPS.Tensor
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import Mathlib.Topology.Instances.Matrix
 import QICLean.Channel.FixedPoint.Stationary.StationaryStates
 import TNLean.MPS.Symmetry.ContinuousFamily.NearbyInjectiveAdjointActions
 import QICLean.Analysis.Cohomology.ProjectiveRigidity
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Analysis.Norm.MatrixOperatorSpace
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Local constancy of the virtual class and continuous stationary densities

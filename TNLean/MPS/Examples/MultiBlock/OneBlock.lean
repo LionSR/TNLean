@@ -11,6 +11,7 @@ public import TNLean.MPS.Examples.MultiBlock.Periodic
 import TNLean.MPS.FundamentalTheorem.Compression.UniquenessAllReductions
 import QICLean.Algebra.Matrix.MatrixSingleSpan
 import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Two flags with one block

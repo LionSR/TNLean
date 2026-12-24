@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.Symmetry.FixedPoint.BondInterpolation
 public import QICLean.Kraus.Injectivity
 public import TNLean.MPS.Tensor
+public import Mathlib.Analysis.CStarAlgebra.Classes
 import QICLean.Algebra.Matrix.MatrixSingleSpan
 
 /-!

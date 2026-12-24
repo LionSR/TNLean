@@ -9,6 +9,8 @@ public import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
 public import QICLean.Circuit.Model.Measurement
 import QICLean.Circuit.Protocol.Teleportation.Hop
 import QICLean.Circuit.Compile.ChainUniversality
+import QICLean.Circuit.Gate.PartialIsometryDilation
+import QICLean.Circuit.Model.UnitaryPlacement
 
 /-!
 # A GHZ-type state on the registers with measurements, in depth `O(L)`

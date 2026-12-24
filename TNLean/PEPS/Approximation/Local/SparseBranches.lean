@@ -8,8 +8,10 @@ module
 public import TNLean.PEPS.Approximation.Local.SparseGeometry
 public import TNLean.PEPS.Approximation.Local.TileProduct
 public import TNLean.PEPS.Approximation.Local.SparsePurification
+public import QICLean.Analysis.Norm.SchattenNorm
 import TNLean.PEPS.Approximation.Local.WindowPEPS
 import TNLean.PEPS.Approximation.Local.NestedMarginals
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Physical branches for disconnected tests

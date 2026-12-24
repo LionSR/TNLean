@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Operator.DensityOperator.PhysicalClosure
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
 
 /-!
 # The $\mathbb Z_2$-twisted quantum dimer

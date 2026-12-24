@@ -7,6 +7,8 @@ module
 
 public import TNLean.PEPS.Graph.Region.InjectiveRegion
 public import TNLean.PEPS.Tensor.Network.Defs
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.LinearIndependent.Defs
 
 /-!
 # Blocked-region tensor for an arbitrary PEPS region
@@ -46,7 +48,7 @@ dimensions (`regionBlockedWeight_reindexTensor`), and the blocked-region tensor 
 
 open ManyBody (Edge)
 
-open scoped BigOperators Matrix
+open scoped BigOperators
 
 namespace TNLean
 namespace PEPS

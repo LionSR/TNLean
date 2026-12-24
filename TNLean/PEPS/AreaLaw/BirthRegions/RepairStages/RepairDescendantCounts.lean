@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDescendants
 import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDepth
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Counting actual repair occurrences

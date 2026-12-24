@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.Graph.Cell.IntegerCellExteriorCollar
 public import TNLean.PEPS.Graph.Walk.TorusComplementCycleWords
+public import Mathlib.Topology.Instances.AddCircle.Defs
 import TNLean.PEPS.Graph.Cell.IntegerCellBoundaryContour
 import TNLean.PEPS.Graph.Cell.TorusRegionExteriorCollar
 import TNLean.PEPS.Graph.Cell.TorusExteriorPathApproximation

@@ -11,6 +11,7 @@ public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
 public import TNLean.MPS.Operator.Boundary.BoundaryTransport
 import QICLean.Algebra.Matrix.MatrixSingleSpan
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedHermitianGauge
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 
 /-!
 # Injectivity of the mixed endpoint MPO

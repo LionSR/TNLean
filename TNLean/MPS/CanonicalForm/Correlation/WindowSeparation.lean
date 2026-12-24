@@ -8,9 +8,13 @@ module
 public import QICLean.Circuit.Geometry.Ring
 public import QICLean.Circuit.Model.Unitary
 public import TNLean.MPS.Tensor.Overlap
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
 import QICLean.Circuit.Model.UnitaryRing
 import TNLean.MPS.Tensor.VarianceOfAverages
 import TNLean.MPS.CanonicalForm.Correlation.WindowOperatorSupport
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.ManyBody.Sites.Lattice.Ring
 
 /-!
 # Averages over separated windows in a state prepared by a shallow circuit

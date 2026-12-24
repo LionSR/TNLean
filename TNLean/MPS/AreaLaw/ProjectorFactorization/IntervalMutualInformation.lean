@@ -10,6 +10,9 @@ public import TNLean.MPS.AreaLaw.ProjectorFactorization.CutProductState
 import TNLean.MPS.AreaLaw.ProjectorFactorization.CutProductExpectation
 import QICLean.Entropy.MutualInformation.EffectMutualInformation
 import QICLean.ManyBody.Entropy.MovementEtaRegional
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Optimization.SemidefiniteProgram
+import QICLean.Channel.PartialTrace.MarginalSupportAbsorption
 
 /-!
 # The mutual information of two adjacent intervals and one effect

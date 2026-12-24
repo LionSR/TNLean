@@ -17,6 +17,7 @@ import TNLean.MPS.FundamentalTheorem.Refinement.RootChannelRankRefinement
 import TNLean.MPS.FundamentalTheorem.Refinement.RootIrreducibility
 import QICLean.Kraus.IrreducibleAction
 import TNLean.MPS.FundamentalTheorem.Refinement.MultiThreeBlockRootRank
+import QICLean.Channel.KrausMap.KrausRepresentation
 
 /-!
 # Unconditional `D ≤ 4` Theorem 4.1 equivalence, multi-4-block lifting, and reducible `D = 5` roots

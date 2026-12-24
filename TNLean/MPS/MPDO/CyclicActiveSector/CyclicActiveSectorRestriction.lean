@@ -13,6 +13,7 @@ import QICLean.Algebra.PerronFrobenius.Idempotent
 import QICLean.Algebra.Combinatorics.IndexInduction
 import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorVirtualSpanning
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Cyclic-active physical sectors

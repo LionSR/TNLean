@@ -10,6 +10,7 @@ public import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
 public import TNLean.PEPS.Injectivity.Regular.RegularSiteGram
 public import TNLean.PEPS.Injectivity.Closure.TorusPhysicalMap
 public import TNLean.PEPS.Tensor.Region.RegionPhysicalMap
+import Mathlib.LinearAlgebra.FreeModule.PID
 
 /-!
 # G-injectivity under physical maps

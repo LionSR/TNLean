@@ -17,6 +17,8 @@ import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoDetPerturb
 import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoDimOneStepThree
 import TNLean.MPS.FundamentalTheorem.Refinement.LowDimWordExpansion
 import TNLean.MPS.FundamentalTheorem.Refinement.MultiThreeBlockRootRank
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 /-!
 # Quintic `(3, 1)`- and `(4, 2)`-compressed word expansion

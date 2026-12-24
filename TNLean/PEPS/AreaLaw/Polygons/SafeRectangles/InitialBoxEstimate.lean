@@ -8,6 +8,7 @@ module
 public import QICLean.ManyBody.Entropy.Filter.BufferedRectangleEntropy
 public import QICLean.Analysis.Real.ScaleRecurrence
 import QICLean.ManyBody.Sites.Lattice.RectangleChildren
+import QICLean.ManyBody.Entropy.RegionEntropyInequalities
 
 /-!
 # The initial safe-box estimate

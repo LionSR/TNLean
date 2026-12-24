@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.CStarAlgebra.CStarMatrix
 public import TNLean.MPS.MPU.Equivalence.Equivalence
 public import TNLean.MPS.MPU.StandardForm.StandardFormFromGates
+public import QICLean.Algebra.Kronecker.PiKronecker
 import TNLean.MPS.MPU.Symmetry.Phases.SameMPOSetReduction
 import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
 import QICLean.Analysis.Topology.OrthogonalGroupJoined

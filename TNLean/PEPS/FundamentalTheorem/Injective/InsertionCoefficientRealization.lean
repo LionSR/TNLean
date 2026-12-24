@@ -6,6 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Tensor.Network.Blocking
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.Defs
+import Mathlib.Algebra.BigOperators.Pi
+import Mathlib.Algebra.BigOperators.Ring.Finset
 
 /-!
 # Coefficient realizations for edge virtual insertions

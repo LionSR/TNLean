@@ -13,6 +13,7 @@ import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
 import TNLean.MPS.Preparation.Circuit.RemainderBlocks
 import QICLean.Spectral.Jordan.JordanBasis
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Exact transfer stabilization when the subleading spectrum vanishes

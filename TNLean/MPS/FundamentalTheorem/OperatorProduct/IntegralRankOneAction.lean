@@ -10,6 +10,7 @@ public import TNLean.MPS.FundamentalTheorem.WordModule.WordModule
 import QICLean.Spectral.Eigenvalue.ConstantTracePowers
 import TNLean.MPS.FundamentalTheorem.WordModule.Flag
 import TNLean.MPS.FundamentalTheorem.WordModule.SimpleSeparation
+import Mathlib.LinearAlgebra.FreeModule.PID
 
 /-!
 # Rank-one actions on a normal tensor are integral

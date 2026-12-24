@@ -25,6 +25,11 @@ import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
 import TNLean.Tactic.MatrixReciprocalSmul
 import Mathlib.Data.Nat.Nth
 import Mathlib.Topology.Compactification.OnePoint.Basic
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import QICLean.Channel.Irreducible.CollatzWielandt
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
+import QICLean.Kraus.Transfer
 
 /-!
 # Compactness and virtual class stability for periodic-ray sequences

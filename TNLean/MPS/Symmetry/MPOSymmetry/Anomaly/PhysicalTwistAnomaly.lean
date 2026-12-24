@@ -9,6 +9,7 @@ public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.TimeReversalAnomaly
 import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Algebra.Kronecker.PiKronecker
 
 /-!
 # The anomaly is unchanged by an on-site change of basis and by a character

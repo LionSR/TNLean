@@ -8,9 +8,11 @@ module
 public import TNLean.MPS.Tensor.GHZ
 public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
 public import TNLean.MPS.Preparation.BlockSum.RepeatedBlockCounterexample
+public import QICLean.Analysis.Real.ComplexSqrt
 import QICLean.Analysis.Isometry.UnitaryExpectation
 import QICLean.Circuit.Protocol.WeightedGHZ
 import TNLean.MPS.Preparation.Circuit.StateApproximationError
+import QICLean.Analysis.Isometry.UnitaryMulVecInner
 
 /-!
 # Different periodic sector weights with identical parent constraints

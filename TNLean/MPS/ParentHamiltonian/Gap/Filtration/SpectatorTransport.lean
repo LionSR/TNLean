@@ -12,6 +12,7 @@ public import TNLean.MPS.ParentHamiltonian.BoundaryMap.OpenChain
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.EmbeddedC2
 import QICLean.Spectral.Gap.IsometricConjugationGap
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Spectator transport for the open-chain C3 estimate

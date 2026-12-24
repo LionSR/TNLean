@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.Graph.Walk.TorusWalkWinding
 import TNLean.PEPS.Graph.Holonomy.TorusRegionLiftGauge
+import Mathlib.Tactic.Abel
 
 /-!
 # Crossing numbers of projected integer unit steps

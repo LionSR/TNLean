@@ -17,6 +17,8 @@ import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
 import QICLean.Kraus.BlockingTransfer
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalityChain
 import TNLean.MPS.CanonicalForm.PhysicalReindex
+import QICLean.Channel.Irreducible.Ergodicity
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # CPSV canonical-form representative after blocking

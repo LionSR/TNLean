@@ -7,6 +7,8 @@ module
 
 public import TNLean.PEPS.Tensor.Network.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Basic.Complex.Basic
+import Mathlib.Analysis.Complex.Basic
 
 /-!
 # Exact PEPS from a spanning tree

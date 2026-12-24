@@ -8,6 +8,7 @@ module
 public import QICLean.Kraus.Word
 public import TNLean.MPS.Tensor
 import QICLean.Algebra.Matrix.MatrixReindex
+import Mathlib.Analysis.Complex.Basic
 
 /-!
 # A Jordan extension detected by a virtual boundary

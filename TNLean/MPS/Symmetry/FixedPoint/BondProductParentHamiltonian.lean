@@ -10,6 +10,7 @@ public import TNLean.MPS.Symmetry.FixedPoint.BondInterpolation
 public import TNLean.MPS.Operator.Simple.CommutingForm
 import QICLean.Analysis.Projection.CommutingProjectionProduct
 import Mathlib.Algebra.Module.LinearMap.DivisionRing
+import QICLean.Analysis.Projection.Geometry
 
 /-!
 # Parent Hamiltonian of independent bonds

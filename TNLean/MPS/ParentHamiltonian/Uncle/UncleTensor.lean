@@ -7,6 +7,10 @@ module
 
 public import TNLean.MPS.ParentHamiltonian.Uncle.UncleVirtualRescaling
 public import QICLean.Kraus.Blocking
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Topology.Instances.Matrix
+import Mathlib.Topology.Algebra.Module.ModuleTopology
+import QICLean.Algebra.Matrix.MatrixReindex
 
 /-!
 # The two-block uncle tensor

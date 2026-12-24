@@ -9,6 +9,7 @@ public import QICLean.Spectral.LowEnergy.ChebyshevViability
 public import QICLean.Analysis.Real.SoftTruncation
 public import QICLean.ManyBody.Entropy.Cut.RegionalViability
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
+public import QICLean.ManyBody.Hamiltonian.Models
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.EfficientSoftLowDensityParameters
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.SoftTruncation.SoftFamilyResiduals
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.UniformPhysicalSoftImprovingFamily
@@ -17,6 +18,9 @@ import TNLean.Algebra.RegionTensorCoordinates
 import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.UniformSoftMiddleMPO
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.SoftTruncation.SoftClusterPrecision
+import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import QICLean.Spectral.LowEnergy.Coordinates
 
 /-!
 # An efficient soft improving family for low-density spectra

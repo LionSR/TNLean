@@ -8,6 +8,7 @@ module
 public import TNLean.PEPS.Graph.Plaquette.ThreePlaquetteGeometry
 public import TNLean.PEPS.Graph.Plaquette.TorusJointFluxGeometry
 public import TNLean.PEPS.Graph.Holonomy.RegularRegionTreeGauge
+public import Mathlib.Data.Fin.VecNotation
 
 /-!
 # Literal transports and holonomies in a three-plaquette strip

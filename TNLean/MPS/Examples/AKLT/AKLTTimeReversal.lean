@@ -6,7 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.AKLT.AKLT
+public import Mathlib.LinearAlgebra.UnitaryGroup
 import TNLean.MPS.FundamentalTheorem.TimeReversalIndex
+import Mathlib.Analysis.Complex.Basic
 
 /-!
 # AKLT state: time-reversal and reflection symmetry with non-trivial index

@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.Shift.SwapSymmetryTransport
+public import QICLean.Algebra.Kronecker.PiKronecker
 import TNLean.MPS.MPU.Equivalence.PhysicalMatrixBlocking
 import QICLean.Algebra.Matrix.MatrixInvolutionConjugation
 import TNLean.MPS.MPU.Equivalence.SymmetryPathTransport

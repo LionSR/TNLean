@@ -24,6 +24,8 @@ import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointPeriodi
 import TNLean.MPS.Symmetry.MPOSymmetry.OperatorInstances
 import TNLean.MPS.Symmetry.MPOSymmetry.ParentHamiltonian.BoundaryParentHamiltonian
 import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Spectral.Gap.PositiveComparisonGap
 
 /-!
 # Three-stage canonical parent path on `JointMixedPhysical`

@@ -10,6 +10,8 @@ public import TNLean.MPS.Tensor.Overlap
 public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import QICLean.Channel.Choi.OperatorNormFrobenius
 import QICLean.Kraus.Transfer
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Spectral.Radius.PowerDecay
 
 /-!
 # Half-chain Schmidt reduction for a translation-invariant MPS ring

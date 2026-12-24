@@ -13,6 +13,10 @@ import TNLean.MPS.ParentHamiltonian.Interaction.ParentInteractionGap
 import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 import TNLean.Algebra.InstanceShortcuts
 import TNLean.MPS.Transfer.Primitivity.Definitions
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
+import QICLean.Spectral.Gap.EigenvalueGap
+import QICLean.Spectral.Gap.PositiveComparisonGap
 
 /-!
 # Finite-chain gap transfer through physical blocking

@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
 public import TNLean.MPS.Operator.Unitary.StaircaseGates
 import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormCircuit
+import Mathlib.Topology.GDelta.MetrizableSpace
 
 /-!
 # The time-reversal sign as an intrinsic periodic trace

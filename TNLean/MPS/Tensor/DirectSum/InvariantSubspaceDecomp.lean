@@ -9,6 +9,8 @@ public import QICLean.Kraus.ProjectionTriangularTrace
 public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
 import QICLean.Algebra.Hermitian.CornerCompression
 import TNLean.MPS.Tensor.Words.Basic
+import Mathlib.Analysis.Matrix.PosDef
+import QICLean.Algebra.Matrix.MatrixReindex
 
 /-!
 # Projection-triangular trace bridge

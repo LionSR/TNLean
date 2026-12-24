@@ -12,6 +12,7 @@ import TNLean.MPS.FundamentalTheorem.Periodic.PhaseClassGrouping
 import TNLean.MPS.FundamentalTheorem.Periodic.Proportional
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
+import QICLean.Analysis.Order.ComplexPhasePositivity
 
 /-!
 # Power-sum structure of length-dependent coefficients, without blocking

@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.DirectSum.BlockSum
+public import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Embedding virtual bonds in a common space

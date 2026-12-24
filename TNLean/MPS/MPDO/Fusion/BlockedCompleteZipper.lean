@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.MPDO.Fusion.BlockedBNTFusionIsometries
 public import TNLean.MPS.Operator.Fusion.CompleteZipperFusionInverse
 import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
+import QICLean.Algebra.Unitary.MatrixIsometryEntries
 
 /-!
 # Complete zipper data from blocked BNT fusion isometries

@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousPreparation
+public import QICLean.Channel.TransferMatrix.Basic
 import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
 import TNLean.MPS.Tensor.Chain.BlockTensor
 import TNLean.MPS.Preparation.Circuit.RemainderBlocks
@@ -16,6 +17,7 @@ import QICLean.Analysis.Norm.UnitNormalizationDistance
 import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
 import TNLean.MPS.Preparation.Inhomogeneous.PartialIsometryPreparation
 import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+import QICLean.Analysis.FunctionalCalculus.SqrtLipschitz
 
 /-!
 # Normalized pair approximation from ordered transfer mixing

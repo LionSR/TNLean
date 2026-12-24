@@ -6,7 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.VaryingBond.SequentialTruncation
+public import QICLean.Spectral.Eigenvalue.KyFanNorm
 import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
+import QICLean.Channel.Schmidt.MaximalOverlap
 
 /-!
 # Normalized sequential spectral truncation

@@ -7,6 +7,8 @@ module
 
 public import TNLean.MPS.Operator.Defs
 public import TNLean.MPS.Tensor.Defs
+public import Mathlib.Analysis.Complex.Order
+public import Mathlib.LinearAlgebra.Matrix.PosDef
 
 /-!
 # Matrix product operators with a commuting boundary

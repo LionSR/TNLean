@@ -11,6 +11,7 @@ public import TNLean.MPS.Tensor.Overlap
 public import QICLean.Circuit.Geometry.Graph
 public import QICLean.Circuit.Model.Unitary
 import QICLean.Circuit.Compile.WindowUniversality
+import QICLean.Circuit.Gate.PartialIsometryDilation
 
 /-!
 # The staircase circuit of an isometric chain

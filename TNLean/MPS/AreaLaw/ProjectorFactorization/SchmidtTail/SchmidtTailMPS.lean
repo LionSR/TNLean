@@ -6,9 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.VaryingBond.SequentialTruncation
+public import QICLean.Spectral.Eigenvalue.KyFanNorm
 import QICLean.Analysis.Real.PowerExponential
 import QICLean.Entropy.VonNeumann.LeadingWeights
 import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.ChainBootstrap
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Matrix product state approximation from the decay of the Schmidt tail

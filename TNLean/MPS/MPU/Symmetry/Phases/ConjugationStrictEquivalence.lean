@@ -13,6 +13,7 @@ import TNLean.MPS.MPU.Symmetry.Phases.SymmetryPathCriterion
 import QICLean.Analysis.Isometry.ConjugationDeterminant
 import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesSupplied
 import TNLean.MPS.MPU.StandardForm.SourceFactorChoiceGates
+import QICLean.Analysis.Topology.OrthogonalGroupJoined
 
 /-!
 # Strict equivalence under conjugation

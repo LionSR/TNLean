@@ -12,6 +12,12 @@ public import TNLean.MPS.CanonicalForm.Definitions
 import QICLean.Circuit.Gate.PartialIsometryDilation
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 import QICLean.Algebra.Kronecker.PiKroneckerProducts
+import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Isometric
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
+import QICLean.Spectral.Radius.PowerDecay
 
 /-!
 # The approximating state of the log-depth preparation

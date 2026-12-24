@@ -11,6 +11,10 @@ public import QICLean.ManyBody.Entropy.RegionPurificationSplitting
 import QICLean.ManyBody.Entropy.RegionalReset
 import TNLean.PEPS.Approximation.DoubledHamiltonian.SwappedSquareHamiltonian
 import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.TailParameter
+import QICLean.Analysis.Norm.KroneckerOperatorNorm
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.ManyBody.Dynamics.SwappedDoubledInteraction
+import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
 
 /-!
 # The partially swapped doubled Hamiltonian at interaction range `R`

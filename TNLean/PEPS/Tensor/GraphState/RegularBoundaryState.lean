@@ -12,6 +12,7 @@ public import QICLean.Representation.Character.Delta
 import QICLean.Representation.Character.TensorProduct
 import QICLean.Analysis.Real.ComplexSqrt
 import QICLean.Channel.Schmidt.MaximalOverlap
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # The bipartite regular boundary state

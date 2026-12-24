@@ -7,7 +7,10 @@ module
 
 public import TNLean.PEPS.Tensor.Network.IsoTransport
 public import TNLean.PEPS.Tensor.Region.RegionBlock
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.LinearIndependent.Defs
 import Mathlib.Tactic.Linter.Style
+import Mathlib.LinearAlgebra.LinearIndependent.Basic
 
 /-!
 # Transport of blocked-region injectivity along a graph isomorphism

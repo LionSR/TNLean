@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.FundamentalTheorem.Torus.Window.WindowComplement
+import Mathlib.Data.ZMod.Basic
 
 /-!
 # The overlapping-window patch and the staircase corner geometry

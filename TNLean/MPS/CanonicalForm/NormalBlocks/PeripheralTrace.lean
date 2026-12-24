@@ -11,6 +11,9 @@ public import TNLean.MPS.Tensor
 import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
 import QICLean.Channel.Peripheral.Spectrum.Conjugation
 import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Schwarz.Basic
 
 /-!
 # Periodic irreducible tensors have traceless letters

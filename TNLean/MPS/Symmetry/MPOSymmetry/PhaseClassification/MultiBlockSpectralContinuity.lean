@@ -9,6 +9,8 @@ public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 public import QICLean.Analysis.Norm.MatrixOperatorSpace
 public import QICLean.Channel.KrausMap.KrausAction
 public import TNLean.MPS.Tensor
+public import Mathlib.Analysis.Normed.Algebra.Spectrum
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
 import QICLean.Spectral.Radius.PowerDecay
 import QICLean.Channel.KrausMap.KrausMap
 import TNLean.MPS.Operator.Defs

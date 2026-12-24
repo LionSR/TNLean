@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.ParentHamiltonian.BoundaryMap.PhysicalReindexProjection
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointEmbedding
 import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Exchanging the two mixed endpoint sectors

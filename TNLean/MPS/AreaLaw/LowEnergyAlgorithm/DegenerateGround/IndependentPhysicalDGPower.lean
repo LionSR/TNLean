@@ -6,6 +6,8 @@ Authors: TNLean contributors
 module
 
 public import QICLean.ManyBody.Entropy.Cut.RegionalViability
+public import QICLean.Analysis.Order.LowEnergyPerturbation
+public import QICLean.ManyBody.Hamiltonian.Models
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalPolynomialTensorFamily
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentFiveRegionResidual
 import QICLean.Analysis.Parameter.PolynomialFilterParameters

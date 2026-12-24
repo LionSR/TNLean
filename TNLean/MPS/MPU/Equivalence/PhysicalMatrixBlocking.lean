@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.Equivalence.PhysicalMatrixSymmetry
+public import QICLean.Algebra.Kronecker.PiKronecker
 
 /-!
 # Canonical blocking of physical-matrix symmetries

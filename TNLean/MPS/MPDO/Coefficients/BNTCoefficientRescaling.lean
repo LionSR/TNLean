@@ -7,6 +7,8 @@ module
 
 public import TNLean.MPS.MPDO.Coefficients.BNTCoefficients
 import QICLean.Algebra.Combinatorics.FinSumPermutation
+import Mathlib.Algebra.BigOperators.Field
+import Mathlib.Analysis.Complex.Basic
 
 /-!
 # Representative rescaling of BNT coefficients

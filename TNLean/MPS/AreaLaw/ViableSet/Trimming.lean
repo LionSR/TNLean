@@ -9,6 +9,8 @@ public import TNLean.MPS.Tensor.VaryingBond.SequentialTruncation
 public import QICLean.Channel.Schmidt.Trimming
 import TNLean.MPS.Tensor.OpenMPS.SupportedCutRank
 import QICLean.ManyBody.Entropy.Cut.RightLocalLift
+import QICLean.ManyBody.Entropy.SupportedMarginalTails
+import QICLean.ManyBody.Sites.SupportedDecomposition
 
 /-!
 # Trimming a chain vector across one cut

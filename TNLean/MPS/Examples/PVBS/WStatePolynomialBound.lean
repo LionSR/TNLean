@@ -13,6 +13,7 @@ import TNLean.MPS.CanonicalForm.BNT.PhaseCover
 import TNLean.MPS.Examples.PVBS.WStateCanonicalBound
 import Mathlib.RingTheory.PiTensorProduct
 import TNLean.Algebra.InstanceShortcuts
+import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
 # Unconditional all-length cubic bond-dimension lower bound for the W state

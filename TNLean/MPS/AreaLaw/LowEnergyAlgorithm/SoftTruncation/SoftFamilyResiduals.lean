@@ -8,12 +8,21 @@ module
 public import QICLean.Analysis.Real.SoftTruncation
 public import QICLean.ManyBody.Hamiltonian.Models
 public import TNLean.MPS.Operator.Periodic.TraceChainOperator
+public import QICLean.Analysis.Order.LowEnergyPerturbation
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.HardTruncationResidual
 import QICLean.Spectral.Filter.SoftTruncationHighProjection
 import QICLean.Spectral.LowEnergy.ShiftedLowEnergyCoordinates
 import QICLean.Spectral.LowEnergy.Cluster
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOAccuracy
 import QICLean.ManyBody.Hamiltonian.DisjointRegionalGround
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
+import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import QICLean.Spectral.LowEnergy.Coordinates
+import QICLean.Spectral.Perturbation.ClusterNormPerturbation
+import QICLean.Spectral.Perturbation.GroundEnergyResidual
 
 /-!
 # Simultaneous residuals for actual regional soft replacements

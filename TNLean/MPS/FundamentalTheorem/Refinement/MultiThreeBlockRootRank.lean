@@ -6,9 +6,11 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Channel.KrausMap.KrausAction
+public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import Mathlib.RingTheory.FiniteLength
 import Mathlib.RingTheory.PiTensorProduct
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Single-block `(d - 1, 1)`-compressed expansion and projection invariance

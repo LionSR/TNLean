@@ -9,6 +9,7 @@ public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.TwoFamilyExplicitThr
 public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.PrimaryRegions
 public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.PrimaryFragments
 import QICLean.ManyBody.Sites.Template.DistanceLayers
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Birth templates and scanner scales of primary tiles

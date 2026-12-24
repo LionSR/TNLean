@@ -7,6 +7,8 @@ module
 
 public import TNLean.MPS.Tensor.VaryingBond.MinimalPhysicalCuts
 import TNLean.MPS.Tensor.VaryingBond.IsometricChain
+import QICLean.Analysis.Norm.MatrixL2Contraction
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Contractive evaluation of normalized operator coefficients

@@ -8,6 +8,7 @@ module
 public import QICLean.Algebra.PreBialgebra
 public import TNLean.MPS.Operator.Fusion.CompleteZipperFusionCoproduct
 public import Mathlib.RingTheory.TensorProduct.Pi
+public import Mathlib.RingTheory.MatrixAlgebra
 import QICLean.Algebra.Matrix.TraceFormDuality
 import TNLean.MPS.Operator.Defs
 

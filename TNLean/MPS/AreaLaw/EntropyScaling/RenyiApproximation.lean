@@ -8,9 +8,11 @@ module
 public import TNLean.MPS.AreaLaw.EntropyScaling.VonNeumannObstruction
 public import QICLean.Entropy.Renyi.Smooth
 public import TNLean.MPS.Tensor.VaryingBond.SequentialTruncation
+public import QICLean.Spectral.Eigenvalue.KyFanNorm
 import QICLean.Entropy.Renyi.Tail
 import QICLean.Analysis.Norm.UnitNormalizationDistance
 import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
+import QICLean.Spectral.Eigenvalue.TailTraceNorm
 
 /-!
 # Matrix product state approximation from Rényi entropy bounds

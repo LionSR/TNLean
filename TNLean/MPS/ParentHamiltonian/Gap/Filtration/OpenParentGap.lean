@@ -12,6 +12,8 @@ import TNLean.MPS.ParentHamiltonian.ParentInteraction.EmbeddedC2
 import TNLean.MPS.ParentHamiltonian.Gap.Filtration.FixedAmbientMartingaleBound
 import QICLean.ManyBody.Hamiltonian.Martingale.NachtergaeleFullRangeEstimate
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Analysis.Projection.MatrixStarProjection
 
 /-!
 # Uniform gap for the nonwrapping open MPS parent Hamiltonian

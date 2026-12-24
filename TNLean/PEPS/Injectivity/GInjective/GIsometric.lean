@@ -9,6 +9,7 @@ public import TNLean.PEPS.Injectivity.GInjective.GInjectiveConcatenation
 public import TNLean.PEPS.Injectivity.GInjective.GInjectiveMPS
 import QICLean.Analysis.Isometry.UnitaryMulVecInner
 import QICLean.Representation.Character.TensorProduct
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # G-isometric tensors: stability under concatenation and virtual unitaries

@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualRoundTransport
 import TNLean.PEPS.AreaLaw.Scanner.Rounds.FillTransportEndpoints
+import QICLean.ManyBody.Replica.BandMetric.OldLeafIntegral
 
 /-!
 # Entropy summed over the actual fill and charge rounds

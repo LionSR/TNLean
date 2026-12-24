@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Operator.Periodic.FirstSite
 public import TNLean.MPS.Operator.DensityOperator.AreaLaw
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
 import QICLean.Entropy.VonNeumann.EntropyDecomposition
 import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import TNLean.MPS.Operator.DensityOperator.MutualInfoMonotone

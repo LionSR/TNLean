@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.Physical.BlockedPolar
+public import QICLean.Algebra.Kronecker.PiKronecker
 import TNLean.MPS.Tensor.Physical.Blocking
 
 /-!

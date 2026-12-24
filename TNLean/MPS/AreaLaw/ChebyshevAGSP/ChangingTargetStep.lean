@@ -12,6 +12,8 @@ import TNLean.MPS.AreaLaw.ChebyshevAGSP.ClippedFilter
 import QICLean.Analysis.Norm.ExpectationOverlap
 import QICLean.Channel.Schmidt.ProductOverlapBootstrap
 import QICLean.ManyBody.Entropy.Filter.Prefix
+import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
+import QICLean.Spectral.Filter.DensityPowerIteration
 
 /-!
 # A dyadic step for the actual changing-target AKLV sequence

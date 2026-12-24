@@ -9,6 +9,7 @@ public import QICLean.Algebra.Matrix.ComplexOfRing
 public import TNLean.MPS.Operator.Product.ActionTensor
 public import TNLean.MPS.Operator.Product.OperatorProduct
 import QICLean.Algebra.Matrix.MatrixSingleSpan
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Bond-space products and actions over a ring embedded in the complex numbers

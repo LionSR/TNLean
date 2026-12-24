@@ -12,6 +12,8 @@ public import TNLean.MPS.Tensor.Overlap
 import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
 import TNLean.MPS.Tensor.VaryingBond.Staircase
 import QICLean.Circuit.Compile.WindowUniversality
+import QICLean.Circuit.Compile.SwapRouting
+import QICLean.Circuit.Gate.PartialIsometryDilation
 
 /-!
 # Exact preparation of an open-boundary MPS by a linear-size staircase

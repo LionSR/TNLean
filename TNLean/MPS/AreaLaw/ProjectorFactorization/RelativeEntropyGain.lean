@@ -13,6 +13,12 @@ import TNLean.MPS.AreaLaw.ProjectorFactorization.CutProductExpectation
 import QICLean.Analysis.TraceInequality.TraceMulBound
 import QICLean.ManyBody.Entropy.RegionEntropyInequalities
 import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.ChainBootstrap
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import Mathlib.Analysis.Complex.ExponentialBounds
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Norm.ApproximateProjector
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.ManyBody.Entropy.RegionEntropy
 
 /-!
 # The entropy gain across a cut: from eq. `LU` to eq. `relent`

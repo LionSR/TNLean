@@ -11,6 +11,7 @@ import TNLean.Algebra.InstanceShortcuts
 import QICLean.Algebra.Combinatorics.TupleEquiv
 import QICLean.Analysis.Projection.CoordinateRangeProjector
 import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import QICLean.ManyBody.Hamiltonian.FrustrationFree
 
 /-!
 # Multi-species product vacua with boundary states
@@ -127,8 +128,7 @@ theorem extE_mul_swap (hη : IsPVBSExchangePhase η) (a b : Fin (n + 1)) :
   rw [extE_conj hη a b, mul_star_eq_norm_sq, norm_pvbsMultiExtPhase_eq_one hη]; norm_num
 /-- `pvbsMultiLocalMatrix q η` is a Hermitian orthogonal projection (`IsStarProjection`). -/
 theorem isStarProjection_pvbsMultiLocalMatrix (η : Fin n → Fin n → ℂ) :
-    IsStarProjection (pvbsMultiLocalMatrix q η) :=
-  Submodule.isStarProjection_starProjectionMatrix _
+    IsStarProjection (pvbsMultiLocalMatrix q η) := Submodule.isStarProjection_starProjectionMatrix _
 /-- `pvbsMultiLocalMatrix q η` is positive semidefinite. -/
 theorem posSemidef_pvbsMultiLocalMatrix (η : Fin n → Fin n → ℂ) :
     (pvbsMultiLocalMatrix q η).PosSemidef := by

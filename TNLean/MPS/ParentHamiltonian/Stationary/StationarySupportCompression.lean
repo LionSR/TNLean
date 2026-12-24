@@ -10,6 +10,7 @@ import QICLean.Analysis.Support.Compression
 import QICLean.Channel.KrausMap.KrausCornerCompression
 import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalFaithfulSupport
 import TNLean.MPS.ParentHamiltonian.Stationary.FaithfulParentGroundStates
+import QICLean.Channel.FixedPoint.Stationary.SupportInvariance
 
 /-!
 # Faithful generators from stationary support compression

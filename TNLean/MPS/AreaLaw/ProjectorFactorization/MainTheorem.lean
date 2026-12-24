@@ -9,6 +9,7 @@ public import TNLean.MPS.AreaLaw.ProjectorFactorization.Doubling
 public import QICLean.ManyBody.Sites.Lattice.Chain
 public import QICLean.ManyBody.Sites.RegionState
 import QICLean.ManyBody.Entropy.RegionEntropyInequalities
+import QICLean.ManyBody.Entropy.RegionEntropy
 
 /-!
 # Hastings' area law on the chain: the contradiction argument

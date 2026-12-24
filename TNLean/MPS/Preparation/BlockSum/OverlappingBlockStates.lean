@@ -10,6 +10,7 @@ public import TNLean.MPS.CanonicalForm.FixedPointApproximation.SecondOrderOverla
 public import TNLean.MPS.Preparation.BlockSum.NonNormalCanonicalForm
 public import TNLean.MPS.Preparation.BlockSum.OverlappingBlockGram
 public import TNLean.MPS.Preparation.Polar.BondEmbedding
+public import QICLean.Channel.TransferMatrix.Basic
 import TNLean.MPS.Preparation.BlockSum.OverlappingBlockError
 import QICLean.Analysis.Norm.NormedRingTelescoping
 import QICLean.Analysis.Norm.UnitNormalizationDistance
@@ -18,6 +19,7 @@ import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
 import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
 import TNLean.MPS.Preparation.BlockSum.OrthogonalBlockSum
 import TNLean.MPS.Preparation.BlockSum.OverlappingBlockOverlap
+import QICLean.Analysis.Isometry.FramePerturbation
 
 /-!
 # Overlapping blocks of unequal lengths with arbitrary weights

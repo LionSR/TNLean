@@ -6,10 +6,13 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
+public import Mathlib.Analysis.Real.Sqrt
 import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.StructuralForm
 import QICLean.Channel.KrausMap.KrausFreedom
 import QICLean.Kraus.MixedMap.GaugeConstruction
 import QICLean.Kraus.Transfer
+import QICLean.Algebra.Combinatorics.FinSum
+import QICLean.Algebra.Unitary.MatrixIsometryEntries
 
 /-!
 # Full structural form for RFP tensors (Lemma B.1)

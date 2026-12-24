@@ -10,6 +10,10 @@ public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticWordExpansion
 import TNLean.MPS.FundamentalTheorem.Refinement.RectRankTwoCompression
 import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import TNLean.MPS.FundamentalTheorem.Refinement.MultiThreeBlockRootRank
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.LinearAlgebra.Dimension.Localization
+import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
+import Mathlib.Tactic.LinearCombination
 
 /-!
 # Word expansion for `D = 4` four-dimensional Koszul subspaces

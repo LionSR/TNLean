@@ -12,6 +12,8 @@ public import TNLean.PEPS.AreaLaw.Scanner.Histories.BadHistoryAsymptotics
 public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualScanMeasures
 import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.EnergyBalance
 import QICLean.ManyBody.Replica.BandMetric.SplitEntropy
+import QICLean.ManyBody.Replica.BandMetric.Energy
+import QICLean.ManyBody.Replica.BandMetric.States
 
 /-!
 # Actual charge energy for arbitrary fixed scanner exponents

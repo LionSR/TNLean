@@ -7,8 +7,12 @@ module
 
 public import QICLean.ManyBody.Sites.Lattice.RangeNestedPatches
 public import QICLean.ManyBody.Entropy.Filter.Regularized.Marginal
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.ManyBody.Sites.SupportedDecomposition
 import TNLean.PEPS.Approximation.NestedPatches.NestedPatchEnergy
 import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
+import QICLean.ManyBody.Sites.Lattice.SupportCounting
 
 /-!
 # Energy of minimizing nested patch filters at interaction range `R`

@@ -10,11 +10,14 @@ public import QICLean.ManyBody.Sites.RegionState
 public import Mathlib.Combinatorics.SimpleGraph.Metric
 public import QICLean.ManyBody.Dynamics.Interaction
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.Analysis.Norm.SchattenNorm
 import QICLean.Channel.BoundarySDP.Basic
 import QICLean.ManyBody.Dynamics.GraphGrowth
 import QICLean.ManyBody.Dynamics.GraphPropagation
 import QICLean.ManyBody.Hamiltonian.NegativeFrequency
 import QICLean.ManyBody.Sites.Template.AmbientBoundary
+import QICLean.Channel.Choi.OperatorNormFrobenius
+import QICLean.ManyBody.Sites.RegionUnion
 
 /-!
 # Clustering for arbitrary supports on the open square

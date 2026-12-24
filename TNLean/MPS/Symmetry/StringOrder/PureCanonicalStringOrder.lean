@@ -10,6 +10,8 @@ public import QICLean.Channel.Peripheral.Spectrum.Spectrum
 public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
 public import TNLean.MPS.Transfer.Correlation.StationaryPhysicalDensity
 public import TNLean.MPS.Transfer.Correlation.StringOrderDefs
+public import QICLean.Algebra.Kronecker.PiKronecker
+public import QICLean.Channel.Irreducible.Basic
 import TNLean.MPS.Symmetry.StringOrder.PeriodicFullRingString
 import TNLean.MPS.Symmetry.StringOrder.PhysicalStringBlockOrder
 import TNLean.MPS.Symmetry.StringOrder.PhysicalStringPhase
@@ -23,6 +25,9 @@ import TNLean.MPS.Symmetry.StringOrder.PhysicalStringBlockEndpoints
 import TNLean.MPS.Symmetry.StringOrder.PhysicalStringEndpoints
 import TNLean.MPS.Symmetry.StringOrder.PureTwistedSpectrum
 import TNLean.MPS.Transfer.Correlation.StringOrderAux
+import QICLean.Analysis.Order.ComplexPhasePositivity
+import QICLean.Channel.Irreducible.AdjointFamily
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Pure canonical string order: unified equivalences and projective Theorem 1

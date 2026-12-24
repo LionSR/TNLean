@@ -7,6 +7,8 @@ module
 
 public import TNLean.MPS.Operator.Unitary.SourceCuts
 public import QICLean.Channel.KrausMap.KrausAction
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Topology.Instances.Matrix
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 import QICLean.Kraus.Transfer
 

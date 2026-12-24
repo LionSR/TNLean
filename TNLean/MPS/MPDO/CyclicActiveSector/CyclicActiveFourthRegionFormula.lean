@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveFourthRegionContraction
 public import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveThreeBoundaryTrace
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # The cyclic-active fourth-region formula

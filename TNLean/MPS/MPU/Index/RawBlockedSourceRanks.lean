@@ -17,6 +17,7 @@ import TNLean.MPS.MPU.CanonicalForm.ReducedCanonicalRepresentative
 import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
 import TNLean.MPS.MPU.Index.ReducedToHatTransport
 import TNLean.MPS.MPU.Simple.RectangularSourceRanks
+import QICLean.Kraus.Transfer
 
 /-!
 # Raw blocked source-cut rank stabilization for arbitrary MPUs

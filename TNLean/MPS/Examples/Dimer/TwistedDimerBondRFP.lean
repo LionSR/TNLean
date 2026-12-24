@@ -9,6 +9,7 @@ public import TNLean.MPS.Examples.Dimer.TwistedDimerUnitaryFactorization
 public import TNLean.MPS.Examples.IdentityPlusZString.NormalizedRFP
 import TNLean.MPS.Examples.Dimer.TwistedDimerFactorStates
 import QICLean.Algebra.Matrix.MatrixCyclicPathSum
+import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
 
 /-!
 # The mixed-Bell bond dimer

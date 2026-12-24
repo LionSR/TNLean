@@ -12,6 +12,8 @@ import TNLean.MPS.Transfer.Scaling
 import QICLean.Channel.Irreducible.SpectralRadius
 import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
 import TNLean.MPS.Tensor.Words.ScaledNormality
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Kraus.Transfer
 
 /-!
 # Spectral steps of the canonical-form sufficient condition

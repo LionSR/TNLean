@@ -8,6 +8,7 @@ module
 public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.InsertResidual
 public import TNLean.PEPS.FundamentalTheorem.Injective.GaugeAction
 public import TNLean.PEPS.FundamentalTheorem.Normal.NormalEdgeGauge
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 /-!
 # The inserted-site scalar extraction for the normal PEPS Fundamental Theorem

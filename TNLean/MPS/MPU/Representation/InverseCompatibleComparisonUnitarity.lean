@@ -10,6 +10,7 @@ import QICLean.Analysis.Isometry.UnitaryEntrywiseConjugation
 import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
 import TNLean.MPS.MPU.Simple.SourceUCompleteNetwork
 import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Analysis.Isometry.UnitaryKronecker
 
 /-!
 # Unitarity of the inverse-compatible comparison

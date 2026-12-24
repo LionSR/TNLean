@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
+public import Mathlib.Analysis.Normed.Lp.WithLp
 import QICLean.Analysis.Projection.OverlapMatrix
 
 /-!

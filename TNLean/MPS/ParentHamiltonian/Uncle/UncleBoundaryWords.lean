@@ -12,6 +12,9 @@ import QICLean.Channel.OperatorMean.BlockDiagonal
 import QICLean.Spectral.Radius.PowerDecay
 import TNLean.MPS.ParentHamiltonian.Uncle.UncleBoundaryTraceClosure
 import QICLean.Algebra.Word.OrderedProduct
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Schwarz.Basic
+import QICLean.Channel.Schwarz.RussoDye
 
 /-!
 # The four finite-chain uncle boundary sectors

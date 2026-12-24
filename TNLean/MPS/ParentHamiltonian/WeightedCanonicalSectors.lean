@@ -15,6 +15,9 @@ import TNLean.MPS.CanonicalForm.HalfChainCanonicalSpectrum
 import QICLean.Analysis.Norm.L2OpNormReindex
 import TNLean.MPS.Tensor.HalfChain.HalfChainPhysicalStability
 import QICLean.Channel.Schwarz.RussoDye
+import Mathlib.LinearAlgebra.Eigenspace.Zero
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Kraus.Transfer
 
 /-!
 # Disappearance of subleading weighted canonical blocks

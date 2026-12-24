@@ -11,6 +11,7 @@ public import QICLean.Channel.Choi.TraceNormNet
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.FiniteBoundarySelection
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.ViableFilter
 public import TNLean.MPS.AreaLaw.ViableSet.BondTrimming
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 
 /-!
 # The linear-algebra queries of the ground-state algorithm

@@ -7,6 +7,8 @@ module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.EndpointAttachmentCommutation
 public import TNLean.MPS.Operator.Boundary.BoundaryCut
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Concatenated MPO-symmetric gapped paths between canonical endpoint parents

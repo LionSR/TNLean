@@ -9,6 +9,9 @@ public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.GluingCoordi
 public import TNLean.MPS.AreaLaw.ViableSet.LeftColumns
 public import QICLean.Channel.Gluing.BoundaryDensitySelection
 import QICLean.Algebra.Matrix.MatrixRankBaseChange
+import QICLean.Algebra.Hermitian.OrthogonalProjection
+import QICLean.Analysis.Isometry.IsometricDomainExtension
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # A finite family of minimizing boundary states

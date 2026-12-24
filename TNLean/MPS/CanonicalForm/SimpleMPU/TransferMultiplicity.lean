@@ -8,6 +8,9 @@ module
 public import TNLean.MPS.CanonicalForm.RetainedBlockReconstruction
 import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
 import TNLean.MPS.Transfer.Scaling
+import Mathlib.LinearAlgebra.Eigenspace.Zero
+import QICLean.Algebra.Polynomial.TracePowerCharPoly
+import QICLean.Spectral.Eigenvalue.ShiftedTracePowerSpectrum
 
 /-!
 # Canonical Blocks and Transfer Multiplicity

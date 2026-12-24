@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Operator.Product.PhysicalAdjoint
 public import Mathlib.LinearAlgebra.Matrix.Rank
+import Mathlib.Analysis.Complex.Basic
 
 /-!
 # Source matrix cuts and ranks of an MPU tensor

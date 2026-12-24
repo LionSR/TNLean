@@ -10,6 +10,9 @@ import QICLean.ManyBody.Sites.ReplicaSwap
 import QICLean.ManyBody.Sites.PairSwapPermutation
 import TNLean.PEPS.Graph.Region.SquareLatticeEdgeCount
 import QICLean.ManyBody.Dynamics.SwappedDoubledInteraction
+import QICLean.Analysis.Norm.KroneckerOperatorNorm
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Analysis.Norm.RootChannel
 
 /-!
 # The crossing-edge expansion of a swapped Hamiltonian

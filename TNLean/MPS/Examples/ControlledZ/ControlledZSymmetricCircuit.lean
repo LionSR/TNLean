@@ -8,6 +8,9 @@ module
 public import TNLean.MPS.Examples.ControlledZ.ControlledZCombinedSymmetry
 public import QICLean.Circuit.Geometry.Ring
 public import QICLean.Circuit.Model.Unitary
+import QICLean.Analysis.Isometry.UnitPhaseScalar
+import QICLean.ManyBody.Sites.Lattice.Ring
+import QICLean.ManyBody.Sites.RegionUnion
 
 /-!
 # Locally symmetric bounded-range circuits on the ring

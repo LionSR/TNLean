@@ -9,6 +9,8 @@ public import TNLean.PEPS.Approximation.PatchRewrite.PatchRewriteTruncation
 public import TNLean.PEPS.Approximation.Frames.FrameRegisters
 public import TNLean.PEPS.Approximation.Frames.RankOneBlocks
 import TNLean.PEPS.Approximation.PatchRewrite.SiteChainMonomials
+import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.Analysis.Norm.RootChannel
 
 /-!
 # The small-patch rewrite as a sum of allowed monomials

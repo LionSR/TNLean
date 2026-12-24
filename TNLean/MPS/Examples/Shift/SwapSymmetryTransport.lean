@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.MPU.Equivalence.Equivalence
 public import TNLean.MPS.Examples.Shift.ShiftTilde
+public import QICLean.Algebra.Kronecker.PiKronecker
 import QICLean.Algebra.Matrix.MatrixInvolutionConjugation
 import TNLean.MPS.MPU.Equivalence.SymmetryPathTransport
 import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix

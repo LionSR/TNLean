@@ -8,8 +8,12 @@ module
 public import QICLean.ManyBody.Hamiltonian.Chain.RegionalTruncation
 public import QICLean.Spectral.Eigenvalue.RitzCompression
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.AdjacentIntervalMerge
+public import QICLean.Analysis.Real.SoftTruncation
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.SoftParentEnergy
 import QICLean.ManyBody.Hamiltonian.DisjointRegionalGround
+import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
+import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
 
 /-!
 # One-sided energy updates on the same word family

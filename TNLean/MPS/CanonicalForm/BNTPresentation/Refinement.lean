@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
 public import TNLean.MPS.CanonicalForm.BNT.PhaseCover
 public import TNLean.MPS.CanonicalForm.Definitions
+public import QICLean.Analysis.Order.ComplexPhasePositivity
 import TNLean.MPS.CanonicalForm.BNTPresentation.Characterization
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge

@@ -17,6 +17,7 @@ import QICLean.Algebra.Combinatorics.FinSumPermutation
 import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalBasisAction
 import TNLean.MPS.Tensor.Gauge.JointOneSiteSpan
 import TNLean.MPS.Tensor.Physical.BlockedPolar
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 
 /-!
 # Joint polar support compression for block-injective MPS families

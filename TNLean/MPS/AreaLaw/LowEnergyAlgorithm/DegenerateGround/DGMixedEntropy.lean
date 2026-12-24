@@ -7,12 +7,14 @@ module
 
 public import QICLean.Analysis.Projection.CoordinateRangeProjector
 public import QICLean.ManyBody.Hamiltonian.FrustrationFree
+public import QICLean.Analysis.Projection.MatrixStarProjection
 import QICLean.ManyBody.Entropy.MixedRegionEntropy
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGViability
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.FrustrationFreeLargeGap
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensity
 import QICLean.Spectral.LowEnergy.Coordinates
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGSharpApproximation
+import QICLean.Entropy.VonNeumann.MaximallyMixedSubspace
 
 /-!
 # Mixed-state regional entropy and mutual-information area laws

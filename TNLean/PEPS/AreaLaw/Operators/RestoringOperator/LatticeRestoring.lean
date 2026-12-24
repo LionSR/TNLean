@@ -8,6 +8,9 @@ module
 public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.TypicalProjectors
 public import QICLean.Channel.Dilation.RestoringGroundComponent
 public import QICLean.ManyBody.Entropy.RegionEntropy
+import QICLean.Analysis.TraceNorm.TraceDistance
+import QICLean.Channel.Dilation.RestoringNorm
+import QICLean.ManyBody.Entropy.Filter.SchmidtPinning
 
 /-!
 # The restoring operator of the amplification proposition on the lattice

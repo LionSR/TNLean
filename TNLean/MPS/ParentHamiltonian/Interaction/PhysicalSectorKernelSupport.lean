@@ -8,6 +8,7 @@ module
 public import QICLean.Analysis.Projection.CoordinateRangeProjector
 public import QICLean.ManyBody.Hamiltonian.Models
 public import TNLean.MPS.Tensor.Overlap
+public import QICLean.Analysis.Projection.MatrixStarProjection
 import TNLean.MPS.ParentHamiltonian.Interaction.PeriodicInteractionSections
 import QICLean.Algebra.Combinatorics.IndexInduction
 

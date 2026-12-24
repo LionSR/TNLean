@@ -9,6 +9,7 @@ public import Mathlib.RepresentationTheory.Basic
 public import QICLean.Spectral.Eigenvalue.WordAlgebra
 public import TNLean.MPS.Tensor.Defs
 import QICLean.Algebra.Module.FinSpanOfFinrank
+import Mathlib.LinearAlgebra.FreeModule.PID
 
 /-!
 # The word-algebra module of a tensor

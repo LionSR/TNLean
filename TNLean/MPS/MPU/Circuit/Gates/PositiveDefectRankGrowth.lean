@@ -14,6 +14,7 @@ import QICLean.Circuit.Core.Qudit
 import QICLean.ManyBody.Sites.Product.ProductVector
 import TNLean.MPS.MPU.Circuit.Gates.SineDistanceMatrix
 import TNLean.MPS.Tensor.VaryingBond.MinimalPhysicalCuts
+import QICLean.ManyBody.Sites.Placement.PlaceAlong
 
 /-!
 # Controlled rotations and positive-defect rank growth

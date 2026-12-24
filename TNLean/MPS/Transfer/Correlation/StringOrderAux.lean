@@ -13,9 +13,14 @@ public import TNLean.MPS.Tensor.Defs
 public import QICLean.Channel.Irreducible.KrausGauge
 public import QICLean.Channel.KrausMap.KrausFreedom
 public import QICLean.Kraus.Transfer
+public import QICLean.Channel.Irreducible.AdjointFamily
+public import QICLean.Channel.KrausMap.KrausMap
+public import QICLean.Channel.KrausMap.KrausRepresentation
 import TNLean.MPS.Tensor.Gauge.TPGauge
 import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
 import TNLean.MPS.Transfer.Scaling
+import QICLean.Algebra.Unitary.MatrixIsometryEntries
+import QICLean.Channel.Irreducible.CollatzWielandt
 
 /-!
 # String order: trace-preserving gauge reduction and auxiliary proofs

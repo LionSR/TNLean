@@ -10,6 +10,7 @@ public import QICLean.Channel.Irreducible.InvariantProjection
 public import QICLean.Kraus.Blocking
 public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
 public import QICLean.Kraus.BlockingTransfer
+import Mathlib.RingTheory.RootsOfUnity.Complex
 
 /-!
 # Periodic MPS definitions

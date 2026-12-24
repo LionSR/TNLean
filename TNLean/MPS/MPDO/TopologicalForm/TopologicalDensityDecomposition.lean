@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.MPDO.Fusion.BNTFusionTensorClause
 public import TNLean.MPS.MPDO.TopologicalForm.TopologicalProjectorRecursion
 public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
+public import QICLean.Algebra.Kronecker.PiKronecker
 import QICLean.Algebra.Word.OrderedProduct
 import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
 

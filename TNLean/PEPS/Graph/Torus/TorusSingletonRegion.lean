@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
+public import Mathlib.Data.ZMod.Basic
 import TNLean.PEPS.Graph.Torus.TorusRectangleConnectivity
 
 /-!

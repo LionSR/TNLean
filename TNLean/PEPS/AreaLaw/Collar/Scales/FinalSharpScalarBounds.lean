@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.Collar.Scales.SharpMomentScale
+public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 
 /-!
 # Scalar ingredients for the final sharp collar comparison

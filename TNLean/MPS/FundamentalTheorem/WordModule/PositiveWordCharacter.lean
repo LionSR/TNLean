@@ -8,6 +8,8 @@ module
 public import TNLean.MPS.FundamentalTheorem.WordModule.WordModule
 import TNLean.MPS.Tensor.Words.TracePairing
 import Mathlib.RingTheory.FiniteLength
+import Mathlib.LinearAlgebra.FreeModule.PID
+import Mathlib.RingTheory.SimpleModule.Rank
 
 /-!
 # The positive-word character lemma

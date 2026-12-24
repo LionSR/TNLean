@@ -9,6 +9,8 @@ public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualEntropySampling
 public import TNLean.PEPS.AreaLaw.Scanner.Rounds.AugmentedEnergyCoordinates
 public import TNLean.PEPS.AreaLaw.Scanner.Rounds.TransportRound
 import TNLean.PEPS.AreaLaw.Scanner.Rounds.TransportRoundEnergy
+import QICLean.Channel.OperatorMean.NormDerivative
+import QICLean.ManyBody.Replica.BandMetric.States
 
 /-!
 # Literal measures for actual fill and charge rounds

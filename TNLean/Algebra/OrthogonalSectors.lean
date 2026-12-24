@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Algebra.Hermitian.OrthogonalProjection
+import Mathlib.Analysis.Complex.Basic
 
 /-!
 # Coordinates of a family of orthogonal isometries

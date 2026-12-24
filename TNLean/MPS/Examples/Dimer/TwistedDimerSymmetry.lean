@@ -9,6 +9,7 @@ public import TNLean.MPS.Examples.IdentityPlusZString.BinaryConfigurationSign
 public import TNLean.MPS.Operator.Fusion.DensityOperatorSymmetry
 public import QICLean.Algebra.Hermitian.StateSymmetry
 public import TNLean.MPS.Examples.Dimer.TwistedDimerMPDO
+public import QICLean.Algebra.Kronecker.PiKronecker
 import TNLean.MPS.Examples.Dimer.TwistedDimerDensityOperator
 import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
 

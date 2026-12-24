@@ -7,6 +7,7 @@ module
 
 public import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
 public import TNLean.MPS.Operator.Simple.SimpleLocalStructure
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
 
 /-!
 # Canonical projectors of a Hayashi--Markov decomposition

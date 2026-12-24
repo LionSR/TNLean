@@ -12,6 +12,8 @@ import TNLean.MPS.AreaLaw.Chain.TwoCutEdgeSupports
 import QICLean.Algebra.OperatorSchmidt.WeightedFrequencySchmidtRank
 import QICLean.Algebra.Combinatorics.TwoWindowCounts
 import QICLean.Algebra.Word.TwoWindowPolynomialRecovery
+import QICLean.Algebra.OperatorSchmidt.Bounds
+import QICLean.Algebra.Word.LowFrequencyWordPartition
 
 /-!
 # Regional rank bounds for polynomials in a two-window family

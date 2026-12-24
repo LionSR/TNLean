@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.Examples.KramersWannier.KramersWannierTensor
 import TNLean.MPS.Tensor.Words.CyclicTrace
 import QICLean.Algebra.Combinatorics.BinaryCharacterSum
+import Mathlib.Tactic.LinearCombination
 
 /-!
 # The periodic Kramers–Wannier kernel and spin flip

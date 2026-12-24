@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.ParentHamiltonian.Injective.VertexImageGroundSpace
 public import QICLean.ManyBody.Sites.Placement.DependentRegionCoordinates
+import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Regional slices after the product site inverse

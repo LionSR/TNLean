@@ -9,6 +9,7 @@ public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointTripleM
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPOFusionMaps
 public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
 import TNLean.MPS.Operator.BoundaryActionTreeEntries
+import QICLean.Algebra.PartialTrace
 
 /-!
 # The actual mixed action maps inherit the endpoint L symbols

@@ -12,9 +12,18 @@ public import QICLean.Channel.Recovery.PetzRecovery
 public import QICLean.Channel.Schmidt.MaximalOverlap
 public import TNLean.Algebra.ComplexOfInt
 public import TNLean.MPS.Examples.AKLT.AKLTRotation
+public import QICLean.Algebra.Kronecker.TensorMap
 import QICLean.Analysis.Order.PosSemidefCommute
 import QICLean.Channel.KrausMap.LocalizedKrausCPTP
 import QICLean.Channel.Twirl.ComplementaryWeylTwirl
+import Mathlib.RingTheory.RootsOfUnity.Complex
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Analysis.FunctionalCalculus.CfcKronecker
+import QICLean.Analysis.Norm.MatrixOperatorSpace
+import QICLean.Analysis.Real.ComplexSqrt
+import QICLean.Analysis.TraceNorm.TraceNormAbs
+import QICLean.Channel.PartialTrace.MarginalSupportAbsorption
+import QICLean.Kraus.Transfer
 
 /-!
 # Commuting-projector recovery area law and open-box AKLT collar lower bound

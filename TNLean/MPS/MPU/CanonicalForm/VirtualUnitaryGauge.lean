@@ -16,6 +16,7 @@ import TNLean.MPS.Tensor.Words.ScaledNormality
 import TNLean.MPS.Transfer.Spectrum.GaugePhase
 import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
 import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Analysis.Order.ComplexPhasePositivity
 
 /-!
 # Virtual unitary rigidity of canonical matrix product unitaries

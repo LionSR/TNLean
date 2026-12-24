@@ -16,6 +16,7 @@ import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
 import QICLean.Kraus.BlockingTransfer
 import TNLean.MPS.Operator.PairAlphabet
 import TNLean.MPS.Tensor.Gauge.FiniteLength
+import QICLean.Kraus.Transfer
 
 /-!
 # Virtual gauges relating physical adjoints and group inverses

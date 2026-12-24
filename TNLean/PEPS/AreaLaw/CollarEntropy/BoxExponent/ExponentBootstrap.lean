@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.BootstrapParameters
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Finite improvement of a uniform entropy exponent

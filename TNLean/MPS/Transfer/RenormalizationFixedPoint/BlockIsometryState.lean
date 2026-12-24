@@ -9,6 +9,7 @@ public import TNLean.MPS.Transfer.RenormalizationFixedPoint.FixedPointPairState
 public import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockSites
 public import TNLean.MPS.Tensor.Physical.SupportedPolar
 public import TNLean.MPS.Tensor.Chain.Defs
+public import QICLean.Channel.TransferMatrix.Basic
 import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
 import TNLean.MPS.Tensor.Chain.BlockTensor
 import TNLean.MPS.Tensor.Words.CyclicTrace

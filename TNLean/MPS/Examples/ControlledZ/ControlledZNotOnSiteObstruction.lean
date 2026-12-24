@@ -9,6 +9,7 @@ public import TNLean.MPS.Examples.ControlledZ.ControlledZCombinedSymmetry
 public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolBlocking
 public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.ClosedFusion
 public import TNLean.MPS.Operator.Boundary.BoundaryClosedness
+public import QICLean.Algebra.Kronecker.PiKronecker
 import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.ExactGroupAdapter
 import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
 import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport

@@ -8,10 +8,15 @@ module
 public import TNLean.PEPS.Graph.Holonomy.TorusRegionLiftGauge
 public import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
 public import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
+public import Mathlib.Topology.Connected.LocallyPathConnected
+public import Mathlib.Topology.Instances.AddCircle.Defs
 import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Analysis.Convex.Contractible
 import Mathlib.Topology.Covering.AddCircle
 import Mathlib.Topology.Homotopy.Lifting
+import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Analysis.Normed.Group.AddCircle
+import Mathlib.Topology.Algebra.Module.ModuleTopology
 
 /-!
 # Local path connectedness of finite compact cell images

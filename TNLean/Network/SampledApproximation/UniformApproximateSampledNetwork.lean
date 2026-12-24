@@ -10,6 +10,7 @@ public import QICLean.Circuit.Party.Compression.GateExpansion.CoefficientBounds
 public import QICLean.Circuit.Party.Compression.GateExpansion.Reexpansion
 public import TNLean.Network.SampledApproximation.UniformApproximateNetworkBounds
 import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Circuit.Party.Effect.Resources
 
 /-!
 # Uniform operator networks from approximate expansions of original gates

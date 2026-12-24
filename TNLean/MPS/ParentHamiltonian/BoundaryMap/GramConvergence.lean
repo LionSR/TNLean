@@ -7,7 +7,10 @@ module
 
 public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceGram
 public import QICLean.Kraus.PrimitiveFixedPoint.Basic
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import QICLean.Channel.Choi.OperatorNormFrobenius
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Spectral.Radius.PowerDecay
 
 /-!
 # Convergence of MPS ground-space Gram operators

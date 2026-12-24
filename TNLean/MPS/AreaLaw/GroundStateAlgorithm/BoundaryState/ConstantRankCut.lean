@@ -11,6 +11,9 @@ import TNLean.MPS.AreaLaw.Approximation.MPSApproximation
 import QICLean.Channel.Schmidt.TrimmingEnergy
 import QICLean.ManyBody.Entropy.Filter.Prefix
 import TNLean.MPS.Tensor.OpenMPS.SupportedCutRank
+import QICLean.Analysis.Projection.PhaseError
+import QICLean.ManyBody.Entropy.SupportedMarginalTails
+import QICLean.ManyBody.Sites.SupportedDecomposition
 
 /-!
 # Constant rank across one cut

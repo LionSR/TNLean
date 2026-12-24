@@ -9,6 +9,7 @@ public import TNLean.MPS.FundamentalTheorem.Periodic.RepeatedBlocks
 public import TNLean.MPS.CanonicalForm.BNT.PhaseCover
 import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
 import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
+import QICLean.Analysis.Order.ComplexPhasePositivity
 
 /-!
 # Periodic blocks in matrix-product-vector phase classes

@@ -13,6 +13,7 @@ import QICLean.Analysis.Real.ComplexSqrt
 import TNLean.MPS.Operator.DensityOperator.MutualInfoMonotone
 import TNLean.MPS.CanonicalForm.PhysicalReindex
 import QICLean.Kraus.Transfer
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # A tensor-changing renormalization flow outside the fixed-scale condition

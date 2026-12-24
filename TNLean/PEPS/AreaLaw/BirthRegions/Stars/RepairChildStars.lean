@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairChildCones
 import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairStarModel
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Isolated stars at the children of one repair

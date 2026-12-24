@@ -8,8 +8,10 @@ module
 public import TNLean.MPS.Operator.Simple.HayashiSectorProjector
 public import TNLean.MPS.Operator.Simple.SectorEtaOperator
 public import TNLean.MPS.CanonicalForm.SimpleMPO.BNTThreeSiteCollapse
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
 import TNLean.MPS.CanonicalForm.SimpleMPO.BNTMarkovKeyFormula
 import QICLean.Entropy.StrongSubadditivity.EntropyMarkovReverse
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Normal-sector projectors from quantum-Markov sectors

@@ -10,6 +10,7 @@ import QICLean.ManyBody.Entropy.Filter.Prefix
 import QICLean.ManyBody.Hamiltonian.Chain.RangeOne
 import TNLean.MPS.AreaLaw.ViableSet.FinalMPS
 import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
 /-!
 # The ground-state program

@@ -13,6 +13,7 @@ import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointProjectorComparison
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointReducingSectors
 import TNLean.MPS.Symmetry.MPOSymmetry.OperatorInstances
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Inner physical-sector penalties on the open mixed chain

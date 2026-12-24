@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Graph.Holonomy.RegularWalkHolonomy
+public import Mathlib.Algebra.Group.Conj
 import QICLean.Algebra.MonoidAux
 
 /-!

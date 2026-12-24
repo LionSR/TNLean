@@ -11,6 +11,7 @@ import QICLean.Channel.KrausMap.KrausCornerCompression
 import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
 import QICLean.Channel.Peripheral.Spectrum.AdjointSpectrum
 import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
 # Peripheral spectrum after prescribed blocking

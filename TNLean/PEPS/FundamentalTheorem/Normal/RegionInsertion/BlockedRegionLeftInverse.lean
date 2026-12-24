@@ -6,6 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Tensor.Region.RegionBlock
+public import Mathlib.Algebra.Module.Pi
+public import Mathlib.Algebra.Module.Submodule.Ker
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
 
 /-!
 # Inverting an injective blocked region

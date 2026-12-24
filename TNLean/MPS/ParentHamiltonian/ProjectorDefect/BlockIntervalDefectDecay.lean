@@ -14,6 +14,7 @@ import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorOverlap
 import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockGroundSpaceOverlap
 import TNLean.MPS.ParentHamiltonian.ProjectorDefect.C3Threshold
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 
 /-!
 # Joint projectors on overlapping MPS intervals

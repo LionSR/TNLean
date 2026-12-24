@@ -8,6 +8,7 @@ module
 public import TNLean.PEPS.Approximation.FrameChanges.GuideFrameRewrite
 public import TNLean.PEPS.Approximation.Frames.FrameRegisters
 import TNLean.PEPS.Approximation.FrameChanges.GuideFrameRewriteCircuit
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Patch data of small-patch rewrites from the adaptive patch constraint

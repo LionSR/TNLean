@@ -6,6 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Tensor.Network.Defs
+public import Mathlib.Basic.Complex.Basic
+import Mathlib.LinearAlgebra.LinearIndependent.Defs
 
 /-!
 # Transport of PEPS tensors along a graph isomorphism

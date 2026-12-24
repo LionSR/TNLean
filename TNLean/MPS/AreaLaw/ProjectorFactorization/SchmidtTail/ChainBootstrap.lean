@@ -12,6 +12,8 @@ import TNLean.MPS.Tensor.OpenMPS.SupportedCutRank
 import QICLean.ManyBody.Entropy.RegionEntropyInequalities
 import TNLean.MPS.Tensor.OpenMPS.CutMatrixGrowth
 import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+import QICLean.Analysis.Norm.ApproximateProjector
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Hastings' bootstrap lemma on the chain, stage form

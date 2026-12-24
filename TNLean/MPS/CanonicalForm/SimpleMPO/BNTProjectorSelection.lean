@@ -9,11 +9,15 @@ public import TNLean.MPS.CanonicalForm.SimpleMPO.FourSiteSectorProjectors
 public import TNLean.MPS.CanonicalForm.SimpleMPO.CommonWeightAbsorption
 public import TNLean.MPS.Operator.Periodic.FirstSite
 public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
+public import QICLean.Algebra.Kronecker.PiKronecker
 import TNLean.MPS.Operator.Periodic.BondSimilarity
 import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
 import QICLean.Algebra.Kronecker.PiKroneckerProducts
 import TNLean.MPS.CanonicalForm.SimpleMPO.BNTMarkovKeyFormula
 import TNLean.MPS.Operator.PairAlphabet
+import QICLean.Algebra.Combinatorics.FinSum
+import QICLean.Algebra.Hermitian.OrthogonalProjection
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Local selection by the BNT sector projectors

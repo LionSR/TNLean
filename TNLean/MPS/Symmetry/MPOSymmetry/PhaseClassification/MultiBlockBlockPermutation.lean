@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockHaarCointegral
+import Mathlib.LinearAlgebra.UnitaryGroup
 
 /-!
 # Block-permutation algebra for multi-block action `L`-symbols

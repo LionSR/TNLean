@@ -13,6 +13,8 @@ import TNLean.PEPS.AreaLaw.Scanner.Rounds.AugmentedReplicaPrevectorProperties
 import TNLean.PEPS.AreaLaw.Scanner.Rounds.AugmentedRootCompression
 import QICLean.ManyBody.Replica.LowDefect.RegionalRoughLowerNorm
 import TNLean.PEPS.AreaLaw.Scanner.Histories.BandNesting
+import QICLean.Analysis.Parameter.RoughLowerCoefficient
+import QICLean.Representation.Permutation.TrivialLabel
 
 /-!
 # The same supplied physical sequence in the actual rough lower estimate

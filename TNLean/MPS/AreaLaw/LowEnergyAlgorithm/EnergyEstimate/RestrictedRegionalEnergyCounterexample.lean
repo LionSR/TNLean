@@ -6,7 +6,12 @@ Authors: TNLean contributors
 module
 
 public import QICLean.ManyBody.Hamiltonian.Chain.RegionalTruncation
+public import QICLean.Analysis.Real.SoftTruncation
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.HardTruncationResidual
+import Mathlib.Topology.GDelta.MetrizableSpace
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Spectral.Filter.EnergyTruncation
 
 /-!
 # Counterexample to the literal restricted regional energy estimate of ALVV Theorem 5.9

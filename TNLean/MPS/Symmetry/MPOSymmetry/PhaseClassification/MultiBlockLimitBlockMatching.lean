@@ -23,6 +23,13 @@ import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
 import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
 import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
 import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Channel.FixedPoint.Stationary.SupportInvariance
+import QICLean.Channel.Irreducible.AdjointFamily
+import QICLean.Channel.Irreducible.CollatzWielandt
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
+import QICLean.Kraus.Transfer
 
 /-!
 # Unitary gauge upgrade and limit-block matching for multi-block ground spaces

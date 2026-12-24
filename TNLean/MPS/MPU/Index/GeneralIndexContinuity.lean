@@ -21,6 +21,7 @@ import TNLean.MPS.MPU.CanonicalForm.ReducedCanonicalRepresentative
 import TNLean.MPS.MPU.CanonicalForm.VirtualUnitaryGauge
 import TNLean.MPS.MPU.Simple.VirtualSandwichBlocking
 import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Kraus.Transfer
 
 /-!
 # Constancy of the MPU index along arbitrary continuous paths

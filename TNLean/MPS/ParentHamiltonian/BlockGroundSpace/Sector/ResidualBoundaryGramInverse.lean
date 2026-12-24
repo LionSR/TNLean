@@ -8,6 +8,8 @@ module
 public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.ResidualBoundaryGram
 import TNLean.Algebra.InstanceShortcuts
 import TNLean.MPS.ParentHamiltonian.BoundaryMap.GramConvergence
+import Mathlib.Topology.GDelta.MetrizableSpace
+import QICLean.Analysis.Calculus.NeumannInverse
 
 /-!
 # Supported inverses of correlated residual Gram operators

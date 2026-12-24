@@ -11,6 +11,7 @@ import TNLean.MPS.Operator.Boundary.BoundaryDecompositionIntertwining
 import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryZipperUniqueness
 import QICLean.Kraus.NormalCommutant
 import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+import QICLean.Algebra.Matrix.KroneckerEmbed
 
 /-!
 # Fixed-final multiplicity L matrices from the exact action trees

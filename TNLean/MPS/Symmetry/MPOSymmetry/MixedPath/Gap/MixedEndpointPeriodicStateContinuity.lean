@@ -13,6 +13,7 @@ import TNLean.Algebra.InstanceShortcuts
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointProjectorComparison
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.RingEndpointComparison
 import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+import QICLean.ManyBody.Hamiltonian.KernelGap
 
 /-!
 # Periodic state and kernel continuity through the mixed endpoints

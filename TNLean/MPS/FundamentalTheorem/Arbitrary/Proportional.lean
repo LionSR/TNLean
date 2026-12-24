@@ -24,6 +24,10 @@ import TNLean.MPS.FundamentalTheorem.Compression.AdmissibleBlock
 import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
 import TNLean.Tactic.MatrixReciprocalSmul
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import QICLean.Algebra.Polynomial.NewtonGirard
+import QICLean.Analysis.Order.ComplexPhasePositivity
+import QICLean.Kraus.Transfer
 
 /-!
 # The proportional theorem for arbitrary tensors

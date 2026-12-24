@@ -8,6 +8,7 @@ module
 public import TNLean.PEPS.AreaLaw.BirthRegions.Stars.IsolatedStars
 import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.InitialActiveRays
 import TNLean.PEPS.AreaLaw.BirthRegions.Layers.MeshGeometry
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Isolated stars of the initial mesh

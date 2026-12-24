@@ -7,7 +7,9 @@ module
 
 public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorSubspinMaps
 public import TNLean.MPS.Operator.PhysicalSector.NeighboringPreparation
+public import QICLean.Algebra.Matrix.MatrixAux
 import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorTraceActions
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 
 /-!
 # Preparations of the three-site neighboring operator

@@ -8,6 +8,7 @@ module
 public import QICLean.Entropy.Typical.PureCompression
 public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualTerminalPartitions
 public import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixComparison
+public import QICLean.Analysis.TraceNorm.TraceDistance
 import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.SourceActualTerminalEntropy
 import TNLean.PEPS.AreaLaw.CollarEntropy.CollarInformation.CollarInformation
 import QICLean.ManyBody.Entropy.Typical.CompressedTypicalSiteCoordinates

@@ -12,6 +12,8 @@ import QICLean.Analysis.Projection.ProductOverlapReplacement
 import TNLean.MPS.Tensor.OpenMPS.SupportedCutRank
 import QICLean.ManyBody.Entropy.Cut.RightLocalLift
 import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
+import QICLean.ManyBody.Entropy.SupportedMarginalTails
+import QICLean.ManyBody.Sites.SupportedDecomposition
 
 /-!
 # Product replacement without increasing the MPS bond dimension

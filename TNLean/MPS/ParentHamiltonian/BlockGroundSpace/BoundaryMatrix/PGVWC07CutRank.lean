@@ -7,6 +7,8 @@ module
 
 public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
 import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Algebra.Matrix.MatrixTracePairing
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Cut rank of a translation-invariant canonical form

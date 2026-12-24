@@ -10,6 +10,8 @@ public import TNLean.MPS.Operator.Unitary.Simple
 import QICLean.Analysis.Real.ComplexSqrt
 import QICLean.Kraus.BlockingTransfer
 import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+import QICLean.Kraus.Transfer
 
 /-!
 # Attaching a physical identity ancilla to a matrix product unitary

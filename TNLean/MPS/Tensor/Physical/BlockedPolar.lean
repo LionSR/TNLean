@@ -9,6 +9,7 @@ public import TNLean.MPS.Tensor.Physical.PhysicalMatrix
 public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
 public import QICLean.Kraus.BlockedConfiguration
 public import QICLean.Kraus.Blocking
+import QICLean.Kraus.Transfer
 
 /-!
 # Polar decomposition of a blocked matrix product state tensor

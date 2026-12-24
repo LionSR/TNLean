@@ -6,6 +6,7 @@ Authors: Sirui Lu
 module
 
 public import TNLean.MPS.Examples.Ising.IsingTensors
+public import Mathlib.LinearAlgebra.UnitaryGroup
 import TNLean.MPS.Examples.Ising.IsingFusionAlgebra
 
 /-!

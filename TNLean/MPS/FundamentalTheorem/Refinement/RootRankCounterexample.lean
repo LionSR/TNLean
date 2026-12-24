@@ -14,6 +14,7 @@ import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
 import TNLean.MPS.FundamentalTheorem.Refinement.RootIrreducibility
 import QICLean.Kraus.IrreducibleAction
 import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # A cyclic-reset channel whose square has smaller Kraus rank

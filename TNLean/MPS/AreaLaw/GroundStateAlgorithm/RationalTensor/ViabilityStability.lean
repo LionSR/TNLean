@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.SpanEncodings
 import QICLean.ManyBody.Entropy.SupportedMarginalTails
 import TNLean.MPS.AreaLaw.ViableSet.LeftColumns
+import QICLean.Algebra.Combinatorics.FiniteCauchySchwarz
 
 /-!
 # Stability of viability under column approximation

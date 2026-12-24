@@ -8,6 +8,7 @@ module
 public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualTerminalPartitions
 public import TNLean.PEPS.AreaLaw.Collar.Scales.Budgets
 public import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixComparison
+public import QICLean.Analysis.TraceNorm.TraceDistance
 import TNLean.PEPS.AreaLaw.Scanner.Statuses.TargetTypicalWindow
 import TNLean.PEPS.AreaLaw.Scanner.Statuses.ReceivingRegions
 import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusContainment
@@ -15,6 +16,7 @@ import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixCardinality
 import TNLean.PEPS.AreaLaw.Scanner.Statuses.SideSeparation
 import QICLean.ManyBody.Entropy.Template.TemplateEntropy
 import TNLean.PEPS.AreaLaw.Scanner.Histories.SplitIntervals
+import QICLean.ManyBody.Entropy.RegionEntropyInequalities
 
 /-!
 # Source positive-prefix input controls the actual sharp entropy losses

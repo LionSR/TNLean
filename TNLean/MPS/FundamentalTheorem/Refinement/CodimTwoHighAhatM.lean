@@ -9,6 +9,9 @@ public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoDetPerturb
 import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import TNLean.MPS.FundamentalTheorem.Refinement.MultiThreeBlockRootRank
 import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularLowRank
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import Mathlib.LinearAlgebra.Matrix.Basis
+import Mathlib.LinearAlgebra.Matrix.InvariantBasisNumber
 
 /-!
 # Normalization and rank-2 `(f, g)` square invertibility for `dim â(S) = m`

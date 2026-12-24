@@ -11,6 +11,7 @@ public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
 public import TNLean.MPS.Operator.Fusion.BoundaryFusionFMatrix
 import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
 import TNLean.MPS.Symmetry.MPOSymmetry.Action.MixedPentagon
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # The group specialization of the multiplicity L- and F-symbols

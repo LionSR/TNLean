@@ -8,7 +8,9 @@ module
 public import TNLean.Network.IncidentFactor.OriginalGateSamplePhysicalSum
 public import QICLean.Analysis.Real.SampleCount
 public import QICLean.Circuit.Party.Compression.GateExpansion.DensityError
+public import QICLean.Circuit.Party.Effect.Resources
 import QICLean.Circuit.Party.Compression.SamplingTheorem
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Sampled distributed approximation from local gate expansions

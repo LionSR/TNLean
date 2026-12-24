@@ -21,6 +21,7 @@ import TNLean.MPS.ParentHamiltonian.Commuting.KroneckerTransport
 import TNLean.MPS.ParentHamiltonian.Commuting.LocalSupportTransport
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Tripartite commuting parent Hamiltonian and decorrelation from Appendix B

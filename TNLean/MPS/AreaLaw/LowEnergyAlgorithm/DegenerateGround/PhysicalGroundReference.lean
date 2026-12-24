@@ -7,11 +7,14 @@ module
 
 public import TNLean.MPS.AreaLaw.ViableSet.CollectiveTrimming
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalCollectiveTrimming
+public import QICLean.Analysis.Order.LowEnergyPerturbation
+public import QICLean.ManyBody.Hamiltonian.Models
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGSharpApproximation
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalViability
 import QICLean.Analysis.Parameter.RefinementOutputPolynomialBound
 import QICLean.Spectral.LowEnergy.Coordinates
 import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
+import QICLean.Analysis.Parameter.ViableRefinementParameters
 
 /-!
 # An original-ground reference, including flat spectra

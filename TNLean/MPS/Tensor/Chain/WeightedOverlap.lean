@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Tensor.Chain.Defs
 import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Algebra.Word.OrderedProduct
 
 /-!
 # Weighted overlaps of two site-dependent matrix product chains

@@ -6,6 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Graph.Holonomy.RegularTorusCompatibility
+public import Mathlib.Algebra.Group.Action.End
+public import Mathlib.Basic.Complex.Basic
 import TNLean.PEPS.Graph.Holonomy.RegularBondCounting
 
 /-!

@@ -8,6 +8,7 @@ module
 public import QICLean.ManyBody.Sites.CutMatrix
 public import QICLean.ManyBody.Sites.Lattice.Chain
 import QICLean.Analysis.Real.ComplexSqrt
+import QICLean.Channel.Schmidt.MaximalOverlap
 
 /-!
 # The qutrit family for entropy scaling

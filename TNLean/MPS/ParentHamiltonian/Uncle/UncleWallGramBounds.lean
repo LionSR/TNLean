@@ -9,6 +9,7 @@ public import TNLean.MPS.ParentHamiltonian.Uncle.UncleWallGram
 import TNLean.MPS.ParentHamiltonian.Uncle.UncleWallGramAsymptotics
 import QICLean.Analysis.TraceInequality.MatrixTraceInequalities
 import QICLean.Channel.OperatorMean.PowerDerivative
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Linear bounds for the moving-wall Gram matrix

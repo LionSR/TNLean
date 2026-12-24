@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.Shift.SwapSymmetryStabilization
+public import QICLean.Algebra.Kronecker.PiKronecker
 import TNLean.MPS.Examples.Shift.ShiftConjugationPhases
 import TNLean.MPS.Examples.Shift.ShiftTildeSymmetricPhases
 import TNLean.MPS.MPU.CanonicalForm.CanonicalFormAncillaBlocking

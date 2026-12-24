@@ -10,6 +10,7 @@ public import TNLean.MPS.RFP.AppendixBVirtualBondSupport
 public import TNLean.MPS.Tensor.Overlap
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Appendix B two-site physical and basic support

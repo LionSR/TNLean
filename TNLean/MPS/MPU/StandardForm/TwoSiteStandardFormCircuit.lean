@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 import TNLean.MPS.Tensor.Words.CyclicTrace
+import QICLean.Algebra.Kronecker.PiKronecker
 
 /-!
 # Periodic circuit of a two-site standard form

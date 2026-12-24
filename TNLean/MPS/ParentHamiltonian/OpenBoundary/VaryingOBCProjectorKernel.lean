@@ -8,6 +8,8 @@ module
 public import Mathlib.LinearAlgebra.Matrix.Bilinear
 public import QICLean.ManyBody.Dynamics.InteractionOperations
 public import QICLean.ManyBody.Sites.Lattice.Chain
+public import Mathlib.Analysis.InnerProductSpace.Positive
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import QICLean.ManyBody.Hamiltonian.FrustrationFree
 
 /-!

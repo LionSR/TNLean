@@ -10,6 +10,7 @@ import TNLean.MPS.FundamentalTheorem.Refinement.DimFiveCompElim
 import TNLean.MPS.FundamentalTheorem.Refinement.RectRankThreeFourByGeFive
 import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import TNLean.MPS.FundamentalTheorem.Refinement.LowDimWordExpansion
+import Mathlib.LinearAlgebra.Dimension.Localization
 
 /-!
 # Row-Bordered `Skew_3(ℂ)` Reduction at Dimension Five

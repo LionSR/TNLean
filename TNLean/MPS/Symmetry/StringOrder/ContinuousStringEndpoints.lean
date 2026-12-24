@@ -14,6 +14,9 @@ import TNLean.MPS.Symmetry.StringOrder.PhysicalStringAsymptotics
 import QICLean.Channel.Irreducible.AdjointFamily
 import TNLean.MPS.Symmetry.StringOrder.ContinuousPhysicalCovariance
 import TNLean.MPS.Symmetry.StringOrder.PureTwistedSpectrum
+import Mathlib.Topology.Algebra.Module.PerfectSpace
+import Mathlib.Topology.GDelta.MetrizableSpace
+import QICLean.Kraus.Transfer
 
 /-!
 # Identity endpoints for continuous physical symmetries

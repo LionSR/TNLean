@@ -8,6 +8,9 @@ module
 public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.DimensionConstant.MarkovChannel
 public import QICLean.Kraus.PrimitiveFixedPoint.Basic
 import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Kraus.Transfer
 
 /-!
 # The faithful primitive fixed point of the Markov example

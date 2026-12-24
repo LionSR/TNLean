@@ -13,6 +13,7 @@ import TNLean.Algebra.InstanceShortcuts
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointProjectorComparison
 import TNLean.MPS.Symmetry.MPOSymmetry.ParentHamiltonian.BoundaryParentHamiltonian
 import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
 
 /-!
 # Sharp necessity of unitary action gauges on the arbitrary-alphabet mixed path
@@ -752,8 +753,7 @@ private theorem right_conj_eq_of_inv [NeZero D₀] [NeZero D₁]
       simpa only [σ, Z₁₁, Matrix.of_apply, ↓reduceIte] using
         insertedTwoSiteMap_sector10_01 B₀ B₁ γ z i₀ i₀ k₁ l₂
     rw [hσ_lhs] at hσ
-    have hLHS : Matrix.toEuclideanLin O₂ᴴ v σ =
-        ((1 - γ : ℝ) : ℂ) * (U₁ᴴ * X * Y₁ᴴ) l₂ k₁ := by
+    have hLHS : Matrix.toEuclideanLin O₂ᴴ v σ = ((1 - γ : ℝ) : ℂ) * (U₁ᴴ * X * Y₁ᴴ) l₂ k₁ := by
       change ∑ τ, star (O₂ τ σ) * v τ = _
       rw [sum_cfg_two_eq]
       simp only [Fintype.sum_sum_type, O₂, M, σ, mpoWithBoundary_mixedEndpointMPO_one_two_apply,

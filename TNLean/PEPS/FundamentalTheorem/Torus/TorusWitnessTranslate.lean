@@ -8,6 +8,7 @@ module
 public import TNLean.PEPS.FundamentalTheorem.Torus.TorusEdgeGaugeCovariance
 public import TNLean.PEPS.FundamentalTheorem.Injective.EdgeGaugeFamily
 public import TNLean.PEPS.FundamentalTheorem.Normal.RegionTransferCovariance
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 /-!
 # Transport of a conjugation coefficient identity along a torus translation

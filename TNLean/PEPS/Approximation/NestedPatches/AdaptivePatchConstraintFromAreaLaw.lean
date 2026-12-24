@@ -9,6 +9,7 @@ public import TNLean.PEPS.Approximation.NestedPatches.NestedPatchApproximation
 public import TNLean.PEPS.Approximation.NestedPatches.AdaptivePatchSupply
 import TNLean.PEPS.Approximation.NestedPatches.NestedCylinderSquarePatch
 import TNLean.PEPS.AreaLaw.OriginalNestedPatchEntropy
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Adaptive square patches from the square entropy area law

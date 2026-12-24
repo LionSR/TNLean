@@ -15,6 +15,9 @@ import QICLean.Spectral.Gap.EuclideanFiberwiseGap
 import TNLean.MPS.ParentHamiltonian.Gap.Filtration.WholeIncrementSpectatorTransport
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import QICLean.Analysis.Projection.MatrixStarProjection
+import QICLean.Spectral.Gap.EigenvalueGap
 
 /-!
 # A finite-size gap criterion for open parent Hamiltonians

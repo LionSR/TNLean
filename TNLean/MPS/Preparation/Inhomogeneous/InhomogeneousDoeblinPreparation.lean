@@ -7,6 +7,7 @@ module
 
 public import QICLean.Channel.Choi.Rectangular
 public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousPreparation
+public import QICLean.Channel.TransferMatrix.Basic
 import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousApproximationError
 import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousDoeblin
 import QICLean.Analysis.Norm.UnitNormalizationDistance

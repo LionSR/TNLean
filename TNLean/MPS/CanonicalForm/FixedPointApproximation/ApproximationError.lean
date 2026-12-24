@@ -14,6 +14,9 @@ import QICLean.Analysis.Real.PowerExponential
 import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+import QICLean.Channel.Determinant.Bound
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Spectral.Radius.PowerDecay
 
 /-!
 # The approximation error of the log-depth preparation, normal case

@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.CanonicalForm.BNTPresentation.Examples
 import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTOrthogonality
+import Mathlib.RingTheory.RootsOfUnity.Complex
 
 /-!
 # Phase oscillation in the canonical-form renormalization flow

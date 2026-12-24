@@ -14,6 +14,9 @@ import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ViableVector.CompressedSolutions
 import QICLean.ManyBody.Hamiltonian.Chain.GapUpperBound
 import QICLean.Spectral.Filter.DensityPowerIteration
 import QICLean.Spectral.LowEnergy.DominantEigenvector
+import QICLean.Analysis.Isometry.IsometricDomainExtension
+import QICLean.Analysis.Norm.MatrixL2Contraction
+import QICLean.Spectral.Eigenvalue.DominantEigenvectorUniqueness
 
 /-!
 # Precision bounds and coordinate-start power iteration for compressed leading vectors

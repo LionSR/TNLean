@@ -16,6 +16,7 @@ import TNLean.MPS.ParentHamiltonian.Gap.Filtration.FixedAmbientMartingaleBound
 import TNLean.MPS.ParentHamiltonian.Gap.Filtration.OpenParentGap
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 import TNLean.MPS.ParentHamiltonian.ProjectorDefect.C3Threshold
+import QICLean.ManyBody.Hamiltonian.KernelGap
 
 /-!
 # Prescribed gaps for sufficiently long parent interactions

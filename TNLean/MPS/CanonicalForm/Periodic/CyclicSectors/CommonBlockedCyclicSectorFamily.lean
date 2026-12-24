@@ -9,6 +9,7 @@ public import TNLean.MPS.Tensor.Physical.Blocking
 public import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
 import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
 import QICLean.Kraus.PrimitiveFixedPoint.Blocking
+import QICLean.Kraus.BlockingTransfer
 
 /-!
 # Common blocked cyclic-sector families

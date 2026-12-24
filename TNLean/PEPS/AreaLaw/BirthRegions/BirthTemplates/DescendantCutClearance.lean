@@ -9,6 +9,7 @@ public import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairInduction
 import QICLean.ManyBody.Sites.Dyadic.LayerPartition
 import QICLean.ManyBody.Sites.Template.DistanceLayers
 import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDepth
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Cut clearance of belt and descendant birth templates

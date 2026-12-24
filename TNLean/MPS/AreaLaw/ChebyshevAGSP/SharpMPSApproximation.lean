@@ -7,10 +7,13 @@ module
 
 public import TNLean.MPS.AreaLaw.ChebyshevAGSP.SequentialApproximation
 public import TNLean.MPS.AreaLaw.ChebyshevAGSP.OptimizedTailParameters
+public import QICLean.Spectral.Eigenvalue.KyFanNorm
 import TNLean.MPS.AreaLaw.ChebyshevAGSP.SharpPerCutApproximation
 import TNLean.MPS.AreaLaw.ChebyshevAGSP.SequenceEntropyParameters
 import TNLean.MPS.AreaLaw.ChebyshevAGSP.CenteredWindow
 import TNLean.MPS.AreaLaw.ChebyshevAGSP.OptimizedRankBound
+import Mathlib.Analysis.Complex.ExponentialBounds
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Sharp AKLV matrix product approximation by sequential truncation

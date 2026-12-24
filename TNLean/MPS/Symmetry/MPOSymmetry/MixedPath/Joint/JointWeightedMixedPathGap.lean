@@ -23,6 +23,8 @@ import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedPathGroundSpace
 import TNLean.MPS.Symmetry.MPOSymmetry.OperatorInstances
 import TNLean.MPS.Tensor.Gauge.JointOneSiteSpan
 import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Analysis.Topology.MatrixRankClosed
+import QICLean.Spectral.Gap.EigenvalueGap
 
 /-!
 # Physically weighted joint mixed path, endpoint parent equality, and uniform `[0, 1]` gap

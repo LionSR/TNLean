@@ -8,6 +8,8 @@ module
 public import TNLean.PEPS.AreaLaw.Scanner.Statuses.ActualEnergyTerms
 public import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectMass
 import QICLean.Representation.TensorPower.ReplicaMeanIdentityExtension
+import QICLean.Analysis.Order.ProjectionQuadraticBound
+import QICLean.ManyBody.Replica.LowDefect.LowDefectCoordinateCovariance
 
 /-!
 # Coordinates for the same augmented replica energy

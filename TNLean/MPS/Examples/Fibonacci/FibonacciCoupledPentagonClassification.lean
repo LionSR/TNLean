@@ -10,6 +10,8 @@ public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockNonH
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockBlockPermutation
 import TNLean.MPS.Examples.Fibonacci.FibonacciNIMRepDecomposition
 import TNLean.MPS.Examples.Fibonacci.MultiplicityFreeCoupledPentagon
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Topology.Instances.Matrix
 
 /-!
 # Coupled-pentagon `L`-symbol classification for Fibonacci and Yang–Lee

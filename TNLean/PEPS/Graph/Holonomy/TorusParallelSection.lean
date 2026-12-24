@@ -6,6 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Graph.Torus.TorusLatticeGraph
+public import Mathlib.Data.ZMod.Basic
+import Mathlib.Tactic.Group
 
 /-!
 # Group-valued transports on the torus and their parallel sections

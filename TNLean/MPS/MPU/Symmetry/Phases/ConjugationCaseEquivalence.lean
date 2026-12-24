@@ -11,6 +11,7 @@ import TNLean.MPS.MPU.Symmetry.Phases.SymmetryPathCriterion
 import TNLean.MPS.MPU.Equivalence.PhysicalMatrixBlocking
 import TNLean.MPS.MPU.Symmetry.Conjugation.ConjugationMPSClass
 import TNLean.MPS.MPU.Symmetry.Phases.ConjugationCaseInvariance
+import QICLean.Algebra.Matrix.SkewSymmetricMatrix
 
 /-!
 # Equivalence under conjugation is the case of `corconj`

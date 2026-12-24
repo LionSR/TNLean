@@ -18,6 +18,9 @@ import TNLean.PEPS.Injectivity.Charge.RegularPhysicalChargeMotion
 import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
 import TNLean.PEPS.Injectivity.Regular.RegularCoherentGlobalTransport
 import TNLean.PEPS.Injectivity.Regular.RegularRegionGaugeContraction
+import Mathlib.LinearAlgebra.FreeModule.PID
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Representation.Character.DeltaPositive
 
 /-!
 # Chronological closed-torus charge–flux braid experiment and return probability

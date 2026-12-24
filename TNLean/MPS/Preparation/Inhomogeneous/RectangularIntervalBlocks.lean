@@ -10,6 +10,8 @@ public import TNLean.MPS.Preparation.Inhomogeneous.RectangularBlocks
 public import QICLean.Channel.Choi.Rectangular
 public import QICLean.Channel.Choi.RectangularChoi
 import QICLean.Channel.FixedPoint.Stationary.WindowMinorization
+import QICLean.Channel.KrausMap.ChoiResidual
+import QICLean.Channel.KrausMap.KrausCPTP
 
 /-!
 # Actual block channels as rectangular intervals

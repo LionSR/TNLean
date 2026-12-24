@@ -8,6 +8,9 @@ module
 public import QICLean.ManyBody.Hamiltonian.Chain.RegionalTruncation
 import QICLean.ManyBody.Hamiltonian.DisjointRegionalGround
 import QICLean.Analysis.Parameter.PolynomialFilterParameters
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
+import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
 
 /-!
 # The three energy normalizations in the AKLV geometry

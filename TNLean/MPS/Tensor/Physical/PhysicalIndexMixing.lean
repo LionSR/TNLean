@@ -8,6 +8,9 @@ module
 public import TNLean.MPS.Tensor.Physical.PhysicalRotation
 import QICLean.Algebra.Kronecker.PiKroneckerProducts
 import TNLean.MPS.Tensor.Physical.Blocking
+import QICLean.Algebra.Unitary.MatrixIsometryEntries
+import QICLean.Channel.KrausMap.KrausRepresentation
+import QICLean.Kraus.Transfer
 
 /-!
 # Physical-index mixing of MPS tensors

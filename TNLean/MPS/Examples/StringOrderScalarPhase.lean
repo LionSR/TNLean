@@ -14,6 +14,8 @@ import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
 import TNLean.MPS.Symmetry.StringOrder.PeriodicFullRingString
 import TNLean.MPS.Symmetry.StringOrder.PureTwistedSpectrum
 import TNLean.MPS.Transfer.Correlation.StringOrderAux
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
 
 /-!
 # A four-letter tensor with scalar-only unphased physical symmetry

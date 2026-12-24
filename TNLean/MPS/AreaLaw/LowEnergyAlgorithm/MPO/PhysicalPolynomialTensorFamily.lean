@@ -7,12 +7,14 @@ module
 
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
 public import QICLean.ManyBody.Entropy.Cut.RegionalViability
+public import QICLean.ManyBody.Hamiltonian.Models
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.TwoWindowPolynomialMPOFamily
 import QICLean.Algebra.Combinatorics.TwoWindowSum
 import TNLean.Algebra.RegionTensorCoordinates
 import QICLean.Algebra.OperatorSchmidt.Bounds
 import QICLean.Spectral.LowEnergy.ChebyshevViability.PolynomialFamily
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Tensor decompositions of a common physical polynomial family

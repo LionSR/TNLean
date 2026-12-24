@@ -9,6 +9,8 @@ public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorChainDecompositio
 public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorPositiveBond
 public import TNLean.MPS.Operator.PhysicalSector.CommutingBondEtaCyclicCore
 import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
+import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 
 /-!
 # Product realization from physical-sector coordinates

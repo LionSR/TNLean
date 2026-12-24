@@ -10,6 +10,7 @@ public import TNLean.MPS.Preparation.Inhomogeneous.RectangularBlocks
 public import QICLean.Channel.Choi.Rectangular
 public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousPreparation
 public import TNLean.MPS.Tensor.VaryingBond.RectangularIntervals
+public import QICLean.Channel.TransferMatrix.Basic
 import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousSequence
 import TNLean.MPS.Preparation.Circuit.RemainderBlocks
 import TNLean.MPS.Preparation.Inhomogeneous.RectangularIntervalBlocks

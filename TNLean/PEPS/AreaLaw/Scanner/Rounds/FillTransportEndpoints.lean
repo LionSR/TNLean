@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.AreaLaw.Scanner.Rounds.FillTransport
 import QICLean.ManyBody.Replica.BandMetric.SymmetricMetric
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
 
 /-!
 # Exact endpoints of actual fill and charge roots

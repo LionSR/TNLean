@@ -12,6 +12,7 @@ public import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
 import QICLean.Algebra.Matrix.MatrixSingleSpan
 import QICLean.Kraus.Wielandt.SpanGrowth.AlgebraSpan
 import QICLean.Kraus.Wielandt.SpanGrowth.NonzeroTraceProduct
+import QICLean.Kraus.Wielandt.SpanGrowth.CumulativeToWordSpan
 
 /-!
 # Cumulative word spans and TN injectivity

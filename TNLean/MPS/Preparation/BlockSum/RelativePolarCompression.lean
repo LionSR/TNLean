@@ -16,6 +16,8 @@ import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
 import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
 import TNLean.MPS.Preparation.BlockSum.OverlappingBlockGram
 import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+import Mathlib.Topology.GDelta.MetrizableSpace
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # The diagonal deficit of the relative polar columns

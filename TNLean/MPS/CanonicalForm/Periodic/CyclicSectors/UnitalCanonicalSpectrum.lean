@@ -12,6 +12,10 @@ import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
 import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
 import QICLean.Channel.Peripheral.Projection.JordanBlocks
 import QICLean.Kraus.Transfer
+import Mathlib.RingTheory.RootsOfUnity.Complex
+import QICLean.Channel.Irreducible.AdjointFamily
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Schwarz.Basic
 
 /-!
 # Peripheral spectrum of a one-block unital canonical tensor

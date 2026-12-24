@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Tensor.Chain.Defs
 public import QICLean.Kraus.Blocking
+import QICLean.Kraus.Transfer
 
 /-!
 # Blocking a site-dependent chain

@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.Examples.IdentityPlusZString.BinaryConfigurationSign
 public import TNLean.MPS.Operator.DensityOperator.RFPViaTS
 public import TNLean.MPS.Operator.DensityOperator.AreaLaw
+public import QICLean.Algebra.Kronecker.PiKronecker
 import TNLean.MPS.Operator.DensityOperator.MutualInfoMonotone
 
 /-!

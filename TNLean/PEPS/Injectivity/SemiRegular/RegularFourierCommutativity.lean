@@ -13,6 +13,7 @@ import QICLean.Representation.Character.SemiRegular
 import QICLean.Representation.Character.Twirl
 import TNLean.PEPS.Injectivity.SemiRegular.RegularFourier
 import TNLean.PEPS.Injectivity.SemiRegular.RegularMinimalRepresentation
+import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
 # Strict dimension reduction and noncommutativity

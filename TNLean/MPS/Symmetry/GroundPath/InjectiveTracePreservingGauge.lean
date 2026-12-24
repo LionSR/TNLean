@@ -11,6 +11,9 @@ import TNLean.MPS.Tensor.Gauge.TPGauge
 import TNLean.MPS.FundamentalTheorem.SectorBNT.NormalGauge
 import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
 import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Kraus.Transfer
 
 /-!
 # Trace-preserving gauges of unital injective tensors

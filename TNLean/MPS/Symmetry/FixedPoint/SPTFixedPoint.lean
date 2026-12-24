@@ -8,11 +8,14 @@ module
 public import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
 public import TNLean.MPS.Symmetry.OnSite.OnSiteSymmetry
 public import QICLean.Algebra.Cohomology.CocycleCohomology
+public import Mathlib.Analysis.Complex.Norm
+public import Mathlib.LinearAlgebra.UnitaryGroup
 import QICLean.Analysis.Real.ComplexSqrt
 import QICLean.Algebra.Matrix.MatrixSingleSpan
 import QICLean.Analysis.Cohomology.TwistedRegularProjective
 import QICLean.Algebra.Unitary.IsometricFrameEmbedding
 import TNLean.MPS.Symmetry.OnSite.VirtualRepresentation
+import QICLean.Kraus.Transfer
 
 /-!
 # SPT fixed points: the zero-correlation-length MPS of a projective representation

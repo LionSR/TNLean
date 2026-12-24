@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
 public import TNLean.MPS.Operator.Unitary.Simple
 import TNLean.MPS.CanonicalForm.SimpleMPU.ThreeFormInsertion
+import QICLean.Algebra.Unitary.MatrixIsometryEntries
 
 /-!
 # Matching blocked contractions and the input-tail isometry

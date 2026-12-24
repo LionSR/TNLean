@@ -9,6 +9,7 @@ public import QICLean.Channel.Peripheral.Irreducible.CornerRestriction
 public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
 import QICLean.Channel.KrausMap.KrausCornerCompression
 import QICLean.Kraus.Transfer
+import QICLean.Channel.Schwarz.Basic
 
 /-!
 # Cyclic-sector decompositions from fixed adjoint projections

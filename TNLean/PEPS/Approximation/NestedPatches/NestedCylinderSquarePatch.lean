@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.Approximation.NestedPatches.AdaptivePatchSupply
 public import QICLean.ManyBody.Sites.Lattice.ClosedSquare
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Square patches from nested cylinder spaces

@@ -9,7 +9,9 @@ public import QICLean.Representation.Character.Delta
 public import TNLean.Algebra.GInjective
 public import QICLean.Kraus.Blocking
 public import TNLean.MPS.Tensor
+public import Mathlib.Analysis.CStarAlgebra.Classes
 import QICLean.Representation.Permutation.FiniteGroupCommutant
+import Mathlib.LinearAlgebra.FreeModule.PID
 
 /-!
 # G-injective matrix product states and stability under concatenation

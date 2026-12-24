@@ -9,6 +9,8 @@ public import QICLean.Algebra.Matrix.MatrixStabilization
 public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
 import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
 import TNLean.MPS.Transfer.Scaling
+import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Stabilization of the normalized MPU transfer matrix

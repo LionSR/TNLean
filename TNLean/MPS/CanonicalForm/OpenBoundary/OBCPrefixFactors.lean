@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentationFactorization
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Actual prefix factors of an arbitrary open-boundary representation

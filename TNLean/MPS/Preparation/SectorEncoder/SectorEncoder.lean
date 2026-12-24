@@ -12,6 +12,7 @@ import TNLean.MPS.Preparation.Circuit.GHZSeedCircuit
 import QICLean.Circuit.Compile.ImageReflection
 import QICLean.Analysis.Real.PowerExponential
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.CanonicalBoundedRangeGroundSpace
+import QICLean.Analysis.Isometry.FramePerturbation
 
 /-!
 # Canonical sector encoders and coherent block encoders

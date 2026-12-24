@@ -14,6 +14,7 @@ import TNLean.MPS.CanonicalForm.Correlation.PhysicalCorrelationJordan
 import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
 import QICLean.Kraus.Transfer
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Physical correlations with left and right fixed matrices

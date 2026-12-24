@@ -10,6 +10,7 @@ import QICLean.Algebra.Kronecker.SupportAlgebraCommutant
 import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
 import QICLean.Channel.Twirl.ComplementaryWeylTwirl
 import QICLean.Analysis.Norm.CStarMatrixKronecker
+import Mathlib.RingTheory.RootsOfUnity.Complex
 
 /-!
 # Finite generation, relative commutants, and scalar center for general spin systems

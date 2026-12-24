@@ -11,6 +11,7 @@ public import TNLean.MPS.Operator.Boundary.BoundaryBlockFusion
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionFSymbols
 public import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalBasisAction
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.ActionLMatrixGaugeEquiv
+public import QICLean.Algebra.Combinatorics.FinSum
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedParentCommutation
 import TNLean.Tactic.MatrixReciprocalSmul

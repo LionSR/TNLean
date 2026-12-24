@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Approximation.Local.SparseGeometry
+public import QICLean.Analysis.Norm.SchattenNorm
 import Mathlib.Algebra.Order.Field.GeomSum
 
 /-!

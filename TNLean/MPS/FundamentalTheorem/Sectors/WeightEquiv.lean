@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
 import QICLean.Algebra.Polynomial.ScalarPowerSumIdentity
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Copy weights of matched sectors

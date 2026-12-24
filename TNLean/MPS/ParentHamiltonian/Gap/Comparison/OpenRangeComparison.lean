@@ -9,6 +9,9 @@ public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamilt
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
 import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+import QICLean.Algebra.Combinatorics.FinSum
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Spectral.Gap.PositiveComparisonGap
 
 /-!
 # Comparison of parent interactions on open chains

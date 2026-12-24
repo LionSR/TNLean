@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointSupport
 public import QICLean.Algebra.Unitary.MatrixCoordinateInclusion
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # The embedded first endpoint inside the extended local support

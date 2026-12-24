@@ -7,6 +7,8 @@ module
 
 public import QICLean.Algebra.Unitary.SingletMatrix
 public import TNLean.PEPS.Tensor.Torus.TorusSiteTensor
+import Mathlib.Analysis.Complex.Basic
+import Mathlib.LinearAlgebra.Trace
 
 /-!
 # AKLT: the two-dimensional AKLT state on the square lattice as a PEPS

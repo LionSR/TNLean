@@ -13,6 +13,7 @@ import TNLean.PEPS.Injectivity.TorusSector.TorusIncidentGInjectivity
 import TNLean.PEPS.Injectivity.Entropy.RegularGInjectiveSimplyConnectedEntropy
 import TNLean.PEPS.Graph.Torus.TorusRectangleBoundaryCard
 import TNLean.PEPS.ParentHamiltonian.Regular.RegularRegionSupport
+import QICLean.Channel.Schmidt.MaximalOverlap
 
 /-!
 # Coherent torus sectors recover interior regional ground spaces

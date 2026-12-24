@@ -12,6 +12,7 @@ import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoNonzero
 import QICLean.Algebra.Kronecker.PiKroneckerRange
 import TNLean.PEPS.Injectivity.Regular.TwoByTwoTensorIsometry
 import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentGroundSpace
+import QICLean.Algebra.Unitary.MatrixGramUnitary
 
 /-!
 # Site-dependent depth-1 ambient unitary renormalization for `2 × 2` regular PEPS
@@ -305,8 +306,7 @@ private theorem twoByTwoDepthOneRenormUnitary_conj_apply
     (tile : V × Fin 4 ≃ FV) (Uhom : UG4) (Wa : FV → UGP) (Wb : V → UGP)
     (ψ : EuclideanSpace ℂ (FV → P)) (ψc : EuclideanSpace ℂ (V → P))
     (Ω : EuclideanSpace ℂ (V → Fin 3 → P)) (r : ℂ)
-    (hstep : openNetRenormUnitary tile Uhom (onSiteUnitary Wa ψ) =
-      r • physicalStateProduct ψc Ω) :
+    (hstep : openNetRenormUnitary tile Uhom (onSiteUnitary Wa ψ) = r • physicalStateProduct ψc Ω) :
     twoByTwoDepthOneRenormUnitary tile (conjLocalBlockUnitary tile Uhom Wa Wb) ψ =
       r • physicalStateProduct ((onSiteUnitary Wb).symm ψc) Ω := by
   classical

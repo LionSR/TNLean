@@ -13,6 +13,8 @@ import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolCutCoordinates
 import TNLean.Network.SampledApproximation.DistributedGateMapConstruction
 import TNLean.Network.DistributedContraction.IdentityBondCutRank
 import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 
 /-!
 # Physical matrix product state approximation by the chain-sweep protocol

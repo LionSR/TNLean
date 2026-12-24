@@ -11,6 +11,7 @@ public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWTransferDecay
 public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import QICLean.Algebra.Word.OrderedProduct
 import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Kraus.Transfer
 
 /-!
 # FNW boundary scalar-product identities

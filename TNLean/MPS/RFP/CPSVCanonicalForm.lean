@@ -12,6 +12,9 @@ import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
 import TNLean.MPS.Tensor.DirectSum.BlockGauge
 import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
 import TNLean.MPS.Transfer.Scaling
+import QICLean.Analysis.Order.ComplexPhasePositivity
+import QICLean.Kraus.Transfer
+import QICLean.Spectral.Radius.SpectralRadius
 
 /-!
 # Isometry characterization of normal renormalization fixed points

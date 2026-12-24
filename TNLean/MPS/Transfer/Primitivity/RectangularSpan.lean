@@ -9,6 +9,7 @@ public import QICLean.Kraus.Blocking
 public import TNLean.MPS.Tensor
 import QICLean.Kraus.Wielandt.RankOne.Construction
 import QICLean.Kraus.Wielandt.RectangularSpan.Universality
+import QICLean.Kraus.Wielandt.RectangularSpan.UniversalityAux.Sharp
 
 /-!
 # Rectangular Span Foundations: Lemma 2(b) (blocked fixed-length matrix spanning)

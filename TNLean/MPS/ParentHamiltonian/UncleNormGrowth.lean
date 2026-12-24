@@ -9,6 +9,8 @@ public import Mathlib.Analysis.Matrix.MeasurableSpace
 public import TNLean.MPS.ParentHamiltonian.Uncle.UncleTwoWallTrial
 public import TNLean.MPS.ParentHamiltonian.Uncle.UncleWallGramAsymptotics
 public import TNLean.MPS.Tensor.Overlap
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Complex
+public import Mathlib.MeasureTheory.Group.Measure
 import TNLean.MPS.ParentHamiltonian.Uncle.UncleTrialTransferNorm
 import TNLean.MPS.ParentHamiltonian.Uncle.UncleWallGramGeneric
 import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace

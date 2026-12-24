@@ -17,6 +17,7 @@ import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
 import QICLean.Entropy.VonNeumann.EntropyDecomposition
 import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import TNLean.MPS.CanonicalForm.SimpleMPO.BNTProjectorSelection
+import QICLean.Algebra.Kronecker.PiKronecker
 
 /-!
 # Saturated area law for the BNT sectors

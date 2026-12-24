@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.FundamentalTheorem.Refinement.RootRankCounterexample
 import TNLean.MPS.FundamentalTheorem.Refinement.RefinableOfDivisible
 import QICLean.Kraus.Wielandt.KrausIterateChoi
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # A bounded alternative root of the cyclic-reset square

@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.MPU.StandardForm.StandardFormInterpolation
 import TNLean.MPS.Operator.Periodic.BondSimilarity
 import TNLean.MPS.MPU.Symmetry.Phases.StandardFormPathContinuity
+import Mathlib.Topology.Algebra.Module.PerfectSpace
 
 /-!
 # Discarding the off-diagonal blocks of a block-triangular tensor

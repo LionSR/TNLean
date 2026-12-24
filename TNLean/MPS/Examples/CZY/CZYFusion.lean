@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.Examples.CZY.CZYReduced
 import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 import TNLean.Tactic.MatrixReciprocalSmul
+import Mathlib.Algebra.Order.Ring.Star
 
 /-!
 # CZY fusion maps

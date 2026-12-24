@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockZigzag
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockModularGroupLike
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Double-Dual Intertwiner `Φ_{a,b}^c` and Spectral Involution for Multi-Block Data

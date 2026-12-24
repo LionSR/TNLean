@@ -8,6 +8,7 @@ module
 public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 public import TNLean.MPS.CanonicalForm.FixedPointApproximation.SecondOrderOverlap
 public import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockIsometryState
+public import QICLean.Channel.TransferMatrix.Basic
 import QICLean.Algebra.Matrix.MatrixCyclicPathSum
 import QICLean.Analysis.FunctionalCalculus.SqrtHolder
 import QICLean.Analysis.Norm.NormedRingTelescoping

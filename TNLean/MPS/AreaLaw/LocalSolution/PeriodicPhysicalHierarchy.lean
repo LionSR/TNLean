@@ -8,6 +8,9 @@ module
 public import TNLean.MPS.AreaLaw.LocalSolution.RoundedPeriodicApproximation
 import QICLean.ManyBody.Hamiltonian.GaussianFilterMetric
 import QICLean.Algebra.Hermitian.HermitianPartSum
+import QICLean.Analysis.Norm.ApproximateProjector
+import QICLean.ManyBody.Hamiltonian.GaussianFilterLocality
+import QICLean.Spectral.Eigenvalue.GlobalGap
 
 /-!
 # The physical periodic hierarchy at quadratic logarithmic range

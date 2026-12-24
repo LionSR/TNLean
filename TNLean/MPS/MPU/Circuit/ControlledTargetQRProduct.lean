@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.MPU.Circuit.ControlledTargetQRExactSchedule
 import QICLean.Analysis.Norm.BlockDiagonalNorm
+import QICLean.Analysis.Norm.L2OpNormReindex
 
 /-!
 # Uniform product error for the scheduled QR gates

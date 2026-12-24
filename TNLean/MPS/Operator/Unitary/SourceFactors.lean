@@ -10,6 +10,7 @@ public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 public import TNLean.MPS.Operator.Unitary.SourceCuts
 public import Mathlib.LinearAlgebra.Matrix.IsDiag
+import QICLean.Algebra.Unitary.MatrixIsometryEntries
 
 /-!
 # Source factorizations of a matrix product unitary tensor

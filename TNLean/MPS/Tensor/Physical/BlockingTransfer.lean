@@ -8,6 +8,7 @@ module
 public import QICLean.Kraus.MixedMap.Basic
 public import QICLean.Kraus.Blocking
 public import TNLean.MPS.Tensor
+import Mathlib.Analysis.Complex.Order
 
 /-!
 # Transfer maps under physical blocking

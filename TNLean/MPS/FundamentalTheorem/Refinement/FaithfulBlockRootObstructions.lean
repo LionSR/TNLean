@@ -14,6 +14,9 @@ import TNLean.MPS.FundamentalTheorem.Refinement.RootChannelRankRefinement
 import QICLean.Channel.Schwarz.Closure
 import TNLean.MPS.FundamentalTheorem.Refinement.RefinableOfDivisible
 import TNLean.MPS.Tensor.DirectSum.InvariantSubspaceDecomp
+import QICLean.Channel.KrausMap.CompletelyPositiveClosure
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Kraus.Transfer
 
 /-!
 # Sharp minimal supplied-root obstructions for Theorem 4.1 (`D = 3` non-faithful and `D = 6`)

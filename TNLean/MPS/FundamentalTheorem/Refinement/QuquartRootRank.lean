@@ -18,6 +18,7 @@ import TNLean.MPS.FundamentalTheorem.Refinement.LowDimWordExpansion
 import TNLean.MPS.FundamentalTheorem.Refinement.MultiThreeBlockRootRank
 import TNLean.MPS.FundamentalTheorem.Refinement.QuarticRootRank
 import TNLean.MPS.FundamentalTheorem.Refinement.RootChannelRankRefinement
+import QICLean.Channel.KrausMap.KrausRepresentation
 
 /-!
 # Dimension-Five Power Bound and Unconditional Ququart (`d ≤ 4`) Theorem 4.1

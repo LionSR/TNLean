@@ -8,7 +8,10 @@ module
 public import TNLean.MPS.CanonicalForm.SimpleMPU.TransferStabilization
 public import QICLean.Channel.Irreducible.AdjointFamily
 public import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
+public import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicAdjoint
+public import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Algebra.Matrix.RankOneSandwich
+import QICLean.Kraus.Transfer
 
 /-!
 # Converse to stabilization for an MPU in canonical form II

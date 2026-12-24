@@ -9,6 +9,9 @@ public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 import QICLean.Analysis.Topology.ContinuousEigenline
 import QICLean.ManyBody.Hamiltonian.GroundSpace
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.Topology.GDelta.MetrizableSpace
 
 /-!
 # Ground-line limits and symmetry eigenvalues of continuous Hermitian paths

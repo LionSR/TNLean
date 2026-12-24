@@ -18,6 +18,7 @@ import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.ViabilityStability
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.SizeBondTrimming
 import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
 import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
 /-!
 # The sampled viable-set induction with fixed polynomial bounds

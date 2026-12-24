@@ -7,6 +7,8 @@ module
 
 public import QICLean.Kraus.Word
 public import TNLean.MPS.Tensor
+public import Mathlib.Analysis.Complex.Order
+public import Mathlib.LinearAlgebra.Matrix.PosDef
 import QICLean.Algebra.Word.OrderedProduct
 
 /-!

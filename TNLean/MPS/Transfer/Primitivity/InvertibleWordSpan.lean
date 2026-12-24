@@ -7,6 +7,7 @@ module
 
 public import QICLean.Kraus.Wielandt.QuantumWielandt
 public import TNLean.MPS.Transfer.Primitivity.Definitions
+public import QICLean.Kraus.Wielandt.SpanGrowth.InvertibleWordSpan
 
 /-!
 # Invertible-element word span growth for MPS tensors

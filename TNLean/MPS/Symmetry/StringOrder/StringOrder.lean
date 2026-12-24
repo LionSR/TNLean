@@ -8,9 +8,13 @@ module
 public import TNLean.MPS.Transfer.Correlation.StringOrderDefs
 public import QICLean.Algebra.Cohomology.CocycleCohomology
 public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
+public import Mathlib.Analysis.Complex.Order
+public import Mathlib.LinearAlgebra.Matrix.PosDef
 import TNLean.MPS.Transfer.Correlation.StringOrderAux
 import TNLean.MPS.Symmetry.OnSite.VirtualRepresentation
 import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Analysis.Norm.MatrixOperatorSpace
 
 /-!
 # String order parameters and local symmetry equivalence

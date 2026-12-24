@@ -8,6 +8,7 @@ module
 public import QICLean.Analysis.Cohomology.ProjectiveUnitary
 public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
 public import TNLean.MPS.Tensor.Physical.PhysicalRotation
+public import QICLean.Algebra.Kronecker.PiKronecker
 import TNLean.MPS.FundamentalTheorem.FixedLength.TranslationInvariantUniqueness
 import QICLean.Algebra.Unitary.IsometricFrameEmbedding
 import TNLean.MPS.Symmetry.OnSite.VirtualRepresentation

@@ -9,7 +9,9 @@ public import TNLean.MPS.MPU.Representation.ReductionCommonBlocking
 public import TNLean.MPS.MPU.Representation.ActionCommonBlocking
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocksGauge
 public import QICLean.Algebra.Cohomology.StabilizerCocycleReconstruction
+public import QICLean.Algebra.Cohomology.CocycleRestriction
 import TNLean.MPS.Operator.ActionTensorReduction
+import QICLean.Algebra.Cohomology.ScalarThreeCocycle
 
 /-!
 # Simple-MPU action tensors and stabilizer classification

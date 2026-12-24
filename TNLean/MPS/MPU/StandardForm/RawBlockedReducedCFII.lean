@@ -17,6 +17,7 @@ import TNLean.MPS.MPU.Index.ReducedToHatTransport
 import TNLean.MPS.MPU.Simple.RectangularSourceRanks
 import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
 import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Kraus.Transfer
 
 /-!
 # Reduced canonical-form-II extraction and compressed Gram positivity for raw blocked MPUs

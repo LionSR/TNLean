@@ -8,6 +8,9 @@ module
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuinticDimTwoStepThree
 import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import TNLean.MPS.FundamentalTheorem.Refinement.MultiThreeBlockRootRank
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
+import Mathlib.RingTheory.Finiteness.Prod
 
 /-!
 # Quintic dimension-2 `â` block algebra and right-kernel elimination

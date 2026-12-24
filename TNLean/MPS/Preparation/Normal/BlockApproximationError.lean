@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockIsometryState
 public import TNLean.MPS.Transfer.Correlation.Correlations
+public import QICLean.Channel.TransferMatrix.Basic
 import QICLean.Analysis.Norm.IdempotentTracePerturbation
 import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
 import TNLean.MPS.Preparation.Polar.PolarCompression

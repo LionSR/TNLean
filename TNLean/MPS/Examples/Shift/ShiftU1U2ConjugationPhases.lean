@@ -13,6 +13,7 @@ import TNLean.MPS.MPU.Symmetry.Phases.ConjugationDeterminantInvariant
 import TNLean.MPS.Examples.Shift.ShiftStandardForms
 import TNLean.MPS.Examples.Shift.SwapSymmetryTransport
 import TNLean.MPS.MPU.Symmetry.Phases.ConjugationStrictEquivalence
+import QICLean.Algebra.Kronecker.PiKronecker
 
 /-!
 # Conjugation phases of `U₁` and `U₂`

@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.MPU.QuasiLocal.FiniteChainConjugation
 public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
 import TNLean.MPS.MPU.QuasiLocal.TwoSiteBufferedAction
+import Mathlib.Analysis.CStarAlgebra.Hom
 
 /-!
 # Actual compatible forward local action of an MPU

@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Operator.Defs
 public import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
+public import Mathlib.LinearAlgebra.Matrix.Rank
 import QICLean.Kraus.Transfer
 
 /-!

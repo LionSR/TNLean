@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.Graph.Holonomy.RegularTorusCompatibility
 public import TNLean.PEPS.Graph.Holonomy.RegularRegionTreeGauge
+import Mathlib.Tactic.Group
 
 /-!
 # Native torus closure gauges on integer-lifted regions

@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AnomalyObstruction
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocksGauge
 import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorToolkit
+import QICLean.Algebra.Cohomology.LSymbol
 
 /-!
 # Relative L-symbols of two invariant normal states

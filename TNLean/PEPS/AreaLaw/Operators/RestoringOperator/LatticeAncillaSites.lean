@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.LatticeRestoring
 import QICLean.ManyBody.Entropy.SumSitesProduct
+import QICLean.Analysis.Norm.MatrixKroneckerContraction
 
 /-!
 # The physical sites enlarged by two copies of the target

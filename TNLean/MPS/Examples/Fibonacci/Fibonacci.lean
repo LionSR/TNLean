@@ -9,6 +9,7 @@ public import TNLean.MPS.Examples.Rings.GoldenRing
 import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 import TNLean.MPS.Operator.PairAlphabet
+import Mathlib.Algebra.Order.Ring.Star
 
 /-!
 # Example F: the Fibonacci fusion `τ ⊗ τ = 1 ⊕ τ`

@@ -6,6 +6,8 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Algebra.OperatorSchmidt.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.LinearAlgebra.UnitaryGroup
 import TNLean.MPS.MPU.Circuit.Gates.RankTwoSchmidtSectors
 import Mathlib.Analysis.CStarAlgebra.Classes
 

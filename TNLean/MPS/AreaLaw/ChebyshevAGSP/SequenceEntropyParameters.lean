@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.AreaLaw.ChebyshevAGSP.SequenceParameters
 import QICLean.Entropy.Classical.ProbabilityEntropyRankTails
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # Logarithmic rank costs for the actual AKLV sequence

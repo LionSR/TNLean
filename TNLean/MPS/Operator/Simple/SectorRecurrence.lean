@@ -8,7 +8,9 @@ module
 public import QICLean.Algebra.Combinatorics.DirectedWalkCoboundary
 public import TNLean.MPS.Operator.Simple.SectorEtaOperator
 public import TNLean.MPS.Operator.Simple.SectorFactorization
+public import QICLean.Algebra.Kronecker.PiKronecker
 import TNLean.MPS.Operator.Simple.SectorEtaPositivity
+import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
 
 /-!
 # Recurrence of the nonzero sector support graph

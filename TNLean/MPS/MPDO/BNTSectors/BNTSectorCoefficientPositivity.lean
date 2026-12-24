@@ -10,6 +10,7 @@ public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTranspo
 import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportRestriction
 import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
 import TNLean.MPS.Operator.Periodic.BondSimilarity
+import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
 
 /-!
 # Positivity of orthogonally supported BNT coefficients

@@ -6,6 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.Overlap
+public import QICLean.Algebra.Matrix.MatrixReindex
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Unused bond coordinates in periodic MPS representations

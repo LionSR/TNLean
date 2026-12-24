@@ -9,6 +9,7 @@ public import TNLean.PEPS.Graph.Region.RegionBonds
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import TNLean.PEPS.Graph.Region.EdgeMapSubgraph
 public import TNLean.PEPS.Graph.Region.InjectiveRegion
+import Mathlib.Tactic.Group
 
 /-!
 # Spanning-tree coordinates for regular physical half-edge labels

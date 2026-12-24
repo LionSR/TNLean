@@ -11,6 +11,7 @@ public import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusMarginalBudget
 import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualSharpComparison
 import TNLean.PEPS.AreaLaw.Scanner.Rounds.AugmentedReplicaPrevectorProperties
 import TNLean.PEPS.AreaLaw.Scanner.Statuses.ActualMarginalTails
+import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
 
 /-!
 # The scanner estimate and four norm comparisons

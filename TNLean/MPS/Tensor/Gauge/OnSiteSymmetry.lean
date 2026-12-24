@@ -7,6 +7,7 @@ module
 
 public import QICLean.Kraus.Blocking
 public import TNLean.MPS.Tensor.Defs
+public import QICLean.Algebra.Kronecker.PiKronecker
 import TNLean.MPS.Tensor.Gauge.FiniteLength
 import TNLean.MPS.Tensor.Physical.Blocking
 

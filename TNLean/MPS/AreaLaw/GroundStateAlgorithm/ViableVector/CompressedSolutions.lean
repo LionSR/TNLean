@@ -11,6 +11,9 @@ import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ViableLeadingBounds
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalOutput
 import QICLean.ManyBody.Hamiltonian.Chain.RangeOne
 import QICLean.Spectral.Eigenvalue.DominantEigenvectorUniqueness
+import QICLean.Analysis.Isometry.IsometricDomainExtension
+import QICLean.Analysis.Norm.MatrixL2Contraction
+import QICLean.Analysis.Norm.RootChannel
 
 /-!
 # Compressed boundary solutions and finite density approximation

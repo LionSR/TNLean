@@ -7,6 +7,8 @@ module
 
 public import TNLean.PEPS.Graph.Holonomy.RegularWalkHolonomy
 public import TNLean.PEPS.Graph.Holonomy.RegularRegionTreeGauge
+public import Mathlib.GroupTheory.FreeGroup.Basic
+import Mathlib.Tactic.Group
 
 /-!
 # Actual walk words in the residual region cycles

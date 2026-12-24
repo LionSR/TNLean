@@ -12,6 +12,7 @@ import QICLean.Algebra.Word.OrderedProduct
 import QICLean.Algebra.Matrix.RankOneSandwich
 import QICLean.Spectral.Eigenvalue.ShiftedZeroTraceNilpotent
 import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Kraus.Transfer
 
 /-!
 # Double-layer blocking and mixed physical contractions

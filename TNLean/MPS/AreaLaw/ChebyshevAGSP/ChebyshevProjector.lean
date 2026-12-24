@@ -10,6 +10,13 @@ public import QICLean.ManyBody.Hamiltonian.FrustrationFree
 import TNLean.MPS.AreaLaw.Spectral.TwoWindowPolynomialCutRank
 import QICLean.Spectral.Filter.ChebyshevSpectralFilter
 import QICLean.Spectral.Filter.ExteriorClippingGap
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import QICLean.Analysis.Norm.ApproximateProjector
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
+import QICLean.Spectral.Filter.Gaussian.SpectralGap
+import QICLean.Spectral.Gap.PositiveGapUniqueness
 
 /-!
 # Chebyshev filters of a truncated chain

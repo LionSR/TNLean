@@ -10,6 +10,8 @@ public import TNLean.PEPS.Approximation.Protocol.DyadicProtocol
 public import TNLean.PEPS.Approximation.Routing.GroundStateApproximation
 public import TNLean.Network.SampledApproximation.UniformApproximateSampledNetwork
 import TNLean.Network.SampledApproximation.DistributedGateMapConstruction
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 
 /-!
 # Compression of the dyadic distribution protocol
