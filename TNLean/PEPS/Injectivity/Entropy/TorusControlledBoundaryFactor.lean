@@ -50,6 +50,34 @@ variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 
+/-- Coordinates of a torus cut: rooted spanning trees of the region `R` and of its complement, a
+numbering of the `n + 1` boundary bonds, and for every boundary bond a closed walk in the
+complement whose torus winding is that of the route through the two trees.
+Source: SCP10, proof of Theorem 6.9, lines 1931–1990. -/
+structure TorusCutCoordinates (R : Finset X) (n : ℕ) where
+  /-- The spanning tree of the region. -/
+  regionTree : SimpleGraph {v : X // v ∈ R}
+  /-- The spanning tree of the complement. -/
+  complTree : SimpleGraph {v : X // v ∈ Finset.univ \ R}
+  regionTree_le : regionTree ≤ (Γₜ).induce (R : Set X)
+  complTree_le : complTree ≤ (Γₜ).induce ((Finset.univ \ R : Finset X) : Set X)
+  regionTree_isTree : regionTree.IsTree
+  complTree_isTree : complTree.IsTree
+  /-- The root of the region. -/
+  regionRoot : {v : X // v ∈ R}
+  /-- The root of the complement. -/
+  complRoot : {v : X // v ∈ Finset.univ \ R}
+  /-- The numbering of the boundary bonds. -/
+  boundaryEquiv : {f : Edge Γₜ // ManyBody.IsRegionBoundaryEdge R f} ≃ Fin (n + 1)
+  /-- The closed walk in the complement attached to a boundary bond. -/
+  loop : {f : Edge Γₜ // ManyBody.IsRegionBoundaryEdge R f} →
+    ((Γₜ).induce ((Finset.univ \ R : Finset X) : Set X)).Walk complRoot complRoot
+  winding_loop : ∀ f, torusWalkWinding
+      ((loop f).map (SimpleGraph.Embedding.induce
+        ((Finset.univ \ R : Finset X) : Set X)).toHom) =
+    torusWalkWinding (torusBoundaryTreeRoute R regionTree complTree regionTree_le complTree_le
+      regionTree_isTree complTree_isTree complRoot (boundaryEquiv.symm 0) f)
+
 /-- One physical unitary and two fixed normalized factors work for all coherent
 finite sums of actual canonical torus cut contractions. Region flatness follows from actual
 simple connectedness, and complement relative-word identities follow from the
@@ -57,76 +85,79 @@ supplied fixed geometric loops.
 Source: SCP10, Theorem 6.9 argument, lines 1935–1990 and 2043–2072. -/
 theorem exists_unitary_torusControlledBoundaryFactor_of_isSimplyConnected_and_winding
     (R : Finset X) (hSC : IsSimplyConnected (torusRegionRealization R))
-    (TR : SimpleGraph {v : X // v ∈ R})
-    (TS : SimpleGraph {v : X // v ∈ Finset.univ \ R})
-    [DecidableRel TR.Adj] [DecidableRel TS.Adj]
-    (hTR : TR ≤ (Γₜ).induce (R : Set X))
-    (hTS : TS ≤ (Γₜ).induce ((Finset.univ \ R : Finset X) : Set X))
-    (htreeR : TR.IsTree) (htreeS : TS.IsTree)
-    (oR : {v : X // v ∈ R}) (oS : {v : X // v ∈ Finset.univ \ R})
-    {n : ℕ} (e : {f : Edge Γₜ // ManyBody.IsRegionBoundaryEdge R f} ≃ Fin (n + 1))
-    (p : {f : Edge Γₜ // ManyBody.IsRegionBoundaryEdge R f} →
-      ((Γₜ).induce ((Finset.univ \ R : Finset X) : Set X)).Walk oS oS)
-    (hwind : ∀ f, torusWalkWinding
-        ((p f).map (SimpleGraph.Embedding.induce
-          ((Finset.univ \ R : Finset X) : Set X)).toHom) =
-      torusWalkWinding (torusBoundaryTreeRoute R TR TS hTR hTS htreeR htreeS oS (e.symm 0) f)) :
+    {n : ℕ} (K : TorusCutCoordinates R n)
+    [DecidableRel K.regionTree.Adj] [DecidableRel K.complTree.Adj] :
     ∃ U : Matrix (RegionHalfEdgeConfig (Γ := Γₜ) G (Finset.univ \ R))
         (RegionHalfEdgeConfig (Γ := Γₜ) G (Finset.univ \ R)) ℂ,
       U ∈ Matrix.unitaryGroup (RegionHalfEdgeConfig (Γ := Γₜ) G (Finset.univ \ R)) ℂ ∧
       ∀ (I : Type*) [Fintype I] (pairs : I → G × G)
         (_hcomm : ∀ i, Commute (pairs i).1 (pairs i).2) (μ : I → ℂ)
-        (cR : RegularRegionCoordinates (Γ := Γₜ) (G := G) R TR oR)
-        (cS : RegularRegionCoordinates (Γ := Γₜ) (G := G) (Finset.univ \ R) TS oS),
-        let A := fun j => cR.1 (e.symm j)
-        let B := fun j => cS.1 (regionBoundaryEdgeComplEquiv (G := Γₜ) R (e.symm j))
+        (cR : RegularRegionCoordinates (Γ := Γₜ) (G := G) R K.regionTree K.regionRoot)
+        (cS : RegularRegionCoordinates (Γ := Γₜ) (G := G) (Finset.univ \ R) K.complTree
+          K.complRoot),
+        let A := fun j => cR.1 (K.boundaryEquiv.symm j)
+        let B := fun j => cS.1 (regionBoundaryEdgeComplEquiv (G := Γₜ) R (K.boundaryEquiv.symm j))
         (∑ i, μ i * ∑ θ : {f : Edge Γₜ // ManyBody.IsRegionBoundaryEdge R f} → G,
           regularProjectorTwistedRegionMatrix R (torusClosureEdgeAssignment (pairs i).1 (pairs i).2)
-              ((regularRegionCoordinatesEquiv R TR hTR htreeR oR).symm cR) θ *
+              ((regularRegionCoordinatesEquiv R K.regionTree K.regionTree_le
+                K.regionTree_isTree K.regionRoot).symm cR) θ *
             (U * regularProjectorTwistedRegionMatrix (Finset.univ \ R)
                 (torusClosureEdgeAssignment (pairs i).1 (pairs i).2))
-              ((regularRegionCoordinatesEquiv (Finset.univ \ R) TS hTS htreeS oS).symm cS)
+              ((regularRegionCoordinatesEquiv (Finset.univ \ R) K.complTree K.complTree_le
+                K.complTree_isTree K.complRoot).symm cS)
               (fun f => θ ((regionBoundaryEdgeComplEquiv (G := Γₜ) R).symm f))) =
           Matrix.omegaVec (Fintype.card (Fin n → G))
             (Fintype.equivFin (Fin n → G) (regularBoundaryRelativeEquiv n A).2,
               Fintype.equivFin (Fin n → G) (regularBoundaryRelativeEquiv n B).2) *
-          regularReferenceRegionAncilla (Γ := Γₜ) (G := G) R TR oR (A 0, cR.2) *
+          regularReferenceRegionAncilla (Γ := Γₜ) (G := G) R K.regionTree K.regionRoot (A 0, cR.2) *
           ((Real.sqrt (Fintype.card (Fin n → G) : ℝ) : ℂ) *
             (Real.sqrt (Fintype.card (G ×
               (({f : Edge Γₜ // f.val.1 ∈ R ∧ f.val.2 ∈ R} → G) ×
-                RootedGroupLabels (G := G) oR)) : ℝ) : ℂ) *
+                RootedGroupLabels (G := G) K.regionRoot)) : ℝ) : ℂ) *
             ((Fintype.card G : ℂ)⁻¹ ^ R.card *
               (Fintype.card G : ℂ)⁻¹ ^ (Finset.univ \ R).card) *
             ∑ i, μ i * ∑ x : G, if cS.2.2.2 = (fun f => x *
-              regularRegionTreeCycleResidual (Finset.univ \ R) TS hTS htreeS oS
+              regularRegionTreeCycleResidual (Finset.univ \ R) K.complTree K.complTree_le
+                K.complTree_isTree K.complRoot
                 (torusClosureEdgeAssignment (pairs i).1 (pairs i).2) f * x⁻¹)
               then 1 else 0) := by
   classical
-  obtain ⟨L, hL⟩ := exists_isTorusRegionIntegerLift_of_isSimplyConnected R hSC oR
+  obtain ⟨L, hL⟩ := exists_isTorusRegionIntegerLift_of_isSimplyConnected R hSC K.regionRoot
   let S := Finset.univ \ R
-  let U := regularComplementWalkControlMatrix (G := G) R TS hTS htreeS oS
-    (fun _ => oS) (fun _ => oS) p
+  let U := regularComplementWalkControlMatrix (G := G) R K.complTree K.complTree_le
+    K.complTree_isTree K.complRoot
+    (fun _ => K.complRoot) (fun _ => K.complRoot) K.loop
   refine ⟨U, regularComplementWalkControlMatrix_mem_unitaryGroup
-    R TS hTS htreeS oS (fun _ => oS) (fun _ => oS) p, ?_⟩
+    R K.complTree K.complTree_le K.complTree_isTree K.complRoot (fun _ =>
+      K.complRoot) (fun _ => K.complRoot) K.loop, ?_⟩
   intro I _ pairs hcomm μ cR cS
-  have hflat i := regularRegionTreeCycleResidual_torusClosure_eq_one hL TR hTR htreeR oR
+  have hflat i := regularRegionTreeCycleResidual_torusClosure_eq_one hL K.regionTree
+    K.regionTree_le K.regionTree_isTree K.regionRoot
     (pairs i).1 (pairs i).2 (hcomm i)
-  have hrelative i := regularRegionCycleWord_eval_torusClosure_of_winding_eq R TR TS hTR hTS
-    htreeR htreeS oR oS (e.symm 0) p hwind (pairs i).1 (pairs i).2 (hcomm i)
+  have hrelative i := regularRegionCycleWord_eval_torusClosure_of_winding_eq R K.regionTree
+    K.complTree K.regionTree_le K.complTree_le
+    K.regionTree_isTree K.complTree_isTree K.regionRoot K.complRoot (K.boundaryEquiv.symm 0)
+      K.loop K.winding_loop (pairs i).1 (pairs i).2 (hcomm i)
   have hfactor := regularControlledProjectorCutMatrix_sum_factorization
-    R TS hTS htreeS oS (fun _ => oS) (fun _ => oS) p TR hTR htreeR oR
-    (fun i => torusClosureEdgeAssignment (pairs i).1 (pairs i).2) μ e hflat hrelative cR cS
+    R K.complTree K.complTree_le K.complTree_isTree K.complRoot (fun _ =>
+      K.complRoot) (fun _ => K.complRoot) K.loop K.regionTree K.regionTree_le
+      K.regionTree_isTree K.regionRoot
+    (fun i => torusClosureEdgeAssignment (pairs i).1 (pairs i).2) μ
+      K.boundaryEquiv hflat hrelative cR cS
   dsimp only at hfactor ⊢
   rw [← hfactor]
   apply Finset.sum_congr rfl
   intro i _
   apply congrArg (μ i * ·)
   exact (regularControlledProjectorCutMatrix_eq_native_contraction
-    R TS hTS htreeS oS (fun _ => oS) (fun _ => oS) p
-    (regularRegionTreeGauge R TR hTR htreeR oR
+    R K.complTree K.complTree_le K.complTree_isTree K.complRoot (fun _ =>
+      K.complRoot) (fun _ => K.complRoot) K.loop
+    (regularRegionTreeGauge R K.regionTree K.regionTree_le K.regionTree_isTree K.regionRoot
       (torusClosureEdgeAssignment (pairs i).1 (pairs i).2)).val
     (torusClosureEdgeAssignment (pairs i).1 (pairs i).2)
-    ((regularRegionCoordinatesEquiv R TR hTR htreeR oR).symm cR)
-    ((regularRegionCoordinatesEquiv S TS hTS htreeS oS).symm cS)).symm
+    ((regularRegionCoordinatesEquiv R K.regionTree K.regionTree_le K.regionTree_isTree
+      K.regionRoot).symm cR)
+    ((regularRegionCoordinatesEquiv S K.complTree K.complTree_le K.complTree_isTree
+      K.complRoot).symm cS)).symm
 
 end TNLean.PEPS

@@ -101,11 +101,7 @@ abbrev HasSharpSourceWitness {Λ T : Finset (ℤ × ℤ)} {q R : ℕ} [NeZero q]
     HasTruncatedTargetWitness h J Δ Ctarget S Ω T L fun e Ωt E z ↦
       ∃ hd : 0 < E.card, letI : NeZero E.card := ⟨Nat.ne_of_gt hd⟩
       let d := E.card
-      let ΩX := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ (ManyBody.cutEquiv β X) Ωt
-      let ψ : ManyBody.ComplConfig β X × Fin d → ℂ := fun x ↦
-        compressedTypicalPureState ΩX E ((Finset.equivFin E).symm x.2, x.1)
-      let Sent := vonNeumannEntropy (Matrix.partialTraceLeft (Matrix.vecMulVec ψ (star ψ)))
-        (Matrix.posSemidef_vecMulVec_self_star ψ).partialTraceLeft.isHermitian
+      let Sent := typicalCutEntropy Ωt X E
       ∃ ell : (k : ℕ) → IrrepLabel (Equiv.Perm (Fin k)),
         (∀ k : ℕ, 0 < k → let ξ := WithLp.toLp 2 (replicaPrevector Ωt d k (ell k) ∘
           globalReplicaCopiesEquiv β (Fin d) (Fin d) k); ξ ≠ 0 ∧ ‖ξ‖ ≤ 1) ∧
@@ -141,14 +137,9 @@ abbrev SharpTerminalComparisonBound {Λ T : Finset (ℤ × ℤ)} {q R : ℕ}
     (ell : (k : ℕ) → IrrepLabel (Equiv.Perm (Fin k)))
     (C₀ B W cU cL Cf : ℝ) (k : ℕ) (s : Fin (S.n * S.m)) (p u τ : ℝ) : Prop :=
   let X := S.A.filter fun x ↦ x.val ∈ T
-  let β := fun _ : ↥Λ ↦ Fin q
   let d := E.card
   let z := (ManyBody.regionState_isHermitian X Ωt).spectralRestrictionMass E
-  let ΩX := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ (ManyBody.cutEquiv β X) Ωt
-  let ψ : ManyBody.ComplConfig β X × Fin d → ℂ := fun x ↦
-    compressedTypicalPureState ΩX E ((Finset.equivFin E).symm x.2, x.1)
-  let Sent := vonNeumannEntropy (Matrix.partialTraceLeft (Matrix.vecMulVec ψ (star ψ)))
-    (Matrix.posSemidef_vecMulVec_self_star ψ).partialTraceLeft.isHermitian
+  let Sent := typicalCutEntropy Ωt X E
   let σ := terminalPartition S (S.n * S.m)
   let near := fun j band ↦ receiving (σ j band) false
   let middleRegion := fun j band ↦ middle (σ j band)
@@ -223,8 +214,8 @@ abbrev SourceSelectedSharpComparisonAt (q R : ℕ) [NeZero q]
                     ((e + cap + rem k) / (g / 2)) τ
 
 open Classical in
-/-- The selected actual sharp comparison of
-`exists_sourceTarget_selected_actualCharge_sharp_comparison` at
+/-- **Sharp comparison at one selected charge.** A single truncated target window and a single
+physical label sequence produce an actual selected charge with the sharp terminal comparison, at
 the named truncation constant `Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)`, which
 depends only on `R, J, Δ, C_T`, and at any transport constants satisfying the finite-family
 transport bound. Source: `08-scanner.tex`, lines 400--533 and 839--911. -/
@@ -270,11 +261,7 @@ theorem sourceTarget_selected_actualCharge_sharp_comparison_explicit
   have hd : 0 < E.card := Finset.card_pos.mpr hwindow.2.2.2.2.1; refine ⟨hwindow, hd, ?_⟩
   have : NeZero E.card := NeZero.of_pos hd
   let d := E.card
-  let ΩX := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ (ManyBody.cutEquiv β X) Ωt
-  let ψ : ManyBody.ComplConfig β X × Fin d → ℂ := fun x ↦
-    compressedTypicalPureState ΩX E ((Finset.equivFin E).symm x.2, x.1)
-  let Sent := vonNeumannEntropy (Matrix.partialTraceLeft (Matrix.vecMulVec ψ (star ψ)))
-    (Matrix.posSemidef_vecMulVec_self_star ψ).partialTraceLeft.isHermitian
+  let Sent := typicalCutEntropy Ωt X E
   let dims := augmentedDimensions (V := ↥Λ) q (fun _ ↦ d)
   let σ := terminalPartition S (S.n * S.m)
   let near := fun j band ↦ receiving (σ j band) false
@@ -285,14 +272,9 @@ theorem sourceTarget_selected_actualCharge_sharp_comparison_explicit
   let gaps := (Finset.univ : Finset (terminalFamily S.K S.m S.M (S.n * S.m) ×
     Fin S.K)).image (fun j ↦ gpre j.1 j.2)
   let gmax := (insert (0 : ℝ) gaps).max' (Finset.insert_nonempty _ _)
-  have hρ : ManyBody.regionState Ωt X = Matrix.partialTraceRight (Matrix.vecMulVec ΩX (star ΩX)) :=
-    ManyBody.regionState_eq_partialTraceRight_cutVector X Ωt
-  have hzEq : Matrix.IsHermitian.spectralRestrictionMass
-      (posSemidef_vecMulVec_self_star ΩX).partialTraceRight.isHermitian E = z := by
-    simp only [← hρ, z]
   obtain ⟨ell, hphysical, hmass, hdim⟩ := exists_global_schmidtBellPrevector
     (∑ i, S.truncatedEnergyTerm h Ω J Δ L i) Ωt e htrgs.1
-    (ManyBody.mulVec_eq_of_groundSpace_eq_span htrgs.2.2) X E (hzEq.symm ▸ hwindow.2.2.1)
+    (ManyBody.mulVec_eq_of_groundSpace_eq_span htrgs.2.2) X E hwindow.2.2.1
   let pre : (k : ℕ) → Config k (fun v ↦ Fin (dims v)) → ℂ := fun k ↦
     replicaPrevector Ωt d k (ell k) ∘ augmentedSumReplicaCopiesEquiv q d k
   have hpre : ∀ k : ℕ, 0 < k → let ξ := WithLp.toLp 2 (replicaPrevector Ωt d k (ell k) ∘
@@ -310,14 +292,14 @@ theorem sourceTarget_selected_actualCharge_sharp_comparison_explicit
       hhJ Ω Δ L hKL Ωt e (g / 2) htrgs.1 (htrgs.2.1.posSemidef_sub_smul_one
         (S.isHermitian_sum_truncatedEnergyTerm h hh hhJ Ω hΔ hΩ L) htrgs.1 htrgs.2.2)
       (half_pos (div_pos hΔ (positiveNormalization_pos 1 (Δ / 2) J))) a (C₀ * B) _ ha har haone
-      (mul_nonneg hC₀.le (zero_le_one.trans hB)) E ell hmom (hzEq.symm ▸ hwindow.2.2.1) hpre
+      (mul_nonneg hC₀.le (zero_le_one.trans hB)) E ell hmom hwindow.2.2.1 hpre
       hmass hdim
   obtain ⟨cR, Ci, hcR, hCi, _, hend⟩ :=
     source_actualScan_suppliedPrevector_endpoint_budget_of_threshold_le hq g (C_T + 1)
       (div_pos hΔ (positiveNormalization_pos 1 (Δ / 2) J)) hT S (max_le hnE hn2) hgraph hdepth hm
       hM a ha (by omega) hDpos hDm L hKL hrows Ω Ωt hΩ htrgs.1 hcard htrace Ce η hsource E ell
-      (hzEq.symm ▸ hwindow.2.2.1) (fun k hk ↦ (hpre k hk).2) hmass
-  simp only [hzEq, hWa] at hsharp hend
+      hwindow.2.2.1 (fun k hk ↦ (hpre k hk).2) hmass
+  simp only [hWa] at hsharp hend
   refine ⟨b, rem, Cb, cU, cL, Cf, cR, Ci, hCb, hcU, hcL, hCf, hcR, hCi, hb0, hb, hrem0, hrem,
     hlimU, hlimL, tendsto_roughEndpointRemainder d cR S.K (Ci + (2 * S.n * S.m : ℕ) * Cb),
     fun p₀ p₁ hp₀ hp₀₁ hp₁ ↦ ?_⟩
@@ -338,42 +320,5 @@ theorem sourceTarget_selected_actualCharge_sharp_comparison_explicit
   exact ⟨s, p, hp, hdensity, (hsharpK s p).2.1, hcap, fun τ hτ hτhalf ↦
     sharp_comparison_massLoss_step hτ (le_max_left (0 : ℝ) (2 * Sent + gmax)) hcap
       ((hsharpK s p).2.2 τ hτ hτhalf)⟩
-
-
-open Classical in
-/-- A single truncated target window and a single physical label sequence
-produce an actual selected charge comparison at the literal final scales.
-The source, transport and coefficient constants and the size threshold
-precede the physical system; the state, spectral set and labels precede the
-total weight. Replica-remainder constants are chosen after the fixed physical
-data and weight, before the interval, replica count and selected point.
-Both sharp remainders are uniform in that selected point.
-
-The original-state prefix entropy input is transferred to this same state
-and bounds the actual endpoint logarithms. The selector's density bound
-retains its vanishing remainder. Transport smallness and geometric inequalities
-remain explicit. Source: `08-scanner.tex`, lines 400--533 and 839--911. -/
-theorem exists_sourceTarget_selected_actualCharge_sharp_comparison
-    {q : ℕ} [NeZero q] (hq : 1 ≤ q) (R : ℕ)
-    {J Δ C_T C₁ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ)
-    (hC_T : 0 ≤ C_T) (hC₁ : 0 < C₁) (multiplicity : ℕ)
-    (hmultiplicity : 3 * (multiplicity : ℝ) ≤ C₁) (P : ℝ) :
-    ∃ Ctr Ctarget CB ct Cent eent _Cen _een C Cl : ℝ,
-      0 < Ctr ∧ 0 < Ctarget ∧ 0 < CB ∧ 0 < ct ∧ 1 ≤ C ∧ 0 ≤ Cl ∧
-      ∃ N : ℕ, 2 ≤ N ∧
-        SourceSelectedSharpComparisonAt q R J Δ C_T C₁ P Ctr Ctarget CB ct Cent eent C Cl
-          multiplicity N := by
-  obtain ⟨ct, Cent, eent, Cen, een, hct, htransport⟩ := exists_finiteFamilyTransportBound
-  let Ctr := latticeTruncationRadiusConstant R J Δ (C_T + 1)
-  have hCtr : 0 < Ctr := latticeTruncationRadiusConstant_pos R hΔ (by positivity)
-  have hall := sourceTarget_selected_actualCharge_sharp_comparison_explicit hq R hJ hΔ hC_T
-    hC₁ multiplicity hmultiplicity P htransport (Ctr := Ctr) rfl
-  have hcoeff := transport_coefficients_log_bound (NeZero.pos q) hCtr.le
-    (10 * (10 * (multiplicity : ℝ)) ^ (7 / 8 : ℝ) * |Cen|) een
-    (50 * (multiplicity : ℝ) * (2 : ℝ) ^ (1 / 8 : ℝ) * |Cen|) (een + 1 / 8)
-  exact ⟨Ctr, _, _, ct, Cent, eent, Cen, een, _, _, hCtr, one_pos.trans_le (le_max_left _ _),
-    statusMarginalBudgetConstant_pos q R hCtr.le, hct,
-    one_le_mul_of_one_le_of_one_le (by norm_num) hcoeff.1, hcoeff.2.1, _,
-    (le_max_right _ _).trans ((le_max_right _ _).trans (le_max_right _ _)), hall⟩
 
 end TNLean.PEPS.AreaLaw.Scan.CollarScan

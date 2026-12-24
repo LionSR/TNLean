@@ -97,35 +97,6 @@ $\{\ket z\}$, and $\sigma$ is an operator on that space.
     Apply Lemma~\ref{thm:peps_ket_column_vector} to $\sigma$ and identify $\sigma\ket z$ with the fixed-input contraction via Definition~\ref{def:peps_ket_column_dependent_fix_input}.
 \end{proof}
 
-\begin{definition}[Operator tensors and fixed inputs on a simple graph]
-    \label{def:peps_ket_column_tensor_fix_input}
-    \lean{TNLean.PEPS.Approximation.operatorCoeff,
-        TNLean.PEPS.Tensor.fixInput,
-        TNLean.PEPS.Tensor.bondDim_fixInput,
-        TNLean.PEPS.Approximation.stateCoeff_fixInput,
-        TNLean.PEPS.Approximation.operatorCoeff_mulVec_single}
-    \leanok
-    \uses{def:peps_tensor,def:peps_stateCoeff}
-    For a tensor $A$ on a finite simple graph $G=(V,E)$ with physical dimension $d^2$ (read as $(s_v,r_v)\in\{0,\dots,d-1\}^2$) defining the operator $\sigma$ on $(\C^d)^{\otimes V}$, the fixed-input tensor at $z\in\{0,\dots,d-1\}^V$ has physical dimension $d$, vertex components $A_v(\,\cdot\,,(s_v,z_v))$, the same bond dimensions as $A$ on all $e\in E$, and state $\sigma\ket z$.
-    \input{figures/peps_ket_column_square_fix_input}
-\end{definition}
-
-\begin{lemma}[Ket column of an operator tensor on a simple graph]
-    \label{thm:peps_ket_column_tensor}
-    \lean{TNLean.PEPS.Approximation.exists_fixInput_stateCoeff_of_traceNorm_sub_pure_le}
-    \leanok
-    \uses{def:peps_ket_column_tensor_fix_input}
-    In the simple-graph tensor model of \cite[Lemma~8.1]{OpenAI2026PolynomialPEPS},
-    if the operator $\sigma$ of an operator tensor $A$ (Definition~\ref{def:peps_ket_column_tensor_fix_input}) and a unit vector $\Omega$ satisfy
-    $\lVert\sigma-\ket\Omega\langle\Omega|\rVert_1\le\eta<1$, then for some
-    $z$ the fixed-input tensor retains the bond dimensions of $A$ and evaluates to $\psi=\sigma\ket z\ne0$ with $\lVert\psi/\lVert\psi\rVert-e^{i\theta}\Omega\rVert\le2\eta$ for some $\theta\in\R$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:peps_ket_column_vector,def:peps_ket_column_tensor_fix_input}
-    Apply Lemma~\ref{thm:peps_ket_column_vector} to $\sigma$ and use Definition~\ref{def:peps_ket_column_tensor_fix_input}.
-\end{proof}
-
 \subsection{Error and normalization of the protocol}
 
 The following estimates formalize \cite[Section~8.1]{OpenAI2026PolynomialPEPS}.

@@ -76,21 +76,3 @@ Coincident points contribute only once to the union.
     cardinalities of its members, each of which has nine points.
 \end{proof}
 
-\begin{lemma}[Sparse shifts bound the belt marks]
-    \label{thm:area_law_sparse_belt_marks}
-    \lean{TNLean.PEPS.AreaLaw.Geometry.exists_sparse_dyadic_belt_marks_shift}
-    \leanok
-    \uses{def:area_law_belt_marks,def:area_law_belt_cells,def:area_law_fine_layer_indices,def:area_law_fine_belt_scales}
-    Let $F_k(a,b)$ be the belt-cell indices in the refined
-    layer for coordinate residues $a,b$. Uniformly in the finite domain, cut,
-    origin and scale, there is a pair of residues $(a,b)$ such that
-    \begin{align}
-        |M_{\ell_k}(F_k(a,b))|
-         & \le576(2C_0+1)^2|\partial_\Lambda A|\,2^{-\delta_0 k/2}.
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:area_law_belt_mark_count,thm:area_law_sparse_dyadic_belts}
-    For the sparse-belt pair of residues $(a,b)$, multiplying the belt-cell
-    count by $9$ gives the coefficient $9\cdot64=576$.
-\end{proof}

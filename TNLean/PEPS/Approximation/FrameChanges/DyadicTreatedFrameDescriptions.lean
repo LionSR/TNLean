@@ -276,13 +276,6 @@ theorem guideFrame_holes_isTrueVertex (hf : IsDisplacedReading f (shiftGuide d G
   rw [(hhole z hz).1]
   exact hf.sub_isTrueVertex (hVf z hz)
 
-/-- The centers of the true-vertex set of a temporary guide are true vertices of it. -/
-theorem isTrueVertex_of_mem_treatedTrueVertices {κ : Type} {n t : ℝ} {M : ℤ}
-    {marks : Finset (ℤ × ℤ)} {f : ℝ × ℝ → κ} {c : ℝ × ℝ}
-    (hc : c ∈ treatedTrueVertices n t M marks f) : IsTrueVertex f c := by
-  classical
-  exact (Finset.mem_filter.1 hc).2
-
 /-- **Description (iii), in closure form: the other owners.** In the frame of a reading of a
 guide moved by `d`, a site not owned by the party of the label `l` is placed, moved back, in the
 closure of the positions of labels other than `l`.
