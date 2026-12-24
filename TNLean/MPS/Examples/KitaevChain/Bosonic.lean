@@ -36,8 +36,8 @@ a nontrivial invariant orthogonal projection exist, the tensor is neither inject
 normal, and the twisted amplitudes are the sum of two injective bond-dimension-one MPS
 (Section III.A.4).
 
-The companion module `TNLean.MPS.Examples.KitaevChain.GradedMPS` formalizes the `ℤ₂`-graded
-tensor-network setting, graded irreducibility, odd-type graded injectivity of `kitaevTensor`,
+The companion module `TNLean.MPS.Examples.KitaevChain.GradedMPS` treats the chain as a
+`ℤ₂`-graded tensor: graded irreducibility, odd-type graded injectivity of `kitaevTensor`,
 parity mixing of the bosonic summands, and the even-type graded-injective reduction of two
 stacked Kitaev chains; see `docs/paper-gaps/rmp_kitaev_chain_bosonic_scope.tex`.
 

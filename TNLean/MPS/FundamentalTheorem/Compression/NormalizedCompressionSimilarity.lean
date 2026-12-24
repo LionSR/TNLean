@@ -11,6 +11,7 @@ public import Mathlib.LinearAlgebra.Matrix.PosDef
 import TNLean.MPS.FundamentalTheorem.Compression.ProjectorWeightedSum
 import TNLean.MPS.FundamentalTheorem.Compression.StationarySplitting
 import Mathlib.Analysis.Matrix.Order
+import TNLean.MPS.FundamentalTheorem.Compression.FusionTensors
 
 /-!
 # Similarity from a normalized split compression

@@ -1552,35 +1552,23 @@ The following notions use different transfer objects and are not interchangeable
   is distinct from pure MPS RFP, doubled-index transfer idempotence, and every
   physical-trace ZCL condition below.
 
-### Twisted-dimer matching and channel-support predicates
+### Twisted-dimer matching predicates
 
 - **Declarations:** `MPOTensor.TwistedDimer.IsBondMatchedPair` in
   `TNLean/MPS/Examples/Dimer/TwistedDimerMPDO.lean`,
   `MPOTensor.TwistedDimer.IsOpenBondMatched` and
   `MPOTensor.TwistedDimer.IsCyclicBondMatched` in
-  `TNLean/MPS/Examples/Dimer/TwistedDimerDensityOperator.lean`,
-  `MPOTensor.TwistedDimer.IsRefineSupported` and
-  `MPOTensor.TwistedDimer.IsCoarseSupported` in
-  `TNLean/MPS/Examples/Dimer/TwistedDimerRefine.lean` and
-  `TNLean/MPS/Examples/Dimer/TwistedDimerViaTS.lean`, and
+  `TNLean/MPS/Examples/Dimer/TwistedDimerDensityOperator.lean`, and
   `MPOTensor.TwistedDimer.IsSameChannel` in
   `TNLean/MPS/Examples/Dimer/TwistedDimerCoefficients.lean`.
 - **Meaning:** the first predicate requires one ordered pair of physical letters
   to match the right bit of the first against the left bit of the second; the
-  next two quantify it over an open segment or around a ring. The two support
-  predicates specify the matrix entries carrying the refinement and
-  coarse-graining Kraus operators, including their outer bits, site flags, and
-  decoded flag. The last one selects the fusion channel $g = f + f'$ of two flag
+  next two quantify it over an open segment or around a ring. The last one selects the fusion channel $g = f + f'$ of two flag
   labels against its complement.
 - **Source:** project-specific coordinate conditions for the twisted-dimer
-  example. They support the explicit realization of CPSV16 Definition 4.1 but
-  are not predicates stated in arXiv:1606.00608.
-- **Sanctioned bridges:** `isOpenBondMatched_succ` peels the first open bond,
-  `isCyclicBondMatched_succ` separates the wraparound bond, and
-  `isRefineSupported_iff_col` identifies the unique one-site fibre. The Kraus
-  definitions use the two support predicates directly; the resulting public
-  conclusions are `refineMap_physClose1`, `coarseMap_physClose2`, and
-  `isRFPViaTS_T`.
+  example; they are not predicates stated in arXiv:1606.00608.
+- **Sanctioned bridges:** `isOpenBondMatched_succ` peels the first open bond
+  and `isCyclicBondMatched_succ` separates the wraparound bond.
 - **Caveat:** these are proof coordinates for this one tensor, not alternative
   definitions of `MPOTensor.IsRFPViaTS`. They imply no simplicity,
   basis-of-normal-tensors fusion law, or coefficient attachment.
@@ -5042,7 +5030,7 @@ Chapter 33 of the TNLean blueprint.
 - **Declaration:** `MPSTensor.IsGradedMPSTensor pPhys pVirt A : Prop` for
   physical grading `pPhys : α → ZMod 2`, virtual grading `pVirt : β → ZMod 2`,
   and tensor `A : MPTensor α β`.
-- **Defined in:** `TNLean/MPS/Examples/KitaevChain/GradedMPS.lean`.
+- **Defined in:** `TNLean/MPS/Tensor/Graded.lean`.
 - **Meaning:** the diagonal virtual parity operator
   $\mathcal{P}=\operatorname{diag}((-1)^{p_{\mathrm{virt}}(a)})$
   (`MPSTensor.parityMatrix`) conjugates every letter according to its physical
@@ -5069,7 +5057,7 @@ Chapter 33 of the TNLean blueprint.
 
 - **Declaration:** `MPSTensor.IsOddGradedMatrix pVirt Y : Prop` for
   `pVirt : β → ZMod 2` and `Y : Matrix β β ℂ`.
-- **Defined in:** `TNLean/MPS/Examples/KitaevChain/GradedMPS.lean`.
+- **Defined in:** `TNLean/MPS/Tensor/Graded.lean`.
 - **Meaning:** `Y` anticommutes with the diagonal virtual parity operator:
   $\mathcal{P}Y\mathcal{P}=-Y$.
 - **Source:** arXiv:1610.07849, Section II.B,
@@ -5088,7 +5076,7 @@ Chapter 33 of the TNLean blueprint.
 - **Declarations:** `MPSTensor.HasGradedInvariantProj pVirt A : Prop` and
   `MPSTensor.IsGradedIrreducible pVirt A : Prop` (defined as
   `¬ HasGradedInvariantProj pVirt A`).
-- **Defined in:** `TNLean/MPS/Examples/KitaevChain/GradedMPS.lean`.
+- **Defined in:** `TNLean/MPS/Tensor/Graded.lean`.
 - **Meaning:** `HasGradedInvariantProj` asserts the existence of a nontrivial
   orthogonal projection $P\neq 0,\mathbb{1}$ commuting with $\mathcal{P}$ and
   satisfying $A^iP=PA^iP$ for all $i$; `IsGradedIrreducible` rules out any such
@@ -5110,7 +5098,7 @@ Chapter 33 of the TNLean blueprint.
 - **Declarations:** `MPSTensor.IsEvenGradedInjective pPhys pVirt A : Prop`,
   `MPSTensor.IsOddGradedInjective pPhys pVirt A : Prop`, and
   `MPSTensor.IsGradedInjective pPhys pVirt A : Prop` (their disjunction).
-- **Defined in:** `TNLean/MPS/Examples/KitaevChain/GradedMPS.lean`.
+- **Defined in:** `TNLean/MPS/Tensor/Graded.lean`.
 - **Meaning:** `IsEvenGradedInjective` requires `IsGradedMPSTensor` together
   with full matrix span `Kraus.IsInjective A` ($\operatorname{span}\{A^i\}=M_D(\mathbb{C})$);
   `IsOddGradedInjective` requires `IsGradedMPSTensor` together with an odd

@@ -33,10 +33,10 @@ transverse-field Ising Hamiltonian.
 
 * `MPOTensor.mpo_mulTensor` (operator products): the stacked tensors generate the products of
   periodic operators; arXiv:1606.00608, lines 962–993.
-* `MPSTensor.MultiBlockCompression.ofRing` and
+* `MPSTensor.MultiBlockCompression.ofRingFusionTensors` and
   `MPSTensor.MultiBlockCompression.trace_evalWord_eq_sum` (multi-block compression): the stacked
-  square compresses, by an explicit half-integer gauge, onto `2 T ⊕ 2 η T` with no zero slot and
-  block-diagonal letters, and the action tensors on the product and GHZ states compress onto
+  square compresses, by explicit integer fusion tensors, onto `2 T ⊕ 2 η T` with no zero slot and
+  vanishing remainder, and the action tensors on the product and GHZ states compress onto
   their targets.
 * `MPOTensor.mpo_mulVec_mpv` (action tensors): the compressions give `D~ P_L = 2^L G_L` and
   `D~ G_L = 2 P_L` on the product and GHZ states; arXiv:2203.12563, lines 1070–1078.
