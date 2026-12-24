@@ -325,13 +325,6 @@ noncomputable def activeSubtypeSigmaEquiv
     (fun k x ↦
       (F.nonempty_supportedSectorIndex_iff_isActiveSector A k).mp ⟨x⟩)
 
-/-- The active-subtype equivalence forgets only the proof of activity. -/
-@[simp] theorem activeSubtypeSigmaEquiv_apply
-    (F : PhysicalSectorFactorization K) (A : ActiveFactorSupportData F)
-    (s : FactorActiveSector F) (x : SupportedSectorIndex F A s.val) :
-    F.activeSubtypeSigmaEquiv A ⟨s, x⟩ = ⟨s.val, x⟩ :=
-  rfl
-
 /-- The active-sector dependent sum with active sectors enumerated by a
 finite ordinal. -/
 noncomputable def activeSectorSigmaEquiv
@@ -342,16 +335,6 @@ noncomputable def activeSectorSigmaEquiv
   (Equiv.sigmaCongrLeft (β := fun s : FactorActiveSector F ↦
     SupportedSectorIndex F A s.val) F.activeSectorFinEquiv).trans
       (F.activeSubtypeSigmaEquiv A)
-
-/-- The enumerated active-sector equivalence preserves the fiber
-coordinates. -/
-@[simp] theorem activeSectorSigmaEquiv_apply
-    (F : PhysicalSectorFactorization K) (A : ActiveFactorSupportData F)
-    (j : Fin F.activeSectorCount)
-    (x : SupportedSectorIndex F A (F.activeSectorFinEquiv j).val) :
-    F.activeSectorSigmaEquiv A ⟨j, x⟩ =
-      ⟨(F.activeSectorFinEquiv j).val, x⟩ := by
-  rfl
 
 /-- The physical coordinates of the active restriction, decomposed as the
 direct sum over active sectors. -/
