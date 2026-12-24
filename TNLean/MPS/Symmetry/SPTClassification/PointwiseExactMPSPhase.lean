@@ -142,23 +142,10 @@ def IsSamePointwiseExactMPSGappedPhase {G : Type} [Group G] {d₀ d₁ D₀ D₁
     (A₀ : MPSTensor d₀ D₀) (A₁ : MPSTensor d₁ D₁)
     (U₀ : G →* Matrix.unitaryGroup (Fin d₀) ℂ)
     (U₁ : G →* Matrix.unitaryGroup (Fin d₁) ℂ) : Prop :=
-  ∃ k : ℕ, 0 < k ∧ ∃ m : ℕ,
-    ∃ U : G →* Matrix.unitaryGroup (Fin m) ℂ,
-    ∃ χ₀ χ₁ : G →* ℂ,
-    (∀ g, ‖χ₀ g‖ = 1) ∧ (∀ g, ‖χ₁ g‖ = 1) ∧
-    ∃ E₀ : Matrix (Fin m) (Fin k → Fin d₀) ℂ,
-    ∃ E₁ : Matrix (Fin m) (Fin k → Fin d₁) ℂ,
-    E₀ᴴ * E₀ = 1 ∧ E₁ᴴ * E₁ = 1 ∧ E₀ᴴ * E₁ = 0 ∧
-    (∀ g, (U g : Matrix (Fin m) (Fin m) ℂ) * E₀ =
-      E₀ * (χ₀ g • Matrix.piKronecker fun _ : Fin k ↦
-        (U₀ g : Matrix (Fin d₀) (Fin d₀) ℂ))) ∧
-    (∀ g, (U g : Matrix (Fin m) (Fin m) ℂ) * E₁ =
-      E₁ * (χ₁ g • Matrix.piKronecker fun _ : Fin k ↦
-        (U₁ g : Matrix (Fin d₁) (Fin d₁) ℂ))) ∧
-    ∃ P : SymmetricGappedInteractionPath U
-      (LinearMap.toMatrix' (parentInteraction (rotatePhysical E₀ (Kraus.block A₀ k)) 2))
-      (LinearMap.toMatrix' (parentInteraction (rotatePhysical E₁ (Kraus.block A₁ k)) 2)),
-      Nonempty (PointwiseExactMPSGroundPath P)
+  RelatedInCommonPhysicalSpace (fun _ U B₀ B₁ ↦
+    ∃ P : SymmetricGappedInteractionPath U (LinearMap.toMatrix' (parentInteraction B₀ 2))
+      (LinearMap.toMatrix' (parentInteraction B₁ 2)),
+      Nonempty (PointwiseExactMPSGroundPath P)) A₀ A₁ U₀ U₁
 
 /-- Continuous exact MPS phase equivalence implies pointwise exact MPS phase equivalence. -/
 theorem IsSameExactMPSGappedPhase.toPointwise {G : Type} [Group G] {d₀ d₁ D₀ D₁ : ℕ}
@@ -166,11 +153,8 @@ theorem IsSameExactMPSGappedPhase.toPointwise {G : Type} [Group G] {d₀ d₁ D�
     {U₀ : G →* Matrix.unitaryGroup (Fin d₀) ℂ}
     {U₁ : G →* Matrix.unitaryGroup (Fin d₁) ℂ}
     (h : IsSameExactMPSGappedPhase A₀ A₁ U₀ U₁) :
-    IsSamePointwiseExactMPSGappedPhase A₀ A₁ U₀ U₁ := by
-  rcases h with ⟨k, hk, m, U, χ₀, χ₁, hχ₀, hχ₁, E₀, E₁,
-    hE₀, hE₁, hEorth, hCov₀, hCov₁, P, Q, _, _⟩
-  exact ⟨k, hk, m, U, χ₀, χ₁, hχ₀, hχ₁, E₀, E₁,
-    hE₀, hE₁, hEorth, hCov₀, hCov₁, P, ⟨Q.toPointwise⟩⟩
+    IsSamePointwiseExactMPSGappedPhase A₀ A₁ U₀ U₁ :=
+  h.mono fun _ _ _ _ ⟨P, Q, _, _⟩ ↦ ⟨P, ⟨Q.toPointwise⟩⟩
 
 /-- Symmetry of `IsSamePointwiseExactMPSGappedPhase`. -/
 theorem IsSamePointwiseExactMPSGappedPhase.symm {G : Type} [Group G] {d₀ d₁ D₀ D₁ : ℕ}
@@ -178,36 +162,8 @@ theorem IsSamePointwiseExactMPSGappedPhase.symm {G : Type} [Group G] {d₀ d₁ 
     {U₀ : G →* Matrix.unitaryGroup (Fin d₀) ℂ}
     {U₁ : G →* Matrix.unitaryGroup (Fin d₁) ℂ}
     (h : IsSamePointwiseExactMPSGappedPhase A₀ A₁ U₀ U₁) :
-    IsSamePointwiseExactMPSGappedPhase A₁ A₀ U₁ U₀ := by
-  rcases h with ⟨k, hk, m, U, χ₀, χ₁, hχ₀, hχ₁, E₀, E₁,
-    hE₀, hE₁, hEorth, hCov₀, hCov₁, P, ⟨Q⟩⟩
-  have hEorth' : E₁ᴴ * E₀ = 0 := by
-    simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
-      Matrix.conjTranspose_zero] using congrArg Matrix.conjTranspose hEorth
-  exact ⟨k, hk, m, U, χ₁, χ₀, hχ₁, hχ₀, E₁, E₀,
-    hE₁, hE₀, hEorth', hCov₁, hCov₀, P.reverse, ⟨Q.reverse⟩⟩
-
-/-- Multiplying the first endpoint physical action by a unit-modulus character
-preserves `IsSamePointwiseExactMPSGappedPhase`. -/
-theorem IsSamePointwiseExactMPSGappedPhase.of_smul_left {G : Type} [Group G] {d₀ d₁ D₀ D₁ : ℕ}
-    {A₀ : MPSTensor d₀ D₀} {A₁ : MPSTensor d₁ D₁}
-    {U₀ U₀' : G →* Matrix.unitaryGroup (Fin d₀) ℂ}
-    {U₁ : G →* Matrix.unitaryGroup (Fin d₁) ℂ}
-    (χ : G →* ℂ) (hχ : ∀ g, ‖χ g‖ = 1)
-    (hU : ∀ g, (U₀' g : Matrix (Fin d₀) (Fin d₀) ℂ) = χ g • (U₀ g : Matrix (Fin d₀) (Fin d₀) ℂ))
-    (h : IsSamePointwiseExactMPSGappedPhase A₀ A₁ U₀ U₁) :
-    IsSamePointwiseExactMPSGappedPhase A₀ A₁ U₀' U₁ := by
-  rcases h with ⟨k, hk, m, U, χ₀, χ₁, hχ₀, hχ₁, E₀, E₁,
-    hE₀, hE₁, hEorth, hCov₀, hCov₁, P, hQ⟩
-  refine ⟨k, hk, m, U, χ₀ * (invMonoidHom.comp χ) ^ k, χ₁, fun g ↦ ?_, hχ₁, E₀, E₁,
-    hE₀, hE₁, hEorth, fun g ↦ ?_, hCov₁, P, hQ⟩
-  · simp [hχ₀, hχ]
-  · have hχne : χ g ≠ 0 := Complex.ne_zero_of_norm_eq_one (hχ g)
-    rw [hCov₀ g, hU g, Matrix.piKronecker_smul, Fintype.card_fin, smul_smul]
-    congr 2
-    simp only [MonoidHom.mul_apply, MonoidHom.pow_apply, MonoidHom.comp_apply,
-      invMonoidHom_apply, inv_pow]
-    rw [mul_assoc, inv_mul_cancel₀ (pow_ne_zero k hχne), mul_one]
+    IsSamePointwiseExactMPSGappedPhase A₁ A₀ U₁ U₀ :=
+  h.flip.mono fun _ _ _ _ ⟨P, ⟨Q⟩⟩ ↦ ⟨P.reverse, ⟨Q.reverse⟩⟩
 
 /-! ### Auxiliary lemmas for pointwise ground paths -/
 
@@ -246,20 +202,6 @@ private theorem samePositiveMpvRay_of_forall_ge_two_isInjective {d D E : ℕ} [N
   have hGauge := gaugeEquiv_smul_of_two_three_trace_eq hA hB a₂ a₃ ha₂ ha₃ hpair htriple
   exact samePositiveMpvRay_of_smul_gaugeEquiv (a₃ / a₂) (div_ne_zero ha₃ ha₂) hGauge
 
-private theorem ground_line_span_eq_of_same_min {α : Type*} [Fintype α] [DecidableEq α]
-    {H : Matrix α α ℂ} {E E' : ℝ}
-    (hEmem : (E : ℂ) ∈ spectrum ℂ H) (hEmin : ∀ z ∈ spectrum ℂ H, E ≤ z.re)
-    (hE'mem : (E' : ℂ) ∈ spectrum ℂ H) (hE'min : ∀ z ∈ spectrum ℂ H, E' ≤ z.re)
-    {v w : EuclideanSpace ℂ α}
-    (hv : LinearMap.ker (Matrix.toEuclideanLin (H - (E : ℂ) • 1)) = Submodule.span ℂ {v})
-    (hw : LinearMap.ker (Matrix.toEuclideanLin (H - (E' : ℂ) • 1)) = Submodule.span ℂ {w}) :
-    Submodule.span ℂ {v} = Submodule.span ℂ {w} := by
-  have hEE' : E = E' := le_antisymm
-    (by simpa only [Complex.ofReal_re] using hEmin _ hE'mem)
-    (by simpa only [Complex.ofReal_re] using hE'min _ hEmem)
-  subst hEE'
-  exact hv.symm.trans hw
-
 private theorem span_mpv_eq_of_span_euclidean_eq {d N : ℕ} {u v : (Fin N → Fin d) → ℂ}
     (h : Submodule.span ℂ {(WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm u} =
       Submodule.span ℂ {(WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm v}) :
@@ -267,39 +209,6 @@ private theorem span_mpv_eq_of_span_euclidean_eq {d N : ℕ} {u v : (Fin N → F
   have hmap := congrArg (Submodule.map (WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).toLinearMap) h
   simpa only [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_toLinearMap,
     LinearEquiv.apply_symm_apply] using hmap
-
-private theorem parent_ground_line_spec {d D N : ℕ} [NeZero D]
-    (A : MPSTensor d D) (hA : Kraus.IsInjective A) (hN : 2 ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
-    (0 : ℂ) ∈ spectrum ℂ (Interaction.translationInvariant N
-        (LinearMap.toMatrix' (parentInteraction A 2))).hamiltonian ∧
-      (∀ z ∈ spectrum ℂ (Interaction.translationInvariant N
-        (LinearMap.toMatrix' (parentInteraction A 2))).hamiltonian, (0 : ℝ) ≤ z.re) ∧
-      LinearMap.ker (Matrix.toEuclideanLin ((Interaction.translationInvariant N
-        (LinearMap.toMatrix' (parentInteraction A 2))).hamiltonian - (0 : ℂ) • 1)) =
-        Submodule.span ℂ {(WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm (mpv A)} := by
-  have : NeZero N := ⟨by omega⟩
-  have hpos : (Interaction.translationInvariant N
-      (LinearMap.toMatrix' (parentInteraction A 2))).hamiltonian.PosSemidef :=
-    posSemidef_hamiltonian_parentRingInteraction A 2 N
-  have hker := hamiltonian_translationInvariant_parent_groundSpace_eq_span_mpv A hA hN
-  obtain ⟨σ, hσ⟩ := exists_mpv_ne_zero_of_isInjective hA (by omega : 0 < N)
-  have hne : (WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm (mpv A) ≠ 0 := by
-    intro hz
-    have h0 := congrArg (WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)) hz
-    simp only [map_zero, LinearEquiv.apply_symm_apply] at h0
-    exact hσ (congrFun h0 σ)
-  have h0mem : (0 : ℂ) ∈ spectrum ℂ (Interaction.translationInvariant N
-      (LinearMap.toMatrix' (parentInteraction A 2))).hamiltonian := by
-    rw [← Matrix.hasEigenvalue_toEuclideanLin_iff_mem_spectrum]
-    refine Module.End.hasEigenvalue_of_hasEigenvector ⟨?_, hne⟩
-    rw [Module.End.mem_eigenspace_iff, zero_smul]
-    apply LinearMap.mem_ker.mp
-    rw [hker]
-    exact Submodule.mem_span_singleton_self _
-  refine ⟨h0mem, fun z hz ↦ ?_, by simpa only [zero_smul, sub_zero] using hker⟩
-  have hznn : (0 : ℂ) ≤ z := (Matrix.posSemidef_iff_isHermitian_and_spectrum_nonneg.mp hpos).2 hz
-  simpa only [RCLike.re_eq_complex_re] using (RCLike.nonneg_iff.mp hznn).1
 
 /-! ### Uniform transfer bound, character, and constant virtual class -/
 
@@ -711,26 +620,16 @@ theorem IsSamePointwiseExactMPSGappedPhase.cohomologousTo
     Q.exists_constant_virtual_class
   have : NeZero (D 0) := ⟨(hD 0).1.ne'⟩
   have : NeZero (D 1) := ⟨(hD 1).1.ne'⟩
-  have hRay₀ : SamePositiveMpvRay B₀ (A 0) := by
-    refine samePositiveMpvRay_of_forall_ge_two_isInjective hB₀Inj (hA 0).1 fun N hN ↦ ?_
-    have : NeZero N := ⟨by omega⟩
-    obtain ⟨E, hEmem, hEmin, hline⟩ := hGL 0 N hN
-    have hPar := parent_ground_line_spec B₀ hB₀Inj hN
-    have hP0 : P.interaction (0 : unitInterval) = LinearMap.toMatrix' (parentInteraction B₀ 2) :=
-      P.interaction_zero
-    rw [hP0] at hEmem hEmin hline
-    exact span_mpv_eq_of_span_euclidean_eq
-      (ground_line_span_eq_of_same_min hPar.1 hPar.2.1 hEmem hEmin hPar.2.2 hline)
-  have hRay₁ : SamePositiveMpvRay B₁ (A 1) := by
-    refine samePositiveMpvRay_of_forall_ge_two_isInjective hB₁Inj (hA 1).1 fun N hN ↦ ?_
-    have : NeZero N := ⟨by omega⟩
-    obtain ⟨E, hEmem, hEmin, hline⟩ := hGL 1 N hN
-    have hPar := parent_ground_line_spec B₁ hB₁Inj hN
-    have hP1 : P.interaction (1 : unitInterval) = LinearMap.toMatrix' (parentInteraction B₁ 2) :=
-      P.interaction_one
-    rw [hP1] at hEmem hEmin hline
-    exact span_mpv_eq_of_span_euclidean_eq
-      (ground_line_span_eq_of_same_min hPar.1 hPar.2.1 hEmem hEmin hPar.2.2 hline)
+  have hLine₀ : IsUniqueGroundLine (P.interaction 0) B₀ :=
+    P.interaction_zero.symm ▸ isUniqueGroundLine_parent_of_isInjective hB₀Inj
+  have hLine₁ : IsUniqueGroundLine (P.interaction 1) B₁ :=
+    P.interaction_one.symm ▸ isUniqueGroundLine_parent_of_isInjective hB₁Inj
+  have hRay₀ : SamePositiveMpvRay B₀ (A 0) :=
+    samePositiveMpvRay_of_forall_ge_two_isInjective hB₀Inj (hA 0).1
+      fun _ hN ↦ hLine₀.span_mpv_eq hN (hGL 0)
+  have hRay₁ : SamePositiveMpvRay B₁ (A 1) :=
+    samePositiveMpvRay_of_forall_ge_two_isInjective hB₁Inj (hA 1).1
+      fun _ hN ↦ hLine₁.span_mpv_eq hN (hGL 1)
   have hInvCov : ∀ (t : unitInterval) g i,
       twistedTensor (A t) ((Matrix.unitaryGroup (Fin m) ℂ).subtype.comp
         (physicalCharacterUntwist χ hχ U)) g i =
@@ -742,39 +641,15 @@ theorem IsSamePointwiseExactMPSGappedPhase.cohomologousTo
   have hB₀Cov : ∀ g i, twistedTensor B₀ ((Matrix.unitaryGroup (Fin m) ℂ).subtype.comp
       (physicalCharacterUntwist χ₀ hχ₀ U)) g i =
       (ρ₀.X (g⁻¹) : Matrix (Fin D₀) (Fin D₀) ℂ) * B₀ i *
-        (((ρ₀.X (g⁻¹))⁻¹ : GL (Fin D₀) ℂ) : Matrix (Fin D₀) (Fin D₀) ℂ) := by
-    intro g i
-    have hχne : χ₀ g ≠ 0 := norm_ne_zero_iff.mp (by rw [hχ₀]; exact one_ne_zero)
-    have hMatrix : ((χ₀ g)⁻¹ • (U g : Matrix (Fin m) (Fin m) ℂ)) * E₀ =
-        E₀ * Matrix.piKronecker fun _ : Fin k ↦ (U₀ g : Matrix (Fin d₀) (Fin d₀) ℂ) := by
-      rw [Matrix.smul_mul, hCov₀ g, Matrix.mul_smul, smul_smul, inv_mul_cancel₀ hχne, one_smul]
-    have hBlocked := twistedTensor_block_eq_gauge
-      (U := (Matrix.unitaryGroup (Fin d₀) ℂ).subtype.comp U₀) (g := g) (R := ρ₀.X (g⁻¹)) (hρ₀ g) k
-    change rotatePhysical ((χ₀ g)⁻¹ • (U g : Matrix (Fin m) (Fin m) ℂ)) B₀ i = _
-    dsimp only [B₀]
-    rw [rotatePhysical_rotatePhysical, hMatrix, ← rotatePhysical_rotatePhysical]
-    change (∑ j, E₀ i j • twistedTensor (Kraus.block A₀ k)
-      (blockKronAction k ((Matrix.unitaryGroup (Fin d₀) ℂ).subtype.comp U₀)) g j) = _
-    simp only [hBlocked, rotatePhysical, Matrix.mul_sum, Matrix.sum_mul,
-      Matrix.mul_smul, Matrix.smul_mul]
+        (((ρ₀.X (g⁻¹))⁻¹ : GL (Fin D₀) ℂ) : Matrix (Fin D₀) (Fin D₀) ℂ) :=
+    twistedTensor_physicalCharacterUntwist_of_eq_smul χ₀ hχ₀ fun g ↦
+      twistedTensor_rotatePhysical_block (hCov₀ g) (hρ₀ g)
   have hB₁Cov : ∀ g i, twistedTensor B₁ ((Matrix.unitaryGroup (Fin m) ℂ).subtype.comp
       (physicalCharacterUntwist χ₁ hχ₁ U)) g i =
       (ρ₁.X (g⁻¹) : Matrix (Fin D₁) (Fin D₁) ℂ) * B₁ i *
-        (((ρ₁.X (g⁻¹))⁻¹ : GL (Fin D₁) ℂ) : Matrix (Fin D₁) (Fin D₁) ℂ) := by
-    intro g i
-    have hχne : χ₁ g ≠ 0 := norm_ne_zero_iff.mp (by rw [hχ₁]; exact one_ne_zero)
-    have hMatrix : ((χ₁ g)⁻¹ • (U g : Matrix (Fin m) (Fin m) ℂ)) * E₁ =
-        E₁ * Matrix.piKronecker fun _ : Fin k ↦ (U₁ g : Matrix (Fin d₁) (Fin d₁) ℂ) := by
-      rw [Matrix.smul_mul, hCov₁ g, Matrix.mul_smul, smul_smul, inv_mul_cancel₀ hχne, one_smul]
-    have hBlocked := twistedTensor_block_eq_gauge
-      (U := (Matrix.unitaryGroup (Fin d₁) ℂ).subtype.comp U₁) (g := g) (R := ρ₁.X (g⁻¹)) (hρ₁ g) k
-    change rotatePhysical ((χ₁ g)⁻¹ • (U g : Matrix (Fin m) (Fin m) ℂ)) B₁ i = _
-    dsimp only [B₁]
-    rw [rotatePhysical_rotatePhysical, hMatrix, ← rotatePhysical_rotatePhysical]
-    change (∑ j, E₁ i j • twistedTensor (Kraus.block A₁ k)
-      (blockKronAction k ((Matrix.unitaryGroup (Fin d₁) ℂ).subtype.comp U₁)) g j) = _
-    simp only [hBlocked, rotatePhysical, Matrix.mul_sum, Matrix.sum_mul,
-      Matrix.mul_smul, Matrix.smul_mul]
+        (((ρ₁.X (g⁻¹))⁻¹ : GL (Fin D₁) ℂ) : Matrix (Fin D₁) (Fin D₁) ℂ) :=
+    twistedTensor_physicalCharacterUntwist_of_eq_smul χ₁ hχ₁ fun g ↦
+      twistedTensor_rotatePhysical_block (hCov₁ g) (hρ₁ g)
   have hEnd₀ := cohomologousTo_of_samePositiveMpvRay_character_covariance
     hB₀Inj (hA 0).1 hRay₀ U χ₀ χ hχ₀ hχ ρ₀ (ρ 0) hB₀Cov (hInvCov 0)
   have hEnd₁ := cohomologousTo_of_samePositiveMpvRay_character_covariance
@@ -835,22 +710,10 @@ theorem isSamePointwiseExactMPSGappedPhase_iff_cohomologous_of_character
     groupCohomology.H2π _ (groupCohomology.cocyclesOfIsMulCocycle₂
       (ScalarCocycle.isMulCocycle₂_of_projRep ρ₁ (NeZero.pos D₁))) =
     groupCohomology.H2π _ (groupCohomology.cocyclesOfIsMulCocycle₂
-      (ScalarCocycle.isMulCocycle₂_of_projRep ρ₀ (NeZero.pos D₀))) := by
-  have hInvNorm : ∀ (χ : G →* ℂ), (∀ g, ‖χ g‖ = 1) → ∀ g, ‖(invMonoidHom.comp χ) g‖ = 1 :=
-    fun χ hχ g ↦ by simp [hχ]
-  rw [← isSamePointwiseExactMPSGappedPhase_iff_cohomologous hA₀ hA₁ ρ₀ ρ₁
-    (U₀ := physicalCharacterUntwist χ₀ hχ₀ U₀) (U₁ := physicalCharacterUntwist χ₁ hχ₁ U₁)
-    (fun g i ↦ by rw [twistedTensor_physicalCharacterUntwist, Pi.smul_apply, hρ₀,
-      inv_smul_smul₀ (Complex.ne_zero_of_norm_eq_one (hχ₀ g))])
-    (fun g i ↦ by rw [twistedTensor_physicalCharacterUntwist, Pi.smul_apply, hρ₁,
-      inv_smul_smul₀ (Complex.ne_zero_of_norm_eq_one (hχ₁ g))])]
-  constructor
-  · intro h
-    exact ((h.of_smul_left _ (hInvNorm χ₀ hχ₀) fun _ ↦ rfl).symm.of_smul_left _
-      (hInvNorm χ₁ hχ₁) fun _ ↦ rfl).symm
-  · intro h
-    refine ((h.of_smul_left χ₀ hχ₀ fun g ↦ ?_).symm.of_smul_left χ₁ hχ₁ fun g ↦ ?_).symm
-    · simp [smul_smul, mul_inv_cancel₀ (Complex.ne_zero_of_norm_eq_one (hχ₀ g))]
-    · simp [smul_smul, mul_inv_cancel₀ (Complex.ne_zero_of_norm_eq_one (hχ₁ g))]
+      (ScalarCocycle.isMulCocycle₂_of_projRep ρ₀ (NeZero.pos D₀))) :=
+  (RelatedInCommonPhysicalSpace.physicalCharacterUntwist_iff χ₀ χ₁ hχ₀ hχ₁).symm.trans
+    (isSamePointwiseExactMPSGappedPhase_iff_cohomologous hA₀ hA₁ ρ₀ ρ₁
+      (twistedTensor_physicalCharacterUntwist_of_eq_smul χ₀ hχ₀ hρ₀)
+      (twistedTensor_physicalCharacterUntwist_of_eq_smul χ₁ hχ₁ hρ₁))
 
 end MPSTensor

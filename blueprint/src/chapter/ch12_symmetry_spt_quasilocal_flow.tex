@@ -9,7 +9,10 @@ tend to zero (Theorem~\ref{thm:spt_quasilocal_invariance}). Consequently
 symmetric circuits of bounded depth preserve the class
 (Corollary~\ref{cor:spt_symmetric_circuit_invariance}) and do not prepare a
 state of nontrivial class from a product state
-(Corollary~\ref{cor:spt_no_symmetric_preparation}). The symmetry on an arc of
+(Corollary~\ref{cor:spt_no_symmetric_preparation}). The spectral flow of a
+gapped symmetric path of interactions is such a unitary, so the class agrees at
+the two ends of the path, whatever the ground states between them
+(Theorem~\ref{thm:spt_gapped_path_class}). The symmetry on an arc of
 the ring acts on the state by operators at the two ends of the arc, and their
 multiplication law is the factor system of the virtual representation.
 
@@ -21,7 +24,9 @@ the infinite chain with a finite on-site symmetry group the class is invariant
 under symmetric automorphisms that factorize at a cut up to an inner
 automorphism~\cite{Ogata2018Z2Index}. The spectral flow, which gives such
 automorphisms along gapped paths, is constructed
-in~\cite{BachmannMichalakisNachtergaeleSims2012}.
+in~\cite{BachmannMichalakisNachtergaeleSims2012} and, on finite graphs with
+uniform constants, in the companion
+volume~\cite[``Quasi-local spectral flow'']{QICLean2026Blueprint}.
 
 Throughout, $u:G\to\MN{d}$ is a unitary representation of a group $G$, the
 sites of the ring of length $N$ are $0,\ldots,N-1$, and for a region $I$ of
@@ -342,3 +347,213 @@ representation $\rho$ and character $\chi$} when, for all $g$ and $i$,
     Corollary~\ref{cor:spt_symmetric_circuit_invariance} then shows that the
     class of $B$ is trivial.
 \end{proof}
+
+\begin{lemma}[The ends of a gapped symmetric path]
+    \label{lem:spt_gapped_path_transform}
+    \lean{MPSTensor.SymmetricGappedInteractionPath.isSymmetricQuasiLocalTransform,
+        MPSTensor.IsUniqueGroundLine.groundSpace_eq,
+        ManyBody.isUniformlyLocal_translationInvariant,
+        ManyBody.exists_continuousLinearMap_translationInvariant_term}
+    \leanok
+    \uses{def:spt_common_space_gapped_path,def:spt_quasilocal_transform}
+    Let $h_\gamma$, $0\leq\gamma\leq1$, be a symmetric gapped path of two-site
+    interactions (Definition~\ref{def:spt_common_space_gapped_path}) that is
+    continuously differentiable in $\gamma$. If for every $N\geq2$ the lowest
+    eigenspaces of $H_N(0)$ and $H_N(1)$ are spanned by $\ket{V^{(N)}(A)}$ and
+    $\ket{V^{(N)}(B)}$, then symmetric quasi-local unitaries transform $A$ into
+    $B$.
+\end{lemma}
+
+\begin{proof}\leanok
+    The Hamiltonians commute with $u(g)^{\otimes N}$, but $h_\gamma$ need not
+    commute with $u(g)\otimes u(g)$. There is a linear map $S$ on two-site
+    operators such that $S(h)$ has the same ring Hamiltonians as $h$, is
+    Hermitian if $h$ is, and commutes with $u(g)\otimes u(g)$ if all ring
+    Hamiltonians of $h$ commute with $u(g)^{\otimes N}$: the projection onto
+    the orthogonal complement, for the inner product $\tr(x^\dagger y)$, of
+    the operators whose ring Hamiltonians all
+    vanish~\cite[``A symmetric local operator for symmetric
+    Hamiltonians'']{QICLean2026Blueprint}. Replace $h_\gamma$ by $S(h_\gamma)$.
+
+    Let $P_\gamma$ be the projection onto the lowest eigenspace of
+    $H_N(\gamma)$. It is continuous in $\gamma$ because of the gap. The
+    spectral flow gives a unitary $U$ with $P_1=UP_0U^\dagger$, and for sites
+    $a,b$ whose balls of radius $l$ are far apart it gives unitaries $U_I$,
+    $U_{I^c}$ that commute with the symmetry, and $K_1$ on $B_l(a)$ and $K_2$
+    on $B_l(b)$, with
+    \begin{align}
+        \|U-U_IU_{I^c}K_1K_2\| & \leq Ce^{-cl^\alpha},
+        \notag
+    \end{align}
+    where conjugation by $U_IU_{I^c}$ carries an operator $O$ on $B_l(a)$ or
+    $B_l(b)$ into the ball of radius $2l$ up to
+    $(2l+1)Ce^{-cl^\alpha}\|O\|$~\cite[``The spectral flow on a ring, cut at
+    the ends of an arc'']{QICLean2026Blueprint}. The constants $C,c,\alpha>0$
+    do not depend on $N$. Since $P_0$ and $P_1$ project onto lines,
+    $U\varphi_N(A)=\theta\varphi_N(B)$ for a phase $\theta$. Given
+    $\varepsilon$ and $\ell$, choose $l$ with
+    $(2l+1)Ce^{-cl^\alpha}\leq\varepsilon$, put $N=2(1+4l+\ell)$, and take $a$
+    and $b$ opposite to each other.
+\end{proof}
+
+\begin{theorem}[The class is constant along a gapped symmetric path]
+    \label{thm:spt_gapped_path_class}
+    \lean{MPSTensor.SymmetricGappedInteractionPath.cohomologousTo}
+    \leanok
+    \uses{def:spt_common_space_gapped_path,def:injective,def:h2_cx,def:projective_rep}
+    Let $A$ and $B$ be injective tensors of positive bond dimension, symmetric
+    under $u$ in the sense of (\ref{eq:spt_flow_covariance}) with virtual
+    representations $\rho_A$, $\rho_B$ and characters $\chi_A$, $\chi_B$. Let
+    $h_\gamma$, $0\leq\gamma\leq1$, be a continuously differentiable symmetric
+    gapped path of two-site interactions such that for every $N\geq2$ the
+    lowest eigenspaces of $H_N(0)$ and $H_N(1)$ are spanned by
+    $\ket{V^{(N)}(A)}$ and $\ket{V^{(N)}(B)}$. Then the factor systems of
+    $\rho_A$ and $\rho_B$ have the same class in $H^2(G,\C^\times)$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:spt_gapped_path_transform,thm:spt_quasilocal_invariance}
+    Combine Lemma~\ref{lem:spt_gapped_path_transform} with
+    Theorem~\ref{thm:spt_quasilocal_invariance}.
+\end{proof}
+
+The converse holds as well: the path of \cite[Section~II.F.2]{Schuch2011Phases}
+between two tensors with cohomologous virtual representations can be made
+differentiable.
+
+\begin{lemma}[Differentiable families of parent interactions]
+    \label{lem:spt_smooth_parent_interaction}
+    \lean{MPSTensor.contDiffOn_matrix,
+        MPSTensor.contDiffOn_evalWord_apply,
+        MPSTensor.contDiffOn_groundSpaceMapES,
+        MPSTensor.contDiffOn_toMatrix'_parentInteraction}
+    \leanok
+    \uses{def:parent_interaction,def:l_blk_injective}
+    Let the entries of the matrices $A^i_x$ be $n$ times continuously
+    differentiable functions of $x$, and let every word map
+    $X\mapsto\sum_{i_1,\dots,i_L}\tr(XA^{i_1}_x\cdots A^{i_L}_x)
+        \ket{i_1\cdots i_L}$ be injective. Then the parent interaction of
+    $A_x$ on $L$ sites is $n$ times continuously differentiable in $x$.
+\end{lemma}
+
+\begin{proof}\leanok
+    The matrix entries of the word map $T_x$ are polynomials in the entries of
+    the tensor. The parent interaction is $\Id-P_x$, where
+    $P_x=T_x(T_x^\dagger T_x)^{-1}T_x^\dagger$ projects onto the range of
+    $T_x$, and inversion is infinitely differentiable at invertible
+    operators~\cite[``Differentiability of injective range
+    projectors'']{QICLean2026Blueprint}.
+\end{proof}
+
+\begin{lemma}[Joining differentiable gapped paths]
+    \label{lem:spt_differentiable_concatenation}
+    \lean{MPSTensor.JoinedByDifferentiableGappedPath,
+        MPSTensor.JoinedByDifferentiableGappedPath.symm,
+        MPSTensor.JoinedByDifferentiableGappedPath.trans}
+    \leanok
+    \uses{def:spt_common_space_gapped_path}
+    For a fixed on-site representation, let $h_0\sim h_1$ mean that $h_0$ and
+    $h_1$ are joined by a continuously differentiable symmetric gapped path.
+    This relation is symmetric and transitive.
+\end{lemma}
+
+\begin{proof}\leanok
+    Reverse the parameter for the symmetry. For the transitivity, let $P$ and
+    $Q$ join $h_0$ to $h_1$ and $h_1$ to $h_2$, and let $\sigma$ be an
+    infinitely differentiable function with $\sigma=0$ on $(-\infty,0]$,
+    $\sigma=1$ on $[1,\infty)$ and values in $[0,1]$. The path
+    $P(\sigma(2\gamma))+Q(\sigma(2\gamma-1))-h_1$ is continuously
+    differentiable, and it is $P(\sigma(2\gamma))$ for $\gamma\leq1/2$ and
+    $Q(\sigma(2\gamma-1))$ for $\gamma\geq1/2$.
+\end{proof}
+
+\begin{lemma}[The interpolation is differentiable]
+    \label{lem:spt_differentiable_interpolation}
+    \lean{MPSTensor.contDiff_polarDeformation_apply,
+        MPSTensor.contDiffOn_parentInteraction_rotatePhysical_polarDeformation,
+        MPSTensor.contDiff_normalizedBondInterpolationVector_apply,
+        MPSTensor.contDiff_normalizedBondInteraction,
+        MPSTensor.contDiff_commonPhysicalNormalizedBondInteraction,
+        MPSTensor.joinedByDifferentiableGappedPath_of_unitary_common_factor}
+    \leanok
+    \uses{def:spt_common_space_gapped_path,def:spt_polar_gapped_interaction_path,def:spt_common_physical_injective_ground_path}
+    Let $A_0,A_1$ be injective tensors of positive bond dimension on which the
+    on-site symmetries act by conjugation with unitary projective
+    representations with the same factor system. In the common physical space
+    of Definition~\ref{def:spt_common_physical_injective_ground_path}, the
+    parent interactions of the two included tensors are joined by a
+    continuously differentiable symmetric gapped path.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:spt_smooth_parent_interaction,lem:spt_differentiable_concatenation,thm:spt_normalized_bond_interpolation}
+    The path of~\cite[Section~II.F.2]{Schuch2011Phases} has five pieces. The
+    two polar paths are parent interactions of tensors that are affine in the
+    parameter and injective, so Lemma~\ref{lem:spt_smooth_parent_interaction}
+    applies. The two comparisons of parent interactions are affine in the
+    parameter. The interpolation of the bonds is a polynomial in the entries of
+    the unit vector of Lemma~\ref{thm:spt_normalized_bond_interpolation} and
+    their conjugates; these are infinitely differentiable because
+    $D_0(1-\gamma)^2+D_1\gamma^2>0$. Join the five pieces by
+    Lemma~\ref{lem:spt_differentiable_concatenation}.
+\end{proof}
+
+\begin{definition}[The same symmetric gapped phase]
+    \label{def:spt_symmetric_gapped_phase}
+    \lean{MPSTensor.IsSameSymmetricGappedPhase}
+    \leanok
+    \uses{def:spt_common_physical_relation,def:spt_common_space_gapped_path,def:parent_interaction}
+    Two tensors with on-site symmetries are \emph{in the same symmetric gapped
+    phase} if, in a common physical space
+    (Definition~\ref{def:spt_common_physical_relation}), their two-site parent
+    interactions are joined by a continuously differentiable symmetric gapped
+    path (Definition~\ref{def:spt_common_space_gapped_path}). There is no
+    condition on the lowest eigenspaces inside the path. This is the notion of
+    \cite[Section~II.C]{Schuch2011Phases}, with a differentiable instead of a
+    continuous path~\cite{gap:spc11_gapped_path_differentiable}.
+\end{definition}
+
+\begin{theorem}[Classification of symmetric gapped phases]
+    \label{thm:spt_gapped_phase_classification}
+    \lean{MPSTensor.isSameSymmetricGappedPhase_iff_cohomologous,
+        MPSTensor.isSameSymmetricGappedPhase_of_cohomologous,
+        MPSTensor.IsSameSymmetricGappedPhase.cohomologousTo,
+        MPSTensor.IsSameSymmetricGappedPhase.symm}
+    \leanok
+    \uses{def:spt_symmetric_gapped_phase,def:injective,def:h2_cx,def:projective_rep}
+    Let $A_0,A_1$ be injective tensors of positive bond dimension, symmetric
+    under $U^0,U^1$ in the sense of (\ref{eq:spt_flow_covariance}) with virtual
+    representations $V^0,V^1$ and characters $\chi_0,\chi_1$ of modulus one.
+    Then $A_0$ and $A_1$ are in the same symmetric gapped phase if and only if
+    the factor systems of $V^0$ and $V^1$ have the same class in
+    $H^2(G,\C^\times)$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:spt_gapped_path_class,lem:spt_differentiable_interpolation,lem:spt_common_physical_relation,thm:spt_exact_phase_forward,thm:spt_exact_phase_gauge_invariance,lem:mpo_cap_parent_ground_line_and_isometric_normality}
+    By Lemma~\ref{lem:spt_common_physical_relation} the characters may be
+    removed from the on-site representations. If the classes agree,
+    Lemma~\ref{thm:spt_exact_phase_forward} reduces the claim to unitary
+    virtual representations with the same factor system, which is
+    Lemma~\ref{lem:spt_differentiable_interpolation}. Conversely, blocking and
+    isometric inclusion preserve injectivity and the virtual representations,
+    up to a character. The lowest eigenspaces of the parent Hamiltonians on the
+    rings of $N\geq2$ sites are spanned by the periodic states of the included
+    tensors, so Theorem~\ref{thm:spt_gapped_path_class} applies to the path.
+\end{proof}
+
+\begin{remark}[Comparison with the classification by matrix product states]
+    \label{rem:spt_gapped_path_class}
+    Theorems~\ref{thm:spt_gapped_path_class}
+    and~\ref{thm:spt_gapped_phase_classification} assume nothing about the
+    lowest eigenspaces of $H_N(\gamma)$ for $0<\gamma<1$: they need not contain
+    matrix product states, and their dimension is arbitrary. The separation of
+    phases in \cite[Section~II.F.2]{Schuch2011Phases} and in
+    Theorem~\ref{thm:spt_classification} assumes that they are spanned by
+    injective matrix product states of bounded bond dimension;
+    \cite{Schuch2011Phases} expects cohomology classes to label gapped phases
+    beyond matrix product states. On the other hand, the path in
+    Theorem~\ref{thm:spt_classification} is only continuous, whereas the
+    spectral flow is generated by the derivative of the
+    path~\cite{gap:spc11_gapped_path_differentiable}.
+\end{remark}

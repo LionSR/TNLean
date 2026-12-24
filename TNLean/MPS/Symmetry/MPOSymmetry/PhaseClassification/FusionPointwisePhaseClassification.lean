@@ -317,21 +317,6 @@ def IsSameFusionMPOPointwiseExactMPSPhaseWithF {r d₀ d₁ D₀ D₁ : ℕ}
           (LinearMap.toMatrix' (parentInteraction (rotatePhysical E₁ A₁) 2)),
         Nonempty (FusionPointwiseNormalMPSGroundPath P)
 
-/-- For any one-site injective tensor `B`, the canonical two-site parent interaction has unique
-periodic ground line spanned by `mpv B` for all `N ≥ 2`.
-Source: SPC11, `arXiv:1010.3732`, §II.F.2; GLM23, `arXiv:2203.12563v3`, §5. -/
-theorem isUniqueGroundLine_parent_of_isInjective {d D : ℕ} [NeZero D]
-    {B : MPSTensor d D} (hB : Kraus.IsInjective B) :
-    IsUniqueGroundLine (LinearMap.toMatrix' (parentInteraction B 2)) B :=
-  IsUniqueGroundLine.of_posSemidef (posSemidef_toMatrix'_parentInteraction B 2) B
-    (fun _ hN ↦ hamiltonian_translationInvariant_parent_groundSpace_eq_span_mpv B hB hN)
-    (fun N hN ↦ by
-      have : NeZero N := ⟨by omega⟩
-      rw [hamiltonian_translationInvariant_parent_groundSpace_eq_span_mpv B hB hN]
-      refine finrank_span_singleton fun hz ↦ ?_
-      obtain ⟨σ, hσ⟩ := exists_mpv_ne_zero_of_isInjective hB (by omega : 0 < N)
-      exact hσ (congrFun (congrArg WithLp.ofLp hz) σ))
-
 /-- **Sufficiency from `ActionLMatrixGaugeEquiv` (multiplicity one, scalar physical Gram):** two
 one-site injective scalar-Gram endpoints with multiplicity-one periodic-adjoint normal MPOs and
 gauge-equivalent action `L`-matrices lie in the same phase for `F` whenever both endpoint fusion

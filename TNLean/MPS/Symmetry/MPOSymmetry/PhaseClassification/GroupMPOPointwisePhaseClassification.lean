@@ -192,18 +192,9 @@ theorem IsSameGroupMPOPointwiseExactMPSPhase.relative_lSymbol_isMulCoboundary₂
     emb₀.exists_actionData_lSymbol_eq hInj₀ (NeZero.pos D₀) hinv₀ ad₀ hClosed₀
   obtain ⟨_, ad₁', hl₁⟩ :=
     emb₁.exists_actionData_lSymbol_eq hInj₁ (NeZero.pos D₁) hinv₁ ad₁ hClosed₁
-  have hEnd : ∀ {D : ℕ} [NeZero D] (B : MPSTensor d D), Kraus.IsInjective B →
-      IsUniqueGroundLine (LinearMap.toMatrix' (parentInteraction B 2)) B := fun B hB =>
-    IsUniqueGroundLine.of_posSemidef (posSemidef_toMatrix'_parentInteraction B 2) B
-      (fun _ hN => hamiltonian_translationInvariant_parent_groundSpace_eq_span_mpv B hB hN)
-      (fun N hN => by
-        have : NeZero N := ⟨by omega⟩
-        rw [hamiltonian_translationInvariant_parent_groundSpace_eq_span_mpv B hB hN]
-        refine finrank_span_singleton fun hz => ?_
-        obtain ⟨σ, hσ⟩ := exists_mpv_ne_zero_of_isInjective hB (by omega : 0 < N)
-        exact hσ (congrFun (congrArg WithLp.ofLp hz) σ))
   convert Q.relative_lSymbol_endpoints_isMulCoboundary₂ hF fd hInj₀'.isNormal hInj₁'.isNormal
-    (hEnd _ hInj₀') (hEnd _ hInj₁') hinv₀' ad₀' ad₁' using 1
+    (isUniqueGroundLine_parent_of_isInjective hInj₀')
+    (isUniqueGroundLine_parent_of_isInjective hInj₁') hinv₀' ad₀' ad₁' using 1
   funext p; simp only [Pi.div_apply, hl₀ p.1 p.2, hl₁ p.1 p.2]
 
 section GroupEndpoints

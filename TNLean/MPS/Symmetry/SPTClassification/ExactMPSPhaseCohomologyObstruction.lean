@@ -106,31 +106,6 @@ theorem isSameExactMPSGappedPhase_iff_cohomologous
     exact isSameExactMPSGappedPhase_of_isInjective_cohomologous
       ρ₀ ρ₁ U₀ U₁ A₀ hA₀ A₁ hA₁ hρ₀ hρ₁ hClass
 
-/-- Multiplying the first endpoint physical action by a unit-modulus character
-preserves the independent exact phase relation: the character is absorbed
-into the relation's own endpoint character. Source: arXiv:1010.3732, Section II.C.2,
-lines 440–453, and Appendix B, lines 2618–2632. -/
-theorem IsSameExactMPSGappedPhase.of_smul_left
-    {G : Type} [Group G] {d₀ d₁ D₀ D₁ : ℕ}
-    {A₀ : MPSTensor d₀ D₀} {A₁ : MPSTensor d₁ D₁}
-    {U₀ U₀' : G →* Matrix.unitaryGroup (Fin d₀) ℂ}
-    {U₁ : G →* Matrix.unitaryGroup (Fin d₁) ℂ}
-    (χ : G →* ℂ) (hχ : ∀ g, ‖χ g‖ = 1)
-    (hU : ∀ g, (U₀' g : Matrix (Fin d₀) (Fin d₀) ℂ) = χ g • (U₀ g : Matrix (Fin d₀) (Fin d₀) ℂ))
-    (h : IsSameExactMPSGappedPhase A₀ A₁ U₀ U₁) :
-    IsSameExactMPSGappedPhase A₀ A₁ U₀' U₁ := by
-  rcases h with ⟨k, hk, m, U, χ₀, χ₁, hχ₀, hχ₁, E₀, E₁,
-    hE₀, hE₁, hEorth, hCov₀, hCov₁, P, Q, hQ₀, hQ₁⟩
-  refine ⟨k, hk, m, U, χ₀ * (invMonoidHom.comp χ) ^ k, χ₁, fun g => ?_, hχ₁, E₀, E₁,
-    hE₀, hE₁, hEorth, fun g => ?_, hCov₁, P, Q, hQ₀, hQ₁⟩
-  · simp [hχ₀, hχ]
-  · have hχne : χ g ≠ 0 := Complex.ne_zero_of_norm_eq_one (hχ g)
-    rw [hCov₀ g, hU g, Matrix.piKronecker_smul, Fintype.card_fin, smul_smul]
-    congr 2
-    simp only [MonoidHom.mul_apply, MonoidHom.pow_apply, MonoidHom.comp_apply,
-      invMonoidHom_apply, inv_pow]
-    rw [mul_assoc, inv_mul_cancel₀ (pow_ne_zero k hχne), mul_one]
-
 /-- Classification for one-site injective endpoints whose prescribed virtual
 actions implement the on-site symmetry up to unit-modulus characters, as in
 arXiv:1010.3732, Appendix B, lines 2596–2599. The characters are removed by
@@ -156,22 +131,10 @@ theorem isSameExactMPSGappedPhase_iff_cohomologous_of_character
     groupCohomology.H2π _ (groupCohomology.cocyclesOfIsMulCocycle₂
       (ScalarCocycle.isMulCocycle₂_of_projRep ρ₁ (NeZero.pos D₁))) =
     groupCohomology.H2π _ (groupCohomology.cocyclesOfIsMulCocycle₂
-      (ScalarCocycle.isMulCocycle₂_of_projRep ρ₀ (NeZero.pos D₀))) := by
-  have hInvNorm : ∀ (χ : G →* ℂ), (∀ g, ‖χ g‖ = 1) → ∀ g, ‖(invMonoidHom.comp χ) g‖ = 1 :=
-    fun χ hχ g => by simp [hχ]
-  rw [← isSameExactMPSGappedPhase_iff_cohomologous hA₀ hA₁ ρ₀ ρ₁
-    (U₀ := physicalCharacterUntwist χ₀ hχ₀ U₀) (U₁ := physicalCharacterUntwist χ₁ hχ₁ U₁)
-    (fun g i => by rw [twistedTensor_physicalCharacterUntwist, Pi.smul_apply, hρ₀,
-      inv_smul_smul₀ (Complex.ne_zero_of_norm_eq_one (hχ₀ g))])
-    (fun g i => by rw [twistedTensor_physicalCharacterUntwist, Pi.smul_apply, hρ₁,
-      inv_smul_smul₀ (Complex.ne_zero_of_norm_eq_one (hχ₁ g))])]
-  constructor
-  · intro h
-    exact ((h.of_smul_left _ (hInvNorm χ₀ hχ₀) fun g => rfl).symm.of_smul_left _
-      (hInvNorm χ₁ hχ₁) fun g => rfl).symm
-  · intro h
-    refine ((h.of_smul_left χ₀ hχ₀ fun g => ?_).symm.of_smul_left χ₁ hχ₁ fun g => ?_).symm
-    · simp [smul_smul, mul_inv_cancel₀ (Complex.ne_zero_of_norm_eq_one (hχ₀ g))]
-    · simp [smul_smul, mul_inv_cancel₀ (Complex.ne_zero_of_norm_eq_one (hχ₁ g))]
+      (ScalarCocycle.isMulCocycle₂_of_projRep ρ₀ (NeZero.pos D₀))) :=
+  (RelatedInCommonPhysicalSpace.physicalCharacterUntwist_iff χ₀ χ₁ hχ₀ hχ₁).symm.trans
+    (isSameExactMPSGappedPhase_iff_cohomologous hA₀ hA₁ ρ₀ ρ₁
+      (twistedTensor_physicalCharacterUntwist_of_eq_smul χ₀ hχ₀ hρ₀)
+      (twistedTensor_physicalCharacterUntwist_of_eq_smul χ₁ hχ₁ hρ₁))
 
 end MPSTensor

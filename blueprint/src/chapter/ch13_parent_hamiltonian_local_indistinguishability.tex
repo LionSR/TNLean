@@ -8,7 +8,8 @@ exponentially small in the distance to the ends
 the parent Hamiltonian on the ring satisfies, with constants independent of the
 length, the hypotheses under which \cite{Michalakis2013Stability} proves that
 the spectral gap is stable under local perturbations
-(Theorem~\ref{thm:parent_ring_stability_hypotheses}). For a tensor with several
+(Theorem~\ref{thm:parent_ring_stability_hypotheses}). Hence its gap is stable
+(Theorem~\ref{thm:parent_ring_gap_stability}). For a tensor with several
 blocks these hypotheses fail
 (Theorem~\ref{thm:several_blocks_no_local_tqo}).
 
@@ -207,6 +208,34 @@ written $B_u(s)$.
     common kernel contains $V^{(N)}(A)\neq0$. A site lies in at most $R$ supports,
     each term has norm at most one, and the sites at distance $d$ from $x$ are
     among $x+d$ and $x-d$.
+\end{proof}
+
+\begin{theorem}[Stability of the gap of the parent Hamiltonian]
+    \label{thm:parent_ring_gap_stability}
+    \lean{MPSTensor.exists_parentRingInteraction_gap_stability}
+    \leanok
+    \uses{def:parent_hamiltonian,def:l_blk_injective}
+    Let $A$ have bond dimension $D\geq1$ and be injective after blocking $S\geq1$
+    sites, let $R\geq S+1$, and let $0\leq f(r)\leq C_fe^{-c_fr^\alpha}$ with
+    $c_f>0$ and $0<\alpha\leq1$. There are $J_0,\delta>0$ and $N_0$ with the
+    following property. Let $H$ be the parent Hamiltonian of range $R$ on the
+    ring of $N\geq N_0$ sites, and let $W=\sum_{u,r}W_{u,r}$ with Hermitian
+    operators $W_{u,r}$ on $B_u(r)$ of norm at most $Jf(r)$, where
+    $0\leq J\leq J_0$. Then $H+W$ has a nondegenerate ground state and a gap at
+    least $\delta$ above it.
+
+    This is the corollary to the theorem on LTQO for injective MPS in the
+    appendix of~\cite{Cirac2013Robustness}. The perturbation $W$ need be neither
+    translation invariant nor frustration free.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:parent_ring_stability_hypotheses,thm:parent_hamiltonian_unique_gs}
+    By Theorem~\ref{thm:parent_ring_stability_hypotheses}, $H$ satisfies the
+    hypotheses of the stability theorem of~\cite{Michalakis2013Stability} with
+    constants independent of $N$, and its kernel is the line spanned by
+    $V^{(N)}(A)$. The stability theorem for a nondegenerate ground
+    state~\cite[``Stability of a unique gapped ground
+    state'']{QICLean2026Blueprint} gives the claim with $\delta=g_0/4$.
 \end{proof}
 
 \section{Several blocks}

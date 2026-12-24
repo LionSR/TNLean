@@ -1593,6 +1593,7 @@ public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceMapContinuity
 public import TNLean.MPS.ParentHamiltonian.BoundaryMap.MixedBoundaryGram
 public import TNLean.MPS.ParentHamiltonian.BoundaryMap.OpenChain
 public import TNLean.MPS.ParentHamiltonian.BoundaryMap.PhysicalReindexProjection
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SmoothParentInteraction
 public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundary
 public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
 public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorOverlap
@@ -1670,6 +1671,7 @@ public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableTrans
 public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalParentExpectation
 public import TNLean.MPS.ParentHamiltonian.LocalExpectation.MixedObservableInsertion
 public import TNLean.MPS.ParentHamiltonian.LocalExpectation.SuppliedIsometryInsertion
+public import TNLean.MPS.ParentHamiltonian.LocalIndistinguishability.GapStability
 public import TNLean.MPS.ParentHamiltonian.LocalIndistinguishability.OpenInterval
 public import TNLean.MPS.ParentHamiltonian.LocalIndistinguishability.ProjectionCompression
 public import TNLean.MPS.ParentHamiltonian.LocalIndistinguishability.Ring
@@ -1940,6 +1942,8 @@ public import TNLean.MPS.Symmetry.FixedPoint.TwoSiteBondInteraction
 public import TNLean.MPS.Symmetry.FixedPoint.WeightedMatrixUnitInterpolation
 public import TNLean.MPS.Symmetry.FixedPoint.WeightedMatrixUnitParent
 public import TNLean.MPS.Symmetry.GappedPath.CanonicalInjectiveGappedPath
+public import TNLean.MPS.Symmetry.GappedPath.CommonPhysicalSpace
+public import TNLean.MPS.Symmetry.GappedPath.DifferentiablePath
 public import TNLean.MPS.Symmetry.GappedPath.EmbeddedInjectiveGappedPath
 public import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
 public import TNLean.MPS.Symmetry.GappedPath.ExactMPSPhaseGaugeInvariance
@@ -2201,6 +2205,7 @@ public import TNLean.MPS.Symmetry.QuasiLocalFlow.ApproximateProductVectors
 public import TNLean.MPS.Symmetry.QuasiLocalFlow.ArcEdgeFamily
 public import TNLean.MPS.Symmetry.QuasiLocalFlow.ArcEdgeOperators
 public import TNLean.MPS.Symmetry.QuasiLocalFlow.EdgeFamilyTransport
+public import TNLean.MPS.Symmetry.QuasiLocalFlow.GappedPath
 public import TNLean.MPS.Symmetry.QuasiLocalFlow.ProductStatePreparation
 public import TNLean.MPS.Symmetry.QuasiLocalFlow.QuasiLocalInvariance
 public import TNLean.MPS.Symmetry.QuasiLocalFlow.RingClustering
@@ -2216,9 +2221,11 @@ public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalFixedPointGrou
 public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalFixedPointPath
 public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalInjectivePath
 public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalPolarGroundPath
+public import TNLean.MPS.Symmetry.SPTClassification.DifferentiableCommonPhysicalPath
 public import TNLean.MPS.Symmetry.SPTClassification.EmbeddedFixedPointParent
 public import TNLean.MPS.Symmetry.SPTClassification.ExactMPSPhaseCohomologyObstruction
 public import TNLean.MPS.Symmetry.SPTClassification.FixedPointGappedPathWitness
+public import TNLean.MPS.Symmetry.SPTClassification.GappedPhaseClassification
 public import TNLean.MPS.Symmetry.SPTClassification.PhysicalSpectatorBondExtension
 public import TNLean.MPS.Symmetry.SPTClassification.PhysicalSpectatorCoordinates
 public import TNLean.MPS.Symmetry.SPTClassification.PointwiseExactMPSPhase
