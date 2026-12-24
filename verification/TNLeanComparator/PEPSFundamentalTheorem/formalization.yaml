@@ -1,0 +1,90 @@
+version: v0.4
+project:
+  name: The fundamental theorem of injective projected entangled pair states
+  description: A tensor at each vertex of a finite simple graph, with one virtual index for each edge
+    at the vertex and one physical index, generates a projected entangled pair state (PEPS). The PEPS
+    is injective if every tensor is injective as a map from its virtual to its physical space. The
+    project proves that two injective PEPS on a connected graph have the same state if and only if
+    their tensors are related by invertible matrices on the edges. The bond dimensions of the two PEPS
+    are not assumed equal. On an arbitrary finite graph the same holds up to one scalar for each vertex,
+    with product one. The invertible matrices are unique up to one nonzero scalar for each edge, where
+    the scalars satisfy one product condition at each vertex. The proof follows the source. Blocking
+    all vertices except the two ends of an edge gives an injective matrix product state on three sites,
+    and the matrices inserted on the edge in the two networks are then related by an algebra isomorphism.
+  authors:
+  - Sirui Lu
+  responsible_maintainers:
+  - Sirui Lu
+  license: Apache-2.0
+sources:
+- title: Normal projected entangled pair states generating the same state
+  authors:
+  - Andras Molnar
+  - José Garre-Rubio
+  - David Pérez-García
+  - Norbert Schuch
+  - J. Ignacio Cirac
+  id: arXiv:1804.04964
+  type: paper
+  location: Section 3, the theorem on injective PEPS (label thm:inj) and the paragraph before it
+  relationship: adapts
+  note: The source does not state that the graph is connected. Without this the first sentence of the
+    theorem is false, for example for two vertices without an edge, so one statement assumes it and
+    another keeps the vertex constants of the source on an arbitrary graph. The source says that the
+    gauges are unique up to a multiplicative constant. The statement here has one constant for each
+    edge, with a product condition at each vertex. Injectivity here includes the convention of the source
+    that bond spaces are not zero.
+related_formalizations: []
+classification:
+  arxiv:
+  - quant-ph
+  - math-ph
+  msc2020:
+  - 81P45
+  - 15A69
+  - 82B20
+status:
+  scope: Injective PEPS on finite simple graphs, with complex tensors, bond dimensions that depend on
+    the edge and physical dimensions that depend on the vertex. The theorem of the source on normal
+    PEPS is not included.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  main_results:
+  - declaration: PEPSFundamentalTheorem.state_eq_iff_exists_gauge
+    file: verification/TNLeanComparator/PEPSFundamentalTheorem/Solution.lean
+    sorry_count: 0
+    comparator_config: verification/TNLeanComparator/PEPSFundamentalTheorem/comparator.json
+  - declaration: PEPSFundamentalTheorem.state_eq_iff_exists_gauge_smul
+    file: verification/TNLeanComparator/PEPSFundamentalTheorem/Solution.lean
+    sorry_count: 0
+    comparator_config: verification/TNLeanComparator/PEPSFundamentalTheorem/comparator.json
+  - declaration: PEPSFundamentalTheorem.act_eq_act_iff
+    file: verification/TNLeanComparator/PEPSFundamentalTheorem/Solution.lean
+    sorry_count: 0
+    comparator_config: verification/TNLeanComparator/PEPSFundamentalTheorem/comparator.json
+automation:
+  methods:
+  - method: agent
+    tool_setup: Most of the Lean code, including the statement file, was written by AI coding agents,
+      among them Claude, under human direction, and checked by Lean.
+review:
+  status: unchecked
+  notes: No person other than the author has reviewed the correspondence with the sources.
+alignment:
+  statements:
+  - source: Theorem on injective PEPS, same state if and only if related by a gauge, on a connected graph
+    lean: PEPSFundamentalTheorem.state_eq_iff_exists_gauge
+    module: TNLeanComparator.PEPSFundamentalTheorem.Solution
+    status: proved
+  - source: The same theorem on an arbitrary graph, with the vertex constants kept
+    lean: PEPSFundamentalTheorem.state_eq_iff_exists_gauge_smul
+    module: TNLeanComparator.PEPSFundamentalTheorem.Solution
+    status: proved
+  - source: Theorem on injective PEPS, uniqueness of the gauge, with one constant for each edge
+    lean: PEPSFundamentalTheorem.act_eq_act_iff
+    module: TNLeanComparator.PEPSFundamentalTheorem.Solution
+    status: proved
