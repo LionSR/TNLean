@@ -18,7 +18,8 @@ Let `R` and `T` be disjoint regions of a graph with exactly one edge `e` between
 index `k` of `e`:
 `Ext C (η_R, η_T) = Λ_R⁻¹ ∑ₖ C (k, η_R) A_T (k, η_T)`.
 If inserts `C` on `R` and `C'` on `T` have the same extension up to these normalizations, the two
-contractions agree, and injectivity of `R` and `T` gives a unique matrix `X` on `e` with `C = A_R X` and `C' = X A_T`.
+contractions agree, and injectivity of `R` and `T` gives a unique matrix `X` on `e` with
+`C = A_R X` and `C' = X A_T`.
 
 The situation is symmetric in `R` and `T` (`IsSingleBondPair.symm`), so every statement is
 proved for `R` only.

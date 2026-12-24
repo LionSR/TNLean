@@ -329,5 +329,65 @@ theorem GaugeEquiv.sameState {A B : Tensor G d} (h : GaugeEquiv A B) :
   exact (applyGauge_stateCoeff A X σ).symm.trans hB.symm
 
 
+/-! ### Edge insertions along equal bond dimensions -/
+
+omit [Fintype V] in
+/-- The edge-doubled configuration of a reindexed tensor, cast to the original
+bond dimensions, is the edge-doubled configuration of the original tensor with the
+indices cast. -/
+theorem localOfDoubled_reindexTensor (B : Tensor G d) {bd : Edge G → ℕ}
+    (h : bd = B.bondDim) (e : Edge G)
+    (i k : Fin (bd e)) (ζc : EdgeComplementConfig (G := G) (reindexTensor (G := G) B h) e)
+    (v : V) (ie : IncidentEdge G v) :
+    Fin.cast (congr_fun h ie.val)
+        (localOfDoubled (G := G) (reindexTensor (G := G) B h) e i k ζc v ie) =
+      localOfDoubled (G := G) B e (Fin.cast (congr_fun h e) i) (Fin.cast (congr_fun h e) k)
+        (fun f => Fin.cast (congr_fun h f.val) (ζc f)) v ie := by
+  unfold localOfDoubled
+  by_cases hie : ie.val = e
+  · rw [dite_eq_left hie, dite_eq_left hie]
+    by_cases hv : v = e.val.1 <;>
+      simp only [hv, reindexTensor_bondDim, Fin.cast_cast] <;>
+      apply Fin.ext <;> rfl
+  · rw [dite_eq_right hie, dite_eq_right hie]
+
+open scoped Classical in
+/-- `edgeInsertedCoeff` transports along a bond-dimension reindex by conjugating
+the inserted matrix with the corresponding reindexing algebra equivalence. -/
+theorem edgeInsertedCoeff_reindexTensor (B : Tensor G d) {bd : Edge G → ℕ}
+    (h : bd = B.bondDim) (e : Edge G) (σ : V → Fin d)
+    (N : Matrix (Fin (bd e)) (Fin (bd e)) ℂ) :
+    edgeInsertedCoeff (G := G) (reindexTensor (G := G) B h) e σ N =
+      edgeInsertedCoeff (G := G) B e σ
+        (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun h e)) N) := by
+  classical
+  unfold edgeInsertedCoeff
+  -- Reindex the doubled `(i,k,ζc)` sum by `finCongr` on every bond.
+  refine Fintype.sum_equiv
+    ((finCongr (congr_fun h e)).prodCongr
+      ((finCongr (congr_fun h e)).prodCongr
+        (Equiv.piCongr (Equiv.subtypeEquivRight (fun _ => Iff.rfl))
+          (fun f => finCongr (congr_fun h f.val))))) _ _ (fun x => ?_)
+  obtain ⟨i, k, ζc⟩ := x
+  -- Match the summands.
+  simp only [Equiv.prodCongr_apply, finCongr_apply, Prod.map]
+  -- The matrix entry: `(reindexAlgEquiv (finCongr) N) (cast i) (cast k) = N i k`.
+  have hN : (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun h e)) N)
+      (Fin.cast (congr_fun h e) i) (Fin.cast (congr_fun h e) k) = N i k := by
+    rw [Matrix.coe_reindexAlgEquiv, Matrix.reindex_apply, Matrix.submatrix_apply]
+    simp
+  rw [hN]
+  -- The product factor reindexes the doubled configuration through the cast.
+  refine congrArg (N i k * ·) ?_
+  refine Finset.prod_congr rfl fun v _ => ?_
+  change B.component v
+      (fun ie => Fin.cast (congr_fun h ie.val)
+        (localOfDoubled (G := G) (reindexTensor (G := G) B h) e i k ζc v ie)) (σ v) = _
+  congr 1
+  funext ie
+  rw [localOfDoubled_reindexTensor B h e i k ζc v ie]
+  simp only [Equiv.piCongr, Equiv.subtypeEquivRight, Equiv.coe_trans, Function.comp]
+  rfl
+
 end PEPS
 end TNLean

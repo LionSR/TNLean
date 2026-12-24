@@ -40,9 +40,7 @@ the conjugation `Xᵀ · orient(·) · (X⁻¹)ᵀ` from
 be the orientation-adapted transpose of the engine gauge:
 when `f`'s left endpoint lies in `R`, `X = (Zᵀ)`, so the two transposes cancel;
 otherwise `X = Z⁻¹`, so the outer transpose flips the conjugation onto the same
-form.  This is the region analogue of the edge-level absorbed equality
-`post_absorption_edge_insertion_equality`, whose absorbed gauge is likewise the
-transposed engine gauge.
+form.
 
 The absorbing matrix depends on the side of `f` on which the region lies.  One absorbing
 family for all edges of the torus is constructed in
@@ -118,7 +116,7 @@ identity at a region `R` with single boundary edge `f` --- `A` inserting `M` mat
 absorbing gauge `absorbedBoundaryGauge` at `f` (and an arbitrary invertible matrix on every other
 edge, since only the gauge on `f` enters `regionInsertedCoeff … f`).
 
-This is the region analogue of `post_absorption_edge_insertion_equality`: the conjugation-form
+The conjugation-form
 coefficient identity becomes the absorbed plain equality.  The matrix reconciliation is
 `regionEdgeOrient_absorbedBoundaryGauge`; the bond cancellation is
 `regionInsertedCoeff_applyGauge`.

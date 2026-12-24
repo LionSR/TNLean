@@ -797,7 +797,7 @@ out.
   `IsNormalTorusRectanglePEPS`) and
   `torusGauge_unique_scalar_of_normalArcWindows` (the second tensor through
   `IsNormalTorusArcWindowPEPS`). Internal steps that see a tensor only through
-  region data, such as `torusAbsorbedGauge_unique_scalar_of_region`, keep
+  region data, such as `absorbedGauge_unique_scalar_of_region`, keep
   explicit positivity, because injectivity of regions does not force nonzero
   bonds; the source-facing theorems supply it.
 
@@ -1379,10 +1379,8 @@ out.
   ground space is independent of the chosen terms, but spectral gaps and other
   spectral data are not.
 
-`TNLean.PEPS.VertexComplementTensorInjective`,
-`TNLean.PEPS.RegionBlockedTensorInjective`, and the edge-middle predicates are
-geometry-specific formulations used by the PEPS proof. They are not aliases for
-`IsVertexInjective`. New carrier-specific injectivity predicates should normally
+`TNLean.PEPS.RegionBlockedTensorInjective` is a statement about one region and not
+an alias for `IsVertexInjective`. New carrier-specific injectivity predicates should normally
 be namespace-overloaded rather than adding another carrier name to the middle of
 the identifier.
 

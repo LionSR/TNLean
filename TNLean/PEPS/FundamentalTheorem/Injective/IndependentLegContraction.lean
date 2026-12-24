@@ -7,7 +7,7 @@ module
 
 public import QICLean.Algebra.Kronecker.PiKroneckerRange
 public import TNLean.PEPS.FundamentalTheorem.Injective.GaugeAction
-public import TNLean.PEPS.FundamentalTheorem.Injective.LocalGaugeExtraction
+public import TNLean.PEPS.FundamentalTheorem.Injective.VertexScalars
 
 /-!
 # Contraction after independent changes of virtual legs
@@ -246,13 +246,11 @@ theorem linearIndependent_smul_piProductKernel
     LinearIndependent ℂ (fun x : (i : Leg) → n i =>
       ρ • ∑ y : (i : Leg) → n i,
         (∏ i, (K i : Matrix (n i) (n i) ℂ) (x i) (y i)) • F y) := by
-  have hunit := piProductKernel_isUnit
-    (fun i => (K i : Matrix (n i) (n i) ℂ))
-    (fun i => (K i).inv)
-    (fun i => (K i).val_inv) (fun i => (K i).inv_val)
-  have hLI := linearIndependent_recombine F hF
-    (Matrix.of (fun x y : (i : Leg) → n i =>
-      ∏ i, (K i : Matrix (n i) (n i) ℂ) (x i) (y i))) hunit
+  have hunit : IsUnit (Matrix.piKronecker fun i => (K i : Matrix (n i) (n i) ℂ)) :=
+    IsUnit.of_mul_eq_one (Matrix.piKronecker fun i => (K i).inv) (by
+      rw [Matrix.piKronecker_mul]
+      simp only [Units.inv_eq_val_inv, Units.mul_inv, Matrix.piKronecker_one])
+  have hLI := linearIndependent_recombine F hF _ hunit
   change LinearIndependent ℂ
     ((fun _ : (i : Leg) → n i => Units.mk0 ρ hρ) •
       (fun x : (i : Leg) → n i => ∑ y : (i : Leg) → n i,

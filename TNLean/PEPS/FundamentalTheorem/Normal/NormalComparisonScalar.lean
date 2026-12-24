@@ -12,7 +12,7 @@ public import TNLean.PEPS.Injectivity.Normal.NormalSquareInjectivity
 public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ProportionalityFromAbsorbed
 public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ScalarExtraction
 public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.GaugeInjectivityBoundaryCoupling
-public import TNLean.PEPS.FundamentalTheorem.Injective.FundamentalTheorem
+public import TNLean.PEPS.FundamentalTheorem.Injective.VertexScalars
 
 /-!
 # The absorbed gauge family and per-vertex scalar of the general normal PEPS comparison

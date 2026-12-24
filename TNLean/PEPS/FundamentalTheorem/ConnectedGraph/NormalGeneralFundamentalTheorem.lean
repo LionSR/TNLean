@@ -8,7 +8,7 @@ module
 public import TNLean.PEPS.FundamentalTheorem.Normal.NormalBondDimension
 public import TNLean.PEPS.FundamentalTheorem.Injective.GaugeAction
 public import TNLean.PEPS.FundamentalTheorem.Normal.NormalComparisonScalar
-public import TNLean.PEPS.FundamentalTheorem.Torus.TorusGaugeUniqueness
+public import TNLean.PEPS.FundamentalTheorem.Normal.EdgeGaugeUniqueness
 
 /-!
 # The Fundamental Theorem for normal PEPS
@@ -236,85 +236,6 @@ tensor is region- and complement-injective the absorbing gauges induce the same
 conjugation map, hence differ by a nonzero scalar. -/
 
 open scoped Classical in
-/-- **Per-edge uniqueness of an absorbing gauge family, from a comparison
-region.**
-
-Two gauge families `X`, `X'` both realizing the bare-edge absorbed equality at
-the boundary edge `f.1` of a region `R` at which `B` is region- and
-complement-injective are proportional at that edge: `X' f.1 = c · X f.1` for a
-nonzero scalar `c`.  This is the graph-general form of
-`torusAbsorbedGauge_unique_scalar_of_region`: both families induce the
-conjugation-form coefficient identity at `R`, `f`
-(`regionConjIdentity_of_edgeAbsorbed`), the region-insertion transfer map is
-determined by the identity (`gaugeConj_eq_of_coeffIdentities`), so the two
-absorbing gauges differ by a scalar (`gl_conj_unique_scalar`), and unwinding
-the orientation adaptation gives the proportionality of the gauges themselves.
-
-Source: arXiv:1804.04964, Section 3, theorem labelled `normal`, lines
-1576--1583 (the gauges are unique up to a multiplicative constant), via the
-conjugator determinacy of the isomorphism lemma, lines 560--583 of
-`Papers/1804.04964/paper_normal.tex`. -/
-theorem absorbedGauge_unique_scalar_of_region
-    (A B : Tensor G d) (hbd : A.bondDim = B.bondDim)
-    (R : Finset V) (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
-    (hRB : RegionBlockedTensorInjective (G := G) B R)
-    (hCB : RegionBlockedTensorInjective (G := G) B (Finset.univ \ R))
-    (hposB : ∀ g : Edge G, 0 < B.bondDim g)
-    (X X' : (g : Edge G) → GL (Fin (B.bondDim g)) ℂ)
-    (hedgeX : ∀ (σ : V → Fin d)
-      (N : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ),
-      edgeInsertedCoeff (G := G) A f.val σ N =
-        edgeInsertedCoeff (G := G) (applyGauge B X) f.val σ
-          (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.val)) N))
-    (hedgeX' : ∀ (σ : V → Fin d)
-      (N : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ),
-      edgeInsertedCoeff (G := G) A f.val σ N =
-        edgeInsertedCoeff (G := G) (applyGauge B X') f.val σ
-          (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.val)) N)) :
-    ∃ c : ℂˣ, (X' f.val : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) =
-      (c : ℂ) • (X f.val : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) := by
-  -- The two absorbing gauges induce the same conjugation map.
-  have hconj : ∀ N : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ,
-      (absorbedBoundaryGauge (G := G) B R f (X f.val) :
-          Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) * N *
-        (↑(absorbedBoundaryGauge (G := G) B R f (X f.val))⁻¹ :
-          Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) =
-      (absorbedBoundaryGauge (G := G) B R f (X' f.val) :
-          Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) * N *
-        (↑(absorbedBoundaryGauge (G := G) B R f (X' f.val))⁻¹ :
-          Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) := by
-    intro N
-    obtain ⟨M, rfl⟩ :=
-      (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.val))).surjective N
-    exact gaugeConj_eq_of_coeffIdentities A B R f hRB hCB hposB
-      (hE₁ := congr_fun hbd f.val) (hE₂ := congr_fun hbd f.val)
-      (absorbedBoundaryGauge (G := G) B R f (X f.val))
-      (absorbedBoundaryGauge (G := G) B R f (X' f.val))
-      (fun M σ τ => regionConjIdentity_of_edgeAbsorbed A B hbd X R f hedgeX M σ τ)
-      (fun M σ τ => regionConjIdentity_of_edgeAbsorbed A B hbd X' R f hedgeX' M σ τ) M
-  obtain ⟨c, hc⟩ := gl_conj_unique_scalar
-    (absorbedBoundaryGauge (G := G) B R f (X f.val))
-    (absorbedBoundaryGauge (G := G) B R f (X' f.val)) hconj
-  -- Unwind the orientation adaptation on each branch.
-  by_cases hmem : f.val.val.1 ∈ R
-  · refine ⟨c, ?_⟩
-    have hZ : absorbedBoundaryGauge (G := G) B R f (X f.val) = glTranspose (X f.val) := by
-      unfold absorbedBoundaryGauge; rw [ite_eq_left hmem]
-    have hZ' : absorbedBoundaryGauge (G := G) B R f (X' f.val) = glTranspose (X' f.val) := by
-      unfold absorbedBoundaryGauge; rw [ite_eq_left hmem]
-    rw [hZ, hZ', glTranspose_coe, glTranspose_coe] at hc
-    have htr := congrArg Matrix.transpose hc
-    rwa [Matrix.transpose_transpose, Matrix.transpose_smul, Matrix.transpose_transpose] at htr
-  · refine ⟨c⁻¹, ?_⟩
-    have hZ : absorbedBoundaryGauge (G := G) B R f (X f.val) = (X f.val)⁻¹ := by
-      unfold absorbedBoundaryGauge; rw [ite_eq_right hmem]
-    have hZ' : absorbedBoundaryGauge (G := G) B R f (X' f.val) = (X' f.val)⁻¹ := by
-      unfold absorbedBoundaryGauge; rw [ite_eq_right hmem]
-    rw [hZ, hZ'] at hc
-    have hinv := gl_inv_coe_smul (W := (X f.val)⁻¹) (W' := (X' f.val)⁻¹) hc
-    rwa [inv_inv, inv_inv] at hinv
-
-open scoped Classical in
 /-- In the normal PEPS comparison with vertex scalars of total product one,
 two edge-gauge families differ by a nonzero scalar on each edge. The vertex
 scalars cancel from every edge insertion, so the comparison of the two
@@ -337,55 +258,17 @@ theorem fundamentalTheorem_normalPEPS_with_vertex_scalars_gauge_unique
     ∃ a : ℂˣ, (Y e : Matrix (Fin (B.bondDim e)) (Fin (B.bondDim e)) ℂ) =
       (a : ℂ) • (X e : Matrix (Fin (B.bondDim e)) (Fin (B.bondDim e)) ℂ) := by
   classical
-  have hedge (Z : (g : Edge G) → GL (Fin (B.bondDim g)) ℂ) (s : V → ℂˣ)
-      (hs : (∏ v, s v) = 1)
-      (hZ : ∀ (v : V) (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val)) (σ : Fin d),
-        A.component v η σ = (s v : ℂ) * gaugeVertex B Z v
-          (fun ie ↦ Fin.cast (congr_fun hbond ie.val) (η ie)) σ)
-      (σ : V → Fin d) (N : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ) :
-      edgeInsertedCoeff (G := G) A e σ N =
-        edgeInsertedCoeff (G := G) (applyGauge B Z) e σ
-          (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbond e)) N) := by
-    have hs' : ∏ v, (s v : ℂ) = 1 := by rw [← Units.coe_prod, hs, Units.val_one]
-    rw [edgeInsertedCoeff_eq_prod_mul_reindexTensor A (applyGauge B Z) hbond
-      (fun v ↦ (s v : ℂ)) hZ e σ N, hs', one_mul,
-      edgeInsertedCoeff_reindexTensor (applyGauge B Z) hbond e σ N]
-    rfl
   let D := h.edgeBlocking.blockingData e
   have hbdry : ManyBody.IsRegionBoundaryEdge (G := G) D.pairRight.red e :=
     Or.inl ⟨D.left_mem_red, Finset.disjoint_right.mp D.red_disjoint_blue D.right_mem_blue⟩
   exact absorbedGauge_unique_scalar_of_region A B hbond D.pairRight.red ⟨e, hbdry⟩
     (regionBlockedTensorInjective_red D.pairRight)
     (regionBlockedTensorInjective_host D.pairRight h.bondDim_pos_right)
-    h.bondDim_pos_right X Y (hedge X c hc hX) (hedge Y f hf hY)
-
-open scoped Classical in
-/-- **The bare-edge absorbed equality from a scalar per-vertex relation.**
-
-If `A` satisfies `A_v = λ · (gauge action of B at v)` at every vertex with
-`λ^{|V|} = 1`, then the bare-edge absorbed equality holds at every edge.  This
-is the graph-general form of the torus `edgeAbsorbed_of_perVertex`: the
-edge-inserted coefficient picks up one factor of `λ` per site
-(`edgeInsertedCoeff_eq_pow_card_mul_reindexTensor`).
-
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1449--1471 of
-`Papers/1804.04964/paper_normal.tex`. -/
-theorem edgeAbsorbed_of_perVertex_card
-    (A B : Tensor G d) (hbond : A.bondDim = B.bondDim)
-    (X : (g : Edge G) → GL (Fin (B.bondDim g)) ℂ) {lam : ℂ}
-    (hPV : ∀ (v : V) (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val)) (σ : Fin d),
-      A.component v η σ =
-        lam * gaugeVertex B X v (fun ie => Fin.cast (congr_fun hbond ie.val) (η ie)) σ)
-    (hlam : lam ^ (Fintype.card V) = 1)
-    (e : Edge G) (σ : V → Fin d)
-    (N : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ) :
-    edgeInsertedCoeff (G := G) A e σ N =
-      edgeInsertedCoeff (G := G) (applyGauge B X) e σ
-        (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbond e)) N) := by
-  have hscale := edgeInsertedCoeff_eq_pow_card_mul_reindexTensor A (applyGauge B X) hbond lam
-    hPV e σ N
-  rw [hscale, edgeInsertedCoeff_reindexTensor (applyGauge B X) hbond e σ N, hlam, one_mul]
-  rfl
+    h.bondDim_pos_right X Y
+    (edgeAbsorbed_of_perVertex A B hbond X (fun v ↦ (c v : ℂ))
+      (by rw [← Units.coe_prod, hc, Units.val_one]) hX e)
+    (edgeAbsorbed_of_perVertex A B hbond Y (fun v ↦ (f v : ℂ))
+      (by rw [← Units.coe_prod, hf, Units.val_one]) hY e)
 
 open scoped Classical in
 /-- **Uniqueness clause of the Fundamental Theorem for normal PEPS**
@@ -396,8 +279,8 @@ Two gauge families `X`, `X'` each realizing the scalar-free gauge relation of
 `fundamentalTheorem_normalPEPS` — `B_v = (gauge action of A at v)` at every
 vertex — are proportional at every edge: `X' e = c · X e` for a nonzero
 scalar `c`.  Each relation yields the bare-edge absorbed equality with the
-roles of the two tensors exchanged (`edgeAbsorbed_of_perVertex_card` with
-scalar `1`), and the equalities determine the gauge at `e` up to a scalar on
+roles of the two tensors exchanged (`edgeAbsorbed_of_perVertex` with
+scalars `1`), and the equalities determine the gauge at `e` up to a scalar on
 the red block of `e`'s frame (`absorbedGauge_unique_scalar_of_region`), whose
 block and host injectivity for the first tensor come from the blocking
 hypotheses and union closure.
@@ -437,13 +320,13 @@ theorem fundamentalTheorem_normalPEPS_gauge_unique
     have hcomp := hY v (fun ie => Fin.cast (congr_fun hbond.symm ie.val) (ζ ie)) σp
     rwa [hζ] at hcomp
   -- The exchanged-roles bare-edge absorbed equality at `e` for both families.
-  have hone : (1 : ℂ) ^ (Fintype.card V) = 1 := one_pow _
+  have hone : ∏ _v : V, (1 : ℂ) = 1 := Finset.prod_const_one
   have hedgeX := fun (σ : V → Fin d)
       (N : Matrix (Fin (B.bondDim e)) (Fin (B.bondDim e)) ℂ) =>
-    edgeAbsorbed_of_perVertex_card B A hbond.symm X (hswap X hX) hone e σ N
+    edgeAbsorbed_of_perVertex B A hbond.symm X _ hone (hswap X hX) e σ N
   have hedgeX' := fun (σ : V → Fin d)
       (N : Matrix (Fin (B.bondDim e)) (Fin (B.bondDim e)) ℂ) =>
-    edgeAbsorbed_of_perVertex_card B A hbond.symm X' (hswap X' hX') hone e σ N
+    edgeAbsorbed_of_perVertex B A hbond.symm X' _ hone (hswap X' hX') e σ N
   -- The comparison region: the red block of `e`'s frame, injective for `A`.
   set D := h.edgeBlocking.blockingData e with hD
   have hRA : RegionBlockedTensorInjective (G := G) A D.pairLeft.red :=

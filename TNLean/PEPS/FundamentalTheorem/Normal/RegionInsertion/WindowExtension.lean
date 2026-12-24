@@ -14,12 +14,11 @@ public import TNLean.PEPS.Injectivity.Region.DisjointUnion
 The two-dimensional strengthening of the normal PEPS Fundamental Theorem
 (arXiv:1804.04964, the corollary at lines 2297--2318 of
 `Papers/1804.04964/paper_normal.tex`) chains the consecutive-window comparisons of
-`TNLean/PEPS/FundamentalTheorem/Normal/RegionInsertion/DeformedWindow.lean` across the staircase patch around
-a lattice edge.  The chaining needs to read a single window's deformed state as the deformed
-state of a larger region carrying the genuine network block on the added vertices:
-the *corner-extended* insert.  This file builds that extension and the load-bearing
-identity, following the filled-in derivation
-(`docs/paper-gaps/peps_normal_ft_2d_overlap.tex`, Steps 2--3).
+`TNLean/PEPS/FundamentalTheorem/Normal/RegionInsertion/DeformedWindow.lean` across the staircase
+patch around a lattice edge. The chaining needs to read a single window's deformed state as the
+deformed state of a larger region carrying the genuine network block on the added vertices: the
+*corner-extended* insert. This file builds that extension and the load-bearing identity, following
+the filled-in derivation (`docs/paper-gaps/peps_normal_ft_2d_overlap.tex`, Steps 2--3).
 
 ## The extension identity
 

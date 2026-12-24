@@ -9,7 +9,7 @@ public import Mathlib.Logic.Equiv.Fin.Rotate
 
 public import QICLean.Algebra.Combinatorics.IndexInduction
 public import TNLean.PEPS.Tensor.Cycle.CycleMPSTensor
-public import TNLean.PEPS.FundamentalTheorem.Injective.FundamentalTheorem
+public import TNLean.PEPS.FundamentalTheorem.ConnectedGraph.InjectiveFundamentalTheorem
 public import TNLean.PEPS.Tensor.Network.IsoTransport
 
 /-!

@@ -7,7 +7,7 @@ module
 
 public import TNLean.PEPS.FundamentalTheorem.Normal.BlockingDataEdgeGauge
 public import TNLean.PEPS.Injectivity.Normal.NormalPairBlocking
-public import TNLean.PEPS.FundamentalTheorem.Injective.FundamentalTheorem
+public import TNLean.PEPS.FundamentalTheorem.Injective.VertexScalars
 
 /-!
 # Equal bond dimensions for normal PEPS generating the same state

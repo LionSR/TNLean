@@ -95,7 +95,7 @@ product states, and the square lattice.
     \cite[Section~4]{Molnar2018NormalPEPS} (cf.\ Theorem~\ref{thm:fundamentalTheorem_PEPS}).
     \begin{proof}
         \leanok
-        \uses{thm:peps_bondDim_eq_of_normalBlocking,thm:peps_two_sides_of_a_bond,lem:peps_injectiveRegion_union_pos,thm:peps_region_edge_gauge_of_coeff_transfer,thm:gaugeConsistency}
+        \uses{thm:peps_bondDim_eq_of_normalBlocking,thm:peps_two_sides_of_a_bond,lem:peps_injectiveRegion_union_pos,thm:peps_region_edge_gauge_of_coeff_transfer}
         By Lemma~\ref{thm:peps_bondDim_eq_of_normalBlocking}, $D_A=D_B$, and
         by Lemma~\ref{lem:peps_injectiveRegion_union_pos}, injective regions of
         $A$ and $B$ are closed under unions. At each $e\in E$,
@@ -110,8 +110,11 @@ product states, and the square lattice.
         $S_v=V$, and a boundary edge guaranteed by connectivity otherwise).
         Contracting against the nonzero closed state gives
         $\prod_{v\in V}\lambda_v=1$; a spanning-tree factorization on the
-        connected graph absorbs $\lambda_v^{-1}$ into the edge gauges as in
-        Lemma~\ref{thm:gaugeConsistency}.
+        connected graph absorbs $\lambda_v^{-1}$ into the edge gauges:
+        nonzero edge scalars $s_e$ with
+        $\prod_{e\ni v}s_e^{\pm1}=\lambda_v^{-1}$, the sign being given by the
+        orientation of $e$ at $v$, exist exactly because the graph is connected
+        and the product of the $\lambda_v$ is $1$.
     \end{proof}
 \end{theorem}
 

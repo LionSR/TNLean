@@ -1,18 +1,18 @@
 \section{Fundamental Theorem for Injective PEPS}\label{sec:peps_ft}
 
-The single-edge construction extends from individual edges to arbitrary regions.
-Reading a region $R$ and its complement $V\setminus R$ as two-block tensors,
-when the blocked tensors of $B$ on $R$ and $V\setminus R$ are injective and the
-bonds are positive, the region-insertion identities determine the boundary
-conjugation uniquely: two invertible matrices $Z_1,Z_2$ realizing the same
+An insertion on an edge $f$ can be read across any region $R$ with $f\in\partial R$,
+as an identity between the blocked tensors of $R$ and $V\setminus R$.
+When the blocked tensors of $B$ on $R$ and $V\setminus R$ are injective and the
+bonds are positive, these identities determine the conjugation on the boundary
+edge uniquely: two invertible matrices $Z_1,Z_2$ realizing the same
 insertion identity satisfy $Z_1 M Z_1^{-1}=Z_2 M Z_2^{-1}$ for every boundary
 matrix $M$.
-Comparing one vertex $v$ against its complement then upgrades this to
-$A_v=\lambda_v\widetilde B_v$ at each vertex, once the edge gauges have been
-absorbed into $\widetilde B$, and the per-edge gauges combine into one gauge
-relating the two tensors. This establishes the Fundamental Theorem for injective
-PEPS (Theorem~\ref{thm:fundamentalTheorem_PEPS}), following
-\cite[Theorem~2]{Molnar2018NormalPEPS}.
+This section develops the region insertions and states the Fundamental Theorem for
+injective PEPS (Theorem~\ref{thm:fundamentalTheorem_PEPS})
+\cite[Theorem~2]{Molnar2018NormalPEPS}. An injective PEPS is a normal PEPS
+whose blocks around an edge are the two endpoints and the remaining vertices, so
+the theorem is a case of the one for normal PEPS
+(Theorem~\ref{thm:fundamentalTheorem_normalPEPS}).
 
 \input{chapter/ch24_peps_ft_region_transfer_insertions}
 \input{chapter/ch24_peps_ft_region_transfer_maps}

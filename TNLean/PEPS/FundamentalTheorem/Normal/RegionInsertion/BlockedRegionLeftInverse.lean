@@ -7,7 +7,6 @@ module
 
 public import TNLean.PEPS.FundamentalTheorem.Normal.NormalFundamentalTheorem
 public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.InsertionAlgebra
-public import TNLean.PEPS.FundamentalTheorem.Injective.InsertionAlgebra
 
 /-!
 # Inverting an injective blocked region

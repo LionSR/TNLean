@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Tensor.Region.VertexComplement
+public import TNLean.PEPS.Tensor.Network.VirtualInsertion
+public import TNLean.PEPS.Tensor.Network.FiniteKernelDescent
 public import TNLean.PEPS.Graph.Region.InjectiveRegion
 public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 
@@ -16,12 +17,7 @@ For an arbitrary finite vertex region `R`, this file gives the blocked tensor of
 `R`: the contraction of all tensors at vertices `w ∈ R`, with the edges crossing
 the boundary of `R` left open, and the physical legs on `R`.
 
-This generalizes the vertex-complement block `V\{v}` of
-`TNLean.PEPS.Tensor.Region.VertexComplement`. There the open boundary is the star of the
-erased vertex `v`, which for the region `R = V\{v}` is exactly the family of
-edges crossing the boundary of `R`: an edge crosses the boundary of `V\{v}`
-precisely when it is incident to `v`. The open boundary of a general region is
-the family of edges with exactly one endpoint in `R`.
+The open boundary of a region is the family of edges with exactly one endpoint in `R`.
 
 The blocked-region tensor is the second injective block of the
 one-region-versus-complement comparison of arXiv:1804.04964, Section 3: a
@@ -108,7 +104,7 @@ restricting to `bdry` on the crossing edges, of the product of all tensors at
 vertices `w ∈ R`.
 
 This is the contraction of `A` over `R` with the boundary-crossing edges left
-open. It is the general-region analogue of `vertexComplementWeight`. -/
+open. -/
 noncomputable def regionBlockedWeight (A : Tensor G d) (R : Finset V)
     (bdry : RegionBoundaryConfig (G := G) A R)
     (τ : RegionPhysicalConfig (V := V) (d := d) R) : ℂ :=
@@ -275,7 +271,7 @@ variable {G : SimpleGraph V} [DecidableRel G.Adj] {d : ℕ}
 weight family of `R`, sending a boundary-configuration coefficient to the region
 physical function it produces.
 
-This is the region analogue of `edgeMiddleTensorMap`. Its injectivity is exactly
+Its injectivity is exactly
 the blocked-tensor injectivity of `R`. -/
 noncomputable def regionBlockedTensorMap (A : Tensor G d) (R : Finset V) :
     (RegionBoundaryConfig (G := G) A R → ℂ) →ₗ[ℂ]
@@ -283,8 +279,7 @@ noncomputable def regionBlockedTensorMap (A : Tensor G d) (R : Finset V) :
   Fintype.linearCombination ℂ (regionBlockedTensorFamily (G := G) A R)
 
 /-- The blocked-region tensor map is injective when the region is blocked-tensor
-injective. This is the region analogue of
-`edgeMiddleTensorMap_injective_of_injective`. -/
+injective. -/
 theorem regionBlockedTensorMap_injective_of_injective (A : Tensor G d) (R : Finset V)
     (hR : RegionBlockedTensorInjective (G := G) A R) :
     Function.Injective (regionBlockedTensorMap (G := G) A R) :=
