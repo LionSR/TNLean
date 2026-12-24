@@ -63,7 +63,7 @@ MPO families with sharp `e^{\tilde O((log³ L / μ²) log q)}` member bond certi
 
 open ManyBody (interval)
 open MeasureTheory
-open scoped MatrixOrder ENNReal
+open scoped MatrixOrder ComplexOrder ENNReal
 
 namespace TNLean.MPS.AreaLaw.ALVV
 
