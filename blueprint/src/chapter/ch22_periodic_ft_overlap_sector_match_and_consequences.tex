@@ -26,150 +26,90 @@
 
 \begin{proof}
     \leanok
-    The source obtains a phase-only product identity
-    after absorbing these sector gauges into the $B$-sectors: with $Q_v$ the
-    cyclic sector projectors of $B$, it writes
-    $\widetilde B_v^i
-        =U_v Q_v B^i Q_{v+1} U_{v+1}^{\dagger}$.
-    The contraction input is then, for every physical block
-    $(i_1,\ldots,i_m)$,
-    \begin{align}
-        A_u^{i_1}A_{u+1}^{i_2}\cdots A_{u+m-1}^{i_m}
-         & =
-        e^{i\lambda_{u+q}}
-        \widetilde B_{u+q}^{i_1}\widetilde B_{u+q+1}^{i_2}
-        \cdots\widetilde B_{u+q+m-1}^{i_m}.
-        \notag
-    \end{align}
-    % arXiv:1708.00029 Appendix A: eq:Fu, eq:Omegauprop, eq:resultprop.
-    Choose $N_0$ so that the $N_0$-fold repetition of each cyclic
-    $m$-site sector product is injective. For
-    $\mathbf i=(i_1,\ldots,i_{mN_0})$, form the repeated product
+    \uses{lem:periodic_cornerprod_blockdiag,lem:periodic_corner_product_blockmatch_pow,lem:periodic_ambient_corner_inverse,lem:periodic_corner_contraction,lem:periodic_corner_product_append,thm:periodic_product_one_phase_extraction,thm:left_canonical_sector_scalar_normalization,lem:periodic_global_gauge_assembly}
+    The hypothesis compares only products of $m$ consecutive letters. To
+    compare single letters, insert after each letter a word long enough to
+    span its corner. On the one hand such a word can be contracted to an
+    arbitrary matrix; on the other hand the interleaved word again consists of
+    blocks of $m$ letters, to which the hypothesis applies. This is the
+    argument of \cite[Appendix~A]{DeLasCuevas2017Irreducible}.
+
+    \emph{Notation.} Reverse the cyclic order of the sectors, so that
+    $P_uA^i=A^iP_{u+1}$ and $Q_vB^i=B^iQ_{v+1}$, and keep the letter $q$ for the
+    displacement in the new order. Write $A_u^i=P_uA^iP_{u+1}$ and
+    $F_u^{\mathbf i}=A_u^{i_1}A_{u+1}^{i_2}\cdots$ for the one-site letters and
+    their products. Since both sectors are left-canonical, the
+    matched gauges can be taken to be partial isometries $U_u$ with
+    $U_uU_u^\dagger=P_u$ and $U_u^\dagger U_u=Q_{u+q}$, and the scalars to be
+    phases $c_u$. Put
+    $\widetilde B_u^i=U_u\,Q_{u+q}B^iQ_{u+q+1}\,U_{u+1}^\dagger$, and let
+    $\widetilde F_u^{\mathbf i}$ be the corresponding products. By
+    Lemma~\ref{lem:periodic_cornerprod_blockdiag} the hypothesis reads
+    $F_u^{\mathbf i}=c_u\widetilde F_u^{\mathbf i}$ for $|\mathbf i|=m$, and
+    Lemma~\ref{lem:periodic_corner_product_blockmatch_pow} gives, for
+    every $k\ge1$ and every word with $|\mathbf i|=km$,
     \begin{align}
         F_u^{\mathbf i}
-         & =
-        (A_u^{i_1}\cdots A_{u+m-1}^{i_m})
-        \cdots
-        (A_u^{i_{m(N_0-1)+1}}\cdots A_{u+m-1}^{i_{mN_0}}),
-        \notag
+         & =c_u^{\,k}\,\widetilde F_u^{\mathbf i}.
+        \label{eq:pft_repeated_block_phase}
     \end{align}
-    and choose right inverses $\Omega_u$ satisfying
-    \begin{align}
-        \sum_{\mathbf i}(\Omega_u^{\mathbf i})_{\alpha,\beta}
-        (F_u^{\mathbf i})_{\alpha',\beta'}
-         & =
-        \delta_{\alpha,\alpha'}\delta_{\beta,\beta'}.
-        \notag
-    \end{align}
-    Let $\widetilde F_{u+q+r}^{\mathbf i}$ denote the same cyclic repeated
-    product formed from
-    $\widetilde B_{u+q+r},\ldots,\widetilde B_{u+q+r+m-1}$. For every
-    $r\in\mathbb Z_m$, the block identity gives
-    \begin{align}
-        F_{u+r}^{\mathbf i}
-         & =
-        e^{iN_0\lambda_{u+q+r}}\widetilde F_{u+q+r}^{\mathbf i},
-        \notag \\
-        \widetilde F_{u+q+r}^{\mathbf i}
-         & =
-        e^{-iN_0\lambda_{u+q+r}}F_{u+r}^{\mathbf i}.
-        \notag
-    \end{align}
+
+    % arXiv:1708.00029 Appendix A: eq:Fu, eq:Omegauprop, eq:resultprop.
     % Local fix (docs/paper-gaps/dccsp17_periodic_overlap_route_alignment.tex):
     % arXiv:1708.00029, lines 1041--1060, displays $m-1$ inverses although the
     % repetition count and phase formula require one inverse for each inserted product.
-    Let $\mathbf i_1,\ldots,\mathbf i_m$ be independent words of length $mN_0$,
-    one for each inserted repeated product. Sum each $\mathbf i_r$ in the
-    contraction by the right-inverse relation for $\Omega_{u+r}$:
+    \emph{Contraction.} The sectors are normal, so there is one $L\ge1$ for
+    which the blocked words of length $L$ span every sector algebra. By
+    Lemma~\ref{lem:periodic_ambient_corner_inverse}, every matrix
+    $X=P_uXP_u$ is then a combination
+    $X=\sum_{\mathbf j}\Omega_u(X)_{\mathbf j}F_u^{\mathbf j}$ over words of length
+    $mL$, and (\ref{eq:pft_repeated_block_phase}) shows that the same
+    coefficients give
+    $\sum_{\mathbf j}\Omega_u(X)_{\mathbf j}\widetilde F_u^{\mathbf j}=c_u^{-L}X$.
+    Fix letters $i_0,\ldots,i_{m-1}$ and words
+    $\mathbf j_0,\ldots,\mathbf j_{m-1}$ of length $mL$. Inserting a word of
+    length $mL$ does not change the sector reached, so
+    $A_0^{i_0}F_1^{\mathbf j_0}\cdots A_{m-1}^{i_{m-1}}F_0^{\mathbf j_{m-1}}$
+    is the product, starting at sector $0$, of a single word of $mL+1$ blocks.
+    Hence (\ref{eq:pft_repeated_block_phase}) gives
     \begin{align}
-         & A_u^{i_1}F_{u+1}^{\mathbf i_1}
-        A_{u+1}^{i_2}F_{u+2}^{\mathbf i_2}
-        \cdots
-        A_{u+m-1}^{i_m}F_u^{\mathbf i_m}
-        \notag                                                                \\
-         & \quad\xrightarrow{\ \Omega_{u+1}\otimes\cdots\otimes\Omega_{u+m-1}
-            \otimes\Omega_u\ }
-        A_u^{i_1}\otimes A_{u+1}^{i_2}\otimes\cdots\otimes A_{u+m-1}^{i_m}.
-        \notag
-    \end{align}
-    Expand the words $\mathbf i_1,\ldots,\mathbf i_m$, and write $j_{s,t}$ for
-    the physical index in the $t$th sector of the $s$th consecutive $m$-site
-    block of the expanded word, where $0\leq s\leq mN_0$ and $1\leq t\leq m$.
-    Since each inserted product $F_{u+r}^{\mathbf i_r}$ has length $mN_0$,
-    insertion shifts the cyclic sector position by $mN_0\equiv 0\pmod m$.
-    Hence every consecutive $m$-site block begins at the sector $u$, and the
-    interleaved word is
-    \begin{align}
-         & A_u^{i_1}F_{u+1}^{\mathbf i_1}
-        A_{u+1}^{i_2}F_{u+2}^{\mathbf i_2}
-        \cdots
-        A_{u+m-1}^{i_m}F_u^{\mathbf i_m}
-        \notag                            \\
-         & \quad=
-        (A_u^{j_{0,1}}\cdots A_{u+m-1}^{j_{0,m}})
-        \cdots
-        (A_u^{j_{mN_0,1}}\cdots A_{u+m-1}^{j_{mN_0,m}}).
-        \notag
-    \end{align}
-    Applying the block identity at the sector $u$ to each of these $m$-site
-    blocks gives
-    \begin{align}
-         & A_u^{i_1}F_{u+1}^{\mathbf i_1}
-        A_{u+1}^{i_2}F_{u+2}^{\mathbf i_2}
-        \cdots
-        A_{u+m-1}^{i_m}F_u^{\mathbf i_m}
-        \notag                            \\
-         & \quad=
-        e^{i\lambda_{u+q}(mN_0+1)}
-        \widetilde B_{u+q}^{i_1}\widetilde F_{u+q+1}^{\mathbf i_1}
-        \widetilde B_{u+q+1}^{i_2}\widetilde F_{u+q+2}^{\mathbf i_2}
-        \cdots
-        \widetilde B_{u+q+m-1}^{i_m}\widetilde F_{u+q}^{\mathbf i_m}.
+        A_0^{i_0}F_1^{\mathbf j_0}\cdots A_{m-1}^{i_{m-1}}F_0^{\mathbf j_{m-1}}
+         & =
+        c_0^{\,mL+1}\,
+        \widetilde B_0^{i_0}\widetilde F_1^{\mathbf j_0}\cdots
+        \widetilde B_{m-1}^{i_{m-1}}\widetilde F_0^{\mathbf j_{m-1}}.
         \label{eq:pft_intermediate_block_identity}
     \end{align}
-    For each $r\in\mathbb Z_m$, substituting $\mathbf i=\mathbf i_r$ in
-    (\ref{eq:pft_intermediate_block_identity}) gives
-    $\widetilde F_{u+q+r}^{\mathbf i_r}
-        =e^{-iN_0\lambda_{u+q+r}}F_{u+r}^{\mathbf i_r}$.
-    Therefore the right-inverse relation gives the per-sector contraction
-    identity
+    Let $X_u=P_{u+1}X_uP_{u+1}$ be arbitrary, and sum
+    (\ref{eq:pft_intermediate_block_identity}) over all the words
+    $\mathbf j_u$ with the coefficients $\Omega_{u+1}(X_u)_{\mathbf j_u}$, as in
+    Lemma~\ref{lem:periodic_corner_contraction}. Each inserted product becomes
+    $X_u$ on the left and $c_{u+1}^{-L}X_u$ on the right. With
+    $z=c_0^{\,mL+1}\prod_{u\in\Z_m}c_u^{-L}$ this reads
     \begin{align}
-        \sum_{\mathbf i_r}
-        (\Omega_{u+r}^{\mathbf i_r})_{\alpha,\beta}
-        (\widetilde F_{u+q+r}^{\mathbf i_r})_{\alpha',\beta'}
+        A_0^{i_0}X_0A_1^{i_1}X_1\cdots A_{m-1}^{i_{m-1}}X_{m-1}
          & =
-        e^{-iN_0\lambda_{u+q+r}}
-        \delta_{\alpha,\alpha'}\delta_{\beta,\beta'}.
+        z\,\widetilde B_0^{i_0}X_0\widetilde B_1^{i_1}X_1\cdots
+        \widetilde B_{m-1}^{i_{m-1}}X_{m-1}.
         \notag
     \end{align}
-    Since $r\mapsto u+q+r$ is a permutation of $\mathbb Z_m$,
-    $\sum_{r\in\mathbb Z_m}\lambda_{u+q+r}
-        =\sum_{r\in\mathbb Z_m}\lambda_r$.
-    Applying
-    $\Omega_{u+1}\otimes\cdots\otimes\Omega_{u+m-1}\otimes\Omega_u$ to both
-    sides of (\ref{eq:pft_intermediate_block_identity}) and collecting the
-    sector phases gives
-    \begin{align}
-        A_u^{i_1}\otimes A_{u+1}^{i_2}\otimes\cdots\otimes A_{u+m-1}^{i_m}
-         & =
-        e^{i\lambda_{u+q}(mN_0+1)-iN_0\sum_{r\in\mathbb Z_m}\lambda_r}
-        \widetilde B_{u+q}^{i_1}\otimes\widetilde B_{u+q+1}^{i_2}
-        \otimes\cdots\otimes\widetilde B_{u+q+m-1}^{i_m}
-        \notag \\
-         & =
-        e^{i\eta_{u+q}}
-        \widetilde B_{u+q}^{i_1}\otimes\widetilde B_{u+q+1}^{i_2}
-        \otimes\cdots\otimes\widetilde B_{u+q+m-1}^{i_m}.
-        \notag
-    \end{align}
-    Here
-    $\eta_{u+q}=\lambda_{u+q}(mN_0+1)
-        -N_0\sum_{r\in\mathbb Z_m}\lambda_r$.
-    Equality of these nonzero tensor products gives proportionality of
-    each of their factors. Left-canonical normalization makes the individual
-    multipliers unit phases. Dividing them by an $m$-th root of their product
-    gives a product-one family. The finite-cycle coboundary lemma absorbs
-    that family into the sector gauges, leaving one common phase~$\xi$.
+    Since the matrices $X_u$ are arbitrary, this is the identity
+    $\bigotimes_uA_u^{i_u}=z\bigotimes_u\widetilde B_u^{i_u}$ of tensor
+    products, with $|z|=1$.
+
+    \emph{Phases.} Choose $\xi$ with $\xi^m=z$.
+    Lemma~\ref{thm:periodic_product_one_phase_extraction} gives scalars
+    $\kappa_u$ with $\prod_u\kappa_u=1$ and
+    $A_u^i=\kappa_u\xi\widetilde B_u^i$. Both families satisfy
+    $\sum_i(A_u^i)^\dagger A_u^i
+        =\sum_i(\widetilde B_u^i)^\dagger\widetilde B_u^i=P_{u+1}\ne0$, so
+    $|\kappa_u|=1$ as in
+    Lemma~\ref{thm:left_canonical_sector_scalar_normalization}. Because the
+    product of the $\kappa_u$ around the cycle is one, there are phases
+    $\theta_u$ with $\kappa_u=\theta_u\theta_{u+1}^{-1}$. Replacing $U_u$ by
+    $\theta_uU_u$ removes $\kappa_u$, and
+    $U=\sum_u\theta_uU_u$ is the required unitary by
+    Lemma~\ref{lem:periodic_global_gauge_assembly}.
 \end{proof}
 
 \begin{lemma}[Sector match yields repeated-block equivalence]%
