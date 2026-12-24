@@ -523,8 +523,10 @@ whose total Hamiltonian is $H_{\mathrm{int}}=UHU^*$
               nearest-neighbour support is split by at most one $D_j$.
         \item For every $J\in\mathbb R$, the inner-configuration crossing
               budget satisfies
-              $\sum_{j=0}^{m-1}a_j^2\sum_{i\text{ crossing }D_j}q^{2|S_i\cap D_j|}J
-                  =q^2J\sum_{j=0}^{m-1}a_j^2|\partial_\Lambda D_j|$.
+              \begin{align*}
+                  \sum_{j=0}^{m-1}a_j^2\sum_{i\text{ crossing }D_j}q^{2|S_i\cap D_j|}J
+                   & =q^2J\sum_{j=0}^{m-1}a_j^2|\partial_\Lambda D_j|.
+              \end{align*}
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
@@ -872,7 +874,8 @@ whose total Hamiltonian is $H_{\mathrm{int}}=UHU^*$
     }
     \leanok
     Set $e_*=2\cdot10^{-6}$,
-    $(\mu,\nu,\ell_{\rm sc},\omega,\kappa)=(1/4,1/1000,1/100000,1/20000,1/1000000)$,
+    $\mu=1/4$, $\nu=1/1000$, $\ell_{\rm sc}=1/100000$, $\omega=1/20000$,
+    $\kappa=1/1000000$,
     $\varepsilon=10^{-5}$, $\alpha=p/(p+1)$, $\beta=1-2\cdot10^{-6}$,
     $\delta_0=2\cdot10^{-7}$, $\zeta=1-\delta_0/2$, $\rho_0=(1+\beta)/2$, and
     $\ell_{\rm geo}=10^{-5}$. Then

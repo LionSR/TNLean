@@ -3875,9 +3875,10 @@ physical-space complementary finite-chain relation, resolving
     \uses{def:mpug_truncated_symmetry,def:mpu_weighted_source_factors}
     Let $S=(X_1,Y_1,Z_1,X_2,Y_2,Z_2)$ be source factors of an MPO tensor
     $\mathcal U$ of physical dimension $d$, and let
-    $e_l\colon\{0,\ldots,\ell[\mathcal U]-1\}\xrightarrow{\sim}\{0,\ldots,d-1\}$
-    and
-    $e_r\colon\{0,\ldots,r[\mathcal U]-1\}\xrightarrow{\sim}\{0,\ldots,d-1\}$
+    \begin{align*}
+        e_l & \colon\{0,\ldots,\ell[\mathcal U]-1\}\xrightarrow{\sim}\{0,\ldots,d-1\}, \\
+        e_r & \colon\{0,\ldots,r[\mathcal U]-1\}\xrightarrow{\sim}\{0,\ldots,d-1\}
+    \end{align*}
     be endpoint coordinate bijections. For every bulk length $N\geq0$, the
     split physical-space truncated symmetry
     $U^{N+2}_{\mathrm{split}}(e_l,e_r)$ on
@@ -4037,10 +4038,10 @@ physical-space complementary finite-chain relation, resolving
     Summing over the intermediate arc configuration $(a'',p'',b'')$ therefore
     produces the coisometry product
     \begin{align*}
-        \sum_{a'',p'',b''}
+         & \sum_{a'',p'',b''}
         (U^{n+2})_{(e_l^{-1}(a),\,p,\,e_r^{-1}(b)),\,(a'',p'',b'')}\,
-        \bigl((U^{n+2})^\dagger\bigr)_{(a'',p'',b''),\,(e_{r_0}^{-1}(t),\,p',\,e_{\ell_0}^{-1}(s))}
-         & = \bigl(U^{n+2}(U^{n+2})^\dagger\bigr)_{(e_l^{-1}(a),\,p,\,e_r^{-1}(b)),\,(e_{r_0}^{-1}(t),\,p',\,e_{\ell_0}^{-1}(s))}
+        \bigl((U^{n+2})^\dagger\bigr)_{(a'',p'',b''),\,(e_{r_0}^{-1}(t),\,p',\,e_{\ell_0}^{-1}(s))} \\
+         & \qquad = \bigl(U^{n+2}(U^{n+2})^\dagger\bigr)_{(e_l^{-1}(a),\,p,\,e_r^{-1}(b)),\,(e_{r_0}^{-1}(t),\,p',\,e_{\ell_0}^{-1}(s))}
     \end{align*}
     which equals the Kronecker delta by
     Lemma~\ref{thm:mpug_truncated_symmetry_unitary}, collapsing the sum onto

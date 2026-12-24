@@ -1350,9 +1350,12 @@ Theorem~B a second way, by a sequential preparation protocol.
         \le C_0(q,R)\,(1+J/\Delta),
     \end{align}
     with
-    $C_0(q,R)=\bigl(8R\log q+\log2\bigr)\bigl(5+E_R+128B_R\bigr)
-        +1024\,e\,B_R$, where
-    $E_R=\min\{32N_Rq^{2(R+1)},\ 64\,e\,N_R\log^2(e\,q^{R+1})\}$, and every subset $A$ of the chain satisfies
+    \begin{align}
+        C_0(q,R) & =\bigl(8R\log q+\log2\bigr)\bigl(5+E_R+128B_R\bigr)
+        +1024\,e\,B_R,\notag                                          \\
+        E_R      & =\min\{32N_Rq^{2(R+1)},\ 64\,e\,N_R\log^2(e\,q^{R+1})\},\notag
+    \end{align}
+    and every subset $A$ of the chain satisfies
     $S(A)\le C_{\mathrm{int}}\,|\partial A|$. Hence the constant
     $C_0(q,R)(1+J/\Delta)$, chosen before $L$, the Hamiltonian, the ground
     vector and the region, bounds $S(A)/|\partial A|$ for every gapped chain.
