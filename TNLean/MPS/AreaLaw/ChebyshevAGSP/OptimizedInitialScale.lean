@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.ChebyshevAGSP.OptimizedRankLog
+public import TNLean.MPS.AreaLaw.ChebyshevAGSP.PhysicalRobustness
 
 /-!
 # Uniform bounds for the initial AKLV width

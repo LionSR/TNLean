@@ -7,14 +7,9 @@ module
 
 public import Mathlib.Data.Int.Interval
 public import Mathlib.Data.Finset.Sort
-public import Mathlib.Data.List.Nodup
-public import Mathlib.Algebra.Order.Floor.Ring
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.NormNum
-public import Mathlib.Tactic.Positivity
-public import Mathlib.Tactic.Ring
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Tactic.Positivity.Finset
 
 /-!
 # Labelled charge candidates and uniform padded slots

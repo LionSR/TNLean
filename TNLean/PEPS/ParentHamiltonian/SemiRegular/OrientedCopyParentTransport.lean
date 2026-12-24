@@ -5,11 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Region.RegionBonds
 public import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphOrientedCopyTransport
-public import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphOrientedBondRangeSupport
-public import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphBondPhysicalCoordinates
-public import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondRetraction
+public import TNLean.PEPS.ParentHamiltonian.Region.RegionPhysicalGroundSpaceTransport
+import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphOrientedBondRangeSupport
+import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphBondPhysicalCoordinates
+import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondRetraction
 
 /-!
 # Canonical parent equivalence for arbitrarily oriented copy restoration

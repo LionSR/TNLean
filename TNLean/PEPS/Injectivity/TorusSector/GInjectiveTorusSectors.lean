@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusProjector
-public import TNLean.PEPS.Injectivity.Closure.PairConjugacyOperators
-public import TNLean.PEPS.Injectivity.TorusSector.TorusProjectorExtraction
+public import QICLean.Representation.Character.Delta
+public import TNLean.PEPS.Injectivity.Closure.TorusGClosure
+import TNLean.PEPS.Injectivity.Closure.PairConjugacyOperators
+import TNLean.PEPS.Injectivity.TorusSector.TorusProjectorExtraction
 
 /-!
 # Independent torus closures for semi-regular G-injective tensors

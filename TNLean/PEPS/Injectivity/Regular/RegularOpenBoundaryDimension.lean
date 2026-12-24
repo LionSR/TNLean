@@ -5,9 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionEntropy
-public import TNLean.PEPS.Injectivity.GInjective.GInjectiveRangeEquivalence
-public import TNLean.PEPS.Graph.Torus.TorusRectangleBoundaryCard
+public import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
+public import TNLean.PEPS.Injectivity.Regular.RegularSiteGram
+public import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
+import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionEntropy
+import TNLean.PEPS.Injectivity.GInjective.GInjectiveRangeEquivalence
+import TNLean.PEPS.Graph.Torus.TorusRectangleBoundaryCard
+import TNLean.PEPS.Graph.Torus.TorusRectangleConnectivity
 
 /-!
 # A dimension obstruction for complete open-boundary images

@@ -5,9 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.Algebra.MinEigenvalueOrder
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.UniformSoftMiddleMPO
-public import TNLean.MPS.Tensor.OpenMPS.OpenMPSProduct
+public import QICLean.Analysis.Real.SoftTruncation
+public import QICLean.ManyBody.Hamiltonian.Models
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
+import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
+import TNLean.Algebra.MinEigenvalueOrder
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOAccuracy
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.UniformSoftMiddleMPO
+import TNLean.MPS.Tensor.OpenMPS.OpenMPSProduct
 
 /-!
 # Regional energies from a rough two-sided estimate

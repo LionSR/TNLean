@@ -5,11 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Operator.Defs
-public import TNLean.MPS.Operator.Product.PhysicalAdjoint
-public import TNLean.MPS.Operator.Product.OperatorProduct
-public import QICLean.Algebra.Matrix.RankOneSandwich
 public import TNLean.MPS.Operator.Unitary.Basic
+import QICLean.Algebra.Matrix.RankOneSandwich
 
 /-!
 # Simple matrix product unitary tensors

@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Graph.Holonomy.RegularWalkHolonomy
-public import QICLean.Algebra.MonoidAux
+public import Mathlib.Algebra.Group.Conj
+import QICLean.Algebra.MonoidAux
 
 /-!
 # Flux loops compared along actual connecting walks

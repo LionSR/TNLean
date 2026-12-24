@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.Graph.Cell.TorusRegionPeriodicLift
 public import TNLean.PEPS.Graph.Cell.IntegerCellExteriorCollar
+public import Mathlib.Topology.Instances.AddCircle.Defs
 
 /-!
 # Exterior collars of the genuine planar torus region

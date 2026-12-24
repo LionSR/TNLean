@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.ParentHamiltonian.Region.RegionParentInteraction
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.Spectral.Gap.EigenvalueGap
 
 /-!
 # Comparison of regional PEPS parent interactions

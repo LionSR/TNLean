@@ -5,11 +5,9 @@ Authors: Sirui Lu
 -/
 module
 
-public import Mathlib.Data.Fin.Rev
-public import Mathlib.Data.Fintype.Fin
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Algebra.Group.Fin.Basic
 public import Mathlib.Algebra.Group.End
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Data.Fintype.Basic
 
 /-!
 # Spin flip and the cyclic controlled-Z exponent

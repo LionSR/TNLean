@@ -5,13 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Circuit.Party.Compression.PartialExpansion.Choices
 public import QICLean.Circuit.Party.Source.PairIndex
-public import TNLean.Network.DistributedContraction.DistributedOperatorContraction
 public import QICLean.Circuit.Party.Compression.PartialExpansion.Sources
 public import TNLean.Network.DistributedContraction.IncidentGateLabels
-public import Mathlib.Data.Fintype.BigOperators
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 /-!
 # Original source positions and distributed sample links

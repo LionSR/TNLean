@@ -6,9 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.IdentityPlusZString.NormalizedRFP
-public import TNLean.MPS.Examples.IdentityPlusZString.FourCycleEntropy
-public import TNLean.MPS.MPDO.Entropy.AreaLawScaling
-public import TNLean.MPS.Operator.DensityOperator.RFPViaTS
+public import TNLean.MPS.Operator.Simple.CommutingForm
+import TNLean.MPS.Examples.IdentityPlusZString.FourCycleEntropy
+import TNLean.MPS.MPDO.Entropy.AreaLawScaling
+import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
 
 /-!
 # The normalized representative of CPSV16 Example 4.12 is not GSNNCH

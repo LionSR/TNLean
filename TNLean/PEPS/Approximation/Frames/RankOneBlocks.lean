@@ -5,11 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Circuit.Party.Sheet.Placement
-public import QICLean.Circuit.Party.Syntax.Frame
-public import QICLean.Circuit.Party.Syntax.Relabel
 public import QICLean.Circuit.Party.Syntax.RestrictMonomial
-public import TNLean.PEPS.Approximation.EncodedFrame
+public import QICLean.Circuit.Party.Sheet.Defs
+import QICLean.Circuit.Party.Sheet.Placement
 
 /-!
 # Rank-one operators on blocks of sites as allowed monomials

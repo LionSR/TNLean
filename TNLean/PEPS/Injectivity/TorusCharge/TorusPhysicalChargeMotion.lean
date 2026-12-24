@@ -5,8 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.Charge.RegularPhysicalChargeMotion
+public import TNLean.PEPS.Graph.Plaquette.TwoPlaquetteGeometry
+public import TNLean.PEPS.Injectivity.Charge.RegularEdgeChargeContraction
+public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusCut
+import TNLean.PEPS.Injectivity.Charge.RegularPhysicalChargeMotion
 public import TNLean.PEPS.Injectivity.Flux.TorusPlaquetteFluxMeasurement
+import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
 
 /-!
 # Charge movement across an actual translated plaquette

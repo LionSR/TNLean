@@ -5,7 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointReducingSectors
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointSectors
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointReducingSectors
+import QICLean.Spectral.Gap.ReducingProjectionGap
+import TNLean.Algebra.InstanceShortcuts
 
 /-!
 # Four orthogonal corners of the actual joint endpoint support

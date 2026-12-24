@@ -7,6 +7,8 @@ module
 
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeCalibration
 public import QICLean.Spectral.LowEnergy.ChebyshevViability
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Cluster bond, tight window losses, and shrinking-buffer asymptotics
@@ -331,16 +333,22 @@ theorem softLDTree_window_scalar_bounds {q : ℕ} {w etaMax E mu0 cc eta R : ℝ
     rw [hD6]
     exact hcontr c0 c1 (by dsimp only [c0]; linarith only [hmu30, h3w, hw, hrho1_nn])
       (by dsimp only [c0]; linarith only [hmuE, hE4, hetaMax_le, hw, hrho1_lt]) hgap
-  exact ⟨hxi_pos, hhwin,
-    ⟨by dsimp only [eta1]; linarith only [h3w],
-      by dsimp only [eta1]; linarith only [hU, ht_floor, hw],
-      by dsimp only [eta1]; linarith only [hU, hT_floor, hw],
-      by dsimp only [eta1]; linarith only [hTorig, hw]⟩,
-    ⟨by dsimp only [eta2]; linarith only [h3w, hw],
-      by dsimp only [eta2]; linarith only [hU, ht_floor, hw],
-      by dsimp only [eta2]; linarith only [hU, hT_floor, hw],
-      by dsimp only [eta2]; linarith only [hTorig, hw]⟩,
-    by dsimp only [L2]; positivity, hL1, hL2, hP1, hP0, hsep, hend, hstrict⟩
+  have hL2_nn : 0 ≤ L2 :=
+    div_nonneg (mul_nonneg (Nat.cast_nonneg _) (sq_nonneg _)) (sq_nonneg _)
+  have heta1 : eta1 = eta - 3 * w := rfl
+  have heta2 : eta2 = eta - w / 2 := rfl
+  clear hres hcontr
+  clear_value L1 L2 c1 c0 rho1 rho2 rhoH1 Dsingle Dc xi Msoft hwin T Bres eta1 eta2 t
+  refine ⟨hxi_pos, hhwin, ⟨?_, ?_, ?_, ?_⟩, ⟨?_, ?_, ?_, ?_⟩,
+    hL2_nn, hL1, hL2, hP1, hP0, hsep, hend, hstrict⟩
+  · linarith only [heta1, h3w]
+  · linarith only [heta1, hU, ht_floor, hw]
+  · linarith only [heta1, hU, hT_floor, hw]
+  · linarith only [heta1, hTorig, hw]
+  · linarith only [heta2, h3w, hw]
+  · linarith only [heta2, hU, ht_floor, hw]
+  · linarith only [heta2, hU, hT_floor, hw]
+  · linarith only [heta2, hTorig, hw]
 
 /-- Elementary bounds on the logarithmic scale and the collar length of the merge-tree
 calibration, for every local dimension. Auxiliary to ALVV, arXiv:1602.08828v2, Theorems

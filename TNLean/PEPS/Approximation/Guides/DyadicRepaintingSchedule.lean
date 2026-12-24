@@ -6,6 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Approximation.Guides.DyadicRepaintingClearance
+import Mathlib.Topology.Order.OrderClosed
+import Mathlib.Topology.MetricSpace.Bounded
 
 /-!
 # The schedule of guides of a large-scale dyadic repainting

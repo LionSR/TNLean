@@ -6,9 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.FixedPoint.BondProductPhysicalParentHamiltonian
-public import QICLean.ManyBody.Hamiltonian.KernelGap
-public import QICLean.ManyBody.Hamiltonian.Martingale.AbstractCriterion
-public import Mathlib.Analysis.Matrix.Order
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.ManyBody.Hamiltonian.Martingale.AbstractCriterion
 
 /-!
 # Spectral form of the independent-bond gap

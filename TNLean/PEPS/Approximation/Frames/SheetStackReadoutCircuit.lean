@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Circuit.Party.Original.Density
-public import QICLean.Circuit.Party.Original.Sequence
 public import TNLean.PEPS.Approximation.Frames.SheetStack
 
 /-!

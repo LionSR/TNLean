@@ -7,13 +7,18 @@ module
 
 public import TNLean.PEPS.Injectivity.TorusCharge.TorusChargeFluxBraidExperiment
 public import TNLean.PEPS.Injectivity.SemiRegular.TorusSemiRegularEquivalence
-public import TNLean.PEPS.Injectivity.SemiRegular.TorusSemiRegularStateNorm
-public import TNLean.PEPS.Injectivity.SemiRegular.SemiRegularMatrixBlocks
-public import TNLean.PEPS.Injectivity.SemiRegular.SemiRegularRegularComparison
-public import TNLean.PEPS.Injectivity.Multiplicity.GraphInsertedBondState
-public import TNLean.PEPS.Injectivity.Multiplicity.TorusThetaBondState
 public import TNLean.PEPS.Injectivity.TorusSector.TorusIncidentGInjectivity
-public import TNLean.PEPS.Injectivity.GInjective.GIsometricSupportCoordinates
+public import TNLean.PEPS.Injectivity.SemiRegular.BlockMultiplicityRepresentation
+import TNLean.PEPS.Injectivity.SemiRegular.TorusSemiRegularStateNorm
+import TNLean.PEPS.Injectivity.SemiRegular.SemiRegularMatrixBlocks
+import TNLean.PEPS.Injectivity.SemiRegular.SemiRegularRegularComparison
+import TNLean.PEPS.Injectivity.GInjective.GIsometricSupportCoordinates
+import TNLean.PEPS.Injectivity.Multiplicity.CoherentMultiplicityTransport
+import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondProductIsometry
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.FreeModule.PID
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Representation.Character.DeltaPositive
 
 /-!
 # Semi-regular closed-torus charge–flux braiding protocol

@@ -5,10 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointOpenKernel
-public import QICLean.Spectral.Gap.ReducingProjectionGap
-public import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
-public import QICLean.Analysis.Norm.MatrixToEuclidean
+public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointSectors
+import QICLean.Spectral.Gap.ReducingProjectionGap
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointProjectorComparison
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointReducingSectors
+import TNLean.MPS.Symmetry.MPOSymmetry.OperatorInstances
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Inner physical-sector penalties on the open mixed chain

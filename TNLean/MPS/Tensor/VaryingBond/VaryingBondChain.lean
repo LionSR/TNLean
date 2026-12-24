@@ -5,10 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Word.OrderedProduct
-public import TNLean.MPS.Tensor.Chain.BlockTensor
-public import TNLean.MPS.Tensor.VaryingBond.VaryingBondOBC
 public import TNLean.MPS.Tensor.Overlap
+public import TNLean.MPS.Tensor.Chain.Defs
 
 /-!
 # Periodic chains with bond dimensions at most `D`

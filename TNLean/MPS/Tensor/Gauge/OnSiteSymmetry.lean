@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Word.OrderedProduct
-public import TNLean.MPS.Tensor.Words.CyclicTrace
-public import TNLean.MPS.Tensor.Gauge.FiniteLength
-public import TNLean.MPS.Tensor.Physical.Blocking
+public import QICLean.Kraus.Blocking
+public import TNLean.MPS.Tensor.Defs
+public import QICLean.Algebra.Kronecker.PiKronecker
+import TNLean.MPS.Tensor.Gauge.FiniteLength
+import TNLean.MPS.Tensor.Physical.Blocking
 
 /-!
 # MPS Symmetry Primitives

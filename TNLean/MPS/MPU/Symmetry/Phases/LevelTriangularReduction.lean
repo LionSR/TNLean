@@ -6,8 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.StandardForm.StandardFormInterpolation
-public import TNLean.MPS.Operator.Periodic.BondSimilarity
-public import TNLean.MPS.MPU.Symmetry.Phases.StandardFormPathContinuity
+import TNLean.MPS.Operator.Periodic.BondSimilarity
+import TNLean.MPS.MPU.Symmetry.Phases.StandardFormPathContinuity
+import Mathlib.Topology.Algebra.Module.PerfectSpace
 
 /-!
 # Discarding the off-diagonal blocks of a block-triangular tensor

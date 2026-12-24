@@ -6,13 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationAtoms
-public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRunContacts
-public import QICLean.ManyBody.Sites.Template.Polygons
-public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.AdjacentScales
-public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellContacts
-public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.ElementarySideReciprocity
-public import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.InitialRegions
-public import QICLean.ManyBody.Sites.Template.Rows
+import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRunContacts
+import QICLean.ManyBody.Sites.Template.Polygons
+import QICLean.ManyBody.Sites.Dyadic.DyadicClosure
+import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFanSectors
 
 /-!
 # Normalization of a belt cell

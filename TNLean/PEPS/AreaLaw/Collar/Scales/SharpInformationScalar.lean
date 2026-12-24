@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Asymptotics.Lemmas
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Positivity
+public import Mathlib.Topology.MetricSpace.Pseudo.Defs
+import Mathlib.Analysis.Normed.Group.Basic
+import Mathlib.Topology.Algebra.InfiniteSum.Order
+import Mathlib.Topology.Algebra.Ring.Real
 
 /-!
 # Scalar elimination of the actual selected entropy losses

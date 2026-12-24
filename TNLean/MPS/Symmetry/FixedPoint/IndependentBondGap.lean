@@ -5,8 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.FixedPoint.BondProductSpectralGap
-public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.MPS.Symmetry.FixedPoint.BondProductParentHamiltonian
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.ManyBody.Hamiltonian.Martingale.AbstractCriterion
+import TNLean.MPS.Symmetry.FixedPoint.BondProductContinuity
 
 /-!
 # The uniform gap in independent-bond coordinates

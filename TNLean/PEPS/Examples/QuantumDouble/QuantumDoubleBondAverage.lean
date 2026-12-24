@@ -6,10 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleLocalConstraint
-public import QICLean.Representation.Character.TensorProduct
-public import QICLean.Representation.Twirl.FiniteGroupUnitaryAverage
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import QICLean.Algebra.Matrix.MonomialMatrix
+public import Mathlib.LinearAlgebra.Matrix.Permutation
+import QICLean.Representation.Character.TensorProduct
+import QICLean.Representation.Twirl.FiniteGroupUnitaryAverage
+import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 
 /-!
 # The coherent physical bond action of the blocked quantum double

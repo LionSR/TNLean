@@ -5,10 +5,20 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.Equivalence.EquivalenceIndex
 public import TNLean.MPS.MPU.Equivalence.PhysicalMatrixEquivalence
 public import TNLean.MPS.MPU.Symmetry.Phases.TimeReversalEquivalence
-public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationCaseEquivalence
+public import TNLean.MPS.MPU.Index.RepresentativeIndex
+public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationEvenRankEquivalence
+import TNLean.MPS.MPU.Equivalence.EquivalenceIndex
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
+import TNLean.MPS.MPU.CanonicalForm.CanonicalFormAncillaBlocking
+import TNLean.MPS.MPU.Equivalence.PhysicalMatrixBlocking
+import TNLean.MPS.MPU.Index.RepresentativeIndexTensorProduct
+import TNLean.MPS.MPU.StandardForm.VirtualGaugePath
+import TNLean.MPS.MPU.Symmetry.Conjugation.ConjugationMPSClass
+import TNLean.MPS.MPU.Symmetry.Phases.ConjugationCaseInvariance
+import TNLean.MPS.MPU.Symmetry.Phases.ConjugationGaugeSign
+import TNLean.MPS.MPU.Symmetry.Phases.SymmetryPathCriterion
 
 /-!
 # Unrestricted balanced-ancilla stabilized equivalence under symmetry

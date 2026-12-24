@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Operator.Periodic.TraceChainLinearCombination
-public import QICLean.Analysis.Norm.MatrixOperatorSpace
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import TNLean.MPS.Operator.Periodic.TraceChainOperator
+import TNLean.MPS.Operator.Periodic.TraceChainLinearCombination
+import QICLean.Analysis.Norm.MatrixOperatorSpace
 
 /-!
 # Hermitian parts of site-dependent matrix product operators

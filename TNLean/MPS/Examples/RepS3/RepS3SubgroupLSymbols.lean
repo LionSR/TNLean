@@ -6,8 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.FusionRing
-public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.RepS3SU24NIMRep
-public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockCoupledPentagon
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.RepS3SingleBlockUniqueness
 
 /-!
@@ -348,8 +346,8 @@ private theorem mem_coupledPentagonLocus_repS3_of_bool {s : ℕ}
         rw [Fintype.sum_prod_type]
         by_cases hc : 0 < M c x y ∧ 0 < repS3Fusion a b c
         · simp only [hc.1, hc.2, and_self, ↓reduceIte, Int.cast_mul]
-          rw [Finset.sum_eq_single ⟨0, hc.1⟩ (fun k _ hk ↦ (hk (hsubM k _)).elim) (by simp),
-            Finset.sum_eq_single ⟨0, hc.2⟩ (fun μ _ hμ ↦ (hμ (hsubN μ _)).elim) (by simp)]
+          rw [Fintype.sum_eq_single ⟨0, hc.1⟩ (fun k hk ↦ (hk (hsubM k _)).elim),
+            Fintype.sum_eq_single ⟨0, hc.2⟩ (fun μ hμ ↦ (hμ (hsubN μ _)).elim)]
           ring
         · simp only [hc, ↓reduceIte, Int.cast_zero, zero_div]
           exact Finset.sum_eq_zero fun k _ ↦ Finset.sum_eq_zero fun μ _ ↦
@@ -377,8 +375,8 @@ private theorem mem_coupledPentagonLocus_repS3_of_bool {s : ℕ}
         rw [Fintype.sum_prod_type]
         by_cases hz : 0 < M a z y ∧ 0 < M b x z
         · simp only [hz.1, hz.2, and_self, ↓reduceIte, Int.cast_mul]
-          rw [Finset.sum_eq_single ⟨0, hz.1⟩ (fun i _ hi ↦ (hi (hsubM i _)).elim) (by simp),
-            Finset.sum_eq_single ⟨0, hz.2⟩ (fun j _ hj ↦ (hj (hsubM j _)).elim) (by simp)]
+          rw [Fintype.sum_eq_single ⟨0, hz.1⟩ (fun i hi ↦ (hi (hsubM i _)).elim),
+            Fintype.sum_eq_single ⟨0, hz.2⟩ (fun j hj ↦ (hj (hsubM j _)).elim)]
           ring
         · simp only [hz, ↓reduceIte, Int.cast_zero, zero_div]
           exact Finset.sum_eq_zero fun i _ ↦ Finset.sum_eq_zero fun j _ ↦
@@ -407,9 +405,9 @@ private theorem mem_coupledPentagonLocus_repS3_of_bool {s : ℕ}
       refine Finset.sum_congr rfl fun v _ ↦ ?_
       by_cases hv : 0 < M v w y ∧ 0 < repS3Fusion a b v ∧ 0 < repS3Fusion v c e
       · simp only [hv.1, hv.2.1, hv.2.2, and_self, ↓reduceIte, Int.cast_mul]
-        rw [Finset.sum_eq_single ⟨0, hv.1⟩ (fun n _ hn ↦ (hn (hsubM n _)).elim) (by simp),
-          Finset.sum_eq_single ⟨0, hv.2.1⟩ (fun η _ hη ↦ (hη (hsubN η _)).elim) (by simp),
-          Finset.sum_eq_single ⟨0, hv.2.2⟩ (fun χ' _ hχ ↦ (hχ (hsubN χ' _)).elim) (by simp),
+        rw [Fintype.sum_eq_single ⟨0, hv.1⟩ (fun n hn ↦ (hn (hsubM n _)).elim),
+          Fintype.sum_eq_single ⟨0, hv.2.1⟩ (fun η hη ↦ (hη (hsubN η _)).elim),
+          Fintype.sum_eq_single ⟨0, hv.2.2⟩ (fun χ' hχ ↦ (hχ (hsubN χ' _)).elim),
           repS3FSymbols_eq_int_div_two]
         ring
       · simp only [hv, ↓reduceIte, Int.cast_zero, zero_div]
@@ -422,7 +420,7 @@ private theorem mem_coupledPentagonLocus_repS3_of_bool {s : ℕ}
           (2 * (Lden : ℂ) ^ 2) := by
       by_cases hf : 0 < M f x z
       · simp only [hf, ↓reduceIte, Int.cast_mul, Int.cast_ofNat]
-        rw [Finset.sum_eq_single ⟨0, hf⟩ (fun l _ hl ↦ (hl (hsubM l _)).elim) (by simp)]
+        rw [Fintype.sum_eq_single ⟨0, hf⟩ (fun l hl ↦ (hl (hsubM l _)).elim)]
         field_simp
       · simp only [hf, ↓reduceIte, Int.cast_zero, zero_div]
         exact Finset.sum_eq_zero fun l _ ↦ (hf (Nat.pos_of_ne_zero (Fin.pos l).ne')).elim

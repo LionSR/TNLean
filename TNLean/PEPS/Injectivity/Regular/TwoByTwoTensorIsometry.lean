@@ -7,8 +7,8 @@ module
 
 public import TNLean.PEPS.Tensor.Torus.TorusTwoByTwoBlocking
 public import TNLean.PEPS.Injectivity.Regular.RegularSiteGram
-public import TNLean.PEPS.Injectivity.GInjective.GIsometricSupportCoordinates
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import TNLean.PEPS.Injectivity.GInjective.GIsometricConcatenation
 
 /-!
 # G-isometry of the explicit four-site contraction

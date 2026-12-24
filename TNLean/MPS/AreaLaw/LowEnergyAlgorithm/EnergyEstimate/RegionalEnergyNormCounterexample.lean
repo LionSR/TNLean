@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.RestrictedRegionalEnergyCounterexample
-public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+public import QICLean.ManyBody.Hamiltonian.Models
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.RestrictedRegionalEnergyCounterexample
 
 /-!
 # The regional energy estimate and the norm bound are incompatible

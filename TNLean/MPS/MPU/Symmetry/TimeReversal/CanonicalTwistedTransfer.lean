@@ -5,13 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.Simple.AdjointSimpleContraction
-public import TNLean.MPS.MPU.CanonicalForm.VirtualUnitaryGauge
-public import TNLean.MPS.MPU.CanonicalForm.PhysicalAdjointCanonicalForm
 public import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalTwistedTransfer
-public import QICLean.Algebra.Matrix.MatrixStabilization
-public import QICLean.Analysis.Isometry.UnitaryKronecker
-public import Mathlib.Algebra.Star.UnitaryStarAlgAut
+import TNLean.MPS.MPU.Simple.AdjointSimpleContraction
+import TNLean.MPS.MPU.CanonicalForm.VirtualUnitaryGauge
+import QICLean.Analysis.Isometry.UnitaryKronecker
+import TNLean.MPS.MPU.Simple.SourceFactorContraction
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # The actual canonical twisted transfer under even-chain adjoint symmetry

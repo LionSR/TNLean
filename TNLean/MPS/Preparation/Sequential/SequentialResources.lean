@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentation
-public import TNLean.MPS.Tensor.VaryingBond.CutRank
 public import TNLean.MPS.Preparation.Sequential.Sequential
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import QICLean.ManyBody.Sites.CutMatrix
+public import QICLean.ManyBody.Sites.Lattice.Chain
+import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentation
 
 /-!
 # Bond dimensions and minimal resources of sequential generation

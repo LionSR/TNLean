@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 public import TNLean.MPS.MPU.Circuit.Merging.EncodedUniformMergingCircuit
 public import TNLean.MPS.MPU.Circuit.Merging.BalancedIntervalDilation
-public import TNLean.MPS.MPU.Circuit.CutMetrics.MinimalCutEndpointMetrics
+public import TNLean.MPS.MPU.Circuit.CutMetrics.MinimalCutIntervals
+import TNLean.MPS.MPU.Circuit.CutMetrics.MinimalCutEndpointMetrics
 
 /-!
 # The actual weighted parent of a minimal interval merger

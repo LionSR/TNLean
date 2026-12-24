@@ -6,11 +6,12 @@ Authors: TNLean contributors
 module
 
 public import QICLean.ManyBody.Entropy.RegionEntropy
-public import TNLean.PEPS.Approximation.Guides.AngularSeparationPremise
 public import TNLean.PEPS.Tensor.SquareLattice.Basic
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import TNLean.PEPS.Approximation.Cells.AngularAnnularCells
-public import QICLean.ManyBody.Entropy.RegionStrongSubadditivity
+public import TNLean.PEPS.Approximation.Cells.AngularAnnularLayers
+public import TNLean.PEPS.Approximation.Cells.AngularCellGeometry
+import TNLean.PEPS.Approximation.Guides.AngularSeparationPremise
+import TNLean.PEPS.Approximation.Cells.AngularAnnularCells
+import QICLean.ManyBody.Entropy.RegionStrongSubadditivity
 
 /-!
 # Information under angular separation

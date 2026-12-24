@@ -6,7 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.FundamentalTheorem.Compression.SplitUniqueness
-public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessSameFlag
+import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
+import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # The multiplicity gauge of split multi-block reductions

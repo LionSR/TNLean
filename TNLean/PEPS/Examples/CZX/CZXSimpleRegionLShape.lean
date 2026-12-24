@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Examples.CZX.CZXSimpleRegionDensity
 public import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
+public import TNLean.PEPS.Examples.CZX.CZXBoundaryAnomaly
+public import TNLean.PEPS.Examples.CZX.CZXSimpleRegionSupport
+import TNLean.PEPS.Examples.CZX.CZXSimpleRegionDensity
 
 /-!
 # Nonrectangular L-shape witness for the CZX PEPS simple-dual-boundary theorem

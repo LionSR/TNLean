@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Kraus.NormalCommutant
-public import QICLean.Algebra.Matrix.MatrixSingleSpan
-public import TNLean.MPS.MPDO.Vertical.VerticalCompression
-public import TNLean.MPS.Tensor.Tactic
+public import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
+import QICLean.Kraus.NormalCommutant
+import QICLean.Algebra.Matrix.MatrixSingleSpan
+import TNLean.MPS.MPDO.Vertical.VerticalCompression
+import TNLean.MPS.Tensor.Tactic
 
 /-!
 # Closed matrix product vectors do not determine an isometric realization

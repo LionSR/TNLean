@@ -6,8 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.FundamentalTheorem.PhysicalSupport.GSNNCHOrthogonalSectors
-public import TNLean.MPS.FundamentalTheorem.PhysicalSupport.PhysicalSupportProductTransport
-public import TNLean.MPS.Operator.PairAlphabet
+public import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportRestriction
+import TNLean.MPS.FundamentalTheorem.PhysicalSupport.PhysicalSupportProductTransport
 
 /-!
 # Commuting products on the BNT physical sectors

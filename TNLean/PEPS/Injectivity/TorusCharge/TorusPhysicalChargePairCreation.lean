@@ -7,7 +7,8 @@ module
 
 public import TNLean.PEPS.Injectivity.Charge.RegularPhysicalChargePairCreation
 public import TNLean.PEPS.Graph.Plaquette.VerticalTwoPlaquetteGeometry
-public import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
+public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusCut
+import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
 
 /-!
 # Charge-pair preparation on the actual six original torus spins

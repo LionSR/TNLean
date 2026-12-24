@@ -9,6 +9,8 @@ public import TNLean.MPS.Examples.Fibonacci.FibonacciBoundary
 public import TNLean.MPS.Examples.Ising.IsingFusion
 public import TNLean.MPS.Examples.KramersWannier.KramersWannierAction
 public import TNLean.MPS.FundamentalTheorem.OperatorProduct.FusionRing
+import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
+import TNLean.MPS.Examples.Fibonacci.FibonacciUnit
 
 /-!
 # Kramers–Wannier, Fibonacci and Ising operators have no matrix product inverse

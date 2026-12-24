@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Region.RegionBonds
-public import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleGlobalFluxMove
-public import QICLean.Algebra.MonoidAux
+public import TNLean.PEPS.Graph.Holonomy.RegularInternalGaugeTransport
+public import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleConjugation
+import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleGlobalFluxMove
+import QICLean.Algebra.MonoidAux
 
 /-!
 # A double exchange in three plaquette coordinates

@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusContainment
-public import TNLean.PEPS.AreaLaw.Scanner.Histories.BandMargins
-public import TNLean.PEPS.AreaLaw.Scanner.Histories.GoodSampling
 public import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixComparison
+import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusContainment
+import TNLean.PEPS.AreaLaw.Scanner.Histories.BandMargins
+import TNLean.PEPS.AreaLaw.Scanner.Histories.AssignedLead
 
 /-!
 # Designated supports cannot meet both receiving sides

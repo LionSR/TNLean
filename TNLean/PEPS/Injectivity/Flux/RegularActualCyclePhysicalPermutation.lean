@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.Flux.RegularGaugedCyclePhysicalPermutation
-public import TNLean.PEPS.Graph.Holonomy.RegularInternalGaugeTransport
+import QICLean.Analysis.Isometry.UnitaryMulVecInner
 
 /-!
 # Physical cycle operations on an arbitrary actual bond assignment

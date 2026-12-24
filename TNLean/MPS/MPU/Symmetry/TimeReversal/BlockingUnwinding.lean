@@ -7,7 +7,8 @@ module
 
 public import TNLean.MPS.MPU.StandardForm.SuppliedTwoBlockStandardForm
 public import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalSignIntrinsic
-public import TNLean.MPS.MPU.Symmetry.TimeReversal.SuppliedTimeReversalCriterion
+import TNLean.MPS.MPU.Symmetry.TimeReversal.SuppliedTimeReversalCriterion
+import TNLean.MPS.MPU.Simple.StaircaseUnitarity
 
 /-!
 # The local relation for sequential blocking

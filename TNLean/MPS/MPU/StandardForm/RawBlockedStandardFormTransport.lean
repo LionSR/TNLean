@@ -6,6 +6,14 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.StandardForm.RawBlockedSourceFactorTransport
+import QICLean.Analysis.FunctionalCalculus.CfcUnitaryConjugation
+import QICLean.Analysis.Isometry.UnitaryKronecker
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
+import TNLean.MPS.MPU.CanonicalForm.ReducedCanonicalRepresentative
+import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
+import TNLean.MPS.MPU.Simple.CanonicalFormBlocking
+import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
+import TNLean.MPS.MPU.StandardForm.RawBlockedReducedCFII
 
 /-!
 # Unconditional two-site standard form, cross-bond gate transport, and composition transport

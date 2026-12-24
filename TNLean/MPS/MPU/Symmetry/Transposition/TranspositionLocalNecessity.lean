@@ -5,9 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.Symmetry.Transposition.PhysicalTransposeSourceFactors
-public import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalLocalNecessity
-public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
+public import TNLean.MPS.Operator.Unitary.Simple
+public import TNLean.MPS.Operator.Unitary.StaircaseGates
+import TNLean.MPS.MPU.Simple.CanonicalFormBlocking
+import TNLean.MPS.MPU.Symmetry.AntiInvolutionLocalCriterion
+import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 
 /-!
 # Local transposition phase from the actual even periodic family

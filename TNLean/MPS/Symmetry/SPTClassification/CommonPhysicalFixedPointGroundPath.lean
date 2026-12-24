@@ -6,7 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalFixedPointPath
-public import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
+public import QICLean.ManyBody.Hamiltonian.FrustrationFree
+import QICLean.Algebra.Matrix.MatrixSingleSpan
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.Symmetry.FixedPoint.WeightedMatrixUnitParent
+import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
 
 /-!
 # Exact MPS ground states of the common-space bond interpolation

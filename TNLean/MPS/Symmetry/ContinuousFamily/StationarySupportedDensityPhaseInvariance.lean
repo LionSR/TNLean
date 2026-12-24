@@ -5,32 +5,21 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.KrausMap.KrausCornerCompression
-public import QICLean.Channel.FixedPoint.Stationary.SupportInvariance
 public import QICLean.Analysis.Isometry.SupportedIsometricCompression
-public import TNLean.MPS.Symmetry.ContinuousFamily.LocalClassStability
-public import QICLean.Analysis.Projection.PosSemidefSupport
-public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
-public import Mathlib.Topology.Instances.Matrix
-public import QICLean.Analysis.FunctionalCalculus.ContinuousProjectionFrames
-public import QICLean.Entropy.StrongSubadditivity.TripartiteDecorrelation
-public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
-public import Mathlib.Analysis.Matrix.Order
-public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
-public import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
-public import Mathlib.Analysis.Normed.Ring.Units
-public import TNLean.MPS.Symmetry.OnSite.StationaryDensitySymmetry
-public import QICLean.Analysis.Support.Compression
-public import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
-public import QICLean.Channel.Irreducible.AdjointFamily
-public import QICLean.Channel.KoashiImoto.MeanErgodicProjection
-public import Mathlib.Tactic.Abel
-public import Mathlib.Topology.LocallyConstant.Basic
-public import Mathlib.Topology.UnitInterval
+public import QICLean.Algebra.Cohomology.CocycleCohomology
+public import QICLean.Channel.Irreducible.Basic
+public import TNLean.MPS.Tensor.Physical.PhysicalRotation
+import QICLean.Channel.KrausMap.KrausCornerCompression
+import QICLean.Channel.FixedPoint.Stationary.SupportInvariance
+import TNLean.MPS.Symmetry.ContinuousFamily.LocalClassStability
+import TNLean.MPS.Symmetry.OnSite.StationaryDensitySymmetry
+import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
+import QICLean.Analysis.Cohomology.ProjectiveUnitary
+import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Analysis.FunctionalCalculus.ContinuousProjectionFrames
+import QICLean.Analysis.Support.Compression
+import QICLean.Channel.Irreducible.AdjointFamily
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Local virtual class invariance from stationary support data
@@ -76,7 +65,7 @@ preconnected parameter space.
 section
 
 open scoped Matrix ComplexOrder Topology
-open Filter TNLean.Algebra ScalarCohomology
+open Filter ScalarCohomology
 
 open scoped ScalarCohomology
 

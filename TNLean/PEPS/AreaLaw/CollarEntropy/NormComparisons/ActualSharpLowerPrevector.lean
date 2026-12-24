@@ -6,12 +6,13 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Representation.Bell.LabelDimensionRemainder
-public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualRoughLowerPrevector
-public import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusMarginalMoments
-public import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
 public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualTerminalPartitions
 public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualScanMeasures
-public import QICLean.ManyBody.Replica.LowDefect.RegionalSharpLowerNorm
+public import QICLean.ManyBody.Replica.Configuration.RegionalPhysicalMarginals
+public import QICLean.Representation.Bell.ReplicaPrevector
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusMarginalBudget
+import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualRoughLowerPrevector
+import QICLean.ManyBody.Replica.LowDefect.RegionalSharpLowerNorm
 
 /-!
 # The same supplied physical sequence in the sharp lower estimate

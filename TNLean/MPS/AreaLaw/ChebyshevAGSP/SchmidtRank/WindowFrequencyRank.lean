@@ -5,18 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Sites.OperatorSchmidtRank
 public import QICLean.Algebra.Word.OneMarkerFullCounts
-public import QICLean.Algebra.Word.LowFrequencyWordPartition
-public import Mathlib.Algebra.BigOperators.Fin
-public import QICLean.ManyBody.Entropy.RegionEntropy
-public import Mathlib.Data.Nat.Sqrt
-public import QICLean.Algebra.Combinatorics.TwoWindowCounts
-public import Mathlib.Algebra.Polynomial.AlgebraMap
 public import QICLean.ManyBody.Sites.Lattice.Chain
-public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
-public import QICLean.Algebra.OperatorSchmidt.WeightedFrequencySchmidtRank
-public import Mathlib.LinearAlgebra.Matrix.Reindex
+public import QICLean.ManyBody.Sites.Support
+import QICLean.ManyBody.Sites.OperatorSchmidtRank
+import QICLean.Algebra.Word.LowFrequencyWordPartition
+import QICLean.Algebra.Combinatorics.TwoWindowCounts
+import QICLean.Algebra.OperatorSchmidt.WeightedFrequencySchmidtRank
+import QICLean.Algebra.OperatorSchmidt.Bounds
+import QICLean.ManyBody.Sites.SupportedDecomposition
 
 /-!
 # The physical window family in the AKLV frequency argument

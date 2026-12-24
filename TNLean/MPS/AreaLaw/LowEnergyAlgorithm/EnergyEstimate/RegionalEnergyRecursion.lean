@@ -5,9 +5,17 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Projection.ProjectedPositiveEnergy
+public import QICLean.ManyBody.Entropy.Cut.RegionalViability
+public import QICLean.ManyBody.Hamiltonian.Chain.RegionalTruncation
+public import QICLean.Spectral.Eigenvalue.RitzCompression
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.SoftRegionalEnergy
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.SoftWordNodeEnergy
+import QICLean.Analysis.Order.QuadraticScalarShift
+import QICLean.Analysis.Projection.ProjectedPositiveEnergy
+import QICLean.Spectral.Eigenvalue.CompressionEnergyBounds
+import QICLean.Spectral.LowEnergy.Coordinates
+import TNLean.Algebra.MinEigenvalueOrder
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.SoftWordNodeEnergy
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.HardTruncationResidual
 
 /-!
 # The energy estimates along the merge tree

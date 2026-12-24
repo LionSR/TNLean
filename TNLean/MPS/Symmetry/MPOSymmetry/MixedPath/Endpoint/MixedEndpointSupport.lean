@@ -6,9 +6,13 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointInterpolation
-public import TNLean.MPS.Tensor.Words.TracePairing
-public import QICLean.Analysis.Projection.InjectiveRangeProjector
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+public import QICLean.Analysis.Projection.CoordinateRangeProjector
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+public import TNLean.MPS.Tensor.Overlap
+import TNLean.MPS.Tensor.Words.TracePairing
+import QICLean.Analysis.Projection.InjectiveRangeProjector
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import TNLean.MPS.Symmetry.MPOSymmetry.OperatorInstances
 
 /-!
 # Continuous extended supports of the mixed endpoint interpolation

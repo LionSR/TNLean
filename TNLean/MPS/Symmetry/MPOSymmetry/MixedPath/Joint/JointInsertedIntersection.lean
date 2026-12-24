@@ -6,7 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointInsertedBoundary
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointRestriction
+public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointRestriction
+import TNLean.MPS.Tensor.Words.OneSidedInverse
 
 /-!
 # Intersection of joint inserted supports

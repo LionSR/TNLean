@@ -6,9 +6,12 @@ Authors: TNLean contributors
 module
 
 public import Mathlib.NumberTheory.Zsqrtd.GaussianInt
-public import TNLean.MPS.Tensor.Words.CyclicTraceForcedBond
 public import TNLean.MPS.Examples.CZX.Gauging.CZXGHZAction
 public import TNLean.MPS.Examples.CZX.Gauging.CZXGaussInvariantSubspace
+import TNLean.MPS.Tensor.Words.CyclicTraceForcedBond
+import QICLean.Representation.ZMod2Representation
+import TNLean.Algebra.CyclicSuccessor
+import TNLean.MPS.Operator.Simple.PlaceAlongRingWindowMonomial
 
 /-!
 # The gauged CZX matrix product state and its modified Gauss law

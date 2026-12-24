@@ -7,14 +7,10 @@ module
 
 public import TNLean.MPS.AreaLaw.Entropy.StripBufferDiscount
 public import QICLean.ManyBody.Sites.Lattice.SnakeOrder
-public import QICLean.ManyBody.Entropy.Filter.BufferedRectangleEntropy
 public import TNLean.MPS.AreaLaw.Approximation.MPSApproximation
-public import QICLean.ManyBody.Sites.Relabel
-public import QICLean.ManyBody.Entropy.SupportedMarginalTails
-public import QICLean.Entropy.Surprisal.FilterMoment
-public import QICLean.Channel.Schmidt.SurprisalMoment
-public import QICLean.ManyBody.Sites.RegionState
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+import QICLean.ManyBody.Entropy.RegionEntropy
+import QICLean.ManyBody.Entropy.RegionEntropyInequalities
+import QICLean.ManyBody.Entropy.SupportedMarginalTails
 
 /-!
 # Physical-site snake prefixes of a bounded-width strip

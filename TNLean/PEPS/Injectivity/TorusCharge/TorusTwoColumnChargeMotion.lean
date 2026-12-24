@@ -5,11 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Region.RegionBonds
-public import TNLean.PEPS.Injectivity.Regular.RegularBoundaryRegisterTransport
 public import TNLean.PEPS.Injectivity.Charge.RegularEdgeChargeContraction
-public import TNLean.PEPS.Injectivity.Flux.TorusPlaquetteFluxMeasurement
-public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import TNLean.PEPS.Graph.Plaquette.TwoPlaquetteGeometry
+public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusCut
+import TNLean.PEPS.Injectivity.Regular.RegularBoundaryRegisterTransport
+import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
 
 /-!
 # Charge movement by the two original column operations

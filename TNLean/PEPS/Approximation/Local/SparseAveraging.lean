@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Order.Field.GeomSum
 public import TNLean.PEPS.Approximation.Local.SparseGeometry
+public import QICLean.Analysis.Norm.SchattenNorm
+import Mathlib.Algebra.Order.Field.GeomSum
 
 /-!
 # Average over distances to physical cuts

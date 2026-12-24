@@ -6,8 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.StandardForm.SuppliedHalfFactorMinimality
-public import TNLean.MPS.MPU.Simple.SourceDecompositionUniqueness
-public import TNLean.MPS.MPU.Simple.SourceFactorsPhysicalAdjoint
+import TNLean.MPS.MPU.Simple.SourceDecompositionUniqueness
+import TNLean.MPS.MPU.Simple.AdjointSimpleContraction
+import TNLean.MPS.MPU.Simple.SourceFactorContraction
+import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
+import TNLean.MPS.MPU.StandardForm.EvenFamilySourceGauges
 
 /-!
 # Supplied four-spin gates and actual normalized source gates

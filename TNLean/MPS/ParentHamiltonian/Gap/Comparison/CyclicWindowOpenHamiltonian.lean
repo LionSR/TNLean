@@ -5,12 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Spectral.Gap.FiniteRangeKnabe
 public import TNLean.MPS.Tensor.CyclicWindowIndex
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.CyclicWindowPermutation
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
-public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.SpectatorTransport
-public import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+public import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
+public import TNLean.Algebra.InstanceShortcuts
+public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 
 /-!
 # Cyclic windows as open parent Hamiltonians

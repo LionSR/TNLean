@@ -5,8 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshGroundSpace
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.ShiftedParentHamiltonian
+public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshHamiltonian
+import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshGroundSpace
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.ShiftedParentHamiltonian
+import QICLean.Algebra.Combinatorics.TupleEquiv
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.CoefficientPairing
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.CyclicWindowPermutation
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
 
 /-!
 # Majumdar-Ghosh: the ground space of the review's Hamiltonian

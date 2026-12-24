@@ -8,7 +8,6 @@ module
 public import TNLean.PEPS.Approximation.DyadicHierarchy.DyadicRouting
 public import TNLean.PEPS.Approximation.Routing.RoutedContraction
 public import QICLean.ManyBody.Sites.Lattice.Square
-public import TNLean.PEPS.Injectivity.Normal.NormalBlocking
 
 /-!
 # Folding the dyadic routing into the genuine square

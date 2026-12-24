@@ -5,7 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Operator.Boundary.BoundaryBiorthogonal
+public import TNLean.MPS.Operator.Boundary.BoundaryClosedness
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+import TNLean.MPS.Operator.Boundary.BoundaryBiorthogonal
+import TNLean.MPS.Operator.Boundary.BoundaryRepresentation
+import TNLean.MPS.Operator.Boundary.BoundaryRepresentationClosedness
+import QICLean.Algebra.Matrix.MatrixTracePairing
 
 /-!
 # Fusion decompositions for fixed incoming blocks

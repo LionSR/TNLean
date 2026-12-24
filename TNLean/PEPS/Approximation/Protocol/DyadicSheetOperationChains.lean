@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Approximation.Protocol.DyadicChangeChains
+public import TNLean.PEPS.Approximation.Protocol.DyadicTreatedFrameBoundary
 
 /-!
 # The bulk operations of a large repainting with their point treatments
@@ -38,7 +39,7 @@ noncomputable section
 
 namespace TNLean.PEPS.Approximation
 
-open EncodedFrame PairEffect
+open EncodedFrame
 
 /-! ### The marks of a bulk operation -/
 

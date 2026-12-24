@@ -7,11 +7,8 @@ module
 
 public import TNLean.PEPS.Tensor.Network.Defs
 public import TNLean.Network.Party.PartyNetwork
-public import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
-public import Mathlib.Algebra.BigOperators.Ring.Finset
-public import Mathlib.Algebra.Order.BigOperators.Group.Finset
-public import Mathlib.Data.Fintype.Pi
-public import Mathlib.Data.Matrix.Diagonal
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
 # Routing a party network through a graph

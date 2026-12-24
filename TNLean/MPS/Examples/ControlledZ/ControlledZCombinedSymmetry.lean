@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.SimpleMPU.GroupRepresentation
 public import TNLean.MPS.Examples.ControlledZ.ControlledZGauging
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorComap
 public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.DiagonalTwist
+import QICLean.Algebra.Word.OrderedProduct
+import TNLean.MPS.Tensor.Words.CyclicTrace
 
 /-!
 # The combined controlled-Z and on-site Z representation

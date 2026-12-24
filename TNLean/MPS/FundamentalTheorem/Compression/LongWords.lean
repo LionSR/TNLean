@@ -6,7 +6,6 @@ Authors: Sirui Lu
 module
 
 public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
-public import QICLean.Kraus.BlockTriangularWord
 
 /-!
 # Long words in a triangular form

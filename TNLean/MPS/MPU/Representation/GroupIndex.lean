@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.Index.CompositionIndex
 public import TNLean.MPS.CanonicalForm.SimpleMPU.GroupRepresentation
-public import TNLean.MPS.MPU.Index.RepresentativeIndexTensorProduct
 public import TNLean.MPS.MPU.Index.RepresentativeIndex
+import TNLean.MPS.MPU.Index.CompositionIndex
+import TNLean.MPS.MPU.Index.RepresentativeIndexTensorProduct
 
 /-!
 # The MPU index of a finite-group representation

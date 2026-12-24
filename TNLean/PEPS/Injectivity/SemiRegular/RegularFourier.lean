@@ -7,7 +7,8 @@ module
 
 public import QICLean.Representation.Character.UnitaryAlgebra
 public import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
-public import QICLean.Representation.Character.DeltaPositive
+import QICLean.Representation.Character.DeltaPositive
+import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 
 /-!
 # Orthonormal Fourier rows of the finite regular representation

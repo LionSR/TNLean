@@ -6,7 +6,9 @@ Authors: Sirui Lu
 module
 
 public import TNLean.MPS.Examples.KramersWannier.KramersWannierSource
-public import QICLean.Analysis.Projection.PosSemidefSupport
+public import Mathlib.LinearAlgebra.Matrix.Rank
+import QICLean.Analysis.Projection.PosSemidefSupport
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Kramers–Wannier duality: sectors, partial isometry, and coupling exchange

@@ -6,6 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Tensor.Network.VirtualInsertion
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Data.Matrix.Diagonal
+import Mathlib.Algebra.BigOperators.Ring.Finset
 
 /-!
 # Edge-centered decompositions for PEPS local data

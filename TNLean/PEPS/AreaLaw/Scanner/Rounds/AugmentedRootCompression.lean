@@ -6,7 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.Scanner.Rounds.AugmentedEnergyCoordinates
-public import QICLean.ManyBody.Replica.BandMetric.Energy
+import QICLean.ManyBody.Replica.BandMetric.Energy
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import QICLean.Channel.OperatorMean.FilteringIntertwine
+import QICLean.ManyBody.Replica.BandMetric.States
 
 /-!
 # The actual transport root in the original site coordinates

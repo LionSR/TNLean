@@ -6,6 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Tensor.Network.Blocking
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Data.Matrix.Diagonal
 
 /-!
 # Identity edge insertions for PEPS coefficients

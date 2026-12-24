@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Words.CyclicTrace
-public import TNLean.MPS.Operator.Simple.SectorFactorization
+public import TNLean.MPS.Operator.Simple.SimpleLocalStructure
+import TNLean.MPS.Tensor.Words.CyclicTrace
 
 /-!
 # Cyclic contraction of neighboring sector tensors of a simple MPDO

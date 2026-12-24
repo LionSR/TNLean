@@ -7,8 +7,12 @@ module
 
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleLatticeGauge
 public import TNLean.PEPS.Graph.Plaquette.TwoPlaquetteGeometry
-public import QICLean.ManyBody.Hamiltonian.FrustrationFree
 public import QICLean.ManyBody.Sites.Placement.Basic
+public import QICLean.ManyBody.Dynamics.Interaction
+import QICLean.ManyBody.Hamiltonian.FrustrationFree
+import QICLean.Algebra.Matrix.MonomialMatrix
+import QICLean.Representation.Character.TensorProduct
+import QICLean.Representation.Twirl.FiniteGroupUnitaryAverage
 
 /-!
 # Full-lattice quantum-double Hamiltonian on the periodic torus

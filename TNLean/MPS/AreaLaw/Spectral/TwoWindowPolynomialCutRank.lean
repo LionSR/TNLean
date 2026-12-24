@@ -5,14 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.Spectral.TwoWindowPolynomialRank
-public import QICLean.ManyBody.Sites.PlacedConfiguration
-public import QICLean.Algebra.OperatorSchmidt.Basic
-public import QICLean.Algebra.OperatorSchmidt.Bounds
-public import QICLean.ManyBody.Entropy.SupportedMarginalTails
-public import QICLean.Entropy.Surprisal.FilterMoment
-public import QICLean.ManyBody.Sites.RegionState
-public import QICLean.ManyBody.Sites.Placement.Basic
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
+import TNLean.MPS.AreaLaw.Spectral.TwoWindowPolynomialRank
+import QICLean.Algebra.OperatorSchmidt.Bounds
 
 /-!
 # Rank of a polynomial of the two-window family at one cut

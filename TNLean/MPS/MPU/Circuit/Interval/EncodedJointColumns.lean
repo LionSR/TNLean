@@ -6,9 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.Circuit.Interval.JoiningSpectatorColumns
-public import TNLean.MPS.MPU.Circuit.Interval.MinimalIntervalLeafColumns
-public import TNLean.MPS.MPU.Circuit.Interval.BasisEncodingCoordinates
-public import QICLean.Circuit.Model.CleanWorkspace
+import TNLean.MPS.MPU.Circuit.Interval.MinimalIntervalLeafColumns
+import TNLean.MPS.MPU.Circuit.Interval.BasisEncodingCoordinates
 
 /-!
 # Joint child columns in the merger coordinates

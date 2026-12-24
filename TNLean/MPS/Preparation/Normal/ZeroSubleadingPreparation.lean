@@ -5,11 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.Peripheral.Projection.SpectralProjection
-public import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
 public import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockIsometryState
-public import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
-public import TNLean.MPS.Preparation.Circuit.RemainderBlocks
+public import QICLean.Circuit.Geometry.Ring
+public import QICLean.Circuit.Model.Unitary
+import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
+import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
+import TNLean.MPS.Preparation.Circuit.RemainderBlocks
+import QICLean.Spectral.Jordan.JordanBasis
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Exact transfer stabilization when the subleading spectrum vanishes

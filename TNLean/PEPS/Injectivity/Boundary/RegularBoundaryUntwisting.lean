@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import Mathlib.Algebra.Group.Action.Prod
+public import Mathlib.LinearAlgebra.Matrix.Permutation
+import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 
 /-!
 # A controlled permutation removing a regular boundary twist

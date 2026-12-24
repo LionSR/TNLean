@@ -7,7 +7,6 @@ module
 
 public import TNLean.QCA.Automorphism.FinitePropagation
 public import TNLean.QCA.Automorphism.TranslationCovariance
-public import TNLean.QCA.LocalAlgebra.LocalAlgebra
 
 /-!
 # Finite-region restrictions of finite-propagation automorphisms

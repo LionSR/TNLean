@@ -5,11 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
-public import TNLean.MPS.Transfer.Spectrum.GaugePhase
-public import TNLean.MPS.CanonicalForm.Periodic.Overlap.SelfOverlapNonrep
-public import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
-public import Mathlib.Algebra.Module.Equiv.Basic
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.PeriodicSectorDecomposition
+import TNLean.MPS.Transfer.Spectrum.GaugePhase
+import TNLean.MPS.CanonicalForm.Periodic.Overlap.SelfOverlapNonrep
+import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
+import QICLean.Channel.Peripheral.Spectrum.Conjugation
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalityChain
+import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
+import QICLean.Kraus.Transfer
 
 /-!
 # Periodic overlap dichotomy: Case 2

@@ -7,7 +7,6 @@ module
 
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalArithmeticTrace
 public import QICLean.Channel.BoundarySDP.SearchCost
-public import Mathlib.Algebra.Order.BigOperators.Group.List
 
 /-!
 # Schoolbook charges for recorded rational arithmetic

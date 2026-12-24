@@ -5,9 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.SimpleMPO.BNTProjectorSelection
-public import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
-public import TNLean.MPS.Operator.DensityOperator.ZCL
+public import TNLean.MPS.CanonicalForm.SimpleMPO.BNTThreeSiteCollapse
+public import TNLean.MPS.CanonicalForm.SimpleMPO.CommonWeightAbsorption
+public import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleTensor
+public import TNLean.MPS.Operator.Simple.SimpleLocalStructure
+import TNLean.MPS.CanonicalForm.SimpleMPO.BNTProjectorSelection
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
 
 /-!
 # Positivity and zero correlation length of the BNT sectors

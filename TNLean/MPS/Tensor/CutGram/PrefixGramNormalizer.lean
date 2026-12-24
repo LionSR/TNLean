@@ -5,12 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Hermitian.FrameOperator
 public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import Mathlib.LinearAlgebra.Matrix.Vec
-public import Mathlib.Analysis.Matrix.PosDef
 public import TNLean.MPS.Tensor.CutGram.AffineGramHull
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Algebra.Hermitian.FrameOperator
+import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Global normalization of MPU prefix Grams

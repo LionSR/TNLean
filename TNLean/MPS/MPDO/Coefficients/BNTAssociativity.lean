@@ -6,8 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPDO.Coefficients.BNTCoefficients
-public import Mathlib.Algebra.Module.BigOperators
 public import Mathlib.LinearAlgebra.LinearIndependent.Defs
+import Mathlib.Algebra.Module.BigOperators
 
 /-!
 # Associativity constraints on BNT-label structure coefficients

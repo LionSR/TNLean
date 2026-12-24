@@ -5,14 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Preparation.Circuit.GHZSeedCircuit
-public import TNLean.MPS.Preparation.Circuit.SparseWindowGHZ
 public import TNLean.MPS.Preparation.Circuit.UnequalRegisterTreeState
-public import TNLean.MPS.Preparation.Circuit.UnequalTreePreparation
-public import QICLean.Circuit.Model.Measurement
-public import QICLean.Circuit.Compile.ChainUniversality
-public import QICLean.Circuit.Model.UnitaryPlacement
-public import QICLean.Circuit.Model.UnitaryRegion
+import TNLean.MPS.Preparation.Circuit.GHZSeedCircuit
+import TNLean.MPS.Preparation.Circuit.SparseWindowGHZ
+import TNLean.MPS.Preparation.Circuit.UnequalTreePreparation
+import QICLean.Circuit.Compile.ChainUniversality
+import QICLean.Circuit.Model.UnitaryPlacement
 
 /-!
 # Unblocking ring circuits and grouped-site preparations

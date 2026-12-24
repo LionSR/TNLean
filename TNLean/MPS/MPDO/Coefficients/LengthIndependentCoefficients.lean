@@ -5,12 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Polynomial.ConstantPowerSums
-public import TNLean.MPS.FundamentalTheorem.SectorBNT.UnblockedPowerSumCoefficients
 public import TNLean.MPS.MPDO.Coefficients.BNTCoefficients
-public import TNLean.MPS.Operator.PairAlphabet
-public import TNLean.MPS.Operator.Product.OperatorProduct
-public import QICLean.Algebra.Polynomial.PowerSumSecondDifference
+public import TNLean.MPS.Operator.Defs
+public import TNLean.MPS.Tensor.Defs
+import QICLean.Algebra.Polynomial.ConstantPowerSums
+import TNLean.MPS.FundamentalTheorem.SectorBNT.UnblockedPowerSumCoefficients
+import TNLean.MPS.Operator.PairAlphabet
+import QICLean.Algebra.Polynomial.PowerSumSecondDifference
 
 /-!
 # Length-independent BNT-label structure coefficients

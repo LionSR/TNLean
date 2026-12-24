@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Approximation.Information.AngularInformationFromCollar
-public import TNLean.PEPS.Approximation.Information.CellConditionalInformationFromGap
+public import TNLean.PEPS.Approximation.Information.CoarseInformationFromGap
 
 /-!
 # Angular information from the original spectral gap

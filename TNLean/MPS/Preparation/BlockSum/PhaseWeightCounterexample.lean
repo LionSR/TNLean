@@ -5,8 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Preparation.BlockSum.OrthogonalBlockSum
 public import TNLean.MPS.Preparation.BlockSum.RepeatedBlockCounterexample
+public import TNLean.MPS.Tensor.DirectSum.BlockSum
+public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
+public import QICLean.Analysis.Real.ComplexSqrt
+import TNLean.MPS.Preparation.BlockSum.OneDimensionalBlocks
 
 /-!
 # The approximating state fails for weights with a phase

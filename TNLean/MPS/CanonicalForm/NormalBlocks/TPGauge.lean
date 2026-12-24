@@ -5,23 +5,21 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.Irreducible.KrausGauge
-public import QICLean.Kraus.IrreducibleAction
-public import TNLean.MPS.Transfer.Irreducible.PerronGauge
-public import TNLean.MPS.Tensor.Physical.Blocking
-public import TNLean.MPS.Transfer.Scaling
-public import TNLean.MPS.CanonicalForm.NormalBlocks.IrreducibleDecomposition
-public import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
-public import TNLean.MPS.CanonicalForm.BNT.Separation
-public import TNLean.MPS.CanonicalForm.BNT.Basic
-public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
-public import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
-public import TNLean.MPS.Tensor.Physical.BlockingTransfer
-public import TNLean.MPS.Transfer.Spectrum.PrimitiveOverlap
-public import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
-public import TNLean.MPS.Tensor.Words.WordSpan
-public import TNLean.MPS.Transfer.Primitivity.RectangularSpan
-public import TNLean.MPS.Transfer.Primitivity.Definitions
+public import QICLean.Channel.Irreducible.InvariantProjection
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+public import QICLean.Kraus.Blocking
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import Mathlib.LinearAlgebra.Matrix.IsDiag
+import QICLean.Channel.Irreducible.KrausGauge
+import QICLean.Kraus.IrreducibleAction
+import TNLean.MPS.Transfer.Irreducible.PerronGauge
+import TNLean.MPS.CanonicalForm.NormalBlocks.IrreducibleDecomposition
+import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
+import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
+import QICLean.Kraus.BlockingTransfer
+import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
+import TNLean.MPS.Tensor.Words.ScaledNormality
+import QICLean.Kraus.Transfer
 
 /-!
 # TP-gauge reduction for normal canonical-form construction

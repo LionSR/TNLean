@@ -6,9 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.Scanner.Histories.ChargeAncestry
-public import TNLean.PEPS.AreaLaw.Scanner.Histories.AncestryLead
 public import QICLean.ManyBody.Sites.Lattice.LabelPaths
 public import QICLean.Algebra.Combinatorics.TimedPaths
+import TNLean.PEPS.AreaLaw.Scanner.Histories.AncestryLead
 
 /-!
 # Finite charge-path cover of bad endpoints

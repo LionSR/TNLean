@@ -7,6 +7,7 @@ module
 
 public import QICLean.Channel.Irreducible.InvariantProjection
 public import TNLean.MPS.Examples.EvenParity
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Kitaev chain: the fixed-point matrices and their bosonic contraction
@@ -106,7 +107,7 @@ twist `Y = A¹`"). -/
 
 /-- Source: arXiv:1610.07849, `FermionicMPS.tex` line 591 (`y² = -1`). -/
 theorem kitaevTwist_mul_self : kitaevTwist * kitaevTwist = -1 := by
-  ext i j; fin_cases i <;> fin_cases j <;> simp [kitaevTwist, Matrix.mul_apply]
+  simp [kitaevTwist, Matrix.one_fin_two]
 
 /-- Source: arXiv:1610.07849, `FermionicMPS.tex` line 591. `(A¹)² = -1`. -/
 theorem kitaevTensor_one_mul_self : kitaevTensor 1 * kitaevTensor 1 = -1 :=
@@ -230,25 +231,29 @@ lines 1261–1263 (the matrices commute with `Y`); arXiv:1610.07849, `FermionicM
 line 289 ("reducible"). As a bosonic MPS the tensor is reducible: the projection onto
 the line spanned by `(1, i)` is a nontrivial invariant orthogonal projection. -/
 theorem kitaevTensor_not_isIrreducibleFamily : ¬ Kraus.IsIrreducibleFamily kitaevTensor := by
-  refine not_not.2 ⟨kitaevEigenProj, ⟨?_, ?_⟩, ?_, ?_, ?_⟩
+  have hidem : kitaevEigenProj * kitaevEigenProj = kitaevEigenProj := by
+    simp only [kitaevEigenProj, Matrix.mul_fin_two]
+    ring_nf
+    simp only [Complex.I_sq]
+    norm_num
+  refine not_not.2 ⟨kitaevEigenProj, ⟨?_, hidem⟩, ?_, ?_, ?_⟩
   · ext a b
     fin_cases a <;> fin_cases b <;>
       simp [kitaevEigenProj, Matrix.conjTranspose_apply]
-  · ext a b
-    fin_cases a <;> fin_cases b <;>
-      simp [kitaevEigenProj, Matrix.mul_apply, Fin.sum_univ_two] <;> ring_nf <;>
-      simp [Complex.I_sq] <;> ring
   · intro h
     have := congrFun (congrFun h 0) 0
     simp [kitaevEigenProj] at this
   · intro h
     have := congrFun (congrFun h 0) 1
     simp [kitaevEigenProj] at this
-  · intro i
-    ext a b
-    fin_cases i <;> fin_cases a <;> fin_cases b <;>
-      simp [kitaevEigenProj, kitaevTwist, Matrix.mul_apply, Fin.sum_univ_two,
-        Matrix.sub_apply, Matrix.one_apply] <;> ring_nf <;> simp [Complex.I_sq]
+  · have hcomm : kitaevTwist * kitaevEigenProj = kitaevEigenProj * kitaevTwist := by
+      simp [kitaevEigenProj, kitaevTwist, neg_div]
+    intro i
+    have hi : kitaevTensor i * kitaevEigenProj = kitaevEigenProj * kitaevTensor i := by
+      fin_cases i
+      · simp
+      · exact hcomm
+    rw [Matrix.mul_assoc, hi, ← Matrix.mul_assoc, sub_mul, one_mul, hidem, sub_self, zero_mul]
 
 /-- The functional `M ↦ M₀₀ - M₁₁` annihilates every word of the tensor. -/
 private lemma kitaev_diag_sub_evalWord (w : List (Fin 2)) :
@@ -340,9 +345,10 @@ theorem kitaevTensor_mul_kitaevGauge (i : Fin 2) :
       ((Real.sqrt 2 : ℂ) * ![1, Complex.I] i) • (kitaevGauge * evenParityTensor i) := by
   have h2 : (Real.sqrt 2 : ℂ) * (1 / Real.sqrt 2) = 1 :=
     mul_one_div_cancel (by exact_mod_cast (Real.sqrt_pos.2 two_pos).ne')
-  rw [evenParityTensor, Matrix.mul_smul, smul_smul, mul_right_comm, h2, one_mul]
-  ext a b
-  fin_cases i <;> fin_cases a <;> fin_cases b <;>
-    simp [kitaevTwist, kitaevGauge, pauliX, Matrix.mul_apply, Fin.sum_univ_two]
+  have hX : kitaevGauge = !![1, 0; 0, Complex.I] := by
+    ext a b
+    fin_cases a <;> fin_cases b <;> rfl
+  rw [evenParityTensor, Matrix.mul_smul, smul_smul, mul_right_comm, h2, one_mul, hX]
+  fin_cases i <;> simp [kitaevTwist, pauliX_literal]
 
 end MPSTensor

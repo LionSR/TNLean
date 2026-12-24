@@ -5,9 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.BulkObservable.BoundaryObservableCompression
 public import TNLean.MPS.ParentHamiltonian.BulkObservable.BulkObservableCommutator
-public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalParentExpectation
+import TNLean.MPS.ParentHamiltonian.BulkObservable.BoundaryObservableCompression
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.GramInverseConvergence
+import TNLean.MPS.ParentHamiltonian.BulkObservable.BulkObservableAlgebra
 
 /-!
 # Limits of local commutator energies in one primitive sector

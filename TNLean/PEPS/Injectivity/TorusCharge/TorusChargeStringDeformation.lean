@@ -5,9 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.Charge.RegularWeightedGaugeTransport
 public import TNLean.PEPS.Injectivity.FluxString.TorusSweptStringDeformation
-public import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
+public import TNLean.PEPS.Injectivity.Multiplicity.GraphInsertedBondState
+public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusCut
+import TNLean.PEPS.Injectivity.Charge.RegularWeightedGaugeTransport
+import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
 
 /-!
 # The literal native charge–flux string-deformation figure

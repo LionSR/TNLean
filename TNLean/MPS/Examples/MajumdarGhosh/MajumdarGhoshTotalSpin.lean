@@ -5,7 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshLowerBound
+public import QICLean.Analysis.Projection.CoordinateRangeProjector
+public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshHamiltonian
+import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshLowerBound
 
 /-!
 # Majumdar-Ghosh: the three-site term and total spin

@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
 public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
 
 /-!
 # The least eigenvalue as the largest scalar lower bound

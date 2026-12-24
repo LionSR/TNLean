@@ -6,6 +6,14 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.FundamentalTheorem.Refinement.RowBorderedSkewRect
+public import TNLean.MPS.FundamentalTheorem.Refinement.RectRankThreeCompression
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import TNLean.MPS.FundamentalTheorem.Refinement.QuarticWordExpansion
+import TNLean.MPS.FundamentalTheorem.Refinement.RectRankThreeSkewBranch
+import TNLean.MPS.FundamentalTheorem.Refinement.RectRankTwoCompression
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.LinearAlgebra.Dimension.Localization
+import Mathlib.Tactic.LinearCombination
 
 /-!
 # Classification of `4 × n` (`n ≥ 5`) Kernel-Free Rank-`≤ 3` Matrix Subspaces

@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.BirthRegions.Stars.IsolatedStars
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # The eight closed cones of the normalized fan

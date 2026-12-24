@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.DGTreeProgram
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.DGTreeParameterEnvelopes
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.DGTreeParameterEnvelopes
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeBasisEnvelopes
 
 /-!
 # Node-level and Step 3 polynomial cost envelopes for `dgAlgorithmProgram`
@@ -441,6 +442,11 @@ theorem dgAlgorithmCostBound_assemble_poly {L q width D Bop c s τ Bout P_B p_r 
       (hBout.trans (mul_le_mul_of_nonneg_right hCout_F (pow_nonneg hL2nn _)))
   have hBout_F : (Bout : ℝ) ≤ F :=
     hBout.trans (mul_le_mul_of_nonneg_right hCout_F (pow_nonneg hL2nn _))
+  have hE : E = C_E * ((L : ℝ) + 2) ^ (p_r + 1) := rfl
+  have hB : B = C_B * ((L : ℝ) + 2) ^ P_B := rfl
+  have hF : F = C_F * ((L : ℝ) + 2) ^ (6 * p_r + 2 * p_δ + 12) := rfl
+  change (Bop : ℝ) ≤ B at hBop
+  clear_value E B F
   have hnode := dgMergeNodeCost_le_mul_pow hE1 hB1 hBn1 hL_E hq_E hD_E hc1_E hDs_E hs0_E hDs0_E
     hD2s0_E hBn_E hBl_E hBop
   have htree : ((max 1 L * (leafSpaceCost q width + dgMergeNodeCost L q width D Bop c s xi) :
@@ -461,8 +467,7 @@ theorem dgAlgorithmCostBound_assemble_poly {L q width D Bop c s τ Bout P_B p_r 
       (12 * C_B ^ 3 * C_E ^ 40) * ((L : ℝ) + 2) ^ (3 * P_B + 40 * p_r + 6 * p_δ + 46) := by
     have heq : 12 * B ^ 3 * E ^ 40 =
         (12 * C_B ^ 3 * C_E ^ 40) * ((L : ℝ) + 2) ^ (3 * P_B + 40 * p_r + 40) := by
-      dsimp only [B, E]
-      rw [mul_pow, mul_pow, ← pow_mul, ← pow_mul, dg_exp_tree_eq P_B p_r, pow_add]
+      rw [hB, hE, mul_pow, mul_pow, ← pow_mul, ← pow_mul, dg_exp_tree_eq P_B p_r, pow_add]
       exact mul_const_pair 12 _ _ _ _
     rw [heq]
     exact mul_le_mul_of_nonneg_left (pow_add_two_mono (dg_exp_tree_le P_B p_r p_δ))
@@ -471,8 +476,7 @@ theorem dgAlgorithmCostBound_assemble_poly {L q width D Bop c s τ Bout P_B p_r 
       (6 * C_E ^ 10 * C_F ^ 3) * ((L : ℝ) + 2) ^ (3 * P_B + 40 * p_r + 6 * p_δ + 46) := by
     have heq : 6 * E ^ 10 * F ^ 3 =
         (6 * C_E ^ 10 * C_F ^ 3) * ((L : ℝ) + 2) ^ (28 * p_r + 6 * p_δ + 46) := by
-      dsimp only [E, F]
-      rw [mul_pow, mul_pow, ← pow_mul, ← pow_mul, dg_exp_s3_eq p_r p_δ, pow_add]
+      rw [hE, hF, mul_pow, mul_pow, ← pow_mul, ← pow_mul, dg_exp_s3_eq p_r p_δ, pow_add]
       exact mul_const_pair 6 _ _ _ _
     rw [heq]
     exact mul_le_mul_of_nonneg_left (pow_add_two_mono (dg_exp_s3_le P_B p_r p_δ))

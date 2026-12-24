@@ -5,8 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Data.Nat.Log
-public import Mathlib.Data.Fintype.EquivFin
 public import TNLean.MPS.Tensor.Overlap
 
 /-!

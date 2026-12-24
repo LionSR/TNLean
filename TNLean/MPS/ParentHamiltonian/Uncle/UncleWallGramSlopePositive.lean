@@ -6,8 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.Uncle.UncleWallGramAsymptotics
-public import Mathlib.LinearAlgebra.Dimension.Constructions
-public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+import TNLean.Algebra.InstanceShortcuts
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Nonnegativity and a positive witness for the wall coefficient

@@ -5,12 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
-public import QICLean.Analysis.Projection.ProductOverlapReplacement
 public import QICLean.Channel.Dilation.ChronologicalGarbage
-public import TNLean.MPS.Tensor.OpenMPS.SupportedCutRank
-public import QICLean.ManyBody.Entropy.Cut.RightLocalLift
-public import QICLean.Channel.Schmidt.Rank
+public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
+import QICLean.Analysis.Projection.ProductOverlapReplacement
+import TNLean.MPS.Tensor.OpenMPS.SupportedCutRank
+import QICLean.ManyBody.Entropy.Cut.RightLocalLift
+import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
+import QICLean.ManyBody.Entropy.SupportedMarginalTails
+import QICLean.ManyBody.Sites.SupportedDecomposition
 
 /-!
 # Product replacement without increasing the MPS bond dimension

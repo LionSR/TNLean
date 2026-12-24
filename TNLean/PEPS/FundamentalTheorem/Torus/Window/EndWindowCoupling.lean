@@ -5,9 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.FundamentalTheorem.Torus.Window.BondUniform
-public import TNLean.PEPS.FundamentalTheorem.Torus.Window.CornerExtensionAdditivity
 public import TNLean.PEPS.FundamentalTheorem.Torus.Window.EndPairBoundary
+public import TNLean.PEPS.FundamentalTheorem.Torus.Window.WindowExtension
+public import TNLean.PEPS.Injectivity.Region.DisjointUnion
+public import TNLean.PEPS.Tensor.Torus.TorusTranslationInvariant
+import TNLean.PEPS.FundamentalTheorem.Torus.Window.BondUniform
+import TNLean.PEPS.FundamentalTheorem.Torus.Window.CornerExtensionAdditivity
 
 /-!
 # Coupling the highlighted staircase end windows

@@ -5,13 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
-public import QICLean.Channel.KrausMap.SupportCompletion
-public import QICLean.Kraus.Transfer
 public import TNLean.MPS.Operator.DensityOperator.PureAreaLaw
 public import TNLean.MPS.Operator.DensityOperator.RFPViaTS
 public import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
-public import TNLean.MPS.Transfer.ObservableTransfer
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Channel.KrausMap.SupportCompletion
+import QICLean.Kraus.Transfer
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Renormalization fixed points saturate the area law

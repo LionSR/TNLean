@@ -5,12 +5,18 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.Scanner.Histories.BadOldHistoryDecay
-public import TNLean.PEPS.AreaLaw.Scanner.Histories.DesignatedDilution
 public import TNLean.PEPS.AreaLaw.Scanner.Rounds.PhysicalBandCommutation
-public import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusCutBounds
-public import TNLean.PEPS.AreaLaw.Scanner.Histories.AssignedLead
 public import TNLean.PEPS.AreaLaw.Scanner.Statuses.TerminalSplits
+public import TNLean.PEPS.AreaLaw.Collar.Scales.RadiusAsymptotics
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.BadHistoryTimeUnion
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixComparison
+import TNLean.PEPS.AreaLaw.Scanner.Histories.BadOldHistoryDecay
+import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusCutBounds
+import TNLean.PEPS.AreaLaw.Scanner.Histories.AssignedLead
+import TNLean.PEPS.AreaLaw.Collar.FillCoverage
+import TNLean.PEPS.AreaLaw.Scanner.Histories.BadHistoryAsymptotics
+import TNLean.PEPS.AreaLaw.Scanner.Histories.SplitIntervals
+import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixCardinality
 
 /-!
 # Geometry and probabilities of the collar scan

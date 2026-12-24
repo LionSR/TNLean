@@ -5,9 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import QICLean.ManyBody.Sites.PlacedConfiguration
 public import QICLean.ManyBody.Sites.Placement.PlaceAlong
+import QICLean.ManyBody.Sites.PlacedConfiguration
 
 /-!
 # The printed gates for arbitrary physical blocking

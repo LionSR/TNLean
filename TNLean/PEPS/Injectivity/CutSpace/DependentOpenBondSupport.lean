@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.CutSpace.DependentCutBondSupport
+import QICLean.Algebra.Kronecker.PiKroneckerRange
 
 /-!
 # Coherent bond support with unrestricted exterior coordinates

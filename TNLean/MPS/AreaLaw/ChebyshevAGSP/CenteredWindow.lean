@@ -5,7 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.OpenMPS.CutMatrixGrowth
+public import QICLean.ManyBody.Sites.CutMatrix
+public import QICLean.ManyBody.Sites.Lattice.Chain
+import TNLean.MPS.Tensor.OpenMPS.CutMatrixGrowth
+import TNLean.MPS.Tensor.VaryingBond.OpenMPS
 
 /-!
 # Centered windows and the exact boundary alternative

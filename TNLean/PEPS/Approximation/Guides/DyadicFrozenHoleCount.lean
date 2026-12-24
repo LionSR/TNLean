@@ -5,9 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Approximation.Guides.DyadicFootprintScaling
 public import TNLean.PEPS.Approximation.Guides.DyadicProtocolSchedule
 public import TNLean.PEPS.Approximation.Guides.DyadicUnmodifiedVertices
+import TNLean.PEPS.Approximation.Guides.DyadicFootprintScaling
+import Mathlib.Data.Set.Card
+import Mathlib.Topology.Algebra.Group.ContinuousDiv
 
 /-!
 # The holes of the frozen auxiliary sheets

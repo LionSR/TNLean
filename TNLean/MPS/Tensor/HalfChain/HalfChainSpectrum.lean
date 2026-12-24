@@ -7,10 +7,8 @@ module
 
 public import TNLean.MPS.Tensor.HalfChain.HalfChainSchmidt
 public import QICLean.Analysis.Order.WeylMonotonicity
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
-public import Mathlib.Data.List.GetD
-public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Isometric
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Isometric
 
 /-!
 # Positive half-chain spectral representatives

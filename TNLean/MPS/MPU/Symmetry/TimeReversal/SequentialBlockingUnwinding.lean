@@ -6,7 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.Symmetry.TimeReversal.PrintedBlockingGates
-public import TNLean.MPS.MPU.Symmetry.TimeReversal.BlockingUnwinding
+public import TNLean.MPS.MPU.StandardForm.SuppliedTwoBlockStandardForm
+public import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalSignIntrinsic
+import TNLean.MPS.MPU.Symmetry.TimeReversal.BlockingUnwinding
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Sequential unwinding on the ordered original spins

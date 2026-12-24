@@ -5,11 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.Boundary.BoundaryNormalization
 public import TNLean.PEPS.Injectivity.Boundary.RegularClosureSuperposition
-public import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
 public import TNLean.PEPS.Tensor.GraphState.RegularTwistedRegionGram
-public import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionProjectorCoordinates
+public import TNLean.PEPS.Injectivity.Regular.RegularSiteGram
+import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionProjectorCoordinates
+import QICLean.Channel.Schmidt.MaximalOverlap
+import TNLean.PEPS.Injectivity.GInjective.GIsometricConcatenation
 
 /-!
 # Entropy, isometry, and G-injectivity of finite regular PEPS regions

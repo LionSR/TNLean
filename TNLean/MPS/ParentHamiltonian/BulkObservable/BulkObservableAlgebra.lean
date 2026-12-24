@@ -6,9 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableInsertion
-public import TNLean.MPS.CanonicalForm.Correlation.WindowOperatorSupport
-public import QICLean.ManyBody.Sites.Placement.PlaceAlong
-public import QICLean.ManyBody.Sites.Lattice.Chain
 
 /-!
 # Algebra and norm of observables in the interior of a chain

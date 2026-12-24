@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Approximation.FrameChanges.DyadicPointTreatmentReadingStep
-public import TNLean.PEPS.Approximation.FrameChanges.DyadicResizeStep
 public import TNLean.PEPS.Approximation.FrameChanges.GuideFramePatchData
-public import TNLean.PEPS.Approximation.Frames.SheetStack
+public import TNLean.PEPS.Approximation.FrameChanges.DyadicPointTreatmentStep
+public import TNLean.PEPS.Approximation.Guides.DyadicReadingFootprints
+import TNLean.PEPS.Approximation.FrameChanges.DyadicPointTreatmentReadingStep
+import TNLean.PEPS.Approximation.FrameChanges.DyadicResizeStep
 
 /-!
 # Resizes and point treatments with supplied patches

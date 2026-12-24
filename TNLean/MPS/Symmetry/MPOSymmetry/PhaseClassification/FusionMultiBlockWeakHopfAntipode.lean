@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockWeakHopfCoproduct
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Antipode Algebra and Pivotal Conjugation for Multi-Block Coupled-Pentagon Data

@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Physical.Blocking
 public import TNLean.MPS.Tensor.Physical.PhysicalMatrix
-public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import QICLean.Kraus.Blocking
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Embedded direct sums of matrix product tensors

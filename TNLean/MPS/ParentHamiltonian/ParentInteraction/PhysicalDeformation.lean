@@ -5,12 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-public import TNLean.MPS.Tensor.Physical.Blocking
 public import TNLean.MPS.Tensor.Physical.PhysicalRotation
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.PhysicalEmbedding
-public import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
+public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.PhysicalEmbedding
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 
 /-!
 # Ground-space correspondence under an invertible on-site map

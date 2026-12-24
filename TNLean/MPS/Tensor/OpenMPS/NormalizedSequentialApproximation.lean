@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Sites.Lattice.Chain
-public import TNLean.MPS.Tensor.VaryingBond.SequentialTruncation
-public import QICLean.Channel.Schmidt.MaximalOverlap
-public import TNLean.Algebra.RegionTensorCoordinates
+public import QICLean.ManyBody.Entropy.Cut.RightLocalLift
+public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+import TNLean.MPS.Tensor.VaryingBond.SequentialTruncation
+import TNLean.Algebra.RegionTensorCoordinates
+import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
 
 /-!
 # One normalized sequential MPS from actual marginal tails

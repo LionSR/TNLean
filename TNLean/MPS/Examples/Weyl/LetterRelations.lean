@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Kraus.Blocking
 public import TNLean.MPS.Examples.Weyl.WeylWords
+import QICLean.Kraus.Blocking
 
 /-!
 # Homogeneous relations of the fifth-root Weyl letters
