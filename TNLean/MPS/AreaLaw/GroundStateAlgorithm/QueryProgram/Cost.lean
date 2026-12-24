@@ -25,9 +25,8 @@ the polynomial cardinality and bond-dimension budgets of the sweep.
 charged a declared polynomial cost in the dimensions of its arguments, arithmetic is exact, and
 nothing is proved about how a query is answered; see `docs/paper-gaps/lvv13_cost_model.tex`.
 
-**Scope restriction (quantitative constants):** the step budgets use the library constant-cut
-bond `constantCutBond`, the corrected net exponent and the size-trimming budget built from them,
-not the printed quantitative bounds; see `docs/paper-gaps/lvv13_constant_bond.tex`.
+**Local fix (net exponent):** the size budget uses the corrected exponent `2 (q D)²` of the
+boundary net, recorded at <https://sirui-lu.com/QICLean/paper-gaps/lvv13_trace_norm_net.pdf>.
 
 **Local fix (trimming radius):** the bond-trimming budget uses the corrected quadratic radius
 `bondTrimmingRadius` recorded at

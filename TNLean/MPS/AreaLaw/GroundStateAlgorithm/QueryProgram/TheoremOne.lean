@@ -21,15 +21,16 @@ dimension and the gap. The printed `n^{c(d, ε)} poly(n / η)` of Landau, Vazira
 does not say so, but their proof has the same feature: the final error reduction at precision
 `η / n` has `d^{2κ log(n / η)}` terms with `κ = O(1 / ε)` (lines 580--592 and 669--671), so its
 degree in `1 / η` is of order `log d / ε`. Recorded in `docs/paper-gaps/lvv13_cost_model.tex`.
+The printed size `c(d, ε) = 2 ^ O(log³ d / ε)` of the exponent is proved in
+`QueryProgram.CostExponent`.
 
 **Scope restriction (cost model):** the bound is on the declared oracle cost
 `FreeM.cost o queryCost`, not a proved running time of an implementation: each query is charged
 a declared polynomial cost in the dimensions of its arguments, arithmetic is exact, and nothing
 is proved about how a query is answered; see `docs/paper-gaps/lvv13_cost_model.tex`.
 
-**Scope restriction (quantitative constants):** the size and bond budgets use the library
-constant-cut bond `constantCutBond` and the corrected net exponent, not the printed quantitative
-bounds; see `docs/paper-gaps/lvv13_constant_bond.tex`.
+**Local fix (net exponent):** the size budget uses the corrected exponent `2 (q D)²` of the
+boundary net, recorded at <https://sirui-lu.com/QICLean/paper-gaps/lvv13_trace_norm_net.pdf>.
 
 **Local fix (trimming radius):** bond trimming uses the corrected quadratic radius
 `bondTrimmingRadius` recorded at

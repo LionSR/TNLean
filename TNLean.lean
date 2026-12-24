@@ -98,6 +98,7 @@ public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.PhysicalPro
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.ViableFilter
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.OrthonormalRounding
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.Cost
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.CostExponent
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.GroundStateProgram
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.Query
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.SampledCost

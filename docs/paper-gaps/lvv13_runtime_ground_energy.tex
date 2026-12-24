@@ -13,11 +13,11 @@
 
 \title{The Ground Energy in the Number of Sampled Words of Landau, Vazirani and Vidick}
 \author{}
-\date{2026-10-30}
+\date{2026-12-24}
 
 \begin{document}
 \maketitle
-\gapnote{false-source}{open}
+\gapnote{false-source}{resolved}
 
 \section{The source statement}
 
@@ -125,10 +125,8 @@ polynomial number of words. Rescaling $K$, which the source allows (line 614),
 does not help: the estimate controls $\|K-A\|$ relative to $\|A\|=1$, and the
 ratio $R/\|A\|$ is unchanged by a common rescaling.
 
-This note does not decide whether some other argument gives a polynomial $\ell$
-for this family; it records only that the printed step and the stated
-dependence of $\ell$ and of the running time on $\varepsilon$ alone do not
-follow from the source's argument.
+For this family the printed step fails. The next two sections give a chain for
+which the asserted estimate itself fails with polynomially many words.
 
 \section{A commuting chain with zero local minima}
 
@@ -268,8 +266,7 @@ at most $CL^{p+p_0+1}$. The final matrix product state
 has overlap at least $1-\eta/L^a$ with $\Gamma$ and bond degree $2p+d_0$. The
 offsets do not depend on $B$, and the coefficients and degrees are chosen
 before the length, the Hamiltonian and the ground energy. These theorems use
-the constant-cut bond and the corrected trimming radius; they do not assert
-the printed sharp degree.
+the constant-cut bond and the corrected trimming radius.
 
 \paragraph{The convex programs.} At each cut the size-trimming step minimizes
 the energy over densities supported on the retained vectors, with a prescribed
@@ -334,13 +331,25 @@ and the coefficient evaluation has polynomial schoolbook cost
 The schoolbook cost is a mathematical model: it does not include the reduction
 of fractions.
 
-\paragraph{What remains open.} The running time of Theorem~1, in the published
-form~(\ref{eq:lvv_sampling_published_exponent}), is not formalized. Missing
-are polynomial bounds on the arithmetic cost of solving the semidefinite
-programs, of constructing the orthonormal bases and of constructing the
-rational tensors, and the schoolbook cost of the energy evaluation. Whether
-$\ell=n^{O(1/\varepsilon)}$ suffices for unbounded $\varepsilon_0$ is not
-decided either; the printed argument does not give it.
+\paragraph{The counterexample.} The chain
+(\ref{eq:lvv_sampling_chain}) and the bound (\ref{eq:lvv_sampling_failure})
+are formalized in
+\doclink{TNLean/MPS/AreaLaw/GroundStateAlgorithm/ApproximateProjector/SampledGroundEnergyCounterexample}.
+
+\paragraph{Theorem 1.} With Huang's Gaussian filter~\cite[Section~5.4]{Huang2015GroundState}
+in place of the sampled operator, the theorem holds under the source's
+hypotheses with the exponent $2^{O(\log^3d/\varepsilon)}$ of the preprint and
+no dependence on $\varepsilon_0$:
+\leanid{TNLean.MPS.AreaLaw.exists_theorem_one_exponent_of_valid}. In
+particular it implies the published form
+(\ref{eq:lvv_sampling_published_exponent}), whose exponent is larger. The
+running time is counted as in the source, by declared costs of the
+linear-algebra operations; see \path{lvv13_cost_model.tex}. For the algorithm
+with the sampled operator the cost is polynomial for every fixed bound on
+$\varepsilon_0/\varepsilon$, with probability at least $1-1/(2n^2)$:
+\leanid{TNLean.MPS.AreaLaw.exists_sampledGroundStateProgram_success_cost_polynomial_of_valid}.
+Thus the false step concerns the sampled operator and not the existence of an
+algorithm with the stated running time.
 
 \section{Overall scaling and an unknown energy}
 
@@ -402,9 +411,8 @@ not a step claimed to occur in the cited papers.
 
 These results use the corrected trimming radius and the constant-cut
 bond described in \path{lvv13_constant_bond.tex}. They require no bound
-on the ground energy. They do not repair the false normalized estimate
-for the original uniform sampler, establish the sharper printed
-dependence on the inverse gap, or assert a computational running time.
+on the ground energy, and they do not repair the false normalized estimate
+for the original uniform sampler.
 
 \bibliographystyle{unsrt}
 \bibliography{references}

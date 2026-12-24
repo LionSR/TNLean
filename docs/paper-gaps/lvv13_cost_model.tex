@@ -13,11 +13,11 @@
 
 \title{The Cost Model of the Running Time in Landau, Vazirani and Vidick}
 \author{}
-\date{2026-11-04}
+\date{2026-12-24}
 
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{The source statement}
 
@@ -64,9 +64,34 @@ the gap parameter,\footnote{\leanid{TNLean.MPS.AreaLaw.exists_groundStateProgram
     in \doclink{TNLean/MPS/AreaLaw/GroundStateAlgorithm/QueryProgram/Cost}.} and the number of
 queries is at most the cost.
 
-\section{The restriction}
+\section{Theorem 1 in the declared model}
 
-Three things are declared rather than derived.
+There is a universal constant $K$ such that, for every $d\ge2$, every
+$\varepsilon>0$, every $n\ge2$, every $0<\eta\le1$, every valid oracle and
+every chain with $0\le H_i\le1$, unique ground state $\Gamma$ and gap
+$\varepsilon$, the program outputs a unit matrix product state $\psi$ with
+\begin{align}
+    \lvert\langle\Gamma,\psi\rangle\rvert & \ge1-\eta, &
+    \text{cost}                           & \le\Bigl(\frac n\eta\Bigr)^{c},
+                                          &
+    c                                     & =\exp\Bigl(\frac{K\log^3d}{\varepsilon}\Bigr),
+    \label{eq:lvv13_cost_model_theorem_one}
+\end{align}
+and the same bound for its bond
+dimension.\footnote{\leanid{TNLean.MPS.AreaLaw.exists_theorem_one_exponent_of_valid}
+    in \doclink{TNLean/MPS/AreaLaw/GroundStateAlgorithm/QueryProgram/CostExponent}.}
+The exponent is the $2^{O(\log^3d/\varepsilon)}$ of the source. The
+constant-cut bond has the size printed there, as recorded in the note on the
+constant bond dimension, and every other budget is obtained from it, from the
+length and from the Gaussian filter bounds by sums, products and powers that
+preserve the form $(N+1)^{\exp(O(\log^3d/\varepsilon))}$. The error reduction
+is the Gaussian one, so the program is deterministic and its exponent does not
+involve the ground energy.
+
+\section{The convention}
+
+Theorem~1 is read as a statement about declared costs. Three things are
+declared rather than derived, in the formalization as in the source.
 
 \begin{enumerate}
 \item \emph{The costs.} A query is charged the cost of the textbook
@@ -104,10 +129,7 @@ step at precision $c_\varepsilon/(n\,p(n))$ (lines~669--671): the sweep on the
 padded chain at its fixed precision gives a vector of the final span within
 distance $1/R$ of the ground state, and the energy-overlap lemma turns the
 least energy of the final convex program into overlap at least
-$1-4n/(R^2\varepsilon)$. The exponent $c(d,\varepsilon)=2^{O(\log^3 d/\varepsilon)}$
-of the source is not reproduced: the library's constant-cut bond is the one
-recorded in the note on the constant bond dimension, and the degree $d$ above
-is the degree of the uniform polynomial budgets of the sweep.
+$1-4n/(R^2\varepsilon)$.
 
 The padding also changes how the accuracy enters the running time. At the
 accuracy parameter $R=\max\{1,\lceil\sqrt{4n/(\varepsilon\eta)}\rceil\}$
@@ -122,7 +144,8 @@ does not give one: the final error reduction at precision $\varepsilon'/(np(n))$
 with $p(n)$ of order $1/\eta$ (lines~669--671) applies the decomposition
 (\path{e:decomp}, lines~580--592) with $d^{2\kappa\log(np(n))}\ell$ terms
 and $\kappa=O(1/\varepsilon)$, a number of degree of order
-$\log d/\varepsilon$ in $1/\eta$. The formalized bound has the same form.
+$\log d/\varepsilon$ in $1/\eta$. The bound
+(\ref{eq:lvv13_cost_model_theorem_one}) has the same form.
 
 \section{The sampled route}
 
@@ -145,14 +168,18 @@ matches the published form of Theorem~1 (Nature Physics 2015, Methods),
 whose exponent carries a term of order $\varepsilon_0/\varepsilon$ in
 addition to the preprint's $2^{O(\log^3 d/\varepsilon)}$.
 
-\section{Elimination plan}
+\section{Why the convention is not a missing step}
 
-The declaration of costs is the content of the source's running-time claim
-and is not expected to be eliminated. No restriction on the solver remains:
-on both routes correctness and cost hold for every valid oracle, that is, for
-every optimal solution of the convex programs and every admissible family of
-factors. On the sampled route the required overlap and the polynomial cost hold
-together on one event of probability at least $1-1/(2n^2)$.
+The source proves that polynomially many operations on data of polynomial size
+suffice, and cites the operations themselves as standard. The formalized
+statement proves the same claim, with the operations and their costs written
+out, for every oracle that answers them correctly; no solver of the convex
+programs is preferred, and on the sampled route the overlap and the cost bound
+hold together on one event of probability at least $1-1/(2n^2)$. A theorem
+about an implementation would be a different and stronger result: it would
+need semidefinite programs solved to finite precision, orthonormal bases
+constructed in bounded precision, and an analysis of the resulting errors. None
+of this appears in the source, and the formalization does not claim it.
 
 \bibliographystyle{alpha}
 \bibliography{references}
