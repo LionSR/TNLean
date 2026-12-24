@@ -723,7 +723,7 @@ and $\xi$ is read as the correlation length at $\lambda_2'$.
         MPSTensor.transferMatrix_fixedPointTensor_mul_mul,
         MPSTensor.inner_sqrtWeightLM, MPSTensor.exists_norm_map_polarPosTensor_sub_le}
     \leanok
-    \uses{thm:ldp_positive_part_rate, def:prep_fixed_point_tensor, thm:ldpolar_blocked_transfer}
+    \uses{thm:ldp_positive_part_rate,def:prep_fixed_point_tensor,thm:ldpolar_blocked_transfer}
     Let $A$ be normal in the gauge~(\ref{eq:ldp_normal_gauge}) with correlation
     length $\xi$, and let $0<\gamma<1$. There is $C>0$ such that for all $q$ and
     all $M\ge2$ with $Cy<1$, where $y=M\,e^{-2\gamma q/\xi}$,
@@ -1024,8 +1024,7 @@ Chapter~\ref{ch:local_quantum_circuits}.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:ldp_unitary_implementing_isometry, thm:ldp_sequential_factorization,
-        lem:seqanc_staircase}
+    \uses{thm:ldp_unitary_implementing_isometry,thm:ldp_sequential_factorization,lem:seqanc_staircase}
     The case $D=0$ is trivial. If $d\ge2$ then $D<d^D$. If $d\le1$ and
     $D\ge1$, injectivity of the blocked tensor gives $D^2\le d^q$, which
     forces $d=D=1$. In either case $D\le d^D$, so each bond index can be
@@ -1118,8 +1117,7 @@ Chapter~\ref{ch:local_quantum_circuits}.
         MPSPreparation.exists_isPreparedInDepth_of_norm_eq_one,
         MPSTensor.norm_normalizedMPVState}
     \leanok
-    \uses{thm:ldp_approximating_state_depth, def:ldp_block_isometry_state,
-        lem:ldp_block_isometry_state_overlap, def:qc_local_circuit}
+    \uses{thm:ldp_approximating_state_depth,def:ldp_block_isometry_state,lem:ldp_block_isometry_state_overlap,def:qc_local_circuit}
     There is $C$, depending only on $d$ and $D$, such that for every tensor $A$
     and every $N\ge3D$ for which the $N$-site blocked tensor is injective and
     $\ket{\phi_N(A)}\neq0$, the normalized state $\ket{\phi_N}$ is prepared
@@ -1161,13 +1159,7 @@ Chapter~\ref{ch:local_quantum_circuits}.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{thm:normalized_primitive_gauge, lem:ldp_normalized_state_rescaling,
-        thm:ldp_block_approximation_error, thm:ldp_approximating_state_depth,
-        thm:ldp_short_chain_preparation, lem:ldp_periodic_state_nonzero,
-        lem:ldp_block_isometry_state_overlap, thm:wordspan_blk_inj_succ,
-        lem:isNBlkInjective_iff_blockTensor_isInjective, thm:gauge_invariance_normal,
-        thm:normality_rescaling_invariance, thm:is_normal_tensor_of_is_normal_left_canonical,
-        thm:eigenvalue_bound, thm:primitive_fixed_point_trace_normalization}
+    \uses{thm:normalized_primitive_gauge,lem:ldp_normalized_state_rescaling,thm:ldp_block_approximation_error,thm:ldp_approximating_state_depth,thm:ldp_short_chain_preparation,lem:ldp_periodic_state_nonzero,lem:ldp_block_isometry_state_overlap,thm:wordspan_blk_inj_succ,lem:isNBlkInjective_iff_blockTensor_isInjective,thm:gauge_invariance_normal,thm:normality_rescaling_invariance,thm:is_normal_tensor_of_is_normal_left_canonical,thm:eigenvalue_bound,thm:primitive_fixed_point_trace_normalization}
     Bringing $A$ into the gauge~(\ref{eq:ldp_normal_gauge}) as in the proof of
     Lemma~\ref{thm:ldp_depth_upper_bound_divisible} gives a fixed point $\sigma$,
     a bound $t<1$ on the moduli of the eigenvalues other than $1$, and
@@ -1276,7 +1268,7 @@ Chapter~\ref{ch:local_quantum_circuits}.
 \end{corollary}
 \begin{proof}
     \leanok
-    \uses{thm:ldp_depth_upper_bound, lem:ldp_periodic_state_nonzero, lem:ldp_error_triangle}
+    \uses{thm:ldp_depth_upper_bound,lem:ldp_periodic_state_nonzero,lem:ldp_error_triangle}
     By Theorem~\ref{thm:ldp_depth_upper_bound} with error $\varepsilon/4$ and
     Theorem~\cite[``Preparation from a product basis vector'']{QICLean2026Blueprint}, there are local circuits $U_A$,
     $U_B$ and unit vectors $\psi_A=aU_A\ket{0\cdots0}$,
@@ -1418,7 +1410,7 @@ case of Theorem~\ref{thm:ldp_depth_upper_bound}
     \label{lem:ldp_normal_gap}
     \lean{MPSTensor.exists_eigenvalue_norm_le_of_isNormal}
     \leanok
-    \uses{thm:is_normal_tensor_of_is_normal_left_canonical, thm:eigenvalue_bound}
+    \uses{thm:is_normal_tensor_of_is_normal_left_canonical,thm:eigenvalue_bound}
     For a normal left-canonical tensor $A$ with $D\geq1$ there is $0<t<1$
     bounding the moduli of the eigenvalues other than $1$ of $\E_A$.
 \end{lemma}
@@ -1463,10 +1455,7 @@ case of Theorem~\ref{thm:ldp_depth_upper_bound}
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:normalized_primitive_gauge, thm:ldp_depth_upper_bound_slope,
-        lem:ldp_depth_log_window, lem:ldp_normal_gap, thm:normality_rescaling_invariance,
-        thm:gauge_invariance_normal, thm:is_normal_tensor_of_is_normal_left_canonical,
-        thm:eigenvalue_bound, thm:primitive_fixed_point_trace_normalization}
+    \uses{thm:normalized_primitive_gauge,thm:ldp_depth_upper_bound_slope,lem:ldp_depth_log_window,lem:ldp_normal_gap,thm:normality_rescaling_invariance,thm:gauge_invariance_normal,thm:is_normal_tensor_of_is_normal_left_canonical,thm:eigenvalue_bound,thm:primitive_fixed_point_trace_normalization}
     A gauge transformation and a rescaling bring $A$ into the
     gauge~(\ref{eq:ldp_normal_gauge}) by
     Lemma~\ref{thm:normalized_primitive_gauge}, and the positive definite
@@ -1760,10 +1749,7 @@ $A$ along $w$.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{def:transfer_map, lem:ldp_observable_transfer_products,
-        lem:ldp_observable_transfer_surjective, lem:ldp_two_window_trace,
-        lem:ldp_hermitian_observables, lem:ldp_finite_size_correction,
-        thm:wielandt_proposition_three}
+    \uses{def:transfer_map,lem:ldp_observable_transfer_products,lem:ldp_observable_transfer_surjective,lem:ldp_two_window_trace,lem:ldp_hermitian_observables,lem:ldp_finite_size_correction,thm:wielandt_proposition_three}
     With the inserted transfer maps $\E_X$ defined before
     Lemma~\ref{lem:ldp_observable_transfer_surjective}, and for operators
     $X,Y$ on consecutive blocks,
@@ -1911,8 +1897,7 @@ $A$ along $w$.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{thm:ldp_decaying_correlations, thm:wielandt_proposition_three, lem:ldp_window_averages,
-        thm:ldp_depth_lower_bound_gauge, lem:ldp_normal_gauge_reduction}
+    \uses{thm:ldp_decaying_correlations,thm:wielandt_proposition_three,lem:ldp_window_averages,thm:ldp_depth_lower_bound_gauge,lem:ldp_normal_gauge_reduction}
     We may assume that $A$ is in the gauge (\ref{eq:ldp_normal_gauge}). Since
     $A$ is normal, $\E_A$ is strongly irreducible
     (Lemma~\ref{thm:wielandt_proposition_three}), so its spectral radius
@@ -2066,7 +2051,7 @@ $A$ along $w$.
         MPSTensor.exists_norm_sub_inner_smul_add_le_div_sqrt,
         MPSPreparation.isGraphSeparated_window}
     \leanok
-    \uses{lem:ldp_two_window_trace, lem:ldp_finite_size_correction}
+    \uses{lem:ldp_two_window_trace,lem:ldp_finite_size_correction}
     Let $A$ be in the gauge (\ref{eq:ldp_normal_gauge}), with the products of
     $L$ matrices spanning $\MN{D}$, and let $\lvert\lambda_2\rvert<r<1$ and
     $M\ge0$. For an operator $X$ on $(\C^d)^{\otimes w}$ let $X^{(k)}$ act on
@@ -2147,7 +2132,7 @@ $A$ along $w$.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:ldp_decaying_correlations, lem:ldp_window_averages}
+    \uses{thm:ldp_decaying_correlations,lem:ldp_window_averages}
     Part (1) is the argument of the proof of
     Theorem~\ref{thm:ldp_depth_lower_bound} from its second paragraph on, with $s'\le s_0+2T+L+2$,
     $\Delta\le(s_0+2L+4)(T+1)$ and $n\ge N/(2\Delta)$. Squaring

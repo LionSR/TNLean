@@ -36,11 +36,6 @@ noncomputable def finalScannerAdmissibilityThreshold (Cr : ℝ) : ℕ :=
     (max (roundedLogRadiusThreshold Cr Exponents.scannerKappa 2 1)
       (sourceBandCountThreshold Exponents.scannerEll Exponents.scannerMu))
 
-/-- The final scanner admissibility threshold is at least `2`. -/
-theorem two_le_finalScannerAdmissibilityThreshold (Cr : ℝ) :
-    2 ≤ finalScannerAdmissibilityThreshold Cr :=
-  le_trans (by simp [roundedLogRadiusThreshold]) ((le_max_left _ _).trans (le_max_right _ _))
-
 /-- All final rounded scanner scale inequalities hold, including the doubled radius needed
 for source truncation, at every `n` from the explicit threshold
 `finalScannerAdmissibilityThreshold Cr` on. Source: `08-scanner.tex`, lines 32--58 and
@@ -71,20 +66,5 @@ theorem finalScanner_admissibility_of_threshold_le {Cr : ℝ} (hCr : 0 ≤ Cr) {
   refine ⟨?_, hscale.2.2.1, hscale.2.2.2.1, hband, hscale.2.2.2.2⟩
   exact_mod_cast hradius.trans
     (Nat.le_ceil ((n : ℝ) ^ (Exponents.scannerKappa : ℝ)))
-
-/-- Every fixed nonnegative radius coefficient admits one threshold at which
-all final rounded scanner scale inequalities hold, including the doubled
-radius needed for source truncation. The band count is natural-number
-division throughout. Source: `08-scanner.tex`, lines 32--58 and 839--867. -/
-theorem exists_finalScanner_admissibility {Cr : ℝ} (hCr : 0 ≤ Cr) :
-    ∃ N : ℕ, 2 ≤ N ∧ ∀ n : ℕ, N ≤ n →
-      let L := ⌊(n : ℝ) ^ (1 - (Exponents.scannerEll : ℝ))⌋₊
-      let m := ⌊(n : ℝ) ^ (Exponents.scannerMu : ℝ)⌋₊
-      let D := ⌈(n : ℝ) ^ (Exponents.scannerKappa : ℝ)⌉₊
-      let K := L / (8 * m)
-      2 * roundedLogRadius Cr n ≤ D ∧ 1 ≤ D ∧ 4 * D ≤ m ∧
-        1 ≤ K ∧ 8 * K * m ≤ L :=
-  ⟨_, two_le_finalScannerAdmissibilityThreshold Cr,
-    fun _ => finalScanner_admissibility_of_threshold_le hCr⟩
 
 end TNLean.PEPS.AreaLaw.Scan

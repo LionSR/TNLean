@@ -43,7 +43,6 @@ Lemma~\ref{thm:cluster_stabilizer_unique_gs} characterizes the unique
 periodic stabilizer ground state for $N\ge3$ via the gauge-equivalent
 representative.
 
-
 \begin{lemma}[Controlled-$Z$ construction of the cluster state]\label{thm:cluster_cz_construction}
     \lean{MPSTensor.clusterTensorRMP_mpv_eq_clusterCZRing,
         MPSTensor.clusterCZRing, MPSTensor.plusProductState,
@@ -331,7 +330,7 @@ representative.
 \begin{lemma}[The cluster-state $\Z_2 \times \Z_2$ phase is non-trivial]\label{thm:cluster_nontrivial_spt}
     \lean{MPSTensor.cluster_isNontrivialSPT}
     \leanok
-    \uses{def:nontrivial_class, lem:cluster_comm_phase_neg_one}
+    \uses{def:nontrivial_class,lem:cluster_comm_phase_neg_one}
     The cluster-state factor system (Lemma~\ref{thm:cluster_omega_cocycle}),
     built from the anticommuting gauges $\sigma_z$ and $\sigma_x$
     (Lemma~\ref{thm:cluster_gauge_anticomm}), is not a coboundary: its

@@ -166,10 +166,10 @@ theorem boxImprovementConstant_pos {q : ℕ} (hq : 1 ≤ q) (R : ℕ) {e₀ : �
     (add_nonneg (mul_nonneg (by norm_num) hCout) (mul_nonneg (sq_nonneg _) hlq)) one_pos
 
 open Classical in
-/-- The physical one-step improvement of
-`exists_uniform_boxEntropy_improvement` at the named truncation
-constant `latticeTruncationRadiusConstant R J Δ 2` (target-size coefficient `1`), which depends
-only on `R, J, Δ`. Source: `08-scanner.tex`, lines 693--796. -/
+/-- **One physical bootstrap step.** A safe-box power bound at exponent `e ≤ e₀` improves to
+exponent `(1 - ℓ) e`, uniformly in the current exponent and the safety parameter, at the named
+truncation constant `latticeTruncationRadiusConstant R J Δ 2` (target-size coefficient `1`), which
+depends only on `R, J, Δ`. Source: `08-scanner.tex`, lines 693--796. -/
 theorem uniform_boxEntropy_improvement_explicit
     (q R : ℕ) (hq : 1 ≤ q) {J Δ e₀ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ)
     (he₀ : (Exponents.boxError : ℝ) < e₀) (he₀₁ : e₀ < 1)
@@ -263,27 +263,6 @@ theorem uniform_boxEntropy_improvement_explicit
         (mul_le_mul_of_nonneg_right hbase (Real.rpow_nonneg (Nat.cast_nonneg Q.size) _)) hCout
     _ = Crect * (Q.size : ℝ) ^ (1 + (1 - BootstrapParameters.ell e₀) * e) := by
       dsimp only [Crect]; ring
-
-open Classical in
-/-- The genuine physical one-step improvement, uniformly in the current
-exponent and safety parameter. Its input is only the current safe-box power;
-its output has exponent multiplied by the single fixed bootstrap contraction.
-All coefficients precede every finite domain, state, cut and rectangle in the
-literal box supremum. Source: `08-scanner.tex`, lines 693--796. -/
-theorem exists_uniform_boxEntropy_improvement
-    (q R : ℕ) (hq : 1 ≤ q) {J Δ e₀ Cbox : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ)
-    (he₀ : (Exponents.boxError : ℝ) < e₀) (he₀₁ : e₀ < 1) (hCbox : 0 ≤ Cbox) :
-    ∃ C : ℝ, 0 < C ∧
-      ∀ e : ℝ, (Exponents.boxError : ℝ) < e → e ≤ e₀ →
-      ∀ D₀ : ℕ, 1 ≤ D₀ →
-        (∀ r : ℕ, 1 ≤ r → boxEntropy q R J Δ D₀ r ≤ Cbox * (r : ℝ) ^ (1 + e)) →
-        ∀ r : ℕ, 1 ≤ r → boxEntropy q R J Δ D₀ r ≤
-          C * (r : ℝ) ^ (1 + (1 - BootstrapParameters.ell e₀) * e) := by
-  obtain ⟨ct, Cent, eent, Cen, een, hct, htransport⟩ :=
-    CollarScan.exists_finiteFamilyTransportBound
-  let Ctr := latticeTruncationRadiusConstant R J Δ 2
-  exact ⟨_, boxImprovementConstant_pos hq R _ he₀₁ J Δ Ctr ct Cent eent Cen een hCbox,
-    uniform_boxEntropy_improvement_explicit q R hq hJ hΔ he₀ he₀₁ hct htransport Cbox hCbox⟩
 
 /-- The safe-box constant `C_box` of Proposition 9.5 from an initial safe-box bound
 `C₀ r^(1 + e₀)`: the bootstrap constant `boxBootstrapConstant (log q) G (fun _ ↦ 1) C₀ m`
@@ -541,7 +520,6 @@ theorem boxEntropy_power_le_of_succ_clearance
         mul_le_mul_of_nonneg_right (by exact_mod_cast hcard)
           (mul_nonneg hC (Real.rpow_nonneg (Nat.cast_nonneg _) _))
       _ = 4 * C * (Q.size : ℝ) ^ p := by ring
-
 
 end TNLean.PEPS.AreaLaw
 

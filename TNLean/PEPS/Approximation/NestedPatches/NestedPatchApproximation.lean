@@ -227,47 +227,4 @@ theorem SquareEntropyAreaLawAt.uniform_nestedPatch_cylinders
       (patchFilterExponent_le_half q J Δ) (mul_patchFilterExponent_sq_le hJ.le hΔ.le)
       L h hh hhJ E₀ Ω hΩ hgap hspan center u b hu hb)
 
-open Classical in
-/-- The original square entropy area law gives a sum of nested regional cylinders
-with polynomially bounded inside dimensions. The exponent is chosen before the
-lattice, Hamiltonian, ground vector, center, and admissible radius. It is
-`nestedPatchRadiusExponent q J Δ B₀ p C_A` for an area-law constant `C_A`, as in
-`SquareEntropyAreaLawAt.uniform_nestedPatch_cylinders`.
-
-This is the large-radius intermediate assertion of the polynomial-PEPS
-manuscript, Proposition 4.1, `03-patches.tex`, lines 484–563, especially
-`eq:patch-distance-to-cylinders`, revision
-`adc7f1241b42e322a6451854ab7e4b4c146bf78a`. The upstream area-law premise is
-explicit; this statement alone is not an unconditional proof of Proposition 4.1. -/
-theorem SquareEntropyAreaLaw.exists_uniform_nestedPatch_cylinders
-    (harea : SquareEntropyAreaLaw) {q : ℕ} (hq : 2 ≤ q)
-    {J Δ : ℝ} (hJ : 0 < J) (hΔ : 0 < Δ)
-    {B₀ p : ℝ} (hB₀ : 0 < B₀) (hp : 0 < p) :
-    ∃ R₀ : ℝ, 0 < R₀ ∧
-      ∀ (L : ℕ), 2 ≤ L →
-        ∀ (h : SquareInteraction L q) (_ : h.hamiltonian.IsHermitian) (_ : ∀ i, ‖h.term i‖ ≤ J)
-            (E₀ : ℝ) (Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))),
-          ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-          groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-          ∀ (center : ℝ × ℝ) (u : ℝ), 4 ≤ u → u ≤ B₀ * Real.log L →
-            let Λ := ManyBody.rectangularDomain L L
-            letI : LinearOrder ↥Λ :=
-              (Fintype.equivFin ↥Λ).linearOrder
-            let m := ManyBody.nestedPatchCount u
-            let regions : Fin m → Finset ↥Λ :=
-              fun j ↦ ManyBody.nestedPatch Λ center u j.val
-            let Ωᵤ := ManyBody.rectangleAreaLawState Ω
-            ∃ (S : (j : Fin m) → Submodule ℂ ((regions j → Fin q) → ℂ))
-              (v : EuclideanSpace ℂ
-                ((v : ↥Λ) → Fin q)),
-              (∀ j, (Module.finrank ℂ (S j) : ℝ) ≤ (L : ℝ) ^ R₀) ∧
-              (v : (((v : ↥Λ) → Fin q) → ℂ)) ∈
-                (⨆ j, dependentRegionCylinder
-                  (Out := fun _ : ↥Λ ↦ Fin q) (regions j) (S j)) ∧
-              ‖Ωᵤ - v‖ ≤ (L : ℝ) ^ (-p) := by
-  obtain ⟨C_A, hA⟩ := harea.exists_squareEntropyAreaLawAt hq hJ hΔ
-  exact ⟨nestedPatchRadiusExponent q J Δ B₀ p C_A,
-    nestedPatchRadiusExponent_pos C_A (by omega) hJ hΔ hB₀.le hp.le,
-    hA.uniform_nestedPatch_cylinders hq hJ hΔ hB₀ hp⟩
-
 end TNLean.PEPS.Approximation

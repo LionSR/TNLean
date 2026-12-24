@@ -696,7 +696,7 @@ relation between word traces has nonnegative integer coefficients.
     \label{def:mposym_integer_nimrep}
     \lean{MPOTensor.integerNIMRepMatrix, MPOTensor.integerNIMRepEval}
     \leanok
-    \uses{def:fusion_character_nimrep, def:mposym_integer_fusion}
+    \uses{def:fusion_character_nimrep,def:mposym_integer_fusion}
     The integer action matrix associated to multiplicities is
     $\rho_a(y,x)=M_{a,x}^y$, with the output block as row and the input
     block as column. Its additive extension sends $u$ to $\sum_a u_a\rho_a$.
@@ -826,7 +826,7 @@ $N$-th power of one phase.
 
 \begin{proof}
     \leanok
-    \uses{thm:asym_unblocked_coefficients, cor:asym_action_tensors}
+    \uses{thm:asym_unblocked_coefficients,cor:asym_action_tensors}
     By Corollary~\ref{cor:asym_action_tensors} the left-hand side is the
     periodic vector of the tensor $T\cdot A$. Lemma~\ref{thm:asym_unblocked_coefficients},
     applied to $T\cdot A$ and the single normal target $B$, gives nonzero
@@ -1325,7 +1325,7 @@ fusion ring.
         MPOTensor.FusionRing.eq_sum_basis,
         MPOTensor.IsFusionRing.integerFusionRing}
     \leanok
-    \uses{def:mposym_integer_fusion, def:mposym_fusion_ring}
+    \uses{def:mposym_integer_fusion,def:mposym_fusion_ring}
     For fusion data on a finite label set $I$ as in
     Definition~\ref{def:mposym_fusion_ring}, the associated integer ring
     has underlying additive group $\Z^{(I)}$, the convolution product, and
@@ -1346,8 +1346,7 @@ fusion ring.
         MPOTensor.FusionRing.regularHom_basis,
         MPOTensor.FusionRing.regularHom_injective}
     \leanok
-    \uses{def:mposym_fusion_ring, def:mposym_integer_based_ring,
-        thm:mposym_integer_fusion_eval, thm:mposym_integer_nimrep}
+    \uses{def:mposym_fusion_ring,def:mposym_integer_based_ring,thm:mposym_integer_fusion_eval,thm:mposym_integer_nimrep}
     The regular action has matrices $L_a(c,b)=N_{ab}^c$.
     Its integer extension $L_u$ satisfies $L_u(c,e)=u_c$ and is therefore
     injective. Convolution is associative and $[e]$ is its two-sided unit,
@@ -1375,8 +1374,7 @@ fusion ring.
         MPOTensor.FusionRing.characterHom,
         MPOTensor.FusionRing.characterHom_basis}
     \leanok
-    \uses{def:mposym_integer_based_ring,
-        thm:mposym_integer_fusion_eval, thm:mposym_integer_nimrep}
+    \uses{def:mposym_integer_based_ring,thm:mposym_integer_fusion_eval,thm:mposym_integer_nimrep}
     A family $f_a$ in a unital ring $R$ with $f_e=1$ and
     $f_af_b=\sum_cN_{ab}^cf_c$ extends to a unital ring homomorphism
     $\Z^{(I)}\to R$ by $u\mapsto\sum_au_af_a$.

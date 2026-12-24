@@ -21,8 +21,7 @@ raw owners and tags are read through the party map of the repainting.
 * `treatedGuide`, `treatedFrame` : this guide and its frame;
 * `pointTreatment_hasSourceBoundedChange_of_le` : adding or removing one marked corner of `S` is
   a bounded change of the frame whose participants the repainting uses, with the bounds of the
-  small-patch rewrites, for every mesh ratio `ν ≤ pointTreatmentRatio ε₀ = min(ε₀, 1) / 20000`;
-  `exists_pointTreatment_hasSourceBoundedChange` states this with an existential threshold.
+  small-patch rewrites, for every mesh ratio `ν ≤ pointTreatmentRatio ε₀ = min(ε₀, 1) / 20000`.
 
 ## References
 
@@ -284,36 +283,5 @@ theorem pointTreatment_hasSourceBoundedChange_of_le {ε₀ : ℝ} (hε : 0 < ε�
     P hΩ hL hr hu hdM hdM' hC hC' hcc hb hb53
   exact ⟨w, ⟨h₁, fun γ => (h₂ γ).trans (coe_blockParties_subset_eventUses R done), h₃, h₄, h₅⟩,
     h₆⟩
-
-/-- **A point treatment as a change of a sheet.** Fix `0 < ε₀ ≤ 1/16`. There is a threshold
-`ν' > 0` such that for every mesh ratio `0 < ν ≤ ν'` the conclusion of
-`pointTreatment_hasSourceBoundedChange_of_le` holds; the threshold
-`ν' = pointTreatmentRatio ε₀` serves.
-
-Polynomial-PEPS manuscript, `06-geometry.tex`, lines 328–339, 481–505, 559–570 and 572–596. -/
-theorem exists_pointTreatment_hasSourceBoundedChange {ε₀ : ℝ} (hε : 0 < ε₀)
-    (hε₀ : ε₀ ≤ 1 / 16) :
-    ∃ ν' > 0, ∀ ν : ℝ, 0 < ν → ν ≤ ν' → ∀ {k : ℕ} {K₀ a D B₀ : ℝ},
-      ∀ hc : IsProtocolConstants K₀ ε₀ ν a D B₀, ∀ {L q : ℕ} [NeZero q]
-          {Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))}
-      {C c : ℝ}, ∀ hL : 2 ≤ L, ‖Ω‖ = 1 →
-      ∀ (P : AdaptivePatchSupply (cellCenterPos L) Ω B₀ C c 60 L) (rank : GuideLabel → ℕ)
-        (R : RepaintedSquare k), K₀ * (D * Real.log L) < (2 : ℝ) ^ (R.val.1 : ℕ) →
-      ∀ (done : Set (ℤ × ℤ)) {g : ℝ × ℝ → GuideLabel},
-        (blockBaseline (n := (2 : ℝ) ^ (R.val.1 : ℕ)) (by positivity)
-          (protocolLevelLabels k R.val.1 done) R.val.index
-          (newParty Sum.inl R.val.1 R.val.index)).IsUnmodifiedGuide g →
-      ∀ {M M' : Finset (ℤ × ℤ)} (Q₀ : ℤ × ℤ), IsBlockCornerOf R.val.index Q₀ →
-        (∀ Q, Q ≠ Q₀ → (Q ∈ M ↔ Q ∈ M')) → ∀ L₀ : GuideLabel,
-        (L₀ = newParty Sum.inl R.val.1 R.val.index ∨
-          ∃ R' ∈ blockWindow 1, L₀ = protocolLevelLabels k R.val.1 done (R' + R.val.index)) →
-      ∀ {C' c' : ℕ}, C ≤ C' → 1 ≤ C' → c ≤ c' →
-      HasFrameChange Ω (treatedFrame (q := q) P rank R (hc.treatedRadius_bounds hL) M L₀ g)
-        (treatedFrame (q := q) P rank R (hc.treatedRadius_bounds hL)
-          M' L₀ g) {p | EventUses (.inl R.val) p}
-        (2 * protocolPatchBound ε₀ ν) (rewriteGateBound C' c' (protocolPatchBound ε₀ ν) L)
-        (2 * protocolPatchBound ε₀ ν) ((2 * protocolPatchBound ε₀ ν + 1) * ((L : ℝ) ^ 20)⁻¹) :=
-  ⟨pointTreatmentRatio ε₀, pointTreatmentRatio_pos hε,
-    pointTreatment_hasSourceBoundedChange_of_le hε hε₀⟩
 
 end TNLean.PEPS.Approximation

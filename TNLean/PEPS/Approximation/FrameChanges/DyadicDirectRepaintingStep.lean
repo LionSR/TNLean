@@ -13,13 +13,13 @@ public import TNLean.PEPS.Approximation.Guides.DyadicReadingFootprints
 /-!
 # The direct repainting of a square as one gate
 
-Combining the plane conditions of the direct repainting
-(`exists_directRepainting_planeConditions`) with the small-patch rewrite between frames of guides
-as one gate (`GuideFrameRewrite.PlaneConditions.exists_originalCircuit`): the direct repainting of
-a block, from the frame of the old reading with holes at `V` to the frame of the new reading with
+Combining the plane conditions of the direct repainting (`exists_directRepainting_planeConditions`)
+with the small-patch rewrite between frames of guides as one gate
+(`GuideFrameRewrite.PlaneConditions.exists_originalCircuit_isSourceBounded`): the direct repainting
+of a block, from the frame of the old reading with holes at `V` to the frame of the new reading with
 holes at `V'`, is an original circuit with at most one nonprivate gate whose participants are
-parties of labels of the nine blocks around the repainted block, with reference-vector error at
-most `(2b + 1) L^{-20}` (`directRepainting_step`).
+parties of labels of the nine blocks around the repainted block, with reference-vector error at most
+`(2b + 1) L^{-20}` (`directRepainting_step`).
 
 ## Main results
 
@@ -42,17 +42,13 @@ This file derives it at the protocol's radii, the hole radius `h_n = ε₀ min(n
 radius `u = ν n / 2`, so that `2 u = ν n`, and combines it with the separations of the protocol
 (`ProtocolSeparations`):
 
-* `IsDirectRepaintingRatio K₀ ε₀ ν` states the conclusion of
-  `exists_directRepainting_footprintRatio_reading` with the ratio `ν`; every
+* `IsDirectRepaintingRatio K₀ ε₀ ν` states that the ratio `ν` gives the two-owner condition of the
+  readings at every direct repainting; every
   `ν ≤ directRepaintingRatio K₀ ε₀ = min(ε₀ / max(K₀, 1), 1) / 4` satisfies it
   (`isDirectRepaintingRatio_of_le`), since three labels of a block guide near a footprint meet at
   a grid corner within twice the footprint radius, which is less than the hole radius
   (`IsDisplacedReading.hasTwoOwnerFootprints_blockGuide`); this explicit value replaces the
   compactness minimum of the source;
-* hence every sufficiently small `ν > 0` satisfies it (`exists_isDirectRepaintingRatio`), a
-  smallness condition on `ν` given `K₀` and `ε₀` of the kind met by `exists_isProtocolConstants`,
-  so constants in the source's order exist with this property
-  (`exists_isProtocolConstants_isDirectRepaintingRatio`);
 * it gives the two-owner hypotheses of the direct repainting
   (`IsDirectRepaintingRatio.hasTwoOwnerFootprints`);
 * hence the direct repainting is one gate with the patch bound `b = protocolPatchBound ε₀ ν`,
@@ -150,8 +146,8 @@ patches. There is a set of at most `18` parties, those of the labels of the nine
 and an original circuit from the registers of the frame of `g` with holes at
 `V` to those of the frame of `g'` with holes at `V'`, with at most one nonprivate gate, all
 participants in that set, expansion bounds as in
-`GuideFrameRewrite.PlaneConditions.exists_originalCircuit`, and reference-vector error at most
-`(2b + 1) L^{-20}`.
+`GuideFrameRewrite.PlaneConditions.exists_originalCircuit_isSourceBounded`, and
+reference-vector error at most `(2b + 1) L^{-20}`.
 
 Polynomial-PEPS manuscript, `06-geometry.tex`, lines 507–527 and 574–583; Lemma 6.3
 `lem:small-rewrite`, `05-frames.tex`, lines 188–218. -/
@@ -267,42 +263,6 @@ theorem isDirectRepaintingRatio_of_le (K₀ : ℝ) {ε₀ ν : ℝ} (hε : 0 < �
     linarith [dist_triangle c w (blockCorner n Q)]
   · nlinarith
   · nlinarith
-
-/-- **The direct repaintings at the explicit mesh ratio.** The ratio `directRepaintingRatio K₀ ε₀`
-is admissible for the direct repaintings.
-
-Polynomial-PEPS manuscript, `06-geometry.tex`, lines 447–479, 507–527 and 559–563. -/
-theorem isDirectRepaintingRatio_directRepaintingRatio (K₀ : ℝ) {ε₀ : ℝ} (hε : 0 < ε₀) :
-    IsDirectRepaintingRatio K₀ ε₀ (directRepaintingRatio K₀ ε₀) :=
-  isDirectRepaintingRatio_of_le K₀ hε le_rfl
-
-/-- **Every sufficiently small ratio is admissible.** For `ε₀ > 0` and any `K₀` there is `ν' > 0`
-such that every `ν ∈ (0, ν']` is an admissible ratio for the direct repaintings: the ratio of the
-compactness observation, since the two-owner condition survives shrinking the footprint. The
-threshold `ν' = directRepaintingRatio K₀ ε₀` serves (`isDirectRepaintingRatio_of_le`).
-
-Polynomial-PEPS manuscript, `06-geometry.tex`, lines 464–479, 520–525 and 559–563. -/
-theorem exists_isDirectRepaintingRatio (K₀ : ℝ) {ε₀ : ℝ} (hε : 0 < ε₀) :
-    ∃ ν' > 0, ∀ ν, 0 < ν → ν ≤ ν' → IsDirectRepaintingRatio K₀ ε₀ ν :=
-  ⟨directRepaintingRatio K₀ ε₀, directRepaintingRatio_pos K₀ hε,
-    fun _ _ hle => isDirectRepaintingRatio_of_le K₀ hε hle⟩
-
-/-- **Constants in the source's order with an admissible ratio.** The constants of the protocol
-can be chosen in the source's order so that the mesh parameter `ν` is also an admissible ratio
-for the direct repaintings.
-
-Polynomial-PEPS manuscript, `06-geometry.tex`, lines 559–570. -/
-theorem exists_isProtocolConstants_isDirectRepaintingRatio :
-    ∃ K₀ ε₀ ν a D B₀, IsProtocolConstants K₀ ε₀ ν a D B₀ ∧ IsDirectRepaintingRatio K₀ ε₀ ν := by
-  obtain ⟨K₀, ε₀, ν, a, D, B₀, hc, -, -, hν, -⟩ :=
-    exists_isProtocolConstants (fun _ => True) (fun _ _ => True)
-      (fun K₀ ε₀ ν => IsDirectRepaintingRatio K₀ ε₀ ν) (fun _ _ _ _ => True)
-      (fun _ _ _ _ _ => True) (fun _ _ _ _ _ _ => True) ⟨0, fun _ _ => trivial⟩
-      (fun _ => ⟨1, one_pos, fun _ _ _ => trivial⟩)
-      (fun K₀ _ hε => exists_isDirectRepaintingRatio K₀ hε)
-      (fun _ _ _ _ _ => ⟨1, one_pos, fun _ _ _ => trivial⟩)
-      (fun _ _ _ _ _ => ⟨1, one_pos, trivial⟩) (fun _ _ _ _ _ => ⟨0, fun _ _ => trivial⟩)
-  exact ⟨K₀, ε₀, ν, a, D, B₀, hc, hν⟩
 
 /-- **The two-owner condition of a direct repainting.** For an admissible ratio `ν`, a level
 `0 < n ≤ K₀ t` and a reading `g` after a generic displacement of a guide uniform on the

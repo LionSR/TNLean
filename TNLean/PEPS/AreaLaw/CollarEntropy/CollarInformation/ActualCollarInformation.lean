@@ -81,56 +81,6 @@ private theorem band_average_le {K : ℕ} (hK : 0 < K) {J : Type*} [Fintype J]
       ring
 
 open Classical in
-/-- The literal completed or pre-charge terminal expression equals the two
-far-side mutual informations. No selected state or probability law is chosen.
-Source: `08-scanner.tex`, lines 900--905. -/
-theorem terminalPartition_collar_entropy_identity
-    {I : Type} [Fintype I] [LinearOrder I] {Λ T : Finset (ℤ × ℤ)} {q : ℕ}
-    (hT : T.Nonempty) (S : CollarScan ↥Λ I)
-    (hdepth : S.depth = fun x ↦ ManyBody.ambientDepth T hT x.val)
-    (H L : ℕ) (hL : 8 * S.K * S.m ≤ L) (Ωt : EuclideanSpace ℂ (↥Λ → Fin q))
-    (j : terminalFamily S.K S.m S.M H) (g : Fin S.K) :
-    let X := S.A.filter fun x ↦ x.val ∈ T
-    let σ := terminalPartition S H j g
-    let Q := receiving σ false
-    let Y := middle σ
-    let V := receiving σ true
-    let gpre := ManyBody.regionEntropy Ωt Q + ManyBody.regionEntropy Ωt (Q ∪ Y)ᶜ -
-      ManyBody.regionEntropy Ωt Y
-    let gpost := ManyBody.regionEntropy Ωt (positiveNear S.depth σ) +
-      ManyBody.regionEntropy Ωt (positiveNearMiddle S.depth σ) - ManyBody.regionEntropy Ωt Y
-    2 * ManyBody.regionEntropy Ωt X + gpre - gpost =
-      ManyBody.regionMutualInformation Ωt X V +
-        ManyBody.regionMutualInformation Ωt X (Y ∪ V) := by
-  classical
-  intro X σ Q Y V gpre gpost
-  let β := fun _ : ↥Λ ↦ Fin q
-  obtain ⟨hnear, hUYeq, hfar, hXU, hXY, hXV, hUY, hUV, hYV, hcover, _⟩ :=
-    terminalPartition_collar_geometry hT S hdepth H L hL j g
-  change Q = X ∪ positiveNear S.depth σ at hnear
-  change positiveNear S.depth σ ∪ Y = positiveNearMiddle S.depth σ at hUYeq
-  change V = (Q ∪ Y)ᶜ at hfar
-  have hpre : ManyBody.collarPreQuantity β Ωt X (positiveNear S.depth σ) Y V =
-      gpre := by
-    change ManyBody.regionEntropy Ωt (X ∪ positiveNear S.depth σ) +
-      ManyBody.regionEntropy Ωt V - ManyBody.regionEntropy Ωt Y =
-      ManyBody.regionEntropy Ωt Q + ManyBody.regionEntropy Ωt (Q ∪ Y)ᶜ -
-        ManyBody.regionEntropy Ωt Y
-    rw [← hnear, hfar]
-  have hpost : ManyBody.collarPostQuantity β Ωt (positiveNear S.depth σ) Y =
-      gpost := by
-    unfold ManyBody.collarPostQuantity
-    rw [hUYeq]
-  have hid : 2 * ManyBody.regionEntropy Ωt X +
-      (ManyBody.collarPreQuantity β Ωt X (positiveNear S.depth σ) Y V -
-        ManyBody.collarPostQuantity β Ωt (positiveNear S.depth σ) Y) =
-      ManyBody.regionMutualInformation Ωt X V +
-        ManyBody.regionMutualInformation Ωt X (Y ∪ V) :=
-    ManyBody.collarLeaf_regionEntropy_identity β Ωt hXU hXY hXV hUY hUV hYV hcover
-  rw [hpre, hpost] at hid
-  simpa only [sub_eq_add_neg, add_assoc] using hid
-
-open Classical in
 /-- The exact terminal-tree and band average bounds twice the mutual
 information with the outside of the same physical truncation set. The tree
 is supplied unchanged; in the selected application it is the mapped actual

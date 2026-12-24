@@ -47,13 +47,12 @@
     For $q,R\in\mathbb N$ and $J,\Delta\in\mathbb R$, let $(C,N)=(C(q,R,J,\Delta),N(q,R,J,\Delta))$ from Definition~\ref{def:peps_closed_collar_constants} and $(C_a,N_a)=(C_a(q,R,J,\Delta,C),N_a(q,R,J,\Delta,C))$ from Definition~\ref{def:peps_collar_amplification_constants}. Let $C_{\rm cell}(q,R,J,\Delta,c)$ and $K_{\rm cell}(q,R,J,\Delta,c)$ be the cell constants of Definition~\ref{def:peps_cell_information_constants} at $(24,N,C_a,N_a)$, and let $L_{\rm ang}(q,J,\Delta,a,A_0,m_0,p)$ be the angular threshold of Definition~\ref{def:peps_angular_information_constants} at $R=1$.
 \end{definition}
 
-\begin{lemma}[Cell and angular information at closed-form constants]
+\begin{lemma}[Angular information at closed-form constants]
     \label{thm:peps_information_from_gap_closed}
-    \lean{TNLean.PEPS.Approximation.cell_conditionalMutualInformation_le_square_closed,
-        TNLean.PEPS.Approximation.isAngularScale_closed_le}
+    \lean{TNLean.PEPS.Approximation.isAngularScale_closed_le}
     \leanok
     \uses{def:polynomial_peps_model,def:peps_angular_scale,def:peps_closed_information_constants}
-    Fix $q\in\mathbb N$ with $q\ge1$, $J\ge0$, and $\Delta>0$. For every $c>0$, Lemma~\ref{thm:peps_cell_conditional_information_from_gap} holds with $(C_1,K)=(C_{\rm cell}(q,1,J,\Delta,c),K_{\rm cell}(q,1,J,\Delta,c))$. For $a>0$, $A_0\in\mathbb R$, $m_0\in\mathbb N$, and integer $p>0$, every $D\ge D_{\rm ang}(J,\Delta,a,p)$ and $L_0\ge L_{\rm ang}(q,J,\Delta,a,A_0,m_0,p)$ form an angular scale at accuracy $L^{-p}$ in the sense of Definition~\ref{def:peps_angular_scale}.
+    Fix $q\in\mathbb N$ with $q\ge1$, $J\ge0$, and $\Delta>0$. For $a>0$, $A_0\in\mathbb R$, $m_0\in\mathbb N$, and integer $p>0$, every $D\ge D_{\rm ang}(J,\Delta,a,p)$ and $L_0\ge L_{\rm ang}(q,J,\Delta,a,A_0,m_0,p)$ form an angular scale at accuracy $L^{-p}$ in the sense of Definition~\ref{def:peps_angular_scale}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_collar_closed,thm:peps_information_of_collar_named_amplification}
@@ -150,8 +149,7 @@ This subsection extends \cite[Proposition~3.4]{OpenAI2026PolynomialPEPS} from $R
 \begin{definition}[The angular constants at range $R$]
     \label{def:peps_angular_constants_range}
     \lean{TNLean.PEPS.Approximation.rangeAngularScale,
-        TNLean.PEPS.Approximation.rangeAngularThreshold,
-        TNLean.PEPS.Approximation.rangeAngularScale_eq}
+        TNLean.PEPS.Approximation.rangeAngularThreshold}
     \leanok
     \uses{def:peps_reset_width_range,def:peps_closed_information_constants,def:peps_angular_information_constants,def:peps_angular_cell_reset_constants,def:peps_angular_single_scale_constants}
     For $q,R,m_0\in\mathbb N$ and $J,\Delta,a,A_0,p\in\mathbb R$, with $a'=a'(a)$, $d=d(a)$, $N_{\rm cell}(a,A_0,m_0)$ from Definition~\ref{def:peps_angular_information_constants}, $c=c_{\rm ang}(a,a',d)$ from Definition~\ref{def:peps_angular_single_scale_constants}, $C_{p,R}=C_{p,R}(J,\Delta,p)$ from Definition~\ref{def:peps_reset_width_range}, and $(D_{\rm cell},L_{\rm cell})$ from Definition~\ref{def:peps_angular_cell_reset_constants}, set
@@ -161,11 +159,6 @@ This subsection extends \cite[Proposition~3.4]{OpenAI2026PolynomialPEPS} from $R
         C_{\rm cell}(q,R,J,\Delta,c),N_{\rm cell}(a,A_0,m_0),
         K_{\rm cell}(q,R,J,\Delta,c)\bigr),L_{0,R}(q,J,\Delta,p)\bigr\}.
         \label{eq:peps_angular_constants_range}
-    \end{align}
-    For $J\ge0$, $\Delta>0$, $a>0$, and $p>0$, since $C_{p,R}\ge1$,
-    \begin{align}
-        D_R(J,\Delta,a,p) & =\frac{2400\,C_{p,R}(J,\Delta,p)}{\min\{a,1\}}.
-        \notag
     \end{align}
 \end{definition}
 

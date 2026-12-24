@@ -2807,7 +2807,7 @@ left multiplication, right vector $b$ and left functional the trace.
     \label{thm:mpu_normalized_bond_dilation}
     \lean{MPUCircuit.normalizedBondDilation_mem_unitaryGroup, MPUCircuit.normalizedBondReset_mul_conjTranspose_mul, MPUCircuit.normalizedBondDilation_mul_fromRows, MPUCircuit.normalizedBondDilation_first_branch}
     \leanok
-    \uses{def:mpu_normalized_bond_dilation, thm:mpu_normalized_row_reset}
+    \uses{def:mpu_normalized_bond_dilation,thm:mpu_normalized_row_reset}
     A positive definite balanced metric gives a unitary bond dilation.
     On a clean flag input, its first output branch applies exactly
     the normalized contraction and resets the bond pair to the
@@ -4507,22 +4507,7 @@ remain separate assertions.
     circuit implementations have polynomial resources at fixed $D$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:mpu_affine_gram_balancing, thm:mpu_balanced_interval_minimal_cut_ranks,
-        thm:mpu_simultaneous_balanced_cut_metrics, thm:mpu_endpoint_gram_normalization,
-        thm:mpu_balanced_merger_success_amplitude, thm:mpu_constant_branching_cost,
-        thm:mpu_metrics_for_all_minimal_intervals, thm:mpu_common_register_layout,
-        thm:mpu_clean_leaf_circuit, thm:mpu_compatible_bond_dilation,
-        thm:mpu_selected_flag_reflection, thm:mpu_clean_circuit_placement,
-        thm:mpu_exact_clean_amplification_circuit, thm:mpu_explicit_amplified_recursion_bound,
-        thm:mpu_actual_tree_gate_count, thm:mpu_minimal_leaf_placement, thm:mpu_encoded_merging,
-        thm:mpu_interval_initialization, thm:mpu_joint_child_columns,
-        thm:mpu_uniform_numeric_resources, thm:mpu_amplification_support,
-        thm:mpu_interval_column_encoding, thm:mpu_actual_parent_isometry,
-        thm:mpu_supported_child_columns, thm:mpu_quantitative_site_permutation,
-        thm:mpu_actual_interval_child_columns, thm:mpu_actual_minimal_interval_merger,
-        thm:mpu_explicit_exact_bounded_cut_circuit, thm:mpu_actual_root_columns,
-        thm:mpu_single_site_complete, thm:mpu_complete_register,
-        thm:mpu_periodic_operator_cut_rank}
+    \uses{thm:mpu_affine_gram_balancing,thm:mpu_balanced_interval_minimal_cut_ranks,thm:mpu_simultaneous_balanced_cut_metrics,thm:mpu_endpoint_gram_normalization,thm:mpu_balanced_merger_success_amplitude,thm:mpu_constant_branching_cost,thm:mpu_metrics_for_all_minimal_intervals,thm:mpu_common_register_layout,thm:mpu_clean_leaf_circuit,thm:mpu_compatible_bond_dilation,thm:mpu_selected_flag_reflection,thm:mpu_clean_circuit_placement,thm:mpu_exact_clean_amplification_circuit,thm:mpu_explicit_amplified_recursion_bound,thm:mpu_actual_tree_gate_count,thm:mpu_minimal_leaf_placement,thm:mpu_encoded_merging,thm:mpu_interval_initialization,thm:mpu_joint_child_columns,thm:mpu_uniform_numeric_resources,thm:mpu_amplification_support,thm:mpu_interval_column_encoding,thm:mpu_actual_parent_isometry,thm:mpu_supported_child_columns,thm:mpu_quantitative_site_permutation,thm:mpu_actual_interval_child_columns,thm:mpu_actual_minimal_interval_merger,thm:mpu_explicit_exact_bounded_cut_circuit,thm:mpu_actual_root_columns,thm:mpu_single_site_complete,thm:mpu_complete_register,thm:mpu_periodic_operator_cut_rank}
     In a minimal open-boundary MPO representation with cut dimensions
     $r_j\leq D$ and $r_0=r_N=1$, let $f_{\mathbf a,\mathbf b}$ be
     its prefix rows at cut $j$. For each prefix density matrix $\rho$,

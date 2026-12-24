@@ -177,7 +177,7 @@
         MPSTensor.z4z2V,
         MPSTensor.z4z2LSymbol_zero_sq_v}
     \leanok
-    \uses{thm:mpug_ghz_cluster_action_table, def:mpug_l_symbols, def:mpug_l_normalized}
+    \uses{thm:mpug_ghz_cluster_action_table,def:mpug_l_symbols,def:mpug_l_normalized}
     In the setting of Lemma~\ref{thm:mpug_ghz_cluster_action_table}, put
     $S_{g,x}=V_{g,x}$, the action tensors $A^\Gamma_{g,x}$ of
     \cite[lines~4482--4487]{FrancoRubio2025MPUGauging}. Then
@@ -238,7 +238,7 @@
         MPSTensor.z4z2StabilizerCocycle_H2π_not_mem_range,
         MPSTensor.z4z2LSymbol_not_isBlockIndependent}
     \leanok
-    \uses{thm:mpug_ghz_cluster_l_symbols, def:mpug_block_independence_gauge_forms}
+    \uses{thm:mpug_ghz_cluster_l_symbols,def:mpug_block_independence_gauge_forms}
     Let $H=\{(2a,b)\}$ be the stabilizer of the block $0$, the unbroken
     subgroup of \cite[line~4489]{FrancoRubio2025MPUGauging}, and let
     $\psi(a,b)=L^0_{a,b}$ for $a,b\in H$. Then $\psi$ is a two-cocycle with
@@ -681,7 +681,7 @@ $s(a,b)$ is the phase of $\mathrm{CZ}\ket{a,b}$.
         ControlledZGauging.nonempty_combinedFamily_zeroActionData,
         ControlledZGauging.combinedFamily_anomalyClass_eq_zero}
     \leanok
-    \uses{lem:mpug_diagonal_twist_normal, lem:mpug_controlled_z_combined_class}
+    \uses{lem:mpug_diagonal_twist_normal,lem:mpug_controlled_z_combined_class}
     For $g=(p,q)\in\Z_2\times\Z_2$, choose the tensor of $U^q$ and dress its
     input leg with $c_g(a)=(-1)^{pa}$, as in the combined symmetry of
     \cite[line~3970]{FrancoRubio2025MPUGauging}. The resulting tensors have
@@ -850,7 +850,7 @@ boundary-spanning split-index state at sufficiently large ring size.
     \label{lem:mpug_simps_charge_rigidity}
     \lean{ControlledZGauging.commPhase_eq_of_truncZ_endpoint_action}
     \leanok
-    \uses{def:mpug_locally_symmetric_circuit, def:mpug_simps_symmetry_spanning}
+    \uses{def:mpug_locally_symmetric_circuit,def:mpug_simps_symmetry_spanning}
     Let $S\in\MN{D}$ ($D>0$) be pinned-zero spanning at length $\ell$ and
     split-index symmetric under a projective representation $\rho$ with factor
     system $\omega$. For $N\geq 4W+2\ell+6$, set $L=W+1$,
@@ -907,10 +907,7 @@ boundary-spanning split-index state at sufficiently large ring size.
         ControlledZGauging.not_locallySymmetricCircuit_from_zInvariantProduct_of_H2π_ne_zero,
         ControlledZGauging.not_locallySymmetricCircuit_to_zInvariantProduct_of_H2π_ne_zero}
     \leanok
-    \uses{lem:mpug_trunc_z_boundary_factorization,
-        lem:mpug_simps_charge_rigidity,
-        lem:mpug_z2z2_h2_comm_phase,
-        lem:mpo_sec6_klein_h2}
+    \uses{lem:mpug_trunc_z_boundary_factorization,lem:mpug_simps_charge_rigidity,lem:mpug_z2z2_h2_comm_phase,lem:mpo_sec6_klein_h2}
     Let $\Gamma$ be a bounded-range geometry of range $r$ on a ring of $N$
     qubits, and let $C$ be a locally symmetric unitary circuit of depth at most
     $T$ under the combined $\Z_2\times\Z_2$ symmetry
@@ -967,7 +964,7 @@ boundary-spanning split-index state at sufficiently large ring size.
         ControlledZGauging.not_locallySymmetricCircuit_simps_to_stateTensor_of_H2π_eq_zero,
         ControlledZGauging.exists_nonDiagonal_locallySymmetric_fourSite_gate}
     \leanok
-    \uses{thm:mpug_simps_fdlu_invariance, lem:mpug_controlled_z_combined_class}
+    \uses{thm:mpug_simps_fdlu_invariance,lem:mpug_controlled_z_combined_class}
     The split-index tensor $S^{ab}=X^a Z^{ab}$ of the controlled-$Z$ state
     $\ket{\psi_N(A)}$ is pinned-zero spanning at length $\ell=4$ and uniformly
     boundary-spanning at length $\ell=6$. Consequently, for any bounded-range
@@ -2662,8 +2659,7 @@ $L^0_{g,g}/L^1_{g,g}=-1$ agrees with the source.
         MPOTensor.CZX.lSymbol_ratio_mul_omega_eq_neg_one}
     \leanok
     \discussion{7354}
-    \uses{thm:mpug_czx_ghz_blocks, thm:mpug_permuted_block_l_compatibility,
-        thm:mpug_czx_anomaly_class}
+    \uses{thm:mpug_czx_ghz_blocks,thm:mpug_permuted_block_l_compatibility,thm:mpug_czx_anomaly_class}
     For every choice of fusion tensors and every choice of action tensors on
     the two blocked GHZ sectors,
     \begin{align}
@@ -3134,8 +3130,7 @@ $L^0_{g,g}/L^1_{g,g}=-1$ agrees with the source.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{def:mpug_gauss_projector, thm:mpug_czx_local_monomial_action, thm:mpug_embed_monomial,
-        thm:mpug_czx_orbit_classification}
+    \uses{def:mpug_gauss_projector,thm:mpug_czx_local_monomial_action,thm:mpug_embed_monomial,thm:mpug_czx_orbit_classification}
     The average over $\Z_2=\{e,g\}$ is $\frac12(\mathcal G_e+\mathcal G_g)$
     with $\mathcal G_e=\Id$, and relabelling and placement are linear and
     unital, which gives (\ref{eq:mpug_czx_placed_projector}). A vector $v$
@@ -3302,7 +3297,7 @@ eigenspace dimension differs at three and four blocked sites.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:mpug_czx_phase_tables, def:mpug_czx_star_tuple}
+    \uses{thm:mpug_czx_phase_tables,def:mpug_czx_star_tuple}
     By Lemma~\cite[``Local Gauss operator of monomial unitaries'']{QICLean2026Blueprint} the operator is monomial,
     and the two blocks $U^\star_{0,1}=\Id$ and $U^\star_{1,0}=w$ agree with
     those of (\ref{eq:mpug_czx_tuple}), so the $(0,1)$ and $(1,0)$ rows of the

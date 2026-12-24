@@ -32,14 +32,14 @@ image is the region of a run of the actual fan of the cell of side `2 u`
 centered at `v`; `cellFanRunRegion_centered_image` records this, and the
 existing fan-run template then applies.
 
-**Scope restriction (lattice point and stopping scale):** `initialBelt_exists_template`,
-`repairReplacement_exists_template` and `exists_belt_replacement_templates` assume that
+**Scope restriction (lattice point and stopping scale):** `initialBelt_exists_template`
+and `repairReplacement_exists_template` assume that
 the region contains a lattice point, which Definition 9.3 needs for a nonempty template,
-and the replacement statements assume `S_* ≥ 1`. The source applies these templates only
+and the replacement statement assumes `S_* ≥ 1`. The source applies these templates only
 to regions meeting the cut and chooses `S_*` large. The lattice-point premise is
 discharged for every belt tile or replacement whose current region at some later
-generation meets the cut by `repairStage_exists_integerPoint_mem_birth_of_oldInclusion`
-(`RepairBirthLatticePoint.lean`), and the premise `S_* ≥ 1` by the choice `S_* ≥ 2`
+generation meets the cut, because current regions lie in birth regions
+(`repairStage_birth_oldInclusion`), and the premise `S_* ≥ 1` by the choice `S_* ≥ 2`
 in `twoFamilyDecomposition` (`TwoFamilyAssembly.lean`). Documented in
 `docs/paper-gaps/arealaw2d_belt_replacement_template_scope.tex`.
 
@@ -50,8 +50,6 @@ in `twoFamilyDecomposition` (`TwoFamilyAssembly.lean`). Documented in
 * `initialBelt_exists_template`: the template of an initial belt tile.
 * `repairReplacement_exists_template`: the template of a replacement of any
   generation.
-* `exists_belt_replacement_templates`: one constant `C_B` for both kinds.
-* `eventually_beltReplacementScaleLimit`: `⌊⌈C_B u⌉ ^ (1 - ℓ)⌋ = o(u)`.
 
 ## References
 
@@ -226,7 +224,7 @@ and removal half-side `u = d(S_m)`, whose birth region contains a lattice point,
 has lattice sample exactly the point set of a template with piece size
 `s₀ = 2 u`, scanner scale `n = ⌈C_B u⌉` and at most eight sampled triangles.
 These are the forms `s₀ ≤ 2 u` and `n ≤ ⌈C_B u⌉` used by
-`descendant_birthTemplate_cutClearance`. The lower bound on `S_*` is part of the
+`descendant_birthTemplate_cutClearance_of_le`. The lower bound on `S_*` is part of the
 source's choice of a large stopping scale (lines 380–394 and 549–552); the
 lattice point supplies the nonemptiness of Definition 9.3, as for belt tiles.
 Source: area-law Section 11, `10-geometry.tex`, lines 734–739, with the
@@ -270,67 +268,5 @@ def beltScannerConstant (Ctpl : ℝ) : ℝ :=
 theorem beltScannerConstant_pos {Ctpl : ℝ} (hCtpl : 1 ≤ Ctpl) : 0 < beltScannerConstant Ctpl := by
   unfold beltScannerConstant
   linarith
-
-/-- **Belt and replacement templates with one scale constant.** For every
-`C_tpl ≥ 1` there is one constant `C_B > 0`, depending only on `C_tpl`, such
-that the following hold for every geometric datum, every lower layer index
-`k₀` and every stopping scale `S_* ≥ 1`.
-* Every initial belt tile of layer `k` containing a lattice point has a
-  template with `s₀ = u = t_k`, `n = ⌈C_B u⌉` and at most eight pieces.
-* Every replacement with removal half-side `u` whose birth region contains a
-  lattice point has a template with `s₀ = 2 u`, `n = ⌈C_B u⌉` and at most eight
-  pieces.
-In both cases the template fields give `n ≥ C_tpl N₀ (s₀ + 1)` and
-`diam_∞ T ≤ n`. The constant is `C_B = beltScannerConstant C_tpl = 32 C_tpl`; it is
-fixed before `S_*` and `k₀`, as in the threshold order of lines 761–762.
-Source: area-law Section 11, `10-geometry.tex`, lines 731–739 and 761–762. -/
-theorem exists_belt_replacement_templates (Ctpl : ℝ) (hCtpl : 1 ≤ Ctpl) :
-    ∃ CB : ℝ, 0 < CB ∧
-      (∀ (o : ℝ × ℝ) (k₀ : ℕ) (Z : Finset (ℤ × ℤ)) (C : ℕ)
-        (a b : (k : ℕ) → Fin (2 ^ (pitchScaleIndex k - fineScaleIndex k)))
-        (hC : 2 ≤ C) (h₀ : 50000000 ≤ k₀) (x : InitialRegionIndex o k₀ Z C a b hC h₀) s,
-        x = Sum.inr (Sum.inr s) → ∀ w : ℤ × ℤ,
-          integerPoint w ∈ initialBirthRegion o k₀ Z C a b hC h₀ x →
-          ∃ T : Template Ctpl ⌈CB * (2 : ℝ) ^ fineScaleIndex s.1.val⌉₊
-              (2 ^ fineScaleIndex s.1.val),
-            T.pieceCount ≤ 8 ∧
-              ∀ y : ℤ × ℤ, y ∈ T.points ↔
-                integerPoint y ∈ initialBirthRegion o k₀ Z C a b hC h₀ x) ∧
-      ∀ (o : ℝ × ℝ) (Λ : Finset (ℤ × ℤ)) (A : Finset ↥Λ) (C k₀ : ℕ)
-        (hC : 2 ≤ C) (h₀ : 50000000 ≤ k₀) (Sstar : ℝ), 1 ≤ Sstar →
-        ∀ (j : ℕ) (x : (repairStage o Λ A C k₀ hC h₀ Sstar (j + 1)).regionIndex)
-          (m : (repairStage o Λ A C k₀ hC h₀ Sstar j).markIndex),
-          repairRegionParent o Λ A C k₀ hC h₀ Sstar j x = some m → ∀ w : ℤ × ℤ,
-          integerPoint w ∈ (repairStage o Λ A C k₀ hC h₀ Sstar (j + 1)).birth x →
-          ∃ s₀ : ℕ,
-            (s₀ : ℝ) = 2 * repairHalfSide ((repairStage o Λ A C k₀ hC h₀ Sstar j).scale m) ∧
-            ∃ T : Template Ctpl
-                ⌈CB * repairHalfSide ((repairStage o Λ A C k₀ hC h₀ Sstar j).scale m)⌉₊ s₀,
-              T.pieceCount ≤ 8 ∧
-                ∀ y : ℤ × ℤ, y ∈ T.points ↔
-                  integerPoint y ∈ (repairStage o Λ A C k₀ hC h₀ Sstar (j + 1)).birth x := by
-  refine ⟨beltScannerConstant Ctpl, beltScannerConstant_pos hCtpl,
-    fun o k₀ Z C a b hC h₀ x s hxs w hw ↦ ?_,
-    fun o Λ A C k₀ hC h₀ Sstar hS j x m hx w hw ↦ ?_⟩
-  · exact initialBelt_exists_template Ctpl _ hCtpl (by unfold beltScannerConstant; linarith)
-      o k₀ Z C a b hC h₀ x s hxs w hw
-  · exact repairReplacement_exists_template o Λ A C k₀ hC h₀ Sstar hS Ctpl _ hCtpl le_rfl
-      j x m hx w hw
-
-/-! ### The dilation count -/
-
-/-- **The dilation count is `o(u)`.** For every `C_B` and `ε > 0`, every
-sufficiently large `u` satisfies `⌊⌈C_B u⌉ ^ (1 - ℓ)⌋ ≤ ε u`. This is the
-statement `L = ⌊n ^ (1 - ℓ)⌋ = o(u)` for the belt and replacement scanner scale
-`n = ⌈C_B u⌉`, with `u = t_k` for a belt tile and `u` the removal half-side for
-a replacement.
-Source: area-law Section 11, `10-geometry.tex`, line 740, with
-`L = ⌊n ^ (1 - ℓ)⌋` as in `geometry:primary-limits` (lines 725–729). The threshold is
-`beltReplacementScaleThreshold C_B ε`. -/
-theorem eventually_beltReplacementScaleLimit (CB : ℝ) {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ u : ℝ in atTop,
-      (⌊(⌈CB * u⌉₊ : ℝ) ^ (1 - (Exponents.geometryEll : ℝ))⌋₊ : ℝ) ≤ ε * u :=
-  eventually_atTop.2 ⟨beltReplacementScaleThreshold CB ε,
-    fun _ hu ↦ beltReplacementScaleLimit_of_beltReplacementScaleThreshold_le CB hε hu⟩
 
 end TNLean.PEPS.AreaLaw.Geometry

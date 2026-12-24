@@ -27,7 +27,7 @@
     \label{lem:finite_length_primitive_blocks}
     \lean{MPSTensor.exists_primitive_blocks_at_gcd_factorial}
     \leanok
-    \uses{def:periodic_tensor, def:blocked_tensor, def:mpv}
+    \uses{def:periodic_tensor,def:blocked_tensor,def:mpv}
     Let $A$ have physical dimension $d$ and bond dimension $D$, and let
     $N>0$. Put $p=\gcd(N,D!)$ and $M=N/p$. Then $p>0$, $p\mid N$,
     $p\le D!$, and there are period-one left-canonical tensors $B_j$ of
@@ -42,10 +42,7 @@
     is asserted at the specified length $M$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:periodic_positive_decomposition, thm:periodic_period_le_bondDim,
-        thm:pgvwc07_normalized_periodic_state_vector_decomposition,
-        lem:periodic_family_blocking, thm:periodic_weighted_block_refinement,
-        thm:wielandt_general}
+    \uses{thm:periodic_positive_decomposition,thm:periodic_period_le_bondDim,thm:pgvwc07_normalized_periodic_state_vector_decomposition,lem:periodic_family_blocking,thm:periodic_weighted_block_refinement,thm:wielandt_general}
     Write $V^{(N)}(A)=\sum_k\mu_k^NV^{(N)}(A_k)$ with
     $\sum_kD_k\le D$ using Lemma~\ref{thm:periodic_positive_decomposition}.
     If the period $m_k$ does not divide $N$, the $k$th vector vanishes by
@@ -164,7 +161,7 @@
     \label{lem:periodic_family_blocking}
     \lean{MPSTensor.exists_periodic_family_blockDecomposition}
     \leanok
-    \uses{def:periodic_tensor, def:blocked_tensor, def:mpv}
+    \uses{def:periodic_tensor,def:blocked_tensor,def:mpv}
     Let $A_k$ be a finite family of period-$m_k$ tensors of bond
     dimensions $D_k$, and let $p>0$. Set $n_k=\gcd(m_k,p)$.
     For every $k$, there are $n_k$ period-$(m_k/n_k)$ tensors $B_{k,a}$ of
@@ -347,7 +344,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:periodic_adjoint_fixed_gcd, thm:transfer_map_irreducible_of_tensor}
+    \uses{thm:periodic_adjoint_fixed_gcd,thm:transfer_map_irreducible_of_tensor}
     The projections $R_j=F^j(Q_\alpha)$, for $0\le j<r$, are pairwise
     orthogonal and sum to $\Id_D$, since their cyclic-sector indices
     partition $\Z_m$. The letter relation gives
@@ -841,7 +838,7 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:periodic_root_word_span_dimension, thm:periodic_refinement_from_bounded_root}
+    \uses{thm:periodic_root_word_span_dimension,thm:periodic_refinement_from_bounded_root}
     If $S$ is the Kraus span of $A$, the preceding two theorems give
     \begin{align}
         \operatorname{rank}_{\mathrm{Choi}}\mathcal E_A
@@ -884,7 +881,7 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:periodic_qubit_singular_span_dimension, thm:periodic_root_word_span_dimension}
+    \uses{lem:periodic_qubit_singular_span_dimension,thm:periodic_root_word_span_dimension}
     Put $r=\operatorname{rank}_{\mathrm{Choi}}\mathcal F$ and
     $s=\operatorname{rank}_{\mathrm{Choi}}\mathcal F^p$.
     If $s\le1$, the power has one normalized Kraus matrix and is
@@ -1955,8 +1952,7 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
 
 \begin{proof}
     \leanok
-    \uses{thm:periodic_unitary_resolution, thm:periodic_absorb_orbit_gauge,
-        thm:periodic_prescribed_blocking_compression}
+    \uses{thm:periodic_unitary_resolution,thm:periodic_absorb_orbit_gauge,thm:periodic_prescribed_blocking_compression}
     Apply Lemma~\ref{thm:periodic_unitary_resolution} to the orbit
     isometries and set $Z=U\bigl(\bigoplus_ac_a\Id_{D_a}\bigr)U^\dagger$.
     Since $UJ_a$ is the original orbit isometry,
@@ -2876,10 +2872,7 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{def:periodic_word_expand_and_has_word_expansion, lem:periodic_word_expansion_invariances,
-        lem:periodic_quartic_word_expansion, lem:periodic_multiblock_word_expansion_lifting,
-        lem:periodic_faithful_complete_reducibility, thm:periodic_irreducible_root_constraints,
-        lem:periodic_root_channel_invariance}
+    \uses{def:periodic_word_expand_and_has_word_expansion,lem:periodic_word_expansion_invariances,lem:periodic_quartic_word_expansion,lem:periodic_multiblock_word_expansion_lifting,lem:periodic_faithful_complete_reducibility,thm:periodic_irreducible_root_constraints,lem:periodic_root_channel_invariance}
     For~(1), irreducibility of a Kraus family implies irreducibility of its linear span
     $S=\spn_{\C}\{K_i\}$, and word expansion of $S$ together with
     Lemma~\cite[``Choi rank and the Kraus span'']{QICLean2026Blueprint} and
@@ -3203,11 +3196,7 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{def:periodic_word_expand_and_has_word_expansion, lem:periodic_word_expansion_invariances,
-        lem:periodic_faithful_complete_reducibility, lem:periodic_root_channel_invariance,
-        lem:periodic_quartic_and_reducible_quintic_root_rank,
-        lem:periodic_low_dim_and_skew_word_expansion,
-        lem:periodic_qutrit_and_rank_two_word_expansion}
+    \uses{def:periodic_word_expand_and_has_word_expansion,lem:periodic_word_expansion_invariances,lem:periodic_faithful_complete_reducibility,lem:periodic_root_channel_invariance,lem:periodic_quartic_and_reducible_quintic_root_rank,lem:periodic_low_dim_and_skew_word_expansion,lem:periodic_qutrit_and_rank_two_word_expansion}
     For~(1), Lemma~\ref{lem:periodic_root_channel_invariance}(2) reduces a fixed point of
     $\mathcal F$ to one of $\mathcal F^p$. Representing $\mathcal F=\E_K$ with a minimal
     left-canonical Kraus family $K$ of cardinality $r_0=\operatorname{rank}C_{\mathcal F}\le 4$
@@ -3528,10 +3517,7 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{lem:periodic_quintic_compressed_and_rank_three_word_expansion,
-        lem:periodic_quartic_word_expansion, lem:periodic_quartic_and_reducible_quintic_root_rank,
-        lem:periodic_word_expansion_invariances, lem:periodic_refinement_from_choi_rank_bound,
-        thm:periodic_irreducible_root_constraints, thm:thm_4_1_p_refinement_forward_unit_weights}
+    \uses{lem:periodic_quintic_compressed_and_rank_three_word_expansion,lem:periodic_quartic_word_expansion,lem:periodic_quartic_and_reducible_quintic_root_rank,lem:periodic_word_expansion_invariances,lem:periodic_refinement_from_choi_rank_bound,thm:periodic_irreducible_root_constraints,thm:thm_4_1_p_refinement_forward_unit_weights}
     For~(1), Lemma~\ref{lem:periodic_quintic_compressed_and_rank_three_word_expansion}(2)--(3)
     yields word expansion of the operator span $S$ of $K$, so
     $\dim S\le\dim W_p(S,S)=\dim S^p$, and Lemma~\cite[``Choi rank and the Kraus span'']{QICLean2026Blueprint}
@@ -3841,12 +3827,7 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{lem:periodic_dim_five_power_bound, lem:periodic_low_dim_and_skew_word_expansion,
-        lem:periodic_low_rank_root_channel_bounds, lem:periodic_faithful_complete_reducibility,
-        lem:periodic_word_expansion_invariances, lem:periodic_root_channel_invariance,
-        lem:periodic_quartic_and_reducible_quintic_root_rank,
-        lem:periodic_refinement_from_choi_rank_bound, lem:periodic_block_sum_posdef_fixed_point,
-        thm:thm_4_1_p_refinement_forward_unit_weights, lem:irreducible_form_ii_block_properties}
+    \uses{lem:periodic_dim_five_power_bound,lem:periodic_low_dim_and_skew_word_expansion,lem:periodic_low_rank_root_channel_bounds,lem:periodic_faithful_complete_reducibility,lem:periodic_word_expansion_invariances,lem:periodic_root_channel_invariance,lem:periodic_quartic_and_reducible_quintic_root_rank,lem:periodic_refinement_from_choi_rank_bound,lem:periodic_block_sum_posdef_fixed_point,thm:thm_4_1_p_refinement_forward_unit_weights,lem:irreducible_form_ii_block_properties}
     For~(1), Lemma~\ref{lem:periodic_root_channel_invariance}(2) reduces a fixed point of
     $\mathcal F$ to one of $\mathcal F^p$. Decomposing a minimal left-canonical Kraus
     family $K$ for $\mathcal F$ (with operator span $S$) via

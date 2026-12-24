@@ -175,18 +175,6 @@ theorem boxEntropy_mono (hq : 1 ≤ q) : Monotone (boxEntropy q R J Δ D₀) := 
   obtain ⟨Λ, h, hh, hhJ, E₀, Ω, A, Q, hΩ, hgap, hspan, hsafe, hQ, rfl⟩ := hs
   exact regionEntropy_le_boxEntropy hq h hh hhJ hΩ hgap hspan hsafe (hQ.trans hrr)
 
-/-- The safe-box entropy decreases with the safety parameter. Increasing the threshold
-in the safety condition (`02-initial.tex`, lines 220–228) reduces the collection of
-rectangles in the supremum defining `F_box` (lines 590–594). -/
-theorem boxEntropy_antitone (hq : 1 ≤ q) (r : ℕ) :
-    Antitone (fun D₀ : ℕ => boxEntropy q R J Δ D₀ r) := by
-  intro D₀ D₁ hD
-  refine Real.sSup_le (fun s hs ↦ ?_) (boxEntropy_nonneg (D₀ := D₀) r)
-  obtain ⟨Λ, h, hh, hhJ, E₀, Ω, A, Q, hΩ, hgap, hspan, hsafe, hQ, rfl⟩ := hs
-  exact regionEntropy_le_boxEntropy hq h hh hhJ hΩ hgap hspan
-    (fun e he z hz p hp ↦
-      (Nat.mul_le_mul_right Q.size hD).trans_lt (hsafe e he z hz p hp)) hQ
-
 /-! ### Children of a safe parent -/
 
 /-- Equal colors `(a mod P) P + (b mod P)` at chunk distance at most `C < P` along both axes

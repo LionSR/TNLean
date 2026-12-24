@@ -206,43 +206,6 @@ theorem cell_conditionalMutualInformation_le_square_of_sublinearCollarBoundAt
       (ManyBody.rectangleAreaLawState Ω) hΩ' hgap' hspan')
 
 open Classical in
-/-- **Lemma 3.2 on the original open square, at the named amplification constants.** Under
-the range-one sublinear collar bound with constant `C` and threshold `N`, the conclusion of
-`cell_conditionalMutualInformation_le_square_of_sublinearCollarBoundAt` holds with the
-amplification constant `collarAmplificationConstant q 1 J Δ C` and threshold
-`collarAmplificationThreshold q 1 J Δ C`. The collar bound remains a premise until its
-constant and threshold are named.
-
-Source: polynomial-PEPS Lemma 3.2 (`lem:cell-cmi`), `02-information.tex`,
-lines 161–178; area-law Proposition 10.2 (`prop:amplification`), `09-amplification.tex`,
-lines 261–296. -/
-theorem cell_conditionalMutualInformation_le_square_of_sublinearCollarBoundAt_explicit
-    {q : ℕ} {J Δ D₀ Ctpl C : ℝ} {N : ℕ} (hΔ : 0 < Δ)
-    (hcol : AreaLaw.SublinearCollarBoundAt q 1 J Δ D₀ Ctpl C N) {c : ℝ} (hc : 0 < c) :
-    ∀ s : ℝ, 1 ≤ s → ∀ (o : ℝ × ℝ) (m₀ : ℤ × ℤ) (A : Set (ℤ × ℤ)),
-      m₀ ∉ A →
-      ∀ (L : ℕ) (h : SquareInteraction L q) (_ : h.hamiltonian.IsHermitian)
-          (_ : ∀ i, ‖h.term i‖ ≤ J) (E₀ : ℝ)
-          (Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))),
-        ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-        groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-        let G : Finset (SquareLatticeVertex L L) :=
-          Finset.univ.filter (fun v ↦ sitePosition L v ∈ AngularGrid.cell o s m₀)
-        let B : Finset (SquareLatticeVertex L L) := Finset.univ.filter
-          (fun v ↦ AngularGrid.owner o s (sitePosition L v) ∈ A)
-        ∀ E : Finset (SquareLatticeVertex L L), E ⊆ (G ∪ B)ᶜ →
-          (∀ x ∈ closure (AngularGrid.cell o s m₀),
-            ∀ y ∈ E, c * s ≤ dist x (sitePosition L y)) →
-          ManyBody.conditionalMutualInformation (fun _ : SquareLatticeVertex L L ↦ Fin q)
-            Ω G E B ≤ cellInformationConstant q c Ctpl N (collarAmplificationConstant q 1 J Δ C)
-              (collarAmplificationThreshold q 1 J Δ C) *
-              (1 + Real.log s) ^ cellInformationExponent c Ctpl N
-                (collarAmplificationConstant q 1 J Δ C)
-                (collarAmplificationThreshold q 1 J Δ C) :=
-  cell_conditionalMutualInformation_le_square_of_sublinearCollarBoundAt hcol
-    (amplificationBoundAt_collarAmplification hΔ C) hc
-
-open Classical in
 /-- The cell conditional-information bound on the original open square, with
 sites at `(i + 1, j + 1)`. The same ground vector, full-system gap and arbitrary
 union of conditioning cells are retained. A common translation identifies this

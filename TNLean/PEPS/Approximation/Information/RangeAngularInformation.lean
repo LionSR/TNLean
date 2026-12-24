@@ -63,7 +63,6 @@ open ManyBody (supDist)
 
 noncomputable section
 
-
 namespace TNLean.PEPS.Approximation
 
 open TNLean.PEPS.AreaLaw AngularGrid
@@ -154,34 +153,6 @@ def rangeAngularThreshold (q R : ℕ) (J Δ a A₀ : ℝ) (m₀ : ℕ) (p : ℝ)
       (cellInformationExponentClosed q R J Δ
         (angularClearance a (angularMargin a) (angularCellSide a))))
     (rangeResetThreshold q R J Δ p)
-
-/-- The closed form `D_R = 2400 C_{p,R} / min(a, 1)` of the slope of Proposition 3.4 at
-range `R`. -/
-theorem rangeAngularScale_eq (R : ℕ) {J Δ a p : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ) (ha : 0 < a)
-    (hp : 0 < p) :
-    rangeAngularScale R J Δ a p = 2400 * rangeResetWidth R J Δ p / min a 1 := by
-  have hm : 0 < min a 1 := lt_min ha one_pos
-  have hm1 : min a 1 ≤ 1 := min_le_right _ _
-  have hCp : 1 ≤ rangeResetWidth R J Δ p := by
-    have := rangeResetRadius_pos R hJ hΔ (by linarith : 0 ≤ 2 * p + 10)
-    have : (0 : ℝ) ≤ R := Nat.cast_nonneg R
-    unfold rangeResetWidth; linarith
-  have h1 : 12 * rangeResetWidth R J Δ p / angularMargin a =
-      2400 * rangeResetWidth R J Δ p / min a 1 := by
-    unfold angularMargin
-    field_simp
-    ring
-  have h2 : 1 / angularCellSide a = 1600 / min a 1 := by
-    unfold angularCellSide angularMargin
-    field_simp
-    ring
-  have hX : 1 ≤ 2400 * rangeResetWidth R J Δ p / min a 1 := by
-    rw [le_div_iff₀ hm]
-    linarith
-  have hY : 1600 / min a 1 ≤ 2400 * rangeResetWidth R J Δ p / min a 1 :=
-    div_le_div_of_nonneg_right (by linarith) hm.le
-  unfold rangeAngularScale angularCellResetSlope
-  rw [h1, h2, max_eq_left hY, max_eq_right hX]
 
 /-- **Proposition 3.4 at range `R`, at closed-form constants.** For `q ≥ 1`, `J ≥ 0`,
 `Δ > 0`, `a > 0`, `m₀ ∈ ℕ` and an integer `p > 0`, every slope

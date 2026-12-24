@@ -20,15 +20,13 @@ about all marks is the homogenization about that mark alone, or no homogenizatio
 `0 < ν ≤ pointTreatmentRatio ε₀`, this file takes the
 hole radius `ε₀ t`, the patches of radius `u = ν t / 2`, so that `2 u = ν t`, and every `b`
 bounding the number of net patches, and so turns every point treatment and every removal into one
-gate (`pointTreatment_step_reading_of_le`), with the two-owner hypotheses of `pointTreatment_step`
-discharged.
+gate (`pointTreatment_step_reading_isSourceBounded_of_le`), with the two-owner hypotheses of
+`pointTreatment_step_isSourceBounded` discharged.
 
 ## Main results
 
 * `Approximation.pointTreatment_footprintRatio_homogenize_reading_of_le`.
-* `Approximation.pointTreatment_step_reading_isSourceBounded_of_le`,
-  `Approximation.pointTreatment_step_reading_of_le`: with and without the bound of `2b` pair
-  sources in every monomial.
+* `Approximation.pointTreatment_step_reading_isSourceBounded_of_le`.
 
 ## References
 
@@ -100,9 +98,11 @@ theorem pointTreatment_footprintRatio_homogenize_reading_of_le {ε₀ : ℝ} (h�
 
 variable {κ Party : Type}
 
-/-- **The point treatments as gates, with one footprint ratio and their pair sources.** The
-conclusion of `pointTreatment_step_reading_of_le`, together with the bound of `2b` pair sources
-in every monomial of each gate.
+/-- **The point treatments as gates, with one footprint ratio and their pair sources.** For
+every ratio `0 < ν ≤ pointTreatmentRatio ε₀`, with hole radius `ε₀ t` and patches of radius
+`ν t / 2`, the point treatment of one mark and its removal are each an original circuit as in
+`pointTreatment_step_isSourceBounded`, at every scale `t` with `8 t < n`, at most `2b` pair sources
+occurring in every monomial of the gate.
 
 Polynomial-PEPS manuscript, `06-geometry.tex`, lines 328–339, 447–505 and 559–570; Theorem 5.2,
 item 3, `04-compression.tex`, lines 143–147. -/
@@ -179,65 +179,5 @@ theorem pointTreatment_step_reading_isSourceBounded_of_le {ε₀ : ℝ} (hε : 0
     ((H ν hν hνν hv hn ht htn hg M₁ hQ₀ L₀ hL₀ g₁ hg₁).mono hδ)
     ((H ν hν hνν hv hn ht htn hg M₂ hQ₀ L₀ hL₀ g₂ hg₂).mono hδ) hL hcHole hcPatch hb'
     hb53 hΩ hεp hεh
-
-/-- **The point treatments as gates, with one footprint ratio.** Fix `0 < ε₀ ≤ 1/16`. For every
-ratio `0 < ν ≤ pointTreatmentRatio ε₀`, every generic displacement `v` and every
-`0 < t` with
-`8 t < n`, the point treatment, or its removal, of a corner `Q₀` of the block `S`, between the
-readings `g₁`, `g₂` along `v` of an unmodified guide homogenized about two sets of marks that
-differ at most at `Q₀`, with holes of radius `ε₀ t` at sets of true vertices containing those
-within `3 t` of `Q₀`, and patches of radius `ν t / 2`, is a circuit as in `pointTreatment_step`
-for every `b ≥ 53` with `(2 (2 + 4 ε₀ + ν) / ν + 1)² ≤ b`.
-
-Polynomial-PEPS manuscript, `06-geometry.tex`, lines 328–339, 447–505 and 559–570. -/
-theorem pointTreatment_step_reading_of_le {ε₀ : ℝ} (hε : 0 < ε₀) (hε₀ : ε₀ ≤ 1 / 16) :
-    ∀ ν : ℝ, 0 < ν → ν ≤ pointTreatmentRatio ε₀ → ∀ {v : ℝ × ℝ}, IsGenericDisplacement v →
-      ∀ {ι : Type} [Fintype ι] [DecidableEq ι] {q : ℕ} [NeZero q] {pos : ι → ℝ × ℝ}
-      {κ Party : Type} [Fintype Party] [DecidableEq Party] {n t : ℝ} (hn : 0 < n), 0 < t →
-      8 * t < n →
-      ∀ {lab : ℤ × ℤ → κ} {S : ℤ × ℤ} {B : κ} {g : ℝ × ℝ → κ},
-      (blockBaseline hn lab S B).IsUnmodifiedGuide g →
-      ∀ {M₁ M₂ : Finset (ℤ × ℤ)} (Q₀ : ℤ × ℤ), IsBlockCornerOf S Q₀ →
-      (∀ Q, Q ≠ Q₀ → (Q ∈ M₁ ↔ Q ∈ M₂)) → ∀ (L₀ : κ),
-      (L₀ = B ∨ ∃ R ∈ blockWindow 1, L₀ = lab (R + S)) → ∀ {g₁ g₂ : ℝ × ℝ → κ},
-      IsDisplacedReading g₁ (homogenize (⋃ Q ∈ M₁, ball (blockCorner n Q) t) L₀
-        (shiftGuide (blockCorner n S) g)) v →
-      IsDisplacedReading g₂ (homogenize (⋃ Q ∈ M₂, ball (blockCorner n Q) t) L₀
-        (shiftGuide (blockCorner n S) g)) v → ∀ (own : κ → Party) (ph : κ) (rank : κ → ℕ)
-      {V V' : Finset (ℝ × ℝ)}, (∀ c ∈ V, IsTrueVertex g₁ c) → (∀ c ∈ V', IsTrueVertex g₂ c) →
-      (∀ c ∈ closedBall (blockCorner n Q₀) (3 * t), IsTrueVertex g₁ c → c ∈ V) →
-      (∀ c ∈ closedBall (blockCorner n Q₀) (3 * t), IsTrueVertex g₂ c → c ∈ V') →
-      (∀ c, n - t ≤ dist c (blockCorner n Q₀) → (c ∈ V ↔ c ∈ V')) →
-      ∀ (hole patch : ℝ × ℝ → SquarePatch pos q),
-      (∀ z, (hole z).center = z ∧ (hole z).scale = ε₀ * t) →
-      (∀ z, (patch z).center = z ∧ (patch z).scale = ν * t / 2) →
-      ∀ (hpV : (V : Set (ℝ × ℝ)).Pairwise fun z z' => Disjoint (hole z).outer (hole z').outer)
-        (hpV' : (V' : Set (ℝ × ℝ)).Pairwise fun z z' => Disjoint (hole z).outer (hole z').outer)
-        {C c b L : ℕ}, 1 ≤ L → (∀ z, Fintype.card (hole z).Tag ≤ C * L ^ c) →
-      (∀ z, Fintype.card (patch z).Tag ≤ C * L ^ c) →
-      (2 * (2 + 4 * ε₀ + ν) / ν + 1) ^ 2 ≤ (b : ℝ) → 53 ≤ b →
-      ∀ {Ω : EuclideanSpace ℂ (ι → Fin q)}, ‖Ω‖ ≤ 1 →
-      (∀ z, ‖toEuclideanLin (patch z).proj Ω - Ω‖ ≤ ((L : ℝ) ^ 60)⁻¹) →
-      (∀ z, ‖toEuclideanLin (hole z).proj Ω - Ω‖ ≤ ((L : ℝ) ^ 60)⁻¹) →
-      ∃ w : OriginalCircuit (guideFrame pos q g₁ own ph rank V hole hpV).system
-          (guideFrame pos q g₂ own ph rank V' hole hpV').system,
-        w.nonprivateCount ≤ 1 ∧
-        (∀ γ, (↑(w.participants γ) : Set Party) ⊆ ↑(blockParties own lab S B)) ∧
-        w.IsExpansionBounded (2 * b) ((C + 1) ^ (3 * b) *
-          (16 * b ^ 2 * (C + 1) ^ (6 * b) + 1) ^ (2 * b) *
-            L ^ (3 * b * c + 4 * b * (3 * b * c + 30)) : ℕ) ∧
-        w.IsMonomialBounded ((C + 1) ^ (3 * b) * (16 * b ^ 2 * (C + 1) ^ (6 * b) + 1) ^ (2 * b) *
-          L ^ (3 * b * c + 4 * b * (3 * b * c + 30))) ∧
-        ‖toEuclideanLin w.op ((guideFrame pos q g₁ own ph rank V hole hpV).regRef Ω) -
-          (guideFrame pos q g₂ own ph rank V' hole hpV').regRef Ω‖ ≤
-          (2 * b + 1) * ((L : ℝ) ^ 20)⁻¹ := by
-  have H := pointTreatment_step_reading_isSourceBounded_of_le hε hε₀
-  refine fun ν hν hνν' {v} hv {ι _ _ q _ pos κ Party _ _ n t} hn ht htn {lab S B g} hg
-    {M₁ M₂} Q₀ hQ₀ hM L₀ hL₀ {g₁ g₂} hg₁ hg₂ own ph rank {V V'} hV hV' hVc hVc' hVV'
-    hole patch hhole hpatch hpV hpV' {C c b L} hL hcHole hcPatch hb hb53 {Ω} hΩ hεp hεh => ?_
-  obtain ⟨w, h₁, h₂, h₃, h₄, h₅, -⟩ := H ν hν hνν' hv hn ht htn hg Q₀ hQ₀ hM L₀ hL₀ hg₁ hg₂ own ph
-    rank hV hV' hVc hVc' hVV' hole patch hhole hpatch hpV hpV' hL hcHole hcPatch hb hb53 hΩ hεp hεh
-   
-  exact ⟨w, h₁, h₂, h₃, h₄, h₅⟩
 
 end TNLean.PEPS.Approximation

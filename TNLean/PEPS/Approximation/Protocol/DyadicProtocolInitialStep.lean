@@ -30,8 +30,7 @@ memory of a protocol can be the memory of the frames itself.
   vector exactly to the reference vector of the frames: the relabelling of the bases along the
   identification.
 * `initialFrames`: the main raw frame at the root party followed by one raw frame for each change
-  of the schedule that initializes an auxiliary sheet, held by an arbitrary assigned future owner;
-  `length_initialFrames_le` counts them by `countP_isAuxInit_protocolSchedule_le`.
+  of the schedule that initializes an auxiliary sheet, held by an arbitrary assigned future owner.
 
 The future owners of the auxiliary copies are arbitrary here; the trajectory of the protocol is
 not fixed.
@@ -220,10 +219,6 @@ theorem length_initialFrames_le (k : ℕ) (large : DyadicSquare k → Bool)
   rw [List.countP_eq_length_filter] at h
   rw [initialFrames, List.length_cons, List.length_map]
   omega
-
-/-- The party holding a raw frame on the square of side `L > 0`: the owner of its first site. -/
-def rawHolder (hL : 0 < L) (F : Frame (cellCenterPos L) q (ProtocolParty k)) : ProtocolParty k :=
-  F.owner (⟨0, hL⟩, ⟨0, hL⟩)
 
 theorem mem_initialFrames {large : DyadicSquare k → Bool}
     {auxOwner : ProtocolEvent k × RepaintOp → ProtocolParty k}

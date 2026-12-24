@@ -45,8 +45,6 @@ requires.
 * `Template.cutClearance_of_endpoint_dist_ge`: endpoint distance at least
   `(C₀ - 1) 2 ^ k` gives both template clearances once the side scale is at most
   `2 t_k` and the layer is late.
-* `initialBelt_birthTemplate_cutClearance`: the clearances for initial belt tiles.
-* `descendant_birthTemplate_cutClearance`: the clearances for every replacement.
 
 ## References
 
@@ -174,21 +172,6 @@ theorem descendant_cutClearance_scales_of_le {D₀ CB : ℝ} {k : ℕ}
           gcongr
           exact hpow _ hβ0
       _ < R := h₃
-
-/-- **The scale inequalities for late layers.** For every `D₀` and `C_B`, every
-sufficiently late layer `k` satisfies `2 t_k ^ ρ₀ ≤ 2 ^ k`,
-`4 D₀ (2 t_k) < 2 ^ k` and `2 ⌈C_B t_k⌉ ^ β < 2 ^ k`, because
-`t_k ≤ (2 ^ k) ^ ζ` with `ζ < 1`, `ρ₀ < 1` and `β < 1`. The threshold is
-`descendantCutClearanceThreshold D₀ C_B`.
-Source: area-law Section 11, lines 742–750 (`2 t_k ^ ρ₀ = o(t_k)`, side scales
-`≤ 2 t_k = o(r)`), with the scanner scales `n = ⌈C_B u⌉` of lines 732–737. -/
-theorem eventually_descendant_cutClearance_scales (D₀ CB : ℝ) :
-    ∀ᶠ k : ℕ in atTop,
-      2 * ((2 : ℝ) ^ fineScaleIndex k) ^ (Exponents.rho : ℝ) ≤ (2 : ℝ) ^ k ∧
-      4 * D₀ * (2 * (2 : ℝ) ^ fineScaleIndex k) < (2 : ℝ) ^ k ∧
-      2 * (⌈CB * (2 : ℝ) ^ fineScaleIndex k⌉₊ : ℝ) ^ (Exponents.beta : ℝ) < (2 : ℝ) ^ k :=
-  eventually_atTop.2 ⟨descendantCutClearanceThreshold D₀ CB,
-    fun _ hk ↦ descendant_cutClearance_scales_of_le hk⟩
 
 /-- A repair half-side of a scale at least one is at least one. -/
 private theorem one_le_repairHalfSide {S : ℝ} (hS : 1 ≤ S) : 1 ≤ repairHalfSide S :=
@@ -380,40 +363,12 @@ theorem initialBelt_birthTemplate_cutClearance_of_le {D₀ CB : ℝ} (o : ℝ ×
     linarith
   exact this.trans (hfar _ (hT t ht) w hw)
 
-/-- **Cut clearance of initial belt birth templates.** For every `D₀` and `C_B`
-there is a threshold such that, for every lower layer index `k₀` beyond it, the
-following holds for every belt tile of a layer `k ≥ k₀`. Its birth region has
-endpoint distance at least `C₀ 2 ^ k`. Every template whose points lie in that
-birth region, with piece size `s₀ ≤ 2 t_k` and scanner scale `n ≤ ⌈C_B t_k⌉`
-(in particular the belt choice `s₀ = u = t_k`, `n = ⌈C_B u⌉`), satisfies
-`dist_∞(T, Z) > 4 D₀ s₀` and `dist_∞(T, Z) > 2 n ^ β`.
-Source: area-law Section 11, lines 742–744 and 748–750, with the belt scanner
-scales of lines 732–733, `geometry:layer-distance` (lines 179–189), and the
-choice of `k₀` after `C₀` and `C_B` (lines 756–774). The threshold is
-`descendantCutClearanceThreshold D₀ C_B`
-(`initialBelt_birthTemplate_cutClearance_of_le`). -/
-theorem initialBelt_birthTemplate_cutClearance (D₀ CB : ℝ) :
-    ∃ K : ℕ, ∀ (o : ℝ × ℝ) (k₀ : ℕ) (Z : Finset (ℤ × ℤ)) (C : ℕ)
-      (a b : (k : ℕ) → Fin (2 ^ (pitchScaleIndex k - fineScaleIndex k)))
-      (hC : 2 ≤ C) (h₀ : 50000000 ≤ k₀), K ≤ k₀ →
-      ∀ (x : InitialRegionIndex o k₀ Z C a b hC h₀) s, x = Sum.inr (Sum.inr s) →
-        (∀ y ∈ initialBirthRegion o k₀ Z C a b hC h₀ x, ∀ w ∈ Z,
-          (C : ℝ) * 2 ^ s.1.val ≤ dist y (integerPoint w)) ∧
-        ∀ {Ctpl : ℝ} {n s₀ : ℕ} (T : Template Ctpl n s₀),
-          (∀ t ∈ T.points, integerPoint t ∈ initialBirthRegion o k₀ Z C a b hC h₀ x) →
-          (s₀ : ℝ) ≤ 2 * (2 : ℝ) ^ fineScaleIndex s.1.val →
-          n ≤ ⌈CB * (2 : ℝ) ^ fineScaleIndex s.1.val⌉₊ →
-          T.IsSeparated D₀ Z ∧ ∀ t ∈ T.points, ∀ w ∈ Z,
-            2 * (n : ℝ) ^ (Exponents.beta : ℝ) < ((ManyBody.supDist t w : ℤ) : ℝ) :=
-  ⟨_, fun o k₀ Z C a b hC h₀ hK₀ ↦
-    initialBelt_birthTemplate_cutClearance_of_le o k₀ Z C a b hC h₀ hK₀⟩
-
 /-- **Cut clearance of descendant birth templates, with explicit thresholds.**
 For every stopping scale `S_* ≥ repairMarginThreshold (1/128)`, every layer
 width `C₀`, every template constant `D₀`, every belt scale constant `C_B` and
 every lower layer index `k₀` at least `fineScaleIndexThreshold S_*` and
-`descendantCutClearanceThreshold D₀ C_B`, the conclusion of
-`descendant_birthTemplate_cutClearance` holds for every replacement.
+`descendantCutClearanceThreshold D₀ C_B`, the birth template of every
+replacement is separated from the endpoints of the cut.
 Source: area-law Section 11, lines 742–750, with the replacement scanner scales
 of lines 735–737 and Lemma 11.4 (`geometry:repair-induction`, lines 471–485). -/
 theorem descendant_birthTemplate_cutClearance_of_le {Sstar : ℝ}
@@ -451,45 +406,5 @@ theorem descendant_birthTemplate_cutClearance_of_le {Sstar : ℝ}
   refine ⟨k, hk, hu, hfar, fun T hT hs hn ↦ ?_⟩
   exact T.cutClearance_of_endpoint_dist_ge hC hk₁ hk₂ (repairHalfSide_pos _).le hu
     (fun t ht z hz ↦ hfar _ (hT t ht) z hz) hs hn
-
-/-- **Cut clearance of descendant birth templates.** There is a stopping-scale
-threshold such that, for every stopping scale `S_*` beyond it, every layer
-width `C₀`, every template constant `D₀` and every belt scale constant `C_B`,
-there is a threshold such that, for every lower layer index `k₀` beyond it, the
-following holds for every replacement of every generation `j + 1`, with parent
-mark `m` and removal half-side `u = d(S_m)`. Its initial ancestor belongs to a
-layer `k ≥ k₀` with `u ≤ t_k`; its birth region has endpoint distance at least
-`(C₀ - 1) 2 ^ k`, including when it extends into the dummy region; and every
-template whose points lie in that birth region, with piece size `s₀ ≤ 2 u` and
-scanner scale `n ≤ ⌈C_B u⌉` (in particular the replacement choice `s₀ = 2u`,
-`n = ⌈C_B u⌉`), satisfies `dist_∞(T, Z) > 4 D₀ s₀` and `dist_∞(T, Z) > 2 n ^ β`.
-Source: area-law Section 11, lines 742–750, with the replacement scanner scales
-of lines 735–737, Lemma 11.4 (`geometry:repair-induction`, lines 471–485), and
-the choice of `S_*` and then `k₀` after `C₀` and `C_B` (lines 756–774). The
-thresholds are `repairMarginThreshold (1/128)` and the larger of
-`fineScaleIndexThreshold S_*` and `descendantCutClearanceThreshold D₀ C_B`
-(`descendant_birthTemplate_cutClearance_of_le`). -/
-theorem descendant_birthTemplate_cutClearance :
-    ∃ T₀ : ℝ, ∀ Sstar : ℝ, T₀ ≤ Sstar → ∀ (C : ℕ) (D₀ CB : ℝ), ∃ K : ℕ,
-      ∀ (o : ℝ × ℝ) (Λ : Finset (ℤ × ℤ)) (A : Finset ↥Λ) (k₀ : ℕ)
-        (hC : 2 ≤ C) (h₀ : 50000000 ≤ k₀), K ≤ k₀ →
-        ∀ (j : ℕ) (x : (repairStage o Λ A C k₀ hC h₀ Sstar (j + 1)).regionIndex)
-          (m : (repairStage o Λ A C k₀ hC h₀ Sstar j).markIndex),
-          repairRegionParent o Λ A C k₀ hC h₀ Sstar j x = some m →
-          ∃ k, k₀ ≤ k ∧
-            repairHalfSide ((repairStage o Λ A C k₀ hC h₀ Sstar j).scale m) ≤
-              (2 : ℝ) ^ fineScaleIndex k ∧
-            (∀ y ∈ (repairStage o Λ A C k₀ hC h₀ Sstar (j + 1)).birth x,
-              ∀ z ∈ boundaryEndpoints Λ A,
-                ((C : ℝ) - 1) * 2 ^ k ≤ dist y (integerPoint z)) ∧
-            ∀ {Ctpl : ℝ} {n s₀ : ℕ} (T : Template Ctpl n s₀),
-              (∀ t ∈ T.points,
-                integerPoint t ∈ (repairStage o Λ A C k₀ hC h₀ Sstar (j + 1)).birth x) →
-              (s₀ : ℝ) ≤ 2 * repairHalfSide ((repairStage o Λ A C k₀ hC h₀ Sstar j).scale m) →
-              n ≤ ⌈CB * repairHalfSide ((repairStage o Λ A C k₀ hC h₀ Sstar j).scale m)⌉₊ →
-              T.IsSeparated D₀ (boundaryEndpoints Λ A) ∧
-                ∀ t ∈ T.points, ∀ z ∈ boundaryEndpoints Λ A,
-                  2 * (n : ℝ) ^ (Exponents.beta : ℝ) < ((ManyBody.supDist t z : ℤ) : ℝ) :=
-  ⟨_, fun _ hS C D₀ CB ↦ ⟨_, descendant_birthTemplate_cutClearance_of_le hS C D₀ CB⟩⟩
 
 end TNLean.PEPS.AreaLaw.Geometry

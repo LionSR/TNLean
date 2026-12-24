@@ -144,20 +144,6 @@ theorem bootstrap_comparison_loss_of_threshold_le (C Cₑ : ℝ) {e₀ : ℝ}
   rw [hsplit, hτ, ← div_eq_mul_inv, div_le_one hP]
   exact (le_max_right _ _).trans hpow
 
-/-- With the fixed bootstrap error exponent, one threshold makes the relative
-coefficient loss at most one and the auxiliary fraction lie below one half.
-This threshold is chosen after the fixed-scale
-replica limit; it requires no replica convergence rate uniform in the scale.
-Source: `08-scanner.tex`, lines 744–769, `scanner:bootstrap-energy`. -/
-theorem exists_bootstrap_comparison_loss_threshold (C Cₑ : ℝ) {e₀ : ℝ}
-    (he₀ : 0 < e₀) (he₀₁ : e₀ < 1) :
-    ∃ N : ℕ, 1 ≤ N ∧ ∀ n : ℕ, N ≤ n →
-      let τ := (n : ℝ) ^ (-BootstrapParameters.nu e₀ / 4)
-      let E := Cₑ * (n : ℝ) ^ (-BootstrapParameters.nu e₀ / 2)
-      0 < τ ∧ τ < 1 / 2 ∧ C * (τ + E / τ) ≤ 1 :=
-  ⟨_, Real.one_le_natRpowThreshold _ _,
-    fun _ => bootstrap_comparison_loss_of_threshold_le C Cₑ he₀ he₀₁⟩
-
 end TNLean.PEPS.AreaLaw.Scan
 
 end

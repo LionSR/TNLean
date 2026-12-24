@@ -8,7 +8,7 @@ retains every source geometry and target/prefix entropy hypothesis.
 
 \begin{lemma}[The final scanner scales are admissible]
     \label{thm:final-scanner-admissibility}
-    \lean{TNLean.PEPS.AreaLaw.Scan.exists_finalScanner_admissibility}
+    \lean{TNLean.PEPS.AreaLaw.Scan.finalScanner_admissibility_of_threshold_le}
     \leanok
     Fix $C_r\geq0$ and the final exponents
     $\mu=1/4$, $\kappa=1/1000000$ and $\ell=1/100000$.
@@ -39,7 +39,8 @@ retains every source geometry and target/prefix entropy hypothesis.
 
 \begin{lemma}[Conditional information from rounded scales]
     \label{thm:source-rounded-information}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_sourceTarget_finalScale_mutualInformation_of_rounded_scales,TNLean.PEPS.AreaLaw.Scan.CollarScan.sourceRoundedInformationThreshold}
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.sourceRoundedInformationThreshold,
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.sourceTarget_finalScale_mutualInformation_of_rounded_scales_explicit}
     \leanok
     The conditional final-scale physical information theorem holds without
     separately assuming $2r_0\leq D$, $1\leq D$ or $4D\leq m$.

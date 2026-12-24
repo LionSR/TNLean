@@ -105,31 +105,4 @@ theorem collar_radius_lt_of_collarRadiusThreshold_le {C η : ℝ} (hη : 0 < η)
   have hβ := Real.rpow_pos_of_pos hn' (beta : ℝ)
   nlinarith only [hsum, hfloor, hrC, hβ, hη]
 
-/-- One threshold controls the rounded collar width and every radius with the
-given power bound. The threshold depends only on `C` and `η`. Source:
-Proposition 10.2, `eq:amplification-radius`, final paragraph of its proof. -/
-theorem exists_collar_radius_threshold (C η : ℝ) (hη : 0 < η) :
-    ∃ N : ℕ, 2 ≤ N ∧ ∀ n : ℕ, N ≤ n → ∀ r : ℕ,
-      (r : ℝ) ≤ C * (n : ℝ) ^ (radiusExponent : ℝ) →
-      (⌊(n : ℝ) ^ (1 - (amplificationEpsilon : ℝ))⌋₊ : ℝ) + 2 * r <
-        η * (n : ℝ) ^ (beta : ℝ) :=
-  ⟨_, le_max_left _ _, fun _ hn => collar_radius_lt_of_collarRadiusThreshold_le hη hn⟩
-
-/-- The rounded collar plus twice any eventually admissible radius is of smaller
-order than the separation scale. Source: Proposition 10.2,
-`eq:amplification-radius`, final paragraph of its proof. -/
-theorem collar_add_radius_isLittleO (C : ℝ) (r : ℕ → ℕ)
-    (hr : ∀ᶠ n : ℕ in atTop, (r n : ℝ) ≤ C * (n : ℝ) ^ (radiusExponent : ℝ)) :
-    (fun n : ℕ ↦ (⌊(n : ℝ) ^ (1 - (amplificationEpsilon : ℝ))⌋₊ : ℝ) + 2 * r n)
-      =o[atTop] (fun n : ℕ ↦ (n : ℝ) ^ (beta : ℝ)) := by
-  refine Asymptotics.IsLittleO.of_bound fun η hη ↦ ?_
-  obtain ⟨N, _, hN⟩ := exists_collar_radius_threshold C η hη
-  filter_upwards [eventually_ge_atTop N, hr] with n hn hrn
-  have hnonneg : 0 ≤
-      (⌊(n : ℝ) ^ (1 - (amplificationEpsilon : ℝ))⌋₊ : ℝ) + 2 * r n := by
-    positivity
-  simpa only [Real.norm_of_nonneg hnonneg,
-    Real.norm_of_nonneg (Real.rpow_nonneg (Nat.cast_nonneg n) (beta : ℝ))] using
-    (hN n hn (r n) hrn).le
-
 end TNLean.PEPS.AreaLaw.Exponents

@@ -109,8 +109,7 @@ Euclidean operator norm.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:al_channel_shell_finite_bound, thm:al_channel_shell_coefficient_nonneg,
-        thm:al_root_channel_outside_oscillation, def:al_local_channel_shell}
+    \uses{thm:al_channel_shell_finite_bound,thm:al_channel_shell_coefficient_nonneg,thm:al_root_channel_outside_oscillation,def:al_local_channel_shell}
     Set $a_l=\eta_l\sum_{z\in K_l}d_z(B)\ge0$ and induct on $n$. If
     $y\notin K_n$, Lemma~\ref{thm:al_root_channel_outside_oscillation} gives
     $d_y(\mathcal E_n(B))\le d_y(B)$, which implies
@@ -194,7 +193,7 @@ Euclidean operator norm.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:al_channel_shell_finite_bound, thm:al_channel_shell_coefficient_exp}
+    \uses{thm:al_channel_shell_finite_bound,thm:al_channel_shell_coefficient_exp}
     Combine~(\ref{eq:al_propagation_finite_shell}) for
     $\varepsilon_j=C\exp(-cj^\alpha)$ with
     (\ref{eq:al_propagation_exp_coefficient}) and $\sum_{z\in K_l}d_z(B)\ge0$.
@@ -217,7 +216,7 @@ Euclidean operator norm.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:al_channel_finite_increment, thm:al_channel_shell_coefficient_exp}
+    \uses{thm:al_channel_finite_increment,thm:al_channel_shell_coefficient_exp}
     Substitute~(\ref{eq:al_propagation_exp_coefficient}) for
     $\varepsilon_l=C\exp(-cl^\alpha)$ into
     (\ref{eq:al_propagation_finite_increment}) using

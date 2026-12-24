@@ -103,7 +103,7 @@ Module `FrustrationFree/Amplification.lean`.
 9. `frustrationFreeAmplificationBound`: the conclusion of `AmplificationBound q R J Δ` for every instance
    of `eq:model`, with the radius bound `r ≤ C n^{1-ε}` (stronger than
    `r ≤ C n^{(1-ε)/α}`). Proof as in the note: the typical projections and restoring estimates
-   `eq:restore` (`exists_typicalProjectors_three_cuts`, `restoringOperator_estimates`), the
+   `eq:restore` (`restoringOperator_estimates`), the
    time `t = ⌈(log M₀ + K log n)/|log θ|⌉`, Steps 1–2, then the polar correction
    `exists_ancilla_unitary_of_good_realization` with `D = D^t`, `D_ret = L' = L_t` (so the
    omission and truncation errors are zero) and the entropy comparison

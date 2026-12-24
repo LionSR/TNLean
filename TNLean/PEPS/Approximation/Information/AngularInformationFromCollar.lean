@@ -12,16 +12,14 @@ public import QICLean.ManyBody.Hamiltonian.GroundSpace
 /-!
 # Angular information from the sublinear collar estimate
 
-For each prescribed accuracy, the cell estimate and information reset give
-one logarithmic lower scale that works at every annulus. The finite annular
-induction then bounds the mutual information of the original physical
-regions in the original ground state. All constants are chosen before the
+For each prescribed accuracy, the cell estimate and information reset give one logarithmic lower
+scale that works at every annulus. The finite annular induction then bounds the mutual information
+of the original physical regions in the original ground state. All constants are chosen before the
 system size, Hamiltonian, marked points, regions, and scale. They are named. The slope is
-`angularScale J Δ a p = max(1, 12 C_p / a', 1 / d)`, with `a' = min(a, 1) / 200`, `d = a' / 8`
-and the reset width `C_p` of Lemma 3.3. The slope equals `2400 C_p / min(a, 1)`
-(`angularScale_eq`). The size threshold is
-`angularThreshold q J Δ a A₀ m₀ p C_tpl N C_a N_a`, a function of the collar threshold `N`
-and the amplification constant and threshold `C_a`, `N_a`
+`angularScale J Δ a p = max(1, 12 C_p / a', 1 / d)`, with `a' = min(a, 1) / 200`, `d = a' / 8` and
+the reset width `C_p` of Lemma 3.3. The slope equals `2400 C_p / min(a, 1)`. The size threshold is
+`angularThreshold q J Δ a A₀ m₀ p C_tpl N C_a N_a`, a function of the collar threshold `N` and the
+amplification constant and threshold `C_a`, `N_a`
 (`angularInformationBound_of_sublinearCollarBoundAt_le`).
 
 The proof uses the Hamiltonian only through the cell bound and the reset. It is given for any
@@ -47,7 +45,6 @@ Independently formalized from the manuscript; no upstream Lean proof text is reu
 
 open ManyBody (Config Qudits)
 open scoped Matrix.Norms.L2Operator
-
 
 open ManyBody (IsGapped groundSpace SquareLatticeVertex SquareInteraction)
 
@@ -89,7 +86,7 @@ noncomputable def angularCellCount (a A₀ : ℝ) (m₀ : ℕ) : ℕ :=
 /-- **The slope `D` of Proposition 3.4:**
 `D = max(1, 12 C_p / a', 1 / d)` with the reset width `C_p = resetWidth J Δ p` of Lemma 3.3,
 `a' = angularMargin a` and `d = angularCellSide a`. For `J ≥ 0`, `Δ > 0`, `a > 0` and `p > 0`
-it equals `2400 C_p / min(a, 1)` (`angularScale_eq`). It does not depend on the collar or
+it equals `2400 C_p / min(a, 1)`. It does not depend on the collar or
 amplification constants, nor on `A₀` and `m₀`.
 
 Source: polynomial-PEPS manuscript, Proposition 3.4, `02-information.tex`, lines 638 and
@@ -121,33 +118,6 @@ theorem angularScale_pos (J Δ a p : ℝ) : 0 < angularScale J Δ a p :=
 theorem exp_one_le_angularThreshold (q : ℕ) (J Δ a A₀ : ℝ) (m₀ : ℕ) (p Ctpl : ℝ) (N : ℕ)
     (Ca : ℝ) (Na : ℕ) : Real.exp 1 ≤ angularThreshold q J Δ a A₀ m₀ p Ctpl N Ca Na :=
   exp_one_le_angularSingleScaleThreshold _ _ _ _ _ _ _ _ _ _ _ _
-
-/-- The closed form `D = 2400 C_p / min(a, 1)` of the slope of Proposition 3.4, where
-`C_p = resetWidth J Δ p = 1280 e² (J/Δ)(2p + 40) + 4p + 52` (`resetWidth_eq`). -/
-theorem angularScale_eq {J Δ a p : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ) (ha : 0 < a) (hp : 0 < p) :
-    angularScale J Δ a p = 2400 * resetWidth J Δ p / min a 1 := by
-  have hm : 0 < min a 1 := lt_min ha one_pos
-  have hm1 : min a 1 ≤ 1 := min_le_right _ _
-  have hCp : 52 ≤ resetWidth J Δ p := by
-    rw [resetWidth_eq]
-    have : 0 ≤ 1280 * Real.exp 2 * (J / Δ) * (2 * p + 40) :=
-      mul_nonneg (mul_nonneg (by positivity) (div_nonneg hJ hΔ.le)) (by linarith)
-    linarith
-  have h1 : 12 * resetWidth J Δ p / angularMargin a = 2400 * resetWidth J Δ p / min a 1 := by
-    unfold angularMargin
-    field_simp
-    ring
-  have h2 : 1 / angularCellSide a = 1600 / min a 1 := by
-    unfold angularCellSide angularMargin
-    field_simp
-    ring
-  have hX : 1 ≤ 2400 * resetWidth J Δ p / min a 1 := by
-    rw [le_div_iff₀ hm]
-    linarith
-  have hY : 1600 / min a 1 ≤ 2400 * resetWidth J Δ p / min a 1 :=
-    div_le_div_of_nonneg_right (by linarith) hm.le
-  unfold angularScale angularCellResetSlope
-  rw [h1, h2, max_eq_left hY, max_eq_right hX]
 
 /-- **Proposition 3.4 for a family of unit states with the two estimates.** If the states of
 `G` are unit vectors and satisfy the cell bound with constants `C₁ > 0`, `K ≥ 0` at the

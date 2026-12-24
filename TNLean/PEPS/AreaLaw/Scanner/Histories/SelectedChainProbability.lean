@@ -32,7 +32,6 @@ namespace TNLean.PEPS.AreaLaw.Scan
 
 open scoped BigOperators
 
-
 private theorem sum_ite_le_sum_of_cover {α Ω : Type*} [Fintype Ω]
     (s : Finset α) (w : ℝ) (hw : 0 ≤ w)
     (E : Ω → Prop) [DecidablePred E] (P : α → Ω → Prop) [∀ a, DecidablePred (P a)]
@@ -163,8 +162,6 @@ theorem sum_chargePathWeight_le_of_selected
       rw [Fintype.prod_ite_mem]
       simp
 
-
-
 /-- Natural-number event times match the actual ancestry lists. Distinct times
 force one independent coordinate per event, including repeated labels. Empty
 lists require no inhabitedness assumption on the label type.
@@ -228,34 +225,6 @@ theorem sum_chargePathWeight_le_of_selected_list
         Fin.ext hevent.2
       simpa only [label, dite_eq_left hex, hfin, hevent.2] using
         hhit c hc (Classical.choose hex) hevent.1
-
-/-- A finite family of prescribed labelled chains bounds any event it covers.
-Each chain contributes its actual independent-choice bound; no probability bound
-is assumed for the chains or for successful moves. `08-scanner.tex`, lines 310–325. -/
-theorem sum_chargePathWeight_le_sum_of_selected_cover
-    (hM : 0 < S.M) {k : ℕ} (offsets : Fin S.K → Fin S.m)
-    {α : Type*} (chains : Finset α) (times : α → Finset (Fin k))
-    (band : α → Fin k → Fin S.K) (side : α → Fin k → Bool)
-    (label : α → Fin k → I)
-    (E : (Fin k → ChargeChoices S.K S.M) → Prop) [DecidablePred E]
-    (hcover : ∀ c, E c → ∃ a ∈ chains, ∀ t ∈ times a,
-      (c t (band a t)).1 = side a t ∧
-        S.selected (band a t) (offsets (band a t)) (t.val + 1) (c t (band a t)) =
-          some (label a t)) :
-    (∑ c : Fin k → ChargeChoices S.K S.M,
-      if E c then ((1 / (2 * (S.M : ℝ))) ^ S.K) ^ k else 0) ≤
-        ∑ a ∈ chains, (1 / (2 * (S.M : ℝ))) ^ (times a).card := by
-  classical
-  let P (a : α) (c : Fin k → ChargeChoices S.K S.M) : Prop :=
-    ∀ t ∈ times a, (c t (band a t)).1 = side a t ∧
-      S.selected (band a t) (offsets (band a t)) (t.val + 1) (c t (band a t)) =
-        some (label a t)
-  apply sum_ite_le_sum_of_cover chains _ (by positivity) E P
-    (fun a ↦ (1 / (2 * (S.M : ℝ))) ^ (times a).card)
-  · intro a _
-    exact S.sum_chargePathWeight_le_of_selected hM offsets (times a)
-      (band a) (side a) (label a) (P a) (fun c hc ↦ hc)
-  · exact hcover
 
 /-- An explicit finite family of natural-time labelled event lists gives the
 sum of its independent-coordinate bounds. The lists may overlap as events.

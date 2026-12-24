@@ -98,8 +98,7 @@ a uniform sharp rate for the unspecified long-range sequence class.
     \label{lem:ldp_chain_pair_actual_merge}
     \lean{MPSPreparation.exists_isometry_chainPairMatrix_append}
     \leanok
-    \uses{lem:ldp_chain_pair_append_factorization,
-        lem:ldp_isometric_polar_merge}
+    \uses{lem:ldp_chain_pair_append_factorization,lem:ldp_isometric_polar_merge}
     Let $D\ge1$. If $X,Y$ are isometries with
     $XP_A=F_A$ and $YP_B=F_B$, where $P_A,P_B$ are the positive polar
     factors of the child physical matrices, there is an isometry
@@ -128,9 +127,7 @@ a uniform sharp rate for the unspecified long-range sequence class.
     \label{lem:ldp_inhomogeneous_exact_polar_tree}
     \lean{MPSPreparation.exists_isometryTree_mul_polarPos_eq}
     \leanok
-    \uses{lem:ldp_chain_pair_actual_merge,
-        lem:ldp_factor_agrees_on_polar_support,
-        lem:ldp_isometric_polar_completion}
+    \uses{lem:ldp_chain_pair_actual_merge,lem:ldp_factor_agrees_on_polar_support,lem:ldp_isometric_polar_completion}
     Let $D\ge1$ and suppose a binary isometric tree of height $h$,
     virtual dimension $D^2$ and leaves of at most $R$ physical sites exists
     on a chain of length $n$. For every site-dependent chain on those
@@ -253,11 +250,7 @@ a uniform sharp rate for the unspecified long-range sequence class.
     \lean{MPSPreparation.layoutSubChain,
         MPSPreparation.exists_intervalTree_polarExtension}
     \leanok
-    \uses{lem:ldp_isometric_polar_completion,
-        lem:ldp_chain_pair_actual_merge,
-        lem:ldp_factor_agrees_on_polar_support,
-        lem:ldp_chain_pair_matrix_polar,
-        lem:ldp_interval_tree_coefficients}
+    \uses{lem:ldp_isometric_polar_completion,lem:ldp_chain_pair_actual_merge,lem:ldp_factor_agrees_on_polar_support,lem:ldp_chain_pair_matrix_polar,lem:ldp_interval_tree_coefficients}
     Let a block of $n$ sites carry a binary tree layout of height $h$ with
     register width $s\ge1$ satisfying $d^s\ge D^2\ge1$, and let $A$ be any
     site-dependent chain of length $n$ and bond dimension $D$. There exist leaf
@@ -287,8 +280,7 @@ a uniform sharp rate for the unspecified long-range sequence class.
     \label{lem:ldp_inhomogeneous_polar_tree_rounds}
     \lean{MPSPreparation.exists_rounds_blockLayerOp_inhomogeneousPolarTree}
     \leanok
-    \uses{lem:ldp_inhomogeneous_layout_polar_tree,
-        lem:ldp_interval_tree_measurement_rounds}
+    \uses{lem:ldp_inhomogeneous_layout_polar_tree,lem:ldp_interval_tree_measurement_rounds}
     Fix $d,s\ge1$ and a leaf bound $c$. There is $C$, depending only on $d,s,c$,
     such that for every bond dimension $D\ge1$ with $D^2\le d^s$, every
     partition of a ring into blocks carrying binary tree layouts of height $h$
@@ -307,11 +299,7 @@ a uniform sharp rate for the unspecified long-range sequence class.
     \label{lem:ldp_inhomogeneous_long_range_tree_preparation}
     \lean{MPSPreparation.exists_isMeasurementConversion_inhomogeneousLongRange_tree}
     \leanok
-    \uses{lem:ldp_inhomogeneous_polar_tree_rounds,
-        thm:ldp_sparse_window_ghz,
-        lem:ldp_balanced_widths,
-        lem:ldp_inhomogeneous_long_range_overlap,
-        lem:ldp_inhomogeneous_long_range_norm}
+    \uses{lem:ldp_inhomogeneous_polar_tree_rounds,thm:ldp_sparse_window_ghz,lem:ldp_balanced_widths,lem:ldp_inhomogeneous_long_range_overlap,lem:ldp_inhomogeneous_long_range_norm}
     Fix $d\ge1$, $s\ge2$ and $c$. There is $C$, depending only on $d,s,c$, such
     that for every $D\ge1$ with $D^2\le d^s$, every label count $b\le d^s$,
     every height $h$, every partition of a ring of $N\ge1$ sites into $M\ge1$
@@ -342,12 +330,7 @@ a uniform sharp rate for the unspecified long-range sequence class.
     \lean{MPSPreparation.exists_inhomogeneousLongRange_depth_le_log_log_of_uniform_rate_varying_labels,
         MPSPreparation.exists_inhomogeneousLongRange_depth_le_log_log_of_uniform_rate}
     \leanok
-    \uses{lem:ldp_inhomogeneous_long_range_tree_preparation,
-        lem:ldp_coherent_pair_label_bound,
-        thm:ldp_polynomial_exponential_scale,
-        thm:ldp_supported_loglog_compilation,
-        thm:ldp_short_chain_preparation,
-        thm:ldp_inhomogeneous_sequence}
+    \uses{lem:ldp_inhomogeneous_long_range_tree_preparation,lem:ldp_coherent_pair_label_bound,thm:ldp_polynomial_exponential_scale,thm:ldp_supported_loglog_compilation,thm:ldp_short_chain_preparation,thm:ldp_inhomogeneous_sequence}
     Fix $d\ge2$, $D\ge1$, $K,r>0$ and an integer $k\ge0$. Let $A_N$ be a family
     of inhomogeneous chains of bond dimension $D$ such that for every $N\ge1$
     and $1\le q\le N$ there is a partition into blocks with $q\le\ell_j\le2q$
@@ -468,11 +451,7 @@ a uniform sharp rate for the unspecified long-range sequence class.
         MPSPreparation.exists_inhomogeneousLongRange_depth_le_log_eventually_of_sectorMixing,
         MPSPreparation.exists_inhomogeneousLongRange_depth_le_log_log_eventually_of_sectorMixing}
     \leanok
-    \uses{def:ldp_inhomogeneous_sector_mixing,
-        lem:ldp_inhomogeneous_block_sum_polar,
-        def:ldp_coherent_pair_approximable,
-        lem:ldp_coherent_pair_varying_labels,
-        thm:ldp_inhomogeneous_long_range_log_log}
+    \uses{def:ldp_inhomogeneous_sector_mixing,lem:ldp_inhomogeneous_block_sum_polar,def:ldp_coherent_pair_approximable,lem:ldp_coherent_pair_varying_labels,thm:ldp_inhomogeneous_long_range_log_log}
     Fix $D\ge1$ and $c_0>0$. There is $C>0$, depending only on $D$ and
     $c_0$, such that every chain $A$ in the sector-mixing class with
     parameters $(K,r,c_0)$ ($K,r>0$) and nonzero chain state $\psi_A\ne0$
@@ -492,10 +471,7 @@ a uniform sharp rate for the unspecified long-range sequence class.
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
-    \uses{def:ldp_inhomogeneous_sector_mixing,
-        lem:ldp_inhomogeneous_block_sum_polar,
-        lem:ldp_coherent_pair_varying_labels,
-        thm:ldp_inhomogeneous_long_range_log_log}
+    \uses{def:ldp_inhomogeneous_sector_mixing,lem:ldp_inhomogeneous_block_sum_polar,lem:ldp_coherent_pair_varying_labels,thm:ldp_inhomogeneous_long_range_log_log}
     The disjoint positive-dimensional sector supports force $b\le D$.
     Take the fixed-point pairs of the embedded sector states $\sigma_j$ at
     each block boundary with positive normalized amplitudes
@@ -537,9 +513,7 @@ a uniform sharp rate for the unspecified long-range sequence class.
         MPSPreparation.isInhomogeneousLongRangeWindowClass_skewedGHZChainTensor,
         MPSPreparation.exists_skewedGHZChain_measurement_depth_le_log_log}
     \leanok
-    \uses{def:ldp_inhomogeneous_window_class,
-        thm:ldp_inhomogeneous_sector_mixing_depth,
-        thm:ldp_inhomogeneous_rate_obstruction}
+    \uses{def:ldp_inhomogeneous_window_class,thm:ldp_inhomogeneous_sector_mixing_depth,thm:ldp_inhomogeneous_rate_obstruction}
     Fix $d\ge1$, $D\ge1$, $s\ge1$, and $0<\eta\le1$. There exist $K,r>0$
     depending only on $(d,D,s,\eta)$ such that every chain in the local
     window class $(s,\eta,c_0)$ belongs to the sector-mixing class
@@ -555,9 +529,7 @@ a uniform sharp rate for the unspecified long-range sequence class.
     rules out $O(\log(N/\varepsilon))$ unitary depth.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{def:ldp_inhomogeneous_window_class,
-        thm:ldp_inhomogeneous_sector_mixing_depth,
-        thm:ldp_inhomogeneous_rate_obstruction}
+    \uses{def:ldp_inhomogeneous_window_class,thm:ldp_inhomogeneous_sector_mixing_depth,thm:ldp_inhomogeneous_rate_obstruction}
     Partitioning an interval of length $\ell$ into $\lfloor\ell/s\rfloor$
     disjoint $s$-site windows plus a remainder of length at most $s-1$,
     Choi lower bounds give uniform Dobrushin contraction per window in each

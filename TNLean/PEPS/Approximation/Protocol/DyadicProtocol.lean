@@ -99,8 +99,6 @@ Three consequences are proved for every protocol satisfying the bounds:
   the density estimate `eq:protocol-density`.
 * `TNLean.PEPS.Approximation.DyadicProtocol.IsDistributionProtocol.separationBounded`: the
   separation hypothesis of Lemma 8.2 for links between parties of a common gate.
-* `TNLean.PEPS.Approximation.DyadicProtocol.participation_le_of_uses`: the lifetime bound for a
-  block party from the events of the hierarchy.
 
 ## References
 
@@ -125,11 +123,6 @@ lies within `C² L⁻¹⁷` of it. Hence
 Neither estimate needs a smallness hypothesis on the losses, and no vector is normalized.
 The protocol and its bounds are the hypothesis `DyadicProtocol.IsDistributionProtocol`; this
 module does not construct it.
-
-### Main results
-
-* `TNLean.PEPS.Approximation.DyadicProtocol.IsDistributionProtocol.retained_norm_and_trace_le`:
-  the two estimates for the actual final vector of a protocol.
 
 ### References
 
@@ -607,27 +600,6 @@ theorem participation_eq_card (p : P) :
   rw [← OriginalCircuit.natCard_participants_mem, Nat.card_eq_fintype_card, Fintype.card_subtype,
     card_filter]
 
-/-- **Lifetime participation of a block party.** Let the nonprivate gates of the schedule
-belong to the repaintings and junction resizes of the hierarchy of `[0, 2 ^ k] ^ 2`, at most `G`
-to each event. If the block party `x = (j, r, s)`, represented by the party `p`, participates
-only in gates of events that use `x`, then `p` participates in at most `64 G` nonprivate gates.
-
-The hypothesis on `p` is the conclusion the source draws from the active-label invariant
-`eq:geometry-active-labels`; the events and their used parties are those of
-`TNLean.PEPS.Approximation.Guides.DyadicActiveLabelParties`.
-
-Source: Polynomial-PEPS manuscript (Sept 24 2026), Proposition 7.1, item 2,
-`06-geometry.tex:31–32`, and the lifetime argument, `06-geometry.tex:572–631`. -/
-theorem participation_le_of_uses {k : ℕ}
-    (ev : D.Gate → DyadicSquare k ⊕ DyadicJunction k) {G : ℕ}
-    (hG : ∀ e, (univ.filter fun γ ↦ ev γ = e).card ≤ G) (x : ℕ × ℕ × ℕ) (p : P)
-    (hp : ∀ γ : D.Gate, p ∈ (D.step γ.1).participants γ.2 →
-      Sum.elim (fun S ↦ S.Uses x) (fun J ↦ J.Uses x) (ev γ)) :
-    D.participation p ≤ 64 * G := by
-  classical
-  rw [participation_eq_card]
-  exact card_gates_le_of_uses ev hG x _ hp
-
 end DyadicProtocol
 
 /-- **The consequences of Proposition 7.1 used in §8.** For every `q ≥ 2` and `J, Δ > 0` there
@@ -705,37 +677,3 @@ end
 
 end
 
-section
-
-noncomputable section
-
-namespace TNLean.PEPS.Approximation.DyadicProtocol.IsDistributionProtocol
-
-variable {L q : ℕ} {P : Type} [Fintype P] [DecidableEq P] {D : DyadicProtocol L q P}
-  {Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))} {C_N C_K C_E : ℝ} {b k r : ℕ}
-
-/-- **Retained norm and trace of the protocol.** For a protocol with the bounds of §8 on a
-square of side `L ≥ 1`, with count constant `C_N`, error constant `C_E ≥ 0` and `‖Ω‖ = 1`,
-the actual final vector `Ψ` satisfies `1 - C_E L⁻⁵⁷ - C_N C_E L⁻¹⁷ ≤ ‖Ψ‖`, and its physical
-density `ρ` satisfies `1 - Re Tr ρ ≤ 2 (C_E L⁻⁵⁷ + C_N C_E L⁻¹⁷)`. No upper bound on the losses
-is assumed.
-
-Source: Polynomial-PEPS manuscript (Sept 24 2026), §8.1, `eq:reference-junk` and the
-paragraph following `eq:protocol-density`, `07-assembly.tex:18–51`. -/
-theorem retained_norm_and_trace_le (h : D.IsDistributionProtocol Ω C_N C_K C_E b k r)
-    (hL : 1 ≤ L) (hC : 0 ≤ C_E) (hΩ : ‖Ω‖ = 1) :
-    1 - C_E / (L : ℝ) ^ 57 - C_N * C_E / (L : ℝ) ^ 17 ≤ ‖D.readout (D.trajectory D.changes)‖ ∧
-      1 - D.physicalDensity.trace.re ≤
-        2 * (C_E / (L : ℝ) ^ 57 + C_N * C_E / (L : ℝ) ^ 17) := by
-  obtain ⟨Ξ, -, hlower, href⟩ := h.reference_changes
-  exact Matrix.protocol_norm_and_trace_deficit_le
-    (fun t ↦ Matrix.toEuclideanLin (D.step t).op)
-    D.trajectory D.reference hL hC h.changes_le
-    (fun t _ v ↦ D.norm_step_apply_le t v) D.trajectory_zero
-    (fun t _ ↦ D.trajectory_succ t) h.reference_step D.readout.toLinearIsometry Ω Ξ hΩ
-    hlower href
-
-end TNLean.PEPS.Approximation.DyadicProtocol.IsDistributionProtocol
-end
-
-end

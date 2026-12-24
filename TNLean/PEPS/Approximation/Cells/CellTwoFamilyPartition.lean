@@ -20,7 +20,7 @@ chosen and every other cell receives a forbidden colour. Running the recursion w
 all generations, in creation order, and the remaining allowed sites as the
 remainder. `cell_twoFamily_partition` proves, with the named stopping scale
 `u_* = cellStopScale γ u₀`, prefactor `C = cellPartitionConstant γ u₀` and exponent
-`K = cellPartitionExponent γ u₀` (`exists_cell_twoFamily_partition` is its existential form):
+`K = cellPartitionExponent γ u₀`:
 
 * every tile has a scale `u` with `u_* ≤ u ≤ s`, is a union of at most `66 ^ 2`
   closed lattice rectangles, and has sup diameter at most `u`;
@@ -50,7 +50,6 @@ open ManyBody (OrderedTwoFamilyPartition integerPoint)
 noncomputable section
 
 namespace TNLean.PEPS.Approximation.CellPartition
-
 
 /-- The intermediate exponent `γ' = (max γ 0 + 1) / 2` of the cell recursion: for `γ < 1`
 it satisfies `γ < γ'`, `0 < γ' < 1`, and children of side `8 u ^ γ` shrink below `u ^ γ'`.
@@ -341,41 +340,5 @@ theorem cell_twoFamily_partition {γ : ℝ} (hγ : γ < 1) (u₀ : ℝ) :
           (add_le_add hlen hR).trans (sum_two_mul_pow_add_pow_mul_le m (by positivity))
       _ ≤ (2 + (ustar + 1) ^ 2) * (Cc * (1 + Real.log s) ^ Cc) := by gcongr
       _ = (2 + (ustar + 1) ^ 2) * Cc * (1 + Real.log s) ^ Cc := by ring
-
-/-- **The two-family partition of a cell.** Fix `γ < 1` and a lower bound `u₀`.
-There are a threshold `u_* ≥ u₀` and constants `C, K` such that, for every grid of
-squares of side `s ≥ 1` with origin `o`, every chosen cell `m₀` and every colouring
-`c` of the other cells, the lattice sample of the chosen cell has an ordered
-two-family partition in which every piece `i` has a scale `u_i ∈ [u_*, s]` with
-
-* the piece a union of at most `66 ^ 2` closed lattice rectangles, of sup
-  diameter at most `u_i`;
-* every point of the piece at sup distance greater than `u_i ^ γ` from every
-  lattice site of an exterior cell of colour equal to the family of the piece;
-* the same clearance from every earlier piece of the same family;
-
-and the pieces and remainder sites number at most `C (1 + log s) ^ K` in total.
-The constants are `u_* = cellStopScale γ u₀`, `C = cellPartitionConstant γ u₀` and
-`K = cellPartitionExponent γ u₀` (`cell_twoFamily_partition`).
-Source: Lemma 3.2 (`lem:cell-cmi`), `02-information.tex`, lines 181–196
-(colours and families) and 224–311 (the recursion and its count). -/
-theorem exists_cell_twoFamily_partition {γ : ℝ} (hγ : γ < 1) (u₀ : ℝ) :
-    ∃ ustar : ℝ, u₀ ≤ ustar ∧ 1 < ustar ∧ ∃ C K : ℝ, 0 < C ∧
-      ∀ s : ℝ, 1 ≤ s → ∀ (o : ℝ × ℝ) (m₀ : ℤ × ℤ) (c : ℤ × ℤ → Fin 2),
-        ∃ (P : OrderedTwoFamilyPartition (cellSample o s m₀))
-          (scale : Fin P.pieceCount → ℝ),
-          (∀ i, ustar ≤ scale i ∧ scale i ≤ s) ∧
-          (∀ i, IsRectUnion (66 * 66) (P.piece i)) ∧
-          (∀ i, ∀ x ∈ P.piece i, ∀ y ∈ P.piece i,
-            dist (integerPoint x) (integerPoint y) ≤ scale i) ∧
-          (∀ i, ∀ x ∈ P.piece i, ∀ y : ℤ × ℤ, cellIndex o s (integerPoint y) ≠ m₀ →
-            c (cellIndex o s (integerPoint y)) = P.family i →
-              scale i ^ γ < dist (integerPoint x) (integerPoint y)) ∧
-          (∀ i, ∀ x ∈ P.piece i, ∀ y ∈ P.earlierSameFamily i,
-            scale i ^ γ < dist (integerPoint x) (integerPoint y)) ∧
-          (P.pieceCount : ℝ) + P.residual.card ≤ C * (1 + Real.log s) ^ K :=
-  ⟨cellStopScale γ u₀, le_cellStopScale γ u₀, one_lt_cellStopScale γ u₀,
-    cellPartitionConstant γ u₀, cellPartitionExponent γ u₀, cellPartitionConstant_pos γ u₀,
-    cell_twoFamily_partition hγ u₀⟩
 
 end TNLean.PEPS.Approximation.CellPartition

@@ -7,41 +7,13 @@ current exponent, and its conclusion is an improved exponent in the
 original state.  The finite-dimensional replica limit is taken before
 changing the physical size.  No sharp marginal-moment estimate is used.
 
-\begin{lemma}[Generic physical charge-energy coefficient]
-    \label{thm:arealaw-generic-charge-energy}
-    \lean{TNLean.PEPS.AreaLaw.Scan.ScannerExponents.exists_actualCharge_energy_coefficients}
-    \leanok
-    Fix $q\geq1$, a scanner exponent tuple, positive radius and charge constants,
-    a target-volume coefficient $\ge0$, an anchor-multiplicity bound, a tail exponent $P$,
-    and the two round-energy coefficients. There exist $C\geq1$, $C_l\geq0$, and $N$
-    (prior to any finite physical system, auxiliary dimension, replica vector, round, and $p\in(0,1)$)
-    such that under the rounded scales and domain, row, anchor, and clearance hypotheses,
-    for $W\geq0$ and a nonzero symmetric replica vector, the energy-error term is at most
-    \begin{align}
-        C W^2 n^\ell D^2(\log n)^{C_l}
-        \left((1-p)\left(\frac{Q}{KnD}\right)^{1/8}
-        +(1-p)n^{-P}+p\right),
-        \qquad 0<p<1.
-        \label{eq:arealaw-generic-charge-cap}
-    \end{align}
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{lem:al_scanner_scale_facts,thm:al_scan_transport_coefficients_log}
-    Lemma~\ref{thm:al_scan_transport_coefficients_log} bounds the two round-energy coefficients by
-    $C_d(\log n)^{C_l}$, and Lemma~\ref{lem:al_scanner_scale_facts} gives $nD^2/(mK)\leq C_s n^\ell D^2$.
-    Substituting $a=W/K$ into the physical history density-plus-tail bound yields
-    (\ref{eq:arealaw-generic-charge-cap}) with $C=C_sC_d$.
-\end{proof}
-
-
 \begin{lemma}[The same selected charge energy]
     \label{thm:arealaw-generic-selected-energy}
     \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.actualCharge_defect_le_of_density_energy_bound_at_exponent}
     \leanok
     For positive physical and auxiliary dimensions, $\Delta>0$, and $W\geq0$,
     the round-energy inequality and the coefficient cap $\mathrm{cap}$ of
-    (\ref{eq:arealaw-generic-charge-cap}) at any selected charge point imply
+    (\ref{eq:al_scan_actual_charge_energy_coefficients}) at any selected charge point imply
     \begin{align}
         E_{\rm def} & \leq \frac{e+\mathrm{cap}+r_k}{g/2},
         \label{eq:arealaw-generic-selected-energy}
@@ -55,10 +27,11 @@ changing the physical size.  No sharp marginal-moment estimate is used.
     and dividing by $g/2>0$ gives (\ref{eq:arealaw-generic-selected-energy}).
 \end{proof}
 
-
 \begin{lemma}[One physical rough comparison source]
     \label{thm:arealaw-source-rough-comparison}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceRoughComparisonAt,TNLean.PEPS.AreaLaw.Scan.CollarScan.sourceTarget_selected_actualCharge_rough_comparison_explicit,TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_sourceTarget_selected_actualCharge_rough_comparison,TNLean.PEPS.AreaLaw.Scan.ScannerExponents.sourceRoughSelectionThreshold}
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceRoughComparisonAt,
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.sourceTarget_selected_actualCharge_rough_comparison_explicit,
+        TNLean.PEPS.AreaLaw.Scan.ScannerExponents.sourceRoughSelectionThreshold}
     \leanok
     Fix $q\geq1$, range $R$, $J\geq0$, $\Delta>0$, target-volume and charge constants,
     anchor multiplicity, and tail exponent $P$; choose truncation and round-energy constants
@@ -72,7 +45,7 @@ changing the physical size.  No sharp marginal-moment estimate is used.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:al_scan_target_typical_window,thm:al_global_schmidt_bell_prevector,thm:al_positive_prefix_entropy_transfer,thm:al_scan_actual_rough_upper,thm:arealaw-physical-endpoint-loss,thm:arealaw-actual-selected-energy,thm:actual_scan_supplied_prevector_rough_lower,thm:arealaw-generic-charge-energy,thm:arealaw-generic-selected-energy}
+    \uses{thm:al_scan_target_typical_window,thm:al_global_schmidt_bell_prevector,thm:al_positive_prefix_entropy_transfer,thm:al_scan_actual_rough_upper,thm:arealaw-physical-endpoint-loss,thm:arealaw-actual-selected-energy,thm:actual_scan_supplied_prevector_rough_lower,thm:al_scan_actual_charge_energy_coefficients,thm:arealaw-generic-selected-energy}
     Constructing one truncated ground vector and typical window
     (Lemma~\ref{thm:al_scan_target_typical_window}) and one global Schmidt--Bell prevector
     (Lemma~\ref{thm:al_global_schmidt_bell_prevector}) transfers the prefix entropy bounds via
@@ -80,14 +53,13 @@ changing the physical size.  No sharp marginal-moment estimate is used.
     (Lemma~\ref{thm:al_scan_actual_rough_upper}), endpoint (Lemma~\ref{thm:arealaw-physical-endpoint-loss}),
     and rough lower (Lemma~\ref{thm:actual_scan_supplied_prevector_rough_lower}) bounds with vanishing
     replica remainders. Charge selection on $[p_0,p_1]$ (Lemma~\ref{thm:arealaw-actual-selected-energy})
-    combined with Lemmas~\ref{thm:arealaw-generic-charge-energy} and \ref{thm:arealaw-generic-selected-energy}
+    combined with Lemmas~\ref{thm:al_scan_actual_charge_energy_coefficients} and \ref{thm:arealaw-generic-selected-energy}
     then yields all conclusions at the same selected point.
 \end{proof}
 
-
 \begin{lemma}[Principal density at the selected point]
     \label{thm:arealaw-rough-selected-density}
-    \lean{TNLean.PEPS.AreaLaw.Scan.ScannerExponents.exists_rough_selectedDensity_principal}
+    \lean{TNLean.PEPS.AreaLaw.Scan.ScannerExponents.rough_selectedDensity_principal_of_threshold_le}
     \leanok
     Fix the scanner tuple, $q\geq1$, $C_e,C_t\geq0$, $C_1>0$, and a logarithmic exponent.
     There exist $C_\delta>0$ and a threshold prior to every $e\geq\kappa$ and finite instance
@@ -110,10 +82,9 @@ changing the physical size.  No sharp marginal-moment estimate is used.
     instance the replica remainder tends to $0$ and is eventually $\le\delta/2$.
 \end{proof}
 
-
 \begin{lemma}[Normalized selected energy at bootstrap scales]
     \label{thm:arealaw-bootstrap-selected-energy}
-    \lean{TNLean.PEPS.AreaLaw.Scan.exists_bootstrap_selected_energy_bound}
+    \lean{TNLean.PEPS.AreaLaw.Scan.bootstrap_selected_energy_bound_of_threshold_le}
     \leanok
     Fix $0<e_0<1$, cap and density coefficients $\ge0$, logarithmic exponents, and $\gamma>0$.
     There is a uniform threshold for all $e\leq e_0$ above which, at bootstrap scales,
@@ -125,16 +96,15 @@ changing the physical size.  No sharp marginal-moment estimate is used.
     \leanok
     \uses{thm:area_law_bootstrap_principal_energy}
     Since $0\leq\rho\leq\delta$ and $\epsilon\leq p\leq2\epsilon$, the parenthesized factor in
-    (\ref{eq:arealaw-generic-charge-cap}) is at most $2(\delta^{1/8}+\epsilon+n^{-100})$, so
+    (\ref{eq:al_scan_actual_charge_energy_coefficients}) is at most $2(\delta^{1/8}+\epsilon+n^{-100})$, so
     Lemma~\ref{thm:area_law_bootstrap_principal_energy} with coefficient $2C/\gamma$ bounds the
     cap term by $n^{-\nu/2}$, while $e_{\rm tr}/\gamma\le\gamma^{-1}n^{-1000}\leq\gamma^{-1}n^{-\nu/2}$
     for $n\geq2$.
 \end{proof}
 
-
 \begin{lemma}[Restored additive entropy bound]
     \label{thm:arealaw-bootstrap-restored-budget}
-    \lean{TNLean.PEPS.AreaLaw.Scan.exists_bootstrap_restored_entropy_budget}
+    \lean{TNLean.PEPS.AreaLaw.Scan.bootstrap_restored_entropy_budget_of_threshold_le}
     \leanok
     For $e_*<e_0<1$, $q\geq1$, and $C_e\geq0$, there exist $C>0$ and a threshold uniform in
     $e\in(e_*,e_0]$ such that for $z\ge1-n^{-100}>0$ and $0\leq\tau\leq1$, the sum of the
@@ -150,10 +120,10 @@ changing the physical size.  No sharp marginal-moment estimate is used.
     $C_b(5+\frac{1}{4}\log2)n^{1+(1-\ell)e}$.
 \end{proof}
 
-
 \begin{lemma}[Original-state scanner entropy improvement]
     \label{thm:arealaw-source-bootstrap-entropy}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_sourceBootstrap_entropy_improvement,TNLean.PEPS.AreaLaw.Scan.CollarScan.sourceBootstrapEntropyThreshold}
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.sourceBootstrapEntropyThreshold,
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.sourceBootstrap_entropy_improvement_explicit}
     \leanok
     Fix $e_*<e_0<1$, $C_e\geq0$, and the constants of Lemma~\ref{thm:arealaw-source-rough-comparison}.
     There exist $C_r,C_{\rm out}>0$ and $N\geq2$ uniform in $e\in(e_*,e_0]$ and the finite system
@@ -181,7 +151,9 @@ changing the physical size.  No sharp marginal-moment estimate is used.
 
 \begin{lemma}[Weak-rectangle source entropy]
     \label{thm:arealaw-weak-rectangle-source-entropy}
-    \lean{TNLean.PEPS.AreaLaw.Scan.exists_weakRectangle_source_entropy_bounds,TNLean.PEPS.AreaLaw.Scan.weakRectangleSourceEntropyCoefficient,TNLean.PEPS.AreaLaw.Scan.weakRectangle_source_entropy_bounds,TNLean.PEPS.AreaLaw.Scan.weakRectangleSourceEntropyCoefficient_nonneg}
+    \lean{TNLean.PEPS.AreaLaw.Scan.weakRectangleSourceEntropyCoefficient,
+        TNLean.PEPS.AreaLaw.Scan.weakRectangle_source_entropy_bounds,
+        TNLean.PEPS.AreaLaw.Scan.weakRectangleSourceEntropyCoefficient_nonneg}
     \leanok
     Fix $b>0$ and $C_{\rm box}\geq0$, and set $C_e=C_{\rm box}(25+64/(2^b-1))$.
     For every integer $D_0\geq0$, finite state, weakly safe rectangle of size $s$,
@@ -196,7 +168,6 @@ changing the physical size.  No sharp marginal-moment estimate is used.
     while the weak-rectangle dyadic shell cover bounds each positive prefix by
     $C_{\rm box}(24+64/(2^e-1))sL^e\le C_{\rm box}(24+64/(2^b-1))nL^e$ since $e\ge b$ and $s\le n$.
 \end{proof}
-
 
 \begin{lemma}[Physical powers and the box supremum]
     \label{thm:arealaw-box-supremum-powers}
@@ -224,7 +195,6 @@ changing the physical size.  No sharp marginal-moment estimate is used.
     For $N\le s\le r$, $S_\Omega(A\cap Q)\le Cs^p\le Cr^p$; for $s<N$, the volume bound gives
     $S_\Omega(A\cap Q)\le N^2\log q\le(N^2\log q)r^p$ since $r^p\ge1$.
 \end{proof}
-
 
 \begin{lemma}[Reducing the safety parameter]
     \label{thm:arealaw-box-clearance-comparison}
@@ -254,7 +224,10 @@ changing the physical size.  No sharp marginal-moment estimate is used.
 
 \begin{lemma}[Uniform physical one-step improvement]
     \label{thm:arealaw-physical-box-step}
-    \lean{TNLean.PEPS.AreaLaw.Scan.exists_uniform_boxEntropy_improvement,TNLean.PEPS.AreaLaw.Scan.boxImprovementThreshold,TNLean.PEPS.AreaLaw.Scan.boxImprovementConstant,TNLean.PEPS.AreaLaw.Scan.boxImprovementConstant_pos}
+    \lean{TNLean.PEPS.AreaLaw.Scan.boxImprovementThreshold,
+        TNLean.PEPS.AreaLaw.Scan.boxImprovementConstant,
+        TNLean.PEPS.AreaLaw.Scan.boxImprovementConstant_pos,
+        TNLean.PEPS.AreaLaw.Scan.uniform_boxEntropy_improvement_explicit}
     \leanok
     Fix $q\geq1$, $R$, $J\geq0$, $\Delta>0$, $e_*<e_0<1$, and $C_{\rm box}\geq0$.
     There exists $C>0$ uniform in $e\in(e_*,e_0]$ and $D_0\geq1$ such that
@@ -290,11 +263,12 @@ changing the physical size.  No sharp marginal-moment estimate is used.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{thm:area_law_initial_box,thm:area_law_box_entropy_bounds,thm:area_law_finite_exponent_improvement,thm:arealaw-physical-box-step}
+    \uses{thm:area_law_initial_box,thm:area_law_box_entropy_bounds,thm:arealaw-physical-box-step}
     Combine the uniform initial exponent $e_0\in(0,1)$ of Theorem~\ref{thm:area_law_initial_box},
     the quadratic volume bound of Lemma~\ref{thm:area_law_box_entropy_bounds}, and the one-step
     improvement (\ref{eq:arealaw-physical-box-step}) of Lemma~\ref{thm:arealaw-physical-box-step}
-    in the finite iteration of Lemma~\ref{thm:area_law_finite_exponent_improvement}.
+    and iterate it finitely many times: each step multiplies the exponent error by
+    $1-\ell<1$, so the error falls to $e_*$.
 \end{proof}
 
 For real $D_0>2R+10$, write $F_{\mathrm{box},D_0}(r)$ for the safe-box supremum

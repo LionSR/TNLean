@@ -237,19 +237,6 @@ theorem initialBirthRegion_frontier_avoid_lattice (k₀ : ℕ)
   · exact havoid.2.2.1 hm
   · exact havoid.2.2.2 hm
 
-/-- Initial open-region boundaries also contain no integer lattice point.
-Source: area-law Section 11, `prop:two-families`, lines 545–559,
-for the initial construction. -/
-theorem initialOpenRegion_frontier_avoid_lattice (k₀ : ℕ)
-    (Z : Finset (ℤ × ℤ)) (C : ℕ)
-    (a b : (k : ℕ) → Fin (2 ^ (pitchScaleIndex k - fineScaleIndex k)))
-    (hC : 2 ≤ C) (h₀ : 50000000 ≤ k₀)
-    (i : InitialRegionIndex dyadicOrigin k₀ Z C a b hC h₀) (v : ℤ × ℤ) :
-    integerPoint v ∉ frontier (initialOpenRegion dyadicOrigin k₀ Z C a b hC h₀ i) := by
-  intro hx
-  exact initialBirthRegion_frontier_avoid_lattice k₀ Z C a b hC h₀ i v
-    (frontier_interior_subset hx)
-
 /-- A lattice point belongs to an actual initial birth region exactly when it
 belongs to its initial open interior. Source: area-law Section 11,
 `prop:two-families`, lines 545–559, for the initial construction. -/

@@ -22,8 +22,7 @@ then `‖(1 ⊗ B) Ω_F - Ω_F‖ ≤ ‖B Ω - Ω‖`.
 
 ## Main results
 
-* `EncodedFrame.exists_sheetSplitting`, `EncodedFrame.exists_sheetSplitting_zpow`,
-  `EncodedFrame.exists_sheetSplitting_rpow`: Lemma 6.4 for disjoint `T`, `E`.
+* `EncodedFrame.exists_sheetSplitting_zpow`: Lemma 6.4 for disjoint `T`, `E`.
 * `EncodedFrame.one_kronecker_mul_frameEncoder`: `(1 ⊗ B) K_F = K_F B`.
 * `EncodedFrame.norm_toEuclideanLin_one_kronecker_refVec_sub_le`: the defect of `1 ⊗ B` on the
   reference vector is at most the defect of `B` on `Ω`.
@@ -65,24 +64,6 @@ private theorem regionMutualInformation_union_sdiff (Ω : EuclideanSpace ℂ (ι
   rw [Finset.union_sdiff_cancel_left h]
 
 include h in
-/-- **Splitting consequence on a sheet** (Lemma 6.4 `lem:splitting`). Let `T`, `E` be disjoint
-sets of sites, `U = (T ∪ E)ᶜ`, and `b = I_Ω(T:E)` for a unit vector `Ω` on the sheet. There are
-splitting data, in the three-region coordinates of `T ⊆ T ∪ E` (whose middle region
-`(T ∪ E) \ T` is `E`), with `‖(1_{TE} ⊗ V) Ω - s ⊗ s'‖ ≤ √(2(1 - e^{-b/2})) ≤ √b`. No bound on
-the dimensions is imposed.
-
-Polynomial-PEPS manuscript, Lemma 6.4 `lem:splitting`, `05-frames.tex`, lines 352–368. -/
-theorem exists_sheetSplitting {Ω : EuclideanSpace ℂ (ι → Fin q)} (hΩ : ‖Ω‖ = 1) :
-    ∃ σ : ManyBody.SplittingData (fun _ : ι ↦ Fin q) T (T ∪ E),
-      σ.error Finset.subset_union_left Ω ≤
-        √(2 * (1 - Real.exp (-(ManyBody.regionMutualInformation Ω T E
-          / 2)))) ∧
-      √(2 * (1 - Real.exp (-(ManyBody.regionMutualInformation Ω T E
-          / 2)))) ≤ √(ManyBody.regionMutualInformation Ω T E) := by
-  rw [← regionMutualInformation_union_sdiff h Ω]
-  exact ManyBody.SplittingData.exists_error_le Finset.subset_union_left hΩ
-
-include h in
 /-- **Splitting at a polynomially small mutual information** (Lemma 6.4 `lem:splitting`, last
 sentence). If `I_Ω(T:E) ≤ L^{-60}`, the splitting error is at most `L^{-30}`.
 
@@ -93,22 +74,6 @@ theorem exists_sheetSplitting_zpow {Ω : EuclideanSpace ℂ (ι → Fin q)} (hΩ
       σ.error Finset.subset_union_left Ω ≤ L ^ (-30 : ℤ) := by
   rw [← regionMutualInformation_union_sdiff h Ω] at hI
   exact ManyBody.SplittingData.exists_error_le_zpow Finset.subset_union_left hΩ hI
-
-include h in
-/-- **Splitting at a polynomially small mutual information, any exponent** (Lemma 6.4
-`lem:splitting`, last sentence, and the splitting step of Lemmas `lem:birth` and `lem:exchange` of
-the one-dimensional note, `part2b_mps_protocol.tex`, lines 70–158). For `0 ≤ L` and any real
-exponent `p`, if `I_Ω(T:E) ≤ L^{-2p}`, the splitting error is at most `L^{-p}`.
-
-Polynomial-PEPS manuscript, Lemma 6.4 `lem:splitting`, `05-frames.tex`, lines 366–367, there
-with `p = 30`. -/
-theorem exists_sheetSplitting_rpow {Ω : EuclideanSpace ℂ (ι → Fin q)} (hΩ : ‖Ω‖ = 1)
-    {L p : ℝ} (hL : 0 ≤ L)
-    (hI : ManyBody.regionMutualInformation Ω T E ≤ L ^ (-(2 * p))) :
-    ∃ σ : ManyBody.SplittingData (fun _ : ι ↦ Fin q) T (T ∪ E),
-      σ.error Finset.subset_union_left Ω ≤ L ^ (-p) := by
-  rw [← regionMutualInformation_union_sdiff h Ω] at hI
-  exact ManyBody.SplittingData.exists_error_le_rpow Finset.subset_union_left hΩ hL hI
 
 end Splitting
 

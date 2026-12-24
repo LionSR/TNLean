@@ -10,7 +10,7 @@ at the final scanner exponents.
 
 \begin{lemma}[Uniform decay of the rounded principal density]
     \label{thm:arealaw-source-density-scale}
-    \lean{TNLean.PEPS.AreaLaw.Scan.ScannerExponents.eventually_principalDensity_le_rpow,TNLean.PEPS.AreaLaw.Scan.ScannerExponents.exists_principalDensity_le_rpow}
+    \lean{TNLean.PEPS.AreaLaw.Scan.ScannerExponents.principalDensity_le_rpow_of_principalDensityThreshold_le}
     \leanok
     Fix scanner exponents satisfying
     $0<\ell<1$, $0<\kappa<\mu<1-\ell$, $\nu>0$,
@@ -65,29 +65,9 @@ at the final scanner exponents.
     $\varepsilon=n^{-\nu}>0$ gives (\ref{eq:density_scale_bound}).
 \end{proof}
 
-\begin{lemma}[Exact final density margins]
-    \label{thm:arealaw-source-density-margins}
-    \lean{TNLean.PEPS.AreaLaw.Scan.final_principalDensity_margins}
-    \leanok
-    For the source's final parameters
-    $e=2/1000000$, $\mu=1/4$, $\nu=1/1000$,
-    $\ell=1/100000$ and $\omega=1/20000$, the two gaps at $r=\nu$ are
-    \begin{align}
-        -\nu-(e-\mu+\nu) & =\frac{123999}{500000}, &
-        -\nu-\left(\frac{\omega-(1-\ell-\mu)}4+\nu\right)
-                         & =\frac{37097}{200000}.
-        \label{eq:density_scale_final_gaps}
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    Substituting the displayed rational values and simplifying yields both identities.
-\end{proof}
-
 \begin{lemma}[Final rounded principal density]
     \label{thm:arealaw-source-density-final}
-    \lean{TNLean.PEPS.AreaLaw.Scan.exists_final_principalDensity_le_rpow}
+    \lean{TNLean.PEPS.AreaLaw.Scan.final_principalDensity_le_rpow_of_finalPrincipalDensityThreshold_le}
     \leanok
     Fix $C\geq0$ and $C_\ell\in\mathbb R$. At the final scanner
     parameters there is an integer threshold $N\geq2$ such that,
@@ -107,8 +87,7 @@ at the final scanner exponents.
     \leanok
     \uses{thm:arealaw-source-density-scale}
     Exact rational arithmetic verifies (\ref{eq:density_scale_margins})
-    with $r=\nu$, as quantified in (\ref{eq:density_scale_final_gaps}),
-    so Lemma~\ref{thm:arealaw-source-density-scale} with
+    with $r=\nu$, the two gaps being $123999/500000$ and $37097/200000$, so Lemma~\ref{thm:arealaw-source-density-scale} with
     $\kappa=1/1000000$ gives the bound.
 \end{proof}
 

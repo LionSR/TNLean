@@ -228,7 +228,6 @@ private theorem generic_actualCharge_energy_of_threshold_le
         (add_le_add (le_refl _) (mul_le_mul_of_nonneg_left hbad (by positivity)))
         (by positivity)
 
-
 private theorem charge_energy_coefficient_identity
     {K m n D ℓ μ Q : ℝ} (hK : 0 < K) (hm : 0 < m)
     (hB : 0 < K * n * D) (hℓ : 0 < ℓ) (hμ : 0 ≤ μ) (hQ : 0 ≤ Q)
@@ -402,62 +401,6 @@ theorem ScannerExponents.actualCharge_energy_coefficients_of_threshold_le
         (by positivity)
     _ = _ := by dsimp only [U, Z, Q, B]; ring
 
-
-open Classical in
-/-- Uniform physical charge-energy coefficients for any fixed source scanner
-exponents. The exact original history probabilities, label multiplicity and
-supplied symmetric vector are retained. There is no marginal-moment assumption.
-Source: `08-scanner.tex`, lines 492--520 and the bootstrap in lines 693--755. -/
-theorem ScannerExponents.exists_actualCharge_energy_coefficients
-    (F : ScannerExponents) (q : ℕ) [NeZero q]
-    {Cr C1 Ct : ℝ} (hCr : 0 < Cr) (hC1 : 0 < C1) (hCt : 0 ≤ Ct)
-    (multiplicity : ℕ) (P Cen een : ℝ) :
-    ∃ C Cl : ℝ, 1 ≤ C ∧ 0 ≤ Cl ∧ ∃ N : ℕ,
-      ∀ n ≥ N, ∀ (Λ T : Finset (ℤ × ℤ)) (hT : T.Nonempty)
-      (R : ℕ) [LinearOrder (AdmissibleSupport Λ R)]
-      (S : CollarScan ↥Λ (AdmissibleSupport Λ R)),
-      S.n = n → S.m = ⌊(n : ℝ) ^ F.mu⌋₊ →
-      S.K = ⌊(n : ℝ) ^ (1 - F.ell)⌋₊ / (8 * S.m) →
-      S.D = ⌈(n : ℝ) ^ F.kappa⌉₊ →
-      S.r₀ = roundedLogRadius Cr n → S.C₁ = C1 →
-      (T.card : ℝ) ≤ Ct * (n : ℝ) ^ 2 →
-      S.graph = planeDomainGraph Λ → S.depth = (fun x ↦ ambientDepth T hT x.val) →
-      (∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
-        ((2 * ⌊(n : ℝ) ^ (1 - F.ell)⌋₊ +
-          10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ)) →
-      (∀ d : ℕ, 1 ≤ d → d ≤ ⌊(n : ℝ) ^ (1 - F.ell)⌋₊ →
-        (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n) →
-      (∀ y, (Finset.univ.filter fun i ↦ S.anchor i = y).card ≤ multiplicity) →
-      ∃ (hm : 0 < S.m) (hM : 0 < S.M),
-        ∀ (aux : Bool → ℕ) [∀ b, NeZero (aux b)]
-          (J : ℝ) (h : PlaneInteraction Λ q R) (_ : ∀ X, (h.term X).IsHermitian)
-              (_ : ∀ X, ‖h.term X‖ ≤ J) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)) (Δ : ℝ)
-          (s : ℕ), s + 1 ≤ S.n * S.m →
-          ∀ (W : ℝ), 0 ≤ W → ∀ (k : ℕ)
-          (pre : (r : ℕ) → Config r
-            (fun v ↦ Fin (augmentedDimensions (V := ↥Λ) q aux v)) → ℂ),
-          pre k ∈ symmetricSubspace k
-            (fun v ↦ Fin (augmentedDimensions (V := ↥Λ) q aux v)) →
-          pre k ≠ 0 → ∀ p ∈ Ioo (0 : ℝ) 1,
-          let a := W / (S.K : ℝ)
-          let dims := augmentedDimensions (V := ↥Λ) q aux
-          let E := S.actualEnergyTerms h Ω J Δ
-            ⌊(n : ℝ) ^ (1 - F.ell)⌋₊ aux
-          let ℓ := transportLogDimBound q S.r₀
-          |Cen| * a ^ 2 * ℓ ^ een *
-            (S.actualChargeData hm hM s).energyError E (a / 2) k (pre k) p ≤
-              C * W ^ 2 * (n : ℝ) ^ F.ell *
-                (S.D : ℝ) ^ 2 * (Real.log n) ^ Cl *
-                ((1 - p) * (S.actualChargeEntropyDefect hm hM s dims E
-                  (a / 2) k (pre k) p / (S.K * n * S.D : ℝ)) ^ (1 / 8 : ℝ) +
-                  (1 - p) * (n : ℝ) ^ (-P) + p) :=
-  have h := transport_coefficients_log_bound (NeZero.pos q) hCr.le
-    (10 * (10 * (multiplicity : ℝ)) ^ (7 / 8 : ℝ) * |Cen|) een
-    (50 * (multiplicity : ℝ) * (2 : ℝ) ^ (1 / 8 : ℝ) * |Cen|) (een + 1 / 8)
-  ⟨_, _, one_le_mul_of_one_le_of_one_le (by norm_num) h.1, h.2.1, _,
-    fun _ hn => F.actualCharge_energy_coefficients_of_threshold_le q hCr hC1 hCt multiplicity
-      P Cen een hn⟩
-
 end TNLean.PEPS.AreaLaw.Scan
 
 end
@@ -525,9 +468,10 @@ private theorem actualCharge_energyError_nonneg
 open Classical in
 /-- Combine the selected actual excess-energy estimate with the literal
 density-form coefficient cap. `htransport` is the energy conclusion at the
-point selected by `actualCharges_selection_energy_planeDomainGraph`.
-`hcoefficient` is the exact conclusion of
-`ScannerExponents.exists_actualCharge_energy_coefficients` at that same point.
+point selected by
+`actualCharges_selection_energy_planeDomainGraph_of_finiteFamilyTransportBound`.
+`hcoefficient` is the conclusion of
+`ScannerExponents.actualCharge_energy_coefficients_of_threshold_le` at that same point.
 The state, charge stage, parameter and prevector are not changed.
 Source: `08-scanner.tex`, lines 492--533 and 693--755. -/
 theorem actualCharge_defect_le_of_density_energy_bound_at_exponent

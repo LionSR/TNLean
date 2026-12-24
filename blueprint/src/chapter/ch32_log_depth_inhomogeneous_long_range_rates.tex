@@ -19,8 +19,7 @@
     \label{lem:ldp_coherent_pair_approximation_preparation}
     \lean{MPSPreparation.exists_isOneRoundConversion_of_isCoherentPairApproximable}
     \leanok
-    \uses{def:ldp_coherent_pair_approximable,
-        lem:ldp_inhomogeneous_long_range_preparation}
+    \uses{def:ldp_coherent_pair_approximable,lem:ldp_inhomogeneous_long_range_preparation}
     Fix $d\ge2$, $D\ge1$ and $b$. There are $C,L_0$ such that a coherent
     pair approximation with error $\delta$ on blocks of lengths
     $L_0\le\ell_k\le L$ gives a unit physical state prepared by one measurement
@@ -52,8 +51,7 @@
     \lean{MPSPreparation.exists_coherentPairPreparation_uniform_labels,
         MPSPreparation.exists_inhomogeneousLongRange_depth_le_log_of_uniform_rate_varying_labels}
     \leanok
-    \uses{lem:ldp_coherent_pair_label_bound, lem:ldp_coherent_pair_approximation_preparation,
-        thm:ldp_inhomogeneous_exact, thm:ldp_polynomial_exponential_scale}
+    \uses{lem:ldp_coherent_pair_label_bound,lem:ldp_coherent_pair_approximation_preparation,thm:ldp_inhomogeneous_exact,thm:ldp_polynomial_exponential_scale}
     For fixed $d\ge2$ and $D\ge1$, the constants $C,L_0$ for coherent
     pair preparation can be chosen independently of the number of
     labels. In the uniform exponential-rate hypothesis, the number

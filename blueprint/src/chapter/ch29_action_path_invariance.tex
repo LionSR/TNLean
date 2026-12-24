@@ -4,8 +4,7 @@
     \label{lem:mpug_reduction_long_word_comparison}
     \lean{MPTensor.IsReduction.mul_evalWord_eq_dressedScalar_smul}
     \leanok
-    \uses{thm:mps_reduction_residual_dimension_bound,
-        thm:mps_reduction_boundary_dressed_uniqueness}
+    \uses{thm:mps_reduction_residual_dimension_bound,thm:mps_reduction_boundary_dressed_uniqueness}
     Suppose $(V,W)$ and $(V',W')$ reduce a tensor $B$ of bond dimension $E$
     onto the same normal tensor $A$ of positive bond dimension. Assume
     $B$ and $A$ have equal periodic vectors at every positive length.
@@ -85,8 +84,7 @@ open~\cite{gap:fbc25_controlled_z_split_index_class_scope}.
         ControlledZGauging.combinedFamily_blockFin_not_isOnSite}
     \leanok
     \discussion{10521}
-    \uses{lem:mpug_controlled_z_combined_representation, lem:mpug_l_symbol_blocking,
-        thm:mposym_closed_fusion_onsite}
+    \uses{lem:mpug_controlled_z_combined_representation,lem:mpug_l_symbol_blocking,thm:mposym_closed_fusion_onsite}
     For every blocking length $L>0$ (including unblocked qubits $L=1$), let
     $w_1=(1^L,1^L,0^L,0^L)$ and $w_2=(1^L,0^L,1^L,0^L)$ denote the four-block
     computational basis words on $4L$ qubits built from the constant blocks
@@ -106,7 +104,7 @@ open~\cite{gap:fbc25_controlled_z_split_index_class_scope}.
     on-site~\cite[line~3970]{FrancoRubio2025MPUGauging}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:mpug_controlled_z_combined_representation, lem:mpug_l_symbol_blocking}
+    \uses{lem:mpug_controlled_z_combined_representation,lem:mpug_l_symbol_blocking}
     Reindexing the $4L$ qubits by four blocks of $L$ sites shows that on any
     block-constant configuration $(c_0^L,c_1^L,c_2^L,c_3^L)$ the operator
     $\prod_k Z_k$ contributes $\prod_{b=0}^3 (-1)^{L c_b}$ while
@@ -132,8 +130,7 @@ open~\cite{gap:fbc25_controlled_z_split_index_class_scope}.
         ControlledZGauging.not_exists_isBoundaryClosed_realizing_combinedFamily}
     \leanok
     \discussion{10521}
-    \uses{lem:mpug_controlled_z_not_onsite, lem:mpug_l_symbol_blocking,
-        thm:mposym_closed_fusion_onsite, thm:mpo_cap_boundary_closed_onsite}
+    \uses{lem:mpug_controlled_z_not_onsite,lem:mpug_l_symbol_blocking,thm:mposym_closed_fusion_onsite,thm:mpo_cap_boundary_closed_onsite}
     \begin{enumerate}
         \item Exact letterwise closed fusion is preserved by positive physical
               blocking ($L>0$). For any finite group $G$, every normal matrix
@@ -155,8 +152,7 @@ open~\cite{gap:fbc25_controlled_z_split_index_class_scope}.
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:mpug_controlled_z_not_onsite, lem:mpug_l_symbol_blocking,
-        thm:mposym_closed_fusion_onsite, thm:mpo_cap_boundary_closed_onsite}
+    \uses{lem:mpug_controlled_z_not_onsite,lem:mpug_l_symbol_blocking,thm:mposym_closed_fusion_onsite,thm:mpo_cap_boundary_closed_onsite}
     For item~1, induction on nonempty words cancels every interior factor
     $F^<_{g,h}F^>_{g,h}=\Id$, so closed fusion passes to $L$-site blocks
     (Lemma~\ref{lem:mpug_l_symbol_blocking}). Because $G$ is finite, blocking

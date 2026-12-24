@@ -1297,8 +1297,7 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{def:peps_coordinate_projector, lem:peps_coordinate_projector_laws,
-        lem:mpug_sector_defect_orthogonality, def:mpug_locally_orthogonal_defect_system}
+    \uses{def:peps_coordinate_projector,lem:peps_coordinate_projector_laws,lem:mpug_sector_defect_orthogonality,def:mpug_locally_orthogonal_defect_system}
     By Lemma~\ref{lem:mpug_sector_defect_orthogonality},
     Definition~\ref{def:peps_coordinate_projector}, and
     Lemma~\ref{lem:peps_coordinate_projector_laws}, $P_{\mathcal K_{a,b,y}}$
@@ -1739,7 +1738,7 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
         MPOTensor.HasThreeDefectAssociator.phaseRegauge_of_normalized_right,
         MPOTensor.isMulCoboundary₃_circleToUnits_iff_normalized_circle}
     \leanok
-    \uses{def:mpug_three_defect_associator, def:mpug_fusion_gauge, def:mpug_trivial_gauge_class}
+    \uses{def:mpug_three_defect_associator,def:mpug_fusion_gauge,def:mpug_trivial_gauge_class}
     Let $G$ be a group.
     \begin{enumerate}
         \item For any $\beta\colon G\times G\to U(1)$, the phase-regauged
@@ -1766,7 +1765,7 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{def:mpug_three_defect_associator, def:mpug_fusion_gauge}
+    \uses{def:mpug_three_defect_associator,def:mpug_fusion_gauge}
     Since $|\beta(a,b)|=1$, scalar multiplication preserves unitarity; pulling
     the phase factors out of (\ref{eq:mpug_left_associated_fusion}) and
     (\ref{eq:mpug_right_associated_fusion}) gives

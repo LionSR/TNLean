@@ -351,21 +351,6 @@ theorem exists_eq_bandWord_of_mem_auxWords {W : ℝ → ι} (hW : W ∈ auxWords
   simp only [auxWords, mem_insert_iff, mem_singleton_iff] at hW
   rcases hW with rfl | rfl | rfl | rfl | rfl <;> exact ⟨_, _, rfl, by simp⟩
 
-/-- The words before, after and surrounding a main birth or death are main words. -/
-theorem mem_mainWords_of_mem_mainSteps {op : BandOperation ι} (hop : op ∈ mainSteps A B C) :
-    op.before ∈ mainWords A B C ∧ op.after ∈ mainWords A B C ∧
-      op.surrounding ∈ mainWords A B C := by
-  simp only [mainSteps, List.mem_cons, List.not_mem_nil, or_false] at hop
-  rcases hop with rfl | rfl | rfl | rfl <;>
-    simp [mainWords, mainDeathC, mainDeathA, mainBirthC, mainDeathB]
-
-/-- The words before, after and surrounding an auxiliary birth are auxiliary words. -/
-theorem mem_auxWords_of_mem_auxSteps {op : BandOperation ι} (hop : op ∈ auxSteps A B C) :
-    op.before ∈ auxWords A B C ∧ op.after ∈ auxWords A B C ∧
-      op.surrounding ∈ auxWords A B C := by
-  simp only [auxSteps, List.mem_cons, List.not_mem_nil, or_false] at hop
-  rcases hop with rfl | rfl | rfl <;> simp [auxWords, auxBirthB, auxBirthA, auxBirthC]
-
 end Words
 
 namespace RepaintingBaseline

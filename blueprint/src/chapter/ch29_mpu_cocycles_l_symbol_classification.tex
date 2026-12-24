@@ -41,8 +41,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{def:mpug_family_restriction, thm:mpug_anomaly_three_cochain_spec,
-        thm:mpug_anomaly_three_cocycle_gauge}
+    \uses{def:mpug_family_restriction,thm:mpug_anomaly_three_cochain_spec,thm:mpug_anomaly_three_cocycle_gauge}
     The operator law of the restricted family is that of the family at the
     elements $f(a)$, $f(b)$ and $f(ab)=f(a)f(b)$. The two fusion trees of the
     restricted fusion tensors at $(a,b,c)$ are those of the family at
@@ -266,8 +265,7 @@
     \lean{MPOTensor.GroupFamily.FusionData.isMulCoboundary₃_omega_div_star_of_timeReversal,
         MPOTensor.GroupFamily.FusionData.exists_isMulCoboundary₃_div_omega_star_eq_self_of_timeReversal}
     \leanok
-    \uses{lem:mpug_time_reversal_bond_gauge, lem:mpug_conjugated_fusion_tensors,
-        lem:mpug_fusion_tensor_gauge_transport, thm:mpug_anomaly_three_cocycle_gauge}
+    \uses{lem:mpug_time_reversal_bond_gauge,lem:mpug_conjugated_fusion_tensors,lem:mpug_fusion_tensor_gauge_transport,thm:mpug_anomaly_three_cocycle_gauge}
     Under the hypotheses of Lemma~\ref{lem:mpug_time_reversal_bond_gauge},
     the anomaly three-cochain $\omega$ of any choice of fusion tensors is
     cohomologous to its complex conjugate, and hence to a real-valued
@@ -454,9 +452,7 @@
         MPOTensor.GroupFamily.BlockActionData.lSymbol_phase_sq_eq_of_timeReversal,
         MPOTensor.GroupFamily.BlockActionData.lSymbol_phase_sq_eq_of_timeReversal_of_fusionInvariant}
     \leanok
-    \uses{lem:mpug_time_reversal_bond_gauge, lem:mpug_time_reversal_state_bond_gauge,
-        lem:mpug_action_tensor_time_reversal_transport, lem:mpug_permuted_block_l_gauge,
-        thm:mpug_anomaly_three_cocycle_gauge}
+    \uses{lem:mpug_time_reversal_bond_gauge,lem:mpug_time_reversal_state_bond_gauge,lem:mpug_action_tensor_time_reversal_transport,lem:mpug_permuted_block_l_gauge,thm:mpug_anomaly_three_cocycle_gauge}
     Let $g\mapsto O_g$ be a group of matrix product operators with normal
     tensors and let $\{A_x\}_{x\in\mathsf X}$ be normal state blocks of
     positive bond dimensions permuted by $O_g$, with fusion tensors, action
@@ -506,9 +502,7 @@
 
 \begin{proof}
     \leanok
-    \uses{lem:mpug_time_reversal_bond_gauge, lem:mpug_time_reversal_state_bond_gauge,
-        lem:mpug_action_tensor_time_reversal_transport, lem:mpug_permuted_block_l_gauge,
-        thm:mpug_anomaly_three_cocycle_gauge}
+    \uses{lem:mpug_time_reversal_bond_gauge,lem:mpug_time_reversal_state_bond_gauge,lem:mpug_action_tensor_time_reversal_transport,lem:mpug_permuted_block_l_gauge,thm:mpug_anomaly_three_cocycle_gauge}
     Lemmas~\ref{lem:mpug_time_reversal_bond_gauge}
     and~\ref{lem:mpug_time_reversal_state_bond_gauge} supply exact operator
     and state bond gauges $q$ and $s$. By
@@ -847,9 +841,7 @@ tensor-level bridge to an underlying MPS--MPU pair is not asserted here.
     \lean{MPOTensor.GroupFamily.BlockActionData.exists_rescale_lSymbol_eq_inducedLSymbol,
         MPOTensor.GroupFamily.BlockActionData.exists_rescale_lSymbol_eq_inducedLSymbol_of_finite}
     \leanok
-    \uses{lem:mpug_permuted_block_l_gauge, thm:mpug_permuted_block_l_compatibility,
-        cor:mpug_anomaly_class, thm:mpug_stabilizer_cocycle_l_symbol,
-        thm:mpug_stabilizer_transition}
+    \uses{lem:mpug_permuted_block_l_gauge,thm:mpug_permuted_block_l_compatibility,cor:mpug_anomaly_class,thm:mpug_stabilizer_cocycle_l_symbol,thm:mpug_stabilizer_transition}
     In the setting of Lemma~\ref{lem:mpug_permuted_block_l_gauge}, choose
     $x_0\in\mathsf X$, let $H$ be its stabilizer, and choose $k_x\in G$ with
     $k_xx_0=x$ and $k_{x_0}=e$. If the anomaly class vanishes, some rescaling
@@ -875,8 +867,7 @@ tensor-level bridge to an underlying MPS--MPU pair is not asserted here.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:mpug_permuted_block_l_gauge, thm:mpug_permuted_block_l_compatibility,
-        cor:mpug_anomaly_class, thm:mpug_stabilizer_cocycle_l_symbol}
+    \uses{lem:mpug_permuted_block_l_gauge,thm:mpug_permuted_block_l_compatibility,cor:mpug_anomaly_class,thm:mpug_stabilizer_cocycle_l_symbol}
     By Corollary~\ref{cor:mpug_anomaly_class} there is $\beta$ with
     $\beta\mathbin{\triangleright}\omega=1$, and by
     Lemma~\ref{lem:mpug_permuted_block_l_gauge} rescaling the fusion tensors
@@ -898,7 +889,7 @@ tensor-level bridge to an underlying MPS--MPU pair is not asserted here.
     \lean{MPOTensor.GroupFamily.BlockActionData.isBlockIndependent_lSymbol_iff,
         MPOTensor.GroupFamily.BlockActionData.isBlockIndependent_lSymbol_iff_circle}
     \leanok
-    \uses{lem:mpug_permuted_block_stabilizer_form, lem:mpug_permuted_block_l_gauge}
+    \uses{lem:mpug_permuted_block_stabilizer_form,lem:mpug_permuted_block_l_gauge}
     In the setting of Lemma~\ref{lem:mpug_permuted_block_stabilizer_form},
     take any rescaling of the tensors for which $L^x_{g_1,g_2}=\psi(h_1,h_2)$
     with a two-cocycle $\psi$ on $H$. The $L$-symbols are block independent
@@ -1081,7 +1072,7 @@ tensor-level bridge to an underlying MPS--MPU pair is not asserted here.
         MPOTensor.GroupFamily.h2EquivSolutionClasses_basepointH2Equiv,
         MPOTensor.GroupFamily.h2EquivSolutionClasses_eq_of_representatives}
     \leanok
-    \uses{def:mpug_h2_pullback, thm:mpug_stabilizer_cocycle_l_symbol}
+    \uses{def:mpug_h2_pullback,thm:mpug_stabilizer_cocycle_l_symbol}
     Let $G$ act on $\mathsf X$, let $x_0\in\mathsf X$ and $g\in G$, and put
     $H_0=\operatorname{Stab}_G(x_0)$ and $H_1=\operatorname{Stab}_G(gx_0)$.
     Pullback along the conjugation isomorphism $h'\mapsto g^{-1}h'g$ from
@@ -1109,7 +1100,7 @@ tensor-level bridge to an underlying MPS--MPU pair is not asserted here.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{def:mpug_h2_pullback, thm:mpug_stabilizer_cocycle_l_symbol}
+    \uses{def:mpug_h2_pullback,thm:mpug_stabilizer_cocycle_l_symbol}
     Functoriality of group cohomology along the mutually inverse conjugation
     isomorphisms between $H_0$ and $H_1$ yields the isomorphism
     (\ref{eq:mpug_basepoint_h2_equiv}). By
@@ -1143,9 +1134,7 @@ tensor-level bridge to an underlying MPS--MPU pair is not asserted here.
         MPOTensor.GroupFamily.IsRepresentation.existsUnique_relative_h2_of_permutedBlocks,
         MPOTensor.GroupFamily.IsRepresentation.exists_stabilizer_u1_form_and_blockIndependent_iff}
     \leanok
-    \uses{def:mpug_group_representation, thm:mpug_simultaneous_common_blocking,
-        lem:mpug_basepoint_conjugacy_torsor, lem:mpug_permuted_block_l_gauge,
-        lem:mpug_permuted_block_stabilizer_form, lem:mpug_permuted_block_bi_extension}
+    \uses{def:mpug_group_representation,thm:mpug_simultaneous_common_blocking,lem:mpug_basepoint_conjugacy_torsor,lem:mpug_permuted_block_l_gauge,lem:mpug_permuted_block_stabilizer_form,lem:mpug_permuted_block_bi_extension}
     Let $\{\mathcal U_g\}_{g\in G}$ be a simple injective matrix product
     unitary representation acting on injective matrix product state blocks
     $\{A_x\}_{x\in\mathsf X}$ of positive bond dimensions via the
@@ -1208,12 +1197,7 @@ tensor-level bridge to an underlying MPS--MPU pair is not asserted here.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:mpug_pair_reductions_exist, thm:mpug_permuted_block_l_symbol_spec,
-        thm:mpug_permuted_block_l_compatibility, lem:mpug_permuted_block_l_gauge,
-        cor:mpug_anomaly_class, thm:mpug_stabilizer_reconstruction,
-        lem:mpug_action_blocking_invariance, thm:mpug_simultaneous_common_blocking,
-        lem:mpug_basepoint_conjugacy_torsor, lem:mpug_permuted_block_stabilizer_form,
-        lem:mpug_permuted_block_bi_extension}
+    \uses{thm:mpug_pair_reductions_exist,thm:mpug_permuted_block_l_symbol_spec,thm:mpug_permuted_block_l_compatibility,lem:mpug_permuted_block_l_gauge,cor:mpug_anomaly_class,thm:mpug_stabilizer_reconstruction,lem:mpug_action_blocking_invariance,thm:mpug_simultaneous_common_blocking,lem:mpug_basepoint_conjugacy_torsor,lem:mpug_permuted_block_stabilizer_form,lem:mpug_permuted_block_bi_extension}
     Injectivity of every $\mathcal U_g$ and $A_x$ implies normality, so
     Lemma~\ref{thm:mpug_pair_reductions_exist} and
     Lemma~\ref{thm:mpug_permuted_block_l_symbol_spec} supply fusion and

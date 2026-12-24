@@ -55,7 +55,7 @@ variable {k : ℕ}
 
 /-- The bound on the number of monomials and on the coefficient sum of the gate of a small-patch
 rewrite with `b` patches, tag counts at most `C' L ^ c'` and test exponent `60`
-(`directRepainting_step`, `resize_step`, `pointTreatment_step`).
+(`directRepainting_step`, `resize_step_isSourceBounded`, `pointTreatment_step_isSourceBounded`).
 
 Polynomial-PEPS manuscript, `06-geometry.tex`, lines 572–583; Lemma 6.3 `lem:small-rewrite`,
 `05-frames.tex`, lines 188–218. -/
@@ -397,32 +397,5 @@ theorem resize_hasSourceBoundedChange_of_le {ε₀ : ℝ} (hε : 0 < ε₀) (hε
   refine hasSourceBoundedChange_main Fs ⟨h₁, fun γ x hx => ?_, h₃, h₄, h₅⟩ h₆ hΩ.le (by simp)
   obtain ⟨R', hR', rfl⟩ := hP' x (h₂ γ hx)
   exact eventUses_resizeParty R₀ J hR'
-
-/-- **A resize as a change of the protocol.** Fix `0 < ε₀ ≤ 1/16`. There is a threshold `ν' > 0`
-such that for every mesh ratio `0 < ν ≤ ν'` the conclusion of
-`resize_hasSourceBoundedChange_of_le` holds; the threshold `ν' = resizeRatio ε₀` serves.
-
-Polynomial-PEPS manuscript, `06-geometry.tex`, lines 102–133, 529–541, 559–570 and 572–596. -/
-theorem exists_resize_hasSourceBoundedChange {ε₀ : ℝ} (hε : 0 < ε₀) (hε₀ : ε₀ ≤ 1 / 16) :
-    ∃ ν' > 0, ∀ ν : ℝ, 0 < ν → ν ≤ ν' → ∀ {k : ℕ} {K₀ a D B₀ : ℝ},
-      ∀ hc : IsProtocolConstants K₀ ε₀ ν a D B₀, ∀ {L q : ℕ} [NeZero q]
-          {Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))}
-      {C c : ℝ}, ∀ hL : 2 ≤ L, L ≤ 2 ^ k → ‖Ω‖ = 1 →
-      ∀ (P : AdaptivePatchSupply (cellCenterPos L) Ω B₀ C c 60 L) (rank : GuideLabel → ℕ)
-        (R₀ : RepaintedSquare k) (J : DyadicJunction k), 0 < (J.1 : ℕ) →
-      ∀ (A : Set (ℝ × ℝ))
-        {C' c' : ℕ}, C ≤ C' → 1 ≤ C' → c ≤ c' →
-      ∀ Fs : List (Frame (cellCenterPos L) q (ProtocolParty k)),
-      HasSourceBoundedChange Ω
-        (levelFrame P rank R₀ J.1 univ _
-          (hc.resizeRadius_bounds hL (n := (2 : ℝ) ^ ((J.1 : ℕ) - 1)) (by positivity) A) :: Fs)
-        (levelFrame P rank R₀ J.1 univ _
-          (hc.resizeRadius_bounds hL (n := (2 : ℝ) ^ ((J.1 : ℕ) - 1)) (by positivity)
-            (insert (blockCorner ((2 : ℝ) ^ (J.1 : ℕ)) J.index) A)) :: Fs)
-        (EuclideanSpace.single (fun _ ↦ ()) 1) {p | EventUses (.inr J) p}
-        (2 * protocolPatchBound ε₀ ν)
-        (rewriteGateBound C' c' (protocolPatchBound ε₀ ν) L) (2 * protocolPatchBound ε₀ ν)
-        ((2 * protocolPatchBound ε₀ ν + 1) * ((L : ℝ) ^ 20)⁻¹) :=
-  ⟨resizeRatio ε₀, resizeRatio_pos hε, resize_hasSourceBoundedChange_of_le hε hε₀⟩
 
 end TNLean.PEPS.Approximation

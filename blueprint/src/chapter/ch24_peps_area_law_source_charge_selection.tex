@@ -55,17 +55,15 @@ fixed interpolation interval $[p_0,p_1]\subset(0,1)$.
 
 \begin{lemma}[One physical state and label sequence for charge selection]
     \label{thm:arealaw-source-charge-selection}
-    \lean{
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.HasSourceRoughReplicaWitness,
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.HasSourceRoughReplicaWitness,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceLabelMassAndDim,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceRoughIntervalPoints,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceRoughDensityEnergyAt,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.sourceTarget_selected_actualCharge_density_energy_explicit,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_sourceTarget_selected_actualCharge_density_energy}
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.sourceTarget_selected_actualCharge_density_energy_explicit}
     \leanok
-    \uses{def:area_law_hamiltonian,def:al_scan_actual_histories,def:al_scan_actual_energy_terms,thm:al_scan_target_typical_window_uniform_dimension}
+    \uses{def:area_law_hamiltonian,def:al_scan_actual_histories,def:al_scan_actual_energy_terms,thm:al_scan_target_typical_window}
     Fix $R\in\mathbb N$, $J\geq0$, $\Delta>0$, and
-    $C_T\geq0$. By Lemma~\ref{thm:al_scan_target_typical_window_uniform_dimension}, there exists $C_{\rm tr}>0$ (independent of $q,C_1,m_*,P$; cf.\ \cite[Proposition~4.5 and Section~9, lines~49--59]{OpenAI2026AreaLaw}) such that for every
+    $C_T\geq0$. By Lemma~\ref{thm:al_scan_target_typical_window}, there exists $C_{\rm tr}>0$ (independent of $q,C_1,m_*,P$; cf.\ \cite[Proposition~4.5 and Section~9, lines~49--59]{OpenAI2026AreaLaw}) such that for every
     $q\geq1$, $C_1>0$, $m_*\in\mathbb N$ with $3m_*\leq C_1$, and $P\in\mathbb R$, there
     exist $C_{\rm target},c_t>0$ and $C_{\rm ent},e_{\rm ent}\in\mathbb R$, and for every scanner exponent tuple $(\ell,\mu,\kappa,\nu,e_{\rm in})$ with
     $0<\ell<1$, $0<\kappa<\mu<1-\ell$, $\nu>0$, and $\kappa\le e_{\rm in}<1$, there exist
@@ -155,8 +153,8 @@ fixed interpolation interval $[p_0,p_1]\subset(0,1)$.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:al_scan_target_typical_window,thm:al_global_schmidt_bell_prevector,thm:al_positive_prefix_entropy_transfer,thm:al_scan_actual_rough_upper,thm:arealaw-physical-endpoint-loss,thm:arealaw-density-from-rough-endpoint,thm:arealaw-augmented-prevector-properties,thm:arealaw-actual-selected-energy,thm:arealaw-generic-charge-energy,thm:arealaw-generic-selected-energy,lem:al_scanner_scale_facts,thm:area_law_band_count_growth,thm:arealaw-rough-endpoint-remainder-limit}
-    Fix $C_{\rm tr}$ before $q$, then $(C_{\rm target},c_t,C_{\rm ent},e_{\rm ent})$, and then $(C,C_l,N)$. For $n\ge N$, Lemmas~\ref{thm:al_scan_target_typical_window}, \ref{thm:al_global_schmidt_bell_prevector}, and~\ref{thm:al_positive_prefix_entropy_transfer} yield $(\widetilde\Omega,E,z,\lambda_k,\mathrm{pre}_k)$ and transfer prefix entropies within $n^{-247}$. Lemmas~\ref{thm:al_scan_actual_rough_upper} and~\ref{thm:arealaw-physical-endpoint-loss} control the endpoint norms, and Lemma~\ref{thm:arealaw-augmented-prevector-properties} feeds $\mathrm{pre}_k$ into Lemmas~\ref{thm:arealaw-generic-charge-energy}, \ref{thm:arealaw-generic-selected-energy}, and~\ref{thm:arealaw-actual-selected-energy} to select $(s_k,p_k)$, which together with (\ref{eq:arealaw-density-from-rough-endpoint}) gives (\ref{eq:arealaw-charge-selection}).
+    \uses{thm:al_scan_target_typical_window,thm:al_global_schmidt_bell_prevector,thm:al_positive_prefix_entropy_transfer,thm:al_scan_actual_rough_upper,thm:arealaw-physical-endpoint-loss,thm:arealaw-density-from-rough-endpoint,thm:arealaw-augmented-prevector-properties,thm:arealaw-actual-selected-energy,thm:al_scan_actual_charge_energy_coefficients,thm:arealaw-generic-selected-energy,lem:al_scanner_scale_facts,thm:area_law_band_count_growth,thm:arealaw-rough-endpoint-remainder-limit}
+    Fix $C_{\rm tr}$ before $q$, then $(C_{\rm target},c_t,C_{\rm ent},e_{\rm ent})$, and then $(C,C_l,N)$. For $n\ge N$, Lemmas~\ref{thm:al_scan_target_typical_window}, \ref{thm:al_global_schmidt_bell_prevector}, and~\ref{thm:al_positive_prefix_entropy_transfer} yield $(\widetilde\Omega,E,z,\lambda_k,\mathrm{pre}_k)$ and transfer prefix entropies within $n^{-247}$. Lemmas~\ref{thm:al_scan_actual_rough_upper} and~\ref{thm:arealaw-physical-endpoint-loss} control the endpoint norms, and Lemma~\ref{thm:arealaw-augmented-prevector-properties} feeds $\mathrm{pre}_k$ into Lemmas~\ref{thm:al_scan_actual_charge_energy_coefficients}, \ref{thm:arealaw-generic-selected-energy}, and~\ref{thm:arealaw-actual-selected-energy} to select $(s_k,p_k)$, which together with (\ref{eq:arealaw-density-from-rough-endpoint}) gives (\ref{eq:arealaw-charge-selection}).
 \end{proof}
 
 \begin{lemma}[Moment radii from marginal smallness]

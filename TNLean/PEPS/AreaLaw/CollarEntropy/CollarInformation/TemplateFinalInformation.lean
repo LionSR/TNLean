@@ -76,8 +76,9 @@ theorem two_le_sourceRoundedInformationThreshold (q R : ℕ) (g C_T C₁ : ℝ)
   (two_le_sourceFinalInformationThreshold _ _ _ _ _ _ _ _ _ _ _ _ _ _).trans (le_max_left _ _)
 
 open Classical in
-/-- The rounded-scale collar information bound of
-`exists_sourceTarget_finalScale_mutualInformation_of_rounded_scales` at the named
+/-- **Collar information at the rounded final scales.** The original-state collar information is
+bounded by both final powers of `n`; the only scale hypotheses are the rounded final scales of the
+scanner, and all geometric and entropy premises are retained. The bound holds at the named
 truncation constant `Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)`, which depends only
 on `R, J, Δ, C_T`, and at any transport constants with `0 < ct` satisfying the finite-family
 transport bound. Source: `08-scanner.tex`, lines 32--58 and 808--941. -/
@@ -143,64 +144,6 @@ theorem sourceTarget_finalScale_mutualInformation_of_rounded_scales_explicit
       ((le_max_left _ _).trans hn) hr
     hmScale hDScale hKScale hCeq hsize hdepth hrows hmult hclear htargetEntropy hprefix
     hscales.1 hscales.2.1 hscales.2.2.1
-
-
-open Classical in
-/-- The concrete original-state information bound requires only the literal
-rounded final scales, without separate doubled-radius, positive-separation
-or four-separation hypotheses. The radius coefficient still precedes the
-source entropy coefficient, and one size threshold precedes every physical
-instance. All geometric and entropy premises are retained.
-Source: `08-scanner.tex`, lines 32--58 and 808--941. -/
-theorem exists_sourceTarget_finalScale_mutualInformation_of_rounded_scales
-    {q : ℕ} [NeZero q] (hq : 1 ≤ q) (R : ℕ)
-    {J Δ C_T C₁ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ)
-    (hC_T : 0 ≤ C_T) (hC₁ : 0 < C₁) (multiplicity : ℕ)
-    (hmultiplicity : 3 * (multiplicity : ℝ) ≤ C₁) (P : ℝ)
-    (hP : (Exponents.scannerNu : ℝ) ≤ P) :
-    ∃ Ctr : ℝ, 0 < Ctr ∧
-      ∀ Ce : ℝ, 0 ≤ Ce → ∃ C : ℝ, 0 < C ∧ ∃ N : ℕ, 2 ≤ N ∧
-        ∀ (Λ T : Finset (ℤ × ℤ)) [LinearOrder (AdmissibleSupport Λ R)]
-          (hT : T.Nonempty) (h : PlaneInteraction Λ q R) (_ : ∀ X, (h.term X).IsHermitian)
-              (_ : ∀ X, ‖h.term X‖ ≤ J)
-          (S : CollarScan ↥Λ (AdmissibleSupport Λ R)) (E₀ : ℝ)
-          (Ω : EuclideanSpace ℂ (↥Λ → Fin q)),
-          ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-          groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-          S.graph = planeDomainGraph Λ → (∀ i, S.anchor i ∈ i.val) → N ≤ S.n →
-          S.r₀ = ⌈Ctr * Real.log (S.n : ℝ) ^ 2⌉₊ →
-          S.m = ⌊(S.n : ℝ) ^ (Exponents.scannerMu : ℝ)⌋₊ →
-          S.D = ⌈(S.n : ℝ) ^ (Exponents.scannerKappa : ℝ)⌉₊ →
-          S.K = ⌊(S.n : ℝ) ^ (1 - (Exponents.scannerEll : ℝ))⌋₊ / (8 * S.m) →
-          S.C₁ = C₁ → (T.card : ℝ) ≤ C_T * (S.n : ℝ) ^ 2 →
-          S.depth = (fun x ↦ ambientDepth T hT x.val) →
-          (∀ r : ℕ, 1 ≤ r →
-            r ≤ ⌊(S.n : ℝ) ^ (1 - (Exponents.scannerEll : ℝ))⌋₊ →
-            (ambientDilation T r \ ambientDilation T (r - 1)).card ≤ S.n) →
-          (∀ x, (Finset.univ.filter fun i ↦ S.anchor i = x).card ≤ multiplicity) →
-          (∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
-            ((2 * ⌊(S.n : ℝ) ^ (1 - (Exponents.scannerEll : ℝ))⌋₊ +
-              10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ)) →
-          ManyBody.regionEntropy Ω (S.A.filter fun x ↦ x.val ∈ T) ≤
-            Ce * (S.n : ℝ) ^ (1 + (Exponents.boxError : ℝ)) →
-          (∀ j : ℕ, j ≤ ⌊(S.n : ℝ) ^ (1 - (Exponents.scannerEll : ℝ))⌋₊ →
-            ManyBody.regionEntropy Ω (positiveDepthPrefix S.A S.depth (j : ℤ)) ≤
-              Ce * ((S.n : ℝ) *
-                ((⌊(S.n : ℝ) ^ (1 - (Exponents.scannerEll : ℝ))⌋₊ : ℕ) : ℝ) ^
-                  (Exponents.boxError : ℝ) + S.n)) →
-          let L := ⌊(S.n : ℝ) ^ (1 - (Exponents.scannerEll : ℝ))⌋₊
-          let X := S.A.filter fun x ↦ x.val ∈ T
-          2 * ManyBody.regionMutualInformation Ω X (S.truncationSet L)ᶜ ≤
-              C * (S.n : ℝ) ^ (62497 / 62500 : ℝ) ∧
-            2 * ManyBody.regionMutualInformation Ω X (S.truncationSet L)ᶜ ≤
-              C * (S.n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ)) := by
-  obtain ⟨ct, Cent, eent, Cen, een, hct, htransport⟩ := exists_finiteFamilyTransportBound
-  let Ctr := latticeTruncationRadiusConstant R J Δ (C_T + 1)
-  have hCtr : 0 < Ctr := latticeTruncationRadiusConstant_pos R hΔ (by positivity)
-  have hall := sourceTarget_finalScale_mutualInformation_of_rounded_scales_explicit hq R hJ hΔ
-    hC_T hC₁ multiplicity hmultiplicity P hP hct htransport (Ctr := Ctr) rfl
-  exact ⟨Ctr, hCtr, fun Ce hCe => ⟨_, sourceFinalInformationConstant_pos hq _ hC_T hCe, _,
-    two_le_sourceRoundedInformationThreshold _ _ _ _ _ _ _ _ _ _ _ _ _ _, hall Ce hCe⟩⟩
 
 end TNLean.PEPS.AreaLaw.Scan.CollarScan
 
@@ -335,11 +278,6 @@ noncomputable def collarConstant (q : ℕ) (J Δ Cbox : ℝ) : ℝ :=
     (Δ / SpectralFilter.positiveNormalization 1 (Δ / 2) J) 9
     (templateSourceEntropyConstant q (Exponents.boxError : ℝ) Cbox)
 
-/-- The collar information coefficient is positive. -/
-theorem collarConstant_pos {q : ℕ} (hq : 1 ≤ q) (J Δ Cbox : ℝ) : 0 < collarConstant q J Δ Cbox :=
-  CollarScan.sourceFinalInformationConstant_pos hq _ (by norm_num)
-    (templateSourceEntropyConstant_nonneg _ _ _)
-
 /-- The explicit collar size threshold `N₁` of Proposition 9.6 at the safe-box constant `Cbox`:
 the rounded-scale source information threshold at target-volume constant `9`, charge constant
 `3 μ`, multiplicity `μ = collarMultiplicity R`, rate `P = 1` and source-entropy coefficient
@@ -357,11 +295,12 @@ theorem two_le_collarThreshold (q R : ℕ) (J Δ Cbox Ctr ct Cent eent Cen een :
     2 ≤ collarThreshold q R J Δ Cbox Ctr ct Cent eent Cen een :=
   CollarScan.two_le_sourceRoundedInformationThreshold _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
-/-- Both final information powers for every separated template in the original gapped ground
-state, as in `exists_template_final_mutualInformation_of_boxEntropy`, at the named
-truncation constant `latticeTruncationRadiusConstant R J Δ 10` (target-volume constant `9`) and at
-any transport constants with `0 < ct` satisfying the finite-family transport bound.
-Source: `08-scanner.tex`, lines 808--944. -/
+/-- The safe-box estimate at the improved exponent implies both final information powers for every
+separated template in the original gapped ground state. The scanner, its anchors and all geometric
+inputs are constructed; the safe-box estimate is the only analytic premise. The bound holds at the
+named truncation constant `latticeTruncationRadiusConstant R J Δ 10` (target-volume constant `9`)
+and at any transport constants with `0 < ct` satisfying the finite-family transport bound. Source:
+`08-scanner.tex`, lines 808--944. -/
 theorem template_final_mutualInformation_of_boxEntropy_explicit
     (q R D₀ : ℕ) (hq : 1 ≤ q) (hD₀ : 1 ≤ D₀)
     {J Δ Ctpl Cbox : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ)
@@ -441,45 +380,6 @@ theorem template_final_mutualInformation_of_boxEntropy_explicit
   dsimp only at hinfo
   rw [htrunc] at hinfo
   simpa only [S, finalTemplateScanner, collarConstant] using hinfo
-
-
-/-- The literal uniform safe-box estimate at the improved exponent implies
-both final information powers for every separated template in the original
-gapped ground state. The scanner, support anchors and all geometric inputs
-are constructed or derived; none is an additional hypothesis. Constants and
-thresholds precede the entire physical instance. The fixed-exponent safe-box
-estimate remains an explicit analytic premise. Source: `08-scanner.tex`,
-lines 808--944. -/
-theorem exists_template_final_mutualInformation_of_boxEntropy
-    (q R D₀ : ℕ) (hq : 1 ≤ q) (hD₀ : 1 ≤ D₀)
-    {J Δ Ctpl Cbox : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ)
-    (hCtpl : 24 ≤ Ctpl) (hCbox : 0 ≤ Cbox)
-    (hbox : ∀ r : ℕ, 1 ≤ r → boxEntropy q R J Δ D₀ r ≤
-      Cbox * (r : ℝ) ^ (1 + (Exponents.boxError : ℝ))) :
-    ∃ C : ℝ, 0 < C ∧ ∃ N : ℕ, 2 ≤ N ∧
-      ∀ n s₀ : ℕ, N ≤ n →
-        ∀ (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R) (_ : ∀ X, (h.term X).IsHermitian)
-            (_ : ∀ X, ‖h.term X‖ ≤ J)
-          (E₀ : ℝ) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)),
-          ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-          groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-          ∀ (A : Finset ↥Λ) (T : Template Ctpl n s₀),
-            T.IsSeparated D₀ (boundaryEndpoints Λ A) →
-            ⌊(n : ℝ) ^ (1 - (Exponents.scannerEll : ℝ))⌋₊ ≤ s₀ →
-            let L := ⌊(n : ℝ) ^ (1 - (Exponents.scannerEll : ℝ))⌋₊
-            let X := A.filter fun x ↦ x.val ∈ T.points
-            let S₀ := A.filter fun x ↦ x.val ∈ ambientDilation T.points L
-            2 * ManyBody.regionMutualInformation Ω X S₀ᶜ ≤
-                C * (n : ℝ) ^ (62497 / 62500 : ℝ) ∧
-              2 * ManyBody.regionMutualInformation Ω X S₀ᶜ ≤
-                C * (n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ)) := by
-  obtain ⟨ct, Cent, eent, Cen, een, hct, htransport⟩ :=
-    CollarScan.exists_finiteFamilyTransportBound
-  let Ctr := latticeTruncationRadiusConstant R J Δ 10
-  have hall := template_final_mutualInformation_of_boxEntropy_explicit q R D₀ hq hD₀ hJ hΔ hCtpl
-    hCbox hbox hct htransport
-  exact ⟨_, collarConstant_pos hq J Δ Cbox, _, two_le_collarThreshold q R J Δ Cbox Ctr ct Cent
-    eent Cen een, hall⟩
 
 end TNLean.PEPS.AreaLaw.Scan
 

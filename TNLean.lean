@@ -2432,7 +2432,6 @@ public import TNLean.PEPS.Approximation.FrameChanges.DyadicPointTreatmentStep
 public import TNLean.PEPS.Approximation.FrameChanges.DyadicProtocolChanges
 public import TNLean.PEPS.Approximation.FrameChanges.DyadicProtocolOwners
 public import TNLean.PEPS.Approximation.FrameChanges.DyadicProtocolStack
-public import TNLean.PEPS.Approximation.FrameChanges.DyadicProtocolTrajectory
 public import TNLean.PEPS.Approximation.FrameChanges.DyadicResizeStep
 public import TNLean.PEPS.Approximation.FrameChanges.DyadicSuppliedPatchSteps
 public import TNLean.PEPS.Approximation.FrameChanges.DyadicTreatedFrameDescriptions
@@ -2454,7 +2453,6 @@ public import TNLean.PEPS.Approximation.Frames.TwoSheetRegisters
 public import TNLean.PEPS.Approximation.GroundState.SquareInteractionTerms
 public import TNLean.PEPS.Approximation.Guides.AngularSeparationPremise
 public import TNLean.PEPS.Approximation.Guides.DyadicActiveLabelParties
-public import TNLean.PEPS.Approximation.Guides.DyadicBlockFootprints
 public import TNLean.PEPS.Approximation.Guides.DyadicBulkSeparation
 public import TNLean.PEPS.Approximation.Guides.DyadicChamberSampling
 public import TNLean.PEPS.Approximation.Guides.DyadicConicalFootprints
@@ -2467,7 +2465,6 @@ public import TNLean.PEPS.Approximation.Guides.DyadicFrozenHoleCount
 public import TNLean.PEPS.Approximation.Guides.DyadicGuideReadings
 public import TNLean.PEPS.Approximation.Guides.DyadicLargeRepaintingGates
 public import TNLean.PEPS.Approximation.Guides.DyadicLevelSchedule
-public import TNLean.PEPS.Approximation.Guides.DyadicPatchRewriteGates
 public import TNLean.PEPS.Approximation.Guides.DyadicPointTreatment
 public import TNLean.PEPS.Approximation.Guides.DyadicProtocolConstants
 public import TNLean.PEPS.Approximation.Guides.DyadicProtocolParties
@@ -2567,7 +2564,6 @@ public import TNLean.PEPS.Approximation.Routing.DyadicRoutingPEPS
 public import TNLean.PEPS.Approximation.Routing.GroundStateApproximation
 public import TNLean.PEPS.Approximation.Routing.PartyColumnRouting
 public import TNLean.PEPS.Approximation.Routing.RoutedContraction
-public import TNLean.PEPS.Approximation.Routing.VectorColumn
 public import TNLean.PEPS.Approximation.SheetSplitting
 public import TNLean.PEPS.AreaLaw.AmplificationCutClearance
 public import TNLean.PEPS.AreaLaw.AmplificationProof

@@ -101,34 +101,6 @@ theorem cell_conditionalMutualInformation_le_closed
     (amplificationBoundAt_collarAmplification hΔ _) hc
 
 open Classical in
-/-- **Lemma 3.2 on the original open square, at closed-form constants.** For `q ≥ 1`,
-`J ≥ 0`, `Δ > 0` and `c > 0`, the cell conditional-information bound holds with the
-prefactor `cellInformationConstantClosed q 1 J Δ c` and the exponent
-`cellInformationExponentClosed q 1 J Δ c`. There is no collar or amplification premise.
-Source: polynomial-PEPS Lemma 3.2, `02-information.tex`, lines 163–222 and 304–311. -/
-theorem cell_conditionalMutualInformation_le_square_closed
-    {q : ℕ} (hq : 1 ≤ q) {J Δ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ) {c : ℝ} (hc : 0 < c) :
-    ∀ s : ℝ, 1 ≤ s → ∀ (o : ℝ × ℝ) (m₀ : ℤ × ℤ) (A : Set (ℤ × ℤ)),
-      m₀ ∉ A →
-      ∀ (L : ℕ) (h : SquareInteraction L q) (_ : h.hamiltonian.IsHermitian)
-          (_ : ∀ i, ‖h.term i‖ ≤ J) (E₀ : ℝ)
-          (Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))),
-        ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-        groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-        let G : Finset (SquareLatticeVertex L L) :=
-          Finset.univ.filter (fun v ↦ sitePosition L v ∈ AngularGrid.cell o s m₀)
-        let B : Finset (SquareLatticeVertex L L) := Finset.univ.filter
-          (fun v ↦ AngularGrid.owner o s (sitePosition L v) ∈ A)
-        ∀ E : Finset (SquareLatticeVertex L L), E ⊆ (G ∪ B)ᶜ →
-          (∀ x ∈ closure (AngularGrid.cell o s m₀),
-            ∀ y ∈ E, c * s ≤ dist x (sitePosition L y)) →
-          ManyBody.conditionalMutualInformation (fun _ : SquareLatticeVertex L L ↦ Fin q)
-            Ω G E B ≤ cellInformationConstantClosed q 1 J Δ c *
-              (1 + Real.log s) ^ cellInformationExponentClosed q 1 J Δ c :=
-  cell_conditionalMutualInformation_le_square_of_sublinearCollarBoundAt_explicit hΔ
-    (sublinearCollarBoundAt_closed (R := 1) (D₀ := 13) hq hJ hΔ (by norm_num)) hc
-
-open Classical in
 /-- Conditional mutual information of a square cell in an original gapped
 square-grid ground state. The constants are uniform over the scale, translated
 grid, conditioning cells, Hamiltonian, ground vector and exterior region.

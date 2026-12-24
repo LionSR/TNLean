@@ -297,8 +297,8 @@ noncomputable def sourceBootstrapEntropyThreshold (q R : ℕ) {e₀ : ℝ} (he�
                   (max (Real.natRpowThreshold F.nu 4) 3))))))))
 
 open Classical in
-/-- The actual rough-only bootstrap improvement of
-`exists_sourceBootstrap_entropy_improvement` at the named
+/-- **The rough bootstrap on the original target.** Power bounds at the current exponent for the
+target and its collar prefixes improve the entropy exponent of the target, at the named
 truncation constant `Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)`, which depends only
 on `R, J, Δ, C_T`. Source: `08-scanner.tex`, lines 693--792. -/
 theorem sourceBootstrap_entropy_improvement_explicit
@@ -430,56 +430,5 @@ theorem sourceBootstrap_entropy_improvement_explicit
   simp only [a, logdim] at hrate
   rw [hrate, hCeq] at hQ
   exact ⟨s, p, hp, hQ, hδcap, hu, hl⟩
-
-
-open Classical in
-/-- The actual rough-only bootstrap improves the entropy exponent on the
-original target. The source entropy premises retain the current exponent;
-the output exponent is multiplied by `1 - ell e₀`. Source:
-`08-scanner.tex`, lines 693--792. -/
-theorem exists_sourceBootstrap_entropy_improvement
-    {q : ℕ} [NeZero q] (hq : 1 ≤ q) (R : ℕ)
-    {J Δ C_T C₁ e₀ Ce : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ)
-    (hC_T : 0 ≤ C_T) (hC₁ : 0 < C₁) (multiplicity : ℕ)
-    (hmultiplicity : 3 * (multiplicity : ℝ) ≤ C₁)
-    (he₀ : (Exponents.boxError : ℝ) < e₀) (he₀₁ : e₀ < 1) (hCe : 0 ≤ Ce) :
-    let he₀pos : 0 < e₀ := lt_trans (by norm_num [Exponents.boxError]) he₀
-    let F := BootstrapParameters.scannerExponents e₀ he₀pos he₀₁
-    ∃ Ctr Cout : ℝ, 0 < Ctr ∧ 0 < Cout ∧ ∃ N : ℕ, 2 ≤ N ∧
-      ∀ η : ℝ, (Exponents.boxError : ℝ) < η → η ≤ e₀ →
-      ∀ (Λ T : Finset (ℤ × ℤ)) [LinearOrder (AdmissibleSupport Λ R)]
-        (hT : T.Nonempty) (h : PlaneInteraction Λ q R) (_ : ∀ X, (h.term X).IsHermitian)
-            (_ : ∀ X, ‖h.term X‖ ≤ J)
-        (S : CollarScan ↥Λ (AdmissibleSupport Λ R)) (E₀ : ℝ)
-        (Ω : EuclideanSpace ℂ (↥Λ → Fin q)),
-        ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-        groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-        S.graph = planeDomainGraph Λ → (∀ i, S.anchor i ∈ i.val) → N ≤ S.n →
-        S.r₀ = roundedLogRadius Ctr S.n →
-        S.m = F.m S.n → S.D = F.D S.n → S.K = F.K S.n →
-        S.C₁ = C₁ → (T.card : ℝ) ≤ C_T * (S.n : ℝ) ^ 2 →
-        S.depth = (fun x ↦ ambientDepth T hT x.val) →
-        (∀ r : ℕ, 1 ≤ r → r ≤ F.L S.n →
-          (ambientDilation T r \ ambientDilation T (r - 1)).card ≤ S.n) →
-        (∀ x, (Finset.univ.filter fun i ↦ S.anchor i = x).card ≤ multiplicity) →
-        (∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
-          ((2 * F.L S.n + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ)) →
-        ManyBody.regionEntropy Ω (S.A.filter fun x ↦ x.val ∈ T) ≤
-          Ce * (S.n : ℝ) ^ (1 + η) →
-        (∀ j : ℕ, j ≤ F.L S.n →
-          ManyBody.regionEntropy Ω (positiveDepthPrefix S.A S.depth (j : ℤ)) ≤
-            Ce * ((S.n : ℝ) * (F.L S.n : ℝ) ^ η + S.n)) →
-        ManyBody.regionEntropy Ω (S.A.filter fun x ↦ x.val ∈ T) ≤
-          Cout * (S.n : ℝ) ^ (1 + (1 - BootstrapParameters.ell e₀) * η) := by
-  intro he₀pos F
-  obtain ⟨ct, Cent, eent, Cen, een, hct, htransport⟩ := exists_finiteFamilyTransportBound
-  let Ctr := latticeTruncationRadiusConstant R J Δ (C_T + 1)
-  have hCtr : 0 < Ctr := latticeTruncationRadiusConstant_pos R hΔ (by positivity)
-  have hall := sourceBootstrap_entropy_improvement_explicit hq R hJ hΔ hC_T hC₁ multiplicity
-    hmultiplicity he₀ he₀₁ hct htransport (Ctr := Ctr) rfl
-  exact ⟨Ctr, _, hCtr, mul_pos (show (0 : ℝ) < 8 * Ce + 12 * Real.log q + 30 by
-      linarith only [Real.log_nonneg (show (1 : ℝ) ≤ q by exact_mod_cast hq), hq, he₀₁, hCe,
-        he₀pos]) (by positivity), _,
-    (le_max_left _ _).trans ((le_max_left _ _).trans (le_max_left _ _)), hall Ce hCe⟩
 
 end TNLean.PEPS.AreaLaw.Scan.CollarScan

@@ -48,7 +48,7 @@ $[0,1]$ by its nonnegative upper bound).
 
 \begin{lemma}[Continuity cost at trace distance $n^{-500}$]
     \label{lem:al_continuity_cost}
-    \lean{TNLean.PEPS.AreaLaw.Scan.eventually_continuityCost_le}
+    \lean{TNLean.PEPS.AreaLaw.Scan.continuityCost_le_of_continuityCostThreshold_le}
     \leanok
     For any $C,\lambda\ge0$, all sufficiently large $n\in\mathbb N$ and all
     $t\le n^{-500}$ satisfy \cite[Lemma~2.1; Proposition~9.2]{OpenAI2026AreaLaw}
@@ -65,7 +65,7 @@ $[0,1]$ by its nonnegative upper bound).
 
 \begin{lemma}[Continuity cost with a fixed distance coefficient]
     \label{lem:al_continuity_fixed_coefficient}
-    \lean{TNLean.PEPS.AreaLaw.Scan.eventually_continuityCost_le_of_fixed_coefficient}
+    \lean{TNLean.PEPS.AreaLaw.Scan.continuityCost_le_of_fixed_coefficient_of_threshold_le}
     \leanok
     For any $A,C,\lambda\ge0$ (with $\sqrt t=0$ for $t<0$), all sufficiently
     large $n\in\mathbb N$ and all $t\le An^{-500}$ satisfy
@@ -91,7 +91,7 @@ $[0,1]$ by its nonnegative upper bound).
 
 \begin{lemma}[Growth of the rounded band count]
     \label{thm:area_law_band_count_growth}
-    \lean{TNLean.PEPS.AreaLaw.Scan.ScannerExponents.eventually_le_K}
+    \lean{TNLean.PEPS.AreaLaw.Scan.ScannerExponents.le_K_of_bandCountThreshold_le}
     \leanok
     For the scanner exponents above and
     $K_n=\lfloor\lfloor n^{1-\ell}\rfloor/(8\lfloor n^\mu\rfloor)\rfloor$

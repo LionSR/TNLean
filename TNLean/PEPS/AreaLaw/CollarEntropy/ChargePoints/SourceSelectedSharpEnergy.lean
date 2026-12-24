@@ -139,9 +139,9 @@ abbrev SourceSelectedSharpEnergyAt (q R : ℕ) [NeZero q]
                   ((S.n : ℝ) ^ (-(1 / 2000 : ℝ)) + rem k / (g / 2)) τ
 
 open Classical in
-/-- The selected sharp density and energy bounds of
-`exists_sourceTarget_selected_actualCharge_sharp_energy` at the named truncation
-constant `Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)`, which depends only on
+/-- **Sharp selection at the final scales.** The selected charge has density at most `n^(-8 ν)`
+and normalized energy defect at most `n^(-1/2000)` plus its fixed-instance remainder, at the named
+truncation constant `Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)`, which depends only on
 `R, J, Δ, C_T`, and at any transport constants satisfying the finite-family transport bound.
 Source: `08-scanner.tex`, lines 353–357, 399–533 and 839–911. -/
 theorem sourceTarget_selected_actualCharge_sharp_energy_explicit
@@ -280,39 +280,5 @@ theorem sourceTarget_selected_actualCharge_sharp_energy_explicit
   with_reducible_and_instances
     exact ⟨s, p, hp, hQ0, hQ, hδ0, hδcap, hδcap.trans hcaprem,
       fun τ hτ hτhalf ↦ (hsharp τ hτ hτhalf).trans (by gcongr)⟩
-
-
-open Classical in
-/-- The concrete source scanner has density at most `n^(-8*nu)` and
-normalized energy defect at most `n^(-1/2000)` plus its fixed-instance
-replica remainder, at its unchanged selected charge point. Fixed physical and
-transport constants precede
-the entropy coefficient; that coefficient precedes the size threshold.
-The label sequence precedes every admissible weight `1 ≤ W ≤ n^omega`.
-Replica thresholds may depend on the fixed physical instance and weight.
-Source: `08-scanner.tex`, lines 353–357, 399–533 and 839–911. -/
-theorem exists_sourceTarget_selected_actualCharge_sharp_energy
-    {q : ℕ} [NeZero q] (hq : 1 ≤ q) (R : ℕ)
-    {J Δ C_T C₁ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ)
-    (hC_T : 0 ≤ C_T) (hC₁ : 0 < C₁) (multiplicity : ℕ)
-    (hmultiplicity : 3 * (multiplicity : ℝ) ≤ C₁) (P : ℝ)
-    (hP : (Exponents.scannerNu : ℝ) ≤ P) :
-    ∃ Ctr Ctarget CB ct _Cent _eent _Cen _een C Cl : ℝ,
-      0 < Ctr ∧ 0 < Ctarget ∧ 0 < CB ∧ 0 < ct ∧ 1 ≤ C ∧ 0 ≤ Cl ∧
-      ∀ Ce : ℝ, 0 ≤ Ce → ∃ N : ℕ, 2 ≤ N ∧
-        SourceSelectedSharpEnergyAt q R J Δ C_T C₁ P Ctr Ctarget CB ct C Cl Ce multiplicity N := by
-  obtain ⟨ct, Cent, eent, Cen, een, hct, htransport⟩ := exists_finiteFamilyTransportBound
-  let Ctr := latticeTruncationRadiusConstant R J Δ (C_T + 1)
-  have hCtr : 0 < Ctr := latticeTruncationRadiusConstant_pos R hΔ (by positivity)
-  have hall := sourceTarget_selected_actualCharge_sharp_energy_explicit hq R hJ hΔ hC_T hC₁
-    multiplicity hmultiplicity P hP htransport (Ctr := Ctr) rfl
-  have hcoeff := transport_coefficients_log_bound (NeZero.pos q) hCtr.le
-    (10 * (10 * (multiplicity : ℝ)) ^ (7 / 8 : ℝ) * |Cen|) een
-    (50 * (multiplicity : ℝ) * (2 : ℝ) ^ (1 / 8 : ℝ) * |Cen|) (een + 1 / 8)
-  exact ⟨Ctr, _, _, ct, Cent, eent, Cen, een, _, _, hCtr, one_pos.trans_le (le_max_left _ _),
-    statusMarginalBudgetConstant_pos q R hCtr.le, hct,
-    one_le_mul_of_one_le_of_one_le (by norm_num) hcoeff.1, hcoeff.2.1,
-    fun Ce hCe => ⟨_, two_le_sourceSelectedSharpEnergyThreshold _ _ _ _ _ _ _ _ _ _ _ _ _,
-      hall Ce hCe⟩⟩
 
 end TNLean.PEPS.AreaLaw.Scan.CollarScan

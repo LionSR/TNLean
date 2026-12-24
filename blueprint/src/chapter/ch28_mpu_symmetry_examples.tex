@@ -6,7 +6,7 @@
     \label{ex:all-phases-under-conjugation}
     \notready
     \discussion{5715}
-    \uses{conjphs, prop:conjsym-strict-equiv, corconj}
+    \uses{conjphs,prop:conjsym-strict-equiv,corconj}
     Let $u_+=v_+=\Id_{r\ell}$ and
     $u_-=v_-=\operatorname{diag}(-1,1,\ldots,1)$. If at least one of $r$ and
     $\ell$ is odd, $(u_+,v_+)$ and $(u_+,v_-)$ realize the two classes of
@@ -66,8 +66,7 @@
     \lean{MPOTensor.conjugation_evenRank_eight_phases_pointwiseStandardForm}
     \leanok
     \discussion{7019}
-    \uses{cor:mpu_conjugation_even_rank_pointwise_standard_form_strict_equiv,
-        thm:mpu_standard_form_canonical_representative}
+    \uses{cor:mpu_conjugation_even_rank_pointwise_standard_form_strict_equiv,thm:mpu_standard_form_canonical_representative}
     Suppose $\ell$ and $r$ are positive and even, and fix an identification of
     $\mathbb C^\ell\otimes\mathbb C^r$ with $\mathbb C^d\otimes\mathbb C^d$.
     Then there exist eight canonical-form conjugation-invariant tensors on
@@ -84,8 +83,7 @@
 
 \begin{proof}
     \leanok
-    \uses{cor:mpu_conjugation_even_rank_pointwise_standard_form_strict_equiv, corconj,
-        thm:mpu_standard_form_canonical_representative, lem:mpu_conjugation_gate_path_determinants}
+    \uses{cor:mpu_conjugation_even_rank_pointwise_standard_form_strict_equiv,corconj,thm:mpu_standard_form_canonical_representative,lem:mpu_conjugation_gate_path_determinants}
     Let $u_\pm,v_\pm\in\{\Id,\operatorname{diag}(-1,1,\dots,1)\}$ in the chosen
     identification, and let $R_{\ell,r}$ denote $\Id_{\ell r/4}\otimes R$ after
     regrouping into even pairs, with $R$ as in
@@ -161,7 +159,7 @@
         MPOTensor.ConjugationExamples.det_regroupedR}
     \leanok
     \discussion{5715}
-    \uses{prop1conj, corconj, def:mpu_tensor_from_two_gates}
+    \uses{prop1conj,corconj,def:mpu_tensor_from_two_gates}
     Fix an identification of $\mathbb C^\ell\otimes\mathbb C^r$ with
     $\mathbb C^d\otimes\mathbb C^d$, and let
     $u_\pm,v_\pm\in\{\Id,\operatorname{diag}(-1,1,\ldots,1)\}$, with $u_+=v_+=\Id$.
@@ -1180,8 +1178,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{def:mpu_source_weight, thm:threeMPU_normalized_source_gates,
-        thm:mpu_source_u_open_two_site, thm:threeMPU_four_spin_matrix_unitarity}
+    \uses{def:mpu_source_weight,thm:threeMPU_normalized_source_gates,thm:mpu_source_u_open_two_site,thm:threeMPU_four_spin_matrix_unitarity}
     For the identity family, take
     $X_1(i,\gamma;r)=\delta_{i,r}$ and
     $X_2(\alpha,i;\ell)=\delta_{i,\ell}$. For the unblocked third family, take
@@ -1351,8 +1348,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{threeMPU2, thm:threeMPU_supplied_decompositions, def:mpu_source_weight,
-        def:mpu_supplied_two_site_standard_form}
+    \uses{threeMPU2,thm:threeMPU_supplied_decompositions,def:mpu_source_weight,def:mpu_supplied_two_site_standard_form}
     The physical swap exchanges the two output indices of each tensor.
     For the first family, retain the identity family's half factors and
     replace its unshifted gate by the swap. For the second family, choose

@@ -205,8 +205,7 @@ of bonds incident to $s=(x+1,y+1)$.
     Distinct winding sectors remain distinct.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:peps_dual_flux_displacement,thm:peps_dual_rectangle_comb,
-        lem:peps_dual_homotopy_mono}
+    \uses{thm:peps_dual_flux_displacement,thm:peps_dual_rectangle_comb,lem:peps_dual_homotopy_mono}
     The forward implication of (\ref{eq:peps_full_support_classification}) is
     Lemma~\ref{thm:peps_dual_flux_displacement}. For the converse, set
     $N=|p|+|q|$ and translate the lifted origin by $(-N,-N)$ from $a$.
@@ -472,8 +471,7 @@ of bonds incident to $s=(x+1,y+1)$.
     noncommuting transpositions on three elements internally.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:peps_dual_restricted_seam_word,def:peps_based_dual_seam_word,
-        def:peps_dual_flux_displacement,def:peps_dual_flux_homotopy}
+    \uses{lem:peps_dual_restricted_seam_word,def:peps_based_dual_seam_word,def:peps_dual_flux_displacement,def:peps_dual_flux_homotopy}
     The four step displacements of a dual square sum to $(0,0)$. Around
     $c\notin R$, the based seam word of the surrounding square loop is the
     commutator $uvu^{-1}v^{-1}$, whereas the constant path has word $1$.
@@ -492,8 +490,7 @@ of bonds incident to $s=(x+1,y+1)$.
     $p\sim_R q$ if and only if $R=X$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:peps_missing_support_obstruction,
-        lem:peps_dual_full_support_classification}
+    \uses{lem:peps_missing_support_obstruction,lem:peps_dual_full_support_classification}
     Any vertex $c\notin R$ yields a zero-displacement square loop around $c$
     that is not $R$-homotopic to the constant path by
     Lemma~\ref{lem:peps_missing_support_obstruction}. Conversely, for $R=X$,
@@ -592,8 +589,7 @@ of bonds incident to $s=(x+1,y+1)$.
         TNLean.PEPS.torusDualPresentationRelators,
         TNLean.PEPS.card_torusDualPresentationRelators_le}
     \leanok
-    \uses{def:peps_dual_path_word,def:peps_dual_root_routes,
-        def:peps_dual_flux_homotopy}
+    \uses{def:peps_dual_path_word,def:peps_dual_root_routes,def:peps_dual_flux_homotopy}
     For $w,h>0$ and $v\in X$, define the local face relator
     $r_v^{\rm face}=W^{\rm FG}(\mathrm{EN}_v)W^{\rm FG}(\mathrm{NE}_v)^{-1}$.
     Given $R\subseteq X$, let $\mathcal R_R$ consist of the root-route words
@@ -619,10 +615,7 @@ of bonds incident to $s=(x+1,y+1)$.
     Separate native step labels are retained at periods one and two.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{def:peps_dual_path_word,def:peps_dual_root_routes,
-        def:peps_dual_finite_presentation,
-        lem:peps_dual_flat_transport_invariance,
-        lem:peps_dual_flat_transport_completeness}
+    \uses{def:peps_dual_path_word,def:peps_dual_root_routes,def:peps_dual_finite_presentation,lem:peps_dual_flat_transport_invariance,lem:peps_dual_flat_transport_completeness}
     Backtracks cancel in the free group and every allowed square relator
     belongs to $\mathcal R_R$, so $p\sim_R q$ implies
     $\pi_R(W^{\rm FG}(p))=\pi_R(W^{\rm FG}(q))$. Conversely, for any locally
@@ -663,8 +656,7 @@ of bonds incident to $s=(x+1,y+1)$.
     $\operatorname{red}(p)=\operatorname{red}(q)$ implies $p\sim_R q$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:peps_dual_finite_presentation_classification,
-        def:peps_dual_reduced_edge_word}
+    \uses{lem:peps_dual_finite_presentation_classification,def:peps_dual_reduced_edge_word}
     Injectivity of free-group reduction gives $W^{\rm FG}(p)=W^{\rm FG}(q)$,
     hence $\pi_R(W^{\rm FG}(p))=\pi_R(W^{\rm FG}(q))$, and
     Lemma~\ref{lem:peps_dual_finite_presentation_classification} yields
@@ -688,8 +680,7 @@ of bonds incident to $s=(x+1,y+1)$.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{def:peps_dual_path_word,lem:peps_dual_flat_transport_invariance,
-        lem:peps_dual_reduced_word_sufficient}
+    \uses{def:peps_dual_path_word,lem:peps_dual_flat_transport_invariance,lem:peps_dual_reduced_word_sufficient}
     For the forward implication, left multiplication $F_e(z)=W^{\rm FG}(e)z$ on
     the constant fibre $\mathrm{FG}(X\sqcup X)$ is reversible and vacuously
     flat on $\varnothing$, with $F_p(1)=W^{\rm FG}(p)$.
@@ -820,8 +811,7 @@ of bonds incident to $s=(x+1,y+1)$.
     \label{lem:peps_dual_face_certificate_classification}
     \lean{TNLean.PEPS.torusDualHomotopy_iff_faceElimination_word_eq}
     \leanok
-    \uses{def:peps_dual_path_word,def:peps_dual_flux_homotopy,
-        lem:peps_dual_face_elimination_sequence}
+    \uses{def:peps_dual_path_word,def:peps_dual_flux_homotopy,lem:peps_dual_face_elimination_sequence}
     Let $w,h>0$ and $R\subseteq X$. If a tagged list $l$ uses only faces with
     $v+(1,1)\in R$ and satisfies $\Sigma_l(r_v^{\rm face})=1$ for all $v$ with
     $v+(1,1)\in R$, then every pair of parallel paths $p,q:a\to b$ satisfies
@@ -832,10 +822,7 @@ of bonds incident to $s=(x+1,y+1)$.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:peps_dual_flat_transport_invariance,
-        lem:peps_dual_face_elimination_sequence,
-        lem:peps_dual_finite_presentation_classification,
-        def:peps_dual_finite_presentation}
+    \uses{lem:peps_dual_flat_transport_invariance,lem:peps_dual_face_elimination_sequence,lem:peps_dual_finite_presentation_classification,def:peps_dual_finite_presentation}
     Left multiplication $F_e(z)=\Sigma_l(W^{\rm FG}(e))z$ defines a reversible
     transport flat on all allowed squares, so
     Lemma~\ref{lem:peps_dual_flat_transport_invariance} proves the forward
@@ -851,8 +838,7 @@ of bonds incident to $s=(x+1,y+1)$.
     \label{lem:peps_dual_proper_support_normal_form}
     \lean{TNLean.PEPS.exists_torusDualProperSupportNormalForm}
     \leanok
-    \uses{def:peps_dual_path_word,def:peps_dual_flux_homotopy,
-        lem:peps_dual_face_elimination_sequence}
+    \uses{def:peps_dual_path_word,def:peps_dual_flux_homotopy,lem:peps_dual_face_elimination_sequence}
     Let $w,h>0$ and $R\subsetneq X$. There exists a tagged list $l$ of length
     at most $|X|$, using only allowed faces, such that for all parallel dual
     paths $p,q:a\to b$,
@@ -865,8 +851,7 @@ of bonds incident to $s=(x+1,y+1)$.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:peps_dual_finite_face_elimination,
-        lem:peps_dual_face_certificate_classification}
+    \uses{lem:peps_dual_finite_face_elimination,lem:peps_dual_face_certificate_classification}
     Lemma~\ref{lem:peps_dual_finite_face_elimination} provides $l$ and
     Lemma~\ref{lem:peps_dual_face_certificate_classification} reduces
     $p\sim_R q$ to $\Sigma_l(W^{\rm FG}(p))=\Sigma_l(W^{\rm FG}(q))$, which is
@@ -879,8 +864,7 @@ of bonds incident to $s=(x+1,y+1)$.
         TNLean.PEPS.torusDualFacePlanCheck_eq_true,
         TNLean.PEPS.torusDualComputedFacePlan}
     \leanok
-    \uses{lem:peps_dual_face_elimination_sequence,
-        def:peps_dual_reduced_edge_word}
+    \uses{lem:peps_dual_face_elimination_sequence,def:peps_dual_reduced_edge_word}
     For $w,h>0$ and $R\subseteq X$, let $C_R(l)$ be the Boolean certificate
     testing $|l|\le|X|$, $v+(1,1)\in R$ for every $(v,b)\in l$, and
     $\operatorname{red}(\Sigma_l(r_v^{\rm face}))=[]$ for every $v\in X$ with
@@ -908,8 +892,7 @@ of bonds incident to $s=(x+1,y+1)$.
     $\Sigma_{l_R}(r_v^{\rm face})=1$ for every $v\in X$ with $v+(1,1)\in R$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:peps_dual_finite_face_elimination,
-        def:peps_dual_computed_face_plan}
+    \uses{lem:peps_dual_finite_face_elimination,def:peps_dual_computed_face_plan}
     If the greedy candidate passes $C_R$, the certificate equivalence yields
     all three properties. Otherwise, induction on search depth shows that any
     returned list passes $C_R$, while failure from prefix $u$ at depth $n$
@@ -923,8 +906,7 @@ of bonds incident to $s=(x+1,y+1)$.
     \label{def:peps_dual_homotopy_decision}
     \lean{TNLean.PEPS.torusDualHomotopyDecision}
     \leanok
-    \uses{def:peps_dual_computed_face_plan,def:peps_dual_reduced_edge_word,
-        def:peps_dual_flux_displacement}
+    \uses{def:peps_dual_computed_face_plan,def:peps_dual_reduced_edge_word,def:peps_dual_flux_displacement}
     For $w,h>0$, $R\subseteq X$, and finite parallel labelled dual paths
     $p,q:a\to b$, define the computable Boolean decision
     \begin{align}
@@ -955,10 +937,7 @@ of bonds incident to $s=(x+1,y+1)$.
     retained.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:peps_dual_full_support_classification,
-        lem:peps_dual_computed_face_plan,
-        lem:peps_dual_face_certificate_classification,
-        def:peps_dual_reduced_edge_word}
+    \uses{lem:peps_dual_full_support_classification,lem:peps_dual_computed_face_plan,lem:peps_dual_face_certificate_classification,def:peps_dual_reduced_edge_word}
     When $R=X$, Lemma~\ref{lem:peps_dual_full_support_classification} yields
     (\ref{eq:peps_dual_homotopy_decision_correct}). When $R\ne X$,
     Lemma~\ref{lem:peps_dual_computed_face_plan} certifies $l_R$,
@@ -1181,9 +1160,7 @@ primal corners.
         TNLean.PEPS.squareAnnularFluxPath_endpoint_corners_outside,
         TNLean.PEPS.squareAnnularFlux_normalized_density_ne_vacuum}
     \leanok
-    \uses{def:peps_square_open_graph_bridge,thm:peps_square_open_deformation,
-        thm:peps_regular_twisted_state_nonzero,lem:peps_central_twist_reduced_matrix,
-        lem:peps_anchored_twist_density}
+    \uses{def:peps_square_open_graph_bridge,thm:peps_square_open_deformation,thm:peps_regular_twisted_state_nonzero,lem:peps_central_twist_reduced_matrix,lem:peps_anchored_twist_density}
     On the open $(W+1)\times(H+1)$ simple square-lattice graph ($W,H\ge1$,
     arbitrary finite group $G$):
     \begin{enumerate}
@@ -1211,9 +1188,7 @@ primal corners.
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:peps_square_open_deformation,thm:peps_regular_twisted_state_nonzero,
-        lem:peps_central_twist_reduced_matrix,lem:peps_anchored_twist_density,
-        thm:peps_closed_walk_class_physical_measurement}
+    \uses{thm:peps_square_open_deformation,thm:peps_regular_twisted_state_nonzero,lem:peps_central_twist_reduced_matrix,lem:peps_anchored_twist_density,thm:peps_closed_walk_class_physical_measurement}
     Converting native open-square labels to ordered graph edges intertwines
     native gauges with graph vertex gauges, yielding~(1) from
     Theorem~\ref{thm:peps_square_open_deformation}. The four-step
@@ -1357,8 +1332,7 @@ primal corners.
         TNLean.PEPS.squareOpenBoundaryState,
         TNLean.PEPS.squarePerimeterAverage}
     \leanok
-    \uses{def:peps_square_dual_avoidance,def:peps_square_open_contraction,
-        def:peps_square_open_graph_bridge}
+    \uses{def:peps_square_dual_avoidance,def:peps_square_open_contraction,def:peps_square_open_graph_bridge}
     Bijections identify the open-square multigraph bonds with the edges of
     $\widetilde\Gamma_{W,H}$, the dangling boundary endpoints with
     $\mathcal L_{W,H}$, and the four incident edges at each physical site of
@@ -1388,8 +1362,7 @@ primal corners.
         TNLean.PEPS.squareOpenBoundary_flux_normalized_density_eq_vacuum_of_subset_isSimplyConnected,
         TNLean.PEPS.squareFlux_normalized_density_eq_vacuum_of_isSimplyConnected}
     \leanok
-    \uses{def:peps_square_open_boundary_state,def:peps_square_dual_avoidance,
-        thm:peps_square_open_detection_density}
+    \uses{def:peps_square_open_boundary_state,def:peps_square_dual_avoidance,thm:peps_square_open_detection_density}
     Let $G$ be a finite group and let $A$ be a regular $G$-isometric four-leg
     PEPS tensor family on the open $(W+1)\times(H+1)$ square lattice
     \cite[Definition~6.13 and Lemma~6.14]{Schuch2010PEPS}:
@@ -1427,10 +1400,7 @@ primal corners.
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:peps_square_dual_avoidance,thm:peps_square_open_deformation,
-        thm:peps_square_open_detection_density,thm:peps_connected_regular_region_gram,
-        thm:peps_graph_open_region_gluing,thm:peps_regular_twisted_region_cross_gram,
-        lem:peps_cut_density_subregion}
+    \uses{thm:peps_square_dual_avoidance,thm:peps_square_open_deformation,thm:peps_square_open_detection_density,thm:peps_connected_regular_region_gram,thm:peps_graph_open_region_gluing,thm:peps_regular_twisted_region_cross_gram,lem:peps_cut_density_subregion}
     Fibering open-boundary site leg assignments over the edge assignments
     induced by the bond bijection turns the product of left-regular bond
     factors into the indicator that each physical site configuration matches
@@ -1590,8 +1560,7 @@ membership results of \cite[Theorem~5.5, Definition~6.13, Lemma~6.14, and
         TNLean.PEPS.mem_torusLabelledPlaquetteGroundSpace_iff_mem_regionGroundSpace,
         TNLean.PEPS.place_torusLabelledPlaquetteProjector_eq_canonicalRegionParent}
     \leanok
-    \uses{def:peps_torus_labelled_network_plaquette,def:peps_dual_flux_homotopy,
-        def:peps_dual_flux_displacement}
+    \uses{def:peps_torus_labelled_network_plaquette,def:peps_dual_flux_homotopy,def:peps_dual_flux_displacement}
     For all $w,h\ge1$, the labelled-bond contraction $\Psi^{\rm lab}_u$ equals
     the native torus bond contraction (specializing to dual flux states $\Psi_p$
     and torus closures $\Psi_{g,h}$). Whenever $A$ is virtually $G$-invariant,
@@ -1653,8 +1622,7 @@ membership results of \cite[Theorem~5.5, Definition~6.13, Lemma~6.14, and
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:peps_torus_labelled_bridge_deformation,
-        thm:peps_dual_flux_gauge_absorption,thm:peps_dual_flux_endpoints}
+    \uses{lem:peps_torus_labelled_bridge_deformation,thm:peps_dual_flux_gauge_absorption,thm:peps_dual_flux_endpoints}
     Because $w,h\ge2$, the four corners of $q=(x,y)$ are distinct, so setting
     $k(x,y)=1$, $k(x+1,y)=u_h(x,y)^{-1}$, $k(x,y+1)=u_v(x,y)$,
     $k(x+1,y+1)=u_v(x,y)u_h(x,y+1)^{-1}$, and $k=1$ elsewhere trivializes all
@@ -1710,8 +1678,7 @@ membership results of \cite[Theorem~5.5, Definition~6.13, Lemma~6.14, and
         TNLean.PEPS.IsGIsometric.exists_torusLabelledPlaquette_clockwise_cutMeasurement,
         TNLean.PEPS.IsGIsometric.exists_torusLabelledDualFlux_clockwise_cutMeasurement}
     \leanok
-    \uses{def:peps_torus_labelled_network_plaquette,
-        lem:peps_torus_labelled_regular_nonzero,def:peps_dual_flux_curl}
+    \uses{def:peps_torus_labelled_network_plaquette,lem:peps_torus_labelled_regular_nonzero,def:peps_dual_flux_curl}
     Let $w,h\ge2$, let $G$ be a finite group, and let $A$ be a regular
     $G$-isometric site tensor. For four virtual corner tuples
     $\alpha_i=(t_i,r_i,d_i,l_i)\in G^4$ ($i\in\{0,1,2,3\}$), define the
@@ -1802,11 +1769,7 @@ membership results of \cite[Theorem~5.5, Definition~6.13, Lemma~6.14, and
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:peps_torus_labelled_four_spin_measurement,
-        lem:peps_torus_labelled_regular_nonzero,
-        thm:peps_torus_labelled_local_parent,
-        thm:peps_dual_flux_endpoints,
-        lem:peps_torus_labelled_bridge_deformation}
+    \uses{lem:peps_torus_labelled_four_spin_measurement,lem:peps_torus_labelled_regular_nonzero,thm:peps_torus_labelled_local_parent,thm:peps_dual_flux_endpoints,lem:peps_torus_labelled_bridge_deformation}
     When $H_u(q)\ne1$, Lemma~\ref{lem:peps_torus_labelled_four_spin_measurement}
     yields $Q_{[1]}v=v$ for $v\in\mathcal G_q^{\rm lab}$ and
     $Q_{[1]}M^{\rm lab}_{u,S_q^{\rm lab}}=0$, so every $(S_q^{\rm lab})^c$-slice

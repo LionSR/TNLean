@@ -36,19 +36,14 @@ or terminal probability law.
     yields the outside containment in $V$.
 \end{proof}
 
-\begin{lemma}[The exact terminal identity and weighted information bound]
+\begin{lemma}[The weighted terminal information bound]
     \label{thm:actual-terminal-information}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.terminalPartition_collar_entropy_identity,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.two_mutualInformation_le_actualTerminal_average}
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.two_mutualInformation_le_actualTerminal_average}
     \leanok
     For the same physical vector, let
     \[
         g_{\rm pre}=S(XU)+S(V)-S(Y),\qquad
         g_{\rm post}=S(U)+S(UY)-S(Y).
-    \]
-    Every terminal satisfies
-    \[
-        2S(X)+g_{\rm pre}-g_{\rm post}=I(X:V)+I(X:YV).
     \]
     If $K>0$, any given terminal mean tree, with its unchanged weights
     $w_j$, gives
@@ -58,16 +53,14 @@ or terminal probability law.
     \]
     where $S_0$ is the same truncation set.
 \end{lemma}
-
 \begin{proof}
     \leanok
     \uses{thm:actual-terminal-collar-geometry,thm:area_law_collar_leaf_identity}
-    Without requiring any normalization hypothesis, the accepted pure-state
-    collar identity gives the terminal equality, and its weighted
-    mutual-information monotonicity theorem with $S_0^c\subseteq V$ at every
-    terminal shows that both far-side informations dominate $I(X:S_0^c)$, so
-    summing over the original bands and dividing by $K>0$ yields the displayed
-    factor of two.
+    At every terminal, Lemma~\ref{thm:area_law_collar_leaf_identity} gives
+    $2S(X)+g_{\rm pre}-g_{\rm post}=I(X:V)+I(X:YV)$. Since $S_0^c\subseteq V$ by
+    Lemma~\ref{thm:actual-terminal-collar-geometry}, both terms on the right
+    are at least $I(X:S_0^c)$. Average over the terminals with the weights $w_j$
+    and over the $K$ bands.
 \end{proof}
 
 \begin{lemma}[The same selected spectrum and original vector]
@@ -140,7 +133,7 @@ or terminal probability law.
 
 \begin{lemma}[The original source prefix input]
     \label{thm:source-actual-terminal-pre-entropy}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.eventually_source_actualTerminal_preEntropy_bounds}
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.source_actualTerminal_preEntropy_bounds_of_truncationEntropyThreshold_le}
     \leanok
     Fix $q\geq1$, a positive gap parameter $g$, and a compact volume
     coefficient $C_{\rm vol}$.  At sufficiently large $n$, uniformly before

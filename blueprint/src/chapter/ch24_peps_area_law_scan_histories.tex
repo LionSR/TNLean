@@ -349,14 +349,13 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
         TNLean.PEPS.AreaLaw.Scan.CollarScan.card_front_interval_le,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.sum_historyWeight_event_le,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.sum_historyWeight_exists_band_side_le,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.historyWeight_mixture_event_le,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.split_interval_band_unique}
     \leanok
     \uses{def:al_scan_actual_histories,thm:al_scan_history_weights}
     At fixed band, side, and step, at most $a+b+1$ offsets place a fixed depth
     $d$ in $[j-a,j+b]$, giving probability at most $(a+b+1)/m$. If $a+b\le m$,
     band spacing $8m$ allows at most one band per side to reach $d$, so the
-    union over all bands and both sides (and any convex mixture) has
+    union over all bands and both sides  has
     probability at most $2(a+b+1)/m$.
 \end{lemma}
 \begin{proof}\leanok
@@ -705,30 +704,6 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     gives~(\ref{eq:al_scan_receiving_regions}).
 \end{proof}
 
-% Source: 08-scanner.tex, lines 21--24 and 83--98.
-\begin{lemma}[The target and the augmented receiving regions]
-    \label{thm:al_scan_augmented_receiving_regions}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.state_augmentedPartition_eq_target_near_middle,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.oldChargeState_augmentedPartition_eq_target_near_middle}
-    \leanok
-    \uses{def:al_scan_actual_histories,def:al_scan_augmented_partitions,def:al_scan_comparison_prefixes}
-    Under the embedding $\iota:\Lambda\hookrightarrow\Lambda\sqcup\{C,R\}$, the
-    augmented partition of Definition~\ref{def:al_scan_augmented_partitions} at
-    any completed or pre-charge status satisfies
-    \begin{align}
-        P & = \{C\}\sqcup\iota(X\cup U),
-        \label{eq:al_scan_augmented_near}                                     \\
-        Y & = \iota(Y_0), \notag                                              \\
-        F & = \{R\}\sqcup\iota\bigl(\Lambda\setminus(X\cup(U\cup Y_0))\bigr).
-        \label{eq:al_scan_augmented_far}
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:al_scan_receiving_regions,def:al_scan_augmented_partitions}
-    Combine Definition~\ref{def:al_scan_augmented_partitions} with
-    (\ref{eq:al_scan_receiving_regions}) and $UY=U\cup Y_0$.
-\end{proof}
-
 \begin{lemma}[Positive-depth prefixes as ambient collars]
     \label{thm:al_scan_positive_prefix_collars}
     \lean{TNLean.PEPS.AreaLaw.Scan.positiveDepthPrefix_eq_filter_ambientDilation}
@@ -784,17 +759,6 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
 \begin{proof}\leanok
     Combine Lemma~\ref{lem:al_scan_finite_prefix_family} and
     Lemma~\ref{thm:al_scan_front_thresholds}.
-\end{proof}
-
-\begin{lemma}[Positive prefixes in the compact collar]
-    \label{thm:al_scan_positive_prefix_collar}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.positiveDepthPrefix_subset_truncationSet}
-    \leanok
-    \uses{def:al_scan_comparison_prefixes}
-    For $S_0=\{x\in A:d(x)\le L\}$ and any $j\le L$, $Q_j\subseteq S_0$.
-\end{lemma}
-\begin{proof}\leanok
-    Immediate from~(\ref{eq:al_scan_comparison_prefixes}).
 \end{proof}
 
 \begin{lemma}[One nested family and separated deterministic fronts]
@@ -969,7 +933,6 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     \lean{TNLean.PEPS.AreaLaw.Scan.augmentedMove_eta_nonneg,
         TNLean.PEPS.AreaLaw.Scan.augmentedMove_eta_empty,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.chargeEntropyCost_nonneg,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.chargeEntropyCost_eq_cmi_of_subset,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.quantumChargeMove_eta,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.chargeMoveCost_chargeEntropyCost}
     \leanok
@@ -1173,10 +1136,7 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
         TensorPower.ReplicaTransport.TransportData.aestronglyMeasurable_Icc_oldFourierCoherentIntegral,
         TensorPower.ReplicaTransport.TransportData.aestronglyMeasurable_sum_oldFourierCoherentIntegral,
         TensorPower.ReplicaTransport.TransportData.intervalIntegrable_sum_oldFourierCoherentIntegral,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.aestronglyMeasurable_actualChargeEntropyDefect,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.intervalIntegrable_actualChargeEntropyDefect,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.integrableOn_Icc_actualChargeEntropyDefect,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.aestronglyMeasurable_Icc_actualChargeEntropyDefect}
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.intervalIntegrable_actualChargeEntropyDefect}
     \leanok
     \uses{def:al_scan_old_entropy_integral,def:al_scan_actual_charge_data}
     Under the hypotheses of Lemma~\ref{thm:al_scan_old_entropy_integral}, for
@@ -1410,9 +1370,7 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
 
 \begin{lemma}[Uniform source-scale dimension cap]
     \label{thm:al_scan_dimension_cap_log_four}
-    \lean{TNLean.PEPS.AreaLaw.Scan.transportLogDimBound_roundedLogRadius_le,
-        TNLean.PEPS.AreaLaw.Scan.eventually_transportLogDimBound_roundedLogRadius_le,
-        TNLean.PEPS.AreaLaw.Scan.exists_transportLogDimBound_log_four}
+    \lean{TNLean.PEPS.AreaLaw.Scan.transportLogDimBound_roundedLogRadius_le}
     \leanok
     \uses{def:al_scan_physical_dimension_cap}
     For $q\ge1$, $C_r\ge0$, $r_0=\lceil C_r\log^2 n\rceil$, and $\log n\ge1$,
@@ -1659,7 +1617,7 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
 % Source: Proposition 4.5 and Lemma 3.1, used in 08-scanner.tex, lines 400--414.
 \begin{lemma}[A truncated ground vector with all marginal tail bounds]
     \label{thm:al_scan_exists_marginal_tails}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_truncated_regionState_moment_tail_bounds}
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.truncated_regionState_moment_tail_bounds_explicit}
     \leanok
     \uses{thm:al_lattice_truncation,thm:al_scan_actual_marginal_tails}
     For fixed $R\in\mathbb N$, $J\ge0$, $\Delta>0$, and $C_0\ge0$, there exists
@@ -1707,11 +1665,12 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
         TNLean.PEPS.AreaLaw.Scan.CollarScan.HasTruncatedTargetWitness,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.ForallSourceChargeScan,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.targetTypicalWindowThreshold,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_truncated_target_typical_window}
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.truncated_target_typical_window_explicit}
     \leanok
     \uses{thm:al_scan_exists_marginal_tails,thm:al_scan_prefix_boundary}
-    Fix $q\ge1$, $R\in\mathbb N$, $J\ge0$, $\Delta>0$, and $C_T\ge0$. There
-    exist $C_{\mathrm{tr}},C_B>0$ and $N\ge2$ such that for any $n\ge N$,
+    Fix $R\in\mathbb N$, $J\ge0$, $\Delta>0$, and $C_T\ge0$. There exists
+    $C_{\mathrm{tr}}>0$, independent of $q$, and for every $q\ge1$ there exist
+    $C_B>0$ and $N\ge2$, such that for any $n\ge N$,
     $0<\ell_T<1$, $L=\lfloor n^{1-\ell_T}\rfloor$,
     $r_0=\lceil C_{\mathrm{tr}}(\log n)^2\rceil$, $|T|\le C_Tn^2$,
     $|T_d\setminus T_{d-1}|\le n$ ($1\le d\le L$), and
@@ -1740,119 +1699,15 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     \uses{thm:al_scan_exists_marginal_tails,thm:al_scan_prefix_boundary,thm:al_exact_cut_budget,thm:al_scan_compact_collar_card,thm:al_lattice_crossing_budget,lem:al_scan_fixed_ancestry_cutoff}
     Summing layers gives $|S_0|\le|T|+nL\le(C_T+1)n^2$, and
     (\ref{eq:al_scan_prefix_boundary}) at $j=0$ gives $|\partial_\Lambda X|\le4n$.
-    Apply Lemma~\ref{thm:al_scan_exists_marginal_tails} with $C_0=C_T+1$ and
+    Apply Lemma~\ref{thm:al_scan_exists_marginal_tails} with $C_0=C_T+1$, whose
+    $C_{\mathrm{tr}}$ does not depend on $q$ (strengthening
+    \cite[Proposition~4.5]{OpenAI2026AreaLaw}), and
     Lemma~\ref{thm:al_lattice_crossing_budget} to bound
     $1\le\mathcal B_X\le C_Bn(\log n)^{12}$; then~(\ref{eq:al_scan_actual_marginal_tail})
     at $w=n^{3/5}$ gives~(\ref{eq:al_scan_target_typical_mass}) for $n\ge N$.
 \end{proof}
 
-\begin{lemma}[A truncation coefficient uniform in the local dimension]
-    \label{thm:al_scan_target_typical_window_uniform_dimension}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.truncated_target_typical_window_explicit,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_truncated_target_typical_window_of_targetTypicalWindowThreshold_le,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_truncated_target_typical_window_uniform_in_q}
-    \leanok
-    \uses{thm:al_scan_exists_marginal_tails,thm:al_scan_target_typical_window}
-    In Lemma~\ref{thm:al_scan_target_typical_window}, $C_{\mathrm{tr}}>0$ may
-    be chosen depending only on $(R,J,\Delta,C_T)$ (independent of $q$), after
-    which $C_B>0$ and $N\ge2$ depend only on $(R,J,\Delta,C_T,q)$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:al_scan_exists_marginal_tails,thm:al_scan_prefix_boundary,thm:al_scan_compact_collar_card,thm:al_lattice_crossing_budget,thm:al_exact_cut_budget,lem:al_scan_fixed_ancestry_cutoff}
-    Lemma~\ref{thm:al_scan_exists_marginal_tails} furnishes $C_{\mathrm{tr}}$
-    for $C_0=C_T+1$ independently of $q$ (strengthening
-    \cite[Proposition~4.5]{OpenAI2026AreaLaw}), and the remainder of the proof
-    of Lemma~\ref{thm:al_scan_target_typical_window} then chooses $C_B,N$ for
-    each $q$.
-\end{proof}
-
 % Revision 7224037.
-\begin{lemma}[Entropy and energy estimates in the scan rounds]
-    \label{thm:al_scan_actual_transport_estimates}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.actualRounds_transport_planeDomainGraph}
-    \leanok
-    \uses{def:al_scan_actual_fill_transport,def:al_scan_actual_charge_data,def:al_scan_actual_energy_terms,def:al_scan_physical_dimension_cap}
-    There exist universal constants
-    $c_0>0$ and $C_{\mathrm{ent}},e_{\mathrm{ent}},C_{\mathrm{en}},e_{\mathrm{en}}\in\mathbb R$
-    such that the following holds uniformly across all $2nm$ interleaved fill
-    and charge rounds. Suppose
-    \begin{align}
-        0  & <n,    & r_0 & \le D, & 1 & \le D, &
-        4D & \le m, & 8Km & \le L, & 0 & <C_1,
-        \label{eq:al_scan_transport_scales}
-    \end{align}
-    $|T_j\setminus T_{j-1}|\le n$ ($1\le j\le L$), and
-    $\operatorname{dist}_\infty(T,Z)>2L+10r_0$. For $d_C,d_R\ge1$,
-    $\mathcal V=(\mathbb C^q)^{\otimes\Lambda}\otimes\mathbb C^{d_C}\otimes\mathbb C^{d_R}$,
-    $\ell=\ell_q(r_0)$, and $a>0$ with $a\ell\le c_0$, set $t=a/2$ in
-    Definition~\ref{def:al_scan_actual_fill_transport} or
-    Definition~\ref{def:al_scan_actual_charge_data}, and form $\widetilde h_i$,
-    $D_i=\widetilde X_i$ by Definition~\ref{def:al_scan_actual_energy_terms} with
-    \begin{align}
-        E_i           & =\widetilde h_i\otimes I_C\otimes I_R, &
-        \widetilde H  & =\sum_i\widetilde h_i,                 &
-        \overline H_r & =\frac1r\sum_{b=0}^{r-1}
-        (\widetilde H\otimes I_C\otimes I_R)_b\quad(\overline H_0=0).
-        \label{eq:al_scan_transport_energy}
-    \end{align}
-    Then there exist sequences $\beta_r=O(\log(r+1))$ and $\varepsilon_r\to0$
-    such that for every $r\in\mathbb N$ and nonzero
-    $\xi\in\operatorname{Sym}^r(\mathcal V)$, with interpolating root
-    $\mathcal M_r(p)$ and
-    \begin{align}
-        N_{r,\xi}(p)^2 & =\|\mathcal M_r(p)^{-1/4}\xi\|^2,                &
-        v_{r,\xi}(p)   & =\frac{\mathcal M_r(p)^{-1/4}\xi}{N_{r,\xi}(p)},
-        \label{eq:al_scan_transport_vector}
-    \end{align}
-    the functionals of \cite[Proposition~7.4]{OpenAI2026AreaLaw}
-    (with $C_h=A_h^{-1/2}B_hA_h^{-1/2}$ and splitting leaf sets $\mathcal J_i$),
-    \begin{align}
-        \mathcal L_{r,\xi}(p)
-               & =\sum_h w_h\int_{\mathbb R}m_{1/4}(u)
-        \operatorname{Re}\operatorname{tr}
-        (\sigma_{(h,\mathrm{old}),u}(p)\log C_h)\,du, \notag        \\
-        \mathcal G_{r,\xi}(p)
-               & =\sum_{h,g}w_h\int_{\mathbb R}m_{1/4}(u)
-        \int\sum_c q_{c\mid h}\eta_{h,c,g}(\theta)
-        \,d\mu_{\sigma_{(h,\mathrm{old}),u}(p)}(\theta)\,du, \notag \\
-        W_i(p) & =\sum_{j\in\mathcal J_i}\pi_j(p), \notag           \\
-        \mathcal E_{r,\xi}(p)
-               & =\sum_i W_i(p)\sum_{j\in\mathcal J_i}\pi_j(p)
-        \int_{\mathbb R}m_{1/4}(u)
-        \int\eta_{i,j}(\theta)^{1/8}
-        \,d\mu_{\sigma_{j,u}(p)}(\theta)\,du,
-        \label{eq:al_scan_transport_functionals}
-    \end{align}
-    satisfy for all $0<p<1$, $0\le p_0\le p_1\le1$, and
-    $\overline H_r\xi=E_0\xi$:
-    \begin{align}
-        -\frac{d}{dp}\log N_{r,\xi}(p)^2
-         & =\mathcal L_{r,\xi}(p)
-        \ge ra\mathcal G_{r,\xi}(p)
-        -C_{\mathrm{ent}}raK a^{1/4}\ell^{e_{\mathrm{ent}}}-\beta_r,
-        \label{eq:al_scan_transport_diff_bound}              \\
-        \operatorname{Re}\langle v_{r,\xi}(p),\overline H_r v_{r,\xi}(p)\rangle
-         & \le 2E_0+C_{\mathrm{en}}a^2\ell^{e_{\mathrm{en}}}
-        \mathcal E_{r,\xi}(p)+\varepsilon_r,
-        \label{eq:al_scan_transport_energy_bound}            \\
-        \int_{p_0}^{p_1}\bigl(ra\mathcal G_{r,\xi}(p)
-        -C_{\mathrm{ent}}raK a^{1/4}\ell^{e_{\mathrm{ent}}}-\beta_r\bigr)\,dp
-         & \le\log N_{r,\xi}(p_0)^2-\log N_{r,\xi}(p_1)^2.
-        \label{eq:al_scan_transport_int_bound}
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:al_scan_actual_fill_admission,thm:al_scan_actual_charge_admissible,thm:al_scan_actual_energy_terms,thm:al_scan_actual_fill_supports,thm:al_scan_augmented_supports,thm:al_scan_nested_band_metrics,thm:al_scan_physical_subsystem_dimension,thm:al_scan_actual_transport_dimension}
-    By Lemmas~\ref{thm:al_scan_actual_fill_admission},
-    \ref{thm:al_scan_actual_charge_admissible},
-    \ref{thm:al_scan_actual_energy_terms},
-    \ref{thm:al_scan_actual_fill_supports},
-    \ref{thm:al_scan_augmented_supports},
-    \ref{thm:al_scan_nested_band_metrics}, and
-    \ref{thm:al_scan_actual_transport_dimension}, all hypotheses of
-    \cite[Proposition~7.4]{OpenAI2026AreaLaw} hold with log-dimension cap
-    $\ell$.
-\end{proof}
 
 \begin{definition}[Leaf measures of a scan round]
     \label{def:al_scan_literal_measures}
@@ -2135,32 +1990,10 @@ The finite-leaf estimates below follow the charge-energy argument in
     and~\ref{thm:al_scan_common_moment_interval}.
 \end{proof}
 
-\begin{lemma}[One truncated vector for all physical marginal inputs]
-    \label{thm:al_scan_common_status_moments}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_truncated_statusMarginal_moment_bounds}
-    \leanok
-    \uses{thm:al_scan_exists_marginal_tails,thm:al_scan_common_status_budget,thm:al_scan_common_moment_interval}
-    Fix $R$, $J\ge0$, $\Delta>0$, and $C_{\mathrm{card}}\ge0$. There exist
-    $C_{\mathrm{tr}}>0$ and (for each $q\ge1$) $C_B>0$ such that under the
-    hypotheses of Lemma~\ref{thm:al_scan_exists_marginal_tails} with
-    $|S_0|\le C_{\mathrm{card}}n^2$ and Lemma~\ref{thm:al_scan_common_status_budget}
-    with $C_r=C_{\mathrm{tr}}$, there exist $(e,\widetilde\Omega)$ satisfying
-    (\ref{eq:al_scan_truncated_gap}) and~(\ref{eq:al_scan_truncated_closeness})
-    with $0\le e\le\epsilon_n=\min\{n^{-1000},g/4\}$ and
-    $1\le\mathcal B\le C_BnD(\log n)^{12}$ such that
-    (\ref{eq:al_scan_common_moment}) holds for all five status regions $Q$ and
-    all $|u|\le c_0/\sqrt{\mathcal B}$.
-\end{lemma}
-\begin{proof}\leanok
-    Combine Lemmas~\ref{thm:al_scan_exists_marginal_tails},
-    \ref{thm:al_scan_common_status_budget}, and
-    \ref{thm:al_scan_common_moment_interval}.
-\end{proof}
-
 \begin{lemma}[Rounded scales satisfy the status separations]
     \label{thm:al_scan_status_scale_separation}
     \lean{TNLean.PEPS.AreaLaw.Scan.eight_mul_bandCount_mul_le,
-        TNLean.PEPS.AreaLaw.Scan.eventually_status_scale_separation}
+        TNLean.PEPS.AreaLaw.Scan.status_scale_separation_of_threshold_le}
     \leanok
     For $C_r\ge0$, $0<\kappa<\mu$, and $\ell\in\mathbb R$, all sufficiently
     large $n$ with $L=\lfloor n^{1-\ell}\rfloor$, $m=\lfloor n^\mu\rfloor$,
@@ -2187,35 +2020,13 @@ The finite-leaf estimates below follow the charge-energy argument in
 
 \begin{lemma}[Positive rounded band count]
     \label{thm:al_scan_positive_source_bands}
-    \lean{TNLean.PEPS.AreaLaw.Scan.eventually_one_le_source_bandCount}
+    \lean{TNLean.PEPS.AreaLaw.Scan.one_le_source_bandCount_of_threshold_le}
     \leanok
     For $0<\mu<1-\ell$, all sufficiently large $n$ satisfy
     $K=\lfloor\lfloor n^{1-\ell}\rfloor/(8\lfloor n^\mu\rfloor)\rfloor\ge1$.
 \end{lemma}
 \begin{proof}\leanok
     For large $n$, $8\lfloor n^\mu\rfloor\le 8n^\mu\le\lfloor n^{1-\ell}\rfloor$.
-\end{proof}
-
-\begin{lemma}[Physical marginal moments at the source scales]
-    \label{thm:al_scan_source_status_moments}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_source_statusMarginal_moment_bounds}
-    \leanok
-    \uses{thm:al_scan_compact_quadratic_volume,thm:al_scan_positive_source_bands,thm:al_scan_status_scale_separation,thm:al_scan_common_status_moments}
-    Fix $R$, $J\ge0$, $\Delta>0$, $C_T\ge0$, $0<\ell<1$, and
-    $0<\kappa<\mu<1-\ell$. There exist $C_{\mathrm{tr}}>0$, $N\ge2$, and (for
-    each $q\ge1$) $C_B>0$ such that for $n\ge N$, with
-    $L=\lfloor n^{1-\ell}\rfloor$, $m=\lfloor n^\mu\rfloor$,
-    $D=\lceil n^\kappa\rceil$, $K=\lfloor L/(8m)\rfloor$, and
-    $r_0=\lceil C_{\mathrm{tr}}(\log n)^2\rceil$, under the hypotheses of
-    Lemma~\ref{thm:al_scan_common_status_moments} with $|T|\le C_Tn^2$, one
-    has $K\ge1$ and all conclusions of
-    Lemma~\ref{thm:al_scan_common_status_moments}.
-\end{lemma}
-\begin{proof}\leanok
-    Combine Lemmas~\ref{thm:al_scan_status_scale_separation},
-    \ref{thm:al_scan_compact_quadratic_volume},
-    \ref{thm:al_scan_positive_source_bands}, and
-    \ref{thm:al_scan_common_status_moments}.
 \end{proof}
 
 \begin{definition}[The finite family of scan rounds]
@@ -2271,34 +2082,6 @@ The finite-leaf estimates below follow the charge-energy argument in
     and~\ref{thm:al_scan_global_replica_expectation}.
 \end{proof}
 
-\begin{lemma}[Low-defect mass of a charge vector]
-    \label{thm:al_scan_actual_charge_defect_mass}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.norm_filteredVector_actualChargeData,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.actualChargeScanRound_globalLowDefectProjection_mass_ge}
-    \leanok
-    \uses{thm:al_scan_actual_round_global_energy}
-    In Lemma~\ref{thm:al_scan_actual_round_global_energy} for a charge round
-    with $a\ge0$, $k\ge1$, and $\xi_k\ne0$, if a unit vector $\widetilde\Omega$
-    and $g>0$ satisfy $H-e_0I\ge g(I-|\widetilde\Omega\rangle\langle\widetilde\Omega|)$,
-    and $v_O$ is copy-permutation invariant and lies in the auxiliary isotypic
-    subspaces $(\lambda_C,\lambda_R)$, then for
-    $\mathsf D_k=\sum_{j=0}^{k-1}(I-|\widetilde\Omega\rangle\langle\widetilde\Omega|)_j$,
-    $\tau>0$, and the joint low-defect projection $\Pi_{k,\tau}$ onto
-    $\mathbf 1_{(-\infty,\tau k]}(\mathsf D_k)$ and $(\lambda_C,\lambda_R)$,
-    \begin{align}
-        1-\frac{\mathcal E_k(p)-e_0}{g\tau}
-         & \le\operatorname{Re}\langle v_O,\Pi_{k,\tau}v_O\rangle,
-        \label{eq:al_scan_actual_charge_defect_mass}
-    \end{align}
-    matching \cite[Section~8, defect-mass comparison]{OpenAI2026AreaLaw}.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:al_scan_actual_round_global_energy}
-    Since $\|v_O\|=\|v\|=1$, Markov's inequality for $\mathsf D_k$ and
-    (\ref{eq:al_scan_actual_round_global_energy}) yield
-    (\ref{eq:al_scan_actual_charge_defect_mass}).
-\end{proof}
-
 % Source: 06-transport.tex, Proposition 7.4, lines 377--434, applied in
 % 08-scanner.tex, lines 83--154.
 % Revision: adc7f1241b42e322a6451854ab7e4b4c146bf78a.
@@ -2306,7 +2089,7 @@ The finite-leaf estimates below follow the charge-energy argument in
     \label{def:al_scan_finite_family_transport_bound}
     \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.FiniteFamilyTransportBound}
     \leanok
-    \uses{thm:al_scan_actual_transport_estimates}
+    \uses{def:al_scan_actual_fill_transport,def:al_scan_actual_charge_data}
     Real numbers $c_0,C_{\mathrm{ent}},e_{\mathrm{ent}},C_{\mathrm{en}},e_{\mathrm{en}}$
     satisfy the \emph{finite-family transport bound} if the following holds.
     Let $V$ be a finite set of sites with local dimensions $n_v\ge1$, let
@@ -2323,21 +2106,45 @@ The finite-leaf estimates below follow the charge-energy argument in
     with $0\le\beta_k\le C_\beta\log(k+2)$, $\varepsilon_k\ge0$ and
     $\varepsilon_k\to0$, with the following property. Let $j$ be an index,
     $k\in\mathbb N$, and $\mathrm{pre}$ a nonzero symmetric vector of $k$
-    copies, and write $N_{j,k,\mathrm{pre}}$, $v_{j,k,\mathrm{pre}}$,
-    $\mathcal L_{j,k,\mathrm{pre}}$, $\mathcal G_{j,k,\mathrm{pre}}$ and
-    $\mathcal E_{j,k,\mathrm{pre}}$ for the normalization, the filtered
-    vector and the derivative, entropy-gain and energy-error functionals of
-    $\mathscr D_j$ at $t=a/2$, as in
-    Lemma~\ref{thm:al_scan_actual_transport_estimates}. Let
+    copies. With the interpolating root $\mathcal M_{j,k}(p)$ of $\mathscr D_j$ at
+    $t=a/2$, set
+    \begin{align}
+        N_{j,k,\mathrm{pre}}(p)^2 & =\|\mathcal M_{j,k}(p)^{-1/4}\mathrm{pre}\|^2,   &
+        v_{j,k,\mathrm{pre}}(p)   & =\frac{\mathcal M_{j,k}(p)^{-1/4}\mathrm{pre}}
+        {N_{j,k,\mathrm{pre}}(p)},
+        \label{eq:al_scan_transport_vector}
+    \end{align}
+    and, with the functionals of \cite[Proposition~7.4]{OpenAI2026AreaLaw} for
+    $\mathscr D_j$ ($C_h=A_h^{-1/2}B_hA_h^{-1/2}$, and $\mathcal J_i$ the set of
+    leaves $\nu$ that split $D_i$),
+    \begin{align}
+        \mathcal L_{j,k,\mathrm{pre}}(p)
+               & =\sum_h w_h\int_{\mathbb R}m_{1/4}(u)
+        \operatorname{Re}\operatorname{tr}
+        (\sigma_{(h,\mathrm{old}),u}(p)\log C_h)\,du, \notag        \\
+        \mathcal G_{j,k,\mathrm{pre}}(p)
+               & =\sum_{h,g}w_h\int_{\mathbb R}m_{1/4}(u)
+        \int\sum_c q_{c\mid h}\eta_{h,c,g}(\theta)
+        \,d\mu_{\sigma_{(h,\mathrm{old}),u}(p)}(\theta)\,du, \notag \\
+        W_i(p) & =\sum_{\nu\in\mathcal J_i}\pi_\nu(p), \notag       \\
+        \mathcal E_{j,k,\mathrm{pre}}(p)
+               & =\sum_i W_i(p)\sum_{\nu\in\mathcal J_i}\pi_\nu(p)
+        \int_{\mathbb R}m_{1/4}(u)
+        \int\eta_{i,\nu}(\theta)^{1/8}
+        \,d\mu_{\sigma_{\nu,u}(p)}(\theta)\,du.
+        \label{eq:al_scan_transport_functionals}
+    \end{align}
+    Let
     $\overline H_k$ be the average over the $k$ copies of $\sum_iE_i$ for
     $k\ge1$, and $\overline H_0=0$. Then
     for every $0<p<1$,
     \begin{align}
         -\frac{d}{dp}\log N_{j,k,\mathrm{pre}}(p)^2
-         & =\mathcal L_{j,k,\mathrm{pre}}(p),   \\
+         & =\mathcal L_{j,k,\mathrm{pre}}(p),
+        \label{eq:al_scan_transport_diff_bound}  \\
         ka\mathcal G_{j,k,\mathrm{pre}}(p)
         -C_{\mathrm{ent}}kaK a^{1/4}\ell^{e_{\mathrm{ent}}}-\beta_k
-         & \le\mathcal L_{j,k,\mathrm{pre}}(p),
+         & \le\mathcal L_{j,k,\mathrm{pre}}(p), \notag
     \end{align}
     and, when $\overline H_k\mathrm{pre}=E_0\mathrm{pre}$,
     \begin{align}
@@ -2345,6 +2152,7 @@ The finite-leaf estimates below follow the charge-energy argument in
         \overline H_k v_{j,k,\mathrm{pre}}(p)\rangle
          & \le2E_0+C_{\mathrm{en}}a^2\ell^{e_{\mathrm{en}}}
         \mathcal E_{j,k,\mathrm{pre}}(p)+\varepsilon_k;
+        \label{eq:al_scan_transport_energy_bound}
     \end{align}
     and for every $0\le p_0\le p_1\le1$,
     \begin{align}
@@ -2352,6 +2160,7 @@ The finite-leaf estimates below follow the charge-energy argument in
         -C_{\mathrm{ent}}kaKa^{1/4}\ell^{e_{\mathrm{ent}}}-\beta_k\Bigr)\,dp
          & \le\log N_{j,k,\mathrm{pre}}(p_0)^2
         -\log N_{j,k,\mathrm{pre}}(p_1)^2.
+        \label{eq:al_scan_transport_int_bound}
     \end{align}
 
     The condition involves only the five constants: it quantifies over
@@ -2418,8 +2227,15 @@ The finite-leaf estimates below follow the charge-energy argument in
 \begin{proof}\leanok
     \uses{thm:al_scan_actual_fill_admission,thm:al_scan_actual_charge_admissible,thm:al_scan_actual_energy_terms,thm:al_scan_actual_fill_supports,thm:al_scan_augmented_supports,thm:al_scan_nested_band_metrics,thm:al_scan_actual_transport_dimension}
     Apply the finite-family form of \cite[Proposition~7.4]{OpenAI2026AreaLaw}
-    to $\{\mathscr D_j\}_{j<2nm}$ using $s_j+1\le nm$ and the proof of
-    Lemma~\ref{thm:al_scan_actual_transport_estimates}.
+    to $\{\mathscr D_j\}_{j<2nm}$, using $s_j+1\le nm$. By
+    Lemmas~\ref{thm:al_scan_actual_fill_admission},
+    \ref{thm:al_scan_actual_charge_admissible},
+    \ref{thm:al_scan_actual_energy_terms},
+    \ref{thm:al_scan_actual_fill_supports},
+    \ref{thm:al_scan_augmented_supports},
+    \ref{thm:al_scan_nested_band_metrics}, and
+    \ref{thm:al_scan_actual_transport_dimension}, all its hypotheses hold with
+    logarithmic dimension at most $\ell$.
 \end{proof}
 
 \begin{lemma}[Telescoping the round norms]
@@ -2450,8 +2266,8 @@ The finite-leaf estimates below follow the charge-energy argument in
 
 \begin{lemma}[Integrated entropy over all scan rounds]
     \label{thm:al_scan_actual_round_entropy}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.actualRounds_entropy_integral_le_planeDomainGraph,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.actualRoundData_crossBandCommute}
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.actualRoundData_crossBandCommute,
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.actualRounds_entropy_integral_le_planeDomainGraph_of_finiteFamilyTransportBound}
     \leanok
     \uses{def:al_scan_actual_round_family,def:al_scan_physical_dimension_cap,def:al_scan_finite_family_transport_bound}
     Let $c_0,C_{\mathrm{ent}},e_{\mathrm{ent}},C_{\mathrm{en}},e_{\mathrm{en}}$
@@ -2609,7 +2425,7 @@ The finite-leaf estimates below follow the charge-energy argument in
 
 \begin{lemma}[Integrated charge defect over the scan]
     \label{thm:al_scan_actual_charge_sum_bound}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.actualCharges_integral_bound_planeDomainGraph}
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.actualCharges_integral_bound_planeDomainGraph_of_finiteFamilyTransportBound}
     \leanok
     \uses{thm:al_scan_actual_charge_sum_sampling,thm:al_scan_actual_round_transport}
     Under the joint hypotheses of
@@ -2680,7 +2496,7 @@ The finite-leaf estimates below follow the charge-energy argument in
 
 \begin{lemma}[Selection from the integrated charge bound]
     \label{thm:al_scan_actual_charge_sum_selection}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.actualCharges_selection_planeDomainGraph}
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.actualCharges_selection_planeDomainGraph_of_finiteFamilyTransportBound}
     \leanok
     \uses{thm:al_scan_actual_charge_sum_bound}
     Under the hypotheses of Lemma~\ref{thm:al_scan_actual_charge_sum_bound},

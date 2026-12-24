@@ -346,10 +346,10 @@ theorem sourceTarget_selected_actualCharge_density_energy_explicit
     (hupperK s.val (Nat.succ_le_of_lt s.isLt) p).2⟩
 
 open Classical in
-/-- The rough-only physical source selection of
-`exists_sourceTarget_selected_actualCharge_rough_comparison` at the
-named truncation constant `Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)`, which depends
-only on `R, J, Δ, C_T`. Source: `08-scanner.tex`, lines 399--533 and 693--769. -/
+/-- **Rough selection.** At arbitrary fixed scanner exponents and total weight four, one actual
+target-window vector and one physical label sequence give a selected charge with the rough norm
+comparison, at the named truncation constant `Ctr = latticeTruncationRadiusConstant R J Δ (C_T +
+1)`, which depends only on `R, J, Δ, C_T`. Source: `08-scanner.tex`, lines 399--533 and 693--769. -/
 theorem sourceTarget_selected_actualCharge_rough_comparison_explicit
     {q : ℕ} [NeZero q] (hq : 1 ≤ q) (R : ℕ)
     {J Δ C_T C₁ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ)
@@ -399,35 +399,5 @@ theorem sourceTarget_selected_actualCharge_rough_comparison_explicit
   obtain ⟨s, p, hp, hdensity, hcap, hnorm, hupper⟩ := hkpoints
   have hlowerCharge := (hlower k hk s p).2.2
   exact ⟨s, p, hp, hdensity, hlowerCharge.2.1, hcap, hnorm, hupper, hlowerCharge.2.2⟩
-
-
-open Classical in
-/-- At arbitrary fixed scanner exponents and total weight four, one actual
-target-window vector and one physical label sequence give a selected density,
-its actual energy cap, and both rough comparisons at the same selected point.
-All outer constants and thresholds precede the physical instance. Source:
-`08-scanner.tex`, lines 399--533 and 693--769. -/
-theorem exists_sourceTarget_selected_actualCharge_rough_comparison
-    {q : ℕ} [NeZero q] (hq : 1 ≤ q) (R : ℕ)
-    {J Δ C_T C₁ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ)
-    (hC_T : 0 ≤ C_T) (hC₁ : 0 < C₁) (multiplicity : ℕ)
-    (hmultiplicity : 3 * (multiplicity : ℝ) ≤ C₁) (P : ℝ) :
-    ∃ Ctr Ctarget ct Cent eent _Cen _een : ℝ,
-      0 < Ctr ∧ 0 < Ctarget ∧ 0 < ct ∧
-      ∀ F : ScannerExponents, ∃ C Cl : ℝ, 1 ≤ C ∧ 0 ≤ Cl ∧
-        ∃ N : ℕ, 2 ≤ N ∧
-        SourceRoughComparisonAt q R J Δ C_T C₁ P Ctr Ctarget ct Cent eent C Cl
-          multiplicity N F := by
-  obtain ⟨ct, Cent, eent, Cen, een, hct, htransport⟩ := exists_finiteFamilyTransportBound
-  let Ctr := latticeTruncationRadiusConstant R J Δ (C_T + 1)
-  have hCtr : 0 < Ctr := latticeTruncationRadiusConstant_pos R hΔ (by positivity)
-  have hall := sourceTarget_selected_actualCharge_rough_comparison_explicit hq R hJ hΔ hC_T
-    hC₁ multiplicity hmultiplicity P htransport (Ctr := Ctr) rfl
-  have hcoeff := transport_coefficients_log_bound (NeZero.pos q) hCtr.le
-    (10 * (10 * (multiplicity : ℝ)) ^ (7 / 8 : ℝ) * |Cen|) een
-    (50 * (multiplicity : ℝ) * (2 : ℝ) ^ (1 / 8 : ℝ) * |Cen|) (een + 1 / 8)
-  exact ⟨Ctr, _, ct, Cent, eent, Cen, een, hCtr, one_pos.trans_le (le_max_left _ _), hct,
-    fun F => ⟨_, _, one_le_mul_of_one_le_of_one_le (by norm_num) hcoeff.1, hcoeff.2.1, _,
-      (le_max_left _ _).trans (le_max_left _ _), hall F⟩⟩
 
 end TNLean.PEPS.AreaLaw.Scan.CollarScan

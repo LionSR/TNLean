@@ -408,8 +408,7 @@ genuinely required.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{thm:ldp_unitary_implementing_isometry, thm:ldp_sequential_factorization_on,
-        thm:ldp_block_sum_unitary}
+    \uses{thm:ldp_unitary_implementing_isometry,thm:ldp_sequential_factorization_on,thm:ldp_block_sum_unitary}
     For $d\le1$ there is at most one configuration, and a product vector
     carries any amplitude on it. For $D=0$ there is no unit pair. Otherwise
     $d\ge2$, so $D\le d^D$, and each bond index is encoded in $D$ sites. The
@@ -452,7 +451,7 @@ genuinely required.
         MPSPreparation.extend_inputCfg,
         MPSPreparation.exists_blockUnitary_of_equiv_mul}
     \leanok
-    \uses{thm:ldp_block_sum_unitary, thm:ldp_unitary_implementing_isometry}
+    \uses{thm:ldp_block_sum_unitary,thm:ldp_unitary_implementing_isometry}
     Let $D\ge1$, encode the bond indices injectively in $r_1\ge1$ sites, let $\pi$
     enumerate the bond pairs, and let $Q_1,\dots,Q_q$ be an isometric chain
     with $b_0=1$, as in Lemma~\ref{thm:ldp_block_sum_unitary}. There is $C$,
@@ -659,7 +658,6 @@ genuinely required.
     state $\ket{\phi_N}$ by Lemma~\ref{thm:ldp_zero_pad}.
 \end{proof}
 
-
 \begin{lemma}[Inhomogeneous sequences with logarithmically growing blocks]
     \label{thm:ldp_inhomogeneous_sequence}
     \lean{MPSPreparation.exists_threshold_three_mul_le_of_log,
@@ -755,8 +753,7 @@ genuinely required.
     \lean{MPSPreparation.exists_blockUnitary_of_equiv_mul_of_two_mul,
         MPSPreparation.exists_blockUnitary_isometricExtension_of_two_mul}
     \leanok
-    \uses{lem:ldp_slide_left_register, lem:ldp_projector_basis, lem:ldp_block_unitary_gate,
-        thm:ldp_sequential_factorization_partial, lem:seqanc_staircase}
+    \uses{lem:ldp_slide_left_register,lem:ldp_projector_basis,lem:ldp_block_unitary_gate,thm:ldp_sequential_factorization_partial,lem:seqanc_staircase}
     Let $d\ge1$, $D\ge1$, and $r_1\ge1$, and encode the $D$ bond indices
     injectively in $r_1$ sites.
     \begin{enumerate}
@@ -1073,8 +1070,7 @@ genuinely required.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{lem:ldp_skewed_ghz_pair_approx, thm:ldp_sector_weight_obstruction,
-        thm:ldp_weighted_ghz_covariance, lem:ldp_error_triangle}
+    \uses{lem:ldp_skewed_ghz_pair_approx,thm:ldp_sector_weight_obstruction,thm:ldp_weighted_ghz_covariance,lem:ldp_error_triangle}
     Since $N>4T+4$, Lemma~\ref{thm:ldp_sector_weight_obstruction} supplies
     sites $i,j$ on the ring at cycle-graph distance greater than $2T$. Let
     $Z_i,Z_j$ be the single-site Pauli-$Z$ observables on those sites. By

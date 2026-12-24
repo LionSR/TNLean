@@ -200,9 +200,9 @@ outer sample.
         TNLean.PEPS.Approximation.GuideFrameRewrite.PlaneConditions,
         TNLean.PEPS.Approximation.GuideFrameRewrite.PlaneConditions.conditions,
         TNLean.PEPS.EncodedFrame.Frame.exists_relabel_of_perm,
-        TNLean.PEPS.Approximation.GuideFrameRewrite.PlaneConditions.exists_originalCircuit}
+        TNLean.PEPS.Approximation.GuideFrameRewrite.PlaneConditions.exists_originalCircuit_isSourceBounded}
     \leanok
-    \uses{def:peps_guide_frame,lem:peps_guide_frame_tags,thm:peps_frame_small_rewrite_gate}
+    \uses{def:peps_guide_frame,lem:peps_guide_frame_tags,thm:peps_frame_small_rewrite_gate_sources}
     Consider old and new guides $g_{\rm old},g_{\rm new}$ with one owner map $\varpi$, a
     finite set $V_{\rm unt}$ of untouched hole centers, finite sets $V_{\rm old},V_{\rm new}$ of old and new affected
     hole centers, hole patches of the two frames $\mathcal F_{\rm old}=\mathcal F(g_{\rm old},V_{\rm unt}\cup V_{\rm old})$ and $\mathcal F_{\rm new}=\mathcal F(g_{\rm new},V_{\rm unt}\cup V_{\rm new})$, additional
@@ -213,35 +213,27 @@ outer sample.
     (iv) in each $Q^+(c_i,u_i)$, the points outside the open inner holes of $g_{\rm old}$ (respectively $g_{\rm new}$) carry at most two labels of $g_{\rm old}$ (respectively $g_{\rm new}$); and
     (v) the owners $\varpi(g_{\rm old}(p)),\varpi(g_{\rm new}(p))$ on the outer patch and affected outer hole squares, and the
     affected tag holders, lie in $S$. Then conditions (1)--(4) of Definition~\ref{def:peps_frame_rewrite_data} (\cite[Lemma~6.3]{OpenAI2026PolynomialPEPS}) hold on the sampled sites. Under
-    the bounds of Lemma~\ref{thm:peps_frame_small_rewrite_gate}, the rewrite
+    the bounds of Lemma~\ref{thm:peps_frame_small_rewrite_gate_sources}, the rewrite
     is a circuit from the registers of $\mathcal F_{\rm old}$ to those of $\mathcal F_{\rm new}$
-    with at most one nonprivate gate, every participant in $S$, and reference-vector error at most $(2b+1)L^{-20}$.
+    with at most one nonprivate gate, every participant in $S$, at most $2b$ pair sources and $2b$ pair effects in every monomial of the gate, and reference-vector error at most $(2b+1)L^{-20}$.
 \end{lemma}
 
 \begin{proof}\leanok
-    A site $x$ lies in a sampled square $Q^\pm(c,h)$ if and only if $p_x\in Q^\pm(c,h)$, and by Lemma~\ref{lem:peps_guide_frame_tags} matching incident labels on $V_{\rm unt}$ give matching canonical tag holders, so (i)--(v) imply conditions (1)--(4) of Definition~\ref{def:peps_frame_rewrite_data}. While Definition~\ref{def:peps_frame_rewrite_data} lists $V_{\rm unt}$ first and Definition~\ref{def:peps_guide_frame} orders $V_{\rm unt}\cup V_{\rm old}$ and $V_{\rm unt}\cup V_{\rm new}$ in a fixed center order, the two listings are intertwined by tag-register permutations that preserve norms and carry one reference vector to the other; composing with Lemma~\ref{thm:peps_frame_small_rewrite_gate} yields the circuit.
+    A site $x$ lies in a sampled square $Q^\pm(c,h)$ if and only if $p_x\in Q^\pm(c,h)$, and by Lemma~\ref{lem:peps_guide_frame_tags} matching incident labels on $V_{\rm unt}$ give matching canonical tag holders, so (i)--(v) imply conditions (1)--(4) of Definition~\ref{def:peps_frame_rewrite_data}. While Definition~\ref{def:peps_frame_rewrite_data} lists $V_{\rm unt}$ first and Definition~\ref{def:peps_guide_frame} orders $V_{\rm unt}\cup V_{\rm old}$ and $V_{\rm unt}\cup V_{\rm new}$ in a fixed center order, the two listings are intertwined by tag-register permutations that preserve norms and carry one reference vector to the other; composing with Lemma~\ref{thm:peps_frame_small_rewrite_gate_sources} yields the circuit.
 \end{proof}
 
-\begin{lemma}[Patch data of adaptive small-patch rewrites]
+\begin{lemma}[Patch data of a supplied patch]
     \label{lem:peps_guide_frame_patch_data}
     \lean{TNLean.PEPS.EncodedFrame.IsSuppliedPatch,
         TNLean.PEPS.EncodedFrame.IsSuppliedPatch.norm_toEuclideanLin_proj_sub_le,
         TNLean.PEPS.EncodedFrame.IsSuppliedPatch.card_tag_le,
-        TNLean.PEPS.EncodedFrame.IsSuppliedPatch.nonempty_tag,
-        TNLean.PEPS.Approximation.GuideFrameRewrite.IsSupplied,
-        TNLean.PEPS.Approximation.GuideFrameRewrite.IsSupplied.patchData,
-        TNLean.PEPS.Approximation.GuideFrameRewrite.PlaneConditions.exists_originalCircuit_of_isSupplied}
+        TNLean.PEPS.EncodedFrame.IsSuppliedPatch.nonempty_tag}
     \leanok
-    \uses{lem:peps_adaptive_patch_supply,thm:peps_guide_frame_rewrite}
-    Let $\lVert\Omega\rVert=1$ and $L\ge2$, and let every additional patch and
-    every hole patch of a rewrite between guide frames be supplied by Lemma~\ref{lem:peps_adaptive_patch_supply} at test exponent $p=60$ with constants
+    \uses{lem:peps_adaptive_patch_supply}
+    Let $\lVert\Omega\rVert=1$ and $L\ge2$, and let a patch be supplied by Lemma~\ref{lem:peps_adaptive_patch_supply} at test exponent $p=60$ with constants
     $C,c$, as at \cite[Section~7]{OpenAI2026PolynomialPEPS},
     \texttt{06-geometry.tex}, lines 109--118. For integers $C'\ge\max\{1,C\}$ and
-    $c'\ge c$, every affected hole and additional
-    patch has at most $C'L^{c'}$ tags, projector error at most $L^{-60}$ on $\Omega$, and at least one tag. Hence, under the plane
-    conditions and counting bounds of
-    Lemma~\ref{thm:peps_guide_frame_rewrite}, the rewrite is a circuit with
-    at most one nonprivate gate, participants in $S$, and reference-vector error at most $(2b+1)L^{-20}$ with constants $C',c'$.
+    $c'\ge c$, the patch has at most $C'L^{c'}$ tags, projector error at most $L^{-60}$ on $\Omega$, and at least one tag.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -252,11 +244,12 @@ outer sample.
 \begin{lemma}[Direct repaintings, resizes and point treatments as small-patch rewrites]
     \label{thm:peps_guide_frame_rewrite_events}
     \lean{TNLean.PEPS.Approximation.exists_directRepainting_planeConditions,
-        TNLean.PEPS.Approximation.directRepainting_step,
+        TNLean.PEPS.Approximation.directRepainting_step_isSourceBounded,
         TNLean.PEPS.Approximation.exists_resize_planeConditions,
         TNLean.PEPS.Approximation.exists_local_planeConditions,
         TNLean.PEPS.Approximation.dist_le_or_le_dist_of_isTrueVertex_homogenize,
-        TNLean.PEPS.Approximation.exists_pointTreatment_planeConditions}
+        TNLean.PEPS.Approximation.exists_pointTreatment_planeConditions,
+        TNLean.PEPS.Approximation.directRepainting_step}
     \leanok
     \uses{thm:peps_guide_frame_rewrite}
     The plane conditions of Lemma~\ref{thm:peps_guide_frame_rewrite} hold in
@@ -300,10 +293,8 @@ outer sample.
     \lean{TNLean.PEPS.Approximation.patchRadius,
         TNLean.PEPS.Approximation.protocolPatchBound,
         TNLean.PEPS.Approximation.IsProtocolConstants,
-        TNLean.PEPS.Approximation.exists_isProtocolConstants,
         TNLean.PEPS.Approximation.ProtocolSeparations,
-        TNLean.PEPS.Approximation.IsProtocolConstants.protocolSeparations,
-        TNLean.PEPS.Approximation.IsProtocolConstants.eventually_protocolSeparations}
+        TNLean.PEPS.Approximation.IsProtocolConstants.protocolSeparations}
     \leanok
     \uses{thm:peps_guide_frame_rewrite_events,lem:peps_dyadic_small_radius,lem:peps_dyadic_choice_K0}
     Fix the constants in the order of~\cite[Section~7]{OpenAI2026PolynomialPEPS},
@@ -388,18 +379,18 @@ outer sample.
 
 \begin{lemma}[Resizes and point treatments as one gate]
     \label{thm:peps_guide_frame_resize_treatment_gates}
-    \lean{TNLean.PEPS.Approximation.resize_step,
-        TNLean.PEPS.Approximation.RepaintingBaseline.IsUnmodifiedGuide.apply_mem,
+    \lean{TNLean.PEPS.Approximation.RepaintingBaseline.IsUnmodifiedGuide.apply_mem,
         TNLean.PEPS.Approximation.shiftGuide_mem_blockLabels,
         TNLean.PEPS.Approximation.reading_mem_blockLabels,
         TNLean.PEPS.Approximation.tagHolder_mem_blockLabels,
         TNLean.PEPS.Approximation.blockParties,
         TNLean.PEPS.Approximation.mem_blockParties,
         TNLean.PEPS.Approximation.card_blockParties_le,
-        TNLean.PEPS.Approximation.pointTreatment_step}
+        TNLean.PEPS.Approximation.resize_step_isSourceBounded,
+        TNLean.PEPS.Approximation.pointTreatment_step_isSourceBounded}
     \leanok
     \uses{thm:peps_guide_frame_rewrite_events,lem:peps_treated_true_vertices}
-    Assume the hole and patch bounds of Lemma~\ref{thm:peps_frame_small_rewrite_gate}: at most $CL^c$ cylinder terms, projector error at most
+    Assume the hole and patch bounds of Lemma~\ref{thm:peps_frame_small_rewrite_gate_sources}: at most $CL^c$ cylinder terms, projector error at most
     $L^{-60}$ on $\Omega$ with $\lVert\Omega\rVert\le1$, and at least one tag per hole.
     \begin{enumerate}
         \item In item~2 of
@@ -479,10 +470,10 @@ outer sample.
 
 \begin{lemma}[Resizes and point treatments with one footprint ratio]
     \label{thm:peps_guide_frame_reading_gates}
-    \lean{TNLean.PEPS.Approximation.resize_step_reading_of_le,
-        TNLean.PEPS.Approximation.homogenize_iUnion_eq_of_notMem,
+    \lean{TNLean.PEPS.Approximation.homogenize_iUnion_eq_of_notMem,
         TNLean.PEPS.Approximation.pointTreatment_footprintRatio_homogenize_reading_of_le,
-        TNLean.PEPS.Approximation.pointTreatment_step_reading_of_le}
+        TNLean.PEPS.Approximation.resize_step_reading_isSourceBounded_of_le,
+        TNLean.PEPS.Approximation.pointTreatment_step_reading_isSourceBounded_of_le}
     \leanok
     \uses{thm:peps_guide_frame_resize_treatment_gates,thm:peps_dyadic_sampled_ratio,thm:peps_guide_frame_mark_ratio,thm:peps_dyadic_block_reading_ratio}
     Fix $0<\epsilon_0\le\tfrac1{16}$. Each of the following two statements
@@ -565,9 +556,6 @@ outer sample.
         TNLean.PEPS.Approximation.directRepaintingRatio,
         TNLean.PEPS.Approximation.directRepaintingRatio_pos,
         TNLean.PEPS.Approximation.isDirectRepaintingRatio_of_le,
-        TNLean.PEPS.Approximation.isDirectRepaintingRatio_directRepaintingRatio,
-        TNLean.PEPS.Approximation.exists_isDirectRepaintingRatio,
-        TNLean.PEPS.Approximation.exists_isProtocolConstants_isDirectRepaintingRatio,
         TNLean.PEPS.Approximation.IsDirectRepaintingRatio.hasTwoOwnerFootprints,
         TNLean.PEPS.Approximation.directRepainting_step_of_protocolSeparations,
         TNLean.PEPS.Approximation.IsProtocolConstants.directRepainting_step}
@@ -575,14 +563,12 @@ outer sample.
     \uses{thm:peps_dyadic_block_reading_ratio,thm:peps_guide_frame_rewrite_events,thm:peps_protocol_constants}
     For $\epsilon_0>0$ and any $K_0$, let
     $\nu_3=\min(\epsilon_0/\max(K_0,1),1)/4$. Every $\nu\in(0,\nu_3]$ serves as
-    the ratio of Lemma~\ref{thm:peps_dyadic_sampled_ratio} for the direct
-    repaintings at levels $n\le K_0t$. This is a smallness condition on
-    $\nu$ given $K_0$ and $\epsilon_0$, so the constants of
-    Lemma~\ref{thm:peps_protocol_constants} can be chosen in the order
-    of~\cite[Section~7]{OpenAI2026PolynomialPEPS}, \texttt{06-geometry.tex}, lines
-    559--570, with such a $\nu$.
+    the footprint ratio of the direct repaintings at levels $n\le K_0t$. This is a
+    smallness condition on $\nu$ given $K_0$ and $\epsilon_0$, as in the order of
+    choices of~\cite[Section~7]{OpenAI2026PolynomialPEPS}, \texttt{06-geometry.tex},
+    lines 559--570.
 
-    Fix such constants and $t>0$ at which the separations of
+    Fix the constants of Lemma~\ref{thm:peps_protocol_constants} with such a $\nu$, and $t>0$ at which the separations of
     Lemma~\ref{thm:peps_protocol_constants} hold, for instance $t=D\log L$ with
     $L\ge2$. Let $0<n\le K_0t$, let the holes have radius $h_n=\epsilon_0\min(n,t)$ and
     the patches radius $u=\nu n/2$, and let $b$ be the patch bound of

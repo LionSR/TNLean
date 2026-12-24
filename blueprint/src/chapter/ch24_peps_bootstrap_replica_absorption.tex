@@ -52,7 +52,7 @@ their physical derivation remains separate.
 
 \begin{lemma}[One threshold for the bootstrap coefficient loss]
     \label{thm:area_law_bootstrap_comparison_loss_threshold}
-    \lean{TNLean.PEPS.AreaLaw.Scan.exists_bootstrap_comparison_loss_threshold}
+    \lean{TNLean.PEPS.AreaLaw.Scan.bootstrap_comparison_loss_of_threshold_le}
     \leanok
     \uses{def:area_law_bootstrap_parameters}
     Fix $e_0\in(0,1)$ and $C,C_E\in\mathbb R$, and let
@@ -84,7 +84,6 @@ their physical derivation remains separate.
     $C(1+C_E)n^{-\nu/4}<1$ and enlarging it to at least one
     gives $\tau_n>0$ and the asserted inequalities by positivity of $n$.
 \end{proof}
-
 
 \begin{lemma}[Typical-entropy substitution after the rough comparisons]
     \label{thm:area_law_rough_typical_entropy_absorption}

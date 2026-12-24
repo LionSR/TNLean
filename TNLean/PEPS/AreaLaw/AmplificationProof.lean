@@ -57,9 +57,6 @@ the output bound, with `K = 4(M + 2)`.
 * `TNLean.PEPS.AreaLaw.amplificationBound_of_locality`: Proposition 10.2 with the constant
   `amplificationConstant` and the threshold `amplificationThreshold`, explicit in
   `q, R, J, Δ, C₀, M` and the filter-locality constants `C₃, c₃` of the positive constraints.
-* `TNLean.PEPS.AreaLaw.uniformAreaLaw_of_collar_twoFamilies`: the uniform area law from
-  Propositions 9.6 and 11.2 alone, taken as hypotheses. Both are proved, and
-  `uniformAreaLaw` is the unconditional Theorem 1.1.
 
 ## References
 
@@ -922,16 +919,5 @@ the Hamiltonian, the cut and the target, the collar hypotheses give an integer r
 theorem amplificationBound {q R : ℕ} {J Δ : ℝ} (hΔ : 0 < Δ) : AmplificationBound q R J Δ := by
   intro C₀ hC₀ M _
   exact ⟨_, _, amplificationBound_explicit (J := J) q R hΔ hC₀ M⟩
-
-/-- **Theorem 1.1 from Propositions 9.6 and 11.2.** With Proposition 10.2 proved, the uniform
-area law follows from the sublinear collar bound and the two-family decomposition. This is
-the source proof of Theorem 1.1 (`10-geometry.tex`, lines 803–857); it does not prove
-Propositions 9.6 and 11.2, so it is not a proof of Theorem 1.1. -/
-theorem uniformAreaLaw_of_collar_twoFamilies
-    (hconst : ∀ q : ℕ, 1 ≤ q → ∀ R : ℕ, ∀ J Δ : ℝ, 0 < J → 0 < Δ →
-      ∃ D₀ Ctpl : ℝ, SublinearCollarBound q R J Δ D₀ Ctpl ∧ TwoFamilyDecomposition D₀ Ctpl) :
-    UniformAreaLaw :=
-  uniformAreaLaw_of_collar_amplification_twoFamilies hconst
-    fun _ _ _ _ _ _ hΔ => amplificationBound hΔ
 
 end TNLean.PEPS.AreaLaw

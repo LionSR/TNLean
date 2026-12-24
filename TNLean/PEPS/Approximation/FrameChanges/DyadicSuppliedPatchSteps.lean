@@ -101,11 +101,11 @@ namespace Approximation
 open EncodedFrame Matrix QuantumCircuit.Party Set Metric
 
 /-- **The resizes of a level as gates, with supplied patches.** In the setting of
-`resize_step_reading_of_le`, let the old and new hole patches and the net patches be supplied by
-Proposition 4.1 at test exponent `60` (`EncodedFrame.suppliedPatch`), with hole radii `ρ z` and
-`ρ' z` among `h_n`, `h_{2n}`, equal away from the resized corner `c₀`, and net radius `ν n`. Then,
-for `‖Ω‖ = 1`, `L ≥ 2` and natural `C' ≥ max 1 C`, `c' ≥ c`, the resize is a circuit as in
-`resize_step` with constants `C'` and `c'`.
+`resize_step_reading_isSourceBounded_of_le`, let the old and new hole patches and the net patches be
+supplied by Proposition 4.1 at test exponent `60` (`EncodedFrame.suppliedPatch`), with hole radii
+`ρ z` and `ρ' z` among `h_n`, `h_{2n}`, equal away from the resized corner `c₀`, and net radius
+`ν n`. Then, for `‖Ω‖ = 1`, `L ≥ 2` and natural `C' ≥ max 1 C`, `c' ≥ c`, the resize is a circuit as in
+`resize_step_isSourceBounded` with constants `C'` and `c'`.
 
 Polynomial-PEPS manuscript, `03-patches.tex`, lines 26–49, and `06-geometry.tex`, lines 102–133,
 529–541 and 574–583. -/
@@ -164,10 +164,10 @@ theorem resize_step_supplied_of_le {ε₀ : ℝ} (hε : 0 < ε₀) (hε₀ : ε�
     (by omega) hcOld hcNew hcPatch hb hb9 hΩ.le hεPatch hεOld
 
 /-- **The point treatments as gates, with supplied patches.** In the setting of
-`pointTreatment_step_reading_of_le`, let the hole patches, of radius `ε₀ t`, and the net patches,
-of radius `ν t / 2`, be supplied by Proposition 4.1 at test exponent `60`
-(`EncodedFrame.suppliedPatch`). Then, for `‖Ω‖ = 1`, `L ≥ 2` and natural `C' ≥ max 1 C`,
-`c' ≥ c`, the point treatment, or its removal, is a circuit as in `pointTreatment_step` with
+`pointTreatment_step_reading_isSourceBounded_of_le`, let the hole patches, of radius `ε₀ t`, and the
+net patches, of radius `ν t / 2`, be supplied by Proposition 4.1 at test exponent `60`
+(`EncodedFrame.suppliedPatch`). Then, for `‖Ω‖ = 1`, `L ≥ 2` and natural `C' ≥ max 1 C`, `c' ≥ c`,
+the point treatment, or its removal, is a circuit as in `pointTreatment_step_isSourceBounded` with
 constants `C'` and `c'`.
 
 Polynomial-PEPS manuscript, `03-patches.tex`, lines 26–49, and `06-geometry.tex`, lines 109–118,

@@ -109,47 +109,7 @@ theorem boxBootstrapRounds_initial_le (q R : ℕ) (J Δ : ℝ) :
   convert h using 1
   field_simp [hp.ne', hlog.ne']
 
-/-- Contracting the initial exponent for the explicit round budget reaches the safe-box
-exponent `2 · 10⁻⁶`. Source: the finite iteration in Proposition 9.5,
-`08-scanner.tex`, lines 788–803. -/
-theorem pow_initialBoxBootstrapRoundBound_mul_le (q R : ℕ) (J Δ : ℝ) :
-    (1 - BootstrapParameters.ell (initialBoxExponent q R J Δ)) ^
-        initialBoxBootstrapRoundBound q R J Δ * initialBoxExponent q R J Δ ≤
-      (Exponents.boxError : ℝ) := by
-  obtain ⟨he₀, he₀₁⟩ := initialBoxExponent_pos_and_lt_one q R J Δ
-  obtain ⟨_, _, hℓ, hℓ₁, _⟩ := BootstrapParameters.parameter_bounds he₀ he₀₁
-  exact (mul_le_mul_of_nonneg_right
-    (pow_le_pow_of_le_one (sub_nonneg.mpr hℓ₁.le) (sub_le_self 1 hℓ.le)
-      (boxBootstrapRounds_initial_le q R J Δ)) he₀.le).trans
-    (pow_boxBootstrapRounds_mul_le he₀ (by norm_num [Exponents.boxError]) hℓ hℓ₁)
-
 end TNLean.PEPS.AreaLaw.Scan
 
 end
 
-section
-
-namespace TNLean.PEPS.AreaLaw.Scan
-
-/-- The physical safe-box estimate has a uniform round count `m` within the explicit budget,
-with the actual coefficient `C_m` of the bootstrap recurrence. This auxiliary deduction from
-Proposition 9.5 (`08-scanner.tex`, lines 788–805) leaves the physical and transport parameters
-visible and does not require monotonicity of the coefficient sequence. -/
-theorem exists_boxEntropy_le_boxError_bounded_rounds
-    (q R : ℕ) (hq : 1 ≤ q) {J Δ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ)
-    {ct Cent eent Cen een : ℝ} (hct : 0 < ct)
-    (htransport : CollarScan.FiniteFamilyTransportBound ct Cent eent Cen een) :
-    ∃ m : ℕ, m ≤ initialBoxBootstrapRoundBound q R J Δ ∧
-      ∀ D₀ : ℕ, 2 * R + 10 < D₀ → ∀ r : ℕ, 1 ≤ r → boxEntropy q R J Δ D₀ r ≤
-        boxBootstrapConstant (Real.log q)
-          (boxImprovementConstant q R (initialBoxExponent_pos_and_lt_one q R J Δ).1
-            (initialBoxExponent_pos_and_lt_one q R J Δ).2 J Δ
-            (latticeTruncationRadiusConstant R J Δ 2) ct Cent eent Cen een)
-          (fun _ ↦ 1) (initialBoxConstantExplicit q R J Δ) m *
-          (r : ℝ) ^ (1 + (Exponents.boxError : ℝ)) := by
-  refine ⟨_, boxBootstrapRounds_initial_le q R J Δ, ?_⟩
-  exact boxEntropy_le_boxError_explicit q R hq hJ hΔ hct htransport
-
-end TNLean.PEPS.AreaLaw.Scan
-
-end

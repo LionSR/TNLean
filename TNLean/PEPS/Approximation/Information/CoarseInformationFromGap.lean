@@ -18,12 +18,11 @@ Hamiltonian, ground vector and regions. The first physical region may be any sub
 the sampled rectangle union; empty samples and arbitrary choices of rectangle sides are
 included. No collar or area-law estimate is assumed.
 
-At every interaction range `R`, the collar constant and threshold at the transport constants of
-the companion library are closed-form functions of `q, R, J, Δ` (`collarConstantClosed`,
-`collarThresholdClosed`), and so are the constant and the scale threshold of Proposition 3.1
-(`coarseInformationConstantClosed`, `coarseInformationThresholdClosed`). The polynomial-PEPS
-manuscript treats only nearest-neighbour interactions, so the statements at range `R` are
-auxiliary results.
+At every interaction range `R`, the collar constant and threshold at the transport constants of the
+companion library are closed-form functions of `q, R, J, Δ` (`collarConstantClosed`,
+`collarThresholdClosed`), and so are the constant and the scale threshold of Proposition 3.1. The
+polynomial-PEPS manuscript treats only nearest-neighbour interactions, so the statements at range
+`R` are auxiliary results.
 
 Source: polynomial-PEPS manuscript, Proposition 3.1 (`prop:coarse`),
 `02-information.tex`, lines 91–145, revision
@@ -88,52 +87,6 @@ theorem sublinearCollarBoundAt_closed {q R : ℕ} (hq : 1 ≤ q) {J Δ D₀ : �
     (by norm_num) _ _ _ _ _ TensorPower.ReplicaTransport.transportThreshold_pos
     AreaLaw.Scan.CollarScan.finiteFamilyTransportBound_explicit
 
-/-- The constant of Proposition 3.1 at range `R` at closed-form constants: the amplification
-constant of Proposition 10.2 at the collar constant `collarConstantClosed q R J Δ`, made
-nonnegative. Source: polynomial-PEPS Proposition 3.1, `02-information.tex`, lines 91–145, with
-area-law Proposition 10.2, `09-amplification.tex`, lines 261–296. -/
-noncomputable def coarseInformationConstantClosed (q R : ℕ) (J Δ : ℝ) : ℝ :=
-  max (collarAmplificationConstant q R J Δ (collarConstantClosed q R J Δ)) 0
-
-/-- The scale threshold of Proposition 3.1 at range `R` at closed-form constants:
-`coarseInformationThreshold` at the template constant `24`, the collar threshold
-`collarThresholdClosed q R J Δ`, and the amplification constant and threshold at the collar
-constant `collarConstantClosed q R J Δ`. Source: polynomial-PEPS Proposition 3.1,
-`02-information.tex`, lines 91–145. -/
-noncomputable def coarseInformationThresholdClosed (q R : ℕ) (J Δ : ℝ) (N₀ : ℕ) (A₀ : ℝ) :
-    ℝ :=
-  coarseInformationThreshold 24 N₀ A₀ (collarThresholdClosed q R J Δ)
-    (collarAmplificationConstant q R J Δ (collarConstantClosed q R J Δ))
-    (collarAmplificationThreshold q R J Δ (collarConstantClosed q R J Δ))
-
-/-- **Proposition 3.1 at range `R`, at closed-form constants.** For `q ≥ 1`, `J ≥ 0` and
-`Δ > 0`, the coarse mutual-information bound holds with the exponent `Exponents.beta < 1`, the
-constant `coarseInformationConstantClosed q R J Δ` and the scale threshold
-`coarseInformationThresholdClosed q R J Δ N₀ A₀`, on every finite induced domain and for every
-Hamiltonian of range `R` and bound `J`. Source: polynomial-PEPS Proposition 3.1
-(`prop:coarse`), `02-information.tex`, lines 91–145; this version also allows arbitrary finite
-induced domains and interaction range. -/
-theorem coarse_mutualInformation_le_closed {q R : ℕ} (hq : 1 ≤ q) {J Δ : ℝ}
-    (hJ : 0 ≤ J) (hΔ : 0 < Δ) (N₀ : ℕ) (A₀ : ℝ) :
-    ∀ u : ℝ, coarseInformationThresholdClosed q R J Δ N₀ A₀ ≤ u →
-      ∀ (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R) (_ : ∀ X, (h.term X).IsHermitian)
-          (_ : ∀ X, ‖h.term X‖ ≤ J) (E₀ : ℝ)
-        (Ω : EuclideanSpace ℂ (↥Λ → Fin q)),
-        ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-        groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-        ∀ T : Finset (ℤ × ℤ), IsBoxUnion N₀ T →
-          (∀ x ∈ T, ∀ y ∈ T, ((supDist x y : ℤ) : ℝ) ≤ A₀ * u) →
-          ∀ X ⊆ Finset.univ.filter (fun x : ↥Λ ↦ x.val ∈ T),
-          ∀ E : Finset ↥Λ,
-            (∀ t ∈ T, ∀ y ∈ E,
-              u ^ (Exponents.beta : ℝ) < ((supDist t y.val : ℤ) : ℝ)) →
-            ManyBody.regionMutualInformation Ω X E ≤
-              coarseInformationConstantClosed q R J Δ := by
-  have hcol := sublinearCollarBoundAt_closed (R := R) (D₀ := 2 * (R : ℝ) + 11) hq hJ hΔ
-    (by linarith)
-  exact coarse_mutualInformation_le_of_sublinearCollarBoundAt hcol
-    (amplificationBoundAt_collarAmplification hΔ _) N₀ A₀
-
 /-- Coarse mutual information on any finite induced domain, from the original
 Hamiltonian and its full-system gap. The constants are uniform in the finite
 physical data, scale and rectangle union.
@@ -183,40 +136,5 @@ theorem coarse_mutualInformation_le_square {q : ℕ} (hq : 1 ≤ q)
   have hcol : SublinearCollarBound q 1 J Δ 13 24 :=
     sublinearCollarBound_real q 1 hq hJ hΔ (by norm_num) (by norm_num)
   exact coarse_mutualInformation_le_square_of_sublinearCollarBound hΔ hcol N₀ A₀
-
-/-- Coarse information after an arbitrary common real translation of the
-ambient lattice and physical coordinates. All constants are chosen before
-that translation. Rectangle samples are indexed on the untranslated lattice;
-the rectangles themselves may have arbitrary real endpoints.
-Source: polynomial-PEPS manuscript, Proposition 3.1 (`prop:coarse`),
-`02-information.tex`, lines 91–108, including its common-translation clause. -/
-theorem coarse_mutualInformation_le_translated_square {q : ℕ} (hq : 1 ≤ q)
-    {J Δ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ) (N₀ : ℕ) (A₀ : ℝ) :
-    ∃ β : ℝ, β < 1 ∧ ∃ C u₀ : ℝ, ∀ u : ℝ, u₀ ≤ u →
-      ∀ (L : ℕ) (h : SquareInteraction L q) (_ : h.hamiltonian.IsHermitian)
-          (_ : ∀ i, ‖h.term i‖ ≤ J) (E₀ : ℝ)
-          (Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))),
-        ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-        groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} → ∀ d : ℝ × ℝ,
-          ∀ T : Finset (ℤ × ℤ), IsBoxUnion N₀ T →
-          (∀ x ∈ T, ∀ y ∈ T,
-            dist (ManyBody.integerPoint x + d) (ManyBody.integerPoint y + d) ≤ A₀ * u) →
-          ∀ X ⊆ Finset.univ.filter (fun v : SquareLatticeVertex L L ↦ rectangleEmbedding v ∈ T),
-          ∀ E : Finset (SquareLatticeVertex L L),
-            (∀ t ∈ T, ∀ v ∈ E, u ^ β <
-              dist (ManyBody.integerPoint t + d)
-                (ManyBody.integerPoint (rectangleEmbedding v) + d)) →
-            ManyBody.regionMutualInformation Ω X E ≤ C := by
-  obtain ⟨β, hβ, C, u₀, hmain⟩ := coarse_mutualInformation_le_square hq hJ hΔ N₀ A₀
-  refine ⟨β, hβ, C, u₀, fun u hu L h hh hhJ E₀ Ω hΩ hgap hspan d T hT hdiam X hX E hE ↦ ?_⟩
-  have hdist (x y : ℤ × ℤ) :
-      dist (ManyBody.integerPoint x + d) (ManyBody.integerPoint y + d) =
-        ((supDist x y : ℤ) : ℝ) := by
-    simp only [dist_add_right, natCast_supDist, ManyBody.integerPoint,
-      Prod.dist_eq, Real.dist_eq, Int.cast_max, Int.cast_abs, Int.cast_sub]
-  exact hmain u hu L h hh hhJ E₀ Ω hΩ hgap hspan 0 T hT
-    (fun x hx y hy ↦ by simpa only [hdist] using hdiam x hx y hy)
-    X (by simpa only [add_zero] using hX) E
-    (fun t ht v hv ↦ by simpa only [hdist, add_zero] using hE t ht v hv)
 
 end TNLean.PEPS.Approximation

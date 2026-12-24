@@ -257,38 +257,4 @@ theorem actualRounds_entropy_integral_le_planeDomainGraph_of_finiteFamilyTranspo
       -- local `let` fvars, so close the definitional gap explicitly.
       rfl
 
-/-- Integrating every actual fill and charge gives the initial-to-final logarithmic
-norm difference plus exactly `2 * S.n * S.m` copies of the common error
-(`08-scanner.tex`, lines 442–457). The supplied vector is nonzero and symmetric;
-no physical prevector, energy identification or norm comparison is required. -/
-theorem actualRounds_entropy_integral_le_planeDomainGraph :
-    ∃ c₀ Cent eent : ℝ, 0 < c₀ ∧
-      ∀ {Λ : Finset (ℤ × ℤ)} {q R : ℕ}
-        [NeZero q] [LinearOrder (AdmissibleSupport Λ R)]
-        (aux : Bool → ℕ) [∀ b, NeZero (aux b)]
-        (S : CollarScan ↥Λ (AdmissibleSupport Λ R)),
-        S.graph = planeDomainGraph Λ →
-        ∀ (hn : 0 < S.n) (hDpos : 1 ≤ S.D) (hD : 4 * S.D ≤ S.m) (hC : 0 < S.C₁),
-        ∀ {a : ℝ}, 0 < a → a * transportLogDimBound q S.r₀ ≤ c₀ →
-        let hm : 0 < S.m := by omega
-        let hM : 0 < S.M := chargeSlotCount_pos hC (Nat.succ_le_iff.mpr hn) hDpos
-        let n := augmentedDimensions (V := ↥Λ) q aux
-        let D := S.actualRoundData hm hM
-        let ℓ := transportLogDimBound q S.r₀
-        ∃ (β : ℕ → ℝ) (Cβ : ℝ), 0 ≤ Cβ ∧
-          (∀ k, 0 ≤ β k) ∧ (∀ k, β k ≤ Cβ * Real.log (k + 2)) ∧
-          ∀ (k : ℕ) (pre : Config k (fun v => Fin (n v)) → ℂ),
-            pre ∈ symmetricSubspace k (fun v => Fin (n v)) → pre ≠ 0 →
-            (k : ℝ) * a * ∑ j : Fin (2 * S.n * S.m),
-                ∫ p in (0 : ℝ)..1, (D j).entropyGain n (a / 2) k pre p ≤
-              Real.log (Transport.filteredNormSq
-                ((S.actualFillData hm hM 0).rootPath n (a / 2) k 0) pre) -
-                Real.log (Transport.filteredNormSq
-                  ((S.actualFillData hm hM (S.n * S.m)).rootPath n (a / 2) k 0) pre) +
-                (2 * S.n * S.m : ℕ) *
-                  (Cent * k * a * S.K * a ^ (1 / 4 : ℝ) * ℓ ^ eent + β k) := by
-  obtain ⟨c₀, Cent, eent, Cen, een, hc₀, htransport⟩ := exists_finiteFamilyTransportBound
-  exact ⟨c₀, Cent, eent, hc₀,
-    actualRounds_entropy_integral_le_planeDomainGraph_of_finiteFamilyTransportBound htransport⟩
-
 end TNLean.PEPS.AreaLaw.Scan.CollarScan

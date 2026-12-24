@@ -161,7 +161,7 @@ configurations of the $n$ sites.
         MPSPreparation.exists_rounds_blockLayerOp_treeLevelsOp,
         MPSPreparation.isUnitaryCircuitOn_blockLayerOp_treeLeafOp}
     \leanok
-    \uses{def:ldp_tree_layout, thm:ldp_register_layers, def:qc_local_circuit}
+    \uses{def:ldp_tree_layout,thm:ldp_register_layers,def:qc_local_circuit}
     Cut a ring into blocks, each with a tree layout with $h+1$ coarse depths, and
     let a unitary $X_{j,p}$ on $2s$ sites act on the two registers of the node
     $p$ of depth $j\le h$ of every block. If every $X_{j,p}$ is a product of at
@@ -324,8 +324,7 @@ configurations of the $n$ sites.
         MPSPreparation.le_pow_sub_one_of_mul_self_le,
         MPSPreparation.exists_isMeasurementConversion_blockIsometryState}
     \leanok
-    \uses{thm:ldp_unequal_tree_isometry, thm:ldp_unequal_tree_rounds, lem:ldp_balanced_widths,
-        def:ldp_block_isometry_state, thm:ldp_approximating_state_depth, def:qc_measurement_rounds}
+    \uses{thm:ldp_unequal_tree_isometry,thm:ldp_unequal_tree_rounds,lem:ldp_balanced_widths,def:ldp_block_isometry_state,thm:ldp_approximating_state_depth,def:qc_measurement_rounds}
     For every $s\ge2$ and $c$ there is $C$, depending only on $d$, $s$ and $c$,
     with the following property. Let $A$ be a tensor whose blocked tensors over
     $m\ge s$ sites are injective, and $\omega$ a unit vector on the pair space.
@@ -375,10 +374,7 @@ configurations of the $n$ sites.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:ldp_unequal_blocks_measurements, thm:ldp_block_approximation_error,
-        thm:ldp_short_chain_preparation, thm:normalized_primitive_gauge,
-        lem:ldp_normalized_state_rescaling, lem:ldp_periodic_state_nonzero,
-        lem:ldp_approximating_state_unit_norm}
+    \uses{thm:ldp_unequal_blocks_measurements,thm:ldp_block_approximation_error,thm:ldp_short_chain_preparation,thm:normalized_primitive_gauge,lem:ldp_normalized_state_rescaling,lem:ldp_periodic_state_nonzero,lem:ldp_approximating_state_unit_norm}
     Bringing $A$ into the gauge~(\ref{eq:ldp_normal_gauge}) multiplies
     $\ket{\phi_N}$ by a nonzero scalar, with a bound $t<1$ on the moduli of the
     subleading eigenvalues, $r=-\log t$, and an injectivity length $L$;

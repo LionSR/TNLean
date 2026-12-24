@@ -219,8 +219,8 @@ abbrev SourceSelectedSharpComparisonAt (q R : ℕ) [NeZero q]
                     ((e + cap + rem k) / (g / 2)) τ
 
 open Classical in
-/-- The selected actual sharp comparison of
-`exists_sourceTarget_selected_actualCharge_sharp_comparison` at
+/-- **Sharp comparison at one selected charge.** A single truncated target window and a single
+physical label sequence produce an actual selected charge with the sharp terminal comparison, at
 the named truncation constant `Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)`, which
 depends only on `R, J, Δ, C_T`, and at any transport constants satisfying the finite-family
 transport bound. Source: `08-scanner.tex`, lines 400--533 and 839--911. -/
@@ -334,42 +334,5 @@ theorem sourceTarget_selected_actualCharge_sharp_comparison_explicit
   exact ⟨s, p, hp, hdensity, (hsharpK s p).2.1, hcap, fun τ hτ hτhalf ↦
     sharp_comparison_massLoss_step hτ (le_max_left (0 : ℝ) (2 * Sent + gmax)) hcap
       ((hsharpK s p).2.2 τ hτ hτhalf)⟩
-
-
-open Classical in
-/-- A single truncated target window and a single physical label sequence
-produce an actual selected charge comparison at the literal final scales.
-The source, transport and coefficient constants and the size threshold
-precede the physical system; the state, spectral set and labels precede the
-total weight. Replica-remainder constants are chosen after the fixed physical
-data and weight, before the interval, replica count and selected point.
-Both sharp remainders are uniform in that selected point.
-
-The original-state prefix entropy input is transferred to this same state
-and bounds the actual endpoint logarithms. The selector's density bound
-retains its vanishing remainder. Transport smallness and geometric inequalities
-remain explicit. Source: `08-scanner.tex`, lines 400--533 and 839--911. -/
-theorem exists_sourceTarget_selected_actualCharge_sharp_comparison
-    {q : ℕ} [NeZero q] (hq : 1 ≤ q) (R : ℕ)
-    {J Δ C_T C₁ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ)
-    (hC_T : 0 ≤ C_T) (hC₁ : 0 < C₁) (multiplicity : ℕ)
-    (hmultiplicity : 3 * (multiplicity : ℝ) ≤ C₁) (P : ℝ) :
-    ∃ Ctr Ctarget CB ct Cent eent _Cen _een C Cl : ℝ,
-      0 < Ctr ∧ 0 < Ctarget ∧ 0 < CB ∧ 0 < ct ∧ 1 ≤ C ∧ 0 ≤ Cl ∧
-      ∃ N : ℕ, 2 ≤ N ∧
-        SourceSelectedSharpComparisonAt q R J Δ C_T C₁ P Ctr Ctarget CB ct Cent eent C Cl
-          multiplicity N := by
-  obtain ⟨ct, Cent, eent, Cen, een, hct, htransport⟩ := exists_finiteFamilyTransportBound
-  let Ctr := latticeTruncationRadiusConstant R J Δ (C_T + 1)
-  have hCtr : 0 < Ctr := latticeTruncationRadiusConstant_pos R hΔ (by positivity)
-  have hall := sourceTarget_selected_actualCharge_sharp_comparison_explicit hq R hJ hΔ hC_T
-    hC₁ multiplicity hmultiplicity P htransport (Ctr := Ctr) rfl
-  have hcoeff := transport_coefficients_log_bound (NeZero.pos q) hCtr.le
-    (10 * (10 * (multiplicity : ℝ)) ^ (7 / 8 : ℝ) * |Cen|) een
-    (50 * (multiplicity : ℝ) * (2 : ℝ) ^ (1 / 8 : ℝ) * |Cen|) (een + 1 / 8)
-  exact ⟨Ctr, _, _, ct, Cent, eent, Cen, een, _, _, hCtr, one_pos.trans_le (le_max_left _ _),
-    statusMarginalBudgetConstant_pos q R hCtr.le, hct,
-    one_le_mul_of_one_le_of_one_le (by norm_num) hcoeff.1, hcoeff.2.1, _,
-    (le_max_right _ _).trans ((le_max_right _ _).trans (le_max_right _ _)), hall⟩
 
 end TNLean.PEPS.AreaLaw.Scan.CollarScan

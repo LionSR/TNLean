@@ -22,11 +22,11 @@ The final argument for the uniform area law combines three propositions of the
 source: the sublinear collar bound (Proposition 9.6), its amplification
 (Proposition 10.2) and the two-family decomposition with separated birth
 templates (Proposition 11.2). This module states the amplification proposition as a
-predicate and proves that the three predicates together imply `UniformAreaLaw`; the
-predicates of the other two propositions are stated in lower modules,
+predicate and bounds the entropy of every cut from the three propositions at given
+constants and thresholds; the predicates of the other two propositions are stated in lower modules,
 `CollarEntropy/CollarInformation/CollarInformation` and `Polygons/Templates/TwoFamilies`.
 
-The implication in this module takes the three propositions as hypotheses. The
+The estimate in this module takes the three propositions as hypotheses. The
 physical sublinear collar bound is proved by `sublinearCollarBound_real`, the
 amplification proposition by `amplificationBound`, and the two-family
 decomposition by `twoFamilyDecomposition`; the unconditional Theorem 1.1 is
@@ -44,8 +44,6 @@ two-family entropy cancellation and the regional dimension bound.
 * `regionEntropy_le_of_collar_amplification_twoFamilies_constants`: the
   proof of Theorem 1.1 at given constants and thresholds of the three
   propositions, with the constant `uniformAreaLawConstantOf`.
-* `uniformAreaLaw_of_collar_amplification_twoFamilies`: the three propositions
-  imply the uniform area law, by the proof of Theorem 1.1.
 
 ## References
 
@@ -86,7 +84,7 @@ neighborhood `N_{2r}(S₀)`. If moreover `dist_∞(T, Z) > L + n^β`, then
 `N_{2r}(S₀) ⊆ A`. The constant and threshold are chosen before `n, Λ, A, T`.
 
 The source also records `L + 2r = o(n^β)`. This follows from the radius bound
-alone by `Exponents.collar_add_radius_isLittleO`, so it is not repeated here. -/
+alone, since `1 - ε < β` and `(1 - ε) / α < β`, so it is not repeated here. -/
 def AmplificationBound (q R : ℕ) (J Δ : ℝ) : Prop :=
   ∀ C₀ : ℝ, 0 < C₀ → ∀ M : ℕ, 1 ≤ M →
     ∃ C : ℝ, ∃ N : ℕ, ∀ n : ℕ, 2 ≤ n → N ≤ n →
@@ -168,15 +166,6 @@ def AmplificationBoundAt (q R : ℕ) (J Δ C₀ : ℝ) (M : ℕ) (C : ℝ) (N : 
               graphNeighborhood (planeDomainGraph Λ)
                   (A.filter fun x ↦ x.val ∈ ambientDilation T
                     ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊) (2 * r) ⊆ A)
-
-/-- The amplification bound is, for every admissible input constant and order, the existence
-of a constant and a threshold at which it holds. Source: `09-amplification.tex`,
-lines 261–296. -/
-theorem amplificationBound_iff_forall_exists_amplificationBoundAt {q R : ℕ} {J Δ : ℝ} :
-    AmplificationBound q R J Δ ↔
-      ∀ C₀ : ℝ, 0 < C₀ → ∀ M : ℕ, 1 ≤ M →
-        ∃ C : ℝ, ∃ N : ℕ, AmplificationBoundAt q R J Δ C₀ M C N :=
-  Iff.rfl
 
 /-- A graph neighborhood of the part of an ambient collar inside a domain stays
 within the enlarged ambient collar: every graph step moves by at most one in
@@ -475,27 +464,5 @@ theorem regionEntropy_le_of_collar_amplification_twoFamilies_constants
   exact regionEntropy_le_of_collar_amplification_twoFamilies_at hq hΔ h hh hΩ hgap hspan A
     (fun n s₀ hn ↦ hcol n s₀ hn Λ h hh hhJ E₀ Ω hΩ hgap hspan A)
     (fun n hn2 hn ↦ hamp n hn2 hn Λ h hh hhJ E₀ Ω hΩ hgap hspan A) (htwo Λ A)
-
-/-- **Theorem 1.1 from Propositions 9.6, 10.2 and 11.2.** If, for every choice of
-Hamiltonian parameters, the sublinear collar bound and the two-family decomposition
-hold for common template constants and the amplification bound holds, then the
-uniform area law holds. This is the source proof of Theorem 1.1
-(`10-geometry.tex` lines 803–857). The three propositions are proved
-separately, and `uniformAreaLaw` combines them into the unconditional
-Theorem 1.1. -/
-theorem uniformAreaLaw_of_collar_amplification_twoFamilies
-    (hconst : ∀ q : ℕ, 1 ≤ q → ∀ R : ℕ, ∀ J Δ : ℝ, 0 < J → 0 < Δ →
-      ∃ D₀ Ctpl : ℝ, SublinearCollarBound q R J Δ D₀ Ctpl ∧ TwoFamilyDecomposition D₀ Ctpl)
-    (hamp : ∀ q : ℕ, 1 ≤ q → ∀ R : ℕ, ∀ J Δ : ℝ, 0 < J → 0 < Δ →
-      AmplificationBound q R J Δ) :
-    UniformAreaLaw := by
-  intro q hq R J Δ hJ hΔ
-  obtain ⟨D₀, Ctpl, ⟨C₁, N₁, hcol⟩, htwo⟩ := hconst q hq R J Δ hJ hΔ
-  obtain ⟨C₂, N₂, hampl⟩ :=
-    hamp q hq R J Δ hJ hΔ (max C₁ 1) (lt_max_of_lt_right one_pos) 100 (by norm_num)
-  obtain ⟨C₃, hdec⟩ := htwo (uniformAreaLawScale N₁ N₂ C₂)
-    (one_le_two.trans (two_le_uniformAreaLawScale N₁ N₂ C₂))
-  exact ⟨_, uniformAreaLawConstantOf_nonneg hq C₂ C₃,
-    regionEntropy_le_of_collar_amplification_twoFamilies_constants hq hΔ hcol hampl hdec⟩
 
 end TNLean.PEPS.AreaLaw

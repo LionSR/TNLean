@@ -51,8 +51,7 @@ count.
 
 * `TNLean.PEPS.Approximation.levelLabels_eq_party`: the invariant in party form at the
   transition times between repaintings.
-* `TNLean.PEPS.Approximation.repaintingUses_of_levelLabels`,
-  `TNLean.PEPS.Approximation.junctionUses_of_incidentLabels`: the parties of the labels used.
+* `TNLean.PEPS.Approximation.repaintingUses_of_levelLabels`: the parties of the labels used.
 * `TNLean.PEPS.Approximation.RepaintingUses.near`, `TNLean.PEPS.Approximation.JunctionUses.near`:
   used parties are near.
 * `TNLean.PEPS.Approximation.card_gates_le_of_uses`: the lifetime participation bound.
@@ -93,7 +92,7 @@ def RepaintingUses (j' r' s' : ℕ) (x : ℕ × ℕ × ℕ) : Prop :=
 the guide uniform on `2 ^ j`-blocks: the parties of the nine blocks of side `2 ^ j` whose
 indices differ by at most one in each coordinate from those of the block `(u - 1, v - 1)` below
 and to the left of the corner. These contain the four blocks at the corner, and they are the
-blocks whose labels the resize step reads (`resize_step`).
+blocks whose labels the resize step reads (`resize_step_isSourceBounded`).
 
 Source: Polynomial-PEPS manuscript (Sept 24 2026), “Resizing uses the current block labels near
 its junction”, `06-geometry.tex:127–131, 594`. -/
@@ -338,7 +337,7 @@ party.
 That a gate involves only parties its event uses is the hypothesis here; the gates of the protocol
 are not constructed. The used parties are those of the labels the event reads: the block labels
 next to the repainted square (`repaintingUses_of_levelLabels`) and the labels incident at the
-junction (`junctionUses_of_incidentLabels`).
+junction.
 
 Source: Polynomial-PEPS manuscript (Sept 24 2026), Proposition 7.1 `prop:protocol`, item 2,
 `06-geometry.tex:31–32`, and the lifetime argument, `06-geometry.tex:572–631`. -/

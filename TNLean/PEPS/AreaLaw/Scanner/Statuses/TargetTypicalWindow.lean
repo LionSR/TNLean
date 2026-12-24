@@ -426,58 +426,6 @@ theorem truncated_target_typical_window_explicit (R : ℕ)
   exact ⟨e, Ωt, htrgs, he0, he, hphase, htrace, hmoment, htail, hB, htypical,
     target_typicalSet_bounds Ωt htrgs.1 X htypical hδ⟩
 
-/-- The source target window holds at every `S.n` from the explicit threshold
-`targetTypicalWindowThreshold q R Ctr g` on, with the explicit target-budget coefficient
-`targetBudgetConstant q R Ctr`. Only the truncation constant `Ctr` is chosen, before the local
-dimension. Source: `08-scanner.tex`, lines 400–414, and `07-comparators.tex`, lines 37–53. -/
-theorem exists_truncated_target_typical_window_of_targetTypicalWindowThreshold_le (R : ℕ)
-    {J Δ C_T : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ) (hC_T : 0 ≤ C_T) :
-    ∃ Ctr : ℝ, 0 < Ctr ∧ ∀ (q : ℕ) [NeZero q], 1 ≤ q →
-      TargetTypicalWindowAt q R J Δ C_T Ctr (targetBudgetConstant q R Ctr)
-        (targetTypicalWindowThreshold q R Ctr (Δ / positiveNormalization 1 (Δ / 2) J)) := by
-  exact ⟨_, latticeTruncationRadiusConstant_pos R hΔ (by positivity : (0 : ℝ) ≤ C_T + 1),
-    truncated_target_typical_window_explicit R hJ hΔ hC_T rfl⟩
-
-/-- The source target window belongs to the same quantitative actual truncated
-ground vector as every-cut moment and tail estimates. The constants and threshold
-are independent of all physical and scanner data quantified afterward. The budget
-uses the original admissible labels, even for repeated anchors and zero terms.
-Only the target's `4n` boundary permits setting the lattice-budget factor to one;
-no growing scanner parameter is absorbed into a constant.
-
-The truncation coefficient is uniform in the local dimension; the target-budget
-coefficient and threshold may depend on it. This is a proved strengthening of the
-printed truncation proposition: `03-quasilocal.tex`, lines 406–410, permits its
-coefficient to depend on `q`. The scanner uses that radius in `08-scanner.tex`,
-lines 49–59, without asserting uniformity in `q`. Here
-`exists_truncated_regionState_moment_tail_bounds` supplies `Ctr` before `q`.
-For the target window, see `08-scanner.tex`, lines 400–414, and
-`07-comparators.tex`, lines 37–53, at the revision pinned above. The floor scale
-is used literally; neither collar volume, target boundary, cut budget nor target
-tail is assumed. -/
-theorem exists_truncated_target_typical_window_uniform_in_q (R : ℕ)
-    {J Δ C_T : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ) (hC_T : 0 ≤ C_T) :
-    ∃ Ctr : ℝ, 0 < Ctr ∧ ∀ (q : ℕ) [NeZero q], 1 ≤ q →
-      ∃ C_B : ℝ, 0 < C_B ∧ ∃ N : ℕ, 2 ≤ N ∧
-      TargetTypicalWindowAt q R J Δ C_T Ctr C_B N := by
-  obtain ⟨Ctr, hCtr, hall⟩ :=
-    exists_truncated_target_typical_window_of_targetTypicalWindowThreshold_le R hJ hΔ hC_T
-  exact ⟨Ctr, hCtr, fun q _ hq => ⟨_, one_pos.trans_le (le_max_left _ _), _, le_max_left _ _,
-    hall q hq⟩⟩
-
-/-- The target typical window at a fixed local dimension. This specialization is used
-by the rough and sharp selection estimates. Source: `08-scanner.tex`, lines 400–414,
-and `07-comparators.tex`, lines 37–53. -/
-theorem exists_truncated_target_typical_window {q : ℕ} [NeZero q]
-    (hq : 1 ≤ q) (R : ℕ) {J Δ C_T : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ)
-    (hC_T : 0 ≤ C_T) :
-    ∃ Ctr C_B : ℝ, 0 < Ctr ∧ 0 < C_B ∧ ∃ N : ℕ, 2 ≤ N ∧
-      TargetTypicalWindowAt q R J Δ C_T Ctr C_B N := by
-  obtain ⟨Ctr, hCtr, hall⟩ :=
-    exists_truncated_target_typical_window_uniform_in_q R hJ hΔ hC_T
-  obtain ⟨C_B, hC_B, N, hN, hwindow⟩ := hall q hq
-  exact ⟨Ctr, C_B, hCtr, hC_B, N, hN, hwindow⟩
-
 end TNLean.PEPS.AreaLaw.Scan.CollarScan
 
 end

@@ -20,28 +20,23 @@ This file shows that the switch is harmless at the transition times between repa
 At those times the placeholder owns no physical main-sheet site and holds no tag
 (`06-geometry.tex`, lines 91–100). Here, if a guide takes only valid labels, no site carries the
 placeholder, and every hole is centered at a true vertex, then the frame of the guide is the same
-for the party maps of any two repaintings (`guideFrame_labelParty_eq`). The change from one to the
-other is the identity change, a bounded change for all participants and all bounds
-(`exists_isBoundedChange_labelParty_switch`).
+for the party maps of any two repaintings (`guideFrame_labelParty_eq`).
 
 A reading of a block guide of a level, which is the guide at the start and at the end of every
 repainting, does not carry the placeholder at any point of the open root square
 (`IsDisplacedReading.ne_guidePlaceholder`). The sites `(i + 1/2, j + 1/2)` with `0 ≤ i, j < L`
 lie there when `L ≤ 2 ^ k`. So the fresh placeholder `.inr R` owns nothing in the frame before
 and after the repainting of `R`, and the party map may be switched there
-(`guideFrame_levelLabels_labelParty_eq`,
-`exists_isBoundedChange_levelLabels_labelParty_switch`).
+(`guideFrame_levelLabels_labelParty_eq`).
 
 ## Main results
 
 * `TNLean.PEPS.Approximation.labelParty_eq_of_ne_guidePlaceholder`.
-* `TNLean.PEPS.Approximation.guideFrame_labelParty_eq`,
-  `TNLean.PEPS.Approximation.exists_isBoundedChange_labelParty_switch`.
+* `TNLean.PEPS.Approximation.guideFrame_labelParty_eq`.
 * `TNLean.PEPS.Approximation.blockGuide_protocolLevelLabels_ne_guidePlaceholder`,
   `TNLean.PEPS.Approximation.IsDisplacedReading.ne_guidePlaceholder`,
   `TNLean.PEPS.Approximation.cellCenterPos_mem_openRoot`.
-* `TNLean.PEPS.Approximation.guideFrame_levelLabels_labelParty_eq`,
-  `TNLean.PEPS.Approximation.exists_isBoundedChange_levelLabels_labelParty_switch`.
+* `TNLean.PEPS.Approximation.guideFrame_levelLabels_labelParty_eq`.
 
 ## References
 

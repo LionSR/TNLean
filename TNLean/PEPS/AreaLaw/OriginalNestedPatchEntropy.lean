@@ -110,26 +110,4 @@ theorem SquareEntropyAreaLawAt.nestedPatch_entropy_le
     (hu.trans (ManyBody.le_nestedPatchRadius u j.val))
     (ManyBody.nestedPatchRadius_le_two_mul hu j.isLt)
 
-/-- The original-state entropy of every selected nested square is at most
-`C_S * (1 + u)`, for one `C_S ≥ 1` independent of the physical instance and the
-center and scale. The choice from an area-law constant `C_A` is
-`C_S = max 1 (16 * C_A)`, as in `SquareEntropyAreaLawAt.nestedPatch_entropy_le`.
-
-Source: polynomial-PEPS manuscript, `03-patches.tex`, lines 362–374; the square
-entropy area law is the explicit premise supplied by Proposition 2.1. -/
-theorem SquareEntropyAreaLaw.exists_nestedPatch_entropy_le
-    (harea : SquareEntropyAreaLaw) {q : ℕ} (hq : 2 ≤ q)
-    {J Δ : ℝ} (hJ : 0 < J) (hΔ : 0 < Δ) :
-    ∃ C_S : ℝ, 1 ≤ C_S ∧
-      ∀ (L : ℕ) (Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))),
-          IsSquareGroundState q J Δ L Ω →
-        ∀ (z : ℝ × ℝ) (u : ℝ), 0 ≤ u →
-          ∀ j : Fin (ManyBody.nestedPatchCount u),
-            ManyBody.regionEntropy
-              (ManyBody.rectangleAreaLawState Ω)
-              (ManyBody.nestedPatch (ManyBody.rectangularDomain L L) z u j.val) ≤ C_S *
-                  (1 + u) := by
-  obtain ⟨C_A, hA⟩ := harea.exists_squareEntropyAreaLawAt hq hJ hΔ
-  exact ⟨max 1 (16 * C_A), le_max_left _ _, hA.nestedPatch_entropy_le⟩
-
 end TNLean.PEPS.Approximation

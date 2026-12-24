@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Approximation.Guides.DyadicPatchRewriteGates
+public import TNLean.PEPS.Approximation.Guides.DyadicActiveLabelParties
+public import TNLean.PEPS.Approximation.Guides.DyadicSmallPatchCovers
 
 /-!
-# Gate data of the large-scale repaintings
+# Local guides of the large-scale repaintings
 
 For `n > K₀ t` the polynomial-PEPS manuscript repaints a square `S` of side `n` by the edge
 construction: a central birth, then along each edge an auxiliary sheet initialized at `C_e`, its
@@ -21,41 +22,16 @@ lie at distance `O(n)` from the repainted square. … An auxiliary uses only the
 local edge and point diagrams; its uniform initial owner `C` is the actual neighboring-block
 owner.”
 
-This file proves the locality part of that statement for the guides of the schedule and for the
-patch data of their gates. With the square moved to `[0, n] ^ 2`, call a guide *local* over a base
-guide `b` (the starting main guide, or the uniform auxiliary guide `C_e`) if it agrees with `b`
-outside the `n / 2`-neighborhood of the closed square and takes only the *local labels* on its
-`n`-neighborhood: the final label `B` and the values of the starting guide there. Then:
+This file proves the locality part of that statement for the guides of the schedule. With the square
+moved to `[0, n] ^ 2`, call a guide *local* over a base guide `b` (the starting main guide, or the
+uniform auxiliary guide `C_e`) if it agrees with `b` outside the `n / 2`-neighborhood of the closed
+square and takes only the *local labels* on its `n`-neighborhood: the final label `B` and the values
+of the starting guide there. Then:
 
-* the starting main guide, the guide after the central birth, the completed guides, every main
-  and auxiliary guide of an edge construction with any of its normal words, the fresh auxiliary
-  guide, and every guide obtained from local guides by homogenizing to a local label on a set
-  inside the `n / 2`-neighborhood (the point treatments, for `t ≤ n / 2`) or by replacing one of
-  them by a local guide over another base on such a set are local; in particular both sheets after
-  the lens exchange, which lies in the band of its edge, are local over their own bases;
-* two local guides over the same base differ only inside the `n / 2`-neighborhood;
-* for the block guides of a level, every local label that is a block party is used by the
-  repainting of the square, in the sense of `TNLean.PEPS.Approximation.RepaintingUses`.
-
-A gate of a large-scale repainting is described by patch data
-(`TNLean.PEPS.Approximation.GuidePatchRewrite`) whose old and new guides are local guides over one
-base and whose footprint lies within distance `n` of the square
-(`GuidePatchRewrite.IsLargeRepaintingStep`). For a point treatment this is the patch net of the
-source's small-patch rewrite, of mesh `ν t` about a mark (`exists_pointTreatment`); conditions 1–3
-of Lemma `lem:small-rewrite` are not checked here. For a bulk birth, death or exchange the gate is
-given by Lemma `lem:birth` or `lem:exchange`, and the patch data here (`exists_bulkStep`) is a net
-of mesh `ν n` over the `3n/4`-neighborhood of the square that covers the changed set and the
-affected outer holes. Its parties contain the raw owners on the changed set, the affected outer
-holes and the tag holders of those holes; it serves only to bound the parties of the gate. In both
-cases every block party of the patch data is used by the repainting of `S`
-(`IsLargeRepaintingStep.uses`), so the conditional lifetime bound of
-`TNLean.PEPS.Approximation.card_gates_le_of_uses` applies, under the hypothesis that each gate's
-block parties are parties of its patch data, to schedules that mix large-scale repaintings, direct
-repaintings and junction resizes (`card_gates_le_of_repaintingRewrites`).
-
-The conditions of Lemma `lem:small-rewrite` and of the birth and exchange lemmas are not verified
-here, and the reduction of a gate's parties to those of its patch data is the hypothesis of the
-count, as in `TNLean.PEPS.Approximation.card_gates_le_of_guidePatchRewrites`.
+* the starting main guide, the guide after the central birth and the completed guides are local;
+* a local guide stays local when it is changed on a band of an edge to one of its normal words, or
+  homogenized to a local label on a set inside the `n / 2`-neighborhood (the point treatments, for
+  `t ≤ n / 2`).
 
 ## Main results
 
@@ -65,11 +41,6 @@ count, as in `TNLean.PEPS.Approximation.card_gates_le_of_guidePatchRewrites`.
   `IsLocalGuide.piecewise`, `isLocalGuide_exchangedMain`, `isLocalGuide_exchangedAux`.
 * `TNLean.PEPS.Approximation.RepaintingBaseline.IsLocalGuide.changed_subset`: two local guides
   over one base differ only near the square.
-* `TNLean.PEPS.Approximation.repaintingUses_of_mem_localLabels`: local labels of a level are
-  used by the repainting.
-* `TNLean.PEPS.Approximation.GuidePatchRewrite.IsLargeRepaintingStep.uses`,
-  `TNLean.PEPS.Approximation.exists_pointTreatment`, `TNLean.PEPS.Approximation.exists_bulkStep`,
-  `TNLean.PEPS.Approximation.card_gates_le_of_repaintingRewrites`.
 
 ## References
 
@@ -370,298 +341,5 @@ theorem isLocalGuide_exchangedAux {t : ℝ} (ht : t ≤ R.n / 2) (E : List Squar
     (edgeLens_subset_thickening R.n_pos e)
 
 end RepaintingBaseline
-
-/-! ### Local labels of a level -/
-
-section Parties
-
-variable {ι : Type*} {party : ℕ × ℕ × ℕ → ι} {ph : ι}
-
-/-- The starting guide of the repainting of the square `(r, s)` of side `2 ^ j'` during the pass
-to level `2 ^ j'`, moved to the origin, with final label the new party of the square.
-
-Source: Polynomial-PEPS manuscript (Sept 24 2026), `06-geometry.tex:82–100, 142–143`. -/
-noncomputable def levelBaseline (party : ℕ × ℕ × ℕ → ι) (ph : ι) (M : ℤ) (j' : ℕ)
-    (done : Set (ℤ × ℤ)) (r s : ℕ) : RepaintingBaseline ι :=
-  blockBaseline (pow_pos two_pos j') (levelLabels M (oldParty party j') (newParty party j') ph done)
-    ((r : ℤ), (s : ℤ)) (newParty party j' ((r : ℤ), (s : ℤ)))
-
-/-- **Local labels are used.** In the repainting of the square `(r, s)` of side `2 ^ j'`, every
-local label that is a block party, among them the labels `A`, `B` and `C_e` of the edge diagrams
-and every label of the starting guide within distance `2 ^ j'` of the square, is a party used by
-the repainting.
-
-Source: Polynomial-PEPS manuscript (Sept 24 2026), “every active main owner is an `n`- or
-`2n`-block owner. On the affected footprints those blocks lie at distance `O(n)` from the
-repainted square. … An auxiliary uses only the labels of the local edge and point diagrams”,
-`06-geometry.tex:585–596`. -/
-theorem repaintingUses_of_mem_localLabels (hp : Function.Injective party)
-    (hph : ∀ x, party x ≠ ph) (M : ℤ) (j' : ℕ) (done : Set (ℤ × ℤ)) (r s : ℕ)
-    {x : ℕ × ℕ × ℕ} (hx : party x ∈ (levelBaseline party ph M j' done r s).localLabels) :
-    RepaintingUses j' r s x := by
-  rcases hx with hx | ⟨q, hq, hqx⟩
-  · have := hp hx
-    simp only [Int.toNat_natCast] at this
-    exact ⟨r, s, by omega, by omega, by omega, by omega, Or.inl this⟩
-  · obtain ⟨y, hy, hqy⟩ := mem_thickening_iff.1 hq
-    set o := blockCorner ((2 : ℝ) ^ j') ((r : ℤ), (s : ℤ))
-    refine repaintingUses_of_blockGuide_eq hp hph M j' done (y := y + o) (p := q + o)
-      (by rwa [add_sub_cancel_right]) (by rwa [dist_add_right]) ?_
-    simpa [levelBaseline, blockBaseline] using hqx
-
-/-! ### Gates of the large-scale repaintings -/
-
-namespace GuidePatchRewrite
-
-/-- **A gate of a large-scale repainting.** The patch data of a gate of the repainting of the
-square `(r, s)` of side `n = 2 ^ j'` during the pass to level `2 ^ j'`: its old and new guides are
-local guides over one base (a main or an auxiliary sheet of the edge construction), moved to the
-square, and its footprint lies within sup distance `n` of the closed square.
-
-Source: Polynomial-PEPS manuscript (Sept 24 2026), `06-geometry.tex:142–241, 328–437, 585–596`.
--/
-def IsLargeRepaintingStep (party : ℕ × ℕ × ℕ → ι) (ph : ι) (M : ℤ) (j' r s : ℕ)
-    (G : GuidePatchRewrite ι) : Prop :=
-  ∃ (done : Set (ℤ × ℤ)) (b g₁ g₂ : ℝ × ℝ → ι),
-    (levelBaseline party ph M j' done r s).IsLocalGuide b g₁ ∧
-    (levelBaseline party ph M j' done r s).IsLocalGuide b g₂ ∧
-    G.old = shiftGuide (blockCorner (2 ^ j') ((r : ℤ), (s : ℤ))) g₁ ∧
-    G.new = shiftGuide (blockCorner (2 ^ j') ((r : ℤ), (s : ℤ))) g₂ ∧ 0 < G.holeOuter ∧
-    ∀ p ∈ G.footprint,
-      p - blockCorner (2 ^ j') ((r : ℤ), (s : ℤ)) ∈ thickening (2 ^ j') (closedSquare (2 ^ j'))
-
-/-- **Parties of a large-scale repainting.** Every block party of a gate of the large-scale
-repainting of the square `(r, s)` of side `2 ^ j'` is used by that repainting.
-
-Source: Polynomial-PEPS manuscript (Sept 24 2026), `06-geometry.tex:585–596`, with Lemma
-`lem:small-rewrite`, `05-frames.tex:203–216`. -/
-theorem IsLargeRepaintingStep.uses (hp : Function.Injective party) (hph : ∀ x, party x ≠ ph)
-    {M : ℤ} {j' r s : ℕ} {G : GuidePatchRewrite ι}
-    (hG : G.IsLargeRepaintingStep party ph M j' r s) {x : ℕ × ℕ × ℕ}
-    (hx : party x ∈ G.parties ph) : RepaintingUses j' r s x := by
-  obtain ⟨done, b, g₁, g₂, h₁, h₂, hold, hnew, h0, hfp⟩ := hG
-  refine repaintingUses_of_mem_localLabels hp hph M j' done r s ?_
-  rcases G.parties_subset ph h0 hx with ⟨p, hpF, hpx⟩ | ⟨p, hpF, hpx⟩
-  · rw [hold, shiftGuide] at hpx
-    rw [← hpx]
-    exact h₁.1 _ (hfp p hpF)
-  · rw [hnew, shiftGuide] at hpx
-    rw [← hpx]
-    exact h₂.1 _ (hfp p hpF)
-
-end GuidePatchRewrite
-
-/-! ### Construction by square nets -/
-
-/-- A finite square net of mesh `u` over a set `K` inside a ball gives patch data of a
-large-scale repainting step between two local guides over one base, provided every point within
-`3 u` of `K` is within distance `n` of the square and the affected outer holes lie in `K`. -/
-theorem exists_largeRepaintingStep_of_cover (party : ℕ × ℕ × ℕ → ι) (ph : ι) (M : ℤ) (j' : ℕ)
-    (done : Set (ℤ × ℤ)) (r s : ℕ) {b g₁ g₂ : ℝ × ℝ → ι}
-    (h₁ : (levelBaseline party ph M j' done r s).IsLocalGuide b g₁)
-    (h₂ : (levelBaseline party ph M j' done r s).IsLocalGuide b g₂) {K : Set (ℝ × ℝ)}
-    {c : ℝ × ℝ} {ρ u : ℝ} (hρ : 0 ≤ ρ) (hu : 0 < u) (hK : K ⊆ closedBall c ρ)
-    (H : Finset (ℝ × ℝ)) {R : ℝ} (hR : 0 < R) (hH : ∀ h ∈ H, closedBall h R ⊆ K)
-    (hnear : ∀ p y, y ∈ K → dist p y < 3 * u →
-      p - blockCorner (2 ^ j') ((r : ℤ), (s : ℤ)) ∈ thickening (2 ^ j') (closedSquare (2 ^ j'))) :
-    ∃ G : GuidePatchRewrite ι, G.IsLargeRepaintingStep party ph M j' r s ∧
-      G.old = shiftGuide (blockCorner (2 ^ j') ((r : ℤ), (s : ℤ))) g₁ ∧
-      G.new = shiftGuide (blockCorner (2 ^ j') ((r : ℤ), (s : ℤ))) g₂ ∧
-      G.holes = H ∧ G.holeOuter = R ∧ G.mesh = u ∧
-      (G.centers.card : ℝ) ≤ (2 * (ρ + u) / u + 1) ^ 2 ∧ K ⊆ ⋃ c ∈ G.centers, ball c u := by
-  classical
-  obtain ⟨net, hcard, hcov, hnet⟩ := exists_netCover hu hρ hK
-  let G : GuidePatchRewrite ι :=
-    { old := shiftGuide (blockCorner (2 ^ j') ((r : ℤ), (s : ℤ))) g₁
-      new := shiftGuide (blockCorner (2 ^ j') ((r : ℤ), (s : ℤ))) g₂
-      centers := net.image (blockCorner u)
-      mesh := u
-      holes := H
-      holeOuter := R }
-  refine ⟨G, ⟨done, b, g₁, g₂, h₁, h₂, rfl, rfl, hR, ?_⟩, rfl, rfl, rfl, rfl, rfl, ?_, ?_⟩
-  · rintro z (hz | hz)
-    · obtain ⟨c', hc', hz⟩ := mem_iUnion₂.1 hz
-      obtain ⟨k, hk, rfl⟩ := Finset.mem_image.1 hc'
-      obtain ⟨y, hy, hky⟩ := hnet k hk
-      refine hnear z y hy ?_
-      have := dist_triangle z (blockCorner u k) y
-      have := mem_closedBall.1 hz
-      linarith
-    · obtain ⟨h, hh, hz⟩ := mem_iUnion₂.1 hz
-      exact hnear z z (hH h hh hz) (by rw [dist_self]; positivity)
-  · calc ((net.image (blockCorner u)).card : ℝ) ≤ net.card := by
-          exact_mod_cast Finset.card_image_le
-      _ ≤ _ := hcard
-  · intro y hy
-    obtain ⟨k, hk, hyk⟩ := hcov y hy
-    exact mem_biUnion (Finset.mem_coe.2 (Finset.mem_image_of_mem _ hk)) (mem_ball.2 hyk)
-
-/-- **The patches of a point treatment.** Let `0 < t`, `2 t ≤ n = 2 ^ j'`, `0 < ν` and
-`2 ε₀ + 3 ν < 1`, and let `c` be a point of the closed square `[0, n] ^ 2`, such as a mark at a
-corner of the repainted square. A homogenization or removal of a point treatment between two local
-guides over one base, whose affected holes are centered within `t` of `c` with outer radius
-`2 ε₀ t`, has patch data of a large-scale repainting step whose patches form a square net of mesh
-`u = ν t`. The net has at most `(2 (1 + 2 ε₀ + ν) / ν + 1) ^ 2` patches, a number independent of
-the scale, and their inner squares cover the treated square of radius `t` about `c` and the outer
-footprints of the affected holes.
-
-Source: Polynomial-PEPS manuscript (Sept 24 2026), “For one mark in the large-scale case, work in
-its radius-`2t` neighborhood. … Patches with inner radius `u = ν t`, centered on a square net of
-mesh at most `u`, cover the treated square and all affected outer holes”, `06-geometry.tex:482–505`.
--/
-theorem exists_pointTreatment (party : ℕ × ℕ × ℕ → ι) (ph : ι) (M : ℤ) (j' : ℕ)
-    (done : Set (ℤ × ℤ)) (r s : ℕ) {b g₁ g₂ : ℝ × ℝ → ι}
-    (h₁ : (levelBaseline party ph M j' done r s).IsLocalGuide b g₁)
-    (h₂ : (levelBaseline party ph M j' done r s).IsLocalGuide b g₂) {c : ℝ × ℝ}
-    (hc : c ∈ closedSquare (2 ^ j')) {t ε₀ ν : ℝ} (ht : 0 < t) (htn : 2 * t ≤ 2 ^ j')
-    (hε : 0 < ε₀) (hν : 0 < ν) (hεν : 2 * ε₀ + 3 * ν < 1) (H : Finset (ℝ × ℝ))
-    (hH : ∀ h ∈ H, h ∈ closedBall (c + blockCorner (2 ^ j') ((r : ℤ), (s : ℤ))) t) :
-    ∃ G : GuidePatchRewrite ι, G.IsLargeRepaintingStep party ph M j' r s ∧
-      G.old = shiftGuide (blockCorner (2 ^ j') ((r : ℤ), (s : ℤ))) g₁ ∧
-      G.new = shiftGuide (blockCorner (2 ^ j') ((r : ℤ), (s : ℤ))) g₂ ∧
-      G.holes = H ∧ G.holeOuter = 2 * ε₀ * t ∧ G.mesh = ν * t ∧
-      (G.centers.card : ℝ) ≤ (2 * ((1 + 2 * ε₀) + ν) / ν + 1) ^ 2 ∧
-      closedBall (c + blockCorner (2 ^ j') ((r : ℤ), (s : ℤ))) t ∪
-          (⋃ h ∈ H, closedBall h (2 * ε₀ * t)) ⊆ ⋃ c ∈ G.centers, ball c G.mesh := by
-  set o := blockCorner ((2 : ℝ) ^ j') ((r : ℤ), (s : ℤ))
-  have hK : closedBall (c + o) t ∪ (⋃ h ∈ H, closedBall h (2 * ε₀ * t)) ⊆
-      closedBall (c + o) ((1 + 2 * ε₀) * t) := by
-    rintro y (hy | hy)
-    · exact closedBall_subset_closedBall (by nlinarith) hy
-    · obtain ⟨h, hh, hy⟩ := mem_iUnion₂.1 hy
-      have := dist_triangle y h (c + o)
-      have := mem_closedBall.1 (hH h hh)
-      have := mem_closedBall.1 hy
-      exact mem_closedBall.2 (by linarith)
-  obtain ⟨G, hG, hold, hnew, hholes, hR, hmesh, hcard, hcov⟩ :=
-    exists_largeRepaintingStep_of_cover party ph M j' done r s h₁ h₂ (c := c + o)
-      (ρ := (1 + 2 * ε₀) * t) (u := ν * t) (by positivity) (by positivity) hK H (by positivity)
-      (fun h hh => subset_union_right.trans' (subset_biUnion_of_mem (u := fun h =>
-        closedBall h (2 * ε₀ * t)) (Finset.mem_coe.2 hh)))
-      (fun p y hy hpy => by
-        refine mem_thickening_iff.2 ⟨_, hc, ?_⟩
-        have h1 := mem_closedBall.1 (hK hy)
-        have := dist_triangle p y (c + o)
-        rw [← dist_add_right (p - o) c o, sub_add_cancel]
-        nlinarith)
-  refine ⟨G, hG, hold, hnew, hholes, hR, hmesh, ?_, by rw [hmesh]; exact hcov⟩
-  calc (G.centers.card : ℝ) ≤ (2 * ((1 + 2 * ε₀) * t + ν * t) / (ν * t) + 1) ^ 2 := hcard
-    _ = _ := by
-      congr 2
-      field_simp
-
-/-- **The patch data of a bulk step.** Let `n = 2 ^ j'`, `0 < ν ≤ 1/12` and `0 < R ≤ n / 4`. A
-bulk birth, death or exchange between two local guides over one base, whose affected outer holes
-of radius `R` are centered in the `n / 2`-neighborhood of the square, has patch data of a
-large-scale repainting step whose patches form a square net of mesh `ν n` over the
-`3 n / 4`-neighborhood of the square. Their inner squares cover the changed set and the outer
-footprints of the affected holes, and there are at most `(2 (5/4 + ν) / ν + 1) ^ 2` of them.
-
-The bulk step itself is implemented by Lemma `lem:birth` or `lem:exchange`, not by this net; the
-patch data serves to bound the parties of the step: its raw owners on the changed set and on the
-affected outer holes, and their tag holders.
-
-Source: Polynomial-PEPS manuscript (Sept 24 2026), “The raw target `T` is therefore outside all
-holes, compactly located in diameter `O(n)` … The set `T` has diameter `O(n)`”,
-`06-geometry.tex:383–387, 421–430`, and the party lifetimes, lines 585–596. -/
-theorem exists_bulkStep (party : ℕ × ℕ × ℕ → ι) (ph : ι) (M : ℤ) (j' : ℕ)
-    (done : Set (ℤ × ℤ)) (r s : ℕ) {b g₁ g₂ : ℝ × ℝ → ι}
-    (h₁ : (levelBaseline party ph M j' done r s).IsLocalGuide b g₁)
-    (h₂ : (levelBaseline party ph M j' done r s).IsLocalGuide b g₂) {ν R : ℝ} (hν : 0 < ν)
-    (hν' : ν ≤ 1 / 12) (hR : 0 < R) (hRn : R ≤ 2 ^ j' / 4) (H : Finset (ℝ × ℝ))
-    (hH : ∀ h ∈ H, h - blockCorner (2 ^ j') ((r : ℤ), (s : ℤ)) ∈
-      thickening (2 ^ j' / 2) (closedSquare (2 ^ j'))) :
-    ∃ G : GuidePatchRewrite ι, G.IsLargeRepaintingStep party ph M j' r s ∧
-      G.old = shiftGuide (blockCorner (2 ^ j') ((r : ℤ), (s : ℤ))) g₁ ∧
-      G.new = shiftGuide (blockCorner (2 ^ j') ((r : ℤ), (s : ℤ))) g₂ ∧
-      G.holes = H ∧ G.holeOuter = R ∧ G.mesh = ν * 2 ^ j' ∧
-      (G.centers.card : ℝ) ≤ (2 * (5 / 4 + ν) / ν + 1) ^ 2 ∧
-      {p | G.old p ≠ G.new p} ∪ (⋃ h ∈ H, closedBall h R) ⊆ ⋃ c ∈ G.centers, ball c G.mesh := by
-  set n : ℝ := 2 ^ j' with hn
-  have hn0 : 0 < n := pow_pos two_pos j'
-  set o := blockCorner n ((r : ℤ), (s : ℤ))
-  set K : Set (ℝ × ℝ) := {p | ∃ y ∈ closedSquare n, dist (p - o) y ≤ 3 * n / 4}
-  set m : ℝ × ℝ := (n / 2, n / 2)
-  have hm : ∀ y ∈ closedSquare n, dist y m ≤ n / 2 := by
-    intro y hy
-    obtain ⟨h1, h2, h3, h4⟩ := mem_closedSquare.1 hy
-    rw [Prod.dist_eq, max_le_iff, Real.dist_eq, Real.dist_eq, abs_le, abs_le]
-    simp only [m]
-    refine ⟨⟨?_, ?_⟩, ?_, ?_⟩ <;> linarith
-  have hK : K ⊆ closedBall (m + o) (5 / 4 * n) := by
-    rintro p ⟨y, hy, hpy⟩
-    refine mem_closedBall.2 ?_
-    rw [← dist_sub_right p (m + o) o, add_sub_cancel_right]
-    have := dist_triangle (p - o) y m
-    have := hm y hy
-    linarith
-  have hHK : ∀ h ∈ H, closedBall h R ⊆ K := by
-    intro h hh z hz
-    obtain ⟨y, hy, hhy⟩ := mem_thickening_iff.1 (hH h hh)
-    refine ⟨y, hy, ?_⟩
-    have := dist_triangle (z - o) (h - o) y
-    rw [dist_sub_right] at this
-    have := mem_closedBall.1 hz
-    linarith
-  obtain ⟨G, hG, hold, hnew, hholes, hRG, hmesh, hcard, hcov⟩ :=
-    exists_largeRepaintingStep_of_cover party ph M j' done r s h₁ h₂ (c := m + o)
-      (ρ := 5 / 4 * n) (u := ν * n) (by positivity) (by positivity) hK H hR hHK
-      (fun p y hy hpy => by
-        obtain ⟨z, hz, hyz⟩ := hy
-        refine mem_thickening_iff.2 ⟨_, hz, ?_⟩
-        have := dist_triangle (p - o) (y - o) z
-        rw [dist_sub_right] at this
-        nlinarith)
-  refine ⟨G, hG, hold, hnew, hholes, hRG, hmesh, ?_, ?_⟩
-  · calc (G.centers.card : ℝ) ≤ (2 * (5 / 4 * n + ν * n) / (ν * n) + 1) ^ 2 := hcard
-      _ = _ := by
-        congr 2
-        field_simp
-  · rw [hmesh]
-    refine (union_subset (fun p hp => ?_) fun p hp => ?_).trans hcov
-    · rw [hold, hnew] at hp
-      obtain ⟨y, hy, hpy⟩ := mem_thickening_iff.1 (h₁.changed_subset h₂ hp)
-      exact ⟨y, hy, by
-        simp only [levelBaseline, blockBaseline] at hpy
-        linarith⟩
-    · obtain ⟨h, hh, hp⟩ := mem_iUnion₂.1 hp
-      exact hHK h hh hp
-
-end Parties
-
-/-! ### Lifetime participation -/
-
-/-- **Bounded lifetime participation with large-scale repaintings.** Let the gates `Γ` of a
-schedule on the hierarchy of `[0, 2 ^ k] ^ 2` belong to repaintings and junction resizes, `ev γ`,
-with at most `G` gates for each, and let each gate `γ` carry patch data `rw γ`: for a repainting,
-either the direct repainting of its square or a gate of its large-scale repainting (a point
-treatment, or a bulk birth, death or exchange); for a junction, the resize of its hole. If the
-block party `x` participates in a gate only when it is a party of the gate's patch data, then `x`
-participates in at most `64 G` gates.
-
-The bound is conditional on that hypothesis `hP`, the conclusion of Lemma `lem:small-rewrite` and
-of the birth and exchange lemmas for the parties of the patch data.
-
-Source: Polynomial-PEPS manuscript (Sept 24 2026), Proposition 7.1 `prop:protocol`, item 2,
-`06-geometry.tex:31–32`, and the lifetime argument, `06-geometry.tex:572–631`. -/
-theorem card_gates_le_of_repaintingRewrites {ι : Type*} {party : ℕ × ℕ × ℕ → ι} {ph : ι}
-    (hp : Function.Injective party) (hph : ∀ x, party x ≠ ph) {k : ℕ} {Γ : Type*}
-    [Fintype Γ] (ev : Γ → DyadicSquare k ⊕ DyadicJunction k) {G : ℕ}
-    (hG : ∀ e, (Finset.univ.filter fun γ => ev γ = e).card ≤ G) (rw : Γ → GuidePatchRewrite ι)
-    (hrw : ∀ γ, Sum.elim
-      (fun S => (rw γ).IsDirectRepainting party ph ((2 : ℤ) ^ (k - (S.1 : ℕ))) S.1 S.2.1 S.2.2 ∨
-        (rw γ).IsLargeRepaintingStep party ph ((2 : ℤ) ^ (k - (S.1 : ℕ))) S.1 S.2.1 S.2.2)
-      (fun J => (rw γ).IsJunctionResize party ph ((2 : ℤ) ^ (k - (J.1 : ℕ))) J.1 J.2.1 J.2.2)
-      (ev γ))
-    (x : ℕ × ℕ × ℕ) (P : Γ → Prop) [DecidablePred P]
-    (hP : ∀ γ, P γ → party x ∈ (rw γ).parties ph) :
-    (Finset.univ.filter P).card ≤ 64 * G := by
-  refine card_gates_le_of_uses ev hG x P fun γ hγ => ?_
-  have h := hrw γ
-  rcases hev : ev γ with S | J <;> rw [hev] at h
-  · rcases h with h | h
-    · exact h.uses hp hph (hP γ hγ)
-    · exact h.uses hp hph (hP γ hγ)
-  · exact h.uses hp hph (hP γ hγ)
 
 end TNLean.PEPS.Approximation

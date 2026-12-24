@@ -52,30 +52,6 @@ Independently formalized from the manuscript; no upstream Lean proof text is reu
 
 @[expose] public section
 
-section BoundaryTheoremFromTwoFamilies
-
-namespace TNLean.PEPS.AreaLaw
-
-/-- The uniform area law conditional on the two-family decomposition at
-admissible template constants. The collar and amplification bounds are supplied
-by their physical proofs. Source: OpenAI, *A two-dimensional area law from a
-global spectral gap*, proof of Theorem 1.1, `10-geometry.tex`, lines 803–857,
-revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
-The decomposition of Proposition 11.2 is supplied separately by
-`twoFamilyDecomposition`. -/
-theorem uniformAreaLaw_of_twoFamilies
-    (htwo : ∀ R : ℕ, ∃ D₀ Ctpl : ℝ,
-      2 * (R : ℝ) + 10 < D₀ ∧ 24 ≤ Ctpl ∧ TwoFamilyDecomposition D₀ Ctpl) :
-    UniformAreaLaw := by
-  apply uniformAreaLaw_of_collar_twoFamilies
-  intro q hq R J Δ hJ hΔ
-  obtain ⟨D₀, Ctpl, hD₀, hCtpl, hdec⟩ := htwo R
-  exact ⟨D₀, Ctpl, sublinearCollarBound_real q R hq hJ.le hΔ hD₀ hCtpl, hdec⟩
-
-end TNLean.PEPS.AreaLaw
-
-end BoundaryTheoremFromTwoFamilies
-
 open ManyBody (latticeTruncationRadiusConstant)
 
 open scoped Matrix.Norms.L2Operator

@@ -39,9 +39,7 @@ constructed here; the guide part of the invariant is in
 ## Main results
 
 * `TNLean.PEPS.Approximation.card_range_blockNear_le`: one coordinate of the count.
-* `TNLean.PEPS.Approximation.card_dyadicSquare_near_le`,
-  `TNLean.PEPS.Approximation.card_dyadicJunction_near_le`: the near squares and junctions.
-* `TNLean.PEPS.Approximation.card_gates_le_of_near`: the lifetime participation bound.
+* `TNLean.PEPS.Approximation.card_dyadicSquare_near_le`: the near squares.
 
 ## References
 
@@ -229,39 +227,5 @@ theorem card_dyadicJunction_near_le (k j r s c : ℕ) :
     (fun j' hj => h j' r hj) (fun j' hj => h j' s hj)
 
 /-! ### Lifetime participation -/
-
-/-- **Bounded lifetime participation.** Let the gates `Γ` of a schedule on the hierarchy of
-`[0, 2 ^ k] ^ 2` belong to repaintings and junction resizes, `ev γ`, with at most `G` gates for
-each. If every gate in which a party participates belongs to a repainting or junction resize
-near the block of side `2 ^ j` with indices `(r, s)`, at distance constant `c`, then the party
-participates in at most `4 G (4 c + 4) ^ 2` gates. The bound depends only on `G` and `c`, not on
-`k`, `j` or the block.
-
-The hypothesis on the party, that it occurs in linked gates only at levels `2 ^ j` and
-`2 ^ (j - 1)` within distance `O(2 ^ j)` of its block, is the conclusion the source draws from
-the active-label invariant `eq:geometry-active-labels`; it is not proved here.
-
-Source: Polynomial-PEPS manuscript (Sept 24 2026), Proposition 7.1 `prop:protocol`, item 2,
-`06-geometry.tex:31–32`, and the lifetime argument, `06-geometry.tex:572–579, 611–618`. -/
-theorem card_gates_le_of_near {k : ℕ} {Γ : Type*} [Fintype Γ]
-    (ev : Γ → DyadicSquare k ⊕ DyadicJunction k) {G : ℕ}
-    (hG : ∀ e, (univ.filter fun γ => ev γ = e).card ≤ G) (j r s c : ℕ) (P : Γ → Prop)
-    [DecidablePred P]
-    (hP : ∀ γ, P γ → Sum.elim (DyadicSquare.Near j r s c) (DyadicJunction.Near j r s c) (ev γ)) :
-    (univ.filter P).card ≤ G * (4 * (4 * c + 4) ^ 2) := by
-  set T := (univ.filter (DyadicSquare.Near (k := k) j r s c)).disjSum
-    (univ.filter (DyadicJunction.Near (k := k) j r s c))
-  have hT : T.card ≤ 4 * (4 * c + 4) ^ 2 := by
-    rw [card_disjSum]
-    have := card_dyadicSquare_near_le k j r s c
-    have := card_dyadicJunction_near_le k j r s c
-    omega
-  have hmaps : ∀ γ ∈ univ.filter P, ev γ ∈ T := by
-    intro γ hγ
-    have h := hP γ (mem_filter.1 hγ).2
-    rcases hev : ev γ with S | J <;> rw [hev] at h <;> simpa [T] using h
-  refine (card_le_mul_card_image_of_maps_to hmaps G fun e _ => ?_).trans
-    (Nat.mul_le_mul_left G hT)
-  exact (card_le_card (monotone_filter_left _ (filter_subset _ _))).trans (hG e)
 
 end TNLean.PEPS.Approximation

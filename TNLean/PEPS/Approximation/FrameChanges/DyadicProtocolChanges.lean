@@ -26,13 +26,10 @@ label of a repainting is read as the fresh placeholder party of that repainting
 (`06-geometry.tex`, lines 91–100).
 
 * `Approximation.eventUses_labelParty_protocolLevelLabels`,
-  `Approximation.eventUses_labelParty_newParty`,
-  `Approximation.eventUses_labelParty_guidePlaceholder` : the labels that a repainting reads,
-  those of the nine blocks around the repainted block, its new label and the placeholder, are held
+  `Approximation.eventUses_labelParty_newParty` : the labels that a repainting reads,
+  those of the nine blocks around the repainted block and its new label, are held
   by parties the repainting uses.
-* `Approximation.eventUses_labelParty_protocolLevelLabels_junction`,
-  `Approximation.coe_subset_eventUses_of_junctionWindow`,
-  `Approximation.coe_subset_eventUses_of_junctionWindow_placeholder` : the labels of the blocks
+* `Approximation.eventUses_labelParty_protocolLevelLabels_junction` : the labels of the blocks
   of the root square among the nine blocks that a resize reads are held by parties the resize
   uses; a block outside the root square carries the placeholder label.
 * `Approximation.isBoundedChange_of_step` : the small-patch rewrites (direct repaintings, resizes
@@ -189,7 +186,7 @@ theorem eventUses_labelParty_protocolLevelLabels_junction (R : RepaintedSquare k
 under the party map of a repainting `R`, of the label of a block of the root square among the nine
 blocks around the block below and to the left of the junction `J`, at the end of the pass to the
 level of `J`, then every party of `P` is used by the resize at `J`. This is the form of the
-parties of `resize_step` once the blocks outside the root square are discarded.
+parties of `resize_step_isSourceBounded` once the blocks outside the root square are discarded.
 
 Polynomial-PEPS manuscript, `06-geometry.tex`, lines 127–131, 529–541 and 594. -/
 theorem coe_subset_eventUses_of_junctionWindow (R : RepaintedSquare k) (J : DyadicJunction k)
@@ -203,8 +200,8 @@ theorem coe_subset_eventUses_of_junctionWindow (R : RepaintedSquare k) (J : Dyad
   obtain ⟨R', hR', hin, rfl⟩ := hP x hx
   exact eventUses_labelParty_protocolLevelLabels_junction R J hd hR' hin
 
-/-- **Parties of a junction resize.** The parties of `resize_step` at the junction `J`, read
-through the party map of a repainting `R` at the end of the pass to the level of `J`, are used
+/-- **Parties of a junction resize.** The parties of `resize_step_isSourceBounded` at the junction
+`J`, read through the party map of a repainting `R` at the end of the pass to the level of `J`, are used
 by the resize at `J`, except possibly the placeholder party of `R`, which holds the label of the
 blocks outside the root square.
 
@@ -245,10 +242,10 @@ variable {ι : Type} [Fintype ι] [DecidableEq ι] {q : ℕ} [NeZero q] {pos : �
   {S : Set Party} {r K : ℕ} {ε : ℝ}
 
 /-- **A small-patch rewrite as a bounded change.** The conclusion of the step theorems of the
-direct repaintings, resizes and point treatments (`directRepainting_step`, `resize_step`,
-`pointTreatment_step` and their forms for readings): a circuit with at most one nonprivate gate,
-participants in a set `P` of parties, and expansion bounds, is a bounded change from `Ω_F` to
-`Ω_{F'}` with participants in any set containing `P`.
+direct repaintings, resizes and point treatments (`directRepainting_step`,
+`resize_step_isSourceBounded`, `pointTreatment_step_isSourceBounded` and their forms for readings):
+a circuit with at most one nonprivate gate, participants in a set `P` of parties, and expansion
+bounds, is a bounded change from `Ω_F` to `Ω_{F'}` with participants in any set containing `P`.
 
 Polynomial-PEPS manuscript, `06-geometry.tex`, lines 481–541 and 572–583; Lemma 6.3
 `lem:small-rewrite`, `05-frames.tex`, lines 188–218. -/

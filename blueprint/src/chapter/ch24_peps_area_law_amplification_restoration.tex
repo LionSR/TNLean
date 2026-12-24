@@ -12,7 +12,7 @@ reference state. Neither uses the clocks or the spectral estimates.
 
 \begin{lemma}[Enlarged collars stay inside the cut]
     \label{thm:area_law_amplification_cut_clearance}
-    \lean{TNLean.PEPS.AreaLaw.exists_threshold_graphNeighborhood_collar_subset}
+    \lean{TNLean.PEPS.AreaLaw.graphNeighborhood_collar_subset_of_threshold_le}
     \leanok
     \uses{def:area_law_radius_exponent}
     Let $\Lambda$ be a finite induced domain, let $A\subseteq\Lambda$, let
@@ -31,27 +31,6 @@ reference state. Neither uses the clocks or the spectral estimates.
     $L+2r<L+n^\beta<\operatorname{dist}_\infty(T,Z)$, so a walk of length at
     most $2r$ from $S_0$ cannot cross the cut, and
     $N_{2r}^\Lambda(S_0)\subseteq A$.
-\end{proof}
-
-\begin{lemma}[Amplification from its radius and output bounds]
-    \label{thm:area_law_amplification_of_radius_output}
-    \lean{TNLean.PEPS.AreaLaw.amplificationBound_of_radius_output}
-    \leanok
-    \uses{def:area_law_amplification_bound}
-    Fix $q,R,J,\Delta$. Suppose that, under the hypotheses of the amplification
-    bound, for every $C_0>0$ and every integer $M\ge1$ there are $C_M$ and $N$
-    such that at every $n\ge\max(2,N)$ some integer
-    $r\le C_Mn^{(1-\varepsilon)/\alpha}$ satisfies $I_\Omega(X':J)\le C_Mn^{-M}$
-    for every $X'\subseteq X$ and every
-    $J\subseteq\Lambda\setminus N_{2r}^\Lambda(S_0)$. Then the amplification
-    bound holds, reducing Proposition~10.2 of \cite{OpenAI2026AreaLaw} to its
-    radius and output bounds.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:area_law_amplification_cut_clearance}
-    Above the larger of the two thresholds, the preceding theorem applied to the
-    radius from the hypothesis yields the cut-clearance clause.
 \end{proof}
 
 \begin{lemma}[Truncated products on a good realization]

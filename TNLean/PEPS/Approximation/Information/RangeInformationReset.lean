@@ -39,9 +39,8 @@ avoided as soon as `ℓ + R ≤ w`; at range one the offset is `1`.
   comparison of the reset on any finite set of sites.
 * `ManyBody.PlaneInteraction.information_reset_of_card_le`: the reset on a finite domain
   with at most `L²` sites.
-* `ManyBody.PlaneInteraction.information_reset_of_rangeResetThreshold_le`,
-  `ManyBody.PlaneInteraction.information_reset`: Lemma 3.3 at range `R` on the `L × L`
-  square.
+* `ManyBody.PlaneInteraction.information_reset_of_rangeResetThreshold_le`: Lemma 3.3 at range `R` on
+  the `L × L` square.
 
 ## References
 
@@ -149,7 +148,6 @@ end TNLean.PEPS.Approximation
 
 namespace ManyBody.PlaneInteraction
 
-
 open TNLean.PEPS.Approximation TNLean.PEPS.AreaLaw
 
 variable {Λ : Finset (ℤ × ℤ)} {q R : ℕ} {J : ℝ}
@@ -236,32 +234,5 @@ theorem information_reset_of_rangeResetThreshold_le (hq : 1 ≤ q) (hJ : 0 ≤ J
   h.information_reset_of_card_le hq hJ hΔ hp hL (card_rectangularDomain L).le hh hhJ E₀
       Ω hΩ hgap hspan
     A C A₀ C₀ hAC hA₀ hC₀ b hb hI hAw hCw
-
-/-- **Lemma 3.3 (information reset) at range `R`.** Fix `q ≥ 1`, `J ≥ 0`, a gap `Δ > 0` and
-`p > 0`. There are `C_p > 0` and a size threshold `L₀` such that the conclusion of
-`information_reset_of_rangeResetThreshold_le` holds for every `L ≥ L₀`. The constants depend
-only on `q, R, J, Δ, p`.
-
-The manuscript states Lemma 3.3 for range one only; this is its extension to range `R`. The
-range-one statement is `ManyBody.SquareInteraction.information_reset`.
-Source: `02-information.tex`, Lemma 3.3 (`lem:reset`), lines 334–353, proof lines 355–630. -/
-theorem information_reset (hq : 1 ≤ q) (hJ : 0 ≤ J) {Δ p : ℝ} (hΔ : 0 < Δ) (hp : 0 < p) :
-    ∃ Cp L₀ : ℝ, 0 < Cp ∧
-      ∀ L : ℕ, L₀ ≤ L → ∀ (h : PlaneInteraction (rectangularDomain L L) q R)
-          (_ : ∀ X, (h.term X).IsHermitian) (_ : ∀ X, ‖h.term X‖ ≤ J) (E₀ : ℝ)
-        (Ω : EuclideanSpace ℂ (↥(rectangularDomain L L) → Fin q)),
-        ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-        groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-        ∀ (A C A₀ C₀ : Finset ↥(rectangularDomain L L)), Disjoint A C → A₀ ⊆ A →
-        C₀ ⊆ C → ∀ b : ℝ, 0 ≤ b → ManyBody.regionMutualInformation Ω A C ≤ b →
-        (∀ x ∈ A₀, ∀ y, y ∉ A → Cp * (1 + b + Real.log L) < (supDist x.val y.val : ℝ)) →
-        (∀ x ∈ C₀, ∀ y, y ∉ C → Cp * (1 + b + Real.log L) < (supDist x.val y.val : ℝ)) →
-        ManyBody.regionMutualInformation Ω A₀ C₀ ≤ (L : ℝ) ^ (-p) :=
-  ⟨rangeResetWidth R J Δ p, rangeResetThreshold q R J Δ p, rangeResetWidth_pos R hJ hΔ hp,
-    fun _L hL h hh hhJ E₀ Ω hΩ hgap hspan A C A₀ C₀ hAC hA₀ hC₀ b hb hI hAw hCw ↦
-      h.information_reset_of_rangeResetThreshold_le hq hJ hΔ hp hL hh hhJ E₀ Ω hΩ hgap
-          hspan A C A₀ C₀ hAC
-        hA₀
-        hC₀ b hb hI hAw hCw⟩
 
 end ManyBody.PlaneInteraction

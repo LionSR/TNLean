@@ -978,7 +978,7 @@ linear maps on the same ambient space to compare their orthogonal projectors.
 
 \begin{proof}
     \leanok
-    \uses{thm:outside-window-martingale-cancellation, thm:moving_window_sum_le}
+    \uses{thm:outside-window-martingale-cancellation,thm:moving_window_sum_le}
     With $P=\sum_{n=n_0}^{N-1}\lVert E_nv\rVert^2$ and
     $S=\sum_{m=\max\{0,n_0-l\}}^{n_0-1}\lVert E_mv\rVert^2$, the martingale
     resolution $v=\sum_{n=0}^{N-1}E_nv$ and outside-window cancellation
@@ -1117,7 +1117,7 @@ linear maps on the same ambient space to compare their orthogonal projectors.
 
 \begin{proof}
     \leanok
-    \uses{thm:nachtergaele_c1_c3_full_range_energy_estimate, lem:quadratic_form_to_norm_bound}
+    \uses{thm:nachtergaele_c1_c3_full_range_energy_estimate,lem:quadratic_form_to_norm_bound}
     Let $\kappa$ denote the coefficient in
     (\ref{eq:nachtergaele_c1_c3_full_range_norm_gap}), and for an
     arbitrary $x$ let $w$ be the remainder after subtracting its orthogonal
@@ -2698,9 +2698,7 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
     \label{thm:parent_hamiltonian_gap_from_open_knabe_block}
     \lean{MPSTensor.hamiltonian_parentRingInteraction_gap_of_hamiltonian_parentChainInteraction_gap}
     \leanok
-    \uses{def:open_parent_hamiltonian_es, def:parent_hamiltonian, thm:cyclic_parent_local_sum,
-        thm:cyclic_parent_oriented_separation, thm:cyclic_knabe_block_open_parent_hamiltonian,
-        thm:finite_range_cyclic_knabe, lem:quadratic_form_to_norm_bound}
+    \uses{def:open_parent_hamiltonian_es,def:parent_hamiltonian,thm:cyclic_parent_local_sum,thm:cyclic_parent_oriented_separation,thm:cyclic_knabe_block_open_parent_hamiltonian,thm:finite_range_cyclic_knabe,lem:quadratic_form_to_norm_bound}
     Let $1\leq R\leq m$, put $W=m+R-1$, and suppose that
     \begin{align}
         \text{every nonzero eigenvalue of }H^{\mathrm{open}}_{W,R}(A)
@@ -2729,9 +2727,7 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
 
 \begin{proof}
     \leanok
-    \uses{thm:cyclic_parent_local_sum, thm:cyclic_parent_oriented_separation,
-        thm:cyclic_knabe_block_open_parent_hamiltonian, thm:finite_range_cyclic_knabe,
-        lem:quadratic_form_to_norm_bound}
+    \uses{thm:cyclic_parent_local_sum,thm:cyclic_parent_oriented_separation,thm:cyclic_knabe_block_open_parent_hamiltonian,thm:finite_range_cyclic_knabe,lem:quadratic_form_to_norm_bound}
     The gap (\ref{eq:open_knabe_block_norm_gap}) and positivity give
     $(H^{\mathrm{open}}_{W,R})^2\geq\gamma H^{\mathrm{open}}_{W,R}$ as a
     quadratic form.  Lemma~\cite[``Quadratic-form bound on fibers'']{QICLean2026Blueprint} gives

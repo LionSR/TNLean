@@ -42,8 +42,7 @@ amplification.
 
 \begin{lemma}[Coarse information outside a sublinear collar]
     \label{thm:peps_coarse_information}
-    \lean{TNLean.PEPS.Approximation.coarse_mutualInformation_le_square,
-        TNLean.PEPS.Approximation.coarse_mutualInformation_le_translated_square}
+    \lean{TNLean.PEPS.Approximation.coarse_mutualInformation_le_square}
     \leanok
     \uses{def:peps_box_union,def:polynomial_peps_model,thm:peps_coarse_information_of_collar,thm:area_law_sublinear_collar}
     In \cite[Proposition~3.1]{OpenAI2026PolynomialPEPS}, for every integer
@@ -52,12 +51,12 @@ amplification.
         I_\Omega(X:E) & \le C,
         \label{eq:peps_coarse_information}
     \end{align}
-    including for $X=\Lambda\cap T$, consistently open or closed rectangle sides, and after any common coordinate translation.
+    including for $X=\Lambda\cap T$, and for consistently open or closed rectangle sides.
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{def:area_law_collar_bound,thm:area_law_sublinear_collar,thm:peps_coarse_information_of_collar,thm:peps_coarse_information_square,lem:peps_box_union_of_intervals,lem:peps_box_union_template}
-    Lemma~\ref{lem:peps_box_union_of_intervals} shows that $T$ (or its pullback by a translation $d$) is a union of at most $N_0$ boxes, so combining Lemma~\ref{thm:peps_coarse_information_square} with Lemma~\ref{thm:area_law_sublinear_collar} (\cite[Proposition~9.6]{OpenAI2026AreaLaw}) at $D_0=13$ and $C_{\rm tpl}=24$ gives (\ref{eq:peps_coarse_information}).
+    Lemma~\ref{lem:peps_box_union_of_intervals} shows that $T$ is a union of at most $N_0$ boxes, so combining Lemma~\ref{thm:peps_coarse_information_square} with Lemma~\ref{thm:area_law_sublinear_collar} (\cite[Proposition~9.6]{OpenAI2026AreaLaw}) at $D_0=13$ and $C_{\rm tpl}=24$ gives (\ref{eq:peps_coarse_information}).
 \end{proof}
 
 \begin{lemma}[The coarse exponent is below one]
@@ -168,33 +167,3 @@ amplification.
     Combine Lemma~\ref{thm:area_law_transport_bound_explicit} with Lemma~\ref{thm:area_law_sublinear_collar_explicit} at $C_{\rm tpl}=24$.
 \end{proof}
 
-\begin{definition}[Closed-form coarse constants at range $R$]
-    \label{def:peps_closed_coarse_constants}
-    \lean{TNLean.PEPS.Approximation.coarseInformationConstantClosed,
-        TNLean.PEPS.Approximation.coarseInformationThresholdClosed}
-    \leanok
-    \uses{def:peps_closed_collar_constants,def:peps_collar_amplification_constants,def:peps_coarse_information_constants}
-    For $q,R,N_0\in\mathbb N$ and $J,\Delta,A_0\in\mathbb R$, with $C,N$ from Definition~\ref{def:peps_closed_collar_constants} and $C_a=C_a(q,R,J,\Delta,C)$, $N_a=N_a(q,R,J,\Delta,C)$ from Definition~\ref{def:peps_collar_amplification_constants}, define via (\ref{eq:peps_coarse_information_constants}):
-    \begin{align}
-        C_{\rm coarse}(q,R,J,\Delta) & := \max\{C_a,0\},                    &
-        u_0(q,R,J,\Delta,N_0,A_0)    & := u_0(24,N_0,A_0,N,C_a,N_a). \notag
-    \end{align}
-\end{definition}
-
-% Status: auxiliary result. Proposition 3.1 of the polynomial-PEPS source
-% asserts only that constants exist, on the original square at range one; that
-% statement is thm:peps_coarse_information_square.
-% Source: polynomial-PEPS 02-information.tex, Proposition 3.1, lines 91--145.
-% Revision: adc7f1241b42e322a6451854ab7e4b4c146bf78a.
-\begin{lemma}[Coarse information at range $R$ at closed-form constants]
-    \label{thm:peps_coarse_information_closed}
-    \lean{TNLean.PEPS.Approximation.coarse_mutualInformation_le_closed}
-    \leanok
-    \uses{def:peps_box_union,def:area_law_hamiltonian,def:peps_closed_coarse_constants}
-    For $q,R,N_0\in\mathbb N$ ($q\ge1$), $J\ge0$, $\Delta>0$, $A_0\in\mathbb R$, $u\ge u_0(q,R,J,\Delta,N_0,A_0)$, any unit ground vector $\Omega$ with gap $\Delta$ of an admissible range-$R$, bound-$J$ Hamiltonian on a finite induced domain $\Lambda$, any union $T$ of at most $N_0$ boxes with $\operatorname{diam}_\infty T\le A_0u$, any $X\subseteq\Lambda\cap T$, and any $E\subseteq\Lambda$ with $\operatorname{dist}_\infty(T,E)>u^{\beta_0}$, one has $I_\Omega(X:E)\le C_{\rm coarse}(q,R,J,\Delta)$ (extending \cite[Proposition~3.1]{OpenAI2026PolynomialPEPS} from $R=1$ to general $R$).
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:peps_coarse_information_of_collar_explicit,thm:peps_collar_closed,thm:peps_collar_amplification_bound}
-    Combine Lemma~\ref{thm:peps_collar_closed} (at $D_0=2R+11$) and Lemma~\ref{thm:peps_collar_amplification_bound} with Lemma~\ref{thm:peps_coarse_information_of_collar_explicit}.
-\end{proof}

@@ -45,7 +45,6 @@ characterizes the unique periodic ground state of the two-site parent
 Hamiltonian, and Lemma~\ref{thm:aklt_open_ground_space} identifies its
 four-dimensional open-boundary ground space.
 
-
 \begin{lemma}[Matrices of the singlet-bond AKLT tensor]\label{lem:aklt_review_matrices}
     \lean{MPSTensor.akltTensorRMP_zero, MPSTensor.akltTensorRMP_one,
         MPSTensor.akltTensorRMP_two}
@@ -299,7 +298,7 @@ four-dimensional open-boundary ground space.
 \begin{lemma}[The AKLT $\Z_2 \times \Z_2$ phase is non-trivial]\label{thm:aklt_nontrivial_spt}
     \lean{MPSTensor.aklt_isNontrivialSPT}
     \leanok
-    \uses{def:nontrivial_class, lem:aklt_comm_phase_neg_one}
+    \uses{def:nontrivial_class,lem:aklt_comm_phase_neg_one}
     The AKLT factor system (Lemma~\ref{thm:aklt_omega_cocycle}), built from the
     anticommuting gauges $i\sigma_y$ and $\sigma_z$
     (Lemma~\ref{thm:aklt_gauge_anticomm}), is not a coboundary: its commutator
@@ -681,7 +680,7 @@ four-dimensional open-boundary ground space.
         MPSTensor.akltVirtualSO3Rep_spinHalfCoverSO3,
         MPSTensor.continuous_akltVirtualSO3Rep}
     \leanok
-    \uses{def:projective_unitary_group, lem:su2_so3_covering}
+    \uses{def:projective_unitary_group,lem:su2_so3_covering}
     Because $\pi_2(-\Id_2) = 1 \in \mathrm{PU}(2)$, the covering map
     $\pi_2 : \mathrm{SU}(2) \to \mathrm{PU}(2)$ descends along the double cover
     (\ref{eq:aklt_su2_so3_exact}) of Lemma~\ref{lem:su2_so3_covering} to a
@@ -709,7 +708,7 @@ four-dimensional open-boundary ground space.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:su2_so3_surjective, lem:su2_so3_covering}
+    \uses{thm:su2_so3_surjective,lem:su2_so3_covering}
     Choose $U \in \mathrm{SU}(2)$ with $R(U) = R_0$ by
     Lemma~\ref{thm:su2_so3_surjective}. From the Pauli adjoint relation
     $U^\dagger \sigma_i U = \sum_{j=0}^2 R(U)_{ij}\,\sigma_j$, any

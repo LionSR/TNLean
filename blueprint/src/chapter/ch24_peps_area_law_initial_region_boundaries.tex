@@ -52,21 +52,6 @@ $k_0\ge 50{,}000{,}000$, with arbitrary valid residue choices.
     integer-translated line avoids $\mathbb Z^2$.
 \end{proof}
 
-\begin{lemma}[Initial open boundaries avoid the lattice]
-    \label{thm:area_law_initial_open_boundary_lattice}
-    \lean{TNLean.PEPS.AreaLaw.Geometry.initialOpenRegion_frontier_avoid_lattice}
-    \leanok
-    \uses{def:area_law_initial_open_regions,def:area_law_dyadic_origin}
-    Every initial identifier $i$ satisfies
-    $\partial\operatorname{int}(X_i^0)\cap\mathbb Z^2=\varnothing$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:area_law_initial_birth_boundary_lattice,def:area_law_initial_open_regions}
-    The inclusion
-    $\partial\operatorname{int}(X_i^0)\subseteq\partial X_i^0$
-    transfers the birth-boundary avoidance to the open region.
-\end{proof}
-
 \begin{lemma}[Closed and open membership agree at lattice points]
     \label{thm:area_law_initial_lattice_membership}
     \lean{TNLean.PEPS.AreaLaw.Geometry.initialBirthRegion_lattice_mem_iff_initialOpenRegion}

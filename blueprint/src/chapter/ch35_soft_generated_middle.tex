@@ -64,8 +64,7 @@ they assert neither a spectral gap nor an improving family.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:soft_hamiltonian_mpo_accuracy, lem:hermitian_trace_chain_approximation,
-        thm:actual_retained_interval_trace}
+    \uses{thm:soft_hamiltonian_mpo_accuracy,lem:hermitian_trace_chain_approximation,thm:actual_retained_interval_trace}
     Mask the original interaction family outside $[l,r)$, and apply the
     corrected heat-expansion construction to its soft replacement. Taking
     the Hermitian part doubles the virtual dimension without increasing
@@ -119,7 +118,6 @@ The interaction-label cutoff and energy normalization are the corrected
 ones in \cite{gap:alvv16_cluster_approximation}. The tensors may depend on
 the supplied middle energy estimate. No independence of that estimate,
 adaptive measurability or running-time conclusion is asserted.
-
 
 \subsection{Fixed tensors before the estimated middle energy}
 
