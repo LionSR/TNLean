@@ -147,15 +147,11 @@ resulting theorem establishes the reverse containment.\footnote{Formal theorem:
 \leanid{MPSTensor.IsLeftCanonicalBNTPresentation.rfp_hasParentHamiltonianGroundSpaceSpanning_basisDirectSum}.}
 
 The commutation clause is also proved for this multiplicity-one direct sum.
-The residual matrix entries form an orthonormal family on the disjoint union
-of the within-sector matrix spaces. The equal-sector virtual bond projector
-is the sum of the sector bond projectors, extended by zero across unequal
-sectors. Its adjacent placements commute sectorwise, and every mixed product
-vanishes by orthogonality of the canonical summand inclusions. Transport by
-the common physical isometry identifies this virtual projector with the
-canonical projector onto the direct sum's two-site space. Complementing and
-transporting the resulting three-site relation around the periodic chain
-gives pairwise commutation around the periodic chain.\footnote{Formal theorem:
+The residual tensors of the sectors form one isometry on the pairs of virtual
+indices within a sector, and the two-site ground space of the direct sum is the
+sum of the sector ground spaces. The commutation argument of
+Section~\ref{sec:cpsv16_nncph_forward} applies to this
+family.\footnote{Formal theorem:
 \leanid{MPSTensor.IsLeftCanonicalBNTPresentation.rfp_implies_nncph_basisDirectSum}.}
 
 Combining commutation with ground-space spanning gives the all-chain
@@ -169,6 +165,7 @@ Section~\ref{sec:cpsv16_nncph_general} carries this result and its converse from
 the multiplicity-one, unit-weight direct sum to every canonical-form tensor.
 
 \section{Forward implication and Appendix~\cpsvref{AppendixPure} structure}
+\label{sec:cpsv16_nncph_forward}
 
 The three-site $AX/XB$ support maps used in the forward
 RFP-to-NNCPH implication satisfy overlapping two-site commutation.\footnote{Formal
@@ -179,71 +176,52 @@ Ref.~\cite{Cirac2016MPDO_arXiv} belong to a separate
 Appendix~\cpsvref{AppendixLooseEnds} argument and are not invoked by the
 one-sentence proof of RFP $\Rightarrow$ NNCPH at source lines 1305--1307.
 
-The basic-vector coefficients define a physical isometry $U$ by
+Let $B_1,\ldots,B_g$ be tensors with structural forms
+$B_j^i=X_j\Lambda_jU_j^iX_j^{-1}$. A single normal tensor is the case $g=1$.
+Their residual tensors define a map $V$ from the span of the virtual pairs
+$(j,a,b)$ to the physical space, and the residual isometry equation of the source
+states that
 \begin{align}
-    (Uv)_i
-        &=\sum_{\alpha,\beta}
-        U^i_{\alpha,\beta}v_{\alpha,\beta},
-    \label{eq:cpsv16_nncph_ground_state_scope_physical_isometry_action}\\
-    U^*U
+    V_{i,(j,a,b)}
+        &=(U_j^i)_{a,b},
+    &
+    V^*V
         &=1.
-    \label{eq:cpsv16_nncph_ground_state_scope_physical_isometry_left_inverse}
+    \label{eq:cpsv16_nncph_ground_state_scope_physical_isometry}
 \end{align}
-These identities are recorded in the structural datum.\footnote{Formal
-declarations: \leanid{MPSTensor.AppendixBStructuralData.physicalIsometry} and
-\leanid{MPSTensor.AppendixBStructuralData.physicalIsometryLeftInverse_comp}.}
-For every length $L$, the tensor power and its conjugate coefficient map obey
+\footnote{Formal declarations:
+\leanid{MPSTensor.residualFamilyPhysicalIsometryMatrix} and
+\leanid{MPSTensor.IsResidualIsometryFamily.residualFamilyPhysicalIsometryMatrix_isometry}.}
+Let $w_{j,b}=\lambda_{j,b}/(\sum_c\lambda_{j,c}^2)^{1/2}$, and let $Q$ be the
+orthogonal projector onto the span of the vectors
 \begin{align}
-    U^{*\otimes L}U^{\otimes L}
-        &=1.
-    \label{eq:cpsv16_nncph_ground_state_scope_tensor_power_left_inverse}
+    \sum_b w_{j,b}\ket{j,a,b}\ket{j,b,c}.
+    \label{eq:cpsv16_nncph_ground_state_scope_bond_vectors}
 \end{align}
-\footnote{Formal declaration:
-\leanid{MPSTensor.AppendixBStructuralData.physicalIsometryTensorPowerLeftInverse_comp}.}
+\footnote{Formal definition: \leanid{MPSTensor.virtualBondProjector}.}
+The projector onto the sum of the two-site ground spaces is the image of
+$Q$:\footnote{Formal identity:
+\leanid{MPSTensor.coordinateRangeProjector_iSup_groundSpace_two}.}
+\begin{align}
+    P_{\sum_jG_2(B_j)}
+        &=(V\otimes V)\,Q\,(V\otimes V)^*.
+    \label{eq:cpsv16_nncph_ground_state_scope_support_projection}
+\end{align}
 
-Define the two-site bond insertion $I_\varphi$ by
-\begin{align}
-    (I_\varphi v)_{(a,b),(b',c)}
-        &=\delta_{b,b'}\lambda_b v_{a,c}.
-    \label{eq:cpsv16_nncph_ground_state_scope_bond_insertion}
-\end{align}
-Transport through $U^{\otimes2}$ gives
-\begin{align}
-    \operatorname{ran}(U^{\otimes2}I_\varphi)
-        &=G_2(A_{\mathrm{core}}).
-    \label{eq:cpsv16_nncph_ground_state_scope_two_site_range}
-\end{align}
-This range equality identifies the physical image with the two-site core
-subspace.\footnote{Formal equality:
-\leanid{MPSTensor.AppendixBStructuralData.twoSiteBasicEmbedding_range}.} The
-orthogonal projector $P_2$ onto this range\footnote{Formal projector:
-\leanid{MPSTensor.AppendixBStructuralData.twoSiteBasicSupportProjection}.}
-satisfies
-\begin{align}
-    P_2
-        &=1-q_2(A_{\mathrm{core}}).
-    \label{eq:cpsv16_nncph_ground_state_scope_support_projection_complement}
-\end{align}
-\footnote{Formal identity:
-\leanid{MPSTensor.AppendixBStructuralData.twoSiteBasicSupportProjection_eq_complement}.}
-
-The one-bond virtual projector and its adjacent placements are constructed
-explicitly.\footnote{Formal definitions:
-\leanid{MPSTensor.AppendixBStructuralData.virtualBondProjection},
-\leanid{MPSTensor.AppendixBStructuralData.leftVirtualBondProjection}, and
-\leanid{MPSTensor.AppendixBStructuralData.rightVirtualBondProjection}.}
-Transporting their commutation through $U^{\otimes3}$ gives commutation of the
-adjacent physical support projectors,\footnote{Formal commutation:
-\leanid{MPSTensor.AppendixBStructuralData.twoSiteBasicSupportProjection_commute_lifts}.}
-and hence commutation of the $AX$ and $XB$ placements of $q_2(A)$.\footnote{Formal
-relation:
+The two placements of $Q$ on three sites commute, because they act on different
+bonds.\footnote{Formal theorem:
+\leanid{MPSTensor.commute_appendixBPairMatrices_virtualBondProjector}.} Since
+$V^*V=1$, the two placements of the physical projector commute as well. The same
+holds for its complement, the parent interaction $q_2(A)$ of any tensor $A$ with
+$G_2(A)=\sum_jG_2(B_j)$.\footnote{Formal theorems:
+\leanid{MPSTensor.hasOverlappingTwoSiteCommutation_of_groundSpace_eq_iSup} and
 \leanid{MPSTensor.AppendixBStructuralData.hasOverlappingTwoSiteCommutation}.}
 
 The cyclic three-site restriction transports this commutator to every adjacent
-pair on every chain with $N>2$.\footnote{Formal declarations:
-\leanid{MPSTensor.parentRingInteraction_term_adjacent_twoSite_commute_of_threeSite_zero_one_commute}
-and \leanid{MPSTensor.AppendixBStructuralData.adjacent_twoSite_parentRingInteraction_terms_commute}.}
-The resulting nearest-neighbor commutation is verified.\footnote{Formal theorem:
+pair on every chain with $N>2$, and disjoint terms commute.\footnote{Formal
+theorems:
+\leanid{MPSTensor.parentRingInteraction_term_adjacent_twoSite_commute_of_threeSite_zero_one_commute},
+\leanid{MPSTensor.isNNCPH_of_hasOverlappingTwoSiteCommutation}, and
 \leanid{MPSTensor.AppendixBStructuralData.isNNCPH}.}
 
 The self-adjoint tripartite condition of Definition~D.2 for these tensors, which
@@ -285,8 +263,7 @@ space splits as the direct sum of the single-block chain spaces. The
 single-block injective periodic-chain theorem proves ground-space spanning for
 the direct sum.\footnote{Formal theorem:
 \leanid{MPSTensor.IsLeftCanonicalBNTPresentation.rfp_hasParentHamiltonianGroundSpaceSpanning_basisDirectSum}.}
-The independent residual-family bond-projector argument proves
-commutation,\footnote{Formal theorem:
+The argument of Section~\ref{sec:cpsv16_nncph_forward} proves commutation,\footnote{Formal theorem:
 \leanid{MPSTensor.IsLeftCanonicalBNTPresentation.rfp_implies_nncph_basisDirectSum}.} and
 their conjunction establishes the full ground-space condition.\footnote{Formal
 theorem:

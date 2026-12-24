@@ -102,44 +102,20 @@ their overlapping commutation.\footnote{Formal declarations:
 \leanid{MPSTensor.leftPairLift}, \leanid{MPSTensor.rightPairLift}, and
 \leanid{MPSTensor.HasOverlappingTwoSiteCommutation}.}
 
-The scalar pair-index relation defines the physical map\footnote{Formal
-declarations: \leanid{MPSTensor.AppendixBStructuralData.physicalIsometry} and
-\leanid{MPSTensor.AppendixBStructuralData.physicalIsometryLeftInverse_comp}.}
+For a tensor $A^i=X\Lambda U^iX^{-1}$, the residual tensor defines the physical
+map $(Uv)_i=\sum_{\alpha,\beta}U^i_{\alpha,\beta}v_{\alpha,\beta}$, and the scalar
+pair-index relation states that $U^*U=\Id$. The orthogonal projector onto the
+two-site ground space is
 \begin{align}
-    (Uv)_i
-        &=\sum_{\alpha,\beta}U^i_{\alpha,\beta}v_{\alpha,\beta},
-    \label{eq:cpsv16_parent_commuting_hamiltonian_scope_physical_map}\\
-    U^*U
-        &=\Id.
-    \label{eq:cpsv16_parent_commuting_hamiltonian_scope_physical_isometry}
+    P_{G_2(A)}
+        &=(U\otimes U)\,Q\,(U\otimes U)^*,
+    \label{eq:cpsv16_parent_commuting_hamiltonian_scope_two_site_projector}
 \end{align}
-For every $L$, the corresponding tensor-power maps satisfy\footnote{Formal
-declaration:
-\leanid{MPSTensor.AppendixBStructuralData.physicalIsometryTensorPowerLeftInverse_comp}.}
-\begin{align}
-    U^{*\otimes L}U^{\otimes L}
-        &=\Id.
-    \label{eq:cpsv16_parent_commuting_hamiltonian_scope_tensor_power_isometry}
-\end{align}
-
-On two sites, the inserted virtual bond is
-\begin{align}
-    (I_\varphi v)_{(a,b),(b',c)}
-        &=\delta_{b,b'}\lambda_bv_{a,c}.
-    \label{eq:cpsv16_parent_commuting_hamiltonian_scope_virtual_bond_embedding}
-\end{align}
-Its physical image satisfies\footnote{Formal theorem:
-\leanid{MPSTensor.AppendixBStructuralData.twoSiteBasicEmbedding_range}.}
-\begin{align}
-    \operatorname{ran}(U^{\otimes 2}I_\varphi)
-        &=G_2(A_{\mathrm{core}}).
-    \label{eq:cpsv16_parent_commuting_hamiltonian_scope_two_site_image}
-\end{align}
-The
-orthogonal projector onto this image\footnote{Formal projector:
-\leanid{MPSTensor.AppendixBStructuralData.twoSiteBasicSupportProjection}.} has
-complement equal to $q_2(A_{\mathrm{core}})$.\footnote{Formal identity:
-\leanid{MPSTensor.AppendixBStructuralData.twoSiteBasicSupportProjection_eq_complement}.}
+where $Q$ is the projector onto the normalized bond vector between the two sites,
+extended by the identity on the outer virtual indices.\footnote{Formal
+declarations: \leanid{MPSTensor.virtualBondProjector} and
+\leanid{MPSTensor.coordinateRangeProjector_iSup_groundSpace_two}, applied to a
+family with one member.}
 
 Complementary projectors commute under the same conditions.\footnote{Formal
 theorem: \leanid{MPSTensor.HasOverlappingTwoSiteCommutation.complement}.}
@@ -164,11 +140,11 @@ Definition~D.2 at source lines~2205--2218 of Ref.~\cite{Cirac2016MPDO_arXiv}.
 For the \cpsvref{AppendixPure} structural datum the placements of the canonical
 orthogonal projector $q_2(A)$ onto $G_2(A)^\perp$ commute, by the adjacent
 virtual-bond projectors and their isometric transport.\footnote{Formal theorems:
-\leanid{MPSTensor.AppendixBStructuralData.twoSiteBasicSupportProjection_commute_lifts}
+\leanid{MPSTensor.commute_appendixBPairMatrices_virtualBondProjector}
 and \leanid{MPSTensor.AppendixBStructuralData.hasOverlappingTwoSiteCommutation}.}
-The adjacent parent terms commute on every periodic chain of length
+The parent terms commute on every periodic chain of length
 $N>2$.\footnote{Formal theorem:
-\leanid{MPSTensor.AppendixBStructuralData.adjacent_twoSite_parentRingInteraction_terms_commute}.}
+\leanid{MPSTensor.AppendixBStructuralData.isNNCPH}.}
 
 For an injective tensor, the three-site intersection identity is\footnote{Formal
 theorem: \leanid{MPSTensor.groundSpace_three_eq_adjacent_twoSite_parent_kernels}.}
@@ -181,7 +157,7 @@ The \cpsvref{AppendixPure} datum therefore gives idempotence, commutation and th
 kernel intersection over any finite physical alphabet $\alpha$ without an
 external injectivity hypothesis.\footnote{Formal theorems:
 \leanid{MPSTensor.AppendixBStructuralData.isInjective} and
-\leanid{MPSTensor.AppendixBStructuralData.hasOverlappingTwoSiteCommutation_parentInteraction}.}
+\leanid{MPSTensor.AppendixBStructuralData.hasOverlappingTwoSiteCommutation}.}
 For a normal left-canonical RFP tensor, the structural decomposition is
 supplied directly.\footnote{Formal declarations:
 \leanid{MPSTensor.rfp_nt_structural} and
@@ -252,15 +228,14 @@ condition, as follows.\footnote{The resolution declarations live in
     structural decomposition $A^i=X\Lambda U^iX^{-1}$ over an arbitrary finite
     alphabet $\alpha$ is automatically one-site injective because the
     pair-index orthonormal family $\{U^i\}$ spans $M_D(\C)$ and $X,\Lambda$ are
-    invertible; identifying $\alpha$ with $\{0,\dots,|\alpha|-1\}$ transports
-    adjacent two-site commutation to arbitrary $\alpha$. Thus every
+    invertible, and its two adjacent two-site parent interactions commute. Thus every
     \cpsvref{AppendixPure} structural datum, every normal
     left-canonical RFP tensor, and---via the trace-preserving Perron
     gauge---every normal RFP tensor without gauge restriction satisfies the
     explicit self-adjoint tripartite commuting parent Hamiltonian condition for
     $P_{G_3(A)}$.\footnote{Formal theorems:
     \leanid{MPSTensor.AppendixBStructuralData.isInjective},
-    \leanid{MPSTensor.AppendixBStructuralData.hasOverlappingTwoSiteCommutation_parentInteraction},
+    \leanid{MPSTensor.AppendixBStructuralData.hasOverlappingTwoSiteCommutation},
     \leanid{MPSTensor.AppendixBStructuralData.hasCommutingParentHamiltonian},
     \leanid{MPSTensor.hasCommutingParentHamiltonian_threeSiteGroundSpaceProjection_of_rfp_leftCanonical},
     and \leanid{MPSTensor.hasCommutingParentHamiltonian_threeSiteGroundSpaceProjection_of_rfp}.}

@@ -1872,11 +1872,7 @@ public import TNLean.MPS.Preparation.Tree.SupportedPolarTree
 public import TNLean.MPS.Preparation.Tree.TreeFactorization
 public import TNLean.MPS.Preparation.Tree.UnequalMERA
 public import TNLean.MPS.RFP.AppendixBChainCommutation
-public import TNLean.MPS.RFP.AppendixBSupportProjectionCommutation
 public import TNLean.MPS.RFP.AppendixBTripartiteDecorrelation
-public import TNLean.MPS.RFP.AppendixBTwoSiteBasicSupport
-public import TNLean.MPS.RFP.AppendixBVirtualBondSupport
-public import TNLean.MPS.RFP.AppendixBVirtualPairCommutation
 public import TNLean.MPS.RFP.BNTWeightCounterexample
 public import TNLean.MPS.RFP.BellPairCIDObstruction
 public import TNLean.MPS.RFP.BoundaryClosure
@@ -1889,8 +1885,8 @@ public import TNLean.MPS.RFP.NNCPHMultiSector
 public import TNLean.MPS.RFP.PhaseOscillation
 public import TNLean.MPS.RFP.PurificationRepeatedCopies
 public import TNLean.MPS.RFP.ResidualFamilyCommutation
-public import TNLean.MPS.RFP.ResidualFamilySupport
 public import TNLean.MPS.RFP.ResidualWordSpan
+public import TNLean.MPS.RFP.VirtualBondProjector
 public import TNLean.MPS.RFP.ZCLCharacterization
 public import TNLean.MPS.Symmetry.ContinuousFamily.CompactMinimalClassStability
 public import TNLean.MPS.Symmetry.ContinuousFamily.GlobalVirtualGauge

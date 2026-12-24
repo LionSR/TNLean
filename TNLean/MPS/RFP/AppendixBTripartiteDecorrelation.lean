@@ -13,6 +13,7 @@ public import TNLean.MPS.ParentHamiltonian.Commuting.AppendixBStructuralData
 public import TNLean.MPS.ParentHamiltonian.Commuting.Defs
 public import TNLean.MPS.ParentHamiltonian.Commuting.LocalSupport
 import TNLean.MPS.RFP.AppendixBChainCommutation
+import TNLean.MPS.RFP.VirtualBondProjector
 import QICLean.Kraus.BlockingTransfer
 import TNLean.Algebra.InstanceShortcuts
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
@@ -502,7 +503,7 @@ theorem AppendixBStructuralData.hasCommutingParentHamiltonian
     ManyBody.HasCommutingParentHamiltonian ({0} : Finset (Fin 3)) {2}
       (threeSiteGroundSpaceProjection A) :=
   hasCommutingParentHamiltonian_threeSiteGroundSpaceProjection_of_overlapping
-    hStruct.isInjective hStruct.hasOverlappingTwoSiteCommutation_parentInteraction
+    hStruct.isInjective hStruct.hasOverlappingTwoSiteCommutation
 
 /-- Direct tripartite decorrelation of \(P_{G_3(A)}\) for any tensor with
 Appendix B structural data, via `ManyBody.hasCommutingParentHamiltonian_iff_isDecorrelated`.
@@ -517,7 +518,7 @@ theorem AppendixBStructuralData.isDecorrelated
         (ManyBody.tripartiteEquiv (fun _ : Fin 3 ↦ α) disjoint_zero_two_fin3)
         (threeSiteGroundSpaceProjection A)) :=
   isDecorrelated_threeSiteGroundSpaceProjection_of_overlapping
-    hStruct.isInjective hStruct.hasOverlappingTwoSiteCommutation_parentInteraction
+    hStruct.isInjective hStruct.hasOverlappingTwoSiteCommutation
 
 /-- Observable decorrelation in `α × (α × α)` coordinates for any tensor with
 Appendix B structural data.
@@ -545,7 +546,7 @@ theorem AppendixBStructuralData.inner_mpv_placeAt_zero_two_eq_zero
           ManyBody.placeAt (X := fun _ : Fin 3 ↦ α) 2 Ob)
         (WithLp.toLp 2 (mpv A : NSiteSpace α 3))⟫_ℂ = 0 :=
   inner_groundSpace_placeAt_zero_two_eq_zero_of_overlapping
-    hStruct.isInjective hStruct.hasOverlappingTwoSiteCommutation_parentInteraction Oa Ob
+    hStruct.isInjective hStruct.hasOverlappingTwoSiteCommutation Oa Ob
     (mpv_mem_groundSpace A 3) (mpv_mem_groundSpace A 3)
 
 /-- A normal left-canonical RFP tensor admits an explicit self-adjoint

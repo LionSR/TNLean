@@ -5,546 +5,74 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.RFP.ResidualFamilySupport
 public import TNLean.MPS.ParentHamiltonian.Commuting.Defs
-public import TNLean.MPS.RFP.AppendixBVirtualPairCommutation
-public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
+public import TNLean.MPS.RFP.VirtualBondProjector
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
 import TNLean.MPS.ParentHamiltonian.Commuting.LocalSupportTransport
-import TNLean.MPS.ParentHamiltonian.Commuting.OverlapReduction
-import TNLean.MPS.RFP.AppendixBSupportProjectionCommutation
+import TNLean.MPS.RFP.ResidualWordSpan
 
 /-!
-# Commutation for a residual-isometry family
+# Commuting parent interactions for a direct sum of distinct sectors
 
-This file constructs the equal-sector virtual bond projector for the disjoint
-union of the residual-pair spaces of a BNT family.  Its adjacent placements
-commute sectorwise, while mixed-sector products vanish by orthogonality of the
-canonical summand inclusions.  Transport by the common physical isometry then
-gives the adjacent commutation relation for the canonical two-site support of
-the multiplicity-one direct sum.
+The residual tensors of a renormalization fixed point with several distinct normal sectors form
+one isometry on the pairs of virtual indices within a sector. The two-site ground space of the
+direct sum is the sum of the sector ground spaces, so its nearest-neighbor parent interactions
+commute by `hasOverlappingTwoSiteCommutation_of_groundSpace_eq_iSup`.
 
-Source: arXiv:1606.00608, equations `III_CFI_RFP` and `eq:III_isometry`, lines
-543--555, equations (3.16)--(3.18), lines 549--578, and Appendix B, lines
-1305--1307.
+**Scope restriction (multiplicity-one distinct sectors):** the theorems treat the direct sum of
+the basis tensors, with one copy of each distinct sector. The parent interaction of a tensor with
+repeated copies and arbitrary weights is the same; see
+`docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`.
+
+Source: arXiv:1606.00608, equations `III_CFI_RFP` and `eq:III_isometry`, lines 543--555,
+equations (3.16)--(3.18), lines 549--578, and Appendix B, lines 1305--1307.
 -/
 
 @[expose] public section
 
-open scoped Matrix BigOperators Kronecker
+open scoped Matrix BigOperators
 
-namespace MPSTensor
+namespace MPSTensor.IsLeftCanonicalBNTPresentation
 
-variable {d r : ℕ} {dim : Fin r → ℕ}
+variable {d : ℕ} {P : SectorDecomposition (Fin d)}
 
-namespace ResidualFamilyAppendixBData
+/-- The sectors of a direct sum that is a renormalization fixed point have structural forms whose
+residual tensors together form one isometry.
 
-variable {B : (j : Fin r) → MPSTensor d (dim j)}
+Source: arXiv:1606.00608, equations `III_CFI_RFP` and `eq:III_isometry`, lines 543--555. -/
+theorem exists_appendixBStructuralData_isResidualIsometryFamily
+    (hCF : IsLeftCanonicalBNTPresentation P)
+    (hRFP : IsTransferIdempotent (directSumTensor P.basis)) :
+    ∃ h : (j : Fin P.basisCount) → AppendixBStructuralData (P.basis j),
+      IsResidualIsometryFamily fun j ↦ (h j).U := by
+  obtain ⟨X, Λ, U, hX, hΛ, _hTrace, hBasis, hU⟩ :=
+    hCF.exists_residualIsometryFamily_of_isTransferIdempotent_basisDirectSum hRFP
+  exact ⟨fun j ↦
+    { X := X j
+      Λ := fun k ↦ Real.sqrt (Λ j k)
+      U := U j
+      hX_det := hX j
+      hΛ_pos := fun k ↦ Real.sqrt_pos.2 (hΛ j k)
+      hU_pair := fun p q ↦ by
+        simpa [Prod.ext_iff] using hU.sum_star_mul_eq ⟨j, p⟩ ⟨j, q⟩
+      hA_eq := hBasis j }, hU⟩
 
-/-- The canonical inclusion of one sector's residual-pair space into the
-common disjoint union of residual-pair spaces.
+/-- The direct sum of the distinct sectors of a renormalization fixed point has commuting
+nearest-neighbor parent interactions on every periodic chain of length greater than two.
 
-Source: arXiv:1606.00608, equation `eq:III_isometry`, lines 549--554. -/
-noncomputable abbrev sectorPairInclusion
-    (j : Fin r) : Matrix (BlockEntryIndex dim) (Fin (dim j) × Fin (dim j)) ℂ :=
-  Matrix.sigmaBlockInclusion (fun k ↦ Fin (dim k) × Fin (dim k)) j
-
-/-- The rank-one bond projector of a sector, in its two residual-pair
-coordinates.
-
-Source: arXiv:1606.00608, equations (3.17)--(3.18), lines 564--578. -/
-noncomputable def sectorVirtualBondMatrix
-    (h : ResidualFamilyAppendixBData B) (j : Fin r) :
-    Matrix ((Fin (dim j) × Fin (dim j)) × (Fin (dim j) × Fin (dim j)))
-      ((Fin (dim j) × Fin (dim j)) × (Fin (dim j) × Fin (dim j))) ℂ :=
-  Matrix.reindex (finTwoArrowEquiv (Fin (dim j) × Fin (dim j)))
-    (finTwoArrowEquiv (Fin (dim j) × Fin (dim j)))
-    (LinearMap.toMatrix' (h.sector j).twoSiteVirtualBondProjection)
-
-/-- Extend one sector's virtual bond projector by zero to the common
-residual-pair square.
-
-Source: arXiv:1606.00608, equations (3.17)--(3.18), lines 564--578. -/
-noncomputable def embeddedSectorVirtualBondMatrix
-    (h : ResidualFamilyAppendixBData B) (j : Fin r) :
-    Matrix (BlockEntryIndex dim × BlockEntryIndex dim)
-      (BlockEntryIndex dim × BlockEntryIndex dim) ℂ :=
-  let E := sectorPairInclusion (dim := dim) j
-  ((E ⊗ₖ E) * h.sectorVirtualBondMatrix j) * (Eᴴ ⊗ₖ Eᴴ)
-
-/-- The equal-sector virtual bond projector on the common residual-pair
-space.  Cross-sector two-site pairs are absent from its range.
-
-Source: arXiv:1606.00608, equations `eq:III_isometry` and (3.17)--(3.18),
-lines 549--578. -/
-noncomputable def virtualBondMatrix
-    (h : ResidualFamilyAppendixBData B) :
-    Matrix (BlockEntryIndex dim × BlockEntryIndex dim)
-      (BlockEntryIndex dim × BlockEntryIndex dim) ℂ :=
-  ∑ j : Fin r, h.embeddedSectorVirtualBondMatrix j
-
-/-- The two adjacent placements of the equal-sector virtual bond projector
-commute.  The equal-sector terms are the single-sector Appendix B
-calculation; unequal-sector terms vanish by orthogonality of the canonical
-summand inclusions.
-
-Source: arXiv:1606.00608, equations `eq:III_isometry` and (3.17)--(3.18),
-lines 549--578. -/
-theorem virtualPairMatrices_comm
-    (h : ResidualFamilyAppendixBData B) :
-    appendixBLeftPairMatrix h.virtualBondMatrix *
-        appendixBRightPairMatrix h.virtualBondMatrix =
-      appendixBRightPairMatrix h.virtualBondMatrix *
-        appendixBLeftPairMatrix h.virtualBondMatrix := by
-  classical
-  rw [virtualBondMatrix, appendixBLeftPairMatrix_sum,
-    appendixBRightPairMatrix_sum, Finset.sum_mul, Finset.sum_mul]
-  apply Finset.sum_congr rfl
-  intro j _
-  rw [Finset.mul_sum, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro k _
-  by_cases hjk : j = k
-  · subst k
-    exact appendixB_transportedPairMatrices_comm
-      (sectorPairInclusion (dim := dim) j) (h.sectorVirtualBondMatrix j)
-      (Matrix.sigmaBlockInclusion_isometry
-        (fun k ↦ Fin (dim k) × Fin (dim k)) j)
-      (h.sector j).virtualPairMatrices_comm
-  · have horth :
-        (sectorPairInclusion (dim := dim) j)ᴴ *
-            sectorPairInclusion (dim := dim) k = 0 :=
-      Matrix.sigmaBlockInclusion_conjTranspose_mul_of_ne
-        (fun l ↦ Fin (dim l) × Fin (dim l)) hjk
-    simp only [embeddedSectorVirtualBondMatrix]
-    rw [appendixB_leftTransportedPairMatrix_mul_right_eq_zero_of_orthogonal
-      (sectorPairInclusion (dim := dim) j)
-      (sectorPairInclusion (dim := dim) k)
-      (h.sectorVirtualBondMatrix j) (h.sectorVirtualBondMatrix k) horth]
-    have h_reverse_product :
-        appendixBRightPairMatrix (h.embeddedSectorVirtualBondMatrix j) *
-            appendixBLeftPairMatrix (h.embeddedSectorVirtualBondMatrix k) = 0 := by
-      simp only [embeddedSectorVirtualBondMatrix]
-      exact appendixB_rightTransportedPairMatrix_mul_left_eq_zero_of_orthogonal
-        (sectorPairInclusion (dim := dim) j)
-        (sectorPairInclusion (dim := dim) k)
-        (h.sectorVirtualBondMatrix j) (h.sectorVirtualBondMatrix k) horth
-    simpa only [embeddedSectorVirtualBondMatrix] using h_reverse_product.symm
-
-/-- The common physical isometry belonging to simultaneous Appendix B data.
-
-Source: arXiv:1606.00608, equation `eq:III_isometry`, lines 549--554. -/
-noncomputable abbrev physicalIsometryMatrix
-    (h : ResidualFamilyAppendixBData B) :
-    Matrix (Fin d) (BlockEntryIndex dim) ℂ :=
-  residualFamilyPhysicalIsometryMatrix (fun j ↦ (h.sector j).U)
-
-/-- Restricting the common physical isometry to one canonical summand gives
-that sector's physical isometry.
-
-Source: arXiv:1606.00608, equation `eq:III_isometry`, lines 549--554. -/
-theorem physicalIsometryMatrix_mul_sectorPairInclusion
-    (h : ResidualFamilyAppendixBData B) (j : Fin r) :
-    h.physicalIsometryMatrix * sectorPairInclusion (dim := dim) j =
-      (h.sector j).physicalIsometryMatrix := by
-  classical
-  ext i p
-  simp [physicalIsometryMatrix, residualFamilyPhysicalIsometryMatrix,
-    sectorPairInclusion, Matrix.sigmaBlockInclusion, Matrix.mul_apply,
-    AppendixBStructuralData.physicalIsometryMatrix]
-
-/-- Distinct sectors have orthogonal one-site physical isometry ranges.
-
-Source: arXiv:1606.00608, equation `eq:III_isometry`, lines 549--554. -/
-theorem sectorPhysicalIsometryMatrix_orthogonal
-    (h : ResidualFamilyAppendixBData B) {j k : Fin r} (hjk : j ≠ k) :
-    (h.sector j).physicalIsometryMatrixᴴ *
-        (h.sector k).physicalIsometryMatrix = 0 := by
-  let V := h.physicalIsometryMatrix
-  let E := sectorPairInclusion (dim := dim) j
-  let F := sectorPairInclusion (dim := dim) k
-  have hVE : V * E = (h.sector j).physicalIsometryMatrix :=
-    h.physicalIsometryMatrix_mul_sectorPairInclusion j
-  have hVF : V * F = (h.sector k).physicalIsometryMatrix :=
-    h.physicalIsometryMatrix_mul_sectorPairInclusion k
-  have hV : Vᴴ * V = 1 :=
-    h.residual.residualFamilyPhysicalIsometryMatrix_isometry
-  have hEF : Eᴴ * F = 0 :=
-    Matrix.sigmaBlockInclusion_conjTranspose_mul_of_ne
-      (fun l ↦ Fin (dim l) × Fin (dim l)) hjk
-  rw [← hVE, ← hVF, Matrix.conjTranspose_mul]
-  rw [Matrix.mul_assoc Eᴴ Vᴴ (V * F)]
-  rw [← Matrix.mul_assoc Vᴴ V F]
-  rw [hV, Matrix.one_mul, hEF]
-
-/-- Transporting one embedded sector bond by the common physical isometry is
-the same as transporting it by that sector's physical isometry.
-
-Source: arXiv:1606.00608, equations `eq:III_isometry` and (3.16)--(3.18),
-lines 549--578. -/
-theorem transport_embeddedSectorVirtualBondMatrix
-    (h : ResidualFamilyAppendixBData B) (j : Fin r) :
-    ((h.physicalIsometryMatrix ⊗ₖ h.physicalIsometryMatrix) *
-        h.embeddedSectorVirtualBondMatrix j) *
-          (h.physicalIsometryMatrixᴴ ⊗ₖ h.physicalIsometryMatrixᴴ) =
-      (((h.sector j).physicalIsometryMatrix ⊗ₖ
-          (h.sector j).physicalIsometryMatrix) * h.sectorVirtualBondMatrix j) *
-        ((h.sector j).physicalIsometryMatrixᴴ ⊗ₖ
-          (h.sector j).physicalIsometryMatrixᴴ) := by
-  let V := h.physicalIsometryMatrix
-  let E := sectorPairInclusion (dim := dim) j
-  let U := (h.sector j).physicalIsometryMatrix
-  have hVE : V * E = U := h.physicalIsometryMatrix_mul_sectorPairInclusion j
-  have hEV : Eᴴ * Vᴴ = Uᴴ := by
-    simpa [Matrix.conjTranspose_mul] using congrArg Matrix.conjTranspose hVE
-  simp only [embeddedSectorVirtualBondMatrix, Matrix.mul_assoc]
-  rw [← Matrix.mul_assoc (V ⊗ₖ V) (E ⊗ₖ E)]
-  rw [← Matrix.mul_kronecker_mul, hVE]
-  rw [← Matrix.mul_kronecker_mul, hEV]
-
-/-- The matrix of a sector's canonical two-site support is its transported
-rank-one virtual bond matrix.
-
-Source: arXiv:1606.00608, equations (3.16)--(3.18), lines 549--578. -/
-theorem sectorSupportProjection_matrix
-    (h : ResidualFamilyAppendixBData B) (j : Fin r) :
-    Matrix.reindex (finTwoArrowEquiv (Fin d)) (finTwoArrowEquiv (Fin d))
-        (LinearMap.toMatrix' (h.sector j).twoSiteBasicSupportProjection) =
-      (((h.sector j).physicalIsometryMatrix ⊗ₖ
-          (h.sector j).physicalIsometryMatrix) * h.sectorVirtualBondMatrix j) *
-        ((h.sector j).physicalIsometryMatrixᴴ ⊗ₖ
-          (h.sector j).physicalIsometryMatrixᴴ) := by
-  rw [← (h.sector j).transportedTwoSiteBondProjection_eq_support]
-  exact (h.sector j).transportedTwoSiteBondProjection_matrix
-
-/-- Canonical two-site support projectors of distinct residual sectors have
-orthogonal ranges.
-
-Source: arXiv:1606.00608, equation `eq:III_isometry`, lines 549--554, and
-equations (3.16)--(3.18), lines 549--578. -/
-theorem sectorSupportProjection_mul_eq_zero
-    (h : ResidualFamilyAppendixBData B) {j k : Fin r} (hjk : j ≠ k) :
-    (h.sector j).twoSiteBasicSupportProjection *
-        (h.sector k).twoSiteBasicSupportProjection = 0 := by
-  apply LinearMap.toMatrix'.injective
-  apply (Matrix.reindexLinearEquiv ℂ ℂ (finTwoArrowEquiv (Fin d))
-    (finTwoArrowEquiv (Fin d))).injective
-  simp only [LinearMap.toMatrix'_mul, map_zero,
-    Matrix.coe_reindexLinearEquiv]
-  have horth := h.sectorPhysicalIsometryMatrix_orthogonal hjk
-  calc
-    Matrix.reindex (finTwoArrowEquiv (Fin d)) (finTwoArrowEquiv (Fin d))
-        (LinearMap.toMatrix' (h.sector j).twoSiteBasicSupportProjection *
-          LinearMap.toMatrix' (h.sector k).twoSiteBasicSupportProjection) =
-      Matrix.reindex (finTwoArrowEquiv (Fin d)) (finTwoArrowEquiv (Fin d))
-          (LinearMap.toMatrix' (h.sector j).twoSiteBasicSupportProjection) *
-        Matrix.reindex (finTwoArrowEquiv (Fin d)) (finTwoArrowEquiv (Fin d))
-          (LinearMap.toMatrix' (h.sector k).twoSiteBasicSupportProjection) := by
-      symm
-      exact Matrix.reindexLinearEquiv_mul ℂ ℂ
-        (finTwoArrowEquiv (Fin d)) (finTwoArrowEquiv (Fin d))
-        (finTwoArrowEquiv (Fin d)) _ _
-    _ = 0 := by
-      rw [h.sectorSupportProjection_matrix j, h.sectorSupportProjection_matrix k]
-      let U := (h.sector j).physicalIsometryMatrix
-      let V := (h.sector k).physicalIsometryMatrix
-      let Q := h.sectorVirtualBondMatrix j
-      let R := h.sectorVirtualBondMatrix k
-      have hkron : (Uᴴ ⊗ₖ Uᴴ) * (V ⊗ₖ V) = 0 := by
-        rw [← Matrix.mul_kronecker_mul]
-        change ((h.sector j).physicalIsometryMatrixᴴ *
-            (h.sector k).physicalIsometryMatrix) ⊗ₖ
-          ((h.sector j).physicalIsometryMatrixᴴ *
-            (h.sector k).physicalIsometryMatrix) = 0
-        rw [horth]
-        simp
-      change (((U ⊗ₖ U) * Q) * (Uᴴ ⊗ₖ Uᴴ)) *
-          (((V ⊗ₖ V) * R) * (Vᴴ ⊗ₖ Vᴴ)) = 0
-      calc
-        _ = (U ⊗ₖ U) * Q * ((Uᴴ ⊗ₖ Uᴴ) * (V ⊗ₖ V)) *
-            R * (Vᴴ ⊗ₖ Vᴴ) := by
-          simp only [Matrix.mul_assoc]
-        _ = 0 := by rw [hkron]; simp
-
-/-- The sum of the canonical two-site support projectors of the sectors.
-
-Source: arXiv:1606.00608, equations (3.16)--(3.18), lines 549--578. -/
-noncomputable def sectorSupportSum
-    (h : ResidualFamilyAppendixBData B) :
-    NSiteSpace (Fin d) 2 →ₗ[ℂ] NSiteSpace (Fin d) 2 :=
-  ∑ j : Fin r, (h.sector j).twoSiteBasicSupportProjection
-
-/-- The sector support sum is idempotent.
-
-Source: arXiv:1606.00608, equations (3.16)--(3.18), lines 549--578. -/
-theorem sectorSupportSum_idempotent
-    (h : ResidualFamilyAppendixBData B) :
-    h.sectorSupportSum * h.sectorSupportSum = h.sectorSupportSum := by
-  classical
-  rw [sectorSupportSum, Finset.sum_mul]
-  apply Finset.sum_congr rfl
-  intro j _
-  rw [Finset.mul_sum]
-  rw [Finset.sum_eq_single j]
-  · exact (h.sector j).twoSiteBasicSupportProjection_idempotent
-  · intro k _ hkj
-    exact h.sectorSupportProjection_mul_eq_zero hkj.symm
-  · simp
-
-/-- The range of the sector support sum is the linear sum of the sector
-two-site ground spaces.
-
-Source: arXiv:1606.00608, equations `III_CFI_RFP` and (3.17)--(3.18), lines
-543--578. -/
-theorem sectorSupportSum_range
-    (h : ResidualFamilyAppendixBData B) :
-    LinearMap.range h.sectorSupportSum =
-      ⨆ j : Fin r, groundSpace (B j) 2 := by
-  classical
-  apply le_antisymm
-  · rintro ψ ⟨v, rfl⟩
-    rw [sectorSupportSum, LinearMap.sum_apply]
-    apply Submodule.sum_mem
-    intro j _
-    apply Submodule.mem_iSup_of_mem j
-    rw [(h.sector j).groundSpace_eq_coreTensor]
-    change (h.sector j).twoSiteBasicSupportProjection v ∈
-      (h.sector j).twoSiteBasicSpace
-    rw [← (h.sector j).twoSiteBasicSupportProjection_range]
-    exact ⟨v, rfl⟩
-  · refine iSup_le fun j ↦ ?_
-    intro ψ hψ
-    rw [(h.sector j).groundSpace_eq_coreTensor] at hψ
-    have hψRange : ψ ∈ LinearMap.range
-        (h.sector j).twoSiteBasicSupportProjection := by
-      rw [(h.sector j).twoSiteBasicSupportProjection_range]
-      exact hψ
-    obtain ⟨v, rfl⟩ := hψRange
-    refine ⟨(h.sector j).twoSiteBasicSupportProjection v, ?_⟩
-    rw [sectorSupportSum, LinearMap.sum_apply, Finset.sum_eq_single j]
-    · exact LinearMap.congr_fun
-        (h.sector j).twoSiteBasicSupportProjection_idempotent v
-    · intro k _ hkj
-      have hzero := LinearMap.congr_fun
-        (h.sectorSupportProjection_mul_eq_zero hkj)
-        v
-      simpa only [mul_apply_eq_comp, LinearMap.zero_apply] using hzero
-    · simp
-
-/-- The canonical support of the direct sum is the sum of the mutually
-orthogonal sector supports.
-
-Source: arXiv:1606.00608, equations `III_CFI_RFP` and (3.16)--(3.18), lines
-543--578. -/
-theorem sectorSupportSum_eq_twoSiteBondSupportProjection
-    (h : ResidualFamilyAppendixBData B) :
-    h.sectorSupportSum = twoSiteBondSupportProjection B := by
-  classical
-  let P : Matrix (Cfg d 2) (Cfg d 2) ℂ :=
-    ∑ j : Fin r, Matrix.coordinateRangeProjector (groundSpace (h.sector j).coreTensor 2)
-  have hP : P.mulVecLin = h.sectorSupportSum := by
-    apply LinearMap.ext
-    intro v
-    simp [P, sectorSupportSum, AppendixBStructuralData.twoSiteBasicSupportProjection]
-  have hP_proj : IsStarProjection P := by
-    refine ⟨?_, ?_⟩
-    · apply Matrix.ext_iff_mulVec.2
-      intro v
-      have hidem := LinearMap.congr_fun h.sectorSupportSum_idempotent v
-      simpa [← hP, mul_apply_eq_comp, Matrix.mulVec_mulVec] using hidem
-    · rw [IsSelfAdjoint, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_sum]
-      exact Finset.sum_congr rfl fun j _ ↦ Matrix.coordinateRangeProjector_conjTranspose _
-  have hP_range : P.mulVecLin.range = groundSpace (directSumTensor B) 2 := by
-    rw [hP, h.sectorSupportSum_range, ← h.twoSiteBondEmbedding_range,
-      h.twoSiteBondEmbedding_range_eq_directSum_groundSpace]
-  have hEq := Matrix.eq_coordinateRangeProjector_of_range hP_proj
-    (groundSpace (directSumTensor B) 2) hP_range
-  rw [← hP, hEq]
-  rfl
-
-/-- Transporting the equal-sector virtual bond matrix through the common
-physical isometry gives the matrix of the canonical direct-sum support
-projector.
-
-Source: arXiv:1606.00608, equations `eq:III_isometry` and (3.16)--(3.18),
-lines 549--578. -/
-theorem transportedVirtualBondMatrix_eq_supportMatrix
-    (h : ResidualFamilyAppendixBData B) :
-    ((h.physicalIsometryMatrix ⊗ₖ h.physicalIsometryMatrix) *
-        h.virtualBondMatrix) *
-          (h.physicalIsometryMatrixᴴ ⊗ₖ h.physicalIsometryMatrixᴴ) =
-      Matrix.reindex (finTwoArrowEquiv (Fin d)) (finTwoArrowEquiv (Fin d))
-        (LinearMap.toMatrix' (twoSiteBondSupportProjection B)) := by
-  classical
-  rw [← h.sectorSupportSum_eq_twoSiteBondSupportProjection]
-  calc
-    _ = ∑ j : Fin r,
-        ((h.physicalIsometryMatrix ⊗ₖ h.physicalIsometryMatrix) *
-          h.embeddedSectorVirtualBondMatrix j) *
-            (h.physicalIsometryMatrixᴴ ⊗ₖ h.physicalIsometryMatrixᴴ) := by
-      simp [virtualBondMatrix, Matrix.mul_sum, Matrix.sum_mul]
-    _ = ∑ j : Fin r,
-        Matrix.reindex (finTwoArrowEquiv (Fin d)) (finTwoArrowEquiv (Fin d))
-          (LinearMap.toMatrix' (h.sector j).twoSiteBasicSupportProjection) := by
-      apply Finset.sum_congr rfl
-      intro j _
-      rw [h.transport_embeddedSectorVirtualBondMatrix j]
-      exact (h.sectorSupportProjection_matrix j).symm
-    _ = Matrix.reindex (finTwoArrowEquiv (Fin d)) (finTwoArrowEquiv (Fin d))
-        (LinearMap.toMatrix' h.sectorSupportSum) := by
-      ext x y
-      simp [sectorSupportSum, Matrix.reindex_apply, Matrix.submatrix_apply,
-        Matrix.sum_apply]
-
-/-- The two adjacent lifts of the canonical support projector of the
-multiplicity-one direct sum commute on three sites.
-
-Source: arXiv:1606.00608, equations `III_CFI_RFP` and `eq:III_isometry`, lines
-543--555, and Appendix B, lines 1305--1307. -/
-theorem twoSiteBondSupportProjection_commute_lifts
-    (h : ResidualFamilyAppendixBData B) :
-    leftPairLift (twoSiteBondSupportProjection B) *
-        rightPairLift (twoSiteBondSupportProjection B) =
-      rightPairLift (twoSiteBondSupportProjection B) *
-        leftPairLift (twoSiteBondSupportProjection B) := by
-  have hMatrix :
-      appendixBLeftPairMatrix (Matrix.reindex (finTwoArrowEquiv (Fin d))
-          (finTwoArrowEquiv (Fin d))
-          (LinearMap.toMatrix' (twoSiteBondSupportProjection B))) *
-        appendixBRightPairMatrix (Matrix.reindex (finTwoArrowEquiv (Fin d))
-          (finTwoArrowEquiv (Fin d))
-          (LinearMap.toMatrix' (twoSiteBondSupportProjection B))) =
-      appendixBRightPairMatrix (Matrix.reindex (finTwoArrowEquiv (Fin d))
-          (finTwoArrowEquiv (Fin d))
-          (LinearMap.toMatrix' (twoSiteBondSupportProjection B))) *
-        appendixBLeftPairMatrix (Matrix.reindex (finTwoArrowEquiv (Fin d))
-          (finTwoArrowEquiv (Fin d))
-          (LinearMap.toMatrix' (twoSiteBondSupportProjection B))) := by
-    rw [← h.transportedVirtualBondMatrix_eq_supportMatrix]
-    exact appendixB_transportedPairMatrices_comm h.physicalIsometryMatrix
-      h.virtualBondMatrix
-      h.residual.residualFamilyPhysicalIsometryMatrix_isometry
-      h.virtualPairMatrices_comm
-  apply LinearMap.toMatrix'.injective
-  simp only [LinearMap.toMatrix'_mul]
-  let e := finThreeArrowEquiv (Fin d)
-  apply (Matrix.reindexLinearEquiv ℂ ℂ e e).injective
-  simp only [Matrix.coe_reindexLinearEquiv]
-  calc
-    _ = Matrix.reindex e e
-          (LinearMap.toMatrix' (leftPairLift (twoSiteBondSupportProjection B))) *
-        Matrix.reindex e e
-          (LinearMap.toMatrix' (rightPairLift (twoSiteBondSupportProjection B))) := by
-      simpa only [Matrix.coe_reindexLinearEquiv] using
-        (Matrix.reindexLinearEquiv_mul ℂ ℂ e e e
-          (LinearMap.toMatrix' (leftPairLift (twoSiteBondSupportProjection B)))
-          (LinearMap.toMatrix'
-            (rightPairLift (twoSiteBondSupportProjection B)))).symm
-    _ = appendixBLeftPairMatrix (Matrix.reindex (finTwoArrowEquiv (Fin d))
-          (finTwoArrowEquiv (Fin d))
-          (LinearMap.toMatrix' (twoSiteBondSupportProjection B))) *
-        appendixBRightPairMatrix (Matrix.reindex (finTwoArrowEquiv (Fin d))
-          (finTwoArrowEquiv (Fin d))
-          (LinearMap.toMatrix' (twoSiteBondSupportProjection B))) := by
-      rw [leftPairLift_toMatrix_reindex, rightPairLift_toMatrix_reindex]
-    _ = _ := hMatrix
-    _ = Matrix.reindex e e
-          (LinearMap.toMatrix' (rightPairLift (twoSiteBondSupportProjection B))) *
-        Matrix.reindex e e
-          (LinearMap.toMatrix' (leftPairLift (twoSiteBondSupportProjection B))) := by
-      rw [leftPairLift_toMatrix_reindex, rightPairLift_toMatrix_reindex]
-    _ = _ := by
-      simpa only [Matrix.coe_reindexLinearEquiv] using
-        Matrix.reindexLinearEquiv_mul ℂ ℂ e e e
-          (LinearMap.toMatrix' (rightPairLift (twoSiteBondSupportProjection B)))
-          (LinearMap.toMatrix' (leftPairLift (twoSiteBondSupportProjection B)))
-
-/-- The canonical parent interaction of the multiplicity-one direct sum has
-commuting overlapping placements on three sites.
-
-Source: arXiv:1606.00608, Definition 3.9, lines 517--524, equations
-`III_CFI_RFP` and `eq:III_isometry`, lines 543--555, and Appendix B, lines
-1305--1307. -/
-theorem hasOverlappingTwoSiteCommutation
-    (h : ResidualFamilyAppendixBData B) :
-    HasOverlappingTwoSiteCommutation (α := Fin d)
-      (parentInteraction (directSumTensor B) 2)
-      (parentInteraction (directSumTensor B) 2) := by
-  let hSupport : HasOverlappingTwoSiteCommutation (α := Fin d)
-      (twoSiteBondSupportProjection B) (twoSiteBondSupportProjection B) :=
-    { left_idempotent := twoSiteBondSupportProjection_idempotent B
-      right_idempotent := twoSiteBondSupportProjection_idempotent B
-      commute_lifts := h.twoSiteBondSupportProjection_commute_lifts }
-  have hComplement := hSupport.complement
-  simpa [twoSiteBondSupportProjection_eq_complement] using hComplement
-
-/-- The first two translated parent interactions of the direct sum commute
-on the three-site chain.
-
-Source: arXiv:1606.00608, Definition 3.9, lines 517--524, Theorem 3.10, lines
-534--541, and Appendix B, lines 1305--1307. -/
-theorem term_two_three_zero_one_commute
-    (h : ResidualFamilyAppendixBData B) :
-    Matrix.toLin' ((parentRingInteraction (directSumTensor B) 2 3).term (0 : Fin 3)) *
-        Matrix.toLin' ((parentRingInteraction (directSumTensor B) 2 3).term (1 : Fin 3)) =
-      Matrix.toLin' ((parentRingInteraction (directSumTensor B) 2 3).term (1 : Fin 3)) *
-        Matrix.toLin' ((parentRingInteraction (directSumTensor B) 2 3).term (0 : Fin 3)) :=
-  term_two_three_zero_one_commute_of_overlapping_two_site_commutation
-    (directSumTensor B) h.hasOverlappingTwoSiteCommutation
-
-/-- The residual-family form gives adjacent two-site commutation on every
-periodic chain of length greater than two.
-
-Source: arXiv:1606.00608, Definition 3.9, lines 517--524, Theorem 3.10, lines
-534--541, and Appendix B, lines 1305--1307. -/
-theorem adjacent_twoSite_parentRingInteraction_terms_commute
-    (h : ResidualFamilyAppendixBData B) {N : ℕ} (hN : 2 < N) (i : Fin N) :
-    haveI : NeZero N := ⟨by omega⟩;
-    Matrix.toLin' ((parentRingInteraction (directSumTensor B) 2 N).term i) *
-        Matrix.toLin'
-          ((parentRingInteraction (directSumTensor B) 2 N).term (cyclicForwardSite i 1)) =
-      Matrix.toLin'
-          ((parentRingInteraction (directSumTensor B) 2 N).term (cyclicForwardSite i 1)) *
-        Matrix.toLin' ((parentRingInteraction (directSumTensor B) 2 N).term i) :=
-  parentRingInteraction_term_adjacent_twoSite_commute_of_threeSite_zero_one_commute
-    h.term_two_three_zero_one_commute (by omega) i
-
-/-- Simultaneous Appendix B data supplies the nearest-neighbor commuting
-parent Hamiltonian on every periodic chain of length greater than two.
-
-Source: arXiv:1606.00608, Definition 3.9, lines 517--524, Theorem 3.10, lines
-534--541, and Appendix B, lines 1305--1307. -/
-theorem isNNCPH
-    (h : ResidualFamilyAppendixBData B) {N : ℕ} (hN : 2 < N) :
-    IsNNCPH (directSumTensor B) N :=
-  isNNCPH_of_adjacent_twoSite_commute (le_of_lt hN)
-    (h.adjacent_twoSite_parentRingInteraction_terms_commute hN)
-
-end ResidualFamilyAppendixBData
-
-namespace IsLeftCanonicalBNTPresentation
-
-variable {P : SectorDecomposition (Fin d)}
-
-/-- A multiplicity-one direct sum of the distinct sectors of an RFP BNT
-canonical form has commuting nearest-neighbor parent interactions on every
-periodic chain of length greater than two.
-
-Source: arXiv:1606.00608, Definition 3.9, lines 517--524, Theorem 3.10, lines
-534--541, equations `III_CFI_RFP` and `eq:III_isometry`, lines 543--555, and
-Appendix B, lines 1305--1307.
-
-**Scope restriction (multiplicity-one distinct sectors):** the theorem treats
-the direct sum of the BNT basis tensors, with one copy of each distinct
-sector. The parent interaction of a tensor with repeated copies and arbitrary
-weights is the same; see `docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`. -/
+Source: arXiv:1606.00608, Definition 3.9, lines 517--524, Theorem 3.10, lines 534--541, and
+Appendix B, lines 1305--1307. -/
 theorem rfp_implies_nncph_basisDirectSum
     (hCF : IsLeftCanonicalBNTPresentation P)
     (hRFP : IsTransferIdempotent (directSumTensor P.basis))
     (N : ℕ) (hN : 2 < N) :
     IsNNCPH (directSumTensor P.basis) N := by
-  obtain ⟨h⟩ := hCF.exists_residualFamilyAppendixBData hRFP
-  exact h.isNNCPH hN
+  obtain ⟨h, hU⟩ := hCF.exists_appendixBStructuralData_isResidualIsometryFamily hRFP
+  have hground : groundSpace (directSumTensor P.basis) 2 = ⨆ j, groundSpace (P.basis j) 2 := by
+    rw [← toTensorFromBlocks_one_eq_directSumTensor P.basis]
+    exact groundSpace_toTensorFromBlocks_eq_iSup (fun _ ↦ 1) P.basis (by simp) 2
+  exact isNNCPH_of_hasOverlappingTwoSiteCommutation
+    (hasOverlappingTwoSiteCommutation_of_groundSpace_eq_iSup h
+      hU.residualFamilyPhysicalIsometryMatrix_isometry hground) hN
 
-end IsLeftCanonicalBNTPresentation
-
-end MPSTensor
+end MPSTensor.IsLeftCanonicalBNTPresentation
