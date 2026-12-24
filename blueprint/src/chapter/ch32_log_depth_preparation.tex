@@ -1026,8 +1026,12 @@ Chapter~\ref{ch:local_quantum_circuits}.
     \leanok
     \uses{thm:ldp_unitary_implementing_isometry, thm:ldp_sequential_factorization,
         lem:seqanc_staircase}
+    Prepare the entangled pairs between neighbouring blocks in constant depth, and
+    then apply the isometry of each block, in parallel, as a staircase of
+    bounded-size unitaries whose length is that of the block.
+
     The case $D=0$ is trivial. If $d\ge2$ then $D<d^D$. If $d\le1$ and
-    $D\ge1$, injectivity of the blocked tensor gives $D^2\le d^q$, which
+    $D\ge1$, injectivity of the blocked tensor gives $D^2\le d^{\ell_k}$, which
     forces $d=D=1$. In either case $D\le d^D$, so each bond index can be
     encoded in $D$ sites. Encode the two bond indices
     of a block in its first and last $D$ sites, and write $\ket{l,0,r}$ for the block with $l$ on the first $D$ sites, $r$
@@ -1050,12 +1054,12 @@ Chapter~\ref{ch:local_quantum_circuits}.
     On each block $k$, in parallel, a unitary $U_k$ with
     $U_k\ket{l,0,r}=V_{\ell_k}\ket{l,r}$ is applied, as in
     Lemma~\ref{thm:ldp_unitary_implementing_isometry}. SWAP
-    gates move the first $D$ sites next to the last ones in $O(q)$ gates.
+    gates move the first $D$ sites next to the last ones in $O(\ell_k)$ gates.
     By Lemma~\ref{thm:ldp_sequential_factorization}, $V_\ell$ is the ordered
     product of $\ell$ isometries, each from the bond space into the bond space
     and one site; each is extended to a unitary on the bond register of $2D$
     sites and one fresh site, and the register moves one site to the left at
-    each step, so the staircase consists of $q-2D$ unitaries on $2D+1$ sites
+    each step, so the staircase consists of $\ell_k-2D$ unitaries on $2D+1$ sites
     followed by one unitary on the first $2D$ sites
     \cite[paragraph ``The sequential-RG circuit'']{Malz2024Preparation}. Each
     of them has bounded depth by

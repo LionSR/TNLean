@@ -349,6 +349,11 @@ depth $O(q)$.
 \end{lemma}
 \begin{proof}
     \leanok
+    Cut the chain into blocks of length of order $\log(N/\varepsilon)$. On such
+    blocks the target is $\varepsilon$-close to a product of block isometries
+    applied to a superposition over sectors, and measurement prepares this state in
+    depth proportional to the block length. Shorter chains are prepared exactly.
+
     Use the unweighted direct sum of the $B_j$, of bond dimension
     $D'=\sum_j D_j$. Nonvanishing of the target implies $\beta(N)\ne0$, so set
     \[
