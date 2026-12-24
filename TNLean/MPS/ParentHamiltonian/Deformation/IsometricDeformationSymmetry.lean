@@ -62,53 +62,6 @@ theorem blockKron_commute {U Q : Matrix (Fin d) (Fin d) ℂ}
   rw [Module.End.mul_eq_comp, Module.End.mul_eq_comp]
   simp only [Matrix.toEuclideanLin, ← Matrix.toLpLin_mul_same, Matrix.piKronecker_mul, h.eq]
 
-/-- A unitary on-site action preserving the supplied local ground space commutes with the matrix
-of its canonical parent projection.
-Source: arXiv:1010.3732, lines 672--676; invariance of the local space is
-supplied explicitly where required. -/
-theorem toMatrix'_parentInteraction_commute_blockKron_of_invariant
-    (A : MPSTensor d D) (U : Matrix (Fin d) (Fin d) ℂ)
-    (hU : U ∈ Matrix.unitaryGroup (Fin d) ℂ) (L : ℕ)
-    (hInv : ((groundSpace A L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap).map
-        (Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin L ↦ U)) =
-      ((groundSpace A L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)) :
-    Commute (LinearMap.toMatrix' (parentInteraction A L))
-      (Matrix.piKronecker fun _ : Fin L ↦ U) := by
-  refine Commute.of_map (Matrix.toLpLinAlgEquiv 2).injective ?_
-  change Commute (Matrix.toEuclideanLin (LinearMap.toMatrix' (parentInteraction A L)))
-    (Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin L ↦ U))
-  rw [toEuclideanLin_toMatrix'_parentInteraction]
-  let T := Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin L ↦ U)
-  let G := ((groundSpace A L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)
-  have hadj : T.adjoint ∘ₗ T = 1 := by
-    apply LinearMap.ext
-    intro v
-    change T.adjoint (T v) = v
-    dsimp only [T]
-    have hU' : Uᴴ * U = 1 := (Matrix.mem_unitaryGroup_iff').mp hU
-    rw [← Matrix.toEuclideanLin_conjTranspose_eq_adjoint, Matrix.conjTranspose_piKronecker,
-      toEuclideanLin_blockKron_mul_apply, hU', Matrix.piKronecker_one]
-    simp [Matrix.toEuclideanLin, Matrix.toLpLin_one]
-  have hinner (x y : EuclideanSpace ℂ (Cfg d L)) : inner ℂ (T x) (T y) = inner ℂ x y := by
-    rw [← LinearMap.adjoint_inner_right, ← LinearMap.comp_apply, hadj, one_apply_eq_self]
-  let I := T.isometryOfInner hinner
-  have hG : G.map I.toLinearMap = G := by
-    simpa only [I, LinearMap.isometryOfInner_toLinearMap] using hInv
-  let : G.HasOrthogonalProjection := inferInstance
-  let : (G.map I.toLinearMap).HasOrthogonalProjection := by rw [hG]; infer_instance
-  have hproj (v : EuclideanSpace ℂ (Cfg d L)) :
-      T (G.starProjection v) = G.starProjection (T v) := by
-    have h := I.map_starProjection G v
-    have h' : I (G.starProjection v) = G.starProjection (I v) := by
-      simpa only [hG] using h
-    exact h'
-  apply LinearMap.ext
-  intro v
-  change (Gᗮ).starProjection (T v) = T ((Gᗮ).starProjection v)
-  rw [Submodule.starProjection_orthogonal]
-  simp only [sub_apply, ContinuousLinearMap.id_apply]
-  rw [map_sub, hproj]
-
 /-- A commuting physical rotation transports invariance of the local MPS space.
 Source: arXiv:1010.3732, lines 672--676; invariance of the local space is
 supplied explicitly where required. -/

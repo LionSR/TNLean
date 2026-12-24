@@ -129,3 +129,13 @@ The algebraic part now lives only in `CyclicBoundaryIntersection.lean`, the word
   `conjTranspose_mem_cyclicMatrixSubspace_of_cyclicBoundary`;
 * `groundSpace_succ_of_shift_mem`, now
   `PeriodicCyclicSpanData.groundSpace_eq_restriction_intersection`.
+
+## Repeated proofs reduced to one
+
+* `parentInteraction_matrix_commute_blockKron` repeated the proof of
+  `toMatrix'_parentInteraction_commute_blockKron_of_invariant` for one way of obtaining the
+  invariance of the ground space. It is now an application of it; the general statement moved to
+  `Deformation/ParentHamiltonianSymmetry.lean`.
+* The Euclidean form of the comparison between the coarse and the original open Hamiltonian is
+  `toEuclideanLin_hamiltonian_chainTranslates_blockedInteractionMatrix_comparison`; the kernel
+  comparison and the gap transport both derived it.

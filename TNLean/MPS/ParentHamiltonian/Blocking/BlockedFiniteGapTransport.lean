@@ -59,24 +59,11 @@ theorem hamiltonian_chainTranslates_gap_of_blocked_gap
       ((chainTranslates K N (blockedInteractionMatrix h L K)).hamiltonian) γ) :
     HasGapAboveKernel ((chainTranslates R (N * L) h).hamiltonian) (γ / (K * L + 1 - R : ℕ)) := by
   obtain ⟨hLower, hUpper⟩ :=
-    hamiltonian_chainTranslates_blockedInteractionMatrix_comparison h hh hKN hcover
-  have hLower' : Matrix.toEuclideanLin ((chainTranslates R (N * L) h).hamiltonian) ≤
-      Matrix.toEuclideanLin (Matrix.reindex (Kraus.blockConfigEquiv α N L)
-        (Kraus.blockConfigEquiv α N L)
-        ((chainTranslates K N (blockedInteractionMatrix h L K)).hamiltonian)) := by
-    rw [LinearMap.le_def, ← map_sub, Matrix.isPositive_toEuclideanLin_iff]
-    exact Matrix.le_iff.mp hLower
-  have hUpper' : Matrix.toEuclideanLin (Matrix.reindex (Kraus.blockConfigEquiv α N L)
-      (Kraus.blockConfigEquiv α N L)
-      ((chainTranslates K N (blockedInteractionMatrix h L K)).hamiltonian)) ≤
-      ((K * L + 1 - R : ℕ) : ℂ) •
-        Matrix.toEuclideanLin ((chainTranslates R (N * L) h).hamiltonian) := by
-    rw [← map_smul, LinearMap.le_def, ← map_sub, Matrix.isPositive_toEuclideanLin_iff]
-    exact Matrix.le_iff.mp hUpper
+    toEuclideanLin_hamiltonian_chainTranslates_blockedInteractionMatrix_comparison h hh hKN hcover
   have hQ := Matrix.isPositive_toEuclideanLin_iff.mpr
     (ManyBody.Interaction.posSemidef_hamiltonian_chainTranslates hh (N * L))
   have hP := LinearMap.nonneg_iff_isPositive.mp
-    ((LinearMap.nonneg_iff_isPositive.mpr hQ).trans hLower')
+    ((LinearMap.nonneg_iff_isPositive.mpr hQ).trans hLower)
   have hM : 0 < ((K * L + 1 - R : ℕ) : ℝ) := by
     have hL := NeZero.pos L
     exact_mod_cast (show 0 < K * L + 1 - R by omega)
@@ -87,8 +74,8 @@ theorem hamiltonian_chainTranslates_gap_of_blocked_gap
       ((chainTranslates K N (blockedInteractionMatrix h L K)).hamiltonian) μ).mp hμ)
   have hTransfer := hP.forall_hasEigenvalue_of_smul_le_of_le_smul hQ
     zero_lt_one hM hM
-    (by simpa only [Complex.ofReal_one, one_smul, Complex.ofReal_natCast] using hUpper')
-    (smul_le_smul_of_nonneg_left hLower'
+    (by simpa only [Complex.ofReal_one, one_smul, Complex.ofReal_natCast] using hUpper)
+    (smul_le_smul_of_nonneg_left hLower
       (show (0 : ℂ) ≤ ((K * L + 1 - R : ℕ) : ℝ) by exact_mod_cast hM.le)) hGap'
   simpa only [one_mul] using hTransfer
 
