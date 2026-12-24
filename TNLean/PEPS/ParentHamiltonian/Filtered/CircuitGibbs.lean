@@ -146,6 +146,7 @@ private theorem filtered_pairConfig (K : Matrix (V → Fin d) (V → Fin d) ℂ)
     · rfl
     · exact v.elim
 
+/-- The labels of the system sites and those of the ancillas. -/
 def pairEquiv : (V → Fin d) × (V → Fin d) ≃ Registers V Empty d where
   toFun p := pairConfig p.1 p.2
   invFun x := (fun v ↦ x (.inl (v, false)), fun v ↦ x (.inl (v, true)))
@@ -157,20 +158,18 @@ def pairEquiv : (V → Fin d) × (V → Fin d) ≃ Registers V Empty d where
     · rfl
     · exact v.elim
 
-/-- **Eq. (4) of arXiv:1508.00570v2 for the prepared state.** The marginal of the normalized
-filtered state on the system sites is the Gibbs state of `H = ∑ h_λ`. -/
-theorem systemMarginal_filteredState :
-    systemMarginal ((filters β Φ hΦ hc).filteredState (bellState V d)) =
-      density β Φ.hamiltonian := by
-  set K := localProduct (shifted Φ (fun j ↦ ‖Φ.term j‖)) β (shifted_commute Φ _ hc) with hK
+/-- The marginal of the normalized vector `(K ⊗ 1) |Bell⟩` on the system sites is
+`K Kᴴ / tr (K Kᴴ)`. -/
+theorem systemMarginal_normalize (K : Matrix (V → Fin d) (V → Fin d) ℂ) :
+    systemMarginal (((‖toEuclideanCLM (𝕜 := ℂ)
+        (placeAlong (X := fun _ : (V × Bool) ⊕ Empty ↦ Fin d) (systemSite V) K)
+          (bellState V d)‖⁻¹ : ℝ) : ℂ) • toEuclideanCLM (𝕜 := ℂ)
+        (placeAlong (X := fun _ : (V × Bool) ⊕ Empty ↦ Fin d) (systemSite V) K)
+          (bellState V d)) = (K * Kᴴ).trace⁻¹ • (K * Kᴴ) := by
   obtain ⟨c, hc0, h⟩ := filtered_pairConfig (V := V) K
-  set y := toEuclideanCLM (𝕜 := ℂ) ((filters β Φ hΦ hc).product Finset.univ) (bellState V d)
-    with hy
-  have hya : ∀ a b, y (pairConfig a b) = c * K a b := fun a b ↦ by
-    rw [← h, hy, filters_product]; rfl
-  have hKK : K * Kᴴ = exp ((-β) • (shifted Φ (fun j ↦ ‖Φ.term j‖)).hamiltonian) := by
-    rw [hK, localProduct_eq, ← marginal,
-      thermal_marginal β (Interaction.isHermitian_hamiltonian (shifted_hermitian Φ _ hΦ))]
+  set y := toEuclideanCLM (𝕜 := ℂ) (placeAlong (X := fun _ : (V × Bool) ⊕ Empty ↦ Fin d)
+    (systemSite V) K) (bellState V d) with hy
+  have hya : ∀ a b, y (pairConfig a b) = c * K a b := h
   have hm : ∀ a a', ∑ b, y (pairConfig a b) * star (y (pairConfig a' b)) =
       (c * star c) * (K * Kᴴ) a a' := fun a a' ↦ by
     simp only [hya, Matrix.mul_apply, conjTranspose_apply, star_mul', Finset.mul_sum]
@@ -183,7 +182,6 @@ theorem systemMarginal_filteredState :
     exact Finset.sum_congr rfl fun b _ ↦ by
       rw [Complex.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq]; rfl
   have hcc : c * star c ≠ 0 := mul_ne_zero hc0 (star_ne_zero.mpr hc0)
-  rw [← density_shift_terms Φ β (fun j ↦ ‖Φ.term j‖), density, ← hKK]
   ext a a'
   change ∑ b, (((‖y‖⁻¹ : ℝ) : ℂ) * y (pairConfig a b)) *
     star (((‖y‖⁻¹ : ℝ) : ℂ) * y (pairConfig a' b)) = (K * Kᴴ).trace⁻¹ * (K * Kᴴ) a a'
@@ -194,6 +192,20 @@ theorem systemMarginal_filteredState :
     push_cast; ring
   simp only [h1]
   rw [← Finset.mul_sum, hm, htr, _root_.mul_inv_rev, mul_assoc, inv_mul_cancel_left₀ hcc]
+
+/-- **Eq. (4) of arXiv:1508.00570v2 for the prepared state.** The marginal of the normalized
+filtered state on the system sites is the Gibbs state of `H = ∑ h_λ`. -/
+theorem systemMarginal_filteredState :
+    systemMarginal ((filters β Φ hΦ hc).filteredState (bellState V d)) =
+      density β Φ.hamiltonian := by
+  set K := localProduct (shifted Φ (fun j ↦ ‖Φ.term j‖)) β (shifted_commute Φ _ hc) with hK
+  have hKK : K * Kᴴ = exp ((-β) • (shifted Φ (fun j ↦ ‖Φ.term j‖)).hamiltonian) := by
+    rw [hK, localProduct_eq, ← marginal,
+      thermal_marginal β (Interaction.isHermitian_hamiltonian (shifted_hermitian Φ _ hΦ))]
+  rw [← density_shift_terms Φ β (fun j ↦ ‖Φ.term j‖), density, ← hKK]
+  refine Eq.trans ?_ (systemMarginal_normalize K)
+  rw [← filters_product hΦ hc]
+  rfl
 
 end Filters
 

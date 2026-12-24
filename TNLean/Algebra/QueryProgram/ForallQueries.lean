@@ -18,12 +18,12 @@ number of queries with a weighted cost, and iterates a program over a finite fam
 
 ## Main definitions
 
-* `TNLean.MPS.AreaLaw.ForallQueries`: every query issued along the execution has a property.
-* `TNLean.MPS.AreaLaw.unionOver`: the union of the results of a program over a list.
+* `TNLean.ForallQueries`: every query issued along the execution has a property.
+* `TNLean.unionOver`: the union of the results of a program over a list.
 
 ## Main results
 
-* `TNLean.MPS.AreaLaw.countQueries_le_cost`, `TNLean.MPS.AreaLaw.cost_le_countQueries_mul_max`:
+* `TNLean.countQueries_le_cost`, `TNLean.cost_le_countQueries_mul_max`:
   the number of queries against the cost, when each query costs at least one, or at most `M`.
 -/
 
@@ -31,7 +31,7 @@ number of queries with a weighted cost, and iterates a program over a finite fam
 
 open Cslib
 
-namespace TNLean.MPS.AreaLaw
+namespace TNLean
 
 variable {Q : Type → Type} {α β : Type}
 
@@ -139,6 +139,21 @@ theorem cost_unionOver {T : Type} [AddCommMonoid T] (oracle : {ι : Type} → Q 
     simp only [unionOver_cons, FreeM.cost_bind, FreeM.cost_pure, add_zero, ih, List.map_cons,
       List.sum_cons]
 
+/-- A bound for the number of queries of the iteration. -/
+theorem countQueries_unionOver_le (oracle : {ι : Type} → Q ι → ι) (f : α → FreeM Q (Finset β))
+    {c : ℕ} (l : List α)
+    (h : ∀ a ∈ l, FreeM.countQueries oracle (f a) ≤ c) :
+    FreeM.countQueries oracle (unionOver l f) ≤ l.length * c := by
+  induction l with
+  | nil => simp
+  | cons x l ih =>
+    simp only [unionOver_cons, FreeM.countQueries_bind, FreeM.countQueries_pure,
+      List.length_cons]
+    have h1 := h x List.mem_cons_self
+    have h2 := ih fun a ha ↦ h a (List.mem_cons_of_mem _ ha)
+    rw [Nat.add_mul, one_mul]
+    omega
+
 /-- A predicate holds on every query of the iteration iff it holds at every list element. -/
 theorem forallQueries_unionOver (oracle : {ι : Type} → Q ι → ι) (P : {ι : Type} → Q ι → Prop)
     (l : List α) (f : α → FreeM Q (Finset β)) :
@@ -149,4 +164,4 @@ theorem forallQueries_unionOver (oracle : {ι : Type} → Q ι → ι) (P : {ι 
     simp only [unionOver_cons, forallQueries_bind, forallQueries_pure, and_true, ih,
       List.mem_cons, forall_eq_or_imp]
 
-end TNLean.MPS.AreaLaw
+end TNLean

@@ -14,6 +14,8 @@ public import TNLean.Algebra.InstanceShortcuts
 public import TNLean.Algebra.IrreducibleIntertwiner
 public import TNLean.Algebra.IsingCrossingCoefficients
 public import TNLean.Algebra.OrthogonalSectors
+public import TNLean.Algebra.QueryProgram.ForallQueries
+public import TNLean.Algebra.QueryProgram.MatrixProgram
 public import TNLean.Algebra.RegionTensorCoordinates
 public import TNLean.MPS.AreaLaw.Approximation.MPSApproximation
 public import TNLean.MPS.AreaLaw.Approximation.StripApproximation
@@ -315,7 +317,6 @@ public import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.RenyiBootstr
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.SchmidtTailMPS
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.SourceConsequences
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.Window
-public import TNLean.MPS.AreaLaw.QueryProgram.ForallQueries
 public import TNLean.MPS.AreaLaw.Spectral.TwoWindowPolynomialCutRank
 public import TNLean.MPS.AreaLaw.Spectral.TwoWindowPolynomialRank
 public import TNLean.MPS.AreaLaw.SweepPreparation.BandDissolution
@@ -3247,11 +3248,14 @@ public import TNLean.PEPS.ParentHamiltonian.Filtered.CircuitCost
 public import TNLean.PEPS.ParentHamiltonian.Filtered.CircuitGibbs
 public import TNLean.PEPS.ParentHamiltonian.Filtered.CircuitInjective
 public import TNLean.PEPS.ParentHamiltonian.Filtered.CircuitPreparation
+public import TNLean.PEPS.ParentHamiltonian.Filtered.ClusterProgram
+public import TNLean.PEPS.ParentHamiltonian.Filtered.Computation
 public import TNLean.PEPS.ParentHamiltonian.Filtered.GroundSpace
 public import TNLean.PEPS.ParentHamiltonian.Filtered.HighTemperature
 public import TNLean.PEPS.ParentHamiltonian.Filtered.InjectiveConstraints
 public import TNLean.PEPS.ParentHamiltonian.Filtered.Interpolation
 public import TNLean.PEPS.ParentHamiltonian.Filtered.Local
+public import TNLean.PEPS.ParentHamiltonian.Filtered.NonCommuting
 public import TNLean.PEPS.ParentHamiltonian.Filtered.StageCircuit
 public import TNLean.PEPS.ParentHamiltonian.Filtered.StageRegion
 public import TNLean.PEPS.ParentHamiltonian.Filtered.StagedPath
@@ -3278,6 +3282,8 @@ public import TNLean.PEPS.ParentHamiltonian.Injective.VertexImageGroundSpace
 public import TNLean.PEPS.ParentHamiltonian.Injective.VertexInverseRegionSlice
 public import TNLean.PEPS.ParentHamiltonian.Injective.VertexVirtualParentTransport
 public import TNLean.PEPS.ParentHamiltonian.Injective.VirtualBondGroundSpace
+public import TNLean.PEPS.ParentHamiltonian.MarkovAdiabatic
+public import TNLean.PEPS.ParentHamiltonian.MarkovMixing
 public import TNLean.PEPS.ParentHamiltonian.Placement.ProductSiteProjectorCommutation
 public import TNLean.PEPS.ParentHamiltonian.Reblocking.MultiplicityRegularOpenRectangle
 public import TNLean.PEPS.ParentHamiltonian.Reblocking.MultiplicityRegularTwoByTwoGeometries
