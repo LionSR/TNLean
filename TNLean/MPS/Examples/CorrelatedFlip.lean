@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.CorrelatedFlip.Correlations
 public import TNLean.MPS.Examples.CorrelatedFlip.Entropy
+public import TNLean.MPS.Examples.CorrelatedFlip.EntropyArithmetic
 public import TNLean.MPS.Examples.CorrelatedFlip.FlipWeights
 public import TNLean.MPS.Examples.CorrelatedFlip.Operator
 public import TNLean.MPS.Examples.CorrelatedFlip.Spectrum
@@ -15,17 +15,14 @@ public import TNLean.MPS.Examples.CorrelatedFlip.Spectrum
 # The correlated flip density operator
 
 The density operator of CPSV16 Example 4.10 (arXiv:1606.00608, lines 897–905): a ring of Bell
-pairs, one on each bond, whose spins are flipped independently with probability `p`.
-
-**Local fix (left-right correlated flip, exception `p = 1`):** the printed channel repeats the
-left-qubit label at lines 901–902; the modules flip the left and right qubits of the same spin, as
-the Bell-pair network and the entropies printed at line 904 require. The operator has zero
-correlation length for every `p`, and on four spins `I₁ < I₂` if and only if `p ∉ {0, 1/2, 1}`; the
-source omits the exception `p = 1`. See
+pairs, one on each bond, to which an independent correlated bit flip of probability one quarter
+is applied at every spin. **Local fix (left-right correlated flip):** the printed channel repeats
+the left-qubit label at lines 901–902; the modules flip the left and right qubits of the same
+spin, as the Bell-pair network and the entropies printed at line 904 require. The four-site
+state is a mixture of orthonormal products of Bell states, whose exact spectra and entropies on
+the ring of four sites show that the operator has zero correlation length but does not
+saturate the area law, at `p = 1/4` only; see
 `docs/paper-gaps/cpsv16_examples_4_10_4_11_entropy.tex`.
-
-The same tensor shows that correlation functions of a tensor with zero correlation length can
-depend on the length of the ring.
 
 ## General theorems instantiated
 

@@ -99,9 +99,8 @@ for MPDO correlations at lines 740--742, including adjacent marked sites.
 **Scope restriction (positive varied wrapping gaps):** Idempotence identifies
 every positive power of $\mathcal T_M$, but does not identify
 $\mathcal T_M^0=1$ with $\mathcal T_M$. Hence the theorem does not compare a
-zero wrapping gap with a positive one, and that comparison is false in general:
-see `MPOTensor.CPSVExample410Operator.exists_isPhysicalTraceIdempotent_correlation_ne`
-and `docs/paper-gaps/cpsv16_mpdo_zcl_correlation_length_boundary.tex`. -/
+zero wrapping gap with a positive one. This boundary is documented in
+`docs/paper-gaps/cpsv16_mpdo_zcl_correlation_length_boundary.tex`. -/
 theorem periodicTwoPointCorrelation_positiveWrapGaps_independent
     (M : MPOTensor d D) (hZCL : IsPhysicalTraceIdempotent M)
     (O₁ O₂ : Matrix (Fin d) (Fin d) ℂ)
@@ -131,8 +130,9 @@ discussion at lines 433--500.
 **Scope restriction (positive gaps varied in the distance comparison):**
 Positivity of all four gaps is the exact boundary of this distance-comparison
 argument: idempotence identifies every positive power of $\mathcal T_M$, but
-does not identify $\mathcal T_M^0=1$ with $\mathcal T_M$, and the comparison with
-a zero gap is false in general. See
+does not identify $\mathcal T_M^0=1$ with $\mathcal T_M$. The unrestricted
+source/CID reading involving a zero complementary gap is not claimed. This
+boundary is documented in
 `docs/paper-gaps/cpsv16_mpdo_zcl_correlation_length_boundary.tex`. -/
 theorem periodicTwoPointCorrelation_positiveGaps_independent
     (M : MPOTensor d D) (hZCL : IsPhysicalTraceIdempotent M)
