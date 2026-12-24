@@ -3305,13 +3305,17 @@ import TNLean.PEPS.Injectivity.TorusSector.TorusProjectorExtraction
 import TNLean.PEPS.ParentHamiltonian.Cycle.CycleGroundSpace
 import TNLean.PEPS.ParentHamiltonian.Cycle.CycleParentGroundSpace
 import TNLean.PEPS.ParentHamiltonian.Cycle.CyclePhysicalDeformation
+import TNLean.PEPS.ParentHamiltonian.DetailedBalance
 import TNLean.PEPS.ParentHamiltonian.Filtered.AdiabaticPreparation
 import TNLean.PEPS.ParentHamiltonian.Filtered.Bell
 import TNLean.PEPS.ParentHamiltonian.Filtered.BellPreparation
 import TNLean.PEPS.ParentHamiltonian.Filtered.CircuitBell
 import TNLean.PEPS.ParentHamiltonian.Filtered.CircuitCost
+import TNLean.PEPS.ParentHamiltonian.Filtered.CircuitGibbs
+import TNLean.PEPS.ParentHamiltonian.Filtered.CircuitInjective
 import TNLean.PEPS.ParentHamiltonian.Filtered.CircuitPreparation
 import TNLean.PEPS.ParentHamiltonian.Filtered.GroundSpace
+import TNLean.PEPS.ParentHamiltonian.Filtered.InjectiveConstraints
 import TNLean.PEPS.ParentHamiltonian.Filtered.Interpolation
 import TNLean.PEPS.ParentHamiltonian.Filtered.Local
 import TNLean.PEPS.ParentHamiltonian.Filtered.StageCircuit
