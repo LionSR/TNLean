@@ -171,7 +171,7 @@ public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.DGMixedEntr
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.DGOrthonormalMPSBasis
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.DGSampleOnceParameters
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.FactorDMacroStep
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.FrustrationFreeLargeGap
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.GapAtMostTwo
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.IndependentPhysicalDGPower
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.InterleavedFilterParameters
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.LargeGapComparison

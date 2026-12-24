@@ -31,15 +31,9 @@ Applies to `exists_physical_dg_normalized_approximation_of_independent_scales`,
 `exists_physical_dg_normalized_isOpenMPS_approximation`,
 `exists_physical_dg_designated_isOpenMPS_approximation`.
 
-**Scope restriction (gap dependence):** The bounds use `min gamma 1`.
-For `0 < gamma ≤ 1` this is the printed quantitative dependence; for larger
-gaps it costs the factor `max gamma 1 ≤ 1 + log r / log q` in the exponent,
-as proved in `TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.LargeGapComparison` and
-recorded in `docs/paper-gaps/alvv16_approximation_parameters.tex`. Applies to
-`exists_physical_dg_normalized_approximation_of_independent_scales`,
-`exists_physical_dg_interval_normalized_approximation`,
-`exists_physical_dg_normalized_isOpenMPS_approximation`,
-`exists_physical_dg_designated_isOpenMPS_approximation`.
+The bounds use the capped gap `min gamma 1`. Every such chain has `gamma ≤ 2`, so the uncapped
+forms follow up to a universal constant; see
+`TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.LargeGapComparison`.
 
 The distinct spectral values express Assumption (DG) of the source,
 lines 275–279, which requires a second smallest eigenvalue.

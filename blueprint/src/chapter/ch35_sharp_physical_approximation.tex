@@ -188,9 +188,9 @@
         \label{eq:physical_sharp_log_rank}
     \end{align}
     Taking $J$ to be a prefix gives the fixed-cut conclusion of
-    \cite[Theorem~4.9]{Arad2016RigorousRG} for $0<\gamma\le1$,
-    with explicit logarithmic factors.
-    For larger supplied gaps, this assertion uses $g=1$.
+    \cite[Theorem~4.9]{Arad2016RigorousRG} with the capped gap $g$ and
+    explicit logarithmic factors; Section~\ref{sec:physical_dg_large_gap}
+    replaces $g$ by $\gamma$.
     The normalization and the independent parameter choice are recorded in
     \cite{gap:alvv16_approximation_parameters}.
 \end{lemma}
@@ -228,9 +228,9 @@
     $|\langle\Phi,\psi\rangle|\ge1-\delta$ and
     $\|\Phi-\psi\|^2\le\delta/2$.
     This gives the global approximation conclusion of
-    \cite[Theorem~4.9]{Arad2016RigorousRG} for $0<\gamma\le1$, with
-    explicit logarithmic factors. The capped gap for larger supplied gaps
-    is as described in \cite{gap:alvv16_approximation_parameters}.
+    \cite[Theorem~4.9]{Arad2016RigorousRG} with the capped gap $g$ and
+    explicit logarithmic factors; Section~\ref{sec:physical_dg_large_gap}
+    replaces $g$ by $\gamma$.
 \end{theorem}
 \begin{proof}
     \leanok
@@ -294,9 +294,8 @@
     $\|\Phi-\psi\|^2\le\delta/2$, and
     $\tfrac12\|\ketbra{\Phi}{\Phi}-\ketbra{\psi}{\psi}\|_1\le\delta$.
     This supplies the simultaneous fixed-cut and global matrix product
-    witness reading of \cite[Theorem~4.9]{Arad2016RigorousRG} for
-    $0<\gamma\le1$; the capped gap for larger supplied gaps is recorded in
-    \cite{gap:alvv16_approximation_parameters}.
+    witness reading of \cite[Theorem~4.9]{Arad2016RigorousRG} with the capped
+    gap $g$; Section~\ref{sec:physical_dg_large_gap} replaces $g$ by $\gamma$.
 \end{theorem}
 \begin{proof}
     \leanok
@@ -332,11 +331,11 @@
 \label{sec:physical_dg_large_gap}
 
 The estimates above use the capped gap $g=\min(\gamma,1)$. The local
-normalization $0\le h_i\le\Id$ does not force $\gamma\le1$, but it bounds
-the gap by the logarithm of the ground-space dimension. This compares the
-capped estimates with the uncapped exponent printed in
-\cite[Theorem~4.9]{Arad2016RigorousRG}; see
-\cite{gap:alvv16_approximation_parameters}.
+normalization $0\le h_i\le\Id$ does not force $\gamma\le1$, but it does force
+$\gamma\le2$ (Theorem~\ref{thm:physical_dg_gap_le_two}), so the uncapped
+estimates of \cite[Theorem~4.9]{Arad2016RigorousRG} hold with other universal
+constants. A second argument bounds the gap in terms of the ground-space
+dimension and gives $\gamma\le1$ when that dimension is smaller than $q$.
 
 \begin{lemma}[A product subspace below a gap]
     \label{lem:physical_dg_quadratic_window}
@@ -398,174 +397,90 @@ capped estimates with the uncapped exponent printed in
     Taking $m=\lceil\gamma\rceil-1$ gives the logarithmic bound.
 \end{proof}
 
-\begin{lemma}[The capped estimates with the uncapped gap]
-    \label{thm:physical_dg_uncapped_approximation}
-    \lean{TNLean.MPS.AreaLaw.log_one_div_min_one_nonneg,
-        TNLean.MPS.AreaLaw.one_le_dg_log_param,
-        TNLean.MPS.AreaLaw.ALVV.capped_exponent_le_max_mul,
-        TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_interval_normalized_approximation_uncapped,
-        TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_normalized_isOpenMPS_approximation_uncapped}
+\begin{lemma}[Spectral values on complementary regions add]
+    \label{lem:spectral_values_add_disjoint_regions}
+    \lean{TNLean.MPS.AreaLaw.add_mem_spectrum_of_disjoint_supports}
     \leanok
-    \uses{thm:physical_dg_gap_upper_bound,thm:physical_dg_interval_normalized_approximation,thm:physical_dg_normalized_mps_approximation}
-    In the setting of Lemma~\ref{thm:physical_dg_interval_normalized_approximation}
-    and Theorem~\ref{thm:physical_dg_normalized_mps_approximation}, the bounds hold
-    with $u^3/g+g^{-1/4}a^{3/4}u$ replaced by
-    \[
-        \max\{\gamma,1\}\bigl(u^3/\gamma+\gamma^{-1/4}a^{3/4}u\bigr),
-        \qquad \max\{\gamma,1\}\le1+\frac{\log r}{\log q},
-    \]
-    and likewise with $b$ in place of $a$ for the global bond. When $r<q$ the
-    factor is one and the exponent is the printed one. When $r\ge q$ and
-    $\gamma>1$ the printed bound with the single factor $r$ is reached only
-    up to this factor in the exponent; that restriction is recorded in
-    \cite{gap:alvv16_approximation_parameters}.
+    Let $A$ and $B$ be Hermitian operators on a finite system of qudits,
+    supported on complementary regions. If $a\in\operatorname{spec}(A)$ and
+    $b\in\operatorname{spec}(B)$, then $a+b\in\operatorname{spec}(A+B)$.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:physical_dg_gap_upper_bound,thm:physical_dg_interval_normalized_approximation,thm:physical_dg_normalized_mps_approximation}
-    Since $1/g=\max\{\gamma,1\}/\gamma$ and $\gamma(1/\gamma)^{1/4}\ge1$ for
-    $\gamma\ge1$, the capped exponent is at most $\max\{\gamma,1\}$ times the
-    uncapped one. The factor is bounded by
-    Lemma~\ref{thm:physical_dg_gap_upper_bound}.
+    Across the cut, $A=A'\otimes\Id$ and $B=\Id\otimes B'$. A nonzero slice of
+    an eigenvector of $A$ is an eigenvector of $A'$, and similarly for $B$.
+    The product of the two slices is an eigenvector of $A+B$ at $a+b$.
 \end{proof}
 
-\begin{corollary}[Uncapped designated-cut approximation and regional entropy]
-    \label{cor:physical_dg_uncapped_designated_and_entropy}
-    \lean{TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_designated_isOpenMPS_approximation_uncapped,
-        TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_interval_entropy_bound_uncapped}
-    \leanok
-    \uses{thm:physical_dg_gap_upper_bound,thm:physical_dg_designated_mps_approximation,thm:physical_dg_interval_entropy_bound,thm:physical_dg_uncapped_approximation}
-    Under the hypotheses of Theorem~\ref{thm:physical_dg_designated_mps_approximation},
-    the simultaneous designated-cut and global bond estimates in
-    (\ref{eq:physical_dg_designated_bonds}) hold with
-    $u^3/g+g^{-1/4}x^{3/4}u$ ($x\in\{a,b\}$) replaced by
-    $\max\{\gamma,1\}(u^3/\gamma+\gamma^{-1/4}x^{3/4}u)$, where
-    $\max\{\gamma,1\}\le1+\log r/\log q$.
-    Likewise, under the hypotheses of
-    Theorem~\ref{thm:physical_dg_interval_entropy_bound}, every unit ground
-    vector $\psi\in G$ and every interval $J=[p,r')$ satisfy
-    \begin{align}
-        S(\rho_J)
-         & \le\log r+\frac{C\max\{\gamma,1\}}{\gamma}
-        \bigl(1+\log q+\log(1/g)\bigr)^3,
-        \label{eq:physical_dg_uncapped_entropy}
-    \end{align}
-    with a universal constant $C>0$ and $\max\{\gamma,1\}\le1+\log r/\log q$.
-\end{corollary}
-\begin{proof}
-    \leanok
-    \uses{thm:physical_dg_gap_upper_bound,thm:physical_dg_designated_mps_approximation,thm:physical_dg_interval_entropy_bound,thm:physical_dg_uncapped_approximation}
-    Apply the exponent comparison of
-    Lemma~\ref{thm:physical_dg_uncapped_approximation} at $x=a$ and $x=b$
-    for the simultaneous witness, and the identity $1/g=\max\{\gamma,1\}/\gamma$
-    in Theorem~\ref{thm:physical_dg_interval_entropy_bound} for
-    (\ref{eq:physical_dg_uncapped_entropy}).
-    Lemma~\ref{thm:physical_dg_gap_upper_bound} bounds $\max\{\gamma,1\}$.
-\end{proof}
-
-\subsection{Frustration-free chains}
-\label{sec:physical_dg_frustration_free}
-
-For frustration-free nearest-neighbour chains with local contractions
-$0\le h_i\le\Id$, the gap satisfies a sharp, rank-independent upper bound
-$\gamma\le2$. This removes the factor $\max\{\gamma,1\}$ from the uncapped
-estimates of \cite[Theorem~4.9]{Arad2016RigorousRG}; see
-\cite{gap:alvv16_approximation_parameters}.
-
-\begin{lemma}[Subspaces invariant under all single-site operators]
-    \label{lem:invariant_single_site_place}
-    \lean{TNLean.MPS.AreaLaw.ALVV.eq_top_of_invariant_singleSite_place}
-    \leanok
-    Let $G\subseteq(\C^q)^{\otimes L}$ be a nonzero subspace that is
-    invariant under every operator placed on a single site $\{j\}$
-    ($0\le j<L$). Then $G=(\C^q)^{\otimes L}$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    Pick a nonzero vector $v\in G$ and a configuration $\sigma$ with
-    $v_\sigma\ne0$. Applying the single-site coordinate projections
-    $\ketbra{\sigma_j}{\sigma_j}$ sequentially for $j=0,\dots,L-1$ isolates
-    $v_\sigma\ket{\sigma}\in G$, hence $\ket{\sigma}\in G$. For any
-    configuration $\tau$, applying the single-site matrix units
-    $\ketbra{\tau_j}{\sigma_j}$ sequentially for $j=0,\dots,L-1$ carries
-    $\ket{\sigma}$ to $\ket{\tau}\in G$. Since every standard basis vector
-    lies in $G$, $G=(\C^q)^{\otimes L}$.
-\end{proof}
-
-\begin{theorem}[Sharp gap upper bound for frustration-free chains]
-    \label{thm:physical_dg_ff_gap_le_two}
-    \lean{TNLean.MPS.AreaLaw.ALVV.isFrustrationFree_of_zero_mem_spectrum,
-        TNLean.MPS.AreaLaw.ALVV.gap_le_two_of_isFrustrationFree,
+\begin{theorem}[The gap of a nearest-neighbour chain is at most two]
+    \label{thm:physical_dg_gap_le_two}
+    \lean{TNLean.MPS.AreaLaw.ALVV.gap_le_two,
+        TNLean.MPS.AreaLaw.ALVV.isFrustrationFree_of_zero_mem_spectrum,
         TNLean.MPS.AreaLaw.ALVV.exists_frustrationFree_bondInteraction_gap_two}
     \leanok
-    \uses{lem:invariant_single_site_place,lem:physical_dg_quadratic_window}
-    Let $H=\sum_{i=0}^{L-2}h_i$ be a nearest-neighbour chain of $L$ qudits of
-    dimension $q$ with $0\le h_i\le\Id$. If $0\in\operatorname{spec}(H)$, then
-    the interaction is frustration free. Whenever the interaction is
-    frustration free and has distinct spectral values $\mu<\nu$ with
-    $\operatorname{spec}(H)\subseteq\{\mu\}\cup[\mu+\gamma,\infty)$, one has
+    \uses{lem:spectral_values_add_disjoint_regions}
+    Let $H=\sum_{i=0}^{L-2}h_i$ be a nearest-neighbour chain with
+    $0\le h_i\le\Id$ and distinct spectral values $\mu<\nu$ such that
+    $\operatorname{spec}(H)\subseteq\{\mu\}\cup[\mu+\gamma,\infty)$. Then
     \begin{align}
         \gamma & \le2,
-        \label{eq:physical_dg_ff_gap_le_two}
+        \label{eq:physical_dg_gap_le_two}
     \end{align}
-    independently of $L$, $q$, and $r=\dim G$. Moreover, the bound
-    (\ref{eq:physical_dg_ff_gap_le_two}) is sharp: on three qubits, taking
-    $h_0=h_1=\Id\otimes\ketbra{1}{1}\otimes\Id$ gives a frustration-free
-    positive-contraction chain with spectrum $\{0,2\}$, four-dimensional
-    ground space, and exact gap $2$.
+    independently of the length, of the local dimension and of the ground-space
+    dimension. The bound is attained by a frustration-free chain: on three
+    qubits, $h_0=h_1=\Id\otimes\ketbra{1}{1}\otimes\Id$ gives the spectrum
+    $\{0,2\}$ and a four-dimensional ground space.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{lem:invariant_single_site_place,lem:physical_dg_quadratic_window}
-    If $0\in\operatorname{spec}(H)$, an eigenvector at $0$ is annihilated by
-    every positive term $h_i$, so the interaction is frustration free.
-    Now suppose the interaction is frustration free with local minima
-    $e_i\in\R$ and a nonzero common ground vector $\psi_0$. Positivity of
-    $h_i$ gives $e_i\ge0$, and $\sum_i e_i\in\operatorname{spec}(H)$ is a
-    lower bound for $\operatorname{spec}(H)$, forcing $\sum_i e_i=\mu$ when
-    $\gamma>0$ (while $\gamma\le0$ is trivial).
-    The closed spectral span $G$ at $\mu$ therefore equals
-    $\ker(H-\mu\Id)=\bigcap_i\ker(h_i-e_i\Id)$. It is nonzero (since
-    $\mu\in\operatorname{spec}(H)$) and proper (since an eigenvector at
-    $\nu>\mu$ lies outside $G$).
+    \uses{lem:spectral_values_add_disjoint_regions}
+    Remove one bond and follow a spectral value as the removed bond moves along
+    the chain. Let $A_m=\sum_{i<m}h_i$, $B_m=\sum_{i>m}h_i$ and
+    \begin{align}
+        t_m & =\max\operatorname{spec}(A_m)+\min\operatorname{spec}(B_m),
+            & 0 & \le m\le L-1.
+        \label{eq:physical_dg_gap_sequence}
+    \end{align}
+    By Lemma~\ref{lem:spectral_values_add_disjoint_regions}, $t_m$ is a
+    spectral value of $A_m+B_m$. This operator lies between $H-\Id$ and $H$, so
+    comparison of ordered eigenvalues gives
+    \begin{align}
+        t_m\le\mu\quad\text{or}\quad t_m\ge\mu+\gamma-1.
+        \label{eq:physical_dg_gap_dichotomy}
+    \end{align}
+    Passing from $m$ to $m+1$ adds one bond to the first sum and removes one
+    from the second, so $t_{m+1}\le t_m+1$. Suppose $\gamma>2$. If
+    $t_m\le\mu$, then $t_{m+1}\le\mu+1<\mu+\gamma-1$, and
+    (\ref{eq:physical_dg_gap_dichotomy}) gives $t_{m+1}\le\mu$. As
+    $t_0=\min\operatorname{spec}(H-h_0)\le\mu$, induction gives
+    $\max\operatorname{spec}(H)=t_{L-1}\le\mu<\nu$, a contradiction.
 
-    For each site $j\in\{0,\dots,L-1\}$, define
-    $S_j=\bigcap_{j\notin\{i,i+1\}}\ker(h_i-e_i\Id)$.
-    Then $G\subseteq S_j$, and every single-site operator on $\{j\}$ commutes
-    with every term $h_i$ not touching $j$, hence maps $G$ into $S_j$.
-    If $S_j\subseteq G$ held for every site $j$, then $G$ would be invariant
-    under all single-site operators, forcing $G=(\C^q)^{\otimes L}$ by
-    Lemma~\ref{lem:invariant_single_site_place}, a contradiction.
-    Pick a site $j$ and a vector $u\in S_j\setminus G$, and let
-    $w=u-P_G u\in S_j\cap G^\perp\setminus\{0\}$.
-    By Lemma~\ref{lem:physical_dg_quadratic_window},
-    $\gamma\|w\|^2\le\langle w,(H-\mu\Id)w\rangle
-        =\sum_i\langle w,(h_i-e_i\Id)w\rangle$.
-    Terms with $j\notin\{i,i+1\}$ vanish on $w\in S_j$, while each of the at
-    most two terms with $j\in\{i,i+1\}$ satisfies
-    $\langle w,(h_i-e_i\Id)w\rangle\le\|w\|^2$ because $h_i\le\Id$ and
-    $e_i\ge0$. Dividing by $\|w\|^2>0$ gives (\ref{eq:physical_dg_ff_gap_le_two}).
-    Finally, on three qubits $h_0=h_1=\Id\otimes\ketbra{1}{1}\otimes\Id$ is
-    diagonal in the computational basis with $H=2h_0$, spectrum $\{0,2\}$,
-    and kernel spanned by the four basis states with middle bit $0$.
+    In the example $H=2h_0$ is diagonal in the computational basis, with kernel
+    spanned by the four basis states whose middle bit is $0$. An interaction
+    with positive terms and $0\in\operatorname{spec}(H)$ is frustration free,
+    because an eigenvector at $0$ is annihilated by every term.
 \end{proof}
 
-\begin{theorem}[Rank-independent uncapped area law for frustration-free chains]
-    \label{thm:physical_dg_ff_uncapped}
-    \lean{TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_interval_normalized_approximation_of_isFrustrationFree,
-        TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_normalized_isOpenMPS_approximation_of_isFrustrationFree,
-        TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_designated_isOpenMPS_approximation_of_isFrustrationFree,
-        TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_interval_entropy_bound_of_isFrustrationFree}
+\begin{theorem}[The area law with the uncapped gap]
+    \label{thm:physical_dg_uncapped_approximation}
+    \lean{TNLean.MPS.AreaLaw.log_one_div_min_one_nonneg,
+        TNLean.MPS.AreaLaw.one_le_dg_log_param,
+        TNLean.MPS.AreaLaw.ALVV.one_div_min_one_le_two_div,
+        TNLean.MPS.AreaLaw.ALVV.dg_log_dim_param_nonneg,
+        TNLean.MPS.AreaLaw.ALVV.capped_exponent_le_two_mul,
+        TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_interval_normalized_approximation_uncapped,
+        TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_normalized_isOpenMPS_approximation_uncapped,
+        TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_designated_isOpenMPS_approximation_uncapped,
+        TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_interval_entropy_bound_uncapped}
     \leanok
-    \uses{thm:physical_dg_ff_gap_le_two,thm:physical_dg_uncapped_approximation,cor:physical_dg_uncapped_designated_and_entropy}
+    \uses{thm:physical_dg_gap_le_two,thm:physical_dg_interval_normalized_approximation,thm:physical_dg_normalized_mps_approximation,thm:physical_dg_designated_mps_approximation,thm:physical_dg_interval_entropy_bound}
     There are universal constants $K,C>0$ such that for every
-    frustration-free nearest-neighbour chain $H=\sum_{i=0}^{L-2}h_i$ with
-    $0\le h_i\le\Id$, distinct spectral values $\mu<\nu$, gap $\gamma>0$ in
-    the sense of Assumption~(DG), ground space $G$ of dimension $r$,
-    $g=\min\{\gamma,1\}$, and $u=1+\log q+\log(1/g)$, every unit vector
-    $\psi\in G$ satisfies all four uncapped conclusions of
-    \cite[Theorem~4.9]{Arad2016RigorousRG} with no rank-dependent multiplier
-    in the exponent or entropy remainder:
+    nearest-neighbour chain $H=\sum_{i=0}^{L-2}h_i$ with $0\le h_i\le\Id$,
+    distinct spectral values $\mu<\nu$, gap $\gamma>0$ in the sense of
+    Assumption~(DG), ground space $G$ of dimension $r$, $g=\min\{\gamma,1\}$
+    and $u=1+\log q+\log(1/g)$, every unit vector $\psi\in G$ satisfies the
+    conclusions of \cite[Theorem~4.9]{Arad2016RigorousRG} with the uncapped gap
+    in the inverse powers:
     \begin{enumerate}
         \item For every interval $J=[p,r')$ and $0<\delta\le1$, with
               $a=16+\log(1/g)+\log(1/\delta)$, there is a unit vector $\phi$
@@ -595,18 +510,19 @@ estimates of \cite[Theorem~4.9]{Arad2016RigorousRG}; see
                   S(\rho_J)
                    & \le\log r+\frac{C}{\gamma}
                   \bigl(1+\log q+\log(1/g)\bigr)^3.
-                  \label{eq:physical_dg_ff_uncapped_entropy}
+                  \label{eq:physical_dg_uncapped_entropy}
               \end{align}
     \end{enumerate}
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{thm:physical_dg_ff_gap_le_two,thm:physical_dg_uncapped_approximation,cor:physical_dg_uncapped_designated_and_entropy}
-    By Theorem~\ref{thm:physical_dg_ff_gap_le_two}, $\gamma\le2$, whence
-    $\max\{\gamma,1\}\le2$. Substituting $\max\{\gamma,1\}\le2$ into
-    Lemma~\ref{thm:physical_dg_uncapped_approximation} and
-    Corollary~\ref{cor:physical_dg_uncapped_designated_and_entropy} and
-    doubling the universal constants yields all four bounds.
+    \uses{thm:physical_dg_gap_le_two,thm:physical_dg_interval_normalized_approximation,thm:physical_dg_normalized_mps_approximation,thm:physical_dg_designated_mps_approximation,thm:physical_dg_interval_entropy_bound}
+    By Theorem~\ref{thm:physical_dg_gap_le_two}, $1/g\le2/\gamma$, and
+    therefore $g^{-1/4}\le2\gamma^{-1/4}$. Substituting this into
+    Lemma~\ref{thm:physical_dg_interval_normalized_approximation},
+    Theorems~\ref{thm:physical_dg_normalized_mps_approximation}
+    and~\ref{thm:physical_dg_designated_mps_approximation} and
+    Theorem~\ref{thm:physical_dg_interval_entropy_bound} doubles the constants.
 \end{proof}
 
 \subsection{Mixed-state regional entropy and mutual information}
@@ -716,10 +632,10 @@ mixed spectral projectors.
 \begin{theorem}[Mixed-state regional entropy area law for a degenerate ground space]
     \label{thm:physical_dg_interval_mixed_entropy}
     \lean{TNLean.MPS.AreaLaw.exists_physical_dg_interval_mixed_entropy_bound,
-        TNLean.MPS.AreaLaw.exists_physical_dg_interval_mixed_entropy_bound_of_isFrustrationFree}
+        TNLean.MPS.AreaLaw.exists_physical_dg_interval_mixed_entropy_bound_uncapped}
     \leanok
-    \uses{lem:mixed_cut_spectral_probability,lem:physical_dg_probability_entropy,thm:physical_dg_ff_gap_le_two}
-    There are universal constants $C,C_{\mathrm{ff}}>0$ with the following
+    \uses{lem:mixed_cut_spectral_probability,lem:physical_dg_probability_entropy,thm:physical_dg_gap_le_two}
+    There is a universal constant $C>0$ with the following
     property. Let $H=\sum_{i=0}^{L-2}h_i$ satisfy the physical hypotheses of
     Theorem~\ref{thm:physical_dg_interval_entropy_bound} with ground space $G$
     of dimension $r$, gap $\gamma>0$, $g=\min\{\gamma,1\}$, and
@@ -729,32 +645,24 @@ mixed spectral projectors.
         S(\rho_J) & \le\log r+\frac{C}{g}u^3.
         \label{eq:physical_dg_mixed_entropy}
     \end{align}
-    If the interaction is frustration free, then $\rho_J$ satisfies the
-    uncapped bound
-    \begin{align}
-        S(\rho_J) & \le\log r+\frac{C_{\mathrm{ff}}}{\gamma}u^3,
-        \label{eq:physical_dg_ff_mixed_entropy}
-    \end{align}
-    with no rank-dependent multiplier.
+    The same bound holds with $2C/\gamma$ in place of $C/g$.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{lem:mixed_cut_spectral_probability,lem:physical_dg_probability_entropy,thm:physical_dg_ff_gap_le_two}
+    \uses{lem:mixed_cut_spectral_probability,lem:physical_dg_probability_entropy,thm:physical_dg_gap_le_two}
     By Lemma~\ref{lem:mixed_cut_spectral_probability}, applied to the actual
     regional cut isometry, the eigenvalues of $\rho_J$ in decreasing order have
     tail mass at most $\delta$ beyond the dimension of every subspace which is
     $\delta$-viable for $G$. Lemma~\ref{lem:physical_dg_probability_entropy}
     therefore yields
-    (\ref{eq:physical_dg_mixed_entropy}). When the interaction is frustration
-    free, Theorem~\ref{thm:physical_dg_ff_gap_le_two} gives $\gamma\le2$,
-    whence $1/g\le 2/\gamma$, establishing
-    (\ref{eq:physical_dg_ff_mixed_entropy}) with $C_{\mathrm{ff}}=2C$.
+    (\ref{eq:physical_dg_mixed_entropy}), and
+    Theorem~\ref{thm:physical_dg_gap_le_two} gives $1/g\le2/\gamma$.
 \end{proof}
 
 \begin{corollary}[Sharp mutual-information area law for the maximally mixed ground space]
     \label{cor:physical_dg_maximally_mixed_mi}
     \lean{TNLean.MPS.AreaLaw.exists_physical_dg_maximallyMixed_mutualInformation_bound,
-        TNLean.MPS.AreaLaw.exists_physical_dg_maximallyMixed_mutualInformation_bound_of_isFrustrationFree}
+        TNLean.MPS.AreaLaw.exists_physical_dg_maximallyMixed_mutualInformation_bound_uncapped}
     \leanok
     \uses{lem:mixed_maximally_mixed_and_subadditivity,thm:physical_dg_interval_mixed_entropy}
     Under the hypotheses of Theorem~\ref{thm:physical_dg_interval_mixed_entropy},
@@ -769,10 +677,7 @@ mixed spectral projectors.
          & \le2\log r+\frac{3C}{g}u^3.
         \label{eq:physical_dg_maximally_mixed_mi_interval}
     \end{align}
-    If the interaction is frustration free, both
-    (\ref{eq:physical_dg_maximally_mixed_mi_prefix}) and
-    (\ref{eq:physical_dg_maximally_mixed_mi_interval}) hold with $C/g$
-    replaced by the uncapped coefficient $C_{\mathrm{ff}}/\gamma$.
+    Both bounds also hold with $2C/\gamma$ in place of $C/g$.
 \end{corollary}
 \begin{proof}
     \leanok
@@ -787,8 +692,8 @@ mixed spectral projectors.
     $S((\rho_G)_{J^c})\le S((\rho_G)_{[0,p)})+S((\rho_G)_{[r',L)})$; applying
     Theorem~\ref{thm:physical_dg_interval_mixed_entropy} to the three
     intervals and subtracting $S(\rho_G)=\log r$ gives
-    (\ref{eq:physical_dg_maximally_mixed_mi_interval}). The frustration-free
-    estimates follow identically from (\ref{eq:physical_dg_ff_mixed_entropy}).
+    (\ref{eq:physical_dg_maximally_mixed_mi_interval}). The uncapped bounds
+    follow in the same way.
 \end{proof}
 
 \begin{theorem}[Bandwidth-uniform mixed-state regional entropy and mutual information]
@@ -864,12 +769,11 @@ target ground vector.
 \begin{theorem}[Single orthonormal matrix product basis for a degenerate ground space]
     \label{thm:physical_dg_orthonormal_mps_basis}
     \lean{TNLean.MPS.AreaLaw.exists_physical_dg_orthonormal_mps_basis,
-        TNLean.MPS.AreaLaw.exists_physical_dg_orthonormal_mps_basis_uncapped,
-        TNLean.MPS.AreaLaw.exists_physical_dg_orthonormal_mps_basis_of_isFrustrationFree}
+        TNLean.MPS.AreaLaw.exists_physical_dg_orthonormal_mps_basis_uncapped}
     \leanok
-    \uses{thm:physical_dg_normalized_mps_approximation,thm:physical_dg_uncapped_approximation,thm:physical_dg_ff_uncapped,lem:mps_indexed_family_span}
-    There are universal constants $K,K_{\mathrm{u}},K_{\mathrm{ff}}>0$ with
-    the following property. Let $H=\sum_{i=0}^{L-2}h_i$ satisfy the physical
+    \uses{thm:physical_dg_normalized_mps_approximation,thm:physical_dg_uncapped_approximation,lem:mps_indexed_family_span}
+    There are universal constants $K,K_{\mathrm{u}}>0$ with the following
+    property. Let $H=\sum_{i=0}^{L-2}h_i$ satisfy the physical
     hypotheses of Theorem~\ref{thm:physical_dg_normalized_mps_approximation}
     on a chain of $L$ sites with ground space $G$ of dimension $r$, gap
     $\gamma>0$, $g=\min\{\gamma,1\}$, and $u=1+\log q+\log(1/g)$. For every
@@ -888,38 +792,29 @@ target ground vector.
     input ground vector---is an open-boundary matrix product state of bond
     dimension at most $r^2B$, where $\log B$ satisfies:
     \begin{enumerate}
-        \item in general (capped gap),
+        \item with the capped gap,
               \begin{align}
                   \log B & \le K\bigl(u^3/g+g^{-1/4}a^{3/4}u\bigr)(1+\log a);
                   \label{eq:physical_dg_basis_bond_capped}
               \end{align}
-        \item in general (uncapped gap), with
-              $\max\{\gamma,1\}\le1+\log r/\log q$,
+        \item with the uncapped gap, for a possibly different $B$,
               \begin{align}
-                  \log B & \le K_{\mathrm{u}}\max\{\gamma,1\}
-                  \bigl(u^3/\gamma+\gamma^{-1/4}a^{3/4}u\bigr)(1+\log a);
-                  \label{eq:physical_dg_basis_bond_uncapped}
-              \end{align}
-        \item whenever the interaction is frustration free (uncapped gap with
-              no rank-dependent multiplier),
-              \begin{align}
-                  \log B & \le K_{\mathrm{ff}}
+                  \log B & \le K_{\mathrm{u}}
                   \bigl(u^3/\gamma+\gamma^{-1/4}a^{3/4}u\bigr)(1+\log a).
-                  \label{eq:physical_dg_basis_bond_ff}
+                  \label{eq:physical_dg_basis_bond_uncapped}
               \end{align}
     \end{enumerate}
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{thm:physical_dg_normalized_mps_approximation,thm:physical_dg_uncapped_approximation,thm:physical_dg_ff_uncapped,lem:mps_indexed_family_span}
+    \uses{thm:physical_dg_normalized_mps_approximation,thm:physical_dg_uncapped_approximation,lem:mps_indexed_family_span}
     Set $\epsilon=\delta/(8(r+1))$, so $0<\epsilon\le1$ and
     $16(L+1)/\epsilon=128(L+1)(r+1)/\delta$. Applying
-    Theorem~\ref{thm:physical_dg_normalized_mps_approximation},
-    Lemma~\ref{thm:physical_dg_uncapped_approximation}, or
-    Theorem~\ref{thm:physical_dg_ff_uncapped} at accuracy $\epsilon$ yields a
-    bond factor $B\ge1$ satisfying (\ref{eq:physical_dg_basis_bond_capped}),
-    (\ref{eq:physical_dg_basis_bond_uncapped}), or
-    (\ref{eq:physical_dg_basis_bond_ff}) respectively, together with unit
+    Theorem~\ref{thm:physical_dg_normalized_mps_approximation} or
+    Theorem~\ref{thm:physical_dg_uncapped_approximation} at accuracy $\epsilon$
+    yields a bond factor $B\ge1$ satisfying
+    (\ref{eq:physical_dg_basis_bond_capped}) or
+    (\ref{eq:physical_dg_basis_bond_uncapped}) respectively, together with unit
     open-boundary matrix product states $\phi_i$ of bond dimension at most
     $rB$ obeying $\|\phi_i-b_i\|^2\le\epsilon/2$ for each vector $b_i$ of the
     standard orthonormal basis of $G$. Summing over $i=1,\dots,r$ gives

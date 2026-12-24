@@ -48,11 +48,9 @@ ALVV states the local normalization at source lines 267 and 806; no
 global assumption $\gamma\le1$ is stated there or in Assumption (DG).
 
 The bounds below use $g=\min\{\gamma,1\}$. Decreasing a supplied gap
-lower bound to $g$ is always legitimate. The local normalization does bound
-the gap in terms of the ground-space dimension $r$: Section~\ref{sec:large_gap}
-proves $q^m\le r$ for every natural $m<\gamma$, hence
-$\gamma\le1+\log r/\log q$, and $\gamma\le1$ whenever $r<q$. That section
-compares the capped bounds with the printed inverse powers of $\gamma>1$.
+lower bound to $g$ is always legitimate, and it costs at most a factor two:
+Section~\ref{sec:large_gap} proves $\gamma\le2$ for every nearest-neighbour
+chain with $0\le h_i\le\Id$, so $1/g\le2/\gamma$.
 
 \section{The printed choice is not uniform in the gap}
 
@@ -85,9 +83,7 @@ The obstruction concerns the prescription; it does not disprove
 \section{A choice retaining the two scales}
 
 The corrected prescription of this section is formalized, so the failure of
-the printed choice is resolved. The comparison with the printed bound for
-gaps larger than one, where the formal bound uses $g=\min\{\gamma,1\}$, is
-made in Section~\ref{sec:large_gap}.
+the printed choice is resolved.
 
 Normalize the gap to $0<g\le1$. For a target scale $0<\tau\le1$, put
 $u=1+\log(1/g)+\log(1/\tau)$. There is a universal constant $C\ge21$
@@ -152,10 +148,9 @@ interval gives the source's fixed cut.
 The gap in (\ref{eq:alvv_approximation_explicit_rank}) is explicitly
 $g=\min(\gamma,1)$. For $0<\gamma\le1$, the estimate has the source's
 quarter-power gap and three-quarter-power accuracy dependence, with the
-logarithmic correction displayed. For larger supplied gaps it uses $g=1$.
-Section~\ref{sec:large_gap} shows that this costs at most the factor
-$\max\{\gamma,1\}\le1+\log r/\log q$ in the exponent relative to the
-printed uncapped expression, and nothing when $r<q$.
+logarithmic correction displayed. For larger gaps it uses $g=1$, and
+Section~\ref{sec:large_gap} replaces $g$ by $\gamma$ at the cost of
+doubling $K$.
 The closed spectral cutoff retaining the entire original ground space is
 as documented in the companion
 \href{https://sirui-lu.com/QICLean/paper-gaps/alvv16_spectral_projector_boundary.pdf}
@@ -171,110 +166,56 @@ with $0\le h_i\le\Id$, least spectral value $\mu$, a second
 spectral value, gap $\gamma$ in the sense of Assumption (DG), and ground
 space $G$ of dimension $r$.
 
-\paragraph{The gap bound.} For every natural $m<\gamma$ one has $m<L$ and
-$q^m\le r$. Indeed, for $m\le L$ split the chain into its first $L-m$ sites
-and its last $m$ sites, and write $H=A\otimes\Id+N$, where $A$ collects the
-terms supported on the first $L-m$ sites and $N$ the at most $m$ terms that
-meet the last $m$ sites, so $0\le N\le m$. For a unit ground vector
-$\psi=\sum_y\psi_y\otimes\ket y$, positivity of $N$ gives
-$\sum_y\langle\psi_y,A\psi_y\rangle\le\mu\sum_y\|\psi_y\|^2$, so some slice
-$\varphi=\psi_y\ne0$ has $\langle\varphi,A\varphi\rangle\le\mu\|\varphi\|^2$.
-Every product $\varphi\otimes\chi$ then has energy at most $\mu+m$. These
-products form a space of dimension $q^m$. If $q^m>r$, it contains a nonzero
-vector orthogonal to $G$, whose energy is at least $\mu+\gamma>\mu+m$, a
-contradiction. Applied at $m=L$, the same argument contradicts $r<q^L$, so
-$m<L$. Taking $m=\lceil\gamma\rceil-1$ gives
-\begin{align}
-    \gamma\le1+\frac{\log r}{\log q},
-    \label{eq:alvv_approximation_gap_log_bound}
-\end{align}
-and $r<q$ forces $\gamma\le1$. The three-qubit example above, with $r=4$,
-$q=2$ and $\gamma=2$, shows that gaps above one occur once $r\ge q$.
-The formal statements are
-\leanid{ManyBody.BondInteraction.pow_le_finrank_ground_of_lt_gap},
-\leanid{ManyBody.BondInteraction.gap_le_one_of_finrank_lt} and
-\leanid{ManyBody.BondInteraction.gap_le_one_add_log_div_log}.
-
-\paragraph{The comparison.} Since $1/g=\max\{\gamma,1\}/\gamma$ and
-$\gamma(1/\gamma)^{1/4}\ge1$ for $\gamma\ge1$,
-\begin{align}
-    \frac{u^3}{g}+g^{-1/4}a^{3/4}u
-    \le\max\{\gamma,1\}\Bigl(\frac{u^3}{\gamma}
-    +\gamma^{-1/4}a^{3/4}u\Bigr).
-    \label{eq:alvv_approximation_capped_comparison}
-\end{align}
-By (\ref{eq:alvv_approximation_capped_comparison}),
-(\ref{eq:alvv_approximation_explicit_rank}),
-(\ref{eq:alvv_approximation_global_bond}), the simultaneous designated-cut
-and global witness bound of Section~\ref{sec:global_mps}, and the regional
-von Neumann entropy bound $S(\rho_J)\le\log r+(C/g)u^3$ all hold with the
-uncapped printed gap multiplied by $\max\{\gamma,1\}$, which is at most the
-right side of (\ref{eq:alvv_approximation_gap_log_bound}); the logarithms
-$u$, $a$, and $b$ keep $\log(1/g)=\max\{0,\log(1/\gamma)\}$. The formal
-statements are
-\leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_interval_normalized_approximation_uncapped},
-\leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_normalized_isOpenMPS_approximation_uncapped},
-\leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_designated_isOpenMPS_approximation_uncapped},
-and
-\leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_interval_entropy_bound_uncapped}.
-
-\paragraph{Sharp gap bound and uncapped estimates for frustration-free chains.}
-When the interaction is frustration free (in particular whenever
-$0\in\operatorname{spec}(H)$ under $0\le h_i\le\Id$), the gap satisfies the
-rank-independent sharp upper bound
+\paragraph{The gap bound.} Always
 \begin{align}
     \gamma\le2,
-    \label{eq:alvv_approximation_ff_gap_bound}
+    \label{eq:alvv_approximation_gap_bound}
 \end{align}
-regardless of $L$, $q$, or $r=\dim G$. Indeed, writing $e_i\ge0$ for the
-local minima with $\sum_i e_i=\mu$ and
-$G=\ker(H-\mu\Id)=\bigcap_i\ker(h_i-e_i\Id)$, set
-$S_j=\bigcap_{j\notin\{i,i+1\}}\ker(h_i-e_i\Id)$ for each site $j$. Every
-single-site operator on $\{j\}$ commutes with all bonds disjoint from $j$
-and thus maps $G$ into $S_j$. If $S_j\subseteq G$ held for every site $j$,
-then $G$ would be invariant under all single-site operators; since $G\ne0$,
-applying single-site coordinate projections and basis-flip matrix units
-across all $L$ sites would force $G=(\mathbb{C}^q)^{\otimes L}$,
-contradicting the existence of a second spectral value $\nu>\mu$. Hence
-some site $j$ admits a nonzero vector $w\in S_j\cap G^\perp$. All bonds not
-touching $j$ contribute zero to $\langle w,(H-\mu\Id)w\rangle$, and each of
-the at most two bonds touching $j$ satisfies
-$\langle w,(h_i-e_i\Id)w\rangle\le\|w\|^2$ because $h_i\le\Id$ and $e_i\ge0$,
-giving $\gamma\|w\|^2\le2\|w\|^2$ and hence
-(\ref{eq:alvv_approximation_ff_gap_bound}). The three-qubit example above
-with $h_0=h_1=\Id\otimes\ketbra{1}{1}\otimes\Id$ is frustration free with
-spectrum $\{0,2\}$, $r=4$, and exact gap $2$, showing that
-(\ref{eq:alvv_approximation_ff_gap_bound}) is sharp.
+whatever $L$, $q$ and $r$ are, and whether or not the chain is frustration
+free. For $0\le m\le L-1$ let $A_m=\sum_{i<m}h_i$ and $B_m=\sum_{i>m}h_i$.
+They act on the complementary regions $\{0,\dots,m\}$ and
+$\{m+1,\dots,L-1\}$, so
+\begin{align}
+    t_m=\max\operatorname{spec}(A_m)+\min\operatorname{spec}(B_m)
+    \label{eq:alvv_approximation_threshold_sequence}
+\end{align}
+is a spectral value of $A_m+B_m$, which is $H$ without the bond $m$ (and is
+$H$ itself for $m=L-1$). Since $H-\Id\le A_m+B_m\le H$, Weyl monotonicity
+gives $t_m\le\mu$ or $t_m\ge\mu+\gamma-1$. Moreover $t_{m+1}\le t_m+1$,
+because one bond is added to $A_m$ and one is removed from $B_m$. If
+$\gamma>2$, a sequence with $t_m\le\mu$ therefore has
+$t_{m+1}\le\mu+1<\mu+\gamma-1$ and hence $t_{m+1}\le\mu$. It starts at
+$t_0=\min\operatorname{spec}(H-h_0)\le\mu$, so
+$t_{L-1}=\max\operatorname{spec}(H)\le\mu$, which contradicts the second
+spectral value. The three-qubit example above has $\gamma=2$ and is
+frustration free, so (\ref{eq:alvv_approximation_gap_bound}) is sharp even
+for frustration-free chains. The formal statements are
+\leanid{TNLean.MPS.AreaLaw.ALVV.gap_le_two} and
+\leanid{TNLean.MPS.AreaLaw.ALVV.exists_frustrationFree_bondInteraction_gap_two}.
+A bound depending on the ground-space dimension is also available: $q^m\le r$
+for every natural $m<\gamma$, so $\gamma\le1$ whenever $r<q$; see
+\leanid{ManyBody.BondInteraction.pow_le_finrank_ground_of_lt_gap} and
+\leanid{ManyBody.BondInteraction.gap_le_one_of_finrank_lt}.
 
-Consequently $\max\{\gamma,1\}\le2$ for every frustration-free chain, so
-doubling the universal constants removes $\max\{\gamma,1\}$ completely and
-gives the rank-independent uncapped fixed-cut, global matrix product state,
-simultaneous designated-cut and global witness, pure- and mixed-state regional
-von Neumann entropy, maximally mixed mutual-information, and orthonormal
-ground-space basis conclusions of Theorem~4.9 for all frustration-free chains
-(see also Section~\ref{sec:dg_mixed_and_basis}). The formal statements are
-\leanid{TNLean.MPS.AreaLaw.ALVV.eq_top_of_invariant_singleSite_place},
-\leanid{TNLean.MPS.AreaLaw.ALVV.isFrustrationFree_of_zero_mem_spectrum},
-\leanid{TNLean.MPS.AreaLaw.ALVV.gap_le_two_of_isFrustrationFree},
-\leanid{TNLean.MPS.AreaLaw.ALVV.exists_frustrationFree_bondInteraction_gap_two},
-\leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_interval_normalized_approximation_of_isFrustrationFree},
-\leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_normalized_isOpenMPS_approximation_of_isFrustrationFree},
-\leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_designated_isOpenMPS_approximation_of_isFrustrationFree},
-\leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_interval_entropy_bound_of_isFrustrationFree},
-\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_interval_mixed_entropy_bound_of_isFrustrationFree},
-\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_maximallyMixed_mutualInformation_bound_of_isFrustrationFree},
+\paragraph{The comparison.} By (\ref{eq:alvv_approximation_gap_bound}),
+$1/g\le2/\gamma$, hence
+\begin{align}
+    \frac{u^3}{g}+g^{-1/4}a^{3/4}u
+    \le2\Bigl(\frac{u^3}{\gamma}+\gamma^{-1/4}a^{3/4}u\Bigr).
+    \label{eq:alvv_approximation_capped_comparison}
+\end{align}
+Doubling the universal constants therefore puts the printed inverse powers of
+$\gamma$ in (\ref{eq:alvv_approximation_explicit_rank}), in
+(\ref{eq:alvv_approximation_global_bond}), in the simultaneous designated-cut
+and global bounds of Section~\ref{sec:global_mps}, and in the entropy bounds,
+for every chain satisfying Assumption (DG). The logarithms $u$, $a$ and $b$
+keep $\log(1/g)=\max\{0,\log(1/\gamma)\}$. The formal statements are
+\leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_interval_normalized_approximation_uncapped},
+\leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_normalized_isOpenMPS_approximation_uncapped},
+\leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_designated_isOpenMPS_approximation_uncapped}
 and
-\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_orthonormal_mps_basis_of_isFrustrationFree}.
-
-When $r<q$, in particular for a unique ground state, $\max\{\gamma,1\}=1$
-and the capped estimates are the printed ones even for frustrated chains.
-For frustrated chains with $r\ge q$ and $\gamma>1$, the remaining factor is
-at most $1+\log r/\log q$, which is $O(\log n)$ under the source's standing
-assumption $r=\mathrm{poly}(n)$. The printed bound with a single factor $r$
-and the uncapped gap remains open in this frustrated regime: settling it
-would need either an improvement of the polynomial-filter construction for
-gaps above one, or a universal constant upper bound on the gap of a
-frustrated nearest-neighbour chain.
+\leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_interval_entropy_bound_uncapped}.
+No restriction on the gap remains in Theorem~4.9.
 
 \section{One global matrix product state}
 \label{sec:global_mps}
@@ -312,8 +253,8 @@ at most $\delta/8$. Its normalization gives $\Phi$ and preserves every
 bond bound. Choosing $B=\lceil e^E\rceil$ for the common logarithmic rank
 budget costs at most one in $\log B$ and retains the single factor $r$.
 
-The cap $g=\min(\gamma,1)$ for larger supplied gaps is compared with the
-printed expression in Section~\ref{sec:large_gap}. The low-energy extension and
+Section~\ref{sec:large_gap} replaces the cap $g=\min(\gamma,1)$ by $\gamma$.
+The low-energy extension and
 the binary-tree algorithm are separate results and are not asserted here.
 
 \section{Mixed-state regional entropy, mutual information, and an orthonormal MPS basis}
@@ -339,12 +280,10 @@ $J=[p,r')$:
     \label{eq:alvv_approximation_dg_mixed_entropy}
 \end{align}
 with a universal constant $C>0$, $g=\min\{\gamma,1\}$, and
-$u=1+\log q+\log(1/g)$, and with $g$ replaced by the uncapped gap $\gamma$
-whenever the interaction is frustration free (by
-(\ref{eq:alvv_approximation_ff_gap_bound}) in
-Section~\ref{sec:large_gap}).\footnote{%
+$u=1+\log q+\log(1/g)$; by (\ref{eq:alvv_approximation_gap_bound}) the
+factor $1/g$ may be replaced by $2/\gamma$.\footnote{%
 \leanid{TNLean.MPS.AreaLaw.exists_physical_dg_interval_mixed_entropy_bound} and
-\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_interval_mixed_entropy_bound_of_isFrustrationFree}.}
+\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_interval_mixed_entropy_bound_uncapped}.}
 For the maximally mixed ground-space projector $\rho_G=r^{-1}P_G$ (which obeys
 $S(\rho_G)=\log r$), combining (\ref{eq:alvv_approximation_dg_mixed_entropy})
 with regional subadditivity across $J^c=[0,p)\cup[r',L)$ gives sharp
@@ -361,11 +300,11 @@ and interior-interval cuts ($J=[p,r')$, $J^c$):
     \label{eq:alvv_approximation_dg_mi_interval}
 \end{align}
 with exact coefficient $1$ on $\log r$ in
-(\ref{eq:alvv_approximation_dg_mi_prefix}), and with $g$ replaced by the
-uncapped gap $\gamma$ for frustration-free chains.\footnote{%
+(\ref{eq:alvv_approximation_dg_mi_prefix}); again $1/g$ may be replaced by
+$2/\gamma$.\footnote{%
 \leanid{TNLean.MPS.AreaLaw.exists_physical_dg_maximallyMixed_mutualInformation_bound}
 and
-\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_maximallyMixed_mutualInformation_bound_of_isFrustrationFree}.}
+\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_maximallyMixed_mutualInformation_bound_uncapped}.}
 
 \paragraph{A single orthonormal MPS basis for $G$.}
 The global approximation of Section~\ref{sec:global_mps} produces a separate
@@ -381,18 +320,12 @@ $\delta$-close, and every vector of $V$---in particular its standard
 orthonormal basis, chosen independently of any target vector---is an
 open-boundary matrix product state of bond dimension at most $r^2B$. The
 logarithmic bond factor $\log B$ obeys the capped bound
-(\ref{eq:alvv_approximation_global_bond}) with $a$ in place of $b$, the
-uncapped bound of Section~\ref{sec:large_gap} with factor
-$\max\{\gamma,1\}\le1+\log r/\log q$, and the rank-independent uncapped bound
-for frustration-free chains.\footnote{%
-\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_orthonormal_mps_basis},
-\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_orthonormal_mps_basis_uncapped},
-and
-\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_orthonormal_mps_basis_of_isFrustrationFree}.}
-This is a mathematical basis-existence consequence of Theorem~4.9; for
-frustrated chains with $\gamma>1$ and $r\ge q$, the uncapped exponent retains
-the multiplier $\max\{\gamma,1\}$ discussed in Section~\ref{sec:large_gap},
-and the running time of the algorithm remains separate.
+(\ref{eq:alvv_approximation_global_bond}) with $a$ in place of $b$, and the
+uncapped bound of Section~\ref{sec:large_gap}.\footnote{%
+\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_orthonormal_mps_basis} and
+\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_orthonormal_mps_basis_uncapped}.}
+This is a mathematical basis-existence consequence of Theorem~4.9; the running
+time of the algorithm remains separate.
 
 \section*{The bounded recursive witness construction}
 

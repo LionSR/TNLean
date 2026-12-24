@@ -12,7 +12,7 @@ public import QICLean.ManyBody.Sites.Lattice.Chain
 public import QICLean.Analysis.Subspace.ViableSubspace
 public import QICLean.Analysis.Parameter.LowDensityCountParameters
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGViability
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.FrustrationFreeLargeGap
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.LargeGapComparison
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensity
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensityParameters
 
@@ -25,7 +25,7 @@ reduced trace mass, whence Ky Fan's principle bounds the spectral tail beyond `R
 Combining the general QICLean mixed-state spectral-tail, maximally-mixed subspace entropy, and
 regional subadditivity theorems (`QICLean.ManyBody.Entropy.MixedRegionEntropy`) with the physical
 dyadic viable-subspace families yields degenerate ground-space mixed-state regional entropy and
-sharp maximally-mixed mutual-information area laws (capped and frustration-free uncapped), and
+sharp maximally-mixed mutual-information area laws (with the capped and the uncapped gap), and
 bandwidth-uniform low-density mixed-state entropy and mutual-information area laws with one
 universal constant `K > 0` quantified before `etaLD > 0`.
 
@@ -34,10 +34,6 @@ Supporting ALVV, arXiv:1602.08828v2, Theorems 4.9 (`thm:al-dg`, lines 1048–109
 
 **Local fix (ground-space cutoff):** Closed spectral cutoffs are retained; see
 `https://sirui-lu.com/QICLean/paper-gaps/alvv16_spectral_projector_boundary.pdf`.
-
-**Scope restriction (gap dependence):** General gapped statements use `min gamma 1`;
-frustration-free statements eliminate the cap via `gamma ≤ 2`.
-See `docs/paper-gaps/alvv16_approximation_parameters.tex`.
 -/
 
 @[expose] public section
@@ -131,14 +127,13 @@ theorem exists_physical_dg_interval_mixed_entropy_bound :
   exact hentropy.trans_le (hbound L q p r hpr hrL Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
     _ hp hsum fun delta S R _ hR hS ↦ (htailOfViable delta S R hR hS).2)
 
-/-- **Mixed-state regional entropy area law for frustration-free chains (uncapped gap).**
-Uses `gap_le_two_of_isFrustrationFree` to replace `min gamma 1` by the uncapped gap `gamma`.
+/-- **Mixed-state regional entropy area law for a degenerate ground space (uncapped gap).**
 Supporting ALVV, arXiv:1602.08828v2, Theorem 4.9 (`thm:al-dg`, lines 1085–1099). -/
-theorem exists_physical_dg_interval_mixed_entropy_bound_of_isFrustrationFree :
+theorem exists_physical_dg_interval_mixed_entropy_bound_uncapped :
     ∃ Cbound : ℝ, 0 < Cbound ∧
       ∀ (L q p r : ℕ), p ≤ r → r ≤ L →
       ∀ (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i) (_h1 : ∀ i, Φ.term i ≤ 1)
-        (_hff : Φ.IsFrustrationFree) (mu nu gamma : ℝ), 0 < gamma →
+        (mu nu gamma : ℝ), 0 < gamma →
       let H : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := Φ.hamiltonian
       let hH : H.IsHermitian :=
         (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
@@ -154,12 +149,9 @@ theorem exists_physical_dg_interval_mixed_entropy_bound_of_isFrustrationFree :
           Cbound / gamma * (1 + Real.log (q : ℝ) + Real.log (1 / g)) ^ 3 := by
   obtain ⟨Cbound, hC, hent⟩ := exists_physical_dg_interval_mixed_entropy_bound
   refine ⟨2 * Cbound, by positivity, ?_⟩
-  intro L q p r hpr hrL Φ h0 h1 hff mu nu gamma hgamma H hH hmu hnu hmunu hgap G g J ρ hρ hρ1 hsupp
-  have hγ2 := ALVV.gap_le_two_of_isFrustrationFree L q Φ h0 h1 hff mu nu gamma hmu hnu hmunu hgap
-  have hinv : 1 / g ≤ 2 / gamma := by
-    dsimp only [g]; rcases le_or_gt gamma 1 with h | h
-    · rw [min_eq_left h]; exact div_le_div_of_nonneg_right (by norm_num) hgamma.le
-    · rw [min_eq_right h.le, div_one]; exact (le_div_iff₀ hgamma).mpr (by linarith only [hγ2])
+  intro L q p r hpr hrL Φ h0 h1 mu nu gamma hgamma H hH hmu hnu hmunu hgap G g J ρ hρ hρ1 hsupp
+  have hinv : 1 / g ≤ 2 / gamma := ALVV.one_div_min_one_le_two_div hgamma
+    (ALVV.gap_le_two Φ h0 h1 hmu hnu hmunu hgap)
   have hcoeff : Cbound / g ≤ 2 * Cbound / gamma :=
     ((div_eq_mul_one_div _ _).trans_le (mul_le_mul_of_nonneg_left hinv hC.le)).trans_eq (by ring)
   have hbound : vonNeumannEntropy (ManyBody.regionMatrix ρ J)
@@ -170,7 +162,7 @@ theorem exists_physical_dg_interval_mixed_entropy_bound_of_isFrustrationFree :
       (by convert hsupp using 0) using 0
   exact hbound.trans
     (add_le_add_right (mul_le_mul_of_nonneg_right hcoeff (pow_nonneg
-      (by linarith only [Real.log_natCast_nonneg q, log_one_div_min_one_nonneg hgamma]) 3)) _)
+      (ALVV.dg_log_dim_param_nonneg q hgamma) 3)) _)
 
 /-- **Sharp mutual-information area law for the maximally mixed ground-space projector.**
 For `ρ_G = (dim G)⁻¹ • P_G` (`S(ρ_G) = log r`), prefix/suffix cuts obey
@@ -212,13 +204,13 @@ theorem exists_physical_dg_maximallyMixed_mutualInformation_bound :
     exact ⟨hρG, hρG1, hentG, fun k hkL ↦ (hpref k hkL).trans_eq (by ring),
       fun p r' hpr hrL ↦ (hinter p r' hpr hrL).trans_eq (by ring)⟩
 
-/-- **Sharp mutual-information area law for a frustration-free maximally mixed ground space
-(uncapped gap).** Uses `gap_le_two_of_isFrustrationFree` to remove the gap cap from both the
-prefix/suffix and interior-interval mutual-information bounds. -/
-theorem exists_physical_dg_maximallyMixed_mutualInformation_bound_of_isFrustrationFree :
+/-- **Sharp mutual-information area law for the maximally mixed ground-space projector
+(uncapped gap).** The capped gap in the remainder of the prefix/suffix and interior-interval bounds
+is replaced by `gamma`. Supporting ALVV, arXiv:1602.08828v2, Theorem 4.9. -/
+theorem exists_physical_dg_maximallyMixed_mutualInformation_bound_uncapped :
     ∃ Cbound : ℝ, 0 < Cbound ∧
       ∀ (L q : ℕ) (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i)
-        (_h1 : ∀ i, Φ.term i ≤ 1) (_hff : Φ.IsFrustrationFree) (mu nu gamma : ℝ), 0 < gamma →
+        (_h1 : ∀ i, Φ.term i ≤ 1) (mu nu gamma : ℝ), 0 < gamma →
       let H : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := Φ.hamiltonian
       let hH : H.IsHermitian :=
         (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
@@ -239,15 +231,15 @@ theorem exists_physical_dg_maximallyMixed_mutualInformation_bound_of_isFrustrati
           S (interval L p r') + S (interval L p r')ᶜ - vonNeumannEntropy ρG hρG.isHermitian ≤
             2 * Real.log (r : ℝ) + 3 * Cbound / gamma * u ^ 3) := by
   obtain ⟨Cbound, hC, hmix⟩ :=
-    exists_physical_dg_interval_mixed_entropy_bound_of_isFrustrationFree
+    exists_physical_dg_interval_mixed_entropy_bound_uncapped
   refine ⟨Cbound, hC, ?_⟩
-  intro L q Φ h0 h1 hff mu nu gamma hgamma H hH hmu hnu hmunu hgap G r g u ρG
+  intro L q Φ h0 h1 mu nu gamma hgamma H hH hmu hnu hmunu hgap G r g u ρG
   obtain ⟨hρG, hρG1, hentG, hpref, hinter⟩ :=
     maximallyMixed_mutualInformation_of_interval_bound G
       (hH.spectralSpanLE_ne_bot_of_mem_spectrum hmu le_rfl)
       (Real.log (r : ℝ) + Cbound / gamma * u ^ 3)
       (fun ρ hρ hρ1 hsupp p r' hpr hrL ↦ by
-        convert hmix L q p r' hpr hrL Φ h0 h1 hff mu nu gamma hgamma hmu hnu hmunu hgap ρ hρ hρ1
+        convert hmix L q p r' hpr hrL Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap ρ hρ hρ1
           (by convert hsupp using 0) using 0)
   with_reducible_and_instances
     exact ⟨hρG, hρG1, hentG, fun k hkL ↦ (hpref k hkL).trans_eq (by ring),
