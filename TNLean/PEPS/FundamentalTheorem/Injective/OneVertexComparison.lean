@@ -344,57 +344,13 @@ theorem edgeInsertedCoeff_eq_doubled (A : Tensor G d) (e : Edge G)
   rw [localOfDoubled_left_e, localOfDoubled_right_e]
 
 omit [Fintype V] in
-/-- At a non-`v` vertex (`v = e.1.1` the left endpoint), the edge-doubled local
-configuration reads the global configuration `ζ = (k, ζc)` directly. -/
-theorem localOfDoubled_eq_global_off_left (A : Tensor G d) (e : Edge G)
-    (i k : Fin (A.bondDim e)) (ζc : EdgeComplementConfig (G := G) A e)
-    {w : V} (hw : w ≠ e.val.1) (je : IncidentEdge G w) :
+/-- Away from the distinguished edge, the edge-doubled local configuration reads the complement
+configuration. -/
+theorem localOfDoubled_of_ne (A : Tensor G d) (e : Edge G) (i k a : Fin (A.bondDim e))
+    (ζc : EdgeComplementConfig (G := G) A e) {w : V} (je : IncidentEdge G w) (hje : je.val ≠ e) :
     localOfDoubled (G := G) A e i k ζc w je =
-      (virtualConfigSplitAt (G := G) A e).symm (k, ζc) je.val := by
-  classical
-  by_cases hje : je.val = e
-  · -- je is the edge `e`; since `w ≠ e.1.1`, `w = e.1.2`, so `je` is the right
-    -- incidence and the doubled value is `k`.
-    have hwv : w = e.val.2 := by
-      rcases je.property with hl | hr
-      · exact absurd (hl.symm.trans (congrArg (fun f : Edge G => f.val.1) hje)) hw
-      · exact (hr.symm.trans (congrArg (fun f : Edge G => f.val.2) hje))
-    subst hwv
-    have hje' : je = edgeRightIncident (G := G) e := Subtype.ext hje
-    subst hje'
-    rw [localOfDoubled_right_e]
-    simp only [edgeRightIncident_edge, virtualConfigSplitAt_symm_edge]
-  · -- je is some other edge `g ≠ e`; both sides read the complement configuration.
-    rw [virtualConfigSplitAt_symm_ne A e (k, ζc) ⟨je.val, hje⟩]
-    unfold localOfDoubled
-    rw [dite_eq_right hje]
-
-omit [Fintype V] in
-/-- At the left endpoint `v = e.1.1`, the edge-doubled local configuration is the
-v-star configuration of `ζ = (k, ζc)` with the value on the distinguished edge
-overwritten by the left open index `i`. -/
-theorem localOfDoubled_eq_update_at_left (A : Tensor G d) (e : Edge G)
-    (i k : Fin (A.bondDim e)) (ζc : EdgeComplementConfig (G := G) A e) :
-    localOfDoubled (G := G) A e i k ζc e.val.1 =
-      Function.update
-        (vertexStarLabel (G := G) A e.val.1 ((virtualConfigSplitAt (G := G) A e).symm (k, ζc)))
-        (edgeLeftIncident (G := G) e) i := by
-  classical
-  let iLeft : Fin (A.bondDim (edgeLeftIncident (G := G) e).val) := i
-  change localOfDoubled (G := G) A e i k ζc e.val.1 =
-    Function.update
-      (vertexStarLabel (G := G) A e.val.1
-        ((virtualConfigSplitAt (G := G) A e).symm (k, ζc)))
-      (edgeLeftIncident (G := G) e) iLeft
-  funext je
-  by_cases hje : je = edgeLeftIncident (G := G) e
-  · subst hje
-    rw [Function.update_self, localOfDoubled_left_e]
-  · rw [Function.update_of_ne hje]
-    have hjne : je.val ≠ e := fun h => hje (Subtype.ext h)
-    rw [vertexStarLabel_apply, virtualConfigSplitAt_symm_ne A e (k, ζc) ⟨je.val, hjne⟩]
-    unfold localOfDoubled
-    rw [dite_eq_right hjne]
+      (virtualConfigSplitAt (G := G) A e).symm (a, ζc) je.val := by
+  rw [virtualConfigSplitAt_symm_ne A e (a, ζc) ⟨je.val, hje⟩, localOfDoubled, dite_eq_right hje]
 
 open scoped Classical in
 /-- The vertex/complement two-block inserted coefficient as a sum over global
@@ -438,6 +394,27 @@ theorem prod_split_off_vertex {M : Type*} [CommMonoid M] (v₀ : V) (f : V → M
     (by intro x; simp [Finset.mem_erase]) f]
   rw [Finset.mul_prod_erase Finset.univ f (Finset.mem_univ v₀)]
 
+/-- If local configurations read a global configuration `ζ` everywhere except at the incidence
+`ie` of `v`, the contraction is that of `ζ` with the label of `ie` at `v` overwritten. -/
+theorem prod_component_assembleσ_eq_update (A : Tensor G d) {v : V} (ie : IncidentEdge G v)
+    (L : OpenLocalConfig (G := G) A) (ζ : VirtualConfig A)
+    (hL : ∀ (w : V) (je : IncidentEdge G w), je.val ≠ ie.val ∨ w ≠ v → L w je = ζ je.val)
+    (σ₁ : Fin d) (τ : VertexComplementPhysicalConfig (V := V) (d := d) v) :
+    ∏ u : V, A.component u (L u) (assembleσ (V := V) (d := d) v σ₁ τ u) =
+      A.component v (Function.update (vertexStarLabel (G := G) A v ζ) ie (L v ie)) σ₁ *
+        ∏ w : {w : V // w ≠ v}, A.component w.val (fun ie => ζ ie.val) (τ w) := by
+  rw [prod_split_off_vertex v, assembleσ_self]
+  have hv : L v = Function.update (vertexStarLabel (G := G) A v ζ) ie (L v ie) := by
+    funext je
+    by_cases h : je = ie
+    · subst h; rw [Function.update_self]
+    · rw [Function.update_of_ne h]
+      exact hL v je (.inl fun h' ↦ h (Subtype.ext h'))
+  rw [← hv]
+  refine congrArg _ (Finset.prod_congr rfl fun w _ ↦ ?_)
+  rw [assembleσ_of_ne v σ₁ τ w.property]
+  exact congrArg (A.component w.val · _) (funext fun je ↦ hL w.val je (.inr w.property))
+
 open scoped Classical in
 /-- The edge-inserted coefficient on the left-incidence-oriented edge equals the
 vertex/complement two-block inserted coefficient at the left endpoint.
@@ -463,96 +440,27 @@ theorem edgeInsertedCoeff_eq_twoBlock_left (A : Tensor G d) (e : Edge G)
           (edgeLeftIncident (G := G) e) j) σ₁ *
       ∏ w : {w : V // w ≠ e.val.1},
         A.component w.val (fun ie => ζ ie.val) (τ w)
-  -- Convert the RHS double sum into a single product-type sum over `VirtualConfig × Fin`.
-  conv_rhs => rw [← Fintype.sum_prod_type']
-  -- Reindex the doubled `(i,k,ζc)` sum onto `(ζ, j)` by `(i,k,ζc) ↦ ((split).symm (k,ζc), i)`.
+  rw [← Fintype.sum_prod_type']
+  -- Reindex the doubled sum by `(i, k, ζc) ↦ ((split).symm (k, ζc), i)`.
   refine Fintype.sum_equiv
     (Equiv.trans (Equiv.prodComm _ _)
       ((virtualConfigSplitAt (G := G) A e).symm.prodCongr (Equiv.refl (Fin (A.bondDim e))))) _ _
-    (fun x => ?_)
-  obtain ⟨i, k, ζc⟩ := x
-  -- the image is `((split).symm (k, ζc), i)`
-  set ζ := (virtualConfigSplitAt (G := G) A e).symm (k, ζc) with hζ
-  have hζe : ζ e = k := by rw [hζ]; exact virtualConfigSplitAt_symm_edge A e (k, ζc)
-  change M i k * ∏ v : V, A.component v (localOfDoubled (G := G) A e i k ζc v)
-        (assembleσ (V := V) (d := d) e.val.1 σ₁ τ v) =
-      M i (ζ e) *
-        A.component e.val.1 (Function.update (vertexStarLabel (G := G) A e.val.1 ζ)
-          (edgeLeftIncident (G := G) e) i) σ₁ *
-        ∏ w : {w : V // w ≠ e.val.1}, A.component w.val (fun ie => ζ ie.val) (τ w)
-  -- Split the doubled product over all vertices off the left endpoint.
-  rw [prod_split_off_vertex e.val.1
-    (fun v => A.component v (localOfDoubled (G := G) A e i k ζc v)
-      (assembleσ (V := V) (d := d) e.val.1 σ₁ τ v))]
-  -- Identify the left-endpoint factor and the complement factors.
-  rw [show localOfDoubled (G := G) A e i k ζc e.val.1 =
-        Function.update (vertexStarLabel (G := G) A e.val.1 ζ)
-          (edgeLeftIncident (G := G) e) i from
-    localOfDoubled_eq_update_at_left A e i k ζc]
-  rw [assembleσ_self, hζe]
-  -- The complement factors agree pointwise with `fun ie => ζ ie.1` and `τ`.
-  have hprod :
-      (∏ w : {w : V // w ≠ e.val.1},
-        A.component w.val (localOfDoubled (G := G) A e i k ζc w.val)
-          (assembleσ (V := V) (d := d) e.val.1 σ₁ τ w.val)) =
-      ∏ w : {w : V // w ≠ e.val.1}, A.component w.val (fun ie => ζ ie.val) (τ w) := by
-    refine Finset.prod_congr rfl fun w _ => ?_
-    rw [assembleσ_of_ne e.val.1 σ₁ τ w.property]
-    congr 1
-    funext je
-    exact localOfDoubled_eq_global_off_left A e i k ζc w.property je
-  rw [hprod]
-  ring
-
-omit [Fintype V] in
-/-- At a non-`v` vertex (`v = e.1.2` the right endpoint), the edge-doubled local
-configuration reads the global configuration `ζ = (i, ζc)` directly. -/
-theorem localOfDoubled_eq_global_off_right (A : Tensor G d) (e : Edge G)
-    (i k : Fin (A.bondDim e)) (ζc : EdgeComplementConfig (G := G) A e)
-    {w : V} (hw : w ≠ e.val.2) (je : IncidentEdge G w) :
-    localOfDoubled (G := G) A e i k ζc w je =
-      (virtualConfigSplitAt (G := G) A e).symm (i, ζc) je.val := by
-  classical
-  by_cases hje : je.val = e
-  · have hwv : w = e.val.1 := by
-      rcases je.property with hl | hr
-      · exact (hl.symm.trans (congrArg (fun f : Edge G => f.val.1) hje))
-      · exact absurd (hr.symm.trans (congrArg (fun f : Edge G => f.val.2) hje)) hw
-    subst hwv
-    have hje' : je = edgeLeftIncident (G := G) e := Subtype.ext hje
-    subst hje'
-    rw [localOfDoubled_left_e]
-    simp only [edgeLeftIncident_edge, virtualConfigSplitAt_symm_edge]
-  · rw [virtualConfigSplitAt_symm_ne A e (i, ζc) ⟨je.val, hje⟩]
-    unfold localOfDoubled
-    rw [dite_eq_right hje]
-
-omit [Fintype V] in
-/-- At the right endpoint `v = e.1.2`, the edge-doubled local configuration is the
-v-star configuration of `ζ = (i, ζc)` with the value on the distinguished edge
-overwritten by the right open index `k`. -/
-theorem localOfDoubled_eq_update_at_right (A : Tensor G d) (e : Edge G)
-    (i k : Fin (A.bondDim e)) (ζc : EdgeComplementConfig (G := G) A e) :
-    localOfDoubled (G := G) A e i k ζc e.val.2 =
-      Function.update
-        (vertexStarLabel (G := G) A e.val.2 ((virtualConfigSplitAt (G := G) A e).symm (i, ζc)))
-        (edgeRightIncident (G := G) e) k := by
-  classical
-  let kRight : Fin (A.bondDim (edgeRightIncident (G := G) e).val) := k
-  change localOfDoubled (G := G) A e i k ζc e.val.2 =
-    Function.update
-      (vertexStarLabel (G := G) A e.val.2
-        ((virtualConfigSplitAt (G := G) A e).symm (i, ζc)))
-      (edgeRightIncident (G := G) e) kRight
-  funext je
-  by_cases hje : je = edgeRightIncident (G := G) e
-  · subst hje
-    rw [Function.update_self, localOfDoubled_right_e]
-  · rw [Function.update_of_ne hje]
-    have hjne : je.val ≠ e := fun h => hje (Subtype.ext h)
-    rw [vertexStarLabel_apply, virtualConfigSplitAt_symm_ne A e (i, ζc) ⟨je.val, hjne⟩]
-    unfold localOfDoubled
-    rw [dite_eq_right hjne]
+    fun ⟨i, k, ζc⟩ ↦ ?_
+  have hprod := prod_component_assembleσ_eq_update A (edgeLeftIncident (G := G) e)
+    (localOfDoubled (G := G) A e i k ζc) ((virtualConfigSplitAt (G := G) A e).symm (k, ζc))
+    (fun w je hw ↦ ?_) σ₁ τ
+  · rw [localOfDoubled_left_e] at hprod
+    refine (congrArg _ hprod).trans ((mul_assoc _ _ _).symm.trans ?_)
+    change M i k * _ * _ = M i ((virtualConfigSplitAt (G := G) A e).symm (k, ζc) e) * _ * _
+    rw [virtualConfigSplitAt_symm_edge]
+    rfl
+  · by_cases hje : je.val = e
+    · obtain ⟨f, hf⟩ := je
+      subst hje
+      obtain rfl := hf.resolve_left fun h ↦ hw.resolve_left (not_not_intro rfl) h.symm
+      exact (localOfDoubled_right_e A f i k ζc).trans
+        (virtualConfigSplitAt_symm_edge A f (k, ζc)).symm
+    · exact localOfDoubled_of_ne A e i k k ζc je hje
 
 open scoped Classical in
 /-- The edge-inserted coefficient on the right-incidence-oriented edge equals the
@@ -579,42 +487,28 @@ theorem edgeInsertedCoeff_eq_twoBlock_right (A : Tensor G d) (e : Edge G)
           (edgeRightIncident (G := G) e) j) σ₁ *
       ∏ w : {w : V // w ≠ e.val.2},
         A.component w.val (fun ie => ζ ie.val) (τ w)
-  conv_rhs => rw [← Fintype.sum_prod_type']
-  -- Reindex `(i,k,ζc) ↦ ((split).symm (i,ζc), k)`.
+  rw [← Fintype.sum_prod_type']
+  -- Reindex the doubled sum by `(i, k, ζc) ↦ ((split).symm (i, ζc), k)`.
   refine Fintype.sum_equiv
     (Equiv.trans ((Equiv.refl (Fin (A.bondDim e))).prodCongr (Equiv.prodComm _ _))
       (Equiv.trans (Equiv.prodAssoc _ _ _).symm
         ((virtualConfigSplitAt (G := G) A e).symm.prodCongr (Equiv.refl (Fin (A.bondDim e)))))) _ _
-    (fun x => ?_)
-  obtain ⟨i, k, ζc⟩ := x
-  set ζ := (virtualConfigSplitAt (G := G) A e).symm (i, ζc) with hζ
-  have hζe : ζ e = i := by rw [hζ]; exact virtualConfigSplitAt_symm_edge A e (i, ζc)
-  change (Mᵀ) i k * ∏ v : V, A.component v (localOfDoubled (G := G) A e i k ζc v)
-        (assembleσ (V := V) (d := d) e.val.2 σ₁ τ v) =
-      M k (ζ e) *
-        A.component e.val.2 (Function.update (vertexStarLabel (G := G) A e.val.2 ζ)
-          (edgeRightIncident (G := G) e) k) σ₁ *
-        ∏ w : {w : V // w ≠ e.val.2}, A.component w.val (fun ie => ζ ie.val) (τ w)
-  rw [prod_split_off_vertex e.val.2
-    (fun v => A.component v (localOfDoubled (G := G) A e i k ζc v)
-      (assembleσ (V := V) (d := d) e.val.2 σ₁ τ v))]
-  rw [show localOfDoubled (G := G) A e i k ζc e.val.2 =
-        Function.update (vertexStarLabel (G := G) A e.val.2 ζ)
-          (edgeRightIncident (G := G) e) k from
-    localOfDoubled_eq_update_at_right A e i k ζc]
-  rw [assembleσ_self, hζe, Matrix.transpose_apply]
-  have hprod :
-      (∏ w : {w : V // w ≠ e.val.2},
-        A.component w.val (localOfDoubled (G := G) A e i k ζc w.val)
-          (assembleσ (V := V) (d := d) e.val.2 σ₁ τ w.val)) =
-      ∏ w : {w : V // w ≠ e.val.2}, A.component w.val (fun ie => ζ ie.val) (τ w) := by
-    refine Finset.prod_congr rfl fun w _ => ?_
-    rw [assembleσ_of_ne e.val.2 σ₁ τ w.property]
-    congr 1
-    funext je
-    exact localOfDoubled_eq_global_off_right A e i k ζc w.property je
-  rw [hprod]
-  ring
+    fun ⟨i, k, ζc⟩ ↦ ?_
+  have hprod := prod_component_assembleσ_eq_update A (edgeRightIncident (G := G) e)
+    (localOfDoubled (G := G) A e i k ζc) ((virtualConfigSplitAt (G := G) A e).symm (i, ζc))
+    (fun w je hw ↦ ?_) σ₁ τ
+  · rw [localOfDoubled_right_e] at hprod
+    refine (congrArg _ hprod).trans ((mul_assoc _ _ _).symm.trans ?_)
+    change M k i * _ * _ = M k ((virtualConfigSplitAt (G := G) A e).symm (i, ζc) e) * _ * _
+    rw [virtualConfigSplitAt_symm_edge]
+    rfl
+  · by_cases hje : je.val = e
+    · obtain ⟨f, hf⟩ := je
+      subst hje
+      obtain rfl := hf.resolve_right fun h ↦ hw.resolve_left (not_not_intro rfl) h.symm
+      exact (localOfDoubled_left_e A f i k ζc).trans
+        (virtualConfigSplitAt_symm_edge A f (i, ζc)).symm
+    · exact localOfDoubled_of_ne A e i k i ζc je hje
 
 /-! ### Two-block coefficient identity (unified) -/
 
