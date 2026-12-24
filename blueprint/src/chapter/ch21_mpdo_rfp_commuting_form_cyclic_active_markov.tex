@@ -839,13 +839,31 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Regrouping every retained fourth-region block at the distinguished middle
-    sector splits its positive left and right path factors, which are
-    normalized by their traces (using fixed density matrices only when a
-    factor vanishes). The positive long-chain trace makes all block weights
-    nonnegative, and the nonzero short-chain trace makes the reduced state
-    trace one so that these weights sum to one. The resulting direct sum is
-    the Hayashi decomposition in the sector-coordinate middle-site splitting.
+    In sector coordinates write a site as $s=(k;l,r)$, and extend the
+    neighboring operators and the two boundary factors by zero to matrices
+    $E$, $B_-$ and $B_+$ on the direct sums over the cyclic-active sectors.
+    By the block formula, the entry of the reduced state at two configurations
+    $x,y$ of the $A+C+1$ sites is
+    \begin{align}
+        c\,B_-(l_{x_0},l_{y_0})
+        \prod_{i<A+C}E\bigl((r_{x_i},l_{x_{i+1}}),(r_{y_i},l_{y_{i+1}})\bigr)\,
+        B_+(r_{x_{A+C}},r_{y_{A+C}}),
+        \qquad c\geq0,
+        \notag
+    \end{align}
+    where $l_s$ and $r_s$ include the sector of $s$. An edge depends only on
+    the right coordinate of its first site and the left coordinate of its
+    second. Hence at the middle site the product vanishes between different
+    sectors, and within a sector $j$ it is the product of a function $L_j$ of
+    the first $A$ sites and the left coordinate, and a function $R_j$ of the
+    right coordinate and the last $C$ sites. Each of $L_j$ and $R_j$ is an
+    entrywise product of matrices obtained from the positive semidefinite
+    matrices $E$, $B_-$, $B_+$ by repeating rows and columns, so it is positive
+    semidefinite by the Schur product theorem. Dividing $L_j$ and $R_j$ by
+    their traces, and using an arbitrary density matrix when a trace vanishes,
+    gives the Hayashi decomposition. Its weights are nonnegative, and they sum
+    to one because the nonzero short-chain trace makes the reduced state of
+    trace one.
 \end{proof}
 
 \begin{lemma}[Cyclic-active Markov decomposition at every cut]
@@ -870,13 +888,11 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Separating the retained chain at the distinguished middle site splits the
-    retained neighboring factors into the left and right path products while
-    turning the two cyclic endpoint factors into their respective boundary
-    matrices. Normalizing each positive block by its trace (using an arbitrary
-    trace-one positive matrix when the block vanishes), the trace-one identity
-    for the full marginal shows that the resulting non-negative block weights
-    sum to one.
+    Lemma~\ref{thm:mpdo_cyclic_active_fourth_region_factorization} gives the
+    block formula required by
+    Lemma~\ref{thm:mpdo_cyclic_active_markov_of_fourth_region}, and the traces
+    of the periodic operators are positive because the physical-trace transfer
+    has source zero correlation length.
 \end{proof}
 
 \begin{lemma}[Physical-sector factorization and ZCL imply SAL]

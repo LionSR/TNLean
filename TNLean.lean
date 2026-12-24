@@ -1051,9 +1051,6 @@ public import TNLean.MPS.MPDO.CommutingForm.GSNNCHFourSiteBond
 public import TNLean.MPS.MPDO.CommutingForm.GSNNCHSectorRescaling
 public import TNLean.MPS.MPDO.ConcreteDefectGaugingCovariance
 public import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveAdjacentCoefficientExtraction
-public import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveCutCoordinates
-public import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveCutRegrouping
-public import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveCutStates
 public import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveFourthRegionContraction
 public import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveFourthRegionFormula
 public import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveMarkovDecomposition
