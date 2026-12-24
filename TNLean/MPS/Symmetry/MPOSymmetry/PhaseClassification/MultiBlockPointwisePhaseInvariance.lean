@@ -48,7 +48,7 @@ symmetric gapped path of exact matrix product ground states:
    unitary endpoints (`actionLMatrixPermGaugeEquiv_endpoints_of_hasMultiBlockHaarCointegral`,
    `unitaryActionLMatrixPermGaugeEquiv_endpoints_of_isFusionRing_isUnitary`).
 
-Over a fusion ring `FusionMultiBlockUnconditionalRigidity` removes the Haar-cointegral hypothesis.
+Over a fusion ring `FusionMultiBlockCanonicalRigidity` removes the Haar-cointegral hypothesis.
 
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §§3 & 5 (lines 517–605, 1240–1331,
 1551–1650); Schuch–Pérez-García–Cirac, `arXiv:1010.3732`, §II.F.2.
