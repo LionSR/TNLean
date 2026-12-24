@@ -36,8 +36,8 @@ identity, a projection, or an adjoint-preserving representation at every length.
 
 * Garre-Rubio--Lootens--Molnár, arXiv:2203.12563v3, `eq:compatible`,
   lines 431--469; Section 5, lines 1236--1320; Appendix B, lines 2463--2466.
-* `docs/paper-gaps/glm23_wha_parent_completion.tex` records the remaining
-  weak-Hopf realization and averaging obligations.
+* `docs/paper-gaps/glm23_wha_parent_completion.tex` treats the
+  weak-Hopf average and the action of its unit on several blocks.
 -/
 
 @[expose] public section

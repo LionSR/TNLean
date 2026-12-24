@@ -7,10 +7,10 @@ module
 
 public import TNLean.MPS.Examples.MultiBlock.Multiplicity
 import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
-import QICLean.Algebra.Matrix.MatrixSingleSpan
 import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
 import Mathlib.Algebra.Order.Ring.Star
 import Mathlib.Analysis.CStarAlgebra.Classes
+import TNLean.MPS.Tensor.Words.LetterSpan
 
 /-!
 # The worked example
@@ -128,35 +128,10 @@ theorem isInvariantSubmodule_span_tensorT_iff_and_mulVec_eq_zero : (∀ v : Fin 
         Submodule.span ℂ {v} = Submodule.span ℂ {e 0})) ∧
     ∀ i, tensorT i *ᵥ e 0 = 0 := by
   refine ⟨fun v hv => ?_, fun i => ?_⟩
-  · rw [isInvariantSubmodule_span_singleton_iff]
-    constructor
-    · intro h
-      obtain ⟨c₀, h₀⟩ := h 0
-      obtain ⟨c₁, h₁⟩ := h 1
-      have a0 : v 1 = c₀ * v 0 := by
-        simpa [tensorT, Matrix.mulVec, dotProduct] using congrFun h₀ 0
-      have b0 : 0 = c₁ * v 0 := by
-        simpa [tensorT, Matrix.mulVec, dotProduct] using congrFun h₁ 0
-      have b1 : 2 * v 1 = c₁ * v 1 := by
-        simpa [tensorT, Matrix.mulVec, dotProduct] using congrFun h₁ 1
-      have hv1 : v 1 = 0 := by
-        by_contra hv1
-        have hc₁ : c₁ = 2 := by
-          have h' : (c₁ - 2) * v 1 = 0 := by linear_combination -b1
-          exact sub_eq_zero.1 ((mul_eq_zero.1 h').resolve_right hv1)
-        have hv0 : v 0 = 0 := by
-          rw [hc₁] at b0
-          linear_combination -b0 / 2
-        rw [hv0, mul_zero] at a0
-        exact hv1 a0
-      have hv0 : v 0 ≠ 0 := fun h0 => hv (by ext i; fin_cases i <;> simp [h0, hv1])
-      refine span_singleton_eq_of_eq_smul hv0 ?_
-      ext i; fin_cases i <;> simp [hv1]
-    · intro h i
-      obtain ⟨c, hc⟩ := exists_eq_smul_of_span_singleton_eq h
-      have hv1 : v 1 = 0 := by simpa using congrFun hc 1
-      refine ⟨0, ?_⟩
-      ext j; fin_cases i <;> fin_cases j <;> simp [tensorT, Matrix.mulVec, dotProduct, hv1]
+  · rw [isInvariantSubmodule_span_singleton_iff_of_two _ hv,
+      span_singleton_eq_iff_of_two hv (by simp)]
+    simp [tensorT, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+    grind
   · ext j; fin_cases i <;> fin_cases j <;> simp [tensorT, Matrix.mulVec, dotProduct]
 
 /-! ### The two reductions -/
@@ -462,17 +437,8 @@ theorem tensorC₁'_eq (i : Fin 2) : tensorC₁' i = matY * tensorC₁ i * !![1,
   rw [tensorC₁_eq]
   fin_cases i <;> simp [tensorC₁', matY]
 
-theorem isNormal_tensorC₂ : Kraus.IsNormal tensorC₂ := by
-  refine Kraus.IsInjective.isNormal (Submodule.eq_top_of_forall_single_mem _ fun x y => ?_)
-  obtain rfl : x = 0 := Subsingleton.elim x 0
-  obtain rfl : y = 0 := Subsingleton.elim y 0
-  have h1 : Matrix.single (0 : Fin 1) (0 : Fin 1) (1 : ℂ) = tensorC₂ 0 := by
-    ext i j
-    obtain rfl : i = 0 := Subsingleton.elim i 0
-    obtain rfl : j = 0 := Subsingleton.elim j 0
-    simp [tensorC₂]
-  rw [h1]
-  exact Submodule.subset_span ⟨0, rfl⟩
+theorem isNormal_tensorC₂ : Kraus.IsNormal tensorC₂ :=
+  isNormal_of_bondOne 0 (by simp [tensorC₂])
 
 theorem isNormal_tensorC₁' : Kraus.IsNormal tensorC₁' := by
   refine isNormal_of_gaugeEquiv Multiplicity.isNormal_tensorC
@@ -514,95 +480,38 @@ theorem toC_gtInt_mulVec (v : Fin 4 → ℂ) :
 /-- Membership in the flag of `g`: the coordinates `g₀ v` at the positions `≥ k` vanish. -/
 theorem mem_flagVec_redG (k : Fin (labels.card + redG.z + 1)) (v : Fin 4 → ℂ) :
     v ∈ flagVec redG k ↔
-      ∀ n : Fin 4, k.val ≤ (![0, 0, 1, 2] : Fin 4 → ℕ) n → (toC g0Int *ᵥ v) n = 0 := by
-  have hpos : ∀ n : Fin 4, ((redG.ord (tauG.symm n).1).castSucc).val =
-      (![0, 0, 1, 2] : Fin 4 → ℕ) n := by
-    intro n; fin_cases n <;> rfl
-  rw [mem_flagVec_gaugeOfMatrix redG gauge_redG]
-  constructor
-  · intro h n hn
-    have := h (tauG.symm n) (Fin.le_def.2 (by rw [hpos]; exact hn))
-    erw [Equiv.apply_symm_apply] at this
-    exact this
-  · intro h y hy
-    obtain ⟨n, rfl⟩ := tauG.symm.surjective y
-    erw [Equiv.apply_symm_apply]
-    exact h n (by rw [← hpos]; exact Fin.le_def.1 hy)
+      ∀ n : Fin 4, k.val ≤ (![0, 0, 1, 2] : Fin 4 → ℕ) n → (toC g0Int *ᵥ v) n = 0 :=
+  mem_flagVec_gaugeOfMatrix redG gauge_redG _ (by decide) k v
 
 /-- Membership in the flag of `g_tilde`: the coordinates `g_tilde v` at the positions `≥ k` vanish.
 -/
 theorem mem_flagVec_redGt (k : Fin (labels.card + redGt.z + 1)) (v : Fin 4 → ℂ) :
     v ∈ flagVec redGt k ↔
-      ∀ n : Fin 4, k.val ≤ (![0, 1, 2, 2] : Fin 4 → ℕ) n → (toC gtInt *ᵥ v) n = 0 := by
-  have hpos : ∀ n : Fin 4, ((redGt.ord (tauGt.symm n).1).castSucc).val =
-      (![0, 1, 2, 2] : Fin 4 → ℕ) n := by
-    intro n; fin_cases n <;> rfl
-  rw [mem_flagVec_gaugeOfMatrix redGt gauge_redGt]
-  constructor
-  · intro h n hn
-    have := h (tauGt.symm n) (Fin.le_def.2 (by rw [hpos]; exact hn))
-    erw [Equiv.apply_symm_apply] at this
-    exact this
-  · intro h y hy
-    obtain ⟨n, rfl⟩ := tauGt.symm.surjective y
-    erw [Equiv.apply_symm_apply]
-    exact h n (by rw [← hpos]; exact Fin.le_def.1 hy)
+      ∀ n : Fin 4, k.val ≤ (![0, 1, 2, 2] : Fin 4 → ℕ) n → (toC gtInt *ᵥ v) n = 0 :=
+  mem_flagVec_gaugeOfMatrix redGt gauge_redGt _ (by decide) k v
 
 theorem mem_flagVec_redG_one (k : Fin (labels.card + redG.z + 1)) (hk : k.val = 1) (v : Fin 4 → ℂ) :
     v ∈ flagVec redG k ↔ v 0 + v 1 + v 2 + v 3 = 0 ∧ -v 1 + v 3 = 0 := by
   rw [mem_flagVec_redG, hk, toC_g0Int_mulVec]
-  constructor
-  · intro h
-    exact ⟨by simpa using h 2 (by decide), by simpa using h 3 (by decide)⟩
-  · rintro ⟨h2, h3⟩ n hn
-    fin_cases n
-    · exact absurd hn (by decide)
-    · exact absurd hn (by decide)
-    · simpa using h2
-    · simpa using h3
+  simp [Fin.forall_fin_succ]
 
 theorem mem_flagVec_redG_two (k : Fin (labels.card + redG.z + 1)) (hk : k.val = 2) (v : Fin 4 → ℂ) :
     v ∈ flagVec redG k ↔ -v 1 + v 3 = 0 := by
   rw [mem_flagVec_redG, hk, toC_g0Int_mulVec]
-  constructor
-  · intro h
-    simpa using h 3 (by decide)
-  · rintro h3 n hn
-    fin_cases n
-    · exact absurd hn (by decide)
-    · exact absurd hn (by decide)
-    · exact absurd hn (by decide)
-    · simpa using h3
+  simp [Fin.forall_fin_succ]
 
 theorem mem_flagVec_redGt_one (k : Fin (labels.card + redGt.z + 1)) (hk : k.val = 1)
     (v : Fin 4 → ℂ) :
     v ∈ flagVec redGt k ↔ -2 * v 0 - 3 * v 1 - v 2 + v 3 = 0 ∧
       2 * v 0 + 2 * v 1 + v 2 + 2 * v 3 = 0 ∧ v 3 = 0 := by
   rw [mem_flagVec_redGt, hk, toC_gtInt_mulVec]
-  constructor
-  · intro h
-    exact ⟨by simpa using h 1 (by decide), by simpa using h 2 (by decide),
-      by simpa using h 3 (by decide)⟩
-  · rintro ⟨h1, h2, h3⟩ n hn
-    fin_cases n
-    · exact absurd hn (by decide)
-    · simpa using h1
-    · simpa using h2
-    · simpa using h3
+  simp [Fin.forall_fin_succ]
 
 theorem mem_flagVec_redGt_two (k : Fin (labels.card + redGt.z + 1)) (hk : k.val = 2)
     (v : Fin 4 → ℂ) :
     v ∈ flagVec redGt k ↔ 2 * v 0 + 2 * v 1 + v 2 + 2 * v 3 = 0 ∧ v 3 = 0 := by
   rw [mem_flagVec_redGt, hk, toC_gtInt_mulVec]
-  constructor
-  · intro h
-    exact ⟨by simpa using h 2 (by decide), by simpa using h 3 (by decide)⟩
-  · rintro ⟨h2, h3⟩ n hn
-    fin_cases n
-    · exact absurd hn (by decide)
-    · exact absurd hn (by decide)
-    · simpa using h2
-    · simpa using h3
+  simp [Fin.forall_fin_succ]
 
 theorem isAdmissible_blocks : ∀ s ∈ labels, IsAdmissible (blocks s) := fun s hs =>
   .of_isNormal (isNormal_blocks s hs) (dims_pos s hs)
@@ -632,13 +541,7 @@ theorem positionMatching_ord_slotC1 :
       · exact ((mem_flagVec_redGt_one _ (by rw [Fin.val_succ, hj]) v).1 hv2).2
       · exact (mem_flagVec_redGt_two _ (by rw [Fin.val_succ, hj]) v).1 hv2
     have hv : v = 0 := by
-      obtain ⟨a, b⟩ := hv1
-      obtain ⟨c, e⟩ := hv2'
-      ext i; fin_cases i
-      · simp; linear_combination -a + b + c - 2 * e
-      · simp; linear_combination -b + e
-      · simp; linear_combination 2 * a - c
-      · simp; linear_combination e
+      ext i; fin_cases i <;> simp <;> grind
     rw [hv]
     exact Submodule.zero_mem _
 
@@ -695,10 +598,8 @@ theorem flagVec_redG_redGt_and_matching :
     rw [mem_flagVec_redG_one k hk, Submodule.mem_span_pair]
     constructor
     · rintro ⟨h2, h3⟩
-      have e3 : v 3 = v 1 := by linear_combination h3
-      have e2 : v 2 = -v 0 - 2 * v 1 := by linear_combination h2 - h3
       refine ⟨2 * v 0 + 2 * v 1 + v 2 + v 3, v 3, ?_⟩
-      ext i; fin_cases i <;> simp [e2, e3] <;> ring
+      ext i; fin_cases i <;> simp <;> grind
     · rintro ⟨a, b, rfl⟩
       constructor <;> simp
   · ext v
@@ -706,31 +607,24 @@ theorem flagVec_redG_redGt_and_matching :
     simp_rw [Submodule.mem_span_pair]
     constructor
     · intro h3
-      have e3 : v 3 = v 1 := by linear_combination h3
       refine ⟨2 * v 0 + 2 * v 1 + v 2 + v 3, _, ⟨v 3, v 0 + v 1 + v 2 + v 3, rfl⟩, ?_⟩
-      ext i; fin_cases i <;> simp [e3] <;> ring
+      ext i; fin_cases i <;> simp <;> grind
     · rintro ⟨a, z, ⟨b, c, rfl⟩, rfl⟩
       simp
   · ext v
     rw [mem_flagVec_redGt_one k hk, Submodule.mem_span_singleton]
     constructor
     · rintro ⟨h1, h2, h3⟩
-      have e3 : v 3 = 0 := h3
-      have e1 : v 1 = 0 := by linear_combination -h1 - h2 + 3 * h3
-      have e2 : v 2 = -2 * v 0 := by linear_combination h2 - 2 * e1 - 2 * h3
       refine ⟨-v 0, ?_⟩
-      ext i; fin_cases i <;> simp [e1, e2, e3]
-      ring
+      ext i; fin_cases i <;> simp <;> grind
     · rintro ⟨a, rfl⟩
       refine ⟨?_, ?_, ?_⟩ <;> simp <;> ring
   · ext v
     rw [mem_flagVec_redGt_two k hk, Submodule.mem_span_pair]
     constructor
     · rintro ⟨h2, h3⟩
-      have e3 : v 3 = 0 := h3
-      have e2 : v 2 = -2 * v 0 - 2 * v 1 := by linear_combination h2 - 2 * h3
       refine ⟨3 * v 0 + 2 * v 1 + 2 * v 2 + 3 * v 3, -2 * v 0 - 3 * v 1 - v 2 + v 3, ?_⟩
-      ext i; fin_cases i <;> simp [e2, e3] <;> ring
+      ext i; fin_cases i <;> simp <;> grind
     · rintro ⟨a, b, rfl⟩
       constructor <;> simp
       ring
@@ -751,6 +645,31 @@ noncomputable abbrev subspaceK (k : Fin (labels.card + redG.z)) : Submodule ℂ 
 noncomputable abbrev subspaceN (k : Fin (labels.card + redG.z)) : Submodule ℂ (Fin 4 → ℂ) :=
   ((redG.flag k.castSucc ⊔ redGt.flag (positionMatching k).castSucc).restrictScalars ℂ).map
     (WordModule.toVec tensorB).toLinearMap
+
+theorem flagVec_redG_one_inf_flagVec_redGt_one :
+    flagVec redG ⟨1, by decide⟩ ⊓ flagVec redGt ⟨1, by decide⟩ = ⊥ := by
+  rw [eq_bot_iff]
+  intro v hv
+  obtain ⟨hv1, hv2⟩ := Submodule.mem_inf.1 hv
+  rw [mem_flagVec_redG_one _ rfl] at hv1
+  rw [mem_flagVec_redGt_one _ rfl] at hv2
+  rw [Submodule.mem_bot]
+  ext i; fin_cases i <;> simp <;> grind
+
+theorem flagVec_redG_two_inf_flagVec_redGt_two :
+    flagVec redG ⟨2, by decide⟩ ⊓ flagVec redGt ⟨2, by decide⟩ =
+    Submodule.span ℂ {![-1, 0, 2, 0]} := by
+  ext v
+  rw [Submodule.mem_inf, mem_flagVec_redG_two _ rfl, mem_flagVec_redGt_two _ rfl,
+    Submodule.mem_span_singleton]
+  constructor
+  · rintro ⟨h3', h2, h3⟩
+    refine ⟨-v 0, ?_⟩
+    ext i
+    fin_cases i <;> simp <;> grind
+  · rintro ⟨a, rfl⟩
+    refine ⟨?_, ?_, ?_⟩ <;> simp
+    ring
 
 /-- **The three matched pairs** (*The asymmetric fundamental theorem of matrix product states*,
 Example 6.16): for the `C₁` pair, `U = span{(1, 0, -1, 0), (-2, 1, 0, 1)}`, `K = 0`,
@@ -824,10 +743,8 @@ theorem inf_sup_intertwiner_redG_redGt :
     rw [mem_flagVec_redG_one _ rfl, Submodule.mem_span_pair]
     constructor
     · rintro ⟨h2, h3⟩
-      have e3 : v 3 = v 1 := by linear_combination h3
-      have e2 : v 2 = -v 0 - 2 * v 1 := by linear_combination h2 - h3
       refine ⟨v 0 + 2 * v 1, v 1, ?_⟩
-      ext i; fin_cases i <;> simp [e2, e3] <;> ring
+      ext i; fin_cases i <;> simp <;> grind
     · rintro ⟨a, b, rfl⟩
       constructor <;> simp
       ring
@@ -852,54 +769,18 @@ theorem inf_sup_intertwiner_redG_redGt :
     rw [hU0] at hv
     obtain ⟨hv1, -⟩ := Submodule.mem_inf.1 hv
     rw [mem_flagVec_redGt_one _ rfl] at hv1
-    obtain ⟨h1, h2, h3⟩ := hv1
-    have e1 : v 1 = 0 := by linear_combination -h1 - h2 + 3 * h3
-    have e2 : v 2 = -2 * v 0 := by linear_combination h2 - 2 * e1 - 2 * h3
     rw [hWGt0, hWG0]
     ext i; fin_cases i
-    simp [toC, Matrix.complexOfRing_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_four, e1, e2, h3]
-    ring
-  · rw [hK0]
-    have : flagVec redG ⟨1, by decide⟩ ⊓ flagVec redGt ⟨1, by decide⟩ = ⊥ := by
-      rw [eq_bot_iff]
-      intro v hv
-      obtain ⟨hv1, hv2⟩ := Submodule.mem_inf.1 hv
-      rw [mem_flagVec_redG_one _ rfl] at hv1
-      rw [mem_flagVec_redGt_one _ rfl] at hv2
-      obtain ⟨a, b⟩ := hv1
-      obtain ⟨c1, c, e⟩ := hv2
-      rw [Submodule.mem_bot]
-      ext i; fin_cases i
-      · simp; linear_combination -a + b + c - 2 * e
-      · simp; linear_combination -b + e
-      · simp; linear_combination 2 * a - c
-      · simp; linear_combination e
-    rw [this, finrank_bot]
+    simp [toC, Matrix.complexOfRing_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_four]
+    grind
+  · rw [hK0, flagVec_redG_one_inf_flagVec_redGt_one, finrank_bot]
   · intro v hv
     rw [hU2, mem_flagVec_redGt_two _ rfl] at hv
-    obtain ⟨h2, h3⟩ := hv
-    have e2 : v 2 = -2 * v 0 - 2 * v 1 := by linear_combination h2 - 2 * h3
     rw [hWGt2, hWG2]
     ext i; fin_cases i
-    simp [toC, Matrix.complexOfRing_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_four, e2, h3]
-    ring
-  · rw [hK2]
-    have : flagVec redG ⟨2, by decide⟩ ⊓ flagVec redGt ⟨2, by decide⟩ =
-        Submodule.span ℂ {![-1, 0, 2, 0]} := by
-      ext v
-      rw [Submodule.mem_inf, mem_flagVec_redG_two _ rfl, mem_flagVec_redGt_two _ rfl,
-        Submodule.mem_span_singleton]
-      constructor
-      · rintro ⟨h3', h2, h3⟩
-        have e1 : v 1 = 0 := by linear_combination -h3' + h3
-        have e2 : v 2 = -2 * v 0 := by linear_combination h2 - 2 * e1 - 2 * h3
-        refine ⟨-v 0, ?_⟩
-        ext i; fin_cases i <;> simp [e1, e2, h3]
-        ring
-      · rintro ⟨a, rfl⟩
-        refine ⟨?_, ?_, ?_⟩ <;> simp
-        ring
-    rw [this, finrank_span_singleton]
+    simp [toC, Matrix.complexOfRing_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_four]
+    grind
+  · rw [hK2, flagVec_redG_two_inf_flagVec_redGt_two, finrank_span_singleton]
     intro h
     have := congrFun h 0
     simp at this

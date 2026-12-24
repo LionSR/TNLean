@@ -484,8 +484,8 @@ theorem dyadicOperatorNetworkAt_of_dyadicProtocolBoundsAt {q : ℕ} (hq : 2 ≤ 
       (by have := i.two_le; omega)
   have hfam := DistributedConstruction.uniform_sampled_network_of_sum_le size hsize
     (fun i ↦ i.Party) (fun i ↦ i.protocol.system 0) (fun i ↦ i.protocol.physicalDimension)
-    (fun i ↦ i.protocol.privateOutput) C₀ b 3 0 r k k (max C_N 0 * b) q (max C_K 0) C_K hN₀
-    hphysical₀ harity₀ hlifetime₀ hmonomial₀ hexpansion₀ 5 le_rfl le_rfl
+    (fun i ↦ i.protocol.privateOutput) C₀ b b 3 0 r k k le_rfl (max C_N 0 * b) q (max C_K 0) C_K
+    hN₀ hphysical₀ harity₀ hlifetime₀ hmonomial₀ hexpansion₀ 5 le_rfl le_rfl
   intro L hL hL₀ Ω hΩ
   have hΩ₁ : ‖Ω‖ = 1 := hG L Ω hΩ
   obtain ⟨P, hP, hPd, D, hD⟩ := hall L hL hL₀ Ω hΩ

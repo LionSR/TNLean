@@ -32,7 +32,7 @@ require further proofs.
 
 @[expose] public section
 
-open scoped Matrix
+open scoped Matrix ComplexOrder
 
 namespace MPSTensor
 namespace MPOSymmetry
@@ -240,6 +240,24 @@ theorem toEuclideanLin_mixedEndpointParentInteraction
       (1 - (insertedTwoSiteMap (mixedEndpointBase A₀ A₁)
         (bondInterpolationMatrix D₀ D₁ γ)).range.starProjection).toLinearMap :=
   LinearEquiv.apply_symm_apply _ _
+
+/-- The operator of the extended local interaction is an orthogonal projection at every
+parameter, including both endpoints. Source: arXiv:2203.12563, Section 5, lines 1690–1692. -/
+theorem isSymmetricProjection_toEuclideanLin_mixedEndpointParentInteraction
+    (A₀ : MPSTensor (D₀ * D₀) D₀) (A₁ : MPSTensor (D₁ * D₁) D₁) (γ : ℝ) :
+    (Matrix.toEuclideanLin (mixedEndpointParentInteraction A₀ A₁ γ)).IsSymmetricProjection := by
+  rw [toEuclideanLin_mixedEndpointParentInteraction]
+  have hP := Submodule.isSymmetricProjection_starProjection (insertedTwoSiteMap
+    (mixedEndpointBase A₀ A₁) (bondInterpolationMatrix D₀ D₁ γ)).range
+  exact ⟨hP.isIdempotentElem.one_sub, LinearMap.IsSymmetric.id.sub hP.isSymmetric⟩
+
+/-- The extended local interaction is positive at every parameter, including
+both endpoints. Source: arXiv:2203.12563, Section 5, lines 1690–1692. -/
+theorem posSemidef_mixedEndpointParentInteraction
+    (A₀ : MPSTensor (D₀ * D₀) D₀) (A₁ : MPSTensor (D₁ * D₁) D₁) (γ : ℝ) :
+    (mixedEndpointParentInteraction A₀ A₁ γ).PosSemidef :=
+  Matrix.isPositive_toEuclideanLin_iff.mp
+    (isSymmetricProjection_toEuclideanLin_mixedEndpointParentInteraction A₀ A₁ γ).isPositive
 
 /-- A family of matrices whose operators are the complements of a continuous family of
 operators is continuous. -/

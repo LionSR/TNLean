@@ -28,372 +28,151 @@ For $N\geq 1$, define the unnormalized $N$-site W state by
     \label{eq:rmp_w_state_ti_bound_w_state}
 \end{align}
 The review presents $\ket{W_N}$ as an open-boundary matrix product state with
-bond dimension $D=2$ \cite[lines~2352--2361]{Cirac2021Matrix}. Its
-site-independent matrices are
-\begin{align}
-    A^0
-     & =
-    \begin{pmatrix}
-        1 & 0 \\
-        0 & 1
-    \end{pmatrix},
-    \label{eq:rmp_w_state_ti_bound_zero_matrix} \\
-    A^1
-     & =
-    \begin{pmatrix}
-        0 & 1 \\
-        0 & 0
-    \end{pmatrix}.
-    \label{eq:rmp_w_state_ti_bound_one_matrix}
-\end{align}
-With boundary covectors $(l|=(0|$ and $|r)=|1)$, these matrices give the
-open-boundary representation.
-
-This representation uses a site-independent bulk tensor, but its boundary
-contraction is not a translation-invariant periodic representation. The review
-states that any translation-invariant matrix product state whose periodic
-contraction equals $\ket{W_N}$ must have a bond dimension that grows with
-$N$ \cite[line~2362]{Cirac2021Matrix}. More precisely, it states a bound of
-the form
+bond dimension $D=2$ \cite[lines~2352--2361]{Cirac2021Matrix}: with $A^0=\Id$,
+$A^1=\ketbra{0}{1}$ and boundary covectors $(0|$ and $|1)$, the amplitude
+$(0|A^{\sigma_1}\cdots A^{\sigma_N}|1)$ is one if $\sigma$ has exactly one
+excitation and zero otherwise. It then states that a translation-invariant
+matrix product state whose periodic contraction equals $\ket{W_N}$ needs a
+bond dimension with \cite[line~2362]{Cirac2021Matrix}
 \begin{align}
     D^3\log D
      & =
-    \Omega(N).
+    \Omega(N),
     \label{eq:rmp_w_state_ti_bound_asymptotic_lower_bound}
 \end{align}
-Consequently, for every $\delta>0$,
-\begin{align}
-    D
-     & =
-    \Omega\left(N^{1/(3+\delta)}\right).
-    \label{eq:rmp_w_state_ti_bound_polynomial_consequence}
-\end{align}
+hence $D=\Omega(N^{1/(3+\delta)})$ for every $\delta>0$.
 
-\section{Source proof}
+\section{Source proof and its two missing points}
 
-The review does not prove
-(\ref{eq:rmp_w_state_ti_bound_asymptotic_lower_bound}) directly. It combines
-the corollary on the W state in Ref.~\cite[lines~2182--2225]{PerezGarcia2007MPSReps}
-with the quantum Wielandt inequality \cite{Sanz2010Quantum} and its refinement
-attributed there to Micha\l{}ek and Shitov \cite[line~2362]{Cirac2021Matrix}.
+The review combines the W-state corollary of
+Ref.~\cite[lines~2182--2225]{PerezGarcia2007MPSReps} with the quantum Wielandt
+inequality \cite{Sanz2010Quantum} and its refinement by Micha\l{}ek and Shitov.
+The corollary assumes Conjecture~2 of Ref.~\cite{PerezGarcia2007MPSReps}: in
+every block of the canonical form, the words of length $L_0=O(D^2)$ span the
+matrix algebra (condition C1). If there are $b$ pairwise different blocks of
+sizes $D_j$ and $N/2\ge3(b-1)(L_0+1)$, then cutting the chain in two gives a
+reduced state of rank at least $\sum_jD_j^2$. The cut rank of $\ket{W_N}$ is
+$2$, so there are at most two blocks, all $1\times1$, which the source calls
+trivially impossible.
 
-The corollary of Ref.~\cite{PerezGarcia2007MPSReps} states: if $\ket{W_N}$ is
-the periodic vector of $D\times D$ matrices, and Conjecture~2 of that paper
-holds, then $D\succeq O(N^{1/3})$. Conjecture~2
-\cite[lines~2109--2111]{PerezGarcia2007MPSReps} asserts that condition C1
-(the words of length $L_0$ span the full matrix algebra) holds in every block
-of the canonical form with $L_0=O(D^2)$. The proof runs as follows.
-\begin{enumerate}
-    \item Let the canonical form have $b$ pairwise different blocks of sizes
-          $D_1,\ldots,D_b$ and weights $\lambda_j$, so that
-          $\ket{W_N}=\sum_j\lambda_j^N\sum_\sigma
-              \tr(A^j_{\sigma_1}\cdots A^j_{\sigma_N})\ket{\sigma}$.
-          Assume $N/2\geq 3(b-1)(L_0+1)$.
-
-    \item Cut the chain into two pieces of lengths $R,R'$, each at least
-          $3(b-1)(L_0+1)$. By the direct-sum lemma
-          \cite[lines~1346--1349]{PerezGarcia2007MPSReps} and condition C1 in each
-          block, the reduced state of the first piece has rank at least
-          $\sum_jD_j^2$.
-
-    \item The reduced state of $\ket{W_N}$ across any cut has rank $2$.
-          Hence $\sum_jD_j^2\leq 2$, so there are at most two blocks, each of size
-          $1\times1$.
-
-    \item The source calls it trivial that this is impossible. Therefore
-          $N/2\leq 3(b-1)(L_0+1)$.
-
-    \item With $L_0=O(D^2)$ and $b\leq D$ the bound $D\succeq O(N^{1/3})$
-          follows.
-\end{enumerate}
-The review replaces Conjecture~2 by the Wielandt bound $L_0=O(D^2\log D)$ of
-Micha\l{}ek and Shitov, which gives
-(\ref{eq:rmp_w_state_ti_bound_asymptotic_lower_bound}).
-
-\section{Formalized conditional core}
-
-Steps~1--4 are formalized for a tensor in the translation-invariant canonical
-form whose blocks satisfy condition C1 at a common length $L_0>0$ and are
-pairwise distinct in the sense used by the direct-sum lemma: no two blocks of
-equal size are related by a gauge transformation and a phase. This is the
-source's assumption that the block states $\ket{\phi_{A^j}}$ are pairwise
-different \cite[lines~1329--1330]{PerezGarcia2007MPSReps}, read as pairwise
-nonproportional; the reading is recorded in
-\path{docs/paper-gaps/pgvwc07_direct_sum_input.tex}. Step~5 is
-formalized when the one-letter span of every block contains a matrix with a
-nonzero eigenvalue; an invertible first matrix is a sufficient special case.
-An unequal-cut argument also sharpens the finite-length estimate. The formal
-results are the following.
-\begin{itemize}
-    \item The amplitudes of a canonical form are the weighted sums of the block
-          amplitudes (step~1).\footnote{Formal declarations:
-              \leanid{MPSTensor.PGVWC07CanonicalFormData.trace_evalWord_eq_sum} and
-              \leanid{MPSTensor.PGVWC07CanonicalFormData.mpv_eq_sum}.}
-
-    \item For every length $n\geq\max(L_0,3(b-1)(L_0+1))$ the tuples of block
-          words of length $n$ span the product of the block matrix algebras. The
-          three canonical conditions make every block irreducible.\footnote{Formal
-              declarations:
-              \leanid{MPSTensor.wordTupleSpanTop_of_ge_of_isNBlkInjective} and
-              \leanid{MPSTensor.PGVWC07CanonicalFormData.isIrreducibleFamily_blocks}.}
-
-    \item The rank inequality of step~2: if the functions of the first piece
-          obtained by fixing a configuration of the second piece lie in a subspace
-          $V$, then $\sum_jD_j^2\leq\dim V$.\footnote{Formal declaration:
-              \leanid{MPSTensor.sum_sq_dim_le_finrank_of_forall_mem}.}
-
-    \item The cut rank of $\ket{W_N}$ is at most $2$ (step~3): the amplitude
-          of a concatenation $\sigma\tau$ is
-          $u_1(\sigma)u_0(\tau)+u_0(\sigma)u_1(\tau)$, where $u_m$ indicates
-          configurations with $m$ excitations.\footnote{Formal declarations:
-              \leanid{MPSTensor.wIndicator_append},
-              \leanid{MPSTensor.wIndicator_append_mem_span}, and
-              \leanid{MPSTensor.finrank_span_wIndicator_append_le_two}.}
-
-    \item The step called trivial (step~4). Let $x_k,y_k$ be the weighted
-          one-site amplitudes of at most two $1\times1$ blocks, so that the
-          amplitude of $1^m0^{N-m}$ is $g_m=\sum_ky_k^mx_k^{N-m}$. If
-          $g_1=c\neq0$ and $g_2=g_3=0$, the identity
-          $x_1x_2g_3-(x_1y_2+x_2y_1)g_2+y_1y_2g_1=0$ gives $y_1y_2=0$. Then
-          $g_1$ and $g_2$ reduce to the terms of the remaining block $k$, and $c\,y_k=y_k^2x_k^{N-1}=x_kg_2=0$, so $y_k=0$ and
-          $g_1=0$, a contradiction.
-          This needs $N\geq3$ for two blocks and $N\geq2$ for one
-          block.\footnote{Formal declaration:
-              \leanid{MPSTensor.not_sum_pow_mul_pow_eq}.}
-
-    \item The conclusion:\footnote{Formal declarations:
-              \leanid{MPSTensor.lt_of_sum_mpv_eq_smul_wIndicator} and
-              \leanid{MPSTensor.PGVWC07CanonicalFormData.lt_of_mpv_eq_smul_wIndicator}.}
-          if the periodic vector on $N$ sites is $c\ket{W_N}$ with $c\neq0$, then
-          \begin{align}
-              N
-               & <
-              2\max\bigl(L_0,\,3(b-1)(L_0+1)\bigr).
-              \label{eq:rmp_w_state_ti_bound_conditional}
-          \end{align}
-          The same bound holds for $\sum_jc_j\ket{\phi_{A^j}}=c\ket{W_N}$ with
-          arbitrary nonzero coefficients $c_j$ in place of $\lambda_j^N$, for blocks
-          that satisfy the three conditions of the canonical form.
-
-    \item An unequal-cut refinement. Put $F=\max\{L_0,3(b-1)(L_0+1)\}$.
-          Then
-          \begin{align}
-              N & <\max\{L_0+F,12(b-1)\}.
-              \label{eq:rmp_w_state_ti_bound_asymmetric}
-          \end{align}
-          For $b=0$, the expression $b-1$ is read as zero. If $N\ge L_0+F$,
-          the long side of the cut isolates any single block, while injectivity
-          on the short side gives $D_j^2\le2$. All blocks are therefore scalar
-          and, by unitality, injective at length one. Applying
-          (\ref{eq:rmp_w_state_ti_bound_conditional}) at that length gives
-          $N<2\max\{1,6(b-1)\}$ and proves
-          (\ref{eq:rmp_w_state_ti_bound_asymmetric}). Its threshold is never larger
-          than $2F$, and equals $L_0+F$ for $L_0\ge3$.\footnote{Formal declarations:
-              \leanid{MPSTensor.sq_dim_le_finrank_of_forall_mem},
-              \leanid{MPSTensor.lt_of_sum_mpv_eq_smul_wIndicator_asymmetric}, and
-              \leanid{MPSTensor.PGVWC07CanonicalFormData.lt_of_mpv_eq_smul_wIndicator_asymmetric}.}
-
-    \item Step~5 when every $A^j_0$ is invertible. The source proves that
-          condition C1 then holds at $L_0=D^2$
-          \cite[lines~2115--2118]{PerezGarcia2007MPSReps}. The formal counterpart
-          is Wolf's bound $D_j^2-k+1$ for a family with an invertible
-          letter \cite{Wolf2012Quantum}, which gives C1 at $L_0=D^2+1$ from C1 at
-          any positive length. With $b\leq D$,
-          (\ref{eq:rmp_w_state_ti_bound_conditional}) becomes
-          $N<2\max\bigl(D^2+1,\,3(D-1)(D^2+2)\bigr)$, that is,
-          $D=\Omega(N^{1/3})$.\footnote{Formal declaration:
-              \leanid{MPSTensor.PGVWC07CanonicalFormData.lt_of_mpv_eq_smul_wIndicator_of_isUnit}.}
-
-    \item The cubic conclusion under a weaker hypothesis. Suppose each
-          block is injective at some positive length and its one-letter span
-          contains $X_j$ with $X_j\phi_j=\mu_j\phi_j$, where $\mu_j\ne0$ and
-          $\phi_j\ne0$. Wolf's nonzero-eigenvalue bound gives injectivity at
-          $D_j^2$ \cite[Theorem~6.9(3)]{Wolf2012Quantum}. With $L=\max\{1,D^2\}$,
-          (\ref{eq:rmp_w_state_ti_bound_asymmetric}) gives
-          \begin{align}
-              N & <\max\bigl\{L+\max\{L,3(D-1)(L+1)\},12(D-1)\bigr\}.
-              \label{eq:rmp_w_state_ti_bound_eigenvalue}
-          \end{align}
-          For $D>0$, $L=D^2$, so $D=\Omega(N^{1/3})$. The maximum with one
-          includes $D=N=0$.\footnote{Formal declaration:
-              \leanid{MPSTensor.PGVWC07CanonicalFormData.lt_of_mpv_eq_smul_wIndicator_of_nonzero_eigenvalue}.}
-
-    \item Step~5 for arbitrary primitive blocks via Shitov's quadratic quantum
-          Wielandt bound. Shitov's quadratic theorem
-          ($D^2+2D-3$)~\cite{Shitov2026Growth} is formalized in
-          QICLean and bridged to normal MPS tensors in TNLean.\footnote{Formal
-              declaration:
-              \leanid{MPSTensor.isNBlkInjective_of_isNormal_of_bondDim_le_shitov}.}
-          If the adjoint channel $X\mapsto\sum_iA^{j\dagger}_iXA^j_i$ of every
-          block is primitive, this gives condition C1 at
-          $L_D:=\max\{1,D^2+2D-3\}$ (truncated natural difference, so
-          $L_D=D^2+2D-3$ for $D\ge2$ and $L_D=1$ for $D\le1$). With $b\leq D$,
-          (\ref{eq:rmp_w_state_ti_bound_conditional}) becomes
-          $N<2\max\bigl(L_D,\,3(D-1)(L_D+1)\bigr)$, that is,
-          $D=\Omega(N^{1/3})$, strictly sharper than the review's
-          $D^3\log D=\Omega(N)$.\footnote{Formal declaration:
-              \leanid{MPSTensor.PGVWC07CanonicalFormData.lt_of_mpv_eq_smul_wIndicator_of_isPrimitive}.}
-\end{itemize}
-
-\section{Formalized reduction when small divisors are absent}
-
-The source removes peripheral eigenvalues of modulus one by grouping the spins
-into blocks or by taking $N$ prime, and obtains condition C1 from condition C2
-\cite[lines~2090--2097]{PerezGarcia2007MPSReps}. The prime-length reduction
-extends to any $N\geq2$ with no divisor $m$ in the interval $2\leq m\leq D$.
-Let $A$ be an arbitrary tensor of bond dimension $D$, and let its periodic
-vector on $N$ sites be $c\ket{W_N}$ with $c\neq0$. Putting
-$L_D=\max\{1,D^2+2D-3\}$, under this divisor condition,
+\emph{The threshold.} For $b=1$ the printed inequality
+$N/2\leq 3(b-1)(L_0+1)$ reads $N\leq0$ and fails for $\ket{W_1}=\ket{1}$, the
+periodic vector of the $1\times1$ block $A^0=0$, $A^1=1$. Both pieces must
+contain at least $L_0$ sites, so the corrected conclusion is
 \begin{align}
     N
      & <
-    2\max\bigl(L_D,\,3(D-1)(L_D+1)\bigr),
-    \label{eq:rmp_w_state_ti_bound_prime}
+    2\max\bigl(L_0,\,3(b-1)(L_0+1)\bigr),
+    \label{eq:rmp_w_state_ti_bound_conditional}
 \end{align}
-yielding $D=\Omega(N^{1/3})$, which is strictly sharper than the review's
-$D^3\log D=\Omega(N)$. The same conclusion holds for every prime $N$, treating
-$N\leq D$ directly via $2\le N\le D<D^2+2D-3=L_D$. Thus the cubic estimate
-applies unconditionally along all prime lengths and all composite lengths
-whose prime factors exceed $D$, such as $N=p^2$ for a prime $p>D$.\footnote{Formal
-    declarations:
-    \leanid{MPSTensor.lt_of_mpv_eq_smul_wIndicator_of_no_small_divisor},
-    \leanid{MPSTensor.lt_of_mpv_eq_smul_wIndicator_of_prime}, and
-    \leanid{MPSTensor.IsPeriodic.period_le_bondDim}.}
-The proof runs as follows.
-\begin{enumerate}
-    \item Write the periodic vector as
-          $\sum_j\lambda_j^N\ket{\phi_{A^j}}$ with unital blocks $A^j$ that
-          have a positive definite fixed point of the dual map and only scalar
-          fixed points (the canonical form of
-          \cite[lines~742--763]{PerezGarcia2007MPSReps}). Their positive bond
-          dimensions satisfy $\sum_jD_j\leq D$, so there are at most $D$ blocks.
-          These conditions make every block irreducible.
+which agrees with the printed one for $b\geq2$. ``Pairwise different'' blocks
+are read as pairwise not related by a gauge transformation and a phase; see
+\path{docs/paper-gaps/pgvwc07_direct_sum_input.tex}. An unequal cut improves
+(\ref{eq:rmp_w_state_ti_bound_conditional}): with
+$F=\max\{L_0,3(b-1)(L_0+1)\}$,
+\begin{align}
+    N & <\max\{L_0+F,12(b-1)\}.
+    \label{eq:rmp_w_state_ti_bound_asymmetric}
+\end{align}
+Indeed, if $N\ge L_0+F$, the long side isolates any single block and
+injectivity on the short side gives $D_j^2\le2$; all blocks are then scalar,
+and (\ref{eq:rmp_w_state_ti_bound_conditional}) applies with $L_0=1$.
 
-    \item Rescaled and gauged to trace-preserving form, each block is periodic
-          with a period $m_j$. Its cyclic sectors have positive dimensions and
-          resolve the identity on $\C^{D_j}$. Taking traces gives
-          $m_j\leq D_j\leq D$.
-
-    \item If $m_j\neq1$, then $2\leq m_j\leq D$, so the divisor assumption
-          gives $m_j\nmid N$. The block state vanishes at length $N$ by
-          Theorem~5 of \cite[lines~849--858]{PerezGarcia2007MPSReps}.
-
-    \item If $m_j=1$, the block is primitive (hence normal), and Shitov's
-          quadratic quantum Wielandt bound gives condition C1 at
-          $L_D=\max\{1,D^2+2D-3\}$.
-
-    \item Group blocks whose states agree up to a phase power. The class
-          representatives are pairwise not related by a gauge transformation
-          and a phase, and the vector becomes $\sum_jc_j\ket{\phi_{A^j}}$ over
-          these representatives. Dropping classes with $c_j=0$ or period
-          other than one leaves at most $D$ blocks, and the coefficient form
-          of (\ref{eq:rmp_w_state_ti_bound_conditional}) gives
-          (\ref{eq:rmp_w_state_ti_bound_prime}).
-\end{enumerate}
-Step~5 also supplies the distinctness used by the direct-sum lemma: grouping
-absorbs blocks whose states differ only by a weight or a phase power, which is
-the merging behind the source's assumption that the block states are pairwise
-different \cite[lines~1329--1330]{PerezGarcia2007MPSReps}.
-
-\section{Local fix: the single-block threshold}
-
-For $b=1$ the printed inequality $N/2\leq 3(b-1)(L_0+1)$ reads $N\leq0$. It
-fails for $\ket{W_1}=\ket{1}$, the periodic vector of the single $1\times1$
-block $A^0=0$, $A^1=1$ with weight $1$. This block satisfies the canonical
-conditions and condition C1 at $L_0=1$. The proof itself needs both pieces to
-contain at least $L_0$ sites, since condition C1 is applied to each piece;
-for $b=1$ the direct-sum length $3(b-1)(L_0+1)$ is zero. The formal bound
-(\ref{eq:rmp_w_state_ti_bound_conditional}) therefore uses the threshold
-$\max(L_0,3(b-1)(L_0+1))$. For $b\geq2$ this equals the printed
-$3(b-1)(L_0+1)$.
-
-The step called trivial is false without a lower bound on $N$:
+\emph{The step called trivial.} It is false without a lower bound on $N$:
 \begin{align}
     \ket{W_2}
      & =
     \tfrac12\bigl((\ket0+\ket1)^{\otimes2}-(\ket0-\ket1)^{\otimes2}\bigr)
     \label{eq:rmp_w_state_ti_bound_w_two}
 \end{align}
-is a sum of two translation-invariant product states, that is, of two distinct
-$1\times1$ blocks. This does not affect the corollary: two blocks force
-$N\geq 2\cdot3(L_0+1)\geq12$ in its range, where the argument above applies.
+is a sum of two distinct $1\times1$ blocks. For $N\geq3$ it holds. Let the
+amplitude of $1^m0^{N-m}$ be $g_m=\sum_ky_k^mx_k^{N-m}$ with at most two terms,
+$g_1=c\neq0$ and $g_2=g_3=0$. The identity
+$x_1x_2g_3-(x_1y_2+x_2y_1)g_2+y_1y_2g_1=0$ gives $y_1y_2=0$. For the remaining
+block $k$, $c\,y_k=y_k^2x_k^{N-1}=x_kg_2=0$, so $g_1=0$, a contradiction. In
+the range of the corollary two blocks force $N\geq12$, so the corollary is
+unaffected.\footnote{Formal declarations:
+    \leanid{MPSTensor.not_sum_pow_mul_pow_eq},
+    \leanid{MPSTensor.lt_of_sum_mpv_eq_smul_wIndicator},
+    \leanid{MPSTensor.PGVWC07CanonicalFormData.lt_of_mpv_eq_smul_wIndicator},
+    and
+    \leanid{MPSTensor.PGVWC07CanonicalFormData.lt_of_mpv_eq_smul_wIndicator_asymmetric}
+    in \doclink{TNLean/MPS/Examples/PVBS/WStateCanonicalBound}.}
 
-\section{Formalized unconditional cubic bound at every length}
+\section{Primitive blocks and lengths without small divisors}
 
-Blocking by $\operatorname{lcm}\{m\in\{1,\ldots,D\}:m\mid N\}$ is avoided
-altogether by separating distinct left-canonical periodic blocks directly at
-the level of their cyclic-shift matrix subspaces, while avoiding any quartic
-single-block loss through \emph{smallest-sector propagation}. Let $B$ be a
-left-canonical periodic block of period $m\le d\le D$ with orthogonal
-cyclic-sector projections $P_0,\ldots,P_{m-1}$ ($P_{u+1}B^i=B^iP_u$, or
-$Q_u B^i = B^i Q_{u+1}$ after the sign flip $Q_u = P_{-u}$), sector isometries
-$V_u:\C^{d_u}\to\C^d$, and primitive blocked sector tensors $B_u$ of positive
-dimensions $d_u\ge1$ summing to $d\le D$.
+Shitov's quadratic bound \cite{Shitov2026Growth} gives condition C1 for a
+primitive block at $L_D=\max\{1,D^2+2D-3\}$. With $b\leq D$,
+(\ref{eq:rmp_w_state_ti_bound_conditional}) becomes
+\begin{align}
+    N
+     & <
+    2\max\bigl(L_D,\,3(D-1)(L_D+1)\bigr).
+    \label{eq:rmp_w_state_ti_bound_prime}
+\end{align}
+This holds for an arbitrary tensor when no $m$ with $2\leq m\leq D$ divides
+$N$, and for every prime $N$. A periodic block of period $m_j\ne1$ has
+$m_j\le D_j\le D$, so $m_j\nmid N$ and its state vanishes at length $N$
+\cite[lines~849--858]{PerezGarcia2007MPSReps}; the other blocks are primitive.
+Blocks that agree up to a gauge and a phase are merged first.\footnote{Formal
+    declarations:
+    \leanid{MPSTensor.isNBlkInjective_of_isNormal_of_bondDim_le_shitov},
+    \leanid{MPSTensor.PGVWC07CanonicalFormData.lt_of_mpv_eq_smul_wIndicator_of_isPrimitive},
+    \leanid{MPSTensor.lt_of_mpv_eq_smul_wIndicator_of_no_small_divisor}, and
+    \leanid{MPSTensor.lt_of_mpv_eq_smul_wIndicator_of_prime}.}
+
+\section{The bound at every length}
+
+Periodic blocks whose period divides $N$ cannot be discarded, and blocking them
+away would cost a factor $\operatorname{lcm}\{m\le D:m\mid N\}$. They are
+separated directly instead. Let $B$ be a left-canonical periodic block of size
+$d\le D$ and period $m$, with cyclic-sector projections $P_u$
+($P_{u+1}B^i=B^iP_u$), sector isometries $V_u$ with $V_uV_u^\dagger=P_u$, and
+primitive blocked sector tensors $B_u$ of sizes $d_u\ge1$ with $\sum_ud_u=d$.
+Put $Q_u=P_{-u}$, so that $Q_uB^i=B^iQ_{u+1}$.
 \begin{enumerate}
-    \item For $m=1$, Shitov's quadratic quantum Wielandt bound gives
-          injectivity at $L_D=\max\{1,D^2+2D-3\}\le 6D^2$.
+    \item Let $B_{j_*}$ be a sector of smallest size $s_*$, so that
+          $ms_*\le D$. Shitov's bound gives the full word span of $B_{j_*}$ at
+          blocked length $k_*=s_*^2+2s_*-3$ (with $k_*=0$ if $s_*=1$).
 
-    \item For $m\ge2$, choose a smallest sector $j_*$ minimizing $d_u$ and set
-          $s_*:=d_{j_*}\ge1$. Then the pigeonhole inequality gives
-          \begin{align}
-              m\,s_* & \le \sum_{u} d_u = d \le D.
-              \notag
-          \end{align}
-          Applying Shitov's quadratic quantum Wielandt bound solely to the
-          smallest sector $B_{j_*}$ gives full word span at blocked length
-          $k_*:=s_*^2+2s_*-3$ (where $k_*=0$ when $s_*=1$) and at
-          $L_*:=k_*+1\ge1$.
-
-    \item \emph{Smallest-sector propagation:} for every sector $u\neq j_*$,
-          write $r\in\{1,\ldots,m-1\}$ for the residue of $u-j_*$ modulo $m$
-          and $r':=m-r\in\{1,\ldots,m-1\}$. For every word $w_1$ of length $r$,
-          blocked word $\sigma$ of length $k_*$, and word $w_3$ of length $r'$,
-          the concatenated word $w=w_1\widetilde\sigma w_3$ has length
-          $(k_*+1)m$ and satisfies
+    \item For another sector $u$, let $r\in\{1,\ldots,m-1\}$ be the residue of
+          $u-j_*$ modulo $m$ and take words $w_1,w_3$ of lengths $r,m-r$ and a blocked word
+          $\sigma$ of length $k_*$. The concatenation $w$ satisfies
           \begin{align}
               V_u^\dagger B_w V_u
                & = \bigl(V_u^\dagger B_{w_1} V_{j_*}\bigr)\,
               B_{j_*,\sigma}\,
               \bigl(V_{j_*}^\dagger B_{w_3} V_u\bigr).
-              \notag
+              \label{eq:rmp_w_state_ti_bound_sector_propagation}
           \end{align}
-          By irreducibility of $B$ and its adjoint family $B^\dagger$, the
-          transition vectors $(V_u^\dagger B_{w_1} V_{j_*})x$ and
-          $(V_{j_*}^\dagger B_{w_3} V_u)^\dagger z$ each span $\C^{d_u}$.
-          Since the length-$k_*$ word span of $B_{j_*}$ contains every
-          rank-one matrix on $\C^{s_*}$, the length-$(k_*+1)$ word span of
-          $B_u$ contains every rank-one matrix on $\C^{d_u}$ and hence equals
-          $\MN{d_u}$.
+          By irreducibility of $B$ and of its adjoint family, the vectors
+          $V_u^\dagger B_{w_1} V_{j_*}x$ and
+          $(V_{j_*}^\dagger B_{w_3} V_u)^\dagger z$ span $\C^{d_u}$. Hence
+          every $B_u$ has full word span at blocked length $L_*=k_*+1$.
 
-    \item Since $L_*+1\le 2s_*^2$ for every $s_*\ge1$ (with equality at
-          $s_*=1$ where $L_*=1$), simultaneous $m$-block separation saturates
-          at block length $q=3(m-1)(L_*+1)$, hence at site length
+    \item Since $L_*+1\le2s_*^2$, the $m$ sectors are separated simultaneously
+          at site length
           \begin{align}
-              qm & = 3m(m-1)(L_*+1) \le 6(ms_*)^2 \le 6D^2.
-              \notag
+              3m(m-1)(L_*+1) \le 6(ms_*)^2 & \le 6D^2.
+              \label{eq:rmp_w_state_ti_bound_single_block_length}
           \end{align}
-\end{enumerate}
-Left-canonicality propagates this saturation to every length
-$L\ge L_0:=6D^2$, where the word span of $B$ equals the full cyclic-shift
-subspace
-\begin{align}
-    \mathcal C(Q,L)
-     & = \bigl\{X\in\MN{d} : \forall u\in\mathbb{Z}/m\mathbb{Z},\; Q_u X = X Q_{u+L}\bigr\}.
-    \label{eq:rmp_w_state_ti_bound_cyclic_span}
-\end{align}
-For $b\le D$ pairwise non-gauge-phase-equivalent periodic blocks
-$B_1,\ldots,B_b$, pairwise cyclic separation holds at length
-$L_{\mathrm{pair}}(D):=3L_0+D+1=18D^2+D+1$, and induction over blocks shows
-that word tuples at every length
-$L\ge L_{\mathrm{sep}}(D,b):=L_0+(b-1)L_{\mathrm{pair}}(D)$
-span $\bigoplus_{j=1}^b\mathcal C(Q^{(j)},L)$ simultaneously, with no
-$\operatorname{lcm}$ factor and cubic total length $O(D^3)$.
+          For $L\ge L_0:=6D^2$ the word span of $B$ is therefore
+          \begin{align}
+              \mathcal C(Q,L)
+               & = \bigl\{X\in\MN{d} : \forall u\in\mathbb{Z}/m\mathbb{Z},\; Q_u X = X Q_{u+L}\bigr\}.
+              \label{eq:rmp_w_state_ti_bound_cyclic_span}
+          \end{align}
+          For $m=1$ this is $L_D\le6D^2$.
 
-For any qubit tensor $A$ of bond dimension $D$ whose periodic vector on $N>0$
-sites is $c\ket{W_N}$ with $c\neq 0$, decomposing $A$ into positive-weight
-periodic blocks, regrouping phase classes, discarding zero-weight blocks and
-blocks whose period does not divide $N$, and cutting $N=R+R'$ at
-$R=L_{\mathrm{sep}}(D,b)\le R'$ yields
+    \item Pairwise separation of $b\le D$ inequivalent periodic blocks holds at
+          length $18D^2+D+1$. By induction, the word tuples of length
+          $L\ge L_{\mathrm{sep}}:=6D^2+(b-1)(18D^2+D+1)$ span
+          $\bigoplus_j\mathcal C(Q^{(j)},L)$.
+\end{enumerate}
+Let the periodic vector of $A$ on $N>0$ sites be $c\ket{W_N}$ with $c\ne0$.
+Decompose $A$ into periodic blocks, merge equivalent ones, and discard those
+whose coefficient is zero or whose period does not divide $N$. If
+$N\ge2L_{\mathrm{sep}}$, a cut at $R=L_{\mathrm{sep}}$ gives
 \begin{align}
     \sum_{j=1}^b \sum_{u\in\mathbb{Z}/m_j\mathbb{Z}}
     \dim(\operatorname{im}Q^{(j)}_u)\,
@@ -401,136 +180,41 @@ $R=L_{\mathrm{sep}}(D,b)\le R'$ yields
      & \le 2.
     \label{eq:rmp_w_state_ti_bound_cyclic_rank}
 \end{align}
-Since every sector has positive dimension, (\ref{eq:rmp_w_state_ti_bound_cyclic_rank})
-leaves only at most two period-$1$ scalar blocks (ruled out as before) or a
-single period-$2$ block with two one-dimensional sectors at even length
-$N=2k\ge 6$ (ruled out by evaluating the two-site blocked words
-$(10)^m(00)^{k-m}$ for $m=1,2,3$, namely $10^{N-1}$, $(10)^20^{N-4}$, and
-$(10)^30^{N-6}$). Hence every positive length $N>0$ satisfies
+This leaves at most two scalar blocks, excluded above, or a single block of
+period two with one-dimensional sectors at even $N\ge6$, excluded by the
+amplitudes of $10^{N-1}$, $(10)^20^{N-4}$, and $(10)^30^{N-6}$. Therefore
 \begin{align}
-    N & < 2\bigl(6D^2+(D-1)(18D^2+D+1)\bigr) \le 36D^3,
+    N & < 2\bigl(6D^2+(D-1)(18D^2+D+1)\bigr) \le 36D^3
     \label{eq:rmp_w_state_ti_bound_all_lengths_poly}
 \end{align}
-giving $D=\Omega(N^{1/3})$ unconditionally across all positive lengths $N$,
-strictly beating the review's $D^3\log D=\Omega(N)$ bound
-(\ref{eq:rmp_w_state_ti_bound_asymptotic_lower_bound}) without any canonical,
-divisor, or squarefreeness assumption.\footnote{Formal declarations:
+for every $N>0$ and every tensor.\footnote{Formal declarations:
     \leanid{MPSTensor.isNBlkInjective_succ_of_cyclicSector_ne},
-    \leanid{MPSTensor.periodicWordSpanBound},
     \leanid{MPSTensor.exists_cyclic_wordSpan_eq_of_isPeriodic},
     \leanid{MPSTensor.periodic_multiblock_simultaneous_span},
-    \leanid{MPSTensor.sum_mul_finrank_projRange_le_dualCyclic},
-    \leanid{MPSTensor.lt_periodic_wState_poly_bound},
-    \leanid{MPSTensor.lt_thirtySix_mul_pow_three_of_mpv_eq_smul_wIndicator},
-    and
-    \leanid{MPSTensor.lt_thirtySix_mul_pow_three_of_isPeriodicWState},
+    \leanid{MPSTensor.lt_periodic_wState_poly_bound}, and
+    \leanid{MPSTensor.lt_thirtySix_mul_pow_three_of_isPeriodicWState}
     in \doclink{TNLean/MPS/ParentHamiltonian/BlockGroundSpace/Sector/PeriodicCyclicWordSpan},
     \doclink{TNLean/MPS/ParentHamiltonian/BlockGroundSpace/Sector/PeriodicBlockSeparation},
     and \doclink{TNLean/MPS/Examples/PVBS/WStatePolynomialBound}.}
 
-\section{Resolution of the asymptotic gap}
+\section{Conclusion}
 
-Combining Shitov's quadratic quantum Wielandt bound ($D^2+2D-3$, strictly
-stronger than the $O(D^2\log D)$ bound of Micha\l{}ek and Shitov),
-smallest-sector propagation across cyclic sectors, and direct periodic
-multi-block cyclic separation fully resolves the asymptotic bound
-(\ref{eq:rmp_w_state_ti_bound_asymptotic_lower_bound}) and its polynomial
-consequence (\ref{eq:rmp_w_state_ti_bound_polynomial_consequence}):
-\begin{itemize}
-    \item Every positive length $N\ge1$ satisfies the unconditional cubic
-          bound (\ref{eq:rmp_w_state_ti_bound_all_lengths_poly})
-          ($N<36D^3$, hence $D=\Omega(N^{1/3})$), strictly stronger than the
-          review's $D^3\log D=\Omega(N)$ at every length including powers of
-          $2$ and arbitrary smooth composite lengths with small divisors.
-
-    \item Primitive canonical forms, prime lengths, and all lengths $N\ge2$
-          with no divisor in $\{2,\ldots,D\}$ additionally obey the
-          sharper-constant cubic bound (\ref{eq:rmp_w_state_ti_bound_prime})
-          ($N<2\max\{L_D,3(D-1)(L_D+1)\}\approx 6D^3$).
-\end{itemize}
-No asymptotic gap remains between the formalized bound and the source claims
-of Refs.~\cite{PerezGarcia2007MPSReps,Cirac2021Matrix}.
-
-\section{Formalized open-boundary representation}
-
-The example file defines the site-independent W tensor, the two boundary
-covectors, and its open-boundary contraction. For a bit string
-$\sigma=(\sigma_1,\ldots,\sigma_N)$, define the amplitude
-\begin{align}
-    \mathcal A_N(\sigma)
-     & =
-    (0|\,A^{\sigma_1}\cdots A^{\sigma_N}\,|1).
-    \label{eq:rmp_w_state_ti_bound_open_boundary_amplitude}
-\end{align}
-Let $\mathbf{1}_{\mathrm{wt}(\sigma)=1}$ denote the indicator that
-$\sigma$ has exactly one nonzero entry. The formal result proves
-\begin{align}
-    \mathcal A_N(\sigma)
-     & =
-    \mathbf{1}_{\mathrm{wt}(\sigma)=1}.
-    \label{eq:rmp_w_state_ti_bound_single_excitation_indicator}
-\end{align}
-Therefore the open-boundary contraction is exactly the unnormalized state
-$\ket{W_N}$ from (\ref{eq:rmp_w_state_ti_bound_w_state}).\footnote{Formal
-    declarations:
-    \leanid{MPSTensor.wTensor},
-    \leanid{MPSTensor.openState}, and
+The bound (\ref{eq:rmp_w_state_ti_bound_all_lengths_poly}) gives
+$D=\Omega(N^{1/3})$ at every length, without Conjecture~2 or any assumption on
+the canonical form. It implies
+(\ref{eq:rmp_w_state_ti_bound_asymptotic_lower_bound}) and the conclusion of
+Ref.~\cite{PerezGarcia2007MPSReps}. The open-boundary representation is also
+proved.\footnote{Formal declaration:
     \leanid{MPSTensor.wTensor_openState_eq_wIndicator}.}
 
-\section{Formalized periodic statements}
-
-Two weaker periodic statements are proved. First, closing the printed tensor
-with a trace gives $\operatorname{tr}(A^{\sigma_1}\cdots A^{\sigma_N})=2$ on
-the vacuum and $0$ on every configuration with an excitation, so the printed
-tensor is not a periodic representation of $\ket{W_N}$ for $N\geq1$. Second,
-let $B$ have bond dimension $D$ and satisfy
-$\operatorname{tr}(B^{\sigma_1}\cdots B^{\sigma_k})=\ket{W_k}(\sigma)$ for
-$1\leq k\leq D$. The vacuum amplitudes give
-$\operatorname{tr}((B^0)^k)=0$ for these $k$, so the Newton--Girard identities
-and the Cayley--Hamilton theorem give $(B^0)^D=0$. The configuration
-$\ket{10\cdots0}$ then has amplitude $0$ at every length $N>D$, so $B$
-represents no $\ket{W_N}$ with $N>D$. In particular no single tensor
-represents $\ket{W_N}$ for all $N\geq1$, and for $D=1$ no tensor represents
-$\ket{W_N}$ at any single length $N\geq2$.\footnote{Formal declarations:
+Two elementary facts concern one tensor at several lengths. The printed tensor
+closed with a trace has amplitude $2$ on the vacuum and $0$ elsewhere. If a
+tensor $B$ of bond dimension $D$ represents $\ket{W_k}$ for all $1\le k\le D$,
+then $\tr((B^0)^k)=0$ for these $k$, so $(B^0)^D=0$ and $B$ represents no
+$\ket{W_N}$ with $N>D$.\footnote{Formal declarations:
     \leanid{MPSTensor.mpv_wTensor},
-    \leanid{MPSTensor.not_isPeriodicWState_of_bondDim_one},
     \leanid{MPSTensor.not_isPeriodicWState_of_lt}, and
     \leanid{MPSTensor.not_forall_isPeriodicWState}.}
-These statements constrain one tensor across several lengths. The source bound
-(\ref{eq:rmp_w_state_ti_bound_asymptotic_lower_bound}) constrains the bond
-dimension at a single length $N$; its formalized conditional core is described
-above.
-
-Both (\ref{eq:rmp_w_state_ti_bound_asymptotic_lower_bound}) and
-(\ref{eq:rmp_w_state_ti_bound_polynomial_consequence}) are now strictly
-superseded across all positive lengths $N\ge1$ by the unconditional cubic
-bound (\ref{eq:rmp_w_state_ti_bound_all_lengths_poly}) ($N<36D^3$, hence
-$D=\Omega(N^{1/3})$), and along primes and lengths with no divisor in
-$\{2,\ldots,D\}$ by the sharper-constant cubic bound
-(\ref{eq:rmp_w_state_ti_bound_prime}).
-
-\section{Verdict}
-
-This gap is now resolved. The open-boundary representation with $D=2$ is fully
-proved, the core of the source proof is formalized as the conditional bound
-(\ref{eq:rmp_w_state_ti_bound_conditional}) with the single-block threshold
-corrected and the unequal-cut refinement
-(\ref{eq:rmp_w_state_ti_bound_asymmetric}) proved, and combining Shitov's
-quadratic quantum Wielandt bound ($D^2+2D-3$, formalized in QICLean and bridged
-to normal MPS tensors in TNLean) with smallest-sector propagation and direct
-periodic multi-block cyclic separation yields:
-\begin{itemize}
-    \item $N<36D^3$ ($D=\Omega(N^{1/3})$) unconditionally at every positive
-          length $N\ge1$ (\ref{eq:rmp_w_state_ti_bound_all_lengths_poly}),
-          strictly sharpening the review's $D^3\log D=\Omega(N)$ bound
-          (\ref{eq:rmp_w_state_ti_bound_asymptotic_lower_bound}) and
-          establishing the unconditional cubic lower bound of
-          Ref.~\cite{PerezGarcia2007MPSReps} for all chain lengths without any
-          canonical, divisor, or squarefreeness assumption;
-    \item the sharper-constant cubic bound (\ref{eq:rmp_w_state_ti_bound_prime})
-          ($N<2\max\{L_D,3(D-1)(L_D+1)\}$) for primitive canonical forms, prime
-          lengths, and all lengths $N\ge2$ with no divisor between $2$ and $D$.
-\end{itemize}
 
 \bibliographystyle{alpha}
 \bibliography{references}

@@ -49,8 +49,8 @@ can fail on a boundary of the guide, where the tie convention of the sampled gui
 label other than the one the guide assigns there. The source states its separation estimates for
 closures so that they remain valid for the sampled labels (lines 77–79), and the plane floors
 extend to closures, so the closure form suffices. In the step lemmas below
-(`bandBirth_step_guideFrame`, `bandDeath_step_guideFrame`, `centralBirth_step_guideFrame`,
-`edgeExchange_step_guideFrame`) no separation premise is left: they are conditional only on
+(`band_step_guideFrame`, `centralBirth_step_guideFrame`, `edgeExchange_step_guideFrame`)
+no separation premise is left: they are conditional only on
 Proposition 3.4, through `IsAngularScale`. No injectivity of the owner map on labels is needed: a
 site whose label is `l` is owned by the party of `l`.
 
@@ -68,8 +68,8 @@ site whose label is `l` is owned by the party of `l`.
 * `guideFrame_holes_isTrueVertex`: description (i).
 * `sub_mem_closure_ne_of_reading_ne`, `mem_lensSample`: description (ii).
 * `sub_mem_closure_ne_of_guideFrame_owner_ne`: description (iii) in closure form.
-* `bandBirth_step_guideFrame`, `bandDeath_step_guideFrame`, `centralBirth_step_guideFrame`,
-  `edgeExchange_step_guideFrame`: an edge birth or death, the central birth, and the lens
+* `band_step_guideFrame`, `centralBirth_step_guideFrame`, `edgeExchange_step_guideFrame`:
+  an edge birth or death, the central birth, and the lens
   exchange of an edge.
 
 ## References
@@ -354,7 +354,8 @@ theorem angularSeparation_birthEnv_guideFrame {G f : ℝ × ℝ → κ} {d v : �
         (mem_image_vertexZone_of_mem_outerHoles _
           (guideFrame_holes_isTrueVertex hf hVf hhole) hx))))
 
-/-- **An edge birth for the frame of the sampled guide, conditional on Proposition 3.4.** Let `D`,
+/-- **An edge birth and its reverse for the frame of the sampled guide, conditional on Proposition
+3.4.** Let `D`,
 `L₀` be a slope and a threshold for Proposition 3.4 at accuracy `L^{-60}` with constants `a`, `A₀`,
 `m₀ ≥ 2`, with `a ≤ a₀ / 2`, let `L ≥ L₀` and `t = D log L` with `0 ≤ t ≤ n ≤ A₀ L`, and let
 `2 ε₀ ≤ a₀ / 2`. Let the frame be the encoded frame of a reading `f`, along a displacement `v`, of
@@ -364,11 +365,13 @@ the surrounding guide of an elementary edge operation, homogenized on the treate
 of sites, owned by the party of the surrounding label, outside every outer hole and of diameter
 at most `A₀ n`, at which the readings along `v` of the moved homogenized guides before and after
 the operation differ. Then the birth of `T` at `Q∘` is an allowed word using only `P∘` and `Q∘`,
-with at most one pair source and error `L^{-30}`.
+with at most one pair source and error `L^{-30}`; and the death of `T` from the frame in which `T`
+is owned by `Q∘` is an allowed monomial using only `P∘` and `Q∘`, whose gates are pair effects, at
+most one of them, with error `L^{-30}`.
 
 Source: Polynomial-PEPS manuscript (Sept 24 2026), `06-geometry.tex:69–80`, `102–125`,
 `357–387` and `440–445`. -/
-theorem bandBirth_step_guideFrame (hD : IsAngularScale q G a A₀ m₀ 60 D L₀) (hL : L₀ ≤ L)
+theorem band_step_guideFrame (hD : IsAngularScale q G a A₀ m₀ 60 D L₀) (hL : L₀ ≤ L)
     (hΩ : G L Ω) (hΩ₁ : ‖Ω‖ = 1) (hpos : ∀ v, pos v = sitePosition L v + c)
     (hm₀ : 2 ≤ m₀) (ha : a ≤ angularConstant / 2) (op : BandOperation κ) (e : SquareEdge)
     (g : ℝ × ℝ → κ) (d v : ℝ × ℝ) {n ε₀ : ℝ} (ht : 0 ≤ D * Real.log L)
@@ -387,44 +390,12 @@ theorem bandBirth_step_guideFrame (hD : IsAngularScale q G a A₀ m₀ 60 D L₀
     (hTH : Disjoint T (guideFrame pos q f own ph rank V hole hV).outerHoles)
     (hdiam : ∀ x ∈ T, ∀ y ∈ T, dist (pos x) (pos y) ≤ A₀ * n)
     (hT : ∀ x ∈ T, fb (pos x) ≠ fa (pos x)) :
-    ∃ w : Word (guideFrame pos q f own ph rank V hole hV).system
+    (∃ w : Word (guideFrame pos q f own ph rank V hole hV).system
         ((guideFrame pos q f own ph rank V hole hV).changeOwner T Q).system,
       w.IsAllowed ∧ w.UsesOnly {own op.label, Q} ∧ w.sourceCount ≤ 1 ∧
       ‖toEuclideanLin w.op ((guideFrame pos q f own ph rank V hole hV).regRef Ω) -
         ((guideFrame pos q f own ph rank V hole hV).changeOwner T Q).regRef Ω‖ ≤
-          (L : ℝ) ^ (-30 : ℤ) :=
-  bulkBirth_step hD hL hΩ hΩ₁ hpos _ hTP hTH ((card_edgeMarks_le n e d).trans hm₀) htn hnL hdiam
-    (angularSeparation_birthEnv_guideFrame hf hVf hhole
-      (op.angularSeparation_bandUpdate ht htn hε e g d) ht ha
-      fun x hx => sub_mem_closure_ne_of_reading_ne hfb hfa (hT x hx))
-
-/-- **An edge death for the frame of the sampled guide, conditional on Proposition 3.4.** In the
-setting of `bandBirth_step_guideFrame`, with the frame that of the sampled surrounding guide after
-the death, the death of `T` from the frame in which `T` is owned by `Q∘` is an allowed monomial
-using only `P∘` and `Q∘`, whose gates are pair effects, at most one of them, with error
-`L^{-30}`.
-
-Source: Polynomial-PEPS manuscript (Sept 24 2026), `06-geometry.tex:69–80`, `102–125`,
-`357–387` and `440–445`. -/
-theorem bandDeath_step_guideFrame (hD : IsAngularScale q G a A₀ m₀ 60 D L₀) (hL : L₀ ≤ L)
-    (hΩ : G L Ω) (hΩ₁ : ‖Ω‖ = 1) (hpos : ∀ v, pos v = sitePosition L v + c)
-    (hm₀ : 2 ≤ m₀) (ha : a ≤ angularConstant / 2) (op : BandOperation κ) (e : SquareEdge)
-    (g : ℝ × ℝ → κ) (d v : ℝ × ℝ) {n ε₀ : ℝ} (ht : 0 ≤ D * Real.log L)
-    (htn : D * Real.log L ≤ n) (hnL : n ≤ A₀ * L) (hε : 2 * ε₀ ≤ angularConstant / 2)
-    {f fb fa : ℝ × ℝ → κ}
-    (hf : IsDisplacedReading f (shiftGuide d (homogenize (edgeTreated n e (D * Real.log L))
-      op.label (bandUpdate n e op.surrounding g))) v)
-    (hfb : IsDisplacedReading fb (shiftGuide d (homogenize (edgeTreated n e (D * Real.log L))
-      op.label (bandUpdate n e op.before g))) v)
-    (hfa : IsDisplacedReading fa (shiftGuide d (homogenize (edgeTreated n e (D * Real.log L))
-      op.label (bandUpdate n e op.after g))) v)
-    (hVf : ∀ z ∈ V, IsTrueVertex f z)
-    (hhole : ∀ z ∈ V, (hole z).center = z ∧ (hole z).scale ≤ ε₀ * (D * Real.log L))
-    {T : Finset (SquareLatticeVertex L L)} {Q : Party}
-    (hTP : ∀ x ∈ T, own (f (pos x)) = own op.label)
-    (hTH : Disjoint T (guideFrame pos q f own ph rank V hole hV).outerHoles)
-    (hdiam : ∀ x ∈ T, ∀ y ∈ T, dist (pos x) (pos y) ≤ A₀ * n)
-    (hT : ∀ x ∈ T, fb (pos x) ≠ fa (pos x)) :
+          (L : ℝ) ^ (-30 : ℤ)) ∧
     ∃ M : PartyCircuit (ChainGate (P := Party))
         ((guideFrame pos q f own ph rank V hole hV).changeOwner T Q).system
         (guideFrame pos q f own ph rank V hole hV).system,
@@ -432,14 +403,17 @@ theorem bandDeath_step_guideFrame (hD : IsAngularScale q G a A₀ m₀ 60 D L₀
       M.ForallGate (fun _ _ _ g ↦ Sum.isRight g) ∧ M.numGates ≤ 1 ∧
       ‖toEuclideanLin (M.op chainEv)
           (((guideFrame pos q f own ph rank V hole hV).changeOwner T Q).regRef Ω) -
-        (guideFrame pos q f own ph rank V hole hV).regRef Ω‖ ≤ (L : ℝ) ^ (-30 : ℤ) :=
-  bulkDeath_step hD hL hΩ hΩ₁ hpos _ hTP hTH ((card_edgeMarks_le n e d).trans hm₀) htn hnL hdiam
-    (angularSeparation_birthEnv_guideFrame hf hVf hhole
-      (op.angularSeparation_bandUpdate ht htn hε e g d) ht ha
-      fun x hx => sub_mem_closure_ne_of_reading_ne hfb hfa (hT x hx))
+        (guideFrame pos q f own ph rank V hole hV).regRef Ω‖ ≤ (L : ℝ) ^ (-30 : ℤ) := by
+  have hsep := angularSeparation_birthEnv_guideFrame (own := own) (ph := ph) (rank := rank)
+    (hV := hV) hf hVf hhole
+    (op.angularSeparation_bandUpdate ht htn hε e g d) ht ha
+      fun x hx => sub_mem_closure_ne_of_reading_ne hfb hfa (hT x hx)
+  have hcard := (card_edgeMarks_le n e d).trans hm₀
+  exact ⟨bulkBirth_step hD hL hΩ hΩ₁ hpos _ hTP hTH hcard htn hnL hdiam hsep,
+    bulkDeath_step hD hL hΩ hΩ₁ hpos _ hTP hTH hcard htn hnL hdiam hsep⟩
 
 /-- **The central birth for the frame of the sampled guide, conditional on Proposition 3.4.** In the
-setting of `bandBirth_step_guideFrame`, with `m₀ ≥ 4`, let the frame be the encoded frame of a
+setting of `band_step_guideFrame`, with `m₀ ≥ 4`, let the frame be the encoded frame of a
 reading `f`, along `v`, of the starting guide of the repainting of an `n`-square, homogenized to the
 old label on the treated squares about the four corners and moved to the block by `d`, with holes at
 true vertices of `f` of inner radius at most `ε₀ t`. If the target `T` is owned by the party of the
@@ -478,7 +452,7 @@ theorem centralBirth_step_guideFrame (hD : IsAngularScale q G a A₀ m₀ 60 D L
       fun x hx => sub_mem_closure_ne_of_reading_ne hf hfa (hT x hx))
 
 /-- **The lens exchange of an edge for the frames of the sampled guides, conditional on Proposition
-3.4.** In the setting of `bandBirth_step_guideFrame`, with `0 < t` and `2 ε₀ (a₀ + 1) ≤ a₀ / 2`, let
+3.4.** In the setting of `band_step_guideFrame`, with `0 < t` and `2 ε₀ (a₀ + 1) ≤ a₀ / 2`, let
 the frames of the two sheets be the encoded frames of readings `f₁`, `f₂`, along one displacement
 `v`, of the main guide at the start of the edge operation and the auxiliary guide, homogenized to
 `C_e` on the treated squares and moved to the block by `d`, with holes at true vertices of the

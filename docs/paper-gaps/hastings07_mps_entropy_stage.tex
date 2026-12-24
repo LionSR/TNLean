@@ -57,57 +57,29 @@ The error measure and the constant $e^{2/\xi'}$ are recorded in the notes
 \path{hastings07_schmidt_tail_constant.tex}.\footnote{\leanid{TNLean.MPS.AreaLaw.Hastings.isOpenMPS_norm_sub_sq_le_of_factorization_of_entropy}
     in \doclink{TNLean/MPS/AreaLaw/ProjectorFactorization/SchmidtTail/MPSGroundState}.}
 
-\section{The restriction}
+The source's $k_0$ is a real number that depends on the cut. The integer $k_0$ here
+is at least as large at every cut, and since
+(\ref{eq:hastings07_mps_entropy_stage_bound}) increases with $k_0$, this choice
+only weakens the bound.
 
-The entropy premise is already present in the source's conditional
-construction; (\ref{eq:hastings07_mps_entropy_stage_hyp}) specifies the
-common integer threshold used in that construction. The remaining
-restriction concerns the application under only the Hamiltonian assumptions.
-The theorem takes both factorization and entropy bounds as hypotheses,
-rather than deriving them from finite interaction range, bounded interaction
-strength and a spectral gap. In a family of chains, their constants must be
-uniform in the chain length to obtain the source's approximation conclusion.
+\section{From the Hamiltonian assumptions}
 
-The source's $k_0$ in (\ref{eq:hastings07_mps_entropy_stage_k0}) is a real
-number that depends on the cut. For $N\ge2$, the formalized $k_0$ is one natural number
-that is at least as large at every cut, such as the ceiling of the largest of
-these values. Since the bound (\ref{eq:hastings07_mps_entropy_stage_bound})
-increases with $k_0$, this choice only weakens it.
-
-\section{Elimination plan}
-
-The hypothesis (\ref{eq:hastings07_mps_entropy_stage_hyp}) is discharged by
-the area law on the chain, which bounds $S(\rho^0_{1,j})$ by a constant
-$S_{\max}$ for every cut. Taking $k_0=\lceil\exp(2S_{\max})/2\rceil$ then
-supplies the entropy threshold for the ground state, with $k_0$ independent of
-$j$ and $N$. The application also requires deriving Lemma~1 with uniform
-constants from the Hamiltonian assumptions.
-Both deductions are formalized. To retain the source's velocity of
-order $J$, put $c_R=2(R+1)2^{2R+1}e^{2R}$ and choose the admissible
-Lieb--Robinson pair $(v,\xi_C)=(40c_RJ,80)$ for $J>0$. At the corresponding
-length $s=\max(80c_RJ/\Delta E,80)$, factorization holds with
-$\xi'=6s$ and $C_1=\max(Ks^3,1)$, and the entropy of every initial segment
-is at most
+For a gapped chain the factorization and the entropy bound are theorems, with
+constants independent of the cut and of $N$. Let $R$ be the interaction range, $J$
+a bound on the interaction terms and $\Delta E$ the gap. Put
+$c_R=2(R+1)2^{2R+1}e^{2R}$, $s=\max(80c_RJ/\Delta E,80)$ and $\xi'=6s$. Lemma~1
+holds with $C_1=\max(Ks^3,1)$, and the entropy of every initial segment is at most
 \begin{align}
-    S_{\max}=c_0\xi'\ln\xi'\ln D\,2^{\xi'\ln D}.
+    S_{\max}=c_0\xi'\ln\xi'\ln D\,2^{\xi'\ln D},
     \label{eq:hastings07_mps_entropy_source_max}
 \end{align}
-Here $K$ and $c_0$ depend only on the interaction range. The zero-interaction
-case satisfies the same entropy and approximation inequalities. Choosing
-$k_0=\lceil e^{2S_{\max}}/2\rceil$ therefore discharges the entropy premise
-at every cut and gives (\ref{eq:hastings07_mps_entropy_stage_bound}) under
-the Hamiltonian assumptions alone. The threshold and all constants are
-independent of the chain length.\footnote{
+where $K$ and $c_0$ depend only on $R$. With $k_0=\lceil e^{2S_{\max}}/2\rceil$ the
+bound (\ref{eq:hastings07_mps_entropy_stage_bound}) follows for the unique ground
+state from the finite range, the bound $J$ and the gap alone.\footnote{
     \leanid{TNLean.MPS.AreaLaw.Hastings.exists_isOpenMPS_norm_sub_sq_le_of_isGapped_source}
     in \doclink{TNLean/MPS/AreaLaw/ProjectorFactorization/SourceConsequences}.}
-
-The earlier estimates at the gap-rescaled lengths $\hat\xi$ and
-$\tilde\xi$ remain valid auxiliary theorems. Their physical velocities
-contain terms proportional to the gap, rather than being expressed as
-fixed multiples of $J$. Their entropy threshold is the corrected auxiliary area-law bound,
-whereas (\ref{eq:hastings07_mps_entropy_source_max}) is the printed shape
-at the enlarged source length. These distinctions are recorded in
-\path{hastings07_lemma1_decay_length.tex} and
+The entropy bound has the printed shape at the length $\xi'$, which is larger than
+the printed one; see \path{hastings07_lemma1_decay_length.tex} and
 \path{hastings07_doubling_constants.tex}.
 
 \bibliographystyle{alpha}

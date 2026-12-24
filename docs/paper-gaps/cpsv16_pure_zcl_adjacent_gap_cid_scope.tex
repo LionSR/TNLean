@@ -161,12 +161,12 @@ The two values differ. Thus the tensor does not satisfy CID in the unrestricted
 sense of Definition~3.3 of Ref.~\cite{Cirac2016MPDO_arXiv}, although its
 transfer map is idempotent.
 
-Idempotence, normality, the adjacent value one, and the shifted value zero all
-have kernel-checked proofs.\footnote{Formal conjunction:
+Idempotence, normality, and the failure of CID are proved in
+Lean.\footnote{
 \leanid{MPSTensor.bellPairChain_isNormalTensor_isTransferIdempotent_and_not_isPhysicalCID}
 in \doclink{TNLean/MPS/RFP/BellPairCIDObstruction}.}
 
-\section{Consequence for the theorem surface}
+\section{Corrected statement}
 
 The unrestricted forward implication at line~498 of
 Ref.~\cite{Cirac2016MPDO_arXiv} is false as printed. The counterexample is a
@@ -187,16 +187,9 @@ configurations factorize, as
 (\ref{eq:cpsv16_pure_zcl_adjacent_gap_cid_scope_shifted_factorization})
 demonstrates.
 
-The source-faithful unrestricted predicate
-\leanid{MPSTensor.IsPhysicalCID} remains in the formal development with a
-docstring pointer to this note. The present counterexample closes the question
-left open by the raw-weight note, whose converse-direction counterexample did
-not decide the forward implication for adjacent physical regions.
-
-The verdict is a source claim that is false as printed, with a proved repair.
 The printed argument fails at
-(\ref{eq:cpsv16_pure_zcl_adjacent_gap_cid_scope_zero_power_identity}), and the
-positive-gap statement is the correct replacement target for \ghissue{4772}.
+(\ref{eq:cpsv16_pure_zcl_adjacent_gap_cid_scope_zero_power_identity}); the
+statement for positive gaps is correct.
 
 \bibliographystyle{alpha}
 \bibliography{references}

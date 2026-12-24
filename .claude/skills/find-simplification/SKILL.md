@@ -28,11 +28,12 @@ what that skill tells you to look up in the project.
   bundled-structure fields, and named proof steps, not results with
   independent mathematical content; those take the six-month deprecation
   window of the lean-conventions skill.
-- `docs/audits/` for the area (filenames carry dates and issue numbers):
-  `*_pass_through*.md`, `*_dead_module_deletion.md`, and the
-  `2026-08-23_nonzero_coefficient_convention.md` cleanup record what was
-  already deleted, retained on purpose, or deferred to a tracked issue (e.g.
-  #7135). Check them for the *module path*, not only the declaration.
+- The history of the area: `git log --stat -- <directory>` and the closed
+  pull requests titled `refactor(<scope>)` say what was already deleted or
+  retained on purpose. `docs/audits/` keeps only the memos that something
+  still cites; `2026-08-23_nonzero_coefficient_convention.md` is the one that
+  records a convention. Search for the *module path*, not only the
+  declaration.
 - `is:issue label:proof-debt` and `label:cleanup`, open *and* closed, plus the
   tracking issue (#4529). A candidate that an open issue already covers is an
   evidence update to that issue, not a find.
@@ -61,18 +62,16 @@ seam is not.
 
 ## Where the shapes live here
 
-Read the newest note in `docs/audits/` for your area **before** using this
-list. The counts are snapshots from past surveys and the tree is swept
-often; a post-cleanup note names both the classes just removed and the ones
-deliberately deferred.
+The counts are snapshots from past surveys and the tree is swept often;
+recount before you rely on one.
 
 - Zero-reference declarations: a survey recorded ~185 across ~103 files
   as of 2026-07-20, since heavily swept. Files imported only by
   `TNLean.lean` are the file-level version.
 - Pass-throughs: deletable without an alias under the §Style exception above.
 - Mathlib and QICLean shadows: `.lake/packages/mathlib/Mathlib/`,
-  `.lake/packages/qiclean/`, and the toolchain-bump audits
-  `docs/audits/*_mathlib_*_replacement_audit.md`. QICLean has no replacement
+  `.lake/packages/qiclean/`, and the replacement audit of the last
+  toolchain bump where there is one (`docs/project_conventions.md`). QICLean has no replacement
   index, so hunt its shadows by statement shape:
   `IsOrthogonalProjection.exists_support_isometry` against QICLean's
   `exists_range_isometry` shares no token with it and was found by grepping

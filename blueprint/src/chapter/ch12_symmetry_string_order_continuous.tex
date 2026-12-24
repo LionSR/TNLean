@@ -9,10 +9,9 @@ generator means $H\notin\C\Id$; as suggested by
 \cite[lines~291--296]{PerezGarcia2008StringOrder},
 Lemma~\ref{thm:continuous_generator_string_order} proves that such a
 generator produces a nonscalar physical symmetry and string order with
-identity endpoints.
-% Scope: only the forward implication from a nonscalar Hermitian generator
-% is asserted. No classification of all ambient physical stabilizers, or
-% converse to the effective-generator criterion, is claimed here.
+identity endpoints. Conversely, a continuous family of symmetries whose
+virtual unitaries are not all scalar yields an effective generator
+(Lemma~\ref{thm:continuous_symmetry_criterion}).
 
 \begin{definition}[Row-vectorized Kraus columns and doubled generator]
     \label{def:row_kraus_generator}
@@ -301,4 +300,77 @@ identity endpoints.
     (\ref{eq:symmetry_continuous_string_limit}). Taking absolute values
     gives the positive limiting magnitude required for physical string
     order, with the same fixed operators $x=y=\Id$.
+\end{proof}
+
+\begin{lemma}[Tangent generator of nonscalar virtual unitaries]
+    \label{thm:tangent_generator_of_virtual_unitaries}
+    \lean{MPSTensor.exists_generator_of_tendsto_one,
+        MPSTensor.commute_kronecker_rowTransferMatrix}
+    \leanok
+    \uses{def:row_kraus_generator}
+    If $u$ and $V$ are unitary, $|\mu|=1$, and
+    $\sum_ju_{ij}A^j=\mu VA^iV^\dagger$ for every $i$, then
+    $[V\otimes\overline V,E]=0$.
+    Let $V_n\to\Id$ be nonscalar unitary matrices with
+    $[V_n\otimes\overline{V_n},E]=0$. Then there is a Hermitian
+    $H\notin\C\Id$ with $[L_H,E]=0$.
+\end{lemma}
+\begin{proof}\leanok
+    The first assertion holds because $\sum_i u_{ij}\overline{u_{ij'}}
+        =\delta_{jj'}$, so that $E$ is the same for the letters
+    $\sum_ju_{ij}A^j$ and $A^i$.
+    For the second, multiply $V_n$ by a phase such that $\tr V_n>0$; this
+    phase tends to $1$. Put $X_n=V_n-\Id$, which is not zero. Unitarity and
+    the commutation relation become
+    \begin{align}
+        X_n+X_n^\dagger+X_nX_n^\dagger & =0,\notag \\
+        [X_n\otimes\Id+\Id\otimes\overline{X_n}
+        +X_n\otimes\overline{X_n},E]   & =0.\notag
+    \end{align}
+    Let $Y$ be a limit point of $X_n/\|X_n\|$. The quadratic terms divided
+    by $\|X_n\|$ tend to zero, so $Y=-Y^\dagger$ and
+    $[Y\otimes\Id+\Id\otimes\overline Y,E]=0$. Since $\tr X_n$ is real,
+    $\tr Y$ is real; it is also imaginary, hence zero. Put $H=-iY$. It is
+    Hermitian, satisfies $[L_H,E]=0$, and is traceless and nonzero, hence
+    not scalar.
+\end{proof}
+
+\begin{lemma}[Criterion for continuous symmetries]
+    \label{thm:continuous_symmetry_criterion}
+    \lean{MPSTensor.IsPureCanonical.exists_generator_iff_continuous_symmetry}
+    \leanok
+    \uses{def:row_kraus_generator,def:pure_canonical_fcs,def:stationary_physical_block_density}
+    Let $(A,\Lambda)$ be pure canonical. The following are equivalent.
+    \begin{enumerate}
+        \item There is a Hermitian $H\notin\C\Id$ with $[L_H,E]=0$.
+        \item There is a continuous family of unitary matrices $u(t)$,
+              $t\in\R$, with $u(0)=\Id$, that leaves every reduced density
+              matrix $\varrho_N(A,\Lambda)$ invariant under $u(t)^{\otimes N}$, and for some $t$ there are
+              a unitary $V\notin\C\Id$ and $|\mu|=1$ with
+              $\sum_ju(t)_{ij}A^j=\mu VA^iV^\dagger$ for every $i$.
+    \end{enumerate}
+    This is the criterion of
+    \cite[lines~352--359]{PerezGarcia2008StringOrder}. The condition that $V$
+    is not scalar excludes only families that multiply all physical vectors
+    $\sum_i(A^i)_{ab}\ket i$ by a common phase, such as $u(t)=e^{it}\Id$
+    \cite{gap:pgwsvc08_string_order_virtual_boundary}.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:continuous_generator_string_order,thm:tangent_generator_of_virtual_unitaries,thm:pure_canonical_string_order_tfae,lem:pgwsvc08_twisted_spectral_radius}
+    Given $H$, take $u(t)=e^{itK}$ from
+    Lemma~\ref{thm:continuous_generator_string_order}; the virtual unitary
+    $e^{itH}$ is not scalar for small $t\neq0$, and the intertwining relation
+    gives invariance of the reduced densities.
+
+    Conversely, by Theorem~\ref{thm:pure_canonical_string_order_tfae} invariance gives for each $t$ a unitary $V(t)$ and a phase
+    $\mu(t)$ with $\sum_ju(t)_{ij}A^j=\mu(t)V(t)A^iV(t)^\dagger$, and $V(t)$ is
+    unique up to a phase. Let $S$ be the set of $t$ for which $V(t)$ is
+    scalar, that is, $u(t)$ multiplies all letters by one phase. It is
+    closed because the phases form a compact set, it contains $0$, and it is
+    not $\R$. As $\R$ is connected, $S$ is not open, so there are
+    $t_n\notin S$ tending to some $t_0\in S$. Pass to a subsequence along
+    which $V(t_n)$ and $\mu(t_n)$ converge. The limit of $V(t_n)$ is a virtual
+    unitary at $t_0$ and hence a scalar $c$ with $|c|=1$. The matrices
+    $\overline c\,V(t_n)$ satisfy the hypotheses of
+    Lemma~\ref{thm:tangent_generator_of_virtual_unitaries}, which gives $H$.
 \end{proof}

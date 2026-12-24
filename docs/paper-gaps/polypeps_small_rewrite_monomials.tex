@@ -52,7 +52,7 @@ reference vectors, Lemma~6.3 asserts:
 
 \section{What is proved}
 
-Both parts of Lemma~6.3 are proved in Lean under the paper's hypotheses.
+Both parts of Lemma~6.3 hold under the paper's hypotheses.
 
 First, part~1 is proved for arbitrary tag orderings using only condition~(i):
 because the encodings of holes with disjoint outer footprints commute,
@@ -64,9 +64,8 @@ operator norm and reference-vector error.\footnote{%
 arbitrary tag orderings,
 \leanid{TNLean.PEPS.EncodedFrame.SmallPatchRewrite.exists_norm_le_one_and_refVec_sub_le_of_perm}.}
 
-Second, the proof of part~2 (\path{05-frames.tex}, lines~254--341) is
-formalized through the branch expansion, residual wire network, Schmidt
-truncation, and register-level monomial decomposition. Expanding the hole
+Second, part~2 follows the source (\path{05-frames.tex}, lines~254--341).
+Expanding the hole
 encoders $K_{\rm new}$, the patch projectors $P_m\cdots P_1$, and the decoders
 $K_{\rm old}^\dagger$ into their rank-one cylinder terms expresses $M$ as a sum
 over $N$ branches $\beta=(a,s,b)$. In each branch, the sheet operator
@@ -97,8 +96,8 @@ satisfying $\|M_\delta-M\|\le\delta$.\footnote{%
 \leanid{TNLean.PEPS.EncodedFrame.SmallPatchRewrite.exists_contractive_approx}.}
 
 To express each term $\ket a\bra b\otimes T_{\beta,i}\otimes\mathbb{1}$ as an
-allowed monomial on the frame registers (lines~306--316), the formalization
-uses the site-and-tag register layout (lines~74--75 and~84--85), with one raw
+allowed monomial on the frame registers (lines~306--316), use the
+site-and-tag register layout (lines~74--75 and~84--85), with one raw
 register per site and one register per tag held by its owner.\footnote{%
 \leanid{TNLean.PEPS.EncodedFrame.layoutSystem} and
 \leanid{TNLean.PEPS.EncodedFrame.layoutConfigEquiv}.}
@@ -152,14 +151,8 @@ $\|M_{30}\Omega_{\mathcal F_{\rm old}}-\Omega_{\mathcal F_{\rm new}}\|\le
 L^{-30}+2bL^{-60}\le(2b+1)L^{-20}$.\footnote{%
 \leanid{TNLean.PEPS.EncodedFrame.SmallPatchRewrite.exists_allowed_monomial_approx_refVec}.}
 
-\section{Effect on the paper and what remains}
-
-The earlier scope restriction---which stopped at the operator-level product
-expansion before constructing the register-level monomials and the polynomial
-count---is resolved. Both
-assertions of Lemma~6.3 are proved under the paper's hypotheses and the
-standing cylinder-count bound $\sum_j d_j\le CL^c$ (which comes from
-Proposition~4.1). Nothing in Lemma~6.3 remains open.
+The cylinder-count bound $\sum_jd_j\le CL^c$ is the source's standing assumption
+and comes from Proposition~4.1.
 
 \bibliographystyle{alpha}
 \bibliography{references}

@@ -16,10 +16,10 @@ import TNLean.Network.SampledApproximation.ActualNetworkResourceCoupling
 /-!
 # Uniform bounds for sampled approximations supplied at a fixed precision
 
-Fix the polynomial bounds for the number of gates and the physical dimensions,
-and fix polynomial bounds for the monomial and coefficient counts at every
-integer precision. For a requested real exponent, one integer precision and
-one pair of polynomial constants suffice for every size at least two. The
+Fix polynomial bounds for the number of gates and the physical dimensions.
+For a requested real exponent, monomial expansions at one integer precision,
+with polynomial bounds on their lengths and coefficient sums, give one pair of
+polynomial constants valid for every size at least two. The
 comparison density is formed from the original gate operators, with their
 discarded outputs traced out and without normalization.
 
@@ -91,7 +91,7 @@ attribute [local instance] Classical.propDecidable
 /-- A sampled density-pair operator tensor network built from an effect circuit `w` with gate
 maps `G` at precision `(L ^ (n + ⌈p⌉₊ + ⌈16 C_N⌉₊))⁻¹`, approximating `target` within `L ^ (-p)`
 in trace norm after applying `scale` to `|γ|²`, with link alphabets at most `C_p * L ^ α`,
-party incidence at most `2 * b * (b - 1)`, and every link joining two parties of a common
+party incidence at most `2 * b * (a - 1)`, and every link joining two parties of a common
 original gate.
 Source: polynomial-PEPS Theorem 5.2, `04-compression.tex`, lines 137–175 and 565–600. -/
 abbrev HasSampledApproximateNetwork
@@ -99,7 +99,7 @@ abbrev HasSampledApproximateNetwork
     {X : P → Type} [∀ j, Fintype (X j)] [∀ j, DecidableEq (X j)]
     {physicalDim : P → ℕ} {V : P → Type} [∀ j, Fintype (V j)] [∀ j, DecidableEq (V j)]
     (w : EffectCircuit X (physicalSystem physicalDim V)) (G : w.GateMaps)
-    (L : ℝ) (hL : 2 ≤ L) (r b n : ℕ) (C_N : ℝ) (hCN : 1 ≤ C_N)
+    (L : ℝ) (hL : 2 ≤ L) (r a b n : ℕ) (C_N : ℝ) (hCN : 1 ≤ C_N)
     (B D : ℝ≥0) (hb : w.IsExpansionBounded r (B : ℝ))
     (hN : (w.numGates : ℝ) ≤ C_N * L ^ n)
     (p : ℝ) (happrox : w.IsGateApproximation (L ^ (n + ⌈p⌉₊ + ⌈16 * C_N⌉₊))⁻¹ G)
@@ -153,7 +153,7 @@ abbrev HasSampledApproximateNetwork
         (fun g ↦ R.branchLabels g.val × R.branchLabels g.val) k e) : ℝ) ≤ C_p * L ^ α) ∧
     (∀ j, (incidentDistributedLinks (Finset.univ : Finset R.nonemptyGateLocations)
       (fun g ↦ R.participants g.val) (SourceCircuit.sourceGateRoot R) j).card ≤
-        2 * b * (b - 1)) ∧
+        2 * b * (a - 1)) ∧
     (∀ e : DistributedOperatorContraction.Link
       (Finset.univ : Finset R.nonemptyGateLocations)
       (fun g ↦ R.participants g.val) (SourceCircuit.sourceGateRoot R),
@@ -163,11 +163,12 @@ abbrev HasSampledApproximateNetwork
 
 /-- Uniform sampled-network approximation bounds at fixed precision exponent
 `q = n + ⌈p⌉₊ + ⌈16 C_N⌉₊`, with link-alphabet prefactor `C_p` and exponent `α`, for every
-effect circuit satisfying the uniform polynomial resource bounds.
+effect circuit satisfying the uniform polynomial resource bounds, gate arity at most `a` and
+party participation at most `b`.
 Source: polynomial-PEPS Theorem 5.2, `04-compression.tex`, lines 137–175, 565–588 and
 590–600. -/
 abbrev HasUniformSampledApproximateNetworkBounds
-    (r b n d : ℕ) (C_N C_D : ℝ) (hCN : 1 ≤ C_N)
+    (r a b n d : ℕ) (C_N C_D : ℝ) (hCN : 1 ≤ C_N)
     (C_K C_B : ℝ) (u s : ℕ) (p C_p : ℝ) (α : ℕ) : Prop :=
   ∀ (L : ℝ) (hL : 2 ≤ L),
   ∀ (P : Type) [Fintype P] [DecidableEq P]
@@ -178,7 +179,7 @@ abbrev HasUniformSampledApproximateNetworkBounds
     (K : ℕ) (B D : ℝ≥0), 1 ≤ B → 1 ≤ D →
     ∀ (hb : w.IsExpansionBounded r (B : ℝ)),
     (∀ g, w.monomialCount g ≤ K) →
-    (∀ g, (w.participants g).card ≤ b) →
+    (∀ g, (w.participants g).card ≤ a) →
     (∀ j, w.participationCount j ≤ b) →
     (∀ j, (physicalDim j : ℝ≥0) ≤ D) →
     (K : ℝ) ≤ C_K * L ^ u →
@@ -186,7 +187,7 @@ abbrev HasUniformSampledApproximateNetworkBounds
     (B : ℝ) ≤ C_B * L ^ s →
     (D : ℝ) ≤ C_D * L ^ d →
     ∀ (happrox : w.IsGateApproximation (L ^ (n + ⌈p⌉₊ + ⌈16 * C_N⌉₊))⁻¹ G),
-    w.HasSampledApproximateNetwork G L hL r b n C_N hCN B D hb hN p happrox (· • ·)
+    w.HasSampledApproximateNetwork G L hL r a b n C_N hCN B D hb hN p happrox (· • ·)
       (w.physicalDensityWithGateMaps G (physicalReadout physicalDim V)
         (WithLp.toLp 2 (productVector fun j x ↦ φ j x)))
       C_p α w.participants
@@ -202,12 +203,12 @@ assert their availability for an original family.
 Source: polynomial-PEPS Theorem 5.2, `04-compression.tex`, lines 137–175,
 565–588 and 590–600. -/
 theorem uniform_sampled_approximate_network_bounds_of_le
-    (r b n d : ℕ) (C_N C_D : ℝ) (hCN : 1 ≤ C_N)
+    (r a b n d : ℕ) (hab : a ≤ b) (C_N C_D : ℝ) (hCN : 1 ≤ C_N)
     (C_K C_B : ℝ) (u s : ℕ) (hCK : 0 ≤ C_K) (hCB : 0 ≤ C_B)
     (p : ℝ) {C_p : ℝ} {α : ℕ}
     (hC : sampledNetworkPrefactor r b C_N C_D C_K C_B ≤ C_p)
     (hα : sampledNetworkExponent r b n d u s p ≤ α) :
-    HasUniformSampledApproximateNetworkBounds r b n d C_N C_D hCN C_K C_B u s p C_p α := by
+    HasUniformSampledApproximateNetworkBounds r a b n d C_N C_D hCN C_K C_B u s p C_p α := by
   classical
   intro L hL P _ _ X _ _ φ hφ physicalDim V _ _ w G K B D hB hD
     hb hmonomial harity hlifetime hphysical hK hN hBB hDD happrox
@@ -235,7 +236,7 @@ theorem uniform_sampled_approximate_network_bounds_of_le
         (neg_le_neg (Nat.le_ceil p))
   have hcountW : W.nonprivateCount ≤ w.numGates :=
     (w.nonprivateCount_rescaledOriginal _ G hbudget).le
-  have harityW : ∀ g : W.nonprivateLocations, (W.participants g).card ≤ b := by
+  have harityW : ∀ g : W.nonprivateLocations, (W.participants g).card ≤ a := by
     intro g
     rw [w.participants_rescaledOriginal _ G hbudget g]
     exact harity _
@@ -247,7 +248,7 @@ theorem uniform_sampled_approximate_network_bounds_of_le
     (sourceGateBudget_pos (half_pos hε) w.numGates).le G hbudget hmonomial
   have hdim := W.card_physicalFirstDensityAlphabet_le_power
     K r w.numGates b b (B : ℝ) (D : ℝ) L C_K C_N C_B C_D
-    u n s d t hbW hK_W harityW hcountW hLone hCK hCN hCB
+    u n s d t hbW hK_W (fun g ↦ (harityW g).trans hab) hcountW hLone hCK hCN hCB
     B.coe_nonneg D.coe_nonneg hK hN hBB hDD (sourceGateBudget_pos hε w.numGates)
   have hinc := W.card_incidentPhysicalFirstDensityLinks_le
     (sourceGateBudget_pos hε w.numGates) hbW harityW hlifetimeW
@@ -269,34 +270,5 @@ theorem uniform_sampled_approximate_network_bounds_of_le
     refine ⟨w.rescaledLocationsEquiv _ G hbudget g, ?_⟩
     have hpart := w.participants_rescaledOriginal _ G hbudget g
     exact ⟨hpart ▸ hjg, hpart ▸ hlg⟩
-
-/-- Uniform original resource bounds give a single polynomial bound for all
-actual sampled alphabets, together with the full physical trace-norm error,
-constant incidence, and the common-original-gate property. All constants and
-the local precision are fixed before the size or a particular circuit is
-chosen. The constants are `sampledNetworkPrefactor` and
-`sampledNetworkExponent`, as in
-`uniform_sampled_approximate_network_bounds_of_le`. This implication applies
-to expansions supplied at that precision; it does not assert their
-availability for an original family.
-Source: polynomial-PEPS Theorem 5.2, `04-compression.tex`, lines 137–175,
-565–588 and 590–600. -/
-theorem exists_uniform_sampled_approximate_network_bounds
-    (r b n d : ℕ) (C_N C_D : ℝ) (hCN : 1 ≤ C_N)
-    (C_K C_B : ℕ → ℝ) (u s : ℕ → ℕ)
-    (hCK : ∀ q, 0 ≤ C_K q) (hCB : ∀ q, 0 ≤ C_B q)
-    (p : ℝ) (hp : 0 < p) :
-    let t := ⌈p⌉₊
-    let q := n + t + ⌈16 * C_N⌉₊
-    ∃ (C : ℝ) (α : ℕ), 0 ≤ C ∧ 0 < α ∧
-      HasUniformSampledApproximateNetworkBounds r b n d C_N C_D hCN (C_K q) (C_B q) (u q) (s q)
-        p C α := by
-  intro t q
-  exact ⟨sampledNetworkPrefactor r b C_N C_D (C_K q) (C_B q),
-    sampledNetworkExponent r b n d (u q) (s q) p,
-    (sampledNetworkPrefactor_pos r b C_N C_D (C_K q) (C_B q)).le,
-    sampledNetworkExponent_pos r b n d (u q) (s q) hp,
-    uniform_sampled_approximate_network_bounds_of_le r b n d C_N C_D hCN (C_K q) (C_B q)
-      (u q) (s q) (hCK q) (hCB q) p le_rfl le_rfl⟩
 
 end QuantumCircuit.Party.EffectCircuit

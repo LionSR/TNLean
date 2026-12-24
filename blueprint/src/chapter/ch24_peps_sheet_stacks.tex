@@ -746,7 +746,8 @@ no holes, this is the normalization of $\Omega$.
 
 \begin{lemma}[A birth along an edge as a change of a treated sheet]
     \label{thm:peps_protocol_band_step_changes}
-    \lean{TNLean.PEPS.Approximation.bandBirth_hasFrameChange}
+    \lean{TNLean.PEPS.Approximation.bandBirth_hasFrameChange,
+        TNLean.PEPS.Approximation.treatedFrame_birth_and_death}
     \leanok
     \uses{def:peps_adaptive_patch_constraint,def:peps_angular_scale,def:peps_dyadic_block_guide,def:peps_dyadic_edge_band,def:peps_dyadic_normal_words,def:peps_dyadic_protocol_parties,def:peps_dyadic_schedule,def:peps_dyadic_used_parties,def:peps_frame_change,def:peps_protocol_treated_frame,def:polynomial_peps_model,lem:peps_adaptive_patch_supply,lem:peps_dyadic_unmodified_vertices,thm:peps_bulk_steps_treated_frames,thm:peps_dyadic_no_changed_vertex,thm:peps_dyadic_repainting_valid_labels,thm:peps_protocol_bounded_changes,thm:peps_protocol_constants,thm:peps_treated_radius_bounds}
     Let $q\ge1$, fix a family of states, and let $\Omega$ be a unit vector of the family.
@@ -799,8 +800,8 @@ no holes, this is the normalization of $\Omega$.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{def:peps_frame_change,lem:peps_guide_frame_outer_holes_disjoint,lem:peps_adaptive_patch_supply,lem:peps_circuit_source_bound_monomials,thm:peps_bounded_change_closure,thm:peps_bulk_steps_treated_frames,thm:peps_guide_frame_change_owner,thm:peps_guide_frame_supplied_gates,thm:peps_repainted_square_side_bound,thm:peps_treated_band_frame_facts,thm:peps_treated_band_readings,thm:peps_treated_frame_spec,thm:peps_treated_radius_bounds}
-    Just as in Lemma~\ref{thm:peps_protocol_band_step_changes}, Lemma~\ref{thm:peps_guide_frame_change_owner} gives $F_b=F_a[T\mapsto Q_\circ]$, and the bulk death of Lemma~\ref{thm:peps_bulk_steps_treated_frames} (which uses one pair effect, requiring $r\ge1$) yields the bounded frame change with error $L^{-30}$.
+    \uses{def:peps_frame_change,lem:peps_circuit_source_bound_monomials,thm:peps_bounded_change_closure,thm:peps_bulk_steps_treated_frames,thm:peps_protocol_band_step_changes}
+    Read backwards, the death is a birth of $Q$. The proof of Lemma~\ref{thm:peps_protocol_band_step_changes} therefore gives $F_b=F_a[T\mapsto Q_\circ]$, and the bulk death of Lemma~\ref{thm:peps_bulk_steps_treated_frames} (which uses one pair effect, requiring $r\ge1$) yields the bounded frame change with error $L^{-30}$.
 \end{proof}
 
 \begin{lemma}[The support of a treated central birth]

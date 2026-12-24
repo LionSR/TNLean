@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.CanonicalForm.Definitions
 public import TNLean.MPS.Preparation.BlockSum.NonNormalCanonicalForm
+public import TNLean.MPS.CanonicalForm.BondOne
 import TNLean.MPS.Preparation.BlockSum.DiagonalPolar
 import TNLean.MPS.Transfer.Spectrum.PrimitiveOverlap
 
@@ -66,24 +67,6 @@ namespace MPSTensor
 variable {d : ℕ}
 
 /-! ## One-dimensional blocks -/
-
-/-- A one-dimensional tensor in the gauge `∑ᵢ |aᵢ|² = 1` is a normal tensor: the blocks `A_j`
-of arXiv:2307.01696, eq. (S2), may be taken one-dimensional. -/
-theorem isNormalTensor_of_dim_one (A : MPSTensor d 1)
-    (hA : ∑ i, star (A i 0 0) * A i 0 0 = 1) : IsNormalTensor A :=
-  isNormalTensor_of_bondDim_one_of_transferMap_eq_id A (transferMap_eq_id_of_dim_one A hA)
-
-/-- A one-dimensional tensor in the gauge `∑ᵢ |aᵢ|² = 1` is left-canonical,
-`∑ᵢ (Aⁱ)ᴴ Aⁱ = 1`, the first condition of canonical form II invoked in arXiv:2307.01696,
-eq. (S2). -/
-theorem isLeftCanonical_of_dim_one (A : MPSTensor d 1)
-    (hA : ∑ i, star (A i 0 0) * A i 0 0 = 1) : IsLeftCanonical A := by
-  change ∑ i, (A i)ᴴ * A i = 1
-  ext a c
-  obtain rfl : a = 0 := Subsingleton.elim _ _
-  obtain rfl : c = 0 := Subsingleton.elim _ _
-  rw [Matrix.sum_apply]
-  simpa [Matrix.mul_apply, conjTranspose_apply] using hA
 
 /-- The identity is a diagonal positive-definite fixed point of the transfer map of a
 one-dimensional tensor in the gauge `∑ᵢ |aᵢ|² = 1`: the second condition of canonical form II

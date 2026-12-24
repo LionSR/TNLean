@@ -88,12 +88,11 @@ amplification.
 
 \begin{definition}[Closed-form collar constants at range $R$]
     \label{def:peps_closed_collar_constants}
-    \lean{TNLean.PEPS.Approximation.collarBoxConstantClosed,
-        TNLean.PEPS.Approximation.collarConstantClosed,
+    \lean{TNLean.PEPS.Approximation.collarConstantClosed,
         TNLean.PEPS.Approximation.collarThresholdClosed}
     \leanok
-    \uses{def:area_law_collar_bound}
-    For $q,R\in\mathbb N$ and $J,\Delta\in\mathbb R$, let $C_{\rm box}(q,R,J,\Delta)$ be the safe-box constant of \cite[Proposition~9.5]{OpenAI2026AreaLaw} at range $R$ with transport constants $(\text{threshold }1/8,\ \text{entropy }200000\text{ of degree }2,\ \text{energy }3(18\pi^2+6144e^{\pi^2+1})\text{ of degree }4)$, and let $C(q,R,J,\Delta),N(q,R,J,\Delta)$ be the resulting collar constant and threshold of \cite[Proposition~9.6]{OpenAI2026AreaLaw} at truncation factor $10$.
+    \uses{def:area_law_collar_bound,def:area_law_closed_constant}
+    For $q,R\in\mathbb N$ and $J,\Delta\in\mathbb R$, let $C_{\rm box}(q,R,J,\Delta)$ be the safe-box constant of \cite[Proposition~9.5]{OpenAI2026AreaLaw} at range $R$ (Definition~\ref{def:area_law_closed_constant}), and let $C(q,R,J,\Delta),N(q,R,J,\Delta)$ be the resulting collar constant and threshold of \cite[Proposition~9.6]{OpenAI2026AreaLaw} at truncation factor $10$.
 \end{definition}
 
 \begin{lemma}[The sublinear collar bound at range $R$ at closed-form constants]
@@ -105,8 +104,8 @@ amplification.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:area_law_sublinear_collar_explicit,thm:area_law_transport_bound_explicit}
-    Combine Lemma~\ref{thm:area_law_transport_bound_explicit} with Lemma~\ref{thm:area_law_sublinear_collar_explicit} at $C_{\rm tpl}=24$.
+    \uses{thm:area_law_sublinear_collar_explicit}
+    This is Lemma~\ref{thm:area_law_sublinear_collar_explicit} at $C_{\rm tpl}=24$.
 \end{proof}
 
 \begin{definition}[Amplification constants at the collar constant]

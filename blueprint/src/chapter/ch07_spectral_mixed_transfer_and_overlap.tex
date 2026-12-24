@@ -535,6 +535,22 @@ fixed point.
     forcing $D_1=D_2$, a contradiction.
 \end{proof}
 
+\begin{lemma}[Transfer-operator gap for inequivalent tensors]
+    \label{lem:transfer_operator_gap_inequivalent_irr_tp}
+    \lean{MPSTensor.mixedMapSpectralRadius_lt_one_of_inequivalent_of_irreducible_TP}
+    \leanok
+    \uses{def:mixed_transfer_rect,def:irreducible_tensor,def:gauge_phase_equiv}
+    Let $A$ and $B$ be irreducible trace-preserving normalized tensors of
+    positive bond dimensions which, if these dimensions agree, are not
+    gauge-phase equivalent. Then $\rho_{\spec}(F_{AB}^{\mathrm{rect}})<1$.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:transfer_operator_gap_irr_tp,thm:transfer_operator_gap_rect_irr_tp}
+    Apply Lemma~\ref{thm:transfer_operator_gap_irr_tp} if the bond dimensions
+    agree and Lemma~\ref{thm:transfer_operator_gap_rect_irr_tp} otherwise.
+\end{proof}
+
 \begin{lemma}[Rectangular overlap decay (irreducible-TP)]%
     \label{thm:overlap_decay_rect_irr_tp}
     \lean{MPSTensor.mpvOverlap_tendsto_zero_of_dim_ne_of_irreducible_TP}

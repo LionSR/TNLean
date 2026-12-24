@@ -595,8 +595,7 @@ theorem exists_isUnit_mem_sq_dim_ahat_full_b_prop_f {m : ℕ}
 
 /-- **`S^2` invertibility for full `â` (`dim â(S) = m + 1`, `m ≥ 3`)**: every irreducible
 `S ≤ M_{m+2}(ℂ)` in `CodimTwoStd` normal form with `dim â(S) = m + 1` has an invertible
-element in `S^2`. Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+element in `S^2`. Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem exists_isUnit_mem_sq_of_codimTwoStd_dim_ahat_full {m : ℕ} (hm : 3 ≤ m)
     {S : Submodule ℂ (Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ)}
     (hIrred : ∀ U : Submodule ℂ (Fin (m + 2) → ℂ),

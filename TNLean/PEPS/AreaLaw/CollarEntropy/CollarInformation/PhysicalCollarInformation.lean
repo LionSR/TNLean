@@ -56,30 +56,26 @@ lines 808–827 and 942–943. -/
 noncomputable def sublinearCollarConstant (q : ℕ) (J Δ Cbox : ℝ) : ℝ :=
   max (Scan.collarConstant q J Δ (collarBoxConstant q Cbox) / 2) 10
 
-/-- The threshold `N₁ = collarThreshold q R J Δ (collarBoxConstant q Cbox) Ctr ct Cent eent Cen een`
+/-- The threshold `N₁ = collarThreshold q R J Δ (collarBoxConstant q Cbox) Ctr`
 of the sublinear collar bound, at the subdivided safe-box constant. Source: area-law
 Proposition 9.6, `08-scanner.tex`, lines 808–827 and 942–943. -/
-noncomputable def sublinearCollarThreshold (q R : ℕ) (J Δ Cbox Ctr ct Cent eent Cen een : ℝ) :
+noncomputable def sublinearCollarThreshold (q R : ℕ) (J Δ Cbox Ctr : ℝ) :
     ℕ :=
-  Scan.collarThreshold q R J Δ (collarBoxConstant q Cbox) Ctr ct Cent eent Cen een
+  Scan.collarThreshold q R J Δ (collarBoxConstant q Cbox) Ctr
 
 /-- **Proposition 9.6 at a named constant, threshold and truncation constant.** The sublinear
 collar bound from a safe-box bound
 `Cbox r^(1 + ε_box)` at clearance `2R + 11`, with the truncation constant
-`latticeTruncationRadiusConstant R J Δ 10` and any transport constants `c₀, Cent, eent, Cen, een`
-with `0 < c₀` satisfying the finite-family transport bound, such as QICLean's universal transport
-constants. Source: area-law Proposition 9.6, `08-scanner.tex`, lines 808–827 and 942–943. -/
+`latticeTruncationRadiusConstant R J Δ 10`. Source: area-law Proposition 9.6, `08-scanner.tex`,
+lines 808–827 and 942–943. -/
 theorem sublinearCollarBound_real_of_boxEntropy_explicit
     (q R : ℕ) (hq : 1 ≤ q) {J Δ D₀ Ctpl Cbox : ℝ}
     (hJ : 0 ≤ J) (hΔ : 0 < Δ) (hD₀ : 2 * (R : ℝ) + 10 < D₀)
     (hCtpl : 24 ≤ Ctpl) (hCbox : 0 ≤ Cbox)
     (hbox : ∀ r : ℕ, 1 ≤ r → boxEntropy q R J Δ (2 * R + 11) r ≤
-      Cbox * (r : ℝ) ^ (1 + (Exponents.boxError : ℝ)))
-    {c₀ Cent eent Cen een : ℝ} (hc₀ : 0 < c₀)
-    (htr : Scan.CollarScan.FiniteFamilyTransportBound c₀ Cent eent Cen een) :
+      Cbox * (r : ℝ) ^ (1 + (Exponents.boxError : ℝ))) :
     SublinearCollarBoundAt q R J Δ D₀ Ctpl (sublinearCollarConstant q J Δ Cbox)
-      (sublinearCollarThreshold q R J Δ Cbox (latticeTruncationRadiusConstant R J Δ 10)
-        c₀ Cent eent Cen een) := by
+      (sublinearCollarThreshold q R J Δ Cbox (latticeTruncationRadiusConstant R J Δ 10)) := by
   let d : ℕ := 2 * R + 10
   have hd : 3 ≤ d := by dsimp only [d]; omega
   have hp : 0 ≤ 1 + (Exponents.boxError : ℝ) := by
@@ -90,7 +86,7 @@ theorem sublinearCollarBound_real_of_boxEntropy_explicit
   have hlog : 0 ≤ Real.log q := Real.log_nonneg (by exact_mod_cast hq)
   have hCw : 0 ≤ collarBoxConstant q Cbox := by unfold collarBoxConstant; linarith
   have hinfo := Scan.template_final_mutualInformation_of_boxEntropy_explicit q R d hq
-      (by omega) hJ hΔ hCtpl hCw hweak hc₀ htr
+      (by omega) hJ hΔ hCtpl hCw hweak
   have hdreal : (d : ℝ) < D₀ := by
     simpa only [d, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat] using hD₀
   have hD₀1 : (1 : ℝ) ≤ D₀ := by
@@ -111,40 +107,36 @@ theorem sublinearCollarBound_real_of_boxEntropy_explicit
 /-- **Proposition 9.6 at explicit constants.** For every real clearance `D₀ > 2R + 10` and every
 template constant `Ctpl ≥ 24`, the sublinear collar bound holds with the constant
 `C₁ = sublinearCollarConstant q J Δ Cbox` from the threshold
-`N₁ = sublinearCollarThreshold q R J Δ Cbox (latticeTruncationRadiusConstant R J Δ 10) c₀ Cent
-eent Cen een` on, where `Cbox = Scan.physicalBoxConstantExplicit q R J Δ c₀ Cent eent Cen een` is
-the safe-box constant of Proposition 9.5 bootstrapped from the explicit initial box estimate at
-the truncation constant `latticeTruncationRadiusConstant R J Δ 2`. The single transport tuple
-`c₀, Cent, eent, Cen, een`, with `0 < c₀` and the finite-family transport bound, serves both the
-safe-box bootstrap and the collar scanner; QICLean's universal transport constants are one such
-tuple. Source: area-law Propositions 9.5 and 9.6, `08-scanner.tex`, lines 681–805, 808–827 and
-942–943, with the real safety parameter of `02-initial.tex`, line 225. -/
+`N₁ = sublinearCollarThreshold q R J Δ Cbox (latticeTruncationRadiusConstant R J Δ 10)` on, where
+`Cbox = Scan.physicalBoxConstantExplicit q R J Δ` is the safe-box constant of Proposition 9.5,
+bootstrapped from the explicit initial box estimate at the truncation constant
+`latticeTruncationRadiusConstant R J Δ 2`. Neither depends on `D₀` or `Ctpl`. Source: area-law
+Propositions 9.5 and 9.6, `08-scanner.tex`, lines 681–805, 808–827 and 942–943, with the real
+safety parameter of `02-initial.tex`, line 225. -/
 theorem sublinearCollarBound_real_explicit
     (q R : ℕ) (hq : 1 ≤ q) {J Δ D₀ Ctpl : ℝ}
     (hJ : 0 ≤ J) (hΔ : 0 < Δ) (hD₀ : 2 * (R : ℝ) + 10 < D₀)
-    (hCtpl : 24 ≤ Ctpl) (c₀ Cent eent Cen een : ℝ) (hc₀ : 0 < c₀)
-    (htr : Scan.CollarScan.FiniteFamilyTransportBound c₀ Cent eent Cen een) :
+    (hCtpl : 24 ≤ Ctpl) :
     SublinearCollarBoundAt q R J Δ D₀ Ctpl
       (sublinearCollarConstant q J Δ
-        (Scan.physicalBoxConstantExplicit q R J Δ c₀ Cent eent Cen een))
+        (Scan.physicalBoxConstantExplicit q R J Δ))
       (sublinearCollarThreshold q R J Δ
-        (Scan.physicalBoxConstantExplicit q R J Δ c₀ Cent eent Cen een)
-        (latticeTruncationRadiusConstant R J Δ 10) c₀ Cent eent Cen een) :=
+        (Scan.physicalBoxConstantExplicit q R J Δ)
+        (latticeTruncationRadiusConstant R J Δ 10)) :=
   sublinearCollarBound_real_of_boxEntropy_explicit q R hq hJ hΔ hD₀ hCtpl
-    (Scan.physicalBoxConstantExplicit_nonneg q R hq hJ hΔ c₀ Cent eent Cen een)
-    (Scan.boxEntropy_le_boxError_explicit q R hq hJ hΔ hc₀ htr _ (by omega)) hc₀ htr
+    (Scan.physicalBoxConstantExplicit_nonneg q R hq hJ hΔ)
+    (Scan.boxEntropy_le_boxError_explicit q R hq hJ hΔ _ (by omega))
 
 /-- The sublinear collar bound for every real clearance allowed by the source.
 Source: area-law Proposition 9.6, `08-scanner.tex`, lines 808–827 and 942–943,
 with the real safety parameter of `02-initial.tex`, line 225, revision
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`. The constant and the threshold are those of
-`sublinearCollarBound_real_explicit` at any transport constants. -/
+`sublinearCollarBound_real_explicit`. -/
 theorem sublinearCollarBound_real
     (q R : ℕ) (hq : 1 ≤ q) {J Δ D₀ Ctpl : ℝ}
     (hJ : 0 ≤ J) (hΔ : 0 < Δ) (hD₀ : 2 * (R : ℝ) + 10 < D₀)
     (hCtpl : 24 ≤ Ctpl) :
-    SublinearCollarBound q R J Δ D₀ Ctpl := by
-  obtain ⟨c₀, Cent, eent, Cen, een, hc₀, htr⟩ := Scan.CollarScan.exists_finiteFamilyTransportBound
-  exact ⟨_, _, sublinearCollarBound_real_explicit q R hq hJ hΔ hD₀ hCtpl _ _ _ _ _ hc₀ htr⟩
+    SublinearCollarBound q R J Δ D₀ Ctpl :=
+  ⟨_, _, sublinearCollarBound_real_explicit q R hq hJ hΔ hD₀ hCtpl⟩
 
 end TNLean.PEPS.AreaLaw

@@ -14,7 +14,7 @@
 \maketitle
 \gapnote{scope-restriction}{resolved}
 
-\section{Source construction and present scope}
+\section{Source construction and scope}
 
 Proposition~\texttt{3to5} of Ref.~\cite{Cirac2016MPDO_arXiv} constructs
 channels $\mathcal T$ and $\mathcal S$ from a supplied factorization of the
@@ -98,11 +98,9 @@ preserves complete positivity and trace preservation. The two
 sector-coordinate closure identities therefore yield the required identities
 for the original blocked tensor.
 
-\section{Discharge}
+\section{Result}
 
-The transport theorem formalizes the two-site and four-site unitary closure
-relations, transports both channels to the original physical matrix spaces,
-and proves
+Transporting both channels to the original physical matrix spaces gives
 \begin{align}
     \operatorname{IsRFPViaTS}
         (\operatorname{blockTwo}(\mathcal K)).
@@ -110,22 +108,16 @@ and proves
 \end{align}
 \footnote{Formal declaration:
 \leanid{MPOTensor.PhysicalSectorFactorization.NeighboringTraceFactorization.blockTwo_isRFPViaTS}.}
-This theorem discharges the physical-coordinate transport gap for one supplied
-factorization of the entire tensor. It does not prove the raw implication
-(iv)$\Rightarrow$(v) in Theorem~4.9 of
-Ref.~\cite{Cirac2016MPDO_arXiv}, which is false.
+The hypothesis is one factorization of the entire tensor. When a factorization is given
+for each BNT representative and the common weight has been absorbed, the channels are
+combined over the mutually orthogonal outer supports.
 
-For the source implication (ii)$\Rightarrow$(v), after absorption of the
-common weight derived from ZCL, the theorem supplies the channel pair for each
-given factorization. The projector-controlled assembly over all BNT
-representatives is formalized in \ghissue{6632}. The source's claimed
-factorizations are not a remaining obligation: Proposition~\texttt{prop2to3}
-is refuted. More strongly, the trace-norm obstruction in
-\path{docs/paper-gaps/cpsv16_prop_c15_blocking_channel_false.tex} excludes every
-two-to-three refinement channel for an ambient tensor satisfying the complete
-standing hypotheses. Thus the bare conclusion of
-Proposition~\texttt{prop2to5} is false. The conditional transport theorem in
-this note remains valid for supplied factorizations.
+These theorems do not prove the implications of the source. The implication
+(iv)$\Rightarrow$(v) of Theorem~4.9 of Ref.~\cite{Cirac2016MPDO_arXiv} is false, and so
+is Proposition~\texttt{prop2to3}, which would supply the factorizations from
+condition~(ii). Proposition~\texttt{prop2to5} is also false: by
+\path{docs/paper-gaps/cpsv16_prop_c15_blocking_channel_false.tex}, some tensor
+satisfying all its hypotheses admits no two-to-three refinement channel.
 
 \bibliographystyle{alpha}
 \bibliography{references}
