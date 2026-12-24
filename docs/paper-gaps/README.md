@@ -234,7 +234,7 @@ notes, are in the QICLean repository and are published at
 - [`glm23_mixed_operator_one_site_injectivity`](glm23_mixed_operator_one_site_injectivity.tex) (false source, resolved): The Mixed Interpolation Path: One-Site Injectivity of the Common Operator
 - [`glm23_mixed_path_parent_commutation`](glm23_mixed_path_parent_commutation.tex) (local correction, resolved): The Mixed Interpolation Path: Commutation of the Canonical Parent with the Symmetry
 - [`glm23_mixed_weak_hopf_realization`](glm23_mixed_weak_hopf_realization.tex) (clarification, resolved): Weak-Hopf Averaging and the Mixed Interpolation Path
-- [`glm23_mpo_symmetric_mps_scope`](glm23_mpo_symmetric_mps_scope.tex) (scope restriction, open): Matrix Product Operator Symmetric States:\newline Formalized Layers and Remaining Scope
+- [`glm23_mpo_symmetric_mps_scope`](glm23_mpo_symmetric_mps_scope.tex) (scope restriction, resolved): Matrix Product Operator Symmetric States:\newline Formalized Layers
 - [`glm23_multiplicity_l_indices`](glm23_multiplicity_l_indices.tex) (local correction, resolved): Typed Multiplicity Indices for the Coupled Pentagon
 - [`glm23_pbc_group_mpo_single_shift`](glm23_pbc_group_mpo_single_shift.tex) (local correction, resolved): One Left Shift per Site in the Periodic Group Operators
 - [`glm23_reps3_su24_module_list`](glm23_reps3_su24_module_list.tex) (scope restriction, resolved): The $\mathrm{Rep}(S_3)$ and $su(2)_4$ Phases: Completeness of the Lists

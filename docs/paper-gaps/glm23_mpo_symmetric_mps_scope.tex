@@ -5,12 +5,12 @@
 \setlength{\emergencystretch}{2em}
 \interfootnotelinepenalty=10000
 \input{./command}
-\title{Matrix Product Operator Symmetric States:\newline Formalized Layers and Remaining Scope}
+\title{Matrix Product Operator Symmetric States:\newline Formalized Layers}
 \author{}
 \date{2026-12-24}
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{The source definitions}
 Garre-Rubio, Lootens and Moln\'ar define a matrix product operator
@@ -545,27 +545,48 @@ analysis to matrix product states as ground spaces and leaves more general
 gapped paths open (lines 1267--1272). The formal notion of a phase makes the same
 restriction.
 
-\section{What remains}
-The only assertion of Sections~3--6 without a formal counterpart in the
-source's strength is the completeness of the list for $su(2)_4$ in
-Section~6.1, lines 1890--1931. There are two phases, the regular one and
-$\mathcal M_{TY}$. At the level of the multiplicities $M_{a,x}^y$ this is
-proved; see \path{docs/paper-gaps/glm23_reps3_su24_module_list.tex}. What is
-missing is the statement for the $L$-symbols: that the coupled pentagon
-equation with the $F$-symbols of $su(2)_4$ has, for each of the two
-multiplicity tables, exactly one solution up to gauge. The source cites the
-classification of module categories for this. The analogous statements for
-$\mathrm{Rep}(S_3)$, for the Fibonacci category and for the groups
-$\mathbb Z_2$ and $\mathbb Z_2\times\mathbb Z_2$ are proved.
+\section{The phases of $su(2)_4$}
+Section~6.1 of the source, lines 1890--1931, states that $su(2)_4$ has two
+phases, the regular one and $\mathcal M_{TY}$, and cites the classification of
+module categories. For the multiplicities $M_{a,x}^y$ see
+\path{docs/paper-gaps/glm23_reps3_su24_module_list.tex}. For the $L$-symbols
+there are two statements.
 
-\section{Elimination plan}
-Enter the $F$-symbols of $su(2)_4$ with positive Frobenius--Schur indicators
-and verify the pentagon equation. Uniqueness for the regular table is then the
-general theorem for multiplicity-free regular tables. For
-$\mathcal M_{TY}$ exhibit one solution, whose restriction to the integer
-labels is the sum of the $\mathbb Z_1$ and $\mathbb Z_3$ solutions of
-$\mathrm{Rep}(S_3)$, and show that the equations involving the label
-$\tfrac12$ determine the remaining entries up to gauge.
+\paragraph{Uniqueness.} A solution of the coupled pentagon equation is
+determined by its values on the transitions that start at one block. On the
+regular module only the unit fixes the block of the unit, and on
+$\mathcal M_{TY}$ only the labels $0$ and $2$ fix the block $x$, with
+$2\times2=0$. In both cases any two solutions are gauge equivalent. The argument
+uses no property of the $F$-symbols, so it covers those of the source, whatever
+gauge they are printed in.\footnote{%
+    \leanid{MPSTensor.MPOSymmetry.eq_of_agree_at_block},
+    \leanid{MPSTensor.MPOSymmetry.multiBlockLSymbolGaugeEquiv_regular} and
+    \leanid{MPSTensor.MPOSymmetry.IsOrderTwoBaseBlock.gaugeEquiv}, in
+    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/MultiBlockBaseBlock};
+    \leanid{MPSTensor.MPOSymmetry.multiBlockLSymbolPermGaugeEquiv_su24} and
+    \leanid{MPSTensor.MPOSymmetry.isSamePhase_su24}, in
+    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/SU24PhaseClassification}.}
+
+\paragraph{Existence.} The source refers to the literature for the $F$- and
+$L$-symbols. The formalization computes them from the Temperley--Lieb algebra
+with loop value $\sqrt3$. The $F$-symbols are the recoupling coefficients of its
+Jones--Wenzl projections, and the $L$-symbols of $\mathcal M_{TY}$ come from its
+action on the paths of the Dynkin diagram $D_4$. All entries lie in
+$\mathbb Q(\sqrt3)$, and both modules satisfy the coupled pentagon equation with
+these $F$-symbols. The positive loop value corresponds to the positive
+Frobenius--Schur indicators required by the source. That every other choice of
+$F$-symbols with positive indicators is gauge equivalent to this one is the
+source's citation, and is neither used nor proved.\footnote{%
+    \leanid{MPSTensor.MPOSymmetry.su24RegularLSymbols_mem_coupledPentagonLocus},
+    \leanid{MPSTensor.MPOSymmetry.su24TYLSymbols_mem_coupledPentagonLocus} and
+    \leanid{MPSTensor.MPOSymmetry.exists_permGaugeEquiv_su24_of_isIndecomposable},
+    in \doclink{TNLean/MPS/Examples/SU24/SU24Phases}.}
+
+With the corresponding statements for $\mathrm{Rep}(S_3)$, for the Fibonacci
+category and for the groups $\mathbb Z_2$ and $\mathbb Z_2\times\mathbb Z_2$,
+the lists of phases in Section~6 are complete. The scope that remains is the
+source's own restriction to matrix product states as ground spaces, and the
+adjoint condition stated above.
 
 \bibliographystyle{alpha}
 \bibliography{references}
