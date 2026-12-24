@@ -7,7 +7,7 @@ module
 
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.ValidOracle
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.SuccessiveConstruction
-public import TNLean.MPS.AreaLaw.QueryProgram.ForallQueries
+public import TNLean.Algebra.QueryProgram.ForallQueries
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.SizeBondTrimming
 import TNLean.MPS.AreaLaw.ViableSet.Span
 import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
