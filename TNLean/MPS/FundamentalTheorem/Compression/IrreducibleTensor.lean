@@ -16,6 +16,7 @@ import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 import Mathlib.Analysis.CStarAlgebra.Classes
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import TNLean.MPS.FundamentalTheorem.WordModule.Flag
+import Mathlib.RingTheory.SimpleModule.Rank
 
 /-!
 # Irreducible tensors: Schur's lemma, density and independence of traces

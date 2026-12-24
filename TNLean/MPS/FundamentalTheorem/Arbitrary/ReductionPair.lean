@@ -17,6 +17,7 @@ import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
 import Mathlib.RingTheory.FiniteLength
 import Mathlib.LinearAlgebra.FreeModule.PID
 import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
+import Mathlib.RingTheory.SimpleModule.Rank
 
 /-!
 # Reduction pairs onto arbitrary targets and onto one block

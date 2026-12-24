@@ -9,6 +9,7 @@ public import Mathlib.Topology.Instances.Matrix
 public import QICLean.Algebra.Matrix.MatrixReindex
 public import TNLean.MPS.FundamentalTheorem.Arbitrary.ArbitraryTensor
 import TNLean.MPS.FundamentalTheorem.Arbitrary.Basic
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Same states and common limits of gauge transformations
