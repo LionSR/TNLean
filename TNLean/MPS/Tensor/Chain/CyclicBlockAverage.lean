@@ -133,6 +133,7 @@ private theorem pathEval_ofFn (A : MPSChainTensor α (Fin D) N) (σ : Fin N → 
         intro τ l
         rw [List.ofFn_succ, pathEval, Fin.prod_succ, ih]
         congr 1
+        simp only [Fin.val_succ, Function.iterate_succ_apply]
   rw [haux, eval_eq_finProd]
   congr 1
   funext j

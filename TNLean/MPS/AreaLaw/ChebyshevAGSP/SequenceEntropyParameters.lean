@@ -98,7 +98,7 @@ theorem aklvSequenceFilterRank_two_le {q : ℕ} (hq : 2 ≤ q)
   have hb : 2 ≤ q * (ell + 1) := by nlinarith
   exact hb.trans (by
     change q * (ell + 1) ≤ (q * (ell + 1)) ^ (32 * (ell / s + Nat.sqrt ell + 1))
-    simpa only [pow_one] using pow_le_pow_right' (by omega : 1 ≤ q * (ell + 1))
+    simpa only [pow_one] using pow_le_pow_right (by omega : 1 ≤ q * (ell + 1))
       (by change 0 < 32 * (ell / s + Nat.sqrt ell + 1); positivity :
         1 ≤ 32 * (ell / s + Nat.sqrt ell + 1)))
 
@@ -188,7 +188,7 @@ theorem aklvSequenceRankBound_growth {q : ℕ} (hq : 2 ≤ q) (g : ℝ) (s : ℕ
   have hR0 : 2 ≤ aklvSequenceRankBound q g s 0 := by
     rw [(aklvSequenceRankBound_zero_succ q g s 0).1]
     exact hbase.trans (by
-      simpa only [pow_one] using pow_le_pow_right' (by omega : 1 ≤ q * (s ^ 2 + 1))
+      simpa only [pow_one] using pow_le_pow_right (by omega : 1 ≤ q * (s ^ 2 + 1))
         (by change 0 < 32 * (2 * s + 1); positivity : 1 ≤ 32 * (2 * s + 1)))
   constructor
   · intro i

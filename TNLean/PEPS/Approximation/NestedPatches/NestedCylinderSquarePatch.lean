@@ -298,7 +298,7 @@ theorem exists_squarePatch_integerCoordinates_of_radius_le_four
     simp only [Fin.sum_univ_one, finrank_top, Module.finrank_fintype_fun_eq_card,
       Fintype.card_fun, Fintype.card_fin, Fintype.card_coe]
     simpa only [squareSample_integerCoordinates] using
-      pow_le_pow_right' hq
+      pow_le_pow_right hq
         (ManyBody.card_closedSquareSample_le_eightyOne Λ z hu.le hu4)
   · exact le_antisymm (by simpa only [sub_self, norm_zero] using he) (norm_nonneg _)
 

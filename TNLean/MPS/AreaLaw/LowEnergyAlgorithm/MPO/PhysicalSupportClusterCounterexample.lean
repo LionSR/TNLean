@@ -796,7 +796,7 @@ theorem operatorSchmidtRank_physicalSupportTruncatedExp_ge
     rw [hSdiag, Matrix.rank_diagonal]
     simp [hSpos]
   calc k + 1 = S.rank := hSrank.symm
-    _ ≤ R.rank := Matrix.rank_submatrix_le R rowIdx colIdx
+    _ ≤ R.rank := Matrix.rank_submatrix_le_of_finite_width R rowIdx colIdx
 
 /-- Every site-dependent trace-contracted MPO of bond dimension `D` on `4 * k` sites has
 middle-cut operator Schmidt rank at most `D ^ 2`. -/

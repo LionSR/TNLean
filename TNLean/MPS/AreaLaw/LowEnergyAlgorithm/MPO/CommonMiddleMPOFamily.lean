@@ -133,7 +133,7 @@ private theorem card_changingMiddle_configuration_index_le
         calc
           2 * (A.card + B.card) ≤ 2 * (2 * ell) := Nat.mul_le_mul_left 2 hAB
           _ = 4 * ell := by rw [← Nat.mul_assoc]
-      exact Nat.mul_le_mul_left _ (pow_le_pow_right' hq hexp)
+      exact Nat.mul_le_mul_left _ (pow_le_pow_right hq hexp)
 
 /-- Under the original two-window geometry, the prescribed middle interval
 has one fixed MPO family for all exterior coefficient families. The overlap

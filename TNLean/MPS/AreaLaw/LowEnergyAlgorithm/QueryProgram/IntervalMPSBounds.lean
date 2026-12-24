@@ -202,7 +202,7 @@ theorem isIntervalOpenMPS_of_isIntervalSpanWithRankBound {L q p r count : ℕ} {
           ManyBody.cutEquiv_symm_apply_not_mem (X := fun _ ↦ Fin q) (fL a) (fR b) hu]
         rfl
     rw [hmat]
-    refine (Matrix.rank_submatrix_le _ fL fR).trans ?_
+    refine (Matrix.rank_submatrix_le_of_finite_width _ fL fR).trans ?_
     have hbound := hranks (k - 1) (by omega) i
     have hreal : (Matrix.schmidtRank (WithLp.ofLp (ManyBody.cutVector A2 (vectors i))) : ℝ) ≤
         (count : ℝ) / xi ^ 2 := by
@@ -263,7 +263,8 @@ private theorem isOpenMPS_concat {n1 n2 q b1 b2 : ℕ}
           simp [mem_interval]; omega
         rw [ManyBody.cutEquiv_symm_apply_not_mem (X := fun _ ↦ Fin q) a b hi']
     rw [hfac]
-    exact (((Matrix.rank_mul_le_left _ _).trans (Matrix.rank_submatrix_le _ eA eB1)).trans
+    exact (((Matrix.rank_mul_le_left _ _).trans
+        (Matrix.rank_submatrix_le_of_finite_width _ eA eB1)).trans
       (hf1.rank_cutMatrix_le (ψ := ψ1) hj0 hlt)).trans
         ((le_max_left b1 b2).trans (le_max_right _ _))
   · subst hEq
@@ -324,7 +325,8 @@ private theorem isOpenMPS_concat {n1 n2 q b1 b2 : ℕ}
           rw [ManyBody.cutEquiv_symm_apply_not_mem (X := fun _ ↦ Fin q) a b hi',
             ManyBody.cutEquiv_symm_apply_not_mem (X := fun _ ↦ Fin q) (eA2 a) (eB b) hi]
     rw [hfac]
-    exact (((Matrix.rank_mul_le_right _ _).trans (Matrix.rank_submatrix_le _ eA2 eB)).trans
+    exact (((Matrix.rank_mul_le_right _ _).trans
+        (Matrix.rank_submatrix_le_of_finite_width _ eA2 eB)).trans
       (hf2.rank_cutMatrix_le (ψ := ψ2) (by omega) (by omega))).trans
         ((le_max_right b1 b2).trans (le_max_right _ _))
 

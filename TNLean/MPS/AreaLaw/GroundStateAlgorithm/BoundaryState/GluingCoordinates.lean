@@ -42,7 +42,7 @@ theorem card_cutSite_le (hq : 1 ≤ q) : Fintype.card (CutSite L q k) ≤ q := b
     simp only [Finset.mem_sdiff, mem_interval, Fin.ext_iff, Nat.zero_le, true_and] at *
     omega
   simpa only [CutSite, Fintype.card_fun, Fintype.card_fin, Fintype.card_coe, pow_one] using
-    pow_le_pow_right' hq hc
+    pow_le_pow_right hq hc
 
 /-- Joining the two left regions of the gluing cut, leaving the bond coordinate unchanged.
 This is the coordinate identification for the vectors in arXiv:1307.5143v1, `algo53.tex`,
