@@ -105,7 +105,12 @@
     stays inside a single diagonal block and is annihilated by
     $h=I-P_{G_{D_{\mathrm{diag}}}(R)}$. The commuting projections
     $P_i=\tau_{iR}(h)$ therefore satisfy
-    $\sum_{i=0}^{q-1}P_{G_T(qR)}P_iP_{G_T(qR)}\le m\,P_{G_T(qR)}$. Evaluating
+    $\sum_{i=0}^{q-1}P_{G_T(qR)}P_iP_{G_T(qR)}\le m\,P_{G_T(qR)}$: if every
+    product of $m$ distinct commuting projections $P_i$ annihilates $v$, then
+    $N=\sum_iP_i$ satisfies $\lVert Nv\rVert\le m\lVert v\rVert$. Indeed the products of
+    $m-1$ distinct projections other than $P_i$ annihilate $P_iv$, so by induction
+    $\lVert NP_iv\rVert\le m\lVert P_iv\rVert$, and
+    $\lVert Nv\rVert^2=\sum_i\langle P_iv,NP_iv\rangle\le m\langle Nv,v\rangle$. Evaluating
     $\omega$ and using translation invariance yields
     $q\,\omega(h)\le m$ for all $q\ge 1$, forcing $\omega(h)=0$.
 \end{proof}

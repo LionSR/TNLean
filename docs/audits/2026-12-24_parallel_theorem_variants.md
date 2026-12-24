@@ -139,3 +139,16 @@ The algebraic part now lives only in `CyclicBoundaryIntersection.lean`, the word
 * The Euclidean form of the comparison between the coarse and the original open Hamiltonian is
   `toEuclideanLin_hamiltonian_chainTranslates_blockedInteractionMatrix_comparison`; the kernel
   comparison and the gap transport both derived it.
+
+## The counting bound for commuting projections
+
+The bound `Re ⟨(∑ P a) v, v⟩ ≤ m ‖v‖²`, for commuting projections whose `m`-fold products annihilate
+`v`, was proved through the joint spectral decomposition indexed by all subsets of the family.
+`norm_sum_starProjection_apply_le` (`Stationary/UpperTriangularDecomp.lean`) proves the norm bound
+by induction on `m`, for bounded operators on any Hilbert space. Removed with the old proof:
+`listCommProd`, `subsetProj`, `listCommProd_mul_listCommProd`, `subsetProj_eq_mul_proj`,
+`commuting_starProjections_sum_inner_le` and the private lemmas on joint spectral projections. In
+the same module the orthogonality of the isometries and the dimension count of
+`exists_upperTriangular_irreducible_decomp` now follow from completeness instead of being carried
+through the induction. In `Stationary/PeriodicTranslationAverage.lean` local copies of
+`Kraus.evalWord_block`, `Kraus.transferMap_block` and `Matrix.posSemidef_sum` are gone.

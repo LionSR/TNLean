@@ -127,22 +127,6 @@ theorem IsPeriodic.exists_unique_posDef_trace_one_fixedPoint {m : ℕ}
       hChan.pos hChan.tp hIrrMap
   exact ⟨ρ, hpd, hmem.2, hfix, fun τ hτpsd hτtr hτfix => huniq τ ⟨hτpsd, hτtr⟩ hτfix⟩
 
-private theorem evalWord_block_eq_blockConfigEquiv {L N : ℕ} (A : MPSTensor d D)
-    (σ : Fin N → Fin L → Fin d) :
-    Kraus.evalWord (Kraus.block A L) (List.ofFn σ) =
-      Kraus.evalWord A (List.ofFn (Kraus.blockConfigEquiv (Fin d) N L σ)) := by
-  induction N with
-  | zero =>
-    simp [Kraus.evalWord_nil]
-  | succ N ih =>
-    have hsplit :
-        List.ofFn (Kraus.blockConfigEquiv (Fin d) (N + 1) L σ) =
-          List.ofFn (σ 0) ++
-            List.ofFn (Kraus.blockConfigEquiv (Fin d) N L fun i => σ i.succ) := by
-      rw [Kraus.ofFn_blockConfigEquiv, Kraus.ofFn_blockConfigEquiv, List.ofFn_succ,
-        List.flatMap_cons]
-    rw [List.ofFn_succ, Kraus.evalWord_cons, ih, hsplit, Kraus.evalWord_append, Kraus.block_apply]
-
 /-- Reindexing a blocked $N$-site observable along `Kraus.blockConfigEquiv`
 intertwines the blocked and unblocked physical observable transfer operators. -/
 theorem physicalObservableTransfer_block_reindex {L N : ℕ} (A : MPSTensor d D)
@@ -158,37 +142,7 @@ theorem physicalObservableTransfer_block_reindex {L N : ℕ} (A : MPSTensor d D)
   rw [← Equiv.sum_comp (Kraus.blockConfigEquiv (Fin d) N L)]
   refine Finset.sum_congr rfl fun τ _ => ?_
   simp only [Matrix.reindex_apply, Matrix.submatrix_apply, Equiv.symm_apply_apply,
-    evalWord_block_eq_blockConfigEquiv]
-
-private theorem trace_transferMap_pow_eq_of_isLeftCanonical (A : MPSTensor d D)
-    (hA : IsLeftCanonical A) (n : ℕ) (X : Matrix (Fin D) (Fin D) ℂ) :
-    Matrix.trace (((Kraus.mapLM A) ^ n) X) = Matrix.trace X := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    rw [pow_succ', mul_apply_eq_comp]
-    have htp : Matrix.trace (Kraus.mapLM A (((Kraus.mapLM A) ^ n) X)) =
-        Matrix.trace (((Kraus.mapLM A) ^ n) X) :=
-      (Kraus.isChannel_mapLM A hA).tp _
-    exact htp.trans ih
-
-private theorem map_block_eq_transferMap_pow (A : MPSTensor d D) (L : ℕ)
-    (X : Matrix (Fin D) (Fin D) ℂ) :
-    Kraus.map (Kraus.block A L) X = ((Kraus.mapLM A) ^ L) X := by
-  have h1 := physicalObservableTransfer_one (Kraus.block A L) 1
-  have h2 := physicalObservableTransfer_one A L
-  have hre : Matrix.reindex (Kraus.blockConfigEquiv (Fin d) 1 L)
-      (Kraus.blockConfigEquiv (Fin d) 1 L) (1 : Matrix (Fin 1 → Fin L → Fin d) _ ℂ) =
-      (1 : Matrix (Cfg d (1 * L)) (Cfg d (1 * L)) ℂ) := by
-    ext σ τ
-    simp [Matrix.reindex_apply, Matrix.one_apply]
-  have hEq := physicalObservableTransfer_block_reindex (L := L) (N := 1) A 1 X
-  rw [hre] at hEq
-  have hL : physicalObservableTransfer (Kraus.block A L) 1 1 X = Kraus.map (Kraus.block A L) X := by
-    rw [h1, pow_one]; rfl
-  have hR : physicalObservableTransfer A (1 * L) 1 X = ((Kraus.mapLM A) ^ L) X := by
-    rw [one_mul, h2]
-  exact hL.symm.trans (hEq.trans hR)
+    Kraus.evalWord_block, Kraus.ofFn_blockConfigEquiv]
 
 private theorem val_nsmul_one {m : ℕ} [NeZero m] (n : ℕ) :
     (n • (1 : Fin m)).val = n % m := by
@@ -208,13 +162,6 @@ private theorem nsmul_one_eq_zero_of_dvd {m L : ℕ} [NeZero m] (hdiv : m ∣ L)
   obtain ⟨q, rfl⟩ := hdiv
   ext
   rw [val_nsmul_one, Fin.val_zero, Nat.mul_mod_right]
-
-private theorem posSemidef_sum_fin {ι : Type*} [Fintype ι] {n : Type*}
-    (f : ι → Matrix n n ℂ) (hf : ∀ i, (f i).PosSemidef) :
-    (∑ i, f i).PosSemidef := by
-  classical
-  refine Finset.sum_induction f (fun M => M.PosSemidef)
-    (fun _ _ h₁ h₂ => h₁.add h₂) Matrix.PosSemidef.zero (fun i _ => hf i)
 
 /-- One application of the transfer map moves the compressed fixed point from the cyclic
 sector `j` to the sector `j + 1`. -/
@@ -252,7 +199,7 @@ private theorem sum_corner_eq_of_periodic [NeZero d] {m : ℕ} [NeZero m] {A : M
   obtain ⟨ρ₁, _, _, _, hUniq⟩ := hA.exists_unique_posDef_trace_one_fixedPoint
   have hρ₀_eq : ρ₀ = ρ₁ := hUniq ρ₀ hρ₀.posSemidef hTr₀ hFix₀
   have hpsd : (∑ j : Fin m, P j * ρ₀ * P j).PosSemidef := by
-    refine posSemidef_sum_fin _ fun j => ?_
+    refine Matrix.posSemidef_sum _ fun j _ => ?_
     have hH := (hProj j).1.eq
     simpa only [hH] using hρ₀.posSemidef.conjTranspose_mul_mul_same (P j)
   have htr : Matrix.trace (∑ j : Fin m, P j * ρ₀ * P j) = 1 := by
@@ -269,71 +216,28 @@ private theorem sum_corner_eq_of_periodic [NeZero d] {m : ℕ} [NeZero m] {A : M
       (fun j => P (j + 1) * ρ₀ * P (j + 1)) (fun j => P j * ρ₀ * P j) (fun _ => rfl)
   exact (hUniq _ hpsd htr hfix).trans hρ₀_eq.symm
 
-/-- The compression of the corner `P_j ρ₀ P_j` by the isometry `V_j` is a fixed point of the
-transfer map of the sector tensor `B_j`. -/
-private theorem transferMap_compressed_corner {m L : ℕ} {A : MPSTensor d D}
-    {ρ₀ : Matrix (Fin D) (Fin D) ℂ} {dim : Fin m → ℕ}
-    {B : (j : Fin m) → MPTensor (Fin L → Fin d) (Fin (dim j))}
-    {P : Fin m → Matrix (Fin D) (Fin D) ℂ}
-    {V : (j : Fin m) → Matrix (Fin D) (Fin (dim j)) ℂ}
-    (hProj : ∀ j, IsOrthogonalProjection (P j))
-    (hIso : ∀ j, (V j)ᴴ * V j = 1)
-    (hV : ∀ j, V j * (V j)ᴴ = P j)
-    (hInt : ∀ j i, Kraus.block A L i * V j = V j * B j i)
-    (hCoInt : ∀ j i, (V j)ᴴ * Kraus.block A L i = B j i * (V j)ᴴ) (j : Fin m)
-    (hFixL : Kraus.map (Kraus.block A L) (P j * ρ₀ * P j) = P j * ρ₀ * P j) :
-    Kraus.mapLM (B j) ((V j)ᴴ * ρ₀ * V j) = (V j)ᴴ * ρ₀ * V j := by
-  let σ : (j : Fin m) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ :=
-    fun j => (V j)ᴴ * ρ₀ * V j
-  have hVσV : V j * σ j * (V j)ᴴ = P j * ρ₀ * P j := by
-    dsimp only [σ]
-    calc
-      V j * ((V j)ᴴ * ρ₀ * V j) * (V j)ᴴ
-          = (V j * (V j)ᴴ) * ρ₀ * (V j * (V j)ᴴ) := by simp only [Matrix.mul_assoc]
-      _ = P j * ρ₀ * P j := by rw [hV j]
-  change Kraus.mapLM (B j) (σ j) = σ j
-  change Kraus.map (B j) (σ j) = σ j
-  rw [Kraus.map_apply]
-  have hterm (i : Fin L → Fin d) :
-      B j i * σ j * (B j i)ᴴ =
-        (V j)ᴴ * (Kraus.block A L i * (P j * ρ₀ * P j) * (Kraus.block A L i)ᴴ) * V j := by
-    have h1 : B j i * (V j)ᴴ = (V j)ᴴ * Kraus.block A L i := (hCoInt j i).symm
-    have h2 : V j * (B j i)ᴴ = (Kraus.block A L i)ᴴ * V j := by
-      have h := congrArg Matrix.conjTranspose (hCoInt j i)
-      simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose] using h.symm
-    have hCommP : Kraus.block A L i * P j = P j * Kraus.block A L i := by
-      calc
-        Kraus.block A L i * P j = Kraus.block A L i * (V j * (V j)ᴴ) := by rw [hV j]
-        _ = (V j * B j i) * (V j)ᴴ := by rw [← Matrix.mul_assoc, hInt j i]
-        _ = V j * ((V j)ᴴ * Kraus.block A L i) := by rw [Matrix.mul_assoc, hCoInt j i]
-        _ = P j * Kraus.block A L i := by rw [← Matrix.mul_assoc, hV j]
-    have hPleft : (V j)ᴴ * P j = (V j)ᴴ := by
-      rw [← hV j, ← Matrix.mul_assoc, hIso j, Matrix.one_mul]
-    have hPright : P j * V j = V j := by
-      rw [← hV j, Matrix.mul_assoc, hIso j, Matrix.mul_one]
-    have hCommPadj : P j * (Kraus.block A L i)ᴴ = (Kraus.block A L i)ᴴ * P j := by
-      have h := congrArg Matrix.conjTranspose hCommP
-      simpa only [Matrix.conjTranspose_mul, (hProj j).1.eq] using h
-    calc
-      B j i * σ j * (B j i)ᴴ
-          = (B j i * (V j)ᴴ) * ρ₀ * (V j * (B j i)ᴴ) := by
-            dsimp only [σ]; simp only [Matrix.mul_assoc]
-      _ = (V j)ᴴ * Kraus.block A L i * ρ₀ * ((Kraus.block A L i)ᴴ * V j) := by rw [h1, h2]
-      _ = ((V j)ᴴ * P j) * Kraus.block A L i * ρ₀ * (Kraus.block A L i)ᴴ * (P j * V j) := by
-            rw [hPleft, hPright]; simp only [Matrix.mul_assoc]
-      _ = (V j)ᴴ * (P j * Kraus.block A L i) * ρ₀ *
-            ((Kraus.block A L i)ᴴ * P j) * V j := by simp only [Matrix.mul_assoc]
-      _ = (V j)ᴴ * (Kraus.block A L i * (P j * ρ₀ * P j) *
-            (Kraus.block A L i)ᴴ) * V j := by
-            rw [← hCommP, ← hCommPadj]; simp only [Matrix.mul_assoc]
-  simp_rw [hterm]
-  rw [← Matrix.sum_mul, ← Matrix.mul_sum]
-  change (V j)ᴴ * Kraus.map (Kraus.block A L) (P j * ρ₀ * P j) * V j = σ j
-  rw [hFixL, ← hVσV]
-  calc
-    (V j)ᴴ * (V j * σ j * (V j)ᴴ) * V j
-        = ((V j)ᴴ * V j) * σ j * ((V j)ᴴ * V j) := by simp only [Matrix.mul_assoc]
-    _ = σ j := by rw [hIso j, Matrix.one_mul, Matrix.mul_one]
+/-- An isometry `V` intertwining `A^{[L]}` with a sector tensor `B` carries a stationary matrix of
+`A` to the stationary matrix `V† ρ₀ V` of `B`. -/
+private theorem transferMap_compression {L k : ℕ} {A : MPSTensor d D}
+    {ρ₀ : Matrix (Fin D) (Fin D) ℂ} (hFix₀ : Kraus.mapLM A ρ₀ = ρ₀)
+    {B : MPTensor (Fin L → Fin d) (Fin k)} {V : Matrix (Fin D) (Fin k) ℂ}
+    (hCoInt : ∀ i, Vᴴ * Kraus.block A L i = B i * Vᴴ) :
+    Kraus.mapLM B (Vᴴ * ρ₀ * V) = Vᴴ * ρ₀ * V := by
+  have hFixL : ((Kraus.mapLM A) ^ L) ρ₀ = ρ₀ := by
+    rw [pow_apply_eq_iterate]; exact Function.iterate_fixed hFix₀ L
+  have hAdj (i : Fin L → Fin d) : V * (B i)ᴴ = (Kraus.block A L i)ᴴ * V := by
+    simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose] using
+      (congrArg Matrix.conjTranspose (hCoInt i)).symm
+  have hTerm (i : Fin L → Fin d) : B i * (Vᴴ * ρ₀ * V) * (B i)ᴴ =
+      Vᴴ * (Kraus.block A L i * ρ₀ * (Kraus.block A L i)ᴴ) * V := by
+    calc B i * (Vᴴ * ρ₀ * V) * (B i)ᴴ = (B i * Vᴴ) * ρ₀ * (V * (B i)ᴴ) := by
+          simp only [Matrix.mul_assoc]
+      _ = _ := by rw [← hCoInt, hAdj]; simp only [Matrix.mul_assoc]
+  rw [← Kraus.transferMap_block] at hFixL
+  change Kraus.map (Kraus.block A L) ρ₀ = ρ₀ at hFixL
+  change Kraus.map B _ = _
+  rw [Kraus.map_apply, Finset.sum_congr rfl fun i _ => hTerm i, ← Matrix.sum_mul,
+    ← Matrix.mul_sum, ← Kraus.map_apply, hFixL]
 
 /-- Conjugating the observable transfer of a sector tensor by an isometry that intertwines it
 with the blocked tensor gives the observable transfer of the blocked tensor. -/
@@ -352,22 +256,22 @@ private theorem conj_physicalObservableTransfer_of_intertwine {L N k : ℕ} {A :
   refine Finset.sum_congr rfl fun u _ => ?_
   rw [Matrix.mul_sum, Matrix.sum_mul]
   refine Finset.sum_congr rfl fun v _ => ?_
-  have hAdj : (Kraus.evalWord (B) (List.ofFn v))ᴴ * (V)ᴴ =
-      (V)ᴴ * (Kraus.evalWord (Kraus.block A L) (List.ofFn v))ᴴ := by
+  have hAdj : (Kraus.evalWord B (List.ofFn v))ᴴ * Vᴴ =
+      Vᴴ * (Kraus.evalWord (Kraus.block A L) (List.ofFn v))ᴴ := by
     have h := congrArg Matrix.conjTranspose (hWord (List.ofFn v))
     simpa only [Matrix.conjTranspose_mul] using h.symm
   rw [Matrix.mul_smul, Matrix.smul_mul]
   congr 1
   calc
-    V * (Kraus.evalWord (B) (List.ofFn u) * σ *
-        (Kraus.evalWord (B) (List.ofFn v))ᴴ) * (V)ᴴ
-        = (V * Kraus.evalWord (B) (List.ofFn u)) * σ *
-            ((Kraus.evalWord (B) (List.ofFn v))ᴴ * (V)ᴴ) := by
+    V * (Kraus.evalWord B (List.ofFn u) * σ *
+        (Kraus.evalWord B (List.ofFn v))ᴴ) * Vᴴ
+        = (V * Kraus.evalWord B (List.ofFn u)) * σ *
+            ((Kraus.evalWord B (List.ofFn v))ᴴ * Vᴴ) := by
           simp only [Matrix.mul_assoc]
     _ = (Kraus.evalWord (Kraus.block A L) (List.ofFn u) * V) * σ *
-          ((V)ᴴ * (Kraus.evalWord (Kraus.block A L) (List.ofFn v))ᴴ) := by
+          (Vᴴ * (Kraus.evalWord (Kraus.block A L) (List.ofFn v))ᴴ) := by
           rw [← hWord (List.ofFn u), hAdj]
-    _ = Kraus.evalWord (Kraus.block A L) (List.ofFn u) * (V * σ * (V)ᴴ) *
+    _ = Kraus.evalWord (Kraus.block A L) (List.ofFn u) * (V * σ * Vᴴ) *
           (Kraus.evalWord (Kraus.block A L) (List.ofFn v))ᴴ := by
           simp only [Matrix.mul_assoc]
 
@@ -492,8 +396,7 @@ theorem periodic_cyclic_sector_shift_and_average [NeZero d] {m L : ℕ}
     rw [hσj, hconst j]
     exact eq_inv_of_mul_eq_one_right hsum1
   have hσFix (j : Fin m) : Kraus.mapLM (B j) (σ j) = σ j :=
-    transferMap_compressed_corner hProj hIso hV hInt hCoInt j (by
-      rw [map_block_eq_transferMap_pow, hMapCornerPow, nsmul_one_eq_zero_of_dvd hdiv, add_zero])
+    transferMap_compression hFix₀ (hCoInt j)
   have hσEqSmul (j : Fin m) : ∃ c : ℂ, c ≠ 0 ∧ σ j = c • ρ j := by
     have htr_ne : Matrix.trace (σ j) ≠ 0 := by
       rw [hTrConst j]
@@ -567,8 +470,8 @@ theorem periodic_cyclic_sector_shift_and_average [NeZero d] {m L : ℕ}
       rw [hBulkObs', hAligned j a (N + 1), hAligned (j - 1) a N]
       congr 1
       rw [physicalObservableTransfer_finCongr A hlen, physicalObservableTransfer_bulkObservable]
-      rw [mul_apply_eq_comp, mul_apply_eq_comp,
-        trace_transferMap_pow_eq_of_isLeftCanonical A hA.leftCanonical 1, hMapCornerPow]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, pow_one,
+        (Kraus.isChannel_mapLM A hA.leftCanonical).tp, hMapCornerPow]
       have hLm1 : (L - 1) • (1 : Fin m) = -1 := by
         have hadd : (L - 1) • (1 : Fin m) + 1 = 0 := by
           rw [← succ_nsmul, Nat.sub_add_cancel hL, nsmul_one_eq_zero_of_dvd hdiv]
