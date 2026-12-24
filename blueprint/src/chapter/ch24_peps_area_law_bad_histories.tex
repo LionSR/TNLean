@@ -18,8 +18,7 @@ All probabilities below are classical finite-history probabilities (\cite[Sectio
         TNLean.PEPS.AreaLaw.Scan.CollarScan.ChargeAncestry.endpoint_mem_last_ball,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.ChargeAncestry.anchor_chain,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.bandState_has_chargeAncestry_planeDomainGraph,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.bad_bandState_mem_collar,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.bad_bandState_has_long_chargeAncestry_planeDomainGraph}
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.bad_bandState_mem_collar}
     \leanok
     \uses{def:al_scan_actual_histories}
     Assume $T\ne\varnothing$, $8Km\le L$, and $\operatorname{dist}_\infty(T,Z)>2L+10r$.
@@ -59,7 +58,6 @@ All probabilities below are classical finite-history probabilities (\cite[Sectio
     \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.sum_chargeWeight_selected_le,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.sum_chargePathWeight_le_of_selected,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.sum_chargePathWeight_le_of_selected_list,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.sum_chargePathWeight_le_sum_of_selected_cover,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.sum_chargePathWeight_le_sum_of_selected_list_cover}
     \leanok
     \uses{def:al_scan_actual_histories}
@@ -203,11 +201,10 @@ All probabilities below are classical finite-history probabilities (\cite[Sectio
     \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.IsGoodCompletedHistory,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.isGoodOldHistory_of_isGoodCompletedHistory,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.sum_chargePathWeight_bad_completed_planeDomainGraph_le,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.sum_historyWeight_bad_completed_planeDomainGraph_le,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.sum_historyWeight_bad_old_planeDomainGraph_le}
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.sum_historyWeight_bad_completed_planeDomainGraph_le}
     \leanok
     \uses{thm:al_scan_bad_endpoint_probability,thm:al_scan_actual_ancestry}
-    For $m>0$, both the bad completed-history probability at time $k$ and the bad old-history probability after the preceding fill are at most $2K|A\cap T_L|R_k$.
+    For $m>0$, the bad completed-history probability at time $k$ is at most $2K|A\cap T_L|R_k$.
 \end{lemma}
 \begin{proof}\leanok
     By Lemma~\ref{thm:al_scan_actual_ancestry}, every bad endpoint lies in $A\cap T_L$ and fills cannot create a bad lead; union-bound (\ref{eq:al_scan_bad_endpoint_tail}) over $K$ bands, $2$ sides, and $A\cap T_L$, and average over offsets.
@@ -295,11 +292,9 @@ All probabilities below are classical finite-history probabilities (\cite[Sectio
 \begin{lemma}[Rounded logarithmic radius]
     \label{lem:al_scan_rounded_radius}
     \lean{TNLean.PEPS.AreaLaw.Scan.roundedLogRadius,
-        TNLean.PEPS.AreaLaw.Scan.isLittleO_roundedLogRadius_rpow,
         TNLean.PEPS.AreaLaw.Scan.eventually_const_mul_roundedLogRadius_le_rpow,
-        TNLean.PEPS.AreaLaw.Scan.eventually_roundedLogRadius_le_rpow,
-        TNLean.PEPS.AreaLaw.Scan.eventually_const_mul_roundedLogRadius_cube_le_rpow,
-        TNLean.PEPS.AreaLaw.Scan.eventually_one_le_roundedLogRadius}
+        TNLean.PEPS.AreaLaw.Scan.eventually_one_le_roundedLogRadius,
+        TNLean.PEPS.AreaLaw.Scan.const_mul_roundedLogRadius_pow_le_rpow_of_threshold_le}
     \leanok
     For $C_r\ge0$ and $r(n)=\lceil C_r(\log n)^2\rceil$, every $\varepsilon>0$ and $A\in\mathbb R$ satisfy $r(n)=o(n^\varepsilon)$ and eventually
     $Ar(n)\le n^\varepsilon$ and $Ar(n)^3\le n^\varepsilon$ (and $r(n)\ge1$ when $C_r>0$).
@@ -333,8 +328,7 @@ All probabilities below are classical finite-history probabilities (\cite[Sectio
 
 \begin{lemma}[Bad-history probability at the source scales]
     \label{thm:al_scan_bad_history_inverse_power}
-    \lean{TNLean.PEPS.AreaLaw.Scan.eventually_badHistory_bound_le_rpow,
-        TNLean.PEPS.AreaLaw.Scan.eventually_bad_history_probability_le}
+    \lean{TNLean.PEPS.AreaLaw.Scan.eventually_bad_history_probability_le}
     \leanok
     \uses{thm:al_scan_bad_geometric_tail,lem:al_scan_rounded_radius,lem:al_scan_fixed_ancestry_cutoff}
     Fix $0<\ell$, $0<\kappa<\mu<1-\ell$, $C_r,C_1>0$, $C_T\ge0$,

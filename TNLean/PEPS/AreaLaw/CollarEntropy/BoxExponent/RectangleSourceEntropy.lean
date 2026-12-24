@@ -102,25 +102,4 @@ theorem weakRectangle_source_entropy_bounds
         linarith [mul_nonneg hCbox (show 0 ≤ (n : ℝ) * (L : ℝ) ^ e by positivity),
           mul_nonneg (mul_nonneg hCbox (by positivity : 0 ≤ Cshell + 1)) (Nat.cast_nonneg n)]
 
-/-- One coefficient before all current exponents and physical rectangles
-supplies the exact original-state target/prefix inputs of the rough scanner.
-Source: `08-scanner.tex`, lines 705--729. -/
-theorem exists_weakRectangle_source_entropy_bounds
-    (b Cbox : ℝ) (hb : 0 < b) (hCbox : 0 ≤ Cbox) :
-    ∃ Ce : ℝ, 0 ≤ Ce ∧
-      ∀ (Λ : Finset (ℤ × ℤ)) (q D₀ : ℕ) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)), ‖Ω‖ = 1 →
-      ∀ (A : Finset ↥Λ) (Q : IntRect) (hQ : Q.toFinset.Nonempty),
-        IsSafe Λ A D₀ Q → ∀ n L : ℕ, Q.size ≤ n → 1 ≤ L → L ≤ Q.size →
-        D₀ * L + L ≤ D₀ * Q.size →
-        ∀ e : ℝ, b ≤ e →
-        (∀ Q' : IntRect, IsSafe Λ A D₀ Q' →
-          ManyBody.regionEntropy Ω (rectRegion A Q') ≤ Cbox * (Q'.size : ℝ) ^ (1 + e)) →
-        ManyBody.regionEntropy Ω (rectRegion A Q) ≤ Ce * (n : ℝ) ^ (1 + e) ∧
-          ∀ j : ℕ, j ≤ L →
-            ManyBody.regionEntropy Ω
-              (positiveDepthPrefix A (fun x ↦ ambientDepth Q.toFinset hQ x.val) (j : ℤ)) ≤
-                Ce * ((n : ℝ) * (L : ℝ) ^ e + n) :=
-  ⟨_, weakRectangleSourceEntropyCoefficient_nonneg hb hCbox,
-    weakRectangle_source_entropy_bounds b Cbox hb hCbox⟩
-
 end TNLean.PEPS.AreaLaw.Scan

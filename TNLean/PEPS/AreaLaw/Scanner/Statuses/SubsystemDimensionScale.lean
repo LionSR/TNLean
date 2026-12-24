@@ -56,28 +56,6 @@ theorem transportLogDimBound_roundedLogRadius_le {q n : ℕ} {Cr : ℝ}
   push_cast
   linarith [mul_le_mul_of_nonneg_right hsquare hqlog]
 
-/-- The eventual cap is selected before any finite physical system. Its
-coefficient depends only on `q` and `Cr`; no eventual estimate is an input. -/
-theorem eventually_transportLogDimBound_roundedLogRadius_le {q : ℕ} {Cr : ℝ}
-    (hq : 1 ≤ q) (hCr : 0 ≤ Cr) :
-    ∀ᶠ n : ℕ in atTop, transportLogDimBound q (roundedLogRadius Cr n) ≤
-      (1 + (2 * Cr + 3) ^ 2 * Real.log q) * (Real.log n) ^ 4 := by
-  have hlog : ∀ᶠ n : ℕ in atTop, (1 : ℝ) ≤ Real.log n :=
-    (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually_ge_atTop 1
-  filter_upwards [hlog] with n hn
-  exact transportLogDimBound_roundedLogRadius_le hq hCr hn
-
-/-- There is a positive fixed coefficient for the source-scale physical cap.
-The quantifiers choose it and its threshold before every actual scanner. -/
-theorem exists_transportLogDimBound_log_four {q : ℕ} {Cr : ℝ}
-    (hq : 1 ≤ q) (hCr : 0 ≤ Cr) :
-    ∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop,
-      transportLogDimBound q (roundedLogRadius Cr n) ≤ C * (Real.log n) ^ 4 := by
-  refine ⟨1 + (2 * Cr + 3) ^ 2 * Real.log q, ?_,
-    eventually_transportLogDimBound_roundedLogRadius_le hq hCr⟩
-  have hqlog : 0 ≤ Real.log q := Real.log_nonneg (by exact_mod_cast hq)
-  positivity
-
 /-- The explicit coefficient `1 + (|C_ent| + |C_en|) A ^ E` of the common logarithmic-power
 bound of two transport coefficients, where `A = 1 + (2 C_r + 3)² log q` bounds the physical
 transport cap by `A log⁴ n` and `E = max 0 (max e_ent e_en)` (`08-scanner.tex`, lines 49 and
