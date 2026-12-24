@@ -26,6 +26,7 @@ import TNLean.MPS.Transfer.Scaling
 import QICLean.Analysis.Order.ComplexPhasePositivity
 import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Kraus.Transfer
+import TNLean.MPS.CanonicalForm.BondOne
 
 /-!
 # Refinability implies divisibility for a block form with unit weights
@@ -716,17 +717,10 @@ def refinementScalarCounterexample : MPSTensor 1 1 :=
 
 /-- The normalized one-dimensional block has period one. -/
 private theorem unitTensor_periodic : IsPeriodic 1 unitTensor := by
-  have hMap : Kraus.mapLM unitTensor = LinearMap.id := by
-    ext X i j
-    fin_cases i
-    fin_cases j
-    simp [unitTensor]
-  have hNormal := isNormalTensor_of_bondDim_one_of_transferMap_eq_id
-    unitTensor hMap
-  apply (IsPeriodic.one_iff_primitive unitTensor).2
-  refine ⟨hNormal.no_invariant_proj, ?_, hNormal.primitive_transfer⟩
-  unfold IsLeftCanonical Kraus.IsTP
-  simp [unitTensor]
+  have h1 : ∑ i, star (unitTensor i 0 0) * unitTensor i 0 0 = 1 := by simp [unitTensor]
+  have hNormal := isNormalTensor_of_dim_one unitTensor h1
+  exact (IsPeriodic.one_iff_primitive unitTensor).2
+    ⟨hNormal.no_invariant_proj, isLeftCanonical_of_dim_one _ h1, hNormal.primitive_transfer⟩
 
 /-- The target is literally one periodic normalized block with positive weight four. -/
 private noncomputable def refinementScalarCounterexample_irreducibleForm :

@@ -6,12 +6,12 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.MultiBlock.Running
-import QICLean.Algebra.Matrix.MatrixSingleSpan
 import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
 import TNLean.MPS.FundamentalTheorem.Compression.UniquenessCommonBasis
 import TNLean.Tactic.MatrixReciprocalSmul
 import Mathlib.LinearAlgebra.Lagrange
 import Mathlib.Algebra.Order.Ring.Star
+import TNLean.MPS.Tensor.Words.LetterSpan
 
 /-!
 # The running example: the matching, the factorization and the density theorem
@@ -52,49 +52,10 @@ namespace Running
 /-! ### The matching and the intertwiners -/
 
 /-- The blocks `(1)`, `(2)` are normal. -/
-theorem isNormal_blocks : ∀ s ∈ labels, Kraus.IsNormal (blocks s) := by
-  intro s _
-  refine Kraus.IsInjective.isNormal (Submodule.eq_top_of_forall_single_mem _ fun x y => ?_)
-  obtain rfl : x = 0 := Subsingleton.elim x 0
-  obtain rfl : y = 0 := Subsingleton.elim y 0
-  have hs : ((s.val : ℂ) + 1) ≠ 0 := Nat.cast_add_one_ne_zero s.val
-  have h1 : Matrix.single (0 : Fin 1) (0 : Fin 1) (1 : ℂ) = ((s.val : ℂ) + 1)⁻¹ • blocks s 0 := by
-    ext i j
-    obtain rfl : i = 0 := Subsingleton.elim i 0
-    obtain rfl : j = 0 := Subsingleton.elim j 0
-    simp [blocks, hs]
-  rw [h1]
-  exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨0, rfl⟩)
+theorem isNormal_blocks : ∀ s ∈ labels, Kraus.IsNormal (blocks s) :=
+  fun s _ => isNormal_of_bondOne 0 (by simpa [blocks] using Nat.cast_add_one_ne_zero s.val)
 
 theorem dims_pos : ∀ s ∈ labels, 0 < dims s := fun _ _ => Nat.one_pos
-
-theorem redUpper_spec (α β δ : ℂ) (h : α * δ ≠ 0) :
-    (redUpper α β δ h).left slot0 = !![α, β] ∧ (redUpper α β δ h).left slot1 = !![0, δ] ∧
-      (redUpper α β δ h).right slot0 = !![α⁻¹; 0] ∧
-      (redUpper α β δ h).right slot1 = !![-β / (α * δ); δ⁻¹] := by
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [redUpper, red_left]
-    ext i j; fin_cases i; fin_cases j <;> simp [ord12]
-  · rw [redUpper, red_left]
-    ext i j; fin_cases i; fin_cases j <;> simp [ord12]
-  · rw [redUpper, red_right]
-    ext i j; fin_cases i <;> fin_cases j <;> simp [ord12]
-  · rw [redUpper, red_right]
-    ext i j; fin_cases i <;> fin_cases j <;> simp [ord12]
-
-theorem redSwap_spec (α β δ : ℂ) (h : α * δ ≠ 0) :
-    (redSwap α β δ h).left slot1 = !![β, α] ∧ (redSwap α β δ h).left slot0 = !![δ, 0] ∧
-      (redSwap α β δ h).right slot1 = !![0; α⁻¹] ∧
-      (redSwap α β δ h).right slot0 = !![δ⁻¹; -β / (α * δ)] := by
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [redSwap, red_left]
-    ext i j; fin_cases i; fin_cases j <;> simp [ord21]
-  · rw [redSwap, red_left]
-    ext i j; fin_cases i; fin_cases j <;> simp [ord21]
-  · rw [redSwap, red_right]
-    ext i j; fin_cases i <;> fin_cases j <;> simp [ord21]
-  · rw [redSwap, red_right]
-    ext i j; fin_cases i <;> fin_cases j <;> simp [ord21]
 
 theorem flagVec_redUpper (α β δ : ℂ) (h : α * δ ≠ 0)
     (k : Fin (labels.card + (redUpper α β δ h).z + 1)) (hk : k.val = 1) :
@@ -110,10 +71,8 @@ theorem eq_zero_of_mem_span_e0_of_mem_span_e1 {v : Fin 2 → ℂ}
     (h0 : v ∈ Submodule.span ℂ {e 0}) (h1 : v ∈ Submodule.span ℂ {e 1}) : v = 0 := by
   obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.1 h0
   obtain ⟨b, hb⟩ := Submodule.mem_span_singleton.1 h1
-  have := congrFun hb 0
-  simp only [Fin.isValue, Pi.smul_apply, ne_eq, zero_ne_one, not_false_eq_true,
-    Pi.single_eq_of_ne, smul_eq_mul, mul_zero, Pi.single_eq_same, mul_one] at this
-  rw [← this, zero_smul]
+  obtain rfl : 0 = a := by simpa using congrFun hb 0
+  exact zero_smul _ _
 
 /-- The reduction `g = 1`. -/
 noncomputable abbrev gOne : MultiBlockCompression tensorB labels blocks :=
@@ -282,6 +241,10 @@ theorem isAdaptedFactorization_gOne_redSwap (α β δ : ℂ) (h : α * δ ≠ 0)
     rcases blockIndex_cases b rfl with rfl | rfl
     · simp [intertwinerScalar, hδ]
     · simp [intertwinerScalar, hα]
+  have hinv {m : ℕ} {x : ℂ} (hx : x ≠ 0) :
+      x • (1 : Matrix (Fin m) (Fin m) ℂ) * (x⁻¹ • 1) = 1 := by simp [hx]
+  have hinv' {m : ℕ} {x : ℂ} (hx : x ≠ 0) :
+      x⁻¹ • (1 : Matrix (Fin m) (Fin m) ℂ) * (x • 1) = 1 := by simp [hx]
   have hG1 : gaugeMatrix gOne.gauge = (1 : Matrix (Fin 2) (Fin 2) ℂ).submatrix tau12 id := by
     rw [show gOne.gauge = gaugeOfMatrix tau12 !![(1 : ℂ), 0; 0, 1] !![1⁻¹, -0 / (1 * 1); 0, 1⁻¹]
         (upper_mul_inv (by norm_num)).1 (upper_mul_inv (by norm_num)).2 from rfl]
@@ -308,6 +271,9 @@ theorem isAdaptedFactorization_gOne_redSwap (α β δ : ℂ) (h : α * δ ≠ 0)
     ext a b
     fin_cases a <;> fin_cases b <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
     field_simp
+  have hinf : Submodule.span ℂ {e 0} ⊓ Submodule.span ℂ {e 1} = ⊥ :=
+    (Submodule.eq_bot_iff _).2 fun _ hv =>
+      eq_zero_of_mem_span_e0_of_mem_span_e1 (Submodule.mem_inf.1 hv).1 (Submodule.mem_inf.1 hv).2
   have hj : ∀ j : Fin (labels.card + gOne.z),
       j = gOne.ord (Sum.inl slot0) ∨ j = gOne.ord (Sum.inl slot1) := by
     intro j
@@ -321,46 +287,19 @@ theorem isAdaptedFactorization_gOne_redSwap (α β δ : ℂ) (h : α * δ ≠ 0)
     · exact hm1.symm
     · exact hm2.symm
   · intro j
-    rcases hj j with rfl | rfl
-    · have hK : (gOne.flag (gOne.ord (Sum.inl slot0)).castSucc ⊓
-          Q.flag (gOne.matching Q isAdmissible_blocks
-            isAdmissible_blocks
-            (gOne.ord (Sum.inl slot0))).succ).restrictScalars ℂ = ⊥ := by
-        apply eq_of_map_toVec_eq
-        rw [Submodule.map_bot, map_toVec_inf]
-        change flagVec gOne _ ⊓ flagVec Q _ = ⊥
-        rw [flagVec_eq_bot gOne _ rfl, bot_inf_eq]
-      have hU : (gOne.flag (gOne.ord (Sum.inl slot0)).succ ⊓
-          Q.flag (gOne.matching Q isAdmissible_blocks
-            isAdmissible_blocks
-            (gOne.ord (Sum.inl slot0))).succ).restrictScalars ℂ =
-              complement (gOne.ord (Sum.inl slot0)) := by
-        apply eq_of_map_toVec_eq
-        rw [hU1, map_complement]
-        congr 2
-        funext i; fin_cases i <;> rfl
-      exact ⟨hK ▸ disjoint_bot_left, by rw [hK, hU, bot_sup_eq]⟩
-    · have hK : (gOne.flag (gOne.ord (Sum.inl slot1)).castSucc ⊓
-          Q.flag (gOne.matching Q isAdmissible_blocks
-            isAdmissible_blocks
-            (gOne.ord (Sum.inl slot1))).succ).restrictScalars ℂ = ⊥ := by
-        apply eq_of_map_toVec_eq
-        rw [Submodule.map_bot, map_toVec_inf, hm2]
-        change flagVec gOne _ ⊓ flagVec Q _ = ⊥
-        rw [flagVec_redUpper _ _ _ _ _ rfl, flagVec_redSwap _ _ _ _ _ rfl, eq_bot_iff]
-        intro v hv
-        exact (Submodule.mem_bot ℂ).2 (eq_zero_of_mem_span_e0_of_mem_span_e1
-          (Submodule.mem_inf.1 hv).1 (Submodule.mem_inf.1 hv).2)
-      have hU : (gOne.flag (gOne.ord (Sum.inl slot1)).succ ⊓
-          Q.flag (gOne.matching Q isAdmissible_blocks
-            isAdmissible_blocks
-            (gOne.ord (Sum.inl slot1))).succ).restrictScalars ℂ =
-              complement (gOne.ord (Sum.inl slot1)) := by
-        apply eq_of_map_toVec_eq
-        rw [hU2, map_complement]
-        congr 2
-        funext i; fin_cases i <;> rfl
-      exact ⟨hK ▸ disjoint_bot_left, by rw [hK, hU, bot_sup_eq]⟩
+    apply disjoint_and_sup_eq_of_flagVec <;> rw [map_complement] <;> rcases hj j with rfl | rfl
+    · rw [flagVec_eq_bot gOne _ rfl, bot_inf_eq]
+      exact disjoint_bot_left
+    · rw [hm2, flagVec_redUpper _ _ _ _ _ rfl, flagVec_redSwap _ _ _ _ _ rfl, hinf]
+      exact disjoint_bot_left
+    · rw [hm1, flagVec_eq_bot gOne _ rfl, bot_inf_eq, bot_sup_eq, flagVec_redUpper _ _ _ _ _ rfl,
+        flagVec_eq_top Q _ rfl, inf_top_eq]
+      congr 2
+      funext i; fin_cases i <;> rfl
+    · rw [hm2, flagVec_redUpper _ _ _ _ _ rfl, flagVec_redSwap _ _ _ _ _ rfl, hinf, bot_sup_eq,
+        flagVec_eq_top gOne _ rfl, top_inf_eq]
+      congr 2
+      funext i; fin_cases i <;> rfl
   · intro b x hx
     obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.1 hx
     rw [MultiBlockCompression.leftRow_mulVec]
@@ -377,16 +316,7 @@ theorem isAdaptedFactorization_gOne_redSwap (α β δ : ℂ) (h : α * δ ≠ 0)
         hy (gOne.ord.injective (Fin.ext he))
       rw [LinearEquiv.map_smul, LinearEquiv.apply_symm_apply, Pi.smul_apply, ite_eq_right hne,
         smul_zero]
-  · refine ⟨(intertwinerScalar α δ b)⁻¹ •
-      (1 : Matrix (Fin (slotSize dims b)) (Fin (slotSize dims b)) ℂ), ?_, ?_⟩
-    · change intertwinerScalar α δ b •
-        (1 : Matrix (Fin (slotSize dims b)) (Fin (slotSize dims b)) ℂ) *
-        ((intertwinerScalar α δ b)⁻¹ • 1) = 1
-      simp [hxne b]
-    · change (intertwinerScalar α δ b)⁻¹ •
-        (1 : Matrix (Fin (slotSize dims b)) (Fin (slotSize dims b)) ℂ) *
-        (intertwinerScalar α δ b • 1) = 1
-      simp [hxne b]
+  · exact ⟨_, hinv (hxne b), hinv' (hxne b)⟩
   · intro i
     change intertwinerScalar α δ b •
         (1 : Matrix (Fin (slotSize dims b)) (Fin (slotSize dims b)) ℂ) *
@@ -424,17 +354,9 @@ theorem isAdaptedFactorization_gOne_redSwap (α β δ : ℂ) (h : α * δ ≠ 0)
     obtain ⟨rfl, rfl⟩ : a = 1 ∧ a' = 0 := by omega
     rfl
   · intro b
-    rcases blockIndex_cases b rfl with rfl | rfl
-    · ext p q
-      obtain rfl : p = 0 := Subsingleton.elim p 0
-      obtain rfl : q = 0 := Subsingleton.elim q 0
-      change (!![(1 : ℂ), β / δ; 0, 1]) 1 1 = (1 : Matrix (Fin 1) (Fin 1) ℂ) 0 0
-      simp
-    · ext p q
-      obtain rfl : p = 0 := Subsingleton.elim p 0
-      obtain rfl : q = 0 := Subsingleton.elim q 0
-      change (!![(1 : ℂ), β / δ; 0, 1]) 0 0 = (1 : Matrix (Fin 1) (Fin 1) ℂ) 0 0
-      simp
+    rcases blockIndex_cases b rfl with rfl | rfl <;> ext p q <;>
+      obtain rfl : p = 0 := Subsingleton.elim p 0 <;>
+      obtain rfl : q = 0 := Subsingleton.elim q 0 <;> rfl
   · exact (Matrix.one_mul _).symm
   · rw [hQg, ← hPX, ← hG1]
     rfl
