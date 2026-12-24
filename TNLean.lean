@@ -3255,7 +3255,12 @@ public import TNLean.PEPS.ParentHamiltonian.Filtered.HighTemperature
 public import TNLean.PEPS.ParentHamiltonian.Filtered.InjectiveConstraints
 public import TNLean.PEPS.ParentHamiltonian.Filtered.Interpolation
 public import TNLean.PEPS.ParentHamiltonian.Filtered.Local
+public import TNLean.PEPS.ParentHamiltonian.Filtered.LocalDependence
+public import TNLean.PEPS.ParentHamiltonian.Filtered.LocalPreparation
 public import TNLean.PEPS.ParentHamiltonian.Filtered.NonCommuting
+public import TNLean.PEPS.ParentHamiltonian.Filtered.ReflectionPreparation
+public import TNLean.PEPS.ParentHamiltonian.Filtered.ReflectionStates
+public import TNLean.PEPS.ParentHamiltonian.Filtered.ReflectionStep
 public import TNLean.PEPS.ParentHamiltonian.Filtered.StageCircuit
 public import TNLean.PEPS.ParentHamiltonian.Filtered.StageRegion
 public import TNLean.PEPS.ParentHamiltonian.Filtered.StagedPath

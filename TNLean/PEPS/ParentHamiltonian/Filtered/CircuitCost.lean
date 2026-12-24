@@ -93,7 +93,7 @@ private theorem hamiltonian_reindex {Q : CommutingFilters X S} {Q' : CommutingFi
     Q.dressing (T e) * P.term e * Q.dressing (T e)
   rw [h1]
 
-private theorem filteredState_reindex (Q : CommutingFilters X S)
+theorem filteredState_reindex (Q : CommutingFilters X S)
     (Ω : EuclideanSpace ℂ (Config X)) :
     (Q.reindex σ).filteredState Ω = Q.filteredState Ω := by
   have h : (Q.reindex σ).product Finset.univ = Q.product Finset.univ := by
@@ -101,7 +101,7 @@ private theorem filteredState_reindex (Q : CommutingFilters X S)
   simp only [filteredState, h]
 
 omit [Fintype V] in
-private theorem BoundedGeometry.reindex {G : SimpleGraph V} {κ : ℕ}
+theorem BoundedGeometry.reindex {G : SimpleGraph V} {κ : ℕ}
     (h : BoundedGeometry G S T κ) : BoundedGeometry G (S ∘ σ) T κ where
   card_touching e := by
     rw [← Finset.card_map σ.toEmbedding, touching_reindex]; exact h.card_touching e
@@ -115,7 +115,7 @@ private theorem BoundedGeometry.reindex {G : SimpleGraph V} {κ : ℕ}
     have h1 := h.touching_nonempty e
     rwa [← touching_reindex (S := S) (σ := σ), Finset.map_nonempty] at h1
 
-private theorem PolynomialGeometry.reindex {G : SimpleGraph V} {κ D : ℕ}
+theorem PolynomialGeometry.reindex {G : SimpleGraph V} {κ D : ℕ}
     (h : PolynomialGeometry G S κ D) : PolynomialGeometry G (S ∘ σ) κ D where
   card_ball := h.card_ball
   card_support n := h.card_support (σ n)
@@ -127,7 +127,7 @@ private theorem PolynomialGeometry.reindex {G : SimpleGraph V} {κ D : ℕ}
       Function.comp_apply, Equiv.apply_symm_apply]
 
 omit [Fintype V] in
-private theorem stageRegion_reindex (G : SimpleGraph V) (n : Fin N) (ρ : ℝ) :
+theorem stageRegion_reindex (G : SimpleGraph V) (n : Fin N) (ρ : ℝ) :
     stageRegion G (S ∘ σ) T n ρ = stageRegion G S T (σ n) ρ := by
   simp only [stageRegion, region_reindex]
   rfl
@@ -135,7 +135,7 @@ private theorem stageRegion_reindex (G : SimpleGraph V) (n : Fin N) (ρ : ℝ) :
 /-- The parameters with the filters in `s` on and the others off. -/
 def onFilters (s : Finset (Fin N)) : Fin N → unitInterval := fun m ↦ if m ∈ s then 1 else 0
 
-private theorem isGapped_reindex {Q : CommutingFilters X S} {P : Interaction X T} {δ : ℝ}
+theorem isGapped_reindex {Q : CommutingFilters X S} {P : Interaction X T} {δ : ℝ}
     (h : ∀ s, IsGapped ((Q.interpolate (onFilters s)).parent P).hamiltonian 0 δ) (n : ℕ) :
     IsGapped (((Q.reindex σ).interpolate (prefixStage N n)).parent P).hamiltonian 0 δ := by
   rw [hamiltonian_reindex (Q := Q.interpolate

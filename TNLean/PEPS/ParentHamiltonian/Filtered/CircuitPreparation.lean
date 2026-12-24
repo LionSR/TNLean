@@ -57,13 +57,13 @@ theorem IsPreparedWithin.mono {V : Type} [Fintype V] [DecidableEq V] {X : V → 
 def stepProduct {N : ℕ} {R : Type*} [Monoid R] (U : Fin N → R) (k : ℕ) : R :=
   ((List.range k).reverse.map fun n ↦ if h : n < N then U ⟨n, h⟩ else 1).prod
 
-private theorem stepProduct_succ {N : ℕ} {R : Type*} [Monoid R] (U : Fin N → R) {k : ℕ}
+theorem stepProduct_succ {N : ℕ} {R : Type*} [Monoid R] (U : Fin N → R) {k : ℕ}
     (hk : k < N) : stepProduct U (k + 1) = U ⟨k, hk⟩ * stepProduct U k := by
   simp only [stepProduct, List.range_succ, List.reverse_append, List.reverse_singleton,
     List.singleton_append, List.map_cons, List.prod_cons, hk, dite_true]
 
 /-- The errors of unitary steps add up. -/
-private theorem norm_stepProduct_sub_le {n : Type*} [Fintype n] [DecidableEq n] {N : ℕ}
+theorem norm_stepProduct_sub_le {n : Type*} [Fintype n] [DecidableEq n] {N : ℕ}
     (U : Fin N → Matrix n n ℂ) (hU : ∀ k, U k ∈ unitaryGroup n ℂ) (y : ℕ → EuclideanSpace ℂ n)
     {η : ℝ} (hy : ∀ k : Fin N, ‖toEuclideanCLM (𝕜 := ℂ) (U k) (y k) - y (k + 1)‖ ≤ η) :
     ∀ k ≤ N, ‖toEuclideanCLM (𝕜 := ℂ) (stepProduct U k) (y 0) - y k‖ ≤ k * η := by
@@ -94,19 +94,19 @@ private theorem norm_stepProduct_sub_le {n : Type*} [Fintype n] [DecidableEq n] 
 
 /-- Steps in the order of a colouring compose to a circuit whose depth is the number of colours
 times the depth of a step. -/
-private theorem isUnitaryCircuitWithin_stepProduct {S : Type} [Fintype S] [DecidableEq S]
-    {Y : S → Type} [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)] {N K χ : ℕ}
+theorem isUnitaryCircuitWithin_stepProduct {S : Type} [Fintype S] [DecidableEq S]
+    {Y : S → Type} [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)] {N T K χ : ℕ}
     (U : Fin N → Matrix (Config Y) (Config Y) ℂ) (R : Fin N → Finset S) (col : Fin N → ℕ)
-    (hU : ∀ n, IsUnitaryCircuitWithin (X := Y) (Geometry.sitesAndPairs S 1 1) (R n) K K (U n))
+    (hU : ∀ n, IsUnitaryCircuitWithin (X := Y) (Geometry.sitesAndPairs S 1 1) (R n) T K (U n))
     (hcol : Monotone col) (hcolχ : ∀ n, col n < χ)
     (hdisj : ∀ m n, m ≠ n → col m = col n → Disjoint (R m) (R n)) :
-    IsUnitaryCircuitWithin (X := Y) (Geometry.sitesAndPairs S 1 1) Finset.univ (χ * K) (N * K)
+    IsUnitaryCircuitWithin (X := Y) (Geometry.sitesAndPairs S 1 1) Finset.univ (χ * T) (N * K)
       (stepProduct U N) := by
   let R' : ℕ → Finset S := fun n ↦ if h : n < N then R ⟨n, h⟩ else ∅
   let col' : ℕ → ℕ := fun n ↦ if h : n < N then col ⟨n, h⟩ else 0
   have hmem : ∀ n ∈ (List.range N).reverse, n < N := fun n hn ↦ by simpa using hn
   have h1 := IsUnitaryCircuitWithin.list_prod_of_coloring
-    (Γ := Geometry.sitesAndPairs S 1 1) (X := Y) (T := K) (K := K)
+    (Γ := Geometry.sitesAndPairs S 1 1) (X := Y) (T := T) (K := K)
     (by rintro (a | a)
         exacts [Finset.singleton_nonempty _, ⟨a.val.1, by simp⟩])
     R' (fun n ↦ if h : n < N then U ⟨n, h⟩ else 1) col' (fun _ ↦ Finset.subset_univ _) χ

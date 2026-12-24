@@ -99,6 +99,28 @@ time and $O(N^2/\Delta)$ in discrete time.
     chain itself is not claimed.
 \end{enumerate}
 
+\section{Stronger bounds}
+
+The following statements are not in the source. They use its reduction to filtered
+Bell pairs and the same gap hypotheses, with $\delta\le1$, but replace the adiabatic
+evolution of a stage by $O(1/q_0)$ pairs of reflections about ground states.
+\begin{enumerate}
+\item With $\Lambda=(1+\log(N/\varepsilon))/\delta$ on a lattice of dimension
+    $D_0$, the bounds~(\ref{eq:gmcp_gates}) and~(\ref{eq:gmcp_depth}) hold in the
+    form $T=O(N\Lambda^{D_0+1})$ and $D=O(\Lambda^{D_0+1})$. The constants do not
+    depend on $\delta$. The declarations are
+    \path{TNLean.PEPS.CommutingFilters.exists_reflection_preparation_gateCount} and
+    \path{TNLean.PEPS.CommutingFilters.exists_reflection_preparation_depth}.
+\item For observables on at most $m$ sites the depth is independent of $N$: the
+    error is $\varepsilon\|O\|$ for a circuit of depth $O(\Lambda_m^{D_0+1})$,
+    $\Lambda_m=(1+\log(m/(\delta\varepsilon)))/\delta$. The filters are assumed to
+    have bounded diameter. The declaration is
+    \path{TNLean.PEPS.CommutingFilters.exists_local_preparation}. This does not
+    give the state itself within $\varepsilon$ in norm.
+\item It is not claimed that the exponent $D_0+1$ or the linear dependence of
+    $\Lambda$ on $1/\delta$ is optimal.
+\end{enumerate}
+
 \section{Formal statements}
 
 The bounds~(\ref{eq:gmcp_gates}) and~(\ref{eq:gmcp_depth}) are
