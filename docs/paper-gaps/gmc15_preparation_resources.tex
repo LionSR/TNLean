@@ -102,23 +102,43 @@ time and $O(N^2/\Delta)$ in discrete time.
 \section{Stronger bounds}
 
 The following statements are not in the source. They use its reduction to filtered
-Bell pairs and the same gap hypotheses, with $\delta\le1$, but replace the adiabatic
-evolution of a stage by $O(1/q_0)$ pairs of reflections about ground states.
+Bell pairs, with a gap $\delta\le1$, but replace the adiabatic evolution of a stage
+by pairs of reflections about ground states. A reflection is carried out by sweeps
+of projections, with the rate $r=\delta$, or by a quantum walk, with the rate
+$r=\sqrt\delta$. The lattice has the dimension $D_0$. The constants do not depend on
+$\delta$. For the walk every depth has the additional factor $1+\log\Lambda$, where
+$\Lambda$ is the quantity in the respective bound.
 \begin{enumerate}
-\item With $\Lambda=(1+\log(N/\varepsilon))/\delta$ on a lattice of dimension
-    $D_0$, the bounds~(\ref{eq:gmcp_gates}) and~(\ref{eq:gmcp_depth}) hold in the
-    form $T=O(N\Lambda^{D_0+1})$ and $D=O(\Lambda^{D_0+1})$. The constants do not
-    depend on $\delta$. The declarations are
+\item With $\Lambda=(1+\log(N/\varepsilon))/r$ and the gap hypotheses of the source,
+    the bounds~(\ref{eq:gmcp_gates}) and~(\ref{eq:gmcp_depth}) hold in the
+    form $T=O(N\Lambda^{D_0+1})$ and $D=O(\Lambda^{D_0+1})$. The declarations are
     \path{TNLean.PEPS.CommutingFilters.exists_reflection_preparation_gateCount} and
     \path{TNLean.PEPS.CommutingFilters.exists_reflection_preparation_depth}.
 \item For observables on at most $m$ sites the depth is independent of $N$: the
     error is $\varepsilon\|O\|$ for a circuit of depth $O(\Lambda_m^{D_0+1})$,
-    $\Lambda_m=(1+\log(m/(\delta\varepsilon)))/\delta$. The filters are assumed to
+    $\Lambda_m=(1+\log(m/(\delta\varepsilon)))/r$. The filters are assumed to
     have bounded diameter. The declaration is
     \path{TNLean.PEPS.CommutingFilters.exists_local_preparation}. This does not
     give the state itself within $\varepsilon$ in norm.
-\item It is not claimed that the exponent $D_0+1$ or the linear dependence of
-    $\Lambda$ on $1/\delta$ is optimal.
+\item If whole blocks of filters are switched on together, the depth is
+    $O(\sqrt{\Lambda^{D_0}/\delta}\,\Lambda)$ with $\Lambda=\Lambda_N$ for the state and
+    $\Lambda=\Lambda_m$ for observables, with $O(N\Lambda)$ ancilla qubits. Two
+    hypotheses are stronger than in the source. The gap is assumed for all values
+    $(1-u_i)+u_iQ_i$, $u_i\in[0,1]$, of the filters and not only for $u_i\in\{0,1\}$,
+    and balls of radius $2r$ have at most a constant times as many sites as those of
+    radius $r$. The declarations are
+    \path{TNLean.PEPS.CommutingFilters.exists_block_preparation} and
+    \path{TNLean.PEPS.CommutingFilters.exists_local_block_preparation}. For
+    $D_0=1$ and a small gap the first bound can be better, since
+    $\sqrt{\Lambda/\delta}$ then exceeds $\Lambda$ for the walk.
+\item For filters $q_1\le Q_\lambda\le1$ with $q_1<1$ close to $1$, and thus for
+    commuting Gibbs states at high temperature, the gap $1/2$ holds for all these
+    values without a hypothesis. The depth is $O(\Lambda^{D_0/2+1})$ with $\Lambda=1+\log(N/\varepsilon)$ or
+    $\Lambda=1+\log(m/\varepsilon)$. The declarations are
+    \path{TNLean.PEPS.CommutingFilters.exists_isGapped_of_isBounded} and
+    \path{TNLean.PEPS.Gibbs.exists_block_preparation_highTemperature}.
+\item It is not claimed that these exponents are optimal. The bound for terms that
+    do not commute is not improved.
 \end{enumerate}
 
 \section{Formal statements}

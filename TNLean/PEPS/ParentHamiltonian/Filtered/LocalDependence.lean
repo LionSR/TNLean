@@ -6,22 +6,24 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Circuit.Protocol.LocalExpectation
-public import TNLean.PEPS.ParentHamiltonian.Filtered.ReflectionPreparation
+public import TNLean.PEPS.ParentHamiltonian.Filtered.CircuitCost
+public import TNLean.PEPS.ParentHamiltonian.Filtered.ReflectionStep
 
 /-!
 # Filters far from an observable
 
-The setting is that of Ge, Molnár and Cirac, arXiv:1508.00570v2, Eqs. (3)–(6). The circuit for the
-filter `n` acts near `n`, up to an error that decreases exponentially in the radius. It follows that
-the filter `n` changes the expectation value of a local observable only by an amount that decreases
-exponentially in the distance of `n` from the observable. Moreover, in a composed circuit whose
+The setting is that of Ge, Molnár and Cirac, arXiv:1508.00570v2, Eqs. (3)–(6). The circuit for a
+change of the filters inside a region acts near this region, up to an error that decreases
+exponentially in the radius. It follows that the change modifies the expectation value of a local
+observable only by an amount that decreases exponentially in the distance of the region from the
+observable. Moreover, in a composed circuit whose
 steps are ordered by a colouring, the backward light cone of an observable has a radius bounded by
 the number of colours. Together these facts bound the error of a local expectation value
 independently of the number of filters. These statements are not contained in the source.
 
 ## Main results
 
-* `CommutingFilters.norm_expectation_stage_sub_le` — the influence of one filter.
+* `CommutingFilters.norm_expectation_switch_sub_le` — the influence of a change of filters.
 * `CommutingFilters.norm_expectation_stepProduct_sub_le` — the error of a local expectation value in
   a composed circuit.
 -/
@@ -35,12 +37,14 @@ noncomputable section
 
 namespace TNLean.PEPS.CommutingFilters
 
-/-- The error of the expectation value of `O` for the change of one filter with `s` sweeps, divided
-by `‖O‖`. -/
-def influence (J : ℕ) (q₀ δ : ℝ) (κ s : ℕ) : ℝ := 2 * (J * (8 * sweepFactor q₀ δ κ ^ s))
+/-- The error of the expectation value of `O` for a change of the filters in `J` steps with the gap
+`g`, by circuits with `s` sweeps for each reflection, divided by `‖O‖`. -/
+def influence (m : ReflectionMethod) (J : ℕ) (q₀ g : ℝ) (κ s : ℕ) : ℝ :=
+  2 * (J * (16 * sweepFactor m q₀ g κ ^ s))
 
-theorem influence_nonneg (J : ℕ) (q₀ δ : ℝ) (κ s : ℕ) : 0 ≤ influence J q₀ δ κ s := by
-  have := sweepFactor_nonneg q₀ δ κ
+theorem influence_nonneg (m : ReflectionMethod) (J : ℕ) (q₀ : ℝ) {g : ℝ} (hg : 0 ≤ g) (κ s : ℕ) :
+    0 ≤ influence m J q₀ g κ s := by
+  have := sweepFactor_nonneg m q₀ hg κ
   unfold influence; positivity
 
 section
@@ -49,37 +53,32 @@ variable {V E : Type} [Fintype V] [DecidableEq V] [Fintype E]
   {X : V → Type} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
   {N : ℕ} {S : Fin N → Finset V} {T : E → Finset V}
 
-/-- **The influence of a distant filter.** Let the parent Hamiltonian of the first `n` filters have
-the gap `δ`, and let the observable `O` be supported outside the light cone of `s` sweeps around the
-filter `n`. Switching on the filter `n` changes the expectation value of `O` by at most
-`16 J θ^s ‖O‖`, where `J ≥ 3/q₀` and `θ < 1` is the contraction factor of a sweep. -/
-theorem norm_expectation_stage_sub_le {Q : CommutingFilters X S} {q₀ : ℝ} (hQ : Q.IsBounded q₀)
-    (hq : q₀ ≤ 1) {G : SimpleGraph V} {κ : ℕ} (hG : BoundedGeometry G S T κ)
+/-- **The influence of distant filters.** Let the filters inside `Z` be switched in `J` steps with
+the gap `g`, and let the observable `O` be supported outside the light cone of `s` sweeps around
+`Z`. The switch changes the expectation value of `O` by at most `32 J θ^s ‖O‖`, where `θ < 1` is the
+contraction factor of a sweep. -/
+theorem norm_expectation_switch_sub_le {Q : CommutingFilters X S} {q₀ : ℝ} (hQ : Q.IsBounded q₀)
+    (hq : q₀ ≤ 1) (m : ReflectionMethod) {G : SimpleGraph V} {κ : ℕ} (hG : BoundedGeometry G S T κ)
     {P : Interaction X T} (hP : ∀ e, (P.term e).PosSemidef)
     (hP1 : ∀ e, ‖P.term e‖ ≤ 1) {Ω : EuclideanSpace ℂ (Config X)} (hΩ : Ω ≠ 0)
     (hker : ∀ x : EuclideanSpace ℂ (Config X),
-      (∀ e, P.term e *ᵥ x.ofLp = 0) ↔ x ∈ Submodule.span ℂ {Ω}) {δ : ℝ} (hδ : 0 ≤ δ) (n : Fin N)
-    (hgap : IsGapped ((Q.interpolate (prefixStage N n)).parent P).hamiltonian 0 δ)
-    {J : ℕ} (hJ : 3 / q₀ ≤ J) (s : ℕ) {R : Finset V}
-    (hR : Disjoint (stageRegion G S T n (sweepRadius κ s)) R)
+      (∀ e, P.term e *ᵥ x.ofLp = 0) ↔ x ∈ Submodule.span ℂ {Ω}) {g : ℝ} (hg : 0 < g) {J : ℕ}
+    {Z : Finset V} {u u' : Fin N → unitInterval} (hsw : IsSwitch Q P Ω g J Z u u')
+    {s : ℕ} (hs : 1 ≤ s) {R : Finset V} (hR : Disjoint (nearRegion G S T Z (sweepRadius κ s)) R)
     {O : Matrix (Config X) (Config X) ℂ} (hO : O ∈ supportedOperators X R) :
-    ‖⟪(Q.interpolate (prefixStage N n)).filteredState Ω, toEuclideanCLM (𝕜 := ℂ) O
-        ((Q.interpolate (prefixStage N n)).filteredState Ω)⟫_ℂ -
-      ⟪(Q.interpolate (prefixStage N (n + 1))).filteredState Ω, toEuclideanCLM (𝕜 := ℂ) O
-        ((Q.interpolate (prefixStage N (n + 1))).filteredState Ω)⟫_ℂ‖ ≤
-      influence J q₀ δ κ s * ‖O‖ := by
-  have hρ : (1 : ℝ) + 2 * κ * (s * (κ * κ + 1) : ℕ) = (sweepRadius κ s : ℕ) := by
-    rw [sweepRadius]; push_cast; ring
+    ‖⟪stateAt Q Ω u, toEuclideanCLM (𝕜 := ℂ) O (stateAt Q Ω u)⟫_ℂ -
+      ⟪stateAt Q Ω u', toEuclideanCLM (𝕜 := ℂ) O (stateAt Q Ω u')⟫_ℂ‖ ≤
+      influence m J q₀ g κ s * ‖O‖ := by
   set d := (∑ v, Fintype.card (X v)) + 1
-  set M := s * (localTerms G S T n (1 + 2 * κ * (s * (κ * κ + 1) : ℕ))).card
-  obtain ⟨U, hU, μ, hμ, h⟩ := exists_stage_reflection_circuit hQ hq hG (d := d)
+  set M := (nearTerms G T Z (sweepRadius κ s)).card + 1
+  let A := Fin (2 * registerSize m s M)
+  obtain ⟨U, hU, μ, hμ, h⟩ := exists_switch_circuit (A := A) (W := Finset.univ) hQ hq m hG (d := d)
     (Nat.le_add_left 1 _) (fun v ↦ (Finset.single_le_sum (f := fun v ↦ Fintype.card (X v))
       (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ v)).trans (Nat.le_succ _))
-    hP hP1 hΩ hker hδ n hgap hJ s (M := M) (k := M + 1) Nat.lt_two_pow_self.le (Nat.le_succ _)
-  rw [hρ] at hU
-  let A := Fin N × (Fin (M + 1) ⊕ Fin M)
-  set x := (Q.interpolate (prefixStage N n)).filteredState Ω
-  set y := (Q.interpolate (prefixStage N (n + 1))).filteredState Ω
+    hP hP1 hΩ hker hg hsw hs (M := M) (Nat.le_add_left 1 _) Nat.lt_two_pow_self.le (Nat.le_succ _)
+    (by rw [Finset.card_univ, Fintype.card_fin])
+  set x := stateAt Q Ω u
+  set y := stateAt Q Ω u'
   have hx : ‖x‖ = 1 := filteredState_norm _ hΩ
   have hy : ‖y‖ = 1 := filteredState_norm _ hΩ
   have hO' := withIdentity_mem_supportedOperators (A := A) hO
@@ -102,8 +101,8 @@ theorem norm_expectation_stage_sub_le {Q : CommutingFilters X S} {q₀ : ℝ} (h
   rw [expectation_apply_unitary, h1, expectation_smul _ hμ, withIdentity_addZeros,
     withIdentity_addZeros, LinearIsometry.inner_map_map, LinearIsometry.inner_map_map] at h2
   refine h2.trans ?_
-  have hθ := sweepFactor_nonneg q₀ δ κ
-  calc 2 * ‖withIdentity A O‖ * _ ≤ 2 * ‖O‖ * (J * (8 * sweepFactor q₀ δ κ ^ s)) := by
+  have hθ := sweepFactor_nonneg m q₀ hg.le κ
+  calc 2 * ‖withIdentity A O‖ * _ ≤ 2 * ‖O‖ * (J * (16 * sweepFactor m q₀ g κ ^ s)) := by
         gcongr
         exact norm_withIdentity_le O
     _ = _ := by rw [influence]; ring
@@ -188,21 +187,22 @@ end LightCone
 section Steps
 
 variable {V : Type} [Fintype V] [DecidableEq V] {X : V → Type} [∀ v, Fintype (X v)]
-  [∀ v, DecidableEq (X v)] {G : SimpleGraph V} {N : ℕ} {B : Type} [Fintype B] [DecidableEq B]
+  [∀ v, DecidableEq (X v)] {G : SimpleGraph V} {N : ℕ} {A : Type} [Fintype A] [DecidableEq A]
 
 /-- **Local expectation values after a coloured sequence of steps.** The steps `U_0, U_1, …` take
 `ψ_n` to `ψ_{n+1}` up to phases. They act on regions `Y n` of diameter at most `a` and on separate
-qubits, and steps of the same colour have disjoint regions. The error of the expectation value of an
-observable on `R` in the final state is at most the sum of the terms `t n ‖O‖`, where `t n` bounds
-either twice the error of the step `n`, or, if the region `Y n` does not meet the neighbourhood of
-`R` of radius `χ a`, the influence of the step on every observable in this neighbourhood. -/
+qubits, where the qubit `b` belongs to the step `own b`, and steps of the same colour have disjoint
+regions. The error of the expectation value of an observable on `R` in the final state is at most
+the sum of the terms `t n ‖O‖`, where `t n` bounds either twice the error of the step `n`, or, if
+the region `Y n` does not meet the neighbourhood of `R` of radius `χ a`, the influence of the step
+on every observable in this neighbourhood. -/
 theorem norm_expectation_stepProduct_sub_le {a χ : ℕ} {Y : Fin N → Finset V}
     (hY : ∀ m, ∀ x ∈ Y m, ∀ y ∈ Y m, G.edist x y ≤ a) {col : Fin N → ℕ} (hcol : Monotone col)
     (hcolχ : ∀ n, col n < χ) (hdisj : ∀ m n, m ≠ n → col m = col n → Disjoint (Y m) (Y n))
-    {U : Fin N → Matrix (Config (WithQubits X (Fin N × B))) (Config (WithQubits X (Fin N × B))) ℂ}
+    (own : A → Fin N) {U : Fin N → Matrix (Config (WithQubits X A)) (Config (WithQubits X A)) ℂ}
     (hU : ∀ n, U n ∈ unitaryGroup _ ℂ)
-    (hUY : ∀ n, U n ∈ supportedOperators (WithQubits X (Fin N × B))
-      ((Y n).disjSum ({n} ×ˢ Finset.univ)))
+    (hUY : ∀ n, U n ∈ supportedOperators (WithQubits X A)
+      ((Y n).disjSum (Finset.univ.filter fun b ↦ own b = n)))
     {ψ : ℕ → EuclideanSpace ℂ (Config X)} (hψ : ∀ n, ‖ψ n‖ = 1) {R : Finset V} {t : Fin N → ℝ}
     (ht0 : ∀ n, 0 ≤ t n) (ht : ∀ n, (∃ μ : ℂ, ‖μ‖ = 1 ∧
         2 * ‖toEuclideanCLM (𝕜 := ℂ) (U n) (addZeros X _ (ψ n)) -
@@ -213,10 +213,9 @@ theorem norm_expectation_stepProduct_sub_le {a χ : ℕ} {Y : Fin N → Finset V
             ⟪ψ (n + 1), toEuclideanCLM (𝕜 := ℂ) O (ψ (n + 1))⟫_ℂ‖ ≤ t n * ‖O‖))
     {O : Matrix (Config X) (Config X) ℂ} (hO : O ∈ supportedOperators X R) :
     ‖⟪toEuclideanCLM (𝕜 := ℂ) (stepProduct U N) (addZeros X _ (ψ 0)),
-        toEuclideanCLM (𝕜 := ℂ) (withIdentity (Fin N × B) O)
+        toEuclideanCLM (𝕜 := ℂ) (withIdentity A O)
           (toEuclideanCLM (𝕜 := ℂ) (stepProduct U N) (addZeros X _ (ψ 0)))⟫_ℂ -
       ⟪ψ N, toEuclideanCLM (𝕜 := ℂ) O (ψ N)⟫_ℂ‖ ≤ (∑ n, t n) * ‖O‖ := by
-  let A := Fin N × B
   set O₀ := withIdentity A O
   let z : ℕ → EuclideanSpace ℂ (Config (WithQubits X A)) := fun n ↦ addZeros X A (ψ n)
   have hz : ∀ n, ‖z n‖ = 1 := fun n ↦ (LinearIsometry.norm_map _ _).trans (hψ n)
@@ -233,7 +232,7 @@ theorem norm_expectation_stepProduct_sub_le {a χ : ℕ} {Y : Fin N → Finset V
         C ⊆ partialCone G R a Y col (χ - 1 - j) j (N - i)) ∧
       (C ⊆ neighbourhood G R (χ * a)) ∧
       O' ∈ supportedOperators (WithQubits X A) (C.disjSum
-        (Finset.univ.filter fun b : A ↦ N - i ≤ (b.1 : ℕ))) ∧ ‖O'‖ ≤ ‖O‖ ∧
+        (Finset.univ.filter fun b : A ↦ N - i ≤ (own b : ℕ))) ∧ ‖O'‖ ≤ ‖O‖ ∧
       (∀ x, ⟪toEuclideanCLM (𝕜 := ℂ) (stepProduct U N) x, toEuclideanCLM (𝕜 := ℂ) O₀
         (toEuclideanCLM (𝕜 := ℂ) (stepProduct U N) x)⟫_ℂ =
           ⟪toEuclideanCLM (𝕜 := ℂ) (stepProduct U (N - i)) x, toEuclideanCLM (𝕜 := ℂ) O'
@@ -261,13 +260,14 @@ theorem norm_expectation_stepProduct_sub_le {a χ : ℕ} {Y : Fin N → Finset V
       set k := N - (i + 1) with hkdef
       rw [hk1] at hC hO' hx herr
       let n : Fin N := ⟨k, hk⟩
-      have hanc : (Finset.univ.filter fun b : A ↦ k + 1 ≤ (b.1 : ℕ)) ∪ {n} ×ˢ Finset.univ ⊆
-          Finset.univ.filter fun b : A ↦ k ≤ (b.1 : ℕ) := by
+      have hanc : (Finset.univ.filter fun b : A ↦ k + 1 ≤ (own b : ℕ)) ∪
+          (Finset.univ.filter fun b ↦ own b = n) ⊆
+          Finset.univ.filter fun b : A ↦ k ≤ (own b : ℕ) := by
         intro b hb
         refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
         rcases Finset.mem_union.mp hb with h | h
         · exact Nat.le_of_succ_le (Finset.mem_filter.mp h).2
-        · rw [Finset.mem_singleton.mp (Finset.mem_product.mp h).1]
+        · rw [(Finset.mem_filter.mp h).2]
       have hsum : ∑ m ∈ Finset.univ.filter fun m : Fin N ↦ k ≤ (m : ℕ), t m =
           t n + ∑ m ∈ Finset.univ.filter fun m : Fin N ↦ k + 1 ≤ (m : ℕ), t m := by
         rw [← Finset.sum_insert (by simp [n])]
@@ -294,8 +294,7 @@ theorem norm_expectation_stepProduct_sub_le {a χ : ℕ} {Y : Fin N → Finset V
             rcases s with v | b
             · exact Finset.disjoint_left.mp hd (Finset.inl_mem_disjSum.mp h1)
                 (hCn (Finset.inl_mem_disjSum.mp h2))
-            · have h3 := Finset.mem_singleton.mp
-                (Finset.mem_product.mp (Finset.inr_mem_disjSum.mp h1)).1
+            · have h3 := (Finset.mem_filter.mp (Finset.inr_mem_disjSum.mp h1)).2
               have h4 := (Finset.mem_filter.mp (Finset.inr_mem_disjSum.mp h2)).2
               rw [h3] at h4
               exact absurd h4 (Nat.not_succ_le_self k))]
@@ -323,8 +322,7 @@ theorem norm_expectation_stepProduct_sub_le {a χ : ℕ} {Y : Fin N → Finset V
             rcases s with v | b
             · exact Finset.disjoint_left.mp hdC (Finset.inl_mem_disjSum.mp h1)
                 (Finset.inl_mem_disjSum.mp h2)
-            · have h3 := Finset.mem_singleton.mp
-                (Finset.mem_product.mp (Finset.inr_mem_disjSum.mp h1)).1
+            · have h3 := (Finset.mem_filter.mp (Finset.inr_mem_disjSum.mp h1)).2
               have h4 := (Finset.mem_filter.mp (Finset.inr_mem_disjSum.mp h2)).2
               rw [h3] at h4
               exact absurd h4 (Nat.not_succ_le_self k))]

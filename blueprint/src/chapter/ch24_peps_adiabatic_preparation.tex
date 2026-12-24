@@ -243,13 +243,20 @@ collected in~\cite{gap:gmc15_preparation_resources}.
     \label{thm:peps_gibbs_high_temperature}
     \lean{TNLean.PEPS.CommutingFilters.parentTerm_eq,
         TNLean.PEPS.CommutingFilters.isGapped_parent_of_exp,
+        TNLean.PEPS.CommutingFilters.logTerms,
+        TNLean.PEPS.CommutingFilters.term_eq_exp_logTerms,
+        TNLean.PEPS.CommutingFilters.logTerms_norm_le,
+        TNLean.PEPS.CommutingFilters.exists_isGapped_of_isBounded,
         TNLean.PEPS.Gibbs.exists_isGapped,
         TNLean.PEPS.Gibbs.exists_preparation_highTemperature}
     \leanok
     \uses{thm:peps_gibbs_preparation}
-    For $\kappa$, $D$ and $d$ there is $\beta_0>0$ such that for
-    $0\le\beta\le\beta_0$ all $G^{(s)}$ of
-    Theorem~\ref{thm:peps_gibbs_preparation} have the gap $1/2$. For these $\beta$
+    For $\kappa$, $D$ and $d$ there is $q_1<1$ such that for commuting filters
+    $q_1\le Q_i\le1$ on Bell pairs the parent Hamiltonians of the filters
+    $(1-u_i)+u_iQ_i$ have the gap $1/2$ for all $u\in[0,1]^N$. Hence there is
+    $\beta_0>0$ such that for $0\le\beta\le\beta_0$ this holds for the filters of
+    Theorem~\ref{thm:peps_gibbs_preparation}, and in particular for all $G^{(s)}$. For
+    these $\beta$
     the purification of $\rho_\beta(H)$ is therefore prepared with
     $O(N\,\mathrm{polylog}(N/\varepsilon))$ gates and depth
     $O(\mathrm{polylog}(N/\varepsilon))$ without a gap hypothesis. The existence of
@@ -259,7 +266,9 @@ collected in~\cite{gap:gmc15_preparation_resources}.
 \begin{proof}
     \leanok
     \uses{thm:peps_preparation_depth}
-    Put $t=\beta/2$. In $e^{tH}P_ee^{-2tH}P_ee^{tH}$ the terms $h_i$ that do not
+    Let $q_1=e^{-2t}$. A filter $q_1\le Q_i\le1$ is $e^{-t(h_i+1)}$ with
+    $\|h_i\|\le1$, and the $h_i$ commute. This applies also to the filters
+    $(1-u_i)+u_iQ_i$. In $e^{tH}P_ee^{-2tH}P_ee^{tH}$ the terms $h_i$ that do not
     touch $e$ cancel, and so do multiples of the identity, which leaves
     $D_eP_eR_e^2P_eD_e$ with the subproduct $R_e=D_e^{-1}$ of the filters that
     touch $e$. Since $R_e\le1$, this is at most $D_eP_eD_e=G_e$, and both operators

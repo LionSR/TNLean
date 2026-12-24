@@ -5,41 +5,60 @@ This section strengthens the resource bounds of~\cite{Ge2016Rapid}. The setting 
 that of Section~\ref{sec:peps_adiabatic_preparation}, with a gap $0<\delta\le1$. The
 adiabatic evolution of each stage is replaced by a bounded number of reflections
 about ground states. This gives explicit exponents for the logarithm and for the gap
-in the bounds~(1) and~(2) of the source, where they are not specified. With
+in the bounds~(1) and~(2) of the source, where they are not specified. A reflection
+is carried out by sweeps of projections or by a quantum walk. Put
 \begin{align}
-    \Lambda=\frac{1+\log(N/\varepsilon)}{\delta},\qquad
-    \Lambda_m=\frac{1+\log(m/(\delta\varepsilon))}{\delta}
+    r(\delta)=\delta,\quad \ell(x)=1,\quad p=D+1
+        &\qquad\text{(sweeps)},\notag\\
+    r(\delta)=\sqrt\delta,\quad \ell(x)=1+\log x,\quad p=\max(D,1)
+        &\qquad\text{(quantum walk)}
+    \label{eq:peps_reflection_rate}
+\end{align}
+on a lattice of dimension $D$. All statements hold for both methods. With
+\begin{align}
+    \Lambda=\frac{1+\log(N/\varepsilon)}{r(\delta)},\qquad
+    \Lambda_m=\frac{1+\log(m/(\delta\varepsilon))}{r(\delta)}
     \label{eq:peps_reflection_lambda}
 \end{align}
-and a lattice of dimension $D$ the results are as follows.
+the results are as follows, for the state or for the observables on $m$ sites within
+$\varepsilon$. The gap is assumed for the first $n<N$ filters, for all sets of filters, or for
+all values of the filters between $1$ and $Q_i$.
 \begin{center}
 \begin{tabular}{lll}
-    Prepared within $\varepsilon$ & Gates & Depth\\
+    Result, gap for & Gates & Depth\\
     \hline
-    state, gap for first $n$ filters & $O(N\Lambda^{D+1})$ & $O(N\Lambda)$\\
-    state, gap for all sets & $O(N\Lambda^{D+1})$ & $O(\Lambda^{D+1})$\\
-    observables on $m$ sites, gap for all sets & $O(N\Lambda_m^{D+1})$
-        & $O(\Lambda_m^{D+1})$
+    state, first $n$ filters & $O(N\Lambda^{D+1})$ & $O(N\Lambda\,\ell(\Lambda))$\\
+    state, all sets & $O(N\Lambda^{D+1})$ & $O(\Lambda^{D+1}\ell(\Lambda))$\\
+    $m$ sites, all sets & $O(N\Lambda_m^{D+1})$
+        & $O(\Lambda_m^{D+1}\ell(\Lambda_m))$\\
+    state, all values & $O(N\sqrt{\Lambda_N^D/\delta}\,\Lambda_N)$
+        & $O(\sqrt{\Lambda_N^D/\delta}\,\Lambda_N\,\ell(\Lambda_N))$\\
+    $m$ sites, all values & $O(N\sqrt{\Lambda_m^D/\delta}\,\Lambda_m)$
+        & $O(\sqrt{\Lambda_m^D/\delta}\,\Lambda_m\,\ell(\Lambda_m))$
 \end{tabular}
 \end{center}
-The bounds in the last line are uniform in the number $N$ of filters, apart from the
-factor $N$ in the number of gates. The constants depend on $q_0$, on $\kappa$ and
+In the last two lines whole blocks of filters are switched on together. The number of
+ancilla qubits is $O(N\Lambda^p)$, or $O(N\Lambda)$ for blocks. The depths for observables
+do not depend on the number $N$ of filters. The constants depend on $q_0$, on $\kappa$ and
 $D$, and on the bound $d$ of the local dimensions, but not on the gap. None of the
 results of this section is stated in the source.
 
 \begin{lemma}[Colours and light cones]
     \label{lem:peps_reflection_geometry}
-    \lean{TNLean.PEPS.CommutingFilters.disjoint_region_of_notMem_localTerms,
-        TNLean.PEPS.CommutingFilters.localTerms_mono,
+    \lean{TNLean.PEPS.CommutingFilters.nearTerms,
+        TNLean.PEPS.CommutingFilters.nearRegion,
+        TNLean.PEPS.CommutingFilters.mem_nearTerms_of_not_disjoint,
+        TNLean.PEPS.CommutingFilters.disjoint_region_of_notMem_nearTerms,
+        TNLean.PEPS.CommutingFilters.nearTerms_mono,
         TNLean.PEPS.CommutingFilters.card_overlapping_le,
         TNLean.PEPS.CommutingFilters.exists_termColoring}
     \leanok
     \uses{def:peps_adiabatic_geometry}
     In a geometry bounded by $\kappa$ the support of a term $G_e$ meets those of at
     most $\kappa^2$ terms, and the terms have a colouring with $\kappa^2+1$ colours in
-    which the supports of equal colour are disjoint. If the distance of $G_e$ from
-    the filter $n$ is at least $\rho+2\kappa$, its support is disjoint from those of
-    the terms at distance less than $\rho$.
+    which the supports of equal colour are disjoint. If the distance of $G_e$ from a set
+    $Z$ of sites is at least $\rho+2\kappa$, its support is disjoint from those of
+    the terms at distance less than $\rho$ from $Z$.
 \end{lemma}
 
 \begin{proof}
@@ -48,106 +67,205 @@ results of this section is stated in the source.
     the supports have diameter at most $\kappa$.
 \end{proof}
 
-\begin{lemma}[Overlap of neighbouring states]
-    \label{lem:peps_reflection_overlap}
-    \lean{TNLean.PEPS.CommutingFilters.stageState,
-        TNLean.PEPS.CommutingFilters.half_le_overlap_stageState}
+For $u\in[0,1]^N$ let $\varphi_u$ be the normalized filtered state with the filters
+$(1-u_i)+u_iQ_i$, and let $G(u)$ be the parent Hamiltonian of these filters.
+
+\begin{definition}[Switching the filters in a region]
+    \label{def:peps_reflection_switch}
+    \lean{TNLean.PEPS.CommutingFilters.stateAt,
+        TNLean.PEPS.CommutingFilters.norm_stateAt,
+        TNLean.PEPS.CommutingFilters.IsSwitch,
+        TNLean.PEPS.CommutingFilters.IsSwitch.mono}
     \leanok
     \uses{def:peps_adiabatic_stages}
-    Let $\varphi_t$ be the normalized state in which the filters before $n$ are on, those after
-    $n$ are off, and $u_n=t$. If $|t-t'|\le q_0/3$, then
-    $|\langle\varphi_t,\varphi_{t'}\rangle|\ge\frac12$.
+    The parameters $u$ are \emph{switched} to $u'$ in the region $Z$ in $J$ steps with the
+    gap $g$ if there is a sequence $u=w_0,\dots,w_J=u'$ in $[0,1]^N$ that is constant on the
+    filters with support not contained in $Z$, such that every $G(w_j)$ is at least $g$ on the
+    orthogonal complement of $\varphi_{w_j}$, and
+    $|\langle\varphi_{w_{j+1}},\varphi_{w_j}\rangle|\ge\frac12$ for $j<J$.
+\end{definition}
+
+\begin{lemma}[One filter]
+    \label{lem:peps_reflection_overlap}
+    \lean{TNLean.PEPS.CommutingFilters.half_le_overlap_update,
+        TNLean.PEPS.CommutingFilters.isSwitch_update}
+    \leanok
+    \uses{def:peps_reflection_switch, lem:peps_adiabatic_stage_gap}
+    Let $q_0\le Q_i\le1$. If $u$ and $u'$ differ only in the filter $n$ and
+    $|u_n-u'_n|\le q_0/3$, then $|\langle\varphi_u,\varphi_{u'}\rangle|\ge\frac12$. If
+    $u_n=0$ and $G(u)$ has the gap $\delta$, then $u_n$ is switched to $1$ in the support of
+    $Q_n$ in $J$ steps with the gap $q_0^2\delta$ for every $J\ge3/q_0$.
 \end{lemma}
 
 \begin{proof}
     \leanok
     The operator $(1-t)+tQ_n$ is at least $q_0$ and changes by at most $|t-t'|$ in
     norm, so before normalization the two vectors differ by at most a third of the
-    norm of the first.
+    norm of the first. For the gap use Lemma~\ref{lem:peps_adiabatic_stage_gap}.
 \end{proof}
 
-\begin{theorem}[One filter by reflections]
+\begin{theorem}[A switch by reflections]
     \label{thm:peps_reflection_step}
-    \lean{TNLean.PEPS.CommutingFilters.sweepFactor,
+    \lean{TNLean.PEPS.CommutingFilters.ReflectionMethod,
+        TNLean.PEPS.CommutingFilters.sweepContraction,
+        TNLean.PEPS.CommutingFilters.walkExponent,
+        TNLean.PEPS.CommutingFilters.sweepFactor,
+        TNLean.PEPS.CommutingFilters.sweepContraction_pos,
+        TNLean.PEPS.CommutingFilters.sweepContraction_lt_one,
         TNLean.PEPS.CommutingFilters.sweepFactor_nonneg,
         TNLean.PEPS.CommutingFilters.letterCost,
-        TNLean.PEPS.CommutingFilters.exists_stage_reflection_circuit}
+        TNLean.PEPS.CommutingFilters.sweepRadius,
+        TNLean.PEPS.CommutingFilters.reflectionDepth,
+        TNLean.PEPS.CommutingFilters.reflectionGates,
+        TNLean.PEPS.CommutingFilters.registerSize,
+        TNLean.PEPS.CommutingFilters.parent_term_stateAt,
+        TNLean.PEPS.CommutingFilters.dressing_congr,
+        TNLean.PEPS.CommutingFilters.parent_term_congr,
+        TNLean.PEPS.CommutingFilters.exists_switch_circuit}
     \leanok
-    \uses{def:peps_adiabatic_geometry, def:peps_adiabatic_stages}
-    Let the geometry be bounded by $\kappa$, let $q_0\le Q_i\le1$, and let the parent
-    Hamiltonian of the first $n$ filters have the gap $\delta$. Let the integer $J$ be at
-    least $3/q_0$. For $s\ge0$ let $M$ be $s$ times the number of terms $G_e$ at distance
-    less than $1+2\kappa s(\kappa^2+1)$ from the filter $n$, and let $M+1\le2^k$. There
-    is a circuit on the supports of these terms and $2M+1$ qubits of depth $O(J(s+k))$
-    with $O(J(M+1))$ gates which carries the normalized state with the first $n$
-    filters to that with the first $n+1$ filters, up to a phase and the error
-    $8J\theta^s$, with
+    \uses{def:peps_adiabatic_geometry, def:peps_reflection_switch}
+    Let the geometry be bounded by $\kappa$, let $q_0\le Q_i\le1$, and let $u$ be switched to
+    $u'$ in $Z$ in $J$ steps with the gap $g>0$. For $s\ge1$ let $M\ge1$ be a bound of the number
+    of terms $G_e$ at distance less than $1+4\kappa s(\kappa^2+1)$ from $Z$. Put
     \begin{align}
-        \theta=\Big(1+\frac{q_0^{2\kappa+2}\delta}{(\kappa^2+1)^2}\Big)^{-1/2}.
+        \theta_1=\Big(1+\frac{q_0^{2\kappa}g}{(\kappa^2+1)^2}\Big)^{-1},\qquad
+        \theta_2=2^{-2^{-w}},\qquad
+        w=\Big\lceil\log_2\Big\lceil\frac{2}{\sqrt{1-\theta_1}}\Big\rceil\Big\rceil.
         \label{eq:peps_reflection_factor}
     \end{align}
-    The constants depend only on $\kappa$ and $d$.
+    There is a circuit on the supports of these terms and on ancilla qubits which carries
+    $\varphi_u$ to $\varphi_{u'}$ up to a phase and the error $16J\theta^s$. It has $O(JsM)$
+    gates, with constants that depend only on $\kappa$ and $d$.
+    \begin{enumerate}
+        \item With sweeps, $\theta=\theta_1$, there are $2(sM+1)$ qubits and the depth is
+            $O(J(s+k))$ if $sM+1\le2^k$.
+        \item With a quantum walk, $\theta=\theta_2$, there are $2(M+s)$ qubits and the depth
+            is $O(Js(k+1))$ if $M+s\le2^k$.
+    \end{enumerate}
 \end{theorem}
 
 \begin{proof}
     \leanok
-    \uses{lem:peps_reflection_geometry, lem:peps_reflection_overlap,
-        lem:peps_adiabatic_stage_gap}
-    Change $u_n$ from $0$ to $1$ in $J$ steps of length $1/J\le q_0/3$. By
-    Lemma~\ref{lem:peps_reflection_overlap} and \cite[``Two phase
-    reflections'']{QICLean2026Blueprint} each step is the product of two phase
-    reflections about ground vectors of parent Hamiltonians on the path, without an
-    error. By Lemma~\ref{lem:peps_adiabatic_stage_gap} these have the gap
-    $q_0^2\delta$. The terms have norm at most $q_0^{-2\kappa}$, so the sum of the
-    projections onto their ranges has the gap $q_0^{2\kappa+2}\delta$. The state is annihilated by all
-    terms that do not touch the filter $n$. Hence \cite[``Local circuit for the
+    \uses{lem:peps_reflection_geometry}
+    By \cite[``Two phase reflections'']{QICLean2026Blueprint} each step is the product of
+    two phase reflections about ground vectors of $G(w_j)$ and $G(w_{j+1})$, without an
+    error. The terms have norm at most $q_0^{-2\kappa}$, so the sum of the
+    projections onto their ranges has the gap $q_0^{2\kappa}g$. The states are annihilated
+    by all terms that do not touch $Z$. Hence \cite[``Local circuit for the
     reflection about a ground state'']{QICLean2026Blueprint} applies with the
-    colouring of Lemma~\ref{lem:peps_reflection_geometry} and gives each
-    reflection up to $2\theta^s$.
+    colouring of Lemma~\ref{lem:peps_reflection_geometry}.
 \end{proof}
 
-\begin{lemma}[Composition and choice of the parameters]
+\begin{lemma}[The number of sweeps]
     \label{lem:peps_reflection_sweeps}
-    \lean{TNLean.PEPS.CommutingFilters.sweepRadius,
-        TNLean.PEPS.CommutingFilters.sweepLetters,
-        TNLean.PEPS.CommutingFilters.sweepLevel,
-        TNLean.PEPS.CommutingFilters.sweepDepth,
-        TNLean.PEPS.CommutingFilters.sweepGates,
-        TNLean.PEPS.CommutingFilters.sweepLetters_succ_le,
-        TNLean.PEPS.CommutingFilters.sweepLetters_succ_le_two_pow,
-        TNLean.PEPS.CommutingFilters.filteredState_prefixStage_zero,
-        TNLean.PEPS.CommutingFilters.filteredState_prefixStage_self,
-        TNLean.PEPS.CommutingFilters.exists_stage_sweeps,
-        TNLean.PEPS.CommutingFilters.isPreparedWithin_of_sweeps,
+    \lean{TNLean.PEPS.CommutingFilters.ReflectionMethod.rate,
+        TNLean.PEPS.CommutingFilters.ReflectionMethod.testFactor,
+        TNLean.PEPS.CommutingFilters.ReflectionMethod.rate_pos,
+        TNLean.PEPS.CommutingFilters.ReflectionMethod.rate_le_one,
+        TNLean.PEPS.CommutingFilters.ReflectionMethod.le_rate,
+        TNLean.PEPS.CommutingFilters.ReflectionMethod.one_le_testFactor,
+        TNLean.PEPS.CommutingFilters.ReflectionMethod.testFactor_le,
+        TNLean.PEPS.CommutingFilters.ReflectionMethod.testFactor_four_le,
         TNLean.PEPS.CommutingFilters.exists_sweepFactor_le,
         TNLean.PEPS.CommutingFilters.exists_sweeps,
-        TNLean.PEPS.CommutingFilters.exists_sweepCost,
+        TNLean.PEPS.CommutingFilters.exists_sweeps_local,
+        TNLean.PEPS.CommutingFilters.exists_reflectionDepth_le}
+    \leanok
+    For $g=q_0^2\delta$ and $\delta\le1$ the factor $\theta$ of
+    Theorem~\ref{thm:peps_reflection_step} is at most $e^{-cr(\delta)}$, where $c>0$ depends only
+    on $q_0$ and $\kappa$. Hence $16NJ\theta^s\le\varepsilon$ for some $s=O(\Lambda)$ with $s\ge1$.
+    For given $C_0$, $D$ and $P$ there is $s=O(\Lambda_m)$ with $s\ge1$ and
+    \begin{align}
+        \frac{C_0m}{\delta}(s+1)^P\sum_{t\ge s}(t+1)^D\theta^t\le\varepsilon.
+        \label{eq:peps_local_sweeps}
+    \end{align}
+    If $M=O((s+1)^D)$, one reflection has the depth $O((s+1)\,\ell(s+1))$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    One has $1-\theta_1\ge c\delta/2$, and $2^w$ is at most $6(1-\theta_1)^{-1/2}$. Powers of $t$
+    and of $1/r(\delta)$ are absorbed by a part of the exponential decrease, where
+    $1/\delta\le r(\delta)^{-2}$. The number $k$ of levels is $O(1+\log(s+1))$.
+\end{proof}
+
+\begin{definition}[Schedules]
+    \label{def:peps_reflection_schedule}
+    \lean{TNLean.PEPS.CommutingFilters.blockSupport,
+        TNLean.PEPS.CommutingFilters.blockStage,
+        TNLean.PEPS.CommutingFilters.subset_blockSupport,
+        TNLean.PEPS.CommutingFilters.blockStage_succ_eq,
+        TNLean.PEPS.CommutingFilters.stateAt_blockStage_zero,
+        TNLean.PEPS.CommutingFilters.stateAt_blockStage_self,
+        TNLean.PEPS.CommutingFilters.IsSchedule}
+    \leanok
+    \uses{def:peps_reflection_switch, thm:peps_reflection_step}
+    Let the filters be divided into blocks $1,\dots,K$. A \emph{schedule} for $s$ sweeps switches
+    the blocks on in this order, each in the union of its supports in $J$ steps with the gap
+    $g$. It has $\chi$ colours if the blocks have a colouring with $\chi$ colours that increase
+    with the number of the block, such that the light cones of $s$ sweeps of blocks with equal
+    colour are disjoint.
+\end{definition}
+
+\begin{theorem}[The cost of a schedule]
+    \label{thm:peps_reflection_schedule}
+    \lean{TNLean.PEPS.CommutingFilters.ReflectionMethod.qubits,
+        TNLean.PEPS.CommutingFilters.exists_circuit_of_schedule,
+        TNLean.PEPS.CommutingFilters.exists_preparation_of_schedule,
         TNLean.PEPS.CommutingFilters.stepProduct_succ,
         TNLean.PEPS.CommutingFilters.norm_stepProduct_sub_le,
-        TNLean.PEPS.CommutingFilters.isUnitaryCircuitWithin_stepProduct,
+        TNLean.PEPS.CommutingFilters.isUnitaryCircuitWithin_stepProduct}
+    \leanok
+    \uses{def:peps_reflection_schedule, def:peps_prepared_within}
+    Consider a schedule in which the light cones have $O((s+1)^D)$ terms each and at most $B$
+    terms in total. Let $1\le s=O(\Lambda)$ and $16KJ\theta^s\le\varepsilon$. Then $\Phi$ is prepared
+    from $\Omega$ within $\varepsilon$ in depth $O(\chi J\Lambda\,\ell(\Lambda))$ with $O(J\Lambda B)$
+    gates. The number of ancilla qubits is $O(\Lambda B)$ for sweeps and $O(B+K\Lambda)$ for a
+    quantum walk.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:peps_reflection_step, lem:peps_reflection_sweeps}
+    Use the circuits of Theorem~\ref{thm:peps_reflection_step} with separate ancilla qubits
+    for each block. The errors of unitary steps add up, and steps of one colour are carried
+    out in parallel.
+\end{proof}
+
+\begin{lemma}[Schedules of single filters]
+    \label{lem:peps_reflection_single}
+    \lean{TNLean.PEPS.CommutingFilters.singleTerms,
+        TNLean.PEPS.CommutingFilters.singleColours,
+        TNLean.PEPS.CommutingFilters.singleConst,
+        TNLean.PEPS.CommutingFilters.singleTerms_le_singleColours,
+        TNLean.PEPS.CommutingFilters.singleColours_le,
+        TNLean.PEPS.CommutingFilters.singleConst_pos,
+        TNLean.PEPS.CommutingFilters.blockSupport_perm,
+        TNLean.PEPS.CommutingFilters.isSwitch_perm,
+        TNLean.PEPS.CommutingFilters.isSchedule_perm,
+        TNLean.PEPS.CommutingFilters.blockStage_perm_eq_onFilters,
+        TNLean.PEPS.CommutingFilters.exists_isSchedule_single,
+        TNLean.PEPS.CommutingFilters.ReflectionMethod.qubitExponent,
+        TNLean.PEPS.CommutingFilters.ReflectionMethod.qubits_le,
+        TNLean.PEPS.CommutingFilters.sum_singleTerms_le,
         TNLean.PEPS.CommutingFilters.filteredState_reindex,
         TNLean.PEPS.CommutingFilters.BoundedGeometry.reindex,
         TNLean.PEPS.CommutingFilters.PolynomialGeometry.reindex,
         TNLean.PEPS.CommutingFilters.stageRegion_reindex,
         TNLean.PEPS.CommutingFilters.isGapped_reindex}
     \leanok
-    \uses{def:peps_prepared_within, def:peps_adiabatic_geometry}
-    Let the geometry also be polynomial of dimension $D$. In
-    Theorem~\ref{thm:peps_reflection_step} one can take $M+1=O((s+1)^{D+1})$ and
-    $k=O(s+1)$, so that one filter needs $O((s+1)^{D+1})$ gates in depth $O(s+1)$. If
-    $8NJ\theta^s\le\varepsilon$ and the filters are ordered by a colouring with $\chi$
-    colours in which the regions of equal colour are disjoint, the circuits of all
-    filters prepare $\Phi$ within $\varepsilon$ in depth $O(\chi(s+1))$. For
-    $\delta\le1$ one has $\theta\le e^{-c\delta}$, where $c>0$ depends only on $q_0$ and
-    $\kappa$, and $s=O(\Lambda)$ sweeps suffice.
+    \uses{def:peps_reflection_schedule, def:peps_adiabatic_geometry}
+    Let the geometry be polynomial of dimension $D$ and bounded by $\kappa$. The light cone of
+    one filter has $O((s+1)^D)$ terms. If the parent Hamiltonian of every set of filters has the
+    gap $\delta$, there is an order of the filters which gives a schedule with $O((s+1)^D)$
+    colours, $J=\lceil3/q_0\rceil$ and $g=q_0^2\delta$.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{thm:peps_reflection_step}
-    A ball of radius $O(s+1)$ has $O((s+1)^D)$ sites and meets as many terms, up to a
-    constant. The errors of unitary steps add up, and steps of one colour are carried
-    out in parallel.
+    \uses{lem:peps_reflection_overlap}
+    A ball of radius $O(s+1)$ has $O((s+1)^D)$ sites and meets as many terms and filters, up
+    to a constant. Order the filters by the colours of a greedy colouring.
 \end{proof}
 
 \begin{theorem}[Gate count with an explicit exponent]
@@ -160,7 +278,8 @@ results of this section is stated in the source.
     at most $d$ in a polynomial geometry of dimension $D$ bounded by $\kappa$, for
     $N\ge1$ filters with $q_0\le Q_i\le1$, for $0<\varepsilon\le1$ and $0<\delta\le1$, the
     vector $\Phi$ is prepared from $\Omega$ within $\varepsilon$ with at most
-    $CN\Lambda^{D+1}$ gates and ancilla qubits in depth at most $CN\Lambda$, if the parent
+    $CN\Lambda^{D+1}$ gates and $CN\Lambda^p$ ancilla qubits in depth at most
+    $CN\Lambda\,\ell(\Lambda)$, if the parent
     Hamiltonians of the first $n$ filters have the gap $\delta$ for $0\le n<N$. For Bell
     pairs the case $n=0$ of this hypothesis holds. This strengthens
     \cite[Eq.~(1)]{Ge2016Rapid}.
@@ -168,8 +287,8 @@ results of this section is stated in the source.
 
 \begin{proof}
     \leanok
-    \uses{lem:peps_reflection_sweeps}
-    Apply Lemma~\ref{lem:peps_reflection_sweeps} with a different colour for every filter.
+    \uses{thm:peps_reflection_schedule, lem:peps_reflection_single, lem:peps_reflection_sweeps}
+    Apply Theorem~\ref{thm:peps_reflection_schedule} with a different colour for every filter.
 \end{proof}
 
 \begin{theorem}[Depth with an explicit exponent]
@@ -180,16 +299,16 @@ results of this section is stated in the source.
     \uses{def:peps_prepared_within, def:peps_adiabatic_geometry}
     If in Theorem~\ref{thm:peps_reflection_gate_count} the parent Hamiltonian $G^{(s)}$
     has the gap $\delta$ for every set $s$ of filters, then $\Phi$ is prepared within
-    $\varepsilon$ in depth at most $C\Lambda^{D+1}$ with at most $CN\Lambda^{D+1}$ gates and
-    ancilla qubits. This strengthens \cite[Eqs.~(1) and~(2)]{Ge2016Rapid}.
+    $\varepsilon$ in depth at most $C\Lambda^{D+1}\ell(\Lambda)$ with at most $CN\Lambda^{D+1}$
+    gates and $CN\Lambda^p$ ancilla qubits. This strengthens
+    \cite[Eqs.~(1) and~(2)]{Ge2016Rapid}.
 \end{theorem}
 
 \begin{proof}
     \leanok
-    \uses{lem:peps_reflection_sweeps, thm:peps_preparation_depth}
-    The graph that joins two filters if their regions meet has degree
-    $O(\Lambda^D)$, as in the proof of Theorem~\ref{thm:peps_preparation_depth}. Hence
-    $\chi=O(\Lambda^D)$ colours suffice, and each colour takes the depth $O(\Lambda)$.
+    \uses{thm:peps_reflection_schedule, lem:peps_reflection_single, lem:peps_reflection_sweeps}
+    By Lemma~\ref{lem:peps_reflection_single} $\chi=O(\Lambda^D)$ colours suffice, and each
+    colour takes the depth $O(\Lambda\,\ell(\Lambda))$.
 \end{proof}
 
 \begin{corollary}[Injective PEPS and Gibbs states with explicit exponents]
@@ -206,9 +325,9 @@ results of this section is stated in the source.
     Theorem~\ref{thm:peps_injective_preparation} and for the Gibbs states of
     Theorem~\ref{thm:peps_gibbs_preparation}, under the gap hypotheses stated there with
     $\delta\le1$. There is $\beta_0>0$, which depends only on $\kappa$, $D$ and $d$, such
-    that for $0\le\beta\le\beta_0$ the purification of $\rho_\beta(H)$ is prepared within
-    $\varepsilon$ with $O\big(N(1+\log(N/\varepsilon))^{D+1}\big)$ gates in depth
-    $O\big((1+\log(N/\varepsilon))^{D+1}\big)$, without a gap hypothesis.
+    that for $0\le\beta\le\beta_0$ the bounds of Theorem~\ref{thm:peps_reflection_depth} hold
+    for the purification of $\rho_\beta(H)$ with $\Lambda=1+\log(N/\varepsilon)$, without a gap
+    hypothesis.
 \end{corollary}
 
 \begin{proof}
@@ -219,23 +338,24 @@ results of this section is stated in the source.
     the gap is $1/2$ by Theorem~\ref{thm:peps_gibbs_high_temperature}.
 \end{proof}
 
-\begin{lemma}[Influence of a distant filter]
+\subsection{Local expectation values}
+
+\begin{lemma}[Influence of a distant block]
     \label{lem:peps_local_influence}
     \lean{TNLean.PEPS.CommutingFilters.influence,
         TNLean.PEPS.CommutingFilters.influence_nonneg,
-        TNLean.PEPS.CommutingFilters.norm_expectation_stage_sub_le}
+        TNLean.PEPS.CommutingFilters.norm_expectation_switch_sub_le}
     \leanok
-    \uses{def:peps_adiabatic_geometry, def:peps_adiabatic_stages}
+    \uses{def:peps_adiabatic_geometry, def:peps_reflection_switch}
     In the situation of Theorem~\ref{thm:peps_reflection_step} let $O$ be an observable whose
-    support is disjoint from the region of the circuit with $s$ sweeps. The expectation
-    values of $O$ in the states with the first $n$ and the first $n+1$ filters differ by
-    at most $16J\theta^s\|O\|$.
+    support is disjoint from the light cone of $s$ sweeps around $Z$. The expectation values of
+    $O$ in $\varphi_u$ and $\varphi_{u'}$ differ by at most $32J\theta^s\|O\|$.
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{thm:peps_reflection_step}
-    The circuit does not change $O$, and its result is within $8J\theta^s$ of the
+    The circuit does not change $O$, and its result is within $16J\theta^s$ of the
     second state.
 \end{proof}
 
@@ -245,6 +365,7 @@ results of this section is stated in the source.
         TNLean.PEPS.CommutingFilters.mem_neighbourhood,
         TNLean.PEPS.CommutingFilters.neighbourhood_mono,
         TNLean.PEPS.CommutingFilters.subset_neighbourhood,
+        TNLean.PEPS.CommutingFilters.exists_edist_le_of_mem_nearRegion,
         TNLean.PEPS.CommutingFilters.card_neighbourhood_le,
         TNLean.PEPS.CommutingFilters.card_meeting_le,
         TNLean.PEPS.CommutingFilters.radiusRate,
@@ -253,24 +374,24 @@ results of this section is stated in the source.
         TNLean.PEPS.CommutingFilters.exists_influence_le,
         TNLean.PEPS.CommutingFilters.sum_farInfluence_le,
         TNLean.PEPS.CommutingFilters.exists_mul_influence_le,
-        TNLean.PEPS.CommutingFilters.stageRegion_sweepRadius_mono}
+        TNLean.PEPS.CommutingFilters.nearRegion_sweepRadius_mono}
     \leanok
     \uses{def:peps_adiabatic_geometry, lem:peps_local_influence}
-    Let the geometry be polynomial of dimension $D$ and let $Z$ be a set of sites. For
-    each filter let $\tau\ge s$ be the largest number of sweeps for which its region does
-    not meet $Z$, and $\tau=s$ if there is none. The sum of $16J\theta^\tau$ over all
-    filters is at most
+    Let the geometry be polynomial of dimension $D$, let the filters be divided into blocks, and
+    let $Z$ be a set of sites. For each block let $\tau\ge s$ be the largest number of sweeps for
+    which its light cone does not meet $Z$, and $\tau=s$ if there is none. The sum of
+    $32J\theta^\tau$ over all blocks is at most
     \begin{align}
-        C|Z|\sum_{\tau\ge s}(\tau+1)^D\theta^\tau
+        CJ|Z|\sum_{\tau\ge s}(\tau+1)^D\theta^\tau
         \label{eq:peps_local_influence_sum}
     \end{align}
-    up to an arbitrarily small error, where $C$ depends only on $\kappa$, $D$ and $J$.
+    up to an arbitrarily small error, where $C$ depends only on $\kappa$ and $D$.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    At most $O(|Z|(\tau+1)^D)$ filters have a region with $\tau+1$ sweeps that meets
-    $Z$. Filters whose region does not meet $Z$ for a very large number of sweeps
+    At most $O(|Z|(\tau+1)^D)$ blocks have a light cone of $\tau+1$ sweeps that meets
+    $Z$. Blocks whose light cone does not meet $Z$ for a very large number of sweeps
     contribute the small error.
 \end{proof}
 
@@ -283,19 +404,21 @@ results of this section is stated in the source.
     geometry be polynomial of dimension $D$ and bounded by $\kappa$, let
     $q_0\le Q_i\le1$, and let $G^{(s)}$ have the gap $0<\delta\le1$ for every set $s$ of
     filters. Let $0<\varepsilon\le1$, let $R$ be a set of at most $m\ge1$ sites, and let $F$
-    contain all filters at distance at most $C\Lambda_m$ from $R$. The expectation value of
+    contain all filters at distance at most
+    $C(1+\log(m/(\delta\varepsilon)))/\sqrt\delta$ from $R$. The expectation value of
     an observable $O$ on $R$ in the state with only the filters in $F$ differs from that in
     $\Phi$ by at most $\varepsilon\|O\|$.
 \end{theorem}
 
 \begin{proof}
     \leanok
-    \uses{lem:peps_local_influence, lem:peps_local_influence_sum}
-    Switch on the filters in $F$ first and then the others. For $s=O(\Lambda_m)$ the
-    regions with $s$ sweeps of the latter do not meet $R$. By
+    \uses{lem:peps_local_influence, lem:peps_local_influence_sum, lem:peps_reflection_sweeps,
+        lem:peps_reflection_single}
+    Switch on the filters in $F$ first and then the others, with reflections by a quantum walk.
+    For $s=O(\Lambda_m)$ the light cones of $s$ sweeps of the latter do not meet $R$. By
     Lemmas~\ref{lem:peps_local_influence} and~\ref{lem:peps_local_influence_sum} they
     change the expectation value by at most $\|O\|$ times~(\ref{eq:peps_local_influence_sum}) with
-    $|Z|\le m$, which is at most $\varepsilon\|O\|$ for a suitable constant.
+    $|Z|\le m$, which is at most $\varepsilon\|O\|$ by~(\ref{eq:peps_local_sweeps}).
 \end{proof}
 
 \begin{definition}[Preparation of local expectation values]
@@ -319,9 +442,9 @@ results of this section is stated in the source.
     \label{lem:peps_local_light_cone}
     \lean{TNLean.PEPS.CommutingFilters.norm_expectation_stepProduct_sub_le}
     \leanok
-    Let unitaries $U_1,\dots,U_N$ act on regions of diameter at most $a$, each with its own ancilla
+    Let unitaries $U_1,\dots,U_K$ act on regions of diameter at most $a$, each with its own ancilla
     qubits, and let them be ordered by a colouring with $\chi$ colours in which regions of
-    equal colour are disjoint. Let $\psi_0,\dots,\psi_N$ be unit vectors, and let $Z$ be the
+    equal colour are disjoint. Let $\psi_0,\dots,\psi_K$ be unit vectors, and let $Z$ be the
     neighbourhood of radius $\chi a$ of a set $R$. For each $n$ let one of the following
     hold.
     \begin{enumerate}
@@ -330,8 +453,8 @@ results of this section is stated in the source.
             $\psi_{n-1}$ and $\psi_n$ of every observable $O$ on $Z$ differ by at most
             $t_n\|O\|$.
     \end{enumerate}
-    Then the expectation values of an observable $O$ on $R$ in $U_N\cdots U_1\psi_0$ and in
-    $\psi_N$ differ by at most $\sum_nt_n\|O\|$.
+    Then the expectation values of an observable $O$ on $R$ in $U_K\cdots U_1\psi_0$ and in
+    $\psi_K$ differ by at most $\sum_nt_n\|O\|$.
 \end{lemma}
 
 \begin{proof}
@@ -339,6 +462,28 @@ results of this section is stated in the source.
     Conjugate $O$ with the unitaries, the last one first. Each colour enlarges the
     support by at most $a$, so all these observables act on $Z$ and on ancilla qubits. A
     unitary of the second kind leaves them unchanged.
+\end{proof}
+
+\begin{theorem}[Local expectation values of a schedule]
+    \label{thm:peps_local_schedule}
+    \lean{TNLean.PEPS.CommutingFilters.exists_local_preparation_of_schedule}
+    \leanok
+    \uses{def:peps_locally_prepared, def:peps_reflection_schedule}
+    Consider a schedule as in Theorem~\ref{thm:peps_reflection_schedule} with $g=q_0^2\delta$,
+    in a polynomial geometry of dimension $D$, and let the light cones of the blocks have
+    diameter at most $a$. If the bound~(\ref{eq:peps_local_influence_sum}) with
+    $|Z|=O(m(\chi a+1)^D)$ is at most $\varepsilon/2$, the circuit of the schedule prepares the
+    expectation values on $m$ sites of $\Phi$ within $\varepsilon$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:peps_reflection_schedule, lem:peps_local_influence,
+        lem:peps_local_influence_sum, lem:peps_local_light_cone}
+    Apply Lemma~\ref{lem:peps_local_light_cone}. The neighbourhood $Z$ of radius $\chi a$ of the
+    support of the observable has $O(m(\chi a+1)^D)$ sites. Blocks whose light cone meets $Z$ are
+    of the first kind, and the others are of the second kind by
+    Lemma~\ref{lem:peps_local_influence}.
 \end{proof}
 
 \begin{theorem}[Local expectation values at a depth independent of the system size]
@@ -352,26 +497,22 @@ results of this section is stated in the source.
     at most $d$ and supports of the filters of diameter at most $\kappa$. Let
     $q_0\le Q_i\le1$, and let $G^{(s)}$ have the gap $0<\delta\le1$ for every set $s$ of
     filters. For $m\ge1$ and $0<\varepsilon\le1$ the expectation values on $m$ sites of $\Phi$
-    are prepared from $\Omega$ within $\varepsilon$ in depth at most $C\Lambda_m^{D+1}$ with
-    at most $CN\Lambda_m^{D+1}$ gates and ancilla qubits. The depth does not depend on the
-    number $N$ of filters.
+    are prepared from $\Omega$ within $\varepsilon$ in depth at most
+    $C\Lambda_m^{D+1}\ell(\Lambda_m)$ with at most $CN\Lambda_m^{D+1}$ gates and $CN\Lambda_m^p$
+    ancilla qubits. The depth does not depend on the number $N$ of filters.
 \end{theorem}
 
 \begin{proof}
     \leanok
-    \uses{lem:peps_reflection_sweeps, lem:peps_local_influence,
-        lem:peps_local_influence_sum, lem:peps_local_light_cone}
-    Use the circuit of Theorem~\ref{thm:peps_reflection_depth} with $s=O(\Lambda_m)$ sweeps.
-    There are $\chi=O((s+1)^D)$ colours and the regions have diameter $O(s+1)$, so the
-    neighbourhood $Z$ of the support of the observable in
-    Lemma~\ref{lem:peps_local_light_cone} has $O(m(s+1)^{(D+1)D})$ sites. By
-    Lemmas~\ref{lem:peps_local_influence} and~\ref{lem:peps_local_influence_sum} the error is
-    at most
+    \uses{thm:peps_local_schedule, lem:peps_reflection_single, lem:peps_reflection_sweeps}
+    Use the schedule of Lemma~\ref{lem:peps_reflection_single} with $s=O(\Lambda_m)$ sweeps.
+    There are $\chi=O((s+1)^D)$ colours and the light cones have diameter $O(s+1)$. Hence the
+    error is at most
     \begin{align}
-        C'm(s+1)^{(D+1)D}\sum_{\tau\ge s}(\tau+1)^De^{-c\delta\tau}\|O\|,
+        C'm(s+1)^{(D+1)D}\sum_{\tau\ge s}(\tau+1)^D\theta^\tau\|O\|,
         \label{eq:peps_local_preparation_error}
     \end{align}
-    which is at most $\varepsilon\|O\|$ for a suitable constant in $s=O(\Lambda_m)$.
+    which is at most $\varepsilon\|O\|$ for a suitable $s$ by~(\ref{eq:peps_local_sweeps}).
 \end{proof}
 
 \begin{corollary}[Local expectation values of injective PEPS and Gibbs states]
@@ -388,8 +529,8 @@ results of this section is stated in the source.
     Theorem~\ref{thm:peps_gibbs_preparation} if those of all nonempty sets of terms have the gap
     $\delta\le1$ and the supports of the terms have diameter at most $\kappa$. For
     $0\le\beta\le\beta_0$, with $\beta_0$ as in Corollary~\ref{cor:peps_reflection_states}, no gap
-    hypothesis is needed for the Gibbs states, and the depth is
-    $O\big((1+\log(m/\varepsilon))^{D+1}\big)$, uniformly in the size of the system.
+    hypothesis is needed for the Gibbs states, and the bounds hold with
+    $\Lambda_m=1+\log(m/\varepsilon)$, uniformly in the size of the system.
 \end{corollary}
 
 \begin{proof}
@@ -397,4 +538,200 @@ results of this section is stated in the source.
     \uses{thm:peps_local_preparation, thm:peps_gibbs_high_temperature}
     For a PEPS every filter acts on one vertex. At high temperature the gap is $1/2$ by
     Theorem~\ref{thm:peps_gibbs_high_temperature}.
+\end{proof}
+
+\subsection{Blocks of the size of the light cone}
+
+In the previous theorems of the order of $\Lambda^D$ filters are switched on one after the
+other in each light cone. If the parent Hamiltonians $G(u)$ have the gap $\delta$ for all
+$u\in[0,1]^N$, and not only for $u\in\{0,1\}^N$, these filters can be switched on together.
+
+\begin{theorem}[Switching a block]
+    \label{thm:peps_block_switch}
+    \lean{TNLean.PEPS.CommutingFilters.dressingLipschitz,
+        TNLean.PEPS.CommutingFilters.dressingLipschitz_nonneg,
+        TNLean.PEPS.CommutingFilters.half_le_overlap_of_gap,
+        TNLean.PEPS.CommutingFilters.isSwitch_block}
+    \leanok
+    \uses{def:peps_reflection_switch, def:peps_adiabatic_geometry}
+    Let $q_0\le Q_i\le1$, let at most $\kappa$ filters touch each constraint, and let $G(u)$ have
+    the gap $\delta>0$ for all $u\in[0,1]^N$. Let $u$ and $u'$ differ only in filters with
+    support in $Z$, and let at most $M$ constraints meet $Z$. Then $u$ is switched to $u'$ in $Z$
+    in $J$ steps with the gap $\delta$ for every $J\ge1$ with
+    \begin{align}
+        \delta J^2\ge2ML^2,\qquad L=\kappa q_0^{-2\kappa}.
+        \label{eq:peps_block_steps}
+    \end{align}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    Change all parameters linearly in $J$ steps, each by at most $h=1/J$. The dressing $D_e$ of
+    a constraint is a Lipschitz function of the parameters with the constant $L$. Since
+    $\varphi_{u'}$ is annihilated by the new terms, the energy of $\varphi_{u'}$ in $G(u)$ is at
+    most $ML^2h^2\le\delta/2$. The part of $\varphi_{u'}$ orthogonal to $\varphi_u$ has at least
+    the energy $\delta$ per unit of its squared norm, which is therefore at most $1/2$.
+\end{proof}
+
+\begin{definition}[Doubling and nets]
+    \label{def:peps_block_net}
+    \lean{TNLean.PEPS.CommutingFilters.IsDoubling,
+        TNLean.PEPS.CommutingFilters.IsDoubling.mono,
+        TNLean.PEPS.CommutingFilters.mem_ball_iff,
+        TNLean.PEPS.CommutingFilters.IsNet,
+        TNLean.PEPS.CommutingFilters.IsNet.perm}
+    \leanok
+    \uses{def:peps_adiabatic_geometry}
+    A lattice is \emph{doubling} with the constant $\kappa$ if the ball of radius $2r$ around
+    each site has at most $\kappa$ times as many sites as that of radius $r$, for all $r$. A
+    \emph{net} of radius $q$ consists of filters $c_1,\dots,c_K$ whose supports have pairwise
+    distance larger than $2q$, and a division of the filters into $K$ blocks, such that every
+    site of a filter of the block $k$ is within the distance $\kappa+2q$ of the support of $c_k$.
+\end{definition}
+
+\begin{lemma}[Blocks around a net]
+    \label{lem:peps_block_net}
+    \lean{TNLean.PEPS.CommutingFilters.card_separated_le,
+        TNLean.PEPS.CommutingFilters.exists_isNet,
+        TNLean.PEPS.CommutingFilters.IsNet.exists_edist_le,
+        TNLean.PEPS.CommutingFilters.IsNet.edist_nearRegion_le,
+        TNLean.PEPS.CommutingFilters.IsNet.card_colours_le,
+        TNLean.PEPS.CommutingFilters.IsNet.sum_card_nearTerms_le,
+        TNLean.PEPS.CommutingFilters.IsNet.card_nearTerms_le}
+    \leanok
+    \uses{def:peps_block_net, lem:peps_reflection_geometry}
+    If the supports of the filters have diameter at most $\kappa$, there is a net of every radius
+    $q$ with $K\le N$. Let the geometry be bounded by $\kappa$ and doubling with the constant
+    $\kappa$, and let $\rho+2\kappa\le q$. The light cones of radius $\rho$ of the blocks have
+    diameter at most $7q$, each of them meets at most $\kappa^4$ of them, and they contain at
+    most $\kappa^5N$ terms in total.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Take a maximal family of filters with pairwise distance larger than $2q$. Every other
+    filter is within the distance $2q$ of one of them. If the points $y_1,\dots,y_j$ have
+    pairwise distance larger than $2q$ and lie in the ball of radius $7q$ around $x$, the
+    disjoint balls of radius $q$ around them lie in the ball of radius $8q$ around $x$, which
+    has at most $\kappa^4$ times as many sites as each of them. Hence $j\le\kappa^4$. Apply this
+    to the centres of the blocks whose light cones meet a given one, or contain a given term.
+\end{proof}
+
+\begin{lemma}[The schedule of the blocks]
+    \label{lem:peps_block_schedule}
+    \lean{TNLean.PEPS.CommutingFilters.blockConst,
+        TNLean.PEPS.CommutingFilters.blockStepConst,
+        TNLean.PEPS.CommutingFilters.exists_blockSteps,
+        TNLean.PEPS.CommutingFilters.sqrt_div_le,
+        TNLean.PEPS.CommutingFilters.exists_isSchedule_block}
+    \leanok
+    \uses{def:peps_reflection_schedule, def:peps_block_net}
+    Let the geometry be polynomial of dimension $D$, bounded by $\kappa$ and doubling with the
+    constant $\kappa$, with supports of the filters of diameter at most $\kappa$. Let
+    $q_0\le Q_i\le1$, and let $G(u)$ have the gap $0<\delta\le1$ for all $u\in[0,1]^N$. For every
+    $s$ there is a schedule for $s$ sweeps with $\kappa^4+1$ colours,
+    $J=O\big(\sqrt{(s+1)^D/\delta}\big)$ and $g=q_0^2\delta$, in which the light cones of the
+    blocks have $O((s+1)^D)$ terms each and $O(N)$ terms in total, and have diameter $O(s+1)$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{thm:peps_block_switch, lem:peps_block_net}
+    Take the net of Lemma~\ref{lem:peps_block_net} for the radius of the light cone of $s$ sweeps
+    plus $2\kappa$, colour the blocks greedily, and order them by their colours. A light
+    cone has $O((s+1)^D)$ terms, which bounds $M$ in~(\ref{eq:peps_block_steps}).
+\end{proof}
+
+\begin{theorem}[Preparation by blocks]
+    \label{thm:peps_block_preparation}
+    \lean{TNLean.PEPS.CommutingFilters.exists_block_preparation,
+        TNLean.PEPS.CommutingFilters.exists_block_bell_preparation}
+    \leanok
+    \uses{def:peps_prepared_within, def:peps_block_net}
+    For $0<q_0\le1$, $\kappa$, $D$ and $d$ there is $C$ with the following property. Let the
+    geometry be polynomial of dimension $D$, bounded by $\kappa$ and doubling with the constant
+    $\kappa$, with sites of dimension at most $d$ and supports of the filters of diameter at most
+    $\kappa$. Let $N\ge1$ and $q_0\le Q_i\le1$, and let $G(u)$ have the gap $0<\delta\le1$ for all
+    $u\in[0,1]^N$. For $0<\varepsilon\le1$ the vector $\Phi$ is prepared from $\Omega$ within
+    $\varepsilon$ in depth at most $C\sqrt{\Lambda_N^D/\delta}\,\Lambda_N\,\ell(\Lambda_N)$ with at
+    most $CN\sqrt{\Lambda_N^D/\delta}\,\Lambda_N$ gates and $CN\Lambda_N$ ancilla qubits.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:peps_reflection_schedule, lem:peps_block_schedule, lem:peps_reflection_sweeps}
+    Apply Theorem~\ref{thm:peps_reflection_schedule} to the schedule of
+    Lemma~\ref{lem:peps_block_schedule}, with $\chi=O(1)$, $B=O(N)$ and
+    $J=O\big(\sqrt{\Lambda_N^D/\delta}\big)$. The factor $J$ in the error is covered
+    by~(\ref{eq:peps_local_sweeps}) with $m=N$.
+\end{proof}
+
+\begin{theorem}[Local expectation values by blocks]
+    \label{thm:peps_local_block_preparation}
+    \lean{TNLean.PEPS.CommutingFilters.exists_local_block_preparation,
+        TNLean.PEPS.CommutingFilters.exists_local_block_bell_preparation}
+    \leanok
+    \uses{def:peps_locally_prepared, def:peps_block_net}
+    Under the hypotheses of Theorem~\ref{thm:peps_block_preparation} the expectation values on
+    $m\ge1$ sites of $\Phi$ are prepared from $\Omega$ within $\varepsilon$ in depth at most
+    $C\sqrt{\Lambda_m^D/\delta}\,\Lambda_m\,\ell(\Lambda_m)$ with at most
+    $CN\sqrt{\Lambda_m^D/\delta}\,\Lambda_m$ gates and $CN\Lambda_m$ ancilla qubits. The depth does
+    not depend on the number $N$ of filters.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:peps_local_schedule, lem:peps_block_schedule, lem:peps_reflection_sweeps}
+    Apply Theorem~\ref{thm:peps_local_schedule} to the schedule of
+    Lemma~\ref{lem:peps_block_schedule}. The backward light cone of the observable has the
+    radius $O(s+1)$, since the number of colours is constant.
+\end{proof}
+
+\begin{corollary}[Injective PEPS and Gibbs states by blocks]
+    \label{cor:peps_block_states}
+    \lean{TNLean.PEPS.VertexBell.exists_block_preparation,
+        TNLean.PEPS.VertexBell.exists_local_block_preparation,
+        TNLean.PEPS.Gibbs.exists_block_preparation,
+        TNLean.PEPS.Gibbs.exists_local_block_preparation}
+    \leanok
+    \uses{thm:peps_injective_preparation, thm:peps_gibbs_preparation,
+        def:peps_locally_prepared, def:peps_block_net}
+    The bounds of Theorems~\ref{thm:peps_block_preparation}
+    and~\ref{thm:peps_local_block_preparation} hold for the injective PEPS of
+    Theorem~\ref{thm:peps_injective_preparation} and for the Gibbs states of
+    Theorem~\ref{thm:peps_gibbs_preparation}, if the lattice is doubling, the supports of the terms
+    have bounded diameter, and the parent Hamiltonians for all values of the filters in $[0,1]$
+    have the gap $\delta\le1$.
+\end{corollary}
+
+\begin{proof}
+    \leanok
+    \uses{thm:peps_block_preparation, thm:peps_local_block_preparation}
+    The filters and the geometry are those of the two theorems.
+\end{proof}
+
+\begin{corollary}[Filters near the identity and high temperature]
+    \label{cor:peps_block_high_temperature}
+    \lean{TNLean.PEPS.CommutingFilters.exists_block_bell_preparation_near_one,
+        TNLean.PEPS.CommutingFilters.exists_local_block_bell_preparation_near_one,
+        TNLean.PEPS.Gibbs.exists_block_preparation_highTemperature,
+        TNLean.PEPS.Gibbs.exists_local_block_preparation_highTemperature}
+    \leanok
+    \uses{thm:peps_gibbs_preparation, def:peps_locally_prepared, def:peps_block_net}
+    Let the geometry be as in Theorem~\ref{thm:peps_block_preparation}. For $\kappa$, $D$ and $d$
+    there is $q_1<1$ such that no gap hypothesis is needed for commuting filters
+    $q_1\le Q_i\le1$ on Bell pairs. With $\Lambda=1+\log(N/\varepsilon)$ the state is
+    prepared within $\varepsilon$ in depth $O(\Lambda^{D/2+1}\ell(\Lambda))$ with
+    $O(N\Lambda^{D/2+1})$ gates and $O(N\Lambda)$ ancilla qubits. For the expectation values on $m$
+    sites the same holds with $\Lambda=1+\log(m/\varepsilon)$, uniformly in the size of the system.
+    In particular there is $\beta_0>0$ such that these bounds hold for the Gibbs states of
+    Theorem~\ref{thm:peps_gibbs_preparation} for all $0\le\beta\le\beta_0$, with the same constants.
+\end{corollary}
+
+\begin{proof}
+    \leanok
+    \uses{thm:peps_block_preparation, thm:peps_local_block_preparation,
+        thm:peps_gibbs_high_temperature}
+    By Theorem~\ref{thm:peps_gibbs_high_temperature} the gap is $1/2$ for all values of the filters.
+    For Gibbs states $e^{-\beta}\le Q_i\le1$.
 \end{proof}

@@ -3243,6 +3243,10 @@ public import TNLean.PEPS.ParentHamiltonian.DetailedBalance
 public import TNLean.PEPS.ParentHamiltonian.Filtered.AdiabaticPreparation
 public import TNLean.PEPS.ParentHamiltonian.Filtered.Bell
 public import TNLean.PEPS.ParentHamiltonian.Filtered.BellPreparation
+public import TNLean.PEPS.ParentHamiltonian.Filtered.BlockGeometry
+public import TNLean.PEPS.ParentHamiltonian.Filtered.BlockPreparation
+public import TNLean.PEPS.ParentHamiltonian.Filtered.BlockStates
+public import TNLean.PEPS.ParentHamiltonian.Filtered.BlockSwitch
 public import TNLean.PEPS.ParentHamiltonian.Filtered.CircuitBell
 public import TNLean.PEPS.ParentHamiltonian.Filtered.CircuitCost
 public import TNLean.PEPS.ParentHamiltonian.Filtered.CircuitGibbs
@@ -3257,10 +3261,12 @@ public import TNLean.PEPS.ParentHamiltonian.Filtered.Interpolation
 public import TNLean.PEPS.ParentHamiltonian.Filtered.Local
 public import TNLean.PEPS.ParentHamiltonian.Filtered.LocalDependence
 public import TNLean.PEPS.ParentHamiltonian.Filtered.LocalPreparation
+public import TNLean.PEPS.ParentHamiltonian.Filtered.LocalSchedule
 public import TNLean.PEPS.ParentHamiltonian.Filtered.NonCommuting
 public import TNLean.PEPS.ParentHamiltonian.Filtered.ReflectionPreparation
 public import TNLean.PEPS.ParentHamiltonian.Filtered.ReflectionStates
 public import TNLean.PEPS.ParentHamiltonian.Filtered.ReflectionStep
+public import TNLean.PEPS.ParentHamiltonian.Filtered.Schedule
 public import TNLean.PEPS.ParentHamiltonian.Filtered.StageCircuit
 public import TNLean.PEPS.ParentHamiltonian.Filtered.StageRegion
 public import TNLean.PEPS.ParentHamiltonian.Filtered.StagedPath

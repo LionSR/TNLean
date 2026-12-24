@@ -24,7 +24,9 @@ is therefore a gap of the latter.
 ## Main results
 
 * `CommutingFilters.isGapped_parent_of_exp` — comparison of the two parent Hamiltonians.
-* `Gibbs.exists_isGapped` — the uniform gap at high temperature.
+* `CommutingFilters.exists_isGapped_of_isBounded` — for filters near the identity the gap `1/2`
+  holds for all values of the filters.
+* `Gibbs.exists_isGapped` — the same at high temperature.
 * `Gibbs.exists_preparation_highTemperature` — Eqs. (1), (2), (4) without a gap hypothesis.
 -/
 
@@ -155,66 +157,86 @@ theorem isGapped_parent_of_exp [Fintype E] {P : Interaction X T}
 
 end CommutingFilters
 
-namespace Gibbs
+namespace CommutingFilters
 
-open TNLean.PEPS.Bell TNLean.PEPS.CommutingFilters
+section Logarithm
 
-variable {V : Type} [Fintype V] [DecidableEq V] {d N : ℕ} {S : Fin N → Finset V}
+variable {V I : Type*} [Fintype V] [DecidableEq V] {X : V → Type*} [∀ v, Fintype (X v)]
+  [∀ v, DecidableEq (X v)] {S : I → Finset V}
 
-/-- The terms with index in `s`, on the system sites; the other terms are replaced by zero. -/
-def placedTerms (Φ : Interaction (fun _ : V ↦ Fin d) S) (s : Finset (Fin N)) :
-    Interaction (fun _ : (V × Bool) ⊕ Empty ↦ Fin d) (fun i ↦ (S i).map (systemSite V)) where
-  term i := if i ∈ s then placeAlong (X := fun _ ↦ Fin d) (systemSite V) (Φ.term i) else 0
-  mem i := by
-    split_ifs
-    · exact placeAlong_mem_supportedOperators_map (X := fun _ ↦ Fin d) _ (Φ.mem i)
-    · exact zero_mem _
+/-- The terms `-(1/t) log Q_i - 1`, for which `Q_i = exp(-t (h_i + 1))`. -/
+def logTerms (Q : CommutingFilters X S) (t : ℝ) : Interaction X S where
+  term i := cfc (fun x : ℝ ↦ -(1 / t) * Real.log x - 1) (Q.term i)
+  mem i := cfc_mem_supportedOperators _ (Q.mem i)
 
-variable {Φ : Interaction (fun _ : V ↦ Fin d) S} {β : ℝ}
+variable {Q : CommutingFilters X S} {t : ℝ}
 
-private theorem interpolate_term (hΦ : ∀ i, (Φ.term i).IsHermitian)
-    (hc : ∀ i j, Commute (Φ.term i) (Φ.term j)) (s : Finset (Fin N)) (i : Fin N) :
-    ((filters β Φ hΦ hc).interpolate (onFilters s)).term i =
-      exp ((-(β / 2)) • ((placedTerms Φ s).term i + (if i ∈ s then ‖Φ.term i‖ else 0) • 1)) := by
-  by_cases hi : i ∈ s
-  · have h1 : ((filters β Φ hΦ hc).interpolate (onFilters s)).term i =
-        (filters β Φ hΦ hc).term i := by
-      change interpolateTerm _ i (onFilters s i) = _
-      rw [onFilters, ite_eq_left hi, interpolateTerm_one]
-    rw [h1]
-    simp only [placedTerms, hi, ite_true]
-    change placeAlong (X := fun _ ↦ Fin d) (systemSite V)
-      (exp ((-β / 2) • (Φ.term i + ‖Φ.term i‖ • 1))) = _
-    have hr : ∀ (r : ℝ) (K : Matrix (V → Fin d) (V → Fin d) ℂ),
-        placeAlong (X := fun _ : (V × Bool) ⊕ Empty ↦ Fin d) (systemSite V) (r • K) =
-          r • placeAlong (X := fun _ : (V × Bool) ⊕ Empty ↦ Fin d) (systemSite V) K :=
-      fun r K ↦ by
-        rw [← Complex.coe_smul, ← Complex.coe_smul]; exact placeAlong_smul _ _ _
-    refine (placeAlong_exp (X := fun _ : (V × Bool) ⊕ Empty ↦ Fin d) _ _).trans
-      (congrArg exp ?_)
-    change placeAlong (X := fun _ : (V × Bool) ⊕ Empty ↦ Fin d) (systemSite V) _ = _
-    rw [hr, placeAlong_add, hr, placeAlong_one, neg_div]
-  · have h1 : ((filters β Φ hΦ hc).interpolate (onFilters s)).term i = 1 := by
-      change interpolateTerm _ i (onFilters s i) = _
-      rw [onFilters, ite_eq_right hi, interpolateTerm_zero]
-    rw [h1]
-    simp only [placedTerms, hi, ite_false, zero_smul, add_zero, smul_zero, NormedSpace.exp_zero]
+private theorem bounds_of_mem_spectrum (ht : 0 ≤ t) (hQ : Q.IsBounded (Real.exp (-(2 * t)))) (i : I)
+    {x : ℝ} (hx : x ∈ spectrum ℝ (Q.term i)) :
+    0 < x ∧ 0 ≤ -(1 / t) * Real.log x ∧ -(1 / t) * Real.log x ≤ 2 ∧
+      Real.exp (-t * (-(1 / t) * Real.log x - 1 + 1)) = x := by
+  have hsa : IsSelfAdjoint (Q.term i) := (Q.positive i).isHermitian
+  have h1 : x ≤ 1 := by
+    refine (le_algebraMap_iff_spectrum_le (r := (1 : ℝ)) (a := Q.term i)).mp ?_ x hx
+    rw [map_one]; exact Matrix.le_iff.mpr (hQ.le_one i)
+  have h2 : Real.exp (-(2 * t)) ≤ x := by
+    refine (algebraMap_le_iff_le_spectrum (r := Real.exp (-(2 * t))) (a := Q.term i)).mp ?_ x hx
+    rw [Algebra.algebraMap_eq_smul_one, ← Complex.coe_smul]
+    exact Matrix.le_iff.mpr (hQ.ge i)
+  have hx0 : 0 < x := (Real.exp_pos _).trans_le h2
+  have h3 : -(2 * t) ≤ Real.log x := (Real.le_log_iff_exp_le hx0).mpr h2
+  have h4 : Real.log x ≤ 0 := Real.log_nonpos hx0.le h1
+  rcases ht.eq_or_lt with h | h
+  · have h5 : x = 1 := le_antisymm h1 (by simpa [← h] using h2)
+    subst h5; simp [← h]
+  · refine ⟨hx0, ?_, ?_, ?_⟩
+    · rw [neg_mul]; exact neg_nonneg.mpr (mul_nonpos_of_nonneg_of_nonpos (by positivity) h4)
+    · rw [neg_mul, ← mul_neg, one_div, inv_mul_le_iff₀ h]; linarith
+    · have e : -t * (-(1 / t) * Real.log x - 1 + 1) = Real.log x := by field_simp; ring
+      rw [e, Real.exp_log hx0]
+
+theorem term_eq_exp_logTerms (ht : 0 ≤ t) (hQ : Q.IsBounded (Real.exp (-(2 * t)))) (i : I) :
+    Q.term i = exp ((-t) • ((Q.logTerms t).term i + (1 : ℝ) • 1)) := by
+  have hsa : IsSelfAdjoint (Q.term i) := (Q.positive i).isHermitian
+  have hc : ∀ f : ℝ → ℝ, ContinuousOn f (spectrum ℝ (Q.term i)) := fun f ↦
+    (Matrix.finite_real_spectrum (A := Q.term i)).continuousOn f
+  have h1 : (-t) • ((Q.logTerms t).term i + (1 : ℝ) • 1) =
+      cfc (fun x : ℝ ↦ -t * (-(1 / t) * Real.log x - 1 + 1)) (Q.term i) := by
+    rw [cfc_const_mul _ _ _ (hc _), cfc_add_const _ _ _ (hc _), Algebra.algebraMap_eq_smul_one]
+    rfl
+  rw [h1, ← CFC.real_exp_eq_normedSpace_exp (cfc_predicate _ _),
+    ← cfc_comp' Real.exp _ _ (Real.continuous_exp.continuousOn) (hc _)]
+  conv_lhs => rw [← cfc_id' ℝ (Q.term i)]
+  exact cfc_congr fun x hx ↦ (bounds_of_mem_spectrum ht hQ i hx).2.2.2.symm
+
+theorem logTerms_norm_le (ht : 0 ≤ t) (hQ : Q.IsBounded (Real.exp (-(2 * t)))) (i : I) :
+    ‖(Q.logTerms t).term i‖ ≤ 1 := by
+  refine norm_cfc_le zero_le_one fun x hx ↦ ?_
+  obtain ⟨-, h1, h2, -⟩ := bounds_of_mem_spectrum ht hQ i hx
+  rw [Real.norm_eq_abs, abs_le]
+  constructor <;> linarith
+
+end Logarithm
+
+open Bell
+
+variable {E : Type} [Fintype E] [DecidableEq E] {d N : ℕ} {S : Fin N → Finset ((E × Bool) ⊕ Empty)}
 
 /-- In a bounded geometry the overlap graph of the supports of filters and constraints has bounded
 degree. -/
-private theorem degree_le {G : SimpleGraph ((V × Bool) ⊕ Empty)} {κ D : ℕ}
-    (hG : BoundedGeometry G (fun i ↦ (S i).map (systemSite V)) (pair Empty) κ)
-    (hG' : PolynomialGeometry G (fun i ↦ (S i).map (systemSite V)) κ D) (z : Fin N ⊕ V) :
-    (HighTemperature.graph (fun i ↦ (S i).map (systemSite V)) (pair Empty)).degree z ≤
+private theorem degree_le {G : SimpleGraph ((E × Bool) ⊕ Empty)} {κ D : ℕ}
+    (hG : BoundedGeometry G S (pair Empty) κ)
+    (hG' : PolynomialGeometry G S κ D) (z : Fin N ⊕ E) :
+    (HighTemperature.graph S (pair Empty)).degree z ≤
       κ * κ + κ := by
   classical
   rw [← SimpleGraph.card_neighborFinset_eq_degree]
   rcases z with i | e
-  · have h : (HighTemperature.graph (fun i ↦ (S i).map (systemSite V))
+  · have h : (HighTemperature.graph S
         (pair Empty)).neighborFinset (.inl i) ⊆
-        ((((S i).map (systemSite V)).biUnion fun v ↦
-          Finset.univ.filter fun j ↦ v ∈ (S j).map (systemSite V)).map .inl) ∪
-        ((Finset.univ.filter fun e ↦ i ∈ touching (fun i ↦ (S i).map (systemSite V))
+        (((S i).biUnion fun v ↦
+          Finset.univ.filter fun j ↦ v ∈ S j).map .inl) ∪
+        ((Finset.univ.filter fun e ↦ i ∈ touching S
           (pair Empty e)).map .inr) := by
       intro z hz
       obtain ⟨-, v, hv⟩ := (SimpleGraph.mem_neighborFinset _ _ _).mp hz
@@ -230,9 +252,9 @@ private theorem degree_le {G : SimpleGraph ((V × Bool) ⊕ Empty)} {κ D : ℕ}
     refine Nat.add_le_add ((Finset.card_biUnion_le_card_mul _ _ κ fun v _ ↦
       hG'.card_filters v).trans (Nat.mul_le_mul_right _ (hG'.card_support i))) ?_
     exact hG.card_touched i
-  · have h : (HighTemperature.graph (fun i ↦ (S i).map (systemSite V))
+  · have h : (HighTemperature.graph S
         (pair Empty)).neighborFinset (.inr e) ⊆
-        (touching (fun i ↦ (S i).map (systemSite V)) (pair Empty e)).map .inl := by
+        (touching S (pair Empty e)).map .inl := by
       intro z hz
       obtain ⟨hne, v, hv⟩ := (SimpleGraph.mem_neighborFinset _ _ _).mp hz
       rw [Finset.mem_inter] at hv
@@ -245,9 +267,55 @@ private theorem degree_le {G : SimpleGraph ((V × Bool) ⊕ Empty)} {κ D : ℕ}
     rw [Finset.card_map]
     exact (hG.card_touching e).trans (Nat.le_add_left _ _)
 
+theorem IsBounded.of_le {V I : Type*} [Fintype V] [DecidableEq V] {X : V → Type*}
+    [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] {S : I → Finset V} {Q : CommutingFilters X S}
+    {q₀ q₁ : ℝ} (hQ : Q.IsBounded q₀) (h0 : 0 < q₁) (h : q₁ ≤ q₀) : Q.IsBounded q₁ where
+  pos := h0
+  le_one := hQ.le_one
+  ge i := by
+    have h1 : (((q₀ - q₁ : ℝ) : ℂ) • (1 : Matrix (Config X) (Config X) ℂ)).PosSemidef :=
+      PosSemidef.one.smul (by exact_mod_cast sub_nonneg.mpr h)
+    convert (hQ.ge i).add h1 using 1
+    push_cast; module
+
+/-- **The gap of filters near the identity.** There is a bound `q₁ < 1` that depends only on the
+geometry, such that the parent Hamiltonians of commuting filters `q₁ ≤ Q_i ≤ 1` on Bell pairs, for
+all values of the filters between `1` and `Q_i`, have the gap `1/2`. This contains the statement on
+high temperatures in arXiv:1508.00570v2, footnote on thermal states. -/
+theorem exists_isGapped_of_isBounded (κ D : ℕ) {d : ℕ} [NeZero d] : ∃ q₁ : ℝ, 0 < q₁ ∧ q₁ < 1 ∧
+    ∀ {E : Type} [Fintype E] [DecidableEq E] {N : ℕ} {S : Fin N → Finset ((E × Bool) ⊕ Empty)}
+      (G : SimpleGraph ((E × Bool) ⊕ Empty)) (_ : BoundedGeometry G S (pair Empty) κ)
+      (_ : PolynomialGeometry G S κ D)
+      (Q : CommutingFilters (fun _ : (E × Bool) ⊕ Empty ↦ Fin d) S) (_ : Q.IsBounded q₁)
+      (u : Fin N → unitInterval),
+      IsGapped ((Q.interpolate u).parent (constraints E Empty d)).hamiltonian 0 (1 / 2) := by
+  obtain ⟨t₀, ht₀, h⟩ := HighTemperature.exists_isGapped_parentHamiltonian (κ * κ + κ)
+  have hq1 : Real.exp (-(2 * t₀)) < 1 := Real.exp_lt_one_iff.mpr (by linarith)
+  refine ⟨Real.exp (-(2 * t₀)), Real.exp_pos _, hq1, ?_⟩
+  intro E _ _ N S G hG hG' Q hQ u
+  have hQu := hQ.interpolate hq1.le u
+  have hterm := term_eq_exp_logTerms ht₀.le hQu
+  refine isGapped_parent_of_exp hterm (fun i j ↦ ?_)
+    constraints_isStarProjection (fun i ↦ Matrix.le_iff.mpr (hQu.le_one i))
+    (h ((Q.interpolate u).logTerms t₀) (constraints E Empty d) (fun i ↦ cfc_predicate _ _)
+      (logTerms_norm_le ht₀.le hQu) constraints_isStarProjection (fun e f hef ↦ pair_disjoint hef)
+      (degree_le hG hG') ?_ ht₀.le le_rfl)
+  · exact (((Q.interpolate u).commute i j).cfc_real _).symm.cfc_real _ |>.symm
+  · have h1 := (bell_isGapped_unfiltered Q).1
+    have h2 : ((Q.interpolate (prefixStage N 0)).parent (constraints E Empty d)).hamiltonian =
+        (constraints E Empty d).hamiltonian :=
+      Finset.sum_congr rfl fun e _ ↦ parent_prefixStage_zero _ _ e
+    rwa [h2] at h1
+
+end CommutingFilters
+
+namespace Gibbs
+
+open TNLean.PEPS.Bell TNLean.PEPS.CommutingFilters
+
 /-- **The uniform gap at high temperature**, arXiv:1508.00570v2, footnote on thermal states. For
-commuting terms of norm at most `1` and bounded geometry the parent Hamiltonians of all sets of
-filters have the gap `1/2` if `β` is below a constant that depends only on the geometry. -/
+commuting terms of norm at most `1` and bounded geometry the parent Hamiltonians for all values of
+the filters have the gap `1/2` if `β` is below a constant that depends only on the geometry. -/
 theorem exists_isGapped (κ D : ℕ) {d : ℕ} [NeZero d] : ∃ β₀ : ℝ, 0 < β₀ ∧
     ∀ {V : Type} [Fintype V] [DecidableEq V] {N : ℕ} {S : Fin N → Finset V}
       (G : SimpleGraph ((V × Bool) ⊕ Empty))
@@ -255,42 +323,14 @@ theorem exists_isGapped (κ D : ℕ) {d : ℕ} [NeZero d] : ∃ β₀ : ℝ, 0 <
       (_ : PolynomialGeometry G (fun i ↦ (S i).map (systemSite V)) κ D)
       (Φ : Interaction (fun _ : V ↦ Fin d) S) (hΦ : ∀ i, (Φ.term i).IsHermitian)
       (_ : ∀ i, ‖Φ.term i‖ ≤ 1) (hc : ∀ i j, Commute (Φ.term i) (Φ.term j))
-      {β : ℝ} (_ : 0 ≤ β) (_ : β ≤ β₀) (s : Finset (Fin N)),
-      IsGapped (((filters β Φ hΦ hc).interpolate (onFilters s)).parent
+      {β : ℝ} (_ : 0 ≤ β) (_ : β ≤ β₀) (u : Fin N → unitInterval),
+      IsGapped (((filters β Φ hΦ hc).interpolate u).parent
         (constraints V Empty d)).hamiltonian 0 (1 / 2) := by
-  obtain ⟨t₀, ht₀, h⟩ := HighTemperature.exists_isGapped_parentHamiltonian (κ * κ + κ)
-  refine ⟨2 * t₀, by positivity, ?_⟩
-  intro V _ _ N S G hG hG' Φ hΦ hΦ1 hc β hβ hβ0 s
-  refine isGapped_parent_of_exp (interpolate_term hΦ hc s) (fun i j ↦ ?_)
-    constraints_isStarProjection (fun i ↦ ?_)
-    (h (placedTerms Φ s) (constraints V Empty d) (fun i ↦ ?_) (fun i ↦ ?_)
-      constraints_isStarProjection (fun e f hef ↦ pair_disjoint hef) (degree_le hG hG') ?_
-      (by linarith) (by linarith))
-  · simp only [placedTerms]
-    split_ifs
-    · exact (hc i j).map (placeAlongHom (X := fun _ : (V × Bool) ⊕ Empty ↦ Fin d) (systemSite V))
-    · exact Commute.zero_right _
-    · exact Commute.zero_left _
-    · exact Commute.zero_left _
-  · by_cases hi : i ∈ s
-    · change interpolateTerm _ i (onFilters s i) ≤ _
-      rw [onFilters, ite_eq_left hi, interpolateTerm_one]
-      exact Matrix.le_iff.mpr ((filters_isBounded hΦ hc hβ hΦ1).le_one i)
-    · change interpolateTerm _ i (onFilters s i) ≤ _
-      rw [onFilters, ite_eq_right hi, interpolateTerm_zero]
-  · simp only [placedTerms]
-    split_ifs
-    · exact isHermitian_placeAlong (X := fun _ : (V × Bool) ⊕ Empty ↦ Fin d) _ (hΦ i)
-    · exact isHermitian_zero
-  · simp only [placedTerms]
-    split_ifs
-    · exact (norm_placeAlong_le (X := fun _ : (V × Bool) ⊕ Empty ↦ Fin d) _ _).trans (hΦ1 i)
-    · rw [norm_zero]; exact zero_le_one
-  · have h1 := (bell_isGapped_unfiltered (filters β Φ hΦ hc)).1
-    have h2 : (((filters β Φ hΦ hc).interpolate (prefixStage N 0)).parent
-        (constraints V Empty d)).hamiltonian = (constraints V Empty d).hamiltonian :=
-      Finset.sum_congr rfl fun e _ ↦ parent_prefixStage_zero _ _ e
-    rwa [h2] at h1
+  obtain ⟨q₁, hq₁, hq₁1, h⟩ := exists_isGapped_of_isBounded κ D (d := d)
+  refine ⟨-Real.log q₁, neg_pos.mpr (Real.log_neg hq₁ hq₁1), ?_⟩
+  intro V _ _ N S G hG hG' Φ hΦ hΦ1 hc β hβ hβ0 u
+  refine h G hG hG' _ ((filters_isBounded hΦ hc hβ hΦ1).of_le hq₁ ?_) u
+  rw [← Real.log_le_iff_le_exp hq₁]; linarith
 
 /-- **Preparation of Gibbs states at high temperature**, Eqs. (1), (2), (4) and the footnote on
 thermal states of arXiv:1508.00570v2. If `β` is below a constant that depends only on the geometry,
@@ -315,7 +355,7 @@ theorem exists_preparation_highTemperature (κ D : ℕ) {d : ℕ} [NeZero d] :
   refine ⟨C, k, hC, ?_⟩
   intro V _ _ N S hN G hG hG' Φ hΦ hΦ1 hc ε hε hε1
   exact h hN G hG hG' Φ hΦ hΦ1 hc
-    (fun s _ ↦ hgap G hG hG' Φ hΦ hΦ1 hc hβ hβ1 s) ε hε hε1
+    (fun s _ ↦ hgap G hG hG' Φ hΦ hΦ1 hc hβ hβ1 (onFilters s)) ε hε hε1
 
 end Gibbs
 

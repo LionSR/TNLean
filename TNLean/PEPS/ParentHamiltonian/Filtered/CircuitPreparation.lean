@@ -93,23 +93,24 @@ theorem norm_stepProduct_sub_le {n : Type*} [Fintype n] [DecidableEq n] {N : ℕ
     push_cast; ring
 
 /-- Steps in the order of a colouring compose to a circuit whose depth is the number of colours
-times the depth of a step. -/
+times the depth of a step. The numbers of gates are added. -/
 theorem isUnitaryCircuitWithin_stepProduct {S : Type} [Fintype S] [DecidableEq S]
-    {Y : S → Type} [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)] {N T K χ : ℕ}
-    (U : Fin N → Matrix (Config Y) (Config Y) ℂ) (R : Fin N → Finset S) (col : Fin N → ℕ)
-    (hU : ∀ n, IsUnitaryCircuitWithin (X := Y) (Geometry.sitesAndPairs S 1 1) (R n) T K (U n))
+    {Y : S → Type} [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)] {N T χ : ℕ}
+    (U : Fin N → Matrix (Config Y) (Config Y) ℂ) (R : Fin N → Finset S) (K col : Fin N → ℕ)
+    (hU : ∀ n, IsUnitaryCircuitWithin (X := Y) (Geometry.sitesAndPairs S 1 1) (R n) T (K n) (U n))
     (hcol : Monotone col) (hcolχ : ∀ n, col n < χ)
     (hdisj : ∀ m n, m ≠ n → col m = col n → Disjoint (R m) (R n)) :
-    IsUnitaryCircuitWithin (X := Y) (Geometry.sitesAndPairs S 1 1) Finset.univ (χ * T) (N * K)
+    IsUnitaryCircuitWithin (X := Y) (Geometry.sitesAndPairs S 1 1) Finset.univ (χ * T) (∑ n, K n)
       (stepProduct U N) := by
   let R' : ℕ → Finset S := fun n ↦ if h : n < N then R ⟨n, h⟩ else ∅
   let col' : ℕ → ℕ := fun n ↦ if h : n < N then col ⟨n, h⟩ else 0
   have hmem : ∀ n ∈ (List.range N).reverse, n < N := fun n hn ↦ by simpa using hn
   have h1 := IsUnitaryCircuitWithin.list_prod_of_coloring
-    (Γ := Geometry.sitesAndPairs S 1 1) (X := Y) (T := T) (K := K)
+    (Γ := Geometry.sitesAndPairs S 1 1) (X := Y) (T := T)
     (by rintro (a | a)
         exacts [Finset.singleton_nonempty _, ⟨a.val.1, by simp⟩])
-    R' (fun n ↦ if h : n < N then U ⟨n, h⟩ else 1) col' (fun _ ↦ Finset.subset_univ _) χ
+    R' (fun n ↦ if h : n < N then U ⟨n, h⟩ else 1)
+    (fun n ↦ if h : n < N then K ⟨n, h⟩ else 0) col' (fun _ ↦ Finset.subset_univ _) χ
     (List.range N).reverse
     (List.pairwise_reverse.mpr ((List.pairwise_lt_range (n := N)).imp_of_mem
       fun {m n} hm hn hmn ↦ by
@@ -130,7 +131,12 @@ theorem isUnitaryCircuitWithin_stepProduct {S : Type} [Fintype S] [DecidableEq S
     (fun n hn ↦ by
       simp only [R', hmem n hn, dite_true]
       exact hU _)
-  rwa [List.length_reverse, List.length_range] at h1
+  have h2 : ((List.range N).reverse.map fun n ↦ if h : n < N then K ⟨n, h⟩ else 0).sum =
+      ∑ n, K n := by
+    rw [List.map_reverse, List.sum_reverse]
+    refine (Finset.sum_range (n := N) fun n ↦ if h : n < N then K ⟨n, h⟩ else 0).trans ?_
+    exact Finset.sum_congr rfl fun n _ ↦ dite_eq_left n.isLt
+  rwa [h2] at h1
 
 /-- The exact evolutions with the localized Hamiltonians, one after the other. -/
 private theorem exists_localized_evolutions {V E : Type} [Fintype V] [DecidableEq V] [Fintype E]
@@ -252,8 +258,8 @@ theorem exists_circuit_of_coloring {q₀ δ : ℝ} (hq0 : 0 < q₀) (hq : q₀ �
     (by linarith) ψ hψ0 hψ1 hψ
   have hcirc : IsUnitaryCircuitWithin (X := WithQubits X A) (Geometry.sitesAndPairs (V ⊕ A) 1 1)
       Finset.univ (χ * K ℓ) (N * K ℓ) (stepProduct U N) :=
-    isUnitaryCircuitWithin_stepProduct U
-      (fun n ↦ (stageRegion G S T n ρ).disjSum ({n} ×ˢ Finset.univ)) col hU hcol hcolχ
+    (isUnitaryCircuitWithin_stepProduct U
+      (fun n ↦ (stageRegion G S T n ρ).disjSum ({n} ×ˢ Finset.univ)) _ col hU hcol hcolχ
       fun m n hmn h ↦ by
       refine Finset.disjoint_left.mpr fun s h3 h4 ↦ ?_
       rcases s with v | a
@@ -261,7 +267,8 @@ theorem exists_circuit_of_coloring {q₀ δ : ℝ} (hq0 : 0 < q₀) (hq : q₀ �
           (Finset.inl_mem_disjSum.mp h4)
       · have h5 := Finset.mem_product.mp (Finset.inr_mem_disjSum.mp h3)
         have h6 := Finset.mem_product.mp (Finset.inr_mem_disjSum.mp h4)
-        exact hmn ((Finset.mem_singleton.mp h5.1).symm.trans (Finset.mem_singleton.mp h6.1))
+        exact hmn ((Finset.mem_singleton.mp h5.1).symm.trans
+          (Finset.mem_singleton.mp h6.1))).mono subset_rfl le_rfl (by simp)
   have herr := norm_stepProduct_sub_le U (fun n ↦ (hU n).mem_unitaryGroup)
     (fun k ↦ addZeros X A (ψ k 0)) (η := Real.exp (-ℓ)) (fun n ↦ by
       have h2 := hUx n (ψ n) (hψ n)
