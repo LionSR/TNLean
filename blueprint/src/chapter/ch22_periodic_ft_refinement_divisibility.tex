@@ -1718,48 +1718,27 @@ a common linear family. The reason is a dimension count in the positive cone.
     $B$ is $2$-refinable.
 \end{proof}
 
-\begin{remark}
-    Lemmas~\ref{lem:periodic_qubit_refinement},
-    \ref{lem:periodic_single_block_subspace_product_expansion},
-    \ref{lem:periodic_quartic_and_reducible_quintic_root_rank},
-    \ref{lem:periodic_refinement_unital_root},
-    \ref{lem:periodic_refinement_irreducible_unital_transfer},
-    \ref{lem:periodic_refinement_projected_semigroup}, and
-    \ref{lem:periodic_refinement_null_family}, together with
-    Theorem~\ref{thm:periodic_quartic_refinement_equivalence} and
-    Corollary~\ref{cor:periodic_multiblock_quartic_and_reducible_quintic_refinement},
-    establish the converse (and for all single- and multi-block targets of
-    bond dimension $D\le 4$, the full unconditional equivalence) of
-    \cite[Theorem~4.1]{DeLasCuevas2017Irreducible} across all qubit targets,
-    all faithful $D\le 4$ targets, all reducible faithful quintic roots, all
-    faithful multi-block roots of arbitrary bond dimension whose irreducible
-    blocks each have dimension at most four (showing that block-mixing
-    irreducibility of the root in
-    Lemma~\ref{lem:periodic_multiblock_dim_six_obstruction} is essential), and
-    explicit structural classes in higher dimension.
-    In the opposite direction,
-    Lemmas~\ref{lem:periodic_anticommuting_second_order_perturbation},
-    \ref{lem:periodic_multiblock_trace_rigidity_counterexample},
-    \ref{lem:periodic_nilpotent_deletion_positivity_obstruction},
-    \ref{lem:periodic_primitive_self_loop_rank_reduction},
-    \ref{lem:periodic_nonfaithful_qutrit_obstruction}, and
-    \ref{lem:periodic_multiblock_dim_six_obstruction} record the quadratic
-    obstruction to tangent deformations, the failure of trace-preservation
-    rigidity for multi-block targets, the failure of positivity under nilpotent
-    zero-eigenspace deletion, the persistence of rank-reducing alternative
-    roots for primitive unequal-reset families, the necessity of faithfulness
-    for supplied-root rank bounds at $D=3$, and the minimal multi-block
-    irreducible-form-II supplied-root rank drop at $D=6$. The
-    underlying channel-root rank bounds, irreducible-power rigidity theorems,
-    sparse positive-marginal couplings, connected word-space and orthogonal
-    noise decompositions, isolated- and coupled-corner perturbations, and
-    positive-pencil boundary reductions are formalized in the companion
-    quantum-channel blueprint~\cite{QICLean2026Blueprint}. The unrestricted
-    singular nonunital root-selection problem now remains open strictly for
-    irreducible channel roots at bond dimension $D\ge 4$ outside the
-    $(d-1,1)$-compressed class and for multi-block roots containing an
-    irreducible block of dimension at least four; see
-    \cite{gap:dccsp17_root_kraus_rank_thm41}.
+\begin{remark}[Bounding a root and selecting a root]
+    The converse of \cite[Theorem~4.1]{DeLasCuevas2017Irreducible} needs one root
+    with at most $d$ Kraus operators. The positive results fall into two groups.
+    Either \emph{every} root is bounded, as for invertible, irreducible unital and
+    small-dimensional targets, where $\mathcal F\mapsto\mathcal F^p$ cannot lower
+    the Choi rank; or a root is \emph{selected}, as in
+    Lemmas~\ref{lem:periodic_refinement_projected_semigroup}
+    and~\ref{lem:periodic_refinement_null_family}. The first route has a definite
+    limit: Lemma~\ref{lem:periodic_multiblock_dim_six_obstruction} gives an
+    eight-letter target in irreducible form~II with a root of rank nine, so a
+    bound for every root cannot hold beyond physical dimension seven. In all the
+    examples above in which the rank drops, another root of small rank exists.
+
+    Selection cannot proceed by discarding the action on the generalized zero
+    eigenspace, which may destroy positivity
+    (Lemma~\ref{lem:periodic_nilpotent_deletion_positivity_obstruction}), nor by
+    following an arbitrary tangent direction, since a solution of the linearized
+    equation may be obstructed at second order
+    (Lemma~\ref{lem:periodic_anticommuting_second_order_perturbation}). Whether a
+    bounded root always exists is open for $d\ge5$;
+    see~\cite{gap:dccsp17_root_kraus_rank_thm41}.
 \end{remark}
 
 \begin{lemma}[Arbitrarily large divisibility orders without a positive square root]
@@ -2192,6 +2171,19 @@ a common linear family. The reason is a dimension count in the positive cone.
         =\rho. \notag
     \end{align}
 \end{proof}
+
+The results on small dimension rest on one property of the Kraus span
+$S\subseteq\MN{D}$ of a root. The ranks of $\mathcal F$ and $\mathcal F^p$ are
+$\dim S$ and $\dim S^p$, so one wants $\dim S\le\dim S^p$. This inequality for the
+irreducible blocks of a root does not imply it for their direct sum. The remedy is
+to ask for more: every subspace $K\subseteq S$, not only $S$, should have at least
+as many dimensions after being multiplied by $p-1$ further factors of $S$ in all
+positions. This relative property passes to direct sums by induction on the number
+of blocks (Lemma~\ref{lem:periodic_multiblock_word_expansion_lifting}). For one
+irreducible block it follows once some power $S^q$ contains an invertible matrix
+and the finitely many powers $p\le q$ have been checked
+(Lemma~\ref{lem:periodic_word_expansion_criteria}). The dimension enters only
+through the lists of spaces of singular matrices for which an invertible matrix must be found in $S^2$ or $S^3$.
 
 \begin{definition}[Linearized word expansion and word-expanding subspaces]
     \label{def:periodic_word_expand_and_has_word_expansion}

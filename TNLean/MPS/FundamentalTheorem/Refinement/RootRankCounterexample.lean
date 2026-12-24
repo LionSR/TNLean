@@ -531,7 +531,7 @@ open CyclicResetCounterexample in
 square root of Kraus rank ten. That root has no nine-term Kraus
 representation. This refutes the universal supplied-root bound, not the
 existential root-selection claim in arXiv:1708.00029, Theorem 4.1,
-lines 812--818. See `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+lines 812--818. -/
 theorem supplied_root_rank_counterexample :
     Nonempty (IsIrreducibleForm square) ∧
       (∃ m, IsPeriodic m square) ∧

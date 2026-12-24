@@ -126,7 +126,7 @@ Without faithfulness, a qutrit channel can strictly decrease Choi rank upon squa
 `rootChannel` has Choi rank `4 > 3 = choiRank (rootChannel ^ 2)`, proving faithfulness is necessary
 at `D = 3` (whereas `D ≤ 2` holds unconditionally). Because `rootChannel ^ 2` is idempotent, the
 minimal three-letter target tensor is nevertheless `2`-refinable via itself. Source context:
-arXiv:1708.00029, Theorem 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+arXiv:1708.00029, Theorem 4.1. -/
 theorem nonFaithful_qutrit_supplied_root_obstruction :
     let F := NonFaithfulQutritObstruction.rootChannel
     let B := NonFaithfulQutritObstruction.targetTensor
@@ -505,7 +505,7 @@ Choi rank `9` whose square has Choi rank `8` and splits into two period-two irre
 blocks of dimension `3`, tightening the single-block `D = 7` supplied-root obstruction to `D = 6`
 for multi-block irreducible-form-II targets. Replacing the `2 → 2` depolarizing branch by a unitary
 yields an alternative channel root of Choi rank `6 ≤ 8`, proving `2`-refinability. Source context:
-arXiv:1708.00029, Theorem 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+arXiv:1708.00029, Theorem 4.1. -/
 theorem multiBlock_dim_six_supplied_root_obstruction :
     let F := MultiBlockDimSixObstruction.rootChannel
     let B := MultiBlockDimSixObstruction.targetTensor

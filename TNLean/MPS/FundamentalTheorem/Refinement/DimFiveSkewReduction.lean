@@ -95,8 +95,7 @@ private lemma leftMultOfBasis_mulVec {d q n : ℕ}
 /-- At a minimal dimension-five counterexample (`dim(S ^ q) = n ≥ 5`, `dim(S ^ (q + 1)) = 4`),
 any matrix representation `Φ : S → M_{4 × n}(ℂ)` of left multiplication `S × S ^ q → S ^ (q + 1)`
 in bases `bM` of `S ^ q` and `bT` of `S ^ (q + 1)` satisfies `IsRowBorderedSkewThreeRect`.
-Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem isRowBorderedSkewThreeRect_leftMult_of_pow_four {d q n : ℕ}
     {S : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ)} (hd : 2 ≤ d) (hq : 1 ≤ q)
     (hIrr : ∀ W : Submodule ℂ (Fin d → ℂ),
@@ -228,8 +227,7 @@ private def borderProj {V : Type*} [AddCommGroup V] [Module ℂ V] {n : ℕ} (hn
 /-- At a minimal dimension-five counterexample (`dim(S ^ q) ≥ 5`, `dim(S ^ (q + 1)) = 4`), the
 left-multiplication reduction to `IsRowBorderedSkewThreeRect` yields a subspace `S₁ ≤ S` of
 dimension at least `2` and a nonzero matrix `C₀` such that `X * Y ∈ ℂ ∙ C₀` for all `X ∈ S₁`
-and `Y ∈ S ^ q`. Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+and `Y ∈ S ^ q`. Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem exists_rank_one_left_subspace_of_pow_four {d q : ℕ}
     {S : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ)} (hd : 2 ≤ d) (hq : 1 ≤ q)
     (hIrr : ∀ W : Submodule ℂ (Fin d → ℂ),
@@ -311,7 +309,7 @@ applying the `IsRowBorderedSkewThreeRect` reduction to `Sᵀ` yields a surjectiv
 `projR : S → ℂ³` and a projection `π : S ^ (q + 1) → ℂ³` such that for every `Z ∈ S`, all three
 columns `![projR Z 1, -projR Z 0, 0]`, `![projR Z 2, 0, projR Z 0]`, `![0, projR Z 2, projR Z 1]`
 are realized as `π (Y * Z)` for elements `Y ∈ S ^ q`. Source context: arXiv:1708.00029,
-Theorem 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Theorem 4.1. -/
 theorem exists_skew_three_col_proj_of_pow_four {d q : ℕ}
     {S : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ)} (hd : 2 ≤ d) (hq : 1 ≤ q)
     (hIrr : ∀ W : Submodule ℂ (Fin d → ℂ),

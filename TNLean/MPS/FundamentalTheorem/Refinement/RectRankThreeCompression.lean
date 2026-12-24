@@ -55,28 +55,24 @@ namespace Matrix
 
 /-- Rectangular `(a, b)`-compression of a subspace `S ≤ M_{m × n}(ℂ)`: there exist subspaces
 `V ≤ ℂⁿ` of dimension `a` and `W ≤ ℂᵐ` of dimension `b` such that `M *ᵥ v ∈ W` for all
-`M ∈ S` and `v ∈ V`. Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+`M ∈ S` and `v ∈ V`. Source context: arXiv:1708.00029, Theorem 4.1. -/
 abbrev IsRectCompressed {m n : ℕ} (S : Submodule ℂ (Matrix (Fin m) (Fin n) ℂ)) (a b : ℕ) : Prop :=
   ∃ (V : Submodule ℂ (Fin n → ℂ)) (W : Submodule ℂ (Fin m → ℂ)),
     finrank ℂ V = a ∧ finrank ℂ W = b ∧ ∀ M ∈ S, ∀ v ∈ V, M *ᵥ v ∈ W
 
 /-- The `m × n` rectangular matrix `diag(1, 1, 1, 0, …)` with ones on the first three diagonal
-entries and zeros elsewhere. Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+entries and zeros elsewhere. Source context: arXiv:1708.00029, Theorem 4.1. -/
 abbrev diag3Mat (m n : ℕ) : Matrix (Fin m) (Fin n) ℂ :=
   Matrix.of fun i j => if (i : ℕ) = (j : ℕ) ∧ (i : ℕ) < 3 then (1 : ℂ) else 0
 
 /-- Left-right matrix multiplication linear map `M ↦ P * M * Q` on `M_{m × n}(ℂ)`.
-Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source context: arXiv:1708.00029, Theorem 4.1. -/
 abbrev lrMap {m n : ℕ} (P : Matrix (Fin m) (Fin m) ℂ) (Q : Matrix (Fin n) (Fin n) ℂ) :
     Matrix (Fin m) (Fin n) ℂ →ₗ[ℂ] Matrix (Fin m) (Fin n) ℂ :=
   ⟨⟨fun M => P * M * Q, fun _ _ => by simp [Matrix.mul_add, Matrix.add_mul]⟩, fun _ _ => by simp⟩
 
 /-- Every `4 × 4` minor of a rank-`≤ 3` rectangular complex matrix vanishes.
-Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem submatrix_four_det_eq_zero_of_rank_le_three_rect {m n : ℕ}
     {M : Matrix (Fin m) (Fin n) ℂ} (hRank : finrank ℂ (range M.mulVecLin) ≤ 3)
     (r : Fin 4 → Fin m) (c : Fin 4 → Fin n) : (M.submatrix r c).det = 0 := by
@@ -99,7 +95,7 @@ private def dotAnn {k : ℕ} (U : Submodule ℂ (Fin k → ℂ)) : Submodule ℂ
 
 /-- Rectangular transpose duality for compression: if `S ≤ M_{m × n}(ℂ)` is `(a, b)`-compressed,
 then its transpose `Sᵀ ≤ M_{n × m}(ℂ)` is `(m - b, n - a)`-compressed. Source context:
-arXiv:1708.00029, Theorem 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+arXiv:1708.00029, Theorem 4.1. -/
 theorem compressed_transpose_rect {m n a b : ℕ} {S : Submodule ℂ (Matrix (Fin m) (Fin n) ℂ)}
     {V : Submodule ℂ (Fin n → ℂ)} {W : Submodule ℂ (Fin m → ℂ)}
     (hV : finrank ℂ V = a) (hW : finrank ℂ W = b) (hComp : ∀ M ∈ S, ∀ v ∈ V, M *ᵥ v ∈ W) :
@@ -200,8 +196,7 @@ private theorem compressed_codim_two_of_blocks {m n : ℕ} (hm : 5 ≤ m) (hn : 
 /-! ## Section 2: `3 + (d - 3)` block-diagonal conjugation and basis normalizations -/
 
 /-- The `3 + (d - 3)` block-diagonal embedding `diag(T, I_{d - 3}) ∈ M_d(ℂ)` for `3 ≤ d`.
-Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source context: arXiv:1708.00029, Theorem 4.1. -/
 def blockDiag3Id {d : ℕ} (hd : 3 ≤ d) (T : Matrix (Fin 3) (Fin 3) ℂ) :
     Matrix (Fin d) (Fin d) ℂ :=
   (Matrix.fromBlocks T 0 0 (1 : Matrix (Fin (d - 3)) (Fin (d - 3)) ℂ)).submatrix
@@ -209,8 +204,7 @@ def blockDiag3Id {d : ℕ} (hd : 3 ≤ d) (T : Matrix (Fin 3) (Fin 3) ℂ) :
     (finSumFinEquiv.trans (finCongr (by omega))).symm
 
 /-- `blockDiag3Id` preserves inverse pairs: if `A * B = 1`, then
-`blockDiag3Id hd A * blockDiag3Id hd B = 1`. Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+`blockDiag3Id hd A * blockDiag3Id hd B = 1`. Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem blockDiag3Id_mul_inv {d : ℕ} (hd : 3 ≤ d) {A B : Matrix (Fin 3) (Fin 3) ℂ}
     (hAB : A * B = 1) : blockDiag3Id hd A * blockDiag3Id hd B = 1 := by
   rw [blockDiag3Id, blockDiag3Id,
@@ -218,7 +212,7 @@ theorem blockDiag3Id_mul_inv {d : ℕ} (hd : 3 ≤ d) {A B : Matrix (Fin 3) (Fin
   simp [Matrix.fromBlocks_multiply, hAB, Matrix.fromBlocks_one]
 
 /-- Block-diagonal `3 + (d - 3)` conjugation preserves `diag3Mat m n`. Source context:
-arXiv:1708.00029, Theorem 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+arXiv:1708.00029, Theorem 4.1. -/
 theorem blockDiag3Id_conj_diag3 {m n : ℕ} (hm : 3 ≤ m) (hn : 3 ≤ n)
     {T Tinv : Matrix (Fin 3) (Fin 3) ℂ} (hTiT : Tinv * T = 1) :
     blockDiag3Id hm Tinv * diag3Mat m n * blockDiag3Id hn T = diag3Mat m n := by
@@ -253,8 +247,7 @@ private lemma blockDiag3Id_conj_blocks {m n : ℕ} (hm : 3 ≤ m) (hn : 3 ≤ n)
   simp
 
 /-- Action of `blockDiag3Id` conjugation on the upper-right block (`i < 3`, `3 ≤ j`).
-Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem blockDiag3Id_conj_lt_ge {m n : ℕ} (hm : 3 ≤ m) (hn : 3 ≤ n)
     (T1 T2 : Matrix (Fin 3) (Fin 3) ℂ) (B : Matrix (Fin m) (Fin n) ℂ)
     {i : Fin m} {j : Fin n} (hi : (i : ℕ) < 3) (hj : 3 ≤ (j : ℕ)) :
@@ -271,8 +264,7 @@ theorem blockDiag3Id_conj_lt_ge {m n : ℕ} (hm : 3 ≤ m) (hn : 3 ≤ n)
     show (⟨3 + (j.val - 3), by omega⟩ : Fin n) = j from Fin.ext (by dsimp; omega)]
 
 /-- Action of `blockDiag3Id` conjugation on the lower-left block (`3 ≤ i`, `j < 3`).
-Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem blockDiag3Id_conj_ge_lt {m n : ℕ} (hm : 3 ≤ m) (hn : 3 ≤ n)
     (T1 T2 : Matrix (Fin 3) (Fin 3) ℂ) (B : Matrix (Fin m) (Fin n) ℂ)
     {i : Fin m} {j : Fin n} (hi : 3 ≤ (i : ℕ)) (hj : (j : ℕ) < 3) :
@@ -294,8 +286,7 @@ private lemma fin3_mul_one {A B : Matrix (Fin 3) (Fin 3) ℂ}
   ext i j; simpa [Matrix.mul_apply, Matrix.one_apply, Fin.sum_univ_three] using h i j
 
 /-- Every nonzero vector `a : Fin 3 → ℂ` can be sent to `e₀` by an invertible `3 × 3` matrix.
-Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem exists_unit_fin_three_map_zero {a : Fin 3 → ℂ} (ha : a ≠ 0) :
     ∃ T Tinv : Matrix (Fin 3) (Fin 3) ℂ,
       T * Tinv = 1 ∧ Tinv * T = 1 ∧ Tinv *ᵥ a = Pi.single 0 1 := by
@@ -325,8 +316,7 @@ theorem exists_unit_fin_three_map_zero {a : Fin 3 → ℂ} (ha : a ≠ 0) :
 
 /-- For any nonzero `u : Fin 2 → ℂ`, there is a block-diagonal `1 ⊕ GL₂(ℂ)` matrix `T` fixing
 `e₀` (in both row `0` and column `0`) whose second column is `![0, u 0, u 1]`, so
-`Tinv *ᵥ ![0, u 0, u 1] = e₁`. Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+`Tinv *ᵥ ![0, u 0, u 1] = e₁`. Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem exists_unit_fin_three_fix_zero_col1 {u : Fin 2 → ℂ} (hu : u ≠ 0) :
     ∃ T Tinv : Matrix (Fin 3) (Fin 3) ℂ,
       T * Tinv = 1 ∧ Tinv * T = 1 ∧ T 0 1 = 0 ∧ T 0 2 = 0 ∧ Tinv 0 0 = 1 ∧
@@ -368,8 +358,7 @@ private def v3BlkRect {m n : ℕ} (hm : 5 ≤ m) (hn : 5 ≤ n) :
   ⟨⟨fun B a b => B ⟨3 + a.val, by omega⟩ ⟨b.val, by omega⟩, fun _ _ => rfl⟩, fun _ _ => rfl⟩
 
 /-- Pulling back `(a, b)`-compression along an invertible left-right equivalence `M ↦ P * M * Q`.
-Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem isRectCompressed_of_map_lrMap {m n a b : ℕ}
     {S : Submodule ℂ (Matrix (Fin m) (Fin n) ℂ)}
     {P Pinv : Matrix (Fin m) (Fin m) ℂ} {Q Qinv : Matrix (Fin n) (Fin n) ℂ}
@@ -388,8 +377,7 @@ theorem isRectCompressed_of_map_lrMap {m n a b : ℕ}
         Matrix.one_mul]⟩⟩
 
 /-- An invertible left-right equivalence `M ↦ P * M * Q` preserves trivial right and left common
-kernels, rank bounds, and subspace dimension. Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+kernels, rank bounds, and subspace dimension. Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem map_lrMap_kernel_rank_finrank {m n k : ℕ}
     {S : Submodule ℂ (Matrix (Fin m) (Fin n) ℂ)}
     {P Pinv : Matrix (Fin m) (Fin m) ℂ} {Q Qinv : Matrix (Fin n) (Fin n) ℂ}
@@ -771,8 +759,7 @@ private theorem rank_le_three_compressed_of_u_rank_le_one {m n : ℕ} (hm : 5 �
 
 /-- **Rectangular rank-`≤ 3` compression (`m ≥ 5`, `n ≥ 5`).** Every kernel-free complex subspace
 `S ≤ M_{m × n}(ℂ)` whose elements all have rank at most `3` is either `(n - 2, 1)`-compressed or
-`(n - 1, 2)`-compressed. Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+`(n - 1, 2)`-compressed. Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem rank_le_three_compressed_rect {m n : ℕ} (hm : 5 ≤ m) (hn : 5 ≤ n)
     (S : Submodule ℂ (Matrix (Fin m) (Fin n) ℂ))
     (hNoR : ∀ x : Fin n → ℂ, (∀ M ∈ S, M *ᵥ x = 0) → x = 0)
@@ -869,8 +856,7 @@ theorem rank_le_three_compressed_rect {m n : ℕ} (hm : 5 ≤ m) (hn : 5 ≤ n)
 
 /-- **Square rank-`≤ 3` compression (`d ≥ 5`).** Every kernel-free complex subspace `S ≤ M_d(ℂ)`
 whose elements all have rank at most `3` is either `(d - 2, 1)`-compressed or its transpose is
-`(d - 2, 1)`-compressed. Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+`(d - 2, 1)`-compressed. Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem allSingular_rank_le_three_compressed_codim_two_or_transpose {d : ℕ} (hd : 5 ≤ d)
     (S : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ))
     (hNoR : ∀ x : Fin d → ℂ, (∀ M ∈ S, M *ᵥ x = 0) → x = 0)

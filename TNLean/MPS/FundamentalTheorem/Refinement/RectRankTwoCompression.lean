@@ -50,8 +50,7 @@ namespace Matrix
 
 /-- Every complex subspace of rank-`≤ 1` linear maps `U →ₗ[ℂ] W` between finite-dimensional complex
 vector spaces has either a common 1-dimensional range `ℂ ∙ a` or a common codimension-1 kernel
-`V ≤ U` (`finrank ℂ V = finrank ℂ U - 1`). Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+`V ≤ U` (`finrank ℂ V = finrank ℂ U - 1`). Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem rank_le_one_dichotomy_linearMap {U W : Type*}
     [AddCommGroup U] [Module ℂ U] [FiniteDimensional ℂ U]
     [AddCommGroup W] [Module ℂ W] [FiniteDimensional ℂ W]
@@ -118,8 +117,7 @@ theorem rank_le_one_dichotomy_linearMap {U W : Type*}
 
 /-- **Rectangular rank-`≤ 1` dichotomy.** Every complex subspace `S ≤ M_{p × q}(ℂ)` of rank-`≤ 1`
 matrices has either a common 1-dimensional column space `ℂ ∙ a` or a common codimension-1 right
-kernel `V ≤ ℂ^q` (`finrank ℂ V = q - 1`). Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+kernel `V ≤ ℂ^q` (`finrank ℂ V = q - 1`). Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem rank_le_one_dichotomy_rect {p q : ℕ} (S : Submodule ℂ (Matrix (Fin p) (Fin q) ℂ))
     (hRank : ∀ M ∈ S, finrank ℂ (range M.mulVecLin) ≤ 1) :
     (∃ a : Fin p → ℂ, a ≠ 0 ∧ ∀ M ∈ S, range M.mulVecLin ≤ ℂ ∙ a) ∨
@@ -160,8 +158,7 @@ private theorem isUnit_of_isCompl_cols_gen {d r s : ℕ} (hrs : r + s = d)
 
 /-- **Rectangular left-right diagonal normal form.** Any matrix `A ∈ M_{m × n}(ℂ)` of rank `r`
 satisfies `P * A * Q = diag(1, …, 1, 0, …, 0)` (`r` ones) for invertible `P ∈ M_m(ℂ)` and
-`Q ∈ M_n(ℂ)`. Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+`Q ∈ M_n(ℂ)`. Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem exists_units_mul_eq_diag_rect {m n r : ℕ} {A : Matrix (Fin m) (Fin n) ℂ}
     (hRank : finrank ℂ (range A.mulVecLin) = r) :
     ∃ (P : Matrix (Fin m) (Fin m) ℂ) (Q : Matrix (Fin n) (Fin n) ℂ),
@@ -234,8 +231,7 @@ theorem exists_units_mul_eq_diag_rect {m n r : ℕ} {A : Matrix (Fin m) (Fin n) 
     ← Matrix.mul_assoc, hP₀iP₀, Matrix.one_mul]
 
 /-- Left-right normal form `diag(1, 1, 0, …)` for a rank-2 matrix in `M_{m × n}(ℂ)`.
-Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem exists_units_mul_eq_diag11_rect {m n : ℕ} {A : Matrix (Fin m) (Fin n) ℂ}
     (hRank : finrank ℂ (range A.mulVecLin) = 2) :
     ∃ (P : Matrix (Fin m) (Fin m) ℂ) (Q : Matrix (Fin n) (Fin n) ℂ),
@@ -245,8 +241,7 @@ theorem exists_units_mul_eq_diag11_rect {m n : ℕ} {A : Matrix (Fin m) (Fin n) 
   exists_units_mul_eq_diag_rect hRank
 
 /-- Every `3 × 3` minor of a rank-`≤ 2` rectangular complex matrix vanishes.
-Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem submatrix_three_det_eq_zero_of_rank_le_two_rect {m n : ℕ} {M : Matrix (Fin m) (Fin n) ℂ}
     (hRank : finrank ℂ (range M.mulVecLin) ≤ 2) (r : Fin 3 → Fin m) (c : Fin 3 → Fin n) :
     (M.submatrix r c).det = 0 := by
@@ -267,8 +262,7 @@ theorem submatrix_three_det_eq_zero_of_rank_le_two_rect {m n : ℕ} {M : Matrix 
 /-! ## Section 3: Rectangular rank-`≤ 2` `(n - 1, 1)`-compression (`m ≥ 3`, `n ≥ 4`) -/
 
 /-- A rectangular complex matrix whose `2 × 2` minors all vanish has rank at most `1`.
-Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem finrank_range_le_one_of_two_minor {p q : ℕ} {M : Matrix (Fin p) (Fin q) ℂ}
     (hMin : ∀ i₁ i₂ : Fin p, ∀ j₁ j₂ : Fin q,
       M i₁ j₁ * M i₂ j₂ - M i₁ j₂ * M i₂ j₁ = 0) :
@@ -745,8 +739,7 @@ private theorem rank_le_two_diag11_rect_finish {m n : ℕ} (hm : 3 ≤ m) (hn : 
 /-- **Rectangular rank-`≤ 2` `(n - 1, 1)`-compression (`m ≥ 3`, `n ≥ 4`).** Every kernel-free
 complex subspace `S ≤ M_{m × n}(ℂ)` whose elements all have rank at most `2` is
 `(n - 1, 1)`-compressed: there exist `V ≤ ℂ^n` of dimension `n - 1` and `W ≤ ℂ^m` of dimension `1`
-with `M *ᵥ v ∈ W` for all `M ∈ S` and `v ∈ V`. Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+with `M *ᵥ v ∈ W` for all `M ∈ S` and `v ∈ V`. Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem rank_le_two_compressed_pred_one_rect {m n : ℕ} (hm : 3 ≤ m) (hn : 4 ≤ n)
     (S : Submodule ℂ (Matrix (Fin m) (Fin n) ℂ))
     (hNoR : ∀ x : Fin n → ℂ, (∀ M ∈ S, M *ᵥ x = 0) → x = 0)
@@ -817,8 +810,7 @@ theorem rank_le_two_compressed_pred_one_rect {m n : ℕ} (hm : 3 ≤ m) (hn : 4 
 
 /-- **Arbitrary-dimension square rank-`≤ 2` `(d - 1, 1)`-compression (`d ≥ 4`).** Every kernel-free
 complex subspace `S ≤ M_d(ℂ)` whose elements all have rank at most `2` is `(d - 1, 1)`-compressed.
-Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem allSingular_rank_le_two_compressed_pred_one {d : ℕ} (hd : 4 ≤ d)
     (S : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ))
     (hNoR : ∀ x : Fin d → ℂ, (∀ M ∈ S, M *ᵥ x = 0) → x = 0)

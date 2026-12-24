@@ -163,8 +163,7 @@ private lemma exists_b12_of_codimTwoStd_a12_zero {S₂ : Submodule ℂ (Matrix (
 
 /-- Normalization for quintic `dim â(S) = 2`: a composition of shear and `GL_3(ℂ) ⊕ I_2`
 conjugations sends any `CodimTwoStd` subspace `S ≤ M_5(ℂ)` with `dim â(S) = 2` into
-`QuinticDimTwoStd`. Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+`QuinticDimTwoStd`. Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem exists_conj_quintic_dim_ahat_two_std
     {S : Submodule ℂ (Matrix (Fin 5) (Fin 5) ℂ)}
     (hStd : CodimTwoStd (m := 3) S) (hDim2 : finrank ℂ (S.map (c2ahatLM 3)) = 2) :
@@ -524,8 +523,8 @@ private lemma quintic_dim_arith {b wK wS k : ℕ} (hWSge3 : 3 ≤ wS)
         omega
 
 /-- Step-3 expansion for quintic dimension-2 `â` subspaces (`S ≤ M_5(ℂ)` in `QuinticDimTwoStd`):
-`dim K ≤ dim (wordExpand S K 3)` for every `K ≤ S`. Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+`dim K ≤ dim (wordExpand S K 3)` for every `K ≤ S`.
+Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem finrank_le_wordExpand_three_of_quinticDimTwoStd
     {S : Submodule ℂ (Matrix (Fin 5) (Fin 5) ℂ)}
     (hIrred : ∀ U : Submodule ℂ (Fin 5 → ℂ),

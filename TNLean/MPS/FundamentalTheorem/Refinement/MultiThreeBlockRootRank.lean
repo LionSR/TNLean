@@ -440,7 +440,7 @@ private theorem compressed_similarity_std {m : ℕ} (hm : 2 ≤ m) {S : Submodul
       congrFun hcol i.castSucc
 
 /-- **Invertible square for irreducible `(d - 1, 1)`-compressed subspaces (`d ≥ 3`).**
-Source: arXiv:1708.00029, Thm. 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source: arXiv:1708.00029, Thm. 4.1. -/
 theorem exists_isUnit_mem_sq_of_compressed_pred_one {d : ℕ} (hd : 3 ≤ d)
     (S : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ))
     (hIrr : ∀ U : Submodule ℂ (Fin d → ℂ),
@@ -455,7 +455,7 @@ theorem exists_isUnit_mem_sq_of_compressed_pred_one {d : ℕ} (hd : 3 ≤ d)
   exact ⟨G₀, hG₀, by simpa using hGu.map c.symm.toRingHom⟩
 
 /-- **Subspace-product expansion for irreducible `(d - 1, 1)`-compressed subspaces (`d ≥ 3`).**
-Source: arXiv:1708.00029, Thm. 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source: arXiv:1708.00029, Thm. 4.1. -/
 theorem finrank_le_finrank_mul_add_mul_of_compressed_pred_one {d : ℕ} (hd : 3 ≤ d)
     (S : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ))
     (hIrr : ∀ U : Submodule ℂ (Fin d → ℂ),

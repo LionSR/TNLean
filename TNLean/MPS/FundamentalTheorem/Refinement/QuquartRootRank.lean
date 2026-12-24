@@ -33,8 +33,7 @@ with target physical dimension `d ≥ 5` and bond dimension `D ≥ 5` remain ope
 
 ## Source reference
 
-- `arXiv:1708.00029`, Theorem 4.1, lines 715--818;
-  `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
+- `arXiv:1708.00029`, Theorem 4.1, lines 715--818.
 -/
 
 @[expose] public section
@@ -159,7 +158,7 @@ private lemma finrank_map_mulLeft_eq_one_of_pow_four {d q : ℕ}
 subspace `S ≤ M_d(ℂ)` (`d ∈ ℕ`) with `5 ≤ finrank ℂ S` satisfies `5 ≤ finrank ℂ (S ^ p)` for
 every `p > 0`. Proved via `Matrix.rank_le_three_four_by_ge_five_classification` applied to left
 and right multiplication at the minimal counterexample. Source context: arXiv:1708.00029,
-Theorem 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Theorem 4.1. -/
 theorem five_le_finrank_pow_of_irreducible {d : ℕ}
     (S : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ))
     (hIrr : ∀ W : Submodule ℂ (Fin d → ℂ),
@@ -332,8 +331,7 @@ namespace Channel
 /-- **Arbitrary-`D` faithful-power channel root-rank bound for target Choi rank `≤ 4`.**
 Every channel `F` on `M_D(ℂ)` (`D ∈ ℕ`) whose `p`-th power (`p > 0`) fixes a positive-definite
 matrix and satisfies `choiRank (F ^ p) ≤ 4` obeys `choiRank F ≤ choiRank (F ^ p)`.
-Source context: arXiv:1708.00029, Theorem 4.1, lines 812--818;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source context: arXiv:1708.00029, Theorem 4.1, lines 812--818. -/
 theorem choiRank_le_pow_of_faithful_pow_target_choiRank_le_four {D p : ℕ}
     {F : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)} (hF : IsChannel F) (hp : 0 < p)
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef) (hFix : (F ^ p) ρ = ρ)
@@ -365,7 +363,7 @@ theorem choiRank_le_pow_of_faithful_pow_target_choiRank_le_four {D p : ℕ}
 /-- **Arbitrary-`D` faithful channel root-rank bound for target Choi rank `≤ 4`.**
 Every faithful channel `F` on `M_D(ℂ)` (`D ∈ ℕ`) with `choiRank (F ^ p) ≤ 4` (`p > 0`)
 satisfies `choiRank F ≤ choiRank (F ^ p)`. Source context: arXiv:1708.00029, Theorem 4.1,
-lines 812--818; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+lines 812--818. -/
 theorem choiRank_le_pow_of_faithful_target_choiRank_le_four {D p : ℕ}
     {F : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)} (hF : IsChannel F) (hp : 0 < p)
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef) (hFix : F ρ = ρ)
@@ -382,8 +380,7 @@ namespace MPSTensor
 /-- **Unconditional Theorem 4.1 converse for faithful tensors with transfer Choi rank `≤ 4`
 (arbitrary `D`).** Channel `p`-divisibility implies `p`-refinability for every faithful tensor
 `B : MPSTensor d D` whose transfer map has Choi rank at most `4`. Source context:
-arXiv:1708.00029, Theorem 4.1, lines 812--818;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+arXiv:1708.00029, Theorem 4.1, lines 812--818. -/
 theorem isPRefinable_of_isPDivisibleChannel_of_faithful_of_choiRank_le_four
     {d D p : ℕ} (B : MPSTensor d D) (hp : 0 < p)
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef) (hFix : Kraus.mapLM B ρ = ρ)
@@ -395,8 +392,7 @@ theorem isPRefinable_of_isPDivisibleChannel_of_faithful_of_choiRank_le_four
       (hpow ▸ hFix) (hpow ▸ hChoi))
 
 /-- **Unconditional Theorem 4.1 converse for all faithful ququart (`d ≤ 4`) tensors across
-arbitrary bond dimension `D`.** Source context: arXiv:1708.00029, Theorem 4.1, lines 812--818;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+arbitrary bond dimension `D`.** Source context: arXiv:1708.00029, Theorem 4.1, lines 812--818. -/
 theorem isPRefinable_of_isPDivisibleChannel_of_faithful_of_physDim_le_four
     {d D p : ℕ} (hd : d ≤ 4) (B : MPSTensor d D) (hp : 0 < p)
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef) (hFix : Kraus.mapLM B ρ = ρ)
@@ -406,7 +402,7 @@ theorem isPRefinable_of_isPDivisibleChannel_of_faithful_of_physDim_le_four
 
 /-- **Unconditional Theorem 4.1 equivalence for single-block periodic ququart (`d ≤ 4`) tensors
 across all bond dimensions `D ∈ ℕ`.** Source context: arXiv:1708.00029, Theorem 4.1,
-lines 715--818; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+lines 715--818. -/
 theorem isPDivisibleChannel_iff_isPRefinable_of_isPeriodic_of_physDim_le_four
     {d D m p : ℕ} (hd : d ≤ 4) (B : MPSTensor d D) (hPer : IsPeriodic m B) (hp : 0 < p) :
     IsPDivisibleChannel (Kraus.mapLM B) p ↔ IsPRefinable B p := by
@@ -416,7 +412,7 @@ theorem isPDivisibleChannel_iff_isPRefinable_of_isPeriodic_of_physDim_le_four
 
 /-- **Unconditional Theorem 4.1 equivalence for single-block irreducible-form-II ququart (`d ≤ 4`)
 tensors across all bond dimensions `D ∈ ℕ`.** Source context: arXiv:1708.00029, Theorem 4.1,
-lines 715--818; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+lines 715--818. -/
 theorem isPDivisibleChannel_iff_isPRefinable_of_isIrreducibleFormIIBlock_of_physDim_le_four
     {d D p : ℕ} (hd : d ≤ 4) (B : MPSTensor d D) (hB : IsIrreducibleFormIIBlock B)
     (hp : 0 < p) :
@@ -426,7 +422,7 @@ theorem isPDivisibleChannel_iff_isPRefinable_of_isIrreducibleFormIIBlock_of_phys
 
 /-- **Unconditional multi-block Theorem 4.1 equivalence for all unit-weight periodic ququart
 (`d ≤ 4`) block sums across arbitrary bond dimensions.** Source context: arXiv:1708.00029,
-Theorem 4.1, lines 715--818; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Theorem 4.1, lines 715--818. -/
 theorem isPDivisibleChannel_iff_isPRefinable_toTensorFromBlocks_of_physDim_le_four
     {d r p : ℕ} {dim : Fin r → ℕ} (hd : d ≤ 4)
     (B : (k : Fin r) → MPSTensor d (dim k)) (μ : Fin r → ℂ) (hμ : ∀ k, ‖μ k‖ = 1)
@@ -442,7 +438,7 @@ theorem isPDivisibleChannel_iff_isPRefinable_toTensorFromBlocks_of_physDim_le_fo
 set_option linter.style.longLine false in
 /-- **Unconditional multi-block Theorem 4.1 equivalence for all unit-weight irreducible-form-II
 ququart (`d ≤ 4`) block sums across arbitrary bond dimensions.** Source context: arXiv:1708.00029,
-Theorem 4.1, lines 715--818; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Theorem 4.1, lines 715--818. -/
 theorem
     isPDivisibleChannel_iff_isPRefinable_toTensorFromBlocks_of_isIrreducibleFormIIBlock_of_physDim_le_four
     {d r p : ℕ} {dim : Fin r → ℕ} (hd : d ≤ 4)

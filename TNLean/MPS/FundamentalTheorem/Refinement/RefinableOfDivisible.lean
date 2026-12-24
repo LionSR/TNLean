@@ -236,7 +236,6 @@ Consequently channel divisibility gives refinement for every tensor of bond
 dimension two, including singular and reducible transfer maps. This proves
 the bond-dimension-two case of arXiv:1708.00029, Theorem 4.1, converse.
 The general higher-dimensional singular selection problem remains open;
-see `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
 
 open scoped Matrix BigOperators

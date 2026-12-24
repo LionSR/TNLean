@@ -431,8 +431,8 @@ private lemma finrank_le_wordExpand_three_of_a_zero_of_f_ne_zero {m : ℕ} (hm :
     omega
 
 /-- Step-3 expansion for `a ≡ 0` codimension-2 subspaces (`m ≥ 3`):
-`dim K ≤ dim (wordExpand S K 3)` for every `K ≤ S`. Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+`dim K ≤ dim (wordExpand S K 3)` for every `K ≤ S`.
+Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem finrank_le_wordExpand_three_of_codimTwoStd_a_zero {m : ℕ} (hm : 3 ≤ m)
     {S : Submodule ℂ (Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ)}
     (hIrred : ∀ U : Submodule ℂ (Fin (m + 2) → ℂ),

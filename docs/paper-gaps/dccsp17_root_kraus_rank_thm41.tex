@@ -370,6 +370,12 @@ $\mathcal E=e^{t\mathcal L}\circ\mathcal P$, where the idempotent channel
 $\mathcal P$ commutes with the semigroup; the root is
 $e^{t\mathcal L/p}\circ\mathcal P$.
 
+A reset between two sectors can be replaced by a sparse coupling: a prescribed
+positive output $A$ at a faithful input state and a prescribed trace effect $B$ of
+the same total mass are realized by $\operatorname{rank}A+\operatorname{rank}B-1$
+Kraus operators (\leanid{Matrix.exists_kraus_state_effect_coupling}). This gives
+the alternative roots in the examples above.
+
 \section{The mechanism of the case analysis, and its limit}
 \label{sec:dccsp17_mechanism}
 
@@ -472,8 +478,22 @@ $T=\mathcal F^*$ and $h=H^*(I)$ the equation at $I$ reads
 $\sum_{k<p}T^kh=0$, so $(\mathcal E^*-I)h=0$, $h=cI$, and $pc=0$
 (\leanid{MPSTensor.trace_eq_zero_of_root_power_linearization_eq_zero}).
 
-If enough of these directions integrate to exact roots, a root of small rank
-exists:
+Trace preservation uses irreducibility: the identity channel on $M_2(\C)$ is a
+two-block irreducible form with unit weights, and for
+$K=\left(\begin{smallmatrix}0&2\\1/2&0\end{smallmatrix}\right)$ the map
+$X\mapsto KXK^\dagger$ is a completely positive square root that does not
+preserve the trace
+(\leanid{MPSTensor.multiBlock_root_trace_rigidity_counterexample}).
+
+A solution of the linearized equation need not give a root. For $p=2$,
+\begin{align}
+  (\mathcal F+tH)^2&=\mathcal E+t^2H^2
+  \qquad\text{if }\mathcal F H+H\mathcal F=0,
+  \label{eq:dccsp17_root_tangent_second_order}
+\end{align}
+so a linear deformation is exact only if $H^2=0$
+(\leanid{MPSTensor.channel_sq_add_smul_of_anticommute}). If enough of the
+directions do integrate to exact roots, a root of small rank exists:
 
 \medskip\noindent\emph{Let $\mathcal V$ be a real vector space of Hermitian
 perturbations supported on $S$ such that $(\mathcal F+H)^p=\mathcal E$ and

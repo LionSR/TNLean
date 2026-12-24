@@ -39,8 +39,7 @@ namespace Matrix
 /-- Polynomial identities for a `4 × n` (`n ≥ 4`) rank-`≤ 3` subspace containing
 `diag(1, 1, 1, 0)`: for every `B ∈ L` and column `b ≥ 3`, the `(3, b)` entry vanishes, the
 border dot product `v(B) · u_b(B)` vanishes, and the cubic `v(B) X(B) u_b(B)` vanishes.
-Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem diag3_block_identities_four_rect {n : ℕ} (hn : 4 ≤ n)
     {L : Submodule ℂ (Matrix (Fin 4) (Fin n) ℂ)}
     (hE₃ : (Matrix.of fun (i : Fin 4) (j : Fin n) =>
@@ -77,8 +76,7 @@ theorem diag3_block_identities_four_rect {n : ℕ} (hn : 4 ≤ n)
 
 /-- If `X ∈ M_3(ℂ)` satisfies `X * Kᵢ = Kᵢ * Xᵀ` for two linearly independent `3 × 3`
 skew-symmetric matrices `K₁, K₂`, then `X` is a scalar multiple of the identity matrix.
-Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem skew_intertwine_pair_eq_smul_one {K₁ K₂ X : Matrix (Fin 3) (Fin 3) ℂ}
     (hK₁ : K₁ᵀ = -K₁) (hK₂ : K₂ᵀ = -K₂)
     (hInd : ∀ α β : ℂ, α • K₁ + β • K₂ = 0 → α = 0 ∧ β = 0)
@@ -303,8 +301,7 @@ private lemma skew_intertwine_of_ker_v {n : ℕ} (hn : 4 ≤ n)
 
 /-- Elimination of the `dim v(L) = 3` branch when `5 ≤ finrank ℂ L`: if `diag(1, 1, 1, 0) ∈ L`
 and `L ≤ M_{4 × n}(ℂ)` (`n ≥ 5`) has trivial right kernel, rank `≤ 3`, and surjective border row
-`v : L → ℂ³`, then `finrank ℂ L ≤ 4`. Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+`v : L → ℂ³`, then `finrank ℂ L ≤ 4`. Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem rank_le_three_four_by_ge_five_dim_v_three_false {n : ℕ} (hn : 5 ≤ n)
     (L : Submodule ℂ (Matrix (Fin 4) (Fin n) ℂ))
     (hE₃ : (Matrix.of fun (i : Fin 4) (j : Fin n) =>
