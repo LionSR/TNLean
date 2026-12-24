@@ -16,6 +16,8 @@ import TNLean.MPS.Symmetry.PeriodicRay.PositiveRayExpectations
 import TNLean.MPS.Symmetry.GroundPath.InjectiveTracePreservingGauge
 import TNLean.MPS.Symmetry.GappedPath.PreparedPolarGappedPath
 import QICLean.Channel.Determinant.Bound
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Kraus.Transfer
 
 /-!
 # Clustering of an injective matrix product state between two balls of the ring
