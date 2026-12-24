@@ -1,0 +1,293 @@
+\section{Adiabatic preparation of filtered states}
+\label{sec:peps_adiabatic_preparation}
+
+This section proves the resource bounds of Ge, Molnár and Cirac
+\cite{Ge2016Rapid}: a filtered product of Bell pairs with $N$ filters is
+prepared up to the error $\varepsilon$ by a circuit with
+$O(N\,\mathrm{polylog}(N/\varepsilon))$ gates and, under a stronger gap
+hypothesis, depth $O(\mathrm{polylog}(N/\varepsilon))$. The filters are switched
+on one after the other by an adiabatic evolution with the nearby terms of the
+parent Hamiltonian. The notation is that of
+Definition~\ref{def:peps_filtered_bell_parent}; $\Omega$ is now the normalized
+common zero vector of the constraints $P_e$, $0\le P_e\le1$, and
+$\Phi=Q\Omega/\|Q\Omega\|$. In every bound $\log(N/\varepsilon)$ is read as
+$1+\log(N/\varepsilon)$; the choices made where the source is not explicit are
+collected in~\cite{gap:gmc15_preparation_resources}.
+
+\begin{definition}[Interpolated filters and stages]
+    \label{def:peps_adiabatic_stages}
+    \lean{TNLean.PEPS.CommutingFilters.IsBounded,
+        TNLean.PEPS.CommutingFilters.interpolate,
+        TNLean.PEPS.CommutingFilters.prefixStage,
+        TNLean.PEPS.CommutingFilters.onFilters,
+        TNLean.PEPS.CommutingFilters.stagePath,
+        TNLean.PEPS.CommutingFilters.localizedHamiltonian,
+        TNLean.PEPS.CommutingFilters.filteredState}
+    \leanok
+    \uses{def:peps_filtered_bell_parent}
+    Suppose $q_0\le Q_i\le1$ with $q_0>0$. For $u\in[0,1]^N$ replace $Q_i$ by
+    $(1-u_i)+u_iQ_i$ and let $G^{(u)}$ be the parent Hamiltonian of the new
+    filters. For a set $s$ of filters write $G^{(s)}$ for the case $u=1_s$. In the
+    $n$-th stage, \cite[Eqs.~(8), (9), (12)]{Ge2016Rapid}, the filters before $n$
+    are on, those after $n$ are off, and $u_n=f(s)$ with a function $f$ of Gevrey
+    class $1+\alpha$ whose derivatives vanish at $0$ and $1$. The localized
+    Hamiltonian of the stage \cite[Eq.~(7)]{Ge2016Rapid} is the sum of the terms
+    $G_e$ at distance less than $\rho$ from the support of $Q_n$.
+\end{definition}
+
+\begin{definition}[Bounded and polynomial geometry]
+    \label{def:peps_adiabatic_geometry}
+    \lean{TNLean.PEPS.CommutingFilters.BoundedGeometry,
+        TNLean.PEPS.CommutingFilters.PolynomialGeometry}
+    \leanok
+    \uses{def:peps_filtered_bell_parent}
+    The sites are the vertices of a graph. The geometry is bounded by $\kappa$ if
+    every constraint touches between $1$ and $\kappa$ filters, every filter
+    touches at most $\kappa$ constraints, the support of every $G_e$ has at most
+    $\kappa$ sites and diameter at most $\kappa$, and every site lies in at most
+    $\kappa$ of these supports. It is polynomial of dimension $D$ if balls of
+    radius $r$ have at most $\kappa(r+1)^D$ sites, every filter acts on at most
+    $\kappa$ sites and every site is in the support of at most $\kappa$ filters.
+\end{definition}
+
+\begin{lemma}[The gap along a stage]
+    \label{lem:peps_adiabatic_stage_gap}
+    \lean{TNLean.PEPS.CommutingFilters.quadratic_gap_interpolate,
+        TNLean.PEPS.CommutingFilters.exists_isGappedGevreyPath_stagePath}
+    \leanok
+    \uses{def:peps_adiabatic_stages}
+    If the parent Hamiltonian at the beginning of a stage has a one-dimensional
+    kernel and the gap $\delta$, then along the whole stage it has a
+    one-dimensional kernel and the gap $q_0^2\delta$. The path is of Gevrey class
+    $1+\alpha$, with constants that depend only on $\alpha$, $q_0$ and a bound for
+    the terms that touch the changing filter. This is the section on relaxations
+    of the gap assumption in the Supplemental Material of~\cite{Ge2016Rapid}.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Write the Hamiltonian as $F+R(t)NR(t)$, where $F$ collects the terms that do
+    not touch $Q_n$ and $R(t)=((1-t)+tQ_n)^{-1}\ge1$ commutes with $F$. Then
+    $F+R(t)NR(t)\ge q_0^2R(t)(F+N)R(t)$, and an expanding congruence keeps the gap
+    \cite[``The gap under an expanding congruence'']{QICLean2026Blueprint}. The bounds on
+    the derivatives are those of an interpolated inverse.
+\end{proof}
+
+\begin{theorem}[Error of the localized adiabatic algorithm]
+    \label{thm:peps_adiabatic_error}
+    \lean{TNLean.PEPS.CommutingFilters.exists_adiabatic_preparation,
+        TNLean.PEPS.CommutingFilters.exists_bell_preparation}
+    \leanok
+    \uses{def:peps_adiabatic_stages, def:peps_adiabatic_geometry}
+    For $\alpha,q_0,\delta>0$ and $\kappa$ there are $C,\chi>0$ such that the
+    following holds for every geometry bounded by $\kappa$ and $N\ge1$ filters
+    with $q_0\le Q_i\le1$, if the parent Hamiltonians of the first $n$ filters
+    have the gap $\delta$ for $0\le n<N$. Let $0<\varepsilon\le1$,
+    $\tau=C\log^{1+\alpha}(N/\varepsilon)$ and
+    $\rho=\chi\log^{1+\alpha}(N/\varepsilon)$. The $N$ successive evolutions with
+    runtime $\tau$ and the localized Hamiltonians with radius $\rho$ carry
+    $\Omega$ to $\Phi$ up to a phase and the error $\varepsilon$. For Bell pairs
+    the case $n=0$ of the gap hypothesis holds with gap $1$. This is the content
+    of \cite[Eqs.~(7)--(12)]{Ge2016Rapid}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:peps_adiabatic_stage_gap, thm:peps_filtered_local_cancellation}
+    By Lemma~\ref{lem:peps_adiabatic_stage_gap} the adiabatic theorem for Gevrey
+    paths \cite[``Adiabatic theorem with almost exponential error
+    decay'']{QICLean2026Blueprint} applies to each stage with the full Hamiltonian and gives the error
+    $\varepsilon/(2N)$. The full Hamiltonian is frustration free, and by
+    Theorem~\ref{thm:peps_filtered_local_cancellation} its ground vector at the
+    beginning of a stage is annihilated by every term. The localization
+    theorem \cite[``Localization of a local change'']{QICLean2026Blueprint}
+    then replaces it by the localized Hamiltonian with another error
+    $\varepsilon/(2N)$. The errors of the $N$ unitary evolutions add up.
+\end{proof}
+
+\begin{definition}[Preparation by a circuit]
+    \label{def:peps_prepared_within}
+    \lean{TNLean.PEPS.CommutingFilters.IsPreparedWithin}
+    \leanok
+    A vector $\varphi$ is prepared from $\varphi_0$ within the error $\varepsilon$
+    with $a$ ancilla qubits, depth $T$ and $K$ gates if a circuit of these
+    resources, with arbitrary unitaries on pairs of sites as gates and one-site
+    unitaries at no cost, maps $\varphi_0\otimes|0\cdots0\rangle$ to
+    $e^{i\theta}\varphi\otimes|0\cdots0\rangle$ up to a vector of norm at most
+    $\varepsilon$, for some real $\theta$.
+\end{definition}
+
+\begin{theorem}[Gate count]
+    \label{thm:peps_preparation_gate_count}
+    \lean{TNLean.PEPS.CommutingFilters.exists_preparation_gateCount,
+        TNLean.PEPS.CommutingFilters.exists_bell_preparation_gateCount}
+    \leanok
+    \uses{def:peps_prepared_within, def:peps_adiabatic_geometry}
+    For $0<q_0\le1$, $\delta>0$, $\kappa$, $D$ and $d$ there are $C$ and $k$ such
+    that, for sites of dimension at most $d$ in a polynomial geometry bounded by
+    $\kappa$, for $N\ge1$ filters with $q_0\le Q_i\le1$ and $0<\varepsilon\le1$,
+    the vector $\Phi$ is prepared from $\Omega$ within $\varepsilon$ by a circuit
+    with at most $CN\log^k(N/\varepsilon)$ gates and ancilla qubits, if the parent
+    Hamiltonians of the first $n$ filters have the gap $\delta$ for $0\le n<N$.
+    This is \cite[Eq.~(1)]{Ge2016Rapid}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:peps_adiabatic_error}
+    Fix $\alpha=1$. In Theorem~\ref{thm:peps_adiabatic_error} the runtime and the
+    radius are polynomial in $\log(N/\varepsilon)$, and so is the number of terms
+    of each localized Hamiltonian, since balls grow polynomially. The truncated
+    power series of the propagator, dilated on ancilla qubits
+    \cite[``Polylogarithmic cost'']{QICLean2026Blueprint}, simulates one stage within $\varepsilon/(2N)$ with polylogarithmically many gates on the
+    region of the stage and its own ancillas. The errors add up.
+\end{proof}
+
+\begin{theorem}[Depth]
+    \label{thm:peps_preparation_depth}
+    \lean{TNLean.PEPS.CommutingFilters.conflictGraph_colorable,
+        TNLean.PEPS.CommutingFilters.exists_preparation_depth,
+        TNLean.PEPS.CommutingFilters.exists_bell_preparation_depth}
+    \leanok
+    \uses{def:peps_prepared_within, def:peps_adiabatic_geometry}
+    Suppose in Theorem~\ref{thm:peps_preparation_gate_count} that $G^{(s)}$ has the
+    gap $\delta$ for every set $s$ of filters. Then the circuit can be chosen with
+    depth at most $C\log^k(N/\varepsilon)$ as well. This is
+    \cite[Eq.~(2)]{Ge2016Rapid}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:peps_preparation_gate_count}
+    Join two filters if the regions of their stages meet. The degree of this
+    graph is polynomial in $\log(N/\varepsilon)$, so it has a colouring with
+    polylogarithmically many colours. Order the filters by colour. Stages of one
+    colour act on disjoint regions and are carried out in parallel. The gap
+    hypothesis for all sets $s$ covers the new order.
+\end{proof}
+
+\begin{theorem}[Injective PEPS]
+    \label{thm:peps_injective_preparation}
+    \lean{TNLean.PEPS.VertexBell.constraints,
+        TNLean.PEPS.VertexBell.constraints_kernel_eq_span,
+        TNLean.PEPS.VertexBell.isGapped_sum,
+        TNLean.PEPS.VertexBell.filters,
+        TNLean.PEPS.VertexBell.embedding_filteredState,
+        TNLean.PEPS.VertexBell.boundedGeometry,
+        TNLean.PEPS.VertexBell.polynomialGeometry,
+        TNLean.PEPS.VertexBell.exists_preparation_gateCount,
+        TNLean.PEPS.VertexBell.exists_preparation_depth}
+    \leanok
+    \uses{thm:peps_polar_representation, def:peps_prepared_within}
+    Let the balls of a graph with $N\ge1$ vertices satisfy
+    $|B_r(v)|\le\kappa(r+1)^D$, and let $A$ be an injective PEPS tensor on it with
+    positive bond dimensions and physical dimension $d$. Let the filters be the
+    normalized polar factors $Q_v/(1+\|Q_v\|)\ge q_0$. The product
+    $\bigotimes_vU_v$ of the polar isometries maps $\Phi$ to the normalized PEPS
+    vector. If the parent Hamiltonians of the first $n$ vertices, in some order,
+    have the gap $\delta$ for $1\le n<N$, then $\Phi$ is prepared from the product
+    of Bell pairs within $\varepsilon$ with
+    $O(N\,\mathrm{polylog}(N/\varepsilon))$ gates; if those of all nonempty sets
+    of vertices have the gap $\delta$, the depth is
+    $O(\mathrm{polylog}(N/\varepsilon))$. The constants depend only on $q_0$,
+    $\delta$, $\kappa$, $D$ and $d$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:peps_preparation_gate_count, thm:peps_preparation_depth}
+    The virtual registers at a vertex form one site, of dimension at most $d$ by
+    Theorem~\ref{thm:peps_site_polar}. The constraints are the Bell constraints
+    of the edges and act on two sites each. They commute, so without filters the
+    gap is $1$. The degree of the graph is at most $\kappa2^D$, which bounds the
+    geometry, and the two theorems apply.
+\end{proof}
+
+\begin{theorem}[Gibbs states of commuting Hamiltonians]
+    \label{thm:peps_gibbs_preparation}
+    \lean{TNLean.PEPS.Gibbs.systemMarginal,
+        TNLean.PEPS.Gibbs.filters,
+        TNLean.PEPS.Gibbs.filters_isBounded,
+        TNLean.PEPS.Gibbs.systemMarginal_filteredState,
+        TNLean.PEPS.Gibbs.exists_preparation_gateCount,
+        TNLean.PEPS.Gibbs.exists_preparation_depth}
+    \leanok
+    \uses{def:peps_gibbs_purification, def:peps_prepared_within,
+        def:peps_adiabatic_geometry}
+    Let $H=\sum_{i=1}^Nh_i$, $N\ge1$, with commuting Hermitian terms on systems of
+    dimension $d$, $\|h_i\|\le1$, and $\beta\ge0$. Suppose that the system and
+    ancilla registers, with the Bell pairs as constraints and the supports of the
+    $h_i$ as those of the filters, form a polynomial geometry of dimension $D$
+    bounded by $\kappa$. The filters $e^{-\beta(h_i+\|h_i\|)/2}$ on the system registers
+    satisfy $e^{-\beta}\le Q_i\le1$, and the marginal of $\Phi$ on the system is
+    $\rho_\beta(H)$. Under the gap hypotheses of
+    Theorems~\ref{thm:peps_preparation_gate_count}
+    and~\ref{thm:peps_preparation_depth} for $1\le n<N$, respectively for all
+    nonempty $s$, this purification of $\rho_\beta(H)$ is prepared from the
+    product of Bell pairs with the resources stated there.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:peps_preparation_gate_count, thm:peps_preparation_depth,
+        thm:peps_gibbs_commuting}
+    The amplitudes of $Q\Omega$ are a multiple of the matrix entries of
+    $e^{-\beta H'/2}$, $H'=\sum(h_i+\|h_i\|)$, so its marginal is a multiple of
+    $e^{-\beta H'}$. The shift does not change the normalized Gibbs state.
+\end{proof}
+
+\begin{theorem}[High temperature]
+    \label{thm:peps_gibbs_high_temperature}
+    \lean{TNLean.PEPS.CommutingFilters.parentTerm_eq,
+        TNLean.PEPS.CommutingFilters.isGapped_parent_of_exp,
+        TNLean.PEPS.Gibbs.exists_isGapped,
+        TNLean.PEPS.Gibbs.exists_preparation_highTemperature}
+    \leanok
+    \uses{thm:peps_gibbs_preparation}
+    For $\kappa$, $D$ and $d$ there is $\beta_0>0$ such that for
+    $0\le\beta\le\beta_0$ all $G^{(s)}$ of
+    Theorem~\ref{thm:peps_gibbs_preparation} have the gap $1/2$. For these $\beta$
+    the purification of $\rho_\beta(H)$ is therefore prepared with
+    $O(N\,\mathrm{polylog}(N/\varepsilon))$ gates and depth
+    $O(\mathrm{polylog}(N/\varepsilon))$ without a gap hypothesis. The existence of
+    such a $\beta_0$ is stated in a footnote of~\cite{Ge2016Rapid}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:peps_preparation_depth}
+    Put $t=\beta/2$. In $e^{tH}P_ee^{-2tH}P_ee^{tH}$ the terms $h_i$ that do not
+    touch $e$ cancel, and so do multiples of the identity, which leaves
+    $D_eP_eR_e^2P_eD_e$ with the subproduct $R_e=D_e^{-1}$ of the filters that
+    touch $e$. Since $R_e\le1$, this is at most $D_eP_eD_e=G_e$, and both operators
+    have the same kernel. The sum of the former operators has the gap $1/2$ for
+    small $t$, also for terms that do not commute
+    \cite[``Gap at high temperature'']{QICLean2026Blueprint}.
+\end{proof}
+
+\begin{lemma}[Reversible Markov generators]
+    \label{lem:peps_markov_parent}
+    \lean{TNLean.PEPS.MarkovGenerator.DetailedBalance,
+        TNLean.PEPS.MarkovGenerator.hamiltonian,
+        TNLean.PEPS.MarkovGenerator.hamiltonian_isHermitian,
+        TNLean.PEPS.MarkovGenerator.hamiltonian_charpoly,
+        TNLean.PEPS.MarkovGenerator.hamiltonian_mulVec_groundVector,
+        TNLean.PEPS.MarkovGenerator.hamiltonian_posSemidef}
+    \leanok
+    Let $H$ be a real function on a finite set and $S$ a real matrix with
+    $S_{ij}e^{-\beta H_j}=S_{ji}e^{-\beta H_i}$. Then
+    $G=-e^{\beta H/2}Se^{-\beta H/2}$ is Hermitian and has the characteristic
+    polynomial of $-S$. If the columns of $S$ add up to zero, $G$ annihilates
+    $\sum_ie^{-\beta H_i/2}|i\rangle$, and if the off-diagonal entries of $S$ are
+    also nonnegative, $G\ge0$. This is the observation of \cite{Ge2016Rapid} on
+    continuous-time Monte Carlo algorithms.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Detailed balance makes
+    $e^{\beta H_i/2}S_{ij}e^{-\beta H_j/2}$ symmetric, and $G$ is similar to
+    $-S$. For the last claim,
+    $\langle x,Gx\rangle=\frac12\sum_{ij}S_{ij}e^{-\beta H_j}(y_i-y_j)^2$ with
+    $y_i=e^{\beta H_i/2}x_i$.
+\end{proof}

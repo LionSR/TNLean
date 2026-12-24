@@ -1,0 +1,82 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\input{command}
+\title{Resource bounds for the preparation of injective PEPS and Gibbs states}
+\author{}
+\date{2026-12-24}
+\begin{document}
+\maketitle
+\gapnote{clarification}{resolved}
+
+\section{The source}
+
+Ge--Moln\'ar--Cirac,
+\href{https://arxiv.org/abs/1508.00570}{arXiv:1508.00570v2}, prepare
+$Q\Omega/\|Q\Omega\|$, $Q=\prod_\lambda Q_\lambda$, from a product $\Omega$ of
+Bell pairs. Under a uniform gap assumption they state a circuit with
+\begin{align}
+    T&=O(N\,\mathrm{polylog}(N/\varepsilon))\text{ gates},
+    \label{eq:gmcp_gates}\\
+    D&=O(\mathrm{polylog}(N/\varepsilon))\text{ depth},
+    \label{eq:gmcp_depth}
+\end{align}
+their Eqs.~(1) and~(2). This note lists how the formal statements read the
+points on which the text is not explicit.
+
+\section{Choices}
+
+\begin{enumerate}
+\item \emph{Logarithm.} For $N=\varepsilon=1$ the printed bounds are zero. They
+    are read with $1+\log(N/\varepsilon)$ in place of $\log(N/\varepsilon)$.
+\item \emph{Lattice.} The proof uses only that the filters and constraints have
+    bounded range and overlap and that balls grow polynomially. The constants
+    depend on the lattice through these bounds. For PEPS the bounds follow from
+    the growth of the balls.
+\item \emph{Gap.} For~(\ref{eq:gmcp_gates}) the gap is assumed for the parent
+    Hamiltonians of the first $n$ filters, $n<N$. For~(\ref{eq:gmcp_depth}) the
+    order of the filters depends on $N/\varepsilon$, and the gap is assumed for
+    all sets of filters, which is the uniform gap defined in the source. The gap
+    at the beginning of each stage suffices, by the relaxation in the
+    Supplemental Material.
+\item \emph{Normalization of the filters.} The source assumes
+    $q_0\le Q_\lambda\le1$. For a PEPS this is the hypothesis
+    $Q_v/(1+\|Q_v\|)\ge q_0$ on the polar factors. For Gibbs states with
+    $\|h_\lambda\|\le1$ the shift $h_\lambda\mapsto h_\lambda+\|h_\lambda\|$
+    gives $e^{-\beta}\le Q_\lambda\le1$ and leaves the state unchanged.
+\item \emph{Gates.} A gate is an arbitrary unitary on two sites. One-site
+    unitaries are free. The initial Bell pairs, one gate on each pair, are not
+    counted. The ancilla qubits of the simulation are counted and are returned to
+    $|0\cdots0\rangle$ up to the stated error.
+\item \emph{Local isometries.} For a PEPS the circuit prepares the filtered Bell
+    pairs. The product of the local polar isometries, which maps them to the PEPS
+    vector, is not part of the circuit, as in the source, where it is a choice of
+    local bases.
+\item \emph{Error.} The error is the norm distance up to a global phase. It
+    bounds the trace distance of the pure states.
+\end{enumerate}
+
+\section{What is not stated formally}
+
+The classical computation of the circuit is not modelled. In particular, the
+statement that the truncated high-temperature parent terms are computable in
+polynomial time has no formal counterpart; their number, supports and error have.
+The polynomial-time adiabatic preparation for non-commuting Hamiltonians at high
+temperature is a consequence that the source draws from the local approximation and
+the gap; the approximation and the gap are formalized, the resulting algorithm is
+not. The comparisons with the mixing times of classical Markov chains are not
+formalized.
+
+\section{Formal statements}
+
+The bounds are
+\path{TNLean.PEPS.CommutingFilters.exists_preparation_gateCount} and
+\path{TNLean.PEPS.CommutingFilters.exists_preparation_depth}. The two
+applications are the declarations of the same names in
+\path{TNLean.PEPS.VertexBell} and \path{TNLean.PEPS.Gibbs}, and
+\path{TNLean.PEPS.Gibbs.exists_preparation_highTemperature} has no gap
+hypothesis.
+
+\end{document}

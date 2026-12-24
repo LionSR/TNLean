@@ -18,7 +18,8 @@ filters, and the filters are ordered by a colouring of the graph of overlapping 
 As for the adiabatic runtime, `log(N/ε)` is replaced by `1 + log(N/ε)`. The error is in the norm of
 the state vector, up to a global phase; the error in trace distance is at most the same number. The
 constants depend only on the lower bound `q₀` of the filters, the gap `δ`, the geometry of the
-lattice and the bound `d` of the local dimensions.
+lattice and the bound `d` of the local dimensions. These readings of the source are recorded in
+`docs/paper-gaps/gmc15_preparation_resources.tex`.
 
 ## Main results
 
