@@ -1340,6 +1340,26 @@ out.
   `D` are unrestricted. The predicate does not say that `k` extends to an
   intertwiner on all bonds.
 
+#### `TNLean.PEPS.ClosureIntertwinersExtend`
+
+- **Declaration:**
+  `TNLean.PEPS.ClosureIntertwinersExtend (G : Type*) [Group G] (R : Finset (ZMod width × ZMod height)) : Prop`.
+- **Defined in:** `TNLean/PEPS/Injectivity/Entropy/TorusStripDensity.lean`.
+- **Meaning:** for any two pairs of commuting group elements, an intertwiner of
+  the two torus closures on the bonds outside `R` agrees outside `R` with an
+  intertwiner on all bonds.
+- **Source:** no source predicate. It is a device for the proof of
+  arXiv:1001.3807, Theorem 6.9, `Papers/1001.3807/paper_v3.tex:1931-1990`.
+- **Sanctioned bridges:**
+  `TNLean.PEPS.closureIntertwinersExtend_of_isSimplyConnected` (regions with
+  simply connected realization), `TNLean.PEPS.closureIntertwinersExtend_of_column`
+  and `TNLean.PEPS.closureIntertwinersExtend_of_row` (sets of sites in one column
+  or one row which miss a site of it), and the consequence
+  `TNLean.PEPS.IsGIsometric.exists_common_density_of_closureIntertwinersExtend`.
+- **Caveat:** the predicate quantifies over commuting closures only. It says
+  nothing about closures by noncommuting elements, and no converse to the
+  bridges is stated.
+
 #### `TNLean.PEPS.IsIntegerCellNear`
 
 - **Declaration:** `TNLean.PEPS.IsIntegerCellNear (q a : ℤ × ℤ) : Prop`.
