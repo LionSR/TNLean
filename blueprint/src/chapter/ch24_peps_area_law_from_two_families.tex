@@ -1,24 +1,5 @@
-\section{The area law from the two-family decomposition}
+\section{Safe rectangles as consequences of the area law}
 \label{sec:area_law_from_two_families}
-
-\begin{theorem}[Uniform area law from the two-family decomposition]
-    \label{thm:area_law_conditional_two_families}
-    \lean{TNLean.PEPS.AreaLaw.uniformAreaLaw_of_twoFamilies}
-    \leanok
-    \uses{def:area_law_two_family_decomposition,def:area_law_ground_entropy}
-    Suppose that every integer $R\ge0$ admits constants $D_0>2R+10$ and $C_{\rm tpl}\ge24$ satisfying the two-family decomposition of Definition~\ref{def:area_law_two_family_decomposition} (supplied by Theorem~\ref{thm:area_law_two_family_decomposition}).
-    Then for all integers $q\ge1$, $R\ge0$ and reals $J,\Delta>0$, there exists $C\ge0$ such that for every finite induced domain $\Lambda$, admissible Hamiltonian of range $R$ and interaction bound $J$ with unit ground vector $\Omega$ and global gap $\ge\Delta$, and cut $A\subseteq\Lambda$ (\cite[Theorem~1.1, Section~11]{OpenAI2026AreaLaw}),
-    \begin{align}
-        S_\Omega(A) & \le C|\partial_\Lambda A|.\notag
-    \end{align}
-\end{theorem}
-\begin{proof}
-    \leanok
-    \uses{thm:area_law_sublinear_collar,thm:area_law_conditional_collar_two_families}
-    Choosing $D_0>2R+10$ and $C_{\rm tpl}\ge24$ for $R$, Lemma~\ref{thm:area_law_sublinear_collar} establishes the sublinear collar bound at $(D_0,C_{\rm tpl})$, and Lemma~\ref{thm:area_law_conditional_collar_two_families} yields $S_\Omega(A)\le C|\partial_\Lambda A|$.
-\end{proof}
-
-\subsection{Safe rectangles as consequences of the area law}
 
 The uniform area law implies a linear entropy bound for safe rectangles, which together with the buffered-rectangle estimate yields the recurrence of~\cite[Proposition~3.3]{OpenAI2026AreaLaw} uniformly in the real clearance $d$.
 

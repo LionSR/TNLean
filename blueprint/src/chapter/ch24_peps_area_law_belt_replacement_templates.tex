@@ -78,30 +78,9 @@ in~\cite{gap:arealaw2d_belt_replacement_template_scope}.
     $C_B/2\ge16C_{\mathrm{tpl}}$ gives $(s_0,n)=(2u,\lceil C_Bu\rceil)$.
 \end{proof}
 
-\begin{lemma}[One scale constant for belt tiles and replacements]
-    \label{thm:area_law_belt_replacement_templates}
-    \lean{TNLean.PEPS.AreaLaw.Geometry.exists_belt_replacement_templates}
-    \leanok
-    \uses{thm:area_law_belt_templates,thm:area_law_replacement_templates}
-    For every $C_{\mathrm{tpl}}\ge1$, setting $C_B=32C_{\mathrm{tpl}}$ (before
-    $S_*$ and $k_0$) ensures that every belt tile and replacement meeting
-    $\mathbb Z^2$ has a template $T$ as in Lemmas~\ref{thm:area_law_belt_templates}
-    and~\ref{thm:area_law_replacement_templates} with $N_0\le8$ and
-    \begin{align}
-        n                            & \ge C_{\mathrm{tpl}}N_0(s_0+1), &
-        \operatorname{diam}_\infty T & \le n.
-        \label{eq:area_law_belt_replacement_template_bounds}
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:area_law_belt_templates,thm:area_law_replacement_templates}
-    Take $C_B=32C_{\mathrm{tpl}}$ in Lemmas~\ref{thm:area_law_belt_templates}
-    and~\ref{thm:area_law_replacement_templates}.
-\end{proof}
-
 \begin{lemma}[The dilation count is small]
     \label{thm:area_law_belt_replacement_scale_limit}
-    \lean{TNLean.PEPS.AreaLaw.Geometry.eventually_beltReplacementScaleLimit}
+    \lean{TNLean.PEPS.AreaLaw.Geometry.beltReplacementScaleLimit_of_beltReplacementScaleThreshold_le}
     \leanok
     For any $C_B\in\mathbb R$ and $\varepsilon>0$, all sufficiently large $u$
     satisfy, with $\lceil x\rceil_+=\max\{0,\lceil x\rceil\}$,

@@ -92,19 +92,20 @@ The proof uses the two ordered families of tiles, restricts their
 partition to the physical sites without changing the order, and bounds
 the residual entropy by its cardinality times $\log q$.
 
-The collar bound is an explicit hypothesis of this intermediate result.
-Consequently, the conditional estimates are stated separately from
-Lemma~3.2 and Proposition~3.4 under their original model and spectral-gap
-hypotheses. The removal of this premise is described below.
+The collar bound is an explicit hypothesis of this intermediate result,
+which is stated on finite integer domains. The removal of this premise is
+described below.
 
 \section{Completion of the source statement}
 
-The conditional cell estimate has also been transferred to the original
+The cell estimate transfers from the integer domain to the original
 square-grid coordinates. Relabeling sites and translating the grid origin
 by $-(1,1)$ preserve the same ground vector, full-system gap, physical
 regions, and closed-cell separation.
 
-The conditional deduction uses a uniform reset at a single scale.
+The deduction of Proposition~3.4 uses the state only through the cell
+estimate and the reset, and is stated for every family of unit vectors with
+these two estimates. It rests on a uniform reset at a single scale.
 Fix the geometric ratios $a',d$, a cell-count bound $N$, and $p>0$.
 The cell estimate and the original-gap reset determine constants
 $C_1,K,C_p$ before the system size, state, regions, and scale.
@@ -130,17 +131,11 @@ of scales is introduced. At the last scale, the cumulative set equals
 $X$, and monotonicity removes both paddings. The empty marked set and
 one-layer case are included.
 
-The resulting conditional theorem fixes $q\ge1$, $J\ge0$, $\Delta>0$
-and the collar hypothesis, and retains all the geometric and uniformity
-quantifiers of Proposition~3.4. The original unit ground vector and its
-full-system gap are unchanged throughout the deduction. It is a separate
-conditional theorem.
-
-The physical sublinear collar theorem now derives the collar bound from
+The physical sublinear collar theorem derives the collar bound from
 the original Hamiltonian and full-system gap assumptions for every
 $q\ge1$, $J\ge0$, $\Delta>0$, real clearance $D_0>2R+10$ and
 $C_{\rm tpl}\ge24$. Taking $R=1$, $D_0=13$ and $C_{\rm tpl}=24$ therefore
-supplies the exact premise of both conditional estimates. These constants
+supplies the exact premise of the cell estimate. These constants
 are fixed before every scale, grid, Hamiltonian, ground vector and region.
 Thus the deduction introduces neither an area-law hypothesis nor an
 independent information bound.

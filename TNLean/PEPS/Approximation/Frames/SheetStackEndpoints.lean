@@ -9,25 +9,17 @@ public import QICLean.Circuit.Party.Sheet.StackChange
 public import TNLean.PEPS.Approximation.Frames.SheetStack
 
 /-!
-# Initialization and reordering of the sheets
+# Reordering of the sheets, and the norm of their reference vector
 
 In the protocol of Proposition 7.1 of the polynomial-PEPS manuscript the memory holds the main
-sheet, the active auxiliary sheets, the frozen auxiliary sheets and the auxiliary copies of `Ω`
-not yet in use. Every copy of `Ω`, including the main copy at the root, is initialized privately
-at its future owner, so the initial vector is a pure product across parties
-(`06-geometry.tex`, lines 658–667). The reordering of the sheets, the identity change and the
-initial local operations hold for sheets of any type (`QuantumCircuit.Party`, the modules
-`Sheet/Stack`, `Sheet/StackChange` and `Sheet/Initialization`); this file reads them at the
-encoded frames, for the registers of a list of frames (`EncodedFrame.framesSystem`,
-`EncodedFrame.stackRef`).
+sheet, the active auxiliary sheets, the frozen auxiliary sheets and the auxiliary copies of `Ω` not
+yet in use. The reordering of the sheets holds for sheets of any type (`QuantumCircuit.Party`); this
+file reads it at the encoded frames, for the registers of a list of frames
+(`EncodedFrame.framesSystem`, `EncodedFrame.stackRef`).
 
 * **Reordering the sheets.** A permutation of the frames is a relabelling of the bases of every
   party that carries the reference vector of the frames, in the old order, to the reference
   vector in the new order (`EncodedFrame.exists_originalCircuit_stackRef_of_perm`).
-* **The initial local operations.** If each frame of a list is held entirely by one party and
-  the product of the norms of the reference vectors of the frames held by each party is one, one
-  local operation at every party prepares the reference vector of all frames
-  (`EncodedFrame.exists_originalCircuit_initial`).
 * **The norm of the reference vector.** If every frame satisfies the frame constraint at
   accuracy `ε`, the reference vector has norm at least one minus `ε` times the total number of
   holes (`EncodedFrame.one_sub_mul_le_norm_stackRef`). With at most `C L³` holes in total and
@@ -176,19 +168,6 @@ theorem one_sub_div_pow_le_norm_stackRef {Ω : EuclideanSpace ℂ (ι → Fin q)
   rw [hpow]
   have := mul_le_mul_of_nonneg_right hholes (inv_nonneg.2 (pow_nonneg hL'.le 60))
   linarith
-
-/-- **A bounded change of the sheets.** There is an original circuit from the registers of the
-frames `Fs`, followed by the idle system `W`, to those of `Fs'`, followed by `W`, that is a
-bounded change, in the sense of `QuantumCircuit.Party.OriginalCircuit.IsBoundedChange`, from the
-reference vector of `Fs` with idle vector `ξ` to that of `Fs'`. This is
-`QuantumCircuit.Party.HasBoundedChange` at the reference vectors `Ω_F` of the frames.
-
-Polynomial-PEPS manuscript, Proposition 7.1 `prop:protocol`, items 2 and 4,
-`06-geometry.tex`, lines 25–41, and lines 572–583. -/
-abbrev HasBoundedChange {W : Party → Type} [∀ p, Fintype (W p)] [∀ p, DecidableEq (W p)]
-    (Ω : EuclideanSpace ℂ (ι → Fin q)) (Fs Fs' : List (Frame pos q Party))
-    (ξ : EuclideanSpace ℂ (Config W)) (S : Set Party) (r K : ℕ) (ε : ℝ) : Prop :=
-  QuantumCircuit.Party.HasBoundedChange (fun F : Frame pos q Party ↦ F.regRef Ω) Fs Fs' ξ S r K ε
 
 /-- **A bounded change of the sheets with bounded pair sources.** There is an original circuit
 from the registers of the frames `Fs`, followed by the idle system `W`, to those of `Fs'`,

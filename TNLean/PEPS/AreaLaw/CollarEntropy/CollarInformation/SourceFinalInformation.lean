@@ -155,8 +155,8 @@ abbrev SourceFinalScaleMutualInformationAt (q R : ℕ)
         C * (S.n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))
 
 open Classical in
-/-- The actual physical collar information bound of
-`exists_sourceTarget_actual_mutualInformation_bound` at the named truncation
+/-- **Collar information before absorption.** The physical collar information obeys the scalar
+sharp bound, with one source witness and one label sequence, at the named truncation
 constant `Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)`, which depends only on
 `R, J, Δ, C_T`, and at any transport constants satisfying the finite-family transport bound.
 Source: `08-scanner.tex`, lines 868--911 and 936--941. -/
@@ -193,7 +193,7 @@ theorem sourceTarget_actual_mutualInformation_bound_explicit
   obtain ⟨b, rem, Cb, cU, cL, Cf, cR, Ci, _, _, _, _, _, _, _, _, hrem0, hrem, hlimU, hlimL,
     _, hpoints⟩ := hweights W hW hWupper hasmall
   let L := finalSharpScannerExponents.L S.n
-  let X := S.A.filter fun x ↦ x.val ∈ T; let β := fun _ : ↥Λ ↦ Fin q
+  let X := S.A.filter fun x ↦ x.val ∈ T
   let g := Δ / positiveNormalization 1 (Δ / 2) J; let w := (S.n : ℝ) ^ ((3 : ℝ) / 5)
   let Bsh := Ce * ((S.n : ℝ) * (L : ℝ) ^ (Exponents.boxError : ℝ) + S.n) + (S.n : ℝ) ^ (-247 : ℝ)
   let E := Entropy.typicalSet (ManyBody.regionState_isHermitian X Ωt).eigenvalues
@@ -201,11 +201,7 @@ theorem sourceTarget_actual_mutualInformation_bound_explicit
   let z := (ManyBody.regionState_isHermitian X Ωt).spectralRestrictionMass E
   have : NeZero E.card := NeZero.of_pos hd
   let d := E.card
-  let ΩX := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ (ManyBody.cutEquiv β X) Ωt
-  let ψ : ManyBody.ComplConfig β X × Fin d → ℂ := fun x ↦
-    compressedTypicalPureState ΩX E ((Finset.equivFin E).symm x.2, x.1)
-  let Sent := vonNeumannEntropy (Matrix.partialTraceLeft (Matrix.vecMulVec ψ (star ψ)))
-    (Matrix.posSemidef_vecMulVec_self_star ψ).partialTraceLeft.isHermitian
+  let Sent := typicalCutEntropy Ωt X E
   let a := W / (S.K : ℝ); let St := ManyBody.regionEntropy Ωt X; let c := w - Real.log z
   let Bpre := 2 * St + 2 * Bsh + 6 * (S.n : ℝ) * (S.D : ℝ) * Real.log q
   let σ := terminalPartition S (S.n * S.m)
@@ -253,42 +249,7 @@ theorem sourceTarget_actual_mutualInformation_bound_explicit
   refine two_information_le_sharpInformationBound (zero_lt_one.trans_le hW) hτ hδ hSt hc hBpre
     hlogd hSent (hpreBounds.2.2 (tree s p)).2 hgmax ?_ hMI
   simpa only [SharpTerminalComparisonBound, Sent, Gpre, a, d, z, gmax, gaps, gpre, near,
-    middleRegion, σ, tree, ΩX, ψ, β, X, add_assoc, sub_eq_add_neg] using hsharp τ hτ hτhalf
-
-
-open Classical in
-/-- The actual physical collar information obeys the scalar sharp bound
-using one source witness and label sequence. Fixed physical constants
-precede the source entropy coefficient, which precedes the size threshold.
-The label sequence precedes the weight; the replica limit is taken only
-after fixing that weight and the positive smoothing parameter. The original
-source geometry and entropy inputs remain explicit.
-Source: `08-scanner.tex`, lines 868--911 and 936--941. -/
-theorem exists_sourceTarget_actual_mutualInformation_bound
-    {q : ℕ} [NeZero q] (hq : 1 ≤ q) (R : ℕ)
-    {J Δ C_T C₁ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ)
-    (hC_T : 0 ≤ C_T) (hC₁ : 0 < C₁) (multiplicity : ℕ)
-    (hmultiplicity : 3 * (multiplicity : ℝ) ≤ C₁) (P : ℝ)
-    (hP : (Exponents.scannerNu : ℝ) ≤ P) :
-    ∃ Ctr Ctarget CB ct _Cent _eent _Cen _een C Cl : ℝ,
-      0 < Ctr ∧ 0 < Ctarget ∧ 0 < CB ∧ 0 < ct ∧ 1 ≤ C ∧ 0 ≤ Cl ∧
-      ∀ Ce : ℝ, 0 ≤ Ce → ∃ N : ℕ, 2 ≤ N ∧
-        SourceActualMutualInformationAt q R J Δ C_T C₁ Ctr Ctarget CB ct Ce multiplicity N := by
-  obtain ⟨ct, Cent, eent, Cen, een, hct, htransport⟩ := exists_finiteFamilyTransportBound
-  let Ctr := latticeTruncationRadiusConstant R J Δ (C_T + 1)
-  have hCtr : 0 < Ctr := latticeTruncationRadiusConstant_pos R hΔ (by positivity)
-  have hall := sourceTarget_actual_mutualInformation_bound_explicit hq R hJ hΔ hC_T hC₁
-    multiplicity hmultiplicity P hP htransport (Ctr := Ctr) rfl
-  have hcoeff := transport_coefficients_log_bound (NeZero.pos q) hCtr.le
-    (10 * (10 * (multiplicity : ℝ)) ^ (7 / 8 : ℝ) * |Cen|) een
-    (50 * (multiplicity : ℝ) * (2 : ℝ) ^ (1 / 8 : ℝ) * |Cen|) (een + 1 / 8)
-  exact ⟨Ctr, _, _, ct, Cent, eent, Cen, een,
-    actualChargeEnergyCoefficient q Ctr multiplicity Cen een, _, hCtr,
-    one_pos.trans_le (le_max_left _ _), statusMarginalBudgetConstant_pos q R hCtr.le, hct,
-    one_le_mul_of_one_le_of_one_le (by norm_num) hcoeff.1, hcoeff.2.1,
-    fun Ce hCe => ⟨_, two_le_sourceSelectedSharpEnergyThreshold _ _ _ _ _ _ _ _ _ _ _ _ _,
-      hall Ce hCe⟩⟩
-
+    middleRegion, σ, tree, X, add_assoc, sub_eq_add_neg] using hsharp τ hτ hτhalf
 
 /-- The explicit threshold of the final-scale source information: the paper-rate selected
 energy threshold, the final source-error threshold at `C₀ = 512 e (2 / g)` and the status
@@ -313,15 +274,9 @@ coefficient `finalSharpErrorConstant Ce √(2 / g) ((C_T + 1) log q) (log q)`
 noncomputable def sourceFinalInformationConstant (q : ℕ) (g C_T Ce : ℝ) : ℝ :=
   finalSharpErrorConstant Ce (Real.sqrt (2 / g)) ((C_T + 1) * Real.log q) (Real.log q)
 
-/-- The final-scale source information coefficient is positive. -/
-theorem sourceFinalInformationConstant_pos {q : ℕ} (hq : 1 ≤ q) (g : ℝ) {C_T Ce : ℝ}
-    (hC_T : 0 ≤ C_T) (hCe : 0 ≤ Ce) : 0 < sourceFinalInformationConstant q g C_T Ce := by
-  have hlq : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by exact_mod_cast hq)
-  exact finalSharpErrorConstant_pos hCe (mul_nonneg (by linarith) hlq) hlq
-
 open Classical in
-/-- The final-scale collar information bound of
-`exists_sourceTarget_finalScale_mutualInformation` at the named truncation
+/-- **Collar information at the final scales.** The original-state collar information is bounded
+by the power `62497/62500` of `n`, hence by `n^(1-ε)`, at the named truncation
 constant `Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)`, which depends only on
 `R, J, Δ, C_T`, and at any transport constants with `0 < ct` satisfying the finite-family
 transport bound. Source: `08-scanner.tex`, lines 868--941. -/
@@ -436,33 +391,6 @@ theorem sourceTarget_finalScale_mutualInformation_explicit
   have hscalar := hbound B St Bsh z t dlog hwindow.2.2.1 hwindow.2.2.2.1
     hwindow.2.1 hSt le_rfl hbudget htrace hdlog
   exact ⟨hMI.trans hscalar.1, hMI.trans hscalar.2⟩
-
-
-open Classical in
-/-- At the literal final scales, the same physical source has conditional
-original-state collar information bounded by the exact maximal error power
-and the paper's weaker sublinear power. The radius constant precedes the
-source entropy coefficient; the information coefficient and size threshold
-precede every physical instance. All original source geometry and entropy
-hypotheses remain explicit. The fixed-instance replica limit is already
-proved by the same-source information theorem and is not interchanged with
-the size estimate. Source: `08-scanner.tex`, lines 868--941. -/
-theorem exists_sourceTarget_finalScale_mutualInformation
-    {q : ℕ} [NeZero q] (hq : 1 ≤ q) (R : ℕ)
-    {J Δ C_T C₁ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ)
-    (hC_T : 0 ≤ C_T) (hC₁ : 0 < C₁) (multiplicity : ℕ)
-    (hmultiplicity : 3 * (multiplicity : ℝ) ≤ C₁) (P : ℝ)
-    (hP : (Exponents.scannerNu : ℝ) ≤ P) :
-    ∃ Ctr : ℝ, 0 < Ctr ∧
-      ∀ Ce : ℝ, 0 ≤ Ce → ∃ C : ℝ, 0 < C ∧ ∃ N : ℕ, 2 ≤ N ∧
-        SourceFinalScaleMutualInformationAt q R J Δ C_T C₁ Ctr Ce C multiplicity N := by
-  obtain ⟨ct, Cent, eent, Cen, een, hct, htransport⟩ := exists_finiteFamilyTransportBound
-  let Ctr := latticeTruncationRadiusConstant R J Δ (C_T + 1)
-  have hCtr : 0 < Ctr := latticeTruncationRadiusConstant_pos R hΔ (by positivity)
-  have hall := sourceTarget_finalScale_mutualInformation_explicit hq R hJ hΔ hC_T hC₁
-    multiplicity hmultiplicity P hP hct htransport (Ctr := Ctr) rfl
-  exact ⟨Ctr, hCtr, fun Ce hCe => ⟨_, sourceFinalInformationConstant_pos hq _ hC_T hCe, _,
-    two_le_sourceFinalInformationThreshold _ _ _ _ _ _ _ _ _ _ _ _ _ _, hall Ce hCe⟩⟩
 
 end TNLean.PEPS.AreaLaw.Scan.CollarScan
 

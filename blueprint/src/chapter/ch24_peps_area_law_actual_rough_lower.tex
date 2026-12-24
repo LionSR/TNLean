@@ -123,59 +123,13 @@ $j$ in band $g$ gives the far region $(Q_{jg}\cup Y_{jg})^c$.
 The weight-four statements below specialize $a=4/K$ and $W=4$ (with
 $0<a\leq1/2$ for $K\geq8$).
 
-\begin{lemma}[Scanner-root rough lower estimate]
-    \label{thm:actual_scan_rough_lower_norm}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_actualScan_rough_lower_norm}
-    \leanok
-    Fix a finite physical site space, dimensions $q,d>0$, and $K\geq8$, and set
-    $a=4/K$. There are $c,C_f\geq0$ (chosen before the scanner, horizon,
-    physical vectors, $k$, $\ell$, and interpolation parameter) such that for
-    every scanner with $K$ bands, $m,M>0$, truncated Hamiltonian
-    $\widetilde H$, and unit vector $\widetilde\Omega$ satisfying
-    \begin{align}
-        \widetilde H-e_0 I
-         & \succeq\gamma
-        \bigl(I-|\widetilde\Omega\rangle
-        \langle\widetilde\Omega|\bigr),
-         & \gamma        & >0,
-        \label{eq:actual_rough_lower_gap}
-    \end{align}
-    if $k>0$ and a nonzero copy-symmetric prevector of norm at most $1$ is
-    fixed by $\ell$ on both auxiliary factors with
-    $2kS'-\varepsilon\leq2\log\dim\ell$, and
-    \begin{align}
-        r_k & =\log(k+1)+c\log(k+2)+a\varepsilon,\notag \\
-        R_k & =\frac{K}{2k}
-        \left(2|r_k|+C_f\log(k+2)+2\log2+\log(3/2)\right),
-        \label{eq:actual_rough_lower_finite_remainder}
-    \end{align}
-    then at any fill or charge interpolation before the horizon,
-    $\mathcal N_k>0$, $\|v_k\|=1$, $\delta_k=(\mu_k-e_0)/\gamma\geq0$, and for
-    every $0<\tau\leq1/2$,
-    \begin{align}
-        4S'-6\left(\tau\log d+\frac{h(\tau)}a\right)
-        -3\frac{\delta_k}{\tau}\max\{0,2S'\}-R_k
-         & \leq-\frac1k\log\mathcal N_k.
-        \label{eq:actual_rough_lower_rate}
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:actual_scan_rough_lower_weight}
-    Since $K\geq8$ gives $0<a=4/K\leq1/2$ and $W=aK=4$,
-    Lemma~\ref{thm:actual_scan_rough_lower_weight} yields
-    (\ref{eq:actual_rough_lower_finite_remainder}) and
-    (\ref{eq:actual_rough_lower_rate}).
-\end{proof}
-
 \begin{definition}[The same-label rough lower remainder]
     \label{def:actual_rough_lower_remainder}
     \lean{TensorPower.labelDimensionDefect,TensorPower.roughLowerRemainder}
     \leanok
     For a label sequence $\ell_k$ and $S'\in\mathbb R$, set
     $\varepsilon_k=2|\log\dim\ell_k-kS'|$ in
-    (\ref{eq:actual_rough_lower_finite_remainder}).
+    (\ref{eq:actual_rough_weight_remainder}).
 \end{definition}
 
 \begin{lemma}[Label-defect entropy inequality]
@@ -213,11 +167,11 @@ $0<a\leq1/2$ for $K\geq8$).
     \label{thm:actual_scan_supplied_prevector_rough_lower}
     \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_actualScan_suppliedPrevector_rough_lower}
     \leanok
-    Under the hypotheses of Lemma~\ref{thm:actual_scan_rough_lower_norm}, for
+    Under the hypotheses of Lemma~\ref{thm:actual_scan_rough_lower_weight} with $K\geq8$ and $a=4/K$, so that $0<a\leq1/2$ and $W=4$, for
     a label sequence $\ell_k$ with $\log\dim\ell_k-kS'=o(k)$ whose physical
     prevector satisfies $0<\|\mathrm{pre}_k\|\leq1$ for all $k>0$ (with $c,C_f$
     fixed before the scanner and physical vector), every fill and charge before
-    the full horizon satisfies (\ref{eq:actual_rough_lower_rate}) with
+    the full horizon satisfies (\ref{eq:actual_rough_weight_rate}) with
     $R_k\to0$, $\|v_k\|=1$, and $\delta_k\geq0$.
 \end{lemma}
 \begin{proof}

@@ -13,12 +13,12 @@ import QICLean.Circuit.Party.Sheet.Placement
 # The small-patch rewrite as one gate of the specified parties
 
 The second assertion of Lemma 6.3 `lem:small-rewrite` of the polynomial-PEPS manuscript says that
-the small-patch rewrite is a bounded change: a polynomial sum of monomials allowed by Theorem 5.2
-on the specified list of parties, accurate on the reference vectors to `O(L^{-20})`
-(`SmallPatchRewrite.exists_allowed_monomial_approx_refVec`). This file reads that sum as an
-original circuit with at most one nonprivate gate whose participants lie in the specified list
-(`SmallPatchRewrite.exists_originalCircuit_refVec`), the form in which the changes of the
-protocol of Proposition 7.1 are composed.
+the small-patch rewrite is a bounded change: a polynomial sum of monomials allowed by Theorem 5.2 on
+the specified list of parties, accurate on the reference vectors to `O(L^{-20})`
+(`SmallPatchRewrite.exists_allowed_monomial_approx_refVec`). This file reads that sum as an original
+circuit with at most one nonprivate gate whose participants lie in the specified list
+(`SmallPatchRewrite.exists_originalCircuit_refVec_isSourceBounded`), the form in which the changes
+of the protocol of Proposition 7.1 are composed.
 
 Two facts make the sum one gate of the specified parties.
 
@@ -38,8 +38,6 @@ other parties.
 * `EncodedFrame.SmallPatchRewrite.exists_originalCircuit_refVec_isSourceBounded`: the gate, with
   at most `2b` pair sources in every monomial (Theorem 5.2, item 3, `04-compression.tex`,
   lines 143–147).
-* `EncodedFrame.SmallPatchRewrite.exists_originalCircuit_refVec`: the same without the
-  pair-source bound.
 
 ## References
 
@@ -204,27 +202,6 @@ theorem exists_originalCircuit_isSourceBounded {D : Finset P} (S : Finset P) (hS
       obtain ⟨t, -, rfl⟩ := List.mem_map.mp h
       exact norm_nonneg _
 
-/-- **A sum of monomials using a set of parties is one gate of these parties.** The conclusion of
-`exists_originalCircuit_isSourceBounded` without the pair-source bound: an original circuit with
-the operator of the gate, at most one nonprivate gate, whose participants lie in `S`, and the
-pair-effect, coefficient and monomial bounds of the sum.
-
-Polynomial-PEPS manuscript, `04-compression.tex`, lines 21–43 and 199–208, and
-`06-geometry.tex`, lines 574–583. -/
-theorem exists_originalCircuit {D : Finset P} (S : Finset P) (hSD : S ⊆ D)
-    (hY : ∀ v ∉ S, Y v = X v) (g : WeightedGate D X Y) (hA : WeightedGate.IsAllowed g)
-    (hU : ∀ t ∈ g.terms, t.2.UsesOnly S)
-    (hN : ‖placeBetween D (fun v hv ↦ hY v fun h ↦ hv (hSD h)) (WeightedGate.ev g ())‖ ≤ 1) :
-    ∃ c : OriginalCircuit X Y,
-      c.op = placeBetween D (fun v hv ↦ hY v fun h ↦ hv (hSD h)) (WeightedGate.ev g ()) ∧
-      c.nonprivateCount ≤ 1 ∧ (∀ i, (↑(c.participants i) : Set P) ⊆ ↑S) ∧
-      (∀ (r : ℕ) (s : ℝ), (∀ t ∈ g.terms, t.2.effectCount ≤ r) →
-        (g.terms.map fun t ↦ ‖t.1‖).sum ≤ s → c.IsExpansionBounded r s) ∧
-      c.IsMonomialBounded g.terms.length := by
-  obtain ⟨c, h₁, h₂, h₃, h₄, h₅, -⟩ :=
-    exists_originalCircuit_isSourceBounded S hSD hY g hA hU hN
-  exact ⟨c, h₁, h₂, h₃, h₄, h₅⟩
-
 end QuantumCircuit.Party.WeightedGate
 
 end PartyGateSourceBound
@@ -344,43 +321,6 @@ theorem exists_originalCircuit_refVec_isSourceBounded (hR : R.Conditions) {C c b
   · exact w.isMonomialBounded_mono hmono hG
   · exact OriginalCircuit.isMonomialBounded_of_nonprivateCount_eq_zero
       (OriginalCircuit.nonprivateCount_relabel e) _
-
-/-- **Lemma 6.3, the small-patch rewrite as one gate.** In the setting of
-`exists_allowed_monomial_approx_refVec`, there are a contraction `M_30` with
-`‖M_30 - M‖ ≤ L^{-30}` and `‖M_30 Ω_{F_old} - Ω_{F_new}‖ ≤ (2b + 1) L^{-20}`, and an original
-circuit from the registers of `F_old` to those of `F_new` whose operator is `M_30` in canonical
-coordinates. It has at most one nonprivate gate, every participant of each of its gates lies in
-the specified list of at most `b` parties, and its gate expansion has at most `K L^e` allowed
-monomials, each with at most `2b` normalized pair effects, and coefficients of total modulus at
-most `K L^e`, with `K` and `e` as in `exists_allowed_monomial_approx_polynomial` for `a = 30`.
-
-Polynomial-PEPS manuscript, Lemma 6.3 `lem:small-rewrite`, `05-frames.tex`, lines 188–218;
-original circuits, `04-compression.tex`, lines 21–43; the gates of Proposition 7.1,
-`06-geometry.tex`, lines 574–583. -/
-theorem exists_originalCircuit_refVec (hR : R.Conditions) {C c b L : ℕ}
-    (hL : 1 ≤ L) (hnew : ∀ h ∈ R.newAffected, Fintype.card h.patch.Tag ≤ C * L ^ c)
-    (hpatch : ∀ P ∈ R.patches, Fintype.card P.Tag ≤ C * L ^ c)
-    (hold : ∀ h ∈ R.oldAffected, Fintype.card h.patch.Tag ≤ C * L ^ c)
-    (hm : R.patches.length ≤ b) (hrold : R.oldAffected.length ≤ b)
-    (hrnew : R.newAffected.length ≤ b) (hparties : R.parties.card ≤ b)
-    {Ω : EuclideanSpace ℂ (ι → Fin q)} (hΩ : ‖Ω‖ ≤ 1)
-    (hεpatch : ∀ P ∈ R.patches, ‖toEuclideanLin P.proj Ω - Ω‖ ≤ ((L : ℝ) ^ 60)⁻¹)
-    (hεold : ∀ h ∈ R.oldAffected, ‖toEuclideanLin h.patch.proj Ω - Ω‖ ≤ ((L : ℝ) ^ 60)⁻¹) :
-    ∃ (w : OriginalCircuit R.oldFrame.system R.newFrame.system)
-      (Ma : Matrix R.newFrame.Layout R.oldFrame.Layout ℂ), ‖Ma‖ ≤ 1 ∧
-      ‖Ma - R.rewrite‖ ≤ ((L : ℝ) ^ 30)⁻¹ ∧
-      ‖toEuclideanLin Ma (R.oldFrame.refVec Ω) - R.newFrame.refVec Ω‖ ≤
-        (2 * b + 1) * ((L : ℝ) ^ 20)⁻¹ ∧
-      w.op = reindex R.newFrame.configEquiv.symm R.oldFrame.configEquiv.symm Ma ∧
-      w.nonprivateCount ≤ 1 ∧ (∀ g, (↑(w.participants g) : Set Party) ⊆ ↑R.parties) ∧
-      w.IsExpansionBounded (2 * b) ((C + 1) ^ (3 * b) * (16 * b ^ 2 * (C + 1) ^ (6 * b) + 1) ^
-        (2 * b) * L ^ (3 * b * c + 4 * b * (3 * b * c + 30)) : ℕ) ∧
-      w.IsMonomialBounded ((C + 1) ^ (3 * b) * (16 * b ^ 2 * (C + 1) ^ (6 * b) + 1) ^ (2 * b) *
-        L ^ (3 * b * c + 4 * b * (3 * b * c + 30))) := by
-  obtain ⟨w, Ma, h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈, -⟩ :=
-    R.exists_originalCircuit_refVec_isSourceBounded hR hL hnew hpatch hold hm hrold hrnew hparties
-      hΩ hεpatch hεold
-  exact ⟨w, Ma, h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈⟩
 
 end SmallPatchRewrite
 
