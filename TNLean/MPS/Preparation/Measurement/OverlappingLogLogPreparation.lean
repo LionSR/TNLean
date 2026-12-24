@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.Preparation.BlockSum.RepeatedBlockSum
 import TNLean.MPS.Preparation.Measurement.OverlappingMeasurementPreparation
 import TNLean.MPS.Preparation.Measurement.CoherentBlockTreePreparation
+import TNLean.MPS.Preparation.Circuit.AccuracyScale
 import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
 import TNLean.MPS.CanonicalForm.BNTPresentation.RepresentativeAfterBlocking
 import QICLean.Analysis.Norm.UnitNormalizationDistance
@@ -94,82 +95,17 @@ theorem exists_isMeasurementConversion_le_log_log_of_mpv_eq_sum
         (∃ v : Fin N → Fin d → ℂ,
           IsMeasurementConversion (Geometry.ring N) T (fun σ ↦ ∏ i, v i (σ i)) (fun x => ψ x)) ∧
         1 - ‖⟪ψ, normalizedMPVState A N⟫_ℂ‖ ≤ ε := by
-  classical
   rcases Nat.lt_or_ge d 2 with hd1 | hd2
-  · refine ⟨0, fun ε hε _ N _ _ h0 => ⟨_, 0, norm_normalizedMPVState h0, by simp, ?_, ?_⟩⟩
-    · refine (isPreparedInDepth_zero_of_le_one (by omega) _).exists_isMeasurementConversion
-        fun h => ?_
-      have h1 := norm_normalizedMPVState h0
-      rw [show normalizedMPVState A N = 0 from by ext x; exact congrFun h x] at h1
-      simp at h1
-    · rw [inner_self_eq_norm_sq_to_K, norm_normalizedMPVState h0]
-      norm_num [hε.le]
-  rcases Nat.eq_zero_or_pos b with rfl | hb
-  · refine ⟨0, fun ε _ _ N _ _ h0 => absurd ?_ h0⟩
-    ext x
-    rw [mpvState_apply, hφ N x]
-    simp
-  have : NeZero b := ⟨hb.ne'⟩
-  have hd : 0 < d := by omega
-  have hDj : ∀ j, NeZero (Dj j) := fun j => Matrix.neZero_of_trace_eq_one (htr j)
-  -- The direct sum of the blocks with unit weights, on the bond dimension `D' = ∑ⱼ Dⱼ`.
-  set D' := ∑ j, Dj j
-  set ι' : (j : Fin b) → Fin (Dj j) → Fin D' := flatCoord Dj
-  have hι' : ∀ j, Function.Injective (ι' j) := fun j => flatCoord_injective j
-  have hdisj' : ∀ j j', j ≠ j' → ∀ a a', ι' j a ≠ ι' j' a' := fun j j' h a a' =>
-    flatCoord_ne h a a'
-  set AJ := MPSTensor.blockSum Aj ι' fun _ => 1
-  set ω : Fin b → Fin D' × Fin D' → ℂ := fun j => embedPair (ι' j) (fixedPointPair (σ j))
-  have hω : ∀ j j', ∑ p, star (ω j p) * ω j' p = if j = j' then 1 else 0 := fun j j' => by
-    split_ifs with h
-    · subst h
-      rw [inner_embedPair_self (hι' j), fixedPointPair_norm_sq (hσ j).posSemidef, htr j]
-    · exact inner_embedPair_eq_zero_of_disjoint (hdisj' j j' h) _ _
-  have hωS : ∀ j {M : ℕ} (c : Fin M → Fin D' × Fin D'), pairProductState (ω j) c ≠ 0 →
-      ∀ k, c k ∈ blockPairs ι' := fun j M c hc k =>
-    mem_blockPairs_of_pairProductState_embedPair_ne_zero j _ hc k
-  -- A common rate.
-  obtain ⟨t, ht0, ht1, hlam, hmixle⟩ :=
-    exists_forall_eigenvalue_norm_le_of_mixed hN hA hDj hmix
-  have hnorm : ‖(t : ℂ)‖ = t := by rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos ht0]
-  -- The constants.
-  obtain ⟨L₀, hL₀⟩ := exists_isInjectiveOn_block_blockSum hι' hdisj' hN hA hσ htr hfix
-    (lam₂ := (t : ℂ)) (by rw [hnorm]; exact ht1) hlam hmixle
-  obtain ⟨K, hK, herr⟩ := exists_one_sub_norm_inner_sum_blockIsometryState_le hι' hdisj' hN hA hσ
-    htr hfix hlam hmixle (γ := 1 / 4) (by norm_num) (by norm_num)
-  set r := -(1 / 4 * Real.log t) with hr
-  have hr0 : 0 < r := by
-    have := Real.log_neg ht0 ht1
-    rw [hr]; linarith
-  have hexp : ∀ q : ℕ, Real.exp (-(1 / 4) * q / correlationLength (t : ℂ)) =
-      Real.exp (-(r * q)) := fun q => by
-    congr 1
-    rw [mul_div_right_comm, neg_div_correlationLength, hnorm, hr]
-    ring
-  apply exists_log_log_preparation_of_supported_block_approximation hd2 AJ (blockPairs ι') L₀
-    hL₀ ω hω hωS (fun N => normalizedMPVState A N) (fun N => mpvState A N ≠ 0)
-    (fun _ h0 => norm_normalizedMPVState h0) K r hK hr0
-  · intro N _ h0
-    have hβ : β N ≠ 0 := by
-      intro hβ0
-      apply h0
-      ext x
-      rw [mpvState_apply, hφ N x, PiLp.zero_apply]
-      simp [hβ0]
-    refine ⟨ghzAmplitude (β N), ghzAmplitude_norm_sq hβ, fun M _ ℓ hsum q hLq hℓq => ?_⟩
-    have hinjℓ : ∀ k, IsInjectiveOn (Kraus.block AJ (ℓ k)) (blockPairs ι' : Set _) :=
-      fun k => hL₀ _ (hLq.trans (hℓq k))
-    refine ⟨norm_sum_smul_blockIsometryState hι' hdisj' (fun j => (hσ j).posSemidef)
-      htr (ghzAmplitude_norm_sq hβ) hsum hinjℓ, ?_⟩
-    rw [← hexp]
-    exact herr (β N) hβ M ℓ hsum q hℓq hinjℓ (mpvState A N)
-      (fun x => by simpa only [mpvState_apply] using hφ N x)
-  · intro N _ h0 hLN hsum
-    obtain ⟨ω₁, hω₁, hω₁S, heq⟩ := exists_blockIsometryState_eq_smul hι' hdisj' hsum
-      (hL₀ N hLN) (β N) (mpvState A N)
-      (fun x => by simpa only [mpvState_apply] using hφ N x) h0
-    exact ⟨ω₁, hω₁, hω₁S, heq⟩
-
+  · exact ⟨0, fun ε hε _ N _ _ h0 => ⟨_, 0, norm_normalizedMPVState h0, by simp,
+      (isPreparedInDepth_zero_of_le_one (by omega) _).exists_isMeasurementConversion
+        (coe_ne_zero_of_norm_eq_one (norm_normalizedMPVState h0)),
+      one_sub_norm_inner_self_le hε (norm_normalizedMPVState h0)⟩⟩
+  obtain ⟨c, hc⟩ := exists_preparation_of_normal_sectors hN hA hσ htr hfix hmix
+    (fun N => mpvState A N ≠ 0) (fun N => mpvState A N) β (fun _ h => h)
+    (fun N _ _ x => by rw [mpvState_apply, hφ N]) log_log_two_add_one_pos monotoneOn_log_add_one
+    (hasBlockStateCircuits_isMeasurementConversion hd2 b)
+    (exists_isMeasurementConversion_of_norm_eq_one (by omega))
+  exact ⟨c, fun ε hε hε1 N _ hN2 h0 => hc ε hε hε1 N hN2 h0⟩
 
 /-- The canonical repeated-block form of eq. (S2), with arbitrary complex copy weights,
 has an all-length double-logarithmic measurement preparation. Aggregate sector amplitudes
