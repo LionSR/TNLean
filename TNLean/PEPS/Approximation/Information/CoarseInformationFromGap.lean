@@ -18,9 +18,9 @@ Hamiltonian, ground vector and regions. The first physical region may be any sub
 the sampled rectangle union; empty samples and arbitrary choices of rectangle sides are
 included. No collar or area-law estimate is assumed.
 
-At every interaction range `R`, the collar constant and threshold at the transport constants of the
-companion library are closed-form functions of `q, R, J, Δ` (`collarConstantClosed`,
-`collarThresholdClosed`), and so are the constant and the scale threshold of Proposition 3.1. The
+At every interaction range `R`, the collar constant and threshold are closed-form functions of
+`q, R, J, Δ` (`collarConstantClosed`, `collarThresholdClosed`), and so are the constant and the
+scale threshold of Proposition 3.1. The
 polynomial-PEPS manuscript treats only nearest-neighbour interactions, so the statements at range
 `R` are auxiliary results.
 
@@ -43,35 +43,18 @@ open AreaLaw
 
 /-! ### The collar constants at range `R` -/
 
-/-- The safe-box constant of area-law Proposition 9.5 at interaction range `R`, at the transport
-constants of the companion library: `Scan.physicalBoxConstantExplicit q R J Δ` at threshold
-`1/8`, entropy constant `200000` with exponent `2`, and energy constant
-`3 (18 π² + 6144 e^{π² + 1})` with exponent `4`. Source: area-law Proposition 9.5,
-`08-scanner.tex`, lines 681–805, with Proposition 7.4, `06-transport.tex`, lines 377–434. -/
-noncomputable def collarBoxConstantClosed (q R : ℕ) (J Δ : ℝ) : ℝ :=
-  AreaLaw.Scan.physicalBoxConstantExplicit q R J Δ TensorPower.ReplicaTransport.transportThreshold
-    TensorPower.ReplicaTransport.transportEntropyConst
-    TensorPower.ReplicaTransport.transportEntropyExponent
-    TensorPower.ReplicaTransport.transportEnergyConst
-    TensorPower.ReplicaTransport.transportEnergyExponent
-
-/-- The constant of the sublinear collar bound at range `R`, at the transport constants of the
-companion library: `sublinearCollarConstant q J Δ (collarBoxConstantClosed q R J Δ)`. Source:
+/-- The constant of the sublinear collar bound at range `R`:
+`sublinearCollarConstant q J Δ (Scan.physicalBoxConstantExplicit q R J Δ)`. Source:
 area-law Proposition 9.6, `08-scanner.tex`, lines 808–827 and 942–943. -/
 noncomputable def collarConstantClosed (q R : ℕ) (J Δ : ℝ) : ℝ :=
-  AreaLaw.sublinearCollarConstant q J Δ (collarBoxConstantClosed q R J Δ)
+  AreaLaw.sublinearCollarConstant q J Δ (AreaLaw.Scan.physicalBoxConstantExplicit q R J Δ)
 
-/-- The threshold of the sublinear collar bound at range `R`, at the transport constants of the
-companion library, with the truncation constant `latticeTruncationRadiusConstant R J Δ 10`.
+/-- The threshold of the sublinear collar bound at range `R`, with the truncation constant
+`latticeTruncationRadiusConstant R J Δ 10`.
 Source: area-law Proposition 9.6, `08-scanner.tex`, lines 808–827 and 942–943. -/
 noncomputable def collarThresholdClosed (q R : ℕ) (J Δ : ℝ) : ℕ :=
-  AreaLaw.sublinearCollarThreshold q R J Δ (collarBoxConstantClosed q R J Δ)
+  AreaLaw.sublinearCollarThreshold q R J Δ (AreaLaw.Scan.physicalBoxConstantExplicit q R J Δ)
     (ManyBody.latticeTruncationRadiusConstant R J Δ 10)
-    TensorPower.ReplicaTransport.transportThreshold
-    TensorPower.ReplicaTransport.transportEntropyConst
-    TensorPower.ReplicaTransport.transportEntropyExponent
-    TensorPower.ReplicaTransport.transportEnergyConst
-    TensorPower.ReplicaTransport.transportEnergyExponent
 
 /-- **Proposition 9.6 at range `R`, at closed-form constants.** For `q ≥ 1`, `J ≥ 0`,
 `Δ > 0` and every clearance `D₀ > 2R + 10`, the sublinear collar bound at range `R`, clearance
@@ -84,8 +67,7 @@ theorem sublinearCollarBoundAt_closed {q R : ℕ} (hq : 1 ≤ q) {J Δ D₀ : �
     AreaLaw.SublinearCollarBoundAt q R J Δ D₀ 24 (collarConstantClosed q R J Δ)
       (collarThresholdClosed q R J Δ) :=
   AreaLaw.sublinearCollarBound_real_explicit (D₀ := D₀) (Ctpl := 24) q R hq hJ hΔ hD₀
-    (by norm_num) _ _ _ _ _ TensorPower.ReplicaTransport.transportThreshold_pos
-    AreaLaw.Scan.CollarScan.finiteFamilyTransportBound_explicit
+    (by norm_num)
 
 /-- Coarse mutual information on any finite induced domain, from the original
 Hamiltonian and its full-system gap. The constants are uniform in the finite
