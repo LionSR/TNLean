@@ -5,8 +5,7 @@ Authors: Sirui Lu
 -/
 module
 
-public import TNLean.MPS.Examples.Ising.IsingGauge
-import TNLean.MPS.Examples.Ising.IsingLetterBlockwise
+public import TNLean.MPS.Examples.Ising.IsingFusionAlgebra
 import TNLean.MPS.Operator.PairAlphabet
 import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 
@@ -40,24 +39,19 @@ The stacked product `Θ_2 ⋆ (√2 A_σ)`, of bond dimension `24`, compresses o
 copies of the *same* normal tensor `√2 A_σ`, with the weights `5` and `3`, and sixteen zero
 slots. The two hidden bond objects `1` and `ψ` both feed the visible channel `σ` through the
 fusions `1 ⊗ σ = σ` and `ψ ⊗ σ = σ`, with different weights: on a ring of length `L` the
-coefficient of the `σ` strand is the power sum `λ_1^L + λ_ψ^L`, which depends on `L`. The gauge
-is a signed permutation of the bond coordinates whose rows are the F-move isometries of the two
-fusions; its single sign is the F-symbol `[F^{ψσψ}_σ] = -1` of the `ψ` line. The conjugated
-tensor is block diagonal for every letter, so the remainder vanishes and the extension splits.
+coefficient of the `σ` strand is the power sum `λ_1^L + λ_ψ^L`, which depends on `L`. The fusion
+tensors are the F-move isometries of the two fusions, whose columns are signed coordinate vectors;
+the single sign is the F-symbol `[F^{ψσψ}_σ] = -1` of the `ψ` line. They decompose every letter of
+the stacked product, so the remainder vanishes and the extension splits.
 
-The tensors and their normality are in `IsingTensors`, the bond object, the gauge and the
-sector reduction of the letters in `IsingGauge`, and the blockwise reduction together with the
-trivial and fermion sector checks in `IsingLetterBlockwise`. This file decides the two halves of
-the spin sector and assembles all four sectors into the letter identity, the compression datum
-and its consequences.
+## Main definitions
+
+* `IsingTwist.thetaTwo`: the weighted bond object `5 A_1 ⊕ 3 A_ψ`.
+* `IsingTwist.isingBondObject`: the stacked product `Θ_2 ⋆ (√2 A_σ)` on the pair alphabet.
+* `IsingTwist.isingFusionUnits`: the fusion tensors of the two channels.
 
 ## Main results
 
-* `IsingTwist.conjSector_eq_blockDiagonal_of_rho_two_of_lt`: every letter of the spin sector
-  whose left label is `(1,σ,σ)` or `(ψ,σ,σ)` is block diagonal with the prescribed blocks.
-* `IsingTwist.conjSector_eq_blockDiagonal_of_rho_two_of_le`: every letter of the spin sector
-  whose left label is `(σ,σ,1)` or `(σ,σ,ψ)` is block diagonal with the prescribed blocks.
-* `IsingTwist.isingGaugeZ_conj`: the letter identity over `ℤ√2`.
 * `IsingTwist.isingCompression`: the multi-block compression datum with two weighted slots and
   sixteen zero slots.
 * `IsingTwist.isingBondObject_trace_evalWord`: the word-trace identity
@@ -100,85 +94,77 @@ namespace IsingTwist
 
 open MPSTensor Zsqrtd
 
-/-! ### The letter identity
+/-! ### The weighted bond object and the stacked tensor -/
 
-The conjugated letter is computed sector by sector: for a letter `(h, h')` with
-`ρ(h) = ρ(h') = r`, the conjugated stacked product is the sector matrix `conjSector r h h'`,
-whose identity with the prescribed block diagonal matrix is decided in `IsingLetterBlockwise`
-(trivial and fermion sectors) and below (the two halves of the spin sector);
-letters with `ρ(h) ≠ ρ(h')` vanish on both sides.
--/
+/-- The weighted bond object `Θ_2 = 5 A_1 ⊕ 3 A_ψ` over `ℤ√2`, on `ℂ^6 = P_1 ⊕ P_ψ`
+(data file §1.2). -/
+def thetaTwoZ (hh : Fin 10 × Fin 10) : Matrix (Fin 6) (Fin 6) (ℤ√2) :=
+  (Matrix.fromBlocks ((5 : ℤ√2) • isingOneZ hh) 0 0 ((3 : ℤ√2) • isingPsiZ hh)).submatrix
+    (finSumFinEquiv (m := 3) (n := 3)).symm (finSumFinEquiv (m := 3) (n := 3)).symm
 
-/-- **The letter identity on the spin sector, abelian left label** (data file §1.3, check
-T2-G3): every letter of the spin sector whose left label is `(1,σ,σ)` or `(ψ,σ,σ)` is block
-diagonal with the prescribed blocks. -/
-theorem conjSector_eq_blockDiagonal_of_rho_two_of_lt :
-    ∀ h h' : Fin 10, isingRho h = 2 → isingRho h' = 2 → h.val < 8 →
-      conjSector 2 h h' = Matrix.blockDiagonal' (isingBlockZ (isingSigmaZ (h, h'))) := by
-  exact fun h h' hh hh' _ => (conjSector_eq_conjBlockwise hh h').trans
-    (conjBlockwise_eq_blockDiagonal h h' (hh'.trans hh.symm))
+/-- The weighted bond object `Θ_2 = 5 A_1 ⊕ 3 A_ψ` as a matrix product operator tensor: the
+weights are ten times the generic P6 point `(λ_1, λ_ψ) = (1/2, 3/10)` (data file §1.2). -/
+noncomputable def thetaTwo : MPOTensor 10 6 :=
+    fun hh => complexOfZsqrt2 (thetaTwoZ hh)
 
-/-- **The letter identity on the spin sector, left label starting with the spin** (data file
-§1.3, check T2-G3): every letter of the spin sector whose left label is `(σ,σ,1)` or `(σ,σ,ψ)`
-is block diagonal with the prescribed blocks. -/
-theorem conjSector_eq_blockDiagonal_of_rho_two_of_le :
-    ∀ h h' : Fin 10, isingRho h = 2 → isingRho h' = 2 → 8 ≤ h.val →
-      conjSector 2 h h' = Matrix.blockDiagonal' (isingBlockZ (isingSigmaZ (h, h'))) := by
-  exact fun h h' hh hh' _ => (conjSector_eq_conjBlockwise hh h').trans
-    (conjBlockwise_eq_blockDiagonal h h' (hh'.trans hh.symm))
+/-- The stacked product `Θ_2 ⋆ (√2 A_σ)` on the pair alphabet, of bond dimension `24`
+in the bond order `4 (Θ_2 index) + (P_σ index)` (data file §1.2). -/
+noncomputable def isingBondObject : MPOTensor 10 24 :=
+  MPOTensor.mulTensor thetaTwo isingSigma
 
-/-- **The letter identity over `ℤ√2`** (data file §1.3, check T2-G3): in the block coordinates,
-every letter of the stacked product is block diagonal with the blocks `5 (√2 A_σ)`, `3 (√2 A_σ)`
-and sixteen zeros. -/
-theorem isingGaugeZ_conj (h h' : Fin 10) :
-    (isingGaugeZ * mulZsqrt2Tensor thetaTwoZ isingSigmaZ (h, h') * isingGaugeZᵀ).submatrix
-        isingTau isingTau =
-      Matrix.blockDiagonal' (isingBlockZ (isingSigmaZ (h, h'))) := by
-  rw [isingGaugeZ, signedPermMatrix_mul_mul_transpose]
-  rcases eq_or_ne (isingRho h) (isingRho h') with hρ | hρ
-  · rw [stack_eq_sector]
-    have h3 : ∀ r : Fin 3, r = 0 ∨ r = 1 ∨ r = 2 := by decide
-    rcases h3 (isingRho h) with hr | hr | hr
-    · rw [hr]; exact conjSector_eq_blockDiagonal_of_rho_zero h h' hr (hρ.symm.trans hr)
-    · rw [hr]; exact conjSector_eq_blockDiagonal_of_rho_one h h' hr (hρ.symm.trans hr)
-    · rw [hr]
-      rcases lt_or_ge h.val 8 with hh | hh
-      · exact conjSector_eq_blockDiagonal_of_rho_two_of_lt h h' hr (hρ.symm.trans hr) hh
-      · exact conjSector_eq_blockDiagonal_of_rho_two_of_le h h' hr (hρ.symm.trans hr) hh
-  · rw [stack_eq_zero_of_rho_ne hρ, isingSigmaZ_eq_zero_of_rho_ne h h' hρ, isingBlockZ_zero,
-      Matrix.blockDiagonal'_zero]
-    refine Matrix.ext fun x y => ?_
-    simp
+/-- The letters of `Θ_2` as lists of scaled matrix units. -/
+def thetaTwoUnits (a : Fin 10 × Fin 10) : List (ℤ√2 × Fin 6 × Fin 6) :=
+  ((isingOneUnits a).map fun p => (5 * p.1, Fin.castAdd 3 p.2.1, Fin.castAdd 3 p.2.2)) ++
+    (isingPsiUnits a).map fun p => (3 * p.1, Fin.natAdd 3 p.2.1, Fin.natAdd 3 p.2.2)
 
-theorem isingBondObject_conjMatrix (a : Fin 10 × Fin 10) :
-    conjMatrix isingGauge (isingBondObject a) =
-      complexOfZsqrt2 (Matrix.blockDiagonal' (isingBlockZ (isingSigmaZ
-        a))) := by
-  rw [isingGauge, conjMatrix_gaugeOfMatrix, isingBondObject_eq, ← complexOfZsqrt2_mul,
-    ← complexOfZsqrt2_mul, ← complexOfZsqrt2_submatrix, isingBondObjectZ, isingGaugeZ_conj]
+theorem thetaTwoZ_eq_ofUnits : ∀ a, thetaTwoZ a = Matrix.ofUnits (thetaTwoUnits a) := by
+  decide +kernel
 
-/-! ### The compression datum -/
+theorem thetaTwo_eq_ofUnits (a : Fin 10 × Fin 10) :
+    thetaTwo a = complexOfZsqrt2 (Matrix.ofUnits (thetaTwoUnits a)) :=
+  congrArg complexOfZsqrt2 (thetaTwoZ_eq_ofUnits a)
+
+/-! ### The two channels -/
+
+/-- The two weights over `ℤ√2`: `5` through the bond object `1` and `3` through `ψ`. -/
+def isingWeightsZ : Fin 2 → ℤ√2 := ![5, 3]
+
+/-- The two weights, ten times the generic P6 point `(λ_1, λ_ψ) = (1/2, 3/10)`
+(data file §1.2). -/
+noncomputable def isingWeights : Fin 2 → ℂ := ![5, 3]
+
+/-- The two target blocks: the tensor `√2 A_σ` with the weights `5` and `3`. -/
+noncomputable def isingTargets : Fin 2 → MPOTensor 10 4 :=
+  fun s => isingWeights s • isingSigma
+
+theorem isingTargets_eq_ofUnits (s : Fin 2) (a : Fin 10 × Fin 10) :
+    isingTargets s a = complexOfZsqrt2
+      (Matrix.ofUnits (Matrix.smulUnits (isingWeightsZ s) (isingSigmaUnits a))) := by
+  rw [← Matrix.smul_ofUnits, complexOfZsqrt2_smul, ← isingSigma_eq_ofUnits]
+  fin_cases s <;> simp [isingTargets, isingWeights, isingWeightsZ, map_ofNat]
+
+/-- The fusion tensors `V_s` of the two channels, in the bond order `4 (Θ_2 index) + (P_σ index)`:
+the F-move isometry of `1 ⊗ σ = σ`, and that of `ψ ⊗ σ = σ` with the sign `[F^{ψσψ}_σ] = -1`. -/
+def isingFusionUnits : Fin 2 → List (ℤ√2 × Fin 24 × Fin 4)
+  | 0 => [(1, 8, 0), (1, 9, 1), (1, 2, 2), (1, 7, 3)]
+  | 1 => [(1, 20, 0), (-1, 21, 1), (1, 19, 2), (1, 14, 3)]
 
 /-- **The multi-block asymmetric compression datum of the Ising bond-object twist** (P5 note,
 Theorem 7.7(i)–(iii); data file §1.2–1.3): two weighted copies of the normal tensor `√2 A_σ`,
-with the weights `5` and `3`, and sixteen zero slots. -/
+with the weights `5` and `3`, and sixteen zero slots. The letter identity is
+`B^a = ∑_s V_s (μ_s √2 A_σ)^a V_sᵀ`. -/
 noncomputable def isingCompression :
-    MultiBlockCompression isingBondObject isingSlots isingTargets :=
-  MultiBlockCompression.ofRingBlockDiagonal zsqrt2ToComplex isingOrd isingTau isingGauge
-    (fun a => isingBlockZ (isingSigmaZ a))
-    isingBondObject_conjMatrix
-    (fun s a => isingWeightsZ s • isingSigmaZ a)
-    (fun s a => by
-      rw [Matrix.complexOfRing_smul, zsqrt2ToComplex_isingWeightsZ]
-      rfl)
-    (fun _ _ => rfl) fun _ _ => rfl
+    MultiBlockCompression isingBondObject Finset.univ isingTargets :=
+  .ofUnits zsqrt2ToComplex 16 (by decide) (mulTensorUnits thetaTwoUnits isingSigmaUnits)
+    (mulTensor_eq_ofUnits _ thetaTwo_eq_ofUnits isingSigma_eq_ofUnits)
+    (fun s a => Matrix.smulUnits (isingWeightsZ s) (isingSigmaUnits a)) isingTargets_eq_ofUnits
+    isingFusionUnits (fun s => Matrix.transposeUnits (isingFusionUnits s)) 1 (by simp)
+    (by decide +kernel) (by decide +kernel)
 
 /-- **The remainder of the Ising bond-object compression vanishes** (P5 note, Theorem 7.7(vi);
-data file §1.3, check T2-G6): the conjugated letters are block diagonal, so the extension
-splits. -/
-theorem isingBondObject_remainder : isingCompression.remainder = 0 := by
-  unfold isingCompression
-  exact funext MultiBlockCompression.remainder_ofRingBlockDiagonal
+data file §1.3, check T2-G6): the extension splits. -/
+theorem isingBondObject_remainder : isingCompression.remainder = 0 :=
+  funext fun i => MultiBlockCompression.remainder_ofFusionTensors i
 
 /-! ### Consequences -/
 
@@ -198,7 +184,7 @@ theorem isingBondObject_trace_evalWord (w : List (Fin 10 × Fin 10)) (hw : w ≠
     rw [isingTargets, show isingWeights s • isingSigma =
         fun i => isingWeights s • isingSigma i from rfl,
       Kraus.evalWord_smul, Matrix.trace_smul, smul_eq_mul]
-  rw [h, show isingSlots = Finset.univ from rfl, Fin.sum_univ_two, hs 0, hs 1]
+  rw [h, Fin.sum_univ_two, hs 0, hs 1]
   simp only [isingWeights, Matrix.cons_val_zero, Matrix.cons_val_one]
   ring
 
@@ -222,7 +208,7 @@ theorem isingTwist_mpo (L : ℕ) (hL : 0 < L) :
 theorem isingBondObject_z_eq : isingCompression.z = 16 := rfl
 
 /-- **The dimension count** `24 = 4 + 4 + 16` (P5 note, Theorem 7.7(vii)). -/
-theorem isingBondObject_dim_eq : (24 : ℕ) = ∑ _s ∈ isingSlots, 4 + 16 :=
+theorem isingBondObject_dim_eq : (24 : ℕ) = ∑ _s : Fin 2, 4 + 16 :=
   isingCompression.dim_eq
 
 end IsingTwist

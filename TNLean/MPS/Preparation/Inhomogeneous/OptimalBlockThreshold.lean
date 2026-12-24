@@ -62,8 +62,8 @@ remaining open block-length restrictions in `docs/paper-gaps/mswc24_inhomogeneou
   preparation in depth `O(L)` at the optimal threshold `2 ⌈log_d D⌉ ≤ ℓ_k ≤ L`.
 * `MPSPreparation.exists_isPreparedInDepth_inhomogeneous_of_two_clog`,
   `MPSPreparation.exists_isPreparedInDepth_inhomogeneous_sequence_le_log_of_two_clog` — all-length
-  and sequence-level logarithmic-depth preparation without any positive lower-growth assumption on
-  block lengths, using exact preparation on the finitely many rings with `N < 2 ⌈log_d D⌉`.
+  and sequence-level logarithmic-depth preparation for blocks of eventual length at least
+  `2 ⌈log_d D⌉`, using exact preparation on the finitely many remaining rings.
 
 ## References
 
@@ -731,22 +731,21 @@ theorem exists_isPreparedInDepth_inhomogeneous_of_two_clog (d D : ℕ) :
         fun h => (hshort h).elim⟩
 
 open VaryingBondChain in
-/-- **Qualitative sequence log-depth preparation without lower-growth hypotheses.** For every
-physical dimension `d` and bond bound `D`, let `A n` be inhomogeneous chains on `N = n + 1` sites
-cut into blocks of lengths `ℓ n k ≤ L n` with `L n = O(log N)` and `2 ⌈log_d D⌉ ≤ ℓ n k` whenever
-`N ≥ 2 ⌈log_d D⌉`. If the positive-part states are approximable by unit pairs with error
-`δ n → 0`, then there exist a constant `C` (depending only on `d` and `D`), unit states `ψ n`, and
-depths `T n ≤ C L n` such that `ψ n` is prepared on the ring in depth `T n`, the preparation error
-is at most `δ n` (hence tends to `0`), `T n = O(log N)`, and every short ring `N < 2 ⌈log_d D⌉` is
-prepared exactly. No positive lower-growth hypothesis `c log N ≤ ℓ n k` is assumed.
+/-- **Qualitative approximation suffices for logarithmic depth.** For every physical dimension
+`d` and bond bound `D`, let `A n` be inhomogeneous chains on `N = n + 1` sites cut into blocks of
+lengths `ℓ n k ≤ L n` with `L n = O(log N)`, eventually at least `2 ⌈log_d D⌉`. If the
+positive-part states are approximable by unit pairs with error `δ n → 0`, then there are unit
+states `ψ n` prepared on the ring in depths `T n ≤ C L n = O(log N)` with error at most `δ n`.
+Rings with `N < 2 ⌈log_d D⌉` are prepared exactly, and so are the finitely many other rings with
+shorter blocks. Blocks of logarithmic length `c log N ≤ ℓ n k`, `c > 0`, satisfy the lower bound.
 
-arXiv:2307.01696, paragraph "Inhomogeneous short-range correlated MPS"; resolves the remaining
-block-length and lower-growth restrictions of `docs/paper-gaps/mswc24_inhomogeneous_scope.tex`. -/
+arXiv:2307.01696, paragraph "Inhomogeneous short-range correlated MPS"; see
+`docs/paper-gaps/mswc24_inhomogeneous_scope.tex`. -/
 theorem exists_isPreparedInDepth_inhomogeneous_sequence_le_log_of_two_clog (d D : ℕ)
     (M L : ℕ → ℕ) [∀ n, NeZero (M n)]
     (ℓ : ∀ n, Fin (M n) → ℕ) (hN : ∀ n, ∑ k, ℓ n k = n + 1)
     (A : ∀ n, VaryingBondChain d D (n + 1)) (δ : ℕ → ℝ)
-    (hlower : ∀ n, 2 * Nat.clog d D ≤ n + 1 → ∀ k, 2 * Nat.clog d D ≤ ℓ n k)
+    (hlower : ∀ᶠ n in Filter.atTop, ∀ k, 2 * Nat.clog d D ≤ ℓ n k)
     (hupper : ∀ n k, ℓ n k ≤ L n)
     (happrox : ∀ n, IsPairApproximable (A n) (hN n) (δ n))
     (hδ : Filter.Tendsto δ Filter.atTop (nhds 0))
@@ -763,15 +762,49 @@ theorem exists_isPreparedInDepth_inhomogeneous_sequence_le_log_of_two_clog (d D 
       Asymptotics.IsBigO Filter.atTop (fun n => (T n : ℝ))
         (fun n => Real.log (n + 1 : ℕ)) := by
   classical
-  obtain ⟨C, hC⟩ := exists_isPreparedInDepth_inhomogeneous_of_two_clog d D
-  choose ψ T hψ using fun n =>
-    hC (ℓ n) (hN n) (A n) (L n) (δ n) (hlower n) (hupper n) (happrox n)
+  obtain ⟨C₀, hC₀⟩ := exists_isPreparedInDepth_inhomogeneous_of_two_clog d D
+  obtain ⟨n₀, hn₀⟩ := Filter.eventually_atTop.mp hlower
+  have hring : ∀ n, ∃ (ψ : MPVSpace (Fin d) (n + 1)) (T : ℕ), ‖ψ‖ = 1 ∧
+      (n₀ ≤ n → T ≤ C₀ * L n) ∧
+      IsPreparedInDepth (Geometry.ring (n + 1)) T (fun s => ψ s) ∧
+      1 - ‖⟪ψ, (‖state (A n)‖ : ℂ)⁻¹ • state (A n)⟫_ℂ‖ ≤ δ n ∧
+      (n + 1 < 2 * Nat.clog d D → ψ = (‖state (A n)‖ : ℂ)⁻¹ • state (A n)) := by
+    intro n
+    by_cases h : 2 * Nat.clog d D ≤ n + 1 → ∀ k, 2 * Nat.clog d D ≤ ℓ n k
+    · obtain ⟨ψ, T, hψ, hT, hprep, herr, hexact⟩ :=
+        hC₀ (ℓ n) (hN n) (A n) (L n) (δ n) h (hupper n) (happrox n)
+      exact ⟨ψ, T, hψ, fun _ => hT, hprep, herr, hexact⟩
+    · obtain ⟨hu, hself⟩ := normalizedState_of_isPairApproximable (happrox n)
+      obtain ⟨T, hprep⟩ : ∃ T, IsPreparedInDepth (Geometry.ring (n + 1)) T
+          (fun s => ((‖state (A n)‖ : ℂ)⁻¹ • state (A n)) s) := by
+        rcases Nat.eq_zero_or_pos d with rfl | hd
+        · exact ⟨0, isPreparedInDepth_zero_of_le_one (by omega) _⟩
+        · obtain ⟨_, hCe⟩ := exists_isPreparedInDepth_normalizedChainState d D hd
+          have hne : state (A n) ≠ 0 := fun h0 => by simp [h0] at hu
+          rw [state_eq_chainState] at hne ⊢
+          obtain ⟨T, _, hT⟩ := hCe (n + 1) _ hne
+          exact ⟨T, hT⟩
+      exact ⟨_, T, hu, fun hn => (h fun _ => hn₀ n hn).elim, hprep, hself, fun _ => rfl⟩
+  choose ψ T hψ using hring
+  -- Finitely many rings are exceptional, and every block length bound is positive.
+  let C := C₀ + ∑ n ∈ Finset.range n₀, T n
+  have hT : ∀ n, T n ≤ C * L n := by
+    intro n
+    have hL1 : 1 ≤ L n := by
+      by_contra h
+      have hzero : ∀ k, ℓ n k = 0 := fun k => by have := hupper n k; omega
+      have := hN n
+      simp [hzero] at this
+    rcases le_or_gt n₀ n with hn | hn
+    · exact ((hψ n).2.1 hn).trans (Nat.mul_le_mul_right _ (Nat.le_add_right _ _))
+    · exact ((Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_range.mpr hn)).trans
+        (Nat.le_add_left _ C₀)).trans (Nat.le_mul_of_pos_right _ hL1)
   have hdepth : Asymptotics.IsBigO Filter.atTop (fun n => (T n : ℝ))
       (fun n => (L n : ℝ)) := by
     refine Asymptotics.IsBigO.of_bound C (Filter.Eventually.of_forall fun n => ?_)
     simp only [Real.norm_natCast]
-    exact_mod_cast (hψ n).2.1
-  refine ⟨C, ψ, T, hψ, ?_, hdepth.trans hL⟩
+    exact_mod_cast hT n
+  refine ⟨C, ψ, T, fun n => ⟨(hψ n).1, hT n, (hψ n).2.2⟩, ?_, hdepth.trans hL⟩
   refine squeeze_zero (fun n => ?_) (fun n => (hψ n).2.2.2.1) hδ
   have hu := (normalizedState_of_isPairApproximable (happrox n)).1
   have hle := norm_inner_le_norm (𝕜 := ℂ) (ψ n) ((‖state (A n)‖ : ℂ)⁻¹ • state (A n))

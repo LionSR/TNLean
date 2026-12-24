@@ -25,8 +25,7 @@ This module connects the exact arbitrary-boundary fusion and action
 reconstructions (`CompleteZipperFusionBlocked`, `BoundaryMultiplicity`,
 `BoundaryFusionFMatrix`, `BoundaryActionLMatrix`) to the one-channel group
 machinery (`GroupFamily.FusionData`, `ClosedFusion`, `AssociatorCohomology`,
-`PermutedBlocks`, and `StabilizerCocycleReconstruction`), discharging item 3 of
-`docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`:
+`PermutedBlocks`, and `StabilizerCocycleReconstruction`):
 
 1. **Exact closed `FusionData` from biorthogonal group fusion decompositions:**
    for group fusion multiplicities `N (eG g) (eG h) c = δ_{c, eG (g * h)}`, exact
@@ -56,7 +55,7 @@ machinery (`GroupFamily.FusionData`, `ClosedFusion`, `AssociatorCohomology`,
 
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, `REsubmission.tex`,
 lines 640–761, 1211–1216, and Appendix A; see
-`docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`, Section "Remaining boundary".
+`docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`, section "What is formalized".
 -/
 
 @[expose] public section
