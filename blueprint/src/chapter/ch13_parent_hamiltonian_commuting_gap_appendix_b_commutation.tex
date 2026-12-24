@@ -239,7 +239,6 @@
         MPSTensor.reindex_threeSiteParentInteraction_term_zero,
         MPSTensor.reindex_threeSiteParentInteraction_term_one,
         MPSTensor.isStarProjection_threeSiteParentInteraction_term,
-        MPSTensor.posSemidef_threeSiteParentInteraction_term,
         MPSTensor.zeroSpace_threeSiteParentInteraction}
     \leanok
     \uses{def:three_site_tripartite_parent_interaction,thm:pair_lift_kronecker_matrices,thm:three_site_ground_space_adjacent_parent_kernels,def:tripartite_local_lifts}
@@ -258,8 +257,8 @@
          & =\Id\otimes[q_2(A)].
         \notag
     \end{align}
-    Both $h_{AX}$ and $h_{XB}$ are self-adjoint positive-semidefinite
-    orthogonal projectors. Whenever $A$ is injective, their common kernel
+    Both $h_{AX}$ and $h_{XB}$ are self-adjoint orthogonal projectors.
+    Whenever $A$ is injective, their common kernel
     equals the three-site local ground space:
     $\ker h_{AX}\cap\ker h_{XB}=\ran P_{G_3(A)}=G_3(A)$.
 \end{lemma}
@@ -271,17 +270,15 @@
     and $h_{XB}$ with the left and right pair lifts of $q_2(A)$, so
     Lemma~\ref{thm:pair_lift_kronecker_matrices} gives the displayed Kronecker
     actions. Because placement along a site injection is a unital
-    $*$-homomorphism preserving positive semidefiniteness and $q_2(A)$ is a
-    self-adjoint positive-semidefinite orthogonal projector, both $h_{AX}$ and
-    $h_{XB}$ inherit those properties. For injective $A$,
+    $*$-homomorphism and $q_2(A)$ is a self-adjoint orthogonal projector, both
+    $h_{AX}$ and $h_{XB}$ are self-adjoint orthogonal projectors. For injective $A$,
     Lemma~\ref{thm:three_site_ground_space_adjacent_parent_kernels} identifies
     $\ker h_{AX}\cap\ker h_{XB}$ with $G_3(A)=\ran P_{G_3(A)}$.
 \end{proof}
 
 \begin{lemma}[Explicit tripartite commuting parent Hamiltonian and decorrelation from overlapping commutation]
     \label{lem:three_site_tripartite_commuting_parent_decorrelation}
-    \lean{MPSTensor.isDecorrelated_reindex_finThreeArrowEquiv_iff,
-        MPSTensor.hasCommutingParentHamiltonian_threeSiteGroundSpaceProjection_of_overlapping,
+    \lean{MPSTensor.hasCommutingParentHamiltonian_threeSiteGroundSpaceProjection_of_overlapping,
         MPSTensor.hasCommutingParentHamiltonian_threeSiteGroundSpaceProjection_of_isNNCPH,
         MPSTensor.threeSiteGroundSpaceProjection_eq_mul_of_overlapping,
         MPSTensor.isDecorrelated_threeSiteGroundSpaceProjection_of_overlapping,
@@ -333,14 +330,8 @@
 \begin{theorem}[Tripartite commuting parent Hamiltonian and decorrelation for Appendix B and RFP tensors]
     \label{thm:appendixB_rfp_tripartite_commuting_parent_decorrelation}
     \lean{MPSTensor.AppendixBStructuralData.hasCommutingParentHamiltonian,
-        MPSTensor.AppendixBStructuralData.isDecorrelated,
-        MPSTensor.AppendixBStructuralData.isObservableDecorrelated_finThreeArrowEquiv,
-        MPSTensor.AppendixBStructuralData.inner_mpv_placeAt_zero_two_eq_zero,
-        MPSTensor.hasCommutingParentHamiltonian_threeSiteGroundSpaceProjection_of_rfp_leftCanonical,
-        MPSTensor.isDecorrelated_threeSiteGroundSpaceProjection_of_rfp_leftCanonical,
         MPSTensor.hasCommutingParentHamiltonian_threeSiteGroundSpaceProjection_of_rfp,
-        MPSTensor.isDecorrelated_threeSiteGroundSpaceProjection_of_rfp,
-        MPSTensor.isObservableDecorrelated_finThreeArrowEquiv_threeSiteGroundSpaceProjection_of_rfp}
+        MPSTensor.isDecorrelated_threeSiteGroundSpaceProjection_of_rfp}
     \leanok
     \uses{lem:three_site_tripartite_commuting_parent_decorrelation,lem:appendixB_injective,thm:appendixB_overlapping_two_site_commutation,thm:tripartite_parent_iff_decorrelated}
     Let $A$ be a matrix product tensor over any finite physical alphabet
@@ -348,19 +339,10 @@
     $A^i=X\Lambda U^iX^{-1}$ with invertible $X$, strictly positive diagonal
     $\Lambda$, and pair-index isometry $U$. Then $(h_{AX},h_{XB})$ forms an
     explicit self-adjoint tripartite commuting parent Hamiltonian for
-    $P_{G_3(A)}$, and the outer sites $\{0\}$ and $\{2\}$ are decorrelated in
-    $P_{G_3(A)}$ in both complex-linear and observable form, so that
-    \begin{align}
-        \braket{V^{(3)}(A)}{(O_0\otimes\Id\otimes\Id)(\Id-P_{G_3(A)})
-            (\Id\otimes\Id\otimes O_2)V^{(3)}(A)}
-         & =0
-        \notag
-    \end{align}
-    for all single-site operators $O_0,O_2$ on $\C^\alpha$. The same tripartite
-    commuting parent Hamiltonian and decorrelation conclusions hold for every
-    normal left-canonical renormalization fixed-point tensor and, without gauge
-    restriction, for every normal renormalization fixed-point tensor,
-    instantiating
+    $P_{G_3(A)}$; equivalently, by
+    Theorem~\ref{thm:tripartite_parent_iff_decorrelated}, the outer sites $\{0\}$
+    and $\{2\}$ are decorrelated in $P_{G_3(A)}$. The same holds for every normal
+    renormalization fixed-point tensor, instantiating
     \cite[Definitions~D.1--D.2 and Proposition~D.3]{Cirac2016MPDO_arXiv}.
 \end{theorem}
 
@@ -373,10 +355,7 @@
     $(\C^\alpha)^{\otimes 3}$.
     Lemma~\ref{lem:three_site_tripartite_commuting_parent_decorrelation} then
     constructs the explicit self-adjoint tripartite commuting parent
-    Hamiltonian for $P_{G_3(A)}$ and applies
-    Theorem~\ref{thm:tripartite_parent_iff_decorrelated} to establish
-    complex-linear and observable decorrelation of $\{0\}$ and $\{2\}$ in
-    $P_{G_3(A)}$ and in $\ket{V^{(3)}(A)}\in G_3(A)$. For a normal
+    Hamiltonian for $P_{G_3(A)}$. For a normal
     left-canonical renormalization fixed-point tensor, the Appendix~B
     structural theorem supplies this decomposition directly. For an arbitrary
     normal renormalization fixed-point tensor $A$, passing to its
