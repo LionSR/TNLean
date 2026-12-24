@@ -264,3 +264,18 @@ conditional on an unproved collar bound:
 | `Approximation/Information/SquareCellConditionalInformation.lean` | `cell_conditionalMutualInformation_le_square_of_sublinearCollarBoundAt`, `exists_cell_conditionalMutualInformation_le_square_of_sublinearCollarBound` |
 | `AreaLaw/AmplificationProof.lean` | `amplificationBound_explicit` |
 | `AreaLaw/CollarEntropy/CollarInformation/PhysicalCollarInformation.lean` | `sublinearCollarBound_real_of_boxEntropy` |
+
+## Duplicate proofs in `PEPS/Injectivity`
+
+The spanning trees, roots and boundary coordinates of a cut torus are the record
+`TorusCutCoordinates`. One theorem, `exists_unitary_sector_representations`, gives the unitary
+sector decomposition of the regular and semi-regular representations.
+`exists_accessibleVirtualSite` was a case of `exists_accessibleCoordinates`.
+
+| Module | Deleted or moved declarations |
+|---|---|
+| `Injectivity/Entropy/TorusPhysicalLocalEquivalence.lean` | `IsGIsometric.torusPhysicalCut_local_equivalence_of_isSimplyConnected_and_winding` |
+| `Injectivity/Entropy/TorusSimplyConnectedPhysicalDensity.lean` | `exists_torusRegionBoundaryCoordinates_of_isSimplyConnected` |
+| `Injectivity/Regular/RegularTorusSite.lean` | `IsGIsometric.exists_accessibleVirtualSite` |
+| `Injectivity/SemiRegular/RegularFourier.lean` | `exists_unitary_leftRegular_matrix_blocks`, `exists_unitary_leftRegular_sector_representations` |
+| `Injectivity/SemiRegular/RegularFourierMatrix.lean` | `fourier_matrix_intertwiner` |

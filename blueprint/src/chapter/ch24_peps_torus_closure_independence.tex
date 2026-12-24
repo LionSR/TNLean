@@ -141,23 +141,6 @@ computes the overlaps of closure vectors for regular $G$-isometric tensors.
     the matrix entries of the invariant projector yields the formula.
 \end{proof}
 
-\begin{lemma}[Access to the virtual invariant space]%
-    \label{thm:peps_torus_accessible_virtual_site}
-    \lean{TNLean.PEPS.IsGIsometric.exists_accessibleVirtualSite}
-    \leanok
-    If $A^\dagger A=c\Pi$ with $c>0$, then $J=c^{-1/2}A^\dagger$
-    satisfies $JA=\sqrt{c}\Pi$ and preserves inner products on
-    $\operatorname{ran}A$. It identifies the physical support with
-    the invariant virtual space, as in Observation~6.4 of
-    \cite{Schuch2010PEPS}.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:peps_torus_regular_site_gram}
-    For $u,v$ in the virtual space, $JA u=\sqrt{c}\Pi u$ and
-    $\langle Au,Av\rangle=c\langle\Pi u,\Pi v\rangle$.
-\end{proof}
-
 \begin{lemma}[Expansion of a torus overlap]%
     \label{thm:peps_torus_overlap_expansion}
     \lean{TNLean.PEPS.sum_star_weightedSiteProduct_mul,

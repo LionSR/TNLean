@@ -85,53 +85,46 @@ hypotheses, rather than supplied flatness or mixed Gram identities.
 Source: SCP10, Theorem 6.9 argument, lines 1935–1990 and 2043–2072. -/
 theorem torusControlledCut_reducedMatrix_eq_trace_smul
     (R : Finset X) (hSC : IsSimplyConnected (torusRegionRealization R))
-    (TR : SimpleGraph {v : X // v ∈ R})
-    (TS : SimpleGraph {v : X // v ∈ Finset.univ \ R})
-    [DecidableRel TR.Adj]
-    (hTR : TR ≤ (Γₜ).induce (R : Set X))
-    (hTS : TS ≤ (Γₜ).induce ((Finset.univ \ R : Finset X) : Set X))
-    (htreeR : TR.IsTree) (htreeS : TS.IsTree)
-    (oR : {v : X // v ∈ R}) (oS : {v : X // v ∈ Finset.univ \ R})
-    {n : ℕ} (e : {f : Edge Γₜ // ManyBody.IsRegionBoundaryEdge R f} ≃ Fin (n + 1))
-    (p : {f : Edge Γₜ // ManyBody.IsRegionBoundaryEdge R f} →
-      ((Γₜ).induce ((Finset.univ \ R : Finset X) : Set X)).Walk oS oS)
-    (hwind : ∀ f, torusWalkWinding
-        ((p f).map (SimpleGraph.Embedding.induce
-          ((Finset.univ \ R : Finset X) : Set X)).toHom) =
-      torusWalkWinding (torusBoundaryTreeRoute R TR TS hTR hTS htreeR htreeS oS (e.symm 0) f))
+    {n : ℕ} (K : TorusCutCoordinates R n)
+    [DecidableRel K.regionTree.Adj]
     {I : Type*} [Fintype I] (pairs : I → G × G)
     (hcomm : ∀ i, Commute (pairs i).1 (pairs i).2) (μ : I → ℂ) :
     let C := ∑ i, μ i • regularProjectorTwistedCutMatrix R
       (torusClosureEdgeAssignment (pairs i).1 (pairs i).2)
     C * C.conjTranspose = (C * C.conjTranspose).trace •
-      regularReferenceBoundaryDensity (G := G) R TR hTR htreeR oR e := by
+      regularReferenceBoundaryDensity (G := G) R K.regionTree K.regionTree_le
+        K.regionTree_isTree K.regionRoot K.boundaryEquiv := by
   classical
   let S := Finset.univ \ R
   let u i := torusClosureEdgeAssignment (width := width) (height := height)
     (pairs i).1 (pairs i).2
   let C := ∑ i, μ i • regularProjectorTwistedCutMatrix R (u i)
-  let ER := regularRegionReferenceCoordinatesEquiv (G := G) R TR hTR htreeR oR e
-  let ES := regularRegionReferenceCoordinatesEquiv (G := G) S TS hTS htreeS oS
-    ((regionBoundaryEdgeComplEquiv (G := Γₜ) R).symm.trans e)
-  let φ := regularReferenceRegionAncilla (Γ := Γₜ) (G := G) R TR oR
-  let χ : RegularReferenceRegionLabels (Γ := Γₜ) (G := G) S TS oS → ℂ := fun b =>
+  let ER := regularRegionReferenceCoordinatesEquiv (G := G) R K.regionTree K.regionTree_le
+    K.regionTree_isTree K.regionRoot K.boundaryEquiv
+  let ES := regularRegionReferenceCoordinatesEquiv (G := G) S K.complTree K.complTree_le
+    K.complTree_isTree K.complRoot
+    ((regionBoundaryEdgeComplEquiv (G := Γₜ) R).symm.trans K.boundaryEquiv)
+  let φ := regularReferenceRegionAncilla (Γ := Γₜ) (G := G) R K.regionTree K.regionRoot
+  let χ : RegularReferenceRegionLabels (Γ := Γₜ) (G := G) S K.complTree K.complRoot → ℂ := fun b =>
     (Real.sqrt (Fintype.card (Fin n → G) : ℝ) : ℂ) *
       (Real.sqrt (Fintype.card (G ×
         (({f : Edge Γₜ // f.val.1 ∈ R ∧ f.val.2 ∈ R} → G) ×
-          RootedGroupLabels (G := G) oR)) : ℝ) : ℂ) *
+          RootedGroupLabels (G := G) K.regionRoot)) : ℝ) : ℂ) *
       ((Fintype.card G : ℂ)⁻¹ ^ R.card * (Fintype.card G : ℂ)⁻¹ ^ S.card) *
       ∑ i, μ i * ∑ x : G, if b.2.2.2 = (fun f => x *
-        regularRegionTreeCycleResidual S TS hTS htreeS oS (u i) f * x⁻¹) then 1 else 0
+        regularRegionTreeCycleResidual S K.complTree K.complTree_le K.complTree_isTree
+          K.complRoot (u i) f * x⁻¹) then 1 else 0
   obtain ⟨U, hU, hf⟩ :=
     exists_unitary_torusControlledBoundaryFactor_of_isSimplyConnected_and_winding
-      (G := G) R hSC TR TS hTR hTS htreeR htreeS oR oS e p hwind
+      (G := G) R hSC K
   have hK : C * U.transpose =
       (boundaryFactorSchmidtMatrix (D := Fin n → G) φ χ).submatrix ER ES := by
     ext α β
     rw [controlled_cut_sum_apply]
     have h := hf I pairs hcomm μ
-      (regularRegionCoordinatesEquiv R TR hTR htreeR oR α)
-      (regularRegionCoordinatesEquiv S TS hTS htreeS oS β)
+      (regularRegionCoordinatesEquiv R K.regionTree K.regionTree_le K.regionTree_isTree
+        K.regionRoot α)
+      (regularRegionCoordinatesEquiv S K.complTree K.complTree_le K.complTree_isTree K.complRoot β)
     dsimp only [S, u] at h ⊢
     simp only [Equiv.symm_apply_apply] at h
     rw [h]
@@ -143,13 +136,15 @@ theorem torusControlledCut_reducedMatrix_eq_trace_smul
       regularBoundaryRelativeEquiv, one_div]
     rfl
   have hr : C * C.conjTranspose = (star χ ⬝ᵥ χ) •
-      regularReferenceBoundaryDensity (G := G) R TR hTR htreeR oR e := by
+      regularReferenceBoundaryDensity (G := G) R K.regionTree K.regionTree_le
+        K.regionTree_isTree K.regionRoot K.boundaryEquiv := by
     rw [← mul_unitary_transpose_mul_conjTranspose C U hU, hK,
       boundaryFactorSchmidtMatrix_submatrix_mul_conjTranspose]
     rfl
   have ht : (C * C.conjTranspose).trace = star χ ⬝ᵥ χ := by
     rw [hr, trace_smul, (regularReferenceBoundaryDensity_properties
-      (G := G) R TR hTR htreeR oR e).2.1, smul_eq_mul, mul_one]
+      (G := G) R K.regionTree K.regionTree_le K.regionTree_isTree K.regionRoot
+        K.boundaryEquiv).2.1, smul_eq_mul, mul_one]
   change C * C.conjTranspose = _
   rw [ht]
   exact hr
@@ -160,20 +155,8 @@ Neumann entropy. The normalization is derived from nonvanishing of the actual
 coefficient matrix. Source: SCP10, lines 2027–2072. -/
 theorem torusControlledCut_normalized_reducedMatrix
     (R : Finset X) (hSC : IsSimplyConnected (torusRegionRealization R))
-    (TR : SimpleGraph {v : X // v ∈ R})
-    (TS : SimpleGraph {v : X // v ∈ Finset.univ \ R})
-    [DecidableRel TR.Adj]
-    (hTR : TR ≤ (Γₜ).induce (R : Set X))
-    (hTS : TS ≤ (Γₜ).induce ((Finset.univ \ R : Finset X) : Set X))
-    (htreeR : TR.IsTree) (htreeS : TS.IsTree)
-    (oR : {v : X // v ∈ R}) (oS : {v : X // v ∈ Finset.univ \ R})
-    {n : ℕ} (e : {f : Edge Γₜ // ManyBody.IsRegionBoundaryEdge R f} ≃ Fin (n + 1))
-    (p : {f : Edge Γₜ // ManyBody.IsRegionBoundaryEdge R f} →
-      ((Γₜ).induce ((Finset.univ \ R : Finset X) : Set X)).Walk oS oS)
-    (hwind : ∀ f, torusWalkWinding
-        ((p f).map (SimpleGraph.Embedding.induce
-          ((Finset.univ \ R : Finset X) : Set X)).toHom) =
-      torusWalkWinding (torusBoundaryTreeRoute R TR TS hTR hTS htreeR htreeS oS (e.symm 0) f))
+    {n : ℕ} (K : TorusCutCoordinates R n)
+    [DecidableRel K.regionTree.Adj]
     {I : Type*} [Fintype I] (pairs : I → G × G)
     (hcomm : ∀ i, Commute (pairs i).1 (pairs i).2) (μ : I → ℂ)
     (hne : (∑ i, μ i • regularProjectorTwistedCutMatrix R
@@ -182,43 +165,35 @@ theorem torusControlledCut_normalized_reducedMatrix
       (torusClosureEdgeAssignment (pairs i).1 (pairs i).2)
     let ρ := (C * C.conjTranspose).trace⁻¹ • (C * C.conjTranspose)
     0 < (C * C.conjTranspose).trace ∧
-      ρ = regularReferenceBoundaryDensity (G := G) R TR hTR htreeR oR e ∧
+      ρ = regularReferenceBoundaryDensity (G := G) R K.regionTree K.regionTree_le
+        K.regionTree_isTree K.regionRoot K.boundaryEquiv ∧
       ρ.PosSemidef ∧ ρ.trace = 1 ∧ ρ.rank = Fintype.card G ^ n ∧
       ρ * ρ = ((Fintype.card G : ℂ) ^ n)⁻¹ • ρ ∧
       ∃ hρ : ρ.IsHermitian, vonNeumannEntropy ρ hρ = n * Real.log (Fintype.card G : ℝ) := by
   classical
   let C := ∑ i, μ i • regularProjectorTwistedCutMatrix R
     (torusClosureEdgeAssignment (pairs i).1 (pairs i).2)
-  have hp := regularReferenceBoundaryDensity_properties (G := G) R TR hTR htreeR oR e
+  have hp := regularReferenceBoundaryDensity_properties (G := G) R K.regionTree
+    K.regionTree_le K.regionTree_isTree K.regionRoot K.boundaryEquiv
   have hs := torusControlledCut_reducedMatrix_eq_trace_smul (G := G)
-    R hSC TR TS hTR hTS htreeR htreeS oR oS e p hwind pairs hcomm μ
+    R hSC K pairs hcomm μ
   have hn := normalized_reducedMatrix_eq_of_scalar C
-    (regularReferenceBoundaryDensity (G := G) R TR hTR htreeR oR e) hp.2.1
+    (regularReferenceBoundaryDensity (G := G) R K.regionTree K.regionTree_le
+      K.regionTree_isTree K.regionRoot K.boundaryEquiv) hp.2.1
     (C * C.conjTranspose).trace hs hne
   dsimp only
   refine ⟨hn.1, hn.2, ?_⟩
   rw [hn.2]
   exact ⟨hp.1, hp.2.1, hp.2.2.1, hp.2.2.2, hp.1.isHermitian,
-    vonNeumannEntropy_regularReferenceBoundaryDensity R TR hTR htreeR oR e⟩
+    vonNeumannEntropy_regularReferenceBoundaryDensity R K.regionTree K.regionTree_le
+      K.regionTree_isTree K.regionRoot K.boundaryEquiv⟩
 
 /-- All nonnegative finite Rényi orders of each nonzero coherent canonical
 closure sum equal the common boundary entropy, including orders zero and one.
 Source: SCP10, lines 2027–2037. -/
 theorem torusControlledCut_normalized_renyiEntropy
     (R : Finset X) (hSC : IsSimplyConnected (torusRegionRealization R))
-    (TR : SimpleGraph {v : X // v ∈ R})
-    (TS : SimpleGraph {v : X // v ∈ Finset.univ \ R})
-    (hTR : TR ≤ (Γₜ).induce (R : Set X))
-    (hTS : TS ≤ (Γₜ).induce ((Finset.univ \ R : Finset X) : Set X))
-    (htreeR : TR.IsTree) (htreeS : TS.IsTree)
-    (oR : {v : X // v ∈ R}) (oS : {v : X // v ∈ Finset.univ \ R})
-    {n : ℕ} (e : {f : Edge Γₜ // ManyBody.IsRegionBoundaryEdge R f} ≃ Fin (n + 1))
-    (p : {f : Edge Γₜ // ManyBody.IsRegionBoundaryEdge R f} →
-      ((Γₜ).induce ((Finset.univ \ R : Finset X) : Set X)).Walk oS oS)
-    (hwind : ∀ f, torusWalkWinding
-        ((p f).map (SimpleGraph.Embedding.induce
-          ((Finset.univ \ R : Finset X) : Set X)).toHom) =
-      torusWalkWinding (torusBoundaryTreeRoute R TR TS hTR hTS htreeR htreeS oS (e.symm 0) f))
+    {n : ℕ} (K : TorusCutCoordinates R n)
     {I : Type*} [Fintype I] (pairs : I → G × G)
     (hcomm : ∀ i, Commute (pairs i).1 (pairs i).2) (μ : I → ℂ)
     (hne : (∑ i, μ i • regularProjectorTwistedCutMatrix R
@@ -231,7 +206,7 @@ theorem torusControlledCut_normalized_renyiEntropy
   classical
   obtain ⟨_, _, hp, ht, hrank, hflat, _⟩ :=
     torusControlledCut_normalized_reducedMatrix (G := G)
-      R hSC TR TS hTR hTS htreeR htreeS oR oS e p hwind pairs hcomm μ hne
+      R hSC K pairs hcomm μ hne
   refine ⟨hp.isHermitian, ?_⟩
   intro α hα
   have hr : 0 < (Fintype.card G : ℝ) ^ n := pow_pos (Nat.cast_pos.mpr Fintype.card_pos) n

@@ -3083,7 +3083,6 @@ public import TNLean.PEPS.Injectivity.Entropy.TorusComplementDisentangling
 public import TNLean.PEPS.Injectivity.Entropy.TorusControlledBoundaryDensity
 public import TNLean.PEPS.Injectivity.Entropy.TorusControlledBoundaryFactor
 public import TNLean.PEPS.Injectivity.Entropy.TorusPhysicalCutDensity
-public import TNLean.PEPS.Injectivity.Entropy.TorusPhysicalLocalEquivalence
 public import TNLean.PEPS.Injectivity.Entropy.TorusRegionLiftCoordinates
 public import TNLean.PEPS.Injectivity.Entropy.TorusRegionLiftGram
 public import TNLean.PEPS.Injectivity.Entropy.TorusSimplyConnectedPhysicalDensity
@@ -3210,6 +3209,7 @@ public import TNLean.PEPS.Injectivity.SemiRegular.SemiRegularMatrixBlocks
 public import TNLean.PEPS.Injectivity.SemiRegular.SemiRegularRegularComparison
 public import TNLean.PEPS.Injectivity.SemiRegular.TorusSemiRegularEquivalence
 public import TNLean.PEPS.Injectivity.SemiRegular.TorusSemiRegularStateNorm
+public import TNLean.PEPS.Injectivity.SemiRegular.UnitarySectorRepresentations
 public import TNLean.PEPS.Injectivity.TorusCharge.SemiRegularTorusChargeBraid
 public import TNLean.PEPS.Injectivity.TorusCharge.TorusChargeFluxBraidExperiment
 public import TNLean.PEPS.Injectivity.TorusCharge.TorusChargeFluxCrossing
