@@ -193,7 +193,7 @@ private theorem spectralSpanLE_add_half_gap_eq {n : Type*} [Fintype n] [Decidabl
 
 /-- Every vector of a full-interval span with trimming rank bound `count / ξ²` is an open
 matrix product state of bond `count ⌈count / ξ²⌉`. -/
-private theorem isOpenMPS_of_mem_nativeFullIntervalSpace_of_rankBound {L q count : ℕ}
+theorem isOpenMPS_of_mem_nativeFullIntervalSpace_of_rankBound {L q count : ℕ}
     {xiR : ℝ} (hxiR0 : 0 < xiR)
     {R : Submodule ℂ (EuclideanSpace ℂ (interval L 0 L → Fin q))}
     (hRspan : IsIntervalSpanWithRankBound L q 0 L count xiR R) :
