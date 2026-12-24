@@ -62,192 +62,47 @@ theorem mpv_eq_pow_mul_of_cast_gaugePhase {D₁ D₂ : ℕ} (h : D₁ = D₂)
   subst h
   exact mpv_eq_pow_mul_of_gaugePhase A B X ζ hX N σ
 
-private theorem mpvOverlap_cross_scale_of_mpv_eq_pow_mul_at
+/-- If at length `N` the matrix-product amplitudes of `B1` and `B2` are `ζ1 ^ N` and `ζ2 ^ N`
+times those of `A`, then the overlap of `B1` with `B2` is `(ζ1 * conj ζ2) ^ N` times the
+self-overlap of `A`. -/
+theorem mpvOverlap_cross_scale_of_mpv_eq_pow_mul
     {D D1 D2 N : ℕ} {A : MPTensor α (Fin D)} {B1 : MPTensor α (Fin D1)} {B2 : MPTensor α (Fin D2)}
     {ζ1 ζ2 : ℂ}
     (hmpv1 : ∀ σ : Fin N → α, mpv B1 σ = ζ1 ^ N * mpv A σ)
     (hmpv2 : ∀ σ : Fin N → α, mpv B2 σ = ζ2 ^ N * mpv A σ) :
-    mpvOverlap (α := α) B1 B2 N =
-      (ζ1 * star ζ2) ^ N * mpvOverlap (α := α) A A N := by
-  classical
-  simp only [mpvOverlap]
-  simp_rw [hmpv1, hmpv2, star_mul, star_pow]
-  simp_rw [show ∀ x : Fin N → α,
-      ζ1 ^ N * mpv A x * (star (mpv A x) * (star ζ2) ^ N) =
-        ζ1 ^ N * (star ζ2) ^ N * (mpv A x * star (mpv A x)) from
-      fun x => by ring]
-  rw [← Finset.mul_sum, mul_pow]
+    mpvOverlap B1 B2 N = (ζ1 * star ζ2) ^ N * mpvOverlap A A N := by
+  simp only [mpvOverlap, hmpv1, hmpv2, star_mul, star_pow, Finset.mul_sum]
+  exact Finset.sum_congr rfl fun σ _ => by ring
 
-/-- If two matrix-product vector families are obtained from a common family by
-length-dependent phases `ζ1 ^ N` and `ζ2 ^ N`, then their mixed overlap is
-`(ζ1 * conj ζ2) ^ N` times the self-overlap of the common family. -/
-theorem mpvOverlap_cross_scale_of_mpv_eq_pow_mul
-    {D D1 D2 : ℕ} {A : MPTensor α (Fin D)} {B1 : MPTensor α (Fin D1)} {B2 : MPTensor α (Fin D2)}
-    {ζ1 ζ2 : ℂ}
-    (hmpv1 : ∀ (N : ℕ) (σ : Fin N → α), mpv B1 σ = ζ1 ^ N * mpv A σ)
-    (hmpv2 : ∀ (N : ℕ) (σ : Fin N → α), mpv B2 σ = ζ2 ^ N * mpv A σ) :
-    ∀ N : ℕ,
-      mpvOverlap (α := α) B1 B2 N =
-        (ζ1 * star ζ2) ^ N * mpvOverlap (α := α) A A N :=
-  fun N => mpvOverlap_cross_scale_of_mpv_eq_pow_mul_at (hmpv1 N) (hmpv2 N)
-
-/-- Positive-length overlap scaling for two MPV families with a common representative. -/
-theorem mpvOverlap_cross_scale_of_mpv_eq_pow_mul_pos
-    {D D1 D2 : ℕ} {A : MPTensor α (Fin D)} {B1 : MPTensor α (Fin D1)} {B2 : MPTensor α (Fin D2)}
-    {ζ1 ζ2 : ℂ}
-    (hmpv1 : ∀ (N : ℕ), 0 < N → ∀ σ : Fin N → α,
-      mpv B1 σ = ζ1 ^ N * mpv A σ)
-    (hmpv2 : ∀ (N : ℕ), 0 < N → ∀ σ : Fin N → α,
-      mpv B2 σ = ζ2 ^ N * mpv A σ) :
-    ∀ N : ℕ, 0 < N →
-      mpvOverlap (α := α) B1 B2 N =
-        (ζ1 * star ζ2) ^ N * mpvOverlap (α := α) A A N :=
-  fun N hN => mpvOverlap_cross_scale_of_mpv_eq_pow_mul_at (hmpv1 N hN) (hmpv2 N hN)
-
-/-- If `mpv B σ = ζ ^ N * mpv A σ` for every system size `N` and configuration `σ`, then the
-self-overlap of `B` scales by `(ζ * conj ζ) ^ N` times the self-overlap of `A`. -/
-theorem mpvOverlap_self_scale_of_mpv_eq_pow_mul
-    {D D' : ℕ} {A : MPTensor α (Fin D)} {B : MPTensor α (Fin D')} {ζ : ℂ}
-    (hmpv : ∀ (N : ℕ) (σ : Fin N → α), mpv B σ = ζ ^ N * mpv A σ) :
-    ∀ N : ℕ,
-      mpvOverlap (α := α) B B N =
-        (ζ * starRingEnd ℂ ζ) ^ N * mpvOverlap (α := α) A A N := by
-  simpa using
-    (mpvOverlap_cross_scale_of_mpv_eq_pow_mul
-      (A := A) (B1 := B) (B2 := B) (ζ1 := ζ) (ζ2 := ζ) hmpv hmpv)
-
-/-- Positive-length form of `mpvOverlap_self_scale_of_mpv_eq_pow_mul`. -/
-theorem mpvOverlap_self_scale_of_mpv_eq_pow_mul_pos
-    {D D' : ℕ} {A : MPTensor α (Fin D)} {B : MPTensor α (Fin D')} {ζ : ℂ}
-    (hmpv : ∀ (N : ℕ), 0 < N → ∀ σ : Fin N → α,
-      mpv B σ = ζ ^ N * mpv A σ) :
-    ∀ N : ℕ, 0 < N →
-      mpvOverlap (α := α) B B N =
-        (ζ * starRingEnd ℂ ζ) ^ N * mpvOverlap (α := α) A A N := by
-  simpa using
-    (mpvOverlap_cross_scale_of_mpv_eq_pow_mul_pos
-      (A := A) (B1 := B) (B2 := B) (ζ1 := ζ) (ζ2 := ζ) hmpv hmpv)
-
-private theorem mpvOverlap_eq_star_pow_mul_self_of_mpv_eq_pow_mul_at
+/-- If at length `N` the matrix-product amplitudes of `B` are `ζ ^ N` times those of `A`, then
+the overlap of `A` with `B` is `(conj ζ) ^ N` times the self-overlap of `A`. -/
+theorem mpvOverlap_eq_star_pow_mul_self_of_mpv_eq_pow_mul
     {D D' N : ℕ} {A : MPTensor α (Fin D)} {B : MPTensor α (Fin D')} {ζ : ℂ}
     (hmpv : ∀ σ : Fin N → α, mpv B σ = ζ ^ N * mpv A σ) :
-    mpvOverlap (α := α) A B N =
-      (star ζ) ^ N * mpvOverlap (α := α) A A N := by
-  classical
-  calc
-    mpvOverlap (α := α) A B N =
-        ∑ σ : Fin N → α, mpv A σ * star (ζ ^ N * mpv A σ) := by
-          simp only [mpvOverlap]
-          refine Finset.sum_congr rfl ?_
-          intro σ _
-          rw [hmpv σ]
-    _ = ∑ σ : Fin N → α,
-        (star ζ) ^ N * (mpv A σ * star (mpv A σ)) := by
-          refine Finset.sum_congr rfl ?_
-          intro σ _
-          have hstar :
-              star (ζ ^ N * mpv A σ) = star (mpv A σ) * (star ζ) ^ N := by
-            rw [StarMul.star_mul, star_pow]
-          rw [hstar]
-          ring
-    _ = (star ζ) ^ N * mpvOverlap (α := α) A A N := by
-          simp [mpvOverlap, Finset.mul_sum]
+    mpvOverlap A B N = (star ζ) ^ N * mpvOverlap A A N := by
+  simpa using mpvOverlap_cross_scale_of_mpv_eq_pow_mul (ζ1 := 1) (fun σ => by simp) hmpv
 
-/-- If all matrix-product amplitudes of `B` are obtained from those of `A` by the
-length-dependent phase `ζ ^ N`, then the mixed overlap with `A` is
-`(conj ζ) ^ N` times the self-overlap of `A`. -/
-theorem mpvOverlap_eq_star_pow_mul_self_of_mpv_eq_pow_mul
-    {D D' : ℕ} {A : MPTensor α (Fin D)} {B : MPTensor α (Fin D')} {ζ : ℂ}
-    (hmpv : ∀ (N : ℕ) (σ : Fin N → α), mpv B σ = ζ ^ N * mpv A σ) :
-    ∀ N : ℕ,
-      mpvOverlap (α := α) A B N =
-        (star ζ) ^ N * mpvOverlap (α := α) A A N :=
-  fun N => mpvOverlap_eq_star_pow_mul_self_of_mpv_eq_pow_mul_at (hmpv N)
-
-/-- Positive-length form of
-`mpvOverlap_eq_star_pow_mul_self_of_mpv_eq_pow_mul`. -/
-theorem mpvOverlap_eq_star_pow_mul_self_of_mpv_eq_pow_mul_pos
-    {D D' : ℕ} {A : MPTensor α (Fin D)} {B : MPTensor α (Fin D')} {ζ : ℂ}
-    (hmpv : ∀ (N : ℕ), 0 < N → ∀ σ : Fin N → α,
-      mpv B σ = ζ ^ N * mpv A σ) :
-    ∀ N : ℕ, 0 < N →
-      mpvOverlap (α := α) A B N =
-        (star ζ) ^ N * mpvOverlap (α := α) A A N :=
-  fun N hN => mpvOverlap_eq_star_pow_mul_self_of_mpv_eq_pow_mul_at (hmpv N hN)
-
-private theorem norm_eq_one_of_selfOverlap_scale_at_nonzero_limit_pos_aux
+/-- If the matrix-product amplitudes of `B` are `ζ ^ N` times those of `A` at every positive
+length `N`, and the self-overlaps of `A` and `B` have the same nonzero limit in norm, then `ζ`
+has unit norm: the quotient of the self-overlaps is `‖ζ‖ ^ (2 * N)`, which tends to one only if
+`‖ζ‖ = 1`. -/
+theorem norm_eq_one_of_mpv_eq_pow_mul
     {D D' : ℕ} {A : MPTensor α (Fin D)} {B : MPTensor α (Fin D')} {ζ : ℂ}
     {r : ℝ} (hr : r ≠ 0)
-    (hAA : Filter.Tendsto (fun N => ‖mpvOverlap (α := α) A A N‖) Filter.atTop (nhds r))
-    (hBB : Filter.Tendsto (fun N => ‖mpvOverlap (α := α) B B N‖) Filter.atTop (nhds r))
-    (hSelf : ∀ N : ℕ, 0 < N →
-      mpvOverlap (α := α) B B N =
-        (ζ * starRingEnd ℂ ζ) ^ N * mpvOverlap (α := α) A A N) :
+    (hAA : Filter.Tendsto (fun N => ‖mpvOverlap A A N‖) Filter.atTop (nhds r))
+    (hBB : Filter.Tendsto (fun N => ‖mpvOverlap B B N‖) Filter.atTop (nhds r))
+    (hmpv : ∀ N : ℕ, 0 < N → ∀ σ : Fin N → α, mpv B σ = ζ ^ N * mpv A σ) :
     ‖ζ‖ = 1 := by
-  have hAA_ne : ∀ᶠ N in Filter.atTop, ‖mpvOverlap (α := α) A A N‖ ≠ 0 :=
-    hAA.eventually_ne hr
-  have hRatio : Filter.Tendsto (fun N => ‖mpvOverlap (α := α) B B N‖ /
-      ‖mpvOverlap (α := α) A A N‖) Filter.atTop (nhds 1) :=
-    (tendsto_div_nhds_one_iff_eq₀ hBB hAA hr).2 rfl
-  have hRatioEq : ∀ᶠ N in Filter.atTop,
-      ‖mpvOverlap (α := α) B B N‖ / ‖mpvOverlap (α := α) A A N‖ = (‖ζ‖ ^ 2) ^ N := by
-    filter_upwards [hAA_ne, Filter.eventually_ge_atTop 1] with N hN hNpos
-    rw [hSelf N hNpos, norm_mul, norm_pow,
-      show ‖ζ * starRingEnd ℂ ζ‖ = ‖ζ‖ ^ 2 from by
-        rw [norm_mul, RCLike.norm_conj, sq]]
-    rw [← pow_mul, Nat.mul_comm, pow_mul]
-    exact mul_div_cancel_of_imp (fun h => absurd h hN)
-  have hPow : Filter.Tendsto (fun N => (‖ζ‖ ^ 2) ^ N) Filter.atTop (nhds 1) :=
-    hRatio.congr' hRatioEq
-  have h1 : ‖ζ‖ ^ 2 = 1 := by
-    by_contra hne'
-    rcases lt_or_gt_of_ne hne' with h | h
-    · exact one_ne_zero
-        (tendsto_nhds_unique hPow (tendsto_pow_atTop_nhds_zero_of_lt_one (by positivity) h))
-    · have hlt2 : ∀ᶠ n in Filter.atTop, (‖ζ‖ ^ 2) ^ n < 2 :=
-        hPow.eventually (Iio_mem_nhds (by norm_num : (1 : ℝ) < 2))
-      rcases ((Filter.tendsto_atTop.1 (tendsto_pow_atTop_atTop_of_one_lt h) 2).and hlt2).exists
-        with ⟨n, hn1, hn2⟩
-      exact not_lt_of_ge hn1 hn2
-  nlinarith [norm_nonneg ζ]
-
-/-- If two self-overlaps have the same nonzero norm limit, and one scales from
-the other by powers of `ζ * conj ζ`, then `ζ` has unit norm. -/
-theorem norm_eq_one_of_selfOverlap_scale_at_nonzero_limit
-    {D D' : ℕ} {A : MPTensor α (Fin D)} {B : MPTensor α (Fin D')} {ζ : ℂ}
-    {r : ℝ} (hr : r ≠ 0)
-    (hAA : Filter.Tendsto (fun N => ‖mpvOverlap (α := α) A A N‖) Filter.atTop (nhds r))
-    (hBB : Filter.Tendsto (fun N => ‖mpvOverlap (α := α) B B N‖) Filter.atTop (nhds r))
-    (hSelf : ∀ N : ℕ,
-      mpvOverlap (α := α) B B N =
-        (ζ * starRingEnd ℂ ζ) ^ N * mpvOverlap (α := α) A A N) :
-    ‖ζ‖ = 1 :=
-  norm_eq_one_of_selfOverlap_scale_at_nonzero_limit_pos_aux hr hAA hBB
-    (fun N _hN => hSelf N)
-
-/-- If two self-overlaps both have norm limit `1`, and one scales from the other by powers of
-`ζ * conj ζ`, then `ζ` has unit norm. -/
-theorem norm_eq_one_of_selfOverlap_scale
-    {D D' : ℕ} {A : MPTensor α (Fin D)} {B : MPTensor α (Fin D')} {ζ : ℂ}
-    (hAA : Filter.Tendsto (fun N => ‖mpvOverlap (α := α) A A N‖) Filter.atTop (nhds 1))
-    (hBB : Filter.Tendsto (fun N => ‖mpvOverlap (α := α) B B N‖) Filter.atTop (nhds 1))
-    (hSelf : ∀ N : ℕ,
-      mpvOverlap (α := α) B B N =
-        (ζ * starRingEnd ℂ ζ) ^ N * mpvOverlap (α := α) A A N) :
-    ‖ζ‖ = 1 :=
-  norm_eq_one_of_selfOverlap_scale_at_nonzero_limit one_ne_zero hAA hBB hSelf
-
-/-- Positive-length form of `norm_eq_one_of_selfOverlap_scale`.  The proof only
-uses the scaling identity eventually, so no value at length zero is required. -/
-theorem norm_eq_one_of_selfOverlap_scale_pos
-    {D D' : ℕ} {A : MPTensor α (Fin D)} {B : MPTensor α (Fin D')} {ζ : ℂ}
-    (hAA : Filter.Tendsto (fun N => ‖mpvOverlap (α := α) A A N‖) Filter.atTop (nhds 1))
-    (hBB : Filter.Tendsto (fun N => ‖mpvOverlap (α := α) B B N‖) Filter.atTop (nhds 1))
-    (hSelf : ∀ N : ℕ, 0 < N →
-      mpvOverlap (α := α) B B N =
-        (ζ * starRingEnd ℂ ζ) ^ N * mpvOverlap (α := α) A A N) :
-    ‖ζ‖ = 1 :=
-  norm_eq_one_of_selfOverlap_scale_at_nonzero_limit_pos_aux one_ne_zero hAA hBB hSelf
+  have hPow : Filter.Tendsto (fun N => (‖ζ‖ ^ 2) ^ N) Filter.atTop (nhds 1) := by
+    refine ((tendsto_div_nhds_one_iff_eq₀ hBB hAA hr).2 rfl).congr' ?_
+    filter_upwards [hAA.eventually_ne hr, Filter.eventually_gt_atTop 0] with N hN hNpos
+    rw [mpvOverlap_cross_scale_of_mpv_eq_pow_mul (hmpv N hNpos) (hmpv N hNpos), norm_mul,
+      norm_pow, norm_mul, norm_star, ← sq, mul_div_cancel_right₀ _ hN]
+  have hsq : ‖ζ‖ ^ 2 = 1 := by
+    have hsucc := hPow.const_mul (‖ζ‖ ^ 2)
+    simp_rw [← pow_succ', mul_one] at hsucc
+    exact tendsto_nhds_unique hsucc (hPow.comp (Filter.tendsto_add_atTop_nat 1))
+  exact (pow_eq_one_iff_of_nonneg (norm_nonneg ζ) two_ne_zero).1 hsq
 
 section OverlapGauge
 

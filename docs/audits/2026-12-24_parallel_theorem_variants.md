@@ -161,3 +161,20 @@ Four private lemmas repeated existing ones and were removed in favour of
 (Mathlib). They were found by running `exact?` on 38 selected short private lemmas of the area. This
 was a sample, not a complete comparison: about ten of the 38 did not elaborate outside their
 modules or exceeded the time limit, and `exact?` does not find matches up to rearrangement.
+
+## Phase of proportional matrix-product vectors
+
+`MPS/Transfer/Spectrum/GaugePhase.lean` stated each overlap identity at one length, at all lengths
+and at positive lengths, and then deduced `‖ζ‖ = 1` from a scaling law of the self-overlaps in
+three versions. The two identities `mpvOverlap_cross_scale_of_mpv_eq_pow_mul` and
+`mpvOverlap_eq_star_pow_mul_self_of_mpv_eq_pow_mul` now hold at a given length, and
+`norm_eq_one_of_mpv_eq_pow_mul` takes the proportionality at positive lengths and any nonzero
+common limit. Removed: the `_pos` forms of both identities,
+`mpvOverlap_self_scale_of_mpv_eq_pow_mul(_pos)`, `norm_eq_one_of_selfOverlap_scale(_pos)` and
+`norm_eq_one_of_selfOverlap_scale_at_nonzero_limit`.
+
+Removed because nothing used or cited them: `exists_evalWord_factor_of_letter_compatibility` and
+`map_bondStateDensity_eq_of_dualNormalization_eq_one`, the latter an instance of
+`map_bondStateDensity_eq_leftBondDensity_dualNormalization`. Kept although unused in Lean: the two
+zipper identities `pairLetter_mul_synthesis` and `analysis_mul_pairLetter` (statements of
+arXiv:1511.08090) and `PartyNetwork.coeff_eq_network`, which relates two definitions.

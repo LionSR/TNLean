@@ -78,40 +78,6 @@ end
 
 section
 
-open scoped Matrix
-
-namespace MPSTensor
-
-variable {d D : ℕ}
-
-/-- Letter compatibility extends to every nonempty word. The left and right
-matrix families may be indexed by an arbitrary type. -/
-theorem exists_evalWord_factor_of_letter_compatibility
-    {α : Type*} {A : MPTensor α (Fin D)} {ι : Type*} {F Z : ι → Matrix (Fin D) (Fin D) ℂ}
-    (hCompat : ∀ i : α, ∃ Y : Matrix (Fin D) (Fin D) ℂ,
-      ∀ a : ι, Z a * A i = F a * Y)
-    (w : List α) (hw : w ≠ []) :
-    ∃ Y : Matrix (Fin D) (Fin D) ℂ,
-      ∀ a : ι, Z a * Kraus.evalWord A w = F a * Y := by
-  cases w with
-  | nil => cases hw rfl
-  | cons i w =>
-      obtain ⟨Y, hY⟩ := hCompat i
-      refine ⟨Y * Kraus.evalWord A w, ?_⟩
-      intro a
-      calc
-        Z a * Kraus.evalWord A (i :: w)
-            = Z a * (A i * Kraus.evalWord A w) := by simp [Kraus.evalWord]
-        _ = (Z a * A i) * Kraus.evalWord A w := by rw [Matrix.mul_assoc]
-        _ = (F a * Y) * Kraus.evalWord A w := by rw [hY a]
-        _ = F a * (Y * Kraus.evalWord A w) := by rw [Matrix.mul_assoc]
-
-end MPSTensor
-
-end
-
-section
-
 namespace MPSTensor
 
 /-- A letter-dependent scalar grading accumulates the product of its scalars along a word. -/

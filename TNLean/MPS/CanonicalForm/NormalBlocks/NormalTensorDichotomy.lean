@@ -106,7 +106,7 @@ theorem _root_.MPTensor.IsNormalTensor.overlap_dichotomy
     have hζ : ‖ζ‖ = 1 := norm_eq_one_of_gaugePhase_cast_of_isNormalTensor hA hB hdim hrel
     have hCross : ∀ N, ‖mpvOverlap A A N‖ = ‖mpvOverlap A B N‖ := fun N ↦ by
       rw [mpvOverlap_eq_star_pow_mul_self_of_mpv_eq_pow_mul
-        (fun _ ↦ mpv_eq_pow_mul_of_cast_gaugePhase hdim hrel) N, norm_mul, norm_pow, norm_star,
+        (mpv_eq_pow_mul_of_cast_gaugePhase hdim hrel), norm_mul, norm_pow, norm_star,
         hζ, one_pow, one_mul]
     exact Or.inr ⟨(by simpa using hA.selfOverlap_tendsto_one.norm : Tendsto
       (fun N ↦ ‖mpvOverlap A A N‖) atTop (nhds (1 : ℝ))).congr hCross, hdim, X, ζ, hζ, hrel⟩

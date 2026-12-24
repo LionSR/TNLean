@@ -301,16 +301,6 @@ theorem map_bondStateDensity_eq_leftBondDensity_dualNormalization (G : GVBSData 
     Matrix.transpose_transpose, Matrix.conjTranspose_transpose_eq_transpose_conjTranspose,
     Matrix.mul_assoc]
 
-/-- Nachtergaele's second normalization condition (3.2b) implies stationarity of
-the bond state density $\rho_\phi$ under the extracted Heisenberg tensor.
-Source: Nachtergaele, arXiv:cond-mat/9410110, Section 3, equation (3.2b),
-lines 1419--1425. -/
-theorem map_bondStateDensity_eq_of_dualNormalization_eq_one (G : GVBSData d k)
-    (hDual : G.dualNormalizationMatrix = 1) :
-    Kraus.map G.heisenbergTensor (bondStateDensity G.bondVec) =
-      bondStateDensity G.bondVec := by
-  rw [map_bondStateDensity_eq_leftBondDensity_dualNormalization, hDual, bondStateDensity]
-
 /-- Multi-site Heisenberg observable insertion for raw GVBS data: for a product
 observable $A_1 \otimes \cdots \otimes A_n$ this equals
 $\mathbb{E}_{A_1} \circ \cdots \circ \mathbb{E}_{A_n}(B)$.
