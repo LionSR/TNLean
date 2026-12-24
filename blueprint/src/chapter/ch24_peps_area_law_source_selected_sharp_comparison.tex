@@ -8,7 +8,12 @@ than a final negative power of the system size.
 
 \begin{lemma}[The same truncated ground vector at the selected charge]
     \label{thm:arealaw-source-selected-sharp-comparison}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.HasSharpSourceWitness,TNLean.PEPS.AreaLaw.Scan.CollarScan.HasSharpReplicaRemainders,TNLean.PEPS.AreaLaw.Scan.CollarScan.SharpTerminalComparisonBound,TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceSelectedSharpComparisonAt,TNLean.PEPS.AreaLaw.Scan.CollarScan.sourceTarget_selected_actualCharge_sharp_comparison_explicit,TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_sourceTarget_selected_actualCharge_sharp_comparison,TNLean.PEPS.AreaLaw.Scan.CollarScan.sourceSelectedSharpThreshold}
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.HasSharpSourceWitness,
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.HasSharpReplicaRemainders,
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.SharpTerminalComparisonBound,
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceSelectedSharpComparisonAt,
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.sourceTarget_selected_actualCharge_sharp_comparison_explicit,
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.sourceSelectedSharpThreshold}
     \leanok
     Fix the local dimension $q\ge1$, range, interaction bound $J\ge0$,
     physical gap $\Delta>0$, target-size coefficient $C_T\ge0$, anchor
@@ -88,7 +93,7 @@ than a final negative power of the system size.
         \label{eq:arealaw-source-selected-energy}
     \end{align}
     with the density cap from
-    (\ref{eq:arealaw-generic-charge-cap}). For every
+    (\ref{eq:al_scan_actual_charge_energy_coefficients}). For every
     $0<\tau\le1/2$, the exact terminal-weight comparison
     (\ref{eq:arealaw-actual-sharp-comparison}) holds with
     $K_{\rm mom}=C_0B$ and $\delta$ replaced by the right side of

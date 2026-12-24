@@ -7,7 +7,6 @@ module
 
 public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.ElementarySideOpponents
 public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellContacts
-import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Reciprocal opponents of elementary sides
@@ -97,52 +96,6 @@ theorem elementarySideOpponent_eq_some_iff_contact (o : ℝ × ℝ) (k₀ k h : 
           (fineLayerSplitMask o k₀ h Z C w)).2 j |>.1)
         (cellFan_elementary_geometry o (fineScaleIndex k) z
           (fineLayerSplitMask o k₀ k Z C z) i).1).1⟩
-
-/-- A candidate cell is the selected opponent exactly when one of its actual
-slots matches the reference slot with reversed endpoints and selects the
-reference cell in return. No matching or reciprocity is assumed.
-Source: area-law Section 11, `prop:two-families`, lines 299–323. -/
-theorem elementarySideOpponent_reciprocal_iff (o : ℝ × ℝ) (k₀ k h : ℕ)
-    (Z : Finset (ℤ × ℤ)) (C : ℕ) (z w : ℤ × ℤ)
-    (i : CellFanSlot (fineLayerSplitMask o k₀ k Z C z))
-    (hC : 2 ≤ C) (h₀ : 50000000 ≤ k₀) (hk₀ : k₀ ≤ k) (hh₀ : k₀ ≤ h)
-    (hz : z ∈ fineLayerIndices o k (fineScaleIndex k) Z C)
-    (hw : w ∈ fineLayerIndices o h (fineScaleIndex h) Z C) :
-    elementarySideOpponent o k₀ k Z C z i hC (h₀.trans hk₀) hk₀ hz = some (h, w) ↔
-      (k, z) ≠ (h, w) ∧
-      ∃ j : CellFanSlot (fineLayerSplitMask o k₀ h Z C w),
-        j.1 = i.1 + 2 ∧
-        cellFanStart o (fineScaleIndex k) z (fineLayerSplitMask o k₀ k Z C z) i =
-          cellFanEnd o (fineScaleIndex h) w (fineLayerSplitMask o k₀ h Z C w) j ∧
-        cellFanEnd o (fineScaleIndex k) z (fineLayerSplitMask o k₀ k Z C z) i =
-          cellFanStart o (fineScaleIndex h) w (fineLayerSplitMask o k₀ h Z C w) j ∧
-        elementarySideOpponent o k₀ h Z C w j hC (h₀.trans hh₀) hh₀ hw = some (k, z) := by
-  constructor
-  · intro he
-    obtain ⟨hne, hcontact⟩ := (elementarySideOpponent_eq_some_iff_contact
-      o k₀ k h Z C z w i hC (h₀.trans hk₀) hk₀ hh₀ hz hw).mp he
-    obtain ⟨j, hj, ha, hb⟩ := fineLayer_elementary_contact_match o k₀ k h Z C z w
-      hC (h₀.trans hk₀) hk₀ hh₀ hz hw hne i hcontact
-    exact ⟨hne, j, hj, ha, hb,
-      (elementarySideOpponent_eq_some_iff_contact o k₀ h k Z C w z j
-        hC (h₀.trans hh₀) hh₀ hk₀ hw hz).mpr ⟨hne.symm,
-          (segment_contact_of_marks o (fineScaleIndex k) z
-            (hb ▸ (cellFan_vertices_mem_beltCellMarks o (fineScaleIndex k) z
-              (fineLayerSplitMask o k₀ k Z C z)).2 i |>.2)
-            (ha ▸ (cellFan_vertices_mem_beltCellMarks o (fineScaleIndex k) z
-              (fineLayerSplitMask o k₀ k Z C z)).2 i |>.1)
-            (cellFan_elementary_geometry o (fineScaleIndex h) w
-              (fineLayerSplitMask o k₀ h Z C w) j).1).2⟩⟩
-  · rintro ⟨hne, j, _, ha, hb, _⟩
-    exact (elementarySideOpponent_eq_some_iff_contact o k₀ k h Z C z w i
-      hC (h₀.trans hk₀) hk₀ hh₀ hz hw).mpr ⟨hne,
-        (segment_contact_of_marks o (fineScaleIndex h) w
-          (ha.symm ▸ (cellFan_vertices_mem_beltCellMarks o (fineScaleIndex h) w
-            (fineLayerSplitMask o k₀ h Z C w)).2 j |>.2)
-          (hb.symm ▸ (cellFan_vertices_mem_beltCellMarks o (fineScaleIndex h) w
-            (fineLayerSplitMask o k₀ h Z C w)).2 j |>.1)
-          (cellFan_elementary_geometry o (fineScaleIndex k) z
-            (fineLayerSplitMask o k₀ k Z C z) i).1).2⟩
 
 end TNLean.PEPS.AreaLaw.Geometry
 

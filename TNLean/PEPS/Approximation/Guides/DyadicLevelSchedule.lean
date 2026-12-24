@@ -154,6 +154,33 @@ theorem blockIndex_of_mem_openSquare {n : ℝ} (hn : 0 < n) {p : ℝ × ℝ} (S 
     floor_add_div hn (k := 0) (by simpa using h3.le) (by simpa using h4)]
   simp
 
+/-- The floor of `y / n` for `n a - n < y < n b + n` lies in `[a - 1, b]`. -/
+theorem floor_div_mem_Icc {n y : ℝ} (hn : 0 < n) {a b : ℤ} (h1 : n * a - n < y)
+    (h2 : y < n * b + n) : a - 1 ≤ ⌊y / n⌋ ∧ ⌊y / n⌋ ≤ b := by
+  constructor
+  · rw [Int.le_floor, le_div_iff₀ hn]
+    push_cast
+    linarith
+  · rw [← Int.lt_add_one_iff, Int.floor_lt, div_lt_iff₀ hn]
+    push_cast
+    linarith
+
+/-- Within sup distance `n` of the closed block `S`, the block index differs from `S` by at most
+one in each index. -/
+theorem abs_blockIndex_sub_le {n : ℝ} (hn : 0 < n) {S : ℤ × ℤ} {p y : ℝ × ℝ}
+    (hy : y - blockCorner n S ∈ closedSquare n) (hp : dist p y < n) :
+    |(blockIndex n p).1 - S.1| ≤ 1 ∧ |(blockIndex n p).2 - S.2| ≤ 1 := by
+  obtain ⟨h1, h2, h3, h4⟩ := mem_closedSquare.1 hy
+  simp only [blockCorner, Prod.fst_sub, Prod.snd_sub] at h1 h2 h3 h4
+  rw [Prod.dist_eq, max_lt_iff, Real.dist_eq, Real.dist_eq, abs_lt, abs_lt] at hp
+  obtain ⟨⟨k1, k2⟩, k3, k4⟩ := hp
+  obtain ⟨a1, a2⟩ := floor_div_mem_Icc hn (y := p.1) (a := S.1) (b := S.1 + 1) (by linarith)
+    (by push_cast; linarith)
+  obtain ⟨a3, a4⟩ := floor_div_mem_Icc hn (y := p.2) (a := S.2) (b := S.2 + 1) (by linarith)
+    (by push_cast; linarith)
+  simp only [blockIndex]
+  exact ⟨abs_le.2 ⟨by omega, by omega⟩, abs_le.2 ⟨by omega, by omega⟩⟩
+
 /-- On the open exterior neighboring square across an edge, the block index is the neighboring
 block. -/
 theorem blockIndex_of_mem_edgeNeighbor {n : ℝ} (hn : 0 < n) {p : ℝ × ℝ} (S : ℤ × ℤ)

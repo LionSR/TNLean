@@ -219,6 +219,29 @@ private theorem centralizer_inv (g : G) :
   simpa only [Subgroup.mem_centralizer_singleton_iff, ← commute_iff_eq] using
     (Commute.inv_right_iff (a := x) (b := g))
 
+omit [Fact (3 < width)] [Fact (2 < height)] in
+private theorem centralizer_torusSharedFluxOrderedElement (v : TorusVertex width height) (g : G) :
+    Subgroup.centralizer ({torusSharedFluxOrderedElement v g} : Set G) =
+      Subgroup.centralizer ({g} : Set G) := by
+  unfold torusSharedFluxOrderedElement
+  split_ifs
+  · rfl
+  · exact centralizer_inv g
+
+private theorem treeCycleAssignment_one (v : TorusVertex width height) :
+    regularTreeCycleAssignment (Γ := torusGraph width height) (R v) (T v) (fun _ => (1 : G)) =
+      fun _ => 1 := by
+  funext e
+  simp [regularTreeCycleAssignment]
+
+private theorem treeCycleAssignment_conjugate (v : TorusVertex width height) (g z : G) :
+    regularTreeCycleAssignment (R v) (T v)
+      (fun f => if f = translatedTwoPlaquetteCycleBond v 1
+        then z * torusSharedFluxOrderedElement v g * z⁻¹ else 1) =
+      torusPlaquetteSideInsertion v 1 (z*g*z⁻¹) := by
+  rw [torusSharedPlaquetteInsertion_eq_treeCycleAssignment,
+    torusSharedFluxOrderedElement_conjugation]
+
 variable [Fintype G] [DecidableEq G] {d : ℕ}
 /-- A six-spin unitary creates the normalized actual conjugacy sum at every position,
 uniformly in the boundary columns. Source: SCP10, Theorem 6.17, lines 2304–2340. -/
@@ -246,26 +269,9 @@ theorem IsGIsometric.exists_unitary_torusTranslatedPhysicalFluxCreation
     (translatedTwoPlaquetteTree_le v) (translatedTwoPlaquetteTree_isTree v)
     (translatedTwoPlaquetteVertexEquiv v 0) (translatedTwoPlaquetteCycleBond v 1)
     (torusSharedFluxOrderedElement v g)
-  have hone : regularTreeCycleAssignment (Γ := torusGraph width height)
-      (R v) (T v) (fun _ => (1 : G)) =
-      (fun _ => 1) := by
-    funext e
-    simp [regularTreeCycleAssignment]
-  have hc : Subgroup.centralizer ({torusSharedFluxOrderedElement v g} : Set G) =
-      Subgroup.centralizer ({g} : Set G) := by
-    unfold torusSharedFluxOrderedElement
-    split_ifs
-    · rfl
-    · exact centralizer_inv g
   refine ⟨W, by convert hW, fun θ => ?_⟩
   have h := hact θ
-  rw [hone,hc] at h
-  have hi (z : G) : regularTreeCycleAssignment (R v) (T v)
-      (fun f => if f = translatedTwoPlaquetteCycleBond v 1
-        then z * torusSharedFluxOrderedElement v g * z⁻¹ else 1) =
-      torusPlaquetteSideInsertion v 1 (z*g*z⁻¹) := by
-    rw [torusSharedPlaquetteInsertion_eq_treeCycleAssignment,
-      torusSharedFluxOrderedElement_conjugation]
+  rw [treeCycleAssignment_one, centralizer_torusSharedFluxOrderedElement] at h
   refine h.trans (congrArg (fun ψ =>
     (Real.sqrt ((Fintype.card G : ℝ) *
       Nat.card (Subgroup.centralizer ({g} : Set G))) : ℂ)⁻¹ • ψ) ?_)
@@ -273,7 +279,7 @@ theorem IsGIsometric.exists_unitary_torusTranslatedPhysicalFluxCreation
   intro z _
   exact congrArg (fun u => openRegionWeight (groupBondTensor
     (regularTwistedSite (torusIncidentSite (width := width) (height := height) a) u))
-    (R v) (fun f => Fintype.equivFin G (θ f))) (hi z)
+    (R v) (fun f => Fintype.equivFin G (θ f))) (treeCycleAssignment_conjugate v g z)
 
 /-- The six-spin identity extension creates the actual global conjugacy sum,
 uniformly in common exterior operators. Source: SCP10, Theorem 6.17, lines 2304–2340. -/
@@ -304,26 +310,9 @@ theorem IsGIsometric.exists_unitary_torusTranslatedGlobalFluxCreation
     (translatedTwoPlaquetteTree_le v) (translatedTwoPlaquetteTree_isTree v)
     (translatedTwoPlaquetteVertexEquiv v 0) (translatedTwoPlaquetteCycleBond v 1)
     (torusSharedFluxOrderedElement v g)
-  have hone : regularTreeCycleAssignment (Γ := torusGraph width height)
-      (R v) (T v) (fun _ => (1 : G)) =
-      (fun _ => 1) := by
-    funext e
-    simp [regularTreeCycleAssignment]
-  have hc : Subgroup.centralizer ({torusSharedFluxOrderedElement v g} : Set G) =
-      Subgroup.centralizer ({g} : Set G) := by
-    unfold torusSharedFluxOrderedElement
-    split_ifs
-    · rfl
-    · exact centralizer_inv g
   refine ⟨W, by convert hW, by convert hglobal, fun u => ?_⟩
   have h := hact u
-  rw [hone,hc] at h
-  have hi (z : G) : regularTreeCycleAssignment (R v) (T v)
-      (fun f => if f = translatedTwoPlaquetteCycleBond v 1
-        then z * torusSharedFluxOrderedElement v g * z⁻¹ else 1) =
-      torusPlaquetteSideInsertion v 1 (z*g*z⁻¹) := by
-    rw [torusSharedPlaquetteInsertion_eq_treeCycleAssignment,
-      torusSharedFluxOrderedElement_conjugation]
+  rw [treeCycleAssignment_one, centralizer_torusSharedFluxOrderedElement] at h
   refine h.trans (congrArg (fun ψ =>
     (Real.sqrt ((Fintype.card G : ℝ) *
       Nat.card (Subgroup.centralizer ({g} : Set G))) : ℂ)⁻¹ • ψ) ?_)
@@ -331,7 +320,7 @@ theorem IsGIsometric.exists_unitary_torusTranslatedGlobalFluxCreation
   intro z _
   exact congrArg (fun w => stateCoeff (groupBondTensor
     (regularTwistedSite (torusIncidentSite (width := width) (height := height) a)
-      (regularRegionBondExtension (R v) w u)))) (hi z)
+      (regularRegionBondExtension (R v) w u)))) (treeCycleAssignment_conjugate v g z)
 
 end TNLean.PEPS
 end

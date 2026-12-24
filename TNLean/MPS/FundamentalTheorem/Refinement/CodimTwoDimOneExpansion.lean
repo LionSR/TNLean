@@ -483,8 +483,7 @@ private lemma c2cube_false_of_right_ker_ne_zero {m : ℕ} (hm : 3 ≤ m)
 
 
 /-- **`S^3` invertibility for `a ≡ 0` codimension-2 subspaces (`m ≥ 3`, `dim S ≥ 5`)**:
-produces an invertible element in `S^3`. Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+produces an invertible element in `S^3`. Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem exists_isUnit_mem_cube_of_codimTwoStd_a_zero {m : ℕ} (hm : 3 ≤ m)
     {S : Submodule ℂ (Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ)}
     (hStd : CodimTwoStd S) (ha0 : ∀ M ∈ S, c2aLM m M = 0)
@@ -612,8 +611,7 @@ theorem exists_isUnit_mem_cube_of_codimTwoStd_a_zero {m : ℕ} (hm : 3 ≤ m)
         hgt_apply hFam1 hBrEntries hRk hξ1
 
 /-- **`S^3` invertibility for `dim â(S) = 1` codimension-2 subspaces (`m ≥ 3`, `dim S ≥ 5`)**:
-produces an invertible element in `S^3`. Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+produces an invertible element in `S^3`. Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem exists_isUnit_mem_cube_of_codimTwoStd_dim_ahat_one {m : ℕ} (hm : 3 ≤ m)
     {S : Submodule ℂ (Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ)}
     (hStd : CodimTwoStd S) (hDim1 : finrank ℂ (S.map (c2ahatLM m)) = 1)
@@ -638,8 +636,7 @@ theorem exists_isUnit_mem_cube_of_codimTwoStd_dim_ahat_one {m : ℕ} (hm : 3 ≤
 
 /-- **Word expansion for dimension-1 `â` codimension-2 subspaces (`m ≥ 3`)**: every irreducible
 `S ≤ M_{m+2}(ℂ)` in `CodimTwoStd` normal form with `dim â(S) = 1` satisfies `HasWordExpansion S`.
-Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem hasWordExpansion_of_codimTwoStd_dim_ahat_one {m : ℕ} (hm : 3 ≤ m)
     {S : Submodule ℂ (Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ)}
     (hIrred : ∀ U : Submodule ℂ (Fin (m + 2) → ℂ),

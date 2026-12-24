@@ -37,13 +37,10 @@ Under an explicit uniform polynomial-exponential coherent-pair approximation rat
 `D²`), this yields measurement preparation in double-logarithmic depth
 `O(log(log(N / ε) + 1))` for every ring length `N ≥ 1` and accuracy `0 < ε ≤ 1`.
 
-**Scope restriction (specified class and uniform rate):** the double-logarithmic depth
-bound here is conditional on `IsCoherentPairApproximable` with a uniform exponential rate
-`K N^k exp(-r q)` across scales `1 ≤ q ≤ N`. An explicit intrinsic sector-mixing class and
-local finite-window criterion discharging this uniform rate are formalized in
-`InhomogeneousLongRangeClass` and `InhomogeneousLongRangeWindow`; the source's concluding
-remark does not itself state a formal definition of that class.
-See `docs/paper-gaps/mswc24_inhomogeneous_long_range.tex`.
+The rate is an additional hypothesis: the approximation defining the class in arXiv:2307.01696
+is qualitative and gives no depth bound for an accuracy chosen independently of `N`.
+`InhomogeneousLongRangeClass` and `InhomogeneousLongRangeWindow` derive the rate from local
+conditions. See `docs/paper-gaps/mswc24_inhomogeneous_long_range.tex`.
 -/
 
 @[expose] public section
@@ -753,29 +750,6 @@ theorem exists_inhomogeneousLongRange_depth_le_log_log_of_uniform_rate_varying_l
     · refine ⟨(‖chainState (A N)‖ : ℂ)⁻¹ • chainState (A N), Ks, hunit,
         hbound_c _ (Or.inr le_rfl),
         (hKs N hN2_nat (by omega) _ hunit).exists_isMeasurementConversion hne_fun, hself⟩
-
-/-- The fixed-label specialization of the double-logarithmic uniform-rate theorem. -/
-theorem exists_inhomogeneousLongRange_depth_le_log_log_of_uniform_rate
-    (d D b : ℕ) (hd : 2 ≤ d) (hD : 0 < D) (A : ∀ N, MPSChainTensor (Fin d) (Fin D) N)
-    (K r : ℝ) (k : ℕ) (hK : 0 < K) (hr : 0 < r)
-    (hrate : ∀ (N : ℕ) [NeZero N] (q : ℕ), 0 < q → q ≤ N →
-      ∃ (M : ℕ) (_ : 0 < M) (ℓ : Fin M → ℕ) (hN : ∑ j, ℓ j = N),
-        (∀ j, q ≤ ℓ j) ∧ (∀ j, ℓ j ≤ 2 * q) ∧
-        IsCoherentPairApproximable b (A N) hN
-          (K * ((N : ℝ) ^ k * Real.exp (-(r * q))))) :
-    ∃ c : ℝ, 0 ≤ c ∧ ∀ (N : ℕ) [NeZero N] (ε : ℝ), 0 < ε → ε ≤ 1 →
-      ∃ (ψ : MPVSpace (Fin d) N) (T : ℕ), ‖ψ‖ = 1 ∧
-        (T : ℝ) ≤ c * Real.log (Real.log (N / ε) + 1) ∧
-        (∃ v : Fin N → Fin d → ℂ,
-          IsMeasurementConversion (Geometry.ring N) T
-            (fun σ ↦ ∏ i, v i (σ i)) (fun s => ψ s)) ∧
-        1 - ‖⟪ψ, (‖chainState (A N)‖ : ℂ)⁻¹ •
-          chainState (A N)⟫_ℂ‖ ≤ ε := by
-  apply exists_inhomogeneousLongRange_depth_le_log_log_of_uniform_rate_varying_labels
-    d D hd hD A K r k hK hr
-  intro N _ q hq hqN
-  obtain ⟨M, hM, ℓ, hN, hlo, hhi, happ⟩ := hrate N q hq hqN
-  exact ⟨M, hM, ℓ, hN, hlo, hhi, b, happ⟩
 
 end LogLogDepth
 
