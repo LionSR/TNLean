@@ -21,6 +21,7 @@ import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Channel.KrausMap.KrausRepresentation
 import QICLean.Channel.Schwarz.Closure
 import QICLean.Kraus.Transfer
+import TNLean.MPS.CanonicalForm.BondOne
 
 /-!
 # Converse obstructions and nilpotent-deletion failure for Theorem 4.1
@@ -225,12 +226,10 @@ def identityTarget : MPSTensor 1 2 := ![1]
 private def unitOneBlock : MPSTensor 1 1 := ![1]
 
 private theorem unitOneBlock_periodic : IsPeriodic 1 unitOneBlock := by
-  have hMap : Kraus.mapLM unitOneBlock = LinearMap.id := by
-    ext X i j; fin_cases i; fin_cases j; simp [unitOneBlock]
-  have hN := isNormalTensor_of_bondDim_one_of_transferMap_eq_id unitOneBlock hMap
+  have h1 : ∑ i, star (unitOneBlock i 0 0) * unitOneBlock i 0 0 = 1 := by simp [unitOneBlock]
+  have hN := isNormalTensor_of_dim_one unitOneBlock h1
   exact (IsPeriodic.one_iff_primitive unitOneBlock).2
-    ⟨hN.no_invariant_proj, by unfold IsLeftCanonical Kraus.IsTP; simp [unitOneBlock],
-     hN.primitive_transfer⟩
+    ⟨hN.no_invariant_proj, isLeftCanonical_of_dim_one _ h1, hN.primitive_transfer⟩
 
 /-- The involutive Kraus matrix satisfies `K ^ 2 = I_2`. -/
 theorem rootKraus_sq : rootKraus ^ 2 = 1 := by
