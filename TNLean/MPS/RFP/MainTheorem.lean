@@ -5,12 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.BNTPresentation.Characterization
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.CanonicalBlockGroundSpaceAtInjectivityLength
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PrimitiveSectorRepresentatives
-public import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiLoopBNTIdentification
-public import TNLean.MPS.RFP.NNCPHMultiSector
-public import TNLean.MPS.RFP.ZCLCharacterization
+public import TNLean.MPS.ParentHamiltonian.Commuting.Defs
+public import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
+public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTOrthogonality
+import TNLean.MPS.CanonicalForm.BNTPresentation.Characterization
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.CanonicalBlockGroundSpaceAtInjectivityLength
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PrimitiveSectorRepresentatives
+import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiLoopBNTIdentification
+import TNLean.MPS.RFP.NNCPHMultiSector
+import TNLean.MPS.RFP.ZCLCharacterization
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
 import TNLean.MPS.Tensor.DirectSum.BlockGauge
 import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic

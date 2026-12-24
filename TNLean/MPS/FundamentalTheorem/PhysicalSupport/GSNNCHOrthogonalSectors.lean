@@ -8,7 +8,6 @@ module
 public import TNLean.MPS.CanonicalForm.SimpleMPO.CommonWeightAbsorption
 public import TNLean.MPS.Operator.Simple.CommutingForm
 import TNLean.MPS.CanonicalForm.SimpleMPO.BNTProjectorSelection
-import TNLean.MPS.Operator.PhysicalSector.GSNNCHSectorSum
 import QICLean.Algebra.Word.OrderedProduct
 
 /-!

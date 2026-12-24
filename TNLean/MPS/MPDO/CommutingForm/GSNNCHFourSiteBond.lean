@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Operator.PhysicalSector.GSNNCHSectorSum
 public import TNLean.MPS.Operator.PhysicalSector.CommutingOverlappingCoordinates
+import TNLean.MPS.Operator.PhysicalSector.GSNNCHSectorSum
 import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorBondTransport
 import TNLean.MPS.FundamentalTheorem.PhysicalSupport.PhysicalSupportBondTransport
 
