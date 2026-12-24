@@ -640,7 +640,8 @@ theorem norm_sq_starProjection_tailGroundSpace_dup_le {q : Fin n → ℂ} {η : 
                     (pvbsPartitionFn_nonneg q K _)) (pvbsPartitionFn_nonneg q l _))
       _ ≤ Ctot * r ^ (2 * l) * pvbsPartitionFn q M S := by
           exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
-            (gapDenomSum_mul_boundaryScale_le_multiC3Const q) (by positivity)) (pvbsPartitionFn_nonneg q M S)
+            (gapDenomSum_mul_boundaryScale_le_multiC3Const q) (by positivity))
+            (pvbsPartitionFn_nonneg q M S)
 
 /-- General vector in the single-occupancy sector `S ⊆ Fin n` of the prefix ground space
 `G_M ⊗ ℂ^{n+1}` on `M + 1` sites. -/
