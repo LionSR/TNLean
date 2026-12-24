@@ -1,0 +1,344 @@
+\section{Symmetric quasi-local unitaries preserve the virtual class}
+\label{sec:spt_quasilocal_flow}
+%% ---------------------------------------------------------
+
+This section proves that the class in $H^2(G,\C^\times)$ of an injective
+matrix product state is the same for two states that symmetric quasi-local
+unitaries carry into each other on arbitrarily long rings, up to errors that
+tend to zero (Theorem~\ref{thm:spt_quasilocal_invariance}). Consequently
+symmetric circuits of bounded depth preserve the class
+(Corollary~\ref{cor:spt_symmetric_circuit_invariance}) and do not prepare a
+state of nontrivial class from a product state
+(Corollary~\ref{cor:spt_no_symmetric_preparation}). The symmetry on an arc of
+the ring acts on the state by operators at the two ends of the arc, and their
+multiplication law is the factor system of the virtual representation.
+
+The formulation on finite rings with errors differs from that of the
+literature. The class is shown to be constant along gapped paths of matrix
+product states in \cite[Section~II.F]{Schuch2011Phases}, symmetric local
+unitary circuits are treated in \cite{ChenGuWen2011}, and for split states of
+the infinite chain with a finite on-site symmetry group the class is invariant
+under symmetric automorphisms that factorize at a cut up to an inner
+automorphism~\cite{Ogata2018Z2Index}. The spectral flow, which gives such
+automorphisms along gapped paths, is constructed
+in~\cite{BachmannMichalakisNachtergaeleSims2012}.
+
+Throughout, $u:G\to\MN{d}$ is a unitary representation of a group $G$, the
+sites of the ring of length $N$ are $0,\ldots,N-1$, and for a region $I$ of
+the ring $u_I(g)$ is the product of the operators $u(g)$ over the sites of
+$I$. The ball $B_r(a)$ consists of the sites at distance at most $r$ from $a$,
+and $\varphi_N(A)=\ket{V^{(N)}(A)}/\|\ket{V^{(N)}(A)}\|$ is the normalized
+periodic state of a tensor $A$. A tensor $A$ is \emph{symmetric with virtual
+representation $\rho$ and character $\chi$} when, for all $g$ and $i$,
+\begin{align}
+    \widetilde A_g^i & =\chi(g)\,\rho(g^{-1})A^i\rho(g^{-1})^{-1}.
+    \label{eq:spt_flow_covariance}
+\end{align}
+
+\begin{lemma}[Edge operators of a symmetric injective tensor]
+    \label{lem:spt_edge_operators}
+    \lean{MPSTensor.exists_isLeftEdgeOp, MPSTensor.exists_isRightEdgeOp,
+        MPSTensor.regionOp_Icc_mulVec_mpv,
+        MPSTensor.regionOp_conj_placeAt_mul_mulVec_mpv}
+    \leanok
+    \uses{def:injective,def:twisted_tensor,def:projective_rep}
+    Let $A$ be injective with
+    $\widetilde A_g^i=\chi(g)V_gA^iV_g^{-1}$ and
+    $V_hV_g=\omega(g,h)V_{gh}$. There are one-site operators $L_g$ and $R_g$,
+    independent of $N$, with
+    $\sum_j(L_g)_{ij}A^j=V_gA^i$ and $\sum_j(R_g)_{ij}A^j=A^iV_g^{-1}$. For
+    sites $a<b$ and the arc $I=\{a,\ldots,b\}$, with $L_g$ acting at $a$ and
+    $R_g$ at $b$,
+    \begin{align}
+        u_I(g)\ket{V^{(N)}(A)}
+         & =\chi(g)^{|I|}\,L_gR_g\ket{V^{(N)}(A)},
+        \label{eq:spt_edge_action} \\
+        u_I(g)L_hu_I(g)^\dagger L_g\ket{V^{(N)}(A)}
+         & =\omega(g,h)\,L_{gh}\ket{V^{(N)}(A)}.
+        \label{eq:spt_edge_law}
+    \end{align}
+\end{lemma}
+
+\begin{proof}\leanok
+    The letters of an injective tensor span $\MN{D}$, so every tensor with $d$
+    letters of the same size is $\sum_jM_{ij}A^j$ for some matrix $M$. This
+    gives $L_g$ and $R_g$. Applying $u_I(g)$ replaces the letters at the sites
+    of $I$ by $\chi(g)V_gA^iV_g^{-1}$, and the matrices cancel on every bond
+    inside $I$. The letter at $a$ becomes $V_gA^i$ and the letter at $b$
+    becomes $A^iV_g^{-1}$, which is (\ref{eq:spt_edge_action}).
+    For (\ref{eq:spt_edge_law}), $u_I(g)L_hu_I(g)^\dagger$ is the operator
+    $u(g)L_hu(g)^\dagger$ at the site $a$. In
+    $u(g)L_hu(g)^\dagger L_g$ the letter $A^i$ becomes
+    $V_hV_gA^i=\omega(g,h)V_{gh}A^i$.
+\end{proof}
+
+\begin{lemma}[Clustering between two balls]
+    \label{lem:spt_ball_clustering}
+    \lean{MPSTensor.exists_norm_physicalObservableTransfer_le,
+        MPSTensor.exists_norm_trace_transfer_sub_mul_le,
+        MPSTensor.exists_norm_mpvExpectation_windows_le,
+        MPSTensor.exists_norm_mpvExpectation_mul_sub_mul_le_graphBall}
+    \leanok
+    \uses{def:injective}
+    Let $A$ be injective with $D\geq1$. There are $C>0$ and $0<q<1$ such that,
+    for all $N$ and $k$, all $\ell\geq1$, all sites $a,b$ whose balls of radius
+    $k$ have at least $\ell$ sites between them on both sides, and all
+    operators $P$ on $B_k(a)$ and $Q$ on $B_k(b)$,
+    \begin{align}
+        \bigl|\langle PQ\rangle-\langle P\rangle\langle Q\rangle\bigr|
+         & \leq C\,q^{\ell}\,\|P\|\,\|Q\|,
+        \notag
+    \end{align}
+    where $\langle\,\cdot\,\rangle$ is the expectation in $\varphi_N(A)$.
+\end{lemma}
+
+\begin{proof}\leanok
+    Pass to the trace-preserving gauge, with fixed point $\varrho$ of trace
+    one, and rotate the ring so that the balls lie in windows of $w$ sites
+    that do not wrap around it. Let $\E_X$ be the transfer map with $X$
+    inserted on $w$ sites. The entries of $\E_X(Z)$ are combinations, with
+    coefficients the entries of $Z$, of matrix elements of $X$ between
+    vectors of norm at most one, so $\|\E_X\|\leq c\|X\|$ with $c$ independent of
+    $w$. Put
+    $\tau(X,Y)=\tr(\E_X\E_A^{g}\E_Y\E_A^{h})$ for windows separated by $g$ and
+    $h$ sites. Since $\E_A^n=\mc P+O(q^n)$ with
+    $\mc P(Z)=\tr(Z)\varrho$,
+    \begin{align}
+        \tau(X,Y) & =\tr\E_X(\varrho)\,\tr\E_Y(\varrho)+O(q^g+q^h)
+        \notag
+    \end{align}
+    for $\|X\|,\|Y\|\leq1$, uniformly in $w$. The expectations are
+    $\tau(X,Y)/\tau(\Id,\Id)$, $\tau(X,\Id)/\tau(\Id,\Id)$ and
+    $\tau(\Id,Y)/\tau(\Id,\Id)$, and $\tr\E_\Id(\varrho)=1$.
+\end{proof}
+
+\begin{lemma}[Uniqueness of the factors of an approximate product]
+    \label{lem:spt_factor_uniqueness}
+    \lean{norm_sub_inner_smul_sq_mul_le,
+        norm_sub_smul_apply_sq_mul_le_of_clustering,
+        IsClusteringFamily.exists_approxEq_smul}
+    \leanok
+    Let $\varphi$ be a unit vector and let $\mc S_1$, $\mc S_2$ be commuting
+    $*$-algebras of operators with
+    $|\langle\varphi,PQ\varphi\rangle
+        -\langle\varphi,P\varphi\rangle\langle\varphi,Q\varphi\rangle|
+        \leq\delta\|P\|\|Q\|$ for $P\in\mc S_1$ and $Q\in\mc S_2$. Let
+    $L,L'\in\mc S_1$ and $R,R'\in\mc S_2$ have norm at most $C$ and satisfy
+    $\|LR\varphi-L'R'\varphi\|\leq\delta C^4$. If $L\varphi\neq0$ and
+    $c=\langle L\varphi,L'\varphi\rangle/\|L\varphi\|^2$, then
+    \begin{align}
+        \|L\varphi\|^2\|R\varphi\|^2\|R'\varphi\|^2\,
+        \|L'\varphi-c\,L\varphi\|^2
+         & \leq4C^8\delta+(C^4+1)C^8\delta^2.
+        \notag
+    \end{align}
+    Consequently, along a sequence of such data with $\delta\to0$, with $C$
+    fixed, and with $LR\varphi$ and $L'R'\varphi$ within $o(1)$ of the same
+    unit vectors, for every ultrafilter on the sequence there is one scalar
+    $c\neq0$ with $L'\varphi-c\,L\varphi\to0$.
+\end{lemma}
+
+\begin{proof}\leanok
+    The assumption on correlations makes
+    $\langle LR\varphi,L'R'\varphi\rangle$ equal to
+    $\langle L\varphi,L'\varphi\rangle\langle R\varphi,R'\varphi\rangle$ up to
+    $\delta C^4$, and likewise for the two norms. Since $LR\varphi$ and
+    $L'R'\varphi$ are close, the Cauchy--Schwarz inequality for them is nearly
+    an equality, and hence so is the one for $L\varphi$ and $L'\varphi$. The
+    left side is the defect in the latter. Along a sequence the norms of
+    $L\varphi$, $R\varphi$ and $R'\varphi$ are bounded below, because the
+    products are close to unit vectors, and $c$ is the limit of the bounded
+    coefficients along the ultrafilter.
+\end{proof}
+
+\begin{definition}[Symmetric quasi-local transformation]
+    \label{def:spt_quasilocal_transform}
+    \lean{MPSTensor.IsSymmetricCutFactorization,
+        MPSTensor.IsSymmetricQuasiLocalTransform}
+    \leanok
+    \uses{def:mps_tensor}
+    Let $a<b$ be sites of the ring of length $N$, let $I=\{a,\ldots,b\}$, and
+    let $r,r'\geq0$ and $\varepsilon\geq0$. A \emph{symmetric unitary
+    factorized at the ends of $I$} consists of unitaries $U_I$ on $I$ and
+    $U_{I^c}$ on the complement, both commuting with $u(g)^{\otimes N}$ for
+    every $g$, and unitaries $K_1$ on $B_r(a)$ and $K_2$ on $B_r(b)$, such
+    that for $U_0=U_IU_{I^c}$ and $c\in\{a,b\}$ every operator $O$ on $B_r(c)$
+    has an operator $O'$ on $B_{r'}(c)$ with
+    \begin{align}
+        \|U_0OU_0^\dagger-O'\| & \leq\varepsilon\|O\|.
+        \label{eq:spt_cut_quasilocal}
+    \end{align}
+    Symmetric quasi-local unitaries \emph{transform $A$ into $B$} if for all
+    $\varepsilon>0$ and $\ell$ there are $N$, $a<b$ and $r\leq r'$ such that
+    $B_{r'}(a)$ and $B_{r'}(b)$ have at least $\ell$ sites between them on
+    both sides, and a symmetric unitary factorized at the ends of $I$ with
+    these data and a phase $\theta$ satisfying
+    \begin{align}
+        \|U_0K_1K_2\varphi_N(A)-\theta\varphi_N(B)\| & \leq\varepsilon.
+        \label{eq:spt_quasilocal_transform}
+    \end{align}
+    The operators $K_1$ and $K_2$ need not commute with the symmetry.
+\end{definition}
+
+\begin{theorem}[Invariance of the class under symmetric quasi-local unitaries]
+    \label{thm:spt_quasilocal_invariance}
+    \lean{MPSTensor.IsSymmetricQuasiLocalTransform.cohomologousTo,
+        MPSTensor.IsSymmetricQuasiLocalTransform.exists_factor_eq}
+    \leanok
+    \uses{def:spt_quasilocal_transform,def:injective,def:h2_cx,def:projective_rep}
+    Let $A$ and $B$ be injective tensors of positive bond dimension with the
+    same physical space, symmetric under $u$ in the sense of
+    (\ref{eq:spt_flow_covariance}) with virtual representations $\rho_A$,
+    $\rho_B$ and characters $\chi_A$, $\chi_B$. If symmetric quasi-local
+    unitaries transform $A$ into $B$, then the factor systems of $\rho_A$ and
+    $\rho_B$ have the same class in $H^2(G,\C^\times)$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:spt_edge_operators,lem:spt_ball_clustering,lem:spt_factor_uniqueness}
+    Choose rings with $\varepsilon_n\to0$ and $\ell_n\to\infty$, and let
+    $L_g$, $R_g$ be the edge operators of $A$ from
+    Lemma~\ref{lem:spt_edge_operators}, with the factor $\chi_A(g)^{|I|}$, of
+    modulus one, absorbed in $L_g$. Put
+    \begin{align}
+        L_g'' & =u_I(g)K_1u_I(g)^\dagger L_gK_1^\dagger,
+              &
+        R_g'' & =u_I(g)K_2u_I(g)^\dagger R_gK_2^\dagger.
+        \notag
+    \end{align}
+    These are operators on $B_r(a)$ and $B_r(b)$, and they satisfy
+    (\ref{eq:spt_edge_action}) and (\ref{eq:spt_edge_law}), without the
+    character, for the vector $K_1K_2\varphi_N(A)$ and the same function
+    $\omega$. The unitary $U_0$ commutes with $u_I(g)$, because $U_I$ commutes
+    with $u_I(g)u_{I^c}(g)$ and with $u_{I^c}(g)$. Conjugation by $U_0$ and
+    (\ref{eq:spt_cut_quasilocal}) therefore give uniformly bounded operators
+    $L'_g$ on $B_{r'}(a)$ and $R'_g$ on $B_{r'}(b)$ satisfying
+    (\ref{eq:spt_edge_action}) and (\ref{eq:spt_edge_law}) for $\varphi_N(B)$
+    up to errors that tend to zero, by (\ref{eq:spt_quasilocal_transform}).
+
+    The edge operators $L^B_g$, $R^B_g$ of $B$ satisfy the same relations with
+    the factor system $\omega_B$. By Lemma~\ref{lem:spt_ball_clustering} for
+    $B$ and Lemma~\ref{lem:spt_factor_uniqueness}, there are scalars
+    $c(g)\neq0$ with $L^B_g\varphi_N(B)-c(g)L'_g\varphi_N(B)\to0$ along an
+    ultrafilter, for all $g$ at once. Inserting this in (\ref{eq:spt_edge_law})
+    for both families gives
+    $c(g)c(h)\,\omega_A(g,h)=\omega_B(g,h)\,c(gh)$.
+\end{proof}
+
+\begin{definition}[Circuits of symmetric gates]
+    \label{def:spt_symmetric_circuit}
+    \lean{MPSTensor.IsSymmetricGateList, MPSTensor.IsSymmetricCircuit}
+    \leanok
+    A \emph{layer of symmetric gates of range $r$} on a ring is a product of
+    unitaries on pairwise disjoint regions of diameter at most $r$, each
+    commuting with $u(g)^{\otimes N}$ for every $g$. A \emph{circuit of
+    symmetric gates of range $s$} is a product of layers whose ranges sum to
+    $s$. A circuit of depth $T$ with gates of diameter at most $r$ thus has
+    range at most $Tr$.
+\end{definition}
+
+\begin{lemma}[Cutting a symmetric circuit]
+    \label{lem:spt_circuit_cut}
+    \lean{MPSTensor.IsSymmetricCircuit.exists_isSymmetricCutFactorization,
+        MPSTensor.isSymmetricQuasiLocalTransform_of_isSymmetricCircuit,
+        MPSTensor.isSymmetricCircuit_op}
+    \leanok
+    \uses{def:spt_symmetric_circuit,def:spt_quasilocal_transform}
+    Let $M$ be a circuit of symmetric gates of range $s$ and let $a,b$ be
+    sites with $B_{2s}(a)\cap B_{2s}(b)=\emptyset$. Then
+    $M=U_IU_{I^c}K_1K_2$ for a symmetric unitary factorized at the ends of
+    $I=\{a,\ldots,b\}$ with radii $r=2s$, $r'=3s$ and $\varepsilon=0$. A
+    unitary circuit of depth $T$ whose gates and one-site unitaries commute
+    with the symmetry, on cells of diameter at most $r$ that all count towards
+    the depth, is a circuit of symmetric gates of range $Tr$.
+\end{lemma}
+
+\begin{proof}\leanok
+    By induction on the number of layers. In each layer collect the gates
+    inside $I$, those inside $I^c$, and the remaining ones, which lie in
+    $B_{2r}(a)$ or $B_{2r}(b)$, where $r$ is the range of the layer. The
+    first two products are multiplied to $U_I$ and $U_{I^c}$. The others are
+    moved to the right through $U_IU_{I^c}$, which enlarges their supports by
+    the range of the previous layers, and are multiplied to $K_1$ and $K_2$.
+    One-site unitaries form a layer of range zero, and a global phase is a
+    gate on the empty region.
+\end{proof}
+
+\begin{corollary}[Symmetric circuits of bounded depth preserve the class]
+    \label{cor:spt_symmetric_circuit_invariance}
+    \lean{MPSTensor.cohomologousTo_of_isSymmetricCircuit}
+    \leanok
+    \uses{def:spt_symmetric_circuit,def:injective,def:h2_cx,def:projective_rep}
+    Let $A$ and $B$ be as in Theorem~\ref{thm:spt_quasilocal_invariance},
+    without the assumption that symmetric quasi-local unitaries transform one
+    into the other, and let $s\geq0$. If for every $\varepsilon>0$ there are
+    arbitrarily long rings with a circuit $M$ of symmetric gates of range $s$
+    and a phase $\theta$ such that
+    $\|M\varphi_N(A)-\theta\varphi_N(B)\|\leq\varepsilon$, then the factor
+    systems of $\rho_A$ and $\rho_B$ have the same class in
+    $H^2(G,\C^\times)$. Compare \cite{ChenGuWen2011}.
+\end{corollary}
+
+\begin{proof}\leanok
+    \uses{lem:spt_circuit_cut,thm:spt_quasilocal_invariance}
+    By Lemma~\ref{lem:spt_circuit_cut}, on long rings the circuits are
+    symmetric unitaries factorized at the ends of an arc, with radii $2s$ and
+    $3s$ and without error, so Theorem~\ref{thm:spt_quasilocal_invariance}
+    applies.
+\end{proof}
+
+\begin{lemma}[A product state close to a symmetric state is symmetric]
+    \label{lem:spt_product_eigenvector}
+    \lean{MPSTensor.toEuclideanCLM_eq_inner_smul_of_commute}
+    \leanok
+    \uses{def:injective,def:twisted_tensor}
+    Let $B$ be injective of positive bond dimension, let $w$ be a unitary on
+    $\C^d$ with $\sum_jw_{ij}B^j=\chi VB^iV^{-1}$, and let $v\in\C^d$ be a unit
+    vector. Suppose that on arbitrarily long rings there are unitaries $M$
+    commuting with $w^{\otimes N}$ and phases $\theta$ with
+    $\|Mv^{\otimes N}-\theta\varphi_N(B)\|\leq\tfrac18$. Then
+    $wv=\langle v,wv\rangle v$.
+\end{lemma}
+
+\begin{proof}\leanok
+    The vector $\varphi_N(B)$ is an eigenvector of $w^{\otimes N}$ with
+    eigenvalue $\chi^N$, and $|\chi|=1$. Since $M$ is unitary and commutes with
+    $w^{\otimes N}$, this gives
+    $\|w^{\otimes N}v^{\otimes N}-\chi^Nv^{\otimes N}\|\leq\tfrac14$, and hence
+    $|\langle v,wv\rangle^N-\chi^N|\leq\tfrac14$. If $|\langle v,wv\rangle|<1$,
+    the first term tends to zero, a contradiction. So
+    $|\langle v,wv\rangle|=1$, and the Cauchy--Schwarz inequality is an
+    equality.
+\end{proof}
+
+\begin{corollary}[No symmetric preparation of a nontrivial class]
+    \label{cor:spt_no_symmetric_preparation}
+    \lean{MPSTensor.exists_lt_norm_sub_of_isSymmetricCircuit,
+        MPSTensor.exists_lt_norm_sub_of_unitaryCircuit}
+    \leanok
+    \uses{def:spt_symmetric_circuit,def:injective,def:h2_cx,def:projective_rep}
+    Let $B$ be an injective tensor of positive bond dimension, symmetric under
+    $u$ in the sense of (\ref{eq:spt_flow_covariance}), whose virtual
+    representation has a nontrivial class in $H^2(G,\C^\times)$. For every unit
+    vector $v\in\C^d$ and every $s$ there are $\varepsilon>0$ and $N_0$ such
+    that for all $N\geq N_0$, all circuits $M$ of symmetric gates of range $s$
+    on the ring of length $N$, and all phases $\theta$,
+    \begin{align}
+        \|Mv^{\otimes N}-\theta\varphi_N(B)\| & >\varepsilon.
+        \notag
+    \end{align}
+    In particular this holds for symmetric circuits of depth at most $T$ with
+    gates of diameter at most $r$, with $\varepsilon$ and $N_0$ depending only
+    on $B$, $u$, $v$, $T$ and $r$.
+\end{corollary}
+
+\begin{proof}\leanok
+    \uses{lem:spt_product_eigenvector,cor:spt_symmetric_circuit_invariance,lem:spt_circuit_cut}
+    Otherwise there are such circuits on arbitrarily long rings with
+    arbitrarily small error. By Lemma~\ref{lem:spt_product_eigenvector},
+    $u(g)v=\kappa(g)v$ for a character $\kappa$. So $v^{\otimes N}$ is the
+    periodic state of the injective tensor of bond dimension one with letters
+    $v_i$, which is symmetric with the trivial virtual representation.
+    Corollary~\ref{cor:spt_symmetric_circuit_invariance} then shows that the
+    class of $B$ is trivial.
+\end{proof}

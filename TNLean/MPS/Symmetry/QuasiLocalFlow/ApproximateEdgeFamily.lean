@@ -40,7 +40,7 @@ systems with errors is this library's own.
 
 ## References
 
-* Ogata, arXiv:1810.01045.
+* Ogata, arXiv:1810.01045, Section "On-site group symmetry".
 -/
 
 @[expose] public section
