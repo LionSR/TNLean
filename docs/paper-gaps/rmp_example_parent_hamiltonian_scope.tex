@@ -15,109 +15,59 @@
 \maketitle
 \gapnote{scope-restriction}{resolved}
 
-\section{Purpose}
+\section{Scope}
 
-This note records the source scope of the example-level parent-Hamiltonian
-targets in \href{https://github.com/LionSR/TNLean/issues/2315}{issue \#2315}.
-The issue concerns the GHZ, cluster, and AKLT tensors already present in the
-formal development. Its mathematical objective is to connect these tensors to
-their parent Hamiltonians and corresponding ground spaces. The review does not,
-however, state every standard example formula used by that objective. Such
-formulas require either another citation or an explicit derivation.
+The review states parent-Hamiltonian facts for the GHZ, cluster, and AKLT
+tensors without displaying every Hamiltonian formula they refer to. This note
+fixes the formulas, names their sources, and records the sign convention for
+the cluster state. For a tensor $A$, let $h_L(A)$ be the orthogonal projector
+onto $\mathcal G_L(A)^\perp$, where $\mathcal G_L(A)$ is the $L$-site ground
+space, and let $H^{(L)}_{\mathrm{parent}}(A)$ be the sum of its translates.
 
-\section{Statements present in the review}
+\section{GHZ}
 
-For physical index $i$ and auxiliary indices $\alpha,\beta$, the review defines
-the GHZ tensor by
+The review defines the tensor $A^i=\ketbra{i}{i}$, whose periodic state is
+$\sum_i\ket{i,\ldots,i}$ \cite[lines~2341--2345]{Cirac2021Matrix}, and says
+that its parent Hamiltonian is a ferromagnetic Ising Hamiltonian with a
+twofold-degenerate ground space \cite[line~2205]{Cirac2021Matrix}. The Ising
+Hamiltonian is $H_{\mathrm{Ising}}=-\sum_iZ_iZ_{i+1}$
+\cite[lines~1194--1196]{Cirac2021Matrix}. For qubits,
 \begin{align}
-    A^i_{\alpha\beta}
+    h_2(A_{\mathrm{GHZ}})
      & =
-    \delta_{i=\alpha=\beta}.
-    \label{eq:rmp_example_parent_hamiltonian_scope_ghz_tensor}
+    \frac{1}{2}(I - Z\otimes Z)
+    =
+    I - \ketbra{00}{00} - \ketbra{11}{11}.
+    \label{eq:rmp_example_parent_hamiltonian_scope_ghz_projector}
 \end{align}
-Its periodic matrix product state is
+This is, up to the constant $\tfrac12I$, the interaction
+$\tfrac12I-\ketbra{00}{00}-\ketbra{11}{11}$ of
+\path{Papers/1210.6613/UncleHMPS.tex}:432--455. On a ring of $N\ge2$ sites,
 \begin{align}
-    \ket{\mathrm{GHZ}}
+    H_{\mathrm{Ising},N} + N I
      & =
-    \sum_{i=0}^{d-1}\ket{i,i,\ldots,i}.
-    \label{eq:rmp_example_parent_hamiltonian_scope_ghz_state}
+    2 H^{(2)}_{\mathrm{parent}}(A_{\mathrm{GHZ}}).
+    \label{eq:rmp_example_parent_hamiltonian_scope_ising_periodic_sum}
 \end{align}
-Both formulas appear in Ref.~\cite[lines~2341--2345]{Cirac2021Matrix}.
+Hence the ground energy is $-N$ and the ground space is
+$\operatorname{span}\{\ket{0}^{\otimes N},\ket{1}^{\otimes N}\}$. A
+configuration with $w$ domain walls has energy $-N+2w$, and $w$ is even on a
+ring, so the spectral gap is exactly $4$; a single spin flip attains
+it.\footnote{Formal declarations:
+    \leanid{MPSTensor.ghz_parentInteraction_two_eq},
+    \leanid{MPSTensor.ghz_parentInteraction_two_eq_sub_kets},
+    \leanid{MPSTensor.isingHamiltonian_add_eq_parentHamiltonian},
+    \leanid{MPSTensor.isingHamiltonian_groundSpace_eq},
+    \leanid{MPSTensor.isingHamiltonian_groundSpace_finrank}, and
+    \leanid{MPSTensor.isingHamiltonian_isGapped_iff} in
+    \path{TNLean/MPS/Examples/GHZ/GHZIsingHamiltonian.lean}.}
 
-In its discussion of symmetry breaking, the review uses the ferromagnetic Ising
-Hamiltonian
-\begin{align}
-    H_{\mathrm{Ising}}
-     & =
-    -\sum_i Z_iZ_{i+1}.
-    \label{eq:rmp_example_parent_hamiltonian_scope_ising_hamiltonian}
-\end{align}
-It identifies the symmetric ground state as the superposition of the all-up and
-all-down configurations and gives the two physical tensor matrices
-\begin{align}
-    A^\uparrow
-     & =
-    \ketbra{0}{0},
-    \label{eq:rmp_example_parent_hamiltonian_scope_ghz_up_matrix} \\
-    A^\downarrow
-     & =
-    \ketbra{1}{1}.
-    \label{eq:rmp_example_parent_hamiltonian_scope_ghz_down_matrix}
-\end{align}
-These statements appear in Ref.~\cite[lines~1194--1196]{Cirac2021Matrix}. The
-review later states that a GHZ parent Hamiltonian is a ferromagnetic Ising
-Hamiltonian with a twofold-degenerate ground space
-\cite[line~2205]{Cirac2021Matrix}. It records the two-dimensional GHZ PEPS
-tensor separately \cite[lines~2417--2421]{Cirac2021Matrix}.
+\section{Cluster state}
 
-A local source gives the two-site GHZ support and an equivalent local
-interaction:
-\begin{align}
-    \mathcal G_2
-     & =
-    \operatorname{span}
-    \left\{\ket{00},\ket{11}\right\},
-    \label{eq:rmp_example_parent_hamiltonian_scope_ghz_two_site_support} \\
-    h_{\mathrm{GHZ}}
-     & =
-    \frac{1}{2}I
-    -
-    \left(\ketbra{00}{00}
-    +
-    \ketbra{11}{11}\right).
-    \label{eq:rmp_example_parent_hamiltonian_scope_ghz_local_interaction}
-\end{align}
-Here $I$ denotes the identity on the two-site Hilbert space, and the second
-expression is stated up to an additive constant.\footnote{See
-    \path{Papers/1210.6613/UncleHMPS.tex}:432--455.}
-
-For the one-dimensional cluster state, write
-$\ket{\pm}=(\ket{0}\pm\ket{1})/\sqrt2$. The review gives the MPS matrices
-\begin{align}
-    A^0
-     & =
-    \ketbra{0}{+},
-    \label{eq:rmp_example_parent_hamiltonian_scope_cluster_matrix_zero} \\
-    A^1
-     & =
-    \ketbra{1}{-}.
-    \label{eq:rmp_example_parent_hamiltonian_scope_cluster_matrix_one}
-\end{align}
-It also describes preparation by controlled-$Z$ gates from
-$\ket{+}^{\otimes N}$ \cite[lines~2364--2369]{Cirac2021Matrix}. The
-two-dimensional cluster PEPS appears separately in the examples appendix
-\cite[lines~2424--2429]{Cirac2021Matrix}.
-
-The review's one-dimensional cluster passage does not state the standard
-stabilizer Hamiltonian
-\begin{align}
-    H_{\mathrm{cluster}}
-     & =
-    -\sum_i Z_{i-1}X_iZ_{i+1}.
-    \label{eq:rmp_example_parent_hamiltonian_scope_cluster_stabilizer}
-\end{align}
-The older MPS review instead states that cluster states are unique ground states
-of the three-body interactions
+The review gives the matrices $A^0=\ketbra{0}{+}$ and $A^1=\ketbra{1}{-}$ and
+the preparation by controlled-$Z$ gates
+\cite[lines~2364--2369]{Cirac2021Matrix}, but no Hamiltonian. The older review
+states that cluster states are the unique ground states of
 \begin{align}
     H_{ZXZ}
      & =
@@ -127,92 +77,15 @@ of the three-body interactions
     \sigma_{i+2}^z,
     \label{eq:rmp_example_parent_hamiltonian_scope_cluster_three_body}
 \end{align}
-and supplies the unnormalised matrices, indexed here by $0,1$,
-\cite[local TeX lines~374--387]{PerezGarcia2007MPSReps}:
+with the unnormalised matrices
+\cite[local TeX lines~374--387]{PerezGarcia2007MPSReps}
 \begin{align}
     A_{\mathrm{src}}^0 & = \begin{pmatrix}0&0\\1&1\end{pmatrix},
     \label{eq:rmp_example_parent_hamiltonian_scope_source_zero}   \\
     A_{\mathrm{src}}^1 & = \begin{pmatrix}1&-1\\0&0\end{pmatrix}.
     \label{eq:rmp_example_parent_hamiltonian_scope_source_one}
 \end{align}
-The formal target
-should therefore use the $ZXZ$ convention for the controlled-$Z$ cluster state
-unless it explicitly introduces a local-basis variant and proves the
-equivalence. The general normal-MPS parent-Hamiltonian theorem gives a unique
-ground state for a suitable parent Hamiltonian once normality and range
-reduction have been formalized
-\cite[lines~2087--2090]{Cirac2021Matrix}; it does not by itself identify the
-explicit cluster stabilizer interaction.
-
-For the one-dimensional AKLT state, the review constructs the tensor from
-spin-$\tfrac12$ singlets followed by projection onto the joint spin-$1$
-subspace, and gives its matrices in two bases
-\cite[lines~2372--2393]{Cirac2021Matrix}. It states that the AKLT tensor has
-injectivity length $L_0=2$ and that a two-site parent interaction already
-suffices for a unique ground state. The stated local check is
-\begin{align}
-    \mathcal G_{1,2}\cap\mathcal G_{2,3}
-     & =
-    \mathcal G_{1,2,3}.
-    \label{eq:rmp_example_parent_hamiltonian_scope_aklt_intersection}
-\end{align}
-This criterion appears in Ref.~\cite[line~2095]{Cirac2021Matrix}.
-
-For open boundaries, the review also describes dangling spin-$\tfrac12$ edge
-modes. It states that the parent-Hamiltonian ground-space degeneracy is at least
-the square of the virtual irreducible-representation dimension and that the
-AKLT case has a four-dimensional ground space containing only one spin-$0$
-state \cite[lines~1169--1174]{Cirac2021Matrix}.
-
-The local review passages do not display the standard description of the AKLT
-Hamiltonian as a sum of spin-$2$ projectors. That description requires a
-citation to the AKLT source or a derivation from spin addition before it can be
-treated as a source-faithful target here. The local sources instead display the
-polynomial Hamiltonian
-\begin{align}
-    H_{\mathrm{AKLT}}
-     & =
-    \sum_i
-    \left[\vec S_i\cdot\vec S_{i+1}
-        +
-        \frac{1}{3}
-        \left(\vec S_i\cdot\vec S_{i+1}\right)^2\right],
-    \label{eq:rmp_example_parent_hamiltonian_scope_aklt_polynomial}
-\end{align}
-together with the unnormalised matrices
-\begin{align}
-    \left\{A^{-1},A^0,A^{+1}\right\}
-     & =
-    \left\{\sigma^z,\sqrt{2}\sigma^+,-\sqrt{2}\sigma^-\right\}.
-    \label{eq:rmp_example_parent_hamiltonian_scope_aklt_matrices}
-\end{align}
-These formulas appear in
-Ref.~\cite[local TeX lines~340--349]{PerezGarcia2007MPSReps}. The same
-polynomial Hamiltonian, with an additive constant, appears in the local
-Schuch--P\'erez-Garc\'ia--Cirac source.\footnote{See
-    \path{Papers/1010.3732/paper_v3.tex}:2126--2130.}
-
-\section{Current formal boundary}
-
-The formal example modules already define the tensors and prove elementary
-structural properties. The GHZ tensor has matrices
-\begin{align}
-    A^0
-     & =
-    \ketbra{0}{0},
-    \label{eq:rmp_example_parent_hamiltonian_scope_formal_ghz_zero} \\
-    A^1
-     & =
-    \ketbra{1}{1}.
-    \label{eq:rmp_example_parent_hamiltonian_scope_formal_ghz_one}
-\end{align}
-The corresponding file proves that this tensor is an RFP, is not injective, and
-has the expected $\mathbb Z_2$ symmetry.\footnote{See
-    \path{TNLean/MPS/Examples/GHZ/GHZ.lean}:54--86 and the module summary at
-    \path{TNLean/MPS/Examples/GHZ/GHZ.lean}:21--29.}
-
-The cluster module uses the reflected one-dimensional convention. Write
-$A_{\mathrm{cl}}$ for this tensor:
+The formal development uses the reflected tensor
 \begin{align}
     A_{\mathrm{cl}}^0
      & =
@@ -223,102 +96,30 @@ $A_{\mathrm{cl}}$ for this tensor:
     \ketbra{-}{1}.
     \label{eq:rmp_example_parent_hamiltonian_scope_formal_cluster_one}
 \end{align}
-It proves non-injectivity at one site and injectivity after blocking two
-sites.\footnote{See \path{TNLean/MPS/Examples/Cluster/Cluster.lean}:62--78 and
-    \path{TNLean/MPS/Examples/Cluster/Cluster.lean}:200--215.}
-
-The AKLT module defines the spin-$1$ tensor and proves two-block injectivity,
-hence normality.\footnote{See \path{TNLean/MPS/Examples/AKLT/AKLT.lean}:49--58 and
-    \path{TNLean/MPS/Examples/AKLT/AKLT.lean}:222--237.}
-
-The general parent-Hamiltonian API is also available. For a block length $L$,
-the local interaction is the orthogonal projector onto
-$\mathcal G_L(A)^\perp$, and the finite-chain parent Hamiltonian is the sum of
-its translates.\footnote{See
-    \path{TNLean/MPS/Tensor/GroundSpace/ParentHamiltonian.lean}:66--75 and
-    \path{TNLean/MPS/Tensor/GroundSpace/ParentHamiltonian.lean}:23--27.}
-The formal library already proves that this parent Hamiltonian annihilates the
-MPS vector.\footnote{See
-    \path{TNLean/MPS/Tensor/GroundSpace/ParentHamiltonianBasic.lean}:118--128.}
-
-The normal-MPS range-reduction theorem and periodic-boundary comparison are
-completely formalized without open gaps, giving the general unique-ground-state
-statement for every block-injective tensor throughout $L_0 < L \le N$.\footnote{Formal
-    declarations:
-    \leanid{MPSTensor.wrapped_mirror_witness_agree_of_chainGroundSpace} and
-    \leanid{MPSTensor.chainGroundSpace_eq_mpvSubmodule_normal} in
-    \path{TNLean/MPS/Tensor/GroundSpace/UniqueGroundState.lean}, and
-    \leanid{MPSTensor.parentHamiltonian_unique_gs} in
-    \path{TNLean/MPS/ParentHamiltonian/ParentInteraction/KernelChainGroundSpace.lean}.}
-
-The AKLT target stated in the sources is now formalized, and the cluster target
-is formalized for the reflected convention
-(\ref{eq:rmp_example_parent_hamiltonian_scope_formal_cluster_zero})--(\ref{eq:rmp_example_parent_hamiltonian_scope_formal_cluster_one});
-for the two matrices displayed in the older review the periodic ground energy
-and one-dimensional ground eigenspace are also formalized for $N\ge3$. The
-two-site AKLT parent space is cut out by the five linear constraints
-$v_{11}=v_{22}=0$, $v_{01}+v_{10}=0$, $v_{02}+v_{20}=0$,
-$2v_{00}+v_{12}+v_{21}=0$; the three-site intersection
-(\ref{eq:rmp_example_parent_hamiltonian_scope_aklt_intersection}) is proved by
-the hand computation the review asks for, and the periodic two-site parent
-Hamiltonian on $N\ge3$ sites has the AKLT state as its unique ground
-state.\footnote{Formal declarations:
-    \leanid{MPSTensor.mem_aklt_groundSpace_two_iff},
-    \leanid{MPSTensor.aklt_groundSpace_intersection_two},
-    \leanid{MPSTensor.aklt_chainGroundSpace_two_eq_mpvSubmodule}, and
-    \leanid{MPSTensor.aklt_parentHamiltonian_two_unique_gs} in
-    \path{TNLean/MPS/Examples/AKLT/AKLTParentHamiltonian.lean}.} The three-site
-cluster parent space is the $+1$ eigenspace of $\sigma^z_1\sigma^x_2\sigma^z_3$
-for the reflected convention
-(\ref{eq:rmp_example_parent_hamiltonian_scope_formal_cluster_zero})--(\ref{eq:rmp_example_parent_hamiltonian_scope_formal_cluster_one})
-as well, and the common $+1$ eigenspace of the translated stabilizers on
-$N\ge3$ periodic sites is spanned by the cluster state. On the two matrices
-displayed in the older review the stabilizer has eigenvalue $-1$ instead, so
-the sign printed in
-(\ref{eq:rmp_example_parent_hamiltonian_scope_cluster_three_body}) is correct
-for those matrices. For a periodic chain of $N\ge3$ qubits, set
-$K_i=\sigma_i^z\sigma_{i+1}^x\sigma_{i+2}^z$, with site indices modulo $N$.
-The two states differ by $\sigma^z$ on every site, which conjugates each
-stabilizer to its negative and exchanges $\sum_i K_i$ with $-\sum_i K_i$.
-For a pair of square matrices $A=(A^0,A^1)$ of the same size and a configuration
-$s\in\{0,1\}^N$, define its periodic matrix product vector by the
-computational-basis coefficients
-\begin{align}
-    V^{(N)}(A)_s & = \tr\bigl(A^{s_0}\cdots A^{s_{N-1}}\bigr),
-    \label{eq:rmp_example_parent_hamiltonian_scope_mpv_coefficients}
-\end{align}
-Thus
-$\ket{V^{(N)}(A)}=\sum_{s\in\{0,1\}^N}V^{(N)}(A)_s\ket{s}$.
-The source tensor
-(\ref{eq:rmp_example_parent_hamiltonian_scope_source_zero})--(\ref{eq:rmp_example_parent_hamiltonian_scope_source_one})
-and the reflected tensor
-(\ref{eq:rmp_example_parent_hamiltonian_scope_formal_cluster_zero})--(\ref{eq:rmp_example_parent_hamiltonian_scope_formal_cluster_one})
-satisfy
+The two conventions have opposite signs. Let $K_i$ be the $i$-th term of
+(\ref{eq:rmp_example_parent_hamiltonian_scope_cluster_three_body}) on a ring of
+$N\ge3$ sites and let $V^{(N)}(A)_s=\tr(A^{s_0}\cdots A^{s_{N-1}})$. Then
 \begin{align}
     \ket{V^{(N)}(A_{\mathrm{src}})}
-     & =(\sqrt2)^N(\sigma^z)^{\otimes N}\ket{V^{(N)}(A_{\mathrm{cl}})}.
+     & =(\sqrt2)^N(\sigma^z)^{\otimes N}\ket{V^{(N)}(A_{\mathrm{cl}})},
     \label{eq:rmp_example_parent_hamiltonian_scope_source_vector}
 \end{align}
-Equation~(\ref{eq:rmp_example_parent_hamiltonian_scope_source_vector})
-transports nonvanishing and the common eigenspace. For every vector $v$, a
-sum-of-squares argument gives
-$\operatorname{Re}\langle v,(\sum_i K_i)v\rangle\ge -N\|v\|^2$;
-equality holds precisely on the source vector's span. Thus the ground energy
-is $-N$ and its eigenspace is one-dimensional.\footnote{Formal declarations:
+and conjugation by $(\sigma^z)^{\otimes N}$ sends each $K_i$ to $-K_i$. The
+stabilizers equal $+1$ on the state of $A_{\mathrm{cl}}$ and $-1$ on the state
+of $A_{\mathrm{src}}$, so the sign printed in
+(\ref{eq:rmp_example_parent_hamiltonian_scope_cluster_three_body}) is correct
+for the printed matrices
+(\ref{eq:rmp_example_parent_hamiltonian_scope_source_zero})--(\ref{eq:rmp_example_parent_hamiltonian_scope_source_one}),
+while the tensor
+(\ref{eq:rmp_example_parent_hamiltonian_scope_formal_cluster_zero})--(\ref{eq:rmp_example_parent_hamiltonian_scope_formal_cluster_one})
+belongs to $H_{\mathrm{cluster},N}=-\sum_iK_i$.\footnote{Formal declarations:
     \leanid{MPSTensor.clusterSource_mpv_eq_globalZ},
-    \leanid{MPSTensor.clusterSource_mpv_ne_zero},
     \leanid{MPSTensor.clusterSource_iInf_eigenspace_eq_mpvSubmodule},
     \leanid{MPSTensor.clusterSource_hamiltonian_eigenspace_eq_mpvSubmodule}, and
     \leanid{MPSTensor.clusterSource_energy_lower_bound} in
     \path{TNLean/MPS/Examples/Cluster/ClusterSourceGroundState.lean}.}
-The periodic three-site parent ground space of the source tensor is exactly
-the same common $-1$ eigenspace, and hence is also one-dimensional.\footnote{
-    \leanid{MPSTensor.clusterSource_iInf_eigenspace_eq_chainGroundSpace} in
-    \path{TNLean/MPS/Examples/Cluster/ClusterParentHamiltonian.lean}.} The three-site cluster operator identities and periodic spectral gap are now
-formalized as well. With $K=\sigma^z_0\sigma^x_1\sigma^z_2$ and $I$ the
-three-qubit identity, $K$ is a self-adjoint involution ($K^2=I$,
-$K^\dagger=K$), and the canonical three-site parent interactions satisfy the
-operator identities
+
+With $K=\sigma^z_0\sigma^x_1\sigma^z_2$,
 \begin{align}
     h_3(A_{\mathrm{cl}})
      & =
@@ -326,12 +127,10 @@ operator identities
     \label{eq:rmp_example_parent_hamiltonian_scope_cluster_projector} \\
     h_3(A_{\mathrm{src}})
      & =
-    \frac{1}{2}(I + K).
+    \frac{1}{2}(I + K),
     \label{eq:rmp_example_parent_hamiltonian_scope_cluster_source_projector}
 \end{align}
-Summing (\ref{eq:rmp_example_parent_hamiltonian_scope_cluster_projector}) and
-(\ref{eq:rmp_example_parent_hamiltonian_scope_cluster_source_projector}) over
-the $N\ge3$ cyclic three-site windows of a periodic ring yields
+and summing over the ring gives
 \begin{align}
     H_{\mathrm{cluster},N} + N I
      & =
@@ -339,94 +138,87 @@ the $N\ge3$ cyclic three-site windows of a periodic ring yields
     \label{eq:rmp_example_parent_hamiltonian_scope_cluster_periodic_sum} \\
     -H_{\mathrm{cluster},N} + N I
      & =
-    2 H^{(3)}_{\mathrm{parent}}(A_{\mathrm{src}}),
+    2 H^{(3)}_{\mathrm{parent}}(A_{\mathrm{src}}).
     \label{eq:rmp_example_parent_hamiltonian_scope_cluster_source_periodic_sum}
 \end{align}
-where $H_{\mathrm{cluster},N}=-\sum_{i=0}^{N-1} K_i$ and
-$-H_{\mathrm{cluster},N}=H_{ZXZ,N}=\sum_{i=0}^{N-1} K_i$. Thus
-$H_{\mathrm{cluster},N}$ has exact ground energy $-N$ and unique
-one-dimensional ground space $\C\ket{V^{(N)}(A_{\mathrm{cl}})}$. Moreover,
-the translated stabilizers $K_i$ and local parent projectors
-$P_i=\tfrac{1}{2}(I-K_i)$ pairwise commute, so every eigenvalue of
-$H_{\mathrm{cluster},N}$ has the form $-N+2k$ with $0\le k\le N$. Acting by
-$\sigma^z_1$ on $\ket{V^{(N)}(A_{\mathrm{cl}})}$ flips only $K_0$ and attains
-energy $-N+2$; conjugation by $(\sigma^z)^{\otimes N}$ transports this to
-$H_{ZXZ,N}$, so both periodic Hamiltonians have exact spectral gap
-$2$.\footnote{Formal declarations:
-    \leanid{MPSTensor.cluster_groundSpace_three_eq_eigenspace},
-    \leanid{MPSTensor.cluster_iInf_eigenspace_eq_chainGroundSpace}, and
-    \leanid{MPSTensor.cluster_iInf_eigenspace_eq_mpvSubmodule} in
-    \path{TNLean/MPS/Examples/Cluster/ClusterParentHamiltonian.lean};
-    \leanid{MPSTensor.clusterStabilizer_eq_siteOperator},
-    \leanid{MPSTensor.clusterStabilizer_comp_self},
-    \leanid{MPSTensor.clusterStabilizer_toMatrix'_isHermitian},
+Both Hamiltonians have ground energy $-N$ and a one-dimensional ground space
+spanned by the corresponding state. The $K_i$ commute, so every eigenvalue is
+$-N+2k$ with $0\le k\le N$; one $\sigma^z$ flips a single stabilizer, so the
+gap is exactly $2$.\footnote{Formal declarations:
     \leanid{MPSTensor.cluster_parentInteraction_three_eq},
     \leanid{MPSTensor.clusterSource_parentInteraction_three_eq},
-    \leanid{MPSTensor.clusterHamiltonian},
     \leanid{MPSTensor.clusterHamiltonian_add_eq_parentHamiltonian},
     \leanid{MPSTensor.neg_clusterHamiltonian_add_eq_source_parentHamiltonian},
-    \leanid{MPSTensor.clusterHamiltonian_eigenvalue_ge},
     \leanid{MPSTensor.clusterHamiltonian_groundSpace_eq},
-    \leanid{MPSTensor.clusterHamiltonian_groundSpace_finrank},
-    \leanid{MPSTensor.clusterHamiltonian_hasEigenvalue_ground},
-    \leanid{MPSTensor.commute_clusterChainStabilizer},
-    \leanid{MPSTensor.commute_parentRingInteraction_term_cluster},
     \leanid{MPSTensor.clusterHamiltonian_eigenvalue_mem},
-    \leanid{MPSTensor.clusterHamiltonian_isGapped},
-    \leanid{MPSTensor.clusterHamiltonian_hasEigenvalue_firstExcited},
     \leanid{MPSTensor.clusterHamiltonian_isGapped_iff}, and
     \leanid{MPSTensor.neg_clusterHamiltonian_isGapped_iff} in
     \path{TNLean/MPS/Examples/Cluster/ClusterStabilizerOperator.lean}.}
 
-The polynomial AKLT Hamiltonian
-(\ref{eq:rmp_example_parent_hamiltonian_scope_aklt_polynomial}) is now
-formalized on periodic chains. In the physical basis
-$\ket{m=0},\ket{m=+1},\ket{m=-1}$, which is the labelling in which the
-matrices of the AKLT tensor are proportional to
-$\sigma^z,\sqrt2\sigma^+,-\sqrt2\sigma^-$, spin addition gives the
-operator identity
+\section{AKLT}
+
+The review states that the AKLT tensor has injectivity length $L_0=2$ and that
+a two-site parent interaction already gives a unique ground state, because
+\begin{align}
+    \mathcal G_{1,2}\cap\mathcal G_{2,3}
+     & =
+    \mathcal G_{1,2,3}
+    \label{eq:rmp_example_parent_hamiltonian_scope_aklt_intersection}
+\end{align}
+can be checked by hand \cite[line~2095]{Cirac2021Matrix}. In the physical basis
+$\ket{m=0},\ket{m=+1},\ket{m=-1}$, labelled $0,1,2$, the two-site ground space
+is cut out by $v_{11}=v_{22}=0$, $v_{01}+v_{10}=0$, $v_{02}+v_{20}=0$, and
+$2v_{00}+v_{12}+v_{21}=0$. This gives
+(\ref{eq:rmp_example_parent_hamiltonian_scope_aklt_intersection}) and, for
+$N\ge3$ periodic sites, the unique ground state of the two-site parent
+Hamiltonian.\footnote{Formal declarations:
+    \leanid{MPSTensor.mem_aklt_groundSpace_two_iff},
+    \leanid{MPSTensor.aklt_groundSpace_intersection_two},
+    \leanid{MPSTensor.aklt_chainGroundSpace_two_eq_mpvSubmodule}, and
+    \leanid{MPSTensor.aklt_parentHamiltonian_two_unique_gs} in
+    \path{TNLean/MPS/Examples/AKLT/AKLTParentHamiltonian.lean}.}
+
+The review does not display the Hamiltonian. The older review gives
+\begin{align}
+    H_{\mathrm{AKLT}}
+     & =
+    \sum_i
+    \left[\vec S_i\cdot\vec S_{i+1}
+        +
+        \frac{1}{3}
+        \left(\vec S_i\cdot\vec S_{i+1}\right)^2\right]
+    \label{eq:rmp_example_parent_hamiltonian_scope_aklt_polynomial}
+\end{align}
+with matrices $\{\sigma^z,\sqrt2\sigma^+,-\sqrt2\sigma^-\}$
+\cite[local TeX lines~340--349]{PerezGarcia2007MPSReps}; see also
+\path{Papers/1010.3732/paper_v3.tex}:2126--2130. The spin-$2$ projector form is
+derived from spin addition:
 \begin{align}
     \frac12\left(\vec S_i\cdot\vec S_{i+1}
     +\frac13\left(\vec S_i\cdot\vec S_{i+1}\right)^2
     +\frac23\right)
-     & = P^{(2)}_{i,i+1},
+     & = P^{(2)}_{i,i+1}=h_2(A_{\mathrm{AKLT}}).
     \label{eq:rmp_example_parent_hamiltonian_scope_aklt_spin_two}
 \end{align}
-and the projector $P^{(2)}$ onto total spin $2$ of two spins $1$ is the two-site
-parent interaction, whose kernel is the five-constraint space above. Summing
-over the bonds of a periodic chain of $N\ge2$ sites gives
-$H_{\mathrm{AKLT}}+\tfrac{2N}{3}=2H^{(2)}_{\mathrm{parent}}$, so
-$H_{\mathrm{AKLT}}\ge-\tfrac{2N}{3}$, and for $N\ge3$ the eigenspace for
-$-\tfrac{2N}{3}$ is spanned by the AKLT state.\footnote{Formal declarations:
+Hence $H_{\mathrm{AKLT}}\ge-\tfrac{2N}{3}$ on a ring of $N\ge2$ sites, and for
+$N\ge3$ the eigenspace for $-\tfrac{2N}{3}$ is spanned by the AKLT
+state.\footnote{Formal declarations:
     \leanid{MPSTensor.akltBondTerm_shift_eq_parentInteraction},
     \leanid{MPSTensor.akltBondTerm_shift_eq_spinTwo_starProjection},
-    \leanid{MPSTensor.akltHamiltonian_add_eq_parentHamiltonian},
     \leanid{MPSTensor.akltHamiltonian_eigenvalue_ge}, and
     \leanid{MPSTensor.akltHamiltonian_eigenspace_eq_mpvSubmodule} in
     \path{TNLean/MPS/Examples/AKLT/AKLTPolynomialHamiltonian.lean}.}
 
-The fourfold open-boundary degeneracy of the AKLT chain is formalized for the
-open-chain two-site projector parent Hamiltonian of the AKLT tensor, whose
-local projectors act only on nonwrapping windows. For $N\ge2$, the open-chain
-polynomial Hamiltonian equals twice this projector parent minus $2(N-1)I/3$.
-The projector parent's kernel is the open-boundary MPS space
-spanned by $\sigma\mapsto(l|A^\sigma|r)$ with
-$((l|,|r))\in\mathbb C^2\times\mathbb C^2$, and it is
-four-dimensional. The proof reuses the two-site intersection check
-(\ref{eq:rmp_example_parent_hamiltonian_scope_aklt_intersection}) on every
-nonwrapping three-site window. For a general block-injective tensor the
-formal count is exactly $D^2$. The review's lower bound is the squared
-irreducible-representation dimension, at most $D^2$; the exact count $D^2$
-is a sharper unconditional statement, not merely a bound.\footnote{Formal declarations:
-    \leanid{MPSTensor.aklt_ker_hamiltonian_parentChainInteraction_two_eq_map_groundSpace},
-    \leanid{MPSTensor.aklt_finrank_ker_hamiltonian_parentChainInteraction_two}, and
-    \leanid{MPSTensor.aklt_ker_hamiltonian_parentChainInteraction_two_eq_span_openState}
-    in \path{TNLean/MPS/Examples/AKLT/AKLTOpenBoundary.lean};
-    \leanid{MPSTensor.finrank_ker_hamiltonian_parentChainInteraction_of_isNBlkInjective} in
-    \path{TNLean/MPS/ParentHamiltonian/ParentInteraction/OpenHamiltonian.lean}.} The
-spin decomposition is now also formalized. In the bond basis of the AKLT
-tensor, the virtual generators are $J=(\sigma^x,-\sigma^y,-\sigma^z)/2$.
-The physical spin action telescopes along the chain to
+For open boundaries the review states a degeneracy of at least the square of
+the virtual irreducible-representation dimension, which is four for AKLT, with
+exactly one spin-$0$ state \cite[lines~1169--1174]{Cirac2021Matrix}. For every
+tensor that is injective on $L_0$ sites, the open parent Hamiltonian with range
+$L_0+1$ has kernel of dimension exactly $D^2$. For AKLT and $N\ge2$, the open
+Hamiltonian over the $N-1$ bonds satisfies
+$H^{\mathrm{open}}_{\mathrm{AKLT}}+2(N-1)I/3=2H^{\mathrm{open}}_{\mathrm{parent}}$,
+so its lowest eigenvalue is $-2(N-1)/3$, with ground space
+$\{\Gamma_N(X):X\in\MN{2}\}$ of dimension four. In the bond basis of the tensor,
+$\vec J=(\sigma^x,-\sigma^y,-\sigma^z)/2$ satisfies
 $S^\alpha_{\mathrm{tot}}\Gamma_N(X)=\Gamma_N([J^\alpha,X])$, hence
 \begin{align}
     \vec S_{\mathrm{tot}}^{\,2}\Gamma_N(X)
@@ -434,147 +226,20 @@ $S^\alpha_{\mathrm{tot}}\Gamma_N(X)=\Gamma_N([J^\alpha,X])$, hence
     \Gamma_N(2X-\operatorname{tr}(X)I).
     \label{eq:rmp_example_parent_hamiltonian_scope_aklt_total_spin_sq}
 \end{align}
-For $N\ge2$, injectivity of $\Gamma_N$ identifies the spin-$0$ sector with
-the scalar matrices and the spin-$1$ sector with the traceless matrices.
-Their dimensions are one and three.\footnote{Results:
-    \leanid{MPSTensor.aklt_totalSpinSq_groundSpaceMap},
-    \leanid{MPSTensor.aklt_finrank_groundSpace_inf_ker_totalSpinSq}, and
-    \leanid{MPSTensor.aklt_finrank_groundSpace_inf_eigenspace_totalSpinSq_two}.}
-
-The open polynomial Hamiltonian is the sum over the $N-1$ nonwrapping bonds.
-The local projector identity gives
-$H^{\mathrm{open}}_{\mathrm{poly}}+2(N-1)I/3=2H^{\mathrm{open}}_{\mathrm{proj}}$.
-Its lowest eigenvalue is therefore $-2(N-1)/3$, and its four-dimensional
-ground space has the same singlet and triplet sectors.\footnote{Results:
+The scalar matrices give the spin-$0$ singlet and the traceless matrices the
+spin-$1$ triplet.\footnote{Formal declarations:
+    \leanid{MPSTensor.finrank_ker_hamiltonian_parentChainInteraction_of_isNBlkInjective},
+    \leanid{MPSTensor.aklt_ker_hamiltonian_parentChainInteraction_two_eq_span_openState},
     \leanid{MPSTensor.akltOpenHamiltonian_add_eq_parent},
-    \leanid{MPSTensor.akltOpenHamiltonian_eigenvalue_ge},
-    \leanid{MPSTensor.akltOpenHamiltonian_hasEigenvalue},
     \leanid{MPSTensor.akltOpenHamiltonian_groundSpace_finrank},
+    \leanid{MPSTensor.aklt_totalSpinSq_groundSpaceMap},
     \leanid{MPSTensor.akltOpenHamiltonian_ground_spinZero_finrank}, and
     \leanid{MPSTensor.akltOpenHamiltonian_ground_spinOne_finrank}.}
-These are statements about the ground eigenspace, not the kernel of the
-unshifted polynomial Hamiltonian.
-
-The identification of the GHZ parent interaction with the ferromagnetic Ising
-interaction (\ref{eq:rmp_example_parent_hamiltonian_scope_ising_hamiltonian})
-is now formalized as an operator identity, together with its ground space and
-exact periodic spectral gap. On two qubits, $Z\otimes Z=\sigma^z_0\sigma^z_1$
-is a self-adjoint involution whose $+1$ eigenspace equals
-$\mathcal G_2(A_{\mathrm{GHZ}})$, so the two-site parent interaction satisfies
-\begin{align}
-    h_2(A_{\mathrm{GHZ}})
-     & =
-    \frac{1}{2}(I - Z\otimes Z)
-    =
-    \frac{1}{2}(h_{\mathrm{Ising}} + I)
-    =
-    I - \ketbra{00}{00} - \ketbra{11}{11},
-    \label{eq:rmp_example_parent_hamiltonian_scope_ghz_projector}
-\end{align}
-where $h_{\mathrm{Ising}}=-(Z\otimes Z)$, matching
-(\ref{eq:rmp_example_parent_hamiltonian_scope_ghz_local_interaction}) up to the
-additive constant $\tfrac{1}{2}I$. Summing over the $N\ge2$ cyclic bonds of a
-periodic ring gives
-\begin{align}
-    H_{\mathrm{Ising},N} + N I
-     & =
-    2 H^{(2)}_{\mathrm{parent}}(A_{\mathrm{GHZ}}).
-    \label{eq:rmp_example_parent_hamiltonian_scope_ising_periodic_sum}
-\end{align}
-Consequently, $H_{\mathrm{Ising},N}$ has exact ground energy $-N$ and
-two-dimensional ground space
-$\ker(H_{\mathrm{Ising},N}+NI)=\operatorname{span}\{\ket{0}^{\otimes N},\ket{1}^{\otimes N}\}$.
-In the computational basis, $H_{\mathrm{Ising},N}$ is diagonal with energy
-$-N+2|W(\sigma)|$, where $W(\sigma)$ is the set of domain-wall bonds; the ring
-parity identity $(-1)^{|W(\sigma)|}=\prod_i(-1)^{\sigma_i+\sigma_{i+1}}=1$
-forces $|W(\sigma)|$ to be even, so every excited state has energy at least
-$-N+4$, attained by a single spin flip. Hence the exact periodic spectral gap
-is $4$.\footnote{Formal declarations:
-    \leanid{MPSTensor.isingZZ},
-    \leanid{MPSTensor.isingTwoSite},
-    \leanid{MPSTensor.isingHamiltonian},
-    \leanid{MPSTensor.isingZZ_comp_self},
-    \leanid{MPSTensor.isingZZ_toMatrix'_isHermitian},
-    \leanid{MPSTensor.ghz_groundSpace_two_eq_eigenspace},
-    \leanid{MPSTensor.ghz_parentInteraction_two_eq},
-    \leanid{MPSTensor.isingTwoSite_shift_eq_parentInteraction},
-    \leanid{MPSTensor.ghz_parentInteraction_two_eq_sub_kets},
-    \leanid{MPSTensor.isingHamiltonian_eq_diagonal},
-    \leanid{MPSTensor.isingHamiltonian_add_eq_parentHamiltonian},
-    \leanid{MPSTensor.isingHamiltonian_eigenvalue_ge},
-    \leanid{MPSTensor.isingHamiltonian_groundSpace_eq},
-    \leanid{MPSTensor.isingHamiltonian_ker_add_eq_span},
-    \leanid{MPSTensor.isingHamiltonian_groundSpace_finrank},
-    \leanid{MPSTensor.isingHamiltonian_hasEigenvalue_ground},
-    \leanid{MPSTensor.isingHamiltonian_isGapped},
-    \leanid{MPSTensor.isingHamiltonian_hasEigenvalue_firstExcited}, and
-    \leanid{MPSTensor.isingHamiltonian_isGapped_iff} in
-    \path{TNLean/MPS/Examples/GHZ/GHZIsingHamiltonian.lean}.}
-
-\section{Source-faithful order of work}
-
-A source-faithful formalization of issue \#2315 proceeds as follows, and all
-three stages are now complete.
-\begin{enumerate}
-    \item For GHZ, compare the parent Hamiltonian with the ferromagnetic Ising
-          Hamiltonian and prove the two-dimensional ground-space statement used
-          by the review \cite[line~2205]{Cirac2021Matrix}, with the two-site
-          projector formula from the local uncle-Hamiltonian source. This is
-          done by (\ref{eq:rmp_example_parent_hamiltonian_scope_ghz_projector})
-          and (\ref{eq:rmp_example_parent_hamiltonian_scope_ising_periodic_sum}),
-          together with the exact periodic spectral gap $4$.
-
-    \item For the cluster state, connect the normality proof to the general
-          parent-Hamiltonian construction and prove the three-body $ZXZ$
-          interaction stated in the older MPS review
-          \cite[local TeX lines~374--387]{PerezGarcia2007MPSReps}, proving any
-          required local-basis or sign equivalence. This is done in full for
-          both conventions: the three-site parent interaction operator
-          identities (\ref{eq:rmp_example_parent_hamiltonian_scope_cluster_projector})--(\ref{eq:rmp_example_parent_hamiltonian_scope_cluster_source_projector}),
-          the periodic shift identities
-          (\ref{eq:rmp_example_parent_hamiltonian_scope_cluster_periodic_sum})--(\ref{eq:rmp_example_parent_hamiltonian_scope_cluster_source_periodic_sum}),
-          the on-site $\sigma^z$ unitary equivalence, the ground energy $-N$,
-          the one-dimensional ground space, and the exact periodic spectral
-          gap $2$ are all proved for $N\ge3$.
-
-    \item For AKLT, first use the two-site criterion
-          (\ref{eq:rmp_example_parent_hamiltonian_scope_aklt_intersection}) and
-          the existing two-block injectivity proof; this is done. The
-          polynomial Hamiltonian in
-          (\ref{eq:rmp_example_parent_hamiltonian_scope_aklt_polynomial}) is
-          locally sourced. Introduce the spin-$2$ projector formulation only
-          after citing or proving its equivalence with the polynomial form;
-          this is done by
-          (\ref{eq:rmp_example_parent_hamiltonian_scope_aklt_spin_two}).
-          Treat the fourfold open-boundary degeneracy separately from the
-          periodic unique-ground-state theorem; the open polynomial
-          identification, fourfold degeneracy, and spin-$0$ and spin-$1$ counts
-          are now proved.
-\end{enumerate}
 
 \section{Verdict}
 
-This scope restriction is resolved. Issue \#2315 separates three types of
-targets: parent-Hamiltonian consequences explicitly stated in the review,
-explicit stabilizer or spin-projector formulas, and open-boundary edge-mode
-ground spaces. All three types are now completely formalized across the GHZ,
-cluster, and AKLT examples. For GHZ, the two-site ferromagnetic Ising projector
-identity (\ref{eq:rmp_example_parent_hamiltonian_scope_ghz_projector}), the
-periodic Hamiltonian identity
-(\ref{eq:rmp_example_parent_hamiltonian_scope_ising_periodic_sum}), the ground
-energy $-N$, the twofold-degenerate ground space, and the exact periodic
-spectral gap $4$ are proved for $N\ge2$. For the cluster state, the three-site
-stabilizer projector identities
-(\ref{eq:rmp_example_parent_hamiltonian_scope_cluster_projector})--(\ref{eq:rmp_example_parent_hamiltonian_scope_cluster_source_projector}),
-the periodic Hamiltonian identities
-(\ref{eq:rmp_example_parent_hamiltonian_scope_cluster_periodic_sum})--(\ref{eq:rmp_example_parent_hamiltonian_scope_cluster_source_periodic_sum}),
-the on-site $\sigma^z$ equivalence, the ground energy $-N$, the unique
-one-dimensional ground space, and the exact periodic spectral gap $2$ are
-proved for $N\ge3$ in both sign conventions. For AKLT, the polynomial
-Hamiltonian and its spin-$2$ projector form are formalized on periodic and open
-chains, with a unique periodic ground state for $N\ge3$ and a four-dimensional
-open-chain ground space for $N\ge2$ decomposing into a spin-$0$ singlet and a
-spin-$1$ triplet.
+The statements of the review on these three examples, and the explicit
+Hamiltonians they refer to, are proved.
 
 \bibliographystyle{alpha}
 \bibliography{references}
