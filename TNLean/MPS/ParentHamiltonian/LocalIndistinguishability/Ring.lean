@@ -5,15 +5,21 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.Gap.BlockParentGap
-public import TNLean.MPS.ParentHamiltonian.LocalIndistinguishability.OpenInterval
-public import TNLean.MPS.ParentHamiltonian.LocalIndistinguishability.RingRegions
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
+public import QICLean.Spectral.Projection.KernelCompletion
+public import QICLean.ManyBody.Hamiltonian.FrustrationFree
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+public import QICLean.Analysis.Projection.CoordinateRangeProjector
+public import TNLean.MPS.Tensor.Overlap
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
 import TNLean.MPS.ParentHamiltonian.Gap.Comparison.FiniteRangeKnabeGap
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import TNLean.MPS.ParentHamiltonian.LocalIndistinguishability.RingRegions
+import TNLean.MPS.ParentHamiltonian.LocalIndistinguishability.OpenInterval
+import TNLean.MPS.ParentHamiltonian.LocalIndistinguishability.ProjectionCompression
+import TNLean.MPS.ParentHamiltonian.Gap.BlockParentGap
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
 
 /-!
 # The parent Hamiltonian on the ring satisfies the hypotheses of the stability theorem

@@ -21,7 +21,6 @@ import TNLean.MPS.Symmetry.MPOSymmetry.OperatorInstances
 import QICLean.Algebra.Hermitian.ProjectionMatrixRange
 import QICLean.Analysis.Norm.MatrixToEuclidean
 import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
-import QICLean.ManyBody.Sites.Placement.PlaceAlongProduct
 
 /-!
 # Termwise two-site edge compressions for the arbitrary-alphabet joint endpoint

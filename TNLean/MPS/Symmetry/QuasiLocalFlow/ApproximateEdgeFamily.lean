@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.QuasiLocalFlow.ApproximateProductVectors
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+import TNLean.MPS.Symmetry.QuasiLocalFlow.ApproximateProductVectors
 
 /-!
 # Families of approximate edge operators and their factor systems

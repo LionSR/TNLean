@@ -5,11 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 public import TNLean.MPS.Operator.Interaction.GappedInteractionPath
-public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SmoothParentInteraction
 public import TNLean.MPS.Symmetry.GappedPath.PolarDeformation
-public import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.SmoothParentInteraction
+import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
+import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 
 /-!
 # Continuously differentiable gapped paths of interactions

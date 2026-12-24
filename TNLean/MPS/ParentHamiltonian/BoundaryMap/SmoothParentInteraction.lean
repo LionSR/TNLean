@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Projection.SmoothRangeProjector
-public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceMapContinuity
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceGram
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+import QICLean.Analysis.Projection.SmoothRangeProjector
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceMapContinuity
 
 /-!
 # Differentiable families of parent interactions

@@ -5,13 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Dynamics.BallDecomposition
-public import QICLean.ManyBody.Hamiltonian.SpectralFlow.CutFlow
-public import QICLean.ManyBody.Hamiltonian.SpectralFlow.GroundProjection
-public import QICLean.ManyBody.Hamiltonian.SymmetricRepresentative
 public import TNLean.MPS.Operator.Interaction.GappedInteractionPath
-public import TNLean.MPS.ParentHamiltonian.LocalIndistinguishability.RingRegions
 public import TNLean.MPS.Symmetry.QuasiLocalFlow.QuasiLocalInvariance
+public import QICLean.ManyBody.Dynamics.UniformlyLocal
+import QICLean.ManyBody.Hamiltonian.SymmetricRepresentative
+import QICLean.ManyBody.Hamiltonian.SpectralFlow.CutFlow
+import TNLean.MPS.ParentHamiltonian.LocalIndistinguishability.RingRegions
+import QICLean.ManyBody.Dynamics.BallDecomposition
+import QICLean.ManyBody.Hamiltonian.SpectralFlow.GroundProjection
+import TNLean.MPS.Symmetry.QuasiLocalFlow.ArcEdgeFamily
 
 /-!
 # The cohomology class along a gapped symmetric path of interactions

@@ -5,11 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Sites.PairSwap
 public import TNLean.MPS.Symmetry.QuasiLocalFlow.ArcEdgeOperators
-public import TNLean.MPS.Symmetry.QuasiLocalFlow.EdgeFamilyTransport
-public import TNLean.MPS.Symmetry.QuasiLocalFlow.RingClustering
+public import QICLean.ManyBody.Sites.GraphBall
+public import TNLean.MPS.Symmetry.QuasiLocalFlow.ApproximateEdgeFamily
+public import TNLean.MPS.Tensor.Overlap
 import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+import TNLean.MPS.Symmetry.QuasiLocalFlow.RingClustering
 
 /-!
 # The edge operators of a symmetric injective tensor form an edge family

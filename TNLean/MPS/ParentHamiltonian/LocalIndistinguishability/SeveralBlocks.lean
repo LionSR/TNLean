@@ -6,13 +6,21 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Analysis.Norm.MatrixToEuclidean
-public import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.BlockIntersectionBoundaryDecomposition
-public import TNLean.MPS.ParentHamiltonian.LocalIndistinguishability.Ring
+public import QICLean.Spectral.Projection.KernelCompletion
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+public import QICLean.Analysis.Projection.CoordinateRangeProjector
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
 import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+import TNLean.MPS.ParentHamiltonian.LocalIndistinguishability.Ring
+import TNLean.MPS.ParentHamiltonian.LocalIndistinguishability.RingRegions
+import TNLean.MPS.ParentHamiltonian.LocalIndistinguishability.ProjectionCompression
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.BlockIntersectionBoundaryDecomposition
 
 /-!
 # Failure of local indistinguishability for several blocks

@@ -5,10 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.QuasiLocalFlow.GappedPath
-public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalExactPhase
-public import TNLean.MPS.Symmetry.SPTClassification.DifferentiableCommonPhysicalPath
+public import TNLean.MPS.Symmetry.GappedPath.DifferentiablePath
+public import QICLean.Algebra.Cohomology.CocycleCohomology
 import TNLean.MPS.Symmetry.GappedPath.ExactMPSPhaseGaugeInvariance
+import TNLean.MPS.Symmetry.SPTClassification.DifferentiableCommonPhysicalPath
+import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalExactPhase
+import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
+import TNLean.MPS.Symmetry.QuasiLocalFlow.GappedPath
 
 /-!
 # Symmetric gapped phases of matrix product states

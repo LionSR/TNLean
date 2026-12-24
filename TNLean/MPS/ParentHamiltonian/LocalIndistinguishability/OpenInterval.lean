@@ -6,12 +6,12 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Analysis.Norm.KroneckerOperatorNorm
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-public import TNLean.MPS.ParentHamiltonian.BulkObservable.BulkObservableAlgebra
-public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GramInverseConvergence
 public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableInsertion
-public import TNLean.MPS.ParentHamiltonian.LocalIndistinguishability.ProjectionCompression
 import QICLean.Channel.Choi.OperatorNormFrobenius
+import TNLean.MPS.ParentHamiltonian.LocalIndistinguishability.ProjectionCompression
+import TNLean.MPS.ParentHamiltonian.BulkObservable.BulkObservableAlgebra
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.GramInverseConvergence
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 
 /-!
 # Local indistinguishability of matrix product ground states on an open interval

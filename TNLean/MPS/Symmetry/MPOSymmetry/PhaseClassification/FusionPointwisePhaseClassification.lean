@@ -10,8 +10,6 @@ public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockFusi
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MPOSymmetricGappedPath
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.GroupMPOEndpointEmbedding
 public import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
-import TNLean.MPS.FundamentalTheorem.InjectivePhase
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.InjectivePhaseClassification
 
 /-!

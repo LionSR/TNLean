@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.QuasiLocalFlow.QuasiLocalInvariance
+import QICLean.ManyBody.Sites.Lattice.Ring
 
 /-!
 # Bounded-depth circuits of symmetric gates preserve the cohomology class

@@ -7,9 +7,9 @@ module
 
 public import QICLean.Analysis.Projection.MatrixStarProjection
 public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-public import QICLean.ManyBody.Hamiltonian.KernelGap
 public import QICLean.ManyBody.Sites.Placement.PlaceAlong
 public import QICLean.Spectral.Projection.KernelCompletion
+import QICLean.ManyBody.Hamiltonian.KernelGap
 
 /-!
 # Compressions to a projection and kernel projections of placed matrices

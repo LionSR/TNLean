@@ -5,17 +5,17 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.Determinant.Bound
 public import TNLean.MPS.CanonicalForm.Correlation.WindowSeparation
-public import TNLean.MPS.FundamentalTheorem.SectorBNT.NormalGauge
-public import TNLean.MPS.Symmetry.GappedPath.PreparedPolarGappedPath
-public import TNLean.MPS.Symmetry.GroundPath.InjectiveTracePreservingGauge
-public import TNLean.MPS.Symmetry.PeriodicRay.PositiveRayExpectations
-public import TNLean.MPS.Symmetry.QuasiLocalFlow.TwoWindowClustering
+public import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
 import TNLean.MPS.CanonicalForm.Correlation.WindowOperatorSupport
 import TNLean.MPS.Tensor.Words.CyclicRotation
 import TNLean.MPS.Tensor.Words.ScaledNormality
 import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
+import TNLean.MPS.Symmetry.QuasiLocalFlow.TwoWindowClustering
+import TNLean.MPS.Symmetry.PeriodicRay.PositiveRayExpectations
+import TNLean.MPS.Symmetry.GroundPath.InjectiveTracePreservingGauge
+import TNLean.MPS.Symmetry.GappedPath.PreparedPolarGappedPath
+import QICLean.Channel.Determinant.Bound
 
 /-!
 # Clustering of an injective matrix product state between two balls of the ring

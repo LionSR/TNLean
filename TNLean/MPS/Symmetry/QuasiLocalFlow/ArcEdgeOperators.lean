@@ -7,7 +7,6 @@ module
 
 public import Mathlib.LinearAlgebra.Multilinear.Basic
 public import QICLean.ManyBody.Sites.Placement.PlaceAlong
-public import TNLean.MPS.Symmetry.OnSite.OnSiteSymmetry
 public import TNLean.MPS.Symmetry.OnSite.VirtualRepresentation
 public import TNLean.MPS.Tensor.Physical.PhysicalRotation
 import TNLean.MPS.Tensor.Words.CyclicTrace

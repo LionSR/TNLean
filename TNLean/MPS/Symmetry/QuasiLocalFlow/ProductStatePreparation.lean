@@ -6,8 +6,11 @@ Authors: TNLean contributors
 module
 
 public import QICLean.ManyBody.Sites.Product.ProductVector
-public import TNLean.MPS.Symmetry.QuasiLocalFlow.UnitaryCircuitGates
+public import TNLean.MPS.Symmetry.QuasiLocalFlow.SymmetricCircuit
+public import QICLean.Circuit.Model.Unitary
 import TNLean.MPS.Tensor.Words.CyclicTrace
+import TNLean.MPS.Symmetry.QuasiLocalFlow.UnitaryCircuitGates
+import TNLean.MPS.Symmetry.QuasiLocalFlow.ArcEdgeFamily
 
 /-!
 # States of nontrivial class cannot be prepared by symmetric circuits from product states

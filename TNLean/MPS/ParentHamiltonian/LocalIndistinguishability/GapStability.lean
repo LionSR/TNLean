@@ -5,9 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Entropy.VonNeumann.MaximallyMixedSubspace
-public import QICLean.ManyBody.Hamiltonian.Stability.UniqueGroundState
-public import TNLean.MPS.ParentHamiltonian.LocalIndistinguishability.Ring
+public import QICLean.ManyBody.Dynamics.DecayFunction
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+import TNLean.MPS.ParentHamiltonian.LocalIndistinguishability.Ring
+import TNLean.MPS.ParentHamiltonian.LocalIndistinguishability.RingRegions
+import QICLean.ManyBody.Hamiltonian.Stability.UniqueGroundState
+import QICLean.Entropy.VonNeumann.MaximallyMixedSubspace
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
 
 /-!
 # Stability of the gap of the parent Hamiltonian

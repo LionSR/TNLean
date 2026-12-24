@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import QICLean.ManyBody.Dynamics.InteractionOperations
-public import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 public import QICLean.ManyBody.Hamiltonian.Models
 public import QICLean.ManyBody.Sites.Lattice.Ring
 

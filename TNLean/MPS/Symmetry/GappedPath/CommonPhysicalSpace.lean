@@ -6,9 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.OnSite.PhysicalCharacterTwist
-public import TNLean.MPS.Tensor.Physical.Blocking
 public import TNLean.MPS.Tensor.Physical.PhysicalRotation
-public import TNLean.MPS.Transfer.Correlation.EntanglementSpectrum
+import TNLean.MPS.Transfer.Correlation.EntanglementSpectrum
 
 /-!
 # Comparing two symmetric tensors in a common physical space

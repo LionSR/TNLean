@@ -26,13 +26,11 @@ import TNLean.Algebra.InstanceShortcuts
 import TNLean.MPS.CanonicalForm.Periodic.Overlap.PeriodicRayUnitOverlap
 import TNLean.MPS.CanonicalForm.TraceQuotient.FiniteRingTraceAlgebra
 import TNLean.MPS.FundamentalTheorem.InjectivePhase
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 import TNLean.MPS.Symmetry.ContinuousFamily.StationarySupportedDensityPhaseInvariance
 import TNLean.MPS.Symmetry.GappedPath.ExactMPSPhaseGaugeInvariance
 import TNLean.MPS.Symmetry.GappedPath.PolarVirtualCohomology
 import TNLean.MPS.Symmetry.GappedPath.PreparedPolarGappedPath
 import TNLean.MPS.Symmetry.PeriodicRay.FiniteRingReconstruction
-import TNLean.Tactic.MatrixReciprocalSmul
 import Mathlib.Data.Nat.Nth
 import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import QICLean.Kraus.Transfer
