@@ -8,6 +8,7 @@ module
 public import TNLean.Algebra.ComplexOfInt
 public import TNLean.Algebra.CyclicSuccessor
 public import TNLean.Algebra.DirectSumFixedPoints
+public import TNLean.Algebra.FieldTheory.RootsOfUnityConjugation
 public import TNLean.Algebra.FiniteHankelRank
 public import TNLean.Algebra.GInjective
 public import TNLean.Algebra.InstanceShortcuts
@@ -674,6 +675,7 @@ public import TNLean.MPS.Examples.KramersWannier.KramersWannierPhysical
 public import TNLean.MPS.Examples.KramersWannier.KramersWannierSectors
 public import TNLean.MPS.Examples.KramersWannier.KramersWannierSource
 public import TNLean.MPS.Examples.KramersWannier.KramersWannierTensor
+public import TNLean.MPS.Examples.KramersWannier.KramersWannierWeakIntegrality
 public import TNLean.MPS.Examples.MPDOCounterexamples
 public import TNLean.MPS.Examples.MPDOCounterexamples.CaseIIAbsorptionCounterexample
 public import TNLean.MPS.Examples.MPDOCounterexamples.KatoDeformedRFPObstruction
@@ -1993,6 +1995,21 @@ public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.RepS3Classification
 public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.RepS3SU24NIMRep
 public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.SU24Classification
 public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.SymmetricBoundary
+public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.ExtremalEigenvalue
+public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.FusionSubring
+public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.HomogeneousIndex
+public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.MomentumSector
+public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.NormBound
+public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.RegularFamily
+public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.SpectralRigidity
+public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.SquareIntegrality
+public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.StrictFusion
+public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.StrictMPO
+public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.TraceDecay
+public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.TracePowers
+public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.Translation
+public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.TranslationFusion
+public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.WeakIntegrality
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointBoundaryFactors
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointEmbedding
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointExtendedBoundary

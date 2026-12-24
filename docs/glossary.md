@@ -3295,6 +3295,27 @@ involve no boundary.
   the anomalous examples (CZX, $\mathbb Z_3$, $\mathbb Z_2\times\mathbb Z_2$)
   satisfy only the reduction with a nilpotent remainder, never this predicate.
 
+### `MPOTensor.IsMPOFusionUpToTranslation`
+
+- **Declaration:** `MPOTensor.IsMPOFusionUpToTranslation O N e dual s r : Prop`,
+  a structure with fields `isFusionRing`, `isAdmissible`, `mpo_unit`,
+  `mpo_mul_mpo`, `conjTranspose_mpo` and `eq_unit_of_scalar`.
+- **Defined in:** `TNLean/MPS/Symmetry/MPOSymmetry/Integrality/TranslationFusion.lean`.
+- **Meaning:** at every length $L\geq1$ the periodic operators satisfy
+  $O_aO_b=\sum_c\sum_{j\leq N_{ab}^c}T^{s_{ab}^c(j)}O_c$,
+  $O_a^\dagger=T^{r_a}O_{a^*}$ and $O_e=\mathbf 1$ for a fusion ring $N$ and
+  the lattice translation $T$, and no $T^kO_a$ with $a\neq e$ is a scalar
+  $\omega^L$.
+- **Source:** the case of translations in the fusion rules of arXiv:2602.12053,
+  introduction; see `docs/paper-gaps/inamura26_translation_scope.tex`.
+- **Sanctioned bridges:** `MPOTensor.IsMPOFusionUpToTranslation.existsUnique_index`
+  gives the index of a label (`MPOTensor.IsMPOFusionUpToTranslation.IsIndex`), and
+  `MPOTensor.IsMPOFusionUpToTranslation.exists_nat_eq_sum_sq_perronFrobeniusDim`
+  weak integrality.
+- **Caveat:** $O_e=\mathbf 1$ on tensor product sites is essential. The Ising and
+  Fibonacci operators whose unit label is a projector satisfy
+  `MPOTensor.IsMPOFusionAlgebra` and not this predicate.
+
 ### `MPOTensor.IsFusionRing`
 
 - **Declaration:** `MPOTensor.IsFusionRing (N : ι → ι → ι → ℕ) (e : ι)

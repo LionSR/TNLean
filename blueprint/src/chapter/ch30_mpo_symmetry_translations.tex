@@ -1,0 +1,367 @@
+\chapter{Symmetries that mix with lattice translations}
+\label{ch:mpo_translations}
+
+The Kramers--Wannier duality of the quantum Ising chain squares to
+$\Id+\eta$ only up to a translation by one site. The Ising and Fibonacci
+operators of Chapter~\ref{ch:mpo_symmetry_basics} close without translations,
+but their unit label acts as a projector and not as the identity. It has been
+conjectured that a fusion category acts on tensor product sites, up to quantum
+cellular automata, only if it is \emph{weakly integral}, that is, if
+$\sum_ad_a^2$ is an integer. Inamura \cite{Inamura2026Remarks} attributes the
+conjecture to talks of Tantivasadakarn and derives it from assumptions on the
+defect Hilbert spaces and the assumption that all fusion channels of a product
+have the same index, which is stated there to be unproved in general. Conversely,
+every weakly integral fusion category acts in this way
+\cite{WenInamuraSchaferNameki2026}. For symmetries of the quasi-local algebra
+that fuse without cellular automata, integrality is proved in
+\cite{EvansJones2025}.
+
+This chapter proves both statements for matrix product operators that fuse up to
+lattice translations. All channels of a product have the same index
+(Theorem~\ref{thm:mpotrans_index}), and the fusion ring is weakly integral
+(Theorem~\ref{thm:mpotrans_weak_integrality}). No assumption is made on defect
+Hilbert spaces, on associators, or on injectivity after blocking. Cellular
+automata other than translations are not
+treated~\cite{gap:inamura26_translation_scope}.
+
+\section{Fusion up to translations}
+\label{sec:mpotrans_fusion}
+
+Let $T$ be the translation by one site on a periodic chain of $L$ sites, each
+with the space $\C^d$. It commutes with every periodic matrix product operator.
+Call an operator tensor \emph{admissible} if its matrices have no common
+invariant subspace other than zero and the whole bond space, and at least one of
+them is nonzero.
+
+\begin{definition}[Fusion up to translations]%
+    \label{def:mpotrans_fusion}
+    \lean{MPOTensor.translation, MPOTensor.IsMPOFusionUpToTranslation}
+    \leanok
+    \uses{def:mpo_family,def:mposym_fusion_ring}
+    Let $N$ be a fusion ring with finite label set $I$, unit $e$ and duality
+    $a\mapsto a^*$. Admissible tensors with the periodic operators
+    $O_a$, $a\in I$, have \emph{fusion up to translations} if there are
+    integers $s_{ab}^c(j)$, $1\leq j\leq N_{ab}^c$, and $r_a$ such that
+    \begin{align}
+        O_aO_b
+         & =\sum_c\sum_{j=1}^{N_{ab}^c}T^{s_{ab}^c(j)}O_c,
+         & O_a^\dagger
+         & =T^{r_a}O_{a^*},
+         & O_e
+         & =\Id
+        \label{eq:mpotrans_fusion}
+    \end{align}
+    at every length $L\geq1$, and if $a=e$ whenever some
+    $k\in\Z$ and $\omega\in\C$ satisfy $T^kO_a=\omega^L\Id$ for all $L\geq1$.
+\end{definition}
+
+The number $s_{ab}^c(j)$ may depend on the channel $c$ and on the copy $j$ of
+the channel. The condition $O_e=\Id$ expresses that the sites form a tensor
+product; it excludes the projectors $O_e$ of constrained chains.
+
+\begin{example}[The Kramers--Wannier duality]%
+    \label{exm:mpotrans_kw}
+    \lean{KWExample.isMPOFusionUpToTranslation_kw, KWExample.isIndex_kw}
+    \leanok
+    \uses{def:mpotrans_fusion,thm:mpotrans_index,def:asymex_kw,cor:asymex_kw_square}
+    On a chain of qubits let $\eta$ be the global spin flip and
+    $\mathcal D=2^{-L/2}K_L$ the normalized duality of
+    Section~\ref{sec:asymex_kw}. The operators $\Id,\eta,\mathcal D$ have the
+    Ising fusion ring up to translations,
+    \begin{align}
+        \mathcal D^2
+         & =T^{-1}(\Id+\eta),
+         & \mathcal D^\dagger
+         & =T\mathcal D,
+         & \eta\mathcal D
+         & =\mathcal D\eta=\mathcal D,
+         & \eta^2
+         & =\Id .
+        \label{eq:mpotrans_kw}
+    \end{align}
+    The translation denoted by $T$ in Section~\ref{sec:asymex_kw} is $T^{-1}$
+    here. The index of Theorem~\ref{thm:mpotrans_index} is $0$ for $\Id$ and
+    $\eta$ and $-1/2$ for $\mathcal D$: the duality is half a translation. The
+    dimension $d_{\mathcal D}=\sqrt2$ is not an integer, but its square is.
+\end{example}
+
+\begin{lemma}[The fusion algebra at a phase]%
+    \label{lem:mpotrans_regular}
+    \lean{MPOTensor.phaseMatrix,
+        MPOTensor.IsRegularFamily,
+        MPOTensor.casimir,
+        MPOTensor.IsRegularFamily.casimir_mul_comm,
+        MPOTensor.IsMPOFusionUpToTranslation.tendsto_trace_div,
+        MPOTensor.IsMPOFusionUpToTranslation.sum_eq_of_forall_mpo_sum_eq,
+        MPOTensor.IsMPOFusionUpToTranslation.isRegularFamily_phaseMatrix,
+        MPOTensor.IsMPOFusionUpToTranslation.norm_phaseMatrix_le}
+    \leanok
+    \uses{def:mpotrans_fusion,def:mposym_pf_dimension}
+    Let $d\geq2$. For a phase $\omega$ let $\Lambda_a$ be the matrix with the
+    entries $(\Lambda_a)_{cb}=\sum_j\omega^{s_{ab}^c(j)}$. Then
+    \begin{align}
+        \Lambda_a\Lambda_b
+         & =\sum_c(\Lambda_a)_{cb}\Lambda_c,
+         & \Lambda_a^\dagger
+         & =\omega^{r_a}\Lambda_{a^*},
+         & \Lambda_e
+         & =\Id,
+         & \|\Lambda_a\|
+         & \leq d_a .
+        \label{eq:mpotrans_regular}
+    \end{align}
+    The matrix $\sum_a\Lambda_a\Lambda_a^\dagger$ commutes with every
+    $\Lambda_a$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    The trace of $T^kO_a$ is bounded by a constant times $d^{L-|k|}$, and
+    $d^{-L}\tr(T^kO_a)$ tends to $1$ for $a=e$, $k=0$ and to $0$ otherwise,
+    because the partial trace
+    $\sum_iO_a^{ii}$ of the tensor has no eigenvalue of modulus $d$ unless
+    $T^kO_a$ is a scalar $\omega^L$. Hence the operators $T^kO_a$ are
+    asymptotically orthogonal, and an equality of sums of such operators at
+    all lengths is an equality of the families of pairs $(a,k)$. Applied to
+    $(O_aO_b)O_c=O_a(O_bO_c)$ and to the adjoints this gives the identities for
+    $\Lambda_a$. The norms satisfy the inequality
+    $\|\Lambda_a\|^2\leq\sum_cN_{a^*a}^c\|\Lambda_c\|$, which implies that
+    $\|\Lambda_a\|\leq d_a$. Since $\Lambda_b^\dagger\Lambda_a$ is a
+    combination of the $\Lambda_c^\dagger$ with the coefficients
+    $(\Lambda_a)_{bc}$, both products of $\Lambda_a$ with
+    $\sum_b\Lambda_b\Lambda_b^\dagger$ equal
+    $\sum_{b,c}(\Lambda_a)_{bc}\Lambda_b\Lambda_c^\dagger$.
+\end{proof}
+
+\section{The global dimension at every phase}
+\label{sec:mpotrans_phase}
+
+\begin{theorem}[The global dimension at every phase]%
+    \label{thm:mpotrans_phase}
+    \lean{MPOTensor.IsMPOFusionUpToTranslation.sum_sq_mem_casimirNodes_phaseMatrix}
+    \leanok
+    \uses{lem:mpotrans_regular}
+    Let $d\geq2$. For every phase $\omega$ the number
+    $\Delta=\sum_ad_a^2$ is an eigenvalue of
+    $\sum_a\Lambda_a\Lambda_a^\dagger$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    At $\omega=1$ the vector $(d_a)_a$ is an eigenvector for $\Delta$. The
+    eigenvalues depend continuously on $\omega$, so for
+    $\zeta_n=e^{2\pi i/2^n}$ there are eigenvalues $f_n\to\Delta$. Consider the
+    chain of length $L=2^n$ in the momentum sector $T=\zeta_n$. The algebra at
+    the phase $\zeta_n$ acts there, and the spectral projection
+    $p=\sum_ax_a\Lambda_a$ for the eigenvalue $f_n$ acts as an idempotent. Its
+    rank $R$ is an integer with $Ld^{-L}R=x_e+o(1)$ by the trace bounds of
+    Lemma~\ref{lem:mpotrans_regular}, while $x_e=\tr(p)/f_n$.
+
+    For large $n$ and any $2^{n-m}$-th root of unity $u$ there is a field
+    endomorphism $\sigma$ of $\C$ that fixes the entries of the tensors and
+    maps $\zeta_n$ to $\zeta_nu$; the number $m$ depends only on the field
+    generated by these entries. It maps the idempotent of the sector $\zeta_n$
+    to that of the sector $\zeta_nu$ and preserves the integers $R$ and
+    $\tr p$. Hence $\sigma(f_n)$, an eigenvalue at the phase $\zeta_nu$,
+    satisfies $\sigma(f_n)^{-1}-f_n^{-1}\to0$, although $\sigma$ is not
+    continuous. Every phase $\omega$ is a limit of phases $\zeta_nu_n$, so
+    $\Delta=\lim\sigma_n(f_n)$ is an eigenvalue at $\omega$.
+\end{proof}
+
+\section{The index}
+\label{sec:mpotrans_index}
+
+\begin{lemma}[All channels act alike]%
+    \label{lem:mpotrans_extremal}
+    \lean{MPOTensor.IsMPOFusionUpToTranslation.extremalSpace,
+        MPOTensor.IsMPOFusionUpToTranslation.extremalSpace_ne_bot,
+        MPOTensor.IsMPOFusionUpToTranslation.mulVec_mem_extremalSpace,
+        MPOTensor.IsMPOFusionUpToTranslation.norm_mulVec_of_mem_extremalSpace,
+        MPOTensor.IsMPOFusionUpToTranslation.mul_mulVec_eq_of_channel}
+    \leanok
+    \uses{lem:mpotrans_regular,thm:mpotrans_phase}
+    Let $d\geq2$, let $\omega$ be a phase and let $W\neq0$ be the eigenspace of
+    $\sum_a\Lambda_a\Lambda_a^\dagger$ for $\Delta$. It is invariant under every
+    $\Lambda_a$, and $U_a=d_a^{-1}\Lambda_a$ is an isometry on $W$. For every
+    channel $c$ of $a\times b$ and every $j$,
+    \begin{align}
+        U_aU_b & =\omega^{s_{ab}^c(j)}U_c\qquad\text{on }W.
+        \label{eq:mpotrans_channels}
+    \end{align}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    The space $W$ is nonzero by Theorem~\ref{thm:mpotrans_phase} and invariant
+    because $\sum_a\Lambda_a\Lambda_a^\dagger$ is central. For $v\in W$ the
+    vectors $\Lambda_a\Lambda_a^\dagger v$ have norm at most $d_a^2\|v\|$ and
+    sum to $\sum_ad_a^2v$. Equality in the triangle inequality gives
+    $\Lambda_a\Lambda_a^\dagger v=d_a^2v$, so every $U_a$ is isometric on $W$.
+    Now $d_ad_bU_aU_bv=\sum_{c,j}d_c\,\omega^{s_{ab}^c(j)}U_cv$ with
+    $d_ad_b=\sum_cN_{ab}^cd_c$. The vector $U_aU_bv$ is therefore a convex
+    combination of vectors of the same norm, and equals each of them.
+\end{proof}
+
+\begin{theorem}[The index]%
+    \label{thm:mpotrans_index}
+    \lean{MPOTensor.IsMPOFusionUpToTranslation.IsIndex,
+        MPOTensor.IsMPOFusionUpToTranslation.existsUnique_index,
+        MPOTensor.IsMPOFusionUpToTranslation.shift_eq,
+        MPOTensor.IsMPOFusionUpToTranslation.IsIndex.unit,
+        MPOTensor.IsMPOFusionUpToTranslation.IsIndex.add_dual}
+    \leanok
+    \uses{lem:mpotrans_extremal}
+    Let the operators $O_a$ have fusion up to translations, with $d\geq2$. There
+    is exactly one function $\operatorname{ind}\colon I\to\mathbb Q$ with
+    \begin{align}
+        \operatorname{ind}a+\operatorname{ind}b
+         & =s_{ab}^c(j)+\operatorname{ind}c
+        \label{eq:mpotrans_index}
+    \end{align}
+    for every channel $T^{s_{ab}^c(j)}O_c$ of every product $O_aO_b$. In
+    particular $s_{ab}^c(j)$ does not depend on $j$. Moreover
+    $\operatorname{ind}e=0$ and
+    $\operatorname{ind}a+\operatorname{ind}a^*=-r_a$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    Choose a phase $\omega$ of infinite order, and let $\delta_a$ be the
+    determinant of $U_a$ on $W$ and $z=\omega^{\dim W}$. By
+    (\ref{eq:mpotrans_channels}),
+    $\delta_a\delta_b=z^{s_{ab}^c(j)}\delta_c$ for every channel. Follow
+    channels of the powers $a,a\times a,\dots$. Since $I$ is finite, some label
+    repeats, so $\delta_a^m=z^k$ for some $m\geq1$ and $k\in\Z$. Then
+    $\operatorname{ind}a=k/m$ satisfies (\ref{eq:mpotrans_index}), because $z$
+    has infinite order. The difference $f$ of two solutions satisfies
+    $f(a)+f(b)=f(c)$ for every channel. At a label $a$ where $f$ is maximal,
+    a channel $c$ of $a\times a$ gives $2f(a)=f(c)\leq f(a)$, so $f\leq0$, and
+    likewise $f\geq0$. The identity $O_eO_e=O_e$ gives
+    $\operatorname{ind}e=0$. Finally
+    $\Lambda_a^\dagger\Lambda_av=\omega^{r_a+s}d_a^2v$ for $v\in W$ and
+    $s=s_{a^*a}^e(1)$; comparison with $\|\Lambda_av\|^2=d_a^2\|v\|^2$ gives
+    $r_a+s=0$.
+\end{proof}
+
+The index extends the number of sites of a translation to noninvertible
+operators. Modulo $\Z$ it is additive on channels, hence a grading of the fusion
+ring by a finite cyclic group. A self-dual label has index in $\frac12\Z$.
+
+\begin{corollary}[No relative translations in $O_aO_a^\dagger$]%
+    \label{cor:mpotrans_adjoint}
+    \lean{MPOTensor.IsMPOFusionUpToTranslation.exists_shift_mpo_mul_conjTranspose}
+    \leanok
+    \uses{thm:mpotrans_index}
+    Let the operators $O_a$ have fusion up to translations, with $d\geq2$. There
+    are integers $k_c$, $c\in I$, such that
+    \begin{align}
+        O_aO_a^\dagger & =\sum_cN_{aa^*}^c\,T^{k_c}O_c
+        \label{eq:mpotrans_adjoint}
+    \end{align}
+    for every label $a$ and every length.
+\end{corollary}
+
+\begin{proof}
+    \leanok
+    The channel $c$ of $O_aO_a^\dagger$ carries the translation
+    $r_a+s_{aa^*}^c(j)=-\operatorname{ind}c$, which does not depend on $a$.
+\end{proof}
+
+\section{Weak integrality}
+\label{sec:mpotrans_weak}
+
+\begin{lemma}[The adjoint grading]%
+    \label{lem:mpotrans_grading}
+    \lean{MPOTensor.IsFusionSubring,
+        MPOTensor.IsFusionSubring.isFusionRing,
+        MPOTensor.IsFusionSubring.perronFrobeniusDim_restrictFusion,
+        MPOTensor.IsFusionSubring.exists_nat_sum_sq_eq_mul}
+    \leanok
+    \uses{def:mposym_fusion_ring,def:mposym_pf_dimension}
+    Let a set $P$ of labels of a fusion ring contain $e$, be closed under
+    duality and under the channels of products, and contain all channels of all
+    products $a\times a^*$. Then $P$ is a fusion ring with the same dimensions
+    $d_a$, and $\sum_{a\in I}d_a^2=n\sum_{a\in P}d_a^2$ for some $n\in\N$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    The dimensions form a positive character of $P$. Two labels $a,b$ are called
+    equivalent if $b$ is a channel of $c\times a$ for some $c\in P$. For
+    equivalent labels all $c$ with $N_{ca}^b\neq0$ lie in $P$, so
+    $\sum_{c\in P}N_{ca}^bd_c=d_ad_b$; for inequivalent labels the sum is zero.
+    Multiplication by $d_b$ and summation over $b$ show that every class has the
+    dimension $\sum_{c\in P}d_c^2$.
+\end{proof}
+
+\begin{lemma}[Fusion without translations]%
+    \label{lem:mpotrans_strict}
+    \lean{MPOTensor.IsMPOFusionAlgebra.exists_nat_eq_sum_sq_perronFrobeniusDim}
+    \leanok
+    \uses{def:mpo_fusion_algebra,def:mposym_fusion_ring,def:mposym_pf_dimension}
+    Let $d\geq1$ and let the periodic operators of finitely many admissible
+    tensors satisfy $O_aO_b=\sum_cN_{ab}^cO_c$, $O_a^\dagger=O_{a^*}$ and
+    $O_e=\Id$ at every length for a fusion ring $N$. If for every $a\neq e$ there
+    is a length at which $O_a\neq\Id$, then $\sum_ad_a^2$ is an integer.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Let $p=\sum_ax_a[a]$ be the spectral projection of $\sum_a[a][a^*]$ for the
+    eigenvalue $\Delta=\sum_ad_a^2$. At every length it acts as an idempotent of
+    integral rank $\sum_ax_a\tr O_a$, and $\tr O_a=\tr M_a^L$ with
+    $M_a=\sum_iO_a^{ii}$. The eigenvalue $d$ is simple for $M_e$ and is not an
+    eigenvalue of $M_a$ for $a\neq e$. A fixed linear combination of
+    consecutive lengths, with coefficients in the field generated by the
+    eigenvalues, isolates $d^L$; since the ranks are rational for all $L$, so is
+    its coefficient $x_e$. Since $\Delta x_e$ is the trace of $p$ in the regular
+    representation, $\Delta$ is rational, and it is an algebraic integer.
+\end{proof}
+
+\begin{theorem}[Weak integrality]%
+    \label{thm:mpotrans_weak_integrality}
+    \lean{MPOTensor.IsMPOFusionUpToTranslation.exists_nat_eq_sum_sq_perronFrobeniusDim,
+        MPOTensor.IsMPOFusionUpToTranslation.exists_nat_eq_sq_perronFrobeniusDim}
+    \leanok
+    \uses{def:mpotrans_fusion,thm:mpotrans_index,lem:mpotrans_grading,lem:mpotrans_strict}
+    Let the operators $O_a$ have fusion up to translations, with $d\geq2$. Then
+    $\sum_ad_a^2$ is an integer, and $d_a^2$ is an integer for every label $a$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    By Theorem~\ref{thm:mpotrans_index} the labels of integral index contain $e$
+    and are closed under duality and channels, and they contain the channels of
+    every $a\times a^*$. On them the operators $T^{-\operatorname{ind}a}O_a$ fuse
+    without translations. They are the periodic operators of admissible tensors,
+    since a translation is itself a matrix product operator. By
+    Lemma~\ref{lem:mpotrans_strict} their global dimension is an integer, and by
+    Lemma~\ref{lem:mpotrans_grading} it divides $\Delta=\sum_ad_a^2$ with an
+    integral quotient.
+
+    For the second claim let $\sigma$ be a field endomorphism of $\C$. The
+    numbers $\sigma(d_a)$ form a character of the fusion ring, so
+    $|\sigma(d_a)|\leq d_a$, and $\sum_a\sigma(d_a)^2=\Delta$ forces
+    $\sigma(d_a)^2=d_a^2$. Hence $d_a^2$ is rational, and it is an algebraic
+    integer. This is the argument of
+    \cite[Proposition~8.27]{EtingofNikshychOstrik2005}.
+\end{proof}
+
+\begin{corollary}[No Fibonacci symmetry up to translations]%
+    \label{cor:mpotrans_no_fibonacci}
+    \lean{MPOTensor.IsMPOFusionUpToTranslation.eq_zero_of_sq_eq_unit_add}
+    \leanok
+    \uses{thm:mpotrans_weak_integrality}
+    Let the operators $O_a$ have fusion up to translations, with $d\geq2$. If a
+    label satisfies $a\times a=e+n\,a$ with $n\in\N$, then $n=0$. In particular
+    no family of matrix product operators with $O_e=\Id$ has the Fibonacci
+    fusion rule $n=1$, not even up to translations.
+\end{corollary}
+
+\begin{proof}
+    \leanok
+    If $a=e$, comparison of the multiplicities of $e$ gives $1=1+n$. Otherwise
+    $d_a^2=1+nd_a$. If $n\geq1$, then $d_a=(d_a^2-1)/n$ is rational by
+    Theorem~\ref{thm:mpotrans_weak_integrality}, and an algebraic integer, hence
+    an integer that divides $1$; but $d_a^2=1+nd_a>1$.
+\end{proof}

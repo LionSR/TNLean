@@ -183,6 +183,13 @@ statements is in either library.
 | Decay of the conditional mutual information of Gibbs states at every temperature | arXiv:2612.29166 | Proof announced. |
 | Gap of the Heisenberg chain of integer spin $S\ge2$ | F. D. M. Haldane, *Phys. Lett. A* 93 (1983) 464 | Open. |
 
+## Noninvertible symmetries on tensor product sites
+
+| Problem | Reference | Status |
+|---|---|---|
+| Weak integrality: operators on tensor product sites that fuse up to quantum cellular automata have an integral global dimension $\sum_ad_a^2$ | arXiv:2602.12053, introduction | Proved in the library for matrix product operators that fuse up to lattice translations (`MPOTensor.IsMPOFusionUpToTranslation.exists_nat_eq_sum_sq_perronFrobeniusDim`). Open for general cellular automata. |
+| All fusion channels of a product of two symmetry operators have the same index | arXiv:2602.12053, introduction | Proved in the library in the same setting (`MPOTensor.IsMPOFusionUpToTranslation.existsUnique_index`). Open for general cellular automata. |
+
 ## Problems suited to a finite certificate
 
 Each of the following reduces to a finite computation that the kernel can

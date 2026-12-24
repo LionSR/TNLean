@@ -59,7 +59,8 @@ noncomputable def weightTensor {D m : ℕ} (A : MPSTensor d D) (M : Matrix (Fin 
   fun i => Matrix.reindex finProdFinEquiv finProdFinEquiv (A i ⊗ₖ M)
 
 /-- The mixed transfer matrix `𝔼_{X,Y} = ∑_i conj(X^i) ⊗ Y^i`. -/
-noncomputable def mixedTransfer {D₁ D₂ : ℕ} (X : MPSTensor d D₁) (Y : MPSTensor d D₂) :
+noncomputable def mixedTransfer {α : Type*} [Fintype α] {D₁ D₂ : ℕ} (X : MPTensor α (Fin D₁))
+    (Y : MPTensor α (Fin D₂)) :
     Matrix (Fin (D₁ * D₂)) (Fin (D₁ * D₂)) ℂ :=
   ∑ i, Matrix.reindex finProdFinEquiv finProdFinEquiv ((X i).map star ⊗ₖ Y i)
 
@@ -111,19 +112,21 @@ theorem trace_pow_eq_sum_nonzeroSpectrum {m : ℕ} (M : Matrix (Fin m) (Fin m) �
     simp [this, hk.ne']
   rw [h0, add_zero]
 
-private theorem evalWord_sum_pow {n : ℕ} (T : Fin d → Matrix (Fin n) (Fin n) ℂ) (N : ℕ) :
-    (∑ i, T i) ^ N = ∑ σ : Fin N → Fin d, Kraus.evalWord T (List.ofFn σ) := by
+/-- The power of a sum of matrices is the sum of the products over all words. -/
+theorem sum_pow_eq_sum_evalWord {α : Type*} [Fintype α] {n : ℕ}
+    (T : α → Matrix (Fin n) (Fin n) ℂ) (N : ℕ) :
+    (∑ i, T i) ^ N = ∑ σ : Fin N → α, Kraus.evalWord T (List.ofFn σ) := by
   induction N with
   | zero => simp
   | succ N ih =>
       rw [pow_succ', ih, Finset.sum_mul_sum, Finset.sum_comm]
       rw [← Fintype.sum_fin_succ_pi
-        (fun i (τ : Fin N → Fin d) => T i * Kraus.evalWord T (List.ofFn τ))]
+        (fun i (τ : Fin N → α) => T i * Kraus.evalWord T (List.ofFn τ))]
       refine Finset.sum_congr rfl fun τ _ => ?_
       rw [List.ofFn_succ, Kraus.evalWord_cons]
 
-private theorem evalWord_mixed {D₁ D₂ : ℕ} (X : MPSTensor d D₁) (Y : MPSTensor d D₂)
-    (w : List (Fin d)) :
+private theorem evalWord_mixed {α : Type*} {D₁ D₂ : ℕ} (X : MPTensor α (Fin D₁))
+    (Y : MPTensor α (Fin D₂)) (w : List α) :
     Kraus.evalWord (fun i => Matrix.reindex finProdFinEquiv finProdFinEquiv
         ((X i).map star ⊗ₖ Y i)) w =
       Matrix.reindex finProdFinEquiv finProdFinEquiv
@@ -140,9 +143,10 @@ private theorem evalWord_mixed {D₁ D₂ : ℕ} (X : MPSTensor d D₁) (Y : MPS
         ← Matrix.mul_kronecker_mul, hs]
 
 /-- `tr 𝔼_{X,Y}^N = ⟨V_N(X), V_N(Y)⟩`. -/
-theorem trace_mixedTransfer_pow {D₁ D₂ : ℕ} (X : MPSTensor d D₁) (Y : MPSTensor d D₂) (N : ℕ) :
-    Matrix.trace (mixedTransfer X Y ^ N) = ∑ σ : Fin N → Fin d, star (mpv X σ) * mpv Y σ := by
-  rw [mixedTransfer, evalWord_sum_pow, Matrix.trace_sum]
+theorem trace_mixedTransfer_pow {α : Type*} [Fintype α] {D₁ D₂ : ℕ} (X : MPTensor α (Fin D₁))
+    (Y : MPTensor α (Fin D₂)) (N : ℕ) :
+    Matrix.trace (mixedTransfer X Y ^ N) = ∑ σ : Fin N → α, star (mpv X σ) * mpv Y σ := by
+  rw [mixedTransfer, sum_pow_eq_sum_evalWord, Matrix.trace_sum]
   refine Finset.sum_congr rfl fun σ _ => ?_
   rw [evalWord_mixed, Matrix.trace_reindex, Matrix.trace_kronecker]
   simp only [mpv_eq, coeff_eq, Matrix.trace, Matrix.diag_apply, Matrix.map_apply, star_sum]
