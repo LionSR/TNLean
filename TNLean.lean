@@ -1669,6 +1669,11 @@ public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableTrans
 public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalParentExpectation
 public import TNLean.MPS.ParentHamiltonian.LocalExpectation.MixedObservableInsertion
 public import TNLean.MPS.ParentHamiltonian.LocalExpectation.SuppliedIsometryInsertion
+public import TNLean.MPS.ParentHamiltonian.LocalIndistinguishability.OpenInterval
+public import TNLean.MPS.ParentHamiltonian.LocalIndistinguishability.ProjectionCompression
+public import TNLean.MPS.ParentHamiltonian.LocalIndistinguishability.Ring
+public import TNLean.MPS.ParentHamiltonian.LocalIndistinguishability.RingRegions
+public import TNLean.MPS.ParentHamiltonian.LocalIndistinguishability.SeveralBlocks
 public import TNLean.MPS.ParentHamiltonian.OpenBoundary.DependentPairCoordinates
 public import TNLean.MPS.ParentHamiltonian.OpenBoundary.PhysicalAlphabetEmbedding
 public import TNLean.MPS.ParentHamiltonian.OpenBoundary.VaryingOBCBoundaryStates
