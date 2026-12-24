@@ -767,6 +767,7 @@ public import TNLean.MPS.Examples.PVBS.WStatePolynomialBound
 public import TNLean.MPS.Examples.ProductState
 public import TNLean.MPS.Examples.RepS3.RepS3CoupledPentagonClassification
 public import TNLean.MPS.Examples.RepS3.RepS3RegularModule
+public import TNLean.MPS.Examples.RepS3.RepS3SU24Restriction
 public import TNLean.MPS.Examples.RepS3.RepS3SubgroupLSymbols
 public import TNLean.MPS.Examples.RepS3.RepS3Z2Uniqueness
 public import TNLean.MPS.Examples.Rings
@@ -2122,6 +2123,7 @@ public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockMult
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockNonHaarYangLeeCounterexample
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockPointwisePhaseInvariance
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockPointwiseSequenceStability
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockRestriction
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockSameGroundSpaceInvariance
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockSpectralContinuity
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockUnconditionalPhaseClassification
