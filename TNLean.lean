@@ -75,6 +75,7 @@ public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.BoundaryNet
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.BoundaryNetPolynomial
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ChainPaddingCoordinates
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ChainPaddingGroundState
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ConstantCutBondGrowth
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ConstantRankCut
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.FiniteBoundarySelection
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.Gluing

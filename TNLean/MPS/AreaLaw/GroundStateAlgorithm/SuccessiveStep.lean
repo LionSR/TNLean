@@ -24,8 +24,7 @@ to length-dependent budgets that do not depend on the preceding family size.
 
 **Local fix (trimming radius):** The independent trimmings use the quadratic radius
 recorded at <https://sirui-lu.com/QICLean/paper-gaps/lvv13_trimming_radius.pdf>.
-The library constant-cut bound and corrected net exponent are documented in
-`docs/paper-gaps/lvv13_constant_bond.tex`. Error reduction uses Huang's Gaussian
+Error reduction uses Huang's Gaussian
 construction, with the quantitative scope recorded in
 `docs/paper-gaps/lvv13_runtime_ground_energy.tex`.
 

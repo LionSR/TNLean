@@ -35,11 +35,9 @@ quadratic radius documented at
 The error-reduction and sampled normalization correction is recorded in
 `docs/paper-gaps/lvv13_error_reduction_witness_norm.tex`.
 
-**Scope restriction (quantitative constants):** The library constant-cut bond and
-corrected net exponent are those recorded in `docs/paper-gaps/lvv13_constant_bond.tex`.
-Ground-energy dependence is retained as in `docs/paper-gaps/lvv13_runtime_ground_energy.tex`.
-These are existence statements; they assert neither a running time nor the sharper
-printed dependence of the polynomial degree on the gap.
+**Local fix (ground energy):** The degrees depend on a bound for the ratio of ground energy to
+gap, as in the published theorem; see `docs/paper-gaps/lvv13_runtime_ground_energy.tex`.
+These are existence statements; they assert no running time.
 
 Source: Landau, Vazirani and Vidick, arXiv:1307.5143v1, `algo53.tex`,
 Claims `c:ext`, `c:2`, `c:trim`, `c:errorreduction`, lines 379–592, and

@@ -39,10 +39,9 @@ lines 520–527.
 
 **Scope restriction (physical viability applications):** The size-trimming viability
 conclusions for physical chains assume `0 < L` and `2 ≤ q`, as recorded in
-`docs/paper-gaps/lvv13_nontrivial_chain.tex`, and use the library's
-uniform cut bound rather than the sharper AKLV dependence; see
-`docs/paper-gaps/lvv13_constant_bond.tex`. Taking the union over actual bond dimensions
-avoids extending a bond isometry beyond the dimension of the right physical space.
+`docs/paper-gaps/lvv13_nontrivial_chain.tex`. Taking the union over actual bond dimensions
+avoids extending a bond isometry beyond the dimension of the right physical space; see
+`docs/paper-gaps/lvv13_constant_bond.tex`.
 The boundary nets use the corrected matrix-space exponent recorded in
 https://sirui-lu.com/QICLean/paper-gaps/lvv13_trace_norm_net.pdf.
 -/
