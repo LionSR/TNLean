@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
+public import TNLean.Algebra.ClassicalMutualInformation
 public import TNLean.Algebra.ComplexOfInt
 public import TNLean.Algebra.CyclicSuccessor
 public import TNLean.Algebra.DirectSumFixedPoints
@@ -569,7 +570,6 @@ public import TNLean.MPS.Examples.ControlledZ.ControlledZToffoliDisentangling
 public import TNLean.MPS.Examples.ControlledZ.MPOIntertwiningEmbedding
 public import TNLean.MPS.Examples.CorrelatedFlip
 public import TNLean.MPS.Examples.CorrelatedFlip.Entropy
-public import TNLean.MPS.Examples.CorrelatedFlip.EntropyArithmetic
 public import TNLean.MPS.Examples.CorrelatedFlip.FlipWeights
 public import TNLean.MPS.Examples.CorrelatedFlip.Operator
 public import TNLean.MPS.Examples.CorrelatedFlip.Spectrum

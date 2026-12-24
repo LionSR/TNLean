@@ -52,7 +52,7 @@ notes, are in the QICLean repository and are published at
 - [`cpsv16_equalMPS_gauge_phase_gap`](cpsv16_equalMPS_gauge_phase_gap.tex) (unfaithful, resolved): CPSV16 Lemma `equalMPS` Gauge-Phase Components and Resolution
 - [`cpsv16_exact_arithmetic_scope`](cpsv16_exact_arithmetic_scope.tex) (scope restriction, resolved): Exact arithmetic scope for CPSV16 Examples 4.10 and 4.11
 - [`cpsv16_example_4_12_normalization`](cpsv16_example_4_12_normalization.tex) (clarification, resolved): Normalization of the tensor printed in CPSV16 Example 4.12
-- [`cpsv16_examples_4_10_4_11_entropy`](cpsv16_examples_4_10_4_11_entropy.tex) (false source, open): Finite-Ring Entropy Corrections for CPSV16 Examples 4.10 and 4.11
+- [`cpsv16_examples_4_10_4_11_entropy`](cpsv16_examples_4_10_4_11_entropy.tex) (false source, resolved): Finite-Ring Entropy Corrections for CPSV16 Examples 4.10 and 4.11
 - [`cpsv16_figure11_fusion_coisometry`](cpsv16_figure11_fusion_coisometry.tex) (local correction, resolved): The Figure 11 Fusion Map Is a Coisometry onto the Active Sectors
 - [`cpsv16_figure11_per_pair_support`](cpsv16_figure11_per_pair_support.tex) (clarification, resolved): Per-Pair Support in the CPSV16 Figure 11 Decomposition
 - [`cpsv16_fixed_block_cancellation`](cpsv16_fixed_block_cancellation.tex) (local correction, resolved): The Fixed-Block Step in the Proof of the Proportional Fundamental Theorem

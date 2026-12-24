@@ -9,15 +9,16 @@
 
 \title{Finite-Ring Entropy Corrections for CPSV16 Examples 4.10 and 4.11}
 \author{}
-\date{2026-08-12}
+\date{2026-08-12, updated 2026-12-24}
 
 \begin{document}
 \maketitle
-\gapnote{false-source}{open}
+\gapnote{false-source}{resolved}
 
 Example~4.10 of Ref.~\cite{Cirac2016MPDO_arXiv} claims $I_2>I_1$ for every
-$p\neq0,1/2$. The claim fails at $p=1$; for the remaining $p$ it is formalized only
-at $p=1/4$.
+$p\neq0,1/2$. The claim fails at $p=1$, where $I_2=I_1$, and is proved for every
+other $p$. The claim of Example~4.11 that the area law is saturated is false for the
+printed state.
 
 \section{Notation}
 
@@ -51,42 +52,10 @@ The intended channel is
 \end{align}
 At $p=1/4$ it reproduces the four entropies printed in the source.
 
-\subsection{The case $p=1/4$}
-
-The nonzero spectra of one to four consecutive spins are
-\begin{align}
-    \operatorname{spec}(\rho_1)
-        &= \left\{(1/4)^{[4]}\right\},
-    \label{eq:cpsv16_examples_4_10_4_11_entropy_example410_spectrum_one}\\
-    \operatorname{spec}(\rho_2)
-        &= \left\{(5/32)^{[4]},(3/32)^{[4]}\right\},
-    \label{eq:cpsv16_examples_4_10_4_11_entropy_example410_spectrum_two}\\
-    \operatorname{spec}(\rho_3)
-        &= \left\{(7/64)^{[4]},(3/64)^{[12]}\right\},
-    \label{eq:cpsv16_examples_4_10_4_11_entropy_example410_spectrum_three}\\
-    \operatorname{spec}(\rho_4)
-        &= \left\{(41/128)^{[1]},(15/128)^{[4]},
-            (9/128)^{[3]}\right\}.
-    \label{eq:cpsv16_examples_4_10_4_11_entropy_example410_spectrum_four}
-\end{align}
-They give $S_1=2$, $S_2\simeq2.9544$, $S_3\simeq3.8802$, $S_4\simeq2.7839$, and
-\begin{align}
-    I_2-I_1
-        &= \frac{1}{16\ln 2}
-            \ln\!\left(\frac{2^{32}7^7}{3^3 5^{20}}\right).
-    \label{eq:cpsv16_examples_4_10_4_11_entropy_example410_exact_defect}
-\end{align}
-This is positive because
-$2^{32}7^7=3537090251849728>2574920654296875=3^35^{20}$.
-
 The physical-trace transfer of the tensor is the projector onto
-$(\ket{00}+\ket{11})/\sqrt2$, so the tensor has ZCL. The formal statement, with ZCL
-and the failure of SAL, is
-\leanid{MPOTensor.CPSVExample410Entropy.M_isSourceZCL_and_not_isSAL} in
-\doclink{TNLean/MPS/Examples/CorrelatedFlip/Entropy}. The spectra are in
-\doclink{TNLean/MPS/Examples/CorrelatedFlip/Spectrum}.
+$(\ket{00}+\ket{11})/\sqrt2$ for every $p\in[0,1]$, so the tensor has ZCL.
 
-\subsection{General $p$}
+\subsection{The block entropies}
 
 Let $e_1,\ldots,e_4$ be the independent flips, each equal to one with probability
 $p$. The Bell pair between the spins $n$ and $n+1$ is flipped when
@@ -97,21 +66,39 @@ two halves of pairs, each half being maximally mixed. Therefore
         &= 2+H(x_1,\ldots,x_{L-1})
         \qquad(L\leq3),
     \label{eq:cpsv16_examples_4_10_4_11_entropy_example410_general_entropy}\\
+    S_4
+        &= H(x_1,x_2,x_3,x_4),
+    \label{eq:cpsv16_examples_4_10_4_11_entropy_example410_general_ring_entropy}\\
     I_2-I_1
         &= 2H(x_1)-H(x_1,x_2),
     \label{eq:cpsv16_examples_4_10_4_11_entropy_example410_general_defect}
 \end{align}
-where $H$ is the Shannon entropy. This is the mutual information of $x_1$ and
-$x_2$. It is nonnegative and vanishes only if the two bits are independent, that
-is, if
+where $H$ is the Shannon entropy. The last expression is the mutual information of
+$x_1$ and $x_2$. It is nonnegative and vanishes only if the two bits are
+independent, that is, if
 \begin{align}
     p(1-p)
         &= 4p^2(1-p)^2.
     \label{eq:cpsv16_examples_4_10_4_11_entropy_example410_independence}
 \end{align}
-Hence $I_2>I_1$ exactly for $p\notin\{0,1/2,1\}$. The source omits $p=1$, where the
-channel is a unitary on each spin. The argument of this subsection is not
-formalized. The formal tensor is defined for $p=1/4$ only.
+Hence $I_2>I_1$ exactly for
+$p\notin\{0,1/2,1\}$\footnote{\leanid{MPOTensor.CPSVExample410Entropy.mutualInfo_one_lt_two_iff}
+in \doclink{TNLean/MPS/Examples/CorrelatedFlip/Entropy}.}, and for these $p$ the
+tensor has ZCL without
+SAL.\footnote{\leanid{MPOTensor.CPSVExample410Entropy.M_isSourceZCL_and_not_isSAL}.}
+The source omits $p=1$, where the channel is a unitary on each spin and
+$I_2=I_1$.\footnote{\leanid{MPOTensor.CPSVExample410Entropy.mutualInfo_two_eq_one}.}
+
+\subsection{The printed numbers}
+
+At $p=1/4$ the entropies are $S_1=2$, $S_2\simeq2.9544$, $S_3\simeq3.8802$ and
+$S_4\simeq2.7839$, as printed, and
+\begin{align}
+    I_2-I_1
+        &= \frac{1}{16\ln 2}
+            \ln\!\left(\frac{2^{32}7^7}{3^3 5^{20}}\right).
+    \label{eq:cpsv16_examples_4_10_4_11_entropy_example410_exact_defect}
+\end{align}
 
 \section{Example~4.11}
 
