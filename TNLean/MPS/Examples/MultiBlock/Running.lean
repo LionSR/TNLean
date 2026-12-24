@@ -235,6 +235,20 @@ noncomputable def redSwap (α β δ : ℂ) (h : α * δ ≠ 0) :
       fin_cases s <;> simp [ord21]
       norm_num)
 
+theorem redUpper_spec (α β δ : ℂ) (h : α * δ ≠ 0) :
+    (redUpper α β δ h).left slot0 = !![α, β] ∧ (redUpper α β δ h).left slot1 = !![0, δ] ∧
+      (redUpper α β δ h).right slot0 = !![α⁻¹; 0] ∧
+      (redUpper α β δ h).right slot1 = !![-β / (α * δ); δ⁻¹] := by
+  rw [redUpper, red_left, red_left, red_right, red_right]
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> ext i j <;> fin_cases i <;> fin_cases j <;> simp [ord12]
+
+theorem redSwap_spec (α β δ : ℂ) (h : α * δ ≠ 0) :
+    (redSwap α β δ h).left slot1 = !![β, α] ∧ (redSwap α β δ h).left slot0 = !![δ, 0] ∧
+      (redSwap α β δ h).right slot1 = !![0; α⁻¹] ∧
+      (redSwap α β δ h).right slot0 = !![δ⁻¹; -β / (α * δ)] := by
+  rw [redSwap, red_left, red_left, red_right, red_right]
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> ext i j <;> fin_cases i <;> fin_cases j <;> simp [ord21]
+
 /-! ### Two reductions with the same flag -/
 
 /-- **The reduction `g = 1`** (*The asymmetric fundamental theorem of matrix product states*,
@@ -244,13 +258,8 @@ theorem exists_multiBlockCompression_gauge_one :
     ∃ P : MultiBlockCompression tensorB labels blocks, P.z = 0 ∧
     P.ord (Sum.inl slot0) < P.ord (Sum.inl slot1) ∧
     P.left slot0 = !![1, 0] ∧ P.left slot1 = !![0, 1] := by
-  refine ⟨redUpper 1 0 1 (by norm_num), rfl, ?_, ?_, ?_⟩
-  · change ord12 (Sum.inl slot0) < ord12 (Sum.inl slot1)
-    decide
-  · rw [redUpper, red_left]
-    ext i j; fin_cases i; fin_cases j <;> simp [ord12]
-  · rw [redUpper, red_left]
-    ext i j; fin_cases i; fin_cases j <;> simp [ord12]
+  obtain ⟨h0, h1, -, -⟩ := redUpper_spec 1 0 1 (by norm_num)
+  exact ⟨redUpper 1 0 1 (by norm_num), rfl, by change ord12 _ < ord12 _; decide, h0, h1⟩
 
 /-- **The reduction `h`** (*The asymmetric fundamental theorem of matrix product states*, Examples
 1.2 and 3.4): `g_tilde = h = [[1, 1], [0, 1]]` is a reduction in the order `(1, 2)` with
@@ -260,17 +269,9 @@ theorem exists_multiBlockCompression_gauge_unipotent :
     P.ord (Sum.inl slot0) < P.ord (Sum.inl slot1) ∧
     P.left slot0 = !![1, 1] ∧ P.left slot1 = !![0, 1] ∧
     P.right slot0 = !![1; 0] ∧ P.right slot1 = !![-1; 1] := by
-  refine ⟨redUpper 1 1 1 (by norm_num), rfl, ?_, ?_, ?_, ?_, ?_⟩
-  · change ord12 (Sum.inl slot0) < ord12 (Sum.inl slot1)
-    decide
-  · rw [redUpper, red_left]
-    ext i j; fin_cases i; fin_cases j <;> simp [ord12]
-  · rw [redUpper, red_left]
-    ext i j; fin_cases i; fin_cases j <;> simp [ord12]
-  · rw [redUpper, red_right]
-    ext i j; fin_cases i <;> fin_cases j <;> simp [ord12]
-  · rw [redUpper, red_right]
-    ext i j; fin_cases i <;> fin_cases j <;> simp [ord12]
+  obtain ⟨h0, h1, h2, h3⟩ := redUpper_spec 1 1 1 (by norm_num)
+  exact ⟨redUpper 1 1 1 (by norm_num), rfl, by change ord12 _ < ord12 _; decide, h0, h1,
+    by simpa using h2, by simpa using h3⟩
 
 /-- **The conjugated letter** (*The asymmetric fundamental theorem of matrix product states*,
 Example 3.4): `h B h⁻¹ = [[1, 1], [0, 2]]`. -/
