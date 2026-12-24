@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.FixedAdjoint
 public import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
+public import QICLean.Algebra.Combinatorics.IndexInduction
 
 /-!
 # Cyclic-sector relations for blocked tensors
