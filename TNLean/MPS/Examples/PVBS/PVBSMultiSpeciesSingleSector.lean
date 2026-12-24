@@ -49,16 +49,9 @@ private theorem norm_sub_sq_le_two (x y : ℂ) : ‖x - y‖ ^ 2 ≤ 2 * ‖x‖
 
 private theorem sum_real_mul_norm_sq_le {ι : Type*} (s : Finset ι) {a : ι → ℝ}
     (ha : ∀ i ∈ s, 0 ≤ a i) (d : ι → ℂ) :
-    (∑ i ∈ s, a i * ‖d i‖) ^ 2 ≤ (∑ i ∈ s, a i) * ∑ i ∈ s, a i * ‖d i‖ ^ 2 := by
-  have h := Finset.sum_mul_sq_le_sq_mul_sq s (fun i => Real.sqrt (a i))
-    (fun i => Real.sqrt (a i) * ‖d i‖)
-  have hL : ∑ i ∈ s, Real.sqrt (a i) * (Real.sqrt (a i) * ‖d i‖) = ∑ i ∈ s, a i * ‖d i‖ :=
-    Finset.sum_congr rfl fun i hi => by rw [← mul_assoc, Real.mul_self_sqrt (ha i hi)]
-  have hR1 : ∑ i ∈ s, Real.sqrt (a i) ^ 2 = ∑ i ∈ s, a i :=
-    Finset.sum_congr rfl fun i hi => Real.sq_sqrt (ha i hi)
-  have hR2 : ∑ i ∈ s, (Real.sqrt (a i) * ‖d i‖) ^ 2 = ∑ i ∈ s, a i * ‖d i‖ ^ 2 :=
-    Finset.sum_congr rfl fun i hi => by rw [mul_pow, Real.sq_sqrt (ha i hi)]
-  rwa [hL, hR1, hR2] at h
+    (∑ i ∈ s, a i * ‖d i‖) ^ 2 ≤ (∑ i ∈ s, a i) * ∑ i ∈ s, a i * ‖d i‖ ^ 2 :=
+  Finset.sum_sq_le_sum_mul_sum_of_sq_le_mul s ha
+    (fun i hi => mul_nonneg (ha i hi) (sq_nonneg _)) fun i _ => le_of_eq (by ring)
 
 /-- Exact squared norm of the suffix ground projection applied to a single-occupancy sector vector.
 -/
@@ -201,6 +194,20 @@ theorem norm_sq_starProjection_tailGroundSpace_single_eq {q : Fin n → ℂ} {η
     Real.norm_of_nonneg hZ1.le, div_pow, mul_pow, norm_pvbsSplitCoeff hη]
   dsimp only [μ, Iall]; field_simp [hZ1.ne']
 
+/-- Weighted Cauchy--Schwarz bound for coefficients `x t` dominated by multiples `c * w t` of
+nonnegative weights. -/
+private theorem norm_sum_real_mul_sq_le_of_abs_le {ι : Type*} {s : Finset ι} {w x : ι → ℝ} {c : ℝ}
+    (hw : ∀ t ∈ s, 0 ≤ w t) (hx : ∀ t ∈ s, |x t| ≤ c * w t) (d : ι → ℂ) :
+    ‖∑ t ∈ s, (x t : ℂ) * d t‖ ^ 2 ≤ c ^ 2 * (∑ t ∈ s, w t) * ∑ t ∈ s, w t * ‖d t‖ ^ 2 := by
+  have h : ‖∑ t ∈ s, (x t : ℂ) * d t‖ ≤ c * ∑ t ∈ s, w t * ‖d t‖ := by
+    rw [Finset.mul_sum]
+    refine (norm_sum_le s _).trans (Finset.sum_le_sum fun t ht => ?_)
+    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, ← mul_assoc]
+    exact mul_le_mul_of_nonneg_right (hx t ht) (norm_nonneg _)
+  refine (pow_le_pow_left₀ (norm_nonneg _) h 2).trans ?_
+  rw [mul_pow, mul_assoc]
+  exact mul_le_mul_of_nonneg_left (sum_real_mul_norm_sq_le s hw d) (sq_nonneg c)
+
 /-- Abstract weighted-variance estimate for the decoupled good rows (`B = Sgt ∪ C`, `C ⊆ Slt`) and
 right-localized columns (`t ∈ Igt`) inside a single-occupancy sector. -/
 theorem pvbsMulti_singleSector_goodIgt_le
@@ -248,24 +255,12 @@ theorem pvbsMulti_singleSector_goodIgt_le
       rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hZC.le, mul_pow]; ring
     have hδ_sq : ‖∑ t ∈ Igt, (δC t : ℂ) * d t‖ ^ 2 ≤
         Cdec ^ 2 * r ^ (2 * l) * ZC C ^ 2 * Zgt * ∑ t ∈ Igt, p Sgt t * ‖d t‖ ^ 2 := by
-      have h1 : ‖∑ t ∈ Igt, (δC t : ℂ) * d t‖ ≤
-          Cdec * r ^ l * ZC C * ∑ t ∈ Igt, p Sgt t * ‖d t‖ := by
-        rw [Finset.mul_sum]; refine (norm_sum_le Igt _).trans (Finset.sum_le_sum fun t ht => ?_)
-        have hδb := hδ_bounds C hC t ht
-        rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hδb.1]
-        calc δC t * ‖d t‖ ≤ (Cdec * r ^ l * (ZC C * p Sgt t)) * ‖d t‖ :=
-              mul_le_mul_of_nonneg_right hδb.2 (norm_nonneg _)
-          _ = _ := by ring
-      have hcs := sum_real_mul_norm_sq_le Igt hp0 d
-      rw [hrowSumGt] at hcs
-      calc ‖∑ t ∈ Igt, (δC t : ℂ) * d t‖ ^ 2
-          ≤ (Cdec * r ^ l * ZC C * ∑ t ∈ Igt, p Sgt t * ‖d t‖) ^ 2 :=
-            pow_le_pow_left₀ (norm_nonneg _) h1 2
-        _ = Cdec ^ 2 * r ^ (2 * l) * ZC C ^ 2 * (∑ t ∈ Igt, p Sgt t * ‖d t‖) ^ 2 := by
-            rw [mul_pow, mul_pow, mul_pow, ← pow_mul, mul_comm l 2]
-        _ ≤ Cdec ^ 2 * r ^ (2 * l) * ZC C ^ 2 * (Zgt * ∑ t ∈ Igt, p Sgt t * ‖d t‖ ^ 2) :=
-            mul_le_mul_of_nonneg_left hcs (by positivity)
-        _ = _ := by ring
+      have h := norm_sum_real_mul_sq_le_of_abs_le (c := Cdec * r ^ l * ZC C) (x := δC) hp0
+        (fun t ht => by
+          have hδb := hδ_bounds C hC t ht
+          rw [abs_of_nonneg hδb.1]; exact hδb.2.trans_eq (by ring)) d
+      rw [hrowSumGt] at h
+      exact h.trans_eq (by ring)
     have hden_pos : 0 < (1 / 2 : ℝ) * ZC C * Zgt := by positivity
     have hsum_nn : 0 ≤ ∑ t ∈ Igt, p Sgt t * ‖d t‖ ^ 2 :=
       Finset.sum_nonneg fun t ht => mul_nonneg (hp0 t ht) (sq_nonneg _)
@@ -320,14 +315,6 @@ theorem pvbsMulti_singleSector_goodIgt_le
         _ = _ := by ring
     have h2 : ‖∑ t ∈ Igt, ((Λ * p Sgt t - w t : ℝ) : ℂ) * d t‖ ^ 2 ≤
         2 * Cerr ^ 2 * r ^ (2 * l) * (Λ * Zgt) * normSqV := by
-      have htri' : ‖∑ t ∈ Igt, ((Λ * p Sgt t - w t : ℝ) : ℂ) * d t‖ ≤
-          Cerr * r ^ l * ∑ t ∈ Igt, w t * ‖d t‖ := by
-        rw [Finset.mul_sum]; refine (norm_sum_le Igt _).trans (Finset.sum_le_sum fun t ht => ?_)
-        rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
-        calc |Λ * p Sgt t - w t| * ‖d t‖ ≤ (Cerr * r ^ l * w t) * ‖d t‖ :=
-              mul_le_mul_of_nonneg_right (hErrBound t ht) (norm_nonneg _)
-          _ = _ := by ring
-      have hcs := sum_real_mul_norm_sq_le Igt hwIgt d
       have hsum_wgt : ∑ t ∈ Igt, w t ≤ 2 * (Λ * Zgt) := by
         calc ∑ t ∈ Igt, w t ≤ ∑ t ∈ Igt, 2 * (Λ * p Sgt t) :=
               Finset.sum_le_sum fun t ht => hw_le_2Λp t ht
@@ -337,14 +324,11 @@ theorem pvbsMulti_singleSector_goodIgt_le
         rw [hnvS]; exact Finset.sum_le_sum_of_subset_of_nonneg
           (hIpart ▸ Finset.subset_union_left) fun t ht _ => mul_nonneg (hw0 t ht) (sq_nonneg _)
       calc ‖∑ t ∈ Igt, ((Λ * p Sgt t - w t : ℝ) : ℂ) * d t‖ ^ 2
-          ≤ (Cerr * r ^ l * ∑ t ∈ Igt, w t * ‖d t‖) ^ 2 :=
-            pow_le_pow_left₀ (norm_nonneg _) htri' 2
-        _ = Cerr ^ 2 * r ^ (2 * l) * (∑ t ∈ Igt, w t * ‖d t‖) ^ 2 := by
-            rw [mul_pow, mul_pow, ← pow_mul, mul_comm l 2]
-        _ ≤ Cerr ^ 2 * r ^ (2 * l) * ((2 * (Λ * Zgt)) * normSqV) :=
-            mul_le_mul_of_nonneg_left (hcs.trans (mul_le_mul hsum_wgt hsum_d
-              (Finset.sum_nonneg fun t ht => mul_nonneg (hwIgt t ht) (sq_nonneg _))
-              (by positivity))) (by positivity)
+          ≤ (Cerr * r ^ l) ^ 2 * ((∑ t ∈ Igt, w t) * ∑ t ∈ Igt, w t * ‖d t‖ ^ 2) :=
+            (norm_sum_real_mul_sq_le_of_abs_le hwIgt hErrBound d).trans_eq (mul_assoc _ _ _)
+        _ ≤ (Cerr * r ^ l) ^ 2 * ((2 * (Λ * Zgt)) * normSqV) := by
+            gcongr
+            exact Finset.sum_nonneg fun t ht => mul_nonneg (hwIgt t ht) (sq_nonneg _)
         _ = _ := by ring
     have hΛΔ_sq : Λ ^ 2 * ‖Δ‖ ^ 2 ≤
         (4 * (n : ℝ) * Pq + 4 * Cerr ^ 2) * r ^ (2 * l) * (Λ * Zgt) * normSqV := by
