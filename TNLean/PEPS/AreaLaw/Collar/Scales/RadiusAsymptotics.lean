@@ -6,8 +6,6 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Analysis.Real.ExplicitThresholds
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.Algebra.Order.Ring.Star
 
 /-!
 # The rounded logarithmic splitting radius

@@ -14,7 +14,6 @@ import QICLean.ManyBody.Sites.Dyadic.LayerPartition
 import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFanSectors
 import TNLean.PEPS.AreaLaw.BirthRegions.Layers.LocalLayers
 import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDepth
-import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Birth separation of the initial belt tiles

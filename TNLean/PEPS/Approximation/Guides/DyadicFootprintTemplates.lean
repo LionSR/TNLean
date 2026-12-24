@@ -7,7 +7,6 @@ module
 
 public import TNLean.PEPS.Approximation.Guides.DyadicFootprintScaling
 public import TNLean.PEPS.Approximation.Guides.DyadicUnmodifiedVertices
-import Mathlib.Analysis.Normed.MulAction
 import Mathlib.Analysis.Normed.Module.Basic
 
 /-!

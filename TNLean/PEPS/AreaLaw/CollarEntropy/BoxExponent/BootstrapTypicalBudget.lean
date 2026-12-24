@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.BootstrapComparisonBudget
-public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 
 /-!
 # The restored rough comparison has the improved entropy power

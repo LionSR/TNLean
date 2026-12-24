@@ -19,7 +19,6 @@ import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairRetainedNonprimaryErr
 import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairTermination
 import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDescendantCounts
 import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairStabilization
-import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Two families with separated birth templates

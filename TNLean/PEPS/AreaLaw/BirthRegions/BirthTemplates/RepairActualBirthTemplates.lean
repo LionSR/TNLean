@@ -11,7 +11,6 @@ public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.DescendantCutClear
 public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairBirthRank
 import QICLean.ManyBody.Sites.Template.DistanceLayers
 import TNLean.PEPS.AreaLaw.BirthRegions.Layers.PrimaryFragments
-import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Templates for remembered birth regions

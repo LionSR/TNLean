@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import TNLean.PEPS.Approximation.Guides.DyadicPointTreatment
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
 # The constants of the dyadic distribution protocol

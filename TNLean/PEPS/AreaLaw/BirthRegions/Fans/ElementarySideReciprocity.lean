@@ -7,7 +7,6 @@ module
 
 public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.ElementarySideOpponents
 public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellContacts
-import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Reciprocal opponents of elementary sides

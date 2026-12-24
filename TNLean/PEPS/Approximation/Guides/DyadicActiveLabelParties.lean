@@ -7,7 +7,6 @@ module
 
 public import TNLean.PEPS.Approximation.DyadicHierarchy.DyadicLifetimeIncidence
 public import TNLean.PEPS.Approximation.Guides.DyadicTrueVertices
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Analysis.Normed.Group.Basic
 
 /-!

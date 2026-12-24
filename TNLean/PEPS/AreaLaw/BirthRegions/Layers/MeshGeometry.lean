@@ -11,7 +11,6 @@ import QICLean.ManyBody.Sites.Template.DistanceLayers
 import TNLean.PEPS.AreaLaw.BirthRegions.Layers.AdjacentScales
 import QICLean.ManyBody.Sites.Dyadic.LayerPartition
 import TNLean.PEPS.AreaLaw.BirthRegions.Layers.ScaleSeparation
-import Mathlib.Analysis.Normed.Affine.Convex
 
 /-!
 # Separation on the quarter mesh
