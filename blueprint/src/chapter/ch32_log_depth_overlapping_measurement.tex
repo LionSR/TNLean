@@ -304,6 +304,8 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
 \begin{lemma}[The block length for a prescribed accuracy]
     \label{lem:ldp_block_length_choice}
     \lean{MPSPreparation.exists_depth_le_of_block_error,
+        MPSPreparation.exists_preparation_of_block_error,
+        MPSPreparation.exists_preparation_of_block_error_every_length,
         MPSPreparation.exists_linear_cost_le,
         MPSPreparation.exists_tree_cost_le,
         MPSPreparation.log_log_two_add_one_pos,
@@ -323,7 +325,9 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
     \end{enumerate}
     Then there is $c$ such that for these $N$ and every $0<\varepsilon\leq1$ it
     is prepared with error $\varepsilon$ in depth at most
-    $c\,f(\log(N/\varepsilon))$. The condition on $\kappa$ holds for
+    $c\,f(\log(N/\varepsilon))$. If moreover a ring of one site is prepared in
+    depth $0$ with error $0$ and $f\geq0$ on $[0,\infty)$, this holds for
+    $N=1$ as well. The condition on $\kappa$ holds for
     $\kappa(q)=Cq$ and $f(x)=x$, and for
     $\kappa(q)=C(\lfloor\log_2q\rfloor+1)$ and $f(x)=\log(x+1)$.
 \end{lemma}
